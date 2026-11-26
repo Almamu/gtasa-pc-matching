@@ -11,8 +11,8 @@ or the function is held on a later-defined function that has no code of its own
 **Try:** start from cl 13's emission order, as ord10 modelled it
 ([11-25-1535](2026-11-25-1535-a-units-emission-order-is-its-il-records-in-order-held-on-a-late-pch-inline-a-later-or-held-own-record-or-an-implicit-member-first-used-there-except-in-a-call-cycle.md)).
 cl 13 first emits a unit's functions that need nothing, in definition order. Then it emits the unit's late batch of
-header inlines. Last come the waiting functions, in definition order, each once what it calls is out. ol0 (#4168, open
-at writing; #3750 86 to 84 of 11735, data rows identical, same bytes) added three rules.
+header inlines. Last come the waiting functions, in definition order, each once what it calls is out. ol0 (#4168; #3750
+86 to 84 of 11735, data rows identical, same bytes) added three rules.
 
 - **Use libGTASA's definition order where the model says "in place".** Take each function's first row with
   `lines.py`. In libGTASA's World.cpp, CameraToIgnoreThisObject (5697) comes right after DoZoneTestForChaser (5664).
@@ -23,10 +23,11 @@ at writing; #3750 86 to 84 of 11735, data rows identical, same bytes) added thre
   GetIsLineOfSightSectorListClear out early (4 out of place to 5). With all four moved, World.cpp went from 4 to 3. A
   function that belongs in the tail can be defined anywhere before the first-pass function whose place it mustn't take.
 - **A call holds its caller even when it compiles to nothing.** PedMICanBeCreatedAtThisAttractor's STRIPM arm called
-  IsFemale, which is defined below it, so the function waited. Written out, as `return (((CPedModelInfo
-  *)CModelInfo::GetModelInfo(MI))->GetDefaultPedType() != PEDTYPE_CIVFEMALE);`, it is in place, and Population.cpp went
-  from 2 to 1. libGTASA inlines no IsFemale there, and that line's `!=` at 2402:79 (libGTASA's Population.cpp) fits the
-  form exactly. Without the outer brackets it would be at 78, and with `(CPedModelInfo *)` at 80.
+  IsFemale, which is defined below it, so the function waited. Written out (main's Population.cpp:1232), as `return
+  (((CPedModelInfo *)CModelInfo::GetModelInfo(MI))->GetDefaultPedType() != PEDTYPE_CIVFEMALE);`, it is in place, and
+  Population.cpp went from 2 to 1. libGTASA inlines no IsFemale there, and that line's `!=` at 2402:79 (libGTASA's
+  Population.cpp) fits the form exactly. Without the outer brackets it would be at 78, and with `(CPedModelInfo *)` at
+  80.
 - **An empty nullsub in a unit's tail is a function inlined as nothing.** ClearActualBlip calls
   CRadar::SetRadarMarkerState. Android's body for it (three unused CPool GetAt lookups) compiles to a bare `ret`, which
   is `nullsub_343` (585fe0) byte for byte. It is held because it uses the template inline CPool::GetAt, and

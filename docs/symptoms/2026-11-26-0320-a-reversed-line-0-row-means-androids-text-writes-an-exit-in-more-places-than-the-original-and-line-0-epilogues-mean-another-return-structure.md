@@ -20,8 +20,8 @@ epilogues (`ldr r11`, `pop`) are on line 0 where Android's sit on the closing br
 - **Line-0 epilogues.** The original's returns sit in another block structure. In `CWorld::CameraToIgnoreThisObject`
   (563f40), Android's `if (door) { return false; } else { ...; switch {...} return true; }` puts both epilogues on `}`.
   With the switch inside the `else` and the final `return true;` after it, r15c gives libGTASA's line-0 epilogues and
-  the same code. Without the `else` (PC's text) or with the final return inside it, there are 2 mismatches. ol0's #4168
-  (open at writing) lands that form, which gives PC's bytes under cl 13
+  the same code. Without the `else` (PC's text before #4168) or with the final return inside it, there are 2
+  mismatches. ol0's #4168 landed that form (main's World.cpp:813), which gives PC's bytes under cl 13
   ([11-20-1528](2026-11-20-1528-cl-keeps-the-block-order-of-if-x-return-a-else-and-changes-it-for-the-inverted-form.md)).
   It didn't change the function's place in the object, though
   ([11-26-0320 held](2026-11-26-0320-a-call-to-a-later-defined-function-holds-its-caller-even-when-the-callee-compiles-to-nothing-and-libgtasas-definition-order-places-what-the-emission-model-cant.md)).

@@ -2,13 +2,14 @@
 
 **Done.** Docs for round 4b, the passes that followed round 4's column reconstruction
 ([doc55's entry](2026-11-26-0047-doc55-round-4-the-originals-text-from-libgtasas-columns-eight-issues-closed-one-reopened.md)).
-No issue closed in 4b. Two tags got smaller, one unit order moved, and two forms now wait on the maintainer.
+No issue closed in 4b. Two tags got smaller, two units came closer to the original's order, and two forms now wait
+on the maintainer.
 
 | Pass | PR | Issues | Outcome |
 |---|---|---|---|
 | mem | #4166 (merged) | #2881; #2101 #2104 #2735 #2739 unchanged | FlyingControl's damping scale is `*=` through CVector's operator, as libGTASA's inline list shows. The dead statement went from 9 products to 8, and the tag stays |
 | d3d | #4167 (merged) | #3039; #2167 #2462 #2892 unchanged | the join goto is gone, and the cube arms use one MACRO_START/MACRO_STOP macro. The two label sites stay tagged |
-| ol0 | #4168 (open at writing) | #3750 | 86 to 84 out of place: World.cpp in libGTASA's definition order, Population.cpp's IsFemale written out. ClearActualBlip's rename is left to the maintainer |
+| ol0 | #4168 (merged) | #3750 | 86 to 84 out of place: World.cpp in libGTASA's definition order, Population.cpp's IsFemale written out. ClearActualBlip's rename is left to the maintainer |
 | v6r | none | #2799 #2668 #3024 #2291 | the class model, a statement-0 term-order lead, and the scorer's relocation fix |
 | b2w | none | #2799 | natural order reaches 4 lines off at best. Two forms with the normals' y-product last match with no volatile, posted for a ruling |
 | l0s | none | #2303 #2820 #2672 #2686 #2864 #2970 #2721 #4010; #3750 | reverse and epilogue line-0 rows. Nothing near a tagged site, and four #3750 leads |
