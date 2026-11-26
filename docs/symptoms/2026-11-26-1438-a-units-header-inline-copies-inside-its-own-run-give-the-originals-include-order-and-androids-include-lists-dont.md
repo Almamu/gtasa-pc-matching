@@ -32,6 +32,14 @@ but say nothing against cheat.h or messages.h. aud80's trial with both headers a
 link7 42, and gamelogic 0 of 27 and 5 of 46. A moved include is one placement the evidence allows, and its comment
 should say that, not "the first header", as main's gamelogic.cpp:2-8 does.
 
+Corrected (aud88, #4206): "the first header with inline bodies the unit parses itself" is wrong as a mechanism, not
+only as evidence. Where a header comes in the parse doesn't hold its inlines. A header inline that calls a precompiled
+inline waits while the unit's own IL ahead of it is shorter than the precompiled inline's `.pch` offset
+([11-25-1428](2026-11-25-1428-a-precompiled-inline-holds-its-caller-when-its-offset-in-the-creators-il-is-past-the-callers-offset-in-the-units.md)).
+In Radar.cpp, a clang AST found windows.h's, CControllerConfigManager's, CMenuManager's, `GETTIMEINMILLISECONDS`'s and
+CHudColours' bodies ahead of Placeable.h, and its inlines were held all the same
+([the offset gap](2026-11-26-1812-a-header-inline-waits-on-a-precompiled-one-by-the-units-il-offset-gap-not-because-its-header-is-the-first-with-bodies-so-measure-the-gap-before-moving-an-include.md)).
+
 An include move with no copies in the unit's run is unbacked. #4190 put TaskBasic's WaterLevel.h and Shadows.h last,
 for IsSunny/IsExtraSunny at 62f290/62f2d0. weather.h is precompiled, so those are `.pch` copies, and they still came
 out first in ours. aud81's trial gave identical non-debug sections, and #4191 put the two headers back.

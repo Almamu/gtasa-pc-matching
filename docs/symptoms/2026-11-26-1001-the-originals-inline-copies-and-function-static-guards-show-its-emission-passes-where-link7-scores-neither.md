@@ -22,9 +22,13 @@ function statics in `.data`/`.bss`, yet both come out in emission order.
 - **The head copies' order is the include order** (ups, #4186, open as this is written). The original's gamelogic head
   copies start `CSimpleTransform::GetHeading` (4410b0, Placeable.h), `CClock::GetGameClockMinutes` (4410c0),
   `CCamera::ResetCamShakeForce` (4410d0), then CPad's (4410e0 to 441110). So Placeable.h, reached through CCamera's
-  base, was the first header with bodies that gamelogic.cpp parsed itself. `CPlaceable::GetHeading` calls the
-  precompiled `CMaths::ATan2`, and at the head of the unit's own IL it is ahead of ATan2's `.pch` offset
-  ([11-25-1428](2026-11-25-1428-a-precompiled-inline-holds-its-caller-when-its-offset-in-the-creators-il-is-past-the-callers-offset-in-the-units.md)).
+  base, was the first of gamelogic.cpp's own headers to leave a copy in its run. (This said "the first header with
+  bodies that gamelogic.cpp parsed itself". The copies don't show that, and it isn't what holds the inline: in
+  Radar.cpp, aud88 found bodies ahead of Placeable.h in a clang AST, and its inlines were held all the same, #4206.)
+  `CPlaceable::GetHeading` calls the precompiled `CMaths::ATan2`, and at the head of the unit's own IL it is ahead of
+  ATan2's `.pch` offset, so too little of the unit's own IL comes ahead of it
+  ([11-25-1428](2026-11-25-1428-a-precompiled-inline-holds-its-caller-when-its-offset-in-the-creators-il-is-past-the-callers-offset-in-the-units.md),
+  [the offset gap](2026-11-26-1812-a-header-inline-waits-on-a-precompiled-one-by-the-units-il-offset-gap-not-because-its-header-is-the-first-with-bodies-so-measure-the-gap-before-moving-an-include.md)).
   So it waits, and UpdateSkip, its only out-of-line caller, waits with it. With Camera.h and Pad.h included first,
   gamelogic was 0 of 27 own and 5 of 46 with copies (main: 10), and link7 stayed at 42.
 - **Static guards and statics are in emission order** (cam, #4175; cm2, #4181). A function's statics and `$S` guard
