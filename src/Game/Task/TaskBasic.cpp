@@ -4,11 +4,12 @@
 #include "../Weapons/WeaponInfo.h"
 #include "../Maths/Maths.h"
 #include "TaskCarUtils.h"
+#include "../Vehicles/WaterLevel.h"
+#include "../Renderer/Shadows.h"
 #include "../Core/Accident.h"
 #include "TaskAnims.h"
-// TaskGoTo.h right after TaskAnims.h, and WaterLevel.h and Shadows.h last: the original's copies run TaskAnims.h's
-// (62f120), TaskGoTo.h's GetAttractPos (62f130), then PedIntelligence.h's, TaskCar.h's and PedAttractor.h's, and
-// weather.h's IsSunny and IsExtraSunny (62f290, 62f2d0) last
+// TaskGoTo.h right after TaskAnims.h: the original's copies run TaskAnims.h's (62f120), then TaskGoTo.h's
+// GetAttractPos (62f130), ahead of PedIntelligence.h's (62f140-62f170) and TaskCar.h's (62f1a0-62f270)
 #include "TaskGoTo.h"
 #include "TaskAttack.h"
 #include "TaskCar.h"
@@ -56,8 +57,6 @@
 #include "../Renderer/Streaming.h"
 #include "../Renderer/weather.h"
 #include "../Vehicles/Vehicle.h"
-#include "../Vehicles/WaterLevel.h"
-#include "../Renderer/Shadows.h"
 
 // Android's, the first of the file's own .rdata after the header constants (86db24)
 const int CTaskSimpleStandStill::ms_iStandStillTime = 20000;
