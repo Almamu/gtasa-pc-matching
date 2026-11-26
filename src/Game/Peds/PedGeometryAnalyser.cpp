@@ -239,6 +239,24 @@ bool CPedGeometryAnalyser::CanPedTargetPed(CPed &targetter, CPed &targettee, con
     return CanPedTargetPoint(targetter, vEye, bUseDirectionTest);
 }
 
+void CPedGeometryAnalyser::ComputeEntityBoundingSphere(const CPed &ped, CEntity &entity, CColSphere &sphere)
+{
+    CVector corners[4];
+    ComputeEntityBoundingBoxCorners(ped.GetPosition().z, entity, corners);
+    CVector vCentre;
+    ComputeEntityBoundingBoxCentre(ped.GetPosition().z, entity, vCentre);
+    float fRadius = 0.0f;
+    int i;
+    for (i = 0; i < 4; i++)
+    {
+        const float fRadiusSquared = (corners[i] - vCentre).MagnitudeSqr();
+        if (fRadiusSquared > fRadius)
+            fRadius = fRadiusSquared;
+    }
+    fRadius = CMaths::Sqrt(fRadius) * 1.1f;
+    sphere.Set(fRadius, vCentre, 0, 0, 255);
+}
+
 // Where PC's code differs from Android's source, read off the asm: the tolerance loop's last two arms test the int
 // sides (`cmp esi, 1`), not the floats again; iPlane2 is tested before iPlane1; a path clear on one side only is two
 // `&&` tests, each with its own store (the original keeps a copy of `iChosenPath = 2` there that the `||` form merges
@@ -1312,24 +1330,6 @@ bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed &ped, const CVector 
         fIntersectionLength = w.Magnitude();
     }
     return !bIntersection;
-}
-
-void CPedGeometryAnalyser::ComputeEntityBoundingSphere(const CPed &ped, CEntity &entity, CColSphere &sphere)
-{
-    CVector corners[4];
-    ComputeEntityBoundingBoxCorners(ped.GetPosition().z, entity, corners);
-    CVector vCentre;
-    ComputeEntityBoundingBoxCentre(ped.GetPosition().z, entity, vCentre);
-    float fRadius = 0.0f;
-    int i;
-    for (i = 0; i < 4; i++)
-    {
-        const float fRadiusSquared = (corners[i] - vCentre).MagnitudeSqr();
-        if (fRadiusSquared > fRadius)
-            fRadius = fRadiusSquared;
-    }
-    fRadius = CMaths::Sqrt(fRadius) * 1.1f;
-    sphere.Set(fRadius, vCentre, 0, 0, 255);
 }
 
 void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vTarget, CVector &vClearTarget)
