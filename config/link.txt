@@ -7310,7 +7310,7 @@ text/00585960_ZN6CRadar15InitFrontEndMapEv.asm
 text/005859f0_ZN6CRadar19AddBlipToLegendListEhi.asm
 text/00585b20_sub_585b20.asm
 text/00585bf0_ZN6CRadar13Draw3dMarkersEv.asm
-text/00585fe0_nullsub_343.asm
+text/00585fe0_ZN6CRadar19SetRadarMarkerStateEih.asm
 text/00585ff0_ZN6CRadar15DrawRadarSpriteEtffh.asm
 text/00586110_ZN6CRadar16DrawRadarSectionEiii.asm
 text/00586520_ZN6CRadar19DrawRadarSectionMapEii5CRectf.asm

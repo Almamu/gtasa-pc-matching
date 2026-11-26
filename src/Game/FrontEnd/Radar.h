@@ -237,6 +237,7 @@ public:
                                         UInt32 Height, CRGBA colour);
     static void DrawYouAreHereSprite(float fXPos, float fYPos);
     static void AddBlipToLegendList(bool8 ArrowBlip, int32 BlipIndex);
+    static void SetRadarMarkerState(int32 ActualIndex, Bool8 NewState);
     static void DrawRadarMask();
     static void SetMapCentreToPlayerCoords();
     static void DrawCoordBlip(int32 BlipIndex, bool8 bDrawSpriteBlip);
