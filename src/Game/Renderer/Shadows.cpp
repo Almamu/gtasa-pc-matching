@@ -8,14 +8,17 @@
 #include "specialfx.h"
 #include "weather.h"
 #include "../Animation/CutsceneMgr.h"
-#include "../Collision/ColModel.h"
-#include "../Collision/ColSphere.h"
-#include "../Collision/ColTriangle.h"
-#include "../Collision/Collision.h"
 #include "../Core/Camera.h"
 #include "../Core/Fire.h"
 #include "../Core/Physical.h"
 #include "../Core/PtrList.h"
+// the collision headers after PtrList.h, ahead of TimeCycle.h: the original's copies of ColTriangle.h's GetNormalX and
+// GetNormalY (706c30, 706c50) come between RealTimeShadow.h's (706c10, 706c20) and TimeCycle.h's (706c70, 706c80), in
+// place; parsed earlier, they wait on the precompiled DecompressNormalFloat to the end of the unit
+#include "../Collision/ColModel.h"
+#include "../Collision/ColSphere.h"
+#include "../Collision/ColTriangle.h"
+#include "../Collision/Collision.h"
 #include "../Core/TimeCycle.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
