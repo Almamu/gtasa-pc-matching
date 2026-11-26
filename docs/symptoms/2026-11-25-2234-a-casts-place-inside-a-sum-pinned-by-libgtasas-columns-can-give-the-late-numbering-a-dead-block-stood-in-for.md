@@ -13,6 +13,8 @@ acc.sh). On the wobble x lines (libGTASA carctrl.cpp 3061/3063), the `+` sits 49
 RandomSeed's load. The cast on the sum, `((Int32)((pVehicle->RandomSeed + ...GetIndex()) & 7) - 3)`, gives 42 and 21.
 The cast on the index, `(((pVehicle->RandomSeed + (Int32)...GetIndex()) & 7) - 3)`, gives 49 and 21. clang's code is
 the same for both, which is why Android's byte-matched text kept the other spelling. Two columns before the load are
-still unexplained, and the y lines' `&` is two columns later than either spelling gives. Under cl 13 the cast on the
+still unexplained. The y lines' `&` sits two columns later by the same amount: aud64 found it is the one two-character
+shift of every row after the conversion column, on the x and y lines alike, and checked the new cast's values
+exhaustively ([11-26-0033](2026-11-26-0033-check-a-cast-moved-to-fit-libgtasas-columns-by-running-every-operand-value-through-both-forms.md)). Under cl 13 the cast on the
 index, with the block removed, matches the whole of carctrl.cpp. With the block kept, it no longer matches. So the
 dead block stood in for where the int conversion sits in the tree, not for missing code (r4b, 2026-11-25).

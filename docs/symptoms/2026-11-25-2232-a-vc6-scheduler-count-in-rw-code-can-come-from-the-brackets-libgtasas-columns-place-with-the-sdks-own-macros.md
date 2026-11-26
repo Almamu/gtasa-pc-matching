@@ -21,11 +21,11 @@ CameraBuildParallelViewMatrix (inlined into libGTASA's CameraSync, bacamera.cpp 
 - `-(camera->recipViewWindow.y) * 0.5f` (y at 429:39, `*` at 429:42) compiles under VC6 exactly as
   `(camera->recipViewWindow.y) * -0.5f`.
 
-VC6 counts each nested pair round arithmetic (logged: `((((scale * (...)))))` has two paren nodes more than
-`(((scale) * (...)))`, and a third pair round the pos line's sum one more), while a pair round a leaf or round the
-already bracketed RwV3dDotProduct body adds none. Written that way in both halves, with the SDK's macros, CameraSync's big block gets 34 and
-35 parens ahead of its two cuts, the original's, and whole-file try-func on bacamera.c is 0 failed. Where the columns
-allow two spellings (`((((scale * (` or `(((scale) * (` at 432) only one matched. The kit is
+VC6 counts each nested pair round arithmetic (logged: `((((scale * (...)))))` has two paren nodes more than `(((scale) *
+(...)))`, and a third pair round the pos line's sum one more), while a pair round a leaf or round the already bracketed
+RwV3dDotProduct body adds none. Written that way in both halves, with the SDK's macros, CameraSync's big block gets 34
+and 35 parens ahead of its two cuts, the original's, and whole-file try-func on bacamera.c is 0 failed. Where the
+columns allow two spellings (`((((scale * (` or `(((scale) * (` at 432) only one matched. The kit is
 `~/.cache/gtasa-pc/fm/r4f/kit/` (pv.py, pp.py: variant generators; lg6.sh with sch's cnt6.py for the region counts).
 
 The pos.z products' operand order isn't the first commute pass's (which ranks `(paren [cameraLTM+off])` by the offset,
@@ -35,4 +35,12 @@ or 3 (mod 4) gives the exe's x: pos first, y: at first, z: pos first. Here movin
 scale line (`((camera->recipViewWindow.y) * -0.5f)`, which fits 429's columns too) to the pos line (`(((scale + ...`)
 keeps both counts and shifts them: that is the matching form.
 
-**Issues:** #2291 (closed by this change): the two local macros and pos.z's hand-bracketed products are gone.
+**Issues:** #2291 (closed by this change, then reopened): the two local macros and pos.z's hand-bracketed products
+are gone.
+
+**Correction (aud65, #4161, 2026-11-25):** the columns don't show the bracket counts above, only where characters sit.
+One-pair forms padded with spaces (`0.5f + ( (scale) * (camera->viewOffset.y))`, `0.5f + (   scale * (...))`) fit
+all 33 and 31 rows exactly as the nested ones do, and the pos sums' continuation lines leave their counts free. The
+counts are VC6's scheduler payment, chosen by the bytes: #4161 put a `FAKEMATCH (#2291)` tag back on them (main's
+bacamera.c:201 and 337), and #2291 is open again for them. The SDK macros and `-RwV3dDotProduct` stay backed. See
+[11-26-0033](2026-11-26-0033-libgtasas-columns-pin-a-brackets-position-never-a-count-so-fit-a-one-pair-whitespace-padded-form-before-calling-a-count-backed.md).
