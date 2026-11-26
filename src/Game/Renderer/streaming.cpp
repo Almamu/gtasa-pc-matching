@@ -151,7 +151,10 @@ void EmptyStreamingFunction3() // real name unknown: an empty function nothing c
 }
 
 // Streaming.h declares it (see there). Its body is here, not in the class: with Streaming.h precompiled, cl inlines a
-// body of the header in RequestModel, where the original calls the copy (407100), and it doesn't inline this one
+// body of the header in RequestModel, where the original calls the copy (407100), and it doesn't inline this one.
+// FAKEMATCH (#4199): a header inline kept out of Streaming.h for RequestModel's bytes. The copy sits among the
+// precompiled copies of Streaming.h in class order (4070f0 SetCdImage, 407100, 407120 RequestAnimations), but a body in
+// the class or after it is inlined into RequestModel (4087e0, 119 bytes off)
 inline void CStreaming::RequestTxd(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_TXD, flags); }
 
 void CStreamingInfo::Init()
