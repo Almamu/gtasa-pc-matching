@@ -92,8 +92,10 @@ _rpD3D9VertexDeclarationGetStride(const void *vertexDeclaration)
    had cl fold the size to a constant */
 /* (v6m, 2026-11-26) MATCHES with plain reads in both remainders, each case declaring its own dst in a block. VC6
    numbers its address temporaries through the whole function, and a block-scoped dst per case moves D3DCOLOR's and
-   UBYTE4N's remainder reads to the classes (number mod 4) that rank them where the SDK object has them. With one
-   function-level dst the plain function is 13 lines off. Earlier notes follow. */
+   UBYTE4N's remainder reads to the classes (number mod 4) that rank them where the SDK object has them; it moves the
+   forwarded dst[3] terms' ranks too (commute log, classes of D3DCOLOR's dst+1, dst+0 and UBYTE4N's dst+2, dst+1:
+   (1, 0) under _res 2.42db, (3, 1) either side of _res 2.413b). With one function-level dst the plain function is 13 lines off: (3, 2) above _res 2.451b and (1, 3)
+   above _res 2.3f7b. Earlier notes follow. */
 /* (rwtag, 2026-11-15) MATCHED (0 against rpworld.lib's d3d9vertexdeclaration.obj) with volatile byte reads in the
    D3DCOLOR and UBYTE4N remainders (#2668, now gone), which kept the subtraction order; rwsdk3's probe bracket round
    `src->y * 255.0f` isn't needed with them. (rwnat, 2026-11-15) UBYTE4N's volatile read is not needed and is gone;
@@ -193,10 +195,11 @@ _rpD3D9VertexDeclarationInstWeights(RwUInt32 type, RwUInt8 *mem, const RwV4d *sr
                     dst[1] = (RwUInt8)RwFastRealToUInt32(src->y * 255.0f);
                     dst[0] = (RwUInt8)RwFastRealToUInt32(src->z * 255.0f);
                     dst[3] = (RwUInt8)RwFastRealToUInt32(src->w * 255.0f);
-                    /* VC6 sorts this remainder as one sum by rank: the forwarded dst[3] (stored after the last
-                       inlined asm) first, then the re-read bytes by their address temporaries' numbers mod 4. With
-                       dst declared in each case's own block, dst+1's temporary is 1 mod 4 and dst+0's 0, so both
-                       come after dst[3] in the SDK object's order and are loaded into al (v6m, 2026-11-26) */
+                    /* VC6 sorts this remainder as one sum by rank, highest first: the forwarded dst[3] (stored after
+                       the last inlined asm; _res, 2.42db) and the re-read bytes, ranked by their address temporaries'
+                       numbers mod 4 (2.4022 for 1, 2.0022 for 0). With dst declared in each case's own block, dst+1's
+                       temporary is 1 mod 4 and dst+0's 0, so both come after dst[3] in the SDK object's order and are
+                       loaded into al (v6m, 2026-11-26) */
                     dst[2] = 0xff - dst[3] - dst[1] - dst[0];
                 }
 
@@ -273,8 +276,9 @@ _rpD3D9VertexDeclarationInstWeights(RwUInt32 type, RwUInt8 *mem, const RwV4d *sr
                     dst[1] = (RwUInt8)RwFastRealToUInt32(src->y * 255.0f);
                     dst[2] = (RwUInt8)RwFastRealToUInt32(src->z * 255.0f);
                     dst[3] = (RwUInt8)RwFastRealToUInt32(src->w * 255.0f);
-                    /* As D3DCOLOR's: dst+2's temporary ranks above the forwarded dst[3] and dst+1's (0 mod 4) below
-                       it, the SDK object's order (v6m, 2026-11-26) */
+                    /* As D3DCOLOR's: dst+2's temporary is 3 mod 4 (2.c022) and ranks above the forwarded dst[3]
+                       (_res, 2.413b), dst+1's is 1 mod 4 (2.4022) and ranks below it, the SDK object's order (v6m,
+                       2026-11-26; aud73 corrected dst+1's class, which v6m's model expected at 0) */
                     dst[0] = 0xff - dst[2] - dst[3] - dst[1];
                 }
 

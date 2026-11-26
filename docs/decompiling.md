@@ -1617,7 +1617,8 @@ colours again ([11-14-2301](symptoms/2026-11-14-2301-vc6s-register-allocator-is-
 - A read through `*(volatile T *)&x` becomes a plain scratch load without making `x` address-taken, so the rest of the
   range shrinks: RpGeometryCreate (74ca90) split `numVerts` as the original does, and volatile byte reads gave 752320's
   `mov al, [ecx]; sub bl, al` order. VC6 won't fold a volatile read into a memory operand, and within one expression
-  volatile reads don't order a float sum. FAKEMATCHes #2666 and #2668
+  volatile reads don't order a float sum. FAKEMATCHes #2666 and #2668 (752320's are gone since #4172: a block-scoped
+  `dst` in each case renumbers the address temporaries so plain reads rank in that order)
   ([11-15-1939](symptoms/2026-11-15-1939-vc6-volatile-read-splits-a-range-or-keeps-a-byte-order.md)).
 
 Two more of cl 13's: for `NumSectors = (Size >> 11) + 2;` the shift and add temporaries coalesce with `Size` when
