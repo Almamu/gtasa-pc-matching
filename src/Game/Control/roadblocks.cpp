@@ -847,8 +847,12 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
     }
 }
 
-// The batch and the node loop come after the outer test's block, which the else arm leaves by `goto`, so that the
-// else store and the script road block are laid right after the Width arm, as the original has them (#3175).
+// The outer test only sets bGenerateDynamicRoadBlocks, and the batch and the node loop run under a test of that flag
+// (#3175). cl knows the flag's value on both paths, so the test leaves no code, but its edge lays the else store and
+// the script road block right after the Width arm, as the original has them. libGTASA backs the form: it has both of
+// the flag's stores on line-0 rows. An r15c compile of Android's file with this form gives that, because clang sinks
+// the two stores into the flag's test and threads it, and all its other rows and code are unchanged. Android's own
+// form (the true store next to the batch, no flag test) gives the stores rows of their own.
 void CRoadBlocks::GenerateRoadBlocks()
 {
     Int32 Batch;
@@ -863,139 +867,137 @@ void CRoadBlocks::GenerateRoadBlocks()
     CColPoint TestColPoint;
     CEntity *pEntity;
 
-    // FAKEMATCH (#3175): an always-true local test, folded away with no code. Its false edge reaches the batch and the
-    // node loop first in cl's reverse postorder, which lays the else store before the batch; the late layout pass
-    // then pulls it and the script road block up behind the Width arm's `jmp` to the loop test, as in the original.
-    bool bTrue = true;
-    if (bTrue)
+    if (FindPlayerWanted()->m_nChanceOnRoadBlock && FindPlayerVehicle())
     {
-        if (FindPlayerWanted()->m_nChanceOnRoadBlock && FindPlayerVehicle())
+        if (!bGenerateDynamicRoadBlocks)
         {
-            if (!bGenerateDynamicRoadBlocks)
+            for (ListNode = 0; ListNode < MAXNUMROADBLOCKS; ListNode++)
             {
-                for (ListNode = 0; ListNode < MAXNUMROADBLOCKS; ListNode++)
-                {
-                    InOrOut[ListNode] = true;
-                }
+                InOrOut[ListNode] = true;
             }
         }
-        else
-        {
-            bGenerateDynamicRoadBlocks = false;
-            goto Script;
-        }
+        bGenerateDynamicRoadBlocks = true;
+    }
+    else
+    {
+        bGenerateDynamicRoadBlocks = false;
     }
 
-    // a sixteenth of the list each frame
-    Batch = CTimer::m_FrameCounter & 15;
-
-    bGenerateDynamicRoadBlocks = true;
-
-    for (ListNode = Batch * MAXNUMROADBLOCKS / 16; ListNode < MIN(NumRoadBlocks, (Batch + 1) * MAXNUMROADBLOCKS / 16);
-         ListNode++)
+    if (bGenerateDynamicRoadBlocks)
     {
-        Node = RoadBlockNodes[ListNode];
+        // a sixteenth of the list each frame
+        Batch = CTimer::m_FrameCounter & 15;
 
-        if (!ThePaths.IsRegionLoaded(Node))
+        for (ListNode = Batch * MAXNUMROADBLOCKS / 16;
+             ListNode < MIN(NumRoadBlocks, (Batch + 1) * MAXNUMROADBLOCKS / 16); ListNode++)
         {
-            continue;
-        }
+            Node = RoadBlockNodes[ListNode];
 
-        pNode = ThePaths.FindNodePointer(Node);
-
-        DiffX = FindPlayerCoors().x - pNode->GetCoors().x;
-
-        if (DiffX > -90.0f && DiffX < 90.0f)
-        {
-            DiffY = FindPlayerCoors().y - pNode->GetCoors().y;
-
-            if (DiffY > -90.0f && DiffY < 90.0f)
+            if (!ThePaths.IsRegionLoaded(Node))
             {
-                Distance = CMaths::Sqrt(DiffX * DiffX + DiffY * DiffY);
+                continue;
+            }
 
-                if (Distance < 90.0f)
+            pNode = ThePaths.FindNodePointer(Node);
+
+            DiffX = FindPlayerCoors().x - pNode->GetCoors().x;
+
+            if (DiffX > -90.0f && DiffX < 90.0f)
+            {
+                DiffY = FindPlayerCoors().y - pNode->GetCoors().y;
+
+                if (DiffY > -90.0f && DiffY < 90.0f)
                 {
-                    if (!InOrOut[ListNode])
+                    Distance = CMaths::Sqrt(DiffX * DiffX + DiffY * DiffY);
+
+                    if (Distance < 90.0f)
                     {
-                        InOrOut[ListNode] = true;
-
-                        if ((CGeneral::GetRandomNumber() & 127) < FindPlayerWanted()->m_nChanceOnRoadBlock)
+                        if (!InOrOut[ListNode])
                         {
-                            if (GetRoadBlockNodeInfo(Node, Width, VecAlongRoadBlock))
+                            InOrOut[ListNode] = true;
+
+                            if ((CGeneral::GetRandomNumber() & 127) < FindPlayerWanted()->m_nChanceOnRoadBlock)
                             {
-                                if (pNode->Width)
+                                if (GetRoadBlockNodeInfo(Node, Width, VecAlongRoadBlock))
                                 {
-                                    float Reservation = pNode->Width / 16.0f;
-
-                                    CreateRoadBlockBetween2Points(
-                                        pNode->GetCoors() + (Reservation + Width * 0.5f) * VecAlongRoadBlock,
-                                        pNode->GetCoors() + Reservation * VecAlongRoadBlock, false);
-                                    CreateRoadBlockBetween2Points(
-                                        pNode->GetCoors() - Reservation * VecAlongRoadBlock,
-                                        pNode->GetCoors() - (Reservation + Width * 0.5f) * VecAlongRoadBlock,
-                                        false);
-                                }
-                                else
-                                {
-                                    for (ListNode2 = 0; ListNode2 < NumRoadBlocks; ListNode2++)
+                                    if (pNode->Width)
                                     {
-                                        Node2 = RoadBlockNodes[ListNode2];
+                                        float Reservation = pNode->Width / 16.0f;
 
-                                        if (ListNode != ListNode2 && !InOrOut[ListNode2] &&
-                                            ThePaths.IsRegionLoaded(Node2))
+                                        CreateRoadBlockBetween2Points(
+                                            pNode->GetCoors() + (Reservation + Width * 0.5f) * VecAlongRoadBlock,
+                                            pNode->GetCoors() + Reservation * VecAlongRoadBlock, false);
+                                        CreateRoadBlockBetween2Points(
+                                            pNode->GetCoors() - Reservation * VecAlongRoadBlock,
+                                            pNode->GetCoors() - (Reservation + Width * 0.5f) * VecAlongRoadBlock,
+                                            false);
+                                    }
+                                    else
+                                    {
+                                        for (ListNode2 = 0; ListNode2 < NumRoadBlocks; ListNode2++)
                                         {
-                                            pNode2 = ThePaths.FindNodePointer(Node2);
+                                            Node2 = RoadBlockNodes[ListNode2];
 
-                                            DiffX = pNode->GetCoors().x - pNode2->GetCoors().x;
-
-                                            if (DiffX > -30.0f && DiffX < 30.0f)
+                                            if (ListNode != ListNode2 && !InOrOut[ListNode2] &&
+                                                ThePaths.IsRegionLoaded(Node2))
                                             {
-                                                DiffY = pNode->GetCoors().y - pNode2->GetCoors().y;
+                                                pNode2 = ThePaths.FindNodePointer(Node2);
 
-                                                if (DiffY > -30.0f && DiffY < 30.0f)
+                                                DiffX = pNode->GetCoors().x - pNode2->GetCoors().x;
+
+                                                if (DiffX > -30.0f && DiffX < 30.0f)
                                                 {
-                                                    if (GetRoadBlockNodeInfo(Node2, Width2, VecAlongRoadBlock2) &&
-                                                        Width == Width2 &&
-                                                        CMaths::Abs(DotProduct(VecAlongRoadBlock,
-                                                                               VecAlongRoadBlock2)) > 0.7f)
+                                                    DiffY = pNode->GetCoors().y - pNode2->GetCoors().y;
+
+                                                    if (DiffY > -30.0f && DiffY < 30.0f)
                                                     {
-                                                        v1 = pNode->GetCoors() + CVector(0.0f, 0.0f, 1.0f);
-                                                        v2 = pNode2->GetCoors() + CVector(0.0f, 0.0f, 1.0f);
-
-                                                        if (!CWorld::ProcessLineOfSight(
-                                                                v1, v2, TestColPoint, pEntity, true, false, false,
-                                                                false, false, false, false, false))
+                                                        if (GetRoadBlockNodeInfo(Node2, Width2, VecAlongRoadBlock2) &&
+                                                            Width == Width2 &&
+                                                            CMaths::Abs(DotProduct(VecAlongRoadBlock,
+                                                                                   VecAlongRoadBlock2)) > 0.7f)
                                                         {
-                                                            VecAlongRoadBlock =
-                                                                pNode2->GetCoors() - pNode->GetCoors();
-                                                            VecAlongRoadBlock.Normalise();
+                                                            v1 = pNode->GetCoors() + CVector(0.0f, 0.0f, 1.0f);
+                                                            v2 = pNode2->GetCoors() + CVector(0.0f, 0.0f, 1.0f);
 
-                                                            CreateRoadBlockBetween2Points(
-                                                                pNode2->GetCoors() +
-                                                                    (Width * 0.5f) * VecAlongRoadBlock,
-                                                                pNode->GetCoors() -
-                                                                    (Width * 0.5f) * VecAlongRoadBlock,
-                                                                false);
+                                                            if (!CWorld::ProcessLineOfSight(
+                                                                    v1, v2, TestColPoint, pEntity, true, false, false,
+                                                                    false, false, false, false, false))
+                                                            {
+                                                                VecAlongRoadBlock =
+                                                                    pNode2->GetCoors() - pNode->GetCoors();
+                                                                VecAlongRoadBlock.Normalise();
 
-                                                            InOrOut[ListNode2] = true;
+                                                                CreateRoadBlockBetween2Points(
+                                                                    pNode2->GetCoors() +
+                                                                        (Width * 0.5f) * VecAlongRoadBlock,
+                                                                    pNode->GetCoors() -
+                                                                        (Width * 0.5f) * VecAlongRoadBlock,
+                                                                    false);
 
-                                                            break;
+                                                                InOrOut[ListNode2] = true;
+
+                                                                break;
+                                                            }
                                                         }
                                                     }
                                                 }
                                             }
                                         }
-                                    }
 
-                                    if (ListNode2 == NumRoadBlocks)
-                                    {
-                                        CreateRoadBlockBetween2Points(
-                                            pNode->GetCoors() + (Width * 0.5f) * VecAlongRoadBlock,
-                                            pNode->GetCoors() - (Width * 0.5f) * VecAlongRoadBlock, false);
+                                        if (ListNode2 == NumRoadBlocks)
+                                        {
+                                            CreateRoadBlockBetween2Points(
+                                                pNode->GetCoors() + (Width * 0.5f) * VecAlongRoadBlock,
+                                                pNode->GetCoors() - (Width * 0.5f) * VecAlongRoadBlock, false);
+                                        }
                                     }
                                 }
                             }
                         }
+                    }
+                    else
+                    {
+                        InOrOut[ListNode] = false;
                     }
                 }
                 else
@@ -1008,13 +1010,8 @@ void CRoadBlocks::GenerateRoadBlocks()
                 InOrOut[ListNode] = false;
             }
         }
-        else
-        {
-            InOrOut[ListNode] = false;
-        }
     }
 
-Script:
     // one script road block each frame
     Int32 ScriptRoadBlock = CTimer::m_FrameCounter & (MAXNUMSCRIPTROADBLOCKS - 1);
 
