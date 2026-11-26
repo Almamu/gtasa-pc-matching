@@ -6,8 +6,9 @@
 // CSimpleTransform bodies then come ahead of CPlaceable::GetHeading's in the file's own IL, which puts it at 0x74b,
 // 9204 bytes short of the 0x2b3f the precompiled CMaths::ATan2 it calls has in the precompiled header's IL (cmt,
 // 2026-11-26). That gap, not Placeable.h being first, makes it wait to the end of the unit
-// (docs/symptoms/2026-11-25-1428-*), and so does UpdateSkip, its only out-of-line caller: the original has that copy
-// at 441db0, first of the file's late batch, with UpdateSkip in the batch
+// (docs/symptoms/2026-11-25-1428-*, 2026-11-26-1812-a-header-inline-waits-*), and so does UpdateSkip, its only
+// out-of-line caller: the original has GetHeading's copy at 441db0, first of the file's late batch, with UpdateSkip
+// in the batch
 #include "../Core/Camera.h"
 #include "../Core/Pad.h"
 #include "cheat.h"
