@@ -496,13 +496,13 @@ extern float DWCineyCamLastNearClip;
 // CalculateFrustumPlanes (13441), ProcessShake() ahead of ProcessFOVLerp() (16895) and ConeCastCollisionResolve after
 // SetNearClipBasedOnPedCollision (16444; see its note, and CameraColDetAndReact's). From nullsub_303 to
 // ProcessArrestCamTwo the first pass's last functions come after IsTimeToExitThisDWCineyCamMode, as the DWARF has
-// ShouldPedControlsBeRelative and ProcessArrestCamTwo (19695, 19720), while Process_DW_DogFightCam to DoAverageOnVector stay ahead of HeliChaseCam: in
-// the DWARF's order (DogFight, Fish and WaveFunc after PlaneSpotterCam, 18432-18447, so every first-pass function after
-// them as well) HeliChaseCam and CamManCam alone come between gHCM and persistantLampPostPosBirdy, and 51a740 and 51b850
-// then match together only at gHCM 0-2. Their 32 symbols between the two give gHCM 11, persistantLampPostPosBirdy 36
-// and "BUSTED" 42, with TheCamera 54, TheText 52 and gHandShaker 30 (51a740 wants gHCM at 0-2 or 7-19, 51b850
-// persistantLampPostPosBirdy at 30-62), for room -4..+8 (518500 -31..+10, 51a740 -4..+8, 51b120 -9..+32, 51b850
-// -10..+26) on #4179's headers
+// ShouldPedControlsBeRelative and ProcessArrestCamTwo (19695, 19720), while Process_DW_DogFightCam to DoAverageOnVector
+// stay ahead of HeliChaseCam: in the DWARF's order (DogFight, Fish and WaveFunc after PlaneSpotterCam, 18432-18447, so
+// every first-pass function after them as well) HeliChaseCam and CamManCam alone come between gHCM and
+// persistantLampPostPosBirdy, and 51a740 and 51b850 then match together only at gHCM 0-2. Their 32 symbols between the
+// two give gHCM 11, persistantLampPostPosBirdy 36 and "BUSTED" 42, with TheCamera 54, TheText 52 and gHandShaker 30
+// (51a740 wants gHCM at 0-2 or 7-19, 51b850 persistantLampPostPosBirdy at 30-62), for room -4..+8 (518500 -31..+10,
+// 51a740 -4..+8, 51b120 -9..+32, 51b850 -10..+26) on #4179's headers
 // the DW heli chase camera's settings (gHCM); 0x9c bytes, as gHCM's vector constructor (84d770) has it
 class CHeliCamSettings
 {
