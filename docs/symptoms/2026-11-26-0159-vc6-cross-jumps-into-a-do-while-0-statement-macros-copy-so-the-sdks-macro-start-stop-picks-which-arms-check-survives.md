@@ -14,3 +14,8 @@ with no goto. RwD3D9RasterStreamReadDDS (81f360): `D3D9CUBEFORMATSET(_format, _p
 (RGB and RGBA) matches, whole file 0 failed. Front-end costs measured with the logging VC6 on a test file: an empty
 statement (what RWFUNCTION, RWASSERT and RWMESSAGE leave in release) costs 0 inliner nodes, `(void)0` 2 and
 `do { } while (0)` 7, so a MACRO_START macro inside an inlined callee also adds 7 to the callee's size. d3d, 2026-11-26.
+
+**Narrowed (aud71, no PR).** Only one wrapper decides: the one on the later arm's copy, the RGB X8R8G8B8 arm (main's
+d3d9dxttex.c:848). Wrapping only the earlier copy changes nothing, and the other five uses are byte-inert. A bare
+`do { } while (0);` in that one arm also matches, and that would be steering, so the macro stays in all six arms
+([11-26-0320 cross-jumper](2026-11-26-0320-vc6s-cross-jumper-keeps-the-later-arms-copy-once-that-copy-is-inside-a-do-while-0-so-only-the-deciding-arms-wrapper-matters.md)).
