@@ -2869,32 +2869,12 @@ CTask *CTaskComplexScreamInCarThenLeave::CreateSubTask(const int iSubTaskType, C
 }
 
 // AbortIK, GetPedsBopInfo and UpdateBopping are inline: their callers here inline them, and their out-of-line copies
-// (63c640, 63c8b0, 63c900) are what cl emits for an inline the file uses
+// (63c640, 63c8b0, 63c900) are what cl emits for an inline the file uses. GetPedsBopInfo and UpdateBopping are defined
+// with the bopping functions below, as libGTASA has them
 inline void CTaskSimpleCarDrive::AbortIK(CPed *pPed)
 {
     if (g_ikChainMan.IsLooking(pPed))
         g_ikChainMan.AbortLookAt(pPed);
-}
-
-inline void CTaskSimpleCarDrive::GetPedsBopInfo(CPed *pPed, int32 *startTime, int32 *bopPhase)
-{
-    CTaskSimpleCarDrive *pTaskDrive =
-        (CTaskSimpleCarDrive *)pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_CAR_DRIVE);
-    if (pTaskDrive)
-    {
-        *bopPhase = pTaskDrive->m_bopPhase;
-        *startTime = pTaskDrive->m_bopStartTime;
-    }
-}
-
-// m_currBop: how far into the beat we are (0 to 1); m_currBopSide: odd or even beat
-inline void CTaskSimpleCarDrive::UpdateBopping()
-{
-    int32 currTime = CTimer::GetTimeInMilliseconds() - m_bopStartTime;
-    int32 timeDiff = m_bopPhase;
-    int32 distIntoCycle = currTime % timeDiff;
-    m_currBop = (float)distIntoCycle / (float)timeDiff;
-    m_currBopSide = (currTime / timeDiff) % 2;
 }
 
 CTaskSimpleCarDrive::CTaskSimpleCarDrive(CVehicle *pTargetVehicle, CTaskUtilityLineUpPedWithCar *pUtility,
@@ -3322,6 +3302,67 @@ void CTaskSimpleCarDrive::FinishAnimCloseDoorRollingCB(CAnimBlendAssociation *pA
     }
 }
 
+// GetPedsBopInfo, StartBopping and UpdateBopping in libGTASA's order (TaskCar.cpp:6849, 6864, 6914, after
+// FinishAnimCloseDoorRollingCB at :6771; IsBopping :6859 and StopBopping :6908 are in TaskCar.h's class here). The
+// original's copies of the inlines come right after FinishAnimCloseDoorRollingCB (63c8b0..63c900), and StartBopping,
+// which inlines UpdateBopping defined after it, waits and comes out among the later bopping functions (642760)
+inline void CTaskSimpleCarDrive::GetPedsBopInfo(CPed *pPed, int32 *startTime, int32 *bopPhase)
+{
+    CTaskSimpleCarDrive *pTaskDrive =
+        (CTaskSimpleCarDrive *)pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_CAR_DRIVE);
+    if (pTaskDrive)
+    {
+        *bopPhase = pTaskDrive->m_bopPhase;
+        *startTime = pTaskDrive->m_bopStartTime;
+    }
+}
+
+void CTaskSimpleCarDrive::StartBopping(CPed *pPed)
+{
+    int32 startTime = -1;
+    int32 bopPhase;
+    // keep time with whoever in the car is already bopping
+    if (pPed->m_pMyVehicle->pDriver && pPed->m_pMyVehicle->pDriver != pPed)
+        GetPedsBopInfo(pPed->m_pMyVehicle->pDriver, &startTime, &bopPhase);
+
+    if (startTime == -1)
+    {
+        for (int32 i = 0; i < 3; i++)
+        {
+            if (pPed->m_pMyVehicle->pPassengers[i] && pPed->m_pMyVehicle->pPassengers[i] != pPed)
+            {
+                GetPedsBopInfo(pPed->m_pMyVehicle->pPassengers[i], &startTime, &bopPhase);
+                if (startTime != -1)
+                    break;
+            }
+        }
+    }
+
+    if (startTime != -1)
+    {
+        m_bopStartTime = startTime;
+        m_bopPhase = bopPhase;
+        UpdateBopping();
+    }
+    else
+    {
+        m_bopStartTime = CTimer::GetTimeInMilliseconds();
+        // a beat's length in milliseconds, at 60 to 120 beats a minute
+        m_bopPhase = (int32)((1.0f / (CGeneral::GetRandomNumberInRange(60, 120) / 60.0f)) * 1000.0f);
+        m_currBop = 0.0f;
+    }
+}
+
+// m_currBop: how far into the beat we are (0 to 1); m_currBopSide: odd or even beat
+inline void CTaskSimpleCarDrive::UpdateBopping()
+{
+    int32 currTime = CTimer::GetTimeInMilliseconds() - m_bopStartTime;
+    int32 timeDiff = m_bopPhase;
+    int32 distIntoCycle = currTime % timeDiff;
+    m_currBop = (float)distIntoCycle / (float)timeDiff;
+    m_currBopSide = (currTime / timeDiff) % 2;
+}
+
 // Nods the head to the beat: starts at random, runs at least 5 seconds, and blends in and out
 void CTaskSimpleCarDrive::ProcessHeadBopping(CPed *pPed, bool8 active, float distSqr)
 {
@@ -3529,42 +3570,6 @@ void CTaskSimpleCarDrive::ProcessArmBopping(CPed *pPed, bool8 active, float dist
         if (pArmAnim)
             pArmAnim->SetBlendDelta(-4.0f);
         m_isArmBopActive = false;
-    }
-}
-
-void CTaskSimpleCarDrive::StartBopping(CPed *pPed)
-{
-    int32 startTime = -1;
-    int32 bopPhase;
-    // keep time with whoever in the car is already bopping
-    if (pPed->m_pMyVehicle->pDriver && pPed->m_pMyVehicle->pDriver != pPed)
-        GetPedsBopInfo(pPed->m_pMyVehicle->pDriver, &startTime, &bopPhase);
-
-    if (startTime == -1)
-    {
-        for (int32 i = 0; i < 3; i++)
-        {
-            if (pPed->m_pMyVehicle->pPassengers[i] && pPed->m_pMyVehicle->pPassengers[i] != pPed)
-            {
-                GetPedsBopInfo(pPed->m_pMyVehicle->pPassengers[i], &startTime, &bopPhase);
-                if (startTime != -1)
-                    break;
-            }
-        }
-    }
-
-    if (startTime != -1)
-    {
-        m_bopStartTime = startTime;
-        m_bopPhase = bopPhase;
-        UpdateBopping();
-    }
-    else
-    {
-        m_bopStartTime = CTimer::GetTimeInMilliseconds();
-        // a beat's length in milliseconds, at 60 to 120 beats a minute
-        m_bopPhase = (int32)((1.0f / (CGeneral::GetRandomNumberInRange(60, 120) / 60.0f)) * 1000.0f);
-        m_currBop = 0.0f;
     }
 }
 
