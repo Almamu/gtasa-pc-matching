@@ -1,4 +1,13 @@
 #include "gamelogic.h"
+// Camera.h and Pad.h first: the original's copies of this file's header inlines start with Placeable.h's
+// CSimpleTransform::GetHeading (4410b0), the precompiled CClock::GetGameClockMinutes (4410c0), Camera.h's
+// ResetCamShakeForce (4410d0) and Pad.h's (4410e0-441110), ahead of WeaponInfo.h's, PedType.h's, Weapon.h's and
+// Ped.h's, so Placeable.h (through CCamera's base) is the first header with inline bodies the file parses itself.
+// CPlaceable::GetHeading's body then comes ahead of the precompiled CMaths::ATan2 it calls, so it waits to the end of
+// the unit (docs/symptoms/2026-11-25-1428-*), and so does UpdateSkip, its only out-of-line caller: the original has
+// that copy at 441db0, first of the file's late batch, with UpdateSkip in the batch
+#include "../Core/Camera.h"
+#include "../Core/Pad.h"
 #include "cheat.h"
 #include "../Text/messages.h"
 #include "../Text/text.h"
@@ -7,10 +16,8 @@
 #include "carctrl.h"
 #include "pickups.h"
 #include "../Clothes/clothes.h"
-#include "../Core/Camera.h"
 #include "../Core/Clock.h"
 #include "../Core/Game.h"
-#include "../Core/Pad.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Core/Wanted.h"
@@ -98,6 +105,11 @@ uint32 CGameLogic::nPrintFocusHelpTimer = 0;
 uint32 CGameLogic::nPrintFocusHelpCounter = 0;
 CWeapon CGameLogic::SavedWeaponSlots[13];
 
+// The functions are in libGTASA's definition order (its decl_lines, which Android's file follows). Those that call a
+// function defined further down wait for it: IsPlayerAllowedToGoInThisDirection and IsPlayerUse2PlayerControls on
+// IsCoopGameGoingOn, SetUpSkip and RestorePlayerStuffDuringResurrection on ClearSkip (and CAcquaintance's operator=),
+// DoWeaponStuffAtStartOf2PlayerGame on StorePedsWeapons, ResetStuffUponResurrection and Update on those: the original's
+// late batch, 441db0 on
 void CGameLogic::InitAtStartOfGame()
 {
     ActivePlayers = 1;
@@ -111,6 +123,29 @@ void CGameLogic::InitAtStartOfGame()
     nPrintFocusHelpTimer = 0;
     nPrintFocusHelpCounter = 0;
     bScriptCoopGameGoingOn = false;
+}
+
+void CGameLogic::ResetStuffUponResurrection()
+{
+    CPlayerInfo *pPlayerInfo = &CWorld::Players[CWorld::PlayerInFocus];
+
+    CMessages::ClearMessages(false);
+    CCarCtrl::ClearInterestingVehicleList();
+    CWorld::ClearExcitingStuffFromArea(pPlayerInfo->GetPos(), 4000.0f, true);
+    PassTime(720);
+    RestorePlayerStuffDuringResurrection(pPlayerInfo->pPed, pPlayerInfo->pPed->GetPosition(),
+                                         RADTODEG(pPlayerInfo->pPed->m_fCurrentHeading));
+    SortOutStreamingAndMemory(pPlayerInfo->pPed->GetPosition(), pPlayerInfo->pPed->GetHeading());
+    TheCamera.ResetCamShakeForce();
+    TheCamera.SetMotionBlur(0, 0, 0, 0, 0);
+    CPad::GetPad(0)->StopShaking(0);
+    CReferences::RemoveReferencesToPlayer();
+    CCarCtrl::CountDownToCarsAtStart = 10;
+    CPopulation::m_CountDownToPedsAtStart = 10;
+    CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = 0;
+    pPlayerInfo->pPed->ClearWeapons();  // PC only
+    GameState = GAMESTATE_PLAYING;
+    TimeOfLastEvent = 0;
 }
 
 void CGameLogic::Update()
@@ -618,6 +653,56 @@ void CGameLogic::StopPlayerMovingFromDirection(Int32 Player, CVector VecToOther)
     pPlayerPhysical->SetMoveSpeed(Speed);
 }
 
+bool CGameLogic::IsPlayerAllowedToGoInThisDirection(CPlayerPed *pPlayerPed, CVector Dir, float fExtraDist)
+{
+    if (!IsCoopGameGoingOn() || !bLimitPlayerDistance)
+        return true;
+
+    if (n2PlayerPedInFocus < 2)
+    {
+        if (pPlayerPed == CWorld::Players[n2PlayerPedInFocus].pPed)
+            return true;
+
+        CVector vecThisPedsHead(0.0f, 0.0f, 0.2f);
+        pPlayerPed->GetTransformedBonePosition(vecThisPedsHead, BONETAG_HEAD, false);
+
+        if (!pPlayerPed->GetIsOnScreen() ||
+            !CWorld::GetIsLineOfSightClear(*TheCamera.GetGameCamPosition(), vecThisPedsHead, true, false, false, false,
+                                           false, true, false))
+            return false;
+    }
+
+    float PlayerDist =
+        CMaths::Sqrt((CWorld::Players[0].pPed->GetPosition().x - CWorld::Players[1].pPed->GetPosition().x) *
+                         (CWorld::Players[0].pPed->GetPosition().x - CWorld::Players[1].pPed->GetPosition().x) +
+                     (CWorld::Players[0].pPed->GetPosition().y - CWorld::Players[1].pPed->GetPosition().y) *
+                         (CWorld::Players[0].pPed->GetPosition().y - CWorld::Players[1].pPed->GetPosition().y));
+
+    if (PlayerDist < MaxPlayerDistance + fExtraDist)
+        return true;
+
+    float DotPr = DotProduct(Dir, CWorld::Players[0].pPed->GetPosition() - CWorld::Players[1].pPed->GetPosition());
+
+    if (pPlayerPed == CWorld::Players[0].pPed)
+    {
+        return DotPr < 0.0f;
+    }
+    return DotPr > 0.0f;
+}
+
+Bool8 CGameLogic::IsPlayerUse2PlayerControls(CPlayerPed *pPlayerPed)
+{
+    if (IsCoopGameGoingOn())
+    {
+        if (n2PlayerPedInFocus == 2)
+            return true;
+
+        return pPlayerPed != CWorld::Players[n2PlayerPedInFocus].pPed;
+    }
+
+    return false;
+}
+
 bool CGameLogic::IsCoopGameGoingOn()
 {
     return CWorld::Players[0].pPed && CWorld::Players[1].pPed;
@@ -663,6 +748,113 @@ void CGameLogic::SortOutStreamingAndMemory(const CVector &posn, float heading)
     CTimer::Update();
 }
 
+void CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CVector NewCoors, float NewHeading)
+{
+    CPlayerInfo *pPlayer;
+
+    ClearSkip(false);
+
+    if (pPlayerPed->m_nHealth <= 0.0f)
+        CStats::UpdateStatsOnRespawn();
+
+    pPlayer = pPlayerPed->GetPlayerInfoForThisPlayerPed();
+    pPlayerPed->m_nHealth = pPlayer->MaxHealth;
+    pPlayerPed->m_nArmour = 0.0f;
+    pPlayerPed->m_nFlags.bIsVisible = true;
+    pPlayerPed->m_nTimeOfDeath = 0;
+    pPlayerPed->m_nPedFlags.bDoBloodyFootprints = false;
+    pPlayerPed->m_nPhysicalFlags.bRenderScorched = false;
+
+    pPlayerPed->GetPlayerData()->m_nDrunkenness = 0;
+    pPlayerPed->GetPlayerData()->m_bFadeDrunkenness = false;
+    CMBlur::ClearDrunkBlur();
+    pPlayerPed->GetPlayerData()->m_nDrugLevel = 0;
+
+    pPlayerPed->ClearAdrenaline();
+    pPlayerPed->ResetSprintEnergy();
+
+    if (pPlayerPed->m_pFire)
+    {
+        pPlayerPed->m_pFire->m_bCreatedByScript = false;
+        pPlayerPed->m_pFire->Extinguish();
+        pPlayerPed->m_pFire = NULL;
+    }
+
+    pPlayerPed->m_PedAudioEntity.TurnOffJetPack();
+
+    pPlayerPed->m_nPedFlags.bInVehicle = false;
+    CLEAR_REFERENCE(pPlayerPed->m_pMyVehicle);
+    pPlayerPed->m_pMyVehicle = NULL;
+
+    pPlayerPed->GetPlayerWanted()->Reset();
+
+    pPlayerPed->RestartNonPartialAnims();
+
+    pPlayer->MakePlayerSafe(false, 10000.0f);
+
+    pPlayerPed->m_nFlags.bRemoveFromWorld = false;
+    pPlayerPed->ClearWeaponTarget();
+    pPlayerPed->SetInitialState(false);
+    pPlayerPed->m_acquaintances = CPedType::GetPedTypeAcquaintances(pPlayerPed->GetPedType());
+
+    CCarCtrl::ClearInterestingVehicleList();
+
+    pPlayerPed->Teleport(NewCoors + CVector(0.0f, 0.0f, 1.0f), false);
+    pPlayerPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+
+    pPlayerPed->m_fCurrentHeading = DEGTORAD(NewHeading);
+    pPlayerPed->m_fDesiredHeading = pPlayerPed->m_fCurrentHeading;
+    pPlayerPed->SetHeading(DEGTORAD(NewHeading));
+
+    CTheScripts::ClearSpaceForMissionEntity(NewCoors, pPlayerPed);
+    CWorld::ClearExcitingStuffFromArea(NewCoors, 4000.0f, true);
+    pPlayerPed->RestoreHeadingRate();
+
+    pPlayerPed->SetAreaCode(AREA_MAIN_MAP);
+    pPlayerPed->m_pLastEntryExit = NULL;
+    CEntryExitManager::ClearEntryExitStack();
+
+    CGame::currArea = AREA_MAIN_MAP;
+    CPopulation::bInPoliceStation = false;
+    CStreaming::RemoveBuildingsNotInArea(AREA_MAIN_MAP);
+
+    TheCamera.SetCameraDirectlyBehindForFollowPed_CamOnAString();
+    TheCamera.RestoreWithJumpCut();
+
+    CReferences::RemoveReferencesToPlayer();
+    CGarages::PlayerArrestedOrDied();
+    CStats::SetStatValue(KILLS_SINCE_LAST_CHECKPOINT, 0.0f);
+
+    CShopping::RemoveLoadedShop();
+
+    CWorld::Remove(pPlayerPed);
+    CWorld::Add(pPlayerPed);
+
+    CHud::ResetWastedText();
+
+    CStreaming::StreamZoneModels(NewCoors);
+    CPostEffects::m_waterEnable = false;
+
+    CTimeCycle::StopExtraColour(false);
+    CPostEffects::EffectsOff();
+
+    bool bRebuildPlayer = false;  // unused: libGTASA's DWARF (1188, const 0)
+    CPedClothesDesc *pClothes = pPlayerPed->GetPlayerData()->m_pClothes;
+
+    if (pClothes->GetModel(CLOTHES_EXTRA1))
+    {
+        pClothes->SetTextureAndModel((UInt32)0, (UInt32)0, CLOTHES_TEX_EXTRA1);
+        CClothes::RebuildPlayer(pPlayerPed, false);
+    }
+    else
+        CClothes::RebuildPlayerIfNeeded(pPlayerPed);
+
+    CAudioZones::Update(true, NewCoors);
+    AudioEngine.StopPoliceScanner(true);
+    CWaterLevel::FindNearestWaterAndItsFlow();
+    TheCamera.DistanceToWater = 99999.9f;
+}
+
 void CGameLogic::PassTime(UInt32 GameMinutes)
 {
     Int32 Minutes;
@@ -690,6 +882,28 @@ void CGameLogic::PassTime(UInt32 GameMinutes)
 
     CClock::SetGameClock(Hours, Minutes, Days);
     CPickups::PassTime(GameMinutes * 1000);
+}
+
+void CGameLogic::SetUpSkip(CVector DestCoors, float DestOrientation, bool bAfterMission, CVehicle *pSpecificVehicle,
+                           bool bScriptToFinish)
+{
+    ClearSkip(false);
+
+    if (bAfterMission)
+    {
+        SkipState = SK_READY_TO_GO_AFTER_MISSION;
+    }
+    else
+    {
+        SkipState = SK_READY_TO_GO;
+    }
+    SkipDestination = DestCoors;
+    SkipDestinationOrientation = DestOrientation;
+    SkipTimer = CTimer::GetTimeInMilliseconds();
+    SkipVehicle = pSpecificVehicle;
+    if (pSpecificVehicle)
+        REGISTER_REFERENCE(pSpecificVehicle, (CEntity **)&SkipVehicle);
+    SkipToBeFinishedByScript = bScriptToFinish;
 }
 
 void CGameLogic::ClearSkip(bool bLeaveAfterMission)
@@ -737,6 +951,99 @@ bool CGameLogic::SkipCanBeActivated()
     }
 
     return false;
+}
+
+void CGameLogic::UpdateSkip()
+{
+    if (SkipState == SK_READY_TO_GO && (FindPlayerCoors() - SkipDestination).Magnitude2D() < 25.0f)
+    {
+        SkipState = SK_INACTIVE;
+    }
+
+    // after mission first, where Android tests SK_READY_TO_GO first
+    if ((SkipState == SK_READY_TO_GO_AFTER_MISSION || SkipState == SK_READY_TO_GO) &&
+        CTimer::GetTimeInMilliseconds() > SkipTimer + 35000)
+    {
+        SkipState = SK_INACTIVE;
+    }
+
+    switch (SkipState)
+    {
+    case SK_READY_TO_GO:
+    case SK_READY_TO_GO_AFTER_MISSION:
+        // PC takes the skip on the d-pad's right, where Android only asks SkipCanBeActivated
+        if (SkipCanBeActivated() && CPad::GetPad(0)->DPadRightJustDown() &&
+            !FindPlayerPed()->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR))
+        {
+            SkipState = SK_FADEOUT;
+            CPad::GetPad(0)->DisableControlsShortCut();
+            TheCamera.SetFadeColour(0, 0, 0);
+            TheCamera.Fade(2.5f, CCamera::FADE_OUT);
+            SkipTimer = CTimer::GetTimeInMilliseconds() + 3000;
+            CMessages::AddBigMessage(TheText.Get("SKIP"), 4500, BIG_MESSAGE_TITLE);
+        }
+        break;
+    case SK_FADEOUT:
+        if (CTimer::GetTimeInMilliseconds() > SkipTimer)
+        {
+            float Distance = 0.0f;
+            CVector2D Temp;
+
+            CTimer::Suspend();
+            CStreaming::LoadSceneCollision(SkipDestination);
+            CStreaming::LoadScene(SkipDestination);
+            Distance = (SkipDestination - FindPlayerCoors()).Magnitude2D();
+
+            if (FindPlayerVehicle())
+            {
+                CTheScripts::ClearSpaceForMissionEntity(SkipDestination, FindPlayerVehicle());
+                FindPlayerVehicle()->Teleport(SkipDestination, false);
+                FindPlayerVehicle()->SetHeading(DEGTORAD(SkipDestinationOrientation));
+                if (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+                {
+                    ((CBike *)FindPlayerVehicle())->PlaceOnRoadProperly();
+                }
+                else if (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
+                {
+                    ((CAutomobile *)FindPlayerVehicle())->PlaceOnRoadProperly();
+                }
+                FindPlayerVehicle()->SetMoveSpeed(FindPlayerVehicle()->GetMatrix().GetForward() *
+                                                           0.4f);
+                TheCamera.Cams[TheCamera.ActiveCam].Beta = FindPlayerVehicle()->GetHeading() - HALFPI;
+            }
+            else
+            {
+                CTheScripts::ClearSpaceForMissionEntity(SkipDestination, FindPlayerPed());
+                FindPlayerPed()->Teleport(SkipDestination, false);
+                FindPlayerPed()->GetPosition().z =
+                    1.0f + CWorld::FindGroundZForCoord(SkipDestination.x, SkipDestination.y);
+            }
+
+            SkipTimer = CTimer::GetTimeInMilliseconds() + 1500;
+            CHud::SetMessage(NULL);
+            CTimer::Resume();
+            PassTime(Distance / 20.0f + 23.0f);
+            if (SkipToBeFinishedByScript)
+            {
+                SkipState = SK_WAITING_FOR_SCRIPT_TO_FADE_IN;
+                CPad::GetPad(0)->EnableControlsShortCut();
+            }
+            else
+            {
+                TheCamera.SetFadeColour(0, 0, 0);
+                TheCamera.Fade(1.5f, CCamera::FADE_IN);
+                SkipState = SK_FADEIN;
+            }
+        }
+        break;
+    case SK_FADEIN:
+        if (CTimer::GetTimeInMilliseconds() > SkipTimer)
+        {
+            SkipState = SK_INACTIVE;
+            CPad::GetPad(0)->EnableControlsShortCut();
+        }
+        break;
+    }
 }
 
 bool CGameLogic::IsSkipWaitingForScriptToFadeIn()
@@ -904,6 +1211,28 @@ bool CGameLogic::LaRiotsActiveHere()
     return false;
 }
 
+// Equivalent: the crack moved this function and reassembled it, with 2 bytes of padding before the loop against cl's 3,
+// [esi + eax + 5a0h] for [eax + esi + 5a0h] and junk after the ret
+void CGameLogic::DoWeaponStuffAtStartOf2PlayerGame(bool bGivePlayer2Weapons)
+{
+    StorePedsWeapons(FindPlayerPed(0));
+
+    if (bGivePlayer2Weapons)
+    {
+        for (Int32 Slot = 0; Slot < 13; Slot++)
+        {
+            if (FindPlayerPed(0)->m_WeaponSlots[Slot].m_eWeaponType)
+            {
+                FindPlayerPed(1)->GiveWeapon(FindPlayerPed(0)->m_WeaponSlots[Slot].m_eWeaponType,
+                                             FindPlayerPed(0)->m_WeaponSlots[Slot].m_nAmmoTotal, true);
+            }
+        }
+
+        FindPlayerPed(0)->PickWeaponAllowedFor2Player();
+        FindPlayerPed(1)->GetPlayerData()->m_nChosenWeapon = FindPlayerPed(0)->GetPlayerData()->m_nChosenWeapon;
+    }
+}
+
 void CGameLogic::StorePedsWeapons(CPed *pPed)
 {
     for (Int32 Slot = 0; Slot < 13; Slot++)
@@ -928,321 +1257,4 @@ void CGameLogic::RestorePedsWeapons(CPed *pPed)
             pPed->GiveWeapon(SavedWeaponSlots[Slot].m_eWeaponType, SavedWeaponSlots[Slot].m_nAmmoTotal, true);
         }
     }
-}
-
-bool CGameLogic::IsPlayerAllowedToGoInThisDirection(CPlayerPed *pPlayerPed, CVector Dir, float fExtraDist)
-{
-    if (!IsCoopGameGoingOn() || !bLimitPlayerDistance)
-        return true;
-
-    if (n2PlayerPedInFocus < 2)
-    {
-        if (pPlayerPed == CWorld::Players[n2PlayerPedInFocus].pPed)
-            return true;
-
-        CVector vecThisPedsHead(0.0f, 0.0f, 0.2f);
-        pPlayerPed->GetTransformedBonePosition(vecThisPedsHead, BONETAG_HEAD, false);
-
-        if (!pPlayerPed->GetIsOnScreen() ||
-            !CWorld::GetIsLineOfSightClear(*TheCamera.GetGameCamPosition(), vecThisPedsHead, true, false, false, false,
-                                           false, true, false))
-            return false;
-    }
-
-    float PlayerDist =
-        CMaths::Sqrt((CWorld::Players[0].pPed->GetPosition().x - CWorld::Players[1].pPed->GetPosition().x) *
-                         (CWorld::Players[0].pPed->GetPosition().x - CWorld::Players[1].pPed->GetPosition().x) +
-                     (CWorld::Players[0].pPed->GetPosition().y - CWorld::Players[1].pPed->GetPosition().y) *
-                         (CWorld::Players[0].pPed->GetPosition().y - CWorld::Players[1].pPed->GetPosition().y));
-
-    if (PlayerDist < MaxPlayerDistance + fExtraDist)
-        return true;
-
-    float DotPr = DotProduct(Dir, CWorld::Players[0].pPed->GetPosition() - CWorld::Players[1].pPed->GetPosition());
-
-    if (pPlayerPed == CWorld::Players[0].pPed)
-    {
-        return DotPr < 0.0f;
-    }
-    return DotPr > 0.0f;
-}
-
-Bool8 CGameLogic::IsPlayerUse2PlayerControls(CPlayerPed *pPlayerPed)
-{
-    if (IsCoopGameGoingOn())
-    {
-        if (n2PlayerPedInFocus == 2)
-            return true;
-
-        return pPlayerPed != CWorld::Players[n2PlayerPedInFocus].pPed;
-    }
-
-    return false;
-}
-
-void CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CVector NewCoors, float NewHeading)
-{
-    CPlayerInfo *pPlayer;
-
-    ClearSkip(false);
-
-    if (pPlayerPed->m_nHealth <= 0.0f)
-        CStats::UpdateStatsOnRespawn();
-
-    pPlayer = pPlayerPed->GetPlayerInfoForThisPlayerPed();
-    pPlayerPed->m_nHealth = pPlayer->MaxHealth;
-    pPlayerPed->m_nArmour = 0.0f;
-    pPlayerPed->m_nFlags.bIsVisible = true;
-    pPlayerPed->m_nTimeOfDeath = 0;
-    pPlayerPed->m_nPedFlags.bDoBloodyFootprints = false;
-    pPlayerPed->m_nPhysicalFlags.bRenderScorched = false;
-
-    pPlayerPed->GetPlayerData()->m_nDrunkenness = 0;
-    pPlayerPed->GetPlayerData()->m_bFadeDrunkenness = false;
-    CMBlur::ClearDrunkBlur();
-    pPlayerPed->GetPlayerData()->m_nDrugLevel = 0;
-
-    pPlayerPed->ClearAdrenaline();
-    pPlayerPed->ResetSprintEnergy();
-
-    if (pPlayerPed->m_pFire)
-    {
-        pPlayerPed->m_pFire->m_bCreatedByScript = false;
-        pPlayerPed->m_pFire->Extinguish();
-        pPlayerPed->m_pFire = NULL;
-    }
-
-    pPlayerPed->m_PedAudioEntity.TurnOffJetPack();
-
-    pPlayerPed->m_nPedFlags.bInVehicle = false;
-    CLEAR_REFERENCE(pPlayerPed->m_pMyVehicle);
-    pPlayerPed->m_pMyVehicle = NULL;
-
-    pPlayerPed->GetPlayerWanted()->Reset();
-
-    pPlayerPed->RestartNonPartialAnims();
-
-    pPlayer->MakePlayerSafe(false, 10000.0f);
-
-    pPlayerPed->m_nFlags.bRemoveFromWorld = false;
-    pPlayerPed->ClearWeaponTarget();
-    pPlayerPed->SetInitialState(false);
-    pPlayerPed->m_acquaintances = CPedType::GetPedTypeAcquaintances(pPlayerPed->GetPedType());
-
-    CCarCtrl::ClearInterestingVehicleList();
-
-    pPlayerPed->Teleport(NewCoors + CVector(0.0f, 0.0f, 1.0f), false);
-    pPlayerPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-
-    pPlayerPed->m_fCurrentHeading = DEGTORAD(NewHeading);
-    pPlayerPed->m_fDesiredHeading = pPlayerPed->m_fCurrentHeading;
-    pPlayerPed->SetHeading(DEGTORAD(NewHeading));
-
-    CTheScripts::ClearSpaceForMissionEntity(NewCoors, pPlayerPed);
-    CWorld::ClearExcitingStuffFromArea(NewCoors, 4000.0f, true);
-    pPlayerPed->RestoreHeadingRate();
-
-    pPlayerPed->SetAreaCode(AREA_MAIN_MAP);
-    pPlayerPed->m_pLastEntryExit = NULL;
-    CEntryExitManager::ClearEntryExitStack();
-
-    CGame::currArea = AREA_MAIN_MAP;
-    CPopulation::bInPoliceStation = false;
-    CStreaming::RemoveBuildingsNotInArea(AREA_MAIN_MAP);
-
-    TheCamera.SetCameraDirectlyBehindForFollowPed_CamOnAString();
-    TheCamera.RestoreWithJumpCut();
-
-    CReferences::RemoveReferencesToPlayer();
-    CGarages::PlayerArrestedOrDied();
-    CStats::SetStatValue(KILLS_SINCE_LAST_CHECKPOINT, 0.0f);
-
-    CShopping::RemoveLoadedShop();
-
-    CWorld::Remove(pPlayerPed);
-    CWorld::Add(pPlayerPed);
-
-    CHud::ResetWastedText();
-
-    CStreaming::StreamZoneModels(NewCoors);
-    CPostEffects::m_waterEnable = false;
-
-    CTimeCycle::StopExtraColour(false);
-    CPostEffects::EffectsOff();
-
-    bool bRebuildPlayer = false;  // unused: libGTASA's DWARF (1188, const 0)
-    CPedClothesDesc *pClothes = pPlayerPed->GetPlayerData()->m_pClothes;
-
-    if (pClothes->GetModel(CLOTHES_EXTRA1))
-    {
-        pClothes->SetTextureAndModel((UInt32)0, (UInt32)0, CLOTHES_TEX_EXTRA1);
-        CClothes::RebuildPlayer(pPlayerPed, false);
-    }
-    else
-        CClothes::RebuildPlayerIfNeeded(pPlayerPed);
-
-    CAudioZones::Update(true, NewCoors);
-    AudioEngine.StopPoliceScanner(true);
-    CWaterLevel::FindNearestWaterAndItsFlow();
-    TheCamera.DistanceToWater = 99999.9f;
-}
-
-void CGameLogic::SetUpSkip(CVector DestCoors, float DestOrientation, bool bAfterMission, CVehicle *pSpecificVehicle,
-                           bool bScriptToFinish)
-{
-    ClearSkip(false);
-
-    if (bAfterMission)
-    {
-        SkipState = SK_READY_TO_GO_AFTER_MISSION;
-    }
-    else
-    {
-        SkipState = SK_READY_TO_GO;
-    }
-    SkipDestination = DestCoors;
-    SkipDestinationOrientation = DestOrientation;
-    SkipTimer = CTimer::GetTimeInMilliseconds();
-    SkipVehicle = pSpecificVehicle;
-    if (pSpecificVehicle)
-        REGISTER_REFERENCE(pSpecificVehicle, (CEntity **)&SkipVehicle);
-    SkipToBeFinishedByScript = bScriptToFinish;
-}
-
-void CGameLogic::UpdateSkip()
-{
-    if (SkipState == SK_READY_TO_GO && (FindPlayerCoors() - SkipDestination).Magnitude2D() < 25.0f)
-    {
-        SkipState = SK_INACTIVE;
-    }
-
-    // after mission first, where Android tests SK_READY_TO_GO first
-    if ((SkipState == SK_READY_TO_GO_AFTER_MISSION || SkipState == SK_READY_TO_GO) &&
-        CTimer::GetTimeInMilliseconds() > SkipTimer + 35000)
-    {
-        SkipState = SK_INACTIVE;
-    }
-
-    switch (SkipState)
-    {
-    case SK_READY_TO_GO:
-    case SK_READY_TO_GO_AFTER_MISSION:
-        // PC takes the skip on the d-pad's right, where Android only asks SkipCanBeActivated
-        if (SkipCanBeActivated() && CPad::GetPad(0)->DPadRightJustDown() &&
-            !FindPlayerPed()->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR))
-        {
-            SkipState = SK_FADEOUT;
-            CPad::GetPad(0)->DisableControlsShortCut();
-            TheCamera.SetFadeColour(0, 0, 0);
-            TheCamera.Fade(2.5f, CCamera::FADE_OUT);
-            SkipTimer = CTimer::GetTimeInMilliseconds() + 3000;
-            CMessages::AddBigMessage(TheText.Get("SKIP"), 4500, BIG_MESSAGE_TITLE);
-        }
-        break;
-    case SK_FADEOUT:
-        if (CTimer::GetTimeInMilliseconds() > SkipTimer)
-        {
-            float Distance = 0.0f;
-            CVector2D Temp;
-
-            CTimer::Suspend();
-            CStreaming::LoadSceneCollision(SkipDestination);
-            CStreaming::LoadScene(SkipDestination);
-            Distance = (SkipDestination - FindPlayerCoors()).Magnitude2D();
-
-            if (FindPlayerVehicle())
-            {
-                CTheScripts::ClearSpaceForMissionEntity(SkipDestination, FindPlayerVehicle());
-                FindPlayerVehicle()->Teleport(SkipDestination, false);
-                FindPlayerVehicle()->SetHeading(DEGTORAD(SkipDestinationOrientation));
-                if (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
-                {
-                    ((CBike *)FindPlayerVehicle())->PlaceOnRoadProperly();
-                }
-                else if (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
-                {
-                    ((CAutomobile *)FindPlayerVehicle())->PlaceOnRoadProperly();
-                }
-                FindPlayerVehicle()->SetMoveSpeed(FindPlayerVehicle()->GetMatrix().GetForward() *
-                                                           0.4f);
-                TheCamera.Cams[TheCamera.ActiveCam].Beta = FindPlayerVehicle()->GetHeading() - HALFPI;
-            }
-            else
-            {
-                CTheScripts::ClearSpaceForMissionEntity(SkipDestination, FindPlayerPed());
-                FindPlayerPed()->Teleport(SkipDestination, false);
-                FindPlayerPed()->GetPosition().z =
-                    1.0f + CWorld::FindGroundZForCoord(SkipDestination.x, SkipDestination.y);
-            }
-
-            SkipTimer = CTimer::GetTimeInMilliseconds() + 1500;
-            CHud::SetMessage(NULL);
-            CTimer::Resume();
-            PassTime(Distance / 20.0f + 23.0f);
-            if (SkipToBeFinishedByScript)
-            {
-                SkipState = SK_WAITING_FOR_SCRIPT_TO_FADE_IN;
-                CPad::GetPad(0)->EnableControlsShortCut();
-            }
-            else
-            {
-                TheCamera.SetFadeColour(0, 0, 0);
-                TheCamera.Fade(1.5f, CCamera::FADE_IN);
-                SkipState = SK_FADEIN;
-            }
-        }
-        break;
-    case SK_FADEIN:
-        if (CTimer::GetTimeInMilliseconds() > SkipTimer)
-        {
-            SkipState = SK_INACTIVE;
-            CPad::GetPad(0)->EnableControlsShortCut();
-        }
-        break;
-    }
-}
-
-// Equivalent: the crack moved this function and reassembled it, with 2 bytes of padding before the loop against cl's 3,
-// [esi + eax + 5a0h] for [eax + esi + 5a0h] and junk after the ret
-void CGameLogic::DoWeaponStuffAtStartOf2PlayerGame(bool bGivePlayer2Weapons)
-{
-    StorePedsWeapons(FindPlayerPed(0));
-
-    if (bGivePlayer2Weapons)
-    {
-        for (Int32 Slot = 0; Slot < 13; Slot++)
-        {
-            if (FindPlayerPed(0)->m_WeaponSlots[Slot].m_eWeaponType)
-            {
-                FindPlayerPed(1)->GiveWeapon(FindPlayerPed(0)->m_WeaponSlots[Slot].m_eWeaponType,
-                                             FindPlayerPed(0)->m_WeaponSlots[Slot].m_nAmmoTotal, true);
-            }
-        }
-
-        FindPlayerPed(0)->PickWeaponAllowedFor2Player();
-        FindPlayerPed(1)->GetPlayerData()->m_nChosenWeapon = FindPlayerPed(0)->GetPlayerData()->m_nChosenWeapon;
-    }
-}
-
-void CGameLogic::ResetStuffUponResurrection()
-{
-    CPlayerInfo *pPlayerInfo = &CWorld::Players[CWorld::PlayerInFocus];
-
-    CMessages::ClearMessages(false);
-    CCarCtrl::ClearInterestingVehicleList();
-    CWorld::ClearExcitingStuffFromArea(pPlayerInfo->GetPos(), 4000.0f, true);
-    PassTime(720);
-    RestorePlayerStuffDuringResurrection(pPlayerInfo->pPed, pPlayerInfo->pPed->GetPosition(),
-                                         RADTODEG(pPlayerInfo->pPed->m_fCurrentHeading));
-    SortOutStreamingAndMemory(pPlayerInfo->pPed->GetPosition(), pPlayerInfo->pPed->GetHeading());
-    TheCamera.ResetCamShakeForce();
-    TheCamera.SetMotionBlur(0, 0, 0, 0, 0);
-    CPad::GetPad(0)->StopShaking(0);
-    CReferences::RemoveReferencesToPlayer();
-    CCarCtrl::CountDownToCarsAtStart = 10;
-    CPopulation::m_CountDownToPedsAtStart = 10;
-    CPad::GetPad(CWorld::PlayerInFocus)->DisablePlayerControls = 0;
-    pPlayerInfo->pPed->ClearWeapons();  // PC only
-    GameState = GAMESTATE_PLAYING;
-    TimeOfLastEvent = 0;
 }

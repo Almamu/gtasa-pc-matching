@@ -58,19 +58,6 @@ enum ePedType
 class CAcquaintance
 {
     uint32 m_nAcquaintances[MAX_NUM_ACQUAINTANCE_TYPES];
-    // From is defined ahead of operator=, which calls it, for the emission order's score (#4174): under cl 13 an
-    // in-class body that calls a member defined further down the class waits (imp), and so does its first caller,
-    // gamelogic.cpp's RestorePlayerStuffDuringResurrection. The evidence has From last: libGTASA's DWARF
-    // (PedType.h:146, after operator= at 121), and PC's own copies, operator='s in gamelogic.cpp's late batch
-    // (441dd0, next to ??0CWeapon at 441e00), not at the unit's head with From's (441170). With From last,
-    // libGTASA's definition order for gamelogic.cpp holds that function's neighbours as the original does, all but
-    // UpdateSkip, whose hold isn't known (#3750)
-    void From(const CAcquaintance &src)
-    {
-        int i;
-        for (i = 0; i < MAX_NUM_ACQUAINTANCE_TYPES; i++)
-            m_nAcquaintances[i] = src.m_nAcquaintances[i];
-    }
 public:
     CAcquaintance() { Initialise(); }
     CAcquaintance(const CAcquaintance &);
@@ -91,6 +78,16 @@ public:
     void SetAsAcquaintance(int32 AcquaintanceType, uint32 AcquaintancePedTypeFlag);
     void ClearAsAcquaintance(int32 AcquaintanceType, uint32 AcquaintancePedTypeFlag);
     void ClearAcquaintances(int32 AcquaintanceType);
+private:
+    // Last, as in libGTASA's DWARF (PedType.h:146, after operator= at 121). operator= calls it, so under cl 13
+    // operator= waits for it, as does the function that first uses it: the original has operator='s copy in
+    // gamelogic.cpp's late batch (441dd0, next to ??0CWeapon at 441e00), not among the inlines at the unit's head
+    void From(const CAcquaintance &src)
+    {
+        int i;
+        for (i = 0; i < MAX_NUM_ACQUAINTANCE_TYPES; i++)
+            m_nAcquaintances[i] = src.m_nAcquaintances[i];
+    }
 };
 
 extern char *aPedTypeNames[PEDTYPE_LAST_PEDTYPE];
