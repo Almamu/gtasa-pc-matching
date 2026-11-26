@@ -719,6 +719,129 @@ void CWorld::DoZoneTestForChaser(CPhysical *pPhysical)
 {
 }
 
+// CastShadow, ProcessAttachedEntities and GetIsLineOfSightSectorListClear come before CameraToIgnoreThisObject, as in
+// libGTASA's World.cpp (lines 1825, 2389, 2566, 5697): cl holds GetIsLineOfSightSectorListClear back until
+// CameraToIgnoreThisObject is compiled, so the three come out after the file's others, at the original's addresses
+void CWorld::CastShadow(float xmin, float ymin, float xmax, float ymax)
+{
+    int32 nLeft = MAX((int32)CMaths::Floor(xmin / 50.0f + 60.0f), 0);
+    int32 nBottom = MAX((int32)CMaths::Floor(ymin / 50.0f + 60.0f), 0);
+    int32 nRight = MIN((int32)CMaths::Floor(xmax / 50.0f + 60.0f), 120);
+    int32 nTop = MIN((int32)CMaths::Floor(ymax / 50.0f + 60.0f), 120);
+
+    AdvanceCurrentScanCode();
+
+    for (int32 y = nBottom; y <= nTop; y++)
+    {
+        for (int32 x = nLeft; x <= nRight; x++)
+        {
+            CSector &sector = GetSector(x, y);
+
+            CastShadowSectorList(sector.GetOverlapBuildingPtrList(), xmin, ymin, xmax, ymax);
+        }
+    }
+}
+
+void CWorld::ProcessAttachedEntities()
+{
+    CVehiclePool &VehPool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+    int32 i = VehPool.GetSize();
+    while (i--)
+    {
+        pVehicle = VehPool.GetSlot(i);
+
+        if (pVehicle && pVehicle->m_pAttachToEntity)
+        {
+            pVehicle->m_pNOCollisionVehicle = pVehicle->m_pAttachToEntity;
+            pVehicle->PositionAttachedEntity();
+            pVehicle->UpdateRwMatrix();
+            pVehicle->UpdateRwFrame();
+        }
+    }
+
+    CObjectPool &ObjPool = CPools::GetObjectPool();
+    CObject *pObject;
+    i = ObjPool.GetSize();
+    while (i--)
+    {
+        pObject = ObjPool.GetSlot(i);
+
+        if (pObject && pObject->m_pAttachToEntity)
+        {
+            // Out of the world while it moves, to land in the lists of the sectors it ends up in
+            Remove(pObject);
+
+            pObject->PositionAttachedEntity();
+            pObject->UpdateRwMatrix();
+            pObject->UpdateRwFrame();
+
+            Add(pObject);
+        }
+    }
+}
+
+bool CWorld::GetIsLineOfSightSectorListClear(CPtrList &list, const CColLine &line, bool bSeeThroughStuff,
+                                             bool bIgnoreSomeObjectsForCamera)
+{
+    CPtrNode *pNode = list.GetHeadPtr();
+
+    while (pNode)
+    {
+        CEntity *pEntity7 = (CEntity *)pNode->GetPtr();
+        pNode = pNode->GetNextPtr();
+
+        if (pEntity7->GetScanCode() != GetCurrentScanCode() && pEntity7->GetUsesCollision())
+        {
+            pEntity7->SetScanCode(GetCurrentScanCode());
+
+            if (pEntity7 != pIgnoreEntity)
+            {
+                if (!(bIgnoreSomeObjectsForCamera && CameraToIgnoreThisObject(pEntity7)))
+                {
+                    if (CCollision::TestLineOfSight(line, pEntity7->GetMatrix(), pEntity7->GetColModel(),
+                                                    bSeeThroughStuff, false))
+                        return false;
+                }
+            }
+        }
+    }
+
+    return true;
+}
+
+bool CWorld::CameraToIgnoreThisObject(CEntity *pObject)
+{
+    CObject *ObTest;
+
+    // libGTASA's DWARF and rows (World.cpp:5697-5734) put flagCollide, bPedMode and the switch in the door test's
+    // else block, and the final return after it: both epilogues are on line 0, where a return inside the else
+    // (Android's) puts them on the closing brace. This is that form; the return inside the else is 39 bytes off
+    if (CGarages::IsModelIndexADoor(pObject->GetModelIndex()))
+    {
+        return false;
+    }
+    else
+    {
+        uint8 flagCollide = ((CObject *)pObject)->m_pObjectInfo->m_CamAvoidThis;
+
+        bool bPedMode = gCurCamColVars < 10;  // CAM_COL_VARS_FOLLOW_CAR_NEAR_RANGE, Camera.h's enum
+
+        switch (flagCollide)
+        {
+        case CAMERA_DISALLOW_COLLISION:
+            return true;
+        case CAMERA_ALLOW_COLLISION_PED_ONLY:
+            return !bPedMode;
+        case CAMERA_ALLOW_COLLISION:
+            return false;
+        case CAMERA_ALLOW_COLLISION_VEHICLE_ONLY:
+            return bPedMode;
+        }
+    }
+    return true;
+}
+
 Int32 CWorld::FindPlayerSlotWithPedPointer(void *pPlayersPed)
 {
     Int32 C;
@@ -1012,122 +1135,6 @@ bool CWorld::ProcessVerticalLineSector(CSector &sector, CRepeatSector &rsector, 
     if (fRatio < 1.0f)
         return true;
     return false;
-}
-
-void CWorld::CastShadow(float xmin, float ymin, float xmax, float ymax)
-{
-    int32 nLeft = MAX((int32)CMaths::Floor(xmin / 50.0f + 60.0f), 0);
-    int32 nBottom = MAX((int32)CMaths::Floor(ymin / 50.0f + 60.0f), 0);
-    int32 nRight = MIN((int32)CMaths::Floor(xmax / 50.0f + 60.0f), 120);
-    int32 nTop = MIN((int32)CMaths::Floor(ymax / 50.0f + 60.0f), 120);
-
-    AdvanceCurrentScanCode();
-
-    for (int32 y = nBottom; y <= nTop; y++)
-    {
-        for (int32 x = nLeft; x <= nRight; x++)
-        {
-            CSector &sector = GetSector(x, y);
-
-            CastShadowSectorList(sector.GetOverlapBuildingPtrList(), xmin, ymin, xmax, ymax);
-        }
-    }
-}
-
-void CWorld::ProcessAttachedEntities()
-{
-    CVehiclePool &VehPool = CPools::GetVehiclePool();
-    CVehicle *pVehicle;
-    int32 i = VehPool.GetSize();
-    while (i--)
-    {
-        pVehicle = VehPool.GetSlot(i);
-
-        if (pVehicle && pVehicle->m_pAttachToEntity)
-        {
-            pVehicle->m_pNOCollisionVehicle = pVehicle->m_pAttachToEntity;
-            pVehicle->PositionAttachedEntity();
-            pVehicle->UpdateRwMatrix();
-            pVehicle->UpdateRwFrame();
-        }
-    }
-
-    CObjectPool &ObjPool = CPools::GetObjectPool();
-    CObject *pObject;
-    i = ObjPool.GetSize();
-    while (i--)
-    {
-        pObject = ObjPool.GetSlot(i);
-
-        if (pObject && pObject->m_pAttachToEntity)
-        {
-            // Out of the world while it moves, to land in the lists of the sectors it ends up in
-            Remove(pObject);
-
-            pObject->PositionAttachedEntity();
-            pObject->UpdateRwMatrix();
-            pObject->UpdateRwFrame();
-
-            Add(pObject);
-        }
-    }
-}
-
-bool CWorld::GetIsLineOfSightSectorListClear(CPtrList &list, const CColLine &line, bool bSeeThroughStuff,
-                                             bool bIgnoreSomeObjectsForCamera)
-{
-    CPtrNode *pNode = list.GetHeadPtr();
-
-    while (pNode)
-    {
-        CEntity *pEntity7 = (CEntity *)pNode->GetPtr();
-        pNode = pNode->GetNextPtr();
-
-        if (pEntity7->GetScanCode() != GetCurrentScanCode() && pEntity7->GetUsesCollision())
-        {
-            pEntity7->SetScanCode(GetCurrentScanCode());
-
-            if (pEntity7 != pIgnoreEntity)
-            {
-                if (!(bIgnoreSomeObjectsForCamera && CameraToIgnoreThisObject(pEntity7)))
-                {
-                    if (CCollision::TestLineOfSight(line, pEntity7->GetMatrix(), pEntity7->GetColModel(),
-                                                    bSeeThroughStuff, false))
-                        return false;
-                }
-            }
-        }
-    }
-
-    return true;
-}
-
-bool CWorld::CameraToIgnoreThisObject(CEntity *pObject)
-{
-    CObject *ObTest;
-
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
-    // libGTASA's DWARF and rows back Android's `if (...) { return false; } else { ... }` with
-    // flagCollide and bPedMode in the else block; cl 13 then lays the return arm first (39 bytes off from +14)
-    if (CGarages::IsModelIndexADoor(pObject->GetModelIndex()))
-        return false;
-
-    uint8 flagCollide = ((CObject *)pObject)->m_pObjectInfo->m_CamAvoidThis;
-
-    bool bPedMode = gCurCamColVars < 10;  // CAM_COL_VARS_FOLLOW_CAR_NEAR_RANGE, Camera.h's enum
-
-    switch (flagCollide)
-    {
-    case CAMERA_DISALLOW_COLLISION:
-        return true;
-    case CAMERA_ALLOW_COLLISION_PED_ONLY:
-        return !bPedMode;
-    case CAMERA_ALLOW_COLLISION:
-        return false;
-    case CAMERA_ALLOW_COLLISION_VEHICLE_ONLY:
-        return bPedMode;
-    }
-    return true;
 }
 
 void CWorld::FindObjectsInRange(const CVector &Coors, float Range, bool Dist2D, Int16 *pNum, Int16 MaxNum,
