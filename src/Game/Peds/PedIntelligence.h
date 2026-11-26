@@ -908,6 +908,11 @@ public:
     void AddTaskSecondaryAttack(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_ATTACK); }
     CTask *GetTaskSecondaryAttack() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_ATTACK); }
     class CTaskSimpleFight *GetTaskFighting() const;
+    // ahead of the FindTask* bodies, as PedIntelligence.cpp's copies run: GetMentalState 5fecb0, AddTaskSecondaryDuck
+    // 5fecc0, FindTaskEventResponseByType 5fece0, FindTaskDefaultByType 5fed10. libGTASA has AddTaskSecondaryDuck ahead
+    // of them too (:1328, :1369, :1371), but GetMentalState after (:1419)
+    CMentalState &GetMentalState() { return m_mentalState; }
+    void AddTaskSecondaryDuck(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_DUCK); }
     CTask *FindTaskEventResponseByType(const int iType) const
     {
         CTask *p = m_taskManager.FindTaskByType(TASK_PRIORITY_EVENT_RESPONSE_TEMP, iType);
@@ -969,7 +974,6 @@ public:
     void SetEffectInUse(C2dEffect *pEffect);
     bool IsAttractorScannerActivated() const;
     void PauseEffectScanner(int32);
-    void AddTaskSecondaryDuck(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_DUCK); }
     class CTaskSimpleDuck *GetTaskDuck(bool bSecondaryVersionOnly) const;
     CEvent *GetCurrentEvent() const { return m_eventHandler.GetCurrentEvent(); }
     int GetNumEventsInQueue() const { return m_eventGroup.GetNumEventsInQueue(); }
@@ -993,6 +997,5 @@ private:
     void ProcessStaticCounter();
 public:
     static void SortAndStaggerAllPedsEventScannerTimers();
-    CMentalState &GetMentalState() { return m_mentalState; }
     bool HasEventOfType(const CEvent *pEvent) const { return m_eventGroup.HasEventOfType(pEvent); }
 };

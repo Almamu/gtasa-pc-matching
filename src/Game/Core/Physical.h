@@ -133,10 +133,12 @@ public:
     float GetBuoyancyConstant();
     void SetCentreOfMass(float x, float y, float z) { m_vecCOM = CVector(x, y, z); }
     void SetCentreOfMass(const CVector &);
-    void SetNeverGoStatic(bool bArg) { m_nPhysicalFlags.bNeverGoStatic = bArg; }
-    bool GetNeverGoStatic() const { return m_nPhysicalFlags.bNeverGoStatic; }
+    // libGTASA's order (Physical.h:187-192), as Physical.cpp's copies have it: GetIgnoresExplosions 5420b0 ahead of
+    // SetNeverGoStatic 5420c0
     void SetIgnoresExplosions(bool bIgnore) { m_nPhysicalFlags.bIgnoresExplosions = bIgnore; }
     bool GetIgnoresExplosions() const { return m_nPhysicalFlags.bIgnoresExplosions; }
+    void SetNeverGoStatic(bool bArg) { m_nPhysicalFlags.bNeverGoStatic = bArg; }
+    bool GetNeverGoStatic() const { return m_nPhysicalFlags.bNeverGoStatic; }
     void SetMoveSpeed(const CVector &vecMoveSpeed) { m_vecMoveSpeed = vecMoveSpeed; }
     void SetMoveSpeed(float x, float y, float z) { m_vecMoveSpeed = CVector(x, y, z); }
     void SetTurnSpeed(float x, float y, float z) { m_vecTurnSpeed = CVector(x, y, z); }
@@ -145,9 +147,6 @@ public:
     void SetUsesCollisionRecords(bool bUsesCollRecords) { m_nPhysicalFlags.bUsesCollisionRecords = bUsesCollRecords; }
     // Android declares it with no body, and libGTASA has none: Physical.cpp, its only user, defines it
     bool GetUsesCollisionRecords() const;
-    float GetDamageImpulseMagnitude() const { return m_fDamageImpulseMagnitude; }
-    uint16 GetDamagedPieceType() const { return m_nDamagedPieceType; }
-    CEntity *GetDamageEntity() const { return m_pDamageEntity; }
     CEntity *AttachEntityToEntity(CEntity *pEnt, CVector *pVecPos, RtQuat *pQuat);
     void ApplyForce(float, float, float, float, float, float);
     void ApplyForce(CVector vecForce, CVector vecOffset, bool bValidTorque);
@@ -180,6 +179,11 @@ public:
     void ApplyFrictionForce(float, float, float, float, float, float);
     void ApplyFrictionForce(CVector vecForce, CVector vecOffset);
     void FlushCollisionRecords() { m_nNoOfCollisionRecords = 0; }
+    // after FlushCollisionRecords, as libGTASA has them (:203, then :211-213) and Physical.cpp's copies do
+    // (FlushCollisionRecords 5420f0, GetDamageImpulseMagnitude 542100)
+    float GetDamageImpulseMagnitude() const { return m_fDamageImpulseMagnitude; }
+    uint16 GetDamagedPieceType() const { return m_nDamagedPieceType; }
+    CEntity *GetDamageEntity() const { return m_pDamageEntity; }
     bool GetHasCollidedWithAnyObject();
     void RemoveRefsToEntity(CEntity *pEntity);
     void DettachEntityFromEntity(float height, float direction, float strength, bool bMakeSpin);
