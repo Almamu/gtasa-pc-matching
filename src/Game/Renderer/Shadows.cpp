@@ -1738,7 +1738,9 @@ void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, floa
                                                     pToList[C].y = TempListX * pEntity->GetMatrix().GetRight().y +
                                                                    pToList[C].y * pEntity->GetMatrix().GetForward().y +
                                                                    pEntity->GetPosition().y;
-                                                    pToList[C].z = pEntity->GetPosition().z + pToList[C].z;
+                                                    // libGTASA's 3042 keeps the load, the add and the store on
+                                                    // the `+=` (27), GetPosition().z's member at 53
+                                                    pToList[C].z += pEntity->GetPosition().z;
                                                 }
 
                                                 *lightingMult = pColData->m_pTriangleArray[Tri].m_nLighting;
