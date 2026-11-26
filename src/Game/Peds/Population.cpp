@@ -1226,8 +1226,10 @@ bool CPopulation::PedMICanBeCreatedAtThisAttractor(Int32 MI, char *pBrain)
     }
     else if (!_stricmp(pBrain, "STRIPM"))
     {
-        // PC reads the model's ped type again here and returns the comparison (setne), as an inlined IsFemale does
-        return !IsFemale(MI);
+        // The ped type is read again, not through IsFemale (defined below, so cl would hold this function back for
+        // it). libGTASA inlines no IsFemale here, and its row for the test (Population.cpp:2402:79) is this line's
+        // `!=` when written `(CPedModelInfo*)`, without the space
+        return (((CPedModelInfo *)CModelInfo::GetModelInfo(MI))->GetDefaultPedType() != PEDTYPE_CIVFEMALE);
     }
 
     return true;
