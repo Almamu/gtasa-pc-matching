@@ -2,12 +2,14 @@
 #include "hud.h"
 #include "Frontend.h"
 #include "hud_colour.h"
-// Pad.h ahead of Camera.h and Entity.h, so Placeable.h isn't the first header with inline bodies the file parses
-// itself: there CPlaceable::GetHeading's and GetPosition's bodies come ahead of the precompiled CMaths::ATan2 and
-// CMatrix::GetTranslate they call, so they wait to the end of the unit (docs/symptoms/2026-11-25-1428-*), and so does
-// CalculateCachedSinCos, which inlines both. The original has it in place (583670). The file's run has no copies that
-// place Pad.h (its CPad copies are other files'), so this is one placement the order allows; Game.h's bodies alone
-// aren't enough
+// Pad.h ahead of Camera.h and Entity.h, which bring in Placeable.h. With only the few inline bodies of the headers
+// above (windows.h's, CControllerConfigManager's, CMenuManager's, GETTIMEINMILLISECONDS, CHudColours') ahead of it in
+// the file's own IL, CPlaceable::GetHeading's and GetPosition's bodies sit there at offsets below those the precompiled
+// CMaths::ATan2 and CMatrix::GetTranslate they call have in the precompiled header's, so they wait to the end of the
+// unit (docs/symptoms/2026-11-25-1428-*), and so does CalculateCachedSinCos, which inlines both. Pad.h's CPad bodies
+// ahead of them are enough; Game.h's alone aren't. The original has CalculateCachedSinCos in place (583670). The
+// file's run has no copies that place Pad.h (its CPad copies are other files'), so this is one placement the order
+// allows (Pad.h after Frontend.h gives the same)
 #include "../Core/Pad.h"
 #include "../Core/Camera.h"
 #include "../Core/Entity.h"
