@@ -2857,9 +2857,9 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
         m_vecTurnSpeedTemp.z *= CMaths::Pow(vecResistance.z, fSpeedDampingScale);
 
     m_vecTurnSpeed = Multiply3x3(GetMatrix(), m_vecTurnSpeedTemp);
-    vecSpeedDampForce.x *= fSpeedDampingScale;
-    vecSpeedDampForce.y *= fSpeedDampingScale;
-    vecSpeedDampForce.z *= fSpeedDampingScale;
+    // One compound assignment, as libGTASA has it: its DWARF inlines CVector::operator*=(float) at line 4162, whose three
+    // multiplies are the only code there, and 4160/4161 have no rows (Android's text writes the three members out)
+    vecSpeedDampForce *= fSpeedDampingScale;
 
     CVector TurnForce, TurnOffset;
     if (vecSpeedDampForce.x != 0.0f)
@@ -2897,12 +2897,15 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
     // Min call's invented bracket (none and one to three differ). (jnt, 2026-11-19) With the Min call unbracketed, as
     // libGTASA's 3847 has it, five are the fewest (5 to 8 match; none and one to four differ), and the bracket goes.
     // (pad4, 2026-11-19) With the RC plane's fLimit local gone (Android's two-use form), nine are the fewest (9 to 16
-    // match; none and one to eight are 6 bytes at +1427 or 24 at +163)
+    // match; none and one to eight are 6 bytes at +1427 or 24 at +163). (mem, 2026-11-26) With the damping scale
+    // applied by operator*= as libGTASA's line 4162 has it, eight are the fewest (8 to 12 match; one is 24 bytes at +163,
+    // three to seven 6 bytes at +1427, the autogyro's DotProduct(vecAirSpeed, vecRotorUp) order; 16 and more 18
+    // at +163)
     bool bDebug = false;
     if (bDebug)
         fLimitSpeedVals = m_vecMoveSpeed.x * 0.0f + m_vecMoveSpeed.x * 1.0f + m_vecMoveSpeed.x * 2.0f +
                           m_vecMoveSpeed.x * 3.0f + m_vecMoveSpeed.x * 4.0f + m_vecMoveSpeed.x * 5.0f +
-                          m_vecMoveSpeed.x * 6.0f + m_vecMoveSpeed.x * 7.0f + m_vecMoveSpeed.x * 8.0f;
+                          m_vecMoveSpeed.x * 6.0f + m_vecMoveSpeed.x * 7.0f;
 }
 
 bool CVehicle::DoBladeCollision(CVector vecPos, CMatrix &mat, int16 nAxisDirn, float fRadius, float fImpactMult)
