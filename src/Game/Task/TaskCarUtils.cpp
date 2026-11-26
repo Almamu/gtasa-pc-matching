@@ -857,6 +857,158 @@ CTaskUtilityLineUpPedWithCar::~CTaskUtilityLineUpPedWithCar()
 {
 }
 
+bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iDoor, CVector *pvecCarJackOffset)
+{
+    CVector vecLocalSeatPosition, Seat, ExitPoint, ExtendedExitPoint, AnimExitPoint, vecAnimPos, Diff;
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(vehicle.GetModelIndex());
+    CColPoint TestColPoint;
+    CEntity *TestEntity = NULL;
+    TestColPoint.SetPosition(0.0f, 0.0f, 0.0f);
+    float Length, ZCeiling, ZFloor;
+    bool bReturnValue = true;  // unused: libGTASA's DWARF (562, const 1)
+
+    if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating())
+    {
+        if (iDoor == CAR_DOOR_LR || iDoor == CAR_DOOR_RR)
+            vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
+        else
+            vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
+
+        if (iDoor == CAR_DOOR_LF || iDoor == CAR_DOOR_LR)
+            vecLocalSeatPosition.x = -vecLocalSeatPosition.x;
+    }
+    else
+    {
+        switch (iDoor)
+        {
+        case CAR_DOOR_LF:
+            vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
+            vecLocalSeatPosition.x = -vecLocalSeatPosition.x;
+            break;
+        case CAR_DOOR_RF:
+            vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
+            break;
+        case CAR_DOOR_LR:
+            vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
+            vecLocalSeatPosition.x = -vecLocalSeatPosition.x;
+            break;
+        case CAR_DOOR_RR:
+            vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
+            break;
+        default:
+            return false;
+        }
+    }
+
+    Seat = vehicle.GetMatrix() * vecLocalSeatPosition;
+    ExitPoint = GetPositionToOpenCarDoor(vehicle, iDoor);
+
+    if (pvecCarJackOffset)
+    {
+        vecAnimPos = *pvecCarJackOffset;
+        if (iDoor == CAR_DOOR_RF || iDoor == CAR_DOOR_RR)
+            vecAnimPos.x = -vecAnimPos.x;
+        AnimExitPoint = Multiply3x3(vehicle.GetMatrix(), vecAnimPos);
+        ExitPoint += AnimExitPoint;
+    }
+
+    if (vehicle.GetMatrix().GetUp().z < 0.0f)
+    {
+        Seat.z += 0.5f;
+        ExitPoint.z += 0.5f;
+    }
+
+    Diff = ExitPoint - Seat;
+    Diff.z = 0.0f;
+
+    if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+    {
+        ExitPoint.z += 0.2f;
+        ExtendedExitPoint = ExitPoint;
+        ExitPoint.z += 0.35f;
+    }
+    else
+    {
+        Length = Diff.Magnitude();
+        ExtendedExitPoint = Seat + Diff * ((Length + 0.35f) / Length);
+        ExtendedExitPoint.z = ExitPoint.z;
+    }
+
+    if (!CWorld::GetIsLineOfSightClear(Seat, ExtendedExitPoint, true, false, false, true, false, false, false))
+        return false;
+
+    bool bTestBuildings = true;
+    if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_TRAIN)
+        bTestBuildings = false;
+    CEntity *pHitEntity = CWorld::TestSphereAgainstWorld(ExitPoint, 0.35f, (CEntity *)&vehicle, bTestBuildings, true,
+                                                         false, true, false, false);
+    if (pHitEntity && !(pHitEntity->GetModelIndex() == MODEL_TUGSTAIR && vehicle.GetModelIndex() == MODEL_AT400))
+    {
+        if (pHitEntity != vehicle.m_pAttachToEntity)
+            return false;
+    }
+
+    // the call's result is kept in bHit and tested after the col point's z is read: the original loads ZFloor before
+    // its test (and pops it again with fstp st(0) on the return-false path), which cl only does in that statement
+    // order; testing the call straight in the if (Android) loads it after the test, 152-249 bytes off (#713)
+    bool bHit = CWorld::ProcessVerticalLine(ExitPoint, 1000.0f, TestColPoint, TestEntity, true, false, false, true,
+                                            false, false, NULL);
+    ZCeiling = TestColPoint.GetPosition().z;
+    if (bHit && ZCeiling > ExitPoint.z && ExitPoint.z + 0.6f > ZCeiling)
+        return false;
+
+    if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BOAT || vehicle.GetModelIndex() == MODEL_SKIMMER ||
+        vehicle.GetModelIndex() == MODEL_VORTEX || vehicle.GetModelIndex() == MODEL_SEASPAR || vehicle.GetModelIndex() == MODEL_LEVIATHN)
+    {
+        ZFloor = ZCeiling - 1.0f;
+    }
+    else
+    {
+        bHit = CWorld::ProcessVerticalLine(ExitPoint, -1000.0f, TestColPoint, TestEntity, true, false, false, true, false,
+                                           false, NULL);
+        ZFloor = TestColPoint.GetPosition().z;
+        if (!bHit)
+            return false;
+    }
+
+    if (ZCeiling != 0.0f && ZCeiling < ZFloor)
+        return false;
+    else
+        return true;
+}
+
+// The factor's brackets give the original's scheduling (fld of vDir.y before the store of vDir.z).
+bool CCarEnterExit::IsClearToDriveAway(const CVehicle &vehicle)
+{
+    const CColModel &colModel = CModelInfo::GetColModel(vehicle.GetModelIndex());
+    const CBox &colBox = colModel.GetBoundBox();
+    const float fLength = colBox.m_vecMax.y - colBox.m_vecMin.y;
+    const CVector &vCentre = vehicle.GetPosition();
+    CVector vDir = vehicle.GetMatrix().GetForward();
+    vDir *= (fLength * 0.5f + 1.5f);
+
+    CColPoint colPoint;
+    CEntity *pColEntity = NULL;
+    if (CWorld::ProcessLineOfSight(vCentre + vDir, vCentre, colPoint, pColEntity, true, true,
+                                   false, false, false, true, true, false) &&
+        pColEntity != (CEntity *)&vehicle)
+        return false;
+    return true;
+}
+
+CVector CTaskUtilityLineUpPedWithCar::GetPositionToOpenCarDoor(CVehicle *pVehicle, float XBlend,
+                                                               CAnimBlendAssociation *pAnim)
+{
+    CVector vecPositionToRunAnim;
+    CVector vecPositionOfCar;
+    CMatrix Matrix(pVehicle->GetMatrix());
+    vecPositionToRunAnim = GetLocalPositionToOpenCarDoor(pVehicle, XBlend, pAnim);
+    vecPositionToRunAnim = Multiply3x3(Matrix, vecPositionToRunAnim);
+    vecPositionOfCar = pVehicle->GetPosition();
+    vecPositionToRunAnim += vecPositionOfCar;
+    return vecPositionToRunAnim;
+}
+
 CVector CTaskUtilityLineUpPedWithCar::GetLocalPositionToOpenCarDoor(CVehicle *pVehicle, float XBlend,
                                                                     CAnimBlendAssociation *pAnim)
 {
@@ -1108,158 +1260,6 @@ bool CCarEnterExit::SetPedInCarDirect(CPed *pPed, CVehicle *pVehicle, const int 
         }
     }
     return true;
-}
-
-bool CCarEnterExit::IsRoomForPedToLeaveCar(const CVehicle &vehicle, const int iDoor, CVector *pvecCarJackOffset)
-{
-    CVector vecLocalSeatPosition, Seat, ExitPoint, ExtendedExitPoint, AnimExitPoint, vecAnimPos, Diff;
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(vehicle.GetModelIndex());
-    CColPoint TestColPoint;
-    CEntity *TestEntity = NULL;
-    TestColPoint.SetPosition(0.0f, 0.0f, 0.0f);
-    float Length, ZCeiling, ZFloor;
-    bool bReturnValue = true;  // unused: libGTASA's DWARF (562, const 1)
-
-    if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE || vehicle.UsesTandemSeating())
-    {
-        if (iDoor == CAR_DOOR_LR || iDoor == CAR_DOOR_RR)
-            vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
-        else
-            vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
-
-        if (iDoor == CAR_DOOR_LF || iDoor == CAR_DOOR_LR)
-            vecLocalSeatPosition.x = -vecLocalSeatPosition.x;
-    }
-    else
-    {
-        switch (iDoor)
-        {
-        case CAR_DOOR_LF:
-            vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
-            vecLocalSeatPosition.x = -vecLocalSeatPosition.x;
-            break;
-        case CAR_DOOR_RF:
-            vecLocalSeatPosition = pModelInfo->GetFrontSeatPosn();
-            break;
-        case CAR_DOOR_LR:
-            vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
-            vecLocalSeatPosition.x = -vecLocalSeatPosition.x;
-            break;
-        case CAR_DOOR_RR:
-            vecLocalSeatPosition = pModelInfo->GetBackSeatPosn();
-            break;
-        default:
-            return false;
-        }
-    }
-
-    Seat = vehicle.GetMatrix() * vecLocalSeatPosition;
-    ExitPoint = GetPositionToOpenCarDoor(vehicle, iDoor);
-
-    if (pvecCarJackOffset)
-    {
-        vecAnimPos = *pvecCarJackOffset;
-        if (iDoor == CAR_DOOR_RF || iDoor == CAR_DOOR_RR)
-            vecAnimPos.x = -vecAnimPos.x;
-        AnimExitPoint = Multiply3x3(vehicle.GetMatrix(), vecAnimPos);
-        ExitPoint += AnimExitPoint;
-    }
-
-    if (vehicle.GetMatrix().GetUp().z < 0.0f)
-    {
-        Seat.z += 0.5f;
-        ExitPoint.z += 0.5f;
-    }
-
-    Diff = ExitPoint - Seat;
-    Diff.z = 0.0f;
-
-    if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
-    {
-        ExitPoint.z += 0.2f;
-        ExtendedExitPoint = ExitPoint;
-        ExitPoint.z += 0.35f;
-    }
-    else
-    {
-        Length = Diff.Magnitude();
-        ExtendedExitPoint = Seat + Diff * ((Length + 0.35f) / Length);
-        ExtendedExitPoint.z = ExitPoint.z;
-    }
-
-    if (!CWorld::GetIsLineOfSightClear(Seat, ExtendedExitPoint, true, false, false, true, false, false, false))
-        return false;
-
-    bool bTestBuildings = true;
-    if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_TRAIN)
-        bTestBuildings = false;
-    CEntity *pHitEntity = CWorld::TestSphereAgainstWorld(ExitPoint, 0.35f, (CEntity *)&vehicle, bTestBuildings, true,
-                                                         false, true, false, false);
-    if (pHitEntity && !(pHitEntity->GetModelIndex() == MODEL_TUGSTAIR && vehicle.GetModelIndex() == MODEL_AT400))
-    {
-        if (pHitEntity != vehicle.m_pAttachToEntity)
-            return false;
-    }
-
-    // the call's result is kept in bHit and tested after the col point's z is read: the original loads ZFloor before
-    // its test (and pops it again with fstp st(0) on the return-false path), which cl only does in that statement
-    // order; testing the call straight in the if (Android) loads it after the test, 152-249 bytes off (#713)
-    bool bHit = CWorld::ProcessVerticalLine(ExitPoint, 1000.0f, TestColPoint, TestEntity, true, false, false, true,
-                                            false, false, NULL);
-    ZCeiling = TestColPoint.GetPosition().z;
-    if (bHit && ZCeiling > ExitPoint.z && ExitPoint.z + 0.6f > ZCeiling)
-        return false;
-
-    if (vehicle.GetBaseVehicleType() == VEHICLE_TYPE_BOAT || vehicle.GetModelIndex() == MODEL_SKIMMER ||
-        vehicle.GetModelIndex() == MODEL_VORTEX || vehicle.GetModelIndex() == MODEL_SEASPAR || vehicle.GetModelIndex() == MODEL_LEVIATHN)
-    {
-        ZFloor = ZCeiling - 1.0f;
-    }
-    else
-    {
-        bHit = CWorld::ProcessVerticalLine(ExitPoint, -1000.0f, TestColPoint, TestEntity, true, false, false, true, false,
-                                           false, NULL);
-        ZFloor = TestColPoint.GetPosition().z;
-        if (!bHit)
-            return false;
-    }
-
-    if (ZCeiling != 0.0f && ZCeiling < ZFloor)
-        return false;
-    else
-        return true;
-}
-
-// The factor's brackets give the original's scheduling (fld of vDir.y before the store of vDir.z).
-bool CCarEnterExit::IsClearToDriveAway(const CVehicle &vehicle)
-{
-    const CColModel &colModel = CModelInfo::GetColModel(vehicle.GetModelIndex());
-    const CBox &colBox = colModel.GetBoundBox();
-    const float fLength = colBox.m_vecMax.y - colBox.m_vecMin.y;
-    const CVector &vCentre = vehicle.GetPosition();
-    CVector vDir = vehicle.GetMatrix().GetForward();
-    vDir *= (fLength * 0.5f + 1.5f);
-
-    CColPoint colPoint;
-    CEntity *pColEntity = NULL;
-    if (CWorld::ProcessLineOfSight(vCentre + vDir, vCentre, colPoint, pColEntity, true, true,
-                                   false, false, false, true, true, false) &&
-        pColEntity != (CEntity *)&vehicle)
-        return false;
-    return true;
-}
-
-CVector CTaskUtilityLineUpPedWithCar::GetPositionToOpenCarDoor(CVehicle *pVehicle, float XBlend,
-                                                               CAnimBlendAssociation *pAnim)
-{
-    CVector vecPositionToRunAnim;
-    CVector vecPositionOfCar;
-    CMatrix Matrix(pVehicle->GetMatrix());
-    vecPositionToRunAnim = GetLocalPositionToOpenCarDoor(pVehicle, XBlend, pAnim);
-    vecPositionToRunAnim = Multiply3x3(Matrix, vecPositionToRunAnim);
-    vecPositionOfCar = pVehicle->GetPosition();
-    vecPositionToRunAnim += vecPositionOfCar;
-    return vecPositionToRunAnim;
 }
 
 // The coach and bus block sets bFreeDoor and tests it once: with the door returned straight from the test, cl lays

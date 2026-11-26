@@ -39,6 +39,33 @@ CAEStreamingChannel::CAEStreamingChannel(IDirectSound *pDirectSound, UInt16 chan
 {
 }
 
+CAEStreamingChannel::~CAEStreamingChannel()
+{
+    Stop();
+
+    if (m_pDirectSoundBuffer)
+        ((IDirectSoundBuffer8 *)m_pDirectSoundBuffer)->SetFX(0, NULL, NULL);
+
+    if (m_pSilenceBuffer)
+        m_pSilenceBuffer->Release();
+    m_pSilenceBuffer = NULL;
+
+    if (m_pDirectSoundBuffer)
+        m_pDirectSoundBuffer->Release();
+    m_pDirectSoundBuffer = NULL;
+
+    if (m_pCurrentStream)
+    {
+        delete m_pCurrentStream;
+        m_pCurrentStream = NULL;
+    }
+    if (m_pNextStream)
+    {
+        delete m_pNextStream;
+        m_pNextStream = NULL;
+    }
+}
+
 // the other way round from GetActiveTrackID: the original returns -1 in line
 long CAEStreamingChannel::GetLength()
 {
@@ -193,6 +220,43 @@ void CAEStreamingChannel::RemoveEQ()
     m_bEQEnabled = false;
 }
 
+bool CAEStreamingChannel::Initialise()
+{
+    bool ret = false;
+
+    CoInitialize(NULL);
+
+    DSBUFFERDESC desc;
+    memset(&desc, 0, sizeof(desc));
+    desc.dwSize = sizeof(DSBUFFERDESC);
+    desc.dwBufferBytes = 0xc0000;
+    desc.dwReserved = 0;
+    desc.lpwfxFormat = &m_WaveFormat;
+    desc.guid3DAlgorithm = GUID_NULL;
+    desc.dwFlags = DSBCAPS_LOCSOFTWARE | DSBCAPS_CTRLFREQUENCY | DSBCAPS_CTRLVOLUME | DSBCAPS_CTRLFX |
+                   DSBCAPS_GLOBALFOCUS | DSBCAPS_GETCURRENTPOSITION2;
+
+    m_WaveFormat.wFormatTag = WAVE_FORMAT_PCM;
+    m_WaveFormat.cbSize = 0;
+    m_WaveFormat.nChannels = 2;
+    m_WaveFormat.wBitsPerSample = 16;
+    m_WaveFormat.nSamplesPerSec = 48000;
+    m_WaveFormat.nAvgBytesPerSec = 192000;
+    m_WaveFormat.nBlockAlign = 4;
+
+    if (m_pDirectSound->CreateSoundBuffer(&desc, &m_pDirectSoundBuffer, NULL) >= 0)
+    {
+        ret = true;
+        m_bInitialised = true;
+        SetOriginalFrequency(m_WaveFormat.nSamplesPerSec);
+        m_pReadBuffer = m_ReadBuffer;
+        m_bLooping = true;
+    }
+
+    InitialiseSilence();
+    return ret;
+}
+
 void CAEStreamingChannel::InitialiseSilence()
 {
     DSBUFFERDESC desc;
@@ -212,6 +276,67 @@ void CAEStreamingChannel::InitialiseSilence()
         m_pSilenceBuffer->Unlock(pAudio, dwBytes, NULL, 0);
         m_pSilenceBuffer->Play(0, 0, DSBPLAY_LOOPING);
     }
+}
+
+int CAEStreamingChannel::PrepareStream(CAEStreamingDecoder *stream, Int8 SoundFlags, bool bNeedStop)
+{
+    if (stream == NULL || m_pDirectSoundBuffer == NULL)
+        return -1;
+
+    if (bNeedStop)
+    {
+        if (m_trackStatus == STREAM_STATUS_PLAYING || m_trackStatus == STREAM_STATUS_STARVED ||
+            m_trackStatus == STREAM_STATUS_STARTING)
+        {
+            if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, -100.0f, 35, true))
+                m_pDirectSoundBuffer->Stop();
+        }
+        m_trackStatus = STREAM_STATUS_STOPPED;
+    }
+
+    if (m_pCurrentStream)
+    {
+        delete m_pCurrentStream;
+        m_pCurrentStream = NULL;
+    }
+    m_pCurrentStream = stream;
+
+    m_bLoopTrack = SoundFlags & STREAM_FLAG_LOOP;
+
+    void *pAudio;
+    DWORD dwBytes;
+    if (m_pDirectSoundBuffer->Lock(0, 0, &pAudio, &dwBytes, NULL, NULL, DSBLOCK_ENTIREBUFFER) >= 0)
+    {
+        unsigned long read = FillBuffer(pAudio, dwBytes);
+        if (read != dwBytes)
+        {
+            memset((char *)pAudio + read, 0, dwBytes - read);
+            m_bNeedToFinish = true;
+        }
+        else
+            m_bNeedToFinish = false;
+
+        for (unsigned int i = 0; i < dwBytes / 4; i++)
+            ((DWORD *)pAudio)[i] |= 0x10001;
+
+        m_pDirectSoundBuffer->Unlock(pAudio, dwBytes, NULL, 0);
+    }
+
+    if (m_trackStatus != STREAM_STATUS_PLAYING && m_trackStatus != STREAM_STATUS_STARTING &&
+        m_trackStatus != STREAM_STATUS_PAUSED)
+        m_trackStatus = STREAM_STATUS_READY;
+
+    m_lastSlot = 0;
+
+    SetOriginalFrequency(m_pCurrentStream->GetSampleRate());
+
+    m_bSilenced = false;
+    m_bNeedSwitch = false;
+    m_bShouldStop = false;
+
+    m_pDirectSoundBuffer->SetCurrentPosition(0);
+
+    return 0;
 }
 
 void CAEStreamingChannel::Play(Int16 StartOffsetMs, Int8 SoundFlags, float freqFac)
@@ -373,131 +498,6 @@ void CAEStreamingChannel::Pause()
             m_pDirectSoundBuffer->Stop();
         m_trackStatus = STREAM_STATUS_PAUSED;
     }
-}
-
-CAEStreamingChannel::~CAEStreamingChannel()
-{
-    Stop();
-
-    if (m_pDirectSoundBuffer)
-        ((IDirectSoundBuffer8 *)m_pDirectSoundBuffer)->SetFX(0, NULL, NULL);
-
-    if (m_pSilenceBuffer)
-        m_pSilenceBuffer->Release();
-    m_pSilenceBuffer = NULL;
-
-    if (m_pDirectSoundBuffer)
-        m_pDirectSoundBuffer->Release();
-    m_pDirectSoundBuffer = NULL;
-
-    if (m_pCurrentStream)
-    {
-        delete m_pCurrentStream;
-        m_pCurrentStream = NULL;
-    }
-    if (m_pNextStream)
-    {
-        delete m_pNextStream;
-        m_pNextStream = NULL;
-    }
-}
-
-bool CAEStreamingChannel::Initialise()
-{
-    bool ret = false;
-
-    CoInitialize(NULL);
-
-    DSBUFFERDESC desc;
-    memset(&desc, 0, sizeof(desc));
-    desc.dwSize = sizeof(DSBUFFERDESC);
-    desc.dwBufferBytes = 0xc0000;
-    desc.dwReserved = 0;
-    desc.lpwfxFormat = &m_WaveFormat;
-    desc.guid3DAlgorithm = GUID_NULL;
-    desc.dwFlags = DSBCAPS_LOCSOFTWARE | DSBCAPS_CTRLFREQUENCY | DSBCAPS_CTRLVOLUME | DSBCAPS_CTRLFX |
-                   DSBCAPS_GLOBALFOCUS | DSBCAPS_GETCURRENTPOSITION2;
-
-    m_WaveFormat.wFormatTag = WAVE_FORMAT_PCM;
-    m_WaveFormat.cbSize = 0;
-    m_WaveFormat.nChannels = 2;
-    m_WaveFormat.wBitsPerSample = 16;
-    m_WaveFormat.nSamplesPerSec = 48000;
-    m_WaveFormat.nAvgBytesPerSec = 192000;
-    m_WaveFormat.nBlockAlign = 4;
-
-    if (m_pDirectSound->CreateSoundBuffer(&desc, &m_pDirectSoundBuffer, NULL) >= 0)
-    {
-        ret = true;
-        m_bInitialised = true;
-        SetOriginalFrequency(m_WaveFormat.nSamplesPerSec);
-        m_pReadBuffer = m_ReadBuffer;
-        m_bLooping = true;
-    }
-
-    InitialiseSilence();
-    return ret;
-}
-
-int CAEStreamingChannel::PrepareStream(CAEStreamingDecoder *stream, Int8 SoundFlags, bool bNeedStop)
-{
-    if (stream == NULL || m_pDirectSoundBuffer == NULL)
-        return -1;
-
-    if (bNeedStop)
-    {
-        if (m_trackStatus == STREAM_STATUS_PLAYING || m_trackStatus == STREAM_STATUS_STARVED ||
-            m_trackStatus == STREAM_STATUS_STARTING)
-        {
-            if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, -100.0f, 35, true))
-                m_pDirectSoundBuffer->Stop();
-        }
-        m_trackStatus = STREAM_STATUS_STOPPED;
-    }
-
-    if (m_pCurrentStream)
-    {
-        delete m_pCurrentStream;
-        m_pCurrentStream = NULL;
-    }
-    m_pCurrentStream = stream;
-
-    m_bLoopTrack = SoundFlags & STREAM_FLAG_LOOP;
-
-    void *pAudio;
-    DWORD dwBytes;
-    if (m_pDirectSoundBuffer->Lock(0, 0, &pAudio, &dwBytes, NULL, NULL, DSBLOCK_ENTIREBUFFER) >= 0)
-    {
-        unsigned long read = FillBuffer(pAudio, dwBytes);
-        if (read != dwBytes)
-        {
-            memset((char *)pAudio + read, 0, dwBytes - read);
-            m_bNeedToFinish = true;
-        }
-        else
-            m_bNeedToFinish = false;
-
-        for (unsigned int i = 0; i < dwBytes / 4; i++)
-            ((DWORD *)pAudio)[i] |= 0x10001;
-
-        m_pDirectSoundBuffer->Unlock(pAudio, dwBytes, NULL, 0);
-    }
-
-    if (m_trackStatus != STREAM_STATUS_PLAYING && m_trackStatus != STREAM_STATUS_STARTING &&
-        m_trackStatus != STREAM_STATUS_PAUSED)
-        m_trackStatus = STREAM_STATUS_READY;
-
-    m_lastSlot = 0;
-
-    SetOriginalFrequency(m_pCurrentStream->GetSampleRate());
-
-    m_bSilenced = false;
-    m_bNeedSwitch = false;
-    m_bShouldStop = false;
-
-    m_pDirectSoundBuffer->SetCurrentPosition(0);
-
-    return 0;
 }
 
 // The starved arm falls into the slot's refill and the other arms sit after the refill's epilogue, jumping back to it:

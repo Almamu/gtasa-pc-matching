@@ -129,6 +129,67 @@ void CAEAudioHardware::InitialiseEAX()
     }
 }
 
+void CAEAudioHardware::Terminate()
+{
+    m_bInitialised = false;
+
+    m_streamThread.Stop();
+    AESmoothFadeThread.Stop();
+
+    m_streamThread.WaitForExit();
+    AESmoothFadeThread.WaitForExit();
+
+    for (UInt32 i = 0; i < 64; i++)
+    {
+        if (m_pPhysicalAudioChannels[i])
+        {
+            delete m_pPhysicalAudioChannels[i];
+            m_pPhysicalAudioChannels[i] = NULL;
+        }
+    }
+
+    if (m_pBankLoader)
+    {
+        delete m_pBankLoader;
+        m_pBankLoader = NULL;
+    }
+    if (m_pTrackLoader)
+    {
+        delete m_pTrackLoader;
+        m_pTrackLoader = NULL;
+    }
+
+    if (field_E0C)
+        field_E0C->Release();
+    field_E0C = NULL;
+
+    if (field_DA0)
+        field_DA0->Release();
+    field_DA0 = NULL;
+}
+
+void CAEAudioHardware::Service()
+{
+    IsForeground();
+
+    field_E0C->CommitDeferredSettings();
+
+    RescaleChannelVolumes();
+
+    if (m_nDA8)
+        UpdateReverbEnvironment();
+
+    for (int i = 1; i < m_nNumAudioChannels; i++)
+        m_pPhysicalAudioChannels[i]->SynchPlayback();
+
+    for (int i = 1; i < m_nNumAudioChannels; i++)
+        m_pPhysicalAudioChannels[i]->Service();
+
+    m_pBankLoader->UpdateVirtualChannels(&m_VirtualChannelSettings, m_VirtualChannelSoundLengths,
+                                         m_VirtualChannelLoopTimes);
+    m_pBankLoader->readAudioStreams();
+}
+
 void CAEAudioHardware::PlaySound(Int16 ClientHandle, UInt16 Channel, UInt16 SoundID, UInt16 BankSlotID,
                                  Int16 StartOffsetMs, Int16 SoundFlags, float FrequencyFac)
 {
@@ -686,71 +747,10 @@ void CAEAudioHardware::PauseAllSounds()
     }
 }
 
-void CAEAudioHardware::Terminate()
-{
-    m_bInitialised = false;
-
-    m_streamThread.Stop();
-    AESmoothFadeThread.Stop();
-
-    m_streamThread.WaitForExit();
-    AESmoothFadeThread.WaitForExit();
-
-    for (UInt32 i = 0; i < 64; i++)
-    {
-        if (m_pPhysicalAudioChannels[i])
-        {
-            delete m_pPhysicalAudioChannels[i];
-            m_pPhysicalAudioChannels[i] = NULL;
-        }
-    }
-
-    if (m_pBankLoader)
-    {
-        delete m_pBankLoader;
-        m_pBankLoader = NULL;
-    }
-    if (m_pTrackLoader)
-    {
-        delete m_pTrackLoader;
-        m_pTrackLoader = NULL;
-    }
-
-    if (field_E0C)
-        field_E0C->Release();
-    field_E0C = NULL;
-
-    if (field_DA0)
-        field_DA0->Release();
-    field_DA0 = NULL;
-}
-
 void CAEAudioHardware::ResumeAllSounds()
 {
     if (m_bInitialised)
         RescaleChannelVolumes();
-}
-
-void CAEAudioHardware::Service()
-{
-    IsForeground();
-
-    field_E0C->CommitDeferredSettings();
-
-    RescaleChannelVolumes();
-
-    if (m_nDA8)
-        UpdateReverbEnvironment();
-
-    for (int i = 1; i < m_nNumAudioChannels; i++)
-        m_pPhysicalAudioChannels[i]->SynchPlayback();
-
-    for (int i = 1; i < m_nNumAudioChannels; i++)
-        m_pPhysicalAudioChannels[i]->Service();
-
-    m_pBankLoader->UpdateVirtualChannels(&m_VirtualChannelSettings, m_VirtualChannelSoundLengths,
-                                         m_VirtualChannelLoopTimes);
-    m_pBankLoader->readAudioStreams();
 }
 
 // DirectSound's in place of Android's OpenAL: as many channels as the card has free 3D buffers, if it has 24, up to 64,

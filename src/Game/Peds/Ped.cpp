@@ -4656,6 +4656,8 @@ void CPed::Undress(char *ModelFilename)
     CWorld::Remove(this);
 }
 
+// SetPedState(PED_IDLE) written out: SetPedState waits for the unit's late passes, and a call to it would hold Dress
+// there too, where the original has Dress in place after Undress
 void CPed::Dress()
 {
     int32 modelId;
@@ -4665,7 +4667,7 @@ void CPed::Dress()
     SetModelIndex(modelId);
 
     if (m_nPedState != PED_DRIVING)
-        SetPedState(PED_IDLE);
+        m_nPedState = PED_IDLE;
 
     CWorld::Add(this);
 
@@ -4958,7 +4960,6 @@ void CPed::StopPlayingHandSignal()
         pTask->MakeAbortable(this, CTask::ABORT_PRIORITY_URGENT, NULL);
 }
 
-// Dress inlines it
 void CPed::SetPedState(const ePedState pedState)
 {
     if (pedState == PED_DEAD || pedState == PED_DIE)
