@@ -52,8 +52,12 @@ public:
     // first is 5328a0), and the original has no GetTimeStepNonClipped at all. Without the brackets 4633b0 differs
     // (inl4, #3751)
     static uint32 GetTimeElapsedInMillisecondsNonClipped() { return (ms_fTimeStepNonClipped / 50.0f) * 1000.0f; }
-    static void SetTimeScale(float fTimeScale) { ms_fTimeScale = fTimeScale; }
+    // GetTimeScale's body ahead of SetTimeScale's: the original's copies in cheat.cpp's run are GetTimeScale (4383e0)
+    // then SetTimeScale (4383f0). libGTASA declares SetTimeScale first (Timer.h:88, GetTimeScale :89) but defines it
+    // after the class (:115). Defined after the class here, it changes PedGroup's count-fragile 5f8180 (9 bytes), so
+    // the two swap places in the class instead (#3750, phi)
     static float GetTimeScale() { return ms_fTimeScale; }
+    static void SetTimeScale(float fTimeScale) { ms_fTimeScale = fTimeScale; }
     // PC's: Android's `timeStep > 0.00001f ? timeStep : 0.00001f` stores either arm with an integer mov, where
     // CPhysical::ApplySpeed and ProcessCollision pick the value on the x87 stack and store it once (#6)
     static void SetTimeStep(float timeStep)

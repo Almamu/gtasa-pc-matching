@@ -139,8 +139,13 @@ public:
     static void SetFxEnvTransScl(RpMaterial *pMaterial, float envTransX, float envTransY);
     static float GetFxEnvTransSclX(RpMaterial *pMaterial);
     static float GetFxEnvTransSclY(RpMaterial *pMaterial);
-    static float GetEnvMapLightingMult() { return m_EnvMapLightingMult; }
+    // SetEnvMapLightingMult's body ahead of GetEnvMapLightingMult's: the original's copies in CarFXRenderer.cpp's run
+    // are SetEnvMapLightingMult (5d5aa0) then GetEnvMapLightingMult (5d5ab0). libGTASA declares the getter first
+    // (CustomCarEnvMapPipeline.h:173, the setter :174) but defines both after the class, the setter (:238) ahead of the
+    // getter (:242). Defined after the class here, they change PedGroup's count-fragile 5f8180 (9 bytes), so the two
+    // swap places in the class instead (#3750, phi)
     static void SetEnvMapLightingMult(float m) { m_EnvMapLightingMult = m; }
+    static float GetEnvMapLightingMult() { return m_EnvMapLightingMult; }
     static CustomEnvMapPipeMaterialData *DuplicateCustomEnvMapPipeMaterialData(CustomEnvMapPipeMaterialData **ppData);
     static void SetFxSpecTexture(RpMaterial *pMaterial, RwTexture *customTexture);
     static RwTexture *GetFxSpecTexture(RpMaterial *pMaterial);
