@@ -178,6 +178,22 @@ void FindSplinePathPositionFloat(float *pResult, float *pPath, float Timer, UInt
     }
 }
 
+// defined ahead of LoadPathSplines, which calls it, as the original's addresses have it (5b24a0, 5b24d0; Android defines
+// it last): built without the precompiled header (build.py's NO_PCH_UNITS), LoadPathSplines otherwise
+// waits for it and comes out after Process_FlyBy
+void CCamera::DeleteCutSceneCamDataMemory()
+{
+    int SplineType;
+    for (SplineType = 0; SplineType < 4; SplineType++)
+    {
+        if (m_arrPathArray[SplineType].m_arr_PathData)
+        {
+            delete[] m_arrPathArray[SplineType].m_arr_PathData;
+            m_arrPathArray[SplineType].m_arr_PathData = NULL;
+        }
+    }
+}
+
 void CCamera::LoadPathSplines(int32 fid)
 {
     // libGTASA's DWARF declares these, unused (constant values or no location, lines 31-41), as Android's text has them
@@ -242,19 +258,6 @@ void CCamera::LoadPathSplines(int32 fid)
                 pData++;
                 pToken = strtok(NULL, ", \t");
             }
-        }
-    }
-}
-
-void CCamera::DeleteCutSceneCamDataMemory()
-{
-    int SplineType;
-    for (SplineType = 0; SplineType < 4; SplineType++)
-    {
-        if (m_arrPathArray[SplineType].m_arr_PathData)
-        {
-            delete[] m_arrPathArray[SplineType].m_arr_PathData;
-            m_arrPathArray[SplineType].m_arr_PathData = NULL;
         }
     }
 }
