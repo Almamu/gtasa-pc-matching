@@ -90,8 +90,12 @@ _rpD3D9VertexDeclarationGetStride(const void *vertexDeclaration)
    RwFastRealToUInt32 in the dead argument slots and a 16-byte frame, where cl gives them a 32-byte frame of their own;
    the loops and the D3DCOLOR and UBYTE4N cases' constants also take other registers. Each case returning on its own
    had cl fold the size to a constant */
-/* (rwtag, 2026-11-15) MATCHES (0 against rpworld.lib's d3d9vertexdeclaration.obj) with volatile byte reads in the
-   D3DCOLOR and UBYTE4N remainders (FAKEMATCH #2668), which keep the subtraction order; rwsdk3's probe bracket round
+/* (v6m, 2026-11-26) MATCHES with plain reads in both remainders, each case declaring its own dst in a block. VC6
+   numbers its address temporaries through the whole function, and a block-scoped dst per case moves D3DCOLOR's and
+   UBYTE4N's remainder reads to the classes (number mod 4) that rank them where the SDK object has them. With one
+   function-level dst the plain function is 13 lines off. Earlier notes follow. */
+/* (rwtag, 2026-11-15) MATCHED (0 against rpworld.lib's d3d9vertexdeclaration.obj) with volatile byte reads in the
+   D3DCOLOR and UBYTE4N remainders (#2668, now gone), which kept the subtraction order; rwsdk3's probe bracket round
    `src->y * 255.0f` isn't needed with them. (rwnat, 2026-11-15) UBYTE4N's volatile read is not needed and is gone;
    D3DCOLOR's two remain. There the SDK object loads dst[1] and dst[0] into al and subtracts the register, where VC6
    folds each plain load into `sub bl, [mem]` (FoldLoadIntoUse: a temp with a def and one use that can take memory).
@@ -107,258 +111,298 @@ _rpD3D9VertexDeclarationGetStride(const void *vertexDeclaration)
 RwUInt32
 _rpD3D9VertexDeclarationInstWeights(RwUInt32 type, RwUInt8 *mem, const RwV4d *src, RwInt32 numVerts, RwUInt32 stride)
 {
-    RwUInt8 *dst;
     RwInt32 i;
 
     switch (type)
     {
     case D3DDECLTYPE_FLOAT1:
-        dst = mem;
-        for (i = 0; i < numVerts; i++)
         {
-            *((RwReal *)dst) = src->x;
+            RwUInt8 *dst = mem;
 
-            src++;
-            dst += stride;
+            for (i = 0; i < numVerts; i++)
+            {
+                *((RwReal *)dst) = src->x;
+
+                src++;
+                dst += stride;
+            }
+            break;
         }
-        break;
 
     case D3DDECLTYPE_FLOAT2:
-        dst = mem;
-        for (i = 0; i < numVerts; i++)
         {
-            ((RwReal *)dst)[0] = src->x;
-            ((RwReal *)dst)[1] = src->y;
+            RwUInt8 *dst = mem;
 
-            src++;
-            dst += stride;
+            for (i = 0; i < numVerts; i++)
+            {
+                ((RwReal *)dst)[0] = src->x;
+                ((RwReal *)dst)[1] = src->y;
+
+                src++;
+                dst += stride;
+            }
+            break;
         }
-        break;
 
     case D3DDECLTYPE_FLOAT3:
-        dst = mem;
-        for (i = 0; i < numVerts; i++)
         {
-            *((RwV4d *)dst) = *src;
+            RwUInt8 *dst = mem;
 
-            src++;
-            dst += stride;
+            for (i = 0; i < numVerts; i++)
+            {
+                *((RwV4d *)dst) = *src;
+
+                src++;
+                dst += stride;
+            }
+            break;
         }
-        break;
 
     case D3DDECLTYPE_FLOAT4:
-        dst = mem;
-        for (i = 0; i < numVerts; i++)
         {
-            ((RwReal *)dst)[0] = src->x;
-            ((RwReal *)dst)[1] = src->y;
-            ((RwReal *)dst)[2] = src->z;
-            ((RwReal *)dst)[3] = src->w;
+            RwUInt8 *dst = mem;
 
-            src++;
-            dst += stride;
+            for (i = 0; i < numVerts; i++)
+            {
+                ((RwReal *)dst)[0] = src->x;
+                ((RwReal *)dst)[1] = src->y;
+                ((RwReal *)dst)[2] = src->z;
+                ((RwReal *)dst)[3] = src->w;
+
+                src++;
+                dst += stride;
+            }
+            break;
         }
-        break;
 
     case D3DDECLTYPE_D3DCOLOR:
-        dst = mem;
-        for (i = 0; i < numVerts; i++)
         {
-            if (src->x >= 1.0f)
-            {
-                dst[2] = 0xff;
-                dst[1] = 0;
-                dst[0] = 0;
-                dst[3] = 0;
-            }
-            else
-            {
-                dst[1] = (RwUInt8)RwFastRealToUInt32(src->y * 255.0f);
-                dst[0] = (RwUInt8)RwFastRealToUInt32(src->z * 255.0f);
-                dst[3] = (RwUInt8)RwFastRealToUInt32(src->w * 255.0f);
-                /* FAKEMATCH (#2668): volatile reads keep the SDK object's subtraction order. VC6 sorts the remainder
-                   as one sum (255 + -dst[3] + -dst[1] + -dst[0]) by rank (its commute log): a volatile read is an
-                   op605 node ranked 1.001b, under the forwarded dst[3] (_res, 2.451b), so the order is dst[3], dst[1],
-                   dst[0]; plain reads rank 2.x022 by their temporaries' numbers mod 4 and go ahead of _res. The
-                   object's `mov al, [ecx]; sub bl, al` loads come from that order, not from the volatile: with
-                   plain reads put after dst[3] (rwsdk3's probe bracket) VC6 loads them into al too once dst[3]'s al
-                   is free (crQ, 2026-11-21: 4 lines off, dst[0] then dst[1]). A const or signed char pointer, a
-                   pointer copy, a u8 or u32 accumulator, a 16-bit read, ~(sum) and 255 - (sum) are 9 to 14 off */
-                dst[2] = 0xff - dst[3] - *(volatile RwUInt8 *)&dst[1] - *(volatile RwUInt8 *)&dst[0];
-            }
+            RwUInt8 *dst = mem;
 
-            src++;
-            dst += stride;
+            for (i = 0; i < numVerts; i++)
+            {
+                if (src->x >= 1.0f)
+                {
+                    dst[2] = 0xff;
+                    dst[1] = 0;
+                    dst[0] = 0;
+                    dst[3] = 0;
+                }
+                else
+                {
+                    dst[1] = (RwUInt8)RwFastRealToUInt32(src->y * 255.0f);
+                    dst[0] = (RwUInt8)RwFastRealToUInt32(src->z * 255.0f);
+                    dst[3] = (RwUInt8)RwFastRealToUInt32(src->w * 255.0f);
+                    /* VC6 sorts this remainder as one sum by rank: the forwarded dst[3] (stored after the last
+                       inlined asm) first, then the re-read bytes by their address temporaries' numbers mod 4. With
+                       dst declared in each case's own block, dst+1's temporary is 1 mod 4 and dst+0's 0, so both
+                       come after dst[3] in the SDK object's order and are loaded into al (v6m, 2026-11-26) */
+                    dst[2] = 0xff - dst[3] - dst[1] - dst[0];
+                }
+
+                src++;
+                dst += stride;
+            }
+            break;
         }
-        break;
 
     case D3DDECLTYPE_UBYTE4:
-        dst = mem;
-        for (i = 0; i < numVerts; i++)
         {
-            dst[0] = (RwUInt8)RwFastRealToUInt32(src->x);
-            dst[1] = (RwUInt8)RwFastRealToUInt32(src->y);
-            dst[2] = (RwUInt8)RwFastRealToUInt32(src->z);
-            dst[3] = (RwUInt8)RwFastRealToUInt32(src->w);
+            RwUInt8 *dst = mem;
 
-            src++;
-            dst += stride;
+            for (i = 0; i < numVerts; i++)
+            {
+                dst[0] = (RwUInt8)RwFastRealToUInt32(src->x);
+                dst[1] = (RwUInt8)RwFastRealToUInt32(src->y);
+                dst[2] = (RwUInt8)RwFastRealToUInt32(src->z);
+                dst[3] = (RwUInt8)RwFastRealToUInt32(src->w);
+
+                src++;
+                dst += stride;
+            }
+            break;
         }
-        break;
 
     case D3DDECLTYPE_SHORT2:
-        dst = mem;
-        for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32(src->x);
-            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32(src->y);
+            RwUInt8 *dst = mem;
 
-            src++;
-            dst += stride;
+            for (i = 0; i < numVerts; i++)
+            {
+                ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32(src->x);
+                ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32(src->y);
+
+                src++;
+                dst += stride;
+            }
+            break;
         }
-        break;
 
     case D3DDECLTYPE_SHORT4:
-        dst = mem;
-        for (i = 0; i < numVerts; i++)
         {
-            ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32(src->x);
-            ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32(src->y);
-            ((RwInt16 *)dst)[2] = (RwInt16)RwFastRealToUInt32(src->z);
-            ((RwInt16 *)dst)[3] = (RwInt16)RwFastRealToUInt32(src->w);
+            RwUInt8 *dst = mem;
 
-            src++;
-            dst += stride;
+            for (i = 0; i < numVerts; i++)
+            {
+                ((RwInt16 *)dst)[0] = (RwInt16)RwFastRealToUInt32(src->x);
+                ((RwInt16 *)dst)[1] = (RwInt16)RwFastRealToUInt32(src->y);
+                ((RwInt16 *)dst)[2] = (RwInt16)RwFastRealToUInt32(src->z);
+                ((RwInt16 *)dst)[3] = (RwInt16)RwFastRealToUInt32(src->w);
+
+                src++;
+                dst += stride;
+            }
+            break;
         }
-        break;
 
     case D3DDECLTYPE_UBYTE4N:
-        dst = mem;
-        for (i = 0; i < numVerts; i++)
         {
-            if (src->x >= 1.0f)
-            {
-                dst[0] = 0xff;
-                dst[1] = 0;
-                dst[2] = 0;
-                dst[3] = 0;
-            }
-            else
-            {
-                dst[1] = (RwUInt8)RwFastRealToUInt32(src->y * 255.0f);
-                dst[2] = (RwUInt8)RwFastRealToUInt32(src->z * 255.0f);
-                dst[3] = (RwUInt8)RwFastRealToUInt32(src->w * 255.0f);
-                /* (rwnat, 2026-11-15) plain reads: with D3DCOLOR's volatile reads this remainder keeps the SDK
-                   object's order by itself (both plain: 40 lines off; only D3DCOLOR's plain: 36) */
-                dst[0] = 0xff - dst[2] - dst[3] - dst[1];
-            }
+            RwUInt8 *dst = mem;
 
-            src++;
-            dst += stride;
+            for (i = 0; i < numVerts; i++)
+            {
+                if (src->x >= 1.0f)
+                {
+                    dst[0] = 0xff;
+                    dst[1] = 0;
+                    dst[2] = 0;
+                    dst[3] = 0;
+                }
+                else
+                {
+                    dst[1] = (RwUInt8)RwFastRealToUInt32(src->y * 255.0f);
+                    dst[2] = (RwUInt8)RwFastRealToUInt32(src->z * 255.0f);
+                    dst[3] = (RwUInt8)RwFastRealToUInt32(src->w * 255.0f);
+                    /* As D3DCOLOR's: dst+2's temporary ranks above the forwarded dst[3] and dst+1's (0 mod 4) below
+                       it, the SDK object's order (v6m, 2026-11-26) */
+                    dst[0] = 0xff - dst[2] - dst[3] - dst[1];
+                }
+
+                src++;
+                dst += stride;
+            }
+            break;
         }
-        break;
 
     case D3DDECLTYPE_SHORT2N:
-        dst = mem;
-        for (i = 0; i < numVerts; i++)
         {
-            const RwUInt32 x = RwFastRealToUInt32(src->x * 32767.0f);
+            RwUInt8 *dst = mem;
 
-            ((RwInt16 *)dst)[0] = (RwInt16)x;
-            ((RwInt16 *)dst)[1] = (RwInt16)(32767 - x);
+            for (i = 0; i < numVerts; i++)
+            {
+                const RwUInt32 x = RwFastRealToUInt32(src->x * 32767.0f);
 
-            src++;
-            dst += stride;
+                ((RwInt16 *)dst)[0] = (RwInt16)x;
+                ((RwInt16 *)dst)[1] = (RwInt16)(32767 - x);
+
+                src++;
+                dst += stride;
+            }
+            break;
         }
-        break;
 
     case D3DDECLTYPE_SHORT4N:
-        dst = mem;
-        for (i = 0; i < numVerts; i++)
         {
-            const RwUInt32 y = RwFastRealToUInt32(src->y * 32767.0f);
-            const RwUInt32 z = RwFastRealToUInt32(src->z * 32767.0f);
-            const RwUInt32 w = RwFastRealToUInt32(src->w * 32767.0f);
+            RwUInt8 *dst = mem;
 
-            ((RwInt16 *)dst)[1] = (RwInt16)y;
-            ((RwInt16 *)dst)[2] = (RwInt16)z;
-            ((RwInt16 *)dst)[3] = (RwInt16)w;
-            ((RwInt16 *)dst)[0] = (RwInt16)(32767 - w - z - y);
+            for (i = 0; i < numVerts; i++)
+            {
+                const RwUInt32 y = RwFastRealToUInt32(src->y * 32767.0f);
+                const RwUInt32 z = RwFastRealToUInt32(src->z * 32767.0f);
+                const RwUInt32 w = RwFastRealToUInt32(src->w * 32767.0f);
 
-            src++;
-            dst += stride;
+                ((RwInt16 *)dst)[1] = (RwInt16)y;
+                ((RwInt16 *)dst)[2] = (RwInt16)z;
+                ((RwInt16 *)dst)[3] = (RwInt16)w;
+                ((RwInt16 *)dst)[0] = (RwInt16)(32767 - w - z - y);
+
+                src++;
+                dst += stride;
+            }
+            break;
         }
-        break;
 
     case D3DDECLTYPE_USHORT2N:
-        dst = mem;
-        for (i = 0; i < numVerts; i++)
         {
-            const RwUInt32 x = RwFastRealToUInt32(src->x * 65535.0f);
+            RwUInt8 *dst = mem;
 
-            ((RwUInt16 *)dst)[0] = (RwUInt16)x;
-            ((RwUInt16 *)dst)[1] = (RwUInt16)(65535 - x);
+            for (i = 0; i < numVerts; i++)
+            {
+                const RwUInt32 x = RwFastRealToUInt32(src->x * 65535.0f);
 
-            src++;
-            dst += stride;
+                ((RwUInt16 *)dst)[0] = (RwUInt16)x;
+                ((RwUInt16 *)dst)[1] = (RwUInt16)(65535 - x);
+
+                src++;
+                dst += stride;
+            }
+            break;
         }
-        break;
 
     case D3DDECLTYPE_USHORT4N:
-        dst = mem;
-        for (i = 0; i < numVerts; i++)
         {
-            const RwUInt32 y = RwFastRealToUInt32(src->y * 65535.0f);
-            const RwUInt32 z = RwFastRealToUInt32(src->z * 65535.0f);
-            const RwUInt32 w = RwFastRealToUInt32(src->w * 65535.0f);
+            RwUInt8 *dst = mem;
 
-            ((RwUInt16 *)dst)[1] = (RwUInt16)y;
-            ((RwUInt16 *)dst)[2] = (RwUInt16)z;
-            ((RwUInt16 *)dst)[3] = (RwUInt16)w;
-            ((RwUInt16 *)dst)[0] = (RwUInt16)(65535 - w - z - y);
+            for (i = 0; i < numVerts; i++)
+            {
+                const RwUInt32 y = RwFastRealToUInt32(src->y * 65535.0f);
+                const RwUInt32 z = RwFastRealToUInt32(src->z * 65535.0f);
+                const RwUInt32 w = RwFastRealToUInt32(src->w * 65535.0f);
 
-            src++;
-            dst += stride;
+                ((RwUInt16 *)dst)[1] = (RwUInt16)y;
+                ((RwUInt16 *)dst)[2] = (RwUInt16)z;
+                ((RwUInt16 *)dst)[3] = (RwUInt16)w;
+                ((RwUInt16 *)dst)[0] = (RwUInt16)(65535 - w - z - y);
+
+                src++;
+                dst += stride;
+            }
+            break;
         }
-        break;
 
     case D3DDECLTYPE_UDEC3:
-        dst = mem;
-        for (i = 0; i < numVerts; i++)
         {
-            const RwUInt32 x = RwFastRealToUInt32(src->x);
-            const RwUInt32 y = RwFastRealToUInt32(src->y);
-            const RwUInt32 z = RwFastRealToUInt32(src->z);
+            RwUInt8 *dst = mem;
 
-            *((RwUInt32 *)dst) = D3D9PACKDEC3(x, y, z);
+            for (i = 0; i < numVerts; i++)
+            {
+                const RwUInt32 x = RwFastRealToUInt32(src->x);
+                const RwUInt32 y = RwFastRealToUInt32(src->y);
+                const RwUInt32 z = RwFastRealToUInt32(src->z);
 
-            src++;
-            dst += stride;
+                *((RwUInt32 *)dst) = D3D9PACKDEC3(x, y, z);
+
+                src++;
+                dst += stride;
+            }
+            break;
         }
-        break;
 
     case D3DDECLTYPE_DEC3N:
-        dst = mem;
-        for (i = 0; i < numVerts; i++)
         {
-            if (src->z < (1.0f / 511.0f))
+            RwUInt8 *dst = mem;
+
+            for (i = 0; i < numVerts; i++)
             {
-                const RwUInt32 x = RwFastRealToUInt32(src->x * 511.0f) & 0x3ff;
+                if (src->z < (1.0f / 511.0f))
+                {
+                    const RwUInt32 x = RwFastRealToUInt32(src->x * 511.0f) & 0x3ff;
 
-                *((RwUInt32 *)dst) = ((511 - x) << 10) | x;
+                    *((RwUInt32 *)dst) = ((511 - x) << 10) | x;
+                }
+                else
+                {
+                    const RwUInt32 y = RwFastRealToUInt32(src->y * 511.0f) & 0x3ff;
+                    const RwUInt32 z = RwFastRealToUInt32(src->z * 511.0f) & 0x3ff;
+
+                    *((RwUInt32 *)dst) = (((z << 10) | y) << 10) | (511 - z - y);
+                }
+
+                src++;
+                dst += stride;
             }
-            else
-            {
-                const RwUInt32 y = RwFastRealToUInt32(src->y * 511.0f) & 0x3ff;
-                const RwUInt32 z = RwFastRealToUInt32(src->z * 511.0f) & 0x3ff;
-
-                *((RwUInt32 *)dst) = (((z << 10) | y) << 10) | (511 - z - y);
-            }
-
-            src++;
-            dst += stride;
+            break;
         }
-        break;
     }
 
     return D3D9VertexTypeSize[type];
