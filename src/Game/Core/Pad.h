@@ -52,11 +52,11 @@ public:
     CMousePointerStateHelper() {}
     void Init();
     CMouseControllerState GetMouseSetUp();
-    // Android's declarations (it also has SetLeftAndRightInverted, which nothing here uses). The getters are
-    // inline, with no body in Android's header: Pad.cpp has their copies (53ed40, 53ed50) and defines them. The setter
-    // has Android's body here; Frontend.cpp emits its copy (572da0)
-    bool GetLeftAndRightInverted();
-    bool GetUpAndDownInverted();
+    // Android's declarations (it also has SetLeftAndRightInverted, which nothing here uses). Android's getters have no
+    // body; PC's are inline here: their copies (53ed40, 53ed50) start Pad.cpp's run, in this order, ahead of CPad's.
+    // The setter has Android's body here; Frontend.cpp emits its copy (572da0)
+    bool GetLeftAndRightInverted() { return m_bLeftAndRightInverted; }
+    bool GetUpAndDownInverted() { return m_bUpAndDownInverted; }
     void SetUpAndDownInverted(bool InvertedOrNot) { m_bUpAndDownInverted = InvertedOrNot; }
 };
 
@@ -208,7 +208,8 @@ public:
     bool GetTabJustDown() { return NewKeyState.kTAB && !OldKeyState.kTAB; }
     static CPad *GetPad(int32 nPadNumber);
     CPad();
-    ~CPad();
+    // inline here: its copy (53ed60) comes right after CMousePointerStateHelper's getters', ahead of SetMapPadOneToPadTwo's
+    ~CPad() {}
     void SetDrunkInputDelay(Int32 FrameDelay);
     void StartShake_Distance(Int16 Duration, UInt8 Frequency, float X, float Y, float Z);
     void StopShaking(Int16 PadNum);
@@ -454,29 +455,22 @@ public:
     {
         return NewMouseControllerState.m_bRightButton && !OldMouseControllerState.m_bRightButton;
     }
-    // Android declares the right and middle buttons' and the wheel's JustUp with no body, each after its JustDown, and
-    // libGTASA has none
-    bool8 GetRightMouseButtonJustUp();
+    // PC has no right, middle, wheel or X-button JustUp: no function in the exe and nothing calls one. Android's header
+    // and libGTASA's DWARF declare them (Pad.h:633-670), each after its JustDown, and no libGTASA unit defines one
     bool8 GetMiddleMouseButtonJustDown()
     {
         return NewMouseControllerState.m_bMiddleButton && !OldMouseControllerState.m_bMiddleButton;
     }
-    bool8 GetMiddleMouseButtonJustUp();
     // the four below have out-of-line copies at 0x57c400-0x57c460, which Frontend_PC.cpp's
     // functions call
     bool8 GetMouseWheelForwardJustDown()
     {
         return NewMouseControllerState.m_bWheelMovedUp && !OldMouseControllerState.m_bWheelMovedUp;
     }
-    bool8 GetMouseWheelForwardJustUp();
     bool8 GetMouseWheelBackwardJustDown()
     {
         return NewMouseControllerState.m_bWheelMovedDown && !OldMouseControllerState.m_bWheelMovedDown;
     }
-    bool8 GetMouseWheelBackwardJustUp();
-    // libGTASA's DWARF declares these (Pad.h:662, 670); no libGTASA unit defines them: a payment (#3499)
-    bool8 GetFirstXButtonMouseButtonJustUp();
-    bool8 GetSecondXButtonMouseButtonJustUp();
     bool8 GetFirstXButtonMouseButtonJustDown()
     {
         return NewMouseControllerState.m_bMsFirstXButton && !OldMouseControllerState.m_bMsFirstXButton;

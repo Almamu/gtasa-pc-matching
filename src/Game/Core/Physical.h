@@ -125,12 +125,11 @@ public:
     void SetMass(float fMass) { m_fMass = fMass; }
     void SetTurnMass(float fTurnMass) { m_fTurnMass = fTurnMass; }
     float GetTurnMass() { return m_fTurnMass; }
+    // PC has no GetAirResistance, GetElasticity or GetBuoyancyConstant: no function in the exe and nothing calls one.
+    // libGTASA's DWARF declares them (Physical.h:179, 181, 183) and no libGTASA unit defines one
     void SetAirResistance(float fAirResistance) { m_fAirResistance = fAirResistance; }
-    float GetAirResistance();
     void SetElasticity(float fElasticity) { m_fElasticity = fElasticity; }
-    float GetElasticity();
     void SetBuoyancyConstant(float fBuoyancyConstant) { m_fBuoyancyConstant = fBuoyancyConstant; }
-    float GetBuoyancyConstant();
     void SetCentreOfMass(float x, float y, float z) { m_vecCOM = CVector(x, y, z); }
     void SetCentreOfMass(const CVector &);
     // libGTASA's order (Physical.h:187-192), as Physical.cpp's copies have it: GetIgnoresExplosions 5420b0 ahead of
@@ -145,8 +144,9 @@ public:
     void SetTurnSpeed(const CVector &vecTurnSpeed) { m_vecTurnSpeed = vecTurnSpeed; }
     const CVector &GetTurnSpeed() const { return m_vecTurnSpeed; }
     void SetUsesCollisionRecords(bool bUsesCollRecords) { m_nPhysicalFlags.bUsesCollisionRecords = bUsesCollRecords; }
-    // Android declares it with no body, and libGTASA has none: Physical.cpp, its only user, defines it
-    bool GetUsesCollisionRecords() const;
+    // Android declares it with no body, and libGTASA has none; PC's copy (5420e0) is among Physical.cpp's head copies of
+    // this class's inlines, between SetNeverGoStatic's and FlushCollisionRecords'
+    bool GetUsesCollisionRecords() const { return m_nPhysicalFlags.bUsesCollisionRecords; }
     CEntity *AttachEntityToEntity(CEntity *pEnt, CVector *pVecPos, RtQuat *pQuat);
     void ApplyForce(float, float, float, float, float, float);
     void ApplyForce(CVector vecForce, CVector vecOffset, bool bValidTorque);

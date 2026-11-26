@@ -3205,15 +3205,6 @@ void CPedIntelligence::Process()
 const float CCollisionEventScanner::ms_fMinVelToDamagePedSqr = 0.05f * 0.05f;
 const float CCollisionEventScanner::ms_fTrailerMinVelToDamagePedSqr = 0.05f * 0.05f;
 
-// Android declares it; its copy (5feca0) sits in this file's run, so PC's MakeDecision reads the member through it.
-// FAKEMATCH (#4195): a header inline kept out of PedIntelligence.h for the count. The copy sits among the header's
-// in-class inline copies, between CDecisionMakerTypes::GetEventIndex's (5fec90) and GetMentalState's (5fecb0), but one
-// more header body (+2 symbols in every unit that reads it) doesn't fit PedGroup.cpp's 5f8180 window (-4..+1)
-inline int CPedIntelligence::GetPedDecisionMakerTypeInGroup() const
-{
-    return m_iDecisionMakerTypeInGroup;
-}
-
 void CPedIntelligence::ProcessAfterProcCol()
 {
     g_LoadMonitor.StartTimer(ePedAI);
@@ -3918,29 +3909,6 @@ void CInterestingEvents::ScanForNearbyEntities()
             }
         }
     }
-}
-
-// FAKEMATCH (#4195): header inlines kept out of PedIntelligence.h for the count. The original's copies (5feb10, 5feb60,
-// 5feb90, 5febd0) sit among the header's in-class inline copies, as the other three GetTimer()s' do, but four more
-// header bodies (+8 symbols in every unit that reads it) don't fit PedGroup.cpp's 5f8180 window (-4..+1)
-inline CTaskTimer *CObjectPotentialCollisionScanner::GetTimer()
-{
-    return &m_timer;
-}
-
-inline CTaskTimer *CPedAcquaintanceScanner::GetTimer()
-{
-    return &m_timer;
-}
-
-inline CTaskTimer *CSexyPedScanner::GetTimer()
-{
-    return &m_timer;
-}
-
-inline CTaskTimer *CNearbyFireScanner::GetTimer()
-{
-    return &m_timer;
 }
 
 // Puts an event near the view and in sight of the camera in the first free slot, or the first it can replace: one
