@@ -103,6 +103,12 @@ is what moves the block. In erf's four functions the same `else` was free. So tr
 rct2 tagged the site `FAKEMATCH (#3818)` (World.cpp:604-605 (at 739c0a5c1)), since the rows contradict ours and PC's
 bytes don't rule Android's form out.
 
+**The final return after the `else` (l0s, ol0's #4168).** One braced `else` form does give PC's bytes: the switch inside
+the `else` and the final `return true;` after it, at function level (main's World.cpp:813). That is also the form
+libGTASA's two line-0 epilogues give exactly (r15c), and colfit fits 9 of its 10 rows. The 39-byte form above has the
+final return inside the `else`, as Android's does
+([11-26-0320 line 0](2026-11-26-0320-a-reversed-line-0-row-means-androids-text-writes-an-exit-in-more-places-than-the-original-and-line-0-epilogues-mean-another-return-structure.md)).
+
 Since the maintainer's 2026-11-24 "Readable is enough" ruling ([CONTRIBUTING.md](../../CONTRIBUTING.md)), a readable
 form that libGTASA or Android contradicts needs no FAKEMATCH tag, and the tags here that rest only on that are
 history. The evidence is still how to read what the original wrote.

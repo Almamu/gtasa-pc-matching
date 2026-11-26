@@ -43,3 +43,7 @@ This is the RW case of
 column a space would fill equally well never backs a bracket. A bracket that moves a column is still evidence
 ([11-23-0659](2026-11-23-0659-a-bracket-libgtasas-columns-can-see-is-evidence-not-class-ub-cl-13-ignored-it-at-twelve-sites-and-every-placement-must-be-tried.md)),
 but only for its position, and only once the one-pair form has been tried.
+
+The whole bracket standard (positions from the columns, counts from the SDK's own macro text, and nesting or a padding
+count as what makes a pad, not being needed for the bytes) is in
+[11-26-0320 brackets](2026-11-26-0320-a-bracket-is-honest-as-one-pair-or-as-the-sdks-own-macro-text-and-a-pad-only-when-nested-or-counted-whatever-the-bytes-need.md).

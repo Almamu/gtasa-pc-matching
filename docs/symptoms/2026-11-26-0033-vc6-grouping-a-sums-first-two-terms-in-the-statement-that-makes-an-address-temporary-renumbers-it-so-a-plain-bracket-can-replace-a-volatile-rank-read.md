@@ -26,7 +26,12 @@ d`, renumbers the temporaries made in that sum by an odd step without moving the
   volatile macros go (17 brackets after minimising, from 21). D3D9SKINVOLATILE is left only in Blend2Weights.
 - Blend2Weights (#2799) is down from 61 wrong loads to 8 with no volatile, but not matched. Three products are left: the
   one-bone `vertices->z` z-product, the one-bone `normals->x` term order and the w1 `vertices->y` y-product. The next
-  step is the same targeted search on the statements that make those temporaries.
+  step is the same targeted search on the statements that make those temporaries. **Since (v6r, b2w, round 4b):**
+  that 8 used leaf brackets round single operands and doubled product pairs, and cut down to readable brackets it is
+  76 lines off. With natural term order the best readable form is 4 lines off, and the one-bone normal x can't be
+  reached in natural order at all. With its y-product added last, two forms match with no volatile, and they wait on
+  the maintainer
+  ([11-26-0320 term order](2026-11-26-0320-vc6-ranks-a-product-by-its-operands-classes-and-where-no-natural-order-bracketing-ranks-a-sums-terms-right-only-term-order-can.md)).
 
 Row-pointer locals (`const RwReal *row1 = matrix->m[1];`) also give each row's bare read its own symbol class. But
 Blend1Weight's normal y needs row1's symbol number to be 0 or 1 mod 8, and none of 64 natural declarations gives it.
