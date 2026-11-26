@@ -655,6 +655,23 @@ struct DDS_HEADER
     (DDS_CUBEMAP_POSITIVEX | DDS_CUBEMAP_NEGATIVEX | DDS_CUBEMAP_POSITIVEY | DDS_CUBEMAP_NEGATIVEY |                   \
      DDS_CUBEMAP_POSITIVEZ | DDS_CUBEMAP_NEGATIVEZ)
 
+/* A cube map's format, if the device takes it as one: the reader fails otherwise. Real name unknown: named from its
+   use in RwD3D9RasterStreamReadDDS's RGB and RGBA cube map arms (was written out in each arm, the R8G8B8 one ending
+   in a `goto join888`). Wrapped in MACRO_START/MACRO_STOP, the SDK's own idiom for a statement macro (rwplcore.h);
+   VC6 then cross-jumps the R8G8B8 arm into the X8R8G8B8 arm's copy of the check, as the exe has it. As plain
+   statements, or this macro with bare braces, VC6 keeps the R8G8B8 arm's copy instead (34 bytes; d3d, 2026-11-26) */
+#define D3D9CUBEFORMATSET(_format, _pixelFormat)                                                                       \
+    MACRO_START                                                                                                        \
+    {                                                                                                                  \
+        format = (_format);                                                                                            \
+        if (!_rwD3D9CheckValidCubeTextureFormat(format))                                                               \
+        {                                                                                                              \
+            return NULL;                                                                                               \
+        }                                                                                                              \
+        pixelFormat = (_pixelFormat);                                                                                  \
+    }                                                                                                                  \
+    MACRO_STOP
+
 /* The decompressors above */
 RwBool _rwD3D9DecompressDXT1(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const RwUInt16 *srcPixels);
 void _rwD3D9DecompressDXT3(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const RwUInt16 *srcPixels);
@@ -666,13 +683,14 @@ void _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, 
    same code, hunk by hunk (#2897).
 
    Matches (r81b, 2026-11-17) with seven invented parts. The maintainer accepted the plain ones (the Unlock in both
-   loops, ext, the w copy, src before dst) as class O on #3296 (2026-11-20); the copied tests reached through labels,
-   the goto to the join and w's dead initialiser stayed tagged FAKEMATCH (#3039). From #3023 (rlab): the DXT1
+   loops, ext, the w copy, src before dst) as class O on #3296 (2026-11-20); the copied tests reached through labels
+   stay tagged FAKEMATCH (#3039), and the goto to the join and w's dead initialiser are gone. From #3023 (rlab): the DXT1
    scan's `raster->height < 4` test copied into the arm before it, with its bodies reached through labels (#3012's
    label form); RwRasterUnlock written at the end of both block loops, which VC6 cross-jumps back into one; an `ext`
-   pointer for the skip path; and the 24-bit loop's src declared before dst. Added here: the RGB cube map's R8G8B8
-   arm written out in full and ending in a goto to the join, so cross-jumping keeps the X8R8G8B8 arm's copy (the
-   R8G8B8 arm pushes, then jumps into the other arm's call); in the skip path, a copy `w` of levelWidth for the block
+   pointer for the skip path; and the 24-bit loop's src declared before dst. Added here: the cube map arms' format
+   checks as one MACRO_START/MACRO_STOP statement macro, D3D9CUBEFORMATSET, so cross-jumping keeps the X8R8G8B8 arm's
+   copy (the R8G8B8 arm pushes, then jumps into the other arm's call; until d3d, 2026-11-26, a goto to a join label
+   did that); in the skip path, a copy `w` of levelWidth for the block
    sizes, referenced first (VC6 orders a commutative product's operands by symbol number, so both products multiply
    by levelHeight first): a dead initialiser did that, and since fmc (2026-11-24) w holds the level's width before
    levelWidth is set from it, with the same bytes; and the `levelHeight == 0` test copied into the
@@ -823,38 +841,21 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
 
             if (ddsh.ddspf.dwRGBBitCount == 24)
             {
-                format = D3DFMT_R8G8B8;
-                if (!_rwD3D9CheckValidCubeTextureFormat(format))
-                {
-                    return NULL;
-                }
-                pixelFormat = rwRASTERFORMAT888;
-                goto join888; /* FAKEMATCH (#3039): so the X8R8G8B8 arm's copy of the check is kept */
+                D3D9CUBEFORMATSET(D3DFMT_R8G8B8, rwRASTERFORMAT888);
             }
             else if (ddsh.ddspf.dwRBitMask == 0x00ff0000)
             {
-                format = D3DFMT_X8R8G8B8;
-                if (!_rwD3D9CheckValidCubeTextureFormat(format))
-                {
-                    return NULL;
-                }
-                pixelFormat = rwRASTERFORMAT888;
+                D3D9CUBEFORMATSET(D3DFMT_X8R8G8B8, rwRASTERFORMAT888);
             }
             else if (ddsh.ddspf.dwRBitMask == 0x0000f800)
             {
-                format = D3DFMT_R5G6B5;
-                if (!_rwD3D9CheckValidCubeTextureFormat(format))
-                {
-                    return NULL;
-                }
-                pixelFormat = rwRASTERFORMAT565;
+                D3D9CUBEFORMATSET(D3DFMT_R5G6B5, rwRASTERFORMAT565);
             }
             else
             {
                 return NULL;
             }
 
-        join888:
             width = ddsh.dwWidth;
             height = ddsh.dwHeight;
             _rwD3D9CheckRasterSize(&width, &height, pixelFormat | rasterFormat | rwRASTERTYPETEXTURE);
@@ -973,30 +974,15 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
 
             if (ddsh.ddspf.dwRBitMask == 0x00ff0000)
             {
-                format = D3DFMT_X8R8G8B8;
-                if (!_rwD3D9CheckValidCubeTextureFormat(format))
-                {
-                    return NULL;
-                }
-                pixelFormat = rwRASTERFORMAT888;
+                D3D9CUBEFORMATSET(D3DFMT_X8R8G8B8, rwRASTERFORMAT888);
             }
             else if (ddsh.ddspf.dwRBitMask == 0x00007c00)
             {
-                format = D3DFMT_A1R5G5B5;
-                if (!_rwD3D9CheckValidCubeTextureFormat(format))
-                {
-                    return NULL;
-                }
-                pixelFormat = rwRASTERFORMAT1555;
+                D3D9CUBEFORMATSET(D3DFMT_A1R5G5B5, rwRASTERFORMAT1555);
             }
             else if (ddsh.ddspf.dwRBitMask == 0x00000f00)
             {
-                format = D3DFMT_A4R4G4B4;
-                if (!_rwD3D9CheckValidCubeTextureFormat(format))
-                {
-                    return NULL;
-                }
-                pixelFormat = rwRASTERFORMAT4444;
+                D3D9CUBEFORMATSET(D3DFMT_A4R4G4B4, rwRASTERFORMAT4444);
             }
             else
             {
