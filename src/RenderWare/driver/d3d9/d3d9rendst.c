@@ -445,7 +445,8 @@ RwD3D9SetSurfaceProperties(const RwSurfaceProperties *surfaceProps, const RwRGBA
    which take Open's budget from 1548 to 1290, inside the 1287 to 1291 the original's verdicts need (each
    RwD3D9SetRenderState is 76). The same split returning nothing is 1295 (1292 with a closing `return;`), one expansion
    too many (vch, 2026-11-25; docs/journal/2026-11-18-2151).
-   FAKEMATCH (#2167): how many functions the start was and what they return are chosen by that budget, not read from
+   Accepted as readable (maintainer, 2026-11-26, #3296 round 4; was FAKEMATCH #2167): how many functions the start
+   was and what they return are chosen by that budget, not read from
    the original. The bytes show no boundary between the four (Open schedules them together, sharing ebx = -1 and
    edx = 0), and libGTASA has no D3D9 driver. The `return TRUE;`s are there only for their 3 nodes each: no caller
    reads them, and d3d9device.c's D3D9ClearCacheShaders (7f6b00) and D3D9ClearCacheMatrix (7f6b40), which the SDK
