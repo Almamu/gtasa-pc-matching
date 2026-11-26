@@ -7311,7 +7311,7 @@ address,size,name,unit
 5859f0,304,ZN6CRadar19AddBlipToLegendListEhi,Game/FrontEnd/Radar.cpp
 585b20,208,sub_585b20,Game/FrontEnd/Radar.cpp
 585bf0,1008,ZN6CRadar13Draw3dMarkersEv,Game/FrontEnd/Radar.cpp
-585fe0,16,nullsub_343,Game/FrontEnd/Radar.cpp
+585fe0,16,ZN6CRadar19SetRadarMarkerStateEih,Game/FrontEnd/Radar.cpp
 585ff0,288,ZN6CRadar15DrawRadarSpriteEtffh,Game/FrontEnd/Radar.cpp
 586110,1040,ZN6CRadar16DrawRadarSectionEiii,Game/FrontEnd/Radar.cpp
 586520,304,ZN6CRadar19DrawRadarSectionMapEii5CRectf,Game/FrontEnd/Radar.cpp

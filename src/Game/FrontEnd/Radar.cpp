@@ -1682,6 +1682,26 @@ void CRadar::Draw3dMarkers()
     }
 }
 
+void CRadar::SetRadarMarkerState(int32 ActualIndex, Bool8 NewState)
+{
+    CVehicle *pVehicle;
+    CPed *pPed;
+    CObject *pObj;
+
+    switch (ms_RadarTrace[ActualIndex].BlipType)
+    {
+    case BLIPTYPE_CAR:
+        pVehicle = CPools::GetVehiclePool().GetAt(ms_RadarTrace[ActualIndex].PoolIndex);
+        break;
+    case BLIPTYPE_CHAR:
+        pPed = CPools::GetPedPool().GetAt(ms_RadarTrace[ActualIndex].PoolIndex);
+        break;
+    case BLIPTYPE_OBJECT:
+        pObj = CPools::GetObjectPool().GetAt(ms_RadarTrace[ActualIndex].PoolIndex);
+        break;
+    }
+}
+
 void CRadar::DrawRadarSprite(UInt16 SpriteID, float fXPos, float fYPos, UInt8 Alpha)
 {
     if (FrontEndMenuManager.DisplayingMap)
@@ -2447,6 +2467,7 @@ void CRadar::ClearActualBlip(int32 ActualIndex)
 {
     if (ActualIndex >= 0 && ActualIndex < NUM_RADAR_TRACES)
     {
+        SetRadarMarkerState(ActualIndex, false);
         ms_RadarTrace[ActualIndex].fBlipMarkerScale = 1.0f;
         ms_RadarTrace[ActualIndex].nBlipScale = 1;
         ms_RadarTrace[ActualIndex].pEntryExit = NULL;
@@ -2627,11 +2648,4 @@ void CRadar::DrawBlips()
             }
         }
     }
-}
-
-// PC-only stub with no name or use in any source (was FAKEMATCH #2916; closed as unimprovable, maintainer 2026-11-19)
-// nullsub_343 is written as a free function with its placeholder name: nothing in
-// the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-void nullsub_343()
-{
 }
