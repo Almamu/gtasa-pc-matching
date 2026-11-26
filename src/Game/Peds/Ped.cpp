@@ -18,6 +18,11 @@
 #include "../Core/Stats.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
+// Events.h and TimeCycle.h ahead of TaskSecondary.h, and Floater.h ahead of TaskPlayer.h, as the original's copies of
+// this file's header inlines come: CEventSoundQuiet's (5dea00-5dead0), CTimeCycle's directional colours (5deae0-
+// 5deb00), TaskSecondary.h's (5deb10, 5deb20), then cBuoyancy::GetWaterLevel (5deb60) and CTaskSimpleSwim's (5deb70)
+#include "../Event/Events.h"
+#include "../Core/TimeCycle.h"
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskTypes.h"
@@ -52,11 +57,9 @@
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Animation/AnimManagerData.h"
-#include "../Task/TaskPlayer.h"
 #include "../Vehicles/Floater.h"
-#include "../Core/TimeCycle.h"
+#include "../Task/TaskPlayer.h"
 #include "../Audio/AudioEngine.h"
-#include "../Event/Events.h"
 #include "../Renderer/specialfx.h"
 #include "../Task/TaskJumpFall.h"
 #include "../Control/cheat.h"

@@ -37,7 +37,6 @@
 #include "../Event/Events.h"
 #include "../Core/World.h"
 #include "../Maths/Maths.h"
-#include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
@@ -50,6 +49,9 @@
 #include "../Renderer/zonecull.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../Task/TaskCar.h"
+// AtomicModelInfo.h after TaskCar.h: the original's copies of CAtomicModelInfo's tree tests (421280-4212c0) come after
+// TaskCar.h's CTaskComplexLeaveAnyCar ones (421150-421270)
+#include "../ModelInfo/AtomicModelInfo.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Bmx.h"

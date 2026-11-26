@@ -12,12 +12,15 @@
 #include "TaskGangs.h"
 #include "TaskManager.h"
 #include "TaskPolice.h"
-#include "TaskSecondary.h"
-#include "TaskSeekEntity.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Control/Route.h"
+// TaskSeekEntity.h and TaskSecondary.h after Route.h: the original's copies run Route.h's CPatrolRoute and CNodeRoute
+// (6677c0-667900), CEntitySeekPosCalculatorFixedPos's (667930-667980), then CTaskSimpleHoldEntity::GetIsAnimPlaying
+// (667990)
+#include "TaskSeekEntity.h"
+#include "TaskSecondary.h"
 #include "../Control/entryexits.h"
 #include "../Control/gamelogic.h"
 #include "../Core/General.h"

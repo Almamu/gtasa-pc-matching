@@ -1,16 +1,22 @@
 #include <float.h>
 #include <stdio.h>
 #include "TaskCar.h"
-#include "../Collision/ColModel.h"
+// TaskGoTo.h, Route.h, TaskCarAccessories.h, the event headers and TaskCarUtils.h first, in the order of the original's
+// copies of their inlines: GetTarget (63a030), CPointRoute::From (63a040), CTaskComplexGoToCarDoorAndStandStill's
+// (63a080-63a0e0), CEventLeaderQuitEnteringCarAsDriver's (63a110-63a1e0), CTaskUtilityLineUpPedWithCar's (63a1f0-)
+#include "TaskGoTo.h"
 #include "../Control/Route.h"
+#include "TaskCarAccessories.h"
+#include "../Event/EventTypes.h"
+#include "../Event/Events.h"
+#include "TaskCarUtils.h"
+#include "../Collision/ColModel.h"
 #include "../Control/autopilot.h"
 #include "../Control/carai.h"
 #include "../Control/carctrl.h"
 #include "../Control/script.h"
 #include "../Core/General.h"
 #include "../Core/World.h"
-#include "../Event/EventTypes.h"
-#include "../Event/Events.h"
 #include "../Core/Timer.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Peds/Ped.h"
@@ -23,10 +29,7 @@
 #include "../Vehicles/handlingMgr.h"
 #include "../Weapons/Weapon.h"
 #include "TaskBasic.h"
-#include "TaskCarAccessories.h"
-#include "TaskCarUtils.h"
 #include "TaskFlee.h"
-#include "TaskGoTo.h"
 #include "TaskJumpFall.h"
 #include "TaskSecondary.h"
 #include "../Core/Pad.h"
