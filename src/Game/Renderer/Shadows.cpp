@@ -1213,7 +1213,7 @@ void CShadows::CastRealTimeShadowSectorList(CPtrList &list, float XMin, float YM
 }
 
 // (last2, 2026-11-15) MATCHED, with ten redundant brackets that only set C2's late-temporary numbers (#2735: accepted
-// as readable 2026-11-24 but for the plane-z loop's nest of four, still FAKEMATCH;
+// as readable 2026-11-24; the plane-z loop's nest of four is single pairs since sch, 2026-11-26, see the loop;
 // rank arithmetic of #2727, tvhook): ForwardTX's and SideTX's right-hand sides (+1 each to the function walk ahead of the
 // plane read, so the plane's array pointer [tv+0] ranks above Tri*10's temp), the first product of the first two
 // closing cuts' Distance (+1 each after it, so the edges' net shift stays 0 mod 4), four in the plane-z loop (52
@@ -1722,24 +1722,30 @@ void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, floa
                                                 CVector normal;
                                                 pColData->m_pTrianglePlaneArray[Tri].GetNormal(normal);
                                                 const float NormOffSet = DotProduct(normal, Vtx1);
-                                                // FAKEMATCH (#2735): the four brackets beyond the original's -(...) / normal.z.
                                                 // The products' operands are the original's order, where Android has
                                                 // normal's first: libGTASA's 3030-3031 put each `*` after pToList[C]'s
-                                                // member (3030: `.x` at 42, `*` at 44, `+` at 55). Without the brackets
-                                                // it is 1 byte off (+129a).
+                                                // member (3030: `.x` at 42, `*` at 44, `+` at 55). The single bracket
+                                                // pairs here and in the world transform below (each product, the
+                                                // two-product sum and this whole right-hand side) aren't in libGTASA's
+                                                // columns: cl 13 needs their paren nodes, copied five times by the
+                                                // unroller here, for the bunch loop's C * 12 temporary to rank above
+                                                // pOurBunch at +129a (tv8491; 8447 or more is needed). Without this
+                                                // whole-RHS pair or without the transform's pairs it is 1 byte at
+                                                // +129a; with none of them, 2076 bytes from +4e.
                                                 for (int32 C = 0; C < PointsOnToList; C++)
-                                                    pToList[C].z = (((-((pToList[C].x * normal.x + pToList[C].y * normal.y -
-                                                                     NormOffSet)) /
-                                                                   normal.z)));
+                                                    pToList[C].z = (-(((pToList[C].x * normal.x) +
+                                                                       (pToList[C].y * normal.y)) -
+                                                                      NormOffSet) /
+                                                                    normal.z);
 
                                                 for (int32 C = 0; C < PointsOnToList; C++)
                                                 {
                                                     const float TempListX = pToList[C].x;
-                                                    pToList[C].x = pToList[C].x * pEntity->GetMatrix().GetRight().x +
-                                                                   pToList[C].y * pEntity->GetMatrix().GetForward().x +
+                                                    pToList[C].x = ((pToList[C].x * pEntity->GetMatrix().GetRight().x) +
+                                                                    (pToList[C].y * pEntity->GetMatrix().GetForward().x)) +
                                                                    pEntity->GetPosition().x;
-                                                    pToList[C].y = TempListX * pEntity->GetMatrix().GetRight().y +
-                                                                   pToList[C].y * pEntity->GetMatrix().GetForward().y +
+                                                    pToList[C].y = ((TempListX * pEntity->GetMatrix().GetRight().y) +
+                                                                    (pToList[C].y * pEntity->GetMatrix().GetForward().y)) +
                                                                    pEntity->GetPosition().y;
                                                     // libGTASA's 3042 keeps the load, the add and the store on
                                                     // the `+=` (27), GetPosition().z's member at 53
