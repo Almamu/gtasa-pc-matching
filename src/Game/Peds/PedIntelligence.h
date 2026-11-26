@@ -909,7 +909,10 @@ public:
     class CTaskSimpleFight *GetTaskFighting() const;
     // ahead of the FindTask* bodies, as PedIntelligence.cpp's copies run: GetMentalState 5fecb0, AddTaskSecondaryDuck
     // 5fecc0, FindTaskEventResponseByType 5fece0, FindTaskDefaultByType 5fed10. libGTASA has AddTaskSecondaryDuck ahead
-    // of them too (:1328, :1369, :1371), but GetMentalState after (:1419)
+    // of them too (:1328, :1369, :1371), but GetMentalState after (:1419). Android declares GetPedDecisionMakerTypeInGroup
+    // with no body; libGTASA has it at :1314, ahead of the FindTask* members too, and PC's copy (5feca0) comes between
+    // CDecisionMakerTypes::GetEventIndex's (5fec90) and GetMentalState's (5fecb0)
+    int GetPedDecisionMakerTypeInGroup() const { return m_iDecisionMakerTypeInGroup; }
     CMentalState &GetMentalState() { return m_mentalState; }
     void AddTaskSecondaryDuck(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_DUCK); }
     CTask *FindTaskEventResponseByType(const int iType) const
@@ -942,9 +945,6 @@ public:
     class CTaskSimpleClimb *GetTaskClimb() const;
     bool HasTaskSecondary(const CTask *pTask) const { return m_taskManager.HasTaskSecondary(pTask); }
     void SetPedDecisionMakerTypeInGroup(const int iType);
-    // Android declares it with no body; PC's copy (5feca0) is among PedIntelligence.cpp's head copies of this header's
-    // inlines, between CDecisionMakerTypes::GetEventIndex's (5fec90) and GetMentalState's (5fecb0)
-    int GetPedDecisionMakerTypeInGroup() const { return m_iDecisionMakerTypeInGroup; }
     void RestorePedDecisionMakerType();
     void SetInformRespectedFriends(const float f, const int N)
     {
