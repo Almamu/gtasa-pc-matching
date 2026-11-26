@@ -43,6 +43,7 @@ _ZN6CRadar19AddBlipToLegendListEhi,__placed_f5859f0,0
 _ZN6CRadar19DrawRadarSectionMapEii5CRectf,__placed_f586520,0
 _ZN6CRadar19GetRadarTraceColourEjh,__placed_f584770,0
 _ZN6CRadar19RemoveRadarSectionsEv,__placed_f584bf0,0
+_ZN6CRadar19SetRadarMarkerStateEih,__placed_f585fe0,0
 _ZN6CRadar19StreamRadarSectionsERK7CVector,__placed_f5858d0,0
 _ZN6CRadar19StreamRadarSectionsEii,__placed_f584c50,0
 _ZN6CRadar20ChangeBlipBrightnessEii,__placed_f583c70,0
@@ -536,7 +537,6 @@ loc_588768,__placed_f588050,1816
 loc_588774,__placed_f588050,1828
 loc_5887b4,__placed_f588050,1892
 loc_5887bc,__placed_f588050,1900
-nullsub_343,__placed_f585fe0,0
 sub_585b20,__placed_f585b20,0
 sub_84efe0,__placed_f84efe0,0
 sub_84f000,__placed_f84f000,0
