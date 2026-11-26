@@ -3917,9 +3917,9 @@ void CInterestingEvents::ScanForNearbyEntities()
     }
 }
 
-// libGTASA has none of these bodies anywhere, so their only user defines them. The original's copies come out among
-// PedIntelligence.h's inlines, as the three in-class GetTimer()s' do, but four more header bodies (+8 symbols in every
-// unit that reads the header) don't fit PedGroup.cpp's count window
+// FAKEMATCH (#4195): header inlines kept out of PedIntelligence.h for the count. The original's copies (5feb10, 5feb60,
+// 5feb90, 5febd0) sit among the header's in-class inline copies, as the other three GetTimer()s' do, but four more
+// header bodies (+8 symbols in every unit that reads it) don't fit PedGroup.cpp's 5f8180 window (-4..+1)
 inline CTaskTimer *CObjectPotentialCollisionScanner::GetTimer()
 {
     return &m_timer;
