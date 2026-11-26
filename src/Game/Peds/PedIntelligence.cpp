@@ -312,6 +312,19 @@ bool CPedStuckChecker::TestPedStuck(CPed *pPed, CEventGroup *pEventGroup)
     return false;
 }
 
+// out of line, as libGTASA has it (PedIntelligence.cpp:238, ahead of the destructor and Clear): the original's copy
+// (5ff990) comes out ahead of Clear, and the vtable it writes (86cd40) after CEventEscalator's
+CEntityScanner::CEntityScanner()
+{
+    int i;
+    for (i = 0; i < MAX_NUM_ENTITIES; i++)
+    {
+        m_entities[i] = NULL;
+    }
+    m_pClosestEntity = NULL;
+    m_timer.SetPeriod(ms_iScanPeriod);
+}
+
 CEntityScanner::~CEntityScanner()
 {
     Clear();
@@ -3904,23 +3917,9 @@ void CInterestingEvents::ScanForNearbyEntities()
     }
 }
 
-// Android's PedIntelligence.h declares the scanners' GetTimer with no body and libGTASA has none anywhere, so their
-// only user defines them
-inline CTickCounter *CEntityScanner::GetTimer()
-{
-    return &m_timer;
-}
-
-inline CTaskTimer *CAttractorScanner::GetTimer()
-{
-    return &m_timer;
-}
-
-inline CTaskTimer *CVehiclePotentialCollisionScanner::GetTimer()
-{
-    return &m_timer;
-}
-
+// libGTASA has none of these bodies anywhere, so their only user defines them. The original's copies come out among
+// PedIntelligence.h's inlines, as the three in-class GetTimer()s' do, but four more header bodies (+8 symbols in every
+// unit that reads the header) don't fit PedGroup.cpp's count window
 inline CTaskTimer *CObjectPotentialCollisionScanner::GetTimer()
 {
     return &m_timer;

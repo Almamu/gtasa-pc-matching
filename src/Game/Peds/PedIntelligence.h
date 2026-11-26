@@ -42,20 +42,10 @@ protected:
     CEntity *m_entities[MAX_NUM_ENTITIES];  // 0x0c
     CEntity *m_pClosestEntity;  // 0x4c
 public:
-    // inline on PC: there's no out-of-line copy, and the derived scanners' constructors (605F70) have it inlined
-    CEntityScanner()
-    {
-        int i;
-        for (i = 0; i < MAX_NUM_ENTITIES; i++)
-        {
-            m_entities[i] = NULL;
-        }
-        m_pClosestEntity = NULL;
-        m_timer.SetPeriod(ms_iScanPeriod);
-    }
+    CEntityScanner();
     ~CEntityScanner();
     CEntity **GetEntitiesInRange() { return m_entities; }
-    CTickCounter *GetTimer();
+    CTickCounter *GetTimer() { return &m_timer; }
 protected:
     virtual void ScanForEntitiesInRange(const int iScanType, const CPed &ped);  // vtable 0
     CEntity *GetClosestEntity() const { return m_pClosestEntity; }
@@ -106,7 +96,7 @@ public:
     void Clear();
     void SetEffectInUse(C2dEffect *pEffect) { m_pPreviousEffect = pEffect; }
     C2dEffect *GetEffectInUse() const { return m_pPreviousEffect; }
-    CTaskTimer *GetTimer();
+    CTaskTimer *GetTimer() { return &m_timer; }
     CAttractorScanner();
     void ScanForAttractorsInRange(const CPed &ped);
     void Activate();
@@ -158,7 +148,7 @@ public:
         if (m_timer.IsSet())
             m_timer.Set(CTimer::GetTimeInMilliseconds(), -1);
     }
-    CTaskTimer *GetTimer();
+    CTaskTimer *GetTimer() { return &m_timer; }
 };
 
 class CBuildingPotentialCollisionScanner
