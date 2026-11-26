@@ -381,15 +381,21 @@ bool CRoadBlocks::GenerateRoadBlockPedsForCar(CVehicle *pVehicle, int nOrientati
     return true;
 }
 
-// Matched with a dead flag block, tagged FAKEMATCH (#2751), for the C1 numbers of OurMat's translation and
-// TowardPlayerUnit's y, and the four car arms' RandomRot right-hand sides in brackets for the scheduler's nodes (the
-// barrier's has libGTASA's columns, see there; the brackets were accepted as readable, 2026-11-24). The cars' z
-// adjustment is PC's `(z - min) + 0.3f`, as the compact exe computes it (Android and Steam's VC10 build add
-// `0.3f - min`). Other forms read off the asm, before it matched: ModelIndex == 433 before bGangRoadBlock, AlongLine +=
-// at the top of each placing branch so that both end in RotateZ, the random rotations in float ((... & 255) - 128.0f),
-// SetTotalDamage before the blow-up, bStartFire cleared before the gang test, if/else for NumPedsForRoadBlock and
-// PedsPositionForRoadBlock, the barriers' matrix written member by member (frame 0x10c), and the AutoPilot lanes
-// stored OldLane first. cl only emits the inline copy of CMatrix::SetTranslateOnly (460c50) for this function.
+// OurMat's translation is read and written through its members where libGTASA's columns show the original did (r4d,
+// 2026-11-25, Android's text with each form spliced in and compiled with r15c): `OurMat.tx +=`/`OurMat.ty +=` fit 947
+// and 948 exactly (14, 17, 46, 52), `OurMat.tz -= BoundBoxMin.z` 954 (15, 30), `OurMat.tz +=` 801's `+=` (15), and the
+// ground test's `OurMat.tz =` 950's `=` (14); `GetTranslate().` puts each 14 columns later. The objects are placed with
+// CPlaceable's three-float SetPosition, the inline libGTASA has at 782 and 968, whose two rows are 22 columns apart, as
+// `OurMat.tx, OurMat.ty, OurMat.tz` puts them. With these, cl numbers OurMat's members as the original did (the dead
+// flag block that #2751 tracked did that before). The four car arms' RandomRot right-hand sides are in brackets for the
+// scheduler's nodes (the barrier's has libGTASA's columns, see there; the brackets were accepted as readable,
+// 2026-11-24). The cars' z adjustment is PC's `(z - min) + 0.3f`, as the compact exe computes it (Android and Steam's
+// VC10 build add `0.3f - min`). Other forms read off the asm, before it matched: ModelIndex == 433 before
+// bGangRoadBlock, AlongLine += at the top of each placing branch so that both end in RotateZ, the random rotations in
+// float ((... & 255) - 128.0f), SetTotalDamage before the blow-up, bStartFire cleared before the gang test, if/else for
+// NumPedsForRoadBlock and PedsPositionForRoadBlock, the barriers' matrix written member by member (frame 0x10c), and
+// the AutoPilot lanes stored OldLane first. cl only emits the inline copy of CMatrix::SetTranslateOnly (460c50) for
+// this function.
 void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, Bool bGangRoadBlock)
 {
     float Width, Gap, CarLength, CarWidth, AlongLine, RandomRot, BarrierLength, BarrierWidth;
@@ -404,13 +410,6 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
     CVector BoundBoxMin, BoundBoxMax, BoxMinTrans, BoxMaxTrans;
 
     Diff = Point2 - Point1;
-    {
-        // FAKEMATCH (#2751): read for the members' C1 numbers only (folded away, no code): OurMat's translation ahead of
-        // the boxes for the four `+= GetTranslate()` sums, and TowardPlayerUnit's y ahead of its x for the DotProduct
-        bool bDebug = false;
-        if (bDebug)
-            Width = TowardPlayerUnit.y + TowardPlayerUnit.x + OurMat.tx + OurMat.ty + OurMat.tz;
-    }
 
     Width = Diff.Magnitude();
     Center = (Point1 + Point2) * 0.5f;
@@ -634,7 +633,7 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
             {
                 pNewObj = new CObject(MI_ROADBLOCKFUCKEDCAR1, true);
                 pNewObj->GetMatrix() = OurMat;
-                pNewObj->SetPosition(OurMat.GetTranslate());
+                pNewObj->SetPosition(OurMat.tx, OurMat.ty, OurMat.tz);
                 pNewObj->SetIsStatic(false);
 
                 CObject::nNoTempObjects++;
@@ -657,7 +656,7 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
                 pNewCar = new CAutomobile(ModelIndex, RANDOM_VEHICLE, true);
                 pNewCar->SetStatus(STATUS_ABANDONED);
 
-                OurMat.GetTranslate().z += pNewCar->GetHeightAboveRoad() - 0.6f;
+                OurMat.tz += pNewCar->GetHeightAboveRoad() - 0.6f;
 
                 pNewCar->GetMatrix() = OurMat;
                 pNewCar->PlaceOnRoadProperly();
@@ -815,15 +814,14 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 
             OurMat.SetTranslateOnly(Point1 + AlongLine * DiffUnit + 5.0f * TowardPlayerUnit);
 
-            OurMat.GetTranslate().x += (CGeneral::GetRandomNumber() & 15) * 0.05f;
-            OurMat.GetTranslate().y += (CGeneral::GetRandomNumber() & 15) * 0.05f;
+            OurMat.tx += (CGeneral::GetRandomNumber() & 15) * 0.05f;
+            OurMat.ty += (CGeneral::GetRandomNumber() & 15) * 0.05f;
 
-            OurMat.GetTranslate().z = CWorld::FindGroundZFor3DCoord(
-                OurMat.GetTranslate().x, OurMat.GetTranslate().y, OurMat.GetTranslate().z + 2.0f, &bGroundFound, NULL);
+            OurMat.tz = CWorld::FindGroundZFor3DCoord(OurMat.tx, OurMat.ty, OurMat.tz + 2.0f, &bGroundFound, NULL);
 
             if (bGroundFound)
             {
-                OurMat.GetTranslate().z -= BoundBoxMin.z;
+                OurMat.tz -= BoundBoxMin.z;
 
                 BoxMinTrans = Multiply3x3(BoundBoxMin, OurMat);
                 BoxMinTrans += OurMat.GetTranslate();
@@ -834,7 +832,7 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
                 {
                     pNewObj = new CObject(MI, true);
                     pNewObj->GetMatrix() = OurMat;
-                    pNewObj->SetPosition(OurMat.GetTranslate());
+                    pNewObj->SetPosition(OurMat.tx, OurMat.ty, OurMat.tz);
 
                     CObject::nNoTempObjects++;
                     pNewObj->ObjectCreatedBy = TEMP_OBJECT;
