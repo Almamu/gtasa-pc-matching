@@ -4409,8 +4409,7 @@ bool CCarCtrl::PickNextNodeToChaseCar(CVehicle *pVehicle, float CarX, float CarY
     return false;
 }
 
-// Unlike Android's: the path search starts from AutoPilot.NewNode, the lane offsets are multiplied as
-// LaneOffset * Dir and the time is CalcSpeedScaleFactor(...) * (1000 / ActualSpeed), as in PickNextNodeRandomly.
+// Unlike Android's: the path search starts from AutoPilot.NewNode.
 // Dropping the unused FromNode local swaps the long-link test's x and y terms (docs/symptoms/*x-term-swap-follows*).
 // FAKEMATCH (#2104): a count pad spread over the body. NumPathNodes, NumPathNodesLeft, NextNode, TimeToLeaveLink,
 // bForwards, Rand, bFastLane, NewLinkLaneOffset, TimeToGetToNextLink, bRegionLoaded and SpecialFunction (11) are there
@@ -4544,12 +4543,16 @@ bool CCarCtrl::PickNextNodeToFollowPath(CVehicle *pVehicle)
     float NewLinkLaneOffset = ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->OneWayLaneOffset();
     NewLaneOffset = LANE_WIDTH * (pVehicle->AutoPilot.NewLane + NewLinkLaneOffset);
 
+    // libGTASA's 6197-6201 (colfit): `(1000.0f / ActualSpeed) * CCurves::CalcSpeedScaleFactor(` with each CVector
+    // argument on one line, written `GetCoorsX() + OldDirY*OldLaneOffset` (6198: `+` at 118, `*` at 127), and the four
+    // DIRB_TO_FLT arguments two to a line (6200: the macro at 24 and 138); the same bytes as the other operand orders
     pVehicle->AutoPilot.TimeToGetToNextLink =
+        (1000.0f / pVehicle->AutoPilot.ActualSpeed) *
         CCurves::CalcSpeedScaleFactor(
-            CVector(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsX() + OldLaneOffset * OldDirY,
-                    ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsY() - OldLaneOffset * OldDirX, 0.0f),
-            CVector(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsX() + NewLaneOffset * NewDirY,
-                    ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsY() - NewLaneOffset * NewDirX, 0.0f),
+            CVector(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsX() + OldDirY * OldLaneOffset,
+                    ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->GetCoorsY() - OldDirX * OldLaneOffset, 0.0f),
+            CVector(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsX() + NewDirY * NewLaneOffset,
+                    ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->GetCoorsY() - NewDirX * NewLaneOffset, 0.0f),
             DIRB_TO_FLT(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirXb) *
                 pVehicle->AutoPilot.InvertDirOldLink,
             DIRB_TO_FLT(ThePaths.FindLinkPointer(pVehicle->AutoPilot.OldLink)->DirYb) *
@@ -4557,8 +4560,7 @@ bool CCarCtrl::PickNextNodeToFollowPath(CVehicle *pVehicle)
             DIRB_TO_FLT(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirXb) *
                 pVehicle->AutoPilot.InvertDirNewLink,
             DIRB_TO_FLT(ThePaths.FindLinkPointer(pVehicle->AutoPilot.NewLink)->DirYb) *
-                pVehicle->AutoPilot.InvertDirNewLink) *
-        (1000.0f / pVehicle->AutoPilot.ActualSpeed);
+                pVehicle->AutoPilot.InvertDirNewLink);
 
     Int32 TimeToGetToNextLink = MAX(pVehicle->AutoPilot.TimeToGetToNextLink, 10);
     pVehicle->AutoPilot.TimeToGetToNextLink = TimeToGetToNextLink;
