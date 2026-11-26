@@ -239,6 +239,382 @@ bool CPedGeometryAnalyser::CanPedTargetPed(CPed &targetter, CPed &targettee, con
     return CanPedTargetPoint(targetter, vEye, bUseDirectionTest);
 }
 
+// Where PC's code differs from Android's source, read off the asm: the tolerance loop's last two arms test the int
+// sides (`cmp esi, 1`), not the floats again; iPlane2 is tested before iPlane1; a path clear on one side only is two
+// `&&` tests, each with its own store (the original keeps a copy of `iChosenPath = 2` there that the `||` form merges
+// away); the forced direction and the returned value are `== 1 ? 1 : 2` (`setne`), and the second route is added
+// under `else if (iChosenPath == 2)`.
+int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, const CVector &vStartPos, CEntity &entity,
+                                                             const CVector &vTargetPos, CPointRoute &route,
+                                                             int iForceDirection)
+{
+    route.Clear();
+
+    CVector corners[4];
+    CVector normals[4];
+    float ds[4];
+    int i;
+
+    float fInitialPedRadius = ms_fPedNominalRadius;
+    ms_fPedNominalRadius = 0.175f;
+    ComputeEntityBoundingBoxCorners(ped.GetPosition().z, entity, corners);
+    ComputeEntityBoundingBoxPlanes(ped.GetPosition().z, entity, normals, ds);
+    ms_fPedNominalRadius = fInitialPedRadius;
+
+    for (i = 0; i < 4; i++)
+    {
+        const float fStartDist = DotProduct(normals[i], vStartPos) + ds[i];
+        const float fTargetDist = DotProduct(normals[i], vTargetPos) + ds[i];
+        if (fStartDist > 0.0f && fTargetDist > 0.0f)
+            return 0;
+    }
+
+    CVector seg_normals[4];
+    float seg_ds[4];
+    ComputeEntityBoundingBoxSegmentPlanes(ped.GetPosition().z, entity, seg_normals, seg_ds);
+    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2151).
+    // Android compares the two calls directly. Named as the function's end names iSide0 and
+    // iSide2, they're two of the three locals more than Android's that the function's float operand orders want
+    const int iStartSide = ComputeEntityHitSide(vStartPos, seg_normals, seg_ds);
+    const int iTargetSide = ComputeEntityHitSide(vTargetPos, seg_normals, seg_ds);
+    if (iStartSide == iTargetSide)
+        return 0;
+
+    ComputeEntityBoundingBoxCorners(ped.GetPosition().z, entity, corners);
+    ComputeEntityBoundingBoxPlanes(ped.GetPosition().z, entity, normals, ds);
+
+    CVector vPos1;
+    CVector vPos2;
+    bool bLiesOutside = false;
+
+    vPos1 = vStartPos;
+    vPos2 = vTargetPos;
+    CVector w = vPos2 - vPos1;
+    w.Normalise();
+    CVector v = vPos1;
+    const float fTolerance = 0.2f;
+
+    for (i = 0; i < 4; i++)
+    {
+        const float fSide1 = DotProduct(normals[i], vPos1) + ds[i];
+        const int iSide1 = fSide1 > fTolerance ? 1 : (fSide1 < -fTolerance ? -1 : 0);
+        const float fSide2 = DotProduct(normals[i], vPos2) + ds[i];
+        const int iSide2 = fSide2 > fTolerance ? 1 : (fSide2 < -fTolerance ? -1 : 0);
+
+        if (iSide1 != -1 && iSide2 != -1)
+        {
+            bLiesOutside = true;
+            if (iSide1 == 0)
+            {
+                const float fNewDist1 = fTolerance - fSide1;
+                vPos1 += normals[i] * fNewDist1;
+            }
+            if (iSide2 == 0)
+            {
+                const float fNewDist2 = fTolerance - fSide2;
+                vPos2 += normals[i] * fNewDist2;
+            }
+        }
+        else if (iSide1 == -1 && iSide2 == 1)
+        {
+            const float t = -(DotProduct(v, normals[i]) + ds[i]) / DotProduct(normals[i], w);
+            vPos2 = v + w * t;
+        }
+        else if (iSide1 == 1 && iSide2 == -1)
+        {
+            const float t = -(DotProduct(v, normals[i]) + ds[i]) / DotProduct(normals[i], w);
+            vPos1 = v + w * t;
+        }
+    }
+
+    if (!bLiesOutside)
+    {
+        CColSphere sphere;
+        ComputeEntityBoundingSphere(ped, entity, sphere);
+
+        CVector w = vTargetPos - vStartPos;
+        w.z = 0.0f;
+        if (w.Magnitude() == 0.0f)
+            return 0;
+
+        w.Normalise();
+        CVector v = vStartPos;
+        if (!sphere.IntersectRay(v, w, vPos1, vPos2))
+            return 0;
+    }
+
+    int iPlane1 = -1;
+    int iPlane2 = -1;
+    v = vPos1;
+    w = vPos2 - vPos1;
+    w.Normalise();
+
+    for (i = 0; i < 4; i++)
+    {
+        const float ffSide1 = DotProduct(normals[i], vPos1) + ds[i];
+        const float ffSide2 = DotProduct(normals[i], vPos2) + ds[i];
+
+        if (ffSide1 == 0.0f && ffSide2 == 0.0f)
+        {
+        }
+        else if (ffSide1 >= 0.0f && ffSide2 <= 0.0f)
+        {
+            iPlane1 = i;
+            const float t = -(ds[i] + DotProduct(v, normals[i])) / DotProduct(normals[i], w);
+            vPos1 = v + w * t;
+        }
+        else if (ffSide1 <= 0.0f && ffSide2 >= 0.0f)
+        {
+            iPlane2 = i;
+            const float t = -(ds[i] + DotProduct(v, normals[i])) / DotProduct(normals[i], w);
+            vPos2 = v + w * t;
+        }
+    }
+
+    if (iPlane2 < 0 || iPlane1 < 0)
+        return 0;
+
+    // `+ 4 - 1`: the line table puts each `+ 4` add on the line before its own (the `- 1`'s line, two columns before
+    // it), as EarlyCSE keeps that copy of `iPlane + 4`; the `- 1` folds into a `+ 3` (#943).
+    const int iTargetCorner1 = (iPlane2 + 4 - 1) % 4;
+    const int iTargetCorner2 = (iPlane2 + 4) % 4;
+    const int iStartCorner1 = (iPlane1 + 4 - 1) % 4;
+    const int iStartCorner2 = (iPlane1 + 4) % 4;
+
+    CVector vPath1[5];
+    int iPath1Size = 0;
+    vPath1[iPath1Size++] = vStartPos;
+    vPath1[iPath1Size++] = corners[iStartCorner1];
+    {
+        int iStart1 = iStartCorner1;
+        while (iStart1 != iTargetCorner2)
+        {
+            iStart1 = (iStart1 + 3) % 4;
+            vPath1[iPath1Size] = corners[iStart1];
+            iPath1Size++;
+        }
+    }
+    vPath1[iPath1Size] = vTargetPos;
+    iPath1Size++;
+
+    CVector vPath2[5];
+    int iPath2Size = 0;
+    vPath2[iPath2Size++] = vStartPos;
+    vPath2[iPath2Size++] = corners[iStartCorner2];
+    {
+        int iStart2 = iStartCorner2;
+        while (iStart2 != iTargetCorner1)
+        {
+            iStart2 = (iStart2 + 5) % 4;
+            vPath2[iPath2Size] = corners[iStart2];
+            iPath2Size++;
+        }
+    }
+    vPath2[iPath2Size] = vTargetPos;
+    iPath2Size++;
+
+    int iChosenPath;
+
+    if (iForceDirection == 0)
+    {
+        CVector vCentre(0.0f, 0.0f, 0.0f);
+        int k;
+        for (k = 0; k < 4; k++)
+            vCentre += corners[k];
+        vCentre *= 0.25f;
+
+        CEntity *pHitEntity1 = NULL;
+        int iPath1Block = iPath1Size;
+        bool bIsPath1Clear = true;
+        {
+            CVector v0 = vPath1[0];
+            for (k = 1; k < iPath1Size; k++)
+            {
+                const CVector &v1 = vPath1[k];
+                CVector vDir = v1 - v0;
+                vDir.z = 0.0f;
+                vDir.Normalise();
+                vDir *= 0.5f;
+                vDir = CVector(vDir.y, -vDir.x, 0.0f);
+                if (DotProduct(v1 - vCentre, vDir) < 0.0f)
+                    vDir *= -1.0f;
+                CVector v0prime = v0 + vDir;
+                CVector v1prime = v1 + vDir;
+                CColPoint colPoint;
+                bool bHit = CWorld::ProcessLineOfSight(v0, v1, colPoint, pHitEntity1, true, true, true, true, false,
+                                                       false, false, false);
+                if (!bHit)
+                    bHit = CWorld::ProcessLineOfSight(v0prime, v1prime, colPoint, pHitEntity1, true, true, true, true,
+                                                      false, false, false, false);
+                if (bHit)
+                {
+                    if (pHitEntity1 != &entity && pHitEntity1 != (const CEntity *)&ped)
+                    {
+                        if (pHitEntity1->GetType() == ENTITY_TYPE_PED)
+                        {
+                            if (((CPed *)pHitEntity1)->GetMoveState() == PEDMOVE_STILL)
+                            {
+                                bIsPath1Clear = false;
+                                iPath1Block = k;
+                                break;
+                            }
+                            else
+                            {
+                                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2151).
+                                // Android tests the product in the `else if`, as the second path
+                                // does below; named here, in one of the two loops only, it's the one more local and
+                                // the one more temporary of C2's that the dot products' operand order wants
+                                const float fDir = DotProduct(v1 - v0, pHitEntity1->GetMatrix().GetForward());
+                                if (fDir < 0.0f)
+                                {
+                                    bIsPath1Clear = false;
+                                    iPath1Block = k;
+                                    break;
+                                }
+                            }
+                        }
+                        else
+                        {
+                            bIsPath1Clear = false;
+                            iPath1Block = k;
+                            break;
+                        }
+                    }
+                    else
+                        pHitEntity1 = NULL;
+                }
+                v0 = v1;
+            }
+        }
+
+        CEntity *pHitEntity2 = NULL;
+        int iPath2Block = iPath2Size;
+        bool bIsPath2Clear = true;
+        {
+            CVector v0 = vPath2[0];
+            for (k = 1; k < iPath2Size; k++)
+            {
+                const CVector &v1 = vPath2[k];
+                CVector vDir = v1 - v0;
+                vDir.z = 0.0f;
+                vDir.Normalise();
+                vDir *= 0.5f;
+                vDir = CVector(vDir.y, -vDir.x, 0.0f);
+                if (DotProduct(v1 - vCentre, vDir) < 0.0f)
+                    vDir *= -1.0f;
+                CVector v0prime = v0 + vDir;
+                CVector v1prime = v1 + vDir;
+                CColPoint colPoint;
+                bool bHit = CWorld::ProcessLineOfSight(v0, v1, colPoint, pHitEntity2, true, true, true, true, false,
+                                                       false, false, false);
+                if (!bHit)
+                    bHit = CWorld::ProcessLineOfSight(v0prime, v1prime, colPoint, pHitEntity2, true, true, true, true,
+                                                      false, false, false, false);
+                if (bHit)
+                {
+                    if (pHitEntity2 != &entity && pHitEntity2 != (const CEntity *)&ped)
+                    {
+                        if (pHitEntity2->GetType() == ENTITY_TYPE_PED)
+                        {
+                            if (((CPed *)pHitEntity2)->GetMoveState() == PEDMOVE_STILL)
+                            {
+                                bIsPath2Clear = false;
+                                iPath2Block = k;
+                                break;
+                            }
+                            else if (DotProduct(v1 - v0, pHitEntity2->GetMatrix().GetForward()) < 0.0f)
+                            {
+                                bIsPath2Clear = false;
+                                iPath2Block = k;
+                                break;
+                            }
+                        }
+                        else
+                        {
+                            bIsPath2Clear = false;
+                            iPath2Block = k;
+                            break;
+                        }
+                    }
+                    else
+                        pHitEntity2 = NULL;
+                }
+                v0 = v1;
+            }
+        }
+
+        float fLength1 = 0.0f;
+        for (k = 0; k < iPath1Size - 1; k++)
+            fLength1 += (vPath1[k + 1] - vPath1[k]).Magnitude();
+        float fLength2 = 0.0f;
+        for (k = 0; k < iPath2Size - 1; k++)
+            fLength2 += (vPath2[k + 1] - vPath2[k]).Magnitude();
+
+        if (bIsPath1Clear && bIsPath2Clear)
+        {
+            if (fLength1 < fLength2)
+                iChosenPath = 1;
+            else
+                iChosenPath = 2;
+        }
+        else if (bIsPath1Clear && !bIsPath2Clear)
+            iChosenPath = 1;
+        else if (!bIsPath1Clear && bIsPath2Clear)
+            iChosenPath = 2;
+        else if (iPath1Block == 1 && iPath2Block > 1)
+            iChosenPath = 2;
+        else if (iPath1Block > 1 && iPath2Block == 1)
+            iChosenPath = 1;
+        else if (pHitEntity1 == pHitEntity2)
+        {
+            if (fLength1 < fLength2)
+                iChosenPath = 1;
+            else
+                iChosenPath = 2;
+        }
+        else
+        {
+            const float fRadiusBlockage1 =
+                CModelInfo::GetColModel(pHitEntity1->GetModelIndex()).GetBoundSphere().m_fRadius;
+            const float fRadiusBlockage2 =
+                CModelInfo::GetColModel(pHitEntity2->GetModelIndex()).GetBoundSphere().m_fRadius;
+            if (fRadiusBlockage1 < fRadiusBlockage2)
+                iChosenPath = 1;
+            else
+                iChosenPath = 2;
+        }
+    }
+    else
+        iChosenPath = iForceDirection == 1 ? 1 : 2;
+
+    if (iChosenPath == 1)
+    {
+        for (i = 1; i < iPath1Size - 1; i++)
+            route.Add(vPath1[i]);
+    }
+    else if (iChosenPath == 2)
+    {
+        for (i = 1; i < iPath2Size - 1; i++)
+            route.Add(vPath2[i]);
+    }
+
+    const CVector &vStartPos2 = vStartPos;
+    route.Add(vTargetPos);
+    if (route.GetSize() > 1)
+    {
+        const CVector &v0 = vStartPos2;
+        const CVector &v1 = route.Get(0);
+        const CVector &v2 = route.Get(1);
+        const int iSide0 = ComputeEntityHitSide(v0, entity);
+        const int iSide2 = ComputeEntityHitSide(v2, entity);
+        if (iSide0 == iSide2)
+            route.Remove(0);
+    }
+    route.Remove(route.GetSize() - 1);
+
+    return iChosenPath == 1 ? 1 : 2;
+}
+
 bool CPedGeometryAnalyser::IsInAir(const CPed &ped)
 {
     if (ped.m_nPedFlags.bInVehicle ||
@@ -854,400 +1230,6 @@ void CPedGeometryAnalyser::ComputeEntityBoundingBoxCentre(const float fHeight, C
     ComputeEntityBoundingBoxCentreUncachedAll(fHeight, entity, vCentre);
 }
 
-void CPedGeometryAnalyser::ComputeEntityBoundingSphere(const CPed &ped, CEntity &entity, CColSphere &sphere)
-{
-    CVector corners[4];
-    ComputeEntityBoundingBoxCorners(ped.GetPosition().z, entity, corners);
-    CVector vCentre;
-    ComputeEntityBoundingBoxCentre(ped.GetPosition().z, entity, vCentre);
-    float fRadius = 0.0f;
-    int i;
-    for (i = 0; i < 4; i++)
-    {
-        const float fRadiusSquared = (corners[i] - vCentre).MagnitudeSqr();
-        if (fRadiusSquared > fRadius)
-            fRadius = fRadiusSquared;
-    }
-    fRadius = CMaths::Sqrt(fRadius) * 1.1f;
-    sphere.Set(fRadius, vCentre, 0, 0, 255);
-}
-
-// Where PC's code differs from Android's source, read off the asm: the tolerance loop's last two arms test the int
-// sides (`cmp esi, 1`), not the floats again; iPlane2 is tested before iPlane1; a path clear on one side only is two
-// `&&` tests, each with its own store (the original keeps a copy of `iChosenPath = 2` there that the `||` form merges
-// away); the forced direction and the returned value are `== 1 ? 1 : 2` (`setne`), and the second route is added
-// under `else if (iChosenPath == 2)`.
-int CPedGeometryAnalyser::ComputeRouteRoundEntityBoundingBox(const CPed &ped, const CVector &vStartPos, CEntity &entity,
-                                                             const CVector &vTargetPos, CPointRoute &route,
-                                                             int iForceDirection)
-{
-    route.Clear();
-
-    CVector corners[4];
-    CVector normals[4];
-    float ds[4];
-    int i;
-
-    float fInitialPedRadius = ms_fPedNominalRadius;
-    ms_fPedNominalRadius = 0.175f;
-    ComputeEntityBoundingBoxCorners(ped.GetPosition().z, entity, corners);
-    ComputeEntityBoundingBoxPlanes(ped.GetPosition().z, entity, normals, ds);
-    ms_fPedNominalRadius = fInitialPedRadius;
-
-    for (i = 0; i < 4; i++)
-    {
-        const float fStartDist = DotProduct(normals[i], vStartPos) + ds[i];
-        const float fTargetDist = DotProduct(normals[i], vTargetPos) + ds[i];
-        if (fStartDist > 0.0f && fTargetDist > 0.0f)
-            return 0;
-    }
-
-    CVector seg_normals[4];
-    float seg_ds[4];
-    ComputeEntityBoundingBoxSegmentPlanes(ped.GetPosition().z, entity, seg_normals, seg_ds);
-    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2151).
-    // Android compares the two calls directly. Named as the function's end names iSide0 and
-    // iSide2, they're two of the three locals more than Android's that the function's float operand orders want
-    const int iStartSide = ComputeEntityHitSide(vStartPos, seg_normals, seg_ds);
-    const int iTargetSide = ComputeEntityHitSide(vTargetPos, seg_normals, seg_ds);
-    if (iStartSide == iTargetSide)
-        return 0;
-
-    ComputeEntityBoundingBoxCorners(ped.GetPosition().z, entity, corners);
-    ComputeEntityBoundingBoxPlanes(ped.GetPosition().z, entity, normals, ds);
-
-    CVector vPos1;
-    CVector vPos2;
-    bool bLiesOutside = false;
-
-    vPos1 = vStartPos;
-    vPos2 = vTargetPos;
-    CVector w = vPos2 - vPos1;
-    w.Normalise();
-    CVector v = vPos1;
-    const float fTolerance = 0.2f;
-
-    for (i = 0; i < 4; i++)
-    {
-        const float fSide1 = DotProduct(normals[i], vPos1) + ds[i];
-        const int iSide1 = fSide1 > fTolerance ? 1 : (fSide1 < -fTolerance ? -1 : 0);
-        const float fSide2 = DotProduct(normals[i], vPos2) + ds[i];
-        const int iSide2 = fSide2 > fTolerance ? 1 : (fSide2 < -fTolerance ? -1 : 0);
-
-        if (iSide1 != -1 && iSide2 != -1)
-        {
-            bLiesOutside = true;
-            if (iSide1 == 0)
-            {
-                const float fNewDist1 = fTolerance - fSide1;
-                vPos1 += normals[i] * fNewDist1;
-            }
-            if (iSide2 == 0)
-            {
-                const float fNewDist2 = fTolerance - fSide2;
-                vPos2 += normals[i] * fNewDist2;
-            }
-        }
-        else if (iSide1 == -1 && iSide2 == 1)
-        {
-            const float t = -(DotProduct(v, normals[i]) + ds[i]) / DotProduct(normals[i], w);
-            vPos2 = v + w * t;
-        }
-        else if (iSide1 == 1 && iSide2 == -1)
-        {
-            const float t = -(DotProduct(v, normals[i]) + ds[i]) / DotProduct(normals[i], w);
-            vPos1 = v + w * t;
-        }
-    }
-
-    if (!bLiesOutside)
-    {
-        CColSphere sphere;
-        ComputeEntityBoundingSphere(ped, entity, sphere);
-
-        CVector w = vTargetPos - vStartPos;
-        w.z = 0.0f;
-        if (w.Magnitude() == 0.0f)
-            return 0;
-
-        w.Normalise();
-        CVector v = vStartPos;
-        if (!sphere.IntersectRay(v, w, vPos1, vPos2))
-            return 0;
-    }
-
-    int iPlane1 = -1;
-    int iPlane2 = -1;
-    v = vPos1;
-    w = vPos2 - vPos1;
-    w.Normalise();
-
-    for (i = 0; i < 4; i++)
-    {
-        const float ffSide1 = DotProduct(normals[i], vPos1) + ds[i];
-        const float ffSide2 = DotProduct(normals[i], vPos2) + ds[i];
-
-        if (ffSide1 == 0.0f && ffSide2 == 0.0f)
-        {
-        }
-        else if (ffSide1 >= 0.0f && ffSide2 <= 0.0f)
-        {
-            iPlane1 = i;
-            const float t = -(ds[i] + DotProduct(v, normals[i])) / DotProduct(normals[i], w);
-            vPos1 = v + w * t;
-        }
-        else if (ffSide1 <= 0.0f && ffSide2 >= 0.0f)
-        {
-            iPlane2 = i;
-            const float t = -(ds[i] + DotProduct(v, normals[i])) / DotProduct(normals[i], w);
-            vPos2 = v + w * t;
-        }
-    }
-
-    if (iPlane2 < 0 || iPlane1 < 0)
-        return 0;
-
-    // `+ 4 - 1`: the line table puts each `+ 4` add on the line before its own (the `- 1`'s line, two columns before
-    // it), as EarlyCSE keeps that copy of `iPlane + 4`; the `- 1` folds into a `+ 3` (#943).
-    const int iTargetCorner1 = (iPlane2 + 4 - 1) % 4;
-    const int iTargetCorner2 = (iPlane2 + 4) % 4;
-    const int iStartCorner1 = (iPlane1 + 4 - 1) % 4;
-    const int iStartCorner2 = (iPlane1 + 4) % 4;
-
-    CVector vPath1[5];
-    int iPath1Size = 0;
-    vPath1[iPath1Size++] = vStartPos;
-    vPath1[iPath1Size++] = corners[iStartCorner1];
-    {
-        int iStart1 = iStartCorner1;
-        while (iStart1 != iTargetCorner2)
-        {
-            iStart1 = (iStart1 + 3) % 4;
-            vPath1[iPath1Size] = corners[iStart1];
-            iPath1Size++;
-        }
-    }
-    vPath1[iPath1Size] = vTargetPos;
-    iPath1Size++;
-
-    CVector vPath2[5];
-    int iPath2Size = 0;
-    vPath2[iPath2Size++] = vStartPos;
-    vPath2[iPath2Size++] = corners[iStartCorner2];
-    {
-        int iStart2 = iStartCorner2;
-        while (iStart2 != iTargetCorner1)
-        {
-            iStart2 = (iStart2 + 5) % 4;
-            vPath2[iPath2Size] = corners[iStart2];
-            iPath2Size++;
-        }
-    }
-    vPath2[iPath2Size] = vTargetPos;
-    iPath2Size++;
-
-    int iChosenPath;
-
-    if (iForceDirection == 0)
-    {
-        CVector vCentre(0.0f, 0.0f, 0.0f);
-        int k;
-        for (k = 0; k < 4; k++)
-            vCentre += corners[k];
-        vCentre *= 0.25f;
-
-        CEntity *pHitEntity1 = NULL;
-        int iPath1Block = iPath1Size;
-        bool bIsPath1Clear = true;
-        {
-            CVector v0 = vPath1[0];
-            for (k = 1; k < iPath1Size; k++)
-            {
-                const CVector &v1 = vPath1[k];
-                CVector vDir = v1 - v0;
-                vDir.z = 0.0f;
-                vDir.Normalise();
-                vDir *= 0.5f;
-                vDir = CVector(vDir.y, -vDir.x, 0.0f);
-                if (DotProduct(v1 - vCentre, vDir) < 0.0f)
-                    vDir *= -1.0f;
-                CVector v0prime = v0 + vDir;
-                CVector v1prime = v1 + vDir;
-                CColPoint colPoint;
-                bool bHit = CWorld::ProcessLineOfSight(v0, v1, colPoint, pHitEntity1, true, true, true, true, false,
-                                                       false, false, false);
-                if (!bHit)
-                    bHit = CWorld::ProcessLineOfSight(v0prime, v1prime, colPoint, pHitEntity1, true, true, true, true,
-                                                      false, false, false, false);
-                if (bHit)
-                {
-                    if (pHitEntity1 != &entity && pHitEntity1 != (const CEntity *)&ped)
-                    {
-                        if (pHitEntity1->GetType() == ENTITY_TYPE_PED)
-                        {
-                            if (((CPed *)pHitEntity1)->GetMoveState() == PEDMOVE_STILL)
-                            {
-                                bIsPath1Clear = false;
-                                iPath1Block = k;
-                                break;
-                            }
-                            else
-                            {
-                                // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2151).
-                                // Android tests the product in the `else if`, as the second path
-                                // does below; named here, in one of the two loops only, it's the one more local and
-                                // the one more temporary of C2's that the dot products' operand order wants
-                                const float fDir = DotProduct(v1 - v0, pHitEntity1->GetMatrix().GetForward());
-                                if (fDir < 0.0f)
-                                {
-                                    bIsPath1Clear = false;
-                                    iPath1Block = k;
-                                    break;
-                                }
-                            }
-                        }
-                        else
-                        {
-                            bIsPath1Clear = false;
-                            iPath1Block = k;
-                            break;
-                        }
-                    }
-                    else
-                        pHitEntity1 = NULL;
-                }
-                v0 = v1;
-            }
-        }
-
-        CEntity *pHitEntity2 = NULL;
-        int iPath2Block = iPath2Size;
-        bool bIsPath2Clear = true;
-        {
-            CVector v0 = vPath2[0];
-            for (k = 1; k < iPath2Size; k++)
-            {
-                const CVector &v1 = vPath2[k];
-                CVector vDir = v1 - v0;
-                vDir.z = 0.0f;
-                vDir.Normalise();
-                vDir *= 0.5f;
-                vDir = CVector(vDir.y, -vDir.x, 0.0f);
-                if (DotProduct(v1 - vCentre, vDir) < 0.0f)
-                    vDir *= -1.0f;
-                CVector v0prime = v0 + vDir;
-                CVector v1prime = v1 + vDir;
-                CColPoint colPoint;
-                bool bHit = CWorld::ProcessLineOfSight(v0, v1, colPoint, pHitEntity2, true, true, true, true, false,
-                                                       false, false, false);
-                if (!bHit)
-                    bHit = CWorld::ProcessLineOfSight(v0prime, v1prime, colPoint, pHitEntity2, true, true, true, true,
-                                                      false, false, false, false);
-                if (bHit)
-                {
-                    if (pHitEntity2 != &entity && pHitEntity2 != (const CEntity *)&ped)
-                    {
-                        if (pHitEntity2->GetType() == ENTITY_TYPE_PED)
-                        {
-                            if (((CPed *)pHitEntity2)->GetMoveState() == PEDMOVE_STILL)
-                            {
-                                bIsPath2Clear = false;
-                                iPath2Block = k;
-                                break;
-                            }
-                            else if (DotProduct(v1 - v0, pHitEntity2->GetMatrix().GetForward()) < 0.0f)
-                            {
-                                bIsPath2Clear = false;
-                                iPath2Block = k;
-                                break;
-                            }
-                        }
-                        else
-                        {
-                            bIsPath2Clear = false;
-                            iPath2Block = k;
-                            break;
-                        }
-                    }
-                    else
-                        pHitEntity2 = NULL;
-                }
-                v0 = v1;
-            }
-        }
-
-        float fLength1 = 0.0f;
-        for (k = 0; k < iPath1Size - 1; k++)
-            fLength1 += (vPath1[k + 1] - vPath1[k]).Magnitude();
-        float fLength2 = 0.0f;
-        for (k = 0; k < iPath2Size - 1; k++)
-            fLength2 += (vPath2[k + 1] - vPath2[k]).Magnitude();
-
-        if (bIsPath1Clear && bIsPath2Clear)
-        {
-            if (fLength1 < fLength2)
-                iChosenPath = 1;
-            else
-                iChosenPath = 2;
-        }
-        else if (bIsPath1Clear && !bIsPath2Clear)
-            iChosenPath = 1;
-        else if (!bIsPath1Clear && bIsPath2Clear)
-            iChosenPath = 2;
-        else if (iPath1Block == 1 && iPath2Block > 1)
-            iChosenPath = 2;
-        else if (iPath1Block > 1 && iPath2Block == 1)
-            iChosenPath = 1;
-        else if (pHitEntity1 == pHitEntity2)
-        {
-            if (fLength1 < fLength2)
-                iChosenPath = 1;
-            else
-                iChosenPath = 2;
-        }
-        else
-        {
-            const float fRadiusBlockage1 =
-                CModelInfo::GetColModel(pHitEntity1->GetModelIndex()).GetBoundSphere().m_fRadius;
-            const float fRadiusBlockage2 =
-                CModelInfo::GetColModel(pHitEntity2->GetModelIndex()).GetBoundSphere().m_fRadius;
-            if (fRadiusBlockage1 < fRadiusBlockage2)
-                iChosenPath = 1;
-            else
-                iChosenPath = 2;
-        }
-    }
-    else
-        iChosenPath = iForceDirection == 1 ? 1 : 2;
-
-    if (iChosenPath == 1)
-    {
-        for (i = 1; i < iPath1Size - 1; i++)
-            route.Add(vPath1[i]);
-    }
-    else if (iChosenPath == 2)
-    {
-        for (i = 1; i < iPath2Size - 1; i++)
-            route.Add(vPath2[i]);
-    }
-
-    const CVector &vStartPos2 = vStartPos;
-    route.Add(vTargetPos);
-    if (route.GetSize() > 1)
-    {
-        const CVector &v0 = vStartPos2;
-        const CVector &v1 = route.Get(0);
-        const CVector &v2 = route.Get(1);
-        const int iSide0 = ComputeEntityHitSide(v0, entity);
-        const int iSide2 = ComputeEntityHitSide(v2, entity);
-        if (iSide0 == iSide2)
-            route.Remove(0);
-    }
-    route.Remove(route.GetSize() - 1);
-
-    return iChosenPath == 1 ? 1 : 2;
-}
-
 // The dot products' terms are summed by their address temporaries' numbers mod 4 (#2579): with Android's
 // unbracketed fDot = DotProduct(normals[i], w), the normals' x and z temporaries are 3 mod 4 and y's 1, which gives
 // the original's x, y, z in every sum (the bracketed fDot calls kept for #1988 left all three at 2 mod 4: z, y, x).
@@ -1330,6 +1312,24 @@ bool CPedGeometryAnalyser::GetIsLineOfSightClear(const CPed &ped, const CVector 
         fIntersectionLength = w.Magnitude();
     }
     return !bIntersection;
+}
+
+void CPedGeometryAnalyser::ComputeEntityBoundingSphere(const CPed &ped, CEntity &entity, CColSphere &sphere)
+{
+    CVector corners[4];
+    ComputeEntityBoundingBoxCorners(ped.GetPosition().z, entity, corners);
+    CVector vCentre;
+    ComputeEntityBoundingBoxCentre(ped.GetPosition().z, entity, vCentre);
+    float fRadius = 0.0f;
+    int i;
+    for (i = 0; i < 4; i++)
+    {
+        const float fRadiusSquared = (corners[i] - vCentre).MagnitudeSqr();
+        if (fRadiusSquared > fRadius)
+            fRadius = fRadiusSquared;
+    }
+    fRadius = CMaths::Sqrt(fRadius) * 1.1f;
+    sphere.Set(fRadius, vCentre, 0, 0, 255);
 }
 
 void CPedGeometryAnalyser::ComputeClearTarget(const CPed &ped, const CVector &vTarget, CVector &vClearTarget)

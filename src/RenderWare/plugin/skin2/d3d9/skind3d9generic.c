@@ -237,20 +237,16 @@ _rpD3D9SkinGenericMatrixBlend1Matrix(RwInt32 numVertices, const D3DMATRIX *matri
     } while (--numVertices);
 }
 
-/* FAKEMATCH (#2799): a read through a volatile pointer, an op605 node that VC6's late commute pass ranks above every
-   plain read (2.x against 1.x), so it makes its operand the loaded one (crQ, 2026-11-21). Unbracketed, as a bracket
-   round it changes the order */
-#define D3D9SKINVOLATILE(_x) *(volatile const RwReal *)&(_x)
-
 /* The flow and the integer code are asm6's (the weighted arm tests originalNormals, as the SDK object's tests read the
    register its products read through and Android's x86matbl.cpp tests `if (originalNormals)`). Each sum is written out
-   with its own brackets and volatile reads, which change nothing in C: VC6 sorts a sum's terms and a product's
-   operands by its address temporaries' ranks, the brackets renumber them and add paren nodes the scheduler counts (the
-   one-bone arm's point y has none in the products issued before its `add esi, 12`). Found by compiling every
-   bracketing, operand order and term order of each line, with any one operand volatile, against rpskin.lib's object
-   (= the exe), line by line in issue order, then taking out what stayed exact without (asm18). Matrix0's point x is
-   the same text in both arms, as VC6 hoists it above the weight test. Earlier notes: rw25 (a plain for loop gives
-   the prologue), tri4 and rwsdk3 (only float order was left), rword (#2285, function order) */
+   in the natural term order with brackets that change nothing in C: VC6 sorts a sum's terms and a product's operands
+   by their ranks, the brackets renumber its address temporaries (rank class = number mod 4) and add paren nodes the
+   scheduler counts. The vertex's normal is read through its own pointer, inNormal: VC6 numbers locals by first use, so
+   it outranks matrix0 in the early pass, and the one-bone normal x's y-product, an exact tie of two class-3
+   temporaries, then loads the normal as the exe does (b2s, 2026-11-26; was a volatile read, FAKEMATCH #2799). The
+   brackets were found by compiling every bracketing of each line against rpskin.lib's object (= the exe). Matrix0's
+   point x is the same text in both arms, as VC6 hoists it above the weight test. Earlier notes: rw25 (a plain for
+   loop gives the prologue), tri4 and rwsdk3 (only float order was left), rword (#2285, function order), asm18, b2w */
 void
 _rpD3D9SkinGenericMatrixBlend2Weights(RwInt32 numVertices, const RwMatrixWeights *matrixWeightsMap,
                                       const RwUInt32 *matrixIndexMap, const D3DMATRIX *matrixArray, RwUInt8 *vertices,
@@ -264,32 +260,27 @@ _rpD3D9SkinGenericMatrixBlend2Weights(RwInt32 numVertices, const RwMatrixWeights
         const RwUInt32 matrixIndices = matrixIndexMap[i];
         const D3DMATRIX *matrix0 = &matrixArray[matrixIndices & 0xff];
         const D3DMATRIX *matrix1 = &matrixArray[(matrixIndices >> 8) & 0xff];
+        const RwV3d *inNormal = originalNormals;
 
-        /* FAKEMATCH (#2799): every D3D9SKINVOLATILE below (the C-neutral brackets were accepted as readable).
-           Both are VC6 rank levers (crQ, 2026-11-21): a bracket adds a paren node and renumbers the temporaries
-           (rank classes are their numbers mod 4), and a volatile read outranks every plain read, as in the one-bone
-           blend's note; a (RwReal) cast or unary plus is the same node as a bracket, so neither is a plainer form */
         if (WEIGHTBITS(matrixWeightsMap->w0) >= WEIGHTONEBITS)
         {
-            ((RwV3d *)vertices)->x = ((matrix0->_11 * originalVertices->x) + matrix0->_12 * (originalVertices->y) +
-                                      matrix0->_13 * (originalVertices->z) + matrix0->_14);
-            ((RwV3d *)vertices)->y = (matrix0->_21 * originalVertices->x) + matrix0->_22 * originalVertices->y +
-                                     matrix0->_23 * originalVertices->z + matrix0->_24;
-            ((RwV3d *)vertices)->z = matrix0->_31 * D3D9SKINVOLATILE(originalVertices->x) +
-                                     (D3D9SKINVOLATILE(matrix0->_32)) * originalVertices->y +
-                                     matrix0->_33 * originalVertices->z + matrix0->_34;
+            ((RwV3d *)vertices)->x = (matrix0->_11 * originalVertices->x) + matrix0->_12 * (originalVertices->y) +
+                                     matrix0->_13 * (originalVertices->z) + matrix0->_14;
+            ((RwV3d *)vertices)->y = ((matrix0->_21) * originalVertices->x) + matrix0->_22 * originalVertices->y +
+                                     (matrix0->_23 * originalVertices->z) + matrix0->_24;
+            ((RwV3d *)vertices)->z = (matrix0->_31 * originalVertices->x + (matrix0->_32) * originalVertices->y) +
+                                     (matrix0->_33 * originalVertices->z) + matrix0->_34;
             vertices += stride;
             originalVertices++;
 
             if (normals)
             {
-                ((RwV3d *)normals)->x = (matrix0->_11 * originalNormals->x) +
-                                        matrix0->_12 * D3D9SKINVOLATILE(originalNormals->y) +
-                                        (matrix0->_13) * originalNormals->z;
-                ((RwV3d *)normals)->y = (matrix0->_21 * originalNormals->x) + matrix0->_22 * originalNormals->y +
-                                        (matrix0->_23 * originalNormals->z);
-                ((RwV3d *)normals)->z = matrix0->_31 * D3D9SKINVOLATILE(originalNormals->x) +
-                                        ((matrix0->_32 * originalNormals->y)) + ((matrix0->_33 * originalNormals->z));
+                ((RwV3d *)normals)->x = (matrix0->_11 * inNormal->x) + matrix0->_12 * inNormal->y +
+                                        (matrix0->_13) * inNormal->z;
+                ((RwV3d *)normals)->y = (matrix0->_21 * inNormal->x) + matrix0->_22 * inNormal->y +
+                                        matrix0->_23 * (inNormal->z);
+                ((RwV3d *)normals)->z = matrix0->_31 * inNormal->x +
+                                        ((matrix0->_32 * inNormal->y) + ((matrix0->_33) * inNormal->z));
                 normals += stride;
                 originalNormals++;
             }
@@ -301,45 +292,41 @@ _rpD3D9SkinGenericMatrixBlend2Weights(RwInt32 numVertices, const RwMatrixWeights
 
             vertex.x = ((matrix0->_11 * originalVertices->x) + matrix0->_12 * (originalVertices->y) +
                         matrix0->_13 * (originalVertices->z) + matrix0->_14) * matrixWeightsMap->w0;
-            vertex.y = ((matrix0->_21) * originalVertices->x + matrix0->_22 * originalVertices->y +
-                        matrix0->_23 * originalVertices->z + matrix0->_24) * matrixWeightsMap->w0;
-            vertex.z = ((matrix0->_31 * D3D9SKINVOLATILE(originalVertices->x)) +
-                        (D3D9SKINVOLATILE(matrix0->_32) * originalVertices->y) + matrix0->_33 * (originalVertices->z) +
-                        matrix0->_34) * matrixWeightsMap->w0;
+            vertex.y = (((matrix0->_21) * originalVertices->x) + matrix0->_22 * originalVertices->y +
+                        (matrix0->_23 * originalVertices->z) + matrix0->_24) * matrixWeightsMap->w0;
+            vertex.z = ((matrix0->_31 * originalVertices->x + (matrix0->_32) * originalVertices->y) +
+                        (matrix0->_33 * originalVertices->z) + matrix0->_34) * matrixWeightsMap->w0;
 
             if (originalNormals)
             {
-                normal.x = (((matrix0->_11 * originalNormals->x)) + matrix0->_12 * (originalNormals->y) +
-                            (matrix0->_13) * (originalNormals->z)) * matrixWeightsMap->w0;
-                normal.y = ((matrix0->_21) * originalNormals->x + matrix0->_22 * originalNormals->y +
-                            (matrix0->_23 * originalNormals->z)) * matrixWeightsMap->w0;
-                normal.z = (matrix0->_31 * D3D9SKINVOLATILE(originalNormals->x) +
-                            (matrix0->_32) * (originalNormals->y) + (matrix0->_33) * (originalNormals->z)) *
-                           matrixWeightsMap->w0;
+                normal.x = ((matrix0->_11 * inNormal->x) + matrix0->_12 * inNormal->y +
+                            (matrix0->_13) * inNormal->z) * matrixWeightsMap->w0;
+                normal.y = ((matrix0->_21 * inNormal->x) + matrix0->_22 * inNormal->y +
+                            matrix0->_23 * (inNormal->z)) * matrixWeightsMap->w0;
+                normal.z = (matrix0->_31 * inNormal->x +
+                            ((matrix0->_32 * inNormal->y) + ((matrix0->_33) * inNormal->z))) * matrixWeightsMap->w0;
             }
 
-            ((RwV3d *)vertices)->x = (matrix1->_11 * originalVertices->x + (matrix1->_12) * originalVertices->y +
-                                      matrix1->_13 * originalVertices->z + matrix1->_14) * matrixWeightsMap->w1 +
+            ((RwV3d *)vertices)->x = ((matrix1->_11 * originalVertices->x + (matrix1->_12) * originalVertices->y) +
+                                      (matrix1->_13) * originalVertices->z + matrix1->_14) * matrixWeightsMap->w1 +
                                      vertex.x;
-            ((RwV3d *)vertices)->y = (matrix1->_21 * originalVertices->x +
-                                      D3D9SKINVOLATILE(matrix1->_22) * originalVertices->y +
-                                      (matrix1->_23 * originalVertices->z) + matrix1->_24) * matrixWeightsMap->w1 +
+            ((RwV3d *)vertices)->y = ((matrix1->_21 * originalVertices->x + ((matrix1->_22) * originalVertices->y) +
+                                       (matrix1->_23) * originalVertices->z) + (matrix1->_24)) * matrixWeightsMap->w1 +
                                      vertex.y;
-            ((RwV3d *)vertices)->z = ((matrix1->_31 * originalVertices->x) + (matrix1->_32 * originalVertices->y) +
-                                      matrix1->_33 * (originalVertices->z) + matrix1->_34) * matrixWeightsMap->w1 +
+            ((RwV3d *)vertices)->z = ((matrix1->_31) * originalVertices->x + matrix1->_32 * originalVertices->y +
+                                      matrix1->_33 * originalVertices->z + matrix1->_34) * matrixWeightsMap->w1 +
                                      vertex.z;
             vertices += stride;
             originalVertices++;
 
             if (originalNormals)
             {
-                ((RwV3d *)normals)->x = ((matrix1->_11 * originalNormals->x) + (matrix1->_12 * originalNormals->y) +
-                                         matrix1->_13 * originalNormals->z) * matrixWeightsMap->w1 + normal.x;
-                ((RwV3d *)normals)->y = ((matrix1->_21) * originalNormals->x +
-                                         (D3D9SKINVOLATILE(matrix1->_22) * originalNormals->y) +
-                                         matrix1->_23 * originalNormals->z) * matrixWeightsMap->w1 + normal.y;
-                ((RwV3d *)normals)->z = (matrix1->_31 * originalNormals->x + matrix1->_32 * originalNormals->y +
-                                         matrix1->_33 * (originalNormals->z)) * matrixWeightsMap->w1 + normal.z;
+                ((RwV3d *)normals)->x = ((matrix1->_11 * inNormal->x + (matrix1->_12) * inNormal->y) +
+                                         (matrix1->_13) * inNormal->z) * matrixWeightsMap->w1 + normal.x;
+                ((RwV3d *)normals)->y = (((matrix1->_21) * inNormal->x + ((matrix1->_22) * inNormal->y)) +
+                                         ((matrix1->_23) * inNormal->z)) * matrixWeightsMap->w1 + normal.y;
+                ((RwV3d *)normals)->z = ((matrix1->_31) * inNormal->x + matrix1->_32 * inNormal->y +
+                                         matrix1->_33 * (inNormal->z)) * matrixWeightsMap->w1 + normal.z;
                 normals += stride;
                 originalNormals++;
             }
