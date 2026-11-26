@@ -3205,7 +3205,10 @@ void CPedIntelligence::Process()
 const float CCollisionEventScanner::ms_fMinVelToDamagePedSqr = 0.05f * 0.05f;
 const float CCollisionEventScanner::ms_fTrailerMinVelToDamagePedSqr = 0.05f * 0.05f;
 
-// Android declares it; its copy (5feca0) sits in this file's run, so PC's MakeDecision reads the member through it
+// Android declares it; its copy (5feca0) sits in this file's run, so PC's MakeDecision reads the member through it.
+// FAKEMATCH (#4195): a header inline kept out of PedIntelligence.h for the count. The copy sits among the header's
+// in-class inline copies, between CDecisionMakerTypes::GetEventIndex's (5fec90) and GetMentalState's (5fecb0), but one
+// more header body (+2 symbols in every unit that reads it) doesn't fit PedGroup.cpp's 5f8180 window (-4..+1)
 inline int CPedIntelligence::GetPedDecisionMakerTypeInGroup() const
 {
     return m_iDecisionMakerTypeInGroup;

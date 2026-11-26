@@ -43,6 +43,10 @@ CMouseControllerState CPad::NewMouseControllerState;
 CMouseControllerState CPad::OldMouseControllerState;
 CPad Pads[MAX_PADS];
 
+// FAKEMATCH (#4195): header inlines kept out of Pad.h for the count. The original's copies (53ed40, 53ed50, 53ed60)
+// start this file's run, in class order and ahead of Pad.h's in-class copies (SetMapPadOneToPadTwo's 53ed70 and on),
+// where in-class bodies put them; here they come out after those. Three more header bodies (+6 symbols in every unit
+// that reads Pad.h) don't fit ControllerConfig.cpp's 52fe10 window or Stats.cpp's 55a780 one
 inline bool CMousePointerStateHelper::GetLeftAndRightInverted()
 {
     return m_bLeftAndRightInverted;

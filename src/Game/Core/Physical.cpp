@@ -534,7 +534,11 @@ void CPhysical::SkipPhysics()
     }
 }
 
-// declared in Physical.h with no body, as Android's is: the original reads the bit through a bool, shr then test
+// declared in Physical.h with no body, as Android's is: the original reads the bit through a bool, shr then test.
+// FAKEMATCH (#4195): a header inline kept out of Physical.h for the count. The original's copy (5420e0) sits among this
+// file's head copies of CPhysical's in-class inlines, between SetNeverGoStatic's (5420c0) and FlushCollisionRecords'
+// (5420f0), but one more header body (+2 symbols in every unit that reads Physical.h) doesn't fit PedGroup.cpp's 5f8180
+// window (-4..+1)
 inline bool CPhysical::GetUsesCollisionRecords() const
 {
     return m_nPhysicalFlags.bUsesCollisionRecords;
