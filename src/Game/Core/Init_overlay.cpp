@@ -129,6 +129,21 @@
 #include <stdlib.h>
 #include <string.h>
 
+// the HUD's sprites and their masks (Android's name and type). Defined ahead of the named constants below, which
+// libGTASA's DWARF has after it (WeaponFilenames at Init_overlay.cpp:1795, MIN_REAL_GROUND_DIST and
+// INIT_TARGET_ZM_CLOSE_IN at :3937 and :3939): cl 13 writes a unit's data in reverse definition order, so only then does
+// the original's .rdata have the named constants (86a45c) ahead of these strings (86a470-86a4fc), as LINK 7 lays it
+// out. libGTASA has the table just ahead of CHud::Initialise and the constants ahead of CCamera::Init, but here the
+// constants stay at the top: cHandlingDataMgr::LoadHandlingData's count window (5bd830) has no downward room
+static sFilename WeaponFilenames[] = {
+    {"fist", "fistm"},
+    {"siteM16", "siteM16m"},
+    {"siterocket", "siterocketm"},
+    {"radardisc", "radardiscA"},
+    {"radarRingPlane", "radarRingPlaneA"},
+    {"SkipIcon", "SkipIconA"},
+};
+
 // PC names the distances CCamera::Init (still asm) sets Cams[0]'s ground zooms from, where Android has literals: it reads
 // the first (1.85f, m_fMinRealGroundDist) and works m_fTargetCloseInDist out from it. Two more distances measured from it
 // are worked out at startup (850440, 850460) and never read. The first two names are libGTASA's DWARF names (two
@@ -690,16 +705,6 @@ void CFont::Initialise()
     PS2Sprite[4].SetTexture((char *)"right", (char *)"rightA");
     CTxdStore::PopCurrentTxd();
 }
-
-// the HUD's sprites and their masks (Android's name and type)
-static sFilename WeaponFilenames[] = {
-    {"fist", "fistm"},
-    {"siteM16", "siteM16m"},
-    {"siterocket", "siterocketm"},
-    {"radardisc", "radardiscA"},
-    {"radarRingPlane", "radarRingPlaneA"},
-    {"SkipIcon", "SkipIconA"},
-};
 
 void CHud::Initialise()
 {
