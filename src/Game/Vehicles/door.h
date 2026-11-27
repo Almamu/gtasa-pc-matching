@@ -75,14 +75,6 @@ public:
     // PC's clears the door with a memset (one `rep stosd` over an array of them, as CTrain's and CAutomobile's six), where
     // Android's sets each member to 0 (#851, #902)
     CDoor() { memset(this, 0, sizeof(CDoor)); }
-    // a van's rear doors keep the extra wheels' ratios in their angles (ProcessEntityCollision)
-    void SetExtraWheelPositions(float fWheel1, float fWheel2, float fWheel3, float fWheel4)
-    {
-        m_fOpenAngle = fWheel1;
-        m_fClosedAngle = fWheel2;
-        m_fAngle = fWheel3;
-        m_fPrevAngle = fWheel4;
-    }
     float m_fOpenAngle;
     float m_fClosedAngle;
     uint16 m_nDirn;
@@ -108,6 +100,19 @@ public:
     float RetAngleWhenClosed() const { return m_fClosedAngle; }
     float RetAngleWhenOpen() const { return m_fOpenAngle; }
     float GetAngleOpenRatio() const;
+    bool IsClosed() const;
+    bool IsFullyOpen() const;
+    uint8 RetAxes() const { return m_nAxis; }
+    UInt8 RetDoorState() const;
+    // a van's rear doors keep the extra wheels' ratios in their angles (ProcessEntityCollision). These two come last, as
+    // in libGTASA's DWARF (door.h:134, :141) and the original's copies (Automobile.obj 6a05a0, 6a05c0)
+    void SetExtraWheelPositions(float fWheel1, float fWheel2, float fWheel3, float fWheel4)
+    {
+        m_fOpenAngle = fWheel1;
+        m_fClosedAngle = fWheel2;
+        m_fAngle = fWheel3;
+        m_fPrevAngle = fWheel4;
+    }
     void GetExtraWheelPositions(float &fWheel1, float &fWheel2, float &fWheel3, float &fWheel4)
     {
         fWheel1 = m_fOpenAngle;
@@ -115,10 +120,6 @@ public:
         fWheel3 = m_fAngle;
         fWheel4 = m_fPrevAngle;
     }
-    bool IsClosed() const;
-    bool IsFullyOpen() const;
-    uint8 RetAxes() const { return m_nAxis; }
-    UInt8 RetDoorState() const;
 };
 
 class CBouncingPanel

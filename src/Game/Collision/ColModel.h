@@ -90,20 +90,22 @@ public:
     CColDisk &GetDisk(int32 index) { return m_pDiskArray[index]; }
     CCollisionData &Copy(const CCollisionData &cCol);
     void RemoveCollisionVolumes();
+    // the spheres' and the sections' getters at libGTASA's DWARF places (ColModel.h:108-109, :121-122), the order of the
+    // original's copies (Collision.obj 411af0-411b20)
+    int32 GetNoOfSpheres() { return m_nNoOfSpheres; }
+    CColSphere &GetSphere(int32 index) { return m_pSphereArray[index]; }
     void GetTrianglePoint(CVector &pt, int32 index) const;
     void GetShadTrianglePoint(CVector &pt, int32 index) const;
+    void CalculateTrianglePlanes();
+    void RemoveTrianglePlanes();
+    void SetLinkPtr(CLink<CCollisionData *> *pLink);
+    CLink<CCollisionData *> *GetLinkPtr();
     // the count and the sections come right before the triangles here
     int32 GetNoOfColModelSections() { return m_useColModelSections ? ((int32 *)m_pTriangleArray)[-1] : 0; }
     const CColModelSection &GetColModelSection(int32 i)
     {
         return ((const CColModelSection *)((int32 *)m_pTriangleArray - 1))[-1 - i];
     }
-    void CalculateTrianglePlanes();
-    void RemoveTrianglePlanes();
-    void SetLinkPtr(CLink<CCollisionData *> *pLink);
-    CLink<CCollisionData *> *GetLinkPtr();
-    int32 GetNoOfSpheres() { return m_nNoOfSpheres; }
-    CColSphere &GetSphere(int32 index) { return m_pSphereArray[index]; }
 };
 
 // 0x30 bytes, the col model pool's stride

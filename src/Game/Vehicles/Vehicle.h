@@ -331,7 +331,9 @@ protected:
 
 public:
     CVehicle(UInt8 CreatedBy);
-    // the virtuals are in the order of _ZTV8CVehicle: cl puts each overload pair the other way round
+    // the virtuals are in the order of _ZTV8CVehicle, but for two runs in libGTASA's DWARF order, the order of the
+    // original's copies of their in-class bodies: the door overloads (:517-527; cl gathers each overload set at its first
+    // declaration's slot, the later declaration first) and FlagToDestroyWhenNextProcessed (:645, CEntity's slot)
     virtual ~CVehicle();  // vtable 0
     virtual void SetModelIndex(uint32 index);  // vtable 5
     virtual void DeleteRwObject();  // vtable 8
@@ -344,7 +346,6 @@ public:
     virtual void Render();  // vtable 18
     virtual bool SetupLighting();  // vtable 19
     virtual void RemoveLighting(bool reset);  // vtable 20
-    virtual void FlagToDestroyWhenNextProcessed() {}  // vtable 21
     virtual void ProcessControlCollisionCheck(bool bDoMovement) {}  // vtable 23
     virtual void ProcessControlInputs(uint8 CtrlNum) {}  // vtable 24
     virtual void GetComponentWorldPosition(int32 component, CVector &posn) {}  // vtable 25
@@ -354,14 +355,14 @@ public:
     virtual void ProcessOpenDoor(CPed *pPed, uint32 nDoor, uint32 nAnimGroupId, uint32 nAnimId,
                                  float fCurrTime);  // vtable 28
     virtual float GetDooorAngleOpenRatio(const eDoors doorId) const;  // vtable 30
-    virtual float GetDooorAngleOpenRatio(uint32 iDoorID) const { return 0.0f; }  // vtable 29
     virtual bool IsDoorReady(eDoors DoorID) const { return false; }  // vtable 32
-    virtual bool IsDoorReady(uint32 iDoorID) const { return false; }  // vtable 31
     virtual bool IsDoorFullyOpen(eDoors DoorID) const { return false; }  // vtable 34
-    virtual bool IsDoorFullyOpen(uint32 iDoorID) const { return false; }  // vtable 33
     virtual bool IsDoorClosed(eDoors DoorID) const { return false; }  // vtable 36
-    virtual bool IsDoorClosed(uint32 DoorID) const { return false; }  // vtable 35
     virtual bool IsDoorMissing(eDoors DoorID) const { return false; }  // vtable 38
+    virtual float GetDooorAngleOpenRatio(uint32 iDoorID) const { return 0.0f; }  // vtable 29
+    virtual bool IsDoorReady(uint32 iDoorID) const { return false; }  // vtable 31
+    virtual bool IsDoorFullyOpen(uint32 iDoorID) const { return false; }  // vtable 33
+    virtual bool IsDoorClosed(uint32 DoorID) const { return false; }  // vtable 35
     virtual bool IsDoorMissing(uint32 iDoorID) const { return false; }  // vtable 37
     virtual bool IsOpenTopCar() const { return false; }  // vtable 39
     virtual void RemoveRefsToVehicle(CEntity *pEntity) {}  // vtable 40
@@ -391,6 +392,7 @@ public:
     }  // vtable 56
     virtual bool CanPedStepOutCar(bool bIgnoreSpeedCheck) const;  // vtable 57
     virtual bool CanPedJumpOutCar(CPed *pPed) const;  // vtable 58
+    virtual void FlagToDestroyWhenNextProcessed() {}  // vtable 21
     virtual bool GetTowHitchPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh);  // vtable 59
     virtual bool GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh);  // vtable 60
     virtual bool SetTowLink(CVehicle *pTractor, bool bWarpPosition) { return false; }  // vtable 61

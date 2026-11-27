@@ -98,7 +98,9 @@ protected:
     float m_heliDustRatio;  // 0x984
 public:
     CAutomobile(int, UInt8, UInt8);
-    // the virtuals are in the order of _ZTV11CAutomobile
+    // the virtuals are in the order of _ZTV11CAutomobile, but for GetNumContactWheels and GetHeightAboveRoad, which come
+    // ahead of the door virtuals in libGTASA's DWARF order (:180, :194, :234-354) and in the original's copies of their
+    // in-class bodies (6a62a0-6a6500); both override CVehicle's, so their slots don't move
     virtual ~CAutomobile();  // vtable 0
     virtual void SetModelIndex(uint32 index);  // vtable 5
     virtual void ProcessControl();  // vtable 10
@@ -110,6 +112,8 @@ public:
     virtual void ProcessControlInputs(uint8 CtrlNum);  // vtable 24
     virtual void GetComponentWorldPosition(int32 component, CVector &posn);  // vtable 25
     virtual bool IsComponentPresent(int32 component) const;  // vtable 26
+    virtual int GetNumContactWheels() { return nNoOfContactWheels; }  // vtable 55
+    virtual float GetHeightAboveRoad() const { return m_fHeightAboveRoad; }  // vtable 53
     virtual void OpenDoor(CPed *pPed, int32 index, eDoors DoorID, float timeRatio, bool bPlaySoundSample);  // vtable 27
     virtual float GetDooorAngleOpenRatio(const eDoors DoorId) const;  // vtable 30
     virtual float GetDooorAngleOpenRatio(uint32 iDoorIndex) const
@@ -248,9 +252,7 @@ public:
     virtual void Fix();  // vtable 50
     virtual void SetupDamageAfterLoad();  // vtable 51
     virtual void DoBurstAndSoftGroundRatios();  // vtable 52
-    virtual float GetHeightAboveRoad() const { return m_fHeightAboveRoad; }  // vtable 53
     virtual void PlayCarHorn();  // vtable 54
-    virtual int GetNumContactWheels() { return nNoOfContactWheels; }  // vtable 55
     virtual void VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEntity, CVector *pVecDamagePos,
                                CVector *pVecDamageNormal, eWeaponType weaponType);  // vtable 56
     virtual bool GetTowHitchPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh);  // vtable 59
