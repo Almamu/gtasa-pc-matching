@@ -11,8 +11,8 @@
 // CTaskComplexFollowLeaderInFormation's (4b8b00), CTaskSimpleGetUp's and CTaskSimpleFall's (4b8b10-4b8b40), then
 // CTaskComplexSmartFleeEntity's and CTaskComplexGangFollower's (4b8b50-4b8b70). Events.h stays last, though the
 // original has its copies (4b7ee0-4b84d0) ahead of all of these: Events.h includes PedIntelligence.h and TaskAttack.h
-// ahead of its classes, and CEventLeaderExitedCarAsDriver's copy moved alone takes its vtable out of place in .rdata
-// (#4242)
+// after its classes since #4265, but CEventLeaderExitedCarAsDriver's copy moved alone takes its vtable out of place in
+// .rdata (#4242), and #4261 measured its whole block needing AEWeather's literals with it (before #4265)
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskGoTo.h"
 #include "../Task/TaskAttack.h"

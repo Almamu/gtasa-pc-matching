@@ -341,7 +341,7 @@ private:
 };
 
 // The set-ped-in tasks ahead of CTaskSimpleCarGetOut and CTaskSimpleCarSetPedOut ahead of CTaskSimpleCarSlowDragPedOut,
-// as libGTASA's DWARF (:734, :799, :854; :954, :991, :1178) and Android's header have them. TaskCarAccessories.obj's
+// as libGTASA's DWARF (:720, :784, :846; :945, :980, :1169) and Android's header have them. TaskCarAccessories.obj's
 // Clone copies, which wait for a later pass and come out in definition order, follow it (649d90-649fd0).
 class CTaskSimpleCarSetPedInAsPassenger : public CTaskSimple
 {

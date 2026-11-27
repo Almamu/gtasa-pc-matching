@@ -22,9 +22,9 @@ class CPlayerPed;
 class CVector2D;
 class CVehicle;
 
-// The classes are in libGTASA's DWARF order, which is Android's too: CTaskSimpleFight :162, CTaskSimpleFightingControl
-// :260 and CTaskSimpleUseGun :315 ahead of CTaskSimpleGunControl :428, and CTaskComplexDestroyCar..CTaskSimpleGangDriveBy
-// (:1053-1236) ahead of CTaskComplexKillAllThreats :1355. TaskAttack.obj's Clone copies wait for a later pass and come
+// The classes are in libGTASA's DWARF order, which is Android's too: CTaskSimpleFight :150, CTaskSimpleFightingControl
+// :253 and CTaskSimpleUseGun :305 ahead of CTaskSimpleGunControl :421, and CTaskComplexDestroyCar..CTaskSimpleGangDriveBy
+// (:1046-1229) ahead of CTaskComplexKillAllThreats :1345. TaskAttack.obj's Clone copies wait for a later pass and come
 // out in this order (622e40-623900), as cl 13 writes held functions in definition order.
 typedef struct
 {

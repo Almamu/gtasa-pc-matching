@@ -15,6 +15,14 @@
 // 5099b0 ahead of CCutsceneMgr::UsesLodMultiplier 5099f0, and streaming.cpp CRenderer's 407360-407380 ahead of
 // CCutsceneMgr::IsCutsceneProcessing 407390. font.cpp's CFontDetails and CFontRenderState copies then come at the head
 // of its run (7185c0-7185f0), as the original's.
+// Quaternion.h comes right after color.h, ahead of TxdStore.h (AnimManager.h's include of it is then a repeat), as the
+// original's copies put the maths headers early in the .pch and TxdStore.h and Streaming.h later (pco, #3750):
+// script10.cpp has ~CQuaternion and CQuaternion::Set at 46a290 and 46a2a0 ahead of CEntity::GetType 46a2c0, and
+// VehicleModelInfo.cpp CQuaternion() 4c7390 ahead of CClumpModelInfo::GetClump 4c73a0. With TxdStore.h's and
+// Streaming.h's offsets that much later, ColStore.cpp's CBaseModelInfo::GetColModel 410330 comes ahead of
+// CStreaming::RequestCollisionModels 410340 and streaming.cpp's CModelInfo::GetBoundingBox 4082f0 ahead of
+// CTxdStore::IsValidSlot 408300, as the original's. All of AnimManager.h there, or CompressedFloat.h with Quaternion.h,
+// puts Streaming.h's inlines past Gangs.cpp's own IL, and ChooseGangPedModel then waits for CStreaming::HasModelLoaded.
 #ifdef __cplusplus
 #include "Game/Core/Timer.h"
 #include "Game/Core/Clock.h"
@@ -22,6 +30,7 @@
 #include "Game/Renderer/Draw.h"
 #include "Game/Maths/matrix.h"
 #include "Game/Renderer/color.h"
+#include "Game/Maths/Quaternion.h"
 #include "Game/RwStuff/TxdStore.h"
 #include "Game/Renderer/Streaming.h"
 #include "Game/Animation/AnimManager.h"
