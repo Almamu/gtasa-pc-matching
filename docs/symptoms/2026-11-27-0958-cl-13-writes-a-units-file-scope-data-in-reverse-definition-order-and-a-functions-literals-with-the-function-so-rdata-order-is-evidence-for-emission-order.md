@@ -70,3 +70,11 @@ leaves an odd number of 4-byte literals ahead of UpdateParameters' double
 A lead for UpdateParameters: Android's text is a switch (THUNDER, WIND, CITY_NOISE), PC's an if-chain with a shared
 tail, and the same bytes come out either way. Kit: zsrv's scratch `fm/rdl/kit/` (rsec.py, pred.py, rlink.py) and
 `fm/uk3/kit/secord.py OBJ` (an object's `.text` sections in table order with the original's addresses).
+
+**Update (2026-11-27, aew):** inside one function the literals it's first to use come out in *descending* order of
+their first reference in its code (5,769 of 5,775 adjacent pairs over 476 objects). So UpdateParameters' "thunder
+branch's literals before the city noise's" above is an ascending reading: UpdateParameters' own order is the
+original's, and AEWeather is off only because AddAudioEvent is emitted first and takes the shared 0.25 and 0.0375
+(class (a), no lever). The switch lead doesn't hold either: Android's switch gives a jump table and 0xe58 bytes
+against 0xe00. With both objects in the original's order `.rdata` is 99.34% on d9ebb717a
+([11-27-1301](2026-11-27-1301-inside-one-function-cl-13-writes-its-new-literals-in-descending-order-of-first-reference-so-aeweathers-rdata-is-function-order-not-literal-order.md)).
