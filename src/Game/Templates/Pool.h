@@ -92,21 +92,7 @@ public:
             SetReference(i, 0);
         }
     }
-    void Flush()
-    {
-        if (m_nSize > 0)
-        {
-            if (m_bOwnsArrays)
-            {
-                delete[] m_aStorage;
-                delete[] m_aFlags;
-            }
-            m_aStorage = NULL;
-            m_aFlags = NULL;
-            m_nSize = 0;
-            m_nFreeIndex = 0;
-        }
-    }
+    void Flush();
     void Empty()
     {
         for (Int32 C = 0; C < m_nSize; C++)
@@ -200,6 +186,32 @@ public:
     }
     void SetCanDealWithNoMemory(bool b) { m_bDealWithNoMemory = b; }
 };
+
+// Flush is defined after the class, as libGTASA's DWARF has it (Pool.h:249, declared at :61). cl 13 writes a unit's
+// class-template copies in rounds, each one's members with in-class bodies first and then those defined after the
+// class, class by class (docs/symptoms/2026-11-27-1530-*). ~CPool's in-class body names it, so every pool's Flush comes
+// after every pool's in-class accessors of its round, as the original's Pools.obj has the 17 of them (54fa10-54ff10)
+// after the pools' GetIsFree, SetIsFree and SetReference (54f6d0-54f9f0). The DWARF has the constructors, ~CPool,
+// GetNoOfUsedSpaces, Init, Empty, New, Delete, GetAt, SetNotFreeAt, the GetIndex family and IsValidPtr after the class
+// too (107-424), and that layout also gives OctTree.obj's, entryexits.obj's, ColStore.obj's and IplStore.obj's runs.
+// But each body moved out costs 1 symbol and 1 per parameter in every unit, as Pool.h is in the precompiled header:
+// 30 for all of them, which no backed payment covers yet, while Flush's 1 fits every count window (#3750)
+template <typename T, typename S>
+inline void CPool<T, S>::Flush()
+{
+    if (m_nSize > 0)
+    {
+        if (m_bOwnsArrays)
+        {
+            delete[] m_aStorage;
+            delete[] m_aFlags;
+        }
+        m_aStorage = NULL;
+        m_aFlags = NULL;
+        m_nSize = 0;
+        m_nFreeIndex = 0;
+    }
+}
 
 // The original's GetSlot is an if/return (libGTASA's rows Pool.h:349 col 5 and 352, no inlined call in it), which
 // CPedAttractorManager::RestoreStuffFromMem needs; the ternary's NULL was jump-threaded. It's defined after the class,
