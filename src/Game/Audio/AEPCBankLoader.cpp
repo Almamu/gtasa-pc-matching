@@ -397,9 +397,9 @@ UInt8 CAEMP3BankLoader::GetSoundLoadingStatus(UInt16 BankID, UInt16 SoundID, Int
 // round each early read, compare and subtraction leave it at 16 (integer brackets add no node).
 void CAEBankLoader::UpdateVirtualChannels(tVirtualChannelSettings *pSettings, Int16 *pSoundLengths, Int16 *pLoopTimes)
 {
-    // FAKEMATCH (#2740): a dead debug block, folded away with no code. Its 49 distinct statements' late temporaries
-    // put the slot offset's and the bank-slot base's on either side of the 1024 wrap, so the address is summed
-    // as the original's.
+    // FAKEMATCH (#2740): a dead debug block, folded away with no code. Its flag survives to value numbering, so its 49
+    // statements move C2's late temporaries by +721 and the slot offset's and bank-slot base's straddle the 1024 wrap:
+    // the address is summed as the original's. Without it, 15 bytes at +5b; pointer locals 202+ (pal, 7208039294).
     bool bDebug = false;
     if (bDebug)
     {

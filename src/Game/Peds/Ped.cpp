@@ -473,12 +473,12 @@ bool CPed::PositionPedOutOfCollision(int nDoor, CVehicle *pVehicle, bool bUseNod
         if (!ResultCarNode.IsEmpty())
         {
             bNearestCoors = true;
-            // FAKEMATCH (#2303): bUseNodes and !ResultCarNode.IsEmpty() are always true here and fold away; as two
-            // `&&` operands ahead of the comparison they make it colder to the inliner (two levels), which keeps this
-            // operator- out of line as the original has it. libGTASA's rows allow two such operands but can't show
-            // what they were: the whole comparison is on one line (1247, all five inlined calls), its condition
-            // starts at column 8 (`if (` three tabs in), the body is one tab deeper (1249:19), and bNearestCoors is
-            // set first (1246, no row, as in the ped arm's 1241)
+            // FAKEMATCH (#2303): bUseNodes and !ResultCarNode.IsEmpty() are always true here and fold away. Each
+            // halves the inliner's raw-IL frequency of the comparison (cfa, cfl: code-less tests change no layout,
+            // numbering or registers), so operator- (early 14) gets f 0.0283, under the 0.0323 that keeps it out of
+            // line as the original has it; without them it's inlined, 305 bytes off. No loop or test ahead of the arm
+            // works: Get/SetHeading share its frequency and need the opposite (c13, #2303 7206764862). libGTASA's
+            // rows put two folded operands here (1247; bNearestCoors first, at 1246) but can't show what they were
             if (bUseNodes && !ResultCarNode.IsEmpty() &&
                 (ThePaths.FindNodePointer(ResultCarNode)->GetCoors() - vecCarPosition).Magnitude2D() <
                     (vecTestPedPos - vecCarPosition).Magnitude2D())

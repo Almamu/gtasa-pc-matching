@@ -668,8 +668,8 @@ void CRope::Update()
                     WeightSpeed -= RopeBaseSpeed;
                     CVector Diff = pWeightPhys->GetPosition() - aCoors[0];
                     Diff.Normalise();
-                    // FAKEMATCH (#2739): a dead block that reads Diff's and WeightSpeed's split members first, so they're
-                    // numbered in the order the DotPr sum and `DotPr * Diff` load their operands
+                    // FAKEMATCH (#2739): a probe fixing the order of C2's first references to split members (x is
+                    // numbered at -= and operator-). Best without: 11 bytes at +8b9, 4 at +8dc (#2739 7209562686)
                     bool bDebug = false;
                     if (bDebug)
                         DistToCam = WeightSpeed.y + WeightSpeed.x + Diff.y + WeightSpeed.z + Diff.z;

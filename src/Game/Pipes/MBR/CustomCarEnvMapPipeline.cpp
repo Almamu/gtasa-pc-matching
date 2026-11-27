@@ -355,7 +355,7 @@ static RwBool D3D9GetTransScaleVector(CustomEnvMapPipeMaterialData *pEnvMatData,
 // vecMove's fields are first read in the late pool, after DotProduct reads vecForward's, which turns the dot product's
 // x term (near3's requirement below). `vecMove.MagnitudeSqr()` matches too; the written-out sum is 2 bytes off. The
 // function is PC only and Steam's copy is changed code, so its forms rest on 1.0's asm alone: the choices made only
-// for the bytes were tagged FAKEMATCH (#2659). (fmb, 2026-11-20) The maintainer accepted them as one of equal forms
+// for the bytes were tagged under #2659 (closed). (fmb, 2026-11-20) The maintainer accepted them as one of equal forms
 // (class T on #3296): `vecMove.MagnitudeSqr()` gives the same bytes as the Magnitude2DSqr test, and no witness can
 // choose.
 // (steamdr, 2026-11-15) Steam's VC10 copy is 5f40a0 (by hand). It's 632 bytes (230 masked instructions) off VC10's code

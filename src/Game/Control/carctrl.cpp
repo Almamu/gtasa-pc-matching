@@ -2011,7 +2011,7 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
 // is gone: the wobble lines' Int32 cast sits on the link's index, as libGTASA's columns give (see DirVec1's note),
 // rather than on the sum, and with it cl 13 numbers the seed and link2's temporaries the original's way. The notes
 // below are the history; their temporary counts describe the old cast-on-the-sum text.
-// (close2, 2026-11-15) MATCHES with two FAKEMATCH (#2730) parts, the dead block after the status test and Interp's
+// (close2, 2026-11-15) MATCHED with two parts tagged under #2730, the dead block after the status test and Interp's
 // bracket round the numerator's cast (the notes below are the history). The scheduler simulator on the region's log
 // (#2528's kit) shows that Interp's old outer bracket put a #615 node between the fidiv and the fstp: it shares unit 0
 // with DirXb's movsx at a lower priority, so the movsx went first. Without that node the order is the original's.

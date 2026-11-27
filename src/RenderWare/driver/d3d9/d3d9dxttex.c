@@ -685,8 +685,8 @@ void _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, 
 
    Matches (r81b, 2026-11-17) with seven invented parts. The maintainer accepted the plain ones (the Unlock in both
    loops, ext, the w copy, src before dst) as class O on #3296 (2026-11-20); the DXT1 scan's copied test reached
-   through labels stays tagged FAKEMATCH (#3039), and the goto to the join, w's dead initialiser and the skip path's
-   copied test are gone. From #3023 (rlab): the DXT1
+   through labels stays tagged FAKEMATCH (#3039, VC6 colouring priority: raster needs 161, plain gives 128), and the
+   goto to the join, w's dead initialiser and the skip path's copied test are gone. From #3023 (rlab): the DXT1
    scan's `raster->height < 4` test copied into the arm before it, with its bodies reached through labels (#3012's
    label form); RwRasterUnlock written at the end of both block loops, which VC6 cross-jumps back into one; an `ext`
    pointer for the skip path; and the 24-bit loop's src declared before dst. Added here: the cube map arms' format
@@ -1377,7 +1377,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                         numBlocks = 1;
                         blockWidth = raster->width;
                         fullBlocks = FALSE;
-                        /* FAKEMATCH (#3039): the next test copied, its bodies reached through labels */
+                        /* FAKEMATCH (#3039): the copied test raises raster's VC6 colouring priority 128 -> 202 */
                         if (raster->height >= 4)
                         {
                             goto fullHeight;

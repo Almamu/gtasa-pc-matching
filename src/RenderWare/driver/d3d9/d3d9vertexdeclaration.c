@@ -1536,7 +1536,7 @@ _rpD3D9VertexDeclarationInstIndicesRemap(RwUInt32 type, RwUInt8 *mem, const RwUI
     return D3D9VertexTypeSize[type];
 }
 
-/* Matches the SDK object (byte-identical to the exe) with two tagged parts (#3024). The pointers to the triangle's
+/* Matches the SDK object (byte-identical to the exe), one part tagged (#3024). The accepted pointers to the triangle's
    three tangents are what make VC6 drop tangents' register in the triangle body (the [esp+2ch] spill, meshHeader in
    ebp, the strip arms' minVert reloads, the z block's leas). The x block reads cp.y back from its slot. The old
    draft's notes (206 instructions off, #2988, #3023) are in git history. */
@@ -1628,12 +1628,12 @@ _rpD3D9VertexDeclarationInstTangent(RwUInt32 type, RwUInt8 *mem, const RwV3d *po
             {
                 /* FAKEMATCH (#3024): the SDK stores this block's cp.y and reads it back: the object gives cp.y a
                    frame slot ([esp+40h], stored after the cross product, then fmul's memory operand) and keeps cp.x
-                   on the x87 stack, where plain reads keep both on the stack. Reading it as
-                   ((const RwReal *)&cp)[1], *(RwReal *)&cp.y, through a pointer to cp or a union, a reciprocal local,
-                   and cp declared first, last or at the do loop's level all give the plain code (crQ, 2026-11-21).
-                   The frame's order (cp below edge1 and edge2) follows from this home: its two references put cp
-                   at 8 against edge1's 7 in the frame list. Of the members the x block defines, VC6 homes the one
-                   defined first, so cp.y written before cp.x gets the home but reorders the block (vcf, 2026-11-25) */
+                   on the x87 stack, where plain reads keep both on the stack (29 lines off). The x87 code generator
+                   takes the home from the last-use flags of VC6's final liveness pass: plain reads cp.y only here and
+                   redefines it in the y block's cross product, so it's dead after this arm and stays on the stack
+                   (x87, #3024 issuecomment-7209540666). Numbers, ranks, the scheduler and colouring don't decide it
+                   (v6n, pfv, v6s). Closest readable form: `const RwReal det = cp.x;` in this arm with
+                   `cp.y * (1.0f / det)`, 25 lines off (v6n, #3024 issuecomment-7186966523) */
                 const RwReal tangent = *(volatile RwReal *)&cp.y * (1.0f / cp.x);
 
                 ta->x -= tangent;

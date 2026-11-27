@@ -5816,13 +5816,13 @@ void CTaskSimpleGangDriveBy::LookForTarget(CPed *pPed)
     int8 nChosenFireDirection = -1;
     switch (m_nDrivebyStyle)
     {
-    // FAKEMATCH (#2686): FIXED_RHS written ahead of FIXED_LHS, and leaving by a goto to AI_SIDE's break, so its jump
-    // is first in the switch end's list and its copy is kept. Why Android's plain breaks don't do it: when every case
-    // leaves by `break`, cl keeps the LATEST identical `= 3` tail (AI_SIDE's); only a `return` somewhere in the switch
-    // makes it keep the EARLIEST `break` copy, FIXED_RHS's in Android's order
-    // (docs/symptoms/2026-11-20-1028-any-return-inside-a-switch-makes-the-earliest-identical-break-tail-the-kept-copy.md).
-    // Neither Android's text nor libGTASA's rows (8249-8321) have a return here, and the function goes on past the
-    // switch, so no backed form gives the original's copy
+    // FAKEMATCH (#2686): FIXED_RHS written ahead of FIXED_LHS, and leaving by a goto to AI_SIDE's break. cl 13's
+    // cross-jumper keeps FIXED_RHS's `= 3` copy (the original's 62793c) only when its jump is first in the switch
+    // end's list; a copy right after the table jump is deleted as the later jump of a pair, and a direct break always
+    // comes behind the threaded groups, so only a jump written at AI_SIDE's join gets there (cfl, c13). Plain breaks
+    // in any order, braces, a block local or do/while(0) (inert in cl 13) are 393 bytes off from +32a; a `return`
+    // case only works where the switch ends the function, and a second switch follows. libGTASA's rows can't show the
+    // fixed cases (clang merged them): #2686 7206765567
     case DRIVEBY_FIXED_RHS:
         nChosenFireDirection = 3;
         goto rhs_join;

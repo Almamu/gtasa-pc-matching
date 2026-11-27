@@ -460,14 +460,14 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *
 //   operand matches; only the sum's arithmetic and the float values count (2026-11-17: Android's full form matches
 //   with 7 to 15 or 24 dead `int` probes ahead of it, the tagged form with 0, 19 or 28 to 31; const, chained, `+=` and
 //   one-line spellings are all 7 off);
-// - the teargas arm's body is in an `if (1)`: one more halving of the inline weight (56 -> 76 against 74), so
-//   CGeneral::GetRandomNumberInRange(0, 100) is called as in the original (tg738). libGTASA's rows leave no level for
-//   it: the type test (839:8) is `if(` at the tab depth of vecTestPos (819:56), and the body's 847:10, 849:11, 850:8
-//   are one tab below it, as the rocket test (854) and its body (857:18, 862:27) are, with no lines for an opener
-//   there (v2820, 2026-11-19). A bare block, or the backed active-test block below alone, makes the function 3 bytes
-//   longer. Not given by an `&&` of the two tests, the time test in parentheses, a one-case switch, the random number
-//   in a local, an `if` round the replay test (all 10 off), nor by constant-first compares at any of the function's
-//   sites, which also leave the FX removal's 196 (2026-11-17).
+// - the teargas arm's body is in an `if (1)`, a C1 constant test (cfa's class L, gone before layout): one more 50/50
+//   halving of the call's inliner frequency (f 0.3125 -> 0.156, weight 56 -> 76 against 74), so
+//   CGeneral::GetRandomNumberInRange(0, 100) stays out of line as in the original (tg738, inl2). Rows leave no level
+//   for it: the body's 847:10, 849:11, 850:8 are one tab below the type test (839:8), as the rocket's are (v2820).
+//   Closest readable forms: no level, 2659 bytes off; `bool b = true; if (b)` (class V, moves the layout), 2479; the
+//   `continue` top is neutral, and no readable code-less form halves the whole loop body either (c13). The smaller
+//   tagged form is r4c's `if (true && ...)` on the random test (it renumbers scopes, renaming statics A/D). See
+//   https://github.com/Almamu/gtasa-pc-matching/issues/2820#issuecomment-7206765099
 // The rest is backed: the active test wraps the loop body, where Android has `if (!...) continue;` (libGTASA's 778:7
 // and 778:18 put the member 11 columns after the condition's start, no `!`, and the rows after it are a tab deeper
 // than Android's text), the super missiles' `Accel = A;` ahead of D's Pow call copies the static through edx as the
@@ -511,8 +511,8 @@ void CProjectileInfo::Update()
 
                 if (pProjInfo->m_eProjectileType == WEAPONTYPE_TEARGAS)
                 {
-                    if (1) // FAKEMATCH (#2820): no level for it in libGTASA's rows (the body is a tab below the type
-                           // test, as the rocket's is); kept for cl's bytes: GetRandomNumberInRange is called
+                    if (1) // FAKEMATCH (#2820): a constant test that halves the call's inliner frequency once more, so
+                           // GetRandomNumberInRange is called as in the original (the function's notes above)
                     {
                         float fx, fy, fz;
 

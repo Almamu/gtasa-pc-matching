@@ -723,7 +723,7 @@ static RpPlaneSector *PlaneSectorStreamRead(RwStream *stream, RwUInt8 **memory, 
 
         planeSector->leftSubTree = (RpSector *)WorldSectorStreamRead(stream, memory, world, flags);
 
-        /* FAKEMATCH (#2864): the empty then-arm keeps this store and test out of the left plane arm's tail */
+        /* FAKEMATCH (#2864): the empty then-arm stops VC6 cross-jumping this into the left arm (plain: 28 lines off) */
         if (planeSector->leftSubTree)
         {
         }

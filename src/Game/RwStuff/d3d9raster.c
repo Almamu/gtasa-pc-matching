@@ -1002,11 +1002,11 @@ rwD3D9RasterCopyQuad(RwRaster *raster, const RwRect *rect, RwBool scale)
     /* The target's surface. FAKEMATCH (#2892), a probe in place of an invented inline helper (cl 13 writes out every
        inline a unit calls, and the original has no copy of one): the `if` repeats the loop's test and the arm stores
        dstTopRaster again. The original reads the target's parent through the global's register ahead of the copy to
-       ebp (`mov ecx, [ebx]; cmp ecx, ebx; mov ebp, ebx`) and keeps it for the loop's first step; a named copy of the
-       global makes the guard's parent the loop's, and the repeated store gives dstTopRaster the colour priority
-       (36) that takes ebp ahead of the global's range, as an inlined parameter's temporary did. Without the store,
-       or the copy, or with the store in an else arm, the source walk takes edx or the target walk reads through ebp
-       (gtr2, 2026-11-25) */
+       ebp (`mov ecx, [ebx]; cmp ecx, ebx; mov ebp, ebx`): a CSE'd parent read that seeds the loop's first step, so the
+       global carries all three references (colouring priority 33, ahead of the cube/face byte's 32 that takes ecx)
+       and dstTopRaster only its stores (36, ebp), as an inlined parameter would; cl 13 folds a plain local copy of the
+       global away first. Closest readable: the plain walk, 25 listing lines off; `dst = G; if (G->parent != G) do`, 24
+       (rgc, rgx: https://github.com/Almamu/gtasa-pc-matching/issues/2892#issuecomment-7207970920) */
     {
         /* real name unknown: a name for the global's value in the walk */
         RwRaster *targetRaster;

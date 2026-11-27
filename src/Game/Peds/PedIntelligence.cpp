@@ -1340,8 +1340,8 @@ bool CPedAcquaintanceScanner::AddAcquaintanceEvent(const CPed &ped, const int iA
         }
         else if (fLightLevel < 0.0f)
         {
-            // FAKEMATCH (#2672): two loops that run once, so that C2's frequency estimate of the site (ten times per
-            // loop) lets it inline BadlyLit's constructor, as the original does
+            // FAKEMATCH (#2672): two run-once loops (x10 each) lift C2's inliner frequency of the site from 0.021
+            // past the 0.229 that inlines BadlyLit's constructor, as the original does; one loop (0.21) still calls it
             do
             {
                 do
