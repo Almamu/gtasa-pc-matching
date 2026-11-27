@@ -200,480 +200,8 @@ void *FxEmitterBP_c::operator new(size_t nSize)
     return g_fxMan.m_fxMemPool.GetMem(nSize, 4);
 }
 
-// The size update is Android's with brackets round the product. Each bracket is a node C2 gives a temporary, so it
-// moves the numbers of the C2 temporaries made after it: the two triangles' shared bottom.x + right.x is tv1036 without
-// them and tv1040 with them, and as a temporary's rank is its number times 64 (16 bits), that's 0x300 against 0x400,
-// beside prtPos.x's 0x3a0 ($29): only the higher one is loaded first (opx, 2026-11-13, the logging compiler's commute lines).
-void FxEmitterBP_c::RenderHeatHaze(RwCamera *camPtr, uint32 txdHashKey, float brightness)
-{
-    if (m_particleList.GetNumItems() == 0)
-    {
-        return;
-    }
-
-    static RwImVertexIndex axisVertexIndices[4];
-    RwV3d prtUp, prtRight, prtAt;
-    RwRaster *pRaster = RwTextureGetRaster(m_texturePtr);
-    RwRaster *pNewRaster;
-
-    if (m_particleList.GetNumItems() == 0)
-    {
-        return;
-    }
-
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
-
-    RenderBegin(pRaster, NULL, rwIM3D_VERTEXUV);
-
-    RwMatrix *camMat = RwFrameGetMatrix(RwCameraGetFrame(camPtr));
-
-    FxEmitterPrt_c *prtPtr = (FxEmitterPrt_c *)m_particleList.GetHead();
-    while (prtPtr)
-    {
-        RwV3d prtPos;
-
-        if (prtPtr->m_localToSystem)
-        {
-            RwMatrix *pSysMat = g_fxMan.FxRwMatrixCreate();
-
-            prtPtr->m_fxSysPtr->GetCompositeMatrix(pSysMat);
-
-            RwV3dTransformPoints(&prtPos, &prtPtr->m_pos, 1, pSysMat);
-
-            g_fxMan.FxRwMatrixDestroy(pSysMat);
-        }
-        else
-        {
-            prtPos = prtPtr->m_pos;
-        }
-
-        RenderInfo_t renderInfo;
-        m_fxInfoMan.ProcessRenderInfo(prtPtr->m_fxSysPtr->m_currTime, prtPtr->m_currLife / prtPtr->m_life, 0.0f,
-                                      prtPtr->m_fxSysPtr->m_bpPtr->m_length, false, &renderInfo);
-
-        RwMatrix *pPrtMat = g_fxMan.FxRwMatrixCreate();
-        RwMatrixSetIdentityMacro(pPrtMat);
-
-        if (renderInfo.hasDir)
-        {
-            if (renderInfo.useVel)
-            {
-                prtUp = prtPtr->m_vel;
-            }
-            else
-            {
-                prtUp.x = renderInfo.dirVec.x;
-                prtUp.y = renderInfo.dirVec.y;
-                prtUp.z = renderInfo.dirVec.z;
-            }
-
-            RwV3dNormalize(&prtUp, &prtUp);
-
-            RwV3d camToPrt;
-            RwV3dSub(&camToPrt, &prtPos, &camMat->pos);
-            RwV3dNormalize(&camToPrt, &camToPrt);
-            RwV3dCrossProduct(&prtRight, &prtUp, &camToPrt);
-            RwV3dCrossProduct(&prtAt, &prtUp, &prtRight);
-
-            pPrtMat->right = prtRight;
-            pPrtMat->up = prtUp;
-            pPrtMat->at = prtAt;
-        }
-        else if (renderInfo.isFlat)
-        {
-            *pPrtMat = renderInfo.flatMat;
-            prtAt = renderInfo.flatMat.at;
-        }
-        else
-        {
-            *pPrtMat = *camMat;
-            prtAt = camMat->at;
-        }
-
-        if (prtPtr->m_zRot != 255)
-        {
-            prtPtr->m_currRot = prtPtr->m_zRot * 2.0f;
-        }
-
-        while (prtPtr->m_currRot < 0.0f)
-        {
-            prtPtr->m_currRot += 360.0f;
-        }
-
-        while (prtPtr->m_currRot >= 360.0f)
-        {
-            prtPtr->m_currRot -= 360.0f;
-        }
-
-        if (prtPtr->m_currRot > 0.0f)
-        {
-            RotateVecAboutVec(&prtRight, &pPrtMat->right, &prtAt, prtPtr->m_currRot * (3.14159f / 180.0f));
-            RwV3dCrossProduct(&prtUp, &prtAt, &prtRight);
-        }
-        else
-        {
-            prtRight = pPrtMat->right;
-            prtUp = pPrtMat->up;
-        }
-
-        g_fxMan.FxRwMatrixDestroy(pPrtMat);
-
-        renderInfo.size.x = renderInfo.size.x + (((prtPtr->m_randR / 255.0f) - 0.5f) * renderInfo.sizeBias.x);
-        renderInfo.size.y = renderInfo.size.y + (((prtPtr->m_randG / 255.0f) - 0.5f) * renderInfo.sizeBias.y);
-
-        if (prtPtr->m_multSize < 255)
-        {
-            renderInfo.size.x = renderInfo.size.x * (prtPtr->m_multSize / 255.0f);
-            renderInfo.size.y = renderInfo.size.y * (prtPtr->m_multSize / 255.0f);
-        }
-
-        renderInfo.colour.red = 0;
-        renderInfo.colour.green = 0;
-        renderInfo.colour.blue = 0;
-
-        if (renderInfo.hasAnimTextures)
-        {
-            if (renderInfo.currTexId == 1)
-            {
-                pNewRaster = RwTextureGetRaster(m_texturePtr);
-            }
-            else if (renderInfo.currTexId == 2)
-            {
-                if (m_texturePtr2)
-                    pNewRaster = RwTextureGetRaster(m_texturePtr2);
-                else
-                    pNewRaster = RwTextureGetRaster(m_texturePtr);
-            }
-            else if (renderInfo.currTexId == 3)
-            {
-                if (m_texturePtr3)
-                    pNewRaster = RwTextureGetRaster(m_texturePtr3);
-                else
-                    pNewRaster = RwTextureGetRaster(m_texturePtr);
-            }
-            else if (renderInfo.currTexId == 4)
-            {
-                if (m_texturePtr4)
-                    pNewRaster = RwTextureGetRaster(m_texturePtr4);
-                else
-                    pNewRaster = RwTextureGetRaster(m_texturePtr);
-            }
-        }
-        else
-        {
-            pNewRaster = RwTextureGetRaster(m_texturePtr);
-        }
-
-        if (pRaster != pNewRaster)
-        {
-            RenderEnd();
-            pRaster = pNewRaster;
-            RenderBegin(pRaster, NULL, rwIM3D_VERTEXUV);
-        }
-
-        RwV3d left, right, top, bottom;
-        RwV3dScale(&top, &prtUp, renderInfo.size.y * renderInfo.spriteRect.x);
-        RwV3dScale(&bottom, &prtUp, renderInfo.size.y * renderInfo.spriteRect.y);
-        RwV3dScale(&left, &prtRight, renderInfo.size.x * renderInfo.spriteRect.z);
-        RwV3dScale(&right, &prtRight, renderInfo.size.x * renderInfo.spriteRect.w);
-
-        RenderAddTri(prtPos.x + top.x + left.x, prtPos.y + top.y + left.y, prtPos.z + top.z + left.z,
-                     prtPos.x + bottom.x + right.x, prtPos.y + bottom.y + right.y, prtPos.z + bottom.z + right.z,
-                     prtPos.x + top.x + right.x, prtPos.y + top.y + right.y, prtPos.z + top.z + right.z, 0.0f, 0.0f,
-                     1.0f, 1.0f, 1.0f, 0.0f, renderInfo.colour.red, renderInfo.colour.green, renderInfo.colour.blue,
-                     renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green, renderInfo.colour.blue,
-                     renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green, renderInfo.colour.blue,
-                     renderInfo.colour.alpha);
-
-        RenderAddTri(prtPos.x + bottom.x + right.x, prtPos.y + bottom.y + right.y, prtPos.z + bottom.z + right.z,
-                     prtPos.x + top.x + left.x, prtPos.y + top.y + left.y, prtPos.z + top.z + left.z,
-                     prtPos.x + bottom.x + left.x, prtPos.y + bottom.y + left.y, prtPos.z + bottom.z + left.z, 1.0f,
-                     1.0f, 0.0f, 0.0f, 0.0f, 1.0f, renderInfo.colour.red, renderInfo.colour.green,
-                     renderInfo.colour.blue, renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green,
-                     renderInfo.colour.blue, renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green,
-                     renderInfo.colour.blue, renderInfo.colour.alpha);
-
-        prtPtr = (FxEmitterPrt_c *)m_particleList.GetNext(prtPtr);
-    }
-
-    RenderEnd();
-}
-
-bool8 FxEmitterBP_c::UpdateParticle(float deltaTime, FxEmitterPrt_c *prtPtr)
-{
-    deltaTime = (prtPtr->m_fxSysPtr->m_timeMult_ui16 / 1000.0f) * deltaTime;
-
-    prtPtr->m_currLife += deltaTime;
-
-    if (prtPtr->m_currLife >= prtPtr->m_life)
-    {
-        return true;
-    }
-
-    prtPtr->m_pos.x += prtPtr->m_vel.x * deltaTime;
-    prtPtr->m_pos.y += prtPtr->m_vel.y * deltaTime;
-    prtPtr->m_pos.z += prtPtr->m_vel.z * deltaTime;
-
-    MovementInfo_t movementInfo;
-    movementInfo.pos = prtPtr->m_pos;
-    movementInfo.vel = prtPtr->m_vel;
-
-    m_fxInfoMan.ProcessMovementInfo(prtPtr->m_fxSysPtr->m_currTime, prtPtr->m_currLife / prtPtr->m_life, deltaTime,
-                                    prtPtr->m_fxSysPtr->m_bpPtr->m_length, false, &movementInfo);
-    prtPtr->m_pos = movementInfo.pos;
-    prtPtr->m_vel = movementInfo.vel;
-
-    if (movementInfo.hasFloatInfo || movementInfo.hasUnderwaterInfo)
-    {
-        float waterLevel;
-        bool8 waterFound =
-            CWaterLevel::GetWaterLevel(prtPtr->m_pos.x, prtPtr->m_pos.y, prtPtr->m_pos.z, &waterLevel, true, NULL);
-
-        if (movementInfo.hasFloatInfo && waterFound)
-        {
-            if (prtPtr->m_pos.z < waterLevel)
-            {
-                prtPtr->m_pos.z = waterLevel;
-            }
-        }
-
-        if (movementInfo.hasUnderwaterInfo)
-        {
-            if (!waterFound || prtPtr->m_pos.z > waterLevel)
-            {
-                return true;
-            }
-        }
-    }
-
-    if ((movementInfo.rot[0] > 0.0f || movementInfo.rot[1] > 0.0f) &&
-        (movementInfo.rot[2] > 0.0f || movementInfo.rot[3] > 0.0f))
-    {
-        if (prtPtr->m_randR < 128)
-        {
-            float d = prtPtr->m_randR / 128.0f;
-            float rotSpeed = movementInfo.rot[0] + d * (movementInfo.rot[1] - movementInfo.rot[0]);
-            float rotFrame = deltaTime * rotSpeed * prtPtr->m_multRot / 255.0f;
-            prtPtr->m_currRot += rotFrame;
-        }
-        else
-        {
-            float d = (prtPtr->m_randR - 128.0f) / 128.0f;
-            float rotSpeed = movementInfo.rot[2] + d * (movementInfo.rot[3] - movementInfo.rot[2]);
-            float rotFrame = deltaTime * rotSpeed * prtPtr->m_multRot / 255.0f;
-            prtPtr->m_currRot -= rotFrame;
-        }
-    }
-    else if (movementInfo.rot[0] > 0.0f || movementInfo.rot[1] > 0.0f)
-    {
-        float d = prtPtr->m_randR / 255.0f;
-        float rotSpeed = movementInfo.rot[0] + d * (movementInfo.rot[1] - movementInfo.rot[0]);
-        float rotFrame = deltaTime * rotSpeed * prtPtr->m_multRot / 255.0f;
-        prtPtr->m_currRot += rotFrame;
-    }
-    else if (movementInfo.rot[2] > 0.0f || movementInfo.rot[3] > 0.0f)
-    {
-        float d = prtPtr->m_randR / 255.0f;
-        float rotSpeed = movementInfo.rot[2] + d * (movementInfo.rot[3] - movementInfo.rot[2]);
-        float rotFrame = deltaTime * rotSpeed * prtPtr->m_multRot / 255.0f;
-        prtPtr->m_currRot -= rotFrame;
-    }
-
-    return false;
-}
-
-bool8 FxEmitterBP_c::IsFxInfoPresent(int32 type)
-{
-    for (int32 i = 0; i < m_fxInfoMan.m_numFxInfos; i++)
-    {
-        if (m_fxInfoMan.m_fxInfoPtrs[i]->m_type == type)
-        {
-            return true;
-        }
-    }
-
-    return false;
-}
-
-bool8 FxEmitterBP_c::FreePrtFromPrim(FxSystem_c *pFxSys)
-{
-    FxEmitterPrt_c *pPrt = (FxEmitterPrt_c *)m_particleList.GetHead();
-
-    while (pPrt)
-    {
-        FxEmitterPrt_c *pPrtNext = (FxEmitterPrt_c *)m_particleList.GetNext(pPrt);
-
-        if (pPrt->m_fxSysPtr == pFxSys)
-        {
-            m_particleList.RemoveItem(pPrt);
-
-            g_fxMan.ReturnParticle(pPrt);
-
-            return true;
-        }
-
-        pPrt = pPrtNext;
-    }
-
-    return false;
-}
-
-bool8 FxEmitter_c::Init(FxPrimBP_c *fxPrimBPPtr, FxSystem_c *fxSysPtr)
-{
-    m_bpPtr = fxPrimBPPtr;
-    m_fxSysPtr = fxSysPtr;
-
-    m_particleCount = 0.0f;
-
-    return true;
-}
-
-void FxEmitter_c::Reset()
-{
-    m_particleCount = 0.0f;
-}
-
-FxEmitterPrt_c *FxEmitter_c::CreateParticle(EmissionInfo_t *emissionInfo, RwMatrix *wldMat, RwV3d *velOverride,
-                                            float timeSince, FxPrtMult_c *fxMults, float brightness, bool8 createLocal)
-{
-    FxEmitterPrt_c *prtPtr = (FxEmitterPrt_c *)g_fxMan.GetParticle(FX_PRIM_EMITTER);
-
-    if (prtPtr == NULL && m_fxSysPtr->m_mustCreatePrts)
-    {
-        g_fxMan.FreeUpParticle();
-        prtPtr = (FxEmitterPrt_c *)g_fxMan.GetParticle(FX_PRIM_EMITTER);
-    }
-
-    if (prtPtr)
-    {
-        prtPtr->m_life =
-            fxMults->m_life * (emissionInfo->life.x + FX_RAND_SIGNED() * emissionInfo->life.y);
-        prtPtr->m_currLife = 0.0f;
-        prtPtr->m_fxSysPtr = m_fxSysPtr;
-        prtPtr->m_multR = fxMults->m_red * 255.0f;
-        prtPtr->m_multG = fxMults->m_green * 255.0f;
-        prtPtr->m_multB = fxMults->m_blue * 255.0f;
-        prtPtr->m_multA = fxMults->m_alpha * 255.0f;
-        prtPtr->m_multSize = fxMults->m_size * 255.0f;
-        prtPtr->m_multRot = fxMults->m_rot * 255.0f;
-        prtPtr->m_localToSystem = createLocal;
-        prtPtr->m_randR = (0.0f + (rand() % 10000) * 0.0001f) * 255.0f;
-        prtPtr->m_randG = (0.0f + (rand() % 10000) * 0.0001f) * 255.0f;
-        prtPtr->m_randB = (0.0f + (rand() % 10000) * 0.0001f) * 255.0f;
-        prtPtr->m_brightness = brightness * 100.0f;
-        prtPtr->m_currRot =
-            emissionInfo->rot[0] + (0.0f + (rand() % 10000) * 0.0001f) * (emissionInfo->rot[1] - emissionInfo->rot[0]);
-        prtPtr->m_zRot = 255;
-
-        if (prtPtr->m_localToSystem)
-        {
-            m_bpPtr->GetRWMatrix(wldMat);
-        }
-
-        float randX, randY, randZ;
-
-        if (fabs(emissionInfo->radius) >= (double)0.001f)
-        {
-            float scale;
-
-            randX = FX_RAND_SIGNED();
-            randY = FX_RAND_SIGNED();
-            randZ = FX_RAND_SIGNED();
-            if (emissionInfo->radius < 0.0f)
-            {
-                scale = 1.0 / sqrt(randX * randX + randY * randY + randZ * randZ);
-            }
-            else
-            {
-                scale = 1.0 / sqrt(randX * randX + randY * randY + randZ * randZ);
-                scale = (0.0f + (rand() % 10000) * 0.0001f) * scale;
-            }
-
-            randX *= scale * emissionInfo->radius;
-            randY *= scale * emissionInfo->radius;
-            randZ *= scale * emissionInfo->radius;
-        }
-        else
-        {
-            randX = emissionInfo->sizeMin.x +
-                    (0.0f + (rand() % 10000) * 0.0001f) * (emissionInfo->sizeMax.x - emissionInfo->sizeMin.x);
-            randY = emissionInfo->sizeMin.y +
-                    (0.0f + (rand() % 10000) * 0.0001f) * (emissionInfo->sizeMax.y - emissionInfo->sizeMin.y);
-            randZ = emissionInfo->sizeMin.z +
-                    (0.0f + (rand() % 10000) * 0.0001f) * (emissionInfo->sizeMax.z - emissionInfo->sizeMin.z);
-        }
-
-        randX += emissionInfo->pos.x;
-        randY += emissionInfo->pos.y;
-        randZ += emissionInfo->pos.z;
-
-        prtPtr->m_pos.x = wldMat->pos.x + randX * wldMat->right.x + randY * wldMat->up.x + randZ * wldMat->at.x;
-        prtPtr->m_pos.y = wldMat->pos.y + randX * wldMat->right.y + randY * wldMat->up.y + randZ * wldMat->at.y;
-        prtPtr->m_pos.z = wldMat->pos.z + randX * wldMat->right.z + randY * wldMat->up.z + randZ * wldMat->at.z;
-
-        if (velOverride)
-        {
-            prtPtr->m_vel = *velOverride;
-        }
-        else
-        {
-            float theta = (0.0f + (rand() % 10000) * 0.0001f) * 6.28318f;
-            float phi =
-                (0.0f + (rand() % 10000) * 0.0001f) *
-                    (emissionInfo->angle.y * (3.14159f / 180.0f) - emissionInfo->angle.x * (3.14159f / 180.0f)) +
-                emissionInfo->angle.x * (3.14159f / 180.0f);
-
-            RwV3d vecLcl;
-            RwV3d vecWld;
-
-            float fSinPhi = CMaths::SinTabel(phi);
-
-            vecLcl.x = fSinPhi * CMaths::CosTabel(theta);
-            vecLcl.y = CMaths::CosTabel(phi);
-            vecLcl.z = fSinPhi * CMaths::SinTabel(theta);
-
-            RwV3d wldEmissionDir;
-            RwV3d lclEmissionDir;
-
-            if (emissionInfo->dir.x > 10.0f)
-            {
-                lclEmissionDir.x = prtPtr->m_pos.x;
-                lclEmissionDir.y = prtPtr->m_pos.y;
-                lclEmissionDir.z = prtPtr->m_pos.z;
-            }
-            else
-            {
-                lclEmissionDir.x = emissionInfo->dir.x;
-                lclEmissionDir.y = emissionInfo->dir.y;
-                lclEmissionDir.z = emissionInfo->dir.z;
-
-                RwV3dNormalize(&lclEmissionDir, &lclEmissionDir);
-            }
-
-            RwV3dTransformVectors(&wldEmissionDir, &lclEmissionDir, 1, wldMat);
-
-            RotateVecIntoVec(&vecWld, &vecLcl, &wldEmissionDir);
-
-            float speed = emissionInfo->speed.x + FX_RAND_SIGNED() * emissionInfo->speed.y;
-            prtPtr->m_vel.x = vecWld.x * speed;
-            prtPtr->m_vel.y = vecWld.y * speed;
-            prtPtr->m_vel.z = vecWld.z * speed;
-        }
-
-        prtPtr->m_vel.x += m_fxSysPtr->m_velAdd.x;
-        prtPtr->m_vel.y += m_fxSysPtr->m_velAdd.y;
-        prtPtr->m_vel.z += m_fxSysPtr->m_velAdd.z;
-
-        ((FxEmitterBP_c *)m_bpPtr)->UpdateParticle(timeSince, prtPtr);
-
-        m_bpPtr->m_particleList.AddItem(prtPtr);
-    }
-
-    return prtPtr;
-}
-
+// From here on in libGTASA's definition order (its fxEmitter.cpp:404-2179): the held functions then come out after
+// RenderHeatHaze's run, and the scalar deleting destructors' copies among them, as the original's do (#3751)
 FxPrim_c *FxEmitterBP_c::CreateInstance()
 {
     FxEmitter_c *fxPrimPtr = new FxEmitter_c;
@@ -1121,6 +649,352 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
     RenderEnd();
 }
 
+// The size update is Android's with brackets round the product. Each bracket is a node C2 gives a temporary, so it
+// moves the numbers of the C2 temporaries made after it: the two triangles' shared bottom.x + right.x is tv1036 without
+// them and tv1040 with them, and as a temporary's rank is its number times 64 (16 bits), that's 0x300 against 0x400,
+// beside prtPos.x's 0x3a0 ($29): only the higher one is loaded first (opx, 2026-11-13, the logging compiler's commute lines).
+void FxEmitterBP_c::RenderHeatHaze(RwCamera *camPtr, uint32 txdHashKey, float brightness)
+{
+    if (m_particleList.GetNumItems() == 0)
+    {
+        return;
+    }
+
+    static RwImVertexIndex axisVertexIndices[4];
+    RwV3d prtUp, prtRight, prtAt;
+    RwRaster *pRaster = RwTextureGetRaster(m_texturePtr);
+    RwRaster *pNewRaster;
+
+    if (m_particleList.GetNumItems() == 0)
+    {
+        return;
+    }
+
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+
+    RenderBegin(pRaster, NULL, rwIM3D_VERTEXUV);
+
+    RwMatrix *camMat = RwFrameGetMatrix(RwCameraGetFrame(camPtr));
+
+    FxEmitterPrt_c *prtPtr = (FxEmitterPrt_c *)m_particleList.GetHead();
+    while (prtPtr)
+    {
+        RwV3d prtPos;
+
+        if (prtPtr->m_localToSystem)
+        {
+            RwMatrix *pSysMat = g_fxMan.FxRwMatrixCreate();
+
+            prtPtr->m_fxSysPtr->GetCompositeMatrix(pSysMat);
+
+            RwV3dTransformPoints(&prtPos, &prtPtr->m_pos, 1, pSysMat);
+
+            g_fxMan.FxRwMatrixDestroy(pSysMat);
+        }
+        else
+        {
+            prtPos = prtPtr->m_pos;
+        }
+
+        RenderInfo_t renderInfo;
+        m_fxInfoMan.ProcessRenderInfo(prtPtr->m_fxSysPtr->m_currTime, prtPtr->m_currLife / prtPtr->m_life, 0.0f,
+                                      prtPtr->m_fxSysPtr->m_bpPtr->m_length, false, &renderInfo);
+
+        RwMatrix *pPrtMat = g_fxMan.FxRwMatrixCreate();
+        RwMatrixSetIdentityMacro(pPrtMat);
+
+        if (renderInfo.hasDir)
+        {
+            if (renderInfo.useVel)
+            {
+                prtUp = prtPtr->m_vel;
+            }
+            else
+            {
+                prtUp.x = renderInfo.dirVec.x;
+                prtUp.y = renderInfo.dirVec.y;
+                prtUp.z = renderInfo.dirVec.z;
+            }
+
+            RwV3dNormalize(&prtUp, &prtUp);
+
+            RwV3d camToPrt;
+            RwV3dSub(&camToPrt, &prtPos, &camMat->pos);
+            RwV3dNormalize(&camToPrt, &camToPrt);
+            RwV3dCrossProduct(&prtRight, &prtUp, &camToPrt);
+            RwV3dCrossProduct(&prtAt, &prtUp, &prtRight);
+
+            pPrtMat->right = prtRight;
+            pPrtMat->up = prtUp;
+            pPrtMat->at = prtAt;
+        }
+        else if (renderInfo.isFlat)
+        {
+            *pPrtMat = renderInfo.flatMat;
+            prtAt = renderInfo.flatMat.at;
+        }
+        else
+        {
+            *pPrtMat = *camMat;
+            prtAt = camMat->at;
+        }
+
+        if (prtPtr->m_zRot != 255)
+        {
+            prtPtr->m_currRot = prtPtr->m_zRot * 2.0f;
+        }
+
+        while (prtPtr->m_currRot < 0.0f)
+        {
+            prtPtr->m_currRot += 360.0f;
+        }
+
+        while (prtPtr->m_currRot >= 360.0f)
+        {
+            prtPtr->m_currRot -= 360.0f;
+        }
+
+        if (prtPtr->m_currRot > 0.0f)
+        {
+            RotateVecAboutVec(&prtRight, &pPrtMat->right, &prtAt, prtPtr->m_currRot * (3.14159f / 180.0f));
+            RwV3dCrossProduct(&prtUp, &prtAt, &prtRight);
+        }
+        else
+        {
+            prtRight = pPrtMat->right;
+            prtUp = pPrtMat->up;
+        }
+
+        g_fxMan.FxRwMatrixDestroy(pPrtMat);
+
+        renderInfo.size.x = renderInfo.size.x + (((prtPtr->m_randR / 255.0f) - 0.5f) * renderInfo.sizeBias.x);
+        renderInfo.size.y = renderInfo.size.y + (((prtPtr->m_randG / 255.0f) - 0.5f) * renderInfo.sizeBias.y);
+
+        if (prtPtr->m_multSize < 255)
+        {
+            renderInfo.size.x = renderInfo.size.x * (prtPtr->m_multSize / 255.0f);
+            renderInfo.size.y = renderInfo.size.y * (prtPtr->m_multSize / 255.0f);
+        }
+
+        renderInfo.colour.red = 0;
+        renderInfo.colour.green = 0;
+        renderInfo.colour.blue = 0;
+
+        if (renderInfo.hasAnimTextures)
+        {
+            if (renderInfo.currTexId == 1)
+            {
+                pNewRaster = RwTextureGetRaster(m_texturePtr);
+            }
+            else if (renderInfo.currTexId == 2)
+            {
+                if (m_texturePtr2)
+                    pNewRaster = RwTextureGetRaster(m_texturePtr2);
+                else
+                    pNewRaster = RwTextureGetRaster(m_texturePtr);
+            }
+            else if (renderInfo.currTexId == 3)
+            {
+                if (m_texturePtr3)
+                    pNewRaster = RwTextureGetRaster(m_texturePtr3);
+                else
+                    pNewRaster = RwTextureGetRaster(m_texturePtr);
+            }
+            else if (renderInfo.currTexId == 4)
+            {
+                if (m_texturePtr4)
+                    pNewRaster = RwTextureGetRaster(m_texturePtr4);
+                else
+                    pNewRaster = RwTextureGetRaster(m_texturePtr);
+            }
+        }
+        else
+        {
+            pNewRaster = RwTextureGetRaster(m_texturePtr);
+        }
+
+        if (pRaster != pNewRaster)
+        {
+            RenderEnd();
+            pRaster = pNewRaster;
+            RenderBegin(pRaster, NULL, rwIM3D_VERTEXUV);
+        }
+
+        RwV3d left, right, top, bottom;
+        RwV3dScale(&top, &prtUp, renderInfo.size.y * renderInfo.spriteRect.x);
+        RwV3dScale(&bottom, &prtUp, renderInfo.size.y * renderInfo.spriteRect.y);
+        RwV3dScale(&left, &prtRight, renderInfo.size.x * renderInfo.spriteRect.z);
+        RwV3dScale(&right, &prtRight, renderInfo.size.x * renderInfo.spriteRect.w);
+
+        RenderAddTri(prtPos.x + top.x + left.x, prtPos.y + top.y + left.y, prtPos.z + top.z + left.z,
+                     prtPos.x + bottom.x + right.x, prtPos.y + bottom.y + right.y, prtPos.z + bottom.z + right.z,
+                     prtPos.x + top.x + right.x, prtPos.y + top.y + right.y, prtPos.z + top.z + right.z, 0.0f, 0.0f,
+                     1.0f, 1.0f, 1.0f, 0.0f, renderInfo.colour.red, renderInfo.colour.green, renderInfo.colour.blue,
+                     renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green, renderInfo.colour.blue,
+                     renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green, renderInfo.colour.blue,
+                     renderInfo.colour.alpha);
+
+        RenderAddTri(prtPos.x + bottom.x + right.x, prtPos.y + bottom.y + right.y, prtPos.z + bottom.z + right.z,
+                     prtPos.x + top.x + left.x, prtPos.y + top.y + left.y, prtPos.z + top.z + left.z,
+                     prtPos.x + bottom.x + left.x, prtPos.y + bottom.y + left.y, prtPos.z + bottom.z + left.z, 1.0f,
+                     1.0f, 0.0f, 0.0f, 0.0f, 1.0f, renderInfo.colour.red, renderInfo.colour.green,
+                     renderInfo.colour.blue, renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green,
+                     renderInfo.colour.blue, renderInfo.colour.alpha, renderInfo.colour.red, renderInfo.colour.green,
+                     renderInfo.colour.blue, renderInfo.colour.alpha);
+
+        prtPtr = (FxEmitterPrt_c *)m_particleList.GetNext(prtPtr);
+    }
+
+    RenderEnd();
+}
+
+bool8 FxEmitterBP_c::UpdateParticle(float deltaTime, FxEmitterPrt_c *prtPtr)
+{
+    deltaTime = (prtPtr->m_fxSysPtr->m_timeMult_ui16 / 1000.0f) * deltaTime;
+
+    prtPtr->m_currLife += deltaTime;
+
+    if (prtPtr->m_currLife >= prtPtr->m_life)
+    {
+        return true;
+    }
+
+    prtPtr->m_pos.x += prtPtr->m_vel.x * deltaTime;
+    prtPtr->m_pos.y += prtPtr->m_vel.y * deltaTime;
+    prtPtr->m_pos.z += prtPtr->m_vel.z * deltaTime;
+
+    MovementInfo_t movementInfo;
+    movementInfo.pos = prtPtr->m_pos;
+    movementInfo.vel = prtPtr->m_vel;
+
+    m_fxInfoMan.ProcessMovementInfo(prtPtr->m_fxSysPtr->m_currTime, prtPtr->m_currLife / prtPtr->m_life, deltaTime,
+                                    prtPtr->m_fxSysPtr->m_bpPtr->m_length, false, &movementInfo);
+    prtPtr->m_pos = movementInfo.pos;
+    prtPtr->m_vel = movementInfo.vel;
+
+    if (movementInfo.hasFloatInfo || movementInfo.hasUnderwaterInfo)
+    {
+        float waterLevel;
+        bool8 waterFound =
+            CWaterLevel::GetWaterLevel(prtPtr->m_pos.x, prtPtr->m_pos.y, prtPtr->m_pos.z, &waterLevel, true, NULL);
+
+        if (movementInfo.hasFloatInfo && waterFound)
+        {
+            if (prtPtr->m_pos.z < waterLevel)
+            {
+                prtPtr->m_pos.z = waterLevel;
+            }
+        }
+
+        if (movementInfo.hasUnderwaterInfo)
+        {
+            if (!waterFound || prtPtr->m_pos.z > waterLevel)
+            {
+                return true;
+            }
+        }
+    }
+
+    if ((movementInfo.rot[0] > 0.0f || movementInfo.rot[1] > 0.0f) &&
+        (movementInfo.rot[2] > 0.0f || movementInfo.rot[3] > 0.0f))
+    {
+        if (prtPtr->m_randR < 128)
+        {
+            float d = prtPtr->m_randR / 128.0f;
+            float rotSpeed = movementInfo.rot[0] + d * (movementInfo.rot[1] - movementInfo.rot[0]);
+            float rotFrame = deltaTime * rotSpeed * prtPtr->m_multRot / 255.0f;
+            prtPtr->m_currRot += rotFrame;
+        }
+        else
+        {
+            float d = (prtPtr->m_randR - 128.0f) / 128.0f;
+            float rotSpeed = movementInfo.rot[2] + d * (movementInfo.rot[3] - movementInfo.rot[2]);
+            float rotFrame = deltaTime * rotSpeed * prtPtr->m_multRot / 255.0f;
+            prtPtr->m_currRot -= rotFrame;
+        }
+    }
+    else if (movementInfo.rot[0] > 0.0f || movementInfo.rot[1] > 0.0f)
+    {
+        float d = prtPtr->m_randR / 255.0f;
+        float rotSpeed = movementInfo.rot[0] + d * (movementInfo.rot[1] - movementInfo.rot[0]);
+        float rotFrame = deltaTime * rotSpeed * prtPtr->m_multRot / 255.0f;
+        prtPtr->m_currRot += rotFrame;
+    }
+    else if (movementInfo.rot[2] > 0.0f || movementInfo.rot[3] > 0.0f)
+    {
+        float d = prtPtr->m_randR / 255.0f;
+        float rotSpeed = movementInfo.rot[2] + d * (movementInfo.rot[3] - movementInfo.rot[2]);
+        float rotFrame = deltaTime * rotSpeed * prtPtr->m_multRot / 255.0f;
+        prtPtr->m_currRot -= rotFrame;
+    }
+
+    return false;
+}
+
+bool8 FxEmitterBP_c::IsFxInfoPresent(int32 type)
+{
+    for (int32 i = 0; i < m_fxInfoMan.m_numFxInfos; i++)
+    {
+        if (m_fxInfoMan.m_fxInfoPtrs[i]->m_type == type)
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool8 FxEmitterBP_c::FreePrtFromPrim(FxSystem_c *pFxSys)
+{
+    FxEmitterPrt_c *pPrt = (FxEmitterPrt_c *)m_particleList.GetHead();
+
+    while (pPrt)
+    {
+        FxEmitterPrt_c *pPrtNext = (FxEmitterPrt_c *)m_particleList.GetNext(pPrt);
+
+        if (pPrt->m_fxSysPtr == pFxSys)
+        {
+            m_particleList.RemoveItem(pPrt);
+
+            g_fxMan.ReturnParticle(pPrt);
+
+            return true;
+        }
+
+        pPrt = pPrtNext;
+    }
+
+    return false;
+}
+
+bool8 FxEmitter_c::Init(FxPrimBP_c *fxPrimBPPtr, FxSystem_c *fxSysPtr)
+{
+    m_bpPtr = fxPrimBPPtr;
+    m_fxSysPtr = fxSysPtr;
+
+    m_particleCount = 0.0f;
+
+    return true;
+}
+
+void FxEmitter_c::Update(float currTime, float deltaTime)
+{
+    if (m_enabled)
+    {
+        if (!m_fxSysPtr->m_stopParticleCreation)
+        {
+            CreateParticles(currTime, deltaTime);
+        }
+    }
+}
+
+void FxEmitter_c::Reset()
+{
+    m_particleCount = 0.0f;
+}
+
 void FxEmitter_c::AddParticle(RwV3d *pos, RwV3d *vel, float timeSince, FxPrtMult_c *fxMults, float zRot,
                               float brightness, bool8 createLocal)
 {
@@ -1278,13 +1152,141 @@ void FxEmitter_c::CreateParticles(float currTime, float deltaTime)
     g_fxMan.FxRwMatrixDestroy(pWldMat);
 }
 
-void FxEmitter_c::Update(float currTime, float deltaTime)
+FxEmitterPrt_c *FxEmitter_c::CreateParticle(EmissionInfo_t *emissionInfo, RwMatrix *wldMat, RwV3d *velOverride,
+                                            float timeSince, FxPrtMult_c *fxMults, float brightness, bool8 createLocal)
 {
-    if (m_enabled)
+    FxEmitterPrt_c *prtPtr = (FxEmitterPrt_c *)g_fxMan.GetParticle(FX_PRIM_EMITTER);
+
+    if (prtPtr == NULL && m_fxSysPtr->m_mustCreatePrts)
     {
-        if (!m_fxSysPtr->m_stopParticleCreation)
-        {
-            CreateParticles(currTime, deltaTime);
-        }
+        g_fxMan.FreeUpParticle();
+        prtPtr = (FxEmitterPrt_c *)g_fxMan.GetParticle(FX_PRIM_EMITTER);
     }
+
+    if (prtPtr)
+    {
+        prtPtr->m_life =
+            fxMults->m_life * (emissionInfo->life.x + FX_RAND_SIGNED() * emissionInfo->life.y);
+        prtPtr->m_currLife = 0.0f;
+        prtPtr->m_fxSysPtr = m_fxSysPtr;
+        prtPtr->m_multR = fxMults->m_red * 255.0f;
+        prtPtr->m_multG = fxMults->m_green * 255.0f;
+        prtPtr->m_multB = fxMults->m_blue * 255.0f;
+        prtPtr->m_multA = fxMults->m_alpha * 255.0f;
+        prtPtr->m_multSize = fxMults->m_size * 255.0f;
+        prtPtr->m_multRot = fxMults->m_rot * 255.0f;
+        prtPtr->m_localToSystem = createLocal;
+        prtPtr->m_randR = (0.0f + (rand() % 10000) * 0.0001f) * 255.0f;
+        prtPtr->m_randG = (0.0f + (rand() % 10000) * 0.0001f) * 255.0f;
+        prtPtr->m_randB = (0.0f + (rand() % 10000) * 0.0001f) * 255.0f;
+        prtPtr->m_brightness = brightness * 100.0f;
+        prtPtr->m_currRot =
+            emissionInfo->rot[0] + (0.0f + (rand() % 10000) * 0.0001f) * (emissionInfo->rot[1] - emissionInfo->rot[0]);
+        prtPtr->m_zRot = 255;
+
+        if (prtPtr->m_localToSystem)
+        {
+            m_bpPtr->GetRWMatrix(wldMat);
+        }
+
+        float randX, randY, randZ;
+
+        if (fabs(emissionInfo->radius) >= (double)0.001f)
+        {
+            float scale;
+
+            randX = FX_RAND_SIGNED();
+            randY = FX_RAND_SIGNED();
+            randZ = FX_RAND_SIGNED();
+            if (emissionInfo->radius < 0.0f)
+            {
+                scale = 1.0 / sqrt(randX * randX + randY * randY + randZ * randZ);
+            }
+            else
+            {
+                scale = 1.0 / sqrt(randX * randX + randY * randY + randZ * randZ);
+                scale = (0.0f + (rand() % 10000) * 0.0001f) * scale;
+            }
+
+            randX *= scale * emissionInfo->radius;
+            randY *= scale * emissionInfo->radius;
+            randZ *= scale * emissionInfo->radius;
+        }
+        else
+        {
+            randX = emissionInfo->sizeMin.x +
+                    (0.0f + (rand() % 10000) * 0.0001f) * (emissionInfo->sizeMax.x - emissionInfo->sizeMin.x);
+            randY = emissionInfo->sizeMin.y +
+                    (0.0f + (rand() % 10000) * 0.0001f) * (emissionInfo->sizeMax.y - emissionInfo->sizeMin.y);
+            randZ = emissionInfo->sizeMin.z +
+                    (0.0f + (rand() % 10000) * 0.0001f) * (emissionInfo->sizeMax.z - emissionInfo->sizeMin.z);
+        }
+
+        randX += emissionInfo->pos.x;
+        randY += emissionInfo->pos.y;
+        randZ += emissionInfo->pos.z;
+
+        prtPtr->m_pos.x = wldMat->pos.x + randX * wldMat->right.x + randY * wldMat->up.x + randZ * wldMat->at.x;
+        prtPtr->m_pos.y = wldMat->pos.y + randX * wldMat->right.y + randY * wldMat->up.y + randZ * wldMat->at.y;
+        prtPtr->m_pos.z = wldMat->pos.z + randX * wldMat->right.z + randY * wldMat->up.z + randZ * wldMat->at.z;
+
+        if (velOverride)
+        {
+            prtPtr->m_vel = *velOverride;
+        }
+        else
+        {
+            float theta = (0.0f + (rand() % 10000) * 0.0001f) * 6.28318f;
+            float phi =
+                (0.0f + (rand() % 10000) * 0.0001f) *
+                    (emissionInfo->angle.y * (3.14159f / 180.0f) - emissionInfo->angle.x * (3.14159f / 180.0f)) +
+                emissionInfo->angle.x * (3.14159f / 180.0f);
+
+            RwV3d vecLcl;
+            RwV3d vecWld;
+
+            float fSinPhi = CMaths::SinTabel(phi);
+
+            vecLcl.x = fSinPhi * CMaths::CosTabel(theta);
+            vecLcl.y = CMaths::CosTabel(phi);
+            vecLcl.z = fSinPhi * CMaths::SinTabel(theta);
+
+            RwV3d wldEmissionDir;
+            RwV3d lclEmissionDir;
+
+            if (emissionInfo->dir.x > 10.0f)
+            {
+                lclEmissionDir.x = prtPtr->m_pos.x;
+                lclEmissionDir.y = prtPtr->m_pos.y;
+                lclEmissionDir.z = prtPtr->m_pos.z;
+            }
+            else
+            {
+                lclEmissionDir.x = emissionInfo->dir.x;
+                lclEmissionDir.y = emissionInfo->dir.y;
+                lclEmissionDir.z = emissionInfo->dir.z;
+
+                RwV3dNormalize(&lclEmissionDir, &lclEmissionDir);
+            }
+
+            RwV3dTransformVectors(&wldEmissionDir, &lclEmissionDir, 1, wldMat);
+
+            RotateVecIntoVec(&vecWld, &vecLcl, &wldEmissionDir);
+
+            float speed = emissionInfo->speed.x + FX_RAND_SIGNED() * emissionInfo->speed.y;
+            prtPtr->m_vel.x = vecWld.x * speed;
+            prtPtr->m_vel.y = vecWld.y * speed;
+            prtPtr->m_vel.z = vecWld.z * speed;
+        }
+
+        prtPtr->m_vel.x += m_fxSysPtr->m_velAdd.x;
+        prtPtr->m_vel.y += m_fxSysPtr->m_velAdd.y;
+        prtPtr->m_vel.z += m_fxSysPtr->m_velAdd.z;
+
+        ((FxEmitterBP_c *)m_bpPtr)->UpdateParticle(timeSince, prtPtr);
+
+        m_bpPtr->m_particleList.AddItem(prtPtr);
+    }
+
+    return prtPtr;
 }

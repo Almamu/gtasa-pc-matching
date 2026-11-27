@@ -166,6 +166,69 @@ CBugstarInterface::~CBugstarInterface()
 {
 }
 
+// SendMsg and CreateBug in the header's declaration order, after the destructor: SendMsg then waits for SendData, and
+// comes out after ~CBug's and the scalar deleting destructor's copies, as the original's 509190 does (#3751)
+int CBugstarInterface::SendMsg(unsigned int msg_id, void *data, unsigned int data_size)
+{
+    m_socket = m_network->Connect(m_port, m_target_ip);
+    if (m_socket)
+    {
+        SendData(&msg_id, sizeof(msg_id));
+        SendData(data, data_size);
+
+        m_network->Disconnect(m_socket);
+        m_socket = 0;
+    }
+
+    return 0;
+}
+
+void CBugstarInterface::CreateBug(float x, float y, float z, char *grid, char *owner, void *screen,
+                                  unsigned int screen_size)
+{
+    char tmp[64];
+
+    CBug bug;
+
+    bug.SetOwner(owner);
+    bug.SetPlatform(1);
+    bug.SetProduct("SA");
+
+    sprintf(tmp, "%f", x);
+    bug.BeginField("XCoord", "text");
+    bug.BeginCustomFieldData();
+    bug.AddCustomFieldData(tmp, strlen(tmp));
+    bug.EndCustomFieldData();
+    bug.EndField();
+
+    sprintf(tmp, "%f", y);
+    bug.BeginField("YCoord", "text");
+    bug.BeginCustomFieldData();
+    bug.AddCustomFieldData(tmp, strlen(tmp));
+    bug.EndCustomFieldData();
+    bug.EndField();
+
+    sprintf(tmp, "%f", z);
+    bug.BeginField("ZCoord", "text");
+    bug.BeginCustomFieldData();
+    bug.AddCustomFieldData(tmp, strlen(tmp));
+    bug.EndCustomFieldData();
+    bug.EndField();
+
+    bug.BeginField("grid", "text");
+    bug.BeginCustomFieldData();
+    bug.AddCustomFieldData(grid, strlen(grid));
+    bug.EndCustomFieldData();
+    bug.EndField();
+
+    bug.BeginField("ScreenShot", "image");
+    bug.BeginCustomFieldData();
+    bug.AddCustomFieldData(screen, screen_size);
+    bug.EndCustomFieldData();
+    bug.EndField();
+
+    SendMsg(MSG_BUG, bug.GetMessage(), bug.GetMessageSize());
+}
 void CBugstarInterface::Init()
 {
 }
@@ -278,66 +341,4 @@ void CBugstarInterface::ParseParameterLine(char *param)
     }
 
     printf("%s\n", param);
-}
-
-int CBugstarInterface::SendMsg(unsigned int msg_id, void *data, unsigned int data_size)
-{
-    m_socket = m_network->Connect(m_port, m_target_ip);
-    if (m_socket)
-    {
-        SendData(&msg_id, sizeof(msg_id));
-        SendData(data, data_size);
-
-        m_network->Disconnect(m_socket);
-        m_socket = 0;
-    }
-
-    return 0;
-}
-
-void CBugstarInterface::CreateBug(float x, float y, float z, char *grid, char *owner, void *screen,
-                                  unsigned int screen_size)
-{
-    char tmp[64];
-
-    CBug bug;
-
-    bug.SetOwner(owner);
-    bug.SetPlatform(1);
-    bug.SetProduct("SA");
-
-    sprintf(tmp, "%f", x);
-    bug.BeginField("XCoord", "text");
-    bug.BeginCustomFieldData();
-    bug.AddCustomFieldData(tmp, strlen(tmp));
-    bug.EndCustomFieldData();
-    bug.EndField();
-
-    sprintf(tmp, "%f", y);
-    bug.BeginField("YCoord", "text");
-    bug.BeginCustomFieldData();
-    bug.AddCustomFieldData(tmp, strlen(tmp));
-    bug.EndCustomFieldData();
-    bug.EndField();
-
-    sprintf(tmp, "%f", z);
-    bug.BeginField("ZCoord", "text");
-    bug.BeginCustomFieldData();
-    bug.AddCustomFieldData(tmp, strlen(tmp));
-    bug.EndCustomFieldData();
-    bug.EndField();
-
-    bug.BeginField("grid", "text");
-    bug.BeginCustomFieldData();
-    bug.AddCustomFieldData(grid, strlen(grid));
-    bug.EndCustomFieldData();
-    bug.EndField();
-
-    bug.BeginField("ScreenShot", "image");
-    bug.BeginCustomFieldData();
-    bug.AddCustomFieldData(screen, screen_size);
-    bug.EndCustomFieldData();
-    bug.EndField();
-
-    SendMsg(MSG_BUG, bug.GetMessage(), bug.GetMessageSize());
 }

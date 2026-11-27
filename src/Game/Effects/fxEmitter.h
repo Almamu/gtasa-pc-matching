@@ -62,12 +62,11 @@ public:
     bool8 IsFxInfoPresent(int32 type);
 };
 
+// No constructor or destructor declared: libGTASA's DWARF has both implicit (at the class, fxEmitter.h:173), and the
+// original's implicit constructor copy comes at its first user's place, CreateInstance's (4a1920)
 class FxEmitter_c : public FxPrim_c
 {
     float m_particleCount;
-
-public:
-    FxEmitter_c() {}
 
 private:
     virtual bool8 Init(FxPrimBP_c *fxPrimBPPtr, FxSystem_c *fxSysPtr);
