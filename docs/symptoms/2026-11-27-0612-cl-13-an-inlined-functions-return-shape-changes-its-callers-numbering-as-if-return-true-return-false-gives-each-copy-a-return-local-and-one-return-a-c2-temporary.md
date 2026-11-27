@@ -44,3 +44,24 @@ the byte-identical cast). #2739 is closed.
 Before trying this on another numbering tag, list the inlines expanded ahead of the site whose bodies are the unit's
 own (a header inline's body is shared with every unit, and libGTASA's DWARF inline tree checks it): their return
 shape is the lever, and the replay says how many temporaries the site needs.
+
+**Update (2026-11-27, irs, no PR):** the direction depends on what the inline returns, so the paragraph above holds
+for DoControlsApply but not in general. irs measured the flips on the other seven C2 numbering tags with the
+pool-hooked cl 13 (counts are fresh symbols in the caller: c0 early temporaries, c1 locals; zsrv's scratch
+`fm/irs/k/`, with `dwinl.py` listing libGTASA's DWARF inlines of a function):
+
+| flip | per copy | measured |
+|-|-|-|
+| a value-returning if-shaped inline to one `return` of a ternary | c1 -1, c0 +1 to +1.3 | CPool::GetSlot, 20 copies in PlayBackThisFrameInterpolation: c1 107 → 88, c0 1347 → 1372 |
+| a bool single-expression inline to if / `return true` / `return false` | c1 +1, c0 about -5, so the numbers go **down** | HasModelLoaded, 6 copies: c1 +6, c0 -30, one early pool fewer, late temporaries -32 |
+| a reference-returning if-shaped inline (CPlaceable::GetPosition) to a ternary | c1 0 (no return local), c0 +1 | byte-neutral in replay.cpp and Vehicle.cpp |
+
+So a flip moves about one number per copy between the classes, or removes some, and can open or close at most one
+pool per 20 to 30 copies, at the copies' own place. #2739 worked because its budget was 3 to 14 c0 with c1 fixed. None
+of #2881, #2970, #2721, #2740, #2781, #2104 or #2748 has one: FlyingControl's only flippable inline is GetPosition,
+whose ternary opens the missing pool but after the rudder sites (all six copies come after them; 24 bytes at +163
+either way); PrintMap's StretchX/StretchY are libGTASA's form (a lexical block with `new_size` in libGTASA's
+Frontend.cpp:1983 DIE) and every other form changes code; TestSphereTriangle has no if-shaped inline and
+UpdateVirtualChannels expands none; GetSlot's flip goes the wrong way for #2781; #2104 needs c1 +11..+17 and c0 +1,
+and the bool inlines give at most +4 c1 with c0 -12 and change code; #2748's budget is first-reference order, which no
+flippable inline touches. Each issue has irs's outcome (#2881 7211504650 to #2748 7211506330).
