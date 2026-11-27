@@ -11,7 +11,6 @@
 #include "../Collision/StoredCollPoly.h"
 #include "../Core/Physical.h"
 #include "../Maths/Vector2D.h"
-#include "PedIK.h"
 #include "../Weapons/Weapon.h"
 #include "PedIK.h"
 #include "PedType.h"

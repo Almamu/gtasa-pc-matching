@@ -1,5 +1,4 @@
 #include <string.h>
-#include "garages.h"
 #include "gamelogic.h"
 #include "../Collision/ColModel.h"
 #include "../Core/Camera.h"
@@ -12,7 +11,6 @@
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Maths/Maths.h"
-#include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../FrontEnd/hud.h"
@@ -34,6 +32,8 @@
 #include "../Text/text.h"
 #include "../skeleton/skeleton.h"
 #include "../Vehicles/Automobile.h"
+#include "garages.h"
+#include "../ModelInfo/AtomicModelInfo.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Bmx.h"
 #include "../Vehicles/Boat.h"

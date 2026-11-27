@@ -1,11 +1,12 @@
-#include <new>
+#include "../Objects/Object.h"
 // ahead of Vehicle.h, which brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
 // (c1cc5c)
+#include "VehicleAnimGroupData.h"
+#include <new>
 #include "../Core/Camera.h"
 #include "Vehicle.h"
 #include "Automobile.h"
 #include "Heli.h"
-#include "Trailer.h"
 #include "../Control/carctrl.h"
 #include "../Control/darkel.h"
 #include "../Control/gamelogic.h"
@@ -70,14 +71,12 @@
 #include "../Control/replay.h"
 #include "../FrontEnd/Radar.h"
 #include "../Core/ropes.h"
-#include "../Objects/Object.h"
 #include "../Renderer/Coronas.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Event/Events.h"
 #include "../Task/TaskCar.h"
 #include "../Peds/copped.h"
 #include "../Animation/RpAnimBlend.h"
-#include "VehicleAnimGroupData.h"
 #include "../Core/Crime.h"
 #include "../Core/localisation.h"
 #include "../ModelInfo/PedModelInfo.h"
@@ -90,6 +89,7 @@
 #include "Bike.h"
 #include "../Renderer/skidmarks.h"
 #include "../Core/TimeCycle.h"
+#include "Trailer.h"
 
 // The file's own .rdata (871d88-871e30): its constants in the order the original defines them, after the header
 // constants (MAX_HORIZ_MOUSE_ACCEL, HEADER_CONST_3_6, HEADER_CONST_50). cl writes them in definition order; that

@@ -71,3 +71,13 @@ TaskCar the Clone and `??_G` copies are held copies interleaved with held own fu
 seven Clones, two `??_E`, then FleePoint's CreateFirstSubTask 65d100 and CreateNextSubTask 65d150, then five more
 `??_E`; ours has the two own functions ahead of the Clones). That needs a model of the pass-2 queue order, not yet
 made. Kit: zsrv's scratch `fm/cp4/kit/` (cc13.sh, prio.py, prioplace.py).
+
+**Update (2026-11-27, lp1, aud108, aud105):** the pass-2 queue model is made: each later pass walks the held items in
+definition order, a held Clone at its body's place and a `??_G`/`??_E` at its anchor's place, and #4252 used it on
+seven Task units
+([11-27-1301](2026-11-27-1301-cl-13s-later-passes-walk-held-items-in-definition-order-so-a-later-passs-clone-run-gives-the-headers-class-order-and-a-held-g-gives-its-constructors-place.md)).
+aud105's audit of #4244 (#3750 7216609346) refines v13: when the class's virtual destructor is in the class, the
+out-of-class virtual comes after `??_G` and `??1`, not ahead of `??_G` (test a4; carctrl.obj's original has
+CEventAcquaintancePedHate's GetEventPriority right after its `??_G`). #4251 then moved the six bodies #4244 kept in
+class, paid by pay4
+([11-27-1301](2026-11-27-1301-pay-a-count-window-by-giving-back-an-earlier-prs-payment-declarations-first-price-with-il-dump-and-measure-the-room-the-trade-spends.md)).

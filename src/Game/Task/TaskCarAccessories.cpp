@@ -1,3 +1,4 @@
+#include "../Vehicles/VehicleAnimGroupData.h"
 #include "../Peds/PedGroup.h"
 #include "TaskCarAccessories.h"
 #include "TaskCarUtils.h"
@@ -45,7 +46,6 @@
 #include "../Vehicles/DamageMgr.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
-#include "../Vehicles/VehicleAnimGroupData.h"
 #include "../Core/ModelIds.h"
 
 bool SayJacked(CPed *pJackee, CVehicle *pVehicle, uint32 StartTimeDelay);
