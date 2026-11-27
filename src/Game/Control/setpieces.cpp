@@ -43,89 +43,20 @@ void CSetPieces::AddOne(UInt8 Type, CVector2D ActivationAreaMin, CVector2D Activ
     }
 }
 
-CCopPed *CSetPiece::TryToGenerateCopPed(CVector2D Coors)
+// libGTASA's definition order (its setpieces.cpp:103, 171, 488, 547): each Update waits for the later function it calls,
+// and TryToGenerateCopPed comes out first, ahead of setpieces.h's GetGenerationCoors1 to GetHelperPoint2 copies, as the
+// original's do (499690, 4997a0-499860) (#3751)
+void CSetPieces::Update()
 {
-    CVector PlaceCoors;
-    CColPoint TestColPoint;
-    CEntity *TestEntity;
-    CCopPed *pCopPed;
+    Int32 Batch;
+    Int32 C;
 
-    // libGTASA's row 554 stores x and y at column 15 and z (1000.0f) at 63: the `=` columns of these three
-    // statements on one line (an r15c splice gives the same rows). Android's `PlaceCoors = CVector(...);` gives one
-    // column (16); TryToGenerateCopCar's line 503 has the same 15 and 63.
-    PlaceCoors.x = Coors.x; PlaceCoors.y = Coors.y; PlaceCoors.z = 1000.0f;
-    if (CWorld::ProcessVerticalLine(PlaceCoors, -1000.0f, TestColPoint, TestEntity, true, false, false, false, true,
-                                    false, NULL))
+    Batch = CTimer::m_FrameCounter % 8;
+
+    for (C = Batch * NumSetPieces / 8; C < (Batch + 1) * NumSetPieces / 8; C++)
     {
-        PlaceCoors.z = TestColPoint.GetPosition().z + 0.9f;
+        aSetPieces[C].Update();
     }
-
-    Int16 Num;
-    CWorld::FindObjectsKindaColliding(PlaceCoors, 0.6f, false, &Num, 16, NULL, false, true, true, false, false);
-    if (Num == 0)
-    {
-        pCopPed = new CCopPed(COPTYPE_NORMAL);
-        pCopPed->GetMatrix().tx = PlaceCoors.x;
-        pCopPed->GetMatrix().ty = PlaceCoors.y;
-        pCopPed->GetMatrix().tz = PlaceCoors.z;
-        CWorld::Add(pCopPed);
-        return pCopPed;
-    }
-
-    return NULL;
-}
-
-CAutomobile *CSetPiece::TryToGenerateCopCar(CVector2D Coors, CVector2D DirectionPoint)
-{
-    CVector PlaceCoors, Front;
-    CColPoint TestColPoint;
-    CEntity *TestEntity;
-    CAutomobile *pCar;
-
-    // The declarations are libGTASA's (PlaceCoors and Front on 490, pCar on 493): 501's `new` at column 9 is
-    // `pCar = new`, and 503 is TryToGenerateCopPed's 554 again (columns 15 and 63)
-    Int32 MI = CStreaming::GetDefaultCopCarModel(true);
-
-    if (MI < 0)
-        return NULL;
-
-    pCar = new CAutomobile(MI, RANDOM_VEHICLE, true);
-
-    PlaceCoors.x = Coors.x; PlaceCoors.y = Coors.y; PlaceCoors.z = 1000.0f;
-    if (CWorld::ProcessVerticalLine(PlaceCoors, -1000.0f, TestColPoint, TestEntity, true, false, false, false, true,
-                                    false, NULL))
-    {
-        PlaceCoors.z = TestColPoint.GetPosition().z + pCar->GetHeightAboveRoad();
-    }
-
-    Front = CVector(DirectionPoint.x - Coors.x, DirectionPoint.y - Coors.y, 0.0f);
-    Front.Normalise();
-
-    pCar->GetMatrix().xy = Front.x;
-    pCar->GetMatrix().yy = Front.y;
-    pCar->GetMatrix().zy = 0.0f;
-    pCar->GetMatrix().xx = Front.y;
-    pCar->GetMatrix().yx = -Front.x;
-    pCar->GetMatrix().zx = 0.0f;
-    pCar->GetMatrix().xz = 0.0f;
-    pCar->GetMatrix().yz = 0.0f;
-    pCar->GetMatrix().zz = 1.0f;
-    pCar->GetMatrix().tx = PlaceCoors.x;
-    pCar->GetMatrix().ty = PlaceCoors.y;
-    pCar->GetMatrix().tz = PlaceCoors.z;
-
-    Int16 Num;
-    CWorld::FindObjectsKindaColliding(PlaceCoors, pCar->GetBoundRadius(), false, &Num, 16, NULL, false, true, true,
-                                      false, false);
-    if (Num == 0)
-    {
-        pCar->ChangeLawEnforcerState(true);
-        CWorld::Add(pCar);
-        return pCar;
-    }
-
-    delete pCar;
-    return NULL;
 }
 
 void CSetPiece::Update()
@@ -407,15 +338,87 @@ void CSetPiece::Update()
     }
 }
 
-void CSetPieces::Update()
+CAutomobile *CSetPiece::TryToGenerateCopCar(CVector2D Coors, CVector2D DirectionPoint)
 {
-    Int32 Batch;
-    Int32 C;
+    CVector PlaceCoors, Front;
+    CColPoint TestColPoint;
+    CEntity *TestEntity;
+    CAutomobile *pCar;
 
-    Batch = CTimer::m_FrameCounter % 8;
+    // The declarations are libGTASA's (PlaceCoors and Front on 490, pCar on 493): 501's `new` at column 9 is
+    // `pCar = new`, and 503 is TryToGenerateCopPed's 554 again (columns 15 and 63)
+    Int32 MI = CStreaming::GetDefaultCopCarModel(true);
 
-    for (C = Batch * NumSetPieces / 8; C < (Batch + 1) * NumSetPieces / 8; C++)
+    if (MI < 0)
+        return NULL;
+
+    pCar = new CAutomobile(MI, RANDOM_VEHICLE, true);
+
+    PlaceCoors.x = Coors.x; PlaceCoors.y = Coors.y; PlaceCoors.z = 1000.0f;
+    if (CWorld::ProcessVerticalLine(PlaceCoors, -1000.0f, TestColPoint, TestEntity, true, false, false, false, true,
+                                    false, NULL))
     {
-        aSetPieces[C].Update();
+        PlaceCoors.z = TestColPoint.GetPosition().z + pCar->GetHeightAboveRoad();
     }
+
+    Front = CVector(DirectionPoint.x - Coors.x, DirectionPoint.y - Coors.y, 0.0f);
+    Front.Normalise();
+
+    pCar->GetMatrix().xy = Front.x;
+    pCar->GetMatrix().yy = Front.y;
+    pCar->GetMatrix().zy = 0.0f;
+    pCar->GetMatrix().xx = Front.y;
+    pCar->GetMatrix().yx = -Front.x;
+    pCar->GetMatrix().zx = 0.0f;
+    pCar->GetMatrix().xz = 0.0f;
+    pCar->GetMatrix().yz = 0.0f;
+    pCar->GetMatrix().zz = 1.0f;
+    pCar->GetMatrix().tx = PlaceCoors.x;
+    pCar->GetMatrix().ty = PlaceCoors.y;
+    pCar->GetMatrix().tz = PlaceCoors.z;
+
+    Int16 Num;
+    CWorld::FindObjectsKindaColliding(PlaceCoors, pCar->GetBoundRadius(), false, &Num, 16, NULL, false, true, true,
+                                      false, false);
+    if (Num == 0)
+    {
+        pCar->ChangeLawEnforcerState(true);
+        CWorld::Add(pCar);
+        return pCar;
+    }
+
+    delete pCar;
+    return NULL;
+}
+
+CCopPed *CSetPiece::TryToGenerateCopPed(CVector2D Coors)
+{
+    CVector PlaceCoors;
+    CColPoint TestColPoint;
+    CEntity *TestEntity;
+    CCopPed *pCopPed;
+
+    // libGTASA's row 554 stores x and y at column 15 and z (1000.0f) at 63: the `=` columns of these three
+    // statements on one line (an r15c splice gives the same rows). Android's `PlaceCoors = CVector(...);` gives one
+    // column (16); TryToGenerateCopCar's line 503 has the same 15 and 63.
+    PlaceCoors.x = Coors.x; PlaceCoors.y = Coors.y; PlaceCoors.z = 1000.0f;
+    if (CWorld::ProcessVerticalLine(PlaceCoors, -1000.0f, TestColPoint, TestEntity, true, false, false, false, true,
+                                    false, NULL))
+    {
+        PlaceCoors.z = TestColPoint.GetPosition().z + 0.9f;
+    }
+
+    Int16 Num;
+    CWorld::FindObjectsKindaColliding(PlaceCoors, 0.6f, false, &Num, 16, NULL, false, true, true, false, false);
+    if (Num == 0)
+    {
+        pCopPed = new CCopPed(COPTYPE_NORMAL);
+        pCopPed->GetMatrix().tx = PlaceCoors.x;
+        pCopPed->GetMatrix().ty = PlaceCoors.y;
+        pCopPed->GetMatrix().tz = PlaceCoors.z;
+        CWorld::Add(pCopPed);
+        return pCopPed;
+    }
+
+    return NULL;
 }
