@@ -1137,7 +1137,7 @@ def compare():
             continue
         equal = sum(x == y for x, y in zip(a, b))
         print(f"  {name} {address:x}+{size:x}: {equal / size:.2%} of the bytes equal")
-    contributions, theirs, _ = reference_map()
+    contributions, theirs, their_names = reference_map()
     line = re.compile(r"^ (000[0-9a-f]):([0-9a-f]{8})\s+(\S+)\s+([0-9a-f]{8}) f? ?i? *(\S+)$")
     # where LINK's .text proper ends (its funclets, .text$x, come after it), from its map's section list
     text = re.compile(r"^ 0001:([0-9a-f]{8}) ([0-9a-f]{8})H \.text\s")
@@ -1176,6 +1176,30 @@ def compare():
             if ":" in obj and number == "0001" and address < text_end and not obj.lower().endswith(".dll"):
                 # an import library's .dll member is the import tables LINK writes itself, not a member's code
                 members.append((address,) + origin.get((archive.lower(), member.lower()), (archive.upper(), member.lower())))
+    # a name the reference link has only as another's (dat, #3736) says nothing of its object's layout: an absolute
+    # symbol in a section's object (LIBCMT's __fltused, at 0 there), a name its map gives another object's copy in
+    # another output section (RenderWare's VC6 string literals in .data, which config/aliases/ give the names of
+    # LIBCMT's and D3DX9's in .rdata), and one at an address where LINK lays out that name, or another the reference
+    # has there, of another object or symbol: a name LINK's map has twice and the reference once (the statics
+    # SetCompAlphaCB, LIBCMT's _fix_grouping) or a label of the reference's on another's name (IDA's __wctype on
+    # LIBCMT's __ctype)
+    outputs = [(a, a + max(s, r)) for _, a, s, r, _ in old_sections]
+    output_of = lambda address: next((i for i, (a, b) in enumerate(outputs) if a <= address < b), None)
+    # the names LINK lays out at each address
+    placed_at = collections.defaultdict(set)
+    for found in per.values():
+        for a, b, name in found:
+            if a == b:
+                placed_at[a].update((name, name[1:]) if name.startswith("_") else (name,))
+    for key, found in list(per.items()):
+        if key[1] == "0000":
+            continue
+        found[:] = [(a, b, name) for a, b, name in found
+                    if output_of(b) is not None and output_of(a) == output_of(b)
+                    and (a == b or not placed_at[b] & set(their_names.get(b, ())))]
+        if not found:
+            del per[key]
+
     def laid_out(found):
         found = sorted(found)
         return all(a - found[0][0] == b - found[0][1] for a, b, _ in found)
