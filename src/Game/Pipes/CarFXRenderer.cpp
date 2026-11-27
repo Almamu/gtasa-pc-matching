@@ -1,7 +1,10 @@
 #include "CarFXRenderer.h"
+// Ahead of the others: the original's CVehicleModelInfo::GetDirtMaterial copy (5d5a90) comes ahead of the precompiled
+// CCustomCarEnvMapPipeline::SetEnvMapLightingMult and GetEnvMapLightingMult (5d5aa0/5d5ab0), so the unit's own text
+// ahead of it was shorter than those copies' offset in the precompiled header
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "MBR/CustomCarEnvMapPipeline.h"
 #include "../Clothes/ClothesBuilder.h"
-#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Renderer/clouds.h"
 #include "../RwStuff/PipelinePlugin.h"
 #include "../RwStuff/TxdStore.h"

@@ -25,12 +25,15 @@
 #include "../Control/stuntjump.h"
 #include "../Effects/fxManager.h"
 #include "../FrontEnd/loadingscreen.h"
+// The model info headers in the order of the original's copies: CAtomicModelInfo's setters (5b32f0-5b3410), CTimeInfo's
+// (5b3430/5b3440), CClumpModelInfo's (5b3450/5b3470), CVehicleModelInfo's (5b3490-5b3570), then CPedModelInfo's
+// (5b3580-5b3640)
 #include "../ModelInfo/AtomicModelInfo.h"
+#include "../ModelInfo/TimeModelInfo.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../ModelInfo/PedModelInfo.h"
-#include "../ModelInfo/TimeModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
+#include "../ModelInfo/PedModelInfo.h"
 #include "../ModelInfo/WeaponModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Objects/ObjectData.h"
