@@ -18,9 +18,10 @@ picture, or report what the bounds say.
   4633d0, which was the free stub ScriptReturnZero. `~CAEPedWeaponAudioEntity() {}` gives Ped.h's readers the IL that
   GetDebugTimer's `.pch` shift takes from them. The payment is Streaming.h's SetNext and SetPrev declarations, which PC
   has no function for.
-  - On main 839ed275d: copies out of order **619 → 610**, own functions out of place 18 = 18.
-  - The LINK 7 image is **worse by about 350 bytes**: 308,435 → 308,788 differ (compact), 304,745 → 305,097
-    (patched), and `.text` in place 0x3ec596 → 0x3ec479. Script.obj's and Ped.obj's new copies now sit at their
+  - On main b4e3f4b52: copies out of order **596 → 587**, own functions out of place 18 = 18. On 839ed275d it was
+    619 → 610.
+  - The LINK 7 image is **worse by about 360 bytes**: 287,855 → 288,217 differ (compact), 284,165 → 284,526
+    (patched), and `.text` in place 0x3f1342 → 0x3f1225. On 839ed275d it was 308,435 → 308,788 and 304,745 → 305,097. Script.obj's and Ped.obj's new copies now sit at their
     original names' places. But the regions around them are out of order, so their neighbours moved by 0x10. Collision's
     and AERadioTrackManager's precompiled copies come 0x56 later against their units' records, and their bounds wanted
     them earlier.
@@ -82,4 +83,6 @@ picture, or report what the bounds say.
 - Scratch: scratchpad/pch7/, backed up to ~/.cache/gtasa-maintainer/pch7/ (`fit.py`, `fit2.py`, `unitfit.py`,
   `cmpseq.py`, `gaps.py`, `missing.py`, `measure.sh`, `gates.sh`, the measure logs and bounds files).
 
-Gates (on 839ed275d + this): see the PR.
+Gates (on b4e3f4b52 + this): build.py `matches` (original 23343eaae1b8ec10, patched as config), `try-func.py --all`
+0 failed, `--nonmatching --link-only` built, check-relocation 0 bytes with no pointer, `link7.py --nonmatching --check`
+0, `gen-ide.py --check` 0, `check-build-tools.py` 0 problems.
