@@ -90,8 +90,8 @@ public:
 #include "../Core/Wanted.h"
 #include "../Clothes/clothes.h"
 
-// 0x84 bytes (CPlayerPed::Save writes it with that size): Android's without the wanted multiplier. PC has no copy of
-// Construct or Extract: both are inline in CPlayerPed's Save and Load
+// 0x84 bytes (CPlayerPed::Save writes it with that size): Android's without the wanted multiplier. Construct and Extract
+// are inline in CPlayerPed's Save and Load, defined in savegame_overlay.cpp at libGTASA's places (:756/:765)
 class CPlayerPedDataSaveStructure
 {
 public:
@@ -100,18 +100,6 @@ public:
     CPedClothesDesc m_Clothes;  // 0x08
     int8 m_nChosenWeapon;  // 0x80
 
-    void Construct(CPlayerPedData *pPlayerPedData)
-    {
-        m_nWantedLevel = pPlayerPedData->m_Wanted->m_nWantedLevel;
-        m_WantedLevel = pPlayerPedData->m_Wanted->m_WantedLevel;
-        m_Clothes = *pPlayerPedData->m_pClothes;
-        m_nChosenWeapon = pPlayerPedData->m_nChosenWeapon;
-    }
-    void Extract(CPlayerPedData *pPlayerPedData)
-    {
-        pPlayerPedData->m_Wanted->m_nWantedLevel = m_nWantedLevel;
-        pPlayerPedData->m_Wanted->m_WantedLevel = (eWantedLevel)m_WantedLevel;
-        *pPlayerPedData->m_pClothes = m_Clothes;
-        pPlayerPedData->m_nChosenWeapon = m_nChosenWeapon;
-    }
+    void Construct(CPlayerPedData *pPlayerPedData);
+    void Extract(CPlayerPedData *pPlayerPedData);
 };

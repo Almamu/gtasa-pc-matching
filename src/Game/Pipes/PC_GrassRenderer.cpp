@@ -37,6 +37,32 @@ void CGrassRenderer::SetCurrentScanCode(uint16 currScanCode)
     m_currScanCode = currScanCode;
 }
 
+void CGrassRenderer::AddTriPlant(PPTriPlant *pSrcPlant, uint32 ePlantModelSet)
+{
+    PPTriPlantBuffer.ChangeCurrentPlantModelsSet(ePlantModelSet);
+
+    PPTriPlant *pDstPlant = PPTriPlantBuffer.GetPPTriPlantPtr(1);
+
+    *pDstPlant = *pSrcPlant;
+
+    PPTriPlantBuffer.IncreaseBufferIndex(ePlantModelSet, 1);
+}
+
+void CGrassRenderer::FlushTriPlantBuffer()
+{
+    PPTriPlantBuffer.Flush();
+}
+
+bool8 CGrassRenderer::SetPlantModelsTab(uint32 index, RpAtomic **plantModels)
+{
+    return PPTriPlantBuffer.SetPlantModelsTab(index, plantModels);
+}
+
+RpAtomic **CGrassRenderer::GetPlantModelsTab(uint32 index)
+{
+    return PPTriPlantBuffer.GetPlantModelsTab(index);
+}
+
 void CGrassRenderer::SetGlobalCameraPos(const CVector &camPos)
 {
     m_vecCameraPos = camPos;
@@ -75,34 +101,6 @@ static void SetMaterialColourAndTexture(RpAtomic *pAtomic, RwRGBA color, RwTextu
     _pPlantTexture = pTexture;
 
     RpGeometryForAllMaterials(pGeom, setMatColourAndTextureCB, &color);
-}
-
-bool8 CPPTriPlantBuffer::SetPlantModelsTab(uint32 index, RpAtomic **pPlantModels)
-{
-    if (index >= 4)
-        return false;
-
-    m_pPlantModelsTab[index] = pPlantModels;
-    return true;
-}
-
-RpAtomic **CPPTriPlantBuffer::GetPlantModelsTab(uint32 index)
-{
-    if (index >= 4)
-        return NULL;
-
-    RpAtomic **plantModels = m_pPlantModelsTab[index];
-    return plantModels;
-}
-
-bool8 CGrassRenderer::SetPlantModelsTab(uint32 index, RpAtomic **plantModels)
-{
-    return PPTriPlantBuffer.SetPlantModelsTab(index, plantModels);
-}
-
-RpAtomic **CGrassRenderer::GetPlantModelsTab(uint32 index)
-{
-    return PPTriPlantBuffer.GetPlantModelsTab(index);
 }
 
 // Android's body. The alpha is an if/else, as libGTASA's rows have it (the test at 291, the fade at 297; Android stores
@@ -228,6 +226,18 @@ RwBool CGrassRenderer::DrawTriPlants(PPTriPlant *triPlants, RwInt32 numTriPlants
     return TRUE;
 }
 
+inline CPPTriPlantBuffer::CPPTriPlantBuffer()
+{
+    m_currentIndex = 0;
+    SetPlantModelsSet(PPPLANTBUF_MODEL_SET0);
+    for (int32 i = 0; i < 4; i++)
+        m_pPlantModelsTab[i] = NULL;
+}
+
+inline CPPTriPlantBuffer::~CPPTriPlantBuffer()
+{
+}
+
 void CPPTriPlantBuffer::Flush()
 {
     if (m_currentIndex > 0)
@@ -289,18 +299,20 @@ void CPPTriPlantBuffer::IncreaseBufferIndex(int32 pipeMode, int32 amount)
         Flush();
 }
 
-void CGrassRenderer::AddTriPlant(PPTriPlant *pSrcPlant, uint32 ePlantModelSet)
+bool8 CPPTriPlantBuffer::SetPlantModelsTab(uint32 index, RpAtomic **pPlantModels)
 {
-    PPTriPlantBuffer.ChangeCurrentPlantModelsSet(ePlantModelSet);
+    if (index >= 4)
+        return false;
 
-    PPTriPlant *pDstPlant = PPTriPlantBuffer.GetPPTriPlantPtr(1);
-
-    *pDstPlant = *pSrcPlant;
-
-    PPTriPlantBuffer.IncreaseBufferIndex(ePlantModelSet, 1);
+    m_pPlantModelsTab[index] = pPlantModels;
+    return true;
 }
 
-void CGrassRenderer::FlushTriPlantBuffer()
+RpAtomic **CPPTriPlantBuffer::GetPlantModelsTab(uint32 index)
 {
-    PPTriPlantBuffer.Flush();
+    if (index >= 4)
+        return NULL;
+
+    RpAtomic **plantModels = m_pPlantModelsTab[index];
+    return plantModels;
 }
