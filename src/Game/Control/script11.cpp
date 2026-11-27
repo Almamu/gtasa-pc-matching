@@ -1,7 +1,6 @@
 #include "../Objects/CutsceneObject.h"
 #include <new>
 #include <string.h>
-#include "script.h"
 #include "commands.h"
 #include "carai.h"
 #include "carctrl.h"
@@ -14,6 +13,7 @@
 #include "shopping.h"
 #include "stuntjump.h"
 #include "../Animation/AnimBlendAssociation.h"
+#include "script.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Clothes/clothes.h"
 #include "../Core/Camera.h"
