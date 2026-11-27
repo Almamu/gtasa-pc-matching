@@ -175,8 +175,12 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);
     virtual CTask *CreateFirstSubTask(CPed *pPed);
     virtual CTask *ControlSubTask(CPed *pPed);
-    void SetEntitySeekPosCalculator(const T &seekPosCalculator) { m_entitySeekPosCalculator = seekPosCalculator; }
+    // The accessors in libGTASA's DWARF order (TaskSeekEntity.h:208-238). cl 13 writes a class template's members out
+    // in declaration order, and TaskGangs.cpp's copies (661d70-661db0) run GetEntitySeekPosCalculator,
+    // SetTrackingEntity, SetMaximumMoveState, SetGoToPointDistance (#3750)
     CEntity *GetSeekEntity() const { return m_pEntity; }
+    void SetEntitySeekPosCalculator(const T &seekPosCalculator) { m_entitySeekPosCalculator = seekPosCalculator; }
+    T *GetEntitySeekPosCalculator() { return &m_entitySeekPosCalculator; }
     void SetTargetRadius(const float fTargetRadius)
     {
         if (fTargetRadius != m_fTargetRadius)
@@ -187,11 +191,10 @@ public:
     }
     void SetMoveState(const int iMoveState) { m_iMoveState = iMoveState; }
     bool AchievedSeekEntity() const { return m_bAchievedSeekEntity; }
-    void SetMaximumMoveState(int m) { m_iMoveState = m; }
-    void SetTrackingEntity(bool8 bTrackingEntity) { m_bTrackingEntity = bTrackingEntity; }
-    void SetGoToPointDistance(float fDistance) { m_fGoToPointDistance = fDistance; }
-    T *GetEntitySeekPosCalculator() { return &m_entitySeekPosCalculator; }
     float GetSlowDownDistance() const { return m_fSlowDownDistance; }
+    void SetTrackingEntity(bool8 bTrackingEntity) { m_bTrackingEntity = bTrackingEntity; }
+    void SetMaximumMoveState(int m) { m_iMoveState = m; }
+    void SetGoToPointDistance(float fDistance) { m_fGoToPointDistance = fDistance; }
 protected:
     CEntity *m_pEntity;
     int m_iMaxSeekTime;
