@@ -26,3 +26,9 @@ from 87% to 24%. Or a log says the base was already low. #4190 fixed Ped.obj's p
   An earlier case with `.data` is [11-25-0016](2026-11-25-0016-score-a-units-function-local-statics-against-config-datas-original-addresses-as-mains-own-can-be-out-of-order-and-link7s-data-bytes-in-place-can-fall-while-the-order-improves.md).
 
 Kit: `fm/aud81/kit` (span.py, around.py, closure.py, where.py, base.sh).
+
+**Update (aud96, 2026-11-27):** being translation-invariant, the laid-out count can't see an input the original
+lacks. #4221's empty-inline DebugLine3D put a 16-byte copy ahead of CPathFind::Init, and LINK's code section stayed at
+716 of 883 objects laid out as the original's while its objects at the original's address went from 716 to 431 and
+`.text` bytes in place from 89.82% to 19.75%. Read all three
+([11-27-0612](2026-11-27-0612-a-called-empty-inline-is-never-byte-neutral-in-cl-13-as-it-leaves-a-copy-the-original-may-lack-so-gate-inline-changes-on-link7s-text-bytes-and-objects-at-address.md)).

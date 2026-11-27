@@ -94,10 +94,10 @@ bool CRopes::IsCarriedByRope(CPhysical *pPhysical)
     return false;
 }
 
-// The player works a crane's rope only while he controls that crane; the winches always respond. One return of a
-// bool: cl 13 types `||` as int, so without `? true : false` this out-of-line copy returns in eax. Update's inlined
-// copies need this form (rd3, 2026-11-27, #2739): with if/return true/return false the inline gets a return local,
-// and the crane test's local is what numbers Update's DotPr site the original's way (see the note before Update)
+// Not libGTASA's form: its DWARF (DoControlsApply at 474) lists only `this`, and its rows (476-479) are the if/return
+// true/return false form with no local. The crane-test local and `? true : false` are a readable form for Update's
+// inlined copies: with one return the inline gives Update a C2 temporary, not a return local, which DotPr's site needs
+// (rd3 #4226, #2739; aud100 7210954473; the note before Update). cl 13 types `||` as int: without `?:`, eax out of line
 bool CRope::DoControlsApply()
 {
     bool bCraneControlled = (RopeType == ROPETYPE_CRANEDOCKS && CRopes::PlayerControlsCrane == CONTROL_DOCKCRANE) ||

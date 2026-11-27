@@ -43,9 +43,9 @@
 #include <windows.h>
 #include <initguid.h>
 #include "../../../deps/dx90bsdk/sdk/Include/dsound.h"
-// GUID_NULL (859150), which dsound.h's DS3DALG_DEFAULT is and the audio files read: the 16 zeros ahead of dsound.h's
-// GUIDs, so defined after them. No header of the DirectX 9.0b SDK, the Platform SDK or the WMF SDK defines it as data
-// (CGuid.h only declares it, and Uuid.lib's copy would be among the libraries' data), so it's written out
+// GUID_NULL (859150, dsound.h's DS3DALG_DEFAULT): the 16 zeros ahead of dsound.h's GUIDs, so after them. No DirectX
+// 9.0b, Platform or WMF SDK header defines it as data (CGuid.h only declares it extern, ks.h has it only as a
+// DEFINE_GUIDSTRUCT; Uuid.lib's copy would be with the libraries' data). Written out, spelling unknown (aud98, #2746)
 DEFINE_GUID(GUID_NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 
 #include "../Renderer/font.h"

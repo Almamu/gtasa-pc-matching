@@ -687,8 +687,8 @@ void _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, 
    loops, ext, the w copy, src before dst) as class O on #3296 (2026-11-20); the goto to the join, w's dead initialiser,
    the skip path's copied test and the DXT1 scan's copied test are gone. The DXT1 scan is the plain width and height
    tests: VC6 colours raster into esi only if its priority beats the read path's two size webs (160 each), and the plain
-   scan gives it 128. Each arm of the alpha and format tests at the end returns the raster itself (dx2, 2026-11-27): VC6
-   merges the six returns back into one epilogue after colouring, so the code is the same, and the six uses raise
+   scan gives it 128. Each final alpha and format arm returns the raster (dx2, 2026-11-27): VC6 copies the epilogue into
+   each arm either way (rets at 81ff05-81ffcf), so a return per arm is what it runs; the returns only add uses, raising
    raster's priority to 174. Until then the scan's `raster->height < 4` test was copied into the width arm, with its
    bodies reached through labels (tagged #3039; #3023's rlab, #3012's label form; raster 202). From #3023 (rlab):
    RwRasterUnlock written at the end of both block loops, which VC6 cross-jumps back into one; an `ext` pointer for the
