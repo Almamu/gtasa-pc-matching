@@ -855,29 +855,6 @@ bool CTaskComplexUseSwatRope::MakeAbortable(CPed *pPed, const int iPriority, con
     return false;
 }
 
-CTask *CTaskComplexUseSwatRope::CreateSubTask(const int iSubTaskType, CPed *pPed) const
-{
-    CTask *pSubTask = NULL;
-    switch (iSubTaskType)
-    {
-    case CTaskTypes::TASK_SIMPLE_ABSEIL:
-        pSubTask = new CTaskSimpleAbseil();
-        break;
-    case CTaskTypes::TASK_SIMPLE_PAUSE:
-        pSubTask = new CTaskSimplePause(100000);
-        break;
-    case CTaskTypes::TASK_NONE:
-        pSubTask = new CTaskSimpleNone();
-        break;
-    case CTaskTypes::TASK_FINISHED:
-        pPed->SetUsesCollision(true);
-        pPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
-        pSubTask = NULL;
-        break;
-    }
-    return pSubTask;
-}
-
 CTask *CTaskComplexUseSwatRope::CreateNextSubTask(CPed *pPed)
 {
     CTask *pNextSubTask = NULL;
@@ -951,6 +928,32 @@ CTask *CTaskComplexUseSwatRope::ControlSubTask(CPed *pPed)
     }
     }
     return pReturnTask;
+}
+
+// after ControlSubTask, where libGTASA defines it (:1569): CreateNextSubTask and CreateFirstSubTask call it, so they
+// wait, and come out after the class's ??_G (65a3c0) as in the original, while this comes out in the first pass
+// (659620)
+CTask *CTaskComplexUseSwatRope::CreateSubTask(const int iSubTaskType, CPed *pPed) const
+{
+    CTask *pSubTask = NULL;
+    switch (iSubTaskType)
+    {
+    case CTaskTypes::TASK_SIMPLE_ABSEIL:
+        pSubTask = new CTaskSimpleAbseil();
+        break;
+    case CTaskTypes::TASK_SIMPLE_PAUSE:
+        pSubTask = new CTaskSimplePause(100000);
+        break;
+    case CTaskTypes::TASK_NONE:
+        pSubTask = new CTaskSimpleNone();
+        break;
+    case CTaskTypes::TASK_FINISHED:
+        pPed->SetUsesCollision(true);
+        pPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
+        pSubTask = NULL;
+        break;
+    }
+    return pSubTask;
 }
 
 // CTaskComplexUseWaterCannon

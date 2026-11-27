@@ -2506,8 +2506,10 @@ RwObject *SetAtomicVisibilityCB(RwObject *pObject, void *data)
     return pObject;
 }
 
-// Android repeats CanBeDeletedEvenInVehicle's switch here as a Bool8 function; the original's code is that switch
-// inlined from a bool function, as its last case falls through to the shared `return false`
+// The switch is CanBeDeleted's own, as libGTASA's is (its rows are on Ped.cpp:6130-6148, not
+// CanBeDeletedEvenInVehicle's :6153): the original emits CanBeDeleted (5df100) in the first pass, ahead of
+// CanBeDeletedEvenInVehicle (5df150), so it can't inline that later function. Android's `default: return true;` is the
+// `return true;` after the switch here, which gives the original's code (the false cases share the `return false`)
 Bool8 CPed::CanBeDeleted()
 {
     if (m_nPedFlags.bInVehicle)
@@ -2516,7 +2518,16 @@ Bool8 CPed::CanBeDeleted()
     if (CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsFollower(this))
         return false;
 
-    return CanBeDeletedEvenInVehicle();
+    switch (CharCreatedBy)
+    {
+    case RANDOM_CHAR:
+        return true;
+    case MISSION_CHAR:
+        return false;
+    case REPLAY_CHAR:
+        return false;
+    }
+    return true;
 }
 
 Bool8 CPed::CanBeDeletedEvenInVehicle()
