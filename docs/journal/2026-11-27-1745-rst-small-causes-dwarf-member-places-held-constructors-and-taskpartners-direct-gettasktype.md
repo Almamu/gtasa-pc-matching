@@ -54,8 +54,10 @@ first). Also check cpo2's note that EventHandler's copies grew 66 → 90 after #
 | build.py | matches | matches |
 | copies out of order (seq2) | 624 in 129 objects | **609** in 127 |
 | own functions out of place (`link7.py --compare`) | 18 | 18 |
-| `build.py --link-only --link7`, bytes differ (compact / patched) | 308,552 / 304,859 | RESULT |
-| `.bss` order (bssdump, 473 objects) | | the same |
+| `build.py --link-only --link7`, bytes differ (compact / patched) | 308,552 / 304,859 | **288,340 / 284,647** |
+| `.text` in place | 94.13% | 94.58% |
+| count windows (-4..+4) | | EventHandler 4c2610 -4..+4, PedGroup 5f8180 -4..+1, train 6f8170 -2..+4, ControllerConfig 52fe10 -4..+4 |
+| `.bss` order (bssdump, 473 objects) | | the same (0 differ) |
 
 ## Tried and dropped
 
@@ -79,6 +81,13 @@ first). Also check cpo2's note that EventHandler's copies grew 66 → 90 after #
   after 17 own functions, as if written at its first user's slot; ours is at the head.
 - **TaskCollisionResponse's ??_G/??1 of CTaskSimpleHitFromBehind and HitWall** come after the Clone run in the
   original; libGTASA's DWARF has those classes on one line each (a macro), so it can't say.
+- **Inline constructors of classes with CVector members** (CPointList in cover.obj, CWeaponInfo): ours come late, the
+  original's at the head. A black-box unit with the same shape but no precompiled header puts them at the head, so it's
+  most likely CVector's precompiled constructor holding them: a lead for the precompiled-header work.
+- **An inline constructor that calls a function defined in its own unit is held** (black-box: `A() { Reset(); }` with
+  Reset in the .cpp, before or after the global, comes after pass 1; with the body written out it's at the head). The
+  original's CAEAmbienceTrackManager constructor (4d6c70, Reset inlined) is at the head, so PC's didn't call Reset;
+  Android's does. Only a FAKEMATCH would place it (1 copy), not done.
 - CPedIntelligence's and CVehicleModelInfo's whole member orders are far from libGTASA's DWARF (13 and many adjacent
   inversions), but only the members above have copies out of order today.
 
