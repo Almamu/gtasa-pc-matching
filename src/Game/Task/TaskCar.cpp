@@ -1,9 +1,10 @@
+#include "../Vehicles/VehicleAnimGroupData.h"
 #include <float.h>
 #include <stdio.h>
-#include "TaskCar.h"
 // TaskGoTo.h, Route.h, TaskCarAccessories.h, the event headers and TaskCarUtils.h first, in the order of the original's
 // copies of their inlines: GetTarget (63a030), CPointRoute::From (63a040), CTaskComplexGoToCarDoorAndStandStill's
 // (63a080-63a0e0), CEventLeaderQuitEnteringCarAsDriver's (63a110-63a1e0), CTaskUtilityLineUpPedWithCar's (63a1f0-)
+#include "TaskCar.h"
 #include "TaskGoTo.h"
 #include "../Control/Route.h"
 #include "TaskCarAccessories.h"
@@ -52,7 +53,6 @@
 #include "../Animation/RpAnimBlend.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Renderer/weather.h"
-#include "../Vehicles/VehicleAnimGroupData.h"
 #include "TaskAnims.h"
 #include "TaskAttack.h"
 #include "../Core/ModelIds.h"

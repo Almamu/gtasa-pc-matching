@@ -1,12 +1,13 @@
+#include "../Task/TaskBasic.h"
+#include "../Renderer/2DEffect.h"
+
 #include <float.h>
 #include <stdio.h>
-
 #include "PedIntelligence.h"
 #include "Ped.h"
 #include "PedAttractor.h"
 #include "copped.h"
 #include "PedGeometryAnalyser.h"
-#include "PedGroup.h"
 #include "PedTaskRecord.h"
 #include "PedType.h"
 #include "PlayerPed.h"
@@ -32,13 +33,12 @@
 #include "../Ragdoll/IKChain.h"
 #include "../Core/Timer.h"
 #include "../Event/Events.h"
+#include "PedGroup.h"
 #include "../Event/EventSources.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Object.h"
-#include "../Renderer/2DEffect.h"
 #include "../Renderer/weather.h"
 #include "../Task/TaskAttack.h"
-#include "../Task/TaskBasic.h"
 #include "../Task/TaskCar.h"
 #include "../Task/TaskGoTo.h"
 #include "../Task/TaskPlayer.h"

@@ -1,3 +1,4 @@
+#include "../Renderer/2DEffect.h"
 #include "ClumpModelInfo.h"
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
@@ -5,7 +6,6 @@
 #include "../Core/General.h"
 #include "../Pipes/CarFXRenderer.h"
 #include "../Pipes/CustomBuildingRenderer.h"
-#include "../Renderer/2DEffect.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../RwStuff/handy.h"
 #include <rtanim.h>

@@ -1,19 +1,19 @@
-#include "AEAudioHardware.h"
 #include <string.h>
 #include "AEAudioChannel.h"
 #include "AEAudioEnvironment.h"
 #include "AEAudioUtility.h"
 #include "AEMP3BankLoader.h"
 #include "AETrackLoader.h"
-#include "AESmoothFadeThread.h"
+#include "AEAudioHardware.h"
 #include "AEStreamingChannel.h"
 #include "AEStaticChannel.h"
 #include "../FrontEnd/Frontend.h"
 #include "../Maths/Maths.h"
 #include "../skeleton/skeleton.h"
 #include "../win/win.h"
-// IsForeground (Android's has IsForegroundApp in its place)
 #include "../win/osw.h"
+// IsForeground (Android's has IsForegroundApp in its place)
+#include "AEUserRadioTrackManager.h"
 
 // eax.dll's
 extern "C" __declspec(dllimport) HRESULT WINAPI EAXDirectSoundCreate8(GUID *pGuid, LPDIRECTSOUND8 *ppDS,
@@ -23,7 +23,7 @@ extern "C" __declspec(dllimport) HRESULT WINAPI EAXDirectSoundCreate8(GUID *pGui
 extern const GUID EAX_GUIDS;
 extern const GUID EAXPROPERTYID_EAX40_FXSlot0;
 
-#include "AEUserRadioTrackManager.h"
+#include "AESmoothFadeThread.h"
 
 CAEAudioHardware AEAudioHardware;
 CAESmoothFadeThread AESmoothFadeThread;
