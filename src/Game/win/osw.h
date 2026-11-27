@@ -15,10 +15,9 @@ public:
     float m_field4;  // 0x4
     float m_field8;  // 0x8: the last gamma set
     float m_fieldc;  // 0xc: the last gamma asked for
-    // nothing in it, but gamma's initialiser (855fc0) hands atexit a bare ret (856c80), which only a destructor gives.
-    // cl emits a copy of each in osw.cpp, as of every inline the file uses: 747160 and 747170, just ahead of init
-    CGamma() {}
-    ~CGamma() {}
+    // nothing in it, but gamma's initialiser (855fc0) hands atexit a bare ret (856c80), which only a destructor gives
+    CGamma();
+    ~CGamma();
     void init();
     void setGamma(float fGamma, bool bApply);
 };

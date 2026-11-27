@@ -814,8 +814,14 @@ public:
     static const float ms_fSenseRangeOfGangPeds;
     static const float ms_fFollowNodeThresholdDistance;
     static int ms_iDesiredMoveState;
+    // GetCurrentEventType to GetSenseRange in libGTASA's DWARF order (PedIntelligence.h:1404, 1405, 1407, 1417, 1432,
+    // 1449), as Events.obj's copies are in the original (4abe60-4abea0)
+    int GetCurrentEventType() const { return m_eventHandler.GetCurrentEventType(); }
+    CEvent *GetCurrentEvent() const { return m_eventHandler.GetCurrentEvent(); }
+    int GetNumEventsInQueue() const { return m_eventGroup.GetNumEventsInQueue(); }
     int GetStaticCounter() const { return m_iStaticCounter; }
     CEventScanner *GetEventScanner() { return &m_eventScanner; }
+    float GetSenseRange() const { return MAX(m_fHearingRange, m_fSeeingRange); }
     int GetMaxNumRespectedFriendsToInform() const { return m_iMaxNumFriendsToInform; }
     float GetMaxInformRespectedFriendDistance() const { return m_fMaxInformFriendDistance; }
     void SetFollowNodeThresholdDistance(const float f) { m_fFollowNodeThresholdDistance = f; }
@@ -888,6 +894,9 @@ public:
     void IncrementAngerAtPlayer(const int iAnger) { m_mentalState.IncrementAnger(iAnger); }
     CTask *GetTaskActive() const { return m_taskManager.GetActiveTask(); }
     CTask *GetTaskActiveSimplest() const { return m_taskManager.GetSimplestActiveTask(); }
+    // libGTASA's DWARF declares it after GetTaskActiveSimplest and ahead of HasEvent (PedIntelligence.h:1362, 1374, 1399),
+    // and PedTaskRecord.obj's copy comes ahead of HasEvent's in the original (608310)
+    bool HasTaskSecondary(const CTask *pTask) const { return m_taskManager.HasTaskSecondary(pTask); }
     void ClearTasks(const bool bClearMainTask, const bool bClearSecondaryTask);
     void FlushImmediately(const bool bRestartDefaultTasks);
     // inline in Android; PC calls an out-of-line copy (41bee0)
@@ -944,7 +953,6 @@ public:
     CTask *FindTaskActiveByType(const int iType) const { return m_taskManager.FindActiveTaskByType(iType); }
     CTaskSimpleSwim *GetTaskSwim() const;
     void SetTaskDuckSecondary(uint16 nTime);
-    int GetCurrentEventType() const { return m_eventHandler.GetCurrentEventType(); }
     void SetPedThreatScannerActivationState(const bool bActivatedEverywhere, const bool bActivatedInVehicle,
                                             const bool bActivatedDuringScriptCommands)
     {
@@ -961,7 +969,6 @@ public:
     void AddTaskEventResponseTemp(CTask *pTask, const bool bForce);
     void AddTaskEventResponseNonTemp(CTask *pTask, const bool bForce);
     void AddTaskPrimaryMaybeInGroup(CTask *pTask, const bool bAcceptWhenDead);
-    bool HasTaskSecondary(const CTask *pTask) const { return m_taskManager.HasTaskSecondary(pTask); }
     int GetMaxNumPedsInRange() const { return CEntityScanner::MAX_NUM_ENTITIES; }
     bool IsRespondingToEvent(const int iEventType) const;
     // Android declares it with no body and libGTASA has none (line 1431); PC's out-of-line copy is PedFight.cpp's
@@ -971,7 +978,6 @@ public:
     void SetSeeingRange(const float fRange);
     bool IsInHearingRange(const CVector &vTarget) const;
     bool IsInSeeingRange(const CVector &vTarget) const;
-    float GetSenseRange() const { return MAX(m_fHearingRange, m_fSeeingRange); }
     void SetInformRespectedFriends(const float f, const int N)
     {
         m_fMaxInformFriendDistance = f;
@@ -988,8 +994,6 @@ public:
     C2dEffect *GetEffectInUse() const;
     void SetEffectInUse(C2dEffect *pEffect);
     class CTaskSimpleDuck *GetTaskDuck(bool bSecondaryVersionOnly) const;
-    CEvent *GetCurrentEvent() const { return m_eventHandler.GetCurrentEvent(); }
-    int GetNumEventsInQueue() const { return m_eventGroup.GetNumEventsInQueue(); }
     static bool8 AreFriends(const CPed &ped1, const CPed &ped2);
     bool Respects(const CPed &otherPed) const;
     bool IsInSeeingRange(CEntity *entity) const;

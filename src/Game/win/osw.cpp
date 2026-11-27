@@ -2074,6 +2074,16 @@ UInt32 ClearKeyContextBit(const UInt32 *p)
     return *p & ~0x20000000;
 }
 
+// Defined here, ahead of init: the original has them at 747160 and 747170, among osw.cpp's own functions right ahead of
+// init, where an inline's copy in the header would come out at the head of the object instead
+CGamma::CGamma()
+{
+}
+
+CGamma::~CGamma()
+{
+}
+
 void CGamma::init()
 {
     D3DCAPS9 caps;

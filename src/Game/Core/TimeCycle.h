@@ -169,9 +169,6 @@ public:
     static uint16 GetFogRed() { return m_CurrentColours.m_nSkyBottomRed; }
     static uint16 GetFogGreen() { return m_CurrentColours.m_nSkyBottomGreen; }
     static uint16 GetFogBlue() { return m_CurrentColours.m_nSkyBottomBlue; }
-    static void SetFogRed(uint16 Fog) { m_CurrentColours.m_nSkyBottomRed = Fog; }
-    static void SetFogGreen(uint16 Fog) { m_CurrentColours.m_nSkyBottomGreen = Fog; }
-    static void SetFogBlue(uint16 Fog) { m_CurrentColours.m_nSkyBottomBlue = Fog; }
     static uint16 GetLowCloudsRed() { return m_CurrentColours.m_nLowCloudsRed; }
     static uint16 GetLowCloudsGreen() { return m_CurrentColours.m_nLowCloudsGreen; }
     static uint16 GetLowCloudsBlue() { return m_CurrentColours.m_nLowCloudsBlue; }
@@ -238,4 +235,9 @@ public:
     static Int16 GetPoleShadowStrength() { return m_CurrentColours.m_nPoleShadowStrength; }
     static float GetFarClip() { return m_CurrentColours.m_fFarClip; }
     static float GetFogStart() { return m_CurrentColours.m_fFogStart; }
+    // after the getters, where libGTASA's DWARF declares them (TimeCycle.h:382-384, GetFarClip :344): Main.obj's copies
+    // come after GetFarClip's and GetFogStart's in the original (53d550-53d570)
+    static void SetFogRed(uint16 Fog) { m_CurrentColours.m_nSkyBottomRed = Fog; }
+    static void SetFogGreen(uint16 Fog) { m_CurrentColours.m_nSkyBottomGreen = Fog; }
+    static void SetFogBlue(uint16 Fog) { m_CurrentColours.m_nSkyBottomBlue = Fog; }
 };

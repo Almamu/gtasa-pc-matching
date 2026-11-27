@@ -85,14 +85,16 @@ public:
     ~CAnimBlendClumpData();
     void SetNumberOfBones(int32 num);
     int32 GetNumberOfBones() { return m_numBones; }
-    ListLink *GetList() { return &m_list; }
     // inline (AnimBlendClumpData.h:93): RpAnimBlendClumpInit's copy calls SetNumberOfBones
     void SetNumberOfFrames(int32 num) { SetNumberOfBones(num); }
     int32 GetNumberOfFrames() { return m_numFrames; }
-    float *GetVelocityPtr() { return m_pExtractedVelocity; }
     // The inline body isn't in the DWARF; from its users (IKChain_c::Init)
     AnimBlendFrameData *GetFrameDataArray() { return m_pFrameDataArray; }
+    void ForAllFrames(AnimBlendFrameCallback cb, void *pData);
+    // SetVelocityPtr to GetList in libGTASA's DWARF order (AnimBlendClumpData.h:102-107), as AnimBlendUpdate.obj's
+    // copies of GetVelocityPtr and GetList are in the original (4d1370, 4d1380)
     void SetVelocityPtr(float *pVelocity) { m_pExtractedVelocity = pVelocity; }
+    float *GetVelocityPtr() { return m_pExtractedVelocity; }
     // its one user (CCutsceneObject::SetModelIndex) sets the first frame's 0x10 flag; the clearing branch is unconfirmed
     void SetExtract3dVelocity(bool extract)
     {
@@ -101,7 +103,7 @@ public:
         else
             m_pFrameDataArray[0].Flags &= ~0x10;
     }
-    void ForAllFrames(AnimBlendFrameCallback cb, void *pData);
+    ListLink *GetList() { return &m_list; }
     void LoadFramesIntoSPR();
     void ForAllFramesInSPR(AnimBlendFrameCallback cb, void *pData, uint32 addr);
 };

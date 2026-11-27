@@ -1045,6 +1045,9 @@ public:
             m_vTargetPosAtSpotTime = pAcquaintancePed->GetPosition();
         }
     }
+    // user-declared on PC: CPedAcquaintanceScanner::AddAcquaintanceEvent's copy stores the vtable again before the base's;
+    // after the constructor, where libGTASA's DWARF declares it (Events.h:1579)
+    virtual ~CEventAcquaintancePedHateBadlyLit() {}  // vtable 0
     virtual int GetEventType() const { return CEventTypes::EVENT_ACQUAINTANCE_PED_HATE_BADLY_LIT; }  // vtable 1
     virtual int GetEventPriority() const;  // vtable 2
     virtual CEvent *CloneEditable() const
@@ -1055,8 +1058,6 @@ public:
     virtual bool CanBeInterruptedBySameEvent() const { return true; }  // vtable 15
     int GetTimeSpotted() const { return m_iTimeSpotted; }
     const CVector &GetTargetPosAtSpotTime() const { return m_vTargetPosAtSpotTime; }
-    // user-declared on PC: CPedAcquaintanceScanner::AddAcquaintanceEvent's copy stores the vtable again before the base's
-    virtual ~CEventAcquaintancePedHateBadlyLit() {}  // vtable 0
 };
 
 class CEventSeenCop : public CEventAcquaintancePed
@@ -1066,12 +1067,13 @@ public:
         : CEventAcquaintancePed(pAcquaintancePed)
     {
     }
+    // user-declared on PC: CPedAcquaintanceScanner::AddAcquaintanceEvent's copy stores the vtable again before the base's;
+    // after the constructor, where libGTASA's DWARF declares it (Events.h:1614)
+    virtual ~CEventSeenCop() {}  // vtable 0
     virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
     virtual int GetEventType() const { return CEventTypes::EVENT_SEEN_COP; }  // vtable 1
     virtual int GetEventPriority() const;  // vtable 2
     virtual CEvent *CloneEditable() const { return new CEventSeenCop(m_pAcquaintancePed); }  // vtable 16
-    // user-declared on PC: CPedAcquaintanceScanner::AddAcquaintanceEvent's copy stores the vtable again before the base's
-    virtual ~CEventSeenCop() {}  // vtable 0
 };
 
 class CEventVehicleThreat : public CEventEditableResponse
@@ -1314,14 +1316,15 @@ class CEventOnFire : public CEvent
 {
 public:
     CEventOnFire() {}
+    // user-declared on PC: CEventScanner::ScanForEvents stores the vtable again before CEvent's destructor; after the
+    // constructor, where libGTASA's DWARF declares it (Events.h:2090)
+    virtual ~CEventOnFire() {}  // vtable 0
     virtual int GetEventType() const { return CEventTypes::EVENT_ON_FIRE; }  // vtable 1
     virtual int GetEventPriority() const;  // vtable 2
     virtual int GetLifeTime() const { return 0; }  // vtable 3
     virtual CEvent *Clone() const { return new CEventOnFire(); }  // vtable 4
     virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
     virtual float GetLocalSoundLevel() const { return 60.0f; }  // vtable 12
-    // user-declared on PC: CEventScanner::ScanForEvents stores the vtable again before CEvent's destructor
-    virtual ~CEventOnFire() {}  // vtable 0
 };
 
 class CEventVehicleOnFire : public CEventEditableResponse

@@ -417,7 +417,10 @@ CTaskComplexPartnerDeal::CTaskComplexPartnerDeal(char *idString, CPed *pPartner,
                                                  CVector targetPos)
     : CTaskComplexPartner(idString, pPartner, isLeader, meetDist, true, 1, targetPos)
 {
-    m_taskType = CTaskTypes::TASK_COMPLEX_PARTNER_DEAL;
+    // FAKEMATCH (#4269): Android stores the constant here. The original has this class's GetTaskType copy at
+    // TaskPartner.h's place, first in the object, so something used it directly; a virtual call in a
+    // constructor is that direct use for cl 13, with the same bytes.
+    m_taskType = GetTaskType();
     strcpy(m_animString, "gangs");
 }
 
@@ -485,7 +488,8 @@ CTaskComplexPartnerGreet::CTaskComplexPartnerGreet(char *idString, CPed *pPartne
     : CTaskComplexPartner(idString, pPartner, isLeader, meetDist, true, 1, targetPos)
 {
     m_subType = subType;
-    m_taskType = CTaskTypes::TASK_COMPLEX_PARTNER_GREET;
+    // FAKEMATCH (#4269): a direct use of GetTaskType, as in CTaskComplexPartnerDeal's constructor.
+    m_taskType = GetTaskType();
     strcpy(m_animString, "gangs");
 }
 
@@ -606,7 +610,8 @@ CTaskComplexPartnerChat::CTaskComplexPartnerChat(char *idString, CPed *pPartner,
                                                  CVector targetPos)
     : CTaskComplexPartner(idString, pPartner, isLeader, meetDist, false, numLoops, targetPos)
 {
-    m_taskType = CTaskTypes::TASK_COMPLEX_PARTNER_CHAT;
+    // FAKEMATCH (#4269): a direct use of GetTaskType, as in CTaskComplexPartnerDeal's constructor.
+    m_taskType = GetTaskType();
     m_chatStarted = false;
     m_useAudio = useAudio;
     if (useAudio)
@@ -850,7 +855,8 @@ CTaskComplexPartnerShove::CTaskComplexPartnerShove(char *idString, CPed *pPartne
     : CTaskComplexPartner(idString, pPartner, isLeader, meetDist, false, numLoops, targetPos)
 {
     m_numLoops = numLoops;
-    m_taskType = CTaskTypes::TASK_COMPLEX_PARTNER_SHOVE;
+    // FAKEMATCH (#4269): a direct use of GetTaskType, as in CTaskComplexPartnerDeal's constructor.
+    m_taskType = GetTaskType();
 }
 
 CTaskComplexPartnerShove::~CTaskComplexPartnerShove()
