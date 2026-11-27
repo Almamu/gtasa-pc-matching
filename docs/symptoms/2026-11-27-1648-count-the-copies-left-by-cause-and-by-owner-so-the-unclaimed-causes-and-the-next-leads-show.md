@@ -22,7 +22,7 @@ row the claim that holds its unit or header.
 That census is what sent round 12's passes where they went: hld to the 105 holds (#4266), sml to the small causes
 (#4267), ehs to its one new lead, EventHandler's 33 copies beside the 4b8760 stub
 ([11-27-1648](2026-11-27-1648-a-stubs-identity-and-use-can-come-from-both-binaries-literals-and-eventhandlers-4b8760-is-getmaxbloodpoolradius-held-by-a-three-part-rdata-knot.md)),
-and pco to the precompiled copies (#4271, open). The maintainer's cpo2 census (#3751 7222686633, on abcba6356, 694
+and pco to the precompiled copies (#4271, merged 16:49Z). The maintainer's cpo2 census (#3751 7222686633, on abcba6356, 694
 copies; [its entry](../journal/2026-11-27-1630-cpo2-census-of-the-694-copies-by-todays-rules-and-three-backed-moves.md))
 does the same with today's rules and a holder per row, and is the one to update. A kit bug for anyone reusing cpo's
 `cen.py`: it misparses free functions (`?f@@Y...`) and free operators (`??H@Y...`); cen5's `cen5.py` wraps a fix

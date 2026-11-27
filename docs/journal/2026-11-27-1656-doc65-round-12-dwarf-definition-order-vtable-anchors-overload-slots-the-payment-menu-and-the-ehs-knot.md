@@ -26,8 +26,8 @@ not PRs. Copy counts are seq3 for zsrv's PRs and cpo's seq2 for the maintainer's
 
 No-PR passes this round: bank (the payment menu, #3750 7220478178), cen5 (the census by cause and owner, #3750
 7220570932) and ehs (EventHandler's 4b8760, #3750 7221466246). aud107's verdict on #4251 and aud108's on #4252 are in
-doc64's table. Open now: zsrv's pco #4271 (precompiled.h names Quaternion.h after color.h), under aud112's audit
-(7223605317).
+doc64's table. After the counts below, zsrv's pco #4271 (precompiled.h names
+Quaternion.h after color.h; seq3 534 → 527) merged at 16:49Z, with aud112's audit (7223605317) still running.
 
 **Counts** (doc65, fresh on main dba78dd4c = #4270, 16:44-16:46Z): build.py `matches` (23343eaae1b8ec10).
 `link7.py --compare`: **18** of 11733 own functions out of place, in 12 of 473 objects (18 of 11736 at doc64's entry;
@@ -115,7 +115,7 @@ q7 Wanted; q4 is done) and its B1-B4:
 
 **Next.**
 
-- aud112's audit of pco's #4271, and `pad`'s CPad member order (claim 7223435517; Pad.obj's 7, hld's lead).
+- aud112's audit of pco's #4271 (merged), and `pad`'s CPad member order (claim 7223435517; Pad.obj's 7, hld's lead).
 - EventHandler's knot as one change: GetMaxBloodPoolRadius with its use, AEWeather's AddAudioEvent behind
   UpdateParameters (no readable lever yet) and Events.h's block ahead of the task headers in EventHandler.obj.
 - Count room: the next `/Yu` change of +1 or +2 pays with Bike.h's RemoveOnBikeAnims (-2) or cheat.h's three (-3),
