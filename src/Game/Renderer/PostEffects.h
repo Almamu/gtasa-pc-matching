@@ -83,7 +83,7 @@ public:
     static void ScriptDarknessFilterSwitch(bool n, Int32 alpha);
     static void ScriptCCTVSwitch(bool n);
     // not declared: libGTASA's ShouldSeamRemoverBeUsed, SeamRemoverBegin, SeamRemoverEnd and ResetRwRenderState
-    // (its PostEffects.h:385-389), which PC has nothing of (#2746, mvt)
+    // (its PostEffects.h:385-389), which PC has no code of; it has the seam remover's six statics, unread (#2746, mvt)
     static void Render();
     static void ColourFilter(RwRGBA col1, RwRGBA col2);
     static void NightVision(RwRGBA colour);
