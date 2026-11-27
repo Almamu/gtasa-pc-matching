@@ -417,9 +417,12 @@ CTaskComplexPartnerDeal::CTaskComplexPartnerDeal(char *idString, CPed *pPartner,
                                                  CVector targetPos)
     : CTaskComplexPartner(idString, pPartner, isLeader, meetDist, true, 1, targetPos)
 {
-    // FAKEMATCH (#4269): Android stores the constant here. The original has this class's GetTaskType copy at
-    // TaskPartner.h's place, first in the object, so something used it directly; a virtual call in a
-    // constructor is that direct use for cl 13, with the same bytes.
+    // Android's text stores the constant here. r15c compiles this call to the same object (code, rows and DWARF,
+    // armv7 and arm64): it is devirtualised and folded into the store, whose row stays 675:13, so libGTASA can't tell
+    // the two apart. The qualified CTaskComplexPartnerDeal::GetTaskType() would put libGTASA's GetTaskType copies
+    // first in its object, which they aren't. cl 13 makes this call direct, which puts this class's GetTaskType copy
+    // at TaskPartner.h's place, first in the object, where the original has it; the constant leaves it at the vtable
+    // anchor (U, #4269)
     m_taskType = GetTaskType();
     strcpy(m_animString, "gangs");
 }
@@ -488,7 +491,7 @@ CTaskComplexPartnerGreet::CTaskComplexPartnerGreet(char *idString, CPed *pPartne
     : CTaskComplexPartner(idString, pPartner, isLeader, meetDist, true, 1, targetPos)
 {
     m_subType = subType;
-    // FAKEMATCH (#4269): a direct use of GetTaskType, as in CTaskComplexPartnerDeal's constructor.
+    // The call, not the constant, as in CTaskComplexPartnerDeal's constructor (U, #4269)
     m_taskType = GetTaskType();
     strcpy(m_animString, "gangs");
 }
@@ -610,7 +613,7 @@ CTaskComplexPartnerChat::CTaskComplexPartnerChat(char *idString, CPed *pPartner,
                                                  CVector targetPos)
     : CTaskComplexPartner(idString, pPartner, isLeader, meetDist, false, numLoops, targetPos)
 {
-    // FAKEMATCH (#4269): a direct use of GetTaskType, as in CTaskComplexPartnerDeal's constructor.
+    // The call, not the constant, as in CTaskComplexPartnerDeal's constructor (U, #4269)
     m_taskType = GetTaskType();
     m_chatStarted = false;
     m_useAudio = useAudio;
@@ -855,7 +858,7 @@ CTaskComplexPartnerShove::CTaskComplexPartnerShove(char *idString, CPed *pPartne
     : CTaskComplexPartner(idString, pPartner, isLeader, meetDist, false, numLoops, targetPos)
 {
     m_numLoops = numLoops;
-    // FAKEMATCH (#4269): a direct use of GetTaskType, as in CTaskComplexPartnerDeal's constructor.
+    // The call, not the constant, as in CTaskComplexPartnerDeal's constructor (U, #4269)
     m_taskType = GetTaskType();
 }
 
