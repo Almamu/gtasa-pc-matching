@@ -617,8 +617,31 @@ void CPathFind::CountFloodFillGroups(UInt8 GraphType)
     }
 }
 
+// Android's stand-in (#697) for checks that compiled to nothing, on class K's footing (#3296, 2026-11-20: dead code
+// the PC binary proves was there, where mobile compiled it out), with `if (0)` for Android's `if (Node < 0)`, which
+// cl doesn't fold. libGTASA keeps only the loops (lines 2220-2363 have no rows), and its DWARF has these locals, with
+// IsolatedNodes and bAssertAtEnd constant 0 and Neighbours, Node1 and Node2 never live. Here it all compiles to a bare
+// `ret`, but the original's copy (44e780) comes out in cl's second pass, between CountFloodFillGroups and
+// GeneratePedCreationCoors, so its body used a header inline the unit's late batch holds: CPathNode::GetCoors does
+// (an empty body, the loops alone or the counter alone put it in the first pass, ahead of UnLoadPathFindData)
 void CPathFind::CheckGrid()
 {
+    Int32 Region, IsolatedNodes, Node, Neighbours, Node1, Node2;
+    bool bAssertAtEnd = false;
+
+    IsolatedNodes = 0;
+
+    for (Region = 0; Region < NUM_PATH_MAP_AREAS; Region++)
+    {
+        for (Node = 0; Node < NumNodesCarNodes[Region] + NumNodesPedNodes[Region]; Node++)
+        {
+            if (0)
+            {
+                IsolatedNodes++;
+                CDebug::DebugLine3D(pNodes[Region][Node].GetCoors(), pNodes[Region][Node].GetCoors(), 0, 0);
+            }
+        }
+    }
 }
 
 // Equivalent: differs only in one instruction rewritten after compiling: `cmp word ptr [esi], -1` is `66 83 3E FF` and a `nop`

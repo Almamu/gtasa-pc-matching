@@ -813,11 +813,6 @@ Bool8 CAEPedSpeechAudioEntity::GetVoiceAndTypeForSpecialPed(uint32 HashKey)
     return true;
 }
 
-Bool8 CAEPedSpeechAudioEntity::GetSexForSpecialPed(uint32 HashKey)
-{
-    return true;
-}
-
 Bool8 CAEPedSpeechAudioEntity::GetSexFromModel(Int32 iModel)
 {
     CPedModelInfo *pModelInfo = (CPedModelInfo *)CModelInfo::GetModelInfo(iModel);
@@ -826,8 +821,12 @@ Bool8 CAEPedSpeechAudioEntity::GetSexFromModel(Int32 iModel)
     if (pModelInfo->GetAudioPedType() < 0 || pModelInfo->GetAudioPedType() >= PED_TYPE_END)
         return false;
 
+    // GetSexForSpecialPed's `return true` written out: libGTASA defines it after this function (:1917, this one :1879),
+    // and the original's copy comes out right after this one (4e4260, this at 4e4200), both in the first pass. A call
+    // to it, or inlining it, from here would make this one wait for it (docs/symptoms 2026-11-26-1812, inlining a
+    // later own function), as PC's Dress can't call SetPedState (aud72)
     if (pModelInfo->GetAudioPedType() == PED_TYPE_SPECIAL)
-        return GetSexForSpecialPed(pModelInfo->GetHashKey());
+        return true;
     // A switch, as libGTASA's line table has it: the ped type's compares are at a keyword's column one depth in
     // (13 lines below the PED_TYPE_SPECIAL test) and the two stores share a line-0 row. Android's `||` on the two
     // types puts them at its `||`. cl gives the same bytes for both. What holds it one depth in isn't known: the else
@@ -846,6 +845,11 @@ Bool8 CAEPedSpeechAudioEntity::GetSexFromModel(Int32 iModel)
         }
     }
 
+    return true;
+}
+
+Bool8 CAEPedSpeechAudioEntity::GetSexForSpecialPed(uint32 HashKey)
+{
     return true;
 }
 
