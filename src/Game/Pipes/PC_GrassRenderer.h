@@ -71,8 +71,9 @@ class CPPTriPlantBuffer
     RpAtomic **m_pPlantModelsTab[4];
 
 public:
-    // inline on PC, defined in PC_GrassRenderer.cpp at libGTASA's places (:414/:429), with a copy at 5db090: the static
-    // initialiser (8508c0) inlines it with only the table's stores, as cl drops the two zero stores to the static there
+    // defined in PC_GrassRenderer.cpp at libGTASA's places (:414/:429), not inline (both are strong symbols in libGTASA),
+    // with copies at 5db090 and 5dac70: the static initialiser (8508c0) inlines the constructor with only the table's
+    // stores, as cl drops the two zero stores to the static there
     CPPTriPlantBuffer();
     ~CPPTriPlantBuffer();
     void Flush();

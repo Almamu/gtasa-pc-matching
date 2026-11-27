@@ -28,3 +28,18 @@ same worktree while the first ran, and had to kill it (13:34Z): a lost wait invi
   name, spelt from the same variable the job uses.
 - Don't start a job again because its wait went quiet: look for it first (`ps -eo pid,args | awk '/[c]wprobe/'`,
   unsandboxed where the job runs outside the sandbox, as doc64's file says).
+
+**Seen again** (inc2, 2026-11-27, #4283's gates, from its transcript): `until grep -q "fixed" g/final/times; do sleep
+5; done`, armed at 19:40:31Z, ran until the coordinator had it stopped at 20:30:28Z. The gate script appends pairreg's
+lines, which print `FIXED` in capitals, and `grep -c fixed` on the finished file is 0. Two things made it worse:
+- **Re-armed waits pile up.** A foreground `until grep ...` wait, even one given a 600000 ms timeout, was moved to the
+  background after 180 s, kept polling, and the agent armed the same wait again: nine `until grep -q "^done"` loops on
+  the same file between 19:41Z and 20:17Z, four of them moved to the background after 180 s and one so that a message
+  could reach the agent. inc2's own list at 20:30Z
+  named 21 background tasks, 9 of them stopped by hand; the coordinator had to ask twice.
+- **The wait outlived the worktree.** `.wt/inc2` had been removed by then; the loop kept reading a scratch file.
+
+So before arming a wait, `grep -c` the pattern in a finished copy of the same output, case included (or use `grep
+-qi`); when a wait is moved to the background, wait for that one's notice and don't arm another; and stop every wait
+and Monitor before handing back. The same round, hld2's `while kill -0 $pid` ran in the sandbox, which can't see an
+unsandboxed job's PID, and returned at once: wait where the job runs, or on a file the job writes last.
