@@ -371,12 +371,8 @@ class CPedStuckChecker
     uint16 m_nStuckCounter;  // 0x0c
     uint16 m_nStuck;  // 0x0e
 public:
-    // inline on PC (CPedIntelligence's constructor has it, and there's no out-of-line copy)
-    CPedStuckChecker()
-    {
-        m_nStuckCounter = 0;
-        m_nStuck = 0;
-    }
+    // its body is PedIntelligence.cpp's, ahead of TestPedStuck, where libGTASA defines it (:71)
+    CPedStuckChecker();
     bool TestPedStuck(CPed *pPed, CEventGroup *pEventGroup);
     uint16 IsPedStuck() { return m_nStuck; }
     void ClearPedStuck()

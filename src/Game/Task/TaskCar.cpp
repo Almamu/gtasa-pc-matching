@@ -3360,6 +3360,13 @@ void CTaskSimpleCarDrive::StartBopping(CPed *pPed)
     }
 }
 
+// libGTASA defines this here, at TaskCar.cpp:6908, as Android does (:3176), and exports it as a strong symbol, so it isn't
+// `inline`. Its code comes out at the original's 63c8f0, between IsBopping's (63c8e0) and UpdateBopping's (63c900)
+void CTaskSimpleCarDrive::StopBopping()
+{
+    m_bopStartTime = -1;
+}
+
 // m_currBop: how far into the beat we are (0 to 1); m_currBopSide: odd or even beat
 inline void CTaskSimpleCarDrive::UpdateBopping()
 {

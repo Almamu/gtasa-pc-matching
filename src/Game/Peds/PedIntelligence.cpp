@@ -116,6 +116,15 @@ float LIGHT_AI_SCALE_MIN_SEEN = 2.0f;
 float LIGHT_AI_SCALE_THRESHOLD_DIST = 1.0f;
 float STEALTH_KILL_RANGE = 2.5f;
 
+// libGTASA defines this here, at PedIntelligence.cpp:71, as Android does (:78), and exports it as a strong symbol, so it
+// isn't `inline`. Its code comes out at the original's 5ff980, between CTaskSimpleCarDriveTimed's constructor (5ff940)
+// and CEntityScanner's (5ff990)
+CPedStuckChecker::CPedStuckChecker()
+{
+    m_nStuckCounter = 0;
+    m_nStuck = 0;
+}
+
 // PC's differs from Android's in its flow: the second early-out falls through to the m_nStuck test, the
 // stand-for-jump branch sets m_nStuck itself, the counter's reset test comes first and the MAXes take 0.01f first.
 // The `!(... < ...)` is the original's test, a `<` on the line's hit plus one against the ped's height.
