@@ -118,7 +118,7 @@ bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, 
 // EmptyMainFunction2 and EmptyMainFunction3 are written as free functions with
 // invented names:
 // nothing in the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses
-// put them here. The first, 53d480, is Draw.h's CDraw::InitialiseFog (InitialiseGame's call, #4278)
+// put them here. The first, 53d480, is Draw.h's CDraw::InitialiseFog (called from somewhere in Main.cpp)
 void EmptyMainFunction2() // real name unknown: an empty function nothing calls (was sub_53D5D0)
 {
 }
@@ -775,8 +775,8 @@ void InitialiseGame()
 
     version_number = 78;
 
-    // FAKEMATCH (#4278): no source shows where InitialiseFog was called; an empty inline's call leaves only its copy
-    // (53d480), which needs a use somewhere in Main.cpp
+    // Main.obj's copy of InitialiseFog (53d480) shows some code in Main.cpp called it, but an empty inline's call
+    // leaves no bytes, so nothing shows where: this call may not be the original's, only one that gives its copy
     CDraw::InitialiseFog();
 
     CGame::Initialise("DATA\\GTA.DAT");
