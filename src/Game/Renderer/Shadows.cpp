@@ -2337,6 +2337,19 @@ void RenderBuffer::RenderStuffInBuffer()
 void CShadows::RenderIndicatorShadow(UInt32 ID, UInt8 Type, RwTexture *pTexture, CVector *pCoors, float ForwardX,
                                      float ForwardY, float SideX, float SideY, Int16 Brightness)
 {
+    // A stand-in on class K's footing (#3296, 2026-11-20: dead code the PC binary proves was there, where mobile compiled
+    // it out), as pathfind.cpp's CheckGrid is (#4211). libGTASA has no rows between the opening (4382) and the markers
+    // (4444), and its DWARF keeps an older shadow's locals there unused (SpriteCoors, GroundZ, DistX, DistY, Dist,
+    // ColourMult, Red, Green, Blue). The original's copy (70ccb0) comes out last, after UpdatePermanentShadows, in
+    // StoreStaticShadow's pass, so that body called StoreStaticShadow, whose first nine parameters are this function's
+    // (with no call it comes out first, after RenderStuffInBuffer; a GeneratePolysForStaticShadow call puts it a pass
+    // short). The `if (0)` and the colour, depth, scale and distance arguments are guesses
+    if (0)
+    {
+        StoreStaticShadow(ID, Type, pTexture, pCoors, ForwardX, ForwardY, SideX, SideY, Brightness, 255, 255, 255,
+                          4.0f, 1.0f, 40.0f, false, 0.0f);
+    }
+
     CVector Pos = *pCoors;
     C3dMarkers::PlaceMarkerSet(ID, MARKER3D_CYLINDER2, Pos, MAX(ForwardX, -SideY) * 0.8f, COLMISSIONMARKER.red,
                                COLMISSIONMARKER.green, COLMISSIONMARKER.blue, 255, 2048, 0.2f, 0);
