@@ -71,16 +71,10 @@ class CPPTriPlantBuffer
     RpAtomic **m_pPlantModelsTab[4];
 
 public:
-    // inline on PC, with a copy at 5db090: the static initialiser (8508c0) inlines it with only the table's stores, as cl
-    // drops the two zero stores to the static there
-    CPPTriPlantBuffer()
-    {
-        m_currentIndex = 0;
-        SetPlantModelsSet(PPPLANTBUF_MODEL_SET0);
-        for (int32 i = 0; i < 4; i++)
-            m_pPlantModelsTab[i] = NULL;
-    }
-    ~CPPTriPlantBuffer() {}
+    // inline on PC, defined in PC_GrassRenderer.cpp at libGTASA's places (:414/:429), with a copy at 5db090: the static
+    // initialiser (8508c0) inlines it with only the table's stores, as cl drops the two zero stores to the static there
+    CPPTriPlantBuffer();
+    ~CPPTriPlantBuffer();
     void Flush();
     PPTriPlant *GetPPTriPlantPtr(int32 amountToAdd);
     void ChangeCurrentPlantModelsSet(int32 newSet);
