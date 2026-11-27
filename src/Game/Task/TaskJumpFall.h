@@ -196,51 +196,10 @@ public:
     void ApplyRollAndPitch(CPed *pPed);
 };
 
-class CTaskSimpleJump : public CTaskSimple
-{
-public:
-    static const float ms_fMinJumpSpeed;
-    static const float ms_fRunJumpSpeed;
-    static const float ms_fSprintJumpSpeed;
-    static const float ms_fPedJumpForce;
-    static const float ms_fPlayerPedJumpForce;
-    CVector m_vecEdge;
-    float m_fEdgeHeading;
-    uint8 m_nEdgeSurfaceType;
-    CEntity *m_pClimbEnt;
-private:
-    bool m_bIsFinished;
-    bool m_bHasHitHead;
-    bool m_bFacingWall;
-    bool m_bHasPedJumped;
-    bool m_bForceEdgeSearch;
-    bool m_bUsePlayerLaunchForce;
-    CAnimBlendAssociation *m_pAnim;
-public:
-    CTaskSimpleJump(const bool);
-    virtual ~CTaskSimpleJump();  // vtable 0
-    virtual CTask *Clone() const
-    {
-        CTaskSimpleJump *p = new CTaskSimpleJump(m_bForceEdgeSearch);
-        p->m_bUsePlayerLaunchForce = m_bUsePlayerLaunchForce;
-        return p;
-    }  // vtable 2
-    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_JUMP; }  // vtable 5
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
-    void SetUsePlayerLaunchForce(const bool b) { m_bUsePlayerLaunchForce = b; }
-    virtual bool ProcessPed(CPed *pPed);  // vtable 9
-    static void FinishAnimLaunchCB(CAnimBlendAssociation *pAnim, void *pData);
-    bool HasPedJumped() const { return m_bHasPedJumped; }
-    bool HasPedHitHead() const { return m_bHasHitHead; }
-    CEntity *HasPedFoundEdge() const { return m_pClimbEnt; }
-    // libGTASA's DWARF declares this (TaskJumpFall.h:564); no libGTASA unit defines it
-    static CTask *CreateTask();
-private:
-    bool StartLaunchAnim(CPed *pPed);
-    void Launch(CPed *pPed);
-    bool HasPedHitHead(CPed *pPed);
-};
-
+// From here the classes are in libGTASA's DWARF order: CTaskSimpleLand :380, CTaskComplexFallToDeath :450,
+// CTaskSimpleJump :519, CTaskComplexJump :607, the climb tasks :659/:697, CTaskSimpleJetPack :792. Android's header has
+// CTaskSimpleJump and CTaskSimpleJetPack earlier, but TaskJumpFall.obj's Clone copies, which wait for a later pass and
+// come out in definition order, follow the DWARF (67c3f0-67c690).
 class CTaskSimpleLand : public CTaskSimple
 {
     CAnimBlendAssociation *m_pAnim;
@@ -297,70 +256,49 @@ private:
     CTask *CreateSubTask(const int);
 };
 
-class CTaskSimpleJetPack : public CTaskSimple
+class CTaskSimpleJump : public CTaskSimple
 {
-    bool8 m_bIsFinished;
-    bool8 m_bAddedIdleAnim;
-    bool8 m_bAnimsReferenced;
-    bool8 m_bAttackButtonPressed;
-    bool8 m_bSwitchedWeapons;
-    int8 m_nThrustStop;
-    int8 m_nThrustFwd;
-    float m_fThrustStrafe;
-    float m_fThrustAngle;
-    float m_fLegSwingFwd;
-    float m_fLegSwingSide;
-    float m_fLegTwist;
-    float m_fLegSwingFwdSpeed;
-    float m_fLegSwingSideSpeed;
-    float m_fLegTwistSpeed;
-    CVector m_vecOldSpeed;
-    float m_fOldHeading;
-    RpClump *m_pJetPackClump;
-    CAnimBlendAssociation *m_pAnim;
-    CVector m_vecTargetPos;
-    float m_fCruiseHeight;
-    int32 m_nHoverTime;
-    uint32 m_nStartHover;
-    CEntity *m_pTargetEnt;
-    FxSystem_c *m_pFxSysL;
-    FxSystem_c *m_pFxSysR;
-    float m_fxKeyTime;
-    static float THRUST_NOMINAL;
-    static float THRUST_FULL;
-    static float THRUST_STRAFE;
-    static float THRUST_STOP;
-    static float THRUST_MAX_ANGLE;
-    static float THRUST_MOVE_DAMPING;
-    static float JETPACK_TURN_RATE;
-    static float JETPACK_ANGLE_RATE;
-    static float LEG_SWING_MAX_ANGLE;
-    static float LEG_SWING_DELTA_V_MULT;
-    static float LEG_SWING_GRAVITY_MULT;
-    static float LEG_SWING_DAMP_FRAC;
 public:
-    CTaskSimpleJetPack(const CVector *, float, int32, CEntity *);
-    virtual ~CTaskSimpleJetPack();  // vtable 0
+    static const float ms_fMinJumpSpeed;
+    static const float ms_fRunJumpSpeed;
+    static const float ms_fSprintJumpSpeed;
+    static const float ms_fPedJumpForce;
+    static const float ms_fPlayerPedJumpForce;
+    CVector m_vecEdge;
+    float m_fEdgeHeading;
+    uint8 m_nEdgeSurfaceType;
+    CEntity *m_pClimbEnt;
+private:
+    bool m_bIsFinished;
+    bool m_bHasHitHead;
+    bool m_bFacingWall;
+    bool m_bHasPedJumped;
+    bool m_bForceEdgeSearch;
+    bool m_bUsePlayerLaunchForce;
+    CAnimBlendAssociation *m_pAnim;
+public:
+    CTaskSimpleJump(const bool);
+    virtual ~CTaskSimpleJump();  // vtable 0
     virtual CTask *Clone() const
     {
-        return new CTaskSimpleJetPack(&m_vecTargetPos, m_fCruiseHeight, m_nHoverTime, m_pTargetEnt);
+        CTaskSimpleJump *p = new CTaskSimpleJump(m_bForceEdgeSearch);
+        p->m_bUsePlayerLaunchForce = m_bUsePlayerLaunchForce;
+        return p;
     }  // vtable 2
-    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_JETPACK; }  // vtable 5
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_JUMP; }  // vtable 5
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
+    void SetUsePlayerLaunchForce(const bool b) { m_bUsePlayerLaunchForce = b; }
     virtual bool ProcessPed(CPed *pPed);  // vtable 9
-    static void DeleteAnimJetPackCB(CAnimBlendAssociation *, void *);
-    void ApplyRollAndPitch(CPed *pPed);
-    void RenderJetPack(CPed *pPed);
-    // the strafe test is the inline's (the DWARF's GetThrust covers it), where Android has it in DoJetPackEffect
-    int8 GetThrust() { return m_nThrustFwd || m_fThrustStrafe != 0.0f; }
-    void DropJetPack(CPed *pPed);
+    static void FinishAnimLaunchCB(CAnimBlendAssociation *pAnim, void *pData);
+    bool HasPedJumped() const { return m_bHasPedJumped; }
+    bool HasPedHitHead() const { return m_bHasHitHead; }
+    CEntity *HasPedFoundEdge() const { return m_pClimbEnt; }
+    // libGTASA's DWARF declares this (TaskJumpFall.h:564); no libGTASA unit defines it
+    static CTask *CreateTask();
 private:
-    void ProcessControlInput(CPlayerPed *pPlayerPed);
-    void ProcessControlAI(CPed *pPed);
-    bool ProcessAnims(CPed *pPed);
-    void ProcessThrust(CPed *pPed);
-    void DoJetPackEffect(CPed *pPed);
-    void StopJetPackEffect();
+    bool StartLaunchAnim(CPed *pPed);
+    void Launch(CPed *pPed);
+    bool HasPedHitHead(CPed *pPed);
 };
 
 class CTaskComplexJump : public CTaskComplex
@@ -488,6 +426,72 @@ public:
 private:
     void StartAnim(CPed *pPed);
     void StartSpeech(CPed *pPed) const;
+};
+
+class CTaskSimpleJetPack : public CTaskSimple
+{
+    bool8 m_bIsFinished;
+    bool8 m_bAddedIdleAnim;
+    bool8 m_bAnimsReferenced;
+    bool8 m_bAttackButtonPressed;
+    bool8 m_bSwitchedWeapons;
+    int8 m_nThrustStop;
+    int8 m_nThrustFwd;
+    float m_fThrustStrafe;
+    float m_fThrustAngle;
+    float m_fLegSwingFwd;
+    float m_fLegSwingSide;
+    float m_fLegTwist;
+    float m_fLegSwingFwdSpeed;
+    float m_fLegSwingSideSpeed;
+    float m_fLegTwistSpeed;
+    CVector m_vecOldSpeed;
+    float m_fOldHeading;
+    RpClump *m_pJetPackClump;
+    CAnimBlendAssociation *m_pAnim;
+    CVector m_vecTargetPos;
+    float m_fCruiseHeight;
+    int32 m_nHoverTime;
+    uint32 m_nStartHover;
+    CEntity *m_pTargetEnt;
+    FxSystem_c *m_pFxSysL;
+    FxSystem_c *m_pFxSysR;
+    float m_fxKeyTime;
+    static float THRUST_NOMINAL;
+    static float THRUST_FULL;
+    static float THRUST_STRAFE;
+    static float THRUST_STOP;
+    static float THRUST_MAX_ANGLE;
+    static float THRUST_MOVE_DAMPING;
+    static float JETPACK_TURN_RATE;
+    static float JETPACK_ANGLE_RATE;
+    static float LEG_SWING_MAX_ANGLE;
+    static float LEG_SWING_DELTA_V_MULT;
+    static float LEG_SWING_GRAVITY_MULT;
+    static float LEG_SWING_DAMP_FRAC;
+public:
+    CTaskSimpleJetPack(const CVector *, float, int32, CEntity *);
+    virtual ~CTaskSimpleJetPack();  // vtable 0
+    virtual CTask *Clone() const
+    {
+        return new CTaskSimpleJetPack(&m_vecTargetPos, m_fCruiseHeight, m_nHoverTime, m_pTargetEnt);
+    }  // vtable 2
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_JETPACK; }  // vtable 5
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 7
+    virtual bool ProcessPed(CPed *pPed);  // vtable 9
+    static void DeleteAnimJetPackCB(CAnimBlendAssociation *, void *);
+    void ApplyRollAndPitch(CPed *pPed);
+    void RenderJetPack(CPed *pPed);
+    // the strafe test is the inline's (the DWARF's GetThrust covers it), where Android has it in DoJetPackEffect
+    int8 GetThrust() { return m_nThrustFwd || m_fThrustStrafe != 0.0f; }
+    void DropJetPack(CPed *pPed);
+private:
+    void ProcessControlInput(CPlayerPed *pPlayerPed);
+    void ProcessControlAI(CPed *pPed);
+    bool ProcessAnims(CPed *pPed);
+    void ProcessThrust(CPed *pPed);
+    void DoJetPackEffect(CPed *pPed);
+    void StopJetPackEffect();
 };
 
 class CTaskComplexStuckInAir : public CTaskComplex

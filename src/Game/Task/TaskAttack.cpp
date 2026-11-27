@@ -1518,42 +1518,6 @@ bool CTaskSimpleFightingControl::MakeAbortable(CPed *pPed, const int iPriority, 
     return true;
 }
 
-CTaskSimpleUseGun::CTaskSimpleUseGun(CEntity *pTargetEntity, CVector vecTarget, int8 nCommand, int16 nBurstLength,
-                                     bool8 bAimImmediate)
-    : CTaskSimple()
-{
-    m_bIsFinished = false;
-    m_bIsInControl = true;
-    m_bMoveControl = false;
-    m_bFiredGun = false;
-    m_bBlockedLOS = false;
-    m_nFireGunThisFrame = 0;
-    m_bSkipAim = false;
-    m_nNextCommand = nCommand;
-    m_nLastCommand = -1;
-    m_vecMoveCommand = CVector2D(0.0f, 0.0f);
-    m_pTargetEntity = pTargetEntity;
-    if (m_pTargetEntity)
-        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
-    m_vecCoords = vecTarget;
-    m_pAnim = NULL;
-    m_pWeaponInfo = NULL;
-    m_nBurstLength = nBurstLength;
-    m_nBurstShots = 0;
-    m_nCountDownFrames = 0xff;
-    m_armIkInUse = false;
-    m_lookIkInUse = false;
-    m_bAimImmediate = bAimImmediate;
-}
-
-CTaskSimpleUseGun::~CTaskSimpleUseGun()
-{
-    if (m_pTargetEntity)
-        m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
-    if (m_pAnim)
-        m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
-}
-
 bool CTaskSimpleFightingControl::ProcessPed(CPed *pPed)
 {
     if (!m_pTargetEntity)
@@ -1677,6 +1641,46 @@ int16 CTaskSimpleFightingControl::CalcMoveCommand(CPed *pPed)
             return MCOMMAND_MOVE_FWD;
     }
     return -1;
+}
+
+// The constructors (with their destructors) are at libGTASA's places, after the previous class's functions that wait
+// for a later pass: here after CalcMoveCommand (:2070, :2166). Each constructor is where its class's ??_E is written,
+// so the ??_E copies interleave with the held functions as the original's do (624b30-624dc0). The same holds for the
+// KillPedOnFoot*, DestroyCar*, RoadRage and KillAllThreats constructors below.
+CTaskSimpleUseGun::CTaskSimpleUseGun(CEntity *pTargetEntity, CVector vecTarget, int8 nCommand, int16 nBurstLength,
+                                     bool8 bAimImmediate)
+    : CTaskSimple()
+{
+    m_bIsFinished = false;
+    m_bIsInControl = true;
+    m_bMoveControl = false;
+    m_bFiredGun = false;
+    m_bBlockedLOS = false;
+    m_nFireGunThisFrame = 0;
+    m_bSkipAim = false;
+    m_nNextCommand = nCommand;
+    m_nLastCommand = -1;
+    m_vecMoveCommand = CVector2D(0.0f, 0.0f);
+    m_pTargetEntity = pTargetEntity;
+    if (m_pTargetEntity)
+        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
+    m_vecCoords = vecTarget;
+    m_pAnim = NULL;
+    m_pWeaponInfo = NULL;
+    m_nBurstLength = nBurstLength;
+    m_nBurstShots = 0;
+    m_nCountDownFrames = 0xff;
+    m_armIkInUse = false;
+    m_lookIkInUse = false;
+    m_bAimImmediate = bAimImmediate;
+}
+
+CTaskSimpleUseGun::~CTaskSimpleUseGun()
+{
+    if (m_pTargetEntity)
+        m_pTargetEntity->CleanUpOldReference(&m_pTargetEntity);
+    if (m_pAnim)
+        m_pAnim->SetDeleteCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
 }
 
 void CTaskSimpleUseGun::Reset(CPed *pPed, CEntity *pTargetEntity, CVector vecTarget, int8 nCommand, int16 nBurstLength)
@@ -3979,42 +3983,6 @@ void CTaskComplexKillPedOnFoot::AbortIK(CPed *pPed)
     pPed->m_nPedFlags.bDontAcceptIKLookAts = false;
 }
 
-CTaskComplexKillPedOnFootStealth::CTaskComplexKillPedOnFootStealth(CPed *pTargetPed)
-    : CTaskComplexKillPedOnFoot(pTargetPed, -1, 0, 0, 0, 1),
-      m_vecLastPositionSeen(0.0f, 0.0f, -9999.9f),
-      m_iCantSeePedStartTime(-1)
-{
-    if (pTargetPed)
-        m_vecLastPositionSeen = pTargetPed->GetPosition();
-}
-
-CTaskComplexKillPedOnFootStealth::~CTaskComplexKillPedOnFootStealth()
-{
-}
-
-CTaskComplexKillPedOnFootMelee::CTaskComplexKillPedOnFootMelee(CPed *pTargetPed)
-    : CTaskComplex(),
-      m_pTargetPed(pTargetPed),
-      m_vecTargetPos(0.0f, 0.0f, 0.0f),
-      m_fArriveRange(0.0f),
-      m_fAttackRange(0.0f),
-      m_fAttackAngle(0.0f),
-      m_nAttackPointIndex(-1),
-      m_nLastAttackTime(0),
-      m_bShotFiredByPlayerFlag(false),
-      m_bNewTarget(false),
-      m_pauseTimer(-1)
-{
-    if (m_pTargetPed)
-        REGISTER_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
-}
-
-CTaskComplexKillPedOnFootMelee::~CTaskComplexKillPedOnFootMelee()
-{
-    if (m_pTargetPed)
-        m_pTargetPed->CleanUpOldReference((CEntity **)&m_pTargetPed);
-}
-
 // TASK_COMPLEX_DESTROY_CAR is its own case after TASK_NONE/TASK_SIMPLE_STAND_STILL: sharing their body lets cl merge
 // the target-less TASK_FINISHED call with it and rotates the temporaries through the whole function.
 CTask *CTaskComplexKillPedOnFoot::CreateNextSubTask(CPed *pPed)
@@ -4469,6 +4437,19 @@ CTask *CTaskComplexKillPedOnFoot::ControlSubTask(CPed *pPed)
     return m_pSubTask;
 }
 
+CTaskComplexKillPedOnFootStealth::CTaskComplexKillPedOnFootStealth(CPed *pTargetPed)
+    : CTaskComplexKillPedOnFoot(pTargetPed, -1, 0, 0, 0, 1),
+      m_vecLastPositionSeen(0.0f, 0.0f, -9999.9f),
+      m_iCantSeePedStartTime(-1)
+{
+    if (pTargetPed)
+        m_vecLastPositionSeen = pTargetPed->GetPosition();
+}
+
+CTaskComplexKillPedOnFootStealth::~CTaskComplexKillPedOnFootStealth()
+{
+}
+
 CTask *CTaskComplexKillPedOnFootStealth::CreateNextSubTask(CPed *pPed)
 {
     if (m_pSubTask &&
@@ -4546,6 +4527,29 @@ CTask *CTaskComplexKillPedOnFootStealth::ControlSubTask(CPed *pPed)
     return m_pSubTask;
 }
 
+CTaskComplexKillPedOnFootMelee::CTaskComplexKillPedOnFootMelee(CPed *pTargetPed)
+    : CTaskComplex(),
+      m_pTargetPed(pTargetPed),
+      m_vecTargetPos(0.0f, 0.0f, 0.0f),
+      m_fArriveRange(0.0f),
+      m_fAttackRange(0.0f),
+      m_fAttackAngle(0.0f),
+      m_nAttackPointIndex(-1),
+      m_nLastAttackTime(0),
+      m_bShotFiredByPlayerFlag(false),
+      m_bNewTarget(false),
+      m_pauseTimer(-1)
+{
+    if (m_pTargetPed)
+        REGISTER_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
+}
+
+CTaskComplexKillPedOnFootMelee::~CTaskComplexKillPedOnFootMelee()
+{
+    if (m_pTargetPed)
+        m_pTargetPed->CleanUpOldReference((CEntity **)&m_pTargetPed);
+}
+
 bool CTaskComplexKillPedOnFootMelee::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
     return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
@@ -4610,40 +4614,6 @@ void CTaskComplexKillPedOnFootMelee::CalculateSearchPositionAndRanges(CPed *pPed
         m_fArriveRange = CTaskSimpleFight::GetBaseAttackRange();
     if (m_pTargetPed)
         m_vecTargetPos = m_pTargetPed->GetPosition();
-}
-
-CTaskComplexKillPedOnFootArmed::CTaskComplexKillPedOnFootArmed(CPed *pTargetPed, uint32 nDuckingConditions,
-                                                               uint32 nTimeToDuck, uint32 nPercentageDuckChance,
-                                                               Int32 nCompetence)
-    : CTaskComplex(),
-      m_pTargetPed(pTargetPed),
-      m_nShootTimer(0),
-      m_nLastAttackTime(0),
-      m_nDuckingConditions(nDuckingConditions),
-      m_nTimeToDuck(nTimeToDuck),
-      m_nPercentageDuckChance(nPercentageDuckChance),
-      m_nDuckTimer(0),
-      m_bShotFiredByPlayerFlag(false),
-      m_bStrafeBack(false),
-      m_nStrafeTimer(0),
-      m_bNewTarget(false),
-      m_nCompetence(nCompetence),
-      m_nTimeOfLastRoll(0),
-      m_bAimImmediate(false),
-      m_vecLosBlockedOurPos(0.0f, 0.0f, -9999.0f),
-      m_nLosBlockedTime(0),
-      m_vecLosBlockedTargetPos(0.0f, 0.0f, -9999.0f),
-      m_nLosClearTime(0),
-      m_iNeedToMoveInCloserTime(0)
-{
-    if (m_pTargetPed)
-        REGISTER_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
-}
-
-CTaskComplexKillPedOnFootArmed::~CTaskComplexKillPedOnFootArmed()
-{
-    if (m_pTargetPed)
-        m_pTargetPed->CleanUpOldReference((CEntity **)&m_pTargetPed);
 }
 
 CTask *CTaskComplexKillPedOnFootMelee::CreateFirstSubTask(CPed *pPed)
@@ -4778,6 +4748,40 @@ CTask *CTaskComplexKillPedOnFootMelee::ControlSubTask(CPed *pPed)
         }
     }
     return pNewSubtask;
+}
+
+CTaskComplexKillPedOnFootArmed::CTaskComplexKillPedOnFootArmed(CPed *pTargetPed, uint32 nDuckingConditions,
+                                                               uint32 nTimeToDuck, uint32 nPercentageDuckChance,
+                                                               Int32 nCompetence)
+    : CTaskComplex(),
+      m_pTargetPed(pTargetPed),
+      m_nShootTimer(0),
+      m_nLastAttackTime(0),
+      m_nDuckingConditions(nDuckingConditions),
+      m_nTimeToDuck(nTimeToDuck),
+      m_nPercentageDuckChance(nPercentageDuckChance),
+      m_nDuckTimer(0),
+      m_bShotFiredByPlayerFlag(false),
+      m_bStrafeBack(false),
+      m_nStrafeTimer(0),
+      m_bNewTarget(false),
+      m_nCompetence(nCompetence),
+      m_nTimeOfLastRoll(0),
+      m_bAimImmediate(false),
+      m_vecLosBlockedOurPos(0.0f, 0.0f, -9999.0f),
+      m_nLosBlockedTime(0),
+      m_vecLosBlockedTargetPos(0.0f, 0.0f, -9999.0f),
+      m_nLosClearTime(0),
+      m_iNeedToMoveInCloserTime(0)
+{
+    if (m_pTargetPed)
+        REGISTER_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
+}
+
+CTaskComplexKillPedOnFootArmed::~CTaskComplexKillPedOnFootArmed()
+{
+    if (m_pTargetPed)
+        m_pTargetPed->CleanUpOldReference((CEntity **)&m_pTargetPed);
 }
 
 bool CTaskComplexKillPedOnFootArmed::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
@@ -6256,27 +6260,6 @@ CTaskComplexDestroyCar::~CTaskComplexDestroyCar()
         m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
 }
 
-CTaskComplexDestroyCarMelee::CTaskComplexDestroyCarMelee(CVehicle *pTargetVehicle)
-    : CTaskComplex(),
-      m_pTargetVehicle(pTargetVehicle),
-      m_vecTargetPos(0.0f, 0.0f, 0.0f),
-      m_fAttackRange(0.0f),
-      m_fArriveRange(0.0f),
-      m_nLastAttackTime(0),
-      m_bAbortAtLeisure(false),
-      m_bNewTarget(false),
-      m_pauseTimer(-1)
-{
-    if (m_pTargetVehicle)
-        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
-}
-
-CTaskComplexDestroyCarMelee::~CTaskComplexDestroyCarMelee()
-{
-    if (m_pTargetVehicle)
-        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
-}
-
 CTask *CTaskComplexDestroyCar::CreateNextSubTask(CPed *pPed)
 {
     CTask *p = NULL;
@@ -6392,6 +6375,27 @@ CTask *CTaskComplexDestroyCar::ControlSubTask(CPed *pPed)
     return m_pSubTask;
 }
 
+CTaskComplexDestroyCarMelee::CTaskComplexDestroyCarMelee(CVehicle *pTargetVehicle)
+    : CTaskComplex(),
+      m_pTargetVehicle(pTargetVehicle),
+      m_vecTargetPos(0.0f, 0.0f, 0.0f),
+      m_fAttackRange(0.0f),
+      m_fArriveRange(0.0f),
+      m_nLastAttackTime(0),
+      m_bAbortAtLeisure(false),
+      m_bNewTarget(false),
+      m_pauseTimer(-1)
+{
+    if (m_pTargetVehicle)
+        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
+}
+
+CTaskComplexDestroyCarMelee::~CTaskComplexDestroyCarMelee()
+{
+    if (m_pTargetVehicle)
+        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+}
+
 bool CTaskComplexDestroyCarMelee::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
     if (iPriority == ABORT_PRIORITY_IMMEDIATE)
@@ -6436,36 +6440,6 @@ bool CTaskComplexDestroyCarMelee::MakeAbortable(CPed *pPed, const int iPriority,
         m_bAbortAtLeisure = true;
         return false;
     }
-}
-
-CTaskComplexDestroyCarArmed::CTaskComplexDestroyCarArmed(CVehicle *pTargetVehicle, uint32 nDuckingConditions,
-                                                         uint32 nTimeToDuck, uint32 nPercentageDuckChance)
-    : CTaskComplex(),
-      m_pTargetVehicle(pTargetVehicle),
-      m_vecAttackerPos(0.0f, 0.0f, 0.0f),
-      m_vecTargetPos(0.0f, 0.0f, 0.0f),
-      m_vecToTarget(0.0f, 0.0f, 0.0f),
-      m_fAttackRange(0.0f),
-      m_nShootTimer(0),
-      m_fArriveRange(0.0f),
-      m_nLastAttackTime(0),
-      m_fDistanceToTarget(0.0f),
-      m_fDistanceToAttackPoint(0.0f),
-      m_bUsingAttackPoint(false),
-      m_nAttackPointIndex(-1),
-      m_nDuckingConditions(nDuckingConditions),
-      m_nTimeToDuck(nTimeToDuck),
-      m_nPercentageDuckChance(nPercentageDuckChance)
-{
-    // the original registers the argument's address, not the member's
-    if (pTargetVehicle)
-        REGISTER_REFERENCE(pTargetVehicle, (CEntity **)&pTargetVehicle);
-}
-
-CTaskComplexDestroyCarArmed::~CTaskComplexDestroyCarArmed()
-{
-    if (m_pTargetVehicle)
-        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
 }
 
 CTask *CTaskComplexDestroyCarMelee::CreateFirstSubTask(CPed *pPed)
@@ -6612,25 +6586,41 @@ CTask *CTaskComplexDestroyCarMelee::CreateSubTask(int iSubTaskType, CPed *pPed)
     return pSubTask;
 }
 
+CTaskComplexDestroyCarArmed::CTaskComplexDestroyCarArmed(CVehicle *pTargetVehicle, uint32 nDuckingConditions,
+                                                         uint32 nTimeToDuck, uint32 nPercentageDuckChance)
+    : CTaskComplex(),
+      m_pTargetVehicle(pTargetVehicle),
+      m_vecAttackerPos(0.0f, 0.0f, 0.0f),
+      m_vecTargetPos(0.0f, 0.0f, 0.0f),
+      m_vecToTarget(0.0f, 0.0f, 0.0f),
+      m_fAttackRange(0.0f),
+      m_nShootTimer(0),
+      m_fArriveRange(0.0f),
+      m_nLastAttackTime(0),
+      m_fDistanceToTarget(0.0f),
+      m_fDistanceToAttackPoint(0.0f),
+      m_bUsingAttackPoint(false),
+      m_nAttackPointIndex(-1),
+      m_nDuckingConditions(nDuckingConditions),
+      m_nTimeToDuck(nTimeToDuck),
+      m_nPercentageDuckChance(nPercentageDuckChance)
+{
+    // the original registers the argument's address, not the member's
+    if (pTargetVehicle)
+        REGISTER_REFERENCE(pTargetVehicle, (CEntity **)&pTargetVehicle);
+}
+
+CTaskComplexDestroyCarArmed::~CTaskComplexDestroyCarArmed()
+{
+    if (m_pTargetVehicle)
+        m_pTargetVehicle->CleanUpOldReference((CEntity **)&m_pTargetVehicle);
+}
+
 bool CTaskComplexDestroyCarArmed::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
     if (iPriority == ABORT_PRIORITY_URGENT || iPriority == ABORT_PRIORITY_IMMEDIATE)
         return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
     return false;
-}
-
-CTaskComplexRoadRage::CTaskComplexRoadRage(CPed *pTargetPed)
-    : CTaskComplex(),
-      m_pTargetPed(pTargetPed)
-{
-    if (m_pTargetPed)
-        REGISTER_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
-}
-
-CTaskComplexRoadRage::~CTaskComplexRoadRage()
-{
-    if (m_pTargetPed)
-        CLEAN_UP_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
 }
 
 // TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL and TASK_COMPLEX_SEEK_ENTITY each have their own copy of the body: sharing
@@ -6800,22 +6790,23 @@ CTask *CTaskComplexDestroyCarArmed::ControlSubTask(CPed *pPed)
     return pNewSubtask;
 }
 
+CTaskComplexRoadRage::CTaskComplexRoadRage(CPed *pTargetPed)
+    : CTaskComplex(),
+      m_pTargetPed(pTargetPed)
+{
+    if (m_pTargetPed)
+        REGISTER_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
+}
+
+CTaskComplexRoadRage::~CTaskComplexRoadRage()
+{
+    if (m_pTargetPed)
+        CLEAN_UP_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
+}
+
 bool CTaskComplexRoadRage::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
 {
     return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
-}
-
-CTaskComplexKillAllThreats::CTaskComplexKillAllThreats(const uint32 nDuckingConditions, const uint32 nTimeToDuck,
-                                                       const uint32 nPercentageDuckChance)
-    : CTaskComplex(),
-      m_nDuckingConditions(nDuckingConditions),
-      m_nTimeToDuck(nTimeToDuck),
-      m_nPercentageDuckChance(nPercentageDuckChance)
-{
-}
-
-CTaskComplexKillAllThreats::~CTaskComplexKillAllThreats()
-{
 }
 
 CTask *CTaskComplexRoadRage::CreateFirstSubTask(CPed *pPed)
@@ -6975,6 +6966,19 @@ CTask *CTaskComplexRoadRage::CreateSubTask(int iSubTaskType, CPed *pPed) const
         return NULL;
     }
     return NULL;
+}
+
+CTaskComplexKillAllThreats::CTaskComplexKillAllThreats(const uint32 nDuckingConditions, const uint32 nTimeToDuck,
+                                                       const uint32 nPercentageDuckChance)
+    : CTaskComplex(),
+      m_nDuckingConditions(nDuckingConditions),
+      m_nTimeToDuck(nTimeToDuck),
+      m_nPercentageDuckChance(nPercentageDuckChance)
+{
+}
+
+CTaskComplexKillAllThreats::~CTaskComplexKillAllThreats()
+{
 }
 
 CTask *CTaskComplexKillAllThreats::CreateNextSubTask(CPed *pPed)

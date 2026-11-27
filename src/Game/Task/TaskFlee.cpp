@@ -66,6 +66,48 @@ bool CTaskComplexFleePoint::MakeAbortable(CPed *pPed, const int iPriority, const
     return m_pSubTask->MakeAbortable(pPed, iPriority, pEvent);
 }
 
+// CreateFirstSubTask and CreateNextSubTask at libGTASA's place (TaskFlee.cpp:163, :176, ahead of CreateSubTask :222).
+// Both wait on CreateSubTask, so they come out in the later pass at this place: after the Clone copies and ??_E of
+// CTaskComplexWanderFlee and CTaskComplexFleePoint, ahead of CTaskComplexFleeEntity's ??_E, as at 65d100/65d150.
+CTask *CTaskComplexFleePoint::CreateFirstSubTask(CPed *pPed)
+{
+    if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
+        return CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_ANY_CAR);
+    ComputeTargetPoint(pPed);
+    return CreateSubTask(CTaskTypes::TASK_SIMPLE_GO_TO_POINT);
+}
+
+CTask *CTaskComplexFleePoint::CreateNextSubTask(CPed *pPed)
+{
+    CTask *pSubTask = NULL;
+    const int iType = m_pSubTask->GetTaskType();
+    switch (m_pSubTask->GetTaskType())
+    {
+    case CTaskTypes::TASK_COMPLEX_LEAVE_ANY_CAR:
+        ComputeTargetPoint(pPed);
+        pSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_GO_TO_POINT);
+        break;
+    case CTaskTypes::TASK_COMPLEX_SEQUENCE:
+        pSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED);
+        break;
+    case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
+        pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_SEQUENCE);
+        break;
+    case CTaskTypes::TASK_SIMPLE_GO_TO_POINT:
+    {
+        ComputeTargetPoint(pPed);
+        CVector vDir;
+        vDir.FromSubtract(m_vTargetPoint, m_vFleePos);
+        if (vDir.MagnitudeSqr() > m_fSafeDistance * m_fSafeDistance)
+            pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL);
+        else
+            pSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_GO_TO_POINT);
+        break;
+    }
+    }
+    return pSubTask;
+}
+
 CTask *CTaskComplexFleePoint::CreateSubTask(const int iSubTaskType)
 {
     CTask *pSubTask = NULL;
@@ -688,45 +730,6 @@ CTaskComplexFleeAnyMeans::~CTaskComplexFleeAnyMeans()
 const int CTaskComplexFleeAnyMeans::ms_iShootTime = 4000;
 const int CTaskComplexFleeAnyMeans::ms_iShootRecoverTime = 4000;
 const float CTaskComplexFleeAnyMeans::ms_fStealCarDist = 20.0f;
-
-CTask *CTaskComplexFleePoint::CreateFirstSubTask(CPed *pPed)
-{
-    if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
-        return CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_ANY_CAR);
-    ComputeTargetPoint(pPed);
-    return CreateSubTask(CTaskTypes::TASK_SIMPLE_GO_TO_POINT);
-}
-
-CTask *CTaskComplexFleePoint::CreateNextSubTask(CPed *pPed)
-{
-    CTask *pSubTask = NULL;
-    const int iType = m_pSubTask->GetTaskType();
-    switch (m_pSubTask->GetTaskType())
-    {
-    case CTaskTypes::TASK_COMPLEX_LEAVE_ANY_CAR:
-        ComputeTargetPoint(pPed);
-        pSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_GO_TO_POINT);
-        break;
-    case CTaskTypes::TASK_COMPLEX_SEQUENCE:
-        pSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED);
-        break;
-    case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
-        pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_SEQUENCE);
-        break;
-    case CTaskTypes::TASK_SIMPLE_GO_TO_POINT:
-    {
-        ComputeTargetPoint(pPed);
-        CVector vDir;
-        vDir.FromSubtract(m_vTargetPoint, m_vFleePos);
-        if (vDir.MagnitudeSqr() > m_fSafeDistance * m_fSafeDistance)
-            pSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL);
-        else
-            pSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_GO_TO_POINT);
-        break;
-    }
-    }
-    return pSubTask;
-}
 
 CTask *CTaskComplexFleeAnyMeans::CreateSubTask(const int iSubTaskType, CPed *pPed) const
 {
