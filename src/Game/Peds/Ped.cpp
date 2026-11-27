@@ -121,9 +121,9 @@ CVector aStdBonePosisions[303] = {
 
 // The file's own .rdata (86c278-86c2a8), after the header constants: cl writes it in definition order, and the
 // original's is Android's order of these definitions (Ped.cpp:1185-1189 before CalculateNewVelocity, 1354 before
-// UpdatePosition, 1935-1939 before ProcessEntityCollision, 3393 before GetBikeRidingSkill), where this file keeps the
-// exe's function order, so they're one block here (docs/symptoms/2026-11-21-0118). Android's TweakFloats: PC keeps them
-// in this file's .rdata and reads them there.
+// UpdatePosition, 1935-1939 before ProcessEntityCollision, 3393 before GetBikeRidingSkill). They're one block here,
+// from when this file kept the exe's function order (docs/symptoms/2026-11-21-0118); it's in libGTASA's DWARF order
+// since #4266. Android's TweakFloats: PC keeps them in this file's .rdata and reads them there.
 // the DWARF's tweak values, declared before CalculateNewVelocity. Which 0.9f and 0.1f spells which is unconfirmed
 static const float PED_SLOPE_PITCH_RATE = 0.75f;
 // K: nothing on PC reads it (both returning rates read PED_SLOPE_RETURN_RATE, 86c280), and cl drops an unread static

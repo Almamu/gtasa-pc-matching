@@ -2059,8 +2059,8 @@ bool CCollision::IsStoredPolyStillValidVerticalLine(const CVector &vecStart, flo
     return false;
 }
 
-// Defined before TestLineOfSight (a draft with a static of its own), so that its statics' guard ($S6) and atexit
-// thunks ($E7, $E8) are numbered the same in both builds.
+// Defined after TestLineOfSight, ProcessLineOfSight and ProcessVerticalLine, in libGTASA's DWARF order (since #3924;
+// until then it was ahead of TestLineOfSight, for its statics' guard and atexit thunks' numbers, $S6, $E7 and $E8).
 // Android's, with PC's tests: the triangle caps are >= 599, the disk test is m_nNoOfDisks != 0, the early exit tests
 // the sphere, box and triangle counts in that order, bCollided is set in an else and cleared before pSphere, and the
 // sections' and the second model's triangle tests read m_pTrianglePlaneArray, not pPlanesB. The first disk loop has a

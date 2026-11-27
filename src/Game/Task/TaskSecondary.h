@@ -141,8 +141,8 @@ public:
     virtual bool ProcessPed(CPed *pPed);
 };
 
-// The entity tasks after CTaskSimpleAffectSecondaryBehaviour, as libGTASA's DWARF has them (CTaskSimpleHoldEntity :362,
-// CTaskSimplePickUpEntity :445, CTaskSimplePutDownEntity :473, CTaskComplexGoPickUpEntity :507, CTaskSimpleDuck :567).
+// The entity tasks after CTaskSimpleAffectSecondaryBehaviour, as libGTASA's DWARF has them (CTaskSimpleHoldEntity :353,
+// CTaskSimplePickUpEntity :445, CTaskSimplePutDownEntity :473, CTaskComplexGoPickUpEntity :501, CTaskSimpleDuck :558).
 // TaskSecondary.obj's Clone copies, which wait for a later pass and come out in definition order, follow it
 // (6927b0-692d60); Android's header has the three holding tasks first.
 class CTaskSimpleHoldEntity : public CTaskSimple

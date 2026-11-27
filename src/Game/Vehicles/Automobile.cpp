@@ -75,8 +75,8 @@
 // The file's own .rdata (870fd4-8710d0), after the header constants: cl writes it in definition order, and the
 // original's is Android's order of these definitions (Automobile.cpp:87-88, 500-513, 861-868, 2418, 2815-2819,
 // 3645-3648, 4328-4330, 4587-4588, 5655, 6863-6869, 7167-7168, 7246-7249, 7308-7312, 7751-7757, 8315), with PC's
-// mouse steering after CAR_STEER_SMOOTH_RATE, where this file keeps the exe's function order, so they're one block
-// here (docs/symptoms/2026-11-21-0118). Android's TweakFloats: PC keeps them in this file's .rdata and reads them there
+// mouse steering after CAR_STEER_SMOOTH_RATE, one block from when this file kept the exe's function order (libGTASA's
+// order since #4266; docs/symptoms/2026-11-21-0118). Android's TweakFloats: PC keeps and reads them in its .rdata
 static const float BRAKE_TO_REVERSE_DURATION = 20.0f;
 static const float DAMAGED_DOOR_MAX_ANGLE = 0.15f;
 static const float MAX_RESTING_SPEED = 0.02f;
