@@ -48,54 +48,6 @@ CPad Pads[MAX_PADS];
 // invented extern pMouseDevice)
 #include "../win/osw.h"
 
-bool CPad::RightStickJustMoved()
-{
-    return NewState.RightStickY && !OldState.RightStickY;
-}
-
-// != 0 zeroes eax ahead of the setne, where the original only sets al
-bool CPad::LeftShoulder1Down()
-{
-    if (NewState.LeftShoulder1)
-        return true;
-    return false;
-}
-
-bool CPad::LeftShoulder2JustDown()
-{
-    return NewState.LeftShoulder2 && !OldState.LeftShoulder2;
-}
-
-bool CPad::LeftShoulder2JustUp()
-{
-    return !NewState.LeftShoulder2 && OldState.LeftShoulder2;
-}
-
-bool CPad::RightShoulder2JustUp()
-{
-    return !NewState.RightShoulder2 && OldState.RightShoulder2;
-}
-
-bool CPad::DPadUpJustUp()
-{
-    return !NewState.DPadUp && OldState.DPadUp;
-}
-
-bool CPad::DPadDownJustUp()
-{
-    return !NewState.DPadDown && OldState.DPadDown;
-}
-
-bool CPad::SelectJustDown()
-{
-    return NewState.Select && !OldState.Select;
-}
-
-bool CPad::ButtonSquareJustDown()
-{
-    return NewState.ButtonSquare && !OldState.ButtonSquare;
-}
-
 void CControllerState::Clear()
 {
     RightStickY = 0;
@@ -694,12 +646,19 @@ Int16 CPad::GetAnalogueUpDown()
     return 0;
 }
 
+// this and GetLookRight, CycleCameraModeUpJustDown, Next/LastStationJustUp, CycleWeaponLeftJustDown,
+// ShiftTargetLeftJustDown, JumpJustDown and GetDisplayVitalStats call Pad.h's JustDown/JustUp inlines, not their bodies
+// written out: the original's copies of LeftShoulder1Down to ButtonSquareJustDown are in Pad.cpp's run (53edb0-53ef20),
+// and nothing in the exe calls them. Two ifs, not one ||: with || cl puts the shared return false between the tests
+// and the last return, where the original has it at the end
 bool CPad::GetLookLeft()
 {
     if (DisablePlayerControls)
         return false;
 
-    if ((NewState.LeftShoulder2 && !OldState.LeftShoulder2) || (!NewState.RightShoulder2 && OldState.RightShoulder2))
+    if (LeftShoulder2JustDown())
+        return false;
+    if (RightShoulder2JustUp())
         return false;
 
     return NewState.LeftShoulder2 && !NewState.RightShoulder2;
@@ -710,7 +669,9 @@ bool CPad::GetLookRight()
     if (DisablePlayerControls)
         return false;
 
-    if ((NewState.RightShoulder2 && !OldState.RightShoulder2) || (!NewState.LeftShoulder2 && OldState.LeftShoulder2))
+    if (RightShoulder2JustDown())
+        return false;
+    if (LeftShoulder2JustUp())
         return false;
 
     return NewState.RightShoulder2 && !NewState.LeftShoulder2;
@@ -1075,7 +1036,7 @@ bool CPad::CycleCameraModeUpJustDown()
     case 0:
     case 2:
     case 3:
-        return NewState.Select && !OldState.Select;
+        return SelectJustDown();
     case 1:
         return DPadUpJustDown();
     }
@@ -1106,7 +1067,7 @@ bool CPad::NextStationJustUp()
     if (DisablePlayerControls)
         return false;
 
-    return !NewState.DPadUp && OldState.DPadUp;
+    return DPadUpJustUp();
 }
 
 bool CPad::LastStationJustUp()
@@ -1114,7 +1075,7 @@ bool CPad::LastStationJustUp()
     if (DisablePlayerControls)
         return false;
 
-    return !NewState.DPadDown && OldState.DPadDown;
+    return DPadDownJustUp();
 }
 
 bool CPad::CycleWeaponLeftJustDown()
@@ -1124,7 +1085,7 @@ bool CPad::CycleWeaponLeftJustDown()
     if (bDisablePlayerCycleWeapon)
         return false;
 
-    return NewState.LeftShoulder2 && !OldState.LeftShoulder2;
+    return LeftShoulder2JustDown();
 }
 
 bool CPad::CycleWeaponRightJustDown()
@@ -1208,7 +1169,7 @@ bool CPad::JumpJustDown()
     if (bDisablePlayerJump)
         return false;
 
-    return NewState.ButtonSquare && !OldState.ButtonSquare;
+    return ButtonSquareJustDown();
 }
 
 Bool8 CPad::GetSprint()
@@ -1252,7 +1213,7 @@ bool CPad::ShiftTargetLeftJustDown()
     if (DisablePlayerControls)
         return false;
 
-    return NewState.LeftShoulder2 && !OldState.LeftShoulder2;
+    return LeftShoulder2JustDown();
 }
 
 bool CPad::ShiftTargetRightJustDown()
@@ -1279,8 +1240,7 @@ Int16 CPad::GetDisplayVitalStats(CPed *pPed)
     Int32 M = Mode;
     if (M >= 0 && M <= 3 && !bHasGun)
     {
-        bool bResult = NewState.LeftShoulder1 != 0;
-        return bResult;
+        return LeftShoulder1Down();
     }
 
     return 0;

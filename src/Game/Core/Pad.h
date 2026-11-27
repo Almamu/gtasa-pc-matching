@@ -229,14 +229,16 @@ public:
     {
         m_bDebugCamPCOn = OnOrOff;
     }
-    bool RightStickJustMoved();
+    // PC only (libGTASA has no RightStickJustMoved): its copy (53ed90) comes right after SetDebugCamPC's, ahead of
+    // LeftShoulder1Down's. GetAccelerateJustDown's call to it is a real jump, which cl leaves uninlined
+    bool RightStickJustMoved() { return NewState.RightStickY && !OldState.RightStickY; }
     static bool GetMapPadOneToPadTwo() { return m_bMapPadOneToPadTwo; }
-    // GetDebugCamPCOn and the fifteen other body-less declarations this change adds below (GetLeftArrowJustUp,
-    // GetRightArrowJustUp, RightShoulder1JustUp, ButtonCircleJustUp, ShockButtonL/RJustUp, ChatIndicatedJustUp/Down,
-    // PedWalkJustDown, GetRadioTrackSkip, RadioTrackSkipJustDown, VehicleMouseLookJustDown, GetButtonJustDown/Up,
-    // GetFirstXButtonMouseButtonOn) are in libGTASA's DWARF (Pad.h:276-277, 451, 516, 547-566, 588-599) and Android's
-    // Pad.h, and no unit of libGTASA defines them: they pay for the count-fragile units' header moves (#3499)
-    static bool GetDebugCamPCOn();
+    // The thirteen body-less declarations below from #3499 (GetLeftArrowJustUp, GetRightArrowJustUp,
+    // ShockButtonL/RJustUp, ChatIndicatedJustUp/Down, PedWalkJustDown, GetRadioTrackSkip, RadioTrackSkipJustDown,
+    // VehicleMouseLookJustDown, GetButtonJustDown/Up, GetFirstXButtonMouseButtonOn) are in libGTASA's DWARF
+    // (Pad.h:276-277, 550-566, 588-599) and Android's Pad.h, and no unit of libGTASA defines them: they pay for the
+    // count-fragile units' header moves. #3499's GetDebugCamPCOn, RightShoulder1JustUp and ButtonCircleJustUp
+    // (Pad.h:451, 516, 547) are given back for the bodies of LeftShoulder1Down to ButtonSquareJustDown below (#3750)
     void StopShaking(Int16 PadNum);
     // real name unknown: named from what it does: Phase has reached PAD_PHASE_END; nothing calls it (was sub_53FB60)
     bool IsPhaseEnded();
@@ -267,38 +269,40 @@ public:
     int32 GetButtonCircle() { return NewState.ButtonCircle; }
     int32 GetShockButtonL() { return NewState.ShockButtonL; }
     int32 GetShockButtonR() { return NewState.ShockButtonR; }
-    // declared out of line in Android, and unreferenced on PC. StartButtonJustDown to LeftShoulder1JustUp, and
-    // DPadLeftJustUp to ButtonTriangleJustUp below, are in libGTASA's DWARF (Pad.h:500-512, 525-543) and Android's
-    // Pad.h, and no unit of libGTASA defines them: they pay for the count-fragile units' header moves (#3499)
-    bool StartButtonJustDown();
-    bool StartButtonJustUp();
-    bool LeftStickXJustActivated();
-    bool LeftStickYJustActivated();
-    bool RightStickXJustActivated();
-    bool RightStickYJustActivated();
-    bool LeftShoulder1Down();
-    bool RightShoulder1Down();
+    // In libGTASA's DWARF order (Pad.h:508-546), which Android's Pad.h shares. libGTASA defines none of
+    // LeftShoulder1Down, LeftShoulder2JustDown/Up, RightShoulder2JustUp, DPadUp/DownJustUp, SelectJustDown and
+    // ButtonSquareJustDown, and nothing in the exe calls them, yet the original's copies of them are Pad.cpp's,
+    // interleaved with this class's other copies in this order (53edb0-53ef60): bodies here that Pad.cpp's functions
+    // call and inline. Their bodies cost 19 symbols ahead of the count-fragile units' keys (il-dump of Camera, Stats,
+    // ControllerConfig and train), paid by giving back 16 of #3499's body-less declarations here (StartButtonJustDown/
+    // Up, Left/RightStickX/YJustActivated, RightShoulder1Down, DPadLeft/RightJustUp, DPadUp/DownDown, StartJustDown/Up,
+    // SelectJustUp, ButtonSquareJustUp and ButtonTriangleJustUp; libGTASA's Pad.h:500-506, 509, 525-543) and three
+    // above
+    // != 0 zeroes eax ahead of the setne, where the original only sets al
+    bool LeftShoulder1Down()
+    {
+        if (NewState.LeftShoulder1)
+            return true;
+        return false;
+    }
     bool LeftShoulder1JustDown() { return NewState.LeftShoulder1 && !OldState.LeftShoulder1; }
     bool LeftShoulder1JustUp();
-    bool LeftShoulder2JustDown();
-    bool LeftShoulder2JustUp();
+    bool LeftShoulder2JustDown() { return NewState.LeftShoulder2 && !OldState.LeftShoulder2; }
+    bool LeftShoulder2JustUp() { return !NewState.LeftShoulder2 && OldState.LeftShoulder2; }
     bool RightShoulder1JustDown() { return NewState.RightShoulder1 && !OldState.RightShoulder1; }
-    bool RightShoulder1JustUp();
     bool RightShoulder2JustDown() { return !!(NewState.RightShoulder2 && !OldState.RightShoulder2); }
-    bool RightShoulder2JustUp();
-    bool DPadUpJustUp();
-    bool DPadDownJustUp();
-    bool DPadLeftJustUp();
-    bool DPadRightJustUp();
-    bool DPadUpDown();
-    bool DPadDownDown();
-    bool StartJustDown();
-    bool StartJustUp();
-    bool SelectJustDown();
-    bool SelectJustUp();
-    bool ButtonSquareJustDown();
-    bool ButtonSquareJustUp();
-    bool ButtonTriangleJustUp();
+    bool RightShoulder2JustUp() { return !NewState.RightShoulder2 && OldState.RightShoulder2; }
+    bool DPadUpJustDown() { return NewState.DPadUp && !OldState.DPadUp; }
+    bool DPadUpJustUp() { return !NewState.DPadUp && OldState.DPadUp; }
+    bool DPadDownJustDown() { return NewState.DPadDown && !OldState.DPadDown; }
+    bool DPadDownJustUp() { return !NewState.DPadDown && OldState.DPadDown; }
+    bool DPadLeftJustDown() { return NewState.DPadLeft && !OldState.DPadLeft; }
+    bool DPadRightJustDown() { return NewState.DPadRight && !OldState.DPadRight; }
+    bool SelectJustDown() { return NewState.Select && !OldState.Select; }
+    bool ButtonSquareJustDown() { return NewState.ButtonSquare && !OldState.ButtonSquare; }
+    bool ButtonTriangleJustDown() { return NewState.ButtonTriangle && !OldState.ButtonTriangle; }
+    bool ButtonCrossJustDown() { return NewState.ButtonCross && !OldState.ButtonCross; }
+    bool ButtonCircleJustDown() { return NewState.ButtonCircle && !OldState.ButtonCircle; }
     bool ShockButtonLJustDown() { return NewState.ShockButtonL && !OldState.ShockButtonL; }
     bool ShockButtonLJustUp();
     bool GetPedWalk() { return NewState.m_bPedWalk ? true : false; }
@@ -394,14 +398,6 @@ public:
     void EnableControlsShortCut() { DisablePlayerControls &= ~0x100; }
     void DisableControlsScript() { DisablePlayerControls |= 0x20; }
     void EnableControlsScript() { DisablePlayerControls &= ~0x20; }
-    bool DPadUpJustDown() { return NewState.DPadUp && !OldState.DPadUp; }
-    bool DPadDownJustDown() { return NewState.DPadDown && !OldState.DPadDown; }
-    bool DPadLeftJustDown() { return NewState.DPadLeft && !OldState.DPadLeft; }
-    bool DPadRightJustDown() { return NewState.DPadRight && !OldState.DPadRight; }
-    bool ButtonTriangleJustDown() { return NewState.ButtonTriangle && !OldState.ButtonTriangle; }
-    bool ButtonCrossJustDown() { return NewState.ButtonCross && !OldState.ButtonCross; }
-    bool ButtonCircleJustDown() { return NewState.ButtonCircle && !OldState.ButtonCircle; }
-    bool ButtonCircleJustUp();
     bool ShockButtonRJustDown() { return NewState.ShockButtonR && !OldState.ShockButtonR; }
     bool ShockButtonRJustUp();
     bool ChatIndicatedJustUp();
