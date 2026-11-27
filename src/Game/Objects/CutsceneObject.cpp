@@ -1,5 +1,5 @@
-#include "CutsceneObject.h"
 #include "../Animation/AnimBlendClumpData.h"
+#include "CutsceneObject.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Collision/ColPoint.h"
 #include "../Collision/ColTriangle.h"

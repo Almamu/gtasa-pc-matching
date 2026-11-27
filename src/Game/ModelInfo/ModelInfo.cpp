@@ -1,12 +1,12 @@
 #include "BaseModelInfo.h"
 #include "ModelInfo.h"
-#include "PedModelInfo.h"
 #include "TimeModelInfo.h"
-#include "VehicleModelInfo.h"
 #include "WeaponModelInfo.h"
+#include "PedModelInfo.h"
 #include "../Collision/TempColModels.h"
 #include "../Core/KeyGen.h"
 #include "../Renderer/2DEffect.h"
+#include "VehicleModelInfo.h"
 
 static CStore<CAtomicModelInfo, 14000> ms_atomicModelStore;
 static CStore<CDamageAtomicModelInfo, 70> ms_damageAtomicModelStore;

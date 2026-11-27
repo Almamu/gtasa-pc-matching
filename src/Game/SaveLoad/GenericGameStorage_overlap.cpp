@@ -1,8 +1,6 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (850620-8506c0, #383)
 #include "../Core/Camera.h"
 #include <new>
-#include "GenericGameStorage.h"
-#include "pcsave.h"
 #include "../Audio/AERadioTrackManager.h"
 #include "../Buildings/IplStore.h"
 #include "../Control/cheat.h"
@@ -23,6 +21,8 @@
 #include "../Core/KeyGen.h"
 #include "../Core/Pad.h"
 #include "../Core/Pools.h"
+#include "pcsave.h"
+#include "GenericGameStorage.h"
 #include "../Core/Stats.h"
 #include "../Core/World.h"
 #include "../Core/player.h"

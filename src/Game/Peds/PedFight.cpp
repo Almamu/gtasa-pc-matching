@@ -1,3 +1,4 @@
+#include "../Task/TaskAttack.h"
 #include <stdio.h>
 #include <rwcore.h>
 #include <rpworld.h>
@@ -6,10 +7,10 @@
 #include "../Animation/AnimBlendClumpData.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Collision/ColPoint.h"
-#include "../Core/localisation.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (851030-8510d0, #383)
-#include "../Vehicles/handlingMgr.h"
+#include "../Core/localisation.h"
 // for KillPedWithCar
+#include "../Vehicles/handlingMgr.h"
 #include "PedIntelligence.h"
 #include "../Collision/ColModel.h"
 #include "../Core/Crime.h"
@@ -21,7 +22,6 @@
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Event/Events.h"
 #include "../Maths/Maths.h"
-#include "../Task/TaskAttack.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Vehicle.h"
 
