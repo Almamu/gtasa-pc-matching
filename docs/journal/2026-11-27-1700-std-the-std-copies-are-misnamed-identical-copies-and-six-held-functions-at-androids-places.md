@@ -32,20 +32,20 @@ backed change moves it.
 
 **Measured** (cpo's measure.sh; ord4-style `.bss` dump with tpl's bssdump.py):
 
-| | main f5373deff | this PR |
+| | main edfceda33 | this PR |
 |-|-|-|
 | build.py | matches | matches |
-| copies out of order (seq2) | 1,041 in 150 objects | **998** in 146 (1,011 from the source moves, 13 more from the renaming) |
+| copies out of order (seq2) | 876 in 140 objects | **833** in 136 |
 | own functions out of place (`link7.py --compare`) | 18 in 12 | 18 in 12 |
-| `.text` in place | 0x3cad4a (90.99%) | 0x3cbc3f (91.08%) |
-| `build.py --link-only --link7`, compact | 446,483 bytes differ | **442,546** |
-| the same, patched | 442,792 | **438,643** |
+| `.text` in place | 0x3d5739 (91.98%) | 0x3d662e (92.07%) |
+| `build.py --link-only --link7`, compact | 400,348 bytes differ | **396,409** |
+| the same, patched | 397,053 | **392,902** |
 | `.bss` (symbol order per object) | | 0 objects differ |
 
 Per object: AEUserRadioTrackManager 34 → 1, TimeCycle 4 → 2, handlingMgr 3 → 0, ColModel 3 → 1, AEAudioChannel,
-EmergencyPed and AnimBlendHierarchy 1 → 0; none worse. The source moves alone give 1,011 and the whole image
-difference; the renaming takes the census to 998 and leaves the image as it is. No header changed, so no count
-window moves.
+EmergencyPed and AnimBlendHierarchy 1 → 0; none worse. On f5373deff (before #4256) the source moves alone took the
+census from 1,041 to 1,011 and gave the whole image difference (446,483 → 442,546); the renaming took it to 998 and
+left the image as it was. No header changed, so no count window moves.
 
 ## Method (scratch `std/`, backed up in `~/.cache/gtasa-maintainer/std/`)
 
