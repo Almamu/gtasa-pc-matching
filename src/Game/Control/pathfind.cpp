@@ -617,12 +617,14 @@ void CPathFind::CountFloodFillGroups(UInt8 GraphType)
     }
 }
 
-// Android's stand-in (#697) for checks that compiled to nothing. libGTASA keeps only the loops (lines 2220-2363 have
-// no rows), and its DWARF has these locals, with IsolatedNodes and bAssertAtEnd constant 0 and Neighbours, Node1 and
-// Node2 never live, so it shows that checks were there but not what they were. Here it all compiles to a bare `ret`,
-// but the original's copy (44e780) comes out in cl's second pass, between CountFloodFillGroups and
-// GeneratePedCreationCoors, so its body used a header inline the unit's late batch holds: CPathNode::GetCoors does
-// (an empty body, the loops alone or the counter alone put it in the first pass, ahead of UnLoadPathFindData)
+// libGTASA's DWARF keeps this function's locals at function scope: Region, IsolatedNodes, Node, Neighbours, Node1 and
+// Node2 (Int32, one declaration at line 2210) and bAssertAtEnd (bool, 2211). Region and Node are the loops' counters;
+// IsolatedNodes and bAssertAtEnd are the constant 0 (never changed by code clang kept), and Neighbours, Node1 and Node2
+// are never live. libGTASA keeps only the loops (rows at 2209, 2217, 2219 and the closing brace at 2364; 2220-2363 have
+// none), so the checks in them compiled to nothing, but not as a dead block: r15c compiles an `if (0)` body there to a
+// bare `bx lr`, loops and all, while live checks through CDebug::DebugLine3D's empty body keep libGTASA's two loops
+// and its constant IsolatedNodes and bAssertAtEnd (they give Neighbours a constant 0, which libGTASA's lacks). Here it
+// all compiles to a bare `ret`
 void CPathFind::CheckGrid()
 {
     Int32 Region, IsolatedNodes, Node, Neighbours, Node1, Node2;
@@ -634,13 +636,27 @@ void CPathFind::CheckGrid()
     {
         for (Node = 0; Node < NumNodesCarNodes[Region] + NumNodesPedNodes[Region]; Node++)
         {
-            // FAKEMATCH (#4216): the dead block only holds the function in cl's second pass. The PC binary shows
-            // no code of it (the bytes are the same without it), its call is Android's guess, and `if (0)` stands
-            // in for Android's `if (Node < 0)`, which cl doesn't fold
-            if (0)
-            {
+            // FAKEMATCH (#4216): checks that compile to nothing and hold the function in cl's emission order (the bytes
+            // are the same without them), whose text is partly inferred. The original's copy (44e780) comes out in
+            // cl's second pass, between CountFloodFillGroups and GeneratePedCreationCoors, so the checks used a header
+            // inline the unit's late batch holds: CPathNode::GetCoors does (an empty body, the loops alone or the
+            // counter alone put it in the first pass, ahead of UnLoadPathFindData). Backed: the locals' names and
+            // types. Neighbours is the adjacency counter in every other function of this unit that declares it
+            // (`Neighbours < NumberAdjNodes`, `pAdjacentNodes[...][IndexAdjacentNodes + Neighbours]`), so the checks
+            // walked each node's links, and IsolatedNodes, by its name and its constant 0, counted nodes with no links
+            // in code that compiled out. Inferred: what Node1 and Node2 held and what set bAssertAtEnd, and the link
+            // drawing, through CDebug::DebugLine3D's empty body (Debug.h). Android's #697 stand-in draws with it too,
+            // but behind `if (Node < 0)`, which cl doesn't fold, and its naming pass put it in place of a printf
+            if (pNodes[Region][Node].NumberAdjNodes == 0)
                 IsolatedNodes++;
-                CDebug::DebugLine3D(pNodes[Region][Node].GetCoors(), pNodes[Region][Node].GetCoors(), 0, 0);
+
+            for (Neighbours = 0; Neighbours < pNodes[Region][Node].NumberAdjNodes; Neighbours++)
+            {
+                CDebug::DebugLine3D(
+                    pNodes[Region][Node].GetCoors(),
+                    FindNodePointer(pAdjacentNodes[Region][pNodes[Region][Node].IndexAdjacentNodes + Neighbours])
+                        ->GetCoors(),
+                    0, 0);
             }
         }
     }
@@ -2292,16 +2308,13 @@ void CPathFind::Shutdown()
         }
     }
 
-    // FAKEMATCH (#4216): a guessed dead block that only holds the function in cl's emission order, as CheckGrid's does
-    // (the bytes are the same without it). libGTASA has no rows between the removal (5981) and the closing brace
-    // (5992). The original's copy (450950) comes out in cl's second pass, between the second FindNodeCoorsForScript and
-    // TakeWidthIntoAccountForWandering, so this body used a header inline the unit's late batch holds:
-    // CPathNode::GetCoors does (with no body it comes out in the first pass). The node drawing and the `if (0)` are
-    // guesses
-    if (0)
-    {
-        CDebug::DebugLine3D(pNodes[0][0].GetCoors(), pNodes[0][0].GetCoors(), 0, 0);
-    }
+    // FAKEMATCH (#4216): a guessed drawing that compiles to nothing and only holds the function in cl's emission
+    // order, as CheckGrid's does (the bytes are the same without it). libGTASA has no rows between the removal's call
+    // (5984) and the closing brace (5992), and its DWARF keeps no local there. The original's copy (450950) comes out
+    // in cl's second pass, between the second FindNodeCoorsForScript and TakeWidthIntoAccountForWandering, so this
+    // used a header inline the unit's late batch holds: CPathNode::GetCoors does (with nothing here it comes out in the
+    // first pass). What was drawn is a guess; DebugLine3D's empty body is Debug.h's
+    CDebug::DebugLine3D(pNodes[0][0].GetCoors(), pNodes[0][0].GetCoors(), 0, 0);
 }
 
 CVector CPathFind::TakeWidthIntoAccountForWandering(CNodeAddress Node, UInt16 RandomSeed)

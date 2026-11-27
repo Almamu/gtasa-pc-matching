@@ -2333,30 +2333,50 @@ void RenderBuffer::RenderStuffInBuffer()
     ClearRenderBuffer();
 }
 
-// PC writes out MAX(ForwardX, -SideY) at each call, where Android keeps it in Size
+// PC writes out MAX(ForwardX, -SideY) at each call, where Android keeps it in Size. libGTASA's DWARF keeps, at function
+// scope: SpriteCoors (CVector, line 4383), GroundZ (float, 4384), DistX, DistY, Dist and ColourMult (floats, 4385), Red,
+// Green and Blue (UInt8, 4386), and alpha (Int32, 4446, the constant 255). SpriteCoors is live: libGTASA's first row
+// after the opening (4382) is 4444:14, `SpriteCoors = *pCoors`, the markers' position. The others have no location, and
+// 4387-4443 have no rows
 void CShadows::RenderIndicatorShadow(UInt32 ID, UInt8 Type, RwTexture *pTexture, CVector *pCoors, float ForwardX,
                                      float ForwardY, float SideX, float SideY, Int16 Brightness)
 {
-    // FAKEMATCH (#4216): a guessed dead block that only holds the function in cl's emission order, as CheckGrid's does
-    // (the bytes are the same without it). libGTASA has no rows between the opening (4382) and the markers (4444), and
-    // its DWARF keeps an older shadow's locals there unused (SpriteCoors, GroundZ, DistX, DistY, Dist, ColourMult, Red,
-    // Green, Blue). The original's copy (70ccb0) comes out last, after UpdatePermanentShadows, in StoreStaticShadow's
-    // pass, so that body called StoreStaticShadow, whose first nine parameters are this function's (with no call it
-    // comes out first, after RenderStuffInBuffer; a GeneratePolysForStaticShadow call puts it a pass short). The `if
-    // (0)` and the colour, depth, scale and distance arguments are guesses
+    CVector SpriteCoors;
+    float GroundZ;
+    float DistX, DistY, Dist, ColourMult;
+    UInt8 Red, Green, Blue;
+
+    // FAKEMATCH (#4216): a dead block that holds the function in cl's emission order (the bytes are the same without
+    // it), whose text is partly inferred. Backed: the StoreStaticShadow call (the original's copy, 70ccb0, comes out
+    // last, after UpdatePermanentShadows, in StoreStaticShadow's pass; with no call it comes out first, after
+    // RenderStuffInBuffer, and a GeneratePolysForStaticShadow call puts it a pass short), whose first nine arguments
+    // are this function's parameters, the same types in the same order, and whose colour arguments are the dead
+    // locals: StoreStaticShadow's own parameters are UInt8 Red, Green and Blue in libGTASA's DWARF, as these are. A
+    // distance (DistX, DistY, Dist) and a colour scale (ColourMult) feeding them follow CPickups::DoCollectableEffects,
+    // the game's other StoreStaticShadow that fades with distance (its depth, scale and distance arguments are reused
+    // here). Inferred: the `if (0)` (what compiled it out on both is unknown), the fade's formula, and GroundZ's use
+    // (none is known: a ground height, by its name)
     if (0)
     {
-        StoreStaticShadow(ID, Type, pTexture, pCoors, ForwardX, ForwardY, SideX, SideY, Brightness, 255, 255, 255,
+        DistX = pCoors->x - TheCamera.GetPosition().x;
+        DistY = pCoors->y - TheCamera.GetPosition().y;
+        Dist = CMaths::Sqrt(DistX * DistX + DistY * DistY);
+        ColourMult = (40.0f - Dist) / 40.0f;
+        Red = (UInt8)(ColourMult * 255.0f);
+        Green = (UInt8)(ColourMult * 255.0f);
+        Blue = (UInt8)(ColourMult * 255.0f);
+        StoreStaticShadow(ID, Type, pTexture, pCoors, ForwardX, ForwardY, SideX, SideY, Brightness, Red, Green, Blue,
                           4.0f, 1.0f, 40.0f, false, 0.0f);
     }
 
-    CVector Pos = *pCoors;
-    C3dMarkers::PlaceMarkerSet(ID, MARKER3D_CYLINDER2, Pos, MAX(ForwardX, -SideY) * 0.8f, COLMISSIONMARKER.red,
-                               COLMISSIONMARKER.green, COLMISSIONMARKER.blue, 255, 2048, 0.2f, 0);
-    C3dMarkers::PlaceMarkerSet(ID, MARKER3D_CYLINDER2, Pos, MAX(ForwardX, -SideY) * 0.9f, COLMISSIONMARKER.red,
-                               COLMISSIONMARKER.green, COLMISSIONMARKER.blue, 255, 2048, 0.2f, 0);
-    C3dMarkers::PlaceMarkerSet(ID, MARKER3D_CYLINDER2, Pos, MAX(ForwardX, -SideY), COLMISSIONMARKER.red,
-                               COLMISSIONMARKER.green, COLMISSIONMARKER.blue, 255, 2048, 0.2f, 0);
+    SpriteCoors = *pCoors;
+    Int32 alpha = 255;
+    C3dMarkers::PlaceMarkerSet(ID, MARKER3D_CYLINDER2, SpriteCoors, MAX(ForwardX, -SideY) * 0.8f, COLMISSIONMARKER.red,
+                               COLMISSIONMARKER.green, COLMISSIONMARKER.blue, alpha, 2048, 0.2f, 0);
+    C3dMarkers::PlaceMarkerSet(ID, MARKER3D_CYLINDER2, SpriteCoors, MAX(ForwardX, -SideY) * 0.9f, COLMISSIONMARKER.red,
+                               COLMISSIONMARKER.green, COLMISSIONMARKER.blue, alpha, 2048, 0.2f, 0);
+    C3dMarkers::PlaceMarkerSet(ID, MARKER3D_CYLINDER2, SpriteCoors, MAX(ForwardX, -SideY), COLMISSIONMARKER.red,
+                               COLMISSIONMARKER.green, COLMISSIONMARKER.blue, alpha, 2048, 0.2f, 0);
 }
 
 void CShadows::AffectColourWithLighting(uint8 shadowType, uint8 lightingMult, uint8 origR, uint8 origG, uint8 origB,

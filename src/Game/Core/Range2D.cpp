@@ -42,20 +42,20 @@ CVector2D CRange2D::GetRandomPointInRange()
 // The body compiles to a bare `ret 8`, but the original's copy (552f70) comes out after GetRandomPointInRange, in cl's
 // second pass, so its body used a header inline the unit's late batch holds. CVector's constructor does; floats alone
 // or no body put it in the first pass, ahead of the constructor. libGTASA has no rows between its line 84 and the
-// closing brace at 90 (a lone `bx lr`), with no locals left in its DWARF, so nothing shows what the body was.
+// closing brace at 90 (a lone `bx lr`) and no locals in its DWARF, but its parameters are a height (fRangeZ) and a
+// colour (nColour), and lines 86-89 leave room for four statements and no `if` around them: the range's four edges at
+// that height in that colour, one call to a line drawer that compiles to nothing a line (CDebug::DebugLine3D's empty
+// inline body, Debug.h). The corners go round as CTheScripts::DrawDebugSquare's do (script5.cpp)
 void CRange2D::DebugShowRange(float fRangeZ, int32 nColour)
 {
-    // FAKEMATCH (#4216): a guessed dead block (the edge drawing and the `if (0)` alike) that only holds the function in
-    // cl's second pass; the PC binary shows no code of it, and the bytes are the same without it
-    if (0)
-    {
-        CDebug::DebugLine3D(CVector(m_vec2DTopLeft.x, m_vec2DTopLeft.y, fRangeZ),
-                            CVector(m_vec2DBotRight.x, m_vec2DTopLeft.y, fRangeZ), nColour, nColour);
-        CDebug::DebugLine3D(CVector(m_vec2DBotRight.x, m_vec2DTopLeft.y, fRangeZ),
-                            CVector(m_vec2DBotRight.x, m_vec2DBotRight.y, fRangeZ), nColour, nColour);
-        CDebug::DebugLine3D(CVector(m_vec2DBotRight.x, m_vec2DBotRight.y, fRangeZ),
-                            CVector(m_vec2DTopLeft.x, m_vec2DBotRight.y, fRangeZ), nColour, nColour);
-        CDebug::DebugLine3D(CVector(m_vec2DTopLeft.x, m_vec2DBotRight.y, fRangeZ),
-                            CVector(m_vec2DTopLeft.x, m_vec2DTopLeft.y, fRangeZ), nColour, nColour);
-    }
+    // FAKEMATCH (#4216): DebugLine3D's empty body (Debug.h) and the edges' text are inferred; the PC binary shows no
+    // code of them, and the bytes are the same without them
+    CDebug::DebugLine3D(CVector(m_vec2DTopLeft.x, m_vec2DTopLeft.y, fRangeZ),
+                        CVector(m_vec2DBotRight.x, m_vec2DTopLeft.y, fRangeZ), nColour, nColour);
+    CDebug::DebugLine3D(CVector(m_vec2DBotRight.x, m_vec2DTopLeft.y, fRangeZ),
+                        CVector(m_vec2DBotRight.x, m_vec2DBotRight.y, fRangeZ), nColour, nColour);
+    CDebug::DebugLine3D(CVector(m_vec2DBotRight.x, m_vec2DBotRight.y, fRangeZ),
+                        CVector(m_vec2DTopLeft.x, m_vec2DBotRight.y, fRangeZ), nColour, nColour);
+    CDebug::DebugLine3D(CVector(m_vec2DTopLeft.x, m_vec2DBotRight.y, fRangeZ),
+                        CVector(m_vec2DTopLeft.x, m_vec2DTopLeft.y, fRangeZ), nColour, nColour);
 }
