@@ -15,10 +15,10 @@
 
 std::vector<const CTask *> CPedAttractor::ms_tasks;
 
-// The definitions are in libGTASA's DWARF order (its decl_lines), all but ComputeEffectPos and its three siblings (see
-// there). cl 13 then gives the original's layout of the unit's copies (cp3, #3750): ComputeAttractPos and
-// ComputeAttractHeading call ComputeDeltaPos and ComputeDeltaHeading, defined below them, so they wait for the second
-// pass and come out after the std::vector copies (5e97d0-5ea0b0), as the original's 5ea110 and 5ea1c0 do.
+// The definitions are in libGTASA's DWARF order (its decl_lines), all but ComputeEffectForwardDir (see there). cl 13
+// then gives the original's layout of the unit's copies (cp3, #3750): ComputeAttractPos and ComputeAttractHeading call
+// ComputeDeltaPos and ComputeDeltaHeading, defined below them, so they wait for the second pass and come out after the
+// std::vector copies (5e97d0-5ea0b0), as the original's 5ea110 and 5ea1c0 do.
 
 // inline on PC: AbortPedTasks has its body, and its out-of-line copy is with Ped.cpp's (5e95b0)
 inline void CPedTaskPair::Flush()
@@ -1380,6 +1380,23 @@ const CPedAttractor *CPedAttractorManager::GetRelevantAttractor(const CPed *pPed
     return NULL;
 }
 
+// inline on PC: the attractor's constructor has their bodies (PedAttractor.cpp:1721-1733, libGTASA's place)
+inline void CPedAttractorManager::ComputeEffectPos(const C2dEffect *pEffect, const CMatrix &mat, CVector &vPos)
+{
+    vPos.FromMultiply(mat, pEffect->m_posn);
+}
+
+inline void CPedAttractorManager::ComputeEffectUseDir(const C2dEffect *pEffect, const CMatrix &mat, CVector &vUseDir)
+{
+    vUseDir = Multiply3x3(mat, CVector(pEffect->attr.q.m_useDir));
+}
+
+inline void CPedAttractorManager::ComputeEffectQueueDir(const C2dEffect *pEffect, const CMatrix &mat,
+                                                        CVector &vQueueDir)
+{
+    vQueueDir = Multiply3x3(mat, CVector(pEffect->attr.q.m_queueDir));
+}
+
 // The DWARF's text (clangcol, 2026-11-14): the plane distance as `DotProduct(n, vPedPos) + d`, fDot as `DotProduct(w,
 // n)` and the constant first in the wander-path compare. It matches, and VC10 compiles it to the Steam exe's 606ff0
 // byte for byte, where the written-out sums this draft had were 169 bytes off there (Steam keeps d in a slot of its
@@ -1424,26 +1441,11 @@ bool CPedAttractorManager::IsApproachable(C2dEffect *pEffect, const CMatrix &mat
     return false;
 }
 
-// inline on PC: the attractor's constructor has their bodies. They come after IsApproachable, where libGTASA has them
-// just above it (PedAttractor.cpp:1721-1739, 1745): the original's IsApproachable (5ea220) waits for the second pass,
-// after ComputeAttractHeading, and an inline defined below it is what holds it there; their copies (5e96c0-5e9780) come
-// right after the shelter's ComputeAttractHeading either way.
-inline void CPedAttractorManager::ComputeEffectPos(const C2dEffect *pEffect, const CMatrix &mat, CVector &vPos)
-{
-    vPos.FromMultiply(mat, pEffect->m_posn);
-}
-
-inline void CPedAttractorManager::ComputeEffectUseDir(const C2dEffect *pEffect, const CMatrix &mat, CVector &vUseDir)
-{
-    vUseDir = Multiply3x3(mat, CVector(pEffect->attr.q.m_useDir));
-}
-
-inline void CPedAttractorManager::ComputeEffectQueueDir(const C2dEffect *pEffect, const CMatrix &mat,
-                                                        CVector &vQueueDir)
-{
-    vQueueDir = Multiply3x3(mat, CVector(pEffect->attr.q.m_queueDir));
-}
-
+// inline on PC, as its three siblings above are. It comes after IsApproachable, where libGTASA has it just above it
+// (PedAttractor.cpp:1739, 1745): the original's IsApproachable (5ea220) waits for the second pass, after
+// ComputeAttractHeading, and inlining an own function defined below it is what holds it there. This one is enough
+// (aud104: the four after IsApproachable, or only this one, give the same layout of the unit's copies; none, as in
+// libGTASA, puts IsApproachable in the first pass). Its copy (5e9780) comes after its siblings' either way.
 inline void CPedAttractorManager::ComputeEffectForwardDir(const C2dEffect *pEffect, const CMatrix &mat,
                                                           CVector &vForwardDir)
 {
