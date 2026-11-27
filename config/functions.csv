@@ -1548,7 +1548,7 @@ address,size,name,unit
 452c80,640,ZN9CPathFind20SwitchRoadsOffInAreaEffffffbbb,Game/Control/pathfind.cpp
 452f00,64,ZN9CPathFind23SwitchPedRoadsOffInAreaEffffffbb,Game/Control/pathfind.cpp
 452f40,80,ZN9CPathFind16LoadPathFindDataEi,Game/Control/pathfind.cpp
-452f90,16,sub_452F90,Game/Control/pathfind.cpp
+452f90,16,sub_452F90,Game/Control/pedpath.cpp
 452fa0,32,sub_452FA0,Game/Control/pedpath.cpp
 452fc0,64,sub_452FC0,Game/Control/pedpath.cpp
 453000,96,sub_453000,Game/Control/pedpath.cpp
