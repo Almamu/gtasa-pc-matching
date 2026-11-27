@@ -194,46 +194,51 @@ static void CameraBuildPerspClipPlanes(RwCamera *camera)
  * The y half's columns place characters: `scale = -(camera->recipViewWindow.y) * 0.5f` has y at 429:39 and `*` at
  * 429:42; the next scale line has `+` at 432:33, `*` at 432:45 and viewOffset's y at 432:67, so four characters
  * before `scale` and one before `camera`; pos.y has `-` at 439:29, then `+` at 440:20 and the macro at 440:23, on a
- * continuation line whose indent the rows don't show. Not as libGTASA has it, with the same bytes: one line per
- * statement, and 0.5f, which is 19 characters there (432:33, 439:29), some spelling VC6 folds the same (casts and
- * brackets round a constant fold). This replaces two local copies of the macros with a named temporary per product
- * and a hand-bracketed pos.z.
- * FAKEMATCH (#2291): the nested bracket COUNTS on the scale and pos lines (four pairs round each scale product, three
- * round each pos sum). The columns pin where characters sit, not how many are brackets: `0.5f + ( (scale) * (...))`
- * (one pair round the product, the SDK header's `( (s))` spacing) and a one-pair pos sum give the same 33 rows and
- * columns under r15c as this text (aud65, colfit), but under VC6 they are 37 bytes off from +120 (and the parallel
- * builder 23 from +10c). Each nested pair round arithmetic is one of VC6's scheduler paren nodes
- * (docs/decompiling.md#vc6s-scheduler): this many give CameraSync's big block the original's 34 and 35 ahead of its two
- * cuts, and where they sit renumbers the address temporaries that order pos.z's products. Of r4f's 24
- * column-consistent forms only this one matches, so the counts are chosen for the scheduler. The parallel builder's
- * single-pair form (whole-line pairs, a `dot` local) written here for both halves gives this block's 81 and 79 nodes
- * ahead of its cuts, and is 4 bytes off: pos.z's first two products come in the other order (pfv, 2026-11-26). */
+ * continuation line whose indent the rows don't show. This replaces two local copies of the macros.
+ * Not as libGTASA has it, with the same bytes: single bracket pairs, none nested, as in the parallel builder; each
+ * half's second scale line in two statements (the product, then 0.5f minus or plus it, one statement at 432 in
+ * libGTASA) and its pos line through a `dot` local (one statement over two lines there); and 0.5f, which is 19
+ * characters there (432:33, 439:29), some spelling VC6 folds the same (casts and brackets round a constant fold).
+ * `scale * (camera->viewOffset.y)` is libGTASA's operand order (the other order gives the same bytes). VC6's scheduler
+ * (docs/decompiling.md#vc6s-scheduler) cuts CameraSync's big block every 82 nodes, and each pair round arithmetic or a
+ * member read is one paren node: the x half needs 81 nodes ahead of the first cut and the y half 79 ahead of the
+ * second, as in the SDK object. The split also sets pos.z's product order: VC6 ranks address temporaries by their
+ * number mod 4, and each statement or pair ahead of the at vector's first read (the x half's IncrementScaled) moves the
+ * at and pos numbers by one. With the split, at.x's temporary is tv392, a multiple of 4 as tv360 was under the old
+ * nested brackets; with the x half's second scale line in one statement it is tv391 and pos.z's first two products
+ * swap (pfv's 4 bytes). Each of the 14 pairs taken out alone, the split undone in either half, or either dot product
+ * written in place puts the function 26 to 273 bytes off (cs2, 2026-11-27). */
 static RwCamera *CameraBuildPerspViewMatrix(RwCamera *camera)
 {
     RwReal scale;
     RwV3d vVector;
     const RwMatrix *cameraLTM = RwFrameGetLTMMacro(RwCameraGetFrame(camera));
     RwMatrix *viewMatrix = &camera->viewMatrix;
+    RwReal dot;
 
-    scale = -(camera->recipViewWindow.x) * 0.5f;
+    scale = (-(camera->recipViewWindow.x) * 0.5f);
     RwV3dScale(&vVector, &cameraLTM->right, scale);
-    scale = 0.5f - ((((scale * (camera->viewOffset.x)))));
+    scale = (scale * (camera->viewOffset.x));
+    scale = (0.5f - scale);
     RwV3dIncrementScaled(&vVector, &cameraLTM->at, scale);
 
     viewMatrix->right.x = vVector.x;
     viewMatrix->up.x = vVector.y;
     viewMatrix->at.x = vVector.z;
-    viewMatrix->pos.x = 0.5f - (((scale + (RwV3dDotProduct(&vVector, &cameraLTM->pos)))));
+    dot = (RwV3dDotProduct(&vVector, &cameraLTM->pos));
+    viewMatrix->pos.x = (0.5f - (scale + dot));
 
-    scale = -(camera->recipViewWindow.y) * 0.5f;
+    scale = (-(camera->recipViewWindow.y) * 0.5f);
     RwV3dScale(&vVector, &cameraLTM->up, scale);
-    scale = 0.5f + ((((scale * (camera->viewOffset.y)))));
+    scale = (scale * (camera->viewOffset.y));
+    scale = (0.5f + scale);
     RwV3dIncrementScaled(&vVector, &cameraLTM->at, scale);
 
     viewMatrix->right.y = vVector.x;
     viewMatrix->up.y = vVector.y;
     viewMatrix->at.y = vVector.z;
-    viewMatrix->pos.y = 0.5f - (((scale + (RwV3dDotProduct(&vVector, &cameraLTM->pos)))));
+    dot = (RwV3dDotProduct(&vVector, &cameraLTM->pos));
+    viewMatrix->pos.y = (0.5f - (scale + dot));
 
     viewMatrix->right.z = cameraLTM->at.x;
     viewMatrix->up.z = cameraLTM->at.y;
