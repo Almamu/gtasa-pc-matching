@@ -2868,15 +2868,6 @@ CTask *CTaskComplexScreamInCarThenLeave::CreateSubTask(const int iSubTaskType, C
     return pSubTask;
 }
 
-// AbortIK, GetPedsBopInfo and UpdateBopping are inline: their callers here inline them, and their out-of-line copies
-// (63c640, 63c8b0, 63c900) are what cl emits for an inline the file uses. GetPedsBopInfo and UpdateBopping are defined
-// with the bopping functions below, as libGTASA has them
-inline void CTaskSimpleCarDrive::AbortIK(CPed *pPed)
-{
-    if (g_ikChainMan.IsLooking(pPed))
-        g_ikChainMan.AbortLookAt(pPed);
-}
-
 CTaskSimpleCarDrive::CTaskSimpleCarDrive(CVehicle *pTargetVehicle, CTaskUtilityLineUpPedWithCar *pUtility,
                                          const bool bDriveAnyCar)
     : CTaskSimple(),
@@ -2967,6 +2958,15 @@ void CTaskSimpleCarDrive::TriggerIK(CPed *pPed)
             }
         }
     }
+}
+
+// AbortIK, GetPedsBopInfo and UpdateBopping are inline: their callers here inline them, and their out-of-line copies
+// (63c640, 63c8b0, 63c900) are what cl emits for an inline the file uses. GetPedsBopInfo and UpdateBopping are defined
+// with the bopping functions below, as libGTASA has them
+inline void CTaskSimpleCarDrive::AbortIK(CPed *pPed)
+{
+    if (g_ikChainMan.IsLooking(pPed))
+        g_ikChainMan.AbortLookAt(pPed);
 }
 
 bool CTaskSimpleCarDrive::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)

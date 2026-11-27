@@ -176,34 +176,6 @@ CTaskComplexReactToGunAimedAt::~CTaskComplexReactToGunAimedAt()
         CLEAN_UP_REFERENCE(m_pAggressorPed, (CEntity **)&m_pAggressorPed);
 }
 
-CTaskComplexWaitForBackup::CTaskComplexWaitForBackup(CPed *pAggressorPed, CPed *pBackupPed, const float fWaitDistance)
-    : CTaskComplex(),
-      m_pAggressorPed(pAggressorPed),
-      m_pBackupPed(pBackupPed),
-      m_fWaitDistance(fWaitDistance)
-{
-    if (m_pAggressorPed)
-    {
-        REGISTER_REFERENCE(m_pAggressorPed, (CEntity **)&m_pAggressorPed);
-    }
-    if (m_pBackupPed)
-    {
-        REGISTER_REFERENCE(m_pBackupPed, (CEntity **)&m_pBackupPed);
-    }
-}
-
-CTaskComplexWaitForBackup::~CTaskComplexWaitForBackup()
-{
-    if (m_pAggressorPed)
-    {
-        CLEAN_UP_REFERENCE(m_pAggressorPed, (CEntity **)&m_pAggressorPed);
-    }
-    if (m_pBackupPed)
-    {
-        CLEAN_UP_REFERENCE(m_pBackupPed, (CEntity **)&m_pBackupPed);
-    }
-}
-
 CTask *CTaskComplexReactToGunAimedAt::CreateNextSubTask(CPed *pPed)
 {
     CTask *pNextSubTask = NULL;
@@ -319,6 +291,34 @@ CTask *CTaskComplexReactToGunAimedAt::CreateSubTask(const int iSubTaskType, CPed
         break;
     }
     return pSubTask;
+}
+
+CTaskComplexWaitForBackup::CTaskComplexWaitForBackup(CPed *pAggressorPed, CPed *pBackupPed, const float fWaitDistance)
+    : CTaskComplex(),
+      m_pAggressorPed(pAggressorPed),
+      m_pBackupPed(pBackupPed),
+      m_fWaitDistance(fWaitDistance)
+{
+    if (m_pAggressorPed)
+    {
+        REGISTER_REFERENCE(m_pAggressorPed, (CEntity **)&m_pAggressorPed);
+    }
+    if (m_pBackupPed)
+    {
+        REGISTER_REFERENCE(m_pBackupPed, (CEntity **)&m_pBackupPed);
+    }
+}
+
+CTaskComplexWaitForBackup::~CTaskComplexWaitForBackup()
+{
+    if (m_pAggressorPed)
+    {
+        CLEAN_UP_REFERENCE(m_pAggressorPed, (CEntity **)&m_pAggressorPed);
+    }
+    if (m_pBackupPed)
+    {
+        CLEAN_UP_REFERENCE(m_pBackupPed, (CEntity **)&m_pBackupPed);
+    }
 }
 
 CTask *CTaskComplexWaitForBackup::CreateNextSubTask(CPed *pPed)

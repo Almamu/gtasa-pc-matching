@@ -340,6 +340,78 @@ private:
     void ComputeTarget(CVector &vTarget) const;
 };
 
+// The set-ped-in tasks ahead of CTaskSimpleCarGetOut and CTaskSimpleCarSetPedOut ahead of CTaskSimpleCarSlowDragPedOut,
+// as libGTASA's DWARF (:734, :799, :854; :954, :991, :1178) and Android's header have them. TaskCarAccessories.obj's
+// Clone copies, which wait for a later pass and come out in definition order, follow it (649d90-649fd0).
+class CTaskSimpleCarSetPedInAsPassenger : public CTaskSimple
+{
+    bool m_bIsFinished;  // 0x08
+    CAnimBlendAssociation *m_pAnim;  // 0x0c
+    CVehicle *m_pTargetVehicle;  // 0x10
+    int m_iTargetDoor;  // 0x14
+    CTaskUtilityLineUpPedWithCar *m_pUtility;  // 0x18
+    bool m_bWarpingInToCar;  // 0x1c
+    uint8 m_nDoorFlagsToClear;  // 0x1d
+    uint8 m_nNumGettingInToClear;  // 0x1e
+public:
+    CTaskSimpleCarSetPedInAsPassenger(CVehicle *pTargetVehicle, const int iTargetDoor,
+                                      CTaskUtilityLineUpPedWithCar *pUtility);
+private:
+    // libGTASA's DWARF declares this (TaskCarAccessories.h:771 private); no libGTASA unit defines it
+    void StartAnim(const CPed *);
+public:
+    virtual ~CTaskSimpleCarSetPedInAsPassenger();  // vtable 0
+    virtual CTask *Clone() const  // vtable 1
+    {
+        CTaskSimpleCarSetPedInAsPassenger *p =
+            new CTaskSimpleCarSetPedInAsPassenger(m_pTargetVehicle, m_iTargetDoor, m_pUtility);
+        p->m_bWarpingInToCar = m_bWarpingInToCar;
+        p->m_nDoorFlagsToClear = m_nDoorFlagsToClear;
+        p->m_nNumGettingInToClear = m_nNumGettingInToClear;
+        return p;
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_PASSENGER; }  // vtable 4
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }  // vtable 6
+    virtual bool ProcessPed(CPed *pPed);  // vtable 7
+    void SetIsWarpingPedIntoCar() { m_bWarpingInToCar = true; }
+    // libGTASA's DWARF declares these (TaskCarAccessories.h:757, :758); no libGTASA unit defines them
+    void SetDoorFlagsToClear(const uint8);
+    void SetNumGettingInToClear(const uint8);
+};
+
+class CTaskSimpleCarSetPedInAsDriver : public CTaskSimple
+{
+    bool m_bIsFinished;  // 0x08
+    CAnimBlendAssociation *m_pAnim;  // 0x0c
+    CVehicle *m_pTargetVehicle;  // 0x10
+    CTaskUtilityLineUpPedWithCar *m_pUtility;  // 0x14
+    bool m_bWarpingInToCar;  // 0x18
+    uint8 m_nDoorFlagsToClear;  // 0x19
+    uint8 m_nNumGettingInToClear;  // 0x1a
+public:
+    CTaskSimpleCarSetPedInAsDriver(CVehicle *pTargetVehicle, CTaskUtilityLineUpPedWithCar *pUtility);
+private:
+    // libGTASA's DWARF declares this (TaskCarAccessories.h:834 private); no libGTASA unit defines it
+    void StartAnim(const CPed *);
+public:
+    virtual ~CTaskSimpleCarSetPedInAsDriver();  // vtable 0
+    virtual CTask *Clone() const  // vtable 1
+    {
+        CTaskSimpleCarSetPedInAsDriver *p = new CTaskSimpleCarSetPedInAsDriver(m_pTargetVehicle, m_pUtility);
+        p->m_bWarpingInToCar = m_bWarpingInToCar;
+        p->m_nDoorFlagsToClear = m_nDoorFlagsToClear;
+        p->m_nNumGettingInToClear = m_nNumGettingInToClear;
+        return p;
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_DRIVER; }  // vtable 4
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }  // vtable 6
+    void SetIsWarpingPedIntoCar() { m_bWarpingInToCar = true; }
+    // libGTASA's DWARF declares these (TaskCarAccessories.h:814, :815); no libGTASA unit defines them
+    void SetDoorFlagsToClear(const uint8);
+    void SetNumGettingInToClear(const uint8);
+    virtual bool ProcessPed(CPed *pPed);  // vtable 7
+};
+
 // 0x20 bytes
 class CTaskSimpleCarGetOut : public CTaskSimple
 {
@@ -404,6 +476,46 @@ public:
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_CAR_FORCE_PED_OUT; }  // vtable 4
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }  // vtable 6
     virtual bool ProcessPed(CPed *pPed);  // vtable 7
+};
+
+// 0x18 bytes
+class CTaskSimpleCarSetPedOut : public CTaskSimple
+{
+    CVehicle *m_pTargetVehicle;  // 0x08
+    int m_iTargetDoor;  // 0x0c
+    bool m_bSwitchOffEngine;  // 0x10
+    bool m_bWarpingOutOfCar;  // 0x11
+    bool m_bFallingOutOfCar;  // 0x12
+    bool m_bKnockedOffBike;  // 0x13
+    uint8 m_nDoorFlagsToClear;  // 0x14
+    uint8 m_nNumGettingInToClear;  // 0x15
+public:
+    CTaskSimpleCarSetPedOut(CVehicle *pTargetVehicle, const int iTargetDoor, const bool bSwitchOffEngine);
+    virtual ~CTaskSimpleCarSetPedOut();  // vtable 0
+    virtual CTask *Clone() const  // vtable 1
+    {
+        CTaskSimpleCarSetPedOut *p = new CTaskSimpleCarSetPedOut(m_pTargetVehicle, m_iTargetDoor, m_bSwitchOffEngine);
+        p->m_bWarpingOutOfCar = m_bWarpingOutOfCar;
+        p->m_bFallingOutOfCar = m_bFallingOutOfCar;
+        p->m_bKnockedOffBike = m_bKnockedOffBike;
+        p->m_nDoorFlagsToClear = m_nDoorFlagsToClear;
+        p->m_nNumGettingInToClear = m_nNumGettingInToClear;
+        return p;
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_CAR_SET_PED_OUT; }  // vtable 4
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }  // vtable 6
+    virtual bool ProcessPed(CPed *pPed);  // vtable 7
+    // the body is from its inlined copy (CCutsceneMgr::LoadCutsceneData_preload)
+    void SetIsWarpingPedOutOfCar() { m_bWarpingOutOfCar = true; }
+    void SetIsFallingOutOfCar() { m_bFallingOutOfCar = true; }
+    void SetKnockedOffBike()
+    {
+        m_bKnockedOffBike = true;
+        m_bSwitchOffEngine = false;
+    }
+    void SetDoorFlagsToClear(const uint8 nDoorFlagsToClear) { m_nDoorFlagsToClear = nDoorFlagsToClear; }
+    void SetNumGettingInToClear(const uint8 nNumGettingInToClear) { m_nNumGettingInToClear = nNumGettingInToClear; }
+    static void PositionPedOutOfCollision(CPed *pPed, CVehicle *pVehicle, int nDoor);
 };
 
 // 0x20 bytes
@@ -626,115 +738,6 @@ public:
     virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 8
     virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 9
     virtual CTask *ControlSubTask(CPed *pPed);  // vtable 10
-};
-
-// 0x18 bytes
-class CTaskSimpleCarSetPedOut : public CTaskSimple
-{
-    CVehicle *m_pTargetVehicle;  // 0x08
-    int m_iTargetDoor;  // 0x0c
-    bool m_bSwitchOffEngine;  // 0x10
-    bool m_bWarpingOutOfCar;  // 0x11
-    bool m_bFallingOutOfCar;  // 0x12
-    bool m_bKnockedOffBike;  // 0x13
-    uint8 m_nDoorFlagsToClear;  // 0x14
-    uint8 m_nNumGettingInToClear;  // 0x15
-public:
-    CTaskSimpleCarSetPedOut(CVehicle *pTargetVehicle, const int iTargetDoor, const bool bSwitchOffEngine);
-    virtual ~CTaskSimpleCarSetPedOut();  // vtable 0
-    virtual CTask *Clone() const  // vtable 1
-    {
-        CTaskSimpleCarSetPedOut *p = new CTaskSimpleCarSetPedOut(m_pTargetVehicle, m_iTargetDoor, m_bSwitchOffEngine);
-        p->m_bWarpingOutOfCar = m_bWarpingOutOfCar;
-        p->m_bFallingOutOfCar = m_bFallingOutOfCar;
-        p->m_bKnockedOffBike = m_bKnockedOffBike;
-        p->m_nDoorFlagsToClear = m_nDoorFlagsToClear;
-        p->m_nNumGettingInToClear = m_nNumGettingInToClear;
-        return p;
-    }
-    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_CAR_SET_PED_OUT; }  // vtable 4
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }  // vtable 6
-    virtual bool ProcessPed(CPed *pPed);  // vtable 7
-    // the body is from its inlined copy (CCutsceneMgr::LoadCutsceneData_preload)
-    void SetIsWarpingPedOutOfCar() { m_bWarpingOutOfCar = true; }
-    void SetIsFallingOutOfCar() { m_bFallingOutOfCar = true; }
-    void SetKnockedOffBike()
-    {
-        m_bKnockedOffBike = true;
-        m_bSwitchOffEngine = false;
-    }
-    void SetDoorFlagsToClear(const uint8 nDoorFlagsToClear) { m_nDoorFlagsToClear = nDoorFlagsToClear; }
-    void SetNumGettingInToClear(const uint8 nNumGettingInToClear) { m_nNumGettingInToClear = nNumGettingInToClear; }
-    static void PositionPedOutOfCollision(CPed *pPed, CVehicle *pVehicle, int nDoor);
-};
-
-class CTaskSimpleCarSetPedInAsPassenger : public CTaskSimple
-{
-    bool m_bIsFinished;  // 0x08
-    CAnimBlendAssociation *m_pAnim;  // 0x0c
-    CVehicle *m_pTargetVehicle;  // 0x10
-    int m_iTargetDoor;  // 0x14
-    CTaskUtilityLineUpPedWithCar *m_pUtility;  // 0x18
-    bool m_bWarpingInToCar;  // 0x1c
-    uint8 m_nDoorFlagsToClear;  // 0x1d
-    uint8 m_nNumGettingInToClear;  // 0x1e
-public:
-    CTaskSimpleCarSetPedInAsPassenger(CVehicle *pTargetVehicle, const int iTargetDoor,
-                                      CTaskUtilityLineUpPedWithCar *pUtility);
-private:
-    // libGTASA's DWARF declares this (TaskCarAccessories.h:771 private); no libGTASA unit defines it
-    void StartAnim(const CPed *);
-public:
-    virtual ~CTaskSimpleCarSetPedInAsPassenger();  // vtable 0
-    virtual CTask *Clone() const  // vtable 1
-    {
-        CTaskSimpleCarSetPedInAsPassenger *p =
-            new CTaskSimpleCarSetPedInAsPassenger(m_pTargetVehicle, m_iTargetDoor, m_pUtility);
-        p->m_bWarpingInToCar = m_bWarpingInToCar;
-        p->m_nDoorFlagsToClear = m_nDoorFlagsToClear;
-        p->m_nNumGettingInToClear = m_nNumGettingInToClear;
-        return p;
-    }
-    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_PASSENGER; }  // vtable 4
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }  // vtable 6
-    virtual bool ProcessPed(CPed *pPed);  // vtable 7
-    void SetIsWarpingPedIntoCar() { m_bWarpingInToCar = true; }
-    // libGTASA's DWARF declares these (TaskCarAccessories.h:757, :758); no libGTASA unit defines them
-    void SetDoorFlagsToClear(const uint8);
-    void SetNumGettingInToClear(const uint8);
-};
-
-class CTaskSimpleCarSetPedInAsDriver : public CTaskSimple
-{
-    bool m_bIsFinished;  // 0x08
-    CAnimBlendAssociation *m_pAnim;  // 0x0c
-    CVehicle *m_pTargetVehicle;  // 0x10
-    CTaskUtilityLineUpPedWithCar *m_pUtility;  // 0x14
-    bool m_bWarpingInToCar;  // 0x18
-    uint8 m_nDoorFlagsToClear;  // 0x19
-    uint8 m_nNumGettingInToClear;  // 0x1a
-public:
-    CTaskSimpleCarSetPedInAsDriver(CVehicle *pTargetVehicle, CTaskUtilityLineUpPedWithCar *pUtility);
-private:
-    // libGTASA's DWARF declares this (TaskCarAccessories.h:834 private); no libGTASA unit defines it
-    void StartAnim(const CPed *);
-public:
-    virtual ~CTaskSimpleCarSetPedInAsDriver();  // vtable 0
-    virtual CTask *Clone() const  // vtable 1
-    {
-        CTaskSimpleCarSetPedInAsDriver *p = new CTaskSimpleCarSetPedInAsDriver(m_pTargetVehicle, m_pUtility);
-        p->m_bWarpingInToCar = m_bWarpingInToCar;
-        p->m_nDoorFlagsToClear = m_nDoorFlagsToClear;
-        p->m_nNumGettingInToClear = m_nNumGettingInToClear;
-        return p;
-    }
-    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_CAR_SET_PED_IN_AS_DRIVER; }  // vtable 4
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return false; }  // vtable 6
-    void SetIsWarpingPedIntoCar() { m_bWarpingInToCar = true; }
-    // libGTASA's DWARF declares these (TaskCarAccessories.h:814, :815); no libGTASA unit defines them
-    void SetDoorFlagsToClear(const uint8);
-    void SetNumGettingInToClear(const uint8);
-    virtual bool ProcessPed(CPed *pPed);  // vtable 7
 };
 
 // 0x34 bytes

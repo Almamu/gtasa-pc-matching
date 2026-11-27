@@ -19,113 +19,6 @@ class CObject;
 class CPed;
 class CTaskUtilityLineUpPedWithCar;
 class CVehicle;
-class CTaskSimpleHoldEntity : public CTaskSimple
-{
-protected:
-    CEntity *m_pHoldEntity;
-    CVector m_vecAttachOffset;
-    uint8 m_nBoneId;
-    uint8 m_nOrientateFlags;
-    float m_fHeadingOffset;
-    AnimationId m_nAnimId;
-    AssocGroupId m_nAnimGroup;
-    int32 m_nAnimFlags;
-    CAnimBlock *m_pAnimBlock;
-    CAnimBlendHierarchy *m_pAnimHierarchy;
-private:
-    bool m_bIsFinished;
-    bool m_bIsFirstTime;
-    bool m_bDontDropWhenAnimDone;
-    CAnimBlendAssociation *m_pAnim;
-public:
-    CTaskSimpleHoldEntity(CEntity *, const CVector *, uint8, uint8, AnimationId, AssocGroupId, bool);
-    CTaskSimpleHoldEntity(CEntity *, const CVector *, uint8, uint8, const char *, const char *, int32);
-    CTaskSimpleHoldEntity(CEntity *, const CVector *, uint8, uint8, CAnimBlock *, CAnimBlendHierarchy *, int32);
-    virtual ~CTaskSimpleHoldEntity();
-    virtual CTask *Clone() const
-    {
-        CTaskSimpleHoldEntity *pClone;
-        if (m_pAnimHierarchy)
-            pClone = new CTaskSimpleHoldEntity(m_pHoldEntity, &m_vecAttachOffset, m_nBoneId, m_nOrientateFlags,
-                                               m_pAnimBlock, m_pAnimHierarchy, m_nAnimFlags);
-        else
-            pClone = new CTaskSimpleHoldEntity(m_pHoldEntity, &m_vecAttachOffset, m_nBoneId, m_nOrientateFlags,
-                                               m_nAnimId, m_nAnimGroup, false);
-        return pClone;
-    }
-    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_HOLD_ENTITY; }
-    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
-    virtual bool ProcessPed(CPed *pPed);
-    virtual bool SetPedPosition(CPed *pPed);
-    void ReleaseEntity();
-    void DropEntity(CPed *pPed, bool bAtSpeed);
-    void PlayAnim(AnimationId nAnimId, AssocGroupId nAnimGroup);
-    static void FinishAnimHoldEntityCB(CAnimBlendAssociation *pAnim, void *pData);
-    CEntity *GetEntityBeingHeld() { return m_pHoldEntity; }
-    // an if, not Android's return m_pAnim != NULL: its copy (667990) is a bare setne with no xor eax, eax first
-    bool GetIsAnimPlaying()
-    {
-        if (m_pAnim != NULL)
-            return true;
-        return false;
-    }
-    bool GetIsFinished() { return m_bIsFinished; }
-    bool CanThrowEntity();
-    uint8 GetBoneId() { return m_nBoneId; }
-    void ChoosePutDownHeight(CPed *pPed);
-private:
-    void StartAnim(CPed *pPed);
-};
-
-class CTaskSimplePickUpEntity : public CTaskSimpleHoldEntity
-{
-protected:
-    float m_fTimeToAttach;
-    CVector m_vecTargetOffset;
-public:
-    CTaskSimplePickUpEntity(CEntity *, const CVector *, uint8, uint8, AnimationId, AssocGroupId, float);
-    CTaskSimplePickUpEntity(CEntity *, const CVector *, uint8, uint8, const char *, const char *, int32, float);
-    CTaskSimplePickUpEntity(CEntity *, const CVector *, uint8, uint8, CAnimBlock *, CAnimBlendHierarchy *, int32,
-                            float);
-    virtual CTask *Clone() const
-    {
-        if (m_pAnimHierarchy)
-            return new CTaskSimplePickUpEntity(m_pHoldEntity, &m_vecAttachOffset, m_nBoneId, m_nOrientateFlags,
-                                               m_pAnimBlock, m_pAnimHierarchy, m_nAnimFlags, m_fTimeToAttach);
-        else
-            return new CTaskSimplePickUpEntity(m_pHoldEntity, &m_vecAttachOffset, m_nBoneId, m_nOrientateFlags,
-                                               m_nAnimId, m_nAnimGroup, m_fTimeToAttach);
-    }
-    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_PICKUP_ENTITY; }
-    float GetTimeToAttach() { return m_fTimeToAttach; }
-    CVector *GetTargetOffset() { return &m_vecTargetOffset; }
-    void SetTargetOffset(CVector vecTargetOffset) { m_vecTargetOffset = vecTargetOffset; }
-};
-
-class CTaskSimplePutDownEntity : public CTaskSimpleHoldEntity
-{
-protected:
-    float m_fTimeToDrop;
-public:
-    CTaskSimplePutDownEntity(CEntity *, const CVector *, uint8, uint8, AnimationId, AssocGroupId, float);
-    CTaskSimplePutDownEntity(CEntity *, const CVector *, uint8, uint8, const char *, const char *, int32, float);
-    CTaskSimplePutDownEntity(CEntity *, const CVector *, uint8, uint8, CAnimBlock *, CAnimBlendHierarchy *, int32,
-                             float);
-    CTaskSimplePutDownEntity();
-    virtual CTask *Clone() const
-    {
-        if (m_pAnimHierarchy)
-            return new CTaskSimplePutDownEntity(m_pHoldEntity, &m_vecAttachOffset, m_nBoneId, m_nOrientateFlags,
-                                                m_pAnimBlock, m_pAnimHierarchy, m_nAnimFlags, m_fTimeToDrop);
-        else
-            return new CTaskSimplePutDownEntity(m_pHoldEntity, &m_vecAttachOffset, m_nBoneId, m_nOrientateFlags,
-                                                m_nAnimId, m_nAnimGroup, m_fTimeToDrop);
-    }
-    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_PUTDOWN_ENTITY; }
-    float GetTimeToDrop() { return m_fTimeToDrop; }
-    void SetTimeToDrop(float fTimeToDrop) { m_fTimeToDrop = fTimeToDrop; }
-};
-
 class CTaskSimpleSay : public CTaskSimple
 {
     int m_iSayID;
@@ -248,6 +141,138 @@ public:
     virtual bool ProcessPed(CPed *pPed);
 };
 
+// The entity tasks after CTaskSimpleAffectSecondaryBehaviour, as libGTASA's DWARF has them (CTaskSimpleHoldEntity :362,
+// CTaskSimplePickUpEntity :445, CTaskSimplePutDownEntity :473, CTaskComplexGoPickUpEntity :507, CTaskSimpleDuck :567).
+// TaskSecondary.obj's Clone copies, which wait for a later pass and come out in definition order, follow it
+// (6927b0-692d60); Android's header has the three holding tasks first.
+class CTaskSimpleHoldEntity : public CTaskSimple
+{
+protected:
+    CEntity *m_pHoldEntity;
+    CVector m_vecAttachOffset;
+    uint8 m_nBoneId;
+    uint8 m_nOrientateFlags;
+    float m_fHeadingOffset;
+    AnimationId m_nAnimId;
+    AssocGroupId m_nAnimGroup;
+    int32 m_nAnimFlags;
+    CAnimBlock *m_pAnimBlock;
+    CAnimBlendHierarchy *m_pAnimHierarchy;
+private:
+    bool m_bIsFinished;
+    bool m_bIsFirstTime;
+    bool m_bDontDropWhenAnimDone;
+    CAnimBlendAssociation *m_pAnim;
+public:
+    CTaskSimpleHoldEntity(CEntity *, const CVector *, uint8, uint8, AnimationId, AssocGroupId, bool);
+    CTaskSimpleHoldEntity(CEntity *, const CVector *, uint8, uint8, const char *, const char *, int32);
+    CTaskSimpleHoldEntity(CEntity *, const CVector *, uint8, uint8, CAnimBlock *, CAnimBlendHierarchy *, int32);
+    virtual ~CTaskSimpleHoldEntity();
+    virtual CTask *Clone() const
+    {
+        CTaskSimpleHoldEntity *pClone;
+        if (m_pAnimHierarchy)
+            pClone = new CTaskSimpleHoldEntity(m_pHoldEntity, &m_vecAttachOffset, m_nBoneId, m_nOrientateFlags,
+                                               m_pAnimBlock, m_pAnimHierarchy, m_nAnimFlags);
+        else
+            pClone = new CTaskSimpleHoldEntity(m_pHoldEntity, &m_vecAttachOffset, m_nBoneId, m_nOrientateFlags,
+                                               m_nAnimId, m_nAnimGroup, false);
+        return pClone;
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_HOLD_ENTITY; }
+    virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);
+    virtual bool ProcessPed(CPed *pPed);
+    virtual bool SetPedPosition(CPed *pPed);
+    void ReleaseEntity();
+    void DropEntity(CPed *pPed, bool bAtSpeed);
+    void PlayAnim(AnimationId nAnimId, AssocGroupId nAnimGroup);
+    static void FinishAnimHoldEntityCB(CAnimBlendAssociation *pAnim, void *pData);
+    CEntity *GetEntityBeingHeld() { return m_pHoldEntity; }
+    // an if, not Android's return m_pAnim != NULL: its copy (667990) is a bare setne with no xor eax, eax first
+    bool GetIsAnimPlaying()
+    {
+        if (m_pAnim != NULL)
+            return true;
+        return false;
+    }
+    bool GetIsFinished() { return m_bIsFinished; }
+    bool CanThrowEntity();
+    uint8 GetBoneId() { return m_nBoneId; }
+    void ChoosePutDownHeight(CPed *pPed);
+private:
+    void StartAnim(CPed *pPed);
+};
+
+class CTaskSimplePickUpEntity : public CTaskSimpleHoldEntity
+{
+protected:
+    float m_fTimeToAttach;
+    CVector m_vecTargetOffset;
+public:
+    CTaskSimplePickUpEntity(CEntity *, const CVector *, uint8, uint8, AnimationId, AssocGroupId, float);
+    CTaskSimplePickUpEntity(CEntity *, const CVector *, uint8, uint8, const char *, const char *, int32, float);
+    CTaskSimplePickUpEntity(CEntity *, const CVector *, uint8, uint8, CAnimBlock *, CAnimBlendHierarchy *, int32,
+                            float);
+    virtual CTask *Clone() const
+    {
+        if (m_pAnimHierarchy)
+            return new CTaskSimplePickUpEntity(m_pHoldEntity, &m_vecAttachOffset, m_nBoneId, m_nOrientateFlags,
+                                               m_pAnimBlock, m_pAnimHierarchy, m_nAnimFlags, m_fTimeToAttach);
+        else
+            return new CTaskSimplePickUpEntity(m_pHoldEntity, &m_vecAttachOffset, m_nBoneId, m_nOrientateFlags,
+                                               m_nAnimId, m_nAnimGroup, m_fTimeToAttach);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_PICKUP_ENTITY; }
+    float GetTimeToAttach() { return m_fTimeToAttach; }
+    CVector *GetTargetOffset() { return &m_vecTargetOffset; }
+    void SetTargetOffset(CVector vecTargetOffset) { m_vecTargetOffset = vecTargetOffset; }
+};
+
+class CTaskSimplePutDownEntity : public CTaskSimpleHoldEntity
+{
+protected:
+    float m_fTimeToDrop;
+public:
+    CTaskSimplePutDownEntity(CEntity *, const CVector *, uint8, uint8, AnimationId, AssocGroupId, float);
+    CTaskSimplePutDownEntity(CEntity *, const CVector *, uint8, uint8, const char *, const char *, int32, float);
+    CTaskSimplePutDownEntity(CEntity *, const CVector *, uint8, uint8, CAnimBlock *, CAnimBlendHierarchy *, int32,
+                             float);
+    CTaskSimplePutDownEntity();
+    virtual CTask *Clone() const
+    {
+        if (m_pAnimHierarchy)
+            return new CTaskSimplePutDownEntity(m_pHoldEntity, &m_vecAttachOffset, m_nBoneId, m_nOrientateFlags,
+                                                m_pAnimBlock, m_pAnimHierarchy, m_nAnimFlags, m_fTimeToDrop);
+        else
+            return new CTaskSimplePutDownEntity(m_pHoldEntity, &m_vecAttachOffset, m_nBoneId, m_nOrientateFlags,
+                                                m_nAnimId, m_nAnimGroup, m_fTimeToDrop);
+    }
+    virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_PUTDOWN_ENTITY; }
+    float GetTimeToDrop() { return m_fTimeToDrop; }
+    void SetTimeToDrop(float fTimeToDrop) { m_fTimeToDrop = fTimeToDrop; }
+};
+
+class CTaskComplexGoPickUpEntity : public CTaskComplex
+{
+    CEntity *m_pHoldEntity;
+    CVector m_vecAttachOffset;
+    CVector m_vecGoTargetOffset;
+    uint32 m_nStartTime;
+    static uint32 MAX_GOTO_TIME;
+    static uint32 MAX_PICKUP_TIME;
+    AssocGroupId m_nAnimGroup;
+    bool m_bAnimsReferenced;
+public:
+    CTaskComplexGoPickUpEntity(CEntity *, AssocGroupId);
+    virtual ~CTaskComplexGoPickUpEntity();  // vtable 0
+    virtual CTask *Clone() const { return new CTaskComplexGoPickUpEntity(m_pHoldEntity, m_nAnimGroup); }  // vtable 2
+    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_GO_PICKUP_ENTITY; }  // vtable 5
+    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
+    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 10
+    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 12
+    CEntity *GetEntityBeingHeld() { return m_pHoldEntity; }
+};
+
 enum eDuckControlTypes
 {
     DUCK_STANDALONE,
@@ -331,25 +356,4 @@ public:
     virtual bool ProcessPed(CPed *pPed);
     // libGTASA's DWARF declares this (TaskSecondary.h:660); no libGTASA unit defines it
     static CTask *CreateTask();
-};
-
-class CTaskComplexGoPickUpEntity : public CTaskComplex
-{
-    CEntity *m_pHoldEntity;
-    CVector m_vecAttachOffset;
-    CVector m_vecGoTargetOffset;
-    uint32 m_nStartTime;
-    static uint32 MAX_GOTO_TIME;
-    static uint32 MAX_PICKUP_TIME;
-    AssocGroupId m_nAnimGroup;
-    bool m_bAnimsReferenced;
-public:
-    CTaskComplexGoPickUpEntity(CEntity *, AssocGroupId);
-    virtual ~CTaskComplexGoPickUpEntity();  // vtable 0
-    virtual CTask *Clone() const { return new CTaskComplexGoPickUpEntity(m_pHoldEntity, m_nAnimGroup); }  // vtable 2
-    virtual int GetTaskType() const { return CTaskTypes::TASK_COMPLEX_GO_PICKUP_ENTITY; }  // vtable 5
-    virtual CTask *CreateFirstSubTask(CPed *pPed);  // vtable 11
-    virtual CTask *CreateNextSubTask(CPed *pPed);  // vtable 10
-    virtual CTask *ControlSubTask(CPed *pPed);  // vtable 12
-    CEntity *GetEntityBeingHeld() { return m_pHoldEntity; }
 };

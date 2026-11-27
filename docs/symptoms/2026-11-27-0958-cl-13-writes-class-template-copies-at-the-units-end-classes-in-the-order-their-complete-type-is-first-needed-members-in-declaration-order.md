@@ -30,6 +30,9 @@ zsrv's scratch `fm/cp3/t/t20-t26` with `kit/cc.sh`, and cpo's t11/t14 re-run):
   call. t11 has T<int> first though u1 calls T<float> first.
 - **T3. Inside a class, declaration order**, not body order or use order (t23). For in-class bodies the two agree,
   which is why plain inlines looked like body order.
+  It holds among members whose bodies are on the same side of the class's brace: the in-class ones of a round come
+  ahead of those defined after the class, whatever the declarations' order
+  ([11-27-1530](2026-11-27-1530-cl-13-writes-a-class-templates-copies-in-rounds-each-rounds-in-class-bodies-ahead-of-its-after-class-bodies-so-where-a-body-is-decides-its-place.md)).
 - **T4. Rounds.** Members referenced from non-template code are round 1; members first referenced from an
   instantiated template body are round 2, and so on. Each round is class order, then declaration order, and function
   templates come after the round's class members in first-reference order (t24, t25).

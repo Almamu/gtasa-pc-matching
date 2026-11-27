@@ -1093,38 +1093,6 @@ bool CTaskSimpleGoToPointFine::ProcessPed(CPed *pPed)
     return false;
 }
 
-CTask *CTaskComplexTrackEntity::ControlSubTask(CPed *pPed)
-{
-    if (!m_pEntity || (m_timer.IsSet() && m_timer.IsOutOfTime()))
-    {
-        if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
-            return NULL;
-        return m_pSubTask;
-    }
-
-    CalcTargetPos(pPed);
-
-    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE)
-    {
-        if (m_distToTargetSq > m_giveUpDist * m_giveUpDist)
-            return NULL;
-        if (m_distToTargetSq < m_nodeRouteDist * m_nodeRouteDist &&
-            m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
-            return CreateNextSubTask(pPed);
-    }
-    else if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT_FINE)
-    {
-        if (m_distToTargetSq >= m_nodeRouteDist * m_nodeRouteDist &&
-            m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
-            return CreateNextSubTask(pPed);
-        CalcMoveRatio(pPed);
-        CTaskSimpleGoToPointFine *pGoToTask = (CTaskSimpleGoToPointFine *)m_pSubTask;
-        pGoToTask->SetTargetPos(m_targetPos);
-        pGoToTask->SetMoveRatio(m_moveBlendRatio);
-    }
-    return m_pSubTask;
-}
-
 float CTaskSimpleGoToPointFine::BaseRatio(eMoveState movestate)
 {
     switch (movestate)
@@ -1368,6 +1336,38 @@ CTask *CTaskComplexTrackEntity::CreateFirstSubTask(CPed *pPed)
             m_moveBlendRatio = 3.0f;
     }
     return CreateNextSubTask(pPed);
+}
+
+CTask *CTaskComplexTrackEntity::ControlSubTask(CPed *pPed)
+{
+    if (!m_pEntity || (m_timer.IsSet() && m_timer.IsOutOfTime()))
+    {
+        if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+            return NULL;
+        return m_pSubTask;
+    }
+
+    CalcTargetPos(pPed);
+
+    if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE)
+    {
+        if (m_distToTargetSq > m_giveUpDist * m_giveUpDist)
+            return NULL;
+        if (m_distToTargetSq < m_nodeRouteDist * m_nodeRouteDist &&
+            m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+            return CreateNextSubTask(pPed);
+    }
+    else if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_GO_TO_POINT_FINE)
+    {
+        if (m_distToTargetSq >= m_nodeRouteDist * m_nodeRouteDist &&
+            m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
+            return CreateNextSubTask(pPed);
+        CalcMoveRatio(pPed);
+        CTaskSimpleGoToPointFine *pGoToTask = (CTaskSimpleGoToPointFine *)m_pSubTask;
+        pGoToTask->SetTargetPos(m_targetPos);
+        pGoToTask->SetMoveRatio(m_moveBlendRatio);
+    }
+    return m_pSubTask;
 }
 
 void CTaskComplexTrackEntity::SetOffsetPos(CVector offsetPos)

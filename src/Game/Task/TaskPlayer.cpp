@@ -1412,6 +1412,160 @@ CTaskSimpleSwim::~CTaskSimpleSwim()
         m_pTargetPed->CleanUpOldReference((CEntity **)&m_pTargetPed);
 }
 
+bool CTaskSimpleSwim::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
+{
+    if (iPriority == ABORT_PRIORITY_IMMEDIATE)
+    {
+        CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
+        // Android calls SetMoveState, which is out of line on PC (CPed::SetMoveState): this stores it directly
+        pPed->m_eMoveState = PEDMOVE_STILL;
+        pPed->m_eMoveStateAnim = PEDMOVE_STILL;
+        if (m_nSwimAnim != ANIM_STD_NUM)
+        {
+            CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, m_nSwimAnim);
+            if (pAnim)
+                pAnim->SetBlendDelta(-1000.0f);
+        }
+        pPed->RestoreHeadingRate();
+    }
+    else if (pEvent)
+    {
+        // Android has `> E_PRIORITY_KNOCK_OFF_BIKE`, which cl compiles to `cmp 0x46; jg`: PC's `cmp 0x47; jge` is this
+        if (pEvent->GetEventPriority() >= E_PRIORITY_SCRIPT_COMMAND_SP ||
+            (pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE && ((CEventDamage *)pEvent)->HasKilledPed() &&
+             ((CEventDamage *)pEvent)->m_bWitnessedFirstHand))
+        {
+            DestroyFxSystem();
+            return true;
+        }
+        return false;
+    }
+    else
+        return false;
+    DestroyFxSystem();
+    return true;
+}
+
+// Returns from each branch as Android does, which gives the original's zero register (ebp). The parentheses round the
+// gasp test's product put its fcomp ahead of the call's `add esp, 4`, and the move blend ratio is tested against
+// SWIM_PLAYER_TARGET_RANGE (the original reads that constant, not a literal 0.5f).
+bool CTaskSimpleSwim::ProcessPed(CPed *pPed)
+{
+    if (m_pClimbEnt)
+    {
+        CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 8.0f);
+        pPed->m_eMoveState = PEDMOVE_STILL;
+        pPed->m_eMoveStateAnim = PEDMOVE_STILL;
+        DestroyFxSystem();
+        return true;
+    }
+
+    if (m_fStopTimer > SWIM_STOP_TIME || pPed->m_nPedFlags.bInVehicle)
+    {
+        CAnimBlendAssociation *pAnim = NULL;
+        if (m_nSwimAnim != ANIM_STD_NUM)
+            pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, m_nSwimAnim);
+        AnimationId nAddAnimId = ANIM_STD_IDLE;
+        pPed->m_eMoveStateAnim = PEDMOVE_STILL;
+        pPed->m_eMoveState = PEDMOVE_STILL;
+        if (pAnim)
+        {
+            if (pAnim->GetAnimId() == ANIM_STD_CLIMB_GRAB)
+                pAnim->SetFlag(ABA_FLAG_ISFINISHAUTOREMOVE);
+            else
+                pAnim->SetBlendDelta(-4.0f);
+
+            if (m_nSwimAnim == ANIM_SWIM_BREAST)
+            {
+                nAddAnimId = ANIM_STD_WALK;
+                pPed->m_eMoveStateAnim = PEDMOVE_WALK;
+                pPed->m_eMoveState = PEDMOVE_WALK;
+            }
+            else if (m_nSwimAnim == ANIM_SWIM_CRAWL)
+            {
+                nAddAnimId = ANIM_STD_RUN;
+                pPed->m_eMoveStateAnim = PEDMOVE_RUN;
+                pPed->m_eMoveState = PEDMOVE_RUN;
+            }
+        }
+        CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, nAddAnimId, 4.0f);
+        pPed->RestoreHeadingRate();
+        DestroyFxSystem();
+        return true;
+    }
+
+    pPed->m_nPedFlags.bIsInTheAir = false;
+
+    if (pPed->IsPlayer())
+    {
+        if (m_nSwimTimer > 0 && m_nSwimState != SWIM_UNDERWATER)
+        {
+            ProcessControlAI(pPed);
+            if (m_nSwimTimer > CTimer::GetTimeElapsedInMilliseconds())
+                m_nSwimTimer -= CTimer::GetTimeElapsedInMilliseconds();
+            else
+                m_nSwimTimer = 0;
+            pPed->GetPlayerData()->m_moveBlendRatio = (m_vecTargetPos - pPed->GetPosition()).Magnitude2D();
+            if (pPed->GetPlayerData()->m_moveBlendRatio < SWIM_PLAYER_TARGET_RANGE)
+            {
+                pPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
+                CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE,
+                                             4.0f);
+                pPed->RestoreHeadingRate();
+                DestroyFxSystem();
+                return true;
+            }
+            if (pPed->GetPlayerData()->m_moveBlendRatio > 1.0)
+                pPed->GetPlayerData()->m_moveBlendRatio = 1.0f;
+        }
+        else
+        {
+            ProcessControlInput((CPlayerPed *)pPed);
+            m_nSwimTimer = 0;
+        }
+
+        bool bUnderWater = false;
+        float fUseBreathRate = 1.0f;
+        if (m_nSwimState == SWIM_UNDERWATER)
+        {
+            bUnderWater = true;
+            CAnimBlendAssociation *pAnim =
+                RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_SWIM_UWATER);
+            if (pAnim)
+                fUseBreathRate = 1.0f + pAnim->GetSpeed() * pAnim->GetBlendAmount();
+        }
+        ((CPlayerPed *)pPed)->HandlePlayerBreath(bUnderWater, fUseBreathRate);
+
+        // CONTEXT_GLOBAL_PAIN_CJ_SWIM_GASP
+        if (m_bAddedIdleAnim && m_nSwimState != SWIM_UNDERWATER &&
+            pPed->GetPlayerData()->m_fBreath < (CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BREATH_UNDERWATER) * 0.5f))
+            pPed->Say(CONTEXT_GLOBAL_PAIN_CJ_SWIM_GASP, 0, 1.0f, false, false, false);
+
+        pPed->SetMoveState(PEDMOVE_NONE);
+    }
+    else
+    {
+        ProcessControlAI(pPed);
+        if (m_nSwimState == SWIM_UNDERWATER)
+        {
+            CPedDamageResponseCalculator damageResponseCalculator(NULL, CTimer::GetTimeStep(), WEAPONTYPE_DROWNING,
+                                                                  PED_SPHERE_CHEST, false);
+            CEventDamage event(NULL, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_DROWNING, PED_SPHERE_CHEST, 0, false,
+                               pPed->m_nPedFlags.bInVehicle);
+            if (event.AffectsPed(pPed))
+                damageResponseCalculator.ComputeDamageResponse(pPed, event.GetDamageResponseData(), true);
+            else
+                event.GetDamageResponseData().SetDamageCalculated();
+            pPed->GetPedIntelligence()->AddEvent(event, false);
+        }
+    }
+
+    ProcessSwimAnims(pPed);
+    ProcessSwimmingResistance(pPed);
+    ProcessEffects(pPed);
+    return false;
+}
+
 // PC: only idle and breast stroke can jump or dive (with the fire button), the mouse takes the keyboard's place, the
 // pitch isn't inverted by a setting, and the roll and dive return at the same rate.
 // Where it differs from Android's source, each read off the asm:
@@ -2275,158 +2429,4 @@ void CTaskSimpleSwim::ProcessEffects(CPed *pPed)
             }
         }
     }
-}
-
-bool CTaskSimpleSwim::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
-{
-    if (iPriority == ABORT_PRIORITY_IMMEDIATE)
-    {
-        CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 1000.0f);
-        // Android calls SetMoveState, which is out of line on PC (CPed::SetMoveState): this stores it directly
-        pPed->m_eMoveState = PEDMOVE_STILL;
-        pPed->m_eMoveStateAnim = PEDMOVE_STILL;
-        if (m_nSwimAnim != ANIM_STD_NUM)
-        {
-            CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, m_nSwimAnim);
-            if (pAnim)
-                pAnim->SetBlendDelta(-1000.0f);
-        }
-        pPed->RestoreHeadingRate();
-    }
-    else if (pEvent)
-    {
-        // Android has `> E_PRIORITY_KNOCK_OFF_BIKE`, which cl compiles to `cmp 0x46; jg`: PC's `cmp 0x47; jge` is this
-        if (pEvent->GetEventPriority() >= E_PRIORITY_SCRIPT_COMMAND_SP ||
-            (pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE && ((CEventDamage *)pEvent)->HasKilledPed() &&
-             ((CEventDamage *)pEvent)->m_bWitnessedFirstHand))
-        {
-            DestroyFxSystem();
-            return true;
-        }
-        return false;
-    }
-    else
-        return false;
-    DestroyFxSystem();
-    return true;
-}
-
-// Returns from each branch as Android does, which gives the original's zero register (ebp). The parentheses round the
-// gasp test's product put its fcomp ahead of the call's `add esp, 4`, and the move blend ratio is tested against
-// SWIM_PLAYER_TARGET_RANGE (the original reads that constant, not a literal 0.5f).
-bool CTaskSimpleSwim::ProcessPed(CPed *pPed)
-{
-    if (m_pClimbEnt)
-    {
-        CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE, 8.0f);
-        pPed->m_eMoveState = PEDMOVE_STILL;
-        pPed->m_eMoveStateAnim = PEDMOVE_STILL;
-        DestroyFxSystem();
-        return true;
-    }
-
-    if (m_fStopTimer > SWIM_STOP_TIME || pPed->m_nPedFlags.bInVehicle)
-    {
-        CAnimBlendAssociation *pAnim = NULL;
-        if (m_nSwimAnim != ANIM_STD_NUM)
-            pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, m_nSwimAnim);
-        AnimationId nAddAnimId = ANIM_STD_IDLE;
-        pPed->m_eMoveStateAnim = PEDMOVE_STILL;
-        pPed->m_eMoveState = PEDMOVE_STILL;
-        if (pAnim)
-        {
-            if (pAnim->GetAnimId() == ANIM_STD_CLIMB_GRAB)
-                pAnim->SetFlag(ABA_FLAG_ISFINISHAUTOREMOVE);
-            else
-                pAnim->SetBlendDelta(-4.0f);
-
-            if (m_nSwimAnim == ANIM_SWIM_BREAST)
-            {
-                nAddAnimId = ANIM_STD_WALK;
-                pPed->m_eMoveStateAnim = PEDMOVE_WALK;
-                pPed->m_eMoveState = PEDMOVE_WALK;
-            }
-            else if (m_nSwimAnim == ANIM_SWIM_CRAWL)
-            {
-                nAddAnimId = ANIM_STD_RUN;
-                pPed->m_eMoveStateAnim = PEDMOVE_RUN;
-                pPed->m_eMoveState = PEDMOVE_RUN;
-            }
-        }
-        CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, nAddAnimId, 4.0f);
-        pPed->RestoreHeadingRate();
-        DestroyFxSystem();
-        return true;
-    }
-
-    pPed->m_nPedFlags.bIsInTheAir = false;
-
-    if (pPed->IsPlayer())
-    {
-        if (m_nSwimTimer > 0 && m_nSwimState != SWIM_UNDERWATER)
-        {
-            ProcessControlAI(pPed);
-            if (m_nSwimTimer > CTimer::GetTimeElapsedInMilliseconds())
-                m_nSwimTimer -= CTimer::GetTimeElapsedInMilliseconds();
-            else
-                m_nSwimTimer = 0;
-            pPed->GetPlayerData()->m_moveBlendRatio = (m_vecTargetPos - pPed->GetPosition()).Magnitude2D();
-            if (pPed->GetPlayerData()->m_moveBlendRatio < SWIM_PLAYER_TARGET_RANGE)
-            {
-                pPed->GetPlayerData()->m_moveBlendRatio = 0.0f;
-                CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, pPed->m_motionAnimGroup, ANIM_STD_IDLE,
-                                             4.0f);
-                pPed->RestoreHeadingRate();
-                DestroyFxSystem();
-                return true;
-            }
-            if (pPed->GetPlayerData()->m_moveBlendRatio > 1.0)
-                pPed->GetPlayerData()->m_moveBlendRatio = 1.0f;
-        }
-        else
-        {
-            ProcessControlInput((CPlayerPed *)pPed);
-            m_nSwimTimer = 0;
-        }
-
-        bool bUnderWater = false;
-        float fUseBreathRate = 1.0f;
-        if (m_nSwimState == SWIM_UNDERWATER)
-        {
-            bUnderWater = true;
-            CAnimBlendAssociation *pAnim =
-                RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_SWIM_UWATER);
-            if (pAnim)
-                fUseBreathRate = 1.0f + pAnim->GetSpeed() * pAnim->GetBlendAmount();
-        }
-        ((CPlayerPed *)pPed)->HandlePlayerBreath(bUnderWater, fUseBreathRate);
-
-        // CONTEXT_GLOBAL_PAIN_CJ_SWIM_GASP
-        if (m_bAddedIdleAnim && m_nSwimState != SWIM_UNDERWATER &&
-            pPed->GetPlayerData()->m_fBreath < (CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BREATH_UNDERWATER) * 0.5f))
-            pPed->Say(CONTEXT_GLOBAL_PAIN_CJ_SWIM_GASP, 0, 1.0f, false, false, false);
-
-        pPed->SetMoveState(PEDMOVE_NONE);
-    }
-    else
-    {
-        ProcessControlAI(pPed);
-        if (m_nSwimState == SWIM_UNDERWATER)
-        {
-            CPedDamageResponseCalculator damageResponseCalculator(NULL, CTimer::GetTimeStep(), WEAPONTYPE_DROWNING,
-                                                                  PED_SPHERE_CHEST, false);
-            CEventDamage event(NULL, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_DROWNING, PED_SPHERE_CHEST, 0, false,
-                               pPed->m_nPedFlags.bInVehicle);
-            if (event.AffectsPed(pPed))
-                damageResponseCalculator.ComputeDamageResponse(pPed, event.GetDamageResponseData(), true);
-            else
-                event.GetDamageResponseData().SetDamageCalculated();
-            pPed->GetPedIntelligence()->AddEvent(event, false);
-        }
-    }
-
-    ProcessSwimAnims(pPed);
-    ProcessSwimmingResistance(pPed);
-    ProcessEffects(pPed);
-    return false;
 }
