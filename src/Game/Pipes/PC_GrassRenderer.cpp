@@ -226,7 +226,7 @@ RwBool CGrassRenderer::DrawTriPlants(PPTriPlant *triPlants, RwInt32 numTriPlants
     return TRUE;
 }
 
-inline CPPTriPlantBuffer::CPPTriPlantBuffer()
+CPPTriPlantBuffer::CPPTriPlantBuffer()
 {
     m_currentIndex = 0;
     SetPlantModelsSet(PPPLANTBUF_MODEL_SET0);
@@ -234,7 +234,7 @@ inline CPPTriPlantBuffer::CPPTriPlantBuffer()
         m_pPlantModelsTab[i] = NULL;
 }
 
-inline CPPTriPlantBuffer::~CPPTriPlantBuffer()
+CPPTriPlantBuffer::~CPPTriPlantBuffer()
 {
 }
 
