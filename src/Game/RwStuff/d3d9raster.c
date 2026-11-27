@@ -1004,9 +1004,9 @@ rwD3D9RasterCopyQuad(RwRaster *raster, const RwRect *rect, RwBool scale)
        dstTopRaster again. The original reads the target's parent through the global's register ahead of the copy to
        ebp (`mov ecx, [ebx]; cmp ecx, ebx; mov ebp, ebx`): a CSE'd parent read that seeds the loop's first step, so the
        global carries all three references (colouring priority 33, ahead of the cube/face byte's 32 that takes ecx)
-       and dstTopRaster only its stores (36, ebp), as an inlined parameter would; cl 13 folds a plain local copy of the
-       global away first. Closest readable: the plain walk, 25 listing lines off; `dst = G; if (G->parent != G) do`, 24
-       (rgc, rgx: https://github.com/Almamu/gtasa-pc-matching/issues/2892#issuecomment-7207970920) */
+       and dstTopRaster only its stores (36, ebp), as an inlined parameter would. cl 13 folds a local copy of G away
+       unless it's used outside its block; the one later use (dstRect's offsets) spills it over the surface calls, 141.
+       Closest readable: the plain walk, 25; `dst = G; if (G->parent != G) do`, 24 (rgx, #2892 comment 7207970920) */
     {
         /* real name unknown: a name for the global's value in the walk */
         RwRaster *targetRaster;

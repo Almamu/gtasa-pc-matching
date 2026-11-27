@@ -464,9 +464,9 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *
 //   halving of the call's inliner frequency (f 0.3125 -> 0.156, weight 56 -> 76 against 74), so
 //   CGeneral::GetRandomNumberInRange(0, 100) stays out of line as in the original (tg738, inl2). Rows leave no level
 //   for it: the body's 847:10, 849:11, 850:8 are one tab below the type test (839:8), as the rocket's are (v2820).
-//   Closest readable forms: no level, 2659 bytes off; `bool b = true; if (b)` (class V, moves the layout), 2479; the
-//   `continue` top is neutral, and no readable code-less form halves the whole loop body either (c13). The smaller
-//   tagged form is r4c's `if (true && ...)` on the random test (it renumbers scopes, renaming statics A/D). See
+//   Closest readable form: no level, 2659 bytes off; the `continue` top is neutral, and no readable code-less form
+//   halves the whole loop body either (c13). Other stand-ins: `bool b = true; if (b)` (class V, moves the layout),
+//   2479, and r4c's smaller `if (true && ...)` on the random test (it renumbers scopes, renaming statics A/D). See
 //   https://github.com/Almamu/gtasa-pc-matching/issues/2820#issuecomment-7206765099
 // The rest is backed: the active test wraps the loop body, where Android has `if (!...) continue;` (libGTASA's 778:7
 // and 778:18 put the member 11 columns after the condition's start, no `!`, and the rows after it are a tab deeper
