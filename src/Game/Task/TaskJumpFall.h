@@ -196,8 +196,8 @@ public:
     void ApplyRollAndPitch(CPed *pPed);
 };
 
-// From here the classes are in libGTASA's DWARF order: CTaskSimpleLand :380, CTaskComplexFallToDeath :450,
-// CTaskSimpleJump :519, CTaskComplexJump :607, the climb tasks :659/:697, CTaskSimpleJetPack :792. Android's header has
+// From here the classes are in libGTASA's DWARF order: CTaskSimpleLand :372, CTaskComplexFallToDeath :428,
+// CTaskSimpleJump :512, CTaskComplexJump :594, the climb tasks :646/:691, CTaskSimpleJetPack :785. Android's header has
 // CTaskSimpleJump and CTaskSimpleJetPack earlier, but TaskJumpFall.obj's Clone copies, which wait for a later pass and
 // come out in definition order, follow the DWARF (67c3f0-67c690).
 class CTaskSimpleLand : public CTaskSimple
