@@ -85,9 +85,12 @@ public:
 };
 
 // The queues' limits are the DWARF's anonymous enums in the two classes (Events.h:138, 193), as Android's Events.h has
-// them. ms_iQueueSize (Events.h:158, 211), CountEvents and CountTasks (Events.h:153-154, 206-207) and
-// SetFacialResponseTaskType (Events.h:239) are libGTASA's DWARF declarations that no unit of libGTASA defines (Android's
-// Events.h has them too); they pay for the count-fragile units' header moves (#3499)
+// them. SetFacialResponseTaskType (Events.h:239) is a libGTASA DWARF declaration that no unit of libGTASA defines
+// (Android's Events.h has it too); it pays for the count-fragile units' header moves (#3499). The DWARF also declares
+// ms_iQueueSize (Events.h:158, 211), CountEvents and CountTasks (Events.h:153-154, 206-207) in both queues, and no
+// unit of libGTASA defines them either. PC has nothing of them (no code, data, row or symbol), and #3528 had added them
+// only as count payments, so they're taken back: their -10 symbols pay for the GetEventPriority bodies below (+6) and
+// CStore's ForAllItemsUsed after its class (Store.h, +3), which together are -1 in PedGroup.cpp (#3750)
 class CInformFriendsEventQueue
 {
     enum
@@ -96,7 +99,6 @@ class CInformFriendsEventQueue
         MIN_INFORM_TIME = 300,  // a friend is informed 300 to 800 ms after the event
         MAX_INFORM_TIME = 800,
     };
-    static int ms_iQueueSize;
     static CInformFriendsEvent ms_informFriendsEvents[MAX_QUEUE_SIZE];
 public:
     CInformFriendsEventQueue();
@@ -105,8 +107,6 @@ public:
     static bool Add(CPed *pPedToInform, CEvent *pEvent);
     static void Process();
     static void Flush();
-    static int CountEvents();
-    static int CountTasks(SArray<CTask *> &);
 };
 
 class CInformGroupEvent
@@ -130,7 +130,6 @@ class CInformGroupEventQueue
     {
         MAX_QUEUE_SIZE = 8,
     };
-    static int ms_iQueueSize;
     static CInformGroupEvent ms_informGroupEvents[MAX_QUEUE_SIZE];
 public:
     CInformGroupEventQueue();
@@ -139,8 +138,6 @@ public:
     static bool Add(CPed *pPedWhoInformed, CPedGroup *pPedGroup, CEvent *pEvent);
     static void Process();
     static void Flush();
-    static int CountEvents();
-    static int CountTasks(SArray<CTask *> &);
 };
 
 class CEventEditableResponse : public CEvent
@@ -872,7 +869,7 @@ public:
     CEventSexyVehicle(CVehicle *);
     virtual ~CEventSexyVehicle();  // vtable 0
     virtual int GetEventType() const { return CEventTypes::EVENT_SEXY_VEHICLE; }  // vtable 1
-    virtual int GetEventPriority() const { return 3; }  // vtable 2
+    virtual int GetEventPriority() const;  // vtable 2
     virtual int GetLifeTime() const { return 0; }  // vtable 3
     virtual CEvent *Clone() const { return new CEventSexyVehicle(m_pSexyVehicle); }  // vtable 4
     virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
@@ -886,7 +883,7 @@ public:
     CEventPedToChase(CPed *);
     virtual ~CEventPedToChase();  // vtable 0
     virtual int GetEventType() const { return CEventTypes::EVENT_PED_TO_CHASE; }  // vtable 1
-    virtual int GetEventPriority() const { return 1; }  // vtable 2
+    virtual int GetEventPriority() const;  // vtable 2
     virtual int GetLifeTime() const { return 0; }  // vtable 3
     virtual CEvent *Clone() const { return new CEventPedToChase(m_pPedToChase); }  // vtable 4
     virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
@@ -900,7 +897,7 @@ public:
     CEventPedToFlee(CPed *);
     virtual ~CEventPedToFlee();  // vtable 0
     virtual int GetEventType() const { return CEventTypes::EVENT_PED_TO_FLEE; }  // vtable 1
-    virtual int GetEventPriority() const { return 2; }  // vtable 2
+    virtual int GetEventPriority() const;  // vtable 2
     virtual int GetLifeTime() const { return 0; }  // vtable 3
     virtual CEvent *Clone() const { return new CEventPedToFlee(m_pPedToFlee); }  // vtable 4
     virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
@@ -1354,7 +1351,7 @@ public:
     {
     }
     virtual int GetEventType() const { return CEventTypes::EVENT_POTENTIAL_WALK_INTO_BUILDING; }  // vtable 1
-    virtual int GetEventPriority() const { return 30; }  // vtable 2
+    virtual int GetEventPriority() const;  // vtable 2
     virtual CEvent *Clone() const
     {
         return new CEventPotentialWalkIntoBuilding(m_pBuilding, m_vNormal, m_vPos, m_iMoveState);
@@ -1701,7 +1698,7 @@ public:
     CEventCarUpsideDown(CVehicle *);
     virtual ~CEventCarUpsideDown();  // vtable 0
     virtual int GetEventType() const { return CEventTypes::EVENT_CAR_UPSIDE_DOWN; }  // vtable 1
-    virtual int GetEventPriority() const { return 18; }  // vtable 2
+    virtual int GetEventPriority() const;  // vtable 2
     virtual int GetLifeTime() const { return 0; }  // vtable 3
     virtual CEvent *Clone() const { return new CEventCarUpsideDown(m_pVehicle); }  // vtable 4
     virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
@@ -1781,7 +1778,7 @@ public:
             CLEAN_UP_REFERENCE(m_pEntityMakingSound, &m_pEntityMakingSound);
     }
     virtual int GetEventType() const { return CEventTypes::EVENT_SOUND_LOUD; }  // vtable 1
-    virtual int GetEventPriority() const { return 16; }  // vtable 2
+    virtual int GetEventPriority() const;  // vtable 2
     virtual int GetLifeTime() const { return 0; }  // vtable 3
     virtual CEvent *CloneEditable() const { return new CEventSoundLoud(*m_pEntityMakingSound, m_Volume); }  // vtable 16
     virtual bool AffectsPed(CPed *pPed) const;  // vtable 5
@@ -1962,11 +1959,8 @@ public:
 // them at Events.h:3532-3612, as Android's Events.h does. That's why the original writes a GetEventPriority copy
 // after its class's other virtual copies (Events.obj: CEventGunShot 4ac6b0-4ac700, then 4ac710), and after every
 // class's copies in a unit whose constructors are inline (PedIntelligence.obj 5ff870-5ff910, in this order).
-// Six still have their bodies in class: CEventSoundLoud and CEventPotentialWalkIntoBuilding (the original keeps no
-// copy of either), and CEventSexyVehicle, CEventPedToChase, CEventPedToFlee and CEventCarUpsideDown (DWARF 3600,
-// 3605, 3604, 3610). Each body moved here costs one more symbol number than one in its class, so all seventy would
-// move every later symbol by +6 (mod 64). That's past PedGroup.cpp's room (-3..+2: ComputeScriptCommandTasks 5f7800
-// changes); sixty-four keep it at 0.
+// Each body here costs one more symbol number than one in its class, so the seventy move every later symbol by +6;
+// the queues' declarations taken back above pay for it.
 inline int CEventDanger::GetEventPriority() const { return 20; }
 inline int CEventEscalator::GetEventPriority() const { return 56; }
 inline int CEventVehicleOnFire::GetEventPriority() const { return 54; }
@@ -2015,6 +2009,7 @@ inline int CEventHighAngerAtPlayer::GetEventPriority() const { return 34; }
 inline int CEventHealthLow::GetEventPriority() const { return 68; }
 inline int CEventLowAngerAtPlayer::GetEventPriority() const { return 33; }
 inline int CEventPedEnteredMyVehicle::GetEventPriority() const { return 39; }
+inline int CEventPotentialWalkIntoBuilding::GetEventPriority() const { return 30; }
 inline int CEventPotentialWalkIntoFire::GetEventPriority() const { return 31; }
 inline int CEventFireNearby::GetEventPriority() const { return 17; }
 inline int CEventVehicleHitAndRun::GetEventPriority() const { return 14; }
@@ -2026,10 +2021,15 @@ inline int CEventCreatePartnerTask::GetEventPriority() const { return 6; }
 inline int CEventGroupEvent::GetEventPriority() const { return 41; }
 inline int CEventChatPartner::GetEventPriority() const { return 5; }
 inline int CEventSexyPed::GetEventPriority() const { return 4; }
+inline int CEventSexyVehicle::GetEventPriority() const { return 3; }
+inline int CEventPedToFlee::GetEventPriority() const { return 2; }
+inline int CEventPedToChase::GetEventPriority() const { return 1; }
 inline int CEventAttractor::GetEventPriority() const { return 0; }
 inline int CEventVehicleToSteal::GetEventPriority() const { return 7; }
 inline int CEventGunAimedAt::GetEventPriority() const { return 50; }
 inline int CEventVehicleDamage::GetEventPriority() const { return 49; }
+inline int CEventCarUpsideDown::GetEventPriority() const { return 18; }
+inline int CEventSoundLoud::GetEventPriority() const { return 16; }
 inline int CEventSoundQuiet::GetEventPriority() const { return 8; }
 
 // After the classes, as Android's Events.h has it (:2233): the original's PedGroup.h copies come after Events.h's in
