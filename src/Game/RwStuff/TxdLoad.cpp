@@ -305,26 +305,42 @@ void DealWithTxdWriteError(uint32 num, uint32 total, const char *pError)
     RsGlobal.quit = TRUE;
 }
 
+// libGTASA's DWARF keeps this function's five locals, in this order and at these lines: filename (char[64], 503), i
+// (int32, 504), pZero (char *, 505), pDirectory (CDirectory *, 506) and dirInfo (CDirectory::DirectoryInfo, 507), all
+// at function scope. Only pDirectory's allocation has rows (506); the next row is the return (612), so clang compiled
+// lines 508-611 out, and PC keeps only the allocations ahead of them: 0x800 bytes, then the directory, with neither
+// freed. pZero's 0x800 comes ahead of the directory on PC and its declaration is the line before pDirectory's, so it is
+// pZero's initialiser (clang drops an unused new[]; cl keeps it)
 bool CreateTxdImageForVideoCard()
 {
     char filename[64];
     int32 i;
-    // PC's also allocates 0x800 bytes and drops them, as it drops the directory: keeping them in Android's unused pZero
-    // is a guess
-    char *pZero = new char[0x800];
+    char *pZero = new char[2048];
     CDirectory *pDirectory = new CDirectory(5000);
     CDirectory::DirectoryInfo dirInfo;
 
-    // FAKEMATCH (#4216): a guessed dead block that only holds the function in cl's emission order, as CheckGrid's does
-    // (the bytes are the same without it). libGTASA has no rows between the directory (506) and the return (612), and
-    // its DWARF keeps filename, i, pZero and dirInfo unused, so clang compiled the image's writing out, and PC keeps
-    // only the two allocations. But the original's copy (7315a0) comes out last, after DealWithTxdWriteError, which
-    // nothing in the exe calls, so cl saw a call to it here (with no body this comes out first, ahead of
-    // ConvertingTexturesScreen). The loop and the `if (0)` are guesses at the text and at what removed it
+    // FAKEMATCH (#4216): a dead block that holds the function in cl's emission order (the bytes are the same without
+    // it), whose text is partly inferred. Backed: the locals above and their types (a sector-sized buffer named for
+    // zeroes, a 5000-entry directory, a DirectoryInfo and a 64-character filename, so the image of the texture
+    // dictionaries and its directory were built here); the DealWithTxdWriteError call (the original's copy, 7315a0,
+    // comes out after DealWithTxdWriteError, which nothing in the exe calls, and with no call it comes out first, ahead
+    // of ConvertingTexturesScreen), whose (num, total) take the loop's i of the directory's 5000; AddItem, the only
+    // CDirectory member that takes a DirectoryInfo; and the frees, which PC has none of. Inferred: the `if (0)` (what
+    // compiled it out on both is unknown), the name and padding statements, the error's condition and its message key
+    // (TheText's key; none is known), and the writing itself, whose locals (a stream or file id) would have been in an
+    // inner block, since the function's own scope has none
     if (0)
     {
+        memset(pZero, 0, 2048);
         for (i = 0; i < 5000; i++)
-            DealWithTxdWriteError(i, 5000, filename);
+        {
+            strcpy(dirInfo.name, filename);
+            if (dirInfo.size == 0)
+                DealWithTxdWriteError(i, 5000, filename);
+            pDirectory->AddItem(dirInfo);
+        }
+        delete pDirectory;
+        delete[] pZero;
     }
 
     return true;
