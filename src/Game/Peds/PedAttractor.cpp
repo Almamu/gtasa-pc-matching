@@ -19,9 +19,11 @@ std::vector<const CTask *> CPedAttractor::ms_tasks;
 // then gives the original's layout of the unit's copies (cp3, #3750): ComputeAttractPos and ComputeAttractHeading call
 // ComputeDeltaPos and ComputeDeltaHeading, defined below them, so they wait for the second pass and come out after the
 // std::vector copies (5e97d0-5ea0b0), as the original's 5ea110 and 5ea1c0 do.
+// None is spelt `inline`: libGTASA exports each as a strong symbol (T) and Android defines them plainly, and cl 13's
+// /O2 (/Ob2) expands them where the original does either way, with the same copies at the same places (#3750).
 
-// inline on PC: AbortPedTasks has its body, and its out-of-line copy is with Ped.cpp's (5e95b0)
-inline void CPedTaskPair::Flush()
+// AbortPedTasks has its body, and its out-of-line copy is with Ped.cpp's (5e95b0)
+void CPedTaskPair::Flush()
 {
     m_pPed = NULL;
     delete m_pTask;
@@ -62,13 +64,13 @@ CPedAttractor::CPedAttractor(C2dEffect *pEffect, CEntity *pEntity, const int iMo
     }
 }
 
-// inline on PC: RegisterPed and the broadcasts have their bodies
-inline int CPedAttractor::ComputeFreeSlot() const
+// RegisterPed and the broadcasts have their bodies
+int CPedAttractor::ComputeFreeSlot() const
 {
     return m_arrivedPeds.size();
 }
 
-inline int CPedAttractor::GetNoOfRegisteredPeds() const
+int CPedAttractor::GetNoOfRegisteredPeds() const
 {
     return m_arrivedPeds.size() + m_attractPeds.size();
 }
@@ -220,7 +222,7 @@ void CPedAttractor::ComputeAttractHeading(const int iSlot, float &fAttractHeadin
     }
 }
 
-inline void CPedAttractor::ComputeAttractTime(const int iSlot, bool bHasArrived, float &fAttractTime) const
+void CPedAttractor::ComputeAttractTime(const int iSlot, bool bHasArrived, float &fAttractTime) const
 {
     if (bHasArrived)
         fAttractTime = m_fAchieveQueueShuffleTime;
@@ -228,14 +230,13 @@ inline void CPedAttractor::ComputeAttractTime(const int iSlot, bool bHasArrived,
         fAttractTime = m_fAchieveQueueTime;
 }
 
-// inline on PC, though ComputeAttractPos and ComputeAttractHeading call their out-of-line copies (5e9600 and 5e9640,
-// with Ped.cpp's)
-inline float CPedAttractor::ComputeDeltaPos() const
+// ComputeAttractPos and ComputeAttractHeading call their out-of-line copies (5e9600 and 5e9640, with Ped.cpp's)
+float CPedAttractor::ComputeDeltaPos() const
 {
     return CGeneral::GetRandomNumberInRange(-m_fDeltaPos, m_fDeltaPos);
 }
 
-inline float CPedAttractor::ComputeDeltaHeading() const
+float CPedAttractor::ComputeDeltaHeading() const
 {
     return CGeneral::GetRandomNumberInRange(-m_fDeltaHeading, m_fDeltaHeading);
 }
@@ -1380,19 +1381,18 @@ const CPedAttractor *CPedAttractorManager::GetRelevantAttractor(const CPed *pPed
     return NULL;
 }
 
-// inline on PC: the attractor's constructor has their bodies (PedAttractor.cpp:1721-1733, libGTASA's place)
-inline void CPedAttractorManager::ComputeEffectPos(const C2dEffect *pEffect, const CMatrix &mat, CVector &vPos)
+// the attractor's constructor has their bodies (PedAttractor.cpp:1721-1733, libGTASA's place)
+void CPedAttractorManager::ComputeEffectPos(const C2dEffect *pEffect, const CMatrix &mat, CVector &vPos)
 {
     vPos.FromMultiply(mat, pEffect->m_posn);
 }
 
-inline void CPedAttractorManager::ComputeEffectUseDir(const C2dEffect *pEffect, const CMatrix &mat, CVector &vUseDir)
+void CPedAttractorManager::ComputeEffectUseDir(const C2dEffect *pEffect, const CMatrix &mat, CVector &vUseDir)
 {
     vUseDir = Multiply3x3(mat, CVector(pEffect->attr.q.m_useDir));
 }
 
-inline void CPedAttractorManager::ComputeEffectQueueDir(const C2dEffect *pEffect, const CMatrix &mat,
-                                                        CVector &vQueueDir)
+void CPedAttractorManager::ComputeEffectQueueDir(const C2dEffect *pEffect, const CMatrix &mat, CVector &vQueueDir)
 {
     vQueueDir = Multiply3x3(mat, CVector(pEffect->attr.q.m_queueDir));
 }
@@ -1441,13 +1441,13 @@ bool CPedAttractorManager::IsApproachable(C2dEffect *pEffect, const CMatrix &mat
     return false;
 }
 
-// inline on PC, as its three siblings above are. It comes after IsApproachable, where libGTASA has it just above it
-// (PedAttractor.cpp:1739, 1745): the original's IsApproachable (5ea220) waits for the second pass, after
-// ComputeAttractHeading, and inlining an own function defined below it is what holds it there. This one is enough
+// It comes after IsApproachable, where libGTASA has it just above it (PedAttractor.cpp:1739, 1745): the original's
+// IsApproachable (5ea220) waits for the second pass, after ComputeAttractHeading, and inlining an own function defined
+// below it is what holds it there. This one is enough
 // (aud104: the four after IsApproachable, or only this one, give the same layout of the unit's copies; none, as in
 // libGTASA, puts IsApproachable in the first pass). Its copy (5e9780) comes after its siblings' either way.
-inline void CPedAttractorManager::ComputeEffectForwardDir(const C2dEffect *pEffect, const CMatrix &mat,
-                                                          CVector &vForwardDir)
+void CPedAttractorManager::ComputeEffectForwardDir(const C2dEffect *pEffect, const CMatrix &mat,
+                                                   CVector &vForwardDir)
 {
     vForwardDir = Multiply3x3(mat, CVector(pEffect->attr.q.m_forwardDir));
 }
