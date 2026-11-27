@@ -14,6 +14,8 @@ class CPed;
 class CPhysical;
 
 // 0x814 bytes: CBmx's members start there
+// Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
+// inline bodies (cl 13 writes them out in definition order; the virtuals keep the vtable's order)
 class CBike : public CVehicle
 {
 public:
@@ -116,25 +118,25 @@ public:
                                CVector *pVecDamageNormal, eWeaponType weaponType);  // vtable 56
     virtual float FindWheelWidth(bool bRear);  // vtable 63
     virtual bool ProcessAI(uint32 &nProcContFlags);  // vtable 66
-
-    void SetupModelNodes();
-    void dmgDrawCarCollidingParticles(const CVector &DamagePosition, float fImpulse, eWeaponType weaponType);
+    Bool8 GetAllWheelsOffGround();
+    void ReduceHornCounter();
+    void PlayHornIfNecessary();
+    void ProcessBuoyancy();
+    void ResetSuspension();
+    void DoSoftGroundResistance(uint32 &nProcContFlags);
+    static void ProcessRiderAnims(CPed *pPed, CVehicle *pVehicle, CRideAnimData *pRideData,
+                                  tBikeHandlingData *pBikeHandData, int16 nFlags);
+    void FixHandsToBars(CPed *pPed);
+    void CalculateLeanMatrix();
     CPed *KnockOffRider(eWeaponType nHitType, uint8 nLocalDirn, CPed *pPed, bool bBeingJacked);
     void SetRemoveAnimFlags(CPed *pPed);
     void RemoveOnBikeAnims(CPed *);  // Android's and the DWARF's declaration (Bike.h:131), with no body there either
-    void ReduceHornCounter();
-    void ResetSuspension();
-    Bool8 GetAllWheelsOffGround();
-    void DebugCode();
-    void PlayHornIfNecessary();
-    void CalculateLeanMatrix();
+    void PlaceOnRoadProperly();
+    void GetCorrectedWorldDoorPosition(CVector &vecPosToRunTo, CVector vecAnimOffset, CVector vecSeatPos);
     static bool DamageKnockOffRider(CVehicle *pVehicle, float fImpulse, uint16 nPieceType, CEntity *pDamageEntity,
                                     CVector &vecDamagePos, CVector &vecDamageNormal);
-    static void ProcessRiderAnims(CPed *pPed, CVehicle *pVehicle, CRideAnimData *pRideData,
-                                  tBikeHandlingData *pBikeHandData, int16 nFlags);
-    void GetCorrectedWorldDoorPosition(CVector &vecPosToRunTo, CVector vecAnimOffset, CVector vecSeatPos);
-    void PlaceOnRoadProperly();
-    void FixHandsToBars(CPed *pPed);
-    void DoSoftGroundResistance(uint32 &nProcContFlags);
-    void ProcessBuoyancy();
+
+    void SetupModelNodes();
+    void DebugCode();
+    void dmgDrawCarCollidingParticles(const CVector &DamagePosition, float fImpulse, eWeaponType weaponType);
 };

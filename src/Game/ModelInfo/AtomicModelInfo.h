@@ -23,6 +23,8 @@
 
 #define MI_PLANT_FRIENDLY 0x200
 
+// Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
+// inline bodies (cl 13 writes them out in definition order; the virtuals keep the vtable's order)
 class CAtomicModelInfo : public CBaseModelInfo
 {
 public:
@@ -37,6 +39,14 @@ public:
     virtual void SetAtomic(RpAtomic *pAtomic);
     RpAtomic *GetAtomic() { return (RpAtomic *)m_pRwObject; }
     RpAtomic *GetAtomicFromDistance(float dist);
+    uint32 GetWetRoadReflection() const { return m_flags & 0x100; }
+    void SetWetRoadReflection(uint32 useWetRoadReflection)
+    {
+        if (useWetRoadReflection)
+            m_flags |= MI_WET_ROAD_REFLECTION;
+        else
+            m_flags &= ~MI_WET_ROAD_REFLECTION;
+    }
     uint32 GetIsCodeGlass() const
     {
         return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_CODEGLASS << MI_ATOMIC_SPECIAL_SHIFT;
@@ -54,6 +64,29 @@ public:
     {
         if (isGeneric)
             m_flags = (m_flags & ~MI_ATOMIC_SPECIAL_MASK) | MI_ATOMIC_ARTISTGLASS << MI_ATOMIC_SPECIAL_SHIFT;
+    }
+    uint32 GetIsPlantFriendly() const { return m_flags & MI_PLANT_FRIENDLY; }
+    void SetIsPlantFriendly(uint32 isPFriendly)
+    {
+        if (isPFriendly)
+            m_flags |= MI_PLANT_FRIENDLY;
+        else
+            m_flags &= ~MI_PLANT_FRIENDLY;
+    }
+    uint32 GetIsTag() const { return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_TAG << MI_ATOMIC_SPECIAL_SHIFT; }
+    void SetIsTag(uint32 isGeneric)
+    {
+        if (isGeneric)
+            m_flags = (m_flags & ~MI_ATOMIC_SPECIAL_MASK) | MI_ATOMIC_TAG << MI_ATOMIC_SPECIAL_SHIFT;
+    }
+    uint32 GetIsGarageDoor() const
+    {
+        return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_GARAGEDOOR << MI_ATOMIC_SPECIAL_SHIFT;
+    }
+    void SetIsGarageDoor(uint32 isGarageDoor)
+    {
+        if (isGarageDoor)
+            m_flags = (m_flags & ~MI_ATOMIC_SPECIAL_MASK) | MI_ATOMIC_GARAGEDOOR << MI_ATOMIC_SPECIAL_SHIFT;
     }
     uint32 GetIsTree() const { return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_TREE << MI_ATOMIC_SPECIAL_SHIFT; }
     void SetIsTree(uint32 isGeneric)
@@ -85,15 +118,6 @@ public:
     }
     // libGTASA's DWARF declares this (AtomicModelInfo.h:103); no libGTASA unit defines it
     void SetIsCrane(uint32);
-    uint32 GetDoesNotProvideCover() const
-    {
-        return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_NO_COVER << MI_ATOMIC_SPECIAL_SHIFT;
-    }
-    void SetDoesNotProvideCover(uint32 Arg)
-    {
-        if (Arg)
-            m_flags = (m_flags & ~MI_ATOMIC_SPECIAL_MASK) | MI_ATOMIC_NO_COVER << MI_ATOMIC_SPECIAL_SHIFT;
-    }
     uint32 GetIsDisplayInWetOnly() const
     {
         return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_DISPLAY_WET_ONLY << MI_ATOMIC_SPECIAL_SHIFT;
@@ -103,40 +127,18 @@ public:
         if (isDisplayWet)
             m_flags = (m_flags & ~MI_ATOMIC_SPECIAL_MASK) | MI_ATOMIC_DISPLAY_WET_ONLY << MI_ATOMIC_SPECIAL_SHIFT;
     }
-    uint32 GetWetRoadReflection() const { return m_flags & 0x100; }
-    void SetWetRoadReflection(uint32 useWetRoadReflection)
+    uint32 GetDoesNotProvideCover() const
     {
-        if (useWetRoadReflection)
-            m_flags |= MI_WET_ROAD_REFLECTION;
-        else
-            m_flags &= ~MI_WET_ROAD_REFLECTION;
+        return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_NO_COVER << MI_ATOMIC_SPECIAL_SHIFT;
     }
-    uint32 GetIsPlantFriendly() const { return m_flags & MI_PLANT_FRIENDLY; }
-    void SetIsPlantFriendly(uint32 isPFriendly)
+    void SetDoesNotProvideCover(uint32 Arg)
     {
-        if (isPFriendly)
-            m_flags |= MI_PLANT_FRIENDLY;
-        else
-            m_flags &= ~MI_PLANT_FRIENDLY;
+        if (Arg)
+            m_flags = (m_flags & ~MI_ATOMIC_SPECIAL_MASK) | MI_ATOMIC_NO_COVER << MI_ATOMIC_SPECIAL_SHIFT;
     }
-    uint32 GetIsTag() const { return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_TAG << MI_ATOMIC_SPECIAL_SHIFT; }
-    void SetIsTag(uint32 isGeneric)
-    {
-        if (isGeneric)
-            m_flags = (m_flags & ~MI_ATOMIC_SPECIAL_MASK) | MI_ATOMIC_TAG << MI_ATOMIC_SPECIAL_SHIFT;
-    }
-    uint32 GetIsGarageDoor() const
-    {
-        return (m_flags & MI_ATOMIC_SPECIAL_MASK) == MI_ATOMIC_GARAGEDOOR << MI_ATOMIC_SPECIAL_SHIFT;
-    }
-    void SetIsGarageDoor(uint32 isGarageDoor)
-    {
-        if (isGarageDoor)
-            m_flags = (m_flags & ~MI_ATOMIC_SPECIAL_MASK) | MI_ATOMIC_GARAGEDOOR << MI_ATOMIC_SPECIAL_SHIFT;
-    }
+    uint32 GetIsUpgrade() const { return m_flags & MI_IS_UPGRADE; }
     uint32 GetIsReplacementUpgrade() const { return m_flags & MI_REPLACEMENT_UPGRADE; }
     uint32 GetUpgradeId() const { return (m_flags & 0x7c00) >> MI_UPGRADE_ID_SHIFT; }
-    uint32 GetIsUpgrade() const { return m_flags & MI_IS_UPGRADE; }
     void SetupVehicleUpgradeFlags(const char *pName);
 };
 

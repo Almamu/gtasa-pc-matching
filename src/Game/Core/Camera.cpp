@@ -95,9 +95,9 @@
 // on gHCM and persistantLampPostPosBirdy (cmk2's measure; see gHCM's notes)
 #include "Globals.h"
 // the movie tool's table, the first of this file's .data (8cc318): 28 symbols ahead of every key of this file's own
-// (gHandShaker, gHCM, persistantLampPostPosBirdy, ProcessArrestCamOne's literal), which removing 22 declarations PC has
-// nothing of from mblur.h, PostEffects.h, TaskPlayer.h, Boat.h and train.h pays down to +6 (TheText, after mblur.h and
-// PostEffects.h, -17); Camera's room goes from -1..+11 to -7..+5
+// (gHandShaker, gHCM, persistantLampPostPosBirdy, ProcessArrestCamOne's literal), which removing 11 declarations (22
+// symbols) PC has nothing of from mblur.h, PostEffects.h, TaskPlayer.h, Boat.h and train.h pays down to +6 (TheText,
+// after mblur.h and PostEffects.h, -17); Camera's room goes from -1..+11 to -7..+5
 #include "MovieTool.h"
 
 // Android's Camera.cpp declares these two here (106-107), ahead of gHandShaker

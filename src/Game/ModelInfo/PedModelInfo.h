@@ -38,6 +38,8 @@ typedef struct
 
 #define NUM_PED_COL_SPHERES 12
 
+// Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
+// inline bodies (cl 13 writes them out in definition order; the virtuals keep the vtable's order)
 class CPedModelInfo : public CClumpModelInfo
 {
 protected:
@@ -65,24 +67,33 @@ public:
     void SetLowDetailClump(RpClump *);
     virtual void DeleteRwObject();  // vtable 8
     void SetMotionAnimGroup(AssocGroupId grp) { m_motionAnimGroup = grp; }
+    AssocGroupId GetMotionAnimGroup() { return m_motionAnimGroup; }
     void SetDefaultPedType(ePedType type) { m_defaultPedType = type; }
     ePedType GetDefaultPedType() { return m_defaultPedType; }
     void SetDefaultPedStats(ePedStats nType) { m_defaultPedStats = nType; }
     ePedStats GetDefaultPedStats() { return m_defaultPedStats; }
-    AssocGroupId GetMotionAnimGroup() { return m_motionAnimGroup; }
-    CColModel *GetHitColModel() { return m_pHitColModel; }
+    void AddXtraAtomics(RpClump *pClump);
     void SetCanDriveCars(uint32 drives) { m_drivesWhichCars = drives; }
     bool CanPedDriveCars(uint32 type) { return (m_drivesWhichCars & (1 << type)) ? true : false; }
+    void SetRace(UInt8 Race) { m_Race = Race; }
+    UInt8 GetRace() { return m_Race; }
+    void SetFlags(uint32 flags) { m_flags = flags; }
     // Android compares with 0, which gives neg/sbb in place of the setne of script12.cpp's copy (474600)
     bool GetFlag(uint32 type) { return m_flags & (1 << type); }
-    void SetFlags(uint32 flags) { m_flags = flags; }
+    // libGTASA's DWARF declares this (PedModelInfo.h:96); no libGTASA unit defines it: a payment (#3499)
+    static RwTexture *GetLastFaceTexture();
+    void SetFaceTexture(RwTexture *pTexture);
+    CColModel *GetHitColModel() { return m_pHitColModel; }
     void SetRadioStations(int32 radio1, int32 radio2)
     {
         m_radio1 = radio1;
         m_radio2 = radio2;
     }
-    void SetRace(UInt8 Race) { m_Race = Race; }
-    UInt8 GetRace() { return m_Race; }
+    int32 GetFirstRadioStation() { return m_radio1; }
+    int32 GetSecondRadioStation() { return m_radio2; }
+    void CreateHitColModelSkinned(RpClump *pClump);
+    CColModel *AnimatePedColModelSkinned(RpClump *pClump);
+    CColModel *AnimatePedColModelSkinnedWorld(RpClump *pClump);
     void SetAudioPedType(Int16 apt) { m_AudioPedType = apt; }
     Int16 GetAudioPedType() { return m_AudioPedType; }
     void SetFirstVoice(Int16 fv) { m_FirstVoice = fv; }
@@ -91,14 +102,5 @@ public:
     Int16 GetLastVoice() { return m_LastVoice; }
     void SetNextVoice(Int16 nv) { m_NextVoice = nv; }
     Int16 GetNextVoice() { return m_NextVoice; }
-    void AddXtraAtomics(RpClump *pClump);
-    // libGTASA's DWARF declares this (PedModelInfo.h:96); no libGTASA unit defines it: a payment (#3499)
-    static RwTexture *GetLastFaceTexture();
-    void SetFaceTexture(RwTexture *pTexture);
-    void CreateHitColModelSkinned(RpClump *pClump);
-    CColModel *AnimatePedColModelSkinned(RpClump *pClump);
-    CColModel *AnimatePedColModelSkinnedWorld(RpClump *pClump);
     void IncrementVoice();
-    int32 GetFirstRadioStation() { return m_radio1; }
-    int32 GetSecondRadioStation() { return m_radio2; }
 };

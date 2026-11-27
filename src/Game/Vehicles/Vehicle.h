@@ -143,6 +143,8 @@ typedef struct
     float aScriptControl[4];
 } tHydraulicData;
 
+// Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
+// inline bodies (cl 13 writes them out in definition order; the virtuals keep the vtable's order)
 class CVehicle : public CPhysical
 {
 public:
@@ -398,11 +400,123 @@ public:
     virtual bool Load();  // vtable 65
     // libGTASA's DWARF declares this (Vehicle.h:779); no libGTASA unit defines it
     static CEntity *GetTappedGasTankVehicle();
-
-    int32 GetBaseVehicleType() const { return m_baseVehicleType; }
-    void RenderDriverAndPassengers();
     void SetupRender();
     void ResetAfterRender();
+    Bool8 CanBeDeleted() const;
+    void SetRemapTexDictionary(int32 index);
+    int32 GetRemapIndex();
+    void SetRemap(int32 index);
+    void CustomCarPlate_TextureDestroy();
+    void DoDriveByShootings();
+    void UpdateClumpAlpha();
+    // the test turned round from Android's: CRemote's copies fall through to setting bEngineOn (`jne` to the clear)
+    void KillPedsInVehicle();
+    void KillPedsGettingInVehicle();
+    void UpdateWinch();
+    void ProcessWeapons();
+    void FlyingControl(eFlightModel nType, float fYawControl, float fPitchControl, float fRollControl,
+                       float fThrottleControl);
+    float HeightAboveCeiling(float Height, eFlightModel nType);
+    bool DoBladeCollision(CVector vecPos, CMatrix &mat, int16 nAxisDirn, float fRadius, float fImpactMult);
+    void ActivateBomb();
+    void ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
+                      int32 nNoOfContactWheels, float fDriveAcceleration, float fDriveDeceleration,
+                      float fAdhesiveLimit, char WheelNum, float *pWheelPitchIncrement, tWheelState *pWheelState,
+                      uint16 nWheelDamage);
+    void ActivateBombWhenEntered();
+    void ProcessBikeWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
+                          int32 nNoOfContactWheels, float fDriveAcceleration, float fDriveDeceleration,
+                          float fAdhesiveLimit, float fSideAdhesiveMult, char WheelNum, float *pWheelPitchIncrement,
+                          tWheelState *pWheelState, eBikeWheelSpecial WheelSp, uint16 nWheelDamage);
+    void ProcessDelayedExplosion();
+    void UpdateTractorLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed);
+    void SetComponentRotation(RwFrame *pFrame, int32 nAxis, float fAngle, bool bSetRotate);
+    void SetTransmissionRotation(RwFrame *pFrame, float fHeightLeft, float fHeightRight, CVector vecWheelPos,
+                                 bool bFrontAxle);
+    void SetGettingInFlags(uint8 nGettingIn);
+    void SetGettingOutFlags(uint8 nGettingOut);
+    void ClearGettingInFlags(uint8 nGettingIn);
+    void ClearGettingOutFlags(uint8 nGettingOut);
+    void SetIsHandbrakeOn(bool bNewIsHandbrakeOn) { m_nVehicleFlags.bIsHandbrakeOn = bNewIsHandbrakeOn; }
+    bool GetIsHandbrakeOn() const { return m_nVehicleFlags.bIsHandbrakeOn; }
+    uint8 GetCurrentGear() const { return m_nCurrentGear; }
+    bool ClutchDisengaged() const;
+    void SetSteerAngle(float fAngle) { m_fSteerAngle = fAngle; }
+    float GetSteerAngle() const { return m_fSteerAngle; }
+    void Set2ndSteerAngle(float fAngle) { m_f2ndSteerAngle = fAngle; }
+    float Get2ndSteerAngle() const { return m_f2ndSteerAngle; }
+    void SetGasPedal(float fPedal) { m_fGasPedal = fPedal; }
+    float GetGasPedal() const { return m_fGasPedal; }
+    void SetBrakePedal(float fPedal) { m_fBrakePedal = fPedal; }
+    float GetBrakePedal() const { return m_fBrakePedal; }
+    bool AddPassenger(CPed *pPed);
+    bool AddPassenger(CPed *pPed, uint8 nSeat);
+    void RemovePassenger(CPed *pPed);
+    void SetDriver(CPed *pPed);
+    void RemoveDriver(bool bDontTurnOffEngine);
+    CPed *SetUpDriver(Int32 CarRating, bool bMustBeMale, bool bCriminal);
+    CPed *SetupPassenger(int32 seat_num, Int32 CarRating, bool bMustBeMale, bool bCriminal);
+    int32 GetSpareHasslePosId();
+    void SetHasslePosId(int32 posId, bool used);
+    void SetMatrixForOrientation(float Orientation)
+    {
+        CMatrix &mat = *m_pMat;
+        mat.xx = CMaths::Sin(Orientation);
+        mat.yx = -CMaths::Cos(Orientation);
+        mat.zx = 0.0f;
+        mat.xy = CMaths::Cos(Orientation);
+        mat.yy = CMaths::Sin(Orientation);
+        mat.zy = 0.0f;
+        mat.xz = 0.0f;
+        mat.yz = 0.0f;
+        mat.zz = 1.0f;
+    }
+    void DoBoatSplashes(float fForceMag);
+    void FillVehicleWithPeds(bool bBigPeds);
+    void PreRenderDriverAndPassengers();
+    void InitWinch(Int32 ArgWinchType);
+    void ReleasePickedUpEntityWithWinch();
+    CPhysical *QueryPickedUpEntityWithWinch();
+    CVehicle *GetVehicleTowedByThisOne() { return m_pVehicleBeingTowed; }
+    CEntity *GetPlaneWeaponFiringStatus(bool &bFireGun, eOrdnanceType &iFireOrdnance);
+    void SelectPlaneWeapon(bool bFireGun, eOrdnanceType iFireOrdnance);
+    void DoPlaneGunFireFX(class CWeapon *weapon, CVector &gunOffset, CVector &wsFirePos, int fxIndex);
+    void FirePlaneGuns();
+    void FireUnguidedMissile(eOrdnanceType iType, bool bUseFiringRate);
+    CEntity *ScanAndMarkTargetForHeatSeekingMissile(CEntity *pPreferredExistingTarget);
+    void FireHeatSeakingMissile(CEntity *pTarget, eOrdnanceType iType, bool bUseFiringRate);
+    void PossiblyDropFreeFallBombForPlayer(eOrdnanceType iType, bool bUseFiringRate);
+    uint32 GetPlaneGunsRateOfFire();
+    CVector GetPlaneGunsPosition(int num);
+    uint32 GetPlaneOrdnanceRateOfFire(eOrdnanceType iType);
+    CVector GetPlaneOrdnancePosition(eOrdnanceType iType);
+    bool8 CustomCarPlate_TextureCreate(class CVehicleModelInfo *pModelInfo);
+    bool IsPassenger(const CPed *pPed) const;
+    bool CanPedLeanOut(CPed *pPed) const;
+    bool IsPassenger(int iModelIndex) const;
+    bool IsDriver(const CPed *pPed) const;
+    bool IsDriver(int iModelIndex) const;
+    float GetPlaneGunsAutoAimAngle();
+    void SetFiringRateMultiplier(float val);
+    float GetFiringRateMultiplier();
+    void UpdatePassengerList();
+    void DoSunGlare();
+    // libGTASA DWARF: Vehicle.cpp:5877 (was GetRandomPassenger, the label's name)
+    CPed *PickRandomPassenger();
+    void ReactToVehicleDamage(CPed *pInflictor);
+    float ProcessWheelRotation(tWheelState WheelState, const CVector &vecForward, const CVector &WheelSpeed,
+                               float fRadius);
+    void AddDamagedVehicleParticles();
+    void AddWaterSplashParticles();
+    void AddExhaustParticles();
+    uint32 AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelStatus, float fSusRatio, float fSpeed,
+                                   CColPoint *pColPoint, CVector *pVecPos, float fOutsideVec, int32 nWheelIndex,
+                                   uint32 nSkidmarkType, bool *pBloody, uint32 nOptionFlags);
+    void DoVehicleLights(CMatrix &matVehicle, uint32 nLightFlags);
+    void SetCollisionLighting(uint8 light);
+    void UpdateLightingFromStoredPolys();
+    void CalculateLightingFromCollision();
+    UInt32 FindTyreNearestPoint(float PointX, float PointY);
     int32 GetVehicleType() const { return m_vehicleType; }
     int32 AddVehicleUpgrade(int32 modelId);
     void RemoveVehicleUpgrade(int32 modelId);
@@ -425,55 +539,11 @@ public:
     void ClearWindowOpenFlag(uint8 nDoor);
     void SetupUpgradesAfterLoad();
     bool GetIsLawEnforcer() const { return m_nVehicleFlags.bIsLawEnforcer; }
-    Bool8 IsLawEnforcementVehicle() const;
-    bool IsPassenger(const CPed *pPed) const;
-    bool CanPedLeanOut(CPed *pPed) const;
-    int32 GetRemapIndex();
-    void SetRemapTexDictionary(int32 index);
-    void SetRemap(int32 index);
-    void CustomCarPlate_TextureDestroy();
-    bool IsVehicleNormal() const;
-    void RemoveWinch();
-    float GetRopeHeightForHeli();
-    void SetRopeHeightForHeli(float RopeHeight);
-    int GetPlaneNumGuns();
-    static void SetComponentAtomicAlpha(RpAtomic *pAtomic, int32 nAlpha);
-    // libGTASA's DWARF declares this (Vehicle.h:671); no libGTASA unit defines it: a payment (#3499)
-    static void HeliDustGenerate(CEntity *, float, float, int32);
-    void ChangeLawEnforcerState(Bool8 NewState);
-    Bool8 CanBeDeleted() const;
-    bool8 CarHasRoof() const;
-    static void *operator new(size_t nSize);
-    static void operator delete(void *pVoid);
-    // the test turned round from Android's: CRemote's copies fall through to setting bEngineOn (`jne` to the clear)
-    void KillPedsInVehicle();
-    void KillPedsGettingInVehicle();
-    void UpdateWinch();
-    void ProcessWeapons();
-    void FlyingControl(eFlightModel nType, float fYawControl, float fPitchControl, float fRollControl,
-                       float fThrottleControl);
-    float HeightAboveCeiling(float Height, eFlightModel nType);
-    bool DoBladeCollision(CVector vecPos, CMatrix &mat, int16 nAxisDirn, float fRadius, float fImpactMult);
-    CPed *SetUpDriver(Int32 CarRating, bool bMustBeMale, bool bCriminal);
-    void DoFixedMachineGuns();
-    void FireFixedMachineGuns();
-    CPed *SetupPassenger(int32 seat_num, Int32 CarRating, bool bMustBeMale, bool bCriminal);
-    int32 GetSpareHasslePosId();
-    void SetHasslePosId(int32 posId, bool used);
-    void SetMatrixForOrientation(float Orientation)
-    {
-        CMatrix &mat = *m_pMat;
-        mat.xx = CMaths::Sin(Orientation);
-        mat.yx = -CMaths::Cos(Orientation);
-        mat.zx = 0.0f;
-        mat.xy = CMaths::Cos(Orientation);
-        mat.yy = CMaths::Sin(Orientation);
-        mat.zy = 0.0f;
-        mat.xz = 0.0f;
-        mat.yz = 0.0f;
-        mat.zz = 1.0f;
-    }
-    void DoBoatSplashes(float fForceMag);
+
+    int32 GetBaseVehicleType() const { return m_baseVehicleType; }
+    void RenderDriverAndPassengers();
+    void ReduceVehicleDamage(float &fDamage);
+    bool GetSpecialColModel();
     Bool8 CanVehicleBeDamaged(CEntity *pInflictor, eWeaponType WeaponUsed, Bool8 *pBeingShotAt);
     void SetComponentVisibility(RwFrame *pFrame, uint32 flag);
     void SetEngineOn(bool bValue)
@@ -487,125 +557,57 @@ public:
     // PC's takes no DontAdd (CRemote::TakeRemoteControlledCarFromPlayer pushes one argument)
     void SetVehicleCreatedBy(Int32 NewVehicleCreatedBy);
     eVehicleAppearance GetVehicleAppearance() const;
-    // libGTASA DWARF: Vehicle.cpp:5877 (was GetRandomPassenger, the label's name)
-    CPed *PickRandomPassenger();
-    void ReactToVehicleDamage(CPed *pInflictor);
-    void ProcessCarAlarm();
-    void UpdateClumpAlpha();
-    bool CanPedEnterCar() const;
-    void ProcessBoatControl(struct tBoatHandlingData *pBoatHandling, float &fPrevVolume, bool bBoatHasHitWall,
-                            bool bBoatGrounded);
-    void ProcessSirenAndHorn(bool bHornAvailable);
-    void UpdateTrailerLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed);
-    void ReduceVehicleDamage(float &fDamage);
-    bool GetSpecialColModel();
-    void ProcessDelayedExplosion();
-    void UpdateTractorLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed);
-    void SetComponentRotation(RwFrame *pFrame, int32 nAxis, float fAngle, bool bSetRotate);
-    void SetTransmissionRotation(RwFrame *pFrame, float fHeightLeft, float fHeightRight, CVector vecWheelPos,
-                                 bool bFrontAxle);
-    void SetSteerAngle(float fAngle) { m_fSteerAngle = fAngle; }
-    float GetSteerAngle() const { return m_fSteerAngle; }
-    void Set2ndSteerAngle(float fAngle) { m_f2ndSteerAngle = fAngle; }
-    float Get2ndSteerAngle() const { return m_f2ndSteerAngle; }
-    void SetBrakePedal(float fPedal) { m_fBrakePedal = fPedal; }
-    float GetBrakePedal() const { return m_fBrakePedal; }
-    void SetGettingInFlags(uint8 nGettingIn);
-    void ClearGettingInFlags(uint8 nGettingIn);
+    void InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float damage, CVector Pos);
+    static void *operator new(size_t nSize, int32 index);
+    static void operator delete(void *pVoid, int32 index);
+    Bool8 IsUpsideDown() const;
+    Bool8 IsOnItsSide() const;
+    bool CanBeDriven() const;
     bool UsesSiren() const;
-    bool ShufflePassengersToMakeSpace();
-    void ExtinguishCarFire();
-    void UpdatePassengerList();
-    void DoSunGlare();
-    void SetGettingOutFlags(uint8 nGettingOut);
-    void ClearGettingOutFlags(uint8 nGettingOut);
-    void RemovePassenger(CPed *pPed);
-    void RemoveDriver(bool bDontTurnOffEngine);
-    bool AddPassenger(CPed *pPed);
-    bool AddPassenger(CPed *pPed, uint8 nSeat);
-    void SetDriver(CPed *pPed);
+    bool8 CarHasRoof() const;
+    static void *operator new(size_t nSize);
+    static void operator delete(void *pVoid);
     bool UsesTandemSeating() const { return pHandling->bTandemSeating ? true : false; }
     // its own & 0xF is from its copy in Vehicle.cpp (6d0a80), and libGTASA's inlined range in CVehicle::Render ends
     // after its `and`
     uint8 GetBodyDirtLevelUInt8() { return (uint32)nBodyDirtLevel & 0xF; }
     float GetBodyDirtLevel() { return nBodyDirtLevel; }
     void SetBodyDirtLevel(float dirtLevel) { nBodyDirtLevel = dirtLevel; }
-    Bool8 IsUpsideDown() const;
-    bool IsDriver(const CPed *pPed) const;
-    Bool8 CanPedOpenLocks(const CPed *pEnteringPed) const;
-    Bool8 IsOnItsSide() const;
-    bool CanBeDriven() const;
-    void SetGasPedal(float fPedal) { m_fGasPedal = fPedal; }
-    float GetGasPedal() const { return m_fGasPedal; }
-    void SetIsHandbrakeOn(bool bNewIsHandbrakeOn) { m_nVehicleFlags.bIsHandbrakeOn = bNewIsHandbrakeOn; }
     void SetCarDoorLocks(eCarLockState NewLockState) { m_eDoorLockState = NewLockState; }
-    bool GetIsHandbrakeOn() const { return m_nVehicleFlags.bIsHandbrakeOn; }
-    uint8 GetCurrentGear() const { return m_nCurrentGear; }
-    bool ClutchDisengaged() const;
-    void SetCanBeDamaged(bool DamageFlag) { m_nVehicleFlags.bCanBeDamaged = DamageFlag; }
-    void DoDriveByShootings();
-    void ActivateBomb();
-    void ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
-                      int32 nNoOfContactWheels, float fDriveAcceleration, float fDriveDeceleration,
-                      float fAdhesiveLimit, char WheelNum, float *pWheelPitchIncrement, tWheelState *pWheelState,
-                      uint16 nWheelDamage);
-    float ProcessWheelRotation(tWheelState WheelState, const CVector &vecForward, const CVector &WheelSpeed,
-                               float fRadius);
-    void AddDamagedVehicleParticles();
-    void AddWaterSplashParticles();
-    void AddExhaustParticles();
-    uint32 AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelStatus, float fSusRatio, float fSpeed,
-                                   CColPoint *pColPoint, CVector *pVecPos, float fOutsideVec, int32 nWheelIndex,
-                                   uint32 nSkidmarkType, bool *pBloody, uint32 nOptionFlags);
-    void DoVehicleLights(CMatrix &matVehicle, uint32 nLightFlags);
-    void ActivateBombWhenEntered();
-    void ProcessBikeWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
-                          int32 nNoOfContactWheels, float fDriveAcceleration, float fDriveDeceleration,
-                          float fAdhesiveLimit, float fSideAdhesiveMult, char WheelNum, float *pWheelPitchIncrement,
-                          tWheelState *pWheelState, eBikeWheelSpecial WheelSp, uint16 nWheelDamage);
-    bool IsAlarmActivated() const
-    {
-        return CarAlarmState != 0 && CarAlarmState != 0xffff && GetStatus() != STATUS_WRECKED;
-    }
-    void DoHeadLightBeam(int32 lightId, CMatrix &matVehicle, bool8 isRight);
+    Bool8 CanPedOpenLocks(const CPed *pEnteringPed) const;
     Bool8 CanDoorsBeDamaged() const;
-    void InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float damage, CVector Pos);
-    static void *operator new(size_t nSize, int32 index);
-    static void operator delete(void *pVoid, int32 index);
-    void SetCollisionLighting(uint8 light);
-    void UpdateLightingFromStoredPolys();
-    void CalculateLightingFromCollision();
-    bool IsPassenger(int iModelIndex) const;
-    bool IsDriver(int iModelIndex) const;
-    float GetPlaneGunsAutoAimAngle();
-    void SetFiringRateMultiplier(float val);
-    float GetFiringRateMultiplier();
-    UInt32 FindTyreNearestPoint(float PointX, float PointY);
+    bool CanPedEnterCar() const;
+    void ProcessBoatControl(struct tBoatHandlingData *pBoatHandling, float &fPrevVolume, bool bBoatHasHitWall,
+                            bool bBoatGrounded);
+    void ProcessSirenAndHorn(bool bHornAvailable);
+    void UpdateTrailerLink(bool bApplyFullVelocityAtHookUp, bool bApplyDistToSpeed);
     bool IsSphereTouchingVehicle(float CenterX, float CenterY, float CenterZ, float Radius);
     void MakeDirty(CColPoint &WheelColPoint);
     bool8 GetVehicleLightsStatus();
     void DoHeadLightReflectionSingle(CMatrix &matVehicle, bool8 isRight);
     void DoHeadLightReflectionTwin(CMatrix &matVehicle);
     void DoHeadLightReflection(CMatrix &matVehicle, uint32 nLightFlags, bool8 doLeft, bool8 doRight);
-    void FillVehicleWithPeds(bool bBigPeds);
-    void PreRenderDriverAndPassengers();
-    void InitWinch(Int32 ArgWinchType);
-    void ReleasePickedUpEntityWithWinch();
-    CPhysical *QueryPickedUpEntityWithWinch();
-    CVehicle *GetVehicleTowedByThisOne() { return m_pVehicleBeingTowed; }
-    CEntity *GetPlaneWeaponFiringStatus(bool &bFireGun, eOrdnanceType &iFireOrdnance);
-    void SelectPlaneWeapon(bool bFireGun, eOrdnanceType iFireOrdnance);
-    void DoPlaneGunFireFX(class CWeapon *weapon, CVector &gunOffset, CVector &wsFirePos, int fxIndex);
-    void FirePlaneGuns();
-    void FireUnguidedMissile(eOrdnanceType iType, bool bUseFiringRate);
-    CEntity *ScanAndMarkTargetForHeatSeekingMissile(CEntity *pPreferredExistingTarget);
-    void FireHeatSeakingMissile(CEntity *pTarget, eOrdnanceType iType, bool bUseFiringRate);
-    void PossiblyDropFreeFallBombForPlayer(eOrdnanceType iType, bool bUseFiringRate);
-    uint32 GetPlaneGunsRateOfFire();
-    CVector GetPlaneGunsPosition(int num);
-    uint32 GetPlaneOrdnanceRateOfFire(eOrdnanceType iType);
-    CVector GetPlaneOrdnancePosition(eOrdnanceType iType);
-    bool8 CustomCarPlate_TextureCreate(class CVehicleModelInfo *pModelInfo);
+    bool IsAlarmActivated() const
+    {
+        return CarAlarmState != 0 && CarAlarmState != 0xffff && GetStatus() != STATUS_WRECKED;
+    }
+    void DoHeadLightBeam(int32 lightId, CMatrix &matVehicle, bool8 isRight);
+    void ProcessCarAlarm();
+    void DoFixedMachineGuns();
+    void FireFixedMachineGuns();
+    bool IsVehicleNormal() const;
+    void RemoveWinch();
+    float GetRopeHeightForHeli();
+    void SetRopeHeightForHeli(float RopeHeight);
+    int GetPlaneNumGuns();
+    static void SetComponentAtomicAlpha(RpAtomic *pAtomic, int32 nAlpha);
+    // libGTASA's DWARF declares this (Vehicle.h:671); no libGTASA unit defines it: a payment (#3499)
+    static void HeliDustGenerate(CEntity *, float, float, int32);
+    void ChangeLawEnforcerState(Bool8 NewState);
+    Bool8 IsLawEnforcementVehicle() const;
+    bool ShufflePassengersToMakeSpace();
+    void SetCanBeDamaged(bool DamageFlag) { m_nVehicleFlags.bCanBeDamaged = DamageFlag; }
+    void ExtinguishCarFire();
     static bool s_bPlaneGunsEjectShellCasings;
     bool8 DoTailLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRight, bool8 forcedOff, uint32 nLightFlags,
                             bool8 lightsOn);
