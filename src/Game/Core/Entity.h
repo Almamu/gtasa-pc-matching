@@ -203,7 +203,7 @@ public:
     }
     CVector GetBoundCentre() const;
     void GetBoundCentre(CVector &centre) const;
-    float GetBoundRadius() const;  // defined after the class: needs CModelInfo
+    float GetBoundRadius() const;  // defined after the class, as the DWARF has it (:512)
     virtual CRect GetBoundRect() const;  // vtable 9
     CColModel &GetColModel();
     bool GetIsTouching(CEntity *pEntity) const;
@@ -275,7 +275,7 @@ public:
     C2dEffect *GetRandom2dEffect(int32 effectType, bool8 mustBeFree);
 };
 
-// After the class (the DWARF's Entity.h:258)
+// After the class: the DWARF declares it at Entity.h:258 and defines it at :512, past the class's last member (:351)
 inline float CEntity::GetBoundRadius() const
 {
     return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();

@@ -107,3 +107,11 @@ already above Camera's keys and cost 0. The two `CAM_2PLAYER_` floats crossed th
 and Camera's room went from -8..+2 to -10..+0. So check with cwprobe which keys a move crosses before taking it. The
 placement made 37 `__local_src_Game_Core_Camera__*` alias rows unused, and they were removed. (#3774 has since put
 Camera.cpp's definitions in the original's emission order, and the block now comes ahead of every reader.)
+
+**Update (2026-11-27, rdl and mvt):** this is the order inside the file's one plain `.rdata` section. The sections of
+a unit's file-scope data (that one, `.data`, selectany GUIDs, a table's string COMDATs) come out in reverse
+definition order, each where its last-defined member is, a function's literals and statics with the function, and a
+precompiled constant's section ahead of the unit's own
+([11-27-0958](2026-11-27-0958-cl-13-writes-a-units-file-scope-data-in-reverse-definition-order-and-a-functions-literals-with-the-function-so-rdata-order-is-evidence-for-emission-order.md)).
+Inside the section it's first-declaration order: an `extern` declaration in a header moves a constant to the front
+([11-27-0958](2026-11-27-0958-three-identical-unread-tables-in-three-units-data-are-a-headers-static-table-and-cl-13-writes-a-units-constants-in-first-declaration-order.md)).
