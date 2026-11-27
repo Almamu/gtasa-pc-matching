@@ -242,6 +242,20 @@ uint32 CCheat::m_aCheatHashKeys[NUM_CHEATS] = {
     0,
 };
 
+void CCheat::DoCheats()
+{
+    for (int32 i = 0; i < 256; i++)
+    {
+        // RV: libGTASA inlines CPad::GetKeyJustDown here (inlined call at line 823; Android's
+        // `CPad::GetPad(0)->GetKeyJustDown(i)`), but PC's code calls no GetPad and indexes the key states with the int
+        // itself, where GetKeyJustDown(char) would truncate it: PC reads the states directly (Android's form: 37 bytes)
+        if (CPad::NewKeyState.kAscii[i] && !CPad::OldKeyState.kAscii[i])
+        {
+            AddToCheatString(i);
+        }
+    }
+}
+
 void CCheat::ResetCheats()
 {
     for (int32 i = 0; i < NUM_CHEATS; i++)
@@ -534,6 +548,224 @@ void CCheat::SlowTimeCheat()
     }
 }
 
+void CCheat::MayhemCheat()
+{
+    m_aCheatsActive[MAYHEM_CHEAT] = !m_aCheatsActive[MAYHEM_CHEAT];
+
+    if (m_aCheatsActive[MAYHEM_CHEAT])
+    {
+        int i;
+        for (i = PEDTYPE_CIVMALE; i <= PEDTYPE_PROSTITUTE; i++)
+        {
+            CPedType::SetPedTypeAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE, i, 0xfffff);
+        }
+
+        CPedPool &pool = CPools::GetPedPool();
+        CPed *pPed;
+
+        i = pool.GetSize();
+        while (i--)
+        {
+            pPed = pool.GetSlot(i);
+            if (pPed && !pPed->IsPlayer())
+            {
+                int k;
+                for (k = PEDTYPE_CIVMALE; k <= PEDTYPE_PROSTITUTE; k++)
+                {
+                    pPed->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE, CPedType::GetPedFlag(k));
+                }
+
+                CPed *pClosest = pPed->GetPedIntelligence()->GetClosestPedInRange();
+                if (pClosest)
+                {
+                    CEventAcquaintancePedHate eventHate(pClosest);
+                    eventHate.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
+                    pPed->GetPedIntelligence()->AddEvent(eventHate, false);
+                }
+            }
+        }
+    }
+}
+
+void CCheat::EverybodyAttacksPlayerCheat()
+{
+    m_aCheatsActive[EVERYBODYATTACKSPLAYER_CHEAT] = !m_aCheatsActive[EVERYBODYATTACKSPLAYER_CHEAT];
+
+    if (m_aCheatsActive[EVERYBODYATTACKSPLAYER_CHEAT])
+    {
+        CPedPool &pool = CPools::GetPedPool();
+        CPed *pPed;
+
+        int i;
+        i = pool.GetSize();
+        while (i--)
+        {
+            pPed = pool.GetSlot(i);
+            if (pPed && !pPed->IsPlayer())
+            {
+                pPed->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE,
+                                                        CPedType::GetPedFlag(PEDTYPE_PLAYER1));
+
+                CEventAcquaintancePedHate event(FindPlayerPed());
+                event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
+                pPed->GetPedIntelligence()->AddEvent(event, false);
+            }
+        }
+    }
+}
+
+CVehicle *CCheat::VehicleCheat(int32 modelId)
+{
+    CVehicle *pNewVehicle = NULL;
+
+    if (FindPlayerPed()->GetAreaCode() != AREA_MAIN_MAP)
+    {
+        return NULL;
+    }
+
+    if (CPools::GetVehiclePool().GetNoOfUsedSpaces() > 50)
+    {
+        return NULL;
+    }
+
+    uint32 flags = CStreaming::GetModelFlags(modelId);
+    CStreaming::RequestModel(modelId, STRFLAG_DONTDELETE);
+    CStreaming::LoadAllRequestedModels(false);
+
+    if (CStreaming::HasModelLoaded(modelId))
+    {
+        if (!(flags & STRFLAG_DONTDELETE))
+        {
+            CStreaming::SetModelIsDeletable(modelId);
+            CStreaming::SetModelTxdIsDeletable(modelId);
+        }
+
+        switch (((CVehicleModelInfo *)CModelInfo::GetModelInfo(modelId))->GetVehicleClass())
+        {
+        case VEHICLE_TYPE_MONSTERTRUCK:
+            pNewVehicle = new CMonsterTruck(modelId, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_QUADBIKE:
+            pNewVehicle = new CQuadBike(modelId, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_HELI:
+            pNewVehicle = new CHeli(modelId, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_PLANE:
+            pNewVehicle = new CPlane(modelId, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_BIKE:
+            pNewVehicle = new CBike(modelId, RANDOM_VEHICLE);
+            ((CBike *)pNewVehicle)->m_nBikeFlags.bOnSideStand = true;
+            break;
+        case VEHICLE_TYPE_BMX:
+            pNewVehicle = new CBmx(modelId, RANDOM_VEHICLE);
+            ((CBmx *)pNewVehicle)->m_nBikeFlags.bOnSideStand = true;
+            break;
+        case VEHICLE_TYPE_TRAILER:
+            pNewVehicle = new CTrailer(modelId, RANDOM_VEHICLE);
+            break;
+        case VEHICLE_TYPE_BOAT:
+            pNewVehicle = new CBoat(modelId, RANDOM_VEHICLE);
+            break;
+        default:
+            pNewVehicle = new CAutomobile(modelId, RANDOM_VEHICLE, true);
+            break;
+        }
+
+        if (pNewVehicle)
+        {
+            float vehicleRadius = CModelInfo::GetColModel(pNewVehicle->GetModelIndex()).GetBoundRadius();
+
+            CVector vecSpawnPos = FindPlayerPed()->GetPosition();
+            vecSpawnPos += FindPlayerPed()->GetMatrix().GetForward() * (vehicleRadius + 2.0f);
+
+            pNewVehicle->SetPosition(vecSpawnPos);
+            pNewVehicle->SetOrientation(0.0f, 0.0f, FindPlayerPed()->m_fCurrentHeading + HALFPI);
+            pNewVehicle->SetStatus(STATUS_ABANDONED);
+            pNewVehicle->SetCarDoorLocks(CARLOCK_UNLOCKED);
+
+            CWorld::Add(pNewVehicle);
+
+            CTheScripts::ClearSpaceForMissionEntity(vecSpawnPos, pNewVehicle);
+
+            if (pNewVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+            {
+                ((CBike *)pNewVehicle)->PlaceOnRoadProperly();
+            }
+            else if (pNewVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BOAT)
+            {
+                ((CAutomobile *)pNewVehicle)->PlaceOnRoadProperly();
+            }
+        }
+    }
+
+    return pNewVehicle;
+}
+
+void CCheat::TankCheat()
+{
+    VehicleCheat(432);
+}
+
+void CCheat::StockCarCheat()
+{
+    VehicleCheat(504);
+}
+
+void CCheat::StockCar2Cheat()
+{
+    VehicleCheat(505);
+}
+
+void CCheat::StockCar3Cheat()
+{
+    VehicleCheat(502);
+}
+
+void CCheat::StockCar4Cheat()
+{
+    VehicleCheat(503);
+}
+
+void CCheat::HearseCheat()
+{
+    VehicleCheat(442);
+}
+
+void CCheat::LovefistCheat()
+{
+    VehicleCheat(409);
+}
+
+void CCheat::TrashmasterCheat()
+{
+    VehicleCheat(408);
+}
+
+void CCheat::GolfcartCheat()
+{
+    VehicleCheat(457);
+}
+
+void CCheat::BlowUpCarsCheat()
+{
+    Int32 i;
+
+    CVehiclePool &VehPool = CPools::GetVehiclePool();
+    CVehicle *pVehicle;
+
+    i = VehPool.GetSize();
+    while (i--)
+    {
+        pVehicle = VehPool.GetSlot(i);
+        if (pVehicle)
+        {
+            pVehicle->BlowUpCar(NULL, false);
+        }
+    }
+}
+
 void CCheat::SuicideCheat()
 {
     CPedDamageResponseCalculator damageResponseCalculator(NULL, 1000.0f, WEAPONTYPE_UNARMED, PED_SPHERE_CHEST, false);
@@ -611,6 +843,26 @@ void CCheat::ElvisLivesCheat()
     }
 }
 
+void CCheat::VillagePeopleCheat()
+{
+    m_aCheatsActive[VILLAGEPEOPLE_CHEAT] = !m_aCheatsActive[VILLAGEPEOPLE_CHEAT];
+
+    if (m_aCheatsActive[VILLAGEPEOPLE_CHEAT])
+    {
+        Int32 Array[8] = {27, 161, 287, 284, 248, -2, -2, -2};
+        CStreaming::StreamPedsIntoRandomSlots(Array);
+
+        EverybodyAttacksPlayerCheat();
+
+        m_aCheatsActive[WEAPONSFORALL_CHEAT] = true;
+    }
+    else
+    {
+        m_aCheatsActive[WEAPONSFORALL_CHEAT] = false;
+        EverybodyAttacksPlayerCheat();
+    }
+}
+
 void CCheat::BeachPartyCheat()
 {
     m_aCheatsActive[BEACHPARTY_CHEAT] = !m_aCheatsActive[BEACHPARTY_CHEAT];
@@ -655,6 +907,39 @@ void CCheat::GangLandCheat()
     CPopulation::m_bOnlyCreateRandomGangMembers = m_aCheatsActive[GANGLAND_CHEAT];
 }
 
+void CCheat::NinjaCheat()
+{
+    m_aCheatsActive[NINJA_CHEAT] = !m_aCheatsActive[NINJA_CHEAT];
+
+    if (m_aCheatsActive[NINJA_CHEAT])
+    {
+        Int32 Array[8] = {117, 118, 120, -2, -2, -2, -2, -2};
+        CStreaming::StreamPedsIntoRandomSlots(Array);
+
+        ClearVehiclePopulationCheats(NINJA_CHEAT);
+
+        CStreaming::ReclassifyLoadedCars();
+
+        if (!m_aCheatsActive[BLACKCARS_CHEAT])
+        {
+            BlackCarsCheat();
+        }
+
+        CStreaming::RequestModel(MODEL_KATANA, STRFLAG_DONTDELETE);
+        CStreaming::LoadAllRequestedModels(false);
+
+        FindPlayerPed()->GiveWeapon(WEAPONTYPE_KATANA, 0, true);
+        FindPlayerPed()->SetCurrentWeapon(WEAPONTYPE_KATANA);
+    }
+    else
+    {
+        if (m_aCheatsActive[BLACKCARS_CHEAT])
+        {
+            BlackCarsCheat();
+        }
+    }
+}
+
 void CCheat::LoveConquersAllCheat()
 {
     m_aCheatsActive[LOVECONQUERSALL_CHEAT] = !m_aCheatsActive[LOVECONQUERSALL_CHEAT];
@@ -693,6 +978,16 @@ void CCheat::AllCarsAreGreatCheat()
         ClearVehiclePopulationCheats(ALLCARSAREGREAT_CHEAT);
         CStreaming::ReclassifyLoadedCars();
     }
+}
+
+void CCheat::FlyboyCheat()
+{
+    VehicleCheat(520);
+}
+
+void CCheat::VortexCheat()
+{
+    VehicleCheat(539);
 }
 
 void CCheat::MidnightCheat()
@@ -831,6 +1126,30 @@ void CCheat::DrivebyCheat()
     }
 }
 
+void CCheat::CountrysideInvasionCheat()
+{
+    m_aCheatsActive[COUNTRYSIDEINVASION_CHEAT] = !m_aCheatsActive[COUNTRYSIDEINVASION_CHEAT];
+
+    if (m_aCheatsActive[COUNTRYSIDEINVASION_CHEAT])
+    {
+        Int32 Array[8] = {196, 197, 198, 157, 158, 159, 160, 161};
+        CStreaming::StreamPedsIntoRandomSlots(Array);
+
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("timberfawn", "bask1", CLOTHES_TEX_SHOES);
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("captruck", "captruck", CLOTHES_TEX_HAT);
+        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("countrytr", "countrytr", CLOTHES_TEX_EXTRA1);
+
+        if (FindPlayerPed()->GetPedState() != PED_DRIVING)
+        {
+            CClothes::RebuildPlayer(FindPlayerPed(), false);
+        }
+
+        ClearVehiclePopulationCheats(COUNTRYSIDEINVASION_CHEAT);
+
+        CStreaming::ReclassifyLoadedCars();
+    }
+}
+
 void CCheat::StaminaCheat()
 {
     CStats::SetStatValue(STAMINA, 1000.0f);
@@ -857,325 +1176,6 @@ void CCheat::VehicleSkillsCheat()
     CStats::SetStatValue(FLYING_SKILL, 1000.0f);
     CStats::SetStatValue(BIKE_SKILL, 1000.0f);
     CStats::SetStatValue(CYCLE_SKILL, 1000.0f);
-}
-
-void CCheat::DoCheats()
-{
-    for (int32 i = 0; i < 256; i++)
-    {
-        // RV: libGTASA inlines CPad::GetKeyJustDown here (inlined call at line 823; Android's
-        // `CPad::GetPad(0)->GetKeyJustDown(i)`), but PC's code calls no GetPad and indexes the key states with the int
-        // itself, where GetKeyJustDown(char) would truncate it: PC reads the states directly (Android's form: 37 bytes)
-        if (CPad::NewKeyState.kAscii[i] && !CPad::OldKeyState.kAscii[i])
-        {
-            AddToCheatString(i);
-        }
-    }
-}
-
-void CCheat::MayhemCheat()
-{
-    m_aCheatsActive[MAYHEM_CHEAT] = !m_aCheatsActive[MAYHEM_CHEAT];
-
-    if (m_aCheatsActive[MAYHEM_CHEAT])
-    {
-        int i;
-        for (i = PEDTYPE_CIVMALE; i <= PEDTYPE_PROSTITUTE; i++)
-        {
-            CPedType::SetPedTypeAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE, i, 0xfffff);
-        }
-
-        CPedPool &pool = CPools::GetPedPool();
-        CPed *pPed;
-
-        i = pool.GetSize();
-        while (i--)
-        {
-            pPed = pool.GetSlot(i);
-            if (pPed && !pPed->IsPlayer())
-            {
-                int k;
-                for (k = PEDTYPE_CIVMALE; k <= PEDTYPE_PROSTITUTE; k++)
-                {
-                    pPed->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE, CPedType::GetPedFlag(k));
-                }
-
-                CPed *pClosest = pPed->GetPedIntelligence()->GetClosestPedInRange();
-                if (pClosest)
-                {
-                    CEventAcquaintancePedHate eventHate(pClosest);
-                    eventHate.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
-                    pPed->GetPedIntelligence()->AddEvent(eventHate, false);
-                }
-            }
-        }
-    }
-}
-
-void CCheat::EverybodyAttacksPlayerCheat()
-{
-    m_aCheatsActive[EVERYBODYATTACKSPLAYER_CHEAT] = !m_aCheatsActive[EVERYBODYATTACKSPLAYER_CHEAT];
-
-    if (m_aCheatsActive[EVERYBODYATTACKSPLAYER_CHEAT])
-    {
-        CPedPool &pool = CPools::GetPedPool();
-        CPed *pPed;
-
-        int i;
-        i = pool.GetSize();
-        while (i--)
-        {
-            pPed = pool.GetSlot(i);
-            if (pPed && !pPed->IsPlayer())
-            {
-                pPed->m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE,
-                                                        CPedType::GetPedFlag(PEDTYPE_PLAYER1));
-
-                CEventAcquaintancePedHate event(FindPlayerPed());
-                event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
-                pPed->GetPedIntelligence()->AddEvent(event, false);
-            }
-        }
-    }
-}
-
-void CCheat::BlowUpCarsCheat()
-{
-    Int32 i;
-
-    CVehiclePool &VehPool = CPools::GetVehiclePool();
-    CVehicle *pVehicle;
-
-    i = VehPool.GetSize();
-    while (i--)
-    {
-        pVehicle = VehPool.GetSlot(i);
-        if (pVehicle)
-        {
-            pVehicle->BlowUpCar(NULL, false);
-        }
-    }
-}
-
-void CCheat::VillagePeopleCheat()
-{
-    m_aCheatsActive[VILLAGEPEOPLE_CHEAT] = !m_aCheatsActive[VILLAGEPEOPLE_CHEAT];
-
-    if (m_aCheatsActive[VILLAGEPEOPLE_CHEAT])
-    {
-        Int32 Array[8] = {27, 161, 287, 284, 248, -2, -2, -2};
-        CStreaming::StreamPedsIntoRandomSlots(Array);
-
-        EverybodyAttacksPlayerCheat();
-
-        m_aCheatsActive[WEAPONSFORALL_CHEAT] = true;
-    }
-    else
-    {
-        m_aCheatsActive[WEAPONSFORALL_CHEAT] = false;
-        EverybodyAttacksPlayerCheat();
-    }
-}
-
-void CCheat::NinjaCheat()
-{
-    m_aCheatsActive[NINJA_CHEAT] = !m_aCheatsActive[NINJA_CHEAT];
-
-    if (m_aCheatsActive[NINJA_CHEAT])
-    {
-        Int32 Array[8] = {117, 118, 120, -2, -2, -2, -2, -2};
-        CStreaming::StreamPedsIntoRandomSlots(Array);
-
-        ClearVehiclePopulationCheats(NINJA_CHEAT);
-
-        CStreaming::ReclassifyLoadedCars();
-
-        if (!m_aCheatsActive[BLACKCARS_CHEAT])
-        {
-            BlackCarsCheat();
-        }
-
-        CStreaming::RequestModel(MODEL_KATANA, STRFLAG_DONTDELETE);
-        CStreaming::LoadAllRequestedModels(false);
-
-        FindPlayerPed()->GiveWeapon(WEAPONTYPE_KATANA, 0, true);
-        FindPlayerPed()->SetCurrentWeapon(WEAPONTYPE_KATANA);
-    }
-    else
-    {
-        if (m_aCheatsActive[BLACKCARS_CHEAT])
-        {
-            BlackCarsCheat();
-        }
-    }
-}
-
-void CCheat::CountrysideInvasionCheat()
-{
-    m_aCheatsActive[COUNTRYSIDEINVASION_CHEAT] = !m_aCheatsActive[COUNTRYSIDEINVASION_CHEAT];
-
-    if (m_aCheatsActive[COUNTRYSIDEINVASION_CHEAT])
-    {
-        Int32 Array[8] = {196, 197, 198, 157, 158, 159, 160, 161};
-        CStreaming::StreamPedsIntoRandomSlots(Array);
-
-        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("timberfawn", "bask1", CLOTHES_TEX_SHOES);
-        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("captruck", "captruck", CLOTHES_TEX_HAT);
-        FindPlayerPed()->GetPlayerData()->m_pClothes->SetTextureAndModel("countrytr", "countrytr", CLOTHES_TEX_EXTRA1);
-
-        if (FindPlayerPed()->GetPedState() != PED_DRIVING)
-        {
-            CClothes::RebuildPlayer(FindPlayerPed(), false);
-        }
-
-        ClearVehiclePopulationCheats(COUNTRYSIDEINVASION_CHEAT);
-
-        CStreaming::ReclassifyLoadedCars();
-    }
-}
-
-CVehicle *CCheat::VehicleCheat(int32 modelId)
-{
-    CVehicle *pNewVehicle = NULL;
-
-    if (FindPlayerPed()->GetAreaCode() != AREA_MAIN_MAP)
-    {
-        return NULL;
-    }
-
-    if (CPools::GetVehiclePool().GetNoOfUsedSpaces() > 50)
-    {
-        return NULL;
-    }
-
-    uint32 flags = CStreaming::GetModelFlags(modelId);
-    CStreaming::RequestModel(modelId, STRFLAG_DONTDELETE);
-    CStreaming::LoadAllRequestedModels(false);
-
-    if (CStreaming::HasModelLoaded(modelId))
-    {
-        if (!(flags & STRFLAG_DONTDELETE))
-        {
-            CStreaming::SetModelIsDeletable(modelId);
-            CStreaming::SetModelTxdIsDeletable(modelId);
-        }
-
-        switch (((CVehicleModelInfo *)CModelInfo::GetModelInfo(modelId))->GetVehicleClass())
-        {
-        case VEHICLE_TYPE_MONSTERTRUCK:
-            pNewVehicle = new CMonsterTruck(modelId, RANDOM_VEHICLE);
-            break;
-        case VEHICLE_TYPE_QUADBIKE:
-            pNewVehicle = new CQuadBike(modelId, RANDOM_VEHICLE);
-            break;
-        case VEHICLE_TYPE_HELI:
-            pNewVehicle = new CHeli(modelId, RANDOM_VEHICLE);
-            break;
-        case VEHICLE_TYPE_PLANE:
-            pNewVehicle = new CPlane(modelId, RANDOM_VEHICLE);
-            break;
-        case VEHICLE_TYPE_BIKE:
-            pNewVehicle = new CBike(modelId, RANDOM_VEHICLE);
-            ((CBike *)pNewVehicle)->m_nBikeFlags.bOnSideStand = true;
-            break;
-        case VEHICLE_TYPE_BMX:
-            pNewVehicle = new CBmx(modelId, RANDOM_VEHICLE);
-            ((CBmx *)pNewVehicle)->m_nBikeFlags.bOnSideStand = true;
-            break;
-        case VEHICLE_TYPE_TRAILER:
-            pNewVehicle = new CTrailer(modelId, RANDOM_VEHICLE);
-            break;
-        case VEHICLE_TYPE_BOAT:
-            pNewVehicle = new CBoat(modelId, RANDOM_VEHICLE);
-            break;
-        default:
-            pNewVehicle = new CAutomobile(modelId, RANDOM_VEHICLE, true);
-            break;
-        }
-
-        if (pNewVehicle)
-        {
-            float vehicleRadius = CModelInfo::GetColModel(pNewVehicle->GetModelIndex()).GetBoundRadius();
-
-            CVector vecSpawnPos = FindPlayerPed()->GetPosition();
-            vecSpawnPos += FindPlayerPed()->GetMatrix().GetForward() * (vehicleRadius + 2.0f);
-
-            pNewVehicle->SetPosition(vecSpawnPos);
-            pNewVehicle->SetOrientation(0.0f, 0.0f, FindPlayerPed()->m_fCurrentHeading + HALFPI);
-            pNewVehicle->SetStatus(STATUS_ABANDONED);
-            pNewVehicle->SetCarDoorLocks(CARLOCK_UNLOCKED);
-
-            CWorld::Add(pNewVehicle);
-
-            CTheScripts::ClearSpaceForMissionEntity(vecSpawnPos, pNewVehicle);
-
-            if (pNewVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
-            {
-                ((CBike *)pNewVehicle)->PlaceOnRoadProperly();
-            }
-            else if (pNewVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BOAT)
-            {
-                ((CAutomobile *)pNewVehicle)->PlaceOnRoadProperly();
-            }
-        }
-    }
-
-    return pNewVehicle;
-}
-
-void CCheat::TankCheat()
-{
-    VehicleCheat(432);
-}
-
-void CCheat::StockCarCheat()
-{
-    VehicleCheat(504);
-}
-
-void CCheat::StockCar2Cheat()
-{
-    VehicleCheat(505);
-}
-
-void CCheat::StockCar3Cheat()
-{
-    VehicleCheat(502);
-}
-
-void CCheat::StockCar4Cheat()
-{
-    VehicleCheat(503);
-}
-
-void CCheat::HearseCheat()
-{
-    VehicleCheat(442);
-}
-
-void CCheat::LovefistCheat()
-{
-    VehicleCheat(409);
-}
-
-void CCheat::TrashmasterCheat()
-{
-    VehicleCheat(408);
-}
-
-void CCheat::GolfcartCheat()
-{
-    VehicleCheat(457);
-}
-
-void CCheat::FlyboyCheat()
-{
-    VehicleCheat(520);
-}
-
-void CCheat::VortexCheat()
-{
-    VehicleCheat(539);
 }
 
 void CCheat::ApacheCheat()

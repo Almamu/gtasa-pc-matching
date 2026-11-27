@@ -116,262 +116,18 @@ CEntity::CEntity()
     m_pLod = NULL;
 }
 
+CEntity::~CEntity()
+{
+    if (m_pLod)
+        m_pLod->RemoveLodChild();
+    DeleteRwObject();
+    ResolveReferences();
+}
+
 void CEntity::SetModelIndex(uint32 index)
 {
     SetModelIndexNoCreate(index);
     CreateRwObject();
-}
-
-void CEntity::UpdateRwFrame()
-{
-    if (m_pRwObject)
-        RwFrameUpdateObjects((RwFrame *)rwObjectGetParent(m_pRwObject));
-}
-
-void CEntity::UpdateRpHAnim()
-{
-    if (IsClumpSkinned((RpClump *)m_pRwObject))
-    {
-        if (!m_nFlags.bDontUpdateHierarchy)
-            RpHAnimHierarchyUpdateMatrices(GETANIMHIERARCHYFROMSKINCLUMP((RpClump *)m_pRwObject));
-    }
-}
-
-bool CEntity::HasPreRenderEffects()
-{
-    if (((CAtomicModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex))->GetIsAnyTree() ||
-        ((CAtomicModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex))->GetIsCrane())
-        return true;
-
-    if (m_nModelIndex == MI_COLLECTABLE1 || m_nModelIndex == MI_MONEY || m_nModelIndex == MI_CARMINE ||
-        m_nModelIndex == MI_NAUTICALMINE || m_nModelIndex == MI_BRIEFCASE || m_nModelIndex == MODEL_MISSILE ||
-        m_nModelIndex == MODEL_GRENADE || m_nModelIndex == MODEL_MOLOTOV || m_nModelIndex == MI_BEACHBALL ||
-        m_nModelIndex == miMagnocrane5SFS || m_nModelIndex == MI_WRECKING_BALL || m_nModelIndex == MI_CRANE_MAGNET ||
-        m_nModelIndex == MI_MINI_MAGNET || m_nModelIndex == MI_CRANE_HARNESS || m_nModelIndex == miBonyrdwindsock ||
-        m_nModelIndex == MI_FLARE || CGlass::IsObjectGlass(this) ||
-        (GetIsTypeObject() && ((CObject *)this)->m_nObjectFlags.bIsPickUp) ||
-        CTrafficLights::IsMITrafficLight(m_nModelIndex) || m_nModelIndex == miLamppost1 ||
-        m_nModelIndex == miLamppost2 || m_nModelIndex == miLamppost3 || m_nModelIndex == miDoublestreetlight1)
-        return true;
-
-    CBaseModelInfo *pBaseModel = CModelInfo::GetModelInfo(m_nModelIndex);
-    for (Int32 C = 0; C < pBaseModel->GetNum2dEffects(); C++)
-    {
-        C2dEffect *pEffect = pBaseModel->Get2dEffect(C);
-        if (pEffect->m_type == ET_LIGHT)
-            return true;
-    }
-
-    return false;
-}
-
-bool CEntity::DoesNotCollideWithFlyers()
-{
-    // libGTASA: two one-line `if (...) return true;` tests (rows 995:7 and 996:7, an `if (`'s column as in
-    // HasPreRenderEffects' 945:7); the ret's row is the closing brace (more than one return); r15c gives its code
-    if (((CAtomicModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex))->GetIsAnyTree())
-        return true;
-    if (((CAtomicModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex))->GetDontCollideWithFlyer())
-        return true;
-    return false;
-}
-
-RpMaterial *MaterialUpdateUVAnimCB(RpMaterial *material, void *data)
-{
-    if (RpMaterialUVAnimExists(material))
-    {
-        RpMaterialUVAnimAddAnimTime(material, CTimer::GetTimeStepInSeconds());
-        RpMaterialUVAnimApplyUpdate(material);
-    }
-    return material;
-}
-
-void CEntity::BuildWindSockMatrix()
-{
-    CVector Forward = CWeather::WindDir;
-    Forward.x += 0.01f;
-    Forward.y += 0.01f;
-    Forward.z = -0.1f;
-    Forward = -Forward;
-
-    Forward.Normalise();
-
-    CVector Side;
-    Side = CrossProduct(CVector(0.0f, 0.0f, 1.0f), Forward);
-    Side.Normalise();
-    CVector Up;
-    Up = CrossProduct(Forward, Side);
-
-    GetMatrix().xx = Side.x;
-    GetMatrix().yx = Side.y;
-    GetMatrix().zx = Side.z;
-    GetMatrix().xy = Forward.x;
-    GetMatrix().yy = Forward.y;
-    GetMatrix().zy = Forward.z;
-    GetMatrix().xz = Up.x;
-    GetMatrix().yz = Up.y;
-    GetMatrix().zz = Up.z;
-
-    UpdateRwMatrix();
-    UpdateRwFrame();
-}
-
-void CEntity::Add()
-{
-    CRect rect = GetBoundRect();
-    Add(rect);
-}
-
-bool CEntity::LivesInThisNonOverlapSector(Int32 x, Int32 y)
-{
-    CRect rect = GetBoundRect();
-
-    int32 nLeft = SECTOR_FROM_COORD(rect.left);
-    int32 nBottom = SECTOR_FROM_COORD(rect.bottom);
-    int32 nRight = SECTOR_FROM_COORD(rect.right);
-    int32 nTop = SECTOR_FROM_COORD(rect.top);
-
-    // the macro's bracket round each midpoint is what cl needs (57 bytes off without)
-    int32 nMiddleX = SECTOR_FROM_COORD((rect.left + rect.right) * 0.5f);
-    int32 nMiddleY = SECTOR_FROM_COORD((rect.bottom + rect.top) * 0.5f);
-
-    return x == nMiddleX && y == nMiddleY;
-}
-
-void CEntity::SetupBigBuilding()
-{
-    SetUsesCollision(false);
-    m_nFlags.bIsBIGBuilding = true;
-    m_nFlags.bDontCastShadowsOn = true;
-    CModelInfo::GetModelInfo(m_nModelIndex)->SetIsLod(true);
-}
-
-void CEntity::ModifyMatrixForCrane()
-{
-    if (TIMER_NOT_PAUSED)
-    {
-        RwMatrix *pRwMatrix = GetRwMatrix();
-        if (pRwMatrix)
-        {
-            CMatrix CraneMat(GetRwMatrix(), false);
-            CraneMat.SetRotateZOnly((CTimer::GetTimeInMilliseconds() & 1023) * 0.0061328127f);
-            CraneMat.UpdateRW();
-            UpdateRwFrame();
-        }
-    }
-}
-
-void CEntity::PreRenderForGlassWindow()
-{
-    if (!CGlass::GlassObjectKeepsOwnModel(this))
-    {
-        CGlass::AskForObjectToBeRenderedInGlass(this);
-        m_nFlags.bIsVisible = false;
-    }
-}
-
-static RpMaterial *SetCompAlphaCB(RpMaterial *pMaterial, void *pData)
-{
-    pMaterial->color.alpha = (RwUInt8)(int32)pData;
-    return pMaterial;
-}
-
-static RpAtomic *SetAtomicAlpha(RpAtomic *pAtomic, void *data)
-{
-    int32 nAlpha = (int32)data;
-    RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
-    uint32 flags = RpGeometryGetFlags(pGeom);
-    RpGeometrySetFlags(pGeom, flags | rpGEOMETRYMODULATEMATERIALCOLOR);
-    RpGeometryForAllMaterials(pGeom, SetCompAlphaCB, (void *)nAlpha);
-    return pAtomic;
-}
-
-void CEntity::SetRwObjectAlpha(int32 nAlpha)
-{
-    RwObject *pRwObject = m_pRwObject;
-    if (pRwObject)
-    {
-        switch (RwObjectGetType(pRwObject))
-        {
-        case rpATOMIC:
-            SetAtomicAlpha((RpAtomic *)pRwObject, (void *)nAlpha);
-            break;
-        case rpCLUMP:
-            RpClumpForAllAtomics((RpClump *)pRwObject, SetAtomicAlpha, (void *)nAlpha);
-            break;
-        }
-    }
-}
-
-bool IsEntityPointerValid(CEntity *pEntity)
-{
-    if (pEntity == NULL)
-        return false;
-
-    switch (pEntity->GetType())
-    {
-    case ENTITY_TYPE_BUILDING:
-        return IsBuildingPointerValid((CBuilding *)pEntity);
-    case ENTITY_TYPE_VEHICLE:
-        return IsVehiclePointerValid((CVehicle *)pEntity);
-    case ENTITY_TYPE_PED:
-        return IsPedPointerValid((CPed *)pEntity);
-    case ENTITY_TYPE_OBJECT:
-        return IsObjectPointerValid((CObject *)pEntity);
-    case ENTITY_TYPE_DUMMY:
-        return IsDummyPointerValid((CDummy *)pEntity);
-    case ENTITY_TYPE_NOTINPOOLS:
-        return true;
-    // a case of its own, as the original's jump table starts at 0 (Android leaves it to the default)
-    case ENTITY_TYPE_NOTHING:
-        return false;
-    default:
-        return false;
-    }
-}
-
-CVector CEntity::FindTriggerPointCoors(Int32 ArgIndex)
-{
-    CBaseModelInfo *pBaseModel = CModelInfo::GetModelInfo(m_nModelIndex);
-
-    Int32 numEffects = pBaseModel->GetNum2dEffects();
-
-    for (Int32 C = 0; C < numEffects; C++)
-    {
-        C2dEffect *pEffect = pBaseModel->Get2dEffect(C);
-        if (pEffect->m_type == ET_TRIGGERPOINT && pEffect->attr.t.Index == ArgIndex)
-            return GetMatrix() * pEffect->m_posn;
-    }
-
-    return CVector(0.0f, 0.0f, 0.0f);
-}
-
-C2dEffect *CEntity::GetRandom2dEffect(int32 effectType, bool8 mustBeFree)
-{
-    int32 numCandidates = 0;
-    C2dEffect *pCandidates[32];
-
-    CBaseModelInfo *pBaseModel = CModelInfo::GetModelInfo(m_nModelIndex);
-    for (int32 j = 0; j < pBaseModel->GetNum2dEffects(); j++)
-    {
-        C2dEffect *pEffect = pBaseModel->Get2dEffect(j);
-        if (pEffect->m_type == effectType)
-        {
-            if (!mustBeFree || GetPedAttractorManager()->HasEmptySlot(pEffect, this))
-            {
-                if (numCandidates < 32)
-                {
-                    pCandidates[numCandidates] = pEffect;
-                    numCandidates++;
-                }
-            }
-        }
-    }
-
-    if (numCandidates)
-        return pCandidates[CGeneral::GetRandomNumberInRange(0, numCandidates)];
-
-    return NULL;
 }
 
 void CEntity::SetModelIndexNoCreate(uint32 index)
@@ -402,14 +158,6 @@ float BannerWindTabel[32] = {0.0f,  0.3f,  0.6f,  0.85f, 0.99f, 0.97f, 0.65f, 0.
 // in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
 int32 numBBfailed;
 int32 gBuildings;
-
-CEntity::~CEntity()
-{
-    if (m_pLod)
-        m_pLod->RemoveLodChild();
-    DeleteRwObject();
-    ResolveReferences();
-}
 
 // Maths.h's RADTODEG: libGTASA's rows 352:79 and 354:51 put both operations of each heading conversion in
 // CreateEffects in one column, and its outer brackets are what cl 13 needs: without them it adds the rotations right
@@ -791,6 +539,21 @@ void CEntity::GetBoundCentre(CVector &centre) const
     TransformIntoWorldSpace(centre, CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundOffset());
 }
 
+void CEntity::UpdateRwFrame()
+{
+    if (m_pRwObject)
+        RwFrameUpdateObjects((RwFrame *)rwObjectGetParent(m_pRwObject));
+}
+
+void CEntity::UpdateRpHAnim()
+{
+    if (IsClumpSkinned((RpClump *)m_pRwObject))
+    {
+        if (!m_nFlags.bDontUpdateHierarchy)
+            RpHAnimHierarchyUpdateMatrices(GETANIMHIERARCHYFROMSKINCLUMP((RpClump *)m_pRwObject));
+    }
+}
+
 void CEntity::UpdateAnim()
 {
     m_nFlags.bDontUpdateHierarchy = false;
@@ -814,6 +577,55 @@ void CEntity::UpdateAnim()
             }
         }
     }
+}
+
+bool CEntity::HasPreRenderEffects()
+{
+    if (((CAtomicModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex))->GetIsAnyTree() ||
+        ((CAtomicModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex))->GetIsCrane())
+        return true;
+
+    if (m_nModelIndex == MI_COLLECTABLE1 || m_nModelIndex == MI_MONEY || m_nModelIndex == MI_CARMINE ||
+        m_nModelIndex == MI_NAUTICALMINE || m_nModelIndex == MI_BRIEFCASE || m_nModelIndex == MODEL_MISSILE ||
+        m_nModelIndex == MODEL_GRENADE || m_nModelIndex == MODEL_MOLOTOV || m_nModelIndex == MI_BEACHBALL ||
+        m_nModelIndex == miMagnocrane5SFS || m_nModelIndex == MI_WRECKING_BALL || m_nModelIndex == MI_CRANE_MAGNET ||
+        m_nModelIndex == MI_MINI_MAGNET || m_nModelIndex == MI_CRANE_HARNESS || m_nModelIndex == miBonyrdwindsock ||
+        m_nModelIndex == MI_FLARE || CGlass::IsObjectGlass(this) ||
+        (GetIsTypeObject() && ((CObject *)this)->m_nObjectFlags.bIsPickUp) ||
+        CTrafficLights::IsMITrafficLight(m_nModelIndex) || m_nModelIndex == miLamppost1 ||
+        m_nModelIndex == miLamppost2 || m_nModelIndex == miLamppost3 || m_nModelIndex == miDoublestreetlight1)
+        return true;
+
+    CBaseModelInfo *pBaseModel = CModelInfo::GetModelInfo(m_nModelIndex);
+    for (Int32 C = 0; C < pBaseModel->GetNum2dEffects(); C++)
+    {
+        C2dEffect *pEffect = pBaseModel->Get2dEffect(C);
+        if (pEffect->m_type == ET_LIGHT)
+            return true;
+    }
+
+    return false;
+}
+
+bool CEntity::DoesNotCollideWithFlyers()
+{
+    // libGTASA: two one-line `if (...) return true;` tests (rows 995:7 and 996:7, an `if (`'s column as in
+    // HasPreRenderEffects' 945:7); the ret's row is the closing brace (more than one return); r15c gives its code
+    if (((CAtomicModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex))->GetIsAnyTree())
+        return true;
+    if (((CAtomicModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex))->GetDontCollideWithFlyer())
+        return true;
+    return false;
+}
+
+RpMaterial *MaterialUpdateUVAnimCB(RpMaterial *material, void *data)
+{
+    if (RpMaterialUVAnimExists(material))
+    {
+        RpMaterialUVAnimAddAnimTime(material, CTimer::GetTimeStepInSeconds());
+        RpMaterialUVAnimApplyUpdate(material);
+    }
+    return material;
 }
 
 // The original's frame and out-of-line calls come from reading the camera's right vector through TheCamera.GetMatrix():
@@ -1050,6 +862,36 @@ void CEntity::PreRender()
     }
 }
 
+void CEntity::BuildWindSockMatrix()
+{
+    CVector Forward = CWeather::WindDir;
+    Forward.x += 0.01f;
+    Forward.y += 0.01f;
+    Forward.z = -0.1f;
+    Forward = -Forward;
+
+    Forward.Normalise();
+
+    CVector Side;
+    Side = CrossProduct(CVector(0.0f, 0.0f, 1.0f), Forward);
+    Side.Normalise();
+    CVector Up;
+    Up = CrossProduct(Forward, Side);
+
+    GetMatrix().xx = Side.x;
+    GetMatrix().yx = Side.y;
+    GetMatrix().zx = Side.z;
+    GetMatrix().xy = Forward.x;
+    GetMatrix().yy = Forward.y;
+    GetMatrix().zy = Forward.z;
+    GetMatrix().xz = Up.x;
+    GetMatrix().yz = Up.y;
+    GetMatrix().zz = Up.z;
+
+    UpdateRwMatrix();
+    UpdateRwFrame();
+}
+
 void CEntity::RenderEffects()
 {
     if (m_nFlags.bHasRoadsignText)
@@ -1181,6 +1023,12 @@ bool CEntity::GetIsBoundingBoxOnScreen()
         }
     }
     return true;
+}
+
+void CEntity::Add()
+{
+    CRect rect = GetBoundRect();
+    Add(rect);
 }
 
 void CEntity::Add(const CRect &unclippedRect)
@@ -1322,6 +1170,22 @@ void CEntity::Remove()
     }
 }
 
+bool CEntity::LivesInThisNonOverlapSector(Int32 x, Int32 y)
+{
+    CRect rect = GetBoundRect();
+
+    int32 nLeft = SECTOR_FROM_COORD(rect.left);
+    int32 nBottom = SECTOR_FROM_COORD(rect.bottom);
+    int32 nRight = SECTOR_FROM_COORD(rect.right);
+    int32 nTop = SECTOR_FROM_COORD(rect.top);
+
+    // the macro's bracket round each midpoint is what cl needs (57 bytes off without)
+    int32 nMiddleX = SECTOR_FROM_COORD((rect.left + rect.right) * 0.5f);
+    int32 nMiddleY = SECTOR_FROM_COORD((rect.bottom + rect.top) * 0.5f);
+
+    return x == nMiddleX && y == nMiddleY;
+}
+
 float CEntity::GetDistanceFromCentreOfMassToBaseOfModel()
 {
     float LowestZ;
@@ -1329,6 +1193,14 @@ float CEntity::GetDistanceFromCentreOfMassToBaseOfModel()
     CColModel &ColMod = GetColModel();
     LowestZ = ColMod.GetBoundBoxMin().z;
     return -LowestZ;
+}
+
+void CEntity::SetupBigBuilding()
+{
+    SetUsesCollision(false);
+    m_nFlags.bIsBIGBuilding = true;
+    m_nFlags.bDontCastShadowsOn = true;
+    CModelInfo::GetModelInfo(m_nModelIndex)->SetIsLod(true);
 }
 
 // PC masks the table index with & 15 as well (and ecx, 0Fh), where Android has only the shift
@@ -1372,6 +1244,21 @@ void CEntity::ModifyMatrixForTreeInWind()
         CWindModifiers::FindWindModifier(GetPosition(), &pRwMatrix->at.x, &pRwMatrix->at.y);
 
         UpdateRwFrame();
+    }
+}
+
+void CEntity::ModifyMatrixForCrane()
+{
+    if (TIMER_NOT_PAUSED)
+    {
+        RwMatrix *pRwMatrix = GetRwMatrix();
+        if (pRwMatrix)
+        {
+            CMatrix CraneMat(GetRwMatrix(), false);
+            CraneMat.SetRotateZOnly((CTimer::GetTimeInMilliseconds() & 1023) * 0.0061328127f);
+            CraneMat.UpdateRW();
+            UpdateRwFrame();
+        }
     }
 }
 
@@ -1421,6 +1308,75 @@ void CEntity::ModifyMatrixForBannerInWind()
     }
 }
 
+void CEntity::PreRenderForGlassWindow()
+{
+    if (!CGlass::GlassObjectKeepsOwnModel(this))
+    {
+        CGlass::AskForObjectToBeRenderedInGlass(this);
+        m_nFlags.bIsVisible = false;
+    }
+}
+
+static RpMaterial *SetCompAlphaCB(RpMaterial *pMaterial, void *pData)
+{
+    pMaterial->color.alpha = (RwUInt8)(int32)pData;
+    return pMaterial;
+}
+
+static RpAtomic *SetAtomicAlpha(RpAtomic *pAtomic, void *data)
+{
+    int32 nAlpha = (int32)data;
+    RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
+    uint32 flags = RpGeometryGetFlags(pGeom);
+    RpGeometrySetFlags(pGeom, flags | rpGEOMETRYMODULATEMATERIALCOLOR);
+    RpGeometryForAllMaterials(pGeom, SetCompAlphaCB, (void *)nAlpha);
+    return pAtomic;
+}
+
+void CEntity::SetRwObjectAlpha(int32 nAlpha)
+{
+    RwObject *pRwObject = m_pRwObject;
+    if (pRwObject)
+    {
+        switch (RwObjectGetType(pRwObject))
+        {
+        case rpATOMIC:
+            SetAtomicAlpha((RpAtomic *)pRwObject, (void *)nAlpha);
+            break;
+        case rpCLUMP:
+            RpClumpForAllAtomics((RpClump *)pRwObject, SetAtomicAlpha, (void *)nAlpha);
+            break;
+        }
+    }
+}
+
+bool IsEntityPointerValid(CEntity *pEntity)
+{
+    if (pEntity == NULL)
+        return false;
+
+    switch (pEntity->GetType())
+    {
+    case ENTITY_TYPE_BUILDING:
+        return IsBuildingPointerValid((CBuilding *)pEntity);
+    case ENTITY_TYPE_VEHICLE:
+        return IsVehiclePointerValid((CVehicle *)pEntity);
+    case ENTITY_TYPE_PED:
+        return IsPedPointerValid((CPed *)pEntity);
+    case ENTITY_TYPE_OBJECT:
+        return IsObjectPointerValid((CObject *)pEntity);
+    case ENTITY_TYPE_DUMMY:
+        return IsDummyPointerValid((CDummy *)pEntity);
+    case ENTITY_TYPE_NOTINPOOLS:
+        return true;
+    // a case of its own, as the original's jump table starts at 0 (Android leaves it to the default)
+    case ENTITY_TYPE_NOTHING:
+        return false;
+    default:
+        return false;
+    }
+}
+
 // libGTASA's rows give two ifs and two returns: the type test on 2200, the special col model's test on 2202, the
 // first return on 2207 and the second on 2211, with both epilogues on the closing brace (2212:1, where one return
 // puts it at the return's column). An r15c splice of this text into Android's file reproduces that; Android's
@@ -1436,6 +1392,22 @@ CColModel &CEntity::GetColModel()
     }
 
     return CModelInfo::GetColModel(m_nModelIndex);
+}
+
+CVector CEntity::FindTriggerPointCoors(Int32 ArgIndex)
+{
+    CBaseModelInfo *pBaseModel = CModelInfo::GetModelInfo(m_nModelIndex);
+
+    Int32 numEffects = pBaseModel->GetNum2dEffects();
+
+    for (Int32 C = 0; C < numEffects; C++)
+    {
+        C2dEffect *pEffect = pBaseModel->Get2dEffect(C);
+        if (pEffect->m_type == ET_TRIGGERPOINT && pEffect->attr.t.Index == ArgIndex)
+            return GetMatrix() * pEffect->m_posn;
+    }
+
+    return CVector(0.0f, 0.0f, 0.0f);
 }
 
 void CEntity::CalculateBBProjection(CVector *pPoint1, CVector *pPoint2, CVector *pPoint3, CVector *pPoint4)
@@ -1511,4 +1483,32 @@ void CEntity::CalculateBBProjection(CVector *pPoint1, CVector *pPoint2, CVector 
     *pPoint4 = LowerPoint - OffsetLength * MainVec - OffsetWidth * MainVecPerp;
 
     pPoint1->z = pPoint2->z = pPoint3->z = pPoint4->z = GetPosition().z;
+}
+
+C2dEffect *CEntity::GetRandom2dEffect(int32 effectType, bool8 mustBeFree)
+{
+    int32 numCandidates = 0;
+    C2dEffect *pCandidates[32];
+
+    CBaseModelInfo *pBaseModel = CModelInfo::GetModelInfo(m_nModelIndex);
+    for (int32 j = 0; j < pBaseModel->GetNum2dEffects(); j++)
+    {
+        C2dEffect *pEffect = pBaseModel->Get2dEffect(j);
+        if (pEffect->m_type == effectType)
+        {
+            if (!mustBeFree || GetPedAttractorManager()->HasEmptySlot(pEffect, this))
+            {
+                if (numCandidates < 32)
+                {
+                    pCandidates[numCandidates] = pEffect;
+                    numCandidates++;
+                }
+            }
+        }
+    }
+
+    if (numCandidates)
+        return pCandidates[CGeneral::GetRandomNumberInRange(0, numCandidates)];
+
+    return NULL;
 }

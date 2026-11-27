@@ -1297,120 +1297,6 @@ CPed *CPopulation::AddPed(ePedType PedType, UInt32 PedOcc, const CVector &vecPos
     return pPed;
 }
 
-// AddToPopulation inlines it, which cl 13 does at this size (cost78=1190, turned down before scoring) only for a
-// __forceinline, and still emits this out-of-line copy that nothing calls, as the original has (613d60)
-// __forceinline is the original's: cl 13 refuses any callee above a hard-coded cost of 450 before scoring it (C2's
-// cmp esi, 1C2h at 10771718), and only __forceinline's site flag skips that check, so the exe's inlined copy proves
-// the keyword (docs/symptoms/2026-11-20-2324-*; maintainer, 2026-11-20, #2536)
-__forceinline
-void CPopulation::PlaceCouple(const ePedType malePedType, const Int32 iMaleOccupation, const ePedType femalePedType,
-                              const Int32 iFemaleOccupation, const CVector vManPos)
-{
-    // an early return, not Android's `if (couple) { ... }`: libGTASA's DWARF has fRadius, bFoundGround, fGroundZ, z,
-    // pManPed and pWomanPed at function level, outside any block (#2958); the rows' odd columns here (4325:9, 4333:8,
-    // 4335:13) are mixed whitespace, as the depth-1 rows (4343:5, 4361:18, 4362:5, 4368:2) show
-    if (malePedType != PEDTYPE_CIVMALE || femalePedType != PEDTYPE_CIVFEMALE)
-        return;
-
-    if (CGameLogic::LaRiotsActiveHere())
-        return;
-
-    const float fRadius = 1.5f;
-    if (TheCamera.IsSphereVisible(vManPos, fRadius))
-    {
-        if ((vManPos - FindPlayerPed()->GetPosition()).Magnitude2D() < 42.5f * PedCreationDistMultiplier())
-            return;
-    }
-
-    if (!CPedPlacement::IsPositionClearForPed(vManPos, CModelInfo::GetColModel(iMaleOccupation).GetBoundRadius(), -1,
-                                              NULL, true, true, true))
-        return;
-
-    bool bFoundGround;
-    const float fGroundZ =
-        1.0f + CWorld::FindGroundZFor3DCoord(vManPos.x, vManPos.y, vManPos.z + 1.0f, &bFoundGround, NULL);
-    if (!bFoundGround)
-        return;
-
-    const float z = MAX(vManPos.z, fGroundZ);
-
-    if (!CModelInfo::GetModelInfo(iMaleOccupation)->GetRwObject())
-        return;
-
-    CPed *pManPed = AddPed(malePedType, iMaleOccupation, CVector(vManPos.x, vManPos.y, z), true);
-    if (!pManPed)
-        return;
-
-    CVisibilityPlugins::SetClumpAlpha((RpClump *)pManPed->GetRwObject(), 0);
-
-    if (!CModelInfo::GetModelInfo(iFemaleOccupation)->GetRwObject())
-        return;
-
-    CPed *pWomanPed = AddPed(femalePedType, iFemaleOccupation, CVector(vManPos.x, vManPos.y, z), true);
-    if (!pWomanPed)
-        return;
-
-    {
-        const CVector2D &vOffset2D = CTaskComplexFollowLeaderInFormation::ms_offsets.GetOffSet(1, 0);
-
-        float fWomanWalkSpeed = pWomanPed->GetWalkAnimSpeed();
-        float fManWalkSpeed = pManPed->GetWalkAnimSpeed();
-        if (fWomanWalkSpeed < 0.75f || fManWalkSpeed < 0.75f ||
-            CMaths::Abs(fWomanWalkSpeed - fManWalkSpeed) > 0.45f)
-            return;
-
-        if (fWomanWalkSpeed > fManWalkSpeed)
-        {
-            pManPed->GetPedIntelligence()->AddTaskPrimary(
-                new CTaskComplexBeInCouple(pWomanPed, false, true, true, 10.0f), false);
-            pWomanPed->GetPedIntelligence()->AddTaskPrimary(
-                new CTaskComplexBeInCouple(pManPed, true, true, true, 10.0f), false);
-        }
-        else
-        {
-            pWomanPed->GetPedIntelligence()->AddTaskPrimary(
-                new CTaskComplexBeInCouple(pManPed, false, true, true, 10.0f), false);
-            pManPed->GetPedIntelligence()->AddTaskPrimary(
-                new CTaskComplexBeInCouple(pWomanPed, true, true, true, 10.0f), false);
-        }
-
-        CVector vWomanPos = pManPed->GetPosition() + CVector(vOffset2D.x, vOffset2D.y, 0.0f);
-        bool bFoundGround;
-        const float fGroundZ =
-            1.0f + CWorld::FindGroundZFor3DCoord(vWomanPos.x, vWomanPos.y, vWomanPos.z + 1.0f, &bFoundGround, NULL);
-        // PC tests for no ground first
-        if (!bFoundGround)
-        {
-            RemovePed(pManPed);
-            RemovePed(pWomanPed);
-            return;
-        }
-
-        {
-            const float z = MAX(vWomanPos.z, fGroundZ);
-            pWomanPed->SetPosition(vWomanPos.x, vWomanPos.y, z);
-
-            CEntity *pHitObjects[3] = {NULL, NULL, NULL};
-            CPedPlacement::IsPositionClearForPed(vWomanPos,
-                                                 CModelInfo::GetColModel(iFemaleOccupation).GetBoundRadius(), 3,
-                                                 pHitObjects, true, true, true);
-            int k;
-            for (k = 0; k < 3; k++)
-            {
-                CEntity *pHitEntity = pHitObjects[k];
-                if (pHitEntity && pHitEntity != pManPed && pHitEntity != pWomanPed)
-                {
-                    RemovePed(pManPed);
-                    RemovePed(pWomanPed);
-                    return;
-                }
-            }
-
-            CVisibilityPlugins::SetClumpAlpha((RpClump *)pWomanPed->GetRwObject(), 0);
-        }
-    }
-}
-
 CPed *CPopulation::AddDeadPedInFrontOfCar(const CVector &vPedPos, CVehicle *pVehicle)
 {
     const float fRadius = 2.0f;
@@ -2276,6 +2162,120 @@ void CPopulation::PlaceMallPedsAsStationaryGroup(const CVector &vCentrePos, cons
     const int iGangSize = CPedGroupPlacer::ComputeRandomisedGangSize();
     CPedGroupPlacer groupPlacer;
     groupPlacer.PlaceGroup(pedType, iGangSize, vCentrePos, 2);
+}
+
+// AddToPopulation inlines it, which cl 13 does at this size (cost78=1190, turned down before scoring) only for a
+// __forceinline, and still emits this out-of-line copy that nothing calls, as the original has (613d60)
+// __forceinline is the original's: cl 13 refuses any callee above a hard-coded cost of 450 before scoring it (C2's
+// cmp esi, 1C2h at 10771718), and only __forceinline's site flag skips that check, so the exe's inlined copy proves
+// the keyword (docs/symptoms/2026-11-20-2324-*; maintainer, 2026-11-20, #2536)
+__forceinline
+void CPopulation::PlaceCouple(const ePedType malePedType, const Int32 iMaleOccupation, const ePedType femalePedType,
+                              const Int32 iFemaleOccupation, const CVector vManPos)
+{
+    // an early return, not Android's `if (couple) { ... }`: libGTASA's DWARF has fRadius, bFoundGround, fGroundZ, z,
+    // pManPed and pWomanPed at function level, outside any block (#2958); the rows' odd columns here (4325:9, 4333:8,
+    // 4335:13) are mixed whitespace, as the depth-1 rows (4343:5, 4361:18, 4362:5, 4368:2) show
+    if (malePedType != PEDTYPE_CIVMALE || femalePedType != PEDTYPE_CIVFEMALE)
+        return;
+
+    if (CGameLogic::LaRiotsActiveHere())
+        return;
+
+    const float fRadius = 1.5f;
+    if (TheCamera.IsSphereVisible(vManPos, fRadius))
+    {
+        if ((vManPos - FindPlayerPed()->GetPosition()).Magnitude2D() < 42.5f * PedCreationDistMultiplier())
+            return;
+    }
+
+    if (!CPedPlacement::IsPositionClearForPed(vManPos, CModelInfo::GetColModel(iMaleOccupation).GetBoundRadius(), -1,
+                                              NULL, true, true, true))
+        return;
+
+    bool bFoundGround;
+    const float fGroundZ =
+        1.0f + CWorld::FindGroundZFor3DCoord(vManPos.x, vManPos.y, vManPos.z + 1.0f, &bFoundGround, NULL);
+    if (!bFoundGround)
+        return;
+
+    const float z = MAX(vManPos.z, fGroundZ);
+
+    if (!CModelInfo::GetModelInfo(iMaleOccupation)->GetRwObject())
+        return;
+
+    CPed *pManPed = AddPed(malePedType, iMaleOccupation, CVector(vManPos.x, vManPos.y, z), true);
+    if (!pManPed)
+        return;
+
+    CVisibilityPlugins::SetClumpAlpha((RpClump *)pManPed->GetRwObject(), 0);
+
+    if (!CModelInfo::GetModelInfo(iFemaleOccupation)->GetRwObject())
+        return;
+
+    CPed *pWomanPed = AddPed(femalePedType, iFemaleOccupation, CVector(vManPos.x, vManPos.y, z), true);
+    if (!pWomanPed)
+        return;
+
+    {
+        const CVector2D &vOffset2D = CTaskComplexFollowLeaderInFormation::ms_offsets.GetOffSet(1, 0);
+
+        float fWomanWalkSpeed = pWomanPed->GetWalkAnimSpeed();
+        float fManWalkSpeed = pManPed->GetWalkAnimSpeed();
+        if (fWomanWalkSpeed < 0.75f || fManWalkSpeed < 0.75f ||
+            CMaths::Abs(fWomanWalkSpeed - fManWalkSpeed) > 0.45f)
+            return;
+
+        if (fWomanWalkSpeed > fManWalkSpeed)
+        {
+            pManPed->GetPedIntelligence()->AddTaskPrimary(
+                new CTaskComplexBeInCouple(pWomanPed, false, true, true, 10.0f), false);
+            pWomanPed->GetPedIntelligence()->AddTaskPrimary(
+                new CTaskComplexBeInCouple(pManPed, true, true, true, 10.0f), false);
+        }
+        else
+        {
+            pWomanPed->GetPedIntelligence()->AddTaskPrimary(
+                new CTaskComplexBeInCouple(pManPed, false, true, true, 10.0f), false);
+            pManPed->GetPedIntelligence()->AddTaskPrimary(
+                new CTaskComplexBeInCouple(pWomanPed, true, true, true, 10.0f), false);
+        }
+
+        CVector vWomanPos = pManPed->GetPosition() + CVector(vOffset2D.x, vOffset2D.y, 0.0f);
+        bool bFoundGround;
+        const float fGroundZ =
+            1.0f + CWorld::FindGroundZFor3DCoord(vWomanPos.x, vWomanPos.y, vWomanPos.z + 1.0f, &bFoundGround, NULL);
+        // PC tests for no ground first
+        if (!bFoundGround)
+        {
+            RemovePed(pManPed);
+            RemovePed(pWomanPed);
+            return;
+        }
+
+        {
+            const float z = MAX(vWomanPos.z, fGroundZ);
+            pWomanPed->SetPosition(vWomanPos.x, vWomanPos.y, z);
+
+            CEntity *pHitObjects[3] = {NULL, NULL, NULL};
+            CPedPlacement::IsPositionClearForPed(vWomanPos,
+                                                 CModelInfo::GetColModel(iFemaleOccupation).GetBoundRadius(), 3,
+                                                 pHitObjects, true, true, true);
+            int k;
+            for (k = 0; k < 3; k++)
+            {
+                CEntity *pHitEntity = pHitObjects[k];
+                if (pHitEntity && pHitEntity != pManPed && pHitEntity != pWomanPed)
+                {
+                    RemovePed(pManPed);
+                    RemovePed(pWomanPed);
+                    return;
+                }
+            }
+
+            CVisibilityPlugins::SetClumpAlpha((RpClump *)pWomanPed->GetRwObject(), 0);
+        }
+    }
 }
 
 void CPopulation::LoadSpecificDriverModelsForCar(Int32 CarMI)
