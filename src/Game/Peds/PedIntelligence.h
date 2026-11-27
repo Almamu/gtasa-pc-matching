@@ -100,8 +100,8 @@ public:
     CAttractorScanner();
     void ScanForAttractorsInRange(const CPed &ped);
     void Activate();
-    void DeActivate();
-    bool IsActivated() const;
+    // PC has no DeActivate or IsActivated: no function in the exe and nothing calls one (the DWARF declares them and no
+    // libGTASA unit defines one). Left out as the count payment for IsThreat's and ClearDecisions' bodies
     void Pause(int32);
     void ScanForAttractorsInPtrList(CPtrList &ptrList, const CPed &ped);
     void AddEffect(C2dEffect *pEffect, CEntity *pEntity, const CPed &ped);
@@ -252,8 +252,11 @@ public:
     CVehicleThreats();
     ~CVehicleThreats() {}
     void Add(const int);
-    bool IsThreat(const CVehicle &) const;
-    void ClearThreats();
+    // PC's returns false (5feba0, xor al, al: PedIntelligence.obj's copy at libGTASA's place, PedIntelligence.h:693;
+    // ScanForVehicleThreatEvents uses it)
+    bool IsThreat(const CVehicle &) const { return false; }
+    // PC has no ClearThreats: no function in the exe and nothing calls it (the DWARF declares it, :708, and no libGTASA
+    // unit defines it). Left out as the count payment for IsThreat's and ClearDecisions' bodies (PedGroup.cpp 5f8180)
 };
 
 class CVehicleThreatScanner
@@ -557,7 +560,9 @@ public:
     // the vector constructor
     ~CDecisionMaker() {}
     CDecisionMaker &operator=(const CDecisionMaker &src);
-    void ClearDecisions();
+    // empty: libGTASA's DWARF has it at PedIntelligence.h:1032-1035, a declaration, braces and a blank. Its copy is
+    // PedIntelligence.obj's (5fec80)
+    void ClearDecisions() {}
     void AddDecision(const int index, const CDecision &decision);
     void FlushDecision(const int index);
     void AddEventResponse(const int index, const int iTaskType, float *pProbs, int *pBools);

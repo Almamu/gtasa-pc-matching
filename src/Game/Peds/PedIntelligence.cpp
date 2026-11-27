@@ -63,17 +63,6 @@ float CPedAcquaintanceScanner::ms_fThresholdDotProduct = 0.0f;
 uint32 CEventScanner::m_sDeadPedWalkingTimer = 0;
 CDecisionMakerTypes *CDecisionMakerTypes::m_pPedDecisionTypes;
 
-// PC-only stubs with no name or use in any source (was FAKEMATCH #2922; closed as unimprovable, maintainer 2026-11-19)
-// PedIntelligenceReturnFalse and nullsub_402 are written as free functions with invented and
-// placeholder names: nothing in
-// the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses put them
-// here.
-// real name unknown: named from what it does; nothing calls it (was sub_5FEBA0)
-bool __stdcall PedIntelligenceReturnFalse(int)
-{
-    return false;
-}
-
 // Android's strcasecmp calls, by the CRT's own name: General.h's strcasecmp is the old name, which only the
 // original's files before AnimManager.cpp, its first direct reference, call (#3752)
 
@@ -126,10 +115,6 @@ float LIGHT_AI_SCALE_MIN = 0.5f;
 float LIGHT_AI_SCALE_MIN_SEEN = 2.0f;
 float LIGHT_AI_SCALE_THRESHOLD_DIST = 1.0f;
 float STEALTH_KILL_RANGE = 2.5f;
-
-void nullsub_402()
-{
-}
 
 // PC's differs from Android's in its flow: the second early-out falls through to the m_nStuck test, the
 // stand-for-jump branch sets m_nStuck itself, the counter's reset test comes first and the MAXes take 0.01f first.
@@ -1528,7 +1513,16 @@ void CVehicleThreatScanner::ScanForVehicleThreatEvents(const CPed &ped, const CV
                                                        CEntity **ppNearbyVehicles, const int iMaxNumVehicles,
                                                        CEventGroup *pEventGroup) const
 {
-    int i;  // unused: libGTASA's DWARF declares it here, with no location
+    // libGTASA's DWARF keeps `int i` (PedIntelligence.cpp:2335) with no location, and the function has no code on
+    // either platform: the loop over the vehicles tests IsThreat, which returns false, so it compiles out and leaves
+    // IsThreat's copy (5feba0)
+    int i;
+    for (i = 0; i < iMaxNumVehicles; i++)
+    {
+        if (ppNearbyVehicles[i] && vehicleThreats.IsThreat(*(CVehicle *)ppNearbyVehicles[i]))
+        {
+        }
+    }
 }
 
 void CNearbyFireScanner::ScanForNearbyFires(const CPed &ped)
@@ -2115,6 +2109,9 @@ int CDecisionMakerTypesFileLoader::LoadDecisionMaker(const char *pFileName, cons
 // PC's tests the file for being positive, and returns early when it isn't
 bool CDecisionMakerTypesFileLoader::LoadDecisionMaker(const char *pFileName, CDecisionMaker &decisionMaker)
 {
+    // FAKEMATCH (#4255): no source says which code called ClearDecisions. PC has its copy (5fec80) at its place
+    // among PedIntelligence.obj's, so this unit referred to it; an empty inline's call leaves no code
+    decisionMaker.ClearDecisions();
     char line[512];
 
     CFileMgr::SetDir("data\\decision\\allowed\\");
