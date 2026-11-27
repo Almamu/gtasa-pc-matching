@@ -315,6 +315,9 @@ public:
     bool AbortBecauseOfOtherDuck(CPed *pPed);
     virtual bool ProcessPed(CPed *pPed);
     bool ControlDuckMove(CVector2D vecMove);
+    // next to ControlDuckMove, as in libGTASA's DWARF (TaskSecondary.h:583, :584), so its copy comes ahead of StopAimGun's
+    // and StopFireGun's (:587, :588) as the original's does (TaskAttack.obj 61c3c0)
+    void PassiveControlDuck() { m_bIsInControl = true; }
     bool GetIsFinished() const { return m_bIsFinished; }
     // libGTASA's DWARF declares this (TaskSecondary.h:592); no libGTASA unit defines it
     bool GetIsAborting() const;
@@ -334,7 +337,6 @@ public:
         return m_vecMoveCommand.x != 0.0f || m_pDuckAnim == NULL || m_pDuckAnim->GetBlendAmount() < 1.0f ||
                m_bIsAborting || m_nShotWhizzingCounter > 0;
     }
-    void PassiveControlDuck() { m_bIsInControl = true; }
     void StartCountDown(uint8 nNumIdleFrames, bool bMax);
     bool SetControlType(uint8 nType);
     void SetDuckTimer(uint16 nLengthOfDuck);

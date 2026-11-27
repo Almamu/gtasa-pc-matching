@@ -101,31 +101,8 @@ public:
 // with the member as the argument in carctrl.cpp, Route.cpp and trafficlights.cpp alike (was UNK_MACRO_422760)
 #define DIRB_TO_FLT(d) ((d) * 0.01f)
 
-class CCarPathLink
-{
-public:
-    Int16 CoorsX;
-    Int16 CoorsY;
-    CNodeAddress Node1;
-    Int8 DirXb;
-    Int8 DirYb;
-    UInt8 Width;
-    UInt8 LanesTo : 3;
-    UInt8 LanesFro : 3;
-    UInt8 TrafficLightsNode1HasMoreNeighbours : 1;
-    UInt8 Dummy1 : 1;
-    UInt8 TrafficLightsCycle : 2;
-    UInt8 BridgeLights : 1;
-    float OneWayLaneOffset();
-    void SetCoorsX(float);
-    void SetCoorsY(float);
-    float GetCoorsX() { return (CoorsX / 8.0f); }
-    float GetCoorsY() { return (CoorsY / 8.0f); }
-    // inline in Android; PC calls an out-of-line copy (420a60). It needs its body: with a bare declaration
-    // GenerateOneRandomCar reloads AutoPilot's nodes and links after each call, which the original doesn't
-    CVector GetCoors() { return CVector(GetCoorsX(), GetCoorsY(), 0.0f); }
-};
-
+// CPathNode ahead of CCarPathLink, as libGTASA's DWARF (pathfind.h:263, :343) and Android's pathfind.h have them, and as
+// the original's copies of their GetCoors come (carctrl.obj 420a10, 420a60)
 class CPathNode
 {
 public:
@@ -186,6 +163,31 @@ public:
     // position in the original's order with them, and the CVector & form's copy (667310) only gives its order with them
     CVector GetCoors() { return CVector((CoorsX / 8.0f), (CoorsY / 8.0f), (CoorsZ / 8.0f)); }
     void GetCoors(CVector &v) const { v = CVector((CoorsX / 8.0f), (CoorsY / 8.0f), (CoorsZ / 8.0f)); }
+};
+
+class CCarPathLink
+{
+public:
+    Int16 CoorsX;
+    Int16 CoorsY;
+    CNodeAddress Node1;
+    Int8 DirXb;
+    Int8 DirYb;
+    UInt8 Width;
+    UInt8 LanesTo : 3;
+    UInt8 LanesFro : 3;
+    UInt8 TrafficLightsNode1HasMoreNeighbours : 1;
+    UInt8 Dummy1 : 1;
+    UInt8 TrafficLightsCycle : 2;
+    UInt8 BridgeLights : 1;
+    float OneWayLaneOffset();
+    void SetCoorsX(float);
+    void SetCoorsY(float);
+    float GetCoorsX() { return (CoorsX / 8.0f); }
+    float GetCoorsY() { return (CoorsY / 8.0f); }
+    // inline in Android; PC calls an out-of-line copy (420a60). It needs its body: with a bare declaration
+    // GenerateOneRandomCar reloads AutoPilot's nodes and links after each call, which the original doesn't
+    CVector GetCoors() { return CVector(GetCoorsX(), GetCoorsY(), 0.0f); }
 };
 
 class CPathFind
