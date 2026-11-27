@@ -765,6 +765,8 @@ public:
     static void GetGrpDMName(const int index, char *pName);
 };
 
+// Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
+// inline bodies (cl 13 writes them out in definition order; the virtuals keep the vtable's order)
 class CPedIntelligence
 {
     friend class CRunningScript;
@@ -793,74 +795,54 @@ class CPedIntelligence
     CVector m_vPedPositionAtFirstCollision;  // 0x27C
     CEntity *m_pInterestingEntities[3];  // 0x288
 public:
-    float CanSeeEntityWithLights(const CEntity *pTargetEnt, bool bHasSeenEnt) const;
     CPedIntelligence(CPed *pPed);
-    void ProcessFirst();
     ~CPedIntelligence();
     static void *operator new(size_t nSize);
     static void *operator new(size_t nSize, int32 index);
     static void operator delete(void *pVoid);
     static void operator delete(void *pVoid, int32 index);
+    float CanSeeEntityWithLights(const CEntity *pTargetEnt, bool bHasSeenEnt) const;
+    void ProcessFirst();
     static const int ms_iStaticCounterStuckCount;
     static const float ms_fSenseRange;
     static const float ms_fSenseRangeOfMissionPeds;
     static const float ms_fSenseRangeOfGangPeds;
     static const float ms_fFollowNodeThresholdDistance;
     static int ms_iDesiredMoveState;
+    int GetStaticCounter() const { return m_iStaticCounter; }
+    CEventScanner *GetEventScanner() { return &m_eventScanner; }
+    int GetMaxNumRespectedFriendsToInform() const { return m_iMaxNumFriendsToInform; }
+    float GetMaxInformRespectedFriendDistance() const { return m_fMaxInformFriendDistance; }
+    void SetFollowNodeThresholdDistance(const float f) { m_fFollowNodeThresholdDistance = f; }
     void FlushIntelligence();
     // libGTASA's DWARF declares these two (PedIntelligence.h:1474, 1475), as Android's PedIntelligence.h does, and no
     // unit of libGTASA defines them; they pay for the count-fragile units' header moves (#3499)
     int CountTasks(SArray<CTask *> &) const;
     int CountEvents() const;
-    void SetFollowNodeThresholdDistance(const float f) { m_fFollowNodeThresholdDistance = f; }
-    CEventScanner *GetEventScanner() { return &m_eventScanner; }
-    int GetMaxNumRespectedFriendsToInform() const { return m_iMaxNumFriendsToInform; }
-    float GetMaxInformRespectedFriendDistance() const { return m_fMaxInformFriendDistance; }
-    int GetStaticCounter() const { return m_iStaticCounter; }
     class CEntity **GetNearbyPeds() { return m_pedScanner.GetEntitiesInRange(); }
-    float GetFollowNodeThresholdDistance() const { return m_fFollowNodeThresholdDistance; }
-    CTask *GetTaskSecondaryFacialComplex() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_FACIAL_COMPLEX); }
     void AddTaskPrimary(CTask *pTask, const bool bForce)
     {
         m_taskManager.SetTask(pTask, TASK_PRIORITY_PRIMARY, bForce);
     }
+    CTask *GetTaskSecondaryFacialComplex() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_FACIAL_COMPLEX); }
+    float GetFollowNodeThresholdDistance() const { return m_fFollowNodeThresholdDistance; }
     class CEntity **GetNearbyVehicles() { return m_vehicleScanner.GetEntitiesInRange(); }
-    // Android only declares it, on this line, and libGTASA has no body; PC's out-of-line copy is
     // PedGeometryAnalyser.cpp's (5f1360, right after GetNearbyVehicles's)
     int GetMaxNumVehiclesInRange() const { return CEntityScanner::MAX_NUM_ENTITIES; }
-    CVehicle *GetClosestVehicleInRange() const { return m_vehicleScanner.GetClosestVehicleInRange(); }
-    // inline in Android; PC calls an out-of-line copy (421050)
-    void IncrementAngerAtPlayer(const int iAnger) { m_mentalState.IncrementAnger(iAnger); }
-    CPed *GetClosestPedInRange() const { return m_pedScanner.GetClosestPedInRange(); }
-    // inline in Android; PC calls an out-of-line copy (421050)
-    CEvent *AddEvent(CEvent &rEvent, const bool bForcePersistence)
-    {
-        return m_eventGroup.Add(rEvent, bForcePersistence);
-    }
-    bool HasEvent(const CEvent *pEvent) const { return m_eventGroup.HasEvent(pEvent); }
-    void FlushImmediately(const bool bRestartDefaultTasks);
-    void ClearTasks(const bool bClearMainTask, const bool bClearSecondaryTask);
-    bool IsFriendlyWith(const CPed &otherPed) const;
-    bool IsThreatenedBy(const CPed &otherPed) const;
-    uint16 IsPedStuckInAir() { return m_stuckChecker.IsPedStuck(); }
-    void ClearPedStuckInAir() { m_stuckChecker.ClearPedStuck(); }
-    bool IsPedGoingForCarDoor();
+    void SetPedDecisionMakerType(const int iType);
+    int GetPedDecisionMakerType() const { return m_iDecisionMakerType; }
+    void AddTaskDefault(CTask *pTask, const bool bForce) { m_taskManager.SetTask(pTask, TASK_PRIORITY_DEFAULT, bForce); }
     void ClearTaskEventResponse() { m_taskManager.ClearTaskEventResponse(); }
     void AddTaskSecondarySay(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_SAY); }
-    void RemoveEvent(CEvent *pEvent) { m_eventGroup.Remove(pEvent); }
-    void TickEvents() { m_eventGroup.TickEvents(); }
-    void RemoveInvalidEvents(bool bEverythingButScriptEvents)
+    void AddTaskSecondaryAttack(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_ATTACK); }
+    void AddTaskSecondaryFacialComplex(CTask *pTask)
     {
-        m_eventGroup.RemoveInvalidEvents(bEverythingButScriptEvents);
+        m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_FACIAL_COMPLEX);
     }
-    void ReorganiseEvents() { m_eventGroup.Reorganise(); }
-    CEvent *GetHighestPriorityEvent() const { return m_eventGroup.GetHighestPriorityEvent(); }
-    void StopTimers(const CEvent *pEvent) { m_taskManager.StopTimers(pEvent); }
-    int GetNextEventResponseSequence() const { return m_iNextEventResponseSequence; }
-    void RecordEventForScript(const int iEventType, const int iEventPriority);
-    // libGTASA's line 1480 declares it (returning uint8) and has no body, as Android's has none; PC's out-of-line copy
-    // is script11.cpp's (470090)
-    uint8 GetRecordedEventForScript() const { return m_iHighestPriorityEventType; }
+    void AddTaskSecondaryPartialAnim(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_PARTIAL_ANIM); }
+    void AddTaskSecondaryIK(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_IK); }
+    void AddTaskSecondary(CTask *pTask, const int iType) { m_taskManager.SetTaskSecondary(pTask, iType); }
+    CTask *GetTaskPhysResponse() const { return m_taskManager.GetTask(TASK_PRIORITY_PHYSICAL_RESPONSE); }
     CTask *GetTaskEventResponse() const
     {
         CTask *p = m_taskManager.GetTask(TASK_PRIORITY_PHYSICAL_RESPONSE);
@@ -873,16 +855,6 @@ public:
     // Android declares it with no body and libGTASA has none (line 1343); PC's out-of-line copy is EventHandler.cpp's
     // (4b85d0)
     CTask *GetTempTaskEventResponse() const { return m_taskManager.GetTask(TASK_PRIORITY_EVENT_RESPONSE_TEMP); }
-    void SetPedDecisionMakerType(const int iType);
-    int GetPedDecisionMakerType() const { return m_iDecisionMakerType; }
-    void AddTaskSecondaryFacialComplex(CTask *pTask)
-    {
-        m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_FACIAL_COMPLEX);
-    }
-    void ProcessAfterPreRender();
-    void ProcessEventHandler();
-    void Process();
-    void AddTaskDefault(CTask *pTask, const bool bForce) { m_taskManager.SetTask(pTask, TASK_PRIORITY_DEFAULT, bForce); }
     CTask *GetNonTempTaskEventResponse() const
     {
         CTask *p = m_taskManager.GetTask(TASK_PRIORITY_PHYSICAL_RESPONSE);
@@ -890,22 +862,52 @@ public:
             p = m_taskManager.GetTask(TASK_PRIORITY_EVENT_RESPONSE_NONTEMP);
         return p;
     }
-    CEvent *GetEventOfType(const int iEventType) const { return m_eventGroup.GetEventOfType(iEventType); }
     CTask *GetTaskPrimary() const { return m_taskManager.GetTask(TASK_PRIORITY_PRIMARY); }
-    CTask *GetTaskPhysResponse() const { return m_taskManager.GetTask(TASK_PRIORITY_PHYSICAL_RESPONSE); }
     CTask *GetTaskDefault() const { return m_taskManager.GetTask(TASK_PRIORITY_DEFAULT); }
-    CTask *GetTaskActive() const { return m_taskManager.GetActiveTask(); }
-    void AddTaskSecondary(CTask *pTask, const int iType) { m_taskManager.SetTaskSecondary(pTask, iType); }
-    void AddTaskSecondaryPartialAnim(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_PARTIAL_ANIM); }
-    CTask *GetTaskSecondaryPartialAnim() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_PARTIAL_ANIM); }
-    void AddTaskSecondaryIK(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_IK); }
-    CTask *GetTaskSecondaryIK() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_IK); }
-    CTask *GetTaskSecondary(const int iType) const { return m_taskManager.GetTaskSecondary(iType); }
-    CTask *GetTaskActiveSimplest() const { return m_taskManager.GetSimplestActiveTask(); }
     CTask *GetTaskSecondaryDuck() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_DUCK); }
     CTask *GetTaskSecondarySay() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_SAY); }
-    void AddTaskSecondaryAttack(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_ATTACK); }
     CTask *GetTaskSecondaryAttack() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_ATTACK); }
+    CTask *GetTaskSecondaryPartialAnim() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_PARTIAL_ANIM); }
+    CTask *GetTaskSecondaryIK() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_IK); }
+    CTask *GetTaskSecondary(const int iType) const { return m_taskManager.GetTaskSecondary(iType); }
+    CTask *GetTaskActive() const { return m_taskManager.GetActiveTask(); }
+    CTask *GetTaskActiveSimplest() const { return m_taskManager.GetSimplestActiveTask(); }
+    void ClearTasks(const bool bClearMainTask, const bool bClearSecondaryTask);
+    void FlushImmediately(const bool bRestartDefaultTasks);
+    // inline in Android; PC calls an out-of-line copy (421050)
+    CEvent *AddEvent(CEvent &rEvent, const bool bForcePersistence)
+    {
+        return m_eventGroup.Add(rEvent, bForcePersistence);
+    }
+    void RemoveEvent(CEvent *pEvent) { m_eventGroup.Remove(pEvent); }
+    CEvent *GetEventOfType(const int iEventType) const { return m_eventGroup.GetEventOfType(iEventType); }
+    bool HasEvent(const CEvent *pEvent) const { return m_eventGroup.HasEvent(pEvent); }
+    void TickEvents() { m_eventGroup.TickEvents(); }
+    void RemoveInvalidEvents(bool bEverythingButScriptEvents)
+    {
+        m_eventGroup.RemoveInvalidEvents(bEverythingButScriptEvents);
+    }
+    void ReorganiseEvents() { m_eventGroup.Reorganise(); }
+    CEvent *GetHighestPriorityEvent() const { return m_eventGroup.GetHighestPriorityEvent(); }
+    bool IsFriendlyWith(const CPed &otherPed) const;
+    bool IsThreatenedBy(const CPed &otherPed) const;
+    // inline in Android; PC calls an out-of-line copy (421050)
+    void IncrementAngerAtPlayer(const int iAnger) { m_mentalState.IncrementAnger(iAnger); }
+    CPed *GetClosestPedInRange() const { return m_pedScanner.GetClosestPedInRange(); }
+    // Android only declares it, on this line, and libGTASA has no body; PC's out-of-line copy is
+    CVehicle *GetClosestVehicleInRange() const { return m_vehicleScanner.GetClosestVehicleInRange(); }
+    void Process();
+    void ProcessAfterPreRender();
+    void ProcessEventHandler();
+    int GetNextEventResponseSequence() const { return m_iNextEventResponseSequence; }
+    void RecordEventForScript(const int iEventType, const int iEventPriority);
+    // libGTASA's line 1480 declares it (returning uint8) and has no body, as Android's has none; PC's out-of-line copy
+    // is script11.cpp's (470090)
+    uint8 GetRecordedEventForScript() const { return m_iHighestPriorityEventType; }
+    void StopTimers(const CEvent *pEvent) { m_taskManager.StopTimers(pEvent); }
+    uint16 IsPedStuckInAir() { return m_stuckChecker.IsPedStuck(); }
+    void ClearPedStuckInAir() { m_stuckChecker.ClearPedStuck(); }
+    bool IsPedGoingForCarDoor();
     class CTaskSimpleFight *GetTaskFighting() const;
     // ahead of the FindTask* bodies, as PedIntelligence.cpp's copies run: GetMentalState 5fecb0, AddTaskSecondaryDuck
     // 5fecc0, FindTaskEventResponseByType 5fece0, FindTaskDefaultByType 5fed10. libGTASA has AddTaskSecondaryDuck ahead
@@ -930,6 +932,8 @@ public:
     class CTaskSimpleUseGun *GetTaskUseGun() const;
     CTaskManager &GetTaskManager() { return m_taskManager; }
     CTask *FindTaskActiveByType(const int iType) const { return m_taskManager.FindActiveTaskByType(iType); }
+    CTaskSimpleSwim *GetTaskSwim() const;
+    void SetTaskDuckSecondary(uint16 nTime);
     int GetCurrentEventType() const { return m_eventHandler.GetCurrentEventType(); }
     void SetPedThreatScannerActivationState(const bool bActivatedEverywhere, const bool bActivatedInVehicle,
                                             const bool bActivatedDuringScriptCommands)
@@ -937,35 +941,33 @@ public:
         m_eventScanner.m_acquaintanceScanner.SetActivationState(bActivatedEverywhere, bActivatedInVehicle,
                                                                 bActivatedDuringScriptCommands);
     }
-    CTaskSimpleSwim *GetTaskSwim() const;
-    void SetTaskDuckSecondary(uint16 nTime);
     class CTaskSimpleHoldEntity *GetTaskHold(const bool bOnlyReturnSecondaryTask) const;
     class CTaskSimpleJetPack *GetTaskJetPack() const;
     class CTaskSimpleInAir *GetTaskInAir() const;
     class CTaskSimpleClimb *GetTaskClimb() const;
-    bool HasTaskSecondary(const CTask *pTask) const { return m_taskManager.HasTaskSecondary(pTask); }
     void SetPedDecisionMakerTypeInGroup(const int iType);
     void RestorePedDecisionMakerType();
+    void AddTaskPhysResponse(CTask *pTask, const bool bForce);
+    void AddTaskEventResponseTemp(CTask *pTask, const bool bForce);
+    void AddTaskEventResponseNonTemp(CTask *pTask, const bool bForce);
+    void AddTaskPrimaryMaybeInGroup(CTask *pTask, const bool bAcceptWhenDead);
+    bool HasTaskSecondary(const CTask *pTask) const { return m_taskManager.HasTaskSecondary(pTask); }
+    int GetMaxNumPedsInRange() const { return CEntityScanner::MAX_NUM_ENTITIES; }
+    bool IsRespondingToEvent(const int iEventType) const;
+    // Android declares it with no body and libGTASA has none (line 1431); PC's out-of-line copy is PedFight.cpp's
+    // (5f0040)
+    CCollisionEventScanner *GetCollisionScanner() { return &m_collisionEventScanner; }
+    void SetHearingRange(const float fRange);
+    void SetSeeingRange(const float fRange);
+    bool IsInHearingRange(const CVector &vTarget) const;
+    bool IsInSeeingRange(const CVector &vTarget) const;
+    float GetSenseRange() const { return MAX(m_fHearingRange, m_fSeeingRange); }
     void SetInformRespectedFriends(const float f, const int N)
     {
         m_fMaxInformFriendDistance = f;
         m_iMaxNumFriendsToInform = N;
     }
-    void SetHearingRange(const float fRange);
-    void SetSeeingRange(const float fRange);
-    bool IsInHearingRange(const CVector &vTarget) const;
-    bool IsInSeeingRange(const CVector &vTarget) const;
-    int GetMaxNumPedsInRange() const { return CEntityScanner::MAX_NUM_ENTITIES; }
-    // Android declares it with no body and libGTASA has none (line 1431); PC's out-of-line copy is PedFight.cpp's
-    // (5f0040)
-    CCollisionEventScanner *GetCollisionScanner() { return &m_collisionEventScanner; }
-    float GetSenseRange() const { return MAX(m_fHearingRange, m_fSeeingRange); }
     bool FindRespectedFriendInInformRange();
-    bool IsRespondingToEvent(const int iEventType) const;
-    void AddTaskPhysResponse(CTask *pTask, const bool bForce);
-    void AddTaskEventResponseTemp(CTask *pTask, const bool bForce);
-    void AddTaskEventResponseNonTemp(CTask *pTask, const bool bForce);
-    void AddTaskPrimaryMaybeInGroup(CTask *pTask, const bool bAcceptWhenDead);
     class CTaskSimpleThrowProjectile *GetTaskThrow() const;
     bool GetUsingParachute() const;
     void ClearTaskDuckSecondary();
@@ -978,9 +980,10 @@ public:
     class CTaskSimpleDuck *GetTaskDuck(bool bSecondaryVersionOnly) const;
     CEvent *GetCurrentEvent() const { return m_eventHandler.GetCurrentEvent(); }
     int GetNumEventsInQueue() const { return m_eventGroup.GetNumEventsInQueue(); }
-    void ProcessAfterProcCol();
-    bool Respects(const CPed &otherPed) const;
     static bool8 AreFriends(const CPed &ped1, const CPed &ped2);
+    bool Respects(const CPed &otherPed) const;
+    bool IsInSeeingRange(CEntity *entity) const;
+    void ProcessAfterProcCol();
     bool IsPedGoingSomewhereOnFoot() const;
     bool TestForStealthKill(CPed *pTargetPed, bool bAboutToDoKill);
     bool8 HasInterestingEntites();
@@ -990,13 +993,12 @@ public:
     bool8 RemoveInterestingEntity(CEntity *pEntity);
     void RemoveAllInterestingEntities();
     friend class CDecisionMakerTypes;
-    bool IsInSeeingRange(CEntity *entity) const;
 private:
     static const uint32 ms_iNumCollisionFramesTolerance;
     static const float ms_iStaticCountColPosToleranceSqr;
 private:
     void ProcessStaticCounter();
 public:
-    static void SortAndStaggerAllPedsEventScannerTimers();
     bool HasEventOfType(const CEvent *pEvent) const { return m_eventGroup.HasEventOfType(pEvent); }
+    static void SortAndStaggerAllPedsEventScannerTimers();
 };

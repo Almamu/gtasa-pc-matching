@@ -90,6 +90,8 @@ enum
     ABA_FLAG_REFERENCE_BLOCK = 0x4000,
     ABA_FLAG_FACIAL = 0x8000,
 };
+// Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
+// inline bodies (cl 13 writes them out in definition order; the virtuals keep the vtable's order)
 class CAnimBlendAssociation
 {
     friend class CAnimBlendNode;
@@ -149,40 +151,41 @@ public:
     void AllocateAnimBlendNodeArray(int32 num);
     void FreeAnimBlendNodeArray();
     void ReferenceAnimBlock();
-    // defined in AnimBlendUpdate.cpp
-    void UpdateTimeStep(float fTimeStep, float oneOverTotalTime);
-    bool UpdateTime(float fTimeStep, float oneOverTotalTime);
-    bool UpdateBlend(float fTimeStep);
-    // The inline bodies aren't in the DWARF; from their uses (phones.cpp, this unit)
-    ListLink *GetList() { return &m_list; }
-    CAnimBlendHierarchy *GetAnimHierarchy() { return m_pAnimBlendHierarchy; }
-    uint32 GetAnimHashKey() { return m_pAnimBlendHierarchy->GetHashKey(); }
-    int32 GetAnimId() { return m_animId; }
-    int32 GetAnimGrp() { return m_animGrp; }
-    void SetFlags(uint32 flags) { m_bitsFlag = flags; }
     void SetFlag(uint32 flag) { m_bitsFlag |= flag; }
     void ClearFlag(uint32 flag) { m_bitsFlag &= ~flag; }
     uint32 GetFlags();
+    void SetFlags(uint32 flags) { m_bitsFlag = flags; }
     bool IsFlagSet(uint32 flag) { return (m_bitsFlag & flag) ? true : false; }
     void SetBlendAmount(float fBlendAmount) { m_fBlendAmount = fBlendAmount; }
     float GetBlendAmount() const { return m_fBlendAmount; }
-    float GetTimeStep() const { return m_fTimeStep; }
     void SetBlendDelta(float fBlendDelta) { m_fBlendDelta = fBlendDelta; }
     float GetBlendDelta() const { return m_fBlendDelta; }
     void SetSpeed(float fSpeed) { m_fSpeed = fSpeed; }
     float GetSpeed() const { return m_fSpeed; }
+    float GetTimeStep() const { return m_fTimeStep; }
     void SetCurrentTime(float fCurrentTime);
     float GetCurrentTime() { return m_fCurrentTime; }
     float GetTotalTime() { return m_pAnimBlendHierarchy->GetTotalTime(); }
     void SyncAnimation(CAnimBlendAssociation *pAssociation);
+    CAnimBlendHierarchy *GetAnimHierarchy() { return m_pAnimBlendHierarchy; }
     CAnimBlendNode *GetNode(int32 iNodeNum);
     int32 GetNumNodes() const;
+    // The inline bodies aren't in the DWARF; from their uses (phones.cpp, this unit)
+    ListLink *GetList() { return &m_list; }
     void SetBlend(float fBlendAmount, float fBlendDelta);
     void SetBlendTo(float fBlendToAmount, float fBlendDelta);
+    uint32 GetAnimHashKey() { return m_pAnimBlendHierarchy->GetHashKey(); }
+    int32 GetAnimId() { return m_animId; }
+    int32 GetAnimGrp() { return m_animGrp; }
     void SetAnimId(int32);
     void SetAnimGrp(int32);
     void Start(float fStartTime);
+    bool UpdateBlend(float fTimeStep);
+    bool UpdateTime(float fTimeStep, float oneOverTotalTime);
+    // defined in AnimBlendUpdate.cpp
+    void UpdateTimeStep(float fTimeStep, float oneOverTotalTime);
     void SetFinishCallback(CAnimBlendAssocationCallback cb, void *pData);
+    void SetDeleteCallback(CAnimBlendAssocationCallback cb, void *pData);
     // AnimBlendAssociation.h:264 in the original's DWARF, without a body; replay.cpp's copy (45b0d0) clears the type only
     void ClearCallback() { m_cbType = ABCB_NONE; }
     // AnimBlendAssociation.h:266 and 271 in the original (CTaskSimpleRunNamedAnim's users)
@@ -191,7 +194,6 @@ public:
     bool HasNoFinishCallback();
     bool HasCallBackDataPtr() const { return m_pCBData != NULL; }
     void *GetCallBackDataPtr();
-    void SetDeleteCallback(CAnimBlendAssocationCallback cb, void *pData);
 };
 
 // the association a list link belongs to (the link follows the vtable pointer); not in the DWARF (a macro: the

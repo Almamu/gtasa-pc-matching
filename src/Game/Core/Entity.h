@@ -1,4 +1,7 @@
 // Partial: declarations are added as decompiled units need them. The virtuals are in the order of _ZTV7CEntity.
+// The members are in libGTASA's DWARF declaration order (Entity.h:179-351), which is the order of the original's
+// out-of-line copies of the inline bodies: Physical.cpp's run has TreatAsPlayerForCollisions, SetCollisionProcessed,
+// SetHasContacted ... SetWasPostponed, SetHasHitWall, GetHasHitWall at 541f70-542060.
 #pragma once
 
 #include <rwcore.h>
@@ -120,33 +123,65 @@ public:
     void SetTypeVehicle() { m_info.nType = ENTITY_TYPE_VEHICLE; }
     void SetTypePed() { m_info.nType = ENTITY_TYPE_PED; }
     void SetTypeObject() { m_info.nType = ENTITY_TYPE_OBJECT; }
+    void SetTypeDummy() { m_info.nType = ENTITY_TYPE_DUMMY; }
+    bool GetIsTypeBuilding() const { return m_info.nType == ENTITY_TYPE_BUILDING; }
+    bool GetIsTypeVehicle() const { return m_info.nType == ENTITY_TYPE_VEHICLE; }
+    bool GetIsTypePed() const { return m_info.nType == ENTITY_TYPE_PED; }
+    bool GetIsTypeObject() const { return m_info.nType == ENTITY_TYPE_OBJECT; }
+    bool GetIsTypeDummy() const { return m_info.nType == ENTITY_TYPE_DUMMY; }
+    // a range, where Android tests the three types: CProjectileInfo::AddProjectile compares with 1 and 5
+    bool GetIsPhysical() const { return m_info.nType > ENTITY_TYPE_BUILDING && m_info.nType < ENTITY_TYPE_DUMMY; }
+    void SetType(int32 nType) { m_info.nType = nType; }
+    int32 GetType() const { return m_info.nType; }
+    void SetStatus(int32 nStatus) { m_info.nStatus = nStatus; }
+    int32 GetStatus() const { return m_info.nStatus; }
+    bool TreatAsPlayerForCollisions() { return GetStatus() == STATUS_PLAYER ? true : false; }
+    void SetUsesCollision(bool bUsesCollision) { m_nFlags.bUsesCollision = bUsesCollision; }
+    bool GetUsesCollision() const { return m_nFlags.bUsesCollision; }
+    void SetCollisionProcessed(bool bCollisionProcessed) { m_nFlags.bCollisionProcessed = bCollisionProcessed; }
+    // Android declares it with no body; PC's out-of-line copy is Ped.cpp's (5de760)
+    bool GetCollisionProcessed() const { return m_nFlags.bCollisionProcessed; }
     virtual void SetIsStatic(bool bIsStatic) { m_nFlags.bIsStatic = bIsStatic; }  // vtable 4
-    virtual void SetModelIndex(uint32 index);  // vtable 5
-    virtual void SetModelIndexNoCreate(uint32 index);  // vtable 6
+    bool GetIsStatic() const { return m_nFlags.bIsStatic || m_nFlags.bIsStaticWaitingForCollision; }
+    void SetHasContacted(bool bHasContacted) { m_nFlags.bHasContacted = bHasContacted; }
+    bool GetHasContacted() const { return m_nFlags.bHasContacted; }
+    void SetIsStuck(bool bIsStuck) { m_nFlags.bIsStuck = bIsStuck; }
+    bool GetIsStuck() const { return m_nFlags.bIsStuck; }
+    void SetIsInSafePosition(bool bIsInSafePosition) { m_nFlags.bIsInSafePosition = bIsInSafePosition; }
+    bool GetIsInSafePosition() const { return m_nFlags.bIsInSafePosition; }
+    void SetWasPostponed(bool bWasPostponed) { m_nFlags.bWasPostponed = bWasPostponed; }
+    bool GetWasPostponed() const { return m_nFlags.bWasPostponed; }
+    void SetIsVisible(bool bIsVisible) { m_nFlags.bIsVisible = bIsVisible; }
+    bool GetIsVisible() const { return m_nFlags.bIsVisible; }
+    void SetHasHitWall(bool bHitWall) { m_nFlags.bHasHitWall = bHitWall; }
+    bool GetHasHitWall() const { return m_nFlags.bHasHitWall; }
+    void SetIsBackfaceCulled(bool bBackfaceCulled) { m_nFlags.bBackfaceCulled = bBackfaceCulled; }
+    // libGTASA's DWARF declares this (Entity.h:227); no libGTASA unit defines it
+    bool GetIsBackfaceCulled() const;
+    void SetIsUnimportantStream(bool bUnimportantStream) { m_nFlags.bUnimportantStream = bUnimportantStream; }
+    void SetScanCode(uint16 nScanCode) { m_nScanCode = nScanCode; }
+    uint16 GetScanCode() const { return m_nScanCode; }
     void SetAreaCode(uint8 areaCode) { m_areaCode = areaCode; }
     uint8 GetAreaCode() const { return m_areaCode; }
-    bool GetIsTypeVehicle() const { return m_info.nType == ENTITY_TYPE_VEHICLE; }
     void SetIplIndex(uint8 index) { m_iplIndex = index; }
     // CIplStore reads m_iplIndex directly (no inline accessor in its DWARF)
     friend class CIplStore;
     friend class CStreaming;  // DeleteLeastUsedEntityRwObject walks m_pLod directly
     uint8 GetIplIndex() { return m_iplIndex; }
+    virtual void SetModelIndex(uint32 index);  // vtable 5
+    virtual void SetModelIndexNoCreate(uint32 index);  // vtable 6
     uint32 GetModelIndex() const { return m_nModelIndex; }
-    CColModel &GetColModel();
-    int32 GetType() const { return m_info.nType; }
-    float GetBoundRadius() const;  // defined after the class: needs CModelInfo
-    int32 GetStatus() const { return m_info.nStatus; }
     RwObject *GetRwObject() const { return m_pRwObject; }
+    virtual void CreateRwObject();  // vtable 7
+    void AttachToRwObject(RwObject *pObj, bool bUpdateMatrix);
+    void DetachFromRwObject();
+    virtual void DeleteRwObject();  // vtable 8
     RwMatrix *GetRwMatrix()
     {
         if (m_pRwObject)
             return &((RwFrame *)m_pRwObject->parent)->modelling;
         return NULL;
     }
-    virtual void CreateRwObject();  // vtable 7
-    void AttachToRwObject(RwObject *pObj, bool bUpdateMatrix);
-    void DetachFromRwObject();
-    virtual void DeleteRwObject();  // vtable 8
     void UpdateRwMatrix()
     {
         if (m_pRwObject)
@@ -158,7 +193,21 @@ public:
                 m_transform.UpdateRwMatrix(pRwMatrix);
         }
     }
+    CVector GetBoundCentre() const;
+    void GetBoundCentre(CVector &centre) const;
+    float GetBoundRadius() const;  // defined after the class: needs CModelInfo
     virtual CRect GetBoundRect() const;  // vtable 9
+    CColModel &GetColModel();
+    bool GetIsTouching(CEntity *pEntity) const;
+    bool GetIsTouching(const CVector &centre, float radius) const;
+    bool GetIsOnScreen();
+    bool GetIsBoundingBoxOnScreen();
+    bool IsEntityOccluded();
+    bool IsInCurrentArea() { return m_areaCode == CGame::currArea || m_areaCode == AREA_CODE_ALL ? true : false; }
+    bool IsInArea(int32 area) { return (GetAreaCode() == area || GetAreaCode() == AREA_CODE_ALL) ? true : false; }
+    bool IsVisible();
+    // libGTASA's DWARF declares this (Entity.h:276); no libGTASA unit defines it
+    bool IsVisibleComplex();
     virtual void ProcessControl() {}  // vtable 10
     virtual void ProcessCollision() {}  // vtable 11
     virtual void ProcessShift() {}  // vtable 12
@@ -172,95 +221,49 @@ public:
     {
         return 1;
     }  // vtable 16
+    void UpdateRwFrame();
+    void UpdateRpHAnim();
+    bool HasPreRenderEffects();
+    bool DoesNotCollideWithFlyers();
     virtual void PreRender();  // vtable 17
     virtual void Render();  // vtable 18
+    void UpdateAnim();
+    void BuildWindSockMatrix();
+    bool LivesInThisNonOverlapSector(Int32 x, Int32 y);
+    float GetDistanceFromCentreOfMassToBaseOfModel();
+    void ProcessLightsForEntity();
+    void RemoveEscalatorsForEntity();
     virtual bool SetupLighting();  // vtable 19
     virtual void RemoveLighting(bool reset);  // vtable 20
-    virtual void FlagToDestroyWhenNextProcessed() {}  // vtable 21
-    void SetStatus(int32 nStatus) { m_info.nStatus = nStatus; }
-    void SetHasContacted(bool bHasContacted) { m_nFlags.bHasContacted = bHasContacted; }
-    bool GetHasContacted() const { return m_nFlags.bHasContacted; }
-    void SetHasHitWall(bool bHitWall) { m_nFlags.bHasHitWall = bHitWall; }
-    bool GetHasHitWall() const { return m_nFlags.bHasHitWall; }
-    void SetCollisionProcessed(bool bCollisionProcessed) { m_nFlags.bCollisionProcessed = bCollisionProcessed; }
-    // Android declares it with no body; PC's out-of-line copy is Ped.cpp's (5de760)
-    bool GetCollisionProcessed() const { return m_nFlags.bCollisionProcessed; }
-    void SetUsesCollision(bool bUsesCollision) { m_nFlags.bUsesCollision = bUsesCollision; }
-    bool GetUsesCollision() const { return m_nFlags.bUsesCollision; }
-    bool GetIsStatic() const { return m_nFlags.bIsStatic || m_nFlags.bIsStaticWaitingForCollision; }
-    void SetIsBackfaceCulled(bool bBackfaceCulled) { m_nFlags.bBackfaceCulled = bBackfaceCulled; }
-    // libGTASA's DWARF declares this (Entity.h:227); no libGTASA unit defines it
-    bool GetIsBackfaceCulled() const;
-    void SetWasPostponed(bool bWasPostponed) { m_nFlags.bWasPostponed = bWasPostponed; }
-    void SetIsStuck(bool bIsStuck) { m_nFlags.bIsStuck = bIsStuck; }
-    bool GetIsStuck() const { return m_nFlags.bIsStuck; }
-    void SetIsInSafePosition(bool bIsInSafePosition) { m_nFlags.bIsInSafePosition = bIsInSafePosition; }
-    bool GetIsInSafePosition() const { return m_nFlags.bIsInSafePosition; }
-    bool TreatAsPlayerForCollisions() { return GetStatus() == STATUS_PLAYER ? true : false; }
-    void SetIsUnimportantStream(bool bUnimportantStream) { m_nFlags.bUnimportantStream = bUnimportantStream; }
-    void UpdateRwFrame();
-    void RemoveEscalatorsForEntity();
-    bool GetWasPostponed() const { return m_nFlags.bWasPostponed; }
-    void SetTypeDummy() { m_info.nType = ENTITY_TYPE_DUMMY; }
-    void UpdateRpHAnim();
-    void SetType(int32 nType) { m_info.nType = nType; }
-    bool IsVisible();
-    // libGTASA's DWARF declares this (Entity.h:276); no libGTASA unit defines it
-    bool IsVisibleComplex();
-    bool GetIsVisible() const { return m_nFlags.bIsVisible; }
-    void SetIsVisible(bool bIsVisible) { m_nFlags.bIsVisible = bIsVisible; }
-    bool GetIsTypeBuilding() const { return m_info.nType == ENTITY_TYPE_BUILDING; }
-    bool GetIsTypePed() const { return m_info.nType == ENTITY_TYPE_PED; }
-    bool GetIsTypeObject() const { return m_info.nType == ENTITY_TYPE_OBJECT; }
-    bool GetIsTypeDummy() const { return m_info.nType == ENTITY_TYPE_DUMMY; }
-    uint16 GetScanCode() const { return m_nScanCode; }
-    void SetScanCode(uint16 nScanCode) { m_nScanCode = nScanCode; }
-    // a range, where Android tests the three types: CProjectileInfo::AddProjectile compares with 1 and 5
-    bool GetIsPhysical() const { return m_info.nType > ENTITY_TYPE_BUILDING && m_info.nType < ENTITY_TYPE_DUMMY; }
-    bool IsInArea(int32 area) { return (GetAreaCode() == area || GetAreaCode() == AREA_CODE_ALL) ? true : false; }
-    bool LivesInThisNonOverlapSector(Int32 x, Int32 y);
-    bool IsInCurrentArea() { return m_areaCode == CGame::currArea || m_areaCode == AREA_CODE_ALL ? true : false; }
+    void SetupBigBuilding();
     void RegisterReference(CEntity **ppAddress);
-    void ProcessLightsForEntity();
-    bool GetIsOnScreen();
     void CleanUpOldReference(CEntity **ppAddress);
     void ResolveReferences();
     void PruneReferences();
-    float GetDistanceFromCentreOfMassToBaseOfModel();
-    void SetLod(CEntity *pEntity) { m_pLod = pEntity; }
-    CEntity *GetLod() { return m_pLod; }
-    int32 GetLodIndex() { return (int32)m_pLod; }
-    void SetLodIndex(int32 index) { m_pLod = (CEntity *)index; }
-    void AddLodChild() { numLodChildren++; }
-    void RemoveLodChild() { numLodChildren--; }
-    void GetBoundCentre(CVector &centre) const;
-    CVector GetBoundCentre() const;
-    bool IsEntityOccluded();
-    int32 GetNumLodChildren() { return numLodChildren; }
-    int32 GetNumLodChildrenRendered() { return numLodChildrenRendered; }
-    void ResetLodRenderedCounter() { numLodChildrenRendered = 0; }
-    void AddLodChildRendered() { numLodChildrenRendered++; }
-    bool HasLodChildBeenRendered() { return numLodChildrenRendered > 0; }
-    void SetLodChildCannotRender() { numLodChildrenRendered = LOD_CHILD_CANNOT_RENDER; }
-    bool CanLodChildRender() { return numLodChildrenRendered != LOD_CHILD_CANNOT_RENDER; }
-    bool HasPreRenderEffects();
-    void CreateEffects();
-    void DestroyEffects();
-    void UpdateAnim();
-    void RenderEffects();
-    bool GetIsTouching(CEntity *pEntity) const;
-    bool GetIsTouching(const CVector &centre, float radius) const;
-    bool GetIsBoundingBoxOnScreen();
     void ModifyMatrixForTreeInWind();
     void ModifyMatrixForBannerInWind();
-    void CalculateBBProjection(CVector *pPoint1, CVector *pPoint2, CVector *pPoint3, CVector *pPoint4);
-    bool DoesNotCollideWithFlyers();
-    void BuildWindSockMatrix();
-    void SetupBigBuilding();
     void ModifyMatrixForCrane();
     void PreRenderForGlassWindow();
+    virtual void FlagToDestroyWhenNextProcessed() {}  // vtable 21
     void SetRwObjectAlpha(int32 nAlpha);
+    void CreateEffects();
+    void DestroyEffects();
+    void RenderEffects();
+    void SetLodIndex(int32 index) { m_pLod = (CEntity *)index; }
+    int32 GetLodIndex() { return (int32)m_pLod; }
+    void SetLod(CEntity *pEntity) { m_pLod = pEntity; }
+    CEntity *GetLod() { return m_pLod; }
+    void AddLodChild() { numLodChildren++; }
+    void RemoveLodChild() { numLodChildren--; }
+    int32 GetNumLodChildren() { return numLodChildren; }
+    void AddLodChildRendered() { numLodChildrenRendered++; }
+    void ResetLodRenderedCounter() { numLodChildrenRendered = 0; }
+    bool HasLodChildBeenRendered() { return numLodChildrenRendered > 0; }
+    int32 GetNumLodChildrenRendered() { return numLodChildrenRendered; }
+    void SetLodChildCannotRender() { numLodChildrenRendered = LOD_CHILD_CANNOT_RENDER; }
+    bool CanLodChildRender() { return numLodChildrenRendered != LOD_CHILD_CANNOT_RENDER; }
     CVector FindTriggerPointCoors(Int32 ArgIndex);
+    void CalculateBBProjection(CVector *pPoint1, CVector *pPoint2, CVector *pPoint3, CVector *pPoint4);
     C2dEffect *GetRandom2dEffect(int32 effectType, bool8 mustBeFree);
 };
 

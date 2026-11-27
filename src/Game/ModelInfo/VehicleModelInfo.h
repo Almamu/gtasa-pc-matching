@@ -129,6 +129,8 @@ void AddVehicleRemapTxd(const char *pName, int32 txdIndex);
 // the common vehicle textures (VehicleModelInfo.cpp)
 extern RwTexDictionary *vehicleTxd;
 
+// Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
+// inline bodies (cl 13 writes them out in definition order; the virtuals keep the vtable's order)
 class CVehicleModelInfo : public CClumpModelInfo
 {
 private:
@@ -238,8 +240,6 @@ public:
 
     CVehicleModelInfo();
     static void SetupCommonData();
-    static void LoadVehicleColours();
-    static void LoadVehicleUpgrades();
     static void ShutdownLightTexture();
     virtual void Init()
     {
@@ -255,6 +255,8 @@ public:
     virtual void SetClump(RpClump *pClump);
     virtual void DeleteRwObject();
     virtual RwObject *CreateInstance();
+    static void LoadVehicleColours();
+    static void LoadVehicleUpgrades();
     using CClumpModelInfo::CreateInstance;
     virtual void SetAnimFile(const char *pName);
     virtual void ConvertAnimFileIndex();
@@ -262,18 +264,13 @@ public:
     {
         return (int32)m_animFileIndex;
     }
-
-    int32 GetHandlingId() const { return m_handlingId; }
-    static RpAtomic *HideAllComponentsAtomicCB(RpAtomic *pAtomic, void *pData);
     int32 GetVehicleClass() const { return m_vehicleType; }
-    int32 GetRemapTxdIndex(int16 index) { return m_remaps[index]; }
-    UpgradePosnDesc &GetUpgradeDescriptor(VehicleUpgradePosn upgrade) { return m_pStructure->m_upgrades[upgrade]; }
-    int32 GetVehicleUpgrade(int32 index) { return m_upgradeModels[index]; }
-    static void AddWheelUpgrade(int32 wheelClass, int32 model);
-    static int32 GetNumWheelUpgrades(int32 wheelClass);
-    static int32 GetWheelUpgrade(int32 wheelClass, int32 index);
-    int32 GetWheelUpgradeClass() { return m_wheelUpgradeClass; }
+    void GetWheelPosn(int32 num, CVector &posn, bool bSkipTransforms);
     int32 GetWheelModelId() { return m_wheelId; }
+    bool GetOriginalCompPosition(CVector &posn, int32 nId);
+    int32 GetNumberOfDoors() { return m_numDoors; }
+    void SetNumberOfDoors(const int32 numDoors) { m_numDoors = numDoors; }
+    const CVector &GetPosnOnVehicle(VehiclePartPosn posn) { return m_pStructure->m_positions[posn]; }
     // a boat's front seat is in its first position slot (the slots' names are Android's). An if and two returns, where
     // Android has a ?:, as CWeapon::FireInstantHitFromCar's `seat.y + box.y` loads the box first only this way
     const CVector &GetFrontSeatPosn()
@@ -282,28 +279,14 @@ public:
             return m_pStructure->m_positions[VEHICLE_HEADLIGHTS_POSN];
         return m_pStructure->m_positions[VEHICLE_FRONTSEAT_POSN];
     }
-    int32 GetNumberOfDoors() { return m_numDoors; }
     const CVector &GetBackSeatPosn() { return m_pStructure->m_positions[VEHICLE_BACKSEAT_POSN]; }
-    RpMaterial *GetDirtMaterial(UInt32 idx) { return m_aDirtMaterials[idx]; }
-    void GetWheelPosn(int32 num, CVector &posn, bool bSkipTransforms);
-    bool GetOriginalCompPosition(CVector &posn, int32 nId);
-    const CVector &GetPosnOnVehicle(VehiclePartPosn posn) { return m_pStructure->m_positions[posn]; }
-    void SetNumberOfDoors(const int32 numDoors) { m_numDoors = numDoors; }
-    static void UseCommonVehicleTexDicationary();
-    static void StopUsingCommonVehicleTexDicationary();
+
+    int32 GetHandlingId() const { return m_handlingId; }
     int32 ChooseComponent();
     int32 ChooseSecondComponent();
     static int32 GetMaximumNumberOfPassengersFromNumberOfDoors(int32 model_index);
     static void DeleteVehicleColourTextures();
     static RwRGBA &GetVehicleColour(int32 col) { return ms_vehicleColourTable[col]; }
-    // the three bodies in Android's order (VehicleModelInfo.h's GetVehicleColour, SetRemapTexture, GetComponentsUsed):
-    // they touch the statics first, and VehicleModelInfo.cpp's .bss has those statics in the reverse of that order
-    static void SetRemapTexture(RwTexture *pRemap) { ms_pRemapTexture = pRemap; }
-    static void GetComponentsUsed(int8 &comp1, int8 &comp2)
-    {
-        comp1 = ms_compsUsed[0];
-        comp2 = ms_compsUsed[1];
-    }
     void FindEditableMaterialList();
     void SetVehicleColour(uint8 col1, uint8 col2, uint8 col3, uint8 col4);
     uint8 GetNumPossibleColours() { return m_numPossibleColours; }
@@ -314,16 +297,35 @@ public:
     static void UpdateVehicleColour(RpClump *, CVehicleModelInfo *);
     void DisableEnvMap();
     void SetEnvMapCoeff(float coeff);
+    RpMaterial *GetDirtMaterial(UInt32 idx) { return m_aDirtMaterials[idx]; }
     int32 GetNumRemaps();
     void AddRemap(int16 txdIndex);
+    int32 GetRemapTxdIndex(int16 index) { return m_remaps[index]; }
+    // GetVehicleColour, SetRemapTexture and GetComponentsUsed come in Android's and the DWARF's order (:374, :413, :424):
+    // they touch the statics first, and VehicleModelInfo.cpp's .bss has those statics in the reverse of that order
+    static void SetRemapTexture(RwTexture *pRemap) { ms_pRemapTexture = pRemap; }
     static void LoadEnvironmentMaps();
     void SetRenderPipelines();
     void SetCarCustomPlate();
     static void ShutdownEnvironmentMaps();
     static RpAtomic *SetRenderPipelinesCB(RpAtomic *pAtomic, void *pData);
+    static void GetComponentsUsed(int8 &comp1, int8 &comp2)
+    {
+        comp1 = ms_compsUsed[0];
+        comp2 = ms_compsUsed[1];
+    }
     bool IsUpgradeAvailable(VehicleUpgradePosn upgrade);
+    UpgradePosnDesc &GetUpgradeDescriptor(VehicleUpgradePosn upgrade) { return m_pStructure->m_upgrades[upgrade]; }
+    int32 GetVehicleUpgrade(int32 index) { return m_upgradeModels[index]; }
+    static void AddWheelUpgrade(int32 wheelClass, int32 model);
+    static int32 GetNumWheelUpgrades(int32 wheelClass);
+    static int32 GetWheelUpgrade(int32 wheelClass, int32 index);
+    int32 GetWheelUpgradeClass() { return m_wheelUpgradeClass; }
     static RwObject *SetAtomicFlagCB(RwObject *pObj, void *pData);
     static RwObject *ClearAtomicFlagCB(RwObject *pObj, void *pData);
+    static RpAtomic *HideAllComponentsAtomicCB(RpAtomic *pAtomic, void *pData);
+    static void UseCommonVehicleTexDicationary();
+    static void StopUsingCommonVehicleTexDicationary();
     static void SetupLightFlags(CVehicle *pVehicle);
     void SetCustomCarPlateText(char *pText);
     char *GetCustomCarPlateText();
@@ -338,6 +340,47 @@ public:
 private:
     void SetVehicleComponentFlags();
 public:
+    void SetGameName(const char *pName) { strncpy(m_gameName, pName, 8); }
+    const char *GetGameName() { return m_gameName; }
+    void SetVehicleClass(int32 type) { m_vehicleType = type; }
+    void SetWheels(int32 id, float scale, float scaleRear)
+    {
+        m_wheelId = id;
+        m_wheelScale = scale;
+        m_wheelScaleRear = scaleRear;
+    }
+    float GetWheelScale(bool bFrontWheel) { return bFrontWheel ? m_wheelScale : m_wheelScaleRear; }
+    void SetBikeVars(int32 nAngle, float scale, float scaleRear)
+    {
+        m_steerAngle = nAngle;
+        m_wheelScale = scale;
+        m_wheelScaleRear = scaleRear;
+    }
+    float GetSteerAngle() { return m_steerAngle; }
+    void SetHandlingId(int32 id) { m_handlingId = id; }
+    void SetVehicleList(int32 id) { m_inList = id; }
+    int32 GetVehicleList() { return m_inList; }
+    void SetVehicleFreq(int32 freq) { m_freq = freq; }
+    int32 GetVehicleFreq() { return m_freq; }
+    void SetFlags(int32 flags) { m_flags = flags; }
+    // Android's declarations (VehicleModelInfo.h:298), with no body there either
+    void SetFlag(int32);
+    void ClearFlag(int32);
+    bool GetFlag(int32 flag) { return (m_flags & (1 << flag)) ? true : false; }
+    void SetComponentRulesMask(uint32 rules) { m_compRules = rules; }
+    // GetClump is CClumpModelInfo's only, as in Android and the DWARF (4c73a0 is its copy, in this unit's range)
+    bool IsCompDamageModelAvailable(uint32 nCompIndex)
+    {
+        return m_pStructure->m_nFlagDamageModelsAvailable & (1 << nCompIndex);
+    }
+    void SetVehicleUpgrade(int32 index, int32 modelId) { m_upgradeModels[index] = modelId; }
+    static const CLinkedUpgradeList &GetLinkedUpgradeList() { return ms_linkedUpgrades; }
+    void SetWheelUpgradeClass(int8 wheelClass) { m_wheelUpgradeClass = wheelClass; }
+    bool8 CustomCarPlatingAvailable() { return pCustomPlateMaterial != NULL; }
+    RpMaterial *GetCustomPlateMaterial() { return pCustomPlateMaterial; }
+    Int32 GetNumTimesUsed() { return m_NumTimesUsed; }
+    void ResetNumTimesUsed() { m_NumTimesUsed = 0; }
+    void IncreaseNumTimesUsed() { m_NumTimesUsed = MIN(m_NumTimesUsed + 1, 120); }
     void PreprocessHierarchy();
     void ReduceMaterialsInVehicle();
     static void ResetEditableMaterials(RpClump *pClump);
@@ -357,45 +400,4 @@ public:
     static RpAtomic *SetEnvMapCoeffAtomicCB(RpAtomic *pAtomic, void *pData);
     static RpMaterial *SetEnvMapCoeffCB(RpMaterial *pMaterial, void *pData);
     static RwTexture *FindTextureCB(const char *pTexname);
-    bool8 CustomCarPlatingAvailable() { return pCustomPlateMaterial != NULL; }
-    RpMaterial *GetCustomPlateMaterial() { return pCustomPlateMaterial; }
-    const char *GetGameName() { return m_gameName; }
-    float GetSteerAngle() { return m_steerAngle; }
-    void IncreaseNumTimesUsed() { m_NumTimesUsed = MIN(m_NumTimesUsed + 1, 120); }
-    bool GetFlag(int32 flag) { return (m_flags & (1 << flag)) ? true : false; }
-    static const CLinkedUpgradeList &GetLinkedUpgradeList() { return ms_linkedUpgrades; }
-    void ResetNumTimesUsed() { m_NumTimesUsed = 0; }
-    // GetClump is CClumpModelInfo's only, as in Android and the DWARF (4c73a0 is its copy, in this unit's range)
-    bool IsCompDamageModelAvailable(uint32 nCompIndex)
-    {
-        return m_pStructure->m_nFlagDamageModelsAvailable & (1 << nCompIndex);
-    }
-    float GetWheelScale(bool bFrontWheel) { return bFrontWheel ? m_wheelScale : m_wheelScaleRear; }
-    int32 GetVehicleList() { return m_inList; }
-    int32 GetVehicleFreq() { return m_freq; }
-    Int32 GetNumTimesUsed() { return m_NumTimesUsed; }
-    void SetGameName(const char *pName) { strncpy(m_gameName, pName, 8); }
-    void SetVehicleClass(int32 type) { m_vehicleType = type; }
-    void SetWheels(int32 id, float scale, float scaleRear)
-    {
-        m_wheelId = id;
-        m_wheelScale = scale;
-        m_wheelScaleRear = scaleRear;
-    }
-    void SetBikeVars(int32 nAngle, float scale, float scaleRear)
-    {
-        m_steerAngle = nAngle;
-        m_wheelScale = scale;
-        m_wheelScaleRear = scaleRear;
-    }
-    void SetHandlingId(int32 id) { m_handlingId = id; }
-    void SetVehicleList(int32 id) { m_inList = id; }
-    void SetVehicleFreq(int32 freq) { m_freq = freq; }
-    void SetFlags(int32 flags) { m_flags = flags; }
-    // Android's declarations (VehicleModelInfo.h:298), with no body there either
-    void SetFlag(int32);
-    void ClearFlag(int32);
-    void SetComponentRulesMask(uint32 rules) { m_compRules = rules; }
-    void SetWheelUpgradeClass(int8 wheelClass) { m_wheelUpgradeClass = wheelClass; }
-    void SetVehicleUpgrade(int32 index, int32 modelId) { m_upgradeModels[index] = modelId; }
 };

@@ -31,6 +31,8 @@ enum
     COLPOINT_PIECETYPE_WINDSCREEN,
 };
 
+// Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
+// inline bodies (cl 13 writes them out in definition order; the virtuals keep the vtable's order)
 class CColPoint
 {
 public:
@@ -53,29 +55,29 @@ public:
     // that user waits a pass, as the original's emission order shows (#3750)
     void SetPosition(float x, float y, float z) { m_vecPosition = CVector(x, y, z); }
     void SetPosition(const CVector &vec) { m_vecPosition = vec; }
-    void SetNormal(float x, float y, float z) { m_vecNormal = CVector(x, y, z); }
-    void SetSurfaceTypeB(uint8 nSurfaceType) { m_dataB.m_nSurfaceType = nSurfaceType; }
-    void SetNormal(const CVector &vec) { m_vecNormal = vec; }
-    void SetDataA(const ColData &data) { m_dataA = data; }
-    void SetDataB(const ColData &data) { m_dataB = data; }
-    void SetSurfaceTypeA(uint8 nSurfaceType) { m_dataA.m_nSurfaceType = nSurfaceType; }
-    void SetPieceTypeA(uint8 nPieceType) { m_dataA.m_nPieceType = nPieceType; }
-    void SetPieceTypeB(uint8 nPieceType) { m_dataB.m_nPieceType = nPieceType; }
-    void SetLightingB(uint8 light) { m_dataB.m_lighting = light; }
-    void SetDepth(float fDepth) { m_fDepth = fDepth; }
-    float GetDepth() { return m_fDepth; }
     CVector &GetPosition() { return m_vecPosition; }
+    void SetNormal(float x, float y, float z) { m_vecNormal = CVector(x, y, z); }
+    void SetNormal(const CVector &vec) { m_vecNormal = vec; }
     CVector &GetNormal() { return m_vecNormal; }
-    uint8 GetPieceTypeB() { return m_dataB.m_nPieceType; }
+    void SetDataA(const ColData &data) { m_dataA = data; }
+    ColData GetDataA() { return m_dataA; }
+    void SetSurfaceTypeA(uint8 nSurfaceType) { m_dataA.m_nSurfaceType = nSurfaceType; }
     uint8 GetSurfaceTypeA() { return m_dataA.m_nSurfaceType; }
-    uint8 GetSurfaceTypeB() { return m_dataB.m_nSurfaceType; }
-    uint8 GetLightingB() { return m_dataB.m_lighting; }
+    void SetPieceTypeA(uint8 nPieceType) { m_dataA.m_nPieceType = nPieceType; }
     uint8 GetPieceTypeA() { return m_dataA.m_nPieceType; }
     // libGTASA's DWARF declares these two (ColPoint.h:89, 90), as Android's ColPoint.h does, and no unit of libGTASA
     // defines them; they pay for the count-fragile units' header moves (#3499)
     void SetLightingA(uint8);
     uint8 GetLightingA();
-    CColPoint &operator=(const CColPoint &p);
-    ColData GetDataA() { return m_dataA; }
+    void SetDataB(const ColData &data) { m_dataB = data; }
     ColData GetDataB() { return m_dataB; }
+    void SetSurfaceTypeB(uint8 nSurfaceType) { m_dataB.m_nSurfaceType = nSurfaceType; }
+    uint8 GetSurfaceTypeB() { return m_dataB.m_nSurfaceType; }
+    void SetPieceTypeB(uint8 nPieceType) { m_dataB.m_nPieceType = nPieceType; }
+    uint8 GetPieceTypeB() { return m_dataB.m_nPieceType; }
+    void SetLightingB(uint8 light) { m_dataB.m_lighting = light; }
+    uint8 GetLightingB() { return m_dataB.m_lighting; }
+    void SetDepth(float fDepth) { m_fDepth = fDepth; }
+    float GetDepth() { return m_fDepth; }
+    CColPoint &operator=(const CColPoint &p);
 };

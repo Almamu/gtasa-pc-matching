@@ -39,6 +39,8 @@ enum ModelInfoType
 #define MI_IS_BACKFACE_CULLED 0x40
 #define MI_OWNS_COLMODEL 0x80
 
+// Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
+// inline bodies (cl 13 writes them out in definition order; the virtuals keep the vtable's order)
 class CBaseModelInfo
 {
 protected:
@@ -56,16 +58,38 @@ protected:
     RwObject *m_pRwObject;
 public:
     CBaseModelInfo();
+    virtual ~CBaseModelInfo() {}
+    virtual CAtomicModelInfo *AsAtomicModelInfoPtr() { return NULL; }
+    virtual CDamageAtomicModelInfo *AsDamageAtomicModelInfoPtr() { return NULL; }
+    virtual CLodAtomicModelInfo *AsLodAtomicModelInfoPtr() { return NULL; }
+    virtual uint8 GetModelType() = 0;
+    void SetModelName(const char *pName) { m_hashKey = CKeyGen::GetUppercaseKey(pName); }
     uint32 GetHashKey() { return m_hashKey; }
     // libGTASA's DWARF declares this (BaseModelInfo.h:87); no libGTASA unit defines it
     const char *GetModelName();
-    void SetModelName(const char *pName) { m_hashKey = CKeyGen::GetUppercaseKey(pName); }
-    uint8 GetAlpha() { return m_alpha; }
-    void SetAlpha(uint8 alpha) { m_alpha = alpha; }
     float GetLodDistance() { return m_lodDistance * TheCamera.LODDistMultiplier; }
-    bool IsVisibleFromDistance(float dist) { return m_lodDistance * TheCamera.LODDistMultiplier > dist; }
     float GetLodDistanceUnscaled() { return m_lodDistance; }
     void SetLodDistance(float dist) { m_lodDistance = dist; }
+    bool IsVisibleFromDistance(float dist) { return m_lodDistance * TheCamera.LODDistMultiplier > dist; }
+    void SetAlpha(uint8 alpha) { m_alpha = alpha; }
+    uint8 GetAlpha() { return m_alpha; }
+    void IncreaseAlpha()
+    {
+        if (m_alpha < 239)
+            m_alpha += 16;
+        else
+            m_alpha = 255;
+    }
+    // libGTASA's DWARF declares this (BaseModelInfo.h:100); no libGTASA unit defines it
+    uint16 GetFlags();
+    uint32 GetHasBeenPreRendered() { return m_flags & MI_HAS_BEEN_PRERENDERED; }
+    void SetHasBeenPreRendered(uint32 preRender)
+    {
+        if (preRender)
+            m_flags |= MI_HAS_BEEN_PRERENDERED;
+        else
+            m_flags &= ~MI_HAS_BEEN_PRERENDERED;
+    }
     uint32 GetDrawLast() { return m_flags & MI_DRAW_LAST; }
     void SetDrawLast(uint32 drawLast)
     {
@@ -107,22 +131,13 @@ public:
         else
             m_flags &= ~MI_IS_LOD;
     }
-    void IncreaseAlpha()
+    uint32 GetIsBackFaceCulled() { return m_flags & MI_IS_BACKFACE_CULLED; }
+    void SetIsBackFaceCulled(uint32 coll)
     {
-        if (m_alpha < 239)
-            m_alpha += 16;
+        if (coll)
+            m_flags |= MI_IS_BACKFACE_CULLED;
         else
-            m_alpha = 255;
-    }
-    // libGTASA's DWARF declares this (BaseModelInfo.h:100); no libGTASA unit defines it
-    uint16 GetFlags();
-    uint32 GetHasBeenPreRendered() { return m_flags & MI_HAS_BEEN_PRERENDERED; }
-    void SetHasBeenPreRendered(uint32 preRender)
-    {
-        if (preRender)
-            m_flags |= MI_HAS_BEEN_PRERENDERED;
-        else
-            m_flags &= ~MI_HAS_BEEN_PRERENDERED;
+            m_flags &= ~MI_IS_BACKFACE_CULLED;
     }
     uint32 GetOwnsColModel() { return m_flags & MI_OWNS_COLMODEL; }
     void SetOwnsColModel(uint32 coll)
@@ -132,44 +147,30 @@ public:
         else
             m_flags &= ~MI_OWNS_COLMODEL;
     }
-    bool DoesItOwnTheColModel() { return (m_flags & MI_OWNS_COLMODEL) ? true : false; }
-    uint32 GetIsBackFaceCulled() { return m_flags & MI_IS_BACKFACE_CULLED; }
-    void SetIsBackFaceCulled(uint32 coll)
-    {
-        if (coll)
-            m_flags |= MI_IS_BACKFACE_CULLED;
-        else
-            m_flags &= ~MI_IS_BACKFACE_CULLED;
-    }
-    void SetColModel(CColModel *pColModel, bool bOwnColModel);
-    void DeleteCollisionModel();
-    void Init2dEffects();
     bool HasColModel() { return m_pColModel != NULL; }
+    bool DoesItOwnTheColModel() { return (m_flags & MI_OWNS_COLMODEL) ? true : false; }
     CColModel &GetColModel() { return *m_pColModel; }
     // Android's body (the DWARF's BaseModelInfo.h:122). Through CModelInfo::GetBoundingBox(int), streaming.cpp gives the
     // copies of that (4082f0) and of this (406e00), so ColStore.cpp's 410330 is GetColModel and carctrl.cpp's 424200
     // CModelInfo::GetColModel(int), each the first object to use it
     CBoundingBox &GetBoundingBox() { return *m_pColModel; }
+    void SetColModel(CColModel *pColModel, bool bOwnColModel);
+    void DeleteCollisionModel();
+    bool IsDynamic() { return m_dynamicIndex != -1; }
     int32 GetDynamicIndex() { return m_dynamicIndex; }
     void SetDynamicIndex(int32 index) { m_dynamicIndex = index; }
-    bool IsDynamic() { return m_dynamicIndex != -1; }
     int32 GetNum2dEffects() { return m_num2dEffects; }
     C2dEffect *Get2dEffect(int32 i);
     void Add2dEffect(C2dEffect *pEffect);
-    int32 GetNumRefs() { return m_numRefs; }
+    void Init2dEffects();
     void AddRef();
     void RemoveRef();
+    int32 GetNumRefs() { return m_numRefs; }
     void SetTexDictionary(const char *pName);
+    int32 GetTexDictionary() { return m_txdIndex; }
     void ClearTexDictionary();
     void AddTexDictionaryRef();
     void RemoveTexDictionaryRef();
-    RwObject *GetRwObject() { return m_pRwObject; }
-    int32 GetTexDictionary() { return m_txdIndex; }
-    virtual ~CBaseModelInfo() {}
-    virtual CAtomicModelInfo *AsAtomicModelInfoPtr() { return NULL; }
-    virtual CDamageAtomicModelInfo *AsDamageAtomicModelInfoPtr() { return NULL; }
-    virtual CLodAtomicModelInfo *AsLodAtomicModelInfoPtr() { return NULL; }
-    virtual uint8 GetModelType() = 0;
     virtual CTimeInfo *GetTimeInfo() { return NULL; }
     virtual void Init();
     virtual void Shutdown();
@@ -177,6 +178,7 @@ public:
     virtual int32 GetRwModelType() = 0;
     virtual RwObject *CreateInstance() = 0;
     virtual RwObject *CreateInstance(RwMatrix *pMatrix) = 0;
+    RwObject *GetRwObject() { return m_pRwObject; }
     virtual void SetAnimFile(const char *pName) {}
     virtual void ConvertAnimFileIndex() {}
     virtual int32 GetAnimFileIndex() { return -1; }
