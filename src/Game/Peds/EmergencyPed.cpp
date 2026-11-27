@@ -15,20 +15,9 @@ CEmergencyPed::CEmergencyPed(uint32 pedType, uint32 pedModelId) : CPed(pedType)
     m_PedSpeechAudioEntity.Initialise(this);
 }
 
-CEmergencyPed::~CEmergencyPed()
-{
-}
-
-// empty here, as on Android
-void CEmergencyPed::MedicAI()
-{
-}
-
-// empty here, as on Android
-void CEmergencyPed::FiremanAI()
-{
-}
-
+// Android's place (EmergencyPed.cpp:11), right after the constructor: its calls of MedicAI and FiremanAI, defined
+// later, hold it to the second pass, after CEmergencyPed's scalar deleting destructor, as the original's 5de3e0 and
+// 5de400 (#3750, std)
 void CEmergencyPed::ProcessControl()
 {
     CPed::ProcessControl();
@@ -52,6 +41,20 @@ void CEmergencyPed::ProcessControl()
             FiremanAI();
         break;
     }
+}
+
+CEmergencyPed::~CEmergencyPed()
+{
+}
+
+// empty here, as on Android
+void CEmergencyPed::MedicAI()
+{
+}
+
+// empty here, as on Android
+void CEmergencyPed::FiremanAI()
+{
 }
 
 bool CEmergencyPed::InRange(CPed *pInjuredPed)

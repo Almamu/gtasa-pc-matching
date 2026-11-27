@@ -75,6 +75,13 @@ int cHandlingDataMgr::FindExactWord(char *szLine, char *szArray, int nWidth, int
     return index;
 }
 
+// Android's place (handlingMgr.cpp:64): tHandlingData's, tFlyingHandlingData's and tBoatHandlingData's implicit
+// constructors come out here, at their first user, as the original's 6f4fa0-6f4fc0 do, and the constructor waits
+cHandlingDataMgr::cHandlingDataMgr()
+{
+    memset(this, 0, sizeof(cHandlingDataMgr));
+}
+
 int32 cHandlingDataMgr::GetHandlingId(const char *pName)
 {
     int32 i;
@@ -201,11 +208,6 @@ tBoatHandlingData *cHandlingDataMgr::GetBoatPointer(uint8 boat)
         return &m_aBoatHandlingData[boat - VT_PREDATOR];
 
     return &m_aBoatHandlingData[0];
-}
-
-cHandlingDataMgr::cHandlingDataMgr()
-{
-    memset(this, 0, sizeof(cHandlingDataMgr));
 }
 
 cHandlingDataMgr mod_HandlingManager;

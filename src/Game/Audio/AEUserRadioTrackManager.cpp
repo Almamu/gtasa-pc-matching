@@ -101,6 +101,23 @@ void CUserTracksStuff::Func4f2fb0()
     unloadQuickTime();
 }
 
+// defined ahead of readSaUtraxDat, which it calls: the forward call holds it to cl 13's second pass, and the original
+// has it there, after the first run of the std copies (4f3360-4f35a0) and with CreateDecoder, not right after
+// SetLastTrackID (#3750, std)
+bool CUserTracksStuff::InitializeUtrax()
+{
+    m_bTracksLoaded = m_bInitialised = readSaUtraxDat();
+    for (Int32 i = 0; i < NUM_USER_TRACK_TYPES; i++)
+        m_bDecoderAvailable[i] = false;
+    m_bDecoderAvailable[USER_TRACK_OGG] = true;
+    m_bDecoderAvailable[USER_TRACK_WAV] = true;
+    m_bDecoderAvailable[USER_TRACK_WMA] = loadWmvcore();
+    m_bDecoderAvailable[USER_TRACK_QUICKTIME] = loadQuickTime();
+    if (!m_bDecoderAvailable[USER_TRACK_QUICKTIME])
+        audioFileTypes[1].m_nType = USER_TRACK_WMA;
+    return true;
+}
+
 bool CUserTracksStuff::readSaUtraxDat()
 {
     CFileMgr::SetDirMyDocuments();
@@ -243,20 +260,6 @@ void CUserTracksStuff::SetLastTrackID(Int32 TrackID)
 {
     if (TrackID != -1)
         FrontEndMenuManager.m_PrefsLastUserTrackID = TrackID;
-}
-
-bool CUserTracksStuff::InitializeUtrax()
-{
-    m_bTracksLoaded = m_bInitialised = readSaUtraxDat();
-    for (Int32 i = 0; i < NUM_USER_TRACK_TYPES; i++)
-        m_bDecoderAvailable[i] = false;
-    m_bDecoderAvailable[USER_TRACK_OGG] = true;
-    m_bDecoderAvailable[USER_TRACK_WAV] = true;
-    m_bDecoderAvailable[USER_TRACK_WMA] = loadWmvcore();
-    m_bDecoderAvailable[USER_TRACK_QUICKTIME] = loadQuickTime();
-    if (!m_bDecoderAvailable[USER_TRACK_QUICKTIME])
-        audioFileTypes[1].m_nType = USER_TRACK_WMA;
-    return true;
 }
 
 // a decoder for one of the tracks, or NULL

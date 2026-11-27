@@ -1,5 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-55f440,src/Game/Core/TimeCycle.cpp,??0CTimeCycleBox@@QAE@XZ,matching,16,90,,,,
+55f440,src/Game/Core/TimeCycle.cpp,??0CColourSet@@QAE@XZ,matching,16,90,,,,
 55f450,src/Game/Core/TimeCycle.cpp,?ReturnFloat@@YAMM@Z,matching,16,90,,,,
 55f460,src/Game/Core/TimeCycle.cpp,?GetGameClockSeconds@CClock@@SAEXZ,matching,16,90,,,,
 55f4b0,src/Game/Core/TimeCycle.cpp,??0CColourSet@@QAE@HH@Z,matching,832,90,,,,
@@ -24,7 +24,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 560390,src/Game/Core/TimeCycle.cpp,?GetAmbientRed_BeforeBrightness@CTimeCycle@@SAMXZ,matching,16,90,,,,
 5603a0,src/Game/Core/TimeCycle.cpp,?GetAmbientGreen_BeforeBrightness@CTimeCycle@@SAMXZ,matching,16,90,,,,
 5603b0,src/Game/Core/TimeCycle.cpp,?GetAmbientBlue_BeforeBrightness@CTimeCycle@@SAMXZ,matching,16,90,,,,
-5603c0,src/Game/Core/TimeCycle.cpp,??0CColourSet@@QAE@XZ,matching,16,90,,,,
+5603c0,src/Game/Core/TimeCycle.cpp,??0CTimeCycleBox@@QAE@XZ,matching,16,90,,,,
 5603d0,src/Game/Core/TimeCycle.cpp,?CalcColoursForPoint@CTimeCycle@@SAXVCVector@@PAVCColourSet@@@Z,matching,4880,90,,,,
 5616e0,src/Game/Core/TimeCycle.cpp,?FindFarClipForCoors@CTimeCycle@@SAMVCVector@@@Z,matching,128,90,,,,
 561760,src/Game/Core/TimeCycle.cpp,?Update@CTimeCycle@@SAXXZ,matching,64,90,,,,

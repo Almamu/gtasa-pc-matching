@@ -61,6 +61,34 @@ CAEAudioChannel::~CAEAudioChannel()
     m_pDirectSound3DBuffer = NULL;
 }
 
+// Android's place (AEAudioChannel.cpp:36), ahead of IsBufferPlaying: the forward call holds it to the second pass,
+// after CAEAudioChannel's scalar deleting destructor, as the original has it (4d7c00, 4d7c60)
+void CAEAudioChannel::SetVolume(float fVolume)
+{
+    if (m_pDirectSoundBuffer)
+    {
+        if (IsBufferPlaying() && abs((int)(fVolume - m_fVol)) > 60.0f)
+        {
+            if (fVolume > m_fVol)
+            {
+                if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, fVolume, -2, false))
+                    AESmoothFadeThread.SetBufferVolume(m_pDirectSoundBuffer, fVolume);
+            }
+            else
+            {
+                if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, fVolume, -1, false))
+                    AESmoothFadeThread.SetBufferVolume(m_pDirectSoundBuffer, fVolume);
+            }
+        }
+        else
+        {
+            AESmoothFadeThread.SetBufferVolume(m_pDirectSoundBuffer, fVolume);
+        }
+
+        m_fVol = fVolume;
+    }
+}
+
 void CAEAudioChannel::SetPosition(CVector *pPosition)
 {
     if (m_pDirectSoundBuffer && m_pDirectSound3DBuffer)
@@ -100,6 +128,48 @@ Int16 CAEAudioChannel::ConvertFromBytesToMS(UInt32 dwBytes)
 Int32 CAEAudioChannel::ConvertFromMsToBytes(UInt32 dwMs)
 {
     return CAEAudioUtility::ConvertFromMSToBytes(dwMs, m_WaveFormat.nSamplesPerSec, m_WaveFormat.nChannels);
+}
+
+// Android's place (AEAudioChannel.cpp:103), ahead of SetFrequency, which holds it to the second pass after SetVolume
+// (4d7d00)
+void CAEAudioChannel::SetFrequencyScalingFactor(float fScalingFactor)
+{
+    if (fScalingFactor == 0.0f)
+    {
+        if (m_pDirectSoundBuffer && !m_bPaused && IsBufferPlaying())
+        {
+            if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, -100.0f, -1, true))
+                m_pDirectSoundBuffer->Stop();
+        }
+
+        m_bPaused = true;
+    }
+    else
+    {
+        SetFrequency(m_originalFrequency * fScalingFactor);
+
+        if (m_bPaused)
+        {
+            if (m_pDirectSoundBuffer)
+            {
+                DWORD dwPosition = 0;
+                bool bFadeIn;
+
+                m_pDirectSoundBuffer->GetCurrentPosition(&dwPosition, NULL);
+
+                bFadeIn = dwPosition > 0;
+                if (bFadeIn)
+                    m_pDirectSoundBuffer->SetVolume(DSBVOLUME_MIN);
+
+                m_pDirectSoundBuffer->Play(0, 0, m_bLooping != 0);
+
+                if (bFadeIn && !AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, m_fVol, -2, false))
+                    m_pDirectSoundBuffer->SetVolume((LONG)(m_fVol * 100.0f));
+            }
+
+            m_bPaused = false;
+        }
+    }
 }
 
 Bool8 CAEAudioChannel::Lost()
@@ -184,70 +254,4 @@ void CAEAudioChannel::UpdateStatus()
 
     if (m_dwBufferStatus & DSBSTATUS_BUFFERLOST)
         Lost();
-}
-
-void CAEAudioChannel::SetVolume(float fVolume)
-{
-    if (m_pDirectSoundBuffer)
-    {
-        if (IsBufferPlaying() && abs((int)(fVolume - m_fVol)) > 60.0f)
-        {
-            if (fVolume > m_fVol)
-            {
-                if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, fVolume, -2, false))
-                    AESmoothFadeThread.SetBufferVolume(m_pDirectSoundBuffer, fVolume);
-            }
-            else
-            {
-                if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, fVolume, -1, false))
-                    AESmoothFadeThread.SetBufferVolume(m_pDirectSoundBuffer, fVolume);
-            }
-        }
-        else
-        {
-            AESmoothFadeThread.SetBufferVolume(m_pDirectSoundBuffer, fVolume);
-        }
-
-        m_fVol = fVolume;
-    }
-}
-
-void CAEAudioChannel::SetFrequencyScalingFactor(float fScalingFactor)
-{
-    if (fScalingFactor == 0.0f)
-    {
-        if (m_pDirectSoundBuffer && !m_bPaused && IsBufferPlaying())
-        {
-            if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, -100.0f, -1, true))
-                m_pDirectSoundBuffer->Stop();
-        }
-
-        m_bPaused = true;
-    }
-    else
-    {
-        SetFrequency(m_originalFrequency * fScalingFactor);
-
-        if (m_bPaused)
-        {
-            if (m_pDirectSoundBuffer)
-            {
-                DWORD dwPosition = 0;
-                bool bFadeIn;
-
-                m_pDirectSoundBuffer->GetCurrentPosition(&dwPosition, NULL);
-
-                bFadeIn = dwPosition > 0;
-                if (bFadeIn)
-                    m_pDirectSoundBuffer->SetVolume(DSBVOLUME_MIN);
-
-                m_pDirectSoundBuffer->Play(0, 0, m_bLooping != 0);
-
-                if (bFadeIn && !AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, m_fVol, -2, false))
-                    m_pDirectSoundBuffer->SetVolume((LONG)(m_fVol * 100.0f));
-            }
-
-            m_bPaused = false;
-        }
-    }
 }

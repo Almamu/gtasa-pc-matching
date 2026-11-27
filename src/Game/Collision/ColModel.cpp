@@ -9,6 +9,16 @@
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
+// Android's place (ColModel.cpp:10): CBox's and CSphere's implicit constructors come out here, at their first user,
+// as the original's two at 40f010 and 40f020 do, and the constructor waits (#3750, std)
+// Matches but for the encoding: cl addresses the temporaries as [esp + 0] with a zero byte, and the original as
+// [esp]; a named local, one local reused and the setters' form leave it as it is
+CBoundingBox::CBoundingBox()
+{
+    m_boxBound.m_vecMin = CVector(1.0f, 1.0f, 1.0f);
+    m_boxBound.m_vecMax = CVector(-1.0f, -1.0f, -1.0f);
+}
+
 CCollisionData::CCollisionData()
     : m_nNoOfSpheres(0),
       m_pSphereArray(NULL),
@@ -461,14 +471,6 @@ void CColModel::RemoveTrianglePlanes()
 {
     if (m_pColData)
         m_pColData->RemoveTrianglePlanes();
-}
-
-// Matches but for the encoding: cl addresses the temporaries as [esp + 0] with a zero byte, and the original as
-// [esp]; a named local, one local reused and the setters' form leave it as it is
-CBoundingBox::CBoundingBox()
-{
-    m_boxBound.m_vecMin = CVector(1.0f, 1.0f, 1.0f);
-    m_boxBound.m_vecMax = CVector(-1.0f, -1.0f, -1.0f);
 }
 
 // the third bit starts set here, where Android's starts it clear
