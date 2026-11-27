@@ -1,7 +1,7 @@
+#include "../Vehicles/VehicleAnimGroupData.h"
 #include "TaskCarUtils.h"
 #include "Task.h"
 #include "TaskTypes.h"
-#include "TaskCar.h"
 #include "TaskCarAccessories.h"
 #include "../Animation/AnimBlendSequence.h"
 #include "../Animation/AnimManager.h"
@@ -29,7 +29,7 @@
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
-#include "../Vehicles/VehicleAnimGroupData.h"
+#include "TaskCar.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../Core/ModelIds.h"
 // for CTaskUtilityLineUpPedWithCar::ProcessPed's draft

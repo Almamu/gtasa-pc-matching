@@ -1,7 +1,8 @@
 // ahead of Automobile.h's handlingMgr.h: the original's file works out MIN_HORIZONTAL_ACCEL first (853480)
 #include "../Core/Camera.h"
-#include "Automobile.h"
+#include "../Peds/Ped.h"
 #include "Bike.h"
+#include "Automobile.h"
 #include "Floater.h"
 #include "Heli.h"
 #include "MonsterTruck.h"
@@ -40,7 +41,6 @@
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-#include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/color.h"
 #include "../Renderer/weather.h"

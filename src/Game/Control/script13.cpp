@@ -2,7 +2,6 @@
 #include "../Core/Camera.h"
 #include "script.h"
 #include "commands.h"
-#include "cheat.h"
 #include "conversations.h"
 #include "entryexits.h"
 #include "gamelogic.h"
@@ -12,7 +11,6 @@
 #include "restart.h"
 #include "../Audio/AEPedSpeechAudioEntity.h"
 #include "../Audio/AudioEngine.h"
-#include "../Core/LoadMonitor.h"
 #include "../Core/Pad.h"
 #include "../Core/Pools.h"
 #include "../Core/Stats.h"
@@ -29,6 +27,8 @@
 #include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
+#include "../Task/TaskPlayer.h"
+#include "../Core/LoadMonitor.h"
 #include "../Peds/PedAttractor.h"
 #include "../Peds/copped.h"
 #include "../Peds/PedGroup.h"
@@ -55,10 +55,10 @@
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/cargen.h"
+#include "cheat.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../Vehicles/train.h"
 #include "../Weapons/Weapon.h"
-#include "../skeleton/skeleton.h"
 
 // libGTASA puts RequestObjectsInDirection's heading conversion (row 1356:55) at one column, the argument's start:
 // Maths.h's one-column DEGTORAD. cl folds it into PC's one multiply by PI / 180 (was fHeading * PI / 180.0f)
@@ -68,7 +68,7 @@
 // Camera.cpp
 extern "C" bool gAllowScriptedFixedCameraCollision;
 
-#include "../Task/TaskPlayer.h"
+#include "../skeleton/skeleton.h"
 
 
 Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)

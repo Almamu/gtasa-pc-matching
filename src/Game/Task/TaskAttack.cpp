@@ -16,7 +16,6 @@
 #include "../Core/Crime.h"
 #include "../Core/Game.h"
 #include "../Core/General.h"
-#include "../Core/LoadMonitor.h"
 #include "../Core/Pad.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
@@ -53,6 +52,7 @@
 #include "TaskGoTo.h"
 #include "TaskJumpFall.h"
 #include "TaskSecondary.h"
+#include "../Core/LoadMonitor.h"
 #include "TaskSeekEntity.h"
 #include "cover.h"
 
