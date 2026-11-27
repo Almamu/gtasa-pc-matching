@@ -148,6 +148,303 @@ const float BIKE_RIDING_SKILL_LIMIT = 1000.0f;
 
 static CColPoint aTempPedColPts[32];
 
+// PC has no m_pEntMagnetizeTarget, and gives the fist with GenerateOldWeaponPickup set
+CPed::CPed(uint32 pedType)
+    : m_nPedType(pedType),
+      m_nMaxHealth(100.0f),
+      m_nHealth(100.0f),
+      m_nArmour(0.0f),
+      m_extractedVelocity(0.0f, 0.0f),
+      m_ik(this)
+{
+    SetTypePed();
+    m_nPhysicalFlags.bPedPhysics = true;
+    SetUsesCollisionRecords(true);
+
+    CharCreatedBy = RANDOM_CHAR;
+    m_pMyVehicle = NULL;
+    m_nAntiSpazTimer = 0;
+    // libGTASA's row 221:22 is on m_nUnconsciousTimer's `=` at the start of its own line, with the next rows 5 and 6 lines
+    // on: one store a line (r15c splice exact; Android's chain puts it at 71). The other three lines have no rows (one
+    // merged store), so their order is the one PC stores in
+    m_nUnconsciousTimer = 0;
+    m_nAttackTimer = 0;
+    m_nLookTimer = 0;
+    m_nTimeOfDeath = 0;
+    m_vecCurrentVelocity = CVector2D(0.0f, 0.0f);
+    m_fCurrentHeading = 0.0f;
+    m_fHeadingChangeRate = 15.0f;
+    m_fHeadingChangeRateAccel = 0.1f;
+    m_fDesiredHeading = 0.0f;
+    m_pGroundPhysical = NULL;
+    m_vecGroundOffset = CVector(0.0f, 0.0f, 0.0f);
+    m_vecGroundNormal = CVector(0.0f, 0.0f, 1.0f);
+    m_nShootRate = 40;
+    m_pAccident = NULL;
+    m_pNOCollisionVehicle = NULL;
+    m_nPedState = PED_IDLE;
+    m_eMoveState = PEDMOVE_STILL;
+    m_eMoveStateAnim = PEDMOVE_NONE;
+    m_pFire = NULL;
+    FireDamageMultiplier = 1.0f;
+    m_pEntLockOnTarget = NULL;
+    m_pEntLookEntity = NULL;
+    m_fLookHeading = 0.0f;
+    m_pEntityStandingOn = NULL;
+    m_fHitHeadHeight = 99999.99f;
+    m_fMass = 70.0f;
+    m_fTurnMass = 100.0f;
+    m_fAirResistance = 0.4f / m_fMass;
+    m_fElasticity = 0.05f;
+    m_nLimbRemoveIndex = -1;
+
+    m_nPedFlags.bIsStanding = false;
+    m_nPedFlags.bWasStanding = false;
+    m_nPedFlags.bIsLooking = false;
+    m_nPedFlags.bIsRestoringLook = false;
+    m_nPedFlags.bIsAimingGun = false;
+    m_nPedFlags.bIsRestoringGun = false;
+    m_nPedFlags.bCanPointGunAtTarget = false;
+    m_nPedFlags.bIsTalking = false;
+    m_nPedFlags.bInVehicle = false;
+    m_nPedFlags.bIsInTheAir = false;
+    m_nPedFlags.bIsLanding = false;
+    m_nPedFlags.bHitSomethingLastFrame = false;
+    m_nPedFlags.bIsNearCar = false;
+    m_nPedFlags.bRenderPedInCar = true;
+    m_nPedFlags.bUpdateAnimHeading = false;
+    m_nPedFlags.bRemoveHead = false;
+    m_nPedFlags.bFiringWeapon = false;
+    m_nPedFlags.bHasACamera = (CGeneral::GetRandomNumber() & 3) == 0;
+    m_nPedFlags.bPedIsBleeding = false;
+    m_nPedFlags.bStopAndShoot = false;
+    m_nPedFlags.bIsPedDieAnimPlaying = false;
+    m_nPedFlags.bStayInSamePlace = false;
+    m_nPedFlags.bKindaStayInSamePlace = false;
+    m_nPedFlags.bBeingChasedByPolice = false;
+    m_nPedFlags.bNotAllowedToDuck = false;
+    m_nPedFlags.bCrouchWhenShooting = false;
+    m_nPedFlags.bIsDucking = false;
+    m_nPedFlags.bGetUpAnimStarted = false;
+    m_nPedFlags.bDoBloodyFootprints = false;
+    m_nPedFlags.bDontDragMeOutCar = false;
+    m_nPedFlags.bStillOnValidPoly = false;
+    m_nPedFlags.bAllowMedicsToReviveMe = true;
+    m_nPedFlags.bResetWalkAnims = false;
+    m_nPedFlags.bOnBoat = false;
+    m_nPedFlags.bBusJacked = false;
+    m_nPedFlags.bFadeOut = false;
+    m_nPedFlags.bKnockedUpIntoAir = false;
+    m_nPedFlags.bHitSteepSlope = false;
+    m_nPedFlags.bCullExtraFarAway = false;
+    m_nPedFlags.bTryingToReachDryLand = false;
+    m_nPedFlags.bCollidedWithMyVehicle = false;
+    m_nPedFlags.bRichFromMugging = false;
+    m_nPedFlags.bChrisCriminal = false;
+    m_nPedFlags.bShakeFist = false;
+    m_nPedFlags.bNoCriticalHits = false;
+    m_nPedFlags.bHasAlreadyBeenRecorded = false;
+    m_nPedFlags.bUpdateMatricesRequired = false;
+    m_nPedFlags.bFleeWhenStanding = false;
+    m_nPedFlags.bMiamiViceCop = false;
+    m_nPedFlags.bMoneyHasBeenGivenByScript = false;
+    m_nPedFlags.bHasBeenPhotographed = false;
+    m_nPedFlags.bIsDrowning = false;
+    m_nPedFlags.bDrownsInWater = true;
+    m_nPedFlags.bHeadStuckInCollision = false;
+    m_nPedFlags.bDeadPedInFrontOfCar = false;
+    m_nPedFlags.bStayInCarOnJack = false;
+    m_nPedFlags.bDontFight = false;
+    m_nPedFlags.bDoomAim = true;
+    m_nPedFlags.bCanBeShotInVehicle = true;
+    m_nPedFlags.bPushedAlongByCar = false;
+    m_nPedFlags.bNeverEverTargetThisPed = false;
+    m_nPedFlags.bThisPedIsATargetPriority = false;
+    m_nPedFlags.bCrouchWhenScared = false;
+    m_nPedFlags.bKnockedOffBike = false;
+    m_nPedFlags.bDonePositionOutOfCollision = false;
+    m_nPedFlags.bDontRender = false;
+    m_nPedFlags.bHasBeenAddedToPopulation = false;
+    m_nPedFlags.bHasJustLeftCar = false;
+    m_nPedFlags.bIsInDisguise = false;
+    m_nPedFlags.bDoesntListenToPlayerGroupCommands = false;
+    m_nPedFlags.bIsBeingArrested = false;
+    m_nPedFlags.bHasJustSoughtCover = false;
+    m_nPedFlags.bKilledByStealth = false;
+    m_nPedFlags.bDoesntDropWeaponsWhenDead = false;
+    m_nPedFlags.bCalledPreRender = false;
+    m_nPedFlags.bBloodPuddleCreated = false;
+    m_nPedFlags.bPartOfAttackWave = false;
+    m_nPedFlags.bClearRadarBlipOnDeath = false;
+    m_nPedFlags.bNeverLeavesGroup = false;
+    m_nPedFlags.bTestForBlockedPositions = false;
+    m_nPedFlags.bRightArmBlocked = false;
+    m_nPedFlags.bLeftArmBlocked = false;
+    m_nPedFlags.bDuckRightArmBlocked = false;
+    m_nPedFlags.bMidriffBlockedForJump = false;
+    m_nPedFlags.bFallenDown = false;
+    m_nPedFlags.bUseAttractorInstantly = false;
+    m_nPedFlags.bDontAcceptIKLookAts = false;
+    m_nPedFlags.bHasAScriptBrain = false;
+    m_nPedFlags.bWaitingForScriptBrainToLoad = false;
+    m_nPedFlags.bHasGroupDriveTask = false;
+    m_nPedFlags.bCanExitCar = true;
+    m_nPedFlags.CantBeKnockedOffBike = KNOCKOFFBIKE_DEFAULT;
+    m_nPedFlags.bIsCached = false;
+    m_nPedFlags.bPushOtherPeds = false;
+    m_nPedFlags.bHasBulletProofVest = false;
+    m_nPedFlags.bUsingMobilePhone = false;
+    m_nPedFlags.bUpperBodyDamageAnimsOnly = false;
+    m_nPedFlags.bStuckUnderCar = false;
+    m_nPedFlags.bKeepTasksAfterCleanUp = false;
+    m_nPedFlags.bIgnoreHeightCheckOnGotoPointTask = false;
+    m_nPedFlags.bForceDieInCar = false;
+    m_nPedFlags.bCheckColAboveHead = false;
+    m_nPedFlags.bIgnoreWeaponRange = false;
+    m_nPedFlags.bDruggedUp = false;
+    m_nPedFlags.bWantedByPolice = false;
+    m_nPedFlags.bSignalAfterKill = true;
+    m_nPedFlags.bCanClimbOntoBoat = false;
+    m_nPedFlags.bPedHitWallLastFrame = false;
+    m_nPedFlags.bIgnoreHeightDifferenceFollowingNodes = false;
+    m_nPedFlags.bMoveAnimSpeedHasBeenSetByTask = false;
+    m_nPedFlags.bGetOutUpsideDownCar = true;
+    m_nPedFlags.bJustGotOffTrain = false;
+    m_nPedFlags.bDeathPickupsPersist = false;
+    m_nPedFlags.bTestForShotInVehicle = false;
+    m_nPedFlags.bUnknown117 = false;
+
+    m_PedWeaponAudioEntity.Initialise(this);
+    m_PedAudioEntity.Initialise(this);
+
+    m_acquaintances = CPedType::GetPedTypeAcquaintances(GetPedType());
+
+    m_nCurrentWeapon = WEAPONSLOT_TYPE_UNARMED;
+    m_eStoredWeapon = WEAPONTYPE_UNIDENTIFIED;
+    m_eDelayedWeapon = WEAPONTYPE_UNIDENTIFIED;
+
+    for (int loop = 0; loop < 13; loop++)
+    {
+        m_WeaponSlots[loop].m_eWeaponType = WEAPONTYPE_UNARMED;
+        m_WeaponSlots[loop].m_eState = WEAPONSTATE_READY;
+        m_WeaponSlots[loop].m_nAmmoInClip = 0;
+        m_WeaponSlots[loop].m_nAmmoTotal = 0;
+        m_WeaponSlots[loop].m_nTimer = 0;
+    }
+
+    m_nWeaponSkill = WEAPONSKILL_STD;
+    m_nExtraMeleeCombo = MCOMBO_UNARMED_1;
+    m_nExtraMeleeComboFlags = 0;
+
+    GiveWeapon(WEAPONTYPE_UNARMED, 0, true);
+
+    SetShootingAccuracy(60);
+
+    LastDamagedWeaponType = -1;
+    pLastDamageEntity = NULL;
+    LastDamagedTime = 0;
+    m_pAttachToEntity = NULL;
+    m_nOriginalWeaponAmmo = 0;
+
+    m_storedCollPoly.bValidPolyStored = false;
+    m_distTravelledSinceLastHeightCheck = 0.0f;
+
+    WeaponModelInHand = -1;
+    m_MoneyCarried = 0;
+
+    BleedingFrames = 0;
+
+    DontUseSmallerRemovalRange = 0;
+
+    m_pMyAccidentVehicle = NULL;
+
+    m_pWeaponClump = NULL;
+    m_pWeaponFlashFrame = NULL;
+    m_pGogglesClump = NULL;
+    m_pbGogglesEffect = NULL;
+    m_nGunFlashBlendAmount = 0;
+    m_nGunFlashBlendOutRate = 0;
+    m_nGunFlashBlendAmount2 = 0;
+    m_nGunFlashBlendOutRate2 = 0;
+
+    m_pCoverPoint = NULL;
+    m_pLastEntryExit = NULL;
+
+    LastTalkSfx = -1;
+
+    m_pPedIntelligence = new CPedIntelligence(this);
+    m_pPlayerData = NULL;
+
+    if (!IsPlayer())
+        GetPedIntelligence()->AddTaskSecondaryFacialComplex(new CTaskComplexFacial);
+
+    GetPedIntelligence()->AddTaskDefault(new CTaskSimpleStandStill(0, true, false, 8.0f), false);
+    m_wobble = 0.0f;
+
+    fRemoveRangeMultiplier = 1.0f;
+    StreamedScriptBrainToLoad = -1;
+
+    CPopulation::UpdatePedCount(this, false);
+
+    m_nPedFlags.bHasBeenRendered = false;
+    m_nPedFlags.bIsDyingStuck = false;
+
+    if (CCheat::IsCheatActive(CCheat::EVERYBODYATTACKSPLAYER_CHEAT) && !IsPlayer())
+    {
+        m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE, CPedType::GetPedFlag(PEDTYPE_PLAYER1));
+        CEventAcquaintancePedHate event(FindPlayerPed());
+        event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
+        GetPedIntelligence()->AddEvent(event, false);
+    }
+}
+
+// PC records the deletion for its replay, and doesn't call UpdateStatLeavingVehicle
+CPed::~CPed()
+{
+    CReplay::RecordPedDeleted(this);
+
+    if (m_nPedFlags.bWaitingForScriptBrainToLoad)
+    {
+        CStreaming::SetMissionDoesntRequireScript(
+            CTheScripts::ScriptsForBrains.ScriptBrainArray[StreamedScriptBrainToLoad].StreamedScriptIndex);
+        m_nPedFlags.bWaitingForScriptBrainToLoad = false;
+        CTheScripts::RemoveFromWaitingForScriptBrainArray(this, StreamedScriptBrainToLoad);
+        StreamedScriptBrainToLoad = -1;
+    }
+
+    CWorld::Remove(this);
+
+    CRadar::ClearBlipForEntity(BLIPTYPE_CHAR, CPools::GetPedPool().GetIndex(this));
+
+    CConversations::RemoveConversationForPed(this);
+
+    if (m_pMyVehicle)
+        m_pMyVehicle->CleanUpOldReference((CEntity **)&m_pMyVehicle);
+    m_pMyVehicle = NULL;
+
+    if (m_pFire)
+        m_pFire->Extinguish();
+
+    ReleaseCoverPoint();
+
+    ClearWeapons();
+
+    if (m_nPedFlags.bMiamiViceCop)
+        CPopulation::NumMiamiViceCops--;
+
+    CPopulation::UpdatePedCount(this, true);
+
+    m_PedSpeechAudioEntity.Terminate();
+    m_PedWeaponAudioEntity.Terminate();
+    m_PedAudioEntity.Terminate();
+
+    if (m_pPedIntelligence)
+        delete m_pPedIntelligence;
+
+    if (m_pEntLookEntity)
+        m_pEntLookEntity->CleanUpOldReference(&m_pEntLookEntity);
+}
+
 void *CPed::operator new(size_t nSize)
 {
     return CPools::GetPedPool().New();
@@ -2005,25 +2302,6 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
     return nNoOfCollisions;
 }
 
-int32 CPed::GetLocalDirection(const CVector2D &dir)
-{
-    float theta = CMaths::ATan2(-dir.x, dir.y);
-
-    float angle = theta - m_fCurrentHeading;
-
-    angle += PI / 4.0f;
-
-    while (angle < 0.0f)
-        angle += TWOPI;
-
-    int32 quadrant = angle / HALFPI;
-
-    while (quadrant > 3)
-        quadrant -= 4;
-
-    return quadrant;
-}
-
 // libGTASA has the early return: its abstract DIE has vec, SPLASH_RADIUS and fxMults at function scope (4521-4534),
 // where r15c gives Android's braced form a block, and rows 4523:6 and 4534:14 are one tab deep. The test compares
 // with a literal (no `!`: its call is at 4516:14, the test at :6); `== false` and `!= true` give the same rows
@@ -2433,6 +2711,25 @@ void CPed::PlayFootSteps()
                 DoFootLanded(true, true);
         }
     }
+}
+
+int32 CPed::GetLocalDirection(const CVector2D &dir)
+{
+    float theta = CMaths::ATan2(-dir.x, dir.y);
+
+    float angle = theta - m_fCurrentHeading;
+
+    angle += PI / 4.0f;
+
+    while (angle < 0.0f)
+        angle += TWOPI;
+
+    int32 quadrant = angle / HALFPI;
+
+    while (quadrant > 3)
+        quadrant -= 4;
+
+    return quadrant;
 }
 
 bool CPed::IsPedInControl()
@@ -4278,303 +4575,6 @@ void CPed::DettachPedFromEntity()
     }
 }
 
-// PC has no m_pEntMagnetizeTarget, and gives the fist with GenerateOldWeaponPickup set
-CPed::CPed(uint32 pedType)
-    : m_nPedType(pedType),
-      m_nMaxHealth(100.0f),
-      m_nHealth(100.0f),
-      m_nArmour(0.0f),
-      m_extractedVelocity(0.0f, 0.0f),
-      m_ik(this)
-{
-    SetTypePed();
-    m_nPhysicalFlags.bPedPhysics = true;
-    SetUsesCollisionRecords(true);
-
-    CharCreatedBy = RANDOM_CHAR;
-    m_pMyVehicle = NULL;
-    m_nAntiSpazTimer = 0;
-    // libGTASA's row 221:22 is on m_nUnconsciousTimer's `=` at the start of its own line, with the next rows 5 and 6 lines
-    // on: one store a line (r15c splice exact; Android's chain puts it at 71). The other three lines have no rows (one
-    // merged store), so their order is the one PC stores in
-    m_nUnconsciousTimer = 0;
-    m_nAttackTimer = 0;
-    m_nLookTimer = 0;
-    m_nTimeOfDeath = 0;
-    m_vecCurrentVelocity = CVector2D(0.0f, 0.0f);
-    m_fCurrentHeading = 0.0f;
-    m_fHeadingChangeRate = 15.0f;
-    m_fHeadingChangeRateAccel = 0.1f;
-    m_fDesiredHeading = 0.0f;
-    m_pGroundPhysical = NULL;
-    m_vecGroundOffset = CVector(0.0f, 0.0f, 0.0f);
-    m_vecGroundNormal = CVector(0.0f, 0.0f, 1.0f);
-    m_nShootRate = 40;
-    m_pAccident = NULL;
-    m_pNOCollisionVehicle = NULL;
-    m_nPedState = PED_IDLE;
-    m_eMoveState = PEDMOVE_STILL;
-    m_eMoveStateAnim = PEDMOVE_NONE;
-    m_pFire = NULL;
-    FireDamageMultiplier = 1.0f;
-    m_pEntLockOnTarget = NULL;
-    m_pEntLookEntity = NULL;
-    m_fLookHeading = 0.0f;
-    m_pEntityStandingOn = NULL;
-    m_fHitHeadHeight = 99999.99f;
-    m_fMass = 70.0f;
-    m_fTurnMass = 100.0f;
-    m_fAirResistance = 0.4f / m_fMass;
-    m_fElasticity = 0.05f;
-    m_nLimbRemoveIndex = -1;
-
-    m_nPedFlags.bIsStanding = false;
-    m_nPedFlags.bWasStanding = false;
-    m_nPedFlags.bIsLooking = false;
-    m_nPedFlags.bIsRestoringLook = false;
-    m_nPedFlags.bIsAimingGun = false;
-    m_nPedFlags.bIsRestoringGun = false;
-    m_nPedFlags.bCanPointGunAtTarget = false;
-    m_nPedFlags.bIsTalking = false;
-    m_nPedFlags.bInVehicle = false;
-    m_nPedFlags.bIsInTheAir = false;
-    m_nPedFlags.bIsLanding = false;
-    m_nPedFlags.bHitSomethingLastFrame = false;
-    m_nPedFlags.bIsNearCar = false;
-    m_nPedFlags.bRenderPedInCar = true;
-    m_nPedFlags.bUpdateAnimHeading = false;
-    m_nPedFlags.bRemoveHead = false;
-    m_nPedFlags.bFiringWeapon = false;
-    m_nPedFlags.bHasACamera = (CGeneral::GetRandomNumber() & 3) == 0;
-    m_nPedFlags.bPedIsBleeding = false;
-    m_nPedFlags.bStopAndShoot = false;
-    m_nPedFlags.bIsPedDieAnimPlaying = false;
-    m_nPedFlags.bStayInSamePlace = false;
-    m_nPedFlags.bKindaStayInSamePlace = false;
-    m_nPedFlags.bBeingChasedByPolice = false;
-    m_nPedFlags.bNotAllowedToDuck = false;
-    m_nPedFlags.bCrouchWhenShooting = false;
-    m_nPedFlags.bIsDucking = false;
-    m_nPedFlags.bGetUpAnimStarted = false;
-    m_nPedFlags.bDoBloodyFootprints = false;
-    m_nPedFlags.bDontDragMeOutCar = false;
-    m_nPedFlags.bStillOnValidPoly = false;
-    m_nPedFlags.bAllowMedicsToReviveMe = true;
-    m_nPedFlags.bResetWalkAnims = false;
-    m_nPedFlags.bOnBoat = false;
-    m_nPedFlags.bBusJacked = false;
-    m_nPedFlags.bFadeOut = false;
-    m_nPedFlags.bKnockedUpIntoAir = false;
-    m_nPedFlags.bHitSteepSlope = false;
-    m_nPedFlags.bCullExtraFarAway = false;
-    m_nPedFlags.bTryingToReachDryLand = false;
-    m_nPedFlags.bCollidedWithMyVehicle = false;
-    m_nPedFlags.bRichFromMugging = false;
-    m_nPedFlags.bChrisCriminal = false;
-    m_nPedFlags.bShakeFist = false;
-    m_nPedFlags.bNoCriticalHits = false;
-    m_nPedFlags.bHasAlreadyBeenRecorded = false;
-    m_nPedFlags.bUpdateMatricesRequired = false;
-    m_nPedFlags.bFleeWhenStanding = false;
-    m_nPedFlags.bMiamiViceCop = false;
-    m_nPedFlags.bMoneyHasBeenGivenByScript = false;
-    m_nPedFlags.bHasBeenPhotographed = false;
-    m_nPedFlags.bIsDrowning = false;
-    m_nPedFlags.bDrownsInWater = true;
-    m_nPedFlags.bHeadStuckInCollision = false;
-    m_nPedFlags.bDeadPedInFrontOfCar = false;
-    m_nPedFlags.bStayInCarOnJack = false;
-    m_nPedFlags.bDontFight = false;
-    m_nPedFlags.bDoomAim = true;
-    m_nPedFlags.bCanBeShotInVehicle = true;
-    m_nPedFlags.bPushedAlongByCar = false;
-    m_nPedFlags.bNeverEverTargetThisPed = false;
-    m_nPedFlags.bThisPedIsATargetPriority = false;
-    m_nPedFlags.bCrouchWhenScared = false;
-    m_nPedFlags.bKnockedOffBike = false;
-    m_nPedFlags.bDonePositionOutOfCollision = false;
-    m_nPedFlags.bDontRender = false;
-    m_nPedFlags.bHasBeenAddedToPopulation = false;
-    m_nPedFlags.bHasJustLeftCar = false;
-    m_nPedFlags.bIsInDisguise = false;
-    m_nPedFlags.bDoesntListenToPlayerGroupCommands = false;
-    m_nPedFlags.bIsBeingArrested = false;
-    m_nPedFlags.bHasJustSoughtCover = false;
-    m_nPedFlags.bKilledByStealth = false;
-    m_nPedFlags.bDoesntDropWeaponsWhenDead = false;
-    m_nPedFlags.bCalledPreRender = false;
-    m_nPedFlags.bBloodPuddleCreated = false;
-    m_nPedFlags.bPartOfAttackWave = false;
-    m_nPedFlags.bClearRadarBlipOnDeath = false;
-    m_nPedFlags.bNeverLeavesGroup = false;
-    m_nPedFlags.bTestForBlockedPositions = false;
-    m_nPedFlags.bRightArmBlocked = false;
-    m_nPedFlags.bLeftArmBlocked = false;
-    m_nPedFlags.bDuckRightArmBlocked = false;
-    m_nPedFlags.bMidriffBlockedForJump = false;
-    m_nPedFlags.bFallenDown = false;
-    m_nPedFlags.bUseAttractorInstantly = false;
-    m_nPedFlags.bDontAcceptIKLookAts = false;
-    m_nPedFlags.bHasAScriptBrain = false;
-    m_nPedFlags.bWaitingForScriptBrainToLoad = false;
-    m_nPedFlags.bHasGroupDriveTask = false;
-    m_nPedFlags.bCanExitCar = true;
-    m_nPedFlags.CantBeKnockedOffBike = KNOCKOFFBIKE_DEFAULT;
-    m_nPedFlags.bIsCached = false;
-    m_nPedFlags.bPushOtherPeds = false;
-    m_nPedFlags.bHasBulletProofVest = false;
-    m_nPedFlags.bUsingMobilePhone = false;
-    m_nPedFlags.bUpperBodyDamageAnimsOnly = false;
-    m_nPedFlags.bStuckUnderCar = false;
-    m_nPedFlags.bKeepTasksAfterCleanUp = false;
-    m_nPedFlags.bIgnoreHeightCheckOnGotoPointTask = false;
-    m_nPedFlags.bForceDieInCar = false;
-    m_nPedFlags.bCheckColAboveHead = false;
-    m_nPedFlags.bIgnoreWeaponRange = false;
-    m_nPedFlags.bDruggedUp = false;
-    m_nPedFlags.bWantedByPolice = false;
-    m_nPedFlags.bSignalAfterKill = true;
-    m_nPedFlags.bCanClimbOntoBoat = false;
-    m_nPedFlags.bPedHitWallLastFrame = false;
-    m_nPedFlags.bIgnoreHeightDifferenceFollowingNodes = false;
-    m_nPedFlags.bMoveAnimSpeedHasBeenSetByTask = false;
-    m_nPedFlags.bGetOutUpsideDownCar = true;
-    m_nPedFlags.bJustGotOffTrain = false;
-    m_nPedFlags.bDeathPickupsPersist = false;
-    m_nPedFlags.bTestForShotInVehicle = false;
-    m_nPedFlags.bUnknown117 = false;
-
-    m_PedWeaponAudioEntity.Initialise(this);
-    m_PedAudioEntity.Initialise(this);
-
-    m_acquaintances = CPedType::GetPedTypeAcquaintances(GetPedType());
-
-    m_nCurrentWeapon = WEAPONSLOT_TYPE_UNARMED;
-    m_eStoredWeapon = WEAPONTYPE_UNIDENTIFIED;
-    m_eDelayedWeapon = WEAPONTYPE_UNIDENTIFIED;
-
-    for (int loop = 0; loop < 13; loop++)
-    {
-        m_WeaponSlots[loop].m_eWeaponType = WEAPONTYPE_UNARMED;
-        m_WeaponSlots[loop].m_eState = WEAPONSTATE_READY;
-        m_WeaponSlots[loop].m_nAmmoInClip = 0;
-        m_WeaponSlots[loop].m_nAmmoTotal = 0;
-        m_WeaponSlots[loop].m_nTimer = 0;
-    }
-
-    m_nWeaponSkill = WEAPONSKILL_STD;
-    m_nExtraMeleeCombo = MCOMBO_UNARMED_1;
-    m_nExtraMeleeComboFlags = 0;
-
-    GiveWeapon(WEAPONTYPE_UNARMED, 0, true);
-
-    SetShootingAccuracy(60);
-
-    LastDamagedWeaponType = -1;
-    pLastDamageEntity = NULL;
-    LastDamagedTime = 0;
-    m_pAttachToEntity = NULL;
-    m_nOriginalWeaponAmmo = 0;
-
-    m_storedCollPoly.bValidPolyStored = false;
-    m_distTravelledSinceLastHeightCheck = 0.0f;
-
-    WeaponModelInHand = -1;
-    m_MoneyCarried = 0;
-
-    BleedingFrames = 0;
-
-    DontUseSmallerRemovalRange = 0;
-
-    m_pMyAccidentVehicle = NULL;
-
-    m_pWeaponClump = NULL;
-    m_pWeaponFlashFrame = NULL;
-    m_pGogglesClump = NULL;
-    m_pbGogglesEffect = NULL;
-    m_nGunFlashBlendAmount = 0;
-    m_nGunFlashBlendOutRate = 0;
-    m_nGunFlashBlendAmount2 = 0;
-    m_nGunFlashBlendOutRate2 = 0;
-
-    m_pCoverPoint = NULL;
-    m_pLastEntryExit = NULL;
-
-    LastTalkSfx = -1;
-
-    m_pPedIntelligence = new CPedIntelligence(this);
-    m_pPlayerData = NULL;
-
-    if (!IsPlayer())
-        GetPedIntelligence()->AddTaskSecondaryFacialComplex(new CTaskComplexFacial);
-
-    GetPedIntelligence()->AddTaskDefault(new CTaskSimpleStandStill(0, true, false, 8.0f), false);
-    m_wobble = 0.0f;
-
-    fRemoveRangeMultiplier = 1.0f;
-    StreamedScriptBrainToLoad = -1;
-
-    CPopulation::UpdatePedCount(this, false);
-
-    m_nPedFlags.bHasBeenRendered = false;
-    m_nPedFlags.bIsDyingStuck = false;
-
-    if (CCheat::IsCheatActive(CCheat::EVERYBODYATTACKSPLAYER_CHEAT) && !IsPlayer())
-    {
-        m_acquaintances.SetAsAcquaintance(ACQUAINTANCE_TYPE_PED_HATE, CPedType::GetPedFlag(PEDTYPE_PLAYER1));
-        CEventAcquaintancePedHate event(FindPlayerPed());
-        event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_KILL_PED_ON_FOOT);
-        GetPedIntelligence()->AddEvent(event, false);
-    }
-}
-
-// PC records the deletion for its replay, and doesn't call UpdateStatLeavingVehicle
-CPed::~CPed()
-{
-    CReplay::RecordPedDeleted(this);
-
-    if (m_nPedFlags.bWaitingForScriptBrainToLoad)
-    {
-        CStreaming::SetMissionDoesntRequireScript(
-            CTheScripts::ScriptsForBrains.ScriptBrainArray[StreamedScriptBrainToLoad].StreamedScriptIndex);
-        m_nPedFlags.bWaitingForScriptBrainToLoad = false;
-        CTheScripts::RemoveFromWaitingForScriptBrainArray(this, StreamedScriptBrainToLoad);
-        StreamedScriptBrainToLoad = -1;
-    }
-
-    CWorld::Remove(this);
-
-    CRadar::ClearBlipForEntity(BLIPTYPE_CHAR, CPools::GetPedPool().GetIndex(this));
-
-    CConversations::RemoveConversationForPed(this);
-
-    if (m_pMyVehicle)
-        m_pMyVehicle->CleanUpOldReference((CEntity **)&m_pMyVehicle);
-    m_pMyVehicle = NULL;
-
-    if (m_pFire)
-        m_pFire->Extinguish();
-
-    ReleaseCoverPoint();
-
-    ClearWeapons();
-
-    if (m_nPedFlags.bMiamiViceCop)
-        CPopulation::NumMiamiViceCops--;
-
-    CPopulation::UpdatePedCount(this, true);
-
-    m_PedSpeechAudioEntity.Terminate();
-    m_PedWeaponAudioEntity.Terminate();
-    m_PedAudioEntity.Terminate();
-
-    if (m_pPedIntelligence)
-        delete m_pPedIntelligence;
-
-    if (m_pEntLookEntity)
-        m_pEntLookEntity->CleanUpOldReference(&m_pEntLookEntity);
-}
-
 void CPed::PositionAttachedPed()
 {
     if (!m_pAttachToEntity)
@@ -4709,35 +4709,6 @@ void CPed::UpdateStatLeavingVehicle()
 {
 }
 
-void CPed::GetTransformedBonePosition(RwV3d &posn, uint32 boneTag, bool bCalledFromCamera)
-{
-    RpHAnimHierarchy *pHierarchy;
-    int32 bone;
-    RwMatrix *pMatrix;
-
-    if (bCalledFromCamera)
-    {
-        if (!m_nPedFlags.bCalledPreRender)
-        {
-            UpdateRpHAnim();
-            m_nPedFlags.bCalledPreRender = true;
-        }
-    }
-    else if (!m_nPedFlags.bCalledPreRender)
-    {
-        *(CVector *)&posn = GetMatrix() * aStdBonePosisions[boneTag];
-        return;
-    }
-
-    pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pRwObject);
-
-    bone = RpHAnimIDGetIndex(pHierarchy, boneTag);
-
-    pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[bone];
-
-    RwV3dTransformPoints(&posn, &posn, 1, pMatrix);
-}
-
 void CPed::GetBonePosition(RwV3d &posn, uint32 boneTag, bool bCalledFromCamera)
 {
     RpHAnimHierarchy *pHierarchy;
@@ -4770,6 +4741,35 @@ void CPed::GetBonePosition(RwV3d &posn, uint32 boneTag, bool bCalledFromCamera)
     pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[bone];
 
     posn = *RwMatrixGetPos(pMatrix);
+}
+
+void CPed::GetTransformedBonePosition(RwV3d &posn, uint32 boneTag, bool bCalledFromCamera)
+{
+    RpHAnimHierarchy *pHierarchy;
+    int32 bone;
+    RwMatrix *pMatrix;
+
+    if (bCalledFromCamera)
+    {
+        if (!m_nPedFlags.bCalledPreRender)
+        {
+            UpdateRpHAnim();
+            m_nPedFlags.bCalledPreRender = true;
+        }
+    }
+    else if (!m_nPedFlags.bCalledPreRender)
+    {
+        *(CVector *)&posn = GetMatrix() * aStdBonePosisions[boneTag];
+        return;
+    }
+
+    pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pRwObject);
+
+    bone = RpHAnimIDGetIndex(pHierarchy, boneTag);
+
+    pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[bone];
+
+    RwV3dTransformPoints(&posn, &posn, 1, pMatrix);
 }
 
 void CPed::ReleaseCoverPoint()

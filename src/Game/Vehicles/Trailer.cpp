@@ -30,10 +30,6 @@ const float TRAILER_TOWBAR_OFFSET_Y = -0.05f;
 float CTrailer::m_fTrailerSuspensionForce = 1.5f;
 float CTrailer::m_fTrailerDampingForce = 0.1f;
 
-CTrailer::~CTrailer()
-{
-}
-
 CTrailer::CTrailer(int nModelIndex, UInt8 CreatedBy)
     : CAutomobile(nModelIndex, CreatedBy, false)
 {
@@ -54,184 +50,15 @@ CTrailer::CTrailer(int nModelIndex, UInt8 CreatedBy)
     SetStatus(STATUS_ABANDONED);
 }
 
+CTrailer::~CTrailer()
+{
+}
+
 float TRAILER_TOWED_MINRATIO = 0.9f;
 
 
-void CTrailer::ProcessControl()
-{
-    CAutomobile::ProcessControl();
-
-    if (GetWasPostponed())
-    {
-        return;
-    }
-
-    if (m_fSupportExtension == -1000.0f)
-    {
-        return;
-    }
-
-    if (m_pTowingVehicle && m_fSupportExtension > 0.0f)
-    {
-        m_fSupportExtension = CMaths::Max(0.0f, m_fSupportExtension - CTimer::GetTimeStep() * TRAILER_SUPPORT_RETRACTION_RATE);
-    }
-    else if (!m_pTowingVehicle && m_fSupportExtension < 1.0f)
-    {
-        if (m_fSupportExtension > 0.1f)
-        {
-            m_fSupportExtension = CMaths::Min(1.0f, m_fSupportExtension + TRAILER_SUPPORT_EXTENSION_RATE * CTimer::GetTimeStep());
-        }
-        else
-        {
-            m_fSupportExtension += TRAILER_SUPPORT_WAIT_EXTENSION_RATE * CTimer::GetTimeStep();
-        }
-
-        m_nNoOfStaticFrames = 0;
-    }
-
-    if (GetStatus() == STATUS_TRAILER || GetStatus() == STATUS_SIMPLE_TRAILER)
-    {
-        m_fSupportMinRatio = MAX(TRAILER_TOWED_MINRATIO, m_fSupportExtension);
-    }
-    else
-    {
-        m_fSupportMinRatio = m_fSupportExtension;
-    }
-
-    m_aSupportRatios[0] = m_fSupportMinRatio;
-    m_aSupportRatios[1] = m_fSupportMinRatio;
-}
-
-void CTrailer::ResetSuspension()
-{
-    CAutomobile::ResetSuspension();
-
-    m_aSupportRatios[0] = 1.0f;
-    m_aSupportRatios[1] = 1.0f;
-
-    if (m_pTowingVehicle && m_fSupportExtension > -1000.0f)
-    {
-        m_fSupportExtension = 0.0f;
-    }
-    else
-    {
-        m_fSupportExtension = 1.0f;
-    }
-}
-
-bool CTrailer::GetTowHitchPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh)
-{
-    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
-
-    vecResult = pModelInfo->GetPosnOnVehicle(VEHICLE_HOOKUP_POSN);
-
-    if (pVeh && pVeh->GetModelIndex() == MODEL_TOWTRUCK)
-    {
-        return false;
-    }
-
-    if (vecResult.x != 0.0f || vecResult.y != 0.0f || vecResult.z != 0.0f)
-    {
-        vecResult = GetMatrix() * vecResult;
-
-        return true;
-    }
-
-    if (bGenericPosOk)
-    {
-        vecResult.x = 0.0f;
-        vecResult.y = pModelInfo->GetColModel().GetBoundBoxMax().y + 1.0f;
-        vecResult.z = 0.5f - m_fHeightAboveRoad;
-
-        vecResult = GetMatrix() * vecResult;
-
-        return true;
-    }
-
-    return false;
-}
-
-bool CTrailer::BreakTowLink()
-{
-    if (m_pTowingVehicle)
-    {
-        m_pTowingVehicle->m_VehicleAudioEntity.AddAudioEvent(114, 0.0f);
-    }
-
-    if (m_pTowingVehicle)
-    {
-        if (m_pTowingVehicle->m_pVehicleBeingTowed)
-        {
-            m_pTowingVehicle->m_pVehicleBeingTowed->CleanUpOldReference(
-                (CEntity **)&m_pTowingVehicle->m_pVehicleBeingTowed);
-            m_pTowingVehicle->m_pVehicleBeingTowed = NULL;
-        }
-
-        m_pTowingVehicle->CleanUpOldReference((CEntity **)&m_pTowingVehicle);
-        m_pTowingVehicle = NULL;
-    }
-
-    if (GetStatus() == STATUS_TRAILER || GetStatus() == STATUS_SIMPLE_TRAILER)
-    {
-        SetStatus(STATUS_ABANDONED);
-
-        return true;
-    }
-
-    return false;
-}
-
 float RELINK_TRAILER_DIFF_LIMIT_XY = 0.4f;
 float RELINK_TRAILER_DIFF_LIMIT_Z = 1.0f;
-
-void CTrailer::ScanForTowLink()
-{
-    if (m_pTowingVehicle)
-    {
-        return;
-    }
-
-    if (CVehicleRecording::IsPlaybackGoingOnForCar(this))
-    {
-        return;
-    }
-
-    if (GetModelIndex() == MODEL_FARMTR1)
-    {
-        return;
-    }
-
-    CVector vecTowBarPos(0.0f, 0.0f, 0.0f), vecTowHitchPos(0.0f, 0.0f, 0.0f);
-
-    if (!GetTowHitchPos(vecTowHitchPos, false, this))
-        return;
-
-    // pFoundEntity and the outer vecDiff are unused: libGTASA's DWARF declares both at function scope (648, 653)
-    CEntity *ppResults[16];
-    CEntity *pFoundEntity;
-    int16 nNum, i;
-    CWorld::FindObjectsInRange(vecTowHitchPos, 10.0f, true, &nNum, 16, ppResults, false, true, false, false, false);
-
-    CVehicle *pVehicle;
-    CVector vecDiff;
-    for (i = 0; i < nNum; i++)
-    {
-        pVehicle = (CVehicle *)ppResults[i];
-
-        if (pVehicle != this && pVehicle->GetTowBarPos(vecTowBarPos, false, this))
-        {
-            CVector vecDiff = vecTowHitchPos - vecTowBarPos;
-
-            if (vecDiff.Magnitude2D() < RELINK_TRAILER_DIFF_LIMIT_XY &&
-                CMaths::Abs(vecDiff.z) < RELINK_TRAILER_DIFF_LIMIT_Z)
-            {
-                SetTowLink(pVehicle, false);
-
-                return;
-            }
-        }
-    }
-}
 
 // pFrame (191 in libGTASA's DWARF) starts at m_aCarNodes[20] and then walks the parents, and pParentFrame (192) is
 // its copy. As pFrame is set more than once, the copy is kept as a range of its own that starts in the if's block, so
@@ -354,6 +181,51 @@ void CTrailer::SetupSuspensionLines()
     {
         m_aWheelSuspensionHeights[i] = pModelInfo->m_wheelScale * 0.5f - m_fHeightAboveRoad;
     }
+}
+
+void CTrailer::ProcessControl()
+{
+    CAutomobile::ProcessControl();
+
+    if (GetWasPostponed())
+    {
+        return;
+    }
+
+    if (m_fSupportExtension == -1000.0f)
+    {
+        return;
+    }
+
+    if (m_pTowingVehicle && m_fSupportExtension > 0.0f)
+    {
+        m_fSupportExtension = CMaths::Max(0.0f, m_fSupportExtension - CTimer::GetTimeStep() * TRAILER_SUPPORT_RETRACTION_RATE);
+    }
+    else if (!m_pTowingVehicle && m_fSupportExtension < 1.0f)
+    {
+        if (m_fSupportExtension > 0.1f)
+        {
+            m_fSupportExtension = CMaths::Min(1.0f, m_fSupportExtension + TRAILER_SUPPORT_EXTENSION_RATE * CTimer::GetTimeStep());
+        }
+        else
+        {
+            m_fSupportExtension += TRAILER_SUPPORT_WAIT_EXTENSION_RATE * CTimer::GetTimeStep();
+        }
+
+        m_nNoOfStaticFrames = 0;
+    }
+
+    if (GetStatus() == STATUS_TRAILER || GetStatus() == STATUS_SIMPLE_TRAILER)
+    {
+        m_fSupportMinRatio = MAX(TRAILER_TOWED_MINRATIO, m_fSupportExtension);
+    }
+    else
+    {
+        m_fSupportMinRatio = m_fSupportExtension;
+    }
+
+    m_aSupportRatios[0] = m_fSupportMinRatio;
+    m_aSupportRatios[1] = m_fSupportMinRatio;
 }
 
 bool CTrailer::ProcessAI(uint32 &nProcContFlags)
@@ -537,6 +409,55 @@ void CTrailer::PreRender()
     }
 }
 
+void CTrailer::ResetSuspension()
+{
+    CAutomobile::ResetSuspension();
+
+    m_aSupportRatios[0] = 1.0f;
+    m_aSupportRatios[1] = 1.0f;
+
+    if (m_pTowingVehicle && m_fSupportExtension > -1000.0f)
+    {
+        m_fSupportExtension = 0.0f;
+    }
+    else
+    {
+        m_fSupportExtension = 1.0f;
+    }
+}
+
+bool CTrailer::GetTowHitchPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh)
+{
+    CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
+
+    vecResult = pModelInfo->GetPosnOnVehicle(VEHICLE_HOOKUP_POSN);
+
+    if (pVeh && pVeh->GetModelIndex() == MODEL_TOWTRUCK)
+    {
+        return false;
+    }
+
+    if (vecResult.x != 0.0f || vecResult.y != 0.0f || vecResult.z != 0.0f)
+    {
+        vecResult = GetMatrix() * vecResult;
+
+        return true;
+    }
+
+    if (bGenericPosOk)
+    {
+        vecResult.x = 0.0f;
+        vecResult.y = pModelInfo->GetColModel().GetBoundBoxMax().y + 1.0f;
+        vecResult.z = 0.5f - m_fHeightAboveRoad;
+
+        vecResult = GetMatrix() * vecResult;
+
+        return true;
+    }
+
+    return false;
+}
+
 bool CTrailer::GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle *pVeh)
 {
     if (bGenericPosOk || GetModelIndex() == MODEL_BAGBOXA || GetModelIndex() == MODEL_BAGBOXB)
@@ -618,6 +539,85 @@ bool CTrailer::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
     }
 
     return false;
+}
+
+bool CTrailer::BreakTowLink()
+{
+    if (m_pTowingVehicle)
+    {
+        m_pTowingVehicle->m_VehicleAudioEntity.AddAudioEvent(114, 0.0f);
+    }
+
+    if (m_pTowingVehicle)
+    {
+        if (m_pTowingVehicle->m_pVehicleBeingTowed)
+        {
+            m_pTowingVehicle->m_pVehicleBeingTowed->CleanUpOldReference(
+                (CEntity **)&m_pTowingVehicle->m_pVehicleBeingTowed);
+            m_pTowingVehicle->m_pVehicleBeingTowed = NULL;
+        }
+
+        m_pTowingVehicle->CleanUpOldReference((CEntity **)&m_pTowingVehicle);
+        m_pTowingVehicle = NULL;
+    }
+
+    if (GetStatus() == STATUS_TRAILER || GetStatus() == STATUS_SIMPLE_TRAILER)
+    {
+        SetStatus(STATUS_ABANDONED);
+
+        return true;
+    }
+
+    return false;
+}
+
+void CTrailer::ScanForTowLink()
+{
+    if (m_pTowingVehicle)
+    {
+        return;
+    }
+
+    if (CVehicleRecording::IsPlaybackGoingOnForCar(this))
+    {
+        return;
+    }
+
+    if (GetModelIndex() == MODEL_FARMTR1)
+    {
+        return;
+    }
+
+    CVector vecTowBarPos(0.0f, 0.0f, 0.0f), vecTowHitchPos(0.0f, 0.0f, 0.0f);
+
+    if (!GetTowHitchPos(vecTowHitchPos, false, this))
+        return;
+
+    // pFoundEntity and the outer vecDiff are unused: libGTASA's DWARF declares both at function scope (648, 653)
+    CEntity *ppResults[16];
+    CEntity *pFoundEntity;
+    int16 nNum, i;
+    CWorld::FindObjectsInRange(vecTowHitchPos, 10.0f, true, &nNum, 16, ppResults, false, true, false, false, false);
+
+    CVehicle *pVehicle;
+    CVector vecDiff;
+    for (i = 0; i < nNum; i++)
+    {
+        pVehicle = (CVehicle *)ppResults[i];
+
+        if (pVehicle != this && pVehicle->GetTowBarPos(vecTowBarPos, false, this))
+        {
+            CVector vecDiff = vecTowHitchPos - vecTowBarPos;
+
+            if (vecDiff.Magnitude2D() < RELINK_TRAILER_DIFF_LIMIT_XY &&
+                CMaths::Abs(vecDiff.z) < RELINK_TRAILER_DIFF_LIMIT_Z)
+            {
+                SetTowLink(pVehicle, false);
+
+                return;
+            }
+        }
+    }
 }
 
 int32 CTrailer::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
