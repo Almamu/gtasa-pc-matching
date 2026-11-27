@@ -1,9 +1,12 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include "../Audio/AEWeatherAudioEntity.h"
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
+
+// AEWeatherAudioEntity.h isn't included here, so the audio headers aren't in the precompiled header (precompiled.h);
+// CWeather's static member needs only the class's name, and weather.cpp includes the header
+class CAEWeatherAudioEntity;
 
 // The weather types (indices into timecyc.dat's columns)
 enum eWeatherType
