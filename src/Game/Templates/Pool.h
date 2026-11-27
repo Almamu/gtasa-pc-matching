@@ -19,7 +19,15 @@ protected:
     // The flag accessors come first, ahead of the inlines that call them. libGTASA's DWARF has them in the class
     // (Pool.h:80, 81, 93, 97), and New, Delete, Init, Empty, SetNotFreeAt and the rest after it (197-424), so nothing
     // in the original calls an inline defined further down. Below their callers, cl 13 would compile each caller, and
-    // every function using one (a pooled class's operator new or delete), at the end of the unit (#3750)
+    // every function using one (a pooled class's operator new or delete), at the end of the unit (#3750). The two
+    // readers come ahead of the two setters, as the DWARF's lines have them: cl 13 writes a class template's members
+    // in their declaration order, and the original's copies have GetIsFree and GetReference ahead of SetIsFree and
+    // SetReference in all 24 pools whose copies of both are in one object (CPool<CBuilding>'s 403f20-403f80)
+public:
+    // the original has mov al, [flags + index]; shr al, 7 in every pool
+    bool GetIsFree(int32 index) { return m_aFlags[index] >> 7; }
+    int32 GetReference(int32 index) { return m_aFlags[index] & 0x7f; }
+protected:
     void SetIsFree(int32 index, bool bIsFree)
     {
         if (bIsFree)
@@ -32,9 +40,6 @@ protected:
         m_aFlags[index] = (m_aFlags[index] & 0x80) | (nReference & 0x7f);
     }
 public:
-    // the original has mov al, [flags + index]; shr al, 7 in every pool
-    bool GetIsFree(int32 index) { return m_aFlags[index] >> 7; }
-    int32 GetReference(int32 index) { return m_aFlags[index] & 0x7f; }
     CPool(const char *pName)
     {
         m_aStorage = NULL;
