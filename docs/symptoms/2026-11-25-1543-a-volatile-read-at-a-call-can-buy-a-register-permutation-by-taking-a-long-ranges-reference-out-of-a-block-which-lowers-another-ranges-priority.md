@@ -35,3 +35,10 @@ result's FALSE moved (367, 643, 1415). The goto (#4089) and the unused-local pad
 gone, and the volatile is the issue's last tagged part.
 
 **Issues:** #2726 proved blocked, with the mechanism (the tag comment was wrong and #4138 rewrote it).
+
+**Update (rgc, #4210, 2026-11-26):** the volatile is gone and #2726 is closed. The three depth tests read
+`_RwD3D9CurrentRasterTarget->depth` instead of `raster->depth` (main's d3d9raster.c:1309-1354), which moves those reads'
+cost from raster's range to the global's and takes raster from 41 to 33, below the counter's 36. The block hooks that
+split the 9 points by block, and the copy-propagation rules behind it, are in
+[11-27-0130](2026-11-27-0130-cl-13-charges-a-read-to-the-variable-it-names-after-copy-propagation-so-reading-a-global-instead-of-its-fresh-local-copy-lowers-the-locals-colour-priority-with-the-same-code.md).
+"Proved blocked" above was right only for the forms tried then. The cite d3d9raster.c:1413 is out of date.
