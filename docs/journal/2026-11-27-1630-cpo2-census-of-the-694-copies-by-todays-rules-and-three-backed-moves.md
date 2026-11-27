@@ -11,8 +11,9 @@ what no rule explains, fix the biggest unclaimed causes with backed changes, and
   one unit outside streaming.obj, whose 30 follow its stubs.
 - **Landed (three moves, same bytes):** copies out of order **694 → 689**, own functions 18 = 18, LINK 7 image
   **378,894 → 378,636** bytes differ (compact) and 375,387 → 374,851 (patched).
-  - Rebased on 87a1aff91 (with stb2's #4264): **684 → 679**, own 18 = 18, LINK 7 image 378,739 → **378,481**
-    (compact) and 375,232 → 374,696 (patched), `.bss` order the same in all 473 objects.
+  - On 87a1aff91 (with stb2's #4264): 684 → 679, image 378,739 → 378,481 / 375,232 → 374,696.
+  - **With main 37fee43c1 merged in (inc's #4265, zsrv's hld #4266): 648 → 643**, own 18 = 18, LINK 7 image
+    309,691 → **309,433** (compact) and 306,276 → 305,740 (patched), `.bss` order the same in all 473 objects.
   - **script.cpp: CMissionCleanup's constructor at libGTASA's place**, ahead of Init (script.cpp:370 and :379 in the
     DWARF, and Android's order). It calls Init, which is then defined after it, so it waits a pass and comes out at
     4652b0 as the original's does, after the copies DoFadeScrewUpCheck's pass gives. script 45 → 43. The other three
@@ -83,6 +84,6 @@ what no rule explains, fix the biggest unclaimed causes with backed changes, and
    Camera.cpp, Stats.cpp and PedGroup.cpp) needs a backed payment in those units.
 4. **streaming.obj** (38 + 30): its whole head region follows four stubs, two of them precompiled. It waits on 1.
 
-Gates (on 87a1aff91 + this): build.py `matches` (original 23343eaae1b8ec10, patched as config), try-func --all 0
+Gates (on 37fee43c1 + this): build.py `matches` (original 23343eaae1b8ec10, patched as config), try-func --all 0
 failed, `--nonmatching --link-only` built, check-relocation 0 bytes with no pointer, `link7.py --nonmatching --check` 0,
 gen-ide --check 0, check-build-tools 0 problems.
