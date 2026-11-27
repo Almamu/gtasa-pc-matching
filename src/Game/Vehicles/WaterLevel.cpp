@@ -2478,22 +2478,6 @@ void CWaterLevel::SplitWaterRectangleAlongXLine(Int32 SplitX, Int32 MinX, Int32 
                          P4);
 }
 
-inline void CWaterLevel::RenderAndEmptyRenderBuffer()
-{
-    if (TempBufferVerticesStored)
-    {
-        LittleTest();
-        if (RwIm3DTransform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rwIM3D_VERTEXUV))
-        {
-            RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
-            RwIm3DEnd();
-        }
-    }
-
-    TempBufferVerticesStored = 0;
-    TempBufferIndicesStored = 0;
-}
-
 // nothing calls this copy (6ed6d0): RenderWaterRectangle and RenderHighDetailWaterRectangle have its body in place,
 // with CRenPar::Interpolate called out of line there. Defined after them, as Android has it, cl inlines it there before
 // compiling it (cost78=0), and leaves the Interpolates inside it as calls; defined before them, its cost with the
@@ -2635,8 +2619,126 @@ void CWaterLevel::RenderTransparentWater()
 }
 
 
+// The order of the copies at the loop's end (vec2dDirA first) keeps vec2dDirA's floats off the x87 stack (dl2); the
+// width argument RenderWakeSegment ignores is the DWARF's never-set fTimeWidthMult, which shares fWaveZ's slot
+// (idalayout). bRenderSegment is reset at the top of the loop body: set between vec2dDirB.y's store and the length
+// sum (Android's place), it keeps the store and the reload apart, and cl writes `fstp; fld` where the original has `fst`.
+void CWaterLevel::RenderBoatWakes()
+{
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texWaterwakeRaster);
+
+    CVector2D vec2dDirA, vec2dDirB;
+    CVector2D vec2dA, vec2dB, vec2dC, vec2dD;
+
+    CBoat::FillBoatList();
+
+    CBoat *pBoat;
+    float fWakeWidthA, fWakeWidthB;
+    float fWakeAlphaA, fWakeAlphaB;
+    float fBoatWidth;
+    float fTimeWidthMult;
+    float fWaveZ = -0.03f;
+    float fDirnLengthTemp;
+    bool bRenderSegment;
+
+    int16 LoopBoats = 0;
+    while (LoopBoats < 4 && (pBoat = CBoat::apFrameWakeGeneratingBoats[LoopBoats]) != NULL)
+    {
+        {
+            vec2dDirA = CVector2D(pBoat->GetMatrix().GetForward());
+
+            fBoatWidth = pBoat->GetColModel().GetBoundBoxMax().x * 0.65f;
+            // 460 is the Skimmer's model index
+            if (pBoat->GetModelIndex() == MODEL_SKIMMER)
+            {
+                fBoatWidth *= 0.4f;
+            }
+
+            float widthMult = pBoat->m_fWakeBoatSpeed[0] * 0.04f + 0.5f;
+            fWakeWidthA = (CBoat::WAKE_LIFETIME - pBoat->m_fWakePtCounters[0]) * (widthMult / CBoat::WAKE_LIFETIME) *
+                          fBoatWidth;
+            fWakeWidthA += fBoatWidth;
+            fWakeAlphaA = pBoat->m_fWakeBoatSpeed[0] * 0.01f;
+            fWakeAlphaA *= 0.0f;
+
+            float fade = 1.0f;  // unused: libGTASA's DWARF fade (4619, constant 1.0) ahead of camToBoat
+            CVector camToBoat = pBoat->GetPosition() - TheCamera.GetPosition();
+            camToBoat.z = 0.0f;
+            float distToBoat = camToBoat.Magnitude();
+            if (distToBoat > 50.0f)
+            {
+                float fade = (80.0f - distToBoat) / 30.0f;
+                fWakeAlphaA *= fade;
+            }
+
+            for (int16 nWakePoint = 1; nWakePoint < pBoat->m_nNumWakeCoords; nWakePoint++)
+            {
+                bRenderSegment = true;
+                vec2dDirB.x = pBoat->m_vecWakeCoords[nWakePoint - 1].x - pBoat->m_vecWakeCoords[nWakePoint].x;
+                vec2dDirB.y = pBoat->m_vecWakeCoords[nWakePoint - 1].y - pBoat->m_vecWakeCoords[nWakePoint].y;
+
+                if ((fDirnLengthTemp = vec2dDirB.x * vec2dDirB.x + vec2dDirB.y * vec2dDirB.y) > 9.0f)
+                {
+                    fDirnLengthTemp = CMaths::Sqrt(fDirnLengthTemp);
+                    vec2dDirB = vec2dDirB / fDirnLengthTemp;
+                    if (fDirnLengthTemp > 13.0f)
+                        bRenderSegment = false;
+                }
+
+                widthMult = pBoat->m_fWakeBoatSpeed[nWakePoint] * 0.04f + 0.5f;
+                fWakeWidthB = (CBoat::WAKE_LIFETIME - pBoat->m_fWakePtCounters[nWakePoint]) *
+                              (widthMult / CBoat::WAKE_LIFETIME) * fBoatWidth;
+                fWakeWidthB += fBoatWidth;
+
+                vec2dA.x = pBoat->m_vecWakeCoords[nWakePoint - 1].x - fWakeWidthA * vec2dDirA.y;
+                vec2dA.y = pBoat->m_vecWakeCoords[nWakePoint - 1].y + fWakeWidthA * vec2dDirA.x;
+
+                vec2dB.x = pBoat->m_vecWakeCoords[nWakePoint - 1].x + fWakeWidthA * vec2dDirA.y;
+                vec2dB.y = pBoat->m_vecWakeCoords[nWakePoint - 1].y - fWakeWidthA * vec2dDirA.x;
+
+                vec2dC.x = pBoat->m_vecWakeCoords[nWakePoint].x + fWakeWidthB * vec2dDirB.y;
+                vec2dC.y = pBoat->m_vecWakeCoords[nWakePoint].y - fWakeWidthB * vec2dDirB.x;
+
+                vec2dD.x = pBoat->m_vecWakeCoords[nWakePoint].x - fWakeWidthB * vec2dDirB.y;
+                vec2dD.y = pBoat->m_vecWakeCoords[nWakePoint].y + fWakeWidthB * vec2dDirB.x;
+
+                fWakeAlphaB = (1.0f - (float)nWakePoint / pBoat->m_nNumWakeCoords) * 160.0f;
+
+                if (nWakePoint < 3)
+                {
+                    fWakeAlphaB = fWakeAlphaB * nWakePoint / 3.0f;
+                }
+
+                fWakeAlphaB *= pBoat->m_fWakeBoatSpeed[nWakePoint] * 0.01f + 0.15f;
+
+                if (distToBoat > 50.0f)
+                {
+                    float fade = (80.0f - distToBoat) / 30.0f;
+                    fWakeAlphaB *= fade;
+                }
+
+                if (bRenderSegment)
+                {
+                    RenderWakeSegment(vec2dA, vec2dB, vec2dC, vec2dD, fTimeWidthMult, fWakeWidthB, fWakeAlphaA,
+                                      fWakeAlphaB, fWaveZ);
+                }
+
+                vec2dDirA = vec2dDirB;
+                fWakeWidthA = fWakeWidthB;
+                fWakeAlphaA = fWakeAlphaB;
+            }
+        }
+        LoopBoats++;
+    }
+
+    RenderAndEmptyRenderBuffer();
+}
+
 // RenderBoatWakes (6ed9a0) only matches with this body in the file, since cl then knows it never reads fWidthA, so the
-// caller's unset fTimeWidthMult needs no stores (#2173).
+// caller's unset fTimeWidthMult needs no stores (#2173). It's defined after RenderBoatWakes and ahead of
+// RenderAndEmptyRenderBuffer and ChangeWaterConfiguration, as libGTASA has them (4562, 4723, 4984, 5019). It waits on
+// that inline, defined after it, and RenderBoatWakes waits on it, so both come out where the original has them (6ea260,
+// 6ed9a0; #3750).
 // (frame, 2026-11-15) Matched. Each local position is two statements, `fLocalX = (...) / 32.0f; fLocalX -=
 // CMaths::Floor(fLocalX);`, kept on one line as libGTASA has one line per coordinate (4916/4917): the original stores
 // the quotient and the fraction in ONE slot (`fst [s]; call floor; fsubr [s]; fstp [s]`), which is one variable updated.
@@ -2754,119 +2856,21 @@ void CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D 
     }
 }
 
-// The order of the copies at the loop's end (vec2dDirA first) keeps vec2dDirA's floats off the x87 stack (dl2); the
-// width argument RenderWakeSegment ignores is the DWARF's never-set fTimeWidthMult, which shares fWaveZ's slot
-// (idalayout). bRenderSegment is reset at the top of the loop body: set between vec2dDirB.y's store and the length
-// sum (Android's place), it keeps the store and the reload apart, and cl writes `fstp; fld` where the original has `fst`.
-void CWaterLevel::RenderBoatWakes()
+// defined after RenderWakeSegment, as libGTASA has it (4984): see there
+inline void CWaterLevel::RenderAndEmptyRenderBuffer()
 {
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, texWaterwakeRaster);
-
-    CVector2D vec2dDirA, vec2dDirB;
-    CVector2D vec2dA, vec2dB, vec2dC, vec2dD;
-
-    CBoat::FillBoatList();
-
-    CBoat *pBoat;
-    float fWakeWidthA, fWakeWidthB;
-    float fWakeAlphaA, fWakeAlphaB;
-    float fBoatWidth;
-    float fTimeWidthMult;
-    float fWaveZ = -0.03f;
-    float fDirnLengthTemp;
-    bool bRenderSegment;
-
-    int16 LoopBoats = 0;
-    while (LoopBoats < 4 && (pBoat = CBoat::apFrameWakeGeneratingBoats[LoopBoats]) != NULL)
+    if (TempBufferVerticesStored)
     {
+        LittleTest();
+        if (RwIm3DTransform(TempVertexBuffer.m_3d, TempBufferVerticesStored, NULL, rwIM3D_VERTEXUV))
         {
-            vec2dDirA = CVector2D(pBoat->GetMatrix().GetForward());
-
-            fBoatWidth = pBoat->GetColModel().GetBoundBoxMax().x * 0.65f;
-            // 460 is the Skimmer's model index
-            if (pBoat->GetModelIndex() == MODEL_SKIMMER)
-            {
-                fBoatWidth *= 0.4f;
-            }
-
-            float widthMult = pBoat->m_fWakeBoatSpeed[0] * 0.04f + 0.5f;
-            fWakeWidthA = (CBoat::WAKE_LIFETIME - pBoat->m_fWakePtCounters[0]) * (widthMult / CBoat::WAKE_LIFETIME) *
-                          fBoatWidth;
-            fWakeWidthA += fBoatWidth;
-            fWakeAlphaA = pBoat->m_fWakeBoatSpeed[0] * 0.01f;
-            fWakeAlphaA *= 0.0f;
-
-            float fade = 1.0f;  // unused: libGTASA's DWARF fade (4619, constant 1.0) ahead of camToBoat
-            CVector camToBoat = pBoat->GetPosition() - TheCamera.GetPosition();
-            camToBoat.z = 0.0f;
-            float distToBoat = camToBoat.Magnitude();
-            if (distToBoat > 50.0f)
-            {
-                float fade = (80.0f - distToBoat) / 30.0f;
-                fWakeAlphaA *= fade;
-            }
-
-            for (int16 nWakePoint = 1; nWakePoint < pBoat->m_nNumWakeCoords; nWakePoint++)
-            {
-                bRenderSegment = true;
-                vec2dDirB.x = pBoat->m_vecWakeCoords[nWakePoint - 1].x - pBoat->m_vecWakeCoords[nWakePoint].x;
-                vec2dDirB.y = pBoat->m_vecWakeCoords[nWakePoint - 1].y - pBoat->m_vecWakeCoords[nWakePoint].y;
-
-                if ((fDirnLengthTemp = vec2dDirB.x * vec2dDirB.x + vec2dDirB.y * vec2dDirB.y) > 9.0f)
-                {
-                    fDirnLengthTemp = CMaths::Sqrt(fDirnLengthTemp);
-                    vec2dDirB = vec2dDirB / fDirnLengthTemp;
-                    if (fDirnLengthTemp > 13.0f)
-                        bRenderSegment = false;
-                }
-
-                widthMult = pBoat->m_fWakeBoatSpeed[nWakePoint] * 0.04f + 0.5f;
-                fWakeWidthB = (CBoat::WAKE_LIFETIME - pBoat->m_fWakePtCounters[nWakePoint]) *
-                              (widthMult / CBoat::WAKE_LIFETIME) * fBoatWidth;
-                fWakeWidthB += fBoatWidth;
-
-                vec2dA.x = pBoat->m_vecWakeCoords[nWakePoint - 1].x - fWakeWidthA * vec2dDirA.y;
-                vec2dA.y = pBoat->m_vecWakeCoords[nWakePoint - 1].y + fWakeWidthA * vec2dDirA.x;
-
-                vec2dB.x = pBoat->m_vecWakeCoords[nWakePoint - 1].x + fWakeWidthA * vec2dDirA.y;
-                vec2dB.y = pBoat->m_vecWakeCoords[nWakePoint - 1].y - fWakeWidthA * vec2dDirA.x;
-
-                vec2dC.x = pBoat->m_vecWakeCoords[nWakePoint].x + fWakeWidthB * vec2dDirB.y;
-                vec2dC.y = pBoat->m_vecWakeCoords[nWakePoint].y - fWakeWidthB * vec2dDirB.x;
-
-                vec2dD.x = pBoat->m_vecWakeCoords[nWakePoint].x - fWakeWidthB * vec2dDirB.y;
-                vec2dD.y = pBoat->m_vecWakeCoords[nWakePoint].y + fWakeWidthB * vec2dDirB.x;
-
-                fWakeAlphaB = (1.0f - (float)nWakePoint / pBoat->m_nNumWakeCoords) * 160.0f;
-
-                if (nWakePoint < 3)
-                {
-                    fWakeAlphaB = fWakeAlphaB * nWakePoint / 3.0f;
-                }
-
-                fWakeAlphaB *= pBoat->m_fWakeBoatSpeed[nWakePoint] * 0.01f + 0.15f;
-
-                if (distToBoat > 50.0f)
-                {
-                    float fade = (80.0f - distToBoat) / 30.0f;
-                    fWakeAlphaB *= fade;
-                }
-
-                if (bRenderSegment)
-                {
-                    RenderWakeSegment(vec2dA, vec2dB, vec2dC, vec2dD, fTimeWidthMult, fWakeWidthB, fWakeAlphaA,
-                                      fWakeAlphaB, fWaveZ);
-                }
-
-                vec2dDirA = vec2dDirB;
-                fWakeWidthA = fWakeWidthB;
-                fWakeAlphaA = fWakeAlphaB;
-            }
+            RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, TempBufferRenderIndexList, TempBufferIndicesStored);
+            RwIm3DEnd();
         }
-        LoopBoats++;
     }
 
-    RenderAndEmptyRenderBuffer();
+    TempBufferVerticesStored = 0;
+    TempBufferIndicesStored = 0;
 }
 
 void CWaterLevel::ChangeWaterConfiguration(Int32 NewWaterConfig)

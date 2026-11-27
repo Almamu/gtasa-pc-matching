@@ -7239,8 +7239,7 @@ void CCarCtrl::SteerAICarParkPerpendicular(CVehicle *pCar, float *pSteerAngle, f
     }
 }
 
-// Unlike Android's: a clamp, a 2D magnitude of the whole move speed, the reverse gas set to -0.1 and then maybe -0.2,
-// and the steering multiplied by -1
+// Unlike Android's: a clamp, the reverse gas set to -0.1 and then maybe -0.2, and the steering multiplied by -1
 void CCarCtrl::SteerAIBoatWithPhysicsHeadingForTarget(CVehicle *pBoat, float TargetX, float TargetY, float *pSteerAngle,
                                                       float *pGas, float *pBrake)
 {
@@ -7281,11 +7280,12 @@ void CCarCtrl::SteerAIBoatWithPhysicsHeadingForTarget(CVehicle *pBoat, float Tar
     if (AngleDiff > 0.5f)
         AngleDiff = 0.5f;
 
+    // the whole move speed with z cleared, and Magnitude, which libGTASA inlines here (9920; Android builds the vector
+    // from x, y and 0, which gives other bytes). Magnitude2D gives the same bytes, but then this comes out a pass early:
+    // the original waits on CVector::Magnitude's late copy, as this form does (#3750)
     SpeedVector = pBoat->GetMoveSpeed();
-
-    // RV (#3296): libGTASA inlines Magnitude here (9920, Android's text), but PC's speed is the 2D one:
-    // Magnitude gives other bytes (428be0 differs) (mth, 2026-11-21)
-    Speed = SpeedVector.Magnitude2D() * 60.0f;
+    SpeedVector.z = 0.0f;
+    Speed = SpeedVector.Magnitude() * 60.0f;
 
     SpeedDiff = pBoat->AutoPilot.CruiseSpeed - Speed;
 
@@ -7315,7 +7315,6 @@ void CCarCtrl::SteerAIBoatWithPhysicsHeadingForTarget(CVehicle *pBoat, float Tar
     *pSteerAngle = AngleDiff;
 }
 
-// Unlike Android's: a 2D magnitude of the whole move speed
 void CCarCtrl::SteerAIBoatWithPhysicsAttackingPlayer(CVehicle *pVehicle, float *pSteerAngle, float *pGas, float *pBrake,
                                                      bool *pHandBrake)
 {
@@ -7353,11 +7352,11 @@ void CCarCtrl::SteerAIBoatWithPhysicsAttackingPlayer(CVehicle *pVehicle, float *
     while (AngleDiff > PI)
         AngleDiff -= TWOPI;
 
+    // the whole move speed with z cleared, and Magnitude, which libGTASA inlines here (10013; Android builds the vector
+    // from x, y and 0, which gives other bytes)
     SpeedVector = pVehicle->GetMoveSpeed();
-
-    // RV (#3296): libGTASA inlines Magnitude here (10013, Android's text), but PC's speed is the 2D one:
-    // Magnitude gives other bytes (428de0 differs) (mth, 2026-11-21)
-    Speed = SpeedVector.Magnitude2D() * 60.0f;
+    SpeedVector.z = 0.0f;
+    Speed = SpeedVector.Magnitude() * 60.0f;
 
     SpeedDiff = pVehicle->AutoPilot.CruiseSpeed - Speed;
 
@@ -7394,7 +7393,6 @@ void CCarCtrl::SteerAIBoatWithPhysicsAttackingPlayer(CVehicle *pVehicle, float *
     }
 }
 
-// Unlike Android's: a 2D magnitude of the whole move speed
 void CCarCtrl::SteerAIBoatWithPhysicsCirclingPlayer(CVehicle *pVehicle, float *pSteerAngle, float *pGas, float *pBrake,
                                                     bool *pHandBrake)
 {
@@ -7442,11 +7440,12 @@ void CCarCtrl::SteerAIBoatWithPhysicsCirclingPlayer(CVehicle *pVehicle, float *p
     while (AngleDiff > PI)
         AngleDiff -= TWOPI;
 
+    // the whole move speed with z cleared, and Magnitude, which libGTASA inlines here (10120; Android builds the vector
+    // from x, y and 0, which gives other bytes). Magnitude2D gives the same bytes, but then this comes out a pass early:
+    // the original waits on CVector::Magnitude's late copy, as this form does (#3750)
     SpeedVector = pVehicle->GetMoveSpeed();
-
-    // RV (#3296): libGTASA inlines Magnitude here (10120, Android's text), but PC's speed is the 2D one:
-    // Magnitude gives other bytes (429090 differs) (mth, 2026-11-21)
-    Speed = SpeedVector.Magnitude2D() * 60.0f;
+    SpeedVector.z = 0.0f;
+    Speed = SpeedVector.Magnitude() * 60.0f;
 
     SpeedDiff = pVehicle->AutoPilot.CruiseSpeed - Speed;
 

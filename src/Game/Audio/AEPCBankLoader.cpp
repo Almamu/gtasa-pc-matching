@@ -498,8 +498,16 @@ void CAEBankLoader::UpdateVirtualChannels(tVirtualChannelSettings *pSettings, In
                                 1);
                         }
 
-                        // FAKEMATCH (#2740): a dead store, overwritten below with no call between, that keeps the
-                        // doubled offset in LoopStartOffset's own register (`add edi, edi`).
+                        // A stand-in for code the PC binary proves was there and neither binary's text recovers (was
+                        // FAKEMATCH #2740), on class K's footing (#3296, 2026-11-20: a dead store the PC binary proves,
+                        // in PC-only code). The original doubles the offset in LoopStartOffset's own register (`add
+                        // edi, edi; push edi`), so the doubled value was LoopStartOffset's def, read again after the
+                        // call: with nothing reading it, `*= 2` is a scratch temporary, `lea edx, [edi + edi]`, whose
+                        // pick also turns the pSoundLengths/pLoopTimes reloads' edx and ecx round
+                        // (docs/symptoms/2026-11-16-0048-*). Nothing in the binary reads it there, so that later
+                        // reference left no code; this store, overwritten below with no call between, stands in for it
+                        // (dbg, 2026-11-26: without it the 72 differing bytes are only the lea, those reloads and the
+                        // branch displacements the lea's extra byte moves, from +38)
                         pLoopTimes[VirtualChannel] = LoopStartOffset;
                         pSoundLengths[VirtualChannel] = SoundLength;
                         pLoopTimes[VirtualChannel] = LoopStartTime;

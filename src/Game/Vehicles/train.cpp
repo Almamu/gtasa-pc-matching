@@ -804,23 +804,21 @@ CTrain *CTrain::FindCarriage(CTrain *pEngine, UInt8 CarriageNumber)
 // compiler scores the call weighted=49 against inlT=74 and cl inlines it (and the frame grows by 4); the while gives 84.
 // The weight follows the branches ahead of the call before they're folded: an `if (true)` round it gives 67. SearchFreq
 // set ahead of CamFromTrackToCreateTrain and pTrain ahead of bAllFarAway give the original's scheduling there.
-// FAKEMATCH (#2101): a count pad spread over the body. TimeNow, PreviousTime, bNear, PoolSize, CamToTrain,
-// pPlayerVehicle, fTrackZLimit, the two RandomDirections, the two NodeCoors, the SF arm's TrackCoors, bTooFar,
-// bCloseEnough, bLoaded, DistToNode, DistToLSStation, the two RandomSpeeds and fNewSpeed (20) are there to be counted:
-// with 20 to 24 locals more than the bare text, the SF track's search loop keeps the y difference on the x87 stack as
-// the original does (fewer square it first and pop it; ld4, 2026-11-26: 19 is off at +76d). libGTASA's DWARF has none of them, and some aren't
-// what a person would write (PoolSize only to copy into i; TimeNow and PreviousTime each used in one of the two timer
-// tests). They replaced 20 unused locals in #4067 (pad2); the tag is back after aud44's audit, 2026-11-24.
+// Each track-node lookup that builds a CVector goes through a CTrainNode pointer, and Dist, pTrain and pCarriages are
+// each one variable reused by the later loops (libGTASA's DWARF declares Dist in the station and train blocks, the
+// second pTrain and the second pCarriages in blocks of their own, and its text indexes pTrackNodes in place). In that
+// form the SF track's search loop keeps the y difference on the x87 stack as the original does (c13, 2026-11-26: the
+// pointers take 26 early C2 temporaries of the repeated indexing out, and the reused variables are four locals fewer).
+// The node lookup after CreateMissionTrain is written out: a pointer taken before the call isn't reloaded after it.
+// This replaced 20 one-use locals (#2101: #4067's payment of an unused-local pad, ruled a pad by aud44 on 2026-11-24).
 void CTrain::DoTrainGenerationAndRemoval()
 {
     float CamFromTrackToCreateTrain, Dist;
     Int32 SearchFreq;
     static bool bPlayerNearStation;
 
-    UInt32 TimeNow = CTimer::GetTimeInMilliseconds();
-    if (TimeNow / 3000 != CTimer::GetPreviousTimeInMilliseconds() / 3000)
+    if (CTimer::GetTimeInMilliseconds() / 3000 != CTimer::GetPreviousTimeInMilliseconds() / 3000)
     {
-        float Dist;
         bPlayerNearStation = false;
         // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
         // libGTASA's DWARF has S (2709) in a block of its own, as Android's
@@ -831,8 +829,7 @@ void CTrain::DoTrainGenerationAndRemoval()
         while (S < 6)
         {
             Dist = (aStationCoors[S] - FindPlayerCoors()).Magnitude2D();
-            bool bNear = Dist < 60.0f;
-            if (bNear)
+            if (Dist < 60.0f)
                 bPlayerNearStation = true;
             S++;
         }
@@ -849,8 +846,7 @@ void CTrain::DoTrainGenerationAndRemoval()
         CamFromTrackToCreateTrain = 70.0f;
     }
 
-    UInt32 PreviousTime = CTimer::GetPreviousTimeInMilliseconds();
-    if (CTimer::GetTimeInMilliseconds() / SearchFreq == PreviousTime / SearchFreq)
+    if (CTimer::GetTimeInMilliseconds() / SearchFreq == CTimer::GetPreviousTimeInMilliseconds() / SearchFreq)
         return;
     else
     {
@@ -858,8 +854,7 @@ void CTrain::DoTrainGenerationAndRemoval()
         bool bTrainPresent = false;
         CVehiclePool &VehPool = CPools::GetVehiclePool();
         CVehicle *pVehicle;
-        int32 PoolSize = VehPool.GetSize();
-        int32 i = PoolSize;
+        int32 i = VehPool.GetSize();
         while (i--)
         {
             pVehicle = VehPool.GetSlot(i);
@@ -871,15 +866,13 @@ void CTrain::DoTrainGenerationAndRemoval()
                 bAllFarAway = true;
                 for (; pTrain; pTrain = pTrain->pLinkedToBackward)
                 {
-                    CVector CamToTrain = TheCamera.GetPosition() - pTrain->GetPosition();
-                    float Dist = CamToTrain.Magnitude2D();
-                    CVehicle *pPlayerVehicle = FindPlayerVehicle();
-                    if (pTrain == pPlayerVehicle || Dist < 220.0f)
+                    Dist = (TheCamera.GetPosition() - pTrain->GetPosition()).Magnitude2D();
+                    if (pTrain == FindPlayerVehicle() || Dist < 220.0f)
                         bAllFarAway = false;
                 }
                 if (bAllFarAway)
                 {
-                    CTrain *pTrain = (CTrain *)pVehicle;
+                    pTrain = (CTrain *)pVehicle;
                     while (pTrain)
                     {
                         CTrain *pNextWagon = pTrain->pLinkedToBackward;
@@ -905,22 +898,21 @@ void CTrain::DoTrainGenerationAndRemoval()
                 {
                     GenTrain_Track = TTYPE_MAIN;
                     GenTrain_GenerationNode = CGeneral::GetRandomNumber() % NumTrackNodes[GenTrain_Track];
-                    CVector TrackCoors(pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsX(),
-                                       pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsY(),
-                                       pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsZ());
+                    CTrainNode *pNode = &pTrackNodes[GenTrain_Track][GenTrain_GenerationNode];
+                    CVector TrackCoors(pNode->GetCoorsX(),
+                                       pNode->GetCoorsY(),
+                                       pNode->GetCoorsZ());
                     Dist = (TrackCoors - Center).Magnitude2D();
                     if (Dist < CamFromTrackToCreateTrain)
                     {
                         // not where the train would appear out of a tunnel in view: the track's node in a tunnel while the
                         // player is outside any (and not well below the track)
-                        float fTrackZLimit = TrackCoors.z + 6.0f;
-                        if ((FindPlayerCoors().z < fTrackZLimit) ||
+                        if ((FindPlayerCoors().z < TrackCoors.z + 6.0f) ||
                             (CCullZones::FindTunnelAttributesForCoors(FindPlayerCoors()) &
                              (ATTRZONE_TUNNEL | ATTRZONE_TUNNELTRANSITION)) ||
                             !(CCullZones::FindTunnelAttributesForCoors(TrackCoors) & ATTRZONE_TUNNEL))
                         {
-                            Int32 RandomDirection = CGeneral::GetRandomNumber();
-                            GenTrain_Direction = RandomDirection & 1;
+                            GenTrain_Direction = CGeneral::GetRandomNumber() & 1;
                             Int32 PreviousNode;
                             while (Dist < 170.0f)
                             {
@@ -936,10 +928,12 @@ void CTrain::DoTrainGenerationAndRemoval()
                                     GenTrain_GenerationNode++;
                                     GenTrain_GenerationNode = GenTrain_GenerationNode % NumTrackNodes[GenTrain_Track];
                                 }
-                                CVector NodeCoors(pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsX(),
-                                                  pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsY(),
-                                                  pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsZ());
-                                Dist = (NodeCoors - Center).Magnitude2D();
+                                CTrainNode *pNode = &pTrackNodes[GenTrain_Track][GenTrain_GenerationNode];
+                                Dist = (CVector(pNode->GetCoorsX(),
+                                                pNode->GetCoorsY(),
+                                                pNode->GetCoorsZ()) -
+                                        Center)
+                                           .Magnitude2D();
                             }
                             GenTrain_Status = TGEN_TRAINPENDING;
                             static Int32 DeterministicTrainConfig;
@@ -947,8 +941,7 @@ void CTrain::DoTrainGenerationAndRemoval()
                             DeterministicTrainConfig = DeterministicTrainConfig % 8;
                             GenTrain_TrainConfig = DeterministicTrainConfig;
 
-                            bool bTooFar = Dist > 220.0f;
-                            if (bTooFar)
+                            if (Dist > 220.0f)
                             {
                                 GenTrain_GenerationNode = PreviousNode;
                             }
@@ -960,14 +953,15 @@ void CTrain::DoTrainGenerationAndRemoval()
                 {
                     GenTrain_Track = TTYPE_SF;
                     GenTrain_GenerationNode = CGeneral::GetRandomNumber() % NumTrackNodes[GenTrain_Track];
-                    CVector TrackCoors(pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsX(),
-                                       pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsY(),
-                                       pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsZ());
-                    Dist = (TrackCoors - Center).Magnitude2D();
+                    CTrainNode *pNode = &pTrackNodes[GenTrain_Track][GenTrain_GenerationNode];
+                    Dist = (CVector(pNode->GetCoorsX(),
+                                    pNode->GetCoorsY(),
+                                    pNode->GetCoorsZ()) -
+                            Center)
+                               .Magnitude2D();
                     if (Dist < CamFromTrackToCreateTrain)
                     {
-                        Int32 RandomDirection = CGeneral::GetRandomNumber();
-                        GenTrain_Direction = RandomDirection & 1;
+                        GenTrain_Direction = CGeneral::GetRandomNumber() & 1;
                         while (Dist < 170.0f)
                         {
                             if (GenTrain_Direction)
@@ -981,13 +975,14 @@ void CTrain::DoTrainGenerationAndRemoval()
                                 GenTrain_GenerationNode++;
                                 GenTrain_GenerationNode = GenTrain_GenerationNode % NumTrackNodes[GenTrain_Track];
                             }
-                            CVector NodeCoors(pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsX(),
-                                              pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsY(),
-                                              pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsZ());
-                            Dist = (NodeCoors - Center).Magnitude2D();
+                            CTrainNode *pNode = &pTrackNodes[GenTrain_Track][GenTrain_GenerationNode];
+                            Dist = (CVector(pNode->GetCoorsX(),
+                                            pNode->GetCoorsY(),
+                                            pNode->GetCoorsZ()) -
+                                    Center)
+                                       .Magnitude2D();
                         }
-                        bool bCloseEnough = Dist < 220.0f;
-                        if (bCloseEnough)
+                        if (Dist < 220.0f)
                         {
                             GenTrain_Status = TGEN_TRAINPENDING;
                             // libGTASA's 2862 is one statement (the store at 30, `+` at 59, `%` at 89, the rand
@@ -1006,8 +1001,7 @@ void CTrain::DoTrainGenerationAndRemoval()
             bool bAllInMem = true;
             while (*pCarriages)
             {
-                bool bLoaded = CStreaming::HasModelLoaded(*pCarriages);
-                if (!bLoaded)
+                if (!CStreaming::HasModelLoaded(*pCarriages))
                 {
                     CStreaming::RequestModel(*pCarriages, STRFLAG_FORCE_LOAD);
                     bAllInMem = false;
@@ -1017,12 +1011,12 @@ void CTrain::DoTrainGenerationAndRemoval()
             if (bAllInMem)
             {
                 CVector Center = TheCamera.GetPosition();
-                float DistToNode = (CVector(pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsX(),
-                                            pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsY(),
-                                            pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsZ()) -
-                                    Center)
-                                       .Magnitude2D();
-                if (DistToNode > 60.0f)
+                CTrainNode *pNode = &pTrackNodes[GenTrain_Track][GenTrain_GenerationNode];
+                if ((CVector(pNode->GetCoorsX(),
+                             pNode->GetCoorsY(),
+                             pNode->GetCoorsZ()) -
+                     Center)
+                        .Magnitude2D() > 60.0f)
                 {
                     CTrain *pEngine;
                     CreateMissionTrain(CVector(0.0f, 0.0f, 0.0f), GenTrain_Direction, GenTrain_TrainConfig, &pEngine,
@@ -1030,30 +1024,23 @@ void CTrain::DoTrainGenerationAndRemoval()
                     Int32 NewSpeed;
                     if (GenTrain_Track == TTYPE_MAIN)
                     {
-                        Int32 RandomSpeed = CGeneral::GetRandomNumber() % 30;
-                        NewSpeed = RandomSpeed + 15;
-                        float DistToLSStation =
-                            (CVector(pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsX(),
+                        NewSpeed = CGeneral::GetRandomNumber() % 30 + 15;
+                        if ((CVector(pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsX(),
                                      pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsY(),
                                      pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsZ()) -
                              CVector(2222.0f, -1750.0f, 0.0f))
-                                .Magnitude2D();
-                        if (DistToLSStation < 300.0f)
+                                .Magnitude2D() < 300.0f)
                             NewSpeed /= 2;
                     }
                     else
-                    {
-                        Int32 RandomSpeed = CGeneral::GetRandomNumber() % 7;
-                        NewSpeed = RandomSpeed + 7;
-                    }
+                        NewSpeed = CGeneral::GetRandomNumber() % 7 + 7;
                     float MaxSpeed;
                     pEngine->FindMaximumSpeedToStopAtStations(&MaxSpeed);
-                    float fNewSpeed = (float)NewSpeed;
-                    SetTrainSpeed(pEngine, MIN(fNewSpeed, MaxSpeed));
+                    SetTrainSpeed(pEngine, MIN((float)NewSpeed, MaxSpeed));
                     SetTrainCruiseSpeed(pEngine, NewSpeed);
                 }
 
-                Int32 *pCarriages = &TrainConfigs[GenTrain_TrainConfig][0];
+                pCarriages = &TrainConfigs[GenTrain_TrainConfig][0];
                 while (*pCarriages)
                 {
                     CStreaming::SetModelIsDeletable(*pCarriages);
