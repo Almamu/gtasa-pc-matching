@@ -371,8 +371,15 @@ class CPedStuckChecker
     uint16 m_nStuckCounter;  // 0x0c
     uint16 m_nStuck;  // 0x0e
 public:
-    // its body is PedIntelligence.cpp's, ahead of TestPedStuck, where libGTASA defines it (:71)
-    CPedStuckChecker();
+    // libGTASA defines this in PedIntelligence.cpp (:71, before TestPedStuck), as Android does (:78), as a strong
+    // symbol, and the original's copy is PedIntelligence.obj's 5ff980. The move to the .cpp is blocked by the count: it
+    // takes 2 symbols from every PedIntelligence.h reader, and PedGroup 5f8180 has no downward room after #4288
+    // (2026-11-27). A body in its own header is readable as it is
+    CPedStuckChecker()
+    {
+        m_nStuckCounter = 0;
+        m_nStuck = 0;
+    }
     bool TestPedStuck(CPed *pPed, CEventGroup *pEventGroup);
     uint16 IsPedStuck() { return m_nStuck; }
     void ClearPedStuck()

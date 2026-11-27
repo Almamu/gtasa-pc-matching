@@ -3303,7 +3303,7 @@ void CTaskSimpleCarDrive::FinishAnimCloseDoorRollingCB(CAnimBlendAssociation *pA
 }
 
 // GetPedsBopInfo, IsBopping, StartBopping and UpdateBopping in libGTASA's order (TaskCar.cpp:6849, 6859, 6864, 6914,
-// after FinishAnimCloseDoorRollingCB at :6771; StopBopping :6908 is still in TaskCar.h's class here). The original's
+// after FinishAnimCloseDoorRollingCB at :6771; StopBopping :6908 comes after StartBopping). The original's
 // copies of the inlines come right after FinishAnimCloseDoorRollingCB (63c8b0..63c900), and StartBopping, which inlines
 // UpdateBopping defined after it, waits and comes out among the later bopping functions (642760)
 inline void CTaskSimpleCarDrive::GetPedsBopInfo(CPed *pPed, int32 *startTime, int32 *bopPhase)
