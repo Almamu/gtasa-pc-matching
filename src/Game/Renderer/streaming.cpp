@@ -2510,7 +2510,9 @@ bool CStreaming::RemoveLeastUsedTxds(int32 memory)
             index -= RESOURCE_ID_TXD;
             if (CTxdStore::GetNumRefs(index) == 0)
             {
-                RemoveModel(index + RESOURCE_ID_TXD);
+                // RemoveTxd: the same call, and the original waits on its late copy (40c180), coming out after
+                // RemoveUnusedTxds as this does (#3750)
+                RemoveTxd(index);
                 if (ms_memoryUsed < memory)
                     return true;
             }
