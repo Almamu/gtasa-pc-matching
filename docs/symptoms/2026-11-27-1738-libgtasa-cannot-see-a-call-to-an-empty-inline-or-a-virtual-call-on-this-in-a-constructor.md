@@ -18,3 +18,14 @@ with r15c and diff the whole objects. The qualified call (`CTaskComplexPartnerDe
 tell apart. clang's front end emits a directly called inline at its first use, so its COMDATs come out first in the
 object, where libGTASA's don't. cl 13 treats the unqualified call in a constructor as direct, so on PC it places the copy at
 the header's place. That made `m_taskType = GetTaskType();` the one plain form both binaries accept (#4269, evi).
+
+**Reproduced** (aud114, #3750 7225423274, on Android's TaskPartner.cpp at gtasa-android-matching 5e778eb, three
+versions differing only at its lines 403, 471, 589 and 830, compiled with evi's `acc2.sh` and `acc64.sh`): the constant
+and the unqualified call give byte-identical `.o` files, whole, on both arches (sha256 74f806da… on armv7, bbdc733a…
+on arm64), and so every `.debug_*` section is identical, `.debug_str` and `.debug_abbrev` included. The qualified call
+puts the four GetTaskType COMDATs ahead of CTaskComplexPartner::GetTaskType, where libGTASA has Partner's at 536fb2,
+then Deal::Clone, then Deal's at 53705c and on to Shove's at 537434. The empty-inline probe gives the same line table
+with and without `gH.Init();`. When r15c can't tell two forms apart, the question is PC's, so measure cl 13's side
+too: with the constant, LINK 7 has the four copies after their own classes' constructors (6841c0, 684250, 684300,
+684740, at the vtable anchors) instead of first in TaskPartner.obj (681df0-681e20), TaskPartner.obj leaves the
+original's address (`.text` objects 755 → 754) and `.text` in place drops from 94.58% to 94.35%. Only the call fits PC.
