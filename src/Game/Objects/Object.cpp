@@ -66,6 +66,56 @@ float CObject::fDistToNearestTree = 999999.9f;
 uint16 CObject::nNoTempObjects;
 bool CObject::bAircraftCarrierSamSiteDisabled = true;
 
+// The constructors first, as libGTASA's Object.cpp has them (:87, ahead of operator new :265 and Init :340): they wait
+// for Init, and come out after CPool's New, Delete and IsValidPtr copies, as the original's 5a1d10-5a1df0 do (#3751)
+CObject::CObject()
+{
+    m_pRelatedDummy = NULL;
+    Init();
+
+    ObjectCreatedBy = UNUSED_OBJECT;
+}
+
+CObject::CObject(int32 nModelIndex, bool CreateRWObject)
+{
+    m_pRelatedDummy = NULL;
+    if (CreateRWObject)
+        SetModelIndex(nModelIndex);
+    else
+        SetModelIndexNoCreate(nModelIndex);
+
+    Init();
+}
+
+CObject::CObject(CDummyObject *pDummy)
+{
+    SetModelIndexNoCreate(pDummy->GetModelIndex());
+
+    if (pDummy->m_pRwObject)
+        AttachToRwObject(pDummy->GetRwObject(), true);
+    else
+        SetMatrix(pDummy->GetMatrix());
+
+    pDummy->DetachFromRwObject();
+
+    Init();
+
+    SetIplIndex(pDummy->GetIplIndex());
+    SetAreaCode(pDummy->GetAreaCode());
+    m_nFlags.bRenderDamaged = pDummy->m_nFlags.bRenderDamaged;
+
+    if (m_pRwObject)
+    {
+        RpAtomic *pAtomic;
+        if (RwObjectGetType(m_pRwObject) == rpATOMIC)
+            pAtomic = (RpAtomic *)m_pRwObject;
+        else
+            pAtomic = GetFirstAtomic((RpClump *)m_pRwObject);
+
+        if (!CCustomBuildingRenderer::IsCBPCPipelineAttached(pAtomic))
+            m_nFlags.bLightObject = true;
+    }
+}
 void *CObject::operator new(size_t nSize)
 {
     return CPools::GetObjectPool().New();
@@ -1483,55 +1533,6 @@ bool CObject::CanBeUsedToTakeCoverBehind()
         return true;
 
     return false;
-}
-
-CObject::CObject()
-{
-    m_pRelatedDummy = NULL;
-    Init();
-
-    ObjectCreatedBy = UNUSED_OBJECT;
-}
-
-CObject::CObject(int32 nModelIndex, bool CreateRWObject)
-{
-    m_pRelatedDummy = NULL;
-    if (CreateRWObject)
-        SetModelIndex(nModelIndex);
-    else
-        SetModelIndexNoCreate(nModelIndex);
-
-    Init();
-}
-
-CObject::CObject(CDummyObject *pDummy)
-{
-    SetModelIndexNoCreate(pDummy->GetModelIndex());
-
-    if (pDummy->m_pRwObject)
-        AttachToRwObject(pDummy->GetRwObject(), true);
-    else
-        SetMatrix(pDummy->GetMatrix());
-
-    pDummy->DetachFromRwObject();
-
-    Init();
-
-    SetIplIndex(pDummy->GetIplIndex());
-    SetAreaCode(pDummy->GetAreaCode());
-    m_nFlags.bRenderDamaged = pDummy->m_nFlags.bRenderDamaged;
-
-    if (m_pRwObject)
-    {
-        RpAtomic *pAtomic;
-        if (RwObjectGetType(m_pRwObject) == rpATOMIC)
-            pAtomic = (RpAtomic *)m_pRwObject;
-        else
-            pAtomic = GetFirstAtomic((RpClump *)m_pRwObject);
-
-        if (!CCustomBuildingRenderer::IsCBPCPipelineAttached(pAtomic))
-            m_nFlags.bLightObject = true;
-    }
 }
 
 void CObject::ResetDoorAngle()

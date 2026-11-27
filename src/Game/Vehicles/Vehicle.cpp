@@ -281,21 +281,6 @@ CRideAnimData::~CRideAnimData()
 {
 }
 
-void CVehicle::Shutdown()
-{
-    int32 i;
-    for (i = 0; i < 4; i++)
-    {
-        if (m_aSpecialColModel[i].GetCollisionData())
-            m_aSpecialColModel[i].RemoveCollisionVolumes();
-    }
-}
-
-void *CVehicle::operator new(size_t nSize)
-{
-    return CPools::GetVehiclePool().New();
-}
-
 CVehicle::CVehicle(UInt8 CreatedBy)
     : CPhysical()
 {
@@ -481,6 +466,105 @@ CVehicle::CVehicle(UInt8 CreatedBy)
     SetCollisionLighting(0x48);
 }
 
+// libGTASA's order (its Vehicle.cpp:185, 414, 516, 529): the constructor, the destructor, Shutdown, then operator new.
+// The destructor calls functions defined later, so it waits for them and inlines them as the original does (#22), and
+// it comes out after CPool's New, Delete and IsValidPtr copies, as the original's 6e2b40 does (#3751)
+CVehicle::~CVehicle()
+{
+    UInt16 passenger_loop;
+
+    CReplay::RecordVehicleDeleted(this);
+
+    CarAlarmState = 0;
+
+    CVehicle::DeleteRwObject();
+
+    CRadar::ClearBlipForEntity(BLIPTYPE_CAR, CPools::GetVehiclePool().GetIndex(this));
+
+    if (pDriver)
+    {
+        pDriver->FlagToDestroyWhenNextProcessed();
+    }
+
+    for (passenger_loop = 0; passenger_loop < m_nMaxPassengers; passenger_loop++)
+    {
+        if (pPassengers[passenger_loop])
+        {
+            pPassengers[passenger_loop]->FlagToDestroyWhenNextProcessed();
+        }
+    }
+
+    if (m_pFire)
+    {
+        m_pFire->Extinguish();
+        m_pFire = NULL;
+    }
+
+    CCarCtrl::UpdateCarCount(this, true);
+
+    if (m_nVehicleFlags.bIsAmbulanceOnDuty)
+    {
+        CCarCtrl::NumAmbulancesOnDuty--;
+        m_nVehicleFlags.bIsAmbulanceOnDuty = false;
+    }
+    if (m_nVehicleFlags.bIsFireTruckOnDuty)
+    {
+        CCarCtrl::NumFireTrucksOnDuty--;
+        m_nVehicleFlags.bIsFireTruckOnDuty = false;
+    }
+
+    if (m_nSpecialColModel > -1)
+    {
+        m_aSpecialColVehicle[m_nSpecialColModel] = NULL;
+        m_nSpecialColModel = -1;
+    }
+
+    if (m_fxSysEngOverheat)
+    {
+        g_fxMan.DestroyFxSystem(m_fxSysEngOverheat);
+        m_fxSysEngOverheat = NULL;
+    }
+
+    if (m_fxSysEngFire)
+    {
+        g_fxMan.DestroyFxSystem(m_fxSysEngFire);
+        m_fxSysEngFire = NULL;
+    }
+
+    if (m_fxSysHeliDust)
+    {
+        g_fxMan.DestroyFxSystem(m_fxSysHeliDust);
+        m_fxSysHeliDust = NULL;
+    }
+
+    CustomCarPlate_TextureDestroy();
+
+    Int32 RopeIndex = CRopes::FindRope((uintptr_t)this + 29);
+    if (RopeIndex >= 0)
+    {
+        CRopes::aRopes[RopeIndex].Remove();
+    }
+
+    if (!m_nPhysicalFlags.bRenderScorched && m_nHealth < 250.0f)
+    {
+        CDarkel::RegisterCarBlownUpByPlayer(this, 0);
+    }
+}
+
+void CVehicle::Shutdown()
+{
+    int32 i;
+    for (i = 0; i < 4; i++)
+    {
+        if (m_aSpecialColModel[i].GetCollisionData())
+            m_aSpecialColModel[i].RemoveCollisionVolumes();
+    }
+}
+
+void *CVehicle::operator new(size_t nSize)
+{
+    return CPools::GetVehiclePool().New();
+}
 void *CVehicle::operator new(size_t nSize, int32 index)
 {
     return CPools::GetVehiclePool().New(index);
@@ -7063,89 +7147,6 @@ void CVehicle::FillVehicleWithPeds(bool bBigPeds)
                 }
             }
         }
-    }
-}
-
-// Almamu's (#22, his 09:07 claim): here only so that the destructor below inlines it, as the original does
-CVehicle::~CVehicle()
-{
-    UInt16 passenger_loop;
-
-    CReplay::RecordVehicleDeleted(this);
-
-    CarAlarmState = 0;
-
-    CVehicle::DeleteRwObject();
-
-    CRadar::ClearBlipForEntity(BLIPTYPE_CAR, CPools::GetVehiclePool().GetIndex(this));
-
-    if (pDriver)
-    {
-        pDriver->FlagToDestroyWhenNextProcessed();
-    }
-
-    for (passenger_loop = 0; passenger_loop < m_nMaxPassengers; passenger_loop++)
-    {
-        if (pPassengers[passenger_loop])
-        {
-            pPassengers[passenger_loop]->FlagToDestroyWhenNextProcessed();
-        }
-    }
-
-    if (m_pFire)
-    {
-        m_pFire->Extinguish();
-        m_pFire = NULL;
-    }
-
-    CCarCtrl::UpdateCarCount(this, true);
-
-    if (m_nVehicleFlags.bIsAmbulanceOnDuty)
-    {
-        CCarCtrl::NumAmbulancesOnDuty--;
-        m_nVehicleFlags.bIsAmbulanceOnDuty = false;
-    }
-    if (m_nVehicleFlags.bIsFireTruckOnDuty)
-    {
-        CCarCtrl::NumFireTrucksOnDuty--;
-        m_nVehicleFlags.bIsFireTruckOnDuty = false;
-    }
-
-    if (m_nSpecialColModel > -1)
-    {
-        m_aSpecialColVehicle[m_nSpecialColModel] = NULL;
-        m_nSpecialColModel = -1;
-    }
-
-    if (m_fxSysEngOverheat)
-    {
-        g_fxMan.DestroyFxSystem(m_fxSysEngOverheat);
-        m_fxSysEngOverheat = NULL;
-    }
-
-    if (m_fxSysEngFire)
-    {
-        g_fxMan.DestroyFxSystem(m_fxSysEngFire);
-        m_fxSysEngFire = NULL;
-    }
-
-    if (m_fxSysHeliDust)
-    {
-        g_fxMan.DestroyFxSystem(m_fxSysHeliDust);
-        m_fxSysHeliDust = NULL;
-    }
-
-    CustomCarPlate_TextureDestroy();
-
-    Int32 RopeIndex = CRopes::FindRope((uintptr_t)this + 29);
-    if (RopeIndex >= 0)
-    {
-        CRopes::aRopes[RopeIndex].Remove();
-    }
-
-    if (!m_nPhysicalFlags.bRenderScorched && m_nHealth < 250.0f)
-    {
-        CDarkel::RegisterCarBlownUpByPlayer(this, 0);
     }
 }
 

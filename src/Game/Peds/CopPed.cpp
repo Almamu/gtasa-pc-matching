@@ -98,6 +98,59 @@ CCopPed::CCopPed(eCopType CopType) : CPed(PEDTYPE_COP)
     m_bIAmDriver = false;
 }
 
+// the definitions are in libGTASA's DWARF order (and Android's): the constructor (CopPed.cpp:87), the destructor (275),
+// ProcessControl (302), SetPartner (568), AddCriminalToKill (579), RemoveCriminalToKill (640), ClearCriminalsToKill
+// (651). The destructor's call to ClearCriminalsToKill holds it a pass, which puts `??_G` after ProcessControl, as in
+// the original
+CCopPed::~CCopPed()
+{
+    if (FindPlayerPed())
+        FindPlayerWanted()->RemovePursuitCop(this);
+    if (m_pPartner)
+        CLEAN_UP_REFERENCE(m_pPartner, (CEntity **)&m_pPartner);
+    ClearCriminalsToKill();
+}
+
+void CCopPed::ProcessControl()
+{
+    if (FindPlayerWanted()->GetWantedLevel() &&
+        GetPedIntelligence()->GetPedDecisionMakerType() == CDecisionMakerTypes::DECISION_MAKER_PED_INDOORS)
+        GetPedIntelligence()->SetPedDecisionMakerType(CDecisionMakerTypes::DECISION_MAKER_PED_COP);
+    CPed::ProcessControl();
+    if (GetWasPostponed())
+        return;
+    if (GetPedState() == PED_DEAD)
+        return;
+    GetWeapon()->Update(this);
+    if (GetPedState() == PED_DIE)
+        return;
+    if (GetWeaponLockOnTarget())
+        Say(CONTEXT_GLOBAL_TARGET, 0, 1.0f, false, false, false);
+    // A cop flagged to go when unseen is removed once off screen, or (checked every 32 frames) once something blocks
+    // the camera's line of sight to it
+    if (m_bRemoveIfNonVisible)
+    {
+        bool bRemove = false;
+        if (!GetIsOnScreen())
+            FlagToDestroyWhenNextProcessed();
+        else
+        {
+            if ((CTimer::m_FrameCounter + RandomSeed) % 32 == 17)
+            {
+                CColPoint cColPoint;
+                CEntity *pHitEntity = NULL;
+                CWorld::ProcessLineOfSight(*TheCamera.GetGameCamPosition(), GetPosition() + CVector(0.0f, 0.0f, 0.7f),
+                                           cColPoint, pHitEntity, true, false, false, false, false, false, false,
+                                           false);
+                if (pHitEntity)
+                    bRemove = true;
+            }
+            if (bRemove)
+                FlagToDestroyWhenNextProcessed();
+        }
+    }
+}
+
 void CCopPed::SetPartner(CCopPed *pPed)
 {
     if (m_pPartner)
@@ -183,55 +236,6 @@ void CCopPed::ClearCriminalsToKill()
             m_aCriminalsImAfter[i]->fRemoveRangeMultiplier = 1.0f;
             CLEAR_REFERENCE(m_aCriminalsImAfter[i]);
             m_aCriminalsImAfter[i] = NULL;
-        }
-    }
-}
-
-CCopPed::~CCopPed()
-{
-    if (FindPlayerPed())
-        FindPlayerWanted()->RemovePursuitCop(this);
-    if (m_pPartner)
-        CLEAN_UP_REFERENCE(m_pPartner, (CEntity **)&m_pPartner);
-    ClearCriminalsToKill();
-}
-
-void CCopPed::ProcessControl()
-{
-    if (FindPlayerWanted()->GetWantedLevel() &&
-        GetPedIntelligence()->GetPedDecisionMakerType() == CDecisionMakerTypes::DECISION_MAKER_PED_INDOORS)
-        GetPedIntelligence()->SetPedDecisionMakerType(CDecisionMakerTypes::DECISION_MAKER_PED_COP);
-    CPed::ProcessControl();
-    if (GetWasPostponed())
-        return;
-    if (GetPedState() == PED_DEAD)
-        return;
-    GetWeapon()->Update(this);
-    if (GetPedState() == PED_DIE)
-        return;
-    if (GetWeaponLockOnTarget())
-        Say(CONTEXT_GLOBAL_TARGET, 0, 1.0f, false, false, false);
-    // A cop flagged to go when unseen is removed once off screen, or (checked every 32 frames) once something blocks
-    // the camera's line of sight to it
-    if (m_bRemoveIfNonVisible)
-    {
-        bool bRemove = false;
-        if (!GetIsOnScreen())
-            FlagToDestroyWhenNextProcessed();
-        else
-        {
-            if ((CTimer::m_FrameCounter + RandomSeed) % 32 == 17)
-            {
-                CColPoint cColPoint;
-                CEntity *pHitEntity = NULL;
-                CWorld::ProcessLineOfSight(*TheCamera.GetGameCamPosition(), GetPosition() + CVector(0.0f, 0.0f, 0.7f),
-                                           cColPoint, pHitEntity, true, false, false, false, false, false, false,
-                                           false);
-                if (pHitEntity)
-                    bRemove = true;
-            }
-            if (bRemove)
-                FlagToDestroyWhenNextProcessed();
         }
     }
 }
