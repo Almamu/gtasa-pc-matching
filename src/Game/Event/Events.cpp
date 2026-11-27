@@ -2466,11 +2466,6 @@ bool CEventPotentialWalkIntoObject::AffectsPed(CPed *pPed) const
     return true;
 }
 
-CEventKnockOffBike::CEventKnockOffBike(const CEventKnockOffBike &src)
-{
-    From(src);
-}
-
 bool CEventPotentialWalkIntoObject::TakesPriorityOver(const CEvent &otherEvent) const
 {
     return true;
@@ -2989,6 +2984,11 @@ CEventKnockOffBike::CEventKnockOffBike(CVehicle *pVehicle, const CVector &vecSpe
         REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
     if (m_pDraggingPed)
         REGISTER_REFERENCE(m_pDraggingPed, (CEntity **)&m_pDraggingPed);
+}
+
+CEventKnockOffBike::CEventKnockOffBike(const CEventKnockOffBike &src)
+{
+    From(src);
 }
 
 CEventKnockOffBike &CEventKnockOffBike::operator=(const CEventKnockOffBike &src)

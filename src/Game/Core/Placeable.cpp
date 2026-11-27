@@ -5,10 +5,6 @@
 
 CMatrix gDummyMatrix(1.0f);
 
-CMatrixLinkList gMatrixList;
-
-int32 numMatrices;
-
 void CMatrixLink::Insert(CMatrixLink *pLink)
 {
     pLink->m_pNext = m_pNext;
@@ -121,6 +117,8 @@ int32 CMatrixLinkList::GetNumUsed2()
     }
     return count;
 }
+
+CMatrixLinkList gMatrixList;
 
 void PrintNumMatrices(char *pChar)
 {
@@ -244,6 +242,8 @@ void CSimpleTransform::UpdateMatrix(CMatrix *pMatrix) const
     pMatrix->SetTranslate(m_translate);
     pMatrix->SetRotateZOnly(m_heading);
 }
+
+int32 numMatrices;
 
 CPlaceable::CPlaceable()
 {
