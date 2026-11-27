@@ -173,6 +173,18 @@ char __fastcall GetFirstByte(const char *p)
     return *p;
 }
 
+// libGTASA defines this in osw.cpp (:315, after CJoySticks' constructor), as Android does (:130), and exports it as a
+// strong symbol, so it isn't `inline`. PC's osw.cpp has its own functions around it: the original's code for it (744dd0)
+// comes between GetFirstByte's (744dc0) and OpenSettingsRegistryKey's (744df0), so the body is here, ahead of the
+// constructor
+void CJoySticks::ClearJoyInfo(int JoyNumber)
+{
+    JoyStickNum[JoyNumber].wDeviceID = 0;
+    JoyStickNum[JoyNumber].bJoyAttachedToPort = false;
+    JoyStickNum[JoyNumber].bZAxisPresent = false;
+    JoyStickNum[JoyNumber].bZRotPresent = false;
+}
+
 HKEY OpenSettingsRegistryKey() // real name unknown: named from what it does (PC only) (was sub_744DF0)
 {
     HKEY game = NULL;

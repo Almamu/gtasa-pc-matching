@@ -523,10 +523,8 @@ private:
     void GetPedsBopInfo(CPed *pPed, int32 *startTime, int32 *bopPhase);
     bool8 IsBopping();
     void StartBopping(CPed *pPed);
-    // libGTASA defines this in TaskCar.cpp (:6908), after StartBopping, but the count blocks that move: it takes 2 more
-    // symbols from every TaskCar.h reader, and Camera 51a740 has room for only one (2026-11-26). A body in its own
-    // header is readable as it is
-    void StopBopping() { m_bopStartTime = -1; }
+    // its body is TaskCar.cpp's, after StartBopping, where libGTASA defines it (:6908)
+    void StopBopping();
     void UpdateBopping();
     void ProcessHeadBopping(CPed *pPed, bool8 active, float distSqr);
     void ProcessArmBopping(CPed *pPed, bool8 active, float distSqr);

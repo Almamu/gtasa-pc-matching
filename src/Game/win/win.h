@@ -38,13 +38,8 @@ class CJoySticks
 public:
     JoyStruct JoyStickNum[2];
     CJoySticks();
-    void ClearJoyInfo(int JoyNumber)
-    {
-        JoyStickNum[JoyNumber].wDeviceID = 0;
-        JoyStickNum[JoyNumber].bJoyAttachedToPort = false;
-        JoyStickNum[JoyNumber].bZAxisPresent = false;
-        JoyStickNum[JoyNumber].bZRotPresent = false;
-    }
+    // its body is osw.cpp's, where libGTASA defines it (osw.cpp:315)
+    void ClearJoyInfo(int JoyNumber);
 };
 
 // osw.cpp's
