@@ -84,6 +84,9 @@ private:
 
 public:
     CAEAudioHardware();
+    // libGTASA's DWARF declares it right after the constructor (AEAudioHardware.h:251-252), and Android's has this
+    // body. AEAudioHardwarePC.obj's copy at 4d83a0 comes where this header is parsed, after AETrackLoader.h's copies
+    ~CAEAudioHardware() {}
     Bool8 Initialise();
     void Service();
     void Terminate();

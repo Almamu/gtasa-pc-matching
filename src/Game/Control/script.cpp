@@ -523,6 +523,15 @@ void CMissionCleanup::Process()
     }
 }
 
+// libGTASA's DWARF defines the constructor here, ahead of Init (script.cpp:370 and :379), as Android does. It calls
+// Init, defined after it, so it waits a pass: the original has it at 4652b0, after the copies DoFadeScrewUpCheck's
+// pass gives (CPool<CObject>'s GetAt and GetIndex, CDecisionMaker's, CDecisionMakerTypes' and CStuckCarCheck's
+// constructors)
+CMissionCleanup::CMissionCleanup()
+{
+    Init();
+}
+
 void CMissionCleanup::Init()
 {
     UInt16 loop;
@@ -1580,11 +1589,6 @@ void CMissionCleanup::DoFadeScrewUpCheck()
 
 void nullsub_238()
 {
-}
-
-CMissionCleanup::CMissionCleanup()
-{
-    Init();
 }
 
 // Equivalent: the protection moved this one (the cracked exe starts it with a jmp into .HOODLUM) and rewrote it: the 6-byte `lea
