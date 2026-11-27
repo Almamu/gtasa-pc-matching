@@ -4,6 +4,10 @@
 #include "../Core/dma.h"
 #include "../Renderer/sprite2d.h"
 
+// defined in streaming.cpp: Android's declaration (loadingscreen.h:8), without its extern "C" as PC's symbol is C++'s
+// (?bLoadingScene@@3_NA); a count payment for the audio headers' move out of the precompiled header (#3751, aeh)
+extern bool bLoadingScene;
+
 class CLoadingScreen
 {
     static volatile bool m_bActive;

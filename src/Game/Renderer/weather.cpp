@@ -1,5 +1,6 @@
 #include <new>
 #include "weather.h"
+#include "../Audio/AEWeatherAudioEntity.h"
 
 #include <rwcore.h>
 

@@ -10,8 +10,9 @@
 #include "../Core/General.h"
 #include "../Core/Pools.h"
 #include "../Core/Timer.h"
-#include "../Core/Wanted.h"
 #include "../Event/Events.h"
+// after Events.h, which parses Placeable.h first: see Events.h's include of Object.h (#3751, aeh)
+#include "../Core/Wanted.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/VehicleModelInfo.h"

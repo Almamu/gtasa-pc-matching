@@ -67,7 +67,8 @@ enum
 class CCutsceneMgr
 {
 public:
-    static bool IntroTextIsActiveHack;
+    // Android's and libGTASA's IntroTextIsActiveHack (the DWARF's CutsceneMgr.h:44) is left out: no file defines it and
+    // PC has no data for it (a count payment for the audio headers' move out of the precompiled header, #3751, aeh)
 private:
     static char ms_cutsceneName[8];
     static bool ms_hasFileInfo;
