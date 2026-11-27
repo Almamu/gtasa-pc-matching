@@ -115,14 +115,10 @@ bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, 
                                    Int16 BottomBlue, Int16 alpha);
 
 // PC-only stubs with no name or use in any source (was FAKEMATCH #2912; closed as unimprovable, maintainer 2026-11-19)
-// EmptyMainFunction1, EmptyMainFunction2 and EmptyMainFunction3 are written as free functions with
+// EmptyMainFunction2 and EmptyMainFunction3 are written as free functions with
 // invented names:
 // nothing in the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses
-// put them here.
-void EmptyMainFunction1() // real name unknown: an empty function nothing calls (was sub_53D480)
-{
-}
-
+// put them here. The first, 53d480, is Draw.h's CDraw::InitialiseFog (InitialiseGame's call, #4278)
 void EmptyMainFunction2() // real name unknown: an empty function nothing calls (was sub_53D5D0)
 {
 }
@@ -778,6 +774,10 @@ void InitialiseGame()
     char *MultiPlayerMapDatFiles[8];
 
     version_number = 78;
+
+    // FAKEMATCH (#4278): no source shows where InitialiseFog was called; an empty inline's call leaves only its copy
+    // (53d480), which needs a use somewhere in Main.cpp
+    CDraw::InitialiseFog();
 
     CGame::Initialise("DATA\\GTA.DAT");
 

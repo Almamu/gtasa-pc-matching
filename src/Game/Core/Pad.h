@@ -372,32 +372,6 @@ public:
     Int16 SniperModeMoveLeftRight(CPed *pPed);
     // real name unknown: named from what it does: the stick the ped walks with while aiming, for SniperModeLookUpDown (was sub_540e20)
     Int16 SniperModeMoveUpDown(CPed *pPed);
-    // libGTASA's Pad.h:805 (a declaration outside its CPad entry), ahead of DisableControlsPedCode as entryexits.cpp's
-    // copies are (43e140, 43e150)
-    bool IsDisabled() { return DisablePlayerControls != 0 ? true : false; }
-    // libGTASA inlines EnableControlsCamera from Pad.h:807, among the in-class one-liners of 805-823 (CamControl's calls)
-    void DisableControlsCamera() { DisablePlayerControls |= 0x1; }
-    void EnableControlsCamera() { DisablePlayerControls &= ~0x1; }
-    // libGTASA's DWARF declares these (Pad.h:808-809); no libGTASA unit defines them: a payment (#3499)
-    void DisableControlsCranes();
-    void EnableControlsCranes();
-    void DisableControlsGarages() { DisablePlayerControls |= 0x4; }
-    void EnableControlsGarages() { DisablePlayerControls &= ~0x4; }
-    void DisableControlsPedCode() { DisablePlayerControls |= 0x8; }
-    void EnableControlsPedCode() { DisablePlayerControls &= ~0x8; }
-    // Android's Pad.h:501-502 and libGTASA's DWARF, which no libGTASA unit defines: a payment for
-    // UserTrackSkipButtonJustPressed's inline body (#3751)
-    void DisableControlsFadeOut();
-    void EnableControlsFadeOut();
-    void DisableControlsCutscenes() { DisablePlayerControls |= 0x80; }
-    void EnableControlsCutscenes() { DisablePlayerControls &= ~0x80; }
-    void DisableControlsPhones() { DisablePlayerControls |= 0x40; }
-    void EnableControlsPhones() { DisablePlayerControls &= ~0x40; }
-    // libGTASA declares it here (Pad.h:822, between its in-class neighbours at 816-823); gamelogic.cpp has its copy (441100)
-    void DisableControlsShortCut() { DisablePlayerControls |= 0x100; }
-    void EnableControlsShortCut() { DisablePlayerControls &= ~0x100; }
-    void DisableControlsScript() { DisablePlayerControls |= 0x20; }
-    void EnableControlsScript() { DisablePlayerControls &= ~0x20; }
     bool ShockButtonRJustDown() { return NewState.ShockButtonR && !OldState.ShockButtonR; }
     bool ShockButtonRJustUp();
     bool ChatIndicatedJustUp();
@@ -527,6 +501,35 @@ public:
         return NewMouseControllerState.m_bMsSecondXButton && !OldMouseControllerState.m_bMsSecondXButton;
     }
     RwV2d GetAmountMouseMoved() { return NewMouseControllerState.m_AmountMoved; }
+    // The controls' block, IsDisabled to EnableControlsScript: libGTASA's DWARF declares it after the mouse accessors
+    // above (Pad.h:805-823, after :595-680), and Camera.cpp's copies come in that order in the original:
+    // GetAmountWheelMoved 509870, then DisableControlsCamera 509880 and EnableControlsCamera 509890
+    // libGTASA's Pad.h:805 (a declaration outside its CPad entry), ahead of DisableControlsPedCode as entryexits.cpp's
+    // copies are (43e140, 43e150)
+    bool IsDisabled() { return DisablePlayerControls != 0 ? true : false; }
+    // libGTASA inlines EnableControlsCamera from Pad.h:807, among the in-class one-liners of 805-823 (CamControl's calls)
+    void DisableControlsCamera() { DisablePlayerControls |= 0x1; }
+    void EnableControlsCamera() { DisablePlayerControls &= ~0x1; }
+    // libGTASA's DWARF declares these (Pad.h:808-809); no libGTASA unit defines them: a payment (#3499)
+    void DisableControlsCranes();
+    void EnableControlsCranes();
+    void DisableControlsGarages() { DisablePlayerControls |= 0x4; }
+    void EnableControlsGarages() { DisablePlayerControls &= ~0x4; }
+    void DisableControlsPedCode() { DisablePlayerControls |= 0x8; }
+    void EnableControlsPedCode() { DisablePlayerControls &= ~0x8; }
+    // Android's Pad.h:501-502 and libGTASA's DWARF, which no libGTASA unit defines: a payment for
+    // UserTrackSkipButtonJustPressed's inline body (#3751)
+    void DisableControlsFadeOut();
+    void EnableControlsFadeOut();
+    void DisableControlsCutscenes() { DisablePlayerControls |= 0x80; }
+    void EnableControlsCutscenes() { DisablePlayerControls &= ~0x80; }
+    void DisableControlsPhones() { DisablePlayerControls |= 0x40; }
+    void EnableControlsPhones() { DisablePlayerControls &= ~0x40; }
+    // libGTASA declares it here (Pad.h:822, between its in-class neighbours at 816-823); gamelogic.cpp has its copy (441100)
+    void DisableControlsShortCut() { DisablePlayerControls |= 0x100; }
+    void EnableControlsShortCut() { DisablePlayerControls &= ~0x100; }
+    void DisableControlsScript() { DisablePlayerControls |= 0x20; }
+    void EnableControlsScript() { DisablePlayerControls &= ~0x20; }
 };
 
 extern CPad Pads[];
