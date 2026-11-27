@@ -39,3 +39,14 @@
     ActivateEffectScanner and its group.
   - Every count-fragile reader is inside its window at the -3 this gives: AEPedSpeech -5, AEPoliceScanner,
     carai/carctrl, Camera, Init_overlay, train (-4 +6 apart from -5) and EventHandler -10.
+
+## After merging main f5373deff
+
+All gates were run again and pass. Copies out of order are 939, own functions out of place 18, and the LINK image
+differs by 446,487 / 442,796 bytes.
+
+## Next
+
+- script's GetDebugTimer. Timer.h is in precompiled.h, so its body costs every unit symbols. PedGroup.cpp and
+  Camera.cpp have the least room left.
+- The other stubs (docs/journal 2026-11-27-1331).
