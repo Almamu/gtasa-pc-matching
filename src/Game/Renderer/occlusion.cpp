@@ -103,6 +103,11 @@ bool DoesInfiniteLineTouchScreen(float BaseX, float BaseY, float DeltaX, float D
     return false;
 }
 
+// Android's occlusion.cpp:99 (libGTASA's DWARF :176, external); nothing reads it, here or on Android. It's the first of
+// the original's .bss here (c73c68, 56 bytes), as the precompiled header lays out the last defined first; the 4 bytes
+// ahead of it (c73c64) are the alignment of this file's 8-aligned .bss after mblur.cpp's
+RwIm2DVertex vertexbufferT[2];
+
 void COcclusion::Init()
 {
     NumOccludersOnMap = 0;

@@ -1,4 +1,5 @@
 address,source,symbol,size,fill
+859150,src/Game/Control/conversations.cpp,_GUID_NULL,16,00
 859160,src/Game/Control/conversations.cpp,_GUID_DSCFX_SYSTEM_NS,16,00
 859170,src/Game/Control/conversations.cpp,_GUID_DSCFX_MS_NS,16,00
 859180,src/Game/Control/conversations.cpp,_GUID_DSCFX_CLASS_NS,16,00

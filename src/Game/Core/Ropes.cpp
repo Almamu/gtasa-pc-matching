@@ -94,15 +94,22 @@ bool CRopes::IsCarriedByRope(CPhysical *pPhysical)
     return false;
 }
 
+// The player works a crane's rope only while he controls that crane; the winches always respond. One return of a
+// bool: cl 13 types `||` as int, so without `? true : false` this out-of-line copy returns in eax. Update's inlined
+// copies need this form (rd3, 2026-11-27, #2739): with if/return true/return false the inline gets a return local,
+// and the crane test's local is what numbers Update's DotPr site the original's way (see the note before Update)
 bool CRope::DoControlsApply()
 {
-    if ((RopeType == ROPETYPE_CRANEDOCKS && CRopes::PlayerControlsCrane == CONTROL_DOCKCRANE) ||
-        (RopeType == ROPETYPE_CRANEBUILDINGSITE && CRopes::PlayerControlsCrane == CONTROL_BUILDINGSITECRANE) ||
-        (RopeType == ROPETYPE_CRANELASVEGAS && CRopes::PlayerControlsCrane == CONTROL_LASVEGASCRANE) ||
-        (RopeType == ROPETYPE_CRANEQUARRY && CRopes::PlayerControlsCrane == CONTROL_QUARRYCRANE) ||
-        RopeType == ROPETYPE_WINCHMAGNET || RopeType == ROPETYPE_RCHELI || RopeType == ROPETYPE_WINCHPEOPLEPICKUP)
-        return true;
-    return false;
+    bool bCraneControlled = (RopeType == ROPETYPE_CRANEDOCKS && CRopes::PlayerControlsCrane == CONTROL_DOCKCRANE) ||
+                            (RopeType == ROPETYPE_CRANEBUILDINGSITE &&
+                             CRopes::PlayerControlsCrane == CONTROL_BUILDINGSITECRANE) ||
+                            (RopeType == ROPETYPE_CRANELASVEGAS &&
+                             CRopes::PlayerControlsCrane == CONTROL_LASVEGASCRANE) ||
+                            (RopeType == ROPETYPE_CRANEQUARRY && CRopes::PlayerControlsCrane == CONTROL_QUARRYCRANE);
+    return (bCraneControlled || RopeType == ROPETYPE_WINCHMAGNET || RopeType == ROPETYPE_RCHELI ||
+            RopeType == ROPETYPE_WINCHPEOPLEPICKUP)
+               ? true
+               : false;
 }
 
 Int32 CRopes::FindRope(UInt32 ID)
@@ -457,6 +464,11 @@ Int32 CRopes::RegisterRope(UInt32 ID, UInt32 ArgRopeType, CVector Coors, bool bK
     return false;
 }
 
+// (rd3, 2026-11-27) MATCHES with libGTASA's statements and no probe (closes #2739). DotPr's site needs WeightSpeed's
+// and Diff's split members numbered in other C2 pool slots: 3 to 14 never-freed C2 temporaries more ahead of
+// `WeightSpeed -= RopeBaseSpeed` and no more local symbols. DoControlsApply's crane-test local adds them in its inlined
+// copy in the controls block. A local symbol fewer fixes DotPr too, but moves the ped search's
+// (PickUpCoors - EndOfRopeCoors).x into the previous pool (13 bytes at +110c). The other forms tried are on #2739.
 // (rope557, 2026-11-15) MATCHES. The blend's lea: the scheduler cuts regions at 81 nodes, and the original's second
 // region starts at the Forward.z faddp, which needs 12 more nodes ahead of it: the #615 nodes of bracketed products,
 // which libGTASA's columns confirm. GapZ's slot: the ped path reads RoofCoors.z (RV, was FAKEMATCH #2739).
@@ -541,8 +553,7 @@ void CRope::Update()
     CVector EndOfRopeCoors, EndOfRopeSpeed, EndOfRopeCoorsLittleHigher, ObjUp;
     Int32 i;
 
-    CVector CamToRope = TheCamera.GetPosition() - aCoors[0];
-    float DistToCam = CamToRope.Magnitude2D();
+    float DistToCam = (TheCamera.GetPosition() - aCoors[0]).Magnitude2D();
     if (DistToCam < 200.0f)
     {
         if (!bUpdatedThisFrame && CTimer::GetTimeInMilliseconds() > TimeToBeKeptAliveTill)
@@ -562,20 +573,14 @@ void CRope::Update()
 
         // the rope is 32 points hanging from aCoors[0] (the points up to FixedAtNode don't move): each free point gets
         // a little random sway, its parent's speed blended in and gravity, is pulled back to m_SegmentLength from its
-        // parent, and keeps what it actually moved as its speed. fSwayY, fParentShare, fFallDist and CamToRope (above)
-        // name values the function computes: without them RopeBaseSpeed's y and z get numbers below the 2048 wrap and
-        // `WeightSpeed += RopeBaseSpeed` loads its operands the other way round. They replace FAKEMATCH #2739's eight
-        // dead SetMoveSpeed calls (pad2, 2026-11-24)
+        // parent, and keeps what it actually moved as its speed
         for (Point = FixedAtNode + 1; Point < 32; Point++)
         {
             OldCoors = aCoors[Point];
             aSpeeds[Point].x += ((CGeneral::GetRandomNumber() & 15) - 8) * 0.001f;
-            float fSwayY = ((CGeneral::GetRandomNumber() & 15) - 8) * 0.001f;
-            aSpeeds[Point].y += fSwayY;
-            float fParentShare = 1.0f - DampingFactor;
-            aSpeeds[Point] = aSpeeds[Point - 1] * fParentShare + aSpeeds[Point] * DampingFactor;
-            float fFallDist = CTimer::GetTimeStep() * 0.15f;
-            aCoors[Point].z -= fFallDist;
+            aSpeeds[Point].y += ((CGeneral::GetRandomNumber() & 15) - 8) * 0.001f;
+            aSpeeds[Point] = aSpeeds[Point - 1] * (1.0f - DampingFactor) + aSpeeds[Point] * DampingFactor;
+            aCoors[Point].z -= CTimer::GetTimeStep() * 0.15f;
             if (bSitOnGround)
                 aCoors[Point].z = MAX(aCoors[Point].z, GroundHeight + 0.3f);
             aCoors[Point] = aCoors[Point - 1] + (aCoors[Point] - aCoors[Point - 1]) *
@@ -668,18 +673,9 @@ void CRope::Update()
                     WeightSpeed -= RopeBaseSpeed;
                     CVector Diff = pWeightPhys->GetPosition() - aCoors[0];
                     Diff.Normalise();
-                    // FAKEMATCH (#2739): a probe fixing the order of C2's first references to split members (x is
-                    // numbered at -= and operator-). Best without: 11 bytes at +8b9, 4 at +8dc (#2739 7209562686)
-                    bool bDebug = false;
-                    if (bDebug)
-                        DistToCam = WeightSpeed.y + WeightSpeed.x + Diff.y + WeightSpeed.z + Diff.z;
-                    // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #454).
-                    // Android's DotProduct(Diff, WeightSpeed) written out (its body, Vector.h's
-                    // x, y, z order). The written term and operand order is free here (cl ranks them: y x z, x y z,
-                    // z x y and either operand first all give these bytes, oprt 2026-11-23); the inlined call (either
-                    // argument order) sums the last two terms the other way round (11 bytes at +8b9), and a bracket
-                    // round the first two terms is 11 bytes off too
-                    float DotPr = Diff.x * WeightSpeed.x + Diff.y * WeightSpeed.y + Diff.z * WeightSpeed.z;
+                    // libGTASA's DotPr (692, the inline's v1 is Diff). Update matches with it and no probe since
+                    // DoControlsApply's crane-test local (rd3, #2739)
+                    float DotPr = DotProduct(Diff, WeightSpeed);
                     if (DotPr > 0.0f)
                         WeightSpeed -= DotPr * Diff;
                     WeightSpeed += RopeBaseSpeed;
