@@ -140,6 +140,9 @@ public:
     void FlushCollisionRecords() { m_nNoOfCollisionRecords = 0; }
     void AddCollisionRecord(CEntity *pEntity);
     bool GetHasCollidedWithAnyObject();
+    // ahead of FlushDamagedPieceRecord, where libGTASA has it after (:208, :212): Physical.cpp's copies run
+    // FlushCollisionRecords 5420f0, GetDamageImpulseMagnitude 542100, FlushDamagedPieceRecord 542110
+    float GetDamageImpulseMagnitude() const { return m_fDamageImpulseMagnitude; }
     void FlushDamagedPieceRecord()
     {
         m_nDamagedPieceType = 0;
@@ -150,9 +153,6 @@ public:
     }
     void SetDamagedPieceRecord(float fImpulseMagnitude, CEntity *pEntity, CColPoint &colPoint, float fReverseNormal);
     uint16 GetDamagedPieceType() const { return m_nDamagedPieceType; }
-    // after FlushCollisionRecords, as libGTASA has them (:203, then :211-213) and Physical.cpp's copies do
-    // (FlushCollisionRecords 5420f0, GetDamageImpulseMagnitude 542100)
-    float GetDamageImpulseMagnitude() const { return m_fDamageImpulseMagnitude; }
     CEntity *GetDamageEntity() const { return m_pDamageEntity; }
     void ApplyMoveForce(CVector vecForce);
     // Android's inlines, which cl doesn't inline anywhere (their copies are 4abba0 and 65da70)
