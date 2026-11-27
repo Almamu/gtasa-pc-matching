@@ -2087,6 +2087,9 @@
     <ClInclude Include="..\..\src\Game\Core\ModelIndices.h">
       <Filter>src\Game\Core</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\Game\Core\MovieTool.h">
+      <Filter>src\Game\Core</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\Game\Core\obrstr.h">
       <Filter>src\Game\Core</Filter>
     </ClInclude>

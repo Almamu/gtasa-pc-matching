@@ -5,6 +5,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Vehicle.h"
 #include <string.h>
+#include "MovieTool.h"
 
 CLoadMonitor g_LoadMonitor;
 

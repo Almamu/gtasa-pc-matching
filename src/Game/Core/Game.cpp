@@ -122,6 +122,7 @@
 #include "../Renderer/StencilShadows.h"
 // MessageLoop
 #include "../win/osw.h"
+#include "MovieTool.h"
 
 class CAutomobile;
 class CBoat;

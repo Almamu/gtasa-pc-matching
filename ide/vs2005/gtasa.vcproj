@@ -1293,6 +1293,10 @@
 						>
 					</File>
 					<File
+						RelativePath="..\..\src\Game\Core\MovieTool.h"
+						>
+					</File>
+					<File
 						RelativePath="..\..\src\Game\Core\obrstr.cpp"
 						>
 					</File>

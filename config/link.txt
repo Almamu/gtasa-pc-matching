@@ -24108,13 +24108,13 @@ data/008cc208.asm
 data/008cc278_unk_8cc278.asm
 data/008cc29c_unk_8cc29c.asm
 data/008cc2a4_unk_8cc2a4.asm
-data/008cc312.asm
-data/008cc380_unk_8cc380.asm
+data/008cc318.asm
 data/008ccc78_unk_8ccc78.asm
-data/008ccff3.asm
+data/008ccff8.asm
 data/008cd060_gfLaRiotsLightMult.asm
 data/008cd068_ZN7CKeyGen8keyTableE.asm
 data/008cd468.asm
+data/008cd4d0.asm
 data/008cd4d4_unk_8cd4d4.asm
 data/008cd4f4_MI_TRAFFICLIGHTS.asm
 data/008cd782_ZN4CPad24bSniperAimWithRightStickE.asm

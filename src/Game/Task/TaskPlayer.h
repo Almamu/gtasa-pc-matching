@@ -104,7 +104,7 @@ public:
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_SWIM; }  // vtable 4
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent);  // vtable 6
     virtual bool ProcessPed(CPed *pPed);  // vtable 7
-    float GetStopTimer() const;
+    // not declared: a GetStopTimer, which PC has nothing of (#2746, mvt)
     void SetStopTimer(float fTime) { m_fStopTimer = fTime; }
     float AddToStopTimer(float fTime) { return m_fStopTimer += fTime; }
     void SetTargetPos(CVector &vecTarget) { m_vecTargetPos = vecTarget; }

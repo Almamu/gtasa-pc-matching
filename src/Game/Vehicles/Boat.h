@@ -67,9 +67,8 @@ public:
     void SetupModelNodes();
     void DisplayHandlingData();
     void ModifyHandlingValue(const bool &bPlus);
-    // libGTASA's DWARF declares these (Boat.h:140, :147); no libGTASA unit defines them
-    void NextHandlingField();
-    void PrevHandlingField();
+    // not declared: libGTASA's NextHandlingField and PrevHandlingField (its Boat.h:140, :147), which PC has nothing of
+    // (#2746, mvt)
     void DebugCode();
     void PruneWakeTrail();
     void AddWakePoint(CVector pos);

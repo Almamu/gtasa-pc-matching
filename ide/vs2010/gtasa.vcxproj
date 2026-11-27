@@ -685,6 +685,7 @@
     <ClInclude Include="..\..\src\Game\Core\Main.h" />
     <ClInclude Include="..\..\src\Game\Core\ModelIds.h" />
     <ClInclude Include="..\..\src\Game\Core\ModelIndices.h" />
+    <ClInclude Include="..\..\src\Game\Core\MovieTool.h" />
     <ClInclude Include="..\..\src\Game\Core\obrstr.h" />
     <ClInclude Include="..\..\src\Game\Core\Pad.h" />
     <ClInclude Include="..\..\src\Game\Core\Physical.h" />

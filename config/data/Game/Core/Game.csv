@@ -6,4 +6,5 @@ address,source,symbol,size,fill
 863aac,src/Game/Core/Game.cpp,??_C@_07CCBFKCNP@FES_LOC?$AA@,8,00
 863ab4,src/Game/Core/Game.cpp,??_C@_07MEOFJNKL@FELD_WR?$AA@,8,00
 8a49f4,src/Game/Core/Game.cpp,_$S2,24,00
+8ccff8,src/Game/Core/Game.cpp,_gapszMovieToolCommands,104,00
 b728e4,src/Game/Core/Game.cpp,_gNumMemMoved,92,00

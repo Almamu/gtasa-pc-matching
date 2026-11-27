@@ -82,14 +82,8 @@ public:
     static void ScriptHeatHazeFXSwitch(bool n);
     static void ScriptDarknessFilterSwitch(bool n, Int32 alpha);
     static void ScriptCCTVSwitch(bool n);
-    // libGTASA's DWARF declares this (PostEffects.h:385); no libGTASA unit defines it: a payment (#3499)
-    static bool ShouldSeamRemoverBeUsed();
-    // libGTASA's DWARF declares this (PostEffects.h:386); no libGTASA unit defines it: a payment (#3499)
-    static void SeamRemoverBegin();
-    // libGTASA's DWARF declares this (PostEffects.h:387); no libGTASA unit defines it: a payment (#3499)
-    static void SeamRemoverEnd();
-    // libGTASA's DWARF declares this (PostEffects.h:389); no libGTASA unit defines it: a payment (#3499)
-    static void ResetRwRenderState();
+    // not declared: libGTASA's ShouldSeamRemoverBeUsed, SeamRemoverBegin, SeamRemoverEnd and ResetRwRenderState
+    // (its PostEffects.h:385-389), which PC has nothing of (#2746, mvt)
     static void Render();
     static void ColourFilter(RwRGBA col1, RwRGBA col2);
     static void NightVision(RwRGBA colour);
