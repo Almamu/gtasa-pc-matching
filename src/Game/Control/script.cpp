@@ -176,14 +176,9 @@ uint8 CTheScripts::m_nMenuIndex = 0xff;
 Int32 ScriptParams[32];
 
 // PC-only stubs with no name or use in any source (was FAKEMATCH #2904; closed as unimprovable, maintainer 2026-11-19)
-// ScriptReturnZero, nullsub_236, nullsub_237 and nullsub_238 are written as free functions with
-// invented and placeholder names: nothing in the exe refers to any of them, so their class, names and parameters are unknown, and
+// nullsub_236, nullsub_237 and nullsub_238 are written as free functions with placeholder names (the fourth, 4633d0,
+// is Timer.h's CTimer::GetDebugTimer, the copy CTheScripts::Process's use gives, #3751): nothing in the exe refers to any of them, so their class, names and parameters are unknown, and
 // only their addresses put them here.
-int ScriptReturnZero() // real name unknown: named from what it does; nothing calls it (was sub_4633D0)
-{
-    return 0;
-}
-
 void nullsub_236()
 {
 }
@@ -3996,6 +3991,12 @@ void CTheScripts::Process()
     // AllowMissionReplay here (Android's text), which PC doesn't have (rvn, 2026-11-21)
     LocalVariablesForCurrentMission[32] += TimeStep;
     LocalVariablesForCurrentMission[33] += TimeStep;
+
+    // libGTASA's DWARF keeps this `Timer` (script.cpp:3823) with no location, a value computed and dropped, and
+    // GetDebugTimer (Timer.h:96) is the CTimer inline that has no code anywhere: its copy is 4633d0, right after
+    // GetTimeElapsedInMillisecondsNonClipped's (a no-location local backs a header inline's use: maintainer,
+    // 2026-11-27). Where in the function it was isn't known; the copy is all it leaves (#3751, pch7)
+    Timer = CTimer::GetDebugTimer();
 
     pCurrent = pActiveScripts;
 
