@@ -38,3 +38,8 @@ lived in that header's precompiled text.
 
 **Issues:** #3258 stays open: its placement half is now backed (pch2, #3258's comment), its names half has no
 evidence either way.
+
+**Update (rtx, 2026-11-26):** there is no recursion check to skip. A precompiled partner in RequestModel's call cycle
+is held to the unit's end and compiled after RequestModel, so it is inlined at cost 0, while a callee compiled first
+is scored on its cost: see
+[11-27-0447](2026-11-27-0447-cl-13-scores-an-already-compiled-callee-on-its-cost-and-always-inlines-one-not-yet-compiled-so-in-a-call-cycle-compile-order-decides-requesttxds-call.md).

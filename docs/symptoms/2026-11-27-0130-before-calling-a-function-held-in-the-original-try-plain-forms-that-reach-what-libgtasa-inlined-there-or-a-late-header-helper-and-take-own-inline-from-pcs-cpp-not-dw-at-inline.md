@@ -52,3 +52,8 @@ backed by PC's own copy at 6e7680, as game units build without /Ob2.
   question for template members (perhaps the original's PCH instantiated CPool's).
 - AEWeather's AddAudioEvent, TaskAnims' `~CTaskComplexPlayHandSignalAnim`, replay's five and fxSystem's
   `~FxSystem_c` stay as they were, with hlb's checks on #3750 (7207252353).
+
+**Update (w7, 2026-11-27):** WorkOutPolicePresence isn't a counterexample. In libGTASA's definition order it is in the
+original's second pass, held by CPool's templates and Magnitude as ours is, and the original's CPool<CPed,CCopPed>
+copies are in streaming.cpp's unit-end batch, so its PCH instantiated nothing: see
+[11-27-0447](2026-11-27-0447-libgtasas-definition-order-gives-wanteds-whole-emission-run-pass-by-pass-the-originals-cpool-templates-are-in-streamings-unit-end-batch-and-one-function-stays-unexplained.md).

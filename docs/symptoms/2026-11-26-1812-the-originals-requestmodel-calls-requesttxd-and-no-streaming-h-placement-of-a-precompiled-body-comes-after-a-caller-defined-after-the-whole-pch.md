@@ -32,3 +32,9 @@ The maintainer may also rule the form accepted and close #4199.
 
 Kit: zsrv's scratch `~/.cache/gtasa-pc/fm/mbo/kit` (xref.py, the E8/E9 and absolute-dword scan; objord.py; mv.py) and
 `fm/mbo/trials/` (c2-afterclass.patch, e5-noninline-before-empty1.patch).
+
+**Update (rtx, 2026-11-26):** the inliner condition is compile order. A callee already compiled is scored on its cost
+(RequestTxd: early 14, a call), one not yet compiled is always inlined, and in RequestModel's call cycle the first
+precompiled partner it references is held and inlined. The original's copies say both RequestTxd and
+RequestAnimations were compiled before RequestModel, as own text: see
+[11-27-0447](2026-11-27-0447-cl-13-scores-an-already-compiled-callee-on-its-cost-and-always-inlines-one-not-yet-compiled-so-in-a-call-cycle-compile-order-decides-requesttxds-call.md).

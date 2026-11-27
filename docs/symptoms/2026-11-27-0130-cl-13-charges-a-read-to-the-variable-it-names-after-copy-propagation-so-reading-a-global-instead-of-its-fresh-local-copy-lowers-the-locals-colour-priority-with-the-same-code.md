@@ -59,3 +59,8 @@ walk as a `do` inside the arm 0 (the same two stores, so the same tag), `dst = G
 
 **Lead:** on other cl 13 register-permutation tags, where a local copied from a global looks too high, read the
 global directly at the uses ahead of the first kill.
+
+**Update (rgx, 2026-11-27):** a local copy of a global is propagated away only when every use of it is in its own
+block. One used again outside its block survives the early fold, and cl 13 then rewrites a walk's entry test onto it,
+as it does for a parameter: see
+[11-27-0447](2026-11-27-0447-cl-13-rewrites-a-loops-entry-test-onto-a-copys-source-only-when-the-source-is-a-parameter-an-inlined-helpers-parameter-or-a-global-copy-used-again-outside-its-block.md).
