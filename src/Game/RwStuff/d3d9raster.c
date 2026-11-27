@@ -1209,16 +1209,16 @@ _rwD3D9RasterRenderScaled(void *rasterIn, void *rectIn, RwInt32 flags __RWUNUSED
     return rwD3D9RasterRenderGeneric((RwRaster *)rasterIn, (const RwRect *)rectIn, TRUE, TRUE);
 }
 
-/* Matched with one invented part, tagged FAKEMATCH (#2726): no text, rows or DWARF exist for the PC D3D9 driver, so
-   only 1.0's bytes stand behind it. The normal/texture case's locked work sits in the lock's success block, so its
-   `if (result) return TRUE;` branches to the zbuffer case's TRUE exit as the original does (rwv, 2026-11-24: with the
-   early `return FALSE` on a failed lock, cl folds the same test into a setne; that took a goto). Two plain statements that were tagged too, minDistance and index set
-   after the parent walk and raster read again after the palette search, are accepted as the original's under class
-   P1 (maintainer 2026-11-20 on #3296): PC-only plain C, and every other form measured differs (rtg, 2026-11-20:
-   both at their declarations or before the walk, 1105 bytes; without the re-read, 87 sequence lines). The original keeps the target in ebp from the lock to the unlock and
-   reloads it from the global once, after the palette search; a local with its own range (weight 2 per reference) is
-   coloured through the 32/16 loops where the global's own constant-like range (weight -4) is deferred and cut at the
-   inner loops' pressure kills. */
+/* No text, rows or DWARF exist for the PC D3D9 driver, so only 1.0's bytes stand behind this. The normal/texture case's
+   locked work sits in the lock's success block, so its `if (result) return TRUE;` branches to the zbuffer case's TRUE
+   exit as the original does (rwv, 2026-11-24: with the early `return FALSE` on a failed lock, cl folds the same test
+   into a setne; that took a goto). Two plain statements that were tagged too, minDistance and index set after the
+   parent walk and raster read again after the palette search, are accepted as the original's under class P1 (maintainer
+   2026-11-20 on #3296): PC-only plain C, and every other form measured differs (rtg, 2026-11-20: both at their
+   declarations or before the walk, 1105 bytes; without the re-read, 87 sequence lines). The original keeps the target
+   in ebp from the lock to the unlock and reloads it from the global once, after the palette search; a local with its
+   own range (weight 2 per reference) is coloured through the 32/16 loops where the global's own constant-like range
+   (weight -4) is deferred and cut at the inner loops' pressure kills. */
 static RwBool
 D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
 {
@@ -1311,7 +1311,13 @@ D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
         {
             raster = _RwD3D9CurrentRasterTarget;
 
-            if (raster->depth == 32)
+            /* The depth is read through the global, as the code above reads the target, and the fills go through
+               raster. The bytes need it: cl 13 charges a read to the range it names (same code, as raster is loaded
+               from the global with nothing in between). Through the global, raster's colour priority is 33, below the
+               8-bit row counter's 36, so the counter takes edi and raster ebp, as in 1.0. Through raster, the tests
+               lift raster to 41: it takes edi, and a zero is held in ebx from the case start, 353 bytes off (rgc,
+               2026-11-26; this replaced a volatile read of pixels at the unlock, was FAKEMATCH #2726) */
+            if (_RwD3D9CurrentRasterTarget->depth == 32)
             {
                 RwInt32 x, y;
 
@@ -1328,7 +1334,7 @@ D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
 
                 result = TRUE;
             }
-            else if (raster->depth == 16)
+            else if (_RwD3D9CurrentRasterTarget->depth == 16)
             {
                 RwInt32 x, y;
 
@@ -1345,7 +1351,7 @@ D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
 
                 result = TRUE;
             }
-            else if (raster->depth == 8)
+            else if (_RwD3D9CurrentRasterTarget->depth == 8)
             {
                 RwRaster *topRaster;
                 const RwRGBA *palette;
@@ -1410,12 +1416,7 @@ D3D9RasterClearGeneric(const RwRect *rect, RwInt32 packedColor)
                 result = TRUE;
             }
 
-            /* FAKEMATCH (#2726): the volatile read is for the registers, not for pixels (each row's re-read of pixels is
-               plain aliasing, as &pixels went to the lock). It ends pixels' register range before the unlock, which
-               drops raster's colour priority from 41 to 32, below the 8-bit row counter's 35: the counter takes edi
-               first, raster gets ebp, and result's zero is the `xor edi, edi` before the lock, as in 1.0. Plain, raster
-               takes edi and a zero held in ebx from the case start (`cmp eax, ebx` at the pool test): 353 bytes off */
-            _rwD3D9RasterUnlock((*(RwUInt8 *volatile *)&pixels), raster, rwRASTERLOCKWRITE);
+            _rwD3D9RasterUnlock(pixels, raster, rwRASTERLOCKWRITE);
         }
 
         if (result)
