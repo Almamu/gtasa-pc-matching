@@ -822,6 +822,14 @@ public:
     int GetStaticCounter() const { return m_iStaticCounter; }
     CEventScanner *GetEventScanner() { return &m_eventScanner; }
     float GetSenseRange() const { return MAX(m_fHearingRange, m_fSeeingRange); }
+    // libGTASA's DWARF has it in the class ahead of these two (PedIntelligence.h:1452-1454), and AddTaskSecondaryAttack's
+    // and AddTaskSecondaryPartialAnim's bodies after the class (:1592, :1624), as script10.cpp's copies are (46a400,
+    // 46a420, 46a440)
+    void SetInformRespectedFriends(const float f, const int N)
+    {
+        m_fMaxInformFriendDistance = f;
+        m_iMaxNumFriendsToInform = N;
+    }
     int GetMaxNumRespectedFriendsToInform() const { return m_iMaxNumFriendsToInform; }
     float GetMaxInformRespectedFriendDistance() const { return m_fMaxInformFriendDistance; }
     void SetFollowNodeThresholdDistance(const float f) { m_fFollowNodeThresholdDistance = f; }
@@ -843,6 +851,9 @@ public:
     int GetMaxNumVehiclesInRange() const { return CEntityScanner::MAX_NUM_ENTITIES; }
     void SetPedDecisionMakerType(const int iType);
     int GetPedDecisionMakerType() const { return m_iDecisionMakerType; }
+    // libGTASA's DWARF has it after GetPedDecisionMakerType, in the class (PedIntelligence.h:1312, :1317), so its body
+    // comes ahead of IncrementAngerAtPlayer's (:1420), as carctrl.cpp's copies are (421040, 421050)
+    CTaskManager &GetTaskManager() { return m_taskManager; }
     void AddTaskDefault(CTask *pTask, const bool bForce) { m_taskManager.SetTask(pTask, TASK_PRIORITY_DEFAULT, bForce); }
     void ClearTaskEventResponse() { m_taskManager.ClearTaskEventResponse(); }
     void AddTaskSecondarySay(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_SAY); }
@@ -949,7 +960,6 @@ public:
     int GetMoveStateFromGoToTask() const;
     CVehicle *IsInACarOrEnteringOne();
     class CTaskSimpleUseGun *GetTaskUseGun() const;
-    CTaskManager &GetTaskManager() { return m_taskManager; }
     CTask *FindTaskActiveByType(const int iType) const { return m_taskManager.FindActiveTaskByType(iType); }
     CTaskSimpleSwim *GetTaskSwim() const;
     void SetTaskDuckSecondary(uint16 nTime);
@@ -978,11 +988,6 @@ public:
     void SetSeeingRange(const float fRange);
     bool IsInHearingRange(const CVector &vTarget) const;
     bool IsInSeeingRange(const CVector &vTarget) const;
-    void SetInformRespectedFriends(const float f, const int N)
-    {
-        m_fMaxInformFriendDistance = f;
-        m_iMaxNumFriendsToInform = N;
-    }
     bool FindRespectedFriendInInformRange();
     class CTaskSimpleThrowProjectile *GetTaskThrow() const;
     bool GetUsingParachute() const;

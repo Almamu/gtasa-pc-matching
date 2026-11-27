@@ -63,23 +63,14 @@ public:
     virtual CDamageAtomicModelInfo *AsDamageAtomicModelInfoPtr() { return NULL; }
     virtual CLodAtomicModelInfo *AsLodAtomicModelInfoPtr() { return NULL; }
     virtual uint8 GetModelType() = 0;
-    void SetModelName(const char *pName) { m_hashKey = CKeyGen::GetUppercaseKey(pName); }
     uint32 GetHashKey() { return m_hashKey; }
     // libGTASA's DWARF declares this (BaseModelInfo.h:87); no libGTASA unit defines it
     const char *GetModelName();
     float GetLodDistance() { return m_lodDistance * TheCamera.LODDistMultiplier; }
     float GetLodDistanceUnscaled() { return m_lodDistance; }
     void SetLodDistance(float dist) { m_lodDistance = dist; }
-    bool IsVisibleFromDistance(float dist) { return m_lodDistance * TheCamera.LODDistMultiplier > dist; }
     void SetAlpha(uint8 alpha) { m_alpha = alpha; }
     uint8 GetAlpha() { return m_alpha; }
-    void IncreaseAlpha()
-    {
-        if (m_alpha < 239)
-            m_alpha += 16;
-        else
-            m_alpha = 255;
-    }
     // libGTASA's DWARF declares this (BaseModelInfo.h:100); no libGTASA unit defines it
     uint16 GetFlags();
     uint32 GetHasBeenPreRendered() { return m_flags & MI_HAS_BEEN_PRERENDERED; }
@@ -182,4 +173,18 @@ public:
     virtual void SetAnimFile(const char *pName) {}
     virtual void ConvertAnimFileIndex() {}
     virtual int32 GetAnimFileIndex() { return -1; }
+    // libGTASA's DWARF declares these three among the members above (BaseModelInfo.h:82, :94, :98) and defines their
+    // bodies after the class (:189, :204, :213). Here at the class's end, their copies come after the other in-class
+    // bodies' as the original's do: Entity.cpp's IncreaseAlpha 532900 after GetIsBackFaceCulled 5328f0,
+    // AtomicModelInfo.cpp's IsVisibleFromDistance 4c4310 after SetHasBeenPreRendered 4c42f0, and streaming.cpp's
+    // SetModelName 406e30 after GetRwObject 406e20
+    void SetModelName(const char *pName) { m_hashKey = CKeyGen::GetUppercaseKey(pName); }
+    bool IsVisibleFromDistance(float dist) { return m_lodDistance * TheCamera.LODDistMultiplier > dist; }
+    void IncreaseAlpha()
+    {
+        if (m_alpha < 239)
+            m_alpha += 16;
+        else
+            m_alpha = 255;
+    }
 };

@@ -39,11 +39,6 @@ public:
     Int16 iHelperPoint2X;
     Int16 iHelperPoint2Y;
     UInt8 Type;
-    CSetPiece()
-    {
-        Type = SP_NONE;
-        LastActivationTime = 0;
-    }
     void SetActivationAreaMin(CVector2D NewVal)
     {
         iActivationAreaMinX = NewVal.x * 4.0f;
@@ -90,6 +85,14 @@ public:
     CVector2D GetGenerationCoors2() { return CVector2D(GetGenerationCoors2X(), GetGenerationCoors2Y()); }
     CVector2D GetHelperPoint1() { return CVector2D(GetHelperPoint1X(), GetHelperPoint1Y()); }
     CVector2D GetHelperPoint2() { return CVector2D(GetHelperPoint2X(), GetHelperPoint2Y()); }
+    // after the getters, as libGTASA's rows for the static initialiser's inlined copy have it (setpieces.h:71, between
+    // the DWARF's GetHelperPoint2 :69 and Update :73) and Android's setpieces.h does: setpieces.cpp's copy comes after
+    // GetHelperPoint2Y's in the original (4993c0)
+    CSetPiece()
+    {
+        Type = SP_NONE;
+        LastActivationTime = 0;
+    }
     void Update();
     CAutomobile *TryToGenerateCopCar(CVector2D Coors, CVector2D DirectionPoint);
     CCopPed *TryToGenerateCopPed(CVector2D Coors);
