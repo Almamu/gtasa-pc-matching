@@ -5,12 +5,16 @@
 #include "../Core/dma.h"
 #include "../Animation/AnimManager.h"
 #include "../Core/Timer.h"
+// ahead of Wanted.h, as the audio headers aren't precompiled (precompiled.h): carai.cpp then parses Placeable.h before
+// Wanted.h's AEPoliceScannerAudioEntity.h brings in the audio headers' bodies, so CPlaceable::GetPosition's IL stays
+// ahead of matrix.h's precompiled GetTranslate and holds its callers, as the original's carai.obj has EntitiesGoHeadOn,
+// the GetCarToGoToCoors* and GetCarToParkAtCoors after MellowOutChaseSpeedBoat (#3751, aeh)
+#include "../Objects/Object.h"
 #include "../Core/Wanted.h"
 #include "../Core/player.h"
 #include "../Peds/PedType.h"
 #include "../Task/TaskTypes.h"
 #include "../Maths/Vector.h"
-#include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
 #include "../Task/Task.h"

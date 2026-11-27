@@ -23,6 +23,13 @@
 // CStreaming::RequestCollisionModels 410340 and streaming.cpp's CModelInfo::GetBoundingBox 4082f0 ahead of
 // CTxdStore::IsValidSlot 408300, as the original's. All of AnimManager.h there, or CompressedFloat.h with Quaternion.h,
 // puts Streaming.h's inlines past Gangs.cpp's own IL, and ChooseGangPedModel then waits for CStreaming::HasModelLoaded.
+// The audio headers aren't in it (weather.h declares CAEWeatherAudioEntity instead of including its header): in all 10
+// objects with AESoundManager.h's copies, the original has them ahead of every own record, so each unit parsed them
+// itself (docs/symptoms/2026-11-27-1923-*, #3751 uil, aeh). AEWeatherAudioEntity.h's 32 symbols, which the units
+// that read the other audio headers lose, are paid by Pool.h's bodies at libGTASA's DWARF places (+29),
+// loadingscreen.h's bLoadingScene (+1) and CutsceneMgr.h's IntroTextIsActiveHack left out (-2). That leaves the units
+// 4 below their old numbers, where all 19 count-fragile functions match, and PlayLoadedDialogue (4e6f60), whose keys
+// are in AESoundManager.h and so now come after the whole precompiled header, needs to be
 #ifdef __cplusplus
 #include "Game/Core/Timer.h"
 #include "Game/Core/Clock.h"
