@@ -315,11 +315,11 @@ bool CreateTxdImageForVideoCard()
     CDirectory *pDirectory = new CDirectory(5000);
     CDirectory::DirectoryInfo dirInfo;
 
-    // A stand-in on class K's footing (#3296, 2026-11-20: dead code the PC binary proves was there, where mobile compiled
-    // it out), as pathfind.cpp's CheckGrid is (#4211). libGTASA has no rows between the directory (506) and the return
-    // (612), and its DWARF keeps filename, i, pZero and dirInfo unused, so clang compiled the image's writing out, and
-    // PC keeps only the two allocations. But the original's copy (7315a0) comes out last, after DealWithTxdWriteError,
-    // which nothing in the exe calls, so cl saw a call to it here (with no body this comes out first, ahead of
+    // FAKEMATCH (#4216): a guessed dead block that only holds the function in cl's emission order, as CheckGrid's does
+    // (the bytes are the same without it). libGTASA has no rows between the directory (506) and the return (612), and
+    // its DWARF keeps filename, i, pZero and dirInfo unused, so clang compiled the image's writing out, and PC keeps
+    // only the two allocations. But the original's copy (7315a0) comes out last, after DealWithTxdWriteError, which
+    // nothing in the exe calls, so cl saw a call to it here (with no body this comes out first, ahead of
     // ConvertingTexturesScreen). The loop and the `if (0)` are guesses at the text and at what removed it
     if (0)
     {

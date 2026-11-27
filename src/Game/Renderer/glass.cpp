@@ -290,11 +290,11 @@ void CGlass::Update()
         }
     }
 
-    // A stand-in on class K's footing (#3296, 2026-11-20: dead code the PC binary proves was there, where mobile compiled
-    // it out), as pathfind.cpp's CheckGrid is (#4211). libGTASA has no rows between the update's call (148) and the
-    // closing brace (164). The original's copy (71b0d0) comes out in cl's second pass, after FindWindowSectorList, so
-    // this body used a header inline the unit's late batch holds: CPlaceable::GetPosition does (with no body it comes
-    // out in the first pass, ahead of WindowRespondsToSoftCollision). The pane drawing and the `if (0)` are guesses
+    // FAKEMATCH (#4216): a guessed dead block that only holds the function in cl's emission order, as CheckGrid's does
+    // (the bytes are the same without it). libGTASA has no rows between the update's call (148) and the closing brace
+    // (164). The original's copy (71b0d0) comes out in cl's second pass, after FindWindowSectorList, so this body used
+    // a header inline the unit's late batch holds: CPlaceable::GetPosition does (with no body it comes out in the first
+    // pass, ahead of WindowRespondsToSoftCollision). The pane drawing and the `if (0)` are guesses
     if (0)
     {
         for (C = 0; C < 45; C++)

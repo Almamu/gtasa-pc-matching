@@ -2292,9 +2292,9 @@ void CPathFind::Shutdown()
         }
     }
 
-    // A stand-in on class K's footing (#3296, 2026-11-20: dead code the PC binary proves was there, where mobile compiled
-    // it out), as CheckGrid's is. libGTASA has no rows between the removal (5981) and the closing brace (5992). The
-    // original's copy (450950) comes out in cl's second pass, between the second FindNodeCoorsForScript and
+    // FAKEMATCH (#4216): a guessed dead block that only holds the function in cl's emission order, as CheckGrid's does
+    // (the bytes are the same without it). libGTASA has no rows between the removal (5981) and the closing brace
+    // (5992). The original's copy (450950) comes out in cl's second pass, between the second FindNodeCoorsForScript and
     // TakeWidthIntoAccountForWandering, so this body used a header inline the unit's late batch holds:
     // CPathNode::GetCoors does (with no body it comes out in the first pass). The node drawing and the `if (0)` are
     // guesses
