@@ -367,6 +367,9 @@ public:
     Int16 SniperModeMoveLeftRight(CPed *pPed);
     // real name unknown: named from what it does: the stick the ped walks with while aiming, for SniperModeLookUpDown (was sub_540e20)
     Int16 SniperModeMoveUpDown(CPed *pPed);
+    // libGTASA's Pad.h:805 (a declaration outside its CPad entry), ahead of DisableControlsPedCode as entryexits.cpp's
+    // copies are (43e140, 43e150)
+    bool IsDisabled() { return DisablePlayerControls != 0 ? true : false; }
     // libGTASA inlines EnableControlsCamera from Pad.h:807, among the in-class one-liners of 805-823 (CamControl's calls)
     void DisableControlsCamera() { DisablePlayerControls |= 0x1; }
     void EnableControlsCamera() { DisablePlayerControls &= ~0x1; }
@@ -375,7 +378,6 @@ public:
     void EnableControlsCranes();
     void DisableControlsGarages() { DisablePlayerControls |= 0x4; }
     void EnableControlsGarages() { DisablePlayerControls &= ~0x4; }
-    bool IsDisabled() { return DisablePlayerControls != 0 ? true : false; }
     void DisableControlsPedCode() { DisablePlayerControls |= 0x8; }
     void EnableControlsPedCode() { DisablePlayerControls &= ~0x8; }
     // Android's Pad.h:501-502 and libGTASA's DWARF, which no libGTASA unit defines: a payment for

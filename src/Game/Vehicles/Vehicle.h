@@ -477,7 +477,6 @@ public:
     void InitWinch(Int32 ArgWinchType);
     void ReleasePickedUpEntityWithWinch();
     CPhysical *QueryPickedUpEntityWithWinch();
-    CVehicle *GetVehicleTowedByThisOne() { return m_pVehicleBeingTowed; }
     CEntity *GetPlaneWeaponFiringStatus(bool &bFireGun, eOrdnanceType &iFireOrdnance);
     void SelectPlaneWeapon(bool bFireGun, eOrdnanceType iFireOrdnance);
     void DoPlaneGunFireFX(class CWeapon *weapon, CVector &gunOffset, CVector &wsFirePos, int fxIndex);
@@ -607,6 +606,8 @@ public:
     Bool8 IsLawEnforcementVehicle() const;
     bool ShufflePassengersToMakeSpace();
     void SetCanBeDamaged(bool DamageFlag) { m_nVehicleFlags.bCanBeDamaged = DamageFlag; }
+    // after SetCanBeDamaged, as libGTASA has it (:651, :727) and script10.cpp's copies are (46a310, 46a330)
+    CVehicle *GetVehicleTowedByThisOne() { return m_pVehicleBeingTowed; }
     void ExtinguishCarFire();
     static bool s_bPlaneGunsEjectShellCasings;
     bool8 DoTailLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRight, bool8 forcedOff, uint32 nLightFlags,
