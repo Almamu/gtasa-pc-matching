@@ -52,10 +52,13 @@
 #include "../RwStuff/handy.h"
 #include <rphanim.h>
 
-// The original's .bss (c0b030-c0b03c): m_pPedDecisionTypes first, which PedIntelligence.h's inline
-// GetDecisionMakerTypes touches first, then the two with a zero initialiser in definition order, Android's (its
-// PedIntelligence.cpp:1013 and 2398). Android defines them with no initialiser: class K, a zero initialiser the
-// original's .bss layout requires (maintainer, 2026-11-20 on #3296)
+// The original's .bss (c0afe0-c0b03c): CDecisionMakerTypes' m_types, ScriptReferenceIndex and m_bIsActive (defined
+// below, at Android's PedIntelligence.cpp:1690-1692), then m_pPedDecisionTypes, then the two with a zero initialiser in
+// definition order, Android's (its PedIntelligence.cpp:1013 and 2398). Under /Yu the plain ones come out in the reverse
+// of their first touch, which is the same order by these definitions or by PedIntelligence.h's inlines
+// (GetDecisionMakerTypes m_pPedDecisionTypes, then the constructor m_bIsActive, ScriptReferenceIndex and m_types).
+// Android defines the two with no initialiser: class K, a zero initialiser the original's .bss layout requires
+// (maintainer, 2026-11-20 on #3296)
 float CPedAcquaintanceScanner::ms_fThresholdDotProduct = 0.0f;
 uint32 CEventScanner::m_sDeadPedWalkingTimer = 0;
 CDecisionMakerTypes *CDecisionMakerTypes::m_pPedDecisionTypes;
@@ -1803,6 +1806,11 @@ void CDecisionSimple::MakeDecision(const int iTaskTypeToSeek, int16 &iTaskType, 
         }
     }
 }
+
+// Android's place for them (its PedIntelligence.cpp:1690-1692); the .bss order is in the note after the includes
+bool CDecisionMakerTypes::m_bIsActive[MAX_NUM_DECISION_MAKER_TYPES];
+UInt16 CDecisionMakerTypes::ScriptReferenceIndex[MAX_NUM_DECISION_MAKER_TYPES];
+uint8 CDecisionMakerTypes::m_types[MAX_NUM_DECISION_MAKER_TYPES];
 
 void CDecisionMakerTypes::LoadEventIndices()
 {

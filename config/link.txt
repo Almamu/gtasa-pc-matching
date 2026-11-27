@@ -24438,7 +24438,6 @@ bss/00c09844_unk_c09844.asm
 bss/00c09894_pNastyClump.asm
 bss/00c098d0_ZN10CPedGroups20ScriptReferenceIndexE.asm
 bss/00c0afe0_ZN19CDecisionMakerTypes7m_typesE.asm
-bss/00c0b030_ZN19CDecisionMakerTypes19m_pPedDecisionTypesE.asm
 bss/00c0b1b8_unk_c0b1b8.asm
 bss/00c0bc08_unk_c0bc08.asm
 bss/00c0bc30_unk_c0bc30.asm
@@ -24520,8 +24519,7 @@ bss/00c72fa8_unk_c72fa8.asm
 bss/00c72fb0_GridRefList.asm
 bss/00c73c4c_unk_c73c4c.asm
 bss/00c73c50_ZN6CMBlur19ms_bJustInitialisedE.asm
-bss/00c73c64.asm
-bss/00c73ca0_unk_c73ca0.asm
+bss/00c73c68.asm
 bss/00c799b0_unk_c799b0.asm
 bss/00c7c5a8_unk_c7c5a8.asm
 bss/00c803e8_unk_c803e8.asm
