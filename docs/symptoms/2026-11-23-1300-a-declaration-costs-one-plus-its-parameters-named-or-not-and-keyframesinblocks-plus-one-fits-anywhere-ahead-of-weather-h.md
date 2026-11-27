@@ -1,6 +1,6 @@
 # A declaration's symbols are one plus its parameters, named or not, a redeclaration pays again, and KeyFramesInBlock's +1 fits anywhere ahead of weather.h
 
-Family: counts
+Family: locals
 
 **Symptom:** you're looking for a count payment of exactly +1 (or checking what a header edit costs), and you reach
 for parameter names, forward declarations or a second declaration of something the headers already have.
@@ -30,3 +30,7 @@ payment needn't sit next to AnimBlendSequence.h: any +1 ahead of weather.h in th
 **Try:** a +1 has to be a parameterless declaration (or an extern, an enum constant, a data member) that's new to the
 unit. Renaming or unnaming parameters, forward declarations, friends and moving a declaration pay nothing; a second
 declaration of the same function pays its full cost but is a duplicate neither source has.
+
+**Update (fsf, 2026-11-27):** moving an in-class inline's body to after its class isn't one of the free moves: the
+definition is priced as a redeclaration, 1 plus its parameters
+([11-24-2250](2026-11-24-2250-moving-an-in-class-inline-body-after-its-class-costs-one-symbol-plus-one-per-parameter-in-every-reader-and-can-make-a-unit-that-relied-on-its-il-start-waiting.md)).

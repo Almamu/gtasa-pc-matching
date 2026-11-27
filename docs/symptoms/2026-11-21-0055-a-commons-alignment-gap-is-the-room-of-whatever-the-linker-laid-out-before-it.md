@@ -11,7 +11,7 @@ and c9c030-c9c040 (16). Nothing reads them.
 `Present` at c9c040), while 4- and 8-byte ones follow the one before them (`_dgGGlobals` at c9bcc0,
 `_RwD3D9ZBufferDepth` at c9befc). Each gap is the alignment of the common after it.
 
-**Fix:** the gap is the room of the row before it, as a section's zeros are its slot's: `_RtAnimAnimationFreeList`,
+**Try:** the gap is the room of the row before it, as a section's zeros are its slot's: `_RtAnimAnimationFreeList`,
 `_rxPipelineGlobalsOffset` and `dgGGlobals` take 32 bytes, `_RwD3D9DeviceCaps` 0x140 for its 0x130. The first one
 (c9b0a8) follows the C runtime's last `.bss`, a_loc.obj's 4 bytes at c9b0a4, so that library row's slot is 28.
 

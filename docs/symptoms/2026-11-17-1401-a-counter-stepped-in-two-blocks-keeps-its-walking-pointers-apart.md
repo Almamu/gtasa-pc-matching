@@ -10,7 +10,7 @@ See [11-17-1405](2026-11-17-1405-the-walking-pointer-pair-flag-is-the-latch-copy
 [11-17-1500](2026-11-17-1500-walking-pointers-are-marked-by-the-liveness-before-the-second-pairing.md) for the pairing
 flag behind the merge.
 
-**Form that gives the original's:** a `while` whose counter is stepped twice, once in a `continue` arm and once at
+**Try:** a `while` whose counter is stepped twice, once in a `continue` arm and once at
 the end of the body, instead of once at the top or in a `for`:
 
 ```cpp

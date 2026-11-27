@@ -7,6 +7,9 @@ it differs, and data-rows.py won't place it. The section is between 8e3ee0 and 8
 asm/data as zeros (IplStore.cpp's at 8e3ef8, Building.cpp's header constants at 8e3ee0, eecdstream_osw.cpp's from
 8e3fe0, which runs on into asm/bss).
 
+**Try:** nothing in the source: the section does start at 8e3ee0 (below), and since dat8 build.py's matching build
+starts `.bss` there and data-coverage.py reads `.data`'s trailing zeros as uninitialised.
+
 **Why:** Microsoft's linker puts `.bss` at the end of `.data`, and the exe has no section of its own for it. `.data`'s
 initialised bytes end with delayimp's data at 8e3ee0 (the last byte that isn't zero is 8e3ed7), and the file has
 zeros from there to its file alignment at 8e4000, which gen-asm.py took for `.data`. data-coverage.py takes a `.data`

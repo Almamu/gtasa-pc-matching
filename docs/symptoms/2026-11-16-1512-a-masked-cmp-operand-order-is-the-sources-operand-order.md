@@ -9,9 +9,10 @@ Family: order
 `cmp [a], reg`, and with `a` loaded gives `cmp reg, [b]`. It doesn't swap them, though equality commutes. So the
 order shows which side was written first.
 
-**Evidence to back the form:** for an inlined member operator, libGTASA's `lines.py --cols` puts the operator's own
-columns on the loads. In pathfind.h's `CNodeAddress::operator==` (line 128: `Region` at 63, `Other.Region` at 79), the
-load with column 63 is `this` and the one with 79 is `Other`. In `CCarCtrl::PickNextNodeRandomly` (42de80):
+**Try:** write each compare in the original's operand order, and back the form with the columns: for an inlined
+member operator, libGTASA's `lines.py --cols` puts the operator's own columns on the loads. In pathfind.h's
+`CNodeAddress::operator==` (line 128: `Region` at 63, `Other.Region` at 79), the load with column 63 is `this` and the
+one with 79 is `Other`. In `CCarCtrl::PickNextNodeRandomly` (42de80):
 
 - 128:63 is on the link's `ldrh [r0, #4]`, so the loops' test is `FindLinkPointer(TempLink)->Node1 == CurrNode`
   (Android's text). The draft had `CurrNode == ...->Node1`, which gives `cmp R, [ecx + 4]` where the original has
