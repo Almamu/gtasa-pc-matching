@@ -617,11 +617,10 @@ void CPathFind::CountFloodFillGroups(UInt8 GraphType)
     }
 }
 
-// Android's stand-in (#697) for checks that compiled to nothing, on class K's footing (#3296, 2026-11-20: dead code
-// the PC binary proves was there, where mobile compiled it out), with `if (0)` for Android's `if (Node < 0)`, which
-// cl doesn't fold. libGTASA keeps only the loops (lines 2220-2363 have no rows), and its DWARF has these locals, with
-// IsolatedNodes and bAssertAtEnd constant 0 and Neighbours, Node1 and Node2 never live. Here it all compiles to a bare
-// `ret`, but the original's copy (44e780) comes out in cl's second pass, between CountFloodFillGroups and
+// Android's stand-in (#697) for checks that compiled to nothing. libGTASA keeps only the loops (lines 2220-2363 have
+// no rows), and its DWARF has these locals, with IsolatedNodes and bAssertAtEnd constant 0 and Neighbours, Node1 and
+// Node2 never live, so it shows that checks were there but not what they were. Here it all compiles to a bare `ret`,
+// but the original's copy (44e780) comes out in cl's second pass, between CountFloodFillGroups and
 // GeneratePedCreationCoors, so its body used a header inline the unit's late batch holds: CPathNode::GetCoors does
 // (an empty body, the loops alone or the counter alone put it in the first pass, ahead of UnLoadPathFindData)
 void CPathFind::CheckGrid()
@@ -635,6 +634,9 @@ void CPathFind::CheckGrid()
     {
         for (Node = 0; Node < NumNodesCarNodes[Region] + NumNodesPedNodes[Region]; Node++)
         {
+            // FAKEMATCH (#4216): the dead block only holds the function in cl's second pass. The PC binary shows
+            // no code of it (the bytes are the same without it), its call is Android's guess, and `if (0)` stands
+            // in for Android's `if (Node < 0)`, which cl doesn't fold
             if (0)
             {
                 IsolatedNodes++;

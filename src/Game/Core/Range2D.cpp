@@ -39,14 +39,14 @@ CVector2D CRange2D::GetRandomPointInRange()
     return vec2DRandomPoint;
 }
 
-// A stand-in on class K's footing (#3296, 2026-11-20: dead code the PC binary proves was there, where mobile compiled
-// it out), as ColAccel.cpp's `if (0)` is: the body compiles to a bare `ret 8`, but the original's copy (552f70) comes
-// out after GetRandomPointInRange, in cl's second pass, so its body used a header inline the unit's late batch holds.
-// CVector's constructor does; floats alone or no body put it in the first pass, ahead of the constructor. libGTASA
-// has no rows between its line 84 and the closing brace at 90, so clang compiled it out too, with no locals left in
-// its DWARF. The edge drawing and the `if (0)` are guesses at the text and at what removed it.
+// The body compiles to a bare `ret 8`, but the original's copy (552f70) comes out after GetRandomPointInRange, in cl's
+// second pass, so its body used a header inline the unit's late batch holds. CVector's constructor does; floats alone
+// or no body put it in the first pass, ahead of the constructor. libGTASA has no rows between its line 84 and the
+// closing brace at 90 (a lone `bx lr`), with no locals left in its DWARF, so nothing shows what the body was.
 void CRange2D::DebugShowRange(float fRangeZ, int32 nColour)
 {
+    // FAKEMATCH (#4216): a guessed dead block (the edge drawing and the `if (0)` alike) that only holds the function in
+    // cl's second pass; the PC binary shows no code of it, and the bytes are the same without it
     if (0)
     {
         CDebug::DebugLine3D(CVector(m_vec2DTopLeft.x, m_vec2DTopLeft.y, fRangeZ),
