@@ -9,6 +9,14 @@
 #include "Placeable.h"
 #include "dma.h"
 #include "../Maths/Vector.h"
+// Ahead of the class, though Android's Entity.h includes them after it: in every unit that keeps copies of both, the
+// original's copies of these headers' inlines come ahead of CEntity's, so it parsed them first (Building.obj
+// GetNumRefs, GetModelInfo 403d90/403da0 ahead of SetTypeBuilding 403db0; Renderer.obj GetAlpha 553100 ahead of
+// GetNumLodChildren 553110; FileLoader.obj 536ee0-536f00 ahead of 536f10; Ped.obj SetBoundBoxMinZ/MaxZ 5de730/5de740
+// ahead of SetTypePed 5de750; Entity.obj and IplStore.obj too)
+#include "../ModelInfo/ModelInfo.h"
+#include "../ModelInfo/BaseModelInfo.h"
+#include "../Collision/ColModel.h"
 
 // Android's: constants the original could tune
 typedef const float TweakFloat;
@@ -267,11 +275,7 @@ public:
     C2dEffect *GetRandom2dEffect(int32 effectType, bool8 mustBeFree);
 };
 
-// After the class, with Android's includes ahead of it (the DWARF's Entity.h:258)
-#include "../ModelInfo/ModelInfo.h"
-#include "../ModelInfo/BaseModelInfo.h"
-#include "../Collision/ColModel.h"
-
+// After the class (the DWARF's Entity.h:258)
 inline float CEntity::GetBoundRadius() const
 {
     return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
