@@ -20,12 +20,13 @@ public:
     static void DebugSystemError(const char *, int32);
     static void DebugLine2D(float, float, float, float, int32, int32);
     static void DebugCircle2D(float, float, float, float, int32);
-    // FAKEMATCH (#4216): the empty bodies are inferred. Neither PC nor libGTASA has either overload's code or a call
-    // to it (libGTASA has no symbol for them, defined or imported), DebugLog above is an empty inline in both (a weak
-    // symbol in libGTASA), and code-less functions that draw with them (CRange2D/CRange3D::DebugShowRange,
-    // CPathFind::CheckGrid and Shutdown, CGlass::Update) come out where their arguments' header inlines put them
-    static void DebugLine3D(float, float, float, float, float, float, UInt32, UInt32) {}
-    static void DebugLine3D(const CVector &, const CVector &, UInt32, UInt32) {}
+    // Declarations only. Neither PC nor libGTASA has either overload's code or a call to it (libGTASA has no symbol
+    // for them, defined or imported), and they weren't empty inlines either: cl 13 writes out an inline that a function
+    // calls, so an empty body here puts a copy in the exe (#4221's did, from pathfind.obj, at 44d0a0 in LINK's link,
+    // and every later function moved 0x10), and the original has none. The code-less functions that draw with them
+    // (CRange2D/CRange3D::DebugShowRange, CPathFind::CheckGrid and Shutdown, CGlass::Update) call them in dead blocks
+    static void DebugLine3D(float, float, float, float, float, float, UInt32, UInt32);
+    static void DebugLine3D(const CVector &, const CVector &, UInt32, UInt32);
     static void RenderTheDebugLines();
     static void RenderTheDebugSpheres();
     static void RenderDebugSphere3D(float, float, float, float);

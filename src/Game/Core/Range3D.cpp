@@ -41,36 +41,39 @@ CVector CRange3D::GetRandomPointInRange()
 // the corners themselves or no body put it in the first pass, ahead of the constructor. libGTASA has no rows between
 // its line 74 and the closing brace at 90 (a lone `bx lr`) and no locals in its DWARF, but its parameter is a colour
 // (nColour), and lines 76-89 leave room for fourteen: the box's twelve edges in three groups of four (top, bottom,
-// uprights) with a blank line between, one call to a line drawer that compiles to nothing a line (CDebug::DebugLine3D's
-// empty inline body, Debug.h), and no `if` around them
+// uprights) with a blank line between, one CDebug::DebugLine3D call a line
 void CRange3D::DebugShowRange(int32 nColour)
 {
-    // FAKEMATCH (#4216): DebugLine3D's empty body (Debug.h) and the edges' text are inferred; the PC binary shows no
-    // code of them, and the bytes are the same without them
-    CDebug::DebugLine3D(CVector(m_vecTopLeft.x, m_vecTopLeft.y, m_vecTopLeft.z),
-                        CVector(m_vecBotRight.x, m_vecTopLeft.y, m_vecTopLeft.z), nColour, nColour);
-    CDebug::DebugLine3D(CVector(m_vecBotRight.x, m_vecTopLeft.y, m_vecTopLeft.z),
-                        CVector(m_vecBotRight.x, m_vecBotRight.y, m_vecTopLeft.z), nColour, nColour);
-    CDebug::DebugLine3D(CVector(m_vecBotRight.x, m_vecBotRight.y, m_vecTopLeft.z),
-                        CVector(m_vecTopLeft.x, m_vecBotRight.y, m_vecTopLeft.z), nColour, nColour);
-    CDebug::DebugLine3D(CVector(m_vecTopLeft.x, m_vecBotRight.y, m_vecTopLeft.z),
-                        CVector(m_vecTopLeft.x, m_vecTopLeft.y, m_vecTopLeft.z), nColour, nColour);
+    // FAKEMATCH (#4216): a guessed dead block (the edges' text and the `if (0)` alike) that only holds the function in
+    // cl's second pass; the PC binary shows no code of it, and the bytes are the same without it. The `if (0)` stands
+    // in for whatever compiled the calls out on PC, since DebugLine3D can't be an empty inline (Debug.h)
+    if (0)
+    {
+        CDebug::DebugLine3D(CVector(m_vecTopLeft.x, m_vecTopLeft.y, m_vecTopLeft.z),
+                            CVector(m_vecBotRight.x, m_vecTopLeft.y, m_vecTopLeft.z), nColour, nColour);
+        CDebug::DebugLine3D(CVector(m_vecBotRight.x, m_vecTopLeft.y, m_vecTopLeft.z),
+                            CVector(m_vecBotRight.x, m_vecBotRight.y, m_vecTopLeft.z), nColour, nColour);
+        CDebug::DebugLine3D(CVector(m_vecBotRight.x, m_vecBotRight.y, m_vecTopLeft.z),
+                            CVector(m_vecTopLeft.x, m_vecBotRight.y, m_vecTopLeft.z), nColour, nColour);
+        CDebug::DebugLine3D(CVector(m_vecTopLeft.x, m_vecBotRight.y, m_vecTopLeft.z),
+                            CVector(m_vecTopLeft.x, m_vecTopLeft.y, m_vecTopLeft.z), nColour, nColour);
 
-    CDebug::DebugLine3D(CVector(m_vecTopLeft.x, m_vecTopLeft.y, m_vecBotRight.z),
-                        CVector(m_vecBotRight.x, m_vecTopLeft.y, m_vecBotRight.z), nColour, nColour);
-    CDebug::DebugLine3D(CVector(m_vecBotRight.x, m_vecTopLeft.y, m_vecBotRight.z),
-                        CVector(m_vecBotRight.x, m_vecBotRight.y, m_vecBotRight.z), nColour, nColour);
-    CDebug::DebugLine3D(CVector(m_vecBotRight.x, m_vecBotRight.y, m_vecBotRight.z),
-                        CVector(m_vecTopLeft.x, m_vecBotRight.y, m_vecBotRight.z), nColour, nColour);
-    CDebug::DebugLine3D(CVector(m_vecTopLeft.x, m_vecBotRight.y, m_vecBotRight.z),
-                        CVector(m_vecTopLeft.x, m_vecTopLeft.y, m_vecBotRight.z), nColour, nColour);
+        CDebug::DebugLine3D(CVector(m_vecTopLeft.x, m_vecTopLeft.y, m_vecBotRight.z),
+                            CVector(m_vecBotRight.x, m_vecTopLeft.y, m_vecBotRight.z), nColour, nColour);
+        CDebug::DebugLine3D(CVector(m_vecBotRight.x, m_vecTopLeft.y, m_vecBotRight.z),
+                            CVector(m_vecBotRight.x, m_vecBotRight.y, m_vecBotRight.z), nColour, nColour);
+        CDebug::DebugLine3D(CVector(m_vecBotRight.x, m_vecBotRight.y, m_vecBotRight.z),
+                            CVector(m_vecTopLeft.x, m_vecBotRight.y, m_vecBotRight.z), nColour, nColour);
+        CDebug::DebugLine3D(CVector(m_vecTopLeft.x, m_vecBotRight.y, m_vecBotRight.z),
+                            CVector(m_vecTopLeft.x, m_vecTopLeft.y, m_vecBotRight.z), nColour, nColour);
 
-    CDebug::DebugLine3D(CVector(m_vecTopLeft.x, m_vecTopLeft.y, m_vecTopLeft.z),
-                        CVector(m_vecTopLeft.x, m_vecTopLeft.y, m_vecBotRight.z), nColour, nColour);
-    CDebug::DebugLine3D(CVector(m_vecBotRight.x, m_vecTopLeft.y, m_vecTopLeft.z),
-                        CVector(m_vecBotRight.x, m_vecTopLeft.y, m_vecBotRight.z), nColour, nColour);
-    CDebug::DebugLine3D(CVector(m_vecBotRight.x, m_vecBotRight.y, m_vecTopLeft.z),
-                        CVector(m_vecBotRight.x, m_vecBotRight.y, m_vecBotRight.z), nColour, nColour);
-    CDebug::DebugLine3D(CVector(m_vecTopLeft.x, m_vecBotRight.y, m_vecTopLeft.z),
-                        CVector(m_vecTopLeft.x, m_vecBotRight.y, m_vecBotRight.z), nColour, nColour);
+        CDebug::DebugLine3D(CVector(m_vecTopLeft.x, m_vecTopLeft.y, m_vecTopLeft.z),
+                            CVector(m_vecTopLeft.x, m_vecTopLeft.y, m_vecBotRight.z), nColour, nColour);
+        CDebug::DebugLine3D(CVector(m_vecBotRight.x, m_vecTopLeft.y, m_vecTopLeft.z),
+                            CVector(m_vecBotRight.x, m_vecTopLeft.y, m_vecBotRight.z), nColour, nColour);
+        CDebug::DebugLine3D(CVector(m_vecBotRight.x, m_vecBotRight.y, m_vecTopLeft.z),
+                            CVector(m_vecBotRight.x, m_vecBotRight.y, m_vecBotRight.z), nColour, nColour);
+        CDebug::DebugLine3D(CVector(m_vecTopLeft.x, m_vecBotRight.y, m_vecTopLeft.z),
+                            CVector(m_vecTopLeft.x, m_vecBotRight.y, m_vecBotRight.z), nColour, nColour);
+    }
 }

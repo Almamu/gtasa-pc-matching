@@ -324,11 +324,12 @@ bool CreateTxdImageForVideoCard()
     // zeroes, a 5000-entry directory, a DirectoryInfo and a 64-character filename, so the image of the texture
     // dictionaries and its directory were built here); the DealWithTxdWriteError call (the original's copy, 7315a0,
     // comes out after DealWithTxdWriteError, which nothing in the exe calls, and with no call it comes out first, ahead
-    // of ConvertingTexturesScreen), whose (num, total) take the loop's i of the directory's 5000; AddItem, the only
-    // CDirectory member that takes a DirectoryInfo; and the frees, which PC has none of. Inferred: the `if (0)` (what
-    // compiled it out on both is unknown), the name and padding statements, the error's condition and its message key
-    // (TheText's key; none is known), and the writing itself, whose locals (a stream or file id) would have been in an
-    // inner block, since the function's own scope has none
+    // of ConvertingTexturesScreen), whose (num, total) take the loop's i of the directory's 5000; and AddItem, the only
+    // CDirectory member that takes a DirectoryInfo. Inferred: the `if (0)` (what compiled it out on both is unknown),
+    // the name and padding statements, the error's condition and its message key (TheText's key; none is known), the
+    // frees (neither binary frees either allocation, which doesn't show the original did so in the part it compiled
+    // out), and the writing itself, whose locals (a stream or file id) would have been in an inner block, since the
+    // function's own scope has none
     if (0)
     {
         memset(pZero, 0, 2048);

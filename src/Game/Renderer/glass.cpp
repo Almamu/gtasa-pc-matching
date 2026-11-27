@@ -290,16 +290,19 @@ void CGlass::Update()
         }
     }
 
-    // FAKEMATCH (#4216): a guessed drawing that compiles to nothing and only holds the function in cl's emission
-    // order, as CheckGrid's does (the bytes are the same without it). libGTASA has no rows between the update's call
-    // (148) and the closing brace (164), and its DWARF keeps no local but C. The original's copy (71b0d0) comes out in
-    // cl's second pass, after FindWindowSectorList, so this used a header inline the unit's late batch holds:
-    // CPlaceable::GetPosition does (with nothing here it comes out in the first pass, ahead of
-    // WindowRespondsToSoftCollision). The pane drawing is a guess; DebugLine3D's empty body is Debug.h's
-    for (C = 0; C < 45; C++)
+    // FAKEMATCH (#4216): a guessed dead block that only holds the function in cl's emission order, as CheckGrid's does
+    // (the bytes are the same without it). libGTASA has no rows between the update's call (148) and the closing brace
+    // (164), and its DWARF keeps no local but C. The original's copy (71b0d0) comes out in cl's second pass, after
+    // FindWindowSectorList, so this used a header inline the unit's late batch holds: CPlaceable::GetPosition does
+    // (with nothing here it comes out in the first pass, ahead of WindowRespondsToSoftCollision). The pane drawing and
+    // the `if (0)` are guesses (DebugLine3D can't be an empty inline: Debug.h)
+    if (0)
     {
-        if (aGlassPanes[C].Active)
-            CDebug::DebugLine3D(aGlassPanes[C].Matrix.GetTranslate(), TheCamera.GetPosition(), 0, 0);
+        for (C = 0; C < 45; C++)
+        {
+            if (aGlassPanes[C].Active)
+                CDebug::DebugLine3D(aGlassPanes[C].Matrix.GetTranslate(), TheCamera.GetPosition(), 0, 0);
+        }
     }
 }
 
