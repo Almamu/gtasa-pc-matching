@@ -61,3 +61,10 @@ change. The places the function's text can't show are the PC controls block, whe
 code, the crane-release call), and an inline called before that point whose PC body differs (GetPosition, CMaths::Pow,
 operator*): a header change, with cwprobe --full and link7 as gates. Closest forms: the probe (main), libGTASA's text
 11 bytes at +8b9, pal's written-out sum with #4067's locals 4 bytes at +8dc. #2739 stays open.
+
+**Update (rd3, #4226, 2026-11-27):** #2739 is closed. The 3 to 14 never-freed C2 temporaries come from the controls
+block's inlined copy of CRope::DoControlsApply, written as a named crane-test local and one `? true : false` return in
+place of if/return true/return false, with libGTASA's DotProduct text and #4067's locals reverted. It's readable but
+not libGTASA's text
+([11-27-0612](2026-11-27-0612-cl-13-an-inlined-functions-return-shape-changes-its-callers-numbering-as-if-return-true-return-false-gives-each-copy-a-return-local-and-one-return-a-c2-temporary.md)).
+The line cites above are from before #4226.

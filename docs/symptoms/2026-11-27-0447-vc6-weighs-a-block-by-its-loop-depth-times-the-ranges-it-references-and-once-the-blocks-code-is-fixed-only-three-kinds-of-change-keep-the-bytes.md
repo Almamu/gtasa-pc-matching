@@ -43,3 +43,8 @@ open.
 Also seen: `RwUInt32 h = raster->height >> (RwUInt8)i;` with `levelHeight = h;` (main has `levelHeight = raster->height
 >> (RwUInt8)i;` at d3d9dxttex.c:1272) is w's twin and gives the same bytes and priorities. It removes no tag, so it
 wasn't landed.
+
+**Update (dx2, #4227, 2026-11-27):** the second kind closed #3039. The exe has one epilogue per final arm of the alpha
+and format tests, so `return raster;` written in each of the six arms adds a use per block and VC6's tail duplication
+gives the same code: raster 174 against the size webs' 160, with the plain DXT1 scan
+([11-27-0612](2026-11-27-0612-vc6-copies-the-epilogue-into-each-final-arm-so-returning-a-pointer-in-every-arm-adds-a-colouring-use-per-block-with-the-same-code.md)).
