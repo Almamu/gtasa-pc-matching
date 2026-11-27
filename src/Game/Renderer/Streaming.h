@@ -71,8 +71,8 @@ public:
     void RemoveFromList();
     CStreamingInfo *GetNext();
     CStreamingInfo *GetPrev();
-    void SetNext(CStreamingInfo *info);
-    void SetPrev(CStreamingInfo *info);
+    // Android's and libGTASA's SetNext and SetPrev declarations are left out: PC has neither (streaming.cpp's note), a
+    // count payment for Timer.h's GetDebugTimer (#3751, pch7)
     bool InList();
     uint32 GetCdPosn();
     uint32 GetCdSize();
