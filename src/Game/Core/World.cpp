@@ -1,5 +1,7 @@
-#include "../Peds/copped.h"
 #include "World.h"
+// copped.h right after World.h: the original's World.obj starts with ~CPtrListDoubleLink (5630f0), then
+// CEntity::GetWasPostponed and CTaskComplexDestroyCar::GetTargetVehicle (563100/563110)
+#include "../Peds/copped.h"
 #include <stdio.h>
 #include "Debug.h"
 #include "Dummy.h"

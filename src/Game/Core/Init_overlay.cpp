@@ -5,6 +5,12 @@
 // CustomCarPlateMgr.h and glass.h; 29 more and 19 fewer with #3812's RW includes; 5 more and 31 fewer on main 85dc4753c; 19 more
 // and 26 fewer when this was first written; docs/symptoms/2026-11-12-1349-*). The PC-only D3DDeviceRestoreCallback sits before InitialiseRenderWare, which
 // installs it.
+
+// VehicleAnimGroupData.h and population.h first: the original's Init_overlay.obj starts with CVehicleAnimGroup's copies
+// (5b9e30-5b9eb0), then CPopulation's setters (5b9f30-5b9fd0), and only then Camera.h's
+// CCam::SetPlayerVelocityFor1stPerson (5b9ff0) and PedIntelligence.h's CDecision copies (5ba000/5ba020)
+#include "../Vehicles/VehicleAnimGroupData.h"
+#include "../Peds/population.h"
 #include "Game.h"
 #include "Camera.h"
 #include "General.h"
@@ -35,7 +41,6 @@
 #include "../skeleton/skeleton.h"
 #include "../Text/text.h"
 #include "../Vehicles/handlingMgr.h"
-#include "../Vehicles/VehicleAnimGroupData.h"
 #include "inifile.h"
 #include "ModelIndices.h"
 #include "Pad.h"
@@ -87,7 +92,6 @@
 #include "../Peds/Gangs.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedGroup.h"
-#include "../Peds/population.h"
 #include "../Pipes/PC_PlantsMgr.h"
 #include "../Renderer/birds.h"
 #include "../Renderer/clouds.h"

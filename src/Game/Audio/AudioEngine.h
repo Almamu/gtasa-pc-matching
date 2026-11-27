@@ -2,11 +2,13 @@
 #pragma once
 
 #include "AEBasicDefinitions.h"
-#include "AECollisionAudioEntity.h"
 #include "AEDoorAudioEntity.h"
 #include "AEFrontendAudioEntity.h"
 #include "AEPedSpeechAudioEntity.h"
 #include "AEScriptAudioEntity.h"
+// after AEScriptAudioEntity.h: the original's AudioEngine.obj has ~CAECollisionAudioEntity (506c30) after
+// ~CAEFrontendAudioEntity, ~CAEExplosionAudioEntity, ~CAEScriptAudioEntity and tMissionSlotSettings (506b20-506c20)
+#include "AECollisionAudioEntity.h"
 #include "AEVehicleAudioEntity.h"
 #include "IOPAudioRPC.h"
 #include "../Core/dma.h"
