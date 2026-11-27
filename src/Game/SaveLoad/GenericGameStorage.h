@@ -89,6 +89,11 @@ public:
     // inline (GenericGameStorage.h:204): libGTASA's GetSavedGameDateAndTime inlines it (GenericGameStorage.cpp:109),
     // and GenericGameStorage.cpp's out-of-line copy is 618cf0
     static char *GetSlotSaveDatePC(int slotNum) { return ms_SlotSaveDate[slotNum]; }
+    // in-class bodies at libGTASA's DWARF places (GenericGameStorage.h:211-214 and :215-219, a declaration, braces and a
+    // statement each), which nothing has code for, on PC's ms_bFailed. Their IL keeps GenericGameStorage.cpp's
+    // Placeable.h GetPosition ahead of matrix.h's precompiled GetTranslate with Draw.h's InitialiseFog (pch7)
+    static void SetStorageFailed(bool bFailed) { ms_bFailed = bFailed; }
+    static bool GetStorageFailed() { return ms_bFailed; }
     static bool RestoreForStartLoad();
     static void InitNewSettingsAfterLoad();
     static void DoGameSpecificStuffBeforeSave();
