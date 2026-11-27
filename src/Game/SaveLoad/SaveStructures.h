@@ -91,7 +91,8 @@ public:
 #include "../Clothes/clothes.h"
 
 // 0x84 bytes (CPlayerPed::Save writes it with that size): Android's without the wanted multiplier. Construct and Extract
-// are inline in CPlayerPed's Save and Load, defined in savegame_overlay.cpp at libGTASA's places (:756/:765)
+// are defined in savegame_overlay.cpp at libGTASA's places (:756/:765), not inline (both are strong symbols in libGTASA);
+// cl expands them in CPlayerPed's Save and Load and keeps their copies at 5d2430 and 5d2470
 class CPlayerPedDataSaveStructure
 {
 public:
