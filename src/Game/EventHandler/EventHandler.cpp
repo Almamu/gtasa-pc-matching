@@ -3,19 +3,33 @@
 #include "../Core/Timer.h"
 #include "../Event/EventTypes.h"
 #include "../Peds/Ped.h"
+// TaskSecondary.h, TaskGoTo.h and TaskAttack.h ahead of PedIntelligence.h, and Route.h, TaskSeekEntity.h and
+// TaskJumpFall.h right after TaskCar.h, in the order of the original's copies: CTaskSimpleDuck's (4b8500),
+// CTaskSimpleGoTo's and CTaskComplexAvoidOtherPedWhileWandering's (4b8510-4b8530), CTaskSimpleBeHit's and
+// CTaskSimpleStealthKill's (4b8540-4b8570), CPedIntelligence's (4b8580-4b8660), TaskBasic.h's and TaskCar.h's
+// (4b8670-4b8ad0, with EventHandlerReturnFloat at 4b8760 among them), CPointRoute's (4b8ae0),
+// CTaskComplexFollowLeaderInFormation's (4b8b00), CTaskSimpleGetUp's and CTaskSimpleFall's (4b8b10-4b8b40), then
+// CTaskComplexSmartFleeEntity's and CTaskComplexGangFollower's (4b8b50-4b8b70). Events.h stays last, though the
+// original has its copies (4b7ee0-4b84d0) ahead of all of these: Events.h includes PedIntelligence.h and TaskAttack.h
+// ahead of its classes, and CEventLeaderExitedCarAsDriver's copy moved alone takes its vtable out of place in .rdata
+// (#4242)
+#include "../Task/TaskSecondary.h"
+#include "../Task/TaskGoTo.h"
+#include "../Task/TaskAttack.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Task/Task.h"
 #include "../Task/TaskBasic.h"
-#include "../Task/TaskSecondary.h"
 #include "../Core/General.h"
 #include "../Peds/PedAttractor.h"
 #include "../Vehicles/Vehicle.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Task/TaskCar.h"
+#include "../Control/Route.h"
+#include "../Task/TaskSeekEntity.h"
+#include "../Task/TaskJumpFall.h"
 #include "../Task/TaskCollisionResponse.h"
 #include "../Task/TaskFlee.h"
 #include "../Task/TaskGangs.h"
-#include "../Task/TaskGoTo.h"
 #include "../Task/TaskInterior.h"
 #include "../Task/TaskPolice.h"
 #include "../Task/TaskThreatResponse.h"
@@ -35,7 +49,6 @@
 #include "../Vehicles/handlingMgr.h"
 #include "../Core/Camera.h"
 #include "../Weapons/Weapon.h"
-#include "../Task/TaskJumpFall.h"
 #include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PedTaskRecord.h"
 #include "../Core/World.h"
@@ -44,10 +57,7 @@
 #include "../Control/darkel.h"
 #include "../Peds/PedGroup.h"
 #include "../Ragdoll/IKChain.h"
-#include "../Task/TaskAttack.h"
-#include "../Task/TaskSeekEntity.h"
 #include "../Buildings/Building.h"
-#include "../Control/Route.h"
 #include "../Task/TaskPartner.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Collision/ColModel.h"

@@ -1,9 +1,11 @@
 #include "BaseModelInfo.h"
 #include "ModelInfo.h"
-#include "PedModelInfo.h"
+// The model info headers in the order of the original's copies: the atomic and time model infos' (4c5540-4c56e0),
+// CClumpModelInfo's (4c56f0-4c5750), CWeaponModelInfo's (4c5760-4c5790), then CPedModelInfo's (4c57a0-4c57c0)
 #include "TimeModelInfo.h"
-#include "VehicleModelInfo.h"
 #include "WeaponModelInfo.h"
+#include "PedModelInfo.h"
+#include "VehicleModelInfo.h"
 #include "../Collision/TempColModels.h"
 #include "../Core/KeyGen.h"
 #include "../Renderer/2DEffect.h"
