@@ -48,9 +48,11 @@ public:
     bool m_bLeftAndRightInverted;
     bool m_bUpAndDownInverted;
     uint8 _pad2[2];  // 0x2: UpdateMouse reads all four bytes
-    // Android's in-class constructor (Frontend.cpp emits its copy, 574330) and the DWARF's Init, which nothing on PC calls
+    // Android's in-class constructor (Frontend.cpp emits its copy, 574330)
     CMousePointerStateHelper() {}
-    void Init();
+    // empty: Frontend.obj's `ret` at 572d90, between text.h's copies and SetUpAndDownInverted's, is its copy. libGTASA's
+    // DWARF declares it here (Pad.h:72) and has no code for it; no source says where it was called
+    void Init() {}
     CMouseControllerState GetMouseSetUp();
     // Android's declarations (it also has SetLeftAndRightInverted, which nothing here uses). Android's getters have no
     // body; PC's are inline here: their copies (53ed40, 53ed50) start Pad.cpp's run, in this order, ahead of CPad's.
@@ -347,9 +349,8 @@ public:
     Int8 GetMeleeAttack(bool bAllAttacks = false);
     // PC's takes an argument (Android's takes none); what it does isn't known yet
     Int8 MeleeAttackJustDown(bool bAllAttacks = false);
-    // libGTASA's DWARF declares these (Pad.h:739-741); no libGTASA unit defines them: a payment (#3499)
-    Bool8 LaneCorrection();
-    Bool8 GetWheelie();
+    // libGTASA's DWARF declares it with LaneCorrection and GetWheelie (Pad.h:739-741); no libGTASA unit defines them,
+    // and PC has none of the three. #3499 declared all three as a payment; the other two are given back for Init's body
     Bool8 GetStoppie();
     static bool8 bInvertLook4Pad;
     CControllerState ReconcileTwoControllersInput(const CControllerState &From1rstController,

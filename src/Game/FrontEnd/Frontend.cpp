@@ -10,6 +10,8 @@
 #include "../Core/Debug.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Game.h"
+// text.h ahead of Pad.h: the original's copies of text.h's inlines come before Pad.h's (572d70-572d80, then 572d90)
+#include "../Text/text.h"
 #include "../Core/Pad.h"
 #include "../Core/Renderer.h"
 #include "../Core/Stats.h"
@@ -37,7 +39,6 @@
 #include "../SaveLoad/GenericGameStorage.h"
 #include "../SaveLoad/pcsave.h"
 #include "../Text/messages.h"
-#include "../Text/text.h"
 #include "../Vehicles/Vehicle.h"
 #include "../skeleton/skeleton.h"
 #include "../win/osw.h"
@@ -89,15 +90,11 @@ char *FrontEndFilenames[SPRITEI_MAX_NUM][2] = {
     {"crosshair", "crosshaira"},
 };
 
-// Was FAKEMATCH #2915; accepted as class ST under the naming rule and ruling 1, maintainer 2026-11-20 on #3296. Both
-// sit in Frontend.cpp's run of header inline copies (fm7), so each is most likely a header inline this file used.
-// EmptyFrontendFunction1 and EmptyFrontendFunction2 are written as free functions with
-// invented names: nothing in the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses put them
-// here.
-void EmptyFrontendFunction1() // real name unknown: an empty function nothing calls (was sub_572D90)
-{
-}
-
+// Was FAKEMATCH #2915; accepted as class ST under the naming rule and ruling 1, maintainer 2026-11-20 on #3296. It sits
+// in Frontend.cpp's run of header inline copies (fm7), after Pad.h's GetRightMouseButtonJustDown, so it's most likely a
+// header inline this file used. EmptyFrontendFunction2 is written as a free function with an invented name: nothing in
+// the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here. (Its
+// neighbour at 572d90 was CMousePointerStateHelper::Init's copy, Pad.h.)
 void EmptyFrontendFunction2() // real name unknown: an empty function nothing calls (was sub_572E90)
 {
 }
@@ -3152,6 +3149,8 @@ void CMenuManager::SetDefaultPreferences(int8 ScreenToDefault)
         break;
     case SCR_CONTROLLER_CONFIG_PC:
         m_ControlMethod = 0;
+        // Init's copy (572d90) is Pad.h's, but no source says where it was called
+        MousePointerStateHelper.Init(); // FAKEMATCH (#4262)
         MousePointerStateHelper.SetUpAndDownInverted(false);
         CVehicle::m_bEnableMouseSteering = false;
         CCamera::m_fMouseAccelHorzntl = 0.0025f;
