@@ -1,4 +1,5 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
+452f90,src/Game/Control/pedpath.cpp,?EmptyPedPathFunction@@YAXXZ,matching,16,90,,,,
 452fa0,src/Game/Control/pedpath.cpp,?RemoveNodeFromList@CPedPath@@SAXPAVCPedPathNode@@@Z,matching,32,90,,,,
 452fc0,src/Game/Control/pedpath.cpp,?AddNodeToList@CPedPath@@SAXPAVCPedPathNode@@F0@Z,matching,64,90,,,,
 453000,src/Game/Control/pedpath.cpp,?PossiblyAddThisNode@CPedPath@@SAXPAVCPedPathNode@@F0@Z,matching,96,90,,,,

@@ -105,6 +105,10 @@ CRGBA gColourTop;
 CRGBA gColourBottom;
 uint16 version_number;
 char version_name[64];
+// real name unknown: two bytes of 1 nothing reads, with no Android or libGTASA counterpart; named from their place,
+// first in Main.cpp's .data, ahead of NewTileRendererCB's statics (was 8cd4d0). They follow LoadMonitor.cpp's copy of
+// the movie tool's table, so they're Main.cpp's or LoadMonitor.cpp's; nothing says which
+uint8 MainUnusedData[2] = {1, 1};
 #include "../SaveLoad/GenericGameStorage.h"
 
 bool DoRWStuffStartOfFrame_Horizon(Int16 TopRed, Int16 TopGreen, Int16 TopBlue, Int16 BottomRed, Int16 BottomGreen,
