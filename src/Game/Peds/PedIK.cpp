@@ -268,13 +268,16 @@ bool CPedIK::PointGunAtPosition(const CVector &pos, float fBlendAmount)
     return PointGunInDirection(desiredYaw, desiredPitch, false, fBlendAmount);
 }
 
+// libGTASA's DWARF has these as the file's TweakFloat constants (PedIK.cpp:361-364), the same values in the same order.
+// At file scope cl 13 writes them in definition order after the header constants (86c860-86c86c), where a function's
+// statics come out in another order
+static TweakFloat ROTATE_TORSO_FOR_ARM_START_LEFT = DEGTORAD(45.0f);
+static TweakFloat ROTATE_TORSO_FOR_ARM_MAX_LEFT = DEGTORAD(45.0f);
+static TweakFloat ROTATE_TORSO_FOR_ARM_START_RIGHT = DEGTORAD(-60.0f);
+static TweakFloat ROTATE_TORSO_FOR_ARM_MAX_RIGHT = DEGTORAD(-20.0f);
+
 void CPedIK::RotateTorsoForArm(const CVector &vecTarget)
 {
-    // names: libGTASA's DWARF const variables (PedIK.cpp:361-364), the same values in the same order
-    static const float ROTATE_TORSO_FOR_ARM_START_LEFT = DEGTORAD(45.0f);
-    static const float ROTATE_TORSO_FOR_ARM_MAX_LEFT = DEGTORAD(45.0f);
-    static const float ROTATE_TORSO_FOR_ARM_START_RIGHT = DEGTORAD(-60.0f);
-    static const float ROTATE_TORSO_FOR_ARM_MAX_RIGHT = DEGTORAD(-20.0f);
     float fTargetHeading =
         CMaths::ATan2(-(vecTarget.x - m_pPed->GetPosition().x), vecTarget.y - m_pPed->GetPosition().y);
     if (fTargetHeading > m_pPed->GetCurrentHeading() + PI)
@@ -316,23 +319,25 @@ void CPedIK::RotateTorsoForArm(const CVector &vecTarget)
     }
 }
 
+// libGTASA's DWARF has these as the file's TweakFloat constants (PedIK.cpp:409-426), the same values in the same order,
+// written after RotateTorsoForArm's (86c870-86c8a4)
+static TweakFloat IK_APPLY_SLOPE_MAX_ANGLE = DEGTORAD(30.0f);
+static TweakFloat IK_APPLY_SLOPE_MIN_ANGLE = DEGTORAD(-35.0f);
+static TweakFloat IK_APPLY_SLOPE_STD_LIMIT = 1.0f;
+static TweakFloat IK_APPLY_SLOPE_WALK_LIMIT = 0.85f;
+static TweakFloat IK_APPLY_SLOPE_LIMIT_RATE = 0.9f;
+static TweakFloat IK_APPLY_SLOPE_ROLL_LIMIT = DEGTORAD(45.0f);
+static TweakFloat IK_APPLY_BODY_ROLL_LIMIT = DEGTORAD(30.0f);
+static TweakFloat IK_WAIST_HEIGHT = 0.75f;
+static TweakFloat IK_ANKLE_HEIGHT = 0.3f;
+static TweakFloat IK_APPLY_ROT_WHOLEBODY_MULT = 0.5f;
+static TweakFloat IK_APPLY_ROT_UPPERBODY_MULT = 0.75f;
+static TweakFloat IK_APPLY_ROT_KNEES_MULT = -30.0f;
+static TweakFloat IK_APPLY_ROT_HIPS_MULT = 30.0f;
+static TweakFloat IK_APPLY_ROT_ANKLE_MULT = -30.0f;
+
 void CPedIK::PitchForSlope()
 {
-    // names: libGTASA's DWARF const variables (PedIK.cpp:409-426), the same values in the same order
-    static const float IK_APPLY_SLOPE_MAX_ANGLE = DEGTORAD(30.0f);
-    static const float IK_APPLY_SLOPE_MIN_ANGLE = DEGTORAD(-35.0f);
-    static const float IK_APPLY_SLOPE_STD_LIMIT = 1.0f;
-    static const float IK_APPLY_SLOPE_WALK_LIMIT = 0.85f;
-    static const float IK_APPLY_SLOPE_LIMIT_RATE = 0.9f;
-    static const float IK_APPLY_SLOPE_ROLL_LIMIT = DEGTORAD(45.0f);
-    static const float IK_APPLY_BODY_ROLL_LIMIT = DEGTORAD(30.0f);
-    static const float IK_WAIST_HEIGHT = 0.75f;
-    static const float IK_ANKLE_HEIGHT = 0.3f;
-    static const float IK_APPLY_ROT_WHOLEBODY_MULT = 0.5f;
-    static const float IK_APPLY_ROT_UPPERBODY_MULT = 0.75f;
-    static const float IK_APPLY_ROT_KNEES_MULT = -30.0f;
-    static const float IK_APPLY_ROT_HIPS_MULT = 30.0f;
-    static const float IK_APPLY_ROT_ANKLE_MULT = -30.0f;
 
     CAnimBlendClumpData *pAnimBlendClump = RPANIMBLENDCLUMPDATAPTR((RpClump *)m_pPed->m_pRwObject);
     RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)m_pPed->m_pRwObject);
