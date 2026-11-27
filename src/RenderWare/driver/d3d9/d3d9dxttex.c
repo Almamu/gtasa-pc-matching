@@ -38,7 +38,7 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/driver/d3
 
 /* The D3D9 driver's DXT textures (the SDK's driver/d3d9/d3d9dxttex.obj in rwcore.lib, stamped 48 build 9044, which has
    the game's bytes but for RwD3D9RasterStreamReadDDS, which Rockstar changed). RwD3D9RasterStreamReadDDS matches with
-   invented parts (FAKEMATCH #3039). Names are the SDK object's symbols. The decompressors are the usual DXT
+   invented parts, all plain (#3039). Names are the SDK object's symbols. The decompressors are the usual DXT
    decoding: per 4x4 block, two 565 end colours and 2-bit indices, with DXT3's explicit and DXT5's interpolated alpha
    blocks before them */
 
@@ -684,26 +684,28 @@ void _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, 
    same code, hunk by hunk (#2897).
 
    Matches (r81b, 2026-11-17) with seven invented parts. The maintainer accepted the plain ones (the Unlock in both
-   loops, ext, the w copy, src before dst) as class O on #3296 (2026-11-20); the DXT1 scan's copied test reached
-   through labels stays tagged FAKEMATCH (#3039, VC6 colouring priority: raster needs 161, plain gives 128), and the
-   goto to the join, w's dead initialiser and the skip path's copied test are gone. From #3023 (rlab): the DXT1
-   scan's `raster->height < 4` test copied into the arm before it, with its bodies reached through labels (#3012's
-   label form); RwRasterUnlock written at the end of both block loops, which VC6 cross-jumps back into one; an `ext`
-   pointer for the skip path; and the 24-bit loop's src declared before dst. Added here: the cube map arms' format
-   checks as one MACRO_START/MACRO_STOP statement macro, D3D9CUBEFORMATSET, so cross-jumping keeps the X8R8G8B8 arm's
-   copy (the R8G8B8 arm pushes, then jumps into the other arm's call; until d3d, 2026-11-26, a goto to a join label
-   did that); in the skip path, a copy `w` of levelWidth for the block
-   sizes, referenced first (VC6 orders a commutative product's operands by symbol number, so both products multiply
-   by levelHeight first): a dead initialiser did that, and since fmc (2026-11-24) w holds the level's width before
-   levelWidth is set from it, with the same bytes; and a copy `h` of levelHeight beside w, so the block count halves
-   h, not levelHeight (until v6d, 2026-11-26, the `levelHeight == 0` test was copied into the `levelWidth == 0` arm
-   through labels instead: both leave rasExt edi as in the exe). One `RwStreamSkip(stream, size)` after
-   both size computations is natural: VC6 copies it into both arms, and the shared size web gives the compressed
-   path's `mov ecx, edx` before the push.
+   loops, ext, the w copy, src before dst) as class O on #3296 (2026-11-20); the goto to the join, w's dead initialiser,
+   the skip path's copied test and the DXT1 scan's copied test are gone. The DXT1 scan is the plain width and height
+   tests: VC6 colours raster into esi only if its priority beats the read path's two size webs (160 each), and the plain
+   scan gives it 128. Each arm of the alpha and format tests at the end returns the raster itself (dx2, 2026-11-27): VC6
+   merges the six returns back into one epilogue after colouring, so the code is the same, and the six uses raise
+   raster's priority to 174. Until then the scan's `raster->height < 4` test was copied into the width arm, with its
+   bodies reached through labels (tagged #3039; #3023's rlab, #3012's label form; raster 202). From #3023 (rlab):
+   RwRasterUnlock written at the end of both block loops, which VC6 cross-jumps back into one; an `ext` pointer for the
+   skip path; and the 24-bit loop's src declared before dst. Added here: the cube map arms' format checks as one
+   MACRO_START/MACRO_STOP statement macro, D3D9CUBEFORMATSET, so cross-jumping keeps the X8R8G8B8 arm's copy (the R8G8B8
+   arm pushes, then jumps into the other arm's call; until d3d, 2026-11-26, a goto to a join label did that); in the
+   skip path, a copy `w` of levelWidth for the block sizes, referenced first (VC6 orders a commutative product's
+   operands by symbol number, so both products multiply by levelHeight first): a dead initialiser did that, and since
+   fmc (2026-11-24) w holds the level's width before levelWidth is set from it, with the same bytes; and a copy `h` of
+   levelHeight beside w, so the block count halves h, not levelHeight (until v6d, 2026-11-26, the `levelHeight == 0`
+   test was copied into the `levelWidth == 0` arm through labels instead: both leave rasExt edi as in the exe). One
+   `RwStreamSkip(stream, size)` after both size computations is natural: VC6 copies it into both arms, and the shared
+   size web gives the compressed path's `mov ecx, edx` before the push.
 
    Where it differs from the SDK's text: the SDK object is a later revision with a different body, so only shared
    hunks could guide the forms (#2897: no byte cast in the three-colour tests, size before stride on the pitch path).
-   The seven parts above have no backing in it. */
+   The seven parts above and the six returns have no backing in it. */
 RwRaster *
 RwD3D9RasterStreamReadDDS(RwStream *stream)
 {
@@ -1263,7 +1265,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                     /* Levels the raster doesn't have are skipped */
                     RwUInt32 levelHeight, levelWidth;
                     /* the level's width first: w is referenced ahead of levelWidth (it was a dead `w = 0` for that,
-                       FAKEMATCH #3039, until fmc, 2026-11-24) */
+                       tagged #3039, until fmc, 2026-11-24) */
                     RwUInt32 w = raster->width >> (RwUInt8)i;
                     RwUInt32 h;
                     _rwD3D9RasterExt *ext = RASTEREXTFROMRASTER(raster); /* a pointer of its own (class O, #3296) */
@@ -1283,7 +1285,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
 
                     /* copies for the compressed path's block sizes: w (class O, #3296) and h. With levelHeight
                        halved in place instead of h, VC6 colours the skip path's registers differently unless the
-                       height clamp is copied into the width arm (FAKEMATCH #3039's labels until v6d, 2026-11-26) */
+                       height clamp is copied into the width arm (#3039's tagged labels until v6d, 2026-11-26) */
                     w = levelWidth;
                     h = levelHeight;
 
@@ -1377,12 +1379,6 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                         numBlocks = 1;
                         blockWidth = raster->width;
                         fullBlocks = FALSE;
-                        /* FAKEMATCH (#3039): the copied test raises raster's VC6 colouring priority 128 -> 202 */
-                        if (raster->height >= 4)
-                        {
-                            goto fullHeight;
-                        }
-                        goto partHeight;
                     }
                     else
                     {
@@ -1392,13 +1388,11 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
 
                     if (raster->height < 4)
                     {
-                    partHeight:
                         blockHeight = raster->height;
                         fullBlocks = FALSE;
                     }
                     else
                     {
-                    fullHeight:
                         numBlocks *= raster->height / 4;
                         blockHeight = 4;
                     }
@@ -1476,12 +1470,14 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                 {
                     raster->cFormat &= ~(rwRASTERFORMATPIXELFORMATMASK >> 8);
                     raster->cFormat |= rwRASTERFORMAT565 >> 8;
+                    return raster;
                 }
                 else
                 {
                     raster->depth = 16;
                     raster->cFormat &= ~(rwRASTERFORMATPIXELFORMATMASK >> 8);
                     raster->cFormat |= rwRASTERFORMAT1555 >> 8;
+                    return raster;
                 }
             }
             else if (rasExt->d3dFormat == D3DFMT_DXT2 || rasExt->d3dFormat == D3DFMT_DXT3 ||
@@ -1491,6 +1487,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                 raster->depth = 16;
                 raster->cFormat &= ~(rwRASTERFORMATPIXELFORMATMASK >> 8);
                 raster->cFormat |= rwRASTERFORMAT4444 >> 8;
+                return raster;
             }
             else
             {
@@ -1498,6 +1495,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                 raster->depth = _rwD3D9PixelFormatInfo[rasExt->d3dFormat].depth;
                 raster->cFormat &= ~(rwRASTERFORMATPIXELFORMATMASK >> 8);
                 raster->cFormat |= _rwD3D9PixelFormatInfo[rasExt->d3dFormat].rwFormat;
+                return raster;
             }
         }
         else
@@ -1505,14 +1503,14 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
             if ((ddsh.ddspf.dwFlags & DDS_ALPHAPIXELS) || ddsh.ddspf.dwABitMask)
             {
                 rasExt->alpha = 1;
+                return raster;
             }
             else
             {
                 rasExt->alpha = 0;
+                return raster;
             }
         }
-
-        return raster;
     }
 
     /* The format can't be used: decompress or convert it to an image, and make the raster from that */
