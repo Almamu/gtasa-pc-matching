@@ -21,8 +21,12 @@
 // VehicleModelInfo.cpp CQuaternion() 4c7390 ahead of CClumpModelInfo::GetClump 4c73a0. With TxdStore.h's and
 // Streaming.h's offsets that much later, ColStore.cpp's CBaseModelInfo::GetColModel 410330 comes ahead of
 // CStreaming::RequestCollisionModels 410340 and streaming.cpp's CModelInfo::GetBoundingBox 4082f0 ahead of
-// CTxdStore::IsValidSlot 408300, as the original's. All of AnimManager.h there, or CompressedFloat.h with Quaternion.h,
-// puts Streaming.h's inlines past Gangs.cpp's own IL, and ChooseGangPedModel then waits for CStreaming::HasModelLoaded.
+// CTxdStore::IsValidSlot 408300, as the original's.
+// Streaming.h comes after entryexits.h (#3751, gng, docs/journal/2026-11-28-1420-gng-*): the original's IplStore.obj has
+// its Streaming.h copies after script.h's CMissionCleanup::GetMissionEntities (404480-404530), and pathfind.obj its
+// RequestPathRegion after CNodeRoute::Add (44d040, 44d060). That's the one place in the list that meets those two and
+// shopping.obj's SetAnimationsAreDeletable. Gangs.cpp and ClothesBuilder.cpp then need more IL of their own than ours
+// have, for ChooseGangPedModel's CStreaming::HasModelLoaded and OctTree.h's copies (FAKEMATCH #4331).
 // The audio headers aren't in it (weather.h declares CAEWeatherAudioEntity instead of including its header): in all 10
 // objects with AESoundManager.h's copies, the original has them ahead of every own record, so each unit parsed them
 // itself (docs/symptoms/2026-11-27-1923-*, #3751 uil, aeh). AEWeatherAudioEntity.h's 32 symbols, which the units
@@ -39,7 +43,6 @@
 #include "Game/Renderer/color.h"
 #include "Game/Maths/Quaternion.h"
 #include "Game/RwStuff/TxdStore.h"
-#include "Game/Renderer/Streaming.h"
 #include "Game/Animation/AnimManager.h"
 #include "Game/Core/Renderer.h"
 #include "Game/Animation/CutsceneMgr.h"
@@ -50,6 +53,7 @@
 #include "Game/Pipes/MBR/CustomCarEnvMapPipeline.h"
 #include "Game/Control/tag.h"
 #include "Game/Control/entryexits.h"
+#include "Game/Renderer/Streaming.h"
 #include "Game/Control/shopping.h"
 #include "Game/Collision/ColStore.h"
 #include "Game/Control/stuntjump.h"
