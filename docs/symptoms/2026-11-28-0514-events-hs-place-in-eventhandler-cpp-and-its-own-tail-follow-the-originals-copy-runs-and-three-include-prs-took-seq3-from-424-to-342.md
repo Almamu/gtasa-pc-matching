@@ -109,3 +109,15 @@ are as before. #4304 compiles no count-fragile unit differently (pcho), so main 
     question inside PedIntelligence.h (vt1's lead).
 - **A comment nit**, carried since #4301 (aud121, aud123): the original's 4b7ec0 is CSimpleTransform::GetTranslate,
   so the comment at EventHandler.cpp:6-7 should say Placeable.h's copies, not CPlaceable's. evh4's claim includes it.
+
+**Since then** (round 16):
+
+- The comment nit and the "neither" wording were fixed in #4311 (evh4).
+- PedGroup.h left Events.h's tail in #4314 (evh5), together with the PedAttractor.h → Pools.h chain break that
+  GetEventPool needed
+  ([the chain file](2026-11-28-0933-a-header-that-includes-another-only-for-an-in-class-body-puts-that-headers-copies-ahead-in-every-reader-so-moving-the-body-to-its-cpp-breaks-the-chain-and-places-the-copies.md)).
+  GetCurrentEvent and GetEventPool are at 4abf70 and 4abf80.
+- #4316 (hld3) placed CEventPotentialWalkIntoFire::AffectsPed.
+
+On cd9f04a8d Events.obj has 1 copy out of order and EventHandler.obj 3 (doc69). Events.obj's is CWeather::IsRaining,
+which is precompiled.
