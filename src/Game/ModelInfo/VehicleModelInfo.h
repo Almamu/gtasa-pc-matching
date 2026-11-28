@@ -213,12 +213,6 @@ public:
 private:
     static bool ms_lightsOn[4];
 public:
-    static void SetComponentsToUse(int8 comp1, int8 comp2)
-    {
-        ms_compsToUse[0] = comp1;
-        ms_compsToUse[1] = comp2;
-    }
-
     class CLinkedUpgradeList
     {
     public:
@@ -266,6 +260,9 @@ public:
     }
     int32 GetVehicleClass() const { return m_vehicleType; }
     void GetWheelPosn(int32 num, CVector &posn, bool bSkipTransforms);
+    // libGTASA's DWARF declares it here (VehicleModelInfo.h:343, between :342 and :345); Automobile.cpp's copies run
+    // GetWheelScale 6a06f0, GetWheelModelId 6a0710
+    float GetWheelScale(bool bFrontWheel) { return bFrontWheel ? m_wheelScale : m_wheelScaleRear; }
     int32 GetWheelModelId() { return m_wheelId; }
     bool GetOriginalCompPosition(CVector &posn, int32 nId);
     int32 GetNumberOfDoors() { return m_numDoors; }
@@ -309,6 +306,13 @@ public:
     void SetCarCustomPlate();
     static void ShutdownEnvironmentMaps();
     static RpAtomic *SetRenderPipelinesCB(RpAtomic *pAtomic, void *pData);
+    // SetComponentsToUse at libGTASA's DWARF place (VehicleModelInfo.h:423, ahead of :424); garages.cpp's copies run
+    // GetHandlingId 447080, GetVehicleColour 447090, SetComponentsToUse 4470a0
+    static void SetComponentsToUse(int8 comp1, int8 comp2)
+    {
+        ms_compsToUse[0] = comp1;
+        ms_compsToUse[1] = comp2;
+    }
     static void GetComponentsUsed(int8 &comp1, int8 &comp2)
     {
         comp1 = ms_compsUsed[0];
@@ -349,7 +353,6 @@ public:
         m_wheelScale = scale;
         m_wheelScaleRear = scaleRear;
     }
-    float GetWheelScale(bool bFrontWheel) { return bFrontWheel ? m_wheelScale : m_wheelScaleRear; }
     void SetBikeVars(int32 nAngle, float scale, float scaleRear)
     {
         m_steerAngle = nAngle;

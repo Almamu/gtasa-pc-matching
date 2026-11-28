@@ -541,7 +541,6 @@ public:
     void SetWindowOpenFlag(uint8 nDoor);
     void ClearWindowOpenFlag(uint8 nDoor);
     void SetupUpgradesAfterLoad();
-    bool GetIsLawEnforcer() const { return m_nVehicleFlags.bIsLawEnforcer; }
 
     int32 GetBaseVehicleType() const { return m_baseVehicleType; }
     void RenderDriverAndPassengers();
@@ -559,6 +558,9 @@ public:
     Int32 GetVehicleCreatedBy() const { return VehicleCreatedBy; }
     // PC's takes no DontAdd (CRemote::TakeRemoteControlledCarFromPlayer pushes one argument)
     void SetVehicleCreatedBy(Int32 NewVehicleCreatedBy);
+    // libGTASA's DWARF declares it here (Vehicle.h:768, after :766-767); carai.cpp's copies run SetEngineOn 41bdd0,
+    // GetVehicleCreatedBy 41be00, GetIsLawEnforcer 41be10
+    bool GetIsLawEnforcer() const { return m_nVehicleFlags.bIsLawEnforcer; }
     eVehicleAppearance GetVehicleAppearance() const;
     void InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float damage, CVector Pos);
     static void *operator new(size_t nSize, int32 index);
