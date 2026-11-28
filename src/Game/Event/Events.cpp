@@ -3987,16 +3987,8 @@ CEventPotentialWalkIntoFire::~CEventPotentialWalkIntoFire()
 {
 }
 
-CEventFireNearby::CEventFireNearby(const CVector &vFirePos)
-    : CEventEditableResponse(),
-      m_vFirePos(vFirePos)
-{
-}
-
-CEventFireNearby::~CEventFireNearby()
-{
-}
-
+// ahead of CEventFireNearby's functions, as in libGTASA's DWARF (Events.cpp:6985, its ctor :7020); this function waits
+// a pass, and its copy comes out at the original's 4b6890, ahead of CEventFireNearby's ??_G
 bool CEventPotentialWalkIntoFire::AffectsPed(CPed *pPed) const
 {
     if (!pPed->IsAlive())
@@ -4014,6 +4006,16 @@ bool CEventPotentialWalkIntoFire::AffectsPed(CPed *pPed) const
     CVector v1;
     CVector v2;
     return sphere.IntersectEdge(pPed->GetPosition(), vTarget, v1, v2) ? true : false;
+}
+
+CEventFireNearby::CEventFireNearby(const CVector &vFirePos)
+    : CEventEditableResponse(),
+      m_vFirePos(vFirePos)
+{
+}
+
+CEventFireNearby::~CEventFireNearby()
+{
 }
 
 bool CEventFireNearby::AffectsPed(CPed *pPed) const
