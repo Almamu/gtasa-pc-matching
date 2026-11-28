@@ -125,6 +125,15 @@ AssocGroupId CAnimManager::GetFirstAssocGroup(const char *pName)
     return ANIM_NUM_ASSOCGROUPS;
 }
 
+// libGTASA's DWARF defines GetAnimation(const char*) at :196, ahead of GetAnimation(uint32) at :218, and Android has
+// the same order. This one calls the uint32 one ahead of its definition, so cl holds it to the original's 4d42f0,
+// well after the uint32 one's 4d39f0. #4122 put the uint32 one first while it waited on GetHashKey's precompiled body,
+// which #4332's precompiled-header order has since moved ahead of it
+CAnimBlendHierarchy *CAnimManager::GetAnimation(const char *pName, const CAnimBlock *pAnimBlock)
+{
+    return GetAnimation(CKeyGen::GetUppercaseKey(pName), pAnimBlock);
+}
+
 CAnimBlendHierarchy *CAnimManager::GetAnimation(uint32 hashKey, const CAnimBlock *pAnimBlock)
 {
     CAnimBlendHierarchy *pAnim = &ms_aAnimations[pAnimBlock->m_animIndex];
@@ -135,11 +144,6 @@ CAnimBlendHierarchy *CAnimManager::GetAnimation(uint32 hashKey, const CAnimBlock
         pAnim++;
     }
     return NULL;
-}
-
-CAnimBlendHierarchy *CAnimManager::GetAnimation(const char *pName, const CAnimBlock *pAnimBlock)
-{
-    return GetAnimation(CKeyGen::GetUppercaseKey(pName), pAnimBlock);
 }
 
 const char *CAnimManager::GetAnimGroupName(AssocGroupId groupId)

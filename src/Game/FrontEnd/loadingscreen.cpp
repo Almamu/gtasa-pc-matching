@@ -61,6 +61,43 @@ void CLoadingScreen::Shutdown(bool bForce)
     }
 }
 
+// libGTASA's DWARF defines NewChunkLoaded at :324, between Shutdown (:202) and RenderSplash (:371), and Android's file
+// has it there too. It calls GetClockTime, DoPCScreenChange and DisplayPCScreen ahead of their definitions, so cl holds
+// it to the end of the file's functions, the original's 590d00. Its IL ahead of RenderSplash also lets RenderSplash
+// come out right after Shutdown (58ff60) instead of waiting on the precompiled CRect constructor
+void CLoadingScreen::NewChunkLoaded()
+{
+    if (!m_bActive)
+        return;
+
+    m_numChunksLoaded++;
+
+    if (m_chunkBarAppeared != -1)
+        m_PercentLoaded = (m_numChunksLoaded - m_chunkBarAppeared) * 100.0f / (140 - m_chunkBarAppeared);
+
+    float time = GetClockTime(true);
+    float timeSince = time - m_timeSinceLastScreen;
+
+    if (m_numChunksLoaded == 140)
+    {
+        DoPCScreenChange(true);
+        return;
+    }
+
+    if ((m_currDisplayedSplash == 0 && timeSince >= 5.5f) || (m_currDisplayedSplash != 0 && timeSince >= 5.0f))
+    {
+        DoPCScreenChange(false);
+        m_timeSinceLastScreen = time;
+
+        if (m_chunkBarAppeared == -1)
+            m_chunkBarAppeared = m_numChunksLoaded;
+    }
+    else
+    {
+        DisplayPCScreen();
+    }
+}
+
 void CLoadingScreen::RenderSplash()
 {
     CSprite2d::InitPerFrame();
@@ -461,37 +498,4 @@ void CLoadingScreen::DoPCScreenChange(Bool bLastOne)
 
     if (bLastOne)
         Shutdown(false);
-}
-
-void CLoadingScreen::NewChunkLoaded()
-{
-    if (!m_bActive)
-        return;
-
-    m_numChunksLoaded++;
-
-    if (m_chunkBarAppeared != -1)
-        m_PercentLoaded = (m_numChunksLoaded - m_chunkBarAppeared) * 100.0f / (140 - m_chunkBarAppeared);
-
-    float time = GetClockTime(true);
-    float timeSince = time - m_timeSinceLastScreen;
-
-    if (m_numChunksLoaded == 140)
-    {
-        DoPCScreenChange(true);
-        return;
-    }
-
-    if ((m_currDisplayedSplash == 0 && timeSince >= 5.5f) || (m_currDisplayedSplash != 0 && timeSince >= 5.0f))
-    {
-        DoPCScreenChange(false);
-        m_timeSinceLastScreen = time;
-
-        if (m_chunkBarAppeared == -1)
-            m_chunkBarAppeared = m_numChunksLoaded;
-    }
-    else
-    {
-        DisplayPCScreen();
-    }
 }
