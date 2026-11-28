@@ -178,6 +178,20 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Animation\AnimBlendNode.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="0"
+						ForcedIncludeFiles="$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="0"
+						ForcedIncludeFiles="$(NoInherit)"/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Animation\AnimBlendNode.h">
@@ -386,6 +400,20 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Audio\AEFrontendAudioEntity.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="0"
+						ForcedIncludeFiles="$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="0"
+						ForcedIncludeFiles="$(NoInherit)"/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Audio\AEFrontendAudioEntity.h">

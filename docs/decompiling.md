@@ -3928,8 +3928,13 @@ place in the same order, the game's 87 to 86. AnimManager.cpp, Timer.cpp and loa
 `/Yu` their `.bss` comes out of the original's order (5 of 8, 17 of 24 and 16 of 27 out of place, as pchbss found for
 the headers whose inlines read their statics), Timer.cpp's build stops at the data rows (`timerDef`'s section 112
 bytes where config/data/ has 100), and AnimManager.cpp's order doesn't improve (1 to 1: GetAnimation(const char *, ...)
-comes out early instead). No other file is to be added without the same measurements, and it isn't a per-file flag
-mechanism: a file that matches only under other flags is still a clue to its source.
+comes out early instead). pcho's scan (2026-11-28, every game unit compiled with `GTASA_PCH=0` against main, journal
+2026-11-28-*-pcho-*) added two that pass the same test, neither with a `.bss` symbol: AnimBlendNode.cpp (its copies 9 to
+3: CQuaternion's Copy, Scale, operator= and DotProduct and AnimBlendKeyFrame.h's DecompressAnimTranslation* in place)
+and AEFrontendAudioEntity.cpp (AddAudioEvent, which waited for CAESound(), in place). QuadTree.cpp, the only other unit
+that comes out closer, trades 5 copies for 2 own functions and isn't on it. No other file is to be added without the
+same measurements, and it isn't a per-file flag mechanism: a file that matches only under other flags is still a clue
+to its source.
 
 ## Inline copies and function order
 

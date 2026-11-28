@@ -193,13 +193,16 @@ PCH_MADE = "created.pch"
 # without it each comes out nearer the original's function order with the same bytes and .bss (npch). It's this
 # list, not a per-file mechanism: font.cpp, TxdLoad.cpp and credits.cpp want the same but their .bss proves /Yu
 # (pchm2).
-# Journals: docs/journal/2026-11-25-1340-pchm2-*, -1530-pch5-*, -1900-pch6-*, -2000-npch-*, 2026-11-26-*-npch2-*
+# Journals: docs/journal/2026-11-25-1340-pchm2-*, -1530-pch5-*, -1900-pch6-*, -2000-npch-*, 2026-11-26-*-npch2-*,
+# 2026-11-28-*-pcho-*
 NO_PCH_UNITS = [
     "src/Game/Animation/AnimBlendAssocGroup.cpp",  # 3 to 0 out of place; held on GetAnimation, GetHashKey (pch5)
     "src/Game/Animation/AnimBlendAssociation.cpp",  # 4 to 0; held on CAnimBlendHierarchy's accessors (pch5)
     "src/Game/Animation/AnimBlendHierarchy.cpp",  # 4 to 0; FindSequence (ex 0x123) can't pass any .pch (pch6)
+    "src/Game/Animation/AnimBlendNode.cpp",  # copies 9 to 3; CQuaternion's and AnimBlendKeyFrame.h's, no .bss (pcho)
     "src/Game/Animation/AnimBlendSequence.cpp",  # 1 to 0; held on its own header's accessors (pch5)
     "src/Game/Animation/RpAnimBlendClump.cpp",  # 1 to 0; held on GetHashKey (pch5)
+    "src/Game/Audio/AEFrontendAudioEntity.cpp",  # 1 to 0; AddAudioEvent held on CAESound(), no .bss (pcho)
     "src/Game/Audio/AETwinLoopSoundManager.cpp",  # 2 to 0; held on CAESound's setters (pch5)
     "src/Game/Audio/AEWaterCannonAudioEntity.cpp",  # 1 to 0; held on CAESound::SetEnvironment (pch6)
     "src/Game/Core/cutscenecamera.cpp",  # 1 to 0; held on CVector::operator+=, .bss 7 of 7 in place (npch2)
