@@ -153,10 +153,98 @@ CAudioFileQT::~CAudioFileQT()
     }
 }
 
+// QuickTime is PC only, so the original's layout is the evidence for this order: its `??_G` (4e7c50) comes out at the
+// end of cl 13's first pass, ahead of loadQuickTime (4e7c70) and Initialise (4e7cb0), so both were held, and a
+// function is held when it calls one defined after it (docs/symptoms/2026-11-28-0533-cpx-*). Defined here, ahead of
+// StartQuickTime and GetMovieMedia, they are; the prototypes are what that order needs
+OSErr StartQuickTime();
+OSErr GetMovieMedia(char *pPath, Movie *outMovie, Media *outMedia);
+OSErr GetSoundDescription(Media media, Ptr *outAtom, tQTSoundInfo *outInfo);
+Boolean FillBufferDataProc(SoundComponentData **outData, void *inRefCon);
+
+bool loadQuickTime()
+{
+    return StartQuickTime() == noErr;
+}
+
 void unloadQuickTime()
 {
     ExitMovies();
     TerminateQTML();
+}
+
+bool CAudioFileQT::Initialise()
+{
+    tQTSoundInfo info;
+    Ptr pAtom = NULL;
+
+    if (GetMovieMedia(m_pPath, &m_Movie, &m_Media) != noErr)
+        return false;
+    if (GetSoundDescription(m_Media, &pAtom, &info) != noErr)
+        return false;
+
+    m_InputFormat.flags = 0;
+    m_InputFormat.format = info.format;
+    m_InputFormat.numChannels = info.numChannels;
+    m_InputFormat.sampleSize = info.sampleSize;
+    m_InputFormat.sampleRate = info.sampleRate;
+    m_InputFormat.sampleCount = 0;
+    m_InputFormat.buffer = NULL;
+    m_InputFormat.reserved = 0;
+
+    m_OutputFormat.flags = 0;
+    m_OutputFormat.format = kSoundNotCompressed;
+    m_OutputFormat.numChannels = 2;
+    m_OutputFormat.sampleSize = 16;
+    m_OutputFormat.sampleRate = 44100 << 16;
+    m_OutputFormat.sampleCount = 0;
+    m_OutputFormat.buffer = NULL;
+    m_OutputFormat.reserved = 0;
+
+    m_FillData.isSourceVBR = info.compressionID == variableCompression;
+
+    if (SoundConverterOpen(&m_InputFormat, &m_OutputFormat, &m_SoundConverter) != noErr)
+        return false;
+
+    SoundConverterSetInfo(m_SoundConverter, siClientAcceptsVBR, (void *)true);
+    OSErr err = SoundConverterSetInfo(m_SoundConverter, siDecompressionParams, pAtom);
+    if (pAtom)
+        DisposePtr(pAtom);
+    if (err != siUnknownInfoType && err != noErr)
+        return false;
+
+    if (SoundConverterBeginConversion(m_SoundConverter) != noErr)
+        return false;
+
+    m_FillData.sourceMedia = m_Media;
+    m_FillData.getMediaAtThisTime = 0;
+    m_FillData.sourceDuration = GetMediaDuration(m_Media);
+    m_FillData.isThereMoreSource = true;
+    m_FillData.maxBufferSize = 0x10000;
+    m_FillData.hSource = NewHandle(m_FillData.maxBufferSize);
+    if (MemError() != noErr)
+        return false;
+    MoveHHi(m_FillData.hSource);
+    HLock(m_FillData.hSource);
+
+    m_FillData.compData.desc = m_InputFormat;
+    m_FillData.compData.desc.buffer = (unsigned char *)*m_FillData.hSource;
+    m_FillData.compData.desc.flags = kExtendedSoundData;
+    m_FillData.compData.recordSize = sizeof(ExtendedSoundComponentData);
+    m_FillData.compData.extendedFlags = kExtendedSoundSampleCountNotValid | kExtendedSoundBufferSizeValid;
+    if (m_FillData.isSourceVBR)
+        m_FillData.compData.extendedFlags |= kExtendedSoundCommonFrameSizeValid;
+    m_FillData.compData.bufferSize = 0;
+
+    m_FillBufferUPP = FillBufferDataProc;
+    m_nSampleRate = 44100;
+    m_fSamplesPerMs = 44.1f;
+    m_nLengthMs = m_FillData.sourceDuration * (1.0f / 44.1f);
+
+    m_bInitialised = true;
+    if (GetStreamLengthMs() < 7000)
+        m_bInitialised = false;
+    return m_bInitialised;
 }
 
 long CAudioFileQT::FillBuffer(void *pBuffer, unsigned long size)
@@ -351,83 +439,4 @@ Boolean FillBufferDataProc(SoundComponentData **outData, void *inRefCon)
 
     *outData = &pFillData->compData.desc;
     return pFillData->isThereMoreSource;
-}
-
-bool loadQuickTime()
-{
-    return StartQuickTime() == noErr;
-}
-
-bool CAudioFileQT::Initialise()
-{
-    tQTSoundInfo info;
-    Ptr pAtom = NULL;
-
-    if (GetMovieMedia(m_pPath, &m_Movie, &m_Media) != noErr)
-        return false;
-    if (GetSoundDescription(m_Media, &pAtom, &info) != noErr)
-        return false;
-
-    m_InputFormat.flags = 0;
-    m_InputFormat.format = info.format;
-    m_InputFormat.numChannels = info.numChannels;
-    m_InputFormat.sampleSize = info.sampleSize;
-    m_InputFormat.sampleRate = info.sampleRate;
-    m_InputFormat.sampleCount = 0;
-    m_InputFormat.buffer = NULL;
-    m_InputFormat.reserved = 0;
-
-    m_OutputFormat.flags = 0;
-    m_OutputFormat.format = kSoundNotCompressed;
-    m_OutputFormat.numChannels = 2;
-    m_OutputFormat.sampleSize = 16;
-    m_OutputFormat.sampleRate = 44100 << 16;
-    m_OutputFormat.sampleCount = 0;
-    m_OutputFormat.buffer = NULL;
-    m_OutputFormat.reserved = 0;
-
-    m_FillData.isSourceVBR = info.compressionID == variableCompression;
-
-    if (SoundConverterOpen(&m_InputFormat, &m_OutputFormat, &m_SoundConverter) != noErr)
-        return false;
-
-    SoundConverterSetInfo(m_SoundConverter, siClientAcceptsVBR, (void *)true);
-    OSErr err = SoundConverterSetInfo(m_SoundConverter, siDecompressionParams, pAtom);
-    if (pAtom)
-        DisposePtr(pAtom);
-    if (err != siUnknownInfoType && err != noErr)
-        return false;
-
-    if (SoundConverterBeginConversion(m_SoundConverter) != noErr)
-        return false;
-
-    m_FillData.sourceMedia = m_Media;
-    m_FillData.getMediaAtThisTime = 0;
-    m_FillData.sourceDuration = GetMediaDuration(m_Media);
-    m_FillData.isThereMoreSource = true;
-    m_FillData.maxBufferSize = 0x10000;
-    m_FillData.hSource = NewHandle(m_FillData.maxBufferSize);
-    if (MemError() != noErr)
-        return false;
-    MoveHHi(m_FillData.hSource);
-    HLock(m_FillData.hSource);
-
-    m_FillData.compData.desc = m_InputFormat;
-    m_FillData.compData.desc.buffer = (unsigned char *)*m_FillData.hSource;
-    m_FillData.compData.desc.flags = kExtendedSoundData;
-    m_FillData.compData.recordSize = sizeof(ExtendedSoundComponentData);
-    m_FillData.compData.extendedFlags = kExtendedSoundSampleCountNotValid | kExtendedSoundBufferSizeValid;
-    if (m_FillData.isSourceVBR)
-        m_FillData.compData.extendedFlags |= kExtendedSoundCommonFrameSizeValid;
-    m_FillData.compData.bufferSize = 0;
-
-    m_FillBufferUPP = FillBufferDataProc;
-    m_nSampleRate = 44100;
-    m_fSamplesPerMs = 44.1f;
-    m_nLengthMs = m_FillData.sourceDuration * (1.0f / 44.1f);
-
-    m_bInitialised = true;
-    if (GetStreamLengthMs() < 7000)
-        m_bInitialised = false;
-    return m_bInitialised;
 }
