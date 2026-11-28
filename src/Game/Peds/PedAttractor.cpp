@@ -5,13 +5,14 @@
 #include "PedIntelligence.h"
 #include "pedplacement.h"
 #include "../Core/General.h"
-#include "../Core/Pools.h"
 #include "../Core/World.h"
 #include "../Event/Events.h"
 #include "../Maths/Maths.h"
 #include "../Maths/matrix.h"
 #include "../Renderer/2DEffect.h"
 #include "../Task/TaskBasic.h"
+// Pools.h after TaskBasic.h: GetQueueSlot (5e9590), then GetPedAttractorPool (5e95a0)
+#include "../Core/Pools.h"
 #include "../Task/TaskGoTo.h"
 
 std::vector<const CTask *> CPedAttractor::ms_tasks;

@@ -35,7 +35,6 @@
 #include "../Renderer/clouds.h"
 #include "../Collision/CollisionPlugin.h"
 #include "../Renderer/Coronas.h"
-#include "../Renderer/credits.h"
 #include "../Pipes/CustomBuildingRenderer.h"
 #include "../Control/darkel.h"
 #include "Debug.h"
@@ -55,6 +54,8 @@
 #include "../Renderer/Shadows.h"
 #include "../Renderer/skidmarks.h"
 #include "../Control/script.h"
+// credits.h after script.h: CHeli's and CTheScripts' search-light counts (53d590/a0), then CCredits::Render (53d5b0)
+#include "../Renderer/credits.h"
 #include "user.h"
 #include "../Control/record.h"
 #include "../RwStuff/VisibilityPlugins.h"
