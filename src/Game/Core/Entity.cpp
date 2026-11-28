@@ -1,3 +1,25 @@
+// CustomBuildingDNPipeline.h (nvc, nvcClump) and the two inlines that call them come first: the original's layout
+// places them. Their copies (5327c0, 5327d0) are the original's first two, ahead of Entity.h's (Placeable.h's
+// HasFullTransform)
+#include "../Pipes/MBR/CustomBuildingDNPipeline.h"
+
+// PC-only, with no name anywhere: this file's first two copies (5327c0, 5327d0) are bare jumps to nvc and nvcClump,
+// so the original called those through inlines taking the same arguments
+// The inlines are written from their copies; their real names, owner, header and which calls went through them
+// aren't known (was FAKEMATCH #2870; accepted as class ST under the naming rule and ruling 1, maintainer 2026-11-20 on
+// #3296)
+// real name unknown: named from what it does: an invented inline that calls nvc (was sub_5327C0)
+inline void UpdateAtomicDNColours(RpAtomic *pAtomic, RwBool bForce)
+{
+    nvc(pAtomic, bForce);
+}
+
+// real name unknown: named from what it does: an invented inline that calls nvcClump (was sub_5327D0)
+inline void UpdateClumpDNColours(RpClump *pClump, RwBool bForce)
+{
+    nvcClump(pClump, bForce);
+}
+
 #include "Entity.h"
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/RpAnimBlend.h"
@@ -9,7 +31,6 @@
 #include "../Effects/fx.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../Pipes/CustomBuildingRenderer.h"
-#include "../Pipes/MBR/CustomBuildingDNPipeline.h"
 #include "../Renderer/Coronas.h"
 #include "../Renderer/CustomRoadsignMgr.h"
 #include "../Renderer/Shadows.h"
@@ -48,23 +69,6 @@
 // RenderWare's UV animation and MatFX plugins
 #include <rpuvanim.h>
 #include <rpmatfx.h>
-
-// PC-only, with no name anywhere: this file's first two copies (5327c0, 5327d0) are bare jumps to nvc and nvcClump,
-// so the original called those through inlines taking the same arguments
-// The inlines are written from their copies; their real names, owner, header and which calls went through them
-// aren't known (was FAKEMATCH #2870; accepted as class ST under the naming rule and ruling 1, maintainer 2026-11-20 on
-// #3296)
-// real name unknown: named from what it does: an invented inline that calls nvc (was sub_5327C0)
-inline void UpdateAtomicDNColours(RpAtomic *pAtomic, RwBool bForce)
-{
-    nvc(pAtomic, bForce);
-}
-
-// real name unknown: named from what it does: an invented inline that calls nvcClump (was sub_5327D0)
-inline void UpdateClumpDNColours(RpClump *pClump, RwBool bForce)
-{
-    nvcClump(pClump, bForce);
-}
 
 CEntity::CEntity()
 {

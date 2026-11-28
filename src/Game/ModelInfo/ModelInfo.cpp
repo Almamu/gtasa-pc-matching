@@ -1,3 +1,6 @@
+// handy.h first: the original's layout places it. Its DESTROYATOMIC (4c54e0) is the original's first copy, ahead of
+// BaseModelInfo.h's ~CBaseModelInfo; without this line it comes in later, through 2DEffect.h
+#include "../RwStuff/handy.h"
 #include "BaseModelInfo.h"
 #include "ModelInfo.h"
 #include "TimeModelInfo.h"
