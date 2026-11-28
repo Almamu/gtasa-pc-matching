@@ -103,6 +103,8 @@ HEADER = os.path.join(ROOT, "config", "pe-header.bin")
 IMPORT_DEFINITIONS = os.path.join(ROOT, "config", "imports")
 # the Ogg Vorbis SDK's import library
 VORBISFILE_LIBRARY = os.path.join(ROOT, "deps", "oggvorbis-win32sdk-1.0.1", "lib", "vorbisfile.lib")
+# Creative's EAX Unified import library: EAX.DLL by ordinal, EAXDirectSoundCreate8 at 6
+EAX_LIBRARY = os.path.join(ROOT, "deps", "eax-unified", "lib", "eax.lib")
 SDK_LIBRARIES = ["advapi32.lib", "gdi32.lib", "kernel32.lib", "ole32.lib", "user32.lib", "winmm.lib", "ws2_32.lib"]
 SCRIPT = os.path.join(BUILD, "gta_sa.ld")
 # the import thunks, which Microsoft's linker writes for an import library's functions, and thunks.py from
@@ -1421,7 +1423,7 @@ def import_libraries():
         libraries.append(os.path.join(OBJ, library))
     sdk = os.path.join(vc7.VC7, "PLATFORMSDK", "lib")
     found = {name.lower(): name for name in os.listdir(sdk)}
-    return libraries + [os.path.join(sdk, found[library]) for library in SDK_LIBRARIES] + [VORBISFILE_LIBRARY]
+    return libraries + [os.path.join(sdk, found[library]) for library in SDK_LIBRARIES] + [VORBISFILE_LIBRARY, EAX_LIBRARY]
 
 
 def link_nonmatching(files, output, placed=None, padded=False, as_matching=False):

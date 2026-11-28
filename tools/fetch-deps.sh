@@ -44,4 +44,8 @@ fetch oggvorbis-win32sdk-1.0.1 OggVorbis-win32sdk-1.0.1.zip https://web.archive.
 # Creative's EAX 4.0 eax.h (rev 1.6.3, Feb 2003), as Jedi Academy's released source has it: Creative's SDK isn't online
 fetch eax40/include eax.h https://raw.githubusercontent.com/grayj/Jedi-Academy/master/codemp/client/eax/eax.h \
   10b2b2c4532185009280e64200c892e470dfe59fba2be3d74a6074709eb55b97
+# Creative's EAX Unified import library (EAX.DLL by ordinal, EAXDirectSoundCreate8 at 6), as the EAX 2.0 SDK in Dark
+# Basic Pro's released source has it: Creative's EAX 4.0 Unified SDK download is login-only and not archived
+fetch eax-unified/lib eax.lib https://raw.githubusercontent.com/Dark-Basic-Software-Limited/Dark-Basic-Pro/Initial-Files/SDK/EAX2/Libs/eax.lib \
+  0c18782e18790cef8ff1b74226248211ab9eba95744b56e30eb0d54ad1522fa8
 # zlib, libpng and libjpeg aren't downloaded: their releases' files are committed in thirdparty/ (docs/third-party.md)

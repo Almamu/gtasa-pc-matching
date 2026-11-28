@@ -91,7 +91,8 @@ DEPS = [("deps/vc7/BIN/CL.EXE", "VS.NET 2002's cl 13"), ("deps/vc6/BIN/CL.EXE", 
         ("deps/dx90bsdk/sdk/Include/d3d9.h", "the DirectX 9.0b SDK"),
         ("deps/rw36/RW36/Graphics/rwsdk/include/d3d9", "the RenderWare 3.6 SDK"),
         ("deps/oggvorbis-win32sdk-1.0.1/lib/vorbisfile.lib", "the Ogg Vorbis SDK"),
-        ("deps/eax40/include/eax.h", "the EAX 4.0 SDK's eax.h")]
+        ("deps/eax40/include/eax.h", "the EAX 4.0 SDK's eax.h"),
+        ("deps/eax-unified/lib/eax.lib", "Creative's EAX Unified eax.lib")]
 
 
 def error(origin, code, text):
