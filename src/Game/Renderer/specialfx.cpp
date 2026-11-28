@@ -96,10 +96,6 @@ static RwIm2DVertex MirrorVertex[4];
 
 C3dMarkers::user3dMarkers C3dMarkers::ms_user3dMarkers[5];
 
-C3dMarkers::directionArrows C3dMarkers::ms_directionArrows[5];
-
-CVector CMirrors::MirrorNormal;
-
 
 float TrafficLightsSide[6] = {-0.09f, 0.09f, 0.162f, 0.09f, -0.09f, -0.162f};
 float TrafficLightsUp[6] = {0.162f, 0.162f, 0.0f, -0.162f, -0.162f, 0.0f};
@@ -219,6 +215,10 @@ RpAtomic *C3dMarkers::User3dMarkerAtomicCB(RpAtomic *pAtomic, void *pData)
 
     return NULL;
 }
+
+// Ahead of DirectionArrowsInit, as Android defines it (its specialfx.cpp:194): its implicit constructor's copy then
+// comes out between User3dMarkerAtomicCB's and DirectionArrowsInit's, at 7210f0 as the original's (#3750)
+C3dMarkers::directionArrows C3dMarkers::ms_directionArrows[5];
 
 void C3dMarkers::DirectionArrowsInit()
 {
@@ -2454,6 +2454,10 @@ void CCheckpoints::DeleteCP(uint32 nIdentifier, uint16 nType)
         }
     }
 }
+
+// With CMirrors's functions, as Android defines it (its specialfx.cpp:2306), and after ms_directionArrows as the
+// original's .bss has them (c802e8, c803d8)
+CVector CMirrors::MirrorNormal;
 
 void CMirrors::ShutDown()
 {
