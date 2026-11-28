@@ -67,7 +67,7 @@ the place of build.py's (found as for --nonmatching --compiled, below), with eve
 and the comparison on the link that's there (its post-build step), the SecuROM pass sizing cl's code from DIR's
 objects.
 
-build.py --link7 (off by default) links with this in ld's place: it writes its script as ever but runs no ld, and
+build.py (--link7, its default) links with this in ld's place: it writes its script as ever but runs no ld, and
 link() takes the layout from the script (script_reference) instead of ld's map: the objects' order, the library members
 linked, and for the names only config/aliases/ joins, where the script sends them and what the objects define there.
 The script gives the same link as the map, the same command line, weak externals and image but for its time stamps
@@ -82,9 +82,10 @@ function (LNK4037), so it can't give the original's order (the measurement is in
 --nonmatching links the non-matching build with LINK (#3749): the objects build.py --nonmatching compiles (NONMATCHING
 defined in every file with something not matching), in the same plain object order, nothing placed or reordered, no
 absolute symbols (it fails if a name needs one), and no SecuROM pass, header or IAT patch. It writes
-build/link7/gta_sa_nonmatching.exe and its map. --check then compares it with build.py --nonmatching's
-build/gta_sa_nonmatching.exe, which links the same objects with ld (check_nonmatching): every input section of code
-and data has to have the same bytes in LINK's image but for pointers that moved with what they point to. It counts
+build/link7/gta_sa_nonmatching.exe and its map. --check then compares it with build.py --nonmatching --ld's
+build/gta_sa_nonmatching.exe, which links the same objects with ld (check_nonmatching), so that has to run first:
+every input section of code and data has to have the same bytes in LINK's image but for pointers that moved with what
+they point to. It counts
 apart the pointers ld's link sends to asm/'s copy of a file's data and the library members LINK pulls itself, and
 fails on anything else in the game's, RenderWare's or asm/'s objects, on pointers that disagree on where a section
 went and on pointers of ld's to where it put nothing; what it can't explain goes to build/link7/unexplained.txt. It's
@@ -1719,7 +1720,7 @@ def check_nonmatching():
     pulled and ld didn't."""
     ld_map = build.NONMATCHING_OUTPUT[:-4] + ".map"
     if not os.path.exists(build.NONMATCHING_OUTPUT) or not os.path.exists(ld_map):
-        print("no build/gta_sa_nonmatching.exe to check against: run tools/build.py --nonmatching")
+        print("no build/gta_sa_nonmatching.exe to check against: run tools/build.py --nonmatching --ld --link-only")
         return False
     _, ld_names, by_address = reference_map(ld_map)
     link_names = link_symbols(NONMATCHING_OUTPUT[:-4] + ".map")

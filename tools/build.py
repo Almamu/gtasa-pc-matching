@@ -36,12 +36,16 @@ second link, build/obj/gta_sa_patched.exe, is only made if they ever place diffe
 
 --link7 links with VS.NET 2002's LINK.EXE 7.0 instead of ld, as the original was (#3736): the script is written as
 ever, but tools/link7.py links the objects from it (link7.script_reference), and postlink.py's passes run on LINK's exe
-and map. It's off by default, as LINK's link doesn't match yet (the function order, #3750). In place of ld's map it
+and map. It's the default (LINK7_BY_DEFAULT), with nothing emulated: LINK lays out cl's objects as cl wrote them, so
+the build matches once the sources give the original's function and inline-copy order (#3750, #3751). --ld links with
+ld instead, as the tools that make their own trial links through build.py (securom.py, make-patch.py,
+check-relocation.py) always do, and build.py --nonmatching --ld writes ld's non-matching exe, which link7.py
+--nonmatching --check compares with. In place of ld's map it
 writes the script's layout as ld's map has it (link7.write_layout) where that map would be, build/obj/gta_sa.map,
 which try-func.py, check-relocation.py, bss-order.py, data-coverage.py, link7.py and ide.py read, so they work after
 either link. With --nonmatching, it's link7.py --nonmatching's link of the non-matching build by LINK, in
 build/link7/gta_sa_nonmatching.exe, in the object order of the matching build's layout, so a matching build (of
-either linker) has to have been made first. LINK7_BY_DEFAULT makes --link7 the default, and --ld then links with ld.
+either linker) has to have been made first.
 
 --nonmatching links everything in src/, matching or not, with NONMATCHING defined, wherever it ends up, so what moves
 things around has to work: the import tables come from import libraries instead of imports.py's, the header is the linker's own, and there's nothing
@@ -227,9 +231,10 @@ LINKER = "i686-w64-mingw32-ld"
 # --link7: LINK 7.0 links instead of LINKER (link_with_link7, link_nonmatching_with_link7). main() sets it, so the
 # tools that link through build.py for their own trials (securom.py, make-patch.py) keep ld's link and its map
 LINK7 = False
-# the switch-over (#3736, ROADMAP.md Phase 2): True makes LINK 7.0 build.py's link, and --ld ld's again for a while;
-# ide.py follows it. It goes True once build.py --link7 matches (the function order, #3750)
-LINK7_BY_DEFAULT = False
+# the switch-over (#3736, ROADMAP.md Phase 2): True makes LINK 7.0 build.py's link, and --ld ld's again; ide.py and
+# gen-ide.py follow it. True since the user's decision that the build is the sources and the original's tools only,
+# with no order emulation (2026-11-27/28), so build.py matches only once the sources give the original's order
+LINK7_BY_DEFAULT = True
 CODE_START = 0x401000
 LAUNCH_ATTEMPTS = 3
 LAUNCH_FAILURE = "ShellExecuteEx failed"
