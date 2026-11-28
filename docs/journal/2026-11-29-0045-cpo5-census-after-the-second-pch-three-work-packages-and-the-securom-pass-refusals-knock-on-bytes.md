@@ -15,7 +15,7 @@ estimate) as ready-to-use briefs for the maintainer's agents wp4/wp5/wp6.
   fixed AEWeaponAudioEntity's and carctrl's;
 - `.data` and every other section are 100%, and the build `matches` before and after the LINK 7 link.
 
-Nothing in src/ changed. This entry is docs only.
+Nothing in src/ changed. This entry is docs only. On #3751: the census [7247661938](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7247661938), and the briefs WP4 [7247667882](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7247667882), WP5 [7247668144](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7247668144) and WP6 [7247668382](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7247668382).
 
 ## Method
 
