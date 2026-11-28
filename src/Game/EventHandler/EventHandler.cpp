@@ -3,10 +3,10 @@
 #include "../Core/Timer.h"
 #include "../Event/EventTypes.h"
 #include "../Peds/Ped.h"
-// Events.h right after Ped.h: in the original, Events.h's copies (4b7ee0-4b84d0) come right after CPlaceable's
-// (4b7ec0-4b7ed0), ahead of AnimBlendAssociation.h's two (4b84e0-4b84f0; here they still come first, through Ped.h)
-// and of every task header's below, and CEventLeaderExitedCarAsDriver's among them put its vtable (85b898) ahead of
-// CTaskSimpleOnEscalator's.
+// Events.h right after Ped.h: in the original, Events.h's copies (4b7ee0-4b84d0) come right after Placeable.h's
+// (CSimpleTransform::GetTranslate 4b7ec0, CPlaceable::GetPosition 4b7ed0), ahead of AnimBlendAssociation.h's two
+// (4b84e0-4b84f0; here they still come first, through Ped.h) and of every task header's below, and
+// CEventLeaderExitedCarAsDriver's among them put its vtable (85b898) ahead of CTaskSimpleOnEscalator's.
 // Ahead of Ped.h, where Android has it, ComputePlayerCollisionWithPedResponse, ComputeDeadPedResponse and
 // ComputeSpecialResponse wait to the unit's end, and the original's don't
 #include "../Event/Events.h"
