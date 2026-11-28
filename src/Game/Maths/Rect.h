@@ -12,9 +12,11 @@ public:
     float right;
     float bottom;
 
-    // In libGTASA's definition order, which cl 13 writes the copies out in: the DWARF has IsInvalid's body in the class
-    // (Rect.h:39) and the others defined after it, in this order (:47-180). IplStore.obj's copies agree (IsInvalid ahead
-    // of CRect(float, float, float, float), Grow ahead of IsInside)
+    // In libGTASA's definition order, which cl 13 writes the copies out in. libGTASA's DWARF declares the other 12 at
+    // its Rect.h:18-37, ahead of IsInvalid's in-class body (:39), and defines them after the class, in that order
+    // (:47-180), so IsInvalid comes first here and the 12 bodies follow it. The original's copies agree: IsInvalid
+    // ahead of CRect(float, float, float, float) (404190, 4041c0), Init ahead of operator+= (4041e0, 404200) and Grow
+    // ahead of IsInside (404260, 404290)
     bool IsInvalid() const { return left > right || bottom > top; }
 
     CRect() { Init(); }
@@ -106,11 +108,12 @@ public:
         y = (top + bottom) * 0.5f;
     }
 
-    // Android's; the DWARF's Rect.h:37, inlined in 30 units
+    // Android's; libGTASA's DWARF declares it at its Rect.h:37 and defines it at :180, inlined in 30 units
     CVector2D GetCenter() const { return CVector2D((left + right) * 0.5f, (top + bottom) * 0.5f); }
 };
 
-// Android's (the DWARF's Rect.h:40 and 41)
+// Android's free functions. In libGTASA's DWARF they're in-class friends (its Rect.h:40 and 41); no PC object calls
+// either one, so no copy shows where the original has them
 inline bool operator==(const CRect &r1, const CRect &r2)
 {
     return r1.left == r2.left && r1.bottom == r2.bottom && r1.right == r2.right && r1.top == r2.top;

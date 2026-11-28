@@ -1,6 +1,7 @@
-// Ped.h, TaskGoTo.h and Events.h ahead of TaskGangs.h's bodies: the original's copies run CPhysical::ApplyTurnForce
-// (65da70), CTaskSimpleGoTo::GetTargetRadius (65dae0), CEventLeanOnVehicle's and CEventPassObject's (65daf0-65de20),
-// then CTaskComplexProstituteSolicit::SetHadEnough (65de30)
+// Ped.h, TaskGoTo.h and Events.h ahead of TaskGangs.h's bodies, placed by the original's layout, not Android's list
+// (which has TaskGangs.h first): the original's copies run CPhysical::ApplyTurnForce (65da70),
+// CTaskSimpleGoTo::GetTargetRadius (65dae0), CEventLeanOnVehicle's and CEventPassObject's (65daf0-65de20), then
+// CTaskComplexProstituteSolicit::SetHadEnough (65de30)
 #include "../Peds/Ped.h"
 #include "TaskGoTo.h"
 #include "../Event/Events.h"
