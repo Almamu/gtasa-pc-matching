@@ -790,8 +790,9 @@ public:
         return false;
     }
     bool IsEmpty() const { return m_tasks[0] == NULL; }
-    // libGTASA's DWARF declares this (TaskBasic.h:2185) and no libGTASA unit has code for it; the body is Android's.
-    // Nothing calls it, so no unit writes out a copy
+    // libGTASA's DWARF defines this in the class here (TaskBasic.h:2185, parameter i; inlined only, no symbol) and
+    // inlines it only into the mobile CTaskSequences::Save (TaskBasic.cpp:3769). PC has no Save and nothing else calls
+    // it, so no unit writes out a copy. The body is Android's
     const CTask *GetTask(const int i) { return m_tasks[i]; }
     void SetRepeatMode(const int iRepeatMode) { m_iRepeatMode = iRepeatMode; }
     // libGTASA's DWARF declares this (TaskBasic.h:2097); no libGTASA unit defines it

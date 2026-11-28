@@ -23594,7 +23594,6 @@ rwcseg/00857404_rwProcessorInitialize.asm
 rwcseg/0085742b_sub_85742b.asm
 rwcseg/00857432_rwProcessorForceSinglePrecision.asm
 imports/00858000_imp__RegCloseKey_4.asm
-rdata/00858378.asm
 rdata/00858380.asm
 rdata/0085839c.asm
 rdata/00858438.asm
