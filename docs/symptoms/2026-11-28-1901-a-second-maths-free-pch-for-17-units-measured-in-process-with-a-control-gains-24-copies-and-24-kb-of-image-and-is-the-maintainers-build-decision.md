@@ -59,6 +59,12 @@ with its `.pch` made by a `/Yc` compile of its own, and tools/ is the maintainer
 (#3751 [7243494047](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7243494047),
 [cpo4's journal](../journal/2026-11-28-1800-cpo4-census-by-image-bytes-three-work-packages-and-init-overlays-weaponmodelinfo-h.md)),
 and sum12 ranked it first of the open decisions (#3296
-[7243038533](https://github.com/Almamu/gtasa-pc-matching/issues/3296#issuecomment-7243038533)). The figures are on
-e6ddd3028, before #4337 to #4340, which touch none of the 17 units. Measure again on the main it would land on, as
-the image moved by 14,783 bytes since.
+[7243038533](https://github.com/Almamu/gtasa-pc-matching/issues/3296#issuecomment-7243038533)). The maintainer's wp1
+then built A as a real build.py mechanism in a private copy of the tree (a `SECOND_PCH_UNITS` list, its header made
+by `/Yc` of PCH_UNIT, about 30 lines; not landed) and measured it on main 5e7022f14
+([wp1's journal](../journal/2026-11-28-1925-wp1-the-precompiled-headers-bounds-no-list-move-and-the-second-pch-built-and-measured-for-a-ruling.md), #4341): copies (seq2)
+322 → **298**, own 10 → **9**, `.text` in place 97.57% → 98.06%, objects at address 800 → 809, LINK 7 image 123,044
+→ **98,852** bytes differ (patched 121,036 → 95,949), `.bss` the same in all 473 objects, and every gate passes.
+Physical gives 10,591 of the 24,192 bytes and font 4,355. Its `count-windows.py` rooms agree with pchy's: carctrl
+430050 -32..+3 and AEPedSpeech 4e4840 -32..+29. So the in-process measure and the real mechanism give the same
+gain, on two mains.

@@ -39,7 +39,11 @@ into the `.pch` through entryexits.h. Gaps that crossed zero, or came near it:
 
 #4338: own 13 → 10, seq3 263 → 259, strict byte-exact +72, LINK 7 image -3,956 bytes, every 64-shift map the same.
 The margin is only 166 bytes: a precompiled-header change that puts more than 166 bytes of bodies ahead of
-`CRect(MMMM)` holds RenderSplash again. That's a bound for WP1's levers, such as sprite2d.h or Rect.h earlier.
+`CRect(MMMM)` holds RenderSplash again. That's a bound for WP1's levers. wp1 then swept Rect.h through the list on
+5770cbfca, where only loadingscreen's two gained, and re-tried its best places on 5e7022f14, after #4338: own stays
+at main's 8 by its per-unit count and copies go 322 → 322-324, so Rect.h earlier has nothing left to buy. No place
+of sprite2d.h puts Sprite's AddTrilistIndices in order either
+([wp1's journal](../journal/2026-11-28-1925-wp1-the-precompiled-headers-bounds-no-list-move-and-the-second-pch-built-and-measured-for-a-ruling.md), #4341).
 
 **Then check that nothing else moved.** rch re-checked the rest on main e6ddd3028 and found nothing more (#3750
 [7243859666](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7243859666); kit in zsrv's scratch

@@ -16,9 +16,10 @@ Copy counts are seq3 unless a row says seq2, the measure of the maintainer's fle
 | #4338 | own19 | AnimManager.cpp's GetAnimation pair and loadingscreen.cpp's NewChunkLoaded in libGTASA's order: own 13 → 10, seq3 263 → 259, image -3,956 | aud135 claimed it ([7243719270](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7243719270)); no verdict when this was written |
 | #4339 | nit2 | comments from the #4333 and #4335 audits, and CPedStuckChecker's `m_nStuck = PED_NOT_STUCK` (Android's :81) | aud135 (same claim); nit2's objcmp: 0 sections differ |
 | #4340 | fmx | #4199's RequestTxd body as an (RV) note, at the original's place ahead of EmptyStreamingFunction1, closing #4199: census 324 → 323 | none yet |
+| #4341 | wp1 (the maintainer's) | docs: WP1, no precompiled.h list move helps, and the second `.pch` built as a real mechanism and measured for a ruling ([journal](2026-11-28-1925-wp1-the-precompiled-headers-bounds-no-list-move-and-the-second-pch-built-and-measured-for-a-ruling.md)) | docs |
 
 #4338 and #4339 merged within 7 seconds of each other (18:20Z), and #4340 at 18:51Z. The counts below are on the
-result.
+result. #4341 (docs only, 19:26Z) came after them.
 
 No-PR passes:
 
@@ -62,7 +63,8 @@ No-PR passes:
   (500).
 - **LINK 7 image:** `build.py --link-only --link7` gives **123,044** bytes differing (compact) and **121,036**
   (patched), from 139,178 and 137,170. By PR: #4335 1,351 (doc71's 139,178 → cen9's 137,827; #4334 is docs), #4337
-  10,823 (cpo4), #4338 3,956 (own19), and #4340 1 (123,045 on 5e7022f14). The SecuROM pass can't rewrite 39 of the
+  10,823 (cpo4) and #4338 3,956 (own19). doc72's run on 5e7022f14 gave 123,045, and wp1's 123,044, so #4340 changed
+  nothing measurable. The SecuROM pass can't rewrite 39 of the
   compact exe's 204 functions and 8 of the patched one's 10. The command leaves LINK's image in
   `build/gta_sa_original.exe`, so build.py ran again after it, ending `matches`.
 - **`.pch`:** no change to precompiled.h since #4332. The /O2 `.pch` is still 050705fc0f440dfa.
@@ -85,8 +87,8 @@ No-PR passes:
   (pchx): no `/Yu` and an empty `/Yu` give the same order in all 366 units, `/Yu` decides the `.bss`, so extending
   NO_PCH_UNITS loses every candidate's `.bss`.
 - [*A second, maths-free .pch for 17 units*](../symptoms/2026-11-28-1901-a-second-maths-free-pch-for-17-units-measured-in-process-with-a-control-gains-24-copies-and-24-kb-of-image-and-is-the-maintainers-build-decision.md)
-  (pchx, pchy): options A-D with copies, own, image and strict, l7swap.py's in-process measure with its control, and
-  why it's the maintainer's call.
+  (pchx, pchy, and wp1's #4341): options A-D with copies, own, image and strict, l7swap.py's in-process measure with
+  its control, the real mechanism agreeing, and why it's the maintainer's call.
 - [*A payment of real declarations is paid in every window the header reaches*](../symptoms/2026-11-28-1901-a-payment-of-real-declarations-is-paid-in-every-window-the-header-reaches-so-it-moves-other-units-rooms-and-can-block-later-payments.md)
   (pgw, aud134, #4335): seven rooms moved, Init_overlay's +1 and what it blocked, q6, and #4337 reopening the room.
 - [*A precompiled-header change reopens the holds it moves*](../symptoms/2026-11-28-1901-a-precompiled-header-change-reopens-the-holds-it-moves-so-re-read-the-units-whose-gaps-it-crossed-and-their-backed-orders.md)
@@ -114,7 +116,7 @@ sizes on main 5770cbfca):
 
 | package | files | size | taken by |
 |-|-|-|-|
-| WP1: the precompiled header's bounds | src/Game/precompiled.h, tools/build.py (a second `.pch`, if ruled), tools/gen-ide.py, ide/ | 59 copies, 3 own, about 39,200 bytes | `wp1`, the maintainer's ([7244069883](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7244069883), 18:48Z): sprite2d.h and Rect.h at every earlier place, and the second `.pch` as a real build.py mechanism in a private tree, not landed without a ruling |
+| WP1: the precompiled header's bounds | src/Game/precompiled.h, tools/build.py (a second `.pch`, if ruled), tools/gen-ide.py, ide/ | 59 copies, 3 own, about 39,200 bytes | `wp1`, the maintainer's ([7244069883](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7244069883), 18:48Z). Done in #4341: no list move helps (sprite2d.h has no place, Rect.h earlier nothing left after #4338, Timer.h later holds 2-39 own), and the second `.pch` as a real mechanism gives copies 322 → 298, own 10 → 9, image 123,044 → 98,852, not landed without a ruling |
 | WP2: streaming.obj, script.obj and the stub runs | streaming.cpp, script.cpp, phones.cpp, tag.cpp, TimeCycle.cpp; stub names in functions.csv with a ruling | 118 copies, about 21,000 bytes | ours, `wp2` ([7243716022](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7243716022), 18:20Z) |
 | WP3: unit-side holds and big-span single copies | 26 unit `.cpp`s (cheat, Frontend, FileLoader_overlay, replay, MemoryMgr, ...; not Ped.h) | 70 copies, 7 own, about 39,700 bytes | ours, `wp3` ([7243719210](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7243719210), 18:20Z) |
 
@@ -130,10 +132,11 @@ changes into their PRs, credit those agents and run the full gates. Neither had 
 **Open maintainer questions** (sum12's ranking, #3296 [7243038533](https://github.com/Almamu/gtasa-pc-matching/issues/3296#issuecomment-7243038533);
 no maintainer comment on #3296 since it, checked 19:24Z):
 
-1. **The second, maths-free `.pch` for 17 units**, now priced (pchy's A-D, on e6ddd3028). `wp1` is measuring it as a
-   real mechanism.
-2. **Rect.h earlier in precompiled.h.** RenderSplash's 166-byte margin after #4338 is a bound on it, and so are rch's
-   too-early copies.
+1. **The second, maths-free `.pch` for 17 units**, now priced twice: pchy's A-D in-process on e6ddd3028, and wp1's
+   real build.py mechanism on 5e7022f14 (#4341: copies 322 → 298, own 10 → 9, image 123,044 → 98,852, every gate
+   passing). It's a build mechanism close to per-file settings, so it waits on the ruling.
+2. **Rect.h earlier in precompiled.h:** wp1 found nothing left for it after #4338, so this can be dropped too.
+   RenderSplash's 166-byte margin stays a bound on any later list move.
 3. **Names for script's nullsub_236-238** (29 copies, functions.csv).
 4. **q6, after #4335.** Init_overlay's +1 blocked the restorations of #4232's and #4274's removals; cpo4's -25..+31
    after #4337 may lift that, to be re-probed.
@@ -150,7 +153,8 @@ no maintainer comment on #3296 since it, checked 19:24Z):
   cpo4's `count-windows.py` figure.
 - Then re-price what Init_overlay's +1 blocked: pathfind.h's CPathNode bodies (+6, still against Stats' hole at +6
   and PedGroup's -0..+5), pgw's FileLoader.h combination and the q6 restorations.
-- WP1's results from `wp1`, with own19's 166-byte bound and rch's too-early copies.
+- The ruling on the second `.pch` (wp1's patch `apply2.py` is on the maintainer's host). Sprite's AddTrilistIndices
+  stays open: wp1 found the original's Sprite.cpp parsed sprite2d.h's body itself, ahead of Camera.h's.
 - seq3.py's name map in the kit (key by name and occurrence), and a check of seq2/cen6 for the same collision.
 - TaskGoTo.cpp:3's repeated ColSphere.h in the next comment or cleanup pass.
 - Camera's three implicit constructors still need +15..+27 real symbols between `gHandShaker` and `gHCM`.
