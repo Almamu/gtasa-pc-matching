@@ -7,72 +7,104 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+// streaming.cpp's own headers and its four stubs are placed by the original's layout: its head run of copies (406c90-407410)
+// has each header's copies, and each stub, in the order below, and cl writes a function, a header's inline copies included,
+// where its body is parsed (definition and include order fitted to the original's layout, untagged: maintainer's
+// ruling 2026-11-28 12:43Z, #3750). The original's address of each line's first copy is beside it. ColModel.h's line is
+// new (Entity.h and ClumpModelInfo.h include it too): it puts GetBoundRadius's copy ahead of Camera.h's. The headers with no copy in
+// the run follow, in their old order.
+// The stubs are PC-only, with no name or use in any source (was FAKEMATCH #2901; closed as unimprovable, maintainer
+// 2026-11-19): nullsub_212, EmptyStreamingFunction1, EmptyStreamingFunction2 and EmptyStreamingFunction3 are written as
+// free functions with their placeholder and invented names. Nothing in the exe refers to any of them, so their class,
+// names and parameters are unknown, and only their addresses put them here.
+#include "../Collision/ColModel.h"  // 406d40 CBoundingBox::GetBoundRadius
+#include "../Core/Camera.h"  // 406dc0 CCamera::GetMatrix
+#include "../ModelInfo/ModelInfo.h"  // 406dd0-406e30 CBaseModelInfo's (BaseModelInfo.h)
+// 406cd0: the original has nullsub_212 after math.h's sqrtf copy (406cc0) and ahead of CMaths::Floor's (406ce0), ahead of
+// every own header's copies, which no place among the include lines gives (Timer.h's and FileMgr.h's precompiled copies
+// come first here, not in the original). Here, after the CBaseModelInfo copies, it leaves CCamera::GetMatrix's and the
+// CBaseModelInfo copies up to SetAlpha's at the original's addresses (406dc0-406df0); at the top it would move them
+void nullsub_212()
+{
+}
+#include "../Peds/PopCycle.h"  // 406e60 CPopCycle::ShouldDealerBeStreamedIn
+#include "../Peds/population.h"  // 406e80-406f50 CPopulation's
+#include "../Core/Entity.h"  // 406fa0-407020 CEntity's
+#include "../Control/script.h"  // 407060 CStreamedScripts::GetNumUsersOfStreamedScript
+// 407140: after Streaming.h's RequestAnimations copy (407120), ahead of zones.h's
+void EmptyStreamingFunction1() // real name unknown: an empty function nothing calls (was sub_407140)
+{
+}
+#include "../Core/zones.h"  // 407150 CTheZones::GetLevelPlayerIsIn
+#include "../Core/General.h"  // 407160-407180 CGeneral's
+#include "../ModelInfo/ClumpModelInfo.h"  // 4071c0 CClumpModelInfo::SetHasComplexHierarchy
+#include "../Vehicles/Vehicle.h"  // 4071e0 CVehicle::GetVehicleType
+#include "../Core/PtrList.h"  // 4071f0-407210 CPtrNode's and CPtrList's
+#include "../Core/Sector.h"  // 407220-407240 CSector's and CRepeatSector's
+#include "../Core/World.h"  // 407250-4072e0 CWorld's
+#include "../Core/Wanted.h"  // 407310 CWanted::GetWantedLevel
+#include "../ModelInfo/TimeModelInfo.h"  // 407320-407330 CTimeInfo's
+// 407340 and 407350: after TimeModelInfo.h's copies, ahead of Renderer.h's (407360) and VehicleModelInfo.h's
+void EmptyStreamingFunction2() // real name unknown: an empty function nothing calls (was sub_407340)
+{
+}
+
+void EmptyStreamingFunction3() // real name unknown: an empty function nothing calls (was sub_407350)
+{
+}
+#include "../ModelInfo/VehicleModelInfo.h"  // 4073a0-4073d0 CVehicleModelInfo's
+#include "../Control/replay.h"  // 4073e0 CReplay::IsPlayingBack
+#include "../Core/LoadMonitor.h"  // 4073f0 CLoadMonitor::SetTimeForThisFrame
+#include "../Control/cheat.h"  // 407400-407410 CCheat's
 #include "../Animation/AnimManager.h"
 #include "../Animation/CutsceneMgr.h"
 #include "../Buildings/Building.h"
 #include "../Buildings/IplStore.h"
 #include "../Collision/ColStore.h"
 #include "../Control/carctrl.h"
-#include "../Control/cheat.h"
 #include "../Control/gangwars.h"
 #include "../Control/pathfind.h"
 #include "../Control/record.h"
-#include "../Control/script.h"
-#include "../Core/Camera.h"
 #include "../Core/Clock.h"
 #include "../Core/Debug.h"
 #include "../Core/Directory.h"
 #include "../Core/Dummy.h"
-#include "../Core/Entity.h"
 #include "../Core/FileLoader.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Game.h"
-#include "../Core/General.h"
 #include "../Core/KeyGen.h"
-#include "../Core/LoadMonitor.h"
 #include "../Core/ModelIndices.h"
 #include "../Core/Pad.h"
 #include "../Core/Pools.h"
-#include "../Core/PtrList.h"
 #include "../Core/Renderer.h"
-#include "../Core/Sector.h"
 #include "../Core/Timer.h"
-#include "../Core/Wanted.h"
-#include "../Core/World.h"
 #include "../Core/player.h"
-#include "../Core/zones.h"
 #include "../FrontEnd/Radar.h"
 #include "../FrontEnd/loadingscreen.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/AtomicModelInfo.h"
-#include "../ModelInfo/ClumpModelInfo.h"
-#include "../ModelInfo/ModelInfo.h"
-#include "../ModelInfo/TimeModelInfo.h"
-#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
-#include "../Peds/PopCycle.h"
 #include "../Peds/copped.h"
-#include "../Peds/population.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/TxdStore.h"
-#include "../Vehicles/Vehicle.h"
 #include "weather.h"
 #include "../Core/ModelIds.h"
 #include "../IOP/cdstream/CdStream.h"
 #include "../RwStuff/ClumpLoad.h"
 
-#include "../Control/replay.h"
-
-// PC-only stubs with no name or use in any source (was FAKEMATCH #2901; closed as unimprovable, maintainer 2026-11-19)
-// nullsub_212, EmptyStreamingFunction1, EmptyStreamingFunction2 and EmptyStreamingFunction3 are written as free functions with their
-// placeholder and invented names: nothing in the exe refers to any of them, so their class, names and parameters are unknown, and
-// only their addresses put them here.
-void nullsub_212()
-{
-}
+// Streaming.h declares it (see there). Its body is the unit's own text, here: an (RV) form (was FAKEMATCH #4199;
+// maintainer's ruling 2026-11-27, #3403). Mobile can't tell where the body was: libGTASA (armv7 and arm64) and Android's
+// text have no RequestTxd at all, as mobile streams no txds. PC's bytes accept only a body streaming.cpp parses itself:
+// with Streaming.h precompiled, cl inlines a body in the class or after it into RequestModel (4087e0, 119 bytes off),
+// where the original calls the copy (407100), and streaming.cpp's .bss needs Streaming.h precompiled (pch2, #3258). A
+// plain definition without `inline` gives the same bytes (mbo, rtx). Its place, after the include
+// lines, is the original's layout: its copy (407100) comes after Streaming.h's precompiled CStreamingInfo copies (SetCdImage
+// 4070f0), which come out here only once ClumpModelInfo.h's copies are past, so a body among the include lines comes out
+// ahead of them
+inline void CStreaming::RequestTxd(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_TXD, flags); }
 
 
 Int32 CurrentGangMemberToLoad;
@@ -137,27 +169,6 @@ static int32 gMedicList[4] = {-1, 274, 276, 275};
 static int32 gFireEngineList[4] = {-1, 407, 407, 407};
 static int32 gFiremanList[4] = {-1, 277, 279, 278};
 static int32 gCabDriverList[6] = {262, 261, 220, 234, 182, 206};
-
-// Streaming.h declares it (see there). Its body is the unit's own text, here: an (RV) form (was FAKEMATCH #4199;
-// maintainer's ruling 2026-11-27, #3403). Mobile can't tell where the body was: libGTASA (armv7 and arm64) and Android's
-// text have no RequestTxd at all, as mobile streams no txds. PC's bytes accept only a body streaming.cpp parses itself:
-// with Streaming.h precompiled, cl inlines a body in the class or after it into RequestModel (4087e0, 119 bytes off),
-// where the original calls the copy (407100), and streaming.cpp's .bss needs Streaming.h precompiled (pch2, #3258). A
-// plain definition without `inline` gives the same bytes (mbo, rtx). Its place ahead of EmptyStreamingFunction1 is the
-// original's layout: its copy (407100) comes ahead of 407140's
-inline void CStreaming::RequestTxd(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_TXD, flags); }
-
-void EmptyStreamingFunction1() // real name unknown: an empty function nothing calls (was sub_407140)
-{
-}
-
-void EmptyStreamingFunction2() // real name unknown: an empty function nothing calls (was sub_407340)
-{
-}
-
-void EmptyStreamingFunction3() // real name unknown: an empty function nothing calls (was sub_407350)
-{
-}
 
 void CStreamingInfo::Init()
 {
