@@ -1,8 +1,10 @@
 #include "TaskEmergencyServices.h"
+// TaskCar.h ahead of TaskAnims.h, as Android's file has it ahead: the original's copy of
+// CTaskComplexDriveToPoint::SetTarget (658680) comes before CTaskSimpleAbseil's (6586a0)
+#include "TaskCar.h"
 #include "TaskAnims.h"
 #include "TaskAttack.h"
 #include "TaskBasic.h"
-#include "TaskCar.h"
 #include "TaskGoTo.h"
 #include "../Animation/AnimManager.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"

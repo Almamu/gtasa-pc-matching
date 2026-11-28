@@ -7,13 +7,12 @@
 #include "../Animation/CutsceneMgr.h"
 #include "../Core/Fire.h"
 #include "../FrontEnd/Radar.h"
-// its Camera.h ahead of train.h's handlingMgr.h: the original's file works out MIN_HORIZONTAL_ACCEL first (84b020)
-#include "../ModelInfo/AtomicModelInfo.h"
+// Camera.h ahead of train.h's handlingMgr.h: the original's file works out MIN_HORIZONTAL_ACCEL first (84b020)
+#include "../Core/Camera.h"
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskPolice.h"
 #include "../Vehicles/train.h"
 #include "../Weapons/Weapon.h"
-#include "../Core/Camera.h"
 #include "../Core/Pools.h"
 #include "../Core/Stats.h"
 #include "../Core/World.h"
@@ -54,6 +53,9 @@
 #include "../Task/TaskCar.h"
 #include "../Task/TaskGoTo.h"
 #include "../Task/TaskSeekEntity.h"
+// AtomicModelInfo.h after TaskSeekEntity.h: the original's copies of GetIsReplacementUpgrade and GetUpgradeId
+// (492f70, 492f80) come after CEntitySeekPosCalculatorRadiusAngleOffset's (492f20-492f60)
+#include "../ModelInfo/AtomicModelInfo.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Heli.h"
 

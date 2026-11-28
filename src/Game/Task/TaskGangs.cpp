@@ -1,3 +1,9 @@
+// Ped.h, TaskGoTo.h and Events.h ahead of TaskGangs.h's bodies: the original's copies run CPhysical::ApplyTurnForce
+// (65da70), CTaskSimpleGoTo::GetTargetRadius (65dae0), CEventLeanOnVehicle's and CEventPassObject's (65daf0-65de20),
+// then CTaskComplexProstituteSolicit::SetHadEnough (65de30)
+#include "../Peds/Ped.h"
+#include "TaskGoTo.h"
+#include "../Event/Events.h"
 #include "TaskGangs.h"
 #include "../Core/Placeable.h"
 #include "../Animation/AnimBlendAssociation.h"
@@ -25,11 +31,9 @@
 #include "../Core/World.h"
 #include "../Effects/fxManager.h"
 #include "../Effects/fxSystem.h"
-#include "../Event/Events.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../Peds/Ped.h"
 #include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/pedplacement.h"
@@ -47,7 +51,6 @@
 #include "TaskCar.h"
 #include "TaskCarUtils.h"
 #include "TaskFlee.h"
-#include "TaskGoTo.h"
 #include "TaskManager.h"
 #include "TaskPartner.h"
 #include "TaskSecondary.h"
