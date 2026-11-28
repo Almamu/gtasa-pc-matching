@@ -12,6 +12,8 @@ files. Keep it minimal and explained for hand review.
 - LINK 7 image **114,782 → 90,516** bytes differ (patched **112,774 → 87,613**), -24,266;
 - `.bss` the same in all 473 objects (bssdump.py), `.rdata` in place the same (0x47af3), `.data` 100%;
 - every function's bytes the same, and every gate passes.
+- after merging main 1f3636dfd (#4345, none of these units): copies **234**, own **9**, `.text` 0x418371 in place, and the
+  image **89,953** bytes differ (patched **87,049**). `.bss` is the same, and every gate passes again.
 
 ## What changed
 
