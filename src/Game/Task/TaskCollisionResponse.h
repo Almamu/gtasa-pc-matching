@@ -1,13 +1,17 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include "../Animation/AnimBlendAssociation.h"
-#include "../Core/Entity.h"
+// No Entity.h or AnimBlendAssociation.h: this header names CEntity and CAnimBlendAssociation by pointer only. With
+// Entity.h here, TaskCollisionResponse.cpp (which parses this header first, as the original did) would parse
+// Placeable.h's GetPosition ahead of the precompiled GetTranslate it calls (the offset gap,
+// docs/symptoms/2026-11-26-1812-*), and every own function that reads a position would be held, which the
+// original's copies (HurtPedWithCar::ProcessPed at 653f90, WalkRoundCar's at 6541b0 on) show it wasn't
 #include "../Maths/Vector.h"
 #include "Task.h"
 #include "TaskTimer.h"
 #include "TaskTypes.h"
 
+class CAnimBlendAssociation;
 class CEntity;
 class CEvent;
 class CPed;

@@ -1,3 +1,7 @@
+// AESoundManager.h first, as Android's AEVehicleAudioEntity.h (its first include) brings it first: the original holds
+// CAETwinLoopSoundEntity() and the constructor to the end of the pass (4f63b0, 4f63e0, after ProcessPlayerGolfCart).
+// CAESound() reaches the precompiled CVector(), and it waits when its body comes ahead of CVector()'s offset in the .pch
+#include "AESoundManager.h"
 // Camera.h comes before AEVehicleAudioEntity.h (and the handlingMgr.h it includes) in the original: its
 // MIN_HORIZONTAL_ACCEL initialiser (84cd70) and 0.005 (860ae0) come before handlingMgr.h's (84cd90-84ce10, 860ae4)
 #include "../Core/Camera.h"
@@ -8,7 +12,6 @@
 #include "PC/Sounds.h"
 #include "AEAudioHardware.h"
 #include "AEAudioUtility.h"
-#include "AESoundManager.h"
 #include "AEWeatherAudioEntity.h"
 #include "RadioStations.h"
 #include "AudioEngine.h"
