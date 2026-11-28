@@ -303,7 +303,7 @@ def compile_logged(options):
         if options.pch:
             # an empty header made into a precompiled header, and the file compiled using it
             with open(os.path.join(work, "pch.h"), "w") as f:
-                f.write(build.PCH_HEADER)
+                f.write(build.pch_text(options.source))
             with open(os.path.join(work, "pch.cpp"), "w") as f:
                 f.write(build.PCH_UNIT.format(name="pch.h"))
             pch = ["/FIpch.h", "/Yupch.h", "/Fppch.pch"]

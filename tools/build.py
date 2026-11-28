@@ -52,7 +52,8 @@ that's what gives a file's .bss the original's order. Its text is src/Game/preco
 .bss says were in it, which come ahead of each file's own includes in its symbol numbers too. It's made by compiling
 src/Game/win/event.cpp /Yc (PCH_CREATOR), the project's "Create Precompiled Header" file as the original's .bss says,
 and that compile is event.obj; C's is made from a unit of build.py's own (PCH_UNIT). The few units of NO_PCH_UNITS are
-compiled without it, the one exception (#3750). --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py)
+compiled without it, the one exception (#3750), and those of EMPTY_PCH_UNITS with a second one that holds no header
+(src/Game/precompiled_empty.h, #3751). --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py)
 compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled
 header that file's text instead, for experiments only (2026-11-20, pchbss): its `#include "..."` lines are found from
 src/, and what they reach of src/ is in the cache keys (pch_digest).
@@ -215,6 +216,31 @@ NO_PCH_UNITS = [
     "src/Game/Pipes/PC_PlantsMgr_overlay.cpp",  # 2 to 0; held on CRGBA::~CRGBA (pch6)
     "src/Game/RwStuff/handy.cpp",  # 1 to 0; held on CVector::operator+= (pch5)
     "src/Game/Vehicles/VehicleAnimGroupData.cpp",  # 1 to 0; held on CMaths::Pow, GetAnimSequence (pch5)
+]
+# the units compiled with /FI and /Yu of EMPTY_PCH_HEADER, a second precompiled header that holds no header, instead of
+# precompiled.h (user, 2026-11-28, #3751: "Accept, listed with evidence", the no-PCH exception extended). Each one's
+# copies come out nearer the original's order without precompiled.h's inline bodies, as with no /Yu, but its .bss needs
+# /Yu (pchx, pchy): under an empty /Yu it keeps the same bytes and the original's .bss order. The numbers are copies out
+# of order in the unit, main's .pch to the empty one, on d0254d5ce. Journals: docs/journal/2026-11-28-1925-wp1-*,
+# -2000-wp1-*
+EMPTY_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_empty.h")
+EMPTY_PCH_UNITS = [
+    "src/Game/Animation/AnimBlendUpdate.cpp",  # 4 to 1
+    "src/Game/Audio/AEPedSpeechAudioEntity.cpp",  # 1 to 0
+    "src/Game/Buildings/IplStore.cpp",  # 11 to 9
+    "src/Game/Collision/ColModel.cpp",  # 1 to 0
+    "src/Game/Collision/Collision.cpp",  # 4 to 3
+    "src/Game/Control/carctrl.cpp",  # 17 to 13
+    "src/Game/Control/script11.cpp",  # 3 to 2
+    "src/Game/Control/script4.cpp",  # 1 to 0
+    "src/Game/Control/script5.cpp",  # 1 to 0
+    "src/Game/Core/FileLoader.cpp",  # 1 to 0
+    "src/Game/Core/FileLoader_overlay.cpp",  # 2 to 0
+    "src/Game/Core/Physical.cpp",  # 4 to 1
+    "src/Game/Renderer/fluff.cpp",  # 1 to 0
+    "src/Game/Renderer/font.cpp",  # PrintChar in place (own 1 to 0); .bss proves /Yu (pchm2)
+    "src/Game/Task/TaskBasic.cpp",  # 2 to 0
+    "src/Game/Weapons/WeaponInfo.cpp",  # 1 to 0
 ]
 # what every compile that makes a precompiled header holds, in every process of the worktree (pch_lock)
 PCH_LOCK = "pch.lock"
@@ -707,7 +733,8 @@ def compile_key(source, nonmatching=False, extra=()):
     flags = flags + (["/DNONMATCHING"] if nonmatching else []) + extra
     pch = pch_flags(toolchain, flags, source)
     # the precompiled header by what it is, not where it is, so that a shared cache serves every checkout
-    keyed = flags + ([f"{'/Yc' if '/Yc' in pch else '/Yu'}:{pch_digest(pch_language(source))[:16]}"] if pch else [])
+    digest = empty_pch_digest() if uses_empty_pch(source) else pch_digest(pch_language(source))
+    keyed = flags + ([f"{'/Yc' if '/Yc' in pch else '/Yu'}:{digest[:16]}"] if pch else [])
     key = b"\0".join([os.path.basename(toolchain).encode(), " ".join(keyed).encode(), stem.encode(), inputs_digest(source, extra)])
     return toolchain, flags + pch, stem, cached_path(hashlib.sha256(key).hexdigest())
 
@@ -741,6 +768,22 @@ def uses_pch(source):
     path, or one relative to the root)."""
     relative = os.path.relpath(os.path.join(ROOT, source), ROOT).replace(os.sep, "/")
     return relative.lower() not in {unit.lower() for unit in NO_PCH_UNITS}
+
+
+def uses_empty_pch(source):
+    """Whether a game cl 13 file is one of EMPTY_PCH_UNITS, compiled with /Yu of EMPTY_PCH_HEADER instead of
+    precompiled.h (source: a path, or one relative to the root)."""
+    relative = os.path.relpath(os.path.join(ROOT, source), ROOT).replace(os.sep, "/")
+    return relative.lower() in {unit.lower() for unit in EMPTY_PCH_UNITS}
+
+
+def pch_text(source):
+    """The text of the precompiled header a game cl 13 file is compiled with (pch_flags): EMPTY_PCH_HEADER's for
+    EMPTY_PCH_UNITS, else PCH_HEADER."""
+    if uses_empty_pch(source):
+        with open(EMPTY_PCH_HEADER) as f:
+            return f.read()
+    return PCH_HEADER
 
 
 def is_pch_creator(source):
@@ -789,6 +832,39 @@ def pch_header():
     return header
 
 
+def empty_pch_digest():
+    """EMPTY_PCH_HEADER by what it is: its text and PCH_UNIT, which it's made from."""
+    return hashlib.sha256(pch_text(EMPTY_PCH_UNITS[0]).encode() + PCH_UNIT.encode()).hexdigest()
+
+
+def empty_pch_flags(flags):
+    """/FI and /Yu of build/pch's copy of EMPTY_PCH_HEADER, for EMPTY_PCH_UNITS (pch_flags). The header is made once per
+    set of flags by /Yc of PCH_UNIT, as C's is (make_c_pch), into build/pch."""
+    text = pch_text(EMPTY_PCH_UNITS[0])
+    name = os.path.basename(EMPTY_PCH_HEADER)
+    header = os.path.join(PCH_FOLDER, name)
+    pch = os.path.join(PCH_FOLDER, "empty-" + hashlib.sha256(" ".join(list(flags) + [empty_pch_digest()]).encode()).hexdigest()[:16] + ".pch")
+    key = os.path.basename(pch)
+    with _pch_lock:
+        if key not in _pch:
+            if not os.path.exists(header) or open(header).read() != text:
+                os.makedirs(PCH_FOLDER, exist_ok=True)
+                handle, partial = tempfile.mkstemp(prefix=name + ".", dir=PCH_FOLDER)
+                with os.fdopen(handle, "w") as f:
+                    f.write(text)
+                os.replace(partial, header)
+            if not os.path.exists(pch):
+                with pch_lock():
+                    if not os.path.exists(pch):
+                        work = tempfile.mkdtemp(prefix="pch.", dir=PCH_FOLDER)
+                        try:
+                            make_c_pch(flags, ".cpp", header, pch, work)
+                        finally:
+                            shutil.rmtree(work, ignore_errors=True)
+            _pch[key] = [f"/FI{vc7.winpath(header)}", f"/Yu{vc7.winpath(header)}", f"/Fp{vc7.winpath(pch)}"]
+        return list(_pch[key])
+
+
 def pch_path(flags, language):
     """Where build/pch keeps the precompiled header made with these flags (pch_flags) for this language."""
     key = hashlib.sha256(" ".join(list(flags) + [language, pch_digest(language)]).encode()).hexdigest()[:16]
@@ -835,9 +911,11 @@ def pch_flags(toolchain, flags, source):
     made with), once per set of flags and language (a C file can't use C++'s), into build/pch. C++'s is made by
     compiling PCH_CREATOR (compile_source), through its #pragma hdrstop, and C's from PCH_UNIT. PCH_CREATOR itself gets
     /FI and /Yc, into PCH_MADE in the folder cl runs in. They're in the cache key (compile_key). Nothing for
-    RenderWare's VC6 files, nor for NO_PCH_UNITS."""
+    RenderWare's VC6 files, nor for NO_PCH_UNITS. EMPTY_PCH_UNITS get the second, empty one (empty_pch_flags)."""
     if not pch_enabled() or toolchain != vc7.VC7 or not uses_pch(source):
         return []
+    if uses_empty_pch(source):
+        return empty_pch_flags(flags)
     language = pch_language(source)
     header = pch_header()
     if language == ".cpp" and is_pch_creator(source):
