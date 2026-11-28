@@ -69,8 +69,10 @@ jobs:
       - name: Check the matched functions
         run: tools/ci-slot.sh nix-shell nix/ci-shell.nix --run 'python3 tools/try-func.py --all'
 
+      # LINK 7.0's link (#3736), which compiles src/ with NONMATCHING and runs LINK under wine: a slot, as LINK's
+      # links had before the switch
       - name: Link the non-matching build
-        run: nix-shell nix/ci-shell.nix --run 'python3 tools/build.py --nonmatching --link-only'
+        run: tools/ci-slot.sh nix-shell nix/ci-shell.nix --run 'python3 tools/build.py --nonmatching --link-only'
 
       - name: Summary
         run: nix-shell nix/ci-shell.nix --run 'python3 tools/report.py --summary' | tee -a "$GITHUB_STEP_SUMMARY"
