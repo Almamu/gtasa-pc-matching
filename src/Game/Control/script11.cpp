@@ -30,12 +30,13 @@
 #include "../Core/zones.h"
 #include "../Effects/fxSystem.h"
 #include "../Event/EventGroup.h"
-// Ped.h and PedIntelligence.h ahead of Events.h, whose PedGroup.h comes after its classes: the original has
+// Ped.h and PedIntelligence.h ahead of Events.h, and PedGroup.h right after it: the original has
 // CPed::SetKindaStayInSamePlaceFlag (470070), then CPedIntelligence::GetRecordedEventForScript (470090), then
-// CPedGroupIntelligence::SetGroupSequenceTaskID (4700a0)
+// CPedGroupIntelligence::SetGroupSequenceTaskID (4700a0), then TaskCar.h's (4700b0)
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Event/Events.h"
+#include "../Peds/PedGroup.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Task/TaskSeekEntity.h"
 #include "../Core/ropes.h"
@@ -43,7 +44,6 @@
 #include "../Interiors/InteriorManager.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Object.h"
-#include "../Peds/PedGroup.h"
 #include "../Peds/copped.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/Shadows.h"

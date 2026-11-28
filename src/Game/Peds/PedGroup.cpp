@@ -17,11 +17,16 @@
 #include "PedIntelligence.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "PedGroup.h"
-// fxSystem.h and TaskBasic.h right after PedGroup.h, where Android's file has them after population.h and
-// taskallocator.h: with #4061's header bodies and declarations (cmk, cmk2, hdr) that keeps AllocateDefaultTasks'
-// (5f8180) CTaskComplexSequence constructor in its window (hdr: of the includes moved up to just ahead of TaskBasic.h,
-// only fxSystem.h and TaskCarAccessories.h keep it; of TaskBasic.h's own places, only the file's last)
+// World.h, fxSystem.h, Pools.h and TaskBasic.h right after PedGroup.h, in Android's order of the four, where Android's
+// file has them after Camera.h, population.h, ModelIndices.h and taskallocator.h: with #4061's header bodies and
+// declarations (cmk, cmk2, hdr) that keeps AllocateDefaultTasks' (5f8180) CTaskComplexSequence constructor in its
+// window (hdr: of the includes moved up to just ahead of TaskBasic.h, only fxSystem.h and TaskCarAccessories.h keep
+// it; of TaskBasic.h's own places, only the file's last). PedGroup.h brought Pools.h in through PedAttractor.h until
+// PedAttractor.h stopped including it (evh5); since then the constructor needs Pools.h and World.h ahead of it too.
+// PedGroup.obj has no copies from World.h or Pools.h, so their place doesn't move one
+#include "../Core/World.h"
 #include "../Effects/fxSystem.h"
+#include "../Core/Pools.h"
 #include "../Task/TaskBasic.h"
 #include "../Core/General.h"
 #include "../Core/player.h"
@@ -33,11 +38,8 @@
 #include "../Event/EventTypes.h"
 #include "../EventHandler/EventHandler.h"
 #include "../Core/ModelIndices.h"
-#include "../Core/Pools.h"
 #include "../FrontEnd/Radar.h"
 #include "Ped.h"
-// World.h after Ped.h, where Android's has it after Camera.h (cmk)
-#include "../Core/World.h"
 #include "copped.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Weapons/Weapon.h"

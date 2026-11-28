@@ -2,6 +2,9 @@
 #include "commands.h"
 #include "Route.h"
 #include "../Event/Events.h"
+// PedGroup.h right after Events.h: the original has Events.h's copies (48e1b0..), then CPedGroup::SetGroupCreatedBy
+// (48e350), then TaskSecondary.h's (48e360)
+#include "../Peds/PedGroup.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskFlee.h"
@@ -44,7 +47,6 @@
 #include "../Peds/CivilianPed.h"
 #include "../Peds/EmergencyPed.h"
 #include "../Peds/PedAttractor.h"
-#include "../Peds/PedGroup.h"
 #include "../Peds/PedTaskRecord.h"
 #include "../Peds/population.h"
 #include "../Renderer/2DEffect.h"

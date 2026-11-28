@@ -23,7 +23,6 @@
 #include "../Core/General.h"
 #include "../Core/ModelIndices.h"
 #include "../Core/Pad.h"
-#include "../Core/Pools.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Core/Wanted.h"
@@ -34,7 +33,6 @@
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedGeometryAnalyser.h"
-#include "../Peds/PedGroup.h"
 #include "../Peds/PedType.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/population.h"
@@ -45,6 +43,12 @@
 #include "../Task/TaskCar.h"
 #include "../Task/TaskCarUtils.h"
 #include "../Task/TaskCollisionResponse.h"
+// PedGroup.h and Pools.h after TaskCollisionResponse.h, in the order of the original's copies: TaskCollisionResponse.h's
+// (4abf10-4abf40), CWeather::IsRaining (4abf50, from the precompiled header, so ours comes earlier), then
+// CPedGroupIntelligence::GetCurrentEvent (4abf70), CPools::GetEventPool (4abf80) and TaskCarAccessories.h's (4abf90).
+// So Events.h didn't include PedGroup.h at its end, and PedGroup.h didn't bring Pools.h in
+#include "../Peds/PedGroup.h"
+#include "../Core/Pools.h"
 #include "../Task/TaskCarAccessories.h"
 #include "../Task/TaskSeekEntity.h"
 #include "../Task/TaskPolice.h"

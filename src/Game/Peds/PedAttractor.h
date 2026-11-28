@@ -4,7 +4,6 @@
 #include <stddef.h>
 #include <vector>
 #include "../Core/Entity.h"
-#include "../Core/Pools.h"
 #include "../Maths/Vector.h"
 
 class C2dEffect;
@@ -87,9 +86,12 @@ public:
     int GetQueueSlot(const CPed *pPed) const;
     virtual int GetType() const = 0;  // vtable 0
     const char *GetScriptName() const { return m_scriptName; }
-    // inline here: the manager calls the pool's New, and the deleting destructors inline its Delete
-    static void *operator new(size_t nSize) { return CPools::GetPedAttractorPool().New(); }
-    static void operator delete(void *pVoid) { CPools::GetPedAttractorPool().Delete((CPedAttractor *)pVoid); }
+    // declared here and defined in PedAttractor.cpp, as libGTASA's DWARF has them (PedAttractor.h:74-75, the
+    // definitions at PedAttractor.cpp:523), so this header doesn't need Pools.h: the original's copies of the two are
+    // PedAttractor.obj's own (5eafd0, 5eafe0), and the units that include PedGroup.h have Pools.h's copies after its
+    // (Events.obj's CPedGroupIntelligence::GetCurrentEvent 4abf70, then CPools::GetEventPool 4abf80)
+    static void *operator new(size_t nSize);
+    static void operator delete(void *pVoid);
 protected:
     CPedAttractor(C2dEffect *, CEntity *, const int, const int, const float, const float, const float, const float,
                   const float, const float, const float);

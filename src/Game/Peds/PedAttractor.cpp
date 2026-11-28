@@ -5,6 +5,7 @@
 #include "PedIntelligence.h"
 #include "pedplacement.h"
 #include "../Core/General.h"
+#include "../Core/Pools.h"
 #include "../Core/World.h"
 #include "../Event/Events.h"
 #include "../Maths/Maths.h"
@@ -442,6 +443,16 @@ void CPedAttractor::AbortPedTasks()
         CPedTaskPair &r = m_pedTaskPairs[i];
         r.Flush();
     }
+}
+
+void *CPedAttractor::operator new(size_t nSize)
+{
+    return CPools::GetPedAttractorPool().New();
+}
+
+void CPedAttractor::operator delete(void *pVoid)
+{
+    CPools::GetPedAttractorPool().Delete((CPedAttractor *)pVoid);
 }
 
 bool CPedShelterAttractor::IsAtHeadOfQueue(CPed *pPed) const

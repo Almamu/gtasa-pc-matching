@@ -14,6 +14,9 @@
 #include "../Event/EventGroup.h"
 #include "../Event/EventTypes.h"
 #include "../Event/Events.h"
+// PedGroup.h for TaskSeekEntity.h's CTaskComplexSeekEntity<T>::ControlSubTask, which uses CPedGroups; right after
+// Events.h, whose end brought it in before
+#include "../Peds/PedGroup.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"

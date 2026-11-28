@@ -2038,8 +2038,3 @@ inline int CEventVehicleDamage::GetEventPriority() const { return 49; }
 inline int CEventCarUpsideDown::GetEventPriority() const { return 18; }
 inline int CEventSoundLoud::GetEventPriority() const { return 16; }
 inline int CEventSoundQuiet::GetEventPriority() const { return 8; }
-
-// After the classes, as Android's Events.h has it (:2233): the original's PedGroup.h copies come after Events.h's in
-// every unit that keeps both (PedGroup.obj 5f6180 then 5f6420.., Events.obj 4abc60 then 4abf70, script8.obj 48e1c0
-// then 48e350, entryexits.obj 43e1e0 then 43e2d0)
-#include "../Peds/PedGroup.h"
