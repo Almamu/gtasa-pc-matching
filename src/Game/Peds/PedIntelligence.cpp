@@ -133,7 +133,7 @@ float STEALTH_KILL_RANGE = 2.5f;
 CPedStuckChecker::CPedStuckChecker()
 {
     m_nStuckCounter = 0;
-    m_nStuck = 0;
+    m_nStuck = PED_NOT_STUCK;
 }
 
 // PC's differs from Android's in its flow: the second early-out falls through to the m_nStuck test, the
