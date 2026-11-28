@@ -7,7 +7,9 @@
 #include "../Animation/CutsceneMgr.h"
 #include "../Core/Fire.h"
 #include "../FrontEnd/Radar.h"
-// Camera.h ahead of train.h's handlingMgr.h: the original's file works out MIN_HORIZONTAL_ACCEL first (84b020)
+// Camera.h ahead of train.h's handlingMgr.h: the original's file works out MIN_HORIZONTAL_ACCEL first (84b020). And
+// ahead of TaskAnims.h too: with Camera.h after it, IsEntityWithinSearchLight, IsEntityWithinAnySearchLight and
+// RenderAllSearchLights are held (493900, 493960, 493e30), which the original doesn't do
 #include "../Core/Camera.h"
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskPolice.h"

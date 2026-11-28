@@ -1,6 +1,8 @@
 #include "TaskEmergencyServices.h"
-// TaskCar.h ahead of TaskAnims.h, as Android's file has it ahead: the original's copy of
-// CTaskComplexDriveToPoint::SetTarget (658680) comes before CTaskSimpleAbseil's (6586a0)
+// TaskCar.h ahead of TaskAnims.h: the original's copy of CTaskComplexDriveToPoint::SetTarget (658680) comes before
+// CTaskSimpleAbseil's (6586a0). Android's file backs only "ahead of TaskAttack.h"; it has TaskBasic.h and TaskGoTo.h
+// ahead of TaskCar.h, and that order (PC's TaskGoTo.h includes TaskAnims.h) leaves SetTarget out of place, so the
+// exact place is the original's layout
 #include "TaskCar.h"
 #include "TaskAnims.h"
 #include "TaskAttack.h"

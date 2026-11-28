@@ -772,9 +772,11 @@ CTaskComplexSeekEntityAnyMeans<T>::~CTaskComplexSeekEntityAnyMeans()
 template <typename T>
 CTask *CTaskComplexSeekEntityAnyMeans<T>::Clone() const
 {
-    CTaskComplexSeekEntityAnyMeans<T> *pClone = new CTaskComplexSeekEntityAnyMeans<T>(m_pEntity);
-    pClone->SetEntitySeekPosCalculator(m_entitySeekPosCalculator);
-    return pClone;
+    // libGTASA's Clone inlines the constructor and T's operator= (:1033-1034), not SetEntitySeekPosCalculator, so
+    // its copy doesn't wait for the setter's (TaskSeekEntity.obj's 696030, ahead of the setter's 696280)
+    CTask *p = new CTaskComplexSeekEntityAnyMeans<T>(m_pEntity);
+    ((CTaskComplexSeekEntityAnyMeans<T> *)p)->m_entitySeekPosCalculator = m_entitySeekPosCalculator;
+    return p;
 }
 
 template <typename T>
