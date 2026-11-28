@@ -138,6 +138,15 @@ static int32 gFireEngineList[4] = {-1, 407, 407, 407};
 static int32 gFiremanList[4] = {-1, 277, 279, 278};
 static int32 gCabDriverList[6] = {262, 261, 220, 234, 182, 206};
 
+// Streaming.h declares it (see there). Its body is the unit's own text, here: an (RV) form (was FAKEMATCH #4199;
+// maintainer's ruling 2026-11-27, #3403). Mobile can't tell where the body was: libGTASA (armv7 and arm64) and Android's
+// text have no RequestTxd at all, as mobile streams no txds. PC's bytes accept only a body streaming.cpp parses itself:
+// with Streaming.h precompiled, cl inlines a body in the class or after it into RequestModel (4087e0, 119 bytes off),
+// where the original calls the copy (407100), and streaming.cpp's .bss needs Streaming.h precompiled (pch2, #3258). A
+// plain definition without `inline` gives the same bytes (mbo, rtx). Its place ahead of EmptyStreamingFunction1 is the
+// original's layout: its copy (407100) comes ahead of 407140's
+inline void CStreaming::RequestTxd(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_TXD, flags); }
+
 void EmptyStreamingFunction1() // real name unknown: an empty function nothing calls (was sub_407140)
 {
 }
@@ -149,13 +158,6 @@ void EmptyStreamingFunction2() // real name unknown: an empty function nothing c
 void EmptyStreamingFunction3() // real name unknown: an empty function nothing calls (was sub_407350)
 {
 }
-
-// Streaming.h declares it (see there). Its body is here, not in the class: with Streaming.h precompiled, cl inlines a
-// body of the header in RequestModel, where the original calls the copy (407100), and it doesn't inline this one.
-// FAKEMATCH (#4199): a header inline kept out of Streaming.h for RequestModel's bytes. The copy sits among the
-// precompiled copies of Streaming.h in class order (4070f0 SetCdImage, 407100, 407120 RequestAnimations), but a body in
-// the class or after it is inlined into RequestModel (4087e0, 119 bytes off)
-inline void CStreaming::RequestTxd(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_TXD, flags); }
 
 void CStreamingInfo::Init()
 {
