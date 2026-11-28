@@ -50,6 +50,14 @@
 #include "../Peds/PedGroup.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/PedIntelligence.h"
+// 4634f0: the original's copy run has nullsub_236 among PedIntelligence.h's copies, after CDecisionMaker::SetDefault
+// (4634d0) and ahead of CPedIntelligence::FindTaskPrimaryByType (463500). cl writes a function where its body is parsed,
+// so right after PedIntelligence.h is the nearest place a definition can take: it keeps it ahead of nullsub_237, as the
+// original's own-function order has it (definition order fitted to the original's layout, untagged: maintainer's
+// ruling 2026-11-28 12:43Z, #3750)
+void nullsub_236()
+{
+}
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/font.h"
 #include "../Renderer/PostEffects.h"
@@ -61,6 +69,12 @@
 #include "../RwStuff/TxdStore.h"
 #include "../Text/text.h"
 #include "../skeleton/skeleton.h"
+// 463530: the original's layout places nullsub_237 here, as cl writes a function where its body is parsed (untagged:
+// maintainer's ruling 2026-11-28 12:43Z, #3750). Its copy run has it after Streaming.h's EnableStreaming (463520) and ahead of
+// TaskBasic.h's CTaskSimpleNone (463540)
+void nullsub_237()
+{
+}
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskCarAccessories.h"
 #include "../Task/TaskManager.h"
@@ -178,16 +192,10 @@ uint8 CTheScripts::m_nMenuIndex = 0xff;
 Int32 ScriptParams[32];
 
 // PC-only stubs with no name or use in any source (was FAKEMATCH #2904; closed as unimprovable, maintainer 2026-11-19)
-// nullsub_236, nullsub_237 and nullsub_238 are written as free functions with placeholder names (the fourth, 4633d0,
-// is Timer.h's CTimer::GetDebugTimer, the copy CTheScripts::Process's use gives, #3751): nothing in the exe refers to any of them, so their class, names and parameters are unknown, and
-// only their addresses put them here.
-void nullsub_236()
-{
-}
-
-void nullsub_237()
-{
-}
+// nullsub_236, nullsub_237 (both above, among the include lines) and nullsub_238 are written as free functions with
+// placeholder names (the fourth, 4633d0, is Timer.h's CTimer::GetDebugTimer, the copy CTheScripts::Process's use gives,
+// #3751): nothing in the exe refers to any of them, so their class, names and parameters are unknown, and only their
+// addresses put them here.
 
 void CMissionCleanup::Process()
 {
