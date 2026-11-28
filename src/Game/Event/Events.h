@@ -90,11 +90,14 @@ public:
 
 // The queues' limits are the DWARF's anonymous enums in the two classes (Events.h:138, 193), as Android's Events.h has
 // them. SetFacialResponseTaskType (Events.h:239) is a libGTASA DWARF declaration that no unit of libGTASA defines
-// (Android's Events.h has it too); it pays for the count-fragile units' header moves (#3499). The DWARF also declares
-// ms_iQueueSize (Events.h:158, 211), CountEvents and CountTasks (Events.h:153-154, 206-207) in both queues, and no
-// unit of libGTASA defines them either. PC has nothing of them (no code, data, row or symbol), and #3528 had added them
-// only as count payments, so they're taken back: their -10 symbols pay for the GetEventPriority bodies below (+6) and
-// CStore's ForAllItemsUsed after its class (Store.h, +3), which together are -1 in PedGroup.cpp (#3750)
+// (Android's Events.h has it too); it pays for the count-fragile units' header moves (#3499). ms_iQueueSize,
+// CountEvents and CountTasks are the DWARF's declarations in both queues too (Events.h:158, 153-154 and 211, 206-207),
+// Android's Events.h has them, and no unit of libGTASA defines them: PC has nothing of them (no code, data, row or
+// symbol). #3528 added them as count payments and #4251 took them back as one (-10, for the GetEventPriority bodies
+// below and Store.h's ForAllItemsUsed). ms_iQueueSize and CountEvents are back as the payment (+6 in Events.h's
+// readers) for PedGroup.cpp's TaskAnims.h line, where the original's copy order puts it, which moves
+// AllocateDefaultTasks' (5f8180) key -7 (#3750). CountTasks stays out: its SArray (Android's std::vector) isn't
+// declared ahead of Events.h in every reader
 class CInformFriendsEventQueue
 {
     enum
@@ -103,6 +106,7 @@ class CInformFriendsEventQueue
         MIN_INFORM_TIME = 300,  // a friend is informed 300 to 800 ms after the event
         MAX_INFORM_TIME = 800,
     };
+    static int ms_iQueueSize;
     static CInformFriendsEvent ms_informFriendsEvents[MAX_QUEUE_SIZE];
 public:
     CInformFriendsEventQueue();
@@ -111,6 +115,7 @@ public:
     static bool Add(CPed *pPedToInform, CEvent *pEvent);
     static void Process();
     static void Flush();
+    static int CountEvents();
 };
 
 class CInformGroupEvent
@@ -134,6 +139,7 @@ class CInformGroupEventQueue
     {
         MAX_QUEUE_SIZE = 8,
     };
+    static int ms_iQueueSize;
     static CInformGroupEvent ms_informGroupEvents[MAX_QUEUE_SIZE];
 public:
     CInformGroupEventQueue();
@@ -142,6 +148,7 @@ public:
     static bool Add(CPed *pPedWhoInformed, CPedGroup *pPedGroup, CEvent *pEvent);
     static void Process();
     static void Flush();
+    static int CountEvents();
 };
 
 class CEventEditableResponse : public CEvent

@@ -10,6 +10,9 @@
 #include "../EventHandler/EventHandler.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskSecondary.h"
+// TaskGoTo.h here, where the original's layout places it: CTaskSimpleGoTo::GetMoveState's copy (5fea20) comes ahead of
+// PedIntelligence.h's (from 5fea30)
+#include "../Task/TaskGoTo.h"
 
 #include <float.h>
 #include <stdio.h>
@@ -51,7 +54,6 @@
 #include "../Renderer/weather.h"
 #include "../Task/TaskAttack.h"
 #include "../Task/TaskCar.h"
-#include "../Task/TaskGoTo.h"
 #include "../Task/TaskPlayer.h"
 #include "../Task/PlayerRelationships.h"
 #include "../Task/TaskTypes.h"
@@ -125,6 +127,14 @@ float LIGHT_AI_SCALE_MIN = 0.5f;
 float LIGHT_AI_SCALE_MIN_SEEN = 2.0f;
 float LIGHT_AI_SCALE_THRESHOLD_DIST = 1.0f;
 float STEALTH_KILL_RANGE = 2.5f;
+
+// libGTASA defines this here (PedIntelligence.cpp:71, ahead of TestPedStuck), as Android does (:78), as a strong
+// symbol, so a plain definition; the original's copy is 5ff980, ahead of CEntityScanner's constructor
+CPedStuckChecker::CPedStuckChecker()
+{
+    m_nStuckCounter = 0;
+    m_nStuck = 0;
+}
 
 // PC's differs from Android's in its flow: the second early-out falls through to the m_nStuck test, the
 // stand-for-jump branch sets m_nStuck itself, the counter's reset test comes first and the MAXes take 0.01f first.

@@ -17,6 +17,10 @@
 #include "PedIntelligence.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "PedGroup.h"
+// TaskAnims.h here, where the original's layout places it: CTaskSimpleChat's copies (5f65a0-5f6650) come after
+// PedGroup.h's (to 5f6590) and ahead of TaskBasic.h's (from 5f6660). It moves AllocateDefaultTasks' (5f8180)
+// constructor -7, paid by Events.h's queue declarations (+6)
+#include "../Task/TaskAnims.h"
 // World.h, fxSystem.h, Pools.h and TaskBasic.h right after PedGroup.h, in Android's order of the four, where Android's
 // file has them after Camera.h, population.h, ModelIndices.h and taskallocator.h: with #4061's header bodies and
 // declarations (cmk, cmk2, hdr) that keeps AllocateDefaultTasks' (5f8180) CTaskComplexSequence constructor in its

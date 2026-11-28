@@ -371,15 +371,10 @@ class CPedStuckChecker
     uint16 m_nStuckCounter;  // 0x0c
     uint16 m_nStuck;  // 0x0e
 public:
-    // libGTASA defines this in PedIntelligence.cpp (:71, before TestPedStuck), as Android does (:78), as a strong
-    // symbol, and the original's copy is PedIntelligence.obj's 5ff980. The move to the .cpp is blocked by the count: it
-    // takes 2 symbols from every PedIntelligence.h reader, and PedGroup 5f8180 has no downward room after #4288
-    // (2026-11-27). A body in its own header is readable as it is
-    CPedStuckChecker()
-    {
-        m_nStuckCounter = 0;
-        m_nStuck = 0;
-    }
+    // defined in PedIntelligence.cpp, as libGTASA's is (:71, before TestPedStuck) and Android's (:78); the original's
+    // copy is PedIntelligence.obj's 5ff980. That takes 2 symbols from this header's readers, paid by
+    // CPedIntelligence's ActivateEffectScanner and DeActivateEffectScanner below
+    CPedStuckChecker();
     bool TestPedStuck(CPed *pPed, CEventGroup *pEventGroup);
     uint16 IsPedStuck() { return m_nStuck; }
     void ClearPedStuck()
@@ -995,10 +990,14 @@ public:
     class CTaskSimpleThrowProjectile *GetTaskThrow() const;
     bool GetUsingParachute() const;
     void ClearTaskDuckSecondary();
-    // PC has none of libGTASA's ActivateEffectScanner, DeActivateEffectScanner, IsAttractorScannerActivated,
-    // PauseEffectScanner, ResetStaticCounter, SetNextEventResponseSequence, GetTaskPrimarySimplest or
-    // GetTaskDefaultSimplest: no function in the exe and nothing calls one (the DWARF declares them, :1365-1466, and no
-    // libGTASA unit defines one)
+    // libGTASA's DWARF declares these two (:1434-1435), as Android's PedIntelligence.h does, and no libGTASA unit
+    // defines them; PC has no function for either and nothing calls one. They're the count payment (+2) for
+    // CPedStuckChecker's constructor in PedIntelligence.cpp (#3750)
+    void ActivateEffectScanner();
+    void DeActivateEffectScanner();
+    // PC has none of libGTASA's IsAttractorScannerActivated, PauseEffectScanner, ResetStaticCounter,
+    // SetNextEventResponseSequence, GetTaskPrimarySimplest or GetTaskDefaultSimplest either: no function in the exe and
+    // nothing calls one (the DWARF declares them, :1365-1466, and no libGTASA unit defines one)
     C2dEffect *GetEffectInUse() const;
     void SetEffectInUse(C2dEffect *pEffect);
     class CTaskSimpleDuck *GetTaskDuck(bool bSecondaryVersionOnly) const;
