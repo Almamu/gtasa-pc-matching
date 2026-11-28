@@ -43,3 +43,23 @@ So before arming a wait, `grep -c` the pattern in a finished copy of the same ou
 -qi`); when a wait is moved to the background, wait for that one's notice and don't arm another; and stop every wait
 and Monitor before handing back. The same round, hld2's `while kill -0 $pid` ran in the sandbox, which can't see an
 unsandboxed job's PID, and returned at once: wait where the job runs, or on a file the job writes last.
+
+**Seen again, as two runs in one worktree** (evh3, 2026-11-28, #4306's gates; zsrv's scratch `fm/evh3/g/`). evh3
+started its gate script unsandboxed with `nohup … &` and saved the PID (`gates.pid`, 3899907). Then it checked the
+job from a sandboxed shell. A sandboxed `kill -0` or `ps` can't see an unsandboxed PID (doc64's
+[11-27-1301](2026-11-27-1301-a-pgrep-f-wait-loop-never-ends-as-it-matches-its-own-shells-command-line-so-wait-on-a-captured-pid.md)),
+so the job looked dead and evh3 started a second run. Both wrote the same build/ and the same `g/final/` from
+04:01Z:
+
+- `g/final/times` has every line twice and two `done` lines (04:18:27Z and 04:19:30Z);
+- `--nonmatching` failed with a missing `build/src/src_RenderWare_driver_common_baprocfp.ml.obj`, in the build/ both
+  runs were writing.
+
+The whole of `g/final` was invalid. `g/final2`, one clean run (04:19:37-04:28:08Z), is what #4306 reports. The rule
+since (2026-11-28):
+
+- Start a long run with the agent's own background task (`run_in_background`), not `nohup … &`. Its notice comes
+  when the command exits.
+- Wait on it from an unsandboxed shell, or on a file the job writes last.
+- Never start a second run in a worktree while one may still be live. A quiet wait isn't a dead job: look first, from
+  where the job runs.
