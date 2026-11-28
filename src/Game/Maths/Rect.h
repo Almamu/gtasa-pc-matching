@@ -12,7 +12,13 @@ public:
     float right;
     float bottom;
 
+    // In libGTASA's definition order, which cl 13 writes the copies out in: the DWARF has IsInvalid's body in the class
+    // (Rect.h:39) and the others defined after it, in this order (:47-180). IplStore.obj's copies agree (IsInvalid ahead
+    // of CRect(float, float, float, float), Grow ahead of IsInside)
+    bool IsInvalid() const { return left > right || bottom > top; }
+
     CRect() { Init(); }
+
     CRect(float leftArg, float bottomArg, float rightArg, float topArg)
     {
         left = leftArg;
@@ -29,18 +35,15 @@ public:
         top = pos.y + size;
     }
 
-    CRect &operator+=(const CRect &r)
+    // empty: any point grows it
+    void Init()
     {
-        if (r.left < left)
-            left = r.left;
-        if (r.right > right)
-            right = r.right;
-        if (r.bottom < bottom)
-            bottom = r.bottom;
-        if (r.top > top)
-            top = r.top;
-        return *this;
+        left = 1000000.0f;
+        bottom = 1000000.0f;
+        right = -1000000.0f;
+        top = -1000000.0f;
     }
+
     CRect &Add(float x, float y)
     {
         if (x < left)
@@ -53,31 +56,19 @@ public:
             top = y;
         return *this;
     }
-    bool IsInvalid() const { return left > right || bottom > top; }
 
-    // empty: any point grows it
-    void Init()
+    CRect &operator+=(const CRect &r)
     {
-        left = 1000000.0f;
-        bottom = 1000000.0f;
-        right = -1000000.0f;
-        top = -1000000.0f;
+        if (r.left < left)
+            left = r.left;
+        if (r.right > right)
+            right = r.right;
+        if (r.bottom < bottom)
+            bottom = r.bottom;
+        if (r.top > top)
+            top = r.top;
+        return *this;
     }
-
-    bool IsInside(const CVector2D &v) const
-    {
-        if (v.x < left || v.x > right || v.y < bottom || v.y > top)
-            return false;
-        return true;
-    }
-
-    void GetCentre(float &x, float &y) const
-    {
-        x = (left + right) * 0.5f;
-        y = (top + bottom) * 0.5f;
-    }
-    // Android's; the DWARF's Rect.h:37, inlined in 30 units
-    CVector2D GetCenter() const { return CVector2D((left + right) * 0.5f, (top + bottom) * 0.5f); }
 
     void Grow(float x, float y)
     {
@@ -85,6 +76,13 @@ public:
         right += x;
         bottom -= y;
         top += y;
+    }
+
+    bool IsInside(const CVector2D &v) const
+    {
+        if (v.x < left || v.x > right || v.y < bottom || v.y > top)
+            return false;
+        return true;
     }
 
     bool DoesIntersect(const CVector2D &v, float radius) const
@@ -101,6 +99,15 @@ public:
             return false;
         return true;
     }
+
+    void GetCentre(float &x, float &y) const
+    {
+        x = (left + right) * 0.5f;
+        y = (top + bottom) * 0.5f;
+    }
+
+    // Android's; the DWARF's Rect.h:37, inlined in 30 units
+    CVector2D GetCenter() const { return CVector2D((left + right) * 0.5f, (top + bottom) * 0.5f); }
 };
 
 // Android's (the DWARF's Rect.h:40 and 41)
