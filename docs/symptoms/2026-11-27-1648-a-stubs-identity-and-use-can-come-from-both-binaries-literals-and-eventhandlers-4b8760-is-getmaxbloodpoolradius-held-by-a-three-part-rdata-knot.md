@@ -52,3 +52,15 @@ and look for its use in the literals of both binaries, not only in the DWARF's l
   the task headers' in EventHandler.obj, and not before. The patch's config/matched row was edited by hand, so a
   lander regenerates it with the tools. Kit: zsrv's scratch `fm/ehs/kit` (hdrdecl.py lists a header's DWARF
   declarations between two lines; rsec-main.tsv and rsec-t1.tsv are the per-section offsets).
+
+**Resolved (2026-11-28):** parts 1 and 2 landed in two steps.
+
+- The maintainer's #4288 (aeh, cab4ae61a) put AEWeather's literals in the original's order, by taking the audio
+  headers out of the precompiled header, and `main`'s `.rdata` fell to 75.50%.
+- ehs2's #4294 (adc777a40) then landed the name and the use above, and `.rdata` went to 99.62%, with 128 → 335 objects
+  at the original's address.
+
+aud120 audited it as sound. The count payment turned out to be the DWARF's own in-class GetTask body, whose comment aud120's
+#4297 corrected. Part 3 is left: the run's copies and CEventLeaderExitedCarAsDriver's vtable, 4 bytes, both
+Events.h's include order in EventHandler.cpp. The whole story, with the numbers, is in
+[11-28-0151](2026-11-28-0151-eventhandlers-and-aeweathers-rdata-knot-came-undone-in-two-steps-and-the-right-first-step-dropped-main-to-75-percent.md).
