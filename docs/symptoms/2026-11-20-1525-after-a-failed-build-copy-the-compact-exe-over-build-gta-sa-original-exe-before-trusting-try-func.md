@@ -18,3 +18,16 @@ file again.
 acc2 (#3994) met it while measuring two friends that cost Stats.cpp a symbol. The build differed at 55a780 and 51a740,
 and a later try-func's "0 failed" compared against that failed build, so it meant nothing until the compact exe was
 copied back (or a build matched again).
+
+**`build.py --link-only --link7` is such a failed build** (cen7, 2026-11-28; tools/build.py on cd9f04a8d). Until
+#4308's switch, LINK 7's link doesn't match: it's the "LINK 7 image, bytes that differ" measurement, 213,863 bytes on
+cd9f04a8d. build.py still writes its image to `build/gta_sa_original.exe` (`REFERENCE`) and creates
+`build/doesnt-match`. Then:
+
+- `link7.py` refuses with `run tools/build.py first: this links its objects, and it has to match` (link7.py's
+  `main`).
+- try-func compares against LINK's image, as above.
+
+So after measuring the image, run `build.py` again before any other tool, as doc68's and doc69's `meas.sh` do last.
+cen7's `fm/cen7/kit/strict.sh` rebuilds and relinks first for the same reason
+([the strict file](2026-11-28-0514-a-strict-text-check-compares-each-function-at-its-own-address-byte-for-byte-with-pointers-resolved-by-name-and-catches-identical-getters-of-a-shifted-block-counted-in-place.md)).

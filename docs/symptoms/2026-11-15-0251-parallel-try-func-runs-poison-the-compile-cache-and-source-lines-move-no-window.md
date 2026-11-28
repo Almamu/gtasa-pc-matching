@@ -53,3 +53,23 @@ function's explanation: put a header's comments where they read best.
 only build.py's own link writes `build/src`. The cache key covers the contents of a `/FI` file and what it and an extra
 `/I` folder reach, and `tools/verify-cache.py` compares the cache's entries for the tree with fresh compiles. Parallel
 sweeps in one worktree are safe; serial running and a path per contents are no longer needed.
+
+**Still true for sweeps that rewrite the source** (evh5, 2026-11-28; tools/build.py on cd9f04a8d). tl2's fix keeps one
+run's objects from another's. It can't help when the sweep itself changes the file. build.py's `compile_key` digests
+the source's include tree (`inputs_digest`) when it makes the key, and cl reads the files again when it compiles. A
+sweep that writes each variant into the one source and then runs try-func, as evh5's `pgsweep.py` does for
+PedGroup.cpp, can't run several at once:
+
+- a run can compile another variant's text;
+- if that happens between the key and the compile, the cache keeps one text's object under another's key.
+
+evh5's first 64-shift PedGroup sweep (`g/t2/pg2`) ran 8 try-func at once on PedGroup.cpp. No wrong result was seen,
+and its keys belong to an intermediate PedGroup.cpp text no branch has. Every later sweep ran serially, and #4314's
+numbers come from clean builds, which aud124 reproduced exactly. The fleet's rule since then is to run try-func, and
+any two builds, one at a time.
+
+**Try:** run in-place sweeps serially. For parallel ones, write each variant to a file of its own, as uil2's
+`trypar.py` does with sibling files in the unit's folder
+([its entry](../journal/2026-11-28-0542-uil2-per-unit-il-gaps-ahead-of-the-precompiled-copies-and-clothesbuilders-octtree-h.md)).
+If an in-place sweep did run in parallel, `tools/verify-cache.py --source <file>` compares the cache's objects for the
+tree's keys with fresh compiles.

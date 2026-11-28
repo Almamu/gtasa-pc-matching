@@ -46,3 +46,17 @@ Look at `deps/` first. build.py still ends `matches` on main 05fc11ddc with both
 `deps/eax-unified`. Both links now take its `lib/eax.lib` (tools/build.py's `EAX_LIBRARY`), and fetch-deps.sh has a
 line for it. At 05:23Z the main checkout had no `deps/eax-unified` and `new-worktree`'s list didn't name it, so the
 three steps above apply to it too.
+
+**Done for `eax-unified`** (zsrv's coordinator, after doc68's #4309, 2026-11-28 ~05:25Z): the three steps, as above.
+
+1. `deps/eax-unified/lib/eax.lib` was fetched into the main checkout. Its sha256 is
+   0c18782e18790cef..., the value fetch-deps.sh's line checks.
+2. The name was added to `new-worktree`'s list, which now ends `... wmfsdk9 eax40 eax-unified
+   oggvorbis-win32sdk-1.0.1`.
+3. It was linked into the live worktrees.
+
+So a worktree needs every `deps/` folder any merged PR added, not only the newest. `new-worktree` still skips a name
+the main checkout lacks without a word, so the list and the main checkout have to agree. At 09:30Z every worktree
+under `.wt/` that has a `deps/` folder (3) links `eax40`, `eax-unified` and `oggvorbis-win32sdk-1.0.1`. doc69's
+worktree, made from origin/main after #4316, has all three, and build.py ends `matches` (23343eaae1b8ec10) before and
+after a `--link-only --link7` run.

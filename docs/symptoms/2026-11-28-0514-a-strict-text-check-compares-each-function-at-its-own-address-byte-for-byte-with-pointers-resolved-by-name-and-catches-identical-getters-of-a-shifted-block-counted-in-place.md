@@ -57,6 +57,13 @@ is at its address: aud123 got Events 606 of 606 and script8 90 of 90 that way. R
 right before strict.py (aud123's `fm/aud123/kit/strict.sh` does), or copy the real image aside before the emulated
 link. The same holds for any tool that reads that file after a `--emulate-order` run.
 
+The emulated image doesn't always show itself in the counts. cen7's first strict pass on 0427f2780 read it by
+mistake. It gave the same at-address and byte-exact counts as the real image, but flagged 7,198 pointers as
+unverified, against 0 on the real one. So a large unverified count is the sign. cen7 discarded that pass, and its
+`fm/cen7/kit/strict.sh` runs build.py and a plain `link7.py --compare` before strict.py. build.py comes first because
+`build.py --link-only --link7` leaves LINK's image in `build/gta_sa_original.exe`, and link7.py then refuses to run
+([11-20-1525](2026-11-20-1525-after-a-failed-build-copy-the-compact-exe-over-build-gta-sa-original-exe-before-trusting-try-func.md)).
+
 So:
 
 - Give "functions at the original's address" (and byte-exact, for an audit) from the maps alongside `.text` in
