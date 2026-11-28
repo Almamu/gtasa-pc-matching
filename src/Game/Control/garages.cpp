@@ -3,6 +3,10 @@
 #include "../Collision/ColModel.h"
 #include "../Core/Camera.h"
 #include "../Core/Pad.h"
+// CutsceneObject.h (CEntity through CObject) and handlingMgr.h right after Pad.h: the original's copies have
+// CEntity::UpdateRwMatrix (446f90) and cHandlingDataMgr::GetPointer (446fc0) after CPad's and ahead of CAESound's
+#include "../Objects/CutsceneObject.h"
+#include "../Vehicles/handlingMgr.h"
 #include "../Core/Stats.h"
 #include "../Core/Wanted.h"
 #include "../Core/General.h"
@@ -17,7 +21,6 @@
 #include "../Effects/fx.h"
 #include "../Effects/fxSystem.h"
 #include "../Effects/fxUtils.h"
-#include "../Objects/CutsceneObject.h"
 #include "../Objects/DummyObject.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
@@ -43,7 +46,6 @@
 #include "../Vehicles/QuadBike.h"
 #include "../Vehicles/Trailer.h"
 #include "../Vehicles/Vehicle.h"
-#include "../Vehicles/handlingMgr.h"
 #include "../Weapons/WeaponInfo.h"
 #include "../Audio/AERadioTrackManager.h"
 #include "../Audio/AudioEngine.h"

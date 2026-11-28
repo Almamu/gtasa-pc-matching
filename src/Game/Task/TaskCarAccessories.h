@@ -4,12 +4,14 @@
 #include "Task.h"
 #include "TaskTimer.h"
 #include "TaskTypes.h"
-#include "TaskGoTo.h"
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
 #include "../Maths/Vector.h"
 
 class CPointRoute;
+// TaskGoTo.h isn't included, as in Android's header (which declares this one class): in the original's
+// TaskCarAccessories.obj this header's copies (6456c0-6456f0) come ahead of TaskGoTo.h's (645700, 645760)
+class CTaskSimpleGoToPoint;
 class CTaskUtilityLineUpPedWithCar;
 class CPointRoute;
 class CVehicle;
