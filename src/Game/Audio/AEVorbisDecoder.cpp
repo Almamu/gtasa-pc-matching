@@ -3,6 +3,26 @@
 #include "AEDataStream.h"
 #include "AEVorbisDecoder.h"
 
+// PC only, so the original's layout is the evidence for this place: its constructor (5026b0) comes out after every
+// other function and `??_G` (502700) right after it, so the constructor was defined first, making the vtable's first
+// store, and waited on the four callbacks it takes the addresses of, defined after it
+// (docs/symptoms/2026-11-28-0533-cpx-a-g-that-waits-*)
+size_t vorbisReadCB(void *ptr, size_t size, size_t nmemb, void *datasource);
+int vorbisSeekCB(void *datasource, ogg_int64_t offset, int whence);
+int vorbisCloseCB(void *datasource);
+long vorbisTellCB(void *datasource);
+
+CAEVorbisDecoder::CAEVorbisDecoder(CAEDataStream *dataStream, bool bStream)
+    : CAEStreamingDecoder(dataStream), m_bInitialised(false), m_bCheckLength(bStream), m_pDataStream(dataStream),
+      m_pInfo(NULL)
+{
+    m_pOggFile = NULL;
+    m_Callbacks.read_func = vorbisReadCB;
+    m_Callbacks.close_func = vorbisCloseCB;
+    m_Callbacks.seek_func = vorbisSeekCB;
+    m_Callbacks.tell_func = vorbisTellCB;
+}
+
 CAEVorbisDecoder::~CAEVorbisDecoder()
 {
     if (m_pOggFile)
@@ -110,15 +130,4 @@ void CAEVorbisDecoder::SetCursor(unsigned long ms)
 {
     if (m_bInitialised)
         ov_time_seek(m_pOggFile, ms / 1000.0f);
-}
-
-CAEVorbisDecoder::CAEVorbisDecoder(CAEDataStream *dataStream, bool bStream)
-    : CAEStreamingDecoder(dataStream), m_bInitialised(false), m_bCheckLength(bStream), m_pDataStream(dataStream),
-      m_pInfo(NULL)
-{
-    m_pOggFile = NULL;
-    m_Callbacks.read_func = vorbisReadCB;
-    m_Callbacks.close_func = vorbisCloseCB;
-    m_Callbacks.seek_func = vorbisSeekCB;
-    m_Callbacks.tell_func = vorbisTellCB;
 }

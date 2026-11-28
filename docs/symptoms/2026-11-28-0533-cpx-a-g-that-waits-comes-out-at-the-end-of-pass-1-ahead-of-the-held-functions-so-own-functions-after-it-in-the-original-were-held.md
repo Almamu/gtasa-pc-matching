@@ -9,7 +9,7 @@ and Service. The own functions are in the original's order in both, so `link7.py
 the `??_G` as one copy out of order.
 
 **Try:** read the `??_G`'s place as the boundary between cl 13's first pass and the held functions (cpx's black boxes
-on the real cl 13, `/O2 /Gy /GX /MT /J`, scratch `cpx/t/w2-w4.cpp`, `v1.cpp`):
+on the real cl 13, `/O2 /Gy /GX /MT /J`, scratch `cpx/t/w2-w4.cpp`, `v1.cpp`, `v2.cpp`):
 - With the constructor first and an out-of-line destructor defined after it, `??_G` calls a function defined after the
   vtable's first store, so it waits to the end of pass 1. Held functions (those that call a function defined after
   them, or a precompiled inline past their offset, docs/symptoms/2026-11-25-1428-*) come after it: w2 gives
@@ -26,6 +26,11 @@ on the real cl 13, `/O2 /Gy /GX /MT /J`, scratch `cpx/t/w2-w4.cpp`, `v1.cpp`):
     refers to it) comes after it, and an empty function can't wait; defined last it comes out ahead of `??_G` and the
     move puts an own function out of place. So Func502ee0 isn't a plain function of this unit (stb2's stub), and the
     move waits on its identity.
-- With the destructor defined first it's the anchor, and `??_G` comes right after it (v1: `~C, ??_G, Init, cb, Last,
-  C()`). AEVorbisDecoder.obj's original has the destructor first and `??_G` last, after the constructor; an `inline`
-  destructor (the one form stb2 found) comes out after `??_G` instead, as a copy, not first. Not explained.
+- **The anchor is the first-defined vtable store, even when it waits.** With the destructor defined first it's the
+  anchor, and `??_G` comes right after it (v1: `~C, ??_G, Init, cb, Last, C()`). With the constructor defined first and
+  waiting, because it takes the address of a callback defined after it, the destructor comes out first but `??_G`
+  still follows the constructor, at the end (v2: `~C, Init, cb, Last, C(), ??_G`). That's AEVorbisDecoder.obj's
+  original (the destructor at 5023f0, the constructor at 5026b0, `??_G` at 502700): its constructor stores the four
+  vorbisfile callbacks, defined after it. Moved first with their prototypes, the object is in the original's order with
+  the same bytes (AEVorbisDecoder.cpp, #3751 cpx). An `inline` destructor (stb2's candidate) comes out after `??_G`
+  instead, as a copy, not first.
