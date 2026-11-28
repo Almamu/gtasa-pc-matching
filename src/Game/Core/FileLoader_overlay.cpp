@@ -217,6 +217,149 @@ void CFileLoader::LoadClumpFile(const char *pFilename)
     RwStreamClose(pStream, NULL);
 }
 
+// LoadObjectTypes and LoadScene are defined in libGTASA's order (FileLoader_overlay.cpp:651, ahead of ReloadObjectTypes
+// :837, and :2204, between Load2dEffect :1773 and LoadEntryExit :2445). Their forward calls hold them a round longer, so
+// they still come out after LoadCdDirectory, behind the CPool<CVehicleStructure> ctor's and CLinkList<CEntity *>::Init's
+// copies, which the original has there (5b8340, 5b83a0; ours write those two the other way round)
+void CFileLoader::LoadObjectTypes(const char *pFilename)
+{
+    enum IDELoadingStatus
+    {
+        LOADING_NOTHING,
+        LOADING_OBJECTS,
+        LOADING_MLO,
+        LOADING_TIMEOBJS,
+        LOADING_WEAPONS,
+        LOADING_CLUMP,
+        LOADING_ANIMATED_CLUMP,
+        LOADING_VEHICLES,
+        LOADING_PEDS,
+        LOADING_PATHS,
+        LOADING_2DEFFECTS,
+        LOADING_TXDPARENTS,
+    };
+
+    char *pLine;
+    int32 lineNum = 0;
+    IDELoadingStatus status = LOADING_NOTHING;
+    int32 currentMlo = 0;
+    int32 pathNode = -1, pathId;
+    int32 pathType;
+    enum PathTypeEnum
+    {
+        LOADING_PED_PATH,
+        LOADING_CAR_PATH,
+        LOADING_WATER_PATH,
+    };
+    int32 maxIndex = -1;
+    int32 minIndex = 0x7ffffff;
+    int32 index;
+
+    int32 id;
+    id = CFileMgr::OpenFile(pFilename, "rb");
+
+    char strFilename[255];
+    strcpy(strFilename, pFilename);
+
+    while ((pLine = LoadLine(id)) != NULL)
+    {
+        if (LINE_IS_EMPTY_OR_COMMENT(pLine))
+            continue;
+
+        if (status == LOADING_NOTHING)
+        {
+            if (pLine[0] == 'o' && pLine[1] == 'b' && pLine[2] == 'j' && pLine[3] == 's')
+                status = LOADING_OBJECTS;
+            else if (pLine[0] == 't' && pLine[1] == 'o' && pLine[2] == 'b' && pLine[3] == 'j')
+                status = LOADING_TIMEOBJS;
+            else if (pLine[0] == 'w' && pLine[1] == 'e' && pLine[2] == 'a' && pLine[3] == 'p')
+                status = LOADING_WEAPONS;
+            else if (pLine[0] == 'h' && pLine[1] == 'i' && pLine[2] == 'e' && pLine[3] == 'r')
+                status = LOADING_CLUMP;
+            else if (pLine[0] == 'a' && pLine[1] == 'n' && pLine[2] == 'i' && pLine[3] == 'm')
+                status = LOADING_ANIMATED_CLUMP;
+            else if (pLine[0] == 'c' && pLine[1] == 'a' && pLine[2] == 'r' && pLine[3] == 's')
+                status = LOADING_VEHICLES;
+            else if (pLine[0] == 'p' && pLine[1] == 'e' && pLine[2] == 'd' && pLine[3] == 's')
+                status = LOADING_PEDS;
+            else if (pLine[0] == 'p' && pLine[1] == 'a' && pLine[2] == 't' && pLine[3] == 'h')
+                status = LOADING_PATHS;
+            else if (pLine[0] == '2' && pLine[1] == 'd' && pLine[2] == 'f' && pLine[3] == 'x')
+                status = LOADING_2DEFFECTS;
+            else if (pLine[0] == 't' && pLine[1] == 'x' && pLine[2] == 'd' && pLine[3] == 'p')
+                status = LOADING_TXDPARENTS;
+        }
+        else if (pLine[0] == 'e' && pLine[1] == 'n' && pLine[2] == 'd')
+        {
+            status = LOADING_NOTHING;
+        }
+        else
+        {
+            // nothing reads maxIndex or minIndex
+            index = -1;
+            switch (status)
+            {
+            case LOADING_OBJECTS:
+                index = LoadObject(pLine);
+                break;
+            case LOADING_TIMEOBJS:
+                index = LoadTimeObject(pLine);
+                break;
+            case LOADING_WEAPONS:
+                index = LoadWeaponObject(pLine);
+                break;
+            case LOADING_CLUMP:
+                index = LoadClumpObject(pLine);
+                break;
+            case LOADING_ANIMATED_CLUMP:
+                index = LoadAnimatedClumpObject(pLine);
+                break;
+            case LOADING_VEHICLES:
+                index = LoadVehicleObject(pLine);
+                break;
+            case LOADING_PEDS:
+                index = LoadPedObject(pLine);
+                break;
+            case LOADING_PATHS:
+                if (pathNode == -1)
+                {
+                    pathId = LoadPathHeader(pLine, pathType);
+                    pathNode = 0;
+                }
+                else
+                {
+                    if (pathType == LOADING_PED_PATH)
+                        LoadPedPathNode(pLine, pathId, pathNode);
+                    else if (pathType == LOADING_CAR_PATH)
+                        LoadCarPathNode(pLine, pathId, pathNode, false);
+                    else if (pathType == LOADING_WATER_PATH)
+                        LoadCarPathNode(pLine, pathId, pathNode, true);
+                    pathNode++;
+                    // a path is its header line and 12 node lines
+                    if (pathNode == 12)
+                        pathNode = -1;
+                }
+                break;
+            case LOADING_2DEFFECTS:
+                Load2dEffect(pLine);
+                break;
+            case LOADING_TXDPARENTS:
+                LoadTXDParent(pLine);
+                break;
+            }
+            if (index != -1)
+            {
+                if (index > maxIndex)
+                    maxIndex = index;
+                if (index < minIndex)
+                    minIndex = index;
+            }
+        }
+    }
+
+    CFileMgr::CloseFile(id);
+}
+
 void CFileLoader::ReloadObjectTypes(const char *pFilename)
 {
 }
@@ -1846,6 +1989,175 @@ void CFileLoader::Load2dEffect(const char *pLine)
     CTxdStore::PopCurrentTxd();
 }
 
+// libGTASA's place (:2204): see LoadObjectTypes
+void CFileLoader::LoadScene(const char *pFilename)
+{
+    enum IPLLoadingStatus
+    {
+        LOADING_NOTHING,
+        LOADING_IGNORE,
+        LOADING_INSTANCES,
+        LOADING_MULTIBUILDINGS,
+        LOADING_ZONES,
+        LOADING_CULLZONES,
+        LOADING_OCCLUSION,
+        LOADING_PATHS,
+        LOADING_GARAGE,
+        LOADING_ENTRYEXIT,
+        LOADING_PICKUPS,
+        LOADING_CARGENERATORS,
+        LOADING_STUNTJUMPS,
+        LOADING_TIMECYCLEMODS,
+        LOADING_AUDIOZONES,
+    };
+
+    char *pLine;
+    IPLLoadingStatus status = LOADING_NOTHING;
+    int32 pathNode = -1;
+    int32 pathType;
+    enum PathTypeEnum
+    {
+        LOADING_PED_PATH,
+        LOADING_CAR_PATH,
+        LOADING_WATER_PATH,
+    };
+    CEntity *pEntity;
+    int32 id;
+
+    gNumLoadedBuildings = 0;
+
+    id = CFileMgr::OpenFile(pFilename, "rb");
+
+    while ((pLine = LoadLine(id)) != NULL)
+    {
+        if (LINE_IS_EMPTY_OR_COMMENT(pLine))
+            continue;
+
+        if (status == LOADING_NOTHING)
+        {
+            if (*pLine == 'i' && *(pLine + 1) == 'n' && *(pLine + 2) == 's' && *(pLine + 3) == 't')
+                status = LOADING_INSTANCES;
+
+            if (*pLine == 'm' && *(pLine + 1) == 'u' && *(pLine + 2) == 'l' && *(pLine + 3) == 't')
+                status = LOADING_MULTIBUILDINGS;
+            else if (*pLine == 'z' && *(pLine + 1) == 'o' && *(pLine + 2) == 'n' && *(pLine + 3) == 'e')
+                status = LOADING_ZONES;
+            else if (*pLine == 'c' && *(pLine + 1) == 'u' && *(pLine + 2) == 'l' && *(pLine + 3) == 'l')
+                status = LOADING_CULLZONES;
+            else if (*pLine == 'p' && *(pLine + 1) == 'a' && *(pLine + 2) == 't' && *(pLine + 3) == 'h')
+                status = LOADING_IGNORE;
+            else if (*pLine == 'o' && *(pLine + 1) == 'c' && *(pLine + 2) == 'c' && *(pLine + 3) == 'l')
+                status = LOADING_OCCLUSION;
+            else if (*pLine == 'g' && *(pLine + 1) == 'r' && *(pLine + 2) == 'g' && *(pLine + 3) == 'e')
+                status = LOADING_GARAGE;
+            else if (*pLine == 'e' && *(pLine + 1) == 'n' && *(pLine + 2) == 'e' && *(pLine + 3) == 'x')
+                status = LOADING_ENTRYEXIT;
+            else if (*pLine == 'p' && *(pLine + 1) == 'i' && *(pLine + 2) == 'c' && *(pLine + 3) == 'k')
+                status = LOADING_PICKUPS;
+            else if (*pLine == 'c' && *(pLine + 1) == 'a' && *(pLine + 2) == 'r' && *(pLine + 3) == 's')
+                status = LOADING_CARGENERATORS;
+            else if (*pLine == 'j' && *(pLine + 1) == 'u' && *(pLine + 2) == 'm' && *(pLine + 3) == 'p')
+                status = LOADING_STUNTJUMPS;
+            else if (*pLine == 't' && *(pLine + 1) == 'c' && *(pLine + 2) == 'y' && *(pLine + 3) == 'c')
+                status = LOADING_TIMECYCLEMODS;
+            else if (*pLine == 'a' && *(pLine + 1) == 'u' && *(pLine + 2) == 'z' && *(pLine + 3) == 'o')
+                status = LOADING_AUDIOZONES;
+        }
+        else
+        {
+            if (*pLine == 'e' && *(pLine + 1) == 'n' && *(pLine + 2) == 'd')
+                status = LOADING_NOTHING;
+            else
+            {
+                switch (status)
+                {
+                case LOADING_INSTANCES:
+                    pEntity = LoadObjectInstance(pLine);
+                    gpLoadedBuildings[gNumLoadedBuildings++] = pEntity;
+                    break;
+                case LOADING_MULTIBUILDINGS:
+                    break;
+                case LOADING_ZONES:
+                    LoadZone(pLine);
+                    break;
+                case LOADING_CULLZONES:
+                    LoadCullZone(pLine);
+                    break;
+                case LOADING_OCCLUSION:
+                    LoadOcclusionVolume(pLine, pFilename);
+                    break;
+                case LOADING_AUDIOZONES:
+                    LoadAudioZone(pLine);
+                    break;
+                case LOADING_ENTRYEXIT:
+                    LoadEntryExit(pLine);
+                    break;
+                case LOADING_GARAGE:
+                    LoadGarage(pLine);
+                    break;
+                case LOADING_PATHS:
+                    if (pathNode == -1)
+                    {
+                        LoadPathHeader(pLine, pathType);
+                        pathNode = 0;
+                    }
+                    else
+                    {
+                        if (pathType == LOADING_PED_PATH)
+                            LoadPedPathNode(pLine, -1, pathNode);
+                        else if (pathType == LOADING_CAR_PATH)
+                            LoadCarPathNode(pLine, -1, pathNode, false);
+                        else if (pathType == LOADING_WATER_PATH)
+                            LoadCarPathNode(pLine, -1, pathNode, true);
+                        pathNode++;
+                        if (pathNode == 12)
+                            pathNode = -1;
+                    }
+                    break;
+                case LOADING_PICKUPS:
+                    LoadPickup(pLine);
+                    break;
+                case LOADING_CARGENERATORS:
+                    LoadCarGenerator(pLine, 0);
+                    break;
+                case LOADING_STUNTJUMPS:
+                    LoadStuntJump(pLine);
+                    break;
+                case LOADING_TIMECYCLEMODS:
+                    LoadTimeCyclesModifier(pLine);
+                    break;
+                }
+
+                // "path" sections aren't read here: the first line of one ends the file. Android has a
+                // `case LOADING_IGNORE: goto done;` (its own note calls the goto a reconstruction), which puts the case
+                // in the jump table. PC's table starts at LOADING_INSTANCES (5b8916) and tests IGNORE here (5b8a09),
+                // so PC's code rules that form out (RV)
+                if (status == LOADING_IGNORE)
+                    break;
+            }
+        }
+    }
+
+    CFileMgr::CloseFile(id);
+
+    {
+        int32 iplIndex = -1;
+        if (gNumLoadedBuildings > 0)
+        {
+            iplIndex = CIplStore::GetNewIplEntityIndexArray(gNumLoadedBuildings);
+            {
+                CEntity **pEntityArray = CIplStore::GetIplEntityIndexArray(iplIndex);
+                for (int32 i = 0; i < gNumLoadedBuildings; i++)
+                    pEntityArray[i] = gpLoadedBuildings[i];
+            }
+        }
+
+        int32 num = CIplStore::SetupRelatedIpls(pFilename, iplIndex, &gpLoadedBuildings[gNumLoadedBuildings]);
+        AddBuildingInstancesToWorld(num);
+        CIplStore::RemoveRelatedIpls(iplIndex);
+    }
+}
+
 void CFileLoader::LoadEntryExit(const char *pLine)
 {
     float px, py, pz, prot;
@@ -2344,313 +2656,6 @@ Int32 CPopulation::FindPedRaceFromName(char *NameString)
         }
     }
     return RACE_UNKNOWN;
-}
-
-void CFileLoader::LoadObjectTypes(const char *pFilename)
-{
-    enum IDELoadingStatus
-    {
-        LOADING_NOTHING,
-        LOADING_OBJECTS,
-        LOADING_MLO,
-        LOADING_TIMEOBJS,
-        LOADING_WEAPONS,
-        LOADING_CLUMP,
-        LOADING_ANIMATED_CLUMP,
-        LOADING_VEHICLES,
-        LOADING_PEDS,
-        LOADING_PATHS,
-        LOADING_2DEFFECTS,
-        LOADING_TXDPARENTS,
-    };
-
-    char *pLine;
-    int32 lineNum = 0;
-    IDELoadingStatus status = LOADING_NOTHING;
-    int32 currentMlo = 0;
-    int32 pathNode = -1, pathId;
-    int32 pathType;
-    enum PathTypeEnum
-    {
-        LOADING_PED_PATH,
-        LOADING_CAR_PATH,
-        LOADING_WATER_PATH,
-    };
-    int32 maxIndex = -1;
-    int32 minIndex = 0x7ffffff;
-    int32 index;
-
-    int32 id;
-    id = CFileMgr::OpenFile(pFilename, "rb");
-
-    char strFilename[255];
-    strcpy(strFilename, pFilename);
-
-    while ((pLine = LoadLine(id)) != NULL)
-    {
-        if (LINE_IS_EMPTY_OR_COMMENT(pLine))
-            continue;
-
-        if (status == LOADING_NOTHING)
-        {
-            if (pLine[0] == 'o' && pLine[1] == 'b' && pLine[2] == 'j' && pLine[3] == 's')
-                status = LOADING_OBJECTS;
-            else if (pLine[0] == 't' && pLine[1] == 'o' && pLine[2] == 'b' && pLine[3] == 'j')
-                status = LOADING_TIMEOBJS;
-            else if (pLine[0] == 'w' && pLine[1] == 'e' && pLine[2] == 'a' && pLine[3] == 'p')
-                status = LOADING_WEAPONS;
-            else if (pLine[0] == 'h' && pLine[1] == 'i' && pLine[2] == 'e' && pLine[3] == 'r')
-                status = LOADING_CLUMP;
-            else if (pLine[0] == 'a' && pLine[1] == 'n' && pLine[2] == 'i' && pLine[3] == 'm')
-                status = LOADING_ANIMATED_CLUMP;
-            else if (pLine[0] == 'c' && pLine[1] == 'a' && pLine[2] == 'r' && pLine[3] == 's')
-                status = LOADING_VEHICLES;
-            else if (pLine[0] == 'p' && pLine[1] == 'e' && pLine[2] == 'd' && pLine[3] == 's')
-                status = LOADING_PEDS;
-            else if (pLine[0] == 'p' && pLine[1] == 'a' && pLine[2] == 't' && pLine[3] == 'h')
-                status = LOADING_PATHS;
-            else if (pLine[0] == '2' && pLine[1] == 'd' && pLine[2] == 'f' && pLine[3] == 'x')
-                status = LOADING_2DEFFECTS;
-            else if (pLine[0] == 't' && pLine[1] == 'x' && pLine[2] == 'd' && pLine[3] == 'p')
-                status = LOADING_TXDPARENTS;
-        }
-        else if (pLine[0] == 'e' && pLine[1] == 'n' && pLine[2] == 'd')
-        {
-            status = LOADING_NOTHING;
-        }
-        else
-        {
-            // nothing reads maxIndex or minIndex
-            index = -1;
-            switch (status)
-            {
-            case LOADING_OBJECTS:
-                index = LoadObject(pLine);
-                break;
-            case LOADING_TIMEOBJS:
-                index = LoadTimeObject(pLine);
-                break;
-            case LOADING_WEAPONS:
-                index = LoadWeaponObject(pLine);
-                break;
-            case LOADING_CLUMP:
-                index = LoadClumpObject(pLine);
-                break;
-            case LOADING_ANIMATED_CLUMP:
-                index = LoadAnimatedClumpObject(pLine);
-                break;
-            case LOADING_VEHICLES:
-                index = LoadVehicleObject(pLine);
-                break;
-            case LOADING_PEDS:
-                index = LoadPedObject(pLine);
-                break;
-            case LOADING_PATHS:
-                if (pathNode == -1)
-                {
-                    pathId = LoadPathHeader(pLine, pathType);
-                    pathNode = 0;
-                }
-                else
-                {
-                    if (pathType == LOADING_PED_PATH)
-                        LoadPedPathNode(pLine, pathId, pathNode);
-                    else if (pathType == LOADING_CAR_PATH)
-                        LoadCarPathNode(pLine, pathId, pathNode, false);
-                    else if (pathType == LOADING_WATER_PATH)
-                        LoadCarPathNode(pLine, pathId, pathNode, true);
-                    pathNode++;
-                    // a path is its header line and 12 node lines
-                    if (pathNode == 12)
-                        pathNode = -1;
-                }
-                break;
-            case LOADING_2DEFFECTS:
-                Load2dEffect(pLine);
-                break;
-            case LOADING_TXDPARENTS:
-                LoadTXDParent(pLine);
-                break;
-            }
-            if (index != -1)
-            {
-                if (index > maxIndex)
-                    maxIndex = index;
-                if (index < minIndex)
-                    minIndex = index;
-            }
-        }
-    }
-
-    CFileMgr::CloseFile(id);
-}
-
-void CFileLoader::LoadScene(const char *pFilename)
-{
-    enum IPLLoadingStatus
-    {
-        LOADING_NOTHING,
-        LOADING_IGNORE,
-        LOADING_INSTANCES,
-        LOADING_MULTIBUILDINGS,
-        LOADING_ZONES,
-        LOADING_CULLZONES,
-        LOADING_OCCLUSION,
-        LOADING_PATHS,
-        LOADING_GARAGE,
-        LOADING_ENTRYEXIT,
-        LOADING_PICKUPS,
-        LOADING_CARGENERATORS,
-        LOADING_STUNTJUMPS,
-        LOADING_TIMECYCLEMODS,
-        LOADING_AUDIOZONES,
-    };
-
-    char *pLine;
-    IPLLoadingStatus status = LOADING_NOTHING;
-    int32 pathNode = -1;
-    int32 pathType;
-    enum PathTypeEnum
-    {
-        LOADING_PED_PATH,
-        LOADING_CAR_PATH,
-        LOADING_WATER_PATH,
-    };
-    CEntity *pEntity;
-    int32 id;
-
-    gNumLoadedBuildings = 0;
-
-    id = CFileMgr::OpenFile(pFilename, "rb");
-
-    while ((pLine = LoadLine(id)) != NULL)
-    {
-        if (LINE_IS_EMPTY_OR_COMMENT(pLine))
-            continue;
-
-        if (status == LOADING_NOTHING)
-        {
-            if (*pLine == 'i' && *(pLine + 1) == 'n' && *(pLine + 2) == 's' && *(pLine + 3) == 't')
-                status = LOADING_INSTANCES;
-
-            if (*pLine == 'm' && *(pLine + 1) == 'u' && *(pLine + 2) == 'l' && *(pLine + 3) == 't')
-                status = LOADING_MULTIBUILDINGS;
-            else if (*pLine == 'z' && *(pLine + 1) == 'o' && *(pLine + 2) == 'n' && *(pLine + 3) == 'e')
-                status = LOADING_ZONES;
-            else if (*pLine == 'c' && *(pLine + 1) == 'u' && *(pLine + 2) == 'l' && *(pLine + 3) == 'l')
-                status = LOADING_CULLZONES;
-            else if (*pLine == 'p' && *(pLine + 1) == 'a' && *(pLine + 2) == 't' && *(pLine + 3) == 'h')
-                status = LOADING_IGNORE;
-            else if (*pLine == 'o' && *(pLine + 1) == 'c' && *(pLine + 2) == 'c' && *(pLine + 3) == 'l')
-                status = LOADING_OCCLUSION;
-            else if (*pLine == 'g' && *(pLine + 1) == 'r' && *(pLine + 2) == 'g' && *(pLine + 3) == 'e')
-                status = LOADING_GARAGE;
-            else if (*pLine == 'e' && *(pLine + 1) == 'n' && *(pLine + 2) == 'e' && *(pLine + 3) == 'x')
-                status = LOADING_ENTRYEXIT;
-            else if (*pLine == 'p' && *(pLine + 1) == 'i' && *(pLine + 2) == 'c' && *(pLine + 3) == 'k')
-                status = LOADING_PICKUPS;
-            else if (*pLine == 'c' && *(pLine + 1) == 'a' && *(pLine + 2) == 'r' && *(pLine + 3) == 's')
-                status = LOADING_CARGENERATORS;
-            else if (*pLine == 'j' && *(pLine + 1) == 'u' && *(pLine + 2) == 'm' && *(pLine + 3) == 'p')
-                status = LOADING_STUNTJUMPS;
-            else if (*pLine == 't' && *(pLine + 1) == 'c' && *(pLine + 2) == 'y' && *(pLine + 3) == 'c')
-                status = LOADING_TIMECYCLEMODS;
-            else if (*pLine == 'a' && *(pLine + 1) == 'u' && *(pLine + 2) == 'z' && *(pLine + 3) == 'o')
-                status = LOADING_AUDIOZONES;
-        }
-        else
-        {
-            if (*pLine == 'e' && *(pLine + 1) == 'n' && *(pLine + 2) == 'd')
-                status = LOADING_NOTHING;
-            else
-            {
-                switch (status)
-                {
-                case LOADING_INSTANCES:
-                    pEntity = LoadObjectInstance(pLine);
-                    gpLoadedBuildings[gNumLoadedBuildings++] = pEntity;
-                    break;
-                case LOADING_MULTIBUILDINGS:
-                    break;
-                case LOADING_ZONES:
-                    LoadZone(pLine);
-                    break;
-                case LOADING_CULLZONES:
-                    LoadCullZone(pLine);
-                    break;
-                case LOADING_OCCLUSION:
-                    LoadOcclusionVolume(pLine, pFilename);
-                    break;
-                case LOADING_AUDIOZONES:
-                    LoadAudioZone(pLine);
-                    break;
-                case LOADING_ENTRYEXIT:
-                    LoadEntryExit(pLine);
-                    break;
-                case LOADING_GARAGE:
-                    LoadGarage(pLine);
-                    break;
-                case LOADING_PATHS:
-                    if (pathNode == -1)
-                    {
-                        LoadPathHeader(pLine, pathType);
-                        pathNode = 0;
-                    }
-                    else
-                    {
-                        if (pathType == LOADING_PED_PATH)
-                            LoadPedPathNode(pLine, -1, pathNode);
-                        else if (pathType == LOADING_CAR_PATH)
-                            LoadCarPathNode(pLine, -1, pathNode, false);
-                        else if (pathType == LOADING_WATER_PATH)
-                            LoadCarPathNode(pLine, -1, pathNode, true);
-                        pathNode++;
-                        if (pathNode == 12)
-                            pathNode = -1;
-                    }
-                    break;
-                case LOADING_PICKUPS:
-                    LoadPickup(pLine);
-                    break;
-                case LOADING_CARGENERATORS:
-                    LoadCarGenerator(pLine, 0);
-                    break;
-                case LOADING_STUNTJUMPS:
-                    LoadStuntJump(pLine);
-                    break;
-                case LOADING_TIMECYCLEMODS:
-                    LoadTimeCyclesModifier(pLine);
-                    break;
-                }
-
-                // "path" sections aren't read here: the first line of one ends the file. Android has a
-                // `case LOADING_IGNORE: goto done;` (its own note calls the goto a reconstruction), which puts the case
-                // in the jump table. PC's table starts at LOADING_INSTANCES (5b8916) and tests IGNORE here (5b8a09),
-                // so PC's code rules that form out (RV)
-                if (status == LOADING_IGNORE)
-                    break;
-            }
-        }
-    }
-
-    CFileMgr::CloseFile(id);
-
-    {
-        int32 iplIndex = -1;
-        if (gNumLoadedBuildings > 0)
-        {
-            iplIndex = CIplStore::GetNewIplEntityIndexArray(gNumLoadedBuildings);
-            {
-                CEntity **pEntityArray = CIplStore::GetIplEntityIndexArray(iplIndex);
-                for (int32 i = 0; i < gNumLoadedBuildings; i++)
-                    pEntityArray[i] = gpLoadedBuildings[i];
-            }
-        }
-
-        int32 num = CIplStore::SetupRelatedIpls(pFilename, iplIndex, &gpLoadedBuildings[gNumLoadedBuildings]);
-        AddBuildingInstancesToWorld(num);
-        CIplStore::RemoveRelatedIpls(iplIndex);
-    }
 }
 
 void CStreaming::Init2()

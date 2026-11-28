@@ -1,4 +1,10 @@
 #include "cheat.h"
+// Placeable.h here, ahead of the rest: the original's layout places it. Its copy CSimpleTransform::SetHeading (4383a0)
+// is the original's first header copy, right after ActivateCheat, and with its bodies parsed this early
+// CPlaceable::SetOrientation waits for matrix.h's precompiled Translate, so it comes out after
+// ClearVehiclePopulationCheats (439a80), as in the original. (SetHeading still follows Timer.h's precompiled
+// GetTimeScale here, and Translate comes later: that's the precompiled header's order.)
+#include "../Core/Placeable.h"
 #include "CheatKeys.h"
 #include "../Animation/CutsceneMgr.h"
 #include "../Clothes/clothes.h"

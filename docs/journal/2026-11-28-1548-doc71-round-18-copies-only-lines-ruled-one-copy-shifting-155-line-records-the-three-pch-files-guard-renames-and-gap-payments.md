@@ -45,7 +45,9 @@ in brackets are doc70's on 9db0046b3.
 - **Build:** build.py `matches` (23343eaae1b8ec10), before and after the LINK 7 image check.
 - **Own functions:** `link7.py --compare` gives **13** of 11746 out of place, in 7 of 473 objects (15 in 9). #4324 placed
   Wanted's WorkOutPolicePresence and PlayerPed's nullsub_409.
-- **seq3:** **268** in 86 of cl's objects (300 in 93), plus 28 in four rpworld library objects.
+- **seq3:** **268** in 86 of cl's objects (300 in 93), plus 28 in four rpworld library objects. (Note, doc72: the 28
+  aren't moves but repeated asm labels colliding in seq3's name map:
+  [the seq3 file](../symptoms/2026-11-28-1901-seq3s-28-in-four-rpworld-objects-are-repeated-asm-labels-colliding-in-its-name-map-not-copies-out-of-order.md).)
   - The biggest are streaming 37, carctrl 17, AnimManager 13, IplStore 11, script 10, replay 10 and Camera 9.
   - IplStore went 19 → 11 with #4332. script9, TaskEmergencyServices, TaskGangs and TaskSeekEntity have 0.
     script12 has 5, PedGroup 4, pathfind 4, Physical 4, specialfx 3, Placeable 2, TaskBasic 2 and gamelogic 1.
