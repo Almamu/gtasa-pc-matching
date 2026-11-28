@@ -157,6 +157,9 @@ def asm_data():
     """Every data file of asm/, and every label of theirs by address."""
     files = []
     for folder in DATA_FOLDERS:
+        # a folder whose last file went is gone too (asm/bss since #4224)
+        if not os.path.isdir(os.path.join(ROOT, "asm", folder)):
+            continue
         for name in sorted(os.listdir(os.path.join(ROOT, "asm", folder))):
             if name.endswith(".asm"):
                 files.append(AsmFile(folder, name))

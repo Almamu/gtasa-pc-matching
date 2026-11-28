@@ -50,3 +50,11 @@ sub_4d7a50,__placed_f4d7a50,0
 _ZTV15CAEAudioChannel,__placed_d85f03c,0
 g_numSoundChannelsUsed,__placed_db5f898,0
 unk_8ac198,__placed_d8ac198,0
+unk_85ef9c,__placed_d85ef9c,0
+unk_85efdc,__placed_d85efdc,0
+unk_85efe0,__placed_d85efdc,4
+unk_85efe4,__placed_d85efdc,8
+unk_85efe8,__placed_d85efdc,12
+EAX_GUIDS,__placed_d85efec,0
+CLSID_EAXDirectSound8,__placed_d85f01c,0
+CLSID_EAXDirectSound,__placed_d85f02c,0

@@ -19,9 +19,9 @@
 extern "C" __declspec(dllimport) HRESULT WINAPI EAXDirectSoundCreate8(GUID *pGuid, LPDIRECTSOUND8 *ppDS,
                                                                       IUnknown *pUnkOuter);
 
-// the property sets InitialiseEAX sets, as AEAudioChannel.cpp declares the second. The second takes the EAX 4.0 SDK's name
-extern const GUID EAX_GUIDS;
-extern const GUID EAXPROPERTYID_EAX40_FXSlot0;
+// the property sets InitialiseEAX sets, which AEAudioChannel.cpp defines (the EAX 4.0 SDK's eax.h, written out there)
+extern "C" const GUID EAXPROPERTYID_EAX40_Context;
+extern "C" const GUID EAXPROPERTYID_EAX40_FXSlot0;
 
 #include "AESmoothFadeThread.h"
 
@@ -105,7 +105,7 @@ void CAEAudioHardware::InitialiseEAX()
             Room = -1000;
             PropertySet = EAXPROPERTYID_EAX40_FXSlot0;
 
-            if (pPropertySet->Set(EAX_GUIDS, 2, NULL, 0, &PropertySet, sizeof(GUID)) >= 0 &&
+            if (pPropertySet->Set(EAXPROPERTYID_EAX40_Context, 2, NULL, 0, &PropertySet, sizeof(GUID)) >= 0 &&
                 pPropertySet->Set(EAXPROPERTYID_EAX40_FXSlot0, 2, NULL, 0, &Environment, 4) >= 0 &&
                 pPropertySet->Set(EAXPROPERTYID_EAX40_FXSlot0, 5, NULL, 0, &Room, 4) >= 0)
                 m_nDA8 = 1;
