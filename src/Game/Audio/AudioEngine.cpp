@@ -1,15 +1,25 @@
 #include <new>
+// an audio header first, as Android's file has AudioEngine.h first: the original holds every constructor that inlines
+// CAESound() to the end (the six entity constructors at 507450-5075b0, after ResumeAllSounds, then CAudioEngine()).
+// CAESound() reaches the precompiled CVector(), and it waits when its body comes ahead of CVector()'s offset in the .pch,
+// that is when the unit parses AESoundManager.h first. AudioEngine.h itself can't come ahead of Camera.h (below)
+#include "AEFrontendAudioEntity.h"
 // for MIN_HORIZONTAL_ACCEL: the original's file works it out at startup, before AudioEngine.h's handlingMgr.h constants (84d510)
 #include "../Core/Camera.h"
 // Android's includes too, though its file has them after AudioEngine.h (AEStreamingChannel.h after AESoundManager.h):
 // only both of them, ahead of AudioEngine.h, let the destructor come out in the original's place (#3750)
 #include "AEStreamingChannel.h"
 #include "../Core/Physical.h"
+// ahead of AudioEngine.h, as the original's destructors come (506b20-506cd0): ~CAEFrontendAudioEntity,
+// ~CAEExplosionAudioEntity, ~CAEScriptAudioEntity, ~CAECollisionAudioEntity, ~CAEWeaponAudioEntity and
+// ~CAEGlobalWeaponAudioEntity, then AudioEngine.h's ~CAEPedlessSpeechAudioEntity and ~CAudioEngine
+#include "AEScriptAudioEntity.h"
+#include "AECollisionAudioEntity.h"
+#include "AEGlobalWeaponAudioEntity.h"
 #include "AudioEngine.h"
 #include "PC/GameAudioEvents.h"
 #include "PC/SoundBankSlots.h"
 #include "PC/SoundBanks.h"
-#include "AEGlobalWeaponAudioEntity.h"
 #include "AEAmbienceTrackManager.h"
 #include "AEAudioHardware.h"
 #include "AECutsceneTrackManager.h"
