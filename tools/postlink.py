@@ -5,11 +5,12 @@ usage: postlink.py IN_EXE MAP OUT_EXE [--patched] [--objects DIR]... [--compact]
 
 What no linker gives, each by its own tool; this only runs them in order:
 
-1. **iat** (iat.py): the dump's IAT, asm/imports' values, over the linker's, each slot checked to be the same import.
-   ld's matching link has asm/imports' IAT already, so it changes nothing there.
-2. **delay names** (delay_names): asm/'s padding of the delay-load hint/name table, the two bytes after the
-   odd-length names, which are what was in the original's linker's buffer (LINK 7.0 writes `R` or `*`). ld's link
-   has asm/'s table already, so it changes nothing there.
+1. **iat** (iat.py): the dump's IAT, config/import-tables.csv's `dumped` values, over the linker's, each slot checked
+   to be the same import. ld's matching link has imports.py's IAT, those values, already, so it changes nothing there.
+2. **delay names** (delay_names): the padding of the delay-load hint/name table, the two bytes after the odd-length
+   names, which are what was in the original's linker's buffer (LINK 7.0 writes `R` or `*`), as
+   config/libraries/imports-padding.csv has them. ld's link has imports.py's table, with them, already, so it changes
+   nothing there.
 3. **debug records** (debug_records): LINK 7.0's /DEBUG records, the debug directory and the CodeView record, zeroed
    as the original's are. ld's link has none, so it changes nothing there.
 4. **securom** (securom.py): SecuROM's re-encoding of the dual and equivalent functions config/securom.csv passes
@@ -49,10 +50,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build  # noqa: E402
 import coff  # noqa: E402
 import iat  # noqa: E402
+import imports  # noqa: E402
 
 ROOT = build.ROOT
-# asm/'s delay-load hint/name table, whose padding bytes no linker gives (delay_names)
-DELAY_NAMES = os.path.join(ROOT, "asm", "rdata", "008a1fa4_unk_8a1fa4.asm")
 # a symbol of LINK's map: section:offset, name, address, f for a function, and the object (or lib:member)
 LINK_SYMBOL = re.compile(r"^ [0-9a-f]{4}:[0-9a-f]{8}\s+(\S+)\s+([0-9a-f]{8}) (?:f )?(?:i )?\s*(\S+)$")
 
@@ -147,30 +147,13 @@ def truncate(output):
 
 
 def delay_names(output):
-    """Writes asm/'s delay-load hint/name table's padding over the link's (#3736). The table (d3d9's, DINPUT8's and
+    """Writes the delay-load hint/name table's padding over the link's (#3736). The table (d3d9's, DINPUT8's and
     DDRAW's names; DSOUND's are by ordinal) pads each odd-length entry to an even length with one byte the linker
     doesn't set: the original has `d` and `l` there, LINK 7.0 `R` in one link and `*` in another, so it's what was in
-    the linker's buffer, not anything an input says. ld's link takes the table from asm/ and is left as it is.
-    Returns what it did; exits if the link's table isn't asm/'s but for those bytes, or isn't there once."""
-    data, pads, inside = bytearray(), set(), False
-    with open(DELAY_NAMES) as f:
-        for line in f:
-            line = line.strip()
-            if line.startswith(".rdata segment"):
-                inside = True
-            elif line == ".rdata ends":
-                inside = False
-            elif inside and line.startswith("db "):
-                data += bytes(int(value.rstrip("hH"), 16) for value in line[3:].split(","))
-    # each entry is a 2-byte hint and the name with its zero, then a pad byte where that's odd; the zeros left after
-    # the last are the table's alignment
-    at = 0
-    while at + 2 < len(data) and data[at + 2]:
-        end = data.index(0, at + 2) + 1
-        if (end - at) % 2:
-            pads.add(end)
-            end += 1
-        at = end
+    the linker's buffer, not anything an input says, and config/libraries/imports-padding.csv has it. ld's link has
+    imports.py's table, with those bytes, and is left as it is.
+    Returns what it did; exits if the link's table isn't imports.py's but for those bytes, or isn't there once."""
+    data, pads = imports.delay_names()
     with open(output, "rb") as f:
         image = bytearray(f.read())
     pattern = re.compile(b"".join(b"." if i in pads else re.escape(data[i:i + 1]) for i in range(len(data))), re.S)
@@ -179,11 +162,11 @@ def delay_names(output):
         sys.exit(f"delay names: the delay-load hint/name table is in the link {len(found)} times, not once")
     at = found[0]
     if image[at:at + len(data)] == data:
-        return "the delay-load names' padding is asm/'s already"
+        return "the delay-load names' padding is the dump's already"
     image[at:at + len(data)] = data
     with open(output, "wb") as f:
         f.write(image)
-    return f"wrote asm/'s padding of the delay-load names at file offset {at:#x} ({len(pads)} bytes)"
+    return f"wrote the dump's padding of the delay-load names at file offset {at:#x} ({len(pads)} bytes)"
 
 
 def debug_records(output):

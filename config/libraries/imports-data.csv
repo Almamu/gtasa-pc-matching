@@ -1,4 +1,5 @@
 address,label,member,section,symbol,size,fill
+858000,,imports.obj,1,__imp__RegCloseKey@4,896,00
 884c30,aD3d9_dll,delayimp.obj,6,,9,00
 885650,aDinput8_dll,delayimp.obj,8,,16,00
 885a70,aDsound_dll,delayimp.obj,10,,16,00
@@ -11,13 +12,14 @@ address,label,member,section,symbol,size,fill
 8a1f8c,DINPUT8_dll_dint,delayimp.obj,2,,8,00
 8a1f94,DSOUND_dll_dint,delayimp.obj,2,,8,00
 8a1f9c,d3d9_dll_dint,delayimp.obj,2,,8,00
+8a1fa4,,delayimp.obj,3,,64,00
 8a1fe4,d3d9_dll_dbiat,delayimp.obj,4,,8,00
 8a1fec,DINPUT8_dll_dbiat,delayimp.obj,4,,8,00
 8a1ff4,DSOUND_dll_dbiat,delayimp.obj,4,,8,00
 8a1ffc,DDRAW_dll_dbiat,delayimp.obj,4,,8,00
-8a2004,L_8a2004,imports.obj,1,__IMPORT_DESCRIPTOR_WINMM,200,00
-8a20cc,,imports.obj,2,,892,00
-8a2448,,imports.obj,3,,3672,00
+8a2004,L_8a2004,imports.obj,2,__IMPORT_DESCRIPTOR_WINMM,200,00
+8a20cc,,imports.obj,3,,892,00
+8a2448,,imports.obj,4,,3672,00
 8e3ebc,__imp_DirectDrawCreateEx,delayimp.obj,5,__imp__DirectDrawCreateEx@16,8,00
 8e3ec4,__imp_DirectInput8Create,delayimp.obj,5,__imp__DirectInput8Create@20,8,00
 8e3ecc,__imp_DSOUND_11,delayimp.obj,5,__imp__DirectSoundCreate8@12,8,00

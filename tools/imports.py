@@ -7,17 +7,22 @@ An import library holds no tables: its members are short import entries (a DLL's
 and how the name is spelt), and the linker writes the tables from them. So this does: from the import libraries of
 deps/ (the Platform SDK's of deps/vc7, DirectX 9's of deps/dx90bsdk) and the .def files of config/imports/ (EAX.DLL and
 vorbisfile.dll, which no SDK has), and config/import-tables.csv, which says what the exe imports and in what order. No
-byte of the game is in either: the description is names, and the import libraries give the hints and ordinals.
+byte the linker writes is in either: the description is names, and the import libraries give the hints and ordinals.
+What isn't the linker's, the dump's IAT and two bytes of the linker's buffer, is said as data where it goes.
 
-config/import-tables.csv has a row per import, `dll,symbol,slot,kind`: the DLL as its import library spells it, the
-library's symbol (`_RegCloseKey@4`, whose IAT entry is `__imp__RegCloseKey@4`), its slot in its DLL's IAT, and `import`
-or `delay` (a /DELAYLOAD DLL's). The rows are in the order the linker met the imports, which is the order of the
-hint/name table, and the rest follows from that order:
+config/import-tables.csv has a row per import, `dll,symbol,slot,kind,dumped`: the DLL as its import library spells
+it, the library's symbol (`_RegCloseKey@4`, whose IAT entry is `__imp__RegCloseKey@4`), its slot in its DLL's IAT,
+`import` or `delay` (a /DELAYLOAD DLL's), and for an import the dword the compact exe has in its IAT slot, in hex. The
+exe is a dump of the running game, so that's what the dumping machine's loader put there, the address of the function
+in its DLL (Windows XP's KERNEL32.dll at 7c800000, EAX.DLL moved to 330000), where the linker writes the import's
+hint/name RVA. The rows are in the order the linker met the imports, which is the order of the hint/name table, and the
+rest follows from that order:
 
 - **The import directory** has the DLLs in the order of their first row: WINMM, vorbisfile, WS2_32, EAX, KERNEL32,
   USER32, GDI32, ADVAPI32, ole32.
 - **The IAT** (the start of .rdata) and the lookup tables after the directory have the DLLs in ASCII order of their
   names (`ADVAPI32.dll` ... `WS2_32.dll`, `ole32.dll`, `vorbisfile.dll`), each DLL's functions by slot, then a zero.
+  The lookup tables' entries are the hint/name RVAs (or ordinals), the IAT's the `dumped` values.
 - **The hint/name table** is the rows' names in order, each DLL's own name after the first run of its rows: KERNEL32's
   imports come in two runs, the game's and then the C runtime's after ole32's, and `KERNEL32.dll` follows the first.
   An entry is its hint, its name and a zero, padded to an even length, and so is a DLL's name.
@@ -25,23 +30,18 @@ hint/name table, and the rest follows from that order:
   table and the IAT (in .data) in ASCII order, the names in row order with a hint of 0 (the exe has 0 for
   DirectDrawCreateEx, where DirectX 9's ddraw.lib says 9), a bound IAT of zeros per DLL in descriptor order, and the
   DLL's name and module handle each a section of its own, as the linker puts them among the other objects' .rdata and
-  .bss. Each IAT entry starts out at the DLL's thunk, `__imp_load_<symbol>`, which thunks.py writes.
+  .bss. Each IAT entry starts out at the DLL's thunk, `__imp_load_<symbol>`, which thunks.py writes. The padding of an
+  odd-length entry in the names isn't zero in the exe (`d` after DirectInput8Create, `l` after DirectDrawCreateEx): it's
+  what was left in the original linker's buffer (LINK 7.0 leaves `R` or `*`), no input's, and
+  config/libraries/imports-padding.csv has it, `symbol,byte` (hex), for each entry the dump has a non-zero byte after.
 
-What this writes is an object with a section per table, `imports.obj` (the import directory, lookup tables, names and
-IAT) and `delayimp.obj` (the delay-load ones). libraries.py takes them as the members of the library `imports`
-(config/libraries.csv), and config/libraries/imports-data.csv places them as any library's data is (library-data.py).
-Addresses are relocations (an RVA is IMAGE_REL_I386_DIR32NB), so where they are is the script's alone. The non-matching
-build leaves `imports.obj` out, as ld writes its own tables from the import libraries there.
-
-Two tables aren't placed, as the compact exe doesn't have the linker's bytes there:
-- the IAT, which isn't in the object at all: the exe is a dump of the running game, and its IAT has what the loader
-  put there, the addresses of the functions in the dumping machine's DLLs (Windows XP's KERNEL32.dll at 7c800000,
-  EAX.DLL moved to 330000), not the hint/name RVAs the linker writes. It stays in asm/imports, and the directory points
-  at its labels (`__imp__RegCloseKey@4`, each DLL's first);
-- the delay-load hint/name table, whose padding after an odd-length name isn't zero (`d` after DirectInput8Create,
-  `l` after DirectDrawCreateEx), what was in the linker's buffer: it stays asm, and the lookup table points at it
-  through config/libraries/imports-references.csv.
-library-data.py placed the rest, given where each run is.
+What this writes is an object with a section per table, `imports.obj` (the IAT, import directory, lookup tables and
+names) and `delayimp.obj` (the delay-load ones). libraries.py takes them as the members of the library `imports`
+(config/libraries.csv), and config/libraries/imports-data.csv places them as any library's data is (library-data.py
+found where, given where each run is). Addresses are relocations (an RVA is IMAGE_REL_I386_DIR32NB), so where they
+are is the script's alone. The non-matching build leaves `imports.obj` out, as ld writes its own tables from the import
+libraries there. LINK 7.0's link (link7.py) leaves both out and writes its own tables: postlink.py's passes then write
+the `dumped` values over its IAT (iat.py) and the padding over its delay-load names (delay_names).
 
 --check compares what it writes with the compact exe, when it's there, table by table.
 """
@@ -54,6 +54,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TABLE = os.path.join(ROOT, "config", "import-tables.csv")
+PADDING = os.path.join(ROOT, "config", "libraries", "imports-padding.csv")
 DEFINITIONS = os.path.join(ROOT, "config", "imports")
 LIBRARIES = [
     ("vc7/PLATFORMSDK/lib", ["AdvAPI32.Lib", "Gdi32.Lib", "Kernel32.Lib", "Ole32.Lib", "User32.Lib", "WinMM.Lib",
@@ -170,8 +171,8 @@ class Section:
         self.relocations = []
         self.symbols = []
         self.size = None
-        # in the object: the IAT isn't, and what points into it goes to its labels instead
-        self.kept = True
+        # where an entry's padding byte is (names_section)
+        self.pads = []
 
     def label(self, name, external=True):
         self.symbols.append((name, len(self.data), EXTERNAL if external else STATIC))
@@ -188,10 +189,17 @@ class Section:
             self.data += b"\0"
 
 
-def entry(text):
-    """A name with its zero, padded to an even length."""
+def entry(text, pad=0):
+    """A name with its zero, padded to an even length (with pad)."""
     data = text.encode() + b"\0"
-    return data + b"\0" * (len(data) & 1)
+    return data + bytes([pad]) * (len(data) & 1)
+
+
+def padding():
+    """{symbol: byte} of config/libraries/imports-padding.csv: the linker's buffer's leftovers the dump has as the
+    padding of those imports' hint/name entries."""
+    with open(PADDING) as f:
+        return {row["symbol"]: int(row["byte"], 16) for row in csv.DictReader(f)}
 
 
 def ascii_order(dlls):
@@ -224,6 +232,7 @@ def names_section(rows, found, delay):
     names = Section(".idata$6", RDATA, ALIGN_2)
     names.label("$names", external=False)
     at = {}
+    pads = padding()
     current = None
     for row in rows + [None]:
         dll = row and row["dll"]
@@ -238,21 +247,24 @@ def names_section(rows, found, delay):
             at[row["symbol"]] = len(names.data)
             # the delay-load tables' hints are 0
             hint = 0 if delay else imported.hint
-            names.data += struct.pack("<H", hint) + entry(imported.name)
+            names.data += struct.pack("<H", hint) + entry(imported.name, pads.get(row["symbol"], 0))
+            if len(imported.name) % 2 == 0:
+                names.pads.append(len(names.data) - 1)
     return names, at
 
 
-def thunk_table(section, dlls, by_slot, found, name_at, names, labelled=False):
-    """A lookup table or an IAT (labelled, each entry `__imp_<symbol>`): each DLL's entries by slot, a zero after
-    each. Returns where each DLL's starts."""
+def thunk_table(section, dlls, by_slot, found, name_at, names, iat=False):
+    """A lookup table or the IAT (each entry labelled `__imp_<symbol>`, its value the dump's): each DLL's entries by
+    slot, a zero after each. Returns where each DLL's starts."""
     starts = {}
     for dll in dlls:
         starts[dll] = len(section.data)
         for row in by_slot[dll]:
             imported = found[row["symbol"]]
-            if labelled:
+            if iat:
                 section.label("__imp_" + row["symbol"])
-            if imported.name is None:
+                section.dword(int(row["dumped"], 16))
+            elif imported.name is None:
                 section.dword(ORDINAL_FLAG | imported.hint)
             else:
                 section.dword(target=(names, name_at[row["symbol"]]))
@@ -263,13 +275,12 @@ def thunk_table(section, dlls, by_slot, found, name_at, names, labelled=False):
 def write_tables(rows, order, by_slot, found):
     names, name_at = names_section(rows, found, False)
     iat = Section(".idata$5", RDATA, ALIGN_4)
-    iat.kept = False
     lookup = Section(".idata$4", RDATA, ALIGN_4)
     lookup.label("$lookup", external=False)
     directory = Section(".idata$2", RDATA, ALIGN_4)
     directory.label("$directory", external=False)
     dlls = ascii_order(order)
-    iat_at = thunk_table(iat, dlls, by_slot, found, name_at, names, labelled=True)
+    iat_at = thunk_table(iat, dlls, by_slot, found, name_at, names, iat=True)
     lookup_at = thunk_table(lookup, dlls, by_slot, found, name_at, names)
     for dll in order:
         directory.label("__IMPORT_DESCRIPTOR_" + os.path.splitext(dll)[0], external=False)
@@ -346,29 +357,16 @@ def coff(sections):
     symbols = []
     index = {}
     first = {}
-    away = {}
-    for section in sections:
-        if not section.kept:
-            away[id(section)] = {value: name for name, value, _ in reversed(section.symbols)}
-    sections = [section for section in sections if section.kept]
     for number, section in enumerate(sections, 1):
         first[id(section)] = len(symbols)
         for name, value, storage in section.symbols:
             index[name] = len(symbols)
             symbols.append((name, value, number, storage))
     for section in sections:
-        relocations = []
         for offset, symbol, kind in section.relocations:
-            if isinstance(symbol, Section) and id(symbol) in away:
-                # to the label there, as an external: the field's offset is the label's
-                field = struct.unpack_from("<I", section.data, offset)[0]
-                symbol = away[id(symbol)][field]
-                struct.pack_into("<I", section.data, offset, 0)
-            relocations.append((offset, symbol, kind))
             if not isinstance(symbol, Section) and symbol not in index:
                 index[symbol] = len(symbols)
                 symbols.append((symbol, 0, 0, EXTERNAL))
-        section.relocations = relocations
     headers = bytearray()
     body = bytearray()
     start = 20 + 40 * len(sections)
@@ -389,6 +387,20 @@ def coff(sections):
                        for name, value, number, storage in symbols)
     header = struct.pack("<HHIIIHH", 0x14C, len(sections), 0, table, len(symbols), 0, 0)
     return bytes(header + headers + body + records + struct.pack("<I", 4 + len(strings)) + strings)
+
+
+def delay_names():
+    """The delay-load hint/name table as this writes it, and where in it each odd-length entry's padding byte is: what
+    postlink.py's delay_names writes over LINK's."""
+    names = tables(read(), library_imports())[DELAY][2]
+    return bytes(names.data), names.pads
+
+
+def iat():
+    """The IAT as this writes it, the dump's, and the import of each entry, by its offset: what iat.py writes over
+    LINK's."""
+    section = tables(read(), library_imports())[TABLES][0]
+    return bytes(section.data), {value: name for name, value, _ in section.symbols}
 
 
 def members():
@@ -436,7 +448,7 @@ def check():
                     data[offset:offset + 4] = image(at[id(section)] + offset, 4)
             original = image(at[id(section)], len(data)) if section.size is None else bytes(len(data))
             same = original == bytes(data)
-            bad += not same and id(section) not in (id(iat), id(delay_names))
+            bad += not same
             if not same:
                 first_difference = next(i for i in range(len(data)) if original[i:i + 1] != data[i:i + 1])
                 print(f"  from +{first_difference:#x}: {bytes(original[first_difference:first_difference + 24])} "
@@ -447,7 +459,7 @@ def check():
     if iat_size != len(iat.data) - 4:
         print(f"the IAT's size is {iat_size:#x}, this one's {len(iat.data):#x}")
         bad += 1
-    print(f"{bad} differ, but for the IAT, which the dump has bound, and the delay-load names' padding")
+    print(f"{bad} differ")
     return bad
 
 

@@ -230,18 +230,16 @@ ARCHIVES = os.path.join(OUT, "archives")
 MEMBERS = os.path.join(OUT, "members.txt")
 # what --compare calls RenderWare's members
 RENDERWARE = "RENDERWARE"
-# the asm/ files LINK writes itself: the IAT (the dumped one, asm/imports), and what imports.py and thunks.py write;
-# and what's left in asm/ of the original's linker's own bytes (#3736), which ld needs and LINK writes as the
-# original's did: 858378's 8 zeros (the IAT's last DLL's terminating zero, which the dump's IAT size leaves out, and
-# the .rdata group's alignment to 858380), 8a1fa4 (the delay-load hint/name table, LINK's .didat$6, the same bytes but
-# for its padding, which postlink.py writes) and 8a5a4c's 0x34 zeros (between the last .CRT$X* entry and the .data
-# group, which LINK starts at 8a5a80 itself, as the original has it, though streaming.cpp's .data there is 4-aligned),
-# and 884c39's 7 bytes (the padding after DELAYIMP's "d3d9.dll" at 884c30, its 0x96 the linker's buffer as at 8a1fa4:
-# LINK writes the name and its padding there itself, and asm/'s copy only put 7 bytes ahead of RenderWare's .rdata);
-# and the zeros of the original's /DEBUG records, which LINK writes with /DEBUG (PDB_PATH_LENGTH): 858380's debug
-# directory and 88df44's CodeView record
-SKIPPED = ("build/obj/import-thunks.obj", "build/obj/00858378.obj", "build/obj/008a1fa4_unk_8a1fa4.obj",
-           "build/obj/008a5a4c.obj", "build/obj/00884c39_aC_1.obj", "build/obj/00858380.obj", "build/obj/0088df44.obj")
+# the objects LINK writes itself: what imports.py (the import tables, the dump's IAT among them, left out with the
+# library's members below) and thunks.py write; and what's left in asm/ of the original's linker's own bytes (#3736),
+# which ld needs and LINK writes as the original's did: 8a5a4c's 0x34 zeros (between the last .CRT$X* entry and the
+# .data group, which LINK starts at 8a5a80 itself, as the original has it, though streaming.cpp's .data there is
+# 4-aligned), and 884c39's 7 bytes (the padding after DELAYIMP's "d3d9.dll" at 884c30, its 0x96 the linker's buffer as
+# in the delay-load names: LINK writes the name and its padding there itself, and asm/'s copy only put 7 bytes ahead
+# of RenderWare's .rdata); and the zeros of the original's /DEBUG records, which LINK writes with /DEBUG
+# (PDB_PATH_LENGTH): 858380's debug directory and 88df44's CodeView record
+SKIPPED = ("build/obj/import-thunks.obj", "build/obj/008a5a4c.obj", "build/obj/00884c39_aC_1.obj",
+           "build/obj/00858380.obj", "build/obj/0088df44.obj")
 WEAK_EXTERNAL, SEARCH_ALIAS, ABSOLUTE = 105, 3, -1
 # HASP4's functions, asm/'s objects of 401000-403d60 (placed_aliases)
 HASP4 = re.compile(r"build/obj/0040[1-3][0-9a-f]{3}_")
@@ -1036,7 +1034,7 @@ def link(emulate=False, order_file=False, nonmatching=False, loose=False, compil
     members = {}
     inputs, owned, given = [], set(), {}
     for path in objects:
-        if path in SKIPPED or path.startswith("build/obj/libraries/imports/") or "_imp__" in path:
+        if path in SKIPPED or path.startswith("build/obj/libraries/imports/"):
             continue
         if path in library_paths:
             if not library_paths[path].lower().endswith(".lib"):
@@ -1294,7 +1292,7 @@ def section_drift(passed):
         occurrence = seen[path, input_section]
         seen[path, input_section] += 1
         # the IAT's slots are iat.py's to check (postlink.py's iat pass says which aren't the dump's imports)
-        if section is None or path is None or section == ".bss" or "/imports/" in path or "_imp__" in path:
+        if section is None or path is None or section == ".bss" or "/imports/" in path:
             continue
         if path not in objects:
             try:
@@ -1741,7 +1739,7 @@ def check_nonmatching():
         if path is not None:
             occurrence = seen[path, input_section]
             seen[path, input_section] += 1
-            if section not in CHECKED + (".bss",) or path in SKIPPED or "/imports/" in path or "_imp__" in path:
+            if section not in CHECKED + (".bss",) or path in SKIPPED or "/imports/" in path:
                 continue
             if path not in anchors:
                 raw = given.get(input_key(path))
