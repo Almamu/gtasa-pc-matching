@@ -1,5 +1,15 @@
 #include <math.h>
 #include "Events.h"
+// right after Events.h, in the order of the original's copies: Events.h's (4abc30-4abd10), then EventHandler.h's
+// (4abd20), EventGroup.h's (4abd30), TaskAnims.h's (4abd40), TaskGoTo.h's (4abd50-4abd70), TaskAttack.h's
+// (4abd80-4abe40) and PedIntelligence.h's (4abe50-4abf00). So the original's Events.h brought in neither TaskAttack.h
+// nor PedIntelligence.h (Android's includes both at its top, :12 and :29), and the units that need them include them
+#include "../EventHandler/EventHandler.h"
+#include "EventGroup.h"
+#include "../Task/TaskAnims.h"
+#include "../Task/TaskGoTo.h"
+#include "../Task/TaskAttack.h"
+#include "../Peds/PedIntelligence.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "EventSources.h"
 #include "EventTypes.h"
@@ -23,7 +33,6 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PedGroup.h"
-#include "../Peds/PedIntelligence.h"
 #include "../Peds/PedType.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/population.h"
@@ -31,13 +40,10 @@
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/weather.h"
 #include "../Task/Task.h"
-#include "../Task/TaskAnims.h"
-#include "../Task/TaskAttack.h"
 #include "../Task/TaskCar.h"
 #include "../Task/TaskCarUtils.h"
 #include "../Task/TaskCollisionResponse.h"
 #include "../Task/TaskCarAccessories.h"
-#include "../Task/TaskGoTo.h"
 #include "../Task/TaskSeekEntity.h"
 #include "../Task/TaskPolice.h"
 #include "../Task/TaskTypes.h"

@@ -35,6 +35,7 @@
 #include "../Core/player.h"
 #include "../Event/EventGroup.h"
 #include "../Event/Events.h"
+#include "../Peds/PedIntelligence.h"
 #include "../Effects/fxManager.h"
 #include "../Effects/fxSystem.h"
 #include "../Maths/Maths.h"

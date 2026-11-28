@@ -15,9 +15,11 @@
 #include "../Core/Wanted.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
+// PedIntelligence.h ahead of VehicleModelInfo.h, as the original has CPedIntelligence's copies (41be90-41bee0) ahead
+// of CVehicleModelInfo::GetVehicleList (41bf00); Events.h doesn't bring it in (Events.cpp)
+#include "../Peds/PedIntelligence.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
-#include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PopCycle.h"
 #include "../Peds/copped.h"

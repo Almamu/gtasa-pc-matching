@@ -3,6 +3,13 @@
 #include "../Core/Timer.h"
 #include "../Event/EventTypes.h"
 #include "../Peds/Ped.h"
+// Events.h right after Ped.h: in the original, Events.h's copies (4b7ee0-4b84d0) come right after CPlaceable's
+// (4b7ec0-4b7ed0), ahead of AnimBlendAssociation.h's two (4b84e0-4b84f0; here they still come first, through Ped.h)
+// and of every task header's below, and CEventLeaderExitedCarAsDriver's among them put its vtable (85b898) ahead of
+// CTaskSimpleOnEscalator's.
+// Ahead of Ped.h, where Android has it, ComputePlayerCollisionWithPedResponse, ComputeDeadPedResponse and
+// ComputeSpecialResponse wait to the unit's end, and the original's don't
+#include "../Event/Events.h"
 // TaskSecondary.h, TaskGoTo.h and TaskAttack.h ahead of PedIntelligence.h, and Route.h, TaskSeekEntity.h and
 // TaskJumpFall.h right after TaskCar.h, in the order of the original's copies: CTaskSimpleDuck's (4b8500),
 // CTaskSimpleGoTo's and CTaskComplexAvoidOtherPedWhileWandering's (4b8510-4b8530), CTaskSimpleBeHit's and
@@ -12,13 +19,6 @@
 // CTaskComplexSmartFleeEntity's and CTaskComplexGangFollower's (4b8b50-4b8b70)
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskGoTo.h"
-// In the original, Events.h's copies (4b7ee0-4b84d0) come right after CPlaceable's (4b7ec0-4b7ed0), ahead of all of
-// those, and CEventLeaderExitedCarAsDriver's among them put its vtable (85b898) ahead of CTaskSimpleOnEscalator's.
-// Events.h's includes after its classes bring TaskAttack.h and PedIntelligence.h in, so ahead of TaskSecondary.h and
-// TaskGoTo.h it would put their copies (4b8500-4b8530) behind TaskAttack.h's. Ahead of Ped.h, where Android has it,
-// ComputePlayerCollisionWithPedResponse, ComputeDeadPedResponse and ComputeSpecialResponse wait to the unit's end,
-// and the original's don't
-#include "../Event/Events.h"
 #include "../Task/TaskAttack.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Task/Task.h"

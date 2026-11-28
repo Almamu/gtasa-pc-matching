@@ -35,6 +35,11 @@
 #include "../Effects/fxSystem.h"
 #include "../Effects/fxUtils.h"
 #include "../Event/Events.h"
+// TaskAttack.h and PedIntelligence.h ahead of VehicleModelInfo.h, as the original has
+// CTaskSimpleSetCharIgnoreWeaponRangeFlag's copies (474620-4746b0), then CPedIntelligence::GetTaskSecondaryAttack
+// (4746c0), then CVehicleModelInfo::GetNumPossibleColours (4746d0); Events.h doesn't bring them in (Events.cpp)
+#include "../Task/TaskAttack.h"
+#include "../Peds/PedIntelligence.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "gangwars.h"
 #include "../FrontEnd/Radar.h"
@@ -51,7 +56,6 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedAttractor.h"
 #include "../Peds/PedGroup.h"
-#include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PopCycle.h"
 #include "../Peds/copped.h"
@@ -63,7 +67,6 @@
 #include "../Renderer/specialfx.h"
 #include "../Renderer/weather.h"
 #include "../RwStuff/VisibilityPlugins.h"
-#include "../Task/TaskAttack.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskPlayer.h"
 #include "../Task/TaskSecondary.h"

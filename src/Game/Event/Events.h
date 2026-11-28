@@ -5,10 +5,11 @@
 #include "../Core/dma.h"
 #include "../Animation/AnimManager.h"
 #include "../Core/Timer.h"
-// ahead of Wanted.h, as the audio headers aren't precompiled (precompiled.h): carai.cpp then parses Placeable.h before
-// Wanted.h's AEPoliceScannerAudioEntity.h brings in the audio headers' bodies, so CPlaceable::GetPosition's IL stays
-// ahead of matrix.h's precompiled GetTranslate and holds its callers, as the original's carai.obj has EntitiesGoHeadOn,
-// the GetCarToGoToCoors* and GetCarToParkAtCoors after MellowOutChaseSpeedBoat (#3751, aeh)
+// ahead of Vehicle.h and Wanted.h, as the audio headers aren't precompiled (precompiled.h): carai.cpp then parses
+// Placeable.h before Vehicle.h's AEVehicleAudioEntity.h brings in the audio headers' bodies, so
+// CPlaceable::GetPosition's IL stays ahead of matrix.h's precompiled GetTranslate and holds its callers, as the
+// original's carai.obj has EntitiesGoHeadOn, the GetCarToGoToCoors* and GetCarToParkAtCoors after
+// MellowOutChaseSpeedBoat (#3751, aeh)
 #include "../Objects/Object.h"
 #include "../Core/player.h"
 #include "../Peds/PedType.h"
@@ -2037,12 +2038,6 @@ inline int CEventVehicleDamage::GetEventPriority() const { return 49; }
 inline int CEventCarUpsideDown::GetEventPriority() const { return 18; }
 inline int CEventSoundLoud::GetEventPriority() const { return 16; }
 inline int CEventSoundQuiet::GetEventPriority() const { return 8; }
-
-// After the classes: the original's Events.obj has every Events.h copy (4abc30-4abd10) ahead of TaskAttack.h's
-// (4abd80-4abe40) and PedIntelligence.h's (4abe50-4abf00), so its Events.h didn't bring them in ahead of its
-// classes (Android's Events.h includes both at its top, :12 and :29)
-#include "../Task/TaskAttack.h"
-#include "../Peds/PedIntelligence.h"
 
 // After the classes, as Android's Events.h has it (:2233): the original's PedGroup.h copies come after Events.h's in
 // every unit that keeps both (PedGroup.obj 5f6180 then 5f6420.., Events.obj 4abc60 then 4abf70, script8.obj 48e1c0

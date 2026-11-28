@@ -4,14 +4,17 @@
 // pGroupIntelligence first) iNoOfPeds takes the live-range id of the first unused constant let go, so the constructor
 // has to go before the constants 5, 6 and 7, which the unrolled first loop always has. That's six numbers wide and no
 // source can widen it. The includes are Android's PedGroup.cpp's, in its order, ModelIndices.h too since Vehicle.h
-// includes VehicleModelInfo.h as Android's does. Events.h (first) includes TaskAttack.h as Android's Events.h does
-// (:29), which puts the constructor in that range under the real precompiled header (pay9, 2026-11-21; before it,
-// TaskGoTo.h stood ahead of TaskBasic.h here for the same reason), so a header change ahead of TaskBasic.h in this
+// includes VehicleModelInfo.h as Android's does. Events.h first, then TaskAttack.h and PedIntelligence.h, which
+// Events.h brought in until it stopped including them (evh3): TaskAttack.h's symbols put the constructor in that range
+// under the real precompiled header (pay9, 2026-11-21; before it, TaskGoTo.h stood ahead of TaskBasic.h here for the
+// same reason), so a header change ahead of TaskBasic.h in this
 // unit had -4..+1 of room after pay9 and has -3..+2 by crU's cwprobe on main 85dc4753c after #3777
 // (docs/symptoms/2026-11-17-0148). Ours names Android's MI_GANG_DRINK and MI_GANG_SMOKE otherwise: the two externs
 // below stand in. VehicleModelInfo.h right after Events.h, where Vehicle.h brought it in before it stopped including
 // it (the original's copy order, cpo3): that keeps every symbol number the constructor's window depends on
 #include "../Event/Events.h"
+#include "../Task/TaskAttack.h"
+#include "PedIntelligence.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "PedGroup.h"
 // fxSystem.h and TaskBasic.h right after PedGroup.h, where Android's file has them after population.h and
@@ -33,8 +36,7 @@
 #include "../Core/Pools.h"
 #include "../FrontEnd/Radar.h"
 #include "Ped.h"
-#include "PedIntelligence.h"
-// World.h after PedIntelligence.h, where Android's has it after Camera.h (cmk)
+// World.h after Ped.h, where Android's has it after Camera.h (cmk)
 #include "../Core/World.h"
 #include "copped.h"
 #include "../Ragdoll/IKChain.h"
@@ -47,7 +49,6 @@
 #include "../Task/TaskCarAccessories.h"
 #include "../Task/TaskCar.h"
 #include "../Task/TaskCarUtils.h"
-#include "../Task/TaskAttack.h"
 #include "../Task/TaskFlee.h"
 #include "../Task/TaskGangs.h"
 #include "../Task/TaskGoTo.h"

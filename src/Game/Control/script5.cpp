@@ -27,6 +27,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Event/Events.h"
+#include "../Peds/PedIntelligence.h"
 #include "../Peds/PedGroup.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskCar.h"
