@@ -44,7 +44,7 @@ build/link7/gta_sa_nonmatching.exe, in the object order of the matching build's 
 either linker) has to have been made first. LINK7_BY_DEFAULT makes --link7 the default, and --ld then links with ld.
 
 --nonmatching links everything in src/, matching or not, with NONMATCHING defined, wherever it ends up, so what moves
-things around has to work: the import tables come from import libraries instead of asm/imports, the header is the linker's own, and there's nothing
+things around has to work: the import tables come from import libraries instead of imports.py's, the header is the linker's own, and there's nothing
 to compare against.
 
 The game's cl 13 files are compiled with a precompiled header (pch_flags), as the original was built with one (#2746):
