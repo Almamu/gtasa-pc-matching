@@ -1,5 +1,4 @@
 #include "ClothesBuilder.h"
-#include "OctTree.h"
 #include "clothes.h"
 #include "../Core/Directory.h"
 #include "../Core/KeyGen.h"
@@ -12,6 +11,11 @@
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/handy.h"
+// OctTree.h after the model info and handy.h headers (#3751, uil2): the original's ClothesBuilder.obj has
+// COctTreeBase::IncludeAlpha's copy (5a4130) after the precompiled Streaming.h's GetStreamingBuffer and
+// GetStreamingBufferSize (5a4110, 5a4120), so the unit had parsed more of its own IL ahead of OctTree.h than its
+// second place gives. Android's include list is sorted by path, so its order isn't evidence
+#include "OctTree.h"
 #include "../RwStuff/setup.h"
 #include <rpskin.h>
 #include <rtpng.h>
