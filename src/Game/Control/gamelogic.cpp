@@ -17,7 +17,6 @@
 #include "../Core/references.h"
 #include "carctrl.h"
 #include "pickups.h"
-#include "../Clothes/clothes.h"
 #include "../Core/Clock.h"
 #include "../Core/Game.h"
 #include "../Core/Stats.h"
@@ -48,13 +47,18 @@
 #include "../Vehicles/Bike.h"
 #include "../Core/player.h"
 #include "../Maths/Maths.h"
+// Weapon.h and clothes.h here, ahead of Ped.h, are placed by the original's layout: gamelogic.obj's copies run
+// Weapon.h's ~CWeapon and SetFirstPersonWeaponMode (4411a0, 4411b0), then CPedClothesDesc::GetModel (4411c0), then
+// Ped.h's GetIsStanding (4411d0). clothes.h alone here comes in after the Weapon.h that Ped.h includes, but ahead of
+// it Weapon.h's copies follow GetModel
+#include "../Weapons/Weapon.h"
+#include "../Clothes/clothes.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Renderer/PostEffects.h"
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Streaming.h"
 #include "../Vehicles/Vehicle.h"
-#include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponInfo.h"
 #include "../Core/Renderer.h"
 
