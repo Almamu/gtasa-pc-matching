@@ -87,7 +87,6 @@
 #include "../FrontEnd/Radar.h"
 #include "../Interiors/InteriorManager.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../ModelInfo/WeaponModelInfo.h"
 #include "../Objects/ProcObjects.h"
 #include "../Peds/Gangs.h"
 #include "../Peds/Ped.h"
@@ -2200,6 +2199,10 @@ void CStreaming::ReadIniFile()
 
     CFileMgr::CloseFile(fid);
 }
+
+// WeaponModelInfo.h here, ahead of the CWeaponInfo functions: the original's copy run has CWeaponModelInfo::SetWeaponInfo
+// (5bcf20) after CStreaming::ReadIniFile and ahead of CWeaponInfo::FindWeaponFireType, not among the copies at the head
+#include "../ModelInfo/WeaponModelInfo.h"
 
 void CWeaponInfo::Initialise()
 {
