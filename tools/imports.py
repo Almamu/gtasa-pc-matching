@@ -5,10 +5,11 @@ usage: imports.py [--check]
 
 An import library holds no tables: its members are short import entries (a DLL's name, a symbol, a hint or an ordinal,
 and how the name is spelt), and the linker writes the tables from them. So this does: from the import libraries of
-deps/ (the Platform SDK's of deps/vc7, DirectX 9's of deps/dx90bsdk) and the .def files of config/imports/ (EAX.DLL and
-vorbisfile.dll, which no SDK has), and config/import-tables.csv, which says what the exe imports and in what order. No
-byte the linker writes is in either: the description is names, and the import libraries give the hints and ordinals.
-What isn't the linker's, the dump's IAT and two bytes of the linker's buffer, is said as data where it goes.
+deps/ (the Platform SDK's of deps/vc7, DirectX 9's of deps/dx90bsdk, the Ogg Vorbis SDK's vorbisfile.lib) and the .def
+file of config/imports/ (EAX.DLL, whose eax.lib isn't under deps/), and config/import-tables.csv, which says what the
+exe imports and in what order. No byte the linker writes is in either: the description is names, and the import
+libraries give the hints and ordinals. What isn't the linker's, the dump's IAT and two bytes of the linker's buffer, is
+said as data where it goes.
 
 config/import-tables.csv has a row per import, `dll,symbol,slot,kind,dumped`: the DLL as its import library spells
 it, the library's symbol (`_RegCloseKey@4`, whose IAT entry is `__imp__RegCloseKey@4`), its slot in its DLL's IAT,
@@ -60,6 +61,7 @@ LIBRARIES = [
     ("vc7/PLATFORMSDK/lib", ["AdvAPI32.Lib", "Gdi32.Lib", "Kernel32.Lib", "Ole32.Lib", "User32.Lib", "WinMM.Lib",
                              "WS2_32.Lib"]),
     ("dx90bsdk/sdk/Lib", ["d3d9.lib", "ddraw.lib", "dinput8.lib", "dsound.lib"]),
+    ("oggvorbis-win32sdk-1.0.1/lib", ["vorbisfile.lib"]),
 ]
 # the library config/libraries.csv has these as, and its members
 LIBRARY = "imports"

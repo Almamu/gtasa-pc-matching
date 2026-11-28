@@ -36,9 +36,9 @@
     <NMakeCleanCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" clean Matching</NMakeCleanCommandLine>
     <NMakeOutput>$(MSBuildProjectDirectory)\..\..\build\gta_sa.exe</NMakeOutput>
     <NMakePreprocessorDefinitions>WIN32;_WINDOWS;_MT</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\vc7\INCLUDE;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include;$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include</NMakeIncludeSearchPath>
+    <NMakeIncludeSearchPath>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(MSBuildProjectDirectory)\..\..\deps\vc7\INCLUDE;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include;$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include</NMakeIncludeSearchPath>
     <NMakeForcedIncludes>$(MSBuildProjectDirectory)\..\..\src\Game\precompiled.h</NMakeForcedIncludes>
-    <IncludePath>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\vc7\INCLUDE;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include;$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include</IncludePath>
+    <IncludePath>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(MSBuildProjectDirectory)\..\..\deps\vc7\INCLUDE;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include;$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include</IncludePath>
     <LocalDebuggerCommand>$(MSBuildProjectDirectory)\..\..\build\gta_sa.exe</LocalDebuggerCommand>
     <LocalDebuggerWorkingDirectory>$(MSBuildProjectDirectory)\..\..\deps\game</LocalDebuggerWorkingDirectory>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
@@ -51,9 +51,9 @@
     <NMakeCleanCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" clean NonMatching</NMakeCleanCommandLine>
     <NMakeOutput>$(MSBuildProjectDirectory)\..\..\build\link7\gta_sa_nonmatching.exe</NMakeOutput>
     <NMakePreprocessorDefinitions>WIN32;_WINDOWS;_MT;NONMATCHING</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\vc7\INCLUDE;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include;$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include</NMakeIncludeSearchPath>
+    <NMakeIncludeSearchPath>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(MSBuildProjectDirectory)\..\..\deps\vc7\INCLUDE;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include;$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include</NMakeIncludeSearchPath>
     <NMakeForcedIncludes>$(MSBuildProjectDirectory)\..\..\src\Game\precompiled.h</NMakeForcedIncludes>
-    <IncludePath>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\vc7\INCLUDE;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include;$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include</IncludePath>
+    <IncludePath>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(MSBuildProjectDirectory)\..\..\deps\vc7\INCLUDE;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include;$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include</IncludePath>
     <LocalDebuggerCommand>$(MSBuildProjectDirectory)\..\..\build\link7\gta_sa_nonmatching.exe</LocalDebuggerCommand>
     <LocalDebuggerWorkingDirectory>$(MSBuildProjectDirectory)\..\..\deps\game</LocalDebuggerWorkingDirectory>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>

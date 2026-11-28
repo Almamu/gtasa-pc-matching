@@ -1,32 +1,7 @@
 // PC only: the Ogg Vorbis decoder, for the radio's streams and the user's tracks, through vorbisfile. Android has
 // CAEMP3Decoder in its place. Written from the asm.
-#include <stddef.h>
 #include "AEDataStream.h"
 #include "AEVorbisDecoder.h"
-
-// the rest of vorbisfile's, as the PC links it (the asm's labels are its names)
-struct vorbis_info
-{
-    int version;
-    int channels;
-    long rate;
-};
-
-// 0x2d0 bytes
-struct OggVorbis_File
-{
-    char _pad[0x2d0];
-};
-
-extern "C" int ov_clear(OggVorbis_File *vf);
-extern "C" int ov_open_callbacks(void *datasource, OggVorbis_File *vf, char *initial, long ibytes,
-                                 ov_callbacks callbacks);
-extern "C" vorbis_info *ov_info(OggVorbis_File *vf, int link);
-extern "C" long ov_read(OggVorbis_File *vf, char *buffer, int length, int bigendianp, int word, int sgned,
-                        int *bitstream);
-extern "C" double ov_time_total(OggVorbis_File *vf, int i);
-extern "C" double ov_time_tell(OggVorbis_File *vf);
-extern "C" int ov_time_seek(OggVorbis_File *vf, double s);
 
 CAEVorbisDecoder::~CAEVorbisDecoder()
 {

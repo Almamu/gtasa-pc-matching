@@ -57,6 +57,17 @@ file `config/libraries.csv` names against its sha256 before taking its members.
   const WCHAR *` pointers to them are each file's own `.data` (AEUserRadioTrackManager.cpp's at 8cbab8,
   AEWMADecoder.cpp's at 8cc208). The `g_wszWM*` arrays of `wmsdkidl.h` are unreferenced `static const WCHAR[]` and
   dropped.
+- **The Ogg Vorbis win32 SDK 1.0.1** (`deps/oggvorbis-win32sdk-1.0.1`, vorbis.com's `OggVorbis-win32sdk-1.0.1.zip` of
+  Nov 2003 from the Wayback Machine): AEVorbisDecoder.h includes its `<vorbis/vorbisfile.h>` (with `codec.h` and
+  `<ogg/ogg.h>`; `build.py` has its `include` folder on the path) for `ov_callbacks`, `OggVorbis_File`, `vorbis_info`
+  and the seven `ov_*` functions the game calls, and both links take its `lib/vorbisfile.lib`, a VC6 import library
+  whose hints are the exe's (`ov_clear` 2, `ov_info` 7, `ov_open_callbacks` 9, `ov_read` 20, `ov_time_seek` 28,
+  `ov_time_tell` 32, `ov_time_total` 33). It replaced a hand-written `config/imports/vorbisfile.def` and declarations.
+- **Creative's EAX 4.0 `eax.h`** (`deps/eax40/include`, revision 1.6.3 of 21 February 2003, as Jedi Academy's released
+  source has it): `EAXDirectSoundCreate8`'s declaration and the SDK's 22 GUIDs, which equal the exe's 85eedc-85f03c
+  byte for byte, last defined first. Creative's SDK download, with `eax.lib`, isn't to be found, so
+  `config/imports/eax.def` still makes EAX.DLL's import library (`EAXDirectSoundCreate8@12`, ordinal 6, NONAME) until
+  the original `.lib` turns up.
 - **The DirectX 9.0b SDK's `dxguid.lib` and `strmiids.lib`, and the Platform SDK's `Uuid.Lib`** (`deps/dx90bsdk`,
   `deps/vc7`): the GUIDs in `.rdata`, one 16-byte section each, in their members' section order (`cguid_i.obj`'s
   `GUID_DEVINTERFACE_*` among them, which nothing in the game uses: the linker took the whole member). They're data
@@ -82,7 +93,7 @@ Counted on 2026-11-21 (lib12), with `string.obj`'s `_Iosb`/`_Locbase` constants 
 | The linker (/DEBUG) | `asm/rdata/0088df44` | 0x6c | the CodeView record, zeroed: LINK 7.0's `.rdata$debug`, between the `.rdata` group (`strupr.obj`'s scope table last) and `.rdata$r`. The cracked exe's moved debug directory gives it 0x69 bytes (RSDS, GUID, age and an 80-character PDB path), and the padding to 4 makes 0x6c. link7.py links with /DEBUG and a `/PDBALTPATH` of 80 characters, leaves the asm/ object out, and postlink.py zeroes the record (dat2, dbg, #3736); ld's link still takes the asm/ file |
 | C runtime | `asm/data/008a5a4c` | 0x34 | zeros between `crt0init.obj`'s `__xt_z` (the last `.CRT$X*` entry) and the game's first `.data` (streaming.cpp's, 8a5a80); no section has them |
 | The linker | ~~`asm/rdata/00858378`~~, `00858380` | 0x24 | zeros after the IAT, before `string.obj`'s `_Iosb<int>` constants (85839c): 858378's 8 were the IAT's terminating zero and the `.rdata` group's alignment, imports.py's IAT and its row's fill since iatc (2026-11-28), and 858380's 0x1c the debug directory of a /DEBUG link, zeroed, which LINK 7.0 puts first in the `.rdata` group (dat2, #3736): link7.py leaves both out, and postlink.py zeroes LINK's directory (dbg) |
-| EAX SDK | `asm/rdata/0085eedc` (85eedc-85f03c) | 0x160 | Creative's EAX GUIDs: there's no `eax.h` under `deps/`, so the EAX SDK has to be supplied first |
+| EAX SDK | ~~`asm/rdata/0085eedc`~~ (85eedc-85f03c) | 0x160 | gone (adt, sdki, 2026-11-28): Creative's EAX 4.0 GUIDs, from the SDK's `eax.h` (`deps/eax40`, rev 1.6.3), which AEAudioChannel.cpp includes under `<initguid.h>`; its 22 equal the exe's byte for byte, last defined first (docs/data-left.md) |
 
 Two runs of SDK GUIDs are the game's own, from its headers, as wmsdkidl.h's and d3dx9.h's are (#3339, #3504), and no
 library of `deps/` has them as the original linked them:

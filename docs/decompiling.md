@@ -3538,7 +3538,8 @@ placed already. What each kind needs:
 - **`.CRT$XCU`** goes with `.data` (the linker merges `.CRT` into it), in the order `$XCA`, `$XCU`, `$XCZ`: the
   entries are placed one by one like any other data, and LIBCMT's `$XCA`/`$XCZ` from its objects.
 - **The import tables** are the linker's, built from import libraries, and `tools/imports.py` writes them as it does
-  (since 2026-11-18, hd56): from the import libraries of `deps/` and `config/imports/*.def` (hints, ordinals, name
+  (since 2026-11-18, hd56): from the import libraries of `deps/` (vorbisfile's the Ogg Vorbis SDK's since 2026-11-28)
+  and `config/imports/eax.def`, as no `eax.lib` has been found (hints, ordinals, name
   types) and `config/import-tables.csv`, a row per import in the order the linker met them (the hint/name table's) with
   its slot in its DLL's IAT. The directory has the DLLs in the order of their first row, the IAT and lookup tables in
   ASCII order of their names, and each DLL's name follows its first run of rows (KERNEL32's come in two, the C

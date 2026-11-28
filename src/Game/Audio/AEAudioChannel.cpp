@@ -4,18 +4,20 @@
 #include "AESmoothFadeThread.h"
 #include "../Maths/Vector.h"
 #include <stdlib.h>
+// The EAX 4.0 SDK's eax.h (deps/eax40) under <initguid.h>, as dsound.h's GUIDs are in conversations.cpp: its 22 GUIDs
+// (85eedc-85f03c), selectany, which cl writes last defined first, ahead of this file's vtable. This file is the first in
+// link order of the two that read them (AEAudioHardwarePC.cpp sets EAXPROPERTYID_EAX40_Context's property 2 to
+// EAXPROPERTYID_EAX40_FXSlot0). The asm's labels were unk_85ef9c (EAXPROPERTYID_EAX40_Source), unk_85efdc
+// (EAXPROPERTYID_EAX40_FXSlot0) and EAX_GUIDS (EAXPROPERTYID_EAX40_Context)
+#include <initguid.h>
+#include "../../../deps/eax40/include/eax.h"
 
 // from this binary: Android's channel is written for OpenAL, and this one for DirectSound, so little of it could be kept
 
 int g_numSoundChannelsUsed;
 
-// the property sets of the two calls below, and the values of the first's property 2. The GUIDs take the EAX 4.0
-// SDK's names; the table's is invented
-// real name unknown: the EAX 4.0 SDK's name for this GUID (eax.h), not from libGTASA (was unk_85efdc)
-extern const GUID EAXPROPERTYID_EAX40_FXSlot0;
-// real name unknown: the EAX 4.0 SDK's name for this GUID (eax.h), not from libGTASA (was unk_85ef9c)
-extern const GUID EAXPROPERTYID_EAX40_Source;
-// (the second's values are the original's .data, 48 of them: 0 to 22 and 2, then 1 to 23 and 3)
+// the values SetReverbAndDepth sets as FXSlot0's property 2 (the original's .data, 48 of them: 0 to 22 and 2, then 1
+// to 23 and 3)
 // real name unknown: named from its use in CAEAudioChannel::SetReverbAndDepth (was unk_8ac198)
 Int32 aReverbEnvironments[48] = {
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 2,

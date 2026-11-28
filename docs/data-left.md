@@ -20,6 +20,33 @@ What stays until the LINK flip, as ld's matching link still needs it and LINK wr
 debug directory), 00884c39 (the padding after `d3d9.dll`), 0088df44 (the CodeView record) and data/008a5a4c (the zeros
 before the `.data` group).
 
+## adt, 2026-11-28
+
+The EAX GUIDs went, with the same bytes, and the rest was checked under LINK 7.0 (#3736). data-coverage.py's total goes
+from 0x5e3 to 0x483 (`.rdata` 0x5af in 7 files to 0x44f in 6). Nothing of the game, RenderWare or a library with a
+source is left in asm/'s data: what's left is the linker's own bytes and the dump's IAT, which ld needs from asm/ and
+LINK writes (or postlink.py writes over LINK's) itself, and HASP4's `_TEXT_HA`.
+
+What each file is, what makes those bytes in the LINK 7.0 build (`build.py --link-only --link7` on this tree, compared
+with the compact exe at the same addresses, LINK's own exe before postlink.py and build/gta_sa_original.exe after), and
+why ld still takes it:
+
+| file | bytes | what it is | under LINK 7.0 | LINK's bytes | why ld needs it |
+|-|-|-|-|-|-|
+| rdata/0085eedc (85eedc-85f03c) | 0x160 | the EAX 4.0 SDK's 22 GUIDs (eax.h under INITGUID) | placed: AEAudioChannel.cpp | the GUIDs from AEAudioChannel.obj, 22 of 22 in order, ahead of its vtable (8 bytes late in a plain `--link7`, as AEAmbienceTrackManager.cpp's constant ahead of them is: #3750's order) | gone: rows in config/data/ |
+| imports/00858000 (858000-858378) | 0x378 | the IAT, as the dumping machine's loader filled it (KERNEL32 at 7c800000, EAX.DLL at 330000) | LINK writes its IAT from the import libraries (the hint/name RVAs); iat.py, postlink.py's pass, writes the dump's values over it, checking each slot is LINK's entry for the same import | 852 of 888 differ before the pass, 0 after | ld's matching link takes the IAT from asm/ as it is; and iat.py reads its values from this file. Not a linker output: it's the dump's, so it stays as data for the pass whichever linker links |
+| rdata/00858378 (858378-858380) | 0x8 | the IAT's last terminating zero and the `.rdata` group's alignment | link7.py leaves the object out (SKIPPED) | 0 differ | ld doesn't write MS import tables' terminator or align the group so |
+| rdata/00858380 (858380-85839c) | 0x1c | the /DEBUG link's debug directory, zeroed | LINK's `.rdata$debug` with /DEBUG; postlink.py's debug_records zeroes it | 12 differ before, 0 after | ld writes no debug directory |
+| rdata/00884c39 (884c39-884c40) | 0x7 | 0x96 and six zeros after DELAYIMP's `d3d9.dll` (884c30): LINK's padding of the delay-load DLL name | LINK writes the name and its padding | 0 differ | ld's delay-load tables are imports.py's, which end at the name |
+| rdata/0088df44 (88df44-88dfb0) | 0x6c | the CodeView record (RSDS, GUID, age, an 80-character PDB path, padding), zeroed | LINK's with /DEBUG and link7.py's 80-character path; debug_records zeroes it | 101 differ before, 0 after | ld writes none |
+| rdata/008a1fa4 (8a1fa4-8a1fe4) | 0x40 | the delay-load hint/names (d3d9's, DINPUT8's, DDRAW's), with `d` and `l` from the linker's buffer as padding | LINK's `.didat$6`; postlink.py's delay_names writes asm/'s two pad bytes, reading them from this file | 0 differ after | ld takes the table from asm/; the pad bytes are no input's, so the pass keeps reading them from here |
+| data/008a5a4c (8a5a4c-8a5a80) | 0x34 | zeros between crt0init.obj's `__xt_z` and the `.data` group (streaming.cpp's, 8a5a80) | LINK starts the group at 8a5a80 itself | 0 differ | ld doesn't lay out the `.CRT` merge so |
+| text_ha/00c9e000 (c9e000-caec00) | 0x10c00 | HASP4's `_TEXT_HA`, the data its asm/text functions read (MD5Final's unk_c9e068 ...) | linked from asm/ as with ld (HASP4 may stay asm, user's ruling) | 0 differ | no object of HASP4's under deps/; data-coverage.py doesn't count the section |
+
+So at the flip (LINK7_BY_DEFAULT), the six linker files above can go from asm/ and config/link.txt with ld's link;
+iat.py and delay_names still read two of them (the dump's IAT values and the two pad bytes), which could move to
+config/ as data if asm/ is to have none.
+
 ## dl2, 2026-11-27
 
 Every byte range asm/ still has of the data sections, after mvt's #4232. data-coverage.py's total (the bytes of asm/'s
@@ -34,7 +61,7 @@ are reached by RVA from their directory).
 | `.rdata` | 858000-858378 (asm/imports) | 0x378 | every import call | the start of `.rdata`, 858378 | the linker (import libraries) | stays: the compact exe is a dump, and its IAT has the dumping machine's loader addresses, not the linker's (imports.py) |
 | `.rdata` | 858378-858380 | 0x8 | none | the IAT, the debug directory | the linker | stays: the IAT's terminating zero and the `.rdata` group's alignment (link7.py) |
 | `.rdata` | 858380-85839c | 0x1c | none | 858378, string.obj's `_Iosb<int>` constants | the linker (/DEBUG) | stays: the debug directory, zeroed, which LINK 7.0 puts first in the `.rdata` group (dat2) |
-| `.rdata` | 85eedc-85f03c | 0x160 | 85ef9c (AEAudioChannel.cpp), 85efdc (AEAudioChannel.cpp and AEAudioHardwarePC.cpp, the GUID and its dwords), 85efec (AEAudioHardwarePC.cpp); the other 18 GUIDs none | AEAmbienceTrackManager.cpp's last constant (85eed8), AEAudioChannel.cpp's vtable (85f03c) | AEAudioChannel.cpp (the EAX SDK's eax.h, under INITGUID) | blocked: the header. Measured: the 22 GUIDs written out with `DEFINE_GUID` after AEAudioChannel.cpp's includes (`<initguid.h>`, the exe's values, the last at 85f02c defined first) come out with the original's bytes, all 22 in link order (data-coverage: 0x160 of `.rdata` defined, 22 of 22 COMDATs in order). That's the INITGUID run rule (last defined first) and the place: the first of AEAudioChannel.cpp's `.rdata`, ahead of its vtable, as AEAudioChannel.cpp is the first in link order of the two files that read them. What's missing is the header's text and its names: there's no EAX SDK under deps/, and Android has no EAX. Writing them out by hand is the call GUID_NULL's (#4224) still waits on |
+| `.rdata` | 85eedc-85f03c | 0x160 | 85ef9c (AEAudioChannel.cpp), 85efdc (AEAudioChannel.cpp and AEAudioHardwarePC.cpp, the GUID and its dwords), 85efec (AEAudioHardwarePC.cpp); the other 18 GUIDs none | AEAmbienceTrackManager.cpp's last constant (85eed8), AEAudioChannel.cpp's vtable (85f03c) | AEAudioChannel.cpp (the EAX SDK's eax.h, under INITGUID) | done (sdki, 2026-11-28): AEAudioChannel.cpp includes the EAX 4.0 SDK's `eax.h` (`deps/eax40`) after `<initguid.h>`, and the 22 come out the same. Before that, blocked on the header. Measured: the 22 GUIDs written out with `DEFINE_GUID` after AEAudioChannel.cpp's includes (`<initguid.h>`, the exe's values, the last at 85f02c defined first) come out with the original's bytes, all 22 in link order (data-coverage: 0x160 of `.rdata` defined, 22 of 22 COMDATs in order). That's the INITGUID run rule (last defined first) and the place: the first of AEAudioChannel.cpp's `.rdata`, ahead of its vtable, as AEAudioChannel.cpp is the first in link order of the two files that read them. What's missing is the header's text and its names: there's no EAX SDK under deps/, and Android has no EAX. Writing them out by hand is the call GUID_NULL's (#4224) still waits on |
 | `.rdata` | 884c39-884c40 | 0x7 | none | delayimp's `d3d9.dll` (884c30), bapipe.c's `.rdata` | the linker | stays: 0x96 and six zeros after the delay-load DLL name, LINK's padding |
 | `.rdata` | 88df44-88dfb0 | 0x6c | none (the debug directory's pointer, zeroed) | strupr.obj's scope table, `.rdata$r` | the linker (/DEBUG) | stays: the CodeView record, zeroed (dat2) |
 | `.rdata` | 8a1fa4-8a1fe4 | 0x40 | by RVA, from the delay-load descriptors | the delay-load tables | the linker | stays: the delay-load hint/names, whose padding after an odd-length name is `d` and `l` from LINK's buffer, not zeros (imports.py) |

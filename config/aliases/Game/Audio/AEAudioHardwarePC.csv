@@ -9,7 +9,7 @@ name,label
 ??3@YAXPAX@Z,_ZdlPv
 ?AEAudioHardware@@3VCAEAudioHardware@@A,AEAudioHardware
 ?AESmoothFadeThread@@3VCAESmoothFadeThread@@A,AESmoothFadeThread
-?EAX_GUIDS@@3U_GUID@@B,EAX_GUIDS
+_EAXPROPERTYID_EAX40_Context,EAX_GUIDS
 ?FrontEndMenuManager@@3VCMenuManager@@A,FrontEndMenuManager
 ?IsForeground@@YA_NXZ,_IsForeground
 ?RsGlobal@@3URsGlobalType@@A,RsGlobal
@@ -18,7 +18,7 @@ name,label
 ?readAudioStreams@CAEBankLoader@@QAEXXZ,_ZN13CAEBankLoader16readAudioStreamsEv
 ?startUtraxThread@CUserTracksStuff@@QAE_NXZ,_ZN16CUserTracksStuff16startUtraxThreadEv
 ?InitialiseEAX@CAEAudioHardware@@AAEXXZ,sub_4d8490
-?EAXPROPERTYID_EAX40_FXSlot0@@3U_GUID@@B,unk_85efdc
+_EAXPROPERTYID_EAX40_FXSlot0,unk_85efdc
 ?userTracksStuff@@3VCUserTracksStuff@@A,userTracksStuff
 __real@00000000,fZero
 __real@38800200,unk_85f078

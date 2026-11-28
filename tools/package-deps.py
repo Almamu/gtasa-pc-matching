@@ -24,6 +24,10 @@ PATHS = [
     "deps/qt6sdk/QT6 SDK (Win)",
     # the Windows Media Format 9 Series SDK's headers and libraries
     "deps/wmfsdk9/sdk",
+    # the Ogg Vorbis SDK's headers and vorbisfile.lib, and Creative's EAX 4.0 eax.h
+    "deps/oggvorbis-win32sdk-1.0.1/include",
+    "deps/oggvorbis-win32sdk-1.0.1/lib",
+    "deps/eax40/include",
     # Visual C++ 2010 SP1, for comparing against the Steam exe (tools/dual.py)
     "deps/vc10/bin",
     "deps/vc10/include",

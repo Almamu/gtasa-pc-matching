@@ -101,6 +101,8 @@ EQUIVALENT = "equivalent"
 NONMATCHING_OUTPUT = os.path.join(BUILD, "gta_sa_nonmatching.exe")
 HEADER = os.path.join(ROOT, "config", "pe-header.bin")
 IMPORT_DEFINITIONS = os.path.join(ROOT, "config", "imports")
+# the Ogg Vorbis SDK's import library
+VORBISFILE_LIBRARY = os.path.join(ROOT, "deps", "oggvorbis-win32sdk-1.0.1", "lib", "vorbisfile.lib")
 SDK_LIBRARIES = ["advapi32.lib", "gdi32.lib", "kernel32.lib", "ole32.lib", "user32.lib", "winmm.lib", "ws2_32.lib"]
 SCRIPT = os.path.join(BUILD, "gta_sa.ld")
 # the import thunks, which Microsoft's linker writes for an import library's functions, and thunks.py from
@@ -148,7 +150,8 @@ ALIASES = os.path.join(ROOT, "config", "aliases")
 LABELS = os.path.join(ROOT, "config", "labels")
 # data placed from src/, a section at a time, as config/matched/ places functions (#2746)
 DATA = os.path.join(ROOT, "config", "data")
-INCLUDES = [os.path.join(ROOT, "src"), os.path.join(ROOT, "deps", "rw36", "RW36", "Graphics", "rwsdk", "include", "d3d9")]
+INCLUDES = [os.path.join(ROOT, "src"), os.path.join(ROOT, "deps", "rw36", "RW36", "Graphics", "rwsdk", "include", "d3d9"),
+            os.path.join(ROOT, "deps", "oggvorbis-win32sdk-1.0.1", "include")]
 # the game's own flags, and RenderWare's, which schedules for the Pentium
 CL_FLAGS = ["/nologo", "/c", "/O2", "/Gy", "/GX", "/MT"]
 # RenderWare's own compiler, VC6 SP5 with the Processor Pack (its SDK objects are stamped tool 48 build 9044), inlining any
@@ -1415,7 +1418,7 @@ def import_libraries():
         libraries.append(os.path.join(OBJ, library))
     sdk = os.path.join(vc7.VC7, "PLATFORMSDK", "lib")
     found = {name.lower(): name for name in os.listdir(sdk)}
-    return libraries + [os.path.join(sdk, found[library]) for library in SDK_LIBRARIES]
+    return libraries + [os.path.join(sdk, found[library]) for library in SDK_LIBRARIES] + [VORBISFILE_LIBRARY]
 
 
 def link_nonmatching(files, output, placed=None, padded=False, as_matching=False):
