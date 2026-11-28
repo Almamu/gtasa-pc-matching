@@ -8,7 +8,9 @@
 #include "../Control/autopilot.h"
 #include "DamageMgr.h"
 #include "../Core/Physical.h"
-#include "../ModelInfo/VehicleModelInfo.h"
+// No VehicleModelInfo.h: the class only needs its int32 m_vehicleType (int32 in libGTASA's DWARF too). The original's
+// copy order has CVehicleModelInfo's inlines after Vehicle.h's, TimeCycle.h's and the units' later headers (Vehicle,
+// Automobile, carai, carctrl, garages, script9/10/12), so each unit includes it itself (cpo3)
 #include "../Weapons/WeaponInfo.h"
 #include "handlingMgr.h"
 

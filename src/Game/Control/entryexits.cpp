@@ -23,6 +23,7 @@
 #include "../Core/World.h"
 #include "../Core/player.h"
 #include "../Event/Events.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../FrontEnd/hud.h"
 #include "../Interiors/InteriorManager.h"
 #include "../Maths/Maths.h"

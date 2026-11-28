@@ -1,4 +1,5 @@
 #include "../Event/Events.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "PlayerPed.h"
 #include "PedGroup.h"
 #include "PedIntelligence.h"

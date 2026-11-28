@@ -13,6 +13,7 @@
 #include "../../Peds/PedGroup.h"
 #include "../../Peds/PedIntelligence.h"
 #include "../../Vehicles/Heli.h"
+#include "../../ModelInfo/VehicleModelInfo.h"
 #include "../../Vehicles/Vehicle.h"
 #include "../../Weapons/Weapon.h"
 

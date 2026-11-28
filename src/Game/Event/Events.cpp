@@ -1,5 +1,6 @@
 #include <math.h>
 #include "Events.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "EventSources.h"
 #include "EventTypes.h"
 #include "../Animation/RpAnimBlend.h"

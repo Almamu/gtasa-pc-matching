@@ -43,6 +43,7 @@
 #include "script.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Automobile.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/population.h"
 #include "../Vehicles/Bike.h"
 #include "../Core/player.h"

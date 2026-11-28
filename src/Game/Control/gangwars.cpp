@@ -2,6 +2,7 @@
 #include "script.h"
 #include "../Core/General.h"
 #include "../Event/Events.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../FrontEnd/Radar.h"
 #include "../FrontEnd/hud.h"
 #include "../Core/Stats.h"

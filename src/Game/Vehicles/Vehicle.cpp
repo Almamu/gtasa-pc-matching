@@ -22,7 +22,6 @@
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/VisibilityPlugins.h"
@@ -89,6 +88,7 @@
 #include "Bike.h"
 #include "../Renderer/skidmarks.h"
 #include "../Core/TimeCycle.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "Trailer.h"
 
 // The file's own .rdata (871d88-871e30): its constants in the order the original defines them, after the header

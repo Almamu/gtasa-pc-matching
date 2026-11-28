@@ -8,6 +8,7 @@
 #include "../Core/Timer.h"
 #include "../Event/EventTypes.h"
 #include "../Event/Events.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Vector2D.h"
 #include "../Maths/matrix.h"

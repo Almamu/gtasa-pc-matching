@@ -13,6 +13,7 @@
 #include "../Maths/matrix.h"
 #include "../Objects/Object.h"
 #include "../Vehicles/Vehicle.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Weapons/WeaponInfo.h"
 #include "ModelIndices.h"
 #include "SurfaceTable.h"

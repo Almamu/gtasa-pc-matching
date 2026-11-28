@@ -43,6 +43,7 @@
 #include "../Task/TaskAttack.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Vehicles/Automobile.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Task/TaskPolice.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/copped.h"
@@ -84,7 +85,6 @@
 #include "../FrontEnd/Frontend.h"
 #include <stdio.h>
 #include "../Animation/AnimManagerData.h"
-#include "../ModelInfo/VehicleModelInfo.h"
 #include <math.h>
 #include "../Peds/PedType.h"
 #include "../Maths/Rect.h"

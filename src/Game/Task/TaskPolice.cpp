@@ -14,6 +14,7 @@
 #include "../Event/EventGroup.h"
 #include "../Event/EventTypes.h"
 #include "../Event/Events.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Peds/Ped.h"

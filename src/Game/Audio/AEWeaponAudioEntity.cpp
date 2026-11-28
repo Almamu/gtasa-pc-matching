@@ -17,6 +17,7 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Vehicle.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 
 enum eWeaponSoundCategories
 {

@@ -31,6 +31,7 @@
 #include "../Collision/Collision.h"
 #include "../Event/EventGroup.h"
 #include "../Event/Events.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Control/carctrl.h"
 #include "../Control/garages.h"
 #include "../Control/pickups.h"

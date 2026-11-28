@@ -26,6 +26,7 @@
 #include "../Effects/fxManager.h"
 #include "../Effects/fxSystem.h"
 #include "../Event/Events.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Peds/Ped.h"

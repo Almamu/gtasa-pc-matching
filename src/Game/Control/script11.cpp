@@ -31,6 +31,7 @@
 #include "../Effects/fxSystem.h"
 #include "../Event/EventGroup.h"
 #include "../Event/Events.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Task/TaskSeekEntity.h"
 #include "../Core/ropes.h"
 #include "../FrontEnd/Radar.h"

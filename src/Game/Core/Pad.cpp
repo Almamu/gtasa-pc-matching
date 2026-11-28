@@ -11,6 +11,7 @@
 #include "../Task/Task.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Vehicle.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../skeleton/skeleton.h"
 #include "../win/win.h"
 #include "Camera.h"

@@ -47,6 +47,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../Effects/fxSystem.h"
 #include "../Event/Events.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/font.h"

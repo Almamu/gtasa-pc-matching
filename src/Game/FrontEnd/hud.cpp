@@ -14,6 +14,7 @@
 #include "../Core/Camera.h"
 #include "../Control/script.h"
 #include "../Vehicles/Vehicle.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "Frontend.h"
 #include "Radar.h"
 #include "menusystem.h"

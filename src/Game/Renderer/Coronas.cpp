@@ -24,6 +24,7 @@
 #include "../RwStuff/TxdStore.h"
 #include "../RwStuff/setup.h"
 #include "../Vehicles/Bike.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Core/ModelIds.h"
 

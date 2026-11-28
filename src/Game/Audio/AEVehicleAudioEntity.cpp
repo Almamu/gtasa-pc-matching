@@ -21,6 +21,7 @@
 #include "../Renderer/zonecull.h"
 #include "../Core/Pad.h"
 #include "../Vehicles/Automobile.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Vehicles/Boat.h"
 #include "../Vehicles/Planes.h"
 #include "../Vehicles/Bike.h"

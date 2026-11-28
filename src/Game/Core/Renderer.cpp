@@ -34,6 +34,7 @@
 #include "../RwStuff/lights.h"
 #include "../RwStuff/setup.h"
 #include "../Vehicles/Bike.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "ModelIds.h"

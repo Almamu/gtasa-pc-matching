@@ -12,6 +12,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../Renderer/Shadows.h"
 #include "../Vehicles/Vehicle.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Renderer/weather.h"
 #include <stdlib.h>
 

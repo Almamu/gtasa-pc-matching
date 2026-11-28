@@ -21,6 +21,7 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Vehicle.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Renderer/color.h"
 #include "../Renderer/sprite2d.h"
 #include "../RwStuff/MemoryMgr.h"

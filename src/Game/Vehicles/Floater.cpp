@@ -2,6 +2,7 @@
 #include "../Core/Camera.h"
 #include "Floater.h"
 #include "Vehicle.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "WaterLevel.h"
 #include "handlingMgr.h"
 #include "../Collision/ColModel.h"

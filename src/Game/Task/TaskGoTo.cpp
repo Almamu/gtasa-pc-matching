@@ -32,6 +32,7 @@
 #include "../Event/EventTypes.h"
 #include "../Event/EventGroup.h"
 #include "../Event/Events.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../EventHandler/EventHandler.h"
 #include "../Interiors/Interior.h"
 #include "../Interiors/InteriorManager.h"

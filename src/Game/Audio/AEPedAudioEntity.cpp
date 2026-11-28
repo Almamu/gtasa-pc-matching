@@ -19,6 +19,7 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Vehicle.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Weapons/Weapon.h"
 
 // Not const: the DWARF types these file-scope tuning values as plain float (with `_ZL` linkage names), and here they're
