@@ -2737,7 +2737,7 @@ void CWaterLevel::RenderBoatWakes()
 // RenderBoatWakes (6ed9a0) only matches with this body in the file, since cl then knows it never reads fWidthA, so the
 // caller's unset fTimeWidthMult needs no stores (#2173). It's defined after RenderBoatWakes and ahead of
 // RenderAndEmptyRenderBuffer and ChangeWaterConfiguration, as libGTASA has them (4562, 4723, 4984, 5019). It waits on
-// that inline, defined after it, and RenderBoatWakes waits on it, so both come out where the original has them (6ea260,
+// that one, defined after it, and RenderBoatWakes waits on it, so both come out where the original has them (6ea260,
 // 6ed9a0; #3750).
 // (frame, 2026-11-15) Matched. Each local position is two statements, `fLocalX = (...) / 32.0f; fLocalX -=
 // CMaths::Floor(fLocalX);`, kept on one line as libGTASA has one line per coordinate (4916/4917): the original stores
@@ -2857,7 +2857,7 @@ void CWaterLevel::RenderWakeSegment(CVector2D &vecA, CVector2D &vecB, CVector2D 
 }
 
 // defined after RenderWakeSegment, as libGTASA has it (4984): see there
-inline void CWaterLevel::RenderAndEmptyRenderBuffer()
+void CWaterLevel::RenderAndEmptyRenderBuffer()
 {
     if (TempBufferVerticesStored)
     {
