@@ -1472,6 +1472,10 @@ bool LOSBlockedBetweenPeds(CEntity *pPed1, CEntity *pPed2)
 // whose it is, or that it belongs in this file beyond its address.
 void nullsub_409()
 {
+    // FAKEMATCH (#4323): an invented dead call. Its IL holds the function in cl's second pass, after
+    // LOSBlockedBetweenPeds, as the original emits it (60b640); C2 deletes it, so the bytes are the same `ret`
+    if (0)
+        LOSBlockedBetweenPeds(NULL, NULL);
 }
 
 bool CPlayerPed::FindWeaponLockOnTarget()
