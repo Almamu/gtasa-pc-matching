@@ -2960,10 +2960,11 @@ void CTaskSimpleCarDrive::TriggerIK(CPed *pPed)
     }
 }
 
-// AbortIK, GetPedsBopInfo and UpdateBopping are inline: their callers here inline them, and their out-of-line copies
-// (63c640, 63c8b0, 63c900) are what cl emits for an inline the file uses. GetPedsBopInfo and UpdateBopping are defined
-// with the bopping functions below, as libGTASA has them
-inline void CTaskSimpleCarDrive::AbortIK(CPed *pPed)
+// libGTASA exports AbortIK, GetPedsBopInfo, IsBopping and UpdateBopping as strong symbols, and Android writes them
+// plainly, so they aren't `inline`. Their callers here inline them, and their out-of-line copies are at the original's
+// 63c640, 63c8b0, 63c8e0 and 63c900. GetPedsBopInfo and UpdateBopping are defined with the bopping functions below, as
+// libGTASA has them
+void CTaskSimpleCarDrive::AbortIK(CPed *pPed)
 {
     if (g_ikChainMan.IsLooking(pPed))
         g_ikChainMan.AbortLookAt(pPed);
@@ -3304,9 +3305,9 @@ void CTaskSimpleCarDrive::FinishAnimCloseDoorRollingCB(CAnimBlendAssociation *pA
 
 // GetPedsBopInfo, IsBopping, StartBopping and UpdateBopping in libGTASA's order (TaskCar.cpp:6849, 6859, 6864, 6914,
 // after FinishAnimCloseDoorRollingCB at :6771; StopBopping :6908 comes after StartBopping). The original's
-// copies of the inlines come right after FinishAnimCloseDoorRollingCB (63c8b0..63c900), and StartBopping, which inlines
+// out-of-line copies come right after FinishAnimCloseDoorRollingCB (63c8b0..63c900), and StartBopping, which inlines
 // UpdateBopping defined after it, waits and comes out among the later bopping functions (642760)
-inline void CTaskSimpleCarDrive::GetPedsBopInfo(CPed *pPed, int32 *startTime, int32 *bopPhase)
+void CTaskSimpleCarDrive::GetPedsBopInfo(CPed *pPed, int32 *startTime, int32 *bopPhase)
 {
     CTaskSimpleCarDrive *pTaskDrive =
         (CTaskSimpleCarDrive *)pPed->GetPedIntelligence()->FindTaskActiveByType(CTaskTypes::TASK_SIMPLE_CAR_DRIVE);
@@ -3319,7 +3320,7 @@ inline void CTaskSimpleCarDrive::GetPedsBopInfo(CPed *pPed, int32 *startTime, in
 
 // libGTASA defines this here, at TaskCar.cpp:6859, as Android does; its copy comes out at the original's 63c8e0, between
 // GetPedsBopInfo's (63c8b0) and UpdateBopping's (63c900)
-inline bool8 CTaskSimpleCarDrive::IsBopping()
+bool8 CTaskSimpleCarDrive::IsBopping()
 {
     return m_bopStartTime != -1;
 }
@@ -3368,7 +3369,7 @@ void CTaskSimpleCarDrive::StopBopping()
 }
 
 // m_currBop: how far into the beat we are (0 to 1); m_currBopSide: odd or even beat
-inline void CTaskSimpleCarDrive::UpdateBopping()
+void CTaskSimpleCarDrive::UpdateBopping()
 {
     int32 currTime = CTimer::GetTimeInMilliseconds() - m_bopStartTime;
     int32 timeDiff = m_bopPhase;

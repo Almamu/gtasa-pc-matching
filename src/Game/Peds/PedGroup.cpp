@@ -9,8 +9,10 @@
 // TaskGoTo.h stood ahead of TaskBasic.h here for the same reason), so a header change ahead of TaskBasic.h in this
 // unit had -4..+1 of room after pay9 and has -3..+2 by crU's cwprobe on main 85dc4753c after #3777
 // (docs/symptoms/2026-11-17-0148). Ours names Android's MI_GANG_DRINK and MI_GANG_SMOKE otherwise: the two externs
-// below stand in
+// below stand in. VehicleModelInfo.h right after Events.h, where Vehicle.h brought it in before it stopped including
+// it (the original's copy order, cpo3): that keeps every symbol number the constructor's window depends on
 #include "../Event/Events.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "PedGroup.h"
 // fxSystem.h and TaskBasic.h right after PedGroup.h, where Android's file has them after population.h and
 // taskallocator.h: with #4061's header bodies and declarations (cmk, cmk2, hdr) that keeps AllocateDefaultTasks'

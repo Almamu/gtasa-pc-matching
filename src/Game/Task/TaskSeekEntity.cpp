@@ -11,6 +11,7 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Control/Route.h"
 #include "../Vehicles/Vehicle.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "TaskAttack.h"
 #include "TaskBasic.h"
 #include "TaskCar.h"

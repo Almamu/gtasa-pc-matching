@@ -33,6 +33,7 @@
 #include "../Ragdoll/IKChain.h"
 #include "../Core/Timer.h"
 #include "../Event/Events.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "PedGroup.h"
 #include "../Event/EventSources.h"
 #include "../ModelInfo/ModelInfo.h"

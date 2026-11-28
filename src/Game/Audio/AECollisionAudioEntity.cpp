@@ -23,6 +23,7 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Vehicles/Vehicle.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Core/ModelIds.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (84c370-84c410, #383)
 

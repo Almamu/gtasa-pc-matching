@@ -2,6 +2,7 @@
 #include "commands.h"
 #include "Route.h"
 #include "../Event/Events.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskFlee.h"
 #include "onsctime.h"

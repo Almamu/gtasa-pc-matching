@@ -21,6 +21,7 @@
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Event/Events.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Maths/Maths.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Vehicle.h"

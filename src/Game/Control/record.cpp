@@ -11,6 +11,7 @@
 #include "../Renderer/Streaming.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../Vehicles/Bike.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/train.h"
 #include "replay.h"

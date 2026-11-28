@@ -7,6 +7,8 @@
 #include "../Maths/Maths.h"
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Automobile.h"
+// VehicleModelInfo.h where Automobile.h's Vehicle.h brought it in before: ConstructStatLine (55a780) keeps its numbers
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Bmx.h"
 #include "../Control/cheat.h"
@@ -33,7 +35,6 @@
 #include "../Renderer/font.h"
 #include "Debug.h"
 #include "../ModelInfo/ModelInfo.h"
-#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/PedType.h"
 #include <stdio.h>
 #include <string.h>

@@ -16,6 +16,7 @@
 #include "../Peds/Ped.h"
 #include "../Renderer/2DEffect.h"
 #include "../Vehicles/Heli.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Buildings/Building.h"
 #include "../Control/replay.h"

@@ -27,6 +27,7 @@
 #include "../Text/text.h"
 #include "../skeleton/skeleton.h"
 #include "../Vehicles/Vehicle.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponInfo.h"
 #include "../Core/ModelIds.h"

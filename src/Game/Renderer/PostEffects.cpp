@@ -36,6 +36,7 @@
 #include "../Peds/PlayerPed.h"
 #include "../RwStuff/VisibilityPlugins.h"
 #include "../Vehicles/Automobile.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Weapons/Weapon.h"
 
 #include "../Core/Globals.h"

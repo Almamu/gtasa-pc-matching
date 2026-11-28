@@ -47,6 +47,7 @@
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskTypes.h"
 #include "../Event/Events.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Text/messages.h"

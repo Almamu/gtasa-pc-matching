@@ -45,6 +45,7 @@
 #include "../Renderer/weather.h"
 #include "../Text/text.h"
 #include "../Vehicles/Automobile.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Planes.h"

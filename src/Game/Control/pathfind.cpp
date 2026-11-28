@@ -12,6 +12,7 @@
 #include "../Renderer/Streaming.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../Vehicles/Automobile.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Vehicles/Heli.h"
 #include <stdio.h>
 #include <string.h>

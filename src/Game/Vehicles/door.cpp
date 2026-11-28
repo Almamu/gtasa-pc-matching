@@ -4,6 +4,7 @@
 #include "../Core/Camera.h"
 #include "door.h"
 #include "Automobile.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "Vehicle.h"
 #include "../Core/General.h"
 #include "../Core/Timer.h"

@@ -33,6 +33,7 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Object.h"
 #include "../Vehicles/Bike.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/handlingMgr.h"

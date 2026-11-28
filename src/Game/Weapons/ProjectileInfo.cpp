@@ -30,6 +30,7 @@
 #include "../Renderer/Streaming.h"
 #include "../RwStuff/MemoryMgr.h"
 #include "../Vehicles/Vehicle.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "Weapon.h"
 #include "../Core/ModelIds.h"
 #include "../Control/replay.h"

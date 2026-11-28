@@ -25,6 +25,7 @@
 #include "../Text/messages.h"
 #include "../Weapons/ShotInfo.h"
 #include "../Vehicles/Vehicle.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Event/Events.h"
 #include "../Peds/PedGroup.h"
 #include "../Task/TaskBasic.h"

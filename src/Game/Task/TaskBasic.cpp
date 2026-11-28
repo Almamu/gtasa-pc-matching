@@ -44,6 +44,7 @@
 #include "../Core/World.h"
 #include "../Event/EventGroup.h"
 #include "../Event/Events.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../EventHandler/EventHandler.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"

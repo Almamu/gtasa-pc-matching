@@ -25,6 +25,7 @@
 #include "../Core/player.h"
 #include "../Effects/fx.h"
 #include "../Event/Events.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Object.h"

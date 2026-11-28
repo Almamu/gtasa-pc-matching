@@ -28,6 +28,7 @@
 #include "../Core/localisation.h"
 #include "../Event/EventGroup.h"
 #include "../Event/Events.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedGeometryAnalyser.h"
 #include "../Peds/PedIntelligence.h"

@@ -13,6 +13,7 @@
 #include "../Objects/Object.h"
 #include "../Objects/CutsceneObject.h"
 #include "../Vehicles/Vehicle.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Vehicles/Heli.h"
 #include "../Peds/Ped.h"
 #include "../Peds/copped.h"

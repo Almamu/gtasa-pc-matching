@@ -17,6 +17,7 @@
 #include "../Peds/copped.h"
 #include "../Renderer/weather.h"
 #include "../Vehicles/Heli.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "../Vehicles/Vehicle.h"
 #include "ModelIds.h"
 

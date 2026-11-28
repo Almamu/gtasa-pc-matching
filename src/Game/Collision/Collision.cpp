@@ -12,6 +12,7 @@
 #include "../Maths/matrix.h"
 #include "../Renderer/Streaming.h"
 #include "../Vehicles/Automobile.h"
+#include "../ModelInfo/VehicleModelInfo.h"
 #include "ColTriangle.h"
 #include "../Vehicles/Bike.h"
 #include "../Core/World.h"

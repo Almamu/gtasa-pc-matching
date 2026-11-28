@@ -7,7 +7,7 @@
 // TaskJumpFall.h right after TaskCar.h, in the order of the original's copies: CTaskSimpleDuck's (4b8500),
 // CTaskSimpleGoTo's and CTaskComplexAvoidOtherPedWhileWandering's (4b8510-4b8530), CTaskSimpleBeHit's and
 // CTaskSimpleStealthKill's (4b8540-4b8570), CPedIntelligence's (4b8580-4b8660), TaskBasic.h's and TaskCar.h's
-// (4b8670-4b8ad0, with EventHandlerReturnFloat at 4b8760 among them), CPointRoute's (4b8ae0),
+// (4b8670-4b8ad0, with CTaskSimpleDead::GetMaxBloodPoolRadius at 4b8760 among them), CPointRoute's (4b8ae0),
 // CTaskComplexFollowLeaderInFormation's (4b8b00), CTaskSimpleGetUp's and CTaskSimpleFall's (4b8b10-4b8b40), then
 // CTaskComplexSmartFleeEntity's and CTaskComplexGangFollower's (4b8b50-4b8b70). Events.h stays last, though the
 // original has its copies (4b7ee0-4b84d0) ahead of all of these: Events.h includes PedIntelligence.h and TaskAttack.h
@@ -62,14 +62,6 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../Collision/ColModel.h"
 #include "../Event/Events.h"
-
-// PC-only stub with no name or use in any source (was FAKEMATCH #2907; closed as unimprovable, maintainer 2026-11-19)
-// EventHandlerReturnFloat is written as a free function with an invented name:
-// nothing in the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-float EventHandlerReturnFloat() // real name unknown: named from what it does; nothing calls it (was sub_4B8760)
-{
-    return 0.75000006f;
-}
 
 CEventHandlerHistory::~CEventHandlerHistory()
 {
@@ -2631,8 +2623,10 @@ void CEventHandler::ComputeDeadPedResponse(CEvent *pEvent, CTask *pTaskActive, C
 
     if (m_pPed->IsPlayer())
     {
-        if (fRangeSqr < 0.5625001f && m_pPed->GetPedIntelligence()->GetTaskFighting() == NULL &&
-            !g_ikChainMan.IsLooking(m_pPed))
+        // within a full-grown blood pool: the literal is 0x3f100002 in PC's bytes and libGTASA's (37fa20) alike, which
+        // is GetMaxBloodPoolRadius()'s 0x3f400001 squared, and PC's TaskBasic.h copy of it is this unit's (4b8760)
+        if (fRangeSqr < CTaskSimpleDead::GetMaxBloodPoolRadius() * CTaskSimpleDead::GetMaxBloodPoolRadius() &&
+            m_pPed->GetPedIntelligence()->GetTaskFighting() == NULL && !g_ikChainMan.IsLooking(m_pPed))
         {
             if (TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_SNIPER &&
                 TheCamera.Cams[TheCamera.ActiveCam].Mode != CCam::MODE_CAMERA &&

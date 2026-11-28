@@ -322,7 +322,9 @@ public:
     virtual int GetTaskType() const { return CTaskTypes::TASK_SIMPLE_DEAD; }
     virtual bool MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent) { return true; }
     virtual bool ProcessPed(CPed *pPed);
-    static float GetMaxBloodPoolRadius();
+    // the full-grown blood pool's radius, ProcessPed's 5000 * 0.00015f. libGTASA declares it here (TaskBasic.h:814)
+    // with no code; PC's copy is EventHandler.obj's 4b8760, among TaskBasic.h's copies, for ComputeDeadPedResponse
+    static float GetMaxBloodPoolRadius() { return 5000 * 0.00015f; }
 };
 
 class CTaskSimpleTired : public CTaskSimple
@@ -788,6 +790,9 @@ public:
         return false;
     }
     bool IsEmpty() const { return m_tasks[0] == NULL; }
+    // libGTASA's DWARF declares this (TaskBasic.h:2185) and no libGTASA unit has code for it; the body is Android's.
+    // Nothing calls it, so no unit writes out a copy
+    const CTask *GetTask(const int i) { return m_tasks[i]; }
     void SetRepeatMode(const int iRepeatMode) { m_iRepeatMode = iRepeatMode; }
     // libGTASA's DWARF declares this (TaskBasic.h:2097); no libGTASA unit defines it
     void SetProgress(const int);
