@@ -25,7 +25,7 @@ constants in another order, a table whose source isn't right yet), found on anot
 longer is (placed already), or
 not found (what the original doesn't have where the source has it: a header constant block no file's row places); then,
 per output section, how many of the bytes asm/ still has they define, what's left by the kind of label the asm has
-there (imports for asm/imports, the linker's), and the order: of the sections found, how many would be in the
+there, and the order: of the sections found, how many would be in the
 original's order if the linker put them in link order, each object where the middle of its functions is in .text and a
 COMDAT with the first object that has it, for each section name on its own as the linker groups them, measured as the
 longest run in order. Jump tables aren't data here: cl 13 puts them in the function's own section, after its code.
@@ -528,8 +528,6 @@ def main():
         by_label = collections.Counter()
         for n, (start, length, path) in enumerate(ranges):
             data = read(start, length) if initialised(start) else None
-            # the import tables of asm/imports are the linker's, whatever IDA's labels say
-            imports = os.path.exists(os.path.join(ROOT, "asm", "imports", os.path.basename(path)[:-4] + ".asm"))
             # the section's last file runs to its file alignment: zeros after what's covered there are the linker's
             end = start + length
             if n == len(ranges) - 1 and data is not None:
@@ -544,7 +542,7 @@ def main():
                 if data is not None and data[address - start] == 0 and label == "L_":
                     padding += 1
                     continue
-                left["imports" if imports else left_kind(label) if out != ".bss" else "bss"] += 1
+                left[left_kind(label) if out != ".bss" else "bss"] += 1
                 by_label[out, labels[i][0] if i >= 0 and labels[i][0] >= start else start, label] += 1
         print(f"  left: {sum(left.values()):#x}" + (f" (and {padding:#x} zeros before any label or at the end)" if padding else ""))
         for kind, n in left.most_common():

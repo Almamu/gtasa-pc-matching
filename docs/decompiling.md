@@ -3543,13 +3543,15 @@ placed already. What each kind needs:
   its slot in its DLL's IAT. The directory has the DLLs in the order of their first row, the IAT and lookup tables in
   ASCII order of their names, and each DLL's name follows its first run of rows (KERNEL32's come in two, the C
   runtime's after ole32's). Its two objects are the members of the library `imports` (`config/libraries.csv`), placed
-  by `config/libraries/imports-data.csv` as any library's data: the directory, lookup tables and names at 8a2004, and
-  the delay-load descriptors, lookup and bound tables, IAT (`.data`), DLL names (among `.rdata`'s strings) and module
-  handles (`.bss`). Two of the exe's tables aren't the linker's and stay asm: **the IAT** (`asm/imports`), as the
-  compact exe is a dump of the running game and the loader had put the addresses of the dumping machine's functions
-  there (Windows XP's `KERNEL32.dll` at 7c800000, `EAX.DLL` moved to 330000), and the delay-load hint/names at 8a1fa4,
-  whose padding after an odd-length name is `d` and `l`, not zero. The `--nonmatching` build leaves `imports.obj` out
-  and takes ld's `.idata` from the import libraries.
+  by `config/libraries/imports-data.csv` as any library's data: the IAT at 858000, the directory, lookup tables and
+  names at 8a2004, and the delay-load descriptors, lookup, hint/name and bound tables, IAT (`.data`), DLL names (among
+  `.rdata`'s strings) and module handles (`.bss`). Two things in them aren't the linker's, and are data in config/
+  (since 2026-11-28, iatc; they were asm/imports and asm/rdata/008a1fa4): **the IAT's values**, the `dumped` column of
+  `config/import-tables.csv`, as the compact exe is a dump of the running game and the loader had put the addresses of
+  the dumping machine's functions there (Windows XP's `KERNEL32.dll` at 7c800000, `EAX.DLL` moved to 330000), and the
+  delay-load hint/names' padding after an odd-length name, `d` and `l` where the linker writes what's in its buffer,
+  in `config/libraries/imports-padding.csv`. The `--nonmatching` build leaves `imports.obj` out and takes ld's
+  `.idata` from the import libraries.
 - **`.rsrc`** is a resource script: `rc.exe` and `cvtres.exe` of `deps/vc7` give the original's bytes from one that has
   the dialog (104) and the icon (1, its group 100), at `LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_UK`, the data in the
   order dialog, icon, group, relocations aside (checked byte for byte on 2026-11-18).
@@ -4412,7 +4414,7 @@ event.cpp's `.bss` from source (docs/data-left.md; the original's section starts
    phase ([journal](journal/2026-11-23-0119-dat-data-layout-under-link-70-by-input-section-group.md)).
 6. *The image.* LINK writes a Rich header (PE header at 0x128), a zero checksum and the IAT's size with its last zero
    (0x37c); the original's header is the dump's (PE header at 0x80, no Rich header, checksum dc5bea, IAT 0x378), so
-   fix-pe-header.py stays. Its IAT holds the dumping machine's addresses, which stay a patch (asm/imports' values) over
+   fix-pe-header.py stays. Its IAT holds the dumping machine's addresses, which stay a patch (import-tables.csv's `dumped` values) over
    LINK's: `tools/iat.py`, which first checks that each of LINK's slots is the import the dump has there. Today it
    refuses: 2 of KERNEL32's slots are in another order than the original's (55 before lnk4's #3736 pull request, 7
    before lnk5's). A DLL's IAT is in the order LINK pulls its import members, which is the order it met their names,
@@ -4426,9 +4428,10 @@ event.cpp's `.bss` from source (docs/data-left.md; the original's section starts
    to the end of the unit for the IL of `??_GCAEDataStream`, which it inlines, where the original has it fifth
    ([symptom](symptoms/2026-11-23-0429-link-meets-an-objects-names-in-its-symbol-tables-order-and-a-dlls-iat-follows-where-each-was-first-met.md)).
    LINK's delay-load hint/name table pads an odd-length name with a byte from its buffer (`R` in one link, `*` in
-   another, where the original has `d` and `l`): postlink.py's delay names pass writes asm/'s over it. LINK writes
-   itself what asm/'s 00858378 (the IAT's last zero and the `.rdata` group's alignment), 008a1fa4 (that table) and
-   008a5a4c (the gap before the `.data` group) have, so link7.py leaves those out
+   another, where the original has `d` and `l`): postlink.py's delay names pass writes the dump's over it
+   (`config/libraries/imports-padding.csv`). LINK writes itself what asm/'s 00858378 (the IAT's last zero and the
+   `.rdata` group's alignment; imports.py's IAT and its row's fill since iatc), 008a1fa4 (that table; imports.py's
+   since iatc) and 008a5a4c (the gap before the `.data` group) had, so link7.py leaves those out
    ([symptom](symptoms/2026-11-23-0429-three-runs-of-zeros-asm-keeps-and-the-delay-load-names-padding-are-the-linkers-own.md)).
    The import directory (0xc8), the delay-load directory (0xa0) and the resources (0x520) are LINK's sizes, and `/FIXED`
    gives no `.reloc`, as the original has none. ld's `.bss` in the file, which build.py truncates, LINK doesn't write.

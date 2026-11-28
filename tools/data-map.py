@@ -225,7 +225,7 @@ def main():
     asm_ranges, labels, inputs = found["asm_ranges"], found["labels"], found["inputs"]
     read, initialised = found["read"], found["initialised"]
 
-    # what's asm: data, rdata, bss; the IAT (asm/imports) stays, and isn't counted
+    # what's asm: data, rdata, bss
     asm_files = {}
     for folder in FOLDERS.values():
         for path in glob.glob(os.path.join(ROOT, "asm", folder, "*.asm")):
@@ -610,7 +610,7 @@ def report(items, options):
         totals[it["out"]][it["status"]] += it["end"] - it["start"]
         files[it["out"]].add(it["file"])
     out("## Totals\n")
-    out("Bytes still in asm/, by output section and status (asm/imports isn't counted).\n")
+    out("Bytes still in asm/, by output section and status.\n")
     out("| section | files | " + " | ".join(STATUSES) + " | all |")
     out("|-|-|" + "-|" * len(STATUSES) + "-|")
     grand = collections.Counter()
