@@ -1,6 +1,12 @@
 #include "../Core/Pad.h"
 #include "../Objects/Object.h"
 #include "../ModelInfo/PedModelInfo.h"
+// Weapon.h, PedIK.h and AEPedAudioEntity.h ahead of Ped.h: the original's layout places them, as its Ped.obj has their
+// copies (5de810-5de980) ahead of AEPedWeaponAudioEntity.h's (5de990, 5de9e0), and CAEPedAudioEntity's vtable (86c2a8)
+// ahead of CAEPedWeaponAudioEntity's (86c2ac). Ped.h keeps AEPedWeaponAudioEntity.h at its top (see there)
+#include "../Weapons/Weapon.h"
+#include "PedIK.h"
+#include "../Audio/AEPedAudioEntity.h"
 #include "Ped.h"
 #include "PedGroup.h"
 #include "PedIntelligence.h"

@@ -11,7 +11,6 @@
 #include "gamelogic.h"
 #include "gangwars.h"
 #include "curves.h"
-#include "record.h"
 #include "garages.h"
 #include "roadblocks.h"
 #include "script.h"
@@ -41,6 +40,10 @@
 // PedIntelligence.h ahead of VehicleModelInfo.h, as the original has its copies (420ff0-4210c0) ahead of
 // CVehicleModelInfo's (421110-421120); Events.h doesn't bring it in (Events.cpp)
 #include "../Peds/PedIntelligence.h"
+// record.h between them: the original's layout places it there, as it has CVehicleStateEachFrame's GetSpeedX/GetSpeedY
+// copies (4210d0, 4210f0) between those two runs, and GetSpeedX's constant (1 / 16383.5f, 858eac) after
+// CEventAcquaintancePedHate's vtable (858e68) in .rdata. Nothing else carctrl.cpp includes brings record.h in
+#include "record.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
