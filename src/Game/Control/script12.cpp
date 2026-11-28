@@ -34,6 +34,11 @@
 #include "../Effects/fxManager.h"
 #include "../Effects/fxSystem.h"
 #include "../Effects/fxUtils.h"
+// Object.h and door.h ahead of Events.h are placed by the original's layout: script12.obj has CObject::SetObjectScale
+// (4745e0), then CDoor::RetDoorAngle (4745f0), then PedModelInfo.h's CPedModelInfo::GetFlag (474600), which Events.h
+// brings in through Ped.h after its own Object.h. door.h alone here puts RetDoorAngle ahead of Object.h's copies
+#include "../Objects/Object.h"
+#include "../Vehicles/door.h"
 #include "../Event/Events.h"
 // TaskAttack.h and PedIntelligence.h ahead of VehicleModelInfo.h, as the original has
 // CTaskSimpleSetCharIgnoreWeaponRangeFlag's copies (474620-4746b0), then CPedIntelligence::GetTaskSecondaryAttack
@@ -52,7 +57,6 @@
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
 #include "../Objects/CutsceneObject.h"
-#include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PedAttractor.h"
 #include "../Peds/PedGroup.h"

@@ -11,6 +11,10 @@
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 #include "../Peds/Ped.h"
+// PlayerPed.h after TaskTimer.h, ahead of this header's bodies, as the original's layout places it: TaskBasic.obj has
+// CTaskTimer::Stop (62ebc0), then CPlayerPed::CollectBusFare (62ebe0), then CTaskSimpleWaitForBus::GetBus (62ebf0).
+// Android's TaskBasic.h brings it the same way, through its Events.h after TaskTimer.h
+#include "../Peds/PlayerPed.h"
 
 class CEntity;
 class CEvent;
