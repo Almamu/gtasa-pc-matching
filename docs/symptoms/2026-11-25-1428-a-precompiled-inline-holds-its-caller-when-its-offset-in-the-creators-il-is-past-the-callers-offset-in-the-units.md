@@ -38,3 +38,14 @@ IL its unit would need ahead of it (pchmap.py and waits.py in scratchpad/pch5, b
 ~/.cache/gtasa-maintainer/pch5/). A deficit of a few hundred bytes is in reach of one header's inline bodies. credits.cpp
 is short by 916 bytes, but Android's two extra includes there are mobile-only (MobileMenu.h, TouchInterface.h). pchm's
 17 units are short by 0.2 to 42 KB, and their Android includes are ours.
+
+**Since then** (round 17, 2026-11-28): the hold spreads. Any body that inlines a held body waits too, at any depth and
+from any offset, while a body that only calls one waits only if the callee is an out-of-line function of the unit that
+waits itself. CAESound() → CVector() holds every audio entity constructor in AudioEngine.obj and AEVehicleAudioEntity.obj
+(hld4's and aud128's black boxes h1-h7, and #4320:
+[the CAESound file](2026-11-28-1157-a-held-body-holds-every-body-that-inlines-it-so-caesound-holds-each-audio-entity-constructor-and-a-destructor-that-only-calls-doesnt-wait.md)).
+hld5's whole-program predictor adds forward calls to the rule and gets our order right but for 1,697 of 24,810
+functions
+([the predictor file](2026-11-28-1157-hld5s-whole-program-hold-predictor-p-f-s-puts-our-order-right-but-for-1697-of-24810-functions-and-a-call-to-a-waiting-out-of-line-function-waits-too.md)).
+Its bounds put fluff's and WeaponInfo's first records below the 0x438 reserve
+([the reserve file](2026-11-28-1157-fluffs-and-weaponinfos-first-records-sit-below-the-pchs-0x438-reserve-so-no-pch-that-holds-cvector-or-cmatrix-keeps-them-in-pass-1.md)).
