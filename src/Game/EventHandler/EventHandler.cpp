@@ -9,12 +9,16 @@
 // CTaskSimpleStealthKill's (4b8540-4b8570), CPedIntelligence's (4b8580-4b8660), TaskBasic.h's and TaskCar.h's
 // (4b8670-4b8ad0, with CTaskSimpleDead::GetMaxBloodPoolRadius at 4b8760 among them), CPointRoute's (4b8ae0),
 // CTaskComplexFollowLeaderInFormation's (4b8b00), CTaskSimpleGetUp's and CTaskSimpleFall's (4b8b10-4b8b40), then
-// CTaskComplexSmartFleeEntity's and CTaskComplexGangFollower's (4b8b50-4b8b70). Events.h stays last, though the
-// original has its copies (4b7ee0-4b84d0) ahead of all of these: Events.h includes PedIntelligence.h and TaskAttack.h
-// after its classes since #4265, but CEventLeaderExitedCarAsDriver's copy moved alone takes its vtable out of place in
-// .rdata (#4242), and #4261 measured its whole block needing AEWeather's literals with it (before #4265)
+// CTaskComplexSmartFleeEntity's and CTaskComplexGangFollower's (4b8b50-4b8b70)
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskGoTo.h"
+// In the original, Events.h's copies (4b7ee0-4b84d0) come right after CPlaceable's (4b7ec0-4b7ed0), ahead of all of
+// those, and CEventLeaderExitedCarAsDriver's among them put its vtable (85b898) ahead of CTaskSimpleOnEscalator's.
+// Events.h's includes after its classes bring TaskAttack.h and PedIntelligence.h in, so ahead of TaskSecondary.h and
+// TaskGoTo.h it would put their copies (4b8500-4b8530) behind TaskAttack.h's. Ahead of Ped.h, where Android has it,
+// ComputePlayerCollisionWithPedResponse, ComputeDeadPedResponse and ComputeSpecialResponse wait to the unit's end,
+// and the original's don't
+#include "../Event/Events.h"
 #include "../Task/TaskAttack.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Task/Task.h"
@@ -61,7 +65,6 @@
 #include "../Task/TaskPartner.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Collision/ColModel.h"
-#include "../Event/Events.h"
 
 CEventHandlerHistory::~CEventHandlerHistory()
 {
