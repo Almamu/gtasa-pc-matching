@@ -6,9 +6,13 @@ pchc's and pch7's precompiled-copy bounds now that the audio headers are out of 
 causes with backed changes that cost the tight count windows nothing, and say what needs the maintainer.
 
 **Answer:**
-- **Landed: VehicleModelInfo.h out of Vehicle.h, include lines only.** Copies out of order **492 → 479**, own functions
-  18 = 18, LINK 7 image **328,977 → 328,152** bytes differ (compact) and **326,672 → 325,844** (patched). 8 objects
-  better, none worse. The bytes are the same.
+- **Landed: VehicleModelInfo.h out of Vehicle.h, include lines only.** The bytes are the same. 8 objects are better
+  and none worse.
+
+  | main | copies out of order | own functions out of place | LINK 7 image, bytes differ (patched) |
+  |-|-|-|-|
+  | cab4ae61a | 492 → **479** | 18 = 18 | 328,977 → **328,152** (326,672 → 325,844) |
+  | 5dbcad871 (with #4290 and #4292), rebased | 490 → **477** | 18 = 18 | 318,787 → **317,962** (316,749 → 315,921) |
 - **The precompiled class shrinks and keeps its shape.** pch7's bounds go from 330 copies with a record to 283: the 48
   that left are AESoundManager.h's 45, AEAudioEntity.h's 2 and AEWeatherAudioEntity.h's 1, which aren't precompiled any
   more. In the rest, ok 72 → 83, late 103 → 96, early 107 → 104. The direction is pchc's: Streaming.h (30 early) and
@@ -42,8 +46,8 @@ nothing from it (`m_vehicleType` is an `int32`, as in libGTASA's DWARF), so:
 By object (cpo2's seq2): carai 11 → 10, carctrl 19 → 17, garages 5 → 3, script9 5 → 4, script10 7 → 6, script12 7 → 6,
 Automobile 4 → 1, Vehicle 3 → 1.
 
-**Count windows** (`count-windows.py --shifts -2:2`, every count-fragile function, against main): all the same, apart
-from one.
+**Count windows** (`count-windows.py --shifts -2:2`, every count-fragile function, against main): all the same on
+both mains, apart from one. On 5dbcad871, ControllerConfig 52fe10 is `#.###` and train `#####`, both as on main.
 - PedGroup 5f8180 `..###`, train 6f8170 `###.#`, AEPoliceScanner 4e6f60 `###..` and EventHandler 4c2610 `#####` are
   unchanged.
 - **Init_overlay 5bd830 changes.** Its unit never used VehicleModelInfo.h and now doesn't parse it, so its literals
@@ -99,7 +103,7 @@ CColBox(), as cpo2 has them. Nothing new.
 
 ## Gates
 
-On this tree (main cab4ae61a):
+On this branch rebased onto main 5dbcad871:
 - build.py `matches`;
 - original sha256 23343eaae1b8ec10;
 - patched exe as config/gta_sa_patched.sha256;
