@@ -49,8 +49,8 @@
 #include "../Maths/Maths.h"
 // Weapon.h and clothes.h here, ahead of Ped.h, are placed by the original's layout: gamelogic.obj's copies run
 // Weapon.h's ~CWeapon and SetFirstPersonWeaponMode (4411a0, 4411b0), then CPedClothesDesc::GetModel (4411c0), then
-// Ped.h's GetIsStanding (4411d0). clothes.h alone here comes in after the Weapon.h that Ped.h includes, but ahead of
-// it Weapon.h's copies follow GetModel
+// Ped.h's GetIsStanding (4411d0). With clothes.h alone here, Weapon.h comes in later, through Ped.h, so its copies
+// follow GetModel; with Weapon.h alone here, clothes.h's old line (after pickups.h) puts GetModel ahead of the run
 #include "../Weapons/Weapon.h"
 #include "../Clothes/clothes.h"
 #include "../Peds/Ped.h"
