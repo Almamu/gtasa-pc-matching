@@ -2,8 +2,10 @@
 #include "Events.h"
 // right after Events.h, in the order of the original's copies: Events.h's (4abc30-4abd10), then EventHandler.h's
 // (4abd20), EventGroup.h's (4abd30), TaskAnims.h's (4abd40), TaskGoTo.h's (4abd50-4abd70), TaskAttack.h's
-// (4abd80-4abe40) and PedIntelligence.h's (4abe50-4abf00). So the original's Events.h brought in neither TaskAttack.h
-// nor PedIntelligence.h (Android's includes both at its top, :12 and :29), and the units that need them include them
+// (4abd80-4abe40) and PedIntelligence.h's (4abe50-4abf00). So Events.h didn't bring TaskAttack.h or PedIntelligence.h
+// in at its top (Android's includes both there, :12 and :29) or at its end, or their copies would come right before or
+// right after Events.h's; Events.obj alone doesn't rule out an Events.h that first brings in the four headers between
+// them, in this order. The units that need them include them
 #include "../EventHandler/EventHandler.h"
 #include "EventGroup.h"
 #include "../Task/TaskAnims.h"
