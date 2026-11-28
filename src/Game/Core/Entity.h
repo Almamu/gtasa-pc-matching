@@ -13,10 +13,11 @@
 // original's copies of these headers' inlines come ahead of CEntity's, so it parsed them first (Building.obj
 // GetNumRefs, GetModelInfo 403d90/403da0 ahead of SetTypeBuilding 403db0; Renderer.obj GetAlpha 553100 ahead of
 // GetNumLodChildren 553110; FileLoader.obj 536ee0-536f00 ahead of 536f10; Ped.obj SetBoundBoxMinZ/MaxZ 5de730/5de740
-// ahead of SetTypePed 5de750; Entity.obj and IplStore.obj too)
+// ahead of SetTypePed 5de750; Entity.obj and IplStore.obj too). ColModel.h first: Entity.obj has
+// CBoundingBox::GetBoundOffset (532850) ahead of the Camera.h copies BaseModelInfo.h brings in (532860-532890)
+#include "../Collision/ColModel.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/BaseModelInfo.h"
-#include "../Collision/ColModel.h"
 
 // Android's: constants the original could tune
 typedef const float TweakFloat;
