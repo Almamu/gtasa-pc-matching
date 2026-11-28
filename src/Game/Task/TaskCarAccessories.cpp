@@ -1,6 +1,7 @@
 #include "../Vehicles/VehicleAnimGroupData.h"
 #include "../Peds/PedGroup.h"
 #include "TaskCarAccessories.h"
+#include "TaskGoTo.h"  // after TaskCarAccessories.h, as the original's copies have it (645700)
 #include "TaskCarUtils.h"
 #include "TaskAnims.h"
 #include "TaskBasic.h"
