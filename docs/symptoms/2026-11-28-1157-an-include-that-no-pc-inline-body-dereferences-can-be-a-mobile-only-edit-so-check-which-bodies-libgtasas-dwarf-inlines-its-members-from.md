@@ -6,8 +6,9 @@ Family: calls
 original doesn't hold, or puts copies out of the original's order. Dropping it reads as going against Android's
 text. vtg2 met one in #4319 (29561fbe6). TaskCollisionResponse.cpp parses TaskCollisionResponse.h first, as Android's
 :10-11 and the original's copies have it. Android's TaskCollisionResponse.h includes Entity.h, which brings Placeable.h's
-GetPosition in ahead of the precompiled CMatrix::GetTranslate it calls (pcw's `waits.py`, as vtg2 ran it: IL 0x231c
-against 10,661). With that, every
+GetPosition in ahead of the precompiled CMatrix::GetTranslate it calls (pcw's `waits.py`: GetPosition at IL 0x231c,
+GetTranslate at `.pch` 0x4cf9, a gap of 10,717. vtg2 quoted 10,661, a gap read on the /Od `.pch`:
+[the three `.pch` file](2026-11-28-1540-build-pch-keeps-three-pch-files-per-header-digest-and-the-od-one-is-written-last-so-name-the-o2-one-by-pch-path-and-read-waits-py-as-gaps.md)). With that, every
 own function that reads a position waits
 ([11-25-1428](2026-11-25-1428-a-precompiled-inline-holds-its-caller-when-its-offset-in-the-creators-il-is-past-the-callers-offset-in-the-units.md)):
 own functions out of place 16 → 27, 11 of them in TaskCollisionResponse. The original holds none of them
