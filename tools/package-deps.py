@@ -28,6 +28,7 @@ PATHS = [
     "deps/oggvorbis-win32sdk-1.0.1/include",
     "deps/oggvorbis-win32sdk-1.0.1/lib",
     "deps/eax40/include",
+    "deps/eax-unified/lib",
     # Visual C++ 2010 SP1, for comparing against the Steam exe (tools/dual.py)
     "deps/vc10/bin",
     "deps/vc10/include",

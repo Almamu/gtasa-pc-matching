@@ -21,7 +21,7 @@ its link's results. What LINK is given is what the original's linker was given, 
   objects: RenderWare's (archives.py builds them from the objects of src/RenderWare and libsource.py's libpng and
   zlib, by config/archives.csv: rpworld.lib has D3DX in it and rwcore.lib d3d9.lib's imports, as the RW 3.6 SDK's
   do), then the rest in LIBRARY_ORDER's order: DirectInput, QuickTime and the GUID libraries from deps/, the import
-  libraries (the Platform SDK's, DirectX 9's, and LIB /DEF of config/imports/), rwcore.lib a second time, DELAYIMP,
+  libraries (the Platform SDK's, DirectX 9's, the Ogg Vorbis SDK's and Creative's eax.lib), rwcore.lib a second time, DELAYIMP,
   and the C runtime last (by the objects' /DEFAULTLIB; LIBCMT as crt_library's copy of deps', with mbtoupr.obj's
   .text 4-aligned, standing in for the original's build of it, CRT_ALIGNED). --objects gives RenderWare's objects and libpng's and zlib's
   on the command line at their place instead, and d3dx9.lib as an archive of its own, as link7.py did before #3752.

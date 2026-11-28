@@ -65,9 +65,12 @@ file `config/libraries.csv` names against its sha256 before taking its members.
   `ov_time_tell` 32, `ov_time_total` 33). It replaced a hand-written `config/imports/vorbisfile.def` and declarations.
 - **Creative's EAX 4.0 `eax.h`** (`deps/eax40/include`, revision 1.6.3 of 21 February 2003, as Jedi Academy's released
   source has it): `EAXDirectSoundCreate8`'s declaration and the SDK's 22 GUIDs, which equal the exe's 85eedc-85f03c
-  byte for byte, last defined first. Creative's SDK download, with `eax.lib`, isn't to be found, so
-  `config/imports/eax.def` still makes EAX.DLL's import library (`EAXDirectSoundCreate8@12`, ordinal 6, NONAME) until
-  the original `.lib` turns up.
+  byte for byte, last defined first.
+- **Creative's EAX Unified `eax.lib`** (`deps/eax-unified/lib`, 2,432 bytes, as the EAX 2.0 SDK in Dark Basic Pro's
+  released source has it; OpenXRay's copy has the same entries): EAX.DLL's import library, by ordinal only
+  (`EAXDirectSoundCreate` 5, `EAXDirectSoundCreate8` 6, `GetCurrentVersion` 7); both links take it for the exe's one
+  EAX import. It replaced a hand-written `config/imports/eax.def`; Creative's EAX 4.0 Unified SDK download is
+  login-only and was never archived.
 - **The DirectX 9.0b SDK's `dxguid.lib` and `strmiids.lib`, and the Platform SDK's `Uuid.Lib`** (`deps/dx90bsdk`,
   `deps/vc7`): the GUIDs in `.rdata`, one 16-byte section each, in their members' section order (`cguid_i.obj`'s
   `GUID_DEVINTERFACE_*` among them, which nothing in the game uses: the linker took the whole member). They're data

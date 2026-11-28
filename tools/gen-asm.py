@@ -22,6 +22,7 @@ from capstone.x86 import X86_REG_INVALID
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import vc7
+import imports  # noqa: E402
 
 ROOT = vc7.ROOT
 EXE = os.path.join(ROOT, "deps", "compact", "gta_sa_compact.exe")
@@ -32,6 +33,8 @@ LINK = os.path.join(ROOT, "config", "link.txt")
 PSDK_LIB = os.path.join(vc7.VC7, "PLATFORMSDK", "lib")
 # the Ogg Vorbis SDK's import library, vorbisfile.dll's
 VORBISFILE_LIB = os.path.join(ROOT, "deps", "oggvorbis-win32sdk-1.0.1", "lib", "vorbisfile.lib")
+# Creative's EAX Unified import library, whose imports are by ordinal only
+EAX_LIB = os.path.join(ROOT, "deps", "eax-unified", "lib", "eax.lib")
 IMPORT_DEFINITIONS = os.path.join(ROOT, "config", "imports")
 
 CODE_SECTIONS = (".text", "_rwcseg")
@@ -99,6 +102,9 @@ def import_symbols():
             for symbol in re.findall(rb"__imp__[^\0]+", f.read()):
                 symbol = symbol.decode()
                 symbols[name[:-4].lower()][symbol[7:].split("@")[0]] = symbol
+    for symbol, imported in imports.archive_imports(EAX_LIB).items():
+        if imported.name is None:
+            symbols[imported.dll.lower()[:-4]][imported.hint] = f"__imp_{symbol}"
     for path in glob.glob(os.path.join(IMPORT_DEFINITIONS, "*.def")):
         with open(path) as f:
             for line in f.read().split("EXPORTS\n")[1].splitlines():
