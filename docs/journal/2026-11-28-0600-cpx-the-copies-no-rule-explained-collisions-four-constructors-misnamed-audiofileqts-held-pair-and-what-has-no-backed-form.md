@@ -1,4 +1,4 @@
-# 2026-11-28: #3751 (cpx) the copies no rule explained: Collision's four constructors misnamed, AudioFileQT's held pair, and what has no backed form
+# 2026-11-28: #3751 (cpx) the copies no rule explained: Collision's four constructors misnamed, AudioFileQT's held pair, AEVorbisDecoder's waiting anchor, and what has no backed form
 
 **Asked (maintainer, 2026-11-28):** the final build comes from the sources and the original tools only. Take the inline
 copies that none of the rules found so far explains (cpo2's, cpo3's and rst's lists), find with black-box units on
@@ -6,8 +6,8 @@ cl 13 the rule that puts each of the original's copies where it is, write it dow
 there is one, and say what has no backed form.
 
 **Answer:**
-- **Landed, same bytes:** copies out of order (seq2) **MAIN → BR**, own functions out of place 17 = 17, LINK 7 image
-  **IMG** bytes differ (patched **PIMG**), `.bss` order the same.
+- **Landed, same bytes:** copies out of order (seq2) **391 → 386**, own functions out of place 17 = 17, LINK 7 image
+  **216,980 → 215,717** bytes differ (patched **214,937 → 213,674**), `.bss` order the same.
   - **Collision.obj, 7 → 4:** the four `mov eax, ecx; ret` constructors at 4119c0, 414d60, 417f00 and 417f10 are named in
     cl 13's emission order (`config/matched/` only): CColLine(), CStoredCollPoly(), CColSphere(), CColBox().
   - **AudioFileQT.obj, 1 → 0:** loadQuickTime and Initialise are defined after the destructor, ahead of their callees,
@@ -97,10 +97,10 @@ with the same bytes. PC only: the layout is the evidence.
 | main 3757acc6e | main | this |
 |-|-|-|
 | build.py | matches | matches |
-| copies out of order (seq2) | MAIN | BR |
+| copies out of order (seq2) | 391 in 104 objects | **386** in 102 |
 | own functions out of place | 17 | 17 |
-| `.text` in place | TXT0 | TXT1 |
-| LINK 7 image, bytes differ (patched) | IMG0 (PIMG0) | IMG (PIMG) |
+| `.text` in place | 0x3fa1ad (95.42%) | 0x3fa650 (95.45%) |
+| LINK 7 image, bytes differ (patched) | 216,980 (214,937) | **215,717** (213,674) |
 
 No header is touched, so no count window moves (AudioFileQT.cpp has no count-fragile function).
 
