@@ -57,6 +57,17 @@ file `config/libraries.csv` names against its sha256 before taking its members.
   const WCHAR *` pointers to them are each file's own `.data` (AEUserRadioTrackManager.cpp's at 8cbab8,
   AEWMADecoder.cpp's at 8cc208). The `g_wszWM*` arrays of `wmsdkidl.h` are unreferenced `static const WCHAR[]` and
   dropped.
+- **The Ogg Vorbis win32 SDK 1.0.1** (`deps/oggvorbis-win32sdk-1.0.1`, vorbis.com's `OggVorbis-win32sdk-1.0.1.zip` of
+  Nov 2003 from the Wayback Machine): AEVorbisDecoder.h includes its `<vorbis/vorbisfile.h>` (with `codec.h` and
+  `<ogg/ogg.h>`; `build.py` has its `include` folder on the path) for `ov_callbacks`, `OggVorbis_File`, `vorbis_info`
+  and the seven `ov_*` functions the game calls, and both links take its `lib/vorbisfile.lib`, a VC6 import library
+  whose hints are the exe's (`ov_clear` 2, `ov_info` 7, `ov_open_callbacks` 9, `ov_read` 20, `ov_time_seek` 28,
+  `ov_time_tell` 32, `ov_time_total` 33). It replaced a hand-written `config/imports/vorbisfile.def` and declarations.
+- **Creative's EAX 4.0 `eax.h`** (`deps/eax40/include`, revision 1.6.3 of 21 February 2003, as Jedi Academy's released
+  source has it): `EAXDirectSoundCreate8`'s declaration and the SDK's 22 GUIDs, which equal the exe's 85eedc-85f03c
+  byte for byte, last defined first. Creative's SDK download, with `eax.lib`, isn't to be found, so
+  `config/imports/eax.def` still makes EAX.DLL's import library (`EAXDirectSoundCreate8@12`, ordinal 6, NONAME) until
+  the original `.lib` turns up.
 - **The DirectX 9.0b SDK's `dxguid.lib` and `strmiids.lib`, and the Platform SDK's `Uuid.Lib`** (`deps/dx90bsdk`,
   `deps/vc7`): the GUIDs in `.rdata`, one 16-byte section each, in their members' section order (`cguid_i.obj`'s
   `GUID_DEVINTERFACE_*` among them, which nothing in the game uses: the linker took the whole member). They're data

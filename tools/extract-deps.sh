@@ -29,6 +29,8 @@ mv -f -T "deps/vsnet2002/image/$vs/VC7" deps/vc7
 7zz x -y -bso0 -bsp0 -odeps/dx90bsdk/sdk deps/dx90bsdk/x/dx9bsdk.exe "Include/*" "Lib/*"
 
 unzip -q -o deps/qt6sdk/QT6SDK_Win.zip -d deps/qt6sdk
+# its one folder is oggvorbis-win32sdk-1.0.1/
+unzip -q -o deps/oggvorbis-win32sdk-1.0.1/OggVorbis-win32sdk-1.0.1.zip -d deps
 
 # VC6 SP5 with the Processor Pack, RenderWare's compiler: no setup either, just the five files cl needs
 mkdir -p deps/vc6/BIN deps/vc6/image

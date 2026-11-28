@@ -89,7 +89,9 @@ MSYS2 = [r"C:\msys64\opt\bin", r"C:\msys64\usr\bin"]
 # what the deps zip unpacks (tools/package-deps.py), one file each that the build can't do without
 DEPS = [("deps/vc7/BIN/CL.EXE", "VS.NET 2002's cl 13"), ("deps/vc6/BIN/CL.EXE", "VC6 SP5's cl, RenderWare's"),
         ("deps/dx90bsdk/sdk/Include/d3d9.h", "the DirectX 9.0b SDK"),
-        ("deps/rw36/RW36/Graphics/rwsdk/include/d3d9", "the RenderWare 3.6 SDK")]
+        ("deps/rw36/RW36/Graphics/rwsdk/include/d3d9", "the RenderWare 3.6 SDK"),
+        ("deps/oggvorbis-win32sdk-1.0.1/lib/vorbisfile.lib", "the Ogg Vorbis SDK"),
+        ("deps/eax40/include/eax.h", "the EAX 4.0 SDK's eax.h")]
 
 
 def error(origin, code, text):

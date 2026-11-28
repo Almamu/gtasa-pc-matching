@@ -18,7 +18,7 @@
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="2"
-				AdditionalIncludeDirectories="..\..\src;..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;..\..\deps\vc7\INCLUDE;..\..\deps\vc7\PLATFORMSDK\Include;..\..\deps\dx90bsdk\sdk\Include"
+				AdditionalIncludeDirectories="..\..\src;..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;..\..\deps\oggvorbis-win32sdk-1.0.1\include;..\..\deps\vc7\INCLUDE;..\..\deps\vc7\PLATFORMSDK\Include;..\..\deps\dx90bsdk\sdk\Include"
 				IgnoreStandardIncludePath="TRUE"
 				ExceptionHandling="TRUE"
 				RuntimeLibrary="0"
@@ -53,7 +53,7 @@
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="2"
-				AdditionalIncludeDirectories="..\..\src;..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;..\..\deps\vc7\INCLUDE;..\..\deps\vc7\PLATFORMSDK\Include;..\..\deps\dx90bsdk\sdk\Include"
+				AdditionalIncludeDirectories="..\..\src;..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;..\..\deps\oggvorbis-win32sdk-1.0.1\include;..\..\deps\vc7\INCLUDE;..\..\deps\vc7\PLATFORMSDK\Include;..\..\deps\dx90bsdk\sdk\Include"
 				IgnoreStandardIncludePath="TRUE"
 				PreprocessorDefinitions="NONMATCHING"
 				ExceptionHandling="TRUE"

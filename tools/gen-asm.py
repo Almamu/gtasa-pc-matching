@@ -30,6 +30,8 @@ ASM = os.path.join(ROOT, "asm")
 OBJ = os.path.join(ROOT, "build", "obj")
 LINK = os.path.join(ROOT, "config", "link.txt")
 PSDK_LIB = os.path.join(vc7.VC7, "PLATFORMSDK", "lib")
+# the Ogg Vorbis SDK's import library, vorbisfile.dll's
+VORBISFILE_LIB = os.path.join(ROOT, "deps", "oggvorbis-win32sdk-1.0.1", "lib", "vorbisfile.lib")
 IMPORT_DEFINITIONS = os.path.join(ROOT, "config", "imports")
 
 CODE_SECTIONS = (".text", "_rwcseg")
@@ -90,12 +92,13 @@ def read_tsv(name):
 def import_symbols():
     """The symbols import libraries give each DLL's functions, by name and for ordinal imports by number."""
     symbols = collections.defaultdict(dict)
-    for name in os.listdir(PSDK_LIB):
-        if name.lower().endswith(".lib"):
-            with open(os.path.join(PSDK_LIB, name), "rb") as f:
-                for symbol in re.findall(rb"__imp__[^\0]+", f.read()):
-                    symbol = symbol.decode()
-                    symbols[name[:-4].lower()][symbol[7:].split("@")[0]] = symbol
+    paths = [os.path.join(PSDK_LIB, name) for name in os.listdir(PSDK_LIB) if name.lower().endswith(".lib")]
+    for path in paths + [VORBISFILE_LIB]:
+        name = os.path.basename(path)
+        with open(path, "rb") as f:
+            for symbol in re.findall(rb"__imp__[^\0]+", f.read()):
+                symbol = symbol.decode()
+                symbols[name[:-4].lower()][symbol[7:].split("@")[0]] = symbol
     for path in glob.glob(os.path.join(IMPORT_DEFINITIONS, "*.def")):
         with open(path) as f:
             for line in f.read().split("EXPORTS\n")[1].splitlines():

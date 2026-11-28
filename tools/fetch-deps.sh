@@ -38,4 +38,10 @@ fetch vc6 vcpp5.exe https://archive.org/download/vcpp5/vcpp5.exe \
 # includes them with initguid.h): Microsoft's own download, kept by the Wayback Machine
 fetch wmfsdk9 WMFormatSDK.exe https://web.archive.org/web/20060106061547id_/http://download.microsoft.com/download/0/9/6/096c0a87-9edc-40a5-9ebc-ee8e3605ddb2/WMFormatSDK.exe \
   50b703ab27f03fc9e909f3ff9707cf6a81d7054bb0a761324b4b5df0b97131d5
+# the Ogg Vorbis SDK of Nov 2003 (vorbisfile.h and vorbisfile.lib), vorbis.com's own download, kept by the Wayback Machine
+fetch oggvorbis-win32sdk-1.0.1 OggVorbis-win32sdk-1.0.1.zip https://web.archive.org/web/20160420051043id_/http://www.vorbis.com/files/1.0.1/windows/OggVorbis-win32sdk-1.0.1.zip \
+  fead50bbdf6a17e695b8b628f4ebe2c64a8f589ca6b983909484f4f361afbfcc
+# Creative's EAX 4.0 eax.h (rev 1.6.3, Feb 2003), as Jedi Academy's released source has it: Creative's SDK isn't online
+fetch eax40/include eax.h https://raw.githubusercontent.com/grayj/Jedi-Academy/master/codemp/client/eax/eax.h \
+  10b2b2c4532185009280e64200c892e470dfe59fba2be3d74a6074709eb55b97
 # zlib, libpng and libjpeg aren't downloaded: their releases' files are committed in thirdparty/ (docs/third-party.md)

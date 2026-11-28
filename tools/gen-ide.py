@@ -39,8 +39,8 @@ CONFIGURATIONS = ["Matching", "NonMatching"]
 # what each configuration's build gives, to debug, relative to the repository
 OUTPUTS = {"Matching": r"build\gta_sa.exe", "NonMatching": r"build\link7\gta_sa_nonmatching.exe"}
 # for IntelliSense only: where build.py's cl finds headers (build.INCLUDES and vc7.env), and its forced include
-INCLUDES = [r"src", r"deps\rw36\RW36\Graphics\rwsdk\include\d3d9", r"deps\vc7\INCLUDE", r"deps\vc7\PLATFORMSDK\Include",
-            r"deps\dx90bsdk\sdk\Include"]
+INCLUDES = [r"src", r"deps\rw36\RW36\Graphics\rwsdk\include\d3d9", r"deps\oggvorbis-win32sdk-1.0.1\include",
+            r"deps\vc7\INCLUDE", r"deps\vc7\PLATFORMSDK\Include", r"deps\dx90bsdk\sdk\Include"]
 FORCED_INCLUDE = r"src\Game\precompiled.h"
 DEFINES = {"Matching": ["WIN32", "_WINDOWS", "_MT"], "NonMatching": ["WIN32", "_WINDOWS", "_MT", "NONMATCHING"]}
 # where the debugger starts the game: the game's files, as tools/playtest.py has them
@@ -293,8 +293,8 @@ FROM_VS2002 = UP
 # build.py's flags (CL_FLAGS, GAME_FLAGS, RENDERWARE_FLAGS) as the compiler tool's settings, and the headers build.py's
 # cl reads, in its order: build.INCLUDES by /I, then vc7.env()'s INCLUDE, which /X (IgnoreStandardIncludePath) puts
 # on the command line instead of the installed Visual Studio's directories, so the DirectX 9 SDK's stay last
-VS2002_INCLUDES = [r"src", r"deps\rw36\RW36\Graphics\rwsdk\include\d3d9", r"deps\vc7\INCLUDE",
-                   r"deps\vc7\PLATFORMSDK\Include", r"deps\dx90bsdk\sdk\Include"]
+VS2002_INCLUDES = [r"src", r"deps\rw36\RW36\Graphics\rwsdk\include\d3d9", r"deps\oggvorbis-win32sdk-1.0.1\include",
+                   r"deps\vc7\INCLUDE", r"deps\vc7\PLATFORMSDK\Include", r"deps\dx90bsdk\sdk\Include"]
 # the precompiled header as build.py makes it (pch_flags): /Yc with no name of a unit that stops at #pragma hdrstop
 # right after the forced include, and /FI and /Yu of it in every other game file. C++'s unit is event.cpp, the game's
 # "Create Precompiled Header" file (build.PCH_CREATOR); C's is one this writes (build.PCH_UNIT's), as a C file can't
