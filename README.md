@@ -8,7 +8,8 @@ A byte-matching decompilation of *Grand Theft Auto: San Andreas* 1.0 for PC, usi
 
 This repository doesn't contain the game: you need your own copy to play what it builds. The executable's disassembly
 is tracked in `asm/`, split by function, and rebuilds it byte for byte. Functions leave `asm/` one at a time as they're
-translated to C++ in `src/`, and a linker script puts them in their place. Only the game's code and RenderWare get
+translated to C++ in `src/`, and VS.NET 2002's LINK 7.0 links the objects in the original's order, as the original
+was linked. Only the game's code and RenderWare get
 decompiled: libraries are imported where they can be found.
 
 ## Building
@@ -20,7 +21,8 @@ python3 tools/build.py --nonmatching
 ```
 
 The build needs VS.NET 2002 and the SDKs in `deps/` (`tools/extract-deps.sh`, or the zip from `tools/package-deps.py`),
-which it runs directly on Windows and through wine elsewhere, and `i686-w64-mingw32-ld` from binutils on the `PATH`. It
+which it runs directly on Windows and through wine elsewhere. `i686-w64-mingw32-ld` from binutils on the `PATH` is
+only for `--ld` (GNU ld's link, which `tools/check-relocation.py` and the pre-pull-request checks still use). It
 doesn't need the game. zlib, libpng and libjpeg aren't in `deps/`: their releases' files are committed in `thirdparty/`
 ([docs/third-party.md](docs/third-party.md)). Of `tools/`, the build runs only the 16 tools in
 [tools/README.md](tools/README.md)'s first group; the rest are for decompiling and checking.

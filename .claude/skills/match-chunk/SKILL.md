@@ -95,10 +95,11 @@ Names: use Android's (or libGTASA's DWARF, or the RenderWare SDK's) where they h
 ## 4. Verify
 
 ```sh
-python3 tools/build.py                    # must end in "matches"
+python3 tools/build.py                    # LINK 7.0's link: must end in "matches"
 python3 tools/try-func.py --all           # everything accepted still compares clean
-python3 tools/build.py --nonmatching      # the drafts link
-python3 tools/link7.py --nonmatching --check   # LINK 7.0 gives the same code and data: must exit 0
+python3 tools/build.py --nonmatching      # the drafts link (LINK 7.0)
+python3 tools/build.py --nonmatching --ld --link-only   # GNU ld's link of the same, for the next check
+python3 tools/link7.py --nonmatching --check   # LINK 7.0 gives ld's code and data: must exit 0
 python3 tools/check-relocation.py         # if you added drafts: the game still moves
 python3 tools/report.py --summary
 ```

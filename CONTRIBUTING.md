@@ -10,7 +10,8 @@ has how it's done, [docs/workflow.md](docs/workflow.md) how the work is organise
 
 - **Sources.** Code and data may only be copied from the Android decompilation and its migrated IDA database. Everything
   else comes from reversing this binary. Don't look at other GTA decompilations or reimplementations.
-- **The build has to match.** `tools/build.py` has to end in `matches` on every commit. A function counts once
+- **The build has to match.** `tools/build.py` (VS.NET 2002's LINK 7.0 linking cl's and ML's objects, as the original was
+  linked) has to end in `matches` on every commit. A function counts once
   `tools/try-func.py --accept` takes it. Code that works but doesn't match yet is a `--draft`, in `#ifdef NONMATCHING` with a
   comment saying what differs: it stays in `src/`, as there's no separate folder, and goes only in the non-matching build.
 - **Workarounds are marked.** Code that matches but probably isn't what the original said gets a `// FAKEMATCH (#N): <why>`
@@ -70,7 +71,7 @@ be imported, so they have no issues.
 
 ## Pull requests
 
-Work on a branch from `main`, with one pull request per chunk or part of one. Nothing checks it for you, so run [the checks](docs/workflow.md#before-a-pull-request) first, `tools/link7.py --nonmatching --check` among them. The
+Work on a branch from `main`, with one pull request per chunk or part of one. Nothing checks it for you, so run [the checks](docs/workflow.md#before-a-pull-request) first, `tools/link7.py --nonmatching --check` among them (after `tools/build.py --nonmatching --ld --link-only`, the GNU ld link it compares with). The
 maintainer takes it from there, including any conflicts with `main`, so once it passes you can move on. Say which functions matched, which you
 left and why. Use `Refs #N` for part of a chunk and `Closes #N` only when every function in it matches.
 

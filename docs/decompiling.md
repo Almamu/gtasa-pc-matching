@@ -4469,8 +4469,9 @@ non-matching ld link as in the matching one (#3757: it had none, and their confi
 next, [symptom](symptoms/2026-11-21-2049-nonmatching-ld-link-sends-labels-of-unplaced-data-to-the-next-thing.md)).
 `/FIXED:NO` would give it a `.reloc`.
 
-**build.py with LINK in ld's place (sw, 2026-11-24, #3736)** is `build.py --link7` (fin), off by default until it
-matches (the function order, #3750):
+**build.py with LINK in ld's place (sw, 2026-11-24, #3736)** was `build.py --link7` (fin), and is build.py's default
+link since the switch (below), with nothing emulated: LINK lays out the objects as cl wrote them, so the sources give
+the functions' and inline copies' order (#3750, #3751):
 - *The layout map.* The tools read ld's map, build/obj/gta_sa.map: try-func.py (the labels by address and the
   script's names), check-relocation.py (the reference link's symbols and asm/'s files), bss-order.py (the original's
   address of each symbol), data-coverage.py (output and input sections, names, the LOAD lines of the readied objects),
@@ -4494,11 +4495,21 @@ matches (the function order, #3750):
 - *The non-matching build.* `build.py --nonmatching --link7` is `link7.py --nonmatching`'s link
   (build/link7/gta_sa_nonmatching.exe), which takes its object order from the matching build's layout map, so a
   matching build (either link's) has to have been made first; the non-matching link doesn't touch that map.
-- *The switch* is `LINK7_BY_DEFAULT = True` in build.py; `--ld` links with ld then. ide.py follows it: its NonMatching
-  is `build.py --nonmatching` alone and needs no GNU ld. Tools that link through build.py for their own trials
-  (securom.py, make-patch.py, check-relocation.py's moved link) call `link_with_ld` or `link()` without `main()`, so
-  they keep ld; binutils stay for them. report.yml runs `build.py --nonmatching --link7` and `build.py --link-only
-  --link7` after the report on main, allowed to fail, until the switch, when they go.
+- *The switch* is `LINK7_BY_DEFAULT = True` in build.py (#3736; the user's decision, 2026-11-27/28: the final build is
+  the sources and the original's tools only, LINK 7.0 linking cl 13's, VC6's and ML 7's objects and the original
+  libraries, with no order emulation). `build.py` and `build.py --nonmatching` are LINK's links, and `--ld` gives ld's
+  (`--link7` is still accepted and changes nothing). ide.py follows it: its NonMatching is `build.py --nonmatching`
+  alone and needs no GNU ld, and gen-ide.py writes ide/vs2002's native LINK build as its Matching. Tools that link
+  through build.py for their own trials (securom.py, make-patch.py, check-relocation.py's moved link) call
+  `link_with_ld` or `link()` without `main()`, so they keep ld; binutils stay for them. `link7.py --nonmatching --check`
+  compares LINK's non-matching link with ld's, so it runs after `build.py --nonmatching --ld --link-only`, which
+  writes build/gta_sa_nonmatching.exe (the default `build.py --nonmatching` writes build/link7/'s instead). report.yml's
+  two LINK steps, allowed to fail before the switch, went with it: its `build.py` and `build.py --nonmatching
+  --link-only` are LINK's.
+- *What stays for `--ld`.* asm/rdata/00858380 (the debug directory), 00884c39 (the padding after `d3d9.dll`),
+  0088df44 (the CodeView record) and asm/data/008a5a4c (the zeros before the `.data` group) are bytes LINK writes
+  itself and ld doesn't ([data-left.md](data-left.md)). LINK's link leaves them out; ld's matching link, which
+  check-relocation.py, securom.py and make-patch.py still make, needs them, so they stay while `--ld` does.
 
 ## What can't be checked yet
 

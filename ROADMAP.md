@@ -77,9 +77,10 @@ generated linker script, and several post-link passes. The goal is a build that 
     between LIBCMT's strupr.obj and mbtoupr.obj (8370ce) that move the funclets and initialisers 0x10 (since pad,
     link7.py links a copy of LIBCMT with mbtoupr.obj's `.text` 4-aligned, which gives them), fluff.cpp's 8
     unread `.bss` bytes and event.cpp's `.bss` (docs/data-left.md). The link mode is `link7.py --matching` (lnk8: the
-    real objects, postlink.py's passes, both exes held to their sha256); ld stays build.py's link until it matches.
-  - **Switching build.py to LINK 7.0 (fin, 2026-11-24, #3736): the plan.** The default stays GNU ld until the
-    maintainer switches it.
+    real objects, postlink.py's passes, both exes held to their sha256). It's build.py's link since the switch below.
+  - **Switching build.py to LINK 7.0 (fin, 2026-11-24, #3736): the plan. Done (lsw):** `LINK7_BY_DEFAULT = True`,
+    by the user's decision (2026-11-27/28) that the final build is the sources and the original's tools only, LINK 7.0
+    linking cl 13's, VC6's and ML 7's objects and the original libraries, with no order emulation.
     1. *Before:* `link7.py --matching` has to print `matches`. Left: the function order (#3750), `ScaleAllForced`
        (#2781) and `rwD3D9RasterGetTopRaster` (#2892), LIBCMT's 2 bytes at 8370ce. event.cpp's `.bss` comes from
        source since event.cpp is the unit that makes the precompiled header (`/Yc`, maintainer 2026-11-24, yc;
@@ -93,7 +94,7 @@ generated linker script, and several post-link passes. The goal is a build that 
        `link7.link()` instead of ld and runs postlink.py's passes on LINK's exe and map (with build/src for the
        SecuROM pass's objects), for both exes, as `link7.py --matching` does, and compares them with their sha256.
        Switching is making it the default: `LINK7_BY_DEFAULT = True` in build.py (sw), which ide.py follows;
-       `--ld` links with ld then.
+       `--ld` links with ld then. **Done (lsw).**
     4. ~~*The tools that read ld's map*~~ (sw): `build.py --link7` writes build/obj/gta_sa.map itself, the
        script's layout as ld's map has it (`link7.write_layout`, from the script and its objects), so try-func.py,
        check-relocation.py, bss-order.py, data-coverage.py, link7.py and ide.py read the same file after either
@@ -101,16 +102,18 @@ generated linker script, and several post-link passes. The goal is a build that 
        ld's 17 own names (`__image_base__` ...) and its 10 empty `COMMON` rows; the tools' outputs are the same.
     5. ~~*NonMatching*~~ (sw): `build.py --nonmatching --link7` is `link7.py --nonmatching`'s link
        (build/link7/gta_sa_nonmatching.exe), its object order from the matching build's layout map, which the
-       non-matching link doesn't overwrite, so a matching build (of either link) comes first. At the switch,
-       `link7.py --nonmatching --check` needs ld's non-matching exe (`build.py --nonmatching --ld`), or goes.
+       non-matching link doesn't overwrite, so a matching build (of either link) comes first. Since the switch,
+       `link7.py --nonmatching --check` runs after `build.py --nonmatching --ld --link-only`, ld's non-matching exe,
+       which it compares with (lsw).
     6. *Linux and wine, Windows:* LINK.EXE runs as cl and LIB do (`vc7.run`): under wine on Linux, natively on
        Windows. Nothing new is needed; MSYS2's binutils on Windows aren't once the non-matching link is LINK's too
        (docs/decompiling.md's "On Windows, without devenv", ide.py's `LINKER` check).
     7. *CI:* the runners' deps zip (package-deps.py) has deps/vc7/BIN (LINK.EXE, MSPDB70.DLL, MSOBJ10.DLL),
        deps/vc7/LIB, the Platform SDK's and DirectX 9's libraries, the QuickTime SDK and the WMF SDK, which is all
        link7.py links with. verify.yml's and report.yml's steps don't change (`build.py`, `try-func.py --all`,
-       `build.py --nonmatching --link-only`). Until the switch, report.yml runs `build.py --nonmatching --link7`
-       and `build.py --link-only --link7` on main after the report, allowed to fail (sw); they go at the switch.
+       `build.py --nonmatching --link-only`), which are LINK's since the switch. report.yml's `build.py
+       --nonmatching --link7` and `build.py --link-only --link7`, run after the report and allowed to fail until the
+       switch (sw), went with it (lsw).
        nix/ci-shell.nix keeps binutils: check-relocation.py's moved link, securom.py's and make-patch.py's trial
        links are ld's still (they link through build.py's `link_with_ld`, which `LINK7` doesn't change).
     8. *IDE projects:* the NMake projects run build.py through ide.py, so they follow its default: with
@@ -120,7 +123,7 @@ generated linker script, and several post-link passes. The goal is a build that 
        build's tools already. **Ready (ide2, 2026-11-25):** that link is ide/vs2002's MatchingLink7 configuration
        now, and gen-ide.py reads `LINK7_BY_DEFAULT`: with it True, it writes MatchingLink7 as Matching and drops
        build.py's Matching from the solution, so the switch is the constant and `gen-ide.py` run again in its pull
-       request (Phase 3).
+       request (Phase 3). **Done (lsw):** ide/vs2002's Matching is that native link.
   - The non-matching configuration links with LINK: `tools/link7.py --nonmatching` (plain object order, nothing
     placed, no SecuROM pass, no unresolved names), and `--check` compares it with ld's non-matching exe (#3749): every
     input section the same but for pointers that moved, which is a check before each pull request (#3757).
@@ -155,14 +158,14 @@ Anyone should be able to build a matching executable from their IDE (decided 202
   VS.NET 2002:** `ide/vs2002/gtasa.sln` (formats 7.00) with `game` (a static library VS.NET 2002's cl 13 compiles
   with build.py's flags and precompiled header), `renderware` (VC6 from `deps/` as a custom build step per file) and
   `gtasa`, a Makefile project whose NonMatching links their objects with LINK 7.0 by `link7.py --nonmatching
-  --compiled`. Its **Matching is temporary**: it runs the matching build (`build.py`, GNU ld) until LINK 7.0 links
-  the matching exe (#3736), when it becomes the game's and RenderWare's Matching compiles and a native link.
+  --compiled`. Its Matching ran the matching build (`build.py`, GNU ld) until the switch to LINK 7.0 (#3736); since
+  then it's the game's and RenderWare's Matching compiles and a native link.
   **The native matching build written (2026-11-25, ide2, #3739; [ide/README.md](ide/README.md#vsnet-2002-vs2002-3739)),
   not yet tried in VS.NET 2002:** the MatchingLink7 configuration compiles game and renderware without `NONMATCHING`
   and has gtasa (a Utility project) link their objects with LINK 7.0 exactly as `link7.py --matching` links build.py's
   (`link7.py --matching --compiled DIR --only-link`, its custom build step), then postlink.py's passes and the two
   sha256 checks (`--only-passes`, its post-build step). Played under wine, it gives `link7.py --matching`'s two exes
-  byte for byte. It's the solution's Matching once `LINK7_BY_DEFAULT` is True (gen-ide.py reads it). The link stays
+  byte for byte. It's the solution's Matching since `LINK7_BY_DEFAULT` is True (gen-ide.py reads it). The link stays
   link7.py's and not a `VCLinkerTool`: VS.NET 2002 passes LINK a response file of its own, LINK 7.0 reads no response
   file named in another, and LINK's inputs (asm/'s objects and the weak externals among cl's, in the original's
   order) change as functions match, so the project file can't list them.
