@@ -7,8 +7,11 @@
 // condition); a switch lookup table's holes hold its first case's value (KillPedWithCar's hit zones list case 5 first).
 // In ComputeCrapRoute, the DWARF gives crapRouteMag 2.0f and crapRouteHalfMag 1.0f; where the original uses them is
 // unconfirmed (the code only has the random ranges' 1.0f and a literal 0.35f).
-#include "TaskAnims.h"
+// TaskCollisionResponse.h ahead of TaskAnims.h, as Android's :10-11 have them: the original's copies start with
+// WillKillPed (652ed0) ahead of TaskAnims.h's HitFromBehind and HitWall (652ee0-653030), and those two classes'
+// ??_G/destructors (655db0-655e00) come after TaskCollisionResponse.h's whole Clone run (6557a0-655d40)
 #include "TaskCollisionResponse.h"
+#include "TaskAnims.h"
 #include "TaskBasic.h"
 #include "TaskGoTo.h"
 #include "TaskJumpFall.h"
