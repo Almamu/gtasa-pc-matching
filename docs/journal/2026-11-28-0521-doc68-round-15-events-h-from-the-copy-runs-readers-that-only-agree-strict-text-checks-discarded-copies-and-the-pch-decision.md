@@ -22,6 +22,9 @@ figure (cpo2's seq2, another scale) for theirs.
 Also: #4296 (adt, the EAX 4.0 GUIDs), open in doc67's table, merged at 02:25Z as 956b2e3ab, with sdki's
 [EAX entry](2026-11-28-0215-sdki-the-eax-guids-from-the-eax-4-sdks-eax-h.md) for the SDK's `eax.h`.
 
+After the counts: #4307 (the maintainer's, 05:18Z, 53e5f2cc6) puts Creative's EAX Unified `eax.lib` in place of
+config/imports/eax.def, from a new `deps/eax-unified`. That's the deps file's case again (below).
+
 No-PR passes: aud121, aud122 and aud123, the strict audits above. zsrv's own `inc3` stood down before any work,
 because the maintainer's `inc3` had claimed the same cause (#3751
 [7231408413](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7231408413)). It posted nothing
@@ -153,4 +156,6 @@ This agrees with pcc's census (#4010 [7217597626](https://github.com/Almamu/gtas
 - The precompiled copies are the units' own IL (pch7). pcho names AnimManager.cpp (15 now), IplStore (19) and
   pathfind (7) as the first places to look. streaming.obj (40) is the biggest object left.
 - Any PR that changes TaskPolice.cpp's symbol stream must run cwprobe: its room is -0..+32.
+- zsrv's machine: fetch `deps/eax-unified` (#4307) into the main checkout, add it to `new-worktree`'s list and link it
+  into the live worktrees, or no checkout of main after 53e5f2cc6 links.
 - The maintainer's answers above, q6 first.

@@ -41,3 +41,8 @@ So the gap had three places:
 
 A build that breaks on a missing header or `.lib` from `deps/` right after a merge is the machine's, not the code's.
 Look at `deps/` first. build.py still ends `matches` on main 05fc11ddc with both SDKs linked (doc68, 23343eaae1b8ec10).
+
+**It came again while this was written.** #4307 (the maintainer's, merged 05:18Z as 53e5f2cc6) adds a third folder,
+`deps/eax-unified`. Both links now take its `lib/eax.lib` (tools/build.py's `EAX_LIBRARY`), and fetch-deps.sh has a
+line for it. At 05:23Z the main checkout had no `deps/eax-unified` and `new-worktree`'s list didn't name it, so the
+three steps above apply to it too.
