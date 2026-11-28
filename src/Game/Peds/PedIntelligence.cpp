@@ -1,9 +1,9 @@
 // The original's copies give this include order (PedIntelligence.obj): TaskTimer.h's (5fe8c0-5fe920), 2DEffect.h's
 // (5fe930/60), the precompiled CVector2D operator- that Ped.h's inlines are the first to use (5fe9a0), PedType.h's
-// (Ped.h's, 5fe9c0), EventHandler.h's (5fe9e0/f0), Task.h's GetParent (TaskBasic.h's, 5fea00) and TaskSecondary.h's
-// GetControlType (5fea10), and only then PedIntelligence.h's bodies (5fea30 on). TaskGoTo.h's GetMoveState (5fea20)
-// comes ahead of them too, but TaskGoTo.h stays below: CPedStuckChecker's constructor (5ff980) is still in
-// PedIntelligence.h (see there), and with both moved every copy from it to Events.h's last one comes out 16 bytes late.
+// (Ped.h's, 5fe9c0), EventHandler.h's (5fe9e0/f0), Task.h's GetParent (TaskBasic.h's, 5fea00), TaskSecondary.h's
+// GetControlType (5fea10) and TaskGoTo.h's GetMoveState (5fea20), and only then PedIntelligence.h's bodies (5fea30 on).
+// TaskGoTo.h comes right after TaskSecondary.h since CPedStuckChecker's constructor (5ff980) is defined in this file
+// (#4335): with the constructor still in PedIntelligence.h, the line couldn't move up without moving the later copies.
 #include "../Task/TaskTimer.h"
 #include "../Renderer/2DEffect.h"
 #include "Ped.h"
