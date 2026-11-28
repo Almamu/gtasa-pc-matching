@@ -457,10 +457,11 @@ extern CVector DWCineyCamLastFwd;
 extern float DWCineyCamLastFov;
 extern float DWCineyCamLastNearClip;
 
-// the original's class (its DWARF's Camera.cpp:17533, Android's 13269), here ahead of its first member's definition in
-// the original's emission order (#3774). Android declares no extern gHCM, and nothing reads gHCM above its definition
-// (the DWARF's 17637), so it gets its number there (pay12). Process_DW_HeliChaseCam (51a740) reloads `this` and curTime
-// after its search in the original's order only while gHCM's number is in its window against gHandShaker's.
+// gHCM's class, CHeliCamSettings, is defined further down at the DWARF's place (cam2; it was here, ahead of its first
+// member's definition in the original's emission order, #3774). Android declares no extern gHCM, and nothing reads
+// gHCM above its definition (the DWARF's 17637), so it gets its number there (pay12). Process_DW_HeliChaseCam
+// (51a740) reloads `this` and curTime after its search in the original's order only while gHCM's number is in its
+// window against gHandShaker's.
 // That window is gHCM's number mod 64 at 7-19, between two of the function's constants, while Process_DW_BirdyCam
 // (51b850) wants persistantLampPostPosBirdy's no lower than gHandShaker's. WeaponInfo.h's IsThrowWeapon body moves
 // every key here by +2; the DWARF's declarations (the three 2-player constants above, next to CAM_2PLAYER_COLSWING_*
@@ -508,51 +509,6 @@ extern float DWCineyCamLastNearClip;
 // two give gHCM 11, persistantLampPostPosBirdy 36 and "BUSTED" 42, with TheCamera 54, TheText 52 and gHandShaker 30
 // (51a740 wants gHCM at 0-2 or 7-19, 51b850 persistantLampPostPosBirdy at 30-62), for room -4..+8 (518500 -31..+10,
 // 51a740 -4..+8, 51b120 -9..+32, 51b850 -10..+26) on #4179's headers
-// the DW heli chase camera's settings (gHCM); 0x9c bytes, as gHCM's vector constructor (84d770) has it
-class CHeliCamSettings
-{
-public:
-    CVector heliMoveTo;  // 0x00
-    CVector heliMoveFrom;  // 0x0c
-    float heliSpeed;  // 0x18
-    float behindStart;  // 0x1c
-    float heliHeight;  // 0x20
-    float heliOutSideOfVehicle;  // 0x24
-    float zoomInTime;  // 0x28
-    float zoomFOVStart;  // 0x2c
-    float zoomFOVEnd;  // 0x30
-    float heliSpeedLookInFrontMul;  // 0x34
-    float heliRollScale;  // 0x38
-    float heliClip;  // 0x3c
-    bool gbLockDest;  // 0x40
-    int32 gLockDestTimeOut;  // 0x44
-    int32 gLockDestHeliTimeoutDefault;  // 0x48
-    CVector gLockedDest;  // 0x4c
-    int32 numAttemptsToFindAValidOne;  // 0x58
-    bool gbHeliCollided;  // 0x5c
-    int32 gDefaultFramesOutOfSightBeforeWeLoseTheCar;  // 0x60
-    int32 gFramesBeenOutOfSight;  // 0x64
-    float gHeliDistFOVZoomMore;  // 0x68
-    float gHeliDistFOVZoomMoreMax;  // 0x6c
-    float gLessFOV;  // 0x70
-    float gLenToCarToPushCameraOut;  // 0x74
-    float gRadiusOfSphereAroundHeli;  // 0x78
-    float gZoomOutFOV;  // 0x7c
-    bool gbWeLostTheCar;  // 0x80
-    bool gbNoZoom;  // 0x81
-    float gFOVZoomBackOutFrom;  // 0x84
-    bool gZoomBackOut;  // 0x88
-    int32 gZoomBackOutTimeStart;  // 0x8c
-    int32 gZoomBackOutTimeEnd;  // 0x90
-    float timeToZoomOut;  // 0x94
-    int32 gZoomBackOutSpeed;  // 0x98
-    CHeliCamSettings() { SetDefault(); }
-    ~CHeliCamSettings() {}
-    void SetDefault();
-    void Reset();
-    void RandomiseABit();
-};
-
 // PC flips dirMove2 and dirMove3 with a multiply by -1, works t out with an integer divisor and passes a near clip of 5
 // to Finalise_DW_CineyCams
 
@@ -7354,6 +7310,56 @@ void CCam::Finalise_DW_CineyCams(CVector *pSrc, CVector *pDst, float roll, float
     TempRight.Normalise();
     Up = CrossProduct(TempRight, Front);
 }
+
+// the DW heli chase camera's settings (gHCM); 0x9c bytes, as gHCM's vector constructor (84d770) has it. At the
+// DWARF's place (Camera.cpp:17533, after Finalise_DW_CineyCams 17464, ahead of RandomiseABit 17582; Android's 13269):
+// its in-class destructor's copy comes out here in the first pass (50e080, ahead of RandomiseABit 50e090), and its
+// constructor, which calls SetDefault below, waits for the second pass's end, ahead of IsTimeToExitThisDWCineyCamMode
+// (5173f0). Its symbols now come after "BUSTED" (-52 there, 44 -> 56 mod 64; gHCM and persistantLampPostPosBirdy keep
+// their numbers), which every count-fragile function of this file takes (#3750, cam2)
+class CHeliCamSettings
+{
+public:
+    CVector heliMoveTo;  // 0x00
+    CVector heliMoveFrom;  // 0x0c
+    float heliSpeed;  // 0x18
+    float behindStart;  // 0x1c
+    float heliHeight;  // 0x20
+    float heliOutSideOfVehicle;  // 0x24
+    float zoomInTime;  // 0x28
+    float zoomFOVStart;  // 0x2c
+    float zoomFOVEnd;  // 0x30
+    float heliSpeedLookInFrontMul;  // 0x34
+    float heliRollScale;  // 0x38
+    float heliClip;  // 0x3c
+    bool gbLockDest;  // 0x40
+    int32 gLockDestTimeOut;  // 0x44
+    int32 gLockDestHeliTimeoutDefault;  // 0x48
+    CVector gLockedDest;  // 0x4c
+    int32 numAttemptsToFindAValidOne;  // 0x58
+    bool gbHeliCollided;  // 0x5c
+    int32 gDefaultFramesOutOfSightBeforeWeLoseTheCar;  // 0x60
+    int32 gFramesBeenOutOfSight;  // 0x64
+    float gHeliDistFOVZoomMore;  // 0x68
+    float gHeliDistFOVZoomMoreMax;  // 0x6c
+    float gLessFOV;  // 0x70
+    float gLenToCarToPushCameraOut;  // 0x74
+    float gRadiusOfSphereAroundHeli;  // 0x78
+    float gZoomOutFOV;  // 0x7c
+    bool gbWeLostTheCar;  // 0x80
+    bool gbNoZoom;  // 0x81
+    float gFOVZoomBackOutFrom;  // 0x84
+    bool gZoomBackOut;  // 0x88
+    int32 gZoomBackOutTimeStart;  // 0x8c
+    int32 gZoomBackOutTimeEnd;  // 0x90
+    float timeToZoomOut;  // 0x94
+    int32 gZoomBackOutSpeed;  // 0x98
+    CHeliCamSettings() { SetDefault(); }
+    ~CHeliCamSettings() {}
+    void SetDefault();
+    void Reset();
+    void RandomiseABit();
+};
 
 void CHeliCamSettings::RandomiseABit()
 {
