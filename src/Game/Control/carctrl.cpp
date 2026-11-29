@@ -1,11 +1,17 @@
-// player.h first keeps FindPlayerCoors's symbol number where GetAIHeliToAttackPlayer needs it (#1328). Android's include
-// list is sorted by path, so its order isn't evidence
-#include "../Core/player.h"
-// ColModel.h right after it: the original's layout places it there, as its carctrl.obj has CBoundingBox's GetBoundBoxMin
-// and GetBoundBoxMax copies (420890, 4208a0) after matrix.h's CMatrix::GetUp (420880) and ahead of pathfind.h's run
-// (4208c0-420ac0). The original has them ahead of player.h's CPlayerInfo::GetLastTargetVehicle too (4208b0), but
-// player.h has to stay first (above)
+// The original's layout places these first: its carctrl.obj opens with math.h's asinf, atanf and atan2f copies
+// (4207a0-4207c0), then Debug.h's CDebug::DebugLog (4207d0), then Maths.h's, Vector.h's and Vector2D.h's (4207e0-420860),
+// matrix.h's CMatrix::GetUp (420880), ColModel.h's CBoundingBox::GetBoundBoxMin and GetBoundBoxMax (420890, 4208a0) and
+// player.h's CPlayerInfo::GetLastTargetVehicle (4208b0), ahead of pathfind.h's run (4208c0-420ac0). Each header has to
+// come in ahead of the next: Debug.h alone first puts DebugLog ahead of math.h's copies, and matrix.h brings Vector.h but
+// not Vector2D.h, whose copies would then come after GetUp. player.h was first for FindPlayerCoors's symbol number
+// (#1328); with these ahead of it GetAIHeliToAttackPlayer keeps its bytes. Android's include list is sorted by path, so
+// its order isn't evidence
+#include <math.h>
+#include "../Core/Debug.h"
+#include "../Maths/Vector2D.h"
+#include "../Maths/matrix.h"
 #include "../Collision/ColModel.h"
+#include "../Core/player.h"
 #include "../Core/Pools.h"
 #include "carctrl.h"
 #include "carai.h"
@@ -33,11 +39,16 @@
 #include "../Core/zones.h"
 #include "../Core/Fire.h"
 #include "../Core/Accident.h"
-#include "../Core/Debug.h"
 #include "../Core/Game.h"
 #include "../Core/ModelIndices.h"
 #include "../Core/Sector.h"
 #include "../Core/Wanted.h"
+// Vehicle.h, then TaskTimer.h, ahead of Events.h: the original's layout places them there, as its carctrl.obj has
+// CVehicle's SetIsHandbrakeOn to SetBrakePedal copies (420dc0-420e00), then CTaskTimer's Set and IsOutOfTime (420e10,
+// 420e30), then Events.h's run (420e60-420fd0). Events.h brings Vehicle.h in, so TaskTimer.h alone lands ahead of
+// CVehicle's copies
+#include "../Vehicles/Vehicle.h"
+#include "../Task/TaskTimer.h"
 #include "../Event/Events.h"
 #include "../Core/World.h"
 #include "../Maths/Maths.h"
@@ -79,7 +90,6 @@
 #include "../Vehicles/Planes.h"
 #include "../Vehicles/QuadBike.h"
 #include "../Vehicles/Trailer.h"
-#include "../Vehicles/Vehicle.h"
 #include "../Vehicles/cargen.h"
 #include "../Vehicles/cranes.h"
 #include "../Vehicles/train.h"
