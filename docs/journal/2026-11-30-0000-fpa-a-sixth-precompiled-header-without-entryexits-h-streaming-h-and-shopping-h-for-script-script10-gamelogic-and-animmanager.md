@@ -50,20 +50,20 @@ AEPedWeaponAudioEntity.h alone lands in that window (ForceCinemaCam 0x5063, Enab
 brings no copy into script.obj. It's an IL-only line, so **FAKEMATCH #4414**. The window is narrow (0x165 bytes at the
 top), so a change to the tlate list ahead of Timer.h moves it.
 
-**Measured** on main 1c270120e, against this branch:
+**Measured** on main 1c270120e, and again after merging main 15d9cba16 (with #4409 and #4410) into the branch:
 
-| | main | this |
-|-|-|-|
-| build | matches | matches |
-| copies out of order (seq2) | 142 in 42 objects | **129** in 41 |
-| own functions out of place | 0 | 0 |
-| LINK 7 image, bytes differ (compact / patched) | 12,494 / 11,063 | **10,416 / 9,429** |
-| `.bss` (bssdump) | | 0 of 473 objects differ |
+| | main 1c270120e | branch on it | main 15d9cba16 | branch merged |
+|-|-|-|-|-|
+| build | matches | matches | matches | matches |
+| copies out of order (seq2) | 142 in 42 objects | 129 in 41 | 139 in 41 | **126** in 40 |
+| own functions out of place | 0 | 0 | 0 | 0 |
+| LINK 7 image, bytes differ (compact / patched) | 12,494 / 11,063 | 10,416 / 9,429 | 11,912 / 10,481 | **9,840 / 8,853** |
+| `.bss` (bssdump) | | 0 of 473 differ | | 0 of 473 differ |
 
 By object: script 8 → 4 (the 4 left are the two stubs, nullsub_236 and nullsub_238), script10 6 → 2
 (CustomCarPlatingAvailable and CQuaternion(float ×4)), gamelogic 1 → 0, AnimManager 9 → 5. `count-windows.py --shifts
--2:2`: every fragile function matches at 0, with the same rooms as main (4e6f60 -2..+0, 52fe10 -0..+2, 5f8180
--2..+1); none of the four units has one.
+-2:2` on the merged tree: every fragile function matches at 0, with main's rooms (4e6f60 -2..+0, 52fe10 -1..+2,
+5f8180 -2..+1, the rest -2..+2); none of the four units has one. All gates pass on the merged tree.
 
 **Kit:** cpo9's (seq2, imgattr2, cen, mkbyobj, bssdump) and pchc's gatherall.py, which reads a unit's `ex` and `.pch`
 offsets in about 13 seconds without a build: that's how the AEPedWeaponAudioEntity.h line was chosen. Backed up to
