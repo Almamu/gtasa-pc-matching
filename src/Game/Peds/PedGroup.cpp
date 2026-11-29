@@ -12,10 +12,10 @@
 // (docs/symptoms/2026-11-17-0148). Ours names Android's MI_GANG_DRINK and MI_GANG_SMOKE otherwise: the two externs
 // below stand in. VehicleModelInfo.h right after Events.h, where Vehicle.h brought it in before it stopped including
 // it (the original's copy order, cpo3): that keeps every symbol number the constructor's window depends on.
-// PedAttractor.h between TaskAttack.h and Events.h, where the original's layout places it: CPedTaskPair() (5f6150) is
-// PedGroup.obj's first copy, ahead of Events.h's (5f6170-5f6410). TaskAttack.h has no copies here; with PedAttractor.h
-// ahead of it, AllocateDefaultTasks (5f8180) and GetClosestGroupPed come out before their places (res2, #3750)
-#include "../Task/TaskAttack.h"
+// PedAttractor.h ahead of Events.h, where the original's layout places it: CPedTaskPair() (5f6150) is PedGroup.obj's
+// first copy, ahead of Events.h's (5f6170-5f6410). TaskAttack.h is first only for its IL (it has no copies here, and
+// nothing names the header): Placeable.h ahead of <vector> keeps 5f8180 and GetClosestGroupPed late, as in the original
+#include "../Task/TaskAttack.h" // FAKEMATCH (#4392)
 #include "PedAttractor.h"
 #include "../Event/Events.h"
 #include "PedIntelligence.h"

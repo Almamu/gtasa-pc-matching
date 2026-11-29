@@ -259,6 +259,9 @@ MATHS_PCH_UNITS = [
     "src/Game/Buildings/IplStore.cpp",
     # EMPTY_PCH_UNITS' (4 to 3 under it): 3 to 2, CPlaceable::GetMatrix
     "src/Game/Collision/Collision.cpp",
+    # precompiled.h's (2 to 2 under it, 1 under the empty header or none, with ReturnFloat after TimeCycle.h): 2 to 0,
+    # CClock::GetGameClockSeconds and GetMinutesSinceMidnight after ReturnFloat (wpi, #3751)
+    "src/Game/Core/TimeCycle.cpp",
 ]
 # the units compiled with /FI and /Yu of TLATE_PCH_HEADER, a fourth precompiled header that holds precompiled.h's
 # headers with Timer.h after tag.h, made and used as EMPTY_PCH_HEADER is (user, 2026-11-29, #3751: standing approval for
