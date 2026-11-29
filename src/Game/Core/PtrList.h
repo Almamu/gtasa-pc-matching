@@ -76,13 +76,8 @@ public:
     void Flush();
     CPtrNodeSingleLink *GetHeadPtr() { return (CPtrNodeSingleLink *)m_pHead; }
     void SetHeadPtr(CPtrNodeSingleLink *);
-    CPtrNodeSingleLink *Add(void *pPtr)
-    {
-        CPtrNodeSingleLink *pNode = new CPtrNodeSingleLink(pPtr);
-        pNode->Add(*this);
-        return pNode;
-    }
-    void Remove(void *pPtr);  // defined after the class, ahead of the nodes' functions
+    CPtrNodeSingleLink *Add(void *pPtr);
+    void Remove(void *pPtr);  // these two are defined after the lists, ahead of the nodes' functions
 };
 
 class CPtrListDoubleLink : public CPtrList
@@ -93,19 +88,23 @@ public:
     void Flush();
     CPtrNodeDoubleLink *GetHeadPtr() { return (CPtrNodeDoubleLink *)m_pHead; }
     void SetHeadPtr(CPtrNodeDoubleLink *);
-    CPtrNodeDoubleLink *Add(void *pPtr)
-    {
-        CPtrNodeDoubleLink *pNode = new CPtrNodeDoubleLink(pPtr);
-        pNode->Add(*this);
-        return pNode;
-    }
-    void Remove(void *pPtr);  // defined after the class, ahead of the nodes' functions
+    CPtrNodeDoubleLink *Add(void *pPtr);
+    void Remove(void *pPtr);  // these two are defined after the lists, ahead of the nodes' functions
 };
 
-// The lists' Remove come before the nodes' functions, as libGTASA's DWARF has them (PtrList.h:134 and 183, the nodes'
-// 218-279). They call the node's Remove before its body, so cl 13 compiles them, and every caller, at the end of the
-// unit, as the original does (#3750).
-// Both lists' copies record pNode at the body's top level (pNode then pPrev, PtrList.h:136-137 and 185), a loop at
+// The lists' Add and Remove come after both classes and before the nodes' functions, each list's Add next to its Remove,
+// as libGTASA's rows have them (both ABIs: PtrList.h:126 for CPtrListSingleLink::Add, 141-151 its Remove, 175
+// CPtrListDoubleLink::Add, 189-199 its Remove, the nodes' 220-293; the declarations are 97/98 and 115/116). They call
+// the node's functions before their bodies, so cl 13 compiles them, and every caller, at the end of the unit, as the
+// original does (#3750), and the lists' copies come out in this order (Entity.obj: 5335e0, 533610, 533670, 5336b0).
+inline CPtrNodeSingleLink *CPtrListSingleLink::Add(void *pPtr)
+{
+    CPtrNodeSingleLink *pNode = new CPtrNodeSingleLink(pPtr);
+    pNode->Add(*this);
+    return pNode;
+}
+
+// Both lists' Remove record pNode at the body's top level (pNode then pPrev, PtrList.h:136-137 and 185), a loop at
 // 189 and an inlined GetPtr (CEntity::Remove, CEntity::DeleteRwObject)
 inline void CPtrListSingleLink::Remove(void *pPtr)
 {
@@ -123,6 +122,13 @@ inline void CPtrListSingleLink::Remove(void *pPtr)
         pPrev = pNode;
         pNode = (CPtrNodeSingleLink *)pNode->m_pNext;
     }
+}
+
+inline CPtrNodeDoubleLink *CPtrListDoubleLink::Add(void *pPtr)
+{
+    CPtrNodeDoubleLink *pNode = new CPtrNodeDoubleLink(pPtr);
+    pNode->Add(*this);
+    return pNode;
 }
 
 inline void CPtrListDoubleLink::Remove(void *pPtr)
