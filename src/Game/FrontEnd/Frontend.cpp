@@ -102,6 +102,61 @@ char *FrontEndFilenames[SPRITEI_MAX_NUM][2] = {
 };
 
 
+// Android's place, ahead of Initialise. It calls SetDefaultPreferences, defined further down, so cl holds it, and it
+// comes out after SmallMessageScreen and the held copies of CMousePointerStateHelper() and GETTIMEINMILLISECONDS,
+// ahead of Initialise, as the original has it (574350) (#3751 fea)
+CMenuManager::CMenuManager()
+{
+    CurrentPadInUse = 0;
+    m_field1ade = false;
+    m_DeleteAllNextDefine = false;
+    m_DeleteAllBoundControls = false;
+    m_PrefsSubSystem = 0;
+    SetDefaultPreferences(SCR_DISPLAY_ADVANCED);
+    SetDefaultPreferences(SCR_CONTROLLER_CONFIG_PC);
+    m_fieldec = NULL;
+    pControlEdit = NULL;
+    m_field1ae8 = false;
+    OS_Language = 9;
+    m_PrefsLastUserTrackID = 0;
+    m_ControlMethod = 0;
+    CCamera::m_bUseMouse3rdPerson = true;
+    ListSelection = 0;
+    m_MainMenu = true;
+    MousePosX = WinMousePosX;
+    MousePosY = WinMousePosY;
+    oldMousePosX = 0;
+    oldMousePosY = 0;
+    DisplayTheMouse = false;
+    MouseInBounds = NO_SELECTION;
+    m_field2c = 0;
+    bPauseWhenInWidescreen = false;
+    SetDefaultPreferences(SCR_AUDIO);
+    SetDefaultPreferences(SCR_DISPLAY);
+    m_PrefsRadioStation = CAEAudioUtility::GetRandomNumberInRange(RS_CLASSIC_HIP_HOP, RS_OFF);
+    m_field5a = false;
+    m_field5b = false;
+    bFrontEnd_ReloadObrTxtGxt = false;
+    m_PrefsLanguage = LANGUAGE_ENGLISH;
+    m_PrefsKeyboardLanguage = LANGUAGE_ENGLISH;
+    m_previousLanguage = LANGUAGE_ENGLISH;
+    m_SystemLanguage = LANGUAGE_ENGLISH;
+    m_DisplayControllerOnFoot = false;
+    m_field32 = false;
+    m_field33 = false;
+    m_field5c = false;
+    m_field5f = false;
+    WantsToLoad = false;
+    m_fieldf4 = false;
+    m_field4 = 150.0f;
+    m_field0 = true;
+    m_KeyPressedCode = -1;
+    m_PrefsUseVibration = true;
+    NEW_MAP_SCALE = 300.0f;
+    MAP_OFFSET_X = 320.0f;
+    MAP_OFFSET_Y = 224.0f;
+}
+
 void CMenuManager::Initialise()
 {
     CurrentPadInUse = 0;
@@ -3152,8 +3207,6 @@ void CMenuManager::SetDefaultPreferences(int8 ScreenToDefault)
         break;
     case SCR_CONTROLLER_CONFIG_PC:
         m_ControlMethod = 0;
-        // Init's copy (572d90) is Pad.h's, but no source says where it was called
-        MousePointerStateHelper.Init(); // FAKEMATCH (#4262)
         MousePointerStateHelper.SetUpAndDownInverted(false);
         CVehicle::m_bEnableMouseSteering = false;
         CCamera::m_fMouseAccelHorzntl = 0.0025f;
@@ -3375,56 +3428,4 @@ void CMenuManager::SmallMessageScreen(const char *pMsg)
             AsciiToGxtChar(TheText.GetLoadedCDErrorText(), pMessageString);
     }
     CFont::PrintString(StretchX(320.0f), y_position, pMessageString);
-}
-
-CMenuManager::CMenuManager()
-{
-    CurrentPadInUse = 0;
-    m_field1ade = false;
-    m_DeleteAllNextDefine = false;
-    m_DeleteAllBoundControls = false;
-    m_PrefsSubSystem = 0;
-    SetDefaultPreferences(SCR_DISPLAY_ADVANCED);
-    SetDefaultPreferences(SCR_CONTROLLER_CONFIG_PC);
-    m_fieldec = NULL;
-    pControlEdit = NULL;
-    m_field1ae8 = false;
-    OS_Language = 9;
-    m_PrefsLastUserTrackID = 0;
-    m_ControlMethod = 0;
-    CCamera::m_bUseMouse3rdPerson = true;
-    ListSelection = 0;
-    m_MainMenu = true;
-    MousePosX = WinMousePosX;
-    MousePosY = WinMousePosY;
-    oldMousePosX = 0;
-    oldMousePosY = 0;
-    DisplayTheMouse = false;
-    MouseInBounds = NO_SELECTION;
-    m_field2c = 0;
-    bPauseWhenInWidescreen = false;
-    SetDefaultPreferences(SCR_AUDIO);
-    SetDefaultPreferences(SCR_DISPLAY);
-    m_PrefsRadioStation = CAEAudioUtility::GetRandomNumberInRange(RS_CLASSIC_HIP_HOP, RS_OFF);
-    m_field5a = false;
-    m_field5b = false;
-    bFrontEnd_ReloadObrTxtGxt = false;
-    m_PrefsLanguage = LANGUAGE_ENGLISH;
-    m_PrefsKeyboardLanguage = LANGUAGE_ENGLISH;
-    m_previousLanguage = LANGUAGE_ENGLISH;
-    m_SystemLanguage = LANGUAGE_ENGLISH;
-    m_DisplayControllerOnFoot = false;
-    m_field32 = false;
-    m_field33 = false;
-    m_field5c = false;
-    m_field5f = false;
-    WantsToLoad = false;
-    m_fieldf4 = false;
-    m_field4 = 150.0f;
-    m_field0 = true;
-    m_KeyPressedCode = -1;
-    m_PrefsUseVibration = true;
-    NEW_MAP_SCALE = 300.0f;
-    MAP_OFFSET_X = 320.0f;
-    MAP_OFFSET_Y = 224.0f;
 }

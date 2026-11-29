@@ -3,17 +3,25 @@
 
 #include "../Core/dma.h"
 #include "../Renderer/color.h"
-#include "../Core/controllerconfig.h"
 #include "../Core/Timer.h"
-#include "../Renderer/sprite2d.h"
-#include <rwcore.h>
 
-class CRect;
-
+// ahead of controllerconfig.h, which brings in windows.h's IsEqualGUID, CControllerConfig's constructor and its `??_H`
+// (definition order fitted to the original's layout, untagged: maintainer's ruling 2026-11-28 12:43Z, #3750). The
+// original's copy (574340) comes out among Frontend.obj's held functions, after SmallMessageScreen, so in Frontend.cpp
+// its body sat below the precompiled CTimer::GetCurrentTimeInPauseMode (`.pch` 0xc02,
+// docs/symptoms/2026-11-25-1428-*). After controllerconfig.h it was at 0x1214, in place. Radar.cpp and
+// Frontend_PC.cpp, whose GETTIMEINMILLISECONDS callers the original has in place, read Pad.h first for that (FAKEMATCH
+// #4361; #3751 fea)
 inline UInt32 GETTIMEINMILLISECONDS()
 {
     return CTimer::GetCurrentTimeInPauseMode();
 }
+
+#include "../Core/controllerconfig.h"
+#include "../Renderer/sprite2d.h"
+#include <rwcore.h>
+
+class CRect;
 
 // m_PrefsLanguage: PC's languages, Android's first five
 enum LANGUAGE
