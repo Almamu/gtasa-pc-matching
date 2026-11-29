@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """Downloads what deps/ is made from into deps/<folder>/ (gitignored) and checks each file against its sha256.
 
-usage: fetch-deps.py [--no-compact]
+usage: fetch-deps.py
 
 The same on Windows, Linux and macOS: only Python's standard library, no curl or sha256sum. tools/fetch-deps.sh runs
 this. A file already there is checked and not fetched again; a download that's cut off goes on from where it stopped
 (<file>.part) the next time. tools/extract-deps.sh unpacks what it fetched (README.md, "Getting started").
 
---no-compact leaves out compact.rar, the compact exe (a game file): the build doesn't need it, only
-tools/check-relocation.py and a build's report of where it differs.
+No game file is fetched: the build doesn't need one (README.md, "Game files").
 """
 import hashlib
 import os
@@ -21,9 +20,6 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # (folder of deps/, file, url, sha256): each from its original publisher, or an archive of it, where one exists
 FILES = [
-    # the compact exe: password protected, tools/extract-deps.sh unpacks it
-    ("compact", "compact.rar", "https://public.sannybuilder.com/gtasa_exe_idb/compact.rar",
-     "576afc9d4b25a988490fc671e00def3575c6b358b2113b4e1420fe743c72a3fe"),
     ("vsnet2002", "en_vs.net_pro_full.exe", "https://archive.org/download/en_vs.net_pro_full/en_vs.net_pro_full.exe",
      "440949f3d152ee0375050c2961fc3c94786780b5aae7f6a861a5837e03bf2dac"),
     ("dx90bsdk", "dx90bsdk.exe", "https://archive.org/download/dx90bsdk/dx90bsdk.exe",
@@ -133,7 +129,7 @@ def fetch(folder, name, url, wanted):
 
 
 def main():
-    files = [f for f in FILES if not ("--no-compact" in sys.argv and f[0] == "compact")]
+    files = FILES
     failed = [f"deps/{folder}/{name}" for folder, name, url, wanted in files if not fetch(folder, name, url, wanted)]
     if failed:
         sys.exit(f"{len(failed)} of {len(files)} files not fetched: {', '.join(failed)}")

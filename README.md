@@ -61,18 +61,18 @@ gtasa-buildtools.zip).Hash` with `config\deps-zip.sha256` (case aside) and `Expa
 **(b) From the original downloads.** `tools/fetch-deps.py` downloads each piece from a public copy of its original
 release (about 2.5 GB, mostly VS.NET 2002's disc image from the Internet Archive) and checks each file's sha256;
 `tools/extract-deps.sh` then unpacks only what the build uses. Microsoft's, Apple's and vorbis.com's are copies of their
-releases (discs or downloads) kept by the Internet Archive or a mirror; RenderWare 3.6's SDK, Creative's EAX files and
-the compact exe have no publisher's download left, and come from the copies `tools/fetch-deps.py` names with each.
+releases (discs or downloads) kept by the Internet Archive or a mirror; RenderWare 3.6's SDK and Creative's EAX files have
+no publisher's download left, and come from the copies `tools/fetch-deps.py` names with each.
 
 ```sh
 python3 tools/fetch-deps.py       # or tools/fetch-deps.sh; py -3 tools\fetch-deps.py on Windows
 bash tools/extract-deps.sh        # bash: on Windows, from an MSYS2 shell (below)
 ```
 
-A download that's cut off goes on from where it stopped when you run it again. `--no-compact` leaves out the compact
-exe (`compact.rar`, a game file the build doesn't need: step 3). On Windows, `extract-deps.sh` runs from an MSYS2
+A download that's cut off goes on from where it stopped when you run it again. No game file is downloaded (step 3).
+On Windows, `extract-deps.sh` runs from an MSYS2
 shell with `pacman -S unzip mingw-w64-x86_64-7zip mingw-w64-x86_64-msitools` (its `7z.exe` copied as `7zz.exe`, with
-`7z.dll`), and `unar` only for `compact.rar`; it says what it can't find.
+`7z.dll`); it says what it can't find.
 
 **(c) Your own copies.** If you own these products, put their files where the table says (names as written: Linux is
 case-sensitive). The library files the build takes code from (LIBCMT, D3DX, `qtmlClient.lib` and the rest) are held to
@@ -103,7 +103,7 @@ The build reads no game file. These are for the tools that check or play it, and
 
 | File | What needs it |
 |---|---|
-| `deps/compact/gta_sa_compact.exe`, the compact exe (sha256 `23343eaae1b8ec10...`, [config/gta_sa.sha256](config/gta_sa.sha256)) | `tools/check-relocation.py`; with it, a build that doesn't match says where it differs. Way (b) fetches it as `compact.rar` (password `CVehicle`, unpacked by `extract-deps.sh`) |
+| `deps/compact/gta_sa_compact.exe`, the compact exe (sha256 `23343eaae1b8ec10...`, [config/gta_sa.sha256](config/gta_sa.sha256)) | `tools/check-relocation.py`; with it, a build that doesn't match says where it differs. Not needed to build, and not downloaded by any of the ways above |
 | `deps/game/`, an installed copy of the game (1.0) | `tools/playtest.py` and `tools/model-ids.py`; its `gta_sa.exe` for `tools/find-rewritten.py` |
 | `deps/steam/gta-sa.exe`, the Steam release | `tools/dual.py` ([docs/steam.md](docs/steam.md)) |
 
