@@ -11,7 +11,6 @@
 #include "onsctime.h"
 #include "record.h"
 #include "shopping.h"
-#include "stuntjump.h"
 #include "../Animation/AnimBlendAssociation.h"
 #include "script.h"
 #include "../Animation/RpAnimBlend.h"
@@ -46,6 +45,9 @@
 #include "../Objects/Object.h"
 #include "../Peds/copped.h"
 #include "../Renderer/Streaming.h"
+// stuntjump.h after Streaming.h: the original's copies have CBoundBox's constructor (470100) after
+// CStreaming::SetMissionDoesntRequireScript (4700e0) and ahead of TaskPlayer.h's CTaskSimpleSwim::SetTargetPos (470130)
+#include "stuntjump.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/birds.h"
 #include "../Renderer/specialfx.h"

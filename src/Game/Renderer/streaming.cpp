@@ -31,6 +31,18 @@ void nullsub_212()
 #include "../Peds/population.h"  // 406e80-406f50 CPopulation's
 #include "../Core/Entity.h"  // 406fa0-407020 CEntity's
 #include "../Control/script.h"  // 407060 CStreamedScripts::GetNumUsersOfStreamedScript
+// Streaming.h declares it (see there). Its body is the unit's own text, here: an (RV) form (was FAKEMATCH #4199;
+// maintainer's ruling 2026-11-27, #3403). Mobile can't tell where the body was: libGTASA (armv7 and arm64) and Android's
+// text have no RequestTxd at all, as mobile streams no txds. PC's bytes accept only a body streaming.cpp parses itself:
+// with Streaming.h precompiled, cl inlines a body in the class or after it into RequestModel (4087e0, 119 bytes off),
+// where the original calls the copy (407100), and streaming.cpp's .bss needs Streaming.h precompiled (pch2, #3258). A
+// plain definition without `inline` gives the same bytes (mbo, rtx). Its place is the original's layout: its copy
+// (407100) comes after script.h's (407060), ahead of RequestAnimations' (407120) and EmptyStreamingFunction1 (407140).
+// Here Streaming.h's precompiled CStreamingInfo copies and RequestAnimations' come out later, after ClumpModelInfo.h's,
+// so RequestTxd's copy is ahead of SetCdImage's (4070f0) but, as in the original, ahead of RequestAnimations'; after
+// the include lines it would come after RequestAnimations' and leave VehicleModelInfo.h's to cheat.h's copies
+// (4073a0-407410) 0x20 bytes short of the original's addresses
+inline void CStreaming::RequestTxd(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_TXD, flags); }
 // 407140: after Streaming.h's RequestAnimations copy (407120), ahead of zones.h's
 void EmptyStreamingFunction1() // real name unknown: an empty function nothing calls (was sub_407140)
 {
@@ -94,17 +106,6 @@ void EmptyStreamingFunction3() // real name unknown: an empty function nothing c
 #include "../Core/ModelIds.h"
 #include "../IOP/cdstream/CdStream.h"
 #include "../RwStuff/ClumpLoad.h"
-
-// Streaming.h declares it (see there). Its body is the unit's own text, here: an (RV) form (was FAKEMATCH #4199;
-// maintainer's ruling 2026-11-27, #3403). Mobile can't tell where the body was: libGTASA (armv7 and arm64) and Android's
-// text have no RequestTxd at all, as mobile streams no txds. PC's bytes accept only a body streaming.cpp parses itself:
-// with Streaming.h precompiled, cl inlines a body in the class or after it into RequestModel (4087e0, 119 bytes off),
-// where the original calls the copy (407100), and streaming.cpp's .bss needs Streaming.h precompiled (pch2, #3258). A
-// plain definition without `inline` gives the same bytes (mbo, rtx). Its place, after the include
-// lines, is the original's layout: its copy (407100) comes after Streaming.h's precompiled CStreamingInfo copies (SetCdImage
-// 4070f0), which come out here only once ClumpModelInfo.h's copies are past, so a body among the include lines comes out
-// ahead of them
-inline void CStreaming::RequestTxd(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_TXD, flags); }
 
 
 Int32 CurrentGangMemberToLoad;
