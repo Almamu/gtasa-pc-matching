@@ -6,6 +6,11 @@
 #include "../Collision/ColSphere.h"
 #include "../Collision/ColTriangle.h"
 #include "../Collision/Collision.h"
+// AtomicModelInfo.h after the Collision headers: the original's layout places CAtomicModelInfo's GetIsPlantFriendly and
+// SetIsPlantFriendly copies (5db260, 5db270) first, ahead of PC_PlantsMgr.h's (5db290-5db2e0). From here up to
+// ColModel.h the line gives that; above ColModel.h the static _IsLocTriVisible (5db4e0) goes after MoveColEntToList,
+// and below Collision.h the two copies stay after PC_PlantsMgr.h's
+#include "../ModelInfo/AtomicModelInfo.h"
 #include "../Core/Entity.h"
 #include "../Core/General.h"
 #include "../Core/Placeable.h"
@@ -18,7 +23,6 @@
 #include "../Core/World.h"
 #include "../Effects/fx.h"
 #include "../Maths/Maths.h"
-#include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/ProcObjects.h"
 #include "../Renderer/Streaming.h"
