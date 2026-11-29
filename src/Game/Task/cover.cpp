@@ -1,5 +1,4 @@
 #include "cover.h"
-#include "TaskAllocator/formation.h"
 #include "../Collision/ColModel.h"
 #include "../Collision/ColTriangle.h"
 #include "../Core/Pools.h"
@@ -11,6 +10,10 @@
 #include "../Maths/Maths.h"
 #include "../Maths/matrix.h"
 #include "../ModelInfo/ModelInfo.h"
+// formation.h after ModelInfo.h, by the original's layout: its CPointList() copy is first in cover.obj's run (6986e0,
+// ahead of ~CPointList() and CCoverPoint()). Ahead of ModelInfo.h it's the unit's first `??_H` user, so cl holds it past
+// CCover's functions (imp2's G3); after it, Camera.h's CCam() is (#3750)
+#include "TaskAllocator/formation.h"
 #include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
