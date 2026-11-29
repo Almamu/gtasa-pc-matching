@@ -53,4 +53,34 @@ image. That also means the image can't say which partner, if any, the original h
 70,504, streaming.obj 20,254 → 1,530, RequestModel (4087e0) matching at all 64 count-window shifts. It's an invented hold
 construct, #4323's class under the 12:43Z ruling, and the user accepted it as FAKEMATCH (#3750
 [7248035897](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7248035897), 00:19Z), under cleanup
-issue #4349. rqb is landing it. Its PR wasn't open when this was written, so the tag isn't on main yet.
+issue #4349. It's on main since #4356 (see below).
+
+**Landed, and what holds** (rqb, #4356, merged 03:10Z; #3750
+[7249905968](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7249905968); zsrv's scratch
+`fm/rqb/s`, uc.py compiles of streaming.cpp). The tag is at src/Game/Renderer/streaming.cpp:730, at RequestModel's
+top. It's a **reference** that picks the held partner, not a call:
+
+```cpp
+void CStreaming::RequestModel(int32 index, int32 flags)
+{
+    (void)&RequestIpl;   // vaddr: RequestAnimations #228 -> #72 in streaming.obj's order, RequestIpl #229
+```
+
+`RequestIpl(0, 0)` and `if (0) RequestScript(index, flags);` (vscr) do the same, so the arguments and which
+precompiled partner don't matter. imp2's G6 says the same of the `.pch` hold in general: any reference to a
+precompiled body counts, an address too
+([the generated-member file](2026-11-29-0628-a-compiler-generated-member-is-written-after-the-declaration-holding-its-first-user-h-is-one-helper-per-unit-and-a-call-to-a-held-inline-holds-its-caller-even-uninlined.md)).
+#4356 kept #4323's `if (0)` dead-call form, as it reads as a dead call. pth3's small black boxes (u4/u5, a cycle
+partner with an own ReqM) didn't reproduce "the first partner is held", so the rule is so far seen only in
+streaming.obj.
+
+- **Value:** LINK 7 image 83,250 → 63,687 (-19,563) on a3d38258d. streaming.obj's share 20,254 → 1,529, own 9 = 9,
+  `.rdata` and copies (cen6) the same, RequestModel (4087e0) matching at all 64 count-window shifts, cwprobe
+  `--full` 26/26 at 0. LINK drops the extra RequestIpl COMDAT for IplStore's copy (the original's 4044f0).
+- **The pair it reversed:** RequestAnimations came out ahead of RequestTxd (ours 4071e0 against 407440). lst's
+  #4365 moved RequestTxd's (RV) body back ahead of EmptyStreamingFunction1, so on cbb43827c RequestTxd is at 4070c0
+  and RequestAnimations at 407200, in the original's order, and SetCdImage/RequestTxd is now the reversed pair:
+  the own IL jumps from ClumpModelInfo.h straight into Vehicle.h, with no include gap between SetCdImage's `.pch` key
+  (48,076) and RequestAnimations' (50,138). streaming 1,529 → 1,361. An in-class RequestTxd in Streaming.h costs
+  AEPoliceScanner 4e6f60 its count room (-11..+0), so lst rejected it.
+
