@@ -4,16 +4,20 @@
 // pGroupIntelligence first) iNoOfPeds takes the live-range id of the first unused constant let go, so the constructor
 // has to go before the constants 5, 6 and 7, which the unrolled first loop always has. That's six numbers wide and no
 // source can widen it. The includes are Android's PedGroup.cpp's, in its order, ModelIndices.h too since Vehicle.h
-// includes VehicleModelInfo.h as Android's does. Events.h first, then TaskAttack.h and PedIntelligence.h, which
-// Events.h brought in until it stopped including them (evh3): TaskAttack.h's symbols put the constructor in that range
+// includes VehicleModelInfo.h as Android's does. TaskAttack.h, Events.h and PedIntelligence.h first: Events.h brought
+// the other two in until it stopped including them (evh3), and TaskAttack.h's symbols put the constructor in that range
 // under the real precompiled header (pay9, 2026-11-21; before it, TaskGoTo.h stood ahead of TaskBasic.h here for the
 // same reason), so a header change ahead of TaskBasic.h in this
 // unit had -4..+1 of room after pay9 and has -3..+2 by crU's cwprobe on main 85dc4753c after #3777
 // (docs/symptoms/2026-11-17-0148). Ours names Android's MI_GANG_DRINK and MI_GANG_SMOKE otherwise: the two externs
 // below stand in. VehicleModelInfo.h right after Events.h, where Vehicle.h brought it in before it stopped including
-// it (the original's copy order, cpo3): that keeps every symbol number the constructor's window depends on
-#include "../Event/Events.h"
+// it (the original's copy order, cpo3): that keeps every symbol number the constructor's window depends on.
+// PedAttractor.h between TaskAttack.h and Events.h, where the original's layout places it: CPedTaskPair() (5f6150) is
+// PedGroup.obj's first copy, ahead of Events.h's (5f6170-5f6410). TaskAttack.h has no copies here; with PedAttractor.h
+// ahead of it, AllocateDefaultTasks (5f8180) and GetClosestGroupPed come out before their places (res2, #3750)
 #include "../Task/TaskAttack.h"
+#include "PedAttractor.h"
+#include "../Event/Events.h"
 #include "PedIntelligence.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "PedGroup.h"
