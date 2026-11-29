@@ -328,6 +328,27 @@ void CPlaceable::ShutdownMatrixArray()
     gMatrixList.Shutdown();
 }
 
+// FreeStaticMatrix and the destructor come ahead of AllocateStaticMatrix and RemoveMatrix (#3751, wp5), the
+// original's layout: the destructor is defined before RemoveMatrix as in libGTASA's DIEs (Placeable.cpp:394, :590), so
+// it waits for its callee and comes out after RemoveMatrix (54f490), with CMatrixLinkList()'s copy ahead of it (54f440)
+// and `??_G` after AllocateMatrix (54f5d0); FreeStaticMatrix stays in cl's first pass at 54f010, ahead of matrix.h's
+// CMatrix(float) (54f050), only when it's defined ahead of the destructor
+void CPlaceable::FreeStaticMatrix()
+{
+    CMatrixLink *pLink = (CMatrixLink *)m_pMat;
+
+    gMatrixList.MoveToList1(pLink);
+}
+
+CPlaceable::~CPlaceable()
+{
+    if (m_pMat)
+    {
+        RemoveMatrix();
+        numMatrices--;
+    }
+    m_pMat = &gDummyMatrix;
+}
 void CPlaceable::AllocateStaticMatrix()
 {
     if (m_pMat)
@@ -364,13 +385,6 @@ void CPlaceable::AllocateMatrix()
     m_pMat = &pLink->matrix;
 }
 
-void CPlaceable::FreeStaticMatrix()
-{
-    CMatrixLink *pLink = (CMatrixLink *)m_pMat;
-
-    gMatrixList.MoveToList1(pLink);
-}
-
 void CPlaceable::RemoveMatrix()
 {
     CMatrixLink *pLink = (CMatrixLink *)m_pMat;
@@ -378,14 +392,4 @@ void CPlaceable::RemoveMatrix()
     m_pMat = NULL;
     pLink->pPlaceable = NULL;
     gMatrixList.MoveToFreeList(pLink);
-}
-
-CPlaceable::~CPlaceable()
-{
-    if (m_pMat)
-    {
-        RemoveMatrix();
-        numMatrices--;
-    }
-    m_pMat = &gDummyMatrix;
 }
