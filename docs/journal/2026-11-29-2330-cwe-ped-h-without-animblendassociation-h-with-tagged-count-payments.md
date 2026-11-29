@@ -28,14 +28,15 @@ include, paying ControllerConfig's 52fe10 with backed symbols first and tagged i
     literals (after the includes it left TheText behind and 5 functions differed). Its tag and 41 enumerators are 42
     symbols: -257, -1 mod 64 (#4407).
 
-| main 3a84264a8 → this branch | copies out of order (seq2) | LINK 7 image, bytes differ: compact / patched | `.text` in place |
+| | copies out of order (seq2) | LINK 7 image, bytes differ: compact / patched | `.text` in place |
 |-|-|-|-|
-| measured | 169 → **167** (EventHandler.obj 3 → 1) | 22,873 / 21,450 → **22,357 / 20,934** | 0x426bbd → 0x426de0 |
+| main 3a84264a8 → this change | 169 → **167** (EventHandler.obj 3 → 1) | 22,873 / 21,450 → **22,357 / 20,934** | 0x426bbd → 0x426de0 |
+| main 4f1902a2c (#4403, #4404, #4406) → this branch | 142 → **140** | 14,667 / 13,236 → **14,151 / 12,720** | 0x428956 → 0x428b79 |
 
 The bytes (build `matches`, relink `matches`), bssdump (identical), `.rdata` and `.data` stay the same, and own stays 0.
 
 `count-windows.py --shifts -2:2` on every count-fragile function: all match at 0.
-- ControllerConfig 52fe10 is -1..+2, Stats 55a780 -2..+1 and PedGroup 5f8180 -2..+1.
+- ControllerConfig 52fe10 is -1..+2 and PedGroup 5f8180 -2..+1. Stats 55a780 was -2..+1 on 3a84264a8, and after the merge it's -2..+2.
 - AEPoliceScanner 4e6f60 is -2..+0, as on main.
 - The rest are -2..+2.
 
