@@ -121,19 +121,3 @@ inline void DecompressAnimTranslationVector(CVector &v, const CompressedVector &
     v.y = DecompressAnimTranslationFloat(cv.y);
     v.z = DecompressAnimTranslationFloat(cv.z);
 }
-
-inline void CompressQuaternion(CompressedQuat &cq, const QuaternionData &q)
-{
-    cq.x = CompressNormalFloat(q.v[0]);
-    cq.y = CompressNormalFloat(q.v[1]);
-    cq.z = CompressNormalFloat(q.v[2]);
-    cq.w = CompressNormalFloat(q.v[3]);
-}
-
-inline void DecompressQuaternion(QuaternionData &q, const CompressedQuat &cq)
-{
-    q.v[0] = DecompressNormalFloat(cq.x);
-    q.v[1] = DecompressNormalFloat(cq.y);
-    q.v[2] = DecompressNormalFloat(cq.z);
-    q.v[3] = DecompressNormalFloat(cq.w);
-}
