@@ -24,7 +24,6 @@
 #include "../Core/Game.h"
 #include "../Core/Clock.h"
 #include "../Core/General.h"
-#include "../Core/LoadMonitor.h"
 #include "../Core/Pad.h"
 #include "../Core/Pools.h"
 #include "../Core/Stats.h"
@@ -77,6 +76,10 @@ void nullsub_237()
 }
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskCarAccessories.h"
+// LoadMonitor.h after TaskCarAccessories.h (Android has it at its script.cpp:30), as the original's copy run has
+// CLoadMonitor::EnableAmbientCrime (463720) after CTaskSimpleCarSetPedInAsDriver::SetIsWarpingPedIntoCar (4636f0) and
+// ahead of stuck_car_data's constructor (463730) (an include fitted to the original's layout, #3751 wp5)
+#include "../Core/LoadMonitor.h"
 #include "../Task/TaskManager.h"
 #include "../Task/TaskPlayer.h"
 #include "../Text/messages.h"
