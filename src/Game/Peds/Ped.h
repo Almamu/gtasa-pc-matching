@@ -3,7 +3,10 @@
 
 #include <stddef.h>
 
-#include "../Animation/AnimBlendAssociation.h"
+// AnimBlendAssociation.h isn't included: neither Android's Ped.h nor libGTASA's DWARF Ped.h has it, and this header only
+// needs the class by pointer. Its readers then reach its copies where the original's do (EventHandler.cpp's IsFlagSet
+// and GetBlendDelta at 4b84e0/4b84f0, after Events.h's)
+class CAnimBlendAssociation;
 #include "../Animation/AnimManager.h"
 #include "../Audio/AEPedSpeechAudioEntity.h"
 #include "../Audio/AEPedWeaponAudioEntity.h"

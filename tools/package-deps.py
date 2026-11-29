@@ -3,14 +3,18 @@
 
 usage: package-deps.py
 
-Unzip it in the repository's root. Windows needs nothing else; anything else also needs wine.
+Unzip it in the repository's root. Windows needs nothing else; anything else also needs wine. Its sha256 is written
+to config/deps-zip.sha256, what README.md's "Getting started" checks the public copy against: commit it with the
+upload of a new zip.
 """
+import hashlib
 import os
 import sys
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUTPUT = os.path.join(ROOT, "build", "gtasa-buildtools.zip")
+SHA256 = os.path.join(ROOT, "config", "deps-zip.sha256")
 PATHS = [
     "deps/vc7/BIN",
     "deps/vc7/INCLUDE",
@@ -53,7 +57,14 @@ def main():
                     source = os.path.join(directory, name)
                     z.write(source, os.path.relpath(source, ROOT))
                     count += 1
-    print(f"{count} files, {os.path.getsize(OUTPUT) / 1048576:.0f} MB")
+    digest = hashlib.sha256()
+    with open(OUTPUT, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            digest.update(block)
+    with open(SHA256, "w") as f:
+        f.write(digest.hexdigest() + "\n")
+    print(f"{count} files, {os.path.getsize(OUTPUT) / 1048576:.0f} MB, sha256 {digest.hexdigest()} "
+          f"(in {os.path.relpath(SHA256, ROOT)})")
 
 
 main()

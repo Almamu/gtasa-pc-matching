@@ -3,8 +3,31 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-unar -q -f -p CVehicle -o deps/compact deps/compact/compact.rar
-echo "23343eaae1b8ec1091477333cd21c0f59ffcb25fc0e617403c89406379362419  deps/compact/gta_sa_compact.exe" | sha256sum -c
+# what it runs, each with the package that has it: devenv has them all (README.md, "Getting started")
+missing=""
+for tool in "unzip:unzip" "7zz:7zip (7-Zip 21 or later; MSYS2's 7z.exe copied as 7zz.exe)" "msiextract:msitools" "msiinfo:msitools" \
+  "sha256sum:coreutils"; do
+  command -v "${tool%%:*}" >/dev/null || missing="$missing\n  ${tool%%:*}, from ${tool#*:}"
+done
+if [ -f deps/compact/compact.rar ] && ! command -v unar >/dev/null; then missing="$missing\n  unar, from unar"; fi
+# python3, or python where python3 is Windows' Store stub or isn't there (Debian has no python)
+PYTHON=""
+for candidate in python3 python; do
+  if "$candidate" -c "" 2>/dev/null; then PYTHON=$candidate; break; fi
+done
+[ -n "$PYTHON" ] || missing="$missing\n  python3, from Python 3.8 or later"
+if [ -n "$missing" ]; then
+  echo -e "extract-deps.sh needs these on the PATH:$missing" >&2
+  exit 1
+fi
+
+# the compact exe, if tools/fetch-deps.py fetched it (or you put yours there): the build doesn't need it
+if [ -f deps/compact/compact.rar ]; then
+  unar -q -f -p CVehicle -o deps/compact deps/compact/compact.rar
+fi
+if [ -f deps/compact/gta_sa_compact.exe ]; then
+  echo "23343eaae1b8ec1091477333cd21c0f59ffcb25fc0e617403c89406379362419  deps/compact/gta_sa_compact.exe" | sha256sum -c
+fi
 
 unzip -q -o deps/rw36/RW36.zip -d deps/rw36
 
@@ -19,9 +42,10 @@ cp -f deps/vsnet2002/image/runtime/*.DLL "deps/vsnet2002/image/$vs/COMMON7/IDE/M
   "deps/vsnet2002/image/$vs/COMMON7/IDE/MSOBJ10.DLL" "$bin/"
 
 7zz e -y -bso0 -bsp0 -odeps/vsnet2002/image/msi deps/vsnet2002/en_vs.net_pro_full.exe VS_SETUP.MSI
-python tools/extract-psdk.py deps/vsnet2002/image/msi/VS_SETUP.MSI "deps/vsnet2002/image/$vs/VC7/PLATFORMSDK"
+"$PYTHON" tools/extract-psdk.py deps/vsnet2002/image/msi/VS_SETUP.MSI "deps/vsnet2002/image/$vs/VC7/PLATFORMSDK"
 
 # ML can't assemble several files from a path with spaces
+rm -rf deps/vc7
 mv -f -T "deps/vsnet2002/image/$vs/VC7" deps/vc7
 
 # dx90bsdk.exe wraps dx9bsdk.exe, a self-extracting zip
@@ -35,7 +59,7 @@ unzip -q -o deps/oggvorbis-win32sdk-1.0.1/OggVorbis-win32sdk-1.0.1.zip -d deps
 # VC6 SP5 with the Processor Pack, RenderWare's compiler: no setup either, just the five files cl needs
 mkdir -p deps/vc6/BIN deps/vc6/image
 7zz e -y -bso0 -bsp0 -odeps/vc6/image deps/vc6/VCP600ENU1.7z "*/image/VCP600ENU1.mdf"
-python tools/mdf-to-iso.py deps/vc6/image/VCP600ENU1.mdf deps/vc6/image/VCP600ENU1.iso
+"$PYTHON" tools/mdf-to-iso.py deps/vc6/image/VCP600ENU1.mdf deps/vc6/image/VCP600ENU1.iso
 7zz e -y -bso0 -bsp0 -odeps/vc6/BIN deps/vc6/image/VCP600ENU1.iso COMMON/MSDEV98/BIN/MSPDB60.DLL
 # SP5's cabinets are one set, each naming the next as Vs6sp5<n>.cab
 7zz e -y -bso0 -bsp0 -odeps/vc6/image/sp5 deps/vc6/vs6sp5.exe "VS6sp5*.cab"
@@ -66,7 +90,7 @@ fi
 
 # the IDA database isn't downloaded: extract it to deps/ida-android by hand
 if [ -f deps/ida-android/gta_sa_ifarbod_compact.i64 ]; then
-  python tools/idb-dump.py deps/ida-android/gta_sa_ifarbod_compact.i64 deps/ida-android
+  "$PYTHON" tools/idb-dump.py deps/ida-android/gta_sa_ifarbod_compact.i64 deps/ida-android
 fi
 
 # the Windows Media Format 9 Series SDK: a self-extracting cabinet holding an MSI; only its include and lib folders,

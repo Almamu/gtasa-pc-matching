@@ -86,13 +86,8 @@ LINKER = "i686-w64-mingw32-ld"
 # where MSYS2's mingw-w64-cross-mingw32-binutils puts the linker, and the folder of the msys-2.0.dll it needs
 # (docs/decompiling.md, "On Windows, without devenv"): added to the PATH of the build's own if the PATH hasn't it
 MSYS2 = [r"C:\msys64\opt\bin", r"C:\msys64\usr\bin"]
-# what the deps zip unpacks (tools/package-deps.py), one file each that the build can't do without
-DEPS = [("deps/vc7/BIN/CL.EXE", "VS.NET 2002's cl 13"), ("deps/vc6/BIN/CL.EXE", "VC6 SP5's cl, RenderWare's"),
-        ("deps/dx90bsdk/sdk/Include/d3d9.h", "the DirectX 9.0b SDK"),
-        ("deps/rw36/RW36/Graphics/rwsdk/include/d3d9", "the RenderWare 3.6 SDK"),
-        ("deps/oggvorbis-win32sdk-1.0.1/lib/vorbisfile.lib", "the Ogg Vorbis SDK"),
-        ("deps/eax40/include/eax.h", "the EAX 4.0 SDK's eax.h"),
-        ("deps/eax-unified/lib/eax.lib", "Creative's EAX Unified eax.lib")]
+# what deps/ has to hold (README.md, "Getting started")
+DEPS = build.DEPS
 
 
 def error(origin, code, text):
@@ -116,8 +111,8 @@ def missing(configuration, env, compiled=None, action="build"):
     problems = []
     for path, what in DEPS:
         if not os.path.exists(os.path.join(ROOT, *path.split("/"))):
-            problems.append(error("deps", 6, f"{path} is missing ({what}): unzip the deps zip "
-                                             "(tools/package-deps.py) in the repository's root"))
+            problems.append(error("deps", 6, f"{path} is missing ({what}): README.md's \"Getting started\" "
+                                             "says where it comes from (the deps zip, tools/fetch-deps.py, or your own)"))
     if not compiled and not build.LINK7_BY_DEFAULT and not shutil.which(LINKER, path=env.get("PATH")):
         problems.append(error("ld", 7, f"{LINKER} isn't on the PATH: on Windows, MSYS2's "
                                        "`pacman -S mingw-w64-cross-mingw32-binutils` (ide/README.md)"))

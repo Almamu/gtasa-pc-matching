@@ -36,8 +36,9 @@ these it needs Python 3.8 or later with `capstone`, `deps/`, and GNU ld.
 
 | Tool | What it does |
 |---|---|
-| `fetch-deps.sh` | Downloads what `deps/` holds and checks it |
-| `extract-deps.sh` | Unpacks it in place |
+| `fetch-deps.py` | Downloads what `deps/` is made from, from each piece's original or archived download, and checks its sha256 (`--no-compact`); Windows too |
+| `fetch-deps.sh` | Runs `fetch-deps.py` |
+| `extract-deps.sh` | Unpacks it in place (bash: on Windows, from MSYS2) |
 | `extract-psdk.py` | Rebuilds VC7's PlatformSDK from VS_SETUP.MSI (`extract-deps.sh`) |
 | `mdf-to-iso.py` | Turns VC6's CD image into an ISO (`extract-deps.sh`) |
 | `package-deps.py` | Packs `deps/`'s toolchain into the zip the pipelines download |

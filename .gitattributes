@@ -3,3 +3,5 @@
 thirdparty/** -text
 # the IDE projects are written with CRLF, as Visual Studio has them (tools/gen-ide.py): kept byte for byte too
 ide/** -text
+# shell scripts run by bash, on Windows too (MSYS2, Git Bash), which a CRLF checkout (core.autocrlf) breaks
+*.sh text eol=lf

@@ -29,6 +29,9 @@
 #include "../Clothes/clothes.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
+// it calls CAnimBlendAssociation's members, and Ped.h no longer brings the header: here, where it reached it through
+// CivilianPed.h's Ped.h before
+#include "../Animation/AnimBlendAssociation.h"
 #include "../Peds/CivilianPed.h"
 #include "../Peds/copped.h"
 #include "../Peds/Ped.h"

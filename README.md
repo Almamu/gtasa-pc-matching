@@ -11,23 +11,115 @@ is tracked in `asm/`, split by function, and rebuilds it byte for byte. Function
 translated to C++ in `src/`, and a linker script puts them in their place. Only the game's code and RenderWare get
 decompiled: libraries are imported where they can be found.
 
-## Building
+## Getting started
+
+A matching build needs no game files: only this repository, a toolchain of 2002-2003 compilers and SDKs in `deps/`, and
+a few modern tools to run them. It ends in `matches` when both exes it links are the original's byte for byte.
+
+### 1. Clone, and the tools that run the build
 
 ```sh
-direnv allow                       # or devenv shell
-python3 tools/build.py             # must end with "matches"
-python3 tools/build.py --nonmatching
+git clone https://github.com/Almamu/gtasa-pc-matching
+cd gtasa-pc-matching
 ```
 
-The build needs VS.NET 2002 and the SDKs in `deps/` (`tools/extract-deps.sh`, or the zip from `tools/package-deps.py`),
-which it runs directly on Windows and through wine elsewhere, and `i686-w64-mingw32-ld` from binutils on the `PATH`. It
-doesn't need the game. zlib, libpng and libjpeg aren't in `deps/`: their releases' files are committed in `thirdparty/`
-([docs/third-party.md](docs/third-party.md)). Of `tools/`, the build runs only the 16 tools in
-[tools/README.md](tools/README.md)'s first group; the rest are for decompiling and checking.
+- **Linux, with Nix** (what the project is built with every day): install [Nix](https://nixos.org/download/) and
+  [devenv](https://devenv.sh/getting-started/), then `direnv allow` (with direnv) or `devenv shell`. That shell has
+  everything below: wine, GNU ld, Python with `pefile` and `capstone`, and what `tools/extract-deps.sh` unpacks with.
+- **Linux, without Nix**: Python 3.8 or later with `pip install pefile capstone`; wine that runs 32-bit Windows programs
+  (a WoW64 build, or `wine32` alongside `wine64`); `i686-w64-mingw32-ld` from binutils for mingw-w64 (Debian and
+  Ubuntu `binutils-mingw-w64-i686`, Fedora `mingw32-binutils`, Arch `mingw-w64-binutils`); and for way (b) below
+  `unzip`, `7zz` (the `7zip` package, 7-Zip 21 or later), `msitools` and `unar`. Only the Nix shell is tried here.
+  The compilers run in a wine prefix of the build's own, `deps/wine`, made at the first build.
+- **Windows**: Python 3.8 or later from python.org (not the Microsoft Store's stub), with `py -3 -m pip install pefile
+  capstone`; and GNU ld from [MSYS2](https://www.msys2.org/), `pacman -S mingw-w64-cross-mingw32-binutils`, which
+  puts `i686-w64-mingw32-ld` in `C:\msys64\opt\bin`. It needs `C:\msys64\usr\bin` too, for `msys-2.0.dll`: the IDE
+  projects add both folders by themselves, and for `tools\build.py` from a prompt put both on the `PATH`. The compilers
+  run natively, with no wine. GNU ld goes once the build links with LINK 7.0 ([ide/README.md](ide/README.md)).
 
-From Visual Studio 2005, 2010 or any later one, open `ide/vs2005/`, `ide/vs2010/` or `ide/vs2025/`'s `gtasa.sln`: its
-Matching and NonMatching configurations run these builds, with errors in the IDE's error list
-([ide/README.md](ide/README.md)).
+### 2. The toolchain in `deps/`, one of three ways
+
+`deps/` is gitignored: nothing of it is ever committed. Whichever way you take, the build checks each piece before it
+starts and names what's missing.
+
+**(a) The prepared zip.** [gtasa-buildtools.zip](https://gtasa.alma.mu/gtasa-buildtools.zip) (81,456,063 bytes)
+holds everything the build needs, already unpacked, as `tools/package-deps.py` makes it, with VC10 for
+`tools/dual.py` as well. It's the third-party compilers and SDKs, for building only, and no game files. Its sha256 is
+in [config/deps-zip.sha256](config/deps-zip.sha256), which changes whenever the zip is updated, so check against the
+one in your checkout:
+
+```sh
+curl -fL -o gtasa-buildtools.zip https://gtasa.alma.mu/gtasa-buildtools.zip
+echo "$(cat config/deps-zip.sha256)  gtasa-buildtools.zip" | sha256sum -c
+unzip gtasa-buildtools.zip        # in the repository's root: its paths start with deps/
+```
+
+On Windows, download it into the repository's root, then in PowerShell compare `(Get-FileHash
+gtasa-buildtools.zip).Hash` with `config\deps-zip.sha256` (case aside) and `Expand-Archive gtasa-buildtools.zip
+-DestinationPath .`.
+
+**(b) From the original downloads.** `tools/fetch-deps.py` downloads each piece from a public copy of its original
+release (about 2.5 GB, mostly VS.NET 2002's disc image from the Internet Archive) and checks each file's sha256;
+`tools/extract-deps.sh` then unpacks only what the build uses. Microsoft's, Apple's and vorbis.com's are copies of their
+releases (discs or downloads) kept by the Internet Archive or a mirror; RenderWare 3.6's SDK, Creative's EAX files and
+the compact exe have no publisher's download left, and come from the copies `tools/fetch-deps.py` names with each.
+
+```sh
+python3 tools/fetch-deps.py       # or tools/fetch-deps.sh; py -3 tools\fetch-deps.py on Windows
+bash tools/extract-deps.sh        # bash: on Windows, from an MSYS2 shell (below)
+```
+
+A download that's cut off goes on from where it stopped when you run it again. `--no-compact` leaves out the compact
+exe (`compact.rar`, a game file the build doesn't need: step 3). On Windows, `extract-deps.sh` runs from an MSYS2
+shell with `pacman -S unzip mingw-w64-x86_64-7zip mingw-w64-x86_64-msitools` (its `7z.exe` copied as `7zz.exe`, with
+`7z.dll`), and `unar` only for `compact.rar`; it says what it can't find.
+
+**(c) Your own copies.** If you own these products, put their files where the table says (names as written: Linux is
+case-sensitive). The library files the build takes code from (LIBCMT, D3DX, `qtmlClient.lib` and the rest) are held to
+`config/libraries.csv`'s sha256s, so a different version of those is caught rather than built with; VC6's five files
+should have the sha256s at the end of `tools/extract-deps.sh`'s VC6 step. Any other difference shows as a build that
+doesn't match.
+
+| Piece | Where it goes in `deps/` | From an install of it |
+|---|---|---|
+| VS.NET 2002 (7.0, not 2003's 7.1): cl 13.00.9466, LINK 7.00, ML 7, RC, CVTRES, LIB | `vc7/BIN`, `vc7/INCLUDE`, `vc7/LIB`, `vc7/PLATFORMSDK/Include`, `vc7/PLATFORMSDK/lib` | `Vc7\bin`, `include`, `lib`, `PlatformSDK\Include`, `PlatformSDK\Lib`, with `Common7\IDE\MSPDB70.DLL`, `MSOBJ10.DLL` and the system's `MSVCR70.DLL`, `MSVCP70.DLL` copied into `vc7/BIN` |
+| Visual C++ 6.0 SP5 with the Processor Pack (RenderWare's compiler) | `vc6/BIN/CL.EXE`, `C1.DLL`, `C1XX.DLL`, `C2.DLL`, `MSPDB60.DLL` | `VC98\Bin` (SP5's cl, the Processor Pack's `C2.DLL`) and `Common\MSDev98\Bin\MSPDB60.DLL` |
+| DirectX 9.0b SDK (2003) | `dx90bsdk/sdk/Include`, `dx90bsdk/sdk/Lib` | its `Include` and `Lib` |
+| RenderWare 3.6 SDK (Criterion) | `rw36/RW36/Graphics/rwsdk/include/d3d9` | the SDK's `Graphics\rwsdk\include\d3d9` |
+| QuickTime 6 SDK for Windows | `qt6sdk/QT6 SDK (Win)/Interfaces & Libraries/QTDevWin/Libraries/qtmlClient.lib` | the SDK's folder as it unzips |
+| Windows Media Format 9 Series SDK | `wmfsdk9/sdk/include`, `wmfsdk9/sdk/lib` | `WMSDK\WMFSDK9\include`, `lib` |
+| Ogg Vorbis SDK 1.0.1 for Windows (Nov 2003) | `oggvorbis-win32sdk-1.0.1/include`, `oggvorbis-win32sdk-1.0.1/lib` | its `include` and `lib` |
+| Creative's EAX 4.0 SDK: `eax.h` | `eax40/include/eax.h` | the SDK's `eax.h` (rev 1.6.3) |
+| Creative's EAX Unified: `eax.lib` | `eax-unified/lib/eax.lib` | the EAX 2.0 or Unified SDK's `eax.lib` |
+| Visual C++ 2010 SP1, optional: only for `tools/dual.py` | `vc10/bin`, `vc10/include`, `vc10/lib` | [docs/steam.md](docs/steam.md) |
+
+zlib, libpng and libjpeg aren't in `deps/`: their releases' files are committed in `thirdparty/`
+([docs/third-party.md](docs/third-party.md)).
+
+### 3. Game files: yours, optional, never committed
+
+The build reads no game file. These are for the tools that check or play it, and each is yours to supply (`*.exe` and
+`deps/` are gitignored, so none of them can be committed):
+
+| File | What needs it |
+|---|---|
+| `deps/compact/gta_sa_compact.exe`, the compact exe (sha256 `23343eaae1b8ec10...`, [config/gta_sa.sha256](config/gta_sa.sha256)) | `tools/check-relocation.py`; with it, a build that doesn't match says where it differs. Way (b) fetches it as `compact.rar` (password `CVehicle`, unpacked by `extract-deps.sh`) |
+| `deps/game/`, an installed copy of the game (1.0) | `tools/playtest.py` and `tools/model-ids.py`; its `gta_sa.exe` for `tools/find-rewritten.py` |
+| `deps/steam/gta-sa.exe`, the Steam release | `tools/dual.py` ([docs/steam.md](docs/steam.md)) |
+
+### 4. Build
+
+```sh
+python3 tools/build.py                          # must end with "matches"
+python3 tools/build.py --nonmatching            # everything in src/, drafts included: must print "built"
+```
+
+On Windows that's `py -3 tools\build.py`, or open `ide/vs2025/gtasa.sln` (Visual Studio 2012 to 2026; `ide/vs2010/` and
+`ide/vs2005/` for those) and Build: its Matching configuration runs `tools/build.py` and ends in `matches`, with
+anything that differs in the error list ([ide/README.md](ide/README.md)). The first build compiles and assembles
+everything: about 4 minutes on 24 cores under wine, from a fresh clone; after that, a cache in `build/compiled`
+keeps it to what changed. Of `tools/`, the build runs only the tools in [tools/README.md](tools/README.md)'s first group;
+the rest are for decompiling and checking.
 
 `tools/check-relocation.py` proves the game can move, and `tools/playtest.py` plays a build with scripted keys. Check what
 it shows: a byte match can't tell whether moved code still works, and a build can look fine with no faults.
