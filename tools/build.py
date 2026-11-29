@@ -55,8 +55,9 @@ and that compile is event.obj; C's is made from a unit of build.py's own (PCH_UN
 compiled without it, the one exception (#3750), those of EMPTY_PCH_UNITS with a second one that holds no header
 (src/Game/precompiled_empty.h, #3751), and those of MATHS_PCH_UNITS with a third that holds only the maths headers
 (src/Game/precompiled_maths.h, #3751), those of TLATE_PCH_UNITS with a fourth, precompiled.h's with Timer.h after
-tag.h (src/Game/precompiled_tlate.h, #3751), and those of PLACEABLE_PCH_UNITS with a fifth, the maths headers and
-Placeable.h (src/Game/precompiled_placeable.h, #3751). --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py)
+tag.h (src/Game/precompiled_tlate.h, #3751), those of PLACEABLE_PCH_UNITS with a fifth, the maths headers and
+Placeable.h (src/Game/precompiled_placeable.h, #3751), and those of OWNSTREAM_PCH_UNITS with a sixth, the fourth's
+without entryexits.h, Streaming.h and shopping.h (src/Game/precompiled_ownstream.h, #3751). --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py)
 compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled
 header that file's text instead, for experiments only (2026-11-20, pchbss): its `#include "..."` lines are found from
 src/, and what they reach of src/ is in the cache keys (pch_digest).
@@ -268,13 +269,11 @@ MATHS_PCH_UNITS = [
 # 24baa5833. Journal: docs/journal/2026-11-29-*-pcl-*
 TLATE_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_tlate.h")
 TLATE_PCH_UNITS = [
-    "src/Game/Animation/AnimManager.cpp",  # 14 to 8
     "src/Game/Audio/AERadioTrackManager.cpp",  # 1 to 0
     "src/Game/Audio/AEStaticChannel_PC.cpp",  # 1 to 0, its ??_G
     "src/Game/Control/carai.cpp",  # 3 to 2
     "src/Game/Control/cheat.cpp",  # 2 to 0
     "src/Game/Control/record.cpp",  # 1 to 0
-    "src/Game/Control/script.cpp",  # 10 to 8
     "src/Game/Control/script12.cpp",  # 5 to 3, CCamera's IsCamTrackScriptRunning and IsCamMoveScriptRunning
 ]
 # the units compiled with /FI and /Yu of PLACEABLE_PCH_HEADER, a fifth precompiled header that holds the maths headers
@@ -287,6 +286,26 @@ PLACEABLE_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_placeable.
 PLACEABLE_PCH_UNITS = [
     # MATHS_PCH_UNITS' (EMPTY_PCH_UNITS' before them): IplStore.obj's bytes 2,074 to 36, the run 404190-4043c0 in place
     "src/Game/Buildings/IplStore.cpp",
+]
+# the units compiled with /FI and /Yu of OWNSTREAM_PCH_HEADER, a sixth precompiled header that holds TLATE_PCH_HEADER's
+# headers without entryexits.h, Streaming.h and shopping.h, made and used as EMPTY_PCH_HEADER is (#3751, draft for the
+# user's ruling). Their copies of those headers' inlines come where the original's do only once the unit parses the
+# headers itself, at the include lines its copy run places; .bss the same (shopping.cpp's isn't, so it stays on
+# precompiled.h, and carai.cpp's 41da30 count breaks, so it stays on TLATE_PCH_HEADER). The numbers are copies out of
+# order (seq2), the list each came from to this one, on 1c270120e. Journal: docs/journal/2026-11-30-*-fpa-*
+OWNSTREAM_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_ownstream.h")
+OWNSTREAM_PCH_UNITS = [
+    # TLATE_PCH_UNITS' (14 to 8 under it): 9 to 5, CAnimBlendHierarchy's GetLinkPtr and SetLinkPtr, CAnimBlock() and
+    # CAnimBlock::SetName, with no change to the unit
+    "src/Game/Animation/AnimManager.cpp",
+    # precompiled.h's: 1 to 0, ClearEntryExitStack, with entryexits.h after PostEffects.h
+    "src/Game/Control/gamelogic.cpp",
+    # TLATE_PCH_UNITS' (10 to 8 under it): 8 to 4, EnableStreaming, DisableAllEntryExits and GetShopLoaded, with
+    # entryexits.h and shopping.h after TaskCarAccessories.h (and Pad.h's EnableControlsScript by its include lines)
+    "src/Game/Control/script.cpp",
+    # precompiled.h's: 6 to 2, RequestScript, HasScriptLoaded, GetNumItemsInShop and GetItemInShop, with Streaming.h
+    # and shopping.h after TaskCarAccessories.h
+    "src/Game/Control/script10.cpp",
 ]
 # what every compile that makes a precompiled header holds, in every process of the worktree (pch_lock)
 PCH_LOCK = "pch.lock"
@@ -826,7 +845,8 @@ def uses_empty_pch(source):
 def second_pch_header(source):
     """The header a game cl 13 file is compiled with /Yu of in place of precompiled.h: EMPTY_PCH_HEADER for
     EMPTY_PCH_UNITS, MATHS_PCH_HEADER for MATHS_PCH_UNITS, TLATE_PCH_HEADER for TLATE_PCH_UNITS, PLACEABLE_PCH_HEADER
-    for PLACEABLE_PCH_UNITS, else None (source: a path, or one relative to the root)."""
+    for PLACEABLE_PCH_UNITS, OWNSTREAM_PCH_HEADER for OWNSTREAM_PCH_UNITS, else None (source: a path, or one relative
+    to the root)."""
     if uses_empty_pch(source):
         return EMPTY_PCH_HEADER
     relative = os.path.relpath(os.path.join(ROOT, source), ROOT).replace(os.sep, "/")
@@ -836,6 +856,8 @@ def second_pch_header(source):
         return TLATE_PCH_HEADER
     if relative.lower() in {unit.lower() for unit in PLACEABLE_PCH_UNITS}:
         return PLACEABLE_PCH_HEADER
+    if relative.lower() in {unit.lower() for unit in OWNSTREAM_PCH_UNITS}:
+        return OWNSTREAM_PCH_HEADER
     return None
 
 
