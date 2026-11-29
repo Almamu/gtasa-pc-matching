@@ -8,7 +8,8 @@
 
 On #3751:
 - the census, with points 1 and 2: [7259949826](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7259949826);
-- the packages: PACKAGES_LINK.
+- the packages: [7260354499](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7260354499);
+- the landing: #4381.
 
 ## Done
 
