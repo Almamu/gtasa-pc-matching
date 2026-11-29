@@ -61,3 +61,11 @@ CCollisionData::GetNoOfLines (541eb0) in the original.
 count-fragile function (PedGroup, Camera, ControllerConfig, Stats, Init_overlay, EventHandler, shopping, train,
 carctrl, carai, AEPedSpeech, AEPoliceScanner, StencilShadows, streaming) run try-func on top: the predictor doesn't
 model symbol numbers.
+
+**"Used up" holds only for single lines.** carctrl's last 5 copies needed eight lines moved together (mrg, #4372), as a
+header first reached through a parent takes the parent's place; cover's needed G1r (a generated member's record
+follows its first parsed user), which pred4's `incl.py` didn't model. Both are in
+[the multi-line file](2026-11-29-1813-a-header-first-reached-through-a-parent-takes-the-parents-place-so-some-copy-runs-need-several-include-lines-moved-together-and-a-single-line-search-cant-see-them.md)
+and [the generated-member file](2026-11-29-0628-a-compiler-generated-member-is-written-after-the-declaration-holding-its-first-user-h-is-one-helper-per-unit-and-a-call-to-a-held-inline-holds-its-caller-even-uninlined.md).
+pred4's `attr.py` names libclang 23.1.4; the system's is now 23.1.6, so use res's copy (zsrv's scratch
+`fm/res/kit/attr.py`).
