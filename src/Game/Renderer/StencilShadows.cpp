@@ -734,6 +734,9 @@ static float GetStencilShadowDistSq2(CEntity *pEntity, const CVector &vecCentre)
 
 CStencilShadowObject *CStencilShadowObject::Init(CEntity *pEntity, UInt8 type)
 {
+    // FAKEMATCH (#4375): an invented dead call to the held GetStencilShadowDistSq, so this function waits as the
+    // original's did and comes out after the two, in definition order; it emits no code
+    if (0) GetStencilShadowDistSq(pEntity, *pointOut);
     if (type > 0 && type <= 2)
     {
         CCollisionData *pColData = pEntity->GetColModel().GetCollisionData();
@@ -760,6 +763,9 @@ CStencilShadowObject *CStencilShadowObject::Init(CEntity *pEntity, UInt8 type)
 
 void CStencilShadowObject::Shutdown()
 {
+    // FAKEMATCH (#4375): an invented dead call to the held GetStencilShadowDistSq, so this function waits as the
+    // original's did and comes out after the two, in definition order; it emits no code
+    if (0) GetStencilShadowDistSq(m_pOwner, *pointOut);
     if (m_pOwner)
         m_pOwner->CleanUpOldReference(&m_pOwner);
     m_pOwner = NULL;
@@ -791,6 +797,9 @@ void ShutdownStencilShadows() // real name unknown: named from what it does (PC 
    darkening rectangle over the screen wherever the count isn't zero */
 bool RenderStencilShadows() // real name unknown: named from what it does (PC only) (was sub_7113b0)
 {
+    // FAKEMATCH (#4375): an invented dead call to the held GetStencilShadowDistSq, so this function waits as the
+    // original's did and comes out after the two, in definition order; it emits no code
+    if (0) GetStencilShadowDistSq(NULL, *pointOut);
     if (!AreStencilShadowsEnabled())
         return false;
 

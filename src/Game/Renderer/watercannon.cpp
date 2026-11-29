@@ -1,7 +1,11 @@
 #include <rwcore.h>
 
-#include "watercannon.h"
 #include "../Core/Camera.h"
+// watercannon.h after Camera.h, by the original's layout: its copies lead watercannon.obj's run, ahead of
+// CWaterCannon::Init (728b40): CAEWaterCannonAudioEntity() 728a90, ~CAEWaterCannonAudioEntity() 728ab0, CWaterCannon()
+// 728b10 and ~CWaterCannon() 728b30. Ahead of Camera.h, CAEWaterCannonAudioEntity() waits on CVector()'s .pch body and
+// cl writes it and CWaterCannon(), which calls it, after CWaterCannons::UpdateOne (#3750)
+#include "watercannon.h"
 #include "../Core/Fire.h"
 #include "../Core/General.h"
 #include "../Core/Pad.h"
