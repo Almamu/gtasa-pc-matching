@@ -74,7 +74,8 @@ is on pathfind's RemovePathRegion. Neither had a result when this was written.
   src/Game/precompiled_empty.h for EMPTY_PCH_UNITS.
 - **Issues:** **30 open** (gh, 02:07Z): 23 FAKEMATCH issues (#4349 and #4351 new), #2746, #3296, #3736, #3739, #3740,
   #3741 and #3750. `git grep 'FAKEMATCH (#' -- src` gives 36 lines across 22 issues (34 across 21): #4351's are in,
-  #4349's land with rqb's PR. The only open PR is the maintainer's draft #4308.
+  #4349's land with rqb's PR. Open PRs: the maintainer's draft #4308 and wp4's #4354 (02:28Z, after these counts: copies
+  217 → 200, image 85,320 → 83,250 by its title).
 - **Rooms:** not re-probed here (crX cwprobe runs try-func, and ours had runs going). The latest are wp6's
   `count-windows.py --shifts -4:4` on 754165572 (carctrl 42f3c0 -4..+4 and 430050 -4..+3, AEPedSpeech -4..+4, PedGroup
   5f8180 -0..+4, EventHandler -4..+4, ControllerConfig 52fe10 -0..+4 with -3 and -1 also differing, Init_overlay -4..+4),
@@ -140,7 +141,7 @@ is on pathfind's RemovePathRegion. Neither had a result when this was written.
 - rqb's PR for #4349 and an audit of it, then the image re-measured: rqa's figure is -19,449 on 89,953, and the `.text`
   under it has moved since.
 - pth3's outcome on RemovePathRegion (pcb's B: the original holds it outside the P/F/S model).
-- The maintainer's wp4 (claimed 23:49Z) on the include-line rows, then lever 3 re-measured for its ruling.
+- The maintainer's wp4's #4354 (include lines in seven units), then lever 3 re-measured for its ruling.
 - A fresh crX cwprobe `--full` on main once nothing of ours runs try-func: the last full run is aud138's on 976d19b1c,
   before the maintainer's #4350, #4352 and #4353.
 - The 9 own functions have no backed lever (replay's `??4` first user, StencilShadows' stub identity, TaskAnims'
