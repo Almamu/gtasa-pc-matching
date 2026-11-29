@@ -1,3 +1,4 @@
+#include "../Maths/matrix.h"  // first, by the original's layout: CMatrix::Rotate 541e90 ahead of ColModel.h's 541eb0
 #include "../Collision/ColModel.h"
 #include "../Collision/ColPoint.h"
 #include "Camera.h"
@@ -10,7 +11,6 @@
 #include "Timer.h"
 #include "../Maths/Maths.h"
 #include "../Maths/Rect.h"
-#include "../Maths/matrix.h"
 #include "../Objects/Object.h"
 #include "../Vehicles/Vehicle.h"
 #include "../ModelInfo/VehicleModelInfo.h"
