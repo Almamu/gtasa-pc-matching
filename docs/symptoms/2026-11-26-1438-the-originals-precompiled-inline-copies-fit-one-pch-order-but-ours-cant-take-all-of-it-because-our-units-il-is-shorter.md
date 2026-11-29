@@ -67,3 +67,42 @@ which proves no conditional depends on the order, and compile each moved header 
 
 Kits: `fm/pco/kit` (pchlist.sh, collect.py, porder.py, runview.py, hseq.py, fit.py, inhdr.py, score.py, trial.sh),
 `fm/phi/kit`. pchlist.sh needs build/modern/headers.yaml, which a fresh worktree lacks (aud85).
+
+**Measured again on 40e36f73d: our merge has no second rule, and the original's copies agree pair by pair but fit no
+single `.pch` with our IL** (mrg, #3750 [7259413972](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7259413972);
+zsrv's scratch `fm/mrg/kit`, `pchres.py`, `pchcons.py`, `permsim.py`, `blocksim.py`, `blocksearch.py`):
+
+- **Ours is fully explained.** Of the 156 rows where the original disagrees with ours, 68 are precompiled bodies, and
+  pred3's sim3 places 67 of those exactly where our objects have them: own bodies at their IL offsets, `.pch` bodies at
+  their `.pch` offsets, the P/F/S holds. Ties, a pass split or first-reference emission would show up as `.pch` rows
+  sim3 gets wrong against ours, and there's 1.
+- **The original's copies are consistent.** Its runs in the `/Yu` units, held bodies left out, give 643 ordered pairs
+  of precompiled copies: 0 contradict each other across units, 109 contradict our `.pch` order. By class: CMaths,
+  CMatrix and CVector ahead of CTimer (26); CStreamingInfo ahead of CRenderer/CCutsceneMgr (32, streaming); CMaths,
+  CVector and CAnimManager ahead of CFileMgr (16); CEntryExit/CRect ahead of CVector2D (9); CClock ahead of CTimer;
+  CColStore ahead of CStreaming; CAnimBlendAssocGroup ahead of CQuaternion; GetTimeElapsedInMilliseconds ahead of
+  GetTimeStep inside Timer.h (carai).
+- **No one `.pch` order fits with our own IL** (sim3 tree-wide, base 278 against the original, own 32 predicted):
+
+  | change to our `.pch` order | against the original | own |
+  |-|-|-|
+  | each violating body lowered below its successor | 516 | 277 |
+  | each successor raised instead (a topological order gives the same) | 302 | 66 |
+  | Timer.h's and Clock.h's bodies after matrix.h | 283 (carai -2, cheat -1, record -1; Radar, Frontend_PC, AERadioTrackManager, mblur, Game, gamelogic worse) | |
+  | Maths/Vector/Matrix at the start (hld5's CVector()/CMatrix() ≤ 0x18 bound) | 751 | 462 |
+  | single-class block moves, 70 units (partial) | best CRect at 4612: 257, but 238 → 270 against ours | |
+
+  carai, cheat and record want matrix.h's bodies below Timer.h's, while the P holds on CVector/CMatrix that dozens of
+  units share with the original (Camera, Vehicle, Ped, AEVehicle) need them high.
+
+So the `.pch`-to-`.pch` order is one order, and the `.pch`-to-own placement isn't. The likely reading is the one of
+[the per-unit `.pch` file](2026-11-29-0217-copies-held-in-the-original-by-no-text-of-their-unit-say-the-originals-precompiled-header-held-other-bodies-for-those-units-and-no-single-list-change-reproduces-it.md):
+the original's units didn't all compile against the same precompiled content (as the accepted empty `.pch` already
+is for 16 units), or their own IL was larger ahead of those bodies. TaskGoTo's CPathNode::GetCoors (667310) is the same
+evidence: it inlines the precompiled `CVector(MMM)` (`.pch` 13405), and the original has it between Vector2D's
+`operator=` (`.pch` 39928) and Ped.h's GetDesireadHeading (own 72681), so its own key had to sit inside TaskBasic.h →
+Ped.h's chain; Android's include order gives a key below 13405, where it waits. No small form exists (a header ahead
+of TaskBasic.h for room puts own +44), so it waits on the `.pch` decision (#3751). tail's
+header-order scan (zsrv's scratch `fm/tail/kit/hdrscan.py`, each `.pch` header in libGTASA's definition order,
+tree-wide) agrees: only Vector.h's and AnimBlendHierarchy.h's orders gain, and libGTASA's own Timer.h order is +16
+worse.
