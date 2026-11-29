@@ -2,7 +2,7 @@
 
 **Asked (user, through the maintainer, 2026-11-29):** "R1a as FAKEMATCH". This is the variant measured in
 [the ruling entry](2026-11-29-0353-spr-sprite-addtrilistindices-the-unit-is-37156-bytes-of-il-short-and-the-empty-pch-with-two-fitted-moves-measured-for-a-ruling.md)
-(folded into this PR from #4357). Land Sprite.cpp on EMPTY_PCH_UNITS with its evidence, and tag its two moves under a
+(#4357). Land Sprite.cpp on EMPTY_PCH_UNITS with its evidence, and tag its two moves under a
 new cleanup issue.
 
 **Done:**
@@ -17,17 +17,17 @@ new cleanup issue.
 - **Cleanup issue #4358** (`cleanup`, `ai`) says what's proven and what isn't. Its done-when: backed IL lets the unit go
   back to the main `.pch` with Android's include order and libGTASA's definition order.
 
-**Numbers** (main 57c29bc18 → this branch):
-- copies out of order (seq2) **200 → 199**, own functions **9 → 9**;
-- `.text` in place 0x41d917 → **0x41eea5** (98.74% → 98.87%);
-- LINK 7 image **63,687 → 58,307** bytes differ (patched **62,150 → 56,770**). By imgattr.py, only Sprite's 5,271 bytes
-  and 109 outside every `.text` move;
+**Numbers** (main d488e073d, after #4359, → this branch):
+- copies out of order (seq2) **199 → 198**, own functions **4 → 4**;
+- `.text` in place 0x41ff9a → **0x421528** (98.97% → 99.09%);
+- LINK 7 image **53,677 → 48,297** bytes differ (patched **52,132 → 46,752**). That's -5,380 bytes, the same as on
+  57c29bc18, where imgattr.py put it all on Sprite's 5,271 bytes and 109 outside every `.text`;
 - `.bss` the same in all 473 objects, `.rdata` and `.data` in place unchanged.
 
 **Counts:** no header changes, and Sprite.cpp has no count-fragile function. Every other object is the same, so no
-count window moves. `count-windows.py --shifts -2:2`: all 17 functions match at 0. ControllerConfig 52fe10 is at
--0..+2 and PedGroup 5f8180 at -0..+2, and every other function is at -2..+2. Those units compile nothing this
-branch changes.
+count window moves. `count-windows.py --shifts -2:2`, run before main was merged in (#4359 touches only replay.cpp),
+matches all 17 functions at 0. ControllerConfig 52fe10 and PedGroup 5f8180 are at -0..+2, and every other function is
+at -2..+2. Those units compile nothing this branch changes.
 
 **Gates** (on this branch):
 - build.py `matches`, and the original's sha256 starts 23343eaae1b8ec10;
