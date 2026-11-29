@@ -81,7 +81,8 @@ On all 368 cl 13 units (IL from main 87449dc22):
 AEUserRadioTrackManager 16 → 3, Collision 9 → 0, Init_overlay 8 → 0 (against ours). 3 of the 463 generated copies
 scored are mispredicted. It leaves virtual implicit destructors, `??_G` and `??_E` to
 [vtx's rule](2026-11-29-0628-the-first-function-that-stores-a-vtable-anchors-its-group-of-inline-virtuals-in-definition-order-and-each-member-waits-by-its-own-key.md),
-and the two compose.
+and the two compose: pred3's merged sim3 (all 368 units, on cbb43827c) reproduces sim2's 1,335 / 808 / 287 and
+gets 302 / 281 / 318 with `--vt`.
 
 **cover's `CPointList()` (2,013 image bytes) is still blocked.** It's cover's first `??_H` user (G4) and a P gap
 (`CVector()` at `.pch` 13310 against key 4425). Under every `.pch` (main, maths, empty, none) it stays 1 out.

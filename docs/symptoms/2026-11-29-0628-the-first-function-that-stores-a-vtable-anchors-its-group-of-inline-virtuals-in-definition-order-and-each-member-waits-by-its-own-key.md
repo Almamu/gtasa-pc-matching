@@ -55,7 +55,11 @@ original's order, the functions out go **602 → 113**, and against ours **1,005
 13 → 0, Bmx 24 → 1, Vehicle 46 → 7, TaskBasic 87 → 17, TaskCarAccessories 59 → 9 (against ours). It also fixes hld5's
 inline set, which missed copies LINK drops from the object. Most of what's left is in-class virtual destructors: cl
 writes `??1` after `??_G` in some classes and in definition order in others, and "destructors last" gave 224, so it's
-left out.
+left out. Combined with imp2's generated-member rules over all 368 units (pred3's scratch `fm/pred3/kit/sim3.py`, IL
+on cbb43827c; #3750 [7251980590](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7251980590)), the
+prediction against the original goes 808 → **281** functions and the units it gets exactly as ours 287 → **318**.
+Three units get worse: ModelInfo 0 → 10, because vt.py finds no vtable store in `??1CBaseModelInfo` and misses the
+base's anchor, VehicleModelInfo and script.
 
 **Applied:**
 - **TaskAnims** (`~CTaskComplexPlayHandSignalAnim`, src/Game/Task/TaskAnims.cpp:576, 61bdf0): the predictor gives our

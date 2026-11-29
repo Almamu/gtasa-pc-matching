@@ -30,7 +30,7 @@ their PRs in full, so they're cited, not repeated: spr's
 | #4362 | maintainer | spr | Sprite.cpp on the empty `.pch`, two FAKEMATCH moves (#4358): copies 199 → 198, image 53,677 → 48,297 | none of ours |
 | #4363 | maintainer | cpo6 | the third, maths-only `.pch` for IplStore, Collision, AnimBlendNode: copies 199 → 195, image -430 | none of ours |
 | #4364 | maintainer | own4 | docs: the last four own functions, three invented forms measured | docs |
-| #4365 | zsrv | lst | RequestTxd ahead of EmptyStreamingFunction1, script11's stuntjump.h: image -393, census -2 | aud140 (claimed; no result when this was written) |
+| #4365 | zsrv | lst | RequestTxd ahead of EmptyStreamingFunction1, script11's stuntjump.h: image -393, census -2 | aud140 ([7251928941](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7251928941)): **sound**, image 47,867 → 47,474 as claimed; FYI #4349's body is stale on the pair |
 | #4366 | maintainer | fea | Frontend's held copies (FAKEMATCH #4361, #4262 moved): image 47,867 → 42,551 | none of ours |
 
 #4349, #4351, #4358 and #4361 are issues (the FAKEMATCHes for RequestAnimations, MemoryMgr, Sprite and the Pad.h
@@ -39,9 +39,16 @@ unless named: cen11 ([7250094814](https://github.com/Almamu/gtasa-pc-matching/is
 sum13 (#3296 [7250192353](https://github.com/Almamu/gtasa-pc-matching/issues/3296#issuecomment-7250192353)), pth3
 ([7249561002](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7249561002)), vtx
 ([7250794051](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7250794051)), aud139 (#3751, above),
-imp2 ([7251381778](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7251381778)) and stw (#3751
-[7251592795](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7251592795)). pred3 and aud140 were
-still running, with no result file.
+imp2 ([7251381778](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7251381778)), stw (#3751
+[7251592795](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7251592795)) and pred3
+([7251980590](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7251980590), #3751
+[7251980812](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7251980812)). pred3 merged vtx's and
+imp2's predictors (sim3: 281 functions mispredicted against the original over all 368 units, 318 units exact on ours)
+and searched every backed definition order with it: libGTASA's line order is worse than ours in 44 of the 112 units
+where it differs, so PC's own order is already the original's. Its one candidate, Camera's
+Process_SpecialFixedForSyphon after IsTimeToExitThisDWCineyCamMode (Camera.obj 9 → 8 out in a scratch compile),
+breaks Process_DW_BirdyCam's count window (51b850, build.py doesn't match), and all 29 placements that fix the copy
+are past it. Nothing landed.
 
 **Counts** (doc74, fresh on main cbb43827c = #4366, 06:10-06:30Z, serial; zsrv's scratch `fm/doc74/m/` and
 `fm/doc74/img/`, kit `fm/doc74/kit/meas.sh`, `img.sh`). The figures in brackets are doc73's on 4c3f07902.
@@ -78,9 +85,9 @@ still running, with no result file.
 - **Issues:** **32 open** (gh, 06:21Z): 25 FAKEMATCH issues (#4358 and #4361 new), #2746, #3296, #3736, #3739,
   #3740, #3741 and #3750. `git grep 'FAKEMATCH (#' -- src` gives 41 lines across 25 issues (36 across 22). Open PRs:
   the maintainer's draft #4308 only.
-- **Rooms:** not re-probed (aud140 and pred3 were running). The latest full map is lst's `cwprobe --full` on
-  57c29bc18 + #4365 (26/26 at 0, as rqb's #4356 run but carctrl 430050 at wp4's -4..+6); spr and fea ran
-  `count-windows.py --shifts -2:2` on their units' neighbours.
+- **Rooms:** not re-probed here (aud140 and pred3 had runs going). The latest full map is aud140's `cwprobe --full`
+  on 227c42f07 (#4365), identical to its parent 87449dc22's; lst's on 57c29bc18 + #4365 was 26/26 at 0, carctrl
+  430050 at wp4's -4..+6. fea's #4366 came after both; it ran `count-windows.py --shifts -2:2` on its neighbours.
 
 **Learned.** All 2026-11-29-0628, plus one extended file:
 
@@ -137,9 +144,10 @@ still running, with no result file.
 **Next.**
 
 - The rulings on own4's A/S/T and stw's s3/s2. If s3 or a real cause lands, #4216's Shutdown block goes with it.
-- aud140's verdict on #4365, and pred3's outcome.
-- One predictor: vtx's `--vt` with imp2's sim2 over all 368 units, then the in-class virtual destructor rule (`??1`
-  after `??_G` in some classes, in definition order in others).
+- #4349's body: aud140's FYI (its value paragraph names the old pair and RequestIpl's old address).
+- pred3's predictor: ModelInfo's missed base anchor, the in-class virtual destructor rule (`??1` after `??_G` in
+  some classes, in definition order in others), count windows inside the search, and a file-attributed IL model so
+  include moves can be searched offline.
 - cover: what `??_H` user the original parsed ahead of formation.h without changing cover.obj's `.bss`.
 - Bmx's FindWheelWidth and BlowUpCar wait with nothing to wait on: no rule yet. Vehicle's GetHeightAboveRoad has a
   placing form (an out-of-class body) that libGTASA contradicts.
