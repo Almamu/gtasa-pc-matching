@@ -123,6 +123,8 @@ m_ListOfProcessedBuildings at 0xb18, the original's c197c8 and c1a2b8.
   gen2 also traced AEWMADecoder's `??_G`/`??_E` (669 bytes) to a misattributed row: nullsub_284 (502ee0, `ret 8`) is
   CAEWaterCannonAudioEntity::AddAudioEvent (theirs, libGTASA's AEWaterCannonAudioEntity.cpp:69, a 2-byte empty body;
   declared at src/Game/Audio/AEWaterCannonAudioEntity.h:41 and defined nowhere), the first function of
-  AEWaterCannonAudioEntity.obj, where main has it as AEWMADecoder.cpp's Func502ee0 (src/Game/Audio/AEWMADecoder.cpp:313). Moving that row (functions.csv, labels, matched) lets Initialise sit after FillBuffer
-  and gives 1 → 0 in a scratch compile. It's a config change, which the maintainer's cpo7 has claimed (#3751
-  [7259955364](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7259955364)).
+  AEWaterCannonAudioEntity.obj, where main had it as AEWMADecoder.cpp's `Func502ee0`. Moving that row (functions.csv, labels, matched) lets Initialise sit after FillBuffer
+  and gives 1 → 0 in a scratch compile. It's a config change, which the maintainer's cpo7 landed as #4381 (merged
+  18:27Z): AddAudioEvent defined at its DWARF place in AEWaterCannonAudioEntity.cpp, the row moved, Initialise after
+  FillBuffer; copies 179 → 178, image 31,597 → 30,928, same bytes
+  ([cpo7's entry](../journal/2026-11-29-1759-cpo7-census-the-bytes-outside-text-are-shifted-runs-pads-the-compact-gap-is-five-refusals-and-502ee0-is-addaudioevent.md)).

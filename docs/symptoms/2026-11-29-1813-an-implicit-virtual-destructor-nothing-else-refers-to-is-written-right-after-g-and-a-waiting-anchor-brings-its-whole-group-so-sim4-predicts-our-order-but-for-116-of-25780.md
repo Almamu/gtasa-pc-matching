@@ -88,3 +88,9 @@ chains (`kit/cls.py` lists them).
 count-blocked Syphon move, and pred4's include search on lib4 finds the same copies-only set as sim3 does on today's
 main (carctrl's two, inside #4372, and taskallocator's PedGroup.h, dropped). So the "used up" verdicts for definition
 orders and single include lines stand, now on a model that misses 116 placements instead of 302.
+
+**The next step is running** (res2, zsrv's scratch `fm/res2-result.txt`, not finished when this was written): sim5
+adds six rules T1-T6 for the template families and OctTree, 116 → 24 against ours and 203 → 174 against the original on
+767b6635f. One of them is a reader bug, not a compiler rule: il-dump's IL has line records (`O\x01` and a line number),
+and a line number whose byte is 0x26 was read as a reference (`&` and a number), which gave TaskCar's
+CTaskTimer::IsOutOfTime a false wait. Every IL reader that scans for 0x26 has it (lib3, lib4, pchrec, ilrec).
