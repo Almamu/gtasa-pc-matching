@@ -54,8 +54,9 @@ src/Game/win/event.cpp /Yc (PCH_CREATOR), the project's "Create Precompiled Head
 and that compile is event.obj; C's is made from a unit of build.py's own (PCH_UNIT). The few units of NO_PCH_UNITS are
 compiled without it, the one exception (#3750), those of EMPTY_PCH_UNITS with a second one that holds no header
 (src/Game/precompiled_empty.h, #3751), and those of MATHS_PCH_UNITS with a third that holds only the maths headers
-(src/Game/precompiled_maths.h, #3751), and those of TLATE_PCH_UNITS with a fourth, precompiled.h's with Timer.h
-after tag.h (src/Game/precompiled_tlate.h, #3751). --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py)
+(src/Game/precompiled_maths.h, #3751), those of TLATE_PCH_UNITS with a fourth, precompiled.h's with Timer.h after
+tag.h (src/Game/precompiled_tlate.h, #3751), and those of PLACEABLE_PCH_UNITS with a fifth, the maths headers and
+Placeable.h (src/Game/precompiled_placeable.h, #3751). --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py)
 compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled
 header that file's text instead, for experiments only (2026-11-20, pchbss): its `#include "..."` lines are found from
 src/, and what they reach of src/ is in the cache keys (pch_digest).
@@ -254,9 +255,6 @@ MATHS_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_maths.h")
 MATHS_PCH_UNITS = [
     # NO_PCH_UNITS' (copies 9 to 3 without the .pch, pcho): 1 to 0, InitSlerp
     "src/Game/Animation/AnimBlendNode.cpp",
-    # EMPTY_PCH_UNITS' (11 to 9 under it): 4 to 2, CMaths::Min, CVector() and CVector2D(const CVector &) in, but
-    # CPlaceable::GetPosition out
-    "src/Game/Buildings/IplStore.cpp",
     # EMPTY_PCH_UNITS' (4 to 3 under it): 3 to 2, CPlaceable::GetMatrix
     "src/Game/Collision/Collision.cpp",
     # precompiled.h's (2 to 2 under it, 1 under the empty header or none, with ReturnFloat after TimeCycle.h): 2 to 0,
@@ -278,6 +276,17 @@ TLATE_PCH_UNITS = [
     "src/Game/Control/record.cpp",  # 1 to 0
     "src/Game/Control/script.cpp",  # 10 to 8
     "src/Game/Control/script12.cpp",  # 5 to 3, CCamera's IsCamTrackScriptRunning and IsCamMoveScriptRunning
+]
+# the units compiled with /FI and /Yu of PLACEABLE_PCH_HEADER, a fifth precompiled header that holds the maths headers
+# and Placeable.h, made and used as EMPTY_PCH_HEADER is (#3751, draft for the user's ruling). The original's copies of
+# CSimpleTransform::GetTranslate and CPlaceable::GetPosition (404380, 4043a0) come where only a precompiled Placeable.h
+# puts them, but Collision.cpp and TimeCycle.cpp get worse with it in MATHS_PCH_HEADER (copies 1 to 4 and 0 to 1), so it
+# can't be the maths header's. The numbers are LINK 7 image bytes against the patched exe, on 3a84264a8. Journal:
+# docs/journal/2026-11-29-*-pcl-placeable-*
+PLACEABLE_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_placeable.h")
+PLACEABLE_PCH_UNITS = [
+    # MATHS_PCH_UNITS' (EMPTY_PCH_UNITS' before them): IplStore.obj's bytes 2,074 to 36, the run 404190-4043c0 in place
+    "src/Game/Buildings/IplStore.cpp",
 ]
 # what every compile that makes a precompiled header holds, in every process of the worktree (pch_lock)
 PCH_LOCK = "pch.lock"
@@ -816,8 +825,8 @@ def uses_empty_pch(source):
 
 def second_pch_header(source):
     """The header a game cl 13 file is compiled with /Yu of in place of precompiled.h: EMPTY_PCH_HEADER for
-    EMPTY_PCH_UNITS, MATHS_PCH_HEADER for MATHS_PCH_UNITS, TLATE_PCH_HEADER for TLATE_PCH_UNITS, else None (source: a
-    path, or one relative to the root)."""
+    EMPTY_PCH_UNITS, MATHS_PCH_HEADER for MATHS_PCH_UNITS, TLATE_PCH_HEADER for TLATE_PCH_UNITS, PLACEABLE_PCH_HEADER
+    for PLACEABLE_PCH_UNITS, else None (source: a path, or one relative to the root)."""
     if uses_empty_pch(source):
         return EMPTY_PCH_HEADER
     relative = os.path.relpath(os.path.join(ROOT, source), ROOT).replace(os.sep, "/")
@@ -825,6 +834,8 @@ def second_pch_header(source):
         return MATHS_PCH_HEADER
     if relative.lower() in {unit.lower() for unit in TLATE_PCH_UNITS}:
         return TLATE_PCH_HEADER
+    if relative.lower() in {unit.lower() for unit in PLACEABLE_PCH_UNITS}:
+        return PLACEABLE_PCH_HEADER
     return None
 
 
