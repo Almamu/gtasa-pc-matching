@@ -5316,7 +5316,7 @@ address,size,name,unit
 502c10,48,sub_502C10,Game/Audio/AEWMADecoder.cpp
 502c40,32,CAudioFileWindowsMedia__scalar_destructor,Game/Audio/AEWMADecoder.cpp
 502c60,640,CAEWMADecoder__init,Game/Audio/AEWMADecoder.cpp
-502ee0,16,nullsub_284,Game/Audio/AEWMADecoder.cpp
+502ee0,16,nullsub_284,Game/Audio/AEWaterCannonAudioEntity.cpp
 502ef0,48,ZN25CAEWaterCannonAudioEntity16UpdateParametersEP8CAESounds,Game/Audio/AEWaterCannonAudioEntity.cpp
 502f20,48,ZN25CAEWaterCannonAudioEntity15ClearSplashInfoEv,Game/Audio/AEWaterCannonAudioEntity.cpp
 502f50,48,ZN25CAEWaterCannonAudioEntity13SetSplashInfoE7CVectorf,Game/Audio/AEWaterCannonAudioEntity.cpp
