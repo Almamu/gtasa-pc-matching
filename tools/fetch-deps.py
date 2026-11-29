@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Downloads what deps/ is made from into deps/<folder>/ (gitignored) and checks each file against its sha256.
+
+usage: fetch-deps.py [--no-compact]
+
+The same on Windows, Linux and macOS: only Python's standard library, no curl or sha256sum. tools/fetch-deps.sh runs
+this. A file already there is checked and not fetched again; a download that's cut off goes on from where it stopped
+(<file>.part) the next time. tools/extract-deps.sh unpacks what it fetched (README.md, "Getting started").
+
+--no-compact leaves out compact.rar, the compact exe (a game file): the build doesn't need it, only
+tools/check-relocation.py and a build's report of where it differs.
+"""
+import hashlib
+import os
+import shutil
+import sys
+import time
+import urllib.error
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# (folder of deps/, file, url, sha256): each from its original publisher, or an archive of it, where one exists
+FILES = [
+    # the compact exe: password protected, tools/extract-deps.sh unpacks it
+    ("compact", "compact.rar", "https://public.sannybuilder.com/gtasa_exe_idb/compact.rar",
+     "576afc9d4b25a988490fc671e00def3575c6b358b2113b4e1420fe743c72a3fe"),
+    ("vsnet2002", "en_vs.net_pro_full.exe", "https://archive.org/download/en_vs.net_pro_full/en_vs.net_pro_full.exe",
+     "440949f3d152ee0375050c2961fc3c94786780b5aae7f6a861a5837e03bf2dac"),
+    ("dx90bsdk", "dx90bsdk.exe", "https://archive.org/download/dx90bsdk/dx90bsdk.exe",
+     "8949747e609c4d8422772ad4334d86199e69411e1fbd2ae043cf8783e8f2c31b"),
+    ("qt6sdk", "QT6SDK_Win.zip",
+     "https://ftpmirror.your.org/pub/misc/apple/ftp.apple.com/developer/Development_Kits/QT6SDK_Win.zip",
+     "b5a921394d642c7b3228ac755ffb63d8497751beed24286af8387aae4fda67ff"),
+    ("rw36", "RW36.zip", "http://aap.papnet.eu/RW/RW36.zip",
+     "fad9555d05e4aa4e97ca51a0ce077563868b6c837ee1a387a6626e65c85ee64c"),
+    # RenderWare's compiler, VC6 SP5 with the Processor Pack: the Visual C++ 6.0 disc only for MSPDB60.DLL, SP5 for
+    # the compiler and the Processor Pack for its C2.DLL
+    ("vc6", "VCP600ENU1.7z", "https://archive.org/download/X04-58170/1999-02_X04-58170_X04-58170_VCP600ENU1.7z",
+     "4e3fa95110e263fe4a42fe151b3f5208d414db72c006beee999a76c6c0ed4261"),
+    ("vc6", "vs6sp5.exe", "https://archive.org/download/vcpp5/vs6sp5.exe",
+     "10a834041223ad21181c0e87c0a90930d976498556af2e8f959a044101e6a604"),
+    ("vc6", "vcpp5.exe", "https://archive.org/download/vcpp5/vcpp5.exe",
+     "96817df1bb0cb58e5b1d0fbcc5b993a63548182add1fbff66365401203ecfb6c"),
+    # the Windows Media Format 9 Series SDK, for wmsdkidl.h's GUIDs and wmsdk.h's strings (the game's osw/video code
+    # includes them with initguid.h): Microsoft's own download, kept by the Wayback Machine
+    ("wmfsdk9", "WMFormatSDK.exe", "https://web.archive.org/web/20060106061547id_/http://download.microsoft.com/download/"
+     "0/9/6/096c0a87-9edc-40a5-9ebc-ee8e3605ddb2/WMFormatSDK.exe",
+     "50b703ab27f03fc9e909f3ff9707cf6a81d7054bb0a761324b4b5df0b97131d5"),
+    # the Ogg Vorbis SDK of Nov 2003 (vorbisfile.h and vorbisfile.lib), vorbis.com's own download, kept by the Wayback
+    # Machine
+    ("oggvorbis-win32sdk-1.0.1", "OggVorbis-win32sdk-1.0.1.zip",
+     "https://web.archive.org/web/20160420051043id_/http://www.vorbis.com/files/1.0.1/windows/OggVorbis-win32sdk-1.0.1.zip",
+     "fead50bbdf6a17e695b8b628f4ebe2c64a8f589ca6b983909484f4f361afbfcc"),
+    # Creative's EAX 4.0 eax.h (rev 1.6.3, Feb 2003), as Jedi Academy's released source has it: Creative's SDK isn't
+    # online
+    ("eax40/include", "eax.h", "https://raw.githubusercontent.com/grayj/Jedi-Academy/master/codemp/client/eax/eax.h",
+     "10b2b2c4532185009280e64200c892e470dfe59fba2be3d74a6074709eb55b97"),
+    # Creative's EAX Unified import library (EAX.DLL by ordinal, EAXDirectSoundCreate8 at 6), as the EAX 2.0 SDK in
+    # Dark Basic Pro's released source has it: Creative's EAX 4.0 Unified SDK download is login-only and not archived
+    ("eax-unified/lib", "eax.lib",
+     "https://raw.githubusercontent.com/Dark-Basic-Software-Limited/Dark-Basic-Pro/Initial-Files/SDK/EAX2/Libs/eax.lib",
+     "0c18782e18790cef8ff1b74226248211ab9eba95744b56e30eb0d54ad1522fa8"),
+    # zlib, libpng and libjpeg aren't downloaded: their releases' files are committed in thirdparty/ (docs/third-party.md)
+]
+TRIES = 5
+
+
+def sha256(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def download(url, part):
+    """Appends what's left of url to part, from its size on: where the server won't send a range, from the start."""
+    done = os.path.getsize(part) if os.path.exists(part) else 0
+    request = urllib.request.Request(url, headers={"User-Agent": "fetch-deps"})
+    if done:
+        request.add_header("Range", f"bytes={done}-")
+    try:
+        response = urllib.request.urlopen(request, timeout=60)
+    except urllib.error.HTTPError as e:
+        if e.code == 416 and done:
+            return  # nothing left to send: it's all in part
+        raise
+    with response:
+        if done and response.status != 206:
+            done = 0
+        total = response.headers.get("Content-Length")
+        total = int(total) + done if total else None
+        shown = time.monotonic()
+        with open(part, "ab" if done else "wb") as f:
+            for block in iter(lambda: response.read(1 << 20), b""):
+                f.write(block)
+                done += len(block)
+                if time.monotonic() - shown > 5:
+                    shown = time.monotonic()
+                    print(f"  {done >> 20} MB" + (f" of {total >> 20} MB" if total else ""), flush=True)
+
+
+def fetch(folder, name, url, wanted):
+    """Gets deps/<folder>/<name> and checks it. Returns whether it's the file wanted."""
+    directory = os.path.join(ROOT, "deps", *folder.split("/"))
+    path = os.path.join(directory, name)
+    os.makedirs(directory, exist_ok=True)
+    if os.path.exists(path):
+        if sha256(path) == wanted:
+            print(f"deps/{folder}/{name}: OK")
+            return True
+        print(f"deps/{folder}/{name} isn't the file wanted, fetching it again")
+        os.remove(path)
+    part = path + ".part"
+    print(f"fetching {name} from {url}", flush=True)
+    for attempt in range(1, TRIES + 1):
+        try:
+            download(url, part)
+            break
+        except (OSError, urllib.error.URLError) as e:
+            print(f"  {e}" + (", trying again" if attempt < TRIES else ""), flush=True)
+            time.sleep(5 * attempt)
+    else:
+        return False
+    found = sha256(part)
+    if found != wanted:
+        os.remove(part)
+        print(f"deps/{folder}/{name}: FAILED, its sha256 is {found}, not {wanted}")
+        return False
+    shutil.move(part, path)
+    print(f"deps/{folder}/{name}: OK")
+    return True
+
+
+def main():
+    files = [f for f in FILES if not ("--no-compact" in sys.argv and f[0] == "compact")]
+    failed = [f"deps/{folder}/{name}" for folder, name, url, wanted in files if not fetch(folder, name, url, wanted)]
+    if failed:
+        sys.exit(f"{len(failed)} of {len(files)} files not fetched: {', '.join(failed)}")
+    print(f"{len(files)} files fetched and checked: tools/extract-deps.sh unpacks them")
+
+
+if __name__ == "__main__":
+    main()

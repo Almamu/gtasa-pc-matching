@@ -6,11 +6,11 @@ match is in [decompiling.md](decompiling.md). This page only puts them in order.
 
 ## 1. Set up
 
-The repository is private: the maintainer invites contributors.
-
-1. Enter the shell with `direnv allow` or `devenv shell`, as in the README's [Building](../README.md#building).
-2. Get the toolchain into `deps/` with `tools/extract-deps.sh`, or the zip from `tools/package-deps.py`. The build doesn't
-   need the game, but playing a build does, and your copy never goes in the repository.
+1. Enter the shell with `direnv allow` or `devenv shell`, as in the README's [Getting started](../README.md#getting-started)
+   (or the tools it lists for Linux without Nix, or Windows).
+2. Get the toolchain into `deps/` one of the README's three ways: the prepared zip, `tools/fetch-deps.py` and
+   `tools/extract-deps.sh`, or your own copies. The build doesn't need the game, but playing a build does, and your copy
+   never goes in the repository.
 3. `python3 tools/build.py` must end in `matches`.
 4. Have `../gtasa-android` next to this repository if you can, as it's where names and a starting point come from. It and
    its migrated IDA database are the only things that may be copied from. Tell your agent so, and make sure it passes that

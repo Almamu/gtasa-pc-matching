@@ -304,6 +304,41 @@ LINK7 = False
 # the switch-over (#3736, ROADMAP.md Phase 2): True makes LINK 7.0 build.py's link, and --ld ld's again for a while;
 # ide.py follows it. It goes True once build.py --link7 matches (the function order, #3750)
 LINK7_BY_DEFAULT = False
+# what deps/ has to hold, one file of each piece the build can't do without, and what that piece is: README.md's
+# "Getting started" says where each comes from. main() checks them before it starts, as ide.py does
+DEPS = [("deps/vc7/BIN/CL.EXE", "VS.NET 2002's cl 13"), ("deps/vc7/BIN/ML.EXE", "VS.NET 2002's ML 7"),
+        ("deps/vc7/BIN/LINK.EXE", "VS.NET 2002's LINK 7.0"),
+        ("deps/vc7/PLATFORMSDK/Include/Windows.h", "VS.NET 2002's Platform SDK"),
+        ("deps/vc6/BIN/CL.EXE", "VC6 SP5's cl, RenderWare's"),
+        ("deps/vc6/BIN/C2.DLL", "the VC6 Processor Pack's C2.DLL"),
+        ("deps/dx90bsdk/sdk/Include/d3d9.h", "the DirectX 9.0b SDK"),
+        ("deps/rw36/RW36/Graphics/rwsdk/include/d3d9", "the RenderWare 3.6 SDK"),
+        ("deps/qt6sdk/QT6 SDK (Win)/Interfaces & Libraries/QTDevWin/Libraries/qtmlClient.lib",
+         "the QuickTime 6 SDK for Windows"),
+        ("deps/wmfsdk9/sdk/include/wmsdk.h", "the Windows Media Format 9 Series SDK"),
+        ("deps/oggvorbis-win32sdk-1.0.1/lib/vorbisfile.lib", "the Ogg Vorbis SDK"),
+        ("deps/eax40/include/eax.h", "the EAX 4.0 SDK's eax.h"),
+        ("deps/eax-unified/lib/eax.lib", "Creative's EAX Unified eax.lib")]
+
+
+def missing_prerequisites(ld):
+    """What a build needs and hasn't got, one line each (README.md, "Getting started"): deps/'s pieces, wine where
+    this isn't Windows, GNU ld if it links with ld, and capstone. Checked first, so that nothing is left to fail on
+    after minutes of compiling."""
+    problems = [f"{path} is missing ({what})" for path, what in DEPS
+                if not os.path.exists(os.path.join(ROOT, *path.split("/")))]
+    if not vc7.WINDOWS and not shutil.which("wine"):
+        problems.append("wine isn't on the PATH: the compilers in deps/ are Windows programs")
+    if ld and not shutil.which(LINKER):
+        problems.append(f"{LINKER} isn't on the PATH: binutils for mingw-w64's i686 target (on Windows, MSYS2's "
+                        r"mingw-w64-cross-mingw32-binutils, with C:\msys64\opt\bin and C:\msys64\usr\bin on the PATH)")
+    try:
+        import capstone  # noqa: F401
+    except ImportError:
+        problems.append(f"capstone isn't installed for {sys.executable}: python -m pip install capstone")
+    return problems
+
+
 CODE_START = 0x401000
 LAUNCH_ATTEMPTS = 3
 LAUNCH_FAILURE = "ShellExecuteEx failed"
@@ -1647,6 +1682,10 @@ def main():
     LINK7 = "--link7" in sys.argv or (LINK7_BY_DEFAULT and "--ld" not in sys.argv)
     if "--no-pch" in sys.argv:
         os.environ[PCH_VARIABLE] = "0"
+    problems = missing_prerequisites(ld=not LINK7)
+    if problems:
+        sys.exit("\n".join(problems + ["the toolchain isn't all there: README.md's \"Getting started\" says where "
+                                        "each piece comes from"]))
     nonmatching = "--nonmatching" in sys.argv
     files = nonmatching_sources() if nonmatching else sources()
     if nonmatching:

@@ -244,8 +244,9 @@ Not built yet, as there's no linker here to try it with (no lld-link, no MSVC `l
 - **Python 3** (3.8 or later). `ide.cmd` runs it with `GTASA_PYTHON` if that's set (a full path to `python.exe`),
   else the `py` launcher, else `python` from the `PATH`. Microsoft Store's `python` stub doesn't count. Matching needs
   `capstone` for the SecuROM pass: `py -3 -m pip install capstone`.
-- **`deps\`**, the zip from `tools/package-deps.py` unzipped in the repository's root. No game files are needed to
-  build.
+- **`deps\`**, one of the three ways in the README's [Getting started](../README.md#getting-started): the prepared
+  zip unzipped in the repository's root, `tools\fetch-deps.py` and `tools/extract-deps.sh`, or your own copies. A
+  piece that's missing is a `GTASA0006` error naming it. No game files are needed to build.
 - **GNU ld**, `i686-w64-mingw32-ld`, until build.py links with LINK 7.0 (`LINK7_BY_DEFAULT`, above): Matching links
   with it, and the NMake projects' NonMatching too. MSYS2's `pacman -S mingw-w64-cross-mingw32-binutils` puts it in
   `C:\msys64\opt\bin`. `ide.py` finds it there by itself (with `C:\msys64\usr\bin` for its `msys-2.0.dll`), or
