@@ -149,9 +149,9 @@ precompiled content for that unit (#3751). Game has a cause and only the invente
   operators, so re-measure any PR that was measured without it on top of it.
 - tail's Vector2D.h sub-order b (Radar 1 → 0 predicted) moves `/=` out of the class, which adds symbols to the `.pch`
   stream: measure Camera and Stats first. Radar is rdx's (#4383).
-- res2's two-line PedGroup.cpp move (PedAttractor.h ahead of Events.h, claim
-  [7260140390](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7260140390)) and its sim5. Both
-  are still running, and the outcome isn't in its result file yet.
+- res2's sim5, whose result file is still being written. Its PedGroup.cpp move (PedAttractor.h ahead of Events.h,
+  claim [7260140390](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7260140390)) merged as #4384
+  (copies 179 → 178, image -684 on its base) just after these counts were taken, so they don't include it; audit it.
 - pair4.py's two other hits: TaskCar's Vehicle.h + Route.h (`.bss` changed under wp4's line) and taskallocator's (+13
   bytes). TaskCar's Vehicle.h is in cpo7's WP-V, and AEStaticChannel_PC's `??_E` (422 bytes, tail's single-move lead)
   is in its WP-G (#3751 [7260354499](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7260354499)).
