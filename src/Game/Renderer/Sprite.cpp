@@ -1,7 +1,10 @@
 #include "Sprite.h"
 #include "Draw.h"
-#include "sprite2d.h"
+// FAKEMATCH (#4358): Android's Sprite.cpp includes sprite2d.h ahead of Camera.h. Under the empty .pch this order puts
+// GetViewMatrix's copy (70cdd0) ahead of AddTrilistIndices' (70cde0), as the original has them; it stands in for the
+// ~37,156 bytes of the original unit's own IL that nothing backed supplies (docs/journal/2026-11-29-0353-spr-*)
 #include "../Core/Camera.h"
+#include "sprite2d.h"
 #include "../Maths/Maths.h"
 #include "../Maths/matrix.h"
 #include "../RwStuff/handy.h"
@@ -54,26 +57,6 @@ bool CSprite::CalcScreenCoors(const RwV3d &In, RwV3d *pResult, float *pScaleX, f
     *pScaleY *= 70.0f / CDraw::GetFOV();
 
     return true;
-}
-
-float CSprite::CalcHorizonCoors()
-{
-    CVector In, Result;
-    float recipZ;
-
-    In.x = TheCamera.GetPosition().x;
-    In.y = TheCamera.GetPosition().y;
-
-    In.x += TheCamera.CamFrontXNorm * 3000.0f;
-    In.y += TheCamera.CamFrontYNorm * 3000.0f;
-    In.z = 0.0f;
-
-    Result = TheCamera.GetViewMatrix() * In;
-
-    recipZ = 1.0f / Result.z;
-    Result.y *= recipZ * RsGlobal.screenHeight;
-
-    return Result.y;
 }
 
 inline void CSprite::CheckSpriteBufferLoad()
@@ -1180,4 +1163,27 @@ void CSprite::Set4Vertices2D(RwIm2DVertex *maVertices, float x1, float y1, float
     RwIm2DVertexSetU(pv, 0.0f, fRecipCameraZ);
     RwIm2DVertexSetV(pv, 1.0f, fRecipCameraZ);
     RwIm2DVertexSetIntRGBA(pv, TopLeftrgba.red, TopLeftrgba.green, TopLeftrgba.blue, TopLeftrgba.alpha);
+}
+
+// FAKEMATCH (#4358): libGTASA's DWARF defines this at Sprite.cpp:208, right after CalcScreenCoors. Defined last, it
+// comes out after the Set4Vertices2D pair (70e3e0) under the empty .pch, as the original's held copy of it does; it
+// stands in for the original unit's own IL that nothing backed supplies
+float CSprite::CalcHorizonCoors()
+{
+    CVector In, Result;
+    float recipZ;
+
+    In.x = TheCamera.GetPosition().x;
+    In.y = TheCamera.GetPosition().y;
+
+    In.x += TheCamera.CamFrontXNorm * 3000.0f;
+    In.y += TheCamera.CamFrontYNorm * 3000.0f;
+    In.z = 0.0f;
+
+    Result = TheCamera.GetViewMatrix() * In;
+
+    recipZ = 1.0f / Result.z;
+    Result.y *= recipZ * RsGlobal.screenHeight;
+
+    return Result.y;
 }
