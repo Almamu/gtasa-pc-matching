@@ -27,6 +27,9 @@ Camera.h still came after it. Both lines are moves, not additions, and they're u
 |-|-|-|-|
 | measured | 177 → **176** (TaskCar.obj 1 → 0) | 30,674 → **30,480** (29,128 → 28,934) | 0x425284 → 0x425315; objects laid out 827 → 828 |
 
+After merging main 253ebc2c3 (#4381, #4383, #4384): 174 copies, image 28,415 bytes differ (26,869 patched), `.text`
+in place 0x4257ea, 830 objects laid out, bssdump 0 of 473 against 06c982972's.
+
 These stay the same: the bytes (build `matches`), bssdump (0 of 473 objects differ), `.rdata` and `.data`. TaskCar.cpp
 has no count-fragile function, and no header changed.
 
