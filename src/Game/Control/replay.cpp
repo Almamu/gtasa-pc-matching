@@ -185,6 +185,9 @@ uint32 nUnused97F668;
 // (`and edx, 200h`), with esi read before it's set: crack bytes, not a back-end stage [48/550]
 CPlayerInfo CReplay::PlayerInfo;
 
+// Defined after IsThisVehicleUsedInRecording (below), and DealWithNewPedPacket calls it first
+void RestorePlayerClothes(CPedClothesDesc *pClothes, CPacketPlayerClothes *pPacket);
+
 void PrintElementsInPtrList()
 {
 }
@@ -641,33 +644,6 @@ bool IsPedPoolConversionValid(int32 Index) // real name unknown: named from what
 bool IsVehiclePoolConversionValid(int32 Index) // real name unknown: named from what it does (was sub_45C490)
 {
     return CReplay::m_VehiclePoolConversion[Index] >= 0;
-}
-
-// real name unknown: named from what it does (PC only) (was sub_45c750)
-// The textures through GetTextureKeyArray, as RestorePlayerClothes writes them: the original's copy of
-// CPedClothesDesc::GetTexture (474590) is among script12.cpp's, so this file didn't use it (#3751)
-void StorePlayerClothes(CPedClothesDesc *pClothes, CPacketPlayerClothes *pPacket)
-{
-    pPacket->field_0 = 19;
-    int32 i;
-    for (i = 0; i < 10; i++)
-        pPacket->field_4[i] = pClothes->GetModel(i);
-    for (i = 0; i < 18; i++)
-        pPacket->field_2c[i] = pClothes->GetTextureKeyArray()[i];
-    pPacket->field_74 = pClothes->GetFatStat();
-    pPacket->field_76 = pClothes->GetStrengthStat();
-}
-
-// real name unknown: named from what it does (PC only) (was sub_45c7d0)
-void RestorePlayerClothes(CPedClothesDesc *pClothes, CPacketPlayerClothes *pPacket)
-{
-    int32 i;
-    for (i = 0; i < 10; i++)
-        pClothes->GetModelKeyArray()[i] = pPacket->field_4[i];
-    for (i = 0; i < 18; i++)
-        pClothes->GetTextureKeyArray()[i] = pPacket->field_2c[i];
-    pClothes->SetFatStat(pPacket->field_74);
-    pClothes->SetStrengthStat(pPacket->field_76);
 }
 
 // reads the ped update packet that StorePedUpdatePacket writes
@@ -1376,6 +1352,52 @@ bool CReplay::IsThisVehicleUsedInRecording(int32 Index)
     return false;
 }
 
+// The definitions from here to the end are in the order that makes cl 13 write the original's layout (45c4b0-460500):
+// libGTASA has no replay.cpp, so PC's own layout is the evidence (rpl, 2026-11-29). StorePlayerInfoVariables is the
+// first user of CPlayerInfo's implicit operator=, so cl writes CPlayerPedData's (45c4b0) at its slot among the functions
+// that need nothing (after IsVehiclePoolConversionValid, ahead of StorePlayerClothes), CPlayerInfo's (45def0) at the
+// same slot among the held ones (after IsThisVehicleUsedInRecording), and holds StorePlayerInfoVariables itself a round
+// longer (45f020). RestorePlayerInfoVariables, a later user, then comes out in place, right after the copy. With
+// RestorePlayerInfoVariables as the first user, it and the four functions that wait on it through calls
+// (RestoreStuffFromMem, FinishPlayback, PlayBackThisFrameInterpolation, FastForwardToTime) were written last.
+void CReplay::StorePlayerInfoVariables()
+{
+    PlayerInfo = CWorld::Players[0];
+    CWorld::Players[0].PlayerPedData.m_Wanted = NULL;
+    CWorld::Players[0].PlayerPedData.m_pClothes = NULL;
+    CWorld::Players[0].PlayerPedData.m_ArrestingOfficer = NULL;
+    CWorld::Players[0].m_pSkinTexture = NULL;
+    CWorld::Players[0].PlayerPedData.m_MeleeWeaponAnimReferenced = ANIM_STD_PED;
+    CWorld::Players[0].PlayerPedData.m_MeleeWeaponAnimReferencedExtra = ANIM_STD_PED;
+}
+
+// real name unknown: named from what it does (PC only) (was sub_45c750)
+// The textures through GetTextureKeyArray, as RestorePlayerClothes writes them: the original's copy of
+// CPedClothesDesc::GetTexture (474590) is among script12.cpp's, so this file didn't use it (#3751)
+void StorePlayerClothes(CPedClothesDesc *pClothes, CPacketPlayerClothes *pPacket)
+{
+    pPacket->field_0 = 19;
+    int32 i;
+    for (i = 0; i < 10; i++)
+        pPacket->field_4[i] = pClothes->GetModel(i);
+    for (i = 0; i < 18; i++)
+        pPacket->field_2c[i] = pClothes->GetTextureKeyArray()[i];
+    pPacket->field_74 = pClothes->GetFatStat();
+    pPacket->field_76 = pClothes->GetStrengthStat();
+}
+
+// real name unknown: named from what it does (PC only) (was sub_45c7d0)
+void RestorePlayerClothes(CPedClothesDesc *pClothes, CPacketPlayerClothes *pPacket)
+{
+    int32 i;
+    for (i = 0; i < 10; i++)
+        pClothes->GetModelKeyArray()[i] = pPacket->field_4[i];
+    for (i = 0; i < 18; i++)
+        pClothes->GetTextureKeyArray()[i] = pPacket->field_2c[i];
+    pClothes->SetFatStat(pPacket->field_74);
+    pClothes->SetStrengthStat(pPacket->field_76);
+}
+
 uint32 CReplay::FindSizeOfPacket(uint8 Type)
 {
     switch (Type)
@@ -1717,6 +1739,162 @@ void CReplay::EmptyReplayBuffer()
     }
 }
 
+// TriggerPlayback, FinishPlayback and InitialisePoolConversionTables are defined ahead of functions they call
+// (StoreStuffInMem, RestoreStuffFromMem and the two conversion tables), and StoreStuffInMem calls the held
+// StorePlayerInfoVariables, so all four wait, which is where the original writes them (45f050-4600f0).
+// Equivalent: the only differences are three compares encoded with opcode 38 (cmp al, bl at 4600fb, cmp cl, dl at 4601b1
+// and 4601cd) where cl uses 3a, and a 6-byte jne at 460259 where cl's short one fits. The function is moved in the
+// cracked exe, so these are rewritten bytes.
+// Not dual (solo32, 2026-11-14): Steam's 464970 calls 75a5f0 straight after EndSnapShot's counterpart (74e180), a call
+// 1.0 doesn't have; the rest is VC10's instruction for instruction (docs/symptoms/2026-11-12-1223).
+void CReplay::TriggerPlayback(uint8 CamMode, float CamX, float CamY, float CamZ, bool bDontLoadScene)
+{
+    if (Mode != REPLAY_MODE_RECORD)
+        return;
+
+    EndSnapShot();
+    PlaybackCamMode = CamMode;
+    Mode = REPLAY_MODE_PLAYBACK;
+    PlaybackCamX = CamX;
+    PlaybackCamY = CamY;
+    PlaybackCamZ = CamZ;
+    bPlayingBackFromFile = false;
+    bAllowLookAroundCam = true;
+    LookAroundCamCounter = 0;
+    if (FindPlayerVehicle())
+    {
+        StoredRadioStation = AERadioTrackManager.GetCurrentRadioStationID();
+        AudioEngine.StopRadio(NULL, false);
+    }
+    else
+        StoredRadioStation = 0;
+    StoredCurrArea = CGame::currArea;
+
+    int32 i;
+    for (i = 0; i < REPLAY_NUM_BUFFERS; i++)
+    {
+        if (aBufferStates[i] == REPLAY_BUFFER_RECORDING)
+            break;
+    }
+    int32 Current = (i + 1) % REPLAY_NUM_BUFFERS;
+    while (aBufferStates[Current] != REPLAY_BUFFER_RECORDING && aBufferStates[Current] != REPLAY_BUFFER_FULL)
+        Current = (Current + 1) % REPLAY_NUM_BUFFERS;
+    PlaybackAddress.field_8 = Current;
+    PlaybackAddress.field_4 = Buffers[PlaybackAddress.field_8];
+    PlaybackAddress.field_0 = 0;
+
+    CObject::DeleteAllTempObjectsInArea(CVector(0.0f, 0.0f, 0.0f), 999999.9f);
+    StoreStuffInMem();
+    InitialisePedPoolConversionTable();
+    InitialiseVehiclePoolConversionTable();
+    EmptyPedsAndVehiclePools_NoDestructors();
+    CSkidmarks::Clear();
+    StreamAllNecessaryCarsAndPeds();
+    CWorld::Players[0].pPed = (CPlayerPed *)CreatePlayerPed();
+
+    if (!bDontLoadScene)
+    {
+        bLoadSceneAfterPlayback = true;
+        LoadSceneX = TheCamera.GetPosition().x;
+        LoadSceneY = TheCamera.GetPosition().y;
+        LoadSceneZ = TheCamera.GetPosition().z;
+        CVector Coors;
+        FindFirstFocusCoordinate(&Coors);
+        CGame::currLevel = CTheZones::GetLevelFromPosition(&Coors);
+        CCollision::SortOutCollisionAfterLoad();
+        CStreaming::LoadScene(Coors);
+    }
+    else
+        bLoadSceneAfterPlayback = false;
+
+    CWeaponEffects::ClearCrossHairs();
+    CExplosion::ClearAllExplosions();
+    CPlaneBanners::Init();
+    gFireManager.DestroyAllFxSystems();
+    TheCamera.Restore();
+    CDraw::SetFOV(70.0f);
+    TheCamera.SetFadeColour(0, 0, 0);
+    TheCamera.Fade(0.0f, CCamera::FADE_OUT);
+    TheCamera.ProcessFade();
+    TheCamera.Fade(1.5f, CCamera::FADE_IN);
+}
+
+void CReplay::FinishPlayback()
+{
+    if (Mode == REPLAY_MODE_PLAYBACK)
+    {
+        RestoreStuffFromMem();
+        Mode = REPLAY_MODE_RECORD;
+        if (bLoadSceneAfterPlayback)
+        {
+            CVector Coors(LoadSceneX, LoadSceneY, LoadSceneZ);
+            CGame::currLevel = CTheZones::GetLevelFromPosition(&Coors);
+            CCollision::SortOutCollisionAfterLoad();
+            CStreaming::LoadScene(Coors);
+        }
+        bLoadSceneAfterPlayback = false;
+        if (bPlayingBackFromFile)
+        {
+            Init();
+            MarkEverythingAsNew();
+        }
+        TheCamera.SetFadeColour(0, 0, 0);
+        TheCamera.Fade(0.0f, CCamera::FADE_OUT);
+        TheCamera.ProcessFade();
+        TheCamera.Fade(1.0f, CCamera::FADE_IN);
+        gFireManager.RecreateFxSystems();
+        AudioEngine.SetEffectsMasterVolume(FrontEndMenuManager.m_PrefsSfxVolume);
+        AudioEngine.SetMusicMasterVolume(FrontEndMenuManager.m_PrefsMusicVolume);
+        if (FindPlayerVehicle())
+        {
+            FindPlayerVehicle()->m_VehicleAudioEntity.TurnOnRadioForVehicle();
+            AudioEngine.RetuneRadio(StoredRadioStation);
+        }
+    }
+}
+
+void CReplay::StoreStuffInMem()
+{
+    pStoredCam = new uint8[sizeof(CCamera)];
+    memcpy(pStoredCam, &TheCamera, sizeof(CCamera));
+    StorePlayerInfoVariables();
+
+    StoredTimeInMilliseconds = CTimer::m_snTimeInMilliseconds;
+    StoredTimeInMillisecondsNonClipped = CTimer::m_snTimeInMillisecondsNonClipped;
+    StoredPreviousTimeInMilliseconds = CTimer::m_snPreviousTimeInMilliseconds;
+    StoredPPreviousTimeInMilliseconds = CTimer::m_snPPreviousTimeInMilliseconds;
+    StoredPPPreviousTimeInMilliseconds = CTimer::m_snPPPreviousTimeInMilliseconds;
+    StoredPPPPreviousTimeInMilliseconds = CTimer::m_snPPPPreviousTimeInMilliseconds;
+    StoredTimeInMillisecondsPauseMode = CTimer::m_snTimeInMillisecondsPauseMode;
+    StoredFrameCounter = CTimer::m_FrameCounter;
+    StoredTimeScale = CTimer::ms_fTimeScale;
+    StoredTimeStep = CTimer::ms_fTimeStep;
+    StoredTimeStepNonClipped = CTimer::ms_fTimeStepNonClipped;
+    StoredGameClockHours = CClock::ms_nGameClockHours;
+    StoredGameClockMinutes = CClock::ms_nGameClockMinutes;
+    StoredOldWeatherType = CWeather::OldWeatherType;
+    StoredNewWeatherType = CWeather::NewWeatherType;
+    StoredWeatherInterpolation = CWeather::InterpolationValue;
+    StoredNumCivMale = CPopulation::ms_nNumCivMale;
+    StoredNumCivFemale = CPopulation::ms_nNumCivFemale;
+    StoredNumCop = CPopulation::ms_nNumCop;
+    StoredNumEmergency = CPopulation::ms_nNumEmergency;
+    StoredNumDealers = CPopulation::ms_nNumDealers;
+    for (int32 i = 0; i < 10; i++)
+        aStoredNumGang[i] = CPopulation::ms_nNumGang[i];
+    StoredTotalCarPassengerPeds = CPopulation::ms_nTotalCarPassengerPeds;
+    StoredTotalCivPeds = CPopulation::ms_nTotalCivPeds;
+    StoredTotalGangPeds = CPopulation::ms_nTotalGangPeds;
+    StoredTotalPeds = CPopulation::ms_nTotalPeds;
+    StoredTotalMissionPeds = CPopulation::ms_nTotalMissionPeds;
+}
+
+void CReplay::InitialisePoolConversionTables()
+{
+    InitialisePedPoolConversionTable();
+    InitialiseVehiclePoolConversionTable();
+}
+
 void CReplay::RestoreStuffFromMem()
 {
     int32 i;
@@ -1833,93 +2011,6 @@ void CReplay::InitialiseVehiclePoolConversionTable()
     }
 }
 
-void CReplay::StorePlayerInfoVariables()
-{
-    PlayerInfo = CWorld::Players[0];
-    CWorld::Players[0].PlayerPedData.m_Wanted = NULL;
-    CWorld::Players[0].PlayerPedData.m_pClothes = NULL;
-    CWorld::Players[0].PlayerPedData.m_ArrestingOfficer = NULL;
-    CWorld::Players[0].m_pSkinTexture = NULL;
-    CWorld::Players[0].PlayerPedData.m_MeleeWeaponAnimReferenced = ANIM_STD_PED;
-    CWorld::Players[0].PlayerPedData.m_MeleeWeaponAnimReferencedExtra = ANIM_STD_PED;
-}
-
-void CReplay::StoreStuffInMem()
-{
-    pStoredCam = new uint8[sizeof(CCamera)];
-    memcpy(pStoredCam, &TheCamera, sizeof(CCamera));
-    StorePlayerInfoVariables();
-
-    StoredTimeInMilliseconds = CTimer::m_snTimeInMilliseconds;
-    StoredTimeInMillisecondsNonClipped = CTimer::m_snTimeInMillisecondsNonClipped;
-    StoredPreviousTimeInMilliseconds = CTimer::m_snPreviousTimeInMilliseconds;
-    StoredPPreviousTimeInMilliseconds = CTimer::m_snPPreviousTimeInMilliseconds;
-    StoredPPPreviousTimeInMilliseconds = CTimer::m_snPPPreviousTimeInMilliseconds;
-    StoredPPPPreviousTimeInMilliseconds = CTimer::m_snPPPPreviousTimeInMilliseconds;
-    StoredTimeInMillisecondsPauseMode = CTimer::m_snTimeInMillisecondsPauseMode;
-    StoredFrameCounter = CTimer::m_FrameCounter;
-    StoredTimeScale = CTimer::ms_fTimeScale;
-    StoredTimeStep = CTimer::ms_fTimeStep;
-    StoredTimeStepNonClipped = CTimer::ms_fTimeStepNonClipped;
-    StoredGameClockHours = CClock::ms_nGameClockHours;
-    StoredGameClockMinutes = CClock::ms_nGameClockMinutes;
-    StoredOldWeatherType = CWeather::OldWeatherType;
-    StoredNewWeatherType = CWeather::NewWeatherType;
-    StoredWeatherInterpolation = CWeather::InterpolationValue;
-    StoredNumCivMale = CPopulation::ms_nNumCivMale;
-    StoredNumCivFemale = CPopulation::ms_nNumCivFemale;
-    StoredNumCop = CPopulation::ms_nNumCop;
-    StoredNumEmergency = CPopulation::ms_nNumEmergency;
-    StoredNumDealers = CPopulation::ms_nNumDealers;
-    for (int32 i = 0; i < 10; i++)
-        aStoredNumGang[i] = CPopulation::ms_nNumGang[i];
-    StoredTotalCarPassengerPeds = CPopulation::ms_nTotalCarPassengerPeds;
-    StoredTotalCivPeds = CPopulation::ms_nTotalCivPeds;
-    StoredTotalGangPeds = CPopulation::ms_nTotalGangPeds;
-    StoredTotalPeds = CPopulation::ms_nTotalPeds;
-    StoredTotalMissionPeds = CPopulation::ms_nTotalMissionPeds;
-}
-
-void CReplay::InitialisePoolConversionTables()
-{
-    InitialisePedPoolConversionTable();
-    InitialiseVehiclePoolConversionTable();
-}
-
-void CReplay::FinishPlayback()
-{
-    if (Mode == REPLAY_MODE_PLAYBACK)
-    {
-        RestoreStuffFromMem();
-        Mode = REPLAY_MODE_RECORD;
-        if (bLoadSceneAfterPlayback)
-        {
-            CVector Coors(LoadSceneX, LoadSceneY, LoadSceneZ);
-            CGame::currLevel = CTheZones::GetLevelFromPosition(&Coors);
-            CCollision::SortOutCollisionAfterLoad();
-            CStreaming::LoadScene(Coors);
-        }
-        bLoadSceneAfterPlayback = false;
-        if (bPlayingBackFromFile)
-        {
-            Init();
-            MarkEverythingAsNew();
-        }
-        TheCamera.SetFadeColour(0, 0, 0);
-        TheCamera.Fade(0.0f, CCamera::FADE_OUT);
-        TheCamera.ProcessFade();
-        TheCamera.Fade(1.0f, CCamera::FADE_IN);
-        gFireManager.RecreateFxSystems();
-        AudioEngine.SetEffectsMasterVolume(FrontEndMenuManager.m_PrefsSfxVolume);
-        AudioEngine.SetMusicMasterVolume(FrontEndMenuManager.m_PrefsMusicVolume);
-        if (FindPlayerVehicle())
-        {
-            FindPlayerVehicle()->m_VehicleAudioEntity.TurnOnRadioForVehicle();
-            AudioEngine.RetuneRadio(StoredRadioStation);
-        }
-    }
-}
-
 bool CReplay::FastForwardToTime(uint32 Time)
 {
     uint32 TimeAdvanced = 0;
@@ -1929,98 +2020,6 @@ bool CReplay::FastForwardToTime(uint32 Time)
             return false;
     }
     return true;
-}
-
-void CReplay::PlayBackThisFrame()
-{
-    if (PlayBackThisFrameInterpolation(&PlaybackAddress, 1.0f, NULL))
-    {
-        AudioEngine.SetEffectsMasterVolume(FrontEndMenuManager.m_PrefsSfxVolume);
-        AudioEngine.SetMusicMasterVolume(FrontEndMenuManager.m_PrefsMusicVolume);
-    }
-    else
-    {
-        ProcessLookAroundCam();
-        AudioEngine.SetEffectsMasterVolume(0);
-        AudioEngine.SetMusicMasterVolume(0);
-    }
-}
-
-// Equivalent: the only differences are three compares encoded with opcode 38 (cmp al, bl at 4600fb, cmp cl, dl at 4601b1
-// and 4601cd) where cl uses 3a, and a 6-byte jne at 460259 where cl's short one fits. The function is moved in the
-// cracked exe, so these are rewritten bytes.
-// Not dual (solo32, 2026-11-14): Steam's 464970 calls 75a5f0 straight after EndSnapShot's counterpart (74e180), a call
-// 1.0 doesn't have; the rest is VC10's instruction for instruction (docs/symptoms/2026-11-12-1223).
-void CReplay::TriggerPlayback(uint8 CamMode, float CamX, float CamY, float CamZ, bool bDontLoadScene)
-{
-    if (Mode != REPLAY_MODE_RECORD)
-        return;
-
-    EndSnapShot();
-    PlaybackCamMode = CamMode;
-    Mode = REPLAY_MODE_PLAYBACK;
-    PlaybackCamX = CamX;
-    PlaybackCamY = CamY;
-    PlaybackCamZ = CamZ;
-    bPlayingBackFromFile = false;
-    bAllowLookAroundCam = true;
-    LookAroundCamCounter = 0;
-    if (FindPlayerVehicle())
-    {
-        StoredRadioStation = AERadioTrackManager.GetCurrentRadioStationID();
-        AudioEngine.StopRadio(NULL, false);
-    }
-    else
-        StoredRadioStation = 0;
-    StoredCurrArea = CGame::currArea;
-
-    int32 i;
-    for (i = 0; i < REPLAY_NUM_BUFFERS; i++)
-    {
-        if (aBufferStates[i] == REPLAY_BUFFER_RECORDING)
-            break;
-    }
-    int32 Current = (i + 1) % REPLAY_NUM_BUFFERS;
-    while (aBufferStates[Current] != REPLAY_BUFFER_RECORDING && aBufferStates[Current] != REPLAY_BUFFER_FULL)
-        Current = (Current + 1) % REPLAY_NUM_BUFFERS;
-    PlaybackAddress.field_8 = Current;
-    PlaybackAddress.field_4 = Buffers[PlaybackAddress.field_8];
-    PlaybackAddress.field_0 = 0;
-
-    CObject::DeleteAllTempObjectsInArea(CVector(0.0f, 0.0f, 0.0f), 999999.9f);
-    StoreStuffInMem();
-    InitialisePedPoolConversionTable();
-    InitialiseVehiclePoolConversionTable();
-    EmptyPedsAndVehiclePools_NoDestructors();
-    CSkidmarks::Clear();
-    StreamAllNecessaryCarsAndPeds();
-    CWorld::Players[0].pPed = (CPlayerPed *)CreatePlayerPed();
-
-    if (!bDontLoadScene)
-    {
-        bLoadSceneAfterPlayback = true;
-        LoadSceneX = TheCamera.GetPosition().x;
-        LoadSceneY = TheCamera.GetPosition().y;
-        LoadSceneZ = TheCamera.GetPosition().z;
-        CVector Coors;
-        FindFirstFocusCoordinate(&Coors);
-        CGame::currLevel = CTheZones::GetLevelFromPosition(&Coors);
-        CCollision::SortOutCollisionAfterLoad();
-        CStreaming::LoadScene(Coors);
-    }
-    else
-        bLoadSceneAfterPlayback = false;
-
-    CWeaponEffects::ClearCrossHairs();
-    CExplosion::ClearAllExplosions();
-    CPlaneBanners::Init();
-    gFireManager.DestroyAllFxSystems();
-    TheCamera.Restore();
-    CDraw::SetFOV(70.0f);
-    TheCamera.SetFadeColour(0, 0, 0);
-    TheCamera.Fade(0.0f, CCamera::FADE_OUT);
-    TheCamera.ProcessFade();
-    TheCamera.Fade(1.5f, CCamera::FADE_IN);
 }
 
 void PlayReplayFromHD()
@@ -2051,6 +2050,21 @@ void PlayReplayFromHD()
         CReplay::StreamAllNecessaryCarsAndPeds();
     }
     CFileMgr::SetDir("");
+}
+
+void CReplay::PlayBackThisFrame()
+{
+    if (PlayBackThisFrameInterpolation(&PlaybackAddress, 1.0f, NULL))
+    {
+        AudioEngine.SetEffectsMasterVolume(FrontEndMenuManager.m_PrefsSfxVolume);
+        AudioEngine.SetMusicMasterVolume(FrontEndMenuManager.m_PrefsMusicVolume);
+    }
+    else
+    {
+        ProcessLookAroundCam();
+        AudioEngine.SetEffectsMasterVolume(0);
+        AudioEngine.SetMusicMasterVolume(0);
+    }
 }
 
 void CReplay::Update()
