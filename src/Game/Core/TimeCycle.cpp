@@ -1,4 +1,16 @@
 #include "TimeCycle.h"
+// PC-only stub with no name or use in any source (was FAKEMATCH #2914; closed as unimprovable, maintainer 2026-11-19)
+// ReturnFloat is written as a free function with an invented name: nothing in the
+// exe refers to it, so its class, name and parameters are unknown, and only its address puts it here. libGTASA's DWARF
+// declares no float(float) at its place (#3751, wpi). 55f450: the original's run has it after TimeCycle.h's
+// CColourSet() (55f440) and ahead of Clock.h's GetGameClockSeconds (55f460) and GetMinutesSinceMidnight (55f470).
+// cl writes a function where its body is parsed, so right after TimeCycle.h is where a definition takes that place
+// (definition order fitted to the original's layout, untagged: maintainer's ruling 2026-11-28 12:43Z, #3750), with
+// Clock.h parsed by this unit under the maths .pch (build.py's MATHS_PCH_UNITS)
+float ReturnFloat(float f) // real name unknown: named from what it does; nothing calls it (was sub_55F450)
+{
+    return f;
+}
 #include "Camera.h"
 #include "Clock.h"
 #include "Timer.h"
@@ -95,14 +107,6 @@ static Int16 oldWeather = CWeather::OldWeatherType, newWeather = CWeather::NewWe
 
 // In .data here, so not const as on Android
 static uint8 aTimeSamples[9] = {0, 5, 6, 7, 12, 19, 20, 22, 24};
-
-// PC-only stub with no name or use in any source (was FAKEMATCH #2914; closed as unimprovable, maintainer 2026-11-19)
-// ReturnFloat is written as a free function with an invented name: nothing in the
-// exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-float ReturnFloat(float f) // real name unknown: named from what it does; nothing calls it (was sub_55F450)
-{
-    return f;
-}
 
 CColourSet::CColourSet(Int32 Time, Int32 Weather)
 {

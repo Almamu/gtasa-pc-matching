@@ -255,6 +255,9 @@ MATHS_PCH_UNITS = [
     "src/Game/Buildings/IplStore.cpp",
     # EMPTY_PCH_UNITS' (4 to 3 under it): 3 to 2, CPlaceable::GetMatrix
     "src/Game/Collision/Collision.cpp",
+    # precompiled.h's (2 to 2 under it, 1 under the empty header or none, with ReturnFloat after TimeCycle.h): 2 to 0,
+    # CClock::GetGameClockSeconds and GetMinutesSinceMidnight after ReturnFloat (wpi, #3751)
+    "src/Game/Core/TimeCycle.cpp",
 ]
 # what every compile that makes a precompiled header holds, in every process of the worktree (pch_lock)
 PCH_LOCK = "pch.lock"
