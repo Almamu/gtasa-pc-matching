@@ -1,3 +1,11 @@
+// FAKEMATCH (#4416): the original read pathfind.h's bodies on Ped.h's side, after Physical.h and ahead of Ped.h's own
+// (CPathNode::GetCoors' copy, 667310, between CVector2D's operator= and CPed::GetDesireadHeading); only TaskGoTo.h
+// brings pathfind.h in here, after TaskBasic.h's Ped.h. Three of Ped.h's includes and pathfind.h ahead of TaskBasic.h
+// give that order (inc6 found a pathfind.h line in Ped.h does too, but Ped.h is shared)
+#include "../Audio/AEPedSpeechAudioEntity.h"
+#include "../Audio/AEPedWeaponAudioEntity.h"
+#include "../Core/Physical.h"
+#include "../Control/pathfind.h"
 #include "TaskBasic.h"
 #include "../Core/Pad.h"
 #include "../Collision/ColSphere.h"
