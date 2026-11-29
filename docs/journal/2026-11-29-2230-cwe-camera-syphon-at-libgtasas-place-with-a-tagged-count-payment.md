@@ -21,9 +21,10 @@ tagged invented declarations for the rest, in the middle of the window.
   19 symbols, the window's middle. It's tagged `// FAKEMATCH (#4402): count payment`. il-dump: gHandShaker stays at
   117540, and "BUSTED", gHCM and persistantLampPostPosBirdy are 2 below main's (119162, 121167, 121512).
 
-| main 24baa5833 → this branch | copies out of order (seq2) | LINK 7 image, bytes differ: compact / patched | `.text` in place |
+| | copies out of order (seq2) | LINK 7 image, bytes differ: compact / patched | `.text` in place |
 |-|-|-|-|
-| measured | 170 → **167** (Camera.obj 11 → 8) | 23,030 / 21,607 → **22,422 / 20,999** | 0x426b29 → 0x426d81 |
+| main 24baa5833 → this change | 170 → **167** (Camera.obj 11 → 8) | 23,030 / 21,607 → **22,422 / 20,999** | 0x426b29 → 0x426d81 |
+| main 3a84264a8 (#4401) → this branch | 169 → **166** | 22,873 / 21,450 → **22,265 / 20,842** | 0x426bbd → 0x426e15 |
 
 The bytes (build `matches`, relink `matches`), bssdump (identical), `.rdata` and `.data` stay the same, and own stays 0.
 `count-windows.py --only Camera.cpp --shifts -2:2`: 518500, 51a740, 51b120 and 51b850 all match at -2..+2.
