@@ -57,3 +57,7 @@ that blocked dfp's t1.
 So put the count windows into the search: a candidate that carries a body past a count-fragile function's key is a
 payment, and should be rejected before anything is built. Include moves need a file-attributed IL model, which
 [pred4 built next](2026-11-29-1046-libclang-tags-each-il-body-with-its-include-piece-so-the-predictor-searches-include-moves-and-finds-8-copies-only-ones-in-25234.md).
+
+**Superseded as the best model by sim4** (res, round 9): six vtable-group rules take it to 116 against ours and 204
+against the original, with the same search verdicts
+([the sim4 file](2026-11-29-1813-an-implicit-virtual-destructor-nothing-else-refers-to-is-written-right-after-g-and-a-waiting-anchor-brings-its-whole-group-so-sim4-predicts-our-order-but-for-116-of-25780.md)).

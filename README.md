@@ -32,6 +32,27 @@ Matching and NonMatching configurations run these builds, with errors in the IDE
 `tools/check-relocation.py` proves the game can move, and `tools/playtest.py` plays a build with scripted keys. Check what
 it shows: a byte match can't tell whether moved code still works, and a build can look fine with no faults.
 
+## Symbols for other tools
+
+The matching build is the compact exe byte for byte, so every function and datum named here is at the compact exe's
+address. `python3 tools/export-symbols.py` writes them to `build/gta_sa.symbols.txt`, one `address name` line each,
+sorted by address, with the image base (`00401000 MD5Init`). Names are the linker's (cl's decorated C++ names, Android's
+Itanium ones where a function is still asm), which the tools below demangle themselves; `--demangle` adds a readable
+third column after a tab. It needs no build, but checks itself against `build/obj/gta_sa.map` when there is one. The
+script's header says what's left out (placeholders such as `sub_`/`unk_`, and string and float constants unless
+`--literals`).
+
+- **IDA**: in the Python bar (`File > Script command`),
+  `import ida_name; [ida_name.set_name(int(a, 16), n, ida_name.SN_NOCHECK | ida_name.SN_NOWARN | ida_name.SN_FORCE) for a, n in (l.split()[:2] for l in open(r"build/gta_sa.symbols.txt"))]`
+  (give the file's full path; SN_FORCE adds a suffix to the few statics that share a name).
+- **Ghidra**: its `ImportSymbolsScript.py` (Script Manager) reads `name address [f|l]`, the other column order:
+  `tools/export-symbols.py --format ghidra` writes that, to `build/gta_sa.symbols.ghidra.txt`, `f` for functions.
+- **x64dbg**: `tools/export-symbols.py --format x64dbg` writes a script of `lbl` commands,
+  `build/gta_sa.symbols.x64dbg.txt`, for its Script tab (load, then run) with gta_sa.exe loaded.
+
+Once the build links with LINK 7.0 by default (#3750), its PDB (`build/link7/`) will carry all of this and more:
+types, statics, line numbers.
+
 ## Contributing
 
 The code is split into chunks, each a

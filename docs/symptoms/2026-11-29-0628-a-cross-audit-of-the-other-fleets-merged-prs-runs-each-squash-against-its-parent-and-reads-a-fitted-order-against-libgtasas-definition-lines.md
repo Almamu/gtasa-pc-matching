@@ -32,3 +32,28 @@ it reads as backed. Nothing re-checks it, and its numbers become the next PR's b
 
 So for a fitted order, check it against libGTASA's definition lines as well as the original's addresses: a form can
 be right for the layout and still reverse the DWARF without saying so.
+
+**A fitted order can be replaced by the backed one for nothing** (hdl, #4378, merged 17:48Z; #3750
+[7259798337](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7259798337); zsrv's scratch
+`fm/hdl`, `kit/uc.py`). #3767 had put handy.cpp's definitions in the original's emission order. libGTASA's armv7 DWARF
+(theirs; the handy.cpp CU's subprogram decl_lines, `fm/hdl/handy-cu-arm7.txt`: CreateDebugFont 60 ... GetFirstTexture
+275, cbsCalcMeanBSphereCenterCB 299, RadiusCB 330, RpClumpGetBoundingSphere 380, GetSkinHierarchy 433, ...,
+SkinGetBonePositions 564, SkinSetBonePositions 654, SkinGetBonePositionsToTable 697, AtomicRemoveAnimFromSkinCB 776,
+... FindHash 1514) is Android's handy.cpp order minus GetSecondObject*, which PC lacks, and it's also our order before
+#3767. In that order handy.obj is identical to main's but for the timestamp and file-name strings: same COMDAT order,
+symbols, disassembly and section bytes, and every LINK 7 figure the same (own 4, `.text` 99.29%, seq3 164, image
+39,899 on its base). So check whether the backed order already gives the layout before keeping a fitted one: here it
+does, because the original's last five functions are held, and held functions take the later pass in key order:
+
+- RadiusCB inlines CVector::Magnitude (src/Game/Maths/Vector.h:28), which inlines MagnitudeSqr, defined after the class
+  (:185): HD1's "inlining a later inline" hold
+  ([the header-inline file](2026-11-29-1813-a-header-inlines-copy-moves-only-with-its-bodys-parse-place-or-a-hold-and-a-precompiled-getter-holds-an-in-class-caller-only-below-a-small-il-gap-so-handy-and-script12-have-no-source-form.md)).
+  RpClumpGetBoundingSphere takes RadiusCB's address, so it waits behind it. Diagnostic h2, `PQ.Magnitude()` written as
+  `CMaths::Sqrt(PQ.MagnitudeSqr())`, brings both into pass 1 after CenterCB.
+- The three Skin* functions inline GETATOMICFROMCLUMP and GETANIMHIERARCHYFROMSKINCLUMP (src/Game/RwStuff/handy.h:57,
+  :77), header bodies that call own functions defined later in the unit (GetFirstAtomic,
+  GetAnimHierarchyFromSkinClump): a forward call holds the inline. h3, with direct calls, brings them into pass 1;
+  h4, both changes, gives no later pass and 5 own out.
+
+Any order that keeps those five in their relative order gives the same object, so the predictor gains nothing; what
+changed is that the order is now backed rather than fitted.

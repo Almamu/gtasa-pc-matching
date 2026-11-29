@@ -46,3 +46,28 @@ with real declarations
 The line stays copies-only, as the cost is paid by something else. And an IL-motivated line can turn into nothing at
 all: TaskGoTo.cpp's ColSphere.h (src/Game/Task/TaskGoTo.cpp:3, #4066) is a repeat now, and deleting it gives an
 identical object (rch, #3750 [7243859666](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7243859666)).
+
+**Graded by disassembly before landing** (wcn, #4376, merged 17:37Z; #3750
+[7259754328](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7259754328); zsrv's scratch `fm/wcn`).
+watercannon.obj's original run, objdump of the compact exe at 728a90-728b40:
+
+| address | body | what it is |
+|-|-|-|
+| 728a90 | `mov eax,ecx`; `[eax+10]=0`; `[eax]=872a60` (the vtable); `byte [eax+7c]=0`; `ret` | `CAEWaterCannonAudioEntity()` |
+| 728ab0 | EH frame (848d38), `[esi]=872a60`, `call 5030a0`, `[esi]=859988` (CAEAudioEntity's), `call 4ef660` on +8 | `~CAEWaterCannonAudioEntity()` |
+| 728b10 | the audio entity's constructor inlined at +0x32c | `CWaterCannon()` |
+| 728b30 | `add ecx,0x32c`; `jmp 728ab0` | `~CWaterCannon()` |
+| 728b40 | | CWaterCannon::Init, the first own function |
+
+The unit starts right after sprite2d's DrawBarChart (728640 + 0x450), and every other copy in watercannon.obj is folded
+into earlier objects, so watercannon.h's own copies are the head of the run: the line is copies-only, the same
+mechanism as cover's formation.h (#4371). Ours had them after CWaterCannons::UpdateOne: `CAEWaterCannonAudioEntity()`'s
+record (watercannon.h second, after rwcore.h) waits on `CVector()`'s `.pch` body (a P gap of 7,485), and
+`CWaterCannon()` calls it (S). After Camera.h they come after that body; every later place gives 2 → 0 with the same
+bytes and `.bss` (gen2's 19 compiles), and #4376 takes the nearest (src/Game/Renderer/watercannon.cpp:3-8). Android's
+watercannon.cpp has watercannon.h first, so it doesn't back the place either way; the evidence is the original's run.
+Gates: copies 187 → 185, seq3 164 → 162, `.text` in place 99.29% → 99.31%, objects at address 821 → 822, image 39,899
+→ 39,135 (-764, all `.text`), pairreg 2 fixed, 0 regressed, cwprobe `--full` maps identical, bssdump the same symbols
+(only the section index moves, 104 → 112, from the COMDAT reorder). carctrl's eight lines (#4372) were graded the same
+way after the merge, line by line
+([the multi-line file](2026-11-29-1813-a-header-first-reached-through-a-parent-takes-the-parents-place-so-some-copy-runs-need-several-include-lines-moved-together-and-a-single-line-search-cant-see-them.md)).
