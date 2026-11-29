@@ -20,10 +20,14 @@ Every merged PR below has the same bytes (build.py `matches`, 23343eaae1b8ec10).
 | #4379 | zsrv | tail | Vector.h's bodies after the class in libGTASA's order, free operators first (ColSphere's `operator*=` copy in place): image 31,597 → 30,693 (-904), no object worse | none; tail's own full gates (zsrv's scratch `fm/tail-result.txt`) |
 | #4380 | maintainer | rmw | docs: the Remove* wrappers' waits have no backed cause; pathfind's invented form is re-measured ([its entry](2026-11-29-1806-rmw-the-remove-wrappers-waits-no-backed-cause-removepathregions-own-il-must-differ-and-removeanimations-wait-is-taskanims-side.md)) | — |
 | #4381 | maintainer | cpo7 | 502ee0 is CAEWaterCannonAudioEntity::AddAudioEvent (gen2's lead), AEWMADecoder's Initialise after FillBuffer: copies 179 → 178, image 31,597 → 30,928 (-669) | none; cpo7's gates ([its entry](2026-11-29-1759-cpo7-census-the-bytes-outside-text-are-shifted-runs-pads-the-compact-gap-is-five-refusals-and-502ee0-is-addaudioevent.md)) |
+| #4383 | maintainer | rdx | Radar.cpp on the empty `.pch`, specialfx.h at Android's place (#4361's Radar line goes): `.rdata` 100% in place, image -712 ([its entry](2026-11-29-1900-rdx-radars-rdata-under-the-empty-pch-with-specialfx-h-at-androids-place.md)) | none; rdx's gates (the PR) |
 
-The maintainer merged them all between 16:42Z and 18:27Z. The image steps add up exactly: 41,919 − 2,020 − 1,758 −
-764 − 5,780 − 904 − 669 = 30,024, the figure measured below. Open now: the maintainer's rdx's #4383 (Radar's `.rdata`)
-and the draft #4308. No-PR passes of zsrv's: tpl
+The maintainer merged them all between 16:42Z and 18:39Z. The image steps add up exactly: 41,919 − 2,020 − 1,758 −
+764 − 5,780 − 904 − 669 = 30,024 on 848f2d52f, and #4383 is on top of that (counts below). zsrv's aud142 is auditing
+#4379 ([7260290456](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7260290456)) and vh2 is
+sweeping tail's rule VH1 over every precompiled header
+([7260338007](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7260338007)). Open: the draft
+#4308. No-PR passes of zsrv's: tpl
 ([7258887293](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7258887293)), hdi
 ([7259109766](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7259109766)) and res
 ([7259460021](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7259460021), #3751
@@ -38,9 +42,9 @@ and its entry above) found three things:
 tail's result reaches the same conclusions from the other side, and adds that no object's shift cascades from an
 upstream one.
 
-**Counts** (doc76, fresh on main 848f2d52f = #4381, 18:30-18:38Z, serial; zsrv's scratch `fm/doc76/m2/` and
-`fm/doc76/img2/`, kit `fm/doc76/kit/meas.sh` and `img2.sh`, doc75's with the paths changed; the same run on
-5b06bb15b is in `m/` and `img/`). Figures in brackets are doc75's, on 57bca4b8d.
+**Counts** (doc76, fresh on main fd7091e9a = #4383, 18:41-18:48Z, serial; zsrv's scratch `fm/doc76/m3/` and
+`fm/doc76/img3/`, kit `fm/doc76/kit/meas.sh` and `img3.sh`, doc75's with the paths changed; the same runs on
+5b06bb15b and 848f2d52f are in `m/`, `img/`, `m2/` and `img2/`: image 31,597 and 30,024). Figures in brackets are doc75's, on 57bca4b8d.
 
 - **Build:** build.py `matches` (23343eaae1b8ec10) before the LINK 7 image, after it, and after the second image run.
 - **Own functions:** `link7.py --compare` gives **0** of 11,747 out of place, in 0 of 473 objects (4 in 3). cen6's own
@@ -51,18 +55,18 @@ upstream one.
   `pch-merge` 52, `fol-stub` 44, `stub-x` 16, `inhdr` 16, `inc` 10, `fol-own` 7, `tpl-x` 7 (Game 4, MemoryMgr 3).
 - **Bytes in place:**
   - `.text` **0x425523 of 0x42afd9 (99.47%)** (0x422ec2, 99.24%); the first byte off is still at 404330 (Physical's section);
-  - `.rdata` **0x47b87 of 0x47eda (99.71%)** (0x47b1f); the first byte off is still at 8665c0 (Radar.obj, rdx's #4383);
+  - `.rdata` **0x47eda of 0x47eda (100%)** (0x47b1f, 99.68%), since #4383;
   - `.data` and every other section 100%.
-- **Objects at the original's address:** `.text` **828** of 883 (820), `.rdata` 340 of 341, `.bss` 349 of 349.
+- **Objects at the original's address:** `.text` **828** of 883 (820), `.rdata` **341** of 341 (340), `.bss` 349 of 349.
 - **Strict** (cen7's `strict.sh` steps: the real link, then aud121's strict.py):
   - all objects: **19,925** of 20,759 at the original's address (19,791), **18,853** byte-exact (18,586);
   - cl's objects: **15,031** of 15,865 at address (14,897), **14,480** byte-exact (14,213);
   - 0 suspect, 0 unverified.
 - **Other:** COMDATs from another object's run 0 of 16,173; 20 of the SecuROM pass's 204 functions off their address
   (unchanged); data-coverage 0x0 of asm/'s 0xc3.
-- **LINK 7 image:** **30,024** bytes differ against the compact exe and **28,478** against the patched one (41,919
+- **LINK 7 image:** **29,312** bytes differ against the compact exe and **27,766** against the patched one (41,919
   and 40,373):
-  - by section: `.text` 29,198, `.rdata` 760, `.data` 66;
+  - by section: `.text` 29,186, `.rdata` 126, `.data` 0;
   - the SecuROM pass refuses **13** of the compact exe's functions (14): 405fa0, 4072e0, 407dd0, 40a150, 440b90,
     444530, 44de00, 44e1a0, 452090, 4650a0, 4650f0, 4652d0 and 4654b0;
   - it refuses **1** of the patched exe's (2), 44de00, which it refuses in both;
@@ -70,10 +74,10 @@ upstream one.
 
   The command leaves LINK's image in `build/gta_sa_original.exe`, so build.py ran again after it, ending `matches`.
   The biggest objects (imgattr, cen11's kit): pathfind 5,177, Bmx 2,821, script 1,742, IplStore 1,545, streaming
-  1,357, Camera 1,156, handy 938, script12 926, QuadTree 840, Game 829.
-- **Issues:** **35 open** (gh, 18:13Z): 28 FAKEMATCH issues (#4373, #4374 and #4375 are new), #2746, #3296, #3736,
-  #3739, #3740, #3741 and #3750. `git grep 'FAKEMATCH (#' -- src` gives **46** lines across 28 issues (41 across 25).
-  Open PRs: #4308 (draft) and #4383.
+  1,357, Camera 1,156, handy 938, script12 926, QuadTree 840, Game 829 (Radar 758 → 62).
+- **Issues:** **36 open** (gh, 18:40Z): 29 FAKEMATCH issues (#4373, #4374, #4375 and rmw's #4382 are new; #4382's
+  tag isn't on main yet), #2746, #3296, #3736, #3739, #3740, #3741 and #3750. `git grep 'FAKEMATCH (#' -- src` gives
+  **45** lines across 28 issues (41 across 25; #4383 took out #4361's Radar line). Open PRs: #4308 (draft).
 
 **Learned.** New, all 2026-11-29-1813:
 
@@ -105,20 +109,23 @@ Extended:
   also points at res2's sim5, which is still running (zsrv's scratch `fm/res2-result.txt`: 116 → 24 against ours),
   and at its reader bug: a line-record byte 0x26 was read as a reference in every IL reader.
 
-**Decided.** One ruling: the user accepted own4's T, A and S as FAKEMATCH (via the maintainer, ~17:00Z; own4's claim
+**Decided.** Three rulings. First, the user accepted own4's T, A and S as FAKEMATCH (via the maintainer, ~17:00Z; own4's claim
 [7259533863](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7259533863) cites the request,
 [7251114937](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7251114937)). They landed as #4377
-under #4373-#4375, which closes #4308's condition of 0 own functions out of place. There's been no new comment on #3296
+under #4373-#4375, which closes #4308's condition of 0 own functions out of place. Second, the user ruled "Yes, FAKEMATCH + payment" on
+stw's s3 for pathfind (rmw's claim [7260336776](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7260336776)).
+rmw is landing it under #4382: `0 ? RemoveScript(index) : RemoveModel(...)` in Streaming.h's RemovePathRegion, which
+replaces #4216's Shutdown block, with a backed payment for AEPoliceScanner's 4e6f60. Third, #4383 asked for the user's
+ruling on adding Radar.cpp to EMPTY_PCH_UNITS, and the maintainer merged it (18:39Z). There's been no new comment on #3296
 since 06:50Z (checked 18:40Z). The merges of #4371, #4372, #4376, #4378 and #4379 confirm two things. A copies-only line goes
 in untagged with a layout comment (12:43Z), including several lines moved together. And a backed order may replace a
 fitted one with no change in bytes.
 
 **Waiting on a yes or no: the invented forms already measured** (don't redo them). The bytes are each object's on
-848f2d52f:
+fd7091e9a:
 
 | object | bytes now | form | measured | asked in |
 |-|-|-|-|-|
-| pathfind | 5,177 | stw's s3: a dead RemoveScript reference in RemovePathRegion, replacing #4216's Shutdown block | -5,157 (stw, on 87449dc22); rmw's re-measure on 243b43836 -5,149, but it costs AEPoliceScanner's 4e6f60 8 bytes in every spelling, so it needs a count payment too (#4380) | #3751 [7251592795](https://github.com/Almamu/gtasa-pc-matching/issues/3751#issuecomment-7251592795) |
 | Bmx | 2,821 | nof's two out-of-class bodies at the end of Bmx.cpp (also Vehicle's GetHeightAboveRoad) | -2,821 | #3750 [7253436349](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7253436349) |
 | handy | 938 | hdi's hA: GETANIMHIERARCHYFROMATOMIC's body in handy.cpp after cbsCalcMeanBSphereCenterCB (an inline outside its header) | -982, own = | #3750 [7259109766](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7259109766) |
 | Game | 829 | tpl's Android order plus three dead references (WP5's file) | out 4 → 0, about the object's bytes | #3750 [7258887293](https://github.com/Almamu/gtasa-pc-matching/issues/3750#issuecomment-7258887293) |
@@ -126,7 +133,8 @@ fitted one with no change in bytes.
 | AEAmbienceTrackManager | 488 | its constructor by hold-steering | about the object's bytes | #3296 7252097236 |
 | CutsceneMgr/weather (pchz) | | CutsceneMgr.h and weather.h last in the `.pch` | -1,263, +1 copy | #3296 7252097236 |
 
-That's about 11 KB of objects. The forms for TaskAnims, StencilShadows and Timer have landed.
+That's about 6 KB of objects. TaskAnims, StencilShadows and Timer have landed, and pathfind's s3 (5,177 bytes on
+fd7091e9a, -5,149 measured by rmw) was accepted with a payment and is being landed (#4382).
 
 **What's left of the no-form 7,919 bytes.** cover, carctrl, watercannon and AEWMADecoder are in place (AEWMADecoder
 through config, #4381), and handy's order is backed. handy's
@@ -135,7 +143,8 @@ precompiled content for that unit (#3751). Game has a cause and only the invente
 
 **Next.**
 
-- The yes/no questions in the table above. For s3, the 4e6f60 payment comes first.
+- The yes/no questions in the table above.
+- rmw's s3 landing (#4382, with 4e6f60's payment): a cross-audit once it merges, as aud139 did for #4350.
 - An audit of #4379 (tail's Vector.h, merged without one). It changes every `/Yu` unit's copy order for CVector's
   operators, so re-measure any PR that was measured without it on top of it.
 - tail's Vector2D.h sub-order b (Radar 1 → 0 predicted) moves `/=` out of the class, which adds symbols to the `.pch`
