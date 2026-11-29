@@ -3253,6 +3253,10 @@
 					RelativePath="..\..\src\Game\precompiled_empty.h"
 					>
 				</File>
+				<File
+					RelativePath="..\..\src\Game\precompiled_maths.h"
+					>
+				</File>
 			</Filter>
 			<Filter
 				Name="RenderWare"

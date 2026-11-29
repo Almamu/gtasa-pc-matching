@@ -52,8 +52,9 @@ that's what gives a file's .bss the original's order. Its text is src/Game/preco
 .bss says were in it, which come ahead of each file's own includes in its symbol numbers too. It's made by compiling
 src/Game/win/event.cpp /Yc (PCH_CREATOR), the project's "Create Precompiled Header" file as the original's .bss says,
 and that compile is event.obj; C's is made from a unit of build.py's own (PCH_UNIT). The few units of NO_PCH_UNITS are
-compiled without it, the one exception (#3750), and those of EMPTY_PCH_UNITS with a second one that holds no header
-(src/Game/precompiled_empty.h, #3751). --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py)
+compiled without it, the one exception (#3750), those of EMPTY_PCH_UNITS with a second one that holds no header
+(src/Game/precompiled_empty.h, #3751), and those of MATHS_PCH_UNITS with a third that holds only the maths headers
+(src/Game/precompiled_maths.h, #3751). --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py)
 compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled
 header that file's text instead, for experiments only (2026-11-20, pchbss): its `#include "..."` lines are found from
 src/, and what they reach of src/ is in the cache keys (pch_digest).
@@ -202,7 +203,6 @@ NO_PCH_UNITS = [
     "src/Game/Animation/AnimBlendAssocGroup.cpp",  # 3 to 0 out of place; held on GetAnimation, GetHashKey (pch5)
     "src/Game/Animation/AnimBlendAssociation.cpp",  # 4 to 0; held on CAnimBlendHierarchy's accessors (pch5)
     "src/Game/Animation/AnimBlendHierarchy.cpp",  # 4 to 0; FindSequence (ex 0x123) can't pass any .pch (pch6)
-    "src/Game/Animation/AnimBlendNode.cpp",  # copies 9 to 3; CQuaternion's and AnimBlendKeyFrame.h's, no .bss (pcho)
     "src/Game/Animation/AnimBlendSequence.cpp",  # 1 to 0; held on its own header's accessors (pch5)
     "src/Game/Animation/RpAnimBlendClump.cpp",  # 1 to 0; held on GetHashKey (pch5)
     "src/Game/Audio/AEFrontendAudioEntity.cpp",  # 1 to 0; AddAudioEvent held on CAESound(), no .bss (pcho)
@@ -227,9 +227,7 @@ EMPTY_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_empty.h")
 EMPTY_PCH_UNITS = [
     "src/Game/Animation/AnimBlendUpdate.cpp",  # 4 to 1
     "src/Game/Audio/AEPedSpeechAudioEntity.cpp",  # 1 to 0
-    "src/Game/Buildings/IplStore.cpp",  # 11 to 9
     "src/Game/Collision/ColModel.cpp",  # 1 to 0
-    "src/Game/Collision/Collision.cpp",  # 4 to 3
     "src/Game/Control/carctrl.cpp",  # 17 to 13
     "src/Game/Control/script11.cpp",  # 3 to 2
     "src/Game/Control/script4.cpp",  # 1 to 0
@@ -241,6 +239,21 @@ EMPTY_PCH_UNITS = [
     "src/Game/Renderer/font.cpp",  # PrintChar in place (own 1 to 0); .bss proves /Yu (pchm2)
     "src/Game/Task/TaskBasic.cpp",  # 2 to 0
     "src/Game/Weapons/WeaponInfo.cpp",  # 1 to 0
+]
+# the units compiled with /FI and /Yu of MATHS_PCH_HEADER, a third precompiled header that holds only the maths
+# headers, made and used as EMPTY_PCH_HEADER is (user, 2026-11-29, #3751: "Accept, listed with evidence"). The
+# original's copies of Maths.h's, Vector.h's, Vector2D.h's and matrix.h's inlines come where neither the empty header
+# nor precompiled.h puts them (wp6, cpo6). The numbers are copies out of order (seq2), the list each came from to this
+# one, on d488e073d. Journals: docs/journal/2026-11-29-0140-wp6-*, 2026-11-29-*-cpo6-maths-*
+MATHS_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_maths.h")
+MATHS_PCH_UNITS = [
+    # NO_PCH_UNITS' (copies 9 to 3 without the .pch, pcho): 1 to 0, InitSlerp
+    "src/Game/Animation/AnimBlendNode.cpp",
+    # EMPTY_PCH_UNITS' (11 to 9 under it): 4 to 2, CMaths::Min, CVector() and CVector2D(const CVector &) in, but
+    # CPlaceable::GetPosition out
+    "src/Game/Buildings/IplStore.cpp",
+    # EMPTY_PCH_UNITS' (4 to 3 under it): 3 to 2, CPlaceable::GetMatrix
+    "src/Game/Collision/Collision.cpp",
 ]
 # what every compile that makes a precompiled header holds, in every process of the worktree (pch_lock)
 PCH_LOCK = "pch.lock"
@@ -733,7 +746,7 @@ def compile_key(source, nonmatching=False, extra=()):
     flags = flags + (["/DNONMATCHING"] if nonmatching else []) + extra
     pch = pch_flags(toolchain, flags, source)
     # the precompiled header by what it is, not where it is, so that a shared cache serves every checkout
-    digest = empty_pch_digest() if uses_empty_pch(source) else pch_digest(pch_language(source))
+    digest = empty_pch_digest(source) if second_pch_header(source) else pch_digest(pch_language(source))
     keyed = flags + ([f"{'/Yc' if '/Yc' in pch else '/Yu'}:{digest[:16]}"] if pch else [])
     key = b"\0".join([os.path.basename(toolchain).encode(), " ".join(keyed).encode(), stem.encode(), inputs_digest(source, extra)])
     return toolchain, flags + pch, stem, cached_path(hashlib.sha256(key).hexdigest())
@@ -777,11 +790,23 @@ def uses_empty_pch(source):
     return relative.lower() in {unit.lower() for unit in EMPTY_PCH_UNITS}
 
 
-def pch_text(source):
-    """The text of the precompiled header a game cl 13 file is compiled with (pch_flags): EMPTY_PCH_HEADER's for
-    EMPTY_PCH_UNITS, else PCH_HEADER."""
+def second_pch_header(source):
+    """The header a game cl 13 file is compiled with /Yu of in place of precompiled.h: EMPTY_PCH_HEADER for
+    EMPTY_PCH_UNITS, MATHS_PCH_HEADER for MATHS_PCH_UNITS, else None (source: a path, or one relative to the root)."""
     if uses_empty_pch(source):
-        with open(EMPTY_PCH_HEADER) as f:
+        return EMPTY_PCH_HEADER
+    relative = os.path.relpath(os.path.join(ROOT, source), ROOT).replace(os.sep, "/")
+    if relative.lower() in {unit.lower() for unit in MATHS_PCH_UNITS}:
+        return MATHS_PCH_HEADER
+    return None
+
+
+def pch_text(source):
+    """The text of the precompiled header a game cl 13 file is compiled with (pch_flags): second_pch_header's, else
+    PCH_HEADER."""
+    header = second_pch_header(source)
+    if header:
+        with open(header) as f:
             return f.read()
     return PCH_HEADER
 
@@ -832,18 +857,19 @@ def pch_header():
     return header
 
 
-def empty_pch_digest():
-    """EMPTY_PCH_HEADER by what it is: its text and PCH_UNIT, which it's made from."""
-    return hashlib.sha256(pch_text(EMPTY_PCH_UNITS[0]).encode() + PCH_UNIT.encode()).hexdigest()
+def empty_pch_digest(source):
+    """source's second_pch_header by what it is: its text and PCH_UNIT, which it's made from."""
+    return hashlib.sha256(pch_text(source).encode() + PCH_UNIT.encode()).hexdigest()
 
 
-def empty_pch_flags(flags):
-    """/FI and /Yu of build/pch's copy of EMPTY_PCH_HEADER, for EMPTY_PCH_UNITS (pch_flags). The header is made once per
-    set of flags by /Yc of PCH_UNIT, as C's is (make_c_pch), into build/pch."""
-    text = pch_text(EMPTY_PCH_UNITS[0])
-    name = os.path.basename(EMPTY_PCH_HEADER)
+def empty_pch_flags(flags, source):
+    """/FI and /Yu of build/pch's copy of source's second_pch_header (EMPTY_PCH_HEADER or MATHS_PCH_HEADER, pch_flags).
+    The header is made once per set of flags by /Yc of PCH_UNIT, as C's is (make_c_pch), into build/pch."""
+    text = pch_text(source)
+    name = os.path.basename(second_pch_header(source))
     header = os.path.join(PCH_FOLDER, name)
-    pch = os.path.join(PCH_FOLDER, "empty-" + hashlib.sha256(" ".join(list(flags) + [empty_pch_digest()]).encode()).hexdigest()[:16] + ".pch")
+    digest = hashlib.sha256(" ".join(list(flags) + [empty_pch_digest(source)]).encode()).hexdigest()[:16]
+    pch = os.path.join(PCH_FOLDER, os.path.splitext(name)[0] + "-" + digest + ".pch")
     key = os.path.basename(pch)
     with _pch_lock:
         if key not in _pch:
@@ -911,11 +937,12 @@ def pch_flags(toolchain, flags, source):
     made with), once per set of flags and language (a C file can't use C++'s), into build/pch. C++'s is made by
     compiling PCH_CREATOR (compile_source), through its #pragma hdrstop, and C's from PCH_UNIT. PCH_CREATOR itself gets
     /FI and /Yc, into PCH_MADE in the folder cl runs in. They're in the cache key (compile_key). Nothing for
-    RenderWare's VC6 files, nor for NO_PCH_UNITS. EMPTY_PCH_UNITS get the second, empty one (empty_pch_flags)."""
+    RenderWare's VC6 files, nor for NO_PCH_UNITS. EMPTY_PCH_UNITS get the second, empty one, and MATHS_PCH_UNITS the
+    third (empty_pch_flags)."""
     if not pch_enabled() or toolchain != vc7.VC7 or not uses_pch(source):
         return []
-    if uses_empty_pch(source):
-        return empty_pch_flags(flags)
+    if second_pch_header(source):
+        return empty_pch_flags(flags, source)
     language = pch_language(source)
     header = pch_header()
     if language == ".cpp" and is_pch_creator(source):

@@ -125,6 +125,27 @@
 						ForcedIncludeFiles="Game/precompiled_empty.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
+			<File
+				RelativePath="precompiled_maths.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_maths.pch"
+						ForcedIncludeFiles="Game/precompiled_maths.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_maths.pch"
+						ForcedIncludeFiles="Game/precompiled_maths.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
 		</Filter>
 		<Filter
 			Name="Animation">
@@ -203,15 +224,17 @@
 					Name="Matching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						UsePrecompiledHeader="0"
-						ForcedIncludeFiles="$(NoInherit)"/>
+						PrecompiledHeaderThrough="Game/precompiled_maths.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_maths.pch"
+						ForcedIncludeFiles="Game/precompiled_maths.h;$(NoInherit)"/>
 				</FileConfiguration>
 				<FileConfiguration
 					Name="NonMatching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						UsePrecompiledHeader="0"
-						ForcedIncludeFiles="$(NoInherit)"/>
+						PrecompiledHeaderThrough="Game/precompiled_maths.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_maths.pch"
+						ForcedIncludeFiles="Game/precompiled_maths.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
 			<File
@@ -721,17 +744,17 @@
 					Name="Matching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						PrecompiledHeaderThrough="Game/precompiled_empty.h"
-						PrecompiledHeaderFile="$(IntDir)/gtasa_empty.pch"
-						ForcedIncludeFiles="Game/precompiled_empty.h;$(NoInherit)"/>
+						PrecompiledHeaderThrough="Game/precompiled_maths.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_maths.pch"
+						ForcedIncludeFiles="Game/precompiled_maths.h;$(NoInherit)"/>
 				</FileConfiguration>
 				<FileConfiguration
 					Name="NonMatching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						PrecompiledHeaderThrough="Game/precompiled_empty.h"
-						PrecompiledHeaderFile="$(IntDir)/gtasa_empty.pch"
-						ForcedIncludeFiles="Game/precompiled_empty.h;$(NoInherit)"/>
+						PrecompiledHeaderThrough="Game/precompiled_maths.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_maths.pch"
+						ForcedIncludeFiles="Game/precompiled_maths.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
 			<File
@@ -788,17 +811,17 @@
 					Name="Matching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						PrecompiledHeaderThrough="Game/precompiled_empty.h"
-						PrecompiledHeaderFile="$(IntDir)/gtasa_empty.pch"
-						ForcedIncludeFiles="Game/precompiled_empty.h;$(NoInherit)"/>
+						PrecompiledHeaderThrough="Game/precompiled_maths.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_maths.pch"
+						ForcedIncludeFiles="Game/precompiled_maths.h;$(NoInherit)"/>
 				</FileConfiguration>
 				<FileConfiguration
 					Name="NonMatching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						PrecompiledHeaderThrough="Game/precompiled_empty.h"
-						PrecompiledHeaderFile="$(IntDir)/gtasa_empty.pch"
-						ForcedIncludeFiles="Game/precompiled_empty.h;$(NoInherit)"/>
+						PrecompiledHeaderThrough="Game/precompiled_maths.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_maths.pch"
+						ForcedIncludeFiles="Game/precompiled_maths.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
 			<File
@@ -3062,6 +3085,9 @@
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_empty.h">
+		</File>
+		<File
+			RelativePath="..\..\src\Game\precompiled_maths.h">
 		</File>
 	</Files>
 	<Globals>

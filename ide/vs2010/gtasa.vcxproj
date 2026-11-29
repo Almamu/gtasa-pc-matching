@@ -793,6 +793,7 @@
     <ClInclude Include="..\..\src\Game\Pipes\PC_PlantsMgr.h" />
     <ClInclude Include="..\..\src\Game\precompiled.h" />
     <ClInclude Include="..\..\src\Game\precompiled_empty.h" />
+    <ClInclude Include="..\..\src\Game\precompiled_maths.h" />
     <ClInclude Include="..\..\src\Game\Ragdoll\BoneNode.h" />
     <ClInclude Include="..\..\src\Game\Ragdoll\IKChain.h" />
     <ClInclude Include="..\..\src\Game\Renderer\2DEffect.h" />

@@ -306,6 +306,12 @@ PCH_UNITS = {".c": ("precompiled_c.c", "gtasa_c.pch")}
 # (build.PCH_UNIT's) with it force-included, and used by those files in place of PCH_THROUGH
 EMPTY_PCH_THROUGH = "Game/precompiled_empty.h"
 EMPTY_PCH_UNIT = ("precompiled_empty.cpp", "gtasa_empty.pch")
+# the third, which holds only the maths headers, for build.MATHS_PCH_UNITS (#3751), made and used as the second is
+MATHS_PCH_THROUGH = "Game/precompiled_maths.h"
+MATHS_PCH_UNIT = ("precompiled_maths.cpp", "gtasa_maths.pch")
+# build.second_pch_header's file name: the header's through name and its unit
+SECOND_PCHS = {os.path.basename(build.EMPTY_PCH_HEADER): (EMPTY_PCH_THROUGH, EMPTY_PCH_UNIT),
+               os.path.basename(build.MATHS_PCH_HEADER): (MATHS_PCH_THROUGH, MATHS_PCH_UNIT)}
 PCH_UNIT_TEXT = ("// What VS.NET 2002 makes the game's precompiled header from (/Yc of the forced include {through}, through"
                  " the\n// pragma), as tools/build.py does (pch_flags). Written by tools/gen-ide.py.\n#pragma hdrstop\n")
 VC6_CL = r"deps\vc6\BIN\CL.EXE"
@@ -413,9 +419,10 @@ def vs2002(paths):
     pch_units = [f"ide\\vs2002\\{unit}" for unit, _ in PCH_UNITS.values()]
     for unit in pch_units:
         written[f"vs2002/{unit.rsplit(BACKSLASH, 1)[1]}"] = PCH_UNIT_TEXT.format(through=PCH_THROUGH).replace("\n", "\r\n")
-    empty_unit = f"ide\\vs2002\\{EMPTY_PCH_UNIT[0]}"
-    pch_units.append(empty_unit)
-    written[f"vs2002/{EMPTY_PCH_UNIT[0]}"] = PCH_UNIT_TEXT.format(through=EMPTY_PCH_THROUGH).replace("\n", "\r\n")
+    second_units = {f"ide\\vs2002\\{unit[0]}": (through, unit) for through, unit in SECOND_PCHS.values()}
+    for path, (through, unit) in second_units.items():
+        pch_units.append(path)
+        written[f"vs2002/{unit[0]}"] = PCH_UNIT_TEXT.format(through=through).replace("\n", "\r\n")
 
     def compiler(configuration):
         return [
@@ -453,17 +460,20 @@ def vs2002(paths):
                 return [([], [("VCCLCompilerTool", [("UsePrecompiledHeader", "1"),
                                                     ("PrecompiledHeaderThrough", ""),
                                                     ("PrecompiledHeaderFile", "$(IntDir)/" + pch)])])]
-        if path == empty_unit:
-            # /Yc with no name of EMPTY_PCH_THROUGH, force-included in place of PCH_THROUGH
+        if path in second_units:
+            # /Yc with no name of the second or third header, force-included in place of PCH_THROUGH
+            through, unit = second_units[path]
             return [([], [("VCCLCompilerTool", [("UsePrecompiledHeader", "1"),
                                                 ("PrecompiledHeaderThrough", ""),
-                                                ("PrecompiledHeaderFile", "$(IntDir)/" + EMPTY_PCH_UNIT[1]),
-                                                ("ForcedIncludeFiles", EMPTY_PCH_THROUGH + ";$(NoInherit)")])])]
-        if build.uses_empty_pch(path.replace(BACKSLASH, "/")):
-            # build.EMPTY_PCH_UNITS: /FI and /Yu of the second precompiled header in place of the project's
-            return [([], [("VCCLCompilerTool", [("PrecompiledHeaderThrough", EMPTY_PCH_THROUGH),
-                                                ("PrecompiledHeaderFile", "$(IntDir)/" + EMPTY_PCH_UNIT[1]),
-                                                ("ForcedIncludeFiles", EMPTY_PCH_THROUGH + ";$(NoInherit)")])])]
+                                                ("PrecompiledHeaderFile", "$(IntDir)/" + unit[1]),
+                                                ("ForcedIncludeFiles", through + ";$(NoInherit)")])])]
+        second = build.second_pch_header(path.replace(BACKSLASH, "/"))
+        if second:
+            # build.EMPTY_PCH_UNITS and MATHS_PCH_UNITS: /FI and /Yu of their header in place of the project's
+            through, unit = SECOND_PCHS[os.path.basename(second)]
+            return [([], [("VCCLCompilerTool", [("PrecompiledHeaderThrough", through),
+                                                ("PrecompiledHeaderFile", "$(IntDir)/" + unit[1]),
+                                                ("ForcedIncludeFiles", through + ";$(NoInherit)")])])]
         if not build.uses_pch(path.replace(BACKSLASH, "/")):
             # build.NO_PCH_UNITS: "Not Using Precompiled Headers" (0) and no forced include either, as build.py compiles
             # them; a file's list setting adds to the project's unless it's $(NoInherit) (VCProjectEngine.dll has it)
