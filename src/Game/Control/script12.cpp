@@ -13,9 +13,7 @@
 #include "pickups.h"
 #include "restart.h"
 #include "shopping.h"
-#include "tag.h"
 #include "../Animation/AnimManager.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/audiozones.h"
 #include "../Clothes/clothes.h"
@@ -47,6 +45,11 @@
 #include "../Peds/PedIntelligence.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "gangwars.h"
+// CutsceneMgr.h and tag.h after gangwars.h: the unit parses them itself (build.SHORT_PCH_UNITS), and the original's
+// copy run ends with CCutsceneMgr::GetCutsceneOffset and CTagManager::GetNumTagged (4746f0, 474700), after
+// CGangWars::GetTerritoryUnderControlPercentage (4746e0) (includes fitted to the original's layout, #3751 fpa)
+#include "../Animation/CutsceneMgr.h"
+#include "tag.h"
 #include "../FrontEnd/Radar.h"
 #include "../FrontEnd/hud.h"
 #include "../FrontEnd/hud_colour.h"

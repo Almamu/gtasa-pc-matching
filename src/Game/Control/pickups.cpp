@@ -7,7 +7,6 @@
 #include "replay.h"
 #include "darkel.h"
 #include "script.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Audio/PC/GameAudioEvents.h"
 #include "../Audio/AudioEngine.h"
 #include "../FrontEnd/Radar.h"
@@ -50,6 +49,10 @@
 #include <stdio.h>
 #include <string.h>
 #include "../Core/ModelIds.h"
+// CutsceneMgr.h last: the unit parses it itself (build.SHORT_PCH_UNITS), and the original's copy run ends with
+// CCutsceneMgr::IsCutsceneLoaded (454a60), after CWeaponModelInfo::GetWeaponInfo (454a50) and ahead of the file's own
+// functions (an include fitted to the original's layout, #3751 fpa)
+#include "../Animation/CutsceneMgr.h"
 
 typedef struct
 {

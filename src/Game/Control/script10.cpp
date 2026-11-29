@@ -45,7 +45,7 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Task/TaskCar.h"
 #include "../Task/TaskCarAccessories.h"
-// Streaming.h and shopping.h after TaskCarAccessories.h: the unit parses them itself (build.OWNSTREAM_PCH_UNITS), and
+// Streaming.h and shopping.h after TaskCarAccessories.h: the unit parses them itself (build.SHORT_PCH_UNITS), and
 // the original's copy run has CStreaming::RequestScript and HasScriptLoaded (46a570, 46a590), then
 // CShopping::GetNumItemsInShop and GetItemInShop (46a5b0, 46a5c0), after
 // CTaskSimpleCarSetPedInAsPassenger::SetIsWarpingPedIntoCar (46a560) and ahead of TaskSeekEntity.h's (46a5d0)

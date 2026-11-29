@@ -3258,11 +3258,11 @@
 					>
 				</File>
 				<File
-					RelativePath="..\..\src\Game\precompiled_ownstream.h"
+					RelativePath="..\..\src\Game\precompiled_placeable.h"
 					>
 				</File>
 				<File
-					RelativePath="..\..\src\Game\precompiled_placeable.h"
+					RelativePath="..\..\src\Game\precompiled_short.h"
 					>
 				</File>
 				<File

@@ -55,7 +55,7 @@
 #include "../Peds/Ped.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Renderer/PostEffects.h"
-// entryexits.h after PostEffects.h: the unit parses it itself (build.OWNSTREAM_PCH_UNITS), and the original's copy run
+// entryexits.h after PostEffects.h: the unit parses it itself (build.SHORT_PCH_UNITS), and the original's copy run
 // has CEntryExitManager::ClearEntryExitStack (441200) after CPostEffects::EffectsOff (4411f0), last ahead of the
 // file's own functions (an include fitted to the original's layout, #3751 fpa)
 #include "entryexits.h"

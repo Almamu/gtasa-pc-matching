@@ -14,7 +14,6 @@
 #include "setpieces.h"
 #include "cheat.h"
 #include "../Animation/AnimManager.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Audio/AEPedSpeechAudioEntity.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/PC/GameAudioEvents.h"
@@ -46,6 +45,10 @@
 #include "../Peds/copped.h"
 #include "../Peds/population.h"
 #include "../Renderer/Coronas.h"
+// CutsceneMgr.h next to Streaming.h, after Ped.h: the unit parses both itself (build.SHORT_PCH_UNITS), and the
+// original's copy run has Physical.h's SetUsesCollisionRecords (48b540) ahead of CCutsceneMgr::WasCutsceneSkipped and
+// CStreaming::SetMissionDoesntRequireAnimations (48b560, 48b570) (an include fitted to the original's layout, #3751 fpa)
+#include "../Animation/CutsceneMgr.h"
 #include "../Renderer/Streaming.h"
 #include "../Renderer/mblur.h"
 #include "../Task/TaskBasic.h"

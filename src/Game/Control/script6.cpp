@@ -9,7 +9,6 @@
 #include "gamelogic.h"
 #include "pickups.h"
 #include "remote.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Audio/AudioEngine.h"
 #include "../Audio/RadioStations.h"
 #include "../Core/Debug.h"
@@ -34,6 +33,10 @@
 #include "../Peds/PedGroup.h"
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
+// CutsceneMgr.h ahead of credits.h: the unit parses it itself (build.SHORT_PCH_UNITS), and the original's copy run has
+// CCutsceneMgr::SetProcessingCutscene (489400) after PedIntelligence.h's GetMaxNumPedsInRange (4893f0) and ahead of
+// CCredits::AreCreditsDone (489410) (an include fitted to the original's layout, #3751 fpa)
+#include "../Animation/CutsceneMgr.h"
 #include "../Renderer/credits.h"
 #include "../Renderer/specialfx.h"
 #include "../Task/TaskCarAccessories.h"

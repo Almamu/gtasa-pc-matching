@@ -38,13 +38,15 @@
 #include "../Peds/population.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Renderer/2DEffect.h"
-#include "../Renderer/weather.h"
 #include "../Task/Task.h"
 #include "../Task/TaskCar.h"
 #include "../Task/TaskCarUtils.h"
 #include "../Task/TaskCollisionResponse.h"
-// PedGroup.h and Pools.h after TaskCollisionResponse.h, in the order of the original's copies: TaskCollisionResponse.h's
-// (4abf10-4abf40), CWeather::IsRaining (4abf50, from the precompiled header, so ours comes earlier), then
+// weather.h after TaskCollisionResponse.h: the unit parses it itself (build.SHORT_PCH_UNITS), so CWeather::IsRaining
+// comes where the original has it (an include fitted to the original's layout, #3751 fpa)
+#include "../Renderer/weather.h"
+// PedGroup.h and Pools.h after TaskCollisionResponse.h and weather.h, in the order of the original's copies:
+// TaskCollisionResponse.h's (4abf10-4abf40), CWeather::IsRaining (4abf50), then
 // CPedGroupIntelligence::GetCurrentEvent (4abf70), CPools::GetEventPool (4abf80) and TaskCarAccessories.h's (4abf90).
 // So Events.h didn't include PedGroup.h at its end, and PedGroup.h didn't bring Pools.h in
 #include "../Peds/PedGroup.h"
