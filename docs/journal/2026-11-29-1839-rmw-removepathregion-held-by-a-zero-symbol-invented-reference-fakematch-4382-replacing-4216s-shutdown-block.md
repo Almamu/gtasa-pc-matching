@@ -40,4 +40,9 @@ pathfind.obj's copy comes out at 44e4c0's place and Shutdown at 450950 with no d
 (`count-windows.py --shifts -2:2`) are the same as main's for all 19 fragile functions. All 19 match at 0, and the tight ones keep their room: 4e6f60 is
 -2..+0, ControllerConfig 52fe10 -0..+2, PedGroup 5f8180 -0..+2 and carctrl 430050 -2..+2.
 
+After rebasing onto eb9121501 (with #4383 and #4384), the full gates passed again. The figures on that tree are:
+- moved copies 175;
+- LINK 7 image 23,471 bytes differ (22,048 patched);
+- the same count-window map.
+
 **Next:** a backed source for the wait would retire #4382. TaskAnims' hold is TaskAnims-side (#4374, own4's form).
