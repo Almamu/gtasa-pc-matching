@@ -7,10 +7,12 @@
 #include "carctrl.h"
 #include "record.h"
 #include "trafficlights.h"
-#include "../Core/General.h"
 #include "../Core/Pools.h"
 #include "../Core/Timer.h"
 #include "../Event/Events.h"
+// General.h after Events.h: the original's layout places it there, as its carai.obj has CGeneral::GetRandomNumberInRange's
+// copy (41bd90) after CEntity::SetStatus and CPhysical::GetMatrix (41bd60, 41bd80) and ahead of CVehicle's (41bdc0-41be10)
+#include "../Core/General.h"
 // after Events.h, which parses Placeable.h first: see Events.h's include of Object.h (#3751, aeh)
 #include "../Core/Wanted.h"
 #include "../Maths/Maths.h"

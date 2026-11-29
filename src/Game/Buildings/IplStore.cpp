@@ -4,6 +4,10 @@
 #include "Building.h"
 #include "../Collision/ColAccel.h"
 #include "../Control/script.h"
+// Streaming.h between script.h and Ped.h: the original's layout places it there, as its IplStore.obj has Streaming.h's
+// copies (404490-404530) after CMissionCleanup::GetMissionEntities (404480) and ahead of CPed::GetPedState and the CPools
+// getters (404540-404580). Nothing else IplStore.cpp includes brings Streaming.h in
+#include "../Renderer/Streaming.h"
 #include "../Peds/Ped.h"
 #include "../Core/Camera.h"
 #include "../Core/Dummy.h"
@@ -22,7 +26,6 @@
 #include "../Objects/Object.h"
 #include "../Peds/copped.h"
 #include "../Peds/PlayerPed.h"
-#include "../Renderer/Streaming.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Vehicles/cargen.h"

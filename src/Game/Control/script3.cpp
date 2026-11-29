@@ -1,3 +1,6 @@
+// ColPoint.h first: the original's layout places it there, as its script3.obj has CColPoint::GetSurfaceTypeB's copy
+// (47e050) first, ahead of CAnimManager's and CCutsceneMgr's (47e060, 47e070). The headers below bring it in later
+#include "../Collision/ColPoint.h"
 #include "script.h"
 #include "commands.h"
 #include "darkel.h"

@@ -1,9 +1,6 @@
-// TaskGoTo.h first gives the unit more of its own header bodies ahead of the precompiled inlines its functions wait
-// for, which puts two more of them in the original's order (#3750); player.h ahead of it keeps FindPlayerCoors's
-// symbol number where GetAIHeliToAttackPlayer needs it (#1328). Android's include list is sorted by path, so its order
-// isn't evidence
+// player.h first keeps FindPlayerCoors's symbol number where GetAIHeliToAttackPlayer needs it (#1328). Android's include
+// list is sorted by path, so its order isn't evidence
 #include "../Core/player.h"
-#include "../Task/TaskGoTo.h"
 #include "../Core/Pools.h"
 #include "carctrl.h"
 #include "carai.h"
@@ -17,26 +14,34 @@
 #include "trafficlights.h"
 #include "../Animation/AnimManager.h"
 #include "../Audio/PC/GlobalSpeechContexts.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Collision/ColStore.h"
 #include "../Collision/Collision.h"
 #include "../Collision/ColModel.h"
 #include "../Collision/ColPoint.h"
+// General.h ahead of Camera.h: the original's layout places it there, as its carctrl.obj has CGeneral's SetRandomSeed and
+// GetRandomTrueFalse copies (420ae0, 420af0) after pathfind.h's run (4208c0-420ac0) and ahead of Placeable.h's, Draw.h's
+// and Camera.h's (420b10-420d40)
+#include "../Core/General.h"
+// Timer.h right after it, for the same reason: CTimer::GetTimeStepInSeconds's copy (420b00) sits between CGeneral's and
+// Placeable.h's
+#include "../Core/Timer.h"
 #include "../Core/Camera.h"
 #include "../Core/zones.h"
 #include "../Core/Fire.h"
 #include "../Core/Accident.h"
 #include "../Core/Debug.h"
 #include "../Core/Game.h"
-#include "../Core/General.h"
 #include "../Core/ModelIndices.h"
 #include "../Core/Sector.h"
-#include "../Core/Timer.h"
 #include "../Core/Wanted.h"
 #include "../Event/Events.h"
 #include "../Core/World.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/ModelInfo.h"
+// TaskGoTo.h after Events.h: the original's layout places it there, as its carctrl.obj has
+// CTaskComplexWander::SetMoveState's copy (420fe0) after Events.h's run (420e60-420fd0) and ahead of PedIntelligence.h's
+// (420ff0-4210c0). It stood first while carctrl.cpp compiled under the full precompiled header, before #4346
+#include "../Task/TaskGoTo.h"
 // PedIntelligence.h ahead of VehicleModelInfo.h, as the original has its copies (420ff0-4210c0) ahead of
 // CVehicleModelInfo's (421110-421120); Events.h doesn't bring it in (Events.cpp)
 #include "../Peds/PedIntelligence.h"
@@ -45,6 +50,10 @@
 // CEventAcquaintancePedHate's vtable (858e68) in .rdata. Nothing else carctrl.cpp includes brings record.h in
 #include "record.h"
 #include "../ModelInfo/VehicleModelInfo.h"
+// CutsceneMgr.h after VehicleModelInfo.h: the original's layout places it there, as its carctrl.obj has
+// CCutsceneMgr::IsCutsceneRunning's copy (421140) after CVehicleModelInfo's (421110, 421120) and ahead of TaskCar.h's
+// (421150-421270)
+#include "../Animation/CutsceneMgr.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/PopCycle.h"

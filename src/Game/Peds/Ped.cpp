@@ -9,7 +9,6 @@
 #include "../Audio/AEPedAudioEntity.h"
 #include "Ped.h"
 #include "PedGroup.h"
-#include "PedIntelligence.h"
 #include "PedType.h"
 #include "PlayerPed.h"
 #include "../Animation/AnimManager.h"
@@ -30,6 +29,10 @@
 #include "../Event/Events.h"
 #include "../Core/TimeCycle.h"
 #include "../Task/TaskSecondary.h"
+// PedIntelligence.h after TaskSecondary.h: the original's layout places it there, as its Ped.obj has
+// CPedIntelligence's AddTaskSecondaryFacialComplex/AddTaskSecondary copies (5deb30, 5deb50) after TaskSecondary.h's
+// (5deb10, 5deb20) and ahead of cBuoyancy::GetWaterLevel (5deb60). None of the headers above brings PedIntelligence.h in
+#include "PedIntelligence.h"
 #include "../Task/TaskAnims.h"
 #include "../Task/TaskTypes.h"
 #include "../Task/cover.h"

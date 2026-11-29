@@ -1,7 +1,10 @@
+// AnimBlendNode.h first: the original's layout places it there, as its AnimBlendUpdate.obj has
+// CAnimBlendNode::GetAssociation's copy (4d12b0) ahead of all the others, Quaternion.h's run (4d12c0-4d1320) and
+// AnimBlendAssociation.h's GetAnimHierarchy (4d1360) among them
+#include "AnimBlendNode.h"
 #include "AnimBlendAssociation.h"
 #include "AnimBlendClumpData.h"
 #include "AnimBlendHierarchy.h"
-#include "AnimBlendNode.h"
 #include "AnimBlendSequence.h"
 #include "AnimManager.h"
 #include "RpAnimBlend.h"
