@@ -20,6 +20,10 @@
 // PedIntelligence.h ahead of VehicleModelInfo.h, as the original has CPedIntelligence's copies (41be90-41bee0) ahead
 // of CVehicleModelInfo::GetVehicleList (41bf00); Events.h doesn't bring it in (Events.cpp)
 #include "../Peds/PedIntelligence.h"
+// TaskPolice.h between them: the original's layout places it there, as its carai.obj has
+// CTaskComplexCopInCar::SetArrivedAtDestination's copy (41bef0) after CPedIntelligence's (41be90-41bee0) and ahead of
+// CVehicleModelInfo::GetVehicleList (41bf00)
+#include "../Task/TaskPolice.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
@@ -32,7 +36,6 @@
 #include "../Task/TaskCarAccessories.h"
 #include "../Task/TaskCar.h"
 #include "../Task/TaskEmergencyServices.h"
-#include "../Task/TaskPolice.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Heli.h"
 #include "../Vehicles/Vehicle.h"

@@ -1,6 +1,11 @@
 // player.h first keeps FindPlayerCoors's symbol number where GetAIHeliToAttackPlayer needs it (#1328). Android's include
 // list is sorted by path, so its order isn't evidence
 #include "../Core/player.h"
+// ColModel.h right after it: the original's layout places it there, as its carctrl.obj has CBoundingBox's GetBoundBoxMin
+// and GetBoundBoxMax copies (420890, 4208a0) after matrix.h's CMatrix::GetUp (420880) and ahead of pathfind.h's run
+// (4208c0-420ac0). The original has them ahead of player.h's CPlayerInfo::GetLastTargetVehicle too (4208b0), but
+// player.h has to stay first (above)
+#include "../Collision/ColModel.h"
 #include "../Core/Pools.h"
 #include "carctrl.h"
 #include "carai.h"
@@ -16,7 +21,6 @@
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Collision/ColStore.h"
 #include "../Collision/Collision.h"
-#include "../Collision/ColModel.h"
 #include "../Collision/ColPoint.h"
 // General.h ahead of Camera.h: the original's layout places it there, as its carctrl.obj has CGeneral's SetRandomSeed and
 // GetRandomTrueFalse copies (420ae0, 420af0) after pathfind.h's run (4208c0-420ac0) and ahead of Placeable.h's, Draw.h's
