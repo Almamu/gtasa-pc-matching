@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../Core/dma.h"
+#include "../Maths/Quaternion.h"
 #include "../Maths/Vector.h"
 
 typedef int16 CompressedFloat;
@@ -73,6 +74,25 @@ inline CompressedFloat CompressNormalFloat(const float f)
 inline float DecompressNormalFloat(const CompressedFloat i)
 {
     return (i / 4096.0f);
+}
+
+// The quaternion pair is defined here, after the normal floats it's made of, as libGTASA's DWARF has it
+// (CompressedFloat.h:104, :112; Quaternion.h, for QuaternionData, is among its includes). AnimBlendNode.obj then has
+// their copies ahead of DecompressAnimTranslationFloat/Vector, as the original's (4cfa30-4cfb10)
+inline void CompressQuaternion(CompressedQuat &cq, const QuaternionData &q)
+{
+    cq.x = CompressNormalFloat(q.v[0]);
+    cq.y = CompressNormalFloat(q.v[1]);
+    cq.z = CompressNormalFloat(q.v[2]);
+    cq.w = CompressNormalFloat(q.v[3]);
+}
+
+inline void DecompressQuaternion(QuaternionData &q, const CompressedQuat &cq)
+{
+    q.v[0] = DecompressNormalFloat(cq.x);
+    q.v[1] = DecompressNormalFloat(cq.y);
+    q.v[2] = DecompressNormalFloat(cq.z);
+    q.v[3] = DecompressNormalFloat(cq.w);
 }
 
 inline CompressedFloat8 CompressTranslationFloat8(const float f)

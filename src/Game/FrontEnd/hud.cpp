@@ -22,6 +22,20 @@
 #include "../Control/gamelogic.h"
 #include "../Control/entryexits.h"
 #include "../Control/gangwars.h"
+
+// Was FAKEMATCH #2917; accepted as class ST under the naming rule and ruling 1, maintainer 2026-11-20 on #3296.
+// IsInRange10To15 is written as a free function with an invented name: nothing in the exe refers to
+// it, so its class, name and parameters are unknown. Its copy heads hud.cpp's run of inline copies (fm7), so it's most
+// likely a header inline that hud.cpp used, not a function of this file. It's defined here, ahead of user.h, as cl
+// writes a function where its body is parsed: the original's run has onsctime.h's COnscreenCounterEntry::GetColourID
+// (588820), CWeapon::GetWeaponAmmoInClip and CTaskSimpleUseGun::GetSkipAim after it (definition order fitted to the
+// original's layout, untagged: maintainer's ruling 2026-11-28 12:43Z, #3750; #3751 wp5)
+int IsInRange10To15(int n) // real name unknown: named from what it does; nothing calls it (was sub_588800)
+{
+    if (n >= 10 && n < 16)
+        return 1;
+    return 0;
+}
 #include "../Core/user.h"
 #include "../Peds/PopCycle.h"
 #include "../Core/zones.h"
@@ -128,17 +142,6 @@ Int16 TimerFlashTimer;
 
 float textBoxWidth = 200.0f;
 float textBoxYOffset = 150.0f;
-
-// Was FAKEMATCH #2917; accepted as class ST under the naming rule and ruling 1, maintainer 2026-11-20 on #3296.
-// IsInRange10To15 is written as a free function with an invented name: nothing in the exe refers to
-// it, so its class, name and parameters are unknown. Its copy heads hud.cpp's run of inline copies (fm7), so it's most
-// likely a header inline that hud.cpp used, not a function of this file.
-int IsInRange10To15(int n) // real name unknown: named from what it does; nothing calls it (was sub_588800)
-{
-    if (n >= 10 && n < 16)
-        return 1;
-    return 0;
-}
 
 void CHud::Shutdown()
 {
