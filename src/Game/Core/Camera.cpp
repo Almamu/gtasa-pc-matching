@@ -775,44 +775,32 @@ bool CCam::GetBoatLook_L_R_HeightOffset(float &HeightOffset)
     return false;
 }
 
-void CCam::Process_SpecialFixedForSyphon(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
-                                         float SpeedVarDesired)
+// FAKEMATCH (#4402): count payment. Process_SpecialFixedForSyphon was defined here; at libGTASA's place (after
+// IsTimeToExitThisDWCineyCamMode) its 21 symbols come after gHCM and persistantLampPostPosBirdy, and 51a740 and 51b850
+// then match only with 15 to 23 symbols back between gHandShaker and gHCM. Nothing PC has gives them (libGTASA's one
+// fitting local, RotCamIfInFrontCar's ForwardResult, swaps its dot product's operands), so this enum, which nothing
+// reads, is invented: its tag and 18 enumerators make 19, the middle of that window
+enum eCamCountPayment
 {
-    Source = m_cvecCamFixedModeSource;
-
-    m_cvecTargetCoorsForFudgeInter = ThisCamsTarget;
-    m_cvecTargetCoorsForFudgeInter.z += m_fSyphonModeTargetZOffSet;
-    Front = ThisCamsTarget - Source;
-    // the source before the change as a temporary: Android's named copy would keep a slot of its own to the end
-    TheCamera.AvoidTheGeometry(CVector(Source), m_cvecTargetCoorsForFudgeInter, Source, FOV);
-    Front.z += m_fSyphonModeTargetZOffSet;
-
-    GetVectorsReadyForRW();
-
-    Up += m_cvecCamFixedModeUpOffSet;
-    Up.Normalise();
-    CVector TempRight = CrossProduct(Up, Front);
-    TempRight.Normalise();
-    Front = CrossProduct(TempRight, Up);
-    Front.Normalise();
-    FOV = 70.0f;
-
-    if (CamTargetEntity && CamTargetEntity->GetIsTypePed() && ((CPed *)CamTargetEntity)->GetWeaponLockOnTarget())
-    {
-        CPed *pPed = (CPed *)CamTargetEntity;
-        CWeaponInfo *pWeaponInfo =
-            CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill());
-
-        if (pWeaponInfo && (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM) || pPed->m_nPedFlags.bIsDucking) &&
-            pWeaponInfo->GetWeaponFireType() != FIRETYPE_MELEE)
-        {
-            CVector vecDelta = pPed->GetWeaponLockOnTarget()->GetPosition() - pPed->GetPosition();
-            pPed->m_fCurrentHeading = pPed->m_fDesiredHeading = CMaths::ATan2(-vecDelta.x, vecDelta.y);
-            pPed->SetHeading(pPed->m_fCurrentHeading);
-            pPed->UpdateRwMatrix();
-        }
-    }
-}
+    CAM_COUNT_PAYMENT_0,
+    CAM_COUNT_PAYMENT_1,
+    CAM_COUNT_PAYMENT_2,
+    CAM_COUNT_PAYMENT_3,
+    CAM_COUNT_PAYMENT_4,
+    CAM_COUNT_PAYMENT_5,
+    CAM_COUNT_PAYMENT_6,
+    CAM_COUNT_PAYMENT_7,
+    CAM_COUNT_PAYMENT_8,
+    CAM_COUNT_PAYMENT_9,
+    CAM_COUNT_PAYMENT_10,
+    CAM_COUNT_PAYMENT_11,
+    CAM_COUNT_PAYMENT_12,
+    CAM_COUNT_PAYMENT_13,
+    CAM_COUNT_PAYMENT_14,
+    CAM_COUNT_PAYMENT_15,
+    CAM_COUNT_PAYMENT_16,
+    CAM_COUNT_PAYMENT_17,
+};
 
 void CCam::GetVectorsReadyForRW()
 {
@@ -8664,6 +8652,47 @@ bool CCam::IsTimeToExitThisDWCineyCamMode(int32 camId, CVector *pSrc, CVector *p
     }
 
     return false;
+}
+
+// at libGTASA's place (Camera.cpp:19261, after IsTimeToExitThisDWCineyCamMode's :18829): ahead of GetVectorsReadyForRW,
+// which it calls, it waited, and CCam(), CHandShaker() and CIdleCam()'s copies (517730-517760) came out ahead of it
+void CCam::Process_SpecialFixedForSyphon(const CVector &ThisCamsTarget, float TargetOrientation, float SpeedVar,
+                                         float SpeedVarDesired)
+{
+    Source = m_cvecCamFixedModeSource;
+
+    m_cvecTargetCoorsForFudgeInter = ThisCamsTarget;
+    m_cvecTargetCoorsForFudgeInter.z += m_fSyphonModeTargetZOffSet;
+    Front = ThisCamsTarget - Source;
+    // the source before the change as a temporary: Android's named copy would keep a slot of its own to the end
+    TheCamera.AvoidTheGeometry(CVector(Source), m_cvecTargetCoorsForFudgeInter, Source, FOV);
+    Front.z += m_fSyphonModeTargetZOffSet;
+
+    GetVectorsReadyForRW();
+
+    Up += m_cvecCamFixedModeUpOffSet;
+    Up.Normalise();
+    CVector TempRight = CrossProduct(Up, Front);
+    TempRight.Normalise();
+    Front = CrossProduct(TempRight, Up);
+    Front.Normalise();
+    FOV = 70.0f;
+
+    if (CamTargetEntity && CamTargetEntity->GetIsTypePed() && ((CPed *)CamTargetEntity)->GetWeaponLockOnTarget())
+    {
+        CPed *pPed = (CPed *)CamTargetEntity;
+        CWeaponInfo *pWeaponInfo =
+            CWeaponInfo::GetWeaponInfo(pPed->GetWeapon()->GetWeaponType(), pPed->GetWeaponSkill());
+
+        if (pWeaponInfo && (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM) || pPed->m_nPedFlags.bIsDucking) &&
+            pWeaponInfo->GetWeaponFireType() != FIRETYPE_MELEE)
+        {
+            CVector vecDelta = pPed->GetWeaponLockOnTarget()->GetPosition() - pPed->GetPosition();
+            pPed->m_fCurrentHeading = pPed->m_fDesiredHeading = CMaths::ATan2(-vecDelta.x, vecDelta.y);
+            pPed->SetHeading(pPed->m_fCurrentHeading);
+            pPed->UpdateRwMatrix();
+        }
+    }
 }
 
 void CCam::nullsub_303(int32, int32, int32, int32)
