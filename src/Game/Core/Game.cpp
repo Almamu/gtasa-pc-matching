@@ -340,6 +340,155 @@ void CGame::ReloadIPLs()
 {
 }
 
+// FAKEMATCH (#4398): from here to CanSeeWaterFromCurrArea the definitions are in Android's order (Game.cpp:461-1057),
+// with three invented dead references (in TidyUpMemory, EmptyGameFunction and DrasticTidyUpMemory) that hold them the
+// rounds the original's Game.obj shows (53c500..53c830, around the std::vector<const CTask *> instances; tpl, #3750
+// 7258887293). PC's bodies have nothing of their own that could hold them.
+void CGame::ShutDownForRestart()
+{
+    D3DPoolsSetEnabled(0);
+
+    CVehicleRecording::ShutDown();
+
+    CReplay::FinishPlayback();
+    CReplay::EmptyReplayBuffer();
+
+    CMovingThings::Shutdown();
+
+    for (Int16 C = 0; C < 2; C++)
+        CWorld::Players[C].Clear();
+
+    memset(CTheZones::ZonesVisited, 0, sizeof(CTheZones::ZonesVisited));
+
+    CTheScripts::UndoBuildingSwaps();
+    CTheScripts::UndoEntityInvisibilitySettings();
+
+    g_interiorMan.Exit();
+
+    g_procObjMan.Exit();
+
+    g_waterCreatureMan.Exit();
+
+    CRopes::Shutdown();
+    CWorld::ClearForRestart();
+
+    CGameLogic::ClearSkip(false);
+    CTimer::Shutdown();
+
+    CStreaming::ReInit();
+
+    CRadar::RemoveRadarSections();
+
+    FrontEndMenuManager.UnloadTextures();
+
+    CSetPieces::Init();
+
+    CConversations::Clear();
+    CPedToPlayerConversations::Clear();
+
+    CPedType::Shutdown();
+    CSpecialFX::Shutdown();
+
+    gFireManager.Shutdown();
+
+    g_fx.Reset();
+    g_breakMan.ResetAll();
+
+    g_boneNodeMan.Reset();
+    g_ikChainMan.Reset();
+
+    g_realTimeShadowMan.Exit();
+
+    CTheZones::ResetZonesRevealed();
+    CEntryExitManager::ShutdownForRestart();
+    CShopping::ShutdownForRestart();
+    CTagManager::ShutdownForRestart();
+    CStuntJumpManager::ShutdownForRestart();
+
+    TidyUpMemory(false, false);
+
+    CVehicle::ms_forceVehicleLightsOff = false;
+}
+
+void CGame::InitialiseWhenRestarting()
+{
+    CRGBA ScreenColor(255, 255, 255, 255);
+    bool bWrongVersion;
+
+    CTimer::Initialise();
+
+    CEventScanner::m_sDeadPedWalkingTimer = 0;
+
+    if (FrontEndMenuManager.WantsToLoad)
+    {
+        FrontEndMenuManager.MessageScreen("FELD_WR", true, false);
+
+        if (FrontEndMenuManager.WantsToLoad)
+        {
+            CGenericGameStorage::RestoreForStartLoad();
+
+            CStreaming::RemoveBigBuildings();
+        }
+    }
+
+    ReInitGameObjectVariables();
+
+    CTimeCycle::InitForRestart();
+
+    CWeaponEffects::Init();
+
+    CPlane::InitPlaneGenerationAndRemoval();
+
+    if (FrontEndMenuManager.WantsToLoad)
+    {
+        FrontEndMenuManager.WantsToLoad = false;
+        CGenericGameStorage::InitRadioStationPositionList();
+
+        if (CGenericGameStorage::GenericLoad(bWrongVersion))
+        {
+            CTrain::InitTrains();
+        }
+        else
+        {
+            int i;
+            const int WaitLoopNumIterations = 50;
+            for (i = 0; i < WaitLoopNumIterations; i++)
+            {
+                MessageLoop();
+                if (bWrongVersion)
+                    FrontEndMenuManager.MessageScreen("FES_LOC", true, false);
+                else
+                    FrontEndMenuManager.MessageScreen("FED_LFL", true, false);
+            }
+
+            TheCamera.SetFadeColour(0, 0, 0);
+
+            ShutDownForRestart();
+            CTimer::Stop();
+            CTimer::Initialise();
+            FrontEndMenuManager.WantsToLoad = false;
+
+            ReInitGameObjectVariables();
+            currLevel = LEVEL_GENERIC;
+            bMissionPackGame = 0;
+            CCollision::SortOutCollisionAfterLoad();
+        }
+    }
+
+    CTimer::Update();
+
+    AudioEngine.ResetSoundEffects();
+    AudioEngine.Restart();
+
+    AudioEngine.SetMusicMasterVolume(FrontEndMenuManager.m_PrefsMusicVolume);
+    AudioEngine.SetEffectsMasterVolume(FrontEndMenuManager.m_PrefsSfxVolume);
+    AudioEngine.SetBassEnhanceOnOff(FrontEndMenuManager.m_PrefsUseBass);
+    AudioEngine.SetRadioAutoRetuneOnOff(FrontEndMenuManager.m_PrefsAutoRetune);
+    AudioEngine.InitialiseRadioStationID(FrontEndMenuManager.m_PrefsRadioStation);
+
+    D3DPoolsSetEnabled(1);
+}
+
 void CGame::Process()
 {
     uint32 millisecondTimer;
@@ -635,18 +784,18 @@ bool TidyUpModelInfo2(CEntity *pEntity, bool bQuit)
     return false;
 }
 
-bool CGame::CanSeeOutSideFromCurrArea()
+void CGame::DrasticTidyUpMemory(bool bWait)
 {
-    return currArea == AREA_MAIN_MAP;
-}
-
-bool CGame::CanSeeWaterFromCurrArea()
-{
-    return currArea == AREA_MAIN_MAP || currArea == AREA_STRIP_CLUB;
+    if (0)
+        TidyUpMemory(false, false);  // FAKEMATCH (#4398)
+    D3DPoolsReleaseTextures(100);
+    D3DPoolsReleaseIndexBuffers(200);
 }
 
 void CGame::TidyUpMemory(bool bMoveTextures, bool bWait)
 {
+    if (0)
+        CanSeeOutSideFromCurrArea();  // FAKEMATCH (#4398)
     if (FindPlayerPed(0) && bWait)
     {
         D3DPoolsReleaseTextures(100);
@@ -659,157 +808,18 @@ void CGame::TidyUpMemory(bool bMoveTextures, bool bWait)
 // refers to it, so its class, name and parameters are unknown, and only its address puts it here.
 void EmptyGameFunction() // real name unknown: an empty function nothing calls (was sub_53C530)
 {
+    if (0)
+        CGame::CanSeeOutSideFromCurrArea();  // FAKEMATCH (#4398)
 }
 
-void CGame::ShutDownForRestart()
+bool CGame::CanSeeOutSideFromCurrArea()
 {
-    D3DPoolsSetEnabled(0);
-
-    CVehicleRecording::ShutDown();
-
-    CReplay::FinishPlayback();
-    CReplay::EmptyReplayBuffer();
-
-    CMovingThings::Shutdown();
-
-    for (Int16 C = 0; C < 2; C++)
-        CWorld::Players[C].Clear();
-
-    memset(CTheZones::ZonesVisited, 0, sizeof(CTheZones::ZonesVisited));
-
-    CTheScripts::UndoBuildingSwaps();
-    CTheScripts::UndoEntityInvisibilitySettings();
-
-    g_interiorMan.Exit();
-
-    g_procObjMan.Exit();
-
-    g_waterCreatureMan.Exit();
-
-    CRopes::Shutdown();
-    CWorld::ClearForRestart();
-
-    CGameLogic::ClearSkip(false);
-    CTimer::Shutdown();
-
-    CStreaming::ReInit();
-
-    CRadar::RemoveRadarSections();
-
-    FrontEndMenuManager.UnloadTextures();
-
-    CSetPieces::Init();
-
-    CConversations::Clear();
-    CPedToPlayerConversations::Clear();
-
-    CPedType::Shutdown();
-    CSpecialFX::Shutdown();
-
-    gFireManager.Shutdown();
-
-    g_fx.Reset();
-    g_breakMan.ResetAll();
-
-    g_boneNodeMan.Reset();
-    g_ikChainMan.Reset();
-
-    g_realTimeShadowMan.Exit();
-
-    CTheZones::ResetZonesRevealed();
-    CEntryExitManager::ShutdownForRestart();
-    CShopping::ShutdownForRestart();
-    CTagManager::ShutdownForRestart();
-    CStuntJumpManager::ShutdownForRestart();
-
-    TidyUpMemory(false, false);
-
-    CVehicle::ms_forceVehicleLightsOff = false;
+    return currArea == AREA_MAIN_MAP;
 }
 
-void CGame::InitialiseWhenRestarting()
+bool CGame::CanSeeWaterFromCurrArea()
 {
-    CRGBA ScreenColor(255, 255, 255, 255);
-    bool bWrongVersion;
-
-    CTimer::Initialise();
-
-    CEventScanner::m_sDeadPedWalkingTimer = 0;
-
-    if (FrontEndMenuManager.WantsToLoad)
-    {
-        FrontEndMenuManager.MessageScreen("FELD_WR", true, false);
-
-        if (FrontEndMenuManager.WantsToLoad)
-        {
-            CGenericGameStorage::RestoreForStartLoad();
-
-            CStreaming::RemoveBigBuildings();
-        }
-    }
-
-    ReInitGameObjectVariables();
-
-    CTimeCycle::InitForRestart();
-
-    CWeaponEffects::Init();
-
-    CPlane::InitPlaneGenerationAndRemoval();
-
-    if (FrontEndMenuManager.WantsToLoad)
-    {
-        FrontEndMenuManager.WantsToLoad = false;
-        CGenericGameStorage::InitRadioStationPositionList();
-
-        if (CGenericGameStorage::GenericLoad(bWrongVersion))
-        {
-            CTrain::InitTrains();
-        }
-        else
-        {
-            int i;
-            const int WaitLoopNumIterations = 50;
-            for (i = 0; i < WaitLoopNumIterations; i++)
-            {
-                MessageLoop();
-                if (bWrongVersion)
-                    FrontEndMenuManager.MessageScreen("FES_LOC", true, false);
-                else
-                    FrontEndMenuManager.MessageScreen("FED_LFL", true, false);
-            }
-
-            TheCamera.SetFadeColour(0, 0, 0);
-
-            ShutDownForRestart();
-            CTimer::Stop();
-            CTimer::Initialise();
-            FrontEndMenuManager.WantsToLoad = false;
-
-            ReInitGameObjectVariables();
-            currLevel = LEVEL_GENERIC;
-            bMissionPackGame = 0;
-            CCollision::SortOutCollisionAfterLoad();
-        }
-    }
-
-    CTimer::Update();
-
-    AudioEngine.ResetSoundEffects();
-    AudioEngine.Restart();
-
-    AudioEngine.SetMusicMasterVolume(FrontEndMenuManager.m_PrefsMusicVolume);
-    AudioEngine.SetEffectsMasterVolume(FrontEndMenuManager.m_PrefsSfxVolume);
-    AudioEngine.SetBassEnhanceOnOff(FrontEndMenuManager.m_PrefsUseBass);
-    AudioEngine.SetRadioAutoRetuneOnOff(FrontEndMenuManager.m_PrefsAutoRetune);
-    AudioEngine.InitialiseRadioStationID(FrontEndMenuManager.m_PrefsRadioStation);
-
-    D3DPoolsSetEnabled(1);
-}
-
-void CGame::DrasticTidyUpMemory(bool bWait)
-{
-    D3DPoolsReleaseTextures(100);
-    D3DPoolsReleaseIndexBuffers(200);
+    return currArea == AREA_MAIN_MAP || currArea == AREA_STRIP_CLUB;
 }
 
 bool CGame::Shutdown()

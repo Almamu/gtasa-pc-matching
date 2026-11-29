@@ -54,7 +54,8 @@ src/Game/win/event.cpp /Yc (PCH_CREATOR), the project's "Create Precompiled Head
 and that compile is event.obj; C's is made from a unit of build.py's own (PCH_UNIT). The few units of NO_PCH_UNITS are
 compiled without it, the one exception (#3750), those of EMPTY_PCH_UNITS with a second one that holds no header
 (src/Game/precompiled_empty.h, #3751), and those of MATHS_PCH_UNITS with a third that holds only the maths headers
-(src/Game/precompiled_maths.h, #3751). --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py)
+(src/Game/precompiled_maths.h, #3751), and those of TLATE_PCH_UNITS with a fourth, precompiled.h's with Timer.h
+after tag.h (src/Game/precompiled_tlate.h, #3751). --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py)
 compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled
 header that file's text instead, for experiments only (2026-11-20, pchbss): its `#include "..."` lines are found from
 src/, and what they reach of src/ is in the cache keys (pch_digest).
@@ -261,6 +262,22 @@ MATHS_PCH_UNITS = [
     # precompiled.h's (2 to 2 under it, 1 under the empty header or none, with ReturnFloat after TimeCycle.h): 2 to 0,
     # CClock::GetGameClockSeconds and GetMinutesSinceMidnight after ReturnFloat (wpi, #3751)
     "src/Game/Core/TimeCycle.cpp",
+]
+# the units compiled with /FI and /Yu of TLATE_PCH_HEADER, a fourth precompiled header that holds precompiled.h's
+# headers with Timer.h after tag.h, made and used as EMPTY_PCH_HEADER is (user, 2026-11-29, #3751: standing approval for
+# precompiled-header list changes, listed with evidence). Their callers of CTimer's inlines wait on them where the
+# original's do (pcg, #3751 7260702574). The numbers are copies out of order (seq2), precompiled.h's to this one, on
+# 24baa5833. Journal: docs/journal/2026-11-29-*-pcl-*
+TLATE_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_tlate.h")
+TLATE_PCH_UNITS = [
+    "src/Game/Animation/AnimManager.cpp",  # 14 to 8
+    "src/Game/Audio/AERadioTrackManager.cpp",  # 1 to 0
+    "src/Game/Audio/AEStaticChannel_PC.cpp",  # 1 to 0, its ??_G
+    "src/Game/Control/carai.cpp",  # 3 to 2
+    "src/Game/Control/cheat.cpp",  # 2 to 0
+    "src/Game/Control/record.cpp",  # 1 to 0
+    "src/Game/Control/script.cpp",  # 10 to 8
+    "src/Game/Control/script12.cpp",  # 5 to 3, CCamera's IsCamTrackScriptRunning and IsCamMoveScriptRunning
 ]
 # what every compile that makes a precompiled header holds, in every process of the worktree (pch_lock)
 PCH_LOCK = "pch.lock"
@@ -799,12 +816,15 @@ def uses_empty_pch(source):
 
 def second_pch_header(source):
     """The header a game cl 13 file is compiled with /Yu of in place of precompiled.h: EMPTY_PCH_HEADER for
-    EMPTY_PCH_UNITS, MATHS_PCH_HEADER for MATHS_PCH_UNITS, else None (source: a path, or one relative to the root)."""
+    EMPTY_PCH_UNITS, MATHS_PCH_HEADER for MATHS_PCH_UNITS, TLATE_PCH_HEADER for TLATE_PCH_UNITS, else None (source: a
+    path, or one relative to the root)."""
     if uses_empty_pch(source):
         return EMPTY_PCH_HEADER
     relative = os.path.relpath(os.path.join(ROOT, source), ROOT).replace(os.sep, "/")
     if relative.lower() in {unit.lower() for unit in MATHS_PCH_UNITS}:
         return MATHS_PCH_HEADER
+    if relative.lower() in {unit.lower() for unit in TLATE_PCH_UNITS}:
+        return TLATE_PCH_HEADER
     return None
 
 
@@ -865,8 +885,15 @@ def pch_header():
 
 
 def empty_pch_digest(source):
-    """source's second_pch_header by what it is: its text and PCH_UNIT, which it's made from."""
-    return hashlib.sha256(pch_text(source).encode() + PCH_UNIT.encode()).hexdigest()
+    """source's second_pch_header by what it is: its text, everything of src/ its includes reach (as pch_digest's) and
+    PCH_UNIT, which it's made from."""
+    text = pch_text(source)
+    if text not in _pch_digest:
+        digest = hashlib.sha256(text.encode() + PCH_UNIT.encode())
+        for name in re.findall(r'^\s*#\s*include\s+"([^"]+)"', text, re.M):
+            digest.update(inputs_digest(os.path.join(INCLUDES[0], name)))
+        _pch_digest[text] = digest.hexdigest()
+    return _pch_digest[text]
 
 
 def empty_pch_flags(flags, source):

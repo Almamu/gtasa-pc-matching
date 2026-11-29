@@ -146,6 +146,27 @@
 						ForcedIncludeFiles="Game/precompiled_maths.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
+			<File
+				RelativePath="precompiled_tlate.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_tlate.pch"
+						ForcedIncludeFiles="Game/precompiled_tlate.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_tlate.pch"
+						ForcedIncludeFiles="Game/precompiled_tlate.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
 		</Filter>
 		<Filter
 			Name="Animation">
@@ -281,6 +302,22 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Animation\AnimManager.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_tlate.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_tlate.pch"
+						ForcedIncludeFiles="Game/precompiled_tlate.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_tlate.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_tlate.pch"
+						ForcedIncludeFiles="Game/precompiled_tlate.h;$(NoInherit)"/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Animation\AnimManager.h">
@@ -538,6 +575,22 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Audio\AERadioTrackManager.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_tlate.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_tlate.pch"
+						ForcedIncludeFiles="Game/precompiled_tlate.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_tlate.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_tlate.pch"
+						ForcedIncludeFiles="Game/precompiled_tlate.h;$(NoInherit)"/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Audio\AERadioTrackManager.h">
@@ -565,6 +618,22 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Audio\AEStaticChannel_PC.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_tlate.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_tlate.pch"
+						ForcedIncludeFiles="Game/precompiled_tlate.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_tlate.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_tlate.pch"
+						ForcedIncludeFiles="Game/precompiled_tlate.h;$(NoInherit)"/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Audio\AEStreamingChannel.cpp">
@@ -908,6 +977,22 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Control\carai.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_tlate.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_tlate.pch"
+						ForcedIncludeFiles="Game/precompiled_tlate.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_tlate.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_tlate.pch"
+						ForcedIncludeFiles="Game/precompiled_tlate.h;$(NoInherit)"/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Control\carai.h">
@@ -936,6 +1021,22 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Control\cheat.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_tlate.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_tlate.pch"
+						ForcedIncludeFiles="Game/precompiled_tlate.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_tlate.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_tlate.pch"
+						ForcedIncludeFiles="Game/precompiled_tlate.h;$(NoInherit)"/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Control\cheat.h">
@@ -1020,6 +1121,22 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Control\record.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_tlate.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_tlate.pch"
+						ForcedIncludeFiles="Game/precompiled_tlate.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_tlate.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_tlate.pch"
+						ForcedIncludeFiles="Game/precompiled_tlate.h;$(NoInherit)"/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Control\record.h">
@@ -1056,6 +1173,22 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Control\script.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_tlate.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_tlate.pch"
+						ForcedIncludeFiles="Game/precompiled_tlate.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_tlate.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_tlate.pch"
+						ForcedIncludeFiles="Game/precompiled_tlate.h;$(NoInherit)"/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Control\script.h">
@@ -1084,6 +1217,22 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Control\script12.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_tlate.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_tlate.pch"
+						ForcedIncludeFiles="Game/precompiled_tlate.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_tlate.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_tlate.pch"
+						ForcedIncludeFiles="Game/precompiled_tlate.h;$(NoInherit)"/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Control\script13.cpp">
@@ -3136,6 +3285,9 @@
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_maths.h">
+		</File>
+		<File
+			RelativePath="..\..\src\Game\precompiled_tlate.h">
 		</File>
 	</Files>
 	<Globals>
