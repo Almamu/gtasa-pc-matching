@@ -17,7 +17,7 @@ own functions, image bytes, `.bss` and count rooms.
   GETANIMHIERARCHYFROMATOMIC, ModelInfo's DESTROYATOMIC) don't move.
 - **Lever 3 (a maths-only third header): -4 copies, -571 bytes, for 3 units.** It would need the user's ruling, as
   #4346 did. Nothing of it is in this PR.
-- **Lever 4 (Timer.h later): no.** It frees 8 or 9 copies but puts 31 to 40 own functions out of place.
+- **Lever 4 (Timer.h later): no.** It frees 7 to 9 copies but puts 30 to 40 own functions out of place.
 
 ## Lever 1: what changed
 
@@ -75,8 +75,8 @@ against main's 7/230. "bytes" counts own functions whose bytes change:
 - 2dEffect.obj and ModelInfo's DESTROYATOMIC copy don't change at any place. handy.cpp is in NO_PCH_UNITS, so the
   header's place in the list can't reach its GETANIMHIERARCHYFROMATOMIC row.
 
-2DEffect.h (which brings MemoryMgr.h and handy.h with it), after weather.h (16) and last (23): own 15, copies 240 and
-239, and 5 functions' bytes broken (Camera's Process_DW_BirdyCam and Process_DW_CamManCam, Stats' ConstructStatLine,
+2DEffect.h (which brings MemoryMgr.h and handy.h with it), after AnimManager.h (9): own 11, copies 242; after weather.h
+(16) and last (23): own 15, copies 240 and 239. At all three, 5 functions' bytes are broken (Camera's Process_DW_BirdyCam and Process_DW_CamManCam, Stats' ConstructStatLine,
 AEPoliceScanner's FinishedPlayingScannerDialogue, PedGroup's 5f8180). The ModelInfo units lose 1 to 3 own functions.
 
 ## Lever 3: a third, maths-only header
@@ -124,12 +124,19 @@ be measured again after wp4's PR.
 
 ## Lever 4: Timer.h later
 
-Timer.h moved from first in the list to right after AnimManager.h: own **7 → 38**, copies 230 → 221. Right after
-Streaming.h: own 7 → 47, copies 230 → 222.
+Timer.h moved from first in the list (per unit, against main's 7 own and 230 copies):
+
+| Timer.h right after | own | copies |
+|-|-|-|
+| AnimManager.h | 38 | 221 |
+| CutsceneMgr.h | 37 | 221 |
+| Streaming.h | 47 | 222 |
+| loadingscreen.h (last) | 47 | 223 |
+
 - The copies that come in are AnimManager's 5, carai's 2, script12's 2, cheat's 2, script's 1 or 2, entryexits' 1, and
   AEStaticChannel_PC's, AERadioTrackManager's and record's 1 each. AEStaticChannel_PC is anc's lead.
 - The own functions held are TaskCar's 6, TaskFlee's 5, TaskGoTo's 5, messages' 8 (after Streaming.h), and 2 each in
   Clock, Frontend_PC, Radar, lights and taskallocator.
 
 That's wp1's result less TaskBasic's 8, which #4346 took out of the list's reach. No bytes change and `.bss` is the
-same, but 31 own functions out of place cost far more than 9 copies gain. The original's Timer.h was early, as ours is.
+same, but 30 or more own functions out of place cost far more than 9 copies gain. The original's Timer.h was early, as ours is.
