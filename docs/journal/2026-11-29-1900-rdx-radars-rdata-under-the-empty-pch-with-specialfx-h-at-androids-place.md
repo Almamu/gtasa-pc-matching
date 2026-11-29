@@ -29,6 +29,18 @@ Needs the user's ruling, because it adds an entry to EMPTY_PCH_UNITS. The PR is 
 | `.bss` (bssdump, 473 objects) | - | 0 differ | 0 differ |
 | SecuROM refusals | 14 | 14 | 14 |
 
+On main 5b06bb15b (after #4376-#4378), measured again after the rebase:
+
+| | main 5b06bb15b | this PR |
+|-|-|-|
+| `.rdata` in place | 0x47b87 (99.71%), first miss 8665c0 Radar | **0x47eda of 0x47eda (100.00%)** |
+| LINK 7 image bytes differ (patched) | 31,597 (30,051) | **30,885 (29,339), -712** |
+| copies / own out of place | 179 / 0 | 179 / 0 |
+| `.bss` | - | 0 of 473 objects differ |
+
+So with this PR every `.rdata`, `.data`, `_rwcseg`, `_rwdseg`, `_TEXT_HA` and `.rsrc` byte LINK 7 lays out is in place;
+what's left is `.text` (99.45%).
+
 With Pad.h dropped entirely (B), Radar.cpp doesn't compile: CPad::GetPad is used at the mouse code.
 
 No header gets a symbol. Frontend.h's comment changes, but its line count stays the same. Radar.cpp's own symbol count
