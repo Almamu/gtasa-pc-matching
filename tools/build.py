@@ -235,6 +235,9 @@ EMPTY_PCH_UNITS = [
     "src/Game/Core/FileLoader.cpp",  # 1 to 0
     "src/Game/Core/FileLoader_overlay.cpp",  # 2 to 0
     "src/Game/Core/Physical.cpp",  # 4 to 1
+    # .rdata: the header-constant block after RadarBlipSpriteFilenames' strings (86695c), with specialfx.h at
+    # Android's place; .bss the same, copies 1 to 1, and #4361's Pad.h line goes (rdx)
+    "src/Game/FrontEnd/Radar.cpp",
     "src/Game/Renderer/Sprite.cpp",  # 1 to 0, with its two FAKEMATCH (#4358) moves: AddTrilistIndices at its head (spr)
     "src/Game/Renderer/fluff.cpp",  # 1 to 0
     "src/Game/Renderer/font.cpp",  # PrintChar in place (own 1 to 0); .bss proves /Yu (pchm2)
