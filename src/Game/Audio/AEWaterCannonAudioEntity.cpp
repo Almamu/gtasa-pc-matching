@@ -42,6 +42,12 @@ void CAEWaterCannonAudioEntity::Terminate()
         UpdateGenericWaterCannonSound(false, i, -1, -1, 1.0f, -100.0f, m_vSplashPosition, 1.0f);
 }
 
+// 502ee0, the first of this file's functions (it was AEWMADecoder.cpp's nullsub_284): libGTASA's DWARF defines it here,
+// empty, at AEWaterCannonAudioEntity.cpp:69 between Terminate (:57) and UpdateParameters (:99), as Android's file has it
+void CAEWaterCannonAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CVector &vPosition)
+{
+}
+
 void CAEWaterCannonAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 {
     Int16 i;
