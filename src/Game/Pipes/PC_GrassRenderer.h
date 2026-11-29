@@ -25,22 +25,8 @@ public:
 
 private:
     // DrawTriPlants calls its out-of-line copy (5dab00, labelled calculatePlanLocation in the asm)
-    static void GenPointInTriangle(CVector *pRes, const CVector *V1, const CVector *V2, const CVector *V3, float s, float t)
-    {
-        if (s + t > 1.0f)
-        {
-            s = 1.0f - s;
-            t = 1.0f - t;
-        }
-
-        const float a = 1.0f - s - t;
-        const float b = s;
-        const float c = t;
-
-        pRes->x = a * V1->x + b * V2->x + c * V3->x;
-        pRes->y = a * V1->y + b * V2->y + c * V3->y;
-        pRes->z = a * V1->z + b * V2->z + c * V3->z;
-    }
+    static void GenPointInTriangle(CVector *pRes, const CVector *V1, const CVector *V2, const CVector *V3, float s,
+                                   float t);
 
 public:
     static bool8 SetPlantModelsTab(uint32 index, RpAtomic **plantModels);
@@ -85,3 +71,24 @@ public:
     bool8 SetPlantModelsTab(uint32 index, RpAtomic **pPlantModels);
     RpAtomic **GetPlantModelsTab(uint32 index);
 };
+
+// after CPPTriPlantBuffer, as Android's header has it: its copy (5dab00) then comes after SetPlantModelsSet and
+// GetPlantModelsSet's (5daae0, 5daaf0), as the original's do; in the class it came ahead of them. libGTASA's DWARF
+// defines it at PC_GrassRenderer.h:63 and them at :127/:128, so Android's place is the evidence, not the DWARF's
+inline void CGrassRenderer::GenPointInTriangle(CVector *pRes, const CVector *V1, const CVector *V2, const CVector *V3,
+                                               float s, float t)
+{
+    if (s + t > 1.0f)
+    {
+        s = 1.0f - s;
+        t = 1.0f - t;
+    }
+
+    const float a = 1.0f - s - t;
+    const float b = s;
+    const float c = t;
+
+    pRes->x = a * V1->x + b * V2->x + c * V3->x;
+    pRes->y = a * V1->y + b * V2->y + c * V3->y;
+    pRes->z = a * V1->z + b * V2->z + c * V3->z;
+}
