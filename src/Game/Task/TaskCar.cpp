@@ -5,6 +5,12 @@
 // copies of their inlines: GetTarget (63a030), CPointRoute::From (63a040), CTaskComplexGoToCarDoorAndStandStill's
 // (63a080-63a0e0), CEventLeaderQuitEnteringCarAsDriver's (63a110-63a1e0), CTaskUtilityLineUpPedWithCar's (63a1f0-)
 #include "TaskCar.h"
+// Vehicle.h between TaskCar.h and TaskGoTo.h, where the original's layout places its copy: CVehicle::UsesTandemSeating
+// (63a010) sits between CTaskComplexEnterCar::SetMoveState (63a000) and GetTarget (63a030). Camera.h ahead of it, so
+// MIN_HORIZONTAL_ACCEL is still defined ahead of handlingMgr.h's header constants (which Vehicle.h reaches), as the
+// original's .bss has them
+#include "../Core/Camera.h"
+#include "../Vehicles/Vehicle.h"
 #include "TaskGoTo.h"
 #include "../Control/Route.h"
 #include "TaskCarAccessories.h"
@@ -26,7 +32,6 @@
 #include "../Peds/PedGeometryAnalyser.h"
 #include "../Renderer/HierarchyIds.h"
 #include "../Vehicles/Automobile.h"
-#include "../Vehicles/Vehicle.h"
 #include "../Vehicles/handlingMgr.h"
 #include "../Weapons/Weapon.h"
 #include "TaskBasic.h"
@@ -47,7 +52,6 @@
 #include "../Audio/PC/GlobalSpeechContexts.h"
 #include "../Audio/AudioEngine.h"
 #include "../Control/cheat.h"
-#include "../Core/Camera.h"
 #include "../Core/ModelIndices.h"
 #include "../Animation/AnimBlendClumpData.h"
 #include "../Animation/RpAnimBlend.h"
