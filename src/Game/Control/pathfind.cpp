@@ -2296,17 +2296,6 @@ void CPathFind::Shutdown()
             }
         }
     }
-
-    // FAKEMATCH (#4216): a guessed dead block that only holds the function in cl's emission order, as CheckGrid's does
-    // (the bytes are the same without it). libGTASA has no rows between the removal's call (5984) and the closing brace
-    // (5992), and its DWARF keeps no local there. The original's copy (450950) comes out in cl's second pass, between
-    // the second FindNodeCoorsForScript and TakeWidthIntoAccountForWandering, so this used a header inline the unit's
-    // late batch holds: CPathNode::GetCoors does (with nothing here it comes out in the first pass). The node drawing
-    // and the `if (0)` are guesses (DebugLine3D can't be an empty inline: Debug.h)
-    if (0)
-    {
-        CDebug::DebugLine3D(pNodes[0][0].GetCoors(), pNodes[0][0].GetCoors(), 0, 0);
-    }
 }
 
 CVector CPathFind::TakeWidthIntoAccountForWandering(CNodeAddress Node, UInt16 RandomSeed)
