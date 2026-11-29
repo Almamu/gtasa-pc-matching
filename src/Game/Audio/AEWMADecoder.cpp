@@ -119,6 +119,81 @@ long CAEWMADecoder::FillBuffer(void *pBuffer, unsigned long size)
     return total;
 }
 
+// right after FillBuffer, as AEWaveDecoder.cpp and AEVorbisDecoder.cpp define theirs: its call to the later
+// GetAudioStreamNumber holds it past `scalar deleting dtor', where the original's has it (502c40, then Initialise)
+bool CAEWMADecoder::Initialise()
+{
+    bool bResult = false;
+    IWMProfile *pProfile = NULL;
+    WMT_STREAM_SELECTION selection = WMT_ON;
+    WMT_ATTR_DATATYPE type = WMT_TYPE_QWORD;
+    DWORD dwOutputNum;
+    IWMOutputMediaProps *pProps;
+    DWORD cbMediaType;
+    IWMHeaderInfo3 *pHeaderInfo;
+    WORD wCount;
+    DWORD cbDuration;
+    QWORD cnsDuration;
+
+    CoInitialize(NULL);
+    if (wmvcoreLoaded && SUCCEEDED(wmvcoreLoaded(NULL, 0, &m_pReader)))
+    {
+        if (SUCCEEDED(m_pReader->OpenStream(m_pStream)))
+        {
+            if (SUCCEEDED(m_pReader->QueryInterface(IID_IWMProfile, (void **)&pProfile)))
+            {
+                HRESULT hr = GetAudioStreamNumber(pProfile);
+                if (pProfile)
+                    pProfile->Release();
+                pProfile = NULL;
+                if (SUCCEEDED(hr))
+                {
+                    m_pReader->SetStreamsSelected(1, &m_wAudioStreamNum, &selection);
+                    m_pReader->SetReadStreamSamples(m_wAudioStreamNum, FALSE);
+                    m_pReader->SetRange(0, 0);
+                    m_pReader->GetOutputNumberForStream(m_wAudioStreamNum, &dwOutputNum);
+                    if (SUCCEEDED(m_pReader->GetOutputProps(dwOutputNum, &pProps)))
+                    {
+                        pProps->GetMediaType(NULL, &cbMediaType);
+                        WM_MEDIA_TYPE *pMediaType = (WM_MEDIA_TYPE *)CMemoryMgr::Malloc(cbMediaType, 0);
+                        pProps->GetMediaType(pMediaType, &cbMediaType);
+                        WAVEFORMATEX *pFormat = (WAVEFORMATEX *)pMediaType->pbFormat;
+                        if (pFormat && pFormat->nChannels == 2 && pFormat->wBitsPerSample == 16)
+                        {
+                            m_nSampleRate = pFormat->nSamplesPerSec;
+                            if (SUCCEEDED(m_pReader->QueryInterface(IID_IWMHeaderInfo3, (void **)&pHeaderInfo)))
+                            {
+                                cbDuration = sizeof(cnsDuration);
+                                pHeaderInfo->GetAttributeIndices(0, L"Duration", NULL, NULL, &wCount);
+                                WORD *pIndices = (WORD *)operator new(wCount * sizeof(WORD));
+                                pHeaderInfo->GetAttributeIndices(0, L"Duration", NULL, pIndices, &wCount);
+                                pHeaderInfo->GetAttributeByIndexEx(0, pIndices[0], NULL, &wCount, &type, NULL,
+                                                                   (BYTE *)&cnsDuration, &cbDuration);
+                                m_nLengthMs = cnsDuration / 10000;
+                                operator delete(pIndices);
+                                pHeaderInfo->Release();
+                                m_bInitialised = true;
+                                if (GetStreamLengthMs() >= 7000)
+                                    bResult = true;
+                            }
+                        }
+                        CMemoryMgr::Free(pMediaType);
+                    }
+                    pProps->Release();
+                }
+            }
+        }
+        else
+        {
+            if (m_pReader)
+                m_pReader->Release();
+            m_pReader = NULL;
+        }
+    }
+    m_bInitialised = bResult;
+    return bResult;
+}
+
 // the SDK's samples' GetStreamNumbers, for the audio stream alone
 HRESULT CAEWMADecoder::GetAudioStreamNumber(IWMProfile *pProfile)
 {
@@ -234,82 +309,4 @@ HRESULT CreateSyncReader(IUnknown *pUnkCert, DWORD dwRights, IWMSyncReader **ppS
     if (!wmvcoreLoaded)
         return E_UNEXPECTED;
     return wmvcoreLoaded(pUnkCert, dwRights, ppSyncReader);
-}
-
-bool CAEWMADecoder::Initialise()
-{
-    bool bResult = false;
-    IWMProfile *pProfile = NULL;
-    WMT_STREAM_SELECTION selection = WMT_ON;
-    WMT_ATTR_DATATYPE type = WMT_TYPE_QWORD;
-    DWORD dwOutputNum;
-    IWMOutputMediaProps *pProps;
-    DWORD cbMediaType;
-    IWMHeaderInfo3 *pHeaderInfo;
-    WORD wCount;
-    DWORD cbDuration;
-    QWORD cnsDuration;
-
-    CoInitialize(NULL);
-    if (wmvcoreLoaded && SUCCEEDED(wmvcoreLoaded(NULL, 0, &m_pReader)))
-    {
-        if (SUCCEEDED(m_pReader->OpenStream(m_pStream)))
-        {
-            if (SUCCEEDED(m_pReader->QueryInterface(IID_IWMProfile, (void **)&pProfile)))
-            {
-                HRESULT hr = GetAudioStreamNumber(pProfile);
-                if (pProfile)
-                    pProfile->Release();
-                pProfile = NULL;
-                if (SUCCEEDED(hr))
-                {
-                    m_pReader->SetStreamsSelected(1, &m_wAudioStreamNum, &selection);
-                    m_pReader->SetReadStreamSamples(m_wAudioStreamNum, FALSE);
-                    m_pReader->SetRange(0, 0);
-                    m_pReader->GetOutputNumberForStream(m_wAudioStreamNum, &dwOutputNum);
-                    if (SUCCEEDED(m_pReader->GetOutputProps(dwOutputNum, &pProps)))
-                    {
-                        pProps->GetMediaType(NULL, &cbMediaType);
-                        WM_MEDIA_TYPE *pMediaType = (WM_MEDIA_TYPE *)CMemoryMgr::Malloc(cbMediaType, 0);
-                        pProps->GetMediaType(pMediaType, &cbMediaType);
-                        WAVEFORMATEX *pFormat = (WAVEFORMATEX *)pMediaType->pbFormat;
-                        if (pFormat && pFormat->nChannels == 2 && pFormat->wBitsPerSample == 16)
-                        {
-                            m_nSampleRate = pFormat->nSamplesPerSec;
-                            if (SUCCEEDED(m_pReader->QueryInterface(IID_IWMHeaderInfo3, (void **)&pHeaderInfo)))
-                            {
-                                cbDuration = sizeof(cnsDuration);
-                                pHeaderInfo->GetAttributeIndices(0, L"Duration", NULL, NULL, &wCount);
-                                WORD *pIndices = (WORD *)operator new(wCount * sizeof(WORD));
-                                pHeaderInfo->GetAttributeIndices(0, L"Duration", NULL, pIndices, &wCount);
-                                pHeaderInfo->GetAttributeByIndexEx(0, pIndices[0], NULL, &wCount, &type, NULL,
-                                                                   (BYTE *)&cnsDuration, &cbDuration);
-                                m_nLengthMs = cnsDuration / 10000;
-                                operator delete(pIndices);
-                                pHeaderInfo->Release();
-                                m_bInitialised = true;
-                                if (GetStreamLengthMs() >= 7000)
-                                    bResult = true;
-                            }
-                        }
-                        CMemoryMgr::Free(pMediaType);
-                    }
-                    pProps->Release();
-                }
-            }
-        }
-        else
-        {
-            if (m_pReader)
-                m_pReader->Release();
-            m_pReader = NULL;
-        }
-    }
-    m_bInitialised = bResult;
-    return bResult;
-}
-
-// nothing calls it
-void __stdcall Func502ee0(int, int)
-{
 }

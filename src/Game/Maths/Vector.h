@@ -97,6 +97,51 @@ public:
     // pays for CStreaming's txd helpers in Streaming.h, r4g)
 };
 
+// After the class in libGTASA's order (its definition lines): the free operators first (unary - at Vector.h:112, + 113,
+// - 114, the products 115-117, / 119, == 121, != 122), then the compound members (+= 129, -= 138, *=(float) 147,
+// /= 165). The original's copy runs follow it: ColSphere.obj's has operator*=(float) after the operators (40fef0)
+inline CVector operator-(const CVector &v)
+{
+    return CVector(-v.x, -v.y, -v.z);
+}
+inline CVector operator+(const CVector &v1, const CVector &v2)
+{
+    return CVector(v1.x + v2.x, v1.y + v2.y, v1.z + v2.z);
+}
+inline CVector operator-(const CVector &v1, const CVector &v2)
+{
+    return CVector(v1.x - v2.x, v1.y - v2.y, v1.z - v2.z);
+}
+inline CVector operator*(float f, const CVector &v)
+{
+    return CVector(f * v.x, f * v.y, f * v.z);
+}
+inline CVector operator*(const CVector &v, float f)
+{
+    return f * v;
+}
+// libGTASA's DWARF has this body in Vector.h (line 117), as Android's Vector.h does (Physical.cpp and Floater.cpp
+// use it)
+inline CVector operator*(const CVector &v1, const CVector &v2)
+{
+    return CVector(v1.x * v2.x, v1.y * v2.y, v1.z * v2.z);
+}
+inline CVector operator/(const CVector &v, float f)
+{
+    return v * (1.0f / f);
+}
+
+inline bool operator==(const CVector &v1, const CVector &v2)
+{
+    return v1.x == v2.x && v1.y == v2.y && v1.z == v2.z;
+}
+
+// Android's: the out-of-line copy (509760) inlines operator==
+inline bool operator!=(const CVector &v1, const CVector &v2)
+{
+    return !(v1 == v2);
+}
+
 inline CVector &CVector::operator+=(const CVector &v)
 {
     x += v.x;
@@ -136,48 +181,6 @@ inline CVector &CVector::operator/=(float f)
     y *= oof;
     z *= oof;
     return *this;
-}
-
-inline bool operator==(const CVector &v1, const CVector &v2)
-{
-    return v1.x == v2.x && v1.y == v2.y && v1.z == v2.z;
-}
-
-// Android's: the out-of-line copy (509760) inlines operator==
-inline bool operator!=(const CVector &v1, const CVector &v2)
-{
-    return !(v1 == v2);
-}
-
-inline CVector operator+(const CVector &v1, const CVector &v2)
-{
-    return CVector(v1.x + v2.x, v1.y + v2.y, v1.z + v2.z);
-}
-inline CVector operator-(const CVector &v1, const CVector &v2)
-{
-    return CVector(v1.x - v2.x, v1.y - v2.y, v1.z - v2.z);
-}
-inline CVector operator-(const CVector &v)
-{
-    return CVector(-v.x, -v.y, -v.z);
-}
-inline CVector operator*(float f, const CVector &v)
-{
-    return CVector(f * v.x, f * v.y, f * v.z);
-}
-inline CVector operator*(const CVector &v, float f)
-{
-    return f * v;
-}
-// libGTASA's DWARF has this body in Vector.h (line 117), as Android's Vector.h does (Physical.cpp and Floater.cpp
-// use it)
-inline CVector operator*(const CVector &v1, const CVector &v2)
-{
-    return CVector(v1.x * v2.x, v1.y * v2.y, v1.z * v2.z);
-}
-inline CVector operator/(const CVector &v, float f)
-{
-    return v * (1.0f / f);
 }
 
 // The sum is in parentheses: VC10 gives the Steam exe's Magnitude callers (4619c0) only with them here and none
