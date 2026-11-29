@@ -36,7 +36,7 @@ these it needs Python 3.8 or later with `capstone`, `deps/`, and GNU ld.
 
 | Tool | What it does |
 |---|---|
-| `fetch-deps.py` | Downloads what `deps/` is made from, from each piece's original or archived download, and checks its sha256 (`--no-compact`); Windows too |
+| `fetch-deps.py` | Downloads what `deps/` is made from, from each piece's original or archived download, and checks its sha256 (no game file); Windows too |
 | `fetch-deps.sh` | Runs `fetch-deps.py` |
 | `extract-deps.sh` | Unpacks it in place (bash: on Windows, from MSYS2) |
 | `extract-psdk.py` | Rebuilds VC7's PlatformSDK from VS_SETUP.MSI (`extract-deps.sh`) |

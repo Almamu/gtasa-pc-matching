@@ -9,7 +9,6 @@ for tool in "unzip:unzip" "7zz:7zip (7-Zip 21 or later; MSYS2's 7z.exe copied as
   "sha256sum:coreutils"; do
   command -v "${tool%%:*}" >/dev/null || missing="$missing\n  ${tool%%:*}, from ${tool#*:}"
 done
-if [ -f deps/compact/compact.rar ] && ! command -v unar >/dev/null; then missing="$missing\n  unar, from unar"; fi
 # python3, or python where python3 is Windows' Store stub or isn't there (Debian has no python)
 PYTHON=""
 for candidate in python3 python; do
@@ -21,10 +20,7 @@ if [ -n "$missing" ]; then
   exit 1
 fi
 
-# the compact exe, if tools/fetch-deps.py fetched it (or you put yours there): the build doesn't need it
-if [ -f deps/compact/compact.rar ]; then
-  unar -q -f -p CVehicle -o deps/compact deps/compact/compact.rar
-fi
+# the compact exe, if you put yours there (README.md, "Game files"): the build doesn't need it
 if [ -f deps/compact/gta_sa_compact.exe ]; then
   echo "23343eaae1b8ec1091477333cd21c0f59ffcb25fc0e617403c89406379362419  deps/compact/gta_sa_compact.exe" | sha256sum -c
 fi

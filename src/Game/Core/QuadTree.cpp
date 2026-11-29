@@ -1,4 +1,9 @@
 #include "QuadTree.h"
+// FAKEMATCH (#4415): the original's unit parsed more IL of its own ahead of its functions than QuadTree.h gives
+// ours, so CRect::DoesIntersect's precompiled copy came first (5524e0) and InSector wasn't held on it. Route.h is the
+// smallest of the headers that give it without adding data to the object (Physical.h and the others bring Camera.h's
+// constants)
+#include "../Control/Route.h"
 
 CPool<CQuadTreeNode, CQuadTreeNode> *CQuadTreeNode::ms_pQuadTreeNodePool;
 
@@ -16,39 +21,6 @@ void *CQuadTreeNode::operator new(size_t nSize)
 void CQuadTreeNode::operator delete(void *pVoid)
 {
     ms_pQuadTreeNodePool->Delete((CQuadTreeNode *)pVoid);
-}
-
-bool CQuadTreeNode::InSector(const CRect &bb, int32 sectorIndex)
-{
-    CRect newBB = m_rect;
-
-    if (m_Depth == 0)
-        return false;
-
-    switch (sectorIndex)
-    {
-    case TOP_LEFT:
-        newBB.right = (newBB.right + newBB.left) * 0.5f;
-        newBB.bottom = (newBB.top + newBB.bottom) * 0.5f;
-        break;
-    case TOP_RIGHT:
-        newBB.left = (newBB.right + newBB.left) * 0.5f;
-        newBB.bottom = (newBB.top + newBB.bottom) * 0.5f;
-        break;
-    case BOTTOM_LEFT:
-        newBB.right = (newBB.right + newBB.left) * 0.5f;
-        newBB.top = (newBB.top + newBB.bottom) * 0.5f;
-        break;
-    case BOTTOM_RIGHT:
-        newBB.left = (newBB.right + newBB.left) * 0.5f;
-        newBB.top = (newBB.top + newBB.bottom) * 0.5f;
-        break;
-    }
-
-    if (newBB.DoesIntersect(bb))
-        return true;
-
-    return false;
 }
 
 CQuadTreeNode::CQuadTreeNode(const CRect &bb, Int32 Depth)
@@ -243,6 +215,40 @@ Int32 CQuadTreeNode::FindSector(const CVector2D &Position)
             return BOTTOM_RIGHT;
         }
     }
+}
+
+// Android's place, after the FindSector pair (its QuadTree.cpp:164)
+bool CQuadTreeNode::InSector(const CRect &bb, int32 sectorIndex)
+{
+    CRect newBB = m_rect;
+
+    if (m_Depth == 0)
+        return false;
+
+    switch (sectorIndex)
+    {
+    case TOP_LEFT:
+        newBB.right = (newBB.right + newBB.left) * 0.5f;
+        newBB.bottom = (newBB.top + newBB.bottom) * 0.5f;
+        break;
+    case TOP_RIGHT:
+        newBB.left = (newBB.right + newBB.left) * 0.5f;
+        newBB.bottom = (newBB.top + newBB.bottom) * 0.5f;
+        break;
+    case BOTTOM_LEFT:
+        newBB.right = (newBB.right + newBB.left) * 0.5f;
+        newBB.top = (newBB.top + newBB.bottom) * 0.5f;
+        break;
+    case BOTTOM_RIGHT:
+        newBB.left = (newBB.right + newBB.left) * 0.5f;
+        newBB.top = (newBB.top + newBB.bottom) * 0.5f;
+        break;
+    }
+
+    if (newBB.DoesIntersect(bb))
+        return true;
+
+    return false;
 }
 
 void CQuadTreeNode::AddItem(void *p_vData, const CRect &bb)
