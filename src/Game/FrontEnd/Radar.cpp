@@ -1,20 +1,11 @@
 #include "Radar.h"
 #include "hud.h"
-// Pad.h ahead of Frontend.h, Camera.h and Entity.h, which bring in Placeable.h. With only the few inline bodies of the
-// headers above (CHudColours') ahead of them in the file's own IL, CPlaceable::GetHeading's and GetPosition's bodies
-// sit at offsets below those the precompiled CMaths::ATan2 and CMatrix::GetTranslate they call have in the precompiled
-// header's, so they wait to the end of the unit (docs/symptoms/2026-11-25-1428-*), and so does CalculateCachedSinCos,
-// which inlines both; and so does GETTIMEINMILLISECONDS below the precompiled CTimer::GetCurrentTimeInPauseMode, with
-// DrawLegend and DrawYouAreHereSprite, which inline it. Pad.h's CPad bodies ahead of them are enough; Game.h's alone
-// aren't. The original has all four in place (583670, 5828a0, 584960). The file's run has no copies that place Pad.h
-// (its CPad copies are other files'), and nothing names the header that gave the original that IL, so Pad.h ahead of
-// Frontend.h is chosen for its IL (#3751 fea)
-#include "../Core/Pad.h" // FAKEMATCH (#4361)
 #include "Frontend.h"
 #include "hud_colour.h"
 #include "../Core/Camera.h"
 #include "../Core/Entity.h"
 #include "../Core/Game.h"
+#include "../Core/Pad.h" // PC's mouse reads (Android's Radar.cpp has none); its place changes no byte
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
@@ -29,13 +20,19 @@
 #include "../Objects/CutsceneObject.h"
 #include "../Objects/Object.h"
 #include "../Peds/copped.h"
-#include "../Renderer/specialfx.h"
 #include "../Maths/Maths.h"
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Heli.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Vehicles/Vehicle.h"
 #include "../Renderer/Streaming.h"
+// specialfx.h after Camera.h and Vehicle.h's handlingMgr.h, at Android's place (its Radar.cpp:37-41). Radar.cpp is
+// built under the empty .pch (tools/build.py's EMPTY_PCH_UNITS), so it parses COLMISSIONMARKER itself, and cl 13 writes
+// the unit's plain .rdata section in definition order (MAX_HORIZ_MOUSE_ACCEL, HEADER_CONST_3_6, HEADER_CONST_50,
+// COLMISSIONMARKER) and after RadarBlipSpriteFilenames' strings, as the original's 86695c. Under precompiled.h the
+// precompiled COLMISSIONMARKER pulls that section ahead of the strings whatever the order here
+// (docs/journal/2026-11-29-*-rdx-*)
+#include "../Renderer/specialfx.h"
 #include "../Renderer/color.h"
 #include "../Renderer/font.h"
 #include "../Renderer/sprite2d.h"
