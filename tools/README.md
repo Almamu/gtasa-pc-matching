@@ -77,6 +77,7 @@ these it needs Python 3.8 or later with `capstone`, `deps/`, and GNU ld.
 | `find-rewritten.py` | Lists the functions the crack rewrote, into `config/rewritten.csv` |
 | `gen-asm.py` | Disassembles the game into `asm/` and writes `config/link.txt` |
 | `idb-dump.py` | Dumps an IDA database's names and cross references without IDA |
+| `export-symbols.py` | Writes the functions' and data's names, by address, for IDA, Ghidra or x64dbg (`build/gta_sa.symbols.txt`; `--format`, `--demangle`) |
 | `cheat-keys.py` | Writes `src/Game/Control/CheatKeys.h` |
 | `model-ids.py` | Writes `src/Game/Core/ModelIds.h` from the game's data files |
 | `vendor-thirdparty.py` | Re-creates a library of `thirdparty/` from its release, or diffs it |
