@@ -84,6 +84,51 @@ void *CMemoryMgr::InternalMalloc(size_t size)
     return gMainHeap.Malloc(size);
 }
 
+void *CMemoryMgr::InternalRealloc(void *pMem, size_t size)
+{
+    void *pNewMem;
+
+    if (InHeap(pMem, gScratchPadHeap))
+    {
+        pNewMem = gScratchPadHeap.Realloc(pMem, size);
+    }
+    else if (InHeap(pMem, gSmallHeap))
+    {
+        if (size <= SMALL_HEAP_MAX_ALLOC)
+        {
+            pNewMem = gSmallHeap.Realloc(pMem, size);
+        }
+        else
+        {
+            pNewMem = InternalMalloc(size);
+
+            if (pNewMem)
+            {
+                memcpy(pNewMem, pMem, CMaths::Min(size, CMemoryHeap::GetMemorySize(pMem)));
+                Free(pMem);
+            }
+        }
+    }
+    else
+    {
+        if (size > SMALL_HEAP_MAX_ALLOC)
+        {
+            pNewMem = gMainHeap.Realloc(pMem, size);
+        }
+        else
+        {
+            pNewMem = InternalMalloc(size);
+
+            if (pNewMem)
+            {
+                memcpy(pNewMem, pMem, CMaths::Min(size, CMemoryHeap::GetMemorySize(pMem)));
+                Free(pMem);
+            }
+        }
+    }
+
+    return pNewMem;
+}
 void *CMemoryMgr::Malloc(size_t size, uint32)
 {
     return malloc(size);
@@ -109,6 +154,14 @@ void CMemoryMgr::InitScratchPad()
     gScratchPadHeap.Init(PC_Scratch, 16384, false);
 }
 
+void *CMemoryMgr::MallocFromScratchPad(size_t size)
+{
+    void *pMem = gScratchPadHeap.Malloc(size);
+
+    RegisterMalloc(pMem);
+
+    return pMem;
+}
 void *CMemoryMgr::MallocAlignFromScratchPad(size_t size, size_t align)
 {
     void *memAddr = MallocFromScratchPad(size + align);
@@ -193,6 +246,38 @@ void CMemoryMgr::InitMemoryTracking(int32 numIds)
     }
 }
 
+void CMemoryMgr::RegisterMalloc(void *pMem)
+{
+    int32 size = CMemoryHeap::GetBlockSize(pMem);
+    int32 id = CMemoryHeap::GetBlockId(pMem);
+
+    m_memUsed += size;
+    m_blocksUsed++;
+
+    if (id != -1)
+    {
+        m_pMemUsedArray[id] += size;
+        m_pBlockArray[id]++;
+    }
+}
+
+void CMemoryMgr::RegisterFree(void *pMem)
+{
+    if (pMem == NULL)
+        return;
+
+    int32 size = CMemoryHeap::GetBlockSize(pMem);
+    int32 id = CMemoryHeap::GetBlockId(pMem);
+
+    m_memUsed -= size;
+    m_blocksUsed--;
+
+    if (id != -1)
+    {
+        m_pMemUsedArray[id] -= size;
+        m_pBlockArray[id]--;
+    }
+}
 int32 CMemoryMgr::GetMemoryUsed(int32 id)
 {
     return m_pMemUsedArray[id];
@@ -233,90 +318,12 @@ void freeAlignPC(void *pMem)
     CMemoryMgr::Free(*((void **)pMem - 1));
 }
 
-void *CMemoryMgr::InternalRealloc(void *pMem, size_t size)
-{
-    void *pNewMem;
-
-    if (InHeap(pMem, gScratchPadHeap))
-    {
-        pNewMem = gScratchPadHeap.Realloc(pMem, size);
-    }
-    else if (InHeap(pMem, gSmallHeap))
-    {
-        if (size <= SMALL_HEAP_MAX_ALLOC)
-        {
-            pNewMem = gSmallHeap.Realloc(pMem, size);
-        }
-        else
-        {
-            pNewMem = InternalMalloc(size);
-
-            if (pNewMem)
-            {
-                memcpy(pNewMem, pMem, CMaths::Min(size, CMemoryHeap::GetMemorySize(pMem)));
-                Free(pMem);
-            }
-        }
-    }
-    else
-    {
-        if (size > SMALL_HEAP_MAX_ALLOC)
-        {
-            pNewMem = gMainHeap.Realloc(pMem, size);
-        }
-        else
-        {
-            pNewMem = InternalMalloc(size);
-
-            if (pNewMem)
-            {
-                memcpy(pNewMem, pMem, CMaths::Min(size, CMemoryHeap::GetMemorySize(pMem)));
-                Free(pMem);
-            }
-        }
-    }
-
-    return pNewMem;
-}
-
-void *CMemoryMgr::MallocFromScratchPad(size_t size)
-{
-    void *pMem = gScratchPadHeap.Malloc(size);
-
-    RegisterMalloc(pMem);
-
-    return pMem;
-}
-
-void CMemoryMgr::RegisterMalloc(void *pMem)
-{
-    int32 size = CMemoryHeap::GetBlockSize(pMem);
-    int32 id = CMemoryHeap::GetBlockId(pMem);
-
-    m_memUsed += size;
-    m_blocksUsed++;
-
-    if (id != -1)
-    {
-        m_pMemUsedArray[id] += size;
-        m_pBlockArray[id]++;
-    }
-}
-
-void CMemoryMgr::RegisterFree(void *pMem)
-{
-    if (pMem == NULL)
-        return;
-
-    int32 size = CMemoryHeap::GetBlockSize(pMem);
-    int32 id = CMemoryHeap::GetBlockId(pMem);
-
-    m_memUsed -= size;
-    m_blocksUsed--;
-
-    if (id != -1)
-    {
-        m_pMemUsedArray[id] -= size;
-        m_pBlockArray[id]--;
-    }
-}
+// FAKEMATCH (#4351): libGTASA's DWARF has these three in CMemoryHeap's class (MemoryHeap.h:126-129). Defined here, after
+// every function of the file (in libGTASA's definition order, MemoryMgr.cpp:212-887), they only steer cl 13's waits:
+// InternalRealloc, RegisterMalloc and RegisterFree inline bodies defined after them, so they wait as the original's
+// (72f640-72f7c0) do, and the copies come out after freeAlignPC (72f610-72f630) instead of at the head, which keeps
+// Malloc and Free at their addresses. The original has CStack<int, 16>'s copies (72f5d0) ahead of them; this gives the
+// other way round
+inline int32 CMemoryHeap::GetMemorySize(void *pMem) { return ((HeapBlockDesc *)pMem - 1)->blockSize; }
+inline int32 CMemoryHeap::GetBlockSize(void *pMem) { return ((HeapBlockDesc *)pMem - 1)->blockSize + sizeof(HeapBlockDesc); }
+inline int32 CMemoryHeap::GetBlockId(void *pMem) { return ((HeapBlockDesc *)pMem - 1)->refId; }

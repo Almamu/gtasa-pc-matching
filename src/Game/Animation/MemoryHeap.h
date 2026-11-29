@@ -86,9 +86,11 @@ private:
     HeapFreeBlockDesc *WhereShouldMemoryMove(void *pMem);
 
 public:
-    static int32 GetMemorySize(void *pMem) { return ((HeapBlockDesc *)pMem - 1)->blockSize; }
-    static int32 GetBlockSize(void *pMem) { return ((HeapBlockDesc *)pMem - 1)->blockSize + sizeof(HeapBlockDesc); }
-    static int32 GetBlockId(void *pMem) { return ((HeapBlockDesc *)pMem - 1)->refId; }
+    // FAKEMATCH (#4351): libGTASA's DWARF has these three bodies in the class (MemoryHeap.h:126-129); they're defined
+    // in MemoryMgr.cpp, their only user, to steer cl 13's waits there
+    static int32 GetMemorySize(void *pMem);
+    static int32 GetBlockSize(void *pMem);
+    static int32 GetBlockId(void *pMem);
 
 private:
     // the DWARF's (Android's header has neither): their copies are MemoryHeap.cpp's 72e730 and 72e750
