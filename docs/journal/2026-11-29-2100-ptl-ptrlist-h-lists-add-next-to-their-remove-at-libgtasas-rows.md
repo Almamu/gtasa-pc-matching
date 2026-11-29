@@ -48,3 +48,6 @@ PedGroup, Stats and Entity: every symbol after PtrList.h is 4 higher, nothing ah
 | every other | -2..+2 | -2..+2 |
 
 PedGroup gains room downward and loses one upward; Stats now has no room upward.
+
+After merging main 885bdceef (#4387, #4388, #4389): 172 copies, own 0, LINK 7 image 23,108 (patched 21,685), bssdump 0
+of 473, the same windows as above, and every gate passes.
