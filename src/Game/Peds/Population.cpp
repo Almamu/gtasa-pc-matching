@@ -2169,7 +2169,8 @@ bool CPopulation::CanJeerAtStripper(const Int32 iModelID)
 void CPopulation::PlaceGangMembers(const ePedType eGangPedType, const int iNoOfGangMembers, const CVector &vCentrePos)
 {
     CPedGroupPlacer groupPlacer;
-    groupPlacer.PlaceGroup(eGangPedType, iNoOfGangMembers, vCentrePos, 5);
+    groupPlacer.PlaceGroup(eGangPedType, iNoOfGangMembers, vCentrePos,
+                           CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_RANDOM);
 }
 
 void CPopulation::PlaceMallPedsAsStationaryGroup(const CVector &vCentrePos, const Int32 iPedGroup)
@@ -2474,9 +2475,8 @@ void CPopulation::PopulateInterior(Int32 NumPeds, CVector Coors)
 
 bool CPopulation::IsCorrectTimeOfDayForEffect(const C2dEffect *pEffect)
 {
-    // the attractor types are literals: the DWARF has no enum for them
-    if (!pEffect->attr.q.m_type || pEffect->attr.q.m_type == 1 || pEffect->attr.q.m_type == 2 ||
-        pEffect->attr.q.m_type == 8)
+    if (pEffect->attr.q.m_type == QT_ATM || pEffect->attr.q.m_type == QT_SEAT ||
+        pEffect->attr.q.m_type == QT_BUS_STOP || pEffect->attr.q.m_type == QT_PARK)
     {
         const int iTime = CClock::GetGameClockHours();
         return (iTime > 8 && iTime < 20);

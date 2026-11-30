@@ -19,7 +19,8 @@
   (`CDecisionMakerTypes::DECISION_MAKER_PED_INDOORS`, `_PED_COP`, `DEFAULT_DECISION_MAKER`), the gang car ratings
   (`CARRATING_GANG1`/`10`), the specific drivers' and the default ped's model ids (Core/ModelIds.h), the streaming
   flags, the riot telly's and the dead ped's anims, the katana and the sex toys' weapon range, and the wander tasks'
-  move states.
+  move states, the gang placement's `DEFAULT_TASK_ALLOCATOR_RANDOM`, and IsCorrectTimeOfDayForEffect's queue types
+  (`QT_ATM`, `QT_SEAT`, `QT_BUS_STOP`, `QT_PARK`, 2DEffect.h's ePedQueueType).
 
 About 170 literals.
 
