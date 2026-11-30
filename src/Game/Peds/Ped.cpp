@@ -1544,7 +1544,8 @@ void CPed::ProcessBuoyancy()
     if (m_nPedState == PED_DEAD || m_nPedState == PED_DIE)
         fBuoyancyConstant = 1.8f;
 
-    if (mod_Buoyancy.ProcessBuoyancy(this, m_fMass * 0.008f * fBuoyancyConstant, &CentreOfBuoyancy, &BuoyancyForce))
+    if (mod_Buoyancy.ProcessBuoyancy(this, m_fMass * PHYSICAL_GRAVITY * fBuoyancyConstant, &CentreOfBuoyancy,
+                                     &BuoyancyForce))
     {
         if (GetIsStanding() && m_pEntityStandingOn && m_pEntityStandingOn->GetIsTypeVehicle() &&
             ((CVehicle *)m_pEntityStandingOn)->GetBaseVehicleType() == VEHICLE_TYPE_BOAT &&
@@ -1605,7 +1606,7 @@ void CPed::ProcessBuoyancy()
         ApplyMoveForce(BuoyancyForce);
 
         float fPow = 0.0f;
-        if (BuoyancyForce.z / m_fMass > 0.008f * CTimer::GetTimeStep() ||
+        if (BuoyancyForce.z / m_fMass > PHYSICAL_GRAVITY * CTimer::GetTimeStep() ||
             mod_Buoyancy.GetWaterLevel() > GetPosition().z + 0.6f)
         {
             bool bIsSwimming = false;
@@ -1624,7 +1625,7 @@ void CPed::ProcessBuoyancy()
                 }
                 else
                 {
-                    CEventInWater event(BuoyancyForce.z / (m_fMass * 0.008f * CTimer::GetTimeStep()));
+                    CEventInWater event(BuoyancyForce.z / (m_fMass * PHYSICAL_GRAVITY * CTimer::GetTimeStep()));
                     GetPedIntelligence()->AddEvent(event, false);
                 }
 

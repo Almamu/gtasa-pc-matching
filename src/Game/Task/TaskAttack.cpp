@@ -1996,8 +1996,7 @@ bool CTaskSimpleUseGun::ProcessPed(CPed *pPed)
             {
                 if (m_nLastCommand > GCOMMAND_RELOAD || m_nNextCommand > GCOMMAND_RELOAD)
                 {
-                    // 0x40000: not named in the header
-                    if (!m_pWeaponInfo->IsWeaponFlagSet(0x40000))
+                    if (!m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_PLAYS_ANIM_OUT))
                         m_pAnim->SetBlendDelta(-4.0f);
                     else
                     {

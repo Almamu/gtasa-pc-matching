@@ -1050,7 +1050,8 @@ bool CTaskSimpleInAir::ProcessPed(CPed *pPed)
         // 0.008f * 0.35f rounds to the original's pool word (0x3b378035); a 0.0028f literal is one ulp lower. How the
         // 0.008f (gravity's acceleration per step) was spelled is unknown (the line's columns put a 50-character
         // expression before `*pPed->m_fMass`).
-        pPed->ApplyMoveForce(0.0f, 0.0f, 0.008f * IN_AIR_PRETEND_GRAB_UP_FORCE * pPed->m_fMass * CTimer::GetTimeStep());
+        pPed->ApplyMoveForce(0.0f, 0.0f,
+                             PHYSICAL_GRAVITY * IN_AIR_PRETEND_GRAB_UP_FORCE * pPed->m_fMass * CTimer::GetTimeStep());
     }
     else if ((pPed->m_vecMoveSpeed.z <= 0.0f ||
               (pPed->m_vecMoveSpeed.x == 0.0f && pPed->m_vecMoveSpeed.y == 0.0f && pPed->m_vecMoveSpeed.z == 0.0f)) &&
@@ -3086,7 +3087,7 @@ void CTaskSimpleJetPack::ProcessControlInput(CPlayerPed *pPlayerPed)
 
     if (CCamera::m_bUseMouse3rdPerson && !pPlayerPed->GetIsStanding())
     {
-        vec2DStickVector = vec2DStickVector / 128.0f;
+        vec2DStickVector = vec2DStickVector / PAD_STICK_RANGE;
 
         CVector vecCamFront = TheCamera.Cams[TheCamera.ActiveCam].Front;
         if (TheCamera.GetLookDirection() != LOOKING_FORWARD)
@@ -3108,7 +3109,7 @@ void CTaskSimpleJetPack::ProcessControlInput(CPlayerPed *pPlayerPed)
     }
     else if (!pPlayerPed->GetWeaponLockOnTarget() && !pPlayerPed->GetIsStanding() && !pPad->GetTarget())
     {
-        vec2DStickVector = vec2DStickVector / 128.0f;
+        vec2DStickVector = vec2DStickVector / PAD_STICK_RANGE;
 
         if (vec2DStickVector.x != 0.0f)
         {
@@ -3145,7 +3146,8 @@ void CTaskSimpleJetPack::ProcessControlInput(CPlayerPed *pPlayerPed)
             // Android's /=: libGTASA inlines CVector::operator/= on this line (3843); `*= 1.0f / ...` is also exact
             vecDelta /= CMaths::Max(JETPACK_LOCKON_MIN_RANGE, fRange2D);
             vecDelta *= JETPACK_LOCKON_PUSH * (1.0f - fRange2D / fRangeLimit);
-            pPlayerPed->ApplyMoveForce(vecDelta * 0.008f * THRUST_FULL * pPlayerPed->m_fMass * CTimer::GetTimeStep());
+            pPlayerPed->ApplyMoveForce(vecDelta * PHYSICAL_GRAVITY * THRUST_FULL * pPlayerPed->m_fMass *
+                                       CTimer::GetTimeStep());
         }
     }
 
@@ -3225,10 +3227,10 @@ void CTaskSimpleJetPack::ProcessThrust(CPed *pPed)
     CVector vecPreThrustSpeed = pPed->GetMoveSpeed();
     if (m_nThrustStop)
     {
-        pPed->ApplyMoveForce(pPed->GetMatrix().GetUp() * 0.008f * pPed->m_fMass * CTimer::GetTimeStep());
+        pPed->ApplyMoveForce(pPed->GetMatrix().GetUp() * PHYSICAL_GRAVITY * pPed->m_fMass * CTimer::GetTimeStep());
 
         float fSpeed = pPed->m_vecMoveSpeed.MagnitudeSqr();
-        float fForce = THRUST_STOP * 0.008f * CTimer::GetTimeStep();
+        float fForce = THRUST_STOP * PHYSICAL_GRAVITY * CTimer::GetTimeStep();
         if (fForce * fForce > fSpeed)
             fForce *= JETPACK_STOP_FORCE_REDUCE;
 
@@ -3249,7 +3251,8 @@ void CTaskSimpleJetPack::ProcessThrust(CPed *pPed)
         if (m_nThrustFwd < 0)
             fHoverForce *= 0.5f;
 
-        pPed->ApplyMoveForce(pPed->GetMatrix().GetUp() * 0.008f * fHoverForce * pPed->m_fMass * CTimer::GetTimeStep());
+        pPed->ApplyMoveForce(pPed->GetMatrix().GetUp() * PHYSICAL_GRAVITY * fHoverForce * pPed->m_fMass *
+                             CTimer::GetTimeStep());
 
         if (m_nThrustFwd > 0)
         {
@@ -3265,12 +3268,12 @@ void CTaskSimpleJetPack::ProcessThrust(CPed *pPed)
                                                          -JETPACK_HEIGHT_LIMIT_FADE +
                                                      1.0f);
 
-            pPed->ApplyMoveForce(vecForce * 0.008f * fThrustLimit * THRUST_FULL * pPed->m_fMass *
+            pPed->ApplyMoveForce(vecForce * PHYSICAL_GRAVITY * fThrustLimit * THRUST_FULL * pPed->m_fMass *
                                  CTimer::GetTimeStep());
         }
 
         if (m_fThrustStrafe != 0.0f)
-            pPed->ApplyMoveForce(pPed->GetMatrix().GetRight() * m_fThrustStrafe * 0.008f * THRUST_STRAFE *
+            pPed->ApplyMoveForce(pPed->GetMatrix().GetRight() * m_fThrustStrafe * PHYSICAL_GRAVITY * THRUST_STRAFE *
                                  pPed->m_fMass * CTimer::GetTimeStep());
     }
 

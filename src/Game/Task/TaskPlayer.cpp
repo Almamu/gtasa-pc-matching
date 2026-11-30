@@ -319,11 +319,11 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
                 pStealthReadyAnim->GetBlendAmount() > PLAYER_STEALTH_READY_MIN_BLEND && pTargetPed &&
                 pPlayerPed->GetPedIntelligence()->TestForStealthKill(pTargetPed, true))
                 nAttackCombo = MCOMMAND_STEALTH_KILL;
-            else if (nButtonPress == 1)
+            else if (nButtonPress == PAD_MELEE_ATTACK_CIRCLE)
                 nAttackCombo = MCOMMAND_ATTACK_1;
-            else if (nButtonPress == 4)
+            else if (nButtonPress == PAD_MELEE_ATTACK_TRIANGLE)
                 nAttackCombo = MCOMMAND_ATTACK_2;
-            else if (nButtonPress == 3)
+            else if (nButtonPress == PAD_MELEE_ATTACK_SQUARE)
                 nAttackCombo = MCOMMAND_BLOCK;
             else if (pPad->GetMeleeAttack() && pPlayerPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_CHAINSAW &&
                      pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack())
@@ -886,7 +886,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
     fStickX = pPad->GetPedWalkLeftRight();
     fStickY = pPad->GetPedWalkUpDown();
     CVector2D vec2dStickVector(fStickX, fStickY);
-    vec2dStickVector /= 128.0f;
+    vec2dStickVector /= PAD_STICK_RANGE;
     float maxAccel = CTimer::GetTimeStep() * PLAYER_MOVE_BLEND_ACCEL;
     uint32 nBreakOutCommand = 0;
 
@@ -1087,7 +1087,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlZeldaWeapon(CPlayerPed *pPlayerPed)
     }
     else
         vec2dStickVector = CVector2D(pPad->GetPedWalkLeftRight(), pPad->GetPedWalkUpDown());
-    vec2dStickVector /= 128.0f;
+    vec2dStickVector /= PAD_STICK_RANGE;
 
     if (CGameLogic::IsPlayerUse2PlayerControls(pPlayerPed))
     {
@@ -1148,7 +1148,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed *pPlayerPed)
 
     CPad *pPad = pPlayerPed->GetPadFromPlayer();
     CVector2D vec2dStickVector = CVector2D(pPad->GetPedWalkLeftRight(), pPad->GetPedWalkUpDown());
-    vec2dStickVector /= 128.0f;
+    vec2dStickVector /= PAD_STICK_RANGE;
     float moveBlendRatio = vec2dStickVector.Magnitude();
     if (pPlayerPed->m_pAttachToEntity)
         moveBlendRatio = 0.0f;
@@ -1597,7 +1597,7 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
     }
 
     CPad *pPad = pPlayerPed->GetPadFromPlayer();
-    CVector2D vec2DStickVector = CVector2D(pPad->GetPedWalkLeftRight(), pPad->GetPedWalkUpDown()) / 128.0f;
+    CVector2D vec2DStickVector = CVector2D(pPad->GetPedWalkLeftRight(), pPad->GetPedWalkUpDown()) / PAD_STICK_RANGE;
     float moveBlendRatio = vec2DStickVector.Magnitude();
 
     if (m_nSwimState < SWIM_CRAWL)
@@ -2195,7 +2195,8 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed *pPed)
         if (pAnim && pAnim->GetCurrentTime() < pAnim->GetTotalTime() &&
             (pAnim->GetBlendAmount() >= 1.0f || pAnim->GetBlendDelta() > 0.0f))
             pPed->ApplyMoveForce(0.0f, 0.0f,
-                                 0.008f * SWIM_IN_AIR_PRETEND_GRAB_UP_FORCE * pPed->m_fMass * CTimer::GetTimeStep());
+                                 PHYSICAL_GRAVITY * SWIM_IN_AIR_PRETEND_GRAB_UP_FORCE * pPed->m_fMass *
+                                     CTimer::GetTimeStep());
         return;
     case SWIM_DIVE:
         vecNewSpeed += pPed->GetMatrix().GetRight() * pPed->m_extractedVelocity.x;

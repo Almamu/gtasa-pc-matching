@@ -1667,8 +1667,8 @@ bool CWeapon::LaserScopeDot(CVector *ScreenCoords, float *fScale)
 
             CCoronas::RegisterCorona((u_native)this + 7, NULL, 128, 0, 0, 255, colPoint.GetPosition(), 1.2f, 50.0f,
                                      CCoronas::CORONATYPE_SHINYSTAR, CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE,
-                                     CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_ON, 0.0f, false, 1.5f, false, 15.0f, false,
-                                     false);
+                                     CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_ON, 0.0f, false,
+                                     CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
             return true;
         }
     }

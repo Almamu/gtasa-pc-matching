@@ -191,7 +191,7 @@ CTask *CTaskComplexReactToGunAimedAt::CreateNextSubTask(CPed *pPed)
         pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING, pPed);
         break;
     case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
-        if (pPed->m_pPedStats->m_nStatFlags & 0x80)
+        if (pPed->m_pPedStats->m_nStatFlags & PEDSTAT_FLAG_COWERS)
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_COWER, pPed);
         else
         {
