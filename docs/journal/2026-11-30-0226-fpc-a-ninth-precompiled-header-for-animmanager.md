@@ -54,6 +54,6 @@ bssdump, units first scored alone with fpb's u2.py):
 
 ## Gates
 
-GATES
+On the final tree (main 545fb66e8 + this branch), each run on its own: build.py `matches`; gta_sa.exe and gta_sa_original.exe start 23343eaae1b8ec10, gta_sa_normal.exe equals config/gta_sa_normal.sha256; `try-func.py --all` 0 failed; `build.py --nonmatching --link-only` built; check-relocation.py 0 bytes differ with no pointer to explain them; `link7.py --nonmatching --check` exit 0; `gen-ide.py --check` and `check-build-tools.py` exit 0.
 
 Kit: `~/.cache/gtasa-maintainer/fpc/`.
