@@ -18,7 +18,7 @@ typedef struct _rwD3D9AdapterInformation _rwD3D9AdapterInformation;
 
 struct _rwD3D9AdapterInformation
 {
-    RwChar name[512]; /* the adapter's description (MAX_DEVICE_IDENTIFIER_STRING, which d3d9.h lacks) */
+    RwChar name[MAX_DEVICE_IDENTIFIER_STRING]; /* the adapter's description (d3d9types.h's size for one) */
     RwInt32 modeCount; /* how many display modes it has */
     D3DDISPLAYMODE mode; /* the display mode in use */
     RwInt32 colorDepth; /* bits per pixel of the display mode */

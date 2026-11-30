@@ -3,9 +3,9 @@
 # holds both exes to their sha256, so nothing here changes what that build sees: the port's switch is PLATFORM_LINUX,
 # given only here, and its Win32/DirectX stand-in headers (include/) are only in this build's search path.
 #
-# It compiles every unit of src/ that isn't a platform unit (platform-units.cmake), the game's third-party libraries
-# and the port's platform layer (platform/: SDL2 or headless; stubs/: no renderer, audio or movies yet), and links
-# them into gta_sa (phase 1, docs/linux-port.md).
+# It compiles every unit of src/ that isn't a platform unit (platform-units.cmake), the game's third-party libraries,
+# the port's platform layer (platform/: SDL2 or headless; stubs/: no audio or movies yet, the D3D9 entry points) and
+# the renderer (renderer/: Android's RWMBR GL ES 2 driver, with SDL2), and links them into gta_sa (docs/linux-port.md).
 #   cmake -S port/linux -B build/linux -DCMAKE_BUILD_TYPE=RelWithDebInfo
 #   cmake --build build/linux -- -k                  (gta_sa)
 #   python3 port/linux/tools/compile-report.py build/linux   (every unit, platform units included)
@@ -148,9 +148,44 @@ else()
 endif()
 message(STATUS "Linux port: window layer ${WINDOW_SOURCE}")
 
+# The renderer (phase 2, docs/linux-port.md#renderer): Android's RWMBR GL ES 2 driver (driver/mbr, rq, rq/es2,
+# gl2toes2, copied into renderer/ with their relative layout) on PC's RenderWare 3.6 core, through rwmbr_pc.h's shims,
+# and its glue (renderer/glue/: the OS layer it calls, the GL context on the SDL2 window). Needs SDL2 and GLES 2.0;
+# without them the null device (stubs/render_null.cpp) stays.
+set(GTASA_PORT_RENDERER "auto" CACHE STRING "The renderer: gles2, null, or auto (gles2 if SDL2 and GLES2 are found)")
+set_property(CACHE GTASA_PORT_RENDERER PROPERTY STRINGS auto gles2 null)
+if(SDL2_FOUND AND NOT GTASA_PORT_RENDERER STREQUAL "null")
+  pkg_check_modules(GLESV2 IMPORTED_TARGET glesv2)
+endif()
+if(GTASA_PORT_RENDERER STREQUAL "gles2" AND NOT GLESV2_FOUND)
+  message(FATAL_ERROR "GTASA_PORT_RENDERER is gles2, but SDL2 or an (i386) glesv2 isn't found")
+endif()
+if(GLESV2_FOUND)
+  set(RENDERER_DIR ${CMAKE_CURRENT_SOURCE_DIR}/renderer)
+  file(GLOB RENDERER_SOURCES ${RENDERER_DIR}/RWMBR/SDK/driver/mbr/*.cpp ${RENDERER_DIR}/RWMBR/SDK/rq/*.cpp
+       ${RENDERER_DIR}/RWMBR/SDK/rq/es2/*.cpp ${RENDERER_DIR}/RWMBR/SDK/gl2toes2/*.cpp ${RENDERER_DIR}/glue/*.cpp)
+  add_library(gtasa_renderer OBJECT ${RENDERER_SOURCES})
+  target_link_libraries(gtasa_renderer PRIVATE gtasa_port_flags PkgConfig::GLESV2 PkgConfig::SDL2)
+  target_include_directories(gtasa_renderer PRIVATE ${RENDERER_DIR} ${ROOT}/src/Game ${ROOT}/src/RenderWare)
+  # RWMBR's C++ is newer than the game's (C++11: sizeof of a member) and warns a lot on PC's headers; as source
+  # options they come after gtasa_port_flags' -std=gnu++98
+  set_source_files_properties(${RENDERER_SOURCES} PROPERTIES COMPILE_OPTIONS "-std=gnu++11;-w")
+  # the shader cache reads scache.txt through the game's CFileMgr
+  set_property(SOURCE ${RENDERER_DIR}/RWMBR/SDK/gl2toes2/ImplShaderCache.cpp APPEND PROPERTY COMPILE_OPTIONS
+               ${GAME_CXX_OPTIONS})
+  set(RENDER_SOURCE stubs/render_null.cpp)
+  set_property(SOURCE stubs/render_null.cpp APPEND PROPERTY COMPILE_DEFINITIONS GTASA_PORT_GLES2)
+  set(RENDERER_OBJECTS $<TARGET_OBJECTS:gtasa_renderer>)
+  message(STATUS "Linux port: renderer GL ES 2 (RWMBR)")
+else()
+  set(RENDERER_OBJECTS)
+  set(RENDER_SOURCE stubs/render_null.cpp)
+  message(STATUS "Linux port: renderer null")
+endif()
+
 # the ones that read the game's headers get its flags (the precompiled header's text, /J)
 set(PLATFORM_GAME_SOURCES platform/osw_linux.cpp platform/cdstream_linux.cpp platform/aliases.cpp ${WINDOW_SOURCE}
-    stubs/render_null.cpp stubs/audio_null.cpp)
+    ${RENDER_SOURCE} stubs/audio_null.cpp)
 set(PLATFORM_SOURCES platform/win32.cpp platform/crt.c platform/paths.cpp platform/settings.cpp stubs/movie_null.cpp
     ${PLATFORM_GAME_SOURCES})
 if(NOT VORBISFILE_FOUND)
@@ -169,11 +204,14 @@ endif()
 
 # The game: every port unit, RenderWare, the libraries and the platform layer
 add_executable(gta_sa $<TARGET_OBJECTS:gtasa_game> $<TARGET_OBJECTS:gtasa_renderware>
-               $<TARGET_OBJECTS:gtasa_thirdparty> $<TARGET_OBJECTS:gtasa_platform>)
+               $<TARGET_OBJECTS:gtasa_thirdparty> $<TARGET_OBJECTS:gtasa_platform> ${RENDERER_OBJECTS})
 set_target_properties(gta_sa PROPERTIES LINKER_LANGUAGE CXX)
 target_link_libraries(gta_sa PRIVATE gtasa_port_flags pthread m)
 if(SDL2_FOUND)
   target_link_libraries(gta_sa PRIVATE PkgConfig::SDL2)
+endif()
+if(GLESV2_FOUND)
+  target_link_libraries(gta_sa PRIVATE PkgConfig::GLESV2)
 endif()
 
 # the platform units, compiled as they are: not built by default, there for compile-report.py's count

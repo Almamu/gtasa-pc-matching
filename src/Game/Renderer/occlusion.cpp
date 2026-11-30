@@ -51,8 +51,8 @@ bool CalcScreenCoors(const COccVector &In, COccVector *pResult, float *pScaleX, 
         *pScaleX = recipZ * RsGlobal.screenWidth;
         *pScaleY = recipZ * RsGlobal.screenHeight;
 
-        *pScaleX *= 70.0f / CDraw::GetFOV();
-        *pScaleY *= 70.0f / CDraw::GetFOV();
+        *pScaleX *= DEFAULT_FOV / CDraw::GetFOV();
+        *pScaleY *= DEFAULT_FOV / CDraw::GetFOV();
 
         return true;
     }
@@ -253,8 +253,8 @@ bool COccluder::ProcessLineSegment(Int32 Pnt1, Int32 Pnt2, CActiveOccluder *pAct
     }
     else
     {
-        Diff1 = CMaths::Abs((TheCamera.GetViewMatrix() * gOccluderCoors[Pnt1]).z - 1.1f);
-        Diff2 = CMaths::Abs((TheCamera.GetViewMatrix() * gOccluderCoors[Pnt2]).z - 1.1f);
+        Diff1 = CMaths::Abs((TheCamera.GetViewMatrix() * gOccluderCoors[Pnt1]).z - OCCLUSION_NEAR_CLIP_Z);
+        Diff2 = CMaths::Abs((TheCamera.GetViewMatrix() * gOccluderCoors[Pnt2]).z - OCCLUSION_NEAR_CLIP_Z);
         Interp = Diff2 / (Diff1 + Diff2);
         CoorsPoint1 = gOccluderCoors[Pnt1] * Interp + gOccluderCoors[Pnt2] * (1.0f - Interp);
         if (!CalcScreenCoors(CoorsPoint1, &CoorsPoint1OnScreen, &ScaleX, &ScaleY))
@@ -267,8 +267,8 @@ bool COccluder::ProcessLineSegment(Int32 Pnt1, Int32 Pnt2, CActiveOccluder *pAct
     }
     else
     {
-        Diff1 = CMaths::Abs((TheCamera.GetViewMatrix() * gOccluderCoors[Pnt1]).z - 1.1f);
-        Diff2 = CMaths::Abs((TheCamera.GetViewMatrix() * gOccluderCoors[Pnt2]).z - 1.1f);
+        Diff1 = CMaths::Abs((TheCamera.GetViewMatrix() * gOccluderCoors[Pnt1]).z - OCCLUSION_NEAR_CLIP_Z);
+        Diff2 = CMaths::Abs((TheCamera.GetViewMatrix() * gOccluderCoors[Pnt2]).z - OCCLUSION_NEAR_CLIP_Z);
         Interp = Diff2 / (Diff1 + Diff2);
         CoorsPoint2 = gOccluderCoors[Pnt1] * Interp + gOccluderCoors[Pnt2] * (1.0f - Interp);
         if (!CalcScreenCoors(CoorsPoint2, &CoorsPoint2OnScreen, &ScaleX, &ScaleY))
@@ -352,9 +352,9 @@ bool COccluder::ProcessOneOccluder(CActiveOccluder *pActive)
 
     if (!CalcScreenCoors(Pos, &gCenterOnScreen, &ScaleX, &ScaleY))
         return false;
-    if (gCenterOnScreen.z < -150.0f)
+    if (gCenterOnScreen.z < OCCLUSION_MIN_CENTRE_Z)
         return false;
-    if (gCenterOnScreen.z > 300.0f)
+    if (gCenterOnScreen.z > OCCLUSION_MAX_CENTRE_Z)
         return false;
 
     pActive->DistToCam = gCenterOnScreen.z - CVector(GetLength(), GetWidth(), GetHeight()).Magnitude();
@@ -365,8 +365,8 @@ bool COccluder::ProcessOneOccluder(CActiveOccluder *pActive)
     ZRot.SetRotateZ(GetRotZ());
     Full = YRot * XRot * ZRot;
 
-    gMinXInOccluder = gMinYInOccluder = 999999.88f;
-    gMaxXInOccluder = gMaxYInOccluder = -999999.88f;
+    gMinXInOccluder = gMinYInOccluder = OCCLUSION_SCREEN_EXTENT_INIT;
+    gMaxXInOccluder = gMaxYInOccluder = -OCCLUSION_SCREEN_EXTENT_INIT;
 
     if (GetLength() == 0.0f || GetWidth() == 0.0f || GetHeight() == 0.0f)
     {
@@ -404,8 +404,8 @@ bool COccluder::ProcessOneOccluder(CActiveOccluder *pActive)
         if (ProcessLineSegment(3, 0, pActive))
             return false;
 
-        if (gMaxXInOccluder - gMinXInOccluder < RsGlobal.screenWidth * 0.1f ||
-            gMaxYInOccluder - gMinYInOccluder < RsGlobal.screenHeight * 0.07f)
+        if (gMaxXInOccluder - gMinXInOccluder < RsGlobal.screenWidth * OCCLUDER_FLAT_MIN_SCREEN_WIDTH ||
+            gMaxYInOccluder - gMinYInOccluder < RsGlobal.screenHeight * OCCLUDER_FLAT_MIN_SCREEN_HEIGHT)
             return false;
 
         CVector Normal = CrossProduct(VecX, VecY);
@@ -486,8 +486,8 @@ bool COccluder::ProcessOneOccluder(CActiveOccluder *pActive)
             if (ProcessLineSegment(4, 5, pActive))
                 return false;
 
-        if (gMaxXInOccluder - gMinXInOccluder < RsGlobal.screenWidth * 0.15f ||
-            gMaxYInOccluder - gMinYInOccluder < RsGlobal.screenHeight * 0.1f)
+        if (gMaxXInOccluder - gMinXInOccluder < RsGlobal.screenWidth * OCCLUDER_BOX_MIN_SCREEN_WIDTH ||
+            gMaxYInOccluder - gMinYInOccluder < RsGlobal.screenHeight * OCCLUDER_BOX_MIN_SCREEN_HEIGHT)
             return false;
 
         pActive->FacesUsed = 0;
@@ -514,7 +514,7 @@ bool COccluder::NearCamera()
 {
     return (TheCamera.GetPosition() - CVector(GetCenterX(), GetCenterY(), GetCenterZ())).Magnitude() -
                MAX(GetLength(), GetWidth()) * 0.5f <
-           250.0f;
+           OCCLUDER_NEAR_CAMERA_DIST;
 }
 
 bool CActiveOccluder::IsPointBehindOccluder(CVector Pos, float Radius)
@@ -560,7 +560,7 @@ bool CEntity::IsEntityOccluded()
 
     if (CalcScreenCoors(Coors, &OnScreenCoors, &ScaleX, &ScaleY))
     {
-        Size = CMaths::Max(ScaleX, ScaleY) * GetBoundRadius() * 0.9f;
+        Size = CMaths::Max(ScaleX, ScaleY) * GetBoundRadius() * OCCLUSION_ENTITY_RADIUS_SCALE;
 
         for (ActiveOcc = 0; ActiveOcc < COcclusion::NumActiveOccluders; ActiveOcc++)
         {
@@ -615,13 +615,13 @@ bool CEntity::IsEntityOccluded()
                     {
                         if ((CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax().x -
                                      CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().x >
-                                 60.0f ||
+                                 OCCLUSION_BIG_ENTITY_SIZE ||
                              CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax().y -
                                      CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().y >
-                                 60.0f) &&
+                                 OCCLUSION_BIG_ENTITY_SIZE) &&
                             CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax().z -
                                     CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().z >
-                                30.0f)
+                                OCCLUSION_BIG_ENTITY_HEIGHT)
                         {
                             vTest = GetMatrix() * CVector(CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().x,
                                                           CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().y,
@@ -703,7 +703,7 @@ void COcclusion::ProcessBeforeRendering()
         {
             Int32 Tries;
             // 16 far-away occluders a frame, moved to the nearby list when they're near the camera
-            for (Tries = 0; Tries < 16; Tries++)
+            for (Tries = 0; Tries < OCCLUDERS_FAR_AWAY_PER_FRAME; Tries++)
             {
                 if (ListWalkThroughFA == -1)
                     break;

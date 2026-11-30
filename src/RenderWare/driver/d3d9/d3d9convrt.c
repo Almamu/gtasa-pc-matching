@@ -17,6 +17,10 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/driver/d3
    the draft converters, which those refer to. What's compiled but not accepted isn't linked: the asm's copy is still the
    one that's used */
 
+/* A palettised image's or raster's palette entries: 16 at a depth of 4, 256 at a depth of 8 */
+#define D3D9PAL4ENTRIES 16 /* real name unknown */
+#define D3D9PAL8ENTRIES 256 /* real name unknown */
+
 /* The luminance of a colour, as the driver weighs it */
 #define D3D9LUMINANCE(rgba) (((rgba)->red * 30 + (rgba)->green * 59 + (rgba)->blue * 11) / 100)
 
@@ -309,13 +313,13 @@ _rwD3D9ImageGetFromRaster(void *imageIn, void *rasterIn, RwInt32 flags)
 
             if (raster->palette)
             {
-                memcpy(image->palette, raster->palette, 256 * sizeof(RwRGBA));
+                memcpy(image->palette, raster->palette, D3D9PAL8ENTRIES * sizeof(RwRGBA));
             }
             else
             {
                 RwInt32 i;
 
-                for (i = 0; i < 256; i++)
+                for (i = 0; i < D3D9PAL8ENTRIES; i++)
                 {
                     image->palette[i].red = (RwUInt8)i;
                     image->palette[i].green = (RwUInt8)i;
@@ -968,7 +972,7 @@ D3D9ImageFindPaletteFormat(RwImage *image, RwInt32 depth, RwInt32 height)
 
     if (depth == 4)
     {
-        for (i = 0; i < 16; i++)
+        for (i = 0; i < D3D9PAL4ENTRIES; i++)
         {
             if (palette[i].alpha != 0xff)
             {
@@ -979,7 +983,7 @@ D3D9ImageFindPaletteFormat(RwImage *image, RwInt32 depth, RwInt32 height)
     }
     else
     {
-        for (i = 0; i < 256; i++)
+        for (i = 0; i < D3D9PAL8ENTRIES; i++)
         {
             if (palette[i].alpha != 0xff)
             {
@@ -1057,7 +1061,7 @@ static void
 D3D9Raster16LinearSetFromImage(RwRaster *raster, RwImage *image)
 {
     _rwD3D9RasterExt *rasExt = RASTEREXTFROMRASTER(raster);
-    RwUInt16 palette[256];
+    RwUInt16 palette[D3D9PAL8ENTRIES];
     RwInt32 x, y;
 
     if (image->depth == 4 || image->depth == 8)
@@ -1067,14 +1071,14 @@ D3D9Raster16LinearSetFromImage(RwRaster *raster, RwImage *image)
 
         if (image->depth == 4)
         {
-            for (i = 0; i < 16; i++)
+            for (i = 0; i < D3D9PAL4ENTRIES; i++)
             {
                 palette[i] = (RwUInt16)convFn(&image->palette[i]);
             }
         }
         else
         {
-            for (i = 0; i < 256; i++)
+            for (i = 0; i < D3D9PAL8ENTRIES; i++)
             {
                 palette[i] = (RwUInt16)convFn(&image->palette[i]);
             }
@@ -1562,7 +1566,7 @@ static void
 D3D9RasterPalletizedSetFromImage(RwRaster *raster, RwImage *image)
 {
     _rwD3D9RasterExt *rasExt = RASTEREXTFROMRASTER(raster);
-    RwUInt8 palette[256];
+    RwUInt8 palette[D3D9PAL8ENTRIES];
     RwPalQuant palQuant;
     RwInt32 x, y, i;
 
@@ -1792,7 +1796,7 @@ static void
 D3D9Raster24_32LinearSetFromImage(RwRaster *raster, RwImage *image)
 {
     _rwD3D9RasterExt *rasExt = RASTEREXTFROMRASTER(raster);
-    RwUInt32 palette[256];
+    RwUInt32 palette[D3D9PAL8ENTRIES];
     RwUInt8 alpha = 0;
     RwInt32 x, y, i;
 

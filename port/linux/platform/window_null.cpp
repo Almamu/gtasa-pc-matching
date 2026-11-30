@@ -78,3 +78,9 @@ void PortWindowMessageBox(bool error, const char *title, const char *text)
 }
 
 bool PortWindowIsHeadless() { return true; }
+
+// no display, so no GL context: the headless build keeps the null device (stubs/render_null.cpp)
+bool PortWindowCreateGLContext() { return false; }
+void PortWindowGLMakeCurrent(bool) {}
+void PortWindowGetDrawableSize(int *width, int *height) { *width = *height = 0; }
+void *PortWindowGLGetProcAddress(const char *) { return 0; }

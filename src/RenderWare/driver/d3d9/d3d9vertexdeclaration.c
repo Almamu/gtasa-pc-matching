@@ -10,6 +10,10 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/pip
    rpworld.lib's d3d9vertexdeclaration.obj, which has the game's bytes). Android's driver is OpenGL, so only RenderWare's
    names carry over: function and global names are the SDK object's symbols, and the bodies come from the asm */
 
+/* _rpD3D9VertexDeclarationInstTangent leaves a tangent's component alone for a triangle whose texture mapping's
+   determinant (cp.x) is no bigger than this: a degenerate mapping */
+#define D3D9TANGENTEPSILON 1e-12f /* real name unknown */
+
 /* The size of each D3DDECLTYPE, in bytes */
 static const RwUInt32 D3D9VertexTypeSize[D3DDECLTYPE_UNUSED] = {
     4,  /* D3DDECLTYPE_FLOAT1 */
@@ -1624,7 +1628,7 @@ _rpD3D9VertexDeclarationInstTangent(RwUInt32 type, RwUInt8 *mem, const RwV3d *po
             edge2.y = texCoord[c].u - texCoord[a].u;
             edge2.z = texCoord[c].v - texCoord[a].v;
             RwV3dCrossProduct(&cp, &edge1, &edge2);
-            if ((RwReal)fabs(cp.x) > 1e-12f)
+            if ((RwReal)fabs(cp.x) > D3D9TANGENTEPSILON)
             {
                 /* FAKEMATCH (#3024): the SDK stores this block's cp.y and reads it back: the object gives cp.y a
                    frame slot ([esp+40h], stored after the cross product, then fmul's memory operand) and keeps cp.x
@@ -1644,7 +1648,7 @@ _rpD3D9VertexDeclarationInstTangent(RwUInt32 type, RwUInt8 *mem, const RwV3d *po
             edge1.x = pos[b].y - pos[a].y;
             edge2.x = pos[c].y - pos[a].y;
             RwV3dCrossProduct(&cp, &edge1, &edge2);
-            if ((RwReal)fabs(cp.x) > 1e-12f)
+            if ((RwReal)fabs(cp.x) > D3D9TANGENTEPSILON)
             {
                 const RwReal tangent = cp.y * (1.0f / cp.x);
 
@@ -1656,7 +1660,7 @@ _rpD3D9VertexDeclarationInstTangent(RwUInt32 type, RwUInt8 *mem, const RwV3d *po
             edge1.x = pos[b].z - pos[a].z;
             edge2.x = pos[c].z - pos[a].z;
             RwV3dCrossProduct(&cp, &edge1, &edge2);
-            if ((RwReal)fabs(cp.x) > 1e-12f)
+            if ((RwReal)fabs(cp.x) > D3D9TANGENTEPSILON)
             {
                 const RwReal tangent = cp.y * (1.0f / cp.x);
 

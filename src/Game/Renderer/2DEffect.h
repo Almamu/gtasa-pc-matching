@@ -9,6 +9,20 @@
 #include "../RwStuff/MemoryMgr.h"
 #include "../RwStuff/handy.h"
 
+// The 2d effects' names as the model files have them: a light's corona and shadow textures, a particle effect's name,
+// a ped queue's script, an entry-exit's title, and a roadsign's text (its four lines of up to 16 letters). Real names
+// unknown: Android has the literals
+#define EFFECT_TEXTURE_NAME_LENGTH 24  // real name unknown
+#define EFFECT_PARTICLE_NAME_LENGTH 24  // real name unknown
+#define PEDQUEUE_SCRIPT_NAME_LENGTH 8  // real name unknown
+#define ENTRYEXIT_TITLE_LENGTH 8  // real name unknown
+#define ROADSIGN_TEXT_SIZE 64  // real name unknown
+// The older light format's direction, which has none: straight up (CLightAttr::m_lightDirZ is in hundredths). Real
+// name unknown
+#define EFFECT_LIGHT_DEFAULT_DIR_Z 100  // real name unknown
+// CEntryExitAttr::shutTime for an entry-exit open all day (the hour it shuts, with openTime 0). Real name unknown
+#define ENTRYEXIT_OPEN_ALL_DAY_SHUT_TIME 24  // real name unknown
+
 // CPedQueueAttr::m_type
 enum ePedQueueType
 {
@@ -97,7 +111,7 @@ struct CLightAttr
 
 struct CParticleAttr
 {
-    char m_name[24];
+    char m_name[EFFECT_PARTICLE_NAME_LENGTH];
 };
 
 struct CPedQueueAttr
@@ -109,7 +123,7 @@ struct CPedQueueAttr
     uint8 m_interest;
     uint8 m_lookAt;
     uint8 m_flags;
-    char m_scriptName[8];
+    char m_scriptName[PEDQUEUE_SCRIPT_NAME_LENGTH];
 };
 
 struct CInteriorAttr
@@ -154,7 +168,7 @@ struct CEntryExitAttr
     int16 areacode;  // 0x1c
     uint8 flags;
     uint8 extracol;
-    char cTitle[8];  // 0x20
+    char cTitle[ENTRYEXIT_TITLE_LENGTH];  // 0x20
     uint8 openTime;  // 0x28
     uint8 shutTime;
     uint8 extraFlags;

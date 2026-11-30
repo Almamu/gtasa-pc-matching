@@ -53,8 +53,8 @@ bool CSprite::CalcScreenCoors(const RwV3d &In, RwV3d *pResult, float *pScaleX, f
     *pScaleX = recipZ * RsGlobal.screenWidth;
     *pScaleY = recipZ * RsGlobal.screenHeight;
 
-    *pScaleX *= 70.0f / CDraw::GetFOV();
-    *pScaleY *= 70.0f / CDraw::GetFOV();
+    *pScaleX *= DEFAULT_FOV / CDraw::GetFOV();
+    *pScaleY *= DEFAULT_FOV / CDraw::GetFOV();
 
     return true;
 }
@@ -62,7 +62,7 @@ bool CSprite::CalcScreenCoors(const RwV3d &In, RwV3d *pResult, float *pScaleX, f
 inline void CSprite::CheckSpriteBufferLoad()
 {
     // a sprite is a quad (4 vertices, 6 indices): PC flushes at 384 of them
-    if (nSpriteBufferIndex >= 384)
+    if (nSpriteBufferIndex >= MAX_SPRITES_IN_BUFFER)
         FlushSpriteBuffer();
 }
 
@@ -1176,8 +1176,8 @@ float CSprite::CalcHorizonCoors()
     In.x = TheCamera.GetPosition().x;
     In.y = TheCamera.GetPosition().y;
 
-    In.x += TheCamera.CamFrontXNorm * 3000.0f;
-    In.y += TheCamera.CamFrontYNorm * 3000.0f;
+    In.x += TheCamera.CamFrontXNorm * SPRITE_HORIZON_DIST;
+    In.y += TheCamera.CamFrontYNorm * SPRITE_HORIZON_DIST;
     In.z = 0.0f;
 
     Result = TheCamera.GetViewMatrix() * In;
