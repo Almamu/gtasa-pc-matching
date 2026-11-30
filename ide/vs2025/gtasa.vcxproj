@@ -686,6 +686,7 @@
     <ClInclude Include="..\..\src\Game\Control\tag.h" />
     <ClInclude Include="..\..\src\Game\Control\trafficlights.h" />
     <ClInclude Include="..\..\src\Game\Core\Accident.h" />
+    <ClInclude Include="..\..\src\Game\Core\Arch64Serialize.h" />
     <ClInclude Include="..\..\src\Game\Core\Camera.h" />
     <ClInclude Include="..\..\src\Game\Core\Clock.h" />
     <ClInclude Include="..\..\src\Game\Core\controllerconfig.h" />

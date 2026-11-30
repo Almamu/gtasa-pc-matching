@@ -2012,6 +2012,9 @@
     <ClInclude Include="..\..\src\Game\Core\Accident.h">
       <Filter>src\Game\Core</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\Game\Core\Arch64Serialize.h">
+      <Filter>src\Game\Core</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\Game\Core\Camera.h">
       <Filter>src\Game\Core</Filter>
     </ClInclude>
