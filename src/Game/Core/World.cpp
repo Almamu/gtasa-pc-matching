@@ -1498,7 +1498,7 @@ void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &vecPositi
                                     }
                                     else
                                     {
-                                        vecForce.z += CTimer::GetTimeStep() * pPed->m_fMass * 0.008f;
+                                        vecForce.z += CTimer::GetTimeStep() * pPed->m_fMass * PHYSICAL_GRAVITY;
                                     }
 
                                     pPed->ApplyMoveForce(vecForce);

@@ -15,13 +15,14 @@ merged, so they switch to the merged names here:
   `fStickX/Y / 128.0f`, IsItTimeForNewcam's `stickRange` and Process_Cam_TwoPlayer's ±128 clamp of the two pads'
   summed AimWeaponLeftRight (7), and `DEFAULT_SCREEN_HEIGHT` (skeleton.h) for GetScreenRect's wide screen borders'
   `1.0f / 448.0f` (2).
+- World.cpp (#4613 has merged): `PHYSICAL_GRAVITY` (Physical.h) for TriggerExplosionSectorList's `m_fMass * 0.008f`,
+  the gravity a ped in an explosion that isn't standing gets on top of the blast's push (1).
 
-That makes 18 literals in 4 files, with no new define and no new `#include`. Every file already reached the header through
+That makes 19 literals in 5 files, with no new define and no new `#include`. Every file already reached the header through
 its own include lines before the use.
 
 ## Left
 
-- World.cpp:1501's `* 0.008f` (`PHYSICAL_GRAVITY`): #4613 (mw3a) holds World.cpp.
 - zones.cpp's `+ 3000.0f` (the visited-zones grid's offset, 10 cells of 600 = the world's width): zones.cpp doesn't
   reach World.h through its own includes. TimeCycle.cpp's ±3000 belongs to #4475's lc3 claim. Radar.cpp's
   `+ 3000.0f` has Radar.h's own `RADAR_MAP_HALF_WIDTH`.
