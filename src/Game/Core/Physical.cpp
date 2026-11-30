@@ -100,7 +100,7 @@ CPhysical::CPhysical()
     m_nNoOfCollisionRecords = 0;
     // PC leaves m_LastMaterialToHaveBeenStandingOn alone
 
-    for (loop = 0; loop < 6; loop++)
+    for (loop = 0; loop < PHYSICAL_MAX_COLLISION_RECORDS; loop++)
     {
         m_aCollisionRecordPtrs[loop] = NULL;
     }
@@ -438,12 +438,12 @@ void CPhysical::ApplyGravity()
     {
         if (m_nPhysicalFlags.bHangingPhysics)
         {
-            CVector vecGrav(0.0f, 0.0f, CTimer::GetTimeStep() * m_fMass * -0.008f);
+            CVector vecGrav(0.0f, 0.0f, CTimer::GetTimeStep() * m_fMass * -PHYSICAL_GRAVITY);
             CVector vecPos = Multiply3x3(GetMatrix(), m_vecCOM);
             ApplyForce(vecGrav, vecPos, true);
         }
         else if (GetUsesCollision())
-            m_vecMoveSpeed.z -= CTimer::GetTimeStep() * 0.008f;
+            m_vecMoveSpeed.z -= CTimer::GetTimeStep() * PHYSICAL_GRAVITY;
     }
 }
 
@@ -540,13 +540,13 @@ void CPhysical::AddCollisionRecord(CEntity *pEntity)
     m_nPhysicalFlags.bCollidedThisFrame = true;
     m_LastCollisionTime = CTimer::GetTimeInMilliseconds();
 
-    // a car crash sets off an armed car alarm (0xffff: armed, not sounding) for 15 seconds
+    // a car crash sets off an armed car alarm (fitted, not sounding) for 15 seconds
     if (GetType() == ENTITY_TYPE_VEHICLE && pEntity->GetType() == ENTITY_TYPE_VEHICLE)
     {
-        if (((CVehicle *)this)->CarAlarmState == 0xffff)
-            ((CVehicle *)this)->CarAlarmState = 15000;
-        if (((CVehicle *)pEntity)->CarAlarmState == 0xffff)
-            ((CVehicle *)pEntity)->CarAlarmState = 15000;
+        if (((CVehicle *)this)->CarAlarmState == CAR_ALARM_FITTED)
+            ((CVehicle *)this)->CarAlarmState = CAR_ALARM_DURATION;
+        if (((CVehicle *)pEntity)->CarAlarmState == CAR_ALARM_FITTED)
+            ((CVehicle *)pEntity)->CarAlarmState = CAR_ALARM_DURATION;
     }
 
     if (GetUsesCollisionRecords())
@@ -557,7 +557,7 @@ void CPhysical::AddCollisionRecord(CEntity *pEntity)
                 return;
         }
 
-        if (m_nNoOfCollisionRecords < 6)
+        if (m_nNoOfCollisionRecords < PHYSICAL_MAX_COLLISION_RECORDS)
         {
             m_aCollisionRecordPtrs[m_nNoOfCollisionRecords] = pEntity;
             m_nNoOfCollisionRecords++;
@@ -696,7 +696,7 @@ bool CPhysical::ApplySoftCollision(CEntity *pEntity, CColPoint &colPoint, float 
         colPoint.GetPieceTypeA() >= COLPOINT_PIECETYPE_FRONTLEFTWHEEL &&
         colPoint.GetPieceTypeA() <= COLPOINT_PIECETYPE_REARRIGHTWHEEL)
     {
-        fImpulseMagnitude = colPoint.GetDepth() * CTimer::GetTimeStep() * SOFTCOL_DEPTH_MULT * fMass * 0.008f;
+        fImpulseMagnitude = colPoint.GetDepth() * CTimer::GetTimeStep() * SOFTCOL_DEPTH_MULT * fMass * PHYSICAL_GRAVITY;
         if (fSpeedAlongNormal < 0.0f)
             fImpulseMagnitude -= SOFTCOL_CARLINE_SPEED_MULT * fMass * fSpeedAlongNormal;
 
@@ -706,7 +706,7 @@ bool CPhysical::ApplySoftCollision(CEntity *pEntity, CColPoint &colPoint, float 
     else
     {
         fImpulseMagnitude = MIN(SOFTCOL_DEPTH_MIN, colPoint.GetDepth()) * CTimer::GetTimeStep() * SOFTCOL_DEPTH_MULT *
-                            fMass * 0.008f;
+                            fMass * PHYSICAL_GRAVITY;
         if (fSpeedAlongNormal < 0.0f)
             fImpulseMagnitude -= fMass * fSpeedAlongNormal * SPEED_MULT;
         else
@@ -735,7 +735,7 @@ bool CPhysical::ApplySpringCollision(float fSpringStrength, CVector &vecDirectio
     if (fCompression <= 0.0f)
         return true;
 
-    float timeStep = MIN(CTimer::GetTimeStep(), 3.0f);
+    float timeStep = MIN(CTimer::GetTimeStep(), PHYSICAL_SPRING_MAX_TIMESTEP);
     // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2504).
     // the original's product is Android's,
     // timeStep * (fCompression * (m_fMass * 0.008f * 2.0f * fSpringStrength)) * fSuspensionBias
@@ -760,7 +760,7 @@ bool CPhysical::ApplySpringCollisionAlt(float fSpringStrength, CVector &vecDirec
     if (DotProduct(vecDirection, vecColNormal) > 0.0f)
         vecColNormal *= -1.0f;
 
-    float timeStep = MIN(CTimer::GetTimeStep(), 3.0f);
+    float timeStep = MIN(CTimer::GetTimeStep(), PHYSICAL_SPRING_MAX_TIMESTEP);
     // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2504).
     // the original's product is Android's,
     // timeStep * (fCompression * (m_fMass * 0.008f * 2.0f * fSpringStrength)) * fSuspensionBias
@@ -779,7 +779,7 @@ bool CPhysical::ApplySpringDampening(float fDampeningScalar, float fSpringForce,
     float fSpeedAlongDirection = DotProduct(vecSpeed, vecDirection);
     float trueSpeed = DotProduct(GetSpeed(vecOffset), vecDirection);
 
-    float timeStep = MIN(CTimer::GetTimeStep(), 3.0f);
+    float timeStep = MIN(CTimer::GetTimeStep(), PHYSICAL_SPRING_MAX_TIMESTEP);
     float fImpulseMagnitude = fDampeningScalar * timeStep;
 
     if (m_nPhysicalFlags.bExtraHeavy)
@@ -826,7 +826,7 @@ bool CPhysical::ApplySpringDampeningOld(float fDampeningScalar, float fSpringFor
     float trueSpeed = DotProduct(GetSpeed(vecOffset), vecDirection);
     fSpeedAlongDirection = (fSpeedAlongDirection + trueSpeed) * 0.5f;
 
-    float timeStep = MIN(CTimer::GetTimeStep(), 3.0f);
+    float timeStep = MIN(CTimer::GetTimeStep(), PHYSICAL_SPRING_MAX_TIMESTEP);
     float fImpulseMagnitude = (timeStep * m_fMass) * fSpeedAlongDirection * fDampeningScalar * -0.53f;
 
     if (m_nPhysicalFlags.bExtraHeavy)
@@ -905,7 +905,7 @@ void CPhysical::DettachEntityFromEntity(float height, float direction, float str
 
     if (m_nPhysicalFlags.bInfiniteMass)
     {
-        if (GetIsTypeObject() && ((CObject *)this)->m_pObjectInfo->m_fMass < 99998.0f)
+        if (GetIsTypeObject() && ((CObject *)this)->m_pObjectInfo->m_fMass < OBJECT_INFINITE_MASS_MIN)
         {
             m_nPhysicalFlags.bInfiniteMass = false;
             m_fMass = ((CObject *)this)->m_pObjectInfo->m_fMass;
@@ -1218,7 +1218,7 @@ bool CPhysical::ApplyCollisionAlt(CEntity *pEntity, CColPoint &colPoint, float &
             float fMass = 1.0f / (1.0f / m_fMass +
                                   CrossProduct(vecOffset - vecCOM, vecCollisionNormal).MagnitudeSqr() / m_fTurnMass);
 
-            float fSpeedLimit = CTimer::GetTimeStep() * 0.008f;
+            float fSpeedLimit = CTimer::GetTimeStep() * PHYSICAL_GRAVITY;
             int16 nMaybeDoLessBouncyCollision = 0;
             if (GetIsTypeObject())
             {
@@ -4447,7 +4447,7 @@ void CPhysical::ProcessCollision()
             pWheelColPoints = ((CAutomobile *)pVeh)->m_aWheelColPoints;
             pWheelRatios = ((CAutomobile *)pVeh)->m_aWheelRatios;
             pGroundOffsets = ((CAutomobile *)pVeh)->m_aGroundOffsets;
-            for (Int32 C = 0; C < 4; C++)
+            for (Int32 C = 0; C < MAX_WHEELS; C++)
                 ((CAutomobile *)pVeh)->m_aGroundPhysicalPtrs[C] = NULL;
         }
         else
@@ -4455,7 +4455,7 @@ void CPhysical::ProcessCollision()
             pWheelColPoints = ((CBike *)pVeh)->m_aWheelColPoints;
             pWheelRatios = ((CBike *)pVeh)->m_aWheelRatios;
             pGroundOffsets = ((CBike *)pVeh)->m_aGroundOffsets;
-            for (Int32 C = 0; C < 4; C++)
+            for (Int32 C = 0; C < NUM_BIKE_WHEEL_LINES; C++)
                 ((CBike *)pVeh)->m_aGroundPhysicalPtrs[C] = NULL;
         }
 
@@ -4593,12 +4593,12 @@ void CPhysical::ProcessCollision()
             uint16 j;
             if (((CVehicle *)this)->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
             {
-                for (j = 0; j < 4; j++)
+                for (j = 0; j < MAX_WHEELS; j++)
                     ((CAutomobile *)this)->m_aWheelRatios[j] = 1.0f;
             }
             else if (((CVehicle *)this)->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
             {
-                for (j = 0; j < 4; j++)
+                for (j = 0; j < NUM_BIKE_WHEEL_LINES; j++)
                     ((CBike *)this)->m_aWheelRatios[j] = 1.0f;
             }
             else if (((CVehicle *)this)->GetBaseVehicleType() == VEHICLE_TYPE_TRAILER)

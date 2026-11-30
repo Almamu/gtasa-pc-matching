@@ -14,6 +14,9 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/tool/slerp/
    were filed under rtbmp's chunk (#355) as sub_7ebd50 to sub_7ec5e0: rtslerp.obj's functions have the same sizes in the
    same order, and Android's rtslerp.cpp has the same seven in that order, which gives them their names. */
 
+/* from this cosine of the angle between the two rotations up, the angle counts as zero (nearlyZeroOm) */
+#define rtSLERPNEARLYZEROCOS ((RwReal)0.99999) /* real name unknown */
+
 RtSlerp *RtSlerpCreate(RwInt32 nMatRefMask)
 {
     RtSlerp *spSlerp;
@@ -202,7 +205,7 @@ void RtQuatSetupSlerpCache(RtQuat *qpFrom, RtQuat *qpTo, RtQuatSlerpCache *sCach
 
     RwIEEEACosfMacro(sCache->omega, cosOm);
 
-    sCache->nearlyZeroOm = (cosOm >= ((RwReal)0.99999));
+    sCache->nearlyZeroOm = (cosOm >= rtSLERPNEARLYZEROCOS);
 
     if (!sCache->nearlyZeroOm)
     {

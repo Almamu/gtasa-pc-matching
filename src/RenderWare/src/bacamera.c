@@ -8,6 +8,14 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/bacamer
 
 #define RWCAMERAGLOBAL(var) (RWPLUGINOFFSET(rwCameraGlobals, RwEngineInstance, cameraModule.globalsOffset)->var)
 
+/* a new camera's clip and fog planes (RwCameraCreate) */
+#define rwCAMERADEFAULTNEARPLANE 0.05f  /* real name unknown */
+#define rwCAMERADEFAULTFARPLANE 10.0f  /* real name unknown */
+#define rwCAMERADEFAULTFOGPLANE 5.0f  /* real name unknown */
+
+/* the share of the device's screen Z range the camera keeps clear at each end */
+#define rwCAMERAZRANGEINSET 0.0001f  /* real name unknown */
+
 /* Android's (sizeof(RwCamera) is the original's 0x184): the first of the file's .data (8e222c) */
 RwPluginRegistry cameraTKList = {sizeof(RwCamera), sizeof(RwCamera), 0, 0, NULL, NULL};
 
@@ -67,7 +75,7 @@ static RwCamera *CameraUpdateZShiftScale(RwCamera *camera)
         RwSplitBits zInWid;
         RwReal zOutWid;
         /* keep the depth range a little inside the device's near and far screen Z */
-        const RwReal zDelta = (zOutSup - zOutInf) * 0.0001f;
+        const RwReal zDelta = (zOutSup - zOutInf) * rwCAMERAZRANGEINSET;
 
         zOutSup -= zDelta;
         zOutInf += zDelta;
@@ -296,7 +304,7 @@ static void CameraBuildParallelClipPlanes(RwCamera *camera)
     frustumVerts[4].y = frustumVerts[5].y = height + offset;
     frustumVerts[6].y = frustumVerts[7].y = offset - height;
 
-    RwV3dTransformPoints(frustumVerts, frustumVerts, 8, cameraLTM);
+    RwV3dTransformPoints(frustumVerts, frustumVerts, rwCAMERANUMFRUSTUMCORNERS, cameraLTM);
 
     frustumPlanes[0].plane.normal = cameraLTM->at;
     frustumPlanes[0].plane.distance =
@@ -401,7 +409,7 @@ static RwObjectHasFrame *CameraSync(RwObjectHasFrame *type)
         CameraBuildParallelClipPlanes(camera);
     }
 
-    RwBBoxCalculate(&camera->frustumBoundBox, camera->frustumCorners, 8);
+    RwBBoxCalculate(&camera->frustumBoundBox, camera->frustumCorners, rwCAMERANUMFRUSTUMCORNERS);
 
     return type;
 }
@@ -550,7 +558,7 @@ RwFrustumTestResult RwCameraFrustumTestSphere(const RwCamera *camera, const RwSp
 
     result = rwSPHEREINSIDE;
     frustumPlane = camera->frustumPlanes;
-    numPlanes = 6;
+    numPlanes = rwCAMERANUMFRUSTUMPLANES;
 
     while (numPlanes--)
     {
@@ -695,9 +703,9 @@ RwCamera *RwCameraCreate(void)
     camera->recipViewWindow.x = camera->recipViewWindow.y = 1.0f;
 
     camera->viewOffset.x = camera->viewOffset.y = 0.0f;
-    camera->nearPlane = 0.05f;
-    camera->farPlane = 10.0f;
-    camera->fogPlane = 5.0f;
+    camera->nearPlane = rwCAMERADEFAULTNEARPLANE;
+    camera->farPlane = rwCAMERADEFAULTFARPLANE;
+    camera->fogPlane = rwCAMERADEFAULTFOGPLANE;
 
     camera->frameBuffer = NULL;
     camera->zBuffer = NULL;

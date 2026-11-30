@@ -116,7 +116,7 @@ int32 CAnimManager::GetAnimationBlockIndex(const char *pName)
     if (pAnimBlock == NULL)
         return -1;
 
-    return pAnimBlock - ms_aAnimBlocks;
+    return (int32)(pAnimBlock - ms_aAnimBlocks);
 }
 
 AssocGroupId CAnimManager::GetFirstAssocGroup(const char *pName)
@@ -529,7 +529,7 @@ int32 CAnimManager::RegisterAnimBlock(const char *pName)
         pAnimBlock->m_numAnims = 0;
         pAnimBlock->m_firstAssocGroup = GetFirstAssocGroup(pAnimBlock->m_name);
     }
-    return pAnimBlock - ms_aAnimBlocks;
+    return (int32)(pAnimBlock - ms_aAnimBlocks);
 }
 
 // The ANP2/ANP3 path comes first in the source (the two `new`s' EH states) and ends in its own copy of the tail and a
@@ -629,7 +629,7 @@ void CAnimManager::LoadAnimFile(RwStream *pStream, bool bLoadCompressed, const c
             }
 
             pAnim->SetName(cNameBuffer);
-            pAnim->SetAnimBlock(pAnimBlock - ms_aAnimBlocks);
+            pAnim->SetAnimBlock((int32)(pAnimBlock - ms_aAnimBlocks));
             pAnim->SetRunCompressed(false);
             pAnim->SetNumSequences(iNumNodes);
             pAnim->SetAnimSequences(new CAnimBlendSequence[iNumNodes]);
@@ -747,7 +747,7 @@ void CAnimManager::LoadAnimFile(RwStream *pStream, bool bLoadCompressed, const c
         CAnimBlendHierarchy *pAnim = &ms_aAnimations[animIndex++];
 
         pAnim->SetName(blockData);
-        pAnim->SetAnimBlock(pAnimBlock - ms_aAnimBlocks);
+        pAnim->SetAnimBlock((int32)(pAnimBlock - ms_aAnimBlocks));
 
         bLoadThisAnimCompressed = bLoadCompressed;
         if (pLoadUncompressed)

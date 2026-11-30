@@ -21,14 +21,14 @@ CAEWaveDecoder::~CAEWaveDecoder()
 
 long int CAEWaveDecoder::FillBuffer(void *dest, long unsigned int destSize)
 {
-    return m_pStream->FillBuffer(dest, destSize);
+    return (long)m_pStream->FillBuffer(dest, destSize);
 }
 
 bool CAEWaveDecoder::Initialise()
 {
     m_bInitialised = false;
 
-    UInt32 read = m_pStream->FillBuffer(&m_header, sizeof(WaveHeader));
+    UInt32 read = (UInt32)m_pStream->FillBuffer(&m_header, sizeof(WaveHeader));
 
     if (read == sizeof(WaveHeader))
     {

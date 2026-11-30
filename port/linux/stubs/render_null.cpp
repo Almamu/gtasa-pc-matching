@@ -4,7 +4,8 @@
 // _rwDeviceGetHandle's device, the D3D9 driver's entry points other units of RenderWare and the game call, and the
 // game's own D3D9 units (Pipes/MBR, TexturePool, StencilShadows). Everything here answers as a device would that
 // accepts every request and shows nothing:
-//  - video modes are the window layer's (PortWindowGetVideoModes), and RwCameraShowRaster ends a frame there;
+//  - video modes are the window layer's (PortWindowGetVideoModes; setting one is PortWindowSetVideoMode), and
+//    RwCameraShowRaster ends a frame there;
 //  - rasters get memory of their own, so locking one works, and native textures are read past, each giving a texture
 //    of its name on a 1x1 raster;
 //  - pipelines and nodes are empty, immediate mode renders nothing.
@@ -261,6 +262,7 @@ RwBool System(RwInt32 request, void *out, void *inOut, RwInt32 in)
         if (in < 0 || in >= numModes)
             return FALSE;
         currentMode = in;
+        PortWindowSetVideoMode(modes[currentMode]);
         return TRUE;
     case rwDEVICESYSTEMGETMODE:
         *(RwInt32 *)out = currentMode;
@@ -345,6 +347,7 @@ RwBool RwD3D9ChangeVideoMode(RwInt32 modeIndex)
     if (modeIndex < 0 || modeIndex >= numModes)
         return FALSE;
     currentMode = modeIndex;
+    PortWindowSetVideoMode(modes[currentMode]);
     return TRUE;
 }
 RwBool RwD3D9ChangeMultiSamplingLevels(RwUInt32) { return TRUE; }

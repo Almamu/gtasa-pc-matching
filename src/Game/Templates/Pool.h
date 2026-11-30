@@ -195,7 +195,7 @@ inline T *CPool<T, S>::New(int32 index)
 template <typename T, typename S>
 inline void CPool<T, S>::Delete(T *pT)
 {
-    int32 index = (StorageType *)pT - m_aStorage;
+    int32 index = (int32)((StorageType *)pT - m_aStorage);
     SetIsFree(index, true);
     if (index < m_nFreeIndex)
         m_nFreeIndex = index;
@@ -239,21 +239,21 @@ inline void CPool<T, S>::SetNotFreeAt(int32 index)
 template <typename T, typename S>
 inline int32 CPool<T, S>::GetIndex(T *pT)
 {
-    int32 index = (StorageType *)pT - m_aStorage;
+    int32 index = (int32)((StorageType *)pT - m_aStorage);
     return (index << POOL_INDEX_SHIFT) + m_aFlags[index];
 }
 
 template <typename T, typename S>
 inline int32 CPool<T, S>::GetJustIndex(T *pT)
 {
-    int32 index = (StorageType *)pT - m_aStorage;
+    int32 index = (int32)((StorageType *)pT - m_aStorage);
     return index;
 }
 
 template <typename T, typename S>
 inline int32 CPool<T, S>::GetJustIndex_NoFreeAssert(T *pT)
 {
-    int32 index = (StorageType *)pT - m_aStorage;
+    int32 index = (int32)((StorageType *)pT - m_aStorage);
     return index;
 }
 
@@ -262,7 +262,7 @@ inline int32 CPool<T, S>::GetJustIndex_NoFreeAssert(T *pT)
 template <typename T, typename S>
 inline bool CPool<T, S>::IsValidPtr(T *pPtr)
 {
-    int32 index = (StorageType *)pPtr - m_aStorage;
+    int32 index = (int32)((StorageType *)pPtr - m_aStorage);
     if (index < 0 || index >= m_nSize)
         return false;
     if (GetIsFree(index))

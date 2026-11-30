@@ -10,6 +10,14 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/babin
 
 /* Reversed from this binary, with the RW36 SDK's headers for the types; names from the SDK's babinwor.obj */
 
+/* a world's format: its texture coordinate sets' count, where rpWORLDTEXCOORDSETS (rpworld.h) puts it */
+#define rpWORLDTEXCOORDSETSMASK 0x00ff0000  /* real name unknown */
+#define rpWORLDTEXCOORDSETSSHIFT 16  /* real name unknown */
+
+/* worlds streamed before this version have no bounding box, which RpWorldStreamRead works out; named in the pattern of
+   rwplcore.h's rwLIBRARYVERSION34001 and the like */
+#define rwLIBRARYVERSION34003 0x34003  /* real name unknown */
+
 static RwUInt32 lastSeenSectExtraData;
 static RwUInt32 lastSeenWorldExtraData;
 static RwUInt32 lastSeenWorldRightsPluginId;
@@ -873,9 +881,9 @@ RpWorld *RpWorldStreamRead(RwStream *stream)
               w.numPlaneSectors * sizeof(RpPlaneSector);
     format = w.format;
 
-    if (format & 0x00ff0000)
+    if (format & rpWORLDTEXCOORDSETSMASK)
     {
-        numTexCoordSets = (format >> 16) & 0xff;
+        numTexCoordSets = (format >> rpWORLDTEXCOORDSETSSHIFT) & 0xff;
     }
     else if (format & rpWORLDTEXTURED2)
     {
@@ -1004,7 +1012,7 @@ RpWorld *RpWorldStreamRead(RwStream *stream)
     world->numClumpsInWorld = 0;
     world->currentClumpLink = rwLinkListGetTerminator(&world->clumpList);
 
-    if (version < 0x34003)
+    if (version < rwLIBRARYVERSION34003)
     {
         _rpWorldFindBBox(world, &world->boundingBox);
     }

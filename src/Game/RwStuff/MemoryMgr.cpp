@@ -324,6 +324,6 @@ void freeAlignPC(void *pMem)
 // (72f640-72f7c0) do, and the copies come out after freeAlignPC (72f610-72f630) instead of at the head, which keeps
 // Malloc and Free at their addresses. The original has CStack<int, 16>'s copies (72f5d0) ahead of them; this gives the
 // other way round
-inline int32 CMemoryHeap::GetMemorySize(void *pMem) { return ((HeapBlockDesc *)pMem - 1)->blockSize; }
-inline int32 CMemoryHeap::GetBlockSize(void *pMem) { return ((HeapBlockDesc *)pMem - 1)->blockSize + sizeof(HeapBlockDesc); }
+inline int32 CMemoryHeap::GetMemorySize(void *pMem) { return (int32)((HeapBlockDesc *)pMem - 1)->blockSize; }
+inline int32 CMemoryHeap::GetBlockSize(void *pMem) { return (int32)(((HeapBlockDesc *)pMem - 1)->blockSize + sizeof(HeapBlockDesc)); }
 inline int32 CMemoryHeap::GetBlockId(void *pMem) { return ((HeapBlockDesc *)pMem - 1)->refId; }

@@ -746,3 +746,10 @@ bool CGenericGameStorage::CheckDataNotCorrupt(int SlotNumber, char *FileName)
         return true;
     return false;
 }
+
+#if defined(GTA_PORT)
+// the ports read and write PC's saves (#4421, #4468): the simple variables open each one, with a SYSTEMTIME at 0x11e
+// (16 bytes of WORDs; a platform layer that defines its own must keep that)
+static_assert(sizeof(SYSTEMTIME) == 0x10, "SYSTEMTIME is 0x10 bytes in PC's saves");
+static_assert(sizeof(CSimpleVariablesSaveStructure) == 0x138, "CSimpleVariablesSaveStructure is 0x138 bytes in PC's saves");
+#endif

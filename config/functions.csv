@@ -14936,7 +14936,7 @@ address,size,name,unit
 728350,96,ZN9CSprite2d4DrawERK5CRectRK5CRGBA,Game/Renderer/sprite2d.cpp
 7283b0,112,ZN9CSprite2d22DrawWithBilinearOffsetERK5CRectRK5CRGBA,Game/Renderer/sprite2d.cpp
 728420,144,ZN9CSprite2d4DrawERK5CRectRK5CRGBAffffffff,Game/Renderer/sprite2d.cpp
-7284b0,112,ZN9CSprite2d12DrawTriangleEPfS0_RK5CRGBA,Game/Renderer/sprite2d.cpp
+7284b0,112,ZN9CSprite2d4DrawERK5CRectRK5CRGBAS5_S5_S5_,Game/Renderer/sprite2d.cpp
 728520,144,ZN9CSprite2d4DrawEffffffffRK5CRGBA,Game/Renderer/sprite2d.cpp
 7285b0,144,ZN9CSprite2d13Draw2DPolygonEffffffffRK5CRGBA,Game/Renderer/sprite2d.cpp
 728640,1104,ZN9CSprite2d12DrawBarChartEffthfahh5CRGBAS0,Game/Renderer/sprite2d.cpp

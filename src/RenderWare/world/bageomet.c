@@ -10,6 +10,19 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/bageo
 
 /* Reversed from this binary, with the RW36 SDK's headers for the types; names from the SDK's bageomet.obj */
 
+/* a geometry's format: its texture coordinate sets' count, where rpGEOMETRYTEXCOORDSETS (rpworld.h) puts it */
+#define rpGEOMETRYTEXCOORDSETSMASK 0xff0000  /* real name unknown */
+#define rpGEOMETRYTEXCOORDSETSSHIFT 16  /* real name unknown */
+
+/* triangles index their vertices with 16 bits, so a geometry has fewer vertices than this */
+#define rpGEOMETRYMAXVERTICES 65536  /* real name unknown */
+
+/* a triangle's matIndex when it has no material */
+#define rpTRIANGLENOMATERIAL 0xFFFF  /* real name unknown */
+
+/* the bounding sphere's radius is the farthest vertex's distance with this much to spare */
+#define rpGEOMETRYBOUNDINGSPHERESCALE 1.001f  /* real name unknown */
+
 /* Static in the SDK's object (sizeof(RpGeometry) is the original's 0x60): the file's .data (8d6284) */
 static RwPluginRegistry geometryTKList = {sizeof(RpGeometry), sizeof(RpGeometry), 0, 0, NULL, NULL};
 
@@ -139,7 +152,7 @@ const RpMorphTarget *RpMorphTargetCalcBoundingSphere(const RpMorphTarget *morphT
         rwSqrt(&maxRadSq, maxRadSq);
     }
 
-    sphere.radius = maxRadSq * 1.001f;
+    sphere.radius = maxRadSq * rpGEOMETRYBOUNDINGSPHERESCALE;
     *boundingSphere = sphere;
 
     return morphTarget;
@@ -346,7 +359,7 @@ RpGeometry *RpGeometryTriangleSetMaterial(RpGeometry *geometry, RpTriangle *tria
     }
     else
     {
-        triangle->matIndex = 0xFFFF;
+        triangle->matIndex = rpTRIANGLENOMATERIAL;
     }
 
     return geometry;
@@ -375,7 +388,7 @@ const RpGeometry *RpGeometryTriangleGetVertexIndices(const RpGeometry *geometry,
 
 RpMaterial *RpGeometryTriangleGetMaterial(const RpGeometry *geometry, const RpTriangle *triangle)
 {
-    if (triangle->matIndex == 0xFFFF)
+    if (triangle->matIndex == rpTRIANGLENOMATERIAL)
     {
         return NULL;
     }
@@ -626,10 +639,9 @@ RpGeometry *RpGeometryCreate(RwInt32 numVerts, RwInt32 numTriangles, RwUInt32 fo
     RwUInt32 numTexCoordSets;
     RwInt32 flags;
 
-    /* triangles index their vertices with 16 bits */
     if (numVerts >= 0)
     {
-        if (numVerts < 65536)
+        if (numVerts < rpGEOMETRYMAXVERTICES)
         {
             if (numTriangles >= 0)
             {
@@ -637,8 +649,10 @@ RpGeometry *RpGeometryCreate(RwInt32 numVerts, RwInt32 numTriangles, RwUInt32 fo
                 flags = format & rpGEOMETRYFLAGSMASK;
 
                 /* the number of sets from the format's bits 16 to 23, or from the flags of older streams */
-                numTexCoordSets = (format & 0xff0000) ? ((format & 0xff0000) >> 16)
-                                                      : ((format & rpGEOMETRYTEXTURED2) ? 2 : ((format & rpGEOMETRYTEXTURED) ? 1 : 0));
+                numTexCoordSets =
+                    (format & rpGEOMETRYTEXCOORDSETSMASK)
+                        ? ((format & rpGEOMETRYTEXCOORDSETSMASK) >> rpGEOMETRYTEXCOORDSETSSHIFT)
+                        : ((format & rpGEOMETRYTEXTURED2) ? 2 : ((format & rpGEOMETRYTEXTURED) ? 1 : 0));
 
                 flags = (flags & ~(rpGEOMETRYTEXTURED | rpGEOMETRYTEXTURED2)) |
                         ((numTexCoordSets == 1) ? rpGEOMETRYTEXTURED : ((numTexCoordSets > 1) ? rpGEOMETRYTEXTURED2 : 0));
@@ -715,7 +729,7 @@ RpGeometry *RpGeometryCreate(RwInt32 numVerts, RwInt32 numTriangles, RwUInt32 fo
 
                         for (i = 0; i < numTriangles; i++)
                         {
-                            geometry->triangles[i].matIndex = 0xFFFF;
+                            geometry->triangles[i].matIndex = rpTRIANGLENOMATERIAL;
                         }
                     }
                 }

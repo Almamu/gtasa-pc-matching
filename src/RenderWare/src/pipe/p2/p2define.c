@@ -3,6 +3,9 @@
 
 #include <stdarg.h>
 #include <string.h>
+#if defined(GTA_PORT)
+#include <stddef.h>
+#endif
 
 #include "../../plcore/baerr.h"
 
@@ -116,7 +119,12 @@ static RwBool ReallocAndFixupSuperBlock(RxPipeline *pipeline, RwUInt32 newSize)
     if (newBlock != NULL)
     {
         const RwUInt32 numNodes = pipeline->numNodes;
+#if !defined(GTA_PORT)
         RwInt32 diff;
+#else
+        /* the ports' (#4471): the old and new blocks may be more than 2 GB apart */
+        ptrdiff_t diff;
+#endif
 
         diff = (RwUInt8 *)newBlock - (RwUInt8 *)oldBlock;
 
@@ -282,8 +290,8 @@ static RxNodeDefinition *_NodeClone(RxPipelineNode *node, RxClusterDefinition *c
         destnumcli = source->io.numClustersOfInterest + 1;
     }
 
-    size = (sizeof(RxNodeDefinition) + rxP2ALIGN(strlen(source->name) + 1) +
-            rxP2ALIGN(destnumcli * sizeof(RxClusterRef)));
+    size = (RwUInt32)(sizeof(RxNodeDefinition) + rxP2ALIGN(strlen(source->name) + 1) +
+                      rxP2ALIGN(destnumcli * sizeof(RxClusterRef)));
 
     size += (rxP2ALIGN(destnumcli * sizeof(RxClusterValidityReq)) +
              rxP2ALIGN(source->io.numOutputs * sizeof(RxOutputSpec)));
@@ -599,7 +607,7 @@ static void PipelineTopSort(TopSortData *data, RwUInt32 nodeIndex)
 
 static RwUInt32 PipelineNode2Index(RxPipeline *pipeline, RxPipelineNode *node)
 {
-    RwUInt32 nodeIndex = node - pipeline->nodes;
+    RwUInt32 nodeIndex = (RwUInt32)(node - pipeline->nodes);
 
     if (&pipeline->nodes[nodeIndex] == node && nodeIndex < pipeline->numNodes)
     {
@@ -923,7 +931,7 @@ RxPipeline *RxLockedPipeUnlock(RxPipeline *pipeline)
                 return NULL;
             }
 
-            unlockEndBlockSize = gMemoryLimits.StalacMiteBase - (RwUInt8 *)pipeline->superBlock;
+            unlockEndBlockSize = (RwUInt32)(gMemoryLimits.StalacMiteBase - (RwUInt8 *)pipeline->superBlock);
 
             if (!ReallocAndFixupSuperBlock(pipeline, unlockEndBlockSize))
             {
@@ -1332,8 +1340,8 @@ RxPipeline *RxLockedPipeReplaceNode(RxPipeline *pipeline, RxPipelineNode *node, 
             memset(&node->outputs[commonOuts], 0xFF, (newNode->numOutputs - commonOuts) * sizeof(RwUInt32));
         }
 
-        newIndex = newNode - pipeline->nodes;
-        oldIndex = node - pipeline->nodes;
+        newIndex = (RwUInt32)(newNode - pipeline->nodes);
+        oldIndex = (RwUInt32)(node - pipeline->nodes);
         for (i = 0; i < pipeline->numNodes; i++)
         {
             for (j = 0; j < pipeline->nodes[i].numOutputs; j++)

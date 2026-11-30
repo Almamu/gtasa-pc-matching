@@ -184,8 +184,8 @@ void CStreamingInfo::Init()
 
 void CStreamingInfo::AddToList(CStreamingInfo *pListHead)
 {
-    int32 thisIndex = this - ms_pArrayBase;
-    int32 headIndex = pListHead - ms_pArrayBase;
+    int32 thisIndex = (int32)(this - ms_pArrayBase);
+    int32 headIndex = (int32)(pListHead - ms_pArrayBase);
 
     m_nextIndex = pListHead->m_nextIndex;
     m_prevIndex = headIndex;
@@ -411,7 +411,7 @@ void CStreaming::PurgeRequestList()
     pToDelete = ms_pEndRequestedList->GetPrev();
     while (pToDelete != ms_pStartRequestedList)
     {
-        index = pToDelete - ms_aInfoForModel;
+        index = (int32)(pToDelete - ms_aInfoForModel);
         pPrev = pToDelete->GetPrev();
         if (!pToDelete->IsFlagSet(STRFLAG_DONTDELETE | STRFLAG_MISSION_REQUIRED | STRFLAG_FORCE_LOAD |
                                   STRFLAG_PRIORITY_LOAD))
@@ -1260,7 +1260,7 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
     pRequest = ms_pStartRequestedList->GetNext();
     while (pRequest != ms_pEndRequestedList)
     {
-        index = pRequest - ms_aInfoForModel;
+        index = (int32)(pRequest - ms_aInfoForModel);
         pNextRequest = pRequest->GetNext();
 
         if (bUsePriority && ms_numPriorityRequests != 0 && !pRequest->IsFlagSet(STRFLAG_PRIORITY_LOAD))
@@ -1693,7 +1693,7 @@ void CStreaming::FlushRequestList()
     while (pRequest != ms_pEndRequestedList)
     {
         pNextRequest = pRequest->GetNext();
-        RemoveModel(pRequest - ms_aInfoForModel);
+        RemoveModel((int32)(pRequest - ms_aInfoForModel));
         pRequest = pNextRequest;
     }
     FlushChannels();
@@ -1715,7 +1715,7 @@ void CStreaming::LoadScene(const CVector &posn)
     pToDelete = ms_pEndRequestedList->GetPrev();
     while (pToDelete != ms_pStartRequestedList)
     {
-        index = pToDelete - ms_aInfoForModel;
+        index = (int32)(pToDelete - ms_aInfoForModel);
         pPrev = pToDelete->GetPrev();
         if (!pToDelete->IsFlagSet(STRFLAG_DONTDELETE | STRFLAG_MISSION_REQUIRED | STRFLAG_FORCE_LOAD |
                                   STRFLAG_PRIORITY_LOAD | STRFLAG_LOADSCENE))
@@ -2300,7 +2300,7 @@ bool CStreaming::RemoveLeastUsedModel(uint32 ignoreFlags)
     pToDelete = ms_pEndLoadedList->GetPrev();
     while (pToDelete != ms_pStartLoadedList)
     {
-        index = pToDelete - ms_aInfoForModel;
+        index = (int32)(pToDelete - ms_aInfoForModel);
         if (pToDelete->IsFlagSet(ignoreFlags))
         {
             pToDelete = pToDelete->GetPrev();
@@ -2464,7 +2464,7 @@ bool CStreaming::IsTxdUsedByRequestedModels(int32 txd)
 
     while (pRequest != ms_pEndRequestedList)
     {
-        index = pRequest - ms_aInfoForModel;
+        index = (int32)(pRequest - ms_aInfoForModel);
         if (index < RESOURCE_ID_TXD)
         {
             if (CModelInfo::GetModelInfo(index)->GetTexDictionary() == txd)
@@ -2522,7 +2522,7 @@ bool CStreaming::RemoveLeastUsedTxds(int32 memory)
     pToDelete = ms_pEndLoadedList->GetPrev();
     while (pToDelete != ms_pStartLoadedList)
     {
-        index = pToDelete - ms_aInfoForModel;
+        index = (int32)(pToDelete - ms_aInfoForModel);
         pPrev = pToDelete->GetPrev();
         if (index >= RESOURCE_ID_TXD && index < RESOURCE_ID_COL && !pToDelete->IsFlagSet(STRFLAG_LOADSCENE))
         {
@@ -2552,7 +2552,7 @@ bool CStreaming::AreAnimsUsedByRequestedModels(int32 index)
     {
         if (pRequest - ms_aInfoForModel < RESOURCE_ID_TXD)
         {
-            pModelInfo = CModelInfo::GetModelInfo(pRequest - ms_aInfoForModel);
+            pModelInfo = CModelInfo::GetModelInfo((int32)(pRequest - ms_aInfoForModel));
             if (pModelInfo->GetAnimFileIndex() == index)
                 return true;
         }

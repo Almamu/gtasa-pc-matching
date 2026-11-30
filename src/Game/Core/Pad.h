@@ -21,6 +21,40 @@ enum
     PAD_PHASE_END,
 };
 
+// a stick's full deflection: its values run from -128 to 128, and the code scales it into -1..1 by dividing by the
+// float. Real names unknown: Android has the literals
+#define PAD_STICK_MAX 128  // real name unknown
+#define PAD_STICK_RANGE 128.0f  // real name unknown
+// what a pressed button reads (CControllerState's buttons run from 0 to 255). Real name unknown: Android has the
+// literal
+#define PAD_BUTTON_DOWN 255  // real name unknown
+// a DirectInput button's byte has its high bit set while the button is down (DIJOYSTATE2/DIMOUSESTATE2's rgbButtons)
+#define PAD_DI_BUTTON_DOWN 0x80  // real name unknown
+// CKeyboardState's F1-F12 and its ascii keys
+#define PAD_NUM_FUNCTION_KEYS 12  // real name unknown
+#define PAD_NUM_ASCII_KEYS 256  // real name unknown
+// CPad's SteeringLeftRightBuffer (the drunk driving delay's frames) and its horn history (field_111)
+#define PAD_DRUNK_BUFFER_SIZE 10  // real name unknown
+#define PAD_HORN_HISTORY_SIZE 5  // real name unknown
+// the shakes' range from the camera, and the train's shake: its duration and the frequency it adds at the range's edge
+#define PAD_SHAKE_MAX_DIST 70.0f  // real name unknown
+#define PAD_TRAIN_SHAKE_DURATION 100  // real name unknown
+#define PAD_TRAIN_SHAKE_MIN_FREQ 30.0f  // real name unknown
+// GetAnaloguePadUp/Down/Left/Right: the stick counts as pushed past this, once it was back within the release value
+#define PAD_ANALOGUE_PAD_PRESS 15  // real name unknown
+#define PAD_ANALOGUE_PAD_RELEASE 5  // real name unknown
+// the sniper look's dead zone: the stick's range past it is stretched back over PAD_STICK_RANGE
+#define PAD_SNIPER_DEAD_ZONE 35.0f  // real name unknown
+#define PAD_SNIPER_STICK_SCALE (PAD_STICK_RANGE / (PAD_STICK_RANGE - PAD_SNIPER_DEAD_ZONE))  // real name unknown
+
+// GetMeleeAttack's and MeleeAttackJustDown's results: the button that is (or was just) pressed (cross, square and
+// triangle only when bAllAttacks is set). Real names unknown: Android returns the literals
+#define PAD_MELEE_ATTACK_NONE 0  // real name unknown
+#define PAD_MELEE_ATTACK_CIRCLE 1  // real name unknown
+#define PAD_MELEE_ATTACK_CROSS 2  // real name unknown
+#define PAD_MELEE_ATTACK_SQUARE 3  // real name unknown
+#define PAD_MELEE_ATTACK_TRIANGLE 4  // real name unknown
+
 class CPed;
 class CPlayerPed;
 
@@ -102,8 +136,8 @@ public:
 class CKeyboardState
 {
 public:
-    int16 kFunc[12];
-    int16 kAscii[256];  // 0x18
+    int16 kFunc[PAD_NUM_FUNCTION_KEYS];
+    int16 kAscii[PAD_NUM_ASCII_KEYS];  // 0x18
     int16 kESC;
     int16 kINS;
     int16 kDEL;
@@ -158,7 +192,7 @@ class CPad
 public:
     CControllerState NewState;  // 0x00
     CControllerState OldState;  // 0x30
-    int16 SteeringLeftRightBuffer[10];  // 0x60
+    int16 SteeringLeftRightBuffer[PAD_DRUNK_BUFFER_SIZE];  // 0x60
     Int32 DrunkDrivingBufferUsed;  // 0x74
     CControllerState PCTempKeyState;  // 0x78
     CControllerState PCTempJoyState;  // 0xa8
@@ -168,7 +202,7 @@ public:
     Int16 ShakeDur;  // 0x10c
     UInt16 DisablePlayerControls;  // 0x10e
     UInt8 ShakeFreq;  // 0x110
-    UInt8 field_111[5];  // 0x111: whether the horn was on, a frame each
+    UInt8 field_111[PAD_HORN_HISTORY_SIZE];  // 0x111: whether the horn was on, a frame each
     UInt8 field_116;  // 0x116: where in it this frame goes
     UInt8 JustOutOfFrontEnd;  // 0x117
     Bool8 bApplyBrakes;  // 0x118

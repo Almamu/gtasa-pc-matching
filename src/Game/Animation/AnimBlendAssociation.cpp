@@ -70,7 +70,7 @@ void CAnimBlendStaticAssociation::Init(RpClump *pClump, CAnimBlendHierarchy *pAn
 
         if (pFrameData)
         {
-            int32 index = pFrameData - pAnimBlendClump->GetFrameDataArray();
+            int32 index = (int32)(pFrameData - pAnimBlendClump->GetFrameDataArray());
             if (pSeq->GetNumKeyFrames() > 0)
                 m_pAnimBlendSequences[index] = pSeq;
         }
@@ -192,7 +192,7 @@ void CAnimBlendAssociation::Init(RpClump *pClump, CAnimBlendHierarchy *pAnimBlen
 
         if (pFrameData)
         {
-            int32 index = pFrameData - pAnimBlendClump->GetFrameDataArray();
+            int32 index = (int32)(pFrameData - pAnimBlendClump->GetFrameDataArray());
             if (pSeq->GetNumKeyFrames() > 0)
                 m_pAnimBlendNodes[index].SetSequence(pSeq);
         }

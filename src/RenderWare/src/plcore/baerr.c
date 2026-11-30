@@ -5,6 +5,9 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/plcore/
 
 #define RWERRORGLOBAL(var) (RWPLUGINOFFSET(rwErrorGlobals, RwEngineInstance, errorModule.globalsOffset)->var)
 
+/* the bit that marks the core's error codes (errcore.def's, from E_RW_NOERROR = 0x80000000 in rwplcore.h) */
+#define rwERRORCORECODEBIT 0x80000000  /* real name unknown */
+
 static RwModuleInfo errorModule;
 
 void *_rwErrorOpen(void *instance, RwInt32 offset, RwInt32 size)
@@ -33,7 +36,7 @@ RwError *RwErrorSet(RwError *code)
     {
         if (RWERRORGLOBAL(errorCode.errorCode) == E_RW_NOERROR)
         {
-            if (code->errorCode & 0x80000000)
+            if (code->errorCode & rwERRORCORECODEBIT)
             {
                 RWERRORGLOBAL(errorCode.pluginID) = 0;
             }

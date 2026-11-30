@@ -2,6 +2,11 @@
 
 #include <rwcore.h>
 
+/* a camera's frustum: its planes (RwCamera's frustumPlanes) and corners (frustumCorners, the near plane's four
+   first) */
+#define rwCAMERANUMFRUSTUMPLANES 6  /* real name unknown */
+#define rwCAMERANUMFRUSTUMCORNERS 8  /* real name unknown */
+
 typedef struct rwCameraGlobals rwCameraGlobals;
 
 struct rwCameraGlobals

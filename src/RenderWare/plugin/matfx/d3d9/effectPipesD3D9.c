@@ -85,6 +85,9 @@ static RwBool VideoCardSupportsMultiplyAdd = FALSE;
 static RwBool VideoCardSupportsModulate2X = FALSE;
 static RwBool VideoCardSupportsDiffuseInStage0 = FALSE;
 static RwUInt32 VideoCardMaxTextureBlendStages = 0;
+/* the stages the dual pass sets up when it has a base texture and the card has them: the base texture, the dual
+   texture, then the vertex colour in a third stage */
+#define MATFXD3D9DUALPASSSTAGES 3 /* real name unknown */
 static RwBool VideoCardSupportsTangents = FALSE;
 
 static RwBool NeedToValidateModulate2X = TRUE;
@@ -397,7 +400,7 @@ void _rpMatFXD3D9AtomicMatFXDualPassRender(RxD3D9ResEntryHeader *resEntryHeader,
             {
                 RwD3D9SetTexture(dualTexture, 1);
 
-                if (VideoCardMaxTextureBlendStages == 3)
+                if (VideoCardMaxTextureBlendStages == MATFXD3D9DUALPASSSTAGES)
                 {
                     RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
                     RwD3D9SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
@@ -444,7 +447,7 @@ void _rpMatFXD3D9AtomicMatFXDualPassRender(RxD3D9ResEntryHeader *resEntryHeader,
         {
             if (baseTexture != NULL)
             {
-                if (VideoCardMaxTextureBlendStages >= 3)
+                if (VideoCardMaxTextureBlendStages >= MATFXD3D9DUALPASSSTAGES)
                 {
                     RwD3D9SetTexture(dualTexture, 1);
 
@@ -506,7 +509,7 @@ void _rpMatFXD3D9AtomicMatFXDualPassRender(RxD3D9ResEntryHeader *resEntryHeader,
                     RwD3D9SetTextureStageState(1, D3DTSS_COLORARG1, D3DTA_TEXTURE);
                     RwD3D9SetTextureStageState(1, D3DTSS_COLORARG2, D3DTA_CURRENT);
 
-                    if (VideoCardMaxTextureBlendStages == 3)
+                    if (VideoCardMaxTextureBlendStages == MATFXD3D9DUALPASSSTAGES)
                     {
                         RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
                         RwD3D9SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
@@ -618,7 +621,7 @@ void _rpMatFXD3D9AtomicMatFXDualPassRender(RxD3D9ResEntryHeader *resEntryHeader,
             {
                 RwD3D9SetTexture(dualTexture, 1);
 
-                if (VideoCardMaxTextureBlendStages == 3)
+                if (VideoCardMaxTextureBlendStages == MATFXD3D9DUALPASSSTAGES)
                 {
                     RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_SELECTARG1);
                     RwD3D9SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);

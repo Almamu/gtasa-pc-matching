@@ -30,6 +30,14 @@ when `GTASA_HEADLESS_FRAMES` frames have passed. With `GTASA_PORT_PLAY` set it l
 does: it loads the level (`CGame::Initialise`: the map's IDEs and IPLs, the streaming, the script) and **runs the game's
 own frames** (`GS_PLAYING_GAME`). Measured: 3,000 frames of the front end, and 3,000 frames into a new game, each exit 0.
 
+**With SDL2** (#4448) it links against the nix shell's i686 SDL2 (sdl2-compat 2.32 over SDL3) and runs in a window:
+measured on Xvfb (`port/linux/tools/xvfb-check.py`), the window opens, the event loop runs, the video modes come from
+SDL2, the game reaches the front end (a blank window: the renderer is phase 2), keys reach the menu (Return on "Start
+Game", "New Game" starts a game), and closing the window (Alt+F4 through a window manager, or SIGTERM, both SDL's quit
+event) ends it with exit 0. Started from the menu, the game then crashes in its first population update
+(`CPopulation::GeneratePedsAtAttractors`, a bad 2d effect from `CEntity::GetRandom2dEffect`); `GTASA_PORT_PLAY` starts
+it without the crash in both window layers (#4569).
+
 `port/linux/tools/compile-report.py` compiles every unit with its own command, platform units included:
 
 | compiler (`-m32`) | port units | platform units (to be replaced) | all of src/ | links |
@@ -64,8 +72,9 @@ Pad.cpp, ControllerConfig.cpp and Frontend_PC.cpp compile with no change: the po
 | file | in place of | what it does |
 |---|---|---|
 | `osw_linux.cpp` | `win/osw.cpp` | `main` and WinMain's state machine as it is (splashes, movies, front end, game, restart), the `ps*` functions, video modes and psSelectDevice, MainWndProc's focus, keys and mouse, `gtaTranslateShiftKey`, InitUserDirectories, CGamma, DirectInput's mouse on the window layer's. No pads yet (`CapturePad`: phase 4). A crash prints the game state and a backtrace |
-| `window_sdl2.cpp`, `window_null.cpp` | the Win32 window, DirectDraw's modes | `platform.h`'s window layer: SDL2's window, events, keys (gtaTranslateKey's mapping), modes, cursor and relative mouse; or headless |
-| `settings.cpp` | the registry | `settings.ini` in the user folder (`$GTASA_USER_DIR`, else `$XDG_DATA_HOME/gtasa-pc`, else `~/.local/share/gtasa-pc`), which is also "GTA San Andreas User Files" (saves, `gta_sa.set`, Gallery, User Tracks) |
+| `window_sdl2.cpp`, `window_null.cpp` | the Win32 window, DirectDraw's modes | `platform.h`'s window layer: SDL2's window, events, keys (gtaTranslateKey's mapping), [video modes](#video-modes), cursor and relative mouse; or headless |
+| `paths.cpp` | the install folder, "My Documents" | the [data and user folders](#folders) |
+| `settings.cpp` | the registry | `settings.ini` in the user folder |
 | `cdstream_linux.cpp` | `IOP/cdstream/eecdstream_osw.cpp` | the CD stream on one pthread reader with `pread`, PC's queue and channels; `CdStreamSync` waits on a condition, so it can't miss a read's end as PC's semaphore can (the loading-screen stall under wine) |
 | `win32.cpp` | kernel32 | the Win32 subset: `SuspendThread` stops a thread at its next `Sleep` (`CAEStreamThread::Pause`), game paths are resolved without case for `fopen`, `chdir`, `mkdir` and `CreateFileA`, a component's trailing spaces and dots dropped as Win32 drops them, and a text-mode `fopen` drops CR LF's CR as MSVC's CRT does (the game's parsers test lines for `"\n"`) |
 | `aliases.cpp` | `config/aliases/` | functions the matching build links to another's code: `CPed::GetWantedLevel` (CPlayerPed's) and `CMessages::AddMessage`'s GxtChar overload |
@@ -88,21 +97,65 @@ nix-shell nix/linux-port-shell.nix             # NixOS: the i686 toolchain and l
 cmake -S port/linux -B build/linux             # -DGTASA_PORT_WINDOW=headless for no SDL2
 cmake --build build/linux -- -k
 python3 port/linux/tools/compile-report.py build/linux
-cd <the game's folder> && GTASA_HEADLESS_FRAMES=3000 GTASA_PORT_TRACE=1 <repo>/build/linux/gta_sa   # GTASA_PORT_PLAY=1: into a game
+GTASA_HEADLESS_FRAMES=3000 GTASA_PORT_TRACE=1 build/linux/gta_sa --data <the game's folder>   # GTASA_PORT_PLAY=1: into a game
+# the SDL2 build on a virtual display: the window, the modes, the states it passed, how it ended
+nix-shell nix/linux-port-shell.nix --arg withXvfb true \
+  --run 'python3 port/linux/tools/xvfb-check.py build/linux/gta_sa <the game's folder> --windowed'
 ```
 
 It needs a multilib compiler and the i686 libraries in [Dependencies](#dependencies). The RenderWare 3.6 SDK headers come
-from `deps/` (`GTASA_RW_INCLUDE`). The machine phase 1 was measured on has neither: it was built with the x86-64 glibc
-headers and an empty `gnu/stubs-32.h`, and linked by hand (a toolchain file in the scratchpad) against the i686 glibc
-and libstdc++ runtimes already in its nix store, with no crtbegin.o (`__dso_handle` given by a one-line object) and no
-SDL2 (the headless window layer; `window_sdl2.cpp` compiles against SDL2's headers but wasn't linked). Nothing was
-downloaded.
+from `deps/` (`GTASA_RW_INCLUDE`). Phase 1 was measured without the nix shell: built with the x86-64 glibc headers and
+linked by hand against the i686 runtimes already in the nix store, headless. Since #4448 the shell is the way: it
+fetches the i686 clang, glibc and libraries from the nix binary cache, and `cmake` finds SDL2 and the rest through
+pkg-config with no toolchain file. `xvfb-check.py` runs the game on Xvfb with `WAYLAND_DISPLAY` dropped and
+`SDL_VIDEODRIVER=x11`, so it never opens a window on the desktop; `--wm <a window manager>` for full screen, which
+needs one to honour `_NET_WM_STATE_FULLSCREEN`, `--keys` for input through XTEST, `--close wm` for Alt+F4.
+
+### Folders
+
+`platform/paths.cpp` (phase 6):
+
+- **The data folder**, the Windows game's install folder (the one with `models/gta3.img` and `data/gta.dat`), is the
+  first of `--data <folder>` (or `--data=<folder>`) on the command line, `$GTASA_DATA`, and the working directory.
+  `main` changes to it before anything else, as the game works relative to it: `CFileMgr::Initialise` takes the
+  working directory as its root. A folder without those two files stops the game with a message naming the three
+  ways. The command line's other arguments go to the game as on Windows. The option and the variable are the port's:
+  the Windows game is started in its install folder by its shortcut.
+- **The user folder** is `$GTASA_USER_DIR`, else `$XDG_DATA_HOME/gtasa-pc` (the XDG base directory spec: a relative
+  `$XDG_DATA_HOME` is ignored), else `~/.local/share/gtasa-pc` (`$HOME`, else the password database's). It's made if
+  missing, and holds everything the Windows game writes in "My Documents\GTA San Andreas User Files": the saves
+  (`GTASAsf1.b` ...), `gta_sa.set`, `Gallery/`, `User Tracks/`, `stats.html` and `replay.rep`, plus `settings.ini`,
+  the registry's values. Every file the game writes is there (the writers: `C_PcSave`, `CGenericGameStorage`,
+  `CMenuManager::SaveSettings` and `SaveStatsToFile`, the gallery's JPEG, `CReplay::SaveReplayToHD`, all after
+  `CFileMgr::SetDirMyDocuments`). The others, `heap.txt`, `views.txt`, `CColAccel`'s and `CModelInfoAccelerator`'s
+  caches, are debug or Android code PC never reaches.
+- **Long paths.** The game keeps these folders in fixed buffers: `CFileMgr`'s root and current folder are 128 bytes
+  with a folder name appended, and a save's full name goes into 100 (`CGenericGameStorage::ms_LoadFileName`). A
+  folder whose path is longer than 64 bytes is given to the game as `/proc/self/fd/<n>` of the folder held open,
+  which the kernel resolves to the folder itself: `getcwd` (the compat header's) does it for the data folder,
+  `InitUserDirectories` for the user folder.
+- **Without case.** Every path the game and RenderWare open goes through `ResolvePath` (win32.cpp): `fopen` (the
+  game's, `CFileMgr`'s, RenderWare's file system and so its image readers and streams, libpng's), `chdir`, `mkdir`,
+  `CreateFileA` (the audio's banks and streams), `DeleteFileA` (a save's deletion) and the CD stream's IMG archives
+  (cdstream_linux.cpp). The IMG archives' entries are already looked up without case (`CDirectory::FindItem`'s
+  `_stricmp`). Nothing else in the generic units opens a file; the Windows-only ways
+  (`FindFirstFile`, `_findfirst`, `GetFileAttributes`) are in platform units.
+
+### Video modes
+
+PC offers only full-screen (exclusive) modes, from its D3D9 adapter, and starts in 800x600x32 (`psSelectDevice`). The
+SDL2 window layer lists the display's modes and, as Wayland and Xvfb list only the desktop's, the sizes a Windows
+desktop offers (640x480, 800x600, 1024x768 ... ) up to the desktop's, by width then height as the adapter does. Each
+is full screen: the window covers the desktop (`SDL_WINDOW_FULLSCREEN_DESKTOP`, no mode change) and the renderer is
+to scale the game's back buffer to it, so a full-screen window's size changes don't resize the game's camera.
+`$GTASA_PORT_WINDOWED` keeps it a window of the mode's size instead (for development; PC has no windowed mode).
+Setting a mode (`RwEngineSetVideoMode`, the menu's `RwD3D9ChangeVideoMode`) goes to `PortWindowSetVideoMode`.
 
 How a unit gets through:
 
 - `gtasa_linux_compat.h` is forced in ahead of everything. It covers MSVC's keywords (`__int64`, `__declspec(align)`,
   `__forceinline`, calling conventions), the CRT's other names (`stricmp`, `_snprintf`, `strupr`, `itoa`), and sends
-  `fopen`, `chdir` and `mkdir` through the port's path resolution.
+  `fopen`, `chdir` and `mkdir` through the port's path resolution and `getcwd` through its long-path alias.
 - Win32 and DirectX stand-in headers (`windows.h`, `mmsystem.h`, `objbase.h`, `guiddef.h`, `d3d9.h`,
   `prerelease/dsound.h`, `prerelease/dinput.h` ...) give **types only**: what the shared headers keep as members
   (`DIJOYSTATE2`, `DSCAPS`, `WAVEFORMATEX`, `CRITICAL_SECTION`, `IStream`). They also declare one **Win32 subset**: the
@@ -318,7 +371,8 @@ item says what's PC's truth. "Exclude" means don't port it; "PC values" means po
 
 ## Dependencies
 
-Nothing has been downloaded. Each of these needs the user's OK before it's fetched or vendored.
+Each of these needed the user's OK before it was fetched or vendored; the approved ones (below) come from the nix
+shell's binary cache, none of them in the tree.
 
 | dependency | for | Android uses it? | licence | i386 packages |
 |---|---|---|---|---|
@@ -333,6 +387,7 @@ Nothing has been downloaded. Each of these needs the user's OK before it's fetch
 | zlib, libpng, libjpeg | already in the tree from their original releases (#2745) | yes | zlib / libpng / IJG | none (built from `thirdparty/`) |
 | RenderWare 3.6 SDK headers (`deps/rw36`) | rwcore.h, rpworld.h ... | its own RWMBR headers | proprietary, the user's copy | none: `deps/` |
 | CMake ≥ 3.16, Python 3 | the build and its reports | — | BSD-3 / PSF | everywhere |
+| (testing only) Xvfb, xdotool, xwininfo, xprop | `port/linux/tools/xvfb-check.py`: the SDL2 build on a virtual display | — | MIT | `xvfb xdotool x11-utils`; Nix: the shell's `--arg withXvfb true` |
 
 The user approved SDL2, GLES2/EGL (Mesa, libglvnd), OpenAL Soft, libogg/libvorbis and FFmpeg as **system packages**
 (2026-11-30), none copied into the tree. What to install for the build and phases 1-5, by distribution:
@@ -376,6 +431,7 @@ The compat layer, the stand-in headers, the Win32 subset, the CMake build, and t
 - Port the CD stream to a pthread reader (eecdstream_osw.cpp).
 - Make every `RwFopen`/`CFileMgr` path case-insensitive (`ResolvePath`).
 - Link a first executable with the renderer and audio stubbed: the game runs headless to its first frame.
+- Link SDL2 and run windowed into the front end (#4448, done: [Where it stands](#where-it-stands-2026-11-30-phase-1-the-platform-layer-first-link)).
 - With gcc, fix TaskSeekEntity.h's templates. Only in a way that's free for the matching build: those headers'
   symbol counts are count-fragile (EventHandler.cpp 4c2610), so if no free way exists, gcc stays unsupported and clang
   is the port's compiler.
@@ -415,13 +471,15 @@ The compat layer, the stand-in headers, the Win32 subset, the CMake build, and t
 Play `Logo.mpg` and `GTAtitles.mpg` through pl_mpeg (or FFmpeg) into a GL texture and an OpenAL source, ending on a key
 press as DirectShow's window did.
 
-### Phase 6: files, data and configuration (1 week)
+### Phase 6: files, data and configuration (done, #4463: see [Folders](#folders))
 
-- The game folder is the working directory, or `GTASA_DATA`.
+- The game folder is `--data`, `GTASA_DATA` or the working directory.
 - User files go in `$XDG_DATA_HOME/gtasa-pc`: saves (PC's "GTA San Andreas User Files"), `gta_sa.set`, screenshots and
   user tracks.
 - The registry's settings go in an ini file there.
 - Paths without case everywhere, including RenderWare's file system and the IMG archives' names.
+- Left for phase 3: reading the user tracks themselves (`AEUserRadioTrackManager`'s scan of `User Tracks/` and its
+  `sa-ufiles.dat`/`sa-utrax.dat`, which it writes there too).
 
 ### Phase 7: testing on Linux with the user's game files (ongoing, about 2 weeks to a first playable)
 
