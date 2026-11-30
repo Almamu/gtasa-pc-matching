@@ -6,6 +6,10 @@
 #include "../../../OSWrapper/OS_BASE/OS/OSMutex.h"
 #include "RQEnums.h"
 
+// PC: defined in glue/rwmbr_os.cpp: the queue's thread sleeps until hasWork(), and the main thread wakes it (#4654)
+void PortRenderQueueSleep(bool (*hasWork)());
+void PortRenderQueueWake();
+
 // The queue's alignment, a pointer's size: the arm64 original rounds its data to 8 bytes, in 64-bit arithmetic
 // (`size_t`'s), armv7's to 4. The original's spelling is unconfirmed (no macros in the DWARF)
 #define RQ_ALIGN_MASK (sizeof(u_native) - 1)
@@ -110,6 +114,8 @@ struct RenderQueue
 
         if (!multiThread)
             Process();
+        else
+            PortRenderQueueWake();  // PC: Android's thread polls (#4654)
 
         if (mainPointer + 1024 > queueEnd)
             Flush();

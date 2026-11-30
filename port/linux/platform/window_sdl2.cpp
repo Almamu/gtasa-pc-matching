@@ -706,10 +706,20 @@ void PortWindowSwap(bool vsync)
 {
     if (!context)
         return;
-    static int interval = -2;
-    if (interval != (vsync ? 1 : 0)) {
-        interval = vsync ? 1 : 0;
-        SDL_GL_SetSwapInterval(interval);
+    // on the thread whose context is current (the render queue's): the flip's rwRASTERFLIPWAITVSYNC, which PC's
+    // psCameraShowRaster passes with the frame limiter on (D3D9's _rwD3D9RasterShowRaster resets the device with
+    // D3DPRESENT_INTERVAL_ONE for it). Adaptive where the driver has it (a late frame swaps at once rather than a whole
+    // refresh later), else every refresh (#4654)
+    static int vsyncSet = -1;
+    if (vsyncSet != (vsync ? 1 : 0)) {
+        vsyncSet = vsync ? 1 : 0;
+        int interval = 0;
+        if (vsync)
+            interval = SDL_GL_SetSwapInterval(-1) == 0 ? -1 : 1;
+        if (interval != -1 && SDL_GL_SetSwapInterval(interval) != 0)
+            fprintf(stderr, "SDL2: swap interval %d: %s\n", interval, SDL_GetError());
+        else if (getenv("GTASA_PORT_TRACE"))
+            fprintf(stderr, "SDL2: swap interval %d\n", interval);
     }
     SDL_GL_SwapWindow(window);
 }

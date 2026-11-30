@@ -103,6 +103,38 @@ void OS_SemaphoreWait(OSSemaphore forSem)
         ;
 }
 
+// PC: the render queue's thread sleeps until the main thread has work for it (#4654). Android's polls its queue with a
+// 30 us sleep (rq/RenderQueue.cpp's GraphicsThread): a wake-up each 30-80 us whether or not there is work, and up to
+// that long before a flush or finish is seen. The flag is read without the mutex by the main thread, on each queued
+// command, so a wake costs a lock and a signal only while the thread sleeps; the thread sets it before it last looks
+// for work, under the mutex, so a command queued after that look finds it set and signals once the thread waits
+namespace {
+
+pthread_mutex_t queueWakeMutex = PTHREAD_MUTEX_INITIALIZER;
+pthread_cond_t queueWakeCondition = PTHREAD_COND_INITIALIZER;
+int queueSleeping;
+
+}  // namespace
+
+void PortRenderQueueSleep(bool (*hasWork)())
+{
+    pthread_mutex_lock(&queueWakeMutex);
+    __atomic_store_n(&queueSleeping, 1, __ATOMIC_SEQ_CST);
+    while (!hasWork())
+        pthread_cond_wait(&queueWakeCondition, &queueWakeMutex);
+    __atomic_store_n(&queueSleeping, 0, __ATOMIC_SEQ_CST);
+    pthread_mutex_unlock(&queueWakeMutex);
+}
+
+void PortRenderQueueWake()
+{
+    if (!__atomic_load_n(&queueSleeping, __ATOMIC_SEQ_CST))
+        return;
+    pthread_mutex_lock(&queueWakeMutex);
+    pthread_cond_signal(&queueWakeCondition);
+    pthread_mutex_unlock(&queueWakeMutex);
+}
+
 namespace {
 
 struct ThreadStart
@@ -292,6 +324,27 @@ void PortRendererBlitFromBackBuffer(int srcX0, int srcY0, int srcX1, int srcY1, 
 unsigned int OS_ScreenGetWidth() { return wantedWidth; }
 unsigned int OS_ScreenGetHeight() { return wantedHeight; }
 
+// defined in rq/RenderQueue.cpp: $GTASA_PORT_RATE's time in the swap
+extern unsigned long long rqRateSwap;
+unsigned long long RQ_Nanoseconds();
+
+namespace {
+
+// the flip's rwRASTERFLIPWAITVSYNC (#4654), set by the main thread between the render queue's finish and its
+// rqSwapBuffers: the next finish waits for that swap, so it's never set again while a swap reads it
+bool swapVsync;
+
+void Swap()
+{
+    unsigned long long start = RQ_Nanoseconds();
+    PortWindowSwap(swapVsync);
+    rqRateSwap += RQ_Nanoseconds() - start;
+}
+
+}  // namespace
+
+void PortRendererSetSwapVsync(bool vsync) { swapVsync = vsync; }
+
 // on the GL thread (rqSwapBuffers)
 void OS_ScreenSwapBuffers()
 {
@@ -320,7 +373,7 @@ void OS_ScreenSwapBuffers()
         glBindFramebuffer(GL_READ_FRAMEBUFFER, backFramebuffer);
         blitFramebuffer(0, 0, backWidth, backHeight, x, y, x + width, y + height, GL_COLOR_BUFFER_BIT,
                         width == backWidth && height == backHeight ? GL_NEAREST : GL_LINEAR);
-        PortWindowSwap(false);
+        Swap();
         if (backWidth != wantedWidth || backHeight != wantedHeight)
             SizeBackBuffer();
         glBindFramebuffer(GL_FRAMEBUFFER, backFramebuffer);
@@ -328,7 +381,7 @@ void OS_ScreenSwapBuffers()
         if (scissor)
             glEnable(GL_SCISSOR_TEST);
     } else
-        PortWindowSwap(false);
+        Swap();
 }
 
 // ---- OS_BASE/OS/OSDebug ----
@@ -369,7 +422,8 @@ void PortRendererClose()
     if (!renderQueue || !renderQueue->multiThread)
         return;
     renderQueue->Flush();
-    KillGraphicsThread = true;
+    __atomic_store_n(&KillGraphicsThread, true, __ATOMIC_SEQ_CST);
+    PortRenderQueueWake();
     OS_ThreadWait(GraphicsThreadHandle);
     OS_ThreadClose(GraphicsThreadHandle);
     GraphicsThreadHandle = NULL;

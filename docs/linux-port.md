@@ -201,9 +201,30 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   `basprigl.cpp`'s `OpenGLCopyCameraToTexture` (`PC:`) queues the port's `rqTextureFromBackBuffer` instead, which
   blits the back buffer into the texture, rows flipped as the CPU copy made them, with its clip; D3D9's copy is the
   device's too. Without `glBlitFramebuffer` it falls back to the CPU copy.
+- **The render queue's thread sleeps until it has work** (#4654): Android's polled its queue with a 30 us sleep
+  (`GraphicsThread`); the port's waits on a condition variable (`PortRenderQueueSleep` in `rwmbr_os.cpp`) that the
+  main thread signals when it queues a command, flushes, finishes or kills the thread, only while the thread sleeps
+  (one atomic read a command otherwise). The shutdown keeps #4634's order: flush, kill (with a wake), join.
+- **The swap honours the flip's vsync flag** (#4654): PC's `psCameraShowRaster` passes `rwRASTERFLIPWAITVSYNC` with
+  the frame limiter on (and on loading screens), and D3D9's `_rwD3D9RasterShowRaster` resets the device with
+  `D3DPRESENT_INTERVAL_ONE` for it. The port's `_rwOpenGLRasterShowRaster` hands the flag to the swap, which sets
+  `SDL_GL_SetSwapInterval` on the render queue's thread: adaptive (-1) where the driver has it, else 1; 0 without it.
+- **The frame limiter's wait sleeps** (#4654): osw.cpp's loop spins until `1000 / RsGlobal.maxFPS` ms have gone since
+  the timer's last update; the port's (`osw_linux.cpp`) sleeps through all but the last millisecond of it.
+- **Where the frame rate's ceiling is PC's own** (#4654): `Idle` (53e920) waits until `MIN_FRAME_TIME` (14) ms have
+  gone, counted with `CTimer::GetCurrentTimeInMilleseconds`, the time since the timer's last update, against the last
+  frame's value of the same: unsigned, a frame shorter than the last one wraps and doesn't wait, the next waits to
+  14 ms past its own start. With the limiter off, frames alternate between the frame's own work (about 1 ms on an RX
+  5700 XT) and 14 ms: about 130 fps whatever the GPU, half of it spent spinning in `Idle`, and the `timestep 0.700`
+  (14 ms) that `GTASA_PORT_RATE` often shows. With the limiter on it makes PC's "30 fps" (`RS_DEFAULT_MAX_FPS`) 25:
+  frames of 33 and 47 ms. And `CTimer::UpdateVariables` (5618d0) adds each frame's milliseconds to
+  `m_snTimeInMilliseconds` (and the unclipped one) as whole milliseconds, so the clock loses the fraction of each:
+  4-5% slow at 130 fps, up to 1% at 25. Both are PC's, on Windows as here; not changed.
 - `GTASA_PORT_RATE=1` prints, once a real second in play, the frame rate and how far the game's clock went
   (`CTimer::m_snTimeInMilliseconds`, clipped and unclipped) and the time step: a low frame rate and a slow clock look
-  alike in play.
+  alike in play. Also the frames by length (under 2 ms, 2-14 ms, 14 ms or longer: `Idle`'s wait above) and the render
+  queue's second (`rq:`): flushes and finishes, the main thread's wait on them, and the queue's thread's drawing, swap
+  and idle time. `GTASA_PORT_FRAMELIMITER=0` or `1` sets the menu's frame limiter for a test run.
 - `GTASA_PORT_SCREENSHOT=<frame>:<file.ppm>` writes that frame's back buffer (counted in swaps) as a PPM, for checks
   on a virtual display; `<frame>,<frame>...:<file-%d.ppm>` writes several, the frame's number in each name.
 - **The world's, the atomics' and Im3D's pipelines and the lights** (#4578) are Android's

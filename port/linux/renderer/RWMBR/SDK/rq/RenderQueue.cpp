@@ -1,5 +1,7 @@
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include "RenderQueue.h"
 #include "RQBuffer.h"
 #include "../../../OSWrapper/OS_BASE/OS/OSSemaphore.h"
@@ -20,6 +22,41 @@ OSSemaphore GraphicsFlushSemaphore;
 OSSemaphore GraphicsFinishSemaphore;
 bool KillGraphicsThread;
 RenderQueue *renderQueue;
+
+// PC: $GTASA_PORT_RATE's counters (#4654): what the main thread waited on the queue's thread (flushes, finishes), and
+// what the queue's thread spent drawing, swapping (rwmbr_os.cpp's OS_ScreenSwapBuffers) and idle, printed once a real
+// second by the queue's thread
+static bool rateTrace;
+static unsigned int rateFlushes, rateFinishes, rateSleeps;
+static unsigned long long rateMainWait, rateIdle;
+unsigned long long rqRateSwap;
+
+unsigned long long RQ_Nanoseconds()
+{
+    struct timespec now;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    return now.tv_sec * 1000000000ull + now.tv_nsec;
+}
+
+static void TraceRate()
+{
+    static unsigned long long start;
+    unsigned long long now = RQ_Nanoseconds();
+    if (!start)
+        start = now;
+    if (now - start < 1000000000ull)
+        return;
+    double real = (now - start) / 1e9, ms = 1e6 * real;
+    unsigned long long busy = (now - start) - rateIdle - rqRateSwap;
+    fprintf(stderr,
+            "rq: %.0f flushes %.0f finishes a second; main thread waited %.0f ms; queue's thread drew %.0f ms, "
+            "swapped %.0f ms, idle %.0f ms (%.0f sleeps)\n",
+            rateFlushes / real, rateFinishes / real, rateMainWait / ms, busy / ms, rqRateSwap / ms, rateIdle / ms,
+            rateSleeps / real);
+    start = now;
+    rateFlushes = rateFinishes = rateSleeps = 0;
+    rateMainWait = rateIdle = rqRateSwap = 0;
+}
 
 RenderQueue::RenderQueue()
     : multiThread(true),
@@ -94,8 +131,16 @@ void RenderQueue::Flush()
 {
     if (multiThread)
     {
-        flushQueue = true;
+        unsigned long long start = rateTrace ? RQ_Nanoseconds() : 0;
+        // PC: seen by the queue's thread before it sleeps, or it's woken (#4654)
+        __atomic_store_n(&flushQueue, true, __ATOMIC_SEQ_CST);
+        PortRenderQueueWake();
         OS_SemaphoreWait(GraphicsFlushSemaphore);
+        if (rateTrace)
+        {
+            rateFlushes++;
+            rateMainWait += RQ_Nanoseconds() - start;
+        }
     }
     else
         Reset();
@@ -105,9 +150,28 @@ void RenderQueue::Finish()
 {
     if (multiThread)
     {
-        finishQueue = true;
+        unsigned long long start = rateTrace ? RQ_Nanoseconds() : 0;
+        // PC: seen by the queue's thread before it sleeps, or it's woken (#4654)
+        __atomic_store_n(&finishQueue, true, __ATOMIC_SEQ_CST);
+        PortRenderQueueWake();
         OS_SemaphoreWait(GraphicsFinishSemaphore);
+        if (rateTrace)
+        {
+            rateFinishes++;
+            rateMainWait += RQ_Nanoseconds() - start;
+        }
     }
+}
+
+// PC: what wakes the queue's thread (rwmbr_os.cpp's PortRenderQueueSleep, #4654): commands, a flush, a finish or the
+// kill, each stored before the main thread's PortRenderQueueWake
+static bool GraphicsThreadHasWork()
+{
+    return __atomic_load_n(&KillGraphicsThread, __ATOMIC_SEQ_CST) ||
+           __atomic_load_n(&renderQueue->flushQueue, __ATOMIC_SEQ_CST) ||
+           __atomic_load_n(&renderQueue->finishQueue, __ATOMIC_SEQ_CST) ||
+           __atomic_load_n(&renderQueue->renderPointer, __ATOMIC_SEQ_CST) <
+               __atomic_load_n(&renderQueue->mainPointer, __ATOMIC_SEQ_CST);
 }
 
 unsigned int GraphicsThread(void *data)
@@ -140,7 +204,18 @@ unsigned int GraphicsThread(void *data)
             OS_SemaphorePost(GraphicsFinishSemaphore);
         }
         if (!processed)
-            OS_ThreadSleep(30);
+        {
+            unsigned long long start = rateTrace ? RQ_Nanoseconds() : 0;
+            // PC: sleeps until there is work (Android's: OS_ThreadSleep(30))
+            PortRenderQueueSleep(GraphicsThreadHasWork);
+            if (rateTrace)
+            {
+                rateSleeps++;
+                rateIdle += RQ_Nanoseconds() - start;
+            }
+        }
+        if (rateTrace)
+            TraceRate();
     }
     OS_ThreadUnmakeCurrent();
     return 0;
@@ -149,6 +224,7 @@ unsigned int GraphicsThread(void *data)
 void RenderQueue::Initialize()
 {
     renderQueue = new RenderQueue();
+    rateTrace = getenv("GTASA_PORT_RATE") != NULL;
     if (renderQueue->multiThread)
     {
         OS_ThreadUnmakeCurrent();
@@ -162,7 +238,8 @@ void RenderQueue::Kill()
 {
     if (renderQueue->multiThread)
     {
-        KillGraphicsThread = true;
+        __atomic_store_n(&KillGraphicsThread, true, __ATOMIC_SEQ_CST);
+        PortRenderQueueWake();  // PC: #4654
         OS_ThreadWait(GraphicsThreadHandle);
         OS_ThreadClose(GraphicsThreadHandle);
         GraphicsThreadHandle = NULL;

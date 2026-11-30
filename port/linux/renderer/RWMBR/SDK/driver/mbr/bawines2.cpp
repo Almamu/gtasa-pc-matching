@@ -183,6 +183,8 @@ RwBool _rwOpenGLRasterShowRaster(void *raster, void *dev, RwInt32 in)
 
     if (skipFrame == 0)
     {
+        // PC: the swap waits for the refresh as the flip asks (#4654); Android's ignored the flags
+        PortRendererSetSwapVsync((in & rwRASTERFLIPWAITVSYNC) != 0);
         renderQueue->QueueCommand(rqSwapBuffers);
         renderQueue->ApplyQueued();
     }

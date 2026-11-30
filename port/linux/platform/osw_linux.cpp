@@ -1274,6 +1274,19 @@ static void TraceGameRate()
 {
     static uint64 start;
     static uint32 frames, gameStart, nonClippedStart;
+    // each frame's length (its unclipped time step) by Idle's MIN_FRAME_TIME of 14 ms: under 2 ms, 2-14 ms, 14 ms or
+    // longer (#4654)
+    static uint32 lastFrame, shortFrames, midFrames, longFrames;
+    if (CTimer::m_FrameCounter != lastFrame) {
+        lastFrame = CTimer::m_FrameCounter;
+        float frameMs = CTimer::ms_fTimeStepNonClipped * 20.0f;
+        if (frameMs < 2.0f)
+            shortFrames++;
+        else if (frameMs < 14.0f)
+            midFrames++;
+        else
+            longFrames++;
+    }
     LARGE_INTEGER now;
     QueryPerformanceCounter(&now);
     if (!start) {
@@ -1289,6 +1302,9 @@ static void TraceGameRate()
     fprintf(stderr, "rate: %.1f fps, game clock %.0f ms (unclipped %.0f) a real second, timestep %.3f\n",
             (CTimer::m_FrameCounter - frames) / real, (CTimer::m_snTimeInMilliseconds - gameStart) / real,
             (CTimer::m_snTimeInMillisecondsNonClipped - nonClippedStart) / real, CTimer::ms_fTimeStep);
+    fprintf(stderr, "rate: frames under 2 ms %u, 2-14 ms %u, 14 ms or longer %u\n", shortFrames, midFrames,
+            longFrames);
+    shortFrames = midFrames = longFrames = 0;
     start = now.QuadPart;
     gameStart = CTimer::m_snTimeInMilliseconds;
     nonClippedStart = CTimer::m_snTimeInMillisecondsNonClipped;
@@ -1537,6 +1553,10 @@ int main(int argc, char **argv)
                 gGameState = GS_PLAYING_GAME;
                 FrontEndMenuManager.m_MainMenu = false;
                 AudioEngine.InitialisePostLoading();
+                // a test run's: $GTASA_PORT_FRAMELIMITER=0 or 1 sets the menu's frame limiter whatever the settings
+                // say, to measure with it off (#4654)
+                if (const char *limiter = getenv("GTASA_PORT_FRAMELIMITER"))
+                    FrontEndMenuManager.m_PrefsFrameLimiter = atoi(limiter) != 0;
                 break;
             case GS_PLAYING_GAME: {
                 float cycles = (float)CTimer::GetCurrentTimeInCycles();
@@ -1546,6 +1566,11 @@ int main(int argc, char **argv)
                       !AudioEngine.IsBeatInfoPresent()) ||
                      1000.0f / RsGlobal.maxFPS < ms))
                     RsEventHandler(rsIDLE, (void *)TRUE);
+                // the port's: osw.cpp spins through the frame limiter's wait (a core at 100% for the 25 fps of
+                // RsGlobal.maxFPS); this sleeps through it but its last millisecond, so the frame starts when it
+                // did (#4654)
+                else if (bRWInitialised && 1000.0f / RsGlobal.maxFPS - ms > 2.0f)
+                    usleep((useconds_t)((1000.0f / RsGlobal.maxFPS - ms - 1.0f) * 1000.0f));
                 if (rateTrace)
                     TraceGameRate();
                 break;

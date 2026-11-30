@@ -20,6 +20,13 @@ bool PortRendererCanBlit();
 void PortRendererBlitFromBackBuffer(int srcX0, int srcY0, int srcX1, int srcY1, int dstX0, int dstY0, int dstX1,
                                     int dstY1);
 
+// from _rwOpenGLRasterShowRaster, before it queues the swap: the flip's rwRASTERFLIPWAITVSYNC
+void PortRendererSetSwapVsync(bool vsync);
+// the render queue's thread waits until hasWork() (called under the wake mutex) is true; the main thread wakes it
+// after it queues, flushes, finishes or kills (#4654)
+void PortRenderQueueSleep(bool (*hasWork)());
+void PortRenderQueueWake();
+
 // render_null.cpp: the requests PC's device answers that RWMBR's single-mode one doesn't (the window layer's video
 // modes, the subsystem). True if it took the request, with its answer in *result
 bool PortDeviceSystem(RwInt32 request, void *out, void *inOut, RwInt32 in, RwBool *result);
