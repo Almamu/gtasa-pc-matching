@@ -13,6 +13,12 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/pip
 /* A float's bits as an integer, which compare like the float for positive values */
 #define FLOATASINT(f) (*((const RwInt32 *)&(f)))
 
+/* the most elements of a vertex declaration built here; the shader constants kept back when lights and fog are dropped
+   to fit _rwD3D9VertexShaderMaxConstants; and the dispatch's "no offset set yet" */
+#define ALLINONEMAXDECLARATIONELEMENTS 20  /* real name unknown */
+#define ALLINONERESERVEDCONSTANTS 10  /* real name unknown */
+#define ALLINONENOOFFSET 0xff  /* real name unknown */
+
 /* Static in the SDK's object. A draft, compiled in the matching build too, though not linked, so that VC6 emits the
    static D3D9VertexElementSortCB it calls; the matched code reaches the asm's copy through an alias */
 static RwBool D3D9AtomicDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance);
@@ -418,7 +424,7 @@ D3D9AtomicDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHe
     RwUInt32 usageFlags = RpD3D9GeometryGetUsageFlags(geometry);
     const RwUInt32 numTexCoords = RpGeometryGetNumTexCoordSets(geometry);
     RxD3D9VertexStream *vertexStream, *vertexStreams;
-    D3DVERTEXELEMENT9 declaration[20];
+    D3DVERTEXELEMENT9 declaration[ALLINONEMAXDECLARATIONELEMENTS];
     RwUInt32 i, declarationIndex, numStreams, stream, lockedSinceLastInst;
     RwUInt8 *lockedVertexBuffer[RWD3D9_MAX_VERTEX_STREAMS];
     RwBool dynamic;
@@ -1036,9 +1042,9 @@ _rxD3D9VertexShaderAtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNode
     _rpD3D9VertexShaderDispatchDescriptor dispatch;
     RwReal lastAmbient = 1.0f;
     RwReal lastDiffuse = 1.0f;
-    RwUInt8 lastOffsetMaterialColor = 0xff;
-    RwUInt8 lastOffsetMorphingCoef = 0xff;
-    RwUInt8 lastOffsetFogRange = 0xff;
+    RwUInt8 lastOffsetMaterialColor = ALLINONENOOFFSET;
+    RwUInt8 lastOffsetMorphingCoef = ALLINONENOOFFSET;
+    RwUInt8 lastOffsetFogRange = ALLINONENOOFFSET;
 
     privateData = (_rxD3D9VertexShaderInstanceNodeData *)self->privateData;
     atomic = (RpAtomic *)RxPipelineNodeParamGetData(params);
@@ -1194,7 +1200,7 @@ _rxD3D9VertexShaderAtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNode
                                                   _rxD3D9VertexShaderConstants + RWD3D9VSCONST_AMBIENT_OFFSET, &desc);
 
                 /* Too many constants: drop lights, then the fog, until they fit */
-                while (_rpD3D9GetNumConstantsUsed(&desc) > _rwD3D9VertexShaderMaxConstants - 10)
+                while (_rpD3D9GetNumConstantsUsed(&desc) > _rwD3D9VertexShaderMaxConstants - ALLINONERESERVEDCONSTANTS)
                 {
                     if (desc.numSpotLights)
                     {

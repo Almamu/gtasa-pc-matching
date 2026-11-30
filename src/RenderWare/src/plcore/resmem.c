@@ -11,10 +11,16 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/plcor
 enum rwResHeapBlockFlags
 {
     rwRESHEAP_BLOCKUSED = 1,
-    rwRESHEAPFLAGFORCEENUMSIZEINT = 2147483647,
+    rwRESHEAPFLAGFORCEENUMSIZEINT = RWFORCEENUMSIZEINT,
 };
 
 typedef enum rwResHeapBlockFlags rwResHeapBlockFlags;
+
+/* the heap's blocks start and end on 32 bytes (add the mask, then mask it off); a heap needs room for one of at least
+   rwRESHEAPMINBLOCKSIZE, and a block is split only when more than rwRESHEAPMINSPLITSIZE would be left over */
+#define rwRESHEAPALIGNMASK 31  /* real name unknown */
+#define rwRESHEAPMINBLOCKSIZE 32  /* real name unknown */
+#define rwRESHEAPMINSPLITSIZE 64  /* real name unknown */
 
 typedef struct rwResHeapBlockHeader rwResHeapBlockHeader;
 
@@ -77,17 +83,17 @@ RwBool _rwResHeapInit(void *resHeap, RwUInt32 size)
     rwResHeapBlockHeader *firstBlock;
     RwInt32 blockSize;
 #if !defined(GTA_PORT)
-    RwUInt32 start = ((RwUInt32)resHeap + sizeof(rwResHeapHeader) + 31) & ~31;
-    RwUInt32 end = ((RwUInt32)resHeap + size) & ~31;
+    RwUInt32 start = ((RwUInt32)resHeap + sizeof(rwResHeapHeader) + rwRESHEAPALIGNMASK) & ~rwRESHEAPALIGNMASK;
+    RwUInt32 end = ((RwUInt32)resHeap + size) & ~rwRESHEAPALIGNMASK;
 #else
     /* the ports' (#4421): the address in a pointer-sized integer */
-    uintptr_t start = ((uintptr_t)resHeap + sizeof(rwResHeapHeader) + 31) & ~31;
-    uintptr_t end = ((uintptr_t)resHeap + size) & ~31;
+    uintptr_t start = ((uintptr_t)resHeap + sizeof(rwResHeapHeader) + rwRESHEAPALIGNMASK) & ~rwRESHEAPALIGNMASK;
+    uintptr_t end = ((uintptr_t)resHeap + size) & ~rwRESHEAPALIGNMASK;
 #endif
 
     blockSize = (RwInt32)(end - start - sizeof(rwResHeapBlockHeader));
 
-    if (blockSize < 32)
+    if (blockSize < rwRESHEAPMINBLOCKSIZE)
     {
         return FALSE;
     }
@@ -154,7 +160,7 @@ void *_rwResHeapAlloc(void *resHeap, RwUInt32 size)
     rwResHeapHeader *heapInfo = (rwResHeapHeader *)resHeap;
     rwResHeapBlockHeader *curBlock, *targetBlock;
 
-    size = (size + 31) & ~31;
+    size = (size + rwRESHEAPALIGNMASK) & ~rwRESHEAPALIGNMASK;
 
     targetBlock = NULL;
     curBlock = heapInfo->firstFreeBlock;
@@ -174,7 +180,7 @@ void *_rwResHeapAlloc(void *resHeap, RwUInt32 size)
         return NULL;
     }
 
-    if (targetBlock->size > size + 64)
+    if (targetBlock->size > size + rwRESHEAPMINSPLITSIZE)
     {
         splitBlock(targetBlock, size);
     }
@@ -208,11 +214,11 @@ void *_rwResHeapRealloc(void *memory, RwUInt32 size)
 {
     rwResHeapBlockHeader *block = (rwResHeapBlockHeader *)memory - 1;
 
-    size = (size + 31) & ~31;
+    size = (size + rwRESHEAPALIGNMASK) & ~rwRESHEAPALIGNMASK;
 
     if (size <= block->size)
     {
-        if (block->size > size + 64)
+        if (block->size > size + rwRESHEAPMINSPLITSIZE)
         {
             rwResHeapHeader *heap = block->heap;
 
@@ -241,7 +247,7 @@ void *_rwResHeapRealloc(void *memory, RwUInt32 size)
         {
             rwResHeapHeader *heap = block->heap;
 
-            if (sizeNeeded + 64 >= sizeAfter)
+            if (sizeNeeded + rwRESHEAPMINSPLITSIZE >= sizeAfter)
             {
                 if (block->next == heap->firstFreeBlock)
                 {
