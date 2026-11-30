@@ -105,7 +105,7 @@ CVector CWorld::SnookerTableMin(2495.8525f, -1671.4099f, 12.9f);
 
 CColPoint gaTempSphereColPoints[32];
 
-static UInt32 MIs[110];
+static UInt32 MIs[NUM_VEHICLES];  // one per vehicle pool slot
 
 void CWorld::ResetLineTestOptions()
 {

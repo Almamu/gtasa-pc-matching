@@ -7,6 +7,8 @@
 #include "../Maths/Vector2D.h"
 #include "../Templates/Pool.h"
 
+#define NUM_QUADTREE_NODES 400  // real name unknown: the node pool's size (Android has the literal)
+
 class CQuadTreeNode
 {
 public:

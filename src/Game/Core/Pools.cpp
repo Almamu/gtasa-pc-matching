@@ -44,23 +44,23 @@ CPedAttractorPool *CPools::ms_pPedAttractorPool = NULL;
 // original's object has them (54f6d0-54ff10, 550180-550ef0)
 void CPools::Initialise()
 {
-    ms_pPtrNodeSingleLinkPool = new CPtrNodeSingleLinkPool(70000, "PtrNode Single");
-    ms_pPtrNodeDoubleLinkPool = new CPtrNodeDoubleLinkPool(3200, "PtrNode Double");
-    ms_pEntryInfoNodePool = new CEntryInfoNodePool(500, "EntryInfoNode");
-    ms_pPedPool = new CPedPool(140, "Peds");
-    ms_pVehiclePool = new CVehiclePool(110, "Vehicles");
-    ms_pBuildingPool = new CBuildingPool(13000, "Buildings");
-    ms_pObjectPool = new CObjectPool(350, "Objects");
-    ms_pDummyPool = new CDummyPool(2500, "Dummys");
-    ms_pColModelPool = new CColModelPool(10150, "ColModel");
-    ms_pTaskPool = new CTaskPool(500, "Task");
-    ms_pEventPool = new CEventPool(200, "Event");
-    ms_pPointRoutePool = new CPointRoutePool(64, "PointRoute");
-    ms_pPatrolRoutePool = new CPatrolRoutePool(32, "PatrolRoute");
-    ms_pNodeRoutePool = new CNodeRoutePool(64, "NodeRoute");
-    ms_pTaskAllocatorPool = new CTaskAllocatorPool(16, "TaskAllocator");
-    ms_pPedIntelligencePool = new CPedIntelligencePool(140, "PedIntelligence");
-    ms_pPedAttractorPool = new CPedAttractorPool(64, "PedAttractors");
+    ms_pPtrNodeSingleLinkPool = new CPtrNodeSingleLinkPool(NUM_PTRNODE_SINGLES, "PtrNode Single");
+    ms_pPtrNodeDoubleLinkPool = new CPtrNodeDoubleLinkPool(NUM_PTRNODE_DOUBLES, "PtrNode Double");
+    ms_pEntryInfoNodePool = new CEntryInfoNodePool(NUM_ENTRYINFONODES, "EntryInfoNode");
+    ms_pPedPool = new CPedPool(NUM_PEDS, "Peds");
+    ms_pVehiclePool = new CVehiclePool(NUM_VEHICLES, "Vehicles");
+    ms_pBuildingPool = new CBuildingPool(NUM_BUILDINGS, "Buildings");
+    ms_pObjectPool = new CObjectPool(NUM_OBJECTS, "Objects");
+    ms_pDummyPool = new CDummyPool(NUM_DUMMIES, "Dummys");
+    ms_pColModelPool = new CColModelPool(NUM_COLMODELS, "ColModel");
+    ms_pTaskPool = new CTaskPool(NUM_TASKS, "Task");
+    ms_pEventPool = new CEventPool(NUM_EVENTS, "Event");
+    ms_pPointRoutePool = new CPointRoutePool(NUM_POINTROUTES, "PointRoute");
+    ms_pPatrolRoutePool = new CPatrolRoutePool(NUM_PATROLROUTES, "PatrolRoute");
+    ms_pNodeRoutePool = new CNodeRoutePool(NUM_NODEROUTES, "NodeRoute");
+    ms_pTaskAllocatorPool = new CTaskAllocatorPool(NUM_TASKALLOCATORS, "TaskAllocator");
+    ms_pPedIntelligencePool = new CPedIntelligencePool(NUM_PEDINTELLIGENCES, "PedIntelligence");
+    ms_pPedAttractorPool = new CPedAttractorPool(NUM_PEDATTRACTORS, "PedAttractors");
 }
 
 void CPools::ShutDown()

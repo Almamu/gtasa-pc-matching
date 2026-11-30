@@ -28,6 +28,45 @@ class CVehicle;
 
 // Types used here whose definition isn't in the DWARF: char [128], char [236], char [68]
 
+// CPools::Initialise's pool sizes. Real names unknown: neither Android's text nor libGTASA's DWARF names them (Android
+// has the same literals, with larger PtrNode, building and dummy pools); named in Android's NUM_ convention
+#define NUM_PTRNODE_SINGLES 70000  // real name unknown
+#define NUM_PTRNODE_DOUBLES 3200  // real name unknown
+#define NUM_ENTRYINFONODES 500  // real name unknown
+#define NUM_PEDS 140  // real name unknown
+#define NUM_VEHICLES 110  // real name unknown
+#define NUM_BUILDINGS 13000  // real name unknown
+#define NUM_OBJECTS 350  // real name unknown
+#define NUM_DUMMIES 2500  // real name unknown
+#define NUM_COLMODELS 10150  // real name unknown
+#define NUM_TASKS 500  // real name unknown
+#define NUM_EVENTS 200  // real name unknown
+#define NUM_POINTROUTES 64  // real name unknown
+#define NUM_PATROLROUTES 32  // real name unknown
+#define NUM_NODEROUTES 64  // real name unknown
+#define NUM_TASKALLOCATORS 16  // real name unknown
+#define NUM_PEDINTELLIGENCES NUM_PEDS  // real name unknown: one per ped
+#define NUM_PEDATTRACTORS 64  // real name unknown
+
+// The slots sized by hand, in bytes: each is its pool's largest class's size (Pools.cpp checks them under GTA_PORT).
+// Real names unknown: libGTASA's DWARF has only the char arrays
+#if !defined(__aarch64__) && !defined(_WIN64) && !defined(__LP64__)
+#define TASK_POOL_SLOT_SIZE 128  // real name unknown
+#define EVENT_POOL_SLOT_SIZE 68  // real name unknown
+#else
+#define TASK_POOL_SLOT_SIZE 168  // real name unknown
+#define EVENT_POOL_SLOT_SIZE 88  // real name unknown
+#endif
+#if !defined(_WIN64) && !defined(__LP64__)
+#define PEDATTRACTOR_POOL_SLOT_SIZE 196  // real name unknown
+#else
+// the 64-bit port's (#4421): CPedScriptedAttractor and CPedTriggerScriptAttractor, the largest, are 256 bytes on x86-64
+// (Android has 236 on both its builds, for its own CPedAttractor)
+#define PEDATTRACTOR_POOL_SLOT_SIZE 256  // real name unknown
+#endif
+// the 64-bit port's vehicle slot (#4421): CPlane's size on x86-64
+#define VEHICLE_POOL_SLOT_SIZE_64 3136  // real name unknown
+
 typedef class CPool<CPtrNodeSingleLink, CPtrNodeSingleLink> CPtrNodeSingleLinkPool;
 
 typedef class CPool<CPtrNodeDoubleLink, CPtrNodeDoubleLink> CPtrNodeDoubleLinkPool;
@@ -47,7 +86,7 @@ typedef class CPool<CVehicle, CHeli> CVehiclePool;
 #elif !defined(GTA_PORT)
 typedef class CPool<CVehicle, CPlane> CVehiclePool;
 #else
-typedef class CPool<CVehicle, char[3136]> CVehiclePool;
+typedef class CPool<CVehicle, char[VEHICLE_POOL_SLOT_SIZE_64]> CVehiclePool;
 #endif
 
 typedef class CPool<CBuilding, CBuilding> CBuildingPool;
@@ -58,15 +97,9 @@ typedef class CPool<CDummy, CDummy> CDummyPool;
 
 typedef class CPool<CColModel, CColModel> CColModelPool;
 
-#if !defined(__aarch64__) && !defined(_WIN64) && !defined(__LP64__)
-typedef class CPool<CTask, char[128]> CTaskPool;
+typedef class CPool<CTask, char[TASK_POOL_SLOT_SIZE]> CTaskPool;
 
-typedef class CPool<CEvent, char[68]> CEventPool;
-#else
-typedef class CPool<CTask, char[168]> CTaskPool;
-
-typedef class CPool<CEvent, char[88]> CEventPool;
-#endif
+typedef class CPool<CEvent, char[EVENT_POOL_SLOT_SIZE]> CEventPool;
 
 typedef class CPool<CPointRoute, CPointRoute> CPointRoutePool;
 
@@ -78,13 +111,7 @@ typedef class CPool<CTaskAllocator, CTaskAllocatorPlayerCommandAttack> CTaskAllo
 
 typedef class CPool<CPedIntelligence, CPedIntelligence> CPedIntelligencePool;
 
-#if !defined(_WIN64) && !defined(__LP64__)
-typedef class CPool<CPedAttractor, char[196]> CPedAttractorPool;
-#else
-// the 64-bit port's (#4421): CPedScriptedAttractor and CPedTriggerScriptAttractor, the largest, are 256 bytes on x86-64
-// (Android has 236 on both its builds, for its own CPedAttractor)
-typedef class CPool<CPedAttractor, char[256]> CPedAttractorPool;
-#endif
+typedef class CPool<CPedAttractor, char[PEDATTRACTOR_POOL_SLOT_SIZE]> CPedAttractorPool;
 
 class CPools
 {

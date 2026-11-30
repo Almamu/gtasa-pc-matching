@@ -11,6 +11,14 @@
 // original's order: Pools.obj has every pool's GetIsFree, SetIsFree and SetReference, then every Flush (54fa10-54ff10),
 // and entryexits.obj GetSize, GetIsFree, SetCanDealWithNoMemory, GetJustIndex, GetSlot, then GetReference, SetIsFree,
 // SetReference, Flush (43edc0-43eeb0) (#3750)
+// A slot's flag byte: the top bit says it's free, the low seven count its reuses, and a handle (GetIndex) is the slot's
+// index above that byte. Real names unknown: Android's Pool.h has the literals
+#define POOL_FLAG_IS_FREE 0x80  // real name unknown
+#define POOL_FLAG_IS_FREE_SHIFT 7  // real name unknown: the free bit's number
+#define POOL_FLAG_REFERENCE_MASK 0x7f  // real name unknown
+#define POOL_INDEX_SHIFT 8  // real name unknown: a handle's slot index is above its flag byte
+#define POOL_INDEX_FLAGS_MASK 0xff  // real name unknown: a handle's flag byte
+
 template <typename T, typename S>
 class CPool
 {
@@ -54,8 +62,8 @@ public:
     void RemoveTempMem(UInt8 **, UInt8 **);
     T *GetSlot(int32 index);
     // the original has mov al, [flags + index]; shr al, 7 in every pool
-    bool GetIsFree(int32 index) { return m_aFlags[index] >> 7; }
-    int32 GetReference(int32 index) { return m_aFlags[index] & 0x7f; }
+    bool GetIsFree(int32 index) { return m_aFlags[index] >> POOL_FLAG_IS_FREE_SHIFT; }
+    int32 GetReference(int32 index) { return m_aFlags[index] & POOL_FLAG_REFERENCE_MASK; }
     UInt8 GetFlags(int32);
     bool IsValidPtr(T *pPtr);
     void SetCanDealWithNoMemory(bool b) { m_bDealWithNoMemory = b; }
@@ -63,13 +71,13 @@ protected:
     void SetIsFree(int32 index, bool bIsFree)
     {
         if (bIsFree)
-            m_aFlags[index] |= 0x80;
+            m_aFlags[index] |= POOL_FLAG_IS_FREE;
         else
-            m_aFlags[index] &= ~0x80;
+            m_aFlags[index] &= ~POOL_FLAG_IS_FREE;
     }
     void SetReference(int32 index, int32 nReference)
     {
-        m_aFlags[index] = (m_aFlags[index] & 0x80) | (nReference & 0x7f);
+        m_aFlags[index] = (m_aFlags[index] & POOL_FLAG_IS_FREE) | (nReference & POOL_FLAG_REFERENCE_MASK);
     }
 };
 
@@ -179,7 +187,7 @@ inline T *CPool<T, S>::New()
 template <typename T, typename S>
 inline T *CPool<T, S>::New(int32 index)
 {
-    StorageType *pT = &m_aStorage[index >> 8];
+    StorageType *pT = &m_aStorage[index >> POOL_INDEX_SHIFT];
     SetNotFreeAt(index);
     return (T *)pT;
 }
@@ -198,7 +206,7 @@ inline void CPool<T, S>::Delete(T *pT)
 template <typename T, typename S>
 inline T *CPool<T, S>::GetSlot(int32 index)
 {
-    if (m_aFlags[index] & 0x80)
+    if (m_aFlags[index] & POOL_FLAG_IS_FREE)
         return NULL;
     return (T *)&m_aStorage[index];
 }
@@ -208,8 +216,8 @@ inline T *CPool<T, S>::GetSlot(int32 index)
 template <typename T, typename S>
 inline T *CPool<T, S>::GetAt(int32 index)
 {
-    if (m_aFlags[index >> 8] == (index & 0xff))
-        return (T *)&m_aStorage[index >> 8];
+    if (m_aFlags[index >> POOL_INDEX_SHIFT] == (index & POOL_INDEX_FLAGS_MASK))
+        return (T *)&m_aStorage[index >> POOL_INDEX_SHIFT];
     return NULL;
 }
 
@@ -217,8 +225,8 @@ inline T *CPool<T, S>::GetAt(int32 index)
 template <typename T, typename S>
 inline void CPool<T, S>::SetNotFreeAt(int32 index)
 {
-    SetIsFree(index >> 8, false);
-    SetReference(index >> 8, index & 0x7f);
+    SetIsFree(index >> POOL_INDEX_SHIFT, false);
+    SetReference(index >> POOL_INDEX_SHIFT, index & POOL_FLAG_REFERENCE_MASK);
 
     bool FreeIndexSet = false;
     for (m_nFreeIndex = 0; !GetIsFree(m_nFreeIndex); m_nFreeIndex++)
@@ -232,7 +240,7 @@ template <typename T, typename S>
 inline int32 CPool<T, S>::GetIndex(T *pT)
 {
     int32 index = (StorageType *)pT - m_aStorage;
-    return (index << 8) + m_aFlags[index];
+    return (index << POOL_INDEX_SHIFT) + m_aFlags[index];
 }
 
 template <typename T, typename S>

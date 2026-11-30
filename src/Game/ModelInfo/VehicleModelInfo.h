@@ -114,6 +114,8 @@ enum VehiclePartPosn
     VEHICLE_MAX_POSNS,
 };
 
+#define NUM_VEHICLE_STRUCTURES 50  // real name unknown: CVehicleStructure's pool size (Android has the literal)
+
 // CVehicleModelInfo::m_compRules: two rules, one per 16 bits, each with up to three extras' numbers in its low
 // nibbles (15: none) and its kind in the top nibble (0: no rule). Android's names, not confirmed as the original's;
 // defines, as VehicleModelInfo.cpp's DWARF has no enum for them

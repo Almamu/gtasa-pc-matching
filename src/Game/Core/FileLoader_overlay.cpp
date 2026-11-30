@@ -2793,7 +2793,7 @@ void CVehicleModelInfo::SetupCommonData()
 
     CLoadingScreen::NewChunkLoaded();
 
-    CVehicleStructure::m_pInfoPool = new CPool<CVehicleStructure, CVehicleStructure>(50, "VehicleStruct");
+    CVehicleStructure::m_pInfoPool = new CPool<CVehicleStructure, CVehicleStructure>(NUM_VEHICLE_STRUCTURES, "VehicleStruct");
 
     CCarFXRenderer::InitialiseDirtTexture();
 }

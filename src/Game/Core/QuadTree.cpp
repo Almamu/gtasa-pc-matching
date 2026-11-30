@@ -10,7 +10,7 @@ CPool<CQuadTreeNode, CQuadTreeNode> *CQuadTreeNode::ms_pQuadTreeNodePool;
 void CQuadTreeNode::InitPool()
 {
     if (ms_pQuadTreeNodePool == NULL)
-        ms_pQuadTreeNodePool = new CPool<CQuadTreeNode, CQuadTreeNode>(400, "QuadTreeNodes");
+        ms_pQuadTreeNodePool = new CPool<CQuadTreeNode, CQuadTreeNode>(NUM_QUADTREE_NODES, "QuadTreeNodes");
 }
 
 void *CQuadTreeNode::operator new(size_t nSize)

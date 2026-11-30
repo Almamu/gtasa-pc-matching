@@ -163,8 +163,8 @@ Int32 aStoredNumGang[10];
 // real name unknown: kept by CReplay::StoreStuffInMem for RestoreStuffFromMem (was unk_97fa6c)
 // real name unknown: kept by CReplay::StoreStuffInMem for RestoreStuffFromMem (was unk_97fa68)
 Int32 StoredNumDealers, StoredTotalCarPassengerPeds, StoredTotalCivPeds, StoredTotalGangPeds, StoredTotalPeds, StoredTotalMissionPeds;
-int32 CReplay::m_PedPoolConversion[140];
-int32 CReplay::m_VehiclePoolConversion[110];
+int32 CReplay::m_PedPoolConversion[NUM_PEDS];
+int32 CReplay::m_VehiclePoolConversion[NUM_VEHICLES];
 // real name unknown: nothing refers to it: a placeholder for what the original has there (was unk_97f67c)
 uint32 nUnused97F67C;
 // real name unknown: named from its use: what the replay camera looks at (was unk_97f678)
@@ -348,7 +348,7 @@ void StorePedUpdatePacket(CPed *pPed, uint8 Index)
     if (pPed == FindPlayerPed() && gbFirstPersonRunThisFrame)
         pPacket->m_nFlags &= ~1;
     if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
-        pPacket->m_nVehicleIndex = (CPools::GetVehiclePool().GetIndex(pPed->m_pMyVehicle) >> 8) + 1;
+        pPacket->m_nVehicleIndex = (CPools::GetVehiclePool().GetIndex(pPed->m_pMyVehicle) >> POOL_INDEX_SHIFT) + 1;
     else
         pPacket->m_nVehicleIndex = 0;
     pPacket->m_nWeaponModel = pPed->WeaponModelInHand;
@@ -1971,23 +1971,23 @@ void CReplay::RestoreStuffFromMem()
 void CReplay::InitialisePedPoolConversionTable()
 {
     int32 i;
-    for (i = 0; i < 140; i++)
+    for (i = 0; i < NUM_PEDS; i++)
         m_PedPoolConversion[i] = -1;
 
     CPedPool &PedPool = CPools::GetPedPool();
     int32 Recorded = 0;
-    for (i = 0; i < 140; i++)
+    for (i = 0; i < NUM_PEDS; i++)
     {
         CPed *pPed = PedPool.GetSlot(i);
         if (pPed == NULL)
         {
             while (!IsThisPedUsedInRecording(Recorded))
             {
-                if (++Recorded >= 140)
+                if (++Recorded >= NUM_PEDS)
                     return;
             }
             m_PedPoolConversion[Recorded++] = i;
-            if (Recorded >= 140)
+            if (Recorded >= NUM_PEDS)
                 return;
         }
     }
@@ -1996,19 +1996,19 @@ void CReplay::InitialisePedPoolConversionTable()
 void CReplay::InitialiseVehiclePoolConversionTable()
 {
     int32 i;
-    for (i = 0; i < 110; i++)
+    for (i = 0; i < NUM_VEHICLES; i++)
         m_VehiclePoolConversion[i] = -1;
 
     CVehiclePool &VehiclePool = CPools::GetVehiclePool();
     int32 Recorded = 0;
-    for (i = 0; i < 110; i++)
+    for (i = 0; i < NUM_VEHICLES; i++)
     {
         CVehicle *pVehicle = VehiclePool.GetSlot(i);
         if (pVehicle == NULL)
         {
             while (!IsThisVehicleUsedInRecording(Recorded))
             {
-                if (++Recorded == 110)
+                if (++Recorded == NUM_VEHICLES)
                     return;
             }
             m_VehiclePoolConversion[Recorded++] = i;

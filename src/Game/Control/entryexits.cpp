@@ -85,7 +85,7 @@ void CEntryExitManager::Init()
     ms_entryExitStackPosn = 0;
     ms_bBurglaryHousesEnabled = false;
 
-    mp_poolEntryExits = new CEntryExitPool(400, "Entry Exits");
+    mp_poolEntryExits = new CEntryExitPool(NUM_ENTRY_EXITS, "Entry Exits");
     mp_poolEntryExits->SetCanDealWithNoMemory(true);
 }
 

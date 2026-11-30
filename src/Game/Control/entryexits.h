@@ -12,6 +12,9 @@ class CPtrList;
 class CQuadTreeNode;
 class CVector2D;
 
+// the entry-exit pool's size. Real name unknown: Android has a literal (455 there)
+#define NUM_ENTRY_EXITS 400  // real name unknown
+
 // CEntryExit::flags (Android's names)
 #define EEFLAG_RUBBISH_VISIBLE 0x0001
 #define EEFLAG_SKIP_WALK_IN 0x0002

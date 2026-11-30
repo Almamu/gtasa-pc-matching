@@ -69,6 +69,11 @@ struct CustomSpecMapPipeMaterialData
     RwTexture *pSpecularTexture;
 };
 
+// the pools' sizes. Real names unknown: Android has the literals
+#define NUM_ENVMAP_PIPE_MATERIAL_DATA 4096  // real name unknown
+#define NUM_ENVMAP_PIPE_ATOMIC_DATA 1024  // real name unknown
+#define NUM_SPECMAP_PIPE_MATERIAL_DATA 4096  // real name unknown
+
 typedef class CPool<CustomEnvMapPipeMaterialData, CustomEnvMapPipeMaterialData> CustomEnvMapPipeMaterialDataPool;
 
 typedef class CPool<CustomEnvMapPipeAtomicData, CustomEnvMapPipeAtomicData> CustomEnvMapPipeAtomicDataPool;

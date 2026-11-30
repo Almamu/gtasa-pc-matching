@@ -7,6 +7,7 @@
 
 #include "../Core/dma.h"
 #include "../Core/player.h"
+#include "../Core/Pools.h"
 #include "../Maths/Vector.h"
 #include "../Maths/matrix.h"
 
@@ -304,8 +305,8 @@ public:
     static CAddressInReplayBuffer Record;
     static uint8 Buffers[REPLAY_NUM_BUFFERS][REPLAY_BUFFER_SIZE];
     static CPlayerInfo PlayerInfo;
-    static int32 m_PedPoolConversion[140];
-    static int32 m_VehiclePoolConversion[110];
+    static int32 m_PedPoolConversion[NUM_PEDS];
+    static int32 m_VehiclePoolConversion[NUM_VEHICLES];
 
     static void Init();
     static void DisableReplays();

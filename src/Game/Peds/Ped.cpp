@@ -4276,10 +4276,10 @@ bool CPed::IsPointerValid()
 {
     int32 Index;
 
-    // GetIndex gives the handle (slot << 8 | reference); 140: the ped pool's size (no name in the DWARF)
-    Index = CPools::GetPedPool().GetIndex(this) >> 8;
+    // GetIndex gives the handle (slot << 8 | reference)
+    Index = CPools::GetPedPool().GetIndex(this) >> POOL_INDEX_SHIFT;
 
-    if (Index < 0 || Index >= 140)
+    if (Index < 0 || Index >= NUM_PEDS)
         return false;
 
     if (m_listEntryInfo.GetHeadPtr() == NULL && this != FindPlayerPed())
