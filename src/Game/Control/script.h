@@ -101,8 +101,6 @@ struct RwStream;
 #define INTRO_TEXT_CENTRE_SIZE DEFAULT_SCREEN_WIDTH  // real name unknown: the whole screen's width
 
 // the commands' common arguments. Real names unknown: Android has the literals
-// a closest-node search at any distance; same as PF_HUGE_DIST (pathfind.h), for script.cpp
-#define SCRIPT_NODE_SEARCH_ANY_DISTANCE 999999.9f  // real name unknown
 #define SCRIPT_STAND_STILL_FOREVER 999999  // real name unknown: a CTaskSimpleStandStill's time that never runs out
 #define SCRIPT_MAX_ENTITIES_FOUND 16  // real name unknown: the most entities a command's CWorld::Find* search takes
 // a task command's time argument: -1 for the task's own default time, -2 for one that never runs out

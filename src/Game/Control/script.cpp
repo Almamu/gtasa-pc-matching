@@ -415,7 +415,7 @@ void CMissionCleanup::Process()
         CWorld::Players[0].pPed->GetPlayerWanted()->m_PoliceBackOff = false;
         CWorld::Players[0].pPed->GetPlayerWanted()->m_EverybodyBackOff = false;
 
-        CWorld::Players[0].MakePlayerSafe(false, 10000.0f);
+        CWorld::Players[0].MakePlayerSafe(false, PLAYER_SAFE_EXTINGUISH_RANGE);
 
         CHud::SetHelpMessage(NULL, true, false, false);
     }
@@ -1894,7 +1894,7 @@ void CStuckCarCheck::Process()
                                     while (ClosestNodeIndex < Cars[loop].NumberOfNodesToCheck && !bFound)
                                     {
                                         ResultNode = ThePaths.FindNthNodeClosestToCoors(
-                                            pVehicle->GetPosition(), 0, SCRIPT_NODE_SEARCH_ANY_DISTANCE, false, true,
+                                            pVehicle->GetPosition(), 0, PF_HUGE_DIST, false, true,
                                             ClosestNodeIndex, false, false, NULL);
 
                                         bool bSuccess;

@@ -31,13 +31,14 @@ same.
     a lower margin, a different quantity.
 - **MakePlayerSafe's range, `PLAYER_SAFE_EXTINGUISH_RANGE` 10000.0f (new in player.h, next to CPlayerInfo).** It
   replaces `PHONE_EXTINGUISH_RANGE`, `RESTART_EXTINGUISH_RANGE` and `CUTSCENE_PLAYER_SAFE_EXTINGUISH_RANGE`, and
-  script6.cpp's literal. script.cpp's literal waits for #4620. script2.cpp's 10.0f is a different range.
+  script6.cpp's and script.cpp's literals. script2.cpp's 10.0f is a different range.
 - **Time steps a second, `TIMER_STEPS_PER_SECOND` 50.0f (new in Timer.h).** The time step is a 50th of a second, and
   both `SCRIPT_SPEED_SCALE` (script3/4/8/9/11) and `STUNTJUMP_SPEED_SCALE` turned a per-step speed into a per-second
   one. Both are dropped. Timer.h's own four `/ 50.0f` (GetTimeElapsedInMilliseconds, GetTimeStepInSeconds and their
   NonClipped forms) use the name too. One of those inline bodies now wraps over 4 lines, with the same tokens.
-- **A closest-node search at any distance, `PF_HUGE_DIST` (pathfind.h).** script3/4/7/9's `SCRIPT_NODE_SEARCH_ANY_DISTANCE`
-  uses switch to it. The script.h name stays for script.cpp's one use (#4620 holds that file), with a comment.
+- **A closest-node search at any distance, `PF_HUGE_DIST` (pathfind.h).** script/3/4/7/9's
+  `SCRIPT_NODE_SEARCH_ANY_DISTANCE` uses switch to it, and the script.h name is dropped. script.cpp's two sites were
+  done after #4620 merged.
 - **The wander task's directions, `WANDER_NUM_DIRS` (TaskGoTo.h):** gangwars' `GANGWAR_WANDER_NUM_DIRS` is dropped
   (part B does the Task/ copies).
 - **Comment only:** script.h's `ATTACHED_ANIM_GROUP_NAME_LENGTH` is AnimManager.h's `ANIM_GROUP_NAME_LENGTH`, which
