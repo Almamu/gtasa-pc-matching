@@ -119,6 +119,59 @@ void RQ_Command_rqDepthFunc(char *&qData)
     glDepthFunc(func);
 }
 
+// PC: the stencil test (rqEnableStencil ... rqStencilWriteMask), for PC's stencil shadows
+
+GLenum GLStencilOpFromRQ(RQStencilOp op)
+{
+    switch (op)
+    {
+    case RSO_Keep:
+        return GL_KEEP;
+    case RSO_Zero:
+        return GL_ZERO;
+    case RSO_Replace:
+        return GL_REPLACE;
+    case RSO_IncrSat:
+        return GL_INCR;
+    case RSO_DecrSat:
+        return GL_DECR;
+    case RSO_Invert:
+        return GL_INVERT;
+    case RSO_Incr:
+        return GL_INCR_WRAP;
+    case RSO_Decr:
+        return GL_DECR_WRAP;
+    }
+    return GL_KEEP;
+}
+
+void RQ_Command_rqEnableStencil(char *&qData)
+{
+    if (RQ_PopFromQueue<unsigned int>(qData))
+        glEnable(GL_STENCIL_TEST);
+    else
+        glDisable(GL_STENCIL_TEST);
+}
+
+void RQ_Command_rqStencilFunc(char *&qData)
+{
+    // the comparisons are the depth test's; both compare the masked reference with the masked stencil value
+    const GLenum func = GLDepthFuncFromRQ((RQDepthFunc)RQ_PopFromQueue<unsigned int>(qData));
+    const GLint ref = (GLint)RQ_PopFromQueue<unsigned int>(qData);
+    const GLuint mask = RQ_PopFromQueue<unsigned int>(qData);
+    glStencilFunc(func, ref, mask);
+}
+
+void RQ_Command_rqStencilOp(char *&qData)
+{
+    const GLenum fail = GLStencilOpFromRQ((RQStencilOp)RQ_PopFromQueue<unsigned int>(qData));
+    const GLenum zFail = GLStencilOpFromRQ((RQStencilOp)RQ_PopFromQueue<unsigned int>(qData));
+    const GLenum zPass = GLStencilOpFromRQ((RQStencilOp)RQ_PopFromQueue<unsigned int>(qData));
+    glStencilOp(fail, zFail, zPass);
+}
+
+void RQ_Command_rqStencilWriteMask(char *&qData) { glStencilMask(RQ_PopFromQueue<unsigned int>(qData)); }
+
 bool cullEnabled;
 RQCullMode curMode;
 bool cullDisabled;

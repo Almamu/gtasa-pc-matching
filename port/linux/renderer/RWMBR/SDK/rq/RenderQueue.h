@@ -49,6 +49,12 @@ enum RQCommand
     rqEnableBlend,
     rqBlendFunc,
     rqDepthFunc,
+    // PC: the stencil test, which PC's stencil shadows set (D3D9's D3DRS_STENCIL*, through RenderWare's stencil
+    // render states: driver/mbr/barstate.cpp). Android's game draws no stencil, so its queue has no such commands
+    rqEnableStencil,
+    rqStencilFunc,
+    rqStencilOp,
+    rqStencilWriteMask,
     rqSetCull,
     rqDisableCull,
     rqSetAlphaTest,
@@ -62,6 +68,7 @@ enum RQCommand
     rqDebugMarker,
     rqShutdown,
     rqCleanup,
+    rqTextureFromBackBuffer,  // PC: the camera's copy into a texture on the GPU (basprigl.cpp)
     RQC_MAX,
 };
 
@@ -69,9 +76,10 @@ typedef void (*RQCommandFunction)(char *&);
 
 struct RenderQueue
 {
-    RQCommandFunction commands[50];
-    int commandSizes[50];
-    const char *commandNames[50];
+    // PC: RQC_MAX of each (was 50, Android's command count, which the stencil commands outgrow)
+    RQCommandFunction commands[RQC_MAX];
+    int commandSizes[RQC_MAX];
+    const char *commandNames[RQC_MAX];
     bool multiThread;
     bool useMutex;
     OSMutex commandMutex;

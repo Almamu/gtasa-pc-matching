@@ -99,6 +99,9 @@ public:
                                RQTextureFormat format);
     static RQTexture *Create(RQTextureFormat f, unsigned int w, unsigned int h, bool mips);
     static void Delete(RQTexture *toDelete);
+    // PC: the back buffer's rectangle into the texture's top mip, as glBlitFramebuffer's arguments (see
+    // PortRendererBlitFromBackBuffer); only when PortRendererCanBlit()
+    static void CopyFromBackBuffer(RQTexture *toTexture, const int rect[8]);
     virtual void UploadMip(unsigned int, const void *) = 0;  // vtable 5
     virtual void Select(unsigned int) = 0;  // vtable 6
 };

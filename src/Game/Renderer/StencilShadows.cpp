@@ -539,6 +539,175 @@ CStencilShadowObject *FindStencilShadowObject(CEntity *pEntity)
     return NULL;
 }
 
+/* A definition order fitted to the original's layout: StencilShadows is PC only, so no DWARF or Android text shows the
+   original's. The next six come here, ahead of MoveStencilShadowObject and RenderStencilShadowVolumes (declared below).
+   Init and Shutdown inline MoveStencilShadowObject and RenderStencilShadows calls RenderStencilShadowVolumes, both
+   defined later, so cl holds those three a pass and writes them after the two distance functions, as the original's
+   711160-7113b0 has them */
+inline void MoveStencilShadowObject(CStencilShadowObject **ppFrom, CStencilShadowObject **ppTo, CStencilShadowObject *pObject);
+bool RenderStencilShadowVolumes(const CRGBA &colourArg);
+
+/* The signed square of an entity's distance from its bounding sphere: negative inside it. Two copies, one for each
+   type of shadow */
+// real name unknown: named from what it does (PC only): the first of two copies (was sub_711160)
+static float GetStencilShadowDistSq(CEntity *pEntity, const CVector &vecCentre)
+{
+    CColModel &colModel = pEntity->GetColModel();
+    CVector vecSphereCentre;
+
+    pEntity->TransformIntoWorldSpace(vecSphereCentre, colModel.GetBoundOffset());
+    float fRadius = colModel.GetBoundRadius();
+    float fDistance = (vecCentre - vecSphereCentre).Magnitude();
+    float fSign = 1.0f;
+
+    if (fDistance < fRadius)
+        fSign = -1.0f;
+    fDistance -= fRadius;
+    fSign *= fDistance;
+    fSign *= fDistance;
+    return fSign;
+}
+
+// real name unknown: named from what it does (PC only): the second of two copies, for vehicles (was sub_7111f0)
+static float GetStencilShadowDistSq2(CEntity *pEntity, const CVector &vecCentre)
+{
+    CColModel &colModel = pEntity->GetColModel();
+    CVector vecSphereCentre;
+
+    pEntity->TransformIntoWorldSpace(vecSphereCentre, colModel.GetBoundOffset());
+    float fRadius = colModel.GetBoundRadius();
+    float fDistance = (vecCentre - vecSphereCentre).Magnitude();
+    float fSign = 1.0f;
+
+    if (fDistance < fRadius)
+        fSign = -1.0f;
+    fDistance -= fRadius;
+    fSign *= fDistance;
+    fSign *= fDistance;
+    return fSign;
+}
+
+CStencilShadowObject *CStencilShadowObject::Init(CEntity *pEntity, UInt8 type)
+{
+    if (type > 0 && type <= 2)
+    {
+        CCollisionData *pColData = pEntity->GetColModel().GetCollisionData();
+
+        if (pColData && pColData->m_hasShadowTris)
+        {
+            Int32 numTriangles = pColData->m_nNoOfShadTriangles;
+
+            if (numTriangles <= 0)
+                return NULL;
+            m_nNumShadowTriangles = numTriangles;
+            m_nMaxVertices = numTriangles * 15;
+            m_pOwner = pEntity;
+            m_nType = type;
+            m_nNumVertices = 0;
+            m_pVertices = (CVector *)CMemoryMgr::Malloc(m_nMaxVertices * sizeof(CVector), 0);
+            m_pOwner->RegisterReference(&m_pOwner);
+            MoveStencilShadowObject(&pFreeStencilShadowObjects, &pStencilShadowObjects, this);
+            return this;
+        }
+    }
+    return NULL;
+}
+
+void CStencilShadowObject::Shutdown()
+{
+    if (m_pOwner)
+        m_pOwner->CleanUpOldReference(&m_pOwner);
+    m_pOwner = NULL;
+    m_nType = 0;
+    m_nNumVertices = 0;
+    m_nMaxVertices = 0;
+    if (m_pVertices)
+    {
+        CMemoryMgr::Free(m_pVertices);
+        m_pVertices = NULL;
+    }
+    MoveStencilShadowObject(&pStencilShadowObjects, &pFreeStencilShadowObjects, this);
+}
+
+void ShutdownStencilShadows() // real name unknown: named from what it does (PC only) (was sub_711390)
+{
+    CStencilShadowObject *pObject = pStencilShadowObjects;
+
+    while (pObject)
+    {
+        CStencilShadowObject *pNext = pObject->m_pNext;
+
+        pObject->Shutdown();
+        pObject = pNext;
+    }
+}
+
+/* Renders the shadows: the volumes into the stencil buffer, front faces counting up and back faces down, then a
+   darkening rectangle over the screen wherever the count isn't zero */
+bool RenderStencilShadows() // real name unknown: named from what it does (PC only) (was sub_7113b0)
+{
+    if (!AreStencilShadowsEnabled())
+        return false;
+
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATESTENCILENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEFLAT);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDZERO);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
+    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTIONMASK, (void *)0xffffffff);
+    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTIONWRITEMASK, (void *)0xffffffff);
+    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTION, (void *)rwSTENCILFUNCTIONALWAYS);
+    RwRenderStateSet(rwRENDERSTATESTENCILFAIL, (void *)rwSTENCILOPERATIONKEEP);
+    RwRenderStateSet(rwRENDERSTATESTENCILZFAIL, (void *)rwSTENCILOPERATIONKEEP);
+    RwRenderStateSet(rwRENDERSTATESTENCILPASS, (void *)rwSTENCILOPERATIONKEEP);
+    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTIONREF, (void *)0);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESTENCILZFAIL, (void *)rwSTENCILOPERATIONINCR);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLFRONT);
+    RenderStencilShadowVolumes(CRGBA(0, 0, 0, 255));
+    RwRenderStateSet(rwRENDERSTATESTENCILZFAIL, (void *)rwSTENCILOPERATIONDECR);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
+    RenderStencilShadowVolumes(CRGBA(0, 0, 0, 255));
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESTENCILENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEGOURAUD);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
+
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATESTENCILENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEFLAT);
+    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTIONREF, (void *)1);
+    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTION, (void *)rwSTENCILFUNCTIONLESSEQUAL);
+    RwRenderStateSet(rwRENDERSTATESTENCILFAIL, (void *)rwSTENCILOPERATIONKEEP);
+    RwRenderStateSet(rwRENDERSTATESTENCILZFAIL, (void *)rwSTENCILOPERATIONKEEP);
+    RwRenderStateSet(rwRENDERSTATESTENCILPASS, (void *)rwSTENCILOPERATIONKEEP);
+    CSprite2d::InitPerFrame();
+
+    CRGBA colour(0, 0, 0, 50);
+
+    colour.alpha = (colour.alpha * CTimeCycle::GetShadowStrength()) >> 8;
+    CSprite2d::DrawRect(CRect(0.0f, 0.0f, (float)RsGlobal.screenWidth, (float)RsGlobal.screenHeight), colour);
+    RwRenderStateSet(rwRENDERSTATESTENCILENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEGOURAUD);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
+    return true;
+}
+
 /* Moves pObject from the list ppFrom heads to the head of ppTo's */
 // real name unknown: named from what it does (PC only): moves an object from one list to the head of another (was sub_710bc0)
 inline void MoveStencilShadowObject(CStencilShadowObject **ppFrom, CStencilShadowObject **ppTo, CStencilShadowObject *pObject)
@@ -716,176 +885,6 @@ bool RenderStencilShadowVolumes(const CRGBA &colourArg)
     return true;
 }
 
-/* The signed square of an entity's distance from its bounding sphere: negative inside it. Two copies, one for each
-   type of shadow */
-// real name unknown: named from what it does (PC only): the first of two copies (was sub_711160)
-static float GetStencilShadowDistSq(CEntity *pEntity, const CVector &vecCentre)
-{
-    CColModel &colModel = pEntity->GetColModel();
-    CVector vecSphereCentre;
-
-    pEntity->TransformIntoWorldSpace(vecSphereCentre, colModel.GetBoundOffset());
-    float fRadius = colModel.GetBoundRadius();
-    float fDistance = (vecCentre - vecSphereCentre).Magnitude();
-    float fSign = 1.0f;
-
-    if (fDistance < fRadius)
-        fSign = -1.0f;
-    fDistance -= fRadius;
-    fSign *= fDistance;
-    fSign *= fDistance;
-    return fSign;
-}
-
-// real name unknown: named from what it does (PC only): the second of two copies, for vehicles (was sub_7111f0)
-static float GetStencilShadowDistSq2(CEntity *pEntity, const CVector &vecCentre)
-{
-    CColModel &colModel = pEntity->GetColModel();
-    CVector vecSphereCentre;
-
-    pEntity->TransformIntoWorldSpace(vecSphereCentre, colModel.GetBoundOffset());
-    float fRadius = colModel.GetBoundRadius();
-    float fDistance = (vecCentre - vecSphereCentre).Magnitude();
-    float fSign = 1.0f;
-
-    if (fDistance < fRadius)
-        fSign = -1.0f;
-    fDistance -= fRadius;
-    fSign *= fDistance;
-    fSign *= fDistance;
-    return fSign;
-}
-
-CStencilShadowObject *CStencilShadowObject::Init(CEntity *pEntity, UInt8 type)
-{
-    // FAKEMATCH (#4375): an invented dead call to the held GetStencilShadowDistSq, so this function waits as the
-    // original's did and comes out after the two, in definition order; it emits no code
-    if (0) GetStencilShadowDistSq(pEntity, *pointOut);
-    if (type > 0 && type <= 2)
-    {
-        CCollisionData *pColData = pEntity->GetColModel().GetCollisionData();
-
-        if (pColData && pColData->m_hasShadowTris)
-        {
-            Int32 numTriangles = pColData->m_nNoOfShadTriangles;
-
-            if (numTriangles <= 0)
-                return NULL;
-            m_nNumShadowTriangles = numTriangles;
-            m_nMaxVertices = numTriangles * 15;
-            m_pOwner = pEntity;
-            m_nType = type;
-            m_nNumVertices = 0;
-            m_pVertices = (CVector *)CMemoryMgr::Malloc(m_nMaxVertices * sizeof(CVector), 0);
-            m_pOwner->RegisterReference(&m_pOwner);
-            MoveStencilShadowObject(&pFreeStencilShadowObjects, &pStencilShadowObjects, this);
-            return this;
-        }
-    }
-    return NULL;
-}
-
-void CStencilShadowObject::Shutdown()
-{
-    // FAKEMATCH (#4375): an invented dead call to the held GetStencilShadowDistSq, so this function waits as the
-    // original's did and comes out after the two, in definition order; it emits no code
-    if (0) GetStencilShadowDistSq(m_pOwner, *pointOut);
-    if (m_pOwner)
-        m_pOwner->CleanUpOldReference(&m_pOwner);
-    m_pOwner = NULL;
-    m_nType = 0;
-    m_nNumVertices = 0;
-    m_nMaxVertices = 0;
-    if (m_pVertices)
-    {
-        CMemoryMgr::Free(m_pVertices);
-        m_pVertices = NULL;
-    }
-    MoveStencilShadowObject(&pStencilShadowObjects, &pFreeStencilShadowObjects, this);
-}
-
-void ShutdownStencilShadows() // real name unknown: named from what it does (PC only) (was sub_711390)
-{
-    CStencilShadowObject *pObject = pStencilShadowObjects;
-
-    while (pObject)
-    {
-        CStencilShadowObject *pNext = pObject->m_pNext;
-
-        pObject->Shutdown();
-        pObject = pNext;
-    }
-}
-
-/* Renders the shadows: the volumes into the stencil buffer, front faces counting up and back faces down, then a
-   darkening rectangle over the screen wherever the count isn't zero */
-bool RenderStencilShadows() // real name unknown: named from what it does (PC only) (was sub_7113b0)
-{
-    // FAKEMATCH (#4375): an invented dead call to the held GetStencilShadowDistSq, so this function waits as the
-    // original's did and comes out after the two, in definition order; it emits no code
-    if (0) GetStencilShadowDistSq(NULL, *pointOut);
-    if (!AreStencilShadowsEnabled())
-        return false;
-
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATESTENCILENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEFLAT);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDZERO);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
-    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTIONMASK, (void *)0xffffffff);
-    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTIONWRITEMASK, (void *)0xffffffff);
-    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTION, (void *)rwSTENCILFUNCTIONALWAYS);
-    RwRenderStateSet(rwRENDERSTATESTENCILFAIL, (void *)rwSTENCILOPERATIONKEEP);
-    RwRenderStateSet(rwRENDERSTATESTENCILZFAIL, (void *)rwSTENCILOPERATIONKEEP);
-    RwRenderStateSet(rwRENDERSTATESTENCILPASS, (void *)rwSTENCILOPERATIONKEEP);
-    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTIONREF, (void *)0);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATESTENCILZFAIL, (void *)rwSTENCILOPERATIONINCR);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLFRONT);
-    RenderStencilShadowVolumes(CRGBA(0, 0, 0, 255));
-    RwRenderStateSet(rwRENDERSTATESTENCILZFAIL, (void *)rwSTENCILOPERATIONDECR);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
-    RenderStencilShadowVolumes(CRGBA(0, 0, 0, 255));
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATESTENCILENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEGOURAUD);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
-
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATESTENCILENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
-    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEFLAT);
-    RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
-    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTIONREF, (void *)1);
-    RwRenderStateSet(rwRENDERSTATESTENCILFUNCTION, (void *)rwSTENCILFUNCTIONLESSEQUAL);
-    RwRenderStateSet(rwRENDERSTATESTENCILFAIL, (void *)rwSTENCILOPERATIONKEEP);
-    RwRenderStateSet(rwRENDERSTATESTENCILZFAIL, (void *)rwSTENCILOPERATIONKEEP);
-    RwRenderStateSet(rwRENDERSTATESTENCILPASS, (void *)rwSTENCILOPERATIONKEEP);
-    CSprite2d::InitPerFrame();
-
-    CRGBA colour(0, 0, 0, 50);
-
-    colour.alpha = (colour.alpha * CTimeCycle::GetShadowStrength()) >> 8;
-    CSprite2d::DrawRect(CRect(0.0f, 0.0f, (float)RsGlobal.screenWidth, (float)RsGlobal.screenHeight), colour);
-    RwRenderStateSet(rwRENDERSTATESTENCILENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
-    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
-    RwRenderStateSet(rwRENDERSTATESHADEMODE, (void *)rwSHADEMODEGOURAUD);
-    RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
-    return true;
-}
-
 // real name unknown: named from what it does (PC only) (was sub_7116E0)
 CStencilShadowObject *CreateStencilShadow(CEntity *pEntity, UInt8 type, bool bFindExisting)
 {
@@ -911,7 +910,6 @@ void RemoveStencilShadow(CEntity *pEntity) // real name unknown: named from what
     if (pObject)
         pObject->Shutdown();
 }
-
 
 /* Drops the shadows that are no longer wanted and, unless bCleanUpOnly, gives the vehicles, buildings and objects within
    50 of vecCentre theirs. False when it ran out of free shadows. The if/else and the nested ifs keep one epilogue for

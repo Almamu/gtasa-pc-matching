@@ -13,6 +13,12 @@ void PortRendererClose();
 void PortRendererSetBackBufferSize(int width, int height);
 // on the GL thread: binds the back buffer's framebuffer (made on the first call)
 void PortRendererBindBackBuffer();
+// glBlitFramebuffer (GL ES 3.0), or false without it: known once the render queue has run its first command
+bool PortRendererCanBlit();
+// on the GL thread: the back buffer's rectangle into the colour of the framebuffer bound for drawing, as
+// glBlitFramebuffer takes them (a destination with its y the other way flips it), unscissored and unfiltered
+void PortRendererBlitFromBackBuffer(int srcX0, int srcY0, int srcX1, int srcY1, int dstX0, int dstY0, int dstX1,
+                                    int dstY1);
 
 // render_null.cpp: the requests PC's device answers that RWMBR's single-mode one doesn't (the window layer's video
 // modes, the subsystem). True if it took the request, with its answer in *result

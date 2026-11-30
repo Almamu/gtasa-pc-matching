@@ -275,6 +275,20 @@ void PortRendererBindBackBuffer()
     glBindFramebuffer(GL_FRAMEBUFFER, backFramebuffer);
 }
 
+bool PortRendererCanBlit() { return blitFramebuffer != NULL; }
+
+void PortRendererBlitFromBackBuffer(int srcX0, int srcY0, int srcX1, int srcY1, int dstX0, int dstY0, int dstX1,
+                                    int dstY1)
+{
+    GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST);
+    if (scissor)
+        glDisable(GL_SCISSOR_TEST);
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, backFramebuffer);
+    blitFramebuffer(srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+    if (scissor)
+        glEnable(GL_SCISSOR_TEST);
+}
+
 unsigned int OS_ScreenGetWidth() { return wantedWidth; }
 unsigned int OS_ScreenGetHeight() { return wantedHeight; }
 
