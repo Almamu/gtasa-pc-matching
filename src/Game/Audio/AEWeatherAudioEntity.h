@@ -19,6 +19,9 @@ private:
     static CAETwinLoopSoundEntity m_sRainSoundR;
 public:
     CAEWeatherAudioEntity() { m_nLastThunderFrequencyIndex = 0; }
+    // user-declared, as libGTASA's DWARF has it (AEWeatherAudioEntity.h:45, not artificial; Android's header leaves it
+    // out): in class, cl writes it at this header's parse place, which is weather.obj's first copy (72a400)
+    ~CAEWeatherAudioEntity() {}
     static void StaticInitialise();
     static void StaticReset();
     void Service();
