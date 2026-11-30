@@ -20,13 +20,13 @@
 CPointList CFormation::m_Destinations;
 CPedList CFormation::m_DestinationPeds;
 CPedList CFormation::m_Peds;
-Int32 CFormation::m_aPedLinkToDestinations[8];
-Int32 CFormation::m_aFinalPedLinkToDestinations[8];
+Int32 CFormation::m_aPedLinkToDestinations[FORMATION_MAX_PEDS];
+Int32 CFormation::m_aFinalPedLinkToDestinations[FORMATION_MAX_PEDS];
 
 void CPedList::Empty()
 {
     m_nMembers = 0;
-    for (Int32 i = 0; i < 30; i++)
+    for (Int32 i = 0; i < CPedList::MAX_NUM_PEDS; i++)
         m_aMembers[i] = NULL;
 }
 
@@ -36,7 +36,7 @@ void CPedList::BuildListFromGroup_NoLeader(CPedGroupMembership *pGroupMemberShip
 
     m_nMembers = 0;
 
-    for (i = 0; i < 7; i++)
+    for (i = 0; i < CPedGroupMembership::LEADER; i++)
     {
         if (pGroupMemberShip->GetMember(i))
         {
@@ -45,7 +45,7 @@ void CPedList::BuildListFromGroup_NoLeader(CPedGroupMembership *pGroupMemberShip
         }
     }
 
-    for (i = m_nMembers; i < 30; i++)
+    for (i = m_nMembers; i < CPedList::MAX_NUM_PEDS; i++)
     {
         m_aMembers[i] = NULL;
     }
@@ -57,7 +57,7 @@ void CPedList::BuildListFromGroup_NotInCar_NoLeader(CPedGroupMembership *pGroupM
 
     m_nMembers = 0;
 
-    for (i = 0; i < 7; i++)
+    for (i = 0; i < CPedGroupMembership::LEADER; i++)
     {
         CPed *pMember = pGroupMemberShip->GetMember(i);
         if (pMember && !pMember->GetPedIntelligence()->IsInACarOrEnteringOne())
@@ -66,7 +66,7 @@ void CPedList::BuildListFromGroup_NotInCar_NoLeader(CPedGroupMembership *pGroupM
         }
     }
 
-    for (i = m_nMembers; i < 30; i++)
+    for (i = m_nMembers; i < CPedList::MAX_NUM_PEDS; i++)
     {
         m_aMembers[i] = NULL;
     }
@@ -89,7 +89,7 @@ void CPedList::BuildListOfPedsOfPedType(Int32 PedType)
         }
     }
 
-    for (i = m_nMembers; i < 30; i++)
+    for (i = m_nMembers; i < CPedList::MAX_NUM_PEDS; i++)
     {
         m_aMembers[i] = NULL;
     }
@@ -150,7 +150,7 @@ void CPedList::FillUpHoles()
 {
     Int32 ReadPos, WritePos = 0;
 
-    for (ReadPos = 0; ReadPos < 30; ReadPos++)
+    for (ReadPos = 0; ReadPos < CPedList::MAX_NUM_PEDS; ReadPos++)
     {
         if (m_aMembers[ReadPos])
         {
@@ -158,7 +158,7 @@ void CPedList::FillUpHoles()
         }
     }
 
-    for (ReadPos = WritePos; ReadPos < 30; ReadPos++)
+    for (ReadPos = WritePos; ReadPos < CPedList::MAX_NUM_PEDS; ReadPos++)
     {
         m_aMembers[ReadPos] = NULL;
     }
@@ -166,7 +166,7 @@ void CPedList::FillUpHoles()
 
 void CPedList::AddMember(CPed *pPed)
 {
-    if (m_nMembers < 30)
+    if (m_nMembers < CPedList::MAX_NUM_PEDS)
     {
         m_aMembers[m_nMembers] = pPed;
         m_nMembers++;
@@ -176,7 +176,7 @@ void CPedList::AddMember(CPed *pPed)
 void CPointList::Empty()
 {
     m_nPoints = 0;
-    for (Int32 C = 0; C < 24; C++)
+    for (Int32 C = 0; C < CPointList::MAX_NUM_POINTS; C++)
     {
         m_aPointHasBeenClaimed[C] = false;
     }
@@ -184,7 +184,7 @@ void CPointList::Empty()
 
 void CPointList::AddPoint(CVector NewPoint)
 {
-    if (m_nPoints < 24)
+    if (m_nPoints < CPointList::MAX_NUM_POINTS)
     {
         m_aPoints[m_nPoints++] = NewPoint;
     }
@@ -195,14 +195,14 @@ void CPointList::MergeListsRemovingDoubles(CPointList *pMainList, CPointList *pT
     Int32 PointToBeMergedIn = 0;
     CVector TestPoint;
 
-    while (PointToBeMergedIn < pToBeMergedList->m_nPoints && pMainList->m_nPoints < 24)
+    while (PointToBeMergedIn < pToBeMergedList->m_nPoints && pMainList->m_nPoints < CPointList::MAX_NUM_POINTS)
     {
         TestPoint = pToBeMergedList->m_aPoints[PointToBeMergedIn];
 
         bool bFoundPoint = false;
         for (Int32 C = 0; C < pMainList->m_nPoints; C++)
         {
-            if ((pMainList->m_aPoints[C] - TestPoint).Magnitude() < 1.5f)
+            if ((pMainList->m_aPoints[C] - TestPoint).Magnitude() < FORMATION_MERGE_POINT_DIST)
             {
                 bFoundPoint = true;
                 break;
@@ -231,19 +231,19 @@ void CFormation::GenerateGatherDestinations(CPedList *pPedList, CPed *pLeader)
     switch (pPedList->m_nMembers)
     {
     case 1:
-        GatherRadius = 1.25f;
+        GatherRadius = FORMATION_GATHER_RADIUS_1;
         break;
     case 2:
-        GatherRadius = 1.5f;
+        GatherRadius = FORMATION_GATHER_RADIUS_2;
         break;
     case 3:
-        GatherRadius = 1.75f;
+        GatherRadius = FORMATION_GATHER_RADIUS_3;
         break;
     case 4:
-        GatherRadius = 2.125f;
+        GatherRadius = FORMATION_GATHER_RADIUS_4;
         break;
     default:
-        GatherRadius = 2.5f;
+        GatherRadius = FORMATION_GATHER_RADIUS_MANY;
         break;
     }
 
@@ -268,7 +268,7 @@ void CFormation::GenerateGatherDestinations(CPedList *pPedList, CPed *pLeader)
 void CFormation::GenerateGatherDestinations_AroundCar(CPedList *pPedList, CVehicle *pLeaderVehicle)
 {
     Int32 i;
-    float SideDist = CModelInfo::GetColModel(pLeaderVehicle->GetModelIndex()).GetBoundBoxMax().x + 1.5f;
+    float SideDist = CModelInfo::GetColModel(pLeaderVehicle->GetModelIndex()).GetBoundBoxMax().x + FORMATION_CAR_SIDE_GAP;
     float CarLength = CModelInfo::GetColModel(pLeaderVehicle->GetModelIndex()).GetBoundBoxMax().y -
                       CModelInfo::GetColModel(pLeaderVehicle->GetModelIndex()).GetBoundBoxMin().y;
     Int32 PeopleRight, PeopleLeft;
@@ -385,11 +385,11 @@ void CFormation::DistributeDestinations(CPedList *pPedList)
     ShortestTotalDistanceFound = 999999.9f;
     for (StartPed = 0; StartPed < m_Peds.m_nMembers; StartPed++)
     {
-        for (i = 0; i < 7; i++)
+        for (i = 0; i < CPedGroupMembership::LEADER; i++)
         {
             m_aPedLinkToDestinations[i] = -1;
         }
-        for (i = 0; i < 24; i++)
+        for (i = 0; i < CPointList::MAX_NUM_POINTS; i++)
         {
             m_Destinations.m_aPointHasBeenClaimed[i] = false;
         }
@@ -420,7 +420,7 @@ void CFormation::DistributeDestinations_CoverPoints(CPedList *pPedList, CVector 
     if (m_Peds.m_nMembers == 0)
         return;
 
-    for (Int32 C = 0; C < 8; C++)
+    for (Int32 C = 0; C < FORMATION_MAX_PEDS; C++)
     {
         m_aFinalPedLinkToDestinations[C] = -1;
     }
@@ -430,7 +430,7 @@ void CFormation::DistributeDestinations_CoverPoints(CPedList *pPedList, CVector 
         float PointDistToTarget = (m_Destinations.m_aPoints[Point] - TargetCoors).Magnitude2D();
 
         Int32 BestPed = -1;
-        float BestSuitability = 0.4f;
+        float BestSuitability = FORMATION_MIN_COVER_SUITABILITY;
         for (Int32 Ped = 0; Ped < m_Peds.m_nMembers; Ped++)
         {
             CPed *pPed = m_Peds.m_aMembers[Ped];
@@ -462,12 +462,12 @@ void CFormation::DistributeDestinations_CoverPoints(CPedList *pPedList, CVector 
 void CFormation::DistributeDestinations_PedsToAttack(CPedList *pPedList)
 {
     m_Peds = *pPedList;
-    Int32 NumAttackersAllowedForThisTarget[30];
+    Int32 NumAttackersAllowedForThisTarget[CPedList::MAX_NUM_PEDS];
 
     if (m_Peds.m_nMembers == 0)
         return;
 
-    for (Int32 C = 0; C < 8; C++)
+    for (Int32 C = 0; C < FORMATION_MAX_PEDS; C++)
     {
         m_aFinalPedLinkToDestinations[C] = -1;
     }
@@ -530,7 +530,7 @@ void CFormation::ReturnTargetPedForPed(CPed *pPed, CPed **ppTargetPed)
 
 bool CFormation::ReturnDestinationForPed(CPed *pPed, CVector &Dest)
 {
-    for (Int32 i = 0; i < 24; i++)
+    for (Int32 i = 0; i < CPointList::MAX_NUM_POINTS; i++)
     {
         if (pPed == m_Peds.m_aMembers[i])
         {
@@ -555,10 +555,10 @@ void CFormation::FindCoverPoints(CVector Target, float CutoffDist)
     while (i--)
     {
         pVeh = VehiclePool.GetSlot(i);
-        if (pVeh && pVeh->GetBaseVehicleType() == VEHICLE_TYPE_CAR && pVeh->GetMoveSpeed().Magnitude() < 0.005f)
+        if (pVeh && pVeh->GetBaseVehicleType() == VEHICLE_TYPE_CAR && pVeh->GetMoveSpeed().Magnitude() < FORMATION_COVER_CAR_MAX_SPEED)
         {
             CColModel &ColModel = CModelInfo::GetColModel(pVeh->GetModelIndex());
-            if (ColModel.GetBoundBoxMax().z < 1.5f)
+            if (ColModel.GetBoundBoxMax().z < FORMATION_COVER_CAR_MAX_HEIGHT)
             {
                 CPointList Points;
                 FindCoverPointsBehindBox(&Points, Target, &pVeh->GetMatrix(), &ColModel.GetBoundSphere().m_vecCentre,
@@ -578,7 +578,7 @@ void CFormation::FindCoverPoints(CVector Target, float CutoffDist)
     while (i--)
     {
         pObj = ObjectPool.GetSlot(i);
-        if (pObj && pObj->GetMatrix().GetUp().z > 0.95f)
+        if (pObj && pObj->GetMatrix().GetUp().z > FORMATION_COVER_OBJECT_MIN_UP_Z)
         {
             bool bCanBeUsed = pObj->CanBeUsedToTakeCoverBehind();
             if (bCanBeUsed)
@@ -607,7 +607,7 @@ void CFormation::FindCoverPointsBehindBox(CPointList *pPointList, CVector Target
     Int32 NearestPoint;
     Int32 C;
 
-    if (ABS(Target.z - pMat->tz) < 7.0f)
+    if (ABS(Target.z - pMat->tz) < FORMATION_COVER_MAX_HEIGHT_DIFF)
     {
         aCornerCoors[0] = *pMat * CVector(pBoxMin->x, pBoxMin->y, 0.0f);
         aCornerCoors[1] = *pMat * CVector(pBoxMin->x, pBoxMax->y, 0.0f);
@@ -634,7 +634,7 @@ void CFormation::FindCoverPointsBehindBox(CPointList *pPointList, CVector Target
         {
             if (C != NearestPoint && ((C + 2) & 3) != NearestPoint)
             {
-                if (pPointList->m_nPoints < 24)
+                if (pPointList->m_nPoints < CPointList::MAX_NUM_POINTS)
                 {
                     if (aCornerDist[C] < CutoffDist)
                     {
@@ -648,7 +648,7 @@ void CFormation::FindCoverPointsBehindBox(CPointList *pPointList, CVector Target
                         Temp = NewPoint - Target;
                         Temp.z = 0.0f;
                         Temp.Normalise();
-                        NewPoint += Temp * 0.75f;
+                        NewPoint += Temp * FORMATION_COVER_STEP_OUT;
 
                         pPointList->AddPoint(NewPoint);
                     }

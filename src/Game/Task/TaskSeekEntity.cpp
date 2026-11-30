@@ -300,7 +300,7 @@ CTask *CTaskComplexFollowLeaderInFormation::CreateSubTask(const int iSubTaskType
     {
     case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
     {
-        pSubTask = new TTaskComplexSeekEntityXYOffset(m_pLeader, 50000, 1000, TTaskComplexSeekEntityXYOffset::ms_fTargetRadius, 2.0f,
+        pSubTask = new TTaskComplexSeekEntityXYOffset(m_pLeader, SEEK_ENTITY_MAX_SEEK_TIME, SEEK_ENTITY_PERIOD, TTaskComplexSeekEntityXYOffset::ms_fTargetRadius, 2.0f,
                                                       TTaskComplexSeekEntityXYOffset::ms_fFollowNodeThresholdHeightChange,
                                                       false, true);
         CEntitySeekPosCalculatorXYOffset seekPosCalculator(m_vOffset);
@@ -309,7 +309,7 @@ CTask *CTaskComplexFollowLeaderInFormation::CreateSubTask(const int iSubTaskType
         break;
     }
     case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-        pSubTask = new CTaskSimpleStandStill(500, false, false, 8.0f);
+        pSubTask = new CTaskSimpleStandStill(FOLLOW_LEADER_STAND_STILL_TIME, false, false, 8.0f);
         break;
     case CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_PASSENGER:
         pSubTask = new CTaskComplexEnterCarAsPassenger(m_pLeader->m_pMyVehicle, 0, false);
@@ -342,7 +342,7 @@ CTask *CTaskComplexFollowLeaderInFormation::CreateSubTask(const int iSubTaskType
         pSubTask = new CTaskComplexLeaveCar(pPed->m_pMyVehicle, 0, 0, true, false);
         break;
     case CTaskTypes::TASK_SIMPLE_PAUSE:
-        pSubTask = new CTaskSimplePause(2000);
+        pSubTask = new CTaskSimplePause(FOLLOW_LEADER_PAUSE_TIME);
         break;
     case CTaskTypes::TASK_SIMPLE_CAR_DRIVE:
         pSubTask = new CTaskSimpleCarDrive(pPed->m_pMyVehicle, NULL, false);
@@ -435,10 +435,10 @@ CTask *CTaskComplexFollowLeaderAnyMeans::CreateSubTask(const int iSubTaskType, c
         break;
     }
     case CTaskTypes::TASK_SIMPLE_CAR_DRIVE_TIMED:
-        pSubTask = new CTaskSimpleCarDriveTimed(pPed->m_pMyVehicle, 2000);
+        pSubTask = new CTaskSimpleCarDriveTimed(pPed->m_pMyVehicle, FOLLOW_LEADER_CAR_DRIVE_TIME);
         break;
     case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-        pSubTask = new CTaskSimpleStandStill(2000, false, false, 8.0f);
+        pSubTask = new CTaskSimpleStandStill(FOLLOW_LEADER_STAND_STILL_TIME_ANY_MEANS, false, false, 8.0f);
         break;
     case CTaskTypes::TASK_COMPLEX_FOLLOW_LEADER_IN_FORMATION:
         pSubTask = new CTaskComplexFollowLeaderInFormation(m_pPedGroup, m_pLeader, m_vOffset,
@@ -492,7 +492,7 @@ CTask *CTaskComplexSeekEntityAiming::CreateNextSubTask(CPed *pPed)
             pNextSubTask = NULL;
             break;
         }
-        pNextSubTask = new CTaskSimpleStandStill(2000, false, false, 8.0f);
+        pNextSubTask = new CTaskSimpleStandStill(SEEK_ENTITY_AIMING_STAND_STILL_TIME, false, false, 8.0f);
         break;
     case CTaskTypes::TASK_SIMPLE_STAND_STILL:
         if (m_pTargetEntity == NULL)
@@ -501,7 +501,7 @@ CTask *CTaskComplexSeekEntityAiming::CreateNextSubTask(CPed *pPed)
             break;
         }
         pNextSubTask = new TTaskComplexSeekEntityStandard(
-            m_pTargetEntity, 50000, 1000, m_fSeekRadius, TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
+            m_pTargetEntity, SEEK_ENTITY_MAX_SEEK_TIME, SEEK_ENTITY_PERIOD, m_fSeekRadius, TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
             TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange, true, true);
         break;
     default:
@@ -514,7 +514,7 @@ CTask *CTaskComplexSeekEntityAiming::CreateFirstSubTask(CPed *pPed)
 {
     if (m_pTargetEntity)
     {
-        return new TTaskComplexSeekEntityStandard(m_pTargetEntity, 50000, 1000, m_fSeekRadius,
+        return new TTaskComplexSeekEntityStandard(m_pTargetEntity, SEEK_ENTITY_MAX_SEEK_TIME, SEEK_ENTITY_PERIOD, m_fSeekRadius,
                                                   TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
                                                   TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange,
                                                   true, true);
@@ -627,14 +627,14 @@ CTask *CTaskComplexFollowPedFootsteps::CreateSubTask(const int iTaskType, const 
     switch (iTaskType)
     {
     case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-        p = new CTaskSimpleStandStill(10000, false, false, 8.0f);
+        p = new CTaskSimpleStandStill(FOLLOW_FOOTSTEPS_STAND_STILL_TIME, false, false, 8.0f);
         break;
     case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
     {
         float seek_radius = m_pTargetPed->m_nPedFlags.bInVehicle
                                       ? TTaskComplexSeekEntityStandard::ms_fTargetRadius * 4.0f
                                       : TTaskComplexSeekEntityStandard::ms_fTargetRadius;
-        p = new TTaskComplexSeekEntityStandard(m_pTargetPed, 50000, 1000, seek_radius,
+        p = new TTaskComplexSeekEntityStandard(m_pTargetPed, SEEK_ENTITY_MAX_SEEK_TIME, SEEK_ENTITY_PERIOD, seek_radius,
                                                TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,
                                                TTaskComplexSeekEntityStandard::ms_fFollowNodeThresholdHeightChange,
                                                true, true);
@@ -789,7 +789,7 @@ CTask *CTaskComplexFollowPedFootsteps::ControlSubTask(CPed *pPed)
                             vec.FromSubtract(lastpos, last_but_one);
                             vec.Normalise();
                             diff.Normalise();
-                            if (DotProduct(vec, diff) >= 0.95f)
+                            if (DotProduct(vec, diff) >= FOLLOW_FOOTSTEPS_SAME_DIR_DOT)
                                 m_PointRoute->Remove(m_PointRoute->GetSize() - 1);
                         }
                         m_PointRoute->Add(pos);

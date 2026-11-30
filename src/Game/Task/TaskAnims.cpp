@@ -254,7 +254,7 @@ void CTaskSimpleRunNamedAnim::FinishRunAnimMovePedCB(CAnimBlendAssociation *pAni
     pNode->GetCurrentTranslation(p->m_offsetAtEnd, 0.0f);
     p->m_bOffsetAvailable = true;
 
-    pAnim->SetFlag(0x2000);
+    pAnim->SetFlag(ABA_FLAG_IGNORE_ROOT_TRANSLATION);
 
     if (pAnim->IsFlagSet(ABA_FLAG_ISFINISHAUTOREMOVE) || pAnim->GetCallbackType() == ABCB_DELETE)
     {
@@ -457,7 +457,7 @@ bool CTaskSimplePlayHandSignalAnim::MakeAbortable(CPed *pPed, const int iPriorit
 
 void CTaskSimplePlayHandSignalAnim::StartAnim(CPed *pPed)
 {
-    AnimationId randBodyAnimId = (AnimationId)(ANIM_HANDSIGNAL1 + CGeneral::GetRandomNumberInRange(0, 5));
+    AnimationId randBodyAnimId = (AnimationId)(ANIM_HANDSIGNAL1 + CGeneral::GetRandomNumberInRange(0, NUM_HANDSIGNAL_ANIMS));
 
     if (pPed->GetEntityThatThisPedIsHolding() || g_ikChainMan.IsArmPointing(0, pPed) ||
         pPed->GetWeapon()->GetWeaponType() != WEAPONTYPE_UNARMED)
@@ -470,7 +470,7 @@ void CTaskSimplePlayHandSignalAnim::StartAnim(CPed *pPed)
         {
             if (m_useFatHands)
             {
-                m_pLeftHand = new CHandObject(396, pPed, true);
+                m_pLeftHand = new CHandObject(MODEL_FHANDL, pPed, true);
                 if (m_pLeftHand)
                 {
                     CWorld::Add(m_pLeftHand);
@@ -483,7 +483,7 @@ void CTaskSimplePlayHandSignalAnim::StartAnim(CPed *pPed)
             }
             else
             {
-                m_pLeftHand = new CHandObject(394, pPed, true);
+                m_pLeftHand = new CHandObject(MODEL_SHANDL, pPed, true);
                 if (m_pLeftHand)
                 {
                     CWorld::Add(m_pLeftHand);
@@ -506,7 +506,7 @@ void CTaskSimplePlayHandSignalAnim::StartAnim(CPed *pPed)
         {
             if (m_useFatHands)
             {
-                m_pLeftHand = new CHandObject(396, pPed, true);
+                m_pLeftHand = new CHandObject(MODEL_FHANDL, pPed, true);
                 if (m_pLeftHand)
                 {
                     CWorld::Add(m_pLeftHand);
@@ -519,7 +519,7 @@ void CTaskSimplePlayHandSignalAnim::StartAnim(CPed *pPed)
             }
             else
             {
-                m_pLeftHand = new CHandObject(394, pPed, true);
+                m_pLeftHand = new CHandObject(MODEL_SHANDL, pPed, true);
                 if (m_pLeftHand)
                 {
                     CWorld::Add(m_pLeftHand);
@@ -535,7 +535,7 @@ void CTaskSimplePlayHandSignalAnim::StartAnim(CPed *pPed)
             {
                 if (m_useFatHands)
                 {
-                    m_pRightHand = new CHandObject(397, pPed, false);
+                    m_pRightHand = new CHandObject(MODEL_FHANDR, pPed, false);
                     if (m_pRightHand)
                     {
                         CWorld::Add(m_pRightHand);
@@ -548,7 +548,7 @@ void CTaskSimplePlayHandSignalAnim::StartAnim(CPed *pPed)
                 }
                 else
                 {
-                    m_pRightHand = new CHandObject(395, pPed, false);
+                    m_pRightHand = new CHandObject(MODEL_SHANDR, pPed, false);
                     if (m_pRightHand)
                     {
                         CWorld::Add(m_pRightHand);
@@ -640,7 +640,7 @@ CTask *CTaskComplexPlayHandSignalAnim::CreateSubTask(const int iSubTaskType)
     case CTaskTypes::TASK_SIMPLE_HANDSIGNAL_ANIM:
     {
         CTaskComplexSequence *pTaskSeq = new CTaskComplexSequence();
-        pTaskSeq->AddTask(new CTaskSimpleStandStill(CGeneral::GetRandomNumberInRange(0, 1500), false, false, 8.0f));
+        pTaskSeq->AddTask(new CTaskSimpleStandStill(CGeneral::GetRandomNumberInRange(0, HANDSIGNAL_MAX_WAIT_TIME), false, false, 8.0f));
         pTaskSeq->AddTask(new CTaskSimplePlayHandSignalAnim(m_animId, m_fBlendDelta, m_useFatHands, false));
         return pTaskSeq;
     }

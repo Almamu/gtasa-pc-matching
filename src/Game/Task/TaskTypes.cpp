@@ -9,25 +9,25 @@ uint8 CTaskCategories::ComputeTaskCategory(const CTask *pTask)
 {
     uint8 iTaskCategory = 0;
     if (pTask)
-        iTaskCategory = 1;
+        iTaskCategory = TASK_CATEGORY_ANY;
 
     bool bIsKillPedTask;
     bool bIsKillPlayerTask;
     IsKillPedTask(pTask, bIsKillPedTask, bIsKillPlayerTask);
     if (bIsKillPedTask)
-        iTaskCategory = 4;
+        iTaskCategory = TASK_CATEGORY_KILL_OR_FLEE;
 
     bool bIsFollowPedTask;
     bool bIsFollowPlayerTask;
     IsKillPedTask(pTask, bIsFollowPedTask, bIsFollowPlayerTask);
     if (bIsFollowPedTask)
-        iTaskCategory = 2;
+        iTaskCategory = TASK_CATEGORY_FOLLOW;
 
     bool bIsFleePedTask;
     bool bIsFleePlayerTask;
     IsKillPedTask(pTask, bIsFleePedTask, bIsFleePlayerTask);
     if (bIsFleePedTask)
-        iTaskCategory = 4;
+        iTaskCategory = TASK_CATEGORY_KILL_OR_FLEE;
 
     return iTaskCategory;
 }

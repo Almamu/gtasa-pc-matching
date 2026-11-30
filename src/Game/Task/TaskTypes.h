@@ -398,6 +398,12 @@ public:
 
 class CTask;
 
+// ComputeTaskCategory's results, besides 0 (no task): any task, a ped following another, and one killing or fleeing
+// another (the original asks IsKillPedTask for all three). Real names unknown: Android has the literals
+#define TASK_CATEGORY_ANY 1  // real name unknown
+#define TASK_CATEGORY_FOLLOW 2  // real name unknown
+#define TASK_CATEGORY_KILL_OR_FLEE 4  // real name unknown
+
 class CTaskCategories
 {
 public:

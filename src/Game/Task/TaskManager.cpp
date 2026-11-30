@@ -235,7 +235,7 @@ void CTaskManager::ManageTasks()
         while (!bFoundSimpleTaskThatIsntFinished)
         {
             iAttempts++;
-            if (iAttempts > 10)
+            if (iAttempts > TASKMANAGER_MAX_SIMPLEST_TASK_TRIES)
             {
                 bFoundSimpleTaskThatIsntFinished = true;
             }

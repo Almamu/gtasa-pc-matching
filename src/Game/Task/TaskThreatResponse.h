@@ -9,6 +9,26 @@
 class CFire;
 class CPed;
 
+// CTaskComplexInvestigateDeadPed's look at the body and its turn towards it. Real names unknown: Android has the
+// literals
+#define INVESTIGATE_DEAD_PED_PAUSE_TIME 1000  // real name unknown: the stand still and the look, in ms
+#define INVESTIGATE_DEAD_PED_HEADING_RATE 0.5f  // real name unknown
+#define INVESTIGATE_DEAD_PED_HEADING_TOLERANCE 0.2f  // real name unknown
+// CTaskComplexReactToGunAimedAt's and CTaskComplexWaitForBackup's times, in ms: the pause in a car before getting out,
+// the hands up and the wander away; and WaitForBackup's burst at the aggressor. Real names unknown: Android has the
+// literals
+#define THREAT_RESPONSE_CAR_PAUSE_MIN 1000  // real name unknown
+#define THREAT_RESPONSE_CAR_PAUSE_MAX 2000  // real name unknown
+#define GUN_AIMED_AT_HANDS_UP_MIN 3000  // real name unknown
+#define GUN_AIMED_AT_HANDS_UP_MAX 5000  // real name unknown
+#define GUN_AIMED_AT_WANDER_TIME 10000  // real name unknown
+#define WAIT_FOR_BACKUP_BURST_LENGTH 100  // real name unknown
+#define WAIT_FOR_BACKUP_FIRE_PERIOD 2000  // real name unknown
+// CTaskComplexExtinguishFires: how near the fire it goes, and how long it waits there without an extinguisher (ms).
+// Real names unknown: Android has the literals
+#define EXTINGUISH_FIRES_TARGET_RADIUS 1.5f  // real name unknown
+#define EXTINGUISH_FIRES_WAIT_TIME 2000  // real name unknown
+
 class CTaskComplexInvestigateDeadPed : public CTaskComplex
 {
 public:

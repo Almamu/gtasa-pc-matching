@@ -73,12 +73,12 @@ void CTaskInteriorBeInHouse::GetInfoForPedToUse(CPed *pPed, int32 *pTime)
     if (CPedType::IsGangType(pPed->GetPedType()))
     {
         probInBed = 0;
-        probInChair = 100;
+        probInChair = INTERIOR_HOUSE_GANG_CHAIR_PROB;
     }
     else
     {
-        probInBed = 90;
-        probInChair = 10;
+        probInBed = INTERIOR_HOUSE_BED_PROB;
+        probInChair = INTERIOR_HOUSE_CHAIR_PROB;
     }
 
     m_pCurrInteriorInfo = NULL;
@@ -108,7 +108,7 @@ void CTaskInteriorBeInHouse::GetInfoForPedToUse(CPed *pPed, int32 *pTime)
     if (m_pCurrInteriorInfo == NULL && randNum < probInChair + probInBed)
     {
         m_pInteriorGroup->FindInteriorInfo(5, &m_pCurrInteriorInfo, &m_pCurrInterior);
-        *pTime = CGeneral::GetRandomNumberInRange(5000, 30000);
+        *pTime = CGeneral::GetRandomNumberInRange(INTERIOR_HOUSE_SINK_MIN_TIME, INTERIOR_HOUSE_SINK_MAX_TIME);
     }
 
     if (m_pCurrInteriorInfo == NULL)
@@ -176,18 +176,19 @@ void CTaskInteriorBeInOffice::GetInfoForPedToUse(int32 *pTime)
 
         if (reqdInfoType == 6)
         {
-            if (CGeneral::GetRandomNumberInRange(0, 100) > 20)
+            if (CGeneral::GetRandomNumberInRange(0, 100) > INTERIOR_OFFICE_TIMED_SIT_PROB)
                 *pTime = -1;
             else
-                *pTime = CGeneral::GetRandomNumberInRange(5000, 30000);
+                *pTime = CGeneral::GetRandomNumberInRange(INTERIOR_OFFICE_SIT_MIN_TIME, INTERIOR_OFFICE_SIT_MAX_TIME);
         }
         else if (reqdInfoType == 7)
-            *pTime = CGeneral::GetRandomNumberInRange(5000, 10000);
+            *pTime = CGeneral::GetRandomNumberInRange(INTERIOR_OFFICE_STAND_MIN_TIME, INTERIOR_OFFICE_STAND_MAX_TIME);
     } while (m_pCurrInteriorInfo == NULL);
 }
 
 CTaskInteriorBeInShop::CTaskInteriorBeInShop(InteriorGroup_c *pInteriorGroup)
-    : CTaskComplexWander(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8), true, 0.2f)
+    : CTaskComplexWander(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, INTERIOR_SHOP_NUM_WANDER_DIRS), true,
+                         INTERIOR_SHOP_WANDER_TARGET_RADIUS)
 {
     m_pInteriorGroup = pInteriorGroup;
     m_currInteriorInfo = NULL;
@@ -213,24 +214,25 @@ void CTaskInteriorBeInShop::ScanForStuff(CPed *pPed)
     if (m_scanForStuff == false)
         return;
 
-    if (m_pInteriorGroup->FindClosestInteriorInfo(-1, pPed->GetPosition(), 2.0f, &pInteriorInfo, &pInterior, &distSq) &&
+    if (m_pInteriorGroup->FindClosestInteriorInfo(-1, pPed->GetPosition(), INTERIOR_SHOP_SCAN_RANGE, &pInteriorInfo,
+                                                  &pInterior, &distSq) &&
         m_currInteriorInfo != pInteriorInfo)
     {
         if (pInteriorInfo->type == 8)
         {
             int32 randNum = CGeneral::GetRandomNumberInRange(0, 100);
-            if (randNum > 50)
+            if (randNum > INTERIOR_SHOP_SHELF_USE_ROLL)
             {
                 CEventInteriorUseInfo interiorInfoEvent(pInteriorInfo, pInterior, 0, false);
                 pPed->GetPedIntelligence()->AddEvent(interiorInfoEvent, false);
             }
             else
-                g_ikChainMan.LookAt("TaskBeInShop", pPed, NULL, 3000, -1, &pInteriorInfo->pos, true, 0.25f, 500, 3,
-                                    false);
+                g_ikChainMan.LookAt("TaskBeInShop", pPed, NULL, INTERIOR_SHOP_SHELF_LOOK_TIME, -1, &pInteriorInfo->pos,
+                                    true, 0.25f, 500, 3, false);
         }
         else if (pInteriorInfo->type == 9)
         {
-            if (CGeneral::GetRandomNumberInRange(0, 100) > 80)
+            if (CGeneral::GetRandomNumberInRange(0, 100) > INTERIOR_SHOP_TILL_USE_ROLL)
             {
                 m_scanForStuff = false;
                 CEventInteriorUseInfo interiorInfoEvent(pInteriorInfo, pInterior, 0, false);
@@ -323,7 +325,7 @@ CTask *CTaskInteriorGoToInfo::CreateNextSubTask(CPed *pPed)
         CVector vec = pPed->GetPosition() - CVector(m_pInteriorInfo->pos);
         vec.z = 0.0f;
         float distSq = vec.MagnitudeSqr();
-        if (distSq <= 0.2f * 0.2f)
+        if (distSq <= INTERIOR_GO_TO_INFO_TARGET_RADIUS * INTERIOR_GO_TO_INFO_TARGET_RADIUS)
         {
             CVector dir(m_pInteriorInfo->dir);
             // heading takes both calls, on two lines, as the original's line table has them
@@ -333,7 +335,8 @@ CTask *CTaskInteriorGoToInfo::CreateNextSubTask(CPed *pPed)
                                                  CTaskSimpleAchieveHeading::ms_fHeadingTolerance);
         }
         return new CTaskComplexFollowNodeRoute(
-            PEDMOVE_WALK, CVector(m_pInteriorInfo->pos), 0.2f, CTaskComplexFollowNodeRoute::ms_fSlowDownDistance,
+            PEDMOVE_WALK, CVector(m_pInteriorInfo->pos), INTERIOR_GO_TO_INFO_TARGET_RADIUS,
+            CTaskComplexFollowNodeRoute::ms_fSlowDownDistance,
             CTaskComplexFollowNodeRoute::ms_fFollowNodeThresholdHeightChange, false, -1, true);
     }
     return NULL;
@@ -361,14 +364,16 @@ CTask *CTaskInteriorGoToInfo::CreateFirstSubTask(CPed *pPed)
         Interior_c *pCurrInterior = g_interiorMan.GetPedsInterior(pPed);
         if (pCurrInterior == m_pInterior)
         {
-            CTask *p = new CTaskSimpleGoToPoint(PEDMOVE_WALK, CVector(m_pInteriorInfo->pos), 0.2f, false, false);
+            CTask *p = new CTaskSimpleGoToPoint(PEDMOVE_WALK, CVector(m_pInteriorInfo->pos),
+                                                INTERIOR_GO_TO_INFO_TARGET_RADIUS, false, false);
             return p;
         }
         else
         {
             CVector doorPos = ThePaths.FindNodePointer(m_pInterior->m_doorAddr)->GetCoors();
             CTaskComplexFollowNodeRoute *pTask = new CTaskComplexFollowNodeRoute(
-                PEDMOVE_WALK, doorPos, 0.2f, CTaskComplexFollowNodeRoute::ms_fSlowDownDistance,
+                PEDMOVE_WALK, doorPos, INTERIOR_GO_TO_INFO_TARGET_RADIUS,
+                CTaskComplexFollowNodeRoute::ms_fSlowDownDistance,
                 CTaskComplexFollowNodeRoute::ms_fFollowNodeThresholdHeightChange, false, -1, true);
             pTask->SetStartNode(pCurrInterior->m_doorAddr);
             return pTask;
@@ -426,7 +431,7 @@ CTask *CTaskInteriorUseInfo::CreateNextSubTask(CPed *pPed)
         else if (m_pInteriorInfo->type == 1)
             return new CTaskInteriorSitInChair(m_duration, m_pInteriorInfo, m_doInstantly);
         else if (m_pInteriorInfo->type == 2)
-            return new CTaskSimpleStandStill(9999999, false, false, 8.0f);
+            return new CTaskSimpleStandStill(INTERIOR_USE_INFO_STAND_FOREVER_TIME, false, false, 8.0f);
         else if (m_pInteriorInfo->type == 5)
         {
             if (g_interiorMan.AreAnimsLoaded(0))
@@ -443,7 +448,7 @@ CTask *CTaskInteriorUseInfo::CreateNextSubTask(CPed *pPed)
         else if (m_pInteriorInfo->type == 7)
         {
             if (g_interiorMan.AreAnimsLoaded(2))
-                return new CTaskSimpleStandStill(5000, false, false, 8.0f);
+                return new CTaskSimpleStandStill(INTERIOR_USE_INFO_OFFICE_STAND_TIME, false, false, 8.0f);
         }
         else if (m_pInteriorInfo->type == 8)
         {
@@ -570,7 +575,7 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed *pPed)
             }
         }
         else if (currAnimId == ANIM_INT_LOUNGE_CHAIR_OUT)
-            m_pAnim->SetSpeed(3.0f);
+            m_pAnim->SetSpeed(INTERIOR_GET_UP_ANIM_SPEED);
     }
 
     if (m_pAnim == NULL)
@@ -644,7 +649,7 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed *pPed)
             CVector vec = m_pInteriorInfo->pos - pPed->GetPosition();
             float len = vec.Magnitude();
             // MIN, not CMaths::Min: libGTASA's DWARF has no inlined call; row 1188 has the vmin at one column (17)
-            float dist = MIN(len, 0.02f);
+            float dist = MIN(len, INTERIOR_SIT_ALIGN_MAX_STEP);
             vec = vec / len * dist;
             CVector pedRight = pPed->GetMatrix().GetRight();
             CVector pedForward = pPed->GetMatrix().GetForward();
@@ -663,7 +668,7 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed *pPed)
     {
         if (!g_ikChainMan.IsLooking(pPed))
         {
-            if (CGeneral::GetRandomNumberInRange(0, 1000) > 980)
+            if (CGeneral::GetRandomNumberInRange(0, 1000) > INTERIOR_SIT_IN_CHAIR_LOOK_ROLL)
             {
                 InteriorGroup_c *pInteriorGroup = g_interiorMan.GetPedsInteriorGroup(pPed);
 
@@ -673,11 +678,12 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed *pPed)
                     Interior_c *pInterior = NULL;
                     float distSq;
 
-                    pInteriorGroup->FindClosestInteriorInfo(0, pPed->GetPosition(), 10.0f, &pInteriorInfo, &pInterior,
-                                                            &distSq);
+                    pInteriorGroup->FindClosestInteriorInfo(0, pPed->GetPosition(), INTERIOR_SIT_IN_CHAIR_LOOK_RANGE,
+                                                            &pInteriorInfo, &pInterior, &distSq);
                     if (pInteriorInfo)
                     {
-                        int32 timeToWatch = CGeneral::GetRandomNumberInRange(10000, 20000);
+                        int32 timeToWatch = CGeneral::GetRandomNumberInRange(INTERIOR_SIT_IN_CHAIR_LOOK_MIN_TIME,
+                                                                             INTERIOR_SIT_IN_CHAIR_LOOK_MAX_TIME);
                         g_ikChainMan.LookAt("TaskSitInChair", pPed, NULL, timeToWatch, -1, &pInteriorInfo->pos, false,
                                             0.25f, 500, 3, false);
                     }
@@ -796,7 +802,7 @@ bool CTaskInteriorLieInBed::ProcessPed(CPed *pPed)
             }
         }
         else if (currAnimId == m_animOffset + 2)
-            m_pAnim->SetSpeed(3.0f);
+            m_pAnim->SetSpeed(INTERIOR_GET_UP_ANIM_SPEED);
     }
 
     if (m_pAnim == NULL)
@@ -870,7 +876,7 @@ bool CTaskInteriorLieInBed::ProcessPed(CPed *pPed)
             CVector vec = m_pInteriorInfo->pos - pPed->GetPosition();
             float len = vec.Magnitude();
             // MIN, not CMaths::Min: libGTASA's DWARF has no inlined call; row 1531 has the vmin at one column (17)
-            float dist = MIN(len, 0.02f);
+            float dist = MIN(len, INTERIOR_SIT_ALIGN_MAX_STEP);
             vec = vec / len * dist;
             CVector pedRight = pPed->GetMatrix().GetRight();
             CVector pedForward = pPed->GetMatrix().GetForward();
@@ -1056,7 +1062,7 @@ bool CTaskInteriorSitAtDesk::ProcessPed(CPed *pPed)
             CVector vec = m_pInteriorInfo->pos - pPed->GetPosition();
             float len = vec.Magnitude();
             // MIN, not CMaths::Min: libGTASA's DWARF has no inlined call; row 1840 has the vmin at one column (17)
-            float dist = MIN(len, 0.02f);
+            float dist = MIN(len, INTERIOR_SIT_ALIGN_MAX_STEP);
             vec = vec / len * dist;
             CVector pedRight = pPed->GetMatrix().GetRight();
             CVector pedForward = pPed->GetMatrix().GetForward();
@@ -1082,20 +1088,22 @@ void CTaskInteriorSitAtDesk::StartRandomLoopAnim(CPed *pPed, float blendSpeed)
     int32 animId;
     int32 animDuration;
     int32 randNum = CGeneral::GetRandomNumberInRange(0, 100);
-    if (randNum > 40)
+    if (randNum > INTERIOR_DESK_TYPE_ROLL)
     {
         animId = ANIM_INT_OFFICE_DESK_TYPELOOP;
-        animDuration = CGeneral::GetRandomNumberInRange(7000, 12000);
+        animDuration = CGeneral::GetRandomNumberInRange(INTERIOR_DESK_TYPE_MIN_TIME, INTERIOR_DESK_TYPE_MAX_TIME);
     }
-    else if (randNum > 10)
+    else if (randNum > INTERIOR_DESK_IDLE_ROLL)
     {
         animId = ANIM_INT_OFFICE_DESK_IDLELOOP;
-        animDuration = CGeneral::GetRandomNumberInRange(2000, 5000);
+        animDuration = CGeneral::GetRandomNumberInRange(INTERIOR_DESK_SHORT_LOOP_MIN_TIME,
+                                                        INTERIOR_DESK_SHORT_LOOP_MAX_TIME);
     }
     else
     {
         animId = ANIM_INT_OFFICE_DESK_BOREDLOOP;
-        animDuration = CGeneral::GetRandomNumberInRange(2000, 5000);
+        animDuration = CGeneral::GetRandomNumberInRange(INTERIOR_DESK_SHORT_LOOP_MIN_TIME,
+                                                        INTERIOR_DESK_SHORT_LOOP_MAX_TIME);
     }
 
     m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_INT_OFFICE_PED, (AnimationId)animId,
@@ -1111,11 +1119,11 @@ void CTaskInteriorSitAtDesk::StartRandomOneOffAnim(CPed *pPed)
 
     int32 randNum = CGeneral::GetRandomNumberInRange(0, 100);
     int32 animId;
-    if (randNum > 60)
+    if (randNum > INTERIOR_DESK_READ_ROLL)
         animId = ANIM_INT_OFFICE_DESK_READ;
-    else if (randNum > 35)
+    else if (randNum > INTERIOR_DESK_DRINK_ROLL)
         animId = ANIM_INT_OFFICE_DESK_DRINK;
-    else if (randNum > 10)
+    else if (randNum > INTERIOR_DESK_WATCH_ROLL)
         animId = ANIM_INT_OFFICE_DESK_WATCH;
     else
         animId = ANIM_INT_OFFICE_DESK_CRASH;
