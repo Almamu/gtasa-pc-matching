@@ -10,7 +10,6 @@
 #include "../../src/plcore/bacolor.h"
 #include "../../src/plcore/baimmedi.h"
 #include "../../src/texdb/batexdb.h"
-#include "../../../../glue/rwmbr_stencil.h"
 
 // OpenGL constants the emulation takes (not in stubbedgl.h yet)
 #define GL_ALPHA_TEST 0x0BC0
