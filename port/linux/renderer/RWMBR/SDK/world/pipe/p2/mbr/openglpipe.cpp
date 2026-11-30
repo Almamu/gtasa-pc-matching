@@ -194,6 +194,104 @@ RwBool _rxOpenGLReinstance(void *object, const RpMeshHeader *meshHeader, RxOpenG
     return TRUE;
 }
 
+// PC: one mesh as D3D9's render callbacks draw it (#4602): D3D9pipe.c's _rxD3D9DefaultRenderCallback with
+// d3dDefaultCallback, or PC's custom pipelines' D3D9RenderPreLit/D3D9RenderNotLit (src/Game/Pipes/MBR) without:
+//  - vertex alpha (blending) from the mesh's vertex alpha or the material's alpha, but off for an unlit mesh that
+//    isn't prelit in the default callback, which draws it black with only its texture's alpha (TFACTOR 0xFF000000);
+//  - lit: the material as RwD3D9SetSurfaceProperties sets it (opengllights.cpp), whose diffuse alpha is the mesh's;
+//  - unlit and prelit: the vertex colours, times the material's colour (TFACTOR) under rxGEOMETRY_MODULATE with a
+//    colour that isn't white, in the default callback only.
+// Android's took only the material's alpha (emu_EnableAlphaModulate) and skipped a mesh whose material alpha was 0,
+// which D3D9 draws (lit or under TFACTOR, its alpha test takes it away)
+void _rxOpenGLRenderMeshPC(RxOpenGLMeshInstanceData *instanceData, const RwUInt32 flags, const RwBool d3dDefaultCallback)
+{
+    const RwRGBA *matColor;
+
+    RwBool vertexAlphaEnabled;
+
+    if (NULL == instanceData->material)
+    {
+        return;
+    }
+
+    matColor = RpMaterialGetColor(instanceData->material);
+
+    if (d3dDefaultCallback && !_rwOpenGLLightingEnabled && 0 == (flags & rxGEOMETRY_PRELIT))
+    {
+        vertexAlphaEnabled = FALSE;
+    }
+    else
+    {
+        vertexAlphaEnabled = instanceData->vertexAlpha || (0xFF != matColor->alpha);
+    }
+
+    _rwOpenGLSetRenderState(rwRENDERSTATEVERTEXALPHAENABLE, (void *)vertexAlphaEnabled);
+
+    emu_PCSetMaterialColor(NULL);
+
+    if (FALSE != _rwOpenGLLightingEnabled)
+    {
+        _rwOpenGLLightsSetMaterialProperties(instanceData->material, flags);
+    }
+    else
+    {
+        if (_rwOpenGLColorMaterialEnabled)
+        {
+            emu_glDisable(GL_COLOR_MATERIAL);
+            _rwOpenGLColorMaterialEnabled = FALSE;
+        }
+
+        if (0 == (flags & rxGEOMETRY_PRELIT))
+        {
+            emu_glColor4fv(_rwOpenGLOpaqueBlack);
+        }
+        else if (d3dDefaultCallback && (flags & rxGEOMETRY_MODULATE) && 0xFFFFFFFF != *(const RwUInt32 *)matColor)
+        {
+            const float color[4] = {matColor->red / 255.0f, matColor->green / 255.0f, matColor->blue / 255.0f,
+                                    matColor->alpha / 255.0f};
+
+            emu_PCSetMaterialColor(color);
+        }
+    }
+
+    // RenderWare's spelling, rx and rp names mixed: this unit's DWARF lists RpGeometryFlag only after this test (which
+    // half was rp's is unconfirmed)
+    if (flags & (rxGEOMETRY_TEXTURED | rpGEOMETRYTEXTURED2))
+    {
+        RwTexture *matTexture;
+
+        matTexture = instanceData->material->texture;
+        if (NULL != matTexture)
+        {
+            RwRaster *matRaster;
+
+            matRaster = RwTextureGetRaster(matTexture);
+
+            if (matRaster->privateFlags & rwRASTERSKIPRENDER)
+            {
+                emu_PCSetMaterialColor(NULL);
+                return;
+            }
+
+            _rwOpenGLSetRenderStateNoExtras(rwRENDERSTATETEXTURERASTER, (void *)matRaster);
+
+            _rwOpenGLSetRenderState(rwRENDERSTATETEXTUREFILTER, (void *)RwTextureGetFilterMode(matTexture));
+        }
+        else
+        {
+            _rwOpenGLSetRenderState(rwRENDERSTATETEXTURERASTER, (void *)NULL);
+        }
+    }
+    else
+    {
+        _rwOpenGLSetRenderState(rwRENDERSTATETEXTURERASTER, (void *)NULL);
+    }
+
+    instanceData->DrawStored();
+
+    emu_PCSetMaterialColor(NULL);
+}
+
 void _rxOpenGLDefaultAllInOneRenderCB(RwResEntry *repEntry, void *object, const RwUInt8 type, const RwUInt32 flags)
 {
     RxOpenGLResEntryHeader *resEntryHeader;
@@ -209,99 +307,10 @@ void _rxOpenGLDefaultAllInOneRenderCB(RwResEntry *repEntry, void *object, const 
     numMeshes = resEntryHeader->numMeshes;
     while (numMeshes--)
     {
-        const RwRGBA *matColor;
-
-        RwBool vertexAlphaEnabled;
-
-        if (NULL == instanceData->material)
-        {
-            return;
-        }
-
-        matColor = RpMaterialGetColor(instanceData->material);
-
-        if (instanceData->vertexAlpha || (0xFF != matColor->alpha))
-        {
-            vertexAlphaEnabled = TRUE;
-
-            if (0 == matColor->alpha)
-            {
-                instanceData++;
-                continue;
-            }
-
-            emu_EnableAlphaModulate((RwReal)matColor->alpha / 255.0f);
-        }
-        else
-        {
-            vertexAlphaEnabled = FALSE;
-        }
-
-        _rwOpenGLSetRenderState(rwRENDERSTATEVERTEXALPHAENABLE, (void *)vertexAlphaEnabled);
-
-        if (FALSE != _rwOpenGLLightingEnabled)
-        {
-            _rwOpenGLLightsSetMaterialProperties(instanceData->material, flags);
-        }
-        else
-        {
-            if (_rwOpenGLColorMaterialEnabled)
-            {
-                emu_glDisable(GL_COLOR_MATERIAL);
-                _rwOpenGLColorMaterialEnabled = FALSE;
-            }
-
-            if (0 == (flags & rxGEOMETRY_PRELIT))
-            {
-                emu_glColor4fv(_rwOpenGLOpaqueBlack);
-            }
-        }
-
-        // RenderWare's spelling, rx and rp names mixed: this unit's DWARF lists RpGeometryFlag only after this test (which
-        // half was rp's is unconfirmed)
-        if (flags & (rxGEOMETRY_TEXTURED | rpGEOMETRYTEXTURED2))
-        {
-            RwTexture *matTexture;
-
-            matTexture = instanceData->material->texture;
-            if (NULL != matTexture)
-            {
-                int i;
-
-                RwRaster *matRaster;
-
-                matRaster = RwTextureGetRaster(matTexture);
-
-                if (matRaster->privateFlags & rwRASTERSKIPRENDER)
-                {
-                    if (vertexAlphaEnabled)
-                        emu_DisableAlphaModulate();
-                    instanceData++;
-                    continue;
-                }
-
-                _rwOpenGLSetRenderStateNoExtras(rwRENDERSTATETEXTURERASTER, (void *)matRaster);
-
-                _rwOpenGLSetRenderState(rwRENDERSTATETEXTUREFILTER, (void *)RwTextureGetFilterMode(matTexture));
-            }
-            else
-            {
-                _rwOpenGLSetRenderState(rwRENDERSTATETEXTURERASTER, (void *)NULL);
-            }
-        }
-        else
-        {
-            _rwOpenGLSetRenderState(rwRENDERSTATETEXTURERASTER, (void *)NULL);
-        }
-
-        instanceData->DrawStored();
+        // PC: D3D9pipe.c's mesh (above); Android's body took the material's alpha only
+        _rxOpenGLRenderMeshPC(instanceData, flags, TRUE);
 
         instanceData++;
-
-        if (vertexAlphaEnabled)
-        {
-            emu_DisableAlphaModulate();
-        }
     }
 }
 

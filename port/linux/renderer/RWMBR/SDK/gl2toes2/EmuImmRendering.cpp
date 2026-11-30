@@ -587,8 +587,19 @@ RQVertexAttributeFormat GLTypeToRQ(GLenum type)
     return VAF_Float;
 }
 
+// PC: which material term the vertex colour stands for under GL_COLOR_MATERIAL: GL_EMISSION (Android's only one) or
+// GL_AMBIENT (D3D9's D3DRS_AMBIENTMATERIALSOURCE D3DMCS_COLOR1, which RwD3D9SetSurfaceProperties sets for a prelit
+// mesh with a material colour); the shader reads it (ImplShader.cpp, SHADERFLAG_COLORMATERIALAMBIENT)
+static GLenum colorMaterialMode = GL_EMISSION;
+
 void emu_glColorMaterial(GLenum face, GLenum mode)
 {
+    colorMaterialMode = mode;
+}
+
+GLenum emu_GetColorMaterialMode()
+{
+    return colorMaterialMode;
 }
 
 void emu_ShutdownImm()

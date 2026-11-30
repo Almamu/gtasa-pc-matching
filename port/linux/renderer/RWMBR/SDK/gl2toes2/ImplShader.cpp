@@ -23,6 +23,9 @@ void RegisterShader(unsigned int flags);  // ImplShaderCache.cpp
 bool rwIsDepthWriteOn();  // driver/mbr/barstate.cpp
 int GetMobileEffectSetting();  // the game
 float GetAlphaModulate();  // EmuLighting.cpp
+float emu_GetAlphaTestRef();  // EmuLighting.cpp
+const float *emu_PCGetMaterialColor();  // EmuLighting.cpp
+GLenum emu_GetColorMaterialMode();  // EmuImmRendering.cpp
 EmuLight *GetLightByType(EmuLightType type, unsigned int index);  // EmuLighting.cpp
 void SetLightToTypeIndex(EmuLight *light, unsigned int toTypeIndex);  // EmuLighting.cpp
 RQVector &GetMaterialParameter(GLenum value);  // EmuLighting.cpp
@@ -91,14 +94,9 @@ void EmuShader::AssignShader(bool hasNormals)
         if (newRenderFlags & SHADERFLAG_ALPHATEST)
         {
             newRenderFlags &= ~SHADERFLAG_ALPHATEST;
-            float val = (newRenderFlags & SHADERFLAG_ALPHAMODULATE) ? GetAlphaModulate() : 1.0f;
-            if (newRenderFlags & SHADERFLAG_ENHANCEDDETAIL)
-                val *= 0.8f;
-            else if (newRenderFlags & SHADERFLAG_CAMERANORMALS)
-                val *= 0.5f;
-            else
-                val *= 0.2f;
-            EMU_QUEUE2(rqSetAlphaTest, unsigned int, RDF_Greater, float, val)
+            // PC: D3D9's reference (the shader's AlphaTestRef), not Android's fixed thresholds
+            float val = emu_GetAlphaTestRef();
+            EMU_QUEUE2(rqSetAlphaTest, unsigned int, RDF_GEqual, float, val)
         }
         else
         {
@@ -146,11 +144,7 @@ void EmuShader::EvaluateRenderFlags()
     if ((curShaderStateFlags & (SHADERFLAG_ALPHATEST | SHADERFLAG_CAMERANORMALS)) == SHADERFLAG_CAMERANORMALS)
         curShaderStateFlags &= ~SHADERFLAG_CAMERANORMALS;
 
-    if (!rwIsDepthWriteOn() || (emu_IsAltRenderTarget() && !emu_IsAltDrawing()))
-    {
-        if ((curShaderStateFlags & (SHADERFLAG_ALPHATEST | SHADERFLAG_CAMERANORMALS)) == SHADERFLAG_ALPHATEST)
-            curShaderStateFlags &= ~SHADERFLAG_ALPHATEST;
-    }
+    // PC: D3D9 tests the alpha whatever the depth writes (Android's skipped the test with them off)
 
     if ((curShaderStateFlags & (SHADERFLAG_BACKLIGHT | SHADERFLAG_DIRLIGHT1)) == SHADERFLAG_BACKLIGHT)
         curShaderStateFlags &= ~SHADERFLAG_BACKLIGHT;
@@ -170,11 +164,17 @@ void EmuShader::EvaluateRenderFlags()
     {
         curShaderStateFlags |= SHADERFLAG_COLORMATERIAL;
         curShaderStateFlags &= ~SHADERFLAG_VERTEXCOLOR;
+        // PC: the vertex colour as the ambient (D3DMCS_COLOR1 for D3DRS_AMBIENTMATERIALSOURCE, glColorMaterial's
+        // GL_AMBIENT) or the emissive term
+        if (emu_GetColorMaterialMode() == GL_AMBIENT)
+            curShaderStateFlags |= SHADERFLAG_COLORMATERIALAMBIENT;
+        else
+            curShaderStateFlags &= ~SHADERFLAG_COLORMATERIALAMBIENT;
     }
     else
     {
         curShaderStateFlags |= SHADERFLAG_VERTEXCOLOR;
-        curShaderStateFlags &= ~SHADERFLAG_COLORMATERIAL;
+        curShaderStateFlags &= ~(SHADERFLAG_COLORMATERIAL | SHADERFLAG_COLORMATERIALAMBIENT);
     }
 
     if (curShaderStateFlags & SHADERFLAG_RENDERSPHERE)
@@ -198,29 +198,14 @@ void EmuShader::ReevaluateLightingFlags(bool hasNormals)
             }
         }
 
-        if (numByType[ELT_DIRECTIONAL] > 0)
-        {
-            curShaderStateFlags |= SHADERFLAG_DIRLIGHT1;
-            GetLightByType(ELT_DIRECTIONAL, 0)->SetDirty(true);
-        }
-        else
-            curShaderStateFlags &= ~SHADERFLAG_DIRLIGHT1;
-
-        if (numByType[ELT_DIRECTIONAL] > 1)
-        {
-            curShaderStateFlags |= SHADERFLAG_DIRLIGHT2;
-            GetLightByType(ELT_DIRECTIONAL, 1)->SetDirty(true);
-        }
-        else
-            curShaderStateFlags &= ~SHADERFLAG_DIRLIGHT2;
-
-        if (numByType[ELT_DIRECTIONAL] > 2 && GetMobileEffectSetting() > 0)
-        {
-            curShaderStateFlags |= SHADERFLAG_DIRLIGHT3;
-            GetLightByType(ELT_DIRECTIONAL, 2)->SetDirty(true);
-        }
-        else
-            curShaderStateFlags &= ~SHADERFLAG_DIRLIGHT3;
+        // PC: every directional light that's on, up to the count's 7 (Android's three, the third only above mobile
+        // effect setting 0, which the port's glue answers 0)
+        unsigned int numDirectional = numByType[ELT_DIRECTIONAL];
+        if (numDirectional > SHADERFLAG_DIRLIGHTMAX)
+            numDirectional = SHADERFLAG_DIRLIGHTMAX;
+        for (unsigned int i = 0; i < numDirectional; i++)
+            GetLightByType(ELT_DIRECTIONAL, i)->SetDirty(true);
+        curShaderStateFlags = (curShaderStateFlags & ~SHADERFLAG_DIRLIGHTS) | (numDirectional << SHADERFLAG_DIRLIGHTSHIFT);
     }
     else
         curShaderStateFlags &= ~SHADERFLAG_DIRLIGHTS;
@@ -315,6 +300,15 @@ void EmuShader::Select(bool isNewSelection)
         shader->SetVectorConstant(SCV_AlphaModulate, &val, 1);
     }
 
+    // PC: D3D9's TFACTOR on an unlit mesh, and the alpha test's reference
+    if (programFlags & SHADERFLAG_PCMATERIALCOLOR)
+        shader->SetVectorConstant(SCV_PCMaterialColor, emu_PCGetMaterialColor(), 4);
+    if (programFlags & SHADERFLAG_ALPHATEST)
+    {
+        float ref = emu_GetAlphaTestRef();
+        shader->SetVectorConstant(SCV_AlphaTestRef, &ref, 1);
+    }
+
     if (programFlags & SHADERFLAG_DETAILTEXTURE)
         shader->SetVectorConstant(SCV_DetailTilingFactor, &detailTilingFactor, 1);
 
@@ -365,73 +359,41 @@ void EmuShader::Select(bool isNewSelection)
             GetAmbientLightDirty() = false;
         }
 
-        if (programFlags & SHADERFLAG_DIRLIGHT1)
+        // PC: the directional lights of SHADERFLAG_DIRLIGHTCOUNT (Android's DIRLIGHT1 to 3, and the first's back light)
+        static const RQShaderVectorConstantID lightColors[SHADERFLAG_DIRLIGHTMAX] = {
+            SCV_DirLightDiffuseColor,  SCV_DirLight2DiffuseColor, SCV_DirLight3DiffuseColor, SCV_DirLight4DiffuseColor,
+            SCV_DirLight5DiffuseColor, SCV_DirLight6DiffuseColor, SCV_DirLight7DiffuseColor};
+        static const RQShaderVectorConstantID lightDirections[SHADERFLAG_DIRLIGHTMAX] = {
+            SCV_DirLightDirection,  SCV_DirLight2Direction, SCV_DirLight3Direction, SCV_DirLight4Direction,
+            SCV_DirLight5Direction, SCV_DirLight6Direction, SCV_DirLight7Direction};
+        for (unsigned int i = 0; i < SHADERFLAG_DIRLIGHTCOUNT(programFlags); i++)
         {
-            EmuLight *light = GetLightByType(ELT_DIRECTIONAL, 0);
+            EmuLight *light = GetLightByType(ELT_DIRECTIONAL, i);
             if (isNewSelection || (light && light->IsDirty()))
             {
                 if (light)
                 {
-                    RQVector backLight = light->position * -0.2f;
-                    shader->SetVectorConstant(SCV_DirLightDiffuseColor, light->diffuseIntensity.arr, 3);
-                    shader->SetVectorConstant(SCV_DirLightDirection, light->position.arr, 3);
-                    shader->SetVectorConstant(SCV_DirBackLightDirection, backLight.arr, 3);
+                    shader->SetVectorConstant(lightColors[i], light->diffuseIntensity.arr, 3);
+                    shader->SetVectorConstant(lightDirections[i], light->position.arr, 3);
                     light->SetDirty(false);
                 }
                 else
                 {
-                    shader->SetVectorConstant(SCV_DirLightDiffuseColor, zero.arr, 3);
-                    shader->SetVectorConstant(SCV_DirLightDirection, one.arr, 3);
-                    shader->SetVectorConstant(SCV_DirBackLightDirection, one.arr, 3);
-                }
-            }
-        }
-
-        if (programFlags & SHADERFLAG_DIRLIGHT2)
-        {
-            EmuLight *light = GetLightByType(ELT_DIRECTIONAL, 1);
-            if (isNewSelection || (light && light->IsDirty()))
-            {
-                if (light)
-                {
-                    shader->SetVectorConstant(SCV_DirLight2DiffuseColor, light->diffuseIntensity.arr, 3);
-                    shader->SetVectorConstant(SCV_DirLight2Direction, light->position.arr, 3);
-                    light->SetDirty(false);
-                }
-                else
-                {
-                    shader->SetVectorConstant(SCV_DirLight2DiffuseColor, zero.arr, 3);
-                    shader->SetVectorConstant(SCV_DirLight2Direction, one.arr, 3);
-                }
-            }
-        }
-
-        if (programFlags & SHADERFLAG_DIRLIGHT3)
-        {
-            EmuLight *light = GetLightByType(ELT_DIRECTIONAL, 2);
-            if (isNewSelection || (light && light->IsDirty()))
-            {
-                if (light)
-                {
-                    shader->SetVectorConstant(SCV_DirLight3DiffuseColor, light->diffuseIntensity.arr, 3);
-                    shader->SetVectorConstant(SCV_DirLight3Direction, light->position.arr, 3);
-                    light->SetDirty(false);
-                }
-                else
-                {
-                    shader->SetVectorConstant(SCV_DirLight3DiffuseColor, zero.arr, 3);
-                    shader->SetVectorConstant(SCV_DirLight3Direction, one.arr, 3);
+                    shader->SetVectorConstant(lightColors[i], zero.arr, 3);
+                    shader->SetVectorConstant(lightDirections[i], one.arr, 3);
                 }
             }
         }
 
         if (isNewSelection || GetMaterialDirty())
         {
-            if (!(programFlags & SHADERFLAG_COLORMATERIAL))
+            // PC: the material's emissive unless the vertex colour stands for it (with the vertex colour as the ambient,
+            // D3D9's emissive is the material's)
+            if ((programFlags & (SHADERFLAG_COLORMATERIAL | SHADERFLAG_COLORMATERIALAMBIENT)) != SHADERFLAG_COLORMATERIAL)
                 shader->SetVectorConstant(SCV_MaterialEmissive, GetMaterialParameter(GL_EMISSION).arr, 4);
             shader->SetVectorConstant(SCV_MaterialAmbient, GetMaterialParameter(GL_AMBIENT).arr, 4);
-            if (programFlags & SHADERFLAG_DIRLIGHTS)
-                shader->SetVectorConstant(SCV_MaterialDiffuse, GetMaterialParameter(GL_DIFFUSE).arr, 4);
+            // PC: always, for its alpha (D3D9's lit alpha is the material's diffuse alpha)
+            shader->SetVectorConstant(SCV_MaterialDiffuse, GetMaterialParameter(GL_DIFFUSE).arr, 4);
             SetMaterialDirty(false);
         }
     }

@@ -88,7 +88,8 @@ void emu_glLightModelfv(GLenum pname, const GLfloat *params)
 {
     if (pname == GL_LIGHT_MODEL_AMBIENT)
     {
-        if (AmbientLightColor.Set(params[0] * 1.5f, params[1] * 1.5f, params[2] * 1.5f, params[3] * 1.5f))
+        // PC: D3DRS_AMBIENT as it is (Android brightened it ×1.5: docs/linux-port.md's Android differences, item 2)
+        if (AmbientLightColor.Set(params[0], params[1], params[2], params[3]))
             AmbientLightDirty = true;
     }
 }
@@ -281,6 +282,42 @@ void emu_LightingSetBackLight(GLboolean with)
         curShaderStateFlags |= SHADERFLAG_BACKLIGHT;
     else
         curShaderStateFlags &= ~SHADERFLAG_BACKLIGHT;
+}
+
+// PC: D3D9's alpha test (driver/mbr/barstate.cpp): a pixel passes when its alpha is at least this, the reference of
+// rwRENDERSTATEALPHATESTFUNCTIONREF in 0-1, half a step above it for rwALPHATESTFUNCTIONGREATER (D3DCMP_GREATER) and
+// half a step below for rwALPHATESTFUNCTIONGREATEREQUAL
+float alphaTestRef = 0.5f / 255.0f;
+
+void emu_SetAlphaTestRef(float ref)
+{
+    alphaTestRef = ref;
+}
+
+float emu_GetAlphaTestRef()
+{
+    return alphaTestRef;
+}
+
+// PC: D3D9pipe.c's D3DRS_TEXTUREFACTOR, the material's colour that modulates an unlit mesh (rxGEOMETRY_MODULATE with
+// a colour that isn't white), as SHADERFLAG_PCMATERIALCOLOR
+float pcMaterialColor[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+
+void emu_PCSetMaterialColor(const float *color)
+{
+    if (color)
+    {
+        for (int i = 0; i < 4; i++)
+            pcMaterialColor[i] = color[i];
+        curShaderStateFlags |= SHADERFLAG_PCMATERIALCOLOR;
+    }
+    else
+        curShaderStateFlags &= ~SHADERFLAG_PCMATERIALCOLOR;
+}
+
+const float *emu_PCGetMaterialColor()
+{
+    return pcMaterialColor;
 }
 
 int alphaStack = 0;

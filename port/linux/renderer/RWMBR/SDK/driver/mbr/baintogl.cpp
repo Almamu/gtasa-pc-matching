@@ -889,6 +889,20 @@ RwBool _rwOpenGLRasterCreate(void *inOut, void *ras, RwInt32 flags)
     rasExt->tex = NULL;
     rasExt->dxtFormat = 0;
     rasExt->cube = 0;
+    // PC: D3D9's raster alpha (_rwD3D9PixelFormatInfo's, from the format a raster is created with: 8888, 1555 and 4444
+    // have alpha), which turns on blending when the raster is the texture (barstate.cpp's _rwGLHandleBlend); a TXD's
+    // texture takes the TXD's (texcreate.cpp). Android's never set it
+    switch (format & rwRASTERFORMATPIXELFORMATMASK)
+    {
+    case rwRASTERFORMAT8888:
+    case rwRASTERFORMAT1555:
+    case rwRASTERFORMAT4444:
+        rasExt->alpha = 1;
+        break;
+    default:
+        rasExt->alpha = 0;
+        break;
+    }
     rasExt->addressModeU = rwTEXTUREADDRESSNATEXTUREADDRESS;
     rasExt->addressModeV = rwTEXTUREADDRESSNATEXTUREADDRESS;
     rasExt->filterMode = rwFILTERNAFILTERMODE;

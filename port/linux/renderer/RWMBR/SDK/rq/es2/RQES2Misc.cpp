@@ -80,7 +80,8 @@ void RQ_Command_rqInit(char *&qData)
 
     GLint maxUniforms = 128;
     glGetIntegerv(GL_MAX_VERTEX_UNIFORM_VECTORS, &maxUniforms);
-    RQMaxBones = (maxUniforms - 32) / 3;
+    // PC: 48 vectors kept for the rest (Android's 32): the shaders have up to 7 directional lights (#4602)
+    RQMaxBones = (maxUniforms - 48) / 3;
     if (RQMaxBones > 128)
         RQMaxBones = 128;
 

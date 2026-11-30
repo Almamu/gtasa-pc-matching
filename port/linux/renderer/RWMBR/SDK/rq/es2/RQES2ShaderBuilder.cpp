@@ -30,8 +30,6 @@ static ShaderCreator vertexSrc;
 
 void BuildPixelSource(unsigned int flags)
 {
-    const bool isTegra2 = OS_SystemChip() == OSDC_Tegra3;
-
     PXL("precision mediump float;");
     if (flags & SHADERFLAG_TEXTURE)
     {
@@ -74,10 +72,16 @@ void BuildPixelSource(unsigned int flags)
     // branch below keeps its successor order and the literal pool its entries' order the other way round.
     if ((flags & SHADERFLAG_VERTEXCOLOR) || (flags & SHADERFLAG_LIGHTING))
         PXL("varying lowp vec4 Out_Color;");
-    if ((flags & SHADERFLAG_DIRLIGHT1) && (flags & (SHADERFLAG_ENVMAP | SHADERFLAG_SKIN | SHADERFLAG_REFLECTION)))
-        PXL("varying lowp vec3 Out_Spec;");
+    // PC: no Out_Spec, Android's mobile specular on env-mapped and skinned meshes (docs/linux-port.md's Android
+    // differences, item 3): PC's D3D9 matfx and skin pipelines leave D3DRS_SPECULARENABLE off
     if (flags & SHADERFLAG_ALPHAMODULATE)
         PXL("uniform lowp float AlphaModulate;");
+    // PC: D3D9's TFACTOR, the material's colour on an unlit mesh (SHADERFLAG_PCMATERIALCOLOR), and the alpha test's
+    // reference (D3DRS_ALPHAREF and D3DRS_ALPHAFUNC as a threshold, driver/mbr/barstate.cpp)
+    if (flags & SHADERFLAG_PCMATERIALCOLOR)
+        PXL("uniform lowp vec4 PCMaterialColor;");
+    if (flags & SHADERFLAG_ALPHATEST)
+        PXL("uniform mediump float AlphaTestRef;");
     if (flags & SHADERFLAG_WATER)
     {
         PXL("varying mediump vec2 Out_WaterDetail;");
@@ -133,6 +137,10 @@ void BuildPixelSource(unsigned int flags)
         if (flags & SHADERFLAG_ENVMAP)
             PXL("fcolor.xyz += texture2D(EnvMap, Out_Tex1).xyz * EnvMapCoefficient;");
     }
+    // PC: D3D9pipe.c's unlit path modulates by D3DTA_TFACTOR after the texture and the diffuse colour (stage 0 without
+    // a texture, stage 1 with one)
+    if (flags & SHADERFLAG_PCMATERIALCOLOR)
+        PXL("fcolor *= PCMaterialColor;");
     if (flags & SHADERFLAG_REFLECTION)
     {
         PXL("vec2 ReflPos = normalize(Out_Refl.xy) * (Out_Refl.z * 0.5 + 0.5);");
@@ -154,9 +162,6 @@ void BuildPixelSource(unsigned int flags)
     }
     if (flags & SHADERFLAG_PCSPECULAR)
         PXL("fcolor.xyz += Out_PCSpec;");
-    if (!RQHasCap(RQC_LowMemory) && (flags & SHADERFLAG_DIRLIGHT1) &&
-        (flags & (SHADERFLAG_ENVMAP | SHADERFLAG_SKIN | SHADERFLAG_REFLECTION)))
-        PXL("fcolor.xyz += Out_Spec;");
     if (!RQHasCap(RQC_LowMemory) && (flags & SHADERFLAG_FOG))
         PXL("fcolor.xyz = mix(fcolor.xyz, FogColor, Out_FogAmt);");
     if (flags & SHADERFLAG_GAMMA)
@@ -166,30 +171,9 @@ void BuildPixelSource(unsigned int flags)
     if (flags & SHADERFLAG_ALPHATEST)
     {
         PXL("/*ATBEGIN*/");
-        if (isTegra2 && (flags & SHADERFLAG_TEXTURE))
-        {
-            if (flags & SHADERFLAG_ENHANCEDDETAIL)
-                PXL("if (diffuseColor.a < 0.8) { discard; }")
-            else if (flags & SHADERFLAG_CAMERANORMALS)
-            {
-                PXL("gl_FragColor.a = Out_Color.a;");
-                PXL("if (diffuseColor.a < 0.5) { discard; }");
-            }
-            else
-                PXL("if (diffuseColor.a < 0.2) { discard; }")
-        }
-        else
-        {
-            if (flags & SHADERFLAG_ENHANCEDDETAIL)
-                PXL("if (gl_FragColor.a < 0.8) { discard; }")
-            else if (flags & SHADERFLAG_CAMERANORMALS)
-            {
-                PXL("if (gl_FragColor.a < 0.5) { discard; }");
-                PXL("gl_FragColor.a = Out_Color.a;");
-            }
-            else
-                PXL("if (gl_FragColor.a < 0.2) { discard; }")
-        }
+        // PC: D3D9's alpha test, at the reference and function RenderWare's states set (AlphaTestRef, ImplShader.cpp),
+        // not Android's fixed 0.2, 0.5 or 0.8 (docs/linux-port.md's Android differences, item 5)
+        PXL("if (gl_FragColor.a < AlphaTestRef) { discard; }");
         PXL("/*ATEND*/");
     }
     if (flags & SHADERFLAG_ALPHAMODULATE)
@@ -197,8 +181,16 @@ void BuildPixelSource(unsigned int flags)
     PXL("}");
 }
 
-// defined in Code/win/osw.cpp
-int GetMobileEffectSetting();
+// PC: the uniform names of directional light i (0 is Android's DirLight..., 1 and up DirLight2... and on)
+static const char *DirLightName(unsigned int i, const char *what)
+{
+    static char name[32];
+    if (i == 0)
+        snprintf(name, sizeof(name), "DirLight%s", what);
+    else
+        snprintf(name, sizeof(name), "DirLight%u%s", i + 1, what);
+    return name;
+}
 
 void BuildVertexSource(unsigned int flags)
 {
@@ -213,22 +205,12 @@ void BuildVertexSource(unsigned int flags)
         VTX("uniform lowp vec4 MaterialEmissive;");
         VTX("uniform lowp vec4 MaterialAmbient;");
         VTX("uniform lowp vec4 MaterialDiffuse;");
-        if (flags & SHADERFLAG_DIRLIGHT1)
+        // PC: as many directional lights as are on (SHADERFLAG_DIRLIGHTCOUNT), with no back light (Android's at its
+        // mobile effect setting 3: docs/linux-port.md's Android differences, item 4)
+        for (unsigned int i = 0; i < SHADERFLAG_DIRLIGHTCOUNT(flags); i++)
         {
-            VTX("uniform lowp vec3 DirLightDiffuseColor;");
-            VTX("uniform vec3 DirLightDirection;");
-            if (GetMobileEffectSetting() == 3 && (flags & (SHADERFLAG_SKIN | SHADERFLAG_BACKLIGHT)))
-                VTX("uniform vec3 DirBackLightDirection;");
-        }
-        if (flags & SHADERFLAG_DIRLIGHT2)
-        {
-            VTX("uniform lowp vec3 DirLight2DiffuseColor;");
-            VTX("uniform vec3 DirLight2Direction;");
-        }
-        if (flags & SHADERFLAG_DIRLIGHT3)
-        {
-            VTX("uniform lowp vec3 DirLight3DiffuseColor;");
-            VTX("uniform vec3 DirLight3Direction;");
+            VTX("uniform lowp vec3 %s;", DirLightName(i, "DiffuseColor"));
+            VTX("uniform vec3 %s;", DirLightName(i, "Direction"));
         }
     }
     VTX("attribute vec3 Position;");
@@ -282,8 +264,6 @@ void BuildVertexSource(unsigned int flags)
     // two tests as in BuildPixelSource: the original's line 509 test reuses this one's `flags & SHADERFLAG_VERTEXCOLOR`
     if ((flags & SHADERFLAG_VERTEXCOLOR) || (flags & SHADERFLAG_LIGHTING))
         VTX("varying lowp vec4 Out_Color;");
-    if ((flags & SHADERFLAG_DIRLIGHT1) && (flags & (SHADERFLAG_ENVMAP | SHADERFLAG_SKIN | SHADERFLAG_REFLECTION)))
-        VTX("varying lowp vec3 Out_Spec;");
     // PC: PC's custom pipelines' (gl2toes2/ImplPCPipes.cpp): the env map's texture transform as three rows (u, v and
     // the projection's divisor) and the specular light (its direction to the light, the material's specular times
     // the light's, and the light's ambient, diffuse and the material's power)
@@ -385,8 +365,10 @@ void BuildVertexSource(unsigned int flags)
         }
 
         if (!RQHasCap(RQC_LowMemory) && (flags & SHADERFLAG_FOG))
-            VTX("Out_FogAmt = clamp((length(WorldPos.xyz - CameraPosition.xyz) - FogDistances.x) * FogDistances.z, 0.0, "
-                "0.90);");
+            // PC: D3D9's linear table fog over the depth (D3DRS_FOGTABLEMODE with W-based fog, the eye-space z that
+            // gl_Position.w is), from the camera's fog plane to its far plane, to full fog (Android's was the distance
+            // from the camera, clamped to 0.90: docs/linux-port.md's Android differences, item 7)
+            VTX("Out_FogAmt = clamp((gl_Position.w - FogDistances.x) * FogDistances.z, 0.0, 1.0);");
 
         if (flags & SHADERFLAG_TEXTURE)
         {
@@ -425,75 +407,40 @@ void BuildVertexSource(unsigned int flags)
         else
             strcpy(colorSource, "GlobalColor");
 
+        // PC: D3D9's fixed-function lighting (the D3DMATERIAL9 that RwD3D9SetSurfaceProperties sets, D3D9lights.c's
+        // lights): the emissive and ambient terms, each the material's or the vertex colour (D3DRS_COLORVERTEX with
+        // D3DMCS_COLOR1: COLORMATERIAL, as ambient with COLORMATERIALAMBIENT), the ambient times D3DRS_AMBIENT
+        // (AmbientLightColor), each light's diffuse times the material's, saturated, and the material's diffuse alpha
+        // (D3DRS_DIFFUSEMATERIALSOURCE is D3DMCS_MATERIAL). Android's added the vertex colour ×1.5, multiplied the
+        // ambient by the material's diffuse and kept the vertex alpha (docs/linux-port.md's Android differences, item 2)
         if (flags & SHADERFLAG_LIGHTING)
         {
-            VTX("vec3 Out_LightingColor;");
-            if (flags & SHADERFLAG_COLORMATERIAL)
+            const bool colorAmbient = (flags & SHADERFLAG_COLORMATERIAL) && (flags & SHADERFLAG_COLORMATERIALAMBIENT);
+            const bool colorEmissive = (flags & SHADERFLAG_COLORMATERIAL) && !(flags & SHADERFLAG_COLORMATERIALAMBIENT);
+            VTX("vec3 matAmbient = %s%s;", colorAmbient ? colorSource : "MaterialAmbient", ".xyz");
+            VTX("vec3 Out_LightingColor = %s%s + AmbientLightColor * matAmbient;",
+                colorEmissive ? colorSource : "MaterialEmissive", ".xyz");
+            if (SHADERFLAG_DIRLIGHTCOUNT(flags))
             {
-                if (flags & SHADERFLAG_CAMERANORMALS)
-                    VTX("Out_LightingColor = AmbientLightColor * MaterialAmbient.xyz * 1.5;")
-                else
-                    VTX("Out_LightingColor = AmbientLightColor * MaterialAmbient.xyz + %s.xyz;", colorSource)
-            }
-            else
-                VTX("Out_LightingColor = AmbientLightColor * MaterialAmbient.xyz + MaterialEmissive.xyz;")
-            if (flags & SHADERFLAG_DIRLIGHTS)
-            {
-                if (flags & SHADERFLAG_DIRLIGHT1)
+                VTX("vec3 lightDiffuse = vec3(0.0);");
+                for (unsigned int i = 0; i < SHADERFLAG_DIRLIGHTCOUNT(flags); i++)
                 {
-                    if (GetMobileEffectSetting() == 3 && (flags & (SHADERFLAG_SKIN | SHADERFLAG_BACKLIGHT)))
-                        VTX("Out_LightingColor += (max(dot(DirLightDirection, WorldNormal), 0.0) + "
-                            "max(dot(DirBackLightDirection, WorldNormal), 0.0)) * DirLightDiffuseColor;")
-                    else
-                        VTX("Out_LightingColor += max(dot(DirLightDirection, WorldNormal), 0.0) * DirLightDiffuseColor;")
+                    char direction[32];
+                    strcpy(direction, DirLightName(i, "Direction"));
+                    VTX("lightDiffuse += max(dot(%s, WorldNormal), 0.0) * %s;", direction,
+                        DirLightName(i, "DiffuseColor"));
                 }
-                if (flags & SHADERFLAG_DIRLIGHT2)
-                    VTX("Out_LightingColor += max(dot(DirLight2Direction, WorldNormal), 0.0) * DirLight2DiffuseColor;");
-                if (flags & SHADERFLAG_DIRLIGHT3)
-                    VTX("Out_LightingColor += max(dot(DirLight3Direction, WorldNormal), 0.0) * DirLight3DiffuseColor;");
+                VTX("Out_LightingColor += lightDiffuse * MaterialDiffuse.xyz;");
             }
             // PC: the specular light's own ambient and diffuse (PC's car pipeline enables it as light 1, a D3DLIGHT9
             // with all three colours)
             if (flags & SHADERFLAG_PCSPECULAR)
-                VTX("Out_LightingColor += PCSpecLight.x * MaterialAmbient.xyz + max(dot(PCSpecDirection, WorldNormal), "
-                    "0.0) * PCSpecLight.y;");
+                VTX("Out_LightingColor += PCSpecLight.x * matAmbient + max(dot(PCSpecDirection, WorldNormal), 0.0) * "
+                    "PCSpecLight.y * MaterialDiffuse.xyz;");
+            VTX("Out_Color = vec4(clamp(Out_LightingColor, 0.0, 1.0), MaterialDiffuse.w);");
         }
-
-        if ((flags & SHADERFLAG_VERTEXCOLOR) || (flags & SHADERFLAG_LIGHTING))
-        {
-            if (flags & SHADERFLAG_LIGHTING)
-            {
-                if (flags & SHADERFLAG_VERTEXCOLOR)
-                    VTX("Out_Color = vec4((Out_LightingColor.xyz + %s.xyz * 1.5) * MaterialDiffuse.xyz, "
-                        "(MaterialAmbient.w) * %s.w);",
-                        colorSource, colorSource)
-                else
-                    VTX("Out_Color = vec4(Out_LightingColor * MaterialDiffuse.xyz, MaterialAmbient.w * %s.w);",
-                        colorSource)
-                VTX("Out_Color = clamp(Out_Color, 0.0, 1.0);");
-            }
-            else
-                VTX("Out_Color = %s;", colorSource)
-        }
-
-        if (!RQHasCap(RQC_LowMemory) && (flags & SHADERFLAG_DIRLIGHT1))
-        {
-            if (flags & (SHADERFLAG_ENVMAP | SHADERFLAG_REFLECTION))
-            {
-                float specPow = RQHasCap(RQC_IsMali) ? 9.0f : 10.0f;
-                VTX("float specAmt = max(pow(dot(reflVector, DirLightDirection), %.1f), 0.0) * EnvMapCoefficient * 2.0;",
-                    specPow);
-                VTX("Out_Spec = specAmt * DirLightDiffuseColor;");
-            }
-            else if (flags & SHADERFLAG_SKIN)
-            {
-                VTX("vec3 reflVector = normalize(WorldPos.xyz - CameraPosition.xyz);");
-                VTX("reflVector = reflVector - 2.0 * dot(reflVector, WorldNormal) * WorldNormal;");
-                float specPow = RQHasCap(RQC_IsMali) ? 5.0f : 4.0f;
-                VTX("float specAmt = max(pow(dot(reflVector, DirLightDirection), %.1f), 0.0) * 0.125;", specPow);
-                VTX("Out_Spec = specAmt * DirLightDiffuseColor;");
-            }
-        }
+        else if (flags & SHADERFLAG_VERTEXCOLOR)
+            VTX("Out_Color = %s;", colorSource)
 
         if (flags & SHADERFLAG_WATER)
         {

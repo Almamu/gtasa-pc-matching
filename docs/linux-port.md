@@ -268,12 +268,38 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   mirrored scene) takes the same turn as the shadow camera, but no mirror was in view in the checked frames. Peds'
   real-time shadows need the effects quality at high (the player) or very high (every ped), as on PC; at low and
   medium PC draws the `shad_ped` blob instead (not checked here).
-- **Left to the pipelines' siblings**: the shaders' at most three directional lights (the third behind the mobile
-  effect setting) and their lit colour ×1.5 (#4453; the lights' own ×1.5 in `EmuLighting.cpp` is gone, `PC:`); PC's render callback modulates an unlit prelit mesh by a non-white
-  material colour (`D3D9pipe.c`'s TFACTOR), which RWMBR's doesn't, and the lit materials, light count and fog (#4602).
-  For matfx: the environment map's own frame (`envMapData->frame`, PC's texture matrix from the frame and the
-  camera), the dual pass's and bump map's PC forms, and the skin's specular (×0.125, shader item 3) are left (#4453,
-  #4615).
+- **D3D9's lighting, material colour, blending, alpha test and fog** (#4602, #4580, #4625, lx22), each place marked
+  `PC:`/`PC D3D9:`:
+  - the shaders light as D3D9's fixed function does with the `D3DMATERIAL9` that `RwD3D9SetSurfaceProperties` sets
+    (`opengllights.cpp`'s `_rwOpenGLLightsSetMaterialProperties` is its copy): emissive plus ambient (each the
+    material's or, prelit, the vertex colour: `D3DMCS_COLOR1` as emissive, or as ambient against `D3DRS_AMBIENT` of the
+    material colour under `rxGEOMETRY_MODULATE`, `SHADERFLAG_COLORMATERIALAMBIENT`), plus each directional light's
+    diffuse times the material's, saturated, with the material's diffuse alpha. Android's added the vertex colour ×1.5,
+    multiplied the ambient by the material's diffuse, kept the vertex alpha and brightened `GL_LIGHT_MODEL_AMBIENT`
+    ×1.5;
+  - up to 7 directional lights (`SHADERFLAG_DIRLIGHTS` is a count; PC's game has pDirect and six extras), where
+    Android's took three, the third behind its mobile effect setting; no back light, no mobile specular on env-mapped
+    or skinned meshes (×0.125 for skin); a light keeps D3D9's index (`D3D9LIGHTGETINDEX`), so the car pipeline's
+    specular light replaces RenderWare's light 1 for its mesh and leaves it off after, as `RwD3D9SetLight(1, ...)`
+    and `RwD3D9EnableLight(1, FALSE)` do;
+  - the default render callback's mesh is `D3D9pipe.c`'s (`openglpipe.cpp`'s `_rxOpenGLRenderMeshPC`, which PC's
+    custom pipelines use too, without the material colour): unlit and prelit, a non-white material colour modulates
+    the mesh (`D3DTA_TFACTOR`, `SHADERFLAG_PCMATERIALCOLOR`); unlit and not prelit, black with the texture's alpha and
+    vertex alpha off; a material alpha of 0 is drawn (Android's skipped it);
+  - blending from the raster's alpha as D3D9 keeps it (`rasExt->alpha`: the TXD's flag, or the format a raster was
+    created with), not "any format but 888"; the alpha test is on while blending is and its function isn't
+    `ALWAYS`, at `rwRENDERSTATEALPHATESTFUNCTIONREF` (GREATER and GREATEREQUAL), with depth writes on or off, where
+    Android's discarded below a fixed 0.2;
+  - fog is D3D9's linear table fog over the depth (`gl_Position.w`), from the camera's fog plane to its far plane,
+    set when the fog type is set, in the colour the fog colour state has now, to full fog. Android's measured the
+    distance, clamped at 0.90 and took the colour when fog was switched on, before the game set it: the frame's fog
+    was the sky colour `DefinedState` left;
+  - `GetMobileEffectSetting` (0) now gates only the back light (off, as PC); `DirectionalLightColourFromDay` is only
+    read with camera-based normals, which PC never sets.
+- **Left to the pipelines' siblings**: for matfx, the environment map's own frame (`envMapData->frame`, PC's texture
+  matrix from the frame and the camera), the dual pass's and bump map's PC forms (#4615); matfx's mesh still skips a
+  material alpha of 0 and takes no material colour unlit. Point and spot lights go through the same light indices but
+  no shader draws them (PC's game lights atomics with directionals only).
 
 ### Audio (`port/linux/audio/`)
 
@@ -569,13 +595,13 @@ item says what's PC's truth. "Exclude" means don't port it; "PC values" means po
 1. **2D "gamma" boost**, `fcolor += fcolor*0.5` (:137). It's switched on around the HUD, fonts and messages (`Main.cpp`
    820/857/1009, `hud.cpp` 1464-1508). Exclude: `emu_GammaSet` does nothing.
 2. **Lit vertex colour ×1.5 and `CAMERANORMALS` ambient ×1.5** (:361, :389). PC values (×1), checked against D3D9's
-   lighting.
+   lighting. Done (#4602): D3D9's lighting.
 3. **Mobile specular**, `pow(...,10/9)*EnvMapCoefficient*2`, and skin specular ×0.125 (:401-417). Exclude, or match
-   PC's car specular (`CustomCarEnvMapPipeline.cpp`).
-4. **Backlight** (:195, :371, from `EmuLighting.cpp:278` when the effects setting is 3). Exclude.
-5. **Fixed alpha-test discards** 0.2/0.5/0.8 (:141-168). Glue: use `rwRENDERSTATEALPHATESTFUNCTIONREF`, as PC does.
+   PC's car specular (`CustomCarEnvMapPipeline.cpp`). Done (#4602): excluded.
+4. **Backlight** (:195, :371, from `EmuLighting.cpp:278` when the effects setting is 3). Exclude. Done (#4602): excluded.
+5. **Fixed alpha-test discards** 0.2/0.5/0.8 (:141-168). Glue: use `rwRENDERSTATEALPHATESTFUNCTIONREF`, as PC does. Done (#4580).
 6. **Mip LOD bias** −0.5/−1.5 (:86-91). Exclude: PC's bias is 0.
-7. **Fog clamped to 0.90** (:318), and distance fog off at Visuals 0 (`Core/Renderer.cpp:91`). PC's fog.
+7. **Fog clamped to 0.90** (:318), and distance fog off at Visuals 0 (`Core/Renderer.cpp:91`). PC's fog. Done (#4602): D3D9's linear fog over the depth.
 8. **Detail textures** from the texture database (`driver/mbr/barstate.cpp:169`) and the **water detail shader**
    (`SHADERFLAG_WATER`, `emu_SetWater`, `Vehicles/WaterLevel.cpp` 1042/1191). Exclude: PC's `CWaterLevel` rendering.
 9. **Mali, Tegra and low-memory branches** (`RQES2Misc.cpp` 25-76). Glue: desktop caps forced.

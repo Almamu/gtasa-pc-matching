@@ -115,6 +115,16 @@ void ES2Shader::InitializeAfterCompile()
     vBindings[SCV_PCSpecDirection].Setup(fullProgram, "PCSpecDirection");
     vBindings[SCV_PCSpecColor].Setup(fullProgram, "PCSpecColor");
     vBindings[SCV_PCSpecLight].Setup(fullProgram, "PCSpecLight");
+    vBindings[SCV_DirLight4DiffuseColor].Setup(fullProgram, "DirLight4DiffuseColor");
+    vBindings[SCV_DirLight4Direction].Setup(fullProgram, "DirLight4Direction");
+    vBindings[SCV_DirLight5DiffuseColor].Setup(fullProgram, "DirLight5DiffuseColor");
+    vBindings[SCV_DirLight5Direction].Setup(fullProgram, "DirLight5Direction");
+    vBindings[SCV_DirLight6DiffuseColor].Setup(fullProgram, "DirLight6DiffuseColor");
+    vBindings[SCV_DirLight6Direction].Setup(fullProgram, "DirLight6Direction");
+    vBindings[SCV_DirLight7DiffuseColor].Setup(fullProgram, "DirLight7DiffuseColor");
+    vBindings[SCV_DirLight7Direction].Setup(fullProgram, "DirLight7Direction");
+    vBindings[SCV_PCMaterialColor].Setup(fullProgram, "PCMaterialColor");
+    vBindings[SCV_AlphaTestRef].Setup(fullProgram, "AlphaTestRef");
     bonesLocation = glGetUniformLocation(fullProgram, "Bones");
 }
 
