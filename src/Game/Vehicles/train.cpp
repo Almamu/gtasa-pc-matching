@@ -65,13 +65,13 @@
 // gbModelViewer
 #include "../FrontEnd/Frontend.h"
 
-CVector CTrain::aStationCoors[6] = {
+CVector CTrain::aStationCoors[NUM_TRAIN_STATIONS] = {
     CVector(1741.0f, -1954.0f, 15.0f), CVector(1297.0f, -1898.0f, 3.0f), CVector(-1945.0f, 128.0f, 29.0f),
     CVector(1434.0f, 2632.0f, 13.0f),  CVector(2783.0f, 1758.0f, 12.0f), CVector(2865.0f, 1281.0f, 12.0f),
 };
 
 // defined last to first of the original's .bss (c37fec-c3804c): the precompiled header lays out the last defined first
-float StationDist[6];
+float StationDist[NUM_TRAIN_STATIONS];
 CTrainNode *pTrackNodes[TTYPE_NUMBEROFTHEM];
 Int32 NumTrackNodes[TTYPE_NUMBEROFTHEM];
 bool CTrain::bDisableRandomTrains;
@@ -91,25 +91,25 @@ void TrainHitStuff(CPtrList &list, CEntity *pException);
 const float fMaxBoardingDistanceSqr = 625.0f;
 
 // Each configuration's model indices, engine first, zero-terminated: the random trains on the main track take
-// configurations 0-7 in turn, San Fierro's tram tracks 8 or 9 (449, the tram); 538 is the passenger engine (with
-// 570's carriages), 537 the freight one (569's).
-static Int32 TrainConfigs[16][16] = {
-    {537, 569, 569, 569, 569},
-    {538, 570, 570},
-    {538, 570, 570},
-    {537, 569, 569, 569},
-    {538, 570, 570},
-    {538, 570, 570, 570},
-    {537, 569, 569},
-    {538, 570, 570},
-    {449, 449},
-    {449},
-    {537, 569},
-    {538, 570, 570},
-    {537, 569, 569, 569, 537},
-    {537, 569, 569, 569, 569, 569},
-    {449},
-    {538},
+// configurations 0-7 in turn, San Fierro's tram tracks 8 or 9 (the tram); MODEL_STREAK is the passenger engine (with
+// MODEL_STREAKC's carriages), MODEL_FREIGHT the freight one (MODEL_FREIFLAT's).
+static Int32 TrainConfigs[NUM_TRAIN_CONFIGS][MAX_TRAIN_CARRIAGES] = {
+    {MODEL_FREIGHT, MODEL_FREIFLAT, MODEL_FREIFLAT, MODEL_FREIFLAT, MODEL_FREIFLAT},
+    {MODEL_STREAK, MODEL_STREAKC, MODEL_STREAKC},
+    {MODEL_STREAK, MODEL_STREAKC, MODEL_STREAKC},
+    {MODEL_FREIGHT, MODEL_FREIFLAT, MODEL_FREIFLAT, MODEL_FREIFLAT},
+    {MODEL_STREAK, MODEL_STREAKC, MODEL_STREAKC},
+    {MODEL_STREAK, MODEL_STREAKC, MODEL_STREAKC, MODEL_STREAKC},
+    {MODEL_FREIGHT, MODEL_FREIFLAT, MODEL_FREIFLAT},
+    {MODEL_STREAK, MODEL_STREAKC, MODEL_STREAKC},
+    {MODEL_TRAM, MODEL_TRAM},
+    {MODEL_TRAM},
+    {MODEL_FREIGHT, MODEL_FREIFLAT},
+    {MODEL_STREAK, MODEL_STREAKC, MODEL_STREAKC},
+    {MODEL_FREIGHT, MODEL_FREIFLAT, MODEL_FREIFLAT, MODEL_FREIFLAT, MODEL_FREIGHT},
+    {MODEL_FREIGHT, MODEL_FREIFLAT, MODEL_FREIFLAT, MODEL_FREIFLAT, MODEL_FREIFLAT, MODEL_FREIFLAT},
+    {MODEL_TRAM},
+    {MODEL_STREAK},
 };
 
 CTrain::CTrain(int nModelIndex, UInt8 CreatedBy)
@@ -201,7 +201,7 @@ void CTrain::SetModelIndex(uint32 index)
 
     CVehicleModelInfo *pModelInfo;
 
-    for (int32 i = 0; i < 17; i++)
+    for (int32 i = 0; i < MAX_TRAIN_NODES; i++)
         m_aTrainNodes[i] = NULL;
     CClumpModelInfo::FillFrameArray((RpClump *)m_pRwObject, m_aTrainNodes);
 }
@@ -257,8 +257,8 @@ void CTrain::ReadAndInterpretTrackFile(char *pFileName, CTrainNode **ppTrackNode
     if (*ppTrackNodes == NULL)
     {
         bFreshFile = true;
-        pFileBuffer = new UInt8[46384];
-        CFileMgr::LoadFile(pFileName, pFileBuffer, 46384, "rb");
+        pFileBuffer = new UInt8[TRAIN_TRACK_FILE_BUFFER_SIZE];
+        CFileMgr::LoadFile(pFileName, pFileBuffer, TRAIN_TRACK_FILE_BUFFER_SIZE, "rb");
 
         fpos = 0;
         pos = 0;
@@ -458,8 +458,8 @@ void MarkSurroundingEntitiesForCollisionWithTrain(CVector CenterPoint, float Siz
 
     nLeft = MAX((Int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
     nBottom = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
-    nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), 119);
-    nTop = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), 119);
+    nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), NUM_SECTORS_X - 1);
+    nTop = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), NUM_SECTORS_Y - 1);
 
     CWorld::AdvanceCurrentScanCode();
 
@@ -490,16 +490,16 @@ bool CTrain::FindMaximumSpeedToStopAtStations(float *pMaxSpeed)
     if (TrainType != TTYPE_MAIN)
         return false;
 
-    for (Int32 Station = 0; Station < 6; Station++)
+    for (Int32 Station = 0; Station < NUM_TRAIN_STATIONS; Station++)
     {
         DistToStation = StationDist[Station] - PositionOnTrack;
         if (m_nTrainFlags.bDirection)
         {
-            DistToStation += 40.0f;
+            DistToStation += TRAIN_STATION_STOP_OFFSET;
         }
         else
         {
-            DistToStation -= 40.0f;
+            DistToStation -= TRAIN_STATION_STOP_OFFSET;
         }
         while (DistToStation > TotalLengthOfTrack[TTYPE_MAIN] * 0.5f)
             DistToStation -= TotalLengthOfTrack[TTYPE_MAIN];
@@ -518,12 +518,12 @@ bool CTrain::FindMaximumSpeedToStopAtStations(float *pMaxSpeed)
         }
     }
 
-    if (MinDistToStation < 500.0f)
-        *pMaxSpeed = (1.0f - (500.0f - MinDistToStation) / 500.0f) * 50.0f;
+    if (MinDistToStation < TRAIN_STATION_SLOW_DOWN_DIST)
+        *pMaxSpeed = (1.0f - (TRAIN_STATION_SLOW_DOWN_DIST - MinDistToStation) / TRAIN_STATION_SLOW_DOWN_DIST) * 50.0f;
     else
         *pMaxSpeed = 100000.0f;
 
-    if (MinDistToStation < 5.0f)
+    if (MinDistToStation < TRAIN_AT_STATION_DIST)
         return true;
     return false;
 }
@@ -817,7 +817,7 @@ void CTrain::DoTrainGenerationAndRemoval()
     Int32 SearchFreq;
     static bool bPlayerNearStation;
 
-    if (CTimer::GetTimeInMilliseconds() / 3000 != CTimer::GetPreviousTimeInMilliseconds() / 3000)
+    if (CTimer::GetTimeInMilliseconds() / TRAIN_NEAR_STATION_CHECK_TIME != CTimer::GetPreviousTimeInMilliseconds() / TRAIN_NEAR_STATION_CHECK_TIME)
     {
         bPlayerNearStation = false;
         // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3489).
@@ -826,10 +826,10 @@ void CTrain::DoTrainGenerationAndRemoval()
         // (792-813 bytes from +ba at 0-28 unused ints, jnt2 2026-11-20). A bare block round this while gives the
         // DWARF's scope too and matches at 20-24, but the unrolled loop's rows (2711, 2713) can't tell for from while
         Int32 S = 0;
-        while (S < 6)
+        while (S < NUM_TRAIN_STATIONS)
         {
             Dist = (aStationCoors[S] - FindPlayerCoors()).Magnitude2D();
-            if (Dist < 60.0f)
+            if (Dist < TRAIN_NEAR_STATION_DIST)
                 bPlayerNearStation = true;
             S++;
         }
@@ -837,13 +837,13 @@ void CTrain::DoTrainGenerationAndRemoval()
 
     if (bPlayerNearStation)
     {
-        SearchFreq = 1;
-        CamFromTrackToCreateTrain = 100.0f;
+        SearchFreq = TRAIN_SEARCH_TIME_NEAR_STATION;
+        CamFromTrackToCreateTrain = TRAIN_CREATE_RANGE_NEAR_STATION;
     }
     else
     {
-        SearchFreq = 950;
-        CamFromTrackToCreateTrain = 70.0f;
+        SearchFreq = TRAIN_SEARCH_TIME;
+        CamFromTrackToCreateTrain = TRAIN_CREATE_RANGE;
     }
 
     if (CTimer::GetTimeInMilliseconds() / SearchFreq == CTimer::GetPreviousTimeInMilliseconds() / SearchFreq)
@@ -867,7 +867,7 @@ void CTrain::DoTrainGenerationAndRemoval()
                 for (; pTrain; pTrain = pTrain->pLinkedToBackward)
                 {
                     Dist = (TheCamera.GetPosition() - pTrain->GetPosition()).Magnitude2D();
-                    if (pTrain == FindPlayerVehicle() || Dist < 220.0f)
+                    if (pTrain == FindPlayerVehicle() || Dist < TRAIN_REMOVE_DISTANCE)
                         bAllFarAway = false;
                 }
                 if (bAllFarAway)
@@ -914,7 +914,7 @@ void CTrain::DoTrainGenerationAndRemoval()
                         {
                             GenTrain_Direction = CGeneral::GetRandomNumber() & 1;
                             Int32 PreviousNode;
-                            while (Dist < 170.0f)
+                            while (Dist < TRAIN_CREATE_DISTANCE)
                             {
                                 PreviousNode = GenTrain_GenerationNode;
                                 if (GenTrain_Direction)
@@ -938,10 +938,10 @@ void CTrain::DoTrainGenerationAndRemoval()
                             GenTrain_Status = TGEN_TRAINPENDING;
                             static Int32 DeterministicTrainConfig;
                             DeterministicTrainConfig++;
-                            DeterministicTrainConfig = DeterministicTrainConfig % 8;
+                            DeterministicTrainConfig = DeterministicTrainConfig % NUM_MAIN_TRAIN_CONFIGS;
                             GenTrain_TrainConfig = DeterministicTrainConfig;
 
-                            if (Dist > 220.0f)
+                            if (Dist > TRAIN_REMOVE_DISTANCE)
                             {
                                 GenTrain_GenerationNode = PreviousNode;
                             }
@@ -962,7 +962,7 @@ void CTrain::DoTrainGenerationAndRemoval()
                     if (Dist < CamFromTrackToCreateTrain)
                     {
                         GenTrain_Direction = CGeneral::GetRandomNumber() & 1;
-                        while (Dist < 170.0f)
+                        while (Dist < TRAIN_CREATE_DISTANCE)
                         {
                             if (GenTrain_Direction)
                             {
@@ -982,13 +982,13 @@ void CTrain::DoTrainGenerationAndRemoval()
                                     Center)
                                        .Magnitude2D();
                         }
-                        if (Dist < 220.0f)
+                        if (Dist < TRAIN_REMOVE_DISTANCE)
                         {
                             GenTrain_Status = TGEN_TRAINPENDING;
                             // libGTASA's 2862 is one statement (the store at 30, `+` at 59, `%` at 89, the rand
                             // inlined there), with no RandomConfig local; its left operand is a 26-character constant
                             // name in the original (no load row), 8 here
-                            GenTrain_TrainConfig = 8 + CGeneral::GetRandomNumber() % 2;
+                            GenTrain_TrainConfig = FIRST_SF_TRAM_TRAIN_CONFIG + CGeneral::GetRandomNumber() % 2;
                         }
                     }
                 }
@@ -1016,7 +1016,7 @@ void CTrain::DoTrainGenerationAndRemoval()
                              pNode->GetCoorsY(),
                              pNode->GetCoorsZ()) -
                      Center)
-                        .Magnitude2D() > 60.0f)
+                        .Magnitude2D() > TRAIN_CREATE_MIN_DIST)
                 {
                     CTrain *pEngine;
                     CreateMissionTrain(CVector(0.0f, 0.0f, 0.0f), GenTrain_Direction, GenTrain_TrainConfig, &pEngine,
@@ -1024,7 +1024,7 @@ void CTrain::DoTrainGenerationAndRemoval()
                     Int32 NewSpeed;
                     if (GenTrain_Track == TTYPE_MAIN)
                     {
-                        NewSpeed = CGeneral::GetRandomNumber() % 30 + 15;
+                        NewSpeed = CGeneral::GetRandomNumber() % TRAIN_RANDOM_SPEED_RANGE + TRAIN_RANDOM_SPEED_MIN;
                         if ((CVector(pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsX(),
                                      pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsY(),
                                      pTrackNodes[GenTrain_Track][GenTrain_GenerationNode].GetCoorsZ()) -
@@ -1033,7 +1033,7 @@ void CTrain::DoTrainGenerationAndRemoval()
                             NewSpeed /= 2;
                     }
                     else
-                        NewSpeed = CGeneral::GetRandomNumber() % 7 + 7;
+                        NewSpeed = CGeneral::GetRandomNumber() % TRAM_RANDOM_SPEED_RANGE + TRAM_RANDOM_SPEED_MIN;
                     float MaxSpeed;
                     pEngine->FindMaximumSpeedToStopAtStations(&MaxSpeed);
                     SetTrainSpeed(pEngine, MIN((float)NewSpeed, MaxSpeed));
@@ -1247,19 +1247,19 @@ void CTrain::FindNextStationPositionInDirection(bool bDir, float PosOnTrack, flo
 {
     Int32 Station;
 
-    for (Station = 0; Station < 6; Station++)
+    for (Station = 0; Station < NUM_TRAIN_STATIONS; Station++)
     {
         if (StationDist[Station] > PosOnTrack)
             break;
     }
-    if (Station >= 6)
+    if (Station >= NUM_TRAIN_STATIONS)
         Station = 0;
 
     if (!bDir)
     {
         Station--;
         if (Station < 0)
-            Station += 6;
+            Station += NUM_TRAIN_STATIONS;
     }
 
     if (CMaths::Abs(PosOnTrack - StationDist[Station]) < 100.0f)
@@ -1269,8 +1269,8 @@ void CTrain::FindNextStationPositionInDirection(bool bDir, float PosOnTrack, flo
         else
             Station--;
         if (Station < 0)
-            Station += 6;
-        if (Station >= 6)
+            Station += NUM_TRAIN_STATIONS;
+        if (Station >= NUM_TRAIN_STATIONS)
             Station = 0;
     }
 
@@ -1322,7 +1322,7 @@ void CTrain::InitTrains()
                                   &NumTrackNodes[TTYPE_PARRALLEL_STRETCH], &TotalLengthOfTrack[TTYPE_PARRALLEL_STRETCH],
                                   TTYPE_PARRALLEL_STRETCH);
 
-    for (Int32 St = 0; St < 6; St++)
+    for (Int32 St = 0; St < NUM_TRAIN_STATIONS; St++)
     {
         Int32 Temp;
         Int32 StationNode = FindClosestTrackNode(aStationCoors[St], &Temp);
@@ -1334,7 +1334,7 @@ void CTrain::CreateMissionTrain(CVector StartCoors, bool bDirection, UInt32 Trai
                                 CTrain **ppLastCarriage, Int32 Node, Int32 TrackType, bool bIsMissionTrain)
 {
     Int32 CarriageIndex = 0, *pTrainConfig;
-    CTrain *pTrainsToBeAdded[16];
+    CTrain *pTrainsToBeAdded[MAX_TRAIN_CARRIAGES];
     UInt32 NumTrainsToBeAdded = 0;
 
     if (Node < 0)
@@ -1684,7 +1684,7 @@ void CTrain::ProcessControl()
             else
             {
                 float DesiredSpeed = AutoPilot.CruiseSpeed;
-                int iStopAtStationDuration = m_nTrainFlags.bHasPassengerCarriages ? 20000 : 10000;
+                int iStopAtStationDuration = m_nTrainFlags.bHasPassengerCarriages ? TRAIN_PASSENGER_STATION_STOP_TIME : TRAIN_STATION_STOP_TIME;
 
                 // A stop at a station: the doors stay open for iStopAtStationDuration, close over the next 8 s, and
                 // the train stands 4 s more before it moves off; otherwise it slows down for the next station.
@@ -1703,7 +1703,7 @@ void CTrain::ProcessControl()
                         }
                     }
                 }
-                else if (CTimer::GetTimeInMilliseconds() - m_StopAtStationTimer < iStopAtStationDuration + 8000)
+                else if (CTimer::GetTimeInMilliseconds() - m_StopAtStationTimer < iStopAtStationDuration + TRAIN_DOORS_CLOSED_TIME)
                 {
                     DesiredSpeed = 0.0f;
                     if (m_nTrainFlags.bAtStation)
@@ -1717,7 +1717,7 @@ void CTrain::ProcessControl()
                         }
                     }
                 }
-                else if (CTimer::GetTimeInMilliseconds() - m_StopAtStationTimer < iStopAtStationDuration + 12000)
+                else if (CTimer::GetTimeInMilliseconds() - m_StopAtStationTimer < iStopAtStationDuration + TRAIN_STATION_LEAVE_TIME)
                 {
                     if (m_nTrainFlags.bAtStation)
                     {

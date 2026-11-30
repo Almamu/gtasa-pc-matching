@@ -9,6 +9,41 @@ class CPed;
 class CVector;
 class FxSystem_c;
 
+// a new plane's lowest flight height, desired height and least height above the terrain, and its extended removal
+// range. Real names unknown: Android has the literals
+#define PLANE_DEFAULT_LOWEST_FLIGHT_HEIGHT 15.0f  // real name unknown
+#define PLANE_DEFAULT_DESIRED_HEIGHT 25.0f  // real name unknown
+#define PLANE_DEFAULT_MIN_HEIGHT_ABOVE_TERRAIN 20.0f  // real name unknown
+#define PLANE_EXTENDED_REMOVAL_RANGE 255  // real name unknown
+// the Hydra's (Android's harrier's) jet nozzles, m_fxSysNozzle's, and a plane's fire's time (ms) after it's hit. Real
+// names unknown: Android has the literals
+#define HARRIER_NUM_NOZZLES 4  // real name unknown
+#define PLANE_FIRE_MIN_TIME 2000  // real name unknown
+#define PLANE_FIRE_MAX_TIME 4000  // real name unknown
+// FindPlaneCreationCoors: a generated plane starts PLANE_*_CREATE_DIST from the player and PLANE_*_BASE_HEIGHT above,
+// raised by PLANE_CREATE_HEIGHT_STEP (up to PLANE_CREATE_MAX_EXTRA_HEIGHT) until its run is clear, then by
+// PLANE_CREATE_EXTRA_HEIGHT. Real names unknown: Android has the literals
+#define PLANE_BIG_CREATE_DIST 340.0f  // real name unknown: an AT-400's or an Andromada's
+#define PLANE_BIG_BASE_HEIGHT 200.0f  // real name unknown
+#define PLANE_CREATE_DIST 140.0f  // real name unknown
+#define PLANE_BASE_HEIGHT 25.0f  // real name unknown
+#define PLANE_CREATE_MAX_EXTRA_HEIGHT 500  // real name unknown
+#define PLANE_CREATE_HEIGHT_STEP 10  // real name unknown
+#define PLANE_CREATE_EXTRA_HEIGHT 20.0f  // real name unknown
+// DoPlaneGenerationAndRemoval: planes and helis are generated while there are fewer than PLANE_GEN_MAX_PLANES_AND_HELIS,
+// each kind at least its time (ms) after the last: a police Hydra, a small plane, a gang area's police heli and a big
+// plane. The gang area's heli cruises at PLANE_GEN_HELI_CRUISE_SPEED, and a generated plane's extended removal range is
+// PLANE_GEN_REMOVAL_RANGE (a big plane's or a Hydra's PLANE_GEN_BIG_REMOVAL_RANGE). Real names unknown: Android has the
+// literals
+#define PLANE_GEN_MAX_PLANES_AND_HELIS 5  // real name unknown
+#define PLANE_GEN_POLICE_PLANE_TIME 60000  // real name unknown
+#define PLANE_GEN_SMALL_PLANE_TIME 120000  // real name unknown
+#define PLANE_GEN_GANG_HELI_TIME 350000  // real name unknown
+#define PLANE_GEN_BIG_PLANE_TIME 200000  // real name unknown
+#define PLANE_GEN_HELI_CRUISE_SPEED 50  // real name unknown
+#define PLANE_GEN_REMOVAL_RANGE 150  // real name unknown
+#define PLANE_GEN_BIG_REMOVAL_RANGE 360  // real name unknown
+
 // 0xa04 bytes: what CRemote::GivePlayerRemoteControlledCar's new CPlane asks for
 class CPlane : public CAutomobile
 {
@@ -46,7 +81,7 @@ public:
     CEntity *m_pLastMissileTarget;  // 0x9e0
     uint32 m_LastHSMissileLOSTime : 31;  // 0x9e4
     uint32 m_bLastHSMissileLOS : 1;
-    FxSystem_c *m_fxSysNozzle[4];  // 0x9e8
+    FxSystem_c *m_fxSysNozzle[HARRIER_NUM_NOZZLES];  // 0x9e8
     FxSystem_c *m_fxSysFire;  // 0x9f8
     int32 m_fireTime;  // 0x9fc
     bool8 m_fxActive;  // 0xa00
