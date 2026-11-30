@@ -403,10 +403,10 @@ void CTrailer::PreRender()
         }
 
         // One statement, as the original's line table has it (Trailer.cpp:453: PropRotate's store at column 30, the
-        // subtraction at 43, the MAX's compare and the time step's product on the same line), with fRotCarbAngle
+        // subtraction at 43, the clamp's compare and the time step's product on the same line), with fRotCarbAngle
         // declared on its own line ahead of the TWOPI test (450) and passed as the angle
-        fRotCarbAngle = PropRotate = PropRotate - MAX(0.0f, MIN(0.1f, DotProduct(m_vecMoveSpeed, GetMatrix().GetForward())))
-                                                      * CTimer::GetTimeStep();
+        fRotCarbAngle = PropRotate =
+            PropRotate - CLAMP(DotProduct(m_vecMoveSpeed, GetMatrix().GetForward()), 0.0f, 0.1f) * CTimer::GetTimeStep();
         SetComponentRotation(m_aCarNodes[CAR_MISC_B], ROT_AXIS_X, fRotCarbAngle, true);
     }
 }

@@ -1119,7 +1119,7 @@ void CBike::ProcessControl()
         if (m_nBikeFlags.bOnSideStand)
         {
             float fTimeStepCorrectedLeanReturn = CMaths::Pow(0.97f, CTimer::GetTimeStep());
-            float fRightUp = MAX(-1.0f, MIN(1.0f, GetMatrix().GetRight().z));
+            float fRightUp = CLAMP(GetMatrix().GetRight().z, -1.0f, 1.0f);
             RideAnimData.m_fDesiredLeanAngle =
                 fTimeStepCorrectedLeanReturn * RideAnimData.m_fDesiredLeanAngle -
                 (1.0f - fTimeStepCorrectedLeanReturn) * (CMaths::ASin(fRightUp) + 0.2617994f);

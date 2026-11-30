@@ -476,11 +476,11 @@ void CHeli::ProcessControlInputs(uint8 CtrlNum)
 
         CVector vecTemp = CrossProduct(CVector(0.0f, 0.0f, 1.0f), GetMatrix().GetRight());
         vecTemp.Normalise();
-        m_fPitchControl = MAX(-2.0f, MIN(2.0f, DotProduct(m_vecMoveSpeed, vecTemp) * pFlyingHandling->fPitchStabilise));
+        m_fPitchControl = CLAMP(DotProduct(m_vecMoveSpeed, vecTemp) * pFlyingHandling->fPitchStabilise, -2.0f, 2.0f);
 
         vecTemp = CrossProduct(GetMatrix().GetForward(), CVector(0.0f, 0.0f, 1.0f));
         vecTemp.Normalise();
-        m_fRollControl = MAX(-2.0f, MIN(2.0f, DotProduct(m_vecMoveSpeed, vecTemp) * pFlyingHandling->fRollStabilise));
+        m_fRollControl = CLAMP(DotProduct(m_vecMoveSpeed, vecTemp) * pFlyingHandling->fRollStabilise, -2.0f, 2.0f);
     }
 
     SetSteerAngle(0.0f);

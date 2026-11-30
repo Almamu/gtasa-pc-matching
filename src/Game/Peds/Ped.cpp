@@ -1064,11 +1064,11 @@ void CPed::SetMoveAnimSpeed(CAnimBlendAssociation *pAnim)
 {
     if (CharCreatedBy == MISSION_CHAR)
     {
-        pAnim->SetSpeed(1.0f + MAX(-0.3f, MIN(0.3f, m_ik.GetSlopeAngle())));
+        pAnim->SetSpeed(1.0f + CLAMP(m_ik.GetSlopeAngle(), -0.3f, 0.3f));
     }
     else
     {
-        pAnim->SetSpeed(1.2f + MAX(-0.3f, MIN(0.3f, m_ik.GetSlopeAngle())) - (0.4f * RandomSeed) / 32767.0f);
+        pAnim->SetSpeed(1.2f + CLAMP(m_ik.GetSlopeAngle(), -0.3f, 0.3f) - (0.4f * RandomSeed) / 32767.0f);
     }
 }
 

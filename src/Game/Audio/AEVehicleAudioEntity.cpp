@@ -2027,7 +2027,7 @@ void CAEVehicleAudioEntity::ProcessDummyVehicleEngine(cVehicleParams &VehiclePar
     {
         if (VehicleParams.pTransmission)
             fRatio =
-                MAX(0.0f, MIN(1.0f, CMaths::Abs(VehicleParams.fSpeed / VehicleParams.pTransmission->m_fMaxVelocity)));
+                CLAMP(CMaths::Abs(VehicleParams.fSpeed / VehicleParams.pTransmission->m_fMaxVelocity), 0.0f, 1.0f);
         else
             fRatio = 0.0f;
 
@@ -2118,8 +2118,8 @@ void CAEVehicleAudioEntity::GetAccelAndBrake(cVehicleParams &vp)
     // a replay plays back the vehicle's pedals, as there's no pad to read (CReplay::Mode 1)
     if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
     {
-        vp.ThisAccel = MAX(0.0f, MIN(1.0f, vp.pVehicle->m_fGasPedal)) * 255.0f;
-        vp.ThisBrake = MAX(0.0f, MIN(1.0f, vp.pVehicle->m_fBrakePedal)) * 255.0f;
+        vp.ThisAccel = CLAMP(vp.pVehicle->m_fGasPedal, 0.0f, 1.0f) * 255.0f;
+        vp.ThisBrake = CLAMP(vp.pVehicle->m_fBrakePedal, 0.0f, 1.0f) * 255.0f;
         return;
     }
 
@@ -2159,13 +2159,13 @@ void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(cVehicleParams &vp)
     GetAccelAndBrake(vp);
 
     vp.fAbsSpeed = CMaths::Abs(vp.fSpeed);
-    vp.fSpeedRatio = MAX(0.0f, MIN(1.0f, vp.fAbsSpeed / vp.pTransmission->m_fMaxVelocity));
+    vp.fSpeedRatio = CLAMP(vp.fAbsSpeed / vp.pTransmission->m_fMaxVelocity, 0.0f, 1.0f);
     vp.RealGear = vp.pVehicle->GetCurrentGear();
     vp.bHandbrakeOn = vp.pVehicle->GetIsHandbrakeOn();
 #define AE_REVS_RATIO \
     ((vp.fAbsSpeed - vp.pTransmission->GetGearChangeDownVel(vp.RealGear)) / \
      (vp.pTransmission->GetGearMaxVel(vp.RealGear) - vp.pTransmission->GetGearChangeDownVel(vp.RealGear)))
-    vp.fRealRevsRatio = MAX(0.0, MIN(1.0, AE_REVS_RATIO));
+    vp.fRealRevsRatio = CLAMP(AE_REVS_RATIO, 0.0, 1.0);
 #undef AE_REVS_RATIO
     if (vp.RealGear == 0)
         vp.fRealRevsRatio = 0.0f;
@@ -4592,7 +4592,7 @@ void CAEVehicleAudioEntity::ProcessPlayerJet(cVehicleParams &vp)
 
     float fMaxDrive = MAX(vp.ThisAccel, vp.ThisBrake) / 255.0f;
 
-    float fRatio = MAX(0.0f, MIN(1.0f, fMaxDrive));
+    float fRatio = CLAMP(fMaxDrive, 0.0f, 1.0f);
 
     if (!bRecording)
         fRatio = ((CPlane *)vp.pVehicle)->m_fEngineSpeed / 0.34f;
@@ -4724,7 +4724,7 @@ void CAEVehicleAudioEntity::ProcessPlayerProp(cVehicleParams &vp)
     }
 
     fSpinNorm = ((CPlane *)pAutomobile)->m_fEngineSpeed / 0.34f;
-    fSpinNorm = MAX(0.0f, MIN(1.0f, fSpinNorm));
+    fSpinNorm = CLAMP(fSpinNorm, 0.0f, 1.0f);
 
     fSpinNormVol = CAEAudioUtility::GetPiecewiseLinear(fSpinNorm, 3, fPlaneVol);
 
@@ -4894,7 +4894,7 @@ void CAEVehicleAudioEntity::ProcessDummyJet(cVehicleParams &vp)
 
     float fMaxDrive = MAX(Accel, Brake) / 255.0f;
 
-    float fRatio = MAX(0.0f, MIN(1.0f, fMaxDrive));
+    float fRatio = CLAMP(fMaxDrive, 0.0f, 1.0f);
 
     if (!bRecording)
         fRatio = pPlane->m_fEngineSpeed / 0.34f;
@@ -4966,14 +4966,14 @@ void CAEVehicleAudioEntity::ProcessDummyProp(cVehicleParams &vp)
 
     float fMaxDrive = MAX(vp.ThisAccel, vp.ThisBrake) / 255.0f;
 
-    float fRatio = MAX(0.0f, MIN(1.0f, fMaxDrive));
+    float fRatio = CLAMP(fMaxDrive, 0.0f, 1.0f);
 
     if (!bRecording)
         fSpinNorm = pPlane->m_fEngineSpeed / 0.34f;
     else
         fSpinNorm = 0.7f + (0.3f * fRatio);
 
-    fSpinNorm = MAX(0.0f, MIN(1.0f, fSpinNorm));
+    fSpinNorm = CLAMP(fSpinNorm, 0.0f, 1.0f);
 
     fSpinNormVol = CAEAudioUtility::GetPiecewiseLinear(fSpinNorm, 3, fPlaneVol);
 
@@ -5180,14 +5180,14 @@ void CAEVehicleAudioEntity::ProcessAIProp(cVehicleParams &vp)
 
     float fMaxDrive = MAX(Accel, Brake) / 255.0f;
 
-    float fRatio = MAX(0.0f, MIN(1.0f, fMaxDrive));
+    float fRatio = CLAMP(fMaxDrive, 0.0f, 1.0f);
 
     if (!bRecording)
         fSpinNorm = pPlane->m_fEngineSpeed / 0.34f;
     else
         fSpinNorm = fRatio * 0.3f + 0.7f;
 
-    fSpinNorm = MAX(0.0f, MIN(1.0f, fSpinNorm));
+    fSpinNorm = CLAMP(fSpinNorm, 0.0f, 1.0f);
 
     fSpinNormVol = CAEAudioUtility::GetPiecewiseLinear(fSpinNorm, 3, fPlaneVol);
 
@@ -5269,7 +5269,7 @@ void CAEVehicleAudioEntity::ProcessPlayerHeli(cVehicleParams &vp)
     // the rotor speed lives in the second wheel's angular velocity
     fSpinNorm = pAutomobile->m_aWheelAngularVelocity[1] / 0.22f;
 
-    fSpinNorm = MAX(0.0f, MIN(1.0f, fSpinNorm));
+    fSpinNorm = CLAMP(fSpinNorm, 0.0f, 1.0f);
 
     fSpinNormVol = CAEAudioUtility::GetPiecewiseLinear(fSpinNorm, 5, fHeliVol);
     fSpinNormFreq = CAEAudioUtility::GetPiecewiseLinear(fSpinNorm, 5, fHeliFreq);
@@ -5393,7 +5393,7 @@ void CAEVehicleAudioEntity::ProcessDummyHeli(cVehicleParams &vp)
     // the rotor speed lives in the second wheel's angular velocity
     fSpinNorm = pAutomobile->m_aWheelAngularVelocity[1] / 0.22f;
 
-    fSpinNorm = MAX(0.0f, MIN(1.0f, fSpinNorm));
+    fSpinNorm = CLAMP(fSpinNorm, 0.0f, 1.0f);
 
     fSpinNormVol = CAEAudioUtility::GetPiecewiseLinear(fSpinNorm, 5, fHeliVol);
     fSpinNormFreq = CAEAudioUtility::GetPiecewiseLinear(fSpinNorm, 5, fHeliFreq);
@@ -5519,7 +5519,7 @@ void CAEVehicleAudioEntity::ProcessAIHeli(cVehicleParams &vp)
     pAutomobile = (CAutomobile *)vp.pVehicle;
     fSpinNorm = pAutomobile->m_aWheelAngularVelocity[1] / 0.22f;
 
-    fSpinNorm = MAX(0.0f, MIN(1.0f, fSpinNorm));
+    fSpinNorm = CLAMP(fSpinNorm, 0.0f, 1.0f);
 
     fSpinNormVol = CAEAudioUtility::GetPiecewiseLinear(fSpinNorm, 5, fHeliVol);
     fSpinNormFreq = CAEAudioUtility::GetPiecewiseLinear(fSpinNorm, 5, fHeliFreq);
@@ -6547,7 +6547,7 @@ void CAEVehicleAudioEntity::ProcessBoatEngine(cVehicleParams &VehicleParams)
     fAngle =
         CMaths::Min(1.0f - DotProduct(VehicleParams.pVehicle->GetMatrix().GetUp(), CVector(0.0f, 0.0f, 1.0f)), 1.0f);
 
-    fScaledEngineSpeed = MAX(0.0f, MIN(1.0f, pBoat->m_fEngineSpeed * 3.0f));
+    fScaledEngineSpeed = CLAMP(pBoat->m_fEngineSpeed * 3.0f, 0.0f, 1.0f);
 
     if (pBoat->m_nBoatFlags.bBoatEngineInWater)
         TargetFreq = (1.0f - 0.6f) * fScaledEngineSpeed + 0.6f;
@@ -6763,7 +6763,7 @@ void CAEVehicleAudioEntity::ProcessDummyTrainEngine(cVehicleParams &VehicleParam
         fLinearSpeed = -fLinearSpeed;
 
     if (!pTrain->m_nTrainFlags.bDerailed)
-        fRatio = MAX(0.0f, MIN(1.0f, ABS(fLinearSpeed)));
+        fRatio = CLAMP(ABS(fLinearSpeed), 0.0f, 1.0f);
     else
         fRatio = 0.0f;
 
@@ -6888,7 +6888,7 @@ void CAEVehicleAudioEntity::ProcessTrainTrackSound(cVehicleParams &VehicleParams
     pTrain = (CTrain *)VehicleParams.pVehicle;
 
     if (!pTrain->m_nTrainFlags.bDerailed)
-        fRatio = MAX(0.0f, MIN(1.0f, ABS(pTrain->LinearSpeed)));
+        fRatio = CLAMP(ABS(pTrain->LinearSpeed), 0.0f, 1.0f);
     else
         fRatio = 0.0f;
 
@@ -6941,7 +6941,7 @@ void CAEVehicleAudioEntity::ProcessPlayerTrainBrakes(cVehicleParams &VehiclePara
     if (!pTrain->m_nTrainFlags.bDirection)
         fLinearSpeed = -fLinearSpeed;
 
-    float fRatio = MAX(0.0f, MIN(1.0f, ABS(fLinearSpeed)));
+    float fRatio = CLAMP(ABS(fLinearSpeed), 0.0f, 1.0f);
     // Unlike Android's, Brake doesn't start at 0: when the train isn't the player's, it's read uninitialised
     float Brake;
     float Gas = 0.0f;
@@ -7081,7 +7081,7 @@ void CAEVehicleAudioEntity::ProcessPlayerCombine(cVehicleParams &vp)
         if (vp.pVehicle->m_nVehicleFlags.bEngineOn)
         {
             fRatio = vp.fSpeed / AE_COMBINE_MAX_ROTATE_SPEED;
-            fRatio = MAX(0.0f, MIN(1.0f, fRatio));
+            fRatio = CLAMP(fRatio, 0.0f, 1.0f);
             fVolume = AE_COMBINE_LOOP_VOL + 20 * CAEAudioUtility::AudioLog10(fRatio);
             UpdateGenericVehicleSound(AE_SOUND_MOVING_PARTS, SND_BANK_SLOT_PLAYER_ENGINE_P, SND_BANK_GENRL_HARVESTER_P,
                                       SND_GENRL_HARVESTER_P_ZZHARVEST_LOOP, 1.0f, fVolume, 2.0f);
@@ -7302,7 +7302,7 @@ void CAEVehicleAudioEntity::ProcessDummyRCCar(cVehicleParams &vp)
         return;
     }
 
-    fRatio = MAX(0.0f, MIN(1.0f, CMaths::Abs(vp.fSpeed / vp.pTransmission->m_fMaxVelocity)));
+    fRatio = CLAMP(CMaths::Abs(vp.fSpeed / vp.pTransmission->m_fMaxVelocity), 0.0f, 1.0f);
     fVolume = CAEAudioUtility::GetPiecewiseLinear(fRatio, 4, fRCCarDummyVolume);
     fFrequency = CAEAudioUtility::GetPiecewiseLinear(fRatio, 4, fRCCarDummyFrequency);
     UpdateGenericVehicleSound(AE_SOUND_CAR_ID, m_DummySlot, m_DummyEngineBank, 0, fFrequency, fVolume, 1.0f);
@@ -7354,7 +7354,7 @@ void CAEVehicleAudioEntity::ProcessDummyHovercraft(cVehicleParams &vp)
         return;
     }
 
-    fAngle = MAX(0.0f, MIN(1.0f, ABS(pPlane->m_fYawControl / 1.5f)));
+    fAngle = CLAMP(ABS(pPlane->m_fYawControl / 1.5f), 0.0f, 1.0f);
 
     if (pPlane->GetStatus() == STATUS_PLAYER)
     {
@@ -7378,7 +7378,7 @@ void CAEVehicleAudioEntity::ProcessDummyHovercraft(cVehicleParams &vp)
 
     fSpinNorm = pPlane->m_fEngineSpeed / 0.34f;
 
-    fSpinNorm = MAX(0.0f, MIN(1.0f, fSpinNorm));
+    fSpinNorm = CLAMP(fSpinNorm, 0.0f, 1.0f);
 
     fVolume = AE_HOVERCRAFT_VOL_RANGE * fSpinNorm + AE_HOVERCRAFT_MIN_VOL;
 
@@ -7436,7 +7436,7 @@ void CAEVehicleAudioEntity::ProcessDummyGolfCart(cVehicleParams &vp)
     }
 
     if (vp.pTransmission)
-        fRatio = MAX(0.0f, MIN(1.0f, CMaths::Abs(vp.fSpeed / vp.pTransmission->m_fMaxVelocity)));
+        fRatio = CLAMP(CMaths::Abs(vp.fSpeed / vp.pTransmission->m_fMaxVelocity), 0.0f, 1.0f);
     else
         fRatio = 0.0f;
 
@@ -7529,7 +7529,7 @@ void CAEVehicleAudioEntity::ProcessEngineDamage(cVehicleParams &vp)
         bEngineFucked = FALSE;
 
     if (vp.pTransmission)
-        fRatio = MAX(0.0f, MIN(1.0f, CMaths::Abs(vp.fSpeed / vp.pTransmission->m_fMaxVelocity)));
+        fRatio = CLAMP(CMaths::Abs(vp.fSpeed / vp.pTransmission->m_fMaxVelocity), 0.0f, 1.0f);
     else
         fRatio = 0.0f;
 
@@ -7649,7 +7649,7 @@ void CAEVehicleAudioEntity::ProcessMovingParts(cVehicleParams &vp)
         (pAutomobile->m_nSuspensionHydraulics - pAutomobile->m_nOldSuspensionHydraulics) / AE_MAX_MOVING_PART_SPEED;
 
     fSpeedAbs = CMaths::Abs(fSpeed);
-    fSpeedAbs = MAX(0.0f, MIN(1.0f, fSpeedAbs));
+    fSpeedAbs = CLAMP(fSpeedAbs, 0.0f, 1.0f);
 
     if (fSpeedAbs > m_fMovingPartSmoothedSpeed)
         m_fMovingPartSmoothedSpeed = MIN(fSpeedAbs, AE_MOVING_PART_INC + m_fMovingPartSmoothedSpeed);
