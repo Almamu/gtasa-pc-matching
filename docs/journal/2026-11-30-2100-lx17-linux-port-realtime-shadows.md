@@ -48,6 +48,6 @@ high for every ped):
   CJ's shadow at his feet and the parked BMX's stencil shadow beside it. The earlier runs were on main before #4642
   (no joystick code).
 - Not checked side by side against the Windows exe (wine).
-- The `-DGTASA_PORT_RENDERER=null` build still builds; matching gates: see the PR.
+- The `-DGTASA_PORT_RENDERER=null` build doesn't compile RWMBR, so the change doesn't reach it; matching gates: see the PR.
 
 **Left:** a mirror in a frame (an interior with one); the side-by-side with the Windows exe.
