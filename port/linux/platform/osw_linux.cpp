@@ -6,7 +6,7 @@
 // mouse, gtaTranslateShiftKey, InitUserDirectories' folders and CGamma. What is Windows' only has no counterpart: the
 // single-instance event, sticky keys, the multi-monitor dialog, the CPU, OS, DirectX and memory checks, the code
 // checksum, the DVD drive search, and DirectShow (movies go to platform.h's PortMovie*). DirectInput's mouse and pads
-// are the window layer's mouse and, for now, no pads (phase 4 puts SDL's game controllers behind CapturePad).
+// are osw.cpp's own code, on platform/dinput_port.cpp's DirectInput (the window layer's mouse and pads).
 #include "platform.h"
 
 #include <windows.h>
@@ -70,39 +70,13 @@ static RwInt32 nVideoModeListSubSystem = -1;
 RwMemoryFunctions memFuncs = {CMemoryMgr::Malloc, CMemoryMgr::Free, CMemoryMgr::Realloc, CMemoryMgr::Calloc};
 CGamma gamma;
 CJoySticks AllValidWinJoys;
+float padY1;
+float padX1;
+float padY2;
+float padX2;
 
-// ---- DirectInput's mouse, on the window layer's ----
-
-namespace {
-
-struct PortMouseDevice : IDirectInputDevice8
-{
-    HRESULT STDMETHODCALLTYPE GetCapabilities(LPDIDEVCAPS caps)
-    {
-        // a wheel mouse with five buttons, as a Windows one reports itself
-        caps->dwAxes = 3;
-        caps->dwButtons = 5;
-        caps->dwPOVs = 0;
-        return S_OK;
-    }
-    HRESULT STDMETHODCALLTYPE GetDeviceState(DWORD size, LPVOID data)
-    {
-        PortMouseState mouse;
-        PortWindowGetMouseState(&mouse);
-        DIMOUSESTATE2 state;
-        memset(&state, 0, sizeof(state));
-        state.lX = mouse.dx;
-        state.lY = mouse.dy;
-        state.lZ = mouse.wheel;
-        memcpy(state.rgbButtons, mouse.buttons, sizeof(state.rgbButtons));
-        memcpy(data, &state, size < sizeof(state) ? size : sizeof(state));
-        return S_OK;
-    }
-};
-
-PortMouseDevice mouseDevice;
-
-}  // namespace
+#define PSDINPUT ((LPDIRECTINPUT8A)PSGLOBAL(m_field18))
+#define PSMOUSE ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field1c))
 
 CGamma::CGamma() {}
 CGamma::~CGamma() {}
@@ -390,27 +364,435 @@ RwBool psSelectDevice()
 bool IsForeground() { return ForegroundApp != FALSE; }
 bool isForegroundWindow() { return ForegroundApp != FALSE; }
 
-long DInput_InitMouseDevice(bool exclusive)
+// ---- DirectInput: osw.cpp's, as it is, on platform/dinput_port.cpp ----
+
+HRESULT unused_DiCreate8()
 {
-    (void)exclusive;
-    PSGLOBAL(m_field1c) = &mouseDevice;
+    HRESULT hr;
+
+    if (!PSGLOBAL(m_field18))
+    {
+        hr = DirectInput8Create(NULL, DIRECTINPUT_VERSION, IID_IDirectInput8A, &PSGLOBAL(m_field18), NULL);
+
+        if (FAILED(hr))
+        {
+            return hr;
+        }
+    }
+
     return S_OK;
 }
 
-long DInput8_GetMouseState(struct _DIMOUSESTATE2 *state)
+HRESULT DInput_InitMouseDevice(bool exclusive)
 {
-    if (!PSGLOBAL(m_field1c))
-        return 1;
-    return mouseDevice.GetDeviceState(sizeof(DIMOUSESTATE2), state);
+    HRESULT hr;
+    DWORD flags;
+
+    if (exclusive)
+    {
+        flags = DISCL_FOREGROUND | DISCL_EXCLUSIVE;
+    }
+    else
+    {
+        flags = DISCL_FOREGROUND | DISCL_NONEXCLUSIVE;
+    }
+
+    hr = PSDINPUT->CreateDevice(GUID_SysMouse, (LPDIRECTINPUTDEVICE8A *)&PSGLOBAL(m_field1c), NULL);
+
+    if (FAILED(hr))
+    {
+        return hr;
+    }
+
+    hr = PSMOUSE->SetDataFormat(&c_dfDIMouse2);
+
+    if (FAILED(hr))
+    {
+        return hr;
+    }
+
+    hr = PSMOUSE->SetCooperativeLevel((HWND)PSGLOBAL(m_field0), flags);
+
+    if (FAILED(hr))
+    {
+        return hr;
+    }
+
+    PSMOUSE->Acquire();
+
+    return S_OK;
 }
 
-void DIReleaseMouse() { PSGLOBAL(m_field1c) = NULL; }
-
-// No pads yet: phase 4 gives SDL's game controllers as DIJOYSTATE2s here (ControlsManager's m_NewJoyState)
 int CapturePad(unsigned int padID)
 {
-    (void)padID;
+    DIJOYSTATE2 state;
+    LPDIRECTINPUTDEVICE8A *pad = NULL;
+    HRESULT hr;
+
+    if (padID == 0)
+    {
+        pad = (LPDIRECTINPUTDEVICE8A *)&PSGLOBAL(m_field20);
+    }
+    else if (padID == 1)
+    {
+        pad = (LPDIRECTINPUTDEVICE8A *)&PSGLOBAL(m_field24);
+    }
+
+    if (!*pad)
+    {
+        return 0;
+    }
+
+    hr = (*pad)->Poll();
+
+    if (FAILED(hr))
+    {
+        hr = (*pad)->Acquire();
+
+        while (hr == DIERR_INPUTLOST)
+        {
+            hr = (*pad)->Acquire();
+        }
+
+        if (FAILED(hr))
+        {
+            return hr;
+        }
+
+        hr = (*pad)->Poll();
+
+        if (FAILED(hr))
+        {
+            return hr;
+        }
+    }
+
+    hr = (*pad)->GetDeviceState(sizeof(DIJOYSTATE2), &state);
+
+    if (FAILED(hr))
+    {
+        return hr;
+    }
+
+    if (ControlsManager.m_bJoyJustInitialised == true)
+    {
+        ControlsManager.m_OldJoyState = state;
+        ControlsManager.m_NewJoyState = state;
+        ControlsManager.m_bJoyJustInitialised = false;
+    }
+    else
+    {
+        ControlsManager.m_OldJoyState = ControlsManager.m_NewJoyState;
+        ControlsManager.m_NewJoyState = state;
+    }
+
+    RsPadEventHandler(rsPADBUTTONUP, &padID);
+
+    if (*pad)
+    {
+        padX1 = state.lX * 0.0005f;
+        padY1 = state.lY * 0.0005f;
+
+        DWORD pov = state.rgdwPOV[0];
+
+        if (LOWORD(pov) != 0xffff)
+        {
+            float degrees = pov * 0.01f;
+            float angle = degrees * 0.017453292f;
+
+            padX1 = sinf(angle);
+            padY1 = cosf(angle) * -1.0f;
+        }
+
+        if (AllValidWinJoys.JoyStickNum[padID].bZRotPresent && AllValidWinJoys.JoyStickNum[padID].bZAxisPresent)
+        {
+            padX2 = state.lZ * 0.0005f;
+            padY2 = state.lRz * 0.0005f;
+        }
+    }
+
+    padID = CPad::GetMapPadOneToPadTwo() != 0;
+
+    RsPadEventHandler(rsPADBUTTONUP, &padID);
+    RsPadEventHandler(rsPADBUTTONDOWN, &padID);
+
+    padID = CPad::GetMapPadOneToPadTwo() != 0;
+
+    CPad *pPad = CPad::GetPad(padID);
+
+    if (fabs(padX1) > 0.3f)
+    {
+        if (FrontEndMenuManager.m_PrefsJoyLeftXInvert)
+        {
+            padX1 = -padX1;
+        }
+
+        if (!FrontEndMenuManager.m_PrefsJoyLeftAxisInvert)
+        {
+            pPad->PCTempJoyState.LeftStickX = padX1 * PAD_STICK_RANGE;
+        }
+        else
+        {
+            pPad->PCTempJoyState.LeftStickY = padX1 * PAD_STICK_RANGE;
+        }
+    }
+
+    if (fabs(padY1) > 0.3f)
+    {
+        if (FrontEndMenuManager.m_PrefsJoyLeftYInvert)
+        {
+            padY1 = -padY1;
+        }
+
+        if (!FrontEndMenuManager.m_PrefsJoyLeftAxisInvert)
+        {
+            pPad->PCTempJoyState.LeftStickY = padY1 * PAD_STICK_RANGE;
+        }
+        else
+        {
+            pPad->PCTempJoyState.LeftStickX = padY1 * PAD_STICK_RANGE;
+        }
+    }
+
+    if (fabs(padX2) > 0.3f)
+    {
+        if (FrontEndMenuManager.m_PrefsJoyRightXInvert)
+        {
+            padX2 = -padX2;
+        }
+
+        if (!FrontEndMenuManager.m_PrefsJoyRightAxisInvert)
+        {
+            pPad->PCTempJoyState.RightStickX = padX2 * PAD_STICK_RANGE;
+        }
+        else
+        {
+            pPad->PCTempJoyState.RightStickY = padX2 * PAD_STICK_RANGE;
+        }
+    }
+
+    if (fabs(padY2) > 0.3f)
+    {
+        if (FrontEndMenuManager.m_PrefsJoyRightYInvert)
+        {
+            padY2 = -padY2;
+        }
+
+        if (!FrontEndMenuManager.m_PrefsJoyRightAxisInvert)
+        {
+            pPad->PCTempJoyState.RightStickY = padY2 * PAD_STICK_RANGE;
+        }
+        else
+        {
+            pPad->PCTempJoyState.RightStickX = padY2 * PAD_STICK_RANGE;
+        }
+    }
+
     return 0;
+}
+
+HRESULT diPadSetRanges(LPDIRECTINPUTDEVICE8A pad, DWORD padNum)
+{
+    DIPROPRANGE range;
+    DIDEVICEOBJECTINSTANCEA instance;
+
+    instance.dwSize = sizeof(instance);
+    range.diph.dwSize = sizeof(DIPROPRANGE);
+    range.diph.dwHeaderSize = sizeof(DIPROPHEADER);
+    range.diph.dwHow = DIPH_BYOFFSET;
+    range.diph.dwObj = DIJOFS_X;
+    range.lMin = -2000;
+    range.lMax = 2000;
+
+    if (pad && SUCCEEDED(pad->GetObjectInfo(&instance, DIJOFS_X, DIPH_BYOFFSET)))
+    {
+        if (FAILED(pad->SetProperty(DIPROP_RANGE, &range.diph)))
+        {
+            return 1;
+        }
+    }
+
+    range.diph.dwObj = DIJOFS_Y;
+
+    if (pad && SUCCEEDED(pad->GetObjectInfo(&instance, DIJOFS_Y, DIPH_BYOFFSET)))
+    {
+        if (FAILED(pad->SetProperty(DIPROP_RANGE, &range.diph)))
+        {
+            return 1;
+        }
+    }
+
+    range.diph.dwObj = DIJOFS_Z;
+
+    if (pad && SUCCEEDED(pad->GetObjectInfo(&instance, DIJOFS_Z, DIPH_BYOFFSET)))
+    {
+        if (FAILED(pad->SetProperty(DIPROP_RANGE, &range.diph)))
+        {
+            return 1;
+        }
+
+        AllValidWinJoys.JoyStickNum[padNum].bZAxisPresent = true;
+    }
+
+    range.diph.dwObj = DIJOFS_RZ;
+
+    if (pad && SUCCEEDED(pad->GetObjectInfo(&instance, DIJOFS_RZ, DIPH_BYOFFSET)))
+    {
+        if (FAILED(pad->SetProperty(DIPROP_RANGE, &range.diph)))
+        {
+            return 1;
+        }
+
+        AllValidWinJoys.JoyStickNum[padNum].bZRotPresent = true;
+    }
+
+    return 0;
+}
+
+HRESULT DInput8_GetMouseState(DIMOUSESTATE2 *state)
+{
+    HRESULT hr;
+
+    if (!PSMOUSE)
+    {
+        return 1;
+    }
+
+    ZeroMemory(state, 20);
+
+    hr = PSMOUSE->GetDeviceState(20, state);
+
+    if (FAILED(hr))
+    {
+        hr = PSMOUSE->Acquire();
+
+        while (hr == DIERR_INPUTLOST)
+        {
+            hr = PSMOUSE->Acquire();
+        }
+
+        ZeroMemory(state, 20);
+
+        return PSMOUSE->GetDeviceState(20, state);
+    }
+
+    return S_OK;
+}
+
+void DIReleaseMouse()
+{
+    if (PSMOUSE)
+    {
+        PSMOUSE->Unacquire();
+        PSMOUSE->Release();
+        PSGLOBAL(m_field1c) = NULL;
+    }
+}
+
+BOOL CALLBACK diPadEnum(LPCDIDEVICEINSTANCEA instance, LPVOID context)
+{
+    static RwInt32 nPadsEnumerated; // real name unknown: named from its use here (was unk_c92468)
+    LPDIRECTINPUTDEVICE8A *pad = NULL;
+
+    if (nPadsEnumerated == 0)
+    {
+        pad = (LPDIRECTINPUTDEVICE8A *)&PSGLOBAL(m_field20);
+    }
+    else if (nPadsEnumerated == 1)
+    {
+        pad = (LPDIRECTINPUTDEVICE8A *)&PSGLOBAL(m_field24);
+    }
+
+    if (!PSDINPUT->CreateDevice(instance->guidInstance, pad, NULL))
+    {
+        if ((*pad)->SetDataFormat(&c_dfDIJoystick2))
+        {
+            (*pad)->Release();
+            return DIENUM_CONTINUE;
+        }
+
+        nPadsEnumerated++;
+
+        if ((*pad)->SetCooperativeLevel((HWND)PSGLOBAL(m_field0), DISCL_FOREGROUND | DISCL_NONEXCLUSIVE))
+        {
+            (*pad)->Release();
+            return DIENUM_CONTINUE;
+        }
+
+        return nPadsEnumerated != 2;
+    }
+
+    return DIENUM_CONTINUE;
+}
+
+HRESULT initPads()
+{
+    HRESULT hr;
+
+    hr = PSDINPUT->EnumDevices(DI8DEVCLASS_GAMECTRL, diPadEnum, NULL, DIEDFL_ATTACHEDONLY);
+
+    if (hr)
+    {
+        return hr;
+    }
+
+    if (PSGLOBAL(m_field20))
+    {
+        hr = diPadSetRanges((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field20), 0);
+
+        if (PSGLOBAL(m_field24))
+        {
+            hr = diPadSetRanges((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field24), 1);
+        }
+
+        return 0;
+    }
+
+    return 1;
+}
+
+void diPadInit()
+{
+    DIPROPDWORD property;
+    DIDEVCAPS caps;
+
+    int i = 0;
+    while (i < 2)
+    {
+        AllValidWinJoys.ClearJoyInfo(i);
+        i++;
+    }
+
+    initPads();
+
+    if (PSGLOBAL(m_field20))
+    {
+        AllValidWinJoys.JoyStickNum[0].bJoyAttachedToPort = true;
+
+        caps.dwSize = sizeof(caps);
+        ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field20))->GetCapabilities(&caps);
+
+        property.diph.dwSize = sizeof(DIPROPDWORD);
+        property.diph.dwHeaderSize = sizeof(DIPROPHEADER);
+        property.diph.dwObj = 0;
+        property.diph.dwHow = 0;
+
+        ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field20))->GetProperty(DIPROP_VIDPID, &property.diph);
+
+        AllValidWinJoys.JoyStickNum[0].wVendorID = LOWORD(property.dwData);
+        AllValidWinJoys.JoyStickNum[0].wProductID = HIWORD(property.dwData);
+
+        ControlsManager.InitDefaultControlConfigJoyPad(32);
+    }
+
+    if (PSGLOBAL(m_field24))
+    {
+        ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field24))->GetProperty(DIPROP_VIDPID, &property.diph);
+
+        AllValidWinJoys.JoyStickNum[1].wVendorID = LOWORD(property.dwData);
+        AllValidWinJoys.JoyStickNum[1].wProductID = HIWORD(property.dwData);
+        AllValidWinJoys.JoyStickNum[1].bJoyAttachedToPort = true;
+    }
 }
 
 char *getDvdGamePath() { return NULL; }
@@ -446,6 +828,7 @@ static void HandleEvent(const PortEvent &event)
             RsEventHandler(rsACTIVATE, (void *)FALSE);
         } else {
             AudioEngine.ResumeAllSounds();
+            PortWindowShowCursor(false);
             RsEventHandler(rsACTIVATE, (void *)TRUE);
             CGame::InitAfterLostFocus();
             ForegroundApp = TRUE;
@@ -578,10 +961,15 @@ int main(int argc, char **argv)
     PSGLOBAL(m_field0) = PortWindowCreate(RsGlobal.appName, RsGlobal.screenWidth, RsGlobal.screenHeight, false);
     if (!PSGLOBAL(m_field0))
         return 1;
+    // the window class's WM_SETCURSOR: no system cursor over the window (the menus draw their own)
+    PortWindowShowCursor(false);
 
     ControlsManager.MakeControllerActionsBlank();
     ControlsManager.InitDefaultControlConfiguration();
-    DInput_InitMouseDevice(false);
+    if (SUCCEEDED(unused_DiCreate8())) {
+        DInput_InitMouseDevice(false);
+        diPadInit();
+    }
     ControlsManager.InitDefaultControlConfigMouse(MousePointerStateHelper.GetMouseSetUp(),
                                                   FrontEndMenuManager.m_ControlMethod == 0);
 
