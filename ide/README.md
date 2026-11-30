@@ -250,6 +250,15 @@ Not built yet, as there's no linker here to try it with (no lld-link, no MSVC `l
 - **Run time.** clang's code doesn't keep cl 13's layout of the stack or its floating-point habits, so nothing says it
   behaves the same where the game depends on undefined behaviour; it's never been run.
 
+### For x86-64: `--x64` (#4421)
+
+`python3 tools/modern.py --x64` compiles the same files for 64-bit Windows (`--target=x86_64-pc-windows-msvc`) into
+`build\modern-x64\`, as a port build: it defines `GTA_PORT`, the switch `src/` uses for what the ports change and no
+matching build defines. It turns on clang's 64-bit warnings (a pointer cast to or from a narrower integer, a 64-bit
+value stored in a 32-bit one) and writes every file's diagnostics to `build\modern-x64\diagnostics.txt`, which is
+the x64 port's inventory of what isn't 64-bit clean (#4421 has it by class and unit). VC7's headers know `_WIN64`;
+its `SETJMP.H` has no x64 `jmp_buf`, so rtpng.c needs a modern CRT's.
+
 ## What it needs
 
 - **Python 3** (3.8 or later). `ide.cmd` runs it with `GTASA_PYTHON` if that's set (a full path to `python.exe`),
