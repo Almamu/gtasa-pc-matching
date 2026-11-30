@@ -7,7 +7,7 @@ These are the vehicles' and objects' call sites, switched to the merged names:
 
 - Physical.h (#4573): `PHYSICAL_GRAVITY` for the 0.008f gravity in the buoyancy tests and constants (Automobile, Bike,
   boat, train, Vehicle), the planes', helis' and RC vehicles' lift and thrust forces (Vehicle.cpp), the door's and
-  the breaking objects' fall, Bmx's sprint boost and Bike's wheelie push (34 literals). `PHYSICAL_MAX_STATIC_FRAMES`
+  the breaking objects' fall, Bmx's sprint boost and Bike's player boost (34 literals). `PHYSICAL_MAX_STATIC_FRAMES`
   for the `> 10` / `= 10` static-frame caps in Object.cpp and Bike.cpp.
 - Pad.h (#4573): `PAD_STICK_RANGE` for the `/ 128.0f` stick scales in Automobile, Bike, Bmx, boat, Heli, Planes,
   QuadBike and Vehicle (41 literals, `1.0f / 128.0f` included).
