@@ -1311,17 +1311,17 @@
 					Name="Matching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						PrecompiledHeaderThrough="Game/precompiled_tlate.h"
-						PrecompiledHeaderFile="$(IntDir)/gtasa_tlate.pch"
-						ForcedIncludeFiles="Game/precompiled_tlate.h;$(NoInherit)"/>
+						PrecompiledHeaderThrough="Game/precompiled_short.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_short.pch"
+						ForcedIncludeFiles="Game/precompiled_short.h;$(NoInherit)"/>
 				</FileConfiguration>
 				<FileConfiguration
 					Name="NonMatching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						PrecompiledHeaderThrough="Game/precompiled_tlate.h"
-						PrecompiledHeaderFile="$(IntDir)/gtasa_tlate.pch"
-						ForcedIncludeFiles="Game/precompiled_tlate.h;$(NoInherit)"/>
+						PrecompiledHeaderThrough="Game/precompiled_short.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_short.pch"
+						ForcedIncludeFiles="Game/precompiled_short.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
 			<File
