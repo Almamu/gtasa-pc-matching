@@ -2,6 +2,10 @@
 
 #include "dma.h"
 
+// the time step is a 50th of a second (20 ms): a speed per step times this is per second. Real name unknown: Android
+// has the literals
+#define TIMER_STEPS_PER_SECOND 50.0f  // real name unknown
+
 class CTimer
 {
 public:
@@ -46,12 +50,15 @@ public:
     // GetTimeStepInSeconds (the first is carctrl.cpp's, 420b00). Android's `ms_fTimeStep / 50.0f * 1000.0f` folds the
     // constants another way (gangwars.cpp), and with the member in brackets CTaskSimpleGunControl::ProcessPed's later
     // MagnitudeSqr keeps other operands: the inline call is part of what it spends (#3751)
-    static uint32 GetTimeElapsedInMilliseconds() { return (GetTimeStep() / 50.0f) * 1000.0f; }
+    static uint32 GetTimeElapsedInMilliseconds() { return (GetTimeStep() / TIMER_STEPS_PER_SECOND) * 1000.0f; }
     static float GetTimeElapsedInSeconds() { return GetTimeElapsedInMilliseconds() / 1000.0f; }
     // the member, as Android's: script.cpp's run has this copy (4633b0) and no GetTimeStepInSecondsNonClipped (the
     // first is 5328a0), and the original has no GetTimeStepNonClipped at all. Without the brackets 4633b0 differs
     // (inl4, #3751)
-    static uint32 GetTimeElapsedInMillisecondsNonClipped() { return (ms_fTimeStepNonClipped / 50.0f) * 1000.0f; }
+    static uint32 GetTimeElapsedInMillisecondsNonClipped()
+    {
+        return (ms_fTimeStepNonClipped / TIMER_STEPS_PER_SECOND) * 1000.0f;
+    }
     // GetTimeScale's body ahead of SetTimeScale's: the original's copies in cheat.cpp's run are GetTimeScale (4383e0)
     // then SetTimeScale (4383f0). libGTASA declares SetTimeScale first (Timer.h:88, GetTimeScale :89) but defines it
     // after the class (:115). Defined after the class here, it changes PedGroup's count-fragile 5f8180 (9 bytes), so
@@ -67,8 +74,8 @@ public:
         ms_fTimeStep = timeStep;
     }
     static float GetTimeStepNonClipped() { return ms_fTimeStepNonClipped; }
-    static float GetTimeStepInSeconds() { return (ms_fTimeStep / 50.0f); }
-    static float GetTimeStepInSecondsNonClipped() { return (ms_fTimeStepNonClipped / 50.0f); }
+    static float GetTimeStepInSeconds() { return (ms_fTimeStep / TIMER_STEPS_PER_SECOND); }
+    static float GetTimeStepInSecondsNonClipped() { return (ms_fTimeStepNonClipped / TIMER_STEPS_PER_SECOND); }
     static float GetOldTimeStep() { return ms_fOldTimeStep; }
     // libGTASA's DWARF declares it here (Timer.h:96) and nothing has code for it; PC's copy is script.obj's 4633d0,
     // `xor eax, eax; ret`, after GetTimeElapsedInMillisecondsNonClipped's 4633b0 (stb's 2026-11-27-1331, #3751). Its

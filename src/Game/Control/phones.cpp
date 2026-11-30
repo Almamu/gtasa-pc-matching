@@ -292,7 +292,7 @@ void CPhoneInfo::Update()
 
     if (bDisplayingPhoneMessage && CTimer::GetTimeInMilliseconds() > PhoneEnableControlsTimer)
     {
-        pPlayer->MakePlayerSafe(false, PHONE_EXTINGUISH_RANGE);
+        pPlayer->MakePlayerSafe(false, PLAYER_SAFE_EXTINGUISH_RANGE);
 
         TheCamera.SetWideScreenOff();
 
@@ -371,7 +371,7 @@ void CPhoneInfo::Update()
                             pPlayerPed->SetPedState(PED_MAKE_PHONECALL);
                             CPad::GetPad(0)->DisableControlsPhones();
                             TheCamera.SetWideScreenOn();
-                            pPlayer->MakePlayerSafe(true, PHONE_EXTINGUISH_RANGE);
+                            pPlayer->MakePlayerSafe(true, PLAYER_SAFE_EXTINGUISH_RANGE);
                             pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, ANIM_STD_PED,
                                                                  ANIM_STD_PHONE_IN, 4.0f);
                             pAnim->SetFinishCallback(PhonePickUpCB, &ms_aPhone[i]);

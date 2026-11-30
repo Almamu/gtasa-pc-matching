@@ -770,7 +770,7 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
         if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         ResultNode = ThePaths.FindNodeClosestToCoors(CVector(NewX, NewY, NewZ), PFGRAPH_PEDS,
-                                                     SCRIPT_NODE_SEARCH_ANY_DISTANCE, true, false, false, false, false);
+                                                     PF_HUGE_DIST, true, false, false, false, false);
         if (ResultNode.IsEmpty())
         {
             // the zero goes through temp_float's bits: libGTASA's DWARF gives temp_float (script3.cpp:4328) a location
@@ -803,7 +803,7 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
         if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         ResultNode = ThePaths.FindNodeClosestToCoors(CVector(NewX, NewY, NewZ), PFGRAPH_CARS,
-                                                     SCRIPT_NODE_SEARCH_ANY_DISTANCE, false, true, false, false, false);
+                                                     PF_HUGE_DIST, false, true, false, false, false);
         bool bSuccess;
         CVector Temp = ThePaths.FindNodeCoorsForScript(ResultNode, &bSuccess);
         if (bSuccess)
@@ -1049,7 +1049,7 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
     case COMMAND_GET_CAR_SPEED:
         CollectParameters(1);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
-        *(float *)&ScriptParams[0] = pVehicle->GetMoveSpeed().Magnitude() * SCRIPT_SPEED_SCALE;
+        *(float *)&ScriptParams[0] = pVehicle->GetMoveSpeed().Magnitude() * TIMER_STEPS_PER_SECOND;
         StoreParameters(1);
         return 0;
     case COMMAND_LOAD_CUTSCENE:

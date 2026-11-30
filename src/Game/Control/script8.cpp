@@ -317,11 +317,11 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
         pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
         {
             const CVector &TempVel = pObj->GetMoveSpeed();
-            temp_float = TempVel.x * SCRIPT_SPEED_SCALE;
+            temp_float = TempVel.x * TIMER_STEPS_PER_SECOND;
             *(float *)&ScriptParams[0] = temp_float;
-            temp_float = TempVel.y * SCRIPT_SPEED_SCALE;
+            temp_float = TempVel.y * TIMER_STEPS_PER_SECOND;
             *(float *)&ScriptParams[1] = temp_float;
-            temp_float = TempVel.z * SCRIPT_SPEED_SCALE;
+            temp_float = TempVel.z * TIMER_STEPS_PER_SECOND;
             *(float *)&ScriptParams[2] = temp_float;
         }
         StoreParameters(3);
@@ -339,9 +339,9 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
         XComponent = *(float *)&ScriptParams[1];
         YComponent = *(float *)&ScriptParams[2];
         ZComponent = *(float *)&ScriptParams[3];
-        XComponent /= SCRIPT_SPEED_SCALE;
-        YComponent /= SCRIPT_SPEED_SCALE;
-        ZComponent /= SCRIPT_SPEED_SCALE;
+        XComponent /= TIMER_STEPS_PER_SECOND;
+        YComponent /= TIMER_STEPS_PER_SECOND;
+        ZComponent /= TIMER_STEPS_PER_SECOND;
         VelocityVector = CVector(XComponent, YComponent, ZComponent);
         VelocityVector = Multiply3x3(pObj->GetMatrix(), VelocityVector);
         TempVec.x += VelocityVector.x;
@@ -370,9 +370,9 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
             pObj->SetIsStatic(false);
             pObj->AddToMovingList();
         }
-        XComponent = VelocityVector.x / SCRIPT_SPEED_SCALE;
-        YComponent = VelocityVector.y / SCRIPT_SPEED_SCALE;
-        ZComponent = VelocityVector.z / SCRIPT_SPEED_SCALE;
+        XComponent = VelocityVector.x / TIMER_STEPS_PER_SECOND;
+        YComponent = VelocityVector.y / TIMER_STEPS_PER_SECOND;
+        ZComponent = VelocityVector.z / TIMER_STEPS_PER_SECOND;
         pObj->SetTurnSpeed(XComponent, YComponent, ZComponent);
         return 0;
     case COMMAND_IS_OBJECT_STATIC:
@@ -433,11 +433,11 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
         pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
         TempVec = pObj->GetTurnSpeed();
         TempVec = Multiply3x3(TempVec, pObj->GetMatrix());
-        temp_float = TempVec.x * SCRIPT_SPEED_SCALE;
+        temp_float = TempVec.x * TIMER_STEPS_PER_SECOND;
         *(float *)&ScriptParams[0] = temp_float;
-        temp_float = TempVec.y * SCRIPT_SPEED_SCALE;
+        temp_float = TempVec.y * TIMER_STEPS_PER_SECOND;
         *(float *)&ScriptParams[1] = temp_float;
-        temp_float = TempVec.z * SCRIPT_SPEED_SCALE;
+        temp_float = TempVec.z * TIMER_STEPS_PER_SECOND;
         *(float *)&ScriptParams[2] = temp_float;
         StoreParameters(3);
         return 0;
@@ -448,7 +448,7 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
         TempCoors.y = *(float *)&ScriptParams[2];
         TempCoors.z = *(float *)&ScriptParams[3];
         TempCoors *= CTimer::GetTimeStep();
-        TempCoors /= SCRIPT_SPEED_SCALE;
+        TempCoors /= TIMER_STEPS_PER_SECOND;
         if (!pObj->m_nFlags.bIsStatic)
         {
             CurrentObjectSpeed = pObj->GetMoveSpeed();
@@ -479,7 +479,7 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
     case COMMAND_GET_OBJECT_SPEED:
         CollectParameters(1);
         pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
-        temp_float = pObj->GetMoveSpeed().Magnitude() * SCRIPT_SPEED_SCALE;
+        temp_float = pObj->GetMoveSpeed().Magnitude() * TIMER_STEPS_PER_SECOND;
         *(float *)&ScriptParams[0] = temp_float;
         StoreParameters(1);
         return 0;
@@ -710,13 +710,14 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
         if (iPedID != -1)
         {
             pPed = CPools::GetPedPool().GetAt(iPedID);
-            g_ikChainMan.LookAt("COMMAND_TASK_LOOK_AT_CHAR", pPed, pOtherPed, iTime, BONETAG_HEAD, NULL, false, 0.25f,
-                                500, 6, true);
+            g_ikChainMan.LookAt("COMMAND_TASK_LOOK_AT_CHAR", pPed, pOtherPed, iTime, BONETAG_HEAD, NULL, false,
+                                LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, 6, true);
         }
         else
         {
             RwV3d offset = {0.0f, 0.0f, 0.0f};
-            pTask = new CTaskSimpleTriggerLookAt(pOtherPed, iTime, BONETAG_HEAD, offset, true, 0.25f, 1000, 3);
+            pTask = new CTaskSimpleTriggerLookAt(pOtherPed, iTime, BONETAG_HEAD, offset, true, LOOK_AT_DEFAULT_SPEED,
+                                                 1000, LOOK_AT_DEFAULT_PRIORITY);
             CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
         }
         return 0;
@@ -738,13 +739,14 @@ Int8 CRunningScript::ProcessCommands1400To1499(Int32 CurrCommand)
         if (iPedID != -1)
         {
             pPed = CPools::GetPedPool().GetAt(iPedID);
-            g_ikChainMan.LookAt("COMMAND_TASK_LOOK_AT_VEHICLE", pPed, pVehicle, iTime, -1, NULL, false, 0.25f, 500, 6,
-                                true);
+            g_ikChainMan.LookAt("COMMAND_TASK_LOOK_AT_VEHICLE", pPed, pVehicle, iTime, -1, NULL, false,
+                                LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, 6, true);
         }
         else
         {
             RwV3d offset = {0.0f, 0.0f, 0.0f};
-            pTask = new CTaskSimpleTriggerLookAt(pVehicle, iTime, -1, offset, true, 0.25f, 1000, 3);
+            pTask = new CTaskSimpleTriggerLookAt(pVehicle, iTime, -1, offset, true, LOOK_AT_DEFAULT_SPEED, 1000,
+                                                 LOOK_AT_DEFAULT_PRIORITY);
             CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
         }
         return 0;

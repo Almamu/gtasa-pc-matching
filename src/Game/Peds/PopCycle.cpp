@@ -97,7 +97,7 @@ void CPopCycle::Update()
     CPlayerInfo *pPlayer;
     CVector PlayerPos = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
 
-    if (PlayerPos.z < POP_INTERIOR_MIN_Z || m_pCurrZoneInfo == NULL)
+    if (PlayerPos.z < WORLD_INTERIOR_MIN_Z || m_pCurrZoneInfo == NULL)
     {
         m_pCurrZoneInfo = CTheZones::GetZoneInfo(&PlayerPos, &m_pCurrZone);
         m_nCurrentZoneType = m_pCurrZoneInfo->ZonePopulationType;

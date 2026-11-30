@@ -56,7 +56,8 @@ struct RwStream;
 #define NUM_VEHICLE_MODELS_BLOCKED_BY_SCRIPT 20  // real name unknown: CTheScripts::VehicleModelsBlockedByScript
 #define NUM_CONNECT_LODS_OBJECTS 10  // real name unknown: CTheScripts::ScriptConnectLodsObjects
 #define NUM_ATTACHED_ANIM_GROUPS 8  // real name unknown: CTheScripts::ScriptAttachedAnimGroups
-#define ATTACHED_ANIM_GROUP_NAME_LENGTH 16  // real name unknown: anim_group_attached_to_char::AnimGroupName
+// real name unknown: anim_group_attached_to_char::AnimGroupName; same as ANIM_GROUP_NAME_LENGTH (AnimManager.h)
+#define ATTACHED_ANIM_GROUP_NAME_LENGTH 16
 #define NUM_MULTI_SCRIPTS 200  // real name unknown: CTheScripts::MultiScriptArray, the mission scripts' offsets
 #define NUM_CARDS_IN_STACK 312  // real name unknown: CTheScripts::CardStack, six decks of 52
 #define NUM_SCRIPT_EFFECT_SYSTEMS 32  // real name unknown: CTheScripts::ScriptEffectSystemArray
@@ -100,10 +101,6 @@ struct RwStream;
 #define INTRO_TEXT_CENTRE_SIZE DEFAULT_SCREEN_WIDTH  // real name unknown: the whole screen's width
 
 // the commands' common arguments. Real names unknown: Android has the literals
-// a speed's scale: the scripts give speeds in units a second, and the game's are per 50th of a second (a frame at 50
-// frames a second)
-#define SCRIPT_SPEED_SCALE 50.0f  // real name unknown
-#define SCRIPT_NODE_SEARCH_ANY_DISTANCE 999999.9f  // real name unknown: a closest-node search at any distance
 #define SCRIPT_STAND_STILL_FOREVER 999999  // real name unknown: a CTaskSimpleStandStill's time that never runs out
 #define SCRIPT_MAX_ENTITIES_FOUND 16  // real name unknown: the most entities a command's CWorld::Find* search takes
 // a task command's time argument: -1 for the task's own default time, -2 for one that never runs out

@@ -790,9 +790,11 @@ void CPedToPlayerConversations::Update()
                                 m_StartTime = m_TimeOfLastPlayerConversation = CTimer::GetTimeInMilliseconds();
                                 pPed->DisablePedSpeech(false);
                                 g_ikChainMan.LookAt("Ped2Pl_Conversation", pPed, pPlayerPed, P2P_LOOK_AT_TIME,
-                                                    BONETAG_HEAD, NULL, false, 0.25f, 500, 8, false);
+                                                    BONETAG_HEAD, NULL, false, LOOK_AT_DEFAULT_SPEED,
+                                                    LOOK_AT_DEFAULT_BLEND_TIME, 8, false);
                                 g_ikChainMan.LookAt("Ped2Pl_ConversationP", pPlayerPed, pPed, P2P_LOOK_AT_TIME,
-                                                    BONETAG_HEAD, NULL, false, 0.25f, 500, 8, false);
+                                                    BONETAG_HEAD, NULL, false, LOOK_AT_DEFAULT_SPEED,
+                                                    LOOK_AT_DEFAULT_BLEND_TIME, 8, false);
                                 return;
                             }
 

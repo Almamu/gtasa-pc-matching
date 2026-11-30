@@ -58,8 +58,6 @@ public:
 #define CARGEN_BOAT_RANGE 240.0f  // real name unknown
 #define CARGEN_RANGE 160.0f  // real name unknown
 #define CARGEN_LOW_PRIORITY_MARGIN 20.0f  // real name unknown
-// generators at or above this height are in an interior, not the main map. Real name unknown: Android has the literal
-#define CARGEN_INTERIOR_HEIGHT 950.0f  // real name unknown
 
 class CCarGenerator
 {

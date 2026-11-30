@@ -370,7 +370,7 @@ void CCutsceneMgr::LoadCutsceneData_preload()
     pPlayerPed->ResetSprintEnergy();
     CPad::GetPad(0)->DisableControlsCutscenes();
 
-    pPlayer->MakePlayerSafe(true, CUTSCENE_PLAYER_SAFE_EXTINGUISH_RANGE);
+    pPlayer->MakePlayerSafe(true, PLAYER_SAFE_EXTINGUISH_RANGE);
 
     sprintf(gString, "%s.CUT", ms_cutsceneName);
 
@@ -977,7 +977,7 @@ void CCutsceneMgr::DeleteCutsceneData_overlay()
     pPlayerPed->m_nFlags.bIsVisible = true;
     CPad::GetPad(0)->EnableControlsCutscenes();
 
-    pPlayer->MakePlayerSafe(false, CUTSCENE_PLAYER_SAFE_EXTINGUISH_RANGE);
+    pPlayer->MakePlayerSafe(false, PLAYER_SAFE_EXTINGUISH_RANGE);
 
     if (CGeneral::faststricmp(ms_cutsceneName, "finale"))
     {
@@ -1374,7 +1374,7 @@ void CCutsceneMgr::FinishCutscene()
 
     pPlayerPed->m_nFlags.bIsVisible = true;
 
-    pPlayer->MakePlayerSafe(false, CUTSCENE_PLAYER_SAFE_EXTINGUISH_RANGE);
+    pPlayer->MakePlayerSafe(false, PLAYER_SAFE_EXTINGUISH_RANGE);
 }
 
 uint32 CCutsceneMgr::GetCutsceneTimeInMilleseconds()

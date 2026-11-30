@@ -700,17 +700,17 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         return 0;
     case COMMAND_SET_CHAR_VELOCITY:
         CollectParameters(4);
-        CPools::GetPedPool().GetAt(ScriptParams[0])->SetMoveSpeed(*(float *)&ScriptParams[1] / SCRIPT_SPEED_SCALE,
-                                                                  *(float *)&ScriptParams[2] / SCRIPT_SPEED_SCALE,
-                                                                  *(float *)&ScriptParams[3] / SCRIPT_SPEED_SCALE);
+        CPools::GetPedPool().GetAt(ScriptParams[0])->SetMoveSpeed(*(float *)&ScriptParams[1] / TIMER_STEPS_PER_SECOND,
+                                                                  *(float *)&ScriptParams[2] / TIMER_STEPS_PER_SECOND,
+                                                                  *(float *)&ScriptParams[3] / TIMER_STEPS_PER_SECOND);
         return 0;
     case COMMAND_GET_CHAR_VELOCITY:
     {
         CollectParameters(1);
         const CVector &TempVel = CPools::GetPedPool().GetAt(ScriptParams[0])->GetMoveSpeed();
-        *(float *)&ScriptParams[0] = TempVel.x * SCRIPT_SPEED_SCALE;
-        *(float *)&ScriptParams[1] = TempVel.y * SCRIPT_SPEED_SCALE;
-        *(float *)&ScriptParams[2] = TempVel.z * SCRIPT_SPEED_SCALE;
+        *(float *)&ScriptParams[0] = TempVel.x * TIMER_STEPS_PER_SECOND;
+        *(float *)&ScriptParams[1] = TempVel.y * TIMER_STEPS_PER_SECOND;
+        *(float *)&ScriptParams[2] = TempVel.z * TIMER_STEPS_PER_SECOND;
         StoreParameters(3);
     }
         return 0;
@@ -1560,9 +1560,9 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         XComponent = *(float *)&ScriptParams[1];
         YComponent = *(float *)&ScriptParams[2];
         ZComponent = *(float *)&ScriptParams[3];
-        XComponent /= SCRIPT_SPEED_SCALE;
-        YComponent /= SCRIPT_SPEED_SCALE;
-        ZComponent /= SCRIPT_SPEED_SCALE;
+        XComponent /= TIMER_STEPS_PER_SECOND;
+        YComponent /= TIMER_STEPS_PER_SECOND;
+        ZComponent /= TIMER_STEPS_PER_SECOND;
         VelocityVector = CVector(XComponent, YComponent, ZComponent);
         VelocityVector = Multiply3x3(pVehicle->GetMatrix(), VelocityVector);
         TempVec.x += VelocityVector.x;
@@ -1591,8 +1591,8 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
             pVehicle->SetIsStatic(false);
             pVehicle->AddToMovingList();
         }
-        pVehicle->SetTurnSpeed(VelocityVector.x / SCRIPT_SPEED_SCALE, VelocityVector.y / SCRIPT_SPEED_SCALE,
-                               VelocityVector.z / SCRIPT_SPEED_SCALE);
+        pVehicle->SetTurnSpeed(VelocityVector.x / TIMER_STEPS_PER_SECOND, VelocityVector.y / TIMER_STEPS_PER_SECOND,
+                               VelocityVector.z / TIMER_STEPS_PER_SECOND);
         return 0;
     case COMMAND_GET_CAR_ROTATION_VELOCITY:
         return 0;
