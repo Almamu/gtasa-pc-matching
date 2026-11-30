@@ -17,7 +17,6 @@ src/Game/Control/ are switched to them:
 - Vehicle.cpp: `COMPRESSED_TRANSLATION_SCALE` (CompressedFloat.h) for DoSunGlare's `/ 128.0f` on the collision's
   compressed vertices (18 literals). It is the same 1/128 unit that CompressedFloat.h's own decompression uses. The six
   lines were over 120 columns and are now wrapped.
-
 - Camera.cpp, wave 2's leftovers there (#4456 is closed, and no one holds the file): `PAD_STICK_RANGE` (Pad.h) for
   Process_M16_1stPerson's `fStickX/Y / 128.0f`, IsItTimeForNewcam's `stickRange` and Process_Cam_TwoPlayer's ±128
   clamp of the two pads' summed AimWeaponLeftRight (7), and `DEFAULT_SCREEN_HEIGHT` (skeleton.h) for GetScreenRect's
