@@ -1204,7 +1204,7 @@ void CObjectData::Initialise(char *pFilename, bool bReload)
     ms_aObjectInfo[0].m_fTurnMass = 99999.0f;
     ms_aObjectInfo[0].m_fAirResistance = 0.99f;
     ms_aObjectInfo[0].m_fElasticity = 0.1f;
-    ms_aObjectInfo[0].m_fBuoyancyConstant = 99999.0f * 0.008f * (100.0f / 50.0f);
+    ms_aObjectInfo[0].m_fBuoyancyConstant = 99999.0f * PHYSICAL_GRAVITY * (100.0f / 50.0f);
     ms_aObjectInfo[0].m_fUprootLimit = 0.0f;
     ms_aObjectInfo[0].m_fCollisionDamageMultiplier = 1.0f;
     ms_aObjectInfo[0].m_nCollisionDamageEffect = 0;
@@ -1265,7 +1265,7 @@ void CObjectData::Initialise(char *pFilename, bool bReload)
             ms_aObjectInfo[nObjectIndex].m_pFxSysBP = g_fxMan.FindFxSystemBP(fxName);
 
         ms_aObjectInfo[nObjectIndex].m_fBuoyancyConstant =
-            ms_aObjectInfo[nObjectIndex].m_fMass * (100.0f / fPercentSubmerged) * 0.008f;
+            ms_aObjectInfo[nObjectIndex].m_fMass * (100.0f / fPercentSubmerged) * PHYSICAL_GRAVITY;
         ms_aObjectInfo[nObjectIndex].m_nCollisionDamageEffect = Num1;
         ms_aObjectInfo[nObjectIndex].m_nCollisionSpecial = Num2;
         ms_aObjectInfo[nObjectIndex].m_CamAvoidThis = CamAvoid;
@@ -2170,7 +2170,7 @@ void CFileLoader::LoadEntryExit(const char *pLine)
     float normX, normY, normZ;
     int32 numRandomPeds = 2;
     int32 openTime = 0;
-    int32 shutTime = 24;
+    int32 shutTime = ENTRYEXIT_OPEN_ALL_DAY_SHUT_TIME;
     // dead stores, but the original has them: libGTASA's location lists give all six 0 from here on (an r15c
     // splice of this line into Android's file gives the same lists and the line-0 row)
     posX = posY = posZ = normX = normY = normZ = 0.0f;

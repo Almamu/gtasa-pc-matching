@@ -527,15 +527,15 @@ void CRadar::DrawLegend(Int32 x_position, Int32 y_position, Int32 legend_list_nu
         break;
     }
 
-    CFont::PrintString(x_position + (RsGlobal.screenWidth / 640.0f) * 20.0f,
-                       y_position + (RsGlobal.screenHeight / 448.0f) * 3.0f, pText);
+    CFont::PrintString(x_position + (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH) * 20.0f,
+                       y_position + (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT) * 3.0f, pText);
 
     if (legend_list_num >= 0)
     {
-        RadarBlipSprites[legend_list_num].Draw(CRect(x_position, y_position,
-                                                     x_position + (RsGlobal.screenWidth / 640.0f) * 16.0f,
-                                                     y_position + (RsGlobal.screenWidth / 640.0f) * 16.0f),
-                                               CRGBA(255, 255, 255, 255));
+        RadarBlipSprites[legend_list_num].Draw(
+            CRect(x_position, y_position, x_position + (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH) * 16.0f,
+                  y_position + (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH) * 16.0f),
+            CRGBA(255, 255, 255, 255));
     }
     else
     {
@@ -554,49 +554,53 @@ void CRadar::DrawLegend(Int32 x_position, Int32 y_position, Int32 legend_list_nu
 
         // An arrow blip's icon cycles through its three shapes every 0.6 seconds: above the player (a triangle up),
         // below (down) and level (a square)
-        x_position = x_position + (RsGlobal.screenWidth / 640.0f) * 8.0f;
-        y_position = y_position + (RsGlobal.screenHeight / 448.0f) * 8.0f;
+        x_position = x_position + (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH) * 8.0f;
+        y_position = y_position + (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT) * 8.0f;
 
         switch (WhichToDisplay)
         {
         case BLIP_HEIGHER_THAN_PLAYER:
-            CSprite2d::Draw2DPolygon(x_position + (RsGlobal.screenWidth / 640.0f) * 7.0f,
-                                     y_position + (RsGlobal.screenHeight / 448.0f) * 6.0f,
-                                     x_position - (RsGlobal.screenWidth / 640.0f) * 7.0f,
-                                     y_position + (RsGlobal.screenHeight / 448.0f) * 6.0f, x_position,
-                                     y_position - (RsGlobal.screenHeight / 448.0f) * 7.0f, x_position,
-                                     y_position - (RsGlobal.screenHeight / 448.0f) * 7.0f, CRGBA(0, 0, 0, 255));
-            CSprite2d::Draw2DPolygon(x_position + (RsGlobal.screenWidth / 640.0f) * 5.0f,
-                                     y_position + (RsGlobal.screenHeight / 448.0f) * 5.0f,
-                                     x_position - (RsGlobal.screenWidth / 640.0f) * 5.0f,
-                                     y_position + (RsGlobal.screenHeight / 448.0f) * 5.0f, x_position,
-                                     y_position - (RsGlobal.screenHeight / 448.0f) * 5.0f, x_position,
-                                     y_position - (RsGlobal.screenHeight / 448.0f) * 5.0f, thisBlipColour);
+            CSprite2d::Draw2DPolygon(x_position + (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH) * 7.0f,
+                                     y_position + (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT) * 6.0f,
+                                     x_position - (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH) * 7.0f,
+                                     y_position + (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT) * 6.0f, x_position,
+                                     y_position - (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT) * 7.0f, x_position,
+                                     y_position - (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT) * 7.0f,
+                                     CRGBA(0, 0, 0, 255));
+            CSprite2d::Draw2DPolygon(x_position + (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH) * 5.0f,
+                                     y_position + (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT) * 5.0f,
+                                     x_position - (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH) * 5.0f,
+                                     y_position + (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT) * 5.0f, x_position,
+                                     y_position - (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT) * 5.0f, x_position,
+                                     y_position - (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT) * 5.0f,
+                                     thisBlipColour);
             break;
         case BLIP_LOWER_THAN_PLAYER:
-            CSprite2d::Draw2DPolygon(x_position, y_position + (RsGlobal.screenHeight / 448.0f) * 7.0f, x_position,
-                                     y_position + (RsGlobal.screenHeight / 448.0f) * 7.0f,
-                                     x_position + (RsGlobal.screenWidth / 640.0f) * 7.0f,
-                                     y_position + (RsGlobal.screenHeight / 448.0f) * -6.0f,
-                                     x_position - (RsGlobal.screenWidth / 640.0f) * 7.0f,
-                                     y_position + (RsGlobal.screenHeight / 448.0f) * -6.0f, CRGBA(0, 0, 0, 255));
-            CSprite2d::Draw2DPolygon(x_position, y_position + (RsGlobal.screenHeight / 448.0f) * 5.0f, x_position,
-                                     y_position + (RsGlobal.screenHeight / 448.0f) * 5.0f,
-                                     x_position + (RsGlobal.screenWidth / 640.0f) * 5.0f,
-                                     y_position - (RsGlobal.screenHeight / 448.0f) * 5.0f,
-                                     x_position - (RsGlobal.screenWidth / 640.0f) * 5.0f,
-                                     y_position - (RsGlobal.screenHeight / 448.0f) * 5.0f, thisBlipColour);
+            CSprite2d::Draw2DPolygon(x_position, y_position + (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT) * 7.0f,
+                                     x_position, y_position + (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT) * 7.0f,
+                                     x_position + (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH) * 7.0f,
+                                     y_position + (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT) * -6.0f,
+                                     x_position - (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH) * 7.0f,
+                                     y_position + (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT) * -6.0f,
+                                     CRGBA(0, 0, 0, 255));
+            CSprite2d::Draw2DPolygon(x_position, y_position + (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT) * 5.0f,
+                                     x_position, y_position + (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT) * 5.0f,
+                                     x_position + (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH) * 5.0f,
+                                     y_position - (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT) * 5.0f,
+                                     x_position - (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH) * 5.0f,
+                                     y_position - (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT) * 5.0f,
+                                     thisBlipColour);
             break;
         case BLIP_LEVEL_TO_PLAYER:
-            CSprite2d::DrawRect(CRect(x_position - (RsGlobal.screenWidth / 640.0f) * 5.0f,
-                                      y_position - (RsGlobal.screenHeight / 448.0f) * 5.0f,
-                                      x_position + (RsGlobal.screenWidth / 640.0f) * 5.0f,
-                                      y_position + (RsGlobal.screenHeight / 448.0f) * 5.0f),
+            CSprite2d::DrawRect(CRect(x_position - (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH) * 5.0f,
+                                      y_position - (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT) * 5.0f,
+                                      x_position + (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH) * 5.0f,
+                                      y_position + (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT) * 5.0f),
                                 CRGBA(0, 0, 0, 255));
-            CSprite2d::DrawRect(CRect(x_position - (RsGlobal.screenWidth / 640.0f) * 4.0f,
-                                      y_position - (RsGlobal.screenHeight / 448.0f) * 4.0f,
-                                      x_position + (RsGlobal.screenWidth / 640.0f) * 4.0f,
-                                      y_position + (RsGlobal.screenHeight / 448.0f) * 4.0f),
+            CSprite2d::DrawRect(CRect(x_position - (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH) * 4.0f,
+                                      y_position - (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT) * 4.0f,
+                                      x_position + (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH) * 4.0f,
+                                      y_position + (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT) * 4.0f),
                                 thisBlipColour);
             break;
         }
@@ -628,14 +632,14 @@ void CRadar::LimitToMap(float *pXPos, float *pYPos)
     else
         limit_amount = FrontEndMenuManager.NEW_MAP_SCALE;
 
-    if (*pXPos < (FrontEndMenuManager.MAP_OFFSET_X - limit_amount) * (RsGlobal.screenWidth / 640.0f))
-        *pXPos = (FrontEndMenuManager.MAP_OFFSET_X - limit_amount) * (RsGlobal.screenWidth / 640.0f);
-    if (*pXPos > (FrontEndMenuManager.MAP_OFFSET_X + limit_amount) * (RsGlobal.screenWidth / 640.0f))
-        *pXPos = (FrontEndMenuManager.MAP_OFFSET_X + limit_amount) * (RsGlobal.screenWidth / 640.0f);
-    if (*pYPos < (FrontEndMenuManager.MAP_OFFSET_Y - limit_amount) * (RsGlobal.screenHeight / 448.0f))
-        *pYPos = (FrontEndMenuManager.MAP_OFFSET_Y - limit_amount) * (RsGlobal.screenHeight / 448.0f);
-    if (*pYPos > (RsGlobal.screenHeight / 448.0f) * (limit_amount + FrontEndMenuManager.MAP_OFFSET_Y))
-        *pYPos = (RsGlobal.screenHeight / 448.0f) * (limit_amount + FrontEndMenuManager.MAP_OFFSET_Y);
+    if (*pXPos < (FrontEndMenuManager.MAP_OFFSET_X - limit_amount) * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH))
+        *pXPos = (FrontEndMenuManager.MAP_OFFSET_X - limit_amount) * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH);
+    if (*pXPos > (FrontEndMenuManager.MAP_OFFSET_X + limit_amount) * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH))
+        *pXPos = (FrontEndMenuManager.MAP_OFFSET_X + limit_amount) * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH);
+    if (*pYPos < (FrontEndMenuManager.MAP_OFFSET_Y - limit_amount) * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT))
+        *pYPos = (FrontEndMenuManager.MAP_OFFSET_Y - limit_amount) * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT);
+    if (*pYPos > (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT) * (limit_amount + FrontEndMenuManager.MAP_OFFSET_Y))
+        *pYPos = (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT) * (limit_amount + FrontEndMenuManager.MAP_OFFSET_Y);
 }
 
 UInt8 CRadar::CalculateBlipAlpha(float AlphaMultiplier)
@@ -1018,8 +1022,8 @@ void CRadar::ShowRadarTrace(float fXPos, float fYPos, UInt32 Size, UInt8 R, UInt
 {
     if (FrontEndMenuManager.DisplayingMap)
     {
-        fXPos = (RsGlobal.screenWidth / 640.0f) * fXPos;
-        fYPos = (RsGlobal.screenHeight / 448.0f) * fYPos;
+        fXPos = (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH) * fXPos;
+        fYPos = (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT) * fYPos;
         LimitToMap(&fXPos, &fYPos);
     }
 
@@ -1034,8 +1038,8 @@ void CRadar::ShowRadarTraceWithHeight(float fXPos, float fYPos, UInt32 Size, UIn
 {
     if (FrontEndMenuManager.DisplayingMap)
     {
-        fXPos = (RsGlobal.screenWidth / 640.0f) * fXPos;
-        fYPos = (RsGlobal.screenHeight / 448.0f) * fYPos;
+        fXPos = (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH) * fXPos;
+        fYPos = (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT) * fYPos;
         LimitToMap(&fXPos, &fYPos);
     }
 
@@ -1138,8 +1142,8 @@ void CRadar::DrawRotatingRadarSprite(CSprite2d *pSprite, float fXPos, float fYPo
 {
     if (FrontEndMenuManager.DisplayingMap)
     {
-        fXPos = (RsGlobal.screenWidth / 640.0f) * fXPos;
-        fYPos = (RsGlobal.screenHeight / 448.0f) * fYPos;
+        fXPos = (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH) * fXPos;
+        fYPos = (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT) * fYPos;
         LimitToMap(&fXPos, &fYPos);
     }
 
@@ -1523,10 +1527,10 @@ void CRadar::DrawAreaOnRadar(const CRect &rect, const CRGBA &rgba, bool bFullMap
         TransformRadarPointToScreenSpace(sc[i], cliprd[i]);
         if (FrontEndMenuManager.DisplayingMap)
         {
-            sc[i].x *= (RsGlobal.screenWidth / 640.0f);
-            tc[i].x *= (RsGlobal.screenWidth / 640.0f);
-            sc[i].y *= (RsGlobal.screenHeight / 448.0f);
-            tc[i].y *= (RsGlobal.screenHeight / 448.0f);
+            sc[i].x *= (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH);
+            tc[i].x *= (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH);
+            sc[i].y *= (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT);
+            tc[i].y *= (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT);
         }
     }
 
@@ -1716,8 +1720,8 @@ void CRadar::DrawRadarSprite(UInt16 SpriteID, float fXPos, float fYPos, UInt8 Al
 {
     if (FrontEndMenuManager.DisplayingMap)
     {
-        fXPos = (RsGlobal.screenWidth / 640.0f) * fXPos;
-        fYPos = (RsGlobal.screenHeight / 448.0f) * fYPos;
+        fXPos = (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH) * fXPos;
+        fYPos = (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT) * fYPos;
         LimitToMap(&fXPos, &fYPos);
     }
 
@@ -2313,7 +2317,7 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
                             CSprite2d::DrawCircleAtNearClip(CVector2D(screenPt.x, screenPt.y), new_rad,
                                                             CRGBA(0, 0, 0, 150), 15);
                             CSprite2d::DrawCircleAtNearClip(CVector2D(screenPt.x, screenPt.y),
-                                                            new_rad - RsGlobal.screenWidth / 640.0f,
+                                                            new_rad - RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH,
                                                             CRGBA(220, 220, 220, 200), 15);
                         }
                     }

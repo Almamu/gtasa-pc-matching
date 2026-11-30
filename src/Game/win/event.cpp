@@ -183,42 +183,42 @@ RsEventStatus HandleKeyDown(RsKeyStatus *pKeyStatus)
         {
             if (c == 'D')
             {
-                pad1->PCTempKeyState.LeftStickX = 128;
+                pad1->PCTempKeyState.LeftStickX = PAD_STICK_MAX;
                 return rsEVENTPROCESSED;
             }
             if (c == 'A')
             {
-                pad1->PCTempKeyState.LeftStickX = -128;
+                pad1->PCTempKeyState.LeftStickX = -PAD_STICK_MAX;
                 return rsEVENTPROCESSED;
             }
             if (c == 'W')
             {
-                pad1->PCTempKeyState.LeftStickY = 128;
+                pad1->PCTempKeyState.LeftStickY = PAD_STICK_MAX;
                 return rsEVENTPROCESSED;
             }
             if (c == 'S')
             {
-                pad1->PCTempKeyState.LeftStickY = -128;
+                pad1->PCTempKeyState.LeftStickY = -PAD_STICK_MAX;
                 return rsEVENTPROCESSED;
             }
             if (c == 'J')
             {
-                pad1->PCTempKeyState.RightStickX = 128;
+                pad1->PCTempKeyState.RightStickX = PAD_STICK_MAX;
                 return rsEVENTPROCESSED;
             }
             if (c == 'G')
             {
-                pad1->PCTempKeyState.RightStickX = -128;
+                pad1->PCTempKeyState.RightStickX = -PAD_STICK_MAX;
                 return rsEVENTPROCESSED;
             }
             if (c == 'Y')
             {
-                pad1->PCTempKeyState.RightStickY = 128;
+                pad1->PCTempKeyState.RightStickY = PAD_STICK_MAX;
                 return rsEVENTPROCESSED;
             }
             if (c == 'H')
             {
-                pad1->PCTempKeyState.RightStickY = -128;
+                pad1->PCTempKeyState.RightStickY = -PAD_STICK_MAX;
                 return rsEVENTPROCESSED;
             }
             if (c == 'Z')

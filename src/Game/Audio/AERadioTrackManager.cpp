@@ -860,8 +860,8 @@ void CAERadioTrackManager::DisplayRadioStationName()
                 CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
                 CFont::SetJustify(false);
                 CFont::SetBackground(false, false);
-                CFont::SetScale(0.6f * (RsGlobal.screenWidth * (1.0f / 640.0f)),
-                                0.9f * (RsGlobal.screenHeight * (1.0f / 448.0f)));
+                CFont::SetScale(0.6f * (RsGlobal.screenWidth * (1.0f / DEFAULT_SCREEN_WIDTH)),
+                                0.9f * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT)));
                 CFont::SetProportional(true);
                 CFont::SetOrientation(FO_CENTRE);
                 CFont::SetRightJustifyWrap(0.0f);
@@ -871,8 +871,8 @@ void CAERadioTrackManager::DisplayRadioStationName()
                     CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_GREY));
                 else
                     CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_YELLOW));
-                CFont::PrintString(RsGlobal.screenWidth / 2, 22.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)),
-                                   pStationName);
+                CFont::PrintString(RsGlobal.screenWidth / 2,
+                                   22.0f * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT)), pStationName);
                 RenderFontBuffer();
             }
         }

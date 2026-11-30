@@ -1049,8 +1049,8 @@ void CFireManager::Update()
             CVector TempCoors = m_Fires[BiggestFire].m_vLocation;
             TempCoors.z += 5.0f;
             CShadows::StoreStaticShadow((u_native)&m_Fires[BiggestFire], SHAD_TYPE_ADDITIVE, gpShadowExplosionTex,
-                                        &TempCoors, Size * 1.2f, 0.0f, 0.0f, Size * -1.2f, 0, R2 * Random,
-                                        G2 * Random, B2 * Random, 10.0f, 1.0f, 40.0f, false, 0.0f);
+                                        &TempCoors, Size * 1.2f, 0.0f, 0.0f, Size * -1.2f, 0, R2 * Random, G2 * Random,
+                                        B2 * Random, 10.0f, 1.0f, STATIC_SHADOW_DEFAULT_DRAW_DIST, false, 0.0f);
 
             if (TotalStrength > FIRE_GROUP_CORONA_STRENGTH)
             {
@@ -1061,30 +1061,30 @@ void CFireManager::Update()
                 ToCam.Normalise();
                 CoronaCoors += ToCam * 3.5f;
 
-                CCoronas::RegisterCorona((u_native)&m_Fires[BiggestFire], NULL, R2 * Random, G2 * Random, B2 * Random,
-                                         255, CoronaCoors, Size * 0.5f, 70.0f, CCoronas::CORONATYPE_HEADLIGHT,
-                                         CCoronas::FLARETYPE_HEADLIGHTS, 0, 0, 0, 0.0f, false, 1.5f, false, 15.0f,
-                                         false, false);
+                CCoronas::RegisterCorona(
+                    (u_native)&m_Fires[BiggestFire], NULL, R2 * Random, G2 * Random, B2 * Random, 255, CoronaCoors,
+                    Size * 0.5f, 70.0f, CCoronas::CORONATYPE_HEADLIGHT, CCoronas::FLARETYPE_HEADLIGHTS, 0, 0, 0, 0.0f,
+                    false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
                 CoronaCoors.z += 2.0f;
-                CCoronas::RegisterCorona((u_native)&m_Fires[BiggestFire] + 1, NULL, R2 * Random, G2 * Random,
-                                         B2 * Random, 255, CoronaCoors, Size * 0.5f, 70.0f,
-                                         CCoronas::CORONATYPE_HEADLIGHT, CCoronas::FLARETYPE_NONE, 0, 0, 0, 0.0f,
-                                         false, 1.5f, false, 15.0f, false, false);
+                CCoronas::RegisterCorona(
+                    (u_native)&m_Fires[BiggestFire] + 1, NULL, R2 * Random, G2 * Random, B2 * Random, 255, CoronaCoors,
+                    Size * 0.5f, 70.0f, CCoronas::CORONATYPE_HEADLIGHT, CCoronas::FLARETYPE_NONE, 0, 0, 0, 0.0f, false,
+                    CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
                 CoronaCoors.z -= 2.0f;
 
                 CVector Right = TheCamera.GetMatrix().GetRight();
                 Right.z = 0.0f;
                 Right.Normalise();
                 CoronaCoors += Right * 2.0f;
-                CCoronas::RegisterCorona((u_native)&m_Fires[BiggestFire] + 2, NULL, R2 * Random, G2 * Random,
-                                         B2 * Random, 255, CoronaCoors, Size * 0.5f, 70.0f,
-                                         CCoronas::CORONATYPE_HEADLIGHT, CCoronas::FLARETYPE_NONE, 0, 0, 0, 0.0f,
-                                         false, 1.5f, false, 15.0f, false, false);
+                CCoronas::RegisterCorona(
+                    (u_native)&m_Fires[BiggestFire] + 2, NULL, R2 * Random, G2 * Random, B2 * Random, 255, CoronaCoors,
+                    Size * 0.5f, 70.0f, CCoronas::CORONATYPE_HEADLIGHT, CCoronas::FLARETYPE_NONE, 0, 0, 0, 0.0f, false,
+                    CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
                 CoronaCoors -= Right * 4.0f;
-                CCoronas::RegisterCorona((u_native)&m_Fires[BiggestFire] + 3, NULL, R2 * Random, G2 * Random,
-                                         B2 * Random, 255, CoronaCoors, Size * 0.5f, 70.0f,
-                                         CCoronas::CORONATYPE_HEADLIGHT, CCoronas::FLARETYPE_NONE, 0, 0, 0, 0.0f,
-                                         false, 1.5f, false, 15.0f, false, false);
+                CCoronas::RegisterCorona(
+                    (u_native)&m_Fires[BiggestFire] + 3, NULL, R2 * Random, G2 * Random, B2 * Random, 255, CoronaCoors,
+                    Size * 0.5f, 70.0f, CCoronas::CORONATYPE_HEADLIGHT, CCoronas::FLARETYPE_NONE, 0, 0, 0, 0.0f, false,
+                    CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
             }
         }
     }

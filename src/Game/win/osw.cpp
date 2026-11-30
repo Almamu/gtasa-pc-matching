@@ -1869,11 +1869,11 @@ int CapturePad(unsigned int padID)
 
         if (!FrontEndMenuManager.m_PrefsJoyLeftAxisInvert)
         {
-            pPad->PCTempJoyState.LeftStickX = padX1 * 128.0f;
+            pPad->PCTempJoyState.LeftStickX = padX1 * PAD_STICK_RANGE;
         }
         else
         {
-            pPad->PCTempJoyState.LeftStickY = padX1 * 128.0f;
+            pPad->PCTempJoyState.LeftStickY = padX1 * PAD_STICK_RANGE;
         }
     }
 
@@ -1886,11 +1886,11 @@ int CapturePad(unsigned int padID)
 
         if (!FrontEndMenuManager.m_PrefsJoyLeftAxisInvert)
         {
-            pPad->PCTempJoyState.LeftStickY = padY1 * 128.0f;
+            pPad->PCTempJoyState.LeftStickY = padY1 * PAD_STICK_RANGE;
         }
         else
         {
-            pPad->PCTempJoyState.LeftStickX = padY1 * 128.0f;
+            pPad->PCTempJoyState.LeftStickX = padY1 * PAD_STICK_RANGE;
         }
     }
 
@@ -1903,11 +1903,11 @@ int CapturePad(unsigned int padID)
 
         if (!FrontEndMenuManager.m_PrefsJoyRightAxisInvert)
         {
-            pPad->PCTempJoyState.RightStickX = padX2 * 128.0f;
+            pPad->PCTempJoyState.RightStickX = padX2 * PAD_STICK_RANGE;
         }
         else
         {
-            pPad->PCTempJoyState.RightStickY = padX2 * 128.0f;
+            pPad->PCTempJoyState.RightStickY = padX2 * PAD_STICK_RANGE;
         }
     }
 
@@ -1920,11 +1920,11 @@ int CapturePad(unsigned int padID)
 
         if (!FrontEndMenuManager.m_PrefsJoyRightAxisInvert)
         {
-            pPad->PCTempJoyState.RightStickY = padY2 * 128.0f;
+            pPad->PCTempJoyState.RightStickY = padY2 * PAD_STICK_RANGE;
         }
         else
         {
-            pPad->PCTempJoyState.RightStickX = padY2 * 128.0f;
+            pPad->PCTempJoyState.RightStickX = padY2 * PAD_STICK_RANGE;
         }
     }
 

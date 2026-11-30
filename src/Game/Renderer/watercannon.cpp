@@ -455,8 +455,10 @@ void CAutomobile::FireTruckControl(CFire *pFire)
         else
         {
             // the global, not GetTimeStep(): through the inline, cl reads it before the call
-            GunOrientation -= CPad::GetPad(0)->GetCarGunLeftRight() * CTimer::ms_fTimeStep * PLAYER_FIRETRUCK_ROTATE_RATE / 128.0f;
-            GunElevation += CPad::GetPad(0)->GetCarGunUpDown() * CTimer::ms_fTimeStep * PLAYER_FIRETRUCK_ELEVATE_RATE / 128.0f;
+            GunOrientation -= CPad::GetPad(0)->GetCarGunLeftRight() * CTimer::ms_fTimeStep *
+                              PLAYER_FIRETRUCK_ROTATE_RATE / PAD_STICK_RANGE;
+            GunElevation += CPad::GetPad(0)->GetCarGunUpDown() * CTimer::ms_fTimeStep * PLAYER_FIRETRUCK_ELEVATE_RATE /
+                            PAD_STICK_RANGE;
         }
 
         if (GunOrientation < -PI)
