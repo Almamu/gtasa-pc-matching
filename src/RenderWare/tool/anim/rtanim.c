@@ -23,8 +23,11 @@ void RtAnimAnimationFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToP
 
 RwFreeList *RtAnimAnimationFreeList;
 RwFreeList RtAnimAnimationFreeListSpace;
+/* the most interpolator schemes RtAnimRegisterInterpolationScheme takes */
+#define rtANIMMAXINTERPOLATORS 16 /* real name unknown */
+
 RwInt32 RtAnimInterpolatorInfoBlockNumEntries = 0;
-RtAnimInterpolatorInfo RtAnimInterpolatorInfoBlock[16];
+RtAnimInterpolatorInfo RtAnimInterpolatorInfoBlock[rtANIMMAXINTERPOLATORS];
 
 /* Clearing instance and returning it once is the SDK's own idiom, as HAnimOpen and UVAnimOpen write it; Android's
  * returns NULL from the test, which cl 13 makes branchless (neg, sbb, and) */
@@ -65,7 +68,7 @@ RwBool RtAnimInitialize(void)
 
 RwBool RtAnimRegisterInterpolationScheme(RtAnimInterpolatorInfo *interpInfo)
 {
-    if (RtAnimInterpolatorInfoBlockNumEntries < 16)
+    if (RtAnimInterpolatorInfoBlockNumEntries < rtANIMMAXINTERPOLATORS)
     {
         RwInt32 i;
 

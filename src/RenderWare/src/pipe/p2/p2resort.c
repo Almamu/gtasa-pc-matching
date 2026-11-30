@@ -7,6 +7,12 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/pipe/p2
 
 #define KEY(_p) (*(RwUInt32 *)((_p) + elementKeyOffset))
 
+/* the radix sort's stack of deferred partitions (one per key bit at most), and the partitions it leaves to the
+   insertion sort: this many elements or fewer (the insertion sort's first minimum is searched for in the first
+   RXRADIXSORTMINPARTITION) */
+#define RXRADIXSORTSTACKDEPTH 32  /* real name unknown */
+#define RXRADIXSORTMINPARTITION 5  /* real name unknown */
+
 #define SWAPELEMENTS(_a, _b, _size) \
     { \
         RwUInt8 *_l = (_a); \
@@ -73,7 +79,7 @@ struct tagStackEntry
 static void _repartition(RwUInt8 *l, RwUInt8 *r, RwUInt32 elementSize, RwUInt32 elementKeyOffset,
                          RwUInt32 partitioningBit)
 {
-    StackEntry stack[32], *stackptr;
+    StackEntry stack[RXRADIXSORTSTACKDEPTH], *stackptr;
 
     stackptr = stack;
     PUSH(l, r, partitioningBit);
@@ -128,7 +134,7 @@ static void _repartition(RwUInt8 *l, RwUInt8 *r, RwUInt32 elementSize, RwUInt32 
                     RwUInt8 *defer_l = r + elementSize;
                     RwUInt8 *defer_r = saver;
 
-                    if (defer_r >= defer_l + 5 * elementSize)
+                    if (defer_r >= defer_l + RXRADIXSORTMINPARTITION * elementSize)
                     {
                         PUSH(defer_l, defer_r, partitioningBit);
                     }
@@ -136,7 +142,7 @@ static void _repartition(RwUInt8 *l, RwUInt8 *r, RwUInt32 elementSize, RwUInt32 
                     r = l - elementSize;
                     l = savel;
                 }
-            } while (r >= savel + 5 * elementSize);
+            } while (r >= savel + RXRADIXSORTMINPARTITION * elementSize);
         }
     } while (stackptr != stack);
 }
@@ -174,7 +180,7 @@ void _rx_rxRadixExchangeSort(void *elements, RwUInt32 numElements, RwUInt32 elem
     }
     else
     {
-        if (numElements > 5)
+        if (numElements > RXRADIXSORTMINPARTITION)
         {
             _repartition((RwUInt8 *)elements, (RwUInt8 *)elements + (numElements - 1) * elementSize, elementSize,
                          elementKeyOffset, 1 << _msbitpos(keyHi));

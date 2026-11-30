@@ -52,7 +52,7 @@ boolean BufferEmptyOutputBuffer(j_compress_ptr cinfo)
 
 void BufferTermDestination(j_compress_ptr cinfo)
 {
-    int32 size = cinfo->dest->next_output_byte - jpegBuffer;
+    int32 size = (int32)(cinfo->dest->next_output_byte - jpegBuffer);
 
     if (g_tmp_buffer_offset + size < g_tmp_buffer_size)
     {
@@ -115,7 +115,7 @@ boolean HDEmptyOutputBuffer(j_compress_ptr cinfo)
 
 void HDTermDestination(j_compress_ptr cinfo)
 {
-    int32 size = cinfo->dest->next_output_byte - jpegBuffer;
+    int32 size = (int32)(cinfo->dest->next_output_byte - jpegBuffer);
 
     if (size > 0)
         CFileMgr::Write(gFileId, (char *)jpegBuffer, size);
@@ -137,7 +137,7 @@ void JPegCompressScreen(RwCamera *pCamera, jpeg_destination_mgr &dest_mgr)
 
     cinfo.image_width = pImage->width;
     cinfo.image_height = pImage->height;
-    cinfo.input_components = 4;
+    cinfo.input_components = JPEG_BYTES_PER_PIXEL;
     cinfo.dct_method = JDCT_FLOAT;
 
     cinfo.dest = &dest_mgr;
@@ -150,7 +150,7 @@ void JPegCompressScreen(RwCamera *pCamera, jpeg_destination_mgr &dest_mgr)
     uint8 *pScanBuffer = pBuffer;
     while (cinfo.next_scanline < cinfo.image_height)
     {
-        pScanBuffer = pBuffer + scanline * pImage->width * 4;
+        pScanBuffer = pBuffer + scanline * pImage->width * JPEG_BYTES_PER_PIXEL;
         if (jpeg_write_scanlines(&cinfo, &pScanBuffer, 1) != 1)
             break;
         scanline++;
@@ -170,7 +170,8 @@ bool CopyCameraRasterScanlineToTexture(RwRaster *pRaster, int32 scanline, uint32
         // RV: libGTASA declares rgb as a CRGBA (DWARF line 739; Android's CRGBA rgb(r, g, b, 255)); declared so, it
         // calls PC's out-of-line CRGBA::CRGBA(r, g, b, a) (7170c0), and PC's function makes no such call, so PC's
         // source didn't have it
-        RwRGBA rgb = {gJPegScanline[i * 4], gJPegScanline[i * 4 + 1], gJPegScanline[i * 4 + 2], 255};
+        RwRGBA rgb = {gJPegScanline[i * JPEG_BYTES_PER_PIXEL], gJPegScanline[i * JPEG_BYTES_PER_PIXEL + 1],
+                      gJPegScanline[i * JPEG_BYTES_PER_PIXEL + 2], 255};
         *pDst = RwRGBAToPixel(&rgb, RwRasterGetFormat(pRaster));
         pDst++;
     }

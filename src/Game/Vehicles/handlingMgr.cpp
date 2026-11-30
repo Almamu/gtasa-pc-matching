@@ -53,7 +53,7 @@ int cHandlingDataMgr::FindExactWord(char *szLine, char *szArray, int nWidth, int
 
     while (true)
     {
-        len = strlen(ptrArray);
+        len = (int)strlen(ptrArray);
         strncpy(szKeyword, ptrArray, len);
 
         if (strncmp(szLine, szKeyword, len) == 0)

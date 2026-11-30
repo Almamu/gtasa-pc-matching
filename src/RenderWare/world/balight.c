@@ -11,6 +11,13 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/balig
 
 #define RWLIGHTGLOBAL(var) (RWPLUGINOFFSET(rpLightGlobals, RwEngineInstance, lightModule.globalsOffset)->var)
 
+/* a streamed light's typeAndFlags: the RpLightType in bits 16-23, the RpLightFlag in the bottom byte */
+#define rpLIGHTSTREAMTYPESHIFT 16  /* real name unknown */
+
+/* lights streamed before this version store the cone angle's tangent, not minus its cosine; named in the pattern of
+   rwplcore.h's rwLIBRARYVERSION34001 and the like */
+#define rwLIBRARYVERSION30300 0x30300  /* real name unknown */
+
 static RwModuleInfo lightModule;
 
 /* Android's (sizeof(RpLight) is the original's 0x40): the first of the file's .data (8d62f8) */
@@ -155,7 +162,7 @@ const RpLight *RpLightStreamWrite(const RpLight *light, RwStream *stream)
     lite.blue = light->color.blue;
     lite.minusCosAngle = light->minusCosAngle;
     type = RpLightGetType(light);
-    lite.typeAndFlags = (type << 16) | RpLightGetFlags(light);
+    lite.typeAndFlags = (type << rpLIGHTSTREAMTYPESHIFT) | RpLightGetFlags(light);
 
     RwMemRealToFloat32(&lite.radius, sizeof(lite.radius));
     RwMemRealToFloat32(&lite.red, sizeof(lite.red));
@@ -200,7 +207,7 @@ RpLight *RpLightStreamRead(RwStream *stream)
 
         RwMemNative32(&lite, sizeof(lite));
 
-        light = RpLightCreate((lite.typeAndFlags >> 16) & 0xff);
+        light = RpLightCreate((lite.typeAndFlags >> rpLIGHTSTREAMTYPESHIFT) & 0xff);
         if (!light)
         {
             return NULL;
@@ -218,7 +225,7 @@ RpLight *RpLightStreamRead(RwStream *stream)
         light->color.green = lite.green;
         light->color.blue = lite.blue;
 
-        if (version < 0x30300)
+        if (version < rwLIBRARYVERSION30300)
         {
             /* older streams store the cone angle's tangent */
             RWMINUSCOSFROMTAN(light->minusCosAngle, lite.minusCosAngle);

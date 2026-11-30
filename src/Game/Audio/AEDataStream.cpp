@@ -87,7 +87,7 @@ bool CAEDataStream::Initialise()
 
 HRESULT CAEDataStream::Read(void *pv, ULONG cb, ULONG *pcbRead)
 {
-    *pcbRead = FillBuffer(pv, cb);
+    *pcbRead = (ULONG)FillBuffer(pv, cb);
     return S_OK;
 }
 

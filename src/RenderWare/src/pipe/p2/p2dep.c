@@ -641,7 +641,7 @@ static RwUInt32 _ForAllNodesWriteClusterAllocations(RxPipeline *pipeline, RwScop
 
     miteBase = (RwUInt8 *)StalacMiteAlloc(0);
 
-    i = titeBase - miteBase;
+    i = (RwUInt32)(titeBase - miteBase);
 
     memset(miteBase, 0, i);
 

@@ -77,13 +77,16 @@ extern "C" {
 #endif
 /* The game's paths are Windows' (backslashes, any case): its fopen and chdir (CFileMgr, RenderWare's file system,
    libpng's callers) go through the port's, which resolve them as Windows' file system would (platform/win32.cpp's
-   ResolvePath). Declared after the system's headers, so those keep their own names. */
+   ResolvePath). Its getcwd (CFileMgr::Initialise's root, 128 bytes) gives a long path as a short alias
+   (platform/paths.cpp). Declared after the system's headers, so those keep their own names. */
 FILE *gtasa_fopen(const char *name, const char *mode);
 int gtasa_chdir(const char *path);
 int gtasa_mkdir(const char *path, mode_t mode);
+char *gtasa_getcwd(char *buffer, size_t size);
 #define fopen gtasa_fopen
 #define chdir gtasa_chdir
 #define mkdir gtasa_mkdir
+#define getcwd gtasa_getcwd
 
 /* MSVC's CRT has these in place; they are written in port/linux/platform/crt.c */
 char *strupr(char *s);

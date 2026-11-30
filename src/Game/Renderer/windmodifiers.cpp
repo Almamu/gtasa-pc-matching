@@ -12,7 +12,7 @@ void CWindModifiers::RegisterOne(CVector Coors, Int32 Type, float Multiplier)
     if (Number < NUM_WINDMODIFIERS)
     {
         // only those near the camera matter
-        if ((Coors - TheCamera.GetPosition()).Magnitude() < 200.0f)
+        if ((Coors - TheCamera.GetPosition()).Magnitude() < WINDMODIFIER_REGISTER_RANGE)
         {
             Array[Number].Coors = Coors;
             Array[Number].Type = Type;
@@ -36,29 +36,29 @@ bool CWindModifiers::FindWindModifier(CVector Coors, float *pX, float *pY)
         switch (Array[C].Type)
         {
         case CWindModifier::HELI:
-            HeightDist = ABS(Coors.z + 15.0f - Array[C].Coors.z);
+            HeightDist = ABS(Coors.z + WINDMODIFIER_HELI_HEIGHT_OFFSET - Array[C].Coors.z);
 
-            if (HeightDist < 40.0f)
+            if (HeightDist < WINDMODIFIER_HELI_HEIGHT_RANGE)
             {
-                HeightFactor = 1.0f - HeightDist / 40.0f;
+                HeightFactor = 1.0f - HeightDist / WINDMODIFIER_HELI_HEIGHT_RANGE;
 
                 Diff = Coors - Array[C].Coors;
                 Dist = Diff.Magnitude();
 
-                if (Dist < 50.0f)
+                if (Dist < WINDMODIFIER_HELI_RANGE)
                 {
-                    if (Dist < 20.0f)
+                    if (Dist < WINDMODIFIER_HELI_FULL_DIST)
                     {
                         Factor = 1.0f;
                     }
                     else
                     {
-                        Factor = 1.0f - (Dist - 20.0f) / 30.0f;
+                        Factor = 1.0f - (Dist - WINDMODIFIER_HELI_FULL_DIST) / WINDMODIFIER_HELI_FADE_DIST;
                     }
 
                     Factor *= Array[C].Multiplier;
 
-                    Factor *= 0.2f * HeightFactor;
+                    Factor *= WINDMODIFIER_HELI_STRENGTH * HeightFactor;
 
                     // pushed away from the source (the last one in range wins)
                     dX = Diff.x * Factor / Dist;

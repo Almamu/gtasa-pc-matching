@@ -14,9 +14,9 @@
 
 // Android's, in its order
 CText TheText;
-char gGxtString[550];
-char gGxtString2[550];
-char GxtErrorString[25];
+char gGxtString[GXT_STRING_LENGTH];
+char gGxtString2[GXT_STRING_LENGTH];
+char GxtErrorString[GXT_ERROR_STRING_LENGTH];
 
 // libGTASA's order (DWARF: UpperCaseTable 521, FrenchUpperCaseTable 531), which the original's .data has too (8d3038,
 // 8d30b8); Android's text has them the other way round
@@ -198,7 +198,7 @@ void CMissionTextOffsets::Load(const UInt32 Bytes, s_native FileId, UInt32 *pNum
     {
         MissionTextOffset *pEntry = &OffsetEntries[loop];
         char *pDest = pEntry->KeyStem;
-        for (loop2 = 0; loop2 < 8; loop2++)
+        for (loop2 = 0; loop2 < MISSION_TEXT_NAME_LENGTH; loop2++)
         {
             CFileMgr::Read(FileId, &CharacterFromFile, 1);
             *pDest = CharacterFromFile;
@@ -226,11 +226,11 @@ char CText::GetUpperCase(const char C)
     {
     case 'e':
         if (C >= 'a' && C <= 'z')
-            return C - 32;
+            return C - ('a' - 'A');
         break;
     case 'f':
         if (C >= 'a' && C <= 'z')
-            return C - 32;
+            return C - ('a' - 'A');
         if (C >= 128 && C <= 255)
             return FrenchUpperCaseTable[C - 128];
         break;
@@ -238,7 +238,7 @@ char CText::GetUpperCase(const char C)
     case 'i':
     case 's':
         if (C >= 'a' && C <= 'z')
-            return C - 32;
+            return C - ('a' - 'A');
         if (C >= 128 && C <= 255)
             return UpperCaseTable[C - 128];
         break;
@@ -250,14 +250,15 @@ char CText::GetUpperCase(const char C)
 char *GxtCharToAscii(char *pInString, UInt8 amount_to_shift)
 {
     char *pU = pInString;
-    static char aStr[256];
+    static char aStr[GXT_ASCII_STRING_LENGTH];
     Int32 I = 0;
 
     if (amount_to_shift > 0)
         pU += amount_to_shift;
 
-    while (pU && I < 255 && *pU != 0)
+    while (pU && I < GXT_ASCII_STRING_LENGTH - 1 && *pU != 0)
     {
+        // the GXT font's accented letters (0x80-0xcf) back to their Latin-1 codes, a run at a time; '#' for the rest
         if (*pU >= 0x80)
         {
             if (*pU <= 0x83)
@@ -299,10 +300,10 @@ char *GxtCharToAscii(char *pInString, UInt8 amount_to_shift)
 char *GxtCharToAsciiForSaveLoad(char *pInString)
 {
     char *pU = pInString;
-    static char aStr[256];
+    static char aStr[GXT_ASCII_STRING_LENGTH];
     Int32 I = 0;
 
-    while (pU && I <= 255 && *pU != 0)
+    while (pU && I <= GXT_ASCII_STRING_LENGTH - 1 && *pU != 0)
     {
         if (*pU >= 127 || *pU == '/' || *pU == '*' || *pU == '?')
             aStr[I] = ' ';
@@ -370,19 +371,19 @@ void CText::Load(bool8 bKeepMissionText)
 
     switch (FrontEndMenuManager.m_PrefsLanguage)
     {
-    case 0:
+    case LANGUAGE_ENGLISH:
         sprintf(Filename, "AMERICAN.GXT");
         break;
-    case 1:
+    case LANGUAGE_FRENCH:
         sprintf(Filename, "FRENCH.GXT");
         break;
-    case 2:
+    case LANGUAGE_GERMAN:
         sprintf(Filename, "GERMAN.GXT");
         break;
-    case 3:
+    case LANGUAGE_ITALIAN:
         sprintf(Filename, "ITALIAN.GXT");
         break;
-    case 4:
+    case LANGUAGE_SPANISH:
         sprintf(Filename, "SPANISH.GXT");
         break;
     }
@@ -392,7 +393,7 @@ void CText::Load(bool8 bKeepMissionText)
     CFileMgr::Read(FileId, (char *)&TempUInt16, sizeof(UInt16));
     CFileMgr::Read(FileId, (char *)&TempUInt16, sizeof(UInt16));
 
-    NumOfCharactersRead = 4;
+    NumOfCharactersRead = GXT_HEADER_SIZE;
 
     while (!bReadKeyChunk || !bReadTextChunk)
     {
@@ -400,17 +401,17 @@ void CText::Load(bool8 bKeepMissionText)
 
         if (Head.Size != 0)
         {
-            if (strncmp(Head.Type, "TABL", 4) == 0)
+            if (strncmp(Head.Type, "TABL", sizeof(Head.Type)) == 0)
             {
-                MissionTextOffsets.Load(Head.Size, FileId, &NumOfCharactersRead, 0x58000);
+                MissionTextOffsets.Load(Head.Size, FileId, &NumOfCharactersRead, GXT_MAIN_FILE_SIZE);
                 bUsesMultipleTextChunks = true;
             }
-            else if (strncmp(Head.Type, "TKEY", 4) == 0)
+            else if (strncmp(Head.Type, "TKEY", sizeof(Head.Type)) == 0)
             {
                 KeyArray.Load(Head.Size, FileId, &NumOfCharactersRead, false);
                 bReadKeyChunk = true;
             }
-            else if (strncmp(Head.Type, "TDAT", 4) == 0)
+            else if (strncmp(Head.Type, "TDAT", sizeof(Head.Type)) == 0)
             {
                 Data.Load(Head.Size, FileId, &NumOfCharactersRead, false);
                 bReadTextChunk = true;
@@ -475,7 +476,7 @@ void CText::LoadMissionPackText()
     bMissionTextIsLoaded = false;
     bReadKeyChunk = false;
     bReadTextChunk = false;
-    memset(LoadedMissionTextName, 0, 8);
+    memset(LoadedMissionTextName, 0, sizeof(LoadedMissionTextName));
 
     CFileMgr::SetDirMyDocuments();
     sprintf(Filename, "MPACK//MPACK%d//TEXT.GXT", CGame::bMissionPackGame);
@@ -487,19 +488,19 @@ void CText::LoadMissionPackText()
         return;
     }
 
-    if (CFileMgr::Read(FileId, (char *)&TempUInt16, sizeof(UInt16)) != 2)
+    if (CFileMgr::Read(FileId, (char *)&TempUInt16, sizeof(UInt16)) != sizeof(UInt16))
     {
         bMissionTextIsLoaded = false;
         return;
     }
 
-    if (CFileMgr::Read(FileId, (char *)&TempUInt16, sizeof(UInt16)) != 2)
+    if (CFileMgr::Read(FileId, (char *)&TempUInt16, sizeof(UInt16)) != sizeof(UInt16))
     {
         bMissionTextIsLoaded = false;
         return;
     }
 
-    NumOfCharactersRead = 4;
+    NumOfCharactersRead = GXT_HEADER_SIZE;
 
     while (!bReadKeyChunk || !bReadTextChunk)
     {
@@ -511,12 +512,12 @@ void CText::LoadMissionPackText()
 
         if (Head.Size != 0)
         {
-            if (strncmp(Head.Type, "TKEY", 4) == 0)
+            if (strncmp(Head.Type, "TKEY", sizeof(Head.Type)) == 0)
             {
                 MissionTextKeyArray.Load(Head.Size, FileId, &NumOfCharactersRead, false);
                 bReadKeyChunk = true;
             }
-            else if (strncmp(Head.Type, "TDAT", 4) == 0)
+            else if (strncmp(Head.Type, "TDAT", sizeof(Head.Type)) == 0)
             {
                 MissionTextData.Load(Head.Size, FileId, &NumOfCharactersRead, false);
                 bReadTextChunk = true;
@@ -574,7 +575,7 @@ void CText::LoadMissionText(char *pMissionTextStem)
     bMissionTextIsLoaded = false;
     bReadKeyChunk = false;
     bReadTextChunk = false;
-    for (loop = 0; loop < 8; loop++)
+    for (loop = 0; loop < MISSION_TEXT_NAME_LENGTH; loop++)
         LoadedMissionTextName[loop] = 0;
 
     Found = false;
@@ -600,19 +601,19 @@ void CText::LoadMissionText(char *pMissionTextStem)
 
         switch (FrontEndMenuManager.m_PrefsLanguage)
         {
-        case 0:
+        case LANGUAGE_ENGLISH:
             sprintf(Filename, "AMERICAN.GXT");
             break;
-        case 1:
+        case LANGUAGE_FRENCH:
             sprintf(Filename, "FRENCH.GXT");
             break;
-        case 2:
+        case LANGUAGE_GERMAN:
             sprintf(Filename, "GERMAN.GXT");
             break;
-        case 3:
+        case LANGUAGE_ITALIAN:
             sprintf(Filename, "ITALIAN.GXT");
             break;
-        case 4:
+        case LANGUAGE_SPANISH:
             sprintf(Filename, "SPANISH.GXT");
             break;
         }
@@ -631,13 +632,13 @@ void CText::LoadMissionText(char *pMissionTextStem)
 
         NumOfCharactersRead = 0;
 
-        for (IgnoreLoop = 0; IgnoreLoop < 8; IgnoreLoop++)
+        for (IgnoreLoop = 0; IgnoreLoop < MISSION_TEXT_NAME_LENGTH; IgnoreLoop++)
         {
             CFileMgr::Read(FileId, &CheckName[IgnoreLoop], 1);
             NumOfCharactersRead++;
         }
 
-        strncmp(CheckName, pMissionTextStem, 8);
+        strncmp(CheckName, pMissionTextStem, MISSION_TEXT_NAME_LENGTH);
 
         while (!bReadKeyChunk || !bReadTextChunk)
         {
@@ -645,12 +646,12 @@ void CText::LoadMissionText(char *pMissionTextStem)
 
             if (Head.Size != 0)
             {
-                if (strncmp(Head.Type, "TKEY", 4) == 0)
+                if (strncmp(Head.Type, "TKEY", sizeof(Head.Type)) == 0)
                 {
                     MissionTextKeyArray.Load(Head.Size, FileId, &NumOfCharactersRead, false);
                     bReadKeyChunk = true;
                 }
-                else if (strncmp(Head.Type, "TDAT", 4) == 0)
+                else if (strncmp(Head.Type, "TDAT", sizeof(Head.Type)) == 0)
                 {
                     MissionTextData.Load(Head.Size, FileId, &NumOfCharactersRead, false);
                     bReadTextChunk = true;
@@ -694,7 +695,7 @@ void CText::Unload(bool8 bKeepMissionText)
         MissionTextData.Unload();
 
         bMissionTextIsLoaded = false;
-        for (loop = 0; loop < 8; loop++)
+        for (loop = 0; loop < MISSION_TEXT_NAME_LENGTH; loop++)
             LoadedMissionTextName[loop] = 0;
     }
 }
@@ -703,7 +704,7 @@ char *CText::Get(const char *Ident)
 {
     char *pReturnText;
     Bool8 Found = false;
-    char ErrorString[25];
+    char ErrorString[GXT_ERROR_STRING_LENGTH];
 
     if (Ident[0] == ' ' || Ident[0] == 0)
     {
@@ -734,10 +735,10 @@ CText::CText()
     bMissionTextIsLoaded = false;
     bUsesMultipleTextChunks = false;
     LanguageCode = 'e';
-    for (UInt16 loop = 0; loop < 8; loop++)
+    for (UInt16 loop = 0; loop < MISSION_TEXT_NAME_LENGTH; loop++)
         LoadedMissionTextName[loop] = 0;
 
-    for (Int32 i = 0; i < 25; i++)
+    for (Int32 i = 0; i < GXT_ERROR_STRING_LENGTH; i++)
         GxtErrorString[i] = 0;
 }
 

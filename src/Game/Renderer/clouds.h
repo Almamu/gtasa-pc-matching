@@ -15,6 +15,39 @@ extern RwTexture *gpMoonMask;
 #define NUM_MOVING_FOG 350  // 50 on Android: MovingFogInit clears 350 bytes of bUsed here
 #define NUM_MOVING_FOG_VERTICES 6  // a quad, two triangles
 
+// CClouds::Render's sky: the low clouds round the horizon, the star positions (NUM_STARS stars cycle through them),
+// the rainbow's bands, and RenderBottomFromHeight's table of random values, its bottom clouds and its fluffy clouds.
+// Real names unknown: Android has the literals
+#define NUM_LOW_CLOUDS 12  // real name unknown
+#define NUM_STAR_POSITIONS 9  // real name unknown
+#define NUM_STARS 11  // real name unknown
+#define NUM_RAINBOW_BANDS 6  // real name unknown
+#define NUM_CLOUD_RANDOM_VALUES 80  // real name unknown
+#define NUM_BOTTOM_CLOUDS 28  // real name unknown
+#define NUM_FLUFFY_CLOUDS 30  // real name unknown
+// the moon's phases go round once every this many game days. Real name unknown
+#define MOON_CYCLE_DAYS 31.0f  // real name unknown
+
+// the volumetric clouds: drawn no further than VOLUMETRIC_CLOUD_MAX_DIST (or the far clip plane), faded over the last
+// VOLUMETRIC_CLOUD_FADE_DIST, made VOLUMETRIC_CLOUD_CREATE_AHEAD beyond that, faded out at VOLUMETRIC_CLOUD_FADER_SPEED
+// per time step below VOLUMETRIC_CLOUD_SWITCH_HEIGHT (with m_bVolumetricCloudHeightSwitch), and each made with an alpha
+// from VOLUMETRIC_CLOUD_MIN_ALPHA to VOLUMETRIC_CLOUD_MAX_ALPHA. Real names unknown: Android has the literals
+#define VOLUMETRIC_CLOUD_MAX_DIST 600.0f  // real name unknown
+#define VOLUMETRIC_CLOUD_FADE_DIST 100.0f  // real name unknown
+#define VOLUMETRIC_CLOUD_CREATE_AHEAD 200.0f  // real name unknown
+#define VOLUMETRIC_CLOUD_SWITCH_HEIGHT 220.0f  // real name unknown
+#define VOLUMETRIC_CLOUD_FADER_SPEED 4.0f  // real name unknown
+#define VOLUMETRIC_CLOUD_MIN_ALPHA 36  // real name unknown
+#define VOLUMETRIC_CLOUD_MAX_ALPHA 128  // real name unknown
+
+// the moving fog: its wind (x and y), how far round the camera a patch is made (MOVING_FOG_SPREAD across,
+// MOVING_FOG_SPREAD_Z up and down), and how many time steps it takes to fade in or out. Real names unknown: Android
+// has the literals
+#define MOVING_FOG_WIND 0.06f  // real name unknown
+#define MOVING_FOG_SPREAD 58.0f  // real name unknown
+#define MOVING_FOG_SPREAD_Z 5.0f  // real name unknown
+#define MOVING_FOG_FADE_TIME 300.0f  // real name unknown
+
 extern RwTexture *gpCloudTex[2];
 
 class CClouds

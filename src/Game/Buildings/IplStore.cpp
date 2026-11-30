@@ -632,7 +632,7 @@ int32 CIplStore::SetupRelatedIpls(const char *pFilename, int32 index, CEntity **
         CStreaming::LoadAllRequestedModels(false);
     }
 
-    int32 num = ppEntityArrayToUpdate - ppLoadedBuildingsArray;
+    int32 num = (int32)(ppEntityArrayToUpdate - ppLoadedBuildingsArray);
     ppEntityArrayToUpdate = NULL;
 
     return num;

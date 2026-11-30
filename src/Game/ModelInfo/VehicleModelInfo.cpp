@@ -1142,7 +1142,7 @@ void CVehicleModelInfo::PreprocessHierarchy()
                     const int32 id = pVehicle->pAssocArray[i].hierId;
                     RwMatrix *pMatrix = RwFrameGetMatrix(pFrame);
                     RwFrame *pParentFrame = RwFrameGetParent(pFrame);
-                    const int32 parentId = CVisibilityPlugins::GetFrameHierarchyId(pParentFrame);
+                    const int32 parentId = (int32)CVisibilityPlugins::GetFrameHierarchyId(pParentFrame);
 
                     CVector vecPos = pMatrix->pos;
                     m_pStructure->m_upgrades[id].posn = vecPos;
@@ -1283,7 +1283,7 @@ void CVehicleModelInfo::PreprocessHierarchy()
 void AddVehicleRemapTxd(const char *pName, int32 txdIndex)
 {
     char modelName[24];
-    int32 length = strlen(pName);
+    int32 length = (int32)strlen(pName);
 
     if (isdigit(pName[length - 1]))
     {

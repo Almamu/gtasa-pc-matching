@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Compiles the game and RenderWare with a modern compiler, for debugging and modding (#3741). Nothing is linked.
+r"""Compiles the game and RenderWare with a modern compiler, for debugging and modding (#3741). Nothing is linked.
 
-usage: modern.py [--x64] [--clang PATH] [--jobs N] [--syntax-only] [--errors N] [--verbose] [--show] [FILE ...]
+usage: modern.py [--x64 [--crt DIR ...]] [--clang PATH] [--jobs N] [--syntax-only] [--errors N] [--verbose] [--show] [FILE ...]
 
 Every .cpp and .c of src/ (or the files given) is compiled by clang as a Windows x86 compiler, `--target
 i686-pc-windows-msvc` with Microsoft's extensions and a modern MSVC's language rules (-fms-compatibility-version), against
@@ -20,6 +20,15 @@ leave what they compile unchanged. ide/README.md says how a modder uses it and w
 port build (GTA_PORT defined: the switch no matching build defines), with clang's 64-bit warnings on (X64_FLAGS:
 pointers cast to and from narrower integers, 64-bit values made 32-bit), and writes every file's diagnostics to
 build/modern-x64/diagnostics.txt: the port's inventory of what isn't 64-bit clean.
+
+An x64 build compiles against a modern C runtime's headers (#4473): VC7's LIBCMT has no x64 build, so a 64-bit link
+takes a modern CRT, and VC7's headers fall short for x64 (SETJMP.H has no x64 jmp_buf, which rtpng.c's png_struct
+holds). --crt (or GTASA_CRT, folders separated by os.pathsep) gives its include folders, which come ahead of VC7's:
+Visual Studio 2022's `VC\Tools\MSVC\<version>\include` and the Windows SDK's `Include\<version>\ucrt`. Without
+--crt, wine's own (`include/wine/msvcrt` next to the `wine` on the PATH: the devenv has it) is taken, a CRT of C
+headers only. A CRT without its C++ library (no <new> in its folders, as wine's) is given to the C files only, as
+VC7's C++ library is written for VC7's CRT headers: the game's .cpp files keep VC7's. `--crt none` keeps VC7's
+everywhere.
 
 On Linux and macOS the headers' file names are matched without case, as cl matches them on Windows (VC7's are upper
 case: `<assert.h>` is ASSERT.H): clang is given a VFS overlay of the include folders that's case-insensitive.
@@ -80,6 +89,12 @@ X64_FLAGS = ["-DGTA_PORT", "-DRWINT32FROMFLOAT", "-Wpointer-to-int-cast", "-Wint
              "-Wvoid-pointer-to-int-cast", "-Wshorten-64-to-32"]
 # build.py's GAME_FLAGS: the game's char is unsigned
 GAME_FLAGS = ["-funsigned-char"]
+# --x64's modern CRT (modern_crt()): its folders ahead of VC7's, the ones after every other (what it includes that
+# deps/'s headers don't have: wine's msvcrt headers take <sal.h> from wine's windows folder), and whether the C++ files
+# get it too (it has a C++ library)
+CRT = []
+CRT_AFTER = []
+CRT_CPP = False
 DIAGNOSTIC = re.compile(r"^(.*?)\((\d+)(?:,\d+)?\)\s*: (warning|error|fatal error): (.*)$")
 
 
@@ -126,14 +141,61 @@ def fixed_headers():
             f.write(text.replace(old, new))
 
 
+def wine_crt():
+    """wine's msvcrt headers, next to the `wine` on the PATH (its include/wine/msvcrt, with include/wine/windows for
+    what they include of the Windows headers), or None."""
+    wine = shutil.which("wine")
+    if not wine:
+        return None
+    include = os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(wine))), "include", "wine")
+    if not os.path.isfile(os.path.join(include, "msvcrt", "setjmp.h")):
+        return None
+    return [os.path.join(include, "msvcrt")], [os.path.join(include, "windows")]
+
+
+def has_cpp_library(folders):
+    """Whether a CRT's folders have a C++ library: its <new>, as MSVC's include folder has (wine's has none)."""
+    return any(name.lower() == "new" for folder in folders for name in os.listdir(folder))
+
+
+def modern_crt(given):
+    """Sets CRT, CRT_AFTER and CRT_CPP from --crt's folders (or GTASA_CRT's, or wine's), and says what they are."""
+    global CRT, CRT_AFTER, CRT_CPP
+    if not given and os.environ.get("GTASA_CRT"):
+        given = [path for path in os.environ["GTASA_CRT"].split(os.pathsep) if path]
+    if given == ["none"]:
+        return "none: VC7's headers (rtpng.c's setjmp.h has no x64 jmp_buf in them)"
+    if given:
+        for path in given:
+            if not os.path.isdir(path):
+                sys.exit(f"--crt: {path} isn't a folder")
+        CRT, what = [os.path.abspath(path) for path in given], "given"
+        # a wine's msvcrt folder takes <sal.h> from the windows folder beside it, after deps/'s headers
+        CRT_AFTER = [os.path.join(os.path.dirname(path), "windows") for path in CRT
+                     if os.path.basename(path) == "msvcrt"
+                     and os.path.isfile(os.path.join(os.path.dirname(path), "windows", "sal.h"))]
+    else:
+        found = wine_crt()
+        if not found:
+            sys.exit("--x64 needs a modern CRT's headers (VC7's SETJMP.H has no x64 jmp_buf): give --crt (Visual "
+                     "Studio 2022's include and the Windows SDK's ucrt folders), or put wine on the PATH, or --crt none")
+        (CRT, CRT_AFTER), what = found, "wine's"
+    CRT_CPP = has_cpp_library(CRT)
+    return (f"{what}, {os.pathsep.join(CRT)}" +
+            ("" if CRT_CPP else " (no C++ library in it: the C files only, the C++ files keep VC7's)"))
+
+
 def is_renderware(source):
     return build.RENDERWARE in os.path.relpath(source, ROOT).replace(os.sep, "/").split("/")
 
 
-def include_folders():
-    """(src/, the other folders): build.py's -I folders, then cl's INCLUDE ones in its order. All but src/ are given as
-    system headers, so that what clang warns of in deps/'s headers isn't counted."""
-    return build.INCLUDES[:1], build.INCLUDES[1:] + [FIXED] + list(vc7.SYSTEM_INCLUDES)
+def include_folders(source=None):
+    """(src/, the other folders): build.py's -I folders, then cl's INCLUDE ones in its order, with --x64's modern CRT
+    ahead of them where a source gets it (any source when none is given). All but src/ are given as system headers, so
+    that what clang warns of in deps/'s headers isn't counted."""
+    crt = CRT if source is None or CRT_CPP or source.endswith(".c") else []
+    after = CRT_AFTER if crt else []
+    return build.INCLUDES[:1], build.INCLUDES[1:] + [FIXED] + crt + list(vc7.SYSTEM_INCLUDES) + after
 
 
 def write_overlay():
@@ -163,7 +225,7 @@ def write_overlay():
 
 def command(clang, source, overlay, syntax_only):
     """clang's command line for a file of src/."""
-    local, system = include_folders()
+    local, system = include_folders(source)
     flags = [clang] + FLAGS + (C_FLAGS if source.endswith(".c") else CPP_FLAGS)
     if not is_renderware(source):
         flags += GAME_FLAGS
@@ -205,6 +267,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("files", nargs="*", help="files of src/ (default: all of them)")
     parser.add_argument("--x64", action="store_true", help="compile for x86-64 into build/modern-x64/ (#4421)")
+    parser.add_argument("--crt", action="append", metavar="DIR",
+                        help="--x64: a modern CRT's include folder, ahead of VC7's (default: GTASA_CRT, else wine's; "
+                             "none: VC7's)")
     parser.add_argument("--clang", default=os.environ.get("GTASA_CLANG", "clang"),
                         help="the clang to run (default: GTASA_CLANG, else clang on the PATH)")
     parser.add_argument("--jobs", type=int, default=os.cpu_count() or 4)
@@ -221,6 +286,9 @@ def main():
         OVERLAY = os.path.join(OUTPUT, "headers.yaml")
         FIXED = os.path.join(OUTPUT, "include")
         FLAGS = [X64_TARGET] + FLAGS[1:] + X64_FLAGS
+        crt = modern_crt(args.crt)
+    elif args.crt:
+        sys.exit("--crt is for --x64: the x86 build's CRT is VC7's LIBCMT")
     if not shutil.which(args.clang):
         sys.exit(f"{args.clang} isn't there: install clang (any recent one) or give --clang")
     clang = real_clang(args.clang)
@@ -228,6 +296,8 @@ def main():
     os.makedirs(os.path.join(OUTPUT, "obj"), exist_ok=True)
     fixed_headers()
     overlay = write_overlay()
+    if args.x64 and not args.show:
+        print(f"modern CRT: {crt}")
     if args.show:
         for source in files:
             print(subprocess.list2cmdline(command(clang, source, overlay, args.syntax_only)))
