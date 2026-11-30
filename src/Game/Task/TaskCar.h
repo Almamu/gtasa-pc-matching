@@ -9,6 +9,84 @@
 #include "TaskTimer.h"
 #include "TaskTypes.h"
 
+// CTaskComplexEnterCar's tuning: the aim-stick push that holds the camera still, the pedal travel that counts as
+// floored, the get-up time after falling off, a bike passenger's delay behind the jacked driver, and how long the
+// people inside look at whoever gets in (friends briefly, strangers longer). Times in ms. Real names unknown: Android
+// has the literals
+#define ENTER_CAR_CAM_AIM_STICK_THRESHOLD 20.0f  // real name unknown
+#define ENTER_CAR_FULL_PEDAL 255.0f  // real name unknown
+#define ENTER_CAR_KNOCKED_DOWN_TIME 2000  // real name unknown
+#define ENTER_CAR_BIKE_PASSENGER_JACKED_DELAY 200  // real name unknown
+#define ENTER_CAR_LOOK_AT_FRIEND_MIN_TIME 2000  // real name unknown
+#define ENTER_CAR_LOOK_AT_FRIEND_MAX_TIME 3000  // real name unknown
+#define ENTER_CAR_LOOK_AT_STRANGER_MIN_TIME 6000  // real name unknown
+#define ENTER_CAR_LOOK_AT_STRANGER_MAX_TIME 8000  // real name unknown
+
+// CTaskComplexEnterCarAsPassengerWait and CTaskComplexLeaveCarAsPassengerWait: the tries before giving up, how far
+// the target may move (squared) before the walk is retargeted, the radius around it, and the wait (ms) before trying
+// again
+#define ENTER_CAR_AS_PASSENGER_WAIT_MAX_FAILS 15  // real name unknown
+#define ENTER_CAR_AS_PASSENGER_WAIT_TARGET_MOVED_SQR 0.025f  // real name unknown
+#define ENTER_CAR_AS_PASSENGER_WAIT_TARGET_RADIUS 1.5f  // real name unknown
+#define ENTER_CAR_AS_PASSENGER_WAIT_STAND_TIME 1000  // real name unknown
+#define LEAVE_CAR_AS_PASSENGER_WAIT_TARGET_RADIUS 1.5f  // real name unknown
+
+// CTaskComplexLeaveCar::MakeAbortable's fall-out tests: a plane moving this fast, the ground test's lowest z for a
+// parachutist, and a sinking speed in water. CTaskComplexStealCar's and CTaskComplexScreamInCarThenLeave's cruise speed
+// and time (ms)
+#define LEAVE_CAR_PLANE_MOVING_SPEED 0.2f  // real name unknown
+#define LEAVE_CAR_PARACHUTE_GROUND_TEST_Z (-10.0f)  // real name unknown
+#define LEAVE_CAR_IN_WATER_SINK_SPEED 0.3f  // real name unknown
+#define STEAL_CAR_FLEE_CRUISE_SPEED 10  // real name unknown
+#define SCREAM_IN_CAR_TIME 5000  // real name unknown
+
+// CTaskSimpleCarDrive: a driver's glances at its chase target (percent chance a frame, and ms), aTestAnimList's size,
+// the upside-down time before the event, the stolen cop car broadcast's period, the gang drive-by's abort range and
+// frequency (percent), the one-in-60 smoking anim, a driverless passenger's wait and wander speed, and the passenger's
+// remarks: every 16384 frames, on these speeds
+#define CAR_DRIVE_LOOK_AT_TARGET_CHANCE 5  // real name unknown
+#define CAR_DRIVE_LOOK_AT_TARGET_TIME 3000  // real name unknown
+#define CAR_DRIVE_NUM_TEST_ANIMS 12  // real name unknown: aTestAnimList's size
+#define CAR_DRIVE_UPSIDE_DOWN_TIME 2000  // real name unknown
+#define CAR_DRIVE_STOLEN_COP_CAR_BROADCAST_TIME 2000  // real name unknown
+#define CAR_DRIVE_GANG_DRIVEBY_ABORT_RANGE 100.0f  // real name unknown
+#define CAR_DRIVE_GANG_DRIVEBY_FREQUENCY 100  // real name unknown
+#define CAR_DRIVE_SMOKE_ODDS 60  // real name unknown
+#define CAR_DRIVE_DRIVERLESS_PASSENGER_WAIT_TIME 4000  // real name unknown
+#define CAR_DRIVE_DRIVERLESS_PASSENGER_CRUISE_SPEED 10.0f  // real name unknown
+#define CAR_DRIVE_PASSENGER_REMARK_FRAMES 16384  // real name unknown
+#define CAR_DRIVE_PASSENGER_FAST_SPEED 0.7f  // real name unknown
+#define CAR_DRIVE_PASSENGER_SLOW_SPEED 0.1f  // real name unknown
+
+// CTaskSimpleCarDrive's bopping to the radio: the passengers whose beat a ped joins, the tempo range (beats a minute),
+// the roll above which (of 1000, each frame) a bop starts or stops, its shortest run (ms), the camera range (squared)
+// it's drawn within, the head nod's types (1 and 2, below this), depth range (degrees) and blend step, and the arm
+// tap's window seat-to-arm heights (trucks and others), start in the beat and wrist angle (degrees)
+#define CAR_DRIVE_BOP_NUM_PASSENGERS 3  // real name unknown
+#define CAR_DRIVE_BOP_MIN_BPM 60  // real name unknown
+#define CAR_DRIVE_BOP_MAX_BPM 120  // real name unknown
+#define CAR_DRIVE_BOP_TOGGLE_ROLL 995  // real name unknown
+#define CAR_DRIVE_BOP_MIN_TIME 5000  // real name unknown
+#define CAR_DRIVE_BOP_VISIBLE_RANGE_SQR 64.0f  // real name unknown
+#define CAR_DRIVE_HEAD_BOP_TYPE_END 3  // real name unknown
+#define CAR_DRIVE_HEAD_BOP_MIN_DEPTH 3.0f  // real name unknown
+#define CAR_DRIVE_HEAD_BOP_MAX_DEPTH 8.0f  // real name unknown
+#define CAR_DRIVE_HEAD_BOP_BLEND_STEP 0.05f  // real name unknown
+#define CAR_DRIVE_ARM_BOP_TRUCK_MIN_HEIGHT 0.4f  // real name unknown
+#define CAR_DRIVE_ARM_BOP_TRUCK_MAX_HEIGHT 0.44f  // real name unknown
+#define CAR_DRIVE_ARM_BOP_MIN_HEIGHT 0.39f  // real name unknown
+#define CAR_DRIVE_ARM_BOP_MAX_HEIGHT 0.46f  // real name unknown
+#define CAR_DRIVE_ARM_BOP_TAP_START 0.75f  // real name unknown
+#define CAR_DRIVE_ARM_BOP_WRIST_ANGLE 45.0f  // real name unknown
+
+// CTaskComplexDriveToPoint's m_iMode (which CCarAI::GetCarToGoToCoors* drives), and the blocked-target test's margin
+// on the two radii's sum (squared). Real names unknown: the DWARF has no names for m_iMode's values
+#define DRIVE_TO_POINT_MODE_NORMAL 0  // real name unknown: GetCarToGoToCoors
+#define DRIVE_TO_POINT_MODE_ACCURATE 1  // real name unknown: GetCarToGoToCoorsAccurate
+#define DRIVE_TO_POINT_MODE_STRAIGHT_LINE 2  // real name unknown: GetCarToGoToCoorsStraightLine
+#define DRIVE_TO_POINT_MODE_RACING 3  // real name unknown: GetCarToGoToCoorsRacing
+#define DRIVE_TO_POINT_BLOCKED_RADIUS_SCALE 1.5  // real name unknown
+
 class CPointRoute;
 class CTaskUtilityLineUpPedWithCar;
 class CEntity;
