@@ -28,7 +28,9 @@ within 50 units (objects with shadow meshes; in play the bike and cars), and the
 rectangle run every frame. With a debug switch (not committed) that draws the darkening rectangle opaque black, the
 parked BMX in the alley behind Grove Street (frames 2800-3200, after the intro) has its shadow on the ground beside it,
 wheels and frame in outline, where PC's z-fail count leaves the stencil at 1; without the switch it is PC's
-translucent darkening (alpha 50 times the timecycle's shadow strength). The intro cutscene's cars and peds are
+translucent darkening (alpha 50 times the timecycle's shadow strength over 256, about 21 at 07:30): against a run
+with the stencil test failed (the same switch), the ground in that outline is 7-9% darker in four frames (54.0 vs
+58.5 ... 57.5 vs 63.1 mean level) and the lit ground beside it within 1%. The intro cutscene's cars and peds are
 cutscene objects, not in the vehicle pool, so they cast none, as on PC. A run reaches play at about frame 2600 now
 (#4601's crash was at the exit). The other volumes in these frames (objects with shadow meshes, 16-26 of them) leave
 no counted pixel in view in these frames (not looked into further). Not checked against the
@@ -37,7 +39,9 @@ The texture colours in these frames are right (the HUD, CJ, the cars, the sky), 
 stays open. Nothing in `src/` changed beyond the two guards; matching gates: see the PR.
 
 **Not stencil:** peds have no stencil shadows on PC (`CStencilShadowObject` is for buildings and vehicles only); CJ's
-and the peds' shadows are `CRealTimeShadow`'s, rendered to a texture, which this doesn't touch.
+and the peds' shadows are `CRealTimeShadow`'s, rendered to a texture, which this doesn't touch; in these frames CJ has
+none (#4636).
 
-**Left:** #4633 (the queue's own stencil commands); a side-by-side with the Windows exe of a car's and an object's
-shadow (wine), with the rest of #4451's units (d3d9raster, d3d9texdic, TexturePool, RwCam, Main.cpp) still open.
+**Left:** #4633 (the queue's own stencil commands); #4636 (the real-time shadows); a side-by-side with the Windows
+exe of a car's and an object's shadow (wine); the rest of #4451's units (d3d9raster, d3d9texdic, TexturePool, RwCam,
+Main.cpp) still open.

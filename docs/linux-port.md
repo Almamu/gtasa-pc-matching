@@ -56,8 +56,8 @@ CPU, the env maps and the cars' specular light. See [The renderer](#the-renderer
 
 | compiler (`-m32`) | port units | platform units (to be replaced) | all of src/ | links |
 |---|---|---|---|---|
-| clang 21 | **426 of 426** | 0 of 44 | 426 of 470 | yes |
-| gcc 16 | **422 of 426** | 0 of 44 | 422 of 470 | not tried |
+| clang 21 | **428 of 428** | 3 of 43 | 431 of 471 | yes |
+| gcc 16 | **422 of 426** (before #4451's StencilShadows.cpp) | 0 of 44 | 422 of 470 | not tried |
 
 The four that gcc refuses come through `TaskSeekEntity.h`, whose templates name `CPedGroups` and `CTaskSimpleStandStill`
 before any header declares them. cl 13 and clang's `-fdelayed-template-parsing` parse a template body at its
