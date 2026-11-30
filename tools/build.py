@@ -63,9 +63,10 @@ compiled without it, the one exception (#3750), those of EMPTY_PCH_UNITS with a 
 tag.h (src/Game/precompiled_tlate.h, #3751), those of PLACEABLE_PCH_UNITS with a fifth, the maths headers and
 Placeable.h (src/Game/precompiled_placeable.h, #3751), those of SHORT_PCH_UNITS with a sixth, the fourth's
 without the six headers they parse themselves (src/Game/precompiled_short.h, #3751), those of MFIRST_PCH_UNITS with a
-seventh, the sixth's without Renderer.h and with the maths headers first (src/Game/precompiled_mfirst.h, #3751), and
+seventh, the sixth's without Renderer.h and with the maths headers first (src/Game/precompiled_mfirst.h, #3751),
 those of VTIMER_PCH_UNITS with an eighth, the sixth's without four more and with Timer.h after Vector.h
-(src/Game/precompiled_vtimer.h, #3751). --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py)
+(src/Game/precompiled_vtimer.h, #3751), and those of ANIM_PCH_UNITS with a ninth, the sixth's with the animation headers
+ahead of AnimManager.h (src/Game/precompiled_anim.h, #3751). --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py)
 compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled
 header that file's text instead, for experiments only (2026-11-20, pchbss): its `#include "..."` lines are found from
 src/, and what they reach of src/ is in the cache keys (pch_digest).
@@ -303,9 +304,6 @@ PLACEABLE_PCH_UNITS = [
 # the list each came from to this one, on 00c24c5bc. Journal: docs/journal/2026-11-30-*-fpa-*
 SHORT_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_short.h")
 SHORT_PCH_UNITS = [
-    # TLATE_PCH_UNITS' (14 to 8 under it): 9 to 5, CAnimBlendHierarchy's GetLinkPtr and SetLinkPtr, CAnimBlock() and
-    # CAnimBlock::SetName, with no change to the unit
-    "src/Game/Animation/AnimManager.cpp",
     # precompiled.h's: 1 to 0, ClearEntryExitStack, with entryexits.h after PostEffects.h
     "src/Game/Control/gamelogic.cpp",
     # precompiled.h's: 2 to 1, IsCutsceneLoaded, with CutsceneMgr.h last
@@ -367,6 +365,18 @@ VTIMER_PCH_UNITS = [
     "src/Game/FrontEnd/Frontend.cpp",
     # precompiled.h's: 1 to 0, CSpecialFX::TriggerCameraFlash, with specialfx.h after TimeCycle.h
     "src/Game/Renderer/PostEffects.cpp",
+]
+# the units compiled with /FI and /Yu of ANIM_PCH_HEADER, a ninth precompiled header that holds SHORT_PCH_HEADER's
+# headers with AnimBlendAssocGroup.h, List.h, Quaternion.h, AnimBlendHierarchy.h and AnimBlendAssociation.h ahead of
+# AnimManager.h, made and used as EMPTY_PCH_HEADER is (#3751, standing approval (2)): AnimManager.obj's copy run is
+# those headers' records in that order. .bss the same. Numbers as SHORT_PCH_UNITS', on 94947346d. Journal:
+# docs/journal/2026-11-30-*-fpc-*
+ANIM_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_anim.h")
+ANIM_PCH_UNITS = [
+    # SHORT_PCH_UNITS' (TLATE's 14 to 8, short's 9 to 5): 5 to 0, AddListLink, CQuaternion::Invert,
+    # CAnimBlendStaticAssociation::SetFlag, CAnimBlendAssociation's SetFlags and GetList, with AtomicModelInfo.h first
+    # (FAKEMATCH #4435)
+    "src/Game/Animation/AnimManager.cpp",
 ]
 # what every compile that makes a precompiled header holds, in every process of the worktree (pch_lock)
 PCH_LOCK = "pch.lock"
@@ -894,7 +904,7 @@ def second_pch_header(source):
     """The header a game cl 13 file is compiled with /Yu of in place of precompiled.h: EMPTY_PCH_HEADER for
     EMPTY_PCH_UNITS, MATHS_PCH_HEADER for MATHS_PCH_UNITS, TLATE_PCH_HEADER for TLATE_PCH_UNITS, PLACEABLE_PCH_HEADER
     for PLACEABLE_PCH_UNITS, SHORT_PCH_HEADER for SHORT_PCH_UNITS, MFIRST_PCH_HEADER for MFIRST_PCH_UNITS,
-    VTIMER_PCH_HEADER for VTIMER_PCH_UNITS, else None (source: a path, or one relative to the root)."""
+    VTIMER_PCH_HEADER for VTIMER_PCH_UNITS, ANIM_PCH_HEADER for ANIM_PCH_UNITS, else None (source: a path, or one relative to the root)."""
     if uses_empty_pch(source):
         return EMPTY_PCH_HEADER
     relative = os.path.relpath(os.path.join(ROOT, source), ROOT).replace(os.sep, "/")
@@ -910,6 +920,8 @@ def second_pch_header(source):
         return MFIRST_PCH_HEADER
     if relative.lower() in {unit.lower() for unit in VTIMER_PCH_UNITS}:
         return VTIMER_PCH_HEADER
+    if relative.lower() in {unit.lower() for unit in ANIM_PCH_UNITS}:
+        return ANIM_PCH_HEADER
     return None
 
 
