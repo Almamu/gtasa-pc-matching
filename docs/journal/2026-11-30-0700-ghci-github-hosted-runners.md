@@ -48,10 +48,14 @@ secret any more.
   out inside the job, not with a `paths` filter, because a filtered-out workflow reports nothing and the required check
   would never arrive. Every step runs under `shell: bash`, so a gate piped into `tee` or `tail` still fails the step.
 - **count-windows.py has a pass/fail now.** `--check FILE` exits 1 if a function doesn't match at 0, or if its window
-  is narrower than `config/count-windows.csv` (address, down, up: main's room within -2..+2, measured on 9494734 with
-  `--write`). A plain pass of -2:2 couldn't be the gate, as main doesn't have it: 4e6f60 is -2 +0, 52fe10 -1 +2 and
-  5f8180 -2 +1. A pull request may widen a window. One that narrows a window by the maintainer's ruling writes the file
-  again in the same pull request.
+  is narrower than `config/count-windows.csv` (address, down, up: main's room within -2..+2, measured on b9529eff7 with
+  `--write`). A plain pass of -2:2 couldn't be the gate, as main doesn't have it: 4e6f60 is -2 +0, 52fe10 -1 +2,
+  55a780 -0 +1 and 5f8180 -2 +1. A pull request may widen a window. One that narrows a window by the maintainer's ruling
+  writes the file again in the same pull request.
+- **The gate's first catch:** the file was measured first on 94947346d, where Stats 55a780 was -2 +2. Rebased onto
+  b9529eff7, `--check` failed with `55a780 has -0 +1, narrower than config/count-windows.csv's -2 +2`. The cause is
+  #4431 (fpc, the seventh and eighth precompiled headers, with Stats' NumMenusInUse), which landed in between. Stats
+  now has no room downward and one symbol upward. The file is re-measured on b9529eff7.
 - **The two gates the public zip didn't cover:**
   - `check-relocation.py` reads `deps/compact/gta_sa_compact.exe`, a game file nothing downloads. The job copies
     `build/gta_sa_original.exe` there once it has matched its sha256, so it's the same file.
