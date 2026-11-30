@@ -19,6 +19,13 @@ class CObject;
 class CPed;
 class CTaskUtilityLineUpPedWithCar;
 class CVehicle;
+
+// CTaskComplexFacial's pause between expressions, how long a chewing ped chews and the chance (out of 100) that a ped
+// chews. Real names unknown: Android has the literals
+#define FACIAL_PAUSE_TIME 5000  // real name unknown
+#define FACIAL_CHEW_TIME 5000  // real name unknown
+#define FACIAL_CHEW_CHANCE 70  // real name unknown: a ped chews if the 0 to 100 roll is above it
+
 class CTaskSimpleSay : public CTaskSimple
 {
     int m_iSayID;

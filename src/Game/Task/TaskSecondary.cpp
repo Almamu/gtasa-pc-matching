@@ -178,21 +178,21 @@ AnimationId CTaskSimpleFacial::GetAnimId(int32 type)
 {
     switch (type)
     {
-    case 0:
+    case FACIAL_SURPRISEPANIC:
         return ANIM_STD_FACIAL_SURPRISEPANIC;
-    case 1:
+    case FACIAL_SURPRISEMILD:
         return ANIM_STD_FACIAL_SURPRISEMILD;
-    case 2:
+    case FACIAL_CURIOSITY:
         return ANIM_STD_FACIAL_CURIOSITY;
-    case 3:
+    case FACIAL_ANGER:
         return ANIM_STD_FACIAL_ANGER;
-    case 4:
+    case FACIAL_HAPPINESS:
         return ANIM_STD_FACIAL_CURIOSITY;
-    case 5:
+    case FACIAL_SADNESS:
         return ANIM_STD_FACIAL_ANGER;
-    case 7:
+    case FACIAL_TALKING:
         return ANIM_STD_FACIAL_TALKING;
-    case 8:
+    case FACIAL_CHEWING:
         return ANIM_STD_FACIAL_CHEWING;
     }
     return (AnimationId)-1;
@@ -203,7 +203,7 @@ CTaskComplexFacial::CTaskComplexFacial()
 {
     m_request = -1;
     m_request2 = -1;
-    m_chews = CGeneral::GetRandomNumberInRange(0, 100) > 70;
+    m_chews = CGeneral::GetRandomNumberInRange(0, 100) > FACIAL_CHEW_CHANCE;
     m_talkingLastFrame = false;
     m_stopAll = false;
 }
@@ -224,7 +224,7 @@ CTask *CTaskComplexFacial::CreateNextSubTask(CPed *pPed)
     if (!pPed->IsAlive())
     {
         if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_IMMEDIATE, NULL))
-            return new CTaskSimplePause(5000);
+            return new CTaskSimplePause(FACIAL_PAUSE_TIME);
     }
 
     if (m_request2 != -1)
@@ -235,19 +235,19 @@ CTask *CTaskComplexFacial::CreateNextSubTask(CPed *pPed)
     }
 
     if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_FACIAL)
-        return new CTaskSimplePause(5000);
+        return new CTaskSimplePause(FACIAL_PAUSE_TIME);
 
     if (m_chews)
-        return new CTaskSimpleFacial(8, 5000);
+        return new CTaskSimpleFacial(CTaskSimpleFacial::FACIAL_CHEWING, FACIAL_CHEW_TIME);
 
-    return new CTaskSimplePause(5000);
+    return new CTaskSimplePause(FACIAL_PAUSE_TIME);
 }
 
 CTask *CTaskComplexFacial::CreateFirstSubTask(CPed *pPed)
 {
     if (pPed->IsPlayer())
         m_chews = false;
-    return new CTaskSimplePause(5000);
+    return new CTaskSimplePause(FACIAL_PAUSE_TIME);
 }
 
 // The request arm tests a flag after the join: the original sets it to 1 (the 1 it keeps in ebx), clears it with
@@ -259,7 +259,7 @@ CTask *CTaskComplexFacial::ControlSubTask(CPed *pPed)
     if (!pPed->IsAlive())
     {
         if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_IMMEDIATE, NULL))
-            return new CTaskSimplePause(5000);
+            return new CTaskSimplePause(FACIAL_PAUSE_TIME);
     }
 
     if (m_stopAll)
@@ -268,7 +268,7 @@ CTask *CTaskComplexFacial::ControlSubTask(CPed *pPed)
         {
             m_stopAll = false;
             m_talkingLastFrame = false;
-            return new CTaskSimplePause(5000);
+            return new CTaskSimplePause(FACIAL_PAUSE_TIME);
         }
     }
 
@@ -280,7 +280,7 @@ CTask *CTaskComplexFacial::ControlSubTask(CPed *pPed)
         m_request2 = -1;
         m_talkingLastFrame = true;
         if (!pTalkAnim)
-            return new CTaskSimpleFacial(7, 0);
+            return new CTaskSimpleFacial(CTaskSimpleFacial::FACIAL_TALKING, 0);
     }
     else
     {
@@ -289,7 +289,7 @@ CTask *CTaskComplexFacial::ControlSubTask(CPed *pPed)
             if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
             {
                 m_talkingLastFrame = false;
-                return new CTaskSimplePause(5000);
+                return new CTaskSimplePause(FACIAL_PAUSE_TIME);
             }
         }
         if (m_request != -1)
