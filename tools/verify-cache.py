@@ -60,13 +60,11 @@ def what_differs(cached, fresh):
 
 
 def build_reads():
-    """The (source, nonmatching) compiles build.py's links read: the matching one, with what the SecuROM pass rewrites,
-    the patched one and --nonmatching."""
+    """The (source, nonmatching) compiles build.py's links read: the matching one (both exes'), with what the SecuROM
+    pass rewrites, and --nonmatching."""
     pairs = set()
-    patch = build.read_patch()
     rewritten = {address: row for address, row in securom.read_table().items() if not row["refused"]}
-    for placed, fixed in ((build.read_placed(rewritten=rewritten), True), (build.read_placed(patch=patch, rewritten=securom.not_patched(rewritten, patch)), True),
-                          (build.read_placed(True), False)):
+    for placed, fixed in ((build.read_placed(rewritten=rewritten), True), (build.read_placed(True), False)):
         rows = {}
         for row in placed.values():
             rows.setdefault(row["source"], []).append(row)

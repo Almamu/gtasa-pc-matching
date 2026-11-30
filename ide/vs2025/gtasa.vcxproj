@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
-    <ProjectConfiguration Include="Matching|Win32">
-      <Configuration>Matching</Configuration>
+    <ProjectConfiguration Include="Compact|Win32">
+      <Configuration>Compact</Configuration>
       <Platform>Win32</Platform>
     </ProjectConfiguration>
-    <ProjectConfiguration Include="NonMatching|Win32">
-      <Configuration>NonMatching</Configuration>
+    <ProjectConfiguration Include="NormalMatching|Win32">
+      <Configuration>NormalMatching</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="NormalX32|Win32">
+      <Configuration>NormalX32</Configuration>
       <Platform>Win32</Platform>
     </ProjectConfiguration>
   </ItemGroup>
@@ -16,12 +20,17 @@
     <Keyword>MakeFileProj</Keyword>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'" Label="Configuration">
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Compact|Win32'" Label="Configuration">
     <ConfigurationType>Makefile</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='NonMatching|Win32'" Label="Configuration">
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='NormalMatching|Win32'" Label="Configuration">
+    <ConfigurationType>Makefile</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='NormalX32|Win32'" Label="Configuration">
     <ConfigurationType>Makefile</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
@@ -30,12 +39,12 @@
   <ImportGroup Label="ExtensionSettings">
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Compact|Win32'">
     <OutDir>$(MSBuildProjectDirectory)\..\..\build\</OutDir>
     <IntDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2025\$(Configuration)\</IntDir>
-    <NMakeBuildCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" build Matching</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" rebuild Matching</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" clean Matching</NMakeCleanCommandLine>
+    <NMakeBuildCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" build Compact</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" rebuild Compact</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" clean Compact</NMakeCleanCommandLine>
     <NMakeOutput>$(MSBuildProjectDirectory)\..\..\build\gta_sa.exe</NMakeOutput>
     <NMakePreprocessorDefinitions>WIN32;_WINDOWS;_MT</NMakePreprocessorDefinitions>
     <NMakeIncludeSearchPath>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(MSBuildProjectDirectory)\..\..\deps\vc7\INCLUDE;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include;$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include</NMakeIncludeSearchPath>
@@ -45,12 +54,27 @@
     <LocalDebuggerWorkingDirectory>$(MSBuildProjectDirectory)\..\..\deps\game</LocalDebuggerWorkingDirectory>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='NonMatching|Win32'">
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='NormalMatching|Win32'">
     <OutDir>$(MSBuildProjectDirectory)\..\..\build\</OutDir>
     <IntDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2025\$(Configuration)\</IntDir>
-    <NMakeBuildCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" build NonMatching</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" rebuild NonMatching</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" clean NonMatching</NMakeCleanCommandLine>
+    <NMakeBuildCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" build NormalMatching</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" rebuild NormalMatching</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" clean NormalMatching</NMakeCleanCommandLine>
+    <NMakeOutput>$(MSBuildProjectDirectory)\..\..\build\gta_sa_normal.exe</NMakeOutput>
+    <NMakePreprocessorDefinitions>WIN32;_WINDOWS;_MT</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(MSBuildProjectDirectory)\..\..\deps\vc7\INCLUDE;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include;$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include</NMakeIncludeSearchPath>
+    <NMakeForcedIncludes>$(MSBuildProjectDirectory)\..\..\src\Game\precompiled.h</NMakeForcedIncludes>
+    <IncludePath>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(MSBuildProjectDirectory)\..\..\deps\vc7\INCLUDE;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include;$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include</IncludePath>
+    <LocalDebuggerCommand>$(MSBuildProjectDirectory)\..\..\build\gta_sa_normal.exe</LocalDebuggerCommand>
+    <LocalDebuggerWorkingDirectory>$(MSBuildProjectDirectory)\..\..\deps\game</LocalDebuggerWorkingDirectory>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='NormalX32|Win32'">
+    <OutDir>$(MSBuildProjectDirectory)\..\..\build\</OutDir>
+    <IntDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2025\$(Configuration)\</IntDir>
+    <NMakeBuildCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" build NormalX32</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" rebuild NormalX32</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" clean NormalX32</NMakeCleanCommandLine>
     <NMakeOutput>$(MSBuildProjectDirectory)\..\..\build\link7\gta_sa_nonmatching.exe</NMakeOutput>
     <NMakePreprocessorDefinitions>WIN32;_WINDOWS;_MT;NONMATCHING</NMakePreprocessorDefinitions>
     <NMakeIncludeSearchPath>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(MSBuildProjectDirectory)\..\..\deps\vc7\INCLUDE;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include;$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include</NMakeIncludeSearchPath>

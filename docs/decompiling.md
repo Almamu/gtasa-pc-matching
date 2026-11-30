@@ -167,7 +167,7 @@ the file's `_rwcseg` to 857600.
 
 They're `matching` rather than a status of their own: what they are is the original's code, assembled from its source
 form as the rest is compiled, and every tool that reads `config/matched/` (the build, `try-func.py --all`, `report.py`,
-`make-patch.py`) takes `matching` to mean "placed from `src/` and byte for byte the original", which is true of them.
+`securom.py`) takes `matching` to mean "placed from `src/` and byte for byte the original", which is true of them.
 The `.asm` of the source says how they were made.
 
 Not all asm-looking code is RenderWare's: the 77 functions at 401000-403d5f, filed under `Game/Unknown` as they come
@@ -267,10 +267,9 @@ of cl's code, and `tools/securom.py` now does just that, in the matching build
 A function SecuROM rewrote is **dual** when the same source compiled with VC10 (cl 16.00.40219, Visual Studio 2010 SP1)
 gives exactly the Steam re-release's bytes for it, and compiled with cl 13 gives the compact exe's but for what SecuROM
 replaced, as `--equivalent` checks (and, in one function, [what the crack nopped](#the-cracks-nopped-check)). It counts
-as matched in `report.py`, as no source can get closer to a function whose 1.0 bytes are gone, and the patched build
-links it from `src/` by way of a patch ([patching dual functions in](#patching-dual-functions-in)). It's complete once
-the matching build links it from `src/` too, which is when [SecuROM's re-encoding pass](#securoms-re-encoding-pass)
-gives the compact exe's bytes for it. Steam's exe was built from the same source, with VC10's spelling of the game's
+as matched in `report.py`, as no source can get closer to a function whose 1.0 bytes are gone, and both exes link it
+from `src/` ([the compact and normal exes](#the-compact-and-normal-exes)). It's complete once [SecuROM's re-encoding
+pass](#securoms-re-encoding-pass) gives the compact exe's bytes for it. Steam's exe was built from the same source, with VC10's spelling of the game's
 flags (`/O2 /Gy /EHsc /MT`) and `/GS- /Oy-`. These were found on 80 matching functions with a certain Steam counterpart:
 those flags give Steam's bytes for 57 of them, and VC10's default stack checks (`/GS`) and frame pointer omission
 (`/Oy`) bring that down to 35 and 7. `/O1` matches none.
@@ -381,62 +380,44 @@ changes) cl 13 differs after the run, where `esi` and `edx` alternate the other 
 `m_LastHSMissileLOSTime` a bit narrower (outside the run) both sides differ. No other function has a row, so nothing
 else can use it.
 
-### Patching dual functions in
+### The compact and normal exes
 
-No compiler gives the compact exe's bytes for a dual function, as they're SecuROM's re-encoding of cl's. So the build
-has two targets:
+No compiler gives the compact exe's bytes for a dual function, as they're SecuROM's re-encoding of cl's. Every dual and
+equivalent function is linked from `src/` and placed as a matching one is, and `build.py` makes two exes of that one
+link (the user's decision of 2026-11-30, which replaced the patched exe and `tools/make-patch.py`):
 
-- **The patched exe**, `config/gta_sa_patched.sha256`: the compact exe with `config/dual-patch.csv` applied. That's what
-  `build.py` holds `build/gta_sa.exe` to by default, with every dual function the patch has bytes for compiled from
-  `src/` and placed as a matching one is, and the equivalent ones (and a dual one the patch refused, none now) put
-  through [SecuROM's re-encoding pass](#securoms-re-encoding-pass) as in the matching build, as they have no asm.
-- **The compact exe itself**, `config/gta_sa.sha256`: each dual and equivalent function linked from `src/` and put
-  through [SecuROM's re-encoding pass](#securoms-re-encoding-pass), which gives the compact exe's bytes for all of
-  them. Their asm is gone (2026-11-18): only SecuROM's own bytes in their slots are kept, in `asm/securom/`. The
-  default build links this one too, as
-  `build/gta_sa_original.exe`, and fails unless it matches as well, as it's what `try-func.py` takes the original's
-  bytes and labels from. `build.py --original` only links this one, and leaves it in `build/gta_sa.exe` too.
+- **Compact**, `build/gta_sa.exe`, the default: held to `config/gta_sa.sha256`, the compact exe byte for byte. Each
+  dual and equivalent function goes through [SecuROM's re-encoding pass](#securoms-re-encoding-pass), which gives the
+  compact exe's bytes for all of them. Their asm is gone (2026-11-18): only SecuROM's own bytes in their slots are
+  kept, in `asm/securom/`. The same file is `build/gta_sa_original.exe`, which `try-func.py` and the other tools take
+  the original's bytes and labels from. `build.py --compact` makes only this one.
+- **Normal**, `build/gta_sa_normal.exe`: no SecuROM pass anywhere. Each of those functions is cl 13's code as the link
+  has it, in its slot (its address and size in `config/functions.csv`), padded to the slot's end as the linker pads it
+  (ld: nops, the fill the script gives these slots), with none of `asm/securom/`'s sequences or tails, so every other
+  byte is where the compact exe has it. It's held to `config/gta_sa_normal.sha256`, our own, and to the compact exe:
+  outside the 204 slots the pass writes, every byte has to be the compact exe's (`postlink.check_normal`), and any
+  other difference fails the build. Measured on 00c24c5bc: 13,834 bytes differ, in all 204 slots, and nothing else.
 
-The patch has a row for each dual function: its slot (its address and size in `config/functions.csv`) as our build
-fills it, cl 13's code and the padding after it, and its funclets' slot if it has funclets. Those are our compiler's
-bytes only; the original's are never in the repository. `tools/make-patch.py` makes it: it links the build with every
-dual function compiled, diffs that against `deps/compact/gta_sa_compact.exe`, and stops without writing anything if a
-byte differs outside the dual functions' slots. Before patching a function in, it checks that
+What Normal's check proves is that the build places our compiled code for these functions and that everything around
+them is still the compact exe byte for byte. It doesn't prove their bytes are the original's: the sha256 is defined by
+our own cl 13 output. The evidence for those bytes is the dual check, VC10 giving the Steam exe's bytes from the same
+source, `--equivalent`'s instruction by instruction comparison with the compact exe, which `try-func.py --all` makes
+for each of them every time, against `build/gta_sa_original.exe`, and the compact exe itself. A change to a dual or
+equivalent function's code (or a header it reads) changes Normal's sha256: `build.py` then says it doesn't match, and
+once Normal's check passes `build.py --normal-sha256` writes it again, to commit with the change.
 
-- cl's code, and its funclets, fit their slots: not longer than the original's, and funclets on both sides or neither.
-  The rest of a slot is padded with the byte the original pads that slot with, `90` or `cc`, and `90` where its code
-  runs to the end, which is what the game's padding between functions is;
-- nothing else refers to an address strictly inside the slot: a relocation of any other object the build links, asm or
-  compiled, code or data (jump tables, vtables, exception tables), whose target, offset included, is past the slot's
-  first byte, as it would land in the middle of our code. A function's own code and funclets can (its jump tables are
-  in its own section, as cl puts them). The funclets' slot is held to the same, unless they're the original's bytes:
-  the exception table refers to each funclet, which is only right while they're where the asm has them.
-
-A function that fails one is refused: its row says why and has no bytes, the patched build takes it through the SecuROM
-pass instead, as `make-patch.py`'s own links do, and it still counts as dual in `report.py`. The links are made again
-without it until nothing more is refused.
-
-What the patched target proves is that the build places our compiled code for these functions and that everything else
-around them is still the compact exe byte for byte. It doesn't prove the patched bytes are the original's: the target is
-defined by our own cl 13 output. The evidence for those bytes is the dual check, VC10 giving the Steam exe's bytes from
-the same source, and `--equivalent`'s instruction by instruction comparison with the compact exe, which
-`try-func.py --all` makes for each of them every time, against `build/gta_sa_original.exe`.
-
-`try-func.py --dual` runs `make-patch.py` after recording a function, which needs the compact exe. Without it, it says
-so and fails, and so does `build.py`, until `make-patch.py` has been run: the build won't link a dual function the
-patch has no row for, and a row for something that isn't dual. A change to a patched function's source, or to a header
-it reads, also needs `make-patch.py` again, as `build.py` then says `doesn't match` for the patched exe while the
-compact one still matches. `make-patch.py --apply OUT` writes the patched exe from the compact one, checking both
-sha256s, and `build.py` uses the same to say where a patched build differs.
+Nothing outside the slots refers to an address strictly inside one (no asm file names any of their labels), so Normal's
+cl code isn't entered in the middle, and the pass refuses a function with a jump table or another absolute reference
+into its own code. The patched exe's checks for this (make-patch.py's) had refused none of the 194 dual functions.
 
 ### SecuROM's re-encoding pass
 
-The patched exe is defined by our own output, so it can't show that a dual function's source is the compact exe's. The
-pass does that for most of them: SecuROM's moved code is a disassembly of cl's assembled again by an ML 6/7-era MASM
+The normal exe is defined by our own output, so it can't show that a dual function's source is the compact exe's. The
+pass does that: SecuROM's moved code is a disassembly of cl's assembled again by an ML 6/7-era MASM
 ([below](#the-moved-code-is-an-ml-67-re-assembly)), so `tools/securom.py` disassembles cl 13's linked code and
 assembles it with `deps/vc7/BIN/ML.EXE`, and the matching build, the one held to `config/gta_sa.sha256`, links each
-dual and equivalent function it handles from `src/` and still comes out as the compact exe byte for byte. The patched
-build uses it for the ones the patch has no bytes for, the 9 equivalent ones.
+dual and equivalent function it handles from `src/` and still comes out as the compact exe byte for byte. The normal
+exe doesn't use it.
 
 - **In the build.** `build.py` places the functions `config/securom.csv` doesn't refuse as matching ones are, links, and
   then rewrites each one's slot in the linked exe: a moved function as a whole, and in a patched one only the
@@ -3682,7 +3663,7 @@ together.
 measurement): one empty header made by `/Yc` per set of flags and language into `build/pch`, `/FI` and `/Yu` of it for
 each file (`build.pch_flags`), not RenderWare's VC6 files. Every tool that compiles through build.py does the same
 (`try-func.py`, `rank-drafts.py`, `il-dump.py`, `frame-model.py`, `bss-order.py`, `verify-cache.py`, the non-matching
-build, `check-relocation.py`, `make-patch.py` and the SecuROM pass), and the header is in each object's cache key by
+build, `check-relocation.py` and the SecuROM pass), and the header is in each object's cache key by
 what it is, not where it is. `build.py --no-pch`, or `GTASA_PCH=0` for any of the tools, compiles without it, for
 comparison only: that build doesn't match. What it changes:
 
@@ -4199,7 +4180,8 @@ event.cpp's `.bss` from source (docs/data-left.md; the original's section starts
 
 **Since then (2026-11-24, lnk8):**
 - *The link mode* is `link7.py --matching`: the real objects, no `--emulate-*`, then postlink.py's passes as build.py
-  runs them, for both exes (build/link7/gta_sa_original.exe and gta_sa_patched.exe), each held to its sha256. It prints
+  runs them, for both exes (build/link7/gta_sa_original.exe and, since 2026-11-30, gta_sa_normal.exe, which replaced
+  gta_sa_patched.exe), each held to its sha256. It prints
   `matches` and exits 0 only when both are. build.py's two builds place the same functions, so one LINK link serves
   both. ld stays build.py's link; switching is the maintainer's. Today it doesn't match (the function order first).
 - *LIBCMT's 2 bytes are still unexplained by anything in deps/.* LINK honours an empty section's alignment: an
@@ -4496,7 +4478,7 @@ matches (the function order, #3750):
   matching build (either link's) has to have been made first; the non-matching link doesn't touch that map.
 - *The switch* is `LINK7_BY_DEFAULT = True` in build.py; `--ld` links with ld then. ide.py follows it: its NonMatching
   is `build.py --nonmatching` alone and needs no GNU ld. Tools that link through build.py for their own trials
-  (securom.py, make-patch.py, check-relocation.py's moved link) call `link_with_ld` or `link()` without `main()`, so
+  (securom.py, check-relocation.py's moved link) call `link_with_ld` or `link()` without `main()`, so
   they keep ld; binutils stay for them. report.yml runs `build.py --nonmatching --link7` and `build.py --link-only
   --link7` after the report on main, allowed to fail, until the switch, when they go.
 

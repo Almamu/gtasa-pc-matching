@@ -494,12 +494,6 @@ def linked(table):
     return {address: row for address, row in table.items() if not row["refused"]}
 
 
-def not_patched(rows, patch):
-    """Of the rows the pass links, those the patched build takes through it too: all but the dual functions
-    config/dual-patch.csv has bytes for, as their asm is gone."""
-    return {address: row for address, row in rows.items() if not patch.get(address, {}).get("bytes")}
-
-
 def parse_range(text):
     low, _, high = text.partition("-")
     return int(low, 16), int(high, 16)

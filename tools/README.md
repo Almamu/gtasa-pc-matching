@@ -14,7 +14,7 @@ these it needs Python 3.8 or later with `capstone`, `deps/`, and GNU ld.
 
 | Tool | What it does |
 |---|---|
-| `build.py` | The build: compiles `src/`, assembles `asm/`, links with GNU ld and compares both exes (`--nonmatching`, `--link-only`, `--original`) |
+| `build.py` | The build: compiles `src/`, assembles `asm/`, links with GNU ld and checks both exes, compact and normal (`--nonmatching`, `--link-only`, `--compact`, `--normal-sha256`) |
 | `link7.py` | Links the same objects with VS.NET 2002's LINK 7.0 (`--nonmatching`, and `--check` against ld's; `--compare` measures the matching attempt against the original) |
 | `ide.py` | What `ide/ide.cmd` runs for the IDE projects' Build, Rebuild and Clean, and VS.NET 2002's matching link and post-build steps |
 | `gen-ide.py` | Writes the IDE projects in `ide/` from `src/`'s file list (`--check`) |
@@ -51,7 +51,6 @@ these it needs Python 3.8 or later with `capstone`, `deps/`, and GNU ld.
 | `try-func.py` | Compiles a source file and compares its functions with the original's; `--accept`, `--draft`, `--equivalent`, `--dual`, `--all` |
 | `dual.py` | Compares a function SecuROM rewrote against the Steam exe's, with VC10 |
 | `vc10.py` | Runs VC10, for `dual.py` only |
-| `make-patch.py` | Makes `config/dual-patch.csv` and `config/gta_sa_patched.sha256`, the patch of dual functions |
 | `check-relocation.py` | Proves the game can move: links it with padding everywhere and compares |
 | `check-defaults.py` | Lints `src/`'s default arguments against Android's |
 | `check-build-tools.py` | Checks this file's groups (above) |

@@ -58,7 +58,7 @@ python3 tools/issues.py build/issues --update   # rewrites the ones it has, whic
 - **Bytes the crack rewrote don't stop a function**: if what differs is only the forms the crack reassembled some functions in,
   `try-func.py --equivalent` records it as equivalent, and the asm stays what's linked ([decompiling.md](decompiling.md#equivalent-functions)).
   If VC10 also gives the Steam exe's bytes for it, `--dual` records it as dual, which counts as done ([decompiling.md](decompiling.md#dual-matches)),
-  and the build then links it from `src/` by way of a patch ([decompiling.md](decompiling.md#patching-dual-functions-in)).
+  and the build then links it from `src/` ([decompiling.md](decompiling.md#the-compact-and-normal-exes)).
 - **Workarounds are marked**: code that matches but probably isn't what the original said gets a `// FAKEMATCH (#N): <why>`
   comment and an issue labelled `cleanup` to find the natural form ([decompiling.md](decompiling.md#workarounds)). They're
   fine to merge: the function counts as matching, and the issue keeps the debt visible. Anyone may open a `cleanup` issue
@@ -81,15 +81,13 @@ python3 tools/check-build-tools.py     # if you changed tools/
 
 What each says:
 
-- `build.py` makes two exes. `build/gta_sa_original.exe` has every dual and equivalent function from `src/`
-  through the SecuROM pass and has to be the compact exe (`config/gta_sa.sha256`); `build/gta_sa.exe` has the dual
-  functions `config/dual-patch.csv` has bytes for compiled from `src/`, the equivalent ones through the pass, and has to
-  be the compact exe with that patch applied (`config/gta_sa_patched.sha256`). Both place the same functions from
-  `src/`, so ld links them once (`build/obj/gta_sa.exe`) and `tools/postlink.py`'s passes make the two of it, which
-  differ only in what the SecuROM pass rewrites; a second link is made only if they ever place different ones. It only
-  ends in `matches` if both are, and fails before linking if the patch is out of date with `config/matched/`
-  ([patching dual functions in](decompiling.md#patching-dual-functions-in)). `build.py --original` links only the
-  first, and leaves it in `build/gta_sa.exe` as well, so its sha256 is the compact exe's.
+- `build.py` makes two exes of one link (`build/obj/gta_sa.exe`), by `tools/postlink.py`'s passes
+  ([the compact and normal exes](decompiling.md#the-compact-and-normal-exes)). **Compact**, `build/gta_sa.exe` (and
+  the same file as `build/gta_sa_original.exe`, which the tools read), has every dual and equivalent function from
+  `src/` through the SecuROM pass and has to be the compact exe (`config/gta_sa.sha256`). **Normal**,
+  `build/gta_sa_normal.exe`, has no SecuROM pass: those functions are cl's code in their slots. It has to be
+  `config/gta_sa_normal.sha256`, and the compact exe's bytes outside the pass's slots. It only ends in `matches` if
+  both are. `build.py --compact` makes only the compact exe.
 - `try-func.py --all` compares every recorded function against `build/gta_sa_original.exe`: matching ones byte for
   byte, equivalent and dual ones instruction by instruction where SecuROM rewrote them, and dual ones' VC10 side
   against the Steam exe where it and `deps/vc10` are.
@@ -100,13 +98,14 @@ What each says:
   ([linking with LINK 7.0](decompiling.md#linking-with-link-70)).
 - `gen-ide.py --check` says whether the IDE projects in `ide/` list `src/`'s files as they are now
   ([ide/README.md](../ide/README.md)). A file missing from them can't be browsed in the IDE, and VS.NET 2002's
-  NonMatching link (`ide/vs2002/`, which compiles them) stops at it; tools/build.py doesn't read them.
+  NormalX32 link (`ide/vs2002/`, which compiles them) stops at it; tools/build.py doesn't read them.
 - `check-build-tools.py` says whether every file of `tools/` is in one group of [tools/README.md](../tools/README.md),
   and whether the build's tools (its first group) still import and run only each other.
 
-If you recorded a dual function, `try-func.py --dual` will have made the patch again (`tools/make-patch.py`, which needs
-the compact exe): commit `config/dual-patch.csv` and `config/gta_sa_patched.sha256` with it. Two pull requests that
-each add one conflict in the sha256: run `make-patch.py` on the merge.
+If you recorded a dual or equivalent function, or changed one's code, the normal exe changes: `build.py` then says it
+doesn't match `config/gta_sa_normal.sha256`. Once it says the normal exe is the compact exe's bytes outside the
+SecuROM pass's slots, `build.py --normal-sha256` writes the new sha256: commit it with the change. Two pull requests
+that each change it conflict in the sha256: run `build.py --normal-sha256` on the merge.
 
 Two pull requests can each pass and still break `main` together, so check `main` after a burst of merges.
 
@@ -133,7 +132,7 @@ merge.
 ## Pipelines
 
 `.github/workflows/report.yml` runs on every push to `main`, on the self-hosted runners: it builds the game, checks that
-it's byte-identical to both targets (the compact exe from asm, and the patched exe with the dual functions from `src/`),
+the compact exe is byte-identical to the original and the normal exe to its sha256,
 runs `try-func.py --all`, links the non-matching build and uploads the progress report. The site's fuzzy figure counts a
 draft by how much of its code is the original's, compared instruction by instruction with addresses left out, so a draft
 a few bytes off counts nearly in full and one far off counts little. A build that

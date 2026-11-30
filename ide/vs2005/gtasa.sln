@@ -5,14 +5,17 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "gtasa", "gtasa.vcproj", "{3
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
-		Matching|Win32 = Matching|Win32
-		NonMatching|Win32 = NonMatching|Win32
+		Compact|Win32 = Compact|Win32
+		NormalMatching|Win32 = NormalMatching|Win32
+		NormalX32|Win32 = NormalX32|Win32
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{36AC5813-72CF-5834-835E-4C3CE70A60EB}.Matching|Win32.ActiveCfg = Matching|Win32
-		{36AC5813-72CF-5834-835E-4C3CE70A60EB}.Matching|Win32.Build.0 = Matching|Win32
-		{36AC5813-72CF-5834-835E-4C3CE70A60EB}.NonMatching|Win32.ActiveCfg = NonMatching|Win32
-		{36AC5813-72CF-5834-835E-4C3CE70A60EB}.NonMatching|Win32.Build.0 = NonMatching|Win32
+		{36AC5813-72CF-5834-835E-4C3CE70A60EB}.Compact|Win32.ActiveCfg = Compact|Win32
+		{36AC5813-72CF-5834-835E-4C3CE70A60EB}.Compact|Win32.Build.0 = Compact|Win32
+		{36AC5813-72CF-5834-835E-4C3CE70A60EB}.NormalMatching|Win32.ActiveCfg = NormalMatching|Win32
+		{36AC5813-72CF-5834-835E-4C3CE70A60EB}.NormalMatching|Win32.Build.0 = NormalMatching|Win32
+		{36AC5813-72CF-5834-835E-4C3CE70A60EB}.NormalX32|Win32.ActiveCfg = NormalX32|Win32
+		{36AC5813-72CF-5834-835E-4C3CE70A60EB}.NormalX32|Win32.Build.0 = NormalX32|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

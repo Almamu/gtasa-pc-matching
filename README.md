@@ -14,7 +14,9 @@ decompiled: libraries are imported where they can be found.
 ## Getting started
 
 A matching build needs no game files: only this repository, a toolchain of 2002-2003 compilers and SDKs in `deps/`, and
-a few modern tools to run them. It ends in `matches` when both exes it links are the original's byte for byte.
+a few modern tools to run them. It links two exes: the compact exe (`build/gta_sa.exe`), the original's byte for byte,
+and the normal exe (`build/gta_sa_normal.exe`), the same with no SecuROM pass, held to its own sha256. It ends in
+`matches` when both are.
 
 ### 1. Clone, and the tools that run the build
 
@@ -115,7 +117,8 @@ python3 tools/build.py --nonmatching            # everything in src/, drafts inc
 ```
 
 On Windows that's `py -3 tools\build.py`, or open `ide/vs2025/gtasa.sln` (Visual Studio 2012 to 2026; `ide/vs2010/` and
-`ide/vs2005/` for those) and Build: its Matching configuration runs `tools/build.py` and ends in `matches`, with
+`ide/vs2005/` for those) and Build: its NormalMatching configuration runs `tools/build.py` and ends in `matches` (Compact makes the compact exe
+alone), with
 anything that differs in the error list ([ide/README.md](ide/README.md)). The first build compiles and assembles
 everything: about 4 minutes on 24 cores under wine, from a fresh clone; after that, a cache in `build/compiled`
 keeps it to what changed. Of `tools/`, the build runs only the tools in [tools/README.md](tools/README.md)'s first group;

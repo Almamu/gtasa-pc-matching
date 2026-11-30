@@ -16,13 +16,20 @@ and its errors show in the IDE's error list.
 
 ## Configurations
 
+The user's configurations (2026-11-30): **Compact**, the SecuROM-matching build, which has only that one, and
+**Normal**, the game with no SecuROM pass, in a matching and a 32-bit non-matching configuration.
+
 | Configuration | Build runs | Gives (what the debugger starts) |
 |---|---|---|
-| **Matching** | `tools/build.py` | `build\gta_sa.exe`, and `build\gta_sa_original.exe`. Ends in `matches`, or an error for each function that differs, on its source file |
-| **NonMatching** | `tools/build.py --nonmatching`, then `tools/link7.py --nonmatching` | `build\link7\gta_sa_nonmatching.exe`: everything in `src/`, drafts included, linked by VS.NET 2002's LINK 7.0 with nothing at a fixed place, so code can grow, shrink or change. Nothing is compared, and it isn't tested at run time |
+| **Compact** | `tools/build.py --compact` | `build\gta_sa.exe`, the compact exe (and the same file as `build\gta_sa_original.exe`): byte for byte `config/gta_sa.sha256`, the SecuROM pass over every dual and equivalent function. Ends in `matches`, or an error for each function that differs, on its source file |
+| **NormalMatching** | `tools/build.py` | `build\gta_sa_normal.exe`, the normal exe: the same link with no SecuROM pass, each dual and equivalent function cl's code in its slot. Held to `config/gta_sa_normal.sha256`, and to the compact exe outside the pass's slots, so it makes the compact exe too. Ends in `matches` if both are |
+| **NormalX32** | `tools/build.py --nonmatching`, then `tools/link7.py --nonmatching` | `build\link7\gta_sa_nonmatching.exe`: everything in `src/`, drafts included, linked by VS.NET 2002's LINK 7.0 with nothing at a fixed place, so code can grow, shrink or change. Nothing is compared, and it isn't tested at run time. It was NonMatching |
 
-NonMatching takes the objects' order from the Matching build's map, so build **Matching once first** in a fresh
-checkout (it says so if you haven't).
+**Normal x64**, a 64-bit build with a modern compiler, is for later: there's no configuration or code for it yet
+(#4421, and [a modern compiler](#a-modern-compiler-3741) for the first step).
+
+NormalX32 takes the objects' order from a matching build's map, so build **Compact once first** in a fresh checkout
+(it says so if you haven't).
 
 ### Which linker, today and after the switch
 
@@ -33,18 +40,19 @@ again (and committed) in the change that flips it.
 
 | Project, configuration | Today (`LINK7_BY_DEFAULT = False`) | After the switch (`True`) |
 |---|---|---|
-| NMake (vs2005, vs2010, vs2025), **Matching** | `build.py`: cl 13 and VC6 from `deps\`, GNU ld, postlink.py's passes, both exes compared | `build.py`, the same but LINK 7.0 links (`build.py --link7` today): from the script build.py writes, `/DEBUG` and `/PDBALTPATH`, the LIBCMT copy, then postlink.py's passes |
-| NMake, **NonMatching** | `build.py --nonmatching` (ld's link, `build\gta_sa_nonmatching.exe`), then `link7.py --nonmatching` (LINK's, `build\link7\gta_sa_nonmatching.exe`) | `build.py --nonmatching` alone, which is LINK's link then (`build.py --nonmatching --link7` today) |
-| vs2002, **Matching** | gtasa runs `build.py`, as the NMake projects do; game and renderware aren't built | VS.NET 2002's own build: what **MatchingLink7** is today |
-| vs2002, **MatchingLink7** | game and renderware compiled by VS.NET 2002 (cl 13) and VC6 without `NONMATCHING`, then gtasa's link step, LINK 7.0 as `link7.py --matching` links (`link7.py --matching --compiled`), and its post-build step, postlink.py's passes and the comparison: see [below](#vsnet-2002-vs2002-3739) | gone: it's Matching |
-| vs2002, **NonMatching** | game and renderware compiled with `NONMATCHING`, then `link7.py --nonmatching --compiled` | the same |
+| NMake (vs2005, vs2010, vs2025), **Compact**, **NormalMatching** | `build.py --compact`, `build.py`: cl 13 and VC6 from `deps\`, GNU ld, postlink.py's passes, the exes checked | the same but LINK 7.0 links (`build.py --link7` today): from the script build.py writes, `/DEBUG` and `/PDBALTPATH`, the LIBCMT copy, then postlink.py's passes |
+| NMake, **NormalX32** | `build.py --nonmatching` (ld's link, `build\gta_sa_nonmatching.exe`), then `link7.py --nonmatching` (LINK's, `build\link7\gta_sa_nonmatching.exe`) | `build.py --nonmatching` alone, which is LINK's link then (`build.py --nonmatching --link7` today) |
+| vs2002, **Compact**, **NormalMatching** | gtasa runs `build.py --compact` or `build.py`, as the NMake projects do; game and renderware aren't built | VS.NET 2002's own build: what **CompactLink7** and **NormalMatchingLink7** are today |
+| vs2002, **CompactLink7**, **NormalMatchingLink7** | game and renderware compiled by VS.NET 2002 (cl 13) and VC6 without `NONMATCHING` (their Matching configuration, the same for both), then gtasa's link step, LINK 7.0 as `link7.py --matching` links (`link7.py --matching --compiled`), and its post-build step, postlink.py's passes and the checks (`--compact` for CompactLink7): see [below](#vsnet-2002-vs2002-3739) | gone: they're Compact and NormalMatching |
+| vs2002, **NormalX32** | game and renderware compiled with `NONMATCHING` (their NonMatching configuration), then `link7.py --nonmatching --compiled` | the same |
 
-GNU ld is needed today by Matching (build.py) and the NMake projects' NonMatching; after the switch by nothing the
-projects run. Until `link7.py --matching` matches (the function order, #3750), MatchingLink7 and `build.py --link7`
-end in `doesn't match`, as `link7.py --matching` does: that's the link, not the projects.
+GNU ld is needed today by Compact and NormalMatching (build.py) and the NMake projects' NormalX32; after the switch
+by nothing the projects run. Until `link7.py --matching` matches (the function order, #3750), the Link7
+configurations and `build.py --link7` end in `doesn't match`, as `link7.py --matching` does: that's the link, not
+the projects.
 
-All of it is `ide\ide.cmd <build|rebuild|clean> <Matching|NonMatching>`, which runs `tools\ide.py`. That works from
-any `cmd.exe` too.
+All of it is `ide\ide.cmd <build|rebuild|clean> <Compact|NormalMatching|NormalX32>`, which runs `tools\ide.py`. That
+works from any `cmd.exe` too.
 
 - **Errors.** cl's, ML's and LINK's messages are passed through whole (`GTASA_FULL_OUTPUT`), and they're already in the
   `file(line) : error C2065: ...` form the error list reads. What the build itself reports is put in that form:
@@ -52,25 +60,27 @@ any `cmd.exe` too.
   file), `GTASA0003` ld's errors, `GTASA0004` any other failure, `GTASA0005`-`0008` a missing prerequisite.
 - **Clean** removes what the configuration's build wrote (executables, maps, objects, LINK's output), but not the
   compile cache in `build\compiled`, which is keyed by content and can't be stale, so **Rebuild** only recompiles what
-  changed. Delete `build\` for a build from nothing. Matching's Clean also removes `build\obj`, which NonMatching
-  needs, so build Matching again after it.
+  changed. Delete `build\` for a build from nothing. Compact's and NormalMatching's Clean also remove `build\obj`,
+  which NormalX32 needs, so build Compact again after it.
 - **Debugging** starts the configuration's exe with `deps\game` as its working directory (VS2010 and later; in
   VS2005 and VS.NET 2002 set it in the project's Debugging properties). There are no symbols, only the maps (`build\obj\*.map`,
   `build\link7\gta_sa_nonmatching.map`).
 - **IntelliSense** gets `src\`, the SDKs' headers in `deps\` and `src\Game\precompiled.h` as a forced include, with
-  `NONMATCHING` defined in NonMatching.
+  `NONMATCHING` defined in NormalX32.
 
 ## VS.NET 2002: `vs2002/` (#3739)
 
 The native solution: VS.NET 2002 compiles the game itself, with its own cl 13.00.9466, as the original was built.
-It assumes VS.NET 2002 is installed. Open `vs2002\gtasa.sln`. Its three projects, in the solution's three
-configurations (two after the switch: MatchingLink7 is Matching then, and build.py's Matching goes):
+It assumes VS.NET 2002 is installed. Open `vs2002\gtasa.sln`. Its three projects, in the solution's five
+configurations (three after the switch: CompactLink7 and NormalMatchingLink7 are Compact and NormalMatching then,
+and build.py's go). game and renderware have two configurations of their own, NonMatching (for NormalX32) and
+Matching (for the other four), as Compact and NormalMatching compile `src/` the same way:
 
-| Project | Type | NonMatching | MatchingLink7 | Matching (today) |
+| Project | Type | NormalX32 | CompactLink7, NormalMatchingLink7 | Compact, NormalMatching (today) |
 |---|---|---|---|---|
 | `game` | Static library (`ConfigurationType="4"`) | Every game file of `src\Game\`, compiled by VS.NET 2002's cl with build.py's flags (`/O2 /Gy /GX /MT /J`, `/DNONMATCHING`), and the precompiled header as build.py makes it: `src\Game\win\event.cpp` is the "Create Precompiled Header" file (build.py's `PCH_CREATOR`) and `precompiled_c.c` the C files' (build.py's `PCH_UNIT`), `/Yc` with no name, through their `#pragma hdrstop` right after the forced include `Game/precompiled.h`, every other file `/FI` and `/Yu` of it, but for build.py's `NO_PCH_UNITS` (#3750), each "Not Using Precompiled Headers" with `ForcedIncludeFiles="$(NoInherit)"`, so neither. `/X` and the include path give cl `deps\`'s headers in build.py's order, not the installed Visual Studio's directories. Objects in `build\ide\vs2002\NonMatching\game` | Its `Matching` configuration: the same without `NONMATCHING`, as build.py's matching build compiles every file, into `build\ide\vs2002\Matching\game` | Not built |
 | `renderware` | Utility (`ConfigurationType="10"`) | Every `.c` of `src\RenderWare\` compiled by VC6 SP5's cl from `deps\vc6`, a custom build step per file with build.py's flags (`/O2 /Gy /GX /MT /G5 /Ob2`). VS.NET 2002 can't use another compiler as its own, and a custom build step keeps a file's own compile, its errors and its rebuild-when-changed in the IDE, which a Makefile project wouldn't | Its `Matching` configuration: the same without `/DNONMATCHING`, into `build\ide\vs2002\Matching\renderware` | Not built |
-| `gtasa` | NonMatching and Matching: Makefile (`ConfigurationType="0"`); MatchingLink7: Utility (`"10"`) | Links: `ide.cmd build NonMatching --compiled build\ide\vs2002\NonMatching`, which is `link7.py --nonmatching --compiled ...`: LINK 7.0 links the two projects' objects (in the matching build's object order, with asm/'s, the resources, RenderWare's archives and the import libraries) into `build\link7\gta_sa_nonmatching.exe` | **The link**, the project's custom build step: `ide.cmd link Matching --compiled build\ide\vs2002\Matching`, which is `link7.py --matching --compiled ... --only-link`: LINK 7.0 links the two projects' objects exactly as `link7.py --matching` links build.py's (the same order, asm/'s objects and weak externals, the same flags, `/DEBUG` with `/PDBALTPATH`, the LIBCMT copy) into `build\link7\gta_sa.exe` and its map. **The post-build step**: `ide.cmd postlink Matching --compiled ...`, `--only-passes`: postlink.py's passes, for `build\link7\gta_sa_original.exe` (held to `config/gta_sa.sha256`) and `build\link7\gta_sa_patched.exe` (`config/gta_sa_patched.sha256`), the SecuROM pass sizing cl's code from the projects' objects; a function that differs is an error on its source file | `ide.cmd build Matching`, the matching build (`tools/build.py`, GNU ld), as the NMake projects do. **Temporary**, until build.py links with LINK 7.0 (#3736) |
+| `gtasa` | NormalX32, Compact and NormalMatching: Makefile (`ConfigurationType="0"`); the Link7 ones: Utility (`"10"`) | Links: `ide.cmd build NormalX32 --compiled build\ide\vs2002\NonMatching`, which is `link7.py --nonmatching --compiled ...`: LINK 7.0 links the two projects' objects (in the matching build's object order, with asm/'s, the resources, RenderWare's archives and the import libraries) into `build\link7\gta_sa_nonmatching.exe` | **The link**, the project's custom build step: `ide.cmd link Compact --compiled build\ide\vs2002\Matching` (or `NormalMatching`), which is `link7.py --matching --compiled ... --only-link`: LINK 7.0 links the two projects' objects exactly as `link7.py --matching` links build.py's (the same order, asm/'s objects and weak externals, the same flags, `/DEBUG` with `/PDBALTPATH`, the LIBCMT copy) into `build\link7\gta_sa.exe` and its map. **The post-build step**: `ide.cmd postlink Compact --compiled ...`, `--only-passes --compact`: postlink.py's passes, for `build\link7\gta_sa_original.exe` (held to `config/gta_sa.sha256`), the SecuROM pass sizing cl's code from the projects' objects; NormalMatchingLink7's, without `--compact`, also gives `build\link7\gta_sa_normal.exe` (held to `config/gta_sa_normal.sha256` and to the compact one outside the pass's slots); a function that differs is an error on its source file | `ide.cmd build Compact` or `NormalMatching`, the matching build (`tools/build.py --compact` or `tools/build.py`, GNU ld), as the NMake projects do. **Temporary**, until build.py links with LINK 7.0 (#3736) |
 
 **Why the link isn't VS.NET 2002's own linker tool (a `VCLinkerTool`).** What LINK is given (the objects in the
 original's order, asm/'s objects among them, the weak externals of `config/aliases/` each after the object that asks
@@ -87,14 +97,14 @@ projects' objects (asm/, config/, the libraries), and VS.NET 2002 can't see when
 10 seconds. The LINK.EXE it runs is `deps\vc7\BIN`'s (VS.NET 2002's, with its MSPDB70.DLL and MSOBJ10.DLL), as for
 every link of link7.py's, not the installed one's.
 
-MatchingLink7 needs a matching build's map first, as NonMatching does: **build Matching once** (it says so if you
-haven't; until the switch that's build.py with GNU ld; after it, Matching is this build itself, so run `ide\ide.cmd
-build Matching` once from a command prompt, which is build.py with LINK 7.0). Until `link7.py --matching` matches,
+The Link7 configurations need a matching build's map first, as NormalX32 does: **build Compact once** (it says so
+if you haven't; until the switch that's build.py with GNU ld; after it, Compact is this build itself, so run
+`ide\ide.cmd build Compact` once from a command prompt, which is build.py with LINK 7.0). Until `link7.py --matching` matches,
 its post-build step ends in `doesn't match`, with an error on each function's file, as `link7.py --matching` does.
-Played under wine (journal 2026-11-25, ide2), the two projects' Matching objects linked this way give the same two
+Played under wine (journal 2026-11-25, ide2), the two projects' Matching objects linked this way give the same
 exes, byte for byte, as `link7.py --matching` on build.py's objects.
 
-NonMatching defines `NONMATCHING` in every file, where build.py --nonmatching defines it only in files with something
+NormalX32 defines `NONMATCHING` in every file, where build.py --nonmatching defines it only in files with something
 not matching: the project doesn't change as functions get matched. Only two headers test it (Camera.h, d3d9raster.h),
 and neither changes a layout. Played under wine with the flags the projects give, 462 of the 467 objects are
 link7.py --nonmatching's own but for the paths cl writes in them and its label numbers; the other 5 (Camera.cpp,
@@ -102,39 +112,40 @@ Stats.cpp, Events.cpp, PedGroup.cpp, d3d9convrt.c) are count-fragile files whose
 compiles without `NONMATCHING`: Camera.h's and d3d9raster.h's extra declarations move their
 symbol numbers. That's still a non-matching build that links.
 
-Build **Matching once first**, as for the NMake projects: link7.py takes the objects' order from its map. The
-NonMatching and MatchingLink7 links themselves need no GNU ld; today's Matching build still does.
+Build **Compact once first**, as for the NMake projects: link7.py takes the objects' order from its map. The
+NormalX32 and Link7 links themselves need no GNU ld; today's Compact and NormalMatching builds still do.
 
 What's left for the maintainer on Windows, as none of it could be tried here (VS.NET 2002 is in `deps\vsnet2002` only
 as its installer, and nothing was installed): loading the solution and the three projects in VS.NET 2002; whether
 `ConfigurationType="4"` is a static library and `"10"` a Utility project in 7.00 (the samples confirm 0, 1, 2 and 10,
 the wizards name typeStaticLibrary; 4 is VCProjectEngine's value for it); the /Yc units being built before the
 files that use them; the custom build steps running from the project's folder; the IDE's command lines being the
-ones the journal entries (2026-11-23, vs02; 2026-11-25, ide2) played under wine; and in MatchingLink7, gtasa's
+ones the journal entries (2026-11-23, vs02; 2026-11-25, ide2) played under wine; and in the Link7 ones, gtasa's
 project-level custom build step running at every build (its output is never written) before its post-build step.
 
 ## The post-build step
 
 What no linker gives the game's exe is `tools/postlink.py`, which runs on any linked exe and its map, ld's or LINK
 7.0's (#3737). `build.py` runs it on each of its links, `link7.py --matching` on LINK's, and VS.NET 2002's
-MatchingLink7 configuration (its Matching after the switch) as gtasa's post-build step, through `link7.py --matching
---compiled ... --only-passes`, which runs it on the link the step before made, both exes. By hand, that's:
+Link7 configurations (Compact and NormalMatching after the switch) as gtasa's post-build step, through `link7.py
+--matching --compiled ... --only-passes`, which runs it on the link the step before made. By hand, that's:
 
 ```bat
-python tools\postlink.py <LINK's exe> <its /MAP> build\gta_sa_original.exe --objects <the game's object folder>
-python tools\postlink.py <LINK's exe> <its /MAP> build\gta_sa.exe --patched --objects <the game's object folder>
+python tools\postlink.py <LINK's exe> <its /MAP> build\gta_sa.exe --objects <the game's object folder>
+python tools\postlink.py <LINK's exe> <its /MAP> build\gta_sa_normal.exe --normal build\gta_sa.exe --objects <the game's object folder>
 ```
 
-One link gives both exes. The first is the compact exe, held to `config/gta_sa.sha256`; the second, with
-`--patched`, is the patched one, held to `config/gta_sa_patched.sha256`. Each step exits 1 if its exe isn't that, so
-the IDE reports a failed build. In order, it runs:
+One link gives both exes. The first is the compact exe, held to `config/gta_sa.sha256`; the second, with `--normal`,
+is the normal one, with every pass but the SecuROM one, held to `config/gta_sa_normal.sha256` and to the compact exe
+it names outside the pass's slots. Each step exits 1 if its exe isn't that, so the IDE reports a failed build. In
+order, it runs:
 
 | Pass | Tool | What it does | Needs |
 |---|---|---|---|
 | iat | `tools/iat.py` | writes the dump's IAT (`config/import-tables.csv`'s `dumped` values) over the linker's, after checking that each slot is the same import | the linker's IAT with the original's imports in the original's order |
 | delay names | `postlink.py` | writes the delay-load hint/name table's two padding bytes the dump has (`config/libraries/imports-padding.csv`) over the linker's | the linker's table with the original's names in the original's order |
 | debug records | `postlink.py` | zeroes LINK 7.0's /DEBUG records, the debug directory and the CodeView record, as the original's are (ld's link has none) | nothing |
-| securom | `tools/securom.py` | SecuROM's re-encoding of the dual and equivalent functions (with `--patched`, only those `config/dual-patch.csv` has no bytes for) | each function's address from the map; for LINK's map, the size of its code from its object, which is why it takes `--objects` |
+| securom | `tools/securom.py` | SecuROM's re-encoding of the dual and equivalent functions, for the compact exe only (not with `--normal`) | each function's address from the map; for LINK's map, the size of its code from its object, which is why it takes `--objects` |
 | header | `tools/fix-pe-header.py` | the game's headers, `config/pe-header.bin` | the original's section layout; it warns if the link's is different |
 | truncate | `postlink.py` | ends the file where those headers say it ends, dropping the uninitialised data ld writes | nothing |
 
@@ -172,7 +183,7 @@ narrowing in braces (3), and a few of other kinds. What `modern.py` gives clang,
 | `--target=i686-pc-windows-msvc -fms-extensions -fms-compatibility -fms-compatibility-version=19.40` | Microsoft's ABI, name decoration and extensions (`__asm` blocks included), with Visual Studio 2022's language rules |
 | `-std=c++14` | MSVC 2022's default |
 | `-funsigned-char`, `-include src/Game/precompiled.h` (game files only) | build.py's `/J` and the precompiled header's text, as a forced include |
-| `-DNONMATCHING` | every file's drafts, as VS.NET 2002's NonMatching does |
+| `-DNONMATCHING` | every file's drafts, as VS.NET 2002's NormalX32 does |
 | `-DNOASM` | RenderWare's headers' own switch for `RwFastRealToUInt32Inline`, whose `__asm FLD DWord Ptr[x]` clang can't read: its C form instead |
 | `-nostdlibinc`, then `-I src`, then `-isystem` for the rest in cl's order | deps/'s headers, not a Visual Studio clang would look for; deps/'s warnings aren't counted |
 | `-fno-threadsafe-statics -fno-sized-deallocation -fno-exceptions` | so the objects need nothing VC7's LIBCMT lacks: `_Init_thread_header`, sized `operator delete`, `__CxxFrameHandler3`. The game throws and catches nothing, and VC7's STL leaves out its `try` blocks without `_CPPUNWIND` |
@@ -242,15 +253,15 @@ Not built yet, as there's no linker here to try it with (no lld-link, no MSVC `l
 ## What it needs
 
 - **Python 3** (3.8 or later). `ide.cmd` runs it with `GTASA_PYTHON` if that's set (a full path to `python.exe`),
-  else the `py` launcher, else `python` from the `PATH`. Microsoft Store's `python` stub doesn't count. Matching needs
-  `capstone` for the SecuROM pass: `py -3 -m pip install capstone`.
+  else the `py` launcher, else `python` from the `PATH`. Microsoft Store's `python` stub doesn't count. Compact and
+  NormalMatching need `capstone` for the SecuROM pass: `py -3 -m pip install capstone`.
 - **`deps\`**, one of the three ways in the README's [Getting started](../README.md#getting-started): the prepared
   zip unzipped in the repository's root, `tools\fetch-deps.py` and `tools/extract-deps.sh`, or your own copies. A
   piece that's missing is a `GTASA0006` error naming it. No game files are needed to build.
-- **GNU ld**, `i686-w64-mingw32-ld`, until build.py links with LINK 7.0 (`LINK7_BY_DEFAULT`, above): Matching links
-  with it, and the NMake projects' NonMatching too. MSYS2's `pacman -S mingw-w64-cross-mingw32-binutils` puts it in
+- **GNU ld**, `i686-w64-mingw32-ld`, until build.py links with LINK 7.0 (`LINK7_BY_DEFAULT`, above): Compact and
+  NormalMatching link with it, and the NMake projects' NormalX32 too. MSYS2's `pacman -S mingw-w64-cross-mingw32-binutils` puts it in
   `C:\msys64\opt\bin`. `ide.py` finds it there by itself (with `C:\msys64\usr\bin` for its `msys-2.0.dll`), or
-  anywhere on the `PATH`. VS.NET 2002's NonMatching and MatchingLink7 links don't ask for it, and nothing does after
+  anywhere on the `PATH`. VS.NET 2002's NormalX32 and Link7 links don't ask for it, and nothing does after
   the switch.
 
 Of `tools/`, the projects run only the build's tools, the first group of [tools/README.md](../tools/README.md).
@@ -266,7 +277,7 @@ python3 tools/gen-ide.py          # writes ide/
 python3 tools/gen-ide.py --check  # exits 1 if ide/ isn't what it would write
 ```
 
-and commit what changed: VS.NET 2002's NonMatching link stops at a file of src/ its projects didn't compile. The
+and commit what changed: VS.NET 2002's NormalX32 link stops at a file of src/ its projects didn't compile. The
 output only depends on the file list and build.py's `LINK7_BY_DEFAULT` (the GUIDs come from fixed names), and it's
 CRLF, as Visual Studio writes it (`.gitattributes` keeps it as it is). Don't edit the project files by hand: change
 `tools/gen-ide.py` instead. Settings you change in the IDE that it keeps in the project file go when it's next

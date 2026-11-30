@@ -12,9 +12,10 @@ Where the project is, and what's next, so everyone works towards the same goals.
   [docs/third-party.md](docs/third-party.md).
 - **Data: almost done** (#2746). All but about 27 small files of `.data`, `.rdata` and `.bss` are placed from source;
   [docs/data-left.md](docs/data-left.md) lists each remaining one and why it's left.
-- **Two executables from one tree.** The build makes the compact executable and the patched one. All their code is cl
-  13's: the 204 functions SecuROM re-encoded (`dual`) are linked from `src/` too, through the SecuROM step for the
-  compact exe. The Steam re-release (built with VC10) is only a reference: `try-func.py --dual` compiles those
+- **Two executables from one tree** (2026-11-30). The build makes the compact executable, byte for byte the
+  original's, and the normal one, the same link with no SecuROM step, held to its own sha256 and to the compact exe
+  outside SecuROM's slots. All their code is cl 13's: the 204 functions SecuROM re-encoded (`dual` and `equivalent`)
+  are linked from `src/` too, through the SecuROM step for the compact exe only. The Steam re-release (built with VC10) is only a reference: `try-func.py --dual` compiles those
   functions with VC10 to check their logic against it ([docs/steam.md](docs/steam.md)); the build never uses VC10.
 - **Real precompiled header** (`src/Game/precompiled.h`), as the original was built.
 
@@ -111,7 +112,7 @@ generated linker script, and several post-link passes. The goal is a build that 
        link7.py links with. verify.yml's and report.yml's steps don't change (`build.py`, `try-func.py --all`,
        `build.py --nonmatching --link-only`). Until the switch, report.yml runs `build.py --nonmatching --link7`
        and `build.py --link-only --link7` on main after the report, allowed to fail (sw); they go at the switch.
-       nix/ci-shell.nix keeps binutils: check-relocation.py's moved link, securom.py's and make-patch.py's trial
+       nix/ci-shell.nix keeps binutils: check-relocation.py's moved link and securom.py's trial
        links are ld's still (they link through build.py's `link_with_ld`, which `LINK7` doesn't change).
     8. *IDE projects:* the NMake projects run build.py through ide.py, so they follow its default: with
        `LINK7_BY_DEFAULT`, ide.py's NonMatching is `build.py --nonmatching` alone and needs no GNU ld (sw).
@@ -126,9 +127,10 @@ generated linker script, and several post-link passes. The goal is a build that 
     input section the same but for pointers that moved, which is a check before each pull request (#3757).
 - Reduce the post-link passes (the SecuROM step, the import table) to what an IDE can run as a post-build step.
   **Done as one step (2026-11-23, #3737; [ide/README.md](ide/README.md#the-post-build-step)):** `tools/postlink.py
-  IN_EXE MAP OUT_EXE [--patched]` runs the passes in order on any linked exe and its map, ld's or LINK's: the dump's
-  IAT (`tools/iat.py`), the SecuROM pass, the game's headers, and the file's end. `build.py` calls it, and one link
-  gives both exes, the compact one without `--patched` and the patched one with it. On LINK's output (`link7.py`,
+  IN_EXE MAP OUT_EXE [--normal COMPACT_EXE]` runs the passes in order on any linked exe and its map, ld's or LINK's:
+  the dump's IAT (`tools/iat.py`), the SecuROM pass, the game's headers, and the file's end. `build.py` calls it, and
+  one link gives both exes, the compact one and the normal one (`--normal`, no SecuROM pass; until 2026-11-30 the
+  patched one). On LINK's output (`link7.py`,
   plain) today:
   - The SecuROM pass rewrites all 204 functions where LINK put them (185 elsewhere than the original's address),
     sizing cl's code from the objects. 41 slots come out as the compact exe's bytes, where none were before the pass.
@@ -180,6 +182,11 @@ Anyone should be able to build a matching executable from their IDE (decided 202
   **First step (2026-11-23, #3741; [ide/README.md](ide/README.md#a-modern-compiler-3741)):** `tools/modern.py`
   compiles all 467 game and RenderWare files with clang 21 for Windows x86 against deps/'s headers (385 did before the
   fixes), with nothing VC7's LIBCMT lacks; nothing links them yet.
+- **Configurations (the user, 2026-11-30):** **Compact**, the SecuROM-matching build (the compact exe, its only
+  configuration), and **Normal**, with no SecuROM pass: **NormalMatching** (held to its own sha256, so nothing changes
+  it unseen) and **NormalX32** (the non-matching build, which was NonMatching). In VS.NET 2002 the native links are
+  CompactLink7 and NormalMatchingLink7 until `LINK7_BY_DEFAULT`. **Normal x64 is for later**: a 64-bit build with a
+  modern compiler, which has no configuration or code yet (#4421 says what it would take).
 
 The matching build will always need the original compilers: cl 13.00.9466 (game), VC6 SP5 with the Processor Pack
 (RenderWare) and ML 7 (the SecuROM slots). VC10 is only for checking `dual` functions against the Steam exe, not for

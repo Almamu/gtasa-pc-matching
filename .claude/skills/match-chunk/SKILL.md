@@ -95,7 +95,7 @@ Names: use Android's (or libGTASA's DWARF, or the RenderWare SDK's) where they h
 ## 4. Verify
 
 ```sh
-python3 tools/build.py                    # must end in "matches"
+python3 tools/build.py                    # must end in "matches": the compact exe and the normal one
 python3 tools/try-func.py --all           # everything accepted still compares clean
 python3 tools/build.py --nonmatching      # the drafts link
 python3 tools/link7.py --nonmatching --check   # LINK 7.0 gives the same code and data: must exit 0

@@ -61,10 +61,9 @@ A dual function is an equivalent one whose source VC10 also compiles to the Stea
 how that's compared). Where the crack nopped one of SecuROM's checks (config/crack-nops.csv, find-rewritten.py), a dual
 function's cl 13 side leaves out the code the check stood for, which the compact exe has nothing of, and its Steam pair
 has to be certain, as VC10's side is then all that vouches for that code (cut_nopped). --all compares its VC10 side only where deps/vc10 and the Steam exe are, and says if it didn't.
-The build links a dual function from src/, by way of a patch to the compact exe: recording one runs make-patch.py, which
-writes the patch again, or says why it couldn't and fails, as build.py does then until it's run. The matching build
-links dual and equivalent functions from src/ too, through the SecuROM pass: recording a dual one, or anything that
-changes which functions are dual or equivalent, runs securom.py, which writes config/securom.csv and asm/securom/ again.
+The matching build links dual and equivalent functions from src/, through the SecuROM pass in the compact exe and as
+cl's code in the normal one (build.py): recording a dual one, or anything that changes which functions are dual or
+equivalent, runs securom.py, which writes config/securom.csv and asm/securom/ again.
 A function in the table has no asm/text/ file any more: once one is recorded and securom.py takes it, its asm can go.
 """
 import argparse
@@ -1124,13 +1123,6 @@ def main():
             print(f"  {name} -> {target:x} {original.label(target)}")
     if skipped:
         print(f"the VC10 side of {skipped} dual functions wasn't compared: {dual.missing()}")
-    if options.dual and recorded:
-        # the build places what config/dual-patch.csv says, and fails until it has every dual function
-        sys.stdout.flush()
-        result = subprocess.run([sys.executable, os.path.join(build.ROOT, "tools", "make-patch.py")])
-        if result.returncode:
-            print("config/dual-patch.csv wasn't made again: build.py fails until tools/make-patch.py is run")
-            failed += 1
     if (options.dual and recorded) or securom.stale(securom.read_table()):
         # the matching build links the dual and equivalent functions the SecuROM pass gives the compact exe's bytes for
         sys.stdout.flush()

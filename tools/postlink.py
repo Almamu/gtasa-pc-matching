@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The passes that make a linked executable the game's, in order, on any link: ld's (build.py) or LINK 7.0's (#3737).
 
-usage: postlink.py IN_EXE MAP OUT_EXE [--patched] [--objects DIR]... [--compact] [--keep-going]
+usage: postlink.py IN_EXE MAP OUT_EXE [--normal COMPACT_EXE] [--objects DIR]... [--compact] [--keep-going]
 
 What no linker gives, each by its own tool; this only runs them in order:
 
@@ -13,9 +13,8 @@ What no linker gives, each by its own tool; this only runs them in order:
    nothing there.
 3. **debug records** (debug_records): LINK 7.0's /DEBUG records, the debug directory and the CodeView record, zeroed
    as the original's are. ld's link has none, so it changes nothing there.
-4. **securom** (securom.py): SecuROM's re-encoding of the dual and equivalent functions config/securom.csv passes
-   (all of them, or with --patched those config/dual-patch.csv has no bytes for, as build.py's patched exe takes the
-   others from src/ as cl gives them). It needs each one's address and how much of its slot is cl's code. ld's map
+4. **securom** (securom.py): SecuROM's re-encoding of the dual and equivalent functions config/securom.csv passes,
+   for the compact exe only: the normal exe has none of it (below). It needs each one's address and how much of its slot is cl's code. ld's map
    has its `.f<address>` section. LINK's map only has its symbol and object, so the size is its COMDAT's code
    (coff.code_size) in that object, found in the --objects folders by the map's name for it: build.py's stem
    (src_Game_..._File.obj), the file's own (File.obj, as an IDE names it), or a library member's name
@@ -30,14 +29,22 @@ What no linker gives, each by its own tool; this only runs them in order:
 
 --compact compares each rewritten slot with deps/compact/gta_sa_compact.exe's, when it's there, so a wrong one is
 named (build.py does this; it means nothing where functions moved). The result is compared with config/gta_sa.sha256,
-or config/gta_sa_patched.sha256 with --patched, and the exit status is 1 if it isn't that or a pass failed. A pass
-that refuses the link (iat.py, where its IAT isn't the original's imports in their order) stops it, or with
---keep-going is left out, said so, and the rest run: for measuring a link that doesn't match yet.
+and the exit status is 1 if it isn't that or a pass failed. A pass that refuses the link (iat.py, where its IAT isn't
+the original's imports in their order) stops it, or with --keep-going is left out, said so, and the rest run: for
+measuring a link that doesn't match yet.
 
-tools/build.py runs the same passes through run() twice on its one link, once for each exe. Python only, so it runs as a Visual
-Studio post-build step on Windows as it does here (ide/README.md).
+The normal exe (--normal COMPACT_EXE) is the same link with every pass but the SecuROM one: each dual and equivalent
+function is cl's code as the link has it, padded to its slot as the linker pads it, with none of SecuROM's sequences or
+tails from asm/securom/. No exe of the game's is that: it's held to config/gta_sa_normal.sha256, our own, and its
+check (check_normal), which vouches for that sha256, is that it's COMPACT_EXE's bytes everywhere outside the slots the
+SecuROM pass writes in the compact exe (each function's config/functions.csv size, where the link has it). The exit
+status is 1 on any other byte that differs, or if its sha256 isn't that.
+
+tools/build.py runs the same passes through run() twice on its one link, once for each exe. Python only, so it runs as a
+Visual Studio post-build step on Windows as it does here (ide/README.md).
 """
 import argparse
+import bisect
 import hashlib
 import os
 import re
@@ -247,12 +254,59 @@ def run(linked, path_map, output, rewritten, compact=None, folders=(), log=print
     return failed
 
 
+def securom_slots(path_map, rewritten, folders=()):
+    """Where the SecuROM pass writes in the compact exe: each of rewritten's functions' slot, its config/functions.csv
+    size, at the address the link has it (link_layout's for LINK's map, the original's for ld's), as sorted
+    (start, end, original address). A function LINK's map doesn't place has none."""
+    import securom
+
+    sizes = securom.function_sizes()
+    at = link_layout(path_map, rewritten, folders)[0] if is_link_map(path_map) else {a: a for a in rewritten}
+    return sorted((at[a], at[a] + sizes[a], a) for a in rewritten if a in at)
+
+
+def check_normal(normal, compact, slots):
+    """The normal exe's check: it's the compact exe's bytes but inside slots (securom_slots), by design, as nothing
+    else of the two differs. Returns the problems (empty if it passes), the number of bytes that differ inside the slots
+    and how many of the slots they're in."""
+    with open(normal, "rb") as f:
+        ours = f.read()
+    with open(compact, "rb") as f:
+        theirs = f.read()
+    if len(ours) != len(theirs):
+        return [f"it's {len(ours)} bytes, and {os.path.relpath(compact, ROOT)} {len(theirs)}"], 0, 0
+    ranges = build.file_ranges(theirs)
+    starts = [start for start, _, _ in slots]
+    inside, touched, outside = 0, set(), []
+    block = 1 << 12
+    for base in range(0, len(ours), block):
+        if ours[base:base + block] == theirs[base:base + block]:
+            continue
+        for offset in range(base, min(base + block, len(ours))):
+            if ours[offset] == theirs[offset]:
+                continue
+            address = next((start + offset - raw for start, end, raw in ranges if raw <= offset < raw + end - start),
+                           None)
+            i = bisect.bisect_right(starts, address) - 1 if address is not None else -1
+            if i >= 0 and address < slots[i][1]:
+                inside += 1
+                touched.add(slots[i][2])
+            else:
+                outside.append(offset)
+    if not outside:
+        return [], inside, len(touched)
+    problems = [f"{len(outside)} bytes differ from {os.path.relpath(compact, ROOT)} outside the SecuROM pass's "
+                f"{len(slots)} slots, the first at file offsets {[hex(i) for i in outside[:8]]}"]
+    problems += [f"  {where}" for where in build.describe_offsets(ours, outside)]
+    return problems, inside, len(touched)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("linked")
     parser.add_argument("map")
     parser.add_argument("output")
-    parser.add_argument("--patched", action="store_true")
+    parser.add_argument("--normal", metavar="COMPACT_EXE")
     parser.add_argument("--objects", action="append", default=[])
     parser.add_argument("--compact", action="store_true")
     parser.add_argument("--keep-going", action="store_true")
@@ -260,19 +314,32 @@ def main():
     import securom
 
     rewritten = securom.linked(securom.read_table())
-    if options.patched:
-        rewritten = securom.not_patched(rewritten, build.read_patch())
+    if options.normal:
+        run(options.linked, options.map, options.output, None, keep_going=options.keep_going)
+        problems, inside, touched = check_normal(options.output, options.normal,
+                                                 securom_slots(options.map, rewritten, options.objects))
+        for problem in problems:
+            print(problem)
+        if problems:
+            sys.exit(f"{options.output} isn't {options.normal}'s bytes outside the SecuROM pass's slots")
+        print(f"{options.output} is {options.normal}'s bytes but in {touched} of the SecuROM pass's {len(rewritten)} "
+              f"slots ({inside} bytes)")
+        with open(options.output, "rb") as f:
+            digest = hashlib.sha256(f.read()).hexdigest()
+        if digest != build.wanted(build.NORMAL_TARGET):
+            sys.exit(f"{options.output} isn't {os.path.relpath(build.NORMAL_TARGET, ROOT)}'s: sha256 {digest}")
+        print(f"{options.output} matches {os.path.relpath(build.NORMAL_TARGET, ROOT)}")
+        return
     failed = run(options.linked, options.map, options.output, rewritten,
                  build.read_original() if options.compact else None, options.objects, keep_going=options.keep_going)
     for address, why in sorted(failed.items()):
         print(f"the SecuROM pass can't rewrite {address:x}: {why}")
     print(f"the SecuROM pass rewrote {len(rewritten) - len(failed)} of {len(rewritten)} functions")
-    target = build.PATCHED_TARGET if options.patched else build.TARGET
     with open(options.output, "rb") as f:
         digest = hashlib.sha256(f.read()).hexdigest()
-    if digest != build.wanted(target):
-        sys.exit(f"{options.output} isn't {os.path.relpath(target, ROOT)}'s: sha256 {digest}")
-    print(f"{options.output} matches {os.path.relpath(target, ROOT)}")
+    if digest != build.wanted(build.TARGET):
+        sys.exit(f"{options.output} isn't {os.path.relpath(build.TARGET, ROOT)}'s: sha256 {digest}")
+    print(f"{options.output} matches {os.path.relpath(build.TARGET, ROOT)}")
     sys.exit(1 if failed else 0)
 
 

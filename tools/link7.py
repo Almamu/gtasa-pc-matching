@@ -3,7 +3,7 @@
 the original (ROADMAP.md, Phase 2; docs/decompiling.md#linking-with-link-70).
 
 usage: link7.py [--objects] [--emulate-order [--emulate-copies]] [--order-file] [--compare]
-       link7.py --matching [--objects] [--compiled DIR [--only-link | --only-passes]]
+       link7.py --matching [--compact] [--objects] [--compiled DIR [--only-link | --only-passes]]
        link7.py --nonmatching [--objects] [--check] [--compiled DIR]
 
 It's a measurement, not a build: run tools/build.py first (it has to end in `matches`), as this takes its objects and
@@ -53,11 +53,11 @@ different is everything else (#3736).
 
 --matching is the link itself, as build.py would call it in ld's place: the real objects (no --emulate-*, which stand
 in for sources still to fix), then postlink.py's passes as build.py runs them on ld's link, for both exes:
-build/link7/gta_sa_original.exe (the SecuROM pass over every dual and equivalent function), held to
-config/gta_sa.sha256, and build/link7/gta_sa_patched.exe (the patch's dual functions from src/ as they are, the pass
-over the rest), held to config/gta_sa_patched.sha256. build.py's two builds place the same functions the same way (it
-links once for both), so LINK's one link serves both too. It prints `matches` and exits 0 only if both are; otherwise
-it says where each differs (build.py's compare) or which pass refused the link, and exits 1. Until the function order
+build/link7/gta_sa_original.exe, the compact exe (the SecuROM pass over every dual and equivalent function), held to
+config/gta_sa.sha256, and build/link7/gta_sa_normal.exe, the normal exe (no SecuROM pass), held to
+config/gta_sa_normal.sha256 and to the compact one outside the pass's slots (postlink.check_normal). With --compact, only the first. build.py makes both of one link, so
+LINK's one link serves both too. It prints `matches` and exits 0 only if both pass; otherwise it says where each
+differs (build.py's compare, check_normal) or which pass refused the link, and exits 1. Until the function order
 (#3750) and the rest of #3736 are in the sources, it doesn't match.
 
 --matching --compiled DIR is VS.NET 2002's matching link (ide/vs2002/, #3739): its game and renderware projects have
@@ -71,7 +71,7 @@ build.py --link7 (off by default) links with this in ld's place: it writes its s
 link() takes the layout from the script (script_reference) instead of ld's map: the objects' order, the library members
 linked, and for the names only config/aliases/ joins, where the script sends them and what the objects define there.
 The script gives the same link as the map, the same command line, weak externals and image but for its time stamps
-(#3736). build.py then runs postlink.py's passes on LINK's exe and compares both exes, as --matching does. In place of
+(#3736). build.py then runs postlink.py's passes on LINK's exe and checks both exes, as --matching does. In place of
 ld's map, it writes the script's layout as ld's map has it (write_layout) to build/obj/gta_sa.map, which this reads
 as ever, as do try-func.py and the other tools; build.py --nonmatching --link7 is this --nonmatching's link.
 
@@ -257,9 +257,10 @@ DIRECTORIES = ("export", "import", "resource", "exception", "security", "base re
 SECTION_RELOCATION = 0xa  # IMAGE_REL_I386_SECTION, the only 2-byte one
 # LINK's link after postlink.py's passes but the header (and truncate), for section_drift
 PASSED = os.path.join(OUT, "gta_sa_passes.exe")
-# --matching's two exes, held to config/gta_sa.sha256 and config/gta_sa_patched.sha256 as build.py's are
+# --matching's two exes, the compact one held to config/gta_sa.sha256 and the normal one to config/gta_sa_normal.sha256
+# and to the compact one outside the SecuROM pass's slots, as build.py's are
 MATCHING_ORIGINAL = os.path.join(OUT, "gta_sa_original.exe")
-MATCHING_PATCHED = os.path.join(OUT, "gta_sa_patched.exe")
+MATCHING_NORMAL = os.path.join(OUT, "gta_sa_normal.exe")
 
 
 def reference_map(path=MAP):
@@ -1903,39 +1904,46 @@ def check_nonmatching():
     return not ours and not conflicting and not orphans
 
 
-def check_matching(folders=(build.SRC_OBJ,)):
-    """--matching: postlink.py's passes over LINK's link of the real objects, as build.py's main runs them over ld's,
-    for both exes, each held to its sha256. Whether both match. folders: where the SecuROM pass finds the objects LINK
-    linked, to size their code (build.py's, or an IDE's with --compiled)."""
+def check_matching(folders=(build.SRC_OBJ,), normal=True):
+    """--matching: postlink.py's passes over LINK's link of the real objects, as build.py's main runs them over ld's:
+    the compact exe, held to its sha256, and unless normal is False the normal exe, held to its sha256 and to the
+    compact one outside the SecuROM pass's slots. Whether they pass. folders: where the SecuROM pass finds the objects LINK linked, to size
+    their code (build.py's, or an IDE's with --compiled)."""
     import postlink
     import securom
 
-    table = securom.read_table()
-    rewritten = securom.linked(table)
-    patch = build.read_patch()
-    patched_rewritten = securom.not_patched(rewritten, patch)
-    if build.read_placed(patch=patch, rewritten=patched_rewritten) != build.read_placed(rewritten=rewritten):
-        # build.py links the patched exe apart then, with asm/'s bytes for what the patch has; LINK has only src/'s
-        sys.exit("the patched build places other functions than the original's, which one LINK link can't give")
+    rewritten = securom.linked(securom.read_table())
     compact = build.read_original()
     matches = True
-    for output, target, expected, passes in ((MATCHING_ORIGINAL, build.TARGET, build.read_original, rewritten),
-                                             (MATCHING_PATCHED, build.PATCHED_TARGET, build.patched_original,
-                                              patched_rewritten)):
-        try:
-            # folders: where link_layout finds the objects of the functions the SecuROM pass rewrites, as --compare
-            failed = postlink.run(OUTPUT, OUTPUT[:-4] + ".map", output, passes, compact, folders=list(folders))
-        except SystemExit as e:
-            print(f"postlink.py refused LINK's link for {os.path.relpath(output, ROOT)}: {e.code}")
-            matches = False
-            continue
-        for address, why in sorted(failed.items()):
-            print(f"the SecuROM pass can't rewrite {address:x} in {os.path.relpath(output, ROOT)}: {why}")
-        if build.compare(output, target, expected) and not failed:
-            print(f"{os.path.relpath(output, ROOT)} matches {os.path.relpath(target, ROOT)}")
-        else:
-            matches = False
-    return matches
+    try:
+        # folders: where link_layout finds the objects of the functions the SecuROM pass rewrites, as --compare
+        failed = postlink.run(OUTPUT, OUTPUT[:-4] + ".map", MATCHING_ORIGINAL, rewritten, compact, folders=list(folders))
+    except SystemExit as e:
+        print(f"postlink.py refused LINK's link for {os.path.relpath(MATCHING_ORIGINAL, ROOT)}: {e.code}")
+        return False
+    for address, why in sorted(failed.items()):
+        print(f"the SecuROM pass can't rewrite {address:x} in {os.path.relpath(MATCHING_ORIGINAL, ROOT)}: {why}")
+    if build.compare(MATCHING_ORIGINAL, build.TARGET, build.read_original) and not failed:
+        print(f"{os.path.relpath(MATCHING_ORIGINAL, ROOT)} matches {os.path.relpath(build.TARGET, ROOT)}")
+    else:
+        matches = False
+    if not normal:
+        return matches
+    postlink.run(OUTPUT, OUTPUT[:-4] + ".map", MATCHING_NORMAL, None)
+    problems, inside, touched = postlink.check_normal(
+        MATCHING_NORMAL, MATCHING_ORIGINAL, postlink.securom_slots(OUTPUT[:-4] + ".map", rewritten, list(folders)))
+    for problem in problems:
+        print(problem)
+    if problems:
+        print(f"{os.path.relpath(MATCHING_NORMAL, ROOT)} isn't {os.path.relpath(MATCHING_ORIGINAL, ROOT)}'s bytes "
+              "outside the SecuROM pass's slots")
+        return False
+    print(f"{os.path.relpath(MATCHING_NORMAL, ROOT)} is {os.path.relpath(MATCHING_ORIGINAL, ROOT)}'s bytes but in "
+          f"{touched} of the SecuROM pass's {len(rewritten)} slots ({inside} bytes)")
+    if build.compare(MATCHING_NORMAL, build.NORMAL_TARGET, lambda: None):
+        print(f"{os.path.relpath(MATCHING_NORMAL, ROOT)} matches {os.path.relpath(build.NORMAL_TARGET, ROOT)}")
+        return matches
+    return False
 
 
 def main():
@@ -1970,7 +1978,7 @@ def main():
         # an IDE's objects are in a folder per project below DIR
         folders = [build.SRC_OBJ] if not compiled else sorted(
             {here for here, _, names in os.walk(compiled) if any(name.lower().endswith(".obj") for name in names)})
-        if not check_matching(folders):
+        if not check_matching(folders, normal="--compact" not in sys.argv):
             print("doesn't match")
             sys.exit(1)
         print("matches")

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the game and compares it against the original.
 
-usage: build.py [--link-only] [--original] [--nonmatching] [--no-pch] [--link7 | --ld]
+usage: build.py [--link-only] [--compact | --normal-sha256] [--nonmatching] [--no-pch] [--link7 | --ld]
 
 asm/ is what's linked until a function is in config/matched/, and then it's what cl makes of src/. GNU ld does the
 linking, as a linker script can put a function anywhere and give it any name, which Microsoft's linker can't, and what
@@ -16,23 +16,28 @@ resources: src/Game/win/gta_sa.rc is compiled by rc.exe and made an object by cv
 do, and that object's .rsrc$01 and .rsrc$02 are .rsrc (compile_resources).
 
 Dual functions (try-func.py --dual) are cl 13's code but where SecuROM re-encoded the original's, so no compiler gives
-the compact exe's bytes for them. By default the ones config/dual-patch.csv has bytes for are linked from src/ as
-matching ones are, and that build, build/gta_sa.exe, is held to config/gta_sa_patched.sha256: the compact exe with the
-patch applied (tools/make-patch.py). The build also links build/gta_sa_original.exe, held to config/gta_sa.sha256, the
-compact exe itself: it's what try-func.py compares against. That one links the dual and equivalent functions
-config/securom.csv says the SecuROM pass handles from src/ as well, placed as matching ones are, and then rewrites their
-slots in the linked exe with SecuROM's re-encoding of cl's code (tools/securom.py), which is the compact exe's bytes:
-cl's code disassembled and assembled again by ML, all of it in one run, as SecuROM's was by an ML of the time.
-What ML doesn't give, SecuROM's inline sequences and its bytes after a moved function's code, the pass takes from
-asm/securom/, data at the offsets the table has (securom_bytes.py). The patched build takes the equivalent functions,
-and any dual one the patch has no bytes for, through the pass as well, as these functions have no other asm. No game
-exe is read to build: deps/compact/gta_sa_compact.exe only says where a build differs, when it's there, down to the
-slot for what the pass writes.
---original only does the second, and leaves it in build/gta_sa.exe as well. What's done to each linked exe after ld (the
-dump's IAT, the SecuROM pass, the game's headers, the file's end) is tools/postlink.py's run(), which is also the
-post-build step for a link by LINK 7.0. The two exes place the same functions from src/ (the patch's dual functions are
-in rewritten too, which the reference link places as well), so ld links once and run() makes both of that link; a
-second link, build/obj/gta_sa_patched.exe, is only made if they ever place different ones.
+the compact exe's bytes for them, and equivalent ones are the same where VC10 isn't compared. The build links all of
+them config/securom.csv says the SecuROM pass handles from src/, placed as matching ones are, and makes two exes of
+that one link (#3736, the user's decision of 2026-11-30):
+- **the compact exe**, build/gta_sa.exe, the default and what the project delivers: held to config/gta_sa.sha256, the
+  game's compact exe byte for byte. The SecuROM pass rewrites those functions' slots with SecuROM's re-encoding of
+  cl's code (tools/securom.py), which is the compact exe's bytes: cl's code disassembled and assembled again by ML,
+  all of it in one run, as SecuROM's was by an ML of the time. What ML doesn't give, SecuROM's inline sequences and
+  its bytes after a moved function's code, the pass takes from asm/securom/, data at the offsets the table has
+  (securom_bytes.py). build/gta_sa_original.exe is the same file, kept by that name for the tools that read the
+  original's bytes from it (try-func.py, data-coverage.py, link7.py --compare, report.py).
+- **the normal exe**, build/gta_sa_normal.exe: no SecuROM pass at all. Each of those functions is cl's code as the
+  link has it, in the same slot, padded to the slot's end as the linker pads it, so everything is at the compact exe's
+  addresses. No game exe is that, so it's held to a sha256 of our own, config/gta_sa_normal.sha256, so that nothing
+  changes it unseen, and it has to be the compact exe's bytes outside the slots the pass writes there: any other byte
+  that differs fails the build (postlink.check_normal), which is what vouches for a new sha256. When a dual or
+  equivalent function's code changes, the normal exe does, and --normal-sha256 writes its sha256 again, only if that
+  check passes (commit it with the change).
+No game exe is read to build: deps/compact/gta_sa_compact.exe only says where a build differs, when it's there, down
+to the slot for what the pass writes.
+--compact makes only the compact exe. What's done to each linked exe after ld (the dump's IAT, the SecuROM pass for
+the compact one, the game's headers, the file's end) is tools/postlink.py's run(), which is also the post-build step
+for a link by LINK 7.0.
 
 --link7 links with VS.NET 2002's LINK.EXE 7.0 instead of ld, as the original was (#3736): the script is written as
 ever, but tools/link7.py links the objects from it (link7.script_reference), and postlink.py's passes run on LINK's exe
@@ -89,16 +94,16 @@ ROOT = vc7.ROOT
 ORIGINAL = os.path.join(ROOT, "deps", "compact", "gta_sa_compact.exe")
 BUILD = os.path.join(ROOT, "build")
 OBJ = os.path.join(BUILD, "obj")
+# the compact exe, the default output
 OUTPUT = os.path.join(BUILD, "gta_sa.exe")
-# dual functions from asm/: the compact exe byte for byte, which try-func.py takes the original's bytes and labels from
+# the same file, which try-func.py and the other tools take the original's bytes and labels from
 REFERENCE = os.path.join(BUILD, "gta_sa_original.exe")
+# the normal exe: the same link with no SecuROM pass, held to its own sha256 and to the compact exe outside the
+# pass's slots
+NORMAL_OUTPUT = os.path.join(BUILD, "gta_sa_normal.exe")
 REFERENCE_LINK = os.path.join(BUILD, "obj", "gta_sa.exe")
-PATCHED_LINK = os.path.join(BUILD, "obj", "gta_sa_patched.exe")
 TARGET = os.path.join(ROOT, "config", "gta_sa.sha256")
-PATCHED_TARGET = os.path.join(ROOT, "config", "gta_sa_patched.sha256")
-# what the dual functions are when linked from src/, and why one isn't (tools/make-patch.py)
-PATCH = os.path.join(ROOT, "config", "dual-patch.csv")
-PATCH_FIELDS = ["address", "length", "fill", "bytes", "funclets", "funclet_length", "funclet_fill", "funclet_bytes", "refused"]
+NORMAL_TARGET = os.path.join(ROOT, "config", "gta_sa_normal.sha256")
 MATCHING = "matching"
 DUAL = "dual"
 EQUIVALENT = "equivalent"
@@ -119,7 +124,7 @@ DRAFT_OBJ = os.path.join(BUILD, "src-nonmatching")
 # /Od compiles, only for the keys of initialisers whose /O2 code has none (keyed_object)
 UNOPTIMISED_OBJ = os.path.join(BUILD, "src-od")
 # build.py's own link is the only thing that compiles into the three above. Every other run, try-func.py's, il-dump.py's,
-# make-patch.py's, compiles into a folder of its process's own under this, removed when it ends: runs of one source at
+# securom.py's, compiles into a folder of its process's own under this, removed when it ends: runs of one source at
 # once in a worktree would otherwise read each other's objects, and cache them under their own keys
 # (docs/symptoms/2026-11-15-0251-*)
 TEMP = os.path.join(BUILD, "tmp")
@@ -299,7 +304,7 @@ _pch_lock = threading.RLock()
 ASM = ".asm"
 LINKER = "i686-w64-mingw32-ld"
 # --link7: LINK 7.0 links instead of LINKER (link_with_link7, link_nonmatching_with_link7). main() sets it, so the
-# tools that link through build.py for their own trials (securom.py, make-patch.py) keep ld's link and its map
+# tools that link through build.py for their own trials (securom.py, check-relocation.py) keep ld's link and its map
 LINK7 = False
 # the switch-over (#3736, ROADMAP.md Phase 2): True makes LINK 7.0 build.py's link, and --ld ld's again for a while;
 # ide.py follows it. It goes True once build.py --link7 matches (the function order, #3750)
@@ -598,11 +603,11 @@ def asm_files(files, placed):
     ]
 
 
-def read_placed(nonmatching=False, patch=None, rewritten=None):
-    """What's linked from src/, by the address of what it replaces. Drafts only are in a non-matching build, and dual
-    functions only with a patch: those it has bytes for, padded as it says. rewritten has the dual and equivalent
-    functions the SecuROM pass gives the compact exe's bytes for (securom.linked): they're placed as matching ones are,
-    for the pass to rewrite after the link."""
+def read_placed(nonmatching=False, rewritten=None):
+    """What's linked from src/, by the address of what it replaces. Drafts only are in a non-matching build. rewritten
+    has the dual and equivalent functions the SecuROM pass gives the compact exe's bytes for (securom.linked): they're
+    placed as matching ones are, for the pass to rewrite after the link (the normal exe keeps them as the link has
+    them)."""
     rows = read_rows(MATCHED)
     if nonmatching:
         return {int(row["address"], 16): row for row in rows}
@@ -611,30 +616,11 @@ def read_placed(nonmatching=False, patch=None, rewritten=None):
         address = int(row["address"], 16)
         if row["status"] == MATCHING:
             placed[address] = row
-        elif row["status"] == DUAL and patch and patch.get(address, {}).get("bytes"):
-            placed[address] = dict(row, fill=patch[address]["fill"], funclet_fill=patch[address]["funclet_fill"])
         elif row["status"] in (DUAL, EQUIVALENT) and rewritten and address in rewritten:
-            # the pass writes the whole slot, so only the funclets' fill matters
+            # the pass writes the whole slot in the compact exe, so only the funclets' fill matters there; the normal
+            # exe has cl's code padded with nops to the slot's end
             placed[address] = dict(row, fill="90", funclet_fill=rewritten[address]["funclet_fill"])
     return placed
-
-
-def read_patch():
-    """config/dual-patch.csv by address."""
-    return {int(row["address"], 16): row for row in read_file(PATCH)}
-
-
-def stale_patch(patch):
-    """What doesn't agree between the patch and config/matched/, which make-patch.py puts right."""
-    rows = {int(row["address"], 16): row for row in read_rows(MATCHED) if row["status"] == DUAL}
-    problems = [f"{address:x} is dual and the patch has no row for it" for address in sorted(set(rows) - set(patch))]
-    problems += [f"the patch has {address:x}, which isn't dual" for address in sorted(set(patch) - set(rows))]
-    problems += [
-        f"the patch has {address:x} as {patch[address]['length']} bytes, where it's {rows[address]['size']}"
-        for address in sorted(set(rows) & set(patch))
-        if patch[address]["bytes"] and int(patch[address]["length"]) != int(rows[address]["size"])
-    ]
-    return problems
 
 
 def file_ranges(data):
@@ -657,23 +643,6 @@ def file_offset(ranges, address):
     sys.exit(f"{address:x} isn't in the file")
 
 
-def apply_patch(data, patch):
-    """An executable with the patch's bytes written in."""
-    data = bytearray(data)
-    ranges = file_ranges(data)
-    for row in patch.values():
-        for start, length, code in ((row["address"], row["length"], row["bytes"]),
-                                    (row["funclets"], row["funclet_length"], row["funclet_bytes"])):
-            if not code:
-                continue
-            code = bytes.fromhex(code)
-            if len(code) != int(length):
-                sys.exit(f"the patch's row for {row['address']} has {len(code)} bytes at {start}, not {length}")
-            offset = file_offset(ranges, int(start, 16))
-            data[offset : offset + len(code)] = code
-    return bytes(data)
-
-
 def wanted(target):
     with open(target) as f:
         return f.read().strip()
@@ -688,18 +657,6 @@ def read_original():
     if hashlib.sha256(data).hexdigest() != wanted(TARGET):
         sys.exit(f"{ORIGINAL} isn't the compact exe: its sha256 isn't {os.path.relpath(TARGET, ROOT)}'s")
     return data
-
-
-def patched_original():
-    """The compact exe with the patch applied, checked before and after, or None where the compact exe isn't."""
-    data = read_original()
-    if data is None:
-        return None
-    patched = apply_patch(data, read_patch())
-    if hashlib.sha256(patched).hexdigest() != wanted(PATCHED_TARGET):
-        sys.exit(f"the compact exe with config/dual-patch.csv applied isn't {os.path.relpath(PATCHED_TARGET, ROOT)}'s: "
-                 "run tools/make-patch.py")
-    return patched
 
 
 def flag_value(flags, i, prefixes):
@@ -1264,7 +1221,7 @@ def ready_object(path, rows, suffix="", aliases=None, nonmatching=False, data=()
     linked = {row["symbol"] for row in rows}
     for row in data:
         if row["symbol"] in functions and row["symbol"] not in linked:
-            # a dual or equivalent function's table, in a link that leaves the function out (make-patch.py's trials):
+            # a dual or equivalent function's table, in a link that leaves the function out (a trial link's):
             # the script's padding keeps its room, and the link doesn't match anyway
             continue
         if row["symbol"] in functions:
@@ -1562,7 +1519,7 @@ def link(files, placed, linked, output, name="", rewritten=None, compact=None):
 
     if LINK7:
         if name:
-            sys.exit("--link7 links once for both exes, and the patched build places other functions than the original's")
+            sys.exit(f"--link7 links the matching build only, not {name}'s trial link")
         image, image_map = link_with_link7(files, placed)
         # folders: where the SecuROM pass finds the objects of the functions it rewrites, as LINK's map doesn't name ld's
         return postlink.run(image, image_map, output, rewritten, compact, folders=[SRC_OBJ])
@@ -1699,15 +1656,7 @@ def main():
             assemble(asm_files(files, placed))
         print(f"built {link_nonmatching(files, NONMATCHING_OUTPUT, placed)}")
         return
-    original_only = "--original" in sys.argv
-    patch = None if original_only else read_patch()
-    if patch is not None:
-        problems = stale_patch(patch)
-        for problem in problems:
-            print(problem)
-        if problems:
-            open(DOESNT_MATCH, "w").close()
-            sys.exit("config/dual-patch.csv isn't up to date with config/matched/: run tools/make-patch.py")
+    compact_only = "--compact" in sys.argv
     import securom
 
     table = securom.read_table()
@@ -1720,14 +1669,7 @@ def main():
     # SecuROM's sequences and the bytes after a moved function's code come from asm/securom/, not from a game exe
     rewritten = securom.linked(table)
     placed = read_placed(rewritten=rewritten)
-    # the patched build takes the dual functions the patch has bytes for from it, and the rest through the pass too
-    patched_rewritten = {} if original_only else securom.not_patched(rewritten, patch)
-    patched_placed = None if original_only else read_placed(patch=patch, rewritten=patched_rewritten)
-    # what either build links from asm/
     common = asm_files(files, placed)
-    if patched_placed is not None:
-        known = set(common)
-        common += [path for path in asm_files(files, patched_placed) if path not in known]
     missing = [path for path in common if not os.path.exists(os.path.join(ROOT, "asm", path))]
     if missing:
         open(DOESNT_MATCH, "w").close()
@@ -1742,43 +1684,59 @@ def main():
     matches = compare(REFERENCE, TARGET, read_original) and not failed
     if not matches and rewritten:
         print("if a dual or equivalent function's code changed, tools/securom.py says again which the pass can link")
-    if original_only:
-        shutil.copyfile(REFERENCE, OUTPUT)
-    else:
-        if patched_placed == placed:
-            # the same functions placed the same way are the same link, so it's linked once: only the passes differ
-            import postlink
-
-            if LINK7:
-                import link7
-
-                failed = postlink.run(link7.OUTPUT, link7.OUTPUT[:-4] + ".map", OUTPUT, patched_rewritten, compact,
-                                      folders=[SRC_OBJ])
-            else:
-                failed = postlink.run(REFERENCE_LINK, REFERENCE_LINK[:-4] + ".map", OUTPUT, patched_rewritten, compact)
-        else:
-            failed = link(files, patched_placed, PATCHED_LINK, OUTPUT, "patched", patched_rewritten, compact)
-        for address, why in sorted(failed.items()):
-            print(f"the SecuROM pass can't rewrite {address:x} in the patched build: {why}")
-        if not compare(OUTPUT, PATCHED_TARGET, patched_original) or failed:
-            print("if a dual function's code changed, tools/make-patch.py makes the patch again")
-            matches = False
-    # try-func.py takes the original's bytes from build/gta_sa_original.exe, which says nothing unless both match
+    shutil.copyfile(REFERENCE, OUTPUT)
+    if not compact_only and not normal(rewritten, "--normal-sha256" in sys.argv):
+        matches = False
+    # try-func.py takes the original's bytes from build/gta_sa_original.exe, which says nothing unless both pass
     if not matches:
         open(DOESNT_MATCH, "w").close()
         sys.exit(1)
     if os.path.exists(DOESNT_MATCH):
         os.remove(DOESNT_MATCH)
-    if not original_only:
-        print(f"{os.path.relpath(REFERENCE, ROOT)} matches {os.path.relpath(TARGET, ROOT)} with {len(rewritten)} of "
-              f"{len(table)} dual and equivalent functions from src/ through the SecuROM pass "
-              f"({sum(bool(row['sequences']) for row in rewritten.values())} with SecuROM's sequences from asm/securom/), "
-              f"and {os.path.relpath(OUTPUT, ROOT)} matches {os.path.relpath(PATCHED_TARGET, ROOT)} with "
-              f"{sum(bool(row['bytes']) for row in patch.values())} of {len(patch)} dual ones from src/ by the patch and "
-              f"{len(patched_rewritten)} more through the pass")
+    print(f"{os.path.relpath(OUTPUT, ROOT)} matches {os.path.relpath(TARGET, ROOT)} with {len(rewritten)} of "
+          f"{len(table)} dual and equivalent functions from src/ through the SecuROM pass "
+          f"({sum(bool(row['sequences']) for row in rewritten.values())} with SecuROM's sequences from asm/securom/)"
+          + ("" if compact_only else
+             f", and {os.path.relpath(NORMAL_OUTPUT, ROOT)} matches {os.path.relpath(NORMAL_TARGET, ROOT)}"))
     print("matches")
     if OBJECT_CACHE:
         store_objects(common)
+
+
+def normal(rewritten, write=False):
+    """The normal exe, from the link the compact exe was made of (ld's or LINK's), with every pass of postlink.py's but
+    the SecuROM one, its check against the compact exe (postlink.check_normal) and its sha256. Whether both pass; with
+    write, a check that passes writes config/gta_sa_normal.sha256."""
+    import postlink
+
+    if LINK7:
+        import link7
+
+        image, image_map = link7.OUTPUT, link7.OUTPUT[:-4] + ".map"
+    else:
+        image, image_map = REFERENCE_LINK, REFERENCE_LINK[:-4] + ".map"
+    postlink.run(image, image_map, NORMAL_OUTPUT, None)
+    problems, inside, touched = postlink.check_normal(NORMAL_OUTPUT, REFERENCE,
+                                                      postlink.securom_slots(image_map, rewritten, [SRC_OBJ]))
+    for problem in problems:
+        print(problem)
+    if problems:
+        print(f"{os.path.relpath(NORMAL_OUTPUT, ROOT)} isn't {os.path.relpath(REFERENCE, ROOT)}'s bytes outside the "
+              "SecuROM pass's slots")
+        return False
+    print(f"{os.path.relpath(NORMAL_OUTPUT, ROOT)} is {os.path.relpath(REFERENCE, ROOT)}'s bytes but in {touched} of "
+          f"the SecuROM pass's {len(rewritten)} slots ({inside} bytes), with none of the pass")
+    if write:
+        with open(NORMAL_OUTPUT, "rb") as f:
+            digest = hashlib.sha256(f.read()).hexdigest()
+        with open(NORMAL_TARGET, "w") as f:
+            f.write(digest + "\n")
+        print(f"wrote {os.path.relpath(NORMAL_TARGET, ROOT)}: {digest}")
+    if compare(NORMAL_OUTPUT, NORMAL_TARGET, lambda: None):
+        return True
+    print("the check above passed, so if a dual or equivalent function's code changed, build.py --normal-sha256 writes "
+          f"{os.path.relpath(NORMAL_TARGET, ROOT)} again")
+    return False
 
 
 if __name__ == "__main__":

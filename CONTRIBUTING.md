@@ -10,7 +10,8 @@ has how it's done, [docs/workflow.md](docs/workflow.md) how the work is organise
 
 - **Sources.** Code and data may only be copied from the Android decompilation and its migrated IDA database. Everything
   else comes from reversing this binary. Don't look at other GTA decompilations or reimplementations.
-- **The build has to match.** `tools/build.py` has to end in `matches` on every commit. A function counts once
+- **The build has to match.** `tools/build.py` has to end in `matches` on every commit: the compact exe byte for byte
+  the original, and the normal exe (no SecuROM pass) its `config/gta_sa_normal.sha256`. A function counts once
   `tools/try-func.py --accept` takes it. Code that works but doesn't match yet is a `--draft`, in `#ifdef NONMATCHING` with a
   comment saying what differs: it stays in `src/`, as there's no separate folder, and goes only in the non-matching build.
 - **Workarounds are marked.** Code that matches but probably isn't what the original said gets a `// FAKEMATCH (#N): <why>`

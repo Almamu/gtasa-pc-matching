@@ -5,7 +5,8 @@ usage: gen-ide.py [--check]
 
 Every file of src/ git tracks goes in the projects, in filters that follow its folders, so that the IDE can browse and
 search them. Only VS.NET 2002's solution compiles anything itself; the others are NMake (Makefile) projects whose
-Build, Rebuild and Clean run ide/ide.cmd, which runs tools/ide.py. All have a Matching and a NonMatching configuration:
+Build, Rebuild and Clean run ide/ide.cmd, which runs tools/ide.py. All have the configurations the user chose on
+2026-11-30, Compact, NormalMatching and NormalX32 (tools/ide.py says what each builds):
 
 - ide/vs2005/: gtasa.sln and gtasa.vcproj, Visual Studio 2005's formats (solution 9.00, project 8.00);
 - ide/vs2010/: gtasa.sln, gtasa.vcxproj and its .filters, Visual Studio 2010's (solution 11.00, ToolsVersion 4.0);
@@ -15,9 +16,10 @@ Build, Rebuild and Clean run ide/ide.cmd, which runs tools/ide.py. All have a Ma
   gtasa.sln, game.vcproj (a static library VS.NET 2002's cl 13 compiles with build.py's flags and precompiled
   header, made by event.cpp for C++ and by precompiled_c.c, which it writes too, for C), renderware.vcproj (a Utility project, VC6
   from deps/ as a custom build step per file) and gtasa.vcproj, which links their objects with LINK 7.0 by link7.py:
-  NonMatching's, and in MatchingLink7 the matching link and postlink.py's passes as its custom build and post-build
-  steps. Matching is build.py's build until build.LINK7_BY_DEFAULT is True, and MatchingLink7 is Matching then
-  (#3736): the solution's configurations follow that constant, and it's written again when it changes.
+  NormalX32's, and in CompactLink7 and NormalMatchingLink7 the matching link and postlink.py's passes as its custom
+  build and post-build steps. Compact and NormalMatching are build.py's builds until build.LINK7_BY_DEFAULT is True,
+  and CompactLink7 and NormalMatchingLink7 are Compact and NormalMatching then (#3736): the solution's configurations
+  follow that constant, and it's written again when it changes.
 
 Run it again whenever a file of src/ is added, removed or renamed, and commit what changes. --check writes nothing and
 exits 1 if any of them isn't what it would write. The output only depends on the file list and
@@ -35,14 +37,19 @@ import build  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IDE = os.path.join(ROOT, "ide")
 NAME = "gtasa"
-CONFIGURATIONS = ["Matching", "NonMatching"]
+# Compact: the SecuROM-matching build, its only configuration. NormalMatching: the build with no SecuROM pass, held to
+# its own sha256. NormalX32: the non-matching build (everything in src/, free layout, 32-bit), which was NonMatching.
+# Normal's x64, a 64-bit build with a modern compiler, is for later and has no configuration yet (#4421)
+CONFIGURATIONS = ["Compact", "NormalMatching", "NormalX32"]
 # what each configuration's build gives, to debug, relative to the repository
-OUTPUTS = {"Matching": r"build\gta_sa.exe", "NonMatching": r"build\link7\gta_sa_nonmatching.exe"}
+OUTPUTS = {"Compact": r"build\gta_sa.exe", "NormalMatching": r"build\gta_sa_normal.exe",
+           "NormalX32": r"build\link7\gta_sa_nonmatching.exe"}
 # for IntelliSense only: where build.py's cl finds headers (build.INCLUDES and vc7.env), and its forced include
 INCLUDES = [r"src", r"deps\rw36\RW36\Graphics\rwsdk\include\d3d9", r"deps\oggvorbis-win32sdk-1.0.1\include",
             r"deps\vc7\INCLUDE", r"deps\vc7\PLATFORMSDK\Include", r"deps\dx90bsdk\sdk\Include"]
 FORCED_INCLUDE = r"src\Game\precompiled.h"
-DEFINES = {"Matching": ["WIN32", "_WINDOWS", "_MT"], "NonMatching": ["WIN32", "_WINDOWS", "_MT", "NONMATCHING"]}
+DEFINES = {"Compact": ["WIN32", "_WINDOWS", "_MT"], "NormalMatching": ["WIN32", "_WINDOWS", "_MT"],
+           "NormalX32": ["WIN32", "_WINDOWS", "_MT", "NONMATCHING"]}
 # where the debugger starts the game: the game's files, as tools/playtest.py has them
 GAME = r"deps\game"
 # a path of the repository from a project's file, two folders below the root (kept out of f-strings' braces, which
@@ -54,7 +61,8 @@ SOURCE = (".c", ".cpp")
 HEADER = (".h", ".inl")
 # the shim the projects call, which finds a Python on Windows
 SHIM = """@echo off
-rem What the IDE projects run, see ide\\README.md: ide.cmd build, rebuild or clean, then Matching or NonMatching.
+rem What the IDE projects run, see ide\\README.md: ide.cmd build, rebuild or clean, then Compact, NormalMatching
+rem or NormalX32.
 rem It runs tools\\ide.py with GTASA_PYTHON if that is set, else with the py launcher, else with python from the PATH.
 rem Written by tools\\gen-ide.py.
 setlocal
@@ -270,20 +278,30 @@ def filters(paths, folder_name):
 # attribute's line, ConfigName.N and ProjectDependencies in the solution)
 VS2002 = "vs2002"
 # where VS.NET 2002's compiles go, below build/: an object per file, by the file's name in game/ (cl's default,
-# $(IntDir)/$(InputName).obj: no two game files share a name) and by build.py's stem in renderware/ (two stdkey.c)
+# $(IntDir)/$(InputName).obj: no two game files share a name) and by build.py's stem in renderware/ (two stdkey.c).
+# game's and renderware's configurations are these two: Compact and NormalMatching compile src/ the same way, as
+# Matching
 VS2002_OUTPUTS = {"Matching": r"build\ide\vs2002\Matching", "NonMatching": r"build\ide\vs2002\NonMatching"}
-# the solution's configuration that is VS.NET 2002's matching build (#3739): game and renderware compiled without
-# NONMATCHING, as build.py's matching build compiles them, LINK 7.0's link of their objects as link7.py --matching
-# links build.py's (ide.py link: link7.py --matching --compiled), and postlink.py's passes as the post-build step
-# (ide.py postlink: link7.py --matching --compiled --only-passes). It's Matching once build.py links with LINK 7.0
-# (build.LINK7_BY_DEFAULT, #3736); until then Matching is build.py's build with GNU ld, as in the NMake projects, and
-# this is a configuration of its own. The link isn't a VCLinkerTool: VS.NET 2002 gives LINK its options in a
+# the solution's configurations that are VS.NET 2002's matching builds (#3739), by the configuration they build:
+# game and renderware compiled without NONMATCHING, as build.py's matching build compiles them, LINK 7.0's link of
+# their objects as link7.py --matching links build.py's (ide.py link: link7.py --matching --compiled), and
+# postlink.py's passes as the post-build step (ide.py postlink: link7.py --matching --compiled --only-passes, with
+# --compact for Compact). They're Compact and NormalMatching once build.py links with LINK 7.0 (build.LINK7_BY_DEFAULT,
+# #3736); until then Compact and NormalMatching are build.py's builds with GNU ld, as in the NMake projects, and these
+# are configurations of their own. The link isn't a VCLinkerTool: VS.NET 2002 gives LINK its options in a
 # response file of its own, LINK 7.0 reads no response file named in another (LNK1181), and what LINK is given
 # (asm/'s objects, the weak externals, in the original's order) changes as functions match, which a project file
 # that only follows the file list can't have
-NATIVE_MATCHING = "Matching" if build.LINK7_BY_DEFAULT else "MatchingLink7"
-VS2002_CONFIGURATIONS = ["Matching", "NonMatching"] if build.LINK7_BY_DEFAULT else ["Matching", NATIVE_MATCHING,
-                                                                                    "NonMatching"]
+NATIVE = {c: c if build.LINK7_BY_DEFAULT else c + "Link7" for c in ("Compact", "NormalMatching")}
+NATIVE_BUILDS = {native: c for c, native in NATIVE.items()}
+VS2002_CONFIGURATIONS = ["Compact", "NormalMatching", *(n for n in NATIVE.values() if n not in CONFIGURATIONS),
+                         "NormalX32"]
+# what the native post-build step says it makes
+NATIVE_PASSES = {
+    "Compact": r"postlink.py's passes: build\link7\gta_sa_original.exe, held to its sha256",
+    "NormalMatching": r"postlink.py's passes: build\link7\gta_sa_original.exe and gta_sa_normal.exe, each held to its "
+                      "sha256",
+}
 # what the native matching link's custom build step names as its output: nothing writes it, so that VS.NET 2002 runs
 # the step at every build (LINK's inputs are more than the projects' objects: asm/, config/, the libraries)
 ALWAYS_LINKS = r"$(IntDir)\links-every-build"
@@ -529,11 +547,12 @@ def vs2002(paths):
         "renderware", guids["renderware"], "Win32Proj", rw_configurations,
         filtered(rw_paths, "src\\RenderWare\\", rw_file, compiles))
 
-    # gtasa: what links game's and renderware's objects with LINK 7.0. NonMatching is a Makefile project of link7.py
-    # --nonmatching --compiled. NATIVE_MATCHING is a Utility project: the link as its custom build step, postlink.py's
-    # passes and the comparison as its post-build step. Matching, until it's NATIVE_MATCHING, is build.py (#3736)
+    # gtasa: what links game's and renderware's objects with LINK 7.0. NormalX32 is a Makefile project of link7.py
+    # --nonmatching --compiled. NATIVE's are Utility projects: the link as the custom build step, postlink.py's passes
+    # and the comparison as the post-build step. Compact and NormalMatching, until they're NATIVE's, are build.py
+    # (#3736)
     def compiled(configuration):
-        return f" --compiled {VS2002_OUTPUTS[configuration]}"
+        return f" --compiled {VS2002_OUTPUTS['NonMatching' if configuration == 'NormalX32' else 'Matching']}"
 
     def nmake(configuration, extra=""):
         return [("VCNMakeTool", [("BuildCommandLine", command("build", configuration) + extra),
@@ -544,23 +563,23 @@ def vs2002(paths):
     def gtasa(configuration):
         folder = [("OutputDirectory", from_project("build")),
                   ("IntermediateDirectory", from_project(f"build\\ide\\vs2002\\{configuration}\\gtasa"))]
-        if configuration == "NonMatching":
+        if configuration == "NormalX32":
             return configuration, folder + [("ConfigurationType", "0")], nmake(configuration, compiled(configuration))
-        if configuration != NATIVE_MATCHING:
+        if configuration not in NATIVE_BUILDS:
             return configuration, folder + [("ConfigurationType", "0")], nmake(configuration)
+        builds = NATIVE_BUILDS[configuration]
         link = [("Description", r"LINK 7.0 links build\link7\gta_sa.exe (tools\link7.py --matching --compiled)"),
-                ("CommandLine", command("link", "Matching") + compiled("Matching")), ("Outputs", ALWAYS_LINKS)]
-        passes = [("Description", "postlink.py's passes: build\\link7\\gta_sa_original.exe and gta_sa_patched.exe, "
-                                  "each held to its sha256"),
-                  ("CommandLine", command("postlink", "Matching") + compiled("Matching"))]
+                ("CommandLine", command("link", builds) + compiled(builds)), ("Outputs", ALWAYS_LINKS)]
+        passes = [("Description", NATIVE_PASSES[builds]),
+                  ("CommandLine", command("postlink", builds) + compiled(builds))]
         return configuration, folder + [("ConfigurationType", "10")], [
             ("VCCustomBuildTool", link), ("VCPostBuildEventTool", passes), ("VCPreBuildEventTool", [])]
 
     written["vs2002/gtasa.vcproj"] = vs2002_project("gtasa", guids["gtasa"], "MakeFileProj",
                                                     [gtasa(c) for c in VS2002_CONFIGURATIONS], lambda out, depth: None)
 
-    # the solution: NonMatching and NATIVE_MATCHING build game and renderware first, in their configurations; Matching,
-    # while it's build.py, builds gtasa alone
+    # the solution: NormalX32 and NATIVE's build game and renderware first, in their configurations; Compact and
+    # NormalMatching, while they're build.py, build gtasa alone
     lines = ["Microsoft Visual Studio Solution File, Format Version 7.00"]
     for name in ("gtasa", "game", "renderware"):
         lines += [f'Project("{VC_PROJECT}") = "{name}", "{name}.vcproj", "{guids[name]}"', "EndProject"]
@@ -571,10 +590,10 @@ def vs2002(paths):
               "\tEndGlobalSection", "\tGlobalSection(ProjectConfiguration) = postSolution"]
     for c in VS2002_CONFIGURATIONS:
         lines += [f"\t\t{guids['gtasa']}.{c}.ActiveCfg = {c}|Win32", f"\t\t{guids['gtasa']}.{c}.Build.0 = {c}|Win32"]
-        compile_as = "NonMatching" if c == "NonMatching" else "Matching"
+        compile_as = "NonMatching" if c == "NormalX32" else "Matching"
         for name in ("game", "renderware"):
             lines.append(f"\t\t{guids[name]}.{c}.ActiveCfg = {compile_as}|Win32")
-            if c in ("NonMatching", NATIVE_MATCHING):
+            if c == "NormalX32" or c in NATIVE_BUILDS:
                 lines.append(f"\t\t{guids[name]}.{c}.Build.0 = {compile_as}|Win32")
     lines += ["\tEndGlobalSection", "\tGlobalSection(ExtensibilityGlobals) = postSolution", "\tEndGlobalSection",
               "\tGlobalSection(ExtensibilityAddIns) = postSolution", "\tEndGlobalSection", "EndGlobal", ""]
