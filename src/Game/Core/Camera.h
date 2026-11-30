@@ -750,7 +750,7 @@ public:
         float m_TargetZMod;
         float m_PitchMod;
         CVehicleCamTweak() { Reset(); }
-        ~CVehicleCamTweak() {}
+        ~CVehicleCamTweak();
         void Reset()
         {
             m_ModelId = -1;
@@ -1007,6 +1007,11 @@ public:
     void CameraSetupFOVLockOn(CVector *, CVector *, float, float, bool);
     void ProcessFOVLockOnCam(CVector *, float, float, bool);
 };
+
+// FAKEMATCH (#4442): in the nested class in Android's header; defined here, after CCamera's, Camera.obj's copy comes
+// after GetGaitSway and GetBlurType (509800), as in the original's run. Only Camera.obj copies it; it costs every unit
+// reading Camera.h one symbol
+inline CCamera::CVehicleCamTweak::~CVehicleCamTweak() {}
 
 // libGTASA inlines every read, and PC's out-of-line copy 70cdd0 lands among Sprite.cpp's functions. Defined here,
 // after the class, it costs every unit reading Camera.h 3 symbols (in the class, 2: gangwars' 443de0 and Stats'
