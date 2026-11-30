@@ -9,6 +9,16 @@ class CPedGroup;
 class CPedGroupIntelligence;
 class CTaskAllocator;
 
+// The allocators' tuning. Real names unknown: Android has the literals. The cover search's radius around the target;
+// the look-about time range after a kill; how often the kill-threats allocators reallocate; the drive-by's abort
+// range and frequency (percent)
+#define TASK_ALLOCATOR_COVER_SEARCH_RADIUS 30.0f  // real name unknown
+#define TASK_ALLOCATOR_LOOK_ABOUT_MIN_TIME 1000  // real name unknown
+#define TASK_ALLOCATOR_LOOK_ABOUT_MAX_TIME 2000  // real name unknown
+#define TASK_ALLOCATOR_KILL_THREATS_UPDATE_TIME 5000  // real name unknown
+#define TASK_ALLOCATOR_DRIVEBY_ABORT_RANGE 60.0f  // real name unknown
+#define TASK_ALLOCATOR_DRIVEBY_FREQUENCY 90  // real name unknown
+
 class CTaskAllocatorTypes
 {
 public:
