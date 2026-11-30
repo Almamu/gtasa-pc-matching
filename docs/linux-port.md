@@ -185,7 +185,8 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   Android's game sets in its `RenderScene` (without it the fog was measured from the world's origin).
 - **Left to the pipelines' siblings**: the shaders' at most three directional lights (the third behind the mobile
   effect setting) and their lit colour ×1.5 (#4453; the lights' own ×1.5 in `EmuLighting.cpp` is gone, `PC:`); PC's render callback modulates an unlit prelit mesh by a non-white
-  material colour (`D3D9pipe.c`'s TFACTOR), which RWMBR's doesn't (#4580).
+  material colour (`D3D9pipe.c`'s TFACTOR), which RWMBR's doesn't, and the lit materials, light count and fog (#4602).
+  About a minute into the game the render queue's thread crashes deleting a vertex buffer (#4601).
 
 ### Folders
 

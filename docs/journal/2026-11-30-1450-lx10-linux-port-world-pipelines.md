@@ -27,9 +27,14 @@
 - `GTASA_PORT_SCREENSHOT` takes several frames (`1500,1800:shot-%d.ppm`).
 
 **Verified** on Xvfb (Mesa llvmpipe, GL ES 3.2), windowed 800x600, `GTASA_PORT_PLAY=1`: the intro cutscene draws
-(Grove Street, the taxi, the police car, palms, lamps, the sky and the sun's glow, letterboxed), then the game.
-Frames in the PR. CJ's body draws without his arms: skinned geometry is #4450. Exit 0.
+(Grove Street, the taxi, the police car, palms, lamps, the sky and the sun's glow, letterboxed), then the street
+view after it. CJ's body draws without his arms: skinned geometry is #4450. About 2,400-2,700 frames in, the render
+queue's thread crashes deleting a vertex buffer (#4601). The headless build's `-DGTASA_PORT_RENDERER=null` variant
+still builds. Matching gates (nothing in `src/` changed): build `matches`, both exes 23343eaae1b8ec10, normal exe equal
+to config/gta_sa_normal.sha256, try-func `0 failed`, non-matching `built`, check-relocation 0 bytes with no pointer,
+link7 `--check` 0, count-windows `--shifts -2:2 --check` OK, gen-ide `--check` OK.
 
-**Left** (issues opened): matfx and skin2 (#4450), PC's building/car pipelines (#4451, they fall back to the default
-pipeline now: no night colours, no env maps), the shaders' light limit and ×1.5 (#4453), PC's material-colour
-modulate for unlit prelit meshes (#4580), and a check of Im3D against the Windows exe.
+**Left:** the render queue crash (#4601); the default pipelines' render callback and lights to PC's D3D9 rules:
+material colour on unlit meshes, lit materials, the shaders' three directional lights, fog (#4602); matfx and skin2
+(#4450); PC's building and car pipelines (#4451: they fall back to the default pipeline now, so no night colours and
+no env maps); the shaders' ×1.5 and other mobile looks (#4453, #4580).
