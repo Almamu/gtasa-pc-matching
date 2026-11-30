@@ -461,7 +461,7 @@ bool CGame::Init2(const char *pDatFile)
 
     ThePaths.PreparePathData();
 
-    for (Int32 C = 0; C < 2; C++)
+    for (Int32 C = 0; C < WORLD_MAX_PLAYERS; C++)
     {
         CWorld::Players[C].Clear();
     }
@@ -474,8 +474,8 @@ bool CGame::Init2(const char *pDatFile)
     CClothes::Init();
     CWaterLevel::WaterLevelInitialise();
 
-    CDraw::SetFOV(120.0f);
-    CDraw::SetLODDistance(500.0f);
+    CDraw::SetFOV(INITIAL_FOV);
+    CDraw::SetLODDistance(INITIAL_LOD_DISTANCE);
 
     if (!CCustomCarPlateMgr::Initialise())
         return false;
@@ -529,7 +529,7 @@ bool CGame::Init2(const char *pDatFile)
 
     LoadingScreen("Loading the Game", "Setup game variables", NULL);
 
-    CClock::Initialise(1000);
+    CClock::Initialise(CLOCK_DEFAULT_MS_PER_GAME_MINUTE);
     CHeli::InitHelis();
     CCranes::InitCranes();
 

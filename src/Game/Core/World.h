@@ -35,6 +35,8 @@
 // the height above which a place is an interior's (the interiors are built high above the map): the player, a car
 // generator, a water quad or the camera up there is inside one
 #define WORLD_INTERIOR_MIN_Z 950.0f  // real name unknown
+// the size of CWorld::Players (Android's header has the literal too)
+#define WORLD_MAX_PLAYERS 2  // real name unknown
 // CWorld::Process: the extra collision passes for the moving entities not yet in a safe position, before the ones
 // still stuck are marked so
 #define WORLD_NUM_COLLISION_PASSES 4  // real name unknown
@@ -155,7 +157,7 @@ public:
     static bool ProcessVerticalLineSectorList(CPtrList &list, const CColLine &Line, CColPoint &colPoint,
                                               float &fCollisionRatio, CEntity *&refEntityPtr, bool bSeeThroughStuff,
                                               CStoredCollPoly *pStoredPoly);
-    static CPlayerInfo Players[2];
+    static CPlayerInfo Players[WORLD_MAX_PLAYERS];
     static uint8 PlayerInFocus;
     static bool8 bProcessCutsceneOnly;
     static bool ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, CColPoint &colPoint,

@@ -26,6 +26,21 @@ enum ELoadMonitorDisplay
     eCompactPlusGraph,
 };
 
+// CLoadMonitor's tuning. Real names unknown: Android has the literals. The seconds of history a load's average is
+// taken over and the graph's points; each load's peak level (the ped AI's and collision's in ms, the streaming
+// requests' count, the player's speed per second); EndFrame's second, and the gap after which it starts counting
+// again; the normalised loads past which the processing level is high or medium
+#define LOADMONITOR_HISTORY_SIZE 8  // real name unknown
+#define LOADMONITOR_GRAPH_POINTS 100  // real name unknown
+#define LOADMONITOR_PEAK_PED_AI 15.0f  // real name unknown
+#define LOADMONITOR_PEAK_COLLISION 20.0f  // real name unknown
+#define LOADMONITOR_PEAK_STREAMING_REQUESTS 10.0f  // real name unknown
+#define LOADMONITOR_PEAK_MOVE_SPEED 50.0f  // real name unknown
+#define LOADMONITOR_SAMPLE_TIME 1000  // real name unknown
+#define LOADMONITOR_RESTART_TIME 2000  // real name unknown
+#define LOADMONITOR_HIGH_LEVEL 0.66666f  // real name unknown
+#define LOADMONITOR_MEDIUM_LEVEL 0.33333f  // real name unknown
+
 class CLoadMonitor
 {
     uint32 m_bInFrame;                                 // 0x0
@@ -46,8 +61,8 @@ class CLoadMonitor
     float m_fPeakLevels[eNumLoadTypes];                // 0x6c
     float m_fNormalizedPeakRangeValues[eNumLoadTypes]; // 0x7c
     float m_fAveragedCyclesThisSecond[eNumLoadTypes];  // 0x8c
-    uint32 m_iCyclesHistory[eNumLoadTypes][8];         // 0x9c
-    uint8 m_GraphPoints[eNumLoadTypes][100];           // 0x11c
+    uint32 m_iCyclesHistory[eNumLoadTypes][LOADMONITOR_HISTORY_SIZE];  // 0x9c
+    uint8 m_GraphPoints[eNumLoadTypes][LOADMONITOR_GRAPH_POINTS];  // 0x11c
     int m_iCurrentGraphIndex;                          // 0x2ac
 public:
     CLoadMonitor();

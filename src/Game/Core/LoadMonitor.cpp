@@ -26,10 +26,10 @@ CLoadMonitor::CLoadMonitor()
         memset(m_iCyclesHistory[t], 0, sizeof(m_iCyclesHistory[t]));
     }
 
-    m_fPeakLevels[ePedAI] = 15.0f;
-    m_fPeakLevels[eCollision] = 20.0f;
-    m_fPeakLevels[eNumStreamingRequests] = 10.0f;
-    m_fPeakLevels[eMoveSpeed] = 50.0f;
+    m_fPeakLevels[ePedAI] = LOADMONITOR_PEAK_PED_AI;
+    m_fPeakLevels[eCollision] = LOADMONITOR_PEAK_COLLISION;
+    m_fPeakLevels[eNumStreamingRequests] = LOADMONITOR_PEAK_STREAMING_REQUESTS;
+    m_fPeakLevels[eMoveSpeed] = LOADMONITOR_PEAK_MOVE_SPEED;
 
     m_DisplayType = eNone;
     m_VarConsoleDisplayType = eNone;
@@ -73,12 +73,12 @@ void CLoadMonitor::EndFrame()
         if (ped->m_nPedFlags.bInVehicle && ped->m_pMyVehicle)
         {
             movevec = ped->m_pMyVehicle->m_vecMoveSpeed;
-            movevec *= 50.0f;
+            movevec *= TIMER_STEPS_PER_SECOND;
         }
         else
         {
             movevec = ped->m_vecMoveSpeed;
-            movevec *= 50.0f;
+            movevec *= TIMER_STEPS_PER_SECOND;
         }
         movespeed = movevec.Magnitude();
         m_iCyclesThisFrame[eMoveSpeed] = movespeed;
@@ -94,13 +94,13 @@ void CLoadMonitor::EndFrame()
     uint32 mstime = CTimer::GetTimeInMilliseconds();
     uint32 delta = mstime - m_LastTime;
 
-    if (delta > 2000)
+    if (delta > LOADMONITOR_RESTART_TIME)
     {
         m_NumFramesThisSec = 0;
         m_LastTime = CTimer::GetTimeInMilliseconds();
         return;
     }
-    else if (delta < 1000)
+    else if (delta < LOADMONITOR_SAMPLE_TIME)
     {
         m_NumFramesThisSec++;
     }
@@ -120,7 +120,7 @@ void CLoadMonitor::EndFrame()
 
         for (t = 0; t < eNumLoadTypes; t++)
         {
-            for (int a = 7; a > 0; a--)
+            for (int a = LOADMONITOR_HISTORY_SIZE - 1; a > 0; a--)
                 m_iCyclesHistory[t][a] = m_iCyclesHistory[t][a - 1];
             m_iCyclesHistory[t][0] = m_fAveragedCyclesThisSecond[t];
             m_fAveragedCyclesThisSecond[t] = 0.0f;
@@ -135,9 +135,9 @@ void CLoadMonitor::EndFrame()
             if (m_iMaxCycles[t])
             {
                 average = 0.0f;
-                for (int a = 0; a < 8; a++)
+                for (int a = 0; a < LOADMONITOR_HISTORY_SIZE; a++)
                     average += m_iCyclesHistory[t][a];
-                average /= 8.0f;
+                average /= LOADMONITOR_HISTORY_SIZE;
 
                 if (average > m_iMaxCycles[t])
                     average = m_iMaxCycles[t];
@@ -160,11 +160,11 @@ void CLoadMonitor::EndFrame()
 
             normalized = val / m_fPeakLevels[t];
 
-            if (normalized > 0.66666f && m_eProcLevel < eProcLevelHigh)
+            if (normalized > LOADMONITOR_HIGH_LEVEL && m_eProcLevel < eProcLevelHigh)
             {
                 m_eProcLevel = eProcLevelHigh;
             }
-            else if (normalized > 0.33333f && m_eProcLevel < eProcLevelMed)
+            else if (normalized > LOADMONITOR_MEDIUM_LEVEL && m_eProcLevel < eProcLevelMed)
             {
                 m_eProcLevel = eProcLevelMed;
             }
