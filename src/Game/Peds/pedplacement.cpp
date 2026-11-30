@@ -8,7 +8,7 @@
 #include "../Vehicles/Vehicle.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 
-static CColPoint aTempPedColPts[32];
+static CColPoint aTempPedColPts[MAX_COLLISION_POINTS];
 
 bool CPedPlacement::IsPositionClearForPed(const CVector &vPos, float fRange, int MaxNum,
                                           CEntity **pKindaCollidingObjects, bool8 considerVehicles, bool8 considerPeds,

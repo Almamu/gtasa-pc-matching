@@ -187,7 +187,8 @@ void CBulletInfo::Update()
                                             pBullet->m_nBulletDamage, colPoint.GetPosition());
 
                         if (pBullet->m_eBulletType == WEAPONTYPE_FLAMETHROWER)
-                            gFireManager.StartFire(pHitEntity, pBullet->m_pEntBulletOwner, 0.8f, 1, 7000, 100);
+                            gFireManager.StartFire(pHitEntity, pBullet->m_pEntBulletOwner, FIRE_DEFAULT_SIZE, 1,
+                                                   FIRE_ENTITY_BURN_TIME, FIRE_DEFAULT_GENERATIONS);
                         else if (TheCamera.IsSphereVisible(colPoint.GetPosition(), 1.0f))
                         {
                             float lightMult = CColTriangle::CalculateLighting(colPoint.GetLightingB(), 0.5f);

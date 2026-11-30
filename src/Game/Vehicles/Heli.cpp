@@ -501,7 +501,7 @@ void CHeli::ProcessControlInputs(uint8 CtrlNum)
     }
 
     // badly damaged: it sinks and spins
-    if (m_nHealth < 250.0f)
+    if (m_nHealth < VEHICLE_HEALTH_ON_FIRE)
     {
         m_fThrottleControl = -0.1f;
         m_fYawControl += 0.5f;
@@ -1464,7 +1464,7 @@ void CHeli::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
 
     ChangeLawEnforcerState(false);
 
-    gFireManager.StartFire(this, pCulprit, 0.8f, true, 7000, 0);
+    gFireManager.StartFire(this, pCulprit, FIRE_DEFAULT_SIZE, true, FIRE_ENTITY_BURN_TIME, 0);
 
     CDarkel::RegisterCarBlownUpByPlayer(this, 0);
 

@@ -165,7 +165,8 @@ void CShotInfo::Update()
                         }
                     }
                     else
-                        gFireManager.StartFire(pThisPed, pShotInfo->m_pEntShotOwner, 0.8f, 1, 7000, 100);
+                        gFireManager.StartFire(pThisPed, pShotInfo->m_pEntShotOwner, FIRE_DEFAULT_SIZE, 1,
+                                               FIRE_ENTITY_BURN_TIME, FIRE_DEFAULT_GENERATIONS);
                 }
             }
         }

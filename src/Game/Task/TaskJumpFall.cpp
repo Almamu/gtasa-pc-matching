@@ -123,7 +123,7 @@
 // windows.h's macro would turn CAnimBlendAssociation::GetCurrentTime into GetTickCount
 #undef GetCurrentTime
 
-static CColPoint aTempPedColPts[32];
+static CColPoint aTempPedColPts[MAX_COLLISION_POINTS];
 
 const float CTaskSimpleFall::ms_fFallingLoopStart = 0.0f;
 const float CTaskSimpleFall::ms_fFallingLoopEnd = 0.667f;

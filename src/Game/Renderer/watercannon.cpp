@@ -211,9 +211,10 @@ void CWaterCannon::Render()
                     {
                         float timeSince = CTimer::GetTimeElapsedInMilliseconds();
                         g_fx.m_fxSysWaterSplash->AddParticle(&testColPoint.GetPosition(), &vel, k / timeSince, &fxMults,
-                                                             -1.0f, 1.2f, 0.6f, false);
+                                                             FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT,
+                                                             false);
                         g_fx.m_fxSysSmoke2->AddParticle(&testColPoint.GetPosition(), &vel2, k / timeSince, &fxMults,
-                                                        -1.0f, 1.2f, 0.6f, false);
+                                                        FX_NO_ZROT, FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
                     }
 
                     m_AEWaterCannonAudioEntity.SetSplashInfo(testColPoint.GetPosition(), vel.Magnitude());
@@ -318,8 +319,10 @@ void CWaterCannon::PushPeds()
 
                             FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.6f, 0.75f, 0.0f, 0.2f);
 
-                            g_fx.m_fxSysSmoke2->AddParticle(&pos, &vel1, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
-                            g_fx.m_fxSysSmoke2->AddParticle(&pos, &vel2, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+                            g_fx.m_fxSysSmoke2->AddParticle(&pos, &vel1, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL,
+                                                            FX_LIGHT_MULT_LIMIT, false);
+                            g_fx.m_fxSysSmoke2->AddParticle(&pos, &vel2, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL,
+                                                            FX_LIGHT_MULT_LIMIT, false);
 
                             Point = NUM_WATERCANNON_POINTS;  // pushed once: stop
                         }

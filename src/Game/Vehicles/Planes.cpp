@@ -267,8 +267,10 @@ void CPlane::ProcessControl()
         CVector vel = -m_vecMoveSpeed * 5.0f;
 
         FxPrtMult_c fxMults(0.0f, 0.0f, 0.0f, 0.2f, 1.0f, 1.0f, 0.1f);
-        g_fx.m_fxSysSmokeHuge->AddParticle(pFirePos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
-        g_fx.m_fxSysSmokeHuge->AddParticle(pFirePos, &vel, 0.05f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+        g_fx.m_fxSysSmokeHuge->AddParticle(pFirePos, &vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL,
+                                           FX_LIGHT_MULT_LIMIT, false);
+        g_fx.m_fxSysSmokeHuge->AddParticle(pFirePos, &vel, 0.05f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL,
+                                           FX_LIGHT_MULT_LIMIT, false);
 
         if (m_fireTime <= 0 || m_nVehicleFlags.bIsDrowning)
         {
@@ -462,7 +464,7 @@ void CPlane::ProcessFlyingCarStuff()
     float fApplyPitchControl = m_fPitchControl;
     float fApplyRollControl = m_fRollControl;
 
-    if (m_nHealth < 250.0f && GetStatus() == STATUS_PLAYER)
+    if (m_nHealth < VEHICLE_HEALTH_ON_FIRE && GetStatus() == STATUS_PLAYER)
     {
         Damage.SetAeroplaneCompStatus(PLANE_STATIC_PROP, DT_PLANE_MISSING);
         Damage.SetAeroplaneCompStatus(PLANE_MOVING_PROP, DT_PLANE_MISSING);
@@ -484,7 +486,8 @@ void CPlane::ProcessFlyingCarStuff()
             if (m_aCarNodes[nComp] && nDamageLevel > 0)
             {
                 int nBounceIndex = -1;
-                for (int i = 0; i <= 3; i++)  // original bug: reads past BouncingPanels[2] into ChassisDoor
+                // original bug: reads past BouncingPanels[2] into ChassisDoor
+                for (int i = 0; i <= NUM_BOUNCING_PANELS; i++)
                 {
                     if (BouncingPanels[i].m_nComponentIndex == nComp)
                     {
@@ -634,8 +637,8 @@ void CPlane::ProcessFlyingCarStuff()
                     vecSmokePosn.x += CGeneral::GetRandomNumberInRange(-fDamageRatio, fDamageRatio);
                     vecSmokePosn.y += CGeneral::GetRandomNumberInRange(-fDamageRatio, fDamageRatio);
                     vecSmokePosn.z += CGeneral::GetRandomNumberInRange(-fDamageRatio, fDamageRatio);
-                    g_fx.m_fxSysSmokeHuge->AddParticle(&vecSmokePosn, &velAdd, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f,
-                                                       false);
+                    g_fx.m_fxSysSmokeHuge->AddParticle(&vecSmokePosn, &velAdd, 0.0f, &fxMults, FX_NO_ZROT,
+                                                       FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
                 }
             }
         }
@@ -1492,7 +1495,8 @@ void CPlane::PreRender()
             CVector pos = GetMatrix() * cropSprayOffset;
             CVector vel = m_vecMoveSpeed * 10.0f;
             vel.z -= 3.0f;
-            g_fx.m_fxSysSmokeHuge->AddParticle((RwV3d *)&pos, (RwV3d *)&vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+            g_fx.m_fxSysSmokeHuge->AddParticle((RwV3d *)&pos, (RwV3d *)&vel, 0.0f, &fxMults, FX_NO_ZROT,
+                                               FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
         }
         else if (GetModelIndex() == MODEL_STUNT)
         {
@@ -1500,7 +1504,8 @@ void CPlane::PreRender()
             CVector smokeOffset(0.0f, -5.0f, 0.0f);
             CVector pos = GetMatrix() * smokeOffset;
             CVector vel = m_vecMoveSpeed * 10.0f;
-            g_fx.m_fxSysSmokeHuge->AddParticle((RwV3d *)&pos, (RwV3d *)&vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+            g_fx.m_fxSysSmokeHuge->AddParticle((RwV3d *)&pos, (RwV3d *)&vel, 0.0f, &fxMults, FX_NO_ZROT,
+                                               FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
         }
     }
 
@@ -2011,7 +2016,7 @@ void CPlane::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
         if (pDriver)
             pDriver->m_nPedFlags.bDontRender = true;
 
-        for (int32 i = 0; i < 8; i++)
+        for (int32 i = 0; i < MAX_PASSENGERS; i++)
         {
             if (pPassengers[i])
                 pPassengers[i]->m_nPedFlags.bDontRender = true;
@@ -2088,7 +2093,7 @@ void CPlane::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
 
     ChangeLawEnforcerState(false);
 
-    gFireManager.StartFire(this, pCulprit, 0.8f, true, 7000, 0);
+    gFireManager.StartFire(this, pCulprit, FIRE_DEFAULT_SIZE, true, FIRE_ENTITY_BURN_TIME, 0);
 
     CDarkel::RegisterCarBlownUpByPlayer(this, 0);
 

@@ -155,7 +155,7 @@ const float BIKE_RIDING_SKILL_LIMIT = 1000.0f;
 
 #include "../Core/Main.h"
 
-static CColPoint aTempPedColPts[32];
+static CColPoint aTempPedColPts[MAX_COLLISION_POINTS];
 
 // PC has no m_pEntMagnetizeTarget, and gives the fist with GenerateOldWeaponPickup set
 CPed::CPed(uint32 pedType)
@@ -2337,8 +2337,10 @@ static void particleProduceFootSplash(CPed *ThePed, const CVector &Position, flo
         RwV3d zeroVec = {0.0f, 0.0f, 0.0f};
         CVector speed = ThePed->GetMatrix().GetForward() * 1.5f;
 
-        g_fx.m_fxSysSplash->AddParticle((RwV3d *)&pos, &zeroVec, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
-        g_fx.m_fxSysSplash->AddParticle((RwV3d *)&pos, (RwV3d *)&speed, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+        g_fx.m_fxSysSplash->AddParticle((RwV3d *)&pos, &zeroVec, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL,
+                                        FX_LIGHT_MULT_LIMIT, false);
+        g_fx.m_fxSysSplash->AddParticle((RwV3d *)&pos, (RwV3d *)&speed, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL,
+                                        FX_LIGHT_MULT_LIMIT, false);
     }
 }
 
@@ -2375,8 +2377,8 @@ static void particleProduceFootDust(CPed *ThePed, const CVector &Position, float
 
             if (!g_bUsingAnimViewer)
             {
-                g_fx.m_fxSysSmoke2->AddParticle((RwV3d *)&pos, (RwV3d *)&speed, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f,
-                                                false);
+                g_fx.m_fxSysSmoke2->AddParticle((RwV3d *)&pos, (RwV3d *)&speed, 0.0f, &fxMults, FX_NO_ZROT,
+                                                FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
             }
         }
     }
@@ -3076,7 +3078,7 @@ int32 CPed::GiveWeapon(eWeaponType weaponType, UInt32 ammoQuantity, bool Generat
             return WEAPONSLOT_TYPE_GIFT;
 
         m_WeaponSlots[nSlot].m_nAmmoTotal += ammoQuantity;
-        m_WeaponSlots[nSlot].m_nAmmoTotal = MIN(m_WeaponSlots[nSlot].m_nAmmoTotal, 99999);
+        m_WeaponSlots[nSlot].m_nAmmoTotal = MIN(m_WeaponSlots[nSlot].m_nAmmoTotal, WEAPON_MAX_AMMO);
         m_WeaponSlots[nSlot].Reload(this);
 
         if (m_WeaponSlots[nSlot].m_eState == WEAPONSTATE_OUT_OF_AMMO && m_WeaponSlots[nSlot].m_nAmmoTotal > 0)
@@ -3149,7 +3151,7 @@ void CPed::GrantAmmo(eWeaponType weaponType, UInt32 ammoQuantity)
     if (slot != -1)
     {
         m_WeaponSlots[slot].m_nAmmoTotal += ammoQuantity;
-        m_WeaponSlots[slot].m_nAmmoTotal = MIN(m_WeaponSlots[slot].m_nAmmoTotal, 99999);
+        m_WeaponSlots[slot].m_nAmmoTotal = MIN(m_WeaponSlots[slot].m_nAmmoTotal, WEAPON_MAX_AMMO);
 
         if (m_WeaponSlots[slot].m_eState == WEAPONSTATE_OUT_OF_AMMO && m_WeaponSlots[slot].m_nAmmoTotal > 0)
             m_WeaponSlots[slot].m_eState = WEAPONSTATE_READY;
@@ -3163,7 +3165,7 @@ void CPed::SetAmmo(eWeaponType weaponType, UInt32 ammoQuantity)
     if (slot != -1)
     {
         m_WeaponSlots[slot].m_nAmmoTotal = ammoQuantity;
-        m_WeaponSlots[slot].m_nAmmoTotal = MIN(m_WeaponSlots[slot].m_nAmmoTotal, 99999);
+        m_WeaponSlots[slot].m_nAmmoTotal = MIN(m_WeaponSlots[slot].m_nAmmoTotal, WEAPON_MAX_AMMO);
 
         m_WeaponSlots[slot].m_nAmmoInClip = MIN(m_WeaponSlots[slot].m_nAmmoTotal, m_WeaponSlots[slot].m_nAmmoInClip);
 
@@ -3887,7 +3889,8 @@ void CPed::PreRenderAfterTest()
 
                         vel = playerSpeed * 50.0f;
 
-                        g_fx.m_fxSysSplash->AddParticle(&pos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, 0);
+                        g_fx.m_fxSysSplash->AddParticle(&pos, &vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL,
+                                                        FX_LIGHT_MULT_LIMIT, 0);
                         break;
                     }
                     }
@@ -3909,7 +3912,8 @@ void CPed::PreRenderAfterTest()
 
         fxMultsDrip.m_alpha *= GetPlayerData()->m_wetness / 100.0f;
 
-        g_fx.m_fxSysWaterSplash->AddParticle(&pos, &vel, 0.0f, &fxMultsDrip, -1.0f, 1.2f, 0.6f, 0);
+        g_fx.m_fxSysWaterSplash->AddParticle(&pos, &vel, 0.0f, &fxMultsDrip, FX_NO_ZROT, FX_LIGHT_MULT_FULL,
+                                             FX_LIGHT_MULT_LIMIT, 0);
     }
 
     if (m_nPedFlags.bInVehicle && m_pMyVehicle)
