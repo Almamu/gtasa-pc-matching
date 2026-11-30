@@ -67,7 +67,8 @@ RQTextureFormat GetRQFormatForRaster(RwRaster *raster)
     case rwRASTERFORMAT8888:
         return TF_RGBA_8888;
     case rwRASTERFORMAT888:
-        return TF_RGB_888;
+        // PC: D3D9's X8R8G8B8 (888 at 32 bits, see _rwOpenGLGetRasterFormat) is stored as 8888, its X byte unused
+        return raster->depth == 32 ? TF_RGBA_8888 : TF_RGB_888;
     default:
         return TF_RGBA_8888;
     }
@@ -460,7 +461,7 @@ RwBool _rwOpenGLRasterLock(void *pPixels, void *rasterIn, RwInt32 accessMode)
                     bytesPerPixel = 2;
                     break;
                 case rwRASTERFORMAT888:
-                    bytesPerPixel = 3;
+                    bytesPerPixel = raster->depth == 32 ? 4 : 3;  // PC: D3D9's X8R8G8B8 is 4 bytes a pixel
                     break;
                 default:
                     RWERROR((E_RW_INVRASTERFORMAT));
@@ -716,11 +717,10 @@ RwBool _rwOpenGLGetRasterFormat(void *inOut, void *ras, RwInt32 flags)
 
     // PC: D3D9's rwRASTERFORMAT888 is X8R8G8B8, 32 bits a pixel, and PC's game writes such a raster so
     // (CCustomCarPlateMgr's plates: 64 pixels of 4 bytes a row). Here 888 is packed 24-bit, so a raster asked for at
-    // 888 with 32 bits is made 8888
-    if ((flags & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMAT888 && raster->depth == 32)
-    {
-        flags = (flags & ~rwRASTERFORMATPIXELFORMATMASK) | rwRASTERFORMAT8888;
-    }
+    // 888 with 32 bits keeps its 32 bits (stored as 8888: GetRQFormatForRaster, the lock's pixel size) and its format,
+    // 888: it has no alpha, as on D3D9, where the X byte is never read. (#4449 made it 8888, which then drew with the
+    // X byte as alpha: PC's X8R8G8B8 textures, CJ's skin among them, were alpha tested away, #4450)
+    const RwBool pcX8R8G8B8 = (flags & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMAT888 && raster->depth == 32;
 
     RwInt32 format = flags & rwRASTERFORMATMASK;
 
@@ -739,7 +739,7 @@ RwBool _rwOpenGLGetRasterFormat(void *inOut, void *ras, RwInt32 flags)
         {
             if (flags & rwRASTERFORMAT888)
             {
-                raster->depth = 24;
+                raster->depth = pcX8R8G8B8 ? 32 : 24;  // PC: was 24
             }
             else if (flags & rwRASTERFORMAT8888)
             {
@@ -909,9 +909,12 @@ RwBool _rwOpenGLRasterCreate(void *inOut, void *ras, RwInt32 flags)
                 break;
 
             case rwRASTERFORMAT888:
-                raster->depth = 24;
-                raster->stride =
-                    (format & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8)) == 0 ? raster->width * 3 : raster->width;
+                // PC: D3D9's X8R8G8B8 (_rwOpenGLGetRasterFormat left it 32 bits) is 4 bytes a pixel (was 24 bits, 3)
+                if (raster->depth != 32)
+                    raster->depth = 24;
+                raster->stride = (format & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8)) == 0
+                                     ? raster->width * (raster->depth / 8)
+                                     : raster->width;
                 break;
 
             default:
@@ -934,7 +937,9 @@ RwBool _rwOpenGLRasterCreate(void *inOut, void *ras, RwInt32 flags)
         }
     }
 
-    if (keepingCPU)
+    // PC: a texture keeps its pixels, as D3D9's managed ones (rwmbr_pc.h); Android's game asks for it around the
+    // clothes builder (RwRasterSetKeepCPU), PC's never does
+    if (keepingCPU || raster->cType == rwRASTERTYPETEXTURE)
     {
         raster->privateFlags |= rwRASTERMAINTAINCPU;
     }

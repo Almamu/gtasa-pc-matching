@@ -42,10 +42,14 @@ void EmptyStreamingFunction0() // real name unknown: an empty function nothing c
 // plain definition without `inline` gives the same bytes (mbo, rtx). Its place is the original's layout: its copy
 // (407100) comes after script.h's (407060), ahead of RequestAnimations' (407120) and EmptyStreamingFunction1 (407140).
 // Under the unit's own precompiled header (build.STREAMING_PCH_UNITS) Streaming.h's CStreamingInfo copies come ahead of
-// it, as the original's (407070-4070f0); RequestAnimations' comes after EmptyStreamingFunction1, not ahead of it. After
+// it, as the original's (407070-4070f0), and RequestAnimations' after it once Pools.h's line below is passed. After
 // the include lines RequestTxd's copy would come after RequestAnimations' and leave VehicleModelInfo.h's to cheat.h's
 // copies (4073a0-407410) 0x20 bytes short of the original's addresses
 inline void CStreaming::RequestTxd(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_TXD, flags); }
+// Pools.h here, not with the headers that have no copy in the run: its IL between RequestTxd and the stub takes the
+// unit past Streaming.h's precompiled RequestAnimations, whose copy then comes ahead of the stub, as the original's
+// (407120, 407140), instead of after CGeneral's (include order fitted to the original's layout, lc3, #4475)
+#include "../Core/Pools.h"
 // 407140: after Streaming.h's RequestAnimations copy (407120), ahead of zones.h's
 void EmptyStreamingFunction1() // real name unknown: an empty function nothing calls (was sub_407140)
 {
@@ -90,7 +94,6 @@ void EmptyStreamingFunction3() // real name unknown: an empty function nothing c
 #include "../Core/KeyGen.h"
 #include "../Core/ModelIndices.h"
 #include "../Core/Pad.h"
-#include "../Core/Pools.h"
 #include "../Core/Renderer.h"
 #include "../Core/Timer.h"
 #include "../Core/player.h"

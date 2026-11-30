@@ -448,7 +448,8 @@ RpWorldSector *_rpWorldSectorNativeRead(RwStream *, RpWorldSector *sector) { ret
 RwInt32 _rpWorldSectorNativeSize(const RpWorldSector *) { return 0; }
 RwStream *_rpWorldSectorNativeWrite(RwStream *stream, const RpWorldSector *) { return stream; }
 
-// matfx's D3D9 pipelines
+#ifndef GTASA_PORT_GLES2
+// matfx's and skin2's D3D9 pipelines: with the GL ES 2 renderer, RWMBR's (plugin/matfx/mbr, plugin/skin2/mbr)
 RpAtomic *_rpMatFXPipelineAtomicSetup(RpAtomic *atomic) { return atomic; }
 RpWorldSector *_rpMatFXPipelineWorldSectorSetup(RpWorldSector *worldSector) { return worldSector; }
 RwBool _rpMatFXPipelinesCreate(void) { return TRUE; }
@@ -468,6 +469,7 @@ RwInt32 _rpSkinGeometryNativeSize(const RpGeometry *) { return 0; }
 RwStream *_rpSkinGeometryNativeWrite(RwStream *stream, const RpGeometry *) { return stream; }
 RwBool _rpSkinPipelinesDestroy(void) { return TRUE; }
 RxPipeline *_rpSkinD3D9CreatePlainPipe(void) { return NULL; }
+#endif
 
 #ifndef GTASA_PORT_GLES2
 // the device's raster plugin (d3d9device.c attaches the D3D9 raster extension here): the null device has none
@@ -505,7 +507,13 @@ float CCustomCarEnvMapPipeline::m_EnvMapLightingMult = 1.0f;
 RwBool CCustomCarEnvMapPipeline::RegisterPlugin() { return TRUE; }
 RwBool CCustomCarEnvMapPipeline::CreatePipe() { return TRUE; }
 void CCustomCarEnvMapPipeline::DestroyPipe() {}
-RpAtomic *CCustomCarEnvMapPipeline::CustomPipeAtomicSetup(RpAtomic *pAtomic) { return pAtomic; }
+// as PC's, the car's atomics leave matfx's pipeline for the car pipeline's ObjPipeline: NULL until #4451, so the
+// default atomic pipeline (with matfx's, their DFFs' environment maps at a shinyness of 1 washed them out, #4450)
+RpAtomic *CCustomCarEnvMapPipeline::CustomPipeAtomicSetup(RpAtomic *pAtomic)
+{
+    pAtomic->pipeline = ObjPipeline;
+    return pAtomic;
+}
 
 // CustomCarEnvMapPipeline.cpp is where PC's file has it (docs/linux-port.md): the horizon is drawn with the renderer
 void CClouds::RenderHorizon() {}

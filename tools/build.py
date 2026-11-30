@@ -66,9 +66,9 @@ without the six headers they parse themselves (src/Game/precompiled_short.h, #37
 seventh, the sixth's without Renderer.h and with the maths headers first (src/Game/precompiled_mfirst.h, #3751),
 those of VTIMER_PCH_UNITS with an eighth, the sixth's without four more and with Timer.h after Vector.h
 (src/Game/precompiled_vtimer.h, #3751), those of ANIM_PCH_UNITS with a ninth, the sixth's with the animation headers
-ahead of AnimManager.h (src/Game/precompiled_anim.h, #3751), and those of STREAMING_PCH_UNITS with a tenth, precompiled.h's
-in streaming.obj's copy order (src/Game/precompiled_streaming.h, #4475). --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py)
-compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled
+ahead of AnimManager.h (src/Game/precompiled_anim.h, #3751), and those of STREAMING_PCH_UNITS with a tenth,
+precompiled.h's in streaming.obj's copy order (src/Game/precompiled_streaming.h, #4475). --no-pch (or GTASA_PCH=0 for
+any tool that compiles through build.py) compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled
 header that file's text instead, for experiments only (2026-11-20, pchbss): its `#include "..."` lines are found from
 src/, and what they reach of src/ is in the cache keys (pch_digest).
 """
@@ -390,10 +390,12 @@ ANIM_PCH_UNITS = [
 # between them interleave the precompiled copies (math.h's, CMaths', CVector's, CTimer's, CAnimManager's, CFileMgr's,
 # CStreamingInfo's, CTheZones', CRenderer's, CCutsceneMgr's) with the ones of the headers the unit parses itself, as
 # the original's run does. Streaming.h stays precompiled, which streaming.cpp's .bss needs (pch2, #3258). .bss the
-# same. The numbers are copies out of order (seq2), precompiled.h's to this one. Journal: docs/journal/2026-11-30-*-lc3-*
+# same. The numbers are copies out of order (seq2), precompiled.h's to this one. Journal:
+# docs/journal/2026-11-30-*-lc3-*
 STREAMING_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_streaming.h")
 STREAMING_PCH_UNITS = [
-    # precompiled.h's: 36 to 13 (one-unit compiles), with EmptyStreamingFunction0 (was nullsub_212) at the head of the unit
+    # precompiled.h's: 36 to 12 (one-unit compiles), with EmptyStreamingFunction0 (was nullsub_212) at the head of the
+    # unit and Pools.h ahead of EmptyStreamingFunction1
     "src/Game/Renderer/streaming.cpp",
 ]
 # what every compile that makes a precompiled header holds, in every process of the worktree (pch_lock)

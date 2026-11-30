@@ -466,9 +466,12 @@ RwBool _rwOpenGLRasterClearRect(void *inOut, void *rectangle, RwInt32 value)
                 {
                     for (x = rect.x; x < rect.x + rect.w; x++)
                     {
-                        rasterData[x * 3 + 0] = (RwUInt8)(value >> 24);
-                        rasterData[x * 3 + 1] = (RwUInt8)(value >> 16);
-                        rasterData[x * 3 + 2] = (RwUInt8)(value >> 8);
+                        // PC: D3D9's X8R8G8B8 is 4 bytes a pixel (was x * 3)
+                        const RwInt32 bytesPerPixel = raster->depth / 8;
+
+                        rasterData[x * bytesPerPixel + 0] = (RwUInt8)(value >> 24);
+                        rasterData[x * bytesPerPixel + 1] = (RwUInt8)(value >> 16);
+                        rasterData[x * bytesPerPixel + 2] = (RwUInt8)(value >> 8);
                     }
 
                     rasterData += stride;

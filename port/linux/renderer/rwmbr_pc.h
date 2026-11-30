@@ -26,10 +26,14 @@
 #define rwRASTERCAMERANORMALS 0
 #define rwRASTERDETAILTEXTURE 0
 #define rwRASTERENHANCEDDETAIL 0
-#define rwRASTERMAINTAINCPU 0
 #define rwRASTERDECALZ 0
 #define rwRASTERNOALPHATEST 0
 #define rwRASTERSKIPRENDER 0
+// ... except rwRASTERMAINTAINCPU, a raster that keeps its pixels in memory after it's unlocked: D3D9's managed textures
+// can be locked for reading at any time (the runtime keeps a copy), and PC's game reads its textures so (the clothes
+// builder blends CJ's skin from the player's TXDs). It takes 0x40, a bit PC's 8-bit privateFlags doesn't use (0x01
+// gamma corrected, 0x02-0x20 the locks), and every texture raster has it (_rwOpenGLRasterCreate, #4450)
+#define rwRASTERMAINTAINCPU 0x40
 
 // RenderWare's error macro (RWMBR's baerr.h, the SDK's rpdbgerr.h without its debug message)
 #define RWERROR(ecode) \
