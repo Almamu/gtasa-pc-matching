@@ -68,6 +68,7 @@ enum RQCommand
     rqDebugMarker,
     rqShutdown,
     rqCleanup,
+    rqTextureFromBackBuffer,  // PC: the camera's copy into a texture on the GPU (basprigl.cpp)
     RQC_MAX,
 };
 

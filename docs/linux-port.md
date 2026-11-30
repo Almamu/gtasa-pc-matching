@@ -193,6 +193,17 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   the desktop drivers give an ES 2.0 request), keeping its aspect with black bars, so a full-screen window's size
   never resizes the game's camera. A mode change resizes it at the next swap. Without ES 3.0 the game draws into the
   window's own framebuffer, unscaled.
+- **The camera's copy into a texture is on the GPU** (#4645). `CPostEffects::Render` copies the camera into its front
+  buffer every frame (`RwRasterRenderFast`), and Android's driver did it on the CPU (`OpenGLLockAndCopyRasters`): the
+  camera read back with one `glReadPixels` a row, each between two flushes of the render queue (1,200 flushes a
+  frame at 800x600), then the texture uploaded again. It held the game to 7-8 frames a second whatever the GPU (on an
+  RX 5700 XT as on llvmpipe), and with the time step capped at 3 (60 ms) the world ran at under half its speed.
+  `basprigl.cpp`'s `OpenGLCopyCameraToTexture` (`PC:`) queues the port's `rqTextureFromBackBuffer` instead, which
+  blits the back buffer into the texture, rows flipped as the CPU copy made them, with its clip; D3D9's copy is the
+  device's too. Without `glBlitFramebuffer` it falls back to the CPU copy.
+- `GTASA_PORT_RATE=1` prints, once a real second in play, the frame rate and how far the game's clock went
+  (`CTimer::m_snTimeInMilliseconds`, clipped and unclipped) and the time step: a low frame rate and a slow clock look
+  alike in play.
 - `GTASA_PORT_SCREENSHOT=<frame>:<file.ppm>` writes that frame's back buffer (counted in swaps) as a PPM, for checks
   on a virtual display; `<frame>,<frame>...:<file-%d.ppm>` writes several, the frame's number in each name.
 - **The world's, the atomics' and Im3D's pipelines and the lights** (#4578) are Android's

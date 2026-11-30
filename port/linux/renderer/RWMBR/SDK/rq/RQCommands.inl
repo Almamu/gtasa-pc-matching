@@ -86,3 +86,5 @@ RQCOMMAND(rqSwapBuffers, 0)
 RQCOMMAND(rqDebugMarker, 0)
 RQCOMMAND(rqShutdown, 0)
 RQCOMMAND(rqCleanup, 0)
+// PC: the port's own
+RQCOMMAND(rqTextureFromBackBuffer, sizeof(void *) + 32)

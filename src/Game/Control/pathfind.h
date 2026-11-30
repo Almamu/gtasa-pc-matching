@@ -167,9 +167,8 @@ public:
     {
         return Region < Other.Region || (Region == Other.Region && Index < Other.Index);
     }
-    bool operator<=(const CNodeAddress &) const;
-    bool operator>(const CNodeAddress &) const;
-    bool operator>=(const CNodeAddress &) const;
+    // libGTASA's DWARF declares operator<=, operator> and operator>= here (pathfind.h:131-133): left out, as no libGTASA
+    // unit defines them and PC has no copy (a count payment for CPathNode's list accessors after CPathFind's class)
 };
 
 class CLinkAddress
@@ -240,10 +239,10 @@ public:
     UInt8 Density : 4;
     UInt8 SpecialFunction : 4;
     CPathNode();
-    CPathNode *GetPrevious() { return pPrevious; }
-    CPathNode *GetNext() { return pNext; }
-    void SetPrevious(CPathNode *pPtr) { pPrevious = pPtr; }
-    void SetNext(CPathNode *pPtr) { pNext = pPtr; }
+    CPathNode *GetPrevious();
+    CPathNode *GetNext();
+    void SetPrevious(CPathNode *pPtr);
+    void SetNext(CPathNode *pPtr);
     void SetCoors(float X, float Y, float Z)
     {
         CoorsX = X * 8.0f;
@@ -468,3 +467,10 @@ extern CPathFind ThePaths;
 extern CNodeAddress EmptyNodeAddress;
 // pathfind.cpp's (C linkage, as pathfind.cpp defines it)
 extern "C" bool bDontBuildPaths;
+
+// CPathNode's list accessors, defined after CPathFind's class as libGTASA's DWARF has them (pathfind.h:684-690, declared
+// at :300-303), which is where the original's copies come (pathfind.obj 44cfa0-44cfd0, after FindHashValue)
+inline CPathNode *CPathNode::GetPrevious() { return pPrevious; }
+inline CPathNode *CPathNode::GetNext() { return pNext; }
+inline void CPathNode::SetPrevious(CPathNode *pPtr) { pPrevious = pPtr; }
+inline void CPathNode::SetNext(CPathNode *pPtr) { pNext = pPtr; }
