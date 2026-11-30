@@ -4,6 +4,10 @@
 
 #include <rwcore.h>
 
+#if defined(GTA_PORT)
+#include "portcpu.h"
+#endif
+
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/driver/common/cpuext.c#1 $";
 
@@ -22,6 +26,7 @@ void _rwCPUGetCPUName(RwChar *cpuName)
     cpuName[0] = '\0';
     result = 0;
 
+#if !defined(GTA_PORT)
     __asm
     {
         push ebx
@@ -41,6 +46,14 @@ void _rwCPUGetCPUName(RwChar *cpuName)
         popf
         pop ebx
     }
+#else
+    /* the ports' (#4472): cpuid as an intrinsic (every x86-64 processor has it) */
+    {
+        unsigned int regs[4];
+
+        result = _rwPortCPUID(0, regs);
+    }
+#endif
 
     if (result)
     {
@@ -48,6 +61,7 @@ void _rwCPUGetCPUName(RwChar *cpuName)
         result = 0;
 
         /* the brand string, with its leading spaces taken off, or else the vendor's name, which only that sets result for */
+#if !defined(GTA_PORT)
         __asm
         {
             mov eax, 0x80000000
@@ -106,6 +120,40 @@ void _rwCPUGetCPUName(RwChar *cpuName)
             mov result, 1
         done:
         }
+#else
+        {
+            unsigned int regs[4];
+            RwInt32 spaces;
+
+            if (_rwPortCPUID(0x80000004, regs))
+            {
+                _rwPortCPUID(0x80000002, regs);
+                memcpy(cpuName, regs, 16);
+                _rwPortCPUID(0x80000003, regs);
+                memcpy(cpuName + 16, regs, 16);
+                _rwPortCPUID(0x80000004, regs);
+                memcpy(cpuName + 32, regs, 16);
+                cpuName[48] = '\0';
+
+                for (spaces = 0; cpuName[spaces] == ' '; spaces++)
+                    ;
+
+                if (spaces)
+                {
+                    memmove(cpuName, cpuName + spaces, 49 - spaces);
+                }
+            }
+            else
+            {
+                _rwPortCPUID(0, regs);
+                memcpy(cpuName, &regs[1], 4);
+                memcpy(cpuName + 4, &regs[3], 4);
+                memcpy(cpuName + 8, &regs[2], 4);
+                cpuName[12] = '\0';
+                result = 1;
+            }
+        }
+#endif
 
 
         if (result)
@@ -122,6 +170,7 @@ void _rwCPUGetCPUName(RwChar *cpuName)
             model = 0;
             haveCPUID = 0;
 
+#if !defined(GTA_PORT)
             __asm
             {
                 push ebx
@@ -141,10 +190,18 @@ void _rwCPUGetCPUName(RwChar *cpuName)
                 popf
                 pop ebx
             }
+#else
+            {
+                unsigned int regs[4];
+
+                haveCPUID = _rwPortCPUID(0, regs);
+            }
+#endif
 
             if (haveCPUID)
             {
                 /* the extended signature if there is one, or else the standard one */
+#if !defined(GTA_PORT)
                 __asm
                 {
                     mov eax, 0x80000000
@@ -178,6 +235,19 @@ void _rwCPUGetCPUName(RwChar *cpuName)
                     mov [esi], eax
                     mov [edi], ebx
                 }
+#else
+                {
+                    unsigned int regs[4];
+
+                    if (!_rwPortCPUID(0x80000001, regs) || !regs[0])
+                    {
+                        _rwPortCPUID(1, regs);
+                    }
+
+                    *pFamily = (RwInt32)((regs[0] >> 8) & 0x0f);
+                    *pModel = (RwInt32)((regs[0] >> 4) & 0x0f);
+                }
+#endif
             }
 
             if (!memcmp(cpuName, "GenuineIntel", 12))
@@ -287,6 +357,7 @@ RwBool _rwCPUHaveMMX(void)
 
     /* whether EFLAGS' ID bit can be toggled, which is whether there's cpuid. pushf and popf are the 16-bit forms, as in
        the original, so this only ever sees the low word of EFLAGS */
+#if !defined(GTA_PORT)
     __asm
     {
         push ebx
@@ -306,11 +377,19 @@ RwBool _rwCPUHaveMMX(void)
         popf
         pop ebx
     }
+#else
+    {
+        unsigned int regs[4];
+
+        features = _rwPortCPUID(0, regs);
+    }
+#endif
 
     if (features)
     {
         features = 0;
 
+#if !defined(GTA_PORT)
         __asm
         {
             mov eax, 1
@@ -320,6 +399,14 @@ RwBool _rwCPUHaveMMX(void)
             cpuid
             mov features, edx
         }
+#else
+        {
+            unsigned int regs[4];
+
+            _rwPortCPUID(1, regs);
+            features = regs[3];
+        }
+#endif
 
         result = (features & 0x00800000) != 0;
     }
@@ -332,6 +419,7 @@ RwBool _rwCPUHaveSSE(void)
     RwUInt32 features = 0;
     RwBool result = FALSE;
 
+#if !defined(GTA_PORT)
     __asm
     {
         push ebx
@@ -351,11 +439,19 @@ RwBool _rwCPUHaveSSE(void)
         popf
         pop ebx
     }
+#else
+    {
+        unsigned int regs[4];
+
+        features = _rwPortCPUID(0, regs);
+    }
+#endif
 
     if (features)
     {
         features = 0;
 
+#if !defined(GTA_PORT)
         __asm
         {
             mov eax, 1
@@ -365,6 +461,14 @@ RwBool _rwCPUHaveSSE(void)
             cpuid
             mov features, edx
         }
+#else
+        {
+            unsigned int regs[4];
+
+            _rwPortCPUID(1, regs);
+            features = regs[3];
+        }
+#endif
 
         result = (features & 0x06000000) != 0;
     }
@@ -377,6 +481,7 @@ RwBool _rwCPUHaveSSE2(void)
     RwUInt32 features = 0;
     RwBool result = FALSE;
 
+#if !defined(GTA_PORT)
     __asm
     {
         push ebx
@@ -396,11 +501,19 @@ RwBool _rwCPUHaveSSE2(void)
         popf
         pop ebx
     }
+#else
+    {
+        unsigned int regs[4];
+
+        features = _rwPortCPUID(0, regs);
+    }
+#endif
 
     if (features)
     {
         features = 0;
 
+#if !defined(GTA_PORT)
         __asm
         {
             mov eax, 1
@@ -410,6 +523,14 @@ RwBool _rwCPUHaveSSE2(void)
             cpuid
             mov features, edx
         }
+#else
+        {
+            unsigned int regs[4];
+
+            _rwPortCPUID(1, regs);
+            features = regs[3];
+        }
+#endif
 
         result = (features & 0x04000000) != 0;
     }
@@ -426,6 +547,7 @@ RwBool _rwCPUHave3DNow(void)
     RwInt32 features = 0;
     RwBool result = FALSE;
 
+#if !defined(GTA_PORT)
     __asm
     {
         push ebx
@@ -445,12 +567,20 @@ RwBool _rwCPUHave3DNow(void)
         popf
         pop ebx
     }
+#else
+    {
+        unsigned int regs[4];
+
+        features = _rwPortCPUID(0, regs);
+    }
+#endif
 
     if (features)
     {
         features = 0;
 
         /* whether there are extended functions */
+#if !defined(GTA_PORT)
         __asm
         {
             mov eax, 0x80000000
@@ -463,11 +593,19 @@ RwBool _rwCPUHave3DNow(void)
             mov features, 1
         noExtended:
         }
+#else
+        {
+            unsigned int regs[4];
+
+            features = _rwPortCPUID(0x80000001, regs);
+        }
+#endif
 
         if (features)
         {
             features = 0;
 
+#if !defined(GTA_PORT)
             __asm
             {
                 mov eax, 0x80000001
@@ -477,6 +615,14 @@ RwBool _rwCPUHave3DNow(void)
                 cpuid
                 mov features, edx
             }
+#else
+            {
+                unsigned int regs[4];
+
+                _rwPortCPUID(0x80000001, regs);
+                features = (RwInt32)regs[3];
+            }
+#endif
 
             result = (features & (1 << 31)) != 0;
         }

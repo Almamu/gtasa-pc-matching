@@ -8,6 +8,9 @@
 #include <rwcore.h>
 #include <rwplcore.h>
 #include <stdio.h>
+#if defined(GTA_PORT)
+#include "../../RenderWare/driver/common/portcpu.h"
+#endif
 // Direct3D 9 (the DirectX 9.0b SDK's), ahead of <initguid.h> below so that its IIDs are only declared
 #include "../../../deps/dx90bsdk/sdk/Include/d3d9.h"
 
@@ -653,6 +656,7 @@ DWORD GetDirectXVersion()
 
 char *GetCPUVendor() // real name unknown: named from what it does (PC only) (was sub_745780)
 {
+#if !defined(GTA_PORT)
     __asm
     {
         xor eax, eax
@@ -661,6 +665,17 @@ char *GetCPUVendor() // real name unknown: named from what it does (PC only) (wa
         mov dword ptr cpuVendor + 4, edx
         mov dword ptr cpuVendor + 8, ecx
     }
+#else
+    // the ports' (#4472): cpuid as an intrinsic
+    {
+        unsigned int regs[4];
+
+        _rwPortCPUID(0, regs);
+        memcpy(cpuVendor, &regs[1], 4);
+        memcpy(cpuVendor + 4, &regs[3], 4);
+        memcpy(cpuVendor + 8, &regs[2], 4);
+    }
+#endif
 
     return cpuVendor;
 }
@@ -670,12 +685,21 @@ DWORD GetCPUFeatures() // real name unknown: named from what it does (PC only) (
 {
     DWORD features;
 
+#if !defined(GTA_PORT)
     __asm
     {
         mov eax, 1
         cpuid
         mov features, edx
     }
+#else
+    {
+        unsigned int regs[4];
+
+        _rwPortCPUID(1, regs);
+        features = regs[3];
+    }
+#endif
 
     return features;
 }
@@ -685,6 +709,7 @@ DWORD GetCPUExtendedFeatures() // real name unknown: named from what it does (PC
 {
     DWORD features;
 
+#if !defined(GTA_PORT)
     __asm
     {
         mov eax, 0x80000000
@@ -700,6 +725,14 @@ DWORD GetCPUExtendedFeatures() // real name unknown: named from what it does (PC
         mov features, eax
     done:
     }
+#else
+    {
+        unsigned int regs[4];
+
+        _rwPortCPUID(0x80000001, regs);
+        features = regs[3];
+    }
+#endif
 
     return features;
 }
@@ -708,6 +741,7 @@ void ReadCPUInfo() // real name unknown: named from what it does (PC only) (was 
 {
     DWORD features;
 
+#if !defined(GTA_PORT)
     __asm
     {
         mov eax, 1
@@ -731,6 +765,20 @@ void ReadCPUInfo() // real name unknown: named from what it does (PC only) (was 
         mov dword ptr cpuVendor + 4, edx
         mov dword ptr cpuVendor + 8, ecx
     }
+#else
+    {
+        unsigned int regs[4];
+
+        _rwPortCPUID(1, regs);
+        features = regs[3];
+        _rwPortCPUID(0x80000001, regs);
+        features = regs[3];
+        _rwPortCPUID(0, regs);
+        memcpy(cpuVendor, &regs[1], 4);
+        memcpy(cpuVendor + 4, &regs[3], 4);
+        memcpy(cpuVendor + 8, &regs[2], 4);
+    }
+#endif
 }
 
 RwBool checkDirectSound()
@@ -1185,6 +1233,7 @@ RwBool psSelectDevice()
 
         uiAdapter = RwEngineGetCurrentSubSystem();
 
+#if !defined(GTA_PORT)
         __asm
         {
             mov edx, dword ptr dwTimeStampHigh
@@ -1193,6 +1242,15 @@ RwBool psSelectDevice()
             mov dword ptr dwTimeStampHigh, edx
             mov dword ptr dwTimeStampLow, eax
         }
+#else
+        // the ports' (#4472): rdtsc as an intrinsic
+        {
+            unsigned long long timeStamp = _rwPortReadTimeStamp();
+
+            dwTimeStampHigh = (RwUInt32)(timeStamp >> 32);
+            dwTimeStampLow = (RwUInt32)timeStamp;
+        }
+#endif
     }
 
     if (monitorCount > 1)
@@ -1531,6 +1589,7 @@ void CheckCodeSum() // real name unknown: named from what it does (PC only) (was
     UInt32 *range[2];
     UInt32 sum;
 
+#if !defined(GTA_PORT)
     range[0] = NULL;
     range[1] = NULL;
 
@@ -1585,6 +1644,12 @@ void CheckCodeSum() // real name unknown: named from what it does (PC only) (was
     }
 
     sum = SumCodeDwords(range[0], range[1]);
+#else
+    // the ports' (#4472): no code-range check, which reads the exe's own code and calls SecuROM's API
+    (void)range;
+    sum = 0;
+    (void)sum;
+#endif
 }
 
 void MessageLoop()
@@ -2246,6 +2311,7 @@ RwBool psInitialize()
 
     gGameState = GS_START_UP;
 
+#if !defined(GTA_PORT)
     __asm
     {
         mov eax, 1
@@ -2269,6 +2335,21 @@ RwBool psInitialize()
         mov dword ptr cpuVendor + 4, edx
         mov dword ptr cpuVendor + 8, ecx
     }
+#else
+    // the ports' (#4472): cpuid as an intrinsic, as ReadCPUInfo
+    {
+        unsigned int regs[4];
+
+        _rwPortCPUID(1, regs);
+        features = regs[3];
+        _rwPortCPUID(0x80000001, regs);
+        features = regs[3];
+        _rwPortCPUID(0, regs);
+        memcpy(cpuVendor, &regs[1], 4);
+        memcpy(cpuVendor + 4, &regs[3], 4);
+        memcpy(cpuVendor + 8, &regs[2], 4);
+    }
+#endif
 
     version.dwOSVersionInfoSize = sizeof(version);
     GetVersionExA(&version);
