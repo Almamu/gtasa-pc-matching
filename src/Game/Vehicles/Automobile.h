@@ -17,6 +17,31 @@ class CVehicleModelInfo;
 
 static const float BILLS_EXTENSION_LIMIT = 1.0f;
 
+// the rhino's suspension lines: the four wheels' and its tracks' eight road wheels (CDoor::GetExtraWheelPositions, four
+// a side), so its col model's line count and the col points and ratios kept for them. Real name unknown: Android has
+// the literal
+#define RHINO_NUM_SUSPENSION_LINES 12  // real name unknown
+// CAutomobile::BouncingPanels' size. Real name unknown: Android has the literal
+#define NUM_BOUNCING_PANELS 3  // real name unknown
+// a car's m_nNitroBoosts at or above this is never used up: what the nitro cheat and the taxi boost give it. Real name
+// unknown: Android has the literal
+#define NITRO_INFINITE_BOOSTS 101  // real name unknown
+// ProcessControl's nCarFlags, which ProcessAI and DoSoftGroundResistance add to (their nProcContFlags): extra grip and
+// drive force (the car cheats, AI cars chasing a wanted player, the rc bandit), more of both (a chaser far behind),
+// bogged down in soft ground (no bump shakes), and the taxi boost (nitro, a boost jump on the horn). Real names
+// unknown: Android has the literals
+#define PROCCONT_EXTRA_GRIP 1  // real name unknown
+#define PROCCONT_MORE_GRIP 2  // real name unknown
+#define PROCCONT_SOFT_GROUND 8  // real name unknown
+#define PROCCONT_TAXI_BOOST 0x10  // real name unknown
+// UpdateWheelMatrix's nOptionFlags, the parts of a wheel's matrix it skips: the suspension's tilt, the steering, and a
+// hovering wheel's turn flat and water spray (the rhino skips the first three). Real names unknown: Android has the
+// literals
+#define WHEELMATRIX_NO_TILT 1  // real name unknown
+#define WHEELMATRIX_NO_STEER 2  // real name unknown
+#define WHEELMATRIX_NO_HOVER_TILT 4  // real name unknown
+#define WHEELMATRIX_NO_HOVER_SPRAY 8  // real name unknown
+
 RwObject *GetCurrentAtomicObjectCB(RwObject *pObject, void *data);
 
 class CAutomobile : public CVehicle
@@ -36,31 +61,31 @@ public:
 
     CDamageManager Damage;  // 0x5a0
     CDoor Door[MAX_DOORS];  // 0x5b8
-    RwFrame *m_aCarNodes[25];  // 0x648
-    CBouncingPanel BouncingPanels[3];  // 0x6ac
+    RwFrame *m_aCarNodes[MAX_CAR_NODES];  // 0x648
+    CBouncingPanel BouncingPanels[NUM_BOUNCING_PANELS];  // 0x6ac
     CDoor ChassisDoor;  // 0x70c
-    CColPoint m_aWheelColPoints[4];  // 0x724
-    float m_aWheelRatios[4];  // 0x7d4
-    float m_aRatioHistory[4];  // 0x7e4
-    float m_aWheelCounts[4];  // 0x7f4
+    CColPoint m_aWheelColPoints[MAX_WHEELS];  // 0x724
+    float m_aWheelRatios[MAX_WHEELS];  // 0x7d4
+    float m_aRatioHistory[MAX_WHEELS];  // 0x7e4
+    float m_aWheelCounts[MAX_WHEELS];  // 0x7f4
     float fBrakeCount;  // 0x804
     float m_fEngineRevs;  // 0x808
     float m_fEngineForce;  // 0x80c
-    eSkidmarkType aWheelSkidmarkType[4];  // 0x810
-    bool bWheelBloody[4];  // 0x820
-    bool bMoreSkidMarks[4];  // 0x824
-    float m_aWheelPitchAngles[4];  // 0x828
-    float m_aWheelSuspensionHeights[4];  // 0x838
-    float m_aWheelAngularVelocity[4];  // 0x848
-    float m_aWheelLongitudinalSlip[4];  // 0x858
+    eSkidmarkType aWheelSkidmarkType[MAX_WHEELS];  // 0x810
+    bool bWheelBloody[MAX_WHEELS];  // 0x820
+    bool bMoreSkidMarks[MAX_WHEELS];  // 0x824
+    float m_aWheelPitchAngles[MAX_WHEELS];  // 0x828
+    float m_aWheelSuspensionHeights[MAX_WHEELS];  // 0x838
+    float m_aWheelAngularVelocity[MAX_WHEELS];  // 0x848
+    float m_aWheelLongitudinalSlip[MAX_WHEELS];  // 0x858
     CAutomobileFlags m_nAutomobileFlags;  // 0x868
     UInt16 nBrakesOn;  // 0x86a
     UInt16 m_nSuspensionHydraulics;  // 0x86c
     UInt16 m_nOldSuspensionHydraulics;  // 0x86e
     UInt32 m_nBusDoorTimer;  // 0x870
     UInt32 m_nBusDoorStart;  // 0x874
-    float m_fSuspensionLength[4];  // 0x878
-    float m_fLineLength[4];  // 0x888
+    float m_fSuspensionLength[MAX_WHEELS];  // 0x878
+    float m_fLineLength[MAX_WHEELS];  // 0x888
     float m_fHeightAboveRoad;  // 0x898
     float m_fRearHeightAboveRoad;  // 0x89c
     float m_fExtraTractionMult;  // 0x8a0
@@ -70,10 +95,10 @@ public:
     float fPrevSpeed;  // 0x8b0
     CVector m_vecOldMoveSpeed;  // 0x8b4
     CVector m_vecOldTurnSpeed;  // 0x8c0
-    float DoorRotation[6];  // 0x8cc
+    float DoorRotation[MAX_DOORS];  // 0x8cc
     float m_BlowUpTimer;  // 0x8e4
-    CPhysical *m_aGroundPhysicalPtrs[4];  // 0x8e8
-    CVector m_aGroundOffsets[4];  // 0x8f8
+    CPhysical *m_aGroundPhysicalPtrs[MAX_WHEELS];  // 0x8e8
+    CVector m_aGroundOffsets[MAX_WHEELS];  // 0x8f8
     CEntity *pEntityThatSetUsOnFire;  // 0x928
     float m_fTransformPosition;  // 0x92c
     int16 m_nTransformState;  // 0x930
@@ -89,7 +114,7 @@ public:
     UInt8 m_nDriveWheelsOnGround;  // 0x961
     UInt8 m_nDriveWheelsOnGroundLastFrame;  // 0x962
     float m_fGasPedalAudioRevs;  // 0x964
-    uint32 m_aWheelState[4];  // 0x968: tWheelState, not declared yet
+    uint32 m_aWheelState[MAX_WHEELS];  // 0x968: tWheelState, not declared yet
     FxSystem_c *m_pFxSysNitro1;  // 0x978
     FxSystem_c *m_pFxSysNitro2;  // 0x97c
     UInt8 m_HarvesterTimer;  // 0x980
