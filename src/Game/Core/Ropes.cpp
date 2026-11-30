@@ -25,7 +25,7 @@
 #include "ModelIds.h"
 #include "../Control/replay.h"
 
-CRope CRopes::aRopes[8];
+CRope CRopes::aRopes[MAX_ROPES];
 Int32 CRopes::PlayerControlsCrane;
 
 RwImVertexIndex RopeIndices[64] = {
@@ -37,7 +37,7 @@ RwImVertexIndex RopeIndices[64] = {
 void CRopes::Init()
 {
     Int32 C;
-    for (C = 0; C < 8; C++)
+    for (C = 0; C < MAX_ROPES; C++)
         aRopes[C].RopeType = ROPETYPE_NONE;
     PlayerControlsCrane = CONTROL_NONE;
 }
@@ -46,7 +46,7 @@ void CRopes::SetSpeedOfTopNode(u_native ID, CVector Speed)
 {
     Int32 C;
 
-    for (C = 0; C < 8; C++)
+    for (C = 0; C < MAX_ROPES; C++)
     {
         if (aRopes[C].RopeType != ROPETYPE_NONE && aRopes[C].ID == ID)
         {
@@ -61,7 +61,7 @@ bool CRopes::FindCoorsAlongRope(u_native ID, float DistAlongRope, CVector *pResu
     Int32 C, Node1, Node2;
     float Node1Float, Inter;
 
-    for (C = 0; C < 8; C++)
+    for (C = 0; C < MAX_ROPES; C++)
     {
         if (aRopes[C].RopeType != ROPETYPE_NONE && aRopes[C].ID == ID)
         {
@@ -87,7 +87,7 @@ bool CRopes::IsCarriedByRope(CPhysical *pPhysical)
     if (!pPhysical)
         return false;
 
-    for (int C = 0; C < 8; C++)
+    for (int C = 0; C < MAX_ROPES; C++)
     {
         if (aRopes[C].RopeType != ROPETYPE_NONE && aRopes[C].m_pWinchCarriedObject == pPhysical)
             return true;
@@ -116,7 +116,7 @@ bool CRope::DoControlsApply()
 Int32 CRopes::FindRope(u_native ID)
 {
     Int32 C;
-    for (C = 0; C < 8; C++)
+    for (C = 0; C < MAX_ROPES; C++)
     {
         if (aRopes[C].RopeType != ROPETYPE_NONE && aRopes[C].ID == ID)
             return C;
@@ -170,7 +170,7 @@ bool CRope::UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVecto
 {
     Int32 i;
     CVector RopeBase = aCoors[FixedAtNode];
-    float RopeLength = (31 - FixedAtNode) * m_SegmentLength;
+    float RopeLength = (ROPE_NUM_POINTS - 1 - FixedAtNode) * m_SegmentLength;
     CVector Diff = WeightCoors - RopeBase;
     float Dist = Diff.Magnitude();
 
@@ -180,7 +180,7 @@ bool CRope::UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVecto
     {
         for (Int32 NumFudgeLoops = 0; NumFudgeLoops < 6; NumFudgeLoops++)
         {
-            for (Int32 Point = 31; Point > FixedAtNode + 1; Point--)
+            for (Int32 Point = ROPE_NUM_POINTS - 1; Point > FixedAtNode + 1; Point--)
             {
                 CVector OldCoors = aCoors[Point - 1];
                 float DistBetweenLinks;
@@ -194,7 +194,7 @@ bool CRope::UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVecto
                 else
                     Point = 0;
             }
-            for (Int32 Point = FixedAtNode + 1; Point < 31; Point++)
+            for (Int32 Point = FixedAtNode + 1; Point < ROPE_NUM_POINTS - 1; Point++)
             {
                 CVector OldCoors = aCoors[Point];
                 float DistBetweenLinks;
@@ -206,7 +206,7 @@ bool CRope::UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVecto
                 }
             }
         }
-        for (Int32 Point = 31; Point > FixedAtNode + 1; Point--)
+        for (Int32 Point = ROPE_NUM_POINTS - 1; Point > FixedAtNode + 1; Point--)
         {
             CVector OldCoors = aCoors[Point - 1];
             float DistBetweenLinks;
@@ -223,7 +223,7 @@ bool CRope::UpdateWeightInRope(CVector WeightCoors, float RelativeWeight, CVecto
     }
 
     *pNewWeightCoors = RopeBase + Diff * (RopeLength / Dist);
-    for (i = FixedAtNode + 1; i < 32; i++)
+    for (i = FixedAtNode + 1; i < ROPE_NUM_POINTS; i++)
     {
         Diff.Normalise();
         Diff *= m_SegmentLength;
@@ -268,7 +268,7 @@ void CRope::Render()
 {
     Int32 C;
 
-    if (TheCamera.IsSphereVisible(aCoors[16], 20.0f))
+    if (TheCamera.IsSphereVisible(aCoors[ROPE_NUM_POINTS / 2], 20.0f))
     {
         float Dist = (TheCamera.GetPosition() - aCoors[0]).Magnitude2D();
         if (Dist < 120.0f)
@@ -278,7 +278,7 @@ void CRope::Render()
             // alpha 128 (0x80000000), so the colours are the constant 128 and Alpha is unused. With a variable colour
             // (Android's text, Alpha = 128) cl unrolls the loop eight times, which the original doesn't
             UInt32 Alpha = 120;
-            for (C = 0; C < 32; C++)
+            for (C = 0; C < ROPE_NUM_POINTS; C++)
             {
                 RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[C], 0, 0, 0, 128);
                 RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[C], aCoors[C].x, aCoors[C].y, aCoors[C].z);
@@ -289,9 +289,9 @@ void CRope::Render()
             RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
             RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
-            if (RwIm3DTransform(TempVertexBuffer.m_3d, 32, NULL, 0))
+            if (RwIm3DTransform(TempVertexBuffer.m_3d, ROPE_NUM_POINTS, NULL, 0))
             {
-                RwIm3DRenderIndexedPrimitive(rwPRIMTYPELINELIST, RopeIndices, 62);
+                RwIm3DRenderIndexedPrimitive(rwPRIMTYPELINELIST, RopeIndices, 2 * (ROPE_NUM_POINTS - 1));
                 RwIm3DEnd();
             }
             if (RopeType == ROPETYPE_CRANEQUARRY)
@@ -347,7 +347,7 @@ void CRope::PickUpObject(CEntity *pToBePickedUp)
 void CRopes::Render()
 {
     Int32 C;
-    for (C = 0; C < 8; C++)
+    for (C = 0; C < MAX_ROPES; C++)
     {
         if (aRopes[C].RopeType != ROPETYPE_NONE)
             aRopes[C].Render();
@@ -358,7 +358,7 @@ void CRopes::Shutdown()
 {
     Int32 C;
 
-    for (C = 0; C < 8; C++)
+    for (C = 0; C < MAX_ROPES; C++)
     {
         if (aRopes[C].RopeType != ROPETYPE_NONE)
             aRopes[C].Remove();
@@ -370,7 +370,7 @@ Int32 CRopes::RegisterRope(u_native ID, UInt32 ArgRopeType, CVector Coors, bool 
 {
     Int32 C, Point;
 
-    for (C = 0; C < 8; C++)
+    for (C = 0; C < MAX_ROPES; C++)
     {
         if (aRopes[C].RopeType != ROPETYPE_NONE && aRopes[C].ID == ID)
         {
@@ -388,7 +388,7 @@ Int32 CRopes::RegisterRope(u_native ID, UInt32 ArgRopeType, CVector Coors, bool 
         }
     }
 
-    for (C = 0; C < 8; C++)
+    for (C = 0; C < MAX_ROPES; C++)
     {
         if (aRopes[C].RopeType == ROPETYPE_NONE)
         {
@@ -440,13 +440,13 @@ Int32 CRopes::RegisterRope(u_native ID, UInt32 ArgRopeType, CVector Coors, bool 
 
             if (aRopes[C].RopeType >= ROPETYPE_CRANEDOCKS && aRopes[C].RopeType <= ROPETYPE_CRANELASVEGAS)
             {
-                for (Point = 1; Point < 32; Point++)
+                for (Point = 1; Point < ROPE_NUM_POINTS; Point++)
                     aRopes[C].aCoors[Point] =
                         aRopes[C].aCoors[Point - 1] - CVector(0.0f, 0.0f, aRopes[C].m_SegmentLength);
             }
             else
             {
-                for (Point = 1; Point < 32; Point++)
+                for (Point = 1; Point < ROPE_NUM_POINTS; Point++)
                 {
                     if (Point & 1)
                         aRopes[C].aCoors[Point] =
@@ -575,7 +575,7 @@ void CRope::Update()
         // the rope is 32 points hanging from aCoors[0] (the points up to FixedAtNode don't move): each free point gets
         // a little random sway, its parent's speed blended in and gravity, is pulled back to m_SegmentLength from its
         // parent, and keeps what it actually moved as its speed
-        for (Point = FixedAtNode + 1; Point < 32; Point++)
+        for (Point = FixedAtNode + 1; Point < ROPE_NUM_POINTS; Point++)
         {
             OldCoors = aCoors[Point];
             aSpeeds[Point].x += ((CGeneral::GetRandomNumber() & 15) - 8) * 0.001f;
@@ -1001,7 +1001,7 @@ void CRopes::Update()
     Int32 C;
     if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
-    for (C = 0; C < 8; C++)
+    for (C = 0; C < MAX_ROPES; C++)
     {
         if (aRopes[C].RopeType != ROPETYPE_NONE)
             aRopes[C].Update();

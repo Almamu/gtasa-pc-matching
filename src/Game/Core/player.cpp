@@ -291,8 +291,8 @@ CObject *CPlayerInfo::FindObjectToSteal(CPed *pPed)
 
     Int32 nLeft = MAX((Int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
     Int32 nBottom = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
-    Int32 nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), 119);
-    Int32 nTop = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), 119);
+    Int32 nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), NUM_SECTORS_X - 1);
+    Int32 nTop = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), NUM_SECTORS_Y - 1);
 
     CWorld::AdvanceCurrentScanCode();
 
@@ -533,7 +533,7 @@ void CPlayerInfo::WorkOutEnergyFromHunger()
         TimeLastEaten++;
     }
 
-    if (TimeLastEaten > 48)
+    if (TimeLastEaten > PLAYER_HUNGRY_HOURS)
     {
         if (CClock::GetGameClockHours() != lastGameClockHours)
         {
@@ -550,18 +550,18 @@ void CPlayerInfo::WorkOutEnergyFromHunger()
                 bool8 stat_changed = false;
                 if (CStats::GetStatValue(FAT) > 0.0f)
                 {
-                    CStats::DecrementStat(FAT, 25.0f);
-                    CStats::DisplayScriptStatUpdateMessage(false, FAT, 25.0f);
+                    CStats::DecrementStat(FAT, PLAYER_HUNGRY_STAT_LOSS);
+                    CStats::DisplayScriptStatUpdateMessage(false, FAT, PLAYER_HUNGRY_STAT_LOSS);
                     stat_changed = true;
                     if (!time_start_muscle_dec)
-                        time_start_muscle_dec = TimeLastEaten + 24;
+                        time_start_muscle_dec = TimeLastEaten + PLAYER_HUNGRY_MUSCLE_DELAY_HOURS;
                 }
 
                 if (CStats::GetStatValue(BODY_MUSCLE) > 0 &&
                     (TimeLastEaten > time_start_muscle_dec || time_start_muscle_dec == 0))
                 {
-                    CStats::DecrementStat(BODY_MUSCLE, 25.0f);
-                    CStats::DisplayScriptStatUpdateMessage(false, BODY_MUSCLE, 25.0f);
+                    CStats::DecrementStat(BODY_MUSCLE, PLAYER_HUNGRY_STAT_LOSS);
+                    CStats::DisplayScriptStatUpdateMessage(false, BODY_MUSCLE, PLAYER_HUNGRY_STAT_LOSS);
                     stat_changed = true;
                 }
                 if (!stat_changed)
@@ -655,7 +655,7 @@ void CPlayerInfo::BlowUpRCBuggy(bool bCauseExplosion)
 
 void CPlayerInfo::SetPlayerSkin(const char *pSkinName)
 {
-    strncpy(m_skinName, pSkinName, 32);
+    strncpy(m_skinName, pSkinName, PLAYER_SKIN_NAME_LEN);
     LoadPlayerSkin();
 }
 
@@ -1002,11 +1002,11 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                     fCarTwoWheelDist += pCar->m_fTrueDistanceTravelled;
                     nTempBufferCounter = MAX(0.0f, nTempBufferCounter + CTimer::GetTimeElapsedInMilliseconds() * -0.5f);
                 }
-                else if (nCarTwoWheelCounter > 0 && nTempBufferCounter < 500)
+                else if (nCarTwoWheelCounter > 0 && nTempBufferCounter < PLAYER_STUNT_GRACE_TIME)
                     nTempBufferCounter += CTimer::GetTimeElapsedInMilliseconds();
                 else
                 {
-                    if (nCarTwoWheelCounter >= 2000)
+                    if (nCarTwoWheelCounter >= PLAYER_TWO_WHEELS_MIN_RECORD_TIME)
                     {
                         nBestCarTwoWheelsTimeMs = nCarTwoWheelCounter;
                         fBestCarTwoWheelsDistM = fCarTwoWheelDist;
@@ -1028,11 +1028,11 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                     fCarTwoWheelDist += pCar->m_fTrueDistanceTravelled;
                     nTempBufferCounter = MAX(0.0f, nTempBufferCounter + CTimer::GetTimeElapsedInMilliseconds() * -0.5f);
                 }
-                else if (nCarTwoWheelCounter > 0 && nTempBufferCounter < 500)
+                else if (nCarTwoWheelCounter > 0 && nTempBufferCounter < PLAYER_STUNT_GRACE_TIME)
                     nTempBufferCounter += CTimer::GetTimeElapsedInMilliseconds();
                 else
                 {
-                    if (nCarTwoWheelCounter >= 2000)
+                    if (nCarTwoWheelCounter >= PLAYER_TWO_WHEELS_MIN_RECORD_TIME)
                     {
                         nBestCarTwoWheelsTimeMs = nCarTwoWheelCounter;
                         fBestCarTwoWheelsDistM = fCarTwoWheelDist;
@@ -1046,7 +1046,7 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
             }
             else if (nCarTwoWheelCounter > 0)
             {
-                if (nCarTwoWheelCounter >= 2000)
+                if (nCarTwoWheelCounter >= PLAYER_TWO_WHEELS_MIN_RECORD_TIME)
                 {
                     nBestCarTwoWheelsTimeMs = nCarTwoWheelCounter;
                     fBestCarTwoWheelsDistM = fCarTwoWheelDist;
@@ -1076,11 +1076,11 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                     fBikeRearWheelDist += pBike->m_fTrueDistanceTravelled;
                     nTempBufferCounter = MAX(0.0f, nTempBufferCounter + CTimer::GetTimeElapsedInMilliseconds() * -0.2f);
                 }
-                else if (nBikeRearWheelCounter > 0 && nTempBufferCounter < 500)
+                else if (nBikeRearWheelCounter > 0 && nTempBufferCounter < PLAYER_STUNT_GRACE_TIME)
                     nTempBufferCounter += CTimer::GetTimeElapsedInMilliseconds();
                 else
                 {
-                    if (nBikeRearWheelCounter >= 5000)
+                    if (nBikeRearWheelCounter >= PLAYER_WHEELIE_MIN_RECORD_TIME)
                     {
                         nBestBikeWheelieTimeMs = nBikeRearWheelCounter;
                         fBestBikeWheelieDistM = fBikeRearWheelDist;
@@ -1094,7 +1094,7 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
             }
             else if (nBikeRearWheelCounter > 0)
             {
-                if (nBikeRearWheelCounter >= 5000)
+                if (nBikeRearWheelCounter >= PLAYER_WHEELIE_MIN_RECORD_TIME)
                 {
                     nBestBikeWheelieTimeMs = nBikeRearWheelCounter;
                     fBestBikeWheelieDistM = fBikeRearWheelDist;
@@ -1116,11 +1116,11 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                     fBikeFrontWheelDist += pBike->m_fTrueDistanceTravelled;
                     nTempBufferCounter = MAX(0.0f, nTempBufferCounter + CTimer::GetTimeElapsedInMilliseconds() * -0.2f);
                 }
-                else if (nBikeFrontWheelCounter > 0 && nTempBufferCounter < 500)
+                else if (nBikeFrontWheelCounter > 0 && nTempBufferCounter < PLAYER_STUNT_GRACE_TIME)
                     nTempBufferCounter += CTimer::GetTimeElapsedInMilliseconds();
                 else
                 {
-                    if (nBikeFrontWheelCounter >= 2000)
+                    if (nBikeFrontWheelCounter >= PLAYER_STOPPIE_MIN_RECORD_TIME)
                     {
                         nBestBikeStoppieTimeMs = nBikeFrontWheelCounter;
                         fBestBikeStoppieDistM = fBikeFrontWheelDist;
@@ -1134,7 +1134,7 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
             }
             else
             {
-                if (nBikeFrontWheelCounter >= 2000)
+                if (nBikeFrontWheelCounter >= PLAYER_STOPPIE_MIN_RECORD_TIME)
                 {
                     nBestBikeStoppieTimeMs = nBikeFrontWheelCounter;
                     fBestBikeStoppieDistM = fBikeFrontWheelDist;
@@ -1475,11 +1475,11 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
         else
             TimesUpsideDownInARow = 0;
 
-        if (TimesUpsideDownInARow > 6)
+        if (TimesUpsideDownInARow > PLAYER_MAX_UPSIDE_DOWN_CHECKS)
         {
             if (FindPlayerVehicle()->m_nVehicleFlags.bCanBeDamaged)
             {
-                FindPlayerVehicle()->m_nHealth = MIN(249.0f, FindPlayerVehicle()->m_nHealth);
+                FindPlayerVehicle()->m_nHealth = MIN(VEHICLE_HEALTH_ON_FIRE - 1.0f, FindPlayerVehicle()->m_nHealth);
                 if (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
                 {
                     ((CAutomobile *)FindPlayerVehicle())->Damage.SetEngineStatus(DT_ENGINE_ON_FIRE);
@@ -1600,6 +1600,6 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
 
     CrossHair.Update(PlayerNumber, pPad);
 
-    Score = MIN(Score, 999999999);
-    DisplayScore = MIN(DisplayScore, 999999999);
+    Score = MIN(Score, PLAYER_MAX_SCORE);
+    DisplayScore = MIN(DisplayScore, PLAYER_MAX_SCORE);
 }

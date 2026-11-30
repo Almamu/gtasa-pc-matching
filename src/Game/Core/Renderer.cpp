@@ -73,10 +73,10 @@ int32 CRenderer::ms_nNoOfVisibleEntities;
 int32 CRenderer::ms_nNoOfVisibleLods;
 int32 CRenderer::ms_nNoOfInVisibleEntities;
 int32 CRenderer::ms_nNoOfVisibleSuperLods;
-CEntity *CRenderer::ms_aVisibleEntityPtrs[1000];
-CEntity *CRenderer::ms_aVisibleLodPtrs[1000];
-CEntity *CRenderer::ms_aVisibleSuperLodPtrs[50];
-CEntity *CRenderer::ms_aInVisibleEntityPtrs[150];
+CEntity *CRenderer::ms_aVisibleEntityPtrs[MAX_VISIBLE_ENTITY_PTRS];
+CEntity *CRenderer::ms_aVisibleLodPtrs[MAX_VISIBLE_LOD_PTRS];
+CEntity *CRenderer::ms_aVisibleSuperLodPtrs[MAX_VISIBLE_SUPERLOD_PTRS];
+CEntity *CRenderer::ms_aInVisibleEntityPtrs[MAX_INVISIBLE_ENTITY_PTRS];
 CEntity *CRenderer::m_pFirstPersonVehicle;
 EntityInfo *CRenderer::ms_pLodRenderList;
 EntityInfo *CRenderer::ms_pLodDontRenderList;
@@ -107,8 +107,8 @@ void CRenderer::ConstructRenderList()
 {
     Int32 TunnelAttrFlags = CCullZones::FindTunnelAttributesForCoors(TheCamera.GetPosition());
 
-    ms_bRenderTunnels = (TunnelAttrFlags & 0x880) != 0;
-    ms_bRenderOutsideTunnels = (TunnelAttrFlags & 0x80) || !(TunnelAttrFlags & 0x800);
+    ms_bRenderTunnels = (TunnelAttrFlags & (ATTRZONE_TUNNEL | ATTRZONE_TUNNELTRANSITION)) != 0;
+    ms_bRenderOutsideTunnels = (TunnelAttrFlags & ATTRZONE_TUNNELTRANSITION) || !(TunnelAttrFlags & ATTRZONE_TUNNEL);
 
     ms_lowLodDistScale = 1.0f;
     ms_bInTheSky = false;
@@ -1029,7 +1029,7 @@ void CRenderer::ConstructPtrList(Int32 BlockX, Int32 BlockY)
 
     CPtrList **ppPtrList = (CPtrList **)PC_Scratch;
 
-    if (BlockX >= 0 && BlockY >= 0 && BlockX < 120 && BlockY < 120)
+    if (BlockX >= 0 && BlockY >= 0 && BlockX < NUM_SECTORS_X && BlockY < NUM_SECTORS_Y)
     {
         pSector = &CWorld::GetSector(BlockX, BlockY);
         ppPtrList[0] = &pSector->GetOverlapBuildingPtrList();
@@ -1130,7 +1130,7 @@ void CRenderer::ScanSectorList(Int32 BlockX, Int32 BlockY)
                             DiffY = ms_vecCameraPosition.y - pEntity->GetPosition().y;
                             if (DiffY > -DistNotVisible && DiffY < DistNotVisible)
                             {
-                                if (ms_nNoOfInVisibleEntities < 149)
+                                if (ms_nNoOfInVisibleEntities < MAX_INVISIBLE_ENTITY_PTRS - 1)
                                 {
                                     ms_aInVisibleEntityPtrs[ms_nNoOfInVisibleEntities] = pEntity;
                                     ms_nNoOfInVisibleEntities++;
@@ -1148,7 +1148,7 @@ void CRenderer::ScanSectorList(Int32 BlockX, Int32 BlockY)
 
 void CRenderer::ScanBigBuildingList(Int32 BlockX, Int32 BlockY)
 {
-    if (BlockX >= 0 && BlockY >= 0 && BlockX < 30 && BlockY < 30)
+    if (BlockX >= 0 && BlockY >= 0 && BlockX < NUM_LOD_SECTORS_X && BlockY < NUM_LOD_SECTORS_Y)
     {
         CPtrList *pList = &CWorld::GetLodPtrList(BlockX, BlockY);
         VisibilityState visState;
@@ -1204,7 +1204,7 @@ void CRenderer::ScanSectorList_RequestModels(Int32 BlockX, Int32 BlockY)
     CSector *pSector;
     CRepeatSector *pRSector;
 
-    if (BlockX >= 0 && BlockY >= 0 && BlockX < 120 && BlockY < 120)
+    if (BlockX >= 0 && BlockY >= 0 && BlockX < NUM_SECTORS_X && BlockY < NUM_SECTORS_Y)
     {
         pRSector = &CWorld::GetRepeatSector(BlockX, BlockY);
         pSector = &CWorld::GetSector(BlockX, BlockY);

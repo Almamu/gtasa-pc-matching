@@ -20,6 +20,24 @@ enum eWantedLevel
     WANTED_LEVEL6,
 };
 
+// the wanted points (m_nWantedLevel) a star takes, one to six (UpdateWantedLevel); SetWantedLevel puts the points
+// WANTED_POINTS_SET_MARGIN past the star's
+#define WANTED_POINTS_LEVEL1 50  // real name unknown
+#define WANTED_POINTS_LEVEL2 180  // real name unknown
+#define WANTED_POINTS_LEVEL3 550  // real name unknown
+#define WANTED_POINTS_LEVEL4 1200  // real name unknown
+#define WANTED_POINTS_LEVEL5 2400  // real name unknown
+#define WANTED_POINTS_LEVEL6 4600  // real name unknown
+#define WANTED_POINTS_SET_MARGIN 20  // real name unknown
+// the points a maximum wanted level caps them at (SetMaximumWantedLevel), one to six stars, and with no maximum
+#define WANTED_POINTS_MAX_LEVEL1 115  // real name unknown
+#define WANTED_POINTS_MAX_LEVEL2 365  // real name unknown
+#define WANTED_POINTS_MAX_LEVEL3 875  // real name unknown
+#define WANTED_POINTS_MAX_LEVEL4 1800  // real name unknown
+#define WANTED_POINTS_MAX_LEVEL5 3500  // real name unknown
+#define WANTED_POINTS_MAX_LEVEL6 6900  // real name unknown
+#define WANTED_POINTS_MAX 9200  // real name unknown
+
 // the sizes of CWanted's crime queue and pursuit list (Android's names)
 // real name unknown: named from its use in CWanted::AddCrimeToQ (was 16)
 #define MAX_CRIMES_QD 16

@@ -105,6 +105,22 @@ public:
     void Render(Int32 PlayerIndex);
 };
 
+// m_skinName's length, and the highest score (Score, DisplayScore)
+#define PLAYER_SKIN_NAME_LEN 32  // real name unknown
+#define PLAYER_MAX_SCORE 999999999  // real name unknown
+// Process's stunt records: how long a stunt may break off and go on, and the shortest two-wheel, wheelie and
+// stoppie that set a record, in milliseconds
+#define PLAYER_STUNT_GRACE_TIME 500  // real name unknown
+#define PLAYER_TWO_WHEELS_MIN_RECORD_TIME 2000  // real name unknown
+#define PLAYER_WHEELIE_MIN_RECORD_TIME 5000  // real name unknown
+#define PLAYER_STOPPIE_MIN_RECORD_TIME 2000  // real name unknown
+// hunger: after this many game hours without eating the player loses fat (and, a day later, muscle) each hour
+#define PLAYER_HUNGRY_HOURS 48  // real name unknown
+#define PLAYER_HUNGRY_MUSCLE_DELAY_HOURS 24  // real name unknown
+#define PLAYER_HUNGRY_STAT_LOSS 25.0f  // real name unknown
+// the upside-down checks in a row (two each when fully upside down) that set the player's car on fire
+#define PLAYER_MAX_UPSIDE_DOWN_CHECKS 6  // real name unknown
+
 // 0x190 bytes: CWorld::Players[2] runs up to CWorld::ms_aSectors. PC has no bGetOject: m_skinName follows CrossHair.
 class CPlayerInfo
 {
@@ -175,7 +191,7 @@ public:
     UInt8 m_nBustedAudioStatus;  // 0x154
     UInt16 m_nLastBustMessageNumber;  // 0x156
     CPlayerCrossHair CrossHair;  // 0x158
-    char m_skinName[32];  // 0x164
+    char m_skinName[PLAYER_SKIN_NAME_LEN];  // 0x164
     RwTexture *m_pSkinTexture;  // 0x184
     bool m_bParachuteReferenced;  // 0x188
     uint32 m_nRequireParachuteTimer;  // 0x18c

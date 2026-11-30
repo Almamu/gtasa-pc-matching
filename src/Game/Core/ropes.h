@@ -33,12 +33,17 @@ enum
     CONTROL_QUARRYCRANE,
 };
 
+// a rope's points (aCoors, aSpeeds: point 0 is where it hangs from, the last one its end) and the ropes there can be
+// (CRopes::aRopes). Real names unknown: Android has the literals
+#define ROPE_NUM_POINTS 32  // real name unknown
+#define MAX_ROPES 8  // real name unknown
+
 // 0x328 bytes: CRopes::aRopes' stride
 class CRope
 {
 public:
-    CVector aCoors[32];  // 0x000
-    CVector aSpeeds[32];  // 0x180
+    CVector aCoors[ROPE_NUM_POINTS];  // 0x000
+    CVector aSpeeds[ROPE_NUM_POINTS];  // 0x180
     u_native ID;  // 0x300
     float GroundHeight;  // 0x304
     float m_RopeLength;  // 0x308
@@ -67,7 +72,7 @@ public:
 class CRopes
 {
 public:
-    static CRope aRopes[8];
+    static CRope aRopes[MAX_ROPES];
     static Int32 PlayerControlsCrane;
     static void Init();
     static void Update();

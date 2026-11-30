@@ -240,7 +240,7 @@ void CEntity::CreateEffects()
             TransformIntoWorldSpace(posn, pEffect->m_posn);
             spawn = TransformIntoWorldSpace(spawn);
 
-            if (ee.extraFlags & 4)
+            if (ee.extraFlags & (EEFLAG_RANDOMLY_CLOSED >> 8))
             {
                 uint32 day = CClock::GetGameClockDays();
                 if (ee.openTime > ee.shutTime && CClock::GetGameClockHours() < ee.shutTime)
@@ -256,8 +256,8 @@ void CEntity::CreateEffects()
             if (eeIndex != -1)
             {
                 CEntryExit *pEE = CEntryExitManager::GetEntryExit(eeIndex);
-                if (pEE->pLink && !(pEE->pLink->flags & 0x4000))
-                    pEE->flags &= ~0x4000;
+                if (pEE->pLink && !(pEE->pLink->flags & EEFLAG_ENABLED))
+                    pEE->flags &= ~EEFLAG_ENABLED;
             }
             break;
         }
@@ -317,8 +317,8 @@ void CEntity::DestroyEffects()
             if (eeIndex != -1)
             {
                 CEntryExit *pEE = CEntryExitManager::GetEntryExit(eeIndex);
-                if (pEE->flags & 0x2000)
-                    pEE->flags |= 0x8000;
+                if (pEE->flags & EEFLAG_IN_USE)
+                    pEE->flags |= EEFLAG_DELETE_AFTER_USE;
                 else
                     CEntryExitManager::DeleteOne(eeIndex);
             }
@@ -1039,14 +1039,14 @@ void CEntity::Add(const CRect &unclippedRect)
 {
     CRect clippedRect = unclippedRect;
 
-    if (clippedRect.left < -3000.0f)
-        clippedRect.left = -3000.0f;
-    if (clippedRect.right >= 3000.0f)
-        clippedRect.right = 2999.0f;
-    if (clippedRect.bottom < -3000.0f)
-        clippedRect.bottom = -3000.0f;
-    if (clippedRect.top > 3000.0f)
-        clippedRect.top = 2999.0f;
+    if (clippedRect.left < -WORLD_HALF_SIZE)
+        clippedRect.left = -WORLD_HALF_SIZE;
+    if (clippedRect.right >= WORLD_HALF_SIZE)
+        clippedRect.right = WORLD_HALF_SIZE - 1.0f;
+    if (clippedRect.bottom < -WORLD_HALF_SIZE)
+        clippedRect.bottom = -WORLD_HALF_SIZE;
+    if (clippedRect.top > WORLD_HALF_SIZE)
+        clippedRect.top = WORLD_HALF_SIZE - 1.0f;
 
     if (m_nFlags.bIsBIGBuilding)
     {
@@ -1109,14 +1109,14 @@ void CEntity::Remove()
     CRect unclippedRect = GetBoundRect();
     CRect clippedRect = unclippedRect;
 
-    if (clippedRect.left < -3000.0f)
-        clippedRect.left = -3000.0f;
-    if (clippedRect.right >= 3000.0f)
-        clippedRect.right = 2999.0f;
-    if (clippedRect.bottom < -3000.0f)
-        clippedRect.bottom = -3000.0f;
-    if (clippedRect.top > 3000.0f)
-        clippedRect.top = 2999.0f;
+    if (clippedRect.left < -WORLD_HALF_SIZE)
+        clippedRect.left = -WORLD_HALF_SIZE;
+    if (clippedRect.right >= WORLD_HALF_SIZE)
+        clippedRect.right = WORLD_HALF_SIZE - 1.0f;
+    if (clippedRect.bottom < -WORLD_HALF_SIZE)
+        clippedRect.bottom = -WORLD_HALF_SIZE;
+    if (clippedRect.top > WORLD_HALF_SIZE)
+        clippedRect.top = WORLD_HALF_SIZE - 1.0f;
 
     if (m_nFlags.bIsBIGBuilding)
     {

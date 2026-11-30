@@ -138,7 +138,7 @@ void CWorld::ShutDown()
 
     CIplStore::Shutdown();
 
-    for (int32 i = 0; i < 900; i++)
+    for (int32 i = 0; i < NUM_LOD_SECTORS_X * NUM_LOD_SECTORS_Y; i++)
     {
         pNode = ms_aLodPtrLists[i].GetHeadPtr();
         while (pNode)
@@ -150,7 +150,7 @@ void CWorld::ShutDown()
         }
     }
 
-    for (int32 i = 0; i < 256; i++)
+    for (int32 i = 0; i < NUM_REPEAT_SECTORS_X * NUM_REPEAT_SECTORS_Y; i++)
     {
         CRepeatSector &sector = ms_aRepeatSectors[i];
 
@@ -182,7 +182,7 @@ void CWorld::ShutDown()
         }
     }
 
-    for (int32 i = 0; i < 14400; i++)
+    for (int32 i = 0; i < NUM_SECTORS_X * NUM_SECTORS_Y; i++)
     {
         CSector &sector = ms_aSectors[i];
 
@@ -208,40 +208,40 @@ void CWorld::ShutDown()
         sector.GetOverlapDummyPtrList().Flush();
     }
 
-    for (int32 i = 0; i < 14400; i++)
+    for (int32 i = 0; i < NUM_SECTORS_X * NUM_SECTORS_Y; i++)
     {
         CSector &sector = ms_aSectors[i];
 
         if (sector.GetOverlapBuildingPtrList().GetHeadPtr())
         {
-            sprintf(gString, "Building overlap list %d,%d not empty\n", i % 120, i / 120);
+            sprintf(gString, "Building overlap list %d,%d not empty\n", i % NUM_SECTORS_X, i / NUM_SECTORS_X);
             sector.GetOverlapBuildingPtrList().Flush();
         }
         if (sector.GetOverlapDummyPtrList().GetHeadPtr())
         {
-            sprintf(gString, "Dummy overlap list %d,%d not empty\n", i % 120, i / 120);
+            sprintf(gString, "Dummy overlap list %d,%d not empty\n", i % NUM_SECTORS_X, i / NUM_SECTORS_X);
             sector.GetOverlapDummyPtrList().Flush();
         }
     }
 
-    for (int32 i = 0; i < 256; i++)
+    for (int32 i = 0; i < NUM_REPEAT_SECTORS_X * NUM_REPEAT_SECTORS_Y; i++)
     {
         CRepeatSector &sector = ms_aRepeatSectors[i];
 
         if (sector.GetOverlapVehiclePtrList().GetHeadPtr())
         {
             // original bug: these three use the sector grid's 120 for the 16x16 repeat sectors
-            sprintf(gString, "Vehicle overlap list %d,%d not empty\n", i % 120, i / 120);
+            sprintf(gString, "Vehicle overlap list %d,%d not empty\n", i % NUM_SECTORS_X, i / NUM_SECTORS_X);
             sector.GetOverlapVehiclePtrList().Flush();
         }
         if (sector.GetOverlapPedPtrList().GetHeadPtr())
         {
-            sprintf(gString, "Ped overlap list %d,%d not empty\n", i % 120, i / 120);
+            sprintf(gString, "Ped overlap list %d,%d not empty\n", i % NUM_SECTORS_X, i / NUM_SECTORS_X);
             sector.GetOverlapPedPtrList().Flush();
         }
         if (sector.GetOverlapObjectPtrList().GetHeadPtr())
         {
-            sprintf(gString, "Object overlap list %d,%d not empty\n", i % 120, i / 120);
+            sprintf(gString, "Object overlap list %d,%d not empty\n", i % NUM_SECTORS_X, i / NUM_SECTORS_X);
             sector.GetOverlapObjectPtrList().Flush();
         }
     }
@@ -267,7 +267,7 @@ void CWorld::ClearForRestart()
     CObject::DeleteAllMissionObjects();
     CPopulation::ConvertAllObjectsToDummyObjects();
 
-    for (int32 i = 0; i < 256; i++)
+    for (int32 i = 0; i < NUM_REPEAT_SECTORS_X * NUM_REPEAT_SECTORS_Y; i++)
     {
         CRepeatSector &sector = ms_aRepeatSectors[i];
 
@@ -1566,8 +1566,8 @@ void CWorld::CastShadow(float xmin, float ymin, float xmax, float ymax)
 {
     int32 nLeft = MAX((int32)CMaths::Floor(xmin / 50.0f + 60.0f), 0);
     int32 nBottom = MAX((int32)CMaths::Floor(ymin / 50.0f + 60.0f), 0);
-    int32 nRight = MIN((int32)CMaths::Floor(xmax / 50.0f + 60.0f), 120);
-    int32 nTop = MIN((int32)CMaths::Floor(ymax / 50.0f + 60.0f), 120);
+    int32 nRight = MIN((int32)CMaths::Floor(xmax / 50.0f + 60.0f), NUM_SECTORS_X);
+    int32 nTop = MIN((int32)CMaths::Floor(ymax / 50.0f + 60.0f), NUM_SECTORS_Y);
 
     AdvanceCurrentScanCode();
 
@@ -1764,7 +1764,7 @@ void CWorld::Process()
 
         bNoMoreCollisionTorque = true;
 
-        for (int32 i = 0; i < 4; i++)
+        for (int32 i = 0; i < WORLD_NUM_COLLISION_PASSES; i++)
         {
             pNode = ms_listMovingEntityPtrs.GetHeadPtr();
             while (pNode)
@@ -1975,7 +1975,7 @@ void CWorld::ProcessPedsAfterPreRender()
 // For when the scan code wraps (AdvanceCurrentScanCode), so that an old stamp can't pass for the new code
 void CWorld::ClearScanCodes()
 {
-    for (int32 i = 0; i < 14400; i++)
+    for (int32 i = 0; i < NUM_SECTORS_X * NUM_SECTORS_Y; i++)
     {
         CSector &sector = ms_aSectors[i];
 
@@ -1994,7 +1994,7 @@ void CWorld::ClearScanCodes()
         }
     }
 
-    for (int32 i = 0; i < 256; i++)
+    for (int32 i = 0; i < NUM_REPEAT_SECTORS_X * NUM_REPEAT_SECTORS_Y; i++)
     {
         CRepeatSector &rsector = ms_aRepeatSectors[i];
 
@@ -2720,13 +2720,13 @@ float CWorld::FindGroundZForCoord(float x, float y)
 
     TestCoors.x = x;
     TestCoors.y = y;
-    TestCoors.z = 1000.0f;
+    TestCoors.z = WORLD_LINE_TEST_TOP_Z;
 
-    ReturnValue = ProcessVerticalLine(TestCoors, -1000.0f, TestColPoint, TestEntity, true, false, false, false, true,
-                                      false, NULL);
+    ReturnValue = ProcessVerticalLine(TestCoors, WORLD_LINE_TEST_BOTTOM_Z, TestColPoint, TestEntity, true, false, false,
+                                      false, true, false, NULL);
 
     if (ReturnValue == false)
-        return 20.0f;
+        return WORLD_DEFAULT_GROUND_Z;
 
     return TestColPoint.GetPosition().z;
 }
@@ -2742,8 +2742,8 @@ float CWorld::FindGroundZFor3DCoord(float x, float y, float z, bool *pBool, CEnt
     TestCoors.y = y;
     TestCoors.z = z;
 
-    ReturnValue = ProcessVerticalLine(TestCoors, -1000.0f, TestColPoint, TestEntity, true, false, false, false, false,
-                                      false, NULL);
+    ReturnValue = ProcessVerticalLine(TestCoors, WORLD_LINE_TEST_BOTTOM_Z, TestColPoint, TestEntity, true, false, false,
+                                      false, false, false, NULL);
 
     if (ReturnValue == false)
     {
@@ -2775,8 +2775,8 @@ float CWorld::FindRoofZFor3DCoord(float x, float y, float z, bool *pBool)
     TestCoors.y = y;
     TestCoors.z = z;
 
-    ReturnValue =
-        ProcessVerticalLine(TestCoors, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false, NULL);
+    ReturnValue = ProcessVerticalLine(TestCoors, WORLD_LINE_TEST_TOP_Z, TestColPoint, TestEntity, true, false, false,
+                                      false, true, false, NULL);
 
     if (ReturnValue == false)
     {
@@ -2785,7 +2785,7 @@ float CWorld::FindRoofZFor3DCoord(float x, float y, float z, bool *pBool)
                    TestCoors.y, TestCoors.z);
         else
             *pBool = false;
-        return 20.0f;
+        return WORLD_DEFAULT_GROUND_Z;
     }
     else
     {
@@ -2805,13 +2805,13 @@ float CWorld::FindLowestZForCoord(float x, float y)
 
     TestCoors.x = x;
     TestCoors.y = y;
-    TestCoors.z = -1000.0f;
+    TestCoors.z = WORLD_LINE_TEST_BOTTOM_Z;
 
-    ReturnValue =
-        ProcessVerticalLine(TestCoors, 1000.0f, TestColPoint, TestEntity, true, false, false, false, true, false, NULL);
+    ReturnValue = ProcessVerticalLine(TestCoors, WORLD_LINE_TEST_TOP_Z, TestColPoint, TestEntity, true, false, false,
+                                      false, true, false, NULL);
 
     if (ReturnValue == false)
-        return 20.0f;
+        return WORLD_DEFAULT_GROUND_Z;
 
     return TestColPoint.GetPosition().z;
 }
@@ -3012,7 +3012,7 @@ void CWorld::RemoveFallenPeds()
         if (pPed)
         {
             // Fell through the world: random peds go, the others are put back
-            if (pPed->GetPosition().z < -100.0f)
+            if (pPed->GetPosition().z < WORLD_FALLEN_Z)
             {
                 if (pPed->GetCharCreatedBy() == RANDOM_CHAR && !pPed->IsPlayer())
                 {
@@ -3024,7 +3024,7 @@ void CWorld::RemoveFallenPeds()
                                                                                false, false, false, false);
                     if (NearestNode.IsEmpty())
                     {
-                        pPed->GetMatrix().tz = -95.0f;
+                        pPed->GetMatrix().tz = WORLD_FALLEN_PED_RESET_Z;
                         pPed->SetMoveSpeed(0.0f, 0.0f, 0.0f);
                     }
                     else
@@ -3053,7 +3053,7 @@ void CWorld::RemoveFallenCars()
         if (pVehicle)
         {
             // Fell through the world: the cars that matter are put back, random and parked ones go
-            if (pVehicle->GetPosition().z < -100.0f)
+            if (pVehicle->GetPosition().z < WORLD_FALLEN_Z)
             {
                 if ((pVehicle->GetVehicleCreatedBy() == MISSION_VEHICLE &&
                      !pVehicle->m_nPhysicalFlags.bRenderScorched) ||
@@ -3203,9 +3203,9 @@ void CWorld::UseDetonator(CEntity *pUser)
 
         if (pVeh)
         {
-            if (pVeh->BombOnBoard == 3 /* remote */ && pVeh->pBombOwner == pUser)
+            if (pVeh->BombOnBoard == CARBOMB_REMOTE && pVeh->pBombOwner == pUser)
             {
-                pVeh->BombOnBoard = 0;
+                pVeh->BombOnBoard = CARBOMB_NONE;
                 pVeh->DelayedExplosion = 500;
                 // the owner where Android has pUser: the same entity, and the original reads it back from the car
                 pVeh->pDelayedExplosionInflictor = pVeh->pBombOwner;
@@ -3456,7 +3456,7 @@ void CWorld::RemoveStaticObjects()
     CPtrNode *pNode;
     CPtrNode *pNextNode;
 
-    for (int32 i = 0; i < 14400; i++)
+    for (int32 i = 0; i < NUM_SECTORS_X * NUM_SECTORS_Y; i++)
     {
         CSector &sector = ms_aSectors[i];
 
@@ -3482,7 +3482,7 @@ void CWorld::RemoveStaticObjects()
         sector.GetOverlapDummyPtrList().Flush();
     }
 
-    for (int32 i = 0; i < 256; i++)
+    for (int32 i = 0; i < NUM_REPEAT_SECTORS_X * NUM_REPEAT_SECTORS_Y; i++)
     {
         CRepeatSector &rsector = ms_aRepeatSectors[i];
 
@@ -3502,9 +3502,9 @@ void CWorld::RemoveStaticObjects()
 // loops do (those are inlined here, `go=1 early=43 weighted=53 inlT=74`), as 563950's late-folded reader does.
 void CWorld::TestForBuildingsOnTopOfEachOther()
 {
-    for (int32 y = 0; y < 120; y++)
+    for (int32 y = 0; y < NUM_SECTORS_Y; y++)
     {
-        for (int32 x = 0; x < 120; x++)
+        for (int32 x = 0; x < NUM_SECTORS_X; x++)
         {
             CSector &sector = GetSector(x, y);
             TestForBuildingsOnTopOfEachOther(sector.GetOverlapBuildingPtrList());
@@ -3561,16 +3561,16 @@ void CWorld::TestForBuildingsOnTopOfEachOther(CPtrList &list)
 // A debug check: nothing reads the counts
 void CWorld::TestForUnusedModels()
 {
-    int32 modelCounts[20000];
+    int32 modelCounts[NUM_MODEL_INFOS];
 
-    for (int32 i = 0; i < 20000; i++)
+    for (int32 i = 0; i < NUM_MODEL_INFOS; i++)
         modelCounts[i] = 0;
 
     AdvanceCurrentScanCode();
 
-    for (int32 y = 0; y < 120; y++)
+    for (int32 y = 0; y < NUM_SECTORS_Y; y++)
     {
-        for (int32 x = 0; x < 120; x++)
+        for (int32 x = 0; x < NUM_SECTORS_X; x++)
         {
             CSector &sector = GetSector(x, y);
             TestForUnusedModels(sector.GetOverlapBuildingPtrList(), modelCounts);
@@ -4069,7 +4069,7 @@ bool CWorld::CameraToIgnoreThisObject(CEntity *pObject)
     {
         uint8 flagCollide = ((CObject *)pObject)->m_pObjectInfo->m_CamAvoidThis;
 
-        bool bPedMode = gCurCamColVars < 10;  // CAM_COL_VARS_FOLLOW_CAR_NEAR_RANGE, Camera.h's enum
+        bool bPedMode = gCurCamColVars < CAM_COL_VARS_FOLLOW_CAR_NEAR_RANGE;  // Camera.h's enum
 
         switch (flagCollide)
         {

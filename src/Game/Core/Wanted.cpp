@@ -25,13 +25,13 @@
 #include "ModelIds.h"
 
 eWantedLevel CWanted::MaximumWantedLevel = WANTED_LEVEL6;
-int32 CWanted::nMaximumWantedLevel = 9200;
+int32 CWanted::nMaximumWantedLevel = WANTED_POINTS_MAX;
 bool CWanted::bUseNewsHeliInAdditionToPolice;
 
 void CWanted::InitialiseStaticVariables()
 {
     MaximumWantedLevel = WANTED_LEVEL6;
-    nMaximumWantedLevel = 9200;
+    nMaximumWantedLevel = WANTED_POINTS_MAX;
     bUseNewsHeliInAdditionToPolice = false;
 }
 
@@ -171,7 +171,7 @@ void CWanted::UpdateWantedLevel()
         m_nWantedLevel = nMaximumWantedLevel;
     }
 
-    if (m_nWantedLevel >= 4600)
+    if (m_nWantedLevel >= WANTED_POINTS_LEVEL6)
     {
         CStats::IncrementStat(WANTED_STARS_ATTAINED, WANTED_LEVEL6 - OldWantedLevel);
         m_WantedLevel = WANTED_LEVEL6;
@@ -179,7 +179,7 @@ void CWanted::UpdateWantedLevel()
         m_nMaxCopsInPursuit = 10;
         m_nChanceOnRoadBlock = 30;
     }
-    else if (m_nWantedLevel >= 2400)
+    else if (m_nWantedLevel >= WANTED_POINTS_LEVEL5)
     {
         CStats::IncrementStat(WANTED_STARS_ATTAINED, WANTED_LEVEL5 - OldWantedLevel);
         m_WantedLevel = WANTED_LEVEL5;
@@ -187,7 +187,7 @@ void CWanted::UpdateWantedLevel()
         m_nMaxCopsInPursuit = 8;
         m_nChanceOnRoadBlock = 24;
     }
-    else if (m_nWantedLevel >= 1200)
+    else if (m_nWantedLevel >= WANTED_POINTS_LEVEL4)
     {
         CStats::IncrementStat(WANTED_STARS_ATTAINED, WANTED_LEVEL4 - OldWantedLevel);
         m_WantedLevel = WANTED_LEVEL4;
@@ -195,7 +195,7 @@ void CWanted::UpdateWantedLevel()
         m_nMaxCopsInPursuit = 6;
         m_nChanceOnRoadBlock = 18;
     }
-    else if (m_nWantedLevel >= 550)
+    else if (m_nWantedLevel >= WANTED_POINTS_LEVEL3)
     {
         CStats::IncrementStat(WANTED_STARS_ATTAINED, WANTED_LEVEL3 - OldWantedLevel);
         m_WantedLevel = WANTED_LEVEL3;
@@ -203,7 +203,7 @@ void CWanted::UpdateWantedLevel()
         m_nMaxCopsInPursuit = 4;
         m_nChanceOnRoadBlock = 12;
     }
-    else if (m_nWantedLevel >= 180)
+    else if (m_nWantedLevel >= WANTED_POINTS_LEVEL2)
     {
         CStats::IncrementStat(WANTED_STARS_ATTAINED, WANTED_LEVEL2 - OldWantedLevel);
         m_WantedLevel = WANTED_LEVEL2;
@@ -211,7 +211,7 @@ void CWanted::UpdateWantedLevel()
         m_nMaxCopsInPursuit = 3;
         m_nChanceOnRoadBlock = 0;
     }
-    else if (m_nWantedLevel >= 50)
+    else if (m_nWantedLevel >= WANTED_POINTS_LEVEL1)
     {
         CStats::IncrementStat(WANTED_STARS_ATTAINED, WANTED_LEVEL1 - OldWantedLevel);
         m_WantedLevel = WANTED_LEVEL1;
@@ -248,27 +248,27 @@ void CWanted::SetMaximumWantedLevel(Int32 NewMaxLev)
     {
     case WANTED_LEVEL1:
         MaximumWantedLevel = WANTED_LEVEL1;
-        nMaximumWantedLevel = 115;
+        nMaximumWantedLevel = WANTED_POINTS_MAX_LEVEL1;
         break;
     case WANTED_LEVEL2:
         MaximumWantedLevel = WANTED_LEVEL2;
-        nMaximumWantedLevel = 365;
+        nMaximumWantedLevel = WANTED_POINTS_MAX_LEVEL2;
         break;
     case WANTED_LEVEL3:
         MaximumWantedLevel = WANTED_LEVEL3;
-        nMaximumWantedLevel = 875;
+        nMaximumWantedLevel = WANTED_POINTS_MAX_LEVEL3;
         break;
     case WANTED_LEVEL4:
         MaximumWantedLevel = WANTED_LEVEL4;
-        nMaximumWantedLevel = 1800;
+        nMaximumWantedLevel = WANTED_POINTS_MAX_LEVEL4;
         break;
     case WANTED_LEVEL5:
         MaximumWantedLevel = WANTED_LEVEL5;
-        nMaximumWantedLevel = 3500;
+        nMaximumWantedLevel = WANTED_POINTS_MAX_LEVEL5;
         break;
     case WANTED_LEVEL6:
         MaximumWantedLevel = WANTED_LEVEL6;
-        nMaximumWantedLevel = 6900;
+        nMaximumWantedLevel = WANTED_POINTS_MAX_LEVEL6;
         break;
     case WANTED_CLEAN:
         MaximumWantedLevel = WANTED_CLEAN;
@@ -770,22 +770,22 @@ void CWanted::SetWantedLevel(Int32 NewLev)
     switch (NewLev)
     {
     case WANTED_LEVEL1:
-        m_nWantedLevel = 70;
+        m_nWantedLevel = WANTED_POINTS_LEVEL1 + WANTED_POINTS_SET_MARGIN;
         break;
     case WANTED_LEVEL2:
-        m_nWantedLevel = 200;
+        m_nWantedLevel = WANTED_POINTS_LEVEL2 + WANTED_POINTS_SET_MARGIN;
         break;
     case WANTED_LEVEL3:
-        m_nWantedLevel = 570;
+        m_nWantedLevel = WANTED_POINTS_LEVEL3 + WANTED_POINTS_SET_MARGIN;
         break;
     case WANTED_LEVEL4:
-        m_nWantedLevel = 1220;
+        m_nWantedLevel = WANTED_POINTS_LEVEL4 + WANTED_POINTS_SET_MARGIN;
         break;
     case WANTED_LEVEL5:
-        m_nWantedLevel = 2420;
+        m_nWantedLevel = WANTED_POINTS_LEVEL5 + WANTED_POINTS_SET_MARGIN;
         break;
     case WANTED_LEVEL6:
-        m_nWantedLevel = 4620;
+        m_nWantedLevel = WANTED_POINTS_LEVEL6 + WANTED_POINTS_SET_MARGIN;
         break;
     case WANTED_CLEAN:
         m_nWantedLevel = 0;

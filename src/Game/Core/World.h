@@ -28,6 +28,20 @@
 #define NUM_LOD_SECTORS_Y 30  // real name unknown
 #define NUM_REPEAT_SECTORS_X 16  // real name unknown
 #define NUM_REPEAT_SECTORS_Y 16  // real name unknown
+// the map's half width: the sector grid covers -3000 to 3000 on both axes (CEntity::Add and Remove clip to it)
+#define WORLD_HALF_SIZE 3000.0f  // real name unknown
+// CWorld::Process: the extra collision passes for the moving entities not yet in a safe position, before the ones
+// still stuck are marked so
+#define WORLD_NUM_COLLISION_PASSES 4  // real name unknown
+// FindGroundZForCoord, FindGroundZFor3DCoord, FindRoofZFor3DCoord and FindLowestZForCoord: the vertical line tests'
+// top and bottom, and the height they give when the line hits nothing
+#define WORLD_LINE_TEST_TOP_Z 1000.0f  // real name unknown
+#define WORLD_LINE_TEST_BOTTOM_Z (-1000.0f)  // real name unknown
+#define WORLD_DEFAULT_GROUND_Z 20.0f  // real name unknown
+// RemoveFallenPeds and RemoveFallenCars: below this an entity has fallen through the world; a ped with no path node to
+// go back to is put back at the second height
+#define WORLD_FALLEN_Z (-100.0f)  // real name unknown
+#define WORLD_FALLEN_PED_RESET_Z (-95.0f)  // real name unknown
 
 class CBox;
 class CColLine;

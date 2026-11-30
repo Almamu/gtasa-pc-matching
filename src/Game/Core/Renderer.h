@@ -11,6 +11,13 @@ class CPhysical;
 class CPtrList;
 struct EntityInfo;
 
+// the render lists' sizes (ms_aVisibleEntityPtrs, ms_aVisibleLodPtrs, ms_aVisibleSuperLodPtrs and
+// ms_aInVisibleEntityPtrs, the off-screen entities whose pre-render effects still run)
+#define MAX_VISIBLE_ENTITY_PTRS 1000  // real name unknown
+#define MAX_VISIBLE_LOD_PTRS 1000  // real name unknown
+#define MAX_VISIBLE_SUPERLOD_PTRS 50  // real name unknown
+#define MAX_INVISIBLE_ENTITY_PTRS 150  // real name unknown
+
 class CRenderer
 {
 public:
@@ -29,10 +36,10 @@ protected:
     static int32 ms_nNoOfVisibleLods;
     static int32 ms_nNoOfVisibleSuperLods;
     static int32 ms_nNoOfInVisibleEntities;
-    static CEntity *ms_aVisibleEntityPtrs[1000];
-    static CEntity *ms_aVisibleLodPtrs[1000];
-    static CEntity *ms_aVisibleSuperLodPtrs[50];
-    static CEntity *ms_aInVisibleEntityPtrs[150];
+    static CEntity *ms_aVisibleEntityPtrs[MAX_VISIBLE_ENTITY_PTRS];
+    static CEntity *ms_aVisibleLodPtrs[MAX_VISIBLE_LOD_PTRS];
+    static CEntity *ms_aVisibleSuperLodPtrs[MAX_VISIBLE_SUPERLOD_PTRS];
+    static CEntity *ms_aInVisibleEntityPtrs[MAX_INVISIBLE_ENTITY_PTRS];
     static bool m_loadingPriority;
 protected:
     static bool ms_bInTheSky;
