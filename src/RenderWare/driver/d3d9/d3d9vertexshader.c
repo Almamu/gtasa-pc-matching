@@ -32,6 +32,15 @@ struct _rpD3D9VertexShaderCacheEntry
     _rpD3D9VertexShaderDispatchDescriptor dispatch;
 };
 
+/* The vertex shader version the driver writes its shaders for (D3D9UseVersion, 0 for none): vs_1_1, vs_2_0, and vs_2_x
+   when the card has vs_3_0 or vs_2_0 with dynamic flow control */
+#define D3D9VSVERSION_1_1 10 /* real name unknown */
+#define D3D9VSVERSION_2_0 20 /* real name unknown */
+#define D3D9VSVERSION_2_X 25 /* real name unknown */
+
+/* The most vertex shader constants the driver uses, whatever the caps' MaxVertexShaderConst */
+#define D3D9VSMAXCONSTANTS 256 /* real name unknown */
+
 /* The file's common, a global with no value, which the linker lays out after every file's .bss (c9b0c0) */
 RwV4d _rxD3D9VertexShaderConstants[128];
 
@@ -382,15 +391,15 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
     /* The version */
     switch (D3D9UseVersion)
     {
-        case 0x0a:
+        case D3D9VSVERSION_1_1:
             pText = TextArray + rwsprintf(TextArray, "vs_1_1\n");
             break;
 
-        case 0x14:
+        case D3D9VSVERSION_2_0:
             pText = TextArray + rwsprintf(TextArray, "vs_2_0\n");
             break;
 
-        case 0x19:
+        case D3D9VSVERSION_2_X:
             pText = TextArray + rwsprintf(TextArray, "vs_2_x\n");
             break;
 
@@ -531,7 +540,7 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
         {
             if (numWeights == 1)
             {
-                if (D3D9UseVersion == 0x0a)
+                if (D3D9UseVersion == D3D9VSVERSION_1_1)
                 {
                     pText += rwsprintf(pText, "mov a0.x, v2.x\n");
                 }
@@ -550,7 +559,7 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
             else if (useNormals)
             {
                 /* Blend the bone matrices first, then transform both */
-                if (D3D9UseVersion >= 0x14)
+                if (D3D9UseVersion >= D3D9VSVERSION_2_0)
                 {
                     pText += rwsprintf(pText, "mova a0.%s, v2\n", maskelements[numWeights - 1]);
 
@@ -604,7 +613,7 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
             else
             {
                 /* Transform by each bone and blend the results */
-                if (D3D9UseVersion >= 0x14)
+                if (D3D9UseVersion >= D3D9VSVERSION_2_0)
                 {
                     pText += rwsprintf(pText, "mova a0.%s, v2\n", maskelements[numWeights - 1]);
 
@@ -1207,22 +1216,22 @@ _rpD3D9VertexShaderCacheOpen(void)
 
     if (vertexShaderVersion >= 0x300)
     {
-        D3D9UseVersion = 25;
+        D3D9UseVersion = D3D9VSVERSION_2_X;
     }
     else if (vertexShaderVersion >= 0x200)
     {
         if (_RwD3D9DeviceCaps.VS20Caps.DynamicFlowControlDepth > 0)
         {
-            D3D9UseVersion = 25;
+            D3D9UseVersion = D3D9VSVERSION_2_X;
         }
         else
         {
-            D3D9UseVersion = 20;
+            D3D9UseVersion = D3D9VSVERSION_2_0;
         }
     }
     else if (vertexShaderVersion >= 0x100)
     {
-        D3D9UseVersion = 10;
+        D3D9UseVersion = D3D9VSVERSION_1_1;
 
         _RwD3D9DeviceCaps.DeclTypes &= ~(D3DDTCAPS_UBYTE4N | D3DDTCAPS_SHORT2N | D3DDTCAPS_SHORT4N |
                                           D3DDTCAPS_USHORT2N | D3DDTCAPS_USHORT4N);
@@ -1232,13 +1241,13 @@ _rpD3D9VertexShaderCacheOpen(void)
         D3D9UseVersion = 0;
     }
 
-    /* How many constants the vertex shaders can use, at most 256 */
+    /* How many constants the vertex shaders can use, at most D3D9VSMAXCONSTANTS */
     if (D3D9UseVersion)
     {
         _rwD3D9VertexShaderMaxConstants = _RwD3D9DeviceCaps.MaxVertexShaderConst;
-        if (_rwD3D9VertexShaderMaxConstants >= 256)
+        if (_rwD3D9VertexShaderMaxConstants >= D3D9VSMAXCONSTANTS)
         {
-            _rwD3D9VertexShaderMaxConstants = 256;
+            _rwD3D9VertexShaderMaxConstants = D3D9VSMAXCONSTANTS;
         }
     }
 }

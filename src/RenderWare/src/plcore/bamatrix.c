@@ -14,6 +14,13 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/plcore/
 
 #define RWMATRIXGLOBAL(var) (RWPLUGINOFFSET(rwMatrixGlobals, RwEngineInstance, matrixModule.globalsOffset)->var)
 
+/* the engine's starting RwMatrixTolerance: normal, orthogonal and identity alike */
+#define rwMATRIXDEFAULTTOLERANCE 0.01f  /* real name unknown */
+
+/* RwMatrixQueryRotate: at or below this sine (and a cosine not above 0) the rotation is a half turn, whose axis comes
+   from the matrix's diagonal */
+#define rwMATRIXQUERYROTATEMINSINE ((RwReal)0.01)  /* real name unknown */
+
 /* Set to 0: the original's .bss has it after _rwMatrixOpen's matrixFreeList (c979bc), which VC6 gives only to a static
    with an initialiser (symptom 2026-11-19-2241) */
 static RwModuleInfo matrixModule = {0, 0};
@@ -214,9 +221,9 @@ void *_rwMatrixOpen(void *instance, RwInt32 offset, RwInt32 size)
 
     RWMATRIXGLOBAL(matrixOptimizations) = rwMATRIXOPTIMIZE_IDENTITY;
 
-    tolerance.Normal = 0.01f;
-    tolerance.Orthogonal = 0.01f;
-    tolerance.Identity = 0.01f;
+    tolerance.Normal = rwMATRIXDEFAULTTOLERANCE;
+    tolerance.Orthogonal = rwMATRIXDEFAULTTOLERANCE;
+    tolerance.Identity = rwMATRIXDEFAULTTOLERANCE;
 
     RWMATRIXGLOBAL(multMatrix) = MatrixMultiply;
     RWMATRIXGLOBAL(tolerance) = tolerance;
@@ -547,7 +554,7 @@ static const RwMatrix *MatrixQueryRotate(const RwMatrix *matrix, RwV3d *unitAxis
     *angle = nRadians / (rwPI / ((RwReal)180));
 
     /* PC tests the sine first, where Android tests the cosine first */
-    if ((nTwoSinTheta <= ((RwReal)0.01)) && (nTwoCosTheta <= ((RwReal)0)))
+    if ((nTwoSinTheta <= rwMATRIXQUERYROTATEMINSINE) && (nTwoCosTheta <= ((RwReal)0)))
     {
         MatrixQueryRotateDegenerateUnitAxis(matrix, unitAxis);
     }

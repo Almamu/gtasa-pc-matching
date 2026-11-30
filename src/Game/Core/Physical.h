@@ -14,6 +14,17 @@ class CPtrNodeDoubleLink;
 class CRealTimeShadow;
 class CRepeatSector;
 
+// gravity: the speed it takes off an entity each 50 fps step (and, times the mass, its force on hanging physics and
+// the soft collisions' push). Real name unknown: Android and libGTASA have the literal
+#define PHYSICAL_GRAVITY 0.008f  // real name unknown
+// the frames an object or a bike has to stay still before it goes static (m_nNoOfStaticFrames' cap)
+#define PHYSICAL_MAX_STATIC_FRAMES 10  // real name unknown
+// the entities an entity that uses collision records remembers hitting (m_aCollisionRecordPtrs)
+#define PHYSICAL_MAX_COLLISION_RECORDS 6  // real name unknown
+// the longest time step ApplySpringCollision, ApplySpringCollisionAlt, ApplySpringDampening and
+// ApplySpringDampeningOld work with
+#define PHYSICAL_SPRING_MAX_TIMESTEP 3.0f  // real name unknown
+
 // 0x138 bytes: the offsets are CPhysical::CPhysical's, which writes every member up to m_pRealTimeShadow at 0x134
 // Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
 // inline bodies (cl 13 writes them out in definition order; the virtuals keep the vtable's order)
@@ -78,7 +89,7 @@ public:
     uint8 m_nNoOfStaticFrames;  // 0xb8
     uint8 m_nNoOfCollisionRecords;  // 0xb9
     UInt8 m_LastMaterialToHaveBeenStandingOn;  // 0xba
-    CEntity *m_aCollisionRecordPtrs[6];  // 0xbc
+    CEntity *m_aCollisionRecordPtrs[PHYSICAL_MAX_COLLISION_RECORDS];  // 0xbc
     float m_fTrueDistanceTravelled;  // 0xd4
     float m_fDamageImpulseMagnitude;  // 0xd8
     CEntity *m_pDamageEntity;  // 0xdc

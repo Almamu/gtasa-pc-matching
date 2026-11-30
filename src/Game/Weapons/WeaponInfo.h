@@ -145,6 +145,9 @@ typedef struct
 #define WEAPONINFO_LONG_RELOAD 0x8000
 #define WEAPONINFO_SLOWSDOWN 0x10000
 #define WEAPONINFO_RANDSPEED 0x20000
+// a gun whose use-gun task, told to stop, plays its anim on from the loop's end, where the others blend it out
+// (CTaskSimpleUseGun::ProcessPed). Real name unknown: Android has the literal
+#define WEAPONINFO_PLAYS_ANIM_OUT 0x40000  // real name unknown
 #define WEAPONINFO_EXPANDS 0x80000
 
 // GetWeaponReloadTime's times, in milliseconds: a reloading weapon's (the twin pistols' twice as long), and for the

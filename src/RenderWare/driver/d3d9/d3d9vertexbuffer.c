@@ -11,6 +11,12 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/dev/rwsdk/driver/d3d9/d3d9
 #define MAX_DYNAMIC_VERTEX_BUFFER_MANAGER 4
 #define DYNAMIC_VERTEX_BUFFER_MANAGER_SIZE (256 * 1024)
 
+/* The manager's free lists' block sizes, in entries */
+#define STRIDE_FREE_LIST_BLOCK_SIZE 16 /* real name unknown */
+#define FREE_VB_FREE_LIST_BLOCK_SIZE 100 /* real name unknown */
+#define CREATED_VB_FREE_LIST_BLOCK_SIZE 100 /* real name unknown */
+#define DYNAMIC_VERTEX_BUFFER_FREE_LIST_BLOCK_SIZE 42 /* real name unknown */
+
 /* A free part of a vertex buffer */
 typedef struct _rwD3D9FreeVBEntry _rwD3D9FreeVBEntry;
 
@@ -663,14 +669,14 @@ _rwD3D9VertexBufferManagerOpen(void)
 {
     _rwD3D9VertexBufferManagerClose();
 
-    StrideFreeList = RwFreeListCreate(sizeof(_rwD3D9StrideEntry), 16, 4, rwMEMHINTDUR_GLOBAL | rwID_DRIVERMODULE);
+    StrideFreeList = RwFreeListCreate(sizeof(_rwD3D9StrideEntry), STRIDE_FREE_LIST_BLOCK_SIZE, 4, rwMEMHINTDUR_GLOBAL | rwID_DRIVERMODULE);
 
-    FreeVBFreeList = RwFreeListCreate(sizeof(_rwD3D9FreeVBEntry), 100, 4, rwMEMHINTDUR_GLOBAL | rwID_DRIVERMODULE);
+    FreeVBFreeList = RwFreeListCreate(sizeof(_rwD3D9FreeVBEntry), FREE_VB_FREE_LIST_BLOCK_SIZE, 4, rwMEMHINTDUR_GLOBAL | rwID_DRIVERMODULE);
 
-    CreatedVBFreeList = RwFreeListCreate(sizeof(_rwD3D9CreatedVBEntry), 100, 4,
+    CreatedVBFreeList = RwFreeListCreate(sizeof(_rwD3D9CreatedVBEntry), CREATED_VB_FREE_LIST_BLOCK_SIZE, 4,
                                          rwMEMHINTDUR_GLOBAL | rwID_DRIVERMODULE);
 
-    DynamicVertexBufferFreeList = RwFreeListCreate(sizeof(_rwD3D9DynamicVertexBuffer), 42, 4,
+    DynamicVertexBufferFreeList = RwFreeListCreate(sizeof(_rwD3D9DynamicVertexBuffer), DYNAMIC_VERTEX_BUFFER_FREE_LIST_BLOCK_SIZE, 4,
                                                    rwMEMHINTDUR_GLOBAL | rwID_DRIVERMODULE);
 
     D3D9DynamicVertexBufferManagerCreate();

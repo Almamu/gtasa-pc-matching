@@ -51,6 +51,16 @@ enum
     NUM_BIG_MESSAGE_ROWS,
 };
 
+// the previous briefs kept for the brief screen (CMessages's PreviousBriefs)
+#define MAX_NUM_PREVIOUS_BRIEFS 20  // real name unknown
+
+// the longest message CMessages builds (InsertNumberInString's and InsertStringInString's results, Display's string);
+// the Add functions test the text in a string twice as long
+#define MAX_MESSAGE_LENGTH 400  // real name unknown
+
+// the most lines CutString cuts a string into
+#define MAX_CUT_STRINGS 8  // real name unknown
+
 class CMessages
 {
 public:
@@ -64,7 +74,7 @@ public:
     };
     static CQueuedMessage BIGMessages[NUM_BIG_MESSAGE_ROWS][MAX_NUM_BIG_MESSAGES];
     static CQueuedMessage BriefMessages[MAX_NUM_BRIEF_MESSAGES];
-    static CPreviousMessage PreviousBriefs[20];
+    static CPreviousMessage PreviousBriefs[MAX_NUM_PREVIOUS_BRIEFS];
 
     static void Init();
     static UInt16 GetGxtStringLength(char *pGxtString);

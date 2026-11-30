@@ -149,6 +149,9 @@ inline void CMatrix::Translate(float tx, float ty, float tz)
     this->tz += tz;
 }
 
+// CCompressedMatrixNotAligned keeps its right and forward axes' components as signed bytes, scaled by this
+#define COMPRESSED_MATRIX_SCALE 127.0f  // real name unknown
+
 class CCompressedMatrixNotAligned
 {
 public:

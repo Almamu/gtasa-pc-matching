@@ -26,6 +26,10 @@ struct rpD3D9DynamicGeometryEntry
 
 #define WRLDPIPE_MEMHINT (rwMEMHINTDUR_EVENT | rwID_WORLDPIPEMODULE)
 
+/* the dynamic geometries' free list: entries per block, and their alignment */
+#define WRLDPIPE_DYNAMICGEOMETRYBLOCKSIZE 128  /* real name unknown */
+#define WRLDPIPE_DYNAMICGEOMETRYALIGNMENT 4  /* real name unknown */
+
 /* the restore callback that was set before this one, which D3D9WorldRestoreCallback calls first */
 static rwD3D9DeviceRestoreCallBack D3D9OldRestoreDeviceCallback;
 /* Set to NULL: the original's .bss has the two after D3D9OldRestoreDeviceCallback, in this order (c92520, c92524),
@@ -51,7 +55,9 @@ _rpD3D9AddDynamicGeometry(RpGeometry *geometry)
 
     if (D3D9DynamicGeometryFreeList == NULL)
     {
-        D3D9DynamicGeometryFreeList = RwFreeListCreate(sizeof(rpD3D9DynamicGeometryEntry), 128, 4, WRLDPIPE_MEMHINT);
+        D3D9DynamicGeometryFreeList =
+            RwFreeListCreate(sizeof(rpD3D9DynamicGeometryEntry), WRLDPIPE_DYNAMICGEOMETRYBLOCKSIZE,
+                             WRLDPIPE_DYNAMICGEOMETRYALIGNMENT, WRLDPIPE_MEMHINT);
     }
 
     entry = (rpD3D9DynamicGeometryEntry *)RwFreeListAlloc(D3D9DynamicGeometryFreeList, WRLDPIPE_MEMHINT);

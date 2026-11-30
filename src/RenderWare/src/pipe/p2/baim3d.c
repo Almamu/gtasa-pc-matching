@@ -10,14 +10,16 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/pipe/p2
 
 /* The SDK's own baim3d.obj (rwcore.lib) has the game's bytes for every function here, and the same members */
 
+/* the most vertices RwIm3DTransform takes (its indices are 16 bits: 65536 pass, and numElements then holds 0) */
+#define rwIM3DMAXVERTICES 65536  /* real name unknown */
+
 RwModuleInfo _rwIm3DModule;
 
 rwImmediGlobals *_rwIm3DGlobals = NULL;
 
 void *RwIm3DTransform(RwIm3DVertex *pVerts, RwUInt32 numVerts, RwMatrix *ltm, RwUInt32 flags)
 {
-    /* 65536 vertices pass, and numElements (16 bits) then holds 0 */
-    if (numVerts > 65536)
+    if (numVerts > rwIM3DMAXVERTICES)
     {
         RWERRORCORE((E_RX_TOOMANYVERTS));
     }

@@ -10,6 +10,9 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/bawor
 
 #include "baclump.h"
 
+/* rwCAMERANUMFRUSTUMPLANES */
+#include "../src/bacamera.h"
+
 /* Android's (babinwor.h, bapipew.h, native.h): not in the SDK's headers */
 #include "babinwor.h"
 #include "pipe/p2/bapipew.h"
@@ -20,6 +23,9 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/bawor
 #include "bamateri.h"
 
 /* RenderWare's (not in the DWARF) */
+/* a camera's list of world sectors in its frustum grows by this many when full */
+#define rpWORLDCAMERASECTORSGROWBY 50  /* real name unknown */
+
 #define RWWORLDOBJGLOBAL(var) (RWPLUGINOFFSET(rpWorldObjGlobals, RwEngineInstance, worldObjModule.globalsOffset)->var)
 #define WORLDCAMERAEXTFROMCAMERA(camera) ((RpWorldCameraExt *)(((RwUInt8 *)(camera)) + cameraExtOffset))
 #define WORLDATOMICEXTFROMATOMIC(atomic) ((RpWorldAtomicExt *)(((RwUInt8 *)(atomic)) + atomicExtOffset))
@@ -368,7 +374,7 @@ static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera)
             const RwV3d *const base = (const RwV3d *)&worldSector->boundingBox;
 
             outside = FALSE;
-            for (i = 0; i < 6; i++)
+            for (i = 0; i < rwCAMERANUMFRUSTUMPLANES; i++)
             {
                 RwV3d vCorner;
                 RwSplitBits sbSide;
@@ -389,7 +395,7 @@ static RpWorld *WorldSyncCamera(RpWorld *world, RwCamera *camera)
             {
                 if (position >= cameraExt->space)
                 {
-                    const RwInt32 nNum = 50;
+                    const RwInt32 nNum = rpWORLDCAMERASECTORSGROWBY;
 
                     if (!SectorsInFrustumAddSpace(cameraExt, nNum))
                     {

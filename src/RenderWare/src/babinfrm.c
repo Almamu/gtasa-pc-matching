@@ -6,6 +6,9 @@
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/babinfrm.c#1 $";
 
+/* how near orthonormal a streamed frame's matrix has to be to lose its identity flag */
+#define rwFRAMESTREAMORTHONORMALTOLERANCE ((RwReal)0.01)  /* real name unknown */
+
 /* rwFrameList and the functions' declarations come from rwcore.h. RwMemRealToFloat32, RwMemLittleEndian32,
  * RwMemNative32 and RwMemFloat32ToReal are empty macros on PC, so they leave nothing in the code. The SDK's
  * babinfrm.obj (rwcore.lib) has RwFrameListSetAutoUpdate (filed under p2define.cpp in config/functions.csv) and the
@@ -289,7 +292,7 @@ rwFrameList *_rwFrameListStreamRead(RwStream *stream, rwFrameList *frameList)
             mat->at = f.at;
             mat->pos = f.pos;
 
-            if (rwMatrixIsOrthonormalPositive(mat, (RwReal)0.01))
+            if (rwMatrixIsOrthonormalPositive(mat, rwFRAMESTREAMORTHONORMALTOLERANCE))
             {
                 rwMatrixSetFlags(mat, rwMatrixGetFlags(mat) & ~rwMATRIXINTERNALIDENTITY);
             }
