@@ -21,3 +21,11 @@
   (PlantSurfPropMgr.h, VU/: mint's).
 - The pipelines' vertex declarations, env matrices, the specular light's range and power, the car's 24.0f shininess,
   the texture factor's packing, CarFXRenderer's 4-byte pixels and the shade caps shift.
+
+## Follow-up in the same PR
+
+- PostEffects.cpp's grain test `TheCamera.GetPosition().z <= 900.0f` is weather.h's `WEATHER_NO_RAIN_HEIGHT` (#4568,
+  now on main).
+- Not switched, as each needs a new #include in a unit that has none of the header: CustomBuildingRenderer.cpp's
+  day/night minutes (Coronas.h's `DAYNIGHT_*`, #4582) and CustomRoadsignMgr.cpp's `* 254.0f`
+  (`ENVMAP_SHININESS_SCALE`).

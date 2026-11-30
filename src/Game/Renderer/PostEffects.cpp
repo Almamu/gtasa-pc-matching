@@ -756,7 +756,7 @@ void CPostEffects::Render()
             currentStrength--;
         currentStrength = currentStrength < 0 ? 0 : currentStrength;
         if (!CCullZones::CamNoRain() && !CCullZones::PlayerNoRain() && CWeather::UnderWaterness <= 0.0f &&
-            CGame::currArea == AREA_MAIN_MAP && TheCamera.GetPosition().z <= 900.0f)
+            CGame::currArea == AREA_MAIN_MAP && TheCamera.GetPosition().z <= WEATHER_NO_RAIN_HEIGHT)
             Grain(currentStrength / 4, true);
     }
 
