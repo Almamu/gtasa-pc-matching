@@ -86,16 +86,17 @@ Since then (phase 2): `Renderer/StencilShadows.cpp` (#4451) leaves out its d3d8.
 `GTA_PORT` with gcc or clang takes the address of its inline `AreStencilShadowsEnabled`, so the compiler emits the
 out-of-line copy that Shadows.cpp and specialfx.cpp call (cl's 70f9b0).
 
-Pad.cpp, ControllerConfig.cpp and Frontend_PC.cpp compile with no change: the port's `prerelease/dinput.h` gives
-`DIDEVCAPS` and a device interface (`GetCapabilities`, `GetDeviceState`) that the platform layer implements, and its
+Pad.cpp, ControllerConfig.cpp and Frontend_PC.cpp compile with no change: the port's `prerelease/dinput.h` declares
+the DirectInput 8 subset PC's input code calls, which the platform layer implements ([Input](#input)), and its
 `windows.h` declares the three user32 cursor calls the PC menu makes (`ClientToScreen`, `SetCursorPos`, `ShowCursor`).
 
 ### The platform layer (`port/linux/platform/`)
 
 | file | in place of | what it does |
 |---|---|---|
-| `osw_linux.cpp` | `win/osw.cpp` | `main` and WinMain's state machine as it is (splashes, movies, front end, game, restart), the `ps*` functions, video modes and psSelectDevice, MainWndProc's focus, keys and mouse, `gtaTranslateShiftKey`, InitUserDirectories, CGamma, DirectInput's mouse on the window layer's. No pads yet (`CapturePad`: phase 4). A crash prints the game state and a backtrace |
-| `window_sdl2.cpp`, `window_null.cpp` | the Win32 window, DirectDraw's modes | `platform.h`'s window layer: SDL2's window, events, keys (gtaTranslateKey's mapping), [video modes](#video-modes), cursor and relative mouse; or headless |
+| `osw_linux.cpp` | `win/osw.cpp` | `main` and WinMain's state machine as it is (splashes, movies, front end, game, restart), the `ps*` functions, video modes and psSelectDevice, MainWndProc's focus, keys and mouse, `gtaTranslateShiftKey`, InitUserDirectories, CGamma, and osw.cpp's DirectInput code as it is (the mouse, `diPadInit`, `CapturePad`: [Input](#input)). A crash prints the game state and a backtrace |
+| `window_sdl2.cpp`, `window_null.cpp` | the Win32 window, DirectDraw's modes, the input devices | `platform.h`'s window layer: SDL2's window, events, keys (gtaTranslateKey's mapping), [video modes](#video-modes), cursor and relative mouse, game controllers; or headless |
+| `dinput_port.cpp` | DirectInput 8 | the mouse and pad devices osw.cpp's code creates, on the window layer's ([Input](#input)) |
 | `paths.cpp` | the install folder, "My Documents" | the [data and user folders](#folders) |
 | `settings.cpp` | the registry | `settings.ini` in the user folder |
 | `cdstream_linux.cpp` | `IOP/cdstream/eecdstream_osw.cpp` | the CD stream on one pthread reader with `pread`, PC's queue and channels; `CdStreamSync` waits on a condition, so it can't miss a read's end as PC's semaphore can (the loading-screen stall under wine) |
@@ -288,6 +289,41 @@ python3 port/linux/tools/xvfb-check.py build/linux/gta_sa <the game's folder> --
   --env ALSOFT_CONF=/tmp/alsoft.conf --env ALSOFT_DRIVERS=wave --env GTASA_PORT_PLAY=1
 ```
 
+### Input
+
+PC's input code runs as it is: the keys come from the window's messages, and the mouse and pads from DirectInput 8,
+which `platform/dinput_port.cpp` implements on the window layer (#4461). So the bindings, `gta_sa.set`, the mouse's
+sensitivity and inversion, the pad's axes and its default buttons, and the menu's "Redefine controls" are PC's.
+
+- **Keys:** SDL's key events go to `RsKeyboardEventHandler` as MainWndProc's `WM_KEYDOWN`/`WM_KEYUP` send them,
+  translated as `gtaTranslateKey` translates Windows' virtual keys (the shift keys through `gtaTranslateShiftKey`).
+  SDL's text input is off: the game reads keys, never `WM_CHAR`, and an input method mustn't take them.
+- **Mouse:** osw.cpp's `DInput_InitMouseDevice`, `DInput8_GetMouseState` and `DIReleaseMouse` are kept in
+  `osw_linux.cpp` as they are; `CPad::UpdateMouse` reads `DIMOUSESTATE2`'s movement, wheel (120 a notch) and five
+  buttons from SDL's relative motion. The cooperative level is PC's: leaving the menu for the game in a full-screen
+  mode makes the mouse exclusive (`CMenuManager`'s `DInput_InitMouseDevice(true)`), which the port turns into SDL's
+  relative mode while the device is acquired (no cursor, kept in the window, so the camera turns without end, on
+  Wayland through its pointer-constraints); opening the menu makes it non-exclusive again, and the cursor is free.
+  The system cursor is hidden over the window, as `WM_SETCURSOR` hides it (the menu draws its own). In a full-screen
+  window the menu's mouse position is mapped from the window to the mode's size, through the rectangle the renderer
+  scales the game to (`WM_MOUSEMOVE`'s position is the mode's on PC), and `SetCursorPos` back.
+- **Pads:** osw.cpp's `diPadInit`, `initPads`, `diPadEnum`, `diPadSetRanges` and `CapturePad` are kept as they are:
+  DirectInput's enumeration gives SDL's pads (two at most, as PC takes), with their ranges (-2000 to 2000), POV,
+  `DIPROP_VIDPID` and capabilities, `InitDefaultControlConfigJoyPad` binds the defaults, and `CapturePad` feeds
+  `m_NewJoyState` and the sticks each frame. A pad SDL knows as a **game controller** is given as the pad PC's defaults
+  and menus are written for, a PlayStation 2 pad on a USB adapter (`UpdateJoyInConfigMenus_ButtonDown` names its
+  buttons): button 1 the east face button (circle), 2 south (cross), 3 west (square), 4 north (triangle), 5 and 6 the
+  left and right triggers (L2, R2, held past 0.3), 7 and 8 the shoulders (L1, R1), 9 back (select), 10 and 11 the
+  stick clicks (L3, R3), 12 start, 13-16 the d-pad's up, right, down and left; the left stick is X and Y, the right
+  stick Z and Rz, the pair `CapturePad` takes for the right stick (an Xbox pad through Windows' own DirectInput has its
+  right stick on Rx and Ry, which PC's code ignores). Any other joystick is given as SDL has it: axes in order, its
+  buttons, its first hat as the POV. Pads are found once at start, as on PC (`diPadInit` in WinMain): one plugged in
+  later is seen at the next start.
+- **Testing without devices:** `$GTASA_PORT_TEST_PAD=<file or FIFO>` attaches an SDL virtual game controller (SDL's
+  button and axis order) and enumerates only virtual pads; lines read from the file each frame drive it:
+  `axis <n> <-32768..32767>`, `button <n> <0|1>`. Tests run the game in a `bwrap` sandbox with its own `/dev` (no
+  `/dev/input`, no hidraw) and no udev database, so a test never sees or opens a real device.
+
 ### Folders
 
 `platform/paths.cpp` (phase 6):
@@ -346,9 +382,10 @@ How a unit gets through:
   (`DIJOYSTATE2`, `DSCAPS`, `WAVEFORMATEX`, `CRITICAL_SECTION`, `IStream`). They also declare one **Win32 subset**: the
   kernel calls generic units make (timers, the clock, plain files, threads, semaphores, critical sections, `lstr*`), and
   the three cursor calls. `platform/win32.cpp` implements the kernel ones on POSIX.
-- The one exception is DirectSound: `prerelease/dsound.h` declares the DirectSound 8 interfaces PC's audio device units
-  call, and `audio/dsound_openal.cpp` implements them on OpenAL, so those units compile as they are
-  ([Audio](#audio-portlinuxaudio)).
+- The exceptions are DirectSound and DirectInput: `prerelease/dsound.h` declares the DirectSound 8 interfaces PC's
+  audio device units call, and `audio/dsound_openal.cpp` implements them on OpenAL, so those units compile as they are
+  ([Audio](#audio-portlinuxaudio)); `prerelease/dinput.h` declares the DirectInput 8 subset osw.cpp's input code calls,
+  and `platform/dinput_port.cpp` implements it on SDL2 ([Input](#input)).
 - Any other Win32 or DirectX call stays undeclared on purpose. A unit that makes one is a platform unit.
 - Defines: `PLATFORM_LINUX` for the OS's code, and #4421's `GTA_PORT` for the portable, architecture-dependent forms
   (pointer-wide ids, the pools' slot checks), so an x86-64 build later needs no other switch.
@@ -657,7 +694,7 @@ The compat layer, the stand-in headers, the Win32 subset, the CMake build, and t
 - EAX becomes EFX, or a documented loss.
 - User tracks get a Vorbis/WAV (optional MP3) decoder and an XDG music folder.
 
-### Phase 4: input (1 week, with phase 1)
+### Phase 4: input (done, #4461: see [Input](#input))
 
 - SDL2 keyboard and mouse into PC's `CPad` (osw.cpp's DirectInput mouse and keyboard reads).
 - SDL joysticks into `DIJOYSTATE2`-shaped state for `CControllerConfigManager`, so PC's bindings and menu work as they

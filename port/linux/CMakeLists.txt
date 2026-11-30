@@ -245,7 +245,8 @@ endif()
 # the ones that read the game's headers get its flags (the precompiled header's text, /J)
 set(PLATFORM_GAME_SOURCES platform/osw_linux.cpp platform/cdstream_linux.cpp platform/aliases.cpp ${WINDOW_SOURCE}
     ${RENDER_SOURCE} stubs/usertracks_null.cpp)
-set(PLATFORM_SOURCES platform/win32.cpp platform/crt.c platform/paths.cpp platform/settings.cpp ${MOVIE_SOURCE}
+set(PLATFORM_SOURCES platform/win32.cpp platform/crt.c platform/paths.cpp platform/settings.cpp platform/dinput_port.cpp
+    ${MOVIE_SOURCE}
     ${PLATFORM_GAME_SOURCES})
 if(OPENAL_FOUND)
   list(APPEND PLATFORM_SOURCES ${AUDIO_SOURCES})

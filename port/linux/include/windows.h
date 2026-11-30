@@ -56,6 +56,8 @@ typedef HINSTANCE HMODULE;
 #define FALSE 0
 #endif
 #define MAX_PATH 260
+#define LOWORD(l) ((WORD)((DWORD_PTR)(l) & 0xffff))
+#define HIWORD(l) ((WORD)(((DWORD_PTR)(l) >> 16) & 0xffff))
 #define S_OK ((HRESULT)0)
 #define S_FALSE ((HRESULT)1)
 #define SUCCEEDED(hr) ((HRESULT)(hr) >= 0)
