@@ -18,6 +18,19 @@ enum FxQuality_e
     FX_QUALITY_VERY_HIGH,
 };
 
+// Fx_c's distances from the camera: no effect is made beyond FX_CULL_DIST, or beyond FX_FAR_CULL_DIST for sparks and
+// bullet impacts (sparks at half the rate beyond FX_SPARKS_HALF_RATE_DIST). A wheel's effects are made every fourth
+// frame beyond FX_WHEEL_FAR_DIST and every other one beyond FX_WHEEL_NEAR_DIST (or for another vehicle than the
+// player's). Real names unknown: Android has the literals
+#define FX_CULL_DIST 25.0f  // real name unknown
+#define FX_FAR_CULL_DIST 150.0f  // real name unknown
+#define FX_SPARKS_HALF_RATE_DIST 15.0f  // real name unknown
+#define FX_WHEEL_FAR_DIST 20.0f  // real name unknown
+#define FX_WHEEL_NEAR_DIST 8.0f  // real name unknown
+// AddBlood's pools of blood: how long (in ms, plus up to 4095) a small and a big one stay. Real names unknown
+#define FX_BLOOD_POOL_SMALL_TIME 2000  // real name unknown
+#define FX_BLOOD_POOL_BIG_TIME 8000  // real name unknown
+
 class FxEntitySystem_c : public ListItem_c
 {
 public:
