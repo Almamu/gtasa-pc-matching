@@ -42,6 +42,21 @@ struct RwBmpHeader
 #define BMPCOREHEADERSIZE 12 /* an OS/2 BITMAPCOREHEADER: 16-bit fields, 3-byte palette entries */
 #define BMPMAGIC 0x4d42      /* "BM", read as a little-endian word */
 
+/* the read's buffer for the info header and the palette: the largest palette, 256 entries of 4 bytes */
+#define BMPCLUTBUFFERSIZE 1024 /* real name unknown */
+/* what RtBMPImageRead reads after the marker's 4 bytes: the rest of the file header and the info header's size */
+#define BMPHEADERREADSIZE 14 /* real name unknown */
+
+/* the info header's compression (Windows' BI_RGB, BI_RLE8 and BI_RLE4) */
+#define BMPCOMPRESSNONE 0 /* real name unknown */
+#define BMPCOMPRESSRLE8 1 /* real name unknown */
+#define BMPCOMPRESSRLE4 2 /* real name unknown */
+
+/* an RLE8 escape's second byte: the end of a line, the end of the image, a move (above that, a literal run) */
+#define BMPRLEENDOFLINE 0 /* real name unknown */
+#define BMPRLEENDOFBITMAP 1 /* real name unknown */
+#define BMPRLEDELTA 2 /* real name unknown */
+
 static RwBool BMPImageSetSpan(RwImage *image, RwInt32 y, RwUInt8 *cpSpan, RwInt32 depth, RwBool bRGB);
 static RwInt32 BMPWriteRow(RwStream *stream, RwImage *image, RwInt32 y, RwInt32 depth, RwUInt8 *buffer);
 
@@ -62,7 +77,7 @@ RwImage *RtBMPImageRead(const RwChar *imageName)
         RwUInt32 marker;
         RwImage *image;
         RwBmpHeader bhHeader;
-        RwUInt8 caClutBuffer[1024];
+        RwUInt8 caClutBuffer[BMPCLUTBUFFERSIZE];
         RwInt32 position;
         RwInt32 stride;
         RwUInt8 *scanLineBuf;
@@ -84,7 +99,7 @@ RwImage *RtBMPImageRead(const RwChar *imageName)
             return NULL;
         }
 
-        if (RwStreamRead(stream, &caClutBuffer[2], 14) != 14)
+        if (RwStreamRead(stream, &caClutBuffer[2], BMPHEADERREADSIZE) != BMPHEADERREADSIZE)
         {
             RwStreamClose(stream, NULL);
             return NULL;
@@ -92,7 +107,7 @@ RwImage *RtBMPImageRead(const RwChar *imageName)
 
         bhHeader.nOffset = *(RwInt32 *)&caClutBuffer[8];
         bhHeader.nHeadSize = *(RwInt32 *)&caClutBuffer[12];
-        position = sizeof(marker) + 14;
+        position = sizeof(marker) + BMPHEADERREADSIZE;
 
         size = bhHeader.nHeadSize - 4;
         if (RwStreamRead(stream, caClutBuffer, size) != size)
@@ -119,7 +134,7 @@ RwImage *RtBMPImageRead(const RwChar *imageName)
             bhHeader.nCompress = *(RwInt32 *)&caClutBuffer[12];
             bhHeader.nColsUsed = *(RwInt32 *)&caClutBuffer[28];
 
-            if (bhHeader.nCompress == 2)
+            if (bhHeader.nCompress == BMPCOMPRESSRLE4)
             {
                 RWERROR((E_RW_INVIMAGEFORMAT));
                 RwStreamClose(stream, NULL);
@@ -230,7 +245,7 @@ RwImage *RtBMPImageRead(const RwChar *imageName)
             return NULL;
         }
 
-        if (bhHeader.nCompress == 0 || bhHeader.nBitsPixel == 24 || bhHeader.nBitsPixel == 32)
+        if (bhHeader.nCompress == BMPCOMPRESSNONE || bhHeader.nBitsPixel == 24 || bhHeader.nBitsPixel == 32)
         {
             for (y = 0; y < bhHeader.height; y++)
             {
@@ -245,7 +260,7 @@ RwImage *RtBMPImageRead(const RwChar *imageName)
                 BMPImageSetSpan(image, bhHeader.height - 1 - y, scanLineBuf, bhHeader.nBitsPixel, FALSE);
             }
         }
-        else if (bhHeader.nCompress == 1)
+        else if (bhHeader.nCompress == BMPCOMPRESSRLE8)
         {
             for (y = 0; y < bhHeader.height; y++)
             {
@@ -270,7 +285,7 @@ RwImage *RtBMPImageRead(const RwChar *imageName)
                         memset(&scanLineBuf[nX], caValues[1], caValues[0]);
                         nX += caValues[0];
                     }
-                    else if (caValues[1] > 2)
+                    else if (caValues[1] > BMPRLEDELTA)
                     {
                         size = caValues[1];
                         if (RwStreamRead(stream, &scanLineBuf[nX], size) != size)
@@ -296,11 +311,11 @@ RwImage *RtBMPImageRead(const RwChar *imageName)
                     }
                     else
                     {
-                        if (caValues[1] == 0)
+                        if (caValues[1] == BMPRLEENDOFLINE)
                         {
                             bEofLine = TRUE;
                         }
-                        else if (caValues[1] == 1)
+                        else if (caValues[1] == BMPRLEENDOFBITMAP)
                         {
                             bEofLine = TRUE;
                             y = bhHeader.height - 1;
@@ -548,7 +563,7 @@ static RwInt32 BMPWriteInfoHeader(RwStream *stream, RwImage *image, RwUInt32 dep
     RwStreamWriteInt16(stream, &planes, sizeof(planes));
     bitCount = depth;
     RwStreamWriteInt16(stream, &bitCount, sizeof(bitCount));
-    compression = 0;
+    compression = BMPCOMPRESSNONE;
     RwStreamWriteInt32(stream, (RwInt32 *)&compression, sizeof(compression));
     sizeImage = 0;
     RwStreamWriteInt32(stream, (RwInt32 *)&sizeImage, sizeof(sizeImage));

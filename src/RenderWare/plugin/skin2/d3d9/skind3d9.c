@@ -30,6 +30,12 @@ static const RwReal Zero = 0.0f;
 /* weights are compared by their bits: positive floats order as their bits do */
 #define WEIGHTBITS(_w) (*(const RwInt32 *)&(_w))
 
+/* 1.0f's bits (skind3d9generic.c's) */
+#define WEIGHTONEBITS 0x3f800000
+
+/* the shader's constant offsets before the first mesh sets them: none yet */
+#define rpSKIND3D9NOOFFSET 0xff /* real name unknown */
+
 /* Set to 0: the original's .bss has it after _rpD3D9SkinVertexShaderConstants (c978a0), as the SDK's skind3d9.obj
    does, which VC6 gives only to a definition with an initialiser; without one, it's a common
    (symptom 2026-11-19-2241) */
@@ -118,7 +124,7 @@ void _rpD3D9SkinVertexShaderMatrixUpdate(RwV4d *shaderConstantPtr, RpAtomic *ato
                 RwMatrixMultiply(&result, &temmatrix, &inverseWorld);
 
                 {
-                    RwReal *constant = (RwReal *)&shaderConstantPtr[i * 3];
+                    RwReal *constant = (RwReal *)&shaderConstantPtr[i * rpSKIND3D9CONSTANTSPERBONE];
 
                     *constant++ = result.right.x;
                     *constant++ = result.up.x;
@@ -146,7 +152,7 @@ void _rpD3D9SkinVertexShaderMatrixUpdate(RwV4d *shaderConstantPtr, RpAtomic *ato
                     RwMatrixMultiply(&result, &skinToBone[i], &matrixArray[i]);
 
                     {
-                        RwReal *constant = (RwReal *)&shaderConstantPtr[i * 3];
+                        RwReal *constant = (RwReal *)&shaderConstantPtr[i * rpSKIND3D9CONSTANTSPERBONE];
 
                         *constant++ = result.right.x;
                         *constant++ = result.up.x;
@@ -173,7 +179,7 @@ void _rpD3D9SkinVertexShaderMatrixUpdate(RwV4d *shaderConstantPtr, RpAtomic *ato
                     RwMatrixMultiply(&result, &temmatrix, &inverseWorld);
 
                     {
-                        RwReal *constant = (RwReal *)&shaderConstantPtr[i * 3];
+                        RwReal *constant = (RwReal *)&shaderConstantPtr[i * rpSKIND3D9CONSTANTSPERBONE];
 
                         *constant++ = result.right.x;
                         *constant++ = result.up.x;
@@ -523,8 +529,10 @@ _rwSkinD3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *p
             }                                                                                                          \
             i++;                                                                                                       \
                                                                                                                        \
-            RwD3D9SetVertexShaderConstant(lastOffsetBoneMatrices + ((_byBone) ? usedBoneList[start] : start) * 3,     \
-                                          &matrixCache[usedBoneList[start] * 3], (i - start) * 3);                     \
+            RwD3D9SetVertexShaderConstant(lastOffsetBoneMatrices +                                                     \
+                                              ((_byBone) ? usedBoneList[start] : start) * rpSKIND3D9CONSTANTSPERBONE,  \
+                                          &matrixCache[usedBoneList[start] * rpSKIND3D9CONSTANTSPERBONE],              \
+                                          (i - start) * rpSKIND3D9CONSTANTSPERBONE);                                   \
         }                                                                                                              \
         while (i < numUsedBones);                                                                                      \
     }                                                                                                                  \
@@ -556,9 +564,9 @@ _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShade
     RwUInt32 lastMaterialColor;
     RwReal lastAmbient = 1.0f;
     RwReal lastDiffuse = 1.0f;
-    RwUInt8 lastOffsetMaterialColor = 0xff;
-    RwUInt8 lastOffsetBoneMatrices = 0xff;
-    RwUInt8 lastOffsetFogRange = 0xff;
+    RwUInt8 lastOffsetMaterialColor = rpSKIND3D9NOOFFSET;
+    RwUInt8 lastOffsetBoneMatrices = rpSKIND3D9NOOFFSET;
+    RwUInt8 lastOffsetFogRange = rpSKIND3D9NOOFFSET;
 
     vertexShaderNode->beginCallback(atomic, rpATOMIC, &desc);
 
@@ -630,7 +638,8 @@ _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShade
         instancedData->vertexShader = vertexShaderNode->getMaterialShaderCallback(material, &desc, &dispatch);
 
         /* Too many constants for the bones: drop lights, then the fog, until they fit */
-        numConstants = _rpD3D9GetNumConstantsUsed(&desc) + skin->platformData.numShaderBones * 3;
+        numConstants =
+            _rpD3D9GetNumConstantsUsed(&desc) + skin->platformData.numShaderBones * rpSKIND3D9CONSTANTSPERBONE;
         if (numConstants > _rpSkinGlobals.platform.maxNumConstants)
         {
             do
@@ -656,7 +665,8 @@ _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShade
                     break;
                 }
 
-                numConstants = _rpD3D9GetNumConstantsUsed(&desc) + skin->platformData.numShaderBones * 3;
+                numConstants =
+                    _rpD3D9GetNumConstantsUsed(&desc) + skin->platformData.numShaderBones * rpSKIND3D9CONSTANTSPERBONE;
             }
             while (numConstants > _rpSkinGlobals.platform.maxNumConstants);
 
@@ -710,15 +720,17 @@ _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShade
                     const RwUInt8 *rle = &meshRLE[(startRLE + i) * 2];
                     RwUInt32 bone = rle[0];
                     RwUInt32 numBones = rle[1];
-                    const RwV4d *matrix = &matrixCache[bone * 3];
+                    const RwV4d *matrix = &matrixCache[bone * rpSKIND3D9CONSTANTSPERBONE];
 
                     do
                     {
                         RwD3D9SetVertexShaderConstant(
-                            lastOffsetBoneMatrices + skin->skinSplitData.matrixRemapIndices[bone] * 3, matrix, 3);
+                            lastOffsetBoneMatrices +
+                                skin->skinSplitData.matrixRemapIndices[bone] * rpSKIND3D9CONSTANTSPERBONE,
+                            matrix, rpSKIND3D9CONSTANTSPERBONE);
 
                         bone++;
-                        matrix += 3;
+                        matrix += rpSKIND3D9CONSTANTSPERBONE;
                     }
                     while (--numBones);
                 }
@@ -738,7 +750,8 @@ _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShade
                 }
                 else
                 {
-                    RwD3D9SetVertexShaderConstant(lastOffsetBoneMatrices, matrixCache, hierarchy->numNodes * 3);
+                    RwD3D9SetVertexShaderConstant(lastOffsetBoneMatrices, matrixCache,
+                                                  hierarchy->numNodes * rpSKIND3D9CONSTANTSPERBONE);
                 }
             }
             else
@@ -869,7 +882,7 @@ RpGeometry *_rpSkinInitialize(RpGeometry *geometry)
         for (idx = 0; idx < geometry->numVertices; idx++)
         {
             /* a first weight below 1.0f: sort the four weights, largest first, with their indices */
-            if (WEIGHTBITS(matrixWeights->w0) < 0x3F800000)
+            if (WEIGHTBITS(matrixWeights->w0) < WEIGHTONEBITS)
             {
                 RwBool bCheck;
 

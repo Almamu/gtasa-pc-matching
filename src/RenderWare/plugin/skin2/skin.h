@@ -9,6 +9,11 @@
 /* The skin plugin's private types (Android's plugin/skin2/skin.h). Offsets are this binary's: skinSplitData is at 0x24,
    and _rpSkinGlobals (0x54 bytes, from the SDK's skind3d9.obj) is at c978a0 */
 
+/* a vertex's most weights: RwMatrixWeights' four (rpskin.h), and a matrix index's four bytes */
+#define rpSKINMAXWEIGHTS 4 /* real name unknown */
+/* the most bones a skin can use: a bone index is a byte (the used-bone list, the matrix cache) */
+#define rpSKINMAXBONES 256 /* real name unknown */
+
 enum SkinPipeline
 {
     rpNASKINPIPELINE = 0,
