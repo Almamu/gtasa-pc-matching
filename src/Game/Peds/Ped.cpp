@@ -4407,7 +4407,7 @@ void RemoveAnimsFromAnimationBlock(RpClump *pClump, const char *pAnimBlock)
     while (pAnim)
     {
         CAnimBlendHierarchy *pHier = pAnim->GetAnimHierarchy();
-        int32 index = pHier - CAnimManager::ms_aAnimations;
+        int32 index = (int32)(pHier - CAnimManager::ms_aAnimations);
         if (index >= pBlock->m_animIndex && index < pBlock->m_animIndex + pBlock->m_numAnims)
             pAnim->SetBlendDelta(-1000.0f);
         pAnim = RpAnimBlendGetNextAssociation(pAnim);

@@ -797,7 +797,7 @@ bool8 FxManager_c::LoadFxProject(char *filename)
     char txdFilename[128];
 
     strcpy(txdFilename, filename);
-    int32 len = strlen(txdFilename);
+    int32 len = (int32)strlen(txdFilename);
 
     txdFilename[len - 4] = 'P';
     txdFilename[len - 3] = 'C';

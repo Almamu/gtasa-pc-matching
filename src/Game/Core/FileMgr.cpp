@@ -67,7 +67,7 @@ int32 CFileMgr::LoadFile(const char *pFilename, uint8 *pBuffer, int32 bufferSize
     int32 numRead;
     do
     {
-        numRead = fread(&pBuffer[total], 1, 0x4000, fp);
+        numRead = (int32)fread(&pBuffer[total], 1, 0x4000, fp);
         if (numRead < 0)
             return -1;
         total += numRead;
@@ -95,12 +95,12 @@ s_native CFileMgr::OpenFileForAppending(const char *pFilename)
 
 int32 CFileMgr::Read(s_native id, char *pData, int32 size)
 {
-    return fread(pData, 1, size, (FILE *)id);
+    return (int32)fread(pData, 1, size, (FILE *)id);
 }
 
 int32 CFileMgr::Write(s_native id, char *pData, int32 size)
 {
-    return fwrite(pData, 1, size, (FILE *)id);
+    return (int32)fwrite(pData, 1, size, (FILE *)id);
 }
 
 bool CFileMgr::Seek(s_native id, int32 offset, int32 origin)

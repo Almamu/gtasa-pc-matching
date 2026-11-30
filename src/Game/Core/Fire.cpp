@@ -689,7 +689,7 @@ Int32 CFireManager::StartScriptFire(const CVector &Coors, CEntity *pEntity, floa
     else
         pNewFire->CreateFxSysForStrength((RwV3d *)&Coors, NULL);
 
-    FireIndex = pNewFire - m_Fires;
+    FireIndex = (Int32)(pNewFire - m_Fires);
     UniqueID = CTheScripts::GetNewUniqueScriptThingIndex(FireIndex, SCRIPT_THING_FIRE);
 
     return UniqueID;

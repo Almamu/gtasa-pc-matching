@@ -2029,12 +2029,12 @@ RwTexture *RwD3D9DDSTextureRead(const RwChar *name, const RwChar *maskname)
             nextPath = rwstrchr(path, ';');
             if (nextPath != NULL)
             {
-                pathLength = nextPath - path;
+                pathLength = (RwInt32)(nextPath - path);
                 nextPath++;
             }
             else
             {
-                pathLength = rwstrlen(path);
+                pathLength = (RwInt32)rwstrlen(path);
             }
 
             memcpy(fullPathName, path, pathLength);

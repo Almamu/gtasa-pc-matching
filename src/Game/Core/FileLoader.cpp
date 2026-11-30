@@ -112,7 +112,7 @@ void GetNameAndDamage(const char *pName, char *pObjName, bool &bIsDamageModel)
 {
     const char *pChar = pName;  // unused: libGTASA's DWARF (240, pName's value throughout)
     const char *pExtension;  // unused: libGTASA's DWARF declares it here, with no location
-    int32 len = strlen(pName);
+    int32 len = (int32)strlen(pName);
 
     if (pName[len - 4] == '_' && pName[len - 3] == 'd' && pName[len - 2] == 'a' && pName[len - 1] == 'm')
     {

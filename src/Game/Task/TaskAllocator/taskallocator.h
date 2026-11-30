@@ -34,7 +34,7 @@ public:
 class CTaskAllocator
 {
 public:
-    CTaskAllocator() {}
+    CTaskAllocator();
     virtual ~CTaskAllocator() {}
     static void *operator new(size_t nSize);
     static void operator delete(void *pVoid);
@@ -44,6 +44,10 @@ public:
     virtual void Abort() {}
     virtual int GetType() const = 0;
 };
+
+// FAKEMATCH (#4441): in the class in Android's header; defined here, after it, taskallocator.obj's copy comes after
+// ProcessGroup's (69bb60), as in the original's run. Only taskallocator.obj copies it, and it adds no symbol
+inline CTaskAllocator::CTaskAllocator() {}
 
 class CTaskAllocatorKillOnFoot : public CTaskAllocator
 {

@@ -396,7 +396,7 @@ void CPickups::DetonateMinesHitByGunShot(CVector *pStart, CVector *pEnd)
 
 void ModifyStringLabelForControlSetting(char *pTextLabel)
 {
-    Int32 Length = strlen(pTextLabel);
+    Int32 Length = (Int32)strlen(pTextLabel);
 
     if (Length > 2 && pTextLabel[Length - 2] == '_')
     {
@@ -977,7 +977,7 @@ void CPickup::Remove()
 {
     Int32 UniqueIndex, ActualIndex;
 
-    ActualIndex = this - CPickups::aPickUps;
+    ActualIndex = (Int32)(this - CPickups::aPickUps);
     UniqueIndex = CPickups::GetUniquePickupIndex(ActualIndex);
 
     CRadar::ClearBlipForEntity(BLIPTYPE_PICKUP, UniqueIndex);

@@ -104,10 +104,18 @@ psGlobalType PsGlobal;
 DWORD dwAvailVideoMemory;
 // real name unknown: named from its use in psInitialize (ddrawGetAvailableVidMem) (was unk_c8cf80)
 RwUInt32 dwTotalVideoMemory;
+#if defined(GTA_PORT)
+// MEMORYSTATUS's fields are SIZE_T, which a 64-bit build has 64 bits wide (#4471)
+SIZE_T dwAvailVirtualMemory;
+SIZE_T dwTotalVirtualMemory;
+SIZE_T dwAvailPhysMemory;
+SIZE_T dwTotalPhysMemory;
+#else
 DWORD dwAvailVirtualMemory;
 DWORD dwTotalVirtualMemory;
 DWORD dwAvailPhysMemory;
 DWORD dwTotalPhysMemory;
+#endif
 extern "C"
 {
 DWORD DXVersion;
@@ -239,7 +247,7 @@ LONG WriteRegistryString(const char *name, const char *value)
 
     if (key)
     {
-        LONG result = RegSetValueExA(key, name, 0, REG_SZ, (const BYTE *)value, strlen(value) + 1);
+        LONG result = RegSetValueExA(key, name, 0, REG_SZ, (const BYTE *)value, (DWORD)strlen(value) + 1);
 
         RegCloseKey(key);
 
@@ -875,7 +883,7 @@ static void Resolutions(HWND wnd)
                 rwsprintf(text, "%lu x %lu x %lu %s", vm.width, vm.height, vm.depth, "(FULLSCREEN)");
             }
 
-            RwInt32 index = SendMessageA(wnd, CB_ADDSTRING, 0, (LPARAM)text);
+            RwInt32 index = (RwInt32)SendMessageA(wnd, CB_ADDSTRING, 0, (LPARAM)text);
 
             SendMessageA(wnd, CB_SETITEMDATA, index, i);
         }
@@ -1019,11 +1027,11 @@ static void DialogCommandOk(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
 {
     HWND hWndDevice = GetDlgItem(hDlg, 1000);
     HWND hWndVM = GetDlgItem(hDlg, 1001);
-    RwInt32 selection = SendMessageA(hWndDevice, CB_GETCURSEL, 0, 0);
+    RwInt32 selection = (RwInt32)SendMessageA(hWndDevice, CB_GETCURSEL, 0, 0);
 
     if (selection != uiAdapter)
     {
-        uiAdapter = SendMessageA(hWndDevice, CB_GETITEMDATA, selection, 0);
+        uiAdapter = (RwInt32)SendMessageA(hWndDevice, CB_GETITEMDATA, selection, 0);
         RwEngineSetSubSystem(uiAdapter);
 
         hWndVM = GetDlgItem(hDlg, 1001);
@@ -1057,9 +1065,9 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
             if (HIWORD(wParam) == CBN_SELCHANGE)
             {
                 HWND hWndVM = GetDlgItem(hDlg, 1001);
-                RwInt32 selection = SendMessageA(hWndVM, CB_GETCURSEL, 0, 0);
+                RwInt32 selection = (RwInt32)SendMessageA(hWndVM, CB_GETCURSEL, 0, 0);
 
-                GcurSelVM = SendMessageA(hWndVM, CB_GETITEMDATA, selection, 0);
+                GcurSelVM = (RwInt32)SendMessageA(hWndVM, CB_GETITEMDATA, selection, 0);
             }
 
             return TRUE;
@@ -1068,9 +1076,9 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
             if (HIWORD(wParam) == BN_CLICKED)
             {
                 HWND hWndVM = GetDlgItem(hDlg, 1001);
-                RwInt32 selection = SendMessageA(hWndVM, CB_GETCURSEL, 0, 0);
+                RwInt32 selection = (RwInt32)SendMessageA(hWndVM, CB_GETCURSEL, 0, 0);
 
-                GcurSelVM = SendMessageA(hWndVM, CB_GETITEMDATA, selection, 0);
+                GcurSelVM = (RwInt32)SendMessageA(hWndVM, CB_GETITEMDATA, selection, 0);
                 EndDialog(hDlg, TRUE);
             }
 
@@ -1363,7 +1371,7 @@ RwBool noXRef_MultiMonitorRelated(RwInt32 subSystem, RwInt32 videoMode)
 static char **CommandLineToArgv(char *cmdLine, int *argCount)
 {
     int numArgs = 0;
-    int len = strlen(cmdLine);
+    int len = (int)strlen(cmdLine);
     int inString = FALSE;
     int inArg = FALSE;
     int i;
@@ -3039,7 +3047,7 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
     {
         RsKeyCodes ck;
 
-        if (gtaTranslateKey(&ck, lParam, wParam))
+        if (gtaTranslateKey(&ck, lParam, (UINT)wParam))
         {
             RsKeyboardEventHandler(rsKEYDOWN, &ck);
         }
@@ -3057,7 +3065,7 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
     {
         RsKeyCodes ck;
 
-        if (gtaTranslateKey(&ck, lParam, wParam))
+        if (gtaTranslateKey(&ck, lParam, (UINT)wParam))
         {
             RsKeyboardEventHandler(rsKEYUP, &ck);
         }
@@ -3657,5 +3665,5 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
     CMemoryMgr::Shutdown();
     SetErrorMode(0);
 
-    return message.wParam;
+    return (int)message.wParam;
 }

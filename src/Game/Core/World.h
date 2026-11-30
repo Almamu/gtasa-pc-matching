@@ -155,6 +155,10 @@ public:
     static CSector ms_aSectors[NUM_SECTORS_X * NUM_SECTORS_Y];
     static CRepeatSector ms_aRepeatSectors[NUM_REPEAT_SECTORS_X * NUM_REPEAT_SECTORS_Y];
     static uint16 ms_nCurrentScanCode;
+    // ahead of GetSector, where libGTASA's DWARF declares it after AdvanceCurrentScanCode (:60): streaming.cpp's copies
+    // run GetCurrentScanCode 407250, GetSector 407260, GetRepeatSector 4072a0, GetLodPtrList 4072c0,
+    // AdvanceCurrentScanCode 4072e0
+    static uint16 GetCurrentScanCode() { return ms_nCurrentScanCode; }
     static CSector &GetSector(int32 x, int32 y)
     {
         x = x > 0 ? x : 0;
@@ -169,6 +173,8 @@ public:
         y = y & (NUM_REPEAT_SECTORS_Y - 1);
         return ms_aRepeatSectors[x + y * NUM_REPEAT_SECTORS_X];
     }
+    // after GetRepeatSector, where libGTASA's DWARF declares it (:56)
+    static CPtrListSingleLink &GetLodPtrList(int32 x, int32 y) { return ms_aLodPtrLists[y * NUM_LOD_SECTORS_X + x]; }
     // in the class, where libGTASA's DWARF declares it (World.h:110); Entity.cpp emits PC's copy (5329f0)
     static CPtrListDoubleLink &GetMovingEntityPtrList() { return ms_listMovingEntityPtrs; }
     // in the class, where libGTASA's DWARF declares it (World.h:111); Object.cpp emits PC's copy (59f040)
@@ -184,7 +190,6 @@ public:
             ms_nCurrentScanCode = 1;
         }
     }
-    static uint16 GetCurrentScanCode() { return ms_nCurrentScanCode; }
     static void ClearScanCodes();
     static void CheckBlockListIntegrity();
     static void ClearForRestart();
@@ -257,7 +262,6 @@ public:
     static void HandleCollisionZoneChange(eLevelName OldZone, eLevelName NewZone);
     static void DoZoneTestForChaser(CPhysical *pPhysical);
     static CPtrListSingleLink ms_aLodPtrLists[NUM_LOD_SECTORS_X * NUM_LOD_SECTORS_Y];
-    static CPtrListSingleLink &GetLodPtrList(int32 x, int32 y) { return ms_aLodPtrLists[y * NUM_LOD_SECTORS_X + x]; }
 };
 
 // World.cpp (C linkage, unmangled in the original)

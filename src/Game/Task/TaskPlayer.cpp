@@ -801,7 +801,7 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPlayerPed *pPlayerPed)
             while (pAnim)
             {
                 CAnimBlendHierarchy *pHier = pAnim->GetAnimHierarchy();
-                int32 index = pHier - CAnimManager::ms_aAnimations;
+                int32 index = (int32)(pHier - CAnimManager::ms_aAnimations);
                 if (index >= pAnimBlock->m_animIndex && index < pAnimBlock->m_animIndex + pAnimBlock->m_numAnims)
                 {
                     bFoundAnim = true;
@@ -1410,7 +1410,7 @@ CTaskSimpleSwim::~CTaskSimpleSwim()
     if (m_bAnimsReferenced)
     {
         CAnimBlock *pAnimBlock = CAnimManager::GetAnimBlendAssoc(ANIM_SWIM_PED)->GetAnimBlock();
-        int32 blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
+        int32 blockIndex = (int32)(pAnimBlock - CAnimManager::ms_aAnimBlocks);
         CAnimManager::RemoveAnimBlockRef(blockIndex);
     }
     if (m_pClimbEnt)
@@ -1962,7 +1962,7 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed *pPed)
         CAnimBlock *pAnimBlock = CAnimManager::GetAnimBlendAssoc(ANIM_SWIM_PED)->GetAnimBlock();
         if (pAnimBlock == NULL)
             pAnimBlock = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(ANIM_SWIM_PED));
-        int32 blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
+        int32 blockIndex = (int32)(pAnimBlock - CAnimManager::ms_aAnimBlocks);
         if (pAnimBlock->m_loaded != true)
             CStreaming::RequestAnimations(blockIndex, STRFLAG_FORCE_LOAD);
         else
