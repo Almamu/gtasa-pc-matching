@@ -214,9 +214,9 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
     }
 
     if (pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_CANAIM))
-        pPlayerPed->SetShootingAccuracy(95);
+        pPlayerPed->SetShootingAccuracy(PLAYER_CANAIM_SHOOTING_ACCURACY);
     else
-        pPlayerPed->SetShootingAccuracy(100);
+        pPlayerPed->SetShootingAccuracy(PLAYER_SHOOTING_ACCURACY);
 
     if (pPad->WeaponJustDown(pPlayerPed) &&
         (pPlayerPed->GetWeaponLockOnTarget() ||
@@ -281,7 +281,8 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
                 pPlayerPed->m_pMouseLockOnRecruitPed)
                 pTargetPed = pPlayerPed->m_pMouseLockOnRecruitPed;
 
-            if (pTargetPed && pPad->GetTarget() && pPlayerPed->GetPlayerData()->m_moveBlendRatio < 1.9f &&
+            if (pTargetPed && pPad->GetTarget() &&
+                pPlayerPed->GetPlayerData()->m_moveBlendRatio < PLAYER_STEALTH_MAX_MOVE_BLEND &&
                 pPlayerPed->GetMoveState() != PEDMOVE_SPRINT &&
                 !pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack() && pWeaponInfo->GetStealthAnimGroup() &&
                 CAnimManager::GetAnimBlendAssoc(pWeaponInfo->GetStealthAnimGroup())->GetAnimBlock() &&
@@ -314,7 +315,8 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
             if (pPlayerPed->GetWeaponLockOnTarget() || pPad->GetTarget())
                 bTargeting = true;
             int8 nButtonPress = pPad->MeleeAttackJustDown(bTargeting);
-            if (nButtonPress && pStealthReadyAnim && pStealthReadyAnim->GetBlendAmount() > 0.5f && pTargetPed &&
+            if (nButtonPress && pStealthReadyAnim &&
+                pStealthReadyAnim->GetBlendAmount() > PLAYER_STEALTH_READY_MIN_BLEND && pTargetPed &&
                 pPlayerPed->GetPedIntelligence()->TestForStealthKill(pTargetPed, true))
                 nAttackCombo = MCOMMAND_STEALTH_KILL;
             else if (nButtonPress == 1)
@@ -367,7 +369,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
             }
             else if (!pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack())
                 pPlayerPed->GetPedIntelligence()->AddTaskSecondaryAttack(
-                    new CTaskSimpleFight(pPlayerPed->GetWeaponLockOnTarget(), nAttackCombo, 2000));
+                    new CTaskSimpleFight(pPlayerPed->GetWeaponLockOnTarget(), nAttackCombo, PLAYER_FIGHT_IDLE_PERIOD));
             else if (pPlayerPed->GetPedIntelligence()->GetTaskFighting())
                 ((CTaskSimpleFight *)pPlayerPed->GetPedIntelligence()->GetTaskSecondaryAttack())
                     ->ControlFight(pPlayerPed->GetWeaponLockOnTarget(), nAttackCombo);
@@ -486,7 +488,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
                 if (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_CAMERA &&
                     CTimer::GetTimeInMilliseconds() > pPlayerPed->GetWeapon()->m_nTimer)
                 {
-                    CVector offset(0.0f, 0.0f, 0.6f);
+                    CVector offset(0.0f, 0.0f, PLAYER_CAMERA_SHOT_HEIGHT);
                     offset = pPlayerPed->GetMatrix() * offset;
                     pPlayerPed->GetWeapon()->Fire(pPlayerPed, &offset, NULL, NULL, NULL, NULL);
                 }
@@ -553,8 +555,8 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
             }
             else
             {
-                if (((CMaths::Abs(pPad->AimWeaponLeftRight(pPlayerPed)) > 100.0f ||
-                      CMaths::Abs(pPad->AimWeaponUpDown(pPlayerPed)) > 100.0f) &&
+                if (((CMaths::Abs(pPad->AimWeaponLeftRight(pPlayerPed)) > PLAYER_LOCKON_BREAK_AIM_STICK ||
+                      CMaths::Abs(pPad->AimWeaponUpDown(pPlayerPed)) > PLAYER_LOCKON_BREAK_AIM_STICK) &&
                      !CGameLogic::IsCoopGameGoingOn()) ||
                     !pPlayerPed->GetWeaponLockOnTarget() || CCamera::m_bUseMouse3rdPerson == true ||
                     (pPlayerPed->GetWeaponLockOnTarget() && pPlayerPed->GetWeaponLockOnTarget()->GetIsTypePed() &&
@@ -660,7 +662,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
         {
             CVector vecTarget = pPlayerPed->GetMatrix().GetForward();
             vecTarget.z += CMaths::Sin(pPlayerPed->GetPlayerData()->m_fLookPitch);
-            vecTarget *= 5.0f;
+            vecTarget *= PLAYER_FREE_AIM_DIST;
             vecTarget += pPlayerPed->GetPosition();
             TheCamera.UpdateAimingCoors(vecTarget);
         }
@@ -688,7 +690,7 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
         if ((pPlayerPed->GetWeaponLockOnTarget() || pPlayerPed->GetPlayerData()->m_bFreeAiming) &&
             pPlayerPed->GetPedIntelligence()->GetTaskFighting())
         {
-            if (pPlayerPed->GetPlayerData()->m_vecFightMovement.y < -0.5f)
+            if (pPlayerPed->GetPlayerData()->m_vecFightMovement.y < -FIGHTER_RUNAWAY_STICK)
                 pPlayerPed->GetPedIntelligence()->GetTaskFighting()->ControlFight(NULL, MCOMMAND_END_RUNAWAY);
             else
                 pPlayerPed->GetPedIntelligence()->GetTaskFighting()->ControlFight(NULL, MCOMMAND_END_QUICK);
@@ -697,8 +699,10 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed *pPlayerPed)
         if (pPlayerPed->GetPedIntelligence()->GetTaskUseGun())
         {
             if (!pPad->GetWeapon(NULL) &&
-                (pPad->GetPedWalkUpDown() > 50.0f || pPad->GetPedWalkUpDown() < -50.0f ||
-                 pPad->GetPedWalkLeftRight() > 50.0f || pPad->GetPedWalkLeftRight() < -50.0f))
+                (pPad->GetPedWalkUpDown() > PLAYER_GUN_END_WALK_STICK ||
+                 pPad->GetPedWalkUpDown() < -PLAYER_GUN_END_WALK_STICK ||
+                 pPad->GetPedWalkLeftRight() > PLAYER_GUN_END_WALK_STICK ||
+                 pPad->GetPedWalkLeftRight() < -PLAYER_GUN_END_WALK_STICK))
                 pPlayerPed->GetPedIntelligence()->GetTaskUseGun()->ControlGun(
                     pPlayerPed, pPlayerPed->GetWeaponLockOnTarget(), GCOMMAND_END_NOW);
             else
@@ -741,8 +745,8 @@ LOOK_AT:
                 int32 boneTag = -1;
                 if (currTarget->GetIsTypePed())
                     boneTag = BONETAG_HEAD;
-                g_ikChainMan.LookAt("ProcPlyrWeapon", pPlayerPed, currTarget, 9999999, boneTag, NULL, false, 0.25f, 500,
-                                    3, false);
+                g_ikChainMan.LookAt("ProcPlyrWeapon", pPlayerPed, currTarget, PLAYER_WEAPON_LOOK_TIME, boneTag, NULL,
+                                    false, 0.25f, 500, 3, false);
             }
             // the original's goto, not Android's `m_lastLookAtEntity = currTarget; return;` (an r15c splice): libGTASA
             // has one store row, on a real line (895:21), which a single store gives; Android's two stores merge into
@@ -777,7 +781,7 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPlayerPed *pPlayerPed)
 
     // RV (#3296): libGTASA's aIdleAnims is a function-local static (DW_OP_addr, 933), but PC builds it on the stack,
     // and `static const` gives other bytes (sta, rvn, 2026-11-21)
-    const int32 aIdleAnims[4][2] = {{ANIM_PLAYER_IDLE1, ANIM_PLAYER_IDLES_PED},
+    const int32 aIdleAnims[PLAYER_NUM_IDLE_ANIMS][2] = {{ANIM_PLAYER_IDLE1, ANIM_PLAYER_IDLES_PED},
                               {ANIM_PLAYER_IDLE2, ANIM_PLAYER_IDLES_PED},
                               {ANIM_PLAYER_IDLE3, ANIM_PLAYER_IDLES_PED},
                               {ANIM_PLAYER_IDLE4, ANIM_PLAYER_IDLES_PED}};
@@ -787,7 +791,7 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPlayerPed *pPlayerPed)
     bool bFoundAnim;
     int32 howLongAgo = pPad->InputHowLongAgo();
 
-    if (howLongAgo > 10000)
+    if (howLongAgo > PLAYER_IDLES_INPUT_TIME)
     {
         CStreaming::RequestAnimations(m_nPlayerIdlesAnimBlock, STRFLAG_DONTDELETE);
         if (pAnimBlock->m_loaded)
@@ -808,12 +812,12 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPlayerPed *pPlayerPed)
             if (!bFoundAnim)
             {
                 if (!pPlayerPed->m_nPedFlags.bIsLooking && !pPlayerPed->m_nPedFlags.bIsRestoringLook &&
-                    howLongAgo - timeLastIdlePlayed > 20000)
+                    howLongAgo - timeLastIdlePlayed > PLAYER_IDLE_ANIM_INTERVAL)
                 {
                 int32 anim;
                 do
                 {
-                    anim = CGeneral::GetRandomNumberInRange(0, 4);
+                    anim = CGeneral::GetRandomNumberInRange(0, PLAYER_NUM_IDLE_ANIMS);
                 } while (lastIdlePlayed == anim);
                 pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->GetRwObject(),
                                                      (AssocGroupId)aIdleAnims[anim][1],
@@ -822,8 +826,9 @@ void CTaskSimplePlayerOnFoot::PlayIdleAnimations(CPlayerPed *pPlayerPed)
                 timeLastIdlePlayed = howLongAgo;
                 lastIdlePlayed = anim;
                 // PASSED_STRAP3, CONTEXT_GLOBAL_SINGING
-                if (CStats::GetStatValue(PASSED_STRAP3) != 0.0f && CTimer::GetTimeInMilliseconds() > 1200000)
-                    pPlayerPed->Say(CONTEXT_GLOBAL_SINGING, 0, 0.2f, false, false, false);
+                if (CStats::GetStatValue(PASSED_STRAP3) != 0.0f &&
+                    CTimer::GetTimeInMilliseconds() > PLAYER_SING_MIN_GAME_TIME)
+                    pPlayerPed->Say(CONTEXT_GLOBAL_SINGING, 0, PLAYER_SING_PROBABILITY, false, false, false);
                 }
             }
         }
@@ -882,7 +887,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
     fStickY = pPad->GetPedWalkUpDown();
     CVector2D vec2dStickVector(fStickX, fStickY);
     vec2dStickVector /= 128.0f;
-    float maxAccel = CTimer::GetTimeStep() * 0.07f;
+    float maxAccel = CTimer::GetTimeStep() * PLAYER_MOVE_BLEND_ACCEL;
     uint32 nBreakOutCommand = 0;
 
     if (CGameLogic::IsPlayerUse2PlayerControls(pPlayerPed))
@@ -969,7 +974,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
             // PC has no block test for the quick end
             if (pPad->GetSprint())
                 nBreakOutCommand = MCOMMAND_END_SPRINTAWAY;
-            else if (vec2dStickVector.y < -0.5f)
+            else if (vec2dStickVector.y < -FIGHTER_RUNAWAY_STICK)
                 nBreakOutCommand = MCOMMAND_END_RUNAWAY;
             else
                 nBreakOutCommand = MCOMMAND_END_QUICK;
@@ -1023,7 +1028,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlFighter(CPlayerPed *pPlayerPed)
             // gives the same rows and bytes); SPRINTAWAY is invented, from the lock-on block's sprint test
             if (pPad->GetSprint())
                 nBreakOutCommand = MCOMMAND_END_SPRINTAWAY;
-            if (moveBlendRatio > 0.5f)
+            if (moveBlendRatio > FIGHTER_RUNAWAY_STICK)
                 nBreakOutCommand = MCOMMAND_END_RUNAWAY;
             else
                 nBreakOutCommand = MCOMMAND_END_QUICK;
@@ -1165,7 +1170,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed *pPlayerPed)
         if (pPlayerPed->GetPedIntelligence()->GetTaskUseGun() &&
             !pPlayerPed->GetPedIntelligence()->GetTaskUseGun()->GetWeaponInfo()->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
         {
-            if (moveBlendRatio > 0.5f)
+            if (moveBlendRatio > PLAYER_DUCK_STAND_UP_STICK)
             {
                 pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, ANIM_STD_PED,
                                                      ANIM_STD_WEAPON_FWD, fStandUpBlendDelta);
@@ -1177,7 +1182,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed *pPlayerPed)
         }
         else
         {
-            if (pPad->GetSprint() && moveBlendRatio > 0.5f)
+            if (pPad->GetSprint() && moveBlendRatio > PLAYER_DUCK_STAND_UP_STICK)
             {
                 pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, pPlayerPed->m_motionAnimGroup,
                                                      ANIM_STD_RUN, fStandUpBlendDelta);
@@ -1186,7 +1191,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlDucked(CPlayerPed *pPlayerPed)
                 pPlayerPed->m_eMoveState = PEDMOVE_RUN;
                 pPlayerPed->m_eMoveStateAnim = PEDMOVE_RUN;
             }
-            else if (moveBlendRatio > 0.5f)
+            else if (moveBlendRatio > PLAYER_DUCK_STAND_UP_STICK)
             {
                 pAnim = CAnimManager::BlendAnimation((RpClump *)pPlayerPed->m_pRwObject, pPlayerPed->m_motionAnimGroup,
                                                      ANIM_STD_WALK, fStandUpBlendDelta);
@@ -1261,7 +1266,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPlayerPed *pPlayerPed, const b
     // attachment, so no arm can hold it. The alternative, vec2DStickVector at function level, gives the same bytes.
     {
         CVector2D vec2DStickVector(fStickX, fStickY);
-        moveBlendRatio = vec2DStickVector.Magnitude() / 60.0f;
+        moveBlendRatio = vec2DStickVector.Magnitude() / PLAYER_STICK_PER_MOVE_BLEND;
     }
     // PC keeps the stick when attached
     if (pPlayerPed->m_pAttachToEntity)
@@ -1278,7 +1283,7 @@ void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPlayerPed *pPlayerPed, const b
         if (CGameLogic::IsPlayerAllowedToGoInThisDirection(
                 pPlayerPed, CVector(-CMaths::Sin(fStickAngle), CMaths::Cos(fStickAngle), 0.0f), 0.0f))
         {
-            float maxAccel = 0.07f * CTimer::GetTimeStep();
+            float maxAccel = PLAYER_MOVE_BLEND_ACCEL * CTimer::GetTimeStep();
             if (moveBlendRatio - pPlayerPed->GetPlayerData()->m_moveBlendRatio > maxAccel)
                 pPlayerPed->GetPlayerData()->m_moveBlendRatio += maxAccel;
             else if (moveBlendRatio - pPlayerPed->GetPlayerData()->m_moveBlendRatio < -maxAccel)
@@ -1313,8 +1318,10 @@ void CTaskSimplePlayerOnFoot::PlayerControlZelda(CPlayerPed *pPlayerPed, const b
 
     pPlayerPed->SetRealMoveAnim();
     // The DWARF's names, both unused: leftovers of a skating move
-    CAnimBlendAssociation *pSkateLeft = RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->GetRwObject(), 11);
-    CAnimBlendAssociation *pSkateRight = RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->GetRwObject(), 12);
+    CAnimBlendAssociation *pSkateLeft =
+        RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->GetRwObject(), PLAYER_SKATE_LEFT_ANIM);
+    CAnimBlendAssociation *pSkateRight =
+        RpAnimBlendClumpGetAssociation((RpClump *)pPlayerPed->GetRwObject(), PLAYER_SKATE_RIGHT_ANIM);
 
     if (pPad->DuckJustDown() && CTaskSimpleDuck::CanPedDuck(pPlayerPed) && !bMoveOnly)
         pPlayerPed->GetPedIntelligence()->SetTaskDuckSecondary(0);
@@ -1628,7 +1635,7 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
             else if (vec2DStickVector.x < -PI)
                 vec2DStickVector.x += TWOPI;
 
-            vec2DStickVector.x = CMaths::Min(1.0f, CMaths::Max(-1.0f, vec2DStickVector.x * 10.0f));
+            vec2DStickVector.x = CMaths::Min(1.0f, CMaths::Max(-1.0f, vec2DStickVector.x * SWIM_MOUSE_STICK_SCALE));
 
             m_fRollAngle += SWIM_ROLL_RATE * vec2DStickVector.x * CTimer::GetTimeStep();
             m_fRollTorso += SWIM_TORSO_ROLL_RATE * vec2DStickVector.x * CTimer::GetTimeStep();
@@ -1636,7 +1643,7 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
             float fCameraDiveAngle = CMaths::ASin(vecCamFront.z);
             vec2DStickVector.y = fCameraDiveAngle - m_fDiveAngle;
 
-            vec2DStickVector.y = CMaths::Min(1.0f, CMaths::Max(-1.0f, vec2DStickVector.y * 10.0f));
+            vec2DStickVector.y = CMaths::Min(1.0f, CMaths::Max(-1.0f, vec2DStickVector.y * SWIM_MOUSE_STICK_SCALE));
 
             if (m_fDiveSurfaceSpeed == 0.0f || vec2DStickVector.y > 0.0f)
                 m_fDiveAngle += SWIM_PITCH_RATE * vec2DStickVector.y * CTimer::GetTimeStep();
@@ -1672,10 +1679,10 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
 
         m_fDiveAngle += CTimer::GetTimeStep() * SWIM_DIVE_GO_VERT;
 
-        m_fDiveAngle = MAX(-80.0f * PI / 180.0f, MIN(80.0f * PI / 180.0f, m_fDiveAngle));
+        m_fDiveAngle = MAX(-SWIM_MAX_DIVE_ANGLE * PI / 180.0f, MIN(SWIM_MAX_DIVE_ANGLE * PI / 180.0f, m_fDiveAngle));
 
         if (pPlayerPed->GetPlayerData()->m_fSprintEnergy <= 0.0f)
-            pPlayerPed->GetPlayerData()->m_fSprintEnergy = 0.1f;
+            pPlayerPed->GetPlayerData()->m_fSprintEnergy = SWIM_UWATER_MIN_SPRINT_ENERGY;
 
         pPlayerPed->ControlButtonSprint(SPRINT_UNDER_WATER);
         break;
@@ -1742,7 +1749,7 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
 
             moveBlendRatio = -vec2DStickVector.y;
 
-            float maxAccel = 0.07f * CTimer::GetTimeStep();
+            float maxAccel = PLAYER_MOVE_BLEND_ACCEL * CTimer::GetTimeStep();
             if (moveBlendRatio - pPlayerPed->GetPlayerData()->m_moveBlendRatio > maxAccel)
                 pPlayerPed->GetPlayerData()->m_moveBlendRatio += maxAccel;
             else
@@ -1754,7 +1761,7 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
             else if (vec2DStickVector.x < -PI)
                 vec2DStickVector.x += TWOPI;
 
-            vec2DStickVector.x = CMaths::Min(1.0f, CMaths::Max(-1.0f, vec2DStickVector.x * 10.0f));
+            vec2DStickVector.x = CMaths::Min(1.0f, CMaths::Max(-1.0f, vec2DStickVector.x * SWIM_MOUSE_STICK_SCALE));
         }
         else if (moveBlendRatio > 0.0f)
         {
@@ -1775,7 +1782,7 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
                     moveBlendRatio = 0.0f;
             }
 
-            float maxAccel = 0.07f * CTimer::GetTimeStep();
+            float maxAccel = PLAYER_MOVE_BLEND_ACCEL * CTimer::GetTimeStep();
             if (moveBlendRatio - pPlayerPed->GetPlayerData()->m_moveBlendRatio > maxAccel)
                 pPlayerPed->GetPlayerData()->m_moveBlendRatio += maxAccel;
             else
@@ -1785,7 +1792,8 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
         {
             if (pPlayerPed->GetPlayerData()->m_moveBlendRatio > 0.0f)
                 pPlayerPed->GetPlayerData()->m_moveBlendRatio =
-                    MAX(0.0f, pPlayerPed->GetPlayerData()->m_moveBlendRatio - 0.05f * CTimer::GetTimeStep());
+                    MAX(0.0f, pPlayerPed->GetPlayerData()->m_moveBlendRatio -
+                                  SWIM_MOVE_BLEND_FALL_OFF * CTimer::GetTimeStep());
         }
 
         m_fRollTorso += CTimer::GetTimeStep() * SURFACE_TORSO_ROLL_RATE * vec2DStickVector.x;
@@ -1806,7 +1814,7 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
 
         if (pPlayerPed->ControlButtonSprint(SPRINT_ON_WATER) >= 1.0f)
             m_nSwimState = SWIM_CRAWL;
-        else if (pPlayerPed->GetPlayerData()->m_moveBlendRatio > 0.5f)
+        else if (pPlayerPed->GetPlayerData()->m_moveBlendRatio > SWIM_BREAST_MIN_MOVE_BLEND)
             m_nSwimState = SWIM_BREAST;
         else
             m_nSwimState = SWIM_IDLE;
@@ -1820,14 +1828,14 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
     else
         fReturnRate = SWIM_ROLL_RETURN_RATE;
 
-    if (m_fRollAngle > 0.01f || m_fRollAngle < -0.01f)
+    if (m_fRollAngle > SWIM_MIN_RETURN_ANGLE || m_fRollAngle < -SWIM_MIN_RETURN_ANGLE)
         m_fRollAngle *= CMaths::Pow(fReturnRate, CTimer::GetTimeStep());
     else
         m_fRollAngle = 0.0f;
 
     if (m_nSwimState != SWIM_UNDERWATER && m_nSwimState != SWIM_CRAWL)
     {
-        if (m_fDiveAngle > 0.01f || m_fDiveAngle < -0.01f)
+        if (m_fDiveAngle > SWIM_MIN_RETURN_ANGLE || m_fDiveAngle < -SWIM_MIN_RETURN_ANGLE)
             m_fDiveAngle *= CMaths::Pow(fReturnRate, CTimer::GetTimeStep());
         else
             m_fDiveAngle = 0.0f;
@@ -1838,7 +1846,8 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
     else
         fReturnRate = SWIM_TRANSITION_RETURN_RATE;
 
-    if (m_fRollTorso > 0.01f || m_fRollTorso < -0.01f || m_fPitchTorso > 0.01f || m_fPitchTorso < -0.01f)
+    if (m_fRollTorso > SWIM_MIN_RETURN_ANGLE || m_fRollTorso < -SWIM_MIN_RETURN_ANGLE ||
+        m_fPitchTorso > SWIM_MIN_RETURN_ANGLE || m_fPitchTorso < -SWIM_MIN_RETURN_ANGLE)
     {
         fReturnRate = CMaths::Pow(fReturnRate, CTimer::GetTimeStep());
         m_fRollTorso *= fReturnRate;
@@ -1851,7 +1860,7 @@ void CTaskSimpleSwim::ProcessControlInput(CPlayerPed *pPlayerPed)
     }
 
     if (m_nSwimState == SWIM_BREAST)
-        pPlayerPed->HandleSprintEnergy(false, 0.5f);
+        pPlayerPed->HandleSprintEnergy(false, SWIM_BREAST_SPRINT_RECOVER_RATE);
     else if (m_nSwimState != SWIM_CRAWL)
         pPlayerPed->HandleSprintEnergy(false, 1.0f);
 }
@@ -1864,7 +1873,8 @@ void CTaskSimpleSwim::ProcessControlAI(CPed *pPed)
         CVector vecDirn = m_pTargetPed->GetPosition() - pPed->GetPosition();
         vecDirn.Normalise();
         if (fDistanceOffset == 0.0f)
-            fDistanceOffset = (CGeneral::GetRandomNumber() & 3) * 0.5f + 1.5f;
+            fDistanceOffset = (CGeneral::GetRandomNumber() & SWIM_FOLLOW_DIST_RANDOM_MASK) * SWIM_FOLLOW_DIST_STEP +
+                              SWIM_FOLLOW_DIST_MIN;
         m_vecTargetPos = m_pTargetPed->GetPosition() - fDistanceOffset * vecDirn;
     }
 
@@ -1885,24 +1895,27 @@ void CTaskSimpleSwim::ProcessControlAI(CPed *pPed)
                 bFollowingPlayer = true;
                 if (m_pTargetPed->GetPedIntelligence()->GetTaskSwim() &&
                     m_pTargetPed->GetPedIntelligence()->GetTaskSwim()->m_nSwimState == SWIM_CRAWL &&
-                    (m_vecTargetPos - pPed->GetPosition()).Magnitude2D() > 5.0f)
+                    (m_vecTargetPos - pPed->GetPosition()).Magnitude2D() > SWIM_FOLLOW_CRAWL_DIST)
                     m_nSwimState = SWIM_CRAWL;
             }
-            else if (m_fControlSpeed > 1.0f && (m_vecTargetPos - pPed->GetPosition()).Magnitude2D() > 2.0f)
+            else if (m_fControlSpeed > 1.0f &&
+                     (m_vecTargetPos - pPed->GetPosition()).Magnitude2D() > SWIM_AI_CRAWL_DIST)
                 m_nSwimState = SWIM_CRAWL;
         }
     }
 
     if (m_pTargetPed && m_pTargetPed->GetIsStanding() && !m_pTargetPed->m_nPhysicalFlags.bIsInWater)
     {
-        if (((CTimer::m_FrameCounter + pPed->RandomSeed + 124) & 127) == 0 &&
+        if (((CTimer::m_FrameCounter + pPed->RandomSeed + SWIM_CLIMB_TEST_FRAME_OFFSET) &
+             SWIM_CLIMB_TEST_FRAME_MASK) == 0 &&
             CTaskSimpleClimb::TestForClimb(pPed, m_vecEdge, m_fEdgeHeading, m_nEdgeSurfaceType, true))
             m_nSwimState = SWIM_JUMP;
     }
     else if (pPed->m_nPedFlags.bCanClimbOntoBoat && !m_pTargetPed->m_nPhysicalFlags.bIsInWater &&
-             (m_vecTargetPos - pPed->GetPosition()).Magnitude2D() < 1.0f)
+             (m_vecTargetPos - pPed->GetPosition()).Magnitude2D() < SWIM_CLIMB_ONTO_BOAT_DIST)
     {
-        if (((CTimer::m_FrameCounter + pPed->RandomSeed + 124) & 127) == 0 &&
+        if (((CTimer::m_FrameCounter + pPed->RandomSeed + SWIM_CLIMB_TEST_FRAME_OFFSET) &
+             SWIM_CLIMB_TEST_FRAME_MASK) == 0 &&
             CTaskSimpleClimb::TestForClimb(pPed, m_vecEdge, m_fEdgeHeading, m_nEdgeSurfaceType, true))
             m_nSwimState = SWIM_JUMP;
     }
@@ -1937,7 +1950,7 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed *pPed)
             CWaterLevel::GetWaterLevel(pPed->GetPosition().x, pPed->GetPosition().y, pPed->GetPosition().z, &fWaterZPos,
                                        true, NULL))
         {
-            if (pPed->GetPosition().z < fWaterZPos - 2.0f)
+            if (pPed->GetPosition().z < fWaterZPos - SWIM_START_UWATER_DEPTH)
                 m_nSwimState = SWIM_UNDERWATER;
         }
     }
@@ -1991,7 +2004,7 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed *pPed)
                 float fWaterZPos = 0.0f;
                 if (CWaterLevel::GetWaterLevel(pPed->GetPosition().x, pPed->GetPosition().y, pPed->GetPosition().z,
                                                &fWaterZPos, true, NULL) &&
-                    fWaterZPos > pPed->GetPosition().z + 0.5f)
+                    fWaterZPos > pPed->GetPosition().z + SWIM_CLIMB_GRAB_MAX_DEPTH)
                     m_nSwimState = SWIM_IDLE;
             }
             else
@@ -2035,15 +2048,15 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed *pPed)
                 CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_SWIM_PED, ANIM_SWIM_UWATER, 1000.0f);
                 // PC tests the idle first
                 if (m_nSwimAnim == ANIM_STD_IDLE_SWIM || m_nSwimAnim == ANIM_STD_NUM)
-                    m_fDiveSurfaceSpeed = -2.0f;
+                    m_fDiveSurfaceSpeed = -SWIM_DIVE_FROM_IDLE_SPEED;
                 else
-                    m_fDiveSurfaceSpeed = -1.0f;
+                    m_fDiveSurfaceSpeed = -SWIM_DIVE_FROM_STROKE_SPEED;
                 m_nSwimAnim = ANIM_SWIM_UWATER;
             }
-            else if (m_fDiveSurfaceSpeed < 0.0f && pAnim->GetBlendAmount() >= 0.99f)
+            else if (m_fDiveSurfaceSpeed < 0.0f && pAnim->GetBlendAmount() >= SWIM_UWATER_BLENDED_IN)
             {
-                if (m_fDiveSurfaceSpeed <= -2.0f)
-                    m_fDiveAngle = 80.0f * PI / 180.0f;
+                if (m_fDiveSurfaceSpeed <= -SWIM_DIVE_FROM_IDLE_SPEED)
+                    m_fDiveAngle = SWIM_MAX_DIVE_ANGLE * PI / 180.0f;
                 else
                     m_fDiveAngle = DEGTORAD(SWIM_DIVE_UNDER_ANGLE);
                 m_fDiveSurfaceSpeed = 0.0f;
@@ -2061,7 +2074,8 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed *pPed)
                 {
                     pAnim->Start(0.0f);
                     pAnim->SetSpeed(
-                        CMaths::Max(0.7f, ((CPlayerPed *)pPed)->GetButtonSprintResults(SPRINT_UNDER_WATER)));
+                        CMaths::Max(SWIM_UWATER_MIN_ANIM_SPEED,
+                                    ((CPlayerPed *)pPed)->GetButtonSprintResults(SPRINT_UNDER_WATER)));
                 }
                 m_nSwimAnim = ANIM_SWIM_UWATER;
             }
@@ -2109,7 +2123,7 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed *pPed)
                 if (pPed->GetPlayerData())
                     pAnim->SetSpeed(CMaths::Max(1.0f, ((CPlayerPed *)pPed)->GetButtonSprintResults(SPRINT_ON_WATER)));
                 else if (m_fControlSpeed > 1.0f)
-                    pAnim->SetSpeed(CMaths::Min(1.5f, m_fControlSpeed - 1.0f));
+                    pAnim->SetSpeed(CMaths::Min(SWIM_AI_CRAWL_MAX_ANIM_SPEED, m_fControlSpeed - 1.0f));
             }
             else
                 m_nSwimState = SWIM_IDLE;
@@ -2137,7 +2151,8 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed *pPed)
         break;
     }
 
-    if (pPed->GetPlayerData() && (pPed->GetPlayerData()->m_moveBlendRatio > 0.5f || m_nSwimState == SWIM_UNDERWATER))
+    if (pPed->GetPlayerData() &&
+        (pPed->GetPlayerData()->m_moveBlendRatio > SWIM_BREAST_MIN_MOVE_BLEND || m_nSwimState == SWIM_UNDERWATER))
         CStats::UpdateStatsWhenSwimming(m_nSwimState == SWIM_UNDERWATER, m_nSwimState == SWIM_CRAWL);
 }
 
@@ -2187,7 +2202,7 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed *pPed)
         vecNewSpeed += pPed->GetMatrix().GetForward() * pPed->m_extractedVelocity.y;
         pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_SWIM_DIVE);
         if (pAnim)
-            vecNewSpeed.z = pAnim->GetCurrentTime() / pAnim->GetTotalTime() * -0.1f;
+            vecNewSpeed.z = pAnim->GetCurrentTime() / pAnim->GetTotalTime() * -SWIM_DIVE_SINK_SPEED;
         break;
     case SWIM_UNDERWATER:
         vecNewSpeed += pPed->GetMatrix().GetRight() * pPed->m_extractedVelocity.x;
@@ -2220,8 +2235,8 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed *pPed)
                     if (m_fDiveSurfaceSpeed > SWIM_SURFACE_ROT_CAP)
                         m_fDiveSurfaceSpeed = SWIM_SURFACE_ROT_CAP;
                 }
-                else if (m_fDiveSurfaceSpeed > 0.001f)
-                    m_fDiveSurfaceSpeed *= 0.95f;
+                else if (m_fDiveSurfaceSpeed > SWIM_SURFACE_SPEED_MIN)
+                    m_fDiveSurfaceSpeed *= SWIM_SURFACE_SPEED_DECAY;
                 else
                     m_fDiveSurfaceSpeed = 0.0f;
                 m_fDiveAngle += CTimer::GetTimeStep() * m_fDiveSurfaceSpeed;
@@ -2231,15 +2246,17 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed *pPed)
                 // PC's half of the cap, where Android has 0.025f
                 float fHalfCap = SWIM_SURFACE_ROT_CAP * 0.5f;
                 if (m_fDiveSurfaceSpeed > fHalfCap)
-                    m_fDiveSurfaceSpeed *= 0.95f;
+                    m_fDiveSurfaceSpeed *= SWIM_SURFACE_SPEED_DECAY;
                 if (m_fDiveSurfaceSpeed < fHalfCap)
                     m_fDiveSurfaceSpeed =
                         CMaths::Min(fHalfCap, m_fDiveSurfaceSpeed + CTimer::GetTimeStep() * SWIM_SURFACE_ROT_MULT);
                 m_fDiveAngle += CTimer::GetTimeStep() * m_fDiveSurfaceSpeed;
-                fHeightBelowWater = (SWIM_IDLE_HEIGHT_BELOW_WATER - SWIM_CRAWL_HEIGHT_BELOW_WATER) * (m_fDiveAngle / (PI / 4.0f)) * 0.75f + SWIM_CRAWL_HEIGHT_BELOW_WATER;
+                fHeightBelowWater = (SWIM_IDLE_HEIGHT_BELOW_WATER - SWIM_CRAWL_HEIGHT_BELOW_WATER) *
+                                        (m_fDiveAngle / (PI / 4.0f)) * SWIM_SURFACING_HEIGHT_FRAC +
+                                    SWIM_CRAWL_HEIGHT_BELOW_WATER;
             }
-            else if (m_fDiveSurfaceSpeed > 0.001f)
-                m_fDiveSurfaceSpeed *= 0.95f;
+            else if (m_fDiveSurfaceSpeed > SWIM_SURFACE_SPEED_MIN)
+                m_fDiveSurfaceSpeed *= SWIM_SURFACE_SPEED_DECAY;
             else
                 m_fDiveSurfaceSpeed = 0.0f;
         }
@@ -2257,9 +2274,9 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed *pPed)
         }
     }
 
-    if (pPed->GetPosition().z < -69.0f)
+    if (pPed->GetPosition().z < -SWIM_MAX_DEPTH)
     {
-        pPed->GetPosition().z = -69.0f;
+        pPed->GetPosition().z = -SWIM_MAX_DEPTH;
         pPed->m_vecMoveSpeed.z = CMaths::Max(0.0f, pPed->m_vecMoveSpeed.z);
     }
 }
@@ -2304,11 +2321,11 @@ void CTaskSimpleSwim::DestroyFxSystem()
 // PC has no m_nLastParticleTime: the wake and the bubbles aren't held back to one every 100ms
 void CTaskSimpleSwim::ProcessEffects(CPed *pPed)
 {
-    CVector ripplePos = pPed->GetPosition() + 0.4f * pPed->GetForward();
+    CVector ripplePos = pPed->GetPosition() + SWIM_RIPPLE_FWD_OFFSET * pPed->GetForward();
     if (pPed->GetPlayerData())
         ripplePos.z = pPed->GetPlayerData()->m_waterHeight;
     else
-        ripplePos.z += 0.5f;
+        ripplePos.z += SWIM_AI_RIPPLE_HEIGHT;
 
     if (m_nSwimState == SWIM_IDLE)
     {
@@ -2338,9 +2355,10 @@ void CTaskSimpleSwim::ProcessEffects(CPed *pPed)
             CVector forward = pPed->GetMatrix().GetForward();
             float angle = CGeneral::GetAngleBetweenPoints(forward.x, forward.y, 0.0f, 0.0f);
             angle = CGeneral::LimitAngle(angle) + 180.0f;
-            FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.2f, 0.4f, 0.0f, 0.5f);
+            FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, SWIM_WAKE_ALPHA, SWIM_WAKE_SIZE, 0.0f, SWIM_WAKE_LIFE);
             CVector vel(0.0f, 0.0f, 0.0f);
-            g_fx.m_fxSysWake->AddParticle(&ripplePos, &vel, 0.0f, &fxMults, angle, 1.2f, 0.6f, false);
+            g_fx.m_fxSysWake->AddParticle(&ripplePos, &vel, 0.0f, &fxMults, angle, SWIM_FX_LIGHT_MULT,
+                                          SWIM_FX_LIGHT_MULT_LIMIT, false);
             pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWIM_WAKE, 0.0f, 1.0f, NULL, 0, 0, 0);
 
             if (m_nSwimState == SWIM_CRAWL)
@@ -2356,7 +2374,7 @@ void CTaskSimpleSwim::ProcessEffects(CPed *pPed)
                 RwV3d *pLFootPos = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[boneId].pos;
 
                 float pedZ = pPed->GetPosition().z;
-                if (CMaths::Abs(pRHandPos->z - pedZ) < 0.05f)
+                if (CMaths::Abs(pRHandPos->z - pedZ) < SWIM_STROKE_SPLASH_HEIGHT)
                 {
                     FxSystem_c *fxSysPtr = g_fxMan.CreateFxSystem("water_swim", pRHandPos, NULL, false);
                     if (fxSysPtr)
@@ -2366,7 +2384,7 @@ void CTaskSimpleSwim::ProcessEffects(CPed *pPed)
                                                              0);
                     }
                 }
-                if (CMaths::Abs(pLHandPos->z - pedZ) < 0.05f)
+                if (CMaths::Abs(pLHandPos->z - pedZ) < SWIM_STROKE_SPLASH_HEIGHT)
                 {
                     FxSystem_c *fxSysPtr = g_fxMan.CreateFxSystem("water_swim", pLHandPos, NULL, false);
                     if (fxSysPtr)
@@ -2376,7 +2394,7 @@ void CTaskSimpleSwim::ProcessEffects(CPed *pPed)
                                                              0);
                     }
                 }
-                if (CMaths::Abs(pRFootPos->z - pedZ) < 0.05f)
+                if (CMaths::Abs(pRFootPos->z - pedZ) < SWIM_STROKE_SPLASH_HEIGHT)
                 {
                     FxSystem_c *fxSysPtr = g_fxMan.CreateFxSystem("water_swim", pRFootPos, NULL, false);
                     if (fxSysPtr)
@@ -2386,7 +2404,7 @@ void CTaskSimpleSwim::ProcessEffects(CPed *pPed)
                                                              0);
                     }
                 }
-                if (CMaths::Abs(pLFootPos->z - pedZ) < 0.05f)
+                if (CMaths::Abs(pLFootPos->z - pedZ) < SWIM_STROKE_SPLASH_HEIGHT)
                 {
                     FxSystem_c *fxSysPtr = g_fxMan.CreateFxSystem("water_swim", pLFootPos, NULL, false);
                     if (fxSysPtr)
@@ -2410,22 +2428,24 @@ void CTaskSimpleSwim::ProcessEffects(CPed *pPed)
         }
         else if (m_nSwimState == SWIM_UNDERWATER)
         {
-            int32 chance = 5;
+            int32 chance = SWIM_AI_BUBBLE_CHANCE;
             if (pPed->IsPlayer())
             {
                 float fBreathRatio =
                     pPed->GetPlayerData()->m_fBreath / CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BREATH_UNDERWATER);
-                chance = (100.0f - fBreathRatio * 100.0f) / 3.0f;
+                chance = (100.0f - fBreathRatio * 100.0f) / SWIM_PLAYER_BUBBLE_CHANCE_DIV;
             }
             if (CGeneral::GetRandomNumberInRange(0, 100) < chance)
             {
                 RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pPed->m_pRwObject);
                 // node 3 of the skin hierarchy: the head (headPos), by index, not through RpHAnimIDGetIndex
-                RwMatrix *pNodeMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[3];
+                RwMatrix *pNodeMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[SWIM_BUBBLE_NODE];
                 CVector headPos(pNodeMatrix->pos);
-                static FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.25f, 0.3f, 0.0f, 0.5f);
-                CVector vel(0.0f, 0.0f, 2.0f);
-                g_fx.m_fxSysBubble->AddParticle(&headPos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+                static FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, SWIM_BUBBLE_ALPHA, SWIM_BUBBLE_SIZE, 0.0f,
+                                           SWIM_BUBBLE_LIFE);
+                CVector vel(0.0f, 0.0f, SWIM_BUBBLE_RISE_SPEED);
+                g_fx.m_fxSysBubble->AddParticle(&headPos, &vel, 0.0f, &fxMults, -1.0f, SWIM_FX_LIGHT_MULT,
+                                                SWIM_FX_LIGHT_MULT_LIMIT, false);
             }
         }
     }
