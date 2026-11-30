@@ -46,6 +46,8 @@ static RwBool OpenGLLockAndCopyRasters(RwRaster *srcRaster, RwRect *dstRect, RwB
     RwBool rasterPaletted;
     RwUInt8 *dstPaletteData;
     RwUInt8 *srcPaletteData;
+    RwUInt32 copyRows;  // PC: the copy's clip, below
+    size_t copyBytes;
 
     dstRaster = CurrRasterTarget;
 
@@ -114,6 +116,23 @@ static RwBool OpenGLLockAndCopyRasters(RwRaster *srcRaster, RwRect *dstRect, RwB
         }
     }
 
+    // PC: the copy is clipped to the destination's parent. The game's CPostEffects::Render copies the camera raster
+    // into its front buffer, a camera texture sized to the screen when SetupBackBufferVertex last ran; the game's
+    // CameraSize grows the camera on a mode change or a window's resize, and the rows past the front buffer overran it
+    // (#4637). D3D9's copy is the device's, which clips; Android's camera never changes size
+    {
+        RwInt32 bytesPerPixel = parentDstRaster->stride / parentDstRaster->width;
+        RwInt32 rows = parentDstRaster->height - srcRaster->nOffsetY;
+        RwInt32 bytes = (parentDstRaster->width - srcRaster->nOffsetX) * bytesPerPixel;
+
+        if (rows > srcRaster->height)
+            rows = srcRaster->height;
+        if (bytes > srcRaster->stride)
+            bytes = srcRaster->stride;
+        copyRows = rows > 0 ? (RwUInt32)rows : 0;
+        copyBytes = bytes > 0 ? (size_t)bytes : 0;
+    }
+
     // Both copies place the source at its own raster's offset in the destination's parent: dstRect isn't used
     switch (srcRasterFormat)
     {
@@ -127,9 +146,9 @@ static RwBool OpenGLLockAndCopyRasters(RwRaster *srcRaster, RwRect *dstRect, RwB
         dstPixels = dstPixelData + parentDstRaster->stride * srcRaster->nOffsetY +
                     (parentDstRaster->stride / parentDstRaster->width) * srcRaster->nOffsetX;
 
-        for (y = 0; y < (RwUInt32)srcRaster->height; y++)
+        for (y = 0; y < copyRows; y++)
         {
-            memcpy(dstPixels, srcPixels, srcRaster->stride);
+            memcpy(dstPixels, srcPixels, copyBytes);
 
             srcPixels += parentSrcRaster->stride;
             dstPixels += parentDstRaster->stride;
@@ -149,9 +168,9 @@ static RwBool OpenGLLockAndCopyRasters(RwRaster *srcRaster, RwRect *dstRect, RwB
         dstPixels = dstPixelData + parentDstRaster->stride * srcRaster->nOffsetY +
                     (parentDstRaster->stride / parentDstRaster->width) * srcRaster->nOffsetX;
 
-        for (y = 0; y < (RwUInt32)srcRaster->height; y++)
+        for (y = 0; y < copyRows; y++)
         {
-            memcpy(dstPixels, srcPixels, srcRaster->stride);
+            memcpy(dstPixels, srcPixels, copyBytes);
 
             srcPixels += parentSrcRaster->stride;
             dstPixels += parentDstRaster->stride;

@@ -316,6 +316,11 @@ is full screen: the window covers the desktop (`SDL_WINDOW_FULLSCREEN_DESKTOP`, 
 to scale the game's back buffer to it, so a full-screen window's size changes don't resize the game's camera.
 `$GTASA_PORT_WINDOWED` keeps it a window of the mode's size instead (for development; PC has no windowed mode).
 Setting a mode (`RwEngineSetVideoMode`, the menu's `RwD3D9ChangeVideoMode`) goes to `PortWindowSetVideoMode`.
+The menu's change (`CSettings__SetCurrentVideoMode`) then resizes the camera to the mode's size (`rsCAMERASIZE`)
+before the post effects size their front buffer from it, as PC's `SetWindowPos` does through its synchronous
+`WM_SIZE`; SDL's resize event comes a loop later, and never while full screen. The game's `CameraSize` resizes a
+camera raster by writing its width and height alone, so RWMBR's camera lock takes the stride from the width, and its
+raster copy (the camera into the front buffer, `CPostEffects::Render`) is clipped to the destination (#4637).
 
 How a unit gets through:
 

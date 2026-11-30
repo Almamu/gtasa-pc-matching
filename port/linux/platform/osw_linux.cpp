@@ -332,9 +332,19 @@ extern "C" char **GetVideoModeStringArray_()
     return arrayOfVideomode;
 }
 
+// PC's RwD3D9ChangeVideoMode resizes the window with SetWindowPos, whose WM_SIZE (sent at once) resizes the camera
+// (rsCAMERASIZE) to the mode's size before SetupBackBufferVertex sizes the post effects' front buffer from it. SDL's
+// resize comes at the next message loop, and never while full screen, so the camera's resize is done here, as the
+// WM_SIZE would; a windowed resize event of the same size then changes nothing. Without it the front buffer kept the
+// old mode's size under a larger camera (#4637)
 extern "C" void CSettings__SetCurrentVideoMode(RwInt32 Mode)
 {
     RwD3D9ChangeVideoMode(Mode);
+    RwVideoMode vm;
+    if (bRWInitialised && RwEngineGetVideoModeInfo(&vm, RwEngineGetCurrentVideoMode())) {
+        RwRect rect = {0, 0, vm.width, vm.height};
+        RsEventHandler(rsCAMERASIZE, &rect);
+    }
     CPostEffects::SetupBackBufferVertex();
     RsGlobal.screenWidth = RwRasterGetWidth(RwCameraGetRaster(Scene.camera));
     RsGlobal.screenHeight = RwRasterGetHeight(RwCameraGetRaster(Scene.camera));
