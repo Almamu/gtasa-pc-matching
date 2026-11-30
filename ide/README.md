@@ -256,8 +256,40 @@ Not built yet, as there's no linker here to try it with (no lld-link, no MSVC `l
 `build\modern-x64\`, as a port build: it defines `GTA_PORT`, the switch `src/` uses for what the ports change and no
 matching build defines. It turns on clang's 64-bit warnings (a pointer cast to or from a narrower integer, a 64-bit
 value stored in a 32-bit one) and writes every file's diagnostics to `build\modern-x64\diagnostics.txt`, which is
-the x64 port's inventory of what isn't 64-bit clean (#4421 has it by class and unit). VC7's headers know `_WIN64`;
-its `SETJMP.H` has no x64 `jmp_buf`, so rtpng.c needs a modern CRT's.
+the x64 port's inventory of what isn't 64-bit clean (#4421 has it by class and unit).
+
+It compiles against a modern C runtime's headers (#4473). VC7's `LIBCMT.LIB` has no x64 build, so a 64-bit link takes
+a modern CRT, and VC7's headers fall short for x64 anyway: they know `_WIN64`, but `SETJMP.H` has no x64 `jmp_buf`,
+which rtpng.c's `png_struct` starts with. The CRT's include folders come ahead of VC7's:
+
+```sh
+python3 tools/modern.py --x64                    # wine's msvcrt headers, next to the wine on the PATH (the devenv's)
+python3 tools/modern.py --x64 --crt none         # VC7's only: rtpng.c doesn't compile
+```
+
+```bat
+rem Visual Studio 2022's: its include folder (the C++ library and vcruntime) and the Windows SDK's ucrt
+python tools\modern.py --x64 --crt "%VCToolsInstallDir%include" --crt "%UniversalCRTSdkDir%Include\%UCRTVersion%\ucrt"
+```
+
+`GTASA_CRT` gives the same folders as `--crt`, separated by `;` on Windows and `:` elsewhere. Without either, `modern.py`
+takes wine's: `include/wine/msvcrt` beside the `wine` on the `PATH` (the devenv has it), a UCRT-style CRT of C headers,
+with `include/wine/windows` after deps/'s headers for the `<sal.h>` they include. A CRT with no C++ library in its
+folders (no `<new>`, as wine's) is given to the `.c` files only: VC7's C++ library is written for VC7's CRT headers
+(its `<cwchar>` and `<cmath>` want `fwide`, `mbsinit` and the `long double` functions, which wine's don't declare), so
+the `.cpp` files keep VC7's. With Visual Studio 2022's folders (its include has the C++ library) every file gets them.
+The first line `modern.py` prints says which it took. Only wine's has been tried (no Visual Studio here): with it every
+file compiles, rtpng.c included, and the other files' diagnostics are the same as with VC7's headers.
+
+A 64-bit link (not tried: no `lld-link` here) needs the same CRT's libraries: Visual Studio 2022's x64 `vcruntime`,
+`ucrt` and `libcmt`/`msvcrt` with the Windows SDK's import libraries; or, for wine's headers, wine's own x64 import
+libraries (`lib/wine/x86_64-windows/libucrtbase.a`, `libvcruntime140.a`, `libkernel32.a`, `libd3d9.a`,
+`libdinput8.a`, `libdsound.a`, ...), which lld-link should read (untried), though wine has no C++ library or CRT start-up to link
+with them. The game's `.cpp` files then have to be compiled against that CRT too (VC7's `stdio.h` reaches into
+`_iob`, which the UCRT doesn't have), so a full link needs a CRT with its C++ library: Visual Studio 2022's (or
+`xwin`'s copy of it). libpng and zlib come from their original releases in `thirdparty/` (#2745), compiled against the
+same CRT, as port/linux/CMakeLists.txt does: rtpng.c's `png_struct` is libpng 1.0.12's start of it, `jmp_buf` first,
+so both have to see the same `jmp_buf`.
 
 A port build has no assembly (#4472): x64 takes no `__asm`, and nothing assembles MASM. Under `GTA_PORT`, cpuext.c's
 and osw.cpp's cpuid and rdtsc, and d3d9device.c's MXCSR, are compiler intrinsics
