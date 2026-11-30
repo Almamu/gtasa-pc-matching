@@ -192,7 +192,7 @@ void CExplosion::Update()
                 RandomOffset *= CGeneral::GetRandomNumberInRange(1.0f, 2.0f);
                 RandomOffset += pExplosion->m_pExplodingEntity->GetPosition();
                 RandomOffset.z += 2.0f;
-                CCreepingFire::TryToStartFireAtCoors(RandomOffset, 0, true, false, 10.0f);
+                CCreepingFire::TryToStartFireAtCoors(RandomOffset, 0, true, false, FIRE_SPREAD_MAX_DOWN_DIST);
             }
             if (CTimer::m_FrameCounter & 1)
                 CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, Temp, CVector(0.0f, 0.0f, 0.0f), 15.0f, 1.0f,
@@ -740,7 +740,7 @@ bool CExplosion::AddExplosion(CEntity *pExplodingEntity, CEntity *pEntExplosionO
                 float dist = CMaths::Abs(pos.z - pExplosion->m_vecExplosionPosition.z);
 
                 if (bFoundGround && dist < 10.0f)
-                    gFireManager.StartFire(pos, 0.8f, i != 0, pExplosion->m_pEntExplosionOwner,
+                    gFireManager.StartFire(pos, FIRE_DEFAULT_SIZE, i != 0, pExplosion->m_pEntExplosionOwner,
                                            CGeneral::GetRandomNumberInRange(0.8f, 1.2f) * 7000.0f, 3, true);
             }
 

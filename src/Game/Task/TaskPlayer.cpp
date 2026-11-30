@@ -2357,8 +2357,8 @@ void CTaskSimpleSwim::ProcessEffects(CPed *pPed)
             angle = CGeneral::LimitAngle(angle) + 180.0f;
             FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, SWIM_WAKE_ALPHA, SWIM_WAKE_SIZE, 0.0f, SWIM_WAKE_LIFE);
             CVector vel(0.0f, 0.0f, 0.0f);
-            g_fx.m_fxSysWake->AddParticle(&ripplePos, &vel, 0.0f, &fxMults, angle, SWIM_FX_LIGHT_MULT,
-                                          SWIM_FX_LIGHT_MULT_LIMIT, false);
+            g_fx.m_fxSysWake->AddParticle(&ripplePos, &vel, 0.0f, &fxMults, angle, FX_LIGHT_MULT_FULL,
+                                          FX_LIGHT_MULT_LIMIT, false);
             pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWIM_WAKE, 0.0f, 1.0f, NULL, 0, 0, 0);
 
             if (m_nSwimState == SWIM_CRAWL)
@@ -2444,8 +2444,8 @@ void CTaskSimpleSwim::ProcessEffects(CPed *pPed)
                 static FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, SWIM_BUBBLE_ALPHA, SWIM_BUBBLE_SIZE, 0.0f,
                                            SWIM_BUBBLE_LIFE);
                 CVector vel(0.0f, 0.0f, SWIM_BUBBLE_RISE_SPEED);
-                g_fx.m_fxSysBubble->AddParticle(&headPos, &vel, 0.0f, &fxMults, -1.0f, SWIM_FX_LIGHT_MULT,
-                                                SWIM_FX_LIGHT_MULT_LIMIT, false);
+                g_fx.m_fxSysBubble->AddParticle(&headPos, &vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL,
+                                                FX_LIGHT_MULT_LIMIT, false);
             }
         }
     }

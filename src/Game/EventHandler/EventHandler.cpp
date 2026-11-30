@@ -3062,7 +3062,7 @@ void CEventHandler::ComputeSexyPedResponse(CEvent *pEvent, CTask *pTaskActive, C
         m_pTaskEventResponse = NULL;
         break;
     case CTaskTypes::TASK_COMPLEX_GANG_HASSLE_PED:
-        m_pTaskEventResponse = new CTaskGangHasslePed(pSexyPed, 0, 10000, 30000);
+        m_pTaskEventResponse = new CTaskGangHasslePed(pSexyPed, GANG_HASSLE_EYE_UP, 10000, 30000);
         break;
     }
 }
