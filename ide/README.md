@@ -259,6 +259,15 @@ value stored in a 32-bit one) and writes every file's diagnostics to `build\mode
 the x64 port's inventory of what isn't 64-bit clean (#4421 has it by class and unit). VC7's headers know `_WIN64`;
 its `SETJMP.H` has no x64 `jmp_buf`, so rtpng.c needs a modern CRT's.
 
+A port build has no assembly (#4472): x64 takes no `__asm`, and nothing assembles MASM. Under `GTA_PORT`, cpuext.c's
+and osw.cpp's cpuid and rdtsc, and d3d9device.c's MXCSR, are compiler intrinsics
+(`src/RenderWare/driver/common/portcpu.h`: MSVC's `<intrin.h>`, or gcc's and clang's `<cpuid.h>` and builtins);
+d3d9device.c gives RenderWare its own C matrix and vector multiplies (bamatrix.c, bavector.c) in place of the three
+`.asm` files and ssematml.c, skin2's D3D9 node blends with skind3d9generic.c's C in place of ssematbl.c, and the x87
+precision control and osw.cpp's code-range check are left out. ssematml.c, ssematbl.c and x86matbl.c's
+`_rpSkinIntelx86MatrixBlend` compile to nothing there. `--x64` also defines `RWINT32FROMFLOAT`, the SDK's switch for
+rwplcore.h's `int32fromreal` (an x87 `fistp`): its C cast instead.
+
 ## What it needs
 
 - **Python 3** (3.8 or later). `ide.cmd` runs it with `GTASA_PYTHON` if that's set (a full path to `python.exe`),

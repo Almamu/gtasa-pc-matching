@@ -560,7 +560,8 @@ void cBuoyancy::AddSplashParticles(CPhysical *pPhysical, CVector pos1, CVector p
 
             pos += normal * CGeneral::GetRandomNumberInRange(0.0f, 0.5f);
 
-            g_fx.m_fxSysWaterSplash->AddParticle(&pos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+            g_fx.m_fxSysWaterSplash->AddParticle(&pos, &vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL,
+                                                 FX_LIGHT_MULT_LIMIT, false);
         }
 
         if (pPhysical->GetIsTypePed())
@@ -586,7 +587,8 @@ void cBuoyancy::AddSplashParticles(CPhysical *pPhysical, CVector pos1, CVector p
                     pos.z += 0.5f;
                 }
 
-                g_fx.m_fxSysWake->AddParticle(&pos, &velWake, 0.0f, &fxMultsWake, angle, 1.2f, 0.6f, false);
+                g_fx.m_fxSysWake->AddParticle(&pos, &velWake, 0.0f, &fxMultsWake, angle, FX_LIGHT_MULT_FULL,
+                                              FX_LIGHT_MULT_LIMIT, false);
 
                 pPed->m_PedAudioEntity.AddAudioEvent(AUDIO_EVENT_PED_SWIM_WAKE, 0.0f, 1.0f, NULL, 0, 0, 0);
             }

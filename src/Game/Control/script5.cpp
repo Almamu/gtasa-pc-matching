@@ -704,7 +704,7 @@ void CTheScripts::ReadMultiScriptFileOffsetsFromScript()
 // 7188587419)
 void CTheScripts::ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEnt)
 {
-    static CColPoint aTempColPoints[32];
+    static CColPoint aTempColPoints[MAX_COLLISION_POINTS];
 
     float Range;
     Int16 NumberOfCollisions;

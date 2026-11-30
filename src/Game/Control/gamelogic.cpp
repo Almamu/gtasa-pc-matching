@@ -1248,7 +1248,7 @@ void CGameLogic::DoWeaponStuffAtStartOf2PlayerGame(bool bGivePlayer2Weapons)
 
 void CGameLogic::StorePedsWeapons(CPed *pPed)
 {
-    for (Int32 Slot = 0; Slot < 13; Slot++)
+    for (Int32 Slot = 0; Slot < NUM_WEAPON_SLOTS; Slot++)
         SavedWeaponSlots[Slot] = pPed->m_WeaponSlots[Slot];
 }
 

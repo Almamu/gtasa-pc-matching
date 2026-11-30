@@ -133,7 +133,7 @@ gcc and clang take.
 | DirectSound and EAX | 12 | 104 | Audio/ (101) |
 | movies (DirectShow, QuickTime, WMF) | 5 | 49 | osw.cpp (DirectShow movies), AudioFileQT and AEWMADecoder (user tracks) |
 | Direct3D 9 and RenderWare's D3D9 API | 55 | 6,230 | RW driver/d3d9 (3,019), matfx D3D9 (1,458), RwStuff (806), Pipes/MBR (506), skin2 D3D9 (267) |
-| `__asm` | 6 | 43 | RW cpuext.c, ssematml.c, skin2's ssematbl/x86matbl, d3d9device.c, osw.cpp |
+| `__asm` | 6 | 43 | RW cpuext.c, ssematml.c, skin2's ssematbl/x86matbl, d3d9device.c, osw.cpp: none left under `GTA_PORT` (#4472) |
 | SEH (`__try`) | 0 | 0 | |
 | MSVC-isms (`__declspec`, `__int64`, CRT `_` names, pragmas) | 40 | 129 | spread out; the compat header covers them |
 | SecuROM/HASP | 1 | 1 | Main.cpp. HASP4's 77 functions are in asm/ and the SecuROM pass is post-link: neither is in the port |
@@ -141,7 +141,8 @@ gcc and clang take.
 
 Also outside the compiled C:
 
-- RenderWare's `driver/common/*.asm`: `baprocfp`, `x86matml` and `x86matvc`, which need C forms.
+- RenderWare's `driver/common/*.asm`: `baprocfp`, `x86matml` and `x86matvc`. A `GTA_PORT` build needs none of them
+  (#4472): d3d9device.c takes RenderWare's own C multiplies and the MXCSR intrinsics instead.
 - `win/gta_sa.rc`, the resources.
 
 ### The platform units, by area
@@ -157,7 +158,7 @@ changed in src/](#what-phase-1-changed-in-src)).
 | user tracks | AEWMADecoder, AudioFileQT, AEUserRadioTrackManager | portable decoders (Vorbis, and WAV; MP3 optional), XDG folder |
 | Direct3D 9 in the game | Pipes/MBR (4), RwStuff d3d9raster.c, d3d9texdic.c, TexturePool.cpp, Renderer/StencilShadows.cpp | PC's pipelines rewritten on Android's GL emulation, PC logic kept |
 | RenderWare's D3D9 driver | driver/d3d9 (14), plugin matfx/skin2/anisot D3D9 (8), world/pipe/p2/mbr/native.c | Android's RWMBR GL driver |
-| x86 asm | driver/common/cpuext.c, ssematml.c | C forms |
+| x86 asm | driver/common/cpuext.c, ssematml.c | intrinsics under `GTA_PORT` (#4472); cpuext.c's `_rwCPUGetOSName` is Win32's |
 
 ## Android's counterparts
 
@@ -392,7 +393,8 @@ The compat layer, the stand-in headers, the Win32 subset, the CMake build, and t
   post effects with a back-buffer copy, stencil shadows.
 - Apply the shader edits in [What not to take from Android](#what-not-to-take-from-android).
 - Load textures through `_rwOpenGLNativeTextureReadD3D9` from PC's TXDs.
-- Give RenderWare's asm (`cpuext.c`, `ssematml.c`, `driver/common/*.asm`) C forms.
+- RenderWare's asm (`cpuext.c`, `ssematml.c`, `driver/common/*.asm`) has its C and intrinsic forms under `GTA_PORT`
+  (#4472); cpuext.c's `_rwCPUGetOSName` still needs a Linux form.
 
 ### Phase 3: audio (2–3 weeks)
 

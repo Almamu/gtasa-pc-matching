@@ -1069,7 +1069,7 @@ void CTaskSimpleCarCloseDoorFromOutside::StartAnim(const CPed *pPed)
         bEngineOnFire = false;
         if (m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
         {
-            if (((CAutomobile *)m_pTargetVehicle)->Damage.GetEngineStatus() >= 225)
+            if (((CAutomobile *)m_pTargetVehicle)->Damage.GetEngineStatus() >= DT_ENGINE_ON_FIRE)
                 bEngineOnFire = true;
         }
         if ((!pPad->IsDisabled() && m_pTargetVehicle->m_eDoorLockState != CARLOCK_FORCE_SHUT_DOORS &&

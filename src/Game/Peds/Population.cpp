@@ -720,7 +720,7 @@ bool CPopulation::TestSafeForRealObject(CDummyObject *pDummy)
     // libGTASA's location list for nNoOfCollisions (DWARF 1121) holds const 0 from line 1122 until ProcessColModels'
     // result: an initialiser Android's text lacks
     int32 nNoOfCollisions = 0;
-    static CColPoint aTempColPoints[32];
+    static CColPoint aTempColPoints[MAX_COLLISION_POINTS];
 
     for (int32 y = nBottom; y <= nTop; y++)
     {
@@ -1362,7 +1362,7 @@ CPed *CPopulation::AddDeadPedInFrontOfCar(const CVector &vPedPos, CVehicle *pVeh
         }
     }
 
-    CColPoint colPoints[32];
+    CColPoint colPoints[MAX_COLLISION_POINTS];
     if (CCollision::ProcessColModels(pVehicle->GetMatrix(), pVehicle->GetColModel(), pPed->GetMatrix(),
                                      CModelInfo::GetColModel(pPed->GetModelIndex()), colPoints, NULL, NULL, false))
     {
