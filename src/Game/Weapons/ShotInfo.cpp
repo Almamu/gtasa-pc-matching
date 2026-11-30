@@ -13,14 +13,14 @@
 #include "../Peds/PedIntelligence.h"
 #include "../Peds/PlayerPed.h"
 
-static CShotInfo gaShotInfo[100];
-float CShotInfo::ms_afRandTable[20];
+static CShotInfo gaShotInfo[MAX_SHOTS];
+float CShotInfo::ms_afRandTable[NUM_SHOT_RAND_VALUES];
 
 void CShotInfo::Initialise()
 {
     int32 i;
 
-    for (i = 0; i < 100; i++)
+    for (i = 0; i < MAX_SHOTS; i++)
     {
         gaShotInfo[i].m_bShotActive = false;
         gaShotInfo[i].m_bSprayPaintDone = false;
@@ -33,7 +33,7 @@ void CShotInfo::Initialise()
     }
 
     float fRandValue = -0.05f;
-    for (i = 0; i < 20; i++)
+    for (i = 0; i < NUM_SHOT_RAND_VALUES; i++)
     {
         ms_afRandTable[i] = fRandValue;
         fRandValue += 0.005f;
@@ -51,12 +51,12 @@ bool CShotInfo::AddShot(CEntity *pEntShotOwner, eWeaponType eShotType, CVector v
     int32 nRandTableIndex;
     CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(eShotType, WEAPONSKILL_STD);
 
-    while (gaShotInfo[i].m_bShotActive && i < 100)
+    while (gaShotInfo[i].m_bShotActive && i < MAX_SHOTS)
     {
         i++;
     }
 
-    if (i == 100)
+    if (i == MAX_SHOTS)
         return false;
 
     gaShotInfo[i].m_bShotActive = true;
@@ -70,11 +70,11 @@ bool CShotInfo::AddShot(CEntity *pEntShotOwner, eWeaponType eShotType, CVector v
 
     if (pWeaponInfo->GetWeaponSpread() != 0.0f)
     {
-        nRandTableIndex = CGeneral::GetRandomNumber() % 20;
+        nRandTableIndex = CGeneral::GetRandomNumber() % NUM_SHOT_RAND_VALUES;
         gaShotInfo[i].m_vecShotVelocity.x += ms_afRandTable[nRandTableIndex] * pWeaponInfo->GetWeaponSpread();
-        nRandTableIndex = CGeneral::GetRandomNumber() % 20;
+        nRandTableIndex = CGeneral::GetRandomNumber() % NUM_SHOT_RAND_VALUES;
         gaShotInfo[i].m_vecShotVelocity.y += ms_afRandTable[nRandTableIndex] * pWeaponInfo->GetWeaponSpread();
-        nRandTableIndex = CGeneral::GetRandomNumber() % 20;
+        nRandTableIndex = CGeneral::GetRandomNumber() % NUM_SHOT_RAND_VALUES;
         gaShotInfo[i].m_vecShotVelocity.z += ms_afRandTable[nRandTableIndex];
     }
 
@@ -82,7 +82,7 @@ bool CShotInfo::AddShot(CEntity *pEntShotOwner, eWeaponType eShotType, CVector v
 
     if (pWeaponInfo->GetWeaponFlags() & WEAPONINFO_RANDSPEED)
     {
-        nRandTableIndex = CGeneral::GetRandomNumber() % 20;
+        nRandTableIndex = CGeneral::GetRandomNumber() % NUM_SHOT_RAND_VALUES;
         gaShotInfo[i].m_vecShotVelocity *= pWeaponInfo->GetWeaponSpeed() + ms_afRandTable[nRandTableIndex];
     }
     else
@@ -100,7 +100,7 @@ void CShotInfo::Update()
     CShotInfo *pShotInfo;
     int32 i, nNumNearbyPeds;
 
-    for (i = 0; i < 100; i++)
+    for (i = 0; i < MAX_SHOTS; i++)
     {
         pShotInfo = &gaShotInfo[i];
 
@@ -118,10 +118,10 @@ void CShotInfo::Update()
             pShotInfo->m_bShotActive = false;
 
         if (nFlags & WEAPONINFO_SLOWSDOWN)
-            pShotInfo->m_vecShotVelocity *= CMaths::Pow(0.96f, CTimer::ms_fTimeStep);
+            pShotInfo->m_vecShotVelocity *= CMaths::Pow(SHOT_SLOW_DOWN_RATE, CTimer::ms_fTimeStep);
 
         if (nFlags & WEAPONINFO_EXPANDS)
-            pShotInfo->m_fShotRadius += CTimer::ms_fTimeStep * 0.075f;
+            pShotInfo->m_fShotRadius += CTimer::ms_fTimeStep * SHOT_EXPAND_RATE;
 
         pShotInfo->m_vecShotPosition += pShotInfo->m_vecShotVelocity * CTimer::ms_fTimeStep;
 
@@ -135,7 +135,7 @@ void CShotInfo::Update()
             if (fRadSqr < 1.0f)
                 fRadSqr = 1.0f;
 
-            nNumNearbyPeds = 16;
+            nNumNearbyPeds = CEntityScanner::MAX_NUM_ENTITIES;
             CEntity **ppNearbyPeds = ((CPed *)pShotInfo->m_pEntShotOwner)->GetPedIntelligence()->GetNearbyPeds();
 
             while (nNumNearbyPeds > 0)
