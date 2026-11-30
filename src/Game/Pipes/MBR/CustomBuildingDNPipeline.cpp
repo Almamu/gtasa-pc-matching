@@ -399,10 +399,10 @@ void CCustomBuildingDNPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *o
 
             RwD3D9SetTexture(pEnvMatData->pEnvTexture, 1);
 
-            // a literal: the exe's one 254.0f is __real@437e0000 (86be90), which CustomCarEnvMapPipeline.cpp's and
-            // CustomRoadsignMgr.cpp's literals read too, so it isn't a constant of this file (was the invented
-            // SHININESS_SCALE)
-            int32 shininess = pEnvMatData->GetfShininess() * 254.0f;
+            // a literal (through the #define): the exe's one 254.0f is __real@437e0000 (86be90), which
+            // CustomCarEnvMapPipeline.cpp's and CustomRoadsignMgr.cpp's literals read too, so it isn't a constant of
+            // this file (was the invented SHININESS_SCALE)
+            int32 shininess = pEnvMatData->GetfShininess() * ENVMAP_SHININESS_SCALE;
             if (shininess > 255)
                 shininess = 255;
 

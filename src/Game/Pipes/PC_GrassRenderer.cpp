@@ -13,7 +13,7 @@ CVector CGrassRenderer::m_vecCameraPos;
 static RwTexture *_pPlantTexture;
 float CGrassRenderer::m_closeDist;
 float CGrassRenderer::m_windBending;
-float CGrassRenderer::m_farDist = 10.0f;
+float CGrassRenderer::m_farDist = GRASS_DEFAULT_FAR_ALPHA_DIST;
 // libGTASA's DWARF has it as this file's static (PC_GrassRenderer.cpp:87, no location: mobile never reads it); the
 // exe's .data has it right after m_farDist (8d1330) with 0xFFFF, so it's defined here
 static uint16 m_currScanCode = 0xFFFF;
@@ -138,7 +138,7 @@ RwBool CGrassRenderer::DrawTriPlants(PPTriPlant *triPlants, RwInt32 numTriPlants
             farDist = m_farDist * 0.5f;
         }
 
-        const float farFadeLimit = farDist + 20.0f;
+        const float farFadeLimit = farDist + GRASS_FAR_FADE_DIST;
 
         if (dist > farFadeLimit)
         {
@@ -160,7 +160,7 @@ RwBool CGrassRenderer::DrawTriPlants(PPTriPlant *triPlants, RwInt32 numTriPlants
             PCcolour.alpha = srcAlpha;
         else
         {
-            int32 alpha = CMaths::Floor((farFadeLimit - dist) / 20.0f * srcAlpha);
+            int32 alpha = CMaths::Floor((farFadeLimit - dist) / GRASS_FAR_FADE_DIST * srcAlpha);
             alpha = CMaths::Min(alpha, 255.0f);
             alpha = CMaths::Max(alpha, 0.0f);
             PCcolour.alpha = alpha;
@@ -301,7 +301,7 @@ void CPPTriPlantBuffer::IncreaseBufferIndex(int32 pipeMode, int32 amount)
 
 bool8 CPPTriPlantBuffer::SetPlantModelsTab(uint32 index, RpAtomic **pPlantModels)
 {
-    if (index >= 4)
+    if (index >= NUM_PPPLANTBUF_MODEL_SETS)
         return false;
 
     m_pPlantModelsTab[index] = pPlantModels;
@@ -310,7 +310,7 @@ bool8 CPPTriPlantBuffer::SetPlantModelsTab(uint32 index, RpAtomic **pPlantModels
 
 RpAtomic **CPPTriPlantBuffer::GetPlantModelsTab(uint32 index)
 {
-    if (index >= 4)
+    if (index >= NUM_PPPLANTBUF_MODEL_SETS)
         return NULL;
 
     RpAtomic **plantModels = m_pPlantModelsTab[index];

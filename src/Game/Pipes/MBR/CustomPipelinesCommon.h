@@ -14,6 +14,11 @@
 #define CBMATFX_ENVMAP_PASS_BIT 0x1  // an environment map
 #define CBMATFX_PASS_BITS 0x7
 
+// an environment map's shininess (0 to 1) to the alpha of the texture factor its pass blends by (capped at 255). A
+// #define, so it stays the exe's one shared literal (__real@437e0000, 86be90), which CustomRoadsignMgr.cpp reads too.
+// Real name unknown: Android has the literal
+#define ENVMAP_SHININESS_SCALE 254.0f  // real name unknown
+
 inline uint32 CARFX_GET_PASS_CFG(RpMaterial *pMAT)
 {
     const uint32 passMask = *(uint32 *)&pMAT->surfaceProps.specular;

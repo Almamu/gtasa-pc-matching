@@ -48,13 +48,21 @@ enum
 
 // the plants CPPTriPlantBuffer holds before it draws them (name ours, not the original's (unconfirmed))
 #define PPTRIPLANT_BUFFER_SIZE 32
+// CPPTriPlantBuffer's model sets, one per PPPLANTBUF_MODEL_SET. Real name unknown: Android has the literal
+#define NUM_PPPLANTBUF_MODEL_SETS 4  // real name unknown
+// CGrassRenderer's alpha distances: m_farDist's start value, the ones CPlantMgr::Initialise sets, and the distance past
+// the far one over which the plants fade out. Real names unknown: Android has the literals
+#define GRASS_DEFAULT_FAR_ALPHA_DIST 10.0f  // real name unknown
+#define GRASS_CLOSE_ALPHA_DIST 3.0f  // real name unknown
+#define GRASS_FAR_ALPHA_DIST 60.0f  // real name unknown
+#define GRASS_FAR_FADE_DIST 20.0f  // real name unknown
 
 class CPPTriPlantBuffer
 {
     int32 m_currentIndex;
     PPTriPlant m_Buffer[PPTRIPLANT_BUFFER_SIZE];
     int32 m_plantModelsSet;
-    RpAtomic **m_pPlantModelsTab[4];
+    RpAtomic **m_pPlantModelsTab[NUM_PPPLANTBUF_MODEL_SETS];
 
 public:
     // defined in PC_GrassRenderer.cpp at libGTASA's places (:414/:429), not inline (both are strong symbols in libGTASA),

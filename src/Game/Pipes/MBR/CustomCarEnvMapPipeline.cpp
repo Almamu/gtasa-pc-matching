@@ -710,7 +710,7 @@ void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *ob
             RwD3D9SetTransform(D3DTS_TEXTURE1, matrix);
             RwD3D9SetTexture(pEnvMatData->pEnvTexture, 1);
 
-            int32 shininess = pEnvMatData->GetfShininess() * fLightingMult * 254.0f;
+            int32 shininess = pEnvMatData->GetfShininess() * fLightingMult * ENVMAP_SHININESS_SCALE;
             if (shininess > 255)
                 shininess = 255;
 

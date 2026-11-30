@@ -40,21 +40,21 @@
 uint16 CPlantMgr::m_scanCode = 0;
 CRGBA CPlantMgr::m_AmbientColor(255, 255, 255, 255);
 CPlantLocTri *CPlantMgr::m_UnusedLocTriListHead = NULL;
-CPlantLocTri *CPlantMgr::m_CloseLocTriListHead[4] = {NULL};
-CPlantLocTri CPlantMgr::m_LocTrisTab[256];
+CPlantLocTri *CPlantMgr::m_CloseLocTriListHead[NUM_PLANT_SLOTS] = {NULL};
+CPlantLocTri CPlantMgr::m_LocTrisTab[MAX_NUM_PLANT_LOCTRIS];
 CPlantColEntEntry *CPlantMgr::m_UnusedColEntListHead = NULL;
 CPlantColEntEntry *CPlantMgr::m_CloseColEntListHead = NULL;
-CPlantColEntEntry CPlantMgr::m_ColEntCacheTab[40];
-RwTexture *CPlantMgr::PC_PlantTextureTab0[4] = {NULL};
-RwTexture *CPlantMgr::PC_PlantTextureTab1[4] = {NULL};
-RwTexture *CPlantMgr::PC_PlantTextureTab2[4] = {NULL};
-RwTexture *CPlantMgr::PC_PlantTextureTab3[4] = {NULL};
-RwTexture **CPlantMgr::PC_PlantSlotTextureTab[4] = {NULL};
-RpAtomic *CPlantMgr::PC_PlantModelsTab0[4] = {NULL};
-RpAtomic *CPlantMgr::PC_PlantModelsTab1[4] = {NULL};
-RpAtomic *CPlantMgr::PC_PlantModelsTab2[4] = {NULL};
-RpAtomic *CPlantMgr::PC_PlantModelsTab3[4] = {NULL};
-RpAtomic **CPlantMgr::PC_PlantModelSlotTab[4] = {NULL};
+CPlantColEntEntry CPlantMgr::m_ColEntCacheTab[MAX_NUM_PLANT_COLENTRIES];
+RwTexture *CPlantMgr::PC_PlantTextureTab0[NUM_PLANT_TEXTURES_PER_SET] = {NULL};
+RwTexture *CPlantMgr::PC_PlantTextureTab1[NUM_PLANT_TEXTURES_PER_SET] = {NULL};
+RwTexture *CPlantMgr::PC_PlantTextureTab2[NUM_PLANT_TEXTURES_PER_SET] = {NULL};
+RwTexture *CPlantMgr::PC_PlantTextureTab3[NUM_PLANT_TEXTURES_PER_SET] = {NULL};
+RwTexture **CPlantMgr::PC_PlantSlotTextureTab[NUM_PLANT_SLOTS] = {NULL};
+RpAtomic *CPlantMgr::PC_PlantModelsTab0[NUM_PLANT_MODELS_PER_SET] = {NULL};
+RpAtomic *CPlantMgr::PC_PlantModelsTab1[NUM_PLANT_MODELS_PER_SET] = {NULL};
+RpAtomic *CPlantMgr::PC_PlantModelsTab2[NUM_PLANT_MODELS_PER_SET] = {NULL};
+RpAtomic *CPlantMgr::PC_PlantModelsTab3[NUM_PLANT_MODELS_PER_SET] = {NULL};
+RpAtomic **CPlantMgr::PC_PlantModelSlotTab[NUM_PLANT_SLOTS] = {NULL};
 
 #define SAFE_DESTROY_ATOMIC(a) \
     if (a) \
@@ -96,7 +96,7 @@ void CPlantMgr::Shutdown()
         }
     }
 
-    for (int32 i = 0; i < 4; i++)
+    for (int32 i = 0; i < NUM_PLANT_MODELS_PER_SET; i++)
     {
         SAFE_DESTROY_ATOMIC(PC_PlantModelsTab0[i]);
         SAFE_DESTROY_ATOMIC(PC_PlantModelsTab1[i]);
@@ -104,7 +104,7 @@ void CPlantMgr::Shutdown()
         SAFE_DESTROY_ATOMIC(PC_PlantModelsTab3[i]);
     }
 
-    for (int32 i = 0; i < 4; i++)
+    for (int32 i = 0; i < NUM_PLANT_TEXTURES_PER_SET; i++)
     {
         SAFE_DESTROY_TEXTURE(PC_PlantTextureTab0[i]);
         SAFE_DESTROY_TEXTURE(PC_PlantTextureTab1[i]);
@@ -159,7 +159,7 @@ bool8 CPlantMgr::Update(const CVector &cameraPos)
         _ColEntityCache_Update(cameraPos, false);
     else
         _ColEntityCache_Update(cameraPos, true);
-    const int32 iTriProcessSkipMask = nLocTriSkipCounter++ & 7;
+    const int32 iTriProcessSkipMask = nLocTriSkipCounter++ & PLANTMGR_TRI_SKIP_MASK;
     _UpdateLocTris(cameraPos, iTriProcessSkipMask);
 
     return true;
@@ -244,7 +244,7 @@ void CPlantMgr::Render()
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)0);
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)rwALPHATESTFUNCTIONALWAYS);
 
-    for (int32 slot = 0; slot < 4; slot++)
+    for (int32 slot = 0; slot < NUM_PLANT_SLOTS; slot++)
     {
         RwTexture **ppTextures = PC_PlantSlotTextureTab[slot];
         CPlantLocTri *pLocTri = m_CloseLocTriListHead[slot];
@@ -272,7 +272,7 @@ void CPlantMgr::Render()
             {
                 CPlantSurfProp *pSurfProp = CPlantSurfPropMgr::GetSurfProperties(pLocTri->m_nSurfaceType);
 
-                for (int32 n = 0; n < 3; n++)
+                for (int32 n = 0; n < NUM_PLANTS_PER_LOCTRI; n++)
                 {
                     CPlantSurfPropPlantData *pPlantData = &pSurfProp->m_PlantData[n];
 
@@ -372,7 +372,7 @@ bool8 CPlantMgr::_ColEntityCache_Update(const CVector &camPos, bool8 bQuickUpdat
                 if (pEntry->m_pEntity)
                 {
                     const float distSqr = _CalcDistanceSqrToEntity(pEntry->m_pEntity, camPos);
-                    if (distSqr > 340.0f * 340.0f || !pEntry->m_pEntity->IsInCurrentArea())
+                    if (distSqr > PLANTMGR_COLENTITY_RANGE_SQR || !pEntry->m_pEntity->IsInCurrentArea())
                         pEntry->ReleaseEntry();
                 }
                 else
@@ -388,15 +388,15 @@ bool8 CPlantMgr::_ColEntityCache_Update(const CVector &camPos, bool8 bQuickUpdat
 
         {
             const CVector vecCentre = camPos;
-            const float Left = vecCentre.x - 340.0f;
-            const float Bottom = vecCentre.y - 340.0f;
-            const float Right = vecCentre.x + 340.0f;
-            const float Top = vecCentre.y + 340.0f;
+            const float Left = vecCentre.x - PLANTMGR_COLENTITY_RANGE;
+            const float Bottom = vecCentre.y - PLANTMGR_COLENTITY_RANGE;
+            const float Right = vecCentre.x + PLANTMGR_COLENTITY_RANGE;
+            const float Top = vecCentre.y + PLANTMGR_COLENTITY_RANGE;
 
-            const int32 nLeft = MAX((int32)CMaths::Floor(Left / 50.0f + 60.0f), 0);
-            const int32 nBottom = MAX((int32)CMaths::Floor(Bottom / 50.0f + 60.0f), 0);
-            const int32 nRight = MIN((int32)CMaths::Floor(Right / 50.0f + 60.0f), 119);
-            const int32 nTop = MIN((int32)CMaths::Floor(Top / 50.0f + 60.0f), 119);
+            const int32 nLeft = MAX((int32)SECTOR_FROM_COORD(Left), 0);
+            const int32 nBottom = MAX((int32)SECTOR_FROM_COORD(Bottom), 0);
+            const int32 nRight = MIN((int32)SECTOR_FROM_COORD(Right), NUM_SECTORS_X - 1);
+            const int32 nTop = MIN((int32)SECTOR_FROM_COORD(Top), NUM_SECTORS_Y - 1);
 
             CWorld::AdvanceCurrentScanCode();
 
@@ -441,7 +441,7 @@ bool8 CPlantMgr::_ColEntityCache_Update(const CVector &camPos, bool8 bQuickUpdat
                                 if (!pEntry)
                                 {
                                     const float distSqr = _CalcDistanceSqrToEntity(pEntity, camPos);
-                                    if (distSqr <= 340.0f * 340.0f)
+                                    if (distSqr <= PLANTMGR_COLENTITY_RANGE_SQR)
                                     {
                                         _ColEntityCache_Add(pEntity, false);
                                         if (!m_UnusedColEntListHead)
@@ -533,7 +533,7 @@ bool8 CPlantMgr::_ProcessEntryCollisionDataSections(CPlantColEntEntry *pEntry, c
             CBox sectionBBox;
             sectionBBox.Set(tBB[0], tBB[1]);
             sectionBBox.Recalc();
-            rangeCamSphere.Set(100.0f, camPos);
+            rangeCamSphere.Set(PLANTMGR_LOCTRI_RANGE, camPos);
 
             if (CCollision::TestSphereBox(rangeCamSphere, sectionBBox))
                 _ProcessEntryCollisionDataSections_AddLocTris(pEntry, camPos, iTriProcessSkipMask, section.startIndex,
@@ -568,7 +568,7 @@ void CPlantMgr::_ProcessEntryCollisionDataSections_RemoveLocTris(CPlantColEntEnt
 
         if (iTriProcessSkipMask != PLANTMGR_PROCESS_ALL_TRIS)
         {
-            if (iTriProcessSkipMask != (i & 7))
+            if (iTriProcessSkipMask != (i & PLANTMGR_TRI_SKIP_MASK))
                 continue;
         }
 
@@ -593,9 +593,10 @@ void CPlantMgr::_ProcessEntryCollisionDataSections_RemoveLocTris(CPlantColEntEnt
             const float colDistSqr6 = colDistMV23.MagnitudeSqr();
             const float colDistSqr7 = colDistMV31.MagnitudeSqr();
 
-            if (colDistSqr1 >= 100.0f * 100.0f && colDistSqr2 >= 100.0f * 100.0f && colDistSqr3 >= 100.0f * 100.0f &&
-                colDistSqr4 >= 100.0f * 100.0f && colDistSqr5 >= 100.0f * 100.0f && colDistSqr6 >= 100.0f * 100.0f &&
-                colDistSqr7 >= 100.0f * 100.0f)
+            if (colDistSqr1 >= PLANTMGR_LOCTRI_RANGE_SQR && colDistSqr2 >= PLANTMGR_LOCTRI_RANGE_SQR &&
+                colDistSqr3 >= PLANTMGR_LOCTRI_RANGE_SQR && colDistSqr4 >= PLANTMGR_LOCTRI_RANGE_SQR &&
+                colDistSqr5 >= PLANTMGR_LOCTRI_RANGE_SQR && colDistSqr6 >= PLANTMGR_LOCTRI_RANGE_SQR &&
+                colDistSqr7 >= PLANTMGR_LOCTRI_RANGE_SQR)
             {
                 pLocTri->Release();
                 pEntry->m_LocTriArray[i] = NULL;
@@ -619,7 +620,7 @@ void CPlantMgr::_ProcessEntryCollisionDataSections_AddLocTris(CPlantColEntEntry 
     {
         if (iTriProcessSkipMask != PLANTMGR_PROCESS_ALL_TRIS)
         {
-            if (iTriProcessSkipMask != (i & 7))
+            if (iTriProcessSkipMask != (i & PLANTMGR_TRI_SKIP_MASK))
                 continue;
         }
 
@@ -659,9 +660,10 @@ void CPlantMgr::_ProcessEntryCollisionDataSections_AddLocTris(CPlantColEntEntry 
         const float colDistSqr6 = colDistMV23.MagnitudeSqr();
         const float colDistSqr7 = colDistMV31.MagnitudeSqr();
 
-        if (colDistSqr1 < 100.0f * 100.0f || colDistSqr2 < 100.0f * 100.0f || colDistSqr3 < 100.0f * 100.0f ||
-            colDistSqr4 < 100.0f * 100.0f || colDistSqr5 < 100.0f * 100.0f || colDistSqr6 < 100.0f * 100.0f ||
-            colDistSqr7 < 100.0f * 100.0f)
+        if (colDistSqr1 < PLANTMGR_LOCTRI_RANGE_SQR || colDistSqr2 < PLANTMGR_LOCTRI_RANGE_SQR ||
+            colDistSqr3 < PLANTMGR_LOCTRI_RANGE_SQR || colDistSqr4 < PLANTMGR_LOCTRI_RANGE_SQR ||
+            colDistSqr5 < PLANTMGR_LOCTRI_RANGE_SQR || colDistSqr6 < PLANTMGR_LOCTRI_RANGE_SQR ||
+            colDistSqr7 < PLANTMGR_LOCTRI_RANGE_SQR)
         {
             bool8 createsPlants = g_surfaceInfos.CreatesPlants(pColTri->m_nSurfaceType);
             bool8 createsObjects = g_surfaceInfos.CreatesObjects(pColTri->m_nSurfaceType);
@@ -891,7 +893,7 @@ CPlantLocTri *CPlantLocTri::Add(const RwV3d &v1, const RwV3d &v2, const RwV3d &v
 
 void CPlantLocTri::Release()
 {
-    for (int32 n = 0; n < 3; n++)
+    for (int32 n = 0; n < NUM_PLANTS_PER_LOCTRI; n++)
         m_nMaxNumPlants[n] = 0;
 
     if (m_createdObjects)

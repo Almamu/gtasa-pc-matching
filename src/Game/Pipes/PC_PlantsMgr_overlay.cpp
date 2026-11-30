@@ -125,7 +125,7 @@ static bool8 loadGrassModelSet(RpAtomic **ppAtomics, const char **ppNames)
     char path[128];
     RwRGBA color = {0, 0, 0, 50};
 
-    for (int32 i = 0; i < 4; i++)
+    for (int32 i = 0; i < NUM_PLANT_MODELS_PER_SET; i++)
     {
         sprintf(path, "models\\grass\\%s", ppNames[i]);
 
@@ -286,7 +286,7 @@ bool8 CPlantSurfPropMgr::LoadPlantsDat(const char *pFilename)
             field++;
         } while (pToken);
 
-        if (field < 18)
+        if (field < NUM_PLANT_CONFIG_FIELDS)
             return false;
     }
 
@@ -343,12 +343,12 @@ bool8 CPlantMgr::ReloadConfig()
     if (!CPlantSurfPropMgr::Initialise())
         return false;
 
-    for (int32 i = 0; i < 4; i++)
+    for (int32 i = 0; i < NUM_PLANT_SLOTS; i++)
         m_CloseLocTriListHead[i] = NULL;
 
     m_UnusedLocTriListHead = &m_LocTrisTab[0];
 
-    for (int32 i = 0; i < 256; i++)
+    for (int32 i = 0; i < MAX_NUM_PLANT_LOCTRIS; i++)
     {
         CPlantLocTri *pLocTri = &m_LocTrisTab[i];
 
@@ -359,7 +359,7 @@ bool8 CPlantMgr::ReloadConfig()
         pLocTri->m_Center = CVector(0.0f, 0.0f, 0.0f);
 
         pLocTri->m_nSurfaceType = 0;
-        for (int32 n = 0; n < 3; n++)
+        for (int32 n = 0; n < NUM_PLANTS_PER_LOCTRI; n++)
             pLocTri->m_nMaxNumPlants[n] = 0;
 
         // The links are set through the array with an if each, where Android has ternaries through pLocTri: the
@@ -371,7 +371,7 @@ bool8 CPlantMgr::ReloadConfig()
         else
             m_LocTrisTab[i].m_pPrevTri = &m_LocTrisTab[i - 1];
 
-        if (i == 255)
+        if (i == MAX_NUM_PLANT_LOCTRIS - 1)
             m_LocTrisTab[i].m_pNextTri = NULL;
         else
             m_LocTrisTab[i].m_pNextTri = &m_LocTrisTab[i + 1];
@@ -380,7 +380,7 @@ bool8 CPlantMgr::ReloadConfig()
     m_CloseColEntListHead = NULL;
     m_UnusedColEntListHead = &m_ColEntCacheTab[0];
 
-    for (int32 i = 0; i < 40; i++)
+    for (int32 i = 0; i < MAX_NUM_PLANT_COLENTRIES; i++)
     {
         CPlantColEntEntry *pEntry = &m_ColEntCacheTab[i];
 
@@ -394,7 +394,7 @@ bool8 CPlantMgr::ReloadConfig()
         else
             m_ColEntCacheTab[i].m_pPrevEntry = &m_ColEntCacheTab[i - 1];
 
-        if (i == 39)
+        if (i == MAX_NUM_PLANT_COLENTRIES - 1)
             m_ColEntCacheTab[i].m_pNextEntry = NULL;
         else
             m_ColEntCacheTab[i].m_pNextEntry = &m_ColEntCacheTab[i + 1];
@@ -438,11 +438,11 @@ bool8 CPlantMgr::Initialise()
     PC_PlantSlotTextureTab[2] = PC_PlantTextureTab0;
     PC_PlantSlotTextureTab[3] = PC_PlantTextureTab1;
 
-    const char *grass0[4] = {"grass0_1.dff", "grass0_2.dff", "grass0_3.dff", "grass0_4.dff"};
+    const char *grass0[NUM_PLANT_MODELS_PER_SET] = {"grass0_1.dff", "grass0_2.dff", "grass0_3.dff", "grass0_4.dff"};
     if (!loadGrassModelSet(PC_PlantModelsTab0, grass0))
         return false;
 
-    const char *grass1[4] = {"grass1_1.dff", "grass1_2.dff", "grass1_3.dff", "grass1_4.dff"};
+    const char *grass1[NUM_PLANT_MODELS_PER_SET] = {"grass1_1.dff", "grass1_2.dff", "grass1_3.dff", "grass1_4.dff"};
     if (!loadGrassModelSet(PC_PlantModelsTab1, grass1))
         return false;
 
@@ -455,7 +455,7 @@ bool8 CPlantMgr::Initialise()
     CGrassRenderer::SetPlantModelsTab(1, PC_PlantModelSlotTab[0]);
     CGrassRenderer::SetPlantModelsTab(2, PC_PlantModelSlotTab[0]);
     CGrassRenderer::SetPlantModelsTab(3, PC_PlantModelSlotTab[0]);
-    CGrassRenderer::SetCloseFarAlphaDist(3.0f, 60.0f);
+    CGrassRenderer::SetCloseFarAlphaDist(GRASS_CLOSE_ALPHA_DIST, GRASS_FAR_ALPHA_DIST);
 
     return true;
 }
