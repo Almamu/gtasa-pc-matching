@@ -240,9 +240,9 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
 - **PC's stencil shadows** (#4451): `src/Game/Renderer/StencilShadows.cpp` is compiled as it is (the vehicles' and
   shadow-meshed objects' volumes, z-fail counted in two culled passes, then a darkening rectangle where the count
   isn't 0). RWMBR's `barstate.cpp` sets and reads RenderWare's stencil states (`PC:`; Android's refused them) and
-  sends them to GL through `renderer/glue/rwmbr_stencil.cpp` (`PC D3D9:`: D3D9's compare functions and stencil
-  operations, INCR/DECR wrapping), on the render queue's `rqDebugMarker` slot until the queue has commands of its own
-  (#4633). The camera clear clears the stencil with the depth, as D3D9's does. Peds' shadows are `CRealTimeShadow`'s,
+  queues them as the render queue's own stencil commands (`rqEnableStencil`, `rqStencilFunc`, `rqStencilOp`,
+  `rqStencilWriteMask`, `PC:`, #4633; their GL calls in `rq/es2/RQES2State.cpp`): D3D9's compare functions are the
+  depth test's `RQDepthFunc`, its stencil operations `RQStencilOp` (INCR/DECR wrap, the SAT ones clamp). The camera clear clears the stencil with the depth, as D3D9's does. Peds' shadows are `CRealTimeShadow`'s,
   not stencil ones, on PC too.
 - **Left to the pipelines' siblings**: the shaders' at most three directional lights (the third behind the mobile
   effect setting) and their lit colour ×1.5 (#4453; the lights' own ×1.5 in `EmuLighting.cpp` is gone, `PC:`); PC's render callback modulates an unlit prelit mesh by a non-white

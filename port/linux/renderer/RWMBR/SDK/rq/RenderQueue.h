@@ -49,6 +49,12 @@ enum RQCommand
     rqEnableBlend,
     rqBlendFunc,
     rqDepthFunc,
+    // PC: the stencil test, which PC's stencil shadows set (D3D9's D3DRS_STENCIL*, through RenderWare's stencil
+    // render states: driver/mbr/barstate.cpp). Android's game draws no stencil, so its queue has no such commands
+    rqEnableStencil,
+    rqStencilFunc,
+    rqStencilOp,
+    rqStencilWriteMask,
     rqSetCull,
     rqDisableCull,
     rqSetAlphaTest,

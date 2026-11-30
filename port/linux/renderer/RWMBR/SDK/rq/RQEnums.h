@@ -26,6 +26,20 @@ enum RQDepthFunc
     RDF_Always,
 };
 
+// PC: the stencil operations, D3D9's D3DSTENCILOP (and RenderWare's RwStencilOperation) in the same order, from 0:
+// the plain INCR and DECR wrap, the SAT ones clamp (rqStencilOp)
+enum RQStencilOp
+{
+    RSO_Keep,
+    RSO_Zero,
+    RSO_Replace,
+    RSO_IncrSat,
+    RSO_DecrSat,
+    RSO_Invert,
+    RSO_Incr,
+    RSO_Decr,
+};
+
 enum RQCullMode
 {
     RCM_None,
