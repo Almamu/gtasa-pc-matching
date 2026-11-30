@@ -15,7 +15,7 @@
 // LittleTest
 #include "../Core/Pad.h"
 
-CActiveSkidmark CSkidmarks::aSkidmarks[32];
+CActiveSkidmark CSkidmarks::aSkidmarks[NUM_SKIDMARKS];
 
 RwRGBA SKID_COLOR_DEFAULT = {0, 0, 0, 255};
 RwRGBA SKID_COLOR_SAND = {69, 69, 61, 255};
@@ -23,7 +23,7 @@ RwRGBA SKID_COLOR_MUD = {45, 31, 4, 255};
 RwRGBA SKID_COLOR_BLOOD = {32, 0, 0, 255};
 
 static RwTexture *gpSkidTex;
-static RwImVertexIndex SkidmarkIndexList[96];
+static RwImVertexIndex SkidmarkIndexList[NUM_SKIDMARK_POINTS * 6];  // two triangles per point
 
 void CSkidmarks::Init()
 {
@@ -34,13 +34,13 @@ void CSkidmarks::Init()
 
     CTxdStore::PopCurrentTxd();
 
-    for (int32 C = 0; C < 32; C++)
+    for (int32 C = 0; C < NUM_SKIDMARKS; C++)
     {
         aSkidmarks[C].Status = CActiveSkidmark::EMPTY;
         aSkidmarks[C].bUpdatedThisFrame = false;
     }
 
-    for (int32 C = 0; C < 16; C++)
+    for (int32 C = 0; C < NUM_SKIDMARK_POINTS; C++)
     {
         SkidmarkIndexList[C * 6 + 0] = C * 2;
         SkidmarkIndexList[C * 6 + 1] = C * 2 + 2;
@@ -60,7 +60,7 @@ void CSkidmarks::Shutdown()
 
 void CSkidmarks::Clear()
 {
-    for (int32 C = 0; C < 32; C++)
+    for (int32 C = 0; C < NUM_SKIDMARKS; C++)
     {
         aSkidmarks[C].Status = CActiveSkidmark::EMPTY;
         aSkidmarks[C].bUpdatedThisFrame = false;
@@ -69,7 +69,7 @@ void CSkidmarks::Clear()
 
 void CSkidmarks::Update()
 {
-    for (int32 C = 0; C < 32; C++)
+    for (int32 C = 0; C < NUM_SKIDMARKS; C++)
     {
         // pSkidmark is Android's (unused there). The original reads NumPoints through both names: its first test is
         // scheduled above the Status store, as only a read through aSkidmarks[C] (the store's own name) can be, and the
@@ -83,20 +83,20 @@ void CSkidmarks::Update()
             {
                 aSkidmarks[C].Status = CActiveSkidmark::INACTIVE;
 
-                if (aSkidmarks[C].NumPoints < 4)
+                if (aSkidmarks[C].NumPoints < SKIDMARK_SHORT_POINTS)
                 {
-                    aSkidmarks[C].FadeOutTime = CTimer::GetTimeInMilliseconds() + 2500;
-                    aSkidmarks[C].RemoveTime = CTimer::GetTimeInMilliseconds() + 5000;
+                    aSkidmarks[C].FadeOutTime = CTimer::GetTimeInMilliseconds() + SKIDMARK_SHORT_FADE_TIME;
+                    aSkidmarks[C].RemoveTime = CTimer::GetTimeInMilliseconds() + SKIDMARK_SHORT_REMOVE_TIME;
                 }
-                else if (pSkidmark->NumPoints < 9)
+                else if (pSkidmark->NumPoints < SKIDMARK_MEDIUM_POINTS)
                 {
-                    aSkidmarks[C].FadeOutTime = CTimer::GetTimeInMilliseconds() + 5000;
-                    aSkidmarks[C].RemoveTime = CTimer::GetTimeInMilliseconds() + 10000;
+                    aSkidmarks[C].FadeOutTime = CTimer::GetTimeInMilliseconds() + SKIDMARK_MEDIUM_FADE_TIME;
+                    aSkidmarks[C].RemoveTime = CTimer::GetTimeInMilliseconds() + SKIDMARK_MEDIUM_REMOVE_TIME;
                 }
                 else
                 {
-                    aSkidmarks[C].FadeOutTime = CTimer::GetTimeInMilliseconds() + 10000;
-                    aSkidmarks[C].RemoveTime = CTimer::GetTimeInMilliseconds() + 20000;
+                    aSkidmarks[C].FadeOutTime = CTimer::GetTimeInMilliseconds() + SKIDMARK_LONG_FADE_TIME;
+                    aSkidmarks[C].RemoveTime = CTimer::GetTimeInMilliseconds() + SKIDMARK_LONG_REMOVE_TIME;
                 }
             }
             break;
@@ -134,7 +134,7 @@ void CSkidmarks::Render()
 
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)RwTextureGetRaster(gpSkidTex));
 
-    for (int32 C = 0; C < 32; C++)
+    for (int32 C = 0; C < NUM_SKIDMARKS; C++)
     {
         CActiveSkidmark *pSkidmark = &aSkidmarks[C];
 
@@ -202,9 +202,9 @@ void CSkidmarks::Render()
                 RwIm3DVertexSetRGBA(vert, skidColor.red, skidColor.green, skidColor.blue, Brightness);
                 RwIm3DVertexSetPos(vert, pSkidmark->aPoints[Point].x + pSkidmark->SidesX[Point],
                                    pSkidmark->aPoints[Point].y + pSkidmark->SidesY[Point],
-                                   pSkidmark->aPoints[Point].z + 0.1f);
+                                   pSkidmark->aPoints[Point].z + SKIDMARK_HEIGHT_ABOVE_GROUND);
                 RwIm3DVertexSetU(vert, 0.0f);
-                RwIm3DVertexSetV(vert, Point * 5.01f);
+                RwIm3DVertexSetV(vert, Point * SKIDMARK_V_PER_POINT);
 
                 // The DWARF's one `vert` moves on to the second vertex: libGTASA's rows for its setters (515,
                 // 516-518, 519, 520) are laid out as the first vertex's (507, 508-510, 511, 512), which Android's
@@ -215,9 +215,9 @@ void CSkidmarks::Render()
                 RwIm3DVertexSetRGBA(vert, skidColor.red, skidColor.green, skidColor.blue, Brightness);
                 RwIm3DVertexSetPos(vert, pSkidmark->aPoints[Point].x - pSkidmark->SidesX[Point],
                                    pSkidmark->aPoints[Point].y - pSkidmark->SidesY[Point],
-                                   pSkidmark->aPoints[Point].z + 0.1f);
+                                   pSkidmark->aPoints[Point].z + SKIDMARK_HEIGHT_ABOVE_GROUND);
                 RwIm3DVertexSetU(vert, 1.0f);
-                RwIm3DVertexSetV(vert, Point * 5.01f);
+                RwIm3DVertexSetV(vert, Point * SKIDMARK_V_PER_POINT);
             }
 
             LittleTest();
@@ -260,28 +260,28 @@ void CSkidmarks::RegisterOne(UInt32 ID, const CVector &Coors, float CarFrontX, f
     // table has each loop's exit at its keyword's column and the second's C++ on a line of its own (706:5), and its
     // bound is a 16-character name, not 32 (columns 704:11 to :30 and 714:24 to :48)
     C = 0;
-    while (C < 32 && !(aSkidmarks[C].Status == CActiveSkidmark::ACTIVE && aSkidmarks[C].ID == ID))
+    while (C < NUM_SKIDMARKS && !(aSkidmarks[C].Status == CActiveSkidmark::ACTIVE && aSkidmarks[C].ID == ID))
         C++;
 
-    if (C < 32)
+    if (C < NUM_SKIDMARKS)
     {
         CActiveSkidmark *pSkidmark = &aSkidmarks[C];
 
         if ((pSkidmark->Type == SKIDMARKTYPE_BLOODY) != *pBloody)
         {
             pSkidmark->Status = CActiveSkidmark::INACTIVE;
-            pSkidmark->FadeOutTime = CTimer::GetTimeInMilliseconds() + 10000;
-            pSkidmark->RemoveTime = CTimer::GetTimeInMilliseconds() + 20000;
+            pSkidmark->FadeOutTime = CTimer::GetTimeInMilliseconds() + SKIDMARK_LONG_FADE_TIME;
+            pSkidmark->RemoveTime = CTimer::GetTimeInMilliseconds() + SKIDMARK_LONG_REMOVE_TIME;
         }
         else
         {
             pSkidmark->bUpdatedThisFrame = true;
 
-            if (CTimer::GetTimeInMilliseconds() - pSkidmark->LastPointStoredTime > 100)
+            if (CTimer::GetTimeInMilliseconds() - pSkidmark->LastPointStoredTime > SKIDMARK_POINT_INTERVAL)
             {
                 pSkidmark->LastPointStoredTime = CTimer::GetTimeInMilliseconds();
 
-                if (pSkidmark->NumPoints < 15)
+                if (pSkidmark->NumPoints < NUM_SKIDMARK_POINTS - 1)
                 {
                     pSkidmark->NumPoints++;
                     pSkidmark->aPoints[pSkidmark->NumPoints] = Coors;
@@ -340,8 +340,8 @@ void CSkidmarks::RegisterOne(UInt32 ID, const CVector &Coors, float CarFrontX, f
                 {
                     pSkidmark->Status = CActiveSkidmark::INACTIVE;
                     pSkidmark->LastPointStoredTime = CTimer::GetTimeInMilliseconds();
-                    pSkidmark->FadeOutTime = CTimer::GetTimeInMilliseconds() + 10000;
-                    pSkidmark->RemoveTime = CTimer::GetTimeInMilliseconds() + 20000;
+                    pSkidmark->FadeOutTime = CTimer::GetTimeInMilliseconds() + SKIDMARK_LONG_FADE_TIME;
+                    pSkidmark->RemoveTime = CTimer::GetTimeInMilliseconds() + SKIDMARK_LONG_REMOVE_TIME;
                     *pBloody = false;
                 }
             }
@@ -355,17 +355,17 @@ void CSkidmarks::RegisterOne(UInt32 ID, const CVector &Coors, float CarFrontX, f
     {
         int32 C = 0;
 
-        while (C < 32 && aSkidmarks[C].Status != CActiveSkidmark::EMPTY)
+        while (C < NUM_SKIDMARKS && aSkidmarks[C].Status != CActiveSkidmark::EMPTY)
         {
             C++;
         }
 
-        if (C >= 32)
+        if (C >= NUM_SKIDMARKS)
         {
             Int32 Test, BestTest = -1;
             UInt32 BestTime = 0xFFFFFFFF;
 
-            for (Test = 0; Test < 32; Test++)
+            for (Test = 0; Test < NUM_SKIDMARKS; Test++)
             {
                 if (!aSkidmarks[Test].bUpdatedThisFrame)
                 {
@@ -388,7 +388,7 @@ void CSkidmarks::RegisterOne(UInt32 ID, const CVector &Coors, float CarFrontX, f
                 C = BestTest;
         }
 
-        if (C < 32)
+        if (C < NUM_SKIDMARKS)
         {
             CActiveSkidmark *pSkidmark = &aSkidmarks[C];
 

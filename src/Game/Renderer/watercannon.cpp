@@ -28,8 +28,8 @@
 CWaterCannon CWaterCannons::aCannons[NUM_WATERCANNONS];
 // Android's statics, in libGTASA's order (DWARF: WaterCannonIndexList 39, WaterCannonVertices 40; Android's text has them
 // reversed); the original's .bss has the vertices first (c80550) and the indices after them (c80700-c80723)
-static RwImVertexIndex WaterCannonIndexList[18];
-static RwIm3DVertex WaterCannonVertices[12];
+static RwImVertexIndex WaterCannonIndexList[NUM_WATERCANNON_QUADS * 6];
+static RwIm3DVertex WaterCannonVertices[NUM_WATERCANNON_QUADS * 4];
 
 void CWaterCannon::Init()
 {
@@ -42,7 +42,7 @@ void CWaterCannon::Init()
         aPointsUsed[i] = false;
     }
 
-    for (int32 i = 0; i < 3; i++)
+    for (int32 i = 0; i < NUM_WATERCANNON_QUADS; i++)
     {
         int32 indexOff = i * 6;
         int32 vertexOff = i * 4;
@@ -62,7 +62,7 @@ void CWaterCannon::Update_OncePerFrame(Int16 StreamNumber)
 {
     Int16 i, Point;
 
-    if (CTimer::GetTimeInMilliseconds() > LastTimeElementStored + 150)
+    if (CTimer::GetTimeInMilliseconds() > LastTimeElementStored + WATERCANNON_POINT_INTERVAL)
     {
         PointClosestToOrigin = (PointClosestToOrigin + 1) % NUM_WATERCANNON_POINTS;
         aPointsUsed[PointClosestToOrigin] = false;
@@ -72,7 +72,7 @@ void CWaterCannon::Update_OncePerFrame(Int16 StreamNumber)
     {
         if (aPointsUsed[i])
         {
-            aSpeed[i].z -= CTimer::ms_fTimeStep * 0.004f;
+            aSpeed[i].z -= CTimer::ms_fTimeStep * WATERCANNON_GRAVITY;
             aPoints[i] += aSpeed[i] * CTimer::ms_fTimeStep;
         }
     }
@@ -81,11 +81,12 @@ void CWaterCannon::Update_OncePerFrame(Int16 StreamNumber)
     {
         if (aPointsUsed[i])
         {
-            gFireManager.ExtinguishPointWithWater(aPoints[i], 2.0f, 0.5f);
+            gFireManager.ExtinguishPointWithWater(aPoints[i], WATERCANNON_EXTINGUISH_RADIUS,
+                                                  WATERCANNON_EXTINGUISH_STRENGTH);
         }
     }
 
-    if (((CTimer::m_FrameCounter + StreamNumber) & 3) == 0)
+    if (((CTimer::m_FrameCounter + StreamNumber) & WATERCANNON_PUSH_FRAME_MASK) == 0)
     {
         PushPeds();
     }
@@ -111,7 +112,7 @@ void CWaterCannon::Render()
     Int16 i, Index, NextIndex;
     float Wider, TextCo;
     bool bOffsetCalculated;
-    CVector Offset[3];
+    CVector Offset[NUM_WATERCANNON_QUADS];
 
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
@@ -143,7 +144,7 @@ void CWaterCannon::Render()
         {
             CVector Diff;
             Diff = aPoints[NextIndex] - aPoints[Index];
-            if (Diff.MagnitudeSqr() < 25.0f)
+            if (Diff.MagnitudeSqr() < WATERCANNON_MAX_SEGMENT_LENGTH_SQR)
             {
                 if (!bOffsetCalculated)
                 {
@@ -172,12 +173,12 @@ void CWaterCannon::Render()
 
                 int32 alpha = 64.0f - 64.0f * (i / 32.0f);
 
-                for (int32 vtx = 0; vtx < 12; vtx++)
+                for (int32 vtx = 0; vtx < NUM_WATERCANNON_QUADS * 4; vtx++)
                 {
                     RwIm3DVertexSetRGBA(&WaterCannonVertices[vtx], 200, 200, 255, alpha);
                 }
 
-                for (int32 offId = 0; offId < 3; offId++)
+                for (int32 offId = 0; offId < NUM_WATERCANNON_QUADS; offId++)
                 {
                     RwIm3DVertexSetPos(&WaterCannonVertices[offId * 4 + 0], aPoints[Index].x - Wider * Offset[offId].x,
                                        aPoints[Index].y - Wider * Offset[offId].y,
@@ -222,9 +223,9 @@ void CWaterCannon::Render()
                     bFinished = true;
                 }
 
-                if (RwIm3DTransform(WaterCannonVertices, 12, NULL, rwIM3D_VERTEXRGBA))
+                if (RwIm3DTransform(WaterCannonVertices, NUM_WATERCANNON_QUADS * 4, NULL, rwIM3D_VERTEXRGBA))
                 {
-                    RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, WaterCannonIndexList, 18);
+                    RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, WaterCannonIndexList, NUM_WATERCANNON_QUADS * 6);
                     RwIm3DEnd();
                 }
             }
@@ -293,7 +294,7 @@ void CWaterCannon::PushPeds()
                             (aPoints[Point].y - pPed->GetPosition().y) * (aPoints[Point].y - pPed->GetPosition().y) +
                             (aPoints[Point].z - pPed->GetPosition().z) * (aPoints[Point].z - pPed->GetPosition().z);
 
-                        if (DistSqr < 5.0f)
+                        if (DistSqr < WATERCANNON_PUSH_DIST_SQR)
                         {
                             const CVector &vWaterSpeed = aSpeed[Point];
                             const CVector &vWaterPos = aPoints[Point];
