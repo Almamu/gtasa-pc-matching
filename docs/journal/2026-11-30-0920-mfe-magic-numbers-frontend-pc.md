@@ -2,7 +2,7 @@
 
 ## Done
 
-- `Frontend.h` gains 24 defines for Frontend_PC.cpp:
+- `Frontend.h` gains 22 defines for Frontend_PC.cpp:
   - the settings file's check bytes (`SETTINGS_CHECK1` to `3`) and the anti-aliasing's highest level;
   - the redefine screen: its list's top, line heights, the actions it lists (also the sizes of
     ControllerActionsAvailableOnFoot and InCar), the bindings' columns, the blink, and the list's -1 and -2 entries
