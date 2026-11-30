@@ -95,10 +95,10 @@ DWORD WINAPI CAEStreamThread::MainLoop(void *pData)
             if (!wasForeground && wasPlaying)
                 _this->m_pStreamingChannel->Play(0, 0, 1.0f);
 
-            lastTime = CAEAudioUtility::GetCurrentTimeInMilliseconds();
+            lastTime = (UInt32)CAEAudioUtility::GetCurrentTimeInMilliseconds();
             _this->Service();
             _this->m_pStreamingChannel->Service();
-            now = CAEAudioUtility::GetCurrentTimeInMilliseconds();
+            now = (UInt32)CAEAudioUtility::GetCurrentTimeInMilliseconds();
 
             if (now - lastTime < 5)
                 Sleep(5 - (now - lastTime));

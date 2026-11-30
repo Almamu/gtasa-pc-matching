@@ -8,11 +8,20 @@
 // A game path (backslashes, any case) as the file on disk, resolved against the working directory (win32.cpp)
 std::string ResolvePath(const char *path);
 
-// ---- settings (settings.cpp): an ini file where osw.cpp keeps the registry's, in the user's folder ----
+// ---- the folders (paths.cpp) ----
 
+// The data folder: `--data <folder>` (taken out of argv), else $GTASA_DATA, else the working directory. Changes to it
+// and checks it's the game's (models\gta3.img, data\gta.dat); false, with a message, if not. Called first in main.
+bool PortSelectDataDirectory(int *argc, char **argv);
 // The folder the port keeps its files in: $GTASA_USER_DIR, or $XDG_DATA_HOME/gtasa-pc, or ~/.local/share/gtasa-pc.
 // It is made if missing. The game's "GTA San Andreas User Files" (saves, gta_sa.set, Gallery, User Tracks) go in it.
 const char *PortUserDirectory();
+// The same folder as the game keeps it (InitUserDirectories): /proc/self/fd/<n> if its path is too long for the
+// game's buffers
+const char *PortGameUserDirectory();
+
+// ---- settings (settings.cpp): an ini file where osw.cpp keeps the registry's, in the user's folder ----
+
 // HKCU\SOFTWARE\Rockstar North Ltd\GTA:San Andreas's values, as [GTA:San Andreas] in settings.ini there
 bool PortSettingsGetString(const char *section, const char *name, char *value, unsigned size);
 bool PortSettingsGetInt(const char *section, const char *name, int *value);

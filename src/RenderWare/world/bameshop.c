@@ -2503,7 +2503,7 @@ static void _rpTriStripMeshCreateOutput(RpTriStripMesh *inMesh, RpMesh *outMesh,
         }
     }
 
-    outMesh->numIndices = indices - outMesh->indices;
+    outMesh->numIndices = (RwUInt32)(indices - outMesh->indices);
 }
 
 RpMeshHeader *RpBuildMeshGenerateTrivialTriStrip(RpBuildMesh *buildMesh, void *data)

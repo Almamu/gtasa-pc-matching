@@ -202,7 +202,7 @@ uint32 CTimer::GetCyclesPerFrame()
 
 uint32 CTimer::GetCurrentTimeInCycles()
 {
-    return GetPerformanceTime() - oldTimerValue;
+    return (uint32)(GetPerformanceTime() - oldTimerValue);
 }
 
 void CTimer::Stop()

@@ -268,7 +268,7 @@ RwFreeList *_rwFreeListFreeReal(RwFreeList *freeList, void *entry)
         if ((RwUInt8 *)entry >= dataBlock &&
             (RwUInt8 *)entry <= dataBlock + (freeList->entriesPerBlock * freeList->entrySize))
         {
-            RwUInt32 entryIndex = ((RwUInt8 *)entry - dataBlock) / freeList->entrySize;
+            RwUInt32 entryIndex = (RwUInt32)(((RwUInt8 *)entry - dataBlock) / freeList->entrySize);
             RwUInt32 heapElement = entryIndex >> 3;
             /* after heapElement, which is what makes it [link + index + 8] and not [index + link + 8] */
             RwUInt8 *heap = ((RwUInt8 *)link) + sizeof(RwLLLink);

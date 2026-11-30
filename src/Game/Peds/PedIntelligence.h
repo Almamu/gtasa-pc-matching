@@ -715,6 +715,17 @@ inline void CDecisionMaker::SetDefault()
     }
 }
 
+// FAKEMATCH (#4561): script.cpp's stub nullsub_236 (4634f0), defined here for that unit alone (it defines
+// SCRIPT_DEFINES_NULLSUB_236 ahead of its include): the original's script.obj has it between CDecisionMaker::SetDefault's
+// copy and CPedIntelligence::FindTaskPrimaryByType's, so its body was parsed inside this header. Its real name, class
+// and place are unknown (no DWARF identity: docs/journal/2026-11-29-1930-wpi-*), and nothing refers to it. Real name
+// unknown (was nullsub_236)
+#ifdef SCRIPT_DEFINES_NULLSUB_236
+void nullsub_236()
+{
+}
+#endif
+
 inline void CDecisionMaker::From(const CDecisionMaker &src)
 {
     int i;

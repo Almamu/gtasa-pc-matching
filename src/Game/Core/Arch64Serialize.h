@@ -130,7 +130,8 @@ inline void CopyToMatrixSerialize(CMatrixSerialize *pTo, const CMatrix &From)
 
 inline void CopyFromMatrixSerialize(CMatrix *pTo, const CMatrixSerialize &From)
 {
-    memcpy(pTo, &From, offsetof(CMatrixSerialize, m_pRwMat));
+    // CMatrix isn't trivially copyable (its destructor frees the RwMatrix); only its floats are copied
+    memcpy((void *)pTo, &From, offsetof(CMatrixSerialize, m_pRwMat));
 }
 
 // a pointer into ScriptSpace as PC's address of the same byte, and back (0 and anything outside it stay 0)

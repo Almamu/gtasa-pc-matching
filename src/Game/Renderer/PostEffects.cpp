@@ -1830,7 +1830,7 @@ void CPostEffects::Grain(int32 strengthMask, bool update)
     {
         RwUInt8 *pPixels = RwRasterLock(m_pGrainRaster, 0, rwRASTERLOCKWRITE);
         RwUInt32 count = 0;
-        srand(time(NULL) + CTimer::GetTimeInMilliseconds());
+        srand((unsigned int)(time(NULL) + CTimer::GetTimeInMilliseconds()));
         srand(CTimer::GetCurrentTimeInMilleseconds());
         for (Int32 i = 0; i < 256 * 256 * 4; i += 4)
         {
@@ -1838,7 +1838,7 @@ void CPostEffects::Grain(int32 strengthMask, bool update)
             {
                 count = 0;
                 grainSeed++;
-                srand(time(NULL) + grainSeed + CTimer::GetTimeInMilliseconds());
+                srand((unsigned int)(time(NULL) + grainSeed + CTimer::GetTimeInMilliseconds()));
             }
             pPixels[i] = pPixels[i + 1] = pPixels[i + 2] = pPixels[i + 3] = rand();
         }
