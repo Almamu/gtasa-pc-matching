@@ -35,6 +35,11 @@ enum
 #define RESOURCE_ID_LISTS 26312
 #define NUM_RESOURCE_IDS 26316
 
+// the streaming channels (CdStream's first two) and the models one channel's read can hold. Real names unknown:
+// Android has the literals
+#define NUM_STREAMING_CHANNELS 2  // real name unknown
+#define NUM_STREAMING_CHANNEL_MODELS 16  // real name unknown
+
 // CStreamingInfo::m_status: the DWARF's anonymous enum of Streaming.h
 enum
 {
@@ -106,8 +111,8 @@ public:
     };
     struct StreamChannel
     {
-        int32 currentLoading[16];
-        int32 bufferOffset[16];
+        int32 currentLoading[NUM_STREAMING_CHANNEL_MODELS];
+        int32 bufferOffset[NUM_STREAMING_CHANNEL_MODELS];
         CStreaming::Status status;
         int32 loadTime;
         int32 loadStart;
@@ -314,8 +319,8 @@ private:
     static int32 ms_oldSectorY;
     static int32 ms_channelError;
     static int32 ms_bIsInitialised;
-    static CStreaming::StreamChannel ms_channel[2];
-    static char *ms_pStreamingBuffer[2];
+    static CStreaming::StreamChannel ms_channel[NUM_STREAMING_CHANNELS];
+    static char *ms_pStreamingBuffer[NUM_STREAMING_CHANNELS];
     static int32 ms_streamingBufferSize;
     static bool ms_bLoadingBigModel;
     static CDirectory *ms_pExtraObjectsDir;

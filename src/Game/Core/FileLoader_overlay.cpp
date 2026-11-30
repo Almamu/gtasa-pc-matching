@@ -2253,7 +2253,7 @@ void CStreaming::LoadCdDirectory()
     }
 
     ms_lastImageRead = 0;
-    ms_imageSize /= 2048;
+    ms_imageSize /= CDSTREAM_SECTOR_SIZE;
 }
 
 // Android's, with PC's reads, and the unused `isValid` Android declares put to use: the unknown extension's arm clears
@@ -2757,9 +2757,9 @@ void CStreaming::Init2()
         ms_streamingBufferSize++;
 
     // two buffers (one per channel) of half the largest file's sectors each, rounded up to even; sectors are 2048 bytes
-    ms_pStreamingBuffer[0] = (char *)CMemoryMgr::MallocAlign(ms_streamingBufferSize * 2048, 2048, 0);
+    ms_pStreamingBuffer[0] = (char *)CMemoryMgr::MallocAlign(ms_streamingBufferSize * CDSTREAM_SECTOR_SIZE, CDSTREAM_SECTOR_SIZE, 0);
     ms_streamingBufferSize /= 2;
-    ms_pStreamingBuffer[1] = ms_pStreamingBuffer[0] + ms_streamingBufferSize * 2048;
+    ms_pStreamingBuffer[1] = ms_pStreamingBuffer[0] + ms_streamingBufferSize * CDSTREAM_SECTOR_SIZE;
 
     ms_memoryAvailable = 50 * 1024 * 1024;
     desiredNumVehiclesLoaded = 22;

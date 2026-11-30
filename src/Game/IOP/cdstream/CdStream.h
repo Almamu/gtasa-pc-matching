@@ -6,6 +6,10 @@
 
 // names ours, not the original's (unconfirmed)
 #define MAX_CDIMAGES 32  // image files open at once
+#define CDSTREAM_SECTOR_SIZE 2048  // the unit of a stream position and size
+// a stream position holds the image in its top 8 bits and the sector in the rest
+#define CDSTREAM_IMAGE_SHIFT 24
+#define CDSTREAM_SECTOR_MASK 0xffffff
 // CdStreamGetStatus's codes, besides 0 (idle). Real names unknown: named from their use in CdStreamGetStatus, as
 // Android's streaming.cpp names them (was 255, 250 and 254)
 #define CDSTREAM_STATUS_READING 255

@@ -121,10 +121,10 @@ bool CStreaming::m_bBoatsNeeded;
 int32 CStreaming::ms_bIsInitialised;
 CStreamingInfo *CStreamingInfo::ms_pArrayBase;
 bool CStreaming::ms_disableStreaming;
-CStreamingInfo CStreaming::ms_aInfoForModel[26316];
+CStreamingInfo CStreaming::ms_aInfoForModel[NUM_RESOURCE_IDS];
 int32 CStreaming::ms_numModelsRequested;
 int32 CStreaming::ms_memoryUsed;
-char *CStreaming::ms_pStreamingBuffer[2];
+char *CStreaming::ms_pStreamingBuffer[NUM_STREAMING_CHANNELS];
 int32 CStreaming::ms_streamingBufferSize;
 bool CStreaming::ms_bEnableRequestListPurge;
 uint32 CStreaming::ms_imageOffsets[6];
@@ -150,7 +150,7 @@ bool CStreaming::m_bHarvesterModelsRequested;
 int32 CStreaming::ms_oldSectorX;
 int32 CStreaming::ms_oldSectorY;
 int32 CStreaming::ms_channelError;
-CStreaming::StreamChannel CStreaming::ms_channel[2];
+CStreaming::StreamChannel CStreaming::ms_channel[NUM_STREAMING_CHANNELS];
 bool CStreaming::ms_bLoadingBigModel;
 CStreamingFile CStreaming::ms_files[8];
 CDirectory *CStreaming::ms_pExtraObjectsDir;
@@ -298,7 +298,7 @@ void CStreaming::ReInit()
     DeleteAllRwObjects();
     RemoveAllUnusedModels();
 
-    for (int32 i = 0; i < 26316; i++)
+    for (int32 i = 0; i < NUM_RESOURCE_IDS; i++)
     {
         if (ms_aInfoForModel[i].IsFlagSet(STRFLAG_MISSION_REQUIRED))
             SetMissionDoesntRequireModel(i);
@@ -522,8 +522,8 @@ void CStreaming::AddModelsToRequestList(const CVector &posn, uint32 reqFlag)
     nMiddleY = SECTOR_FROM_COORD(posn.y);
     nLeft = MAX((Int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
     nBottom = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
-    nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), 119);
-    nTop = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), 119);
+    nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), NUM_SECTORS_X - 1);
+    nTop = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), NUM_SECTORS_Y - 1);
 
     CWorld::AdvanceCurrentScanCode();
 
@@ -654,8 +654,8 @@ void CStreaming::AddLodsToRequestList(const CVector &posn, uint32 reqFlag)
 
     nLeft = MAX((Int32)(MinX / 200.0f + 15.0f), 0);
     nBottom = MAX((Int32)(MinY / 200.0f + 15.0f), 0);
-    nRight = MIN((Int32)(MaxX / 200.0f + 15.0f), 29);
-    nTop = MIN((Int32)(MaxY / 200.0f + 15.0f), 29);
+    nRight = MIN((Int32)(MaxX / 200.0f + 15.0f), NUM_LOD_SECTORS_X - 1);
+    nTop = MIN((Int32)(MaxY / 200.0f + 15.0f), NUM_LOD_SECTORS_Y - 1);
 
     CWorld::AdvanceCurrentScanCode();
 
@@ -689,8 +689,8 @@ void CStreaming::InstanceLoadedModels(const CVector &posn)
     nMiddleY = SECTOR_FROM_COORD(posn.y);
     nLeft = MAX((Int32)CMaths::Floor(MinX / 50.0f + 60.0f), 0);
     nBottom = MAX((Int32)CMaths::Floor(MinY / 50.0f + 60.0f), 0);
-    nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), 119);
-    nTop = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), 119);
+    nRight = MIN((Int32)CMaths::Floor(MaxX / 50.0f + 60.0f), NUM_SECTORS_X - 1);
+    nTop = MIN((Int32)CMaths::Floor(MaxY / 50.0f + 60.0f), NUM_SECTORS_Y - 1);
 
     for (LoopY = nBottom; LoopY <= nTop; LoopY++)
     {
@@ -830,7 +830,7 @@ void CStreaming::RemoveModel(int32 index)
         else
             CTheScripts::StreamedScripts.RemoveStreamedScriptFromMemory(index - RESOURCE_ID_SCM);
 
-        ms_memoryUsed -= ms_aInfoForModel[index].GetCdSize() * 2048;
+        ms_memoryUsed -= ms_aInfoForModel[index].GetCdSize() * CDSTREAM_SECTOR_SIZE;
     }
 
     if (ms_aInfoForModel[index].InList())
@@ -848,7 +848,7 @@ void CStreaming::RemoveModel(int32 index)
     }
     else if (ms_aInfoForModel[index].GetStatus() == STRINFO_LOADING)
     {
-        for (int32 i = 0; i < 16; i++)
+        for (int32 i = 0; i < NUM_STREAMING_CHANNEL_MODELS; i++)
         {
             if (ms_channel[0].currentLoading[i] == index)
                 ms_channel[0].currentLoading[i] = -1;
@@ -899,7 +899,7 @@ bool CStreaming::HasVehicleUpgradeLoaded(int32 modelId)
 }
 
 // Android's, with the PC's TXD arm and txd references written from the asm. size is the sector count and the byte
-// length is `size * 2048` at each use, as libGTASA's location list has it (`size` in r1 for the GetCdSize() load only).
+// length is `size * CDSTREAM_SECTOR_SIZE` at each use, as libGTASA's location list has it (`size` in r1 for the GetCdSize() load only).
 // The `index >= RESOURCE_ID_TXD &&` that vanishes from the bytes keeps the parent's CTxdStore::GetTxd a call (the copy
 // at 408340): the logging compiler scores that site weighted=100 with it and 64 without, against inlT=74. Android's
 // pHasLoaded in the model arm's tail gives `mov al, [flags]; test al, 6; lea ecx, [info]` and the colouring order
@@ -919,7 +919,7 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
 
     size = pHasLoaded->GetCdSize();
     memInfo.start = (RwUInt8 *)pBuffer;
-    memInfo.length = size * 2048;
+    memInfo.length = size * CDSTREAM_SECTOR_SIZE;
 
     RwStream *pStream = _rwStreamInitialize(&gStreamingStream, FALSE, rwSTREAMMEMORY, rwSTREAMREAD, &memInfo);
 
@@ -1034,7 +1034,7 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
     }
     else if (index >= RESOURCE_ID_COL && index < RESOURCE_ID_IPL)
     {
-        if (!CColStore::LoadCol(index - RESOURCE_ID_COL, (uint8 *)pBuffer, size * 2048))
+        if (!CColStore::LoadCol(index - RESOURCE_ID_COL, (uint8 *)pBuffer, size * CDSTREAM_SECTOR_SIZE))
         {
             RemoveModel(index);
             // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2832).
@@ -1046,7 +1046,7 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
     }
     else if (index >= RESOURCE_ID_IPL && index < RESOURCE_ID_DAT)
     {
-        if (!CIplStore::LoadIpl(index - RESOURCE_ID_IPL, (uint8 *)pBuffer, size * 2048))
+        if (!CIplStore::LoadIpl(index - RESOURCE_ID_IPL, (uint8 *)pBuffer, size * CDSTREAM_SECTOR_SIZE))
         {
             RemoveModel(index);
             // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2832).
@@ -1074,7 +1074,7 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
     }
     else if (index >= RESOURCE_ID_RRR && index < RESOURCE_ID_SCM)
     {
-        CVehicleRecording::Load(pStream, index - RESOURCE_ID_RRR, size * 2048);
+        CVehicleRecording::Load(pStream, index - RESOURCE_ID_RRR, size * CDSTREAM_SECTOR_SIZE);
     }
     else if (index >= RESOURCE_ID_SCM)
     {
@@ -1111,7 +1111,7 @@ bool CStreaming::ConvertBufferToObject(char *pBuffer, int32 index, int32 ch)
         pHasLoaded->SetStatus(STRINFO_LOADED);
         // Accepted as the original's: class U, maintainer 2026-11-20 on #3296 (was FAKEMATCH #2832).
         // ms_aInfoForModel[index] for Android's pHasLoaded, which then takes a stack slot
-        ms_memoryUsed += ms_aInfoForModel[index].GetCdSize() * 2048;
+        ms_memoryUsed += ms_aInfoForModel[index].GetCdSize() * CDSTREAM_SECTOR_SIZE;
     }
 
     return true;
@@ -1131,7 +1131,7 @@ bool CStreaming::FinishLoadingLargeFile(char *pBuffer, int32 index)
     }
 
     memInfo.start = (RwUInt8 *)pBuffer;
-    memInfo.length = ms_aInfoForModel[index].GetCdSize() * 2048;
+    memInfo.length = ms_aInfoForModel[index].GetCdSize() * CDSTREAM_SECTOR_SIZE;
 
     RwStream *pStream = _rwStreamInitialize(&gStreamingStream, FALSE, rwSTREAMMEMORY, rwSTREAMREAD, &memInfo);
 
@@ -1157,7 +1157,7 @@ bool CStreaming::FinishLoadingLargeFile(char *pBuffer, int32 index)
     RwStreamClose(pStream, &memInfo);
 
     ms_aInfoForModel[index].SetStatus(STRINFO_LOADED);
-    ms_memoryUsed += ms_aInfoForModel[index].GetCdSize() * 2048;
+    ms_memoryUsed += ms_aInfoForModel[index].GetCdSize() * CDSTREAM_SECTOR_SIZE;
 
     if (!rt)
     {
@@ -1183,13 +1183,13 @@ bool CStreaming::ProcessLoadingChannel(int32 ch)
         {
             index = ms_channel[ch].currentLoading[0];
             ms_channel[ch].status = STATUS_IDLE;
-            FinishLoadingLargeFile(&ms_pStreamingBuffer[ch][ms_channel[ch].bufferOffset[0] * 2048], index);
+            FinishLoadingLargeFile(&ms_pStreamingBuffer[ch][ms_channel[ch].bufferOffset[0] * CDSTREAM_SECTOR_SIZE], index);
             ms_channel[ch].currentLoading[0] = -1;
         }
         else
         {
             ms_channel[ch].status = STATUS_IDLE;
-            for (i = 0; i < 16; i++)
+            for (i = 0; i < NUM_STREAMING_CHANNEL_MODELS; i++)
             {
                 index = ms_channel[ch].currentLoading[i];
                 if (index == -1)
@@ -1211,9 +1211,9 @@ bool CStreaming::ProcessLoadingChannel(int32 ch)
                 }
 
                 if (index < RESOURCE_ID_IPL || index >= RESOURCE_ID_DAT)
-                    MakeSpaceFor(size * 2048);
+                    MakeSpaceFor(size * CDSTREAM_SECTOR_SIZE);
 
-                ConvertBufferToObject(&ms_pStreamingBuffer[ch][ms_channel[ch].bufferOffset[i] * 2048], index, ch);
+                ConvertBufferToObject(&ms_pStreamingBuffer[ch][ms_channel[ch].bufferOffset[i] * CDSTREAM_SECTOR_SIZE], index, ch);
 
                 if (ms_aInfoForModel[index].GetStatus() == STRINFO_LOADING_LARGEFILE)
                 {
@@ -1230,7 +1230,7 @@ bool CStreaming::ProcessLoadingChannel(int32 ch)
         if (ms_bLoadingBigModel && ms_channel[ch].status != STATUS_LOADING_LARGEFILE)
         {
             ms_bLoadingBigModel = false;
-            for (i = 0; i < 16; i++)
+            for (i = 0; i < NUM_STREAMING_CHANNEL_MODELS; i++)
                 ms_channel[1].currentLoading[i] = -1;
         }
         return true;
@@ -1430,7 +1430,7 @@ void CStreaming::RequestModelStream(int32 ch)
     // bOnHardDrive and bCopyToHardDrive are unused: libGTASA's DWARF (2589/2590, const 0)
     bool bOnHardDrive = false;
     bool bCopyToHardDrive = false;
-    int32 aIndex[16];
+    int32 aIndex[NUM_STREAMING_CHANNEL_MODELS];
     int32 numIndex = 0;
 
     index = GetNextFileOnCd(cdPosn, true);
@@ -1462,7 +1462,7 @@ void CStreaming::RequestModelStream(int32 ch)
         ms_bLoadingBigModel = true;
     }
 
-    for (i = 0; i < 16 && index != -1; i++)
+    for (i = 0; i < NUM_STREAMING_CHANNEL_MODELS && index != -1; i++)
     {
         if (ms_aInfoForModel[index].GetStatus() != STRINFO_LOADREQUESTED)
             break;
@@ -1541,7 +1541,7 @@ void CStreaming::RequestModelStream(int32 ch)
         index = ms_aInfoForModel[index].GetNextModelOnCd();
     }
 
-    for (; i < 16; i++)
+    for (; i < NUM_STREAMING_CHANNEL_MODELS; i++)
         ms_channel[ch].currentLoading[i] = -1;
 
     CdStreamRead(ch, ms_pStreamingBuffer[ch], startPosn, totalSize);
@@ -1647,7 +1647,7 @@ void CStreaming::SetLoadVehiclesInLoadScene(bool bLoad)
 
 void CStreaming::RequestFilesInChannel(int32 ch)
 {
-    for (int32 i = 0; i < 16; i++)
+    for (int32 i = 0; i < NUM_STREAMING_CHANNEL_MODELS; i++)
     {
         int32 index = ms_channel[ch].currentLoading[i];
         if (index != -1)
@@ -1757,7 +1757,7 @@ void CStreaming::LoadScene(const CVector &posn)
 // The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 void CStreaming::ClearFlagForAll(uint32 flag)
 {
-    for (int32 i = 0; i < 26316; i++)
+    for (int32 i = 0; i < NUM_RESOURCE_IDS; i++)
         ms_aInfoForModel[i].ClearFlag(flag);
 }
 
@@ -1783,9 +1783,9 @@ void CStreaming::DeleteAllRwObjects()
     posnSectorX = floor(cameraPosn.x / 50.0f + 60.0f);
     posnSectorY = floor(cameraPosn.y / 50.0f + 60.0f);
 
-    for (i = 0; i < 120; i++)
+    for (i = 0; i < NUM_SECTORS_X; i++)
     {
-        for (int32 j = 0; j < 120; j++)
+        for (int32 j = 0; j < NUM_SECTORS_Y; j++)
         {
             DeleteRwObjectsInSectorList(CWorld::GetSector(i, j).GetOverlapBuildingPtrList());
             DeleteRwObjectsInSectorList(CWorld::GetRepeatSector(i, j).GetOverlapObjectPtrList());
@@ -1804,9 +1804,9 @@ void CStreaming::DeleteRwObjectsAfterDeath(const CVector &posn)
     posnSectorX = SECTOR_FROM_COORD(posn.x);
     posnSectorY = SECTOR_FROM_COORD(posn.y);
 
-    for (i = 0; i < 120; i++)
+    for (i = 0; i < NUM_SECTORS_X; i++)
     {
-        for (int32 j = 0; j < 120; j++)
+        for (int32 j = 0; j < NUM_SECTORS_Y; j++)
         {
             if (CMaths::Abs(posnSectorX - i) <= 3.0f || CMaths::Abs(posnSectorY - j) <= 3.0f)
                 continue;
@@ -2122,7 +2122,7 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
     if (CMaths::Abs(dirX) > CMaths::Abs(dirY))
     {
         nBottom = posnSectorY - 10 > 0 ? posnSectorY - 10 : 0;
-        nTop = posnSectorY + 10 < 119 ? posnSectorY + 10 : 119;
+        nTop = posnSectorY + 10 < NUM_SECTORS_Y - 1 ? posnSectorY + 10 : NUM_SECTORS_Y - 1;
 
         if (dirX > 0.0f)
         {
@@ -2132,8 +2132,8 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
         }
         else
         {
-            nEnd = posnSectorX + 2 < 119 ? posnSectorX + 2 : 119;
-            nStart = posnSectorX + 10 < 119 ? posnSectorX + 10 : 119;
+            nEnd = posnSectorX + 2 < NUM_SECTORS_X - 1 ? posnSectorX + 2 : NUM_SECTORS_X - 1;
+            nStart = posnSectorX + 10 < NUM_SECTORS_X - 1 ? posnSectorX + 10 : NUM_SECTORS_X - 1;
             direction = -1;
         }
 
@@ -2156,12 +2156,12 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
         if (dirX > 0.0f)
         {
             nStart = posnSectorX - 2 > 0 ? posnSectorX - 2 : 0;
-            nEnd = posnSectorX + 10 < 119 ? posnSectorX + 10 : 119;
+            nEnd = posnSectorX + 10 < NUM_SECTORS_X - 1 ? posnSectorX + 10 : NUM_SECTORS_X - 1;
             direction = 1;
         }
         else
         {
-            nStart = posnSectorX + 2 < 119 ? posnSectorX + 2 : 119;
+            nStart = posnSectorX + 2 < NUM_SECTORS_X - 1 ? posnSectorX + 2 : NUM_SECTORS_X - 1;
             nEnd = posnSectorX - 10 > 0 ? posnSectorX - 10 : 0;
             direction = -1;
         }
@@ -2201,7 +2201,7 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
     else
     {
         nLeft = posnSectorX - 10 > 0 ? posnSectorX - 10 : 0;
-        nRight = posnSectorX + 10 < 119 ? posnSectorX + 10 : 119;
+        nRight = posnSectorX + 10 < NUM_SECTORS_X - 1 ? posnSectorX + 10 : NUM_SECTORS_X - 1;
 
         if (dirY > 0.0f)
         {
@@ -2211,8 +2211,8 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
         }
         else
         {
-            nEnd = posnSectorY + 2 < 119 ? posnSectorY + 2 : 119;
-            nStart = posnSectorY + 10 < 119 ? posnSectorY + 10 : 119;
+            nEnd = posnSectorY + 2 < NUM_SECTORS_Y - 1 ? posnSectorY + 2 : NUM_SECTORS_Y - 1;
+            nStart = posnSectorY + 10 < NUM_SECTORS_Y - 1 ? posnSectorY + 10 : NUM_SECTORS_Y - 1;
             direction = -1;
         }
 
@@ -2235,12 +2235,12 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
         if (dirY > 0.0f)
         {
             nStart = posnSectorY - 2 > 0 ? posnSectorY - 2 : 0;
-            nEnd = posnSectorY + 10 < 119 ? posnSectorY + 10 : 119;
+            nEnd = posnSectorY + 10 < NUM_SECTORS_Y - 1 ? posnSectorY + 10 : NUM_SECTORS_Y - 1;
             direction = 1;
         }
         else
         {
-            nStart = posnSectorY + 2 < 119 ? posnSectorY + 2 : 119;
+            nStart = posnSectorY + 2 < NUM_SECTORS_Y - 1 ? posnSectorY + 2 : NUM_SECTORS_Y - 1;
             nEnd = posnSectorY - 10 > 0 ? posnSectorY - 10 : 0;
             direction = -1;
         }
@@ -2478,7 +2478,7 @@ bool CStreaming::IsTxdUsedByRequestedModels(int32 txd)
         pRequest = pRequest->GetNext();
     }
 
-    for (int32 i = 0; i < 16; i++)
+    for (int32 i = 0; i < NUM_STREAMING_CHANNEL_MODELS; i++)
     {
         index = ms_channel[0].currentLoading[i];
         if (index != -1)
@@ -2559,7 +2559,7 @@ bool CStreaming::AreAnimsUsedByRequestedModels(int32 index)
         pRequest = pRequest->GetNext();
     }
 
-    for (i = 0; i < 16; i++)
+    for (i = 0; i < NUM_STREAMING_CHANNEL_MODELS; i++)
     {
         if (ms_channel[0].currentLoading[i] != -1 && ms_channel[0].currentLoading[i] < RESOURCE_ID_TXD)
         {
@@ -2731,8 +2731,8 @@ void CStreaming::RequestSpecialModel(int32 index, const char *pName, int32 flags
     else
         pModelInfo->SetTexDictionary(pName);
 
-    ms_aInfoForModel[index].SetCdPosnAndSize(posn & 0xffffff, size);
-    ms_aInfoForModel[index].SetCdImage(posn >> 24);
+    ms_aInfoForModel[index].SetCdPosnAndSize(posn & CDSTREAM_SECTOR_MASK, size);
+    ms_aInfoForModel[index].SetCdImage(posn >> CDSTREAM_IMAGE_SHIFT);
     ms_aInfoForModel[index].SetNextModelOnCd(-1);
     RequestModel(index, flags);
 }
@@ -2754,8 +2754,8 @@ void CStreaming::RequestPlayerSection(int32 index, const char *pName, int32 flag
     pModelInfo->SetModelName(pName);
     pModelInfo->SetHasComplexHierarchy(true);
     rt = ms_pExtraObjectsDir->FindItem(pName, posn, size);
-    ms_aInfoForModel[index].SetCdPosnAndSize(posn & 0xffffff, size);
-    ms_aInfoForModel[index].SetCdImage(posn >> 24);
+    ms_aInfoForModel[index].SetCdPosnAndSize(posn & CDSTREAM_SECTOR_MASK, size);
+    ms_aInfoForModel[index].SetCdImage(posn >> CDSTREAM_IMAGE_SHIFT);
     RequestModel(index, flags);
 }
 
@@ -2775,7 +2775,7 @@ void CStreaming::RequestFile(int32 index, int32 posn, int32 size, int32 image, i
     }
 
     RemoveModel(index);
-    ms_aInfoForModel[index].SetCdPosnAndSize(posn & 0xffffff, size);
+    ms_aInfoForModel[index].SetCdPosnAndSize(posn & CDSTREAM_SECTOR_MASK, size);
     ms_aInfoForModel[index].SetCdImage(image);
     RequestModel(index, flags);
 }

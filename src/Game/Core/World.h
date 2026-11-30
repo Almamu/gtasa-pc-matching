@@ -20,6 +20,14 @@
 // Android's parameter is `f`, which cl 13's preprocessor also replaces inside `50.0f` and `60.0f` (C2059 'bad suffix on
 // number'), so the parameter is `x` here.
 #define SECTOR_FROM_COORD(x) CMaths::Floor((x) / 50.0f + 60.0f)
+// the sector grids' sizes: 120 x 120 sectors of 50 units, 30 x 30 LOD sectors of 200, and the 16 x 16 repeating ones.
+// Real names unknown: Android has the literals
+#define NUM_SECTORS_X 120  // real name unknown
+#define NUM_SECTORS_Y 120  // real name unknown
+#define NUM_LOD_SECTORS_X 30  // real name unknown
+#define NUM_LOD_SECTORS_Y 30  // real name unknown
+#define NUM_REPEAT_SECTORS_X 16  // real name unknown
+#define NUM_REPEAT_SECTORS_Y 16  // real name unknown
 
 class CBox;
 class CColLine;
@@ -144,22 +152,22 @@ public:
                                              float &fCollisionRatio, CEntity *&refEntityPtr, bool bSeeThroughStuff,
                                              bool bIgnoreSomeObjectsForCamera, bool bShootThroughStuff);
     static bool8 bDoingCarCollisions;
-    static CSector ms_aSectors[14400];
-    static CRepeatSector ms_aRepeatSectors[256];
+    static CSector ms_aSectors[NUM_SECTORS_X * NUM_SECTORS_Y];
+    static CRepeatSector ms_aRepeatSectors[NUM_REPEAT_SECTORS_X * NUM_REPEAT_SECTORS_Y];
     static uint16 ms_nCurrentScanCode;
     static CSector &GetSector(int32 x, int32 y)
     {
         x = x > 0 ? x : 0;
-        x = x < 119 ? x : 119;
+        x = x < NUM_SECTORS_X - 1 ? x : NUM_SECTORS_X - 1;
         y = y > 0 ? y : 0;
-        y = y < 119 ? y : 119;
-        return ms_aSectors[x + y * 120];
+        y = y < NUM_SECTORS_Y - 1 ? y : NUM_SECTORS_Y - 1;
+        return ms_aSectors[x + y * NUM_SECTORS_X];
     }
     static CRepeatSector &GetRepeatSector(int32 x, int32 y)
     {
-        x = x & 15;
-        y = y & 15;
-        return ms_aRepeatSectors[x + y * 16];
+        x = x & (NUM_REPEAT_SECTORS_X - 1);
+        y = y & (NUM_REPEAT_SECTORS_Y - 1);
+        return ms_aRepeatSectors[x + y * NUM_REPEAT_SECTORS_X];
     }
     // in the class, where libGTASA's DWARF declares it (World.h:110); Entity.cpp emits PC's copy (5329f0)
     static CPtrListDoubleLink &GetMovingEntityPtrList() { return ms_listMovingEntityPtrs; }
@@ -248,8 +256,8 @@ public:
                                                   float BiggerMaxY);
     static void HandleCollisionZoneChange(eLevelName OldZone, eLevelName NewZone);
     static void DoZoneTestForChaser(CPhysical *pPhysical);
-    static CPtrListSingleLink ms_aLodPtrLists[30 * 30];
-    static CPtrListSingleLink &GetLodPtrList(int32 x, int32 y) { return ms_aLodPtrLists[y * 30 + x]; }
+    static CPtrListSingleLink ms_aLodPtrLists[NUM_LOD_SECTORS_X * NUM_LOD_SECTORS_Y];
+    static CPtrListSingleLink &GetLodPtrList(int32 x, int32 y) { return ms_aLodPtrLists[y * NUM_LOD_SECTORS_X + x]; }
 };
 
 // World.cpp (C linkage, unmangled in the original)
