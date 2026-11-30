@@ -129,7 +129,7 @@ protected:
     uint16 m_type;
     bool8 m_timeModeParticle;
     virtual ~FxInfo_c() = 0;
-    virtual void Load(int32, int32) = 0;
+    virtual void Load(s_native, int32) = 0;
     virtual void GetValue(float, float, float, float, bool8, void *) = 0;
 };
 
@@ -144,7 +144,7 @@ class FxInfoManager_c
     int8 m_renderOffset;
 public:
     ~FxInfoManager_c();
-    void Load(int32 fileId, int32 version);
+    void Load(s_native fileId, int32 version);
     FxInfo_c *AddFxInfo(int32 type);
     void ProcessEmissionInfo(float st, float dt, float len, bool8 useConst, EmissionInfo_t *emissionInfo);
     void ProcessMovementInfo(float st, float pt, float dt, float len, bool8 useConst, MovementInfo_t *movementInfo);
@@ -158,7 +158,7 @@ public:
     FxInfoEmRate_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -169,7 +169,7 @@ public:
     FxInfoEmSize_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -180,7 +180,7 @@ public:
     FxInfoEmSpeed_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -191,7 +191,7 @@ public:
     FxInfoEmDir_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -202,7 +202,7 @@ public:
     FxInfoEmAngle_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -213,7 +213,7 @@ public:
     FxInfoEmLife_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -224,7 +224,7 @@ public:
     FxInfoEmPos_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -235,7 +235,7 @@ public:
     FxInfoEmWeather_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -246,7 +246,7 @@ public:
     FxInfoEmRotation_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -257,7 +257,7 @@ public:
     FxInfoNoise_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -268,7 +268,7 @@ public:
     FxInfoForce_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -279,7 +279,7 @@ public:
     FxInfoFriction_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -290,7 +290,7 @@ public:
     FxInfoAttractPt_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -301,7 +301,7 @@ public:
     FxInfoAttractLine_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -312,7 +312,7 @@ public:
     FxInfoGroundCollide_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -323,7 +323,7 @@ public:
     FxInfoWind_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -334,7 +334,7 @@ public:
     FxInfoJitter_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -345,7 +345,7 @@ public:
     FxInfoRotSpeed_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -356,7 +356,7 @@ public:
     FxInfoFloat_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -367,7 +367,7 @@ public:
     FxInfoUnderwater_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -378,7 +378,7 @@ public:
     FxInfoColour_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -389,7 +389,7 @@ public:
     FxInfoSize_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -400,7 +400,7 @@ public:
     FxInfoSpriteRect_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -411,7 +411,7 @@ public:
     FxInfoHeatHaze_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -422,7 +422,7 @@ public:
     FxInfoTrail_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -433,7 +433,7 @@ public:
     FxInfoFlat_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -444,7 +444,7 @@ public:
     FxInfoDir_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -455,7 +455,7 @@ public:
     FxInfoAnimTexture_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -466,7 +466,7 @@ public:
     FxInfoColourRange_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -477,7 +477,7 @@ public:
     FxInfoSelfLit_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -488,7 +488,7 @@ public:
     FxInfoColourBright_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };
 
@@ -499,6 +499,6 @@ public:
     FxInfoSmoke_c();
     static void *operator new(size_t nSize) { return g_fxMan.m_fxMemPool.GetMem(nSize, 4); }
 private:
-    virtual void Load(int32 fileId, int32 version);
+    virtual void Load(s_native fileId, int32 version);
     virtual void GetValue(float st, float pt, float dt, float len, bool8 useConst, void *settings);
 };

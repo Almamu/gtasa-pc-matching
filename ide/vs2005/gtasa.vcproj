@@ -1113,6 +1113,10 @@
 						>
 					</File>
 					<File
+						RelativePath="..\..\src\Game\Core\Arch64Serialize.h"
+						>
+					</File>
+					<File
 						RelativePath="..\..\src\Game\Core\Camera.cpp"
 						>
 					</File>

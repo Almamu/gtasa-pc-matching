@@ -177,3 +177,20 @@ expected to stay that way. What follows from it:
   mechanical verification.
 
 If that makes this a project you'd rather not contribute to, that's a reasonable position; just know it going in.
+
+## Licence
+
+This project's own work (the decompiled source in `src/`, the tools, the build files and the documentation) is free
+software under the [GNU General Public License, version 3](LICENSE) or (at your option) any later version.
+
+It doesn't cover, and nothing here grants any right to:
+
+- **The game.** *Grand Theft Auto: San Andreas* and its executables, data and assets belong to Rockstar Games and
+  Take-Two Interactive. None of the game's files are in this repository; you need your own copy to play what you build.
+- **Third-party libraries in `thirdparty/`.** zlib, libpng and libjpeg are their original releases under their own
+  licences, kept with them.
+- **The toolchain.** What goes in `deps/` (VS.NET 2002's and VC6's compilers, the DirectX, RenderWare, QuickTime, Windows
+  Media, Ogg Vorbis and EAX SDKs) belongs to its publishers and is under their terms; it's used only to build.
+
+This is an unofficial fan project, not affiliated with or endorsed by Rockstar Games, Take-Two Interactive or any of
+those publishers.

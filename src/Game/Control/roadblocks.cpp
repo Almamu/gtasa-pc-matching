@@ -76,7 +76,7 @@ void CRoadBlocks::Init()
         InOrOut[R] = true;
     }
 
-    int32 FileID = CFileMgr::OpenFile("data\\paths\\roadblox.dat", "rb");
+    s_native FileID = CFileMgr::OpenFile("data\\paths\\roadblox.dat", "rb");
 
     CFileMgr::Read(FileID, (char *)&NumRoadBlocks, 4);
     CFileMgr::Read(FileID, (char *)RoadBlockNodes, MAXNUMROADBLOCKS * 4);

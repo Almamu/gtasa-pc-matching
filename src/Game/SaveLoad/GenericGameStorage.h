@@ -120,7 +120,7 @@ private:
     static uint8 *ms_WorkBuffer;
     static uint32 ms_WorkBufferPos;
     static uint32 ms_WorkBufferSize;
-    static int32 ms_FileHandle;
+    static s_native ms_FileHandle;
     static UInt32 ms_FilePos;
     static UInt32 ms_FileSize;
     static bool ms_bFailed;

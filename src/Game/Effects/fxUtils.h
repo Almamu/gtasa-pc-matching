@@ -3,10 +3,10 @@
 
 #include "../Core/dma.h"
 
-// Android's ids are u_native; here they're ints, as CFileMgr's are
-int32 OpenFile(const char *pFilename, const char *pReadString);
-bool8 ReadLine(int32 id, char *pLine, int32 maxLen);
-int32 CloseFile(int32 id);
+// Android's ids are u_native; here they're s_native, as CFileMgr's are
+s_native OpenFile(const char *pFilename, const char *pReadString);
+bool8 ReadLine(s_native id, char *pLine, int32 maxLen);
+int32 CloseFile(s_native id);
 
 class FxPrtMult_c
 {

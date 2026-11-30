@@ -56,7 +56,7 @@ void CRopes::SetSpeedOfTopNode(u_native ID, CVector Speed)
     }
 }
 
-bool CRopes::FindCoorsAlongRope(UInt32 ID, float DistAlongRope, CVector *pResult, CVector *pResultSpeed)
+bool CRopes::FindCoorsAlongRope(u_native ID, float DistAlongRope, CVector *pResult, CVector *pResultSpeed)
 {
     Int32 C, Node1, Node2;
     float Node1Float, Inter;

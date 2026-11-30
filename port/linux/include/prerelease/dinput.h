@@ -5,9 +5,24 @@
 #define GTASA_LINUX_DINPUT_H
 #include "../windows.h"
 typedef struct IDirectInput8 IDirectInput8;
+typedef struct _DIDEVCAPS {
+    DWORD dwSize, dwFlags, dwDevType, dwAxes, dwButtons, dwPOVs;
+    DWORD dwFFSamplePeriod, dwFFMinTimeResolution, dwFirmwareRevision, dwHardwareRevision, dwFFDriverVersion;
+} DIDEVCAPS, *LPDIDEVCAPS;
+/* A device as Pad.cpp and ControllerConfig.cpp ask it for its buttons and axes (GetCapabilities on the mouse's and the
+   first pad's, which win.h's psGlobalType keeps). Only the port's input layer makes them (platform/input.cpp, on SDL2
+   or nothing), so this isn't COM's layout: the methods the game calls and the one the platform layer reads with. */
+#ifdef __cplusplus
+struct IDirectInputDevice8 {
+    virtual HRESULT STDMETHODCALLTYPE GetCapabilities(LPDIDEVCAPS caps) = 0;
+    virtual HRESULT STDMETHODCALLTYPE GetDeviceState(DWORD size, LPVOID state) = 0;
+};
+#else
 typedef struct IDirectInputDevice8 IDirectInputDevice8;
+#endif
+typedef IDirectInputDevice8 IDirectInputDevice8A;
 typedef IDirectInput8 *LPDIRECTINPUT8;
-typedef IDirectInputDevice8 *LPDIRECTINPUTDEVICE8;
+typedef IDirectInputDevice8 *LPDIRECTINPUTDEVICE8, *LPDIRECTINPUTDEVICE8A;
 typedef struct DIJOYSTATE2 {
     LONG lX, lY, lZ, lRx, lRy, lRz, rglSlider[2];
     DWORD rgdwPOV[4];

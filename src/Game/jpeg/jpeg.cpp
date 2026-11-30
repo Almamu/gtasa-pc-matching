@@ -15,7 +15,7 @@ unsigned int g_tmp_buffer_offset;
 unsigned int g_tmp_buffer_size;
 char **g_tmp_buffer;
 static unsigned char jpegBuffer[JPEG_BUFFER_SIZE];
-static int32 gFileId;
+static s_native gFileId;
 static int32 gBufferId;
 static __declspec(align(16)) uint8 gJPegScanline[JPEG_SCANLINE_BUFFER_SIZE];
 

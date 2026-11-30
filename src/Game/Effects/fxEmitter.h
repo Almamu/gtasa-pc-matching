@@ -51,7 +51,7 @@ public:
     FxEmitterBP_c();
     virtual ~FxEmitterBP_c();
     static void *operator new(size_t nSize);
-    virtual bool8 Load(int32 fileId, int32 version, FxName32_t *textureInfo);
+    virtual bool8 Load(s_native fileId, int32 version, FxName32_t *textureInfo);
     virtual bool8 LoadTextures(FxName32_t *textureInfo, int32 version);
     virtual FxPrim_c *CreateInstance();
     virtual int32 Update(float deltaTime);

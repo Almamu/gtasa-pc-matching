@@ -192,7 +192,7 @@ void ValidateVersion()
     char buffer[128];
     // the DWARF's local (Init_overlay.cpp:466)
     const char *pGta3 = "grandtheftauto3";
-    int32 id = CFileMgr::OpenFile("models\\coll\\peds.col", "rb");
+    s_native id = CFileMgr::OpenFile("models\\coll\\peds.col", "rb");
     int32 i = 0;
 
     if (id != -1)
@@ -432,7 +432,7 @@ void ReadPlayerCoordsFile()
 {
     char *pLine;
     CVector posn;
-    int32 fid = CFileMgr::OpenFile("playercoords.txt", "r");
+    s_native fid = CFileMgr::OpenFile("playercoords.txt", "r");
 
     if (fid > 0)
     {
@@ -883,7 +883,7 @@ void cHandlingDataMgr::Initialise()
 // Android's dead `veh = 0` initialiser flipped them back (docs/symptoms/*a-header-flips-two-reloads*)
 void cHandlingDataMgr::LoadHandlingData()
 {
-    int32 fid;
+    s_native fid;
 
     CFileMgr::SetDir("DATA");
     fid = CFileMgr::OpenFile("HANDLING.CFG", "rb");
@@ -1435,7 +1435,7 @@ void CPedStats::Initialise()
 void CPedStats::LoadPedStats()
 {
     char *pLine;
-    int32 fid;
+    s_native fid;
     char aString[32];
     int32 nFear, nTemper, nLawfulness, nSexiness, nFlags, nDefaultDecisionMaker;
     float fFleeDist, fHeadingRate, fAttackMult, fDefendMult;
@@ -1483,7 +1483,7 @@ void CDecisionMakerTypes::LoadEventIndices(int *pMap, const char *pName)
 
     CFileMgr::SetDir("");
     CFileMgr::SetDir("data\\decision\\");
-    int32 fileID = CFileMgr::OpenFile(pName, "r");
+    s_native fileID = CFileMgr::OpenFile(pName, "r");
     CFileMgr::SetDir("");
 
     int index = 0;
@@ -1569,7 +1569,7 @@ void CTimeCycle::Initialise(bool bPalFile)
     // `float fDirLightMult = 1.28f;` reproduces under r15c. Its address goes to sscanf, so cl 13 keeps that store (953
     // bytes off from +0xf, and a 1.28f constant PC's .rdata doesn't have), and PC has none (cro)
     float fDirLightMult;
-    int32 fid;
+    s_native fid;
     // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3324).
     // libGTASA's DWARF declares i an int (line 3616); as an int the function is 906 bytes off (and the
     // file's next two functions move): cl indexes with the int itself (esi, `lea edi, [esi+esi]`), where the original
@@ -1679,7 +1679,7 @@ void CPopCycle::Initialise()
     char *pLine;
 
     CFileMgr::SetDir("DATA");
-    int32 fid = CFileMgr::OpenFile("POPCYCLE.DAT", "rb");
+    s_native fid = CFileMgr::OpenFile("POPCYCLE.DAT", "rb");
     CFileMgr::SetDir("");
 
     for (Zone = 0; Zone < POPCYCLE_ZONETYPES; Zone++)
@@ -1968,7 +1968,7 @@ void CAnimManager::ReadAnimAssociationDefinitions()
 {
     bool loadingAnims = false;
     char *pLine;
-    int32 fid;
+    s_native fid;
     char name[32];
     char file[32];
     char type[32];
@@ -2132,7 +2132,7 @@ void CStreaming::ReadIniFile()
     char *pToken2;
     bool memFound = false;
 
-    int32 fid = CFileMgr::OpenFile("stream.ini", "r");
+    s_native fid = CFileMgr::OpenFile("stream.ini", "r");
 
     while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
     {
@@ -2280,7 +2280,7 @@ void CWeaponInfo::LoadWeaponData()
     int32 nFlags;
     float fSpeed, fRadius, fLifeSpan, fSpread;
 
-    int32 fid = CFileMgr::OpenFile("DATA\\WEAPON.DAT", "rb");
+    s_native fid = CFileMgr::OpenFile("DATA\\WEAPON.DAT", "rb");
 
     for (pLine = CFileLoader::LoadLine(fid); pLine; pLine = CFileLoader::LoadLine(fid))
     {
@@ -2482,7 +2482,7 @@ eFireType CWeaponInfo::FindWeaponFireType(const char *pString)
 
 void CPopulation::LoadPedGroups()
 {
-    int32 fd;
+    s_native fd;
     char line[1024];
     char modelname[256];
     int32 start, end;
@@ -2561,7 +2561,7 @@ void CPopulation::LoadCarGroups()
     CBaseModelInfo *pModelInfo;
 
     CFileMgr::ChangeDir("\\DATA\\");
-    int32 fd = CFileMgr::OpenFile("CARGRP.DAT", "r");
+    s_native fd = CFileMgr::OpenFile("CARGRP.DAT", "r");
     CFileMgr::ChangeDir("\\");
 
     cargrp = 0;
@@ -2657,7 +2657,7 @@ void CTaskSimpleFight::LoadMeleeData()
     float fGroundLoop;
     CVector vecHitLevel;
 
-    int32 fid = CFileMgr::OpenFile("DATA\\melee.dat", "rb");
+    s_native fid = CFileMgr::OpenFile("DATA\\melee.dat", "rb");
     char *pLine;
 
     int32 nCurrentCombo = 0;

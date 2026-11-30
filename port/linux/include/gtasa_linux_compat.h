@@ -23,6 +23,14 @@
    renamed in every unit alike, so the game's own uses still meet. */
 #define gamma gtasa_gamma
 
+/* C++11's static_assert, which #4421's checks under GTA_PORT use (Pools.cpp), for the port's gnu++98 */
+#if defined(__cplusplus) && __cplusplus < 201103L && !defined(static_assert)
+#define GTASA_CONCAT2(a, b) a##b
+#define GTASA_CONCAT(a, b) GTASA_CONCAT2(a, b)
+#define static_assert(condition, message) \
+    typedef char GTASA_CONCAT(gtasa_static_assert_, __LINE__)[(condition) ? 1 : -1] __attribute__((unused))
+#endif
+
 /* MSVC's sized integer keywords */
 #define __int64 long long
 #define __int32 int
@@ -60,9 +68,23 @@ static inline int gtasa_strnicmp(const char *a, const char *b, size_t n) { retur
 #define _finite isfinite
 #define _isnan isnan
 
+#include <stdio.h>
+#include <unistd.h>
+#include <sys/stat.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* The game's paths are Windows' (backslashes, any case): its fopen and chdir (CFileMgr, RenderWare's file system,
+   libpng's callers) go through the port's, which resolve them as Windows' file system would (platform/win32.cpp's
+   ResolvePath). Declared after the system's headers, so those keep their own names. */
+FILE *gtasa_fopen(const char *name, const char *mode);
+int gtasa_chdir(const char *path);
+int gtasa_mkdir(const char *path, mode_t mode);
+#define fopen gtasa_fopen
+#define chdir gtasa_chdir
+#define mkdir gtasa_mkdir
+
 /* MSVC's CRT has these in place; they are written in port/linux/platform/crt.c */
 char *strupr(char *s);
 char *strlwr(char *s);

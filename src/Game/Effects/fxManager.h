@@ -64,7 +64,7 @@ public:
     void FxRwMatrixDestroy(RwMatrix *pTempMatrix);
 private:
     bool8 ShouldCreate(FxSystemBP_c *fxSysBPPtr, RwMatrix *offsetMat, RwMatrix *parentMat, bool8 forceCreation);
-    FxSystemBP_c *LoadFxSystemBP(char *filename, int32 fileId);
+    FxSystemBP_c *LoadFxSystemBP(char *filename, s_native fileId);
     Particle_c *GetParticle(int8 primType);
     void ReturnParticle(FxEmitterPrt_c *prtPtr);
     void CalcFrustumInfo(RwCamera *camPtr);

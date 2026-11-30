@@ -38,7 +38,7 @@ static unsigned char FrenchUpperCaseTable[128] = {
     238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255,
 };
 
-bool8 CKeyArray::Load(const UInt32 Bytes, int32 FileId, UInt32 *pNumCharsRead, bool8 LoadFromMemoryCard)
+bool8 CKeyArray::Load(const UInt32 Bytes, s_native FileId, UInt32 *pNumCharsRead, bool8 LoadFromMemoryCard)
 {
     Int32 C;
     Int32 SizeRead;
@@ -125,7 +125,7 @@ CKeyEntry *CKeyArray::BinarySearch(const UInt32 hash_key, CKeyEntry *pBuffer, In
     return NULL;
 }
 
-bool8 CData::Load(const UInt32 Bytes, int32 FileId, UInt32 *pNumCharsRead, bool8 LoadFromMemoryCard)
+bool8 CData::Load(const UInt32 Bytes, s_native FileId, UInt32 *pNumCharsRead, bool8 LoadFromMemoryCard)
 {
     Int32 C;
     Int32 SizeRead;
@@ -164,7 +164,7 @@ void CData::Unload()
 // libGTASA's DWARF declares these locals at function scope (467-471); mobile reads the table in one call, so the
 // per-byte loop below is PC's. Its counter, character and value are the DWARF's loop2, CharacterFromFile and
 // check_value, which their types pick out one to one; UInt32AsCharacters and SizeRead are unused here
-void CMissionTextOffsets::Load(const UInt32 Bytes, int32 FileId, UInt32 *pNumCharsRead, int32 ActualFileSize)
+void CMissionTextOffsets::Load(const UInt32 Bytes, s_native FileId, UInt32 *pNumCharsRead, int32 ActualFileSize)
 {
     UInt16 loop, loop2;
     UInt32 NumOfEntries, check_value;
@@ -309,7 +309,7 @@ void TextCopy(char *pOutStr, const char *pInStr)
     *pOutStr = 0;
 }
 
-bool8 CText::ReadChunkHeader(ChunkHeader *pHead, int32 FileId, UInt32 *pNumCharsRead, bool8 LoadFromMemoryCard)
+bool8 CText::ReadChunkHeader(ChunkHeader *pHead, s_native FileId, UInt32 *pNumCharsRead, bool8 LoadFromMemoryCard)
 {
     Char CharacterFromFile;
     UInt16 loop;
@@ -367,7 +367,7 @@ void CText::Load(bool8 bKeepMissionText)
         break;
     }
 
-    int32 FileId = CFileMgr::OpenFile(Filename, "rb");
+    s_native FileId = CFileMgr::OpenFile(Filename, "rb");
 
     CFileMgr::Read(FileId, (char *)&TempUInt16, sizeof(UInt16));
     CFileMgr::Read(FileId, (char *)&TempUInt16, sizeof(UInt16));
@@ -459,7 +459,7 @@ void CText::LoadMissionPackText()
 
     CFileMgr::SetDirMyDocuments();
     sprintf(Filename, "MPACK//MPACK%d//TEXT.GXT", CGame::bMissionPackGame);
-    int32 FileId = CFileMgr::OpenFile(Filename, "rb");
+    s_native FileId = CFileMgr::OpenFile(Filename, "rb");
 
     if (FileId <= 0)
     {
@@ -605,7 +605,7 @@ void CText::LoadMissionText(char *pMissionTextStem)
 
         SeekPosition = MissionTextOffsets.OffsetEntries[MissionTextIndexToLoad].Offset;
 
-        int32 FileId = CFileMgr::OpenFile(Filename, "rb");
+        s_native FileId = CFileMgr::OpenFile(Filename, "rb");
 
         CFileMgr::Seek(FileId, SeekPosition, 0);
 

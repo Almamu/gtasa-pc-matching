@@ -61,7 +61,7 @@ void CAEBankLoader::CalculateBankSlotAddresses()
 Bool8 CAEBankLoader::LoadBankLookupFile()
 {
     UInt32 dwBytesRead, dwFileSize;
-    int32 hFile = CFileMgr::OpenFile("AUDIO\\CONFIG\\BANKLKUP.DAT", "rb");
+    s_native hFile = CFileMgr::OpenFile("AUDIO\\CONFIG\\BANKLKUP.DAT", "rb");
 
     if (hFile <= 0)
         return false;
@@ -97,7 +97,7 @@ Bool8 CAEBankLoader::LoadSFXPakLookupFile()
     UInt32 dwBytesRead, dwFileSize;
     char Filename[128];
 
-    int32 hFile = CFileMgr::OpenFile("AUDIO\\CONFIG\\PAKFILES.DAT", "rb");
+    s_native hFile = CFileMgr::OpenFile("AUDIO\\CONFIG\\PAKFILES.DAT", "rb");
 
     if (hFile <= 0)
         return false;
@@ -526,7 +526,7 @@ Bool8 CAEBankLoader::LoadBankSlotFile()
 {
     UInt32 dwBytesRead, dwFileSize;
 
-    int32 hFile = CFileMgr::OpenFile("AUDIO\\CONFIG\\BANKSLOT.DAT", "rb");
+    s_native hFile = CFileMgr::OpenFile("AUDIO\\CONFIG\\BANKSLOT.DAT", "rb");
 
     if (hFile <= 0)
         return false;

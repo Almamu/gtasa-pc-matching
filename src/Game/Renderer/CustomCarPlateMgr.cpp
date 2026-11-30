@@ -318,7 +318,7 @@ bool8 CCustomCarPlateMgr::LoadPlatecharsetDat(const char *pFilename, uint8 *pDst
                                               int32 maxNumPalColors)
 {
     CFileMgr::SetDir("DATA");
-    int32 fid = CFileMgr::OpenFile(pFilename, "r");
+    s_native fid = CFileMgr::OpenFile(pFilename, "r");
     CFileMgr::SetDir("");
 
     const uint32 maxDestPalCount = maxNumPalettes * maxNumPalColors;

@@ -438,7 +438,7 @@ void CAEPoliceScannerAudioEntity::StaticInitialise()
 // stored before TrackID give their inlined copies the original's layout and order.
 Bool8 CAudioEngine::Initialise()
 {
-    int32 hFile = 0;
+    s_native hFile = 0;
     int BytesRead = 0;
 
     CLoadingScreen::Pause();

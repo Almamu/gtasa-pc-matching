@@ -46,7 +46,7 @@ bool C_PcSave::DeleteSlot(int8 SlotNumber)
     PcSaveHelper.ErrorCode = NO_ERR_SUCCESS;
 
     char FileToUse[260];
-    int32 FileHandle = 0;
+    s_native FileHandle = 0;
     int AmountWritten = 0;  // AmountWritten, AmountToGo unused: libGTASA's DWARF (452 const 0, 453 const 300000)
     int AmountToGo = 300000;
 
@@ -72,7 +72,7 @@ void C_PcSave::PopulateSlotInfo()
     char FileToOpen[260];
     char SaveDateTime[70];
     int SlotIndex;
-    int32 FileHandle = 0;
+    s_native FileHandle = 0;
     char *MonthName = NULL;
     bool FileDataNotCorrupt = true;  // unused: libGTASA's DWARF (202, const 1)
     char *TempCorruptedMessage;  // the original's DWARF names it and declares it here

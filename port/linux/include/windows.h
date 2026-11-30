@@ -163,6 +163,14 @@ void WINAPI DeleteCriticalSection(LPCRITICAL_SECTION section);
 LONG WINAPI InterlockedIncrement(LONG volatile *value);
 LONG WINAPI InterlockedDecrement(LONG volatile *value);
 
+DWORD WINAPI SuspendThread(HANDLE thread);
+
+/* user32's cursor calls, which the PC menu makes (Frontend_PC.cpp's CentreMousePointer): the port's window layer
+   (platform/window.h) gives them on its window, whose client area is the screen */
+BOOL WINAPI ClientToScreen(HWND window, LPPOINT point);
+BOOL WINAPI SetCursorPos(int x, int y);
+int WINAPI ShowCursor(BOOL show);
+
 LPSTR WINAPI lstrcpyA(LPSTR destination, LPCSTR source);
 LPSTR WINAPI lstrcatA(LPSTR destination, LPCSTR source);
 int WINAPI lstrlenA(LPCSTR string);
