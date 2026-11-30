@@ -12,6 +12,9 @@
 #include "clouds.h"
 #include "Sprite.h"
 #include "../Core/TimeCycle.h"
+// specialfx.h isn't in the unit's precompiled header (precompiled_vtimer.h): its line is where the original's run has
+// CSpecialFX::TriggerCameraFlash's copy (700c60), after CTimeCycle::GetHighLightMinIntensity
+#include "specialfx.h"
 #include "../Pipes/CustomBuildingRenderer.h"
 #include "../Core/player.h"
 #include "../Core/Camera.h"
@@ -24,7 +27,6 @@
 #include "../Core/General.h"
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (854750-8547f0, #383)
 #include "../Vehicles/handlingMgr.h"
-#include "specialfx.h"
 #include "zonecull.h"
 #include "../Animation/CutsceneMgr.h"
 #include "../Core/Debug.h"

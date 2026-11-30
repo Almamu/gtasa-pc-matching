@@ -817,9 +817,11 @@
     <ClInclude Include="..\..\src\Game\precompiled.h" />
     <ClInclude Include="..\..\src\Game\precompiled_empty.h" />
     <ClInclude Include="..\..\src\Game\precompiled_maths.h" />
+    <ClInclude Include="..\..\src\Game\precompiled_mfirst.h" />
     <ClInclude Include="..\..\src\Game\precompiled_placeable.h" />
     <ClInclude Include="..\..\src\Game\precompiled_short.h" />
     <ClInclude Include="..\..\src\Game\precompiled_tlate.h" />
+    <ClInclude Include="..\..\src\Game\precompiled_vtimer.h" />
     <ClInclude Include="..\..\src\Game\Ragdoll\BoneNode.h" />
     <ClInclude Include="..\..\src\Game\Ragdoll\IKChain.h" />
     <ClInclude Include="..\..\src\Game\Renderer\2DEffect.h" />

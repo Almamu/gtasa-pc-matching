@@ -1,6 +1,9 @@
 #include "../TaskBasic.h"
 #include <stdio.h>
 #include <float.h>
+// FAKEMATCH (#4426): PedGroup.h ahead of taskallocator.h, not Android's order, is only its IL: the original's run has
+// CPedGroupIntelligence::GetPedGroup's copy (69bb30) ahead of CTaskAllocator's inlines
+#include "../../Peds/PedGroup.h"
 #include "taskallocator.h"
 #include "formation.h"
 #include "../TaskAnims.h"
@@ -13,7 +16,6 @@
 #include "../../Core/Timer.h"
 #include "../../Maths/Vector.h"
 #include "../../Peds/Ped.h"
-#include "../../Peds/PedGroup.h"
 #include "../../Peds/PedIntelligence.h"
 #include "../../Peds/PlayerPed.h"
 #include "../../Vehicles/Vehicle.h"

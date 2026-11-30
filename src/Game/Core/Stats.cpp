@@ -5,11 +5,16 @@
 #include "World.h"
 #include "player.h"
 #include "../Maths/Maths.h"
+// FAKEMATCH (#4425): Physical.h and menusystem.h ahead of PlayerPed.h are only their IL: CMenuSystem::NumMenusInUse's
+// copy (558dc0) then comes between tag.h's and stuntjump.h's, as in the original's run (fpb's find, #3751 7264435222).
+// They cost ConstructStatLine (55a780) its keys' numbers; eStatsCountPayment's 42nd enumerator pays that back
+#include "Physical.h"
+#include "../FrontEnd/menusystem.h"
 #include "../Peds/PlayerPed.h"
 // FAKEMATCH (#4407): count payment. Ped.h no longer brings AnimBlendAssociation.h (Android's and the DWARF's Ped.h
 // don't), which takes 299 symbols from ahead of ConstructStatLine's (55a780) keys, +21 mod 64 where its room is
 // -2..+0. Nothing PC has makes up for it, so this enum, which nothing reads, is invented: its tag and 41 enumerators
-// make 42, the middle of that room
+// made 42, the middle of that room; a 42nd (STATS_COUNT_PAYMENT_41) pays for the two includes above (#4425)
 enum eStatsCountPayment
 {
     STATS_COUNT_PAYMENT_0,
@@ -53,6 +58,7 @@ enum eStatsCountPayment
     STATS_COUNT_PAYMENT_38,
     STATS_COUNT_PAYMENT_39,
     STATS_COUNT_PAYMENT_40,
+    STATS_COUNT_PAYMENT_41,
 };
 #include "../Vehicles/Automobile.h"
 // VehicleModelInfo.h where Automobile.h's Vehicle.h brought it in before: ConstructStatLine (55a780) keeps its numbers
@@ -78,7 +84,6 @@ enum eStatsCountPayment
 #include "../Audio/AudioEngine.h"
 #include "Pad.h"
 #include "../Animation/CutsceneMgr.h"
-#include "../FrontEnd/menusystem.h"
 #include "../Text/text.h"
 #include "../Renderer/font.h"
 #include "Debug.h"

@@ -61,8 +61,11 @@ compiled without it, the one exception (#3750), those of EMPTY_PCH_UNITS with a 
 (src/Game/precompiled_empty.h, #3751), and those of MATHS_PCH_UNITS with a third that holds only the maths headers
 (src/Game/precompiled_maths.h, #3751), those of TLATE_PCH_UNITS with a fourth, precompiled.h's with Timer.h after
 tag.h (src/Game/precompiled_tlate.h, #3751), those of PLACEABLE_PCH_UNITS with a fifth, the maths headers and
-Placeable.h (src/Game/precompiled_placeable.h, #3751), and those of SHORT_PCH_UNITS with a sixth, the fourth's
-without the six headers they parse themselves (src/Game/precompiled_short.h, #3751). --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py)
+Placeable.h (src/Game/precompiled_placeable.h, #3751), those of SHORT_PCH_UNITS with a sixth, the fourth's
+without the six headers they parse themselves (src/Game/precompiled_short.h, #3751), those of MFIRST_PCH_UNITS with a
+seventh, the sixth's without Renderer.h and with the maths headers first (src/Game/precompiled_mfirst.h, #3751), and
+those of VTIMER_PCH_UNITS with an eighth, the sixth's without four more and with Timer.h after Vector.h
+(src/Game/precompiled_vtimer.h, #3751). --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py)
 compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled
 header that file's text instead, for experiments only (2026-11-20, pchbss): its `#include "..."` lines are found from
 src/, and what they reach of src/ is in the cache keys (pch_digest).
@@ -324,6 +327,46 @@ SHORT_PCH_UNITS = [
     "src/Game/Core/World.cpp",
     # precompiled.h's: 1 to 0, IsRaining, with weather.h after TaskCollisionResponse.h
     "src/Game/Event/Events.cpp",
+    # precompiled.h's: 1 to 0, CVehicle::SetMatrixForOrientation ahead of weather.h's IsSandStorm, with no change to
+    # the unit (fpc, on 484baca04)
+    "src/Game/Vehicles/Heli.cpp",
+    # precompiled.h's: 4 to 3, CEntryExitManager::GetEnterState, with entryexits.h after AnimBlendAssociation.h (fpc)
+    "src/Game/Control/replay.cpp",
+]
+# the units compiled with /FI and /Yu of MFIRST_PCH_HEADER, a seventh precompiled header that holds SHORT_PCH_HEADER's
+# headers without Renderer.h, with math.h, Draw.h, Maths.h, Vector.h and ColStore.h first, made and used as
+# EMPTY_PCH_HEADER is (#3751, standing approval (2)). Camera.obj's run has math.h's, CDraw's, CMaths' and CVector's
+# copies ahead of Camera.h's own inlines, which only these headers first give; Renderer.h's and CutsceneMgr.h's copies
+# come at the include lines its copy run places. The eighth header's order (VTIMER_PCH_HEADER) costs Camera.cpp's
+# count-fragile Process_DW_* functions their bytes, and ColStore.cpp needs ColStore.h ahead of Timer.h, where the
+# eighth needs Timer.h right after Vector.h. .bss the same. Numbers as SHORT_PCH_UNITS', on 484baca04. Journal:
+# docs/journal/2026-11-30-*-fpc-*
+MFIRST_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_mfirst.h")
+MFIRST_PCH_UNITS = [
+    # precompiled.h's: 8 to 1 (~CVehicleCamTweak left, Camera.h's own order), with World.h and Entity.h ahead of
+    # Camera.h (FAKEMATCH #4424), Renderer.h after PedIntelligence.h and CutsceneMgr.h after PostEffects.h
+    "src/Game/Core/Camera.cpp",
+    # precompiled.h's: 1 to 0, CColStore::GetSize after CColModel::GetLevel, with no change to the unit (ColStore.h
+    # parsed by the unit puts it there too but changes its .bss: CColStore's statics reorder)
+    "src/Game/Collision/ColStore.cpp",
+]
+# the units compiled with /FI and /Yu of VTIMER_PCH_HEADER, an eighth precompiled header that holds SHORT_PCH_HEADER's
+# headers without FileMgr.h, Renderer.h, specialfx.h and ColStore.h, with math.h, Draw.h, Maths.h and Vector.h after
+# Clock.h and then Timer.h, made and used as EMPTY_PCH_HEADER is (#3751, standing approval (2)). Their copies of those
+# four headers' inlines come where the original's do once the unit parses the header itself, at the include line its
+# copy run places, and Entity.obj's CTimer copy wants Timer.h's records after Vector.h's. .bss the same. Numbers as
+# SHORT_PCH_UNITS', on 484baca04. Journal: docs/journal/2026-11-30-*-fpc-*
+VTIMER_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_vtimer.h")
+VTIMER_PCH_UNITS = [
+    # precompiled.h's: 1 to 0, CFileMgr::GetCurrentDirectory, with FileMgr.h after CUserTracksStuff::SetScanState
+    "src/Game/Audio/AEUserRadioTrackManager.cpp",
+    # precompiled.h's: 2 to 1, CTimer::GetTimeStepInSecondsNonClipped, with no change to the unit (CRect::Add left)
+    "src/Game/Core/Entity.cpp",
+    # precompiled.h's: 2 to 1, CRenderer::SetLodDistanceScale, with Renderer.h after EmptyFrontendFunction2
+    # (CMousePointerStateHelper() left)
+    "src/Game/FrontEnd/Frontend.cpp",
+    # precompiled.h's: 1 to 0, CSpecialFX::TriggerCameraFlash, with specialfx.h after TimeCycle.h
+    "src/Game/Renderer/PostEffects.cpp",
 ]
 # what every compile that makes a precompiled header holds, in every process of the worktree (pch_lock)
 PCH_LOCK = "pch.lock"
@@ -850,8 +893,8 @@ def uses_empty_pch(source):
 def second_pch_header(source):
     """The header a game cl 13 file is compiled with /Yu of in place of precompiled.h: EMPTY_PCH_HEADER for
     EMPTY_PCH_UNITS, MATHS_PCH_HEADER for MATHS_PCH_UNITS, TLATE_PCH_HEADER for TLATE_PCH_UNITS, PLACEABLE_PCH_HEADER
-    for PLACEABLE_PCH_UNITS, SHORT_PCH_HEADER for SHORT_PCH_UNITS, else None (source: a path, or one relative to the
-    root)."""
+    for PLACEABLE_PCH_UNITS, SHORT_PCH_HEADER for SHORT_PCH_UNITS, MFIRST_PCH_HEADER for MFIRST_PCH_UNITS,
+    VTIMER_PCH_HEADER for VTIMER_PCH_UNITS, else None (source: a path, or one relative to the root)."""
     if uses_empty_pch(source):
         return EMPTY_PCH_HEADER
     relative = os.path.relpath(os.path.join(ROOT, source), ROOT).replace(os.sep, "/")
@@ -863,6 +906,10 @@ def second_pch_header(source):
         return PLACEABLE_PCH_HEADER
     if relative.lower() in {unit.lower() for unit in SHORT_PCH_UNITS}:
         return SHORT_PCH_HEADER
+    if relative.lower() in {unit.lower() for unit in MFIRST_PCH_UNITS}:
+        return MFIRST_PCH_HEADER
+    if relative.lower() in {unit.lower() for unit in VTIMER_PCH_UNITS}:
+        return VTIMER_PCH_HEADER
     return None
 
 

@@ -9,20 +9,21 @@
 // persistantLampPostPosBirdy 37 mod 64. Android's bacamera.h (its Camera.cpp:94, RenderWare's camera internals) is
 // included at its place since inl2 (#3750): +18 at every key after the headers, which the header inlines moved home in
 // that change needed, for joint room -7..+3 (518500 -16..+3, 51a740 -7..+5, 51b850 -12..+15) with gHandShaker at 39
-#include "Camera.h"
+// FAKEMATCH (#4424): World.h and Entity.h ahead of Camera.h, not Android's order, are only their IL: under
+// precompiled_mfirst.h (build.MFIRST_PCH_UNITS) the unit's own records then start after the .pch's CMaths::Tan, ASin
+// and CVector::operator!=, which the original's run has ahead of CCamPathSplines' (509740-5097b0)
+#include "World.h"
 #include "Entity.h"
+#include "Camera.h"
 #include "General.h"
 #include "Game.h"
 #include "ModelIndices.h"
 #include "Pad.h"
 #include "Pools.h"
-#include "Renderer.h"
 #include "Stats.h"
 #include "Timer.h"
-#include "World.h"
 #include "controllerconfig.h"
 #include "player.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Audio/AudioEngine.h"
 #include "../Clothes/clothes.h"
 #include "../Collision/ColSphere.h"
@@ -42,6 +43,10 @@
 #include "../Task/TaskSecondary.h"
 #include "../Task/TaskAttack.h"
 #include "../Peds/PedIntelligence.h"
+// Renderer.h and CutsceneMgr.h aren't in the unit's precompiled header (precompiled_mfirst.h): their lines are where
+// the original's copy run has their copies, CRenderer::GetLodDistanceScale after CInterestingEvents::SetActive
+// (5099b0) and CCutsceneMgr::UsesLodMultiplier after CPostEffects::SpeedFXDisableForThisFrame (5099f0)
+#include "Renderer.h"
 #include "../Vehicles/Automobile.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Task/TaskPolice.h"
@@ -49,6 +54,7 @@
 #include "../Peds/copped.h"
 #include "../Ragdoll/IKChain.h"
 #include "../Renderer/PostEffects.h"
+#include "../Animation/CutsceneMgr.h"
 #include "../Renderer/Shadows.h"
 #include "../Renderer/color.h"
 #include "../Renderer/mblur.h"

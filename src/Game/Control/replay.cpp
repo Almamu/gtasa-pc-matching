@@ -12,7 +12,6 @@
 #include "../Audio/AEVehicleAudioEntity.h"
 #include "../Audio/AudioEngine.h"
 #include "../Collision/Collision.h"
-#include "../Control/entryexits.h"
 #include "../Core/Clock.h"
 #include "../Core/Debug.h"
 #include "../Core/FileMgr.h"
@@ -32,6 +31,9 @@
 // it calls CAnimBlendAssociation's members, and Ped.h no longer brings the header: here, where it reached it through
 // CivilianPed.h's Ped.h before
 #include "../Animation/AnimBlendAssociation.h"
+// entryexits.h isn't in the unit's precompiled header (precompiled_short.h): its line is where the original's run has
+// CEntryExitManager::GetEnterState's copy (45b100), after CAnimBlendAssociation's
+#include "../Control/entryexits.h"
 #include "../Peds/CivilianPed.h"
 #include "../Peds/copped.h"
 #include "../Peds/Ped.h"

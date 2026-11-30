@@ -209,6 +209,48 @@
 						ForcedIncludeFiles="Game/precompiled_short.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
+			<File
+				RelativePath="precompiled_mfirst.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_mfirst.pch"
+						ForcedIncludeFiles="Game/precompiled_mfirst.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_mfirst.pch"
+						ForcedIncludeFiles="Game/precompiled_mfirst.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="precompiled_vtimer.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_vtimer.pch"
+						ForcedIncludeFiles="Game/precompiled_vtimer.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_vtimer.pch"
+						ForcedIncludeFiles="Game/precompiled_vtimer.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
 		</Filter>
 		<Filter
 			Name="Animation">
@@ -726,6 +768,22 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Audio\AEUserRadioTrackManager.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_vtimer.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_vtimer.pch"
+						ForcedIncludeFiles="Game/precompiled_vtimer.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_vtimer.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_vtimer.pch"
+						ForcedIncludeFiles="Game/precompiled_vtimer.h;$(NoInherit)"/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Audio\AEUserRadioTrackManager.h">
@@ -980,6 +1038,22 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Collision\ColStore.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_mfirst.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_mfirst.pch"
+						ForcedIncludeFiles="Game/precompiled_mfirst.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_mfirst.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_mfirst.pch"
+						ForcedIncludeFiles="Game/precompiled_mfirst.h;$(NoInherit)"/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Collision\ColStore.h">
@@ -1223,6 +1297,22 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Control\replay.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_short.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_short.pch"
+						ForcedIncludeFiles="Game/precompiled_short.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_short.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_short.pch"
+						ForcedIncludeFiles="Game/precompiled_short.h;$(NoInherit)"/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Control\replay.h">
@@ -1462,6 +1552,22 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Core\Camera.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_mfirst.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_mfirst.pch"
+						ForcedIncludeFiles="Game/precompiled_mfirst.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_mfirst.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_mfirst.pch"
+						ForcedIncludeFiles="Game/precompiled_mfirst.h;$(NoInherit)"/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Core\Camera.h">
@@ -1524,6 +1630,22 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Core\Entity.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_vtimer.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_vtimer.pch"
+						ForcedIncludeFiles="Game/precompiled_vtimer.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_vtimer.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_vtimer.pch"
+						ForcedIncludeFiles="Game/precompiled_vtimer.h;$(NoInherit)"/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Core\Entity.h">
@@ -1971,6 +2093,22 @@
 			Name="FrontEnd">
 			<File
 				RelativePath="..\..\src\Game\FrontEnd\Frontend.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_vtimer.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_vtimer.pch"
+						ForcedIncludeFiles="Game/precompiled_vtimer.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_vtimer.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_vtimer.pch"
+						ForcedIncludeFiles="Game/precompiled_vtimer.h;$(NoInherit)"/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\src\Game\FrontEnd\Frontend.h">
@@ -2677,6 +2815,22 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Renderer\PostEffects.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_vtimer.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_vtimer.pch"
+						ForcedIncludeFiles="Game/precompiled_vtimer.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_vtimer.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_vtimer.pch"
+						ForcedIncludeFiles="Game/precompiled_vtimer.h;$(NoInherit)"/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Renderer\PostEffects.h">
@@ -3218,6 +3372,22 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Vehicles\Heli.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_short.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_short.pch"
+						ForcedIncludeFiles="Game/precompiled_short.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_short.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_short.pch"
+						ForcedIncludeFiles="Game/precompiled_short.h;$(NoInherit)"/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Vehicles\Heli.h">
@@ -3441,6 +3611,9 @@
 			RelativePath="..\..\src\Game\precompiled_maths.h">
 		</File>
 		<File
+			RelativePath="..\..\src\Game\precompiled_mfirst.h">
+		</File>
+		<File
 			RelativePath="..\..\src\Game\precompiled_placeable.h">
 		</File>
 		<File
@@ -3448,6 +3621,9 @@
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_tlate.h">
+		</File>
+		<File
+			RelativePath="..\..\src\Game\precompiled_vtimer.h">
 		</File>
 	</Files>
 	<Globals>

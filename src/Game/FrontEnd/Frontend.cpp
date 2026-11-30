@@ -13,7 +13,6 @@
 // text.h ahead of Pad.h: the original's copies of text.h's inlines come before Pad.h's (572d70-572d80, then 572d90)
 #include "../Text/text.h"
 #include "../Core/Pad.h"
-#include "../Core/Renderer.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Core/localisation.h"
@@ -47,6 +46,9 @@
 void EmptyFrontendFunction2() // real name unknown: an empty function nothing calls (was sub_572E90)
 {
 }
+// Renderer.h isn't in the unit's precompiled header (precompiled_vtimer.h): its line is where the original's run has
+// CRenderer::SetLodDistanceScale's copy (572ea0), after EmptyFrontendFunction2 and ahead of GetSlot
+#include "../Core/Renderer.h"
 #include "../SaveLoad/GenericGameStorage.h"
 #include "../SaveLoad/pcsave.h"
 #include "../Text/messages.h"

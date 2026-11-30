@@ -17,9 +17,6 @@
 #include <initguid.h>
 #include <shlguid.h>
 #include <shlobj.h>
-// windows.h's macro would make CFileMgr::GetCurrentDirectory GetCurrentDirectoryA here, where FileMgr.h's own #undef
-// has run before windows.h did (a precompiled FileMgr.h); this file calls the A functions by name
-#undef GetCurrentDirectory
 // the Windows Media Format 9 SDK's: the original's file has wmsdkidl.h's 139 GUIDs (EXTERN_GUID's selectany
 // definitions) and drmexternals.h's g_wszWMDRM_* strings at 85f440, after its MAX_HORIZ_MOUSE_ACCEL, and the strings'
 // pointers start its .data (8cbab8)
@@ -31,7 +28,6 @@
 #include "AEDataStream.h"
 #include "AEStreamingDecoder.h"
 #include "AEWaveDecoder.h"
-#include "../Core/FileMgr.h"
 #include "../RwStuff/MemoryMgr.h"
 // the original's file works out Camera.h's MIN_HORIZONTAL_ACCEL at startup (84cd40, #383): its 0.005 at 85f43c comes
 // after AETwinLoopSoundManager.cpp's .rdata and before this file's Windows Media GUIDs, and its store, b6b96c, right
@@ -76,6 +72,11 @@ void CUserTracksStuff::SetScanState(Int32 state)
 {
     m_nScanState = state;
 }
+
+// FileMgr.h isn't in the unit's precompiled header (precompiled_vtimer.h): its line is where the original's run has
+// CFileMgr::GetCurrentDirectory's copy (4f2f70), after this file's first function. Parsed after windows.h, its own
+// #undef of GetCurrentDirectory runs here, so the file needs none of its own (it calls the A functions by name)
+#include "../Core/FileMgr.h"
 
 CUserTracksStuff::CUserTracksStuff()
 {

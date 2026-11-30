@@ -2414,6 +2414,9 @@
     <ClInclude Include="..\..\src\Game\precompiled_maths.h">
       <Filter>src\Game</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\Game\precompiled_mfirst.h">
+      <Filter>src\Game</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\Game\precompiled_placeable.h">
       <Filter>src\Game</Filter>
     </ClInclude>
@@ -2421,6 +2424,9 @@
       <Filter>src\Game</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\Game\precompiled_tlate.h">
+      <Filter>src\Game</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\src\Game\precompiled_vtimer.h">
       <Filter>src\Game</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\Game\Ragdoll\BoneNode.h">
