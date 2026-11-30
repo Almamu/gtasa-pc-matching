@@ -43,6 +43,10 @@ high for every ped):
   starting at CJ's feet, legs first. The ground under it is about 10% darker (58.6 vs 65.2 mean level in a 60x30
   patch by the feet), which is PC's own strength: the timecycle's shadow strength (about 110 at 07:30) over 255, times
   the faded silhouette (0.5 at the feet, the gradient's 128).
+- the branch with main merged in (#4639's stencil shadows, #4642's input) ran again in a `bwrap` sandbox with its own
+  `/dev` and no `/run/udev` (lx18's recipe, so no real input device is opened): frames 2900-3100 draw as before,
+  CJ's shadow at his feet and the parked BMX's stencil shadow beside it. The earlier runs were on main before #4642
+  (no joystick code).
 - Not checked side by side against the Windows exe (wine).
 - The `-DGTASA_PORT_RENDERER=null` build still builds; matching gates: see the PR.
 
