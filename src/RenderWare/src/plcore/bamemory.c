@@ -1,4 +1,7 @@
 #include "bamemory.h"
+#if defined(GTA_PORT)
+#include <stdint.h>
+#endif
 
 #include <stdlib.h>
 #include <string.h>
@@ -179,9 +182,16 @@ void *_rwFreeListAllocReal(RwFreeList *freeList, RwUInt32 hint)
                     if (!(heapElement & mask))
                     {
                         heap[i] |= mask;
+#if !defined(GTA_PORT)
                         freeEntry = (RwUInt8 *)(((RwUInt32)link + sizeof(RwLLLink) + heapEntries + freeList->alignment - 1) &
                                                 ~(freeList->alignment - 1)) +
                                     ((i << 3) + j) * freeList->entrySize;
+#else
+                        /* the ports' (#4421): the address in a pointer-sized integer */
+                        freeEntry = (RwUInt8 *)(((uintptr_t)link + sizeof(RwLLLink) + heapEntries + freeList->alignment - 1) &
+                                                ~((uintptr_t)freeList->alignment - 1)) +
+                                    ((i << 3) + j) * freeList->entrySize;
+#endif
                         break;
                     }
                 }
@@ -214,8 +224,14 @@ void *_rwFreeListAllocReal(RwFreeList *freeList, RwUInt32 hint)
         rwLinkListAddLLLink(&freeList->blockList, link);
         ((RwUInt8 *)link)[sizeof(RwLLLink)] = 0x80;
 
+#if !defined(GTA_PORT)
         freeEntry = (void *)(((RwUInt32)link + sizeof(RwLLLink) + heapEntries + freeList->alignment - 1) &
                              ~(freeList->alignment - 1));
+#else
+        /* the ports' (#4421): the address in a pointer-sized integer */
+        freeEntry = (void *)(((uintptr_t)link + sizeof(RwLLLink) + heapEntries + freeList->alignment - 1) &
+                             ~((uintptr_t)freeList->alignment - 1));
+#endif
     }
 
     return freeEntry;
@@ -351,9 +367,16 @@ RwFreeList *RwFreeListForAllUsed(RwFreeList *freeList, RwFreeListCallBack fpCall
 
                     if (heapElement & mask)
                     {
+#if !defined(GTA_PORT)
                         fpCallBack((RwUInt8 *)(((RwUInt32)link + sizeof(RwLLLink) + heapEntries + freeList->alignment - 1) &
                                                ~(freeList->alignment - 1)) +
                                        ((i << 3) + j) * freeList->entrySize,
+#else
+                        /* the ports' (#4421): the address in a pointer-sized integer */
+                        fpCallBack((RwUInt8 *)(((uintptr_t)link + sizeof(RwLLLink) + heapEntries + freeList->alignment - 1) &
+                                               ~((uintptr_t)freeList->alignment - 1)) +
+                                       ((i << 3) + j) * freeList->entrySize,
+#endif
                                    pData);
                     }
                 }
