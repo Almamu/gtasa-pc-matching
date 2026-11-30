@@ -77,7 +77,10 @@ python3 tools/check-relocation.py      # if you added drafts: the game still mov
 python3 tools/report.py --summary
 python3 tools/gen-ide.py --check       # if you added, removed or renamed a file of src/: run it without --check
 python3 tools/check-build-tools.py     # if you changed tools/
+python3 tools/count-windows.py --shifts -2:2 --check config/count-windows.csv   # no count window got narrower
 ```
+
+`verify.yml` runs all of these on a pull request, as its one check, `gates` ([Pipelines](#pipelines)).
 
 What each says:
 
@@ -126,36 +129,50 @@ tree that was checked.
   #1602, Camera.cpp's #2103, #2205 and #2482), and a header change elsewhere can flip them. A pull request that does is still welcome: say so in its
   body, and the pad is re-tuned when it lands.
 
-Nothing runs on a pull request, so the checks you ran are what it's trusted on until then. `report` runs on `main` after each
+Once `verify.yml` is switched on, its `gates` check runs [the checks](#before-a-pull-request) on each pull request; until
+then nothing runs on a pull request, and the checks you ran are what it's trusted on. `report` runs on `main` after each
 merge.
 
 ## Pipelines
 
-`.github/workflows/report.yml` runs on every push to `main`, on the self-hosted runners: it builds the game, checks that
+`.github/workflows/report.yml` runs on every push to `main`, on a GitHub-hosted runner (`ubuntu-24.04`): it builds the game, checks that
 the compact exe is byte-identical to the original and the normal exe to its sha256,
 runs `try-func.py --all`, links the non-matching build and uploads the progress report. The site's fuzzy figure counts a
 draft by how much of its code is the original's, compared instruction by instruction with addresses left out, so a draft
 a few bytes off counts nearly in full and one far off counts little. A build that
-stops matching reports nothing, and decompilati.onl only imports successful runs on `main`. If pipelines stop working,
+stops matching reports nothing, and decompilati.onl only imports successful runs on `main`: its GitHub App fetches the
+`compact_report` artifact, so the workflow holds no key of the site's. If pipelines stop working,
 `tools/post-report.py` sends the report from a maintainer's computer.
 
-`.github/workflows/verify.yml` is switched off, as the maintainer's local checks replaced it (`gh workflow enable verify.yml` brings it back). It ran
-the same checks on each pull request, one at a time, with a queue that outlasted the work and let conflicts come back while waiting.
+`.github/workflows/verify.yml` runs every one of [the checks](#before-a-pull-request) on a pull request
+(`pull_request`, the pull request merged into `main`), also on a GitHub-hosted runner, as one job and check, `gates`,
+that fails if any of them does: that's the check branch protection requires. It needs no secrets, so a pull request
+from a fork is checked the same as one from a branch here. A pull request that only changes `docs/` skips the build,
+and `gates` still reports a success for it. `check-relocation.py` reads the original's bytes from
+`deps/compact/gta_sa_compact.exe`, which no download has: the job copies the compact exe there once it has matched its
+sha256. The count windows are held to `config/count-windows.csv`, `main`'s room within two symbols either way: a pull
+request may widen a window, and one that narrows one (by the maintainer's ruling) writes the file again with
+`count-windows.py --shifts -2:2 --write config/count-windows.csv`. The workflow is switched off until the maintainer
+runs `gh workflow enable verify.yml`.
 
-Three builds run at a time across all the runners, which share 8 GB (`tools/ci-slot.sh`), so a run can sit in `Build and compare`
-for a while with nothing wrong. `report` has a slot of its own besides, and `actions-runner-5` to itself through the `report` label, as the others have `verify`: on
-a shared runner each merge would replace it at the back of the queue, and it might never start. They keep assembled objects by content in `/tmp/gtasa-obj-cache` on the runners, so a run only
-assembles what's new. Objects only go in after a build has matched, and `GTASA_OBJ_CACHE` turns it on anywhere else. What `cl` compiles is kept the same
+Both start with `.github/actions/toolchain`: Nix (`cachix/install-nix-action`) and `nix/ci-shell.nix`, which is pinned to
+`devenv.lock`'s nixpkgs and has only what the build runs (wine, GNU ld for mingw, Python with `pefile` and `capstone`,
+`unzip`), so the pipelines build with the same wine and binutils as `devenv shell` does, all from cache.nixos.org; then
+the public [gtasa-buildtools.zip](../README.md#2-the-toolchain-in-deps-one-of-three-ways), checked against
+`config/deps-zip.sha256` and unpacked at the root, as the README's way (a) does. The zip is kept in the Actions cache by
+its sha256, so a run doesn't download it again.
+
+`build.py` keeps assembled objects by content in `$GTASA_OBJ_CACHE` (`/tmp/gtasa-obj-cache` in the pipelines), so a run only
+assembles what's new. Objects only go in after a build has matched. What `cl` compiles is kept the same
 way, in `compiled/` under that cache or in `build/compiled` without one, and a file only recompiles when it, a header it reaches
 or a file its extra flags force in (`/FI`) changes. Only `build.py` compiles into `build/src`: every other tool compiles into a
 folder of its process's own under `build/tmp`, so runs at once can't cache each other's objects, and `tools/verify-cache.py`
 compares what the cache holds for the tree with fresh compiles. The cache
-can be deleted at any time, and is only ever slower without it.
-
-The toolchain can't be in the repository, so the zip from `tools/package-deps.py` is downloaded with
-three secrets (`TOOLS_URL`, `TOOLS_USER`, `TOOLS_PASSWORD`) and kept only for the run. `verify.yml` needs them too, so it
-fetches the toolchain before anything of the pull request is on the runner, and the secrets are only ever in that step. The
-compiler then reads the pull request's files, but nothing of it runs.
+can be deleted at any time, and is only ever slower without it. In the pipelines it goes in the Actions cache, keyed by
+`config/deps-zip.sha256` and a hash of `src/`, `asm/`, `thirdparty/`, `config/` and `tools/`: `report` restores the newest
+one for the toolchain and saves its own once the build has matched, and `verify` only restores `main`'s, never saving, so
+nothing a pull request builds reaches another run and pull requests' entries don't push `main`'s out of the cache's 10 GB.
+A run with no cache (the first, or after the toolchain zip changes) assembles and compiles everything.
 
 ## Written records
 

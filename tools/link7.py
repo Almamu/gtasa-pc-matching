@@ -867,8 +867,10 @@ def crt_library():
     os.makedirs(CRT, exist_ok=True)
     with open(os.path.join(CRT, "LIBCMT.LIB"), "wb") as f:
         f.write(data)
-    # its members' debug information, which /DEBUG looks for next to the library (LNK4099 otherwise)
-    shutil.copyfile(CRT_SOURCE[:-4] + ".PDB", os.path.join(CRT, "LIBCMT.PDB"))
+    # its members' debug information, which /DEBUG looks for next to the library (LNK4099 otherwise). The toolchain zip
+    # leaves .pdb files out (package-deps.py), so the pipelines haven't got it: --check passes without it
+    if os.path.exists(CRT_SOURCE[:-4] + ".PDB"):
+        shutil.copyfile(CRT_SOURCE[:-4] + ".PDB", os.path.join(CRT, "LIBCMT.PDB"))
     return f"/LIBPATH:{vc7.winpath(CRT)}"
 
 

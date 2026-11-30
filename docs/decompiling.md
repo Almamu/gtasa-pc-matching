@@ -441,7 +441,7 @@ exe doesn't use it.
   `asm/securom/<address>.asm`, one file for each of the 85 functions that have any, 439 bytes in all. Each is data
   only, `org` and `db` lines at offsets from the slot's start under comments that say what the bytes are, no
   function's code: `securom.py` reads them as text (`securom_bytes.py`), nothing assembles or links them, and
-  `ci-pr-files.py` refuses any other line. They were taken once from the functions' asm objects (2026-11-18, hd27),
+  `securom_bytes.parse` refuses any other line. They were taken once from the functions' asm objects (2026-11-18, hd27),
   which were the compact exe's slots byte for byte, and `securom.py` writes them from the compact exe since. No game exe
   is read to build: `deps/compact/gta_sa_compact.exe` is only an extra check (below), as it is for saying where a build
   differs.
@@ -3072,7 +3072,9 @@ What's been learnt about keeping them:
   stores the counter and `/Yu` goes on from it, so a PCH numbers exactly as including its headers there would. No
   global setting detaches a unit from its headers. libGTASA's DWARF differs from ours mostly by mobile additions, so
   it can't give the original's totals either. Windows can be hit, not derived. `tools/count-windows.py` maps every
-  fragile function's window in one run, and `--reads HEADER` lists the fragile units a header can move.
+  fragile function's window in one run, and `--reads HEADER` lists the fragile units a header can move. `--check
+  config/count-windows.csv` (verify.yml's gate, with `--shifts -2:2`) fails if a window is narrower than `main`'s;
+  `--write` records new ones.
 - Read the symbol's number with `il-dump.py` before looking for anything else: most flips were a known symbol moved a
   few places, not a new crossing ([11-13-0230](symptoms/2026-11-13-0230-process-dw-helichasecam-follows-ghcms-symbol-number.md)). A function's statics are numbered where its body is, so
   every accept above a pinned `extern` moves it; pin such declarations ahead of every function with statics and every
@@ -4501,7 +4503,7 @@ matches (the function order, #3750):
 - Wine sometimes fails to start `cl` right as another of its programs ends, with `ShellExecuteEx failed`. `build.py`
   tries again.
 - `ML.EXE` starts a process per file at once, so what `tools/vc7.py` runs is `BATCH * JOBS` processes of about 9 MB
-  each. Raise those and it'll run out of memory on the runners, which have 8 GB.
+  each. Raise those and it'll run out of memory on smaller machines; GitHub's runners have 4 cores and 16 GB.
 
 ## Symptoms
 

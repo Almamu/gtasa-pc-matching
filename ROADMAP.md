@@ -107,7 +107,7 @@ generated linker script, and several post-link passes. The goal is a build that 
     6. *Linux and wine, Windows:* LINK.EXE runs as cl and LIB do (`vc7.run`): under wine on Linux, natively on
        Windows. Nothing new is needed; MSYS2's binutils on Windows aren't once the non-matching link is LINK's too
        (docs/decompiling.md's "On Windows, without devenv", ide.py's `LINKER` check).
-    7. *CI:* the runners' deps zip (package-deps.py) has deps/vc7/BIN (LINK.EXE, MSPDB70.DLL, MSOBJ10.DLL),
+    7. *CI:* the public deps zip (package-deps.py) has deps/vc7/BIN (LINK.EXE, MSPDB70.DLL, MSOBJ10.DLL),
        deps/vc7/LIB, the Platform SDK's and DirectX 9's libraries, the QuickTime SDK and the WMF SDK, which is all
        link7.py links with. verify.yml's and report.yml's steps don't change (`build.py`, `try-func.py --all`,
        `build.py --nonmatching --link-only`). Until the switch, report.yml runs `build.py --nonmatching --link7`

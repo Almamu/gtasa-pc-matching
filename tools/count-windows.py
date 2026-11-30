@@ -7,6 +7,10 @@ usage: count-windows.py                      every count-fragile function, shift
        count-windows.py --only Camera.cpp    the units whose path has this in it
        count-windows.py --jobs 2             how many try-func runs at once (default 2)
        count-windows.py --reads Core/Pad.h   only list the fragile units whose includes reach that header (no compile)
+       count-windows.py --shifts -2:2 --check config/count-windows.csv
+                                             exit 1 if a window is narrower than the file's (verify.yml's gate)
+       count-windows.py --shifts -2:2 --write config/count-windows.csv
+                                             write the windows measured, for --check
 
 A shift of +N is N - 1 `extern int` declarations force-included ahead of the unit (`try-func.py --flags /FI...`: the
 `#include` itself is one more symbol), which moves every symbol of the unit by N. A shift of -N is 64 - N of them, as
@@ -21,6 +25,11 @@ top-of-file shift is an approximation: check the result with try-func.
 
 --reads walks each unit's `#include "..."` lines (relative to the including file, then src/, case-insensitive), as only
 the units that read a header can be moved by it (docs/symptoms/2026-11-19-1828-*).
+
+--check fails if a function doesn't match at 0, or reaches fewer shifts either way than config/count-windows.csv
+(address, down, up) gives it, which is main's room within the same shifts: a pull request may widen a window but not
+narrow one. One that has to (by the maintainer's ruling) writes the file again with --write in the same pull request,
+where review sees it.
 
 Run build.py first: try-func compares against its output.
 """
@@ -114,6 +123,8 @@ def main():
     parser.add_argument("--only")
     parser.add_argument("--jobs", type=int, default=2)
     parser.add_argument("--reads")
+    parser.add_argument("--check", metavar="FILE")
+    parser.add_argument("--write", metavar="FILE")
     options = parser.parse_args()
     if options.reads:
         wanted = os.path.normpath(options.reads).lower()
@@ -141,6 +152,30 @@ def main():
             here = "matches" if m.get(0) else "DIFFERS"
             print(f"  {address:06x} {line}  {here}, -{reach(m, shifts, -1)} +{reach(m, shifts, 1)}")
         print(f"         {' ' * (0 - low)}^")
+    measured = {address: (m.get(0, False), reach(m, shifts, -1), reach(m, shifts, 1)) for address, m in marks.items()}
+    if options.write:
+        with open(options.write, "w", newline="\n") as f:
+            f.write("address,down,up\n")
+            for address, (_, down, up) in sorted(measured.items()):
+                f.write(f"{address:06x},{down},{up}\n")
+        print(f"wrote {options.write}")
+    if options.check:
+        with open(options.check, newline="") as f:
+            room = {int(row["address"], 16): (int(row["down"]), int(row["up"])) for row in csv.DictReader(f)}
+        problems = []
+        for address, (here, down, up) in sorted(measured.items()):
+            want = room.get(address, (0, 0))
+            if not here:
+                problems.append(f"{address:06x} doesn't match")
+            elif down < want[0] or up < want[1]:
+                problems.append(f"{address:06x} has -{down} +{up}, narrower than {options.check}'s -{want[0]} +{want[1]}")
+            elif (down, up) != want:
+                print(f"{address:06x} has -{down} +{up}, wider than {options.check}'s -{want[0]} +{want[1]}: --write it")
+        for problem in problems:
+            print(problem)
+        if problems:
+            sys.exit(1)
+        print(f"every window is at least {options.check}'s")
 
 
 if __name__ == "__main__":

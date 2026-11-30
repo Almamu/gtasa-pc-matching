@@ -8,9 +8,9 @@ rewrite_patched), but for what no rule gives:
 Those are the only bytes of these slots that aren't made from src/, and they're kept here, one file per function that
 has any, asm/securom/<address>.asm, with the offsets from the slot's start that config/securom.csv's tail and sequences
 columns give. They're data only, `org` and `db` lines: SecuROM's stubs and its forms of single instructions (a long
-push, 470510's folded cmp), never a function's code. securom.py reads them as text, nothing assembles or links them,
-and tools/ci-pr-files.py takes no other line from a pull request. securom.py writes them from
-the compact exe, the one place they're read from, and the build needs no game exe.
+push, 470510's folded cmp), never a function's code. securom.py reads them as text (parse takes no other line), and
+nothing assembles or links them. securom.py writes them from the compact exe, the one place they're read from, and
+the build needs no game exe.
 
     ; SecuROM's bytes in the slot of <symbol> (<address>), by offset from its start (tools/securom_bytes.py)
     ; tail 90-91
@@ -112,18 +112,3 @@ def write_all(found):
                     continue
         with open(path, "w", newline="\n") as f:
             f.write(content)
-
-
-def problems(folder):
-    """What's wrong with a checkout's asm/securom/, for tools/ci-pr-files.py."""
-    if not os.path.isdir(folder):
-        return
-    for name in sorted(os.listdir(folder)):
-        if not re.fullmatch(r"[0-9a-f]{8}\.asm", name):
-            yield f"asm/securom/{name}: not <address>.asm"
-            continue
-        try:
-            with open(os.path.join(folder, name), encoding="ascii") as f:
-                parse(f.read(), f"asm/securom/{name}")
-        except (Malformed, UnicodeDecodeError) as e:
-            yield str(e)

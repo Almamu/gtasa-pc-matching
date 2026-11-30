@@ -41,8 +41,7 @@ these it needs Python 3.8 or later with `capstone`, `deps/`, and GNU ld.
 | `extract-deps.sh` | Unpacks it in place (bash: on Windows, from MSYS2) |
 | `extract-psdk.py` | Rebuilds VC7's PlatformSDK from VS_SETUP.MSI (`extract-deps.sh`) |
 | `mdf-to-iso.py` | Turns VC6's CD image into an ISO (`extract-deps.sh`) |
-| `package-deps.py` | Packs `deps/`'s toolchain into the zip the pipelines download |
-| `setup-nix-portable.sh` | Installs nix-portable and git on a pipeline's runner |
+| `package-deps.py` | Packs `deps/`'s toolchain into the public zip (README.md, way (a)), which the pipelines download too |
 
 ## Decompiling and checking
 
@@ -93,5 +92,3 @@ these it needs Python 3.8 or later with `capstone`, `deps/`, and GNU ld.
 | `foldsymptoms.py` | Folds `docs/symptoms/` into `docs/decompiling.md` |
 | `batch.py` | Lands pull requests as one commit each on a local branch |
 | `batch-publish.py` | Pushes such a batch to main as it lands |
-| `ci-pr-files.py` | Copies what a pull request may change into a pipeline's checkout of main |
-| `ci-slot.sh` | Runs a command once one of the runners' build slots is free |

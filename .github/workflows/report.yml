@@ -1,9 +1,10 @@
 # Builds the game, checks it's byte-identical, and publishes the progress report: decompilati.onl's GitHub App
 # imports the compact_report artifact of every successful run on the default branch, so a build that stops matching
-# reports nothing.
+# reports nothing. No secret is involved: the toolchain is the public zip (.github/actions/toolchain), and the site
+# fetches the artifact itself.
 #
-# The toolchain isn't in the repository. tools/package-deps.py's zip is downloaded from a password-protected location
-# given by three secrets (TOOLS_URL, TOOLS_USER, TOOLS_PASSWORD), and kept only for the run.
+# Runs on a GitHub-hosted runner. It's the only workflow that saves the object cache, which verify.yml's runs then
+# start from.
 name: report
 
 on:
@@ -11,48 +12,45 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: report-${{ github.ref }}
   cancel-in-progress: false
 
+defaults:
+  run:
+    shell: bash  # named, so that it runs with -o pipefail
+
 env:
   NIX_BUILD_SHELL: bash  # else nix-shell fetches a whole nixpkgs channel for bashInteractive
-  SLOT_OF_ITS_OWN: /tmp/gtasa-build-report.lock  # progress shouldn't wait behind every pull request in the queue
+  GTASA_OBJ_CACHE: /tmp/gtasa-obj-cache
 
 jobs:
   report:
-    # a runner of its own: on a shared one each merge would replace it at the back of the queue, and it might never start
-    runs-on: [self-hosted, Linux, X64, report]
-    timeout-minutes: 90
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
-      - name: Set up rootless Nix
-        run: tools/setup-nix-portable.sh
+      - uses: ./.github/actions/toolchain
+        id: toolchain
+        with:
+          save-zip: ${{ github.ref == 'refs/heads/main' }}
 
-      - name: Fetch the toolchain
-        env:
-          TOOLS_URL: ${{ secrets.TOOLS_URL }}
-          TOOLS_USER: ${{ secrets.TOOLS_USER }}
-          TOOLS_PASSWORD: ${{ secrets.TOOLS_PASSWORD }}
-        run: |
-          if [ -z "$TOOLS_URL" ] || [ -z "$TOOLS_USER" ] || [ -z "$TOOLS_PASSWORD" ]; then
-            echo "::error::the TOOLS_URL, TOOLS_USER and TOOLS_PASSWORD secrets aren't set"
-            exit 1
-          fi
-          mkdir -p build
-          curl -fsSL --retry 3 -u "$TOOLS_USER:$TOOLS_PASSWORD" -o build/gtasa-buildtools.zip "$TOOLS_URL"
-          nix-shell nix/ci-shell.nix --run 'unzip -qo build/gtasa-buildtools.zip'
-          rm build/gtasa-buildtools.zip
-
-      # the runners share 8 GB and a full assemble takes about 2.6 GB of it, so only so many of these run at once
       - name: Build and compare
-        run: tools/ci-slot.sh nix-shell nix/ci-shell.nix --run 'python3 tools/build.py'
+        timeout-minutes: 75
+        run: nix-shell nix/ci-shell.nix --run 'python3 tools/build.py'
 
       - name: Check the matched functions
-        run: tools/ci-slot.sh nix-shell nix/ci-shell.nix --run 'python3 tools/try-func.py --all'
+        timeout-minutes: 20
+        run: nix-shell nix/ci-shell.nix --run 'python3 tools/try-func.py --all'
 
       - name: Link the non-matching build
+        timeout-minutes: 30
         run: nix-shell nix/ci-shell.nix --run 'python3 tools/build.py --nonmatching --link-only'
 
       - name: Write the report
@@ -65,13 +63,23 @@ jobs:
           name: compact_report
           path: build/report.json
 
+      # objects only go into the cache once a build has matched (build.py), and this step only runs if it did
+      - name: Save the object cache
+        if: github.ref == 'refs/heads/main' && steps.toolchain.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.GTASA_OBJ_CACHE }}
+          key: ${{ steps.toolchain.outputs.cache-key }}
+
       # LINK 7.0's links (#3736), which replace ld's once build.py --link7 matches (the function order, #3750):
       # allowed to fail until then, and after the report, as build.py --link7 leaves build/ as a build that doesn't
       # match. When build.py's LINK7_BY_DEFAULT goes True, the steps above are LINK's and these two go
       - name: Link the non-matching build with LINK 7.0
         continue-on-error: true
-        run: tools/ci-slot.sh nix-shell nix/ci-shell.nix --run 'python3 tools/build.py --nonmatching --link7'
+        timeout-minutes: 30
+        run: nix-shell nix/ci-shell.nix --run 'python3 tools/build.py --nonmatching --link7'
 
       - name: Link with LINK 7.0
         continue-on-error: true
-        run: tools/ci-slot.sh nix-shell nix/ci-shell.nix --run 'python3 tools/build.py --link-only --link7'
+        timeout-minutes: 45
+        run: nix-shell nix/ci-shell.nix --run 'python3 tools/build.py --link-only --link7'
