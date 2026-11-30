@@ -463,6 +463,14 @@ static uint32 GetNumOfShadTriangleVerts(const CCollisionData &cCol)
     return nCompressedEntries;
 }
 
+// a pointer in a col file's model structure (CColModelFile): PC's 32-bit offset from the record's start. The ports
+// (#4421) read it as the 32-bit value it is, as Android's arm64 build does
+#if !defined(GTA_PORT)
+#define COLFILE_PTR(T) T *
+#else
+#define COLFILE_PTR(T) UInt32
+#endif
+
 void CFileLoader::LoadCollisionModelVer4(uint8 *pData, uint32 size, CColModel &colModel, const char *pColModelName)
 {
     struct CColModelFile
@@ -478,21 +486,24 @@ void CFileLoader::LoadCollisionModelVer4(uint8 *pData, uint32 size, CColModel &c
         uint8 m_useSingleAlloc : 1;
         uint8 m_useColModelSections : 1;
         uint8 m_hasShadowTris : 1;
-        CColSphere *m_pSphereArray;
-        CColBox *m_pBoxArray;
-        CColLine *m_pLineArray;
-        CollisionVector *m_pTriCompressedVectorArray;
-        CColTriangle *m_pTriangleArray;
-        CColTrianglePlane *m_pTrianglePlaneArray;
+        COLFILE_PTR(CColSphere) m_pSphereArray;
+        COLFILE_PTR(CColBox) m_pBoxArray;
+        COLFILE_PTR(CColLine) m_pLineArray;
+        COLFILE_PTR(CollisionVector) m_pTriCompressedVectorArray;
+        COLFILE_PTR(CColTriangle) m_pTriangleArray;
+        COLFILE_PTR(CColTrianglePlane) m_pTrianglePlaneArray;
         int32 m_nNoOfShadTriangles;
-        CollisionVector *m_pTriCompressedShadVectorArray;
-        CColTriangle *m_pShadTriangleArray;
-        uint16 *m_pShadEdges;
+        COLFILE_PTR(CollisionVector) m_pTriCompressedShadVectorArray;
+        COLFILE_PTR(CColTriangle) m_pShadTriangleArray;
+        COLFILE_PTR(uint16) m_pShadEdges;
         CColModelFile() {}
     };
 
+#if defined(GTA_PORT)
+    static_assert(sizeof(CColModelFile) == 92, "PC's col files have 92-byte models");
+#endif
     CColModelFile colModelFile;
-    uint32 ptrOffset;
+    u_native ptrOffset;
 
     memcpy(&colModelFile, pData, sizeof(CColModelFile));
 
@@ -510,7 +521,7 @@ void CFileLoader::LoadCollisionModelVer4(uint8 *pData, uint32 size, CColModel &c
     colModel.m_pColData = (CCollisionData *)pAllocedData;
     // the file's pointers are offsets from the record's size field, 28 bytes before CColModelFile: the size, the
     // model's name and its index
-    ptrOffset = (uint32)pAllocedData + sizeof(CCollisionData) - sizeof(CColModelFile) - 28;
+    ptrOffset = (u_native)pAllocedData + sizeof(CCollisionData) - sizeof(CColModelFile) - 28;
 
     memcpy(pAllocedData + sizeof(CCollisionData), pData, size);
 
@@ -523,40 +534,40 @@ void CFileLoader::LoadCollisionModelVer4(uint8 *pData, uint32 size, CColModel &c
     colModel.m_pColData->m_nNoOfShadTriangles = colModelFile.m_nNoOfShadTriangles;
 
     if (colModelFile.m_pSphereArray)
-        colModel.m_pColData->m_pSphereArray = (CColSphere *)((uint32)colModelFile.m_pSphereArray + ptrOffset);
+        colModel.m_pColData->m_pSphereArray = (CColSphere *)((u_native)colModelFile.m_pSphereArray + ptrOffset);
     else
         colModel.m_pColData->m_pSphereArray = NULL;
 
     if (colModelFile.m_pBoxArray)
-        colModel.m_pColData->m_pBoxArray = (CColBox *)((uint32)colModelFile.m_pBoxArray + ptrOffset);
+        colModel.m_pColData->m_pBoxArray = (CColBox *)((u_native)colModelFile.m_pBoxArray + ptrOffset);
     else
         colModel.m_pColData->m_pBoxArray = NULL;
 
     if (colModelFile.m_pLineArray)
-        colModel.m_pColData->m_pLineArray = (CColLine *)((uint32)colModelFile.m_pLineArray + ptrOffset);
+        colModel.m_pColData->m_pLineArray = (CColLine *)((u_native)colModelFile.m_pLineArray + ptrOffset);
     else
         colModel.m_pColData->m_pLineArray = NULL;
 
     if (colModelFile.m_pTriCompressedVectorArray)
         colModel.m_pColData->m_pTriCompressedVectorArray =
-            (CollisionVector *)((uint32)colModelFile.m_pTriCompressedVectorArray + ptrOffset);
+            (CollisionVector *)((u_native)colModelFile.m_pTriCompressedVectorArray + ptrOffset);
     else
         colModel.m_pColData->m_pTriCompressedVectorArray = NULL;
 
     if (colModelFile.m_pTriangleArray)
-        colModel.m_pColData->m_pTriangleArray = (CColTriangle *)((uint32)colModelFile.m_pTriangleArray + ptrOffset);
+        colModel.m_pColData->m_pTriangleArray = (CColTriangle *)((u_native)colModelFile.m_pTriangleArray + ptrOffset);
     else
         colModel.m_pColData->m_pTriangleArray = NULL;
 
     if (colModelFile.m_pTriCompressedShadVectorArray)
         colModel.m_pColData->m_pTriCompressedShadVectorArray =
-            (CollisionVector *)((uint32)colModelFile.m_pTriCompressedShadVectorArray + ptrOffset);
+            (CollisionVector *)((u_native)colModelFile.m_pTriCompressedShadVectorArray + ptrOffset);
     else
         colModel.m_pColData->m_pTriCompressedShadVectorArray = NULL;
 
     if (colModelFile.m_pShadTriangleArray)
         colModel.m_pColData->m_pShadTriangleArray =
-            (CColTriangle *)((uint32)colModelFile.m_pShadTriangleArray + ptrOffset);
+            (CColTriangle *)((u_native)colModelFile.m_pShadTriangleArray + ptrOffset);
     else
         colModel.m_pColData->m_pShadTriangleArray = NULL;
 
@@ -591,20 +602,23 @@ void CFileLoader::LoadCollisionModelVer3(uint8 *pData, uint32 size, CColModel &c
         uint8 m_useSingleAlloc : 1;
         uint8 m_useColModelSections : 1;
         uint8 m_hasShadowTris : 1;
-        CColSphere *m_pSphereArray;
-        CColBox *m_pBoxArray;
-        CColLine *m_pLineArray;
-        CollisionVector *m_pTriCompressedVectorArray;
-        CColTriangle *m_pTriangleArray;
-        CColTrianglePlane *m_pTrianglePlaneArray;
+        COLFILE_PTR(CColSphere) m_pSphereArray;
+        COLFILE_PTR(CColBox) m_pBoxArray;
+        COLFILE_PTR(CColLine) m_pLineArray;
+        COLFILE_PTR(CollisionVector) m_pTriCompressedVectorArray;
+        COLFILE_PTR(CColTriangle) m_pTriangleArray;
+        COLFILE_PTR(CColTrianglePlane) m_pTrianglePlaneArray;
         int32 m_nNoOfShadTriangles;
-        CollisionVector *m_pTriCompressedShadVectorArray;
-        CColTriangle *m_pShadTriangleArray;
+        COLFILE_PTR(CollisionVector) m_pTriCompressedShadVectorArray;
+        COLFILE_PTR(CColTriangle) m_pShadTriangleArray;
         CColModelFile() {}
     };
 
+#if defined(GTA_PORT)
+    static_assert(sizeof(CColModelFile) == 88, "PC's col files have 88-byte models");
+#endif
     CColModelFile colModelFile;
-    uint32 ptrOffset;
+    u_native ptrOffset;
 
     memcpy(&colModelFile, pData, sizeof(CColModelFile));
 
@@ -620,7 +634,7 @@ void CFileLoader::LoadCollisionModelVer3(uint8 *pData, uint32 size, CColModel &c
 
     uint8 *pAllocedData = (uint8 *)CMemoryMgr::Malloc(size + sizeof(CCollisionData), 0);
     colModel.m_pColData = (CCollisionData *)pAllocedData;
-    ptrOffset = (uint32)pAllocedData + sizeof(CCollisionData) - sizeof(CColModelFile) - 28;
+    ptrOffset = (u_native)pAllocedData + sizeof(CCollisionData) - sizeof(CColModelFile) - 28;
 
     memcpy(pAllocedData + sizeof(CCollisionData), pData, size);
 
@@ -633,40 +647,40 @@ void CFileLoader::LoadCollisionModelVer3(uint8 *pData, uint32 size, CColModel &c
     colModel.m_pColData->m_nNoOfShadTriangles = colModelFile.m_nNoOfShadTriangles;
 
     if (colModelFile.m_pSphereArray)
-        colModel.m_pColData->m_pSphereArray = (CColSphere *)((uint32)colModelFile.m_pSphereArray + ptrOffset);
+        colModel.m_pColData->m_pSphereArray = (CColSphere *)((u_native)colModelFile.m_pSphereArray + ptrOffset);
     else
         colModel.m_pColData->m_pSphereArray = NULL;
 
     if (colModelFile.m_pBoxArray)
-        colModel.m_pColData->m_pBoxArray = (CColBox *)((uint32)colModelFile.m_pBoxArray + ptrOffset);
+        colModel.m_pColData->m_pBoxArray = (CColBox *)((u_native)colModelFile.m_pBoxArray + ptrOffset);
     else
         colModel.m_pColData->m_pBoxArray = NULL;
 
     if (colModelFile.m_pLineArray)
-        colModel.m_pColData->m_pLineArray = (CColLine *)((uint32)colModelFile.m_pLineArray + ptrOffset);
+        colModel.m_pColData->m_pLineArray = (CColLine *)((u_native)colModelFile.m_pLineArray + ptrOffset);
     else
         colModel.m_pColData->m_pLineArray = NULL;
 
     if (colModelFile.m_pTriCompressedVectorArray)
         colModel.m_pColData->m_pTriCompressedVectorArray =
-            (CollisionVector *)((uint32)colModelFile.m_pTriCompressedVectorArray + ptrOffset);
+            (CollisionVector *)((u_native)colModelFile.m_pTriCompressedVectorArray + ptrOffset);
     else
         colModel.m_pColData->m_pTriCompressedVectorArray = NULL;
 
     if (colModelFile.m_pTriangleArray)
-        colModel.m_pColData->m_pTriangleArray = (CColTriangle *)((uint32)colModelFile.m_pTriangleArray + ptrOffset);
+        colModel.m_pColData->m_pTriangleArray = (CColTriangle *)((u_native)colModelFile.m_pTriangleArray + ptrOffset);
     else
         colModel.m_pColData->m_pTriangleArray = NULL;
 
     if (colModelFile.m_pTriCompressedShadVectorArray)
         colModel.m_pColData->m_pTriCompressedShadVectorArray =
-            (CollisionVector *)((uint32)colModelFile.m_pTriCompressedShadVectorArray + ptrOffset);
+            (CollisionVector *)((u_native)colModelFile.m_pTriCompressedShadVectorArray + ptrOffset);
     else
         colModel.m_pColData->m_pTriCompressedShadVectorArray = NULL;
 
     if (colModelFile.m_pShadTriangleArray)
         colModel.m_pColData->m_pShadTriangleArray =
-            (CColTriangle *)((uint32)colModelFile.m_pShadTriangleArray + ptrOffset);
+            (CColTriangle *)((u_native)colModelFile.m_pShadTriangleArray + ptrOffset);
     else
         colModel.m_pColData->m_pShadTriangleArray = NULL;
 
@@ -700,17 +714,20 @@ void CFileLoader::LoadCollisionModelVer2(uint8 *pData, uint32 size, CColModel &c
         uint8 m_hasCollisionVolumes : 1;
         uint8 m_useSingleAlloc : 1;
         uint8 m_useColModelSections : 1;
-        CColSphere *m_pSphereArray;
-        CColBox *m_pBoxArray;
-        CColLine *m_pLineArray;
-        CollisionVector *m_pTriCompressedVectorArray;
-        CColTriangle *m_pTriangleArray;
-        CColTrianglePlane *m_pTrianglePlaneArray;
+        COLFILE_PTR(CColSphere) m_pSphereArray;
+        COLFILE_PTR(CColBox) m_pBoxArray;
+        COLFILE_PTR(CColLine) m_pLineArray;
+        COLFILE_PTR(CollisionVector) m_pTriCompressedVectorArray;
+        COLFILE_PTR(CColTriangle) m_pTriangleArray;
+        COLFILE_PTR(CColTrianglePlane) m_pTrianglePlaneArray;
         CColModelFile() {}
     };
 
+#if defined(GTA_PORT)
+    static_assert(sizeof(CColModelFile) == 76, "PC's col files have 76-byte models");
+#endif
     CColModelFile colModelFile;
-    uint32 ptrOffset;
+    u_native ptrOffset;
 
     memcpy(&colModelFile, pData, sizeof(CColModelFile));
 
@@ -726,7 +743,7 @@ void CFileLoader::LoadCollisionModelVer2(uint8 *pData, uint32 size, CColModel &c
 
     uint8 *pAllocedData = (uint8 *)CMemoryMgr::Malloc(size + sizeof(CCollisionData), 0);
     colModel.m_pColData = (CCollisionData *)pAllocedData;
-    ptrOffset = (uint32)pAllocedData + sizeof(CCollisionData) - sizeof(CColModelFile) - 28;
+    ptrOffset = (u_native)pAllocedData + sizeof(CCollisionData) - sizeof(CColModelFile) - 28;
 
     memcpy(pAllocedData + sizeof(CCollisionData), pData, size);
 
@@ -739,28 +756,28 @@ void CFileLoader::LoadCollisionModelVer2(uint8 *pData, uint32 size, CColModel &c
     colModel.m_pColData->m_useColModelSections = colModelFile.m_useColModelSections;
 
     if (colModelFile.m_pSphereArray)
-        colModel.m_pColData->m_pSphereArray = (CColSphere *)((uint32)colModelFile.m_pSphereArray + ptrOffset);
+        colModel.m_pColData->m_pSphereArray = (CColSphere *)((u_native)colModelFile.m_pSphereArray + ptrOffset);
     else
         colModel.m_pColData->m_pSphereArray = NULL;
 
     if (colModelFile.m_pBoxArray)
-        colModel.m_pColData->m_pBoxArray = (CColBox *)((uint32)colModelFile.m_pBoxArray + ptrOffset);
+        colModel.m_pColData->m_pBoxArray = (CColBox *)((u_native)colModelFile.m_pBoxArray + ptrOffset);
     else
         colModel.m_pColData->m_pBoxArray = NULL;
 
     if (colModelFile.m_pLineArray)
-        colModel.m_pColData->m_pLineArray = (CColLine *)((uint32)colModelFile.m_pLineArray + ptrOffset);
+        colModel.m_pColData->m_pLineArray = (CColLine *)((u_native)colModelFile.m_pLineArray + ptrOffset);
     else
         colModel.m_pColData->m_pLineArray = NULL;
 
     if (colModelFile.m_pTriCompressedVectorArray)
         colModel.m_pColData->m_pTriCompressedVectorArray =
-            (CollisionVector *)((uint32)colModelFile.m_pTriCompressedVectorArray + ptrOffset);
+            (CollisionVector *)((u_native)colModelFile.m_pTriCompressedVectorArray + ptrOffset);
     else
         colModel.m_pColData->m_pTriCompressedVectorArray = NULL;
 
     if (colModelFile.m_pTriangleArray)
-        colModel.m_pColData->m_pTriangleArray = (CColTriangle *)((uint32)colModelFile.m_pTriangleArray + ptrOffset);
+        colModel.m_pColData->m_pTriangleArray = (CColTriangle *)((u_native)colModelFile.m_pTriangleArray + ptrOffset);
     else
         colModel.m_pColData->m_pTriangleArray = NULL;
 

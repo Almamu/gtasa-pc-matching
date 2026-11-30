@@ -267,7 +267,12 @@ void CCollisionData::CalculateTrianglePlanes()
 {
     // room for the link pointer after the planes (SetLinkPtr)
     m_pTrianglePlaneArray = (CColTrianglePlane *)CMemoryMgr::Malloc(
+#if !defined(GTA_PORT)
         m_nNoOfTriangles * sizeof(CColTrianglePlane) + sizeof(CColTrianglePlane), 0);
+#else
+        // the ports' (#4421): room for an 8-byte link pointer at an 8-byte boundary too
+        m_nNoOfTriangles * sizeof(CColTrianglePlane) + sizeof(CColTrianglePlane) + sizeof(void *), 0);
+#endif
 
     for (int32 i = 0; i < m_nNoOfTriangles; i++)
         m_pTrianglePlaneArray[i].Set(m_pTriCompressedVectorArray, m_pTriangleArray[i]);
@@ -297,15 +302,25 @@ void CCollisionData::RemoveTrianglePlanes()
 
 void CCollisionData::SetLinkPtr(CLink<CCollisionData *> *pLink)
 {
-    uint32 ptr = (uint32)&m_pTrianglePlaneArray[m_nNoOfTriangles];
+    u_native ptr = (u_native)&m_pTrianglePlaneArray[m_nNoOfTriangles];
+#if !defined(GTA_PORT)
     ptr = (ptr + 3) & ~3;
+#else
+    // the ports' (#4421): aligned to a pointer's size, as Android's arm64 build has it
+    ptr = (ptr + sizeof(void *) - 1) & ~(u_native)(sizeof(void *) - 1);
+#endif
     *(CLink<CCollisionData *> **)ptr = pLink;
 }
 
 CLink<CCollisionData *> *CCollisionData::GetLinkPtr()
 {
-    uint32 ptr = (uint32)&m_pTrianglePlaneArray[m_nNoOfTriangles];
+    u_native ptr = (u_native)&m_pTrianglePlaneArray[m_nNoOfTriangles];
+#if !defined(GTA_PORT)
     ptr = (ptr + 3) & ~3;
+#else
+    // the ports' (#4421): aligned to a pointer's size, as Android's arm64 build has it
+    ptr = (ptr + sizeof(void *) - 1) & ~(u_native)(sizeof(void *) - 1);
+#endif
     return *(CLink<CCollisionData *> **)ptr;
 }
 

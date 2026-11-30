@@ -17,6 +17,29 @@
 #include "../RwStuff/lights.h"
 #include <rpworld.h>
 #include <math.h>
+#if defined(GTA_PORT)
+#include "../Core/Arch64Serialize.h"
+
+// BreakInfo_t as a breakable geometry's plugin data stores it (#4421; Android's Arch64Serialize.h has it, the arm64
+// DWARF's): PC's 0x34 bytes, the array pointers as plain 32-bit values
+typedef struct
+{
+    uint32 version;
+    uint16 numVerts;
+    fakePtr verts;
+    fakePtr texCoords;
+    fakePtr preLitCols;
+    uint16 numTris;
+    fakePtr vtxIndices;
+    fakePtr groupId;
+    uint16 numGroups;
+    fakePtr pTexture;
+    fakePtr texNames;
+    fakePtr texMaskNames;
+    fakePtr matCols;
+} BreakInfo_tSerialize;
+static_assert(sizeof(BreakInfo_tSerialize) == 0x34, "the breakable plugin's header is 0x34 bytes");
+#endif
 
 // Update's angle conversion is Maths.h's RADTODEG: libGTASA's row 1244:14 puts the multiply and the divide in one
 // column (was `angle * 180.0f / PI`)
@@ -60,14 +83,30 @@ RwStream *BreakableStreamWrite(RwStream *pStream, RwInt32 len, const void *pData
 {
     BreakInfo_t **ppInfo = RWPLUGINOFFSET(BreakInfo_t *, pData, g_BreakablePlugin);
 
+#if !defined(GTA_PORT)
     RwStreamWrite(pStream, ppInfo, sizeof(BreakInfo_t *));
+#else
+    // the ports' (#4421): the pointer as PC's 32-bit presence value
+    fakePtr Present = *ppInfo != NULL;
+    RwStreamWrite(pStream, &Present, sizeof(Present));
+#endif
 
     BreakInfo_t *pInfo = *ppInfo;
 
     if (!pInfo)
         return pStream;
 
+#if !defined(GTA_PORT)
     RwStreamWrite(pStream, pInfo, sizeof(BreakInfo_t));
+#else
+    BreakInfo_tSerialize Header;
+    memset(&Header, 0, sizeof(Header));
+    Header.version = pInfo->version;
+    Header.numVerts = pInfo->numVerts;
+    Header.numTris = pInfo->numTris;
+    Header.numGroups = pInfo->numGroups;
+    RwStreamWrite(pStream, &Header, sizeof(Header));
+#endif
 
     RwStreamWrite(pStream, pInfo->verts, pInfo->numVerts * 3 * sizeof(float));
     RwStreamWrite(pStream, pInfo->texCoords, pInfo->numVerts * 2 * sizeof(float));
@@ -85,13 +124,31 @@ RwStream *BreakableStreamRead(RwStream *pStream, RwInt32 len, void *pData, RwInt
 {
     BreakInfo_t **ppInfo = RWPLUGINOFFSET(BreakInfo_t *, pData, g_BreakablePlugin);
 
+#if !defined(GTA_PORT)
     RwStreamRead(pStream, ppInfo, sizeof(BreakInfo_t *));
+#else
+    // the ports' (#4421): PC's 32-bit presence value, then PC's 0x34-byte header
+    fakePtr Present = 0;
+    RwStreamRead(pStream, &Present, sizeof(Present));
+    *ppInfo = (BreakInfo_t *)(u_native)Present;
+#endif
 
     if (*ppInfo == NULL)
         return pStream;
 
+#if !defined(GTA_PORT)
     BreakInfo_t info;
     RwStreamRead(pStream, &info, sizeof(BreakInfo_t));
+#else
+    BreakInfo_tSerialize Header;
+    RwStreamRead(pStream, &Header, sizeof(Header));
+    BreakInfo_t info;
+    memset(&info, 0, sizeof(info));
+    info.version = Header.version;
+    info.numVerts = Header.numVerts;
+    info.numTris = Header.numTris;
+    info.numGroups = Header.numGroups;
+#endif
 
     int32 sizePInfo = sizeof(BreakInfo_t);
     int32 sizeVerts = info.numVerts * 3 * sizeof(float);

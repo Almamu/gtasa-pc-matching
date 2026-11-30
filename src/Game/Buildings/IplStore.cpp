@@ -41,6 +41,34 @@
 
 #include <string.h>
 
+#if defined(GTA_PORT)
+// the ports' (#4421): a binary IPL's header has PC's 32-bit offsets where CIPLFileBinaryHeader has pointers, so it's
+// read into one field by field, as Android's arm64 build does (its CIPLFileBinaryHeaderSerialize)
+static void ReadBinaryIplHeader(CIPLFileBinaryHeader *pTo, const UInt8 *pFile)
+{
+    void **ppOffsets = &pTo->pMultiBuildings;
+    UInt32 Offset;
+    Int32 i;
+
+    memcpy(pTo, pFile, 12 * sizeof(int16));
+    pFile += 12 * sizeof(int16);
+    memcpy(&Offset, pFile, sizeof(Offset));
+    pTo->pObjectInstances = (CFileObjectInstance *)(u_native)Offset;
+    for (i = 0; i < 7; i++)
+    {
+        memcpy(&Offset, pFile + (1 + i) * sizeof(Offset), sizeof(Offset));
+        ppOffsets[i] = (void *)(u_native)Offset;
+    }
+    memcpy(&Offset, pFile + 8 * sizeof(Offset), sizeof(Offset));
+    pTo->pCarGenerators = (CFileCarGenerator *)(u_native)Offset;
+    for (i = 0; i < 3; i++)
+    {
+        memcpy(&Offset, pFile + (9 + i) * sizeof(Offset), sizeof(Offset));
+        (&pTo->pStuntJumps)[i] = (void *)(u_native)Offset;
+    }
+}
+#endif
+
 // Android's definitions, with ppEntityIndexArray ahead of numEntityIndexArrays: the original's .bss (8e3ef8-8e3fdc) is
 // the plain ones reversed, entityAreaCode to ms_pPool, then m_onlyBB (8e3fb4), the header constants and gIplPosn.
 // m_onlyBB's `= false` stands for that: under /Yu, a zero-initialised global comes after the plain ones
@@ -199,11 +227,17 @@ bool CIplStore::LoadIpl(int32 index, uint8 *pData, int32 size)
 
     if (strncmp((char *)pData, "bnry", 4) == 0)
     {
+#if !defined(GTA_PORT)
         CIPLFileBinaryHeader *p_Header = (CIPLFileBinaryHeader *)(pData + 4);
+#else
+        CIPLFileBinaryHeader Header;
+        ReadBinaryIplHeader(&Header, pData + 4);
+        CIPLFileBinaryHeader *p_Header = &Header;
+#endif
 
         if (p_Header->iNumObjectInstance > 0)
         {
-            p_Header->pObjectInstances = (CFileObjectInstance *)(pData + (uint32)p_Header->pObjectInstances);
+            p_Header->pObjectInstances = (CFileObjectInstance *)(pData + (u_native)p_Header->pObjectInstances);
 
             for (UInt32 i = 0; i < p_Header->iNumObjectInstance; i++)
             {
@@ -228,7 +262,7 @@ bool CIplStore::LoadIpl(int32 index, uint8 *pData, int32 size)
 
         if (p_Header->iNumCarGenerator > 0)
         {
-            p_Header->pCarGenerators = (CFileCarGenerator *)(pData + (uint32)p_Header->pCarGenerators);
+            p_Header->pCarGenerators = (CFileCarGenerator *)(pData + (u_native)p_Header->pCarGenerators);
 
             for (UInt32 i = 0; i < p_Header->iNumCarGenerator; i++)
                 CFileLoader::LoadCarGenerator(&p_Header->pCarGenerators[i], index);
@@ -310,11 +344,17 @@ bool CIplStore::LoadIplBoundingBox(int32 index, uint8 *pData, int32 size)
 
     if (strncmp((char *)pData, "bnry", 4) == 0)
     {
+#if !defined(GTA_PORT)
         CIPLFileBinaryHeader *p_Header = (CIPLFileBinaryHeader *)(pData + 4);
+#else
+        CIPLFileBinaryHeader Header;
+        ReadBinaryIplHeader(&Header, pData + 4);
+        CIPLFileBinaryHeader *p_Header = &Header;
+#endif
 
         if (p_Header->iNumObjectInstance > 0)
         {
-            p_Header->pObjectInstances = (CFileObjectInstance *)(pData + (uint32)p_Header->pObjectInstances);
+            p_Header->pObjectInstances = (CFileObjectInstance *)(pData + (u_native)p_Header->pObjectInstances);
 
             for (UInt32 i = 0; i < p_Header->iNumObjectInstance; i++)
             {
