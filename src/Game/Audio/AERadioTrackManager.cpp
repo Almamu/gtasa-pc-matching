@@ -182,10 +182,10 @@ Int8 CAERadioTrackManager::m_nStatsStartedCrash1;
 Int8 CAERadioTrackManager::m_nStatsLastHitGameClockDays;
 Int8 CAERadioTrackManager::m_nStatsLastHitGameClockHours;
 UInt8 CAERadioTrackManager::m_nStatsLastHitTimeOutHours;
-Int8 CAERadioTrackManager::m_nMusicTrackIndexHistory[14][20];
-Int32 CAERadioTrackManager::m_nIdentIndexHistory[14][8];
-Int32 CAERadioTrackManager::m_nAdvertIndexHistory[14][40];
-Int32 CAERadioTrackManager::m_nDJBanterIndexHistory[14][15];
+Int8 CAERadioTrackManager::m_nMusicTrackIndexHistory[14][RADIO_MUSIC_TRACK_HISTORY_SIZE];
+Int32 CAERadioTrackManager::m_nIdentIndexHistory[14][RADIO_IDENT_HISTORY_SIZE];
+Int32 CAERadioTrackManager::m_nAdvertIndexHistory[14][RADIO_ADVERT_HISTORY_SIZE];
+Int32 CAERadioTrackManager::m_nDJBanterIndexHistory[14][RADIO_DJ_BANTER_HISTORY_SIZE];
 
 void CAERadioTrackManager::Service(int TrackPlayTime)
 {
@@ -368,13 +368,13 @@ void CAERadioTrackManager::Reset()
 
     for (i = 0; i < NUM_RADIO_STATIONS; i++)
     {
-        for (i2 = 0; i2 < 20; i2++)
+        for (i2 = 0; i2 < RADIO_MUSIC_TRACK_HISTORY_SIZE; i2++)
             m_nMusicTrackIndexHistory[i][i2] = -1;
-        for (i2 = 0; i2 < 8; i2++)
+        for (i2 = 0; i2 < RADIO_IDENT_HISTORY_SIZE; i2++)
             m_nIdentIndexHistory[i][i2] = -1;
-        for (i2 = 0; i2 < 40; i2++)
+        for (i2 = 0; i2 < RADIO_ADVERT_HISTORY_SIZE; i2++)
             m_nAdvertIndexHistory[i][i2] = -1;
-        for (i2 = 0; i2 < 15; i2++)
+        for (i2 = 0; i2 < RADIO_DJ_BANTER_HISTORY_SIZE; i2++)
             m_nDJBanterIndexHistory[i][i2] = -1;
 
         m_StationTrackingList[i].GameTimeWhenStartedMs = -1;
@@ -1829,7 +1829,7 @@ Int8 CAERadioTrackManager::ChooseMusicTrackIndex(Int8 Station)
     {
         MusicTrackIndex = CAEAudioUtility::GetRandomNumberInRange(0, gRadioNumMusicTracksPerStation[Station] - 1);
         bDuplicateTrack = FALSE;
-        for (i = 0; i < MIN(20, gRadioNumMusicTracksPerStation[Station] - 2); i++)
+        for (i = 0; i < MIN(RADIO_MUSIC_TRACK_HISTORY_SIZE, gRadioNumMusicTracksPerStation[Station] - 2); i++)
         {
             if (MusicTrackIndex == m_nMusicTrackIndexHistory[Station][i])
             {
@@ -2054,7 +2054,7 @@ Int32 CAERadioTrackManager::ChooseIdentIndex(Int8 Station)
             }
 
             bDuplicateTrack = FALSE;
-            for (i = 0; i < MIN(8, gRadioIdents[Station][1] - gRadioIdents[Station][0] - 1); i++)
+            for (i = 0; i < MIN(RADIO_IDENT_HISTORY_SIZE, gRadioIdents[Station][1] - gRadioIdents[Station][0] - 1); i++)
             {
                 if (IdentIndex == m_nIdentIndexHistory[Station][i])
                 {
@@ -2090,7 +2090,7 @@ Int32 CAERadioTrackManager::ChooseAdvertIndex(Int8 Station)
 
         if (!bDuplicateTrack)
         {
-            for (i = 0; i < 40; i++)
+            for (i = 0; i < RADIO_ADVERT_HISTORY_SIZE; i++)
             {
                 if (AdvertIndex == m_nAdvertIndexHistory[Station][i])
                 {
@@ -2134,7 +2134,7 @@ Int32 CAERadioTrackManager::ChooseDJBanterIndex(Int8 Station)
 
     if (DJBanterIndex >= 0)
     {
-        for (i = 0; i < 15; i++)
+        for (i = 0; i < RADIO_DJ_BANTER_HISTORY_SIZE; i++)
         {
             if (DJBanterIndex == m_nDJBanterIndexHistory[Station][i])
             {
@@ -2224,7 +2224,9 @@ Int32 CAERadioTrackManager::ChooseDJBanterIndexFromList(Int8 Station, int (*DJBa
                 DJBanterList[Station][0] + (DJBanterOffsetIndex + DJBanterStartOffset) % NumDJBanterVariations;
             bDuplicateTrack = FALSE;
             // the history check bounds itself by the general banter list's size, whatever list it was given
-            for (i = 0; i < MIN(15, gRadioDJBanterGN[Station][1] - gRadioDJBanterGN[Station][0] - 1); i++)
+            for (i = 0;
+                 i < MIN(RADIO_DJ_BANTER_HISTORY_SIZE, gRadioDJBanterGN[Station][1] - gRadioDJBanterGN[Station][0] - 1);
+                 i++)
             {
                 if (DJBanterIndex == m_nDJBanterIndexHistory[Station][i])
                 {
@@ -2246,7 +2248,7 @@ void CAERadioTrackManager::AddMusicTrackIndexToHistory(Int8 Station, Int8 MusicT
 {
     if (MusicTrackIndex >= 0 && m_nMusicTrackIndexHistory[Station][0] != MusicTrackIndex)
     {
-        for (int i = 19; i > 0; i--)
+        for (int i = RADIO_MUSIC_TRACK_HISTORY_SIZE - 1; i > 0; i--)
             m_nMusicTrackIndexHistory[Station][i] = m_nMusicTrackIndexHistory[Station][i - 1];
         m_nMusicTrackIndexHistory[Station][0] = MusicTrackIndex;
         m_nTracksSinceLastAdvertOrDJList[Station]++;
@@ -2257,7 +2259,7 @@ void CAERadioTrackManager::AddIdentIndexToHistory(Int8 Station, Int32 IdentIndex
 {
     if (m_nIdentIndexHistory[Station][0] != IdentIndex)
     {
-        for (int i = 7; i > 0; i--)
+        for (int i = RADIO_IDENT_HISTORY_SIZE - 1; i > 0; i--)
             m_nIdentIndexHistory[Station][i] = m_nIdentIndexHistory[Station][i - 1];
         m_nIdentIndexHistory[Station][0] = IdentIndex;
     }
@@ -2267,7 +2269,7 @@ void CAERadioTrackManager::AddAdvertIndexToHistory(Int8 Station, Int32 AdvertInd
 {
     if (m_nAdvertIndexHistory[Station][0] != AdvertIndex)
     {
-        for (int i = 39; i > 0; i--)
+        for (int i = RADIO_ADVERT_HISTORY_SIZE - 1; i > 0; i--)
             m_nAdvertIndexHistory[Station][i] = m_nAdvertIndexHistory[Station][i - 1];
         m_nAdvertIndexHistory[Station][0] = AdvertIndex;
         m_nTracksSinceLastAdvertOrDJList[Station] = 0;
@@ -2278,7 +2280,7 @@ void CAERadioTrackManager::AddDJBanterIndexToHistory(Int8 Station, Int32 DJBante
 {
     if (m_nDJBanterIndexHistory[Station][0] != DJBanterIndex)
     {
-        for (int i = 14; i > 0; i--)
+        for (int i = RADIO_DJ_BANTER_HISTORY_SIZE - 1; i > 0; i--)
             m_nDJBanterIndexHistory[Station][i] = m_nDJBanterIndexHistory[Station][i - 1];
         m_nDJBanterIndexHistory[Station][0] = DJBanterIndex;
         m_nTracksSinceLastAdvertOrDJList[Station] = 0;

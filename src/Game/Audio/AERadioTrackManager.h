@@ -75,6 +75,14 @@ typedef struct
     Int8 GameClockHoursWhenStopped;
 } tRadioStationTracking;
 
+// how many of a station's last music tracks, idents, adverts and DJ banter lines CAERadioTrackManager remembers, so as
+// not to play them again too soon (the history arrays' depths, newest first). Real names unknown: Android has the
+// literals
+#define RADIO_MUSIC_TRACK_HISTORY_SIZE 20  // real name unknown
+#define RADIO_IDENT_HISTORY_SIZE 8  // real name unknown
+#define RADIO_ADVERT_HISTORY_SIZE 40  // real name unknown
+#define RADIO_DJ_BANTER_HISTORY_SIZE 15  // real name unknown
+
 class CAERadioTrackManager
 {
     Bool8 m_bStationChangePending;
@@ -113,13 +121,13 @@ class CAERadioTrackManager
     static Int8 m_nStatsStartedBadlands;
     static Int8 m_nStatsStartedCat2;
     static Int8 m_nStatsStartedCrash1;
-    static Int8 m_nMusicTrackIndexHistory[14][20];
+    static Int8 m_nMusicTrackIndexHistory[14][RADIO_MUSIC_TRACK_HISTORY_SIZE];
     Int8 m_nTracksSinceLastAdvertOrDJList[14];
     Int8 m_nLastVehicleExitGameClockDays;
     Int8 m_nLastVehicleExitGameClockHours;
-    static Int32 m_nIdentIndexHistory[14][8];
-    static Int32 m_nAdvertIndexHistory[14][40];
-    static Int32 m_nDJBanterIndexHistory[14][15];
+    static Int32 m_nIdentIndexHistory[14][RADIO_IDENT_HISTORY_SIZE];
+    static Int32 m_nAdvertIndexHistory[14][RADIO_ADVERT_HISTORY_SIZE];
+    static Int32 m_nDJBanterIndexHistory[14][RADIO_DJ_BANTER_HISTORY_SIZE];
     Int32 m_nStationListenTimes[14];
     UInt32 m_nLastRetuneTimeMs;
     UInt32 m_nStationNameDisplayEndTimeMs;

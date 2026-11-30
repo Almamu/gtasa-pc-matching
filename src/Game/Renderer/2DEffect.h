@@ -23,6 +23,31 @@
 // CEntryExitAttr::shutTime for an entry-exit open all day (the hour it shuts, with openTime 0). Real name unknown
 #define ENTRYEXIT_OPEN_ALL_DAY_SHUT_TIME 24  // real name unknown
 
+// CLightAttr::m_flags, as CEntity::ProcessLightsForEntity reads them (the model file's flags byte, plus its extra flags
+// byte shifted up by 8). Real names unknown: Android has the literals, and the DWARF has no names for them
+// - its corona's line-of-sight test (RegisterCorona's LOSCheck)
+#define LIGHT_FLAG_CORONA_LOS_CHECK 0x1  // real name unknown
+// - its fog effect: bits 1-2 are a CPointLights::FOGEFF_ value (FOGEFF_ON or FOGEFF_ALWAYS)
+#define LIGHT_FLAG_FOG_ON 0x2  // real name unknown
+#define LIGHT_FLAG_FOG_ALWAYS 0x4  // real name unknown
+#define LIGHT_FLAG_FOG_SHIFT 1  // real name unknown
+#define LIGHT_FLAG_FOG_MASK 3  // real name unknown
+// - its corona's neon fade (RegisterCorona's bNeonFade)
+#define LIGHT_FLAG_CORONA_NEON_FADE 0x10  // real name unknown
+// - it's lit by day (fading out as night comes) and at night (fading in)
+#define LIGHT_FLAG_AT_DAY 0x20  // real name unknown
+#define LIGHT_FLAG_AT_NIGHT 0x40  // real name unknown
+// - its corona flickers: a random dimming of up to 37% each frame
+#define LIGHT_FLAG_FLICKER 0x80  // real name unknown
+// - its corona is only seen from below, and has a white core (RegisterCorona's bOnlyFromBelow and bWhiteCore)
+#define LIGHT_FLAG_CORONA_ONLY_FROM_BELOW 0x100  // real name unknown
+#define LIGHT_FLAG_CORONA_WHITE_CORE 0x400  // real name unknown
+// - it blinks fast (off three frames out of four) or slowly (on one frame in 64, at half on the next)
+#define LIGHT_FLAG_BLINK_FAST 0x200  // real name unknown
+#define LIGHT_FLAG_BLINK_SLOW 0x1000  // real name unknown
+// - it's seen only from the side its direction (m_lightDirX/Y/Z) points to
+#define LIGHT_FLAG_DIRECTIONAL 0x800  // real name unknown
+
 // CPedQueueAttr::m_type
 enum ePedQueueType
 {

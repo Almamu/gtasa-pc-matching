@@ -362,20 +362,20 @@ static RwObjectNameIdAssocation trainIds[] = {
 };
 
 static RwObjectNameIdAssocation fakeHeliIds[] = {
-    {"chassis_dummy", 1, VEHCOMP_DAMAGEABLE},
-    {"toprotor", 2, VEHCOMP_ALPHA},
-    {"backrotor", 3, VEHCOMP_ALPHA},
-    {"tail", 4, 0},
-    {"topknot", 5, 0},
-    {"skid_left", 6, 0},
-    {"skid_right", 7, 0},
+    {"chassis_dummy", FAKE_HELI_CHASSIS, VEHCOMP_DAMAGEABLE},
+    {"toprotor", FAKE_HELI_TOPROTOR, VEHCOMP_ALPHA},
+    {"backrotor", FAKE_HELI_REARROTOR, VEHCOMP_ALPHA},
+    {"tail", FAKE_HELI_TAIL, 0},
+    {"topknot", FAKE_HELI_TOPKNOT, 0},
+    {"skid_left", FAKE_HELI_SKID_LEFT, 0},
+    {"skid_right", FAKE_HELI_SKID_RIGHT, 0},
     {NULL, 0, 0},
 };
 
 static RwObjectNameIdAssocation fakePlaneIds[] = {
-    {"wheel_front_dummy", 2, 0},
-    {"wheel_rear_dummy", 3, 0},
-    {"propeller", 4, VEHCOMP_FRONT | VEHCOMP_ALPHA},
+    {"wheel_front_dummy", FAKE_PLANE_FRONTWHEELS, 0},
+    {"wheel_rear_dummy", FAKE_PLANE_REARWHEELS, 0},
+    {"propeller", FAKE_PLANE_PROPELLER, VEHCOMP_FRONT | VEHCOMP_ALPHA},
     {"light_tailplane", FAKE_PLANE_TAILLIGHT_POSN, VEHCOMP_NO_FRAME_ID | VEHCOMP_POSITION},
     {"light_left", FAKE_PLANE_LEFTLIGHT_POSN, VEHCOMP_NO_FRAME_ID | VEHCOMP_POSITION},
     {"light_right", FAKE_PLANE_RIGHTLIGHT_POSN, VEHCOMP_NO_FRAME_ID | VEHCOMP_POSITION},

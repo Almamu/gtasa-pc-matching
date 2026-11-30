@@ -178,3 +178,21 @@ enum
 #define BMX_PEDAL_L 8
 #define BMX_PEDAL_R 9
 #define MAX_BMX_NODES 10
+
+// the fake helicopters' and fake planes' frames (fakeHeliIds' and fakePlaneIds' ids): the DWARF's names and values, in
+// HierarchyIds.h:22's anonymous enum after the trains'; defines, as for the helicopters' above
+#define FAKE_HELI_NULL 0
+#define FAKE_HELI_CHASSIS 1
+#define FAKE_HELI_TOPROTOR 2
+#define FAKE_HELI_REARROTOR 3
+#define FAKE_HELI_TAIL 4
+#define FAKE_HELI_TOPKNOT 5
+#define FAKE_HELI_SKID_LEFT 6
+#define FAKE_HELI_SKID_RIGHT 7
+#define MAX_FAKE_HELI_NODES 8
+#define FAKE_PLANE_NULL 0
+#define FAKE_PLANE_CHASSIS 1
+#define FAKE_PLANE_FRONTWHEELS 2
+#define FAKE_PLANE_REARWHEELS 3
+#define FAKE_PLANE_PROPELLER 4
+#define MAX_FAKE_PLANE_NODES 5

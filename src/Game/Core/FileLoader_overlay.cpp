@@ -1836,8 +1836,8 @@ void CFileLoader::Load2dEffect(const char *pLine)
         pEffect->attr.l.m_pCoronaTex = RwTextureRead(coronaName, NULL);
         pEffect->attr.l.m_pShadowTex = RwTextureRead(shadowName, NULL);
 
-        if (flags & 4)
-            pEffect->attr.l.m_flags &= ~2;
+        if (flags & LIGHT_FLAG_FOG_ALWAYS)
+            pEffect->attr.l.m_flags &= ~LIGHT_FLAG_FOG_ON;
         break;
     }
     case ET_PARTICLE:
