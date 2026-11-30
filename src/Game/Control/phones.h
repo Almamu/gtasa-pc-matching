@@ -13,7 +13,6 @@
 #define PHONE_MESSAGE_TIME 3000  // real name unknown: each message's, and the call lasts their sum
 #define PHONE_GRAB_RANGE 100.0f  // real name unknown: GrabPhone takes the nearest within this
 #define PHONE_FREE_RANGE 60.0f  // real name unknown: FindNearestFreePhone's
-#define PHONE_EXTINGUISH_RANGE 10000.0f  // real name unknown: MakePlayerSafe's ExtinguishRange
 #define PHONE_RING_TIME 1880  // real name unknown: a ring, and the pause between two
 #define PHONE_RING_SHAKE_MASK 1023  // real name unknown: a ringing booth's random wobble, the mask over the scale
 #define PHONE_RING_SHAKE_SCALE 16000.0f  // real name unknown

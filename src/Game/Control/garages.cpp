@@ -486,7 +486,7 @@ void CGarage::Update(Int32 MyIndex)
     switch (Type)
     {
     case GARAGE_RESPRAY:
-        if (FindPlayerCoors().z < GARAGE_INTERIOR_MIN_Z)
+        if (FindPlayerCoors().z < WORLD_INTERIOR_MIN_Z)
         {
             // libGTASA's DWARF has GetState() inlined on this switch (885)
             switch (GetState())
@@ -1199,7 +1199,7 @@ void CGarage::Update(Int32 MyIndex)
             break;
 
         case GSTATE_CLOSED:
-            if (FindPlayerCoors().z < GARAGE_INTERIOR_MIN_Z)
+            if (FindPlayerCoors().z < WORLD_INTERIOR_MIN_Z)
             {
                 DistanceSqr = CalcDistToGarageRectangleSquared(FindPlayerCoors().x, FindPlayerCoors().y);
 

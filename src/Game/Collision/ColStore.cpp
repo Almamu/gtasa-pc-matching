@@ -39,8 +39,8 @@ static int32 entityAreaCode;
 
 void CColStore::Initialise()
 {
-    CRect worldBB(-COLSTORE_WORLD_HALF_SIZE, -COLSTORE_WORLD_HALF_SIZE, COLSTORE_WORLD_HALF_SIZE,
-                  COLSTORE_WORLD_HALF_SIZE);
+    CRect worldBB(-WORLD_HALF_SIZE, -WORLD_HALF_SIZE, WORLD_HALF_SIZE,
+                  WORLD_HALF_SIZE);
 
     gCheckCollisionPosn = false;
     if (ms_pColPool == NULL)

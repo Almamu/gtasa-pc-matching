@@ -76,8 +76,8 @@ CEntryExit *CEntryExitManager::ms_entryExitStack[ENTRYEXIT_STACK_SIZE];
 
 void CEntryExitManager::Init()
 {
-    CRect worldBB(-ENTRYEXIT_WORLD_HALF_SIZE, -ENTRYEXIT_WORLD_HALF_SIZE, ENTRYEXIT_WORLD_HALF_SIZE,
-                  ENTRYEXIT_WORLD_HALF_SIZE);
+    CRect worldBB(-WORLD_HALF_SIZE, -WORLD_HALF_SIZE, WORLD_HALF_SIZE,
+                  WORLD_HALF_SIZE);
 
     mp_QuadTree = new CQuadTreeNode(worldBB, ENTRYEXIT_QUADTREE_DEPTH);
 

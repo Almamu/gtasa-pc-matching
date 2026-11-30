@@ -28,8 +28,13 @@
 #define NUM_LOD_SECTORS_Y 30  // real name unknown
 #define NUM_REPEAT_SECTORS_X 16  // real name unknown
 #define NUM_REPEAT_SECTORS_Y 16  // real name unknown
-// the map's half width: the sector grid covers -3000 to 3000 on both axes (CEntity::Add and Remove clip to it)
+// the map's half width: the sector grid covers -3000 to 3000 on both axes (CEntity::Add and Remove clip to it), and so
+// do the collision and entry-exit quad trees, the water blocks, the radar's tiles and gridref's squares and a bullet's
+// flight
 #define WORLD_HALF_SIZE 3000.0f  // real name unknown
+// the height above which a place is an interior's (the interiors are built high above the map): the player, a car
+// generator, a water quad or the camera up there is inside one
+#define WORLD_INTERIOR_MIN_Z 950.0f  // real name unknown
 // CWorld::Process: the extra collision passes for the moving entities not yet in a safe position, before the ones
 // still stuck are marked so
 #define WORLD_NUM_COLLISION_PASSES 4  // real name unknown

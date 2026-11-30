@@ -380,7 +380,7 @@ void CGangWars::Update()
         }
     }
 
-    if (State != GW_INACTIVE || CTheScripts::IsPlayerOnAMission() || FindPlayerCoors().z > POP_INTERIOR_MIN_Z)
+    if (State != GW_INACTIVE || CTheScripts::IsPlayerOnAMission() || FindPlayerCoors().z > WORLD_INTERIOR_MIN_Z)
     {
         TimeTillNextAttack = MAX(TimeTillNextAttack, GANGWAR_MIN_TIME_TILL_ATTACK);
     }
@@ -623,7 +623,7 @@ void CGangWars::TellGangMembersTo(Int32 ToDoWhat)
                     {
                         CTaskComplexWander *pTask =
                             new CTaskComplexWanderGang(PEDMOVE_WALK,
-                                                       CGeneral::GetRandomNumberInRange(0, GANGWAR_WANDER_NUM_DIRS),
+                                                       CGeneral::GetRandomNumberInRange(0, WANDER_NUM_DIRS),
                                                        GANGWAR_WANDER_MIN_TIME, true,
                                                        CTaskComplexWander::ms_fTargetRadius);
                         CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pTask, false);
@@ -676,7 +676,7 @@ bool CGangWars::CreateAttackWave(Int32 Ferocity, Int32 Number)
     CPed *pPlayerPed = FindPlayerPed();
     Int32 WaveWeaponMI, WaveWeaponType, WaveWeaponMI2, WaveWeaponType2;
 
-    if (CGame::currArea != AREA_MAIN_MAP || PlayerCoors.z > POP_INTERIOR_MIN_Z)
+    if (CGame::currArea != AREA_MAIN_MAP || PlayerCoors.z > WORLD_INTERIOR_MIN_Z)
         return false;
 
     if (!ThePaths.AreNodesLoadedForArea(PlayerCoors.x - GANGWAR_NODES_LOADED_RANGE,

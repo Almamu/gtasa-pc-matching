@@ -103,8 +103,8 @@ void CBulletInfo::Update()
         vecStartCoord = pBullet->m_vecPosition;
         vecEndCoord = pBullet->m_vecPosition + pBullet->m_vecVelocity * (CTimer::GetTimeStep() * 0.5f);
 
-        if (vecEndCoord.x <= -BULLET_WORLD_LIMIT || vecEndCoord.x >= BULLET_WORLD_LIMIT ||
-            vecEndCoord.y <= -BULLET_WORLD_LIMIT || vecEndCoord.y >= BULLET_WORLD_LIMIT)
+        if (vecEndCoord.x <= -WORLD_HALF_SIZE || vecEndCoord.x >= WORLD_HALF_SIZE ||
+            vecEndCoord.y <= -WORLD_HALF_SIZE || vecEndCoord.y >= WORLD_HALF_SIZE)
         {
             pBullet->m_bBulletActive = false;
             continue;

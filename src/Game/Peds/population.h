@@ -45,9 +45,8 @@ enum
 // unknown: Android has the literals
 #define MAX_LOADED_CAR_GROUP_MEMBERS 23  // real name unknown
 #define NUM_LOADED_GANG_CAR_GROUPS 11  // real name unknown
-// the height above which the player is in an interior (no gangs or cops are made, the zone isn't updated), and the
-// lowest PopulateInterior fills. Real names unknown: Android has the literals
-#define POP_INTERIOR_MIN_Z 950.0f  // real name unknown
+// the lowest PopulateInterior fills (World.h's WORLD_INTERIOR_MIN_Z is where the player counts as inside). Real name
+// unknown: Android has the literal
 #define POP_INTERIOR_POPULATE_MIN_Z 900.0f  // real name unknown
 // the most random peds outside and in an interior, as Initialise sets them. Real names unknown: Android has the
 // literals

@@ -16,7 +16,6 @@
 #define RESTART_CLEAR_AREA_RANGE 4000.0f  // real name unknown: ClearExcitingStuffFromArea's range
 #define RESTART_PASS_TIME_MINUTES 720  // real name unknown: the 12 game hours a death or an arrest takes
 #define RESTART_POPULATION_COUNTDOWN 10  // real name unknown: CountDownToCarsAtStart's and m_CountDownToPedsAtStart's
-#define RESTART_EXTINGUISH_RANGE 10000.0f  // real name unknown: MakePlayerSafe's ExtinguishRange
 #define FORCE_DEATH_TIME_PAST_EVENT 3001  // real name unknown: just past RESTART_WAIT_BEFORE_FADE
 #define FORCE_DEATH_FADE_OUT_TIME 4.0f  // real name unknown
 
@@ -64,7 +63,6 @@
 #define NUM_AREA_LASVEGAS_POINTS 10  // real name unknown
 #define FORBIDDEN_TERRITORIES_FRAME_MASK 31  // real name unknown
 #define FORBIDDEN_TERRITORIES_FRAME 18  // real name unknown
-#define GAMELOGIC_INTERIOR_MIN_Z 950.0f  // real name unknown
 
 class CPed;
 class CPlayerPed;

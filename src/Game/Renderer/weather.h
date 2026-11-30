@@ -47,11 +47,10 @@ enum eWeatherRegion
     WEATHERREGION_DESERT,
 };
 
-// CWeather::Update: the weather region is looked up every WEATHER_REGION_FRAME_MASK + 1 frames; above
-// WEATHER_NO_CHANGE_HEIGHT the weather list doesn't move on, and above WEATHER_NO_RAIN_HEIGHT no rain falls; rain and
+// CWeather::Update: the weather region is looked up every WEATHER_REGION_FRAME_MASK + 1 frames; above World.h's
+// WORLD_INTERIOR_MIN_Z the weather list doesn't move on, and above WEATHER_NO_RAIN_HEIGHT no rain falls; rain and
 // sand storms change by WEATHER_RAIN_CHANGE_RATE per time step. Real names unknown: Android has the literals
 #define WEATHER_REGION_FRAME_MASK 15  // real name unknown
-#define WEATHER_NO_CHANGE_HEIGHT 950.0f  // real name unknown
 #define WEATHER_NO_RAIN_HEIGHT 900.0f  // real name unknown
 #define WEATHER_RAIN_CHANGE_RATE 0.005f  // real name unknown
 // a lightning flash switches on or off at most every LIGHTNING_FLASH_CHANGE_TIME ms, and its thunder is heard

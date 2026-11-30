@@ -87,7 +87,6 @@ class CZoneInfo;
 
 // the gang members told to wander. Real names unknown: Android has the literals
 #define GANGWAR_WANDER_CAR_SPEED 10.0f  // real name unknown
-#define GANGWAR_WANDER_NUM_DIRS 8  // real name unknown
 #define GANGWAR_WANDER_MIN_TIME 5000  // real name unknown
 
 // CreateAttackWave: two groups somewhere off screen around the player, their size grows with the ferocity and the
