@@ -41,8 +41,35 @@ struct _rpD3D9VertexShaderCacheEntry
 /* The most vertex shader constants the driver uses, whatever the caps' MaxVertexShaderConst */
 #define D3D9VSMAXCONSTANTS 256 /* real name unknown */
 
+/* The constants each light takes: a directional light its direction and colour, a point light its position and
+   colour, and a spot light its position, direction, cone and colour. The point and spot lights go in groups of four,
+   each group after a constant of its own that holds their four inverse radii, one in each component */
+#define D3D9VSDIRECTIONALLIGHTCONSTANTS 2 /* real name unknown */
+#define D3D9VSPOINTLIGHTCONSTANTS 2 /* real name unknown */
+#define D3D9VSSPOTLIGHTCONSTANTS 4 /* real name unknown */
+#define D3D9VSLIGHTSPERGROUP 4 /* real name unknown */
+
+/* The constants the effects take: the bump map's, the environment map's and the UV animation's two-row texture
+   matrices, and the cube map's camera position and three-row matrix */
+#define D3D9VSBUMPMATRIXCONSTANTS 2 /* real name unknown */
+#define D3D9VSENVMATRIXCONSTANTS 2 /* real name unknown */
+#define D3D9VSUVANIMMATRIXCONSTANTS 2 /* real name unknown */
+#define D3D9VSCUBEMATRIXCONSTANTS 3 /* real name unknown */
+#define D3D9VSCUBEMAPCONSTANTS (1 + D3D9VSCUBEMATRIXCONSTANTS) /* real name unknown */
+
+/* A spot light's cone is taken as at least D3D9VSSPOTCONEMARGIN wide in 1 - cos(angle): from a cosine of
+   D3D9VSSPOTCONEMAXCOS (1 - the margin) up */
+#define D3D9VSSPOTCONEMARGIN 0.001f /* real name unknown */
+#define D3D9VSSPOTCONEMAXCOS 0.999f /* real name unknown */
+
+/* The exponential fogs' density is passed scaled by log2(e), as the shader's expp raises 2, not e, to its power */
+#define D3D9VSLOG2E 1.442695f /* real name unknown */
+
+/* The size of the text buffer the shaders are written into before they're assembled */
+#define D3D9VSTEXTSIZE 4096 /* real name unknown */
+
 /* The file's common, a global with no value, which the linker lays out after every file's .bss (c9b0c0) */
-RwV4d _rxD3D9VertexShaderConstants[128];
+RwV4d _rxD3D9VertexShaderConstants[D3D9VSCONSTANTSBUFFERSIZE];
 
 /* The file's .bss (c926f8-c94c08), with _rpD3D9GenerateVertexShader's TextArray between the cache and the constant
    counts. The last three are set to 0: the original's .bss has them after the others, in this order, which VC6 gives
@@ -64,17 +91,19 @@ _rpD3D9GetNumConstantsUsed(const _rpD3D9VertexShaderDescriptor *desc)
 
     if (desc->numDirectionalLights)
     {
-        numConstants += desc->numDirectionalLights * 2;
+        numConstants += desc->numDirectionalLights * D3D9VSDIRECTIONALLIGHTCONSTANTS;
     }
 
     if (desc->numPointLights)
     {
-        numConstants += (desc->numPointLights + 3) / 4 + desc->numPointLights * 2;
+        numConstants += (desc->numPointLights + (D3D9VSLIGHTSPERGROUP - 1)) / D3D9VSLIGHTSPERGROUP +
+                        desc->numPointLights * D3D9VSPOINTLIGHTCONSTANTS;
     }
 
     if (desc->numSpotLights)
     {
-        numConstants += (desc->numSpotLights + 3) / 4 + desc->numSpotLights * 4;
+        numConstants += (desc->numSpotLights + (D3D9VSLIGHTSPERGROUP - 1)) / D3D9VSLIGHTSPERGROUP +
+                        desc->numSpotLights * D3D9VSSPOTLIGHTCONSTANTS;
     }
 
     if (desc->modulateMaterial)
@@ -280,7 +309,7 @@ _rpD3D9GetVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexS
 void *
 _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9VertexShaderDispatchDescriptor *dispatch)
 {
-    static RwChar TextArray[4096];
+    static RwChar TextArray[D3D9VSTEXTSIZE];
     static const RwChar elements[4] = {'x', 'y', 'z', 'w'};
     static const RwChar *const maskelements[4] = {"x", "xy", "xyz", "xyzw"};
     static const RwChar *const replicateelements[4] = {"xxx", "yyy", "zzz", "www"};
@@ -330,19 +359,21 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
 
     if (desc->numDirectionalLights)
     {
-        constant = RWD3D9VSCONST_LIGHTS_OFFSET + desc->numDirectionalLights * 2;
+        constant = RWD3D9VSCONST_LIGHTS_OFFSET + desc->numDirectionalLights * D3D9VSDIRECTIONALLIGHTCONSTANTS;
     }
 
     if (desc->numPointLights)
     {
         offsetPointLights = constant;
-        constant += ((RwInt32)(desc->numPointLights + 3)) / 4 + desc->numPointLights * 2;
+        constant += ((RwInt32)(desc->numPointLights + (D3D9VSLIGHTSPERGROUP - 1))) / D3D9VSLIGHTSPERGROUP +
+                    desc->numPointLights * D3D9VSPOINTLIGHTCONSTANTS;
     }
 
     if (desc->numSpotLights)
     {
         offsetSpotLights = constant;
-        constant += ((RwInt32)(desc->numSpotLights + 3)) / 4 + desc->numSpotLights * 4;
+        constant += ((RwInt32)(desc->numSpotLights + (D3D9VSLIGHTSPERGROUP - 1))) / D3D9VSLIGHTSPERGROUP +
+                    desc->numSpotLights * D3D9VSSPOTLIGHTCONSTANTS;
     }
 
     if (modulateMaterial)
@@ -724,22 +755,22 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
 
                 numLightsType = desc->numDirectionalLights;
 
-                for (base = 0; base < numLightsType; base += 4)
+                for (base = 0; base < numLightsType; base += D3D9VSLIGHTSPERGROUP)
                 {
                     /* Accepted as the original's (class O, #3296, maintainer 2026-11-20; was FAKEMATCH #3010). */
                     /* The object sets the constant up after the loop's guard and steps it by 8
                        with base, as a strength-reduced base * 2 does */
-                    constant = RWD3D9VSCONST_LIGHTS_OFFSET + 1 + base * 2;
-                    numLightsGroup = 4;
-                    if (numLightsType - base < 4)
+                    constant = RWD3D9VSCONST_LIGHTS_OFFSET + 1 + base * D3D9VSDIRECTIONALLIGHTCONSTANTS;
+                    numLightsGroup = D3D9VSLIGHTSPERGROUP;
+                    if (numLightsType - base < D3D9VSLIGHTSPERGROUP)
                     {
                         numLightsGroup = numLightsType - base;
                     }
 
                     for (i = 0; i < numLightsGroup; i++)
                     {
-                        pText += rwsprintf(pText, "dp3 r6.%c, c[%d], %s\n", elements[i], constant - 1 + i * 2,
-                                           normalReg);
+                        pText += rwsprintf(pText, "dp3 r6.%c, c[%d], %s\n", elements[i],
+                                           constant - 1 + i * D3D9VSDIRECTIONALLIGHTCONSTANTS, normalReg);
                     }
 
                     pText += rwsprintf(pText, "max r6.%s, c[5].w, -r6.%s\n", maskelements[numLightsGroup - 1],
@@ -749,12 +780,13 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
                     {
                         if (numLights <= 1 && !modulateMaterial)
                         {
-                            pText += rwsprintf(pText, "mad oD0, c[%d], r6.%c, r11\n", constant + i * 2, elements[i]);
+                            pText += rwsprintf(pText, "mad oD0, c[%d], r6.%c, r11\n",
+                                               constant + i * D3D9VSDIRECTIONALLIGHTCONSTANTS, elements[i]);
                         }
                         else
                         {
-                            pText += rwsprintf(pText, "mad r11.xyz, c[%d].xyz, r6.%s, r11.xyz\n", constant + i * 2,
-                                               replicateelements[i]);
+                            pText += rwsprintf(pText, "mad r11.xyz, c[%d].xyz, r6.%s, r11.xyz\n",
+                                               constant + i * D3D9VSDIRECTIONALLIGHTCONSTANTS, replicateelements[i]);
                         }
 
                         numLights--;
@@ -769,20 +801,20 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
 
                 numLightsType = desc->numPointLights;
 
-                for (base = 0; base < numLightsType; base += 4)
+                for (base = 0; base < numLightsType; base += D3D9VSLIGHTSPERGROUP)
                 {
                     const RwChar *mask;
 
-                    numLightsGroup = 4;
-                    if (numLightsType - base < 4)
+                    numLightsGroup = D3D9VSLIGHTSPERGROUP;
+                    if (numLightsType - base < D3D9VSLIGHTSPERGROUP)
                     {
                         numLightsGroup = numLightsType - base;
                     }
 
                     for (i = 0; i < numLightsGroup; i++)
                     {
-                        pText += rwsprintf(pText, "add r7.xyz, -c[%d].xyz, %s.xyz\n", offsetPointLights + 1 + i * 2,
-                                           posReg);
+                        pText += rwsprintf(pText, "add r7.xyz, -c[%d].xyz, %s.xyz\n",
+                                           offsetPointLights + 1 + i * D3D9VSPOINTLIGHTCONSTANTS, posReg);
                         pText += rwsprintf(pText, "dp3 r1.%c, r7, r7\n", elements[i]);
                         pText += rwsprintf(pText, "rsq r1.%c, r1.%c\n", elements[i], elements[i]);
                         pText += rwsprintf(pText, "dp3 r6.%c, %s, r7\n", elements[i], normalReg);
@@ -799,19 +831,20 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
                     {
                         if (numLights <= 1 && !modulateMaterial)
                         {
-                            pText += rwsprintf(pText, "mad oD0, c[%d], r6.%c, r11\n", offsetPointLights + 2 + i * 2,
-                                               elements[i]);
+                            pText += rwsprintf(pText, "mad oD0, c[%d], r6.%c, r11\n",
+                                               offsetPointLights + 2 + i * D3D9VSPOINTLIGHTCONSTANTS, elements[i]);
                         }
                         else
                         {
-                            pText += rwsprintf(pText, "mad r11.xyz, c[%d].xyz, r6.%s, r11.xyz\n",
-                                               offsetPointLights + 2 + i * 2, replicateelements[i]);
+                            pText +=
+                                rwsprintf(pText, "mad r11.xyz, c[%d].xyz, r6.%s, r11.xyz\n",
+                                          offsetPointLights + 2 + i * D3D9VSPOINTLIGHTCONSTANTS, replicateelements[i]);
                         }
 
                         numLights--;
                     }
 
-                    offsetPointLights += numLightsGroup * 2 + 1;
+                    offsetPointLights += numLightsGroup * D3D9VSPOINTLIGHTCONSTANTS + 1;
                 }
             }
 
@@ -822,12 +855,12 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
 
                 numLightsType = desc->numSpotLights;
 
-                for (base = 0; base < numLightsType; base += 4)
+                for (base = 0; base < numLightsType; base += D3D9VSLIGHTSPERGROUP)
                 {
                     const RwChar *mask;
 
-                    numLightsGroup = 4;
-                    if (numLightsType - base < 4)
+                    numLightsGroup = D3D9VSLIGHTSPERGROUP;
+                    if (numLightsType - base < D3D9VSLIGHTSPERGROUP)
                     {
                         numLightsGroup = numLightsType - base;
                     }
@@ -838,7 +871,7 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
                         /* The light's first constant in offset, with the other two as offset + 1
                            and + 2, so VC6 has no "+ 2" temp to give ebx and keeps numLightsGroup there as the exe
                            does; the direct "offsetSpotLights + K + i * 4" spellings all leave it on the stack */
-                        offset = offsetSpotLights + 1 + i * 4;
+                        offset = offsetSpotLights + 1 + i * D3D9VSSPOTLIGHTCONSTANTS;
                         pText += rwsprintf(pText, "add r7.xyz, -c[%d].xyz, %s.xyz\n", offset,
                                            posReg);
                         pText += rwsprintf(pText, "dp3 r1.%c, r7, r7\n", elements[i]);
@@ -863,19 +896,20 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
                     {
                         if (numLights <= 1 && !modulateMaterial)
                         {
-                            pText += rwsprintf(pText, "mad oD0, c[%d], r6.%c, r11\n", offsetSpotLights + 4 + i * 4,
-                                               elements[i]);
+                            pText += rwsprintf(pText, "mad oD0, c[%d], r6.%c, r11\n",
+                                               offsetSpotLights + 4 + i * D3D9VSSPOTLIGHTCONSTANTS, elements[i]);
                         }
                         else
                         {
-                            pText += rwsprintf(pText, "mad r11.xyz, c[%d].xyz, r6.%s, r11.xyz\n",
-                                               offsetSpotLights + 4 + i * 4, replicateelements[i]);
+                            pText +=
+                                rwsprintf(pText, "mad r11.xyz, c[%d].xyz, r6.%s, r11.xyz\n",
+                                          offsetSpotLights + 4 + i * D3D9VSSPOTLIGHTCONSTANTS, replicateelements[i]);
                         }
 
                         numLights--;
                     }
 
-                    offsetSpotLights += numLightsGroup * 4 + 1;
+                    offsetSpotLights += numLightsGroup * D3D9VSSPOTLIGHTCONSTANTS + 1;
                 }
             }
 
@@ -1080,8 +1114,9 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
                 break;
 
             case rwD3D9VERTEXSHADEREFFECT_BUMPENVMAP:
-                pText += rwsprintf(pText, "dp4 oT2.x, %s, c[%d]\n", normalReg, offset + 2);
-                pText += rwsprintf(pText, "dp4 oT2.y, %s, c[%d]\n", normalReg, offset + 3);
+                pText += rwsprintf(pText, "dp4 oT2.x, %s, c[%d]\n", normalReg, offset + D3D9VSBUMPMATRIXCONSTANTS);
+                pText +=
+                    rwsprintf(pText, "dp4 oT2.y, %s, c[%d]\n", normalReg, offset + (D3D9VSBUMPMATRIXCONSTANTS + 1));
                 /* and the bump map's */
 
             case rwD3D9VERTEXSHADEREFFECT_BUMPMAP:
@@ -1143,16 +1178,17 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
                 pText += rwsprintf(pText, "dp3 r9.y, %s, c[%d]\n", normalReg, offset + 1);
                 pText += rwsprintf(pText, "mov oT0.xy, v5\n");
                 pText += rwsprintf(pText, "add oT1.xy, r9.xy, v5.xy\n");
-                pText += rwsprintf(pText, "add r7.xyz, c[%d].xyz, -%s.xyz\n", offset + 2, posReg);
+                pText +=
+                    rwsprintf(pText, "add r7.xyz, c[%d].xyz, -%s.xyz\n", offset + D3D9VSBUMPMATRIXCONSTANTS, posReg);
                 pText += rwsprintf(pText, "dp3 r7.w, r7, r7\n");
                 pText += rwsprintf(pText, "rsq r7.w, r7.w\n");
                 pText += rwsprintf(pText, "mul r7.xyz, r7, r7.w\n");
                 pText += rwsprintf(pText, "dp3 r7.w, r7, %s\n", normalReg);
                 pText += rwsprintf(pText, "add r7.w, r7.w, r7.w\n");
                 pText += rwsprintf(pText, "mad r7, r7.w, %s, -r7\n", normalReg);
-                pText += rwsprintf(pText, "dp3 oT2.x, r7, c[%d]\n", offset + 3);
-                pText += rwsprintf(pText, "dp3 oT2.y, r7, c[%d]\n", offset + 4);
-                pText += rwsprintf(pText, "dp3 oT2.z, r7, c[%d]\n", offset + 5);
+                pText += rwsprintf(pText, "dp3 oT2.x, r7, c[%d]\n", offset + (D3D9VSBUMPMATRIXCONSTANTS + 1));
+                pText += rwsprintf(pText, "dp3 oT2.y, r7, c[%d]\n", offset + (D3D9VSBUMPMATRIXCONSTANTS + 2));
+                pText += rwsprintf(pText, "dp3 oT2.z, r7, c[%d]\n", offset + (D3D9VSBUMPMATRIXCONSTANTS + 3));
                 break;
 
             default:
@@ -1203,14 +1239,15 @@ _rpD3D9VertexShaderCacheOpen(void)
     LastVertexShaderDesc = &VertexShaderCache[0];
 
     memset(D3D9NumConstantsEffect, 0, sizeof(D3D9NumConstantsEffect));
-    D3D9NumConstantsEffect[rwD3D9VERTEXSHADEREFFECT_BUMPMAP] = 2;
-    D3D9NumConstantsEffect[rwD3D9VERTEXSHADEREFFECT_ENVMAP] = 2;
-    D3D9NumConstantsEffect[rwD3D9VERTEXSHADEREFFECT_BUMPENVMAP] = 4;
-    D3D9NumConstantsEffect[rwD3D9VERTEXSHADEREFFECT_UVANIM] = 2;
-    D3D9NumConstantsEffect[rwD3D9VERTEXSHADEREFFECT_DUALUVANIM] = 2;
-    D3D9NumConstantsEffect[rwD3D9VERTEXSHADEREFFECT_NORMALENVMAP] = 2;
-    D3D9NumConstantsEffect[rwD3D9VERTEXSHADEREFFECT_CUBEMAP] = 4;
-    D3D9NumConstantsEffect[rwD3D9VERTEXSHADEREFFECT_BUMPCUBEMAP] = 6;
+    D3D9NumConstantsEffect[rwD3D9VERTEXSHADEREFFECT_BUMPMAP] = D3D9VSBUMPMATRIXCONSTANTS;
+    D3D9NumConstantsEffect[rwD3D9VERTEXSHADEREFFECT_ENVMAP] = D3D9VSENVMATRIXCONSTANTS;
+    D3D9NumConstantsEffect[rwD3D9VERTEXSHADEREFFECT_BUMPENVMAP] = D3D9VSBUMPMATRIXCONSTANTS + D3D9VSENVMATRIXCONSTANTS;
+    D3D9NumConstantsEffect[rwD3D9VERTEXSHADEREFFECT_UVANIM] = D3D9VSUVANIMMATRIXCONSTANTS;
+    D3D9NumConstantsEffect[rwD3D9VERTEXSHADEREFFECT_DUALUVANIM] = D3D9VSUVANIMMATRIXCONSTANTS;
+    D3D9NumConstantsEffect[rwD3D9VERTEXSHADEREFFECT_NORMALENVMAP] = D3D9VSENVMATRIXCONSTANTS;
+    D3D9NumConstantsEffect[rwD3D9VERTEXSHADEREFFECT_CUBEMAP] = D3D9VSCUBEMAPCONSTANTS;
+    D3D9NumConstantsEffect[rwD3D9VERTEXSHADEREFFECT_BUMPCUBEMAP] =
+        D3D9VSBUMPMATRIXCONSTANTS + D3D9VSCUBEMAPCONSTANTS;
 
     vertexShaderVersion = _RwD3D9DeviceCaps.VertexShaderVersion & 0xffff;
 
@@ -1753,7 +1790,7 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
                 {
                     const RpLight *light = lists[1].lights[n];
 
-                    if ((n & 3) == 0)
+                    if ((n & (D3D9VSLIGHTSPERGROUP - 1)) == 0)
                     {
                         radius = (RwReal *)shaderConstantPtr;
                         shaderConstantPtr++;
@@ -1788,7 +1825,7 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
                     const RpLight *light = lists[2].lights[n];
                     RwReal cosAngle;
 
-                    if ((numRadius & 3) == 0)
+                    if ((numRadius & (D3D9VSLIGHTSPERGROUP - 1)) == 0)
                     {
                         radius = (RwReal *)shaderConstantPtr;
                         shaderConstantPtr++;
@@ -1809,10 +1846,10 @@ _rxD3D9VertexShaderDefaultLightingCallBack(void *object, RwUInt32 type, RwV4d *s
 
                     /* The brackets round -cosAngle order the loads (was FAKEMATCH #2975, accepted as readable,
                        maintainer 2026-11-24) */
-                    if (RpLightGetType(light) == rpLIGHTSPOT || cosAngle >= 0.999f)
+                    if (RpLightGetType(light) == rpLIGHTSPOT || cosAngle >= D3D9VSSPOTCONEMAXCOS)
                     {
-                        shaderConstantPtr->x = 1.0f / 0.001f;
-                        shaderConstantPtr->y = (-cosAngle) * (1.0f / 0.001f);
+                        shaderConstantPtr->x = 1.0f / D3D9VSSPOTCONEMARGIN;
+                        shaderConstantPtr->y = (-cosAngle) * (1.0f / D3D9VSSPOTCONEMARGIN);
                         shaderConstantPtr->z = 0.5f;
                         shaderConstantPtr->w = 0.0f;
                     }
@@ -1878,7 +1915,7 @@ _rpD3D9VertexShaderUpdateLightsColors(RwV4d *shaderConstantPtr, const _rpD3D9Ver
     numLights = desc->numPointLights;
     for (n = 0; n < numLights; n++)
     {
-        if ((n & 3) == 0)
+        if ((n & (D3D9VSLIGHTSPERGROUP - 1)) == 0)
         {
             shaderConstantPtr++;
         }
@@ -1895,12 +1932,12 @@ _rpD3D9VertexShaderUpdateLightsColors(RwV4d *shaderConstantPtr, const _rpD3D9Ver
     numLights = desc->numSpotLights;
     for (n = 0; n < numLights; n++)
     {
-        if ((n & 3) == 0)
+        if ((n & (D3D9VSLIGHTSPERGROUP - 1)) == 0)
         {
             shaderConstantPtr++;
         }
 
-        shaderConstantPtr += 3;
+        shaderConstantPtr += D3D9VSSPOTLIGHTCONSTANTS - 1;
 
         shaderConstantPtr->x *= diffuseCoef;
         shaderConstantPtr->y *= diffuseCoef;
@@ -1955,7 +1992,7 @@ _rpD3D9VertexShaderUpdateFogData(const _rpD3D9VertexShaderDescriptor *desc,
 
         RwD3D9GetRenderState(D3DRS_FOGDENSITY, &fogDensity);
 
-        fogData.x = fogDensity * 1.442695f; /* log2(e) */
+        fogData.x = fogDensity * D3D9VSLOG2E;
         fogData.y = 0.0f;
         fogData.z = 0.0f;
         fogData.w = 1.0f;
@@ -1982,7 +2019,7 @@ _rpD3D9VertexShaderUpdateMorphingCoef(RwReal morphingCoef, const _rpD3D9VertexSh
 void
 _rpD3DVertexShaderSetUVAnimMatrix(RwMatrix *matrix, const _rpD3D9VertexShaderDispatchDescriptor *dispatch)
 {
-    RwV4d uvAnimMatrix[2];
+    RwV4d uvAnimMatrix[D3D9VSUVANIMMATRIXCONSTANTS];
 
     uvAnimMatrix[0].x = matrix->right.x;
     uvAnimMatrix[0].y = matrix->up.x;
@@ -1994,7 +2031,7 @@ _rpD3DVertexShaderSetUVAnimMatrix(RwMatrix *matrix, const _rpD3D9VertexShaderDis
     uvAnimMatrix[1].z = matrix->at.y;
     uvAnimMatrix[1].w = matrix->pos.y;
 
-    RwD3D9SetVertexShaderConstant(dispatch->offsetEffect, uvAnimMatrix, 2);
+    RwD3D9SetVertexShaderConstant(dispatch->offsetEffect, uvAnimMatrix, D3D9VSUVANIMMATRIXCONSTANTS);
 }
 
 void
@@ -2034,11 +2071,12 @@ _rpD3D9VertexShaderSetEnvMatrix(RwFrame *frame, const _rpD3D9VertexShaderDescrip
 
         if (effect == rwD3D9VERTEXSHADEREFFECT_ENVMAP)
         {
-            RwD3D9SetVertexShaderConstant(dispatch->offsetEffect, &result, 2);
+            RwD3D9SetVertexShaderConstant(dispatch->offsetEffect, &result, D3D9VSENVMATRIXCONSTANTS);
         }
         else
         {
-            RwD3D9SetVertexShaderConstant(dispatch->offsetEffect + 2, &result, 2);
+            RwD3D9SetVertexShaderConstant(dispatch->offsetEffect + D3D9VSBUMPMATRIXCONSTANTS, &result,
+                                          D3D9VSENVMATRIXCONSTANTS);
         }
     }
     else
@@ -2057,12 +2095,13 @@ _rpD3D9VertexShaderSetEnvMatrix(RwFrame *frame, const _rpD3D9VertexShaderDescrip
         if (effect == rwD3D9VERTEXSHADEREFFECT_CUBEMAP)
         {
             RwD3D9SetVertexShaderConstant(dispatch->offsetEffect, &cameraPosition, 1);
-            RwD3D9SetVertexShaderConstant(dispatch->offsetEffect + 1, &result, 3);
+            RwD3D9SetVertexShaderConstant(dispatch->offsetEffect + 1, &result, D3D9VSCUBEMATRIXCONSTANTS);
         }
         else
         {
-            RwD3D9SetVertexShaderConstant(dispatch->offsetEffect + 2, &cameraPosition, 1);
-            RwD3D9SetVertexShaderConstant(dispatch->offsetEffect + 3, &result, 3);
+            RwD3D9SetVertexShaderConstant(dispatch->offsetEffect + D3D9VSBUMPMATRIXCONSTANTS, &cameraPosition, 1);
+            RwD3D9SetVertexShaderConstant(dispatch->offsetEffect + (D3D9VSBUMPMATRIXCONSTANTS + 1), &result,
+                                          D3D9VSCUBEMATRIXCONSTANTS);
         }
     }
 }
@@ -2092,5 +2131,5 @@ _rpD3D9VertexShaderSetBumpMatrix(RwFrame *frame, RwReal factor, const _rpD3D9Ver
     result._23 *= factor;
     result._24 = 0.0f;
 
-    RwD3D9SetVertexShaderConstant(dispatch->offsetEffect, &result, 2);
+    RwD3D9SetVertexShaderConstant(dispatch->offsetEffect, &result, D3D9VSBUMPMATRIXCONSTANTS);
 }

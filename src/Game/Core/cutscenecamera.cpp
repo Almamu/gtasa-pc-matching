@@ -184,7 +184,7 @@ void FindSplinePathPositionFloat(float *pResult, float *pPath, float Timer, UInt
 void CCamera::DeleteCutSceneCamDataMemory()
 {
     int SplineType;
-    for (SplineType = 0; SplineType < 4; SplineType++)
+    for (SplineType = 0; SplineType < NUM_CAM_PATH_SPLINES; SplineType++)
     {
         if (m_arrPathArray[SplineType].m_arr_PathData)
         {
@@ -288,10 +288,10 @@ void CCam::Process_FlyBy(const CVector &ThisCamsTarget, float TargetOrientation,
                 1000.0f;
             TheCamera.m_bStartingSpline = true;
             // each marker starts at the second point's time: the segment from the first point to the second
-            ArrayMarkerSource = 11;
-            ArrayMarkerFront = 11;
-            ArrayMarkerUp = 5;
-            ArrayMarkerFOV = 5;
+            ArrayMarkerSource = NO_OF_ELEMENTS_IN_VECTOR_PATH + 1;
+            ArrayMarkerFront = NO_OF_ELEMENTS_IN_VECTOR_PATH + 1;
+            ArrayMarkerUp = NO_OF_ELEMENTS_IN_FLOAT_PATH + 1;
+            ArrayMarkerFOV = NO_OF_ELEMENTS_IN_FLOAT_PATH + 1;
             FirstFOVValue = TheCamera.m_arrPathArray[SPLINE_FOV].m_arr_PathData[2];
             PsuedoFOV = FirstFOVValue;
         }

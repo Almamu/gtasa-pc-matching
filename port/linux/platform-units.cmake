@@ -18,7 +18,8 @@ set(GTASA_PLATFORM_UNITS
   src/Game/Audio/AEWMADecoder.cpp
   src/Game/Audio/AudioFileQT.cpp
   src/Game/Audio/AEUserRadioTrackManager.cpp
-  # Direct3D 9 in the game: its pipelines, rasters, texture dictionaries, texture pool, camera, stencil shadows
+  # Direct3D 9 in the game: its pipelines, rasters, texture dictionaries, texture pool, camera, stencil shadows. The
+  # three pipelines have their GL ES 2 forms in renderer/pipes/ (#4451); CustomPipelinesCommon.cpp is D3D9 only
   src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp
   src/Game/Pipes/MBR/CustomBuildingPipeline.cpp
   src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp

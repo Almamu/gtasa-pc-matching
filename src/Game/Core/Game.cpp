@@ -152,7 +152,7 @@ bool CGame::InitialiseOnceBeforeRW()
     CMemoryMgr::Init();
     CLocalisation::Initialise();
     CFileMgr::Initialise();
-    CdStreamInit(5);
+    CdStreamInit(GAME_NUM_CD_STREAM_CHANNELS);
     CPad::Initialise();
     return true;
 }
@@ -168,7 +168,7 @@ void CGame::ShutdownRenderWare()
     CHud::Shutdown();
     CFont::Shutdown();
 
-    for (i = 0; i < 2; i++)
+    for (i = 0; i < WORLD_MAX_PLAYERS; i++)
         CWorld::Players[i].DeletePlayerSkin();
 
     CPlayerSkin::Shutdown();
@@ -266,9 +266,9 @@ void CGame::ReInitGameObjectVariables()
 
     CPopCycle::Initialise();
 
-    CDraw::SetFOV(120.0f);
+    CDraw::SetFOV(INITIAL_FOV);
 
-    CDraw::SetLODDistance(500.0f);
+    CDraw::SetLODDistance(INITIAL_LOD_DISTANCE);
     currArea = AREA_MAIN_MAP;
 
     CPed::Initialise();
@@ -277,7 +277,7 @@ void CGame::ReInitGameObjectVariables()
 
     CPopulation::Initialise();
 
-    for (Int16 C = 0; C < 2; C++)
+    for (Int16 C = 0; C < WORLD_MAX_PLAYERS; C++)
         CWorld::Players[C].Clear();
 
     CWorld::PlayerInFocus = 0;
@@ -293,7 +293,7 @@ void CGame::ReInitGameObjectVariables()
 
     CTimer::Initialise();
 
-    CClock::Initialise(1000);
+    CClock::Initialise(CLOCK_DEFAULT_MS_PER_GAME_MINUTE);
     CTheCarGenerators::Init();
 
     CHeli::InitHelis();
@@ -355,7 +355,7 @@ void CGame::ShutDownForRestart()
 
     CMovingThings::Shutdown();
 
-    for (Int16 C = 0; C < 2; C++)
+    for (Int16 C = 0; C < WORLD_MAX_PLAYERS; C++)
         CWorld::Players[C].Clear();
 
     memset(CTheZones::ZonesVisited, 0, sizeof(CTheZones::ZonesVisited));
@@ -545,7 +545,7 @@ void CGame::Process()
 
         gFireManager.Update();
 
-        if (millisecondTimer < 4)
+        if (millisecondTimer < GAME_STREAMING_BUSY_TIME)
         {
             millisecondTimer = CTimer::GetCurrentTimeInMilleseconds();
             CPopulation::Update(true);
@@ -629,15 +629,17 @@ void CGame::Process()
 
         CCustomBuildingRenderer::Update();
 
-        CVector vecShadowDir(CTimeCycle::m_fShadowFrontX[CTimeCycle::m_CurrentStoredValue] * 2.0f,
-                             CTimeCycle::m_fShadowFrontY[CTimeCycle::m_CurrentStoredValue] * 2.0f, -1.5f);
+        CVector vecShadowDir(
+            CTimeCycle::m_fShadowFrontX[CTimeCycle::m_CurrentStoredValue] * GAME_STENCIL_SHADOW_DIR_SCALE,
+            CTimeCycle::m_fShadowFrontY[CTimeCycle::m_CurrentStoredValue] * GAME_STENCIL_SHADOW_DIR_SCALE,
+            GAME_STENCIL_SHADOW_DIR_Z);
         SetStencilShadowLightDirection(vecShadowDir);
 
         CStencilShadows__Process(TheCamera.GetPosition());
 
         if (CReplay::Mode != REPLAY_MODE_PLAYBACK)
         {
-            if (millisecondTimer < 4)
+            if (millisecondTimer < GAME_STREAMING_BUSY_TIME)
                 CCarCtrl::GenerateRandomCars();
 
             CRoadBlocks::GenerateRoadBlocks();
@@ -788,8 +790,8 @@ void CGame::DrasticTidyUpMemory(bool bWait)
 {
     if (0)
         TidyUpMemory(false, false);  // FAKEMATCH (#4398)
-    D3DPoolsReleaseTextures(100);
-    D3DPoolsReleaseIndexBuffers(200);
+    D3DPoolsReleaseTextures(GAME_TIDY_UP_NUM_TEXTURES);
+    D3DPoolsReleaseIndexBuffers(GAME_TIDY_UP_NUM_INDEX_BUFFERS);
 }
 
 void CGame::TidyUpMemory(bool bMoveTextures, bool bWait)
@@ -798,8 +800,8 @@ void CGame::TidyUpMemory(bool bMoveTextures, bool bWait)
         CanSeeOutSideFromCurrArea();  // FAKEMATCH (#4398)
     if (FindPlayerPed(0) && bWait)
     {
-        D3DPoolsReleaseTextures(100);
-        D3DPoolsReleaseIndexBuffers(200);
+        D3DPoolsReleaseTextures(GAME_TIDY_UP_NUM_TEXTURES);
+        D3DPoolsReleaseIndexBuffers(GAME_TIDY_UP_NUM_INDEX_BUFFERS);
     }
 }
 
@@ -854,7 +856,7 @@ bool CGame::Shutdown()
     CWeapon::ShutdownWeapons();
     CPedType::Shutdown();
 
-    for (Int32 C = 0; C < 2; C++)
+    for (Int32 C = 0; C < WORLD_MAX_PLAYERS; C++)
     {
         if (CWorld::Players[C].pPed)
         {
