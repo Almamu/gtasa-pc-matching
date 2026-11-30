@@ -12,7 +12,8 @@
 - `Draw.h`: `DEFAULT_FOV` (70.0f), the field of view CSprite::CalcScreenCoors' and the occlusion's screen scales are for.
 - `Sprite.h`: `MAX_SPRITES_IN_BUFFER` (384) and CalcHorizonCoors' `SPRITE_HORIZON_DIST` (3000.0f).
 - `sprite2d.h`: DrawBarChart's legend (`BAR_LEGEND_*`) and SetVerticesForSniper's `SNIPER_SCREEN_Z_BIAS` (1e-6f).
-  IsVertexBufferFull's 1532 / 4090 are `TEMPBUFFER2DVERTSIZE - 4` / `TEMPBUFFERINDEXSIZE - 6` (room for one quad).
+  IsVertexBufferFull's 1532 / 4090 are `TEMPBUFFER2DVERTSIZE - 4` / `TEMPBUFFERINDEXSIZE - 6` (room for one quad), and
+  the bar's borders divide by skeleton.h's `DEFAULT_SCREEN_HEIGHT` / `DEFAULT_SCREEN_WIDTH` (#4576's).
 - `credits.h`: the scroll's speed, centring width, end margin, the line and space heights, and RenderCredits' scales
   (`CREDIT_TEXT_SCALE` 1.1f, `CREDIT_SMALL_SCALE` 0.78f, `CREDIT_SECTION_SPACE` 1.5f; about 700 call sites).
 - `CustomRoadsignMgr.h`: the palette ids, the draw, opaque and fade distances (squared), the fade's top alpha, the
