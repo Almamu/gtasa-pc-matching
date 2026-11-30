@@ -44,7 +44,9 @@ and 700 to 2560x1440, 1024x768, 1920x1080, 640x480, 2560x1440 and 800x600 (up an
   for 16:9);
 - before the fix, the same hook crashed at the first change (800x600 to 2560x1440) on both the plain run and the gdb
   run;
-- the `-DGTASA_PORT_RENDERER=null` build still builds. Matching gates: nothing in `src/`.
+- after merging main (lx15's stencil shadows), full screen again: five changes at frames 250-530 (2560x1440,
+  640x480, 1920x1080, 800x600, 2560x1440), no signal;
+- the `-DGTASA_PORT_RENDERER=null` build still builds. Matching gates on the final tree (nothing in `src/`): build `matches`, both exes 23343eaae1b8ec10, normal exe equal to config/gta_sa_normal.sha256, try-func `0 failed`, non-matching `built`, check-relocation and link7 `--check` exit 0, count-windows `--shifts -2:2 --check` OK, gen-ide `--check` OK.
 
 **Left:** in windowed mode the camera follows the window's size (`PORT_EVENT_RESIZE`), but the back buffer keeps
 the mode's size. A window that a WM or the user makes a different size from its mode now no longer crashes (the
