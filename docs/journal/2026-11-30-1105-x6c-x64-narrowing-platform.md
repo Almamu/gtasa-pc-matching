@@ -1,7 +1,7 @@
 # 2026-11-30: x64 class C, the platform layer's 64-bit values (#4471)
 
 **Done:** the 64-to-32 bit narrowings of `modern.py --x64` in osw.cpp, the audio streams, the timer, the network
-socket and the post effects' random seeds (29 places -> 0):
+socket and the post effects' random seeds (27 places -> 0):
 
 - **osw.cpp:** `SendMessageA`'s `LRESULT` (combo box indices and item data the game put there), `WPARAM` (a virtual
   key, WinMain's exit code), `strlen` of the registry value and command line: explicit casts. The four
