@@ -1,11 +1,11 @@
-# 2026-11-30: #3751 (fpc) a seventh and an eighth precompiled header for package B's precompiled rows, plus Stats and taskallocator
+# 2026-11-30: #3751 (fpc) a seventh, an eighth and a ninth precompiled header for package B's precompiled rows and AnimManager, plus Stats and taskallocator
 
 **Asked (maintainer, #3751):** take fpa's lead (a unit parsing a header itself instead of through precompiled.h, #4420)
 to package B's precompiled rows (Camera, Heli, PostEffects, ColStore, Entity, Frontend, AEUserRadioTrackManager,
 specialfx, replay), then package B's unattempted objects and Stats' NumMenusInUse, backed forms first, else the
 smallest tagged one, for LINK 7 linking from sources alone (#4308).
 
-**Done:** 16 copies in place in 11 objects, same bytes and `.bss`:
+**Done:** 21 copies in place in 12 objects, same bytes and `.bss`:
 
 | object | form | copies out |
 |-|-|-|
@@ -19,6 +19,7 @@ smallest tagged one, for LINK 7 linking from sources alone (#4308).
 | replay | sixth header; entryexits.h after AnimBlendAssociation.h | 4 → 3 |
 | Stats | Physical.h and menusystem.h ahead of PlayerPed.h (fpb's find), paid by a 42nd eStatsCountPayment enumerator (FAKEMATCH #4425, approval (3)) | 1 → 0 |
 | taskallocator | PedGroup.h ahead of taskallocator.h (FAKEMATCH #4426) | 2 → 1 |
+| AnimManager | **ninth header** `precompiled_anim.h` (short's with AnimBlendAssocGroup.h, List.h, Quaternion.h, AnimBlendHierarchy.h and AnimBlendAssociation.h ahead of AnimManager.h); AtomicModelInfo.h first (FAKEMATCH #4435) | 5 → 0 |
 
 The include lines for headers a unit now parses itself are untagged, fitted to the copy runs as fpa's are (#4420).
 
@@ -30,9 +31,9 @@ bssdump), each unit first scored alone (fpb's u2.py) with an experiment hook for
 | | main | this branch |
 |-|-|-|
 | build | `matches` | `matches` |
-| seq2 copies out of order | 113 in 33 objects | **97** in 28 objects (16 fixed, 0 new) |
+| seq2 copies out of order | 113 in 33 objects | **92** in 27 objects (21 fixed, 0 new) |
 | own functions out of place | 0 | 0 |
-| LINK 7 image, bytes differ (compact exe) | 7,632 | **6,495** (-1,137) |
+| LINK 7 image, bytes differ (compact exe) | 7,632 | **6,337** (-1,295; 6,495 before AnimManager's) |
 | `.bss` (bssdump) | | 0 of 473 objects differ |
 
 `count-windows.py --shifts -2:2`: all 19 count-fragile functions match at 0. Stats 55a780 is now -0..+1 (was -2..+0:
@@ -53,6 +54,12 @@ its payment's extra enumerator moved it up one); the tight ones otherwise as on 
   (CBaseModelInfo's): Timer.h after Vector.h gives 0x46cf; after matrix.h 0x5392, first 0xa8a. ColStore's GetSize wants
   ColStore.h ahead of Timer.h; parsed by the unit (ColStore.h after Streaming.h) it's in place too, but CColStore's
   statics reorder in `.bss`. So two headers: Entity's Timer.h place and ColStore's can't share one.
+- **AnimManager's run is a `.pch` order too.** Its copies are CAnimBlendAssocGroup's three, AddListLink, Invert,
+  CAnimBlendHierarchy's setters, then CAnimBlendAssociation's and CAnimBlock's: AnimBlendAssocGroup.h, List.h,
+  Quaternion.h, AnimBlendHierarchy.h and AnimBlendAssociation.h precompiled in that order ahead of AnimManager.h give
+  it, with Quaternion.h moved there from its place (that alone, without AnimBlendAssociation.h, places AddListLink and
+  Invert: 5 to 3). With AnimBlendAssociation.h precompiled the unit's own functions start at `ex` 0x7552, ahead of the
+  hierarchy's last setters; 13 of 280 headers tried at the top push them past (AtomicModelInfo.h is the one taken).
 - **Camera.cpp's count-fragile functions read the `.pch` order.** Under the eighth header's order (or the seventh's
   without FileMgr.h, or with Timer.h moved) Process_DW_HeliChaseCam/CamManCam differ: the seventh keeps short's order
   after the first five.
@@ -61,9 +68,11 @@ its payment's extra enumerator moved it up one); the tight ones otherwise as on 
   three (they want `.pch` offsets past 0x16360, the unit's clothes records: no list puts them there), Entity's
   CRect::Add, Frontend's CMousePointerStateHelper(), Camera's ~CVehicleCamTweak (Camera.h's own order).
   CustomBuildingDNPipeline: CustomCarEnvMapPipeline.h parsed by the unit sends 9 own functions out. carai: every
-  header but the tlate one costs UpdateCarAI (41da30) its bytes. MemoryMgr, Radar, pathfind, Building, AnimManager: no
-  header list changes their rows (u2 under the six candidates); pathfind's CPathNode accessors and AnimManager's
-  AnimBlendAssociation.h records want a header order or unit IL nobody has found.
+  header but the tlate one costs UpdateCarAI (41da30) its bytes. MemoryMgr, Radar, pathfind, Building: no
+  header list changes their rows (u2 under the six candidates); MemoryMgr's CStack<int, 16> members don't move for an
+  explicit instantiation after freeAlignPC; phones' four CAnimBlendAssociation copies come with phones.h (which reads
+  AnimBlendAssociation.h), ahead of nullsub_234; Radar's operator+ and pathfind's CPathNode accessors want their own
+  headers' order (shared headers).
 
 ## Gates
 
