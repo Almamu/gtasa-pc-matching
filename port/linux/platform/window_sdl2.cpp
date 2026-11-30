@@ -5,13 +5,21 @@
 // the rest to the character MapVirtualKey gives (an upper-case letter, a digit, the unshifted punctuation). The window
 // is made for a GL ES 2.0 context with 24-bit depth and 8-bit stencil, as Android's driver wants (Android's Linux
 // port, port/linux/platform/SDL.cpp, asks SDL for the same); the renderer creates it and swaps in PortWindowSwap.
+//
+// The pads are SDL's game controllers, shaped as the DirectInput pad PC's defaults are written for (a PlayStation 2
+// pad on a USB adapter, as ControllerConfig.cpp's UpdateJoyInConfigMenus_ButtonDown names its buttons), and SDL's
+// other joysticks as they come; platform/dinput_port.cpp gives them to osw.cpp's pad code (docs/linux-port.md#input).
 #include "platform.h"
 
 #include <SDL.h>
 
+#include <errno.h>
+#include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
+#include <vector>
 
 #include "skeleton/skeleton.h"
 
@@ -21,6 +29,28 @@ SDL_Window *window;
 SDL_GLContext context;
 bool windowFullScreen;
 int wheelSinceRead;
+int gameWidth, gameHeight;  // the video mode's, which the renderer scales to the window
+
+// where the game's screen is in the window (in the window's coordinates, the mouse's): the largest rectangle of the
+// mode's aspect, centred, as the renderer blits it (renderer/glue/rwmbr_os.cpp's OS_ScreenSwapBuffers)
+bool GameRect(int *x, int *y, int *width, int *height)
+{
+    int windowWidth, windowHeight;
+    if (!window || gameWidth <= 0 || gameHeight <= 0)
+        return false;
+    SDL_GetWindowSize(window, &windowWidth, &windowHeight);
+    if (windowWidth <= 0 || windowHeight <= 0 || (windowWidth == gameWidth && windowHeight == gameHeight))
+        return false;
+    *width = windowWidth;
+    *height = windowHeight;
+    if ((long long)windowWidth * gameHeight > (long long)windowHeight * gameWidth)
+        *width = (int)((long long)windowHeight * gameWidth / gameHeight);
+    else
+        *height = (int)((long long)windowWidth * gameHeight / gameWidth);
+    *x = (windowWidth - *width) / 2;
+    *y = (windowHeight - *height) / 2;
+    return true;
+}
 
 int TranslateKey(const SDL_Keysym &key)
 {
@@ -89,6 +119,99 @@ int TranslateKey(const SDL_Keysym &key)
     }
 }
 
+// ---- $GTASA_PORT_TEST_PAD: a virtual game controller driven from a file, for tests on a virtual display ----
+//
+// SDL's virtual joystick API (SDL_JoystickAttachVirtualEx) makes a game controller with SDL's button and axis order;
+// lines read from the named file or FIFO set it: "axis <n> <-32768..32767>", "button <n> <0|1>". With it set, only
+// virtual pads are enumerated, so a test never opens a real device.
+SDL_Joystick *testPad;
+int testPadFile = -1;
+std::string testPadLine;
+
+void AttachTestPad()
+{
+    const char *path = getenv("GTASA_PORT_TEST_PAD");
+    if (!path || !*path)
+        return;
+    SDL_VirtualJoystickDesc desc;
+    memset(&desc, 0, sizeof(desc));
+    desc.version = SDL_VIRTUAL_JOYSTICK_DESC_VERSION;
+    desc.type = SDL_JOYSTICK_TYPE_GAMECONTROLLER;
+    desc.naxes = SDL_CONTROLLER_AXIS_MAX;
+    desc.nbuttons = SDL_CONTROLLER_BUTTON_DPAD_RIGHT + 1;
+    desc.name = "GTASA_PORT_TEST_PAD";
+    int device = SDL_JoystickAttachVirtualEx(&desc);
+    if (device < 0 || !(testPad = SDL_JoystickOpen(device))) {
+        fprintf(stderr, "test pad: %s\n", SDL_GetError());
+        return;
+    }
+    testPadFile = open(path, O_RDONLY | O_NONBLOCK);
+    if (testPadFile < 0)
+        fprintf(stderr, "test pad: %s: %s\n", path, strerror(errno));
+}
+
+void ReadTestPad()
+{
+    if (testPadFile < 0)
+        return;
+    char buffer[256];
+    ssize_t length;
+    while ((length = read(testPadFile, buffer, sizeof(buffer))) > 0) {
+        testPadLine.append(buffer, length);
+        size_t end;
+        while ((end = testPadLine.find('\n')) != std::string::npos) {
+            char what[16];
+            int which, value;
+            if (sscanf(testPadLine.substr(0, end).c_str(), "%15s %d %d", what, &which, &value) == 3) {
+                if (!strcmp(what, "axis"))
+                    SDL_JoystickSetVirtualAxis(testPad, which, (Sint16)value);
+                else if (!strcmp(what, "button"))
+                    SDL_JoystickSetVirtualButton(testPad, which, (Uint8)value);
+                if (getenv("GTASA_PORT_TRACE"))
+                    fprintf(stderr, "test pad: %s %d %d\n", what, which, value);
+            }
+            testPadLine.erase(0, end + 1);
+        }
+    }
+}
+
+// ---- pads ----
+
+struct Pad
+{
+    SDL_Joystick *joystick;
+    SDL_GameController *controller;  // or NULL: a joystick SDL has no mapping for
+};
+
+std::vector<Pad> pads;
+
+void ClosePads()
+{
+    for (size_t i = 0; i < pads.size(); i++) {
+        if (pads[i].controller)
+            SDL_GameControllerClose(pads[i].controller);
+        else
+            SDL_JoystickClose(pads[i].joystick);
+    }
+    pads.clear();
+}
+
+// a game controller's buttons as DirectInput numbers a PlayStation 2 pad's on a USB adapter, from 0: what PC's
+// InitDefaultControlConfigJoyPad and the menus' button names are written for (1 circle, 2 cross, 3 square, 4 triangle,
+// 5 L2, 6 R2, 7 L1, 8 R1, 9 select, 10 L3, 11 R3, 12 start, 13-16 the d-pad's up, right, down and left)
+const SDL_GameControllerButton controllerButtons[] = {
+    SDL_CONTROLLER_BUTTON_B,         SDL_CONTROLLER_BUTTON_A,          SDL_CONTROLLER_BUTTON_X,
+    SDL_CONTROLLER_BUTTON_Y,         SDL_CONTROLLER_BUTTON_INVALID,    SDL_CONTROLLER_BUTTON_INVALID,
+    SDL_CONTROLLER_BUTTON_LEFTSHOULDER, SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, SDL_CONTROLLER_BUTTON_BACK,
+    SDL_CONTROLLER_BUTTON_LEFTSTICK, SDL_CONTROLLER_BUTTON_RIGHTSTICK, SDL_CONTROLLER_BUTTON_START,
+    SDL_CONTROLLER_BUTTON_DPAD_UP,   SDL_CONTROLLER_BUTTON_DPAD_RIGHT, SDL_CONTROLLER_BUTTON_DPAD_DOWN,
+    SDL_CONTROLLER_BUTTON_DPAD_LEFT,
+};
+const int NUM_CONTROLLER_BUTTONS = sizeof(controllerButtons) / sizeof(controllerButtons[0]);
+
+// the triggers are buttons 5 and 6 (L2, R2) past CapturePad's 0.3 of their travel
+const int TRIGGER_PRESSED = 32767 * 3 / 10;
+
 }  // namespace
 
 bool PortWindowInitialise()
@@ -97,6 +220,11 @@ bool PortWindowInitialise()
         fprintf(stderr, "SDL_Init: %s\n", SDL_GetError());
         return false;
     }
+    if (SDL_InitSubSystem(SDL_INIT_JOYSTICK | SDL_INIT_GAMECONTROLLER) != 0)
+        fprintf(stderr, "SDL_InitSubSystem (pads): %s\n", SDL_GetError());
+    AttachTestPad();
+    // the game reads keys, not text (osw.cpp has no WM_CHAR): no input method in between
+    SDL_StopTextInput();
     if (getenv("GTASA_PORT_TRACE")) {
         SDL_version linked;
         SDL_GetVersion(&linked);
@@ -106,7 +234,17 @@ bool PortWindowInitialise()
     return true;
 }
 
-void PortWindowShutdown() { SDL_Quit(); }
+void PortWindowShutdown()
+{
+    ClosePads();
+    if (testPad)
+        SDL_JoystickClose(testPad);
+    testPad = NULL;
+    if (testPadFile >= 0)
+        close(testPadFile);
+    testPadFile = -1;
+    SDL_Quit();
+}
 
 namespace {
 
@@ -202,6 +340,8 @@ void PortWindowSetVideoMode(const PortVideoMode &mode)
     } else if (!windowFullScreen && SDL_SetWindowFullscreen(window, SDL_WINDOW_FULLSCREEN_DESKTOP) != 0)
         fprintf(stderr, "SDL_SetWindowFullscreen: %s\n", SDL_GetError());
     windowFullScreen = fullScreen;
+    gameWidth = mode.width;
+    gameHeight = mode.height;
     if (getenv("GTASA_PORT_TRACE"))
         fprintf(stderr, "SDL2: mode %dx%d, %s\n", mode.width, mode.height, fullScreen ? "full screen" : "windowed");
 }
@@ -230,6 +370,7 @@ void PortWindowSetTitle(const char *title)
 
 bool PortWindowPollEvent(PortEvent *event)
 {
+    ReadTestPad();
     SDL_Event sdl;
     while (SDL_PollEvent(&sdl)) {
         memset(event, 0, sizeof(*event));
@@ -267,11 +408,18 @@ bool PortWindowPollEvent(PortEvent *event)
             event->down = sdl.type == SDL_KEYDOWN;
             event->key = TranslateKey(sdl.key.keysym);
             return true;
-        case SDL_MOUSEMOTION:
+        case SDL_MOUSEMOTION: {
+            // WM_MOUSEMOVE's position is in the client area, which on PC is the mode's size
             event->type = PORT_EVENT_MOUSE_MOVE;
             event->x = sdl.motion.x;
             event->y = sdl.motion.y;
+            int x, y, width, height;
+            if (GameRect(&x, &y, &width, &height)) {
+                event->x = (int)((long long)(event->x - x) * gameWidth / width);
+                event->y = (int)((long long)(event->y - y) * gameHeight / height);
+            }
             return true;
+        }
         case SDL_MOUSEWHEEL:
             // DirectInput's lZ is in WHEEL_DELTA units (120 a notch)
             wheelSinceRead += sdl.wheel.y * 120;
@@ -283,11 +431,27 @@ bool PortWindowPollEvent(PortEvent *event)
 
 void PortWindowWarpMouse(int x, int y)
 {
-    if (window)
-        SDL_WarpMouseInWindow(window, x, y);
+    if (!window)
+        return;
+    int left, top, width, height;
+    if (GameRect(&left, &top, &width, &height)) {
+        x = left + (int)((long long)x * width / gameWidth);
+        y = top + (int)((long long)y * height / gameHeight);
+    }
+    SDL_WarpMouseInWindow(window, x, y);
 }
 
 void PortWindowShowCursor(bool show) { SDL_ShowCursor(show ? SDL_ENABLE : SDL_DISABLE); }
+
+void PortWindowSetRelativeMouse(bool relative)
+{
+    if (SDL_SetRelativeMouseMode(relative ? SDL_TRUE : SDL_FALSE) != 0)
+        fprintf(stderr, "SDL_SetRelativeMouseMode: %s\n", SDL_GetError());
+    // what moved before the switch isn't the game's to read
+    SDL_GetRelativeMouseState(NULL, NULL);
+    if (getenv("GTASA_PORT_TRACE"))
+        fprintf(stderr, "SDL2: mouse %s\n", relative ? "relative (DirectInput exclusive)" : "free");
+}
 
 void PortWindowGetMouseState(PortMouseState *state)
 {
@@ -301,6 +465,100 @@ void PortWindowGetMouseState(PortMouseState *state)
     state->buttons[2] = (buttons & SDL_BUTTON_MMASK) ? 0x80 : 0;
     state->buttons[3] = (buttons & SDL_BUTTON_X1MASK) ? 0x80 : 0;
     state->buttons[4] = (buttons & SDL_BUTTON_X2MASK) ? 0x80 : 0;
+}
+
+int PortPadEnumerate()
+{
+    ClosePads();
+    bool testOnly = testPad != NULL;
+    int total = SDL_NumJoysticks();
+    for (int i = 0; i < total; i++) {
+        if (testOnly && !SDL_JoystickIsVirtual(i))
+            continue;
+        Pad pad;
+        pad.controller = SDL_IsGameController(i) ? SDL_GameControllerOpen(i) : NULL;
+        pad.joystick = pad.controller ? SDL_GameControllerGetJoystick(pad.controller) : SDL_JoystickOpen(i);
+        if (!pad.joystick) {
+            fprintf(stderr, "SDL2: pad %d: %s\n", i, SDL_GetError());
+            continue;
+        }
+        pads.push_back(pad);
+        if (getenv("GTASA_PORT_TRACE"))
+            fprintf(stderr, "SDL2: pad %d: %s (%04x:%04x), %s\n", (int)pads.size() - 1,
+                    SDL_JoystickName(pad.joystick), SDL_JoystickGetVendor(pad.joystick),
+                    SDL_JoystickGetProduct(pad.joystick), pad.controller ? "a game controller" : "a joystick");
+    }
+    return (int)pads.size();
+}
+
+bool PortPadGetInfo(int index, PortPadInfo *info)
+{
+    if (index < 0 || index >= (int)pads.size())
+        return false;
+    const Pad &pad = pads[index];
+    memset(info, 0, sizeof(*info));
+    const char *name = SDL_JoystickName(pad.joystick);
+    snprintf(info->name, sizeof(info->name), "%s", name ? name : "Joystick");
+    info->vendor = SDL_JoystickGetVendor(pad.joystick);
+    info->product = SDL_JoystickGetProduct(pad.joystick);
+    if (pad.controller) {
+        // the sticks as the adapter's X, Y (left) and Z, Rz (right): the pair osw.cpp's CapturePad reads for the
+        // right stick
+        info->axes = 1u << PORT_PAD_AXIS_X | 1u << PORT_PAD_AXIS_Y | 1u << PORT_PAD_AXIS_Z | 1u << PORT_PAD_AXIS_RZ;
+        info->buttons = NUM_CONTROLLER_BUTTONS;
+        info->povs = 0;
+    } else {
+        int axes = SDL_JoystickNumAxes(pad.joystick);
+        for (int i = 0; i < axes && i < PORT_PAD_AXES; i++)
+            info->axes |= 1u << i;
+        info->buttons = SDL_JoystickNumButtons(pad.joystick);
+        if (info->buttons > PORT_PAD_BUTTONS)
+            info->buttons = PORT_PAD_BUTTONS;
+        info->povs = SDL_JoystickNumHats(pad.joystick) > 0 ? 1 : 0;
+    }
+    return true;
+}
+
+bool PortPadGetState(int index, PortPadState *state)
+{
+    memset(state, 0, sizeof(*state));
+    state->pov = 0xffffffffu;
+    if (index < 0 || index >= (int)pads.size() || !SDL_JoystickGetAttached(pads[index].joystick))
+        return false;
+    const Pad &pad = pads[index];
+    if (pad.controller) {
+        SDL_GameController *c = pad.controller;
+        state->axes[PORT_PAD_AXIS_X] = SDL_GameControllerGetAxis(c, SDL_CONTROLLER_AXIS_LEFTX);
+        state->axes[PORT_PAD_AXIS_Y] = SDL_GameControllerGetAxis(c, SDL_CONTROLLER_AXIS_LEFTY);
+        state->axes[PORT_PAD_AXIS_Z] = SDL_GameControllerGetAxis(c, SDL_CONTROLLER_AXIS_RIGHTX);
+        state->axes[PORT_PAD_AXIS_RZ] = SDL_GameControllerGetAxis(c, SDL_CONTROLLER_AXIS_RIGHTY);
+        for (int i = 0; i < NUM_CONTROLLER_BUTTONS; i++)
+            if (controllerButtons[i] != SDL_CONTROLLER_BUTTON_INVALID &&
+                SDL_GameControllerGetButton(c, controllerButtons[i]))
+                state->buttons[i] = 0x80;
+        if (SDL_GameControllerGetAxis(c, SDL_CONTROLLER_AXIS_TRIGGERLEFT) > TRIGGER_PRESSED)
+            state->buttons[4] = 0x80;
+        if (SDL_GameControllerGetAxis(c, SDL_CONTROLLER_AXIS_TRIGGERRIGHT) > TRIGGER_PRESSED)
+            state->buttons[5] = 0x80;
+        return true;
+    }
+    SDL_Joystick *j = pad.joystick;
+    int axes = SDL_JoystickNumAxes(j);
+    for (int i = 0; i < axes && i < PORT_PAD_AXES; i++)
+        state->axes[i] = SDL_JoystickGetAxis(j, i);
+    int buttons = SDL_JoystickNumButtons(j);
+    for (int i = 0; i < buttons && i < PORT_PAD_BUTTONS; i++)
+        if (SDL_JoystickGetButton(j, i))
+            state->buttons[i] = 0x80;
+    if (SDL_JoystickNumHats(j) > 0) {
+        static const unsigned hatAngles[16] = {
+            // SDL_HAT_ bits: up 1, right 2, down 4, left 8
+            0xffffffffu, 0, 9000, 4500, 18000, 0xffffffffu, 13500, 0xffffffffu,
+            27000, 31500, 0xffffffffu, 0xffffffffu, 22500, 0xffffffffu, 0xffffffffu, 0xffffffffu,
+        };
+        state->pov = hatAngles[SDL_JoystickGetHat(j, 0) & 15];
+    }
+    return true;
 }
 
 bool PortWindowIsShiftDown(bool right)

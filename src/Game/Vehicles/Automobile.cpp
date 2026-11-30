@@ -5290,7 +5290,7 @@ void CAutomobile::PreRender()
         // that of the second '=', and fRotCarbAngle's location is the new PropRotate up to the call
         fRotCarbAngle = PropRotate =
             PropRotate -
-            MAX(0.0f, MIN(0.1f, DotProduct(m_vecMoveSpeed, GetMatrix().GetForward()))) * CTimer::GetTimeStep();
+            CLAMP(DotProduct(m_vecMoveSpeed, GetMatrix().GetForward()), 0.0f, 0.1f) * CTimer::GetTimeStep();
         SetComponentRotation(m_aCarNodes[CAR_MISC_B], ROT_AXIS_X, fRotCarbAngle, true);
 
         CVector wheelPosn;

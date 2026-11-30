@@ -1234,10 +1234,10 @@ float CAEPedSpeechAudioEntity::GetSpeechContextVolumeOffset(Int16 GlobalSpeechCo
     {
     // CJ's strain is louder the fatter he is than muscular
     case CONTEXT_GLOBAL_PAIN_CJ_STRAIN:
-        fRatio = MAX(-1.0f, MIN(1.0f, (CStats::GetStatValue(FAT) - CStats::GetStatValue(BODY_MUSCLE)) / 1000.0f));
+        fRatio = CLAMP((CStats::GetStatValue(FAT) - CStats::GetStatValue(BODY_MUSCLE)) / 1000.0f, -1.0f, 1.0f);
         return aSpeechContextVolumeOffsets[0] + (PAIN_CJ_STRAIN_VOLUME_OFFSET_FAT - aSpeechContextVolumeOffsets[0]) * ((fRatio + 1.0) * 0.5);
     case CONTEXT_GLOBAL_PAIN_CJ_STRAIN_EXHALE:
-        fRatio = MAX(-1.0f, MIN(1.0f, (CStats::GetStatValue(FAT) - CStats::GetStatValue(BODY_MUSCLE)) / 1000.0f));
+        fRatio = CLAMP((CStats::GetStatValue(FAT) - CStats::GetStatValue(BODY_MUSCLE)) / 1000.0f, -1.0f, 1.0f);
         return aSpeechContextVolumeOffsets[1] + (PAIN_CJ_STRAIN_EXHALE_VOLUME_OFFSET_FAT - aSpeechContextVolumeOffsets[1]) * ((fRatio + 1.0) * 0.5);
     case CONTEXT_GLOBAL_STOMACH_RUMBLE:
         return aSpeechContextVolumeOffsets[2];

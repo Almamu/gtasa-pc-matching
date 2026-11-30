@@ -19,6 +19,12 @@
 #define ABS(a) (((a) < 0) ? (-(a)) : (a))
 #define MIN(a, b) (((a) < (b)) ? (a) : (b))
 #define MAX(a, b) (((a) > (b)) ? (a) : (b))
+// x held between lo and hi, with Android's name and argument order (its Camera.cpp and Transmission.cpp each define a
+// CLAMP of their own). The body is the commonest of PC's clamp spellings, a MAX of a MIN with each bound compared
+// first and the upper one inside (Transmission.cpp's among them, which Android's notes call a macro). A clamp whose
+// bytes need another spelling (the MIN outside, the value compared first, CMaths::Min/Max, or Android's Camera.cpp
+// one) keeps that spelling, written out
+#define CLAMP(x, lo, hi) MAX(lo, MIN(hi, x))
 
 #define SIN_TABLE_SIZE 256  // one entry per 256th of a turn; name ours, not the original's (unconfirmed)
 

@@ -226,8 +226,8 @@ void StorePedAnimations(CPed *pPed, CStoredAnimationState *pState)
     if (pAnim)
     {
         pState->m_nAnimId = pAnim->GetAnimId();
-        pState->m_nTime = MAX(0.0f, MIN(REPLAY_ANIM_TIME_MAX, pAnim->GetCurrentTime())) * REPLAY_ANIM_TIME_PACK;
-        pState->m_nSpeed = MAX(0.0f, MIN(REPLAY_ANIM_SPEED_MAX, pAnim->GetSpeed())) * REPLAY_ANIM_SPEED_PACK;
+        pState->m_nTime = CLAMP(pAnim->GetCurrentTime(), 0.0f, REPLAY_ANIM_TIME_MAX) * REPLAY_ANIM_TIME_PACK;
+        pState->m_nSpeed = CLAMP(pAnim->GetSpeed(), 0.0f, REPLAY_ANIM_SPEED_MAX) * REPLAY_ANIM_SPEED_PACK;
         pState->m_nGroupId = pAnim->GetAnimGrp();
     }
     else
@@ -240,10 +240,10 @@ void StorePedAnimations(CPed *pPed, CStoredAnimationState *pState)
     if (p2ndAnim)
     {
         pState->m_nSecondAnimId = p2ndAnim->GetAnimId();
-        pState->m_nSecondTime = MAX(0.0f, MIN(REPLAY_ANIM_TIME_MAX, p2ndAnim->GetCurrentTime())) *
+        pState->m_nSecondTime = CLAMP(p2ndAnim->GetCurrentTime(), 0.0f, REPLAY_ANIM_TIME_MAX) *
             REPLAY_ANIM_TIME_PACK;
-        pState->m_nSecondSpeed = MAX(0.0f, MIN(REPLAY_ANIM_SPEED_MAX, p2ndAnim->GetSpeed())) * REPLAY_ANIM_SPEED_PACK;
-        pState->m_nSecondBlend = MAX(0.0f, MIN(REPLAY_ANIM_BLEND_MAX, BlendVal2nd)) * REPLAY_ANIM_BLEND_PACK;
+        pState->m_nSecondSpeed = CLAMP(p2ndAnim->GetSpeed(), 0.0f, REPLAY_ANIM_SPEED_MAX) * REPLAY_ANIM_SPEED_PACK;
+        pState->m_nSecondBlend = CLAMP(BlendVal2nd, 0.0f, REPLAY_ANIM_BLEND_MAX) * REPLAY_ANIM_BLEND_PACK;
         pState->m_nSecondGroupId = p2ndAnim->GetAnimGrp();
     }
     else
@@ -258,11 +258,11 @@ void StorePedAnimations(CPed *pPed, CStoredAnimationState *pState)
     if (pPartialAnim && pPartialAnim->GetAnimId() >= 0)
     {
         pState->m_nPartialAnimId = pPartialAnim->GetAnimId();
-        pState->m_nPartialTime = MAX(0.0f, MIN(REPLAY_ANIM_TIME_MAX, pPartialAnim->GetCurrentTime())) *
+        pState->m_nPartialTime = CLAMP(pPartialAnim->GetCurrentTime(), 0.0f, REPLAY_ANIM_TIME_MAX) *
             REPLAY_ANIM_TIME_PACK;
-        pState->m_nPartialSpeed = MAX(0.0f, MIN(REPLAY_ANIM_SPEED_MAX, pPartialAnim->GetSpeed())) *
+        pState->m_nPartialSpeed = CLAMP(pPartialAnim->GetSpeed(), 0.0f, REPLAY_ANIM_SPEED_MAX) *
             REPLAY_ANIM_SPEED_PACK;
-        pState->m_nPartialBlend = MAX(0.0f, MIN(REPLAY_ANIM_BLEND_MAX, pPartialAnim->GetBlendAmount())) *
+        pState->m_nPartialBlend = CLAMP(pPartialAnim->GetBlendAmount(), 0.0f, REPLAY_ANIM_BLEND_MAX) *
             REPLAY_ANIM_BLEND_PACK;
         pState->m_nPartialGroupId = pPartialAnim->GetAnimGrp();
     }
@@ -374,11 +374,11 @@ void CPacketVehicleUpdate::Fill(CVehicle *pVehicle, uint8 Index)
         field_1c = ((CAutomobile *)pVehicle)->Damage.m_Panels;
     else
         field_1c = 0;
-    field_20[0] = MAX(-REPLAY_MOVE_SPEED_MAX, MIN(REPLAY_MOVE_SPEED_MAX, pVehicle->m_vecMoveSpeed.x)) *
+    field_20[0] = CLAMP(pVehicle->m_vecMoveSpeed.x, -REPLAY_MOVE_SPEED_MAX, REPLAY_MOVE_SPEED_MAX) *
         REPLAY_MOVE_SPEED_PACK;
-    field_20[1] = MAX(-REPLAY_MOVE_SPEED_MAX, MIN(REPLAY_MOVE_SPEED_MAX, pVehicle->m_vecMoveSpeed.y)) *
+    field_20[1] = CLAMP(pVehicle->m_vecMoveSpeed.y, -REPLAY_MOVE_SPEED_MAX, REPLAY_MOVE_SPEED_MAX) *
         REPLAY_MOVE_SPEED_PACK;
-    field_20[2] = MAX(-REPLAY_MOVE_SPEED_MAX, MIN(REPLAY_MOVE_SPEED_MAX, pVehicle->m_vecMoveSpeed.z)) *
+    field_20[2] = CLAMP(pVehicle->m_vecMoveSpeed.z, -REPLAY_MOVE_SPEED_MAX, REPLAY_MOVE_SPEED_MAX) *
         REPLAY_MOVE_SPEED_PACK;
     field_1a = pVehicle->m_nModelIndex;
     field_2d = pVehicle->m_colour1;

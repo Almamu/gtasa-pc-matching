@@ -10,6 +10,7 @@
 #include "../../src/plcore/bacolor.h"
 #include "../../src/plcore/baimmedi.h"
 #include "../../src/texdb/batexdb.h"
+#include "../../../../glue/rwmbr_stencil.h"
 
 // OpenGL constants the emulation takes (not in stubbedgl.h yet)
 #define GL_ALPHA_TEST 0x0BC0
@@ -617,6 +618,73 @@ RwBool _rwOpenGLSetRenderState(RwRenderState state, void *param)
         break;
     }
 
+    // PC: the stencil states, which PC's stencil shadows set (D3D9's D3DRS_STENCIL*); Android's kept them and sent
+    // none to GL (renderer/glue/rwmbr_stencil.h)
+    case rwRENDERSTATESTENCILENABLE:
+        if (RenderState.stencilOn != (RwBool)(RwInt32)(u_native)param)
+        {
+            RenderState.stencilOn = (RwBool)(RwInt32)(u_native)param;
+            PortStencilEnable(RenderState.stencilOn);
+        }
+        break;
+
+    case rwRENDERSTATESTENCILFAIL:
+    case rwRENDERSTATESTENCILZFAIL:
+    case rwRENDERSTATESTENCILPASS:
+    {
+        const RwStencilOperation op = (RwStencilOperation)(RwInt32)(u_native)param;
+
+        if (op < rwSTENCILOPERATIONKEEP || op > rwSTENCILOPERATIONDECR)
+            return FALSE;
+        RwStencilOperation *slot = state == rwRENDERSTATESTENCILFAIL    ? &RenderState.stencilFail
+                                   : state == rwRENDERSTATESTENCILZFAIL ? &RenderState.stencilZFail
+                                                                        : &RenderState.stencilZPass;
+        if (*slot != op)
+        {
+            *slot = op;
+            PortStencilOp(RenderState.stencilFail, RenderState.stencilZFail, RenderState.stencilZPass);
+        }
+        break;
+    }
+
+    case rwRENDERSTATESTENCILFUNCTION:
+    case rwRENDERSTATESTENCILFUNCTIONREF:
+    case rwRENDERSTATESTENCILFUNCTIONMASK:
+    {
+        RwStencilFunction function = RenderState.stencilFunction;
+        RwInt32 reference = RenderState.stencilReference;
+        RwUInt32 mask = RenderState.stencilMask;
+
+        if (state == rwRENDERSTATESTENCILFUNCTION)
+        {
+            function = (RwStencilFunction)(RwInt32)(u_native)param;
+            if (function < rwSTENCILFUNCTIONNEVER || function > rwSTENCILFUNCTIONALWAYS)
+                return FALSE;
+        }
+        else if (state == rwRENDERSTATESTENCILFUNCTIONREF)
+            reference = (RwInt32)(u_native)param;
+        else
+            mask = (RwUInt32)(u_native)param;
+
+        if (function != RenderState.stencilFunction || reference != RenderState.stencilReference ||
+            mask != RenderState.stencilMask)
+        {
+            RenderState.stencilFunction = function;
+            RenderState.stencilReference = reference;
+            RenderState.stencilMask = mask;
+            PortStencilFunc(function, reference, mask);
+        }
+        break;
+    }
+
+    case rwRENDERSTATESTENCILFUNCTIONWRITEMASK:
+        if (RenderState.stencilWriteMask != (RwUInt32)(u_native)param)
+        {
+            RenderState.stencilWriteMask = (RwUInt32)(u_native)param;
+            PortStencilWriteMask(RenderState.stencilWriteMask);
+        }
+        break;
+
     case rwRENDERSTATESHADEMODE:
     case rwRENDERSTATEALPHATESTFUNCTION:
     case rwRENDERSTATEALPHATESTFUNCTIONREF:
@@ -697,6 +765,39 @@ RwBool _rwOpenGLGetRenderState(RwRenderState state, void *param)
         *(RwCullMode *)param = RenderState.cullMode;
         break;
 
+    // PC: the stencil states (PC's stencil shadows)
+    case rwRENDERSTATESTENCILENABLE:
+        *(RwBool *)param = RenderState.stencilOn;
+        break;
+
+    case rwRENDERSTATESTENCILFAIL:
+        *(RwStencilOperation *)param = RenderState.stencilFail;
+        break;
+
+    case rwRENDERSTATESTENCILZFAIL:
+        *(RwStencilOperation *)param = RenderState.stencilZFail;
+        break;
+
+    case rwRENDERSTATESTENCILPASS:
+        *(RwStencilOperation *)param = RenderState.stencilZPass;
+        break;
+
+    case rwRENDERSTATESTENCILFUNCTION:
+        *(RwStencilFunction *)param = RenderState.stencilFunction;
+        break;
+
+    case rwRENDERSTATESTENCILFUNCTIONREF:
+        *(RwInt32 *)param = RenderState.stencilReference;
+        break;
+
+    case rwRENDERSTATESTENCILFUNCTIONMASK:
+        *(RwUInt32 *)param = RenderState.stencilMask;
+        break;
+
+    case rwRENDERSTATESTENCILFUNCTIONWRITEMASK:
+        *(RwUInt32 *)param = RenderState.stencilWriteMask;
+        break;
+
     default:
         return FALSE;
     }
@@ -735,8 +836,9 @@ void _rwOpenGLSetInitialRenderState()
     RenderState.stencilOn = FALSE;
     RenderState.stencilFunction = rwSTENCILFUNCTIONALWAYS;
     RenderState.stencilReference = 0;
-    RenderState.stencilMask = 1;
-    RenderState.stencilWriteMask = 1;
+    // PC: D3D9's (and GL's) masks, all ones; Android's 1 was never sent
+    RenderState.stencilMask = 0xffffffff;
+    RenderState.stencilWriteMask = 0xffffffff;
     RenderState.stencilFail = rwSTENCILOPERATIONKEEP;
     RenderState.stencilZFail = rwSTENCILOPERATIONKEEP;
     RenderState.stencilZPass = rwSTENCILOPERATIONKEEP;

@@ -2364,8 +2364,8 @@ void CTaskSimpleUseGun::StartAnim(CPed *pPed)
 }
 
 // Android's code with PC's differences (the duck test's three commands, the 0.16 and 0.02 multiplies, the reciprocal
-// of fMoveLength). The blend amount's clamp is the MAX macro: CMaths::Max stays a call, and across it cl spills
-// fMoveLength, which the original keeps on the FP stack.
+// of fMoveLength). The blend amount's clamp is Maths.h's CLAMP macro: CMaths::Max stays a call, and across it cl
+// spills fMoveLength, which the original keeps on the FP stack.
 void CTaskSimpleUseGun::SetMoveAnim(CPed *pPed)
 {
     float fMoveLength, fRealMoveLength;
@@ -2473,8 +2473,8 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed *pPed)
                 MAX(0.0f, pAnimStance->GetBlendAmount() + -8.0f * CTimer::GetTimeStep() / 50.0f));
         }
         fBlendAmountForMovement =
-            1.0f - MAX(0.0f, MIN(1.0f, pAnimStance->GetBlendAmount() +
-                                           pAnimStance->GetBlendDelta() * CTimer::GetTimeStep() / 50.0f));
+            1.0f - CLAMP(pAnimStance->GetBlendAmount() + pAnimStance->GetBlendDelta() * CTimer::GetTimeStep() / 50.0f,
+                         0.0f, 1.0f);
     }
 
     float fBlendX = fBlendAmountForMovement * m_vecMoveCommand.x / fMoveLength;

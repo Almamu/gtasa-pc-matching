@@ -7,10 +7,12 @@
 // of the game's headers. windows.h comes in ahead of <initguid.h>, or its own headers' GUIDs would be made too, and its
 // MoveMemory macro would rename CMemoryMgr's (controllerconfig.h's #undef). dxguid.lib has the same GUIDs, which LINK
 // would pull and put among the libraries' data
+#ifndef PLATFORM_LINUX // the Linux port defines no DirectX GUIDs (docs/linux-port.md)
 #include <windows.h>
 #include <initguid.h>
 #include "../../../deps/dx90bsdk/sdk/Include/d3d8.h"
 #undef MoveMemory
+#endif
 #include <rwcore.h>
 #include <rpworld.h>
 
@@ -179,6 +181,11 @@ inline bool AreStencilShadowsEnabled()
         bEnabled = true;
     return bEnabled;
 }
+#if defined(GTA_PORT) && defined(__GNUC__)
+// the other units' calls (Shadows.cpp, specialfx.cpp) take cl's out-of-line copy of the inline (70f9b0); clang and gcc
+// emit one only where a use isn't inlined, so the port takes its address
+static bool (*const portAreStencilShadowsEnabled)() __attribute__((used)) = AreStencilShadowsEnabled;
+#endif
 
 bool InitUnknownRenderingSubsystem()
 {

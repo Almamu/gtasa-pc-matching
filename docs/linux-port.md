@@ -61,8 +61,8 @@ sound effects come in after them. See [Audio](#audio-portlinuxaudio).
 
 | compiler (`-m32`) | port units | platform units (to be replaced) | all of src/ | links |
 |---|---|---|---|---|
-| clang 21 | **426 of 426** | 0 of 44 | 426 of 470 | yes |
-| gcc 16 | **422 of 426** | 0 of 44 | 422 of 470 | not tried |
+| clang 21 | **428 of 428** | 3 of 43 | 431 of 471 | yes |
+| gcc 16 | **422 of 426** (before #4451's StencilShadows.cpp) | 0 of 44 | 422 of 470 | not tried |
 
 The four that gcc refuses come through `TaskSeekEntity.h`, whose templates name `CPedGroups` and `CTaskSimpleStandStill`
 before any header declares them. cl 13 and clang's `-fdelayed-template-parsing` parse a template body at its
@@ -82,16 +82,21 @@ exes, the normal sha256, try-func, the non-matching link, LINK 7's check, the co
 - `RwStuff/RwCam.cpp` reads nothing of its `d3d9.h`;
 - RenderWare's `src/badevice.c` declares `_rwDeviceGetHandle` itself where it read the D3D9 driver's header.
 
-Pad.cpp, ControllerConfig.cpp and Frontend_PC.cpp compile with no change: the port's `prerelease/dinput.h` gives
-`DIDEVCAPS` and a device interface (`GetCapabilities`, `GetDeviceState`) that the platform layer implements, and its
+Since then (phase 2): `Renderer/StencilShadows.cpp` (#4451) leaves out its d3d8.h GUIDs the same way, and under
+`GTA_PORT` with gcc or clang takes the address of its inline `AreStencilShadowsEnabled`, so the compiler emits the
+out-of-line copy that Shadows.cpp and specialfx.cpp call (cl's 70f9b0).
+
+Pad.cpp, ControllerConfig.cpp and Frontend_PC.cpp compile with no change: the port's `prerelease/dinput.h` declares
+the DirectInput 8 subset PC's input code calls, which the platform layer implements ([Input](#input)), and its
 `windows.h` declares the three user32 cursor calls the PC menu makes (`ClientToScreen`, `SetCursorPos`, `ShowCursor`).
 
 ### The platform layer (`port/linux/platform/`)
 
 | file | in place of | what it does |
 |---|---|---|
-| `osw_linux.cpp` | `win/osw.cpp` | `main` and WinMain's state machine as it is (splashes, movies, front end, game, restart), the `ps*` functions, video modes and psSelectDevice, MainWndProc's focus, keys and mouse, `gtaTranslateShiftKey`, InitUserDirectories, CGamma, DirectInput's mouse on the window layer's. No pads yet (`CapturePad`: phase 4). A crash prints the game state and a backtrace |
-| `window_sdl2.cpp`, `window_null.cpp` | the Win32 window, DirectDraw's modes | `platform.h`'s window layer: SDL2's window, events, keys (gtaTranslateKey's mapping), [video modes](#video-modes), cursor and relative mouse; or headless |
+| `osw_linux.cpp` | `win/osw.cpp` | `main` and WinMain's state machine as it is (splashes, movies, front end, game, restart), the `ps*` functions, video modes and psSelectDevice, MainWndProc's focus, keys and mouse, `gtaTranslateShiftKey`, InitUserDirectories, CGamma, and osw.cpp's DirectInput code as it is (the mouse, `diPadInit`, `CapturePad`: [Input](#input)). A crash prints the game state and a backtrace |
+| `window_sdl2.cpp`, `window_null.cpp` | the Win32 window, DirectDraw's modes, the input devices | `platform.h`'s window layer: SDL2's window, events, keys (gtaTranslateKey's mapping), [video modes](#video-modes), cursor and relative mouse, game controllers; or headless |
+| `dinput_port.cpp` | DirectInput 8 | the mouse and pad devices osw.cpp's code creates, on the window layer's ([Input](#input)) |
 | `paths.cpp` | the install folder, "My Documents" | the [data and user folders](#folders) |
 | `settings.cpp` | the registry | `settings.ini` in the user folder |
 | `cdstream_linux.cpp` | `IOP/cdstream/eecdstream_osw.cpp` | the CD stream on one pthread reader with `pread`, PC's queue and channels; `CdStreamSync` waits on a condition, so it can't miss a read's end as PC's semaphore can (the loading-screen stall under wine) |
@@ -104,9 +109,9 @@ What stands for phases 2-5 (`port/linux/stubs/`), each behind the interface its 
   RenderWare device that draws nothing (rasters with memory, native textures read past as named 1x1 textures,
   `RwCameraShowRaster` ends the frame there), with empty pipeline nodes and no lights. For both renderers: the video
   modes from the window layer, and the D3D9 driver's and plugins' entry points (anisot, native geometry; matfx and
-  skin2 only without GL ES 2) and the game's D3D9 units (TexturePool, StencilShadows; Pipes/MBR and
-  `CClouds::RenderHorizon`, which PC keeps in CustomCarEnvMapPipeline.cpp, only without GL ES 2: `renderer/pipes/` has
-  them, #4451);
+  skin2 only without GL ES 2) and the game's D3D9 units (TexturePool; Pipes/MBR and `CClouds::RenderHorizon`, which
+  PC keeps in CustomCarEnvMapPipeline.cpp, only without GL ES 2: `renderer/pipes/` has them, #4451), and
+  `RwD3D9SetStencilClear` (RWMBR's stencil clear value with GL ES 2, nothing without);
 - `audio_null.cpp`: only without OpenAL (`-DGTASA_PORT_AUDIO=null`, or no i386 OpenAL Soft 1.21 found; else see
   [Audio](#audio-portlinuxaudio)): `CAEAudioHardware` with 48 silent channels, so the audio engine's clients
   initialise as on PC. A track goes through the stream thread's states (ready, its play time, stopped) and each sound
@@ -233,6 +238,13 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   car's second env map); D3D9's specular from one directional light with no local viewer (the material's specular
   times the light's, `N·H` to the material's power, added after the stages), plus that light's own ambient and
   diffuse. The shader source buffer is twice Android's for the longer shaders.
+- **PC's stencil shadows** (#4451): `src/Game/Renderer/StencilShadows.cpp` is compiled as it is (the vehicles' and
+  shadow-meshed objects' volumes, z-fail counted in two culled passes, then a darkening rectangle where the count
+  isn't 0). RWMBR's `barstate.cpp` sets and reads RenderWare's stencil states (`PC:`; Android's refused them) and
+  sends them to GL through `renderer/glue/rwmbr_stencil.cpp` (`PC D3D9:`: D3D9's compare functions and stencil
+  operations, INCR/DECR wrapping), on the render queue's `rqDebugMarker` slot until the queue has commands of its own
+  (#4633). The camera clear clears the stencil with the depth, as D3D9's does. Peds' shadows are `CRealTimeShadow`'s,
+  not stencil ones, on PC too.
 - **Camera textures are D3D9's way up** (#4636). A `rwRASTERTYPECAMERATEXTURE` raster is one of RWMBR's render
   targets (an `RQRenderTarget`, a framebuffer with a texture); GL's framebuffers start at the bottom row where D3D9's
   start at the top, and PC's game samples every such raster with D3D9's texture coordinates. Im2D already drew into
@@ -249,7 +261,7 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   stencil shadows' darkening rectangle samples nothing. `CMirrors`' buffer (1024x512 or 512x256, a 3D view of the
   mirrored scene) takes the same turn as the shadow camera, but no mirror was in view in the checked frames. Peds'
   real-time shadows need the effects quality at high (the player) or very high (every ped), as on PC; at low and
-  medium CJ casts the `shad_ped` blob.
+  medium PC draws the `shad_ped` blob instead (not checked here).
 - **Left to the pipelines' siblings**: the shaders' at most three directional lights (the third behind the mobile
   effect setting) and their lit colour ×1.5 (#4453; the lights' own ×1.5 in `EmuLighting.cpp` is gone, `PC:`); PC's render callback modulates an unlit prelit mesh by a non-white
   material colour (`D3D9pipe.c`'s TFACTOR), which RWMBR's doesn't, and the lit materials, light count and fog (#4602).
@@ -294,6 +306,41 @@ python3 port/linux/tools/xvfb-check.py build/linux/gta_sa <the game's folder> --
   --env ALSOFT_CONF=/tmp/alsoft.conf --env ALSOFT_DRIVERS=wave --env GTASA_PORT_PLAY=1
 ```
 
+### Input
+
+PC's input code runs as it is: the keys come from the window's messages, and the mouse and pads from DirectInput 8,
+which `platform/dinput_port.cpp` implements on the window layer (#4461). So the bindings, `gta_sa.set`, the mouse's
+sensitivity and inversion, the pad's axes and its default buttons, and the menu's "Redefine controls" are PC's.
+
+- **Keys:** SDL's key events go to `RsKeyboardEventHandler` as MainWndProc's `WM_KEYDOWN`/`WM_KEYUP` send them,
+  translated as `gtaTranslateKey` translates Windows' virtual keys (the shift keys through `gtaTranslateShiftKey`).
+  SDL's text input is off: the game reads keys, never `WM_CHAR`, and an input method mustn't take them.
+- **Mouse:** osw.cpp's `DInput_InitMouseDevice`, `DInput8_GetMouseState` and `DIReleaseMouse` are kept in
+  `osw_linux.cpp` as they are; `CPad::UpdateMouse` reads `DIMOUSESTATE2`'s movement, wheel (120 a notch) and five
+  buttons from SDL's relative motion. The cooperative level is PC's: leaving the menu for the game in a full-screen
+  mode makes the mouse exclusive (`CMenuManager`'s `DInput_InitMouseDevice(true)`), which the port turns into SDL's
+  relative mode while the device is acquired (no cursor, kept in the window, so the camera turns without end, on
+  Wayland through its pointer-constraints); opening the menu makes it non-exclusive again, and the cursor is free.
+  The system cursor is hidden over the window, as `WM_SETCURSOR` hides it (the menu draws its own). In a full-screen
+  window the menu's mouse position is mapped from the window to the mode's size, through the rectangle the renderer
+  scales the game to (`WM_MOUSEMOVE`'s position is the mode's on PC), and `SetCursorPos` back.
+- **Pads:** osw.cpp's `diPadInit`, `initPads`, `diPadEnum`, `diPadSetRanges` and `CapturePad` are kept as they are:
+  DirectInput's enumeration gives SDL's pads (two at most, as PC takes), with their ranges (-2000 to 2000), POV,
+  `DIPROP_VIDPID` and capabilities, `InitDefaultControlConfigJoyPad` binds the defaults, and `CapturePad` feeds
+  `m_NewJoyState` and the sticks each frame. A pad SDL knows as a **game controller** is given as the pad PC's defaults
+  and menus are written for, a PlayStation 2 pad on a USB adapter (`UpdateJoyInConfigMenus_ButtonDown` names its
+  buttons): button 1 the east face button (circle), 2 south (cross), 3 west (square), 4 north (triangle), 5 and 6 the
+  left and right triggers (L2, R2, held past 0.3), 7 and 8 the shoulders (L1, R1), 9 back (select), 10 and 11 the
+  stick clicks (L3, R3), 12 start, 13-16 the d-pad's up, right, down and left; the left stick is X and Y, the right
+  stick Z and Rz, the pair `CapturePad` takes for the right stick (an Xbox pad through Windows' own DirectInput has its
+  right stick on Rx and Ry, which PC's code ignores). Any other joystick is given as SDL has it: axes in order, its
+  buttons, its first hat as the POV. Pads are found once at start, as on PC (`diPadInit` in WinMain): one plugged in
+  later is seen at the next start.
+- **Testing without devices:** `$GTASA_PORT_TEST_PAD=<file or FIFO>` attaches an SDL virtual game controller (SDL's
+  button and axis order) and enumerates only virtual pads; lines read from the file each frame drive it:
+  `axis <n> <-32768..32767>`, `button <n> <0|1>`. Tests run the game in a `bwrap` sandbox with its own `/dev` (no
+  `/dev/input`, no hidraw) and no udev database, so a test never sees or opens a real device.
+
 ### Folders
 
 `platform/paths.cpp` (phase 6):
@@ -333,6 +380,11 @@ is full screen: the window covers the desktop (`SDL_WINDOW_FULLSCREEN_DESKTOP`, 
 to scale the game's back buffer to it, so a full-screen window's size changes don't resize the game's camera.
 `$GTASA_PORT_WINDOWED` keeps it a window of the mode's size instead (for development; PC has no windowed mode).
 Setting a mode (`RwEngineSetVideoMode`, the menu's `RwD3D9ChangeVideoMode`) goes to `PortWindowSetVideoMode`.
+The menu's change (`CSettings__SetCurrentVideoMode`) then resizes the camera to the mode's size (`rsCAMERASIZE`)
+before the post effects size their front buffer from it, as PC's `SetWindowPos` does through its synchronous
+`WM_SIZE`; SDL's resize event comes a loop later, and never while full screen. The game's `CameraSize` resizes a
+camera raster by writing its width and height alone, so RWMBR's camera lock takes the stride from the width, and its
+raster copy (the camera into the front buffer, `CPostEffects::Render`) is clipped to the destination (#4637).
 
 How a unit gets through:
 
@@ -347,9 +399,10 @@ How a unit gets through:
   (`DIJOYSTATE2`, `DSCAPS`, `WAVEFORMATEX`, `CRITICAL_SECTION`, `IStream`). They also declare one **Win32 subset**: the
   kernel calls generic units make (timers, the clock, plain files, threads, semaphores, critical sections, `lstr*`), and
   the three cursor calls. `platform/win32.cpp` implements the kernel ones on POSIX.
-- The one exception is DirectSound: `prerelease/dsound.h` declares the DirectSound 8 interfaces PC's audio device units
-  call, and `audio/dsound_openal.cpp` implements them on OpenAL, so those units compile as they are
-  ([Audio](#audio-portlinuxaudio)).
+- The exceptions are DirectSound and DirectInput: `prerelease/dsound.h` declares the DirectSound 8 interfaces PC's
+  audio device units call, and `audio/dsound_openal.cpp` implements them on OpenAL, so those units compile as they are
+  ([Audio](#audio-portlinuxaudio)); `prerelease/dinput.h` declares the DirectInput 8 subset osw.cpp's input code calls,
+  and `platform/dinput_port.cpp` implements it on SDL2 ([Input](#input)).
 - Any other Win32 or DirectX call stays undeclared on purpose. A unit that makes one is a platform unit.
 - Defines: `PLATFORM_LINUX` for the OS's code, and #4421's `GTA_PORT` for the portable, architecture-dependent forms
   (pointer-wide ids, the pools' slot checks), so an x86-64 build later needs no other switch.
@@ -391,8 +444,8 @@ Also outside the compiled C:
 
 ### The platform units, by area
 
-These are the 44 units left in `platform-units.cmake` (54 in the skeleton; phase 1 took out the ten in [What phase 1
-changed in src/](#what-phase-1-changed-in-src)).
+These are the 43 units left in `platform-units.cmake` (54 in the skeleton; phase 1 took out the ten in [What phase 1
+changed in src/](#what-phase-1-changed-in-src), phase 2 StencilShadows.cpp).
 
 | area | units | replaced by |
 |---|---|---|
@@ -400,7 +453,7 @@ changed in src/](#what-phase-1-changed-in-src)).
 | CD streaming (overlapped Win32 reads) | IOP/cdstream/eecdstream_osw.cpp | a pthread reader on the Win32 subset's files |
 | audio device (DirectSound, EAX) | AEAudioHardwarePC, AEAudioChannel, AEStaticChannel_PC, AEStreamingChannel, AESmoothFadeThread | Android's OpenAL layer (`OALManagement`) with PC's rates and mixing |
 | user tracks | AEWMADecoder, AudioFileQT, AEUserRadioTrackManager | portable decoders (Vorbis, and WAV; MP3 optional), XDG folder |
-| Direct3D 9 in the game | Pipes/MBR (4), RwStuff d3d9raster.c, d3d9texdic.c, TexturePool.cpp, Renderer/StencilShadows.cpp | PC's pipelines rewritten on Android's GL emulation, PC logic kept |
+| Direct3D 9 in the game | Pipes/MBR (4), RwStuff d3d9raster.c, d3d9texdic.c, TexturePool.cpp | PC's pipelines rewritten on Android's GL emulation, PC logic kept |
 | RenderWare's D3D9 driver | driver/d3d9 (14), plugin matfx/skin2/anisot D3D9 (8), world/pipe/p2/mbr/native.c | Android's RWMBR GL driver |
 | x86 asm | driver/common/cpuext.c, ssematml.c | intrinsics under `GTA_PORT` (#4472); cpuext.c's `_rwCPUGetOSName` is Win32's |
 
@@ -658,7 +711,7 @@ The compat layer, the stand-in headers, the Win32 subset, the CMake build, and t
 - EAX becomes EFX, or a documented loss.
 - User tracks get a Vorbis/WAV (optional MP3) decoder and an XDG music folder.
 
-### Phase 4: input (1 week, with phase 1)
+### Phase 4: input (done, #4461: see [Input](#input))
 
 - SDL2 keyboard and mouse into PC's `CPad` (osw.cpp's DirectInput mouse and keyboard reads).
 - SDL joysticks into `DIJOYSTATE2`-shaped state for `CControllerConfigManager`, so PC's bindings and menu work as they
