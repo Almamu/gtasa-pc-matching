@@ -5,6 +5,10 @@
 // The field of view the screen scales of CSprite::CalcScreenCoors and the occlusion's are for (they're scaled by
 // DEFAULT_FOV / CDraw::GetFOV()). Real name unknown: Android has the literal
 #define DEFAULT_FOV 70.0f  // real name unknown
+// CGame::Initialise's and Init_overlay's starting field of view and LOD distance, before the camera sets its own.
+// Real names unknown: Android has the literals
+#define INITIAL_FOV 120.0f  // real name unknown
+#define INITIAL_LOD_DISTANCE 500.0f  // real name unknown
 
 class CDraw
 {

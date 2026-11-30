@@ -97,6 +97,19 @@ class CWorldPeds { public: };
 #include "../win/protCheck.h"
 #include "../Renderer/StencilShadows.h"
 
+// Main.cpp's own values. Real names unknown: Android has the literals (PC's Idle and scope borders aren't Android's).
+// RenderScene's black borders around the sniper's and the rocket launcher's first-person scopes, in 640x448 units from
+// the screen's centre: the clear area's half width, the sniper's half height, and the rocket's top and bottom
+#define SCOPE_CLEAR_HALF_WIDTH 210.0f  // real name unknown
+#define SNIPER_SCOPE_CLEAR_HALF_HEIGHT 210.0f  // real name unknown
+#define ROCKET_SCOPE_CLEAR_TOP 180.0f  // real name unknown
+#define ROCKET_SCOPE_CLEAR_BOTTOM 170.0f  // real name unknown
+// DoFade: the fade in after a load's wait, and the fade rectangle's overlap past each screen edge
+#define LOAD_FADE_IN_TIME 3.0f  // real name unknown
+#define FADE_RECT_MARGIN 5  // real name unknown
+// Idle: the least time (ms) between two frames
+#define MIN_FRAME_TIME 14  // real name unknown
+
 // Android's order (Main.cpp:112-125); under the precompiled header cl writes them last defined first, which is where
 // the original has them (b72c28-b72c88)
 // real name unknown: nothing reads it, and Android has nothing there; named from its place ahead of SkipAllMPEGs (was
@@ -721,25 +734,25 @@ void Render2dStuff()
         if (weaponType == WEAPONTYPE_ROCKET)
         {
             CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth,
-                                      RsGlobal.screenHeight / 2 - SCREEN_SCALE_Y(180.0f)),
+                                      RsGlobal.screenHeight / 2 - SCREEN_SCALE_Y(ROCKET_SCOPE_CLEAR_TOP)),
                                 black);
-            CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + SCREEN_SCALE_Y(170.0f),
+            CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + SCREEN_SCALE_Y(ROCKET_SCOPE_CLEAR_BOTTOM),
                                       RsGlobal.screenWidth, RsGlobal.screenHeight),
                                 black);
         }
         else
         {
             CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth,
-                                      RsGlobal.screenHeight / 2 - SCREEN_SCALE_Y(210.0f)),
+                                      RsGlobal.screenHeight / 2 - SCREEN_SCALE_Y(SNIPER_SCOPE_CLEAR_HALF_HEIGHT)),
                                 black);
-            CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + SCREEN_SCALE_Y(210.0f),
+            CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + SCREEN_SCALE_Y(SNIPER_SCOPE_CLEAR_HALF_HEIGHT),
                                       RsGlobal.screenWidth, RsGlobal.screenHeight),
                                 black);
         }
-        CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth / 2 - SCREEN_SCALE_X(210.0f),
+        CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth / 2 - SCREEN_SCALE_X(SCOPE_CLEAR_HALF_WIDTH),
                                   RsGlobal.screenHeight),
                             black);
-        CSprite2d::DrawRect(CRect(RsGlobal.screenWidth / 2 + SCREEN_SCALE_X(210.0f), 0.0f,
+        CSprite2d::DrawRect(CRect(RsGlobal.screenWidth / 2 + SCREEN_SCALE_X(SCOPE_CLEAR_HALF_WIDTH), 0.0f,
                                   RsGlobal.screenWidth, RsGlobal.screenHeight),
                             black);
     }
@@ -810,14 +823,14 @@ void DoFade()
         if (CTimer::GetTimeInMilliseconds() - TimeStartedCountingForFade > TimeToStayFadedBeforeFadeOut)
         {
             StillToFadeOut = false;
-            TheCamera.Fade(3.0f, 1);
+            TheCamera.Fade(LOAD_FADE_IN_TIME, CCamera::FADE_IN);
             TheCamera.ProcessFade();
             TheCamera.ProcessMusicFade();
         }
         else
         {
             TheCamera.SetFadeColour(0, 0, 0);
-            TheCamera.Fade(0.0f, 0);
+            TheCamera.Fade(0.0f, CCamera::FADE_OUT);
             TheCamera.ProcessFade();
         }
     }
@@ -846,10 +859,10 @@ void DoFade()
             FadeColour.alpha = FadeVal32 < 0 ? 0 : FadeVal32;
         }
 
-        ScreenRect.left = -5.0f;
-        ScreenRect.right = RsGlobal.screenWidth + 5;
-        ScreenRect.top = -5.0f;
-        ScreenRect.bottom = RsGlobal.screenHeight + 5;
+        ScreenRect.left = -FADE_RECT_MARGIN;
+        ScreenRect.right = RsGlobal.screenWidth + FADE_RECT_MARGIN;
+        ScreenRect.top = -FADE_RECT_MARGIN;
+        ScreenRect.bottom = RsGlobal.screenHeight + FADE_RECT_MARGIN;
 
         CSprite2d::DrawRect(ScreenRect, FadeColour);
     }
@@ -898,7 +911,7 @@ void Idle(void *param)
     static uint32 lastTickTime;
     uint32 timeNow = CTimer::GetCurrentTimeInMilleseconds();
 
-    while (CTimer::GetCurrentTimeInMilleseconds() - lastTickTime < 14)
+    while (CTimer::GetCurrentTimeInMilleseconds() - lastTickTime < MIN_FRAME_TIME)
         ;
     lastTickTime = CTimer::GetCurrentTimeInMilleseconds();
 

@@ -20,6 +20,9 @@ public:
     CCamPathSplines() { m_arr_PathData = NULL; }
     ~CCamPathSplines() {}
 };
+// CCamera::m_arrPathArray's splines: the field of view, the roll (up), the camera's position and the point it looks at
+// (cutscenecamera.cpp's SPLINE_* enum). Real name unknown: Android has the literal
+#define NUM_CAM_PATH_SPLINES 4  // real name unknown
 
 enum CarZoomLevel
 {
@@ -666,7 +669,7 @@ public:
     RwCamera *m_pRwCamera;  // 0x954
     CEntity *pTargetEntity;  // 0x958
     CEntity *pAttachedEntity;  // 0x95c
-    CCamPathSplines m_arrPathArray[4];  // 0x960
+    CCamPathSplines m_arrPathArray[NUM_CAM_PATH_SPLINES];  // 0x960
     bool m_bMirrorActive;  // 0x970
     bool m_bResetOldMatrix;  // 0x971
     CMatrix m_cameraMatrix;  // 0x974

@@ -48,20 +48,38 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/driver/d3
 /* osintf.c's (baimage.c's RwImageGetPath is the SDK's rwcore.h's) */
 #include "../../src/os/win/osintf.h"
 
+/* A DXT block is 4x4 texels; its colours' 2-bit indices are a byte a row (DXTColBlock), DXT5's interpolated alphas
+   take 3 bits a texel and DXT3's explicit ones 4. A block is DXT1's 8-byte colour block, or for DXT2-DXT5 an 8-byte
+   alpha block and then a colour block: 16 bytes (the shifts are their log2) */
+#define DXTBLOCKWIDTH 4 /* real name unknown */
+#define DXTBLOCKHEIGHT 4 /* real name unknown */
+#define DXTBLOCKWIDTHSHIFT 2 /* real name unknown */
+#define DXTBLOCKHEIGHTSHIFT 2 /* real name unknown */
+#define DXT1BLOCKBYTES 8 /* real name unknown */
+#define DXT1BLOCKBYTESSHIFT 3 /* real name unknown */
+#define DXTALPHABLOCKBYTES 16 /* real name unknown */
+#define DXTALPHABLOCKBYTESSHIFT 4 /* real name unknown */
+#define DXTCOLINDEXBITS 2 /* real name unknown */
+#define DXTCOLINDEXMASK 0x3 /* real name unknown */
+#define DXTALPHAINDEXBITS 3 /* real name unknown */
+#define DXTALPHAINDEXMASK 0x7 /* real name unknown */
+#define DXTEXPLICITALPHABITS 4 /* real name unknown */
+#define DXTEXPLICITALPHAMASK 0x000f /* real name unknown */
+
 /* A DXT colour block: two 565 end colours and 2-bit indices, four to a row */
 typedef struct DXTColBlock DXTColBlock;
 struct DXTColBlock
 {
     RwUInt16 col0;
     RwUInt16 col1;
-    RwUInt8 row[4];
+    RwUInt8 row[DXTBLOCKHEIGHT];
 };
 
 /* DXT3's explicit alpha: a 4-bit alpha for each texel */
 typedef struct DXTAlphaBlockExplicit DXTAlphaBlockExplicit;
 struct DXTAlphaBlockExplicit
 {
-    RwUInt16 row[4];
+    RwUInt16 row[DXTBLOCKHEIGHT];
 };
 
 /* DXT5's interpolated alpha: two end alphas and 3-bit indices */
@@ -247,13 +265,13 @@ DecodeColorBlockDXT1(RwUInt32 *pImPos, const DXTColBlock *pColorBlock, RwInt32 w
     RwUInt32 bits;
     RwInt32 r, n;
 
-    for (r = 0; r < 4; r++, pImPos += width - 4)
+    for (r = 0; r < DXTBLOCKHEIGHT; r++, pImPos += width - DXTBLOCKWIDTH)
     {
         bits = pColorBlock->row[r];
 
-        for (n = 0; n < 4; n++)
+        for (n = 0; n < DXTBLOCKWIDTH; n++)
         {
-            switch (bits & 0x3)
+            switch (bits & DXTCOLINDEXMASK)
             {
                 case 0:
                     *pImPos++ = *col_0;
@@ -273,7 +291,7 @@ DecodeColorBlockDXT1(RwUInt32 *pImPos, const DXTColBlock *pColorBlock, RwInt32 w
                     break;
             }
 
-            bits >>= 2;
+            bits >>= DXTCOLINDEXBITS;
         }
     }
 
@@ -303,13 +321,13 @@ DecodeColorBlock(RwUInt32 *pImPos, const DXTColBlock *pColorBlock, RwInt32 width
     RwUInt32 bits;
     RwInt32 r, n;
 
-    for (r = 0; r < 4; r++, pImPos += width - 4)
+    for (r = 0; r < DXTBLOCKHEIGHT; r++, pImPos += width - DXTBLOCKWIDTH)
     {
         bits = pColorBlock->row[r];
 
-        for (n = 0; n < 4; n++)
+        for (n = 0; n < DXTBLOCKWIDTH; n++)
         {
-            switch (bits & 0x3)
+            switch (bits & DXTCOLINDEXMASK)
             {
                 case 0:
                     *pImPos++ = *col_0;
@@ -328,7 +346,7 @@ DecodeColorBlock(RwUInt32 *pImPos, const DXTColBlock *pColorBlock, RwInt32 width
                     break;
             }
 
-            bits >>= 2;
+            bits >>= DXTCOLINDEXBITS;
         }
     }
 }
@@ -342,22 +360,22 @@ DecodeAlphaExplicit(RwUInt32 *pImPos, const DXTAlphaBlockExplicit *pAlphaBlock, 
 
     col.r = col.g = col.b = 0;
 
-    for (row = 0; row < 4; row++, pImPos += width - 4)
+    for (row = 0; row < DXTBLOCKHEIGHT; row++, pImPos += width - DXTBLOCKWIDTH)
     {
         wrd = pAlphaBlock->row[row];
 
         /* a count down, which cl 13 doesn't unroll, as the original isn't */
-        pix = 4;
+        pix = DXTBLOCKWIDTH;
         while (pix--)
         {
             *pImPos &= alphazero;
 
-            col.a = (RwUInt8)(wrd & 0x000f);
-            col.a = (RwUInt8)(col.a | (col.a << 4));
+            col.a = (RwUInt8)(wrd & DXTEXPLICITALPHAMASK);
+            col.a = (RwUInt8)(col.a | (col.a << DXTEXPLICITALPHABITS));
 
             *pImPos |= *((RwUInt32 *)&col);
 
-            wrd >>= 4;
+            wrd >>= DXTEXPLICITALPHABITS;
             pImPos++;
         }
     }
@@ -384,26 +402,26 @@ _rwD3D9DecompressDXT1(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
     RwUInt16 wrd;
     RwBool hasAlpha;
 
-    xblocks = width / 4;
-    yblocks = height / 4;
+    xblocks = width / DXTBLOCKWIDTH;
+    yblocks = height / DXTBLOCKHEIGHT;
     hasAlpha = FALSE;
 
     for (j = 0; j < yblocks; j++)
     {
 #if !defined(GTA_PORT)
-        pBlock = (const DXTColBlock *)((RwUInt32)srcPixels + j * xblocks * 8);
+        pBlock = (const DXTColBlock *)((RwUInt32)srcPixels + j * xblocks * DXT1BLOCKBYTES);
 #else
         /* the ports' (#4421): the address in a pointer-sized integer */
-        pBlock = (const DXTColBlock *)((uintptr_t)srcPixels + j * xblocks * 8);
+        pBlock = (const DXTColBlock *)((uintptr_t)srcPixels + j * xblocks * DXT1BLOCKBYTES);
 #endif
 
         for (i = 0; i < xblocks; i++, pBlock++)
         {
 #if !defined(GTA_PORT)
-            pImPos = (RwUInt32 *)((RwUInt32)destPixels + i * 16 + (j * 4) * width * 4);
+            pImPos = (RwUInt32 *)((RwUInt32)destPixels + i * (DXTBLOCKWIDTH * 4) + (j * DXTBLOCKHEIGHT) * width * 4);
 #else
             /* the ports' (#4421): the address in a pointer-sized integer */
-            pImPos = (RwUInt32 *)((uintptr_t)destPixels + i * 16 + (j * 4) * width * 4);
+            pImPos = (RwUInt32 *)((uintptr_t)destPixels + i * (DXTBLOCKWIDTH * 4) + (j * DXTBLOCKHEIGHT) * width * 4);
 #endif
 
             if (GetColorBlockColorsDXT1(pBlock, &col_0, &col_1, &col_2, &col_3, &wrd))
@@ -436,8 +454,8 @@ _rwD3D9DecompressDXT3(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
     RwUInt16 wrd;
     RwUInt32 alphazero;
 
-    xblocks = width / 4;
-    yblocks = height / 4;
+    xblocks = width / DXTBLOCKWIDTH;
+    yblocks = height / DXTBLOCKHEIGHT;
 
     /* ANDed with a texel to clear its alpha */
     col_0.a = 0;
@@ -448,10 +466,10 @@ _rwD3D9DecompressDXT3(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
     {
         /* 16 bytes a block: the explicit alpha, then the colours */
 #if !defined(GTA_PORT)
-        pBlock = (const DXTColBlock *)((RwUInt32)srcPixels + j * xblocks * 16);
+        pBlock = (const DXTColBlock *)((RwUInt32)srcPixels + j * xblocks * DXTALPHABLOCKBYTES);
 #else
         /* the ports' (#4421): the address in a pointer-sized integer */
-        pBlock = (const DXTColBlock *)((uintptr_t)srcPixels + j * xblocks * 16);
+        pBlock = (const DXTColBlock *)((uintptr_t)srcPixels + j * xblocks * DXTALPHABLOCKBYTES);
 #endif
 
         for (i = 0; i < xblocks; i++, pBlock++)
@@ -462,10 +480,10 @@ _rwD3D9DecompressDXT3(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
             GetColorBlockColors(pBlock, &col_0, &col_1, &col_2, &col_3, &wrd);
 
 #if !defined(GTA_PORT)
-            pImPos = (RwUInt32 *)((RwUInt32)destPixels + i * 16 + (j * 4) * width * 4);
+            pImPos = (RwUInt32 *)((RwUInt32)destPixels + i * (DXTBLOCKWIDTH * 4) + (j * DXTBLOCKHEIGHT) * width * 4);
 #else
             /* the ports' (#4421): the address in a pointer-sized integer */
-            pImPos = (RwUInt32 *)((uintptr_t)destPixels + i * 16 + (j * 4) * width * 4);
+            pImPos = (RwUInt32 *)((uintptr_t)destPixels + i * (DXTBLOCKWIDTH * 4) + (j * DXTBLOCKHEIGHT) * width * 4);
 #endif
 
             DecodeColorBlock(pImPos, pBlock, width, (RwUInt32 *)&col_0, (RwUInt32 *)&col_1, (RwUInt32 *)&col_2,
@@ -493,8 +511,8 @@ _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
     RwUInt16 wrd;
     RwUInt32 alphazero;
 
-    xblocks = width / 4;
-    yblocks = height / 4;
+    xblocks = width / DXTBLOCKWIDTH;
+    yblocks = height / DXTBLOCKHEIGHT;
 
     /* ANDed with a texel to clear its alpha */
     col_0.a = 0;
@@ -505,10 +523,10 @@ _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
     {
         /* 16 bytes a block: the interpolated alpha, then the colours */
 #if !defined(GTA_PORT)
-        pBlock = (const DXTColBlock *)((RwUInt32)srcPixels + j * xblocks * 16);
+        pBlock = (const DXTColBlock *)((RwUInt32)srcPixels + j * xblocks * DXTALPHABLOCKBYTES);
 #else
         /* the ports' (#4421): the address in a pointer-sized integer */
-        pBlock = (const DXTColBlock *)((uintptr_t)srcPixels + j * xblocks * 16);
+        pBlock = (const DXTColBlock *)((uintptr_t)srcPixels + j * xblocks * DXTALPHABLOCKBYTES);
 #endif
 
         for (i = 0; i < xblocks; i++, pBlock++)
@@ -519,10 +537,10 @@ _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
             GetColorBlockColors(pBlock, &col_0, &col_1, &col_2, &col_3, &wrd);
 
 #if !defined(GTA_PORT)
-            pImPos = (RwUInt32 *)((RwUInt32)destPixels + i * 16 + (j * 4) * width * 4);
+            pImPos = (RwUInt32 *)((RwUInt32)destPixels + i * (DXTBLOCKWIDTH * 4) + (j * DXTBLOCKHEIGHT) * width * 4);
 #else
             /* the ports' (#4421): the address in a pointer-sized integer */
-            pImPos = (RwUInt32 *)((uintptr_t)destPixels + i * 16 + (j * 4) * width * 4);
+            pImPos = (RwUInt32 *)((uintptr_t)destPixels + i * (DXTBLOCKWIDTH * 4) + (j * DXTBLOCKHEIGHT) * width * 4);
 #endif
 
             DecodeColorBlock(pImPos, pBlock, width, (RwUInt32 *)&col_0, (RwUInt32 *)&col_1, (RwUInt32 *)&col_2,
@@ -539,9 +557,9 @@ _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, const
 void
 DecodeAlpha3BitLinear(RwUInt32 *pImPos, const DXTAlphaBlock3BitLinear *pAlphaBlock, RwInt32 width, RwUInt32 alphazero)
 {
-    RwUInt16 gAlphas[8];
-    RwUInt8 gBits[4][4];
-    RwUInt8 gACol[4][4];
+    RwUInt16 gAlphas[1 << DXTALPHAINDEXBITS];
+    RwUInt8 gBits[DXTBLOCKHEIGHT][DXTBLOCKWIDTH];
+    RwUInt8 gACol[DXTBLOCKHEIGHT][DXTBLOCKWIDTH];
     RwUInt32 bits;
     RwInt32 i, j;
 
@@ -571,51 +589,51 @@ DecodeAlpha3BitLinear(RwUInt32 *pImPos, const DXTAlphaBlock3BitLinear *pAlphaBlo
 
     /* The first 24 bits: rows 0 and 1 */
     bits = *((const RwUInt32 *)&pAlphaBlock->stuff[0]);
-    gBits[0][0] = (RwUInt8)(bits & 0x7);
-    bits >>= 3;
-    gBits[0][1] = (RwUInt8)(bits & 0x7);
-    bits >>= 3;
-    gBits[0][2] = (RwUInt8)(bits & 0x7);
-    bits >>= 3;
-    gBits[0][3] = (RwUInt8)(bits & 0x7);
-    bits >>= 3;
-    gBits[1][0] = (RwUInt8)(bits & 0x7);
-    bits >>= 3;
-    gBits[1][1] = (RwUInt8)(bits & 0x7);
-    bits >>= 3;
-    gBits[1][2] = (RwUInt8)(bits & 0x7);
-    bits >>= 3;
-    gBits[1][3] = (RwUInt8)(bits & 0x7);
+    gBits[0][0] = (RwUInt8)(bits & DXTALPHAINDEXMASK);
+    bits >>= DXTALPHAINDEXBITS;
+    gBits[0][1] = (RwUInt8)(bits & DXTALPHAINDEXMASK);
+    bits >>= DXTALPHAINDEXBITS;
+    gBits[0][2] = (RwUInt8)(bits & DXTALPHAINDEXMASK);
+    bits >>= DXTALPHAINDEXBITS;
+    gBits[0][3] = (RwUInt8)(bits & DXTALPHAINDEXMASK);
+    bits >>= DXTALPHAINDEXBITS;
+    gBits[1][0] = (RwUInt8)(bits & DXTALPHAINDEXMASK);
+    bits >>= DXTALPHAINDEXBITS;
+    gBits[1][1] = (RwUInt8)(bits & DXTALPHAINDEXMASK);
+    bits >>= DXTALPHAINDEXBITS;
+    gBits[1][2] = (RwUInt8)(bits & DXTALPHAINDEXMASK);
+    bits >>= DXTALPHAINDEXBITS;
+    gBits[1][3] = (RwUInt8)(bits & DXTALPHAINDEXMASK);
 
     /* The second 24 bits: rows 2 and 3 */
     bits = *((const RwUInt32 *)&pAlphaBlock->stuff[3]);
-    gBits[2][0] = (RwUInt8)(bits & 0x7);
-    bits >>= 3;
-    gBits[2][1] = (RwUInt8)(bits & 0x7);
-    bits >>= 3;
-    gBits[2][2] = (RwUInt8)(bits & 0x7);
-    bits >>= 3;
-    gBits[2][3] = (RwUInt8)(bits & 0x7);
-    bits >>= 3;
-    gBits[3][0] = (RwUInt8)(bits & 0x7);
-    bits >>= 3;
-    gBits[3][1] = (RwUInt8)(bits & 0x7);
-    bits >>= 3;
-    gBits[3][2] = (RwUInt8)(bits & 0x7);
-    bits >>= 3;
-    gBits[3][3] = (RwUInt8)(bits & 0x7);
+    gBits[2][0] = (RwUInt8)(bits & DXTALPHAINDEXMASK);
+    bits >>= DXTALPHAINDEXBITS;
+    gBits[2][1] = (RwUInt8)(bits & DXTALPHAINDEXMASK);
+    bits >>= DXTALPHAINDEXBITS;
+    gBits[2][2] = (RwUInt8)(bits & DXTALPHAINDEXMASK);
+    bits >>= DXTALPHAINDEXBITS;
+    gBits[2][3] = (RwUInt8)(bits & DXTALPHAINDEXMASK);
+    bits >>= DXTALPHAINDEXBITS;
+    gBits[3][0] = (RwUInt8)(bits & DXTALPHAINDEXMASK);
+    bits >>= DXTALPHAINDEXBITS;
+    gBits[3][1] = (RwUInt8)(bits & DXTALPHAINDEXMASK);
+    bits >>= DXTALPHAINDEXBITS;
+    gBits[3][2] = (RwUInt8)(bits & DXTALPHAINDEXMASK);
+    bits >>= DXTALPHAINDEXBITS;
+    gBits[3][3] = (RwUInt8)(bits & DXTALPHAINDEXMASK);
 
-    for (j = 0; j < 4; j++)
+    for (j = 0; j < DXTBLOCKHEIGHT; j++)
     {
         i = 0;
         do
         {
             gACol[j][i] = (RwUInt8)gAlphas[gBits[j][i]];
         }
-        while (++i < 4);
+        while (++i < DXTBLOCKWIDTH);
     }
 
-    for (j = 0; j < 4; j++, pImPos += width - 4)
+    for (j = 0; j < DXTBLOCKHEIGHT; j++, pImPos += width - DXTBLOCKWIDTH)
     {
         i = 0;
         do
@@ -623,7 +641,7 @@ DecodeAlpha3BitLinear(RwUInt32 *pImPos, const DXTAlphaBlock3BitLinear *pAlphaBlo
             *pImPos = (*pImPos & alphazero) | ((RwUInt32)gACol[j][i] << 24);
             pImPos++;
         }
-        while (++i < 4);
+        while (++i < DXTBLOCKWIDTH);
     }
 }
 
@@ -1328,10 +1346,11 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                     }
                     else
                     {
-                        RwUInt32 blockShift = (ext->d3dFormat == D3DFMT_DXT1) ? 3 : 4;
+                        RwUInt32 blockShift =
+                            (ext->d3dFormat == D3DFMT_DXT1) ? DXT1BLOCKBYTESSHIFT : DXTALPHABLOCKBYTESSHIFT;
 
-                        w >>= 2;
-                        h >>= 2;
+                        w >>= DXTBLOCKWIDTHSHIFT;
+                        h >>= DXTBLOCKHEIGHTSHIFT;
 
                         if (w == 0)
                         {
@@ -1366,7 +1385,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                         }
                         else
                         {
-                            size = (desc.Height / 4) * rasExt->lockedRect.Pitch;
+                            size = (desc.Height / DXTBLOCKHEIGHT) * rasExt->lockedRect.Pitch;
                         }
 
                         if (RwStreamRead(stream, pixels, size) != size)
@@ -1407,7 +1426,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
 
                     block = (const DXTColBlock *)RwRasterLock(raster, (RwUInt8)level, rwRASTERLOCKREAD);
 
-                    if (raster->width < 4)
+                    if (raster->width < DXTBLOCKWIDTH)
                     {
                         numBlocks = 1;
                         blockWidth = raster->width;
@@ -1415,19 +1434,19 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                     }
                     else
                     {
-                        numBlocks = raster->width / 4;
-                        blockWidth = 4;
+                        numBlocks = raster->width / DXTBLOCKWIDTH;
+                        blockWidth = DXTBLOCKWIDTH;
                     }
 
-                    if (raster->height < 4)
+                    if (raster->height < DXTBLOCKHEIGHT)
                     {
                         blockHeight = raster->height;
                         fullBlocks = FALSE;
                     }
                     else
                     {
-                        numBlocks *= raster->height / 4;
-                        blockHeight = 4;
+                        numBlocks *= raster->height / DXTBLOCKHEIGHT;
+                        blockHeight = DXTBLOCKHEIGHT;
                     }
 
                     if (fullBlocks)
@@ -1438,20 +1457,20 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                             {
                                 RwInt32 r, n;
 
-                                for (r = 0; r < 4; r++)
+                                for (r = 0; r < DXTBLOCKHEIGHT; r++)
                                 {
                                     RwUInt32 bits = block->row[r];
 
-                                    for (n = 0; n < 4; n++)
+                                    for (n = 0; n < DXTBLOCKWIDTH; n++)
                                     {
-                                        if ((bits & 0x3) == 0x3)
+                                        if ((bits & DXTCOLINDEXMASK) == 0x3)
                                         {
                                             RwRasterUnlock(raster);
                                             hasAlpha = TRUE;
                                             goto foundAlpha;
                                         }
 
-                                        bits >>= 2;
+                                        bits >>= DXTCOLINDEXBITS;
                                     }
                                 }
                             }
@@ -1475,14 +1494,14 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
 
                                     for (n = 0; n < blockWidth; n++)
                                     {
-                                        if ((bits & 0x3) == 0x3)
+                                        if ((bits & DXTCOLINDEXMASK) == 0x3)
                                         {
                                             RwRasterUnlock(raster);
                                             hasAlpha = TRUE;
                                             goto foundAlpha;
                                         }
 
-                                        bits >>= 2;
+                                        bits >>= DXTCOLINDEXBITS;
                                     }
                                 }
                             }
@@ -1560,21 +1579,21 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
 
                 if (ddsh.ddspf.dwFourCC == D3DFMT_DXT1)
                 {
-                    shift = 3;
+                    shift = DXT1BLOCKBYTESSHIFT;
                 }
                 else if (ddsh.ddspf.dwFourCC == D3DFMT_DXT2 || ddsh.ddspf.dwFourCC == D3DFMT_DXT3 ||
                          ddsh.ddspf.dwFourCC == D3DFMT_DXT4 || ddsh.ddspf.dwFourCC == D3DFMT_DXT5)
                 {
-                    shift = 4;
+                    shift = DXTALPHABLOCKBYTESSHIFT;
                 }
 
-                blocksWide = ddsh.dwWidth >> 2;
+                blocksWide = ddsh.dwWidth >> DXTBLOCKWIDTHSHIFT;
                 if (blocksWide == 0)
                 {
                     blocksWide = 1;
                 }
 
-                blocksHigh = ddsh.dwHeight >> 2;
+                blocksHigh = ddsh.dwHeight >> DXTBLOCKHEIGHTSHIFT;
                 if (blocksHigh == 0)
                 {
                     blocksHigh = 1;

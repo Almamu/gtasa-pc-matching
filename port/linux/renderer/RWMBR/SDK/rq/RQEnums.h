@@ -81,6 +81,9 @@ enum RQVertexAttributeType
     VAT_BoneWeight,
     VAT_BoneIndices,
     VAT_Color2,
+    // PC: the second texture coordinates, which PC's car pipeline's second env map reads (D3D9's TEXCOORDINDEX 1,
+    // gl2toes2/ImplPCPipes.cpp)
+    VAT_TexCoord1,
     VAT_MAX,
 };
 

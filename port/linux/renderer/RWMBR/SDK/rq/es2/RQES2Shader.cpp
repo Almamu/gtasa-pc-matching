@@ -107,6 +107,14 @@ void ES2Shader::InitializeAfterCompile()
     vBindings[SCV_RedGrade].Setup(fullProgram, "RedGrade");
     vBindings[SCV_GreenGrade].Setup(fullProgram, "GreenGrade");
     vBindings[SCV_BlueGrade].Setup(fullProgram, "BlueGrade");
+    // PC: PC's custom pipelines' (gl2toes2/ImplPCPipes.cpp)
+    vBindings[SCV_PCEnvU].Setup(fullProgram, "PCEnvU");
+    vBindings[SCV_PCEnvV].Setup(fullProgram, "PCEnvV");
+    vBindings[SCV_PCEnvW].Setup(fullProgram, "PCEnvW");
+    vBindings[SCV_PCEnvCombine].Setup(fullProgram, "PCEnvCombine");
+    vBindings[SCV_PCSpecDirection].Setup(fullProgram, "PCSpecDirection");
+    vBindings[SCV_PCSpecColor].Setup(fullProgram, "PCSpecColor");
+    vBindings[SCV_PCSpecLight].Setup(fullProgram, "PCSpecLight");
     bonesLocation = glGetUniformLocation(fullProgram, "Bones");
 }
 
@@ -181,6 +189,7 @@ bool ES2Shader::Build(const char *pCode, const char *vCode)
     glBindAttribLocation(fullProgram, VAT_BoneWeight, "BoneWeight");
     glBindAttribLocation(fullProgram, VAT_BoneIndices, "BoneIndices");
     glBindAttribLocation(fullProgram, VAT_Color2, "Color2");
+    glBindAttribLocation(fullProgram, VAT_TexCoord1, "TexCoord1");  // PC: (gl2toes2/ImplPCPipes.cpp)
     glLinkProgram(fullProgram);
 
     {

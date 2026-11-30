@@ -1026,7 +1026,7 @@ void CIdleCam::Reset(bool bResetControls)
 
     timeTargetEntityWasLastVisible = -1.0f;
     bForceAZoomOut = false;
-    curFOV = 70.0f;
+    curFOV = DEFAULT_FOV;
 
     targetLOSCounter = 0;
     bHasZoomedIn = false;
@@ -1537,7 +1537,7 @@ void CCam::Process_1stPerson(const CVector &ThisCamsTarget, float TargetOrientat
           DeltaAlpha = 0.0f, DeltaBeta = 0.0f;
     static float DontLookThroughWorldFixer = 0.0f;
 
-    FOV = 70.0f;
+    FOV = DEFAULT_FOV;
     TargetCoors = ThisCamsTarget;
 
     if (CamTargetEntity->GetRwObject() == NULL)
@@ -1768,7 +1768,7 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
         BetaStep = 0.015f;
         BetaMultiplier = 0.1f;
         if (Mode != MODE_SNIPER_RUNABOUT)
-            FOV = 70.0f;
+            FOV = DEFAULT_FOV;
         TheCamera.m_1rstPersonRunCloseToAWall = false;
         if (CamTargetEntity->GetRwObject() == NULL)
             return;
@@ -1965,8 +1965,8 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
 
                 TheCamera.SetMotionBlur(180, 255, 180, 120, 1);
 
-                if (FOV > 70.0f)
-                    FOV = 70.0f;
+                if (FOV > DEFAULT_FOV)
+                    FOV = DEFAULT_FOV;
                 if (FOV < 15.0f)
                     FOV = 15.0f;
             }
@@ -2001,7 +2001,7 @@ void CCam::Process_Editor(const CVector &ThisCamsTarget, float TargetOrientation
     ResetStatics = false;
 
     RwCameraSetNearClipPlane(Scene.camera, 0.3f);
-    FOV = 70.0f;
+    FOV = DEFAULT_FOV;
 
     XValues = CPad::GetPad(1)->GetLeftStickX();
     YValues = CPad::GetPad(1)->GetLeftStickY();
@@ -2118,7 +2118,7 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
     bool HackPlayerOnStoppingTrain = false;
     bool bUsingMouse = false;
 
-    FOV = 70.0f;
+    FOV = DEFAULT_FOV;
 
     if (!CamTargetEntity->GetIsTypePed())
         return;
@@ -2529,10 +2529,10 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
                     FOVSpeed = 0.0f;
             }
 
-            if (FOV > 70.0f)
-                FOV = 70.0f;
-            if (TargetFOV > 70.0f)
-                TargetFOV = 70.0f;
+            if (FOV > DEFAULT_FOV)
+                FOV = DEFAULT_FOV;
+            if (TargetFOV > DEFAULT_FOV)
+                TargetFOV = DEFAULT_FOV;
             else if (Mode == MODE_CAMERA)
             {
                 if (FOV < 3.0f)
@@ -2552,7 +2552,7 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
         }
         else
         {
-            FOV = 70.0f;
+            FOV = DEFAULT_FOV;
         }
 
         if (bAttachedToEntity && CTheScripts::fCameraHeadingStepWhenPlayerIsAttached > 0.0)
@@ -2915,7 +2915,7 @@ void CCam::Process_Rocket(const CVector &ThisCamsTarget, float TargetOrientation
 {
     if (CamTargetEntity->GetIsTypePed())
     {
-        FOV = 70.0f;
+        FOV = DEFAULT_FOV;
         // PC-only: cleared with the other statics and not read here
         // real name unknown: PC only, cleared with the other statics of CCam::Process_Rocket and never read (was unk_b6fff8)
         static float fUnusedRocket1;
@@ -3098,7 +3098,7 @@ bool CCam::Process_WheelCam(const CVector &ThisCamsTarget, float TargetOrientati
 {
     CVector TempRight, TempUp, ColBoxOffset;
     float Angle = 0.0f;
-    FOV = 70.0f;
+    FOV = DEFAULT_FOV;
     if (CamTargetEntity->GetIsTypePed())
     {
         Source = Multiply3x3(CamTargetEntity->GetMatrix(), CVector(-0.3f, -0.5f, 0.1f));
@@ -3245,7 +3245,7 @@ bool CCam::Process_WheelCam(const CVector &ThisCamsTarget, float TargetOrientati
 void CCam::Process_AttachedCam()
 {
     CVector TempLookAt, TempRight, TempUp;
-    FOV = 70.0f;
+    FOV = DEFAULT_FOV;
     float tiltAngle = DEGTORAD(TheCamera.m_fAttachedCamAngle);
 
     CVector debugSource, debugFront, debugUp;
@@ -3913,13 +3913,13 @@ void CCam::Process_Cam_TwoPlayer_InCarAndShooting()
                CTimer::GetTimeStep();
     }
 
-    if (FOV > 70.0f)
-        FOV = 70.0f + (FOV - 70.0f) * CMaths::Pow(CAR_FOV_FADE_MULT, CTimer::GetTimeStep());
+    if (FOV > DEFAULT_FOV)
+        FOV = DEFAULT_FOV + (FOV - DEFAULT_FOV) * CMaths::Pow(CAR_FOV_FADE_MULT, CTimer::GetTimeStep());
 
     if (FOV > 100.0f)
         FOV = 100.0f;
-    else if (FOV < 70.0f)
-        FOV = 70.0f;
+    else if (FOV < DEFAULT_FOV)
+        FOV = DEFAULT_FOV;
 
     float fStickX = p2ndPad->AimWeaponLeftRight(p2ndPed);
     float fStickY = -p2ndPad->AimWeaponUpDown(p2ndPed);
@@ -6973,7 +6973,7 @@ float GetNearestDistanceOfPedSphereToCameraNearClip(CPed *pPed)
 
     float planeD = DotProduct(pCam->Front, pCam->Source);
     float nearClip = RwCameraGetNearClipPlane(Scene.camera);
-    for (int32 i = 0; i < 12; i++)
+    for (int32 i = 0; i < NUM_PED_COL_SPHERES; i++)
     {
         CColSphere *pSphere = &pColData->m_pSphereArray[i];
         float pdtp = DotProduct(pSphere->m_vecCentre, pCam->Front) - planeD;
@@ -7097,13 +7097,13 @@ void CCamera::ImproveNearClip(CVehicle *pVehicle, CPed *pPed, CVector *pSource, 
             CCam *pCam = &TheCamera.Cams[ActiveCam];
 
             float planeD = DotProduct(pCam->Front, pCam->Source);
-            for (int32 i = 0; i < 12; i++)
+            for (int32 i = 0; i < NUM_PED_COL_SPHERES; i++)
             {
                 CColSphere *pSphere = &pColData->m_pSphereArray[i];
                 float pdtp = DotProduct(pSphere->m_vecCentre, pCam->Front) - planeD;
                 pdtp -= pSphere->m_fRadius;
 
-                if (pSphere->m_data.m_nPieceType == 9)
+                if (pSphere->m_data.m_nPieceType == PED_SPHERE_HEAD)
                 {
                     static float gAfroScaler = 1.0f;
                     pdtp -= pSphere->m_fRadius * gAfroScaler;
@@ -7896,7 +7896,7 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
     static float minTmLen = 0.2f;
     float degree = CLAMP(CMaths::Max(tmLen * tmMul, minTmLen), 0.0f, 1.0f);
 
-    float nearClip = newFOV / 70.0f;
+    float nearClip = newFOV / DEFAULT_FOV;
     Finalise_DW_CineyCams(&src, &dst, 0.0f, newFOV, 10.0f - nearClip * 9.7f, degree);
 
     return true;
@@ -8073,7 +8073,7 @@ bool CCam::Process_DW_BirdyCam(bool bCheckValid)
                       UNK_MACRO_51B850(goingFrom.z, goingTo.z, t));
     }
 
-    float newFOV = 70.0f;
+    float newFOV = DEFAULT_FOV;
 
     if (IsTimeToExitThisDWCineyCamMode(camId + MOVIECAM20, &src, &dst, t, false))
     {
@@ -8181,7 +8181,7 @@ bool CCam::Process_DW_PlaneSpotterCam(bool bCheckValid)
 
     src = planeSpotterLocation;
 
-    float newFOV = 70.0f;
+    float newFOV = DEFAULT_FOV;
 
     CVector d = src - dst;
     if (d.Magnitude2D() < 5.0f)
@@ -8243,7 +8243,7 @@ bool CCam::Process_DW_PlaneSpotterCam(bool bCheckValid)
         return false;
     }
 
-    float nearClip = newFOV / 70.0f;
+    float nearClip = newFOV / DEFAULT_FOV;
     Finalise_DW_CineyCams(&src, &dst, 0.0f, newFOV, 10.0f - nearClip * 9.7f, 1.0f);
     return true;
 }
@@ -8344,7 +8344,7 @@ bool CCam::Process_DW_PlaneCam1(bool bCheckValid)
     float waveHeight = WaveFunc(curTime, gDWCineyCamStartTime, gDWCineyCamEndTime, planeAirWaveFloatingNumWaves);
     src += targetUp * planeAirWaveFloating * waveHeight;
 
-    float newFOV = 70.0f;
+    float newFOV = DEFAULT_FOV;
 
     CColPoint colPoint;
     CEntity *pHitEntity;
@@ -8470,7 +8470,7 @@ bool CCam::Process_DW_PlaneCam2(bool bCheckValid)
     float waveHeight = WaveFunc(curTime, gDWCineyCamStartTime, gDWCineyCamEndTime, planeAirWaveFloatingNumWaves2);
     src += targetUp * planeAirWaveFloating2 * waveHeight;
 
-    float newFOV = 70.0f;
+    float newFOV = DEFAULT_FOV;
 
     CColPoint colPoint;
     CEntity *pHitEntity;
@@ -8570,7 +8570,7 @@ bool CCam::Process_DW_PlaneCam3(bool bCheckValid)
     src = dst + targetForward * fwd1;
     src += targetUp * up1;
 
-    float newFOV = 70.0f;
+    float newFOV = DEFAULT_FOV;
 
     CColPoint colPoint;
     CEntity *pHitEntity;
@@ -8682,7 +8682,7 @@ void CCam::Process_SpecialFixedForSyphon(const CVector &ThisCamsTarget, float Ta
     TempRight.Normalise();
     Front = CrossProduct(TempRight, Up);
     Front.Normalise();
-    FOV = 70.0f;
+    FOV = DEFAULT_FOV;
 
     if (CamTargetEntity && CamTargetEntity->GetIsTypePed() && ((CPed *)CamTargetEntity)->GetWeaponLockOnTarget())
     {
@@ -8776,7 +8776,7 @@ void CCam::Process_Fixed(const CVector &ThisCamsTarget, float TargetOrientation,
     TempRight.Normalise();
     Up = CrossProduct(TempRight, Front);
 
-    FOV = 70.0f;
+    FOV = DEFAULT_FOV;
     if (TheCamera.m_bUseSpecialFovTrain == true)
     {
         FOV = TheCamera.m_fFovForTrain;
@@ -10673,7 +10673,7 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
     else if (pPed->GetWeapon()->IsTypeMelee())
         nAimType = AIMWEAPON_MELEE;
 
-    float fDesiredFOV = 70.0f;
+    float fDesiredFOV = DEFAULT_FOV;
     if (pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_AK47 || pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_M4)
         fDesiredFOV = AIMWEAPON_RIFLE1_ZOOM;
     else if (pPed->GetWeapon()->GetWeaponType() == WEAPONTYPE_COUNTRYRIFLE)
@@ -10845,8 +10845,8 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
     pPed->UpdateRpHAnim();
 
     vecCamTargetPosZ.z = (pPed->GetPosition() + CVector(0.0f, 0.0f, 0.5f)).z + AIMWEAPON_SETTINGS[nAimType][4];
-    if (FOV < 70.0f)
-        vecCamTargetPosZ.z += CMaths::Min(1.0f, (70.0f - FOV) / (70.0f - AIMWEAPON_RIFLE1_ZOOM)) * 0.1f;
+    if (FOV < DEFAULT_FOV)
+        vecCamTargetPosZ.z += CMaths::Min(1.0f, (DEFAULT_FOV - FOV) / (DEFAULT_FOV - AIMWEAPON_RIFLE1_ZOOM)) * 0.1f;
 
     vecTargetCoords.z = vecCamTargetPosZ.z;
 
@@ -10858,8 +10858,8 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
     // row), but PC's shr/test needs a bool, and that form tests the dword
     if (!pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM) && pPed->GetPlayerData()->m_pClothes->HasVisibleNewHairCut(1))
         fSide = 0.3f;
-    else if (FOV < 70.0f)
-        fSide = CMaths::Min(1.0f, (70.0f - FOV) / (70.0f - AIMWEAPON_RIFLE2_ZOOM)) * 0.1f + 0.2f;
+    else if (FOV < DEFAULT_FOV)
+        fSide = CMaths::Min(1.0f, (DEFAULT_FOV - FOV) / (DEFAULT_FOV - AIMWEAPON_RIFLE2_ZOOM)) * 0.1f + 0.2f;
 
     static bool TEST_POSITION_AIM_CAM_USING_CAM = true;
     if (TEST_POSITION_AIM_CAM_USING_CAM)
@@ -11326,7 +11326,7 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
 
     if (!TheCamera.m_uiTransitionState)
     {
-        float fDesiredFOV = 70.0f;
+        float fDesiredFOV = DEFAULT_FOV;
         if (ResetStatics)
             FOV = fDesiredFOV;
         else
@@ -11935,7 +11935,7 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
 
     if (ResetStatics)
     {
-        FOV = 70.0f;
+        FOV = DEFAULT_FOV;
     }
     else
     {
@@ -11944,13 +11944,13 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
             FOV += (DotProduct(pVehicle->GetMoveSpeed(), pVehicle->GetMatrix().GetForward()) - CAR_FOV_START_SPEED) *
                    CTimer::GetTimeStep();
 
-        if (FOV > 70.0f)
-            FOV = 70.0f + (FOV - 70.0f) * CMaths::Pow(CAR_FOV_FADE_MULT, CTimer::GetTimeStep());
+        if (FOV > DEFAULT_FOV)
+            FOV = DEFAULT_FOV + (FOV - DEFAULT_FOV) * CMaths::Pow(CAR_FOV_FADE_MULT, CTimer::GetTimeStep());
 
         if (FOV > 100.0f)
             FOV = 100.0f;
-        else if (FOV < 70.0f)
-            FOV = 70.0f;
+        else if (FOV < DEFAULT_FOV)
+            FOV = DEFAULT_FOV;
     }
 
     if (ResetStatics || TheCamera.m_bCamDirectlyBehind || TheCamera.m_bCamDirectlyInFront)
@@ -12609,7 +12609,7 @@ void CCam::Process_Cam_TwoPlayer()
     Up = CrossProduct(Front, TempRight);
     Up.Normalise();
 
-    FOV = 70.0f;
+    FOV = DEFAULT_FOV;
 
     ResetStatics = false;
 }
@@ -14839,7 +14839,7 @@ void CCamera::Process()
     if (CCutsceneMgr::IsCutsceneRunning() && !CCutsceneMgr::UsesLodMultiplier())
         LODDistMultiplier = 1.0f;
     else
-        LODDistMultiplier = 70.0f / CDraw::GetFOV();
+        LODDistMultiplier = DEFAULT_FOV / CDraw::GetFOV();
     GenerationDistMultiplier = LODDistMultiplier;
     LODDistMultiplier *= CRenderer::GetLodDistanceScale();
 

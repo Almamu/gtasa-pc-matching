@@ -6,6 +6,9 @@
 
 // rwmbr_os.cpp: the GL context, the render queue and its thread (from _rwOpenGLOpen)
 bool PortRendererOpen();
+// from _rwOpenGLClose: the render queue's thread drains and stops, and the queue runs on the caller's thread from then
+// on, the GL context current there (the window layer deletes the context next)
+void PortRendererClose();
 // the game's back buffer: its video mode's size, scaled to the window at the swap
 void PortRendererSetBackBufferSize(int width, int height);
 // on the GL thread: binds the back buffer's framebuffer (made on the first call)

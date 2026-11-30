@@ -305,6 +305,10 @@ void EmuShader::Select(bool isNewSelection)
         shader->SetVectorConstant(SCV_EnvMapCoefficient, &val, 1);
     }
 
+    // PC: PC's custom pipelines' (ImplPCPipes.cpp)
+    if (programFlags & (SHADERFLAG_PCENVMAPS | SHADERFLAG_PCSPECULAR))
+        emu_PCApplyShaderConstants(shader, programFlags);
+
     if (programFlags & SHADERFLAG_ALPHAMODULATE)
     {
         float val = GetAlphaModulate();

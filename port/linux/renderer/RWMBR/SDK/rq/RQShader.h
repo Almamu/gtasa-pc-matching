@@ -35,6 +35,11 @@
 #define SHADERFLAG_REFLECTION 0x1000000  // the environment map from the reflection vector (emu_SetEnvMap's mode 1)
 #define SHADERFLAG_TEXMATRIX 0x2000000  // texture coordinates through the texture matrix
 #define SHADERFLAG_GAMMA 0x4000000  // brighten the output by half (emu_GammaSet)
+// PC: PC's custom pipelines' D3D9 texture stage 1 and their specular light (#4451, gl2toes2/ImplPCPipes.cpp)
+#define SHADERFLAG_PCENVMAP 0x8000000  // an env map at the camera-space normal through a texture transform
+#define SHADERFLAG_PCENVMAP2 0x10000000  // an env map at the second texture coordinates through a texture transform
+#define SHADERFLAG_PCSPECULAR 0x20000000  // a directional light's D3D9 specular, ambient and diffuse
+#define SHADERFLAG_PCENVMAPS (SHADERFLAG_PCENVMAP | SHADERFLAG_PCENVMAP2)
 
 enum RQShaderVectorConstantID
 {
@@ -62,6 +67,14 @@ enum RQShaderVectorConstantID
     SCV_GreenGrade,
     SCV_BlueGrade,
     SCV_WaterSpecs,
+    // PC: SHADERFLAG_PCENVMAP/PCENVMAP2's and SHADERFLAG_PCSPECULAR's (gl2toes2/ImplPCPipes.cpp)
+    SCV_PCEnvU,
+    SCV_PCEnvV,
+    SCV_PCEnvW,
+    SCV_PCEnvCombine,
+    SCV_PCSpecDirection,
+    SCV_PCSpecColor,
+    SCV_PCSpecLight,
     SCV_MAX,
 };
 
