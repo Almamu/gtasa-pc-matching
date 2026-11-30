@@ -4,10 +4,10 @@
 FurnitureManager_c g_furnitureMan;
 
 uint16 g_currSubGroupId;
-FurnitureSubGroup_c g_subGroupStore[128];
+FurnitureSubGroup_c g_subGroupStore[MAX_FURNITURE_SUBGROUPS];
 
 uint16 g_currFurnitureId;
-Furniture_c g_furnitureStore[256];
+Furniture_c g_furnitureStore[MAX_FURNITURE];
 
 Furniture_c *FurnitureSubGroup_c::GetFurniture(int16 refId, uint8 rating)
 {
@@ -121,7 +121,7 @@ void FurnitureGroup_c::Exit()
 bool8 FurnitureGroup_c::AddSubGroup(int32 subGroupId, int32 minW, int32 minD, int32 maxW, int32 maxD, bool8 onWindow,
                                     bool8 isTall, bool8 isStealable)
 {
-    if (g_currSubGroupId < 128)
+    if (g_currSubGroupId < MAX_FURNITURE_SUBGROUPS)
     {
         FurnitureSubGroup_c *pSubGroup = &g_subGroupStore[g_currSubGroupId++];
 

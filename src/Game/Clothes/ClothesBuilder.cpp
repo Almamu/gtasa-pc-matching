@@ -28,6 +28,8 @@
 // PC_Scratch
 #include "../win/osw.h"
 #include "../RwStuff/NodeNamePlugin.h"
+// MODEL_CLOTHES01, the first of the slots the player's clothes models are built in
+#include "../Core/ModelIds.h"
 
 typedef struct
 {
@@ -63,9 +65,9 @@ const char *clothesTextureNames[CLOTHES_MAX_MODELS] = {"torso",    "head",  "tor
 static COctTreeBase gOctTree;
 static CDirectory gPlayerImageDir;
 const CPedClothesDesc *CClothesBuilder::ms_pOldClothesState;
-static char directoryBuffer[17600];
+static char directoryBuffer[PLAYER_IMG_MAX_ENTRIES * sizeof(CDirectory::DirectoryInfo)];
 
-int16 gBoneIndices[CLOTHES_MAX_MODELS][64];
+int16 gBoneIndices[CLOTHES_MAX_MODELS][CLOTHES_MAX_BONES];
 
 bool CClothesBuilder::ms_ratiosHaveChanged = true;
 bool CClothesBuilder::ms_geometryHasChanged = true;
@@ -163,11 +165,11 @@ void CClothesBuilder::ConstructTextures(RwTexDictionary *pTargetTxd, uint32 *pTe
     pTexture = CopyTexture(pNormal);
     if (pTattoos)
     {
-        BlendTextures(pTexture, pFat, pRipped, normal, fatness, strength, 108, pTattoos);
+        BlendTextures(pTexture, pFat, pRipped, normal, fatness, strength, CLOTHES_BLEND_NUM_COLOURS, pTattoos);
         RwTextureDestroy(pTattoos);
     }
     else
-        BlendTextures(pTexture, pFat, pRipped, normal, fatness, strength, 108);
+        BlendTextures(pTexture, pFat, pRipped, normal, fatness, strength, CLOTHES_BLEND_NUM_COLOURS);
     CStreaming::RemoveModel(txd18 + RESOURCE_ID_TXD);
     PutOnClothes(pTexture, txd10, CKeyGen::GetUppercaseKey(legsTxdName), &legsTxdIndex);
     RwTextureSetName(pTexture, clothesTextureNames[CLOTHES_SHIRT]);
@@ -182,7 +184,7 @@ void CClothesBuilder::ConstructTextures(RwTexDictionary *pTargetTxd, uint32 *pTe
     pFat = RwTexDictionaryFindNamedTexture(pTxd, fatLegsTex);
     pRipped = RwTexDictionaryFindNamedTexture(pTxd, rippedLegsTex);
     pTexture = CopyTexture(pNormal);
-    BlendTextures(pTexture, pFat, pRipped, normal, fatness, strength, 108);
+    BlendTextures(pTexture, pFat, pRipped, normal, fatness, strength, CLOTHES_BLEND_NUM_COLOURS);
     CStreaming::RemoveModel(legsTxdIndex + RESOURCE_ID_TXD);
     if (pTextureKeys[CLOTHES_TEX_HEAD])
         PutOnClothes(pTexture, txd10, pTextureKeys[CLOTHES_TEX_HEAD], &faceTxdIndex);
@@ -206,7 +208,7 @@ void CClothesBuilder::ConstructTextures(RwTexDictionary *pTargetTxd, uint32 *pTe
         pTexture = CopyTexture(pNormal);
         if (pFat)
             BlendTextures(pTexture, pFat, (normal + strength) / (normal + fatness + strength),
-                          fatness / (normal + fatness + strength), 108);
+                          fatness / (normal + fatness + strength), CLOTHES_BLEND_NUM_COLOURS);
     }
     else
         pTexture = CopyTexture(GetFirstTexture(pTxd));
@@ -272,7 +274,7 @@ void WriteRaster(RwRaster *pRaster, const char *pFilename)
 
 void CClothesBuilder::LoadCdDirectory()
 {
-    gPlayerImageDir.Init(550, directoryBuffer);
+    gPlayerImageDir.Init(PLAYER_IMG_MAX_ENTRIES, directoryBuffer);
     gPlayerImageDir.ReadDirFile("MODELS\\PLAYER.IMG");
 }
 
@@ -401,15 +403,15 @@ RwTexture *RemoveTexturesCB(RwTexture *pTexture, void *data)
 void CClothesBuilder::PreprocessClothesDesc(CPedClothesDesc &clothesDesc, bool bCutscene)
 {
     int32 i, k, j;
-    uint32 ignoreList[8];
-    bool ignoreListState[8];
+    uint32 ignoreList[CLOTHES_IGNORE_LIST_SIZE];
+    bool ignoreListState[CLOTHES_IGNORE_LIST_SIZE];
     uint32 key;
     uint32 replace;
     uint32 tex;
     int32 comp;
 
-    for (i = 0; i < 8; i++)
-        ignoreList[i] = 0xffffffff;
+    for (i = 0; i < CLOTHES_IGNORE_LIST_SIZE; i++)
+        ignoreList[i] = CLOTHES_IGNORE_NONE;
 
     i = 0;
     while (i < CClothes::ms_numRuleTags)
@@ -420,9 +422,9 @@ void CClothesBuilder::PreprocessClothesDesc(CPedClothesDesc &clothesDesc, bool b
         switch (rule)
         {
         case IGNORE_ADD:
-            for (j = 0; j < 8; j++)
+            for (j = 0; j < CLOTHES_IGNORE_LIST_SIZE; j++)
             {
-                if (ignoreList[j] == 0xffffffff)
+                if (ignoreList[j] == CLOTHES_IGNORE_NONE)
                 {
                     ignoreList[j] = CClothes::ms_clothesRules[i++];
                     ignoreListState[j] = true;
@@ -433,11 +435,11 @@ void CClothesBuilder::PreprocessClothesDesc(CPedClothesDesc &clothesDesc, bool b
 
         case IGNORE_REMOVE:
             key = CClothes::ms_clothesRules[i++];
-            for (j = 0; j < 8; j++)
+            for (j = 0; j < CLOTHES_IGNORE_LIST_SIZE; j++)
             {
                 if (ignoreList[j] == key)
                 {
-                    ignoreList[j] = 0xffffffff;
+                    ignoreList[j] = CLOTHES_IGNORE_NONE;
                     ignoreListState[j] = true;
                     break;
                 }
@@ -445,9 +447,9 @@ void CClothesBuilder::PreprocessClothesDesc(CPedClothesDesc &clothesDesc, bool b
             break;
 
         case EXCLUSIVE_ADD:
-            for (j = 0; j < 8; j++)
+            for (j = 0; j < CLOTHES_IGNORE_LIST_SIZE; j++)
             {
-                if (ignoreList[j] == 0xffffffff)
+                if (ignoreList[j] == CLOTHES_IGNORE_NONE)
                 {
                     ignoreList[j] = CClothes::ms_clothesRules[i++];
                     ignoreListState[j] = false;
@@ -458,11 +460,11 @@ void CClothesBuilder::PreprocessClothesDesc(CPedClothesDesc &clothesDesc, bool b
 
         case EXCLUSIVE_REMOVE:
             key = CClothes::ms_clothesRules[i++];
-            for (j = 0; j < 8; j++)
+            for (j = 0; j < CLOTHES_IGNORE_LIST_SIZE; j++)
             {
                 if (ignoreList[j] == key)
                 {
-                    ignoreList[j] = 0xffffffff;
+                    ignoreList[j] = CLOTHES_IGNORE_NONE;
                     ignoreListState[j] = false;
                     break;
                 }
@@ -498,15 +500,15 @@ void CClothesBuilder::PreprocessClothesDesc(CPedClothesDesc &clothesDesc, bool b
             if (comp != -1)
                 compToChange = comp;
 
-            for (j = 0; j < 8; j++)
+            for (j = 0; j < CLOTHES_IGNORE_LIST_SIZE; j++)
             {
-                if (ignoreList[j] != 0xffffffff &&
+                if (ignoreList[j] != CLOTHES_IGNORE_NONE &&
                     (clothesDesc.GetModel(compToChange) == ignoreList[j]) == ignoreListState[j])
                 {
                     break;
                 }
             }
-            if (j != 8)
+            if (j != CLOTHES_IGNORE_LIST_SIZE)
                 continue;
 
             switch (rule)
@@ -696,7 +698,7 @@ RpClump *CClothesBuilder::CreateSkinnedClump(RpClump *pBones, RwTexDictionary *p
 void CClothesBuilder::ReleaseGeometry(int32 num)
 {
     while (num--)
-        CStreaming::SetModelIsDeletable(num + 384);
+        CStreaming::SetModelIsDeletable(num + MODEL_CLOTHES01);
 }
 
 RpAtomic *FindAtomicFromNameCB(RpAtomic *pAtomic, void *pData)
@@ -750,7 +752,7 @@ void CClothesBuilder::StoreBoneArray(RpClump *pClump, int32 num)
         uint32 boneId = pHier->pNodeInfo[i].nodeID;
         gBoneIndices[num][i] = boneId;
     }
-    if (i < 64)
+    if (i < CLOTHES_MAX_BONES)
         gBoneIndices[num][i] = -1;
 }
 
@@ -1041,17 +1043,17 @@ void CClothesBuilder::ConstructGeometryArray(RpGeometry **ppGeometry, uint32 *pM
     {
         if (pModelKeys[i])
         {
-            RequestGeometry(i + 384, pModelKeys[i]);
+            RequestGeometry(i + MODEL_CLOTHES01, pModelKeys[i]);
             CStreaming::LoadAllRequestedModels(true);
             if (i + 1 < CLOTHES_MAX_MODELS && pModelKeys[i + 1])
             {
-                RequestGeometry(i + 385, pModelKeys[i + 1]);
+                RequestGeometry(i + (MODEL_CLOTHES01 + 1), pModelKeys[i + 1]);
                 CStreaming::LoadRequestedModels();
             }
-            CClumpModelInfo *pModelInfo = (CClumpModelInfo *)CModelInfo::GetModelInfo(i + 384);
+            CClumpModelInfo *pModelInfo = (CClumpModelInfo *)CModelInfo::GetModelInfo(i + MODEL_CLOTHES01);
             ppGeometry[i] = BlendGeometry(pModelInfo->GetClump(), "normal", "fat", "ripped", normal, fatness, strength);
             StoreBoneArray(pModelInfo->GetClump(), i);
-            CStreaming::RemoveModel(i + 384);
+            CStreaming::RemoveModel(i + MODEL_CLOTHES01);
         }
         else
             ppGeometry[i] = NULL;
@@ -1066,7 +1068,7 @@ void CClothesBuilder::ConstructGeometryAndSkinArrays(RpHAnimHierarchy *pBoneHier
     int32 numVerts = 0;
     int32 numTris = 0;
     int32 i, j;
-    uint8 conversionTable[64];
+    uint8 conversionTable[CLOTHES_MAX_BONES];
 
     for (i = 0; i < numModels; i++)
     {
@@ -1162,7 +1164,7 @@ void CClothesBuilder::DestroySkinArrays(RwMatrixWeights *pWeights, uint32 *pBone
 
 void CClothesBuilder::BuildBoneIndexConversionTable(uint8 *pTable, RpHAnimHierarchy *pSkinHier, int32 index)
 {
-    for (int32 i = 0; i < 64; i++)
+    for (int32 i = 0; i < CLOTHES_MAX_BONES; i++)
     {
         uint32 boneId = gBoneIndices[index][i];
         if (boneId == -1)

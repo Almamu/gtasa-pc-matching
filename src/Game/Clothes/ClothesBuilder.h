@@ -10,6 +10,16 @@
 
 class CPedClothesDesc;
 
+// the player's clothes archive (MODELS\PLAYER.IMG): the directory entries LoadCdDirectory makes room for
+#define PLAYER_IMG_MAX_ENTRIES 550  // real name unknown
+// a clothes model's bones (gBoneIndices' rows, -1 after the last)
+#define CLOTHES_MAX_BONES 64  // real name unknown
+// the palette colours BlendTextures reduces the player's blended textures to
+#define CLOTHES_BLEND_NUM_COLOURS 108  // real name unknown
+// PreprocessClothesDesc's ignore list, and its empty entry
+#define CLOTHES_IGNORE_LIST_SIZE 8  // real name unknown
+#define CLOTHES_IGNORE_NONE 0xffffffff  // real name unknown
+
 class CClothesBuilder
 {
     static const CPedClothesDesc *ms_pOldClothesState;

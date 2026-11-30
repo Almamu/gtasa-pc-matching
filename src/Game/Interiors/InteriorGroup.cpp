@@ -30,7 +30,7 @@ void InteriorGroup_c::Init(CEntity *pEntity, int32 groupId)
         m_pInteriors[i] = NULL;
     }
 
-    for (int32 i = 0; i < 16; i++)
+    for (int32 i = 0; i < MAX_INTERIOR_GROUP_PEDS; i++)
     {
         m_pPeds[i] = NULL;
         m_pPedsToRemove[i] = NULL;
@@ -58,7 +58,7 @@ void InteriorGroup_c::Exit()
         }
     }
 
-    for (int32 i = 0; i < 16; i++)
+    for (int32 i = 0; i < MAX_INTERIOR_GROUP_PEDS; i++)
     {
         if (m_pPeds[i])
         {
@@ -265,7 +265,7 @@ CPed *InteriorGroup_c::GetPed(int32 id)
 
 void InteriorGroup_c::MarkPedForRemoval(CPed *pPed)
 {
-    for (int32 i = 0; i < 16; i++)
+    for (int32 i = 0; i < MAX_INTERIOR_GROUP_PEDS; i++)
     {
         if (m_pPedsToRemove[i] == NULL)
         {
@@ -288,11 +288,11 @@ CEntryExit *InteriorGroup_c::GetEntryExitPtr()
 void InteriorGroup_c::Setup()
 {
     if (ContainsInteriorType(IT_LOUNGE))
-        m_groupType = 0;
+        m_groupType = INTGROUP_HOUSE;
     else if (ContainsInteriorType(IT_SHOP) || ContainsInteriorType(IT_OFFLICENSE))
-        m_groupType = 1;
+        m_groupType = INTGROUP_SHOP;
     else if (ContainsInteriorType(IT_OFFICE))
-        m_groupType = 2;
+        m_groupType = INTGROUP_OFFICE;
     else
         m_groupType = -1;
 
@@ -852,7 +852,7 @@ void InteriorGroup_c::SetupShopPeds()
         int32 x, y;
         CVector pedPos(0.0f, 0.0f, 0.0f);
         Interior_c *pInterior = GetRandomInterior();
-        pInterior->GetRandomTile(3, &x, &y);
+        pInterior->GetRandomTile(TILE_ROUTE, &x, &y);
         pInterior->GetTileCentre(x, y, (RwV3d *)&pedPos);
         pedPos.z += 1.0f;
 
@@ -874,7 +874,7 @@ void InteriorGroup_c::SetupShopPeds()
 
 void InteriorGroup_c::RemovePed(CPed *pPed)
 {
-    for (int32 i = 0; i < 16; i++)
+    for (int32 i = 0; i < MAX_INTERIOR_GROUP_PEDS; i++)
     {
         if (m_pPeds[i] && m_pPeds[i] == pPed)
         {
@@ -891,7 +891,7 @@ void InteriorGroup_c::UpdatePeds()
     if (m_pEntryExit == NULL || !g_interiorMan.m_activePeds)
         return;
 
-    for (int32 i = 0; i < 16; i++)
+    for (int32 i = 0; i < MAX_INTERIOR_GROUP_PEDS; i++)
     {
         if (m_pPedsToRemove[i])
         {
@@ -921,17 +921,17 @@ void InteriorGroup_c::UpdateOfficePeds()
         CVector pedPos(0.0f, 0.0f, 0.0f);
         pedPos = m_pEntity->GetMatrix() * pedPos;
 
-        int32 numDeskInfos = GetNumInteriorInfos(6);
+        int32 numDeskInfos = GetNumInteriorInfos(INTINFO_DESK);
         int32 numPedsToCreate;
         if (CClock::GetIsTimeInRange(9, 18))
         {
             int32 randNum = CGeneral::GetRandomNumberInRange(numDeskInfos / 2, numDeskInfos);
-            numPedsToCreate = MIN(randNum, 16);
+            numPedsToCreate = MIN(randNum, MAX_INTERIOR_GROUP_PEDS);
         }
         else if (CClock::GetIsTimeInRange(18, 22) || CClock::GetIsTimeInRange(6, 9))
         {
             int32 randNum = CGeneral::GetRandomNumberInRange(0, numDeskInfos / 2);
-            numPedsToCreate = MIN(randNum, 16);
+            numPedsToCreate = MIN(randNum, MAX_INTERIOR_GROUP_PEDS);
         }
         else
         {
@@ -960,7 +960,7 @@ void InteriorGroup_c::UpdateOfficePeds()
     }
     else if (!m_isVisible && m_lastIsVisible)
     {
-        for (int32 i = 0; i < 16; i++)
+        for (int32 i = 0; i < MAX_INTERIOR_GROUP_PEDS; i++)
         {
             if (m_pPeds[i])
             {

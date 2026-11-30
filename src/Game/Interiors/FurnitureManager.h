@@ -68,6 +68,11 @@ class Furniture_c;
 #define MISC_MAGAZINES 5
 #define MISC_CLOTHES 6
 
+// the furniture entities FurnitureManager_c has room for, and the subgroup and furniture stores furnitur.dat fills
+#define MAX_FURNITURE_ENTITIES 512  // real name unknown
+#define MAX_FURNITURE_SUBGROUPS 128  // real name unknown
+#define MAX_FURNITURE 256  // real name unknown
+
 class FurnitureEntity_c : public ListItem_c
 {
 public:
@@ -122,7 +127,7 @@ class FurnitureManager_c
 {
 public:
     FurnitureGroup_c m_groups[MAX_NUM_INTERIOR_TYPES];
-    FurnitureEntity_c m_furnitureEntities[512];
+    FurnitureEntity_c m_furnitureEntities[MAX_FURNITURE_ENTITIES];
     List_c m_furnitureEntityPool;
     int32 Init();
     void Exit();
@@ -136,6 +141,6 @@ public:
 // defined in FurnitureManager.cpp
 extern FurnitureManager_c g_furnitureMan;
 extern uint16 g_currSubGroupId;
-extern FurnitureSubGroup_c g_subGroupStore[128];
+extern FurnitureSubGroup_c g_subGroupStore[MAX_FURNITURE_SUBGROUPS];
 extern uint16 g_currFurnitureId;
-extern Furniture_c g_furnitureStore[256];
+extern Furniture_c g_furnitureStore[MAX_FURNITURE];

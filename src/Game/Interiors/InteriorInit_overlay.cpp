@@ -34,7 +34,7 @@ bool8 InteriorManager_c::Init()
     m_numStealInfosIds = 0;
     m_numStealableObjects = 0;
 
-    for (int32 i = 0; i < 16; i++)
+    for (int32 i = 0; i < MAX_INTERIOR_PEDS; i++)
     {
         m_pedsAlive[i] = true;
     }
@@ -49,7 +49,7 @@ int32 FurnitureManager_c::Init()
     g_currSubGroupId = 0;
     g_currFurnitureId = 0;
 
-    for (int32 i = 0; i < 512; i++)
+    for (int32 i = 0; i < MAX_FURNITURE_ENTITIES; i++)
     {
         m_furnitureEntityPool.AddItem(&m_furnitureEntities[i]);
     }
@@ -388,7 +388,7 @@ bool8 FurnitureGroup_c::AddFurniture(int32 subGroupId, uint16 modelIndex, int16 
 bool8 FurnitureSubGroup_c::AddFurniture(uint16 modelIndex, int16 refId, uint8 minRating, uint8 maxRating,
                                         uint8 maxAngle)
 {
-    if (g_currFurnitureId < 256)
+    if (g_currFurnitureId < MAX_FURNITURE)
     {
         Furniture_c *pFurn = &g_furnitureStore[g_currFurnitureId++];
 

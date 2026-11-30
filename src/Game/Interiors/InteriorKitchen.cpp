@@ -8,7 +8,7 @@
 
 void Interior_c::FurnishKitchen()
 {
-    SetTilesStatus(m_box->m_door - 1, 0, 2, 1, 7, false);
+    SetTilesStatus(m_box->m_door - 1, 0, 2, 1, TILE_DOORWAY, false);
 
     // the DWARF gives bottom 0 (and left 1); where the original uses bottom is unconfirmed
     int32 bottom = 0;
@@ -19,14 +19,14 @@ void Interior_c::FurnishKitchen()
 
     for (int32 j = left; j <= right; j++)
     {
-        SetTilesStatus(j, top, 1, 1, 3, false);
-        SetTilesStatus(j, bottom, 1, 1, 3, false);
+        SetTilesStatus(j, top, 1, 1, TILE_ROUTE, false);
+        SetTilesStatus(j, bottom, 1, 1, TILE_ROUTE, false);
     }
 
     for (int32 j = bottom; j <= top; j++)
     {
-        SetTilesStatus(left, j, 1, 1, 3, false);
-        SetTilesStatus(right, j, 1, 1, 3, false);
+        SetTilesStatus(left, j, 1, 1, TILE_ROUTE, false);
+        SetTilesStatus(right, j, 1, 1, TILE_ROUTE, false);
     }
 
     AddGotoPt(left, bottom + 1, 0.0f, 0.0f);
@@ -98,10 +98,10 @@ void Interior_c::Kitchen_FurnishEdges()
     }
 
     if (leftMin > 0)
-        SetTilesStatus(left, bottom, 1, leftMin, 2, false);
+        SetTilesStatus(left, bottom, 1, leftMin, TILE_RESERVED, false);
 
     if (rightMin > 0)
-        SetTilesStatus(right, bottom, 1, rightMin, 2, false);
+        SetTilesStatus(right, bottom, 1, rightMin, TILE_RESERVED, false);
 
     pFurn = g_furnitureMan.GetFurniture(IT_KITCHEN, KITCHEN_UNIT_L, m_style, m_box->m_status);
     PlaceFurniture(pFurn, left, leftMin, 0.0f, 1, 1, &w, &d, false);
@@ -118,7 +118,7 @@ void Interior_c::Kitchen_FurnishEdges()
                              NULL, NULL, NULL))
     {
         startPos++;
-        AddInteriorInfo(5, startPos, m_box->m_depth - 1.5f, 2, NULL);
+        AddInteriorInfo(INTINFO_SINK, startPos, m_box->m_depth - 1.5f, 2, NULL);
     }
 
     PlaceFurnitureOnWall(IT_KITCHEN, KITCHEN_UNIT_OVENS, m_style, 0.0f, 1, -1, -1, 0, &wallId, &startPos, NULL, NULL,

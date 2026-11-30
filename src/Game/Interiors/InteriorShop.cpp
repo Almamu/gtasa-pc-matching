@@ -12,7 +12,7 @@ bool8 Interior_c::Shop_Place3PieceUnit(int32 type, int32 x, int32 y, int32 dir, 
     Furniture_c *pFurnM;
     Furniture_c *pFurnR;
 
-    if (dir == 2 || dir == 3)
+    if (dir == INTERIOR_DIR_POS_Y || dir == INTERIOR_DIR_NEG_X)
     {
         pFurnL = g_furnitureMan.GetFurniture(m_shopSubType, type + 1, -1, m_box->m_status);
         pFurnR = g_furnitureMan.GetFurniture(m_shopSubType, type, pFurnL->m_refId, m_box->m_status);
@@ -120,7 +120,7 @@ int32 Interior_c::Shop_PlaceCounter(bool8 onLeft)
     {
         int32 currX = m_box->m_door - 5;
         PlaceFurniture(pCheckout, currX, 1, 0.0f, 1, 0, &w, &d, false);
-        SetTilesStatus(currX - 1, 0, w + 1, 1, 2, false);
+        SetTilesStatus(currX - 1, 0, w + 1, 1, TILE_RESERVED, false);
         PlaceFurniture(pBasket, m_box->m_door + 1, 0, 0.0f, 1, dir, &w, &d, true);
         return currX + 2;
     }
@@ -128,7 +128,7 @@ int32 Interior_c::Shop_PlaceCounter(bool8 onLeft)
     {
         int32 currX = m_box->m_door + 2;
         PlaceFurniture(pCheckout, currX, 1, 0.0f, 1, 0, &w, &d, false);
-        SetTilesStatus(currX, 0, w + 1, 1, 2, false);
+        SetTilesStatus(currX, 0, w + 1, 1, TILE_RESERVED, false);
         PlaceFurniture(pBasket, m_box->m_door - 2, 0, 0.0f, 1, dir, &w, &d, true);
         return currX + 2;
     }
@@ -139,7 +139,7 @@ void Interior_c::Shop_PlaceFixedUnits()
     if (m_box->m_door == -1)
         return;
 
-    SetTilesStatus(m_box->m_door - 1, 0, 2, 1, 7, false);
+    SetTilesStatus(m_box->m_door - 1, 0, 2, 1, TILE_DOORWAY, false);
 
     int32 shopKeeperX;
     int32 spaceL = m_box->m_door - 2;
@@ -158,8 +158,8 @@ void Interior_c::Shop_PlaceFixedUnits()
         shopKeeperX = Shop_PlaceCounter(true);
     }
 
-    AddInteriorInfo(9, shopKeeperX, 2.0f, 0, NULL);
-    AddInteriorInfo(10, shopKeeperX, 0.0f, 2, NULL);
+    AddInteriorInfo(INTINFO_SHOP_COUNTER, shopKeeperX, 2.0f, 0, NULL);
+    AddInteriorInfo(INTINFO_SHOPKEEPER, shopKeeperX, 0.0f, 2, NULL);
 }
 
 int32 Interior_c::Shop_GetRandomUnitType()
@@ -253,9 +253,9 @@ void Interior_c::Shop_FurnishEdges()
             Shop_AddShelfInfo(j, top, 2);
         }
 
-        if (GetTileStatus(j, 1) == 0)
+        if (GetTileStatus(j, 1) == TILE_EMPTY)
         {
-            SetTilesStatus(j, 1, 1, 1, 2, false);
+            SetTilesStatus(j, 1, 1, 1, TILE_RESERVED, false);
         }
     }
 
@@ -278,23 +278,23 @@ void Interior_c::Shop_FurnishEdges()
 
     for (int32 j = 2; j <= right; j++)
     {
-        if (GetTileStatus(j, 2) == 0)
+        if (GetTileStatus(j, 2) == TILE_EMPTY)
         {
-            SetTilesStatus(j, 2, 1, 1, 2, false);
+            SetTilesStatus(j, 2, 1, 1, TILE_RESERVED, false);
         }
 
-        SetTilesStatus(j, top, 1, 1, 3, false);
+        SetTilesStatus(j, top, 1, 1, TILE_ROUTE, false);
     }
 
     top--;
 
     for (int32 j = 3; j <= top; j++)
     {
-        SetTilesStatus(2, j, 1, 1, 3, false);
-        SetTilesStatus(right, j, 1, 1, 3, false);
+        SetTilesStatus(2, j, 1, 1, TILE_ROUTE, false);
+        SetTilesStatus(right, j, 1, 1, TILE_ROUTE, false);
     }
 
-    SetTilesStatus(3, 3, right - 3, 1, 3, false);
+    SetTilesStatus(3, 3, right - 3, 1, TILE_ROUTE, false);
 }
 
 void Interior_c::Shop_FurnishAisles()
@@ -351,7 +351,7 @@ void Interior_c::Shop_FurnishAisles()
         }
         else if (i % aisleSize == 3)
         {
-            SetTilesStatus(left + i, bottom, 1, height, 3, false);
+            SetTilesStatus(left + i, bottom, 1, height, TILE_ROUTE, false);
             AddGotoPt(left + i, bottom - 1, -0.5f, -0.5f);
             AddGotoPt(left + i, top + 1, -0.5f, 0.5f);
         }
@@ -373,10 +373,10 @@ void Interior_c::FurnishShop(int32 subType)
         return;
     }
 
-    SetTilesStatus(0, 0, 1, 1, 2, false);
-    SetTilesStatus(0, m_box->m_depth - 1, 1, 1, 2, false);
-    SetTilesStatus(m_box->m_width - 1, 0, 1, 1, 2, false);
-    SetTilesStatus(m_box->m_width - 1, m_box->m_depth - 1, 1, 1, 2, false);
+    SetTilesStatus(0, 0, 1, 1, TILE_RESERVED, false);
+    SetTilesStatus(0, m_box->m_depth - 1, 1, 1, TILE_RESERVED, false);
+    SetTilesStatus(m_box->m_width - 1, 0, 1, 1, TILE_RESERVED, false);
+    SetTilesStatus(m_box->m_width - 1, m_box->m_depth - 1, 1, 1, TILE_RESERVED, false);
 
     Shop_PlaceFixedUnits();
     Shop_FurnishEdges();

@@ -25,7 +25,7 @@
 #define STAT_FAT 21
 #define STAT_MUSCLE 23
 
-uint32 CClothes::ms_clothesRules[600];
+uint32 CClothes::ms_clothesRules[MAX_CLOTHES_RULES];
 uint32 CClothes::ms_numRuleTags;
 int32 CClothes::ms_clothesImageId;
 // libGTASA DWARF: clothes.cpp:35, a file static there (was PlayerClothes, the label's name)
@@ -297,9 +297,9 @@ ePlayerClothesTextures CClothes::GetDependentTexture(int32 model)
 
 AssocGroupId CClothes::GetPlayerMotionGroupToLoad()
 {
-    if (CStats::GetStatValue(STAT_FAT) > 500.0f && CStats::GetStatValue(STAT_MUSCLE) < CStats::GetStatValue(STAT_FAT))
+    if (CStats::GetStatValue(STAT_FAT) > CLOTHES_MOTION_STAT_THRESHOLD && CStats::GetStatValue(STAT_MUSCLE) < CStats::GetStatValue(STAT_FAT))
         return ANIM_PLAYER_FAT_PED;
-    if (CStats::GetStatValue(STAT_MUSCLE) > 500.0f)
+    if (CStats::GetStatValue(STAT_MUSCLE) > CLOTHES_MOTION_STAT_THRESHOLD)
         return ANIM_PLAYER_MUSCLE_PED;
     return ANIM_PLAYER_PED;
 }

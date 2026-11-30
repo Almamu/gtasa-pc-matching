@@ -16,12 +16,22 @@ class CVector;
 class InteriorGroup_c;
 class Interior_c;
 
+// the interior manager's interiors and groups, the interiors that set up stealable objects and the stealable objects,
+// the peds' alive flags, an interior effect's 2d effects, and the effects InteriorManager_c::Update looks at
+#define MAX_INTERIORS 8  // real name unknown
+#define MAX_INTERIOR_GROUPS 8  // real name unknown
+#define MAX_STEAL_INFO_SETUP_IDS 64  // real name unknown
+#define MAX_STEALABLE_INFOS 32  // real name unknown
+#define MAX_INTERIOR_PEDS 16  // real name unknown
+#define MAX_INTERIOR_EFFECT_PARTS 8  // real name unknown
+#define MAX_VISIBLE_INTERIOR_EFFECTS 32  // real name unknown
+
 typedef struct
 {
     CEntity *pEntity;
     int32 numEffects;
-    C2dEffect *pEffects[8];
-    int32 effectIds[8];
+    C2dEffect *pEffects[MAX_INTERIOR_EFFECT_PARTS];
+    int32 effectIds[MAX_INTERIOR_EFFECT_PARTS];
     float distSq;
     bool8 culled;
 } InteriorEffectInfo_t;
@@ -41,16 +51,16 @@ class InteriorManager_c
     friend class InteriorGroup_c;
     friend class Interior_c;
 
-    Interior_c m_interiors[8];
+    Interior_c m_interiors[MAX_INTERIORS];
     List_c m_interiorPool;
-    InteriorGroup_c m_interiorGroups[8];
+    InteriorGroup_c m_interiorGroups[MAX_INTERIOR_GROUPS];
     List_c m_interiorGroupList;
     List_c m_interiorGroupPool;
     int32 m_numStealInfosIds;
-    int32 m_stealInfoSetupIds[64];
+    int32 m_stealInfoSetupIds[MAX_STEAL_INFO_SETUP_IDS];
     int32 m_numStealableObjects;
-    StealableInfo_t m_stealableInfos[32];
-    bool8 m_pedsAlive[16];
+    StealableInfo_t m_stealableInfos[MAX_STEALABLE_INFOS];
+    bool8 m_pedsAlive[MAX_INTERIOR_PEDS];
     CEntryExit *m_pEntryExit;
     CRect m_entryExitRect;
     bool8 m_freeze;

@@ -110,7 +110,7 @@ void InteriorManager_c::SetEntryExitPtr(CEntryExit *pEntryExit)
         m_numStealableObjects = 0;
         m_numStealInfosIds = 0;
 
-        for (int32 i = 0; i < 16; i++)
+        for (int32 i = 0; i < MAX_INTERIOR_PEDS; i++)
             m_pedsAlive[i] = true;
     }
 
@@ -445,14 +445,14 @@ bool InteriorManager_c::Update()
         return false;
 
     int32 numVisible2dEffects = 0;
-    InteriorEffectInfo_t visibleEffects[32];
+    InteriorEffectInfo_t visibleEffects[MAX_VISIBLE_INTERIOR_EFFECTS];
     bool bCreatedInterior = false;
     CPlayerPed *pPlayer = FindPlayerPed();
 
     if (pPlayer->GetAreaCode() != 0 && m_active && pPlayer->GetPedIntelligence()->GetTaskActive() &&
         pPlayer->GetPedIntelligence()->GetTaskActive()->GetTaskType() != CTaskTypes::TASK_SIMPLE_CAR_DRIVE)
     {
-        numVisible2dEffects = GetVisibleEffects(visibleEffects, 32);
+        numVisible2dEffects = GetVisibleEffects(visibleEffects, MAX_VISIBLE_INTERIOR_EFFECTS);
     }
 
     PruneVisibleEffects(visibleEffects, numVisible2dEffects, 8, 20.0f);

@@ -76,7 +76,7 @@ int32 Interior_c::Init(RwV3d *pos)
 
     if (!g_interiorMan.HasInteriorHadStealDataSetup(this))
     {
-        if (g_interiorMan.m_numStealInfosIds < 64)
+        if (g_interiorMan.m_numStealInfosIds < MAX_STEAL_INFO_SETUP_IDS)
         {
             g_interiorMan.m_stealInfoSetupIds[g_interiorMan.m_numStealInfosIds] = m_id;
             g_interiorMan.m_numStealInfosIds++;
@@ -123,10 +123,10 @@ bool8 Interior_c::GetBoundingBox(FurnitureEntity_c *pFurnitureEntity, CVector *p
         int32 tileX = pFurnitureEntity->m_tileX;
         int32 tileY = pFurnitureEntity->m_tileY;
 
-        int32 tileInfo[30][30];
-        for (int32 i = 0; i < 30; i++)
+        int32 tileInfo[MAX_INTERIOR_TILES][MAX_INTERIOR_TILES];
+        for (int32 i = 0; i < MAX_INTERIOR_TILES; i++)
         {
-            for (int32 j = 0; j < 30; j++)
+            for (int32 j = 0; j < MAX_INTERIOR_TILES; j++)
                 tileInfo[i][j] = 0;
         }
 
@@ -153,33 +153,35 @@ bool8 Interior_c::GetBoundingBox(FurnitureEntity_c *pFurnitureEntity, CVector *p
 // Equivalent: right but for its inlined GetTileStatus, which has [edi + edx + 0x68] where the original has the two registers swapped.
 void Interior_c::FindBoundingBox(int32 x, int32 y, int32 *minX, int32 *maxX, int32 *minY, int32 *maxY, int32 *tileInfo)
 {
-    if (x > 0 && GetTileStatus(x - 1, y) == 5 && tileInfo[(x - 1) * 30 + y] == 0)
+    if (x > 0 && GetTileStatus(x - 1, y) == TILE_FURNITURE && tileInfo[(x - 1) * MAX_INTERIOR_TILES + y] == 0)
     {
-        tileInfo[(x - 1) * 30 + y] = 1;
+        tileInfo[(x - 1) * MAX_INTERIOR_TILES + y] = 1;
         if (x - 1 < *minX)
             *minX = x - 1;
         FindBoundingBox(x - 1, y, minX, maxX, minY, maxY, tileInfo);
     }
 
-    if (y < 29 && GetTileStatus(x, y + 1) == 5 && tileInfo[x * 30 + y + 1] == 0)
+    if (y < MAX_INTERIOR_TILES - 1 && GetTileStatus(x, y + 1) == TILE_FURNITURE &&
+        tileInfo[x * MAX_INTERIOR_TILES + y + 1] == 0)
     {
-        tileInfo[x * 30 + y + 1] = 1;
+        tileInfo[x * MAX_INTERIOR_TILES + y + 1] = 1;
         if (y + 1 > *maxY)
             *maxY = y + 1;
         FindBoundingBox(x, y + 1, minX, maxX, minY, maxY, tileInfo);
     }
 
-    if (x < 29 && GetTileStatus(x + 1, y) == 5 && tileInfo[(x + 1) * 30 + y] == 0)
+    if (x < MAX_INTERIOR_TILES - 1 && GetTileStatus(x + 1, y) == TILE_FURNITURE &&
+        tileInfo[(x + 1) * MAX_INTERIOR_TILES + y] == 0)
     {
-        tileInfo[(x + 1) * 30 + y] = 1;
+        tileInfo[(x + 1) * MAX_INTERIOR_TILES + y] = 1;
         if (x + 1 > *maxX)
             *maxX = x + 1;
         FindBoundingBox(x + 1, y, minX, maxX, minY, maxY, tileInfo);
     }
 
-    if (y > 0 && GetTileStatus(x, y - 1) == 5 && tileInfo[x * 30 + y - 1] == 0)
+    if (y > 0 && GetTileStatus(x, y - 1) == TILE_FURNITURE && tileInfo[x * MAX_INTERIOR_TILES + y - 1] == 0)
     {
-        tileInfo[x * 30 + y - 1] = 1;
+        tileInfo[x * MAX_INTERIOR_TILES + y - 1] = 1;
         if (y - 1 < *minY)
             *minY = y - 1;
         FindBoundingBox(x, y - 1, minX, maxX, minY, maxY, tileInfo);
@@ -581,9 +583,9 @@ CEntity *Interior_c::PlaceFurniture(Furniture_c *pFurn, int32 x, int32 y, float 
                 if (heightInfo == 1)
                 {
                     if (pFurn->m_isTall)
-                        SetTilesStatus(x, y, objWidth, objDepth, 6, true);
+                        SetTilesStatus(x, y, objWidth, objDepth, TILE_TALL_FURNITURE, true);
                     else
-                        SetTilesStatus(x, y, objWidth, objDepth, 5, true);
+                        SetTilesStatus(x, y, objWidth, objDepth, TILE_FURNITURE, true);
                 }
 
                 *w = objWidth;
@@ -847,52 +849,53 @@ CEntity *Interior_c::PlaceObject(bool8 isStealable, Furniture_c *pFurn, float x,
 
 void Interior_c::ResetTiles()
 {
-    for (int32 i = 0; i < 30; i++)
+    for (int32 i = 0; i < MAX_INTERIOR_TILES; i++)
     {
-        for (int32 j = 0; j < 30; j++)
+        for (int32 j = 0; j < MAX_INTERIOR_TILES; j++)
         {
-            m_tiles[i][j] = 0;
+            m_tiles[i][j] = TILE_EMPTY;
         }
     }
 
     if (m_box->m_lDoorStart != -1)
     {
         if (m_box->m_lDoorEnd - m_box->m_lDoorStart > 0)
-            SetTilesStatus(0, m_box->m_lDoorStart, 1, m_box->m_lDoorEnd - m_box->m_lDoorStart, 8, false);
+            SetTilesStatus(0, m_box->m_lDoorStart, 1, m_box->m_lDoorEnd - m_box->m_lDoorStart, TILE_DOOR, false);
     }
 
     if (m_box->m_rDoorStart != -1)
     {
         if (m_box->m_rDoorEnd - m_box->m_rDoorStart > 0)
-            SetTilesStatus(m_box->m_width - 1, m_box->m_rDoorStart, 1, m_box->m_rDoorEnd - m_box->m_rDoorStart, 8,
-                           false);
+            SetTilesStatus(m_box->m_width - 1, m_box->m_rDoorStart, 1, m_box->m_rDoorEnd - m_box->m_rDoorStart,
+                           TILE_DOOR, false);
     }
 
     if (m_box->m_tDoorStart != -1)
     {
         if (m_box->m_tDoorEnd - m_box->m_tDoorStart > 0)
-            SetTilesStatus(m_box->m_tDoorStart, m_box->m_depth - 1, m_box->m_tDoorEnd - m_box->m_tDoorStart, 1, 8,
-                           false);
+            SetTilesStatus(m_box->m_tDoorStart, m_box->m_depth - 1, m_box->m_tDoorEnd - m_box->m_tDoorStart, 1,
+                           TILE_DOOR, false);
     }
 
     if (m_box->m_lWindowStart != -1)
     {
         if (m_box->m_lWindowEnd - m_box->m_lWindowStart > 0)
-            SetTilesStatus(0, m_box->m_lWindowStart, 1, m_box->m_lWindowEnd - m_box->m_lWindowStart, 9, false);
+            SetTilesStatus(0, m_box->m_lWindowStart, 1, m_box->m_lWindowEnd - m_box->m_lWindowStart,
+                           TILE_WINDOW, false);
     }
 
     if (m_box->m_rWindowStart != -1)
     {
         if (m_box->m_rWindowEnd - m_box->m_rWindowStart > 0)
-            SetTilesStatus(m_box->m_width - 1, m_box->m_rWindowStart, 1, m_box->m_rWindowEnd - m_box->m_rWindowStart, 9,
-                           false);
+            SetTilesStatus(m_box->m_width - 1, m_box->m_rWindowStart, 1, m_box->m_rWindowEnd - m_box->m_rWindowStart,
+                           TILE_WINDOW, false);
     }
 
     if (m_box->m_tWindowStart != -1)
     {
         if (m_box->m_tWindowEnd - m_box->m_tWindowStart > 0)
-            SetTilesStatus(m_box->m_tWindowStart, m_box->m_depth - 1, m_box->m_tWindowEnd - m_box->m_tWindowStart, 1, 9,
-                           false);
+            SetTilesStatus(m_box->m_tWindowStart, m_box->m_depth - 1, m_box->m_tWindowEnd - m_box->m_tWindowStart, 1,
+                           TILE_WINDOW, false);
     }
 
     for (int32 i = 0; i < 3; i++)
@@ -900,7 +903,7 @@ void Interior_c::ResetTiles()
         if (m_box->m_noGoLeft[i] != -1 && m_box->m_noGoBottom[i] != -1)
         {
             SetTilesStatus(m_box->m_noGoLeft[i], m_box->m_noGoBottom[i], m_box->m_noGoWidth[i], m_box->m_noGoDepth[i],
-                           11, false);
+                           TILE_NOGO, false);
         }
     }
 }
@@ -914,9 +917,9 @@ bool8 Interior_c::CheckTilesEmpty(int32 x, int32 y, int32 w, int32 d, bool8 canP
     {
         for (int32 j = 0; j < d; j++)
         {
-            if (m_tiles[x + i][y + j] != 0)
+            if (m_tiles[x + i][y + j] != TILE_EMPTY)
             {
-                if (!(canPlaceOnWindow && m_tiles[x + i][y + j] == 9))
+                if (!(canPlaceOnWindow && m_tiles[x + i][y + j] == TILE_WINDOW))
                     return false;
             }
         }
@@ -936,11 +939,12 @@ void Interior_c::SetTilesStatus(int32 x, int32 y, int32 w, int32 d, int32 status
         {
             if (m_tiles[x + i][y + j] == 9 && status == 5)
             {
-                m_tiles[x + i][y + j] = 10;
+                m_tiles[x + i][y + j] = TILE_FURNITURE_ON_WINDOW;
             }
             else if (force)
             {
-                if (m_tiles[x + i][y + j] != 5 && m_tiles[x + i][y + j] != 7 && m_tiles[x + i][y + j] != 8)
+                if (m_tiles[x + i][y + j] != TILE_FURNITURE && m_tiles[x + i][y + j] != TILE_DOORWAY &&
+                    m_tiles[x + i][y + j] != TILE_DOOR)
                     m_tiles[x + i][y + j] = status;
             }
             else if (m_tiles[x + i][y + j] == 3)
@@ -1009,7 +1013,7 @@ int32 Interior_c::GetNumEmptyTiles(int32 x, int32 y, int32 dir, int32 size)
         {
             for (int32 i = 0; i < size; i++)
             {
-                if (GetTileStatus(currX, y + i) != 0)
+                if (GetTileStatus(currX, y + i) != TILE_EMPTY)
                 {
                     fail = true;
                     break;
@@ -1031,7 +1035,7 @@ int32 Interior_c::GetNumEmptyTiles(int32 x, int32 y, int32 dir, int32 size)
         {
             for (int32 i = 0; i < size; i++)
             {
-                if (GetTileStatus(x + i, currY) != 0)
+                if (GetTileStatus(x + i, currY) != TILE_EMPTY)
                 {
                     fail = true;
                     break;
@@ -1058,14 +1062,14 @@ int32 Interior_c::FindFirstEmptyTile(int32 x, int32 y, int32 dir)
     if (dir == 3 || dir == 1)
     {
         int32 currX = x;
-        while (GetTileStatus(currX, y) != 0)
+        while (GetTileStatus(currX, y) != TILE_EMPTY)
             currX += increment;
         return currX;
     }
     else
     {
         int32 currY = y;
-        while (GetTileStatus(x, currY) != 0)
+        while (GetTileStatus(x, currY) != TILE_EMPTY)
             currY += increment;
         return currY;
     }
@@ -1124,7 +1128,7 @@ void Interior_c::AddGotoPt(int32 tileX, int32 tileY, float offsetX, float offset
 {
     if (m_numGotoPts < 16)
     {
-        if (GetTileStatus(tileX, tileY) == 3 || GetTileStatus(tileX, tileY) == 7)
+        if (GetTileStatus(tileX, tileY) == TILE_ROUTE || GetTileStatus(tileX, tileY) == TILE_DOORWAY)
         {
             RwV3d pos;
             GetTileCentre(tileX + offsetX, tileY + offsetY, &pos);
@@ -1134,7 +1138,7 @@ void Interior_c::AddGotoPt(int32 tileX, int32 tileY, float offsetX, float offset
             m_gotoPts[m_numGotoPts].tileX = tileX;
             m_gotoPts[m_numGotoPts].tileY = tileY;
 
-            SetTilesStatus(tileX, tileY, 1, 1, 4, false);
+            SetTilesStatus(tileX, tileY, 1, 1, TILE_GOTO_PT, false);
 
             m_numGotoPts++;
         }
@@ -1195,7 +1199,7 @@ void Interior_c::AddPickups()
 
         int32 tileStatus = GetTileStatus(tileX, tileY);
 
-        if (tileStatus == 0 || tileStatus == 3 || tileStatus == 4)
+        if (tileStatus == TILE_EMPTY || tileStatus == TILE_ROUTE || tileStatus == TILE_GOTO_PT)
         {
             CVector pos;
             GetTileCentre(tileX, tileY, &pos);

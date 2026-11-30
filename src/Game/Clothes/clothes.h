@@ -57,10 +57,16 @@ enum ePlayerClothesRules
     EXCLUSIVE_ADD,
 };
 
+// the rules clothes.dat can give (CClothes::ms_clothesRules' words)
+#define MAX_CLOTHES_RULES 600  // real name unknown
+
+// GetPlayerMotionGroupToLoad: the fat or muscle stat past which the player walks fat or muscular
+#define CLOTHES_MOTION_STAT_THRESHOLD 500.0f  // real name unknown
+
 class CPedClothesDesc
 {
-    uint32 modelsKeyArray[10];
-    uint32 texturesKeyArray[18];
+    uint32 modelsKeyArray[CLOTHES_MAX_MODELS];
+    uint32 texturesKeyArray[CLOTHES_MAX_TEXTURES];
     float m_fatStat;
     float m_strengthStat;
 public:
@@ -91,7 +97,7 @@ class CClothes
     // not in the DWARF (friends never are): CClothesBuilder reads the rules and the image id
     friend class CClothesBuilder;
 
-    static uint32 ms_clothesRules[600];
+    static uint32 ms_clothesRules[MAX_CLOTHES_RULES];
     static uint32 ms_numRuleTags;
     static int32 ms_clothesImageId;
 public:
