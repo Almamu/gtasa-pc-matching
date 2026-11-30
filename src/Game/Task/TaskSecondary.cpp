@@ -425,7 +425,7 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity *pEntity, const CVector *pV
     m_nAnimFlags = nFlags;
     m_pAnimBlock = CAnimManager::GetAnimationBlock(pAnimGroupName);
     m_pAnimHierarchy = CAnimManager::GetAnimation(pAnimName, m_pAnimBlock);
-    CAnimManager::AddAnimBlockRef(m_pAnimBlock - CAnimManager::ms_aAnimBlocks);
+    CAnimManager::AddAnimBlockRef((int32)(m_pAnimBlock - CAnimManager::ms_aAnimBlocks));
 }
 
 CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity *pEntity, const CVector *pVecOffset, uint8 nBone,
@@ -456,7 +456,7 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity *pEntity, const CVector *pV
     m_nAnimFlags = nFlags;
     m_pAnimBlock = pAnimBlock;
     m_pAnimHierarchy = pAnimHierarchy;
-    CAnimManager::AddAnimBlockRef(m_pAnimBlock - CAnimManager::ms_aAnimBlocks);
+    CAnimManager::AddAnimBlockRef((int32)(m_pAnimBlock - CAnimManager::ms_aAnimBlocks));
 }
 
 CTaskSimpleHoldEntity::~CTaskSimpleHoldEntity()
@@ -473,7 +473,7 @@ CTaskSimpleHoldEntity::~CTaskSimpleHoldEntity()
         m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
 
     if (m_pAnimBlock)
-        CAnimManager::RemoveAnimBlockRef(m_pAnimBlock - CAnimManager::ms_aAnimBlocks);
+        CAnimManager::RemoveAnimBlockRef((int32)(m_pAnimBlock - CAnimManager::ms_aAnimBlocks));
 }
 
 bool CTaskSimpleHoldEntity::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
@@ -671,7 +671,7 @@ void CTaskSimpleHoldEntity::StartAnim(CPed *pPed)
             CAnimBlock *pAnimBlock = CAnimManager::GetAnimBlendAssoc(m_nAnimGroup)->GetAnimBlock();
             if (pAnimBlock == NULL)
                 pAnimBlock = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(m_nAnimGroup));
-            int32 blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
+            int32 blockIndex = (int32)(pAnimBlock - CAnimManager::ms_aAnimBlocks);
             if (pAnimBlock->m_loaded)
             {
                 CAnimManager::AddAnimBlockRef(blockIndex);
@@ -924,7 +924,7 @@ CTaskComplexGoPickUpEntity::~CTaskComplexGoPickUpEntity()
     if (m_bAnimsReferenced)
     {
         CAnimBlock *pAnimBlock = CAnimManager::GetAnimBlendAssoc(m_nAnimGroup)->GetAnimBlock();
-        CAnimManager::RemoveAnimBlockRef(pAnimBlock - CAnimManager::ms_aAnimBlocks);
+        CAnimManager::RemoveAnimBlockRef((int32)(pAnimBlock - CAnimManager::ms_aAnimBlocks));
         m_bAnimsReferenced = false;
     }
 }
@@ -1040,7 +1040,7 @@ CTask *CTaskComplexGoPickUpEntity::ControlSubTask(CPed *pPed)
         CAnimBlock *pAnimBlock = CAnimManager::GetAnimBlendAssoc(m_nAnimGroup)->GetAnimBlock();
         if (pAnimBlock == NULL)
             pAnimBlock = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(m_nAnimGroup));
-        int32 blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
+        int32 blockIndex = (int32)(pAnimBlock - CAnimManager::ms_aAnimBlocks);
         if (pAnimBlock->m_loaded)
         {
             CAnimManager::AddAnimBlockRef(blockIndex);

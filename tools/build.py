@@ -270,6 +270,10 @@ MATHS_PCH_UNITS = [
     # precompiled.h's (2 to 2 under it, 1 under the empty header or none, with ReturnFloat after TimeCycle.h): 2 to 0,
     # CClock::GetGameClockSeconds and GetMinutesSinceMidnight after ReturnFloat (wpi, #3751)
     "src/Game/Core/TimeCycle.cpp",
+    # SHORT_PCH_UNITS' (precompiled.h's 6 to 2 under it, with Streaming.h and shopping.h after TaskCarAccessories.h):
+    # 1 to 0, CQuaternion(float, float, float, float) ahead of CMatrix::Translate in the late copies (46ade0, 46ae00),
+    # with no change to the unit (lc2, #4475)
+    "src/Game/Control/script10.cpp",
 ]
 # the units compiled with /FI and /Yu of TLATE_PCH_HEADER, a fourth precompiled header that holds precompiled.h's
 # headers with Timer.h after tag.h, made and used as EMPTY_PCH_HEADER is (user, 2026-11-29, #3751: standing approval for
@@ -311,12 +315,6 @@ SHORT_PCH_UNITS = [
     # TLATE_PCH_UNITS' (10 to 8 under it): 8 to 5, EnableStreaming, DisableAllEntryExits and GetShopLoaded, with
     # entryexits.h and shopping.h after TaskCarAccessories.h
     "src/Game/Control/script.cpp",
-    # precompiled.h's: 6 to 2, RequestScript, HasScriptLoaded, GetNumItemsInShop and GetItemInShop, with Streaming.h
-    # and shopping.h after TaskCarAccessories.h
-    "src/Game/Control/script10.cpp",
-    # TLATE_PCH_UNITS' (5 to 3 under it): 3 to 1, GetCutsceneOffset and GetNumTagged, with CutsceneMgr.h and tag.h
-    # after gangwars.h
-    "src/Game/Control/script12.cpp",
     # precompiled.h's: 1 to 0, SetProcessingCutscene, with CutsceneMgr.h ahead of credits.h
     "src/Game/Control/script6.cpp",
     # precompiled.h's: 1 to 0, SetUsesCollisionRecords, with CutsceneMgr.h next to Streaming.h, after Ped.h
@@ -347,6 +345,9 @@ MFIRST_PCH_UNITS = [
     # precompiled.h's: 1 to 0, CColStore::GetSize after CColModel::GetLevel, with no change to the unit (ColStore.h
     # parsed by the unit puts it there too but changes its .bss: CColStore's statics reorder)
     "src/Game/Collision/ColStore.cpp",
+    # SHORT_PCH_UNITS' (TLATE_PCH_UNITS' 5 to 3, then 3 to 1 with CutsceneMgr.h and tag.h after gangwars.h): 1 to 0,
+    # DotProduct(CVector2D) ahead of Camera.h's copies (474540), with no change to the unit (lc2, #4475)
+    "src/Game/Control/script12.cpp",
 ]
 # the units compiled with /FI and /Yu of VTIMER_PCH_HEADER, an eighth precompiled header that holds SHORT_PCH_HEADER's
 # headers without FileMgr.h, Renderer.h, specialfx.h and ColStore.h, with math.h, Draw.h, Maths.h and Vector.h after

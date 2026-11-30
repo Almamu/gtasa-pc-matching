@@ -443,7 +443,7 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
             {
                 if (matrixRemapIndices[n] < 0xff)
                 {
-                    indexRemap[n] = (RwUInt8)(matrixRemapIndices[n] * 3);
+                    indexRemap[n] = (RwUInt8)(matrixRemapIndices[n] * rpSKIND3D9CONSTANTSPERBONE);
                 }
             }
         }
@@ -455,7 +455,7 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
             {
                 for (n = 0; n < numNodes; n++)
                 {
-                    indexRemap[n] = (RwUInt8)(n * 3);
+                    indexRemap[n] = (RwUInt8)(n * rpSKIND3D9CONSTANTSPERBONE);
                 }
             }
             else
@@ -466,7 +466,7 @@ _rpD3D9SkinGeometryReinstance(RpAtomic *atomic, RxD3D9ResEntryHeader *resEntryHe
 
                 for (n = 0; n < numUsedBones; n++)
                 {
-                    indexRemap[usedBoneList[n]] = (RwUInt8)(n * 3);
+                    indexRemap[usedBoneList[n]] = (RwUInt8)(n * rpSKIND3D9CONSTANTSPERBONE);
                 }
             }
         }
@@ -777,7 +777,7 @@ _rpD3D9SkinAtomicCreateVertexBuffer(RpAtomic *atomic, RxD3D9ResEntryHeader *resE
             declaration[declarationIndex].Stream = (WORD)stream;
             declaration[declarationIndex].Offset = (WORD)vertexStream[stream].stride;
 
-            if (skin->vertexMaps.maxWeights >= 4)
+            if (skin->vertexMaps.maxWeights >= rpSKINMAXWEIGHTS)
             {
                 if (d3dCaps->DeclTypes & D3DDTCAPS_USHORT4N)
                 {

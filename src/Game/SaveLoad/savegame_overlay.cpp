@@ -1369,14 +1369,16 @@ void CTheScripts::Save()
             }
 #endif
 
-            StackPointer = pCurrActiveScript->PCPointer - ScriptSpace;
+            // offsets into ScriptSpace, which PC saves as 32 bits: the casts are to the difference's own type on PC
+            // (ptrdiff_t is int there), so a 64-bit port narrows it on purpose (#4468)
+            StackPointer = (Int32)(pCurrActiveScript->PCPointer - ScriptSpace);
             CGenericGameStorage::SaveDataToWorkBuffer(&StackPointer, sizeof(StackPointer));
             for (loop = 0; loop < 8; loop++)
             {
                 if (pCurrActiveScript->PCStack[loop] == NULL)
                     StackPointer = 0;
                 else
-                    StackPointer = pCurrActiveScript->PCStack[loop] - ScriptSpace;
+                    StackPointer = (Int32)(pCurrActiveScript->PCStack[loop] - ScriptSpace);
                 CGenericGameStorage::SaveDataToWorkBuffer(&StackPointer, sizeof(StackPointer));
             }
         }
@@ -1765,9 +1767,9 @@ bool CRadar::Save()
             {
                 pEntryExit = ms_RadarTrace[loop].pEntryExit;
                 ms_RadarTrace[loop].pEntryExit =
-                    (CEntryExit *)(CEntryExitManager::GetEntryExitPool().GetJustIndex_NoFreeAssert(
-                                       ms_RadarTrace[loop].pEntryExit) +
-                                   1);
+                    (CEntryExit *)(s_native)(CEntryExitManager::GetEntryExitPool().GetJustIndex_NoFreeAssert(
+                                                 ms_RadarTrace[loop].pEntryExit) +
+                                             1);
             }
         }
         // PC drops tracking from every blip but coordinates and contacts, where Android does it only outside missions
@@ -2331,4 +2333,26 @@ bool C3dMarkers::SaveUser3dMarkers()
 // the ports write these whole in PC's 32-bit layout (#4421): CPed::Save's 0x18c, CVehicle::Save's sizeof on cl 13
 static_assert(sizeof(CPedSaveStructure) == 0x18c, "CPedSaveStructure is 0x18c bytes in PC's saves");
 static_assert(sizeof(CVehicleSaveStructure) == 0x68, "CVehicleSaveStructure is 0x68 bytes in PC's saves");
+// and the rest of what this file writes whole, at the sizes cl 13 gives them on PC (#4468). None holds a pointer, a
+// size_t or a long, so their layouts are the same on 64-bit Windows, 32-bit Linux and 64-bit Linux; these make a later
+// change that would break that fail to compile in a port instead of writing saves PC can't read
+static_assert(sizeof(CDamageManager) == 0x18, "CAutomobile's damage is 0x18 bytes in PC's saves");
+static_assert(sizeof(CObjectSaveStructure) == 0x30, "CObjectSaveStructure is 0x30 bytes in PC's saves");
+static_assert(sizeof(CPlayerPedDataSaveStructure) == 0x84, "CPlayerPedDataSaveStructure is 0x84 bytes in PC's saves");
+static_assert(sizeof(CPlayerInfoSaveStructure) == 0x28, "CPlayerInfoSaveStructure is 0x28 bytes in PC's saves");
+static_assert(sizeof(CZone) == 0x20, "CZone is 0x20 bytes in PC's saves");
+static_assert(sizeof(CZoneInfo) == 0x11, "CZoneInfo is 0x11 bytes in PC's saves");
+static_assert(sizeof(CStoredCar) == 0x40, "CStoredCar is 0x40 bytes in PC's saves");
+static_assert(sizeof(CSaveGarage) == 0x50, "CSaveGarage is 0x50 bytes in PC's saves");
+static_assert(sizeof(script_brain_struct) == 0x14, "script_brain_struct is 0x14 bytes in PC's saves");
+static_assert(sizeof(connect_lods_objects) == 8, "connect_lods_objects is 8 bytes in PC's saves");
+static_assert(sizeof(anim_group_attached_to_char) == 0x14, "anim_group_attached_to_char is 0x14 bytes in PC's saves");
+static_assert(sizeof(CNodesSwitchedOnOrOff) == 0x1c, "CNodesSwitchedOnOrOff is 0x1c bytes in PC's saves");
+static_assert(sizeof(CGangWarsSaveStructure) == 0x58, "CGangWarsSaveStructure is 0x58 bytes in PC's saves");
+static_assert(sizeof(CGangInfo) == 0x10, "CGangInfo is 0x10 bytes in PC's saves");
+static_assert(sizeof(CCarGenerator) == 0x20, "CCarGenerator is 0x20 bytes in PC's saves");
+static_assert(sizeof(TSpecialPlate) == 0x10, "TSpecialPlate is 0x10 bytes in PC's saves");
+static_assert(sizeof(CSetPiece) == 0x20, "CSetPiece is 0x20 bytes in PC's saves");
+static_assert(sizeof(CStuntJump) == 0x44, "CStuntJump is 0x44 bytes in PC's saves");
+static_assert(sizeof(C3dMarkers::user3dMarkers) == 0x1c, "user3dMarkers is 0x1c bytes in PC's saves");
 #endif

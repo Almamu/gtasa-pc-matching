@@ -169,7 +169,7 @@ bool CAEWMADecoder::Initialise()
                                 pHeaderInfo->GetAttributeIndices(0, L"Duration", NULL, pIndices, &wCount);
                                 pHeaderInfo->GetAttributeByIndexEx(0, pIndices[0], NULL, &wCount, &type, NULL,
                                                                    (BYTE *)&cnsDuration, &cbDuration);
-                                m_nLengthMs = cnsDuration / 10000;
+                                m_nLengthMs = (long)(cnsDuration / 10000);
                                 operator delete(pIndices);
                                 pHeaderInfo->Release();
                                 m_bInitialised = true;

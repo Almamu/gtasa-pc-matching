@@ -222,7 +222,7 @@ RwUInt32 RwStreamRead(RwStream *stream, void *buffer, RwUInt32 length)
     case rwSTREAMFILENAME:
     {
         void *fp = stream->Type.file.fpFile;
-        RwUInt32 nBytesRead = RwFread(buffer, 1, length, fp);
+        RwUInt32 nBytesRead = (RwUInt32)RwFread(buffer, 1, length, fp);
 
         if (nBytesRead != length)
         {
@@ -270,7 +270,7 @@ RwStream *RwStreamWrite(RwStream *stream, const void *buffer, RwUInt32 length)
     case rwSTREAMFILENAME:
     {
         void *fp = stream->Type.file.fpFile;
-        RwUInt32 nBytesWritten = RwFwrite(buffer, 1, length, fp);
+        RwUInt32 nBytesWritten = (RwUInt32)RwFwrite(buffer, 1, length, fp);
 
         if (nBytesWritten != length)
         {

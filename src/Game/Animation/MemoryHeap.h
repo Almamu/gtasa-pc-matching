@@ -73,7 +73,7 @@ public:
     void IntegrityCheck() const;
     void ParseHeap() const;
     int32 GetSizeOfHoles() const;
-    int32 GetLargestFreeBlock() const { return m_endFreeBlock.m_pPrevFreeBlock->hb.blockSize; }
+    int32 GetLargestFreeBlock() const { return (int32)m_endFreeBlock.m_pPrevFreeBlock->hb.blockSize; }
 
 private:
     HeapFreeBlockDesc *AppendFreeBlocks(HeapFreeBlockDesc *pBlock);

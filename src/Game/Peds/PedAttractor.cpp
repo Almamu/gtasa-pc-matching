@@ -69,19 +69,19 @@ CPedAttractor::CPedAttractor(C2dEffect *pEffect, CEntity *pEntity, const int iMo
 // RegisterPed and the broadcasts have their bodies
 int CPedAttractor::ComputeFreeSlot() const
 {
-    return m_arrivedPeds.size();
+    return (int)m_arrivedPeds.size();
 }
 
 int CPedAttractor::GetNoOfRegisteredPeds() const
 {
-    return m_arrivedPeds.size() + m_attractPeds.size();
+    return (int)(m_arrivedPeds.size() + m_attractPeds.size());
 }
 
 CTask *CPedAttractor::GetTaskForPed(CPed *pPed) const
 {
     CTask *pReturnTask = NULL;
     int i;
-    const int N = m_pedTaskPairs.size();
+    const int N = (int)m_pedTaskPairs.size();
     for (i = 0; i < N; i++)
     {
         const CPedTaskPair &pedTaskPair = m_pedTaskPairs[i];
@@ -109,7 +109,7 @@ CTask *CPedAttractor::GetTaskForPed(CPed *pPed) const
 void CPedAttractor::SetTaskForPed(CPed *pPed, CTask *pTask)
 {
     int i;
-    const int N = m_pedTaskPairs.size();
+    const int N = (int)m_pedTaskPairs.size();
     for (i = 0; i < N; i++)
     {
         CPedTaskPair &pedTaskPair = m_pedTaskPairs[i];
@@ -145,7 +145,7 @@ bool CPedAttractor::IsRegisteredWithPed(const CPed *pPed) const
 {
     {
         int i;
-        const int N = m_attractPeds.size();
+        const int N = (int)m_attractPeds.size();
         for (i = 0; i < N; i++)
         {
             // pPed first, where Android has it second: the original compares cmp edi, [esi]
@@ -155,7 +155,7 @@ bool CPedAttractor::IsRegisteredWithPed(const CPed *pPed) const
     }
     {
         int i;
-        const int N = m_arrivedPeds.size();
+        const int N = (int)m_arrivedPeds.size();
         for (i = 0; i < N; i++)
         {
             if (pPed == m_arrivedPeds[i])
@@ -312,7 +312,7 @@ int CPedAttractor::GetQueueSlot(const CPed *pPed) const
 {
     int iSlot = -1;
     int i;
-    const int N = m_arrivedPeds.size();
+    const int N = (int)m_arrivedPeds.size();
     for (i = 0; i < N; i++)
     {
         const CPed *p = m_arrivedPeds[i];
@@ -343,7 +343,7 @@ bool CPedAttractor::BroadcastDeparture(CPed *pLeavingPed)
 {
     int iFreeSlot = -1;
     int i;
-    const int N = m_arrivedPeds.size();
+    const int N = (int)m_arrivedPeds.size();
     for (i = 0; i < N; i++)
     {
         CPed *pArrivedPed = m_arrivedPeds[i];
@@ -387,7 +387,7 @@ bool CPedAttractor::BroadcastDeparture(CPed *pLeavingPed)
 
     {
         int i;
-        const int N = m_attractPeds.size();
+        const int N = (int)m_attractPeds.size();
         for (i = 0; i < N; i++)
         {
             CPed *pAttractPed = m_attractPeds[i];
@@ -438,7 +438,7 @@ bool CPedAttractor::DeRegisterPed(CPed *pPed)
 void CPedAttractor::AbortPedTasks()
 {
     int i;
-    const int N = m_pedTaskPairs.size();
+    const int N = (int)m_pedTaskPairs.size();
     for (i = 0; i < N; i++)
     {
         CPedTaskPair &r = m_pedTaskPairs[i];
@@ -488,7 +488,7 @@ const CVector &CPedShelterAttractor::GetDisplacement(const int iSlot)
                 const float fRadius = CGeneral::GetRandomNumberInRange(0.0f, 2.0f);
                 v = CVector(fCosTheta * fRadius, fSinTheta * fRadius, 0.0f);
                 int j;
-                const int N = ms_displacements.size();
+                const int N = (int)ms_displacements.size();
                 for (j = 0; j < N; j++)
                 {
                     if ((ms_displacements[j] - v).MagnitudeSqr() < 1.0f)
@@ -513,7 +513,7 @@ bool CPedShelterAttractor::BroadcastDeparture(CPed *pLeavingPed)
 {
     int iFreeSlot = -1;
     int i;
-    const int N = m_arrivedPeds.size();
+    const int N = (int)m_arrivedPeds.size();
     for (i = 0; i < N; i++)
     {
         CPed *pArrivedPed = m_arrivedPeds[i];
@@ -541,11 +541,11 @@ bool CPedShelterAttractor::BroadcastDeparture(CPed *pLeavingPed)
 
     {
         int i;
-        const int N = m_attractPeds.size();
+        const int N = (int)m_attractPeds.size();
         for (i = 0; i < N; i++)
         {
             CPed *pAttractPed = m_attractPeds[i];
-            const int iSlot = m_arrivedPeds.size();
+            const int iSlot = (int)m_arrivedPeds.size();
             CVector vPos;
             ComputeAttractPos(iSlot, vPos);
             float fHeading;
@@ -809,7 +809,7 @@ bool CPedAttractorManager::BroadcastArrival(CPed *pPed, CPedAttractor *pInputAtt
 
     CPedAttractor *pAttractor = NULL;
     int i;
-    const int N = attractors.size();
+    const int N = (int)attractors.size();
     for (i = 0; i < N; i++)
     {
         CPedAttractor *p = attractors[i];
@@ -1041,7 +1041,7 @@ bool CPedAttractorManager::BroadcastDeparture(CPed *pPed, CPedAttractor *pInputA
 
     CPedAttractor *pAttractor = NULL;
     int i;
-    const int N = attractors.size();
+    const int N = (int)attractors.size();
     for (i = 0; i < N; i++)
     {
         CPedAttractor *p = attractors[i];
@@ -1081,7 +1081,7 @@ bool CPedAttractorManager::DeRegisterPed(CPed *pPed, CPedAttractor *pInputAttrac
 
     CPedAttractor *pAttractor = NULL;
     int i;
-    const int N = attractors.size();
+    const int N = (int)attractors.size();
     for (i = 0; i < N; i++)
     {
         CPedAttractor *p = attractors[i];
@@ -1116,7 +1116,7 @@ bool CPedAttractorManager::DeRegisterPed(CPed *pPed, CPedAttractor *pInputAttrac
 bool CPedAttractorManager::RemoveEffect(const C2dEffect *pEffect, const std::vector<CPedAttractor *> &attractors) const
 {
     int i;
-    const int N = attractors.size();
+    const int N = (int)attractors.size();
     for (i = 0; i < N; i++)
     {
         CPedAttractor *p = attractors[i];
@@ -1179,7 +1179,7 @@ bool CPedAttractorManager::IsPedRegisteredWithEffect(CPed *pPed, const C2dEffect
 bool CPedAttractorManager::IsPedRegistered(CPed *pPed, const std::vector<CPedAttractor *> &attractors) const
 {
     int i;
-    const int N = attractors.size();
+    const int N = (int)attractors.size();
     for (i = 0; i < N; i++)
     {
         CPedAttractor *pAtt = attractors[i];
@@ -1193,7 +1193,7 @@ bool CPedAttractorManager::IsPedRegisteredWithEffect(CPed *pPed, const C2dEffect
                                                      const std::vector<CPedAttractor *> &attractors) const
 {
     int i;
-    const int N = attractors.size();
+    const int N = (int)attractors.size();
     for (i = 0; i < N; i++)
     {
         CPedAttractor *p = attractors[i];
@@ -1207,7 +1207,7 @@ CPedAttractor *CPedAttractorManager::FindAssociatedAttractor(const C2dEffect *pE
                                                              const std::vector<CPedAttractor *> &attractors) const
 {
     int i;
-    const int N = attractors.size();
+    const int N = (int)attractors.size();
     for (i = 0; i < N; i++)
     {
         CPedAttractor *p = attractors[i];
@@ -1222,7 +1222,7 @@ CPedAttractor *CPedAttractorManager::RegisterPed(CPed *pPed, C2dEffect *pEffect,
 {
     CPedAttractor *pAttractor = NULL;
     int i;
-    const int N = attractors.size();
+    const int N = (int)attractors.size();
     for (i = 0; i < N; i++)
     {
         CPedAttractor *p = attractors[i];
@@ -1368,7 +1368,7 @@ CPed *CPedAttractorManager::GetPedUsingEffect(const C2dEffect *pEffect, const CE
                                               const std::vector<CPedAttractor *> &attractors)
 {
     int i;
-    const int N = attractors.size();
+    const int N = (int)attractors.size();
     for (i = 0; i < N; i++)
     {
         const CPedAttractor *p = attractors[i];
@@ -1383,7 +1383,7 @@ const CPedAttractor *CPedAttractorManager::GetRelevantAttractor(const CPed *pPed
                                                                 const std::vector<CPedAttractor *> &attractors) const
 {
     int i;
-    const int N = attractors.size();
+    const int N = (int)attractors.size();
     for (i = 0; i < N; i++)
     {
         const CPedAttractor *p = attractors[i];

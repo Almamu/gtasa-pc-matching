@@ -139,7 +139,7 @@ public:
                                         UInt8 Green, UInt8 Blue, float ShadowDepth, bool OnWater, float TextureScale,
                                         CRealTimeShadow *pRealTimeShadow, bool bIsPlayer);
     static void StoreShadowForVehicle(CVehicle *pVehicle, VEH_SHD_TYPE VehicleShadowType);
-    static void StoreCarLightShadow(CVehicle *pCar, Int32 ID, RwTexture *pTexture, CVector *pShadowPos, float ForwardX,
+    static void StoreCarLightShadow(CVehicle *pCar, s_native ID, RwTexture *pTexture, CVector *pShadowPos, float ForwardX,
                                     float ForwardY, float SideX, float SideY, UInt8 Red, UInt8 Green, UInt8 Blue,
                                     float Radius);
     static void StoreShadowForPedObject(CEntity *pPed, float ShadowDisplacementX, float ShadowDisplacementY, float ShadowFrontX,

@@ -57,7 +57,7 @@ static RwInt32 NodeNameStreamGetSize(const void *pData, RwInt32 offset, RwInt32 
 
     if (pExtData)
     {
-        return rwstrlen(pExtData);
+        return (RwInt32)rwstrlen(pExtData);
     }
 
     return 0;

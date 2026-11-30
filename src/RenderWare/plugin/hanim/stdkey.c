@@ -9,6 +9,13 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/plugin/ha
 /* The standard key frame scheme of the animation plugin: the SDK's plugin/hanim/stdkey.obj in rphanim.lib, which has the
    game's bytes for all eight functions (filed under rphanim.cpp's chunk, #349). */
 
+/* how close to 1 the rotations' cosine may come before the slerp falls back to a lerp */
+#define rpHANIMSLERPEPSILON ((RwReal)0.001) /* real name unknown */
+
+/* a key frame's streamed reals: its time, its rotation's four and its translation's three (then its previous frame's
+   offset, an RwInt32) */
+#define rpHANIMKEYFRAMESTREAMREALS 8 /* real name unknown */
+
 /* RenderWare's (bamath.h's, not in the SDK headers): one over RwSinMinusPiToPiMacro */
 #define RwCosecMinusPiToPiMacro(result, x)                                                                    \
     {                                                                                                         \
@@ -56,7 +63,7 @@ void RpHAnimKeyFrameInterpolate(void *pVoidOut, void *pVoidIn1, void *pVoidIn2, 
 
     fBeta = ((RwReal)1) - fAlpha;
 
-    if (!(fCosTheta >= (((RwReal)1) - ((RwReal)0.001))))
+    if (!(fCosTheta >= (((RwReal)1) - rpHANIMSLERPEPSILON)))
     {
         RwReal fTheta;
         RwReal fCosecTheta;
@@ -101,7 +108,7 @@ void RpHAnimKeyFrameBlend(void *pVoidOut, void *pVoidIn1, void *pVoidIn2, RwReal
 
     fBeta = ((RwReal)1) - fAlpha;
 
-    if (!(fCosTheta >= (((RwReal)1) - ((RwReal)0.001))))
+    if (!(fCosTheta >= (((RwReal)1) - rpHANIMSLERPEPSILON)))
     {
         RwReal fCosecTheta;
 
@@ -133,7 +140,7 @@ RtAnimAnimation *RpHAnimKeyFrameStreamRead(RwStream *stream, RtAnimAnimation *pA
 
     for (i = 0; i < pAnimation->numFrames; i++)
     {
-        if (!RwStreamReadReal(stream, (RwReal *)&pFrames[i].time, sizeof(RwReal) * 8))
+        if (!RwStreamReadReal(stream, (RwReal *)&pFrames[i].time, sizeof(RwReal) * rpHANIMKEYFRAMESTREAMREALS))
             return NULL;
 
         if (!RwStreamReadInt32(stream, &temp, sizeof(RwInt32)))
@@ -156,7 +163,7 @@ RwBool RpHAnimKeyFrameStreamWrite(const RtAnimAnimation *pAnimation, RwStream *s
     {
         RwInt32 temp;
 
-        if (!RwStreamWriteReal(stream, (RwReal *)&pFrames[i].time, sizeof(RwReal) * 8))
+        if (!RwStreamWriteReal(stream, (RwReal *)&pFrames[i].time, sizeof(RwReal) * rpHANIMKEYFRAMESTREAMREALS))
             return FALSE;
 
         temp = (RwUInt32)pFrames[i].prevFrame - (RwUInt32)pFrames;
@@ -170,7 +177,7 @@ RwBool RpHAnimKeyFrameStreamWrite(const RtAnimAnimation *pAnimation, RwStream *s
 
 RwInt32 RpHAnimKeyFrameStreamGetSize(const RtAnimAnimation *animation)
 {
-    return animation->numFrames * (sizeof(RwReal) * 8 + sizeof(RwInt32));
+    return animation->numFrames * (sizeof(RwReal) * rpHANIMKEYFRAMESTREAMREALS + sizeof(RwInt32));
 }
 
 void RpHAnimKeyFrameMulRecip(void *pVoidFrame, void *pVoidStart)

@@ -295,7 +295,7 @@ void CCheat::AddToCheatString(char NewChar)
     m_CheatString[0] = NewChar;
     m_CheatString[29] = 0;
 
-    len = strlen(m_CheatString);
+    len = (uint32)strlen(m_CheatString);
 
     if (len >= 6)
     {

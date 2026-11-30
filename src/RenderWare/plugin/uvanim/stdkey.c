@@ -75,7 +75,7 @@ RwBool RpUVAnimKeyFrameStreamWrite(const RtAnimAnimation *pAnimation, RwStream *
         if (!RwStreamWriteReal(stream, &pFrames[i].time, sizeof(RwReal) + sizeof(RpUVAnimKeyFrameData)))
             return FALSE;
 
-        temp = pFrames[i].prevFrame - pFrames;
+        temp = (RwInt32)(pFrames[i].prevFrame - pFrames);
         if (!RwStreamWriteInt32(stream, &temp, sizeof(RwInt32)))
             return FALSE;
     }

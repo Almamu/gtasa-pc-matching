@@ -52,7 +52,7 @@ boolean BufferEmptyOutputBuffer(j_compress_ptr cinfo)
 
 void BufferTermDestination(j_compress_ptr cinfo)
 {
-    int32 size = cinfo->dest->next_output_byte - jpegBuffer;
+    int32 size = (int32)(cinfo->dest->next_output_byte - jpegBuffer);
 
     if (g_tmp_buffer_offset + size < g_tmp_buffer_size)
     {
@@ -115,7 +115,7 @@ boolean HDEmptyOutputBuffer(j_compress_ptr cinfo)
 
 void HDTermDestination(j_compress_ptr cinfo)
 {
-    int32 size = cinfo->dest->next_output_byte - jpegBuffer;
+    int32 size = (int32)(cinfo->dest->next_output_byte - jpegBuffer);
 
     if (size > 0)
         CFileMgr::Write(gFileId, (char *)jpegBuffer, size);

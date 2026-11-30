@@ -146,7 +146,7 @@ CPlayerPed::~CPlayerPed()
     {
         CAnimBlock *pAnimBlock =
             CAnimManager::GetAnimBlendAssoc(GetPlayerData()->m_MeleeWeaponAnimReferenced)->GetAnimBlock();
-        int32 blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
+        int32 blockIndex = (int32)(pAnimBlock - CAnimManager::ms_aAnimBlocks);
         CAnimManager::RemoveAnimBlockRef(blockIndex);
         GetPlayerData()->m_MeleeWeaponAnimReferenced = ANIM_STD_PED;
     }
@@ -154,7 +154,7 @@ CPlayerPed::~CPlayerPed()
     {
         CAnimBlock *pAnimBlock =
             CAnimManager::GetAnimBlendAssoc(GetPlayerData()->m_MeleeWeaponAnimReferencedExtra)->GetAnimBlock();
-        int32 blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
+        int32 blockIndex = (int32)(pAnimBlock - CAnimManager::ms_aAnimBlocks);
         CAnimManager::RemoveAnimBlockRef(blockIndex);
         GetPlayerData()->m_MeleeWeaponAnimReferencedExtra = ANIM_STD_PED;
     }
@@ -1319,7 +1319,7 @@ void CPlayerPed::ProcessAnimGroups()
                 if (pAnimBlock == NULL)
                     pAnimBlock = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(nAnimGrp));
 
-                int32 blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
+                int32 blockIndex = (int32)(pAnimBlock - CAnimManager::ms_aAnimBlocks);
                 if (pAnimBlock->m_loaded != true)
                     CStreaming::RequestAnimations(blockIndex, STRFLAG_FORCE_LOAD);
                 else if (GetPlayerData()->m_MeleeWeaponAnimReferenced == ANIM_STD_PED)
@@ -1344,7 +1344,7 @@ void CPlayerPed::ProcessAnimGroups()
                 if (pAnimBlock == NULL)
                     pAnimBlock = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(nAnimGrp));
 
-                int32 blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
+                int32 blockIndex = (int32)(pAnimBlock - CAnimManager::ms_aAnimBlocks);
                 if (pAnimBlock->m_loaded != true)
                     CStreaming::RequestAnimations(blockIndex, STRFLAG_FORCE_LOAD);
                 else if (GetPlayerData()->m_MeleeWeaponAnimReferencedExtra == ANIM_STD_PED)
@@ -1367,7 +1367,7 @@ void CPlayerPed::ProcessAnimGroups()
     {
         CAnimBlock *pAnimBlock =
             CAnimManager::GetAnimBlendAssoc(GetPlayerData()->m_MeleeWeaponAnimReferenced)->GetAnimBlock();
-        int32 blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
+        int32 blockIndex = (int32)(pAnimBlock - CAnimManager::ms_aAnimBlocks);
         CAnimManager::RemoveAnimBlockRef(blockIndex);
         GetPlayerData()->m_MeleeWeaponAnimReferenced = ANIM_STD_PED;
     }
@@ -1376,7 +1376,7 @@ void CPlayerPed::ProcessAnimGroups()
     {
         CAnimBlock *pAnimBlock =
             CAnimManager::GetAnimBlendAssoc(GetPlayerData()->m_MeleeWeaponAnimReferencedExtra)->GetAnimBlock();
-        int32 blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
+        int32 blockIndex = (int32)(pAnimBlock - CAnimManager::ms_aAnimBlocks);
         CAnimManager::RemoveAnimBlockRef(blockIndex);
         GetPlayerData()->m_MeleeWeaponAnimReferencedExtra = ANIM_STD_PED;
     }

@@ -1,25 +1,21 @@
-// Settings in an ini file where the Windows game uses the registry, and the port's user folder (platform.h).
+// Settings in an ini file where the Windows game uses the registry (platform.h), in the port's user folder (paths.cpp).
 //
 // osw.cpp keeps its values under HKCU\SOFTWARE\Rockstar North Ltd\GTA:San Andreas (OpenSettingsRegistryKey, and
 // ReadRegistryValue / WriteRegistryString / WriteRegistryDword on top of it), and reads the user's documents folder
 // from Explorer's "Shell Folders" key (InitUserDirectories). Here the first is settings.ini's [GTA:San Andreas]
-// section and the second is the user folder itself. The file is plain "name=value" lines under "[section]" headers,
-// rewritten whole on each change: the game sets a handful of values, rarely.
+// section and the second is the user folder itself (paths.cpp). The file is plain "name=value" lines under
+// "[section]" headers, rewritten whole on each change: the game sets a handful of values, rarely.
 #include "platform.h"
 
-#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
-#include <unistd.h>
 
 #include <map>
 #include <string>
 
 // the compat header's renames: this file works on real paths
 #undef fopen
-#undef mkdir
 
 namespace {
 
@@ -28,14 +24,6 @@ typedef std::map<std::string, Section> Ini;
 
 bool loaded;
 Ini settings;
-
-void MakeFolders(const std::string &path)
-{
-    for (size_t i = 1; i <= path.size(); i++) {
-        if (i == path.size() || path[i] == '/')
-            mkdir(path.substr(0, i).c_str(), 0755);
-    }
-}
 
 std::string SettingsPath() { return std::string(PortUserDirectory()) + "/settings.ini"; }
 
@@ -92,24 +80,6 @@ void Save()
 }
 
 }  // namespace
-
-const char *PortUserDirectory()
-{
-    static std::string folder;
-    if (folder.empty()) {
-        const char *own = getenv("GTASA_USER_DIR");
-        const char *data = getenv("XDG_DATA_HOME");
-        const char *home = getenv("HOME");
-        if (own && *own)
-            folder = own;
-        else if (data && *data)
-            folder = std::string(data) + "/gtasa-pc";
-        else
-            folder = std::string(home && *home ? home : ".") + "/.local/share/gtasa-pc";
-        MakeFolders(folder);
-    }
-    return folder.c_str();
-}
 
 bool PortSettingsGetString(const char *section, const char *name, char *value, unsigned size)
 {

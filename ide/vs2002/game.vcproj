@@ -1384,17 +1384,17 @@
 					Name="Matching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						PrecompiledHeaderThrough="Game/precompiled_short.h"
-						PrecompiledHeaderFile="$(IntDir)/gtasa_short.pch"
-						ForcedIncludeFiles="Game/precompiled_short.h;$(NoInherit)"/>
+						PrecompiledHeaderThrough="Game/precompiled_maths.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_maths.pch"
+						ForcedIncludeFiles="Game/precompiled_maths.h;$(NoInherit)"/>
 				</FileConfiguration>
 				<FileConfiguration
 					Name="NonMatching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						PrecompiledHeaderThrough="Game/precompiled_short.h"
-						PrecompiledHeaderFile="$(IntDir)/gtasa_short.pch"
-						ForcedIncludeFiles="Game/precompiled_short.h;$(NoInherit)"/>
+						PrecompiledHeaderThrough="Game/precompiled_maths.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_maths.pch"
+						ForcedIncludeFiles="Game/precompiled_maths.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
 			<File
@@ -1422,17 +1422,17 @@
 					Name="Matching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						PrecompiledHeaderThrough="Game/precompiled_short.h"
-						PrecompiledHeaderFile="$(IntDir)/gtasa_short.pch"
-						ForcedIncludeFiles="Game/precompiled_short.h;$(NoInherit)"/>
+						PrecompiledHeaderThrough="Game/precompiled_mfirst.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_mfirst.pch"
+						ForcedIncludeFiles="Game/precompiled_mfirst.h;$(NoInherit)"/>
 				</FileConfiguration>
 				<FileConfiguration
 					Name="NonMatching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						PrecompiledHeaderThrough="Game/precompiled_short.h"
-						PrecompiledHeaderFile="$(IntDir)/gtasa_short.pch"
-						ForcedIncludeFiles="Game/precompiled_short.h;$(NoInherit)"/>
+						PrecompiledHeaderThrough="Game/precompiled_mfirst.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_mfirst.pch"
+						ForcedIncludeFiles="Game/precompiled_mfirst.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
 			<File

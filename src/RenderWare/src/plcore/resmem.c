@@ -85,7 +85,7 @@ RwBool _rwResHeapInit(void *resHeap, RwUInt32 size)
     uintptr_t end = ((uintptr_t)resHeap + size) & ~31;
 #endif
 
-    blockSize = end - start - sizeof(rwResHeapBlockHeader);
+    blockSize = (RwInt32)(end - start - sizeof(rwResHeapBlockHeader));
 
     if (blockSize < 32)
     {

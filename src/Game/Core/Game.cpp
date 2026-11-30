@@ -692,7 +692,7 @@ bool MoveColModelMemory(CColModel &colModel, bool bQuit)
         CCollisionData *pNewColData = (CCollisionData *)CMemoryMgr::MoveMemory(pColData);
         if (pNewColData != pColData)
         {
-            int32 offset = (uint8 *)pNewColData - (uint8 *)pColData;
+            s_native offset = (uint8 *)pNewColData - (uint8 *)pColData;
             colModel.m_pColData = pNewColData;
 
             if (pNewColData->m_pSphereArray)
