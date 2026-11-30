@@ -124,10 +124,9 @@ void PortWindowMessageBox(bool error, const char *title, const char *text);
 // true for the headless build: no window, no display
 bool PortWindowIsHeadless();
 
-// ---- movies (movie_null.cpp now; phase 5's decoder later) ----
+// ---- movies: osw.cpp's player (osw_linux.cpp) on DirectShow's subset (include/prerelease/dshow.h), which
+// movie/dshow_ffmpeg.cpp implements on FFmpeg, or stubs/movie_null.cpp's makes no graph ----
 
-// Starts playing a movie (movies\\Logo.mpg ...): false if it can't, which osw.cpp's state machine takes as skipped
-bool PortMovieOpen(const char *path);
-// true while it plays; it draws itself through the window layer
-bool PortMovieUpdate();
-void PortMovieClose();
+struct RwCamera;
+// the camera the movies' video window draws with: the game's (Scene.camera)
+RwCamera *PortMainCamera();

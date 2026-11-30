@@ -25,6 +25,19 @@ extern "C" const IID IID_IStream = {0x0000000C, 0x0000, 0x0000, {0xC0, 0, 0, 0, 
 // COM has nothing to start here: the audio device (audio/dsound_openal.cpp) is a plain C++ object
 extern "C" HRESULT WINAPI CoInitialize(LPVOID) { return S_OK; }
 
+// osw.cpp's CreateVideoPlayer widens the movie's name for DirectShow's RenderFile: the game's names are ASCII
+extern "C" int WINAPI MultiByteToWideChar(UINT, DWORD, LPCSTR from, int fromLength, WCHAR *to, int toLength)
+{
+    int length = fromLength < 0 ? (int)strlen(from) + 1 : fromLength;
+    if (!toLength)
+        return length;
+    if (length > toLength)
+        return 0;
+    for (int i = 0; i < length; i++)
+        to[i] = (unsigned char)from[i];
+    return length;
+}
+
 namespace {
 
 enum HandleKind { HANDLE_FILE, HANDLE_THREAD, HANDLE_SEMAPHORE };
