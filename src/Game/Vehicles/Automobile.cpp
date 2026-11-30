@@ -1454,7 +1454,7 @@ void CAutomobile::ProcessCarOnFireAndExplode(bool8 forceExplode)
 
     // ... 2482-2524
 
-    if (m_nHealth < 250.0f && GetStatus() != STATUS_WRECKED && !m_nVehicleFlags.bIsDrowning)
+    if (m_nHealth < VEHICLE_HEALTH_ON_FIRE && GetStatus() != STATUS_WRECKED && !m_nVehicleFlags.bIsDrowning)
     {
         int32 triggerFire = 0;  // 1: start the small "fire_car" effect, 2: the bigger "fire_large"
 
@@ -1604,7 +1604,7 @@ void CAutomobile::ProcessCarOnFireAndExplode(bool8 forceExplode)
         }
     }
 
-    if (EngineDamage > 225 && m_nHealth > 250.0f)
+    if (EngineDamage > DT_ENGINE_ON_FIRE && m_nHealth > VEHICLE_HEALTH_ON_FIRE)
     {
         m_nHealth -= 2.0f;
     }
@@ -2039,11 +2039,11 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
         }
     }
 
-    if (m_nHealth < 250.0f)
+    if (m_nHealth < VEHICLE_HEALTH_ON_FIRE)
     {
-        if (Damage.GetEngineStatus() < 225)
+        if (Damage.GetEngineStatus() < DT_ENGINE_ON_FIRE)
         {
-            Damage.SetEngineStatus(225);
+            Damage.SetEngineStatus(DT_ENGINE_ON_FIRE);
             m_BlowUpTimer = 0.0f;
 
             pEntityThatSetUsOnFire = GetDamageEntity();
@@ -2058,9 +2058,9 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
     else if (m_nModelIndex == MODEL_BFINJECT)
     {
         if (m_nHealth < 400.0f)
-            Damage.SetEngineStatus(200);
+            Damage.SetEngineStatus(DT_ENGINE_HEAVY_SMOKE);
         else if (m_nHealth < 600.0f)
-            Damage.SetEngineStatus(100);
+            Damage.SetEngineStatus(DT_ENGINE_SMOKING);
     }
 }
 
@@ -2121,7 +2121,8 @@ void CAutomobile::ProcessFlyingCarStuff()
         if (CCheat::IsCheatActive(CCheat::FLYINGCARS_CHEAT) && GetMoveSpeed().Magnitude() > 0.0f &&
             CTimer::GetTimeStep() > 0.0f)
         {
-            FlyingControl(FLIGHTMODEL_PLANE, -9999.99f, -9999.99f, -9999.99f, -9999.99f);
+            FlyingControl(FLIGHTMODEL_PLANE, FLYING_CONTROL_FROM_PAD, FLYING_CONTROL_FROM_PAD, FLYING_CONTROL_FROM_PAD,
+                          FLYING_CONTROL_FROM_PAD);
         }
     }
 }
@@ -2928,7 +2929,7 @@ void CAutomobile::ProcessControl()
     {
         if (AutoPilot.Mission == CAutoPilot::MISSION_PLANE_CRASH_AND_BURN ||
             AutoPilot.Mission == CAutoPilot::MISSION_HELI_CRASH_AND_BURN ||
-            (GetStatus() == STATUS_PLAYER && m_nHealth < 250.0f && m_statusWhenEngineBlown == 2 /* in the air */))
+            (GetStatus() == STATUS_PLAYER && m_nHealth < VEHICLE_HEALTH_ON_FIRE && m_statusWhenEngineBlown == 2 /* in the air */))
         {
             if (GetStatus() != STATUS_WRECKED)
             {
@@ -2964,9 +2965,9 @@ void CAutomobile::ProcessControl()
 
     if (pDriver)
     {
-        if (!m_nVehicleFlags.bDriverLastFrame && BombOnBoard == 5)
+        if (!m_nVehicleFlags.bDriverLastFrame && BombOnBoard == CARBOMB_ONIGNITION_ACTIVE)
         {
-            DelayedExplosion = 1000;
+            DelayedExplosion = CARBOMB_ONIGNITION_FUSE;
             pDelayedExplosionInflictor = pBombOwner;
             if (pDelayedExplosionInflictor)
                 pDelayedExplosionInflictor->RegisterReference(&pDelayedExplosionInflictor);
@@ -3137,16 +3138,16 @@ void CAutomobile::ProcessControl()
     // PC's: the bomb button is read once, before the bomb's type
     if (FindPlayerVehicle() == this && CPad::GetPad(0)->CarGunJustDown())
     {
-        if (BombOnBoard == 1)
+        if (BombOnBoard == CARBOMB_TIMED)
         {
-            BombOnBoard = 4;
-            DelayedExplosion = 7000;
+            BombOnBoard = CARBOMB_TIMED_ACTIVE;
+            DelayedExplosion = CARBOMB_TIMED_FUSE;
             pDelayedExplosionInflictor = FindPlayerPed();
             CGarages::TriggerMessage("GA_12", -1, 3000, -1);
         }
-        else if (BombOnBoard == 2)
+        else if (BombOnBoard == CARBOMB_ONIGNITION)
         {
-            BombOnBoard = 5;
+            BombOnBoard = CARBOMB_ONIGNITION_ACTIVE;
             CGarages::TriggerMessage("GA_12", -1, 3000, -1);
         }
     }
@@ -6040,7 +6041,7 @@ void CAutomobile::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
 
     m_nHealth = 0.0f;
     DelayedExplosion = 0;
-    BombOnBoard = 0;
+    BombOnBoard = CARBOMB_NONE;
 
     TheCamera.CamShake(0.4f, GetPosition().x, GetPosition().y, GetPosition().z);
 
@@ -6176,7 +6177,7 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnS
 
     m_nHealth = 0.0f;
     DelayedExplosion = 0;
-    BombOnBoard = 0;
+    BombOnBoard = CARBOMB_NONE;
 
     if (!bDontShakeCam)
     {
