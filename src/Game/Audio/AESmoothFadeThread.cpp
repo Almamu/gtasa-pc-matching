@@ -182,7 +182,7 @@ void CAESmoothFadeThread::Service()
     float currentVol;
     LONG volume = 0;
 
-    m_currentTime = CAEAudioUtility::GetCurrentTimeInMilliseconds();
+    m_currentTime = (UInt32)CAEAudioUtility::GetCurrentTimeInMilliseconds();
 
     for (int i = 0; i < MAX_SMOOTH_FADE_REQUESTS; i++)
     {

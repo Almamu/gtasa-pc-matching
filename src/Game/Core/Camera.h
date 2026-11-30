@@ -332,7 +332,6 @@ public:
                                           float &, bool, const CVector &);
     float GetPlayerVelocityFor1stPerson();
     void LoadRoutine(UInt8 *, UInt32);
-    void PrintMode();
     void KeepTrackOfTheSpeed(const CVector &TheSource, const CVector &TheTargetToLookAt, const CVector &TheUpVector,
                              const float &TrueAlpha, const float &TrueBeta, const float &TheFOV);
     bool RotCamIfInFrontCar(const CVector &TargetCoors, float TargetOrientation);
@@ -750,7 +749,7 @@ public:
         float m_TargetZMod;
         float m_PitchMod;
         CVehicleCamTweak() { Reset(); }
-        ~CVehicleCamTweak() {}
+        ~CVehicleCamTweak();
         void Reset()
         {
             m_ModelId = -1;
@@ -1007,6 +1006,11 @@ public:
     void CameraSetupFOVLockOn(CVector *, CVector *, float, float, bool);
     void ProcessFOVLockOnCam(CVector *, float, float, bool);
 };
+
+// FAKEMATCH (#4442): in the nested class in Android's header; defined here, after CCamera's, Camera.obj's copy comes
+// after GetGaitSway and GetBlurType (509800), as in the original's run. Only Camera.obj copies it. Its one symbol is
+// paid by CCam::PrintMode's declaration taken out (the DWARF's, Camera.h:297-306; PC has no such function)
+inline CCamera::CVehicleCamTweak::~CVehicleCamTweak() {}
 
 // libGTASA inlines every read, and PC's out-of-line copy 70cdd0 lands among Sprite.cpp's functions. Defined here,
 // after the class, it costs every unit reading Camera.h 3 symbols (in the class, 2: gangwars' 443de0 and Stats'

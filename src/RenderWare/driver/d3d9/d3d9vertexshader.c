@@ -1163,7 +1163,7 @@ _rpD3D9GenerateVertexShader(const _rpD3D9VertexShaderDescriptor *desc, _rpD3D9Ve
     }
 
     /* Assemble it */
-    if (SUCCEEDED(D3DXAssembleShader(TextArray, pText - TextArray, NULL, NULL, D3DXSHADER_SKIPVALIDATION, &code, NULL)))
+    if (SUCCEEDED(D3DXAssembleShader(TextArray, (UINT)(pText - TextArray), NULL, NULL, D3DXSHADER_SKIPVALIDATION, &code, NULL)))
     {
         /* Accepted as the original's (class O, #3296, maintainer 2026-11-20; was FAKEMATCH #3010). */
         /* A local for the call the object makes ahead of pushing &shader, name invented */

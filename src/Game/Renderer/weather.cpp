@@ -36,7 +36,7 @@
 #define WEATHER_LIST_LENGTH 64  // a region's weather list: one entry per game hour, so a cycle of 64 hours
 #define NUM_RAIN_STREAKS 32  // Android's has 128
 
-float Windyness[23] = {0.0f, 0.25f, 0.0f, 0.2f, 0.7f, 0.25f, 0.0f, 0.7f, 1.0f, 0.0f, 0.2f, 0.0f,
+float Windyness[WEATHER_LAST] = {0.0f, 0.25f, 0.0f, 0.2f, 0.7f, 0.25f, 0.0f, 0.7f, 1.0f, 0.0f, 0.2f, 0.0f,
                        0.4f, 0.0f,  0.3f, 0.7f, 1.0f, 0.0f,  0.3f, 1.5f, 0.0f, 0.0f, 0.0f};
 
 // Android's definitions (its 42-84), in the order the original's .bss (c812a8-c81410) needs. Under the precompiled
@@ -86,7 +86,7 @@ Int32 CWeather::CurrentRainParticleStrength;
 CVector CWeather::TwisterPos[3];
 Int32 CWeather::TwisterIndex = 0;
 float CWeather::Earthquake = 0.0f;
-Int32 CWeather::StreamAfterRainTimer = 800;
+Int32 CWeather::StreamAfterRainTimer = WEATHER_STREAM_AFTER_RAIN_TIME;
 bool CWeather::bScriptsForceRain;
 float CWeather::TrafficLightsBrightness;
 
@@ -145,7 +145,7 @@ void CWeather::Update()
     float NewInterpolationValue;
     float DesiredRain, DesiredSandstorm, NewWindyness, OldWindyness;
 
-    if (!(CTimer::m_FrameCounter & 15))
+    if (!(CTimer::m_FrameCounter & WEATHER_REGION_FRAME_MASK))
         UpdateWeatherRegion(NULL);
 
     // PC only: a replay doesn't move the weather on
@@ -161,7 +161,7 @@ void CWeather::Update()
 
             if (ForcedWeatherType < 0)
             {
-                if (TheCamera.GetPosition().z < 950.0f)
+                if (TheCamera.GetPosition().z < WEATHER_NO_CHANGE_HEIGHT)
                 {
                     WeatherTypeInList = (WeatherTypeInList + 1) % WEATHER_LIST_LENGTH;
 
@@ -187,12 +187,13 @@ void CWeather::Update()
             {
                 LightningBurst = false;
                 LightningDuration = MIN(20u, CTimer::m_FrameCounter - LightningStart);
-                WhenToPlayLightningSound = CTimer::GetTimeInMilliseconds() + (20 - LightningDuration) * 150;
+                WhenToPlayLightningSound =
+                    CTimer::GetTimeInMilliseconds() + (20 - LightningDuration) * LIGHTNING_SOUND_DELAY_PER_FRAME;
                 LightningFlash = false;
             }
             else
             {
-                if (CTimer::GetTimeInMilliseconds() - LightningFlashLastChange > 50)
+                if (CTimer::GetTimeInMilliseconds() - LightningFlashLastChange > LIGHTNING_FLASH_CHANGE_TIME)
                 {
                     bool OldLightingFlash = LightningFlash;
                     LightningFlash = CGeneral::GetRandomNumber() & 1;
@@ -253,7 +254,7 @@ void CWeather::Update()
 
     DesiredRain *= 0.7f + 0.1f * ((CTimer::GetTimeInMilliseconds() >> 13) & 3);
 
-    float MaxRainChange = CTimer::GetTimeStep() * 0.005f;
+    float MaxRainChange = CTimer::GetTimeStep() * WEATHER_RAIN_CHANGE_RATE;
     float Diff = DesiredRain - Rain;
     if (CMaths::Abs(Diff) < MaxRainChange)
         Rain = DesiredRain;
@@ -270,7 +271,7 @@ void CWeather::Update()
 
     DesiredSandstorm *= 0.7f + 0.1f * ((CTimer::GetTimeInMilliseconds() >> 13) & 3);
 
-    float MaxSandstormChange = CTimer::GetTimeStep() * 0.005f;
+    float MaxSandstormChange = CTimer::GetTimeStep() * WEATHER_RAIN_CHANGE_RATE;
     Diff = DesiredSandstorm - Sandstorm;
     if (CMaths::Abs(Diff) < MaxSandstormChange)
         Sandstorm = DesiredSandstorm;
@@ -439,9 +440,9 @@ void CWeather::Update()
 
     WindClipped = MIN(1.0f, Wind);
 
-    static float WindVariation[16] = {0.5f,  -0.3f, 0.8f, 0.0f, -0.4f, -0.8f, 0.3f, -0.1f,
+    static float WindVariation[NUM_WIND_VARIATIONS] = {0.5f,  -0.3f, 0.8f, 0.0f, -0.4f, -0.8f, 0.3f, -0.1f,
                                       -0.9f, -0.5f, 0.7f, 0.7f, 0.3f,  0.7f,  0.0f, -0.5f};
-    static float DyingDown[16] = {1.0f, 0.5f, 1.0f, 0.2f, 0.4f, 1.0f, 1.0f, 1.0f,
+    static float DyingDown[NUM_WIND_VARIATIONS] = {1.0f, 0.5f, 1.0f, 0.2f, 0.4f, 1.0f, 1.0f, 1.0f,
                                   1.0f, 0.8f, 0.0f, 1.0f, 1.0f, 0.7f, 1.0f, 1.0f};
 
     WindDir.x = WindClipped * 0.7f;
@@ -450,41 +451,42 @@ void CWeather::Update()
 
     // Accepted as the original's: RV, PC's own code excludes mobile's form
     // (maintainer, 2026-11-20, #3296; was FAKEMATCH #3324).
-    // libGTASA's DWARF declares VarIndex Int32 (line 794); the original reduces `(VarIndex + n) % 16` with a plain
+    // libGTASA's DWARF declares VarIndex Int32 (line 794); the original reduces `(VarIndex + n) % NUM_WIND_VARIATIONS` with a plain
     // `and 0xf`, an unsigned remainder, where an Int32 gives cl's signed one (`and 0x8000000f; jns; dec; or -16; inc`,
     // the form this function uses for its signed `% 64` earlier) and is 793 bytes off
     UInt32 VarIndex;
     float VarInterp, Erratic;
 
-    VarIndex = (CTimer::GetTimeInMilliseconds() >> 10) % 16;
+    VarIndex = (CTimer::GetTimeInMilliseconds() >> 10) % NUM_WIND_VARIATIONS;
     VarInterp = (CTimer::GetTimeInMilliseconds() & 1023) / 1024.0f;
     VarInterp = 0.5f - 0.5f * CMaths::Cos(VarInterp * PI);
     WindDir.x += WindClipped * 0.4f *
-                 (WindVariation[VarIndex] * (1.0f - VarInterp) + WindVariation[(VarIndex + 1) % 16] * VarInterp);
-    WindDir.y +=
-        WindClipped * 0.4f *
-        (WindVariation[(VarIndex + 3) % 16] * (1.0f - VarInterp) + WindVariation[(VarIndex + 4) % 16] * VarInterp);
-    WindDir.z +=
-        WindClipped * 0.2f *
-        (WindVariation[(VarIndex + 6) % 16] * (1.0f - VarInterp) + WindVariation[(VarIndex + 7) % 16] * VarInterp);
+                 (WindVariation[VarIndex] * (1.0f - VarInterp) +
+                  WindVariation[(VarIndex + 1) % NUM_WIND_VARIATIONS] * VarInterp);
+    WindDir.y += WindClipped * 0.4f *
+                 (WindVariation[(VarIndex + 3) % NUM_WIND_VARIATIONS] * (1.0f - VarInterp) +
+                  WindVariation[(VarIndex + 4) % NUM_WIND_VARIATIONS] * VarInterp);
+    WindDir.z += WindClipped * 0.2f *
+                 (WindVariation[(VarIndex + 6) % NUM_WIND_VARIATIONS] * (1.0f - VarInterp) +
+                  WindVariation[(VarIndex + 7) % NUM_WIND_VARIATIONS] * VarInterp);
 
     Erratic = (WindClipped - 0.5f) * 0.4f;
     if (Erratic > 0.0f)
     {
-        VarIndex = (CTimer::GetTimeInMilliseconds() >> 8) % 16;
+        VarIndex = (CTimer::GetTimeInMilliseconds() >> 8) % NUM_WIND_VARIATIONS;
         VarInterp = (CTimer::GetTimeInMilliseconds() & 255) / 256.0f;
-        WindDir.x +=
-            Erratic * (WindVariation[VarIndex] * (1.0f - VarInterp) + WindVariation[(VarIndex + 1) % 16] * VarInterp);
-        WindDir.y += Erratic * (WindVariation[(VarIndex + 3) % 16] * (1.0f - VarInterp) +
-                                WindVariation[(VarIndex + 4) % 16] * VarInterp);
-        WindDir.z += Erratic * (WindVariation[(VarIndex + 6) % 16] * (1.0f - VarInterp) +
-                                WindVariation[(VarIndex + 7) % 16] * VarInterp);
+        WindDir.x += Erratic * (WindVariation[VarIndex] * (1.0f - VarInterp) +
+                                WindVariation[(VarIndex + 1) % NUM_WIND_VARIATIONS] * VarInterp);
+        WindDir.y += Erratic * (WindVariation[(VarIndex + 3) % NUM_WIND_VARIATIONS] * (1.0f - VarInterp) +
+                                WindVariation[(VarIndex + 4) % NUM_WIND_VARIATIONS] * VarInterp);
+        WindDir.z += Erratic * (WindVariation[(VarIndex + 6) % NUM_WIND_VARIATIONS] * (1.0f - VarInterp) +
+                                WindVariation[(VarIndex + 7) % NUM_WIND_VARIATIONS] * VarInterp);
     }
 
-    VarIndex = (CTimer::GetTimeInMilliseconds() >> 11) % 16;
+    VarIndex = (CTimer::GetTimeInMilliseconds() >> 11) % NUM_WIND_VARIATIONS;
     VarInterp = (CTimer::GetTimeInMilliseconds() & 2047) / 2048.0f;
     VarInterp = 0.5f - 0.5f * CMaths::Cos(VarInterp * PI);
-    WindDir *= DyingDown[VarIndex] * (1.0f - VarInterp) + DyingDown[(VarIndex + 1) % 16] * VarInterp;
+    WindDir *= DyingDown[VarIndex] * (1.0f - VarInterp) + DyingDown[(VarIndex + 1) % NUM_WIND_VARIATIONS] * VarInterp;
 
     Wavyness = MIN(1.0f, WindClipped + 0.3f);
 
@@ -638,7 +640,7 @@ void CWeather::AddRain()
         CGame::currArea != AREA_MAIN_MAP || (FindPlayerPed() && FindPlayerPed()->GetAreaCode() != AREA_MAIN_MAP))
         return;
 
-    if (TheCamera.GetPosition().z > 900.0f)
+    if (TheCamera.GetPosition().z > WEATHER_NO_RAIN_HEIGHT)
         return;
 
     if (TheCamera.GetLookingLRBFirstPerson())
@@ -650,7 +652,7 @@ void CWeather::AddRain()
 
     if (Rain > 0.0f)
     {
-        StreamAfterRainTimer = 800;
+        StreamAfterRainTimer = WEATHER_STREAM_AFTER_RAIN_TIME;
         pPrevRain = true;
     }
     else if (pPrevRain)
@@ -661,12 +663,13 @@ void CWeather::AddRain()
         }
         else
         {
-            StreamAfterRainTimer = 800;
+            StreamAfterRainTimer = WEATHER_STREAM_AFTER_RAIN_TIME;
             pPrevRain = false;
         }
     }
 
-    if (Wind > 1.01f && !CCullZones::CamNoRain() && !CCullZones::PlayerNoRain() && UnderWaterness <= 0.0f)
+    if (Wind > WEATHER_SANDSTORM_MIN_WIND && !CCullZones::CamNoRain() && !CCullZones::PlayerNoRain() &&
+        UnderWaterness <= 0.0f)
         AddSandStormParticles();
 
     static float rainAlpha;
@@ -774,7 +777,7 @@ void CWeather::RenderRainStreaks()
         return;
 
     if (CCullZones::CamNoRain() || CCullZones::PlayerNoRain() || UnderWaterness > 0.0f ||
-        CGame::currArea != AREA_MAIN_MAP || TheCamera.GetPosition().z > 900.0f)
+        CGame::currArea != AREA_MAIN_MAP || TheCamera.GetPosition().z > WEATHER_NO_RAIN_HEIGHT)
         return;
 
     TempBufferIndicesStored = 0;
@@ -812,14 +815,14 @@ void CWeather::RenderRainStreaks()
         vec.x = xCoor[i] - TheCamera.GetPosition().x;
         vec.y = yCoor[i] - TheCamera.GetPosition().y;
         vec.z = zCoor[i] - TheCamera.GetPosition().z;
-        if (rainAlpha[i] <= 0 || zCoor[i] <= 0.0f || vec.Magnitude() > 8.0f)
+        if (rainAlpha[i] <= 0 || zCoor[i] <= 0.0f || vec.Magnitude() > RAIN_STREAK_MAX_DIST)
         {
-            xCoor[i] = TheCamera.GetPosition().x + TheCamera.GetMatrix().GetForward().x * 6.0f +
-                       CGeneral::GetRandomNumberInRange(-2.5f, 2.5f);
-            yCoor[i] = TheCamera.GetPosition().y + TheCamera.GetMatrix().GetForward().y * 6.0f +
-                       CGeneral::GetRandomNumberInRange(-2.5f, 2.5f);
-            zCoor[i] = TheCamera.GetPosition().z + TheCamera.GetMatrix().GetForward().z * 6.0f +
-                       CGeneral::GetRandomNumberInRange(-2.5f, 2.5f);
+            xCoor[i] = TheCamera.GetPosition().x + TheCamera.GetMatrix().GetForward().x * RAIN_STREAK_AHEAD_DIST +
+                       CGeneral::GetRandomNumberInRange(-RAIN_STREAK_SCATTER, RAIN_STREAK_SCATTER);
+            yCoor[i] = TheCamera.GetPosition().y + TheCamera.GetMatrix().GetForward().y * RAIN_STREAK_AHEAD_DIST +
+                       CGeneral::GetRandomNumberInRange(-RAIN_STREAK_SCATTER, RAIN_STREAK_SCATTER);
+            zCoor[i] = TheCamera.GetPosition().z + TheCamera.GetMatrix().GetForward().z * RAIN_STREAK_AHEAD_DIST +
+                       CGeneral::GetRandomNumberInRange(-RAIN_STREAK_SCATTER, RAIN_STREAK_SCATTER);
             rainAlpha[i] = CurrentRainParticleStrength * 0.6f;
         }
 
@@ -920,13 +923,13 @@ void CWeather::UpdateInTunnelness()
     if (CCullZones::CurrentFlags_Camera & ATTRZONE_INTUNNELNESS)
     {
         RequestedInTunnelness = 1.0f;
-        float DistFromTheLight = 100.0f;
+        float DistFromTheLight = TUNNEL_LIGHT_DIST;
         CVector LineStart = TheCamera.GetPosition();
         LineStart.z = 0.0f;
         CVector LineEnd = TheCamera.GetForward();
         LineEnd.z = 0.0f;
         LineEnd.Normalise();
-        LineEnd *= 100.0f;
+        LineEnd *= TUNNEL_LIGHT_DIST;
         LineEnd += LineStart;
 
         static CVector TunnelEnd1(85.0f, -1020.0f, 0.0f);
@@ -935,11 +938,11 @@ void CWeather::UpdateInTunnelness()
         DistFromTheLight = CMaths::Min(DistFromTheLight, CCollision::DistToLine(&LineStart, &LineEnd, &TunnelEnd1));
         DistFromTheLight = CMaths::Min(DistFromTheLight, CCollision::DistToLine(&LineStart, &LineEnd, &TunnelEnd2));
 
-        RequestedInTunnelness = CMaths::Min(RequestedInTunnelness, DistFromTheLight / 100.0f);
+        RequestedInTunnelness = CMaths::Min(RequestedInTunnelness, DistFromTheLight / TUNNEL_LIGHT_DIST);
     }
 
     float Diff = RequestedInTunnelness - InTunnelness;
-    float MaxChange = CTimer::GetTimeStep() * 0.01f;
+    float MaxChange = CTimer::GetTimeStep() * TUNNEL_CHANGE_RATE;
 
     if (CMaths::Abs(Diff) < MaxChange)
         InTunnelness = RequestedInTunnelness;

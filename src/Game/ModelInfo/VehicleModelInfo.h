@@ -335,6 +335,9 @@ public:
     static void SetupLightFlags(CVehicle *pVehicle);
     void SetCustomCarPlateText(char *pText);
     char *GetCustomCarPlateText();
+    // ahead of SetCustomCarPlateDesign, where libGTASA's DWARF declares it after GetCustomCarPlateDesign (:299):
+    // script10.cpp's copies run CustomCarPlatingAvailable 46a540, SetCustomCarPlateDesign 46a550
+    bool8 CustomCarPlatingAvailable() { return pCustomPlateMaterial != NULL; }
     void SetCustomCarPlateDesign(uint8 carplateDesign) { nCarplateDesign = carplateDesign; }
     uint8 GetCustomCarPlateDesign() { return nCarplateDesign; }
     static RpMaterial *HasAlphaMaterialCB(RpMaterial *pMaterial, void *pData);
@@ -381,7 +384,6 @@ public:
     void SetVehicleUpgrade(int32 index, int32 modelId) { m_upgradeModels[index] = modelId; }
     static const CLinkedUpgradeList &GetLinkedUpgradeList() { return ms_linkedUpgrades; }
     void SetWheelUpgradeClass(int8 wheelClass) { m_wheelUpgradeClass = wheelClass; }
-    bool8 CustomCarPlatingAvailable() { return pCustomPlateMaterial != NULL; }
     RpMaterial *GetCustomPlateMaterial() { return pCustomPlateMaterial; }
     Int32 GetNumTimesUsed() { return m_NumTimesUsed; }
     void ResetNumTimesUsed() { m_NumTimesUsed = 0; }

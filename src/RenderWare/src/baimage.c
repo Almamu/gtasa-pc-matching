@@ -515,7 +515,7 @@ RwImage *RwImageApplyMask(RwImage *image, const RwImage *mask)
 
 const RwChar *RwImageSetPath(const RwChar *path)
 {
-    RwInt32 size = rwstrlen(path) + 1;
+    RwInt32 size = (RwInt32)rwstrlen(path) + 1;
 
     if (size > RWIMAGEGLOBAL(imagePathSize))
     {
@@ -643,12 +643,12 @@ static const RwChar *ImagePathForAllFullNames(const RwChar *filename, RwInt32 ex
         nextPathElement = rwstrchr(pathElement, ';');
         if (nextPathElement)
         {
-            pathElementLength = nextPathElement - pathElement;
+            pathElementLength = (RwInt32)(nextPathElement - pathElement);
             nextPathElement++;
         }
         else
         {
-            pathElementLength = rwstrlen(pathElement);
+            pathElementLength = (RwInt32)rwstrlen(pathElement);
         }
 
         pathsize = (RwInt32)rwstrlen(filename) + pathElementLength + extraBytes;

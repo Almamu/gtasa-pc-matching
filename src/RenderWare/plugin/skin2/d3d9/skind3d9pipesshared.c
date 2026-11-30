@@ -143,7 +143,8 @@ _rpSkinD3D9CreatePlainPipe(void)
     {
         _rpSkinGlobals.platform.hardwareVS = TRUE;
         _rpSkinGlobals.platform.maxNumConstants = d3dCaps->MaxVertexShaderConst;
-        _rpSkinGlobals.platform.maxNumBones = (_rpSkinGlobals.platform.maxNumConstants - 12) / 3;
+        _rpSkinGlobals.platform.maxNumBones = (_rpSkinGlobals.platform.maxNumConstants - rpSKIND3D9RESERVEDCONSTANTS) /
+                                              rpSKIND3D9CONSTANTSPERBONE;
     }
     else
     {

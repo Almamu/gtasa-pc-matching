@@ -130,7 +130,7 @@ static RwBool HeapSuperBlockReset(rxHeapSuperBlockDescriptor *superBlock, rxHeap
         blockHdrPrincipal->next = blockHdrEnd;
         blockHdrEnd->prev = blockHdrPrincipal;
 
-        blockHdrPrincipal->size = (RwUInt8 *)blockHdrEnd - (RwUInt8 *)(blockHdrPrincipal + 1);
+        blockHdrPrincipal->size = (RwUInt32)((RwUInt8 *)blockHdrEnd - (RwUInt8 *)(blockHdrPrincipal + 1));
         blockHdrPrincipal->freeEntry = freeEntry;
 
         freeEntry->ptr = blockHdrPrincipal;

@@ -212,6 +212,9 @@ public:
     bool GetIsOnScreen();
     bool GetIsBoundingBoxOnScreen();
     bool IsEntityOccluded();
+    // ahead of IsInCurrentArea, where libGTASA's DWARF declares it after SetLod (:197): streaming.cpp's copies run
+    // GetRwObject 406fe0, GetLod 406ff0, IsInCurrentArea 407000
+    CEntity *GetLod() { return m_pLod; }
     bool IsInCurrentArea() { return m_areaCode == CGame::currArea || m_areaCode == AREA_CODE_ALL ? true : false; }
     bool IsInArea(int32 area) { return (GetAreaCode() == area || GetAreaCode() == AREA_CODE_ALL) ? true : false; }
     bool IsVisible();
@@ -261,7 +264,6 @@ public:
     void SetLodIndex(s_native index) { m_pLod = (CEntity *)index; }
     s_native GetLodIndex() { return (s_native)m_pLod; }
     void SetLod(CEntity *pEntity) { m_pLod = pEntity; }
-    CEntity *GetLod() { return m_pLod; }
     void AddLodChild() { numLodChildren++; }
     void RemoveLodChild() { numLodChildren--; }
     int32 GetNumLodChildren() { return numLodChildren; }

@@ -13,6 +13,12 @@
 
 /* D3D9's is 8 bytes here (Android's OpenGL one has a single maxWeights). The SDK's headers don't have it, so the field
    names are ours */
+
+/* the vertex shader's bone matrices: each takes three constants (its transposed 4x3), after the constants the shader
+   keeps for itself, which _rpSkinD3D9CreatePlainPipe leaves out of maxNumBones */
+#define rpSKIND3D9CONSTANTSPERBONE 3 /* real name unknown */
+#define rpSKIND3D9RESERVEDCONSTANTS 12 /* real name unknown */
+
 struct SkinPlatformData
 {
     /* how many bone matrices the vertex shader needs: the split data's boneLimit, or numUsedBones (_rxD3D9SkinInstance) */
