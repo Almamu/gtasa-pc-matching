@@ -165,7 +165,7 @@ CTask *CTaskComplexTreatAccident::CreateFirstSubTask(CPed *pPed)
         m_pAccident->m_pInjuredPed->m_nTimeOfDeath = CTimer::GetTimeInMilliseconds();
         pPed->Say(CONTEXT_GLOBAL_VICTIM, 0, 1.0f, false, false, false);
         g_ikChainMan.LookAt("TaskTreatAccident", pPed, m_pAccident->m_pInjuredPed, TREAT_ACCIDENT_LOOK_TIME, BONETAG_HEAD, NULL, true,
-                            0.25f, 500, 3, false);
+                            LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
         return CreateSubTask(CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING, pPed);
     }
     return CreateSubTask(CTaskTypes::TASK_NONE, pPed);

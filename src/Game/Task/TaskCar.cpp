@@ -1237,7 +1237,7 @@ CTask *CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(CPed *pPed)
                     time = CGeneral::GetRandomNumberInRange(ENTER_CAR_LOOK_AT_STRANGER_MIN_TIME,
                                                             ENTER_CAR_LOOK_AT_STRANGER_MAX_TIME);
                 g_ikChainMan.LookAt("TaskEnterCar", m_pTargetVehicle->pPassengers[i], pPed, time, BONETAG_HEAD, NULL,
-                                    false, 0.5f, 350, 3, false);
+                                    false, 0.5f, 350, LOOK_AT_DEFAULT_PRIORITY, false);
             }
         }
         if (m_pTargetVehicle->pDriver)
@@ -1250,7 +1250,7 @@ CTask *CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(CPed *pPed)
                 time = CGeneral::GetRandomNumberInRange(ENTER_CAR_LOOK_AT_STRANGER_MIN_TIME,
                                                         ENTER_CAR_LOOK_AT_STRANGER_MAX_TIME);
             g_ikChainMan.LookAt("TaskEnterCar", m_pTargetVehicle->pDriver, pPed, time, BONETAG_HEAD, NULL, false, 0.5f,
-                                350, 3, false);
+                                350, LOOK_AT_DEFAULT_PRIORITY, false);
         }
     }
     return pNextSubTask;
@@ -2954,7 +2954,8 @@ void CTaskSimpleCarDrive::TriggerIK(CPed *pPed)
             if (!g_ikChainMan.IsLooking(pPed) &&
                 CGeneral::GetRandomNumberInRange(0, 100) < CAR_DRIVE_LOOK_AT_TARGET_CHANCE)
                 g_ikChainMan.LookAt("DriveCar", pPed, FindPlayerPed(0), CAR_DRIVE_LOOK_AT_TARGET_TIME, BONETAG_HEAD,
-                                    NULL, false, 0.25f, 500, 3, false);
+                                    NULL, false, LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME,
+                                    LOOK_AT_DEFAULT_PRIORITY, false);
         }
         else if (m_pTargetVehicle->AutoPilot.Mission == CAutoPilot::MISSION_RAMCAR_FARAWAY ||
                  m_pTargetVehicle->AutoPilot.Mission == CAutoPilot::MISSION_RAMCAR_CLOSE)
@@ -2968,10 +2969,12 @@ void CTaskSimpleCarDrive::TriggerIK(CPed *pPed)
                     if (((CVehicle *)m_pTargetVehicle->AutoPilot.pTargetEntity)->pDriver)
                         g_ikChainMan.LookAt(
                             "DriveCar", pPed, ((CVehicle *)m_pTargetVehicle->AutoPilot.pTargetEntity)->pDriver,
-                            CAR_DRIVE_LOOK_AT_TARGET_TIME, BONETAG_HEAD, NULL, false, 0.25f, 500, 3, false);
+                            CAR_DRIVE_LOOK_AT_TARGET_TIME, BONETAG_HEAD, NULL, false, LOOK_AT_DEFAULT_SPEED,
+                            LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
                     else
                         g_ikChainMan.LookAt("DriveCar", pPed, m_pTargetVehicle->AutoPilot.pTargetEntity,
-                                            CAR_DRIVE_LOOK_AT_TARGET_TIME, -1, NULL, false, 0.25f, 500, 3, false);
+                                            CAR_DRIVE_LOOK_AT_TARGET_TIME, -1, NULL, false, LOOK_AT_DEFAULT_SPEED,
+                                            LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
                 }
             }
         }

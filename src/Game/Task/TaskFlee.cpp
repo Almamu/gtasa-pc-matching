@@ -157,7 +157,8 @@ CTask *CTaskComplexFleePoint::ControlSubTask(CPed *pPed)
         else if (m_timer.IsSet() && m_timer.IsOutOfTime())
             pReturnTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_SEQUENCE);
         if (!g_ikChainMan.IsLooking(pPed) && CGeneral::GetRandomNumberInRange(0, 100) <= FLEE_LOOK_BACK_CHANCE)
-            g_ikChainMan.LookAt("TaskFleePoint", pPed, NULL, FLEE_LOOK_BACK_TIME, -1, &m_vFleePos, false, 0.25f, 500, 3, false);
+            g_ikChainMan.LookAt("TaskFleePoint", pPed, NULL, FLEE_LOOK_BACK_TIME, -1, &m_vFleePos, false,
+                                LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
     }
     else
     {
@@ -266,9 +267,11 @@ CTask *CTaskComplexFleeEntity::CreateFirstSubTask(CPed *pPed)
     if (!g_ikChainMan.IsLooking(pPed))
     {
         if (m_pFleeEntity->GetIsTypePed())
-            g_ikChainMan.LookAt("TaskFleeEntity", pPed, m_pFleeEntity, FLEE_ENTITY_LOOK_TIME, BONETAG_HEAD, NULL, true, 0.25f, 500, 3, false);
+            g_ikChainMan.LookAt("TaskFleeEntity", pPed, m_pFleeEntity, FLEE_ENTITY_LOOK_TIME, BONETAG_HEAD, NULL, true,
+                                LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
         else
-            g_ikChainMan.LookAt("TaskFleeEntity", pPed, m_pFleeEntity, FLEE_ENTITY_LOOK_TIME, -1, NULL, true, 0.25f, 500, 3, false);
+            g_ikChainMan.LookAt("TaskFleeEntity", pPed, m_pFleeEntity, FLEE_ENTITY_LOOK_TIME, -1, NULL, true,
+                                LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
     }
     m_timer.Set(CTimer::GetTimeInMilliseconds(), m_iEntityPosCheckPeriod);
     m_vFleePos = m_pFleeEntity->GetPosition();
@@ -464,7 +467,8 @@ CTask *CTaskComplexSmartFleePoint::ControlSubTask(CPed *pPed)
         }
         if (m_iMoveState == PEDMOVE_RUN && !g_ikChainMan.IsLooking(pPed) &&
             CGeneral::GetRandomNumberInRange(0, 100) <= FLEE_LOOK_BACK_CHANCE)
-            g_ikChainMan.LookAt("TaskSmartFleePoint", pPed, NULL, FLEE_LOOK_BACK_TIME, -1, &m_vFleePos, false, 0.25f, 500, 3, false);
+            g_ikChainMan.LookAt("TaskSmartFleePoint", pPed, NULL, FLEE_LOOK_BACK_TIME, -1, &m_vFleePos, false,
+                                LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
     }
     else
     {
@@ -578,9 +582,12 @@ CTask *CTaskComplexSmartFleeEntity::CreateFirstSubTask(CPed *pPed)
         if (!g_ikChainMan.IsLooking(pPed))
         {
             if (m_pFleeEntity->GetIsTypePed())
-                g_ikChainMan.LookAt("TaskSmartFleeEntity", pPed, m_pFleeEntity, FLEE_ENTITY_LOOK_TIME, BONETAG_HEAD, NULL, true, 0.25f, 500, 3, false);
+                g_ikChainMan.LookAt("TaskSmartFleeEntity", pPed, m_pFleeEntity, FLEE_ENTITY_LOOK_TIME, BONETAG_HEAD,
+                                    NULL, true, LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME,
+                                    LOOK_AT_DEFAULT_PRIORITY, false);
             else
-                g_ikChainMan.LookAt("TaskSmartFleeEntity", pPed, m_pFleeEntity, FLEE_ENTITY_LOOK_TIME, -1, NULL, true, 0.25f, 500, 3, false);
+                g_ikChainMan.LookAt("TaskSmartFleeEntity", pPed, m_pFleeEntity, FLEE_ENTITY_LOOK_TIME, -1, NULL, true,
+                                    LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
             return CreateSubTask(CTaskTypes::TASK_COMPLEX_SMART_FLEE_POINT);
         }
     }

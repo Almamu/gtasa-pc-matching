@@ -55,6 +55,17 @@ enum
 #define PAD_MELEE_ATTACK_SQUARE 3  // real name unknown
 #define PAD_MELEE_ATTACK_TRIANGLE 4  // real name unknown
 
+// DisablePlayerControls' bits: who has taken the player's controls away, each set and cleared by its
+// DisableControls*/EnableControls* pair below. Real names unknown: Android has the literals. The DWARF's
+// DisableControlsCranes and DisableControlsFadeOut have no body in libGTASA or here, so their bits are unknown
+#define DISABLE_CONTROLS_CAMERA 0x1  // real name unknown
+#define DISABLE_CONTROLS_GARAGES 0x4  // real name unknown
+#define DISABLE_CONTROLS_PED_CODE 0x8  // real name unknown
+#define DISABLE_CONTROLS_SCRIPT 0x20  // real name unknown
+#define DISABLE_CONTROLS_PHONES 0x40  // real name unknown
+#define DISABLE_CONTROLS_CUTSCENES 0x80  // real name unknown
+#define DISABLE_CONTROLS_SHORT_CUT 0x100  // real name unknown
+
 class CPed;
 class CPlayerPed;
 
@@ -545,28 +556,28 @@ public:
     // copies are (43e140, 43e150)
     bool IsDisabled() { return DisablePlayerControls != 0 ? true : false; }
     // libGTASA inlines EnableControlsCamera from Pad.h:807, among the in-class one-liners of 805-823 (CamControl's calls)
-    void DisableControlsCamera() { DisablePlayerControls |= 0x1; }
-    void EnableControlsCamera() { DisablePlayerControls &= ~0x1; }
+    void DisableControlsCamera() { DisablePlayerControls |= DISABLE_CONTROLS_CAMERA; }
+    void EnableControlsCamera() { DisablePlayerControls &= ~DISABLE_CONTROLS_CAMERA; }
     // libGTASA's DWARF declares these (Pad.h:808-809); no libGTASA unit defines them: a payment (#3499)
     void DisableControlsCranes();
     void EnableControlsCranes();
-    void DisableControlsGarages() { DisablePlayerControls |= 0x4; }
-    void EnableControlsGarages() { DisablePlayerControls &= ~0x4; }
-    void DisableControlsPedCode() { DisablePlayerControls |= 0x8; }
-    void EnableControlsPedCode() { DisablePlayerControls &= ~0x8; }
+    void DisableControlsGarages() { DisablePlayerControls |= DISABLE_CONTROLS_GARAGES; }
+    void EnableControlsGarages() { DisablePlayerControls &= ~DISABLE_CONTROLS_GARAGES; }
+    void DisableControlsPedCode() { DisablePlayerControls |= DISABLE_CONTROLS_PED_CODE; }
+    void EnableControlsPedCode() { DisablePlayerControls &= ~DISABLE_CONTROLS_PED_CODE; }
     // Android's Pad.h:501-502 and libGTASA's DWARF, which no libGTASA unit defines: a payment for
     // UserTrackSkipButtonJustPressed's inline body (#3751)
     void DisableControlsFadeOut();
     void EnableControlsFadeOut();
-    void DisableControlsCutscenes() { DisablePlayerControls |= 0x80; }
-    void EnableControlsCutscenes() { DisablePlayerControls &= ~0x80; }
-    void DisableControlsPhones() { DisablePlayerControls |= 0x40; }
-    void EnableControlsPhones() { DisablePlayerControls &= ~0x40; }
+    void DisableControlsCutscenes() { DisablePlayerControls |= DISABLE_CONTROLS_CUTSCENES; }
+    void EnableControlsCutscenes() { DisablePlayerControls &= ~DISABLE_CONTROLS_CUTSCENES; }
+    void DisableControlsPhones() { DisablePlayerControls |= DISABLE_CONTROLS_PHONES; }
+    void EnableControlsPhones() { DisablePlayerControls &= ~DISABLE_CONTROLS_PHONES; }
     // libGTASA declares it here (Pad.h:822, between its in-class neighbours at 816-823); gamelogic.cpp has its copy (441100)
-    void DisableControlsShortCut() { DisablePlayerControls |= 0x100; }
-    void EnableControlsShortCut() { DisablePlayerControls &= ~0x100; }
-    void DisableControlsScript() { DisablePlayerControls |= 0x20; }
-    void EnableControlsScript() { DisablePlayerControls &= ~0x20; }
+    void DisableControlsShortCut() { DisablePlayerControls |= DISABLE_CONTROLS_SHORT_CUT; }
+    void EnableControlsShortCut() { DisablePlayerControls &= ~DISABLE_CONTROLS_SHORT_CUT; }
+    void DisableControlsScript() { DisablePlayerControls |= DISABLE_CONTROLS_SCRIPT; }
+    void EnableControlsScript() { DisablePlayerControls &= ~DISABLE_CONTROLS_SCRIPT; }
 };
 
 extern CPad Pads[];

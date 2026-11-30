@@ -241,8 +241,8 @@ CTask *CTaskComplexGangLeader::ControlSubTask(CPed *pPed)
             int32 memberId = CGeneral::GetRandomNumberInRange(0, (int32)CPedGroupMembership::MAX_NUM_MEMBERS);
             CPed *pPedToLookAt = m_pPedGroup->GetGroupMembership()->GetMember(memberId);
             if (pPedToLookAt && pPedToLookAt != pPed)
-                g_ikChainMan.LookAt("TaskGangLeader", pPed, pPedToLookAt, time, BONETAG_HEAD, NULL, true, 0.15f, 500, 3,
-                                    false);
+                g_ikChainMan.LookAt("TaskGangLeader", pPed, pPedToLookAt, time, BONETAG_HEAD, NULL, true, 0.15f,
+                                    LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
         }
 
         if (m_animsReferenced && pPed->GetMoveState() < PEDMOVE_RUN)
@@ -903,8 +903,8 @@ CTask *CTaskComplexGangFollower::ControlSubTask(CPed *pPed)
             if (pPedToLookAt == pPed)
                 pPedToLookAt = m_pLeader;
             if (pPedToLookAt)
-                g_ikChainMan.LookAt("TaskGangFollower", pPed, pPedToLookAt, time, BONETAG_HEAD, NULL, true, 0.15f, 500,
-                                    3, false);
+                g_ikChainMan.LookAt("TaskGangFollower", pPed, pPedToLookAt, time, BONETAG_HEAD, NULL, true, 0.15f,
+                                    LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
         }
 
         if (m_animsReferenced && pPed->GetMoveState() < PEDMOVE_RUN)
@@ -1666,7 +1666,7 @@ CTask *CTaskGangHassleVehicle::ControlSubTask(CPed *pPed)
         CPed *pPedToLookAt = m_pVehicle->pDriver;
         if (pPedToLookAt)
             g_ikChainMan.LookAt("TaskHassleVehicle", pPed, pPedToLookAt, (int32)time, BONETAG_HEAD, NULL, true, 0.15f,
-                                500, 3, false);
+                                LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
     }
 
     if (m_pSubTask && (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_TRACK_ENTITY ||
@@ -2080,7 +2080,7 @@ CTask *CTaskComplexStareAtPed::ControlSubTask(CPed *pPed)
         if (!m_lookInitialised)
         {
             g_ikChainMan.LookAt("TaskStareAtPed", pPed, m_pPed, STARE_AT_PED_LOOK_TIME, BONETAG_HEAD, NULL, true, 0.15f,
-                                500, 3, false);
+                                LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
             m_lookInitialised = true;
         }
         else
@@ -2090,7 +2090,7 @@ CTask *CTaskComplexStareAtPed::ControlSubTask(CPed *pPed)
                 triggerLook = true;
             if (triggerLook)
                 g_ikChainMan.LookAt("TaskStareAtPed", pPed, m_pPed, STARE_AT_PED_LOOK_TIME, BONETAG_HEAD, NULL, true,
-                                    0.15f, 500, 3, false);
+                                    0.15f, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
         }
 
         if (m_animsReferenced && m_pPed && m_pPedGroup && m_pPedGroup->GetGroupMembership()->GetLeader())
@@ -2222,8 +2222,8 @@ CTask *CTaskComplexSignalAtPed::CreateFirstSubTask(CPed *pPed)
         return NULL;
 
     pPed->StopPlayingHandSignal();
-    g_ikChainMan.LookAt("TaskSignalAtPed", pPed, m_pPed, SIGNAL_AT_PED_LOOK_TIME, BONETAG_HEAD, NULL, true, 0.15f, 500,
-                        3, false);
+    g_ikChainMan.LookAt("TaskSignalAtPed", pPed, m_pPed, SIGNAL_AT_PED_LOOK_TIME, BONETAG_HEAD, NULL, true, 0.15f,
+                        LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
     return new CTaskComplexTurnToFaceEntityOrCoord(m_pPed, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac,
                                                    CTaskSimpleAchieveHeading::ms_fHeadingTolerance);
 }
@@ -3008,8 +3008,8 @@ CTask *CTaskComplexProstituteSolicit::CreateNextSubTask(CPed *pPed)
     switch (m_pSubTask->GetTaskType())
     {
     case CTaskTypes::TASK_COMPLEX_SEEK_ENTITY:
-        g_ikChainMan.LookAt("TaskProzzy", pPed, m_pPunterPed, PROSTITUTE_LOOK_TIME, -1, NULL, false, 0.25f, 500, 3,
-                            false);
+        g_ikChainMan.LookAt("TaskProzzy", pPed, m_pPunterPed, PROSTITUTE_LOOK_TIME, -1, NULL, false,
+                            LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
         pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY, pPed);
         break;
     case CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY:
@@ -3048,8 +3048,8 @@ CTask *CTaskComplexProstituteSolicit::CreateNextSubTask(CPed *pPed)
         pNextSubTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_LEAVE_CAR, pPed);
         break;
     case CTaskTypes::TASK_COMPLEX_LEAVE_CAR:
-        g_ikChainMan.LookAt("TaskProzzy", pPed, m_pPunterPed, PROSTITUTE_LEAVE_LOOK_TIME, -1, NULL, false, 0.25f, 500,
-                            3, false);
+        g_ikChainMan.LookAt("TaskProzzy", pPed, m_pPunterPed, PROSTITUTE_LEAVE_LOOK_TIME, -1, NULL, false,
+                            LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
         pNextSubTask = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
         break;
     }

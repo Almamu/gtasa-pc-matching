@@ -3962,35 +3962,53 @@ void CVehicle::DoSunGlare()
         for (; TranglesDone <= pColData->m_nNoOfTriangles - 2; TranglesDone += 2)
         {
             TriangleIndices[0] = pColData->m_pTriangleArray[TranglesDone].m_nIndex1;
-            TriangleCoors[0] = CVector((pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].z / 128.0f));
+            TriangleCoors[0] =
+                CVector((pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].x / COMPRESSED_TRANSLATION_SCALE),
+                        (pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].y / COMPRESSED_TRANSLATION_SCALE),
+                        (pColData->m_pTriCompressedVectorArray[TriangleIndices[0]].z / COMPRESSED_TRANSLATION_SCALE));
 
             if (TriangleCoors[0].z > 0.0f)
             {
                 TriangleIndices[1] = pColData->m_pTriangleArray[TranglesDone].m_nIndex2;
-                TriangleCoors[1] = CVector((pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].z / 128.0f));
+                TriangleCoors[1] = CVector(
+                    (pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].x / COMPRESSED_TRANSLATION_SCALE),
+                    (pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].y / COMPRESSED_TRANSLATION_SCALE),
+                    (pColData->m_pTriCompressedVectorArray[TriangleIndices[1]].z / COMPRESSED_TRANSLATION_SCALE));
                 TriangleIndices[2] = pColData->m_pTriangleArray[TranglesDone].m_nIndex3;
-                TriangleCoors[2] = CVector((pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].z / 128.0f));
+                TriangleCoors[2] = CVector(
+                    (pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].x / COMPRESSED_TRANSLATION_SCALE),
+                    (pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].y / COMPRESSED_TRANSLATION_SCALE),
+                    (pColData->m_pTriCompressedVectorArray[TriangleIndices[2]].z / COMPRESSED_TRANSLATION_SCALE));
 
                 PointsNotShared = 0;
                 TestIndex = pColData->m_pTriangleArray[TranglesDone + 1].m_nIndex1;
                 if (TestIndex != TriangleIndices[0] && TestIndex != TriangleIndices[1] &&
                     TestIndex != TriangleIndices[2])
                 {
-                    TriangleCoors[3] = CVector((pColData->m_pTriCompressedVectorArray[TestIndex].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].z / 128.0f));
+                    TriangleCoors[3] =
+                        CVector((pColData->m_pTriCompressedVectorArray[TestIndex].x / COMPRESSED_TRANSLATION_SCALE),
+                                (pColData->m_pTriCompressedVectorArray[TestIndex].y / COMPRESSED_TRANSLATION_SCALE),
+                                (pColData->m_pTriCompressedVectorArray[TestIndex].z / COMPRESSED_TRANSLATION_SCALE));
                     PointsNotShared++;
                 }
                 TestIndex = pColData->m_pTriangleArray[TranglesDone + 1].m_nIndex2;
                 if (TestIndex != TriangleIndices[0] && TestIndex != TriangleIndices[1] &&
                     TestIndex != TriangleIndices[2])
                 {
-                    TriangleCoors[3] = CVector((pColData->m_pTriCompressedVectorArray[TestIndex].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].z / 128.0f));
+                    TriangleCoors[3] =
+                        CVector((pColData->m_pTriCompressedVectorArray[TestIndex].x / COMPRESSED_TRANSLATION_SCALE),
+                                (pColData->m_pTriCompressedVectorArray[TestIndex].y / COMPRESSED_TRANSLATION_SCALE),
+                                (pColData->m_pTriCompressedVectorArray[TestIndex].z / COMPRESSED_TRANSLATION_SCALE));
                     PointsNotShared++;
                 }
                 TestIndex = pColData->m_pTriangleArray[TranglesDone + 1].m_nIndex3;
                 if (TestIndex != TriangleIndices[0] && TestIndex != TriangleIndices[1] &&
                     TestIndex != TriangleIndices[2])
                 {
-                    TriangleCoors[3] = CVector((pColData->m_pTriCompressedVectorArray[TestIndex].x / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].y / 128.0f), (pColData->m_pTriCompressedVectorArray[TestIndex].z / 128.0f));
+                    TriangleCoors[3] =
+                        CVector((pColData->m_pTriCompressedVectorArray[TestIndex].x / COMPRESSED_TRANSLATION_SCALE),
+                                (pColData->m_pTriCompressedVectorArray[TestIndex].y / COMPRESSED_TRANSLATION_SCALE),
+                                (pColData->m_pTriCompressedVectorArray[TestIndex].z / COMPRESSED_TRANSLATION_SCALE));
                     PointsNotShared++;
                 }
 
@@ -6416,25 +6434,25 @@ void CVehicle::ReactToVehicleDamage(CPed *pInflictor)
         if (pPassengers[0])
         {
             if (CGeneral::GetRandomTrueFalse())
-                g_ikChainMan.LookAt("ReactToVhclDam", pDriver, pPassengers[0], time, BONETAG_HEAD, NULL, false, 0.25f,
-                                    500, 3, false);
+                g_ikChainMan.LookAt("ReactToVhclDam", pDriver, pPassengers[0], time, BONETAG_HEAD, NULL, false,
+                                    LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
             else
-                g_ikChainMan.LookAt("ReactToVhclDam", pDriver, pInflictor, time, BONETAG_HEAD, NULL, false, 0.25f, 500,
-                                    3, false);
+                g_ikChainMan.LookAt("ReactToVhclDam", pDriver, pInflictor, time, BONETAG_HEAD, NULL, false,
+                                    LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
         }
         else
-            g_ikChainMan.LookAt("ReactToVhclDam", pDriver, pInflictor, time, BONETAG_HEAD, NULL, false, 0.25f, 500, 3,
-                                false);
+            g_ikChainMan.LookAt("ReactToVhclDam", pDriver, pInflictor, time, BONETAG_HEAD, NULL, false,
+                                LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
     }
     time = CGeneral::GetRandomNumberInRange(2000, 5000);
     if (pPassengers[0])
     {
         if (CGeneral::GetRandomTrueFalse())
-            g_ikChainMan.LookAt("ReactToVhclDam", pPassengers[0], pDriver, time, BONETAG_HEAD, NULL, false, 0.25f, 500,
-                                3, false);
+            g_ikChainMan.LookAt("ReactToVhclDam", pPassengers[0], pDriver, time, BONETAG_HEAD, NULL, false,
+                                LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
         else
-            g_ikChainMan.LookAt("ReactToVhclDam", pPassengers[0], pInflictor, time, BONETAG_HEAD, NULL, false, 0.25f,
-                                500, 3, false);
+            g_ikChainMan.LookAt("ReactToVhclDam", pPassengers[0], pInflictor, time, BONETAG_HEAD, NULL, false,
+                                LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
     }
 }
 

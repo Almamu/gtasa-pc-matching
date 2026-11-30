@@ -1028,7 +1028,7 @@ bool CTaskSimpleSitIdle::ProcessPed(CPed *pPed)
                 {
                     triggeredLookAt = true;
                     g_ikChainMan.LookAt("TaskSitIdle", pPed, pClosestPed, (int32)timeToLook, BONETAG_HEAD, NULL, false,
-                                        0.25f, 750, 3, false);
+                                        LOOK_AT_DEFAULT_SPEED, 750, LOOK_AT_DEFAULT_PRIORITY, false);
                 }
             }
             if (!triggeredLookAt)
@@ -1037,8 +1037,8 @@ bool CTaskSimpleSitIdle::ProcessPed(CPed *pPed)
                 lookAtPos += pPed->GetForward() * CGeneral::GetRandomNumberInRange(1.0f, SIT_IDLE_LOOK_MAX_FWD);
                 lookAtPos += pPed->GetRight() *
                              CGeneral::GetRandomNumberInRange(-SIT_IDLE_LOOK_MAX_SIDE, SIT_IDLE_LOOK_MAX_SIDE);
-                g_ikChainMan.LookAt("TaskSitIdle", pPed, NULL, (int32)timeToLook, -1, &lookAtPos, false, 0.25f, 750, 3,
-                                    false);
+                g_ikChainMan.LookAt("TaskSitIdle", pPed, NULL, (int32)timeToLook, -1, &lookAtPos, false,
+                                    LOOK_AT_DEFAULT_SPEED, 750, LOOK_AT_DEFAULT_PRIORITY, false);
             }
         }
     }

@@ -746,7 +746,8 @@ LOOK_AT:
                 if (currTarget->GetIsTypePed())
                     boneTag = BONETAG_HEAD;
                 g_ikChainMan.LookAt("ProcPlyrWeapon", pPlayerPed, currTarget, PLAYER_WEAPON_LOOK_TIME, boneTag, NULL,
-                                    false, 0.25f, 500, 3, false);
+                                    false, LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY,
+                                    false);
             }
             // the original's goto, not Android's `m_lastLookAtEntity = currTarget; return;` (an r15c splice): libGTASA
             // has one store row, on a real line (895:21), which a single store gives; Android's two stores merge into
