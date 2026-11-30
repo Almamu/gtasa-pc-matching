@@ -3,8 +3,8 @@
 //
 // Keys are translated as osw.cpp's gtaTranslateKey translates Windows' virtual keys: the named keys to RsKeyCodes, and
 // the rest to the character MapVirtualKey gives (an upper-case letter, a digit, the unshifted punctuation). The window
-// has no GL context yet: the renderer (phase 2) asks for one (SDL_GL_* attributes for GLES 2.0, as Android's driver
-// wants) and swaps in PortWindowSwap.
+// is made for a GL ES 2.0 context with 24-bit depth and 8-bit stencil, as Android's driver wants (Android's Linux
+// port, port/linux/platform/SDL.cpp, asks SDL for the same); the renderer creates it and swaps in PortWindowSwap.
 #include "platform.h"
 
 #include <SDL.h>
@@ -18,6 +18,7 @@
 namespace {
 
 SDL_Window *window;
+SDL_GLContext context;
 bool windowFullScreen;
 int wheelSinceRead;
 
@@ -175,6 +176,11 @@ int PortWindowGetVideoModes(PortVideoMode *modes, int maxModes)
 
 void *PortWindowCreate(const char *title, int width, int height, bool fullScreen)
 {
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+    SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
+    SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
     Uint32 flags = SDL_WINDOW_HIDDEN | SDL_WINDOW_OPENGL | (fullScreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
     window = SDL_CreateWindow(title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, width, height, flags);
     if (!window)
@@ -208,6 +214,9 @@ void PortWindowShow()
 
 void PortWindowDestroy()
 {
+    if (context)
+        SDL_GL_DeleteContext(context);
+    context = NULL;
     if (window)
         SDL_DestroyWindow(window);
     window = NULL;
@@ -302,8 +311,44 @@ bool PortWindowIsShiftDown(bool right)
 
 void PortWindowSwap(bool vsync)
 {
-    (void)vsync;  // the renderer's (phase 2): SDL_GL_SetSwapInterval and SDL_GL_SwapWindow on its context
+    if (!context)
+        return;
+    static int interval = -2;
+    if (interval != (vsync ? 1 : 0)) {
+        interval = vsync ? 1 : 0;
+        SDL_GL_SetSwapInterval(interval);
+    }
+    SDL_GL_SwapWindow(window);
 }
+
+bool PortWindowCreateGLContext()
+{
+    if (!window)
+        return false;
+    if (!context) {
+        context = SDL_GL_CreateContext(window);
+        if (!context) {
+            fprintf(stderr, "SDL_GL_CreateContext: %s\n", SDL_GetError());
+            return false;
+        }
+    }
+    return true;
+}
+
+void PortWindowGLMakeCurrent(bool current)
+{
+    if (SDL_GL_MakeCurrent(window, current ? context : NULL) != 0)
+        fprintf(stderr, "SDL_GL_MakeCurrent: %s\n", SDL_GetError());
+}
+
+void PortWindowGetDrawableSize(int *width, int *height)
+{
+    *width = *height = 0;
+    if (window)
+        SDL_GL_GetDrawableSize(window, width, height);
+}
+
+void *PortWindowGLGetProcAddress(const char *name) { return SDL_GL_GetProcAddress(name); }
 
 void PortWindowMessageBox(bool error, const char *title, const char *text)
 {

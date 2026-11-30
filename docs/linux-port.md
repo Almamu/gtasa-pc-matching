@@ -38,6 +38,13 @@ event) ends it with exit 0. Started from the menu, the game then crashes in its 
 (`CPopulation::GeneratePedsAtAttractors`, a bad 2d effect from `CEntity::GetRandom2dEffect`); `GTASA_PORT_PLAY` starts
 it without the crash in both window layers (#4569).
 
+**With GL ES 2** (#4449) the SDL2 build draws: RWMBR's GL ES 2 driver from Android (`port/linux/renderer/`) is
+RenderWare's device, on PC's RenderWare 3.6 core, and the front end shows as on PC (the splashes, the main menu with
+its fonts and textures from PC's TXDs, the loading screen). Measured on Xvfb with Mesa's llvmpipe (GL ES 3.2): the
+800x600 back buffer windowed, and scaled with its aspect into a 1280x1024 full-screen window; `GTASA_PORT_PLAY` loads
+and runs into the game (state 9) and exits 0. The 3D world, matfx, skinning and PC's own D3D9 render code still draw
+nothing (#4578, #4450, #4451). See [The renderer](#the-renderer-portlinuxrenderer).
+
 `port/linux/tools/compile-report.py` compiles every unit with its own command, platform units included:
 
 | compiler (`-m32`) | port units | platform units (to be replaced) | all of src/ | links |
@@ -81,9 +88,10 @@ Pad.cpp, ControllerConfig.cpp and Frontend_PC.cpp compile with no change: the po
 
 What stands for phases 2-5 (`port/linux/stubs/`), each behind the interface its phase replaces:
 
-- `render_null.cpp`: `_rwDeviceGetHandle`'s RenderWare device that draws nothing (rasters with memory, native textures
-  read past as named 1x1 textures, modes from the window layer, `RwCameraShowRaster` ends the frame there), the D3D9
-  driver's and plugins' entry points (matfx, skin2, anisot, native geometry, lights, nodes), and the game's D3D9 units
+- `render_null.cpp`: without GL ES 2 (the headless build, or `-DGTASA_PORT_RENDERER=null`), `_rwDeviceGetHandle`'s
+  RenderWare device that draws nothing (rasters with memory, native textures read past as named 1x1 textures,
+  `RwCameraShowRaster` ends the frame there). For both renderers: the video modes from the window layer, and the D3D9
+  driver's and plugins' entry points (matfx, skin2, anisot, native geometry, lights, nodes) and the game's D3D9 units
   (Pipes/MBR, TexturePool, StencilShadows, `CClouds::RenderHorizon`, which PC keeps in CustomCarEnvMapPipeline.cpp);
 - `audio_null.cpp`: `CAEAudioHardware` with 48 silent channels, so the audio engine's clients initialise as on PC, and
   `CUserTracksStuff` with no tracks;
@@ -98,6 +106,8 @@ cmake -S port/linux -B build/linux             # -DGTASA_PORT_WINDOW=headless fo
 cmake --build build/linux -- -k
 python3 port/linux/tools/compile-report.py build/linux
 GTASA_HEADLESS_FRAMES=3000 GTASA_PORT_TRACE=1 build/linux/gta_sa --data <the game's folder>   # GTASA_PORT_PLAY=1: into a game
+# (a shell whose PKG_CONFIG_PATH already lists x86-64 libraries, devenv's for one, can make pkg-config find a 64-bit
+#  libGLESv2: enter with `env -u PKG_CONFIG_PATH nix-shell ...`)
 # the SDL2 build on a virtual display: the window, the modes, the states it passed, how it ended
 nix-shell nix/linux-port-shell.nix --arg withXvfb true \
   --run 'python3 port/linux/tools/xvfb-check.py build/linux/gta_sa <the game's folder> --windowed'
@@ -110,6 +120,46 @@ fetches the i686 clang, glibc and libraries from the nix binary cache, and `cmak
 pkg-config with no toolchain file. `xvfb-check.py` runs the game on Xvfb with `WAYLAND_DISPLAY` dropped and
 `SDL_VIDEODRIVER=x11`, so it never opens a window on the desktop; `--wm <a window manager>` for full screen, which
 needs one to honour `_NET_WM_STATE_FULLSCREEN`, `--keys` for input through XTEST, `--close wm` for Alt+F4.
+
+### The renderer (`port/linux/renderer/`)
+
+Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `glesv2` (`GTASA_PORT_RENDERER`: `auto`,
+`gles2` or `null`):
+
+- `renderer/RWMBR/SDK/driver/mbr`, `rq`, `rq/es2` and `gl2toes2` are copied from `../gtasa-android/src/RWMBR/SDK`
+  (Android's tree at eab64cba3) with their relative layout, so their includes are Android's. The few headers of
+  Android's OS layer they include (`OSWrapper/arch64define.h`, `OS_BASE/OS/*.h`, `OS_BASE/LIB/LIBArray.h`) are
+  copied too, at the same relative place.
+- **RWMBR's core headers are shims.** Each of `RWMBR/SDK/src/*.h`, `src/plcore/*.h` and `os/mbr/ostypes.h` is one
+  line including `renderer/rwmbr_pc.h`, which is PC's `rwcore.h` and `rpworld.h` (the SDK's d3d9 ones, as the rest of
+  the port uses) plus what RWMBR's core has that PC's doesn't: its ES 2 platform ids, its raster private flags (0 on
+  PC, whose game never sets them and whose raster has an 8-bit `privateFlags`) and `RWERROR`. `src/texdb/batexdb.h`
+  keeps only the string hash and `TDBArray`: PC has no texture database. `driver/common/palquant.h` maps to PC's public
+  `RwPalQuant*`, and `Code/Core/fileMgr.h` to the game's `CFileMgr`.
+- **The public headers stay the SDK's d3d9 ones** for this phase: the game reads D3D9's types from them
+  (`RwIm2DVertex` is `RwD3D9Vertex`, the pipelines' instancing structures). What that costs the driver is in the copy,
+  each marked `PC:`. Whether the 3D pipelines need a port set of `rpworld.h` is #4578's question.
+- **What was changed in the copies** (each marked `PC:`): the device's mode and subsystem requests go to the port's
+  window layer first (`bawines2.cpp`: `PortDeviceSystem` in render_null.cpp); `_rwOpenGLOpen` starts the GL context
+  and the render queue, which Android's OS layer does before RenderWare opens; `_rwDeviceGetHandle` and
+  `_rwDeviceRegisterPlugin` have C linkage for PC's C core; Im2D draws from a copy of the game's D3D9 vertices with red
+  and blue swapped (a D3DCOLOR is blue first in memory); a 32-bit `rwRASTERFORMAT888` raster is made 8888, as D3D9's
+  X8R8G8B8 (the car plates write 4 bytes a pixel); the texture database's detail textures and alpha formats are gone
+  (`barstate.cpp`); the driver's memory macros pass RenderWare 3.6's hint (`barwtyp.h`); `drvmodel.h` takes PC's
+  vertex. #4579 lists the raster semantics still Android's, #4580 the render states.
+- `renderer/glue/rwmbr_os.cpp` is what the driver calls outside itself: Android's `OS_*` (mutexes, semaphores and
+  threads on pthreads; the screen), the texture database's hash, `GetMobileEffectSetting` (0: none of Android's
+  quality effects), `AllowDistanceFog` (always, as PC), `eglGetProcAddress` (SDL's).
+- **The context and the swap.** The window asks for GL ES 2.0 with 24-bit depth and 8-bit stencil (as Android's own
+  Linux port does). The render queue draws on its own thread, as on Android (`OS_ThreadMakeCurrent` makes the context
+  current there).
+- **The back buffer** is the video mode's size, PC's D3D9 back buffer: a framebuffer of that size is what RWMBR's
+  "back buffer" target binds. The swap scales it into the window with `glBlitFramebuffer` (GL ES 3.0, which Mesa and
+  the desktop drivers give an ES 2.0 request), keeping its aspect with black bars, so a full-screen window's size
+  never resizes the game's camera. A mode change resizes it at the next swap. Without ES 3.0 the game draws into the
+  window's own framebuffer, unscaled.
+- `GTASA_PORT_SCREENSHOT=<frame>:<file.ppm>` writes that frame's back buffer (counted in swaps) as a PPM, for checks
+  on a virtual display.
 
 ### Folders
 
@@ -440,9 +490,11 @@ The compat layer, the stand-in headers, the Win32 subset, the CMake build, and t
 
 - Bring `RWMBR/SDK/driver/mbr`, `rq`, `rq/es2` and `gl2toes2` in as `port/linux/renderer/` (or `src/RenderWare/driver/gl`
   under the switch), on PC's RenderWare 3.6 core (`src/RenderWare/src`, `world`, `plugin`) in place of
-  `driver/d3d9`.
+  `driver/d3d9`. **Done for the device, rasters, textures, Im2D and the swap (#4449: the front end draws)**; the
+  world's and atomics' pipelines, lights and Im3D are #4578.
 - Decide the public headers: the SDK's d3d9 `rwcore.h`/`rpworld.h`, or a port set with the GL platform's sections. The
-  game's pipelines read D3D9's instancing structures from them.
+  game's pipelines read D3D9's instancing structures from them. **The SDK's d3d9 ones for now (#4449)**; #4578 decides
+  for the pipelines.
 - Rewrite matfx's and skin2's D3D9 pipelines on the GL ones (Android's `plugin/matfx/mbr`, `plugin/skin2/mbr`).
 - Rewrite `src/Game/Pipes/MBR` (four units), `d3d9raster.c`, `d3d9texdic.c`, `TexturePool.cpp`, `RwCam.cpp`,
   `StencilShadows.cpp` and Main.cpp's D3D9 calls on `emu_*`, keeping PC's logic: CPU prelit lerp, PC's env map, PC's
