@@ -22,6 +22,19 @@ struct _rpD3D9LightData
 
 #define D3D9LIGHTS_MEMHINT (rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_EVENT | rwID_WORLDPIPEMODULE)
 
+/* How many entries LightsToEnable and LightIndexFree grow by when full */
+#define D3D9LIGHTSTOENABLEGROWTH 8 /* real name unknown */
+#define D3D9LIGHTINDEXFREEGROWTH 256 /* real name unknown */
+
+/* A new light's quadratic attenuation (its constant one is 1 and its linear one 0) */
+#define D3D9LIGHTDEFAULTQUADRATICATTENUATION 5.0f /* real name unknown */
+
+/* VideoCardMaxActiveLights when the caps' MaxActiveLights is 0: no limit */
+#define D3D9UNLIMITEDACTIVELIGHTS 0xffffffff /* real name unknown */
+
+/* A spot light's inner cone (Theta) is this much narrower than its outer one (Phi) once the cone reaches rwPI */
+#define D3D9SPOTLIGHTTHETAMARGIN 0.001f /* real name unknown */
+
 static D3DLIGHT9 PointLight;
 static D3DLIGHT9 DirectionalLight;
 /* Set to 0: the original's .bss has these after the two lights, in this order (c926b0-c926dc), which VC6 gives only
@@ -64,7 +77,7 @@ static RwUInt32 MaxLightsToDisable = 0;
         {                                                                                                              \
             RwUInt32 n = MaxLightsToEnable;                                                                            \
                                                                                                                        \
-            MaxLightsToEnable += 8;                                                                                    \
+            MaxLightsToEnable += D3D9LIGHTSTOENABLEGROWTH;                                                             \
                                                                                                                        \
             if (LightsToEnable == NULL)                                                                                \
             {                                                                                                          \
@@ -109,7 +122,7 @@ _rpD3D9LightConstructor(void *object, RwInt32 offsetInObject __RWUNUSED__, RwInt
         lightData->index = -1;
         lightData->attenuation.constant = 1.0f;
         lightData->attenuation.linear = 0.0f;
-        lightData->attenuation.quadratic = 5.0f;
+        lightData->attenuation.quadratic = D3D9LIGHTDEFAULTQUADRATICATTENUATION;
 
         return object;
     }
@@ -145,7 +158,7 @@ _rpD3D9LightDestructor(void *object, RwInt32 offsetInObject __RWUNUSED__, RwInt3
             {
                 if (NumLightIndexFree >= MaxLightIndexFree)
                 {
-                    MaxLightIndexFree += 256;
+                    MaxLightIndexFree += D3D9LIGHTINDEXFREEGROWTH;
 
                     if (LightIndexFree == NULL)
                     {
@@ -225,7 +238,7 @@ _rwD3D9LightsOpen(void)
     VideoCardMaxActiveLights = ((const D3DCAPS9 *)RwD3D9GetCaps())->MaxActiveLights;
     if (VideoCardMaxActiveLights == 0)
     {
-        VideoCardMaxActiveLights = 0xffffffff;
+        VideoCardMaxActiveLights = D3D9UNLIMITEDACTIVELIGHTS;
     }
 
     AmbientSaturated.red = 0.0f;
@@ -446,7 +459,7 @@ _rwD3D9LightLocalEnable(RpLight *light)
             }
             else
             {
-                PointLight.Theta = angle - 0.001f;
+                PointLight.Theta = angle - D3D9SPOTLIGHTTHETAMARGIN;
             }
             PointLight.Phi = angle;
         }
