@@ -346,6 +346,10 @@ MFIRST_PCH_UNIT = ("precompiled_mfirst.cpp", "gtasa_mfirst.pch")
 # (#3751), made and used as the second is
 VTIMER_PCH_THROUGH = "Game/precompiled_vtimer.h"
 VTIMER_PCH_UNIT = ("precompiled_vtimer.cpp", "gtasa_vtimer.pch")
+# the ninth, the sixth's headers with the animation headers ahead of AnimManager.h, for build.ANIM_PCH_UNITS (#3751),
+# made and used as the second is
+ANIM_PCH_THROUGH = "Game/precompiled_anim.h"
+ANIM_PCH_UNIT = ("precompiled_anim.cpp", "gtasa_anim.pch")
 # build.second_pch_header's file name: the header's through name and its unit
 SECOND_PCHS = {os.path.basename(build.EMPTY_PCH_HEADER): (EMPTY_PCH_THROUGH, EMPTY_PCH_UNIT),
                os.path.basename(build.MATHS_PCH_HEADER): (MATHS_PCH_THROUGH, MATHS_PCH_UNIT),
@@ -353,7 +357,8 @@ SECOND_PCHS = {os.path.basename(build.EMPTY_PCH_HEADER): (EMPTY_PCH_THROUGH, EMP
                os.path.basename(build.PLACEABLE_PCH_HEADER): (PLACEABLE_PCH_THROUGH, PLACEABLE_PCH_UNIT),
                os.path.basename(build.SHORT_PCH_HEADER): (SHORT_PCH_THROUGH, SHORT_PCH_UNIT),
                os.path.basename(build.MFIRST_PCH_HEADER): (MFIRST_PCH_THROUGH, MFIRST_PCH_UNIT),
-               os.path.basename(build.VTIMER_PCH_HEADER): (VTIMER_PCH_THROUGH, VTIMER_PCH_UNIT)}
+               os.path.basename(build.VTIMER_PCH_HEADER): (VTIMER_PCH_THROUGH, VTIMER_PCH_UNIT),
+               os.path.basename(build.ANIM_PCH_HEADER): (ANIM_PCH_THROUGH, ANIM_PCH_UNIT)}
 PCH_UNIT_TEXT = ("// What VS.NET 2002 makes the game's precompiled header from (/Yc of the forced include {through}, through"
                  " the\n// pragma), as tools/build.py does (pch_flags). Written by tools/gen-ide.py.\n#pragma hdrstop\n")
 VC6_CL = r"deps\vc6\BIN\CL.EXE"

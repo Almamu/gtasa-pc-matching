@@ -251,6 +251,27 @@
 						ForcedIncludeFiles="Game/precompiled_vtimer.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
+			<File
+				RelativePath="precompiled_anim.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_anim.pch"
+						ForcedIncludeFiles="Game/precompiled_anim.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_anim.pch"
+						ForcedIncludeFiles="Game/precompiled_anim.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
 		</Filter>
 		<Filter
 			Name="Animation">
@@ -390,17 +411,17 @@
 					Name="Matching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						PrecompiledHeaderThrough="Game/precompiled_short.h"
-						PrecompiledHeaderFile="$(IntDir)/gtasa_short.pch"
-						ForcedIncludeFiles="Game/precompiled_short.h;$(NoInherit)"/>
+						PrecompiledHeaderThrough="Game/precompiled_anim.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_anim.pch"
+						ForcedIncludeFiles="Game/precompiled_anim.h;$(NoInherit)"/>
 				</FileConfiguration>
 				<FileConfiguration
 					Name="NonMatching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						PrecompiledHeaderThrough="Game/precompiled_short.h"
-						PrecompiledHeaderFile="$(IntDir)/gtasa_short.pch"
-						ForcedIncludeFiles="Game/precompiled_short.h;$(NoInherit)"/>
+						PrecompiledHeaderThrough="Game/precompiled_anim.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_anim.pch"
+						ForcedIncludeFiles="Game/precompiled_anim.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
 			<File
