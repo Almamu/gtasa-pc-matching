@@ -686,8 +686,8 @@ public:
     static void LoadAfter();
     static void DoScriptSetupAfterPoolsHaveLoaded();
     static void ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEnt);
-    static void HighlightImportantArea(UInt32 AreaID, float X1, float Y1, float X2, float Y2, float CentreZ);
-    static void HighlightImportantAngledArea(UInt32 AreaID, float X1, float Y1, float X2, float Y2, float X3,
+    static void HighlightImportantArea(u_native AreaID, float X1, float Y1, float X2, float Y2, float CentreZ);
+    static void HighlightImportantAngledArea(u_native AreaID, float X1, float Y1, float X2, float Y2, float X3,
                                              float Y3, float X4, float Y4, float CentreZ);
     static Bool8 IsPedStopped(CPed *pPedToCheck);
     static Bool8 IsVehicleStopped(CVehicle *pVehicleToCheck);

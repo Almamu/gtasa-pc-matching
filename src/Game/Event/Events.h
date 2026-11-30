@@ -795,10 +795,10 @@ public:
         {
             if (m_pKnockedDownPed->GetPedType() == PEDTYPE_COP)
                 FindPlayerWanted(-1)->RegisterCrime(CRIME_RUNOVER_COP, GetInflictor()->GetPosition(),
-                                                    (uint32)m_pInflictor->pDriver, false);
+                                                    (u_native)m_pInflictor->pDriver, false);
             else
                 FindPlayerWanted(-1)->RegisterCrime(CRIME_RUNOVER_PED, GetInflictor()->GetPosition(),
-                                                    (uint32)m_pInflictor->pDriver, false);
+                                                    (u_native)m_pInflictor->pDriver, false);
         }
     }
     CPed *GetKnockedDownPed() const;

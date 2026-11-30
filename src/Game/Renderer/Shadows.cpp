@@ -176,7 +176,7 @@ void CShadows::AddPermanentShadow(UInt8 Type, RwTexture *pTexture, CVector *pCoo
     }
 }
 
-bool CShadows::StoreStaticShadow(UInt32 ID, UInt8 Type, RwTexture *pTexture, CVector *pCoors, float ForwardX,
+bool CShadows::StoreStaticShadow(u_native ID, UInt8 Type, RwTexture *pTexture, CVector *pCoors, float ForwardX,
                                  float ForwardY, float SideX, float SideY, Int16 Brightness, UInt8 Red, UInt8 Green,
                                  UInt8 Blue, float ShadowDepth, float TextureScale, float MaxDist, bool bFromTree,
                                  float Margin)
@@ -569,14 +569,14 @@ void CShadows::StoreShadowForVehicle(CVehicle *pVehicle, VEH_SHD_TYPE VehicleSha
             {
                 if (pVehicle->GetMatrix().GetUp().z > 0.0f)
                 {
-                    StoreStaticShadow((UInt32)pVehicle + 1, SHAD_TYPE_DARK, pShadowTexture, &ShadowPos,
+                    StoreStaticShadow((u_native)pVehicle + 1, SHAD_TYPE_DARK, pShadowTexture, &ShadowPos,
                                       ParamL.x * (ShadowLength * 0.5f), ParamL.y * (ShadowLength * 0.5f),
                                       ParamW.x * (ShadowWidth * 0.5f), ParamW.y * (ShadowWidth * 0.5f), ShadowStrength,
                                       ShadowStrength, ShadowStrength, ShadowStrength, 4.5f, 1.0f, 0.0f, false, 0.1f);
                 }
                 else
                 {
-                    StoreStaticShadow((UInt32)pVehicle + 1, SHAD_TYPE_DARK, pShadowTexture, &ShadowPos,
+                    StoreStaticShadow((u_native)pVehicle + 1, SHAD_TYPE_DARK, pShadowTexture, &ShadowPos,
                                       ParamL.x * (ShadowLength * 0.5f), ParamL.y * (ShadowLength * 0.5f),
                                       -(ShadowWidth * 0.5f) * ParamW.x, -(ShadowWidth * 0.5f) * ParamW.y,
                                       ShadowStrength, ShadowStrength, ShadowStrength, ShadowStrength, 4.5f, 1.0f, 0.0f,
@@ -623,7 +623,7 @@ void CShadows::StoreCarLightShadow(CVehicle *pCar, Int32 ID, RwTexture *pTexture
             }
             else
             {
-                StoreStaticShadow((UInt32)pCar + ID, SHAD_TYPE_ADDITIVE, pTexture, pShadowPos, ForwardX, ForwardY,
+                StoreStaticShadow((u_native)pCar + ID, SHAD_TYPE_ADDITIVE, pTexture, pShadowPos, ForwardX, ForwardY,
                                   SideX, SideY, 128, Red, Green, Blue, 6.0f, 1.0f, 0.0f, false, 0.4f);
             }
         }
@@ -771,7 +771,7 @@ void CShadows::StoreShadowForPole(CEntity *pPole, float OffsetX, float OffsetY, 
         ShadowPos.x += DisplacementX;
         ShadowPos.y += DisplacementY;
 
-        StoreStaticShadow((UInt32)pPole + Number + 51, SHAD_TYPE_DARK, gpPostShadowTex, &ShadowPos, DisplacementX,
+        StoreStaticShadow((u_native)pPole + Number + 51, SHAD_TYPE_DARK, gpPostShadowTex, &ShadowPos, DisplacementX,
                           DisplacementY, CTimeCycle::m_fShadowSideX[CTimeCycle::m_CurrentStoredValue] * Width,
                           CTimeCycle::m_fShadowSideY[CTimeCycle::m_CurrentStoredValue] * Width,
                           (Int16)(2 * ShadowStrength / 3), 0, 0, 0, 9.0f, 1.0f, 40.0f, false, 0.0f);
@@ -2032,7 +2032,7 @@ void CShadows::UpdatePermanentShadows()
             else if (UnderWay < aPermanentShadows[C].Duration * 3 / 4)
             {
                 if (!StoreStaticShadow(
-                        (UInt32)&aPermanentShadows[C], aPermanentShadows[C].Type, aPermanentShadows[C].pTex,
+                        (u_native)&aPermanentShadows[C], aPermanentShadows[C].Type, aPermanentShadows[C].pTex,
                         &aPermanentShadows[C].Coors, aPermanentShadows[C].ForwardX, aPermanentShadows[C].ForwardY,
                         aPermanentShadows[C].SideX, aPermanentShadows[C].SideY, aPermanentShadows[C].Brightness,
                         aPermanentShadows[C].Red, aPermanentShadows[C].Green, aPermanentShadows[C].Blue,
@@ -2047,7 +2047,7 @@ void CShadows::UpdatePermanentShadows()
                 const float Mult = 1.0f - (float)(UnderWay - aPermanentShadows[C].Duration * 3 / 4) /
                                               (float)(aPermanentShadows[C].Duration / 4);
                 if (!StoreStaticShadow(
-                        (UInt32)&aPermanentShadows[C], aPermanentShadows[C].Type, aPermanentShadows[C].pTex,
+                        (u_native)&aPermanentShadows[C], aPermanentShadows[C].Type, aPermanentShadows[C].pTex,
                         &aPermanentShadows[C].Coors, aPermanentShadows[C].ForwardX, aPermanentShadows[C].ForwardY,
                         aPermanentShadows[C].SideX, aPermanentShadows[C].SideY, aPermanentShadows[C].Brightness * Mult,
                         aPermanentShadows[C].Red * Mult, aPermanentShadows[C].Green * Mult,
@@ -2339,7 +2339,7 @@ void RenderBuffer::RenderStuffInBuffer()
 // Green and Blue (UInt8, 4386), and alpha (Int32, 4446, the constant 255). SpriteCoors is live: libGTASA's first row
 // after the opening (4382) is 4444:14, `SpriteCoors = *pCoors`, the markers' position. The others have no location, and
 // 4387-4443 have no rows
-void CShadows::RenderIndicatorShadow(UInt32 ID, UInt8 Type, RwTexture *pTexture, CVector *pCoors, float ForwardX,
+void CShadows::RenderIndicatorShadow(u_native ID, UInt8 Type, RwTexture *pTexture, CVector *pCoors, float ForwardX,
                                      float ForwardY, float SideX, float SideY, Int16 Brightness)
 {
     CVector SpriteCoors;

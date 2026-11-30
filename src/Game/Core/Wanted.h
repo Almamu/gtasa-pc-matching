@@ -30,7 +30,7 @@ class CCrimeBeingQd
 {
 public:
     eCrimeType CrimeType;
-    Int32 CrimeID;
+    s_native CrimeID;
     UInt32 TimeOfQing;
     CVector Coors;
     bool bAlreadyReported;
@@ -76,8 +76,8 @@ public:
     void Reset();
     void Update();
     void UpdateWantedLevel();
-    void RegisterCrime(eCrimeType CrimeType, const CVector &Pos, Int32 IDKey, bool bPoliceDontReallyCare);
-    void RegisterCrime_Immediately(eCrimeType CrimeType, const CVector &Pos, Int32 IDKey,
+    void RegisterCrime(eCrimeType CrimeType, const CVector &Pos, s_native IDKey, bool bPoliceDontReallyCare);
+    void RegisterCrime_Immediately(eCrimeType CrimeType, const CVector &Pos, s_native IDKey,
                                    bool bPoliceDontReallyCare);
     void SetWantedLevel(Int32 NewLev);
     void CheatWantedLevel(Int32 NewLev);
@@ -96,7 +96,7 @@ public:
     void ResetPolicePursuit();
     bool PoliceBackOff() const { return m_PoliceBackOff || m_PoliceBackOffGarage || m_EverybodyBackOff; }
     void ClearQdCrimes();
-    bool AddCrimeToQ(eCrimeType ArgCrimeType, Int32 ArgCrimeID, const CVector &Coors, bool bArgAlreadyReported,
+    bool AddCrimeToQ(eCrimeType ArgCrimeType, s_native ArgCrimeID, const CVector &Coors, bool bArgAlreadyReported,
                      bool bArgPoliceDontReallyCare);
     void UpdateCrimesQ();
     void ReportCrimeNow(eCrimeType CrimeType, const CVector &Coors, bool bPoliceDontReallyCare);

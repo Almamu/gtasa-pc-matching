@@ -42,7 +42,7 @@ void CRopes::Init()
     PlayerControlsCrane = CONTROL_NONE;
 }
 
-void CRopes::SetSpeedOfTopNode(UInt32 ID, CVector Speed)
+void CRopes::SetSpeedOfTopNode(u_native ID, CVector Speed)
 {
     Int32 C;
 
@@ -113,7 +113,7 @@ bool CRope::DoControlsApply()
                : false;
 }
 
-Int32 CRopes::FindRope(UInt32 ID)
+Int32 CRopes::FindRope(u_native ID)
 {
     Int32 C;
     for (C = 0; C < 8; C++)
@@ -365,7 +365,7 @@ void CRopes::Shutdown()
     }
 }
 
-Int32 CRopes::RegisterRope(UInt32 ID, UInt32 ArgRopeType, CVector Coors, bool bKeepAliveForAWhile,
+Int32 CRopes::RegisterRope(u_native ID, UInt32 ArgRopeType, CVector Coors, bool bKeepAliveForAWhile,
                            UInt8 ArgFixedAtNode, bool bArgSitOnGround, CPhysical *pArgConnectedTo, Int32 LifeTime)
 {
     Int32 C, Point;

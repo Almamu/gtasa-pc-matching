@@ -40,7 +40,7 @@ public:
 class CRegisteredMotionBlurStreak
 {
 public:
-    uint32 ID;  // Android's u_native
+    u_native ID;
     UInt8 R;
     UInt8 G;
     UInt8 B;
@@ -56,7 +56,7 @@ class CMotionBlurStreaks
 {
 public:
     static CRegisteredMotionBlurStreak aStreaks[4];
-    static void RegisterStreak(uint32 ID, UInt8 R, UInt8 G, UInt8 B, UInt8 A, CVector FirstPoint, CVector SecondPoint);
+    static void RegisterStreak(u_native ID, UInt8 R, UInt8 G, UInt8 B, UInt8 A, CVector FirstPoint, CVector SecondPoint);
     static void Init();
     static void Render();
     static void Update();
@@ -192,7 +192,7 @@ public:
     uint16 m_nType;
     bool m_bIsUsed;
     bool m_bIsActive;
-    uint32 m_nIdentifier;  // Android's u_native
+    u_native m_nIdentifier;
     RwRGBA rwColour;
     uint16 m_nPulsePeriod;
     int16 m_nRotateRate;
@@ -211,7 +211,7 @@ public:
     uint32 m_OnScreenTestTime;
     C3dMarker() {}
     ~C3dMarker() {}
-    bool8 AddMarker(uint32 nIdentifier, uint16 nType, float fSize, uint8 setr, uint8 setg, uint8 setb, uint8 seta,
+    bool8 AddMarker(u_native nIdentifier, uint16 nType, float fSize, uint8 setr, uint8 setg, uint8 setb, uint8 seta,
                     uint16 nPeriod, float fPulseFrac, int16 nRotRate);
     void DeleteMarkerObject();
     void Render();
@@ -274,12 +274,12 @@ public:
     static void Render();
     static void ForceRender(bool8 value);
     static RpClump *LoadMarker(const char *name);
-    static void PlaceMarkerCone(uint32 nIdentifier, CVector &vecPosition, float fSize, uint8 r, uint8 g, uint8 b,
+    static void PlaceMarkerCone(u_native nIdentifier, CVector &vecPosition, float fSize, uint8 r, uint8 g, uint8 b,
                                 uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate, bool8 useCollision);
-    static C3dMarker *PlaceMarker(uint32 nIdentifier, uint16 nType, CVector &vecPosition, float fSize, uint8 r, uint8 g,
+    static C3dMarker *PlaceMarker(u_native nIdentifier, uint16 nType, CVector &vecPosition, float fSize, uint8 r, uint8 g,
                                   uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate, float normalX,
                                   float normalY, float normalZ, bool zCheck);
-    static C3dMarker *PlaceMarkerSet(uint32 nIdentifier, uint16 nType, CVector &vecPosition, float fSize, uint8 r,
+    static C3dMarker *PlaceMarkerSet(u_native nIdentifier, uint16 nType, CVector &vecPosition, float fSize, uint8 r,
                                      uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate);
 };
 

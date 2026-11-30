@@ -4006,7 +4006,7 @@ void CVehicle::DoSunGlare()
                         Coors = GetMatrix() * (CenterCoors + CVector(Length * ToSunVector.x, Length * ToSunVector.y,
                                                                      Length * ToSunVector.z));
                         Coors += ToCamVector;
-                        CCoronas::RegisterCorona((uint32)this + 27 + TranglesDone, NULL, ColourR, ColourG, ColourB,
+                        CCoronas::RegisterCorona((u_native)this + 27 + TranglesDone, NULL, ColourR, ColourG, ColourB,
                                                  255, Coors, CWeather::SunGlare * 0.9f, 90.0f,
                                                  CCoronas::CORONATYPE_SHINYSTAR, CCoronas::FLARETYPE_NONE,
                                                  CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF,
@@ -5405,7 +5405,7 @@ void CVehicle::UpdateWinch()
 void CVehicle::RemoveWinch()
 {
     // the original passes this + 29 vehicles, not the winch's rope ID
-    Int32 RopeIndex = CRopes::FindRope((UInt32)(this + 29));
+    Int32 RopeIndex = CRopes::FindRope((u_native)(this + 29));
     if (RopeIndex >= 0)
         CRopes::aRopes[RopeIndex].Remove();
     WinchType = WINCHTYPE_NONE;
@@ -5413,7 +5413,7 @@ void CVehicle::RemoveWinch()
 
 void CVehicle::ReleasePickedUpEntityWithWinch()
 {
-    Int32 RopeIndex = CRopes::FindRope((UInt32)this + 29);
+    Int32 RopeIndex = CRopes::FindRope((u_native)this + 29);
     CRopes::aRopes[RopeIndex].ReleasePickedUpObject();
 }
 
@@ -5421,25 +5421,25 @@ void CVehicle::ReleasePickedUpEntityWithWinch()
 // jumps to CRope::PickUpObject with the caller's argument left in place
 void CVehicle::PickUpEntityWithWinch(CEntity *pToBePickedUp)
 {
-    Int32 RopeIndex = CRopes::FindRope((UInt32)this + 29);
+    Int32 RopeIndex = CRopes::FindRope((u_native)this + 29);
     CRopes::aRopes[RopeIndex].PickUpObject(pToBePickedUp);
 }
 
 CPhysical *CVehicle::QueryPickedUpEntityWithWinch()
 {
-    Int32 RopeIndex = CRopes::FindRope((UInt32)this + 29);
+    Int32 RopeIndex = CRopes::FindRope((u_native)this + 29);
     return CRopes::aRopes[RopeIndex].m_pWinchCarriedObject;
 }
 
 float CVehicle::GetRopeHeightForHeli()
 {
-    Int32 RopeIndex = CRopes::FindRope((UInt32)this + 29);
+    Int32 RopeIndex = CRopes::FindRope((u_native)this + 29);
     return CRopes::aRopes[RopeIndex].m_fWinchHeight;
 }
 
 void CVehicle::SetRopeHeightForHeli(float RopeHeight)
 {
-    Int32 RopeIndex = CRopes::FindRope((UInt32)this + 29);
+    Int32 RopeIndex = CRopes::FindRope((u_native)this + 29);
     CRopes::aRopes[RopeIndex].m_fWinchHeight = RopeHeight;
 }
 

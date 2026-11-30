@@ -384,7 +384,7 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
         NewZ = *(float *)&ScriptParams[2];
         if (NewZ <= NoGroundZ)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
-        CCoronas::RegisterCorona((UInt32)this + (UInt32)PCPointer, NULL, ScriptParams[6], ScriptParams[7],
+        CCoronas::RegisterCorona((u_native)this + (u_native)PCPointer, NULL, ScriptParams[6], ScriptParams[7],
                                  ScriptParams[8], 255, CVector(NewX, NewY, NewZ), *(float *)&ScriptParams[3],
                                  CoronaRange, ScriptParams[4], ScriptParams[5], CCoronas::CORREFL_SIMPLE,
                                  CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false, 0.2f, false, CoronaFadeSpeed,

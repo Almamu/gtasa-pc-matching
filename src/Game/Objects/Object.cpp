@@ -539,7 +539,7 @@ void CObject::ProcessControlLogic()
     {
         float RopeZOffset = 0.0f;
         UInt32 FixedAtNode = 0;
-        Int32 RopeIndex = CRopes::FindRope((uint32)this), RopeType;
+        Int32 RopeIndex = CRopes::FindRope((u_native)this), RopeType;
         CVector RopeOffset(0.0f, 0.0f, 0.0f);
 
         if (RopeIndex >= 0)
@@ -571,7 +571,7 @@ void CObject::ProcessControlLogic()
 
         CVector RopeBase = GetMatrix() * RopeOffset;
         RopeBase.z += RopeZOffset;
-        CRopes::RegisterRope((uint32)this, RopeType, RopeBase, false, FixedAtNode, true, this, 20000);
+        CRopes::RegisterRope((u_native)this, RopeType, RopeBase, false, FixedAtNode, true, this, 20000);
     }
 
     if (CGarages::IsModelIndexADoor(GetModelIndex()))
@@ -1458,35 +1458,35 @@ void CObject::DeleteAllTempObjectsInArea(CVector Centre, float Radius)
 
 float CObject::GetRopeHeight()
 {
-    Int32 RopeIndex = CRopes::FindRope((uint32)this);
+    Int32 RopeIndex = CRopes::FindRope((u_native)this);
 
     return CRopes::aRopes[RopeIndex].m_fWinchHeight;
 }
 
 void CObject::SetRopeHeight(float Val)
 {
-    Int32 RopeIndex = CRopes::FindRope((uint32)this);
+    Int32 RopeIndex = CRopes::FindRope((u_native)this);
 
     CRopes::aRopes[RopeIndex].m_fWinchHeight = Val;
 }
 
 CPhysical *CObject::GetObjectCarriedWithRope()
 {
-    Int32 RopeIndex = CRopes::FindRope((uint32)this);
+    Int32 RopeIndex = CRopes::FindRope((u_native)this);
 
     return CRopes::aRopes[RopeIndex].m_pWinchCarriedObject;
 }
 
 void CObject::ReleaseObjectCarriedWithRope()
 {
-    Int32 RopeIndex = CRopes::FindRope((uint32)this);
+    Int32 RopeIndex = CRopes::FindRope((u_native)this);
 
     CRopes::aRopes[RopeIndex].ReleasePickedUpObject();
 }
 
 void CObject::GrabObjectToCarryWithRope(CPhysical *pTarget)
 {
-    Int32 RopeIndex = CRopes::FindRope((uint32)this);
+    Int32 RopeIndex = CRopes::FindRope((u_native)this);
 
     CRopes::aRopes[RopeIndex].ReleasePickedUpObject();
     CRopes::aRopes[RopeIndex].m_pWinchCarriedObject = pTarget;

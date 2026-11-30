@@ -1,0 +1,360 @@
+// The Win32 subset (include/windows.h) on POSIX: the kernel calls the game's generic units make, so that they build
+// unchanged. Handles are heap objects with a kind tag. The game's paths (backslashes, any case) are resolved by
+// ResolvePath against the working directory, the game's folder, as Windows' case-insensitive file system would.
+// Nothing here is a window, an input or a sound: those are the platform units' replacements (docs/linux-port.md).
+#include <windows.h>
+
+#include <dirent.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <pthread.h>
+#include <semaphore.h>
+#include <stdio.h>
+#include <string>
+#include <sys/stat.h>
+#include <time.h>
+#include <unistd.h>
+
+extern "C" const IID IID_IUnknown = {0x00000000, 0x0000, 0x0000, {0xC0, 0, 0, 0, 0, 0, 0, 0x46}};
+extern "C" const IID IID_IStream = {0x0000000C, 0x0000, 0x0000, {0xC0, 0, 0, 0, 0, 0, 0, 0x46}};
+
+namespace {
+
+enum HandleKind { HANDLE_FILE, HANDLE_THREAD, HANDLE_SEMAPHORE };
+
+struct Handle {
+    HandleKind kind;
+    explicit Handle(HandleKind kind) : kind(kind) {}
+    virtual ~Handle() {}
+};
+
+struct FileHandle : Handle {
+    int fd;
+    explicit FileHandle(int fd) : Handle(HANDLE_FILE), fd(fd) {}
+    ~FileHandle() { close(fd); }
+};
+
+struct ThreadHandle : Handle {
+    pthread_t thread;
+    LPTHREAD_START_ROUTINE start;
+    LPVOID parameter;
+    pthread_mutex_t lock;
+    pthread_cond_t resumed;
+    int suspendCount;
+    bool started;
+    ThreadHandle() : Handle(HANDLE_THREAD), start(NULL), parameter(NULL), suspendCount(0), started(false)
+    {
+        pthread_mutex_init(&lock, NULL);
+        pthread_cond_init(&resumed, NULL);
+    }
+    ~ThreadHandle()
+    {
+        pthread_cond_destroy(&resumed);
+        pthread_mutex_destroy(&lock);
+    }
+};
+
+struct SemaphoreHandle : Handle {
+    sem_t semaphore;
+    SemaphoreHandle(LONG initial) : Handle(HANDLE_SEMAPHORE) { sem_init(&semaphore, 0, (unsigned)initial); }
+    ~SemaphoreHandle() { sem_destroy(&semaphore); }
+};
+
+__thread DWORD lastError;
+
+DWORD FromErrno(int error)
+{
+    switch (error) {
+    case ENOENT: return 2;  // ERROR_FILE_NOT_FOUND
+    case EACCES: return 5;  // ERROR_ACCESS_DENIED
+    default: return 31;     // ERROR_GEN_FAILURE
+    }
+}
+
+// One path component matched without case in folder, or the name as it is if nothing matches
+std::string MatchComponent(const std::string &folder, const std::string &name)
+{
+    DIR *dir = opendir(folder.empty() ? "." : folder.c_str());
+    if (!dir)
+        return name;
+    std::string found = name;
+    while (struct dirent *entry = readdir(dir)) {
+        if (strcasecmp(entry->d_name, name.c_str()) == 0) {
+            found = entry->d_name;
+            break;
+        }
+    }
+    closedir(dir);
+    return found;
+}
+
+}  // namespace
+
+// The game's path (DATA\\Paths\\..., any case) as the file on disk: backslashes to slashes, each component matched
+// without case. Also for the platform layer's fopen.
+std::string ResolvePath(const char *path)
+{
+    std::string text(path);
+    for (size_t i = 0; i < text.size(); i++)
+        if (text[i] == '\\')
+            text[i] = '/';
+    if (access(text.c_str(), F_OK) == 0)
+        return text;
+    std::string resolved = text[0] == '/' ? "/" : "";
+    size_t start = text[0] == '/' ? 1 : 0;
+    while (start <= text.size()) {
+        size_t end = text.find('/', start);
+        if (end == std::string::npos)
+            end = text.size();
+        std::string part = text.substr(start, end - start);
+        if (!part.empty()) {
+            std::string folder = resolved.empty() ? "" : resolved;
+            std::string matched = (part == "." || part == "..") ? part : MatchComponent(folder, part);
+            resolved += (resolved.empty() || resolved[resolved.size() - 1] == '/') ? matched : "/" + matched;
+        }
+        start = end + 1;
+    }
+    return resolved;
+}
+
+extern "C" {
+
+BOOL WINAPI QueryPerformanceCounter(LARGE_INTEGER *count)
+{
+    struct timespec now;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    count->QuadPart = (LONGLONG)now.tv_sec * 1000000000LL + now.tv_nsec;
+    return TRUE;
+}
+
+BOOL WINAPI QueryPerformanceFrequency(LARGE_INTEGER *frequency)
+{
+    frequency->QuadPart = 1000000000LL;
+    return TRUE;
+}
+
+DWORD WINAPI GetTickCount(void)
+{
+    struct timespec now;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    return (DWORD)(now.tv_sec * 1000ULL + now.tv_nsec / 1000000);
+}
+
+void WINAPI GetLocalTime(LPSYSTEMTIME result)
+{
+    struct timespec now;
+    struct tm local;
+    clock_gettime(CLOCK_REALTIME, &now);
+    localtime_r(&now.tv_sec, &local);
+    result->wYear = (WORD)(local.tm_year + 1900);
+    result->wMonth = (WORD)(local.tm_mon + 1);
+    result->wDayOfWeek = (WORD)local.tm_wday;
+    result->wDay = (WORD)local.tm_mday;
+    result->wHour = (WORD)local.tm_hour;
+    result->wMinute = (WORD)local.tm_min;
+    result->wSecond = (WORD)local.tm_sec;
+    result->wMilliseconds = (WORD)(now.tv_nsec / 1000000);
+}
+
+void WINAPI Sleep(DWORD milliseconds)
+{
+    struct timespec wait = {(time_t)(milliseconds / 1000), (long)(milliseconds % 1000) * 1000000L};
+    while (nanosleep(&wait, &wait) == -1 && errno == EINTR) {
+    }
+}
+
+DWORD WINAPI GetLastError(void) { return lastError; }
+void WINAPI SetLastError(DWORD error) { lastError = error; }
+
+char *_strdate(char *buffer)
+{
+    time_t now = time(NULL);
+    struct tm local;
+    localtime_r(&now, &local);
+    strftime(buffer, 9, "%m/%d/%y", &local);
+    return buffer;
+}
+
+HANDLE WINAPI CreateFileA(LPCSTR name, DWORD access, DWORD, LPSECURITY_ATTRIBUTES, DWORD disposition, DWORD, HANDLE)
+{
+    int flags = (access & GENERIC_WRITE) ? ((access & GENERIC_READ) ? O_RDWR : O_WRONLY) : O_RDONLY;
+    if (disposition == CREATE_ALWAYS)
+        flags |= O_CREAT | O_TRUNC;
+    int fd = open(ResolvePath(name).c_str(), flags, 0644);
+    if (fd < 0) {
+        lastError = FromErrno(errno);
+        return INVALID_HANDLE_VALUE;
+    }
+    return new FileHandle(fd);
+}
+
+BOOL WINAPI ReadFile(HANDLE file, LPVOID buffer, DWORD size, LPDWORD read, LPOVERLAPPED)
+{
+    ssize_t done = ::read(static_cast<FileHandle *>(file)->fd, buffer, size);
+    if (read)
+        *read = done < 0 ? 0 : (DWORD)done;
+    return done >= 0;
+}
+
+BOOL WINAPI WriteFile(HANDLE file, LPCVOID buffer, DWORD size, LPDWORD written, LPOVERLAPPED)
+{
+    ssize_t done = ::write(static_cast<FileHandle *>(file)->fd, buffer, size);
+    if (written)
+        *written = done < 0 ? 0 : (DWORD)done;
+    return done >= 0;
+}
+
+DWORD WINAPI SetFilePointer(HANDLE file, LONG distance, LONG *distanceHigh, DWORD method)
+{
+    off_t offset = distanceHigh ? (off_t)(((long long)*distanceHigh << 32) | (DWORD)distance) : distance;
+    int whence = method == FILE_CURRENT ? SEEK_CUR : method == FILE_END ? SEEK_END : SEEK_SET;
+    off_t result = lseek(static_cast<FileHandle *>(file)->fd, offset, whence);
+    if (distanceHigh)
+        *distanceHigh = 0;
+    return result < 0 ? INVALID_FILE_SIZE : (DWORD)result;
+}
+
+DWORD WINAPI GetFileSize(HANDLE file, LPDWORD sizeHigh)
+{
+    struct stat info;
+    if (fstat(static_cast<FileHandle *>(file)->fd, &info) != 0)
+        return INVALID_FILE_SIZE;
+    if (sizeHigh)
+        *sizeHigh = 0;
+    return (DWORD)info.st_size;
+}
+
+BOOL WINAPI DeleteFileA(LPCSTR name) { return unlink(ResolvePath(name).c_str()) == 0; }
+
+BOOL WINAPI CloseHandle(HANDLE object)
+{
+    if (!object || object == INVALID_HANDLE_VALUE)
+        return FALSE;
+    Handle *handle = static_cast<Handle *>(object);
+    if (handle->kind == HANDLE_THREAD) {
+        ThreadHandle *thread = static_cast<ThreadHandle *>(handle);
+        if (thread->started)
+            pthread_detach(thread->thread);
+    }
+    delete handle;
+    return TRUE;
+}
+
+static void *ThreadMain(void *parameter)
+{
+    ThreadHandle *thread = static_cast<ThreadHandle *>(parameter);
+    pthread_mutex_lock(&thread->lock);
+    while (thread->suspendCount > 0)
+        pthread_cond_wait(&thread->resumed, &thread->lock);
+    pthread_mutex_unlock(&thread->lock);
+    return (void *)(uintptr_t)thread->start(thread->parameter);
+}
+
+HANDLE WINAPI CreateThread(LPSECURITY_ATTRIBUTES, SIZE_T, LPTHREAD_START_ROUTINE start, LPVOID parameter, DWORD flags,
+                           LPDWORD id)
+{
+    ThreadHandle *thread = new ThreadHandle;
+    thread->start = start;
+    thread->parameter = parameter;
+    thread->suspendCount = (flags & CREATE_SUSPENDED) ? 1 : 0;
+    if (pthread_create(&thread->thread, NULL, ThreadMain, thread) != 0) {
+        delete thread;
+        return NULL;
+    }
+    thread->started = true;
+    if (id)
+        *id = (DWORD)(uintptr_t)thread;
+    return thread;
+}
+
+DWORD WINAPI ResumeThread(HANDLE object)
+{
+    ThreadHandle *thread = static_cast<ThreadHandle *>(object);
+    pthread_mutex_lock(&thread->lock);
+    DWORD previous = (DWORD)thread->suspendCount;
+    if (thread->suspendCount > 0 && --thread->suspendCount == 0)
+        pthread_cond_broadcast(&thread->resumed);
+    pthread_mutex_unlock(&thread->lock);
+    return previous;
+}
+
+// Thread priorities are the scheduler's on Linux; the game only ever asks for normal ones
+BOOL WINAPI SetThreadPriority(HANDLE, int) { return TRUE; }
+
+HANDLE WINAPI CreateSemaphoreA(LPSECURITY_ATTRIBUTES, LONG initial, LONG, LPCSTR) { return new SemaphoreHandle(initial); }
+
+BOOL WINAPI ReleaseSemaphore(HANDLE object, LONG count, LONG *previous)
+{
+    SemaphoreHandle *semaphore = static_cast<SemaphoreHandle *>(object);
+    if (previous) {
+        int value = 0;
+        sem_getvalue(&semaphore->semaphore, &value);
+        *previous = value;
+    }
+    while (count-- > 0)
+        sem_post(&semaphore->semaphore);
+    return TRUE;
+}
+
+DWORD WINAPI WaitForSingleObject(HANDLE object, DWORD milliseconds)
+{
+    Handle *handle = static_cast<Handle *>(object);
+    if (handle->kind == HANDLE_THREAD) {
+        ThreadHandle *thread = static_cast<ThreadHandle *>(handle);
+        if (thread->started && pthread_join(thread->thread, NULL) == 0)
+            thread->started = false;
+        return WAIT_OBJECT_0;
+    }
+    if (handle->kind == HANDLE_SEMAPHORE) {
+        SemaphoreHandle *semaphore = static_cast<SemaphoreHandle *>(handle);
+        if (milliseconds == INFINITE) {
+            while (sem_wait(&semaphore->semaphore) == -1 && errno == EINTR) {
+            }
+            return WAIT_OBJECT_0;
+        }
+        struct timespec until;
+        clock_gettime(CLOCK_REALTIME, &until);
+        until.tv_sec += milliseconds / 1000;
+        until.tv_nsec += (long)(milliseconds % 1000) * 1000000L;
+        if (until.tv_nsec >= 1000000000L) {
+            until.tv_sec++;
+            until.tv_nsec -= 1000000000L;
+        }
+        return sem_timedwait(&semaphore->semaphore, &until) == 0 ? WAIT_OBJECT_0 : WAIT_TIMEOUT;
+    }
+    return WAIT_OBJECT_0;
+}
+
+// CRITICAL_SECTION's storage holds a pointer to a recursive pthread mutex (Win32's are recursive)
+void WINAPI InitializeCriticalSection(LPCRITICAL_SECTION section)
+{
+    pthread_mutex_t *mutex = new pthread_mutex_t;
+    pthread_mutexattr_t attributes;
+    pthread_mutexattr_init(&attributes);
+    pthread_mutexattr_settype(&attributes, PTHREAD_MUTEX_RECURSIVE);
+    pthread_mutex_init(mutex, &attributes);
+    pthread_mutexattr_destroy(&attributes);
+    memset(section, 0, sizeof(*section));
+    section->DebugInfo = mutex;
+}
+
+void WINAPI EnterCriticalSection(LPCRITICAL_SECTION section) { pthread_mutex_lock((pthread_mutex_t *)section->DebugInfo); }
+void WINAPI LeaveCriticalSection(LPCRITICAL_SECTION section) { pthread_mutex_unlock((pthread_mutex_t *)section->DebugInfo); }
+
+void WINAPI DeleteCriticalSection(LPCRITICAL_SECTION section)
+{
+    pthread_mutex_t *mutex = (pthread_mutex_t *)section->DebugInfo;
+    pthread_mutex_destroy(mutex);
+    delete mutex;
+    section->DebugInfo = NULL;
+}
+
+LONG WINAPI InterlockedIncrement(LONG volatile *value) { return __sync_add_and_fetch(value, 1); }
+LONG WINAPI InterlockedDecrement(LONG volatile *value) { return __sync_sub_and_fetch(value, 1); }
+
+LPSTR WINAPI lstrcpyA(LPSTR destination, LPCSTR source) { return strcpy(destination, source); }
+LPSTR WINAPI lstrcatA(LPSTR destination, LPCSTR source) { return strcat(destination, source); }
+int WINAPI lstrlenA(LPCSTR string) { return string ? (int)strlen(string) : 0; }
+void WINAPI OutputDebugStringA(LPCSTR string) { fputs(string, stderr); }
+
+}  // extern "C"

@@ -832,7 +832,7 @@ bool CTaskSimpleDead::ProcessPed(CPed *pPed)
             if (!m_bBloodPuddleCreated && CLocalisation::Blood())
             {
                 if (TimeSinceDeath < 5000)
-                    CShadows::StoreStaticShadow((UInt32)this + 17, SHAD_TYPE_DARK, gpBloodPoolTex, &TempVec,
+                    CShadows::StoreStaticShadow((u_native)this + 17, SHAD_TYPE_DARK, gpBloodPoolTex, &TempVec,
                                                 0.00015f * TimeSinceDeath, 0.0f, 0.0f, -0.00015f * TimeSinceDeath, 255,
                                                 200, 0, 0, 4.0f, 1.0f, 40.0f, false, 0.0f);
                 else

@@ -1,0 +1,77 @@
+/* Force-included (-include) into every unit of the Linux build, ahead of the precompiled header. The matching build
+   never sees it: src/ is compiled by cl 13 and VC6 exactly as before, and nothing here is in its include path.
+
+   What's here is the MSVC dialect the game and RenderWare are written in, spelled for gcc and clang on i386 Linux:
+   keywords and CRT names that have a POSIX twin. Win32's own types are in this folder's windows.h and the other
+   stand-ins, which give types only: a call to a Win32 or DirectX function stays an error, which is how the skeleton
+   finds what still needs a Linux form (docs/linux-port.md). */
+#ifndef GTASA_LINUX_COMPAT_H
+#define GTASA_LINUX_COMPAT_H
+
+#if !defined(__i386__)
+#error "The Linux port is 32-bit only for now (gcc/clang -m32): structure layouts and the save format assume it"
+#endif
+
+#include <stddef.h>
+#include <stdint.h> /* MSVC's <stddef.h> has uintptr_t */
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <math.h>
+
+/* glibc's math.h declares gamma(); the game has a variable of that name (Renderer's gamma table). The port's copy is
+   renamed in every unit alike, so the game's own uses still meet. */
+#define gamma gtasa_gamma
+
+/* MSVC's sized integer keywords */
+#define __int64 long long
+#define __int32 int
+#define __int16 short
+#define __int8 char
+
+/* calling conventions: gcc and clang know them as attributes on i386 */
+#ifndef __cdecl
+#define __cdecl __attribute__((cdecl))
+#endif
+#ifndef __stdcall
+#define __stdcall __attribute__((stdcall))
+#endif
+#ifndef __fastcall
+#define __fastcall __attribute__((fastcall))
+#endif
+#define __forceinline inline __attribute__((always_inline))
+/* src/ only uses __declspec(align(n)) */
+#define __declspec(x) GTASA_DECLSPEC_##x
+#define GTASA_DECLSPEC_align(n) __attribute__((aligned(n)))
+
+/* the CRT's underscore names, and the old names MSVC's CRT keeps without one. The case-insensitive compares go
+   through functions of their own, as General.h defines strcasecmp as stricmp for the matching build */
+static inline int gtasa_stricmp(const char *a, const char *b) { return strcasecmp(a, b); }
+static inline int gtasa_strnicmp(const char *a, const char *b, size_t n) { return strncasecmp(a, b, n); }
+#define _stricmp gtasa_stricmp
+#define _strnicmp gtasa_strnicmp
+#define _strcmpi gtasa_stricmp
+#define stricmp gtasa_stricmp
+#define strnicmp gtasa_strnicmp
+#define strcmpi gtasa_stricmp
+#define _snprintf snprintf
+#define _vsnprintf vsnprintf
+#define _strdup strdup
+#define _finite isfinite
+#define _isnan isnan
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+/* MSVC's CRT has these in place; they are written in port/linux/platform/crt.c */
+char *strupr(char *s);
+char *strlwr(char *s);
+char *_strupr(char *s);
+char *_strlwr(char *s);
+char *itoa(int value, char *buffer, int radix);
+char *_itoa(int value, char *buffer, int radix);
+#ifdef __cplusplus
+}
+#endif
+
+#endif

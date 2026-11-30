@@ -1468,7 +1468,7 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         if (NewZ <= -100.0f)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         TempCoors = CVector(NewX, NewY, NewZ);
-        C3dMarkers::PlaceMarkerSet((UInt32)this + (UInt32)PCPointer, MARKER3D_CYLINDER2, TempCoors,
+        C3dMarkers::PlaceMarkerSet((u_native)this + (u_native)PCPointer, MARKER3D_CYLINDER2, TempCoors,
                                    *(float *)&ScriptParams[3], COLMISSIONMARKER.red, COLMISSIONMARKER.green,
                                    COLMISSIONMARKER.blue, 228, 2048, 0.1f, 0);
         return 0;
