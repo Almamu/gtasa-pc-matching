@@ -135,8 +135,8 @@ float BigMessageAlpha[NUM_BIG_MESSAGE_ROWS];
 Int16 OddJob2Timer;
 float OddJob2XOffset;
 float OddJob2OffTimer;
-bool8 CounterOnLastFrame[4];
-Int16 CounterFlashTimer[4];
+bool8 CounterOnLastFrame[NUM_ONSCREEN_COUNTERS];
+Int16 CounterFlashTimer[NUM_ONSCREEN_COUNTERS];
 bool8 TimerOnLastFrame;
 Int16 TimerFlashTimer;
 
@@ -195,7 +195,7 @@ void CHud::ReInitialise()
     for (Counter = 0; Counter < NUM_BIG_MESSAGE_ROWS; Counter++)
         BigMessageInUse[Counter] = 0.0f;
 
-    for (Counter = 0; Counter < 4; Counter++)
+    for (Counter = 0; Counter < NUM_ONSCREEN_COUNTERS; Counter++)
     {
         CounterOnLastFrame[Counter] = false;
         CounterFlashTimer[Counter] = 0;
@@ -1134,7 +1134,7 @@ void CHud::DrawMissionTimers()
     if (CWorld::Players[1].pPed && !CUserDisplay::OnscnTimer.TimerEntry[0].Clock)
         TimerOnLastFrame = false;
 
-    for (UInt16 i = 0; i < 4; i++)
+    for (UInt16 i = 0; i < NUM_ONSCREEN_COUNTERS; i++)
     {
         if (!CUserDisplay::OnscnTimer.CounterEntry[i].Counter)
             CounterOnLastFrame[i] = false;
@@ -1177,7 +1177,7 @@ void CHud::DrawMissionTimers()
                 CounterY += SCREEN_SCALE_Y(72.0f);
         }
 
-        for (UInt16 i = 0; i < 4; i++)
+        for (UInt16 i = 0; i < NUM_ONSCREEN_COUNTERS; i++)
         {
             COnscreenCounterEntry &entry = CUserDisplay::OnscnTimer.CounterEntry[i];
             if (entry.Counter == true)

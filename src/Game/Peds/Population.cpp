@@ -2685,9 +2685,9 @@ Int32 CPopulation::PickRiotRoadBlockCar()
         // 2026-11-20) Was FAKEMATCH #1082, now a note
         if (C < 0)
             continue;
-        if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleList() != 5 &&
-            ((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleList() != 7 &&
-            ((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleList() != 8)
+        if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleList() != CARRATING_BIG &&
+            ((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleList() != CARRATING_MOPED &&
+            ((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleList() != CARRATING_MOTORBIKE)
             return MI;
     }
 
@@ -2700,9 +2700,9 @@ Int32 CPopulation::PickRiotRoadBlockCar()
         // 2026-11-20) Was FAKEMATCH #1082, now a note
         if (C < 0)
             continue;
-        if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleList() != 5 &&
-            ((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleList() != 7 &&
-            ((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleList() != 8)
+        if (((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleList() != CARRATING_BIG &&
+            ((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleList() != CARRATING_MOPED &&
+            ((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->GetVehicleList() != CARRATING_MOTORBIKE)
             return MI;
     }
 
@@ -2800,10 +2800,10 @@ Int32 CLoadedCarGroup::PickRandomCar(bool bNotTooMany, const bool bOnlyPickNorma
             VehicleClass = ((CVehicleModelInfo *)CModelInfo::GetModelInfo(aMembers[C]))->GetVehicleList();
             switch (VehicleClass)
             {
-            case 0:
-            case 1:
-            case 2:
-            case 8:
+            case CARRATING_NORMAL:
+            case CARRATING_POORFAMILY:
+            case CARRATING_RICHFAMILY:
+            case CARRATING_MOTORBIKE:
                 aNormalMembers[NumberOfNormalCars] = aMembers[C];
                 TotalFreq += ((CVehicleModelInfo *)CModelInfo::GetModelInfo(aMembers[C]))->GetVehicleFreq();
                 NumberOfNormalCars++;

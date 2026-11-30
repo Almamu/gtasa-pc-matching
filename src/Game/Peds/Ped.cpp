@@ -764,9 +764,9 @@ bool CPed::PositionPedOutOfCollision(int nDoor, CVehicle *pVehicle, bool bUseNod
     }
     else if (bUseNodes)
     {
-        CNodeAddress ResultPedNode = ThePaths.FindNodeClosestToCoors(vecCarPosition, PFGRAPH_PEDS, 999999.9f,
+        CNodeAddress ResultPedNode = ThePaths.FindNodeClosestToCoors(vecCarPosition, PFGRAPH_PEDS, PF_HUGE_DIST,
                                                                      false, false, false, false, false);
-        CNodeAddress ResultCarNode = ThePaths.FindNodeClosestToCoors(vecCarPosition, 0 /* car nodes */, 999999.9f,
+        CNodeAddress ResultCarNode = ThePaths.FindNodeClosestToCoors(vecCarPosition, 0 /* car nodes */, PF_HUGE_DIST,
                                                                      false, false, false, false, false);
         bool bNearestCoors = false;
 

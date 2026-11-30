@@ -228,7 +228,8 @@ void CTaskInteriorBeInShop::ScanForStuff(CPed *pPed)
             }
             else
                 g_ikChainMan.LookAt("TaskBeInShop", pPed, NULL, INTERIOR_SHOP_SHELF_LOOK_TIME, -1, &pInteriorInfo->pos,
-                                    true, 0.25f, 500, 3, false);
+                                    true, LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY,
+                                    false);
         }
         else if (pInteriorInfo->type == 9)
         {
@@ -685,7 +686,8 @@ bool CTaskInteriorSitInChair::ProcessPed(CPed *pPed)
                         int32 timeToWatch = CGeneral::GetRandomNumberInRange(INTERIOR_SIT_IN_CHAIR_LOOK_MIN_TIME,
                                                                              INTERIOR_SIT_IN_CHAIR_LOOK_MAX_TIME);
                         g_ikChainMan.LookAt("TaskSitInChair", pPed, NULL, timeToWatch, -1, &pInteriorInfo->pos, false,
-                                            0.25f, 500, 3, false);
+                                            LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY,
+                                            false);
                     }
                 }
             }

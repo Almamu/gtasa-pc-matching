@@ -2144,7 +2144,7 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
     vecTargetCoords = ThisCamsTarget;
     vecTargetCoords.z += fTranslateCamUp;
 
-    if (CPad::GetPad(0)->DisablePlayerControls & 0x20)
+    if (CPad::GetPad(0)->DisablePlayerControls & DISABLE_CONTROLS_SCRIPT)
     {
         CVector vecCam2Target = Source - vecTargetCoords;
         vecCam2Target.Normalise();
@@ -2190,7 +2190,7 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
 
     if ((TheCamera.GetFading() && TheCamera.GetFadingDirection() == FADING_IN &&
          CDraw::FadeValue > nFadeControlThreshhold) ||
-        CDraw::FadeValue > 200 || CPad::GetPad(0)->DisablePlayerControls & 0x20)
+        CDraw::FadeValue > 200 || CPad::GetPad(0)->DisablePlayerControls & DISABLE_CONTROLS_SCRIPT)
     {
         if (Alpha < fDefaultAlphaOrient - 0.05f)
             StickAlphaOffset = 0.05f;
@@ -11590,7 +11590,8 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
         if (DotProduct(playerForward, cameraForward) > 0.3f)
         {
             CVector lookAtPos = pPlayerPed->GetPosition() + 5.0f * cameraForward;
-            g_ikChainMan.LookAt("FollowPedSA", pPlayerPed, NULL, 1500, -1, &lookAtPos, false, 0.25f, 500, 3, false);
+            g_ikChainMan.LookAt("FollowPedSA", pPlayerPed, NULL, 1500, -1, &lookAtPos, false, LOOK_AT_DEFAULT_SPEED,
+                                LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
         }
     }
 

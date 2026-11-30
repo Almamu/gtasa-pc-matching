@@ -607,11 +607,11 @@ bool CEventEditableResponse::TriggerLookAt(CPed *pPed) const
     if (pSourceEntity)
     {
         if (pSourceEntity->GetIsTypePed())
-            g_ikChainMan.LookAt("CEventEditableResponse", pPed, pSourceEntity, 2000, BONETAG_HEAD, NULL, true, 0.25f,
-                                500, 3, false);
+            g_ikChainMan.LookAt("CEventEditableResponse", pPed, pSourceEntity, 2000, BONETAG_HEAD, NULL, true,
+                                LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
         else
-            g_ikChainMan.LookAt("CEventEditableResponse", pPed, pSourceEntity, 2000, -1, NULL, true, 0.25f, 500, 3,
-                                false);
+            g_ikChainMan.LookAt("CEventEditableResponse", pPed, pSourceEntity, 2000, -1, NULL, true,
+                                LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
     }
     return true;
 }
@@ -2794,7 +2794,8 @@ bool CEventAttractor::AffectsPed(CPed *pPed) const
         {
             int32 time = CGeneral::GetRandomNumberInRange(ATTRACTOR_LOOK_AT_TIME_MIN, ATTRACTOR_LOOK_AT_TIME_MAX);
             CVector effectPos = m_pEntity->GetMatrix() * m_pEffect->m_posn;
-            g_ikChainMan.LookAt("CEventAttractor", pPed, NULL, time, -1, &effectPos, false, 0.25f, 500, 3, false);
+            g_ikChainMan.LookAt("CEventAttractor", pPed, NULL, time, -1, &effectPos, false, LOOK_AT_DEFAULT_SPEED,
+                                LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
         }
         return false;
     }
@@ -2836,7 +2837,7 @@ bool CEventVehicleToSteal::AffectsPed(CPed *pPed) const
     {
         if (CTheScripts::IsPlayerOnAMission())
             return false;
-        if (CPad::GetPad(0)->DisablePlayerControls & 0x20)
+        if (CPad::GetPad(0)->DisablePlayerControls & DISABLE_CONTROLS_SCRIPT)
             return false;
     }
     return pPed->GetPedType() == PEDTYPE_CRIMINAL && pPed->m_pMyVehicle != m_pVehicle ||

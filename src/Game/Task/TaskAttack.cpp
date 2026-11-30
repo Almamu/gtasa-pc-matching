@@ -2723,8 +2723,8 @@ void CTaskSimpleUseGun::AimGun(CPed *pPed)
                 if (!m_lookIkInUse && m_pAnim->GetBlendAmount() > USE_GUN_IK_ANIM_BLENDED_IN)
                 {
                     g_ikChainMan.LookAt("TaskUseGun", pPed, m_pTargetEntity, USE_GUN_LOOK_TIME, offsetBoneTag, NULL,
-                                        true, 0.25f,
-                                        250, 3, false);
+                                        true, LOOK_AT_DEFAULT_SPEED,
+                                        250, LOOK_AT_DEFAULT_PRIORITY, false);
                     m_lookIkInUse = true;
                 }
                 if (!m_armIkInUse)
@@ -2756,9 +2756,8 @@ void CTaskSimpleUseGun::AimGun(CPed *pPed)
                                                    vecStart, vecTarget);
             if (m_pAnim->GetBlendAmount() > USE_GUN_IK_ANIM_BLENDED_IN)
             {
-                g_ikChainMan.LookAt("TaskUseGun", pPed, NULL, USE_GUN_LOOK_TIME, -1, (RwV3d *)&vecTarget, true, 0.25f,
-                                    250, 3,
-                                    false);
+                g_ikChainMan.LookAt("TaskUseGun", pPed, NULL, USE_GUN_LOOK_TIME, -1, (RwV3d *)&vecTarget, true,
+                                    LOOK_AT_DEFAULT_SPEED, 250, LOOK_AT_DEFAULT_PRIORITY, false);
                 m_lookIkInUse = true;
             }
             g_ikChainMan.PointArm("CTaskSimpleUseGun", USE_GUN_RIGHT_ARM, pPed, NULL, -1, (RwV3d *)&vecTarget,
@@ -2777,8 +2776,8 @@ void CTaskSimpleUseGun::AimGun(CPed *pPed)
             {
                 if (m_pAnim->GetBlendAmount() > USE_GUN_IK_ANIM_BLENDED_IN)
                     g_ikChainMan.LookAt("TaskUseGun", pPed, NULL, USE_GUN_LOOK_TIME, -1, (RwV3d *)&m_vecCoords, true,
-                                        0.25f, 250,
-                                        3, false);
+                                        LOOK_AT_DEFAULT_SPEED, 250,
+                                        LOOK_AT_DEFAULT_PRIORITY, false);
                 g_ikChainMan.PointArm("CTaskSimpleUseGun", USE_GUN_RIGHT_ARM, pPed, NULL, -1, (RwV3d *)&m_vecCoords,
                                       armIKAimRate,
                                       armIKBlendTime, USE_GUN_POINT_ARM_CULL_DIST);
@@ -2793,8 +2792,8 @@ void CTaskSimpleUseGun::AimGun(CPed *pPed)
                 if (m_pAnim->GetBlendAmount() > USE_GUN_IK_ANIM_BLENDED_IN && !m_lookIkInUse)
                 {
                     g_ikChainMan.LookAt("TaskUseGun", pPed, pPed, USE_GUN_LOOK_TIME, BONETAG_R_UPPERARM, &offset, true,
-                                        0.25f,
-                                        250, 3, false);
+                                        LOOK_AT_DEFAULT_SPEED,
+                                        250, LOOK_AT_DEFAULT_PRIORITY, false);
                     m_lookIkInUse = true;
                 }
                 g_ikChainMan.PointArm("CTaskSimpleUseGun", USE_GUN_RIGHT_ARM, pPed, pPed, BONETAG_R_UPPERARM, &offset,
