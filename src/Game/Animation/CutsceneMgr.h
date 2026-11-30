@@ -24,7 +24,6 @@ class FxSystem_c;
 #define MAX_UNCOMPRESSED_CUTSCENE_ANIMS 8  // real name unknown: the animations LoadAnimFile leaves uncompressed
 #define CUTSCENE_DIR_SIZE 512  // real name unknown: ms_pCutsceneDir's entries, the directory of cuts.img
 #define CUTSCENE_CLEAR_AREA_RADIUS 120.0f  // real name unknown: LoadCutsceneData's clearing around the player
-#define CUTSCENE_PLAYER_SAFE_EXTINGUISH_RANGE 10000.0f  // real name unknown: MakePlayerSafe's ExtinguishRange
 #define CUTSCENE_NEAR_CLIP 0.1f  // real name unknown: the camera's near clip while a cutscene plays
 #define CUTSCENE_HIDE_SEARCH_RADIUS 1.5f  // real name unknown: HideRequestedObjects' search around a hidden item
 #define CUTSCENE_HIDE_MAX_FOUND 32  // real name unknown: HideRequestedObjects' entities found per hidden item

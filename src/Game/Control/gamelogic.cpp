@@ -804,7 +804,7 @@ void CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CV
 
     pPlayerPed->RestartNonPartialAnims();
 
-    pPlayer->MakePlayerSafe(false, RESTART_EXTINGUISH_RANGE);
+    pPlayer->MakePlayerSafe(false, PLAYER_SAFE_EXTINGUISH_RANGE);
 
     pPlayerPed->m_nFlags.bRemoveFromWorld = false;
     pPlayerPed->ClearWeaponTarget();
@@ -1103,7 +1103,7 @@ void CGameLogic::SetPlayerWantedLevelForForbiddenTerritories(bool bAlways)
 {
     if (bAlways || (CTimer::m_FrameCounter & FORBIDDEN_TERRITORIES_FRAME_MASK) == FORBIDDEN_TERRITORIES_FRAME)
     {
-        if (FindPlayerCoors().z > GAMELOGIC_INTERIOR_MIN_Z)
+        if (FindPlayerCoors().z > WORLD_INTERIOR_MIN_Z)
             return;
 
         if (FindPlayerPed()->GetPedIntelligence()->GetTaskSwim())
@@ -1208,7 +1208,7 @@ Int32 CGameLogic::FindCityClosestToPoint(CVector Point)
 
 bool CGameLogic::LaRiotsActiveHere()
 {
-    if (FindPlayerCoors().z > GAMELOGIC_INTERIOR_MIN_Z)
+    if (FindPlayerCoors().z > WORLD_INTERIOR_MIN_Z)
         return false;
 
     if (CCheat::IsCheatActive(CCheat::RIOT_CHEAT))

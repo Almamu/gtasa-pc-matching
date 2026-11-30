@@ -568,8 +568,8 @@ Bool8 CCarGenerator::CheckIfWithinRangeOfAnyPlayers()
         // one `||` test on two lines (rows 705, 706): 705's columns (30, 33) are this text's, and 706's `&&` sits 3
         // columns left of where a second `if` written like the first puts it, as a continuation line can; Android's
         // two ifs lay the first return out inline (79 bytes off), where the original's falls into the shared return
-        if (GetZ() >= CARGEN_INTERIOR_HEIGHT && CGame::currArea == AREA_MAIN_MAP ||
-            GetZ() < CARGEN_INTERIOR_HEIGHT && CGame::currArea != AREA_MAIN_MAP)
+        if (GetZ() >= WORLD_INTERIOR_MIN_Z && CGame::currArea == AREA_MAIN_MAP ||
+            GetZ() < WORLD_INTERIOR_MIN_Z && CGame::currArea != AREA_MAIN_MAP)
             return false;
 
         if (Distance < CARGEN_RANGE * TheCamera.GenerationDistMultiplier - CARGEN_LOW_PRIORITY_MARGIN && !bHighPriority)

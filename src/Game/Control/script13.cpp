@@ -758,8 +758,7 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
 
             CPad *pPad = CPad::GetPad(ScriptParams[0]);
 
-            // 0x20: the script's own lock (CPad::DisableControlsScript)
-            if (pPad->DisablePlayerControls & 0x20)
+            if (pPad->DisablePlayerControls & DISABLE_CONTROLS_SCRIPT)
                 LatestCmpFlagResult = FALSE;
             else
                 LatestCmpFlagResult = TRUE;

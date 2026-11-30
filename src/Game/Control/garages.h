@@ -69,7 +69,6 @@ class CVehicle;
 #define GARAGE_TIDY_CLOSE_RANGE 40.0f  // real name unknown
 #define GARAGE_CAMERA_INSIDE_MARGIN 0.25f  // real name unknown
 #define GARAGE_CAMERA_ZONE_MARGIN 0.5f  // real name unknown
-#define GARAGE_INTERIOR_MIN_Z 950.0f  // real name unknown
 #define GARAGE_MESSAGE_TIME 4000  // real name unknown
 #define GARAGE_REOPEN_DELAY 2000  // real name unknown
 

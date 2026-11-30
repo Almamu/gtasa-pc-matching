@@ -161,7 +161,7 @@ void CWeather::Update()
 
             if (ForcedWeatherType < 0)
             {
-                if (TheCamera.GetPosition().z < WEATHER_NO_CHANGE_HEIGHT)
+                if (TheCamera.GetPosition().z < WORLD_INTERIOR_MIN_Z)
                 {
                     WeatherTypeInList = (WeatherTypeInList + 1) % WEATHER_LIST_LENGTH;
 

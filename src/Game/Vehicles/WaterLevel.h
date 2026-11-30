@@ -135,14 +135,13 @@ enum
 #define QUADSTRIS_INDEX_MASK 0x3fff  // real name unknown
 
 // the water's grid: NUM_WATER_BLOCKS_X x NUM_WATER_BLOCKS_Y blocks of WATER_BLOCK_SIZE units each way, from
-// -WATER_WORLD_EDGE to WATER_WORLD_EDGE (the vertices are clamped to it), in the integer and the float forms the code
-// writes. Real names unknown: Android has the literals
+// -WATER_WORLD_EDGE to WATER_WORLD_EDGE (the vertices are clamped to it; the float form the code writes is World.h's
+// WORLD_HALF_SIZE). Real names unknown: Android has the literals
 #define NUM_WATER_BLOCKS_X 12  // real name unknown
 #define NUM_WATER_BLOCKS_Y 12  // real name unknown
 #define WATER_BLOCK_SIZE 500  // real name unknown
 #define WATER_BLOCK_SIZE_F 500.0f  // real name unknown
-#define WATER_WORLD_EDGE 3000  // real name unknown
-#define WATER_WORLD_EDGE_F 3000.0f  // real name unknown
+#define WATER_WORLD_EDGE 3000  // real name unknown: WORLD_HALF_SIZE (World.h) as an integer
 // CWaterLevel's arrays: the water.dat triangles, quads and their vertices, the blocks' shared list of quads and
 // triangles, the blocks outside the world drawn this frame, and the water fog's patches. Real names unknown: Android has
 // the literals
@@ -152,9 +151,8 @@ enum
 #define WATER_QUADSTRIS_LIST_SIZE 700  // real name unknown
 #define MAX_WATER_BLOCKS_OUTSIDE_WORLD 70  // real name unknown
 #define MAX_WATER_FOG 70  // real name unknown
-// water above this height is an interior's (MarkQuadsAndPolysToBeRendered), and the sea bed is drawn this far below 0.
-// Real names unknown: Android has the literals
-#define WATER_INTERIOR_HEIGHT 950.0f  // real name unknown
+// the sea bed is drawn this far below 0 (water above World.h's WORLD_INTERIOR_MIN_Z is an interior's). Real name
+// unknown: Android has the literal
 #define WATER_SEABED_DEPTH 70.0f  // real name unknown
 // CreateBeachToy's toys are temporary objects that last this long (in milliseconds, 12 hours). Real name unknown:
 // Android has the literal

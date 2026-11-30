@@ -108,6 +108,8 @@ public:
 // m_skinName's length, and the highest score (Score, DisplayScore)
 #define PLAYER_SKIN_NAME_LEN 32  // real name unknown
 #define PLAYER_MAX_SCORE 999999999  // real name unknown
+// MakePlayerSafe's ExtinguishRange from the phones, a restart, a cutscene and the scripts: every fire on the map
+#define PLAYER_SAFE_EXTINGUISH_RANGE 10000.0f  // real name unknown
 // Process's stunt records: how long a stunt may break off and go on, and the shortest two-wheel, wheelie and
 // stoppie that set a record, in milliseconds
 #define PLAYER_STUNT_GRACE_TIME 500  // real name unknown

@@ -1713,7 +1713,8 @@ void CPed::ProcessControl()
     if (m_nPedFlags.bUnknown117)
         return;
 
-    if (m_nPedFlags.bPartOfAttackWave && (CGame::currArea != AREA_MAIN_MAP || FindPlayerCoors().z > 950.0f))
+    if (m_nPedFlags.bPartOfAttackWave &&
+        (CGame::currArea != AREA_MAIN_MAP || FindPlayerCoors().z > WORLD_INTERIOR_MIN_Z))
         return;
 
     if (((CTimer::m_FrameCounter + RandomSeed) % 32) == 0)

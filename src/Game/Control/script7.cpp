@@ -110,7 +110,7 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
     const float NoGroundZ = SCRIPT_FIND_GROUND_Z;
     const Int32 AnimBlockNameLength = 16;
     const Int32 TextLabelLength = SCRIPT_TEXT_LABEL_LENGTH;
-    const float NodeSearchDist = SCRIPT_NODE_SEARCH_ANY_DISTANCE;
+    const float NodeSearchDist = PF_HUGE_DIST;
     const float CoronaRange = 150.0f;
     const float CoronaFadeSpeed = 15.0f;
     const Int32 StandStillTime = SCRIPT_STAND_STILL_FOREVER;

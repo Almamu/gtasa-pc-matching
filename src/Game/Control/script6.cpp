@@ -162,7 +162,7 @@ Int8 CRunningScript::ProcessCommands1000To1099(Int32 CurrCommand)
         CollectParameters(1);
         pPlayer = &CWorld::Players[ScriptParams[0]];
         CPad::GetPad(ScriptParams[0])->DisableControlsCutscenes();
-        pPlayer->MakePlayerSafe(true, 10000.0f);
+        pPlayer->MakePlayerSafe(true, PLAYER_SAFE_EXTINGUISH_RANGE);
         CCutsceneMgr::SetProcessingCutscene();
         return 0;
     case COMMAND_USE_TEXT_COMMANDS:

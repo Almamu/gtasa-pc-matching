@@ -98,7 +98,7 @@ void CStuntJumpManager::Update()
         if (pVehicle->m_nNoOfCollisionRecords != 0)
             return;
 
-        float fCarSpeed = pVehicle->m_vecMoveSpeed.Magnitude() * STUNTJUMP_SPEED_SCALE;
+        float fCarSpeed = pVehicle->m_vecMoveSpeed.Magnitude() * TIMER_STEPS_PER_SECOND;
 
         if (fCarSpeed < STUNTJUMP_MIN_SPEED)
             return;

@@ -843,8 +843,8 @@ bool CPopulation::AddToPopulation(float fMinRad, float fMaxRad, float fMinRadClo
         }
         else
         {
-            if (!CPopCycle::FindNewPedType(&NewPedType, &NewPedOccupation, PlayerPos.z > POP_INTERIOR_MIN_Z,
-                                           PlayerPos.z > POP_INTERIOR_MIN_Z))
+            if (!CPopCycle::FindNewPedType(&NewPedType, &NewPedOccupation, PlayerPos.z > WORLD_INTERIOR_MIN_Z,
+                                           PlayerPos.z > WORLD_INTERIOR_MIN_Z))
                 return bMorePedsNeeded;
 
             if (NewPedType == PEDTYPE_CIVMALE || NewPedType == PEDTYPE_CIVFEMALE)

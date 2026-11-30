@@ -953,13 +953,14 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         if (-1 != iPedID)
         {
             pPed = CPools::GetPedPool().GetAt(iPedID);
-            g_ikChainMan.LookAt("COMMAND_TASK_LOOK_AT_OBJECT", pPed, pObj, iLookTime, -1, NULL, false, 0.25f, 500, 6,
-                                true);
+            g_ikChainMan.LookAt("COMMAND_TASK_LOOK_AT_OBJECT", pPed, pObj, iLookTime, -1, NULL, false,
+                                LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, 6, true);
         }
         else
         {
             RwV3d offset = {0.0f, 0.0f, 0.0f};
-            pTask = new CTaskSimpleTriggerLookAt(pObj, iLookTime, -1, offset, true, 0.25f, 1000, 3);
+            pTask = new CTaskSimpleTriggerLookAt(pObj, iLookTime, -1, offset, true, LOOK_AT_DEFAULT_SPEED, 1000,
+                                                 LOOK_AT_DEFAULT_PRIORITY);
 
             CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
         }
@@ -1967,7 +1968,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
 
         NewCoors = pVehicle->m_vecMoveSpeed;
-        NewCoors *= SCRIPT_SPEED_SCALE;
+        NewCoors *= TIMER_STEPS_PER_SECOND;
 
         ScriptParams[0] = *(Int32 *)&NewCoors.x;
         ScriptParams[1] = *(Int32 *)&NewCoors.y;
@@ -2147,13 +2148,14 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
             pPed = CPools::GetPedPool().GetAt(iPedID);
 
             RwV3d offset = {NewX, NewY, NewZ};
-            g_ikChainMan.LookAt("COMMAND_TASK_LOOK_AT_COORD", pPed, NULL, iLookTime, -1, &offset, false, 0.25f, 500, 6,
-                                true);
+            g_ikChainMan.LookAt("COMMAND_TASK_LOOK_AT_COORD", pPed, NULL, iLookTime, -1, &offset, false,
+                                LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, 6, true);
         }
         else
         {
             RwV3d offset = {NewX, NewY, NewZ};
-            pTask = new CTaskSimpleTriggerLookAt(NULL, iLookTime, -1, offset, true, 0.25f, 1000, 3);
+            pTask = new CTaskSimpleTriggerLookAt(NULL, iLookTime, -1, offset, true, LOOK_AT_DEFAULT_SPEED, 1000,
+                                                 LOOK_AT_DEFAULT_PRIORITY);
             CTaskSequences::ms_taskSequence[CTaskSequences::ms_iActiveSequence].AddTask(pTask);
         }
         return 0;
@@ -2210,7 +2212,7 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
             CharSpeed = pPed->m_vecMoveSpeed.Magnitude();
         }
 
-        CharSpeed *= SCRIPT_SPEED_SCALE;
+        CharSpeed *= TIMER_STEPS_PER_SECOND;
 
         *(float *)&ScriptParams[0] = CharSpeed;
         StoreParameters(1);
@@ -3139,7 +3141,7 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
         }
 
         // the script counts the nodes from 1
-        ResultNode = ThePaths.FindNthNodeClosestToCoors(CVector(NewX, NewY, NewZ), 0, SCRIPT_NODE_SEARCH_ANY_DISTANCE,
+        ResultNode = ThePaths.FindNthNodeClosestToCoors(CVector(NewX, NewY, NewZ), 0, PF_HUGE_DIST,
                                                         false, true, ScriptParams[3] - 1, false, false, NULL);
         {
             bool bSuccess;

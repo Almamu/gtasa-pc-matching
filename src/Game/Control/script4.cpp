@@ -988,7 +988,7 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[1];
         NewY = *(float *)&ScriptParams[2];
         NewZ = *(float *)&ScriptParams[3];
-        pObj->SetMoveSpeed(NewX / SCRIPT_SPEED_SCALE, NewY / SCRIPT_SPEED_SCALE, NewZ / SCRIPT_SPEED_SCALE);
+        pObj->SetMoveSpeed(NewX / TIMER_STEPS_PER_SECOND, NewY / TIMER_STEPS_PER_SECOND, NewZ / TIMER_STEPS_PER_SECOND);
         return 0;
     case COMMAND_SET_OBJECT_COLLISION:
         CollectParameters(2);
@@ -1281,9 +1281,9 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         XComponent = *(float *)&ScriptParams[1];
         YComponent = *(float *)&ScriptParams[2];
         ZComponent = *(float *)&ScriptParams[3];
-        CurrentObjectSpeed.x += (XComponent / SCRIPT_SPEED_SCALE);
-        CurrentObjectSpeed.y += (YComponent / SCRIPT_SPEED_SCALE);
-        CurrentObjectSpeed.z += (ZComponent / SCRIPT_SPEED_SCALE);
+        CurrentObjectSpeed.x += (XComponent / TIMER_STEPS_PER_SECOND);
+        CurrentObjectSpeed.y += (YComponent / TIMER_STEPS_PER_SECOND);
+        CurrentObjectSpeed.z += (ZComponent / TIMER_STEPS_PER_SECOND);
         pObj->SetMoveSpeed(CurrentObjectSpeed);
         return 0;
     case COMMAND_DRAW_SPRITE:
@@ -1845,7 +1845,7 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         NewZ = *(float *)&ScriptParams[2];
         if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
-        ResultNode = ThePaths.FindNodeClosestToCoors(CVector(NewX, NewY, NewZ), 0, SCRIPT_NODE_SEARCH_ANY_DISTANCE, false,
+        ResultNode = ThePaths.FindNodeClosestToCoors(CVector(NewX, NewY, NewZ), 0, PF_HUGE_DIST, false,
                                                      true, false, false, false);
         {
             bool bSuccess;

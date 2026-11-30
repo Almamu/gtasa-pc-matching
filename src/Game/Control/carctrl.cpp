@@ -8831,7 +8831,7 @@ void CCarCtrl::PruneVehiclesOfInterest()
 {
     if ((CTimer::m_FrameCounter & 63) == 19)
     {
-        if (FindPlayerCoors().z < POP_INTERIOR_MIN_Z)
+        if (FindPlayerCoors().z < WORLD_INTERIOR_MIN_Z)
         {
             for (Int32 C = 0; C < NUM_CARS_TO_KEEP; C++)
             {
