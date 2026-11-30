@@ -4,6 +4,8 @@
 # and exit status 1, in each of the three ways a data folder is looked for. Run in a scratch HOME and folder, so it
 # touches nothing of the machine's user. GTASA_START_ARCH=x86_64 starts that slice of a universal .app (Rosetta).
 #
+# GTASA_START_ENV adds NAME=VALUE settings to each start (DYLD_PRINT_LIBRARIES=1 to see what loads).
+#
 # usage: start-check.sh APP
 # (no set -u: macOS's /bin/bash 3.2 takes an empty "${launcher[@]}" for an unset variable)
 app=$1
@@ -22,12 +24,17 @@ extra_env=
 check() {
   local name=$1 expected=$2
   shift 2
-  (cd "$scratch/start" && env -i HOME="$scratch/home" PATH=/usr/bin:/bin $extra_env "${launcher[@]}" "$executable" "$@") \
+  # at most 60 s (macOS has no timeout(1)): a start that waits on something (a dialog) is a failure too
+  (cd "$scratch/start" && env -i HOME="$scratch/home" PATH=/usr/bin:/bin $extra_env $GTASA_START_ENV \
+     /usr/bin/perl -e 'alarm 60; exec @ARGV or die' "${launcher[@]}" "$executable" "$@") \
     > "$scratch/out" 2>&1
   local status=$?
   echo "--- $name: exit status $status"
   cat "$scratch/out"
-  if [ "$status" != 1 ]; then
+  if [ "$status" = 142 ]; then
+    echo "::error::$name: still running after 60 s"
+    failed=1
+  elif [ "$status" != 1 ]; then
     echo "::error::$name: exit status $status, not 1"
     failed=1
   elif ! grep -q "$expected" "$scratch/out"; then

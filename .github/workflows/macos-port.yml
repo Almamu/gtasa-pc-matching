@@ -98,6 +98,10 @@ jobs:
           for f in "$app"/Contents/Frameworks/*; do echo "== $f"; otool -L "$f" | tail -n +2; done
           codesign --verify --deep --strict --verbose=2 "$app"
 
+      # with Homebrew's libraries there, and the libraries dyld loads listed: what the next step's start should do
+      - name: A start with no game files, Homebrew there
+        run: GTASA_START_ENV=DYLD_PRINT_LIBRARIES=1 /bin/bash port/macos/tools/start-check.sh "$PWD/build/macos/gtasa-pc.app"
+
       - name: A start with no game files
         run: |
           app="$PWD/build/macos/gtasa-pc.app"

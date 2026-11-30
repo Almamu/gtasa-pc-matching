@@ -6,7 +6,7 @@ Contents/Frameworks, and each load command that names one is pointed at @rpath/<
 runs no unsigned code, and install_name_tool breaks the signature a library had.
 
 The system's libraries (/usr/lib, /System) stay as they are. --extra adds a library no load command names (one a
-library opens with dlopen: sdl2-compat's SDL3). --sign-only signs the .app as it is, copying nothing.
+library opens with dlopen: sdl2-compat's SDL3), also linked under its unversioned name. --sign-only signs the .app as it is, copying nothing.
 
 usage: bundle-dylibs.py APP [--extra DYLIB]... [--sign-only]
 Needs macOS's otool, install_name_tool and codesign.
@@ -130,6 +130,15 @@ def main():
     _, _, rpaths = load_commands(executable)
     if "@executable_path/../Frameworks" not in rpaths:
         run("install_name_tool", "-add_rpath", "@executable_path/../Frameworks", executable)
+
+    # an --extra library is also linked under its unversioned name (libSDL3.0.dylib as libSDL3.dylib): dlopen looks
+    # for that one (sdl2-compat asks for libSDL3.dylib next to itself)
+    for extra in args.extra:
+        name = copied[os.path.realpath(extra)]
+        plain = name.split(".")[0] + ".dylib"
+        link = os.path.join(frameworks, plain)
+        if plain != name and not os.path.lexists(link):
+            os.symlink(name, link)
 
     for name in sorted(set(copied.values())):
         sign(os.path.join(frameworks, name))
