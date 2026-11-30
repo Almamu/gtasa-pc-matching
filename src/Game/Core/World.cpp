@@ -3020,8 +3020,8 @@ void CWorld::RemoveFallenPeds()
                 }
                 else
                 {
-                    CNodeAddress NearestNode = ThePaths.FindNodeClosestToCoors(pPed->GetPosition(), 1, 999999.9f, false,
-                                                                               false, false, false, false);
+                    CNodeAddress NearestNode = ThePaths.FindNodeClosestToCoors(pPed->GetPosition(), 1, PF_HUGE_DIST,
+                                                                               false, false, false, false, false);
                     if (NearestNode.IsEmpty())
                     {
                         pPed->GetMatrix().tz = WORLD_FALLEN_PED_RESET_Z;
@@ -3059,7 +3059,7 @@ void CWorld::RemoveFallenCars()
                      !pVehicle->m_nPhysicalFlags.bRenderScorched) ||
                     pVehicle == FindPlayerVehicle() || (pVehicle->pDriver && pVehicle->pDriver->IsPlayer()))
                 {
-                    CNodeAddress NearestNode = ThePaths.FindNodeClosestToCoors(pVehicle->GetPosition(), 0, 999999.9f,
+                    CNodeAddress NearestNode = ThePaths.FindNodeClosestToCoors(pVehicle->GetPosition(), 0, PF_HUGE_DIST,
                                                                                false, false, false, false, false);
                     if (NearestNode.IsEmpty())
                     {

@@ -1169,13 +1169,13 @@ bool CGarages::Save()
     CGenericGameStorage::SaveDataToWorkBuffer(&CarsCollected, sizeof(CarsCollected));
     CGenericGameStorage::SaveDataToWorkBuffer(&BankVansCollected, sizeof(BankVansCollected));
     CGenericGameStorage::SaveDataToWorkBuffer(&PoliceCarsCollected, sizeof(PoliceCarsCollected));
-    for (C = 0; C < 4; C++)
+    for (C = 0; C < NUM_CAR_TYPES_COLLECTED; C++)
         CGenericGameStorage::SaveDataToWorkBuffer(&CarTypesCollected[C], sizeof(CarTypesCollected[C]));
     CGenericGameStorage::SaveDataToWorkBuffer(&LastTimeHelpMessage, sizeof(LastTimeHelpMessage));
 
-    for (C = 0; C < 4; C++)
+    for (C = 0; C < MAX_STORED_CARS_IN_SAFEHOUSE; C++)
     {
-        for (G = 0; G < 20; G++)
+        for (G = 0; G < NUM_SAFEHOUSES; G++)
         {
             CGenericGameStorage::SaveDataToWorkBuffer(&aCarsInSafeHouse[G][C], sizeof(CStoredCar));
         }
@@ -1204,13 +1204,13 @@ bool CGarages::Load()
     CGenericGameStorage::LoadDataFromWorkBuffer(&CarsCollected, sizeof(CarsCollected));
     CGenericGameStorage::LoadDataFromWorkBuffer(&BankVansCollected, sizeof(BankVansCollected));
     CGenericGameStorage::LoadDataFromWorkBuffer(&PoliceCarsCollected, sizeof(PoliceCarsCollected));
-    for (C = 0; C < 4; C++)
+    for (C = 0; C < NUM_CAR_TYPES_COLLECTED; C++)
         CGenericGameStorage::LoadDataFromWorkBuffer(&CarTypesCollected[C], sizeof(CarTypesCollected[C]));
     CGenericGameStorage::LoadDataFromWorkBuffer(&LastTimeHelpMessage, sizeof(LastTimeHelpMessage));
 
-    for (C = 0; C < 4; C++)
+    for (C = 0; C < MAX_STORED_CARS_IN_SAFEHOUSE; C++)
     {
-        for (G = 0; G < 20; G++)
+        for (G = 0; G < NUM_SAFEHOUSES; G++)
         {
             CGenericGameStorage::LoadDataFromWorkBuffer(&aCarsInSafeHouse[G][C], sizeof(CStoredCar));
         }

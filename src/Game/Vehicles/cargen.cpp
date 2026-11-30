@@ -230,7 +230,7 @@ void CCarGenerator::DoInternalProcessing()
         NewZ = GetZ();
         if (NewZ <= CARGEN_NO_Z)
             NewZ = CWorld::FindGroundZForCoord(GetX(), GetY());
-        pNewVehicle->ExtendedRemovalRange = 255;
+        pNewVehicle->ExtendedRemovalRange = CAR_MAX_EXTENDED_REMOVAL_RANGE;
     }
     else
     {
@@ -340,7 +340,7 @@ void CCarGenerator::DoInternalProcessing()
                         pNewVehicle->AutoPilot.OldNode = NearestNode;
                         pNewVehicle->AutoPilot.NewNode = OtherNode;
                         pNewVehicle->m_nVehicleFlags.bNeverUseSmallerRemovalRange = true;
-                        pNewVehicle->ExtendedRemovalRange = 255;
+                        pNewVehicle->ExtendedRemovalRange = CAR_MAX_EXTENDED_REMOVAL_RANGE;
                         iSetDriver = 4;
                         bWaitUntilFarFromPlayer = true;
                     }
@@ -353,7 +353,7 @@ void CCarGenerator::DoInternalProcessing()
 
     if (iSetDriver != -1)
     {
-        CCarCtrl::SetUpDriverAndPassengersForVehicle(pNewVehicle, iSetDriver, 0, false, false, 99);
+        CCarCtrl::SetUpDriverAndPassengersForVehicle(pNewVehicle, iSetDriver, 0, false, false, CAR_PASSENGERS_NO_LIMIT);
     }
 
     if (CarModelToUse == MODEL_HOTDOG && VisibleModel == MODEL_HOTDOG && CStreaming::HasModelLoaded(MODEL_BMOCHIL))
