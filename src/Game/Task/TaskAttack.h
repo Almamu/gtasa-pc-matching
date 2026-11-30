@@ -22,6 +22,213 @@ class CPlayerPed;
 class CVector2D;
 class CVehicle;
 
+// The attack tasks' tuning, times in ms and distances in metres (a _SQR is a squared distance).
+// Real names unknown: Android has the literals
+// Shared: an anim counts as blended in past ATTACK_ANIM_BLENDED_IN; a player aims through the camera to this range,
+// from a gun this high above the ped; the AI's burst length, pause, seek time and seek period; a melee attacker that has
+// paused this long gives up
+#define ATTACK_ANIM_BLENDED_IN 0.9f  // real name unknown
+#define ATTACK_CAM_TARGET_RANGE 20.0f  // real name unknown
+#define ATTACK_GUN_HEIGHT 0.7f  // real name unknown
+#define ATTACK_BURST_LENGTH 5  // real name unknown
+#define ATTACK_PAUSE_TIME 100  // real name unknown
+#define ATTACK_SEEK_TIME 50000  // real name unknown
+#define ATTACK_SEEK_PERIOD 1000  // real name unknown
+#define ATTACK_MELEE_GIVE_UP_TIME 3000  // real name unknown
+// tMeleeComboSet's per-move arrays: one entry for each eMeleeAttacks move, MATTACK_1 to MATTACK_MOVING
+#define MELEE_NUM_ATTACKS 5  // real name unknown
+// CTaskSimpleFight: the longest idle period, the chainsaw's step back from its fire time, the facing a block needs,
+// strike damage, the blocked hit's volume drop (dB) and a double hit's second delay, the hit and miss noise levels,
+// blood, sparks and punch impacts, the damage scales for cars and objects, the pushes on objects, the objects looked
+// for round a strike, a long strike's step forward, the player's attack 3 roll and the ground target's margins
+#define FIGHT_MAX_IDLE_PERIOD 60000  // real name unknown
+#define FIGHT_CHAINSAW_REWIND_TIME 0.01f  // real name unknown
+#define FIGHT_BLOCK_MIN_FACING_DOT 0.3f  // real name unknown: an attacker less in front breaks the block
+#define FIGHT_ADRENALINE_STRIKE_DAMAGE 50.0f  // real name unknown
+#define FIGHT_BRASSKNUCKLE_DAMAGE_MULT 1.5f  // real name unknown
+#define FIGHT_PLAYER_MIN_MOVE 0.1f  // real name unknown: the player's fight movement below this stops the move anims
+#define FIGHT_BLOCKED_HIT_VOLUME_DROP 9.0f  // real name unknown
+#define FIGHT_DOUBLE_HIT_SECOND_DELAY_MULT 2.8f  // real name unknown
+#define FIGHT_HIT_NOISE_LEVEL 55.0f  // real name unknown
+#define FIGHT_MISS_NOISE_LEVEL 40.0f  // real name unknown
+#define FIGHT_NUM_BLOOD 8  // real name unknown
+#define FIGHT_NUM_BLOOD_WEAPON 16  // real name unknown: a bat's, knife's, club's, sword's or chainsaw's
+#define FIGHT_BLOOD_WEAPON_SPEED_MULT 1.5f  // real name unknown
+#define FIGHT_CHAINSAW_NUM_SPARKS 32  // real name unknown
+#define FIGHT_CHAINSAW_SPARK_SPREAD 0.3f  // real name unknown
+#define FIGHT_CHAINSAW_CAR_DAMAGE_MULT .00075f  // real name unknown: per unit of the car's mass
+#define FIGHT_CAR_DAMAGE_MULT .01f  // real name unknown: per unit of the car's mass
+#define FIGHT_NUM_PUNCH_IMPACTS 4  // real name unknown
+#define FIGHT_OBJECT_DAMAGE_MULT 10.0f  // real name unknown
+#define FIGHT_OBJECT_UNPUSHABLE_DAMAGE_MULT 99.9f  // real name unknown: an object this high isn't pushed
+#define FIGHT_OBJECT_PUSH_FORCE 0.5f  // real name unknown
+#define FIGHT_POOL_BALL_PUSH_FORCE 0.1f  // real name unknown
+#define FIGHT_MAX_CLOSE_OBJECTS 16  // real name unknown
+#define FIGHT_CLOSE_OBJECTS_RANGE 5.0f  // real name unknown
+#define FIGHT_LONG_STRIKE_STEP 1.5f  // real name unknown: times the move's radius
+#define FIGHT_PLAYER_ATTACK_3_ROLL 0.8f  // real name unknown
+#define FIGHT_KNOCKDOWN_MIN_TARGET_HEALTH 20.0f  // real name unknown: a wanted player above it isn't knocked down
+#define FIGHT_GROUND_TARGET_SIDE_MARGIN 0.2f  // real name unknown
+#define FIGHT_GROUND_TARGET_FWD_MARGIN 0.4f  // real name unknown
+#define FIGHT_GROUND_TARGET_TORSO_DROP 0.2f  // real name unknown: a torso this far below the attacker is on the ground
+// CTaskSimpleFightingControl: the collision events' abort test, the default shoot rate (as an int and as the float
+// rates are scaled by), the next attack's random time, the shuffle and side step rolls and the range tests
+#define FIGHT_CONTROL_COLLISION_ABORT_DOT 0.707f  // real name unknown
+#define FIGHT_CONTROL_DEFAULT_SHOOT_RATE 40  // real name unknown
+#define FIGHT_CONTROL_SHOOT_RATE_SCALE 40.0f  // real name unknown
+#define FIGHT_CONTROL_ATTACK_TIME_RAND_MIN 0.25f  // real name unknown
+#define FIGHT_CONTROL_ATTACK_TIME_RAND_MAX 1.25f  // real name unknown
+#define FIGHT_CONTROL_ATTACK_TIME_BASE 0.3f  // real name unknown
+#define FIGHT_CONTROL_ATTACK_TIME_RATE_MULT 0.7f  // real name unknown
+#define FIGHT_CONTROL_SHUFFLE_ROLL_MASK 15  // real name unknown
+#define FIGHT_CONTROL_SIDESTEP_ROLL_MASK 63  // real name unknown
+#define FIGHT_CONTROL_RANGE_TOLERANCE 0.1f  // real name unknown
+#define FIGHT_CONTROL_MIN_RANGE 0.8f  // real name unknown
+#define FIGHT_CONTROL_NUM_BOX_PLANES 4  // real name unknown: ComputeEntityBoundingBoxPlanes' four sides
+#define FIGHT_CONTROL_VEHICLE_RANGE 0.7f  // real name unknown
+#define FIGHT_CONTROL_OBJECT_RANGE_TOLERANCE 0.3f  // real name unknown
+// CTaskSimpleUseGun: no countdown running, the arms' ids for the IK, the pistol whip's fight idle period and head
+// height, the blend tests, the dead target's dot, the move control, the look time and the arm's cull distance
+#define USE_GUN_NO_COUNTDOWN 0xff  // real name unknown
+#define USE_GUN_RIGHT_ARM 0  // real name unknown
+#define USE_GUN_LEFT_ARM 1  // real name unknown
+#define USE_GUN_WHIP_IDLE_PERIOD 20000  // real name unknown
+#define USE_GUN_FIRE_ANIM_BLENDED_IN 0.99f  // real name unknown
+#define USE_GUN_DEAD_TARGET_BELOW_DOT 0.8f  // real name unknown
+#define USE_GUN_MOVE_MAX_ACCEL 0.07f  // real name unknown: per time step
+#define USE_GUN_PISTOL_WHIP_MAX_HEAD_HEIGHT 1.5f  // real name unknown
+#define USE_GUN_MIN_MOVE 0.1f  // real name unknown
+#define USE_GUN_STANCE_BLENDED_IN 0.95f  // real name unknown
+#define USE_GUN_SIDE_MOVE 0.75f  // real name unknown
+#define USE_GUN_PAD_WALK_THRESHOLD 50.0f  // real name unknown
+#define USE_GUN_IK_ANIM_BLENDED_IN 0.98f  // real name unknown
+#define USE_GUN_LOOK_TIME 9999999  // real name unknown
+#define USE_GUN_POINT_ARM_CULL_DIST 100.0f  // real name unknown
+// CTaskSimpleGunControl: the use gun task's countdowns, no attack time set, the burst length from the shoot rate, the
+// next attack's random time and the range it backs off inside
+#define GUN_CONTROL_ABORT_COUNTDOWN_FRAMES 10  // real name unknown
+#define GUN_CONTROL_URGENT_COUNTDOWN_FRAMES 2  // real name unknown
+#define GUN_CONTROL_FINISH_COUNTDOWN_FRAMES 4  // real name unknown
+#define GUN_CONTROL_NO_ATTACK_TIME 0xffffffff  // real name unknown
+#define GUN_CONTROL_MAX_SHOOT_RATE 100  // real name unknown
+#define GUN_CONTROL_BURST_SHOOT_RATE_MULT 4  // real name unknown
+#define GUN_CONTROL_BURST_SHOOT_RATE_DIV 30  // real name unknown
+#define GUN_CONTROL_ATTACK_TIME_RAND_MIN 0.75f  // real name unknown
+#define GUN_CONTROL_ATTACK_TIME_RAND_MAX 1.25f  // real name unknown
+#define GUN_CONTROL_SHOOT_RATE_SCALE 25.0f  // real name unknown
+#define GUN_CONTROL_MOVE_BACK_RANGE_SQR 6.0f  // real name unknown
+// CTaskSimpleThrowControl
+#define THROW_MAX_BUTTON_TIME 533  // real name unknown
+#define THROW_HIGH_RANGE_SQR 100.0f  // real name unknown: a target further away gets the high throw
+// CTaskSimpleBeHitWhileMoving, CTaskSimpleBeHit and CTaskSimpleChoking
+#define BE_HIT_WHILE_MOVING_PLAYER_FALL_ROLL_MASK 7  // real name unknown
+#define BE_HIT_WHILE_MOVING_ROLLOUT_EXTRA_TIME 100.0f  // real name unknown
+#define BE_HIT_WHILE_MOVING_FALL_EXTRA_TIME 500.0f  // real name unknown
+#define BE_HIT_WHILE_MOVING_FALL_RAND_TIME 1000  // real name unknown
+#define BE_HIT_WHILE_MOVING_NO_ANIM_FALL_TIME 1000  // real name unknown
+#define BE_HIT_HARD_HIT_POWER 5  // real name unknown
+#define BE_HIT_ATTACKED_SAY_DELAY 1000  // real name unknown
+#define CHOKING_MIN_TIME 1000  // real name unknown
+#define CHOKING_MAX_TIME 2000  // real name unknown
+#define CHOKING_ANIM_MIN_SPEED 0.75f  // real name unknown
+#define CHOKING_TIRED_MIN_TIME 8000  // real name unknown
+#define CHOKING_TIRED_MAX_TIME 12000  // real name unknown
+#define CHOKING_RESTART_ANIM_MIN_SPEED 0.8f  // real name unknown
+#define CHOKING_RESTART_ANIM_MAX_SPEED 1.1f  // real name unknown
+// CTaskComplexReactToAttack
+#define REACT_TO_ATTACK_KNOCKBACK_FORCE 5.0f  // real name unknown
+#define REACT_TO_ATTACK_FALL_HEALTH 30.0f  // real name unknown
+#define REACT_TO_ATTACK_FALL_DOWN_TIME 1000  // real name unknown
+// CTaskComplexKillPedOnFoot and its stealth and melee tasks
+#define KILL_PED_GIVE_PISTOL_RANGE 5.0f  // real name unknown
+#define KILL_PED_PISTOL_AMMO 1000  // real name unknown
+#define KILL_PED_CAR_MOVING_SPEED 0.1f  // real name unknown
+#define KILL_PED_DRIVE_TIME 2000  // real name unknown
+#define KILL_PED_SIGNAL_MAX_PAUSE 1500  // real name unknown
+#define KILL_PED_WAIT_FOR_SAFE_PAUSE_TIME 10000  // real name unknown
+#define KILL_PED_PAUSE_TIME 2000  // real name unknown
+#define KILL_PED_STEALTH_NOT_SEEN_Z 9999.9f  // real name unknown: as a negative z, no position seen yet
+#define KILL_PED_STEALTH_LOST_TIME 5000  // real name unknown
+#define KILL_PED_STEALTH_STAND_STILL_TIME 1000  // real name unknown
+#define KILL_PED_MELEE_ATTACK_RANGE 8.0f  // real name unknown
+#define KILL_PED_MELEE_STAND_STILL_TIME 2000  // real name unknown
+// CTaskComplexKillPedOnFootArmed: cover, ducking, strafing, seeking, the leader's firing line and the line of sight
+#define KILL_PED_ARMED_NO_LOS_POS_Z 9999.0f  // real name unknown: as a negative z, no position stored
+#define KILL_PED_ARMED_COVER_RANGE 30.0f  // real name unknown
+#define KILL_PED_ARMED_COVER_RANGE_VS_GUN 6.0f  // real name unknown
+#define KILL_PED_ARMED_DUCK_TIME 6000  // real name unknown
+#define KILL_PED_ARMED_ATTACK_RANGE_FRAC_SQR 0.25f  // real name unknown: of the target range squared
+#define KILL_PED_ARMED_POINT_BLANK_RANGE 3.0f  // real name unknown
+#define KILL_PED_ARMED_SEEK_RANGE_FRAC 0.8f  // real name unknown
+#define KILL_PED_ARMED_MAX_SEEK_RANGE 23.0f  // real name unknown
+#define KILL_PED_ARMED_SEEK_DIST_FRAC 0.6f  // real name unknown
+#define KILL_PED_ARMED_MAX_SEEK_DIST 20.0f  // real name unknown
+#define KILL_PED_ARMED_AT_COVER_DIST 0.75f  // real name unknown
+#define KILL_PED_ARMED_COVER_DUCK_RANGE 12.0f  // real name unknown
+#define KILL_PED_ARMED_ROLL_MASK 3  // real name unknown: one in four
+#define KILL_PED_ARMED_COVER_DUCK_TIME 2500  // real name unknown
+#define KILL_PED_ARMED_COVER_SHOOT_TIME 5000  // real name unknown
+#define KILL_PED_ARMED_STRAFE_BACK_TIME 2500  // real name unknown
+#define KILL_PED_ARMED_COVER_RANGE_FRAC 0.75f  // real name unknown: of the weapon range
+#define KILL_PED_ARMED_MOVE_IN_RANGE 10.0f  // real name unknown
+#define KILL_PED_ARMED_MOVE_IN_DIST 4.0f  // real name unknown
+#define KILL_PED_ARMED_STRAFE_TIME 2000  // real name unknown
+#define KILL_PED_ARMED_STRAFE_MIN_RANGE 5.0f  // real name unknown
+#define KILL_PED_ARMED_STRAFE_CHECK_DIST 2.5f  // real name unknown
+#define KILL_PED_ARMED_FIRING_LINE_WIDTH_SQR 4.0f  // real name unknown
+#define KILL_PED_ARMED_FIRING_LINE_RANGE_SQR 100.0f  // real name unknown
+#define KILL_PED_ARMED_DUCK_INTERVAL 2000  // real name unknown
+#define KILL_PED_ARMED_DUCK_RANGE_SQR 400.0f  // real name unknown
+#define KILL_PED_ARMED_STOP_TO_ATTACK_TIME 2000  // real name unknown
+#define KILL_PED_ARMED_CHASE_ATTACK_TIME 2500  // real name unknown
+#define KILL_PED_ARMED_MIN_RANGE 4.0f  // real name unknown
+#define KILL_PED_ARMED_ROLL_INTERVAL 3000  // real name unknown
+#define KILL_PED_ARMED_SHOOT_TIME_MIN 4000  // real name unknown
+#define KILL_PED_ARMED_SHOOT_TIME_MAX 8000  // real name unknown
+#define KILL_PED_ARMED_FLANK_DIST 1.5f  // real name unknown
+#define KILL_PED_ARMED_CHASED_SAY_DELAY 3500  // real name unknown
+#define KILL_PED_ARMED_LOS_CHECK_PERIOD 10000  // real name unknown
+#define KILL_PED_ARMED_LOS_CHECK_PERIOD_INTERIOR 5000  // real name unknown: off the main map or in a mission
+#define KILL_PED_ARMED_LOS_MOVE_DIST_SQR 9.0f  // real name unknown
+#define KILL_PED_ARMED_LOS_MOVE_DIST_SQR_LOW 4.0f  // real name unknown: below eProcLevelHigh
+#define KILL_PED_ARMED_LOS_HEAD_OFFSET 0.1f  // real name unknown
+#define KILL_PED_ARMED_LOS_DUCK_HEIGHT 0.25f  // real name unknown
+// CTaskSimpleGangDriveBy
+#define GANG_DRIVEBY_LOS_CHECK_START_TIME 1000  // real name unknown: the first check's random delay
+#define GANG_DRIVEBY_RELOAD_ATTACK_TIME 2000  // real name unknown
+#define GANG_DRIVEBY_MIN_ATTACK_TIME 200  // real name unknown
+#define GANG_DRIVEBY_ATTACK_TIME_PER_PERCENT 100  // real name unknown
+#define GANG_DRIVEBY_TOO_FAST_SPEED_SQR 0.5f  // real name unknown
+#define GANG_DRIVEBY_BURN_RUBBER_SPEED_SQR 0.01f  // real name unknown
+#define GANG_DRIVEBY_AIM_ATTACK_TIME 100  // real name unknown
+#define GANG_DRIVEBY_SHOT_CLEARANCE 0.2f  // real name unknown: past the car's bounding box
+#define GANG_DRIVEBY_MIN_SHOT_SIDE_FRAC 0.1f  // real name unknown
+#define GANG_DRIVEBY_LOS_GUN_HEIGHT 0.5f  // real name unknown
+#define GANG_DRIVEBY_LOS_CHECK_JITTER 250  // real name unknown
+// CTaskComplexDestroyCarMelee and CTaskComplexDestroyCarArmed
+#define DESTROY_CAR_MELEE_RESEEK_MARGIN 0.6f  // real name unknown
+#define DESTROY_CAR_MELEE_RANGE_MARGIN 0.35f  // real name unknown: past the car's bounding radius
+#define DESTROY_CAR_MELEE_TARGET_RADIUS 0.25f  // real name unknown
+#define DESTROY_CAR_MELEE_SLOW_DOWN_DIST 0.5f  // real name unknown
+#define DESTROY_CAR_ARMED_MIN_ARRIVE_RANGE 0.8f  // real name unknown
+#define DESTROY_CAR_ARMED_ARRIVE_RANGE_FRAC 0.9f  // real name unknown
+#define DESTROY_CAR_ARMED_ATTACK_RANGE_MULT 1.1f  // real name unknown
+#define DESTROY_CAR_ARMED_FIRE_TIME 5000  // real name unknown
+// CTaskComplexRoadRage: the weapon given (rolls out of 100), the cruise speed back in the car and the chase
+#define ROAD_RAGE_PISTOL_AMMO 2000  // real name unknown
+#define ROAD_RAGE_MELEE_WEAPON_CHANCE 50  // real name unknown
+#define ROAD_RAGE_BAT_ROLL 33  // real name unknown
+#define ROAD_RAGE_GOLFCLUB_ROLL 66  // real name unknown
+#define ROAD_RAGE_CRUISE_SPEED 10  // real name unknown
+#define ROAD_RAGE_MAX_TARGET_DIST 20.0f  // real name unknown
+#define ROAD_RAGE_SEEK_TIME 20000  // real name unknown
+// CTaskComplexKillPedGroupOnFoot, CTaskSimpleStealthKill and CTaskComplexSeekCoverUntilTargetDead
+#define KILL_PED_GROUP_LOOK_ABOUT_MIN_TIME 3000  // real name unknown
+#define KILL_PED_GROUP_LOOK_ABOUT_MAX_TIME 4000  // real name unknown
+#define STEALTH_KILL_ANIM_WAIT_TIME 10000  // real name unknown
+#define SEEK_COVER_RADIUS 1.5f  // real name unknown: behind the cover ped
+#define SEEK_COVER_STAND_STILL_TIME 2000  // real name unknown
+
 // The classes are in libGTASA's DWARF order, which is Android's too: CTaskSimpleFight :150, CTaskSimpleFightingControl
 // :253 and CTaskSimpleUseGun :305 ahead of CTaskSimpleGunControl :421, and CTaskComplexDestroyCar..CTaskSimpleGangDriveBy
 // (:1046-1229) ahead of CTaskComplexKillAllThreats :1345. TaskAttack.obj's Clone copies wait for a later pass and come
@@ -30,16 +237,16 @@ typedef struct
 {
     AssocGroupId nAnimGroup;
     float fGroupRange;
-    float aFireTime[5];
-    float aComboTime[5];
-    float aRadius[5];
+    float aFireTime[MELEE_NUM_ATTACKS];
+    float aComboTime[MELEE_NUM_ATTACKS];
+    float aRadius[MELEE_NUM_ATTACKS];
     float aGroundLoopStart;
     float aBlockLoopStart;
     float aBlockLoopEnd;
-    uint8 aHitLevel[5];
-    uint8 aDamage[5];
-    tAudioEvent aHitSound[5];
-    tAudioEvent aAltHitSound[5];
+    uint8 aHitLevel[MELEE_NUM_ATTACKS];
+    uint8 aDamage[MELEE_NUM_ATTACKS];
+    tAudioEvent aHitSound[MELEE_NUM_ATTACKS];
+    tAudioEvent aAltHitSound[MELEE_NUM_ATTACKS];
     uint16 nFlags;
 } tMeleeComboSet;
 
