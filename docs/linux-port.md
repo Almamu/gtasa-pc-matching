@@ -143,8 +143,11 @@ from `deps/` (`GTASA_RW_INCLUDE`). Phase 1 was measured without the nix shell: b
 linked by hand against the i686 runtimes already in the nix store, headless. Since #4448 the shell is the way: it
 fetches the i686 clang, glibc and libraries from the nix binary cache, and `cmake` finds SDL2 and the rest through
 pkg-config with no toolchain file. `xvfb-check.py` runs the game on Xvfb with `WAYLAND_DISPLAY` dropped and
-`SDL_VIDEODRIVER=x11`, so it never opens a window on the desktop; `--wm <a window manager>` for full screen, which
-needs one to honour `_NET_WM_STATE_FULLSCREEN`, `--keys` for input through XTEST, `--close wm` for Alt+F4.
+`SDL_VIDEODRIVER=x11`, so it never opens a window on the desktop, with `ALSOFT_DRIVERS=null` (no sound on the
+speakers) unless `--env` sets it, and inside a `bwrap` sandbox with a `/dev` of its own and an empty `/run/udev`, so the
+game can't see or open the machine's keyboards, mice and pads (#4644; `--no-sandbox` for a test that needs a real
+device; `bwrap` must be on `PATH`); `--wm <a window manager>` for full screen, which needs one to honour
+`_NET_WM_STATE_FULLSCREEN`, `--keys` for input through XTEST, `--close wm` for Alt+F4.
 
 ### The renderer (`port/linux/renderer/`)
 
@@ -319,12 +322,29 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   stick clicks (L3, R3), 12 start, 13-16 the d-pad's up, right, down and left; the left stick is X and Y, the right
   stick Z and Rz, the pair `CapturePad` takes for the right stick (an Xbox pad through Windows' own DirectInput has its
   right stick on Rx and Ry, which PC's code ignores). Any other joystick is given as SDL has it: axes in order, its
-  buttons, its first hat as the POV. Pads are found once at start, as on PC (`diPadInit` in WinMain): one plugged in
-  later is seen at the next start.
+  buttons, its first hat as the POV.
+- **Only game controllers** (#4644): DirectInput's `EnumDevices(DI8DEVCLASS_GAMECTRL)` gives PC game controllers
+  only, but SDL lists every device with joystick-like controls, including a keyboard's or mouse's HID "System
+  Control"/"Consumer Control" interface (a ZSA ErgoDox EZ's, 3297:4976, became pad 0 and its state skipped the
+  movies). The port offers a joystick only if SDL has a game controller mapping for it (`SDL_IsGameController`) or knows
+  it as a game device (`SDL_JoystickGetDeviceType`: gamepad, wheel, arcade or flight stick, throttle, dance pad,
+  guitar, drum kit); one of unknown type with no mapping is skipped, with a `SDL2: skipped joystick` line on stderr
+  saying why. A real joystick SDL knows neither way is skipped too: an `SDL_GAMECONTROLLERCONFIG` mapping for it
+  makes it a game controller.
+- **Hot-plug** (#4641, the port's: PC finds its pads once, in WinMain): when SDL reports a pad unplugged or a game
+  controller plugged in, `osw_linux.cpp`'s `ReenumeratePads` releases PC's two pad devices and runs `diPadInit` again
+  (which gives a new pad 0 `InitDefaultControlConfigJoyPad`'s defaults), then puts back the joypad bindings saved in
+  `gta_sa.set` as WinMain's `ControlsManager.LoadSettings` reads them: only the `JOY_STICK` column (the keys and mouse
+  stay as they are), and only if the file has at least one joypad binding (one saved while no pad was ever plugged in
+  has none, and the defaults stay). The held buttons are cleared. `pads:` lines on stderr say what was done.
 - **Testing without devices:** `$GTASA_PORT_TEST_PAD=<file or FIFO>` attaches an SDL virtual game controller (SDL's
   button and axis order) and enumerates only virtual pads; lines read from the file each frame drive it:
-  `axis <n> <-32768..32767>`, `button <n> <0|1>`. Tests run the game in a `bwrap` sandbox with its own `/dev` (no
-  `/dev/input`, no hidraw) and no udev database, so a test never sees or opens a real device.
+  `axis <n> <-32768..32767>`, `button <n> <0|1>`; `detach` unplugs it and `attach` plugs it in again; `attach <type>`
+  plugs in another virtual joystick of an SDL type (`unknown`, `gamecontroller`, `wheel`, `arcadestick`,
+  `flightstick`, `dancepad`, `guitar`, `drumkit`, `arcadepad`, `throttle`) with 19 buttons, an axis and a hat, as the
+  keyboard interface above has, and `$GTASA_PORT_TEST_PAD_EXTRA=unknown,...` attaches such joysticks at start. Tests
+  run the game in a `bwrap` sandbox with its own `/dev` (no `/dev/input`, no hidraw) and no udev database, so a test
+  never sees or opens a real device (`xvfb-check.py` does by default).
 
 ### Movies (`port/linux/movie/`)
 
@@ -733,6 +753,7 @@ The compat layer, the stand-in headers, the Win32 subset, the CMake build, and t
 - SDL2 keyboard and mouse into PC's `CPad` (osw.cpp's DirectInput mouse and keyboard reads).
 - SDL joysticks into `DIJOYSTATE2`-shaped state for `CControllerConfigManager`, so PC's bindings and menu work as they
   are.
+- Only game controllers offered as pads (#4644); hot-plug with the saved joypad bindings put back (#4641).
 
 ### Phase 5: movies (done, #4462: see [Movies](#movies-portlinuxmovie))
 

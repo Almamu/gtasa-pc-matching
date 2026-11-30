@@ -46,6 +46,7 @@ enum PortEventType
     PORT_EVENT_RESIZE,        // x, y: the client area's new size (WM_SIZE)
     PORT_EVENT_KEY,           // key: an RsKeyCodes or a character, as gtaTranslateKey gives them
     PORT_EVENT_MOUSE_MOVE,    // x, y: the cursor in the client area (WM_MOUSEMOVE)
+    PORT_EVENT_PADS_CHANGED,  // a pad was plugged in or unplugged (no Windows message: PC has no hot-plug, #4641)
 };
 
 struct PortEvent
@@ -106,7 +107,8 @@ struct PortPadState
     unsigned pov;                             // hundredths of a degree clockwise from up, or 0xffffffff centred
 };
 
-// the pads attached now, which the next calls number from 0 (DirectInput's EnumDevices)
+// the pads attached now, which the next calls number from 0 (DirectInput's EnumDevices): game controllers only, as
+// DI8DEVCLASS_GAMECTRL gives them (not a keyboard's or mouse's HID control interface SDL lists as a joystick, #4644)
 int PortPadEnumerate();
 bool PortPadGetInfo(int pad, PortPadInfo *info);
 // false once it has been unplugged
