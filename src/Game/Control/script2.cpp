@@ -73,7 +73,7 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
-        if (NewZ > -100.0f)
+        if (NewZ > SCRIPT_FIND_GROUND_Z)
             NewZ += 0.015f;
         CarGeneratorIndex = CTheCarGenerators::CreateCarGenerator(
             NewX, NewY, NewZ, *(float *)&ScriptParams[3], ScriptParams[4],
@@ -132,7 +132,7 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
     case COMMAND_IS_CHAR_IN_ZONE:
         CollectParameters(1);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        ReadTextLabelFromScript(ZoneLabel, 8);
+        ReadTextLabelFromScript(ZoneLabel, SCRIPT_TEXT_LABEL_LENGTH);
         FindZoneInt = 0;
         strcpy((Char *)&FindZoneInt, ZoneLabel);
         if (pPed->IsPlayer())
@@ -185,7 +185,7 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         TheCamera.TakeControlNoEntity(CVector(NewX, NewY, NewZ), ScriptParams[3], 1);
         return 0;
@@ -215,7 +215,7 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         BlipIndex = CollectNextParameterWithoutIncreasingPC();
         ActualIndex = CRadar::GetActualBlipArrayIndex(BlipIndex);
@@ -256,7 +256,7 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
         NewZ = *(float *)&ScriptParams[2];
         NewHeading = *(float *)&ScriptParams[3];
         ActualIndex = ScriptParams[4];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         CRestart::AddHospitalRestartPoint(CVector(NewX, NewY, NewZ), NewHeading, ActualIndex);
         return 0;
@@ -267,7 +267,7 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
         NewZ = *(float *)&ScriptParams[2];
         NewHeading = *(float *)&ScriptParams[3];
         ActualIndex = ScriptParams[4];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         CRestart::AddPoliceRestartPoint(CVector(NewX, NewY, NewZ), NewHeading, ActualIndex);
         return 0;
@@ -277,7 +277,7 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
         NewHeading = *(float *)&ScriptParams[3];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         CRestart::OverrideNextRestart(CVector(NewX, NewY, NewZ), NewHeading);
         return 0;
@@ -474,7 +474,7 @@ Int8 CRunningScript::ProcessCommands300To399(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         BlipIndex = CollectNextParameterWithoutIncreasingPC();
         ActualIndex = CRadar::GetActualBlipArrayIndex(BlipIndex);
@@ -641,7 +641,7 @@ Int8 CRunningScript::ProcessCommands400To499(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[1];
         NewY = *(float *)&ScriptParams[2];
         NewZ = *(float *)&ScriptParams[3];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         pObj->Teleport(CVector(NewX, NewY, NewZ), false);
         CTheScripts::ClearSpaceForMissionEntity(CVector(NewX, NewY, NewZ), pObj);
@@ -727,7 +727,7 @@ Int8 CRunningScript::ProcessCommands400To499(Int32 CurrCommand)
             CTheScripts::MissionCleanUp.AddEntityToList(ScriptParams[0], CLEANUP_CHAR);
         return 0;
     case COMMAND_PRINT_WITH_NUMBER_BIG:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);
         CollectParameters(3);
         // the script numbers the big message styles from 1
@@ -735,7 +735,7 @@ Int8 CRunningScript::ProcessCommands400To499(Int32 CurrCommand)
                                            -1, -1);
         return 0;
     case COMMAND_PRINT_WITH_NUMBER:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);
         CollectParameters(3);
         CMessages::AddMessageWithNumber(pString, ScriptParams[1], ScriptParams[2], ScriptParams[0], -1, -1, -1, -1, -1,
@@ -743,7 +743,7 @@ Int8 CRunningScript::ProcessCommands400To499(Int32 CurrCommand)
         CTheScripts::bAddNextMessageToPreviousBriefs = true;
         return 0;
     case COMMAND_PRINT_WITH_NUMBER_NOW:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);
         CollectParameters(3);
         CMessages::AddMessageJumpQWithNumber(pString, ScriptParams[1], ScriptParams[2], ScriptParams[0], -1, -1, -1, -1,

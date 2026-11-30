@@ -1897,8 +1897,8 @@ void CStuckCarCheck::Process()
                                     while (ClosestNodeIndex < Cars[loop].NumberOfNodesToCheck && !bFound)
                                     {
                                         ResultNode = ThePaths.FindNthNodeClosestToCoors(
-                                            pVehicle->GetPosition(), 0, 999999.9f, false, true, ClosestNodeIndex, false,
-                                            false, NULL);
+                                            pVehicle->GetPosition(), 0, SCRIPT_NODE_SEARCH_ANY_DISTANCE, false, true,
+                                            ClosestNodeIndex, false, false, NULL);
 
                                         bool bSuccess;
                                         NewCoords = ThePaths.FindNodeCoorsForScript(ResultNode, &bSuccess);
@@ -2937,7 +2937,8 @@ Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
             pPed = new CEmergencyPed(ScriptParams[0], ScriptParams[1]);
         else
             pPed = new CCivilianPed((ePedType)ScriptParams[0], ScriptParams[1]);
-        pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimpleStandStill(999999, true, false, 8.0f), false);
+        pPed->GetPedIntelligence()->AddTaskDefault(
+            new CTaskSimpleStandStill(SCRIPT_STAND_STILL_FOREVER, true, false, 8.0f), false);
         pPed->SetCharCreatedBy(MISSION_CHAR);
         pPed->m_nPedFlags.bAllowMedicsToReviveMe = false;
         NewX = *(float *)&ScriptParams[2];
@@ -3153,13 +3154,13 @@ Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
         }
         return 0;
     case COMMAND_PRINT_BIG:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);
         CollectParameters(2);
         CMessages::AddBigMessage(pString, ScriptParams[0], ScriptParams[1] - 1);
         return 0;
     case COMMAND_PRINT:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);
         CollectParameters(2);
         // "~z~" lines are subtitles: shown only when they're switched on
@@ -3170,7 +3171,7 @@ Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
         CTheScripts::bAddNextMessageToPreviousBriefs = true;
         return 0;
     case COMMAND_PRINT_NOW:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);
         CollectParameters(2);
         // "~z~" lines are subtitles: shown only when they're switched on

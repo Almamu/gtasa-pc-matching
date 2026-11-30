@@ -107,13 +107,13 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
     // Named constants (fmb, 2026-11-24; was FAKEMATCH #2351's eight unused locals): eight more symbols here turn 1289's
     // two squares round (y's first, as in the original); 8 to 10 match. There were nine until case 1208 set and read
     // AmmoTotal, which libGTASA's location list backs (r1 at the ammo load)
-    const float NoGroundZ = -100.0f; // a script's z at or below this asks for the ground's
+    const float NoGroundZ = SCRIPT_FIND_GROUND_Z;
     const Int32 AnimBlockNameLength = 16;
-    const Int32 TextLabelLength = 8;
-    const float NodeSearchDist = 999999.9f;
+    const Int32 TextLabelLength = SCRIPT_TEXT_LABEL_LENGTH;
+    const float NodeSearchDist = SCRIPT_NODE_SEARCH_ANY_DISTANCE;
     const float CoronaRange = 150.0f;
     const float CoronaFadeSpeed = 15.0f;
-    const Int32 StandStillTime = 999999;
+    const Int32 StandStillTime = SCRIPT_STAND_STILL_FOREVER;
     const float StandStillBlendDelta = 8.0f;
 
     switch (CurrCommand)
@@ -617,7 +617,7 @@ Int8 CRunningScript::ProcessCommands1200To1299(Int32 CurrCommand)
         CollectParameters(2);
         int32 clothesId = ScriptParams[1];
         uint32 texKey = CWorld::Players[ScriptParams[0]].PlayerPedData.m_pClothes->GetTexture(clothesId);
-        ReadTextLabelFromScript(TextureName, 16);
+        ReadTextLabelFromScript(TextureName, SCRIPT_TEXT_LABEL16_LENGTH);
         if (texKey == CKeyGen::GetUppercaseKey(TextureName))
             LatestCmpFlagResult = true;
         else
@@ -760,9 +760,9 @@ Int8 CRunningScript::ProcessCommands1300To1399(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY) + 0.5f;
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);
         PickupIndex = CollectNextParameterWithoutIncreasingPC();
         ActualIndex = CPickups::GetActualPickupIndex(PickupIndex);
@@ -776,9 +776,9 @@ Int8 CRunningScript::ProcessCommands1300To1399(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY) + 0.5f;
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);
         PickupIndex = CollectNextParameterWithoutIncreasingPC();
         ActualIndex = CPickups::GetActualPickupIndex(PickupIndex);
@@ -1002,7 +1002,7 @@ Int8 CRunningScript::ProcessCommands1300To1399(Int32 CurrCommand)
     case COMMAND_ATTACH_CUTSCENE_OBJECT_TO_VEHICLE:
         return 0;
     case COMMAND_LOAD_MISSION_TEXT:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         TheText.LoadMissionText(TextLabel);
         return 0;
     case COMMAND_SET_TONIGHTS_EVENT:
@@ -1178,7 +1178,7 @@ Int8 CRunningScript::ProcessCommands1300To1399(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         ActualIndex = CollectNextParameterWithoutIncreasingPC();
         CRadar::GetActualBlipArrayIndex(ActualIndex);

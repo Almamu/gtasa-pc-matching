@@ -80,7 +80,7 @@ int32 CTheScripts::GetUniqueScriptThingIndex(int32 ArrayIndex, UInt8 ArrayToUse)
     switch (ArrayToUse)
     {
     case SCRIPT_THING_PED_GROUP:
-        UniqueId = (CPedGroups::ScriptReferenceIndex[ArrayIndex] << 16) | ArrayIndex;
+        UniqueId = (CPedGroups::ScriptReferenceIndex[ArrayIndex] << SCRIPT_THING_REFERENCE_SHIFT) | ArrayIndex;
         break;
     }
     return UniqueId;
@@ -90,7 +90,7 @@ void CTheScripts::DrawScriptSpheres()
 {
     UInt32 loop;
 
-    for (loop = 0; loop < 16; loop++)
+    for (loop = 0; loop < NUM_SCRIPT_SPHERES; loop++)
     {
         if (ScriptSphereArray[loop].bUsed)
         {
@@ -115,7 +115,7 @@ void CTheScripts::AddToBuildingSwapArray(CBuilding *pBildng, Int32 OldModIndx, I
 
     loop = 0;
     Found = FALSE;
-    while (loop < 25 && !Found)
+    while (loop < NUM_BUILDING_SWAPS && !Found)
     {
         if (BuildingSwapArray[loop].pBuilding == pBildng)
             Found = TRUE;
@@ -139,7 +139,7 @@ void CTheScripts::AddToBuildingSwapArray(CBuilding *pBildng, Int32 OldModIndx, I
     else
     {
         loop = 0;
-        while (loop < 25 && !Found)
+        while (loop < NUM_BUILDING_SWAPS && !Found)
         {
             if (BuildingSwapArray[loop].pBuilding == NULL)
                 Found = TRUE;
@@ -167,7 +167,7 @@ void CTheScripts::AddToInvisibilitySwapArray(CEntity *pEnt, bool bVisible)
     if (pEnt->GetIplIndex() != 0)
         return;
 
-    while (loop < 20 && !Found)
+    while (loop < NUM_INVISIBILITY_SETTINGS && !Found)
     {
         if (InvisibilitySettingArray[loop].pEntity == pEnt)
             Found = TRUE;
@@ -185,7 +185,7 @@ void CTheScripts::AddToInvisibilitySwapArray(CEntity *pEnt, bool bVisible)
         if (bVisible == false)
         {
             loop = 0;
-            while (loop < 20 && !Found)
+            while (loop < NUM_INVISIBILITY_SETTINGS && !Found)
             {
                 if (InvisibilitySettingArray[loop].pEntity == NULL)
                     Found = TRUE;
@@ -204,7 +204,7 @@ void CTheScripts::UndoBuildingSwaps()
     UInt16 loop;
     uint32 CurrentModelIndex;
 
-    for (loop = 0; loop < 25; loop++)
+    for (loop = 0; loop < NUM_BUILDING_SWAPS; loop++)
     {
         if (BuildingSwapArray[loop].pBuilding)
         {
@@ -220,7 +220,7 @@ void CTheScripts::UndoEntityInvisibilitySettings()
 {
     UInt16 loop;
 
-    for (loop = 0; loop < 20; loop++)
+    for (loop = 0; loop < NUM_INVISIBILITY_SETTINGS; loop++)
     {
         if (InvisibilitySettingArray[loop].pEntity)
         {
@@ -365,7 +365,7 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[3];
         NewY = *(float *)&ScriptParams[4];
         NewZ = *(float *)&ScriptParams[5];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY) + 0.5f;
         PickupIndex = CPickups::GetActualPickupIndex(CollectNextParameterWithoutIncreasingPC());
         PickupIndex = CPickups::GenerateNewOne(CVector(NewX, NewY, NewZ), ModelIndex, ScriptParams[1], ScriptParams[2],
@@ -460,7 +460,7 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
         return 0;
     case COMMAND_DISPLAY_TEXT:
         CollectParameters(2);
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);
         CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextAtX =
             *(float *)&ScriptParams[0];
@@ -816,13 +816,13 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
         pPed->m_nArmour = MAX(pPed->m_nArmour, 0.0f);
         return 0;
     case COMMAND_OPEN_GARAGE:
-        ReadTextLabelFromScript(GarageName, 8);
+        ReadTextLabelFromScript(GarageName, SCRIPT_TEXT_LABEL_LENGTH);
         GarageIndex = CGarages::FindGarageIndex(GarageName);
         if (GarageIndex >= 0)
             CGarages::aGarages[GarageIndex].OpenThisGarage();
         return 0;
     case COMMAND_CLOSE_GARAGE:
-        ReadTextLabelFromScript(GarageName, 8);
+        ReadTextLabelFromScript(GarageName, SCRIPT_TEXT_LABEL_LENGTH);
         GarageIndex = CGarages::FindGarageIndex(GarageName);
         if (GarageIndex >= 0)
             CGarages::aGarages[GarageIndex].CloseThisGarage();
@@ -833,7 +833,7 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[1];
         NewY = *(float *)&ScriptParams[2];
         NewZ = *(float *)&ScriptParams[3];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         pPed->GetPedIntelligence()->FlushImmediately(true);
         NewZ += pPed->GetDistanceFromCentreOfMassToBaseOfModel();
@@ -845,11 +845,11 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         {
             Int16 NumOfEntities;
-            CEntity *pEntityArray[16];
+            CEntity *pEntityArray[SCRIPT_MAX_ENTITIES_FOUND];
             CEntity *pClosestObj;
             float ClosestDist;
             CVector ObjPos, DiffVector;
@@ -866,11 +866,11 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
                 ArrayIndex = -ModelIndex;
                 ModelIndex = CTheScripts::UsedObjectArray[ArrayIndex].Index;
             }
-            CWorld::FindObjectsOfTypeInRange(ModelIndex, CVector(NewX, NewY, NewZ), Radius, true, &NumOfEntities, 16,
-                                             pEntityArray, true, false, false, true, true);
+            CWorld::FindObjectsOfTypeInRange(ModelIndex, CVector(NewX, NewY, NewZ), Radius, true, &NumOfEntities,
+                                             SCRIPT_MAX_ENTITIES_FOUND, pEntityArray, true, false, false, true, true);
             if (NumOfEntities == 0)
-                CWorld::FindLodOfTypeInRange(ModelIndex, CVector(NewX, NewY, NewZ), Radius, true, &NumOfEntities, 16,
-                                             pEntityArray);
+                CWorld::FindLodOfTypeInRange(ModelIndex, CVector(NewX, NewY, NewZ), Radius, true, &NumOfEntities,
+                                             SCRIPT_MAX_ENTITIES_FOUND, pEntityArray);
             for (loop = 0; loop < NumOfEntities; loop++)
             {
                 ObjPos = pEntityArray[loop]->GetPosition();
@@ -930,7 +930,7 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
         }
         return 0;
     case COMMAND_PRINT_WITH_2_NUMBERS_BIG:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);
         CollectParameters(4);
         CMessages::AddBigMessageWithNumber(pString, ScriptParams[2], ScriptParams[3] - 1, ScriptParams[0],
@@ -957,13 +957,14 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
             NewPedType = ((CPedModelInfo *)CModelInfo::GetModelInfo(NewPedOccupation))->GetDefaultPedType();
         }
         pPed = new CCivilianPed(NewPedType, NewPedOccupation);
-        pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimpleStandStill(999999, true, false, 8.0f), false);
+        pPed->GetPedIntelligence()->AddTaskDefault(
+            new CTaskSimpleStandStill(SCRIPT_STAND_STILL_FOREVER, true, false, 8.0f), false);
         pPed->SetCharCreatedBy(MISSION_CHAR);
         pPed->m_nPedFlags.bAllowMedicsToReviveMe = false;
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         NewZ += 1.0f;
         TempCoors = CVector(NewX, NewY, NewZ);
@@ -987,7 +988,7 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[1];
         NewY = *(float *)&ScriptParams[2];
         NewZ = *(float *)&ScriptParams[3];
-        pObj->SetMoveSpeed(NewX / 50.0f, NewY / 50.0f, NewZ / 50.0f);
+        pObj->SetMoveSpeed(NewX / SCRIPT_SPEED_SCALE, NewY / SCRIPT_SPEED_SCALE, NewZ / SCRIPT_SPEED_SCALE);
         return 0;
     case COMMAND_SET_OBJECT_COLLISION:
         CollectParameters(2);
@@ -1010,68 +1011,70 @@ int32 CTheScripts::GetNewUniqueScriptThingIndex(int32 ArrayIndex, UInt8 ArrayToU
     switch (ArrayToUse)
     {
     case SCRIPT_THING_SPHERE:
-        if (ScriptSphereArray[ArrayIndex].ReferenceIndex < 0xFFFE)
+        if (ScriptSphereArray[ArrayIndex].ReferenceIndex < SCRIPT_THING_MAX_REFERENCE)
             ScriptSphereArray[ArrayIndex].ReferenceIndex++;
         else
             ScriptSphereArray[ArrayIndex].ReferenceIndex = 1;
-        UniqueId = (ScriptSphereArray[ArrayIndex].ReferenceIndex << 16) | ArrayIndex;
+        UniqueId = (ScriptSphereArray[ArrayIndex].ReferenceIndex << SCRIPT_THING_REFERENCE_SHIFT) | ArrayIndex;
         break;
     case SCRIPT_THING_EFFECT_SYSTEM:
-        if (ScriptEffectSystemArray[ArrayIndex].ReferenceIndex < 0xFFFE)
+        if (ScriptEffectSystemArray[ArrayIndex].ReferenceIndex < SCRIPT_THING_MAX_REFERENCE)
             ScriptEffectSystemArray[ArrayIndex].ReferenceIndex++;
         else
             ScriptEffectSystemArray[ArrayIndex].ReferenceIndex = 1;
-        UniqueId = (ScriptEffectSystemArray[ArrayIndex].ReferenceIndex << 16) | ArrayIndex;
+        UniqueId = (ScriptEffectSystemArray[ArrayIndex].ReferenceIndex << SCRIPT_THING_REFERENCE_SHIFT) | ArrayIndex;
         break;
     case SCRIPT_THING_SEARCHLIGHT:
-        if (ScriptSearchLightArray[ArrayIndex].ReferenceIndex < 0xFFFE)
+        if (ScriptSearchLightArray[ArrayIndex].ReferenceIndex < SCRIPT_THING_MAX_REFERENCE)
             ScriptSearchLightArray[ArrayIndex].ReferenceIndex++;
         else
             ScriptSearchLightArray[ArrayIndex].ReferenceIndex = 1;
-        UniqueId = (ScriptSearchLightArray[ArrayIndex].ReferenceIndex << 16) | ArrayIndex;
+        UniqueId = (ScriptSearchLightArray[ArrayIndex].ReferenceIndex << SCRIPT_THING_REFERENCE_SHIFT) | ArrayIndex;
         break;
     case SCRIPT_THING_CHECKPOINT:
-        if (ScriptCheckpointArray[ArrayIndex].ReferenceIndex < 0xFFFE)
+        if (ScriptCheckpointArray[ArrayIndex].ReferenceIndex < SCRIPT_THING_MAX_REFERENCE)
             ScriptCheckpointArray[ArrayIndex].ReferenceIndex++;
         else
             ScriptCheckpointArray[ArrayIndex].ReferenceIndex = 1;
-        UniqueId = (ScriptCheckpointArray[ArrayIndex].ReferenceIndex << 16) | ArrayIndex;
+        UniqueId = (ScriptCheckpointArray[ArrayIndex].ReferenceIndex << SCRIPT_THING_REFERENCE_SHIFT) | ArrayIndex;
         break;
     case SCRIPT_THING_SEQUENCE_TASK:
-        if (ScriptSequenceTaskArray[ArrayIndex].ReferenceIndex < 0xFFFE)
+        if (ScriptSequenceTaskArray[ArrayIndex].ReferenceIndex < SCRIPT_THING_MAX_REFERENCE)
             ScriptSequenceTaskArray[ArrayIndex].ReferenceIndex++;
         else
             ScriptSequenceTaskArray[ArrayIndex].ReferenceIndex = 1;
         ScriptSequenceTaskArray[ArrayIndex].bUsed = TRUE;
-        UniqueId = (ScriptSequenceTaskArray[ArrayIndex].ReferenceIndex << 16) | ArrayIndex;
+        UniqueId = (ScriptSequenceTaskArray[ArrayIndex].ReferenceIndex << SCRIPT_THING_REFERENCE_SHIFT) | ArrayIndex;
         break;
     case SCRIPT_THING_FIRE:
-        if (gFireManager.m_Fires[ArrayIndex].ScriptReferenceIndex < 0xFFFE)
+        if (gFireManager.m_Fires[ArrayIndex].ScriptReferenceIndex < SCRIPT_THING_MAX_REFERENCE)
             gFireManager.m_Fires[ArrayIndex].ScriptReferenceIndex++;
         else
             gFireManager.m_Fires[ArrayIndex].ScriptReferenceIndex = 1;
-        UniqueId = (gFireManager.m_Fires[ArrayIndex].ScriptReferenceIndex << 16) | ArrayIndex;
+        UniqueId = (gFireManager.m_Fires[ArrayIndex].ScriptReferenceIndex << SCRIPT_THING_REFERENCE_SHIFT) | ArrayIndex;
         break;
     case SCRIPT_THING_2D_EFFECT:
-        if (CScripted2dEffects::ScriptReferenceIndex[ArrayIndex] < 0xFFFE)
+        if (CScripted2dEffects::ScriptReferenceIndex[ArrayIndex] < SCRIPT_THING_MAX_REFERENCE)
             CScripted2dEffects::ScriptReferenceIndex[ArrayIndex]++;
         else
             CScripted2dEffects::ScriptReferenceIndex[ArrayIndex] = 1;
-        UniqueId = (CScripted2dEffects::ScriptReferenceIndex[ArrayIndex] << 16) | ArrayIndex;
+        UniqueId = (CScripted2dEffects::ScriptReferenceIndex[ArrayIndex] << SCRIPT_THING_REFERENCE_SHIFT) | ArrayIndex;
         break;
     case SCRIPT_THING_DECISION_MAKER:
-        if (CDecisionMakerTypes::GetDecisionMakerTypes()->ScriptReferenceIndex[ArrayIndex] < 0xFFFE)
+        if (CDecisionMakerTypes::GetDecisionMakerTypes()->ScriptReferenceIndex[ArrayIndex] < SCRIPT_THING_MAX_REFERENCE)
             CDecisionMakerTypes::GetDecisionMakerTypes()->ScriptReferenceIndex[ArrayIndex]++;
         else
             CDecisionMakerTypes::GetDecisionMakerTypes()->ScriptReferenceIndex[ArrayIndex] = 1;
-        UniqueId = (CDecisionMakerTypes::GetDecisionMakerTypes()->ScriptReferenceIndex[ArrayIndex] << 16) | ArrayIndex;
+        UniqueId = (CDecisionMakerTypes::GetDecisionMakerTypes()->ScriptReferenceIndex[ArrayIndex]
+                    << SCRIPT_THING_REFERENCE_SHIFT) |
+                   ArrayIndex;
         break;
     case SCRIPT_THING_PED_GROUP:
-        if (CPedGroups::ScriptReferenceIndex[ArrayIndex] < 0xFFFE)
+        if (CPedGroups::ScriptReferenceIndex[ArrayIndex] < SCRIPT_THING_MAX_REFERENCE)
             CPedGroups::ScriptReferenceIndex[ArrayIndex]++;
         else
             CPedGroups::ScriptReferenceIndex[ArrayIndex] = 1;
-        UniqueId = (CPedGroups::ScriptReferenceIndex[ArrayIndex] << 16) | ArrayIndex;
+        UniqueId = (CPedGroups::ScriptReferenceIndex[ArrayIndex] << SCRIPT_THING_REFERENCE_SHIFT) | ArrayIndex;
         break;
     }
     return UniqueId;
@@ -1085,8 +1088,8 @@ int32 CTheScripts::GetActualScriptThingIndex(int32 Index, UInt8 ArrayToUse)
     if (Index == -1)
         return -1;
 
-    ArrayIndex = Index & 0xFFFF;
-    ReferenceIndexOfThisThing = (UInt32)Index >> 16;
+    ArrayIndex = Index & SCRIPT_THING_INDEX_MASK;
+    ReferenceIndexOfThisThing = (UInt32)Index >> SCRIPT_THING_REFERENCE_SHIFT;
 
     // a miss breaks out to the one `return -1`: the original has a single exit for every miss, and its own return for each hit
     switch (ArrayToUse)
@@ -1157,7 +1160,7 @@ int32 CTheScripts::AddScriptSphere(UInt32 SphereId, CVector CentreCoords, float 
     UInt32 Index = 0;
 
     // original bug: no check that a free slot was found (Index 16 writes past the array)
-    while (ScriptSphereArray[Index].bUsed && Index < 16)
+    while (ScriptSphereArray[Index].bUsed && Index < NUM_SCRIPT_SPHERES)
         Index++;
     ScriptSphereArray[Index].bUsed = TRUE;
     ScriptSphereArray[Index].UniqueId = SphereId + Index;
@@ -1218,9 +1221,9 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
     switch (CurrCommand)
     {
     case COMMAND_PRINT_STRING_IN_STRING_NOW:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString2 = TheText.Get(TextLabel);
         CollectParameters(2);
         CMessages::AddMessageJumpQWithString(pString, ScriptParams[0], ScriptParams[1], pString2,
@@ -1278,9 +1281,9 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         XComponent = *(float *)&ScriptParams[1];
         YComponent = *(float *)&ScriptParams[2];
         ZComponent = *(float *)&ScriptParams[3];
-        CurrentObjectSpeed.x += (XComponent / 50.0f);
-        CurrentObjectSpeed.y += (YComponent / 50.0f);
-        CurrentObjectSpeed.z += (ZComponent / 50.0f);
+        CurrentObjectSpeed.x += (XComponent / SCRIPT_SPEED_SCALE);
+        CurrentObjectSpeed.y += (YComponent / SCRIPT_SPEED_SCALE);
+        CurrentObjectSpeed.z += (ZComponent / SCRIPT_SPEED_SCALE);
         pObj->SetMoveSpeed(CurrentObjectSpeed);
         return 0;
     case COMMAND_DRAW_SPRITE:
@@ -1344,9 +1347,9 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         CTxdStore::PopCurrentTxd();
         return 0;
     case COMMAND_LOAD_TEXTURE_DICTIONARY:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         strcpy(FileName, "models\\txd\\");
-        strncpy(&FileName[11], TextLabel, 8);
+        strncpy(&FileName[11], TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         strcat(FileName, ".txd");
         txdIndex = CTxdStore::FindTxdSlot("script");
         if (txdIndex == -1)
@@ -1403,7 +1406,7 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         CentreX = *(float *)&ScriptParams[0];
         CentreY = *(float *)&ScriptParams[1];
         CentreZ = *(float *)&ScriptParams[2];
-        if (CentreZ <= -100.0f)
+        if (CentreZ <= SCRIPT_FIND_GROUND_Z)
             CentreZ = CWorld::FindGroundZForCoord(CentreX, CentreY);
         CWorld::ClearExcitingStuffFromArea(CVector(CentreX, CentreY, CentreZ), *(float *)&ScriptParams[3],
                                            ScriptParams[4]);
@@ -1465,7 +1468,7 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         TempCoors = CVector(NewX, NewY, NewZ);
         C3dMarkers::PlaceMarkerSet((u_native)this + (u_native)PCPointer, MARKER3D_CYLINDER2, TempCoors,
@@ -1489,13 +1492,13 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case COMMAND_SCRIPT_NAME:
-        ReadTextLabelFromScript(FileName, 8);
-        for (CharLoop = 0; CharLoop < 8; CharLoop++)
+        ReadTextLabelFromScript(FileName, SCRIPT_TEXT_LABEL_LENGTH);
+        for (CharLoop = 0; CharLoop < SCRIPT_TEXT_LABEL_LENGTH; CharLoop++)
         {
             if (FileName[CharLoop] >= 'A' && FileName[CharLoop] <= 'Z')
                 FileName[CharLoop] += 'a' - 'A';
         }
-        strncpy(ScriptName, FileName, 8);
+        strncpy(ScriptName, FileName, SCRIPT_TEXT_LABEL_LENGTH);
         return 0;
     case COMMAND_SAVE_INT_TO_DEBUG_FILE:
     case COMMAND_SAVE_FLOAT_TO_DEBUG_FILE:
@@ -1529,7 +1532,7 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
             CStreaming::DisableStreaming();
         return 0;
     case COMMAND_IS_GARAGE_OPEN:
-        ReadTextLabelFromScript(GarageName, 8);
+        ReadTextLabelFromScript(GarageName, SCRIPT_TEXT_LABEL_LENGTH);
         GarageIndex = CGarages::FindGarageIndex(GarageName);
         LatestCmpFlagResult = FALSE;
         if (GarageIndex >= 0)
@@ -1540,7 +1543,7 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case COMMAND_IS_GARAGE_CLOSED:
-        ReadTextLabelFromScript(GarageName, 8);
+        ReadTextLabelFromScript(GarageName, SCRIPT_TEXT_LABEL_LENGTH);
         GarageIndex = CGarages::FindGarageIndex(GarageName);
         LatestCmpFlagResult = FALSE;
         if (GarageIndex >= 0)
@@ -1555,11 +1558,11 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         {
             Int16 NumOfEntities;
-            CEntity *pEntityArray[16];
+            CEntity *pEntityArray[SCRIPT_MAX_ENTITIES_FOUND];
             CEntity *pClosestObj;
             float ClosestDist;
             CVector ObjPos, DiffVector;
@@ -1582,8 +1585,8 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
                 NewArrayIndex = -NewModelIndex;
                 NewModelIndex = CTheScripts::UsedObjectArray[NewArrayIndex].Index;
             }
-            CWorld::FindObjectsOfTypeInRange(ModelIndex, CVector(NewX, NewY, NewZ), Radius, true, &NumOfEntities, 16,
-                                             pEntityArray, true, false, false, false, false);
+            CWorld::FindObjectsOfTypeInRange(ModelIndex, CVector(NewX, NewY, NewZ), Radius, true, &NumOfEntities,
+                                             SCRIPT_MAX_ENTITIES_FOUND, pEntityArray, true, false, false, false, false);
             for (loop = 0; loop < NumOfEntities; loop++)
             {
                 ObjPos = pEntityArray[loop]->GetPosition();
@@ -1642,7 +1645,7 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         TempCoors = CVector(NewX, NewY, NewZ);
         Radius = *(float *)&ScriptParams[3];
@@ -1685,7 +1688,7 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
 
         CollectParameters(1);
         Countdown = ScriptParams[0] != 0;
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);
         CUserDisplay::OnscnTimer.AddClock(VarIndex, TextLabel, Countdown);
         return 0;
@@ -1695,7 +1698,7 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         UInt16 VarIndex = GetIndexOfGlobalVariable();
 
         CollectParameters(1);
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);
         CUserDisplay::OnscnTimer.AddCounter(VarIndex, ScriptParams[0], TextLabel, 0);
         return 0;
@@ -1840,10 +1843,10 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
-        ResultNode =
-            ThePaths.FindNodeClosestToCoors(CVector(NewX, NewY, NewZ), 0, 999999.9f, false, true, false, false, false);
+        ResultNode = ThePaths.FindNodeClosestToCoors(CVector(NewX, NewY, NewZ), 0, SCRIPT_NODE_SEARCH_ANY_DISTANCE, false,
+                                                     true, false, false, false);
         {
             bool bSuccess;
             CVector Temp = ThePaths.FindNodeCoorsForScript(ResultNode, &bSuccess);
@@ -1872,12 +1875,12 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
     case COMMAND_HAS_IMPORT_GARAGE_SLOT_BEEN_FILLED:
         return 0;
     case COMMAND_CLEAR_THIS_PRINT:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);
         CMessages::ClearThisPrint(pString);
         return 0;
     case COMMAND_CLEAR_THIS_BIG_PRINT:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);
         CMessages::ClearThisBigPrint(pString);
         return 0;
@@ -1948,7 +1951,7 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
             CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextRightJustify = false;
         return 0;
     case COMMAND_PRINT_HELP:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);
         if (CTheScripts::bDisplayNonMiniGameHelpMessages || bIsThisAMiniGameScript || !CTheScripts::bMiniGameInProgress)
         {

@@ -99,6 +99,14 @@ struct RwStream;
 #define INTRO_TEXT_WRAP_X 182.0f  // real name unknown
 #define INTRO_TEXT_CENTRE_SIZE 640.0f  // real name unknown
 
+// the commands' common arguments. Real names unknown: Android has the literals
+// a speed's scale: the scripts give speeds in units a second, and the game's are per 50th of a second (a frame at 50
+// frames a second)
+#define SCRIPT_SPEED_SCALE 50.0f  // real name unknown
+#define SCRIPT_NODE_SEARCH_ANY_DISTANCE 999999.9f  // real name unknown: a closest-node search at any distance
+#define SCRIPT_STAND_STILL_FOREVER 999999  // real name unknown: a CTaskSimpleStandStill's time that never runs out
+#define SCRIPT_MAX_ENTITIES_FOUND 16  // real name unknown: the most entities a command's CWorld::Find* search takes
+
 enum eSaveTypes
 {
     eCheckpointSave,

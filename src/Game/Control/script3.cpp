@@ -116,7 +116,7 @@ Int8 CRunningScript::ProcessCommands500To599(Int32 CurrCommand)
         }
         return 0;
     case COMMAND_START_KILL_FRENZY:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         if (!strcasecmp(TextLabel, "DUMMY"))
             pString = NULL;
         else
@@ -196,7 +196,7 @@ Int8 CRunningScript::ProcessCommands500To599(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[2];
         NewY = *(float *)&ScriptParams[3];
         NewZ = *(float *)&ScriptParams[4];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY) + 0.5f;
         PickupIndex = CollectNextParameterWithoutIncreasingPC();
         ActualIndex = CPickups::GetActualPickupIndex(PickupIndex);
@@ -225,13 +225,13 @@ Int8 CRunningScript::ProcessCommands500To599(Int32 CurrCommand)
             ((CAutomobile *)pVehicle)->SetTaxiLight(false);
         return 0;
     case COMMAND_PRINT_BIG_Q:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);
         CollectParameters(2);
         CMessages::AddBigMessageQ(pString, ScriptParams[0], ScriptParams[1] - 1);
         return 0;
     case COMMAND_SET_TARGET_CAR_FOR_MISSION_GARAGE:
-        ReadTextLabelFromScript(GarageName, 8);
+        ReadTextLabelFromScript(GarageName, SCRIPT_TEXT_LABEL_LENGTH);
         GarageIndex = CGarages::FindGarageIndex(GarageName);
         CollectParameters(1);
         if (GarageIndex >= 0)
@@ -383,8 +383,8 @@ Int8 CRunningScript::ProcessCommands500To599(Int32 CurrCommand)
     case COMMAND_LOAD_SPECIAL_CHARACTER:
         CollectParameters(1);
         ScriptParams[0]--;
-        ReadTextLabelFromScript(ModelFilename, 8);
-        for (CharLoop = 0; CharLoop < 8; CharLoop++)
+        ReadTextLabelFromScript(ModelFilename, SCRIPT_TEXT_LABEL_LENGTH);
+        for (CharLoop = 0; CharLoop < SCRIPT_TEXT_LABEL_LENGTH; CharLoop++)
         {
             if (ModelFilename[CharLoop] >= 'A' && ModelFilename[CharLoop] <= 'Z')
                 ModelFilename[CharLoop] += 'a' - 'A';
@@ -418,7 +418,7 @@ Int8 CRunningScript::ProcessCommands500To599(Int32 CurrCommand)
 
         CollectParameters(1);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        ReadTextLabelFromScript(AnimGroupName, 16);
+        ReadTextLabelFromScript(AnimGroupName, SCRIPT_TEXT_LABEL16_LENGTH);
         loop = 0;
         bFound = false;
         while (loop < CAnimManager::GetNumAnimAssocDefinitions() && !bFound)
@@ -471,7 +471,7 @@ Int8 CRunningScript::ProcessCommands500To599(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         // the map's lower bound is subtracted, where Android adds 3000
         UniqueID = (UInt32)((NewY - -3000.0f) * 12001.0f);
@@ -544,7 +544,7 @@ Int8 CRunningScript::ProcessCommands600To699(Int32 CurrCommand)
         StoreParameters(1);
         return 0;
     case COMMAND_ACTIVATE_GARAGE:
-        ReadTextLabelFromScript(GarageName, 8);
+        ReadTextLabelFromScript(GarageName, SCRIPT_TEXT_LABEL_LENGTH);
         GarageIndex = CGarages::FindGarageIndex(GarageName);
         if (GarageIndex >= 0)
             CGarages::ActivateGarage(GarageIndex);
@@ -573,7 +573,7 @@ Int8 CRunningScript::ProcessCommands600To699(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[1];
         NewY = *(float *)&ScriptParams[2];
         NewZ = *(float *)&ScriptParams[3];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         pObject->SetPosition(NewX, NewY, NewZ);
         pObject->SetOrientation(0.0f, 0.0f, 0.0f);
@@ -612,7 +612,7 @@ Int8 CRunningScript::ProcessCommands600To699(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         BlipIndex = CollectNextParameterWithoutIncreasingPC();
         ActualIndex = CRadar::GetActualBlipArrayIndex(BlipIndex);
@@ -626,7 +626,7 @@ Int8 CRunningScript::ProcessCommands600To699(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         BlipIndex = CollectNextParameterWithoutIncreasingPC();
         ActualIndex = CRadar::GetActualBlipArrayIndex(BlipIndex);
@@ -700,7 +700,7 @@ Int8 CRunningScript::ProcessCommands600To699(Int32 CurrCommand)
             pVehicle->m_nPhysicalFlags.bNotDamagedByMelee = false;
         return 0;
     case COMMAND_DEACTIVATE_GARAGE:
-        ReadTextLabelFromScript(GarageName, 8);
+        ReadTextLabelFromScript(GarageName, SCRIPT_TEXT_LABEL_LENGTH);
         GarageIndex = CGarages::FindGarageIndex(GarageName);
         if (GarageIndex >= 0)
             CGarages::DeActivateGarage(GarageIndex);
@@ -767,10 +767,10 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
-        ResultNode = ThePaths.FindNodeClosestToCoors(CVector(NewX, NewY, NewZ), PFGRAPH_PEDS, 999999.9f, true, false,
-                                                     false, false, false);
+        ResultNode = ThePaths.FindNodeClosestToCoors(CVector(NewX, NewY, NewZ), PFGRAPH_PEDS,
+                                                     SCRIPT_NODE_SEARCH_ANY_DISTANCE, true, false, false, false, false);
         if (ResultNode.IsEmpty())
         {
             // the zero goes through temp_float's bits: libGTASA's DWARF gives temp_float (script3.cpp:4328) a location
@@ -800,10 +800,10 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
-        ResultNode = ThePaths.FindNodeClosestToCoors(CVector(NewX, NewY, NewZ), PFGRAPH_CARS, 999999.9f, false, true,
-                                                     false, false, false);
+        ResultNode = ThePaths.FindNodeClosestToCoors(CVector(NewX, NewY, NewZ), PFGRAPH_CARS,
+                                                     SCRIPT_NODE_SEARCH_ANY_DISTANCE, false, true, false, false, false);
         bool bSuccess;
         CVector Temp = ThePaths.FindNodeCoorsForScript(ResultNode, &bSuccess);
         if (bSuccess)
@@ -832,7 +832,7 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[1];
         NewY = *(float *)&ScriptParams[2];
         NewZ = *(float *)&ScriptParams[3];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         NewZ += pVehicle->GetDistanceFromCentreOfMassToBaseOfModel();
         if (CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, CVector(NewX, NewY, NewZ), false, false))
@@ -882,7 +882,7 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         ScriptParams[0] =
             gFireManager.StartScriptFire(CVector(NewX, NewY, NewZ), NULL, 0.8f, true, ScriptParams[3], ScriptParams[4]);
@@ -911,7 +911,7 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[1];
         NewY = *(float *)&ScriptParams[2];
         NewZ = *(float *)&ScriptParams[3];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             CWaterLevel::GetWaterLevel(NewX, NewY, NewZ, &WaterHeight, true, NULL);
         NewZ = WaterHeight;
         pVehicle->AutoPilot.SetMission(CAutoPilot::MISSION_GOTOCOORDINATES_ASTHECROWSWIMS);
@@ -943,7 +943,7 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
         if (ScriptParams[5])
             CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, *(float *)&ScriptParams[1],
                                                 *(float *)&ScriptParams[2], *(float *)&ScriptParams[3],
-                                                *(float *)&ScriptParams[4], -100.0f);
+                                                *(float *)&ScriptParams[4], SCRIPT_FIND_GROUND_Z);
         if (CTheScripts::DbgFlag)
             CTheScripts::DrawDebugSquare(*(float *)&ScriptParams[1], *(float *)&ScriptParams[2],
                                          *(float *)&ScriptParams[3], *(float *)&ScriptParams[4]);
@@ -965,7 +965,7 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
         pVehicle->AutoPilot.CruiseSpeed = CarSpeed;
         return 0;
     case COMMAND_GET_RANDOM_CHAR_IN_ZONE:
-        ReadTextLabelFromScript(ZoneLabel, 8);
+        ReadTextLabelFromScript(ZoneLabel, SCRIPT_TEXT_LABEL_LENGTH);
         FindZoneInt = 0;
         strcpy((char *)&FindZoneInt, ZoneLabel);
         CollectParameters(3);
@@ -1029,7 +1029,7 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY) + 0.5f;
         PickupIndex = CollectNextParameterWithoutIncreasingPC();
         ActualIndex = CPickups::GetActualPickupIndex(PickupIndex);
@@ -1049,11 +1049,11 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
     case COMMAND_GET_CAR_SPEED:
         CollectParameters(1);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
-        *(float *)&ScriptParams[0] = pVehicle->GetMoveSpeed().Magnitude() * 50.0f;
+        *(float *)&ScriptParams[0] = pVehicle->GetMoveSpeed().Magnitude() * SCRIPT_SPEED_SCALE;
         StoreParameters(1);
         return 0;
     case COMMAND_LOAD_CUTSCENE:
-        ReadTextLabelFromScript(FileName, 8);
+        ReadTextLabelFromScript(FileName, SCRIPT_TEXT_LABEL_LENGTH);
         CCutsceneMgr::LoadCutsceneData(FileName);
         return 0;
     case COMMAND_CREATE_CUTSCENE_OBJECT:
@@ -1160,14 +1160,14 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
         StoreParameters(1);
         return 0;
     case COMMAND_CHANGE_GARAGE_TYPE:
-        ReadTextLabelFromScript(GarageName, 8);
+        ReadTextLabelFromScript(GarageName, SCRIPT_TEXT_LABEL_LENGTH);
         GarageIndex = CGarages::FindGarageIndex(GarageName);
         CollectParameters(1);
         if (GarageIndex >= 0)
             CGarages::ChangeGarageType(GarageIndex, ScriptParams[0], 0);
         return 0;
     case COMMAND_PRINT_WITH_2_NUMBERS_NOW:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);
         CollectParameters(4);
         CMessages::AddMessageJumpQWithNumber(pString, ScriptParams[2], ScriptParams[3], ScriptParams[0],
@@ -1176,7 +1176,7 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
         CTheScripts::bAddNextMessageToPreviousBriefs = true;
         return 0;
     case COMMAND_PRINT_WITH_3_NUMBERS:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);
         CollectParameters(5);
         CMessages::AddMessageWithNumber(pString, ScriptParams[3], ScriptParams[4], ScriptParams[0],
@@ -1185,7 +1185,7 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
         CTheScripts::bAddNextMessageToPreviousBriefs = true;
         return 0;
     case COMMAND_PRINT_WITH_4_NUMBERS:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);
         CollectParameters(6);
         CMessages::AddMessageWithNumber(pString, ScriptParams[4], ScriptParams[5], ScriptParams[0],
@@ -1194,7 +1194,7 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
         CTheScripts::bAddNextMessageToPreviousBriefs = true;
         return 0;
     case COMMAND_PRINT_WITH_4_NUMBERS_NOW:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);
         CollectParameters(6);
         CMessages::AddMessageJumpQWithNumber(pString, ScriptParams[4], ScriptParams[5], ScriptParams[0],
@@ -1203,7 +1203,7 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
         CTheScripts::bAddNextMessageToPreviousBriefs = true;
         return 0;
     case COMMAND_PRINT_WITH_6_NUMBERS:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);
         CollectParameters(8);
         CMessages::AddMessageWithNumber(pString, ScriptParams[6], ScriptParams[7], ScriptParams[0],
@@ -1223,9 +1223,9 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
         CStats::IncrementStat(MISSIONS_ATTEMPTED, 1.0f);
         return 0;
     case COMMAND_REGISTER_MISSION_PASSED:
-        ReadTextLabelFromScript(MissionName, 8);
+        ReadTextLabelFromScript(MissionName, SCRIPT_TEXT_LABEL_LENGTH);
         TheText.Get(MissionName);
-        strncpy(CStats::LastMissionPassedName, MissionName, 8);
+        strncpy(CStats::LastMissionPassedName, MissionName, SCRIPT_TEXT_LABEL_LENGTH);
         CStats::IncrementStat(MISSIONS_PASSED, 1.0f);
         CStats::IncrementStat(TOTAL_LEGITIMATE_KILLS, CStats::GetStatValue(KILLS_SINCE_LAST_CHECKPOINT));
         CStats::SetStatValue(KILLS_SINCE_LAST_CHECKPOINT, 0.0f);
