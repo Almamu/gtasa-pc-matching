@@ -45,6 +45,11 @@ struct rpWorldGlobals
 static RwModuleInfo worldModule;
 static RwFreeList _rpWorldListFreeList;
 
+/* the listed worlds' free list (the engine's worlds): entries per block, alignment and blocks made up front */
+#define rpWORLDLISTFREELISTBLOCKSIZE 8  /* real name unknown */
+#define rpWORLDLISTFREELISTALIGNMENT 4  /* real name unknown */
+#define rpWORLDLISTFREELISTPREALLOCBLOCKS 1  /* real name unknown */
+
 /* Android's (sizeof(RpWorld) is the original's 0x70), declared in rpworld.h: the file's .data (8d62d0) */
 RwPluginRegistry worldTKList = {sizeof(RpWorld), sizeof(RpWorld), 0, 0, NULL, NULL};
 
@@ -1037,7 +1042,8 @@ static void *WorldOpen(void *instance, RwInt32 offset, RwInt32 size)
     }
 
     RWWORLDGLOBAL(worldListFreeList) = RwFreeListCreateAndPreallocateSpace(
-        sizeof(RpListedWorld), 8, 4, 1, &_rpWorldListFreeList, rwMEMHINTDUR_GLOBAL | rwID_WORLD);
+        sizeof(RpListedWorld), rpWORLDLISTFREELISTBLOCKSIZE, rpWORLDLISTFREELISTALIGNMENT,
+        rpWORLDLISTFREELISTPREALLOCBLOCKS, &_rpWorldListFreeList, rwMEMHINTDUR_GLOBAL | rwID_WORLD);
     if (!RWWORLDGLOBAL(worldListFreeList))
     {
         return NULL;

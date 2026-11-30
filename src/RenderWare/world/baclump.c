@@ -100,6 +100,11 @@ struct rpAtomicBinary
     RwInt32 unused;
 };
 
+/* what an atomic streams besides its geometry's chunk and its plugins' data: its struct chunk (the header and
+   _rpAtomicBinary) and one more chunk's header (0x28) */
+#define rpATOMICSTREAMSTRUCTSIZE \
+    (rwCHUNKHEADERSIZE + sizeof(_rpAtomicBinary) + rwCHUNKHEADERSIZE)  /* real name unknown */
+
 /* The file's .data (8d624c-8d628c: these two and the free lists' parameters below), the SDK's values (sizeof(RpAtomic)
  * and sizeof(RpClump) are the original's 0x70 and 0x2c). Declared in libGTASA's DWARF order: the plugin registries,
  * the extension offsets and the module (decl_lines 183-202) come ahead of the rights' statics (254-255) */
@@ -626,7 +631,7 @@ static RpAtomic *ClumpAtomicStreamWrite(RpAtomic *atomic, void *pData)
     }
     else
     {
-        RwUInt32 size = _rwPluginRegistryGetSize(&atomicTKList, atomic) + 0x28;
+        RwUInt32 size = _rwPluginRegistryGetSize(&atomicTKList, atomic) + rpATOMICSTREAMSTRUCTSIZE;
 
         if (!RwStreamWriteChunkHeader(status->stream, rwID_ATOMIC, size))
         {
@@ -1550,7 +1555,7 @@ RwUInt32 RpAtomicStreamGetSize(RpAtomic *atomic)
 {
     RwUInt32 size;
 
-    size = RpGeometryStreamGetSize(atomic->geometry) + 0x28;
+    size = RpGeometryStreamGetSize(atomic->geometry) + rpATOMICSTREAMSTRUCTSIZE;
     size += _rwPluginRegistryGetSize(&atomicTKList, atomic) + rwCHUNKHEADERSIZE;
 
     return size;

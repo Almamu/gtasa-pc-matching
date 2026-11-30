@@ -25,6 +25,10 @@ struct SortVert
     RwUInt16 origIndex;
 };
 
+/* SortVert's faceIndex: where the vertex's number in its triangle goes */
+#define SORTVERTCORNERSHIFT 30  /* real name unknown */
+#define SORTVERTCORNERMASK 0xC0000000  /* real name unknown */
+
 /* defined in bageomet.c and the D3D9 world pipelines (pipe/p2/d3d9/wrldpipe.c) */
 #include "../../bageomet.h"
 #include "mbr/wrldpipe.h"
@@ -177,7 +181,7 @@ RpGeometry *RpGeometrySortByMaterial(const RpGeometry *source, RpGeometrySortByM
         {
             sortVerts[currentIndex].matIndex = matIndex;
             sortVerts[currentIndex].origIndex = source->triangles[i].vertIndex[j];
-            sortVerts[currentIndex].faceIndex = i | (j << 30);
+            sortVerts[currentIndex].faceIndex = i | (j << SORTVERTCORNERSHIFT);
             currentIndex++;
         }
     }
@@ -224,9 +228,9 @@ RpGeometry *RpGeometrySortByMaterial(const RpGeometry *source, RpGeometrySortByM
         RwUInt32 faceIndex, triVert;
 
         faceIndex = curSortVert->faceIndex;
-        triVert = faceIndex & 0xC0000000;
+        triVert = faceIndex & SORTVERTCORNERMASK;
         faceIndex = faceIndex & ~triVert;
-        triVert >>= 30;
+        triVert >>= SORTVERTCORNERSHIFT;
 
         if (i == 0 || SortVertsByMaterialCB(curSortVert - 1, curSortVert) != 0)
         {

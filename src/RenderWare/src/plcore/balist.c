@@ -9,6 +9,10 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/plcore/
 
 /* RwSList and the _rwSList functions' declarations come from rwplcore.h */
 
+/* a new list's room, in entries, and its growth when full: by its size over this */
+#define rwSLISTINITIALSIZE 20  /* real name unknown */
+#define rwSLISTGROWTHDIVISOR 4  /* real name unknown */
+
 RwSList *_rwSListCreate(RwInt32 size, RwUInt32 hint)
 {
     RwSList *sList;
@@ -23,10 +27,10 @@ RwSList *_rwSListCreate(RwInt32 size, RwUInt32 hint)
 
     /* room for 20 entries to start with; the list grows by a quarter when it fills up */
     sList->numElementsFilled = 0;
-    sList->numElementsAlloced = 20;
+    sList->numElementsAlloced = rwSLISTINITIALSIZE;
     sList->entrySize = size;
 
-    sList->listElements = (RwUInt8 *)RwMalloc(size * 20, hint | rwMEMHINTFLAG_RESIZABLE);
+    sList->listElements = (RwUInt8 *)RwMalloc(size * rwSLISTINITIALSIZE, hint | rwMEMHINTFLAG_RESIZABLE);
     if (sList->listElements == NULL)
     {
         RWERRORCORE((E_RW_NOMEM, sList->numElementsAlloced * sList->entrySize));
@@ -50,17 +54,19 @@ void *_rwSListGetNewEntry(RwSList *sList, RwUInt32 hint)
     {
         RwUInt8 *cpNew;
 
-        cpNew = (RwUInt8 *)RwRealloc(sList->listElements,
-                                     (sList->numElementsAlloced + (sList->numElementsAlloced / 4)) * sList->entrySize,
-                                     hint);
+        cpNew = (RwUInt8 *)RwRealloc(
+            sList->listElements,
+            (sList->numElementsAlloced + (sList->numElementsAlloced / rwSLISTGROWTHDIVISOR)) * sList->entrySize, hint);
         if (cpNew == NULL)
         {
-            RWERRORCORE((E_RW_NOMEM, (sList->numElementsAlloced + (sList->numElementsAlloced / 4)) * sList->entrySize));
+            RWERRORCORE((E_RW_NOMEM,
+                         (sList->numElementsAlloced + (sList->numElementsAlloced / rwSLISTGROWTHDIVISOR)) *
+                             sList->entrySize));
             return NULL;
         }
 
         sList->listElements = cpNew;
-        sList->numElementsAlloced += sList->numElementsAlloced / 4;
+        sList->numElementsAlloced += sList->numElementsAlloced / rwSLISTGROWTHDIVISOR;
     }
 
     pData = &sList->listElements[sList->numElementsFilled * sList->entrySize];
@@ -79,16 +85,20 @@ void *_rwSListGetNewEntries(RwSList *sList, RwInt32 count, RwUInt32 hint)
 
         cpNew = (RwUInt8 *)RwRealloc(
             sList->listElements,
-            (sList->numElementsAlloced + count + (sList->numElementsAlloced / 4)) * sList->entrySize, hint);
+            (sList->numElementsAlloced + count + (sList->numElementsAlloced / rwSLISTGROWTHDIVISOR)) * sList->entrySize,
+            hint);
         if (cpNew == NULL)
         {
             RWERRORCORE(
-                (E_RW_NOMEM, (sList->numElementsAlloced + count + (sList->numElementsAlloced / 4)) * sList->entrySize));
+                (E_RW_NOMEM,
+                 (sList->numElementsAlloced + count + (sList->numElementsAlloced / rwSLISTGROWTHDIVISOR)) *
+                     sList->entrySize));
             return NULL;
         }
 
         sList->listElements = cpNew;
-        sList->numElementsAlloced = sList->numElementsAlloced + count + (sList->numElementsAlloced / 4);
+        sList->numElementsAlloced =
+            sList->numElementsAlloced + count + (sList->numElementsAlloced / rwSLISTGROWTHDIVISOR);
     }
 
     pData = &sList->listElements[sList->numElementsFilled * sList->entrySize];

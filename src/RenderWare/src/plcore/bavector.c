@@ -8,6 +8,22 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/plcore/
 
 #define RWVECTORGLOBAL(var) (RWPLUGINOFFSET(rwVectorGlobals, RwEngineInstance, vectorModule.globalsOffset)->var)
 
+/* The square root tables' layout (all real names unknown): entries in a table and in each of its halves; the step
+   between two entries' inputs (the input's bits from its 12th up index the table: its exponent's low bit and its top
+   11 mantissa bits), and half a step, to round to the nearest entry */
+#define rwSQRTTABLESIZE 4096  /* real name unknown */
+#define rwSQRTTABLEHALFSIZE 2048  /* real name unknown */
+#define rwSQRTTABLESTEP 0x1000  /* real name unknown */
+#define rwSQRTTABLEINDEXMASK 0xFFF000UL  /* real name unknown */
+#define rwSQRTTABLEINDEXSHIFT 12  /* real name unknown */
+#define rwSQRTTABLEROUND (1 << 11)  /* real name unknown */
+
+/* An entry keeps its result's bits less half of 1.0f's or of 2.0f's (the [1, 2) or [2, 4) half), and the caller adds
+   back the input's bits halved, kept to its exponent's: a square root halves the exponent */
+#define rwSQRTHALFONEBITS 0x1FC00000  /* real name unknown */
+#define rwSQRTHALFTWOBITS 0x20000000  /* real name unknown */
+#define rwSQRTHALFEXPONENTMASK 0x3FC00000  /* real name unknown */
+
 static RwModuleInfo vectorModule;
 
 static void SqrtTableDestroy(void)
@@ -29,32 +45,33 @@ static RwBool SqrtTableCreate(void)
     RwSplitBits *SqrtTab1to2;
     RwSplitBits spIn, spOut;
 
-    SqrtTab2to4 = (RwSplitBits *)RwMalloc(4096 * sizeof(RwSplitBits), rwMEMHINTDUR_GLOBAL | rwID_VECTORMODULE);
+    SqrtTab2to4 =
+        (RwSplitBits *)RwMalloc(rwSQRTTABLESIZE * sizeof(RwSplitBits), rwMEMHINTDUR_GLOBAL | rwID_VECTORMODULE);
 
     if (!SqrtTab2to4)
     {
-        RWERRORCORE((E_RW_NOMEM, 4096 * sizeof(RwSplitBits)));
+        RWERRORCORE((E_RW_NOMEM, rwSQRTTABLESIZE * sizeof(RwSplitBits)));
         return FALSE;
     }
 
-    SqrtTab1to2 = &SqrtTab2to4[2048];
+    SqrtTab1to2 = &SqrtTab2to4[rwSQRTTABLEHALFSIZE];
 
     spIn.nReal = 1.0f;
 
-    for (i = 0; i < 2048; i++)
+    for (i = 0; i < rwSQRTTABLEHALFSIZE; i++)
     {
         spOut.nReal = (RwReal)sqrt(spIn.nReal);
-        spOut.nInt -= 0x1FC00000;
+        spOut.nInt -= rwSQRTHALFONEBITS;
         SqrtTab1to2[i].nInt = spOut.nInt;
-        spIn.nInt += 0x1000;
+        spIn.nInt += rwSQRTTABLESTEP;
     }
 
-    for (i = 0; i < 2048; i++)
+    for (i = 0; i < rwSQRTTABLEHALFSIZE; i++)
     {
         spOut.nReal = (RwReal)sqrt(spIn.nReal);
-        spOut.nInt -= 0x20000000;
+        spOut.nInt -= rwSQRTHALFTWOBITS;
         SqrtTab2to4[i].nInt = spOut.nInt;
-        spIn.nInt += 0x1000;
+        spIn.nInt += rwSQRTTABLESTEP;
     }
 
     RWVECTORGLOBAL(SqrtTab) = SqrtTab2to4;
@@ -78,32 +95,33 @@ static RwBool InvSqrtTableCreate(void)
     RwSplitBits *InvSqrtTab2to4;
     RwSplitBits spIn, spOut;
 
-    InvSqrtTab2to4 = (RwSplitBits *)RwMalloc(4096 * sizeof(RwSplitBits), rwMEMHINTDUR_GLOBAL | rwID_VECTORMODULE);
+    InvSqrtTab2to4 =
+        (RwSplitBits *)RwMalloc(rwSQRTTABLESIZE * sizeof(RwSplitBits), rwMEMHINTDUR_GLOBAL | rwID_VECTORMODULE);
 
     if (!InvSqrtTab2to4)
     {
-        RWERRORCORE((E_RW_NOMEM, 4096 * sizeof(RwSplitBits)));
+        RWERRORCORE((E_RW_NOMEM, rwSQRTTABLESIZE * sizeof(RwSplitBits)));
         return FALSE;
     }
 
-    InvSqrtTab1to2 = &InvSqrtTab2to4[2048];
+    InvSqrtTab1to2 = &InvSqrtTab2to4[rwSQRTTABLEHALFSIZE];
 
     spIn.nReal = 1.0f;
 
-    for (i = 0; i < 2048; i++)
+    for (i = 0; i < rwSQRTTABLEHALFSIZE; i++)
     {
         spOut.nReal = (RwReal)(1.0f / sqrt(spIn.nReal));
-        spOut.nInt -= 0x20000000;
+        spOut.nInt -= rwSQRTHALFTWOBITS;
         InvSqrtTab1to2[i].nInt = spOut.nInt;
-        spIn.nInt += 0x1000;
+        spIn.nInt += rwSQRTTABLESTEP;
     }
 
-    for (i = 0; i < 2048; i++)
+    for (i = 0; i < rwSQRTTABLEHALFSIZE; i++)
     {
         spOut.nReal = (RwReal)(1.0f / sqrt(spIn.nReal));
-        spOut.nInt -= 0x1FC00000;
+        spOut.nInt -= rwSQRTHALFONEBITS;
         InvSqrtTab2to4[i].nInt = spOut.nInt;
-        spIn.nInt += 0x1000;
+        spIn.nInt += rwSQRTTABLESTEP;
     }
 
     RWVECTORGLOBAL(InvSqrtTab) = InvSqrtTab2to4;
@@ -322,8 +340,9 @@ RwReal _rwSqrt(const RwReal num)
     {
         const RwSplitBits *const SqrtTab = RWVECTORGLOBAL(SqrtTab);
 
-        result.nInt += 1 << 11;
-        result.nInt = SqrtTab[(result.nUInt & 0xFFF000UL) >> 12].nInt + ((result.nUInt >> 1) & 0x3FC00000);
+        result.nInt += rwSQRTTABLEROUND;
+        result.nInt = SqrtTab[(result.nUInt & rwSQRTTABLEINDEXMASK) >> rwSQRTTABLEINDEXSHIFT].nInt +
+                      ((result.nUInt >> 1) & rwSQRTHALFEXPONENTMASK);
     }
 
     return result.nReal;
@@ -339,8 +358,9 @@ RwReal _rwInvSqrt(const RwReal num)
     {
         const RwSplitBits *const InvSqrtTab = RWVECTORGLOBAL(InvSqrtTab);
 
-        result.nInt += 1 << 11;
-        result.nInt = InvSqrtTab[(result.nUInt & 0xFFF000UL) >> 12].nInt + ((~result.nUInt >> 1) & 0x3FC00000);
+        result.nInt += rwSQRTTABLEROUND;
+        result.nInt = InvSqrtTab[(result.nUInt & rwSQRTTABLEINDEXMASK) >> rwSQRTTABLEINDEXSHIFT].nInt +
+                      ((~result.nUInt >> 1) & rwSQRTHALFEXPONENTMASK);
     }
 
     return result.nReal;

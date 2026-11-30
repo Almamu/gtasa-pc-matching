@@ -9,6 +9,9 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/baras
 
 #define RWRASTERGLOBAL(var) (RWPLUGINOFFSET(rwRasterGlobals, RwEngineInstance, rasterModule.globalsOffset)->var)
 
+/* RwRasterLock hands the driver the mip level in the lock mode's second byte */
+#define rwRASTERLOCKMIPLEVELSHIFT 8  /* real name unknown */
+
 /* Android's (sizeof(RwRaster) is the original's 0x34): the first of the file's .data (8e2518) */
 RwPluginRegistry rasterTKList = {sizeof(RwRaster), sizeof(RwRaster), 0, 0, NULL, NULL};
 
@@ -292,7 +295,8 @@ RwUInt8 *RwRasterLock(RwRaster *raster, RwUInt8 level, RwInt32 lockMode)
     RwUInt8 *pixelPtr;
 
     /* The driver takes the mip level in the lock mode's second byte */
-    if (RWSRCGLOBAL(stdFunc[rwSTANDARDRASTERLOCK])(&pixelPtr, raster, (RwInt32)lockMode + (((RwInt32)level) << 8)))
+    if (RWSRCGLOBAL(stdFunc[rwSTANDARDRASTERLOCK])(&pixelPtr, raster,
+                                                   (RwInt32)lockMode + (((RwInt32)level) << rwRASTERLOCKMIPLEVELSHIFT)))
     {
         return pixelPtr;
     }
