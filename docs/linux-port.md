@@ -47,9 +47,10 @@ its fonts and textures from PC's TXDs, the loading screen). Measured on Xvfb wit
 and runs into the game (state 9) and exits 0.
 
 **The 3D world draws** (#4578): RenderWare's default world-sector and atomic pipelines, lights and Im3D are RWMBR's
-OpenGL ones, so the map, the vehicles, the sky and the intro's cutscene draw in game (on the default pipeline: the
-building and car pipelines are PC's D3D9 code, #4451). **Skinned models and matfx draw** (#4450): the peds and CJ
-whole, with his arms and the skin the clothes builder blends. See [The renderer](#the-renderer-portlinuxrenderer).
+OpenGL ones, so the map, the vehicles, the sky and the intro's cutscene draw in game. **Skinned models and matfx
+draw** (#4450): the peds and CJ whole, with his arms and the skin the clothes builder blends. **PC's building,
+day/night building and car pipelines** (#4451) are PC's code on RWMBR's node: the day/night colours blended on the
+CPU, the env maps and the cars' specular light. See [The renderer](#the-renderer-portlinuxrenderer).
 
 `port/linux/tools/compile-report.py` compiles every unit with its own command, platform units included:
 
@@ -98,8 +99,9 @@ What stands for phases 2-5 (`port/linux/stubs/`), each behind the interface its 
   RenderWare device that draws nothing (rasters with memory, native textures read past as named 1x1 textures,
   `RwCameraShowRaster` ends the frame there), with empty pipeline nodes and no lights. For both renderers: the video
   modes from the window layer, and the D3D9 driver's and plugins' entry points (anisot, native geometry; matfx and
-  skin2 only without GL ES 2) and the game's D3D9 units
-  (Pipes/MBR, TexturePool, StencilShadows, `CClouds::RenderHorizon`, which PC keeps in CustomCarEnvMapPipeline.cpp);
+  skin2 only without GL ES 2) and the game's D3D9 units (TexturePool, StencilShadows; Pipes/MBR and
+  `CClouds::RenderHorizon`, which PC keeps in CustomCarEnvMapPipeline.cpp, only without GL ES 2: `renderer/pipes/` has
+  them, #4451);
 - `audio_null.cpp`: `CAEAudioHardware` with 48 silent channels, so the audio engine's clients initialise as on PC, and
   `CUserTracksStuff` with no tracks. A track goes through the stream thread's states (ready, its play time, stopped)
   and each sound is a second long and doesn't loop, as the ambience's, the cutscenes' and the sound manager's waits
@@ -199,8 +201,27 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   raster, as PC's `_rpMatFXD3D9AtomicMatFXEnvRender`. The shaders' `SHADERFLAG_ENVMAP` (only matfx uses it in the port)
   is PC's: the map added times the shinyness (D3D9's `D3DTOP_MULTIPLYADD`), at the camera-space normal through PC's
   texture matrix (Android's mixed it in, at a reflection vector). Cars don't use matfx's pipeline, as on PC:
-  `CCustomCarEnvMapPipeline::CustomPipeAtomicSetup`'s stand-in sets their pipeline to the car pipeline's (NULL until
-  #4451: the default one); with matfx's their DFFs' maps at a shinyness of 1 washed them out.
+  `CCustomCarEnvMapPipeline::CustomPipeAtomicSetup` sets their pipeline to the car pipeline's (PC's own since #4451,
+  below); with matfx's their DFFs' maps at a shinyness of 1 washed them out.
+- **PC's custom pipelines** (#4451): `renderer/pipes/` has PC's `CustomBuildingPipeline.cpp`,
+  `CustomBuildingDNPipeline.cpp` and `CustomCarEnvMapPipeline.cpp` (src/Game/Pipes/MBR's, the game's flags) with what
+  was D3D9's going through `renderer/glue/custompipes.h` (`rwmbr_custompipes.cpp`), each such place marked
+  `PC D3D9:`. Everything else is PC's: the plugins and their stream data (the night colours, the env map, atomic and
+  specular data), the materials' passes, `nvc`'s day/night blend into the prelit colours on the CPU (Android mixes two
+  colour tables in its shader instead), the second env map's movement (`CalculateEnvMapTransScale`), the specular
+  light `CClouds::RenderHorizon` fills. CustomPipelinesCommon.cpp's four helpers were D3D9's only, so it has no
+  counterpart. The glue makes the pipelines on RWMBR's atomic node, with an instance callback that writes the whole
+  vertex on a reinstance (RWMBR's default one writes only what was locked, into a new buffer: Android never locks its
+  buildings' colours, PC's `nvc` does) and gives the shader the second texture coordinates (`VAT_TexCoord1`) for the
+  car pipeline; each mesh draws as the default render callback draws it. D3D9's texture stage 1 and the car's light 1
+  are new emulator terms (`gl2toes2/ImplPCPipes.cpp`, `SHADERFLAG_PCENVMAP`, `PCENVMAP2`, `PCSPECULAR` in
+  `RQES2ShaderBuilder.cpp`): the env map at D3D9's camera-space normal (view space with z the other way) or the second
+  texture coordinates, through the texture transform's rows (projected for the car's first env map,
+  `D3DTTFF_PROJECTED`), added times TFACTOR (`D3DTOP_MULTIPLYADD`: the shininess; the day/night pipeline's reads
+  `D3DTA_DIFFUSE`, so there it's the vertex colour) or blended by TFACTOR's alpha (`D3DTOP_BLENDFACTORALPHA`, the
+  car's second env map); D3D9's specular from one directional light with no local viewer (the material's specular
+  times the light's, `N·H` to the material's power, added after the stages), plus that light's own ambient and
+  diffuse. The shader source buffer is twice Android's for the longer shaders.
 - **Left to the pipelines' siblings**: the shaders' at most three directional lights (the third behind the mobile
   effect setting) and their lit colour ×1.5 (#4453; the lights' own ×1.5 in `EmuLighting.cpp` is gone, `PC:`); PC's render callback modulates an unlit prelit mesh by a non-white
   material colour (`D3D9pipe.c`'s TFACTOR), which RWMBR's doesn't, and the lit materials, light count and fog (#4602).

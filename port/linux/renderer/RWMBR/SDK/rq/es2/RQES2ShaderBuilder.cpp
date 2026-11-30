@@ -6,7 +6,7 @@
 
 struct ShaderCreator
 {
-    char shaderSrc[8193];
+    char shaderSrc[16385];  // PC: twice Android's 8193, for the PC pipelines' lines (SHADERFLAG_PC*)
 
     void Reset() { shaderSrc[0] = '\0'; }
     void AppendLine(const char *line) { strcat(shaderSrc, line); }
@@ -52,6 +52,16 @@ void BuildPixelSource(unsigned int flags)
         PXL("uniform sampler2D EnvMap;");
         PXL("uniform float DetailTiling;");
     }
+    // PC: PC's custom pipelines' texture stage 1 and specular light (gl2toes2/ImplPCPipes.cpp), in EnvMap's slot
+    if (flags & SHADERFLAG_PCENVMAPS)
+    {
+        if (!(flags & (SHADERFLAG_ENVMAP | SHADERFLAG_REFLECTION | SHADERFLAG_DETAILTEXTURE)))
+            PXL("uniform sampler2D EnvMap;");
+        PXL("varying mediump vec3 Out_PCEnv;");
+        PXL("uniform lowp vec3 PCEnvCombine;");
+    }
+    if (flags & SHADERFLAG_PCSPECULAR)
+        PXL("varying lowp vec3 Out_PCSpec;");
     if (flags & SHADERFLAG_FOG)
     {
         PXL("varying mediump float Out_FogAmt;");
@@ -131,6 +141,19 @@ void BuildPixelSource(unsigned int flags)
         PXL("fcolor.xyz = mix(fcolor.xyz,ReflTexture.xyz, EnvMapCoefficient);");
         PXL("fcolor.w += ReflTexture.b * 0.125;");
     }
+    // PC: D3D9's texture stage 1 of PC's custom pipelines: the map (its texture coordinates divided by the third when
+    // the transform is projected, D3DTTFF_PROJECTED) blended in by PCEnvCombine.z (D3DTOP_BLENDFACTORALPHA) and added
+    // times PCEnvCombine.x plus the diffuse colour times PCEnvCombine.y (D3DTOP_MULTIPLYADD with D3DTA_TFACTOR or
+    // D3DTA_DIFFUSE), saturated as a stage's result is; then D3D9's specular, added after the stages
+    if (flags & SHADERFLAG_PCENVMAPS)
+    {
+        PXL("lowp vec4 pcEnv = texture2D(EnvMap, Out_PCEnv.xy / Out_PCEnv.z);");
+        PXL("fcolor.xyz = clamp(mix(fcolor.xyz, pcEnv.xyz, PCEnvCombine.z) + pcEnv.xyz * (PCEnvCombine.x + "
+            "PCEnvCombine.y * %s), 0.0, 1.0);",
+            ((flags & SHADERFLAG_VERTEXCOLOR) || (flags & SHADERFLAG_LIGHTING)) ? "Out_Color.xyz" : "vec3(1.0)");
+    }
+    if (flags & SHADERFLAG_PCSPECULAR)
+        PXL("fcolor.xyz += Out_PCSpec;");
     if (!RQHasCap(RQC_LowMemory) && (flags & SHADERFLAG_DIRLIGHT1) &&
         (flags & (SHADERFLAG_ENVMAP | SHADERFLAG_SKIN | SHADERFLAG_REFLECTION)))
         PXL("fcolor.xyz += Out_Spec;");
@@ -261,6 +284,25 @@ void BuildVertexSource(unsigned int flags)
         VTX("varying lowp vec4 Out_Color;");
     if ((flags & SHADERFLAG_DIRLIGHT1) && (flags & (SHADERFLAG_ENVMAP | SHADERFLAG_SKIN | SHADERFLAG_REFLECTION)))
         VTX("varying lowp vec3 Out_Spec;");
+    // PC: PC's custom pipelines' (gl2toes2/ImplPCPipes.cpp): the env map's texture transform as three rows (u, v and
+    // the projection's divisor) and the specular light (its direction to the light, the material's specular times
+    // the light's, and the light's ambient, diffuse and the material's power)
+    if (flags & SHADERFLAG_PCENVMAPS)
+    {
+        VTX("uniform vec4 PCEnvU;");
+        VTX("uniform vec4 PCEnvV;");
+        VTX("uniform vec4 PCEnvW;");
+        VTX("varying mediump vec3 Out_PCEnv;");
+        if (flags & SHADERFLAG_PCENVMAP2)
+            VTX("attribute vec2 TexCoord1;");
+    }
+    if (flags & SHADERFLAG_PCSPECULAR)
+    {
+        VTX("uniform vec3 PCSpecDirection;");
+        VTX("uniform vec3 PCSpecColor;");
+        VTX("uniform vec3 PCSpecLight;");
+        VTX("varying lowp vec3 Out_PCSpec;");
+    }
 
     VTX("void main() {");
     {
@@ -313,8 +355,34 @@ void BuildVertexSource(unsigned int flags)
             else
                 VTX("vec3 WorldNormal = (ObjMatrix * vec4(Normal,0.0)).xyz;")
         }
+        else if (flags & (SHADERFLAG_PCENVMAP | SHADERFLAG_PCSPECULAR))
+            // PC: D3D9's camera-space normal is there unlit too (PC's buildings are prelit and unlit)
+            VTX("vec3 WorldNormal = (ObjMatrix * vec4(Normal,0.0)).xyz;")
         else if (flags & (SHADERFLAG_ENVMAP | SHADERFLAG_REFLECTION))
             VTX("vec3 WorldNormal = vec3(0.0, 0.0, 0.0);")
+
+        // PC: the env map's texture coordinates (gl2toes2/ImplPCPipes.cpp): D3D9's camera-space normal is the view
+        // space's with z the other way (D3DTSS_TCI_CAMERASPACENORMAL, as _rwD3D9CameraBeginUpdate's view matrix), or the
+        // second texture coordinates as (u, v, 1), through the transform's rows
+        if (flags & SHADERFLAG_PCENVMAPS)
+        {
+            if (flags & SHADERFLAG_PCENVMAP2)
+                VTX("vec4 pcEnvIn = vec4(TexCoord1, 1.0, 1.0);")
+            else
+                VTX("vec4 pcEnvIn = vec4((ViewMatrix * vec4(WorldNormal, 0.0)).xyz * vec3(1.0, 1.0, -1.0), 1.0);")
+            VTX("Out_PCEnv = vec3(dot(pcEnvIn, PCEnvU), dot(pcEnvIn, PCEnvV), dot(pcEnvIn, PCEnvW));");
+        }
+
+        // PC: D3D9's specular from one directional light with a viewer at infinity (D3DRS_LOCALVIEWER FALSE): the half
+        // vector of the direction to the light and to the viewer in view space, where nothing faces away from it
+        if (flags & SHADERFLAG_PCSPECULAR)
+        {
+            VTX("vec3 pcN = normalize((ViewMatrix * vec4(WorldNormal, 0.0)).xyz);");
+            VTX("vec3 pcL = normalize((ViewMatrix * vec4(PCSpecDirection, 0.0)).xyz);");
+            VTX("vec3 pcH = normalize(pcL + vec3(0.0, 0.0, 1.0));");
+            VTX("Out_PCSpec = dot(pcN, pcL) > 0.0 ? PCSpecColor * pow(max(dot(pcN, pcH), 0.0), PCSpecLight.z) : "
+                "vec3(0.0);");
+        }
 
         if (!RQHasCap(RQC_LowMemory) && (flags & SHADERFLAG_FOG))
             VTX("Out_FogAmt = clamp((length(WorldPos.xyz - CameraPosition.xyz) - FogDistances.x) * FogDistances.z, 0.0, "
@@ -384,6 +452,11 @@ void BuildVertexSource(unsigned int flags)
                 if (flags & SHADERFLAG_DIRLIGHT3)
                     VTX("Out_LightingColor += max(dot(DirLight3Direction, WorldNormal), 0.0) * DirLight3DiffuseColor;");
             }
+            // PC: the specular light's own ambient and diffuse (PC's car pipeline enables it as light 1, a D3DLIGHT9
+            // with all three colours)
+            if (flags & SHADERFLAG_PCSPECULAR)
+                VTX("Out_LightingColor += PCSpecLight.x * MaterialAmbient.xyz + max(dot(PCSpecDirection, WorldNormal), "
+                    "0.0) * PCSpecLight.y;");
         }
 
         if ((flags & SHADERFLAG_VERTEXCOLOR) || (flags & SHADERFLAG_LIGHTING))

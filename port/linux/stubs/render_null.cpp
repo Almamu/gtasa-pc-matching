@@ -486,6 +486,8 @@ RwTexture *RpAnisotTextureSetMaxAnisotropy(RwTexture *tex, RwInt8) { return tex;
 
 // ---- the game's D3D9 units ----
 
+#ifndef GTASA_PORT_GLES2
+// the game's custom pipelines: with the GL ES 2 renderer, PC's on RWMBR's (renderer/pipes/, #4451)
 RxPipeline *CCustomBuildingPipeline::ObjPipeline;
 RwBool CCustomBuildingPipeline::CreatePipe() { return TRUE; }
 void CCustomBuildingPipeline::DestroyPipe() {}
@@ -507,8 +509,7 @@ float CCustomCarEnvMapPipeline::m_EnvMapLightingMult = 1.0f;
 RwBool CCustomCarEnvMapPipeline::RegisterPlugin() { return TRUE; }
 RwBool CCustomCarEnvMapPipeline::CreatePipe() { return TRUE; }
 void CCustomCarEnvMapPipeline::DestroyPipe() {}
-// as PC's, the car's atomics leave matfx's pipeline for the car pipeline's ObjPipeline: NULL until #4451, so the
-// default atomic pipeline (with matfx's, their DFFs' environment maps at a shinyness of 1 washed them out, #4450)
+// as PC's, the car's atomics leave matfx's pipeline for the car pipeline's ObjPipeline (NULL here: the default one)
 RpAtomic *CCustomCarEnvMapPipeline::CustomPipeAtomicSetup(RpAtomic *pAtomic)
 {
     pAtomic->pipeline = ObjPipeline;
@@ -517,6 +518,7 @@ RpAtomic *CCustomCarEnvMapPipeline::CustomPipeAtomicSetup(RpAtomic *pAtomic)
 
 // CustomCarEnvMapPipeline.cpp is where PC's file has it (docs/linux-port.md): the horizon is drawn with the renderer
 void CClouds::RenderHorizon() {}
+#endif
 
 void D3DPoolsInitialise() {}
 void D3DPoolsShutdown() {}

@@ -53,6 +53,14 @@ void emu_ArraysDrawCurrent(GLenum mode);  // ImplArrays.cpp
 void emu_SetSecondVertexColor(GLboolean enabled, GLfloat interpAmt);  // EmuCustomShader.cpp
 void emu_SetEnvMap(void *texture, float coefficient, int mode);  // ImplEnvMap.cpp
 void emu_ResetEnvMap();  // ImplEnvMap.cpp
+// PC: PC's custom pipelines' texture stage 1 and specular light (ImplPCPipes.cpp, #4451)
+void emu_PCSetEnvMap(void *texture, GLboolean fromTexCoord1, const float *u, const float *v, const float *w,
+                     float coefficient, float diffuseWeight, float blend);
+void emu_PCResetEnvMap();
+void emu_PCSetSpecular(const float *directionToLight, const float *color, float lightAmbient, float lightDiffuse,
+                       float power);
+void emu_PCResetSpecular();
+void emu_PCApplyShaderConstants(RQShader *shader, unsigned int programFlags);
 void emu_glColorMaterial(GLenum face, GLenum mode);  // EmuImmRendering.cpp
 void emu_glLightModelfv(GLenum pname, const GLfloat *params);  // EmuLighting.cpp
 void emu_glLightf(GLenum light, GLenum pname, GLfloat param);  // EmuLighting.cpp

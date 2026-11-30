@@ -178,7 +178,10 @@ if(GLESV2_FOUND)
   # the shader cache reads scache.txt through the game's CFileMgr
   set_property(SOURCE ${RENDERER_DIR}/RWMBR/SDK/gl2toes2/ImplShaderCache.cpp APPEND PROPERTY COMPILE_OPTIONS
                ${GAME_CXX_OPTIONS})
-  set(RENDER_SOURCE stubs/render_null.cpp)
+  # PC's custom pipelines (src/Game/Pipes/MBR's car, building and day/night building pipelines) on RWMBR's
+  # (renderer/pipes/, through renderer/glue/custompipes.h): game code, with the game's flags
+  set(RENDER_SOURCE stubs/render_null.cpp renderer/pipes/CustomBuildingDNPipeline.cpp
+      renderer/pipes/CustomBuildingPipeline.cpp renderer/pipes/CustomCarEnvMapPipeline.cpp)
   set_property(SOURCE stubs/render_null.cpp APPEND PROPERTY COMPILE_DEFINITIONS GTASA_PORT_GLES2)
   set(RENDERER_OBJECTS $<TARGET_OBJECTS:gtasa_renderer>)
   message(STATUS "Linux port: renderer GL ES 2 (RWMBR)")
