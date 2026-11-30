@@ -10,7 +10,6 @@
 #include "../../src/plcore/bacolor.h"
 #include "../../src/plcore/baimmedi.h"
 #include "../../src/texdb/batexdb.h"
-#include "../../../../glue/rwmbr_stencil.h"
 
 // OpenGL constants the emulation takes (not in stubbedgl.h yet)
 #define GL_ALPHA_TEST 0x0BC0
@@ -85,6 +84,16 @@ static RQBlendFactor DstBlendModes[12] = {
 
 // indexed by RwCullMode
 static RQCullMode cModes[4] = {(RQCullMode)-1, RCM_None, RCM_Back, RCM_Front};
+
+// PC: the stencil test's three-value commands (rqStencilFunc, rqStencilOp). RenderWare's RwStencilFunction (D3D9's
+// D3DCMPFUNC) is RQDepthFunc's order from 1, its RwStencilOperation (D3DSTENCILOP) RQStencilOp's from 1
+static void QueueStencil(RQCommand cmd, unsigned int a, unsigned int b, unsigned int c)
+{
+    const unsigned int data[3] = {a, b, c};
+    renderQueue->QueueCommand(cmd);
+    renderQueue->QueueData(data, sizeof(data));
+    renderQueue->ApplyQueued();
+}
 
 bool rwIsDepthWriteOn()
 {
@@ -619,12 +628,12 @@ RwBool _rwOpenGLSetRenderState(RwRenderState state, void *param)
     }
 
     // PC: the stencil states, which PC's stencil shadows set (D3D9's D3DRS_STENCIL*); Android's kept them and sent
-    // none to GL (renderer/glue/rwmbr_stencil.h)
+    // none to GL. They go to the render queue's stencil commands (rq/RenderQueue.h)
     case rwRENDERSTATESTENCILENABLE:
         if (RenderState.stencilOn != (RwBool)(RwInt32)(u_native)param)
         {
             RenderState.stencilOn = (RwBool)(RwInt32)(u_native)param;
-            PortStencilEnable(RenderState.stencilOn);
+            EMU_QUEUE1(rqEnableStencil, unsigned int, RenderState.stencilOn ? 1 : 0);
         }
         break;
 
@@ -642,7 +651,9 @@ RwBool _rwOpenGLSetRenderState(RwRenderState state, void *param)
         if (*slot != op)
         {
             *slot = op;
-            PortStencilOp(RenderState.stencilFail, RenderState.stencilZFail, RenderState.stencilZPass);
+            QueueStencil(rqStencilOp, RenderState.stencilFail - rwSTENCILOPERATIONKEEP + RSO_Keep,
+                         RenderState.stencilZFail - rwSTENCILOPERATIONKEEP + RSO_Keep,
+                         RenderState.stencilZPass - rwSTENCILOPERATIONKEEP + RSO_Keep);
         }
         break;
     }
@@ -672,7 +683,7 @@ RwBool _rwOpenGLSetRenderState(RwRenderState state, void *param)
             RenderState.stencilFunction = function;
             RenderState.stencilReference = reference;
             RenderState.stencilMask = mask;
-            PortStencilFunc(function, reference, mask);
+            QueueStencil(rqStencilFunc, function - rwSTENCILFUNCTIONNEVER + RDF_Never, (unsigned int)reference, mask);
         }
         break;
     }
@@ -681,7 +692,7 @@ RwBool _rwOpenGLSetRenderState(RwRenderState state, void *param)
         if (RenderState.stencilWriteMask != (RwUInt32)(u_native)param)
         {
             RenderState.stencilWriteMask = (RwUInt32)(u_native)param;
-            PortStencilWriteMask(RenderState.stencilWriteMask);
+            EMU_QUEUE1(rqStencilWriteMask, unsigned int, RenderState.stencilWriteMask);
         }
         break;
 

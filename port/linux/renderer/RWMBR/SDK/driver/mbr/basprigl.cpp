@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include <string.h>
 
 #include "baintogl.h"
@@ -30,6 +31,10 @@ void emu_glScissor(GLint x, GLint y, GLint width, GLint height);
 RwUInt32 _rwOpenGLNextPowerOf2(RwUInt32 value);
 // defined in bawines2.cpp
 RwInt32 _rwOpenGLGetEngineWindowHeight();
+// defined in baintogl.cpp
+RQTextureFormat GetRQFormatForRaster(RwRaster *raster);
+// PC: defined in renderer/glue/rwmbr_os.cpp
+bool PortRendererCanBlit();
 
 static RwRaster *CurrRasterTarget;
 
@@ -197,6 +202,85 @@ static RwBool OpenGLLockAndCopyRasters(RwRaster *srcRaster, RwRect *dstRect, RwB
     return success;
 }
 
+// PC: the camera (the back buffer) into a texture on the GPU, where OpenGLLockAndCopyRasters reads it back a row at a
+// time (each row a flush of the render queue) and uploads the texture again: CPostEffects::Render does it every frame,
+// and on the CPU it held the game to a few frames a second (#4645). D3D9's copy is the device's. The same pixels as
+// OpenGLLockAndCopyRasters: the formats must match, the rows and columns clipped to the destination's parent, the
+// source's parent from its top row placed at the source's offset, and the texture's first row the top one (the
+// camera's rows were read bottom up). FALSE where it can't (no glBlitFramebuffer, the destination locked), for the
+// copy on the CPU
+static RwBool OpenGLCopyCameraToTexture(RwRaster *srcRaster)
+{
+    RwRaster *dstRaster = CurrRasterTarget;
+    RwRaster *parentDstRaster = dstRaster;
+    RwRaster *parentSrcRaster = srcRaster;
+    _rwGlRasterExt *dstExt;
+    RQTextureFormat format;
+    RwInt32 rows, columns;
+    int rect[8];
+
+    if (!PortRendererCanBlit())
+    {
+        return FALSE;
+    }
+    while (parentDstRaster != parentDstRaster->parent)
+    {
+        parentDstRaster = parentDstRaster->parent;
+    }
+    while (parentSrcRaster != parentSrcRaster->parent)
+    {
+        parentSrcRaster = parentSrcRaster->parent;
+    }
+    if ((RwRasterGetFormat(srcRaster) & (rwRASTERFORMATPIXELFORMATMASK | rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8)) !=
+            (RwRasterGetFormat(dstRaster) & (rwRASTERFORMATPIXELFORMATMASK | rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8)) ||
+        (RwRasterGetFormat(dstRaster) & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8)) ||
+        (parentDstRaster->privateFlags & (rwRASTERPIXELLOCKEDREAD | rwRASTERPIXELLOCKEDWRITE)) ||
+        parentDstRaster->cpPixels != NULL)
+    {
+        return FALSE;
+    }
+
+    rows = parentDstRaster->height - srcRaster->nOffsetY;
+    columns = parentDstRaster->width - srcRaster->nOffsetX;
+    if (rows > srcRaster->height)
+        rows = srcRaster->height;
+    if (columns > srcRaster->stride / 4)
+        columns = srcRaster->stride / 4;
+    if (rows <= 0 || columns <= 0 || rows > parentSrcRaster->height)
+    {
+        return TRUE;
+    }
+
+    // the texture the unlock would make (_rwOpenGLRasterUnlock), made once with no pixels
+    dstExt = RASTEREXTFROMRASTER(parentDstRaster);
+    format = GetRQFormatForRaster(parentDstRaster);
+    if ((dstExt->tex == NULL) || (dstExt->tex->GetFormat() != format))
+    {
+        void *pixels = calloc(1, RQTexture::GetTextureSize(parentDstRaster->width, parentDstRaster->height, format));
+
+        if (pixels == NULL)
+        {
+            return FALSE;
+        }
+        dstExt->tex = RQTexture::Create(format, parentDstRaster->width, parentDstRaster->height, false);
+        dstExt->tex->SetWrap(WM_Repeat, WM_Repeat);
+        dstExt->tex->UploadMip(0, pixels);
+        free(pixels);
+    }
+
+    rect[0] = 0;
+    rect[1] = parentSrcRaster->height - rows;
+    rect[2] = columns;
+    rect[3] = parentSrcRaster->height;
+    rect[4] = srcRaster->nOffsetX;
+    rect[5] = srcRaster->nOffsetY + rows;
+    rect[6] = srcRaster->nOffsetX + columns;
+    rect[7] = srcRaster->nOffsetY;
+    RQTexture::CopyFromBackBuffer(dstExt->tex, rect);
+
+    return TRUE;
+}
+
 static RwBool OpenGLRasterRenderAsTexturedQuad(RwRaster *srcRaster, RwRect *dstRect, RwBool scaled, RwBool ignoreAlpha)
 {
     GLfloat yorig, ydelta, xdelta, xorig, blity, blitx, blitw, blith;
@@ -360,6 +444,12 @@ static RwBool OpenGLRasterRenderFunc(RwRaster *srcRaster, RwRect *dstRect, RwBoo
     case rwRASTERTYPENORMAL:
     case rwRASTERTYPETEXTURE:
     case rwRASTERTYPECAMERATEXTURE:
+        // PC: from the camera on the GPU where it can (OpenGLCopyCameraToTexture)
+        if (srcRaster->cType == rwRASTERTYPECAMERA && OpenGLCopyCameraToTexture(srcRaster))
+        {
+            success = TRUE;
+            break;
+        }
         success = OpenGLLockAndCopyRasters(srcRaster, dstRect, scaled, ignoreAlpha);
         break;
 
