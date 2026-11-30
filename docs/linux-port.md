@@ -649,15 +649,29 @@ The audit (what is x86-only, and what each became):
 | `va_list` | `p2define.c`, `BugstarInterface.cpp` | standard `va_start`/`va_arg`/`vsprintf` only, nothing that takes it for a pointer |
 | `long double` | none | |
 | Fused multiply-add | all float code | `-ffp-contract=off` |
-| Float to `unsigned` | 124 sites (LLVM IR's `fptoui ... to i32/i64` over every port unit) | cl converts through `__ftol2`'s 64-bit integer, so a negative float wraps; arm64's `fcvtzu` makes it 0. Interior.cpp's and ProcObjects.cpp's seeds are negative for most of the map: `(uint32)(Int64)` under `GTA_PORT`. The others are times, colours and sizes that aren't negative |
+| Float to `unsigned` | 124 sites (LLVM IR's `fptoui ... to i32/i64` over every port unit) | cl converts through `__ftol2`'s 64-bit integer, so a negative float wraps; arm64's `fcvtzu` makes it 0. Interior.cpp's and ProcObjects.cpp's seeds are negative for most of the map: `(uint32)(Int64)` under `GTA_PORT`. So are (#4670) the health added to the stats when health is over the maximum (the health pickup in pickups.cpp, eating in `CStats::IncrementStat`: PC's wrap raises max health at once) and `DRAW_CORONA`'s id west or south of -3000 (script3.cpp). The others are times, sizes and counters that aren't negative, and colours: fxInfo.cpp's come from effects.fxp's keys, all 0 to 255, and Lines.cpp's interpolate between colours |
 | Float to `int` out of range | any | x86 gives 0x80000000, arm64 saturates (and NaN gives 0); only for values that are already wrong |
-| Flush to zero | RenderWare's D3D9 device sets MXCSR.FTZ | not in the port on any architecture: PC's own float code was x87, which FTZ doesn't touch |
+| Flush to zero | RenderWare's D3D9 device sets MXCSR.FTZ | not in the port on any architecture: PC's own float code was x87, which FTZ doesn't touch. arm64's counterpart is FPCR.FZ, for a denormal path that is ever slow on Apple Silicon; nothing measured needs it |
+| `%d` given a float | `Stats.cpp`'s weight in kilograms (`sprintf("%dkgs", inum1 * 0.4536f)`) | i386 passes the double on the stack and `%d` reads its low dword, which PC shows (a large or 0 number); x86-64 and arm64 pass it in a vector register and `%d` reads an unrelated integer register. Under `GTA_PORT` the low dword is passed as an int (#4670), so every target prints PC's number |
 | Memory order | stream, fade and CD threads | data crosses under critical sections and events (pthread locks, full barriers); the flags polled with `Sleep` only stop a loop |
 | `realloc` moving a block | `FxMemoryPool_c::Optimise` | PC's heap shrinks in place; glibc under qemu-user moved the 1 MB pool (macOS's malloc can too) and the blueprints dangled: the ports leave it, as Android's empty Optimise does |
 
 Measured (2026-11-30): every unit compiles for aarch64 with no error and the game links, with SDL2, GL ES 2 (RWMBR),
 OpenAL and FFmpeg; the headless build runs under qemu-aarch64 in the sandbox: 3,000 and 8,000 frames into a new game (state 9),
-exit 0 both times. The windowed build hasn't run (GL under qemu, or arm64 hardware: #4670).
+exit 0 both times. The windowed build (#4670) runs under qemu-aarch64 with no X server at all, on SDL's offscreen
+video driver (EGL with aarch64 Mesa's llvmpipe, found through `__EGL_VENDOR_LIBRARY_FILENAMES`):
+
+```sh
+M=<aarch64 Mesa's store path>   # the one whose lib/libEGL_mesa.so.0 is aarch64
+QEMU_SET_ENV=LD_LIBRARY_PATH=$GTASA_AARCH64_SYSROOT/lib:$M/lib,__EGL_VENDOR_LIBRARY_FILENAMES=$M/share/glvnd/egl_vendor.d/50_mesa.json,SDL_VIDEODRIVER=offscreen,GTASA_PORT_WINDOWED=1,GTASA_PORT_PLAY=1,ALSOFT_DRIVERS=null \
+  bwrap --unshare-net --dev-bind / / --dev /dev --tmpfs /run/udev --tmpfs /tmp -- \
+  qemu-aarch64 -L $GTASA_AARCH64_SYSROOT build/linux-arm64/gta_sa --data <the game's folder>
+```
+
+It reports OpenGL ES 3.2 on llvmpipe, plays Logo.mpg and GTAtitles.mpg through FFmpeg with their sound (complete at
+15 s and 89 s), and loads, then crashes in state 8 in `CSprite2d::SetRenderState` under `CLoadingScreen::RenderSplash`
+(a splash sprite's texture pointer is bad), which neither the x86-64 windowed build nor the headless arm64 build does:
+#4670's follow-up. The same offscreen driver runs the x86-64 build with no display too.
 
 ## Inventory
 

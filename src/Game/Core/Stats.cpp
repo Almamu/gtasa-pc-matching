@@ -207,7 +207,13 @@ void CStats::IncrementStat(UInt16 index, float amount)
                     pPlayer->TimeLastEaten = 0;
                 }
                 pPlayer->pPed->m_nHealth += amount;
+#if defined(GTA_PORT)
+                // the ports (#4670): with health over the maximum the amount is negative, which cl's __ftol2 wraps
+                // to a huge count (pickups.cpp's health pickup has the same); arm64 would make it 0
+                UpdateStatsAddToHealth((uint32)(Int64)amount);
+#else
                 UpdateStatsAddToHealth(amount);
+#endif
                 break;
             }
             default:
@@ -1151,7 +1157,23 @@ void CStats::BuildStatLine(char *TEXT, void *NumberPtr, Int32 bNumberIsFloat, vo
                     // sit at :45, which only a one-column macro puts together (r15c, conversion/multiply/inum1:
                     // `(Int32)(inum1 * 0.4536f)` :42/:49/:43, `(Int32)(0.4536f * inum1)` :42/:51/:53). Android's
                     // order, as before #3889.
+#if defined(GTA_PORT)
+                {
+                    // the ports (#4670): the original's %d is given a double. On i386 it reads the double's low dword
+                    // from the stack, which is what PC shows (its x87 rounds the product to float: D3D9 sets single
+                    // precision); the 64-bit ABIs pass the double in a vector register, and %d reads an unrelated
+                    // integer one. So the low dword is passed as an int, on every target
+                    union
+                    {
+                        double asDouble;
+                        UInt32 asDwords[2];
+                    } weight;
+                    weight.asDouble = (float)(inum1 * 0.4536f);
+                    sprintf(gString2, "%dkgs", (Int32)weight.asDwords[0]);
+                }
+#else
                     sprintf(gString2, "%dkgs", inum1 * 0.4536f);
+#endif
                 else
                     sprintf(gString2, "%dlbs", inum1);
                 break;
