@@ -1413,7 +1413,7 @@ int32 CRenderer::GetObjectsInFrustum(CEntity **pEntityList, float farPlane, RwMa
     else
         CWorldScan::ScanWorld(frustumTri, 3, ScanSectorList_ListModelsVisible);
 
-    return gpEntityList - pEntityList;
+    return (int32)(gpEntityList - pEntityList);
 }
 
 bool CRenderer::ShouldModelBeStreamed(CEntity *pEntity, const CVector &posn, float farPlane)

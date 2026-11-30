@@ -143,7 +143,7 @@ CTaskSimpleFight::~CTaskSimpleFight()
     if (m_bAnimsReferenced && m_nRequiredAnimGroup != ANIM_MELEE_UNARMED_1)
     {
         CAnimBlock *pAnimBlock = CAnimManager::GetAnimBlendAssoc(m_nRequiredAnimGroup)->GetAnimBlock();
-        int32 blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
+        int32 blockIndex = (int32)(pAnimBlock - CAnimManager::ms_aAnimBlocks);
         CAnimManager::RemoveAnimBlockRef(blockIndex);
         m_bAnimsReferenced = false;
     }
@@ -648,7 +648,7 @@ int8 CTaskSimpleFight::GetAvailableComboSet(CPed *pPed, int8 nNextCommand)
             pAnimBlock = CAnimManager::GetAnimBlendAssoc(m_nRequiredAnimGroup)->GetAnimBlock();
             if (pAnimBlock == NULL)
                 pAnimBlock = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(m_nRequiredAnimGroup));
-            blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
+            blockIndex = (int32)(pAnimBlock - CAnimManager::ms_aAnimBlocks);
             if (pAnimBlock->m_loaded)
             {
                 CAnimManager::AddAnimBlockRef(blockIndex);
@@ -676,8 +676,8 @@ int8 CTaskSimpleFight::GetAvailableComboSet(CPed *pPed, int8 nNextCommand)
         {
             if (m_bAnimsReferenced)
             {
-                CAnimManager::RemoveAnimBlockRef(CAnimManager::GetAnimBlendAssoc(m_nRequiredAnimGroup)->GetAnimBlock() -
-                                                 CAnimManager::ms_aAnimBlocks);
+                CAnimManager::RemoveAnimBlockRef((int32)(CAnimManager::GetAnimBlendAssoc(m_nRequiredAnimGroup)->GetAnimBlock() -
+                                                 CAnimManager::ms_aAnimBlocks));
                 m_bAnimsReferenced = false;
             }
             m_nRequiredAnimGroup = m_aComboData[nComboSet - MCOMBO_UNARMED_1].nAnimGroup;
@@ -687,7 +687,7 @@ int8 CTaskSimpleFight::GetAvailableComboSet(CPed *pPed, int8 nNextCommand)
         pAnimBlock = CAnimManager::GetAnimBlendAssoc(m_nRequiredAnimGroup)->GetAnimBlock();
         if (pAnimBlock == NULL)
             pAnimBlock = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(m_nRequiredAnimGroup));
-        blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
+        blockIndex = (int32)(pAnimBlock - CAnimManager::ms_aAnimBlocks);
         if (pAnimBlock->m_loaded)
         {
             CAnimManager::AddAnimBlockRef(blockIndex);
@@ -5585,7 +5585,7 @@ CTaskSimpleGangDriveBy::~CTaskSimpleGangDriveBy()
     if (m_bAnimsReferenced)
     {
         CAnimBlock *pAnimBlock = CAnimManager::GetAnimBlendAssoc(m_nRequiredAnimGroup)->GetAnimBlock();
-        int32 blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
+        int32 blockIndex = (int32)(pAnimBlock - CAnimManager::ms_aAnimBlocks);
         CAnimManager::RemoveAnimBlockRef(blockIndex);
     }
     if (m_pAnim)
@@ -6066,7 +6066,7 @@ bool CTaskSimpleGangDriveBy::ManageAnim(CPed *pPed)
     CAnimBlock *pAnimBlock = CAnimManager::GetAnimBlendAssoc(m_nRequiredAnimGroup)->GetAnimBlock();
     if (pAnimBlock == NULL)
         pAnimBlock = CAnimManager::GetAnimationBlock(CAnimManager::GetAnimBlockName(m_nRequiredAnimGroup));
-    int32 blockIndex = pAnimBlock - CAnimManager::ms_aAnimBlocks;
+    int32 blockIndex = (int32)(pAnimBlock - CAnimManager::ms_aAnimBlocks);
     if (pAnimBlock->m_loaded != true)
     {
         CStreaming::RequestAnimations(blockIndex, STRFLAG_FORCE_LOAD);

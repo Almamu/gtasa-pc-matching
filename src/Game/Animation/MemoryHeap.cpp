@@ -65,7 +65,7 @@ HeapFreeBlockDesc *HeapFreeBlockDesc::FindSmallestFreeBlock(int32 size)
 
 void HeapFreeBlockDesc::InsertOrderedHeapFreeBlock(HeapFreeBlockDesc *pBlock)
 {
-    HeapFreeBlockDesc *pBlock2 = FindSmallestFreeBlock(pBlock->hb.blockSize);
+    HeapFreeBlockDesc *pBlock2 = FindSmallestFreeBlock((int32)pBlock->hb.blockSize);
 
     pBlock2->m_pPrevFreeBlock->InsertHeapFreeBlock(pBlock);
 }
@@ -177,7 +177,7 @@ void CMemoryHeap::FillInBlockData(HeapBlockDesc *pBlock, HeapBlockDesc *pNextBlo
 
         if (m_pCommonSizes && pNewBlock->hb.blockSize <= 1024)
         {
-            int32 index = (pNewBlock->hb.blockSize >> 4) - 1;
+            int32 index = (int32)((pNewBlock->hb.blockSize >> 4) - 1);
             m_pCommonSizes[index].Free(pNewBlock);
         }
         else
@@ -245,7 +245,7 @@ void CMemoryHeap::Free(void *pMem)
 
     if (m_pCommonSizes && pDesc->hb.blockSize <= 1024)
     {
-        int32 index = (pDesc->hb.blockSize >> 4) - 1;
+        int32 index = (int32)((pDesc->hb.blockSize >> 4) - 1);
         m_pCommonSizes[index].Free(pDesc);
     }
     else
@@ -343,7 +343,7 @@ void CMemoryHeap::IntegrityCheck() const
     pBlock = (HeapBlockDesc *)m_pHeap;
     while (pBlock != m_pHeapEnd)
     {
-        size = pBlock->blockSize + sizeof(HeapBlockDesc);
+        size = (int32)(pBlock->blockSize + sizeof(HeapBlockDesc));
         if (pBlock->isAllocated)
         {
             allocatedSize += size;
@@ -421,7 +421,7 @@ void CMemoryHeap::ParseHeap() const
     {
         // Android's is blockSize >> 4. The original counts the header too and takes it back after the if/else: it
         // runs both the `inc` and the `dec`, which cl never adds or keeps apart by itself (#2097's rule)
-        size = (pBlock->blockSize >> 4) + 1;
+        size = (int32)((pBlock->blockSize >> 4) + 1);
         c = pBlock->refId;
         if (c == 0)
             c = '*';
@@ -521,7 +521,7 @@ HeapFreeBlockDesc *CMemoryHeap::WhereShouldMemoryMove(void *pMem)
     if (totalSize == pBlock->blockSize)
         return NULL;
 
-    pNewBlock = m_startFreeBlock.FindSmallestFreeBlock(pBlock->blockSize);
+    pNewBlock = m_startFreeBlock.FindSmallestFreeBlock((int32)pBlock->blockSize);
     if (pNewBlock->hb.blockSize < totalSize - sizeof(HeapBlockDesc) &&
         (m_restrictMemoryMove == false || pNewBlock->hb.blockSize < pBlock->blockSize * 1.25f + sizeof(HeapBlockDesc)))
         return pNewBlock;
@@ -545,8 +545,8 @@ void *CMemoryHeap::MoveMemory(void *pMem, void **ppMemAlign, int32 align)
     if (pNewBlock)
     {
         HeapBlockDesc *pBlock = GetHeapBlockFromMemPtr(pMem);
-        int32 unalignedSize = (uint8 *)pMemAlign - (uint8 *)pMem;
-        int32 alignedSize = (uint8 *)pMem - (uint8 *)pMemAlign + pBlock->blockSize;
+        int32 unalignedSize = (int32)((uint8 *)pMemAlign - (uint8 *)pMem);
+        int32 alignedSize = (int32)((uint8 *)pMem - (uint8 *)pMemAlign + pBlock->blockSize);
         uint8 *pNewMem = (uint8 *)GetMemPtrFromHeapBlock(&pNewBlock->hb);
         int32 offset;
 

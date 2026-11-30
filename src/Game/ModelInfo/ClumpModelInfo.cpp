@@ -194,7 +194,7 @@ RwObject *CClumpModelInfo::CreateInstance()
     {
         RpAnimBlendClumpInit(pClump);
 
-        CAnimBlock *pAnimBlock = CAnimManager::GetAnimationBlock(m_animFileIndex);
+        CAnimBlock *pAnimBlock = CAnimManager::GetAnimationBlock((int32)m_animFileIndex);
 
         CAnimBlendHierarchy *pHier = CAnimManager::GetAnimation(GetHashKey(), pAnimBlock);
 
@@ -282,7 +282,7 @@ RwFrame *CClumpModelInfo::FindFrameFromIdCB(RwFrame *pFrame, void *pData)
 
 RwFrame *CClumpModelInfo::FillFrameArrayCB(RwFrame *pFrame, void *pData)
 {
-    int32 id = CVisibilityPlugins::GetFrameHierarchyId(pFrame);
+    s_native id = CVisibilityPlugins::GetFrameHierarchyId(pFrame);
     if (id > 0)
         ((RwFrame **)pData)[id] = pFrame;
 

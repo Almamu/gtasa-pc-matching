@@ -98,7 +98,7 @@ AnimBlendFrameData *RpAnimBlendClumpFindBone(RpClump *pClump, uint32 boneTag)
 
 static void FillFrameArrayCBnonskin(AnimBlendFrameData *pFrameData, void *pData)
 {
-    int32 id = CVisibilityPlugins::GetFrameHierarchyId(pFrameData->pFrame);
+    s_native id = CVisibilityPlugins::GetFrameHierarchyId(pFrameData->pFrame);
     ((AnimBlendFrameData **)pData)[id] = pFrameData;
 }
 
