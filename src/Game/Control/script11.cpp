@@ -83,7 +83,7 @@ void CRunningScript::PlayAnimScriptCommand(Int32 CurrCommand)
     CollectParameters(1);
     const int iPedID = ScriptParams[0];
     ReadTextLabelFromScript(AnimName, 24);
-    ReadTextLabelFromScript(AnimGroupName, 16);
+    ReadTextLabelFromScript(AnimGroupName, SCRIPT_TEXT_LABEL16_LENGTH);
 
     switch (CurrCommand)
     {
@@ -227,7 +227,7 @@ void CScriptResourceManager::Initialise()
 {
     int32 loop;
 
-    for (loop = 0; loop < 75; loop++)
+    for (loop = 0; loop < NUM_SCRIPT_RESOURCES; loop++)
     {
         ScriptResources[loop].ResourceIndex = -1;
         ScriptResources[loop].ResourceType = SCRIPT_RESOURCE_NONE;
@@ -239,7 +239,7 @@ void CScriptResourceManager::AddToResourceManager(Int32 Index, UInt32 Type, CRun
 {
     int32 loop = 0, free_index = -1;
 
-    while (loop < 75)
+    while (loop < NUM_SCRIPT_RESOURCES)
     {
         if (ScriptResources[loop].ResourceIndex == Index && ScriptResources[loop].ResourceType == Type &&
             ScriptResources[loop].pUsedBy == pScriptUsingThisResource)
@@ -274,7 +274,7 @@ Bool8 CScriptResourceManager::RemoveFromResourceManager(Int32 Index, UInt32 Type
     UInt32 number_of_other_scripts_using_this_resource = 0;
 
     loop = 0;
-    while (loop < 75)
+    while (loop < NUM_SCRIPT_RESOURCES)
     {
         if (ScriptResources[loop].ResourceIndex == Index && ScriptResources[loop].ResourceType == Type)
         {
@@ -308,7 +308,7 @@ Bool8 CScriptResourceManager::HasResourceBeenRequested(Int32 Index, UInt32 Type)
 {
     UInt32 loop;
 
-    for (loop = 0; loop < 75; loop++)
+    for (loop = 0; loop < NUM_SCRIPT_RESOURCES; loop++)
     {
         if (ScriptResources[loop].ResourceIndex == Index && ScriptResources[loop].ResourceType == Type)
         {
@@ -323,7 +323,7 @@ void CStreamedScripts::Initialise()
 {
     int32 i;
 
-    for (i = 0; i < 82; i++)
+    for (i = 0; i < NUM_STREAMED_SCRIPTS; i++)
     {
         ScriptStructures[i].pStreamedScriptMemory = NULL;
         ScriptStructures[i].NumberOfUsers = 0;
@@ -340,7 +340,7 @@ void CStreamedScripts::ReInitialise()
 {
     int32 i;
 
-    for (i = 0; i < 82; i++)
+    for (i = 0; i < NUM_STREAMED_SCRIPTS; i++)
     {
         ScriptStructures[i].NumberOfUsers = 0;
     }
@@ -425,10 +425,10 @@ void CStreamedScripts::ReadStreamedScriptData()
 
     for (loop = 0; loop < NumberOfStreamedScripts; loop++)
     {
-        char name[20];
+        char name[STREAMED_SCRIPT_NAME_LENGTH];
         int32 index;
 
-        for (loop2 = 0; loop2 < 20; loop2++)
+        for (loop2 = 0; loop2 < STREAMED_SCRIPT_NAME_LENGTH; loop2++)
         {
             name[loop2] = CTheScripts::ReadInt8FromScript(pCurrentProgramCounter);
         }
@@ -444,7 +444,7 @@ Int16 CStreamedScripts::GetProperIndexFromIndexUsedByScript(Int16 IndexFromScrip
 {
     Int16 streamed_index;
 
-    for (streamed_index = 0; streamed_index < 82; streamed_index++)
+    for (streamed_index = 0; streamed_index < NUM_STREAMED_SCRIPTS; streamed_index++)
     {
         if (ScriptStructures[streamed_index].IndexUsedByScriptFile == IndexFromScriptFile)
         {
@@ -512,7 +512,7 @@ Int32 CStreamedScripts::GetStreamedScriptWithThisStartAddress(UInt8 *pStartAddre
     Bool8 bFound = FALSE;
     UInt16 streamed_script_loop = 0;
 
-    while (!bFound && streamed_script_loop < 82)
+    while (!bFound && streamed_script_loop < NUM_STREAMED_SCRIPTS)
     {
         if (ScriptStructures[streamed_script_loop].pStreamedScriptMemory == pStartAddress)
         {
@@ -537,7 +537,7 @@ void CTheScripts::InitialiseAllConnectLodObjects()
 {
     UInt16 loop;
 
-    for (loop = 0; loop < 10; loop++)
+    for (loop = 0; loop < NUM_CONNECT_LODS_OBJECTS; loop++)
     {
         InitialiseConnectLodObjects(loop);
     }
@@ -556,7 +556,7 @@ void CTheScripts::AddToListOfConnectedLodObjects(CObject *pObject1, CObject *pOb
     Int32 Obj1Id = CPools::GetObjectPool().GetIndex(pObject1);
     Int32 Obj2Id = CPools::GetObjectPool().GetIndex(pObject2);
 
-    while (loop < 10)
+    while (loop < NUM_CONNECT_LODS_OBJECTS)
     {
         if (ScriptConnectLodsObjects[loop].Object1ID == Obj1Id && ScriptConnectLodsObjects[loop].Object2ID == Obj2Id)
         {
@@ -700,17 +700,17 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         return 0;
     case COMMAND_SET_CHAR_VELOCITY:
         CollectParameters(4);
-        CPools::GetPedPool().GetAt(ScriptParams[0])->SetMoveSpeed(*(float *)&ScriptParams[1] / 50.0f,
-                                                                  *(float *)&ScriptParams[2] / 50.0f,
-                                                                  *(float *)&ScriptParams[3] / 50.0f);
+        CPools::GetPedPool().GetAt(ScriptParams[0])->SetMoveSpeed(*(float *)&ScriptParams[1] / SCRIPT_SPEED_SCALE,
+                                                                  *(float *)&ScriptParams[2] / SCRIPT_SPEED_SCALE,
+                                                                  *(float *)&ScriptParams[3] / SCRIPT_SPEED_SCALE);
         return 0;
     case COMMAND_GET_CHAR_VELOCITY:
     {
         CollectParameters(1);
         const CVector &TempVel = CPools::GetPedPool().GetAt(ScriptParams[0])->GetMoveSpeed();
-        *(float *)&ScriptParams[0] = TempVel.x * 50.0f;
-        *(float *)&ScriptParams[1] = TempVel.y * 50.0f;
-        *(float *)&ScriptParams[2] = TempVel.z * 50.0f;
+        *(float *)&ScriptParams[0] = TempVel.x * SCRIPT_SPEED_SCALE;
+        *(float *)&ScriptParams[1] = TempVel.y * SCRIPT_SPEED_SCALE;
+        *(float *)&ScriptParams[2] = TempVel.z * SCRIPT_SPEED_SCALE;
         StoreParameters(3);
     }
         return 0;
@@ -1015,7 +1015,7 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
     case COMMAND_GET_CLOSEST_STEALABLE_OBJECT:
     {
         Int16 NumOfEntities;
-        CEntity *pEntityArray[16];
+        CEntity *pEntityArray[SCRIPT_MAX_ENTITIES_FOUND];
         CEntity *pClosestObj;
         float ClosestDist;
         CVector ObjPos, DiffVector;
@@ -1029,8 +1029,8 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         Radius = *(float *)&ScriptParams[3];
         pClosestObj = NULL;
         ClosestDist = (Radius * 2.0f);
-        CWorld::FindObjectsInRange(CVector(NewX, NewY, NewZ), Radius, true, &NumOfEntities, 16, pEntityArray, false,
-                                   false, false, true, false);
+        CWorld::FindObjectsInRange(CVector(NewX, NewY, NewZ), Radius, true, &NumOfEntities, SCRIPT_MAX_ENTITIES_FOUND,
+                                   pEntityArray, false, false, false, true, false);
         for (loop = 0; loop < NumOfEntities; loop++)
         {
             pObj = (CObject *)pEntityArray[loop];
@@ -1141,7 +1141,7 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         CVehicleRecording::RemoveRecordingFile(ScriptParams[0]);
         return 0;
     case COMMAND_SET_ZONE_POPULATION_RACE:
-        ReadTextLabelFromScript(ZoneLabel, 8);
+        ReadTextLabelFromScript(ZoneLabel, SCRIPT_TEXT_LABEL_LENGTH);
         CollectParameters(1);
         ZoneIndex = CTheZones::FindZoneByLabelAndReturnIndex(ZoneLabel, ZONE_INFORMATION);
         if (0 > ZoneIndex)
@@ -1204,8 +1204,8 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
     case COMMAND_GIVE_PLAYER_CLOTHES_OUTSIDE_SHOP:
         CollectParameters(1);
         pPlayer = &CWorld::Players[ScriptParams[0]];
-        ReadTextLabelFromScript(ClothesTextureName, 16);
-        ReadTextLabelFromScript(ClothesModelName, 16);
+        ReadTextLabelFromScript(ClothesTextureName, SCRIPT_TEXT_LABEL16_LENGTH);
+        ReadTextLabelFromScript(ClothesModelName, SCRIPT_TEXT_LABEL16_LENGTH);
         CollectParameters(1);
         pPlayer->PlayerPedData.m_pClothes->SetTextureAndModel(ClothesTextureName, ClothesModelName, ScriptParams[0]);
         CShopping::SetPlayerHasBought(CKeyGen::GetUppercaseKey(ClothesTextureName));
@@ -1284,7 +1284,7 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
     case COMMAND_REGISTER_ATTRACTOR_SCRIPT_BRAIN_FOR_CODE_USE:
         CollectParameters(1);
         ScriptParams[0] = CTheScripts::StreamedScripts.GetProperIndexFromIndexUsedByScript(ScriptParams[0]);
-        ReadTextLabelFromScript(ScriptBrainName, 8);
+        ReadTextLabelFromScript(ScriptBrainName, SCRIPT_TEXT_LABEL_LENGTH);
         CTheScripts::ScriptsForBrains.AddNewStreamedScriptBrainForCodeUse(ScriptParams[0], ScriptBrainName,
                                                                           CScriptsForBrains::CODE_ATTRACTOR_PED);
         return 0;
@@ -1361,7 +1361,7 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
     case COMMAND_SET_USES_COLLISION_OF_CLOSEST_OBJECT_OF_TYPE:
     {
         Int16 NumOfEntities;
-        CEntity *pEntityArray[16];
+        CEntity *pEntityArray[SCRIPT_MAX_ENTITIES_FOUND];
         CEntity *pClosestObj;
         float ClosestDist;
         CVector ObjPos, DiffVector;
@@ -1373,7 +1373,7 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
         {
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         }
@@ -1386,8 +1386,8 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
             ModelIndex = -ModelIndex;
             ModelIndex = CTheScripts::UsedObjectArray[ModelIndex].Index;
         }
-        CWorld::FindObjectsOfTypeInRange(ModelIndex, CVector(NewX, NewY, NewZ), Radius, true, &NumOfEntities, 16,
-                                         pEntityArray, true, false, false, true, true);
+        CWorld::FindObjectsOfTypeInRange(ModelIndex, CVector(NewX, NewY, NewZ), Radius, true, &NumOfEntities,
+                                         SCRIPT_MAX_ENTITIES_FOUND, pEntityArray, true, false, false, true, true);
         for (loop = 0; loop < NumOfEntities; loop++)
         {
             ObjPos = pEntityArray[loop]->GetPosition();
@@ -1510,7 +1510,7 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
     case COMMAND_REGISTER_SCRIPT_BRAIN_FOR_CODE_USE:
         CollectParameters(1);
         ScriptParams[0] = CTheScripts::StreamedScripts.GetProperIndexFromIndexUsedByScript(ScriptParams[0]);
-        ReadTextLabelFromScript(ScriptBrainName, 8);
+        ReadTextLabelFromScript(ScriptBrainName, SCRIPT_TEXT_LABEL_LENGTH);
         CTheScripts::ScriptsForBrains.AddNewStreamedScriptBrainForCodeUse(ScriptParams[0], ScriptBrainName,
                                                                           CScriptsForBrains::CODE_PED);
         return 0;
@@ -1560,9 +1560,9 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         XComponent = *(float *)&ScriptParams[1];
         YComponent = *(float *)&ScriptParams[2];
         ZComponent = *(float *)&ScriptParams[3];
-        XComponent /= 50.0f;
-        YComponent /= 50.0f;
-        ZComponent /= 50.0f;
+        XComponent /= SCRIPT_SPEED_SCALE;
+        YComponent /= SCRIPT_SPEED_SCALE;
+        ZComponent /= SCRIPT_SPEED_SCALE;
         VelocityVector = CVector(XComponent, YComponent, ZComponent);
         VelocityVector = Multiply3x3(pVehicle->GetMatrix(), VelocityVector);
         TempVec.x += VelocityVector.x;
@@ -1591,7 +1591,8 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
             pVehicle->SetIsStatic(false);
             pVehicle->AddToMovingList();
         }
-        pVehicle->SetTurnSpeed(VelocityVector.x / 50.0f, VelocityVector.y / 50.0f, VelocityVector.z / 50.0f);
+        pVehicle->SetTurnSpeed(VelocityVector.x / SCRIPT_SPEED_SCALE, VelocityVector.y / SCRIPT_SPEED_SCALE,
+                               VelocityVector.z / SCRIPT_SPEED_SCALE);
         return 0;
     case COMMAND_GET_CAR_ROTATION_VELOCITY:
         return 0;
@@ -1805,7 +1806,7 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
         {
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         }
@@ -1958,7 +1959,7 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         CWaterLevel::ScriptWaterFogToggle(false);
         return 0;
     case COMMAND_SWITCH_ENTRY_EXIT:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         CollectParameters(1);
         if (ScriptParams[0])
         {
@@ -1971,7 +1972,7 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         return 0;
     case COMMAND_DISPLAY_TEXT_WITH_FLOAT:
         CollectParameters(2);
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);
         {
             // Android's locals, without its aspect correction
@@ -2084,7 +2085,7 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
             speed = 0.1f;
         }
         ReadTextLabelFromScript(AnimName, 24);
-        ReadTextLabelFromScript(AnimGroupName, 16);
+        ReadTextLabelFromScript(AnimGroupName, SCRIPT_TEXT_LABEL16_LENGTH);
         CollectParameters(6);
         const float fBlendDelta = *(float *)&ScriptParams[0];
         const int iTime = ScriptParams[5];
@@ -2155,7 +2156,7 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         StoreParameters(3);
         return 0;
     case COMMAND_SAVE_TEXT_LABEL_TO_DEBUG_FILE:
-        ReadTextLabelFromScript(LongTextLabel, 16);
+        ReadTextLabelFromScript(LongTextLabel, SCRIPT_TEXT_LABEL16_LENGTH);
         return 0;
     case COMMAND_GET_CHAR_BREATH:
         return 0;
@@ -2275,7 +2276,7 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[1];
         NewY = *(float *)&ScriptParams[2];
         NewZ = *(float *)&ScriptParams[3];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
         {
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         }
@@ -2474,7 +2475,7 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         CollectParameters(1);
         const int iPedID = ScriptParams[0];
         ReadTextLabelFromScript(AnimName, 24);
-        ReadTextLabelFromScript(AnimGroupName, 16);
+        ReadTextLabelFromScript(AnimGroupName, SCRIPT_TEXT_LABEL16_LENGTH);
         CollectParameters(2);
         const float fBlendDelta = *(float *)&ScriptParams[0];
         Int32 flags = ABA_FLAG_ISPARTIAL;

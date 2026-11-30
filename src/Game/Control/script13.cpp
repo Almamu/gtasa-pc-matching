@@ -113,7 +113,7 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
     {
         Char TestMessage[400];
 
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         Char *pString = TheText.Get(TextLabel);
 
         // ME (#3296): libGTASA's pWidgetHelpText is mobile's help-widget queue test here (Android's text); PC compares
@@ -151,9 +151,9 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
             const int iMoveState = ScriptParams[4];
             int iTime = ScriptParams[5];
             const float fRadius = *(float *)&ScriptParams[6];
-            if (iTime == -1)
+            if (iTime == SCRIPT_TIME_DEFAULT)
                 iTime = CTaskComplexFollowNodeRoute::ms_iDefaultTime;
-            else if (iTime == -2)
+            else if (iTime == SCRIPT_TIME_FOREVER)
                 iTime = -1;
 
             CTask *pTask = new CTaskComplexFollowNodeRoute(
@@ -257,7 +257,7 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
     case COMMAND_SET_UP_CONVERSATION_END_NODE_WITH_SCRIPTED_SPEECH:
     {
         char ThisNode[8];
-        ReadTextLabelFromScript(ThisNode, 8);
+        ReadTextLabelFromScript(ThisNode, SCRIPT_TEXT_LABEL_LENGTH);
 
         CollectParameters(1);
         CConversations::SetUpConversationNode(ThisNode, NULL, NULL, -ScriptParams[0], 0, 0);
@@ -688,7 +688,7 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
             float NewY = *(float *)&ScriptParams[1];
             float NewZ = *(float *)&ScriptParams[2];
 
-            if (NewZ > -100.0f)
+            if (NewZ > SCRIPT_FIND_GROUND_Z)
             {
                 NewZ += 0.015f;
             }
@@ -913,7 +913,7 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
     case COMMAND_GET_STRING_WIDTH:
     {
         char TextLabel[10];
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
 
         Char *pString = TheText.Get(TextLabel);
 
@@ -989,7 +989,7 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
     case COMMAND_GET_STRING_WIDTH_WITH_NUMBER:
     {
         char TextLabel[10];
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
 
         Char *pString = TheText.Get(TextLabel);
 
@@ -1122,9 +1122,9 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
     {
         char ThisNode[8], YesNode[8], NoNode[8];
 
-        ReadTextLabelFromScript(ThisNode, 8);
-        ReadTextLabelFromScript(YesNode, 8);
-        ReadTextLabelFromScript(NoNode, 8);
+        ReadTextLabelFromScript(ThisNode, SCRIPT_TEXT_LABEL_LENGTH);
+        ReadTextLabelFromScript(YesNode, SCRIPT_TEXT_LABEL_LENGTH);
+        ReadTextLabelFromScript(NoNode, SCRIPT_TEXT_LABEL_LENGTH);
 
         CollectParameters(3);
 
@@ -1135,7 +1135,7 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
     case COMMAND_SET_AREA_NAME:
     {
         char ZoneLabel[8];
-        ReadTextLabelFromScript(ZoneLabel, 8);
+        ReadTextLabelFromScript(ZoneLabel, SCRIPT_TEXT_LABEL_LENGTH);
 
         Char *pZoneName = TheText.Get(ZoneLabel);
 

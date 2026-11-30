@@ -106,6 +106,18 @@ struct RwStream;
 #define SCRIPT_NODE_SEARCH_ANY_DISTANCE 999999.9f  // real name unknown: a closest-node search at any distance
 #define SCRIPT_STAND_STILL_FOREVER 999999  // real name unknown: a CTaskSimpleStandStill's time that never runs out
 #define SCRIPT_MAX_ENTITIES_FOUND 16  // real name unknown: the most entities a command's CWorld::Find* search takes
+// a task command's time argument: -1 for the task's own default time, -2 for one that never runs out
+#define SCRIPT_TIME_DEFAULT (-1)  // real name unknown
+#define SCRIPT_TIME_FOREVER (-2)  // real name unknown
+#define SCRIPT_LOOK_AT_TIME 20000  // real name unknown: a look-at's default time, in milliseconds
+#define SCRIPT_LOOK_AT_FOREVER 0x7fffffff  // real name unknown: PC's look-at time for SCRIPT_TIME_FOREVER
+#define SCRIPT_SEEK_TIME 50000  // real name unknown: a seek task's default most time, in milliseconds
+
+// script_searchlight_struct::SearchLightState's top bit: set with each new state, the searchlight moves while it is.
+// Real name unknown: Android has the literal
+#define SEARCHLIGHT_STATE_ACTIVE 0x80  // real name unknown
+// the cards in one of CardStack's decks (COMMAND_SHUFFLE_CARD_DECKS, values 1 to 52). Real name unknown
+#define NUM_CARDS_IN_DECK 52  // real name unknown
 
 enum eSaveTypes
 {

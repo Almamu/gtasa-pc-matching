@@ -72,7 +72,7 @@ int32 CTheScripts::AddScriptEffectSystem(FxSystem_c *pNewFXSystem)
     UInt32 Index = 0;
 
     // the slot search has no found test: a full array writes past its end
-    while ((ScriptEffectSystemArray[Index].bUsed) && (Index < 32))
+    while ((ScriptEffectSystemArray[Index].bUsed) && (Index < NUM_SCRIPT_EFFECT_SYSTEMS))
     {
         Index++;
     }
@@ -105,7 +105,7 @@ int32 CTheScripts::AddScriptSearchLight(float NewSourceX, float NewSourceY, floa
     UInt32 Index = 0;
 
     // as in AddScriptEffectSystem, no found test: a full array writes past its end
-    while ((ScriptSearchLightArray[Index].bUsed) && (Index < 8))
+    while ((ScriptSearchLightArray[Index].bUsed) && (Index < NUM_SCRIPT_SEARCHLIGHTS))
     {
         Index++;
     }
@@ -113,7 +113,7 @@ int32 CTheScripts::AddScriptSearchLight(float NewSourceX, float NewSourceY, floa
     ScriptSearchLightArray[Index].bUsed = TRUE;
     ScriptSearchLightArray[Index].bClipIfColliding = FALSE;
     ScriptSearchLightArray[Index].bRenderGroundLight = TRUE;
-    ScriptSearchLightArray[Index].SearchLightState = 0x80 | SEARCHLIGHT_STATIONARY;
+    ScriptSearchLightArray[Index].SearchLightState = SEARCHLIGHT_STATE_ACTIVE | SEARCHLIGHT_STATIONARY;
     ScriptSearchLightArray[Index].SearchLightSource.Set(NewSourceX, NewSourceY, NewSourceZ);
     ScriptSearchLightArray[Index].SearchLightPointAt.Set(NewPointAtX, NewPointAtY, NewPointAtZ);
     ScriptSearchLightArray[Index].Radius = NewRadius;
@@ -243,13 +243,14 @@ Bool8 CTheScripts::IsEntityWithinAnySearchLight(CEntity *pEntityToCheck, Int32 *
     EntityPos = pEntityToCheck->GetPosition();
 
     ArrayIndex = 0;
-    while (ArrayIndex < 8)
+    while (ArrayIndex < NUM_SCRIPT_SEARCHLIGHTS)
     {
         if (ScriptSearchLightArray[ArrayIndex].bUsed)
         {
             if (IsPointWithinSearchLight(EntityPos, ArrayIndex))
             {
-                *pSearchLightIndex = ArrayIndex | (ScriptSearchLightArray[ArrayIndex].ReferenceIndex << 16);
+                *pSearchLightIndex =
+                    ArrayIndex | (ScriptSearchLightArray[ArrayIndex].ReferenceIndex << SCRIPT_THING_REFERENCE_SHIFT);
                 return TRUE;
             }
         }
@@ -287,11 +288,11 @@ void CTheScripts::MoveSearchLightBetweenTwoPoints(int32 ScriptSearchLightIndex, 
 
         if (DistanceToPoint1Sqr <= DistanceToPoint2Sqr)
         {
-            pSearchLight->SearchLightState = 0x80 | SEARCHLIGHT_MOVING_TOWARDS_POINT1;
+            pSearchLight->SearchLightState = SEARCHLIGHT_STATE_ACTIVE | SEARCHLIGHT_MOVING_TOWARDS_POINT1;
         }
         else
         {
-            pSearchLight->SearchLightState = 0x80 | SEARCHLIGHT_MOVING_TOWARDS_POINT2;
+            pSearchLight->SearchLightState = SEARCHLIGHT_STATE_ACTIVE | SEARCHLIGHT_MOVING_TOWARDS_POINT2;
         }
 
         pSearchLight->MoveSpeed = Speed;
@@ -313,7 +314,7 @@ void CTheScripts::MoveSearchLightToEntity(int32 ScriptSearchLightIndex, CEntity 
     {
         pSearchLight = &ScriptSearchLightArray[ActualIndex];
 
-        pSearchLight->SearchLightState = 0x80 | SEARCHLIGHT_MOVING_TOWARDS_TARGET_ENTITY;
+        pSearchLight->SearchLightState = SEARCHLIGHT_STATE_ACTIVE | SEARCHLIGHT_MOVING_TOWARDS_TARGET_ENTITY;
         pSearchLight->SearchLightPoint1.Set(0.0f, 0.0f, 0.0f);
         pSearchLight->SearchLightPoint2.Set(0.0f, 0.0f, 0.0f);
         pSearchLight->MoveSpeed = Speed;
@@ -337,7 +338,7 @@ void CTheScripts::MoveSearchLightToPointAndStop(int32 ScriptSearchLightIndex, fl
 
         pSearchLight->SearchLightPoint1.Set(X1, Y1, Z1);
         pSearchLight->SearchLightPoint2.Set(0.0f, 0.0f, 0.0f);
-        pSearchLight->SearchLightState = 0x80 | SEARCHLIGHT_MOVING_TOWARDS_POINT1_TO_STOP;
+        pSearchLight->SearchLightState = SEARCHLIGHT_STATE_ACTIVE | SEARCHLIGHT_MOVING_TOWARDS_POINT1_TO_STOP;
         pSearchLight->MoveSpeed = Speed;
 
         CLEAR_REFERENCE(pSearchLight->pSearchLightTargetEntity);
@@ -393,14 +394,14 @@ void CTheScripts::ProcessAllSearchLights()
     CVector vecDiff, vecTranslation;
     float DistanceToPoint;
 
-    for (loop = 0; loop < 8; loop++)
+    for (loop = 0; loop < NUM_SCRIPT_SEARCHLIGHTS; loop++)
     {
         pSearchLight = &ScriptSearchLightArray[loop];
         if (pSearchLight->bUsed)
         {
-            if (pSearchLight->SearchLightState & 0x80)
+            if (pSearchLight->SearchLightState & SEARCHLIGHT_STATE_ACTIVE)
             {
-                switch (pSearchLight->SearchLightState & ~0x80)
+                switch (pSearchLight->SearchLightState & ~SEARCHLIGHT_STATE_ACTIVE)
                 {
                 case SEARCHLIGHT_STATIONARY:
                     break;
@@ -410,7 +411,7 @@ void CTheScripts::ProcessAllSearchLights()
                     if (DistanceToPoint <= pSearchLight->MoveSpeed)
                     {
                         pSearchLight->SearchLightPointAt = pSearchLight->SearchLightPoint1;
-                        pSearchLight->SearchLightState = 0x80 | SEARCHLIGHT_MOVING_TOWARDS_POINT2;
+                        pSearchLight->SearchLightState = SEARCHLIGHT_STATE_ACTIVE | SEARCHLIGHT_MOVING_TOWARDS_POINT2;
                     }
                     else
                     {
@@ -425,7 +426,7 @@ void CTheScripts::ProcessAllSearchLights()
                     if (DistanceToPoint <= pSearchLight->MoveSpeed)
                     {
                         pSearchLight->SearchLightPointAt = pSearchLight->SearchLightPoint2;
-                        pSearchLight->SearchLightState = 0x80 | SEARCHLIGHT_MOVING_TOWARDS_POINT1;
+                        pSearchLight->SearchLightState = SEARCHLIGHT_STATE_ACTIVE | SEARCHLIGHT_MOVING_TOWARDS_POINT1;
                     }
                     else
                     {
@@ -454,7 +455,7 @@ void CTheScripts::ProcessAllSearchLights()
                     if (DistanceToPoint <= pSearchLight->MoveSpeed)
                     {
                         pSearchLight->SearchLightPointAt = pSearchLight->SearchLightPoint1;
-                        pSearchLight->SearchLightState = 0x80 | SEARCHLIGHT_STATIONARY;
+                        pSearchLight->SearchLightState = SEARCHLIGHT_STATE_ACTIVE | SEARCHLIGHT_STATIONARY;
                         pSearchLight->SearchLightPoint1.Set(0.0f, 0.0f, 0.0f);
                         pSearchLight->MoveSpeed = 0.0f;
                     }
@@ -507,7 +508,7 @@ void CTheScripts::RenderAllSearchLights()
     CEntity *pLightSource;
     CVector vecSearchLightSource;
 
-    for (loop = 0; loop < 8; loop++)
+    for (loop = 0; loop < NUM_SCRIPT_SEARCHLIGHTS; loop++)
     {
         if (ScriptSearchLightArray[loop].bUsed)
         {
@@ -552,7 +553,7 @@ int32 CTheScripts::AddScriptCheckpoint(float NewX, float NewY, float NewZ, float
     UInt8 red, green, blue, alpha;
 
     // as in AddScriptEffectSystem, no found test: a full array writes past its end
-    while ((ScriptCheckpointArray[Index].bUsed) && (Index < 20))
+    while ((ScriptCheckpointArray[Index].bUsed) && (Index < NUM_SCRIPT_CHECKPOINTS))
     {
         Index++;
     }
@@ -802,7 +803,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
 
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
         {
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         }
@@ -938,13 +939,13 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         int iLookTime = ScriptParams[2];
 
         // -1: the default 20 seconds, -2: for good
-        if (iLookTime == -1)
+        if (iLookTime == SCRIPT_TIME_DEFAULT)
         {
-            iLookTime = 20000;
+            iLookTime = SCRIPT_LOOK_AT_TIME;
         }
-        else if (iLookTime == -2)
+        else if (iLookTime == SCRIPT_TIME_FOREVER)
         {
-            iLookTime = 0x7fffffff;  // the PC looks for good, where Android stops at 999999 ms
+            iLookTime = SCRIPT_LOOK_AT_FOREVER;  // the PC looks for good, where Android stops at 999999 ms
         }
 
         pObj = CPools::GetObjectPool().GetAt(iObjectID);
@@ -1142,7 +1143,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         NewY = *(float *)&ScriptParams[2];
         NewZ = *(float *)&ScriptParams[3];
 
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
         {
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         }
@@ -1200,7 +1201,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         NewY = *(float *)&ScriptParams[2];
         NewZ = *(float *)&ScriptParams[3];
 
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
         {
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         }
@@ -1261,7 +1262,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         NewY = *(float *)&ScriptParams[2];
         NewZ = *(float *)&ScriptParams[3];
 
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
         {
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         }
@@ -1319,7 +1320,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         NewY = *(float *)&ScriptParams[2];
         NewZ = *(float *)&ScriptParams[3];
 
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
         {
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         }
@@ -1380,7 +1381,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         NewY = *(float *)&ScriptParams[2];
         NewZ = *(float *)&ScriptParams[3];
 
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
         {
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         }
@@ -1438,7 +1439,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         NewY = *(float *)&ScriptParams[2];
         NewZ = *(float *)&ScriptParams[3];
 
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
         {
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         }
@@ -1966,7 +1967,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
 
         NewCoors = pVehicle->m_vecMoveSpeed;
-        NewCoors *= 50.0f;
+        NewCoors *= SCRIPT_SPEED_SCALE;
 
         ScriptParams[0] = *(Int32 *)&NewCoors.x;
         ScriptParams[1] = *(Int32 *)&NewCoors.y;
@@ -2102,7 +2103,7 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
 
         if (iMaxSeekTime < 0)
         {
-            pTask = new TTaskComplexSeekEntityRadiusAngleOffset(pOtherPed, 50000, 1000,
+            pTask = new TTaskComplexSeekEntityRadiusAngleOffset(pOtherPed, SCRIPT_SEEK_TIME, 1000,
                                                                 TTaskComplexSeekEntityRadiusAngleOffset::ms_fTargetRadius,
                                                                 TTaskComplexSeekEntityRadiusAngleOffset::ms_fSlowDownDistance,
                                                                 TTaskComplexSeekEntityRadiusAngleOffset::ms_fFollowNodeThresholdHeightChange,
@@ -2136,9 +2137,9 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
         NewZ = *(float *)&ScriptParams[3];
         int iLookTime = ScriptParams[4];
 
-        if (iLookTime == -1)
-            iLookTime = 20000;
-        else if (iLookTime == -2)
+        if (iLookTime == SCRIPT_TIME_DEFAULT)
+            iLookTime = SCRIPT_LOOK_AT_TIME;
+        else if (iLookTime == SCRIPT_TIME_FOREVER)
             iLookTime = 999999;
 
         if (iPedID != -1)
@@ -2209,7 +2210,7 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
             CharSpeed = pPed->m_vecMoveSpeed.Magnitude();
         }
 
-        CharSpeed *= 50.0f;
+        CharSpeed *= SCRIPT_SPEED_SCALE;
 
         *(float *)&ScriptParams[0] = CharSpeed;
         StoreParameters(1);
@@ -2277,7 +2278,7 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
         const int iPedID = ScriptParams[0];
         const int iSitTime = ScriptParams[1];
 
-        if (iSitTime == -1)
+        if (iSitTime == SCRIPT_TIME_DEFAULT)
         {
             pTask = new CTaskComplexSitDownThenIdleThenStandUp(CTaskComplexSitDownThenIdleThenStandUp::ms_iDuration,
                                                                false, false);
@@ -2645,12 +2646,12 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
         return 0;
     case COMMAND_SET_VAR_TEXT_LABEL16:
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        ReadTextLabelFromScript(TextString16, 16);
+        ReadTextLabelFromScript(TextString16, SCRIPT_TEXT_LABEL16_LENGTH);
         strncpy((char *)pGlobalVar, TextString16, 16);
         return 0;
     case COMMAND_SET_LVAR_TEXT_LABEL16:
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
-        ReadTextLabelFromScript(TextString16, 16);
+        ReadTextLabelFromScript(TextString16, SCRIPT_TEXT_LABEL16_LENGTH);
         strncpy((char *)pLocalVar, TextString16, 16);
         return 0;
     case COMMAND_CREATE_CHECKPOINT:
@@ -3132,14 +3133,14 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
 
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
         {
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         }
 
         // the script counts the nodes from 1
-        ResultNode = ThePaths.FindNthNodeClosestToCoors(CVector(NewX, NewY, NewZ), 0, 999999.9f, false, true,
-                                                        ScriptParams[3] - 1, false, false, NULL);
+        ResultNode = ThePaths.FindNthNodeClosestToCoors(CVector(NewX, NewY, NewZ), 0, SCRIPT_NODE_SEARCH_ANY_DISTANCE,
+                                                        false, true, ScriptParams[3] - 1, false, false, NULL);
         {
             bool bSuccess;
             CVector Temp = ThePaths.FindNodeCoorsForScript(ResultNode, &bSuccess);
@@ -3298,7 +3299,7 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
         NewY = *(float *)&ScriptParams[2];
         NewZ = *(float *)&ScriptParams[3];
 
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
 
         NewZ += pVehicle->GetDistanceFromCentreOfMassToBaseOfModel();
