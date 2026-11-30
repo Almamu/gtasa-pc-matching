@@ -78,7 +78,39 @@ bool PortWindowPollEvent(PortEvent *event);
 void PortWindowWarpMouse(int x, int y);
 void PortWindowShowCursor(bool show);
 void PortWindowGetMouseState(PortMouseState *state);
+// DirectInput's exclusive mouse (DISCL_EXCLUSIVE, which PC asks for in play in a full-screen mode): relative mode, the
+// cursor hidden and kept in the window; else the free cursor of the menus
+void PortWindowSetRelativeMouse(bool relative);
 bool PortWindowIsShiftDown(bool right);
+
+// ---- pads (the window layer's: SDL2's game controllers and joysticks, or none headless) ----
+//
+// Each is shaped as a DirectInput 8 game controller (platform/dinput_port.cpp gives them to osw.cpp's pad code): the
+// axes in DIJOYSTATE2's order, the buttons numbered as DirectInput numbers them, one POV hat.
+enum { PORT_PAD_AXIS_X, PORT_PAD_AXIS_Y, PORT_PAD_AXIS_Z, PORT_PAD_AXIS_RX, PORT_PAD_AXIS_RY, PORT_PAD_AXIS_RZ,
+       PORT_PAD_AXIS_SLIDER0, PORT_PAD_AXIS_SLIDER1, PORT_PAD_AXES };
+enum { PORT_PAD_BUTTONS = 32 };
+
+struct PortPadInfo
+{
+    char name[128];
+    unsigned short vendor, product;
+    unsigned axes;  // a bit for each PORT_PAD_AXIS_ it has
+    int buttons, povs;
+};
+
+struct PortPadState
+{
+    int axes[PORT_PAD_AXES];                  // -32768 to 32767
+    unsigned char buttons[PORT_PAD_BUTTONS];  // 0x80 held
+    unsigned pov;                             // hundredths of a degree clockwise from up, or 0xffffffff centred
+};
+
+// the pads attached now, which the next calls number from 0 (DirectInput's EnumDevices)
+int PortPadEnumerate();
+bool PortPadGetInfo(int pad, PortPadInfo *info);
+// false once it has been unplugged
+bool PortPadGetState(int pad, PortPadState *state);
 // what the camera's raster shows when the frame ends (RwCameraShowRaster): the GL context's swap
 void PortWindowSwap(bool vsync);
 // The renderer's GL ES 2.0 context on the window (24-bit depth, 8-bit stencil): false for the headless layer

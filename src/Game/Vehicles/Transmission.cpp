@@ -93,8 +93,8 @@ void cTransmission::DisplayGearRatios()
 // With a single `fScale += 1.0f` after the flag arms (weight 6) fMult was tried first and fScale spilled instead.
 // fMult holds the gear fraction in the third arm, as the DWARF has it (#2521).
 // The product keeps the original's order of factors only as one statement per factor (or fully parenthesised): cl
-// reorders a plain chain. Android clamps fVal with a CLAMP of its own; Maths.h's MAX of a MIN, the comparisons
-// constant first, gives the original's clamp.
+// reorders a plain chain. Android clamps fVal with a CLAMP of its own; Maths.h's CLAMP, a MAX of a MIN with the
+// comparisons constant first, gives the original's clamp.
 
 float cTransmission::CalculateDriveAcceleration(const float &fThrottleSetting, uint8 &nCurrentGear,
                                                 float &fGearChangeCount, const float &v, float *pEngineRevs,
@@ -209,7 +209,7 @@ float cTransmission::CalculateDriveAcceleration(const float &fThrottleSetting, u
             else if (nFasterCheat == 2)
                 fVal *= TRANSMISSION_NITROS_INERTIA_MULT;
 
-            fVal = MAX(0.1f, MIN(1.0f, 1.0f - fVal * m_fEngineInertia));
+            fVal = CLAMP(1.0f - fVal * m_fEngineInertia, 0.1f, 1.0f);
 
             fVal = (1.0f - TRANSMISSION_SMOOTHER_FRAC) * fVal + TRANSMISSION_SMOOTHER_FRAC * *pEngineForce;
 

@@ -1387,12 +1387,10 @@ void CPlane::PreRender()
 
             static float SKIRT_DRAG_SHEAR_MULT = 2.0f;
             static float SKIRT_DRAG_SHEAR_LIMIT = 0.3f;
-            matrix.GetUp().y = MAX(-SKIRT_DRAG_SHEAR_LIMIT,
-                                   MIN(SKIRT_DRAG_SHEAR_LIMIT,
-                                       SKIRT_DRAG_SHEAR_MULT * DotProduct(m_vecMoveSpeed, GetMatrix().GetForward())));
-            matrix.GetUp().x = MAX(-SKIRT_DRAG_SHEAR_LIMIT,
-                                   MIN(SKIRT_DRAG_SHEAR_LIMIT,
-                                       SKIRT_DRAG_SHEAR_MULT * DotProduct(m_vecMoveSpeed, GetMatrix().GetRight())));
+            matrix.GetUp().y = CLAMP(SKIRT_DRAG_SHEAR_MULT * DotProduct(m_vecMoveSpeed, GetMatrix().GetForward()),
+                                     -SKIRT_DRAG_SHEAR_LIMIT, SKIRT_DRAG_SHEAR_LIMIT);
+            matrix.GetUp().x = CLAMP(SKIRT_DRAG_SHEAR_MULT * DotProduct(m_vecMoveSpeed, GetMatrix().GetRight()),
+                                     -SKIRT_DRAG_SHEAR_LIMIT, SKIRT_DRAG_SHEAR_LIMIT);
 
             static float SKIRT_LEAN_BLEND_RATE = 0.9f;
             float fRate = CMaths::Pow(SKIRT_LEAN_BLEND_RATE, CTimer::GetTimeStep());
