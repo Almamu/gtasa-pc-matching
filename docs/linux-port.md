@@ -614,8 +614,12 @@ save has junk there too) and timers, block by block: the scripts, pickups, radar
 identical, and the garages' differ only in padding. Each build then loaded the other's save and saved again; against the same build's
 second generation from its own save, the only extra differences are the script threads' wake times (the game timer at
 the save), and a run's repeat shows the same noise. A save made after the play test below (13 game hours on, after a
-death) loads in the i386 build; the headless x86-64 build hangs on it in `CAudioEngine::InitialisePostLoading`, the sound
-banks never loading (#4677).
+death) loads in every build. The headless x86-64 build used to hang on it now and then in
+`CAudioEngine::InitialisePostLoading` (#4677): the bank loader's requests share one CD stream channel, and each one
+polls the channel's status on its own, in slot order. So the loading tune's half could finish after the weapons bank
+that replaced it in slot 5, and overwrite it. That is a race PC has too, not a 64-bit issue, and the save only made it
+likelier. Under `GTA_PORT`, `readAudioStreams` reads the status once per pass and serves the requests oldest first
+(24 of 24 loads, against 4 hangs in 14 before).
 
 **A long play** (#4668), windowed on SDL's offscreen driver (no X server; llvmpipe), from the "Ryder" save, driven by
 an uncommitted debug hook that teleports the player and spawns vehicles (the cheat's `VehicleCheat`, then the warp
