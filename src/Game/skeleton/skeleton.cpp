@@ -53,6 +53,19 @@ static RwUInt8 KeysShifted[256] = {
     rsNULL, rsNULL,   rsNULL, rsNULL, rsNULL,  rsNULL,    rsNULL, rsNULL,  rsNULL,
 };
 
+// RsInitialize's window size and frame limit, before psInitialize and the video mode change them
+#define RS_DEFAULT_SCREEN_WIDTH 640  // real name unknown
+#define RS_DEFAULT_SCREEN_HEIGHT 480  // real name unknown
+#define RS_DEFAULT_MAX_FPS 30  // real name unknown
+
+// the resource arena RsRwInitialize asks RwEngineInit for: 4 MB
+#define RS_RESOURCE_ARENA_SIZE 0x400000  // real name unknown
+
+// a line of the preset views file, and the numbers a view's line starts with (position, elevation, azimuth and the
+// near and far clip planes; a description may follow)
+#define PRESET_VIEW_LINE_LENGTH 1024  // real name unknown
+#define PRESET_VIEW_NUM_VALUES 7  // real name unknown
+
 typedef struct PresetView PresetView;
 
 struct PresetView
@@ -243,9 +256,9 @@ RwBool RsInitialize()
     RwBool result;
 
     RsGlobal.appName = "GTA: San Andreas";
-    RsGlobal.screenWidth = 640;
-    RsGlobal.screenHeight = 480;
-    RsGlobal.maxFPS = 30;
+    RsGlobal.screenWidth = RS_DEFAULT_SCREEN_WIDTH;
+    RsGlobal.screenHeight = RS_DEFAULT_SCREEN_HEIGHT;
+    RsGlobal.maxFPS = RS_DEFAULT_MAX_FPS;
 
     RsGlobal.quit = FALSE;
 
@@ -557,8 +570,7 @@ RwBool RsRwInitialize(void *displayID)
 {
     RwEngineOpenParams openParams;
 
-    // a 4 MB resource arena
-    if (!RwEngineInit(psGetMemoryFunctions(), 0, 0x400000))
+    if (!RwEngineInit(psGetMemoryFunctions(), 0, RS_RESOURCE_ARENA_SIZE))
         return FALSE;
 
     RsEventHandler(rsINITDEBUG, NULL);
@@ -607,7 +619,7 @@ RwBool RsLoadPresetViews()
 {
     RwChar *path;
     RwFileFunctions *fileFuncs;
-    RwChar line[1024];
+    RwChar line[PRESET_VIEW_LINE_LENGTH];
     void *fp;
     RwReal el, az;
     RwV3d pos;
@@ -631,7 +643,7 @@ RwBool RsLoadPresetViews()
 
         if (fp)
         {
-            while (fileFuncs->rwfgets(line, 1023, fp))
+            while (fileFuncs->rwfgets(line, PRESET_VIEW_LINE_LENGTH - 1, fp))
             {
                 RwChar *dst, *src;
 
@@ -648,9 +660,9 @@ RwBool RsLoadPresetViews()
 
                 result = rwsscanf(line, "%f%f%f%f%f%f%f %[^\0]", &pos.x, &pos.y, &pos.z, &el, &az, &nearClip, &farClip,
                                   description);
-                if (result >= 7)
+                if (result >= PRESET_VIEW_NUM_VALUES)
                 {
-                    if (result == 7)
+                    if (result == PRESET_VIEW_NUM_VALUES)
                         rwsprintf(description, "%s%d", "View", NumPresetViews);
 
                     view = (PresetView *)CMemoryMgr::Malloc(sizeof(PresetView), 0);
@@ -693,7 +705,7 @@ RwBool RsSavePresetView(RwCamera *camera)
 {
     RwChar *path;
     RwFileFunctions *fileFuncs;
-    RwChar line[1024];
+    RwChar line[PRESET_VIEW_LINE_LENGTH];
     void *fp;
     RwReal el, az;
     RwV3d pos;

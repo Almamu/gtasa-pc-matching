@@ -4,6 +4,27 @@
 #include "../Core/dma.h"
 #include <stddef.h>
 
+// a mission text's key stem (MissionTextOffset's KeyStem, CText's LoadedMissionTextName): up to 7 characters and the 0
+#define MISSION_TEXT_NAME_LENGTH 8  // real name unknown
+
+// the mission text blocks a GXT's TABL chunk lists (CMissionTextOffsets's OffsetEntries)
+#define MAX_MISSION_TEXT_OFFSETS 200  // real name unknown
+
+// the CD error text CText keeps from the GXT's CDERROR (LoadedCDErrorText)
+#define CD_ERROR_TEXT_LENGTH 255  // real name unknown
+
+// the GXT's header (two UInt16s, which Load skips) before its first chunk
+#define GXT_HEADER_SIZE 4  // real name unknown
+
+// the size CText::Load hands CMissionTextOffsets::Load for the main GXT (ActualFileSize, which it doesn't read)
+#define GXT_MAIN_FILE_SIZE 0x58000  // real name unknown
+
+// the text strings the game builds GXT text in (gGxtString, gGxtString2), CText::Get's empty answer
+// (GxtErrorString), and GxtCharToAscii's and GxtCharToAsciiForSaveLoad's results
+#define GXT_STRING_LENGTH 550  // real name unknown
+#define GXT_ERROR_STRING_LENGTH 25  // real name unknown
+#define GXT_ASCII_STRING_LENGTH 256  // real name unknown
+
 // PC's text is a byte a character: the labels of the functions here take char * (Pc) where Android's take GxtChar *
 class CKeyEntry
 {
@@ -49,7 +70,7 @@ public:
 
 struct MissionTextOffset
 {
-    char KeyStem[8];
+    char KeyStem[MISSION_TEXT_NAME_LENGTH];
     UInt32 Offset;
 };
 
@@ -62,7 +83,7 @@ struct ChunkHeader
 class CMissionTextOffsets
 {
 public:
-    MissionTextOffset OffsetEntries[200];
+    MissionTextOffset OffsetEntries[MAX_MISSION_TEXT_OFFSETS];
     UInt16 NumberOfEntries;
 
     CMissionTextOffsets() { NumberOfEntries = 0; }
@@ -79,8 +100,8 @@ class CText
     Bool8 bUsesMultipleTextChunks;
     Bool8 bTextIsLoaded;
     Bool8 bMissionTextIsLoaded;
-    Char LoadedMissionTextName[8];
-    Char LoadedCDErrorText[255];
+    Char LoadedMissionTextName[MISSION_TEXT_NAME_LENGTH];
+    Char LoadedCDErrorText[CD_ERROR_TEXT_LENGTH];
     CMissionTextOffsets MissionTextOffsets;
 
     char GetUpperCase(const char C);
@@ -106,9 +127,9 @@ public:
 
 // defined in text.cpp
 extern CText TheText;
-extern "C" char GxtErrorString[25];
+extern "C" char GxtErrorString[GXT_ERROR_STRING_LENGTH];
 char *GxtCharToAscii(char *pInString, UInt8 amount_to_shift);
-extern "C" char gGxtString[550];
-extern "C" char gGxtString2[550];
+extern "C" char gGxtString[GXT_STRING_LENGTH];
+extern "C" char gGxtString2[GXT_STRING_LENGTH];
 char *GxtCharToAsciiForSaveLoad(char *pInString);
 void TextCopy(char *pOutStr, const char *pInStr);
