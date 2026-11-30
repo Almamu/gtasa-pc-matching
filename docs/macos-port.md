@@ -111,15 +111,22 @@ universal `.app` is two builds joined: `make-universal.py arm64/gtasa-pc.app x86
 
 `.github/workflows/macos-port.yml` (#4664): on pull requests that touch `port/**` or the workflow, and by hand
 (`workflow_dispatch`). It's separate from `verify.yml`, whose `gates` stays the one required check. No secrets and no
-game files: the SDK headers (RenderWare, EAX 4.0, DirectX) come from the public toolchain zip, checked against `config/deps-zip.sha256`.
+game files: the SDK headers (RenderWare, EAX 4.0, DirectX) come from the public toolchain zip, checked against
+`config/deps-zip.sha256`.
 
-- `build (arm64)` on `macos-15` (GitHub retired the `macos-14` image: a job on it is refused, "not supported") and `build (x86_64)` on `macos-15-intel`: Homebrew's libraries, configure, build,
-  the `.app`'s layout, load commands and signature, then a **start with no game files** with Homebrew's Cellar moved
-  away, so only bundled libraries can load. `start-check.sh` runs it in a scratch `HOME` four ways (no data folder,
+- `build (arm64)` on `macos-15` (GitHub has retired `macos-14`: a job on it is refused as "not supported") and
+  `build (x86_64)` on `macos-15-intel`: Homebrew's libraries, configure, build, the `.app`'s layout, load commands and
+  signature. Then a **start with no game files**, first with Homebrew there (dyld's list of what it loads printed),
+  then with Homebrew's Cellar moved away, so only bundled libraries can load. `start-check.sh` runs it in a scratch `HOME` four ways (no data folder,
   `--data` empty, `--data` missing, `$GTASA_DATA` empty): each must exit with status 1 and the data-folder message,
-  and the user folder must have been made.
-- `universal`: the two joined, checked with `lipo` and `codesign`, started the same way (the x86_64 slice under
-  Rosetta when the runner has it).
+  and the user folder must have been made. Each start is limited to 60 s. The first run's start hung with no output until it was cancelled:
+  sdl2-compat runs before `main` and, most likely, showed its can't-find-SDL3 alert. It looks for `libSDL3.dylib`,
+  and with the bundle's link of that name the next run's starts ended at once.
+- `universal`: the two joined, checked with `lipo` and `codesign`, started the same way, the x86_64 slice under
+  Rosetta (the `macos-15` runner has it).
+- The first green run: https://github.com/Almamu/gtasa-pc-matching/actions/runs/46532031362 (arm64 in 2 min,
+  x86_64 in 5 min, universal 20 s). The `.app` has 6 libraries: SDL2 (sdl2-compat), SDL3, OpenAL Soft, libvorbis,
+  libvorbisfile, libogg. FFmpeg comes in with the GL ES 2 renderer, as the movies draw with it.
 - The `.app`s are kept as the run's artifacts for 7 days.
 
 ## Plan

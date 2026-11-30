@@ -4,8 +4,9 @@
 # load), it must get to the data-folder check and exit with its message, not crash.
 #
 # Separate from verify.yml, whose `gates` stays the one required check: this runs on pull requests that touch the
-# port, and by hand. It needs no secrets, and no game files: the SDK headers the port compiles against (RenderWare, EAX, DirectX) come
-# from the public toolchain zip (as in .github/actions/toolchain), checked against config/deps-zip.sha256.
+# port, and by hand. It needs no secrets, and no game files: the SDK headers the port compiles against (RenderWare,
+# EAX, DirectX) come from the public toolchain zip (as in .github/actions/toolchain), checked against
+# config/deps-zip.sha256.
 name: macos-port
 
 on:
@@ -100,9 +101,11 @@ jobs:
 
       # with Homebrew's libraries there, and the libraries dyld loads listed: what the next step's start should do
       - name: A start with no game files, Homebrew there
+        timeout-minutes: 10
         run: GTASA_START_ENV=DYLD_PRINT_LIBRARIES=1 /bin/bash port/macos/tools/start-check.sh "$PWD/build/macos/gtasa-pc.app"
 
       - name: A start with no game files
+        timeout-minutes: 10
         run: |
           app="$PWD/build/macos/gtasa-pc.app"
           cellar=$(brew --cellar)
@@ -142,6 +145,7 @@ jobs:
           lipo -info gtasa-pc.app/Contents/MacOS/gtasa-pc
           codesign --verify --deep --strict --verbose=2 gtasa-pc.app
       - name: A start with no game files (arm64, and x86_64 under Rosetta if it's there)
+        timeout-minutes: 10
         run: |
           /bin/bash port/macos/tools/start-check.sh "$RUNNER_TEMP/apps/gtasa-pc.app"
           if arch -x86_64 /usr/bin/true 2>/dev/null; then

@@ -6,7 +6,8 @@ Contents/Frameworks, and each load command that names one is pointed at @rpath/<
 runs no unsigned code, and install_name_tool breaks the signature a library had.
 
 The system's libraries (/usr/lib, /System) stay as they are. --extra adds a library no load command names (one a
-library opens with dlopen: sdl2-compat's SDL3), also linked under its unversioned name. --sign-only signs the .app as it is, copying nothing.
+library opens with dlopen: sdl2-compat's SDL3), also linked under its unversioned name. --sign-only signs the .app
+as it is, copying nothing.
 
 usage: bundle-dylibs.py APP [--extra DYLIB]... [--sign-only]
 Needs macOS's otool, install_name_tool and codesign.
