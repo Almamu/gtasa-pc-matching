@@ -173,6 +173,10 @@ enum ePedStats
     PEDSTAT_NUM,
 };
 
+// a CPedStats::m_nStatFlags bit: a ped with it cowers when a gun is pointed at him (CTaskComplexThreatResponse), where
+// the others put their hands up. Real name unknown: Android has the literal
+#define PEDSTAT_FLAG_COWERS 0x80  // real name unknown
+
 class CPedStats
 {
 public:

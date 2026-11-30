@@ -88,9 +88,9 @@ void CKeyboardState::Clear()
 {
     int16 i;
 
-    for (i = 0; i < 12; i++)
+    for (i = 0; i < PAD_NUM_FUNCTION_KEYS; i++)
         kFunc[i] = 0;
-    for (i = 0; i < 256; i++)
+    for (i = 0; i < PAD_NUM_ASCII_KEYS; i++)
         kAscii[i] = 0;
     kPGDN = 0;
     kPGUP = 0;
@@ -262,13 +262,13 @@ void CPad::UpdateMouse()
     PCTempMouseControllerState.m_AmountMoved.x = state.lX * xSign;
     PCTempMouseControllerState.m_AmountMoved.y = state.lY * ySign;
     PCTempMouseControllerState.m_fWheelMoved = state.lZ;
-    PCTempMouseControllerState.m_bLeftButton = state.rgbButtons[0] & 0x80;
-    PCTempMouseControllerState.m_bRightButton = state.rgbButtons[1] & 0x80;
-    PCTempMouseControllerState.m_bMiddleButton = state.rgbButtons[2] & 0x80;
+    PCTempMouseControllerState.m_bLeftButton = state.rgbButtons[0] & PAD_DI_BUTTON_DOWN;
+    PCTempMouseControllerState.m_bRightButton = state.rgbButtons[1] & PAD_DI_BUTTON_DOWN;
+    PCTempMouseControllerState.m_bMiddleButton = state.rgbButtons[2] & PAD_DI_BUTTON_DOWN;
     PCTempMouseControllerState.m_bWheelMovedUp = false;
     PCTempMouseControllerState.m_bWheelMovedDown = false;
-    PCTempMouseControllerState.m_bMsFirstXButton = state.rgbButtons[3] & 0x80;
-    PCTempMouseControllerState.m_bMsSecondXButton = state.rgbButtons[4] & 0x80;
+    PCTempMouseControllerState.m_bMsFirstXButton = state.rgbButtons[3] & PAD_DI_BUTTON_DOWN;
+    PCTempMouseControllerState.m_bMsSecondXButton = state.rgbButtons[4] & PAD_DI_BUTTON_DOWN;
 
     if (state.lZ > 0)
         PCTempMouseControllerState.m_bWheelMovedUp = true;
@@ -290,37 +290,37 @@ CControllerState CPad::ReconcileTwoControllersInput(const CControllerState &From
     ReconState.Clear();
 
     if (From1rstController.LeftShoulder1 || From2ndController.LeftShoulder1)
-        ReconState.LeftShoulder1 = 255;
+        ReconState.LeftShoulder1 = PAD_BUTTON_DOWN;
     if (From1rstController.LeftShoulder2 || From2ndController.LeftShoulder2)
-        ReconState.LeftShoulder2 = 255;
+        ReconState.LeftShoulder2 = PAD_BUTTON_DOWN;
     if (From1rstController.RightShoulder1 || From2ndController.RightShoulder1)
-        ReconState.RightShoulder1 = 255;
+        ReconState.RightShoulder1 = PAD_BUTTON_DOWN;
     if (From1rstController.RightShoulder2 || From2ndController.RightShoulder2)
-        ReconState.RightShoulder2 = 255;
+        ReconState.RightShoulder2 = PAD_BUTTON_DOWN;
     if (From1rstController.Start || From2ndController.Start)
-        ReconState.Start = 255;
+        ReconState.Start = PAD_BUTTON_DOWN;
     if (From1rstController.Select || From2ndController.Select)
-        ReconState.Select = 255;
+        ReconState.Select = PAD_BUTTON_DOWN;
     if (From1rstController.ButtonSquare || From2ndController.ButtonSquare)
-        ReconState.ButtonSquare = 255;
+        ReconState.ButtonSquare = PAD_BUTTON_DOWN;
     if (From1rstController.ButtonTriangle || From2ndController.ButtonTriangle)
-        ReconState.ButtonTriangle = 255;
+        ReconState.ButtonTriangle = PAD_BUTTON_DOWN;
     if (From1rstController.ButtonCross || From2ndController.ButtonCross)
-        ReconState.ButtonCross = 255;
+        ReconState.ButtonCross = PAD_BUTTON_DOWN;
     if (From1rstController.ButtonCircle || From2ndController.ButtonCircle)
-        ReconState.ButtonCircle = 255;
+        ReconState.ButtonCircle = PAD_BUTTON_DOWN;
     if (From1rstController.ShockButtonL || From2ndController.ShockButtonL)
-        ReconState.ShockButtonL = 255;
+        ReconState.ShockButtonL = PAD_BUTTON_DOWN;
     if (From1rstController.ShockButtonR || From2ndController.ShockButtonR)
-        ReconState.ShockButtonR = 255;
+        ReconState.ShockButtonR = PAD_BUTTON_DOWN;
     if (From1rstController.m_bChatIndicated || From2ndController.m_bChatIndicated)
-        ReconState.m_bChatIndicated = 255;
+        ReconState.m_bChatIndicated = PAD_BUTTON_DOWN;
     if (From1rstController.m_bPedWalk || From2ndController.m_bPedWalk)
-        ReconState.m_bPedWalk = 255;
+        ReconState.m_bPedWalk = PAD_BUTTON_DOWN;
     if (From1rstController.m_bRadioTrackSkip || From2ndController.m_bRadioTrackSkip)
-        ReconState.m_bRadioTrackSkip = 255;
+        ReconState.m_bRadioTrackSkip = PAD_BUTTON_DOWN;
     if (From1rstController.m_bVehicleMouseLook || From2ndController.m_bVehicleMouseLook)
-        ReconState.m_bVehicleMouseLook = 255;
+        ReconState.m_bVehicleMouseLook = PAD_BUTTON_DOWN;
 
     if (From1rstController.LeftStickX >= 0 && From2ndController.LeftStickX >= 0)
         ReconState.LeftStickX = MAX(From1rstController.LeftStickX, From2ndController.LeftStickX);
@@ -355,13 +355,13 @@ CControllerState CPad::ReconcileTwoControllersInput(const CControllerState &From
         ReconState.RightStickY = 0;
 
     if (From1rstController.DPadUp || From2ndController.DPadUp)
-        ReconState.DPadUp = 255;
+        ReconState.DPadUp = PAD_BUTTON_DOWN;
     if (From1rstController.DPadDown || From2ndController.DPadDown)
-        ReconState.DPadDown = 255;
+        ReconState.DPadDown = PAD_BUTTON_DOWN;
     if (From1rstController.DPadLeft || From2ndController.DPadLeft)
-        ReconState.DPadLeft = 255;
+        ReconState.DPadLeft = PAD_BUTTON_DOWN;
     if (From1rstController.DPadRight || From2ndController.DPadRight)
-        ReconState.DPadRight = 255;
+        ReconState.DPadRight = PAD_BUTTON_DOWN;
 
     if ((ReconState.DPadUp || ReconState.LeftStickY < 0) && (ReconState.DPadDown || ReconState.LeftStickY > 0))
     {
@@ -421,7 +421,7 @@ void CPad::StartShake_Distance(Int16 Duration, UInt8 Frequency, float X, float Y
                             (TheCamera.GetPosition().y - Y) * (TheCamera.GetPosition().y - Y) +
                             (TheCamera.GetPosition().z - Z) * (TheCamera.GetPosition().z - Z));
 
-    if (Distance < 70.0f)
+    if (Distance < PAD_SHAKE_MAX_DIST)
     {
         if (Frequency == 0)
         {
@@ -451,11 +451,11 @@ void CPad::StartShake_Train(float X, float Y)
     float fDistSqr = (TheCamera.GetPosition().x - X) * (TheCamera.GetPosition().x - X) +
                      (TheCamera.GetPosition().y - Y) * (TheCamera.GetPosition().y - Y);
 
-    const float fShakeRange = 70.0f;
-    if (fDistSqr < fShakeRange * fShakeRange && ShakeDur < 100)
+    const float fShakeRange = PAD_SHAKE_MAX_DIST;
+    if (fDistSqr < fShakeRange * fShakeRange && ShakeDur < PAD_TRAIN_SHAKE_DURATION)
     {
-        ShakeDur = 100;
-        ShakeFreq = (UInt8)(fShakeRange - CMaths::Sqrt(fDistSqr) + 30.0f);
+        ShakeDur = PAD_TRAIN_SHAKE_DURATION;
+        ShakeFreq = (UInt8)(fShakeRange - CMaths::Sqrt(fDistSqr) + PAD_TRAIN_SHAKE_MIN_FREQ);
     }
 }
 
@@ -952,42 +952,42 @@ bool CPad::WeaponJustDown(CPlayerPed *pPed)
 Int8 CPad::GetMeleeAttack(bool bAllAttacks)
 {
     if (DisablePlayerControls)
-        return 0;
+        return PAD_MELEE_ATTACK_NONE;
 
     if (NewState.ButtonCircle)
-        return 1;
+        return PAD_MELEE_ATTACK_CIRCLE;
 
     if (bAllAttacks)
     {
         if (NewState.ButtonCross)
-            return 2;
+            return PAD_MELEE_ATTACK_CROSS;
         if (NewState.ButtonSquare)
-            return 3;
+            return PAD_MELEE_ATTACK_SQUARE;
         if (NewState.ButtonTriangle)
-            return 4;
+            return PAD_MELEE_ATTACK_TRIANGLE;
     }
-    return 0;
+    return PAD_MELEE_ATTACK_NONE;
 }
 
 // The original calls ButtonTriangleJustDown (53ef40) for the last test, and inlines the others
 Int8 CPad::MeleeAttackJustDown(bool bAllAttacks)
 {
     if (DisablePlayerControls)
-        return 0;
+        return PAD_MELEE_ATTACK_NONE;
 
     if (ButtonCircleJustDown())
-        return 1;
+        return PAD_MELEE_ATTACK_CIRCLE;
 
     if (bAllAttacks)
     {
         if (ButtonCrossJustDown())
-            return 2;
+            return PAD_MELEE_ATTACK_CROSS;
         if (NewState.ButtonSquare)
-            return 3;
+            return PAD_MELEE_ATTACK_SQUARE;
         if (ButtonTriangleJustDown())
-            return 4;
+            return PAD_MELEE_ATTACK_TRIANGLE;
     }
-    return 0;
+    return PAD_MELEE_ATTACK_NONE;
 }
 
 Int16 CPad::GetAccelerate()
@@ -1252,7 +1252,7 @@ bool CPad::GetAnaloguePadUp()
     static Int16 oldfStickY = 0;
 
     Int16 Stick = GetPad(0)->NewState.LeftStickY;
-    if (Stick < -15 && oldfStickY >= -5)
+    if (Stick < -PAD_ANALOGUE_PAD_PRESS && oldfStickY >= -PAD_ANALOGUE_PAD_RELEASE)
     {
         oldfStickY = Stick;
         return true;
@@ -1266,7 +1266,7 @@ bool CPad::GetAnaloguePadDown()
     static Int16 oldfStickY = 0;
 
     Int16 Stick = GetPad(0)->NewState.LeftStickY;
-    if (Stick > 15 && oldfStickY <= 5)
+    if (Stick > PAD_ANALOGUE_PAD_PRESS && oldfStickY <= PAD_ANALOGUE_PAD_RELEASE)
     {
         oldfStickY = Stick;
         return true;
@@ -1280,7 +1280,7 @@ bool CPad::GetAnaloguePadLeft()
     static Int16 oldfStickX = 0;
 
     Int16 Stick = GetPad(0)->NewState.LeftStickX;
-    if (Stick < -15 && oldfStickX >= -5)
+    if (Stick < -PAD_ANALOGUE_PAD_PRESS && oldfStickX >= -PAD_ANALOGUE_PAD_RELEASE)
     {
         oldfStickX = Stick;
         return true;
@@ -1294,7 +1294,7 @@ bool CPad::GetAnaloguePadRight()
     static Int16 oldfStickX = 0;
 
     Int16 Stick = GetPad(0)->NewState.LeftStickX;
-    if (Stick > 15 && oldfStickX <= 5)
+    if (Stick > PAD_ANALOGUE_PAD_PRESS && oldfStickX <= PAD_ANALOGUE_PAD_RELEASE)
     {
         oldfStickX = Stick;
         return true;
@@ -1437,9 +1437,10 @@ Int16 CPad::SniperModeLookLeftRight(CPed *pPed)
     }
 
     float fStick = Stick;
-    return CMaths::Abs(fStick) > 35.0f ? (fStick > 0.0f ? (Int32)((fStick - 35.0f) * (128.0f / 93.0f))
-                                                        : (Int32)((fStick + 35.0f) * (128.0f / 93.0f)))
-                                       : 0;
+    return CMaths::Abs(fStick) > PAD_SNIPER_DEAD_ZONE
+               ? (fStick > 0.0f ? (Int32)((fStick - PAD_SNIPER_DEAD_ZONE) * PAD_SNIPER_STICK_SCALE)
+                                : (Int32)((fStick + PAD_SNIPER_DEAD_ZONE) * PAD_SNIPER_STICK_SCALE))
+               : 0;
 }
 
 Int16 CPad::SniperModeLookUpDown(CPed *pPed)
@@ -1480,9 +1481,10 @@ Int16 CPad::SniperModeLookUpDown(CPed *pPed)
         Stick = -Stick;
 
     float fStick = Stick;
-    return CMaths::Abs(fStick) > 35.0f ? (fStick > 0.0f ? (Int32)((fStick - 35.0f) * (128.0f / 93.0f))
-                                                        : (Int32)((fStick + 35.0f) * (128.0f / 93.0f)))
-                                       : 0;
+    return CMaths::Abs(fStick) > PAD_SNIPER_DEAD_ZONE
+               ? (fStick > 0.0f ? (Int32)((fStick - PAD_SNIPER_DEAD_ZONE) * PAD_SNIPER_STICK_SCALE)
+                                : (Int32)((fStick + PAD_SNIPER_DEAD_ZONE) * PAD_SNIPER_STICK_SCALE))
+               : 0;
 }
 
 // not in Android's source: from this binary. The stick the ped walks with while aiming in first person, the one
@@ -1877,7 +1879,7 @@ void CPad::Clear(bool bOkToClearTheDisableFlag, bool bReinit)
     ShakeFreq = 0;
     ShakeDur = 0;
 
-    for (Int32 C = 0; C < 10; C++)
+    for (Int32 C = 0; C < PAD_DRUNK_BUFFER_SIZE; C++)
         SteeringLeftRightBuffer[C] = 0;
     DrunkDrivingBufferUsed = 0;
 
@@ -1896,7 +1898,7 @@ void CPad::Clear(bool bOkToClearTheDisableFlag, bool bReinit)
     JustOutOfFrontEnd = 0;
     bApplyBrakes = false;
 
-    for (Int32 C = 0; C < 5; C++)
+    for (Int32 C = 0; C < PAD_HORN_HISTORY_SIZE; C++)
         field_111[C] = 0;
     field_116 = 0;
 
@@ -1927,12 +1929,12 @@ void CPad::Update(Int16 PadNum)
         LastTimeTouched = CTimer::GetTimeInMilliseconds();
 
     field_116++;
-    if (field_116 >= 5)
+    if (field_116 >= PAD_HORN_HISTORY_SIZE)
         field_116 = 0;
 
     field_111[field_116] = GetHorn();
 
-    for (Int32 C = 9; C > 0; C--)
+    for (Int32 C = PAD_DRUNK_BUFFER_SIZE - 1; C > 0; C--)
         SteeringLeftRightBuffer[C] = SteeringLeftRightBuffer[C - 1];
 
     if (JustOutOfFrontEnd)
