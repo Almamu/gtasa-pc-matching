@@ -57,7 +57,7 @@ bool CGenericGameStorage::GenericSave(int SlotNum)
 
     for (int32 block = 0; block < BLOCK_NUMBLOCKS; block++)
     {
-        if (!SaveDataToWorkBuffer(ms_BlockTagName, 5))
+        if (!SaveDataToWorkBuffer(ms_BlockTagName, SAVE_BLOCK_TAG_LENGTH))
         {
             CloseFile();
             return false;
@@ -157,9 +157,9 @@ bool CGenericGameStorage::GenericSave(int SlotNum)
     }
 
     // PC pads a save to SAVE_FILE_SIZE, writing out whole work buffers until the rest fits in this one
-    while (ms_FilePos + ms_WorkBufferPos < SAVE_FILE_SIZE - 4)
+    while (ms_FilePos + ms_WorkBufferPos < SAVE_FILE_SIZE - SAVE_CHECKSUM_SIZE)
     {
-        int diff = SAVE_FILE_SIZE - 4 - (ms_FilePos + ms_WorkBufferPos);
+        int diff = SAVE_FILE_SIZE - SAVE_CHECKSUM_SIZE - (ms_FilePos + ms_WorkBufferPos);
         if (ms_WorkBufferPos + diff >= SAVE_WORK_BUFFER_SIZE)
         {
             ms_WorkBufferPos = SAVE_WORK_BUFFER_SIZE;
@@ -184,7 +184,7 @@ bool CGenericGameStorage::GenericSave(int SlotNum)
 
     bool bCloseSuccess = CloseFile();
 
-    strncpy(ms_SaveFileNameJustSaved, ms_ValidSaveName, 259);
+    strncpy(ms_SaveFileNameJustSaved, ms_ValidSaveName, MAX_PATH - 1);
 
     if (!bCloseSuccess)
         return false;
@@ -210,17 +210,17 @@ bool CGenericGameStorage::GenericLoad(bool &bWrongVersion)
 
     ms_bLoading = true;
 
-    char tag[5];
+    char tag[SAVE_BLOCK_TAG_LENGTH];
 
     for (int32 block = 0; block < BLOCK_NUMBLOCKS; block++)
     {
-        if (!LoadDataFromWorkBuffer(tag, 5))
+        if (!LoadDataFromWorkBuffer(tag, SAVE_BLOCK_TAG_LENGTH))
         {
             CloseFile();
             return false;
         }
 
-        if (CGeneral::faststrncmp(tag, ms_BlockTagName, 5) != 0)
+        if (CGeneral::faststrncmp(tag, ms_BlockTagName, SAVE_BLOCK_TAG_LENGTH) != 0)
         {
             if (block > 0)
                 ReportError((eBlocks)(block - 1), SLERROR_SYNC);
@@ -489,11 +489,11 @@ bool CGenericGameStorage::SaveWorkBuffer(bool bWithChecksum)
         if (bWithChecksum)
         {
             // no room left for the checksum: write this buffer out first
-            if (ms_WorkBufferPos > SAVE_WORK_BUFFER_SIZE - 4)
+            if (ms_WorkBufferPos > SAVE_WORK_BUFFER_SIZE - SAVE_CHECKSUM_SIZE)
                 SaveWorkBuffer(false);
 
             *(UInt32 *)&ms_WorkBuffer[ms_WorkBufferPos] = ms_CheckSum;
-            ms_WorkBufferPos += 4;
+            ms_WorkBufferPos += SAVE_CHECKSUM_SIZE;
         }
 
         int32 amountWritten = CFileMgr::Write(ms_FileHandle, (char *)ms_WorkBuffer, ms_WorkBufferPos);
@@ -505,7 +505,7 @@ bool CGenericGameStorage::SaveWorkBuffer(bool bWithChecksum)
             if (!CloseFile())
                 PcSaveHelper.SetErrorCode(LOAD_NOT_SUCCESS_CLOSE_ERR);
 
-            strncpy(ms_SaveFileNameJustSaved, ms_ValidSaveName, 259);
+            strncpy(ms_SaveFileNameJustSaved, ms_ValidSaveName, MAX_PATH - 1);
             ms_bFailed = true;
             return false;
         }
@@ -645,7 +645,7 @@ bool CGenericGameStorage::CloseFile()
 
 bool CGenericGameStorage::CheckSlotDataValid(int SlotNumber)
 {
-    char fileName[260];
+    char fileName[MAX_PATH];
 
     PcSaveHelper.GenerateGameFilename(SlotNumber, fileName);
 
@@ -671,14 +671,14 @@ static void MakeSaveNameSave(char *pName)
 
 void CGenericGameStorage::MakeValidSaveName(int SlotNumber)
 {
-    char BuildSaveName[260];
+    char BuildSaveName[MAX_PATH];
 
     BuildSaveName[0] = '\0';
 
     sprintf(BuildSaveName, "%s%i", DefaultPCSaveFileName, SlotNumber + 1);
 
-    if (strlen(BuildSaveName) >= 260 - 3)
-        BuildSaveName[260 - 3] = '\0';
+    if (strlen(BuildSaveName) >= MAX_PATH - 3)
+        BuildSaveName[MAX_PATH - 3] = '\0';
 
     strcat(BuildSaveName, ".b");
 
@@ -726,7 +726,7 @@ bool CGenericGameStorage::CheckDataNotCorrupt(int SlotNumber, char *FileName)
         bFailed = true;
 
     // the file's last four bytes are the checksum of all the bytes before them: take them out of the sum
-    if (ms_WorkBufferSize < 4)
+    if (ms_WorkBufferSize < SAVE_CHECKSUM_SIZE)
         bFailed = true;
 
     if (bFailed)
@@ -735,9 +735,9 @@ bool CGenericGameStorage::CheckDataNotCorrupt(int SlotNumber, char *FileName)
         return false;
     }
 
-    RealCheckSum = *(int32 *)&ms_WorkBuffer[ms_WorkBufferSize - 4];
+    RealCheckSum = *(int32 *)&ms_WorkBuffer[ms_WorkBufferSize - SAVE_CHECKSUM_SIZE];
 
-    for (i = 1; i <= 4; i++)
+    for (i = 1; i <= SAVE_CHECKSUM_SIZE; i++)
         OurCheckSum -= ms_WorkBuffer[ms_WorkBufferSize - i];
 
     CloseFile();

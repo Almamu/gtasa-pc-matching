@@ -19,6 +19,25 @@ extern uint32 TimeStartedCountingForFade;
 // Name ours, as Android's, not the original's (unconfirmed)
 #define SAVE_WORK_BUFFER_SIZE 0xc800
 
+// the save slots (ms_Slots, ms_SlotFileName and ms_SlotSaveDate): PC's 8, Android's 9
+#define NUM_SAVE_SLOTS 8  // real name unknown
+// a slot's date and time line (ms_SlotSaveDate), and the load file's names (ms_LoadFileName and
+// ms_LoadFileNameWithPath: PC's 100 bytes, Android's MAX_PATH); the other file names are MAX_PATH long
+#define SAVE_SLOT_DATE_LENGTH 70  // real name unknown
+#define SAVE_FILE_NAME_LENGTH 100  // real name unknown
+// the mission name a slot shows (CSimpleVariablesSaveStructure's m_MissionName is cut to it), the 0 included
+#define SAVE_MISSION_NAME_LENGTH 24  // real name unknown
+// the tag ahead of each block ("BLOCK", ms_BlockTagName without its 0), and the checksum at the file's end
+#define SAVE_BLOCK_TAG_LENGTH 5  // real name unknown
+#define SAVE_CHECKSUM_SIZE 4  // real name unknown
+// the radio positions CSimpleVariablesSaveStructure has room for (Android's; nothing here writes them)
+#define NUM_SAVED_RADIO_POSITIONS 11  // real name unknown
+
+// DoGameSpecificStuffBeforeSave: the player's health is set to his MaxHealth, but no higher than this, and
+// six hours (in game minutes) pass
+#define SAVE_PLAYER_HEALTH_CAP 200  // real name unknown
+#define SAVE_TIME_PASSED 360  // real name unknown
+
 class CGenericGameStorage
 {
 public:
@@ -111,11 +130,11 @@ private:
     friend class C_PcSave;
     static UInt32 ms_CheckSum;
     // PC's are 100 bytes (c15fc8 and c15f60, 8-aligned, 0x68 apart), Android's 260
-    static char ms_LoadFileName[100];
-    static char ms_LoadFileNameWithPath[100];
-    static char ms_ValidSaveName[260];
-    static char ms_SaveFileNameJustSaved[260];
-    static char ms_BlockTagName[6];
+    static char ms_LoadFileName[SAVE_FILE_NAME_LENGTH];
+    static char ms_LoadFileNameWithPath[SAVE_FILE_NAME_LENGTH];
+    static char ms_ValidSaveName[MAX_PATH];
+    static char ms_SaveFileNameJustSaved[MAX_PATH];
+    static char ms_BlockTagName[SAVE_BLOCK_TAG_LENGTH + 1];
     // PC has no EndianBuffer: Android's _ms_WorkBuffer is this, under the asm's name
     static uint8 *ms_WorkBuffer;
     static uint32 ms_WorkBufferPos;
@@ -131,9 +150,9 @@ private:
     static bool SaveWorkBuffer(bool bWithChecksum);
     static bool LoadWorkBuffer();
     static void ReportError(CGenericGameStorage::eBlocks block, CGenericGameStorage::eSaveLoadError error);
-    static int32 ms_Slots[8];
-    static char ms_SlotFileName[8][260];
-    static char ms_SlotSaveDate[8][70];
+    static int32 ms_Slots[NUM_SAVE_SLOTS];
+    static char ms_SlotFileName[NUM_SAVE_SLOTS][MAX_PATH];
+    static char ms_SlotSaveDate[NUM_SAVE_SLOTS][SAVE_SLOT_DATE_LENGTH];
 };
 
 // ms_Slots' states (anonymous in the DWARF, GenericGameStorage.h:263)
@@ -197,7 +216,7 @@ public:
     bool8 m_frenchGame;  // 0xec
     bool8 m_germanGame;  // 0xed
     bool8 m_nastyGame;  // 0xee
-    UInt32 m_SavedRadioPosition[11];  // 0xf0: Android's; neither function here writes it
+    UInt32 m_SavedRadioPosition[NUM_SAVED_RADIO_POSITIONS];  // 0xf0: Android's; neither function here writes it
     int8 m_bCineyCamMessageDisplayed;  // 0x11c
     SYSTEMTIME m_SaveTime;  // 0x11e
     int32 m_waypoint_blip;  // 0x130

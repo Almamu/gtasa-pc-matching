@@ -23,7 +23,7 @@
 
 // the file's .data (8d2bd4-8d2be4), Android's, in its order
 UInt32 TimeToStayFadedBeforeFadeOut = 1750;
-char CGenericGameStorage::ms_BlockTagName[6] = "BLOCK";
+char CGenericGameStorage::ms_BlockTagName[SAVE_BLOCK_TAG_LENGTH + 1] = "BLOCK";
 uint32 CGenericGameStorage::ms_WorkBufferSize = SAVE_WORK_BUFFER_SIZE;
 
 // the file's .bss (c15f60-c16f18). Under the precompiled header its plain globals come out in the reverse of the order
@@ -31,14 +31,15 @@ uint32 CGenericGameStorage::ms_WorkBufferSize = SAVE_WORK_BUFFER_SIZE;
 // first; the zero-initialised ones come after the plain ones, in the order they're defined here. Both together give
 // the original's order (the zero initialisers are class K, #3296)
 UInt32 CGenericGameStorage::ms_CheckSum;
-char CGenericGameStorage::ms_SaveFileNameJustSaved[260];
-char CGenericGameStorage::ms_LoadFileName[100];
-char CGenericGameStorage::ms_LoadFileNameWithPath[100];
-char CGenericGameStorage::ms_SlotFileName[8][260];
-char CGenericGameStorage::ms_SlotSaveDate[8][70];
-char SlotSaveDate[8][70] = {0}; // Android's (9 slots there), which nothing reads here either
-char CGenericGameStorage::ms_ValidSaveName[260] = {0};
-int32 CGenericGameStorage::ms_Slots[8] = {0};
+char CGenericGameStorage::ms_SaveFileNameJustSaved[MAX_PATH];
+char CGenericGameStorage::ms_LoadFileName[SAVE_FILE_NAME_LENGTH];
+char CGenericGameStorage::ms_LoadFileNameWithPath[SAVE_FILE_NAME_LENGTH];
+char CGenericGameStorage::ms_SlotFileName[NUM_SAVE_SLOTS][MAX_PATH];
+char CGenericGameStorage::ms_SlotSaveDate[NUM_SAVE_SLOTS][SAVE_SLOT_DATE_LENGTH];
+// Android's (9 slots there), which nothing reads here either
+char SlotSaveDate[NUM_SAVE_SLOTS][SAVE_SLOT_DATE_LENGTH] = {0};
+char CGenericGameStorage::ms_ValidSaveName[MAX_PATH] = {0};
+int32 CGenericGameStorage::ms_Slots[NUM_SAVE_SLOTS] = {0};
 bool JustLoadedDontFadeInYet = false;
 bool StillToFadeOut = false;
 uint32 TimeStartedCountingForFade = 0;
@@ -213,10 +214,10 @@ void CGenericGameStorage::DoGameSpecificStuffBeforeSave()
 {
     CRopes::Shutdown();
     CPickups::RemovePickupObjects();
-    CWorld::Players[0].pPed->m_nHealth = MIN(CWorld::Players[0].MaxHealth, 200);
+    CWorld::Players[0].pPed->m_nHealth = MIN(CWorld::Players[0].MaxHealth, SAVE_PLAYER_HEALTH_CAP);
     CGangWars::EndGangWar(false);
     CStats::IncrementStat(TIMES_SAVED, 1.0f);
-    CGameLogic::PassTime(360);
+    CGameLogic::PassTime(SAVE_TIME_PASSED);
     CWorld::Players[CWorld::PlayerInFocus].TimeLastEaten = 0;
     FindPlayerPed()->ResetSprintEnergy();
     FindPlayerPed()->SetWantedLevel(0);

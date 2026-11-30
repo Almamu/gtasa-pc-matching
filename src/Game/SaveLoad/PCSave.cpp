@@ -15,7 +15,7 @@
 
 C_PcSave PcSaveHelper;
 // in .bss here, where Android initialises it to "GTASAsf"
-char DefaultPCSaveFileName[260];
+char DefaultPCSaveFileName[MAX_PATH];
 char TopLineEmptyFile[27] = "THIS FILE IS NOT VALID YET";
 
 void C_PcSave::SetSaveDirectory(const char *pDirName)
@@ -45,7 +45,7 @@ bool C_PcSave::DeleteSlot(int8 SlotNumber)
 {
     PcSaveHelper.ErrorCode = NO_ERR_SUCCESS;
 
-    char FileToUse[260];
+    char FileToUse[MAX_PATH];
     s_native FileHandle = 0;
     int AmountWritten = 0;  // AmountWritten, AmountToGo unused: libGTASA's DWARF (452 const 0, 453 const 300000)
     int AmountToGo = 300000;
@@ -69,8 +69,8 @@ bool C_PcSave::DeleteSlot(int8 SlotNumber)
 // GetSlotPC is libGTASA's (GenericGameStorage.h:202, returning int32 *), which Android's text never calls
 void C_PcSave::PopulateSlotInfo()
 {
-    char FileToOpen[260];
-    char SaveDateTime[70];
+    char FileToOpen[MAX_PATH];
+    char SaveDateTime[SAVE_SLOT_DATE_LENGTH];
     int SlotIndex;
     s_native FileHandle = 0;
     char *MonthName = NULL;
@@ -80,14 +80,14 @@ void C_PcSave::PopulateSlotInfo()
 
     PcSaveHelper.ErrorCode = NO_ERR_SUCCESS;
 
-    for (SlotIndex = 0; SlotIndex < 8; SlotIndex++)
+    for (SlotIndex = 0; SlotIndex < NUM_SAVE_SLOTS; SlotIndex++)
     {
         *CGenericGameStorage::GetSlotPC(SlotIndex) = SLOT_FREE;
         CGenericGameStorage::GetSlotFileNamePC(SlotIndex)[0] = 0;
         CGenericGameStorage::ms_SlotSaveDate[SlotIndex][0] = 0;
     }
 
-    for (SlotIndex = 0; SlotIndex < 8; SlotIndex++)
+    for (SlotIndex = 0; SlotIndex < NUM_SAVE_SLOTS; SlotIndex++)
     {
         GenerateGameFilename(SlotIndex, FileToOpen);
 
@@ -96,13 +96,14 @@ void C_PcSave::PopulateSlotInfo()
         if (FileHandle)
         {
             // past the first block's tag ("BLOCK")
-            CFileMgr::Seek(FileHandle, 5, 0);
+            CFileMgr::Seek(FileHandle, SAVE_BLOCK_TAG_LENGTH, 0);
             CFileMgr::Read(FileHandle, (char *)&slotData, sizeof(slotData));
-            if (strncmp((char *)slotData.m_MissionName, TopLineEmptyFile, 26) != 0)
+            if (strncmp((char *)slotData.m_MissionName, TopLineEmptyFile, sizeof(TopLineEmptyFile) - 1) != 0)
             {
                 *CGenericGameStorage::GetSlotPC(SlotIndex) = SLOT_FILLED;
-                memcpy(CGenericGameStorage::GetSlotFileNamePC(SlotIndex), slotData.m_MissionName, 24 * sizeof(GxtChar));
-                CGenericGameStorage::GetSlotFileNamePC(SlotIndex)[24] = 0;
+                memcpy(CGenericGameStorage::GetSlotFileNamePC(SlotIndex), slotData.m_MissionName,
+                       SAVE_MISSION_NAME_LENGTH * sizeof(GxtChar));
+                CGenericGameStorage::GetSlotFileNamePC(SlotIndex)[SAVE_MISSION_NAME_LENGTH] = 0;
             }
             CFileMgr::CloseFile(FileHandle);
         }
