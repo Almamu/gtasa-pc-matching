@@ -293,8 +293,47 @@ enum
 // the full map waits this long after the menu opens, with a message
 #define MAP_SHOW_DELAY 400  // real name unknown
 
+// the PC's settings file (gta_sa.set, SaveSettings and LoadSettings): three check bytes spread through it, which
+// LoadSettings tests before taking the settings
+#define SETTINGS_CHECK1 0x54  // real name unknown
+#define SETTINGS_CHECK2 0x1d  // real name unknown
+#define SETTINGS_CHECK3 0x5f  // real name unknown
+
+// the anti-aliasing setting's highest level (m_PrefsAntiAliasingDisp, 1 for none), if the card has that many
+#define ANTIALIASING_MAX_LEVEL 4  // real name unknown
+
 // the mission packs (MPACK//MPACK<n>//MPACK.DAT, n below this), MissionPack's size
 #define NUM_MISSION_PACKS 25  // real name unknown
+
+// the redefine screen (DrawControllerBound and DrawControllerSetupScreen): its list's top and line heights (on foot
+// with the mouse and keyboard or the joypad, in a car), the actions it lists (on foot, fewer with the mouse and
+// keyboard, and in a car: ControllerActionsAvailableOnFoot's and InCar's sizes), its bindings' columns, the blink of
+// the action being bound, and the list's entries for an action with no binding and for a combination
+#define REDEFINE_LIST_Y 69  // real name unknown
+#define REDEFINE_LINE_SIZE_FOOT 15  // real name unknown
+#define REDEFINE_LINE_SIZE_FOOT_JOYPAD 11  // real name unknown
+#define REDEFINE_LINE_SIZE_CAR 13  // real name unknown
+#define NUM_REDEFINE_FOOT_ACTIONS 28  // real name unknown
+#define NUM_REDEFINE_FOOT_ACTIONS_MOUSE 22  // real name unknown
+#define NUM_REDEFINE_CAR_ACTIONS 25  // real name unknown
+#define REDEFINE_COLUMN_WIDTH 75.0f  // real name unknown
+#define REDEFINE_FLASH_TIME 150  // real name unknown
+#define REDEFINE_NO_ACTION (-1)  // real name unknown
+#define REDEFINE_COMBO (-2)  // real name unknown
+
+// the redefine screen's up and down keys and the menus' left and right keys repeat at most every this many ms
+#define MENU_KEY_REPEAT_TIME 200  // real name unknown
+
+// the height below an entry's y over which the mouse picks it
+#define MENU_OPTION_HOVER_HEIGHT 26  // real name unknown
+
+// the helper text at the screen's bottom right (DisplayHelperText): its place, and its fade: it starts at
+// HELPER_FADE_START (alpha, held at 255 until it drops below) and loses HELPER_FADE_STEP every HELPER_FADE_TIME ms
+#define HELPER_TEXT_X 610.0f  // real name unknown
+#define HELPER_TEXT_BOTTOM 10.0f  // real name unknown
+#define HELPER_FADE_START 300  // real name unknown
+#define HELPER_FADE_STEP 2  // real name unknown
+#define HELPER_FADE_TIME 10  // real name unknown
 
 // the frontend TXDs' sizes, for which LoadAllTextures and SwapTexturesRound make room in the streaming memory
 #define FRONTEND1_TXD_SIZE 0x21000  // real name unknown
