@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The universal (arm64 + x86_64) gtasa-pc.app from two single-architecture builds (docs/macos-port.md#universal):
 Homebrew's libraries are the build machine's architecture only, so each architecture is built on its own machine
-(macos-14 for arm64, an Intel runner for x86_64) and the two .apps are put together here. Every Mach-O file of the
+(macos-15 for arm64, macos-15-intel for x86_64) and the two .apps are put together here. Every Mach-O file of the
 arm64 .app (the executable, Contents/Frameworks' libraries) is joined with the x86_64 .app's file of the same path by
 lipo; a library only one of them has is an error, as the other architecture would fail to load. The rest (Info.plist,
 the icon) is the arm64 .app's. The result is signed ad hoc again.

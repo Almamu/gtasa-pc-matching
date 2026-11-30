@@ -82,7 +82,7 @@ On a Mac with Xcode's command line tools and Homebrew:
 
 ```sh
 brew install cmake pkgconf sdl2 openal-soft ffmpeg libvorbis libogg
-python3 tools/fetch-deps.py   # or unzip the public toolchain zip: only deps/rw36/RW36/Graphics/rwsdk is needed
+python3 tools/fetch-deps.py   # or from the public toolchain zip: deps/rw36/RW36/Graphics/rwsdk, deps/eax40/include, deps/dx90bsdk/sdk/Include
 cmake -S port/linux -B build/macos -DCMAKE_BUILD_TYPE=RelWithDebInfo
 cmake --build build/macos -j8
 build/macos/gtasa-pc.app/Contents/MacOS/gtasa-pc --data "/path/to/GTA San Andreas"
@@ -111,9 +111,9 @@ universal `.app` is two builds joined: `make-universal.py arm64/gtasa-pc.app x86
 
 `.github/workflows/macos-port.yml` (#4664): on pull requests that touch `port/**` or the workflow, and by hand
 (`workflow_dispatch`). It's separate from `verify.yml`, whose `gates` stays the one required check. No secrets and no
-game files: the RenderWare SDK headers come from the public toolchain zip, checked against `config/deps-zip.sha256`.
+game files: the SDK headers (RenderWare, EAX 4.0, DirectX) come from the public toolchain zip, checked against `config/deps-zip.sha256`.
 
-- `build (arm64)` on `macos-14` and `build (x86_64)` on `macos-15-intel`: Homebrew's libraries, configure, build,
+- `build (arm64)` on `macos-15` (GitHub retired the `macos-14` image: a job on it is refused, "not supported") and `build (x86_64)` on `macos-15-intel`: Homebrew's libraries, configure, build,
   the `.app`'s layout, load commands and signature, then a **start with no game files** with Homebrew's Cellar moved
   away, so only bundled libraries can load. `start-check.sh` runs it in a scratch `HOME` four ways (no data folder,
   `--data` empty, `--data` missing, `$GTASA_DATA` empty): each must exit with status 1 and the data-folder message,

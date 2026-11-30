@@ -1,10 +1,10 @@
 # The macOS port's build (docs/macos-port.md#ci, #4664), on GitHub-hosted macOS runners: gtasa-pc.app for arm64
-# (macos-14) and x86_64 (macos-15-intel), each with Homebrew's libraries bundled in, then the universal .app made of
+# (macos-15) and x86_64 (macos-15-intel), each with Homebrew's libraries bundled in, then the universal .app made of
 # the two. Each .app gets a start with no game files: with Homebrew's folder moved away (so only what's bundled can
 # load), it must get to the data-folder check and exit with its message, not crash.
 #
 # Separate from verify.yml, whose `gates` stays the one required check: this runs on pull requests that touch the
-# port, and by hand. It needs no secrets, and no game files: the RenderWare SDK headers the port compiles against come
+# port, and by hand. It needs no secrets, and no game files: the SDK headers the port compiles against (RenderWare, EAX, DirectX) come
 # from the public toolchain zip (as in .github/actions/toolchain), checked against config/deps-zip.sha256.
 name: macos-port
 
@@ -40,7 +40,7 @@ jobs:
       matrix:
         include:
           - arch: arm64
-            runner: macos-14
+            runner: macos-15
           - arch: x86_64
             runner: macos-15-intel
     runs-on: ${{ matrix.runner }}
@@ -65,8 +65,9 @@ jobs:
           path: ~/gtasa-deps/gtasa-buildtools.zip
           key: gtasa-buildtools-${{ hashFiles('config/deps-zip.sha256') }}
 
-      # only the RenderWare SDK's headers are taken out of it: the port needs nothing else of deps/
-      - name: The RenderWare SDK headers
+      # only the SDK headers the port's units include are taken out of it: RenderWare's, EAX 4.0's eax.h (the audio
+      # device units) and the DirectX SDK's
+      - name: The SDK headers
         run: |
           zip=~/gtasa-deps/gtasa-buildtools.zip
           mkdir -p ~/gtasa-deps
@@ -77,7 +78,7 @@ jobs:
             echo "::error::gtasa-buildtools.zip doesn't match config/deps-zip.sha256 (sha256 $(shasum -a 256 "$zip" | cut -d' ' -f1))"
             exit 1
           fi
-          unzip -qo "$zip" 'deps/rw36/RW36/Graphics/rwsdk/*'
+          unzip -qo "$zip" 'deps/rw36/RW36/Graphics/rwsdk/*' 'deps/eax40/include/*' 'deps/dx90bsdk/sdk/Include/*'
           ls deps/rw36/RW36/Graphics/rwsdk/include/d3d9/rwcore.h
 
       - name: Configure
@@ -118,7 +119,7 @@ jobs:
   universal:
     name: universal
     needs: build
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4

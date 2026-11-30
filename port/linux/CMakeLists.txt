@@ -226,6 +226,11 @@ target_include_directories(gtasa_thirdparty PRIVATE ${THIRDPARTY_OUT}/zlib-1.1.3
 target_compile_definitions(gtasa_thirdparty PRIVATE PNG_USER_MEM_SUPPORTED PNG_NO_STDIO PNG_NO_PROGRESSIVE_READ
                            PNG_NO_WRITE_tIME)
 target_compile_options(gtasa_thirdparty PRIVATE -w)
+if(APPLE)
+  # zconf.h's Byte, which it leaves to MacTypes.h on a Mac (port/macos/zlib-byte.h)
+  set_property(SOURCE ${ZLIB_SOURCES} ${PNG_SOURCES} APPEND PROPERTY COMPILE_OPTIONS
+               -include ${ROOT}/port/macos/zlib-byte.h)
+endif()
 
 # The platform layer (platform/, docs/linux-port.md phase 1) and what stands for phases 2-5 until they're in
 # (stubs/: the renderer, the audio device, movies). The window is SDL2's, or headless (no window, no input) when
