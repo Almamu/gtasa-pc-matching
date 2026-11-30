@@ -6,9 +6,9 @@
 #include "../Vehicles/handlingMgr.h"
 #include "../Core/Stats.h"
 
-CWeaponInfo aWeaponInfo[80];
+CWeaponInfo aWeaponInfo[NUM_WEAPON_INFOS];
 
-tAnimAimOffsets CWeaponInfo::ms_aWeaponAimOffsets[21];
+tAnimAimOffsets CWeaponInfo::ms_aWeaponAimOffsets[NUM_WEAPON_AIM_OFFSETS];
 
 char *CWeaponInfo::ms_aWeaponNames[] = {
     "UNARMED",      "BRASSKNUCKLE", "GOLFCLUB",    "NIGHTSTICK",     "KNIFE",       "BASEBALLBAT",
@@ -101,27 +101,27 @@ int32 CWeaponInfo::GetWeaponReloadTime()
     {
         // the rows can't tell this `else return 1000;` from an else-less `return 1000;` and a blank line (sel)
         if (IsWeaponFlagSet(WEAPONINFO_TWIN_PISTOL))
-            return 2000;
+            return WEAPON_TWIN_PISTOL_RELOAD_TIME;
         else
-            return 1000;
+            return WEAPON_RELOAD_TIME;
     }
     else if (IsWeaponFlagSet(WEAPONINFO_LONG_RELOAD))
-        return 1000;
+        return WEAPON_RELOAD_TIME;
     else
     {
         // The original's DWARF has this local, as nMaxReloadSampleTime (WeaponInfo.cpp:209), in a lexical block, and one
         // inlined call per test on every other line (210, 212, 214, 216): an else-if chain storing into it, not
         // Android's returns. Its tests sit one tab deeper than the `if(` / `else if(` tests at 198:5 and 205:10
         // (210:6, 212:11), so the chain is in the block; the rows can't tell `else {` from a bare `{`
-        int32 nMaxReloadSampleTime = 400;
-        if (GetReloadSampleTimeA(false) + 100 > nMaxReloadSampleTime)
-            nMaxReloadSampleTime = GetReloadSampleTimeA(false) + 100;
-        else if (GetReloadSampleTimeA(true) + 100 > nMaxReloadSampleTime)
-            nMaxReloadSampleTime = GetReloadSampleTimeA(true) + 100;
-        else if (GetReloadSampleTimeB(false) + 100 > nMaxReloadSampleTime)
-            nMaxReloadSampleTime = GetReloadSampleTimeB(false) + 100;
-        else if (GetReloadSampleTimeB(true) + 100 > nMaxReloadSampleTime)
-            nMaxReloadSampleTime = GetReloadSampleTimeB(true) + 100;
+        int32 nMaxReloadSampleTime = WEAPON_MIN_RELOAD_TIME;
+        if (GetReloadSampleTimeA(false) + WEAPON_RELOAD_SAMPLE_MARGIN > nMaxReloadSampleTime)
+            nMaxReloadSampleTime = GetReloadSampleTimeA(false) + WEAPON_RELOAD_SAMPLE_MARGIN;
+        else if (GetReloadSampleTimeA(true) + WEAPON_RELOAD_SAMPLE_MARGIN > nMaxReloadSampleTime)
+            nMaxReloadSampleTime = GetReloadSampleTimeA(true) + WEAPON_RELOAD_SAMPLE_MARGIN;
+        else if (GetReloadSampleTimeB(false) + WEAPON_RELOAD_SAMPLE_MARGIN > nMaxReloadSampleTime)
+            nMaxReloadSampleTime = GetReloadSampleTimeB(false) + WEAPON_RELOAD_SAMPLE_MARGIN;
+        else if (GetReloadSampleTimeB(true) + WEAPON_RELOAD_SAMPLE_MARGIN > nMaxReloadSampleTime)
+            nMaxReloadSampleTime = GetReloadSampleTimeB(true) + WEAPON_RELOAD_SAMPLE_MARGIN;
 
         return nMaxReloadSampleTime;
     }

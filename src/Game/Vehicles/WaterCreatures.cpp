@@ -218,11 +218,12 @@ void WaterCreature_c::Update(float deltaTime)
         {
             CVector vec = currPos - FindPlayerPed(0)->GetPosition();
             float distToPlayer = vec.NormaliseAndMag();
-            if (distToPlayer < 5.0f)
+            if (distToPlayer < WATER_CREATURE_SCARE_DIST)
             {
                 m_speedBurstMult = CGeneral::GetRandomNumberInRange(35, 50);
                 m_speedBurstTime = 0;
-                m_speedBurstLength = CGeneral::GetRandomNumberInRange(2000, 4500);
+                m_speedBurstLength =
+                    CGeneral::GetRandomNumberInRange(WATER_CREATURE_SCARED_BURST_MIN_TIME, WATER_CREATURE_SCARED_BURST_MAX_TIME);
                 float heading = CGeneral::GetRadianAngleBetweenPoints(vec.x, vec.y, 0.0f, 0.0f);
                 m_targetHeading = CGeneral::LimitRadianAngle(heading);
                 if (m_id == WC_FISH1 || m_id == WC_FISH2 || m_id == WC_FISH3)
@@ -233,7 +234,8 @@ void WaterCreature_c::Update(float deltaTime)
         {
             m_speedBurstMult = CGeneral::GetRandomNumberInRange(5, 15);
             m_speedBurstTime = 0;
-            m_speedBurstLength = CGeneral::GetRandomNumberInRange(1000, 2500);
+            m_speedBurstLength =
+                CGeneral::GetRandomNumberInRange(WATER_CREATURE_RANDOM_BURST_MIN_TIME, WATER_CREATURE_RANDOM_BURST_MAX_TIME);
         }
 
         float speed = m_speed;
@@ -274,7 +276,7 @@ void WaterCreature_c::Update(float deltaTime)
 
     CVector vec = m_pObject->GetPosition() - TheCamera.GetPosition();
     float distToPlayerSqr = vec.MagnitudeSqr();
-    if (distToPlayerSqr > 3600.0f)
+    if (distToPlayerSqr > WATER_CREATURE_REMOVE_DIST_SQR)
         g_waterCreatureMan.TryToExitGroup(this);
 }
 
@@ -288,7 +290,7 @@ WaterCreatureManager_c::~WaterCreatureManager_c()
 
 bool8 WaterCreatureManager_c::Init()
 {
-    for (int32 i = 0; i < 128; i++)
+    for (int32 i = 0; i < NUM_WATER_CREATURES; i++)
         m_waterCreaturePool.AddItem(&m_waterCreatureItems[i]);
 
     m_lastUpdateTime = 0;
@@ -312,11 +314,11 @@ void WaterCreatureManager_c::Exit()
 
 void WaterCreatureManager_c::Update(float deltaTime)
 {
-    if (FindPlayerPed(0)->GetPlayerData()->m_waterCoverPerc > 50)
+    if (FindPlayerPed(0)->GetPlayerData()->m_waterCoverPerc > WATER_CREATURE_MIN_WATER_COVER)
     {
         int32 currTime = CTimer::GetTimeInMilliseconds();
 
-        if (currTime - m_lastUpdateTime > 1000 && m_waterCreaturePool.GetNumItems() > 0)
+        if (currTime - m_lastUpdateTime > WATER_CREATURE_ADD_TIME && m_waterCreaturePool.GetNumItems() > 0)
         {
             m_lastUpdateTime = currTime;
 
@@ -325,7 +327,7 @@ void WaterCreatureManager_c::Update(float deltaTime)
             creaturePos.y = CGeneral::GetRandomNumberInRange(-1.0f, 1.0f);
             creaturePos.z = 0.0f;
             creaturePos.Normalise();
-            creaturePos *= CGeneral::GetRandomNumberInRange(25.0f, 40.0f);
+            creaturePos *= CGeneral::GetRandomNumberInRange(WATER_CREATURE_ADD_MIN_DIST, WATER_CREATURE_ADD_MAX_DIST);
             creaturePos += TheCamera.GetPosition();
 
             if (!TheCamera.IsSphereVisible(creaturePos, 3.0f))
@@ -334,7 +336,7 @@ void WaterCreatureManager_c::Update(float deltaTime)
 
                 if (CWaterLevel::GetWaterDepth(creaturePos, &waterDepth, &waterZ, NULL))
                 {
-                    if (waterDepth > 4.5f)
+                    if (waterDepth > WATER_CREATURE_MIN_DEPTH)
                     {
                         int32 id = GetRandomWaterCreatureId();
 
@@ -394,13 +396,13 @@ int32 WaterCreatureManager_c::GetRandomWaterCreatureId()
 {
     int32 randNum = CGeneral::GetRandomNumberInRange(0, 100);
 
-    if (randNum < 80)
+    if (randNum < WATER_CREATURE_FISH_CHANCE)
         return CGeneral::GetRandomNumberInRange(WC_FISH1, WC_JELLYFISH1);
 
-    if (randNum < 90)
+    if (randNum < WATER_CREATURE_JELLYFISH_CHANCE)
         return WC_JELLYFISH1 + CGeneral::GetRandomNumberInRange(0, 2);
 
-    if (randNum < 97)
+    if (randNum < WATER_CREATURE_TURTLE_CHANCE)
         return WC_TURTLE;
 
     return WC_DOLPHIN;
@@ -433,7 +435,7 @@ bool8 WaterCreatureManager_c::CanAddWaterCreatureAtPos(int32 id, CVector pos)
 void WaterCreatureManager_c::TryToExitGroup(WaterCreature_c *pWaterCreature)
 {
     int32 numCreaturesInGroup = 0;
-    WaterCreature_c *pCreaturesInGroup[32];
+    WaterCreature_c *pCreaturesInGroup[MAX_WATER_CREATURE_GROUP];
 
     WaterCreature_c *pLeader;
     // libGTASA's select row (709:2) is the closing brace of the NULL test's arm, four lines after the test (705:22)
@@ -465,7 +467,7 @@ void WaterCreatureManager_c::TryToExitGroup(WaterCreature_c *pWaterCreature)
     {
         CVector vec = pCreaturesInGroup[i]->m_pObject->GetPosition() - TheCamera.GetPosition();
         float distToPlayerSqr = vec.MagnitudeSqr();
-        if (distToPlayerSqr <= 3600.0f)
+        if (distToPlayerSqr <= WATER_CREATURE_REMOVE_DIST_SQR)
             return;
     }
 

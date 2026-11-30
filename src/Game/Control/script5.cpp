@@ -2132,9 +2132,9 @@ void CRunningScript::FlameInAngledAreaCheckCommand(Int32 CurrCommand)
     DistanceFrom1To2 = vec1To2.Magnitude();
     DistanceFrom1To4Test = vec1To4.Magnitude();
 
-    // every shot in ShotInfo.cpp's gaShotInfo[100] that may be a flame
+    // every shot in ShotInfo.cpp's gaShotInfo[MAX_SHOTS] that may be a flame
     FlameLoop = 0;
-    while (FlameLoop < 100 && LatestCmpFlagResult == FALSE)
+    while (FlameLoop < MAX_SHOTS && LatestCmpFlagResult == FALSE)
     {
         if (CShotInfo::GetPositionOfPossibleFlame(FlameLoop, FlamePos))
         {

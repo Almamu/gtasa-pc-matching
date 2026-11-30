@@ -17,7 +17,7 @@
 #include "Weapon.h"
 #include "WeaponInfo.h"
 
-CWeaponEffects gCrossHair[2];
+CWeaponEffects gCrossHair[NUM_CROSSHAIRS];
 RwTexture *gpCrossHairTex;
 RwTexture *gpCrossHairTexFlight[2];
 
@@ -38,7 +38,7 @@ CWeaponEffects::~CWeaponEffects()
 
 void CWeaponEffects::Init()
 {
-    for (Int32 C = 0; C < 2; C++)
+    for (Int32 C = 0; C < NUM_CROSSHAIRS; C++)
     {
         gCrossHair[C].m_bRender = false;
         gCrossHair[C].m_vecTargetPos = CVector(0.0f, 0.0f, 0.0f);
@@ -91,12 +91,12 @@ void CWeaponEffects::MarkTarget(Int32 Index, CVector vecTargetPos, uint8 red, ui
 
 void CWeaponEffects::ClearCrossHair(Int32 Index)
 {
-    gCrossHair[Index].clearTargetTimer = CTimer::GetTimeInMilliseconds() + 400;
+    gCrossHair[Index].clearTargetTimer = CTimer::GetTimeInMilliseconds() + CROSSHAIR_CLEAR_TIME;
 }
 
 void CWeaponEffects::ClearCrossHairs()
 {
-    for (Int32 C = 0; C < 2; C++)
+    for (Int32 C = 0; C < NUM_CROSSHAIRS; C++)
         gCrossHair[C].m_bRender = false;
 }
 
@@ -109,7 +109,7 @@ void CWeaponEffects::ClearCrossHairImmediately(Int32 Index)
 // libGTASA DWARF: WeaponEffects.cpp:226 (was ClearCrossHairsImmediately, the label's name)
 void CWeaponEffects::ClearAllCrosshairs()
 {
-    for (Int32 C = 0; C < 2; C++)
+    for (Int32 C = 0; C < NUM_CROSSHAIRS; C++)
         ClearCrossHairImmediately(C);
 }
 
@@ -134,7 +134,7 @@ void CWeaponEffects::Render()
     static float increment[2];
     static bool increFlag[2] = {true, true};
 
-    for (Int32 C = 0; C < 2; C++)
+    for (Int32 C = 0; C < NUM_CROSSHAIRS; C++)
     {
         if (gCrossHair[C].clearTargetTimer && gCrossHair[C].clearTargetTimer < CTimer::GetTimeInMilliseconds())
         {
@@ -407,7 +407,7 @@ void CWeaponEffects::Render()
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)true);
         RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)true);
     }
-    for (Int32 C = 0; C < 2; C++)
+    for (Int32 C = 0; C < NUM_CROSSHAIRS; C++)
         CWorld::Players[C].CrossHair.Render(C);
 }
 
