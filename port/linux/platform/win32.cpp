@@ -4,11 +4,12 @@
 // Nothing here is a window, an input or a sound: those are the platform units' replacements (docs/linux-port.md).
 #include <windows.h>
 
+#include "port_semaphore.h"
+
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <pthread.h>
-#include <semaphore.h>
 #include <stdio.h>
 #include <string>
 #include <sys/stat.h>
@@ -75,9 +76,8 @@ struct ThreadHandle : Handle {
 };
 
 struct SemaphoreHandle : Handle {
-    sem_t semaphore;
-    SemaphoreHandle(LONG initial) : Handle(HANDLE_SEMAPHORE) { sem_init(&semaphore, 0, (unsigned)initial); }
-    ~SemaphoreHandle() { sem_destroy(&semaphore); }
+    PortSemaphore semaphore;
+    SemaphoreHandle(LONG initial) : Handle(HANDLE_SEMAPHORE), semaphore((unsigned)initial) {}
 };
 
 __thread DWORD lastError;
@@ -359,13 +359,10 @@ HANDLE WINAPI CreateSemaphoreA(LPSECURITY_ATTRIBUTES, LONG initial, LONG, LPCSTR
 BOOL WINAPI ReleaseSemaphore(HANDLE object, LONG count, LONG *previous)
 {
     SemaphoreHandle *semaphore = static_cast<SemaphoreHandle *>(object);
-    if (previous) {
-        int value = 0;
-        sem_getvalue(&semaphore->semaphore, &value);
-        *previous = value;
-    }
+    if (previous)
+        *previous = semaphore->semaphore.Value();
     while (count-- > 0)
-        sem_post(&semaphore->semaphore);
+        semaphore->semaphore.Post();
     return TRUE;
 }
 
@@ -381,19 +378,10 @@ DWORD WINAPI WaitForSingleObject(HANDLE object, DWORD milliseconds)
     if (handle->kind == HANDLE_SEMAPHORE) {
         SemaphoreHandle *semaphore = static_cast<SemaphoreHandle *>(handle);
         if (milliseconds == INFINITE) {
-            while (sem_wait(&semaphore->semaphore) == -1 && errno == EINTR) {
-            }
+            semaphore->semaphore.Wait();
             return WAIT_OBJECT_0;
         }
-        struct timespec until;
-        clock_gettime(CLOCK_REALTIME, &until);
-        until.tv_sec += milliseconds / 1000;
-        until.tv_nsec += (long)(milliseconds % 1000) * 1000000L;
-        if (until.tv_nsec >= 1000000000L) {
-            until.tv_sec++;
-            until.tv_nsec -= 1000000000L;
-        }
-        return sem_timedwait(&semaphore->semaphore, &until) == 0 ? WAIT_OBJECT_0 : WAIT_TIMEOUT;
+        return semaphore->semaphore.WaitFor(milliseconds) ? WAIT_OBJECT_0 : WAIT_TIMEOUT;
     }
     return WAIT_OBJECT_0;
 }
@@ -465,6 +453,21 @@ static ssize_t TextRead(void *cookie, char *buffer, size_t size)
     return (ssize_t)out;
 }
 
+#if defined(__APPLE__)
+// macOS has BSD's funopen where glibc has fopencookie (docs/macos-port.md#platform-layer)
+static int TextReadBSD(void *cookie, char *buffer, int size)
+{
+    return (int)TextRead(cookie, buffer, (size_t)(size < 0 ? 0 : size));
+}
+
+static fpos_t TextSeek(void *cookie, fpos_t position, int whence)
+{
+    FILE *file = ((TextReader *)cookie)->file;
+    if (fseeko(file, (off_t)position, whence) != 0)
+        return -1;
+    return (fpos_t)ftello(file);
+}
+#else
 static int TextSeek(void *cookie, off64_t *position, int whence)
 {
     FILE *file = ((TextReader *)cookie)->file;
@@ -473,6 +476,7 @@ static int TextSeek(void *cookie, off64_t *position, int whence)
     *position = ftello(file);
     return 0;
 }
+#endif
 
 static int TextClose(void *cookie)
 {
@@ -491,8 +495,12 @@ FILE *gtasa_fopen(const char *name, const char *mode)
         return file;
     TextReader *reader = new TextReader;
     reader->file = file;
+#if defined(__APPLE__)
+    FILE *text = funopen(reader, TextReadBSD, NULL, TextSeek, TextClose);
+#else
     cookie_io_functions_t functions = {TextRead, NULL, TextSeek, TextClose};
     FILE *text = fopencookie(reader, "r", functions);
+#endif
     if (!text) {
         delete reader;
         return file;

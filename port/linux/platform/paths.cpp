@@ -8,13 +8,18 @@
 // - The user folder holds what the Windows game keeps in "My Documents\GTA San Andreas User Files" (the saves,
 //   gta_sa.set, Gallery, User Tracks, stats.html, replay.rep) and the registry's settings (settings.ini). It's
 //   $GTASA_USER_DIR, or $XDG_DATA_HOME/gtasa-pc, or ~/.local/share/gtasa-pc (the XDG base directory spec's default;
-//   a relative $XDG_DATA_HOME is ignored, as the spec says).
+//   a relative $XDG_DATA_HOME is ignored, as the spec says). On macOS it's $GTASA_USER_DIR, or
+//   ~/Library/Application Support/gtasa-pc (docs/macos-port.md#folders).
+// - A data folder that was given and checked is remembered (data-folder in the user folder), and taken when none is
+//   given and the working directory isn't the game's: a .app started from the Finder starts in /. On macOS the folder
+//   the .app is in is tried after it, for a .app put in the game's folder.
 //
 // The game keeps these paths in fixed buffers: CFileMgr's root and current folder are 128 bytes with a folder name
 // appended, and a save's name, the user folder's with "\GTASAsf8.b", is copied into 100 bytes
 // (CGenericGameStorage::ms_LoadFileName). Windows' paths are short; a Linux one (a Steam library, a deep home) may
 // not be. A folder whose path is longer than kGamePathLimit is given to the game as /proc/self/fd/<n> of the folder
-// held open, which the kernel resolves to the folder itself.
+// held open, which the kernel resolves to the folder itself. macOS has no /proc: there it's a symlink to the folder,
+// /tmp/gtasa-<uid>-<hash>, made by and for the user.
 #include "platform.h"
 
 #include <errno.h>
@@ -25,6 +30,9 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#if defined(__APPLE__)
+#include <mach-o/dyld.h>
+#endif
 
 #include <map>
 #include <string>
@@ -74,11 +82,32 @@ std::string GamePath(const std::string &folder)
     std::map<std::string, std::string>::const_iterator found = aliases.find(folder);
     if (found != aliases.end())
         return found->second;
+#if defined(__APPLE__)
+    // the folder's name hashed (FNV-1a), so the same folder gets the same link each start
+    unsigned hash = 2166136261u;
+    for (size_t i = 0; i < folder.size(); i++)
+        hash = (hash ^ (unsigned char)folder[i]) * 16777619u;
+    char alias[64];
+    snprintf(alias, sizeof(alias), "/tmp/gtasa-%u-%08x", (unsigned)getuid(), hash);
+    char target[4096];
+    ssize_t length = readlink(alias, target, sizeof(target) - 1);
+    bool linked = false;
+    struct stat link;
+    if (length >= 0 && lstat(alias, &link) == 0 && link.st_uid == getuid()) {
+        target[length] = '\0';
+        linked = folder == target;
+        if (!linked)
+            unlink(alias);  // ours, to another folder of the same hash
+    }
+    if (!linked && symlink(folder.c_str(), alias) != 0)
+        return folder;  // someone else's name: the game gets the long path, and may cut it
+#else
     int fd = open(folder.c_str(), O_RDONLY | O_DIRECTORY | O_CLOEXEC);
     if (fd < 0)
         return folder;
     char alias[32];
     snprintf(alias, sizeof(alias), "/proc/self/fd/%d", fd);
+#endif
     if (getenv("GTASA_PORT_TRACE"))
         fprintf(stderr, "paths: %s is %s for the game\n", folder.c_str(), alias);
     return aliases[folder] = alias;
@@ -88,6 +117,56 @@ bool IsGameFolder()
 {
     return access(ResolvePath("models\\gta3.img").c_str(), R_OK) == 0 &&
            access(ResolvePath("data\\gta.dat").c_str(), R_OK) == 0;
+}
+
+// the remembered data folder's file, in the user folder
+std::string RememberedDataFile();
+
+std::string Remembered()
+{
+    FILE *file = fopen(RememberedDataFile().c_str(), "r");
+    if (!file)
+        return std::string();
+    char line[4096];
+    std::string folder;
+    if (fgets(line, sizeof(line), file)) {
+        folder = line;
+        while (!folder.empty() && (folder[folder.size() - 1] == '\n' || folder[folder.size() - 1] == '\r'))
+            folder.erase(folder.size() - 1);
+    }
+    fclose(file);
+    return folder;
+}
+
+void Remember(const std::string &folder)
+{
+    if (Remembered() == folder)
+        return;
+    FILE *file = fopen(RememberedDataFile().c_str(), "w");
+    if (!file)
+        return;
+    fprintf(file, "%s\n", folder.c_str());
+    fclose(file);
+}
+
+// The folder the .app is in (macOS), or empty
+std::string BundleFolder()
+{
+#if defined(__APPLE__)
+    char path[4096];
+    uint32_t size = sizeof(path);
+    if (_NSGetExecutablePath(path, &size) != 0)
+        return std::string();
+    std::string executable = path;
+    // .../Name.app/Contents/MacOS/gta_sa
+    size_t app = executable.rfind(".app/Contents/MacOS/");
+    if (app == std::string::npos)
+        return std::string();
+    size_t slash = executable.rfind('/', app);
+    return slash == std::string::npos || slash == 0 ? std::string("/") : executable.substr(0, slash);
+#else
+    return std::string();
+#endif
 }
 
 }  // namespace
@@ -105,6 +184,10 @@ const char *PortUserDirectory()
         }
         if (own && *own)
             folder = Absolute(own);
+#if defined(__APPLE__)
+        else if (home)
+            folder = std::string(home) + "/Library/Application Support/gtasa-pc";
+#endif
         else if (data && data[0] == '/')
             folder = std::string(data) + "/gtasa-pc";
         else if (home)
@@ -134,6 +217,10 @@ bool PortSelectDataDirectory(int *argc, char **argv)
     const char *given = NULL;
     int kept = 1;
     for (int i = 1; i < *argc; i++) {
+#if defined(__APPLE__)
+        if (!strncmp(argv[i], "-psn_", 5))
+            continue;  // the Finder's process serial number, given to a .app by older macOS
+#endif
         if (!strcmp(argv[i], "--data") && i + 1 < *argc)
             given = argv[++i];
         else if (!strncmp(argv[i], "--data=", 7))
@@ -154,6 +241,18 @@ bool PortSelectDataDirectory(int *argc, char **argv)
             fprintf(stderr, "gta_sa: can't open the data folder %s (%s): %s\n", given, source, strerror(errno));
             return false;
         }
+    } else if (!IsGameFolder()) {
+        // none given, and not started in it: the one remembered, else (macOS) the .app's folder
+        std::string start = CurrentDirectory();
+        std::string candidates[2] = {Remembered(), BundleFolder()};
+        for (int i = 0; i < 2; i++) {
+            if (candidates[i].empty() || chdir(candidates[i].c_str()) != 0)
+                continue;
+            if (IsGameFolder())
+                break;
+        }
+        if (!IsGameFolder() && chdir(start.c_str()) != 0) {
+        }
     }
     if (!IsGameFolder()) {
         fprintf(stderr,
@@ -162,10 +261,15 @@ bool PortSelectDataDirectory(int *argc, char **argv)
                 CurrentDirectory().c_str());
         return false;
     }
+    Remember(CurrentDirectory());
     if (getenv("GTASA_PORT_TRACE"))
         fprintf(stderr, "paths: data %s, user %s\n", CurrentDirectory().c_str(), PortUserDirectory());
     return true;
 }
+
+namespace {
+std::string RememberedDataFile() { return std::string(PortUserDirectory()) + "/data-folder"; }
+}  // namespace
 
 extern "C" char *gtasa_getcwd(char *buffer, size_t size)
 {

@@ -12,7 +12,7 @@
    formats through their 32-bit layouts) and windows.h's LLP64 types. The file formats are read in place, so the target
    must be little-endian, as all three are. */
 #if !defined(__i386__) && !defined(__x86_64__) && !defined(__aarch64__)
-#error "The Linux port builds for i386 (-m32), x86-64 or aarch64 (GTASA_PORT_ARCH)"
+#error "The Linux port builds for i386 (-m32), x86-64 or aarch64 (GTASA_PORT_ARCH); the macOS port for x86-64 or arm64"
 #endif
 #if defined(__BYTE_ORDER__) && __BYTE_ORDER__ != __ORDER_LITTLE_ENDIAN__
 #error "The Linux port needs a little-endian target: the game reads its files and saves in place"

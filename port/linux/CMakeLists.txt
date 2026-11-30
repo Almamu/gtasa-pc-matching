@@ -10,6 +10,10 @@
 #   cmake -S port/linux -B build/linux -DCMAKE_BUILD_TYPE=RelWithDebInfo
 #   cmake --build build/linux -- -k                  (gta_sa)
 #   python3 port/linux/tools/compile-report.py build/linux   (every unit, platform units included)
+#
+# The same file builds the macOS port (docs/macos-port.md) with Apple clang, as a .app: this folder's POSIX layer is
+# shared, its Apple-only parts under __APPLE__ (PLATFORM_MACOS), and port/macos/ has the bundle's own files.
+#   cmake -S port/linux -B build/macos && cmake --build build/macos     (build/macos/gtasa-pc.app)
 cmake_minimum_required(VERSION 3.16)
 project(gtasa-linux C CXX)
 
@@ -18,12 +22,32 @@ get_filename_component(ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../.. ABSOLUTE)
 # The target: i386 (-m32, the default) or x86-64 (#4659, the macOS port's first step: docs/linux-port.md#x86-64), each
 # in a build folder of its own and with the libraries of its own architecture (nix/linux-port-shell.nix's x64 argument);
 # or aarch64 (#4660, Apple Silicon's: docs/linux-port.md#arm64), cross-compiled with cmake/aarch64-linux-gnu.cmake
+if(APPLE)
+  # macOS: 64-bit only, one architecture a build (Homebrew's libraries are the build machine's); the universal .app is
+  # two builds put together (port/macos/tools/make-universal.py). arm64 is aarch64 here
+  if(CMAKE_OSX_ARCHITECTURES MATCHES ";")
+    message(FATAL_ERROR "One architecture a build (CMAKE_OSX_ARCHITECTURES ${CMAKE_OSX_ARCHITECTURES}): docs/macos-port.md#universal")
+  endif()
+  if(CMAKE_OSX_ARCHITECTURES)
+    set(GTASA_APPLE_ARCH ${CMAKE_OSX_ARCHITECTURES})
+  else()
+    set(GTASA_APPLE_ARCH ${CMAKE_HOST_SYSTEM_PROCESSOR})
+  endif()
+  if(GTASA_APPLE_ARCH STREQUAL "arm64")
+    set(GTASA_PORT_ARCH "aarch64" CACHE STRING "The target: x86_64 or aarch64 (arm64)")
+  else()
+    set(GTASA_PORT_ARCH "x86_64" CACHE STRING "The target: x86_64 or aarch64 (arm64)")
+  endif()
+endif()
 set(GTASA_PORT_ARCH "i386" CACHE STRING "The target: i386, x86_64 or aarch64")
 set_property(CACHE GTASA_PORT_ARCH PROPERTY STRINGS i386 x86_64 aarch64)
 if(GTASA_PORT_ARCH STREQUAL "i386")
   # SSE2 for float maths: the same results as x86-64 and arm64 (no x87 extended precision)
   set(GTASA_ARCH_OPTIONS -m32)
   set(GTASA_ARCH_COMPILE_OPTIONS -msse2 -mfpmath=sse)
+elseif(GTASA_PORT_ARCH STREQUAL "x86_64" AND APPLE)
+  set(GTASA_ARCH_OPTIONS)
+  set(GTASA_ARCH_COMPILE_OPTIONS)
 elseif(GTASA_PORT_ARCH STREQUAL "x86_64")
   set(GTASA_ARCH_OPTIONS -m64)
   set(GTASA_ARCH_COMPILE_OPTIONS)
@@ -36,6 +60,9 @@ elseif(GTASA_PORT_ARCH STREQUAL "aarch64")
 else()
   message(FATAL_ERROR "GTASA_PORT_ARCH is ${GTASA_PORT_ARCH}: i386, x86_64 or aarch64")
 endif()
+if(APPLE AND GTASA_PORT_ARCH STREQUAL "i386")
+  message(FATAL_ERROR "macOS runs no 32-bit code: GTASA_PORT_ARCH is x86_64 or aarch64")
+endif()
 message(STATUS "Linux port: ${GTASA_PORT_ARCH}")
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
@@ -44,6 +71,17 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(GTASA_RW_INCLUDE "${ROOT}/deps/rw36/RW36/Graphics/rwsdk/include/d3d9" CACHE PATH "RenderWare 3.6 SDK headers")
 if(NOT EXISTS "${GTASA_RW_INCLUDE}/rwcore.h")
   message(FATAL_ERROR "No rwcore.h in GTASA_RW_INCLUDE (${GTASA_RW_INCLUDE}): fetch deps/ (tools/fetch-deps.py) or set it")
+endif()
+
+# macOS: Homebrew's OpenAL Soft is keg-only (macOS has its own, older OpenAL framework), so its pkg-config folder is
+# added; the others are in Homebrew's prefix, which its pkg-config reads (docs/macos-port.md#dependencies)
+if(APPLE)
+  foreach(prefix /opt/homebrew /usr/local)
+    if(EXISTS ${prefix}/opt/openal-soft/lib/pkgconfig)
+      set(ENV{PKG_CONFIG_PATH} "${prefix}/opt/openal-soft/lib/pkgconfig:$ENV{PKG_CONFIG_PATH}")
+      break()
+    endif()
+  endforeach()
 endif()
 
 # Ogg Vorbis for AEVorbisDecoder and the stream thread: the system's (i386) libvorbisfile
@@ -98,6 +136,11 @@ add_library(gtasa_port_flags INTERFACE)
 # PLATFORM_LINUX: the OS-specific code; GTA_PORT: the portable, architecture-dependent forms #4421 puts under it
 # (pointer-wide ids, the pools' slot checks), so a later x86-64 build needs no other switch
 target_compile_definitions(gtasa_port_flags INTERFACE PLATFORM_LINUX GTA_PORT NONMATCHING NOASM)
+# macOS: PLATFORM_LINUX names the shared POSIX layer (src/'s few tests of it mean "a port, no DirectX SDK"), and
+# PLATFORM_MACOS the Apple parts on top (docs/macos-port.md#platform-layer)
+if(APPLE)
+  target_compile_definitions(gtasa_port_flags INTERFACE PLATFORM_MACOS)
+endif()
 target_compile_options(gtasa_port_flags INTERFACE
   ${GTASA_ARCH_OPTIONS} ${GTASA_ARCH_COMPILE_OPTIONS} -fno-strict-aliasing
   # char is signed, as on x86 (cl's default; RenderWare, the libraries and the port's own code were written on it), where
@@ -307,6 +350,9 @@ add_executable(gta_sa $<TARGET_OBJECTS:gtasa_game> $<TARGET_OBJECTS:gtasa_render
                $<TARGET_OBJECTS:gtasa_thirdparty> $<TARGET_OBJECTS:gtasa_platform> ${RENDERER_OBJECTS})
 set_target_properties(gta_sa PROPERTIES LINKER_LANGUAGE CXX)
 target_link_libraries(gta_sa PRIVATE gtasa_port_flags pthread m)
+if(APPLE)
+  include(${ROOT}/port/macos/bundle.cmake)
+endif()
 if(SDL2_FOUND)
   target_link_libraries(gta_sa PRIVATE PkgConfig::SDL2)
 endif()

@@ -13,13 +13,13 @@
 #include <GLES2/gl2.h>
 
 #include <pthread.h>
-#include <semaphore.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 
 #include "../../platform/platform.h"
+#include "../../platform/port_semaphore.h"
 #include "../OSWrapper/OS_BASE/OS/OSDebug.h"
 #include "../OSWrapper/OS_BASE/OS/OSMutex.h"
 #include "../OSWrapper/OS_BASE/OS/OSSemaphore.h"
@@ -85,23 +85,16 @@ void OS_MutexRelease(OSMutex fromMutex) { pthread_mutex_unlock((pthread_mutex_t 
 
 OSSemaphore OS_SemaphoreCreate()
 {
-    sem_t *semaphore = new sem_t;
-    sem_init(semaphore, 0, 0);
-    return semaphore;
+    return new PortSemaphore(0);
 }
 
 void OS_SemaphoreDelete(OSSemaphore toDelete)
 {
-    sem_destroy((sem_t *)toDelete);
-    delete (sem_t *)toDelete;
+    delete (PortSemaphore *)toDelete;
 }
 
-void OS_SemaphorePost(OSSemaphore onSem) { sem_post((sem_t *)onSem); }
-void OS_SemaphoreWait(OSSemaphore forSem)
-{
-    while (sem_wait((sem_t *)forSem) != 0)
-        ;
-}
+void OS_SemaphorePost(OSSemaphore onSem) { ((PortSemaphore *)onSem)->Post(); }
+void OS_SemaphoreWait(OSSemaphore forSem) { ((PortSemaphore *)forSem)->Wait(); }
 
 // PC: the render queue's thread sleeps until the main thread has work for it (#4654). Android's polls its queue with a
 // 30 us sleep (rq/RenderQueue.cpp's GraphicsThread): a wake-up each 30-80 us whether or not there is work, and up to
@@ -141,12 +134,17 @@ struct ThreadStart
 {
     OSThreadFunction function;
     void *data;
+    char name[16];  // macOS names only the calling thread (docs/macos-port.md#platform-layer)
 };
 
 void *ThreadMain(void *startIn)
 {
     ThreadStart start = *(ThreadStart *)startIn;
     delete (ThreadStart *)startIn;
+#if defined(__APPLE__)
+    if (start.name[0])
+        pthread_setname_np(start.name);
+#endif
     return (void *)(size_t)start.function(start.data);
 }
 
@@ -160,14 +158,19 @@ OSThreadHandle OS_ThreadLaunch(OSThreadFunction function, void *functionData, un
     ThreadStart *start = new ThreadStart;
     start->function = function;
     start->data = functionData;
+    start->name[0] = '\0';
+    if (threadName)
+        snprintf(start->name, sizeof(start->name), "%s", threadName);
     pthread_t *thread = new pthread_t;
     if (pthread_create(thread, NULL, ThreadMain, start) != 0) {
         delete start;
         delete thread;
         return NULL;
     }
+#if !defined(__APPLE__)
     if (threadName)
         pthread_setname_np(*thread, threadName);
+#endif
     return thread;
 }
 
