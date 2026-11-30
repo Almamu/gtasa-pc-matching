@@ -35,7 +35,9 @@ bssdump), each unit first scored alone (fpb's u2.py) with an experiment hook for
 | LINK 7 image, bytes differ (compact exe) | 7,632 | **6,495** (-1,137) |
 | `.bss` (bssdump) | | 0 of 473 objects differ |
 
-COUNTWINDOWS
+`count-windows.py --shifts -2:2`: all 19 count-fragile functions match at 0. Stats 55a780 is now -0..+1 (was -2..+0:
+its payment's extra enumerator moved it up one); the tight ones otherwise as on main: 4e6f60 -2..+0, 52fe10 -1..+2,
+5f8180 -2..+1, the rest -2..+2 (Camera's four included).
 
 ## Learned
 
@@ -65,7 +67,11 @@ COUNTWINDOWS
 
 ## Gates
 
-GATES
+On the final tree (main 71c43285a + this branch), each run on its own: build.py `matches`; build/gta_sa.exe and
+build/gta_sa_original.exe start 23343eaae1b8ec10, build/gta_sa_normal.exe equals config/gta_sa_normal.sha256;
+`try-func.py --all` 0 failed; `build.py --nonmatching --link-only` built; check-relocation.py 0 bytes differ with no
+pointer to explain them; `link7.py --nonmatching --check` exit 0; `gen-ide.py --check` and `check-build-tools.py`
+exit 0.
 
 Kit: `~/.cache/gtasa-maintainer/fpc/` (fpa's and fpb's, plus recs.py: a unit's `ex` and `.pch` records merged by offset
 for its seq2 names; grid.sh: u2 and own bytes for units under header variants; mkh.py; bss1.py).
