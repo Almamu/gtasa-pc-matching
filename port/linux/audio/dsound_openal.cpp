@@ -520,3 +520,10 @@ extern "C" HRESULT WINAPI EAXDirectSoundCreate8(GUID *, LPDIRECTSOUND8 *out, IUn
     *out = device;
     return DS_OK;
 }
+
+// DirectSound's: the same device, which the movies' sound renderer opens (port/linux/movie/dshow_ffmpeg.cpp), as
+// DirectShow's plays through DirectSound. It is closed before CAEAudioHardware::Initialise opens the game's
+extern "C" HRESULT WINAPI DirectSoundCreate8(const GUID *, LPDIRECTSOUND8 *out, LPUNKNOWN)
+{
+    return EAXDirectSoundCreate8(NULL, out, NULL);
+}

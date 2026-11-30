@@ -4,8 +4,8 @@
 # given only here, and its Win32/DirectX stand-in headers (include/) are only in this build's search path.
 #
 # It compiles every unit of src/ that isn't a platform unit (platform-units.cmake), the game's third-party libraries,
-# the port's platform layer (platform/: SDL2 or headless; stubs/: no movies yet, the D3D9 entry points), the audio
-# device (audio/: DirectSound on OpenAL) and
+# the port's platform layer (platform/: SDL2 or headless; stubs/: the D3D9 entry points), the audio
+# device (audio/: DirectSound on OpenAL), the movies (movie/: DirectShow on FFmpeg) and
 # the renderer (renderer/: Android's RWMBR GL ES 2 driver, with SDL2), and links them into gta_sa (docs/linux-port.md).
 #   cmake -S port/linux -B build/linux -DCMAKE_BUILD_TYPE=RelWithDebInfo
 #   cmake --build build/linux -- -k                  (gta_sa)
@@ -217,11 +217,36 @@ else()
   message(STATUS "Linux port: renderer null")
 endif()
 
+# The movies (phase 5, docs/linux-port.md#movies): osw.cpp's player on movie/dshow_ffmpeg.cpp's DirectShow, which
+# decodes with FFmpeg (libavformat, libavcodec, libswscale, libswresample) and draws with the renderer, so it needs the
+# GL ES 2 one; without them stubs/movie_null.cpp's DirectShow makes no graph and the movies are skipped
+set(GTASA_PORT_MOVIES "auto" CACHE STRING "The movies: ffmpeg, null, or auto (ffmpeg if found, with the GL ES 2 renderer)")
+set_property(CACHE GTASA_PORT_MOVIES PROPERTY STRINGS auto ffmpeg null)
+if(GLESV2_FOUND AND NOT GTASA_PORT_MOVIES STREQUAL "null")
+  pkg_check_modules(FFMPEG IMPORTED_TARGET libavformat libavcodec libavutil libswscale libswresample)
+endif()
+if(GTASA_PORT_MOVIES STREQUAL "ffmpeg" AND NOT FFMPEG_FOUND)
+  message(FATAL_ERROR "GTASA_PORT_MOVIES is ffmpeg, but the GL ES 2 renderer or an (i386) FFmpeg isn't found")
+endif()
+if(FFMPEG_FOUND)
+  set(MOVIE_SOURCE movie/dshow_ffmpeg.cpp)
+  # FFmpeg's headers are C99 and newer C++'s
+  set_property(SOURCE movie/dshow_ffmpeg.cpp APPEND PROPERTY COMPILE_OPTIONS -std=gnu++11)
+  if(OPENAL_FOUND)
+    # its sound on the port's DirectSound (audio/dsound_openal.cpp)
+    set_property(SOURCE movie/dshow_ffmpeg.cpp APPEND PROPERTY COMPILE_DEFINITIONS GTASA_PORT_MOVIE_SOUND)
+  endif()
+  message(STATUS "Linux port: movies FFmpeg")
+else()
+  set(MOVIE_SOURCE stubs/movie_null.cpp)
+  message(STATUS "Linux port: movies null")
+endif()
+
 # the ones that read the game's headers get its flags (the precompiled header's text, /J)
 set(PLATFORM_GAME_SOURCES platform/osw_linux.cpp platform/cdstream_linux.cpp platform/aliases.cpp ${WINDOW_SOURCE}
     ${RENDER_SOURCE} stubs/usertracks_null.cpp)
 set(PLATFORM_SOURCES platform/win32.cpp platform/crt.c platform/paths.cpp platform/settings.cpp platform/dinput_port.cpp
-    stubs/movie_null.cpp
+    ${MOVIE_SOURCE}
     ${PLATFORM_GAME_SOURCES})
 if(OPENAL_FOUND)
   list(APPEND PLATFORM_SOURCES ${AUDIO_SOURCES})
@@ -245,6 +270,9 @@ endif()
 if(OPENAL_FOUND)
   target_link_libraries(gtasa_platform PRIVATE PkgConfig::OPENAL)
 endif()
+if(FFMPEG_FOUND)
+  target_link_libraries(gtasa_platform PRIVATE PkgConfig::FFMPEG)
+endif()
 
 # The game: every port unit, RenderWare, the libraries and the platform layer
 add_executable(gta_sa $<TARGET_OBJECTS:gtasa_game> $<TARGET_OBJECTS:gtasa_renderware>
@@ -259,6 +287,9 @@ if(GLESV2_FOUND)
 endif()
 if(OPENAL_FOUND)
   target_link_libraries(gta_sa PRIVATE PkgConfig::OPENAL)
+endif()
+if(FFMPEG_FOUND)
+  target_link_libraries(gta_sa PRIVATE PkgConfig::FFMPEG)
 endif()
 
 # the platform units, compiled as they are: not built by default, there for compile-report.py's count

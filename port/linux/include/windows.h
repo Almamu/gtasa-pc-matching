@@ -179,6 +179,18 @@ DWORD WINAPI SuspendThread(HANDLE thread);
 BOOL WINAPI ClientToScreen(HWND window, LPPOINT point);
 BOOL WINAPI SetCursorPos(int x, int y);
 int WINAPI ShowCursor(BOOL show);
+/* and the window calls osw.cpp's movie player makes (CreateVideoPlayer, videoPlayerShow): the window layer's */
+BOOL WINAPI UpdateWindow(HWND window);
+BOOL WINAPI GetClientRect(HWND window, LPRECT rect);
+HWND WINAPI SetFocus(HWND window);
+#define CP_ACP 0
+/* the movie's name as the wide string DirectShow's RenderFile takes (platform/win32.cpp: ASCII, as the names are) */
+int WINAPI MultiByteToWideChar(UINT codePage, DWORD flags, LPCSTR multiByte, int multiByteLength, WCHAR *wide,
+                               int wideLength);
+#define WS_CHILD 0x40000000L
+#define WS_CLIPSIBLINGS 0x04000000L
+#define WS_CLIPCHILDREN 0x02000000L
+#define WM_USER 0x0400
 
 LPSTR WINAPI lstrcpyA(LPSTR destination, LPCSTR source);
 LPSTR WINAPI lstrcatA(LPSTR destination, LPCSTR source);
