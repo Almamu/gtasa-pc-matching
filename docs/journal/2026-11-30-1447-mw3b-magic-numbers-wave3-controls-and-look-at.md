@@ -18,7 +18,12 @@ src/Game/Control/ are switched to them:
   compressed vertices (18 literals). It is the same 1/128 unit that CompressedFloat.h's own decompression uses. The six
   lines were over 120 columns and are now wrapped.
 
-That makes 259 literals in 18 files, with 10 new defines and no new `#include`. Every edited line already reached its
+- Camera.cpp, wave 2's leftovers there (#4456 is closed, and no one holds the file): `PAD_STICK_RANGE` (Pad.h) for
+  Process_M16_1stPerson's `fStickX/Y / 128.0f`, IsItTimeForNewcam's `stickRange` and Process_Cam_TwoPlayer's ±128
+  clamp of the two pads' summed AimWeaponLeftRight (7), and `DEFAULT_SCREEN_HEIGHT` (skeleton.h) for GetScreenRect's
+  wide screen borders' `1.0f / 448.0f` (2).
+
+That makes 268 literals in 18 files, with 10 new defines and no new `#include`. Every edited line already reached its
 header through the file's own include lines before the use.
 
 ## Decided
@@ -29,3 +34,5 @@ header through the file's own include lines before the use.
 - Frontend.cpp's `DisablePlayerControls = 1` stays a literal. It's #4475's claim, and it sets the whole word, not the
   camera bit.
 - The calls in src/Game/Control/ (script8, script9, script13, conversations) are left to wave 3's Control agent.
+- Camera.cpp's `70.0f`s stay: some are the default FOV (Draw.h's `DEFAULT_FOV`), but others are angles, speeds or
+  zoom limits, and telling them apart needs a pass of its own.

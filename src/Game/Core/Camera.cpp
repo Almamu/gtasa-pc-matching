@@ -2613,10 +2613,10 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
         {
             if (bAttachedToEntity)
             {
-                StickBetaOffset = fStickX / 128.0f;
+                StickBetaOffset = fStickX / PAD_STICK_RANGE;
                 StickBetaOffset =
                     StickBetaOffset * CMaths::Abs(StickBetaOffset) * (0.04f * (FOV / 80.0f)) * CTimer::GetTimeStep();
-                StickAlphaOffset = fStickY / 128.0f;
+                StickAlphaOffset = fStickY / PAD_STICK_RANGE;
                 StickAlphaOffset = StickAlphaOffset * CMaths::Abs(StickAlphaOffset) * (0.034285713f * (FOV / 80.0f)) *
                                    CTimer::GetTimeStep();
             }
@@ -4680,9 +4680,9 @@ void CCamera::GetScreenRect(CRect &rect)
     if (m_WideScreenOn)
     {
         rect.top = m_ScreenReductionPercentage / 100.0f * (RsGlobal.screenHeight / 2) -
-                   22.0f * (RsGlobal.screenHeight * (1.0f / 448.0f));
+                   22.0f * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT));
         rect.bottom = RsGlobal.screenHeight - m_ScreenReductionPercentage / 100.0f * (RsGlobal.screenHeight / 2) -
-                      14.0f * (RsGlobal.screenHeight * (1.0f / 448.0f));
+                      14.0f * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT));
     }
     else
     {
@@ -8856,7 +8856,7 @@ bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
     // PC's flag is set while the stick is back near the middle, where Android's is set once it has switched
     static bool gRightStickCinematicCameraSwitchReturnedToZero = true;
     float stickXAbs = CMaths::Abs(fStickX);
-    float stickRange = 128.0f;
+    float stickRange = PAD_STICK_RANGE;
     if (stickXAbs <= stickRange * 0.25f)
     {
         gRightStickCinematicCameraSwitchReturnedToZero = true;
@@ -12537,10 +12537,10 @@ void CCam::Process_Cam_TwoPlayer()
         float StickBetaOffset = -CPad::GetPad(0)->AimWeaponLeftRight(CWorld::Players[0].pPed);
         StickBetaOffset -= CPad::GetPad(1)->AimWeaponLeftRight(CWorld::Players[1].pPed);
 
-        if (StickBetaOffset > 128.0f)
-            StickBetaOffset = 128.0f;
-        else if (StickBetaOffset < -128.0f)
-            StickBetaOffset = -128.0f;
+        if (StickBetaOffset > PAD_STICK_RANGE)
+            StickBetaOffset = PAD_STICK_RANGE;
+        else if (StickBetaOffset < -PAD_STICK_RANGE)
+            StickBetaOffset = -PAD_STICK_RANGE;
 
         StickBetaOffset = AIMWEAPON_STICK_SENS * AIMWEAPON_STICK_SENS * CMaths::Abs(StickBetaOffset) * StickBetaOffset *
                           ((1.0f / 14.0f) * (FOV / 80.0f));
