@@ -30,6 +30,14 @@ when `GTASA_HEADLESS_FRAMES` frames have passed. With `GTASA_PORT_PLAY` set it l
 does: it loads the level (`CGame::Initialise`: the map's IDEs and IPLs, the streaming, the script) and **runs the game's
 own frames** (`GS_PLAYING_GAME`). Measured: 3,000 frames of the front end, and 3,000 frames into a new game, each exit 0.
 
+**With SDL2** (#4448) it links against the nix shell's i686 SDL2 (sdl2-compat 2.32 over SDL3) and runs in a window:
+measured on Xvfb (`port/linux/tools/xvfb-check.py`), the window opens, the event loop runs, the video modes come from
+SDL2, the game reaches the front end (a blank window: the renderer is phase 2), keys reach the menu (Return on "Start
+Game", "New Game" starts a game), and closing the window (Alt+F4 through a window manager, or SIGTERM, both SDL's quit
+event) ends it with exit 0. Started from the menu, the game then crashes in its first population update
+(`CPopulation::GeneratePedsAtAttractors`, a bad 2d effect from `CEntity::GetRandom2dEffect`); `GTASA_PORT_PLAY` starts
+it without the crash in both window layers (#4569).
+
 `port/linux/tools/compile-report.py` compiles every unit with its own command, platform units included:
 
 | compiler (`-m32`) | port units | platform units (to be replaced) | all of src/ | links |
@@ -64,7 +72,7 @@ Pad.cpp, ControllerConfig.cpp and Frontend_PC.cpp compile with no change: the po
 | file | in place of | what it does |
 |---|---|---|
 | `osw_linux.cpp` | `win/osw.cpp` | `main` and WinMain's state machine as it is (splashes, movies, front end, game, restart), the `ps*` functions, video modes and psSelectDevice, MainWndProc's focus, keys and mouse, `gtaTranslateShiftKey`, InitUserDirectories, CGamma, DirectInput's mouse on the window layer's. No pads yet (`CapturePad`: phase 4). A crash prints the game state and a backtrace |
-| `window_sdl2.cpp`, `window_null.cpp` | the Win32 window, DirectDraw's modes | `platform.h`'s window layer: SDL2's window, events, keys (gtaTranslateKey's mapping), modes, cursor and relative mouse; or headless |
+| `window_sdl2.cpp`, `window_null.cpp` | the Win32 window, DirectDraw's modes | `platform.h`'s window layer: SDL2's window, events, keys (gtaTranslateKey's mapping), [video modes](#video-modes), cursor and relative mouse; or headless |
 | `paths.cpp` | the install folder, "My Documents" | the [data and user folders](#folders) |
 | `settings.cpp` | the registry | `settings.ini` in the user folder |
 | `cdstream_linux.cpp` | `IOP/cdstream/eecdstream_osw.cpp` | the CD stream on one pthread reader with `pread`, PC's queue and channels; `CdStreamSync` waits on a condition, so it can't miss a read's end as PC's semaphore can (the loading-screen stall under wine) |
@@ -90,14 +98,18 @@ cmake -S port/linux -B build/linux             # -DGTASA_PORT_WINDOW=headless fo
 cmake --build build/linux -- -k
 python3 port/linux/tools/compile-report.py build/linux
 GTASA_HEADLESS_FRAMES=3000 GTASA_PORT_TRACE=1 build/linux/gta_sa --data <the game's folder>   # GTASA_PORT_PLAY=1: into a game
+# the SDL2 build on a virtual display: the window, the modes, the states it passed, how it ended
+nix-shell nix/linux-port-shell.nix --arg withXvfb true \
+  --run 'python3 port/linux/tools/xvfb-check.py build/linux/gta_sa <the game's folder> --windowed'
 ```
 
 It needs a multilib compiler and the i686 libraries in [Dependencies](#dependencies). The RenderWare 3.6 SDK headers come
-from `deps/` (`GTASA_RW_INCLUDE`). The machine phase 1 was measured on has neither: it was built with the x86-64 glibc
-headers and an empty `gnu/stubs-32.h`, and linked by hand (a toolchain file in the scratchpad) against the i686 glibc
-and libstdc++ runtimes already in its nix store, with no crtbegin.o (`__dso_handle` given by a one-line object) and no
-SDL2 (the headless window layer; `window_sdl2.cpp` compiles against SDL2's headers but wasn't linked). Nothing was
-downloaded.
+from `deps/` (`GTASA_RW_INCLUDE`). Phase 1 was measured without the nix shell: built with the x86-64 glibc headers and
+linked by hand against the i686 runtimes already in the nix store, headless. Since #4448 the shell is the way: it
+fetches the i686 clang, glibc and libraries from the nix binary cache, and `cmake` finds SDL2 and the rest through
+pkg-config with no toolchain file. `xvfb-check.py` runs the game on Xvfb with `WAYLAND_DISPLAY` dropped and
+`SDL_VIDEODRIVER=x11`, so it never opens a window on the desktop; `--wm <a window manager>` for full screen, which
+needs one to honour `_NET_WM_STATE_FULLSCREEN`, `--keys` for input through XTEST, `--close wm` for Alt+F4.
 
 ### Folders
 
@@ -128,6 +140,16 @@ downloaded.
   (cdstream_linux.cpp). The IMG archives' entries are already looked up without case (`CDirectory::FindItem`'s
   `_stricmp`). Nothing else in the generic units opens a file; the Windows-only ways
   (`FindFirstFile`, `_findfirst`, `GetFileAttributes`) are in platform units.
+
+### Video modes
+
+PC offers only full-screen (exclusive) modes, from its D3D9 adapter, and starts in 800x600x32 (`psSelectDevice`). The
+SDL2 window layer lists the display's modes and, as Wayland and Xvfb list only the desktop's, the sizes a Windows
+desktop offers (640x480, 800x600, 1024x768 ... ) up to the desktop's, by width then height as the adapter does. Each
+is full screen: the window covers the desktop (`SDL_WINDOW_FULLSCREEN_DESKTOP`, no mode change) and the renderer is
+to scale the game's back buffer to it, so a full-screen window's size changes don't resize the game's camera.
+`$GTASA_PORT_WINDOWED` keeps it a window of the mode's size instead (for development; PC has no windowed mode).
+Setting a mode (`RwEngineSetVideoMode`, the menu's `RwD3D9ChangeVideoMode`) goes to `PortWindowSetVideoMode`.
 
 How a unit gets through:
 
@@ -349,7 +371,8 @@ item says what's PC's truth. "Exclude" means don't port it; "PC values" means po
 
 ## Dependencies
 
-Nothing has been downloaded. Each of these needs the user's OK before it's fetched or vendored.
+Each of these needed the user's OK before it was fetched or vendored; the approved ones (below) come from the nix
+shell's binary cache, none of them in the tree.
 
 | dependency | for | Android uses it? | licence | i386 packages |
 |---|---|---|---|---|
@@ -364,6 +387,7 @@ Nothing has been downloaded. Each of these needs the user's OK before it's fetch
 | zlib, libpng, libjpeg | already in the tree from their original releases (#2745) | yes | zlib / libpng / IJG | none (built from `thirdparty/`) |
 | RenderWare 3.6 SDK headers (`deps/rw36`) | rwcore.h, rpworld.h ... | its own RWMBR headers | proprietary, the user's copy | none: `deps/` |
 | CMake ≥ 3.16, Python 3 | the build and its reports | — | BSD-3 / PSF | everywhere |
+| (testing only) Xvfb, xdotool, xwininfo, xprop | `port/linux/tools/xvfb-check.py`: the SDL2 build on a virtual display | — | MIT | `xvfb xdotool x11-utils`; Nix: the shell's `--arg withXvfb true` |
 
 The user approved SDL2, GLES2/EGL (Mesa, libglvnd), OpenAL Soft, libogg/libvorbis and FFmpeg as **system packages**
 (2026-11-30), none copied into the tree. What to install for the build and phases 1-5, by distribution:
@@ -407,6 +431,7 @@ The compat layer, the stand-in headers, the Win32 subset, the CMake build, and t
 - Port the CD stream to a pthread reader (eecdstream_osw.cpp).
 - Make every `RwFopen`/`CFileMgr` path case-insensitive (`ResolvePath`).
 - Link a first executable with the renderer and audio stubbed: the game runs headless to its first frame.
+- Link SDL2 and run windowed into the front end (#4448, done: [Where it stands](#where-it-stands-2026-11-30-phase-1-the-platform-layer-first-link)).
 - With gcc, fix TaskSeekEntity.h's templates. Only in a way that's free for the matching build: those headers'
   symbol counts are count-fragile (EventHandler.cpp 4c2610), so if no free way exists, gcc stays unsupported and clang
   is the port's compiler.

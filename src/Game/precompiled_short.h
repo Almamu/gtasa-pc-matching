@@ -4,8 +4,8 @@
 // precompiled.h or precompiled_tlate.h: their copies of those six headers' inlines then come at the include lines where
 // the original's copy runs have them, which no place in a precompiled list gives (ilw, #3750 7261871189), with the same
 // bytes and .bss (fpa, docs/journal/2026-11-30-*-fpa-*). Timer.h stays after tag.h's place, as the tlate header has it:
-// script12.obj's IsCamTrackScriptRunning and IsCamMoveScriptRunning need it there. Its name is ours (the original's is
-// unknown). Keep the rest of the list as precompiled_tlate.h's.
+// script12.obj's IsCamTrackScriptRunning and IsCamMoveScriptRunning needed it there (script12.cpp is on
+// precompiled_mfirst.h since, #4475 lc2). Its name is ours (the original's is unknown). Keep the rest of the list as precompiled_tlate.h's.
 #ifdef __cplusplus
 #include "Game/Core/Clock.h"
 #include "Game/Core/FileMgr.h"

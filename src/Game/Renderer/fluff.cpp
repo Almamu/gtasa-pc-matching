@@ -56,11 +56,11 @@ char ScrollMessageTime[] = "THE TIME IS 12:34    ";
 char ScrollTimeString[] = "12:34";
 char ScrollDotsString[] = ". ";
 
-RwImVertexIndex TrailIndices[32] = {0, 1, 1, 2,  2,  3,  3,  4,  4,  5,  5,  6,  6,  7,  7,  8,
+RwImVertexIndex TrailIndices[NUM_PLANE_TRAIL_POINTS * 2] = {0, 1, 1, 2,  2,  3,  3,  4,  4,  5,  5,  6,  6,  7,  7,  8,
                                     8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16};
 
-CEscalator CEscalators::aArray[32];
-CPlaneTrail CPlaneTrails::aArray[3];
+CEscalator CEscalators::aArray[NUM_ESCALATORS];
+CPlaneTrail CPlaneTrails::aArray[NUM_PLANE_TRAILS];
 bool deletingEscalator;
 // real name unknown: nothing in the original refers to c6e980-c6e98b, the start of the file's .bss ahead of
 // deletingEscalator (credits.cpp's ends at c6e97d), so it's defined after it, as the precompiled header lays out the
@@ -98,7 +98,7 @@ void CPlaneTrail::Init()
 {
     Int32 Point;
 
-    for (Point = 0; Point < 16; Point++)
+    for (Point = 0; Point < NUM_PLANE_TRAIL_POINTS; Point++)
         aTimeWhenAdded[Point] = 0;
 }
 
@@ -112,10 +112,10 @@ void CPlaneTrail::Render(float WeatherAlpha)
     Alpha = WeatherAlpha * 110.0f;
     if (Alpha)
     {
-        for (Segment = 0; Segment < 16; Segment++)
+        for (Segment = 0; Segment < NUM_PLANE_TRAIL_POINTS; Segment++)
         {
             Age = CTimer::GetTimeInMilliseconds() - aTimeWhenAdded[Segment];
-            if (Age > 30000)
+            if (Age > PLANE_TRAIL_POINT_LIFE)
                 aTimeWhenAdded[Segment] = 0;
             else if (aTimeWhenAdded[Segment])
             {
@@ -149,10 +149,10 @@ void CPlaneTrail::RegisterPoint(CVector Coors)
 {
     bool bShifted = false;
 
-    if (aTimeWhenAdded[0] && CTimer::GetTimeInMilliseconds() - aTimeWhenAdded[0] > 2000)
+    if (aTimeWhenAdded[0] && CTimer::GetTimeInMilliseconds() - aTimeWhenAdded[0] > PLANE_TRAIL_POINT_INTERVAL)
     {
         bShifted = true;
-        for (Int32 C = 15; C > 0; C--)
+        for (Int32 C = NUM_PLANE_TRAIL_POINTS - 1; C > 0; C--)
         {
             aPoints[C] = aPoints[C - 1];
             aTimeWhenAdded[C] = aTimeWhenAdded[C - 1];
@@ -167,7 +167,7 @@ void CPlaneTrail::RegisterPoint(CVector Coors)
 void CPlaneTrails::Init()
 {
     Int32 Trail;
-    for (Trail = 0; Trail < 3; Trail++)
+    for (Trail = 0; Trail < NUM_PLANE_TRAILS; Trail++)
         aArray[Trail].Init();
 }
 
@@ -184,7 +184,7 @@ void CPlaneTrails::Render()
 
     if (WeatherAlpha > 0.0001f)
     {
-        for (Trail = 0; Trail < 3; Trail++)
+        for (Trail = 0; Trail < NUM_PLANE_TRAILS; Trail++)
             aArray[Trail].Render(WeatherAlpha);
     }
 }
@@ -279,13 +279,13 @@ void CPlaneBanners::RegisterPoint(CVector Coors, UInt32 ID)
 void CEscalators::Init()
 {
     Shutdown();
-    for (Int32 C = 0; C < 32; C++)
+    for (Int32 C = 0; C < NUM_ESCALATORS; C++)
         aArray[C].SwitchOff();
 }
 
 void CEntity::RemoveEscalatorsForEntity()
 {
-    for (Int32 C = 0; C < 32; C++)
+    for (Int32 C = 0; C < NUM_ESCALATORS; C++)
     {
         if (CEscalators::aArray[C].bUsed && CEscalators::aArray[C].pOwnerEntity == this)
         {
@@ -301,7 +301,7 @@ void CEscalators::Update()
 
     if (CReplay::Mode != REPLAY_MODE_PLAYBACK)
     {
-        for (C = 0; C < 32; C++)
+        for (C = 0; C < NUM_ESCALATORS; C++)
         {
             if (aArray[C].bUsed)
                 aArray[C].Update();
@@ -311,7 +311,7 @@ void CEscalators::Update()
 
 void CEscalators::Shutdown()
 {
-    for (Int32 C = 0; C < 32; C++)
+    for (Int32 C = 0; C < NUM_ESCALATORS; C++)
     {
         aArray[C].SwitchOff();
         aArray[C].bUsed = false;
@@ -321,7 +321,7 @@ void CEscalators::Shutdown()
 void CEscalators::AddOne(const CVector &Point1, const CVector &Point2, const CVector &Point3, const CVector &Point4,
                          bool ArgGoingDown, CEntity *pOwner)
 {
-    for (Int32 Slot = 0; Slot < 32; Slot++)
+    for (Int32 Slot = 0; Slot < NUM_ESCALATORS; Slot++)
     {
         if (!aArray[Slot].bUsed)
         {
@@ -355,9 +355,9 @@ void CEscalator::AddThisOne(const CVector &ArgPoint1, const CVector &ArgPoint2, 
     LengthB = (Point2 - Point3).Magnitude();
     LengthC = (Point3 - Point4).Magnitude();
 
-    NumNormalStepsNeeded = 1 + LengthB / 0.4f;
-    NumBiggerStepsNeeded1 = 1 + (Int32)(LengthA / 3.2f);
-    NumBiggerStepsNeeded2 = 1 + (Int32)(LengthC / 3.2f);
+    NumNormalStepsNeeded = 1 + LengthB / ESCALATOR_STEP_LENGTH;
+    NumBiggerStepsNeeded1 = 1 + (Int32)(LengthA / ESCALATOR_BIG_STEP_LENGTH);
+    NumBiggerStepsNeeded2 = 1 + (Int32)(LengthC / ESCALATOR_BIG_STEP_LENGTH);
 
     Forward = ArgPoint1 - ArgPoint2;
     Forward.z = 0.0f;
@@ -392,10 +392,10 @@ void CEscalator::Update()
 
     if (!bActive)
     {
-        if ((TheCamera.GetPosition() - SpriteCenter).Magnitude() < SpriteSize + 20.0f)
+        if ((TheCamera.GetPosition() - SpriteCenter).Magnitude() < SpriteSize + ESCALATOR_ACTIVATE_DIST)
         {
             if (CPools::GetObjectPool().GetNoOfFreeSpaces() >
-                NumBiggerStepsNeeded1 + NumNormalStepsNeeded + NumBiggerStepsNeeded2 + 10)
+                NumBiggerStepsNeeded1 + NumNormalStepsNeeded + NumBiggerStepsNeeded2 + ESCALATOR_FREE_OBJECTS)
             {
                 bActive = true;
                 StepShift = 0.0f;
@@ -406,7 +406,7 @@ void CEscalator::Update()
                     {
                         pSteps[C]->SetPosition(Point2.x, Point2.y, Point2.z);
                         CWorld::Add(pSteps[C]);
-                        pSteps[C]->ObjectCreatedBy = 5;
+                        pSteps[C]->ObjectCreatedBy = GAME_OBJECT;
                     }
                 }
                 for (C = 0; C < NumBiggerStepsNeeded2 + NumBiggerStepsNeeded1; C++)
@@ -416,7 +416,7 @@ void CEscalator::Update()
                     {
                         pSteps[NumNormalStepsNeeded + C]->SetPosition(Point2.x, Point2.y, Point2.z);
                         CWorld::Add(pSteps[NumNormalStepsNeeded + C]);
-                        pSteps[NumNormalStepsNeeded + C]->ObjectCreatedBy = 5;
+                        pSteps[NumNormalStepsNeeded + C]->ObjectCreatedBy = GAME_OBJECT;
                     }
                 }
             }
@@ -425,7 +425,7 @@ void CEscalator::Update()
 
     if (bActive)
     {
-        float StepShiftSpeed = 0.04f;
+        float StepShiftSpeed = ESCALATOR_STEP_SHIFT_SPEED;
         float StepShiftChange = CTimer::GetTimeStep() * StepShiftSpeed;
 
         if (bGoingDown)
@@ -447,13 +447,13 @@ void CEscalator::Update()
             CVector Coors, MoveSpeed;
             CVector Diff = Point3 - Point2;
             Diff.Normalise();
-            MoveSpeed = Diff * 0.016f;
+            MoveSpeed = Diff * ESCALATOR_STEP_SPEED;
             if (bGoingDown)
                 MoveSpeed = -MoveSpeed;
 
             if (pSteps[C])
             {
-                Coors = Point3 - Diff * (((float)C - StepShift + 1.0f) * 0.4f);
+                Coors = Point3 - Diff * (((float)C - StepShift + 1.0f) * ESCALATOR_STEP_LENGTH);
                 pSteps[C]->GetMatrix() = StepMatrix;
                 pSteps[C]->GetMatrix().tx = Coors.x;
                 pSteps[C]->GetMatrix().ty = Coors.y;
@@ -471,13 +471,13 @@ void CEscalator::Update()
             Int32 StepC = NumNormalStepsNeeded + C;
             CVector Diff = Point2 - Point1;
             Diff.Normalise();
-            MoveSpeed = Diff * 0.016f;
+            MoveSpeed = Diff * ESCALATOR_STEP_SPEED;
             if (bGoingDown)
                 MoveSpeed = -MoveSpeed;
 
             if (pSteps[StepC])
             {
-                Coors = Point1 + Diff * ((C * 8 + 4) * 0.4f + StepShift * 0.4f);
+                Coors = Point1 + Diff * ((C * 8 + 4) * ESCALATOR_STEP_LENGTH + StepShift * ESCALATOR_STEP_LENGTH);
                 pSteps[StepC]->GetMatrix() = StepMatrix;
                 pSteps[StepC]->GetMatrix().tx = Coors.x;
                 pSteps[StepC]->GetMatrix().ty = Coors.y;
@@ -495,13 +495,13 @@ void CEscalator::Update()
             Int32 StepC = NumNormalStepsNeeded + NumBiggerStepsNeeded1 + C;
             CVector Diff = Point4 - Point3;
             Diff.Normalise();
-            MoveSpeed = Diff * 0.016f;
+            MoveSpeed = Diff * ESCALATOR_STEP_SPEED;
             if (bGoingDown)
                 MoveSpeed = -MoveSpeed;
 
             if (pSteps[StepC])
             {
-                Coors = Point3 + Diff * ((C * 8 + 4) * 0.4f + StepShift * 0.4f);
+                Coors = Point3 + Diff * ((C * 8 + 4) * ESCALATOR_STEP_LENGTH + StepShift * ESCALATOR_STEP_LENGTH);
                 pSteps[StepC]->GetMatrix() = StepMatrix;
                 pSteps[StepC]->GetMatrix().tx = Coors.x;
                 pSteps[StepC]->GetMatrix().ty = Coors.y;
@@ -513,7 +513,7 @@ void CEscalator::Update()
             }
         }
 
-        if ((TheCamera.GetPosition() - SpriteCenter).Magnitude() > SpriteSize + 23.0f)
+        if ((TheCamera.GetPosition() - SpriteCenter).Magnitude() > SpriteSize + ESCALATOR_DEACTIVATE_DIST)
             SwitchOff();
     }
 }

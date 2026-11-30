@@ -10,6 +10,42 @@ class CPtrList;
 class CVector;
 class CVehicle;
 
+// the falling panes (CGlass::aGlassPanes) and the entities AskForObjectToBeRenderedInGlass can hold. Real names
+// unknown: Android has the literals
+#define NUM_GLASS_PANES 45  // real name unknown
+#define NUM_GLASS_ENTITIES 32  // real name unknown
+// a window breaks into this many triangles (CoorsWithTriangle, CentersWithTriangle). Real name unknown
+#define NUM_GLASS_PANE_TRIANGLES 5  // real name unknown
+// CGlass::Render shares the temporary buffers out: the highlights from vertex 0 (index 0), the shattered panes from
+// these and the reflections from these. Real names unknown: Android has the literals
+#define GLASS_SHATTERED_FIRST_VERTEX 1024  // real name unknown
+#define GLASS_SHATTERED_FIRST_INDEX 2048  // real name unknown
+#define GLASS_REFLECTION_FIRST_VERTEX 1536  // real name unknown
+#define GLASS_REFLECTION_FIRST_INDEX 3072  // real name unknown
+// a falling pane's fall per time step: a car's windscreen and any other pane. Real names unknown
+#define GLASS_WINDSCREEN_PANE_GRAVITY 0.01f  // real name unknown
+#define GLASS_PANE_GRAVITY 0.02f  // real name unknown
+// GeneratePanesForWindow makes no more than this many rows and columns of panes. Real name unknown
+#define GLASS_MAX_PANE_REPETITIONS 3  // real name unknown
+// SLOWLY_FROM_POINT: a pane falls this many ms per unit away from the point. Real name unknown
+#define GLASS_PANE_DELAY_PER_UNIT 100.0f  // real name unknown
+// WindowRespondsToSoftCollision shatters a window hit harder than GLASS_SHATTER_SOFT_IMPULSE, and
+// WindowRespondsToCollision breaks one hit harder than GLASS_BREAK_ALL_AT_ONCE_IMPULSE all at once (otherwise slowly
+// from the point). Real names unknown
+#define GLASS_SHATTER_SOFT_IMPULSE 50.0f  // real name unknown
+#define GLASS_BREAK_ALL_AT_ONCE_IMPULSE 300.0f  // real name unknown
+// WindowRespondsToExplosion: within BREAK_DIST the window breaks (with BREAK_IMPULSE), within SHATTER_DIST it
+// shatters. Real names unknown
+#define GLASS_EXPLOSION_BREAK_DIST 10.0f  // real name unknown
+#define GLASS_EXPLOSION_BREAK_IMPULSE 10000.0f  // real name unknown
+#define GLASS_EXPLOSION_SHATTER_DIST 30.0f  // real name unknown
+// BreakGlassPhysically breaks a window at most once every this many ms. Real name unknown
+#define GLASS_BREAK_PHYSICALLY_INTERVAL 1000  // real name unknown
+// HasGlassBeenShatteredAtCoors: the sectors searched (this far each way) and the nearest window it takes. Real names
+// unknown
+#define GLASS_SHATTERED_SEARCH_RANGE 30.0f  // real name unknown
+#define GLASS_SHATTERED_SEARCH_DIST 20.0f  // real name unknown
+
 // 0x70 bytes: CGlass::aGlassPanes steps 0x70 at a time
 class CFallingGlassPane
 {
@@ -40,8 +76,8 @@ public:
     };
 
     static UInt32 NumGlassEntities;
-    static CEntity *apEntitiesToBeRendered[32];
-    static CFallingGlassPane aGlassPanes[45];
+    static CEntity *apEntitiesToBeRendered[NUM_GLASS_ENTITIES];
+    static CFallingGlassPane aGlassPanes[NUM_GLASS_PANES];
     static void Init();
     static void Update();
     static CFallingGlassPane *FindFreePane();
