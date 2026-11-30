@@ -94,10 +94,13 @@ struct CIPLFileBinaryHeader
     void *pPaths;
 };
 
+// the longest line LoadLine reads from a data file (ms_line)
+#define FILELOADER_LINE_LEN 512  // real name unknown
+
 class CFileLoader
 {
 private:
-    static char ms_line[512];
+    static char ms_line[FILELOADER_LINE_LEN];
 
 public:
     static void LoadObjectTypes(const char *pFilename);

@@ -81,58 +81,64 @@ public:
     void Interpolate(CColourSet *pSet1, CColourSet *pSet2, float Mult1, float Mult2, bool bSkipSky);
 };
 
+// timecyc.dat's tables: a colour set for each of the day's time samples (aTimeSamples: midnight, 5, 6, 7, midday, 19,
+// 20 and 22) and each weather type, eWeatherType's up to WEATHER_LAST (the extra colour sets', a time sample each,
+// included). Real names unknown: Android has the literals
+#define NUM_TIMECYCLE_HOURS 8  // real name unknown
+#define NUM_TIMECYCLE_WEATHERS 23  // real name unknown
+
 class CTimeCycle
 {
 public:
-    static uint8 m_nAmbientRed[8][23];
-    static uint8 m_nAmbientGreen[8][23];
-    static uint8 m_nAmbientBlue[8][23];
-    static uint8 m_nAmbientRed_Obj[8][23];
-    static uint8 m_nAmbientGreen_Obj[8][23];
-    static uint8 m_nAmbientBlue_Obj[8][23];
-    static uint8 m_nSkyTopRed[8][23];
-    static uint8 m_nSkyTopGreen[8][23];
-    static uint8 m_nSkyTopBlue[8][23];
-    static uint8 m_nSkyBottomRed[8][23];
-    static uint8 m_nSkyBottomGreen[8][23];
-    static uint8 m_nSkyBottomBlue[8][23];
-    static uint8 m_nSunCoreRed[8][23];
-    static uint8 m_nSunCoreGreen[8][23];
-    static uint8 m_nSunCoreBlue[8][23];
-    static uint8 m_nSunCoronaRed[8][23];
-    static uint8 m_nSunCoronaGreen[8][23];
-    static uint8 m_nSunCoronaBlue[8][23];
-    static Int8 m_fSunSize[8][23];
-    static Int8 m_fSpriteSize[8][23];
-    static Int8 m_fSpriteBrightness[8][23];
-    static UInt8 m_nShadowStrength[8][23];
-    static UInt8 m_nLightShadowStrength[8][23];
-    static UInt8 m_nPoleShadowStrength[8][23];
-    static Int16 m_fFarClip[8][23];
-    static Int16 m_fFogStart[8][23];
-    static UInt8 m_fLightsOnGroundBrightness[8][23];
-    static uint8 m_nLowCloudsRed[8][23];
-    static uint8 m_nLowCloudsGreen[8][23];
-    static uint8 m_nLowCloudsBlue[8][23];
-    static uint8 m_nFluffyCloudsBottomRed[8][23];
-    static uint8 m_nFluffyCloudsBottomGreen[8][23];
-    static uint8 m_nFluffyCloudsBottomBlue[8][23];
-    static UInt8 m_fWaterRed[8][23];
-    static UInt8 m_fWaterGreen[8][23];
-    static UInt8 m_fWaterBlue[8][23];
-    static UInt8 m_fWaterAlpha[8][23];
-    static UInt8 m_fPostFx1Red[8][23];
-    static UInt8 m_fPostFx1Green[8][23];
-    static UInt8 m_fPostFx1Blue[8][23];
-    static UInt8 m_fPostFx1Alpha[8][23];
-    static UInt8 m_fPostFx2Red[8][23];
-    static UInt8 m_fPostFx2Green[8][23];
-    static UInt8 m_fPostFx2Blue[8][23];
-    static UInt8 m_fPostFx2Alpha[8][23];
-    static UInt8 m_fCloudAlpha[8][23];
-    static UInt8 m_nHighLightMinIntensity[8][23];
-    static UInt8 m_nWaterFogAlpha[8][23];
-    static UInt8 m_nDirectionalMult[8][23];
+    static uint8 m_nAmbientRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nAmbientGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nAmbientBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nAmbientRed_Obj[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nAmbientGreen_Obj[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nAmbientBlue_Obj[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nSkyTopRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nSkyTopGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nSkyTopBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nSkyBottomRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nSkyBottomGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nSkyBottomBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nSunCoreRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nSunCoreGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nSunCoreBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nSunCoronaRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nSunCoronaGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nSunCoronaBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static Int8 m_fSunSize[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static Int8 m_fSpriteSize[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static Int8 m_fSpriteBrightness[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static UInt8 m_nShadowStrength[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static UInt8 m_nLightShadowStrength[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static UInt8 m_nPoleShadowStrength[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static Int16 m_fFarClip[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static Int16 m_fFogStart[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static UInt8 m_fLightsOnGroundBrightness[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nLowCloudsRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nLowCloudsGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nLowCloudsBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nFluffyCloudsBottomRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nFluffyCloudsBottomGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static uint8 m_nFluffyCloudsBottomBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static UInt8 m_fWaterRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static UInt8 m_fWaterGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static UInt8 m_fWaterBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static UInt8 m_fWaterAlpha[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static UInt8 m_fPostFx1Red[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static UInt8 m_fPostFx1Green[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static UInt8 m_fPostFx1Blue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static UInt8 m_fPostFx1Alpha[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static UInt8 m_fPostFx2Red[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static UInt8 m_fPostFx2Green[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static UInt8 m_fPostFx2Blue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static UInt8 m_fPostFx2Alpha[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static UInt8 m_fCloudAlpha[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static UInt8 m_nHighLightMinIntensity[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static UInt8 m_nWaterFogAlpha[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+    static UInt8 m_nDirectionalMult[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
     static CColourSet m_CurrentColours;
     static Int16 GetShadowStrength() { return m_CurrentColours.m_nShadowStrength; }
     static float GetWaterRed() { return m_CurrentColours.m_fWaterRed; }

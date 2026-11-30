@@ -916,7 +916,7 @@ void cHandlingDataMgr::LoadHandlingData()
                 switch (count)
                 {
                 case 1:
-                    veh = FindExactWord(token, (char *)VehicleNames, 14, 210);
+                    veh = FindExactWord(token, (char *)VehicleNames, MAX_KEYWORD_LENGTH, VT_MAX);
                     pBikeHand = &m_aBikeHandlingData[veh - VT_BIKE];
                     pBikeHand->nVehicleID = (tVehicleType)veh;
                     break;
@@ -983,7 +983,7 @@ void cHandlingDataMgr::LoadHandlingData()
                 switch (count)
                 {
                 case 1:
-                    veh = FindExactWord(token, (char *)VehicleNames, 14, 210);
+                    veh = FindExactWord(token, (char *)VehicleNames, MAX_KEYWORD_LENGTH, VT_MAX);
                     pFlyingHand = &m_aFlyingHandlingData[veh - VT_SEAPLANE];
                     pFlyingHand->nVehicleID = (tVehicleType)veh;
                     break;
@@ -1067,7 +1067,7 @@ void cHandlingDataMgr::LoadHandlingData()
                 switch (count)
                 {
                 case 1:
-                    veh = FindExactWord(token, (char *)VehicleNames, 14, 210);
+                    veh = FindExactWord(token, (char *)VehicleNames, MAX_KEYWORD_LENGTH, VT_MAX);
                     pBoatHand = GetBoatPointer(veh);
                     pBoatHand->nVehicleID = (tVehicleType)veh;
                     break;
@@ -1285,7 +1285,7 @@ void cHandlingDataMgr::LoadHandlingData()
                 switch (count)
                 {
                 case 0:
-                    veh = FindExactWord(token, (char *)VehicleNames, 14, 210);
+                    veh = FindExactWord(token, (char *)VehicleNames, MAX_KEYWORD_LENGTH, VT_MAX);
                     pHand = &m_aHandlingData[veh];
                     pHand->nVehicleID = (tVehicleType)veh;
                     break;
@@ -1583,9 +1583,9 @@ void CTimeCycle::Initialise(bool bPalFile)
     fid = CFileMgr::OpenFile("TIMECYC.DAT", "rb");
     CFileMgr::SetDir("");
 
-    for (i = 0; i < 23; i++)
+    for (i = 0; i < NUM_TIMECYCLE_WEATHERS; i++)
     {
-        for (Weathers = 0; Weathers < 8; Weathers++)
+        for (Weathers = 0; Weathers < NUM_TIMECYCLE_HOURS; Weathers++)
         {
             for (pLine = CFileLoader::LoadLine(fid); pLine && (pLine[0] == '/' || pLine[0] == '\0');
                  pLine = CFileLoader::LoadLine(fid))

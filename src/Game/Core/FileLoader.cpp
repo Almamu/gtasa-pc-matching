@@ -37,7 +37,7 @@ typedef struct
     int32 size;
 } ColTag;
 
-char CFileLoader::ms_line[512];
+char CFileLoader::ms_line[FILELOADER_LINE_LEN];
 
 static int32 gpRelatedModelInfoIndex;
 
@@ -49,7 +49,7 @@ char *CFileLoader::LoadLine(s_native fid)
     int32 linePosn;
     char *pLineStart = ms_line;
 
-    if (!CFileMgr::ReadLine(fid, ms_line, 512))
+    if (!CFileMgr::ReadLine(fid, ms_line, FILELOADER_LINE_LEN))
         return NULL;
 
     for (linePosn = 0; ms_line[linePosn] != '\0'; linePosn++)

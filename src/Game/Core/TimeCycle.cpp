@@ -32,55 +32,55 @@ float ReturnFloat(float f) // real name unknown: named from what it does; nothin
 bool32 CTimeCycle::m_bExtraColourOn;
 Int32 CTimeCycle::m_NumBoxes;
 CColourSet CTimeCycle::m_CurrentColours;
-uint8 CTimeCycle::m_nAmbientRed[8][23];
-uint8 CTimeCycle::m_nAmbientGreen[8][23];
-uint8 CTimeCycle::m_nAmbientBlue[8][23];
-uint8 CTimeCycle::m_nAmbientRed_Obj[8][23];
-uint8 CTimeCycle::m_nAmbientGreen_Obj[8][23];
-uint8 CTimeCycle::m_nAmbientBlue_Obj[8][23];
-uint8 CTimeCycle::m_nSkyTopRed[8][23];
-uint8 CTimeCycle::m_nSkyTopGreen[8][23];
-uint8 CTimeCycle::m_nSkyTopBlue[8][23];
-uint8 CTimeCycle::m_nSkyBottomRed[8][23];
-uint8 CTimeCycle::m_nSkyBottomGreen[8][23];
-uint8 CTimeCycle::m_nSkyBottomBlue[8][23];
-uint8 CTimeCycle::m_nSunCoreRed[8][23];
-uint8 CTimeCycle::m_nSunCoreGreen[8][23];
-uint8 CTimeCycle::m_nSunCoreBlue[8][23];
-uint8 CTimeCycle::m_nSunCoronaRed[8][23];
-uint8 CTimeCycle::m_nSunCoronaGreen[8][23];
-uint8 CTimeCycle::m_nSunCoronaBlue[8][23];
-Int8 CTimeCycle::m_fSunSize[8][23];
-Int8 CTimeCycle::m_fSpriteSize[8][23];
-Int8 CTimeCycle::m_fSpriteBrightness[8][23];
-UInt8 CTimeCycle::m_nShadowStrength[8][23];
-UInt8 CTimeCycle::m_nLightShadowStrength[8][23];
-UInt8 CTimeCycle::m_nPoleShadowStrength[8][23];
-Int16 CTimeCycle::m_fFarClip[8][23];
-Int16 CTimeCycle::m_fFogStart[8][23];
-UInt8 CTimeCycle::m_fLightsOnGroundBrightness[8][23];
-uint8 CTimeCycle::m_nLowCloudsRed[8][23];
-uint8 CTimeCycle::m_nLowCloudsGreen[8][23];
-uint8 CTimeCycle::m_nLowCloudsBlue[8][23];
-uint8 CTimeCycle::m_nFluffyCloudsBottomRed[8][23];
-uint8 CTimeCycle::m_nFluffyCloudsBottomGreen[8][23];
-uint8 CTimeCycle::m_nFluffyCloudsBottomBlue[8][23];
-UInt8 CTimeCycle::m_fWaterRed[8][23];
-UInt8 CTimeCycle::m_fWaterGreen[8][23];
-UInt8 CTimeCycle::m_fWaterBlue[8][23];
-UInt8 CTimeCycle::m_fWaterAlpha[8][23];
-UInt8 CTimeCycle::m_fPostFx1Red[8][23];
-UInt8 CTimeCycle::m_fPostFx1Green[8][23];
-UInt8 CTimeCycle::m_fPostFx1Blue[8][23];
-UInt8 CTimeCycle::m_fPostFx1Alpha[8][23];
-UInt8 CTimeCycle::m_fPostFx2Red[8][23];
-UInt8 CTimeCycle::m_fPostFx2Green[8][23];
-UInt8 CTimeCycle::m_fPostFx2Blue[8][23];
-UInt8 CTimeCycle::m_fPostFx2Alpha[8][23];
-UInt8 CTimeCycle::m_fCloudAlpha[8][23];
-UInt8 CTimeCycle::m_nHighLightMinIntensity[8][23];
-UInt8 CTimeCycle::m_nWaterFogAlpha[8][23];
-UInt8 CTimeCycle::m_nDirectionalMult[8][23];
+uint8 CTimeCycle::m_nAmbientRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+uint8 CTimeCycle::m_nAmbientGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+uint8 CTimeCycle::m_nAmbientBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+uint8 CTimeCycle::m_nAmbientRed_Obj[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+uint8 CTimeCycle::m_nAmbientGreen_Obj[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+uint8 CTimeCycle::m_nAmbientBlue_Obj[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+uint8 CTimeCycle::m_nSkyTopRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+uint8 CTimeCycle::m_nSkyTopGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+uint8 CTimeCycle::m_nSkyTopBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+uint8 CTimeCycle::m_nSkyBottomRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+uint8 CTimeCycle::m_nSkyBottomGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+uint8 CTimeCycle::m_nSkyBottomBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+uint8 CTimeCycle::m_nSunCoreRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+uint8 CTimeCycle::m_nSunCoreGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+uint8 CTimeCycle::m_nSunCoreBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+uint8 CTimeCycle::m_nSunCoronaRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+uint8 CTimeCycle::m_nSunCoronaGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+uint8 CTimeCycle::m_nSunCoronaBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+Int8 CTimeCycle::m_fSunSize[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+Int8 CTimeCycle::m_fSpriteSize[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+Int8 CTimeCycle::m_fSpriteBrightness[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+UInt8 CTimeCycle::m_nShadowStrength[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+UInt8 CTimeCycle::m_nLightShadowStrength[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+UInt8 CTimeCycle::m_nPoleShadowStrength[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+Int16 CTimeCycle::m_fFarClip[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+Int16 CTimeCycle::m_fFogStart[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+UInt8 CTimeCycle::m_fLightsOnGroundBrightness[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+uint8 CTimeCycle::m_nLowCloudsRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+uint8 CTimeCycle::m_nLowCloudsGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+uint8 CTimeCycle::m_nLowCloudsBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+uint8 CTimeCycle::m_nFluffyCloudsBottomRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+uint8 CTimeCycle::m_nFluffyCloudsBottomGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+uint8 CTimeCycle::m_nFluffyCloudsBottomBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+UInt8 CTimeCycle::m_fWaterRed[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+UInt8 CTimeCycle::m_fWaterGreen[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+UInt8 CTimeCycle::m_fWaterBlue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+UInt8 CTimeCycle::m_fWaterAlpha[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+UInt8 CTimeCycle::m_fPostFx1Red[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+UInt8 CTimeCycle::m_fPostFx1Green[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+UInt8 CTimeCycle::m_fPostFx1Blue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+UInt8 CTimeCycle::m_fPostFx1Alpha[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+UInt8 CTimeCycle::m_fPostFx2Red[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+UInt8 CTimeCycle::m_fPostFx2Green[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+UInt8 CTimeCycle::m_fPostFx2Blue[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+UInt8 CTimeCycle::m_fPostFx2Alpha[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+UInt8 CTimeCycle::m_fCloudAlpha[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+UInt8 CTimeCycle::m_nHighLightMinIntensity[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+UInt8 CTimeCycle::m_nWaterFogAlpha[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
+UInt8 CTimeCycle::m_nDirectionalMult[NUM_TIMECYCLE_HOURS][NUM_TIMECYCLE_WEATHERS];
 CTimeCycleBox CTimeCycle::m_aBoxes[32];
 UInt32 CTimeCycle::m_CurrentStoredValue;
 CVector CTimeCycle::m_VectorToSun[16];
@@ -106,7 +106,7 @@ float CTimeCycle::m_BrightnessAddedToAmbientBlue;
 static Int16 oldWeather = CWeather::OldWeatherType, newWeather = CWeather::NewWeatherType;
 
 // In .data here, so not const as on Android
-static uint8 aTimeSamples[9] = {0, 5, 6, 7, 12, 19, 20, 22, 24};
+static uint8 aTimeSamples[NUM_TIMECYCLE_HOURS + 1] = {0, 5, 6, 7, 12, 19, 20, 22, 24};
 
 CColourSet::CColourSet(Int32 Time, Int32 Weather)
 {
@@ -289,8 +289,8 @@ void CColourSet::Interpolate(CColourSet *pSet1, CColourSet *pSet2, float Mult1, 
 
 void CTimeCycle::StartExtraColour(Int32 ExtraColour, bool bFade)
 {
-    m_ExtraColour = ExtraColour % 8;
-    m_ExtraColourWeatherType = ExtraColour / 8 + WEATHER_EXTRACOLOURS_1;
+    m_ExtraColour = ExtraColour % NUM_TIMECYCLE_HOURS;
+    m_ExtraColourWeatherType = ExtraColour / NUM_TIMECYCLE_HOURS + WEATHER_EXTRACOLOURS_1;
     m_bExtraColourOn = true;
     if (bFade)
         m_ExtraColourInter = 0.0f;
@@ -524,7 +524,7 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
     for (nSample1 = 0; TimeFloat >= aTimeSamples[nSample1 + 1]; nSample1++)
         ;
 
-    nSample2 = (nSample1 + 1) % 8;
+    nSample2 = (nSample1 + 1) % NUM_TIMECYCLE_HOURS;
 
     TimeInt2 = (TimeFloat - aTimeSamples[nSample1]) / (aTimeSamples[nSample1 + 1] - aTimeSamples[nSample1]);
     TimeInt = 1.0f - TimeInt2;
@@ -536,11 +536,11 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
 
     if (currentTCB)
     {
-        if (currentTCB->m_index < 8)
+        if (currentTCB->m_index < NUM_TIMECYCLE_HOURS)
             extraWeather = WEATHER_EXTRACOLOURS_1;
         else
             extraWeather = WEATHER_EXTRACOLOURS_2;
-        extraSample = currentTCB->m_index % 8;
+        extraSample = currentTCB->m_index % NUM_TIMECYCLE_HOURS;
     }
 
     WInt2 = 1.0f - WInt;
@@ -782,8 +782,8 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
     if (CWeather::InTunnelness > 0.0f)
     {
         const float Inter = 1.0f - CWeather::InTunnelness;
-        Int32 ExtraColour = TUNNEL_EXTRA_COLOUR % 8;
-        Int32 ExtraColourWeather = TUNNEL_EXTRA_COLOUR / 8 + WEATHER_EXTRACOLOURS_1;
+        Int32 ExtraColour = TUNNEL_EXTRA_COLOUR % NUM_TIMECYCLE_HOURS;
+        Int32 ExtraColourWeather = TUNNEL_EXTRA_COLOUR / NUM_TIMECYCLE_HOURS + WEATHER_EXTRACOLOURS_1;
         CColourSet Temp(ExtraColour, ExtraColourWeather);
         pResult->Interpolate(pResult, &Temp, Inter, CWeather::InTunnelness,
                              !(m_nSkyTopRed[ExtraColour][ExtraColourWeather] ||
@@ -826,7 +826,7 @@ void CTimeCycle::CalcColoursForPoint(CVector Coors, CColourSet *pResult)
         }
     }
 
-    static uint8 GreyValuesDuringDay[8] = {30, 30, 30, 50, 60, 60, 50, 35};
+    static uint8 GreyValuesDuringDay[NUM_TIMECYCLE_HOURS] = {30, 30, 30, 50, 60, 60, 50, 35};
     const uint8 bhg = InterpValInt(GreyValuesDuringDay[nSample1], TimeInt, GreyValuesDuringDay[nSample2], TimeInt2);
     m_BelowHorizonGrey.red = InterpValInt(bhg, 1.0f - CWeather::UnderWaterness, GetFogRed(), CWeather::UnderWaterness);
     m_BelowHorizonGrey.green =

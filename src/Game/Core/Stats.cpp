@@ -61,7 +61,7 @@ UInt32 CStats::DebugStatValue;
 // and LoadXtraCompsObject, libGTASA declarations no unit defines (#3667); the TweakFloats below are the DWARF's file
 // statics, defined at their users, so they cost nothing here.
 float CStats::StatTypesFloat[MAX_FLOAT_STATS];
-Int32 CStats::StatTypesInt[223];
+Int32 CStats::StatTypesInt[MAX_INT_STATS];
 float CStats::StatReactionValue[59];
 uint16 CStats::m_ThisStatIsABarChart = 0;
 UInt32 CStats::PedsKilledOfThisType[32];
@@ -78,7 +78,7 @@ bool CStats::bShowSexAppealStat;
 bool8 CStats::bShowUpdateStats = true;
 bool8 CStats::ShowChaseStatOnScreen;
 Char CStats::LastMissionPassedName[8];
-sStatMessageStruct CStats::StatMessage[128];
+sStatMessageStruct CStats::StatMessage[MAX_STAT_MESSAGES];
 uint32 CStats::TotalNumStatMessages = 0;
 // PC only: Init clears it
 bool8 CStats::m_byteB794D4 = 0;
@@ -109,7 +109,7 @@ void CStats::Init()
     m_byteB794D4 = false;
     CTimer::m_snTimeInMilliseconds = 0;
 
-    for (i = 0; i < 223; i++)
+    for (i = 0; i < MAX_INT_STATS; i++)
         StatTypesInt[i] = 0;
 
     SetStatValue(MAX_HEALTH, 569.0f);
@@ -160,7 +160,7 @@ float CStats::GetStatValue(UInt16 index)
 {
     if (index < MAX_FLOAT_STATS)
         return StatTypesFloat[index];
-    return (float)StatTypesInt[index - 120];
+    return (float)StatTypesInt[index - FIRST_INT_STAT];
 }
 
 void CStats::ModifyStat(UInt16 index, float amount)
@@ -179,7 +179,7 @@ void CStats::IncrementStat(UInt16 index, float amount)
         {
             StatTypesFloat[index] += amount;
             if (IsStatCapped(index))
-                StatTypesFloat[index] = CMaths::Min(StatTypesFloat[index], 1000.0f);
+                StatTypesFloat[index] = CMaths::Min(StatTypesFloat[index], STAT_CAPPED_MAX);
         }
         else
         {
@@ -211,9 +211,10 @@ void CStats::IncrementStat(UInt16 index, float amount)
                 break;
             }
             default:
-                StatTypesInt[index - 120] += (Int16)amount;
+                StatTypesInt[index - FIRST_INT_STAT] += (Int16)amount;
                 if (IsStatCapped(index))
-                    StatTypesInt[index - 120] = CMaths::Min(StatTypesInt[index - 120], 1000.0f);
+                    StatTypesInt[index - FIRST_INT_STAT] =
+                        CMaths::Min(StatTypesInt[index - FIRST_INT_STAT], STAT_CAPPED_MAX);
                 break;
             }
         }
@@ -238,8 +239,8 @@ void CStats::DecrementStat(UInt16 index, float amount)
         }
         else
         {
-            StatTypesInt[index - 120] -= (Int16)amount;
-            StatTypesInt[index - 120] = CMaths::Max(StatTypesInt[index - 120], 0.0f);
+            StatTypesInt[index - FIRST_INT_STAT] -= (Int16)amount;
+            StatTypesInt[index - FIRST_INT_STAT] = CMaths::Max(StatTypesInt[index - FIRST_INT_STAT], 0.0f);
         }
 
         ProcessReactionStatsOnDecrement(index);
@@ -263,7 +264,7 @@ void CStats::SetStatValue(UInt16 index, float NewValue)
     {
         // Through Int16: where an integer reaches here inlined (RegisterFastestTime's first SetStatValue), the
         // original stores it sign-extended from 16 bits (sxth), which only an int16 conversion folds to.
-        StatTypesInt[index - 120] = (Int16)NewValue;
+        StatTypesInt[index - FIRST_INT_STAT] = (Int16)NewValue;
         CheckForStatsMessage();
     }
 }
@@ -1240,8 +1241,8 @@ void CStats::ProcessReactionStatsOnIncrement(UInt8 index)
             DecrementStat(FAT, 23.0f);
         break;
     case ENERGY:
-        if (GetStatValue(ENERGY) > 1000.0f)
-            IncrementStat(FAT, GetStatValue(ENERGY) - 1000.0f);
+        if (GetStatValue(ENERGY) > STAT_CAPPED_MAX)
+            IncrementStat(FAT, GetStatValue(ENERGY) - STAT_CAPPED_MAX);
         break;
     }
 }
@@ -1312,7 +1313,7 @@ void CStats::DisplayScriptStatUpdateMessage(bool8 IncOrDec, UInt32 StatIndex, fl
         return;
     }
 
-    if (IsStatCapped(StatIndex) && GetStatValue(StatIndex) >= 1000.0f)
+    if (IsStatCapped(StatIndex) && GetStatValue(StatIndex) >= STAT_CAPPED_MAX)
         return;
 
     // the girlfriends before RESPECT_TOTAL, where Android has them after: only in this order do the girlfriends' call
@@ -1328,7 +1329,7 @@ void CStats::DisplayScriptStatUpdateMessage(bool8 IncOrDec, UInt32 StatIndex, fl
         CHud::SetHelpMessageStatUpdate(IncOrDec, StatIndex, fValue, 100.0f);
         break;
     case RESPECT_TOTAL:
-        CHud::SetHelpMessageStatUpdate(IncOrDec, StatIndex, fValue, 1000.0f);
+        CHud::SetHelpMessageStatUpdate(IncOrDec, StatIndex, fValue, STAT_CAPPED_MAX);
         break;
     case PIMPING_LEVEL:
         CHud::SetHelpMessageStatUpdate(IncOrDec, StatIndex, fValue, 10.0f);
@@ -1367,7 +1368,7 @@ void CStats::DisplayScriptStatUpdateMessage(bool8 IncOrDec, UInt32 StatIndex, fl
     case CYCLE_SKILL:
     case LUCK:
         if (!(fValue <= 1.0f))
-            CHud::SetHelpMessageStatUpdate(IncOrDec, StatIndex, fValue, 1000.0f);
+            CHud::SetHelpMessageStatUpdate(IncOrDec, StatIndex, fValue, STAT_CAPPED_MAX);
         break;
     }
 }
@@ -1380,7 +1381,7 @@ void CStats::CheckForStatsMessage()
         CHud::HelpMessageShown() || CMenuSystem::NumMenusInUse())
         return;
 
-    for (uint32 c = 0; c < 128 && c < TotalNumStatMessages; c++)
+    for (uint32 c = 0; c < MAX_STAT_MESSAGES && c < TotalNumStatMessages; c++)
     {
         if (StatMessage[c].processed)
             continue;

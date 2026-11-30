@@ -14,13 +14,13 @@
 #include "../Text/text.h"
 #include "../Peds/Gangs.h"
 
-CZone CTheZones::NavigationZoneArray[380];
+CZone CTheZones::NavigationZoneArray[MAX_NAVIGATION_ZONES];
 UInt16 CTheZones::TotalNumberOfNavigationZones;
-bool8 CTheZones::ZonesVisited[10][10];
+bool8 CTheZones::ZonesVisited[ZONES_VISITED_GRID_SIZE][ZONES_VISITED_GRID_SIZE];
 uint32 CTheZones::ZonesRevealed;
-CZoneInfo CTheZones::ZoneInfoArray[380];
+CZoneInfo CTheZones::ZoneInfoArray[MAX_ZONE_INFOS];
 UInt16 CTheZones::TotalNumberOfZoneInfos;
-CZone CTheZones::MapZoneArray[39];
+CZone CTheZones::MapZoneArray[MAX_MAP_ZONES];
 UInt16 CTheZones::TotalNumberOfMapZones;
 eLevelName CTheZones::m_CurrLevel;
 
@@ -31,12 +31,12 @@ GxtChar *CZone::GetTranslatedName()
 
 void CTheZones::InitZonesPopulationSettings()
 {
-    for (Int32 loop = 0; loop < 380; loop++)
+    for (Int32 loop = 0; loop < MAX_ZONE_INFOS; loop++)
     {
         ZoneInfoArray[loop].ZonePopulationType = POPCYCLE_ZONE_RESIDENTIAL_AVERAGE;
         ZoneInfoArray[loop].ZonePopulationRace = POPRACE_HOWB;
         ZoneInfoArray[loop].DealerStrength = 0;
-        for (Int32 C = 0; C < 10; C++)
+        for (Int32 C = 0; C < NUM_GANGS; C++)
         {
             ZoneInfoArray[loop].aGangStrengths[C] = 0;
         }
@@ -49,9 +49,9 @@ void CTheZones::ResetZonesRevealed()
 {
     ZonesRevealed = 0;
 
-    for (int32 i = 0; i < 10; i++)
+    for (int32 i = 0; i < ZONES_VISITED_GRID_SIZE; i++)
     {
-        for (int32 j = 0; j < 10; j++)
+        for (int32 j = 0; j < ZONES_VISITED_GRID_SIZE; j++)
         {
             ZonesVisited[i][j] = false;
         }
@@ -60,7 +60,8 @@ void CTheZones::ResetZonesRevealed()
 
 bool8 CTheZones::GetCurrentZoneLockedOrUnlocked(float x, float y)
 {
-    if (ZonesVisited[(UInt8)((x + 3000.0f) / 600.0f)][9 - (UInt8)((y + 3000.0f) / 600.0f)])
+    if (ZonesVisited[(UInt8)((x + 3000.0f) / ZONES_VISITED_CELL_SIZE)]
+                    [ZONES_VISITED_GRID_SIZE - 1 - (UInt8)((y + 3000.0f) / ZONES_VISITED_CELL_SIZE)])
         return true;
     return false;
 }
@@ -190,7 +191,7 @@ void CTheZones::FillZonesWithGangColours(bool bSwitchOff)
         Int32 ResultR = 0, ResultG = 0, ResultB = 0;
         Int32 TotalGangStrength = 0;
 
-        for (Int32 Gang = 0; Gang < 10; Gang++)
+        for (Int32 Gang = 0; Gang < NUM_GANGS; Gang++)
         {
             // only the first three gangs (PEDTYPE_GANG1-3: the Ballas, the Families and the Vagos) colour the map
             if (Gang == 0 || Gang == 1 || Gang == 2)
@@ -251,7 +252,7 @@ void CTheZones::Init()
     UInt16 loop;
     float MaxZCoord;
 
-    for (loop = 0; loop < 380; loop++)
+    for (loop = 0; loop < MAX_NAVIGATION_ZONES; loop++)
     {
         NavigationZoneArray[loop].InfoLabel = 0;
         NavigationZoneArray[loop].TextLabel = 0;
@@ -273,9 +274,9 @@ void CTheZones::Init()
     MaxZCoord = 2000.0f;
     ZonesRevealed = 0;
 
-    for (int32 i = 0; i < 10; i++)
+    for (int32 i = 0; i < ZONES_VISITED_GRID_SIZE; i++)
     {
-        for (int32 j = 0; j < 10; j++)
+        for (int32 j = 0; j < ZONES_VISITED_GRID_SIZE; j++)
         {
             ZonesVisited[i][j] = false;
         }
@@ -294,7 +295,7 @@ void CTheZones::Init()
 
     m_CurrLevel = LEVEL_GENERIC;
 
-    for (loop = 0; loop < 39; loop++)
+    for (loop = 0; loop < MAX_MAP_ZONES; loop++)
     {
         MapZoneArray[loop].InfoLabel = 0;
         MapZoneArray[loop].TextLabel = 0;
@@ -330,7 +331,9 @@ void CTheZones::SetCurrentZoneAsUnlocked()
     {
         if (!GetCurrentZoneLockedOrUnlocked(playerPosn.x, playerPosn.y))
         {
-            ZonesVisited[(UInt8)((playerPosn.x + 3000.0f) / 600.0f)][9 - (UInt8)((playerPosn.y + 3000.0f) / 600.0f)] = true;
+            ZonesVisited[(UInt8)((playerPosn.x + 3000.0f) / ZONES_VISITED_CELL_SIZE)]
+                        [ZONES_VISITED_GRID_SIZE - 1 - (UInt8)((playerPosn.y + 3000.0f) / ZONES_VISITED_CELL_SIZE)] =
+                            true;
             ZonesRevealed++;
         }
     }

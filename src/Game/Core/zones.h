@@ -78,18 +78,26 @@ public:
     GxtChar *GetTranslatedName();
 };
 
+// CTheZones' tables: the navigation zones, the zone infos and the map zones (info.zon's), and the 10 x 10 grid of the
+// map's 600-unit squares the player has visited (ZonesVisited, its rows north to south)
+#define MAX_NAVIGATION_ZONES 380  // real name unknown
+#define MAX_ZONE_INFOS 380  // real name unknown
+#define MAX_MAP_ZONES 39  // real name unknown
+#define ZONES_VISITED_GRID_SIZE 10  // real name unknown
+#define ZONES_VISITED_CELL_SIZE 600.0f  // real name unknown
+
 class CTheZones
 {
 private:
     static eLevelName m_CurrLevel;
 public:
-    static CZone NavigationZoneArray[380];
-    static CZoneInfo ZoneInfoArray[380];
+    static CZone NavigationZoneArray[MAX_NAVIGATION_ZONES];
+    static CZoneInfo ZoneInfoArray[MAX_ZONE_INFOS];
     static UInt16 TotalNumberOfNavigationZones;
     static UInt16 TotalNumberOfZoneInfos;
-    static CZone MapZoneArray[39];
+    static CZone MapZoneArray[MAX_MAP_ZONES];
     static UInt16 TotalNumberOfMapZones;
-    static bool8 ZonesVisited[10][10];
+    static bool8 ZonesVisited[ZONES_VISITED_GRID_SIZE][ZONES_VISITED_GRID_SIZE];
     static uint32 ZonesRevealed;
 private:
     static Bool8 ZoneIsEntirelyContainedWithinOtherZone(CZone *pSmallZone, CZone *pBigZone);

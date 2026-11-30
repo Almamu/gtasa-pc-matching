@@ -7,6 +7,13 @@ class CBmx;
 class CVehicle;
 
 #define STAT_DAYS_PASSED_IN_GAME 134
+// the integer stats' first index (StatTypesInt[0]) and StatTypesInt's size
+#define FIRST_INT_STAT 120  // real name unknown
+#define MAX_INT_STATS 223  // real name unknown
+// the most a capped stat (IsStatCapped) can hold; energy past it turns to fat
+#define STAT_CAPPED_MAX 1000.0f  // real name unknown
+// the stat messages stat_msg.dat can hold (StatMessage)
+#define MAX_STAT_MESSAGES 128  // real name unknown
 
 // The float stats' indices, from the DWARF: an anonymous enum in the original's Stats.h (line 62)
 enum
@@ -99,7 +106,7 @@ enum
 // The integer stats' indices, as Android's anonymous enum has them (120-343 with no gaps)
 enum
 {
-    PEOPLE_KILLED_BY_OTHERS = 120,
+    PEOPLE_KILLED_BY_OTHERS = FIRST_INT_STAT,
     PEOPLE_KILLED_BY_PLAYER,
     CARS_DESTROYED,
     BOATS_DESTROYED,
@@ -471,14 +478,14 @@ enum eStatModAbilities
 class CStats
 {
 public:
-    static sStatMessageStruct StatMessage[128];
+    static sStatMessageStruct StatMessage[MAX_STAT_MESSAGES];
     static uint32 TotalNumStatMessages;
     static bool usingSexCheat;
     static bool usingRespectCheat;
     static UInt32 DebugStatValue;
     static bool8 m_byteB794D4;  // Init clears it
     static float StatTypesFloat[MAX_FLOAT_STATS];
-    static Int32 StatTypesInt[223];
+    static Int32 StatTypesInt[MAX_INT_STATS];
     static float StatReactionValue[MAX_REACTION_STATS];
     static UInt32 PedsKilledOfThisType[32];
     static Int32 FavoriteRadioStationList[14];
