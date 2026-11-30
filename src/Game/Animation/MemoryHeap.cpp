@@ -408,7 +408,7 @@ void CMemoryHeap::ParseHeap() const
     int32 totalSize = 0;
     char c;
     char str[16];
-    int32 fd = CFileMgr::OpenFileForWriting("heap.txt");
+    s_native fd = CFileMgr::OpenFileForWriting("heap.txt");
 
     CTimer::Stop();
     // PC checks the heap first, which Android's doesn't

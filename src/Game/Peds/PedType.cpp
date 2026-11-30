@@ -36,7 +36,7 @@ void CPedType::Shutdown()
 
 void CPedType::LoadPedData()
 {
-    int32 fid;
+    s_native fid;
     char *pLine;
     char *pToken;
     char aString[32];

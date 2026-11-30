@@ -15,6 +15,11 @@
 #include <time.h>
 #include <unistd.h>
 
+// the compat header's renames of the CRT's file calls are what this file implements
+#undef fopen
+#undef chdir
+#undef mkdir
+
 extern "C" const IID IID_IUnknown = {0x00000000, 0x0000, 0x0000, {0xC0, 0, 0, 0, 0, 0, 0, 0x46}};
 extern "C" const IID IID_IStream = {0x0000000C, 0x0000, 0x0000, {0xC0, 0, 0, 0, 0, 0, 0, 0x46}};
 
@@ -61,6 +66,21 @@ struct SemaphoreHandle : Handle {
 };
 
 __thread DWORD lastError;
+// the thread CreateThread started this one as, for SuspendThread's cooperative stop (Sleep)
+__thread ThreadHandle *currentThread;
+
+// A suspended thread stops at its next Sleep: POSIX has no way to stop another thread where it is. The game's one
+// SuspendThread (CAEStreamThread::Pause) is on its stream thread, whose loop sleeps every pass (AEStreamThread.cpp)
+void WaitWhileSuspended()
+{
+    ThreadHandle *thread = currentThread;
+    if (!thread)
+        return;
+    pthread_mutex_lock(&thread->lock);
+    while (thread->suspendCount > 0)
+        pthread_cond_wait(&thread->resumed, &thread->lock);
+    pthread_mutex_unlock(&thread->lock);
+}
 
 DWORD FromErrno(int error)
 {
@@ -94,7 +114,9 @@ std::string MatchComponent(const std::string &folder, const std::string &name)
 // without case. Also for the platform layer's fopen.
 std::string ResolvePath(const char *path)
 {
-    std::string text(path);
+    std::string text(path ? path : "");
+    if (text.empty())
+        return text;
     for (size_t i = 0; i < text.size(); i++)
         if (text[i] == '\\')
             text[i] = '/';
@@ -107,6 +129,10 @@ std::string ResolvePath(const char *path)
         if (end == std::string::npos)
             end = text.size();
         std::string part = text.substr(start, end - start);
+        // Win32 drops a component's trailing spaces and dots ("DATA\DEFAULT.IDE " from a .dat line's CR LF)
+        if (part != "." && part != "..")
+            while (!part.empty() && (part[part.size() - 1] == ' ' || part[part.size() - 1] == '.'))
+                part.erase(part.size() - 1);
         if (!part.empty()) {
             std::string folder = resolved.empty() ? "" : resolved;
             std::string matched = (part == "." || part == "..") ? part : MatchComponent(folder, part);
@@ -161,6 +187,7 @@ void WINAPI Sleep(DWORD milliseconds)
     struct timespec wait = {(time_t)(milliseconds / 1000), (long)(milliseconds % 1000) * 1000000L};
     while (nanosleep(&wait, &wait) == -1 && errno == EINTR) {
     }
+    WaitWhileSuspended();
 }
 
 DWORD WINAPI GetLastError(void) { return lastError; }
@@ -243,10 +270,8 @@ BOOL WINAPI CloseHandle(HANDLE object)
 static void *ThreadMain(void *parameter)
 {
     ThreadHandle *thread = static_cast<ThreadHandle *>(parameter);
-    pthread_mutex_lock(&thread->lock);
-    while (thread->suspendCount > 0)
-        pthread_cond_wait(&thread->resumed, &thread->lock);
-    pthread_mutex_unlock(&thread->lock);
+    currentThread = thread;
+    WaitWhileSuspended();
     return (void *)(uintptr_t)thread->start(thread->parameter);
 }
 
@@ -274,6 +299,16 @@ DWORD WINAPI ResumeThread(HANDLE object)
     DWORD previous = (DWORD)thread->suspendCount;
     if (thread->suspendCount > 0 && --thread->suspendCount == 0)
         pthread_cond_broadcast(&thread->resumed);
+    pthread_mutex_unlock(&thread->lock);
+    return previous;
+}
+
+// Win32 stops the thread where it is; here it stops at its next Sleep (WaitWhileSuspended)
+DWORD WINAPI SuspendThread(HANDLE object)
+{
+    ThreadHandle *thread = static_cast<ThreadHandle *>(object);
+    pthread_mutex_lock(&thread->lock);
+    DWORD previous = (DWORD)thread->suspendCount++;
     pthread_mutex_unlock(&thread->lock);
     return previous;
 }
@@ -344,6 +379,9 @@ void WINAPI LeaveCriticalSection(LPCRITICAL_SECTION section) { pthread_mutex_unl
 void WINAPI DeleteCriticalSection(LPCRITICAL_SECTION section)
 {
     pthread_mutex_t *mutex = (pthread_mutex_t *)section->DebugInfo;
+    // Win32 takes a section that was never initialised (CAEStreamThread's destructor, when its thread never started)
+    if (!mutex)
+        return;
     pthread_mutex_destroy(mutex);
     delete mutex;
     section->DebugInfo = NULL;
@@ -356,5 +394,74 @@ LPSTR WINAPI lstrcpyA(LPSTR destination, LPCSTR source) { return strcpy(destinat
 LPSTR WINAPI lstrcatA(LPSTR destination, LPCSTR source) { return strcat(destination, source); }
 int WINAPI lstrlenA(LPCSTR string) { return string ? (int)strlen(string) : 0; }
 void WINAPI OutputDebugStringA(LPCSTR string) { fputs(string, stderr); }
+
+// MSVC's CRT opens a file in text mode unless the mode has a 'b': reading, it drops the CR of each CR LF. The game's
+// data files have Windows' line ends, and its parsers test for "\n" alone (Init_overlay.cpp's LoadEventIndices takes
+// a "\r\n" line for an event and indexes its table with an unset number). A text-mode read here goes through a
+// cookie that drops them the same way; positions stay the file's own, as MSVC's do. Writes aren't translated: the
+// port reads back what it writes.
+struct TextReader
+{
+    FILE *file;
+};
+
+static ssize_t TextRead(void *cookie, char *buffer, size_t size)
+{
+    FILE *file = ((TextReader *)cookie)->file;
+    size_t out = 0;
+    while (out < size) {
+        int c = getc(file);
+        if (c == EOF)
+            break;
+        if (c == '\r') {
+            int next = getc(file);
+            if (next == '\n')
+                c = '\n';
+            else if (next != EOF)
+                ungetc(next, file);
+        }
+        buffer[out++] = (char)c;
+        if (c == '\n')  // a line at a time is enough for fgets, and keeps the buffering simple
+            break;
+    }
+    return (ssize_t)out;
+}
+
+static int TextSeek(void *cookie, off64_t *position, int whence)
+{
+    FILE *file = ((TextReader *)cookie)->file;
+    if (fseeko(file, (off_t)*position, whence) != 0)
+        return -1;
+    *position = ftello(file);
+    return 0;
+}
+
+static int TextClose(void *cookie)
+{
+    TextReader *reader = (TextReader *)cookie;
+    int result = fclose(reader->file);
+    delete reader;
+    return result;
+}
+
+FILE *gtasa_fopen(const char *name, const char *mode)
+{
+    FILE *file = fopen(ResolvePath(name).c_str(), mode);
+    if (!file && getenv("GTASA_PORT_TRACE"))
+        fprintf(stderr, "fopen: no %s (%s)\n", name, ResolvePath(name).c_str());
+    if (!file || strchr(mode, 'b') || strchr(mode, 'w') || strchr(mode, 'a') || strchr(mode, '+'))
+        return file;
+    TextReader *reader = new TextReader;
+    reader->file = file;
+    cookie_io_functions_t functions = {TextRead, NULL, TextSeek, TextClose};
+    FILE *text = fopencookie(reader, "r", functions);
+    if (!text) {
+        delete reader;
+        return file;
+    }
+    return text;
+}
+int gtasa_chdir(const char *path) { return chdir(ResolvePath(path).c_str()); }
+int gtasa_mkdir(const char *path, mode_t mode) { return mkdir(ResolvePath(path).c_str(), mode); }
 
 }  // extern "C"

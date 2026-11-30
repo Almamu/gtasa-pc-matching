@@ -136,7 +136,7 @@ int32 GetChangingStatIndex(const char *pString)
 
 void CShopping::LoadStats()
 {
-    int32 fid = CFileMgr::OpenFile("data\\shopping.dat", "r");
+    s_native fid = CFileMgr::OpenFile("data\\shopping.dat", "r");
 
     FindSection(fid, "prices");
 
@@ -224,7 +224,7 @@ void CShopping::LoadPrices(const char *pSectionName)
 
     CTimer::Suspend();
 
-    int32 fid = CFileMgr::OpenFile("data\\shopping.dat", "r");
+    s_native fid = CFileMgr::OpenFile("data\\shopping.dat", "r");
 
     FindSectionInSection(fid, "prices", pSectionName);
 
@@ -335,7 +335,7 @@ void CShopping::LoadShop(const char *pShopName)
         return;
     }
 
-    int32 fid = CFileMgr::OpenFile("data\\shopping.dat", "r");
+    s_native fid = CFileMgr::OpenFile("data\\shopping.dat", "r");
 
     FindSectionInSection(fid, "shops", pShopName);
 
@@ -508,7 +508,7 @@ void CShopping::RemoveLoadedShop()
 
 // Equivalent: The same instructions, but for the padding ahead of the loop: lea ecx, [ecx] is two bytes here, 8d 09, and three in ours, so
 // everything after it is a byte off. cl doesn't choose that form itself, so the original looks rewritten after compiling
-bool CShopping::FindSection(int32 fid, const char *pSectionName)
+bool CShopping::FindSection(s_native fid, const char *pSectionName)
 {
     const char *seps = " \t";
     char *pToken;
@@ -544,7 +544,7 @@ bool CShopping::FindSection(int32 fid, const char *pSectionName)
 
 // Equivalent: The same instructions, but the original has shr ebp, 0 (c1 ed 00) at the start of the last block, which does nothing and which
 // cl wouldn't write, so it looks rewritten after compiling
-const char *CShopping::GetNextSection(int32 fid)
+const char *CShopping::GetNextSection(s_native fid)
 {
     // inSection and inParentSection are unused: libGTASA's DWARF (742/743, const 0)
     int32 inSection = 0;
@@ -569,7 +569,7 @@ const char *CShopping::GetNextSection(int32 fid)
     return NULL;
 }
 
-bool CShopping::FindSectionInSection(int32 fid, const char *pParentSectionName, const char *pSectionName)
+bool CShopping::FindSectionInSection(s_native fid, const char *pParentSectionName, const char *pSectionName)
 {
     if (FindSection(fid, pParentSectionName))
     {

@@ -194,7 +194,7 @@ void CCamera::DeleteCutSceneCamDataMemory()
     }
 }
 
-void CCamera::LoadPathSplines(int32 fid)
+void CCamera::LoadPathSplines(s_native fid)
 {
     // libGTASA's DWARF declares these, unused (constant values or no location, lines 31-41), as Android's text has them
     bool isLoading = true;

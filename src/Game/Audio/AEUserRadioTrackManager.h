@@ -86,7 +86,7 @@ public:
     bool InitializeUtrax();
     // real name unknown: named from what it does: a decoder for one of the tracks (PC only) (was sub_4f35f0)
     CAEStreamingDecoder *CreateDecoder(Int32 TrackID);
-    Int32 writeSaUtraxDat(char *pPath, std::vector<tUserTrackInfo *> *pTracks, Int32 file, Int32 *pOffset,
+    Int32 writeSaUtraxDat(char *pPath, std::vector<tUserTrackInfo *> *pTracks, s_native file, Int32 *pOffset,
                           Int32 depth);
     bool startUtraxThread();
 };

@@ -15,22 +15,23 @@ public:
     static void ChangeDir(const char *pDirName);
     static void SetDir(const char *pDirName);
     static void SetDirMyDocuments();
-    // Android's ids are u_native; here they're ints, as the labels have them
+    // Android's ids are u_native; here they're s_native, ints as the labels have them (the port's are pointer-wide: a
+    // FILE *, #4421)
     static int32 LoadFile(const char *pFilename, uint8 *pBuffer, int32 bufferSize, const char *pReadString);
-    static int32 OpenFile(const char *pFilename, const char *pReadString);
-    static int32 OpenFileForWriting(const char *pFilename);
-    static int32 OpenFileForAppending(const char *pFilename);
+    static s_native OpenFile(const char *pFilename, const char *pReadString);
+    static s_native OpenFileForWriting(const char *pFilename);
+    static s_native OpenFileForAppending(const char *pFilename);
     // Android's ReadBytes, which the label here calls Read
-    static int32 Read(int32 id, char *pData, int32 size);
-    static int32 Write(int32 id, char *pData, int32 size);
-    static bool Seek(int32 id, int32 offset, int32 origin);
-    static bool ReadLine(int32 id, char *pLine, int32 maxLen);
-    static int32 CloseFile(int32 id);
-    static int32 GetTotalSize(int32 id);
-    static int32 Tell(int32 id);
+    static int32 Read(s_native id, char *pData, int32 size);
+    static int32 Write(s_native id, char *pData, int32 size);
+    static bool Seek(s_native id, int32 offset, int32 origin);
+    static bool ReadLine(s_native id, char *pLine, int32 maxLen);
+    static int32 CloseFile(s_native id);
+    static int32 GetTotalSize(s_native id);
+    static int32 Tell(s_native id);
     static void InitCdSystem();
     static void InitCd();
-    static int GetErrorReadWrite(int32 FileHandle);
+    static int GetErrorReadWrite(s_native FileHandle);
     static int32 GetCdError();
     static const char *GetCdErrorString(int32 err);
     static bool GetCdFile(const char *pFilename, uint32 &posn, uint32 &size);

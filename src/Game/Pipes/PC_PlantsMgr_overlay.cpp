@@ -181,7 +181,7 @@ CPlantSurfProp *CPlantSurfPropMgr::AllocSurfProperties(uint16 nSurfaceType, bool
 bool8 CPlantSurfPropMgr::LoadPlantsDat(const char *pFilename)
 {
     CFileMgr::SetDir("DATA");
-    int32 fd = CFileMgr::OpenFile(pFilename, "r");
+    s_native fd = CFileMgr::OpenFile(pFilename, "r");
     CFileMgr::SetDir("");
 
     int32 lineNum = 0;

@@ -42,7 +42,7 @@ Comment on the issue before starting ([claims](workflow.md#claims)). Good first 
     you're sure no Git process owns it;
   - don't use `git stash`, as it's shared, and tell each agent its worktree's path, so that none switches branches in
     another's checkout.
-- **Mind the runners and your machine.** `ML.EXE` starts one process per file at once, so don't raise `BATCH` and `JOBS` in
+- **Mind your machine.** `ML.EXE` starts one process per file at once, so don't raise `BATCH` and `JOBS` in
   `tools/vc7.py` to speed things up.
 - **Wine needs Unix sockets**, which Claude Code's Bash sandbox blocks: let the agent run builds outside it.
 - **When a function won't inline the same way,** point the agent at [the logging compiler](decompiling.md#the-logging-compiler),

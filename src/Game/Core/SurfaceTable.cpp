@@ -27,7 +27,7 @@ void SurfaceInfos_c::Init()
 void SurfaceInfos_c::LoadAdhesiveLimits()
 {
     char *pLine;
-    int32 fid;
+    s_native fid;
 
     CFileMgr::SetDir("");
     fid = CFileMgr::OpenFile("data\\surface.dat", "rb");
@@ -69,7 +69,7 @@ void SurfaceInfos_c::LoadSurfaceInfos()
 {
     int32 numSurfacesProcessed = 0;
 
-    int32 fileId = CFileMgr::OpenFile("data\\surfinfo.dat", "r");
+    s_native fileId = CFileMgr::OpenFile("data\\surfinfo.dat", "r");
 
     char *pLine;
     while ((pLine = CFileLoader::LoadLine(fileId)) != NULL)
@@ -183,7 +183,7 @@ void SurfaceInfos_c::LoadSurfaceAudioInfos()
 {
     int32 numSurfacesProcessed = 0;
 
-    int32 fileId = CFileMgr::OpenFile("data\\surfaud.dat", "r");
+    s_native fileId = CFileMgr::OpenFile("data\\surfaud.dat", "r");
 
     char *pLine;
     while ((pLine = CFileLoader::LoadLine(fileId)) != NULL)

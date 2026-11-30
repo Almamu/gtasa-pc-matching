@@ -24,7 +24,7 @@ public:
         Count = 0;
     }
     ~CKeyArray() { Unload(); }
-    bool8 Load(const UInt32 Bytes, int32 FileId, UInt32 *pNumCharsRead, bool8 LoadFromMemoryCard);
+    bool8 Load(const UInt32 Bytes, s_native FileId, UInt32 *pNumCharsRead, bool8 LoadFromMemoryCard);
     void Unload();
     void Update(char *pDataBuffer);
     char *Search(const Char *pSearchKey, Bool8 *bFoundTheText);
@@ -43,7 +43,7 @@ public:
         Count = 0;
     }
     ~CData() { Unload(); }
-    bool8 Load(const UInt32 Bytes, int32 FileId, UInt32 *pNumCharsRead, bool8 LoadFromMemoryCard);
+    bool8 Load(const UInt32 Bytes, s_native FileId, UInt32 *pNumCharsRead, bool8 LoadFromMemoryCard);
     void Unload();
 };
 
@@ -66,7 +66,7 @@ public:
     UInt16 NumberOfEntries;
 
     CMissionTextOffsets() { NumberOfEntries = 0; }
-    void Load(const UInt32 Bytes, int32 FileId, UInt32 *pNumCharsRead, int32 ActualFileSize);
+    void Load(const UInt32 Bytes, s_native FileId, UInt32 *pNumCharsRead, int32 ActualFileSize);
 };
 
 class CText
@@ -92,7 +92,7 @@ public:
     CText();
     ~CText();
     void GetNameOfLoadedMissionText(char *pStringToFill);
-    bool8 ReadChunkHeader(ChunkHeader *pHead, int32 FileId, UInt32 *pNumCharsRead, bool8 LoadFromMemoryCard);
+    bool8 ReadChunkHeader(ChunkHeader *pHead, s_native FileId, UInt32 *pNumCharsRead, bool8 LoadFromMemoryCard);
     void Load(bool8 bKeepMissionText);
     void LoadMissionPackText();
     void ReloadMissionText(Int16);

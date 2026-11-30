@@ -73,10 +73,12 @@
 // after its strings, as cl writes a file's data ahead of its functions' COMDATs. <windows.h> comes in ahead of
 // <initguid.h>, or its own headers' GUIDs (IID_IPrintDialogServices, GUID_DEVINTERFACE_*), which the exe doesn't have,
 // would be made too
+#ifndef PLATFORM_LINUX // the Linux port defines no DirectX GUIDs (docs/linux-port.md)
 #include <windows.h>
 #include <initguid.h>
 #include "../../../deps/dx90bsdk/sdk/Include/d3d9.h"
 #include "../../../deps/dx90bsdk/sdk/Include/ddraw.h"
+#endif
 
 // Maths.h's DEGTORAD and RADTODEG, which Android's file defines itself: libGTASA puts both of RADTODEG's operations at
 // one column

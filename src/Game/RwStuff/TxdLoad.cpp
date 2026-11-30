@@ -218,7 +218,7 @@ void ReadVideoCardCapsFile(uint32 &regRasterType32, uint32 &regRasterType24, uin
     regRasterType16 = -1;
     regRasterType8 = -1;
 
-    int32 fid = CFileMgr::OpenFile("DATA\\CAPS.DAT", "rb");
+    s_native fid = CFileMgr::OpenFile("DATA\\CAPS.DAT", "rb");
     if (fid)
     {
         CFileMgr::Read(fid, (char *)&regRasterType32, 4);

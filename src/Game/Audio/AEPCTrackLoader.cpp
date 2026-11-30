@@ -52,7 +52,7 @@ bool CAETrackLoader::Initialise()
     lstrcpyA(fileName, "AUDIO\\STREAMS\\");
     lstrcatA(fileName, m_pStreamPackTable->BaseFilename);
 
-    int32 hFile = CFileMgr::OpenFile(fileName, "r");
+    s_native hFile = CFileMgr::OpenFile(fileName, "r");
 
     bool bFound = false;
 
@@ -242,7 +242,7 @@ bool CAETrackLoader::isCurrentAudioStreamAvailable()
         lstrcatA(fileName, "AUDIO\\STREAMS\\");
         lstrcatA(fileName, m_pStreamPackTable->BaseFilename);
 
-        int32 hFile = CFileMgr::OpenFile(fileName, "r");
+        s_native hFile = CFileMgr::OpenFile(fileName, "r");
 
         if (hFile > 0)
         {

@@ -78,47 +78,47 @@ int32 CFileMgr::LoadFile(const char *pFilename, uint8 *pBuffer, int32 bufferSize
     return total;
 }
 
-int32 CFileMgr::OpenFile(const char *pFilename, const char *pReadString)
+s_native CFileMgr::OpenFile(const char *pFilename, const char *pReadString)
 {
-    return (int32)fopen(pFilename, pReadString);
+    return (s_native)fopen(pFilename, pReadString);
 }
 
-int32 CFileMgr::OpenFileForWriting(const char *pFilename)
+s_native CFileMgr::OpenFileForWriting(const char *pFilename)
 {
     return OpenFile(pFilename, "wb");
 }
 
-int32 CFileMgr::OpenFileForAppending(const char *pFilename)
+s_native CFileMgr::OpenFileForAppending(const char *pFilename)
 {
     return OpenFile(pFilename, "a");
 }
 
-int32 CFileMgr::Read(int32 id, char *pData, int32 size)
+int32 CFileMgr::Read(s_native id, char *pData, int32 size)
 {
     return fread(pData, 1, size, (FILE *)id);
 }
 
-int32 CFileMgr::Write(int32 id, char *pData, int32 size)
+int32 CFileMgr::Write(s_native id, char *pData, int32 size)
 {
     return fwrite(pData, 1, size, (FILE *)id);
 }
 
-bool CFileMgr::Seek(int32 id, int32 offset, int32 origin)
+bool CFileMgr::Seek(s_native id, int32 offset, int32 origin)
 {
     return fseek((FILE *)id, offset, origin);
 }
 
-bool CFileMgr::ReadLine(int32 id, char *pLine, int32 maxLen)
+bool CFileMgr::ReadLine(s_native id, char *pLine, int32 maxLen)
 {
     return fgets(pLine, maxLen, (FILE *)id);
 }
 
-int32 CFileMgr::CloseFile(int32 id)
+int32 CFileMgr::CloseFile(s_native id)
 {
     return fclose((FILE *)id);
 }
 
-int32 CFileMgr::GetTotalSize(int32 id)
+int32 CFileMgr::GetTotalSize(s_native id)
 {
     int32 pos = RwOsGetFileInterface()->rwftell((void *)id);
     RwOsGetFileInterface()->rwfseek((void *)id, 0, SEEK_END);
@@ -127,7 +127,7 @@ int32 CFileMgr::GetTotalSize(int32 id)
     return size;
 }
 
-int32 CFileMgr::Tell(int32 id)
+int32 CFileMgr::Tell(s_native id)
 {
     return RwOsGetFileInterface()->rwftell((void *)id);
 }
@@ -140,7 +140,7 @@ void CFileMgr::InitCd()
 {
 }
 
-int CFileMgr::GetErrorReadWrite(int32 FileHandle)
+int CFileMgr::GetErrorReadWrite(s_native FileHandle)
 {
     return ferror((FILE *)FileHandle);
 }

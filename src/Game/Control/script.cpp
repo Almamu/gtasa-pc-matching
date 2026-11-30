@@ -3254,7 +3254,7 @@ void CTheScripts::Init()
             CFileMgr::SetDirMyDocuments();
 
             sprintf(gString, "MPACK//MPACK%d//SCR.SCM", CGame::bMissionPackGame);
-            Int32 gFileId = CFileMgr::OpenFile(gString, "rb");
+            s_native gFileId = CFileMgr::OpenFile(gString, "rb");
 
             if (gFileId > 0)
             {
@@ -3274,7 +3274,7 @@ void CTheScripts::Init()
     if (!CGame::bMissionPackGame)
     {
         CFileMgr::SetDir("data\\script");
-        Int32 id = CFileMgr::OpenFile("main.scm", "rb");
+        s_native id = CFileMgr::OpenFile("main.scm", "rb");
         CFileMgr::Read(id, (char *)ScriptSpace, 200000);
         CFileMgr::CloseFile(id);
     }
