@@ -60,7 +60,7 @@ class CClumpModelInfo : public CBaseModelInfo
 {
 protected:
     // the name of the animation file, until ConvertAnimFileIndex swaps it for the animation block's index
-    int32 m_animFileIndex;
+    s_native m_animFileIndex;
 public:
     CClumpModelInfo() {}
     virtual void Init();

@@ -5381,7 +5381,7 @@ void CVehicle::UpdateWinch()
     if (WinchType == WINCHTYPE_NONE)
         return;
 
-    UInt32 RopeID = (UInt32)this + 29;
+    u_native RopeID = (u_native)this + 29;
     UInt32 FixedAtNode = 0;
 
     float RopeZOffset;

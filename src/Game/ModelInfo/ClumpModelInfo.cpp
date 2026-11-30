@@ -212,7 +212,7 @@ void CClumpModelInfo::SetAnimFile(const char *pName)
     if (!stricmp(pName, "null"))
         return;
 
-    m_animFileIndex = (int32) new char[strlen(pName) + 1];
+    m_animFileIndex = (s_native) new char[strlen(pName) + 1];
     strcpy((char *)m_animFileIndex, pName);
 }
 

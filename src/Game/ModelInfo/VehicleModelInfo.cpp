@@ -526,9 +526,22 @@ static int32 wheelIds[4] = {CAR_WHEEL_LF, CAR_WHEEL_LR, CAR_WHEEL_RF, CAR_WHEEL_
 // its address, then its old word. libGTASA's rows put each whole save (Android's three pushes there: the address, the
 // value's size and the old value) on one row at one column, where the pushes written out have a row each: a macro
 // (#2777). real name unknown: named from what it does
+#if !defined(GTA_PORT)
 #define STORE_MATERIAL_VALUE(pp, pValue) (*(*(pp))++ = (uint32)(pValue), *(*(pp))++ = *(uint32 *)(pValue))
+// a word of gStoredMaterials
+#define MATERIAL_WORD uint32
 
 static uint32 gStoredMaterials[512];
+#else
+// the ports' (#4421): an address doesn't fit a uint32, nor does a texture pointer, so each save is three words, as
+// Android's: the address, the value's size (a pointer's, or the word PC saves of the others) and the old value
+#define STORE_MATERIAL_VALUE(pp, pValue)                                                                              \
+    (*(*(pp))++ = (u_native)(pValue), *(*(pp))++ = sizeof(*(pValue)) == sizeof(u_native) ? sizeof(u_native) : 4,      \
+     *(*(pp))++ = sizeof(*(pValue)) == sizeof(u_native) ? *(u_native *)(pValue) : *(uint32 *)(pValue))
+#define MATERIAL_WORD u_native
+
+static u_native gStoredMaterials[768];
+#endif
 
 // Android's, which its FindEditableMaterialList keeps the most of; PC's doesn't, so nothing reads them, but the original
 // has their five dwords (b4e6a4-b4e6b8) in the zero-initialised run, between gDefaultFindCB and pMatFxIdentityFrame as
@@ -681,7 +694,7 @@ void CVehicleModelInfo::ConvertAnimFileIndex()
     int32 index = CAnimManager::GetAnimationBlockIndex(m_animFileIndex);
 
     delete[] m_animFileIndex;
-    m_animFileIndex = (char *)index;
+    m_animFileIndex = (char *)(s_native)index;
 }
 
 void CVehicleModelInfo::SetClump(RpClump *pClump)
@@ -1491,7 +1504,7 @@ bool CVehicleModelInfo::IsUpgradeAvailable(VehicleUpgradePosn upgrade)
 
 RpMaterial *CVehicleModelInfo::SetEditableMaterialsCB(RpMaterial *pMat, void *pData)
 {
-    uint32 **ppData = (uint32 **)pData;
+    MATERIAL_WORD **ppData = (MATERIAL_WORD **)pData;
     int32 index;
     uint32 matCol = *(uint32 *)RpMaterialGetColor(pMat) & 0xffffff;
 
@@ -1550,7 +1563,7 @@ RpMaterial *CVehicleModelInfo::SetEditableMaterialsCB(RpMaterial *pMat, void *pD
 
 RpMaterial *RemoveWindowAlphaCB(RpMaterial *pMat, void *pData)
 {
-    uint32 **ppData = (uint32 **)pData;
+    MATERIAL_WORD **ppData = (MATERIAL_WORD **)pData;
 
     if (RpMaterialGetColor(pMat)->alpha < 255)
     {
@@ -1576,19 +1589,28 @@ RpAtomic *CVehicleModelInfo::SetEditableMaterialsCB(RpAtomic *pAtomic, void *pDa
 
 void CVehicleModelInfo::SetEditableMaterials(RpClump *pClump)
 {
-    uint32 *pData = gStoredMaterials;
+    MATERIAL_WORD *pData = gStoredMaterials;
     RpClumpForAllAtomics(pClump, SetEditableMaterialsCB, &pData);
     *pData = 0;
 }
 
 void CVehicleModelInfo::ResetEditableMaterials(RpClump *pClump)
 {
-    uint32 *pData = gStoredMaterials;
+    MATERIAL_WORD *pData = gStoredMaterials;
 
     while (*pData)
     {
+#if !defined(GTA_PORT)
         uint32 *pDest = (uint32 *)*pData++;
         *pDest = *pData++;
+#else
+        u_native Address = *pData++;
+        u_native Size = *pData++;
+        if (Size == sizeof(u_native))
+            *(u_native *)Address = *pData++;
+        else
+            *(uint32 *)Address = (uint32)*pData++;
+#endif
     }
 }
 

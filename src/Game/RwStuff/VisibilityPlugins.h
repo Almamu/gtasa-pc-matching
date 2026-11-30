@@ -63,8 +63,8 @@ public:
     static int32 GetAtomicId(RpAtomic *pAtomic);
     static void SetUserValue(RpAtomic *pAtomic, uint16 value);
     static uint16 GetUserValue(RpAtomic *pAtomic);
-    static void SetFrameHierarchyId(RwFrame *pFrame, int32 value);
-    static int32 GetFrameHierarchyId(RwFrame *pFrame);
+    static void SetFrameHierarchyId(RwFrame *pFrame, s_native value);
+    static s_native GetFrameHierarchyId(RwFrame *pFrame);
     static void SetClumpModelInfo(RpClump *pClump, CClumpModelInfo *pModelInfo);
     static CClumpModelInfo *GetClumpModelInfo(RpClump *pClump);
     static void SetClumpAlpha(RpClump *pClump, int32 alpha);

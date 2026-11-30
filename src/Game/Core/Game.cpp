@@ -740,20 +740,20 @@ bool MoveColModelMemory(CColModel &colModel, bool bQuit)
 RpGeometry *MoveGeometryMemory(RpGeometry *pGeom)
 {
     RpGeometry *pNewGeom = (RpGeometry *)CMemoryMgr::MoveMemory(pGeom);
-    int32 offset;
+    s_native offset;
 
     if (pNewGeom != pGeom)
     {
-        offset = (int32)pNewGeom - (int32)pGeom;
+        offset = (s_native)pNewGeom - (s_native)pGeom;
 
         if (pNewGeom->triangles)
-            pNewGeom->triangles = (RpTriangle *)((int32)pNewGeom->triangles + offset);
+            pNewGeom->triangles = (RpTriangle *)((s_native)pNewGeom->triangles + offset);
         if (pNewGeom->preLitLum)
-            pNewGeom->preLitLum = (RwRGBA *)((int32)pNewGeom->preLitLum + offset);
+            pNewGeom->preLitLum = (RwRGBA *)((s_native)pNewGeom->preLitLum + offset);
         if (pNewGeom->texCoords[0])
-            pNewGeom->texCoords[0] = (RwTexCoords *)((int32)pNewGeom->texCoords[0] + offset);
+            pNewGeom->texCoords[0] = (RwTexCoords *)((s_native)pNewGeom->texCoords[0] + offset);
         if (pNewGeom->texCoords[1])
-            pNewGeom->texCoords[1] = (RwTexCoords *)((int32)pNewGeom->texCoords[1] + offset);
+            pNewGeom->texCoords[1] = (RwTexCoords *)((s_native)pNewGeom->texCoords[1] + offset);
         pNewGeom->morphTarget->parentGeom = pNewGeom;
         return pNewGeom;
     }

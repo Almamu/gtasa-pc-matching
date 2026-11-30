@@ -43,7 +43,7 @@ struct AtomicVisibilityPlugin
 
 struct FrameVisibilityPlugin
 {
-    int32 m_hierarchyId;
+    s_native m_hierarchyId;  // a CClumpModelInfo * (#4421)
 };
 
 struct ClumpVisibilityPlugin
@@ -938,12 +938,12 @@ RwBool CVisibilityPlugins::IsAtomicVisible(RpAtomic *pAtomic)
     return RwCameraFrustumTestSphere(ms_pCamera, &sphere) != rwSPHEREOUTSIDE;
 }
 
-void CVisibilityPlugins::SetFrameHierarchyId(RwFrame *pFrame, int32 value)
+void CVisibilityPlugins::SetFrameHierarchyId(RwFrame *pFrame, s_native value)
 {
     FRAMEPLG(pFrame, m_hierarchyId) = value;
 }
 
-int32 CVisibilityPlugins::GetFrameHierarchyId(RwFrame *pFrame)
+s_native CVisibilityPlugins::GetFrameHierarchyId(RwFrame *pFrame)
 {
     return FRAMEPLG(pFrame, m_hierarchyId);
 }
@@ -984,7 +984,7 @@ RwBool CVisibilityPlugins::VehicleVisibilityCB_BigVehicle(RpClump *pClump)
 
 void CVisibilityPlugins::SetClumpModelInfo(RpClump *pClump, CClumpModelInfo *pModelInfo)
 {
-    SetFrameHierarchyId(RpClumpGetFrame(pClump), (uint32)pModelInfo);
+    SetFrameHierarchyId(RpClumpGetFrame(pClump), (s_native)pModelInfo);
 
     if (pModelInfo->GetModelType() == MI_TYPE_VEHICLE)
     {
