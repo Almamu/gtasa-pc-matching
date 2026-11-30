@@ -58,20 +58,20 @@ void CRunningScript::UpdateCompareFlag(Bool8 LatestResult)
     {
         CmpFlag = UseResult;
     }
-    else if (AndOrState >= 1 && AndOrState <= 8)
+    else if (AndOrState >= ANDOR_ALL_MIN && AndOrState <= ANDOR_ALL_MAX)
     {
         CmpFlag &= UseResult;
 
-        if (AndOrState == 1)
+        if (AndOrState == ANDOR_ALL_MIN)
             AndOrState = 0;
         else
             AndOrState--;
     }
-    else if (AndOrState >= 21 && AndOrState <= 28)
+    else if (AndOrState >= ANDOR_ANY_MIN && AndOrState <= ANDOR_ANY_MAX)
     {
         CmpFlag |= UseResult;
 
-        if (AndOrState == 21)
+        if (AndOrState == ANDOR_ANY_MIN)
             AndOrState = 0;
         else
             AndOrState--;
@@ -248,7 +248,7 @@ void CTheScripts::HighlightImportantArea(u_native AreaID, float X1, float Y1, fl
     Temp.x = (MinX + MaxX) * 0.5f;
     Temp.y = (MinY + MaxY) * 0.5f;
 
-    if (CentreZ <= -100.0f)
+    if (CentreZ <= SCRIPT_FIND_GROUND_Z)
         Temp.z = CWorld::FindGroundZForCoord(Temp.x, Temp.y) + 2.0f;
     else
         Temp.z = CentreZ;
@@ -348,7 +348,7 @@ void CTheScripts::HighlightImportantAngledArea(u_native AreaID, float X1, float 
     Temp.x = (MinX + MaxX) * 0.5f;
     Temp.y = (MinY + MaxY) * 0.5f;
 
-    if (CentreZ <= -100.0f)
+    if (CentreZ <= SCRIPT_FIND_GROUND_Z)
         Temp.z = CWorld::FindGroundZForCoord(Temp.x, Temp.y);
     else
         Temp.z = CentreZ;
@@ -637,7 +637,7 @@ void CTheScripts::ReadObjectNamesFromScript()
 
     for (ObjectLoop = 0; ObjectLoop < NumberOfUsedObjects; ObjectLoop++)
     {
-        for (CharLoop = 0; CharLoop < 24; CharLoop++)
+        for (CharLoop = 0; CharLoop < USED_OBJECT_NAME_LENGTH; CharLoop++)
             UsedObjectArray[ObjectLoop].Name[CharLoop] = ReadInt8FromScript(pCurrentProgramCounter);
 
         UsedObjectArray[ObjectLoop].Index = 0;
@@ -709,7 +709,7 @@ void CTheScripts::ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEnt
     float Range;
     Int16 NumberOfCollisions;
     Int32 NumOfCollisionsForCurrentEnt;
-    CEntity *pCollidingEnts[16];
+    CEntity *pCollidingEnts[SCRIPT_MAX_ENTITIES_FOUND];
     CEntity *pCurrentEnt;
 
     CPed *pPed;
@@ -722,8 +722,8 @@ void CTheScripts::ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEnt
 
     NumberOfCollisions = 0;
 
-    CWorld::FindObjectsKindaColliding(Coors, Range, false, &NumberOfCollisions, 16, pCollidingEnts, false, true, true,
-                                      false, false);
+    CWorld::FindObjectsKindaColliding(Coors, Range, false, &NumberOfCollisions, SCRIPT_MAX_ENTITIES_FOUND, pCollidingEnts,
+                                      false, true, true, false, false);
 
     if (NumberOfCollisions > 0)
     {
@@ -733,12 +733,12 @@ void CTheScripts::ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEnt
 
             if (pCurrentEnt != pEnt)
             {
-                // 3 is ENTITY_TYPE_PED: the original spelled the entity types as numbers here (the unit's DWARF has
-                // no entity type enum). A switch: libGTASA's compare is at the keyword's column (6065:5) and the
-                // body one level deeper (6071:11, 6073:29)
+                // the original spelled the entity types as numbers here (the unit's DWARF has no entity type enum),
+                // ENTITY_TYPE_PED as 3. A switch: libGTASA's compare is at the keyword's column (6065:5) and the body
+                // one level deeper (6071:11, 6073:29)
                 switch (pCurrentEnt->GetType())
                 {
-                case 3:
+                case ENTITY_TYPE_PED:
                     pPed = (CPed *)pCurrentEnt;
 
                     if (pPed->m_nPedFlags.bInVehicle)
@@ -804,7 +804,7 @@ void CTheScripts::ClearSpaceForMissionEntity(const CVector &Coors, CEntity *pEnt
                             }
                             break;
 
-                        case 3:  // ENTITY_TYPE_PED
+                        case ENTITY_TYPE_PED:
                             pPed = (CPed *)pCurrentEnt;
 
                             if (!pPed->IsPlayer() && pPed->CanBeDeleted())
@@ -1082,7 +1082,7 @@ void CRunningScript::LocateCharCommand(Int32 CurrCommand)
         else
             CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, TargetX - TargetWidth,
                                                 TargetY - TargetDepth, TargetX + TargetWidth, (TargetY + TargetDepth),
-                                                -100.0f);
+                                                SCRIPT_FIND_GROUND_Z);
     }
 
     if (CTheScripts::DbgFlag)
@@ -1211,7 +1211,7 @@ void CRunningScript::LocateCharCharCommand(Int32 CurrCommand)
         else
             CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, TargetCharPos.x - WidthFromTarget,
                                                 TargetCharPos.y - DepthFromTarget, TargetCharPos.x + WidthFromTarget,
-                                                (TargetCharPos.y + DepthFromTarget), -100.0f);
+                                                (TargetCharPos.y + DepthFromTarget), SCRIPT_FIND_GROUND_Z);
     }
 
     if (CTheScripts::DbgFlag)
@@ -1342,7 +1342,7 @@ void CRunningScript::LocateCharCarCommand(Int32 CurrCommand)
             CTheScripts::HighlightImportantArea(
                 (u_native)this + (u_native)PCPointer, TargetVehiclePos.x - WidthFromTarget,
                 TargetVehiclePos.y - DepthFromTarget, TargetVehiclePos.x + WidthFromTarget,
-                (TargetVehiclePos.y + DepthFromTarget), -100.0f);
+                (TargetVehiclePos.y + DepthFromTarget), SCRIPT_FIND_GROUND_Z);
     }
 
     if (CTheScripts::DbgFlag)
@@ -1471,7 +1471,7 @@ void CRunningScript::LocateCharObjectCommand(Int32 CurrCommand)
             CTheScripts::HighlightImportantArea(
                 (u_native)this + (u_native)PCPointer, TargetObjectPos.x - WidthFromTarget,
                 TargetObjectPos.y - DepthFromTarget, TargetObjectPos.x + WidthFromTarget,
-                (TargetObjectPos.y + DepthFromTarget), -100.0f);
+                (TargetObjectPos.y + DepthFromTarget), SCRIPT_FIND_GROUND_Z);
     }
 
     if (CTheScripts::DbgFlag)
@@ -1582,7 +1582,7 @@ void CRunningScript::LocateCarCommand(Int32 CurrCommand)
         else
             CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, TargetX - TargetWidth,
                                                 TargetY - TargetDepth, TargetX + TargetWidth, (TargetY + TargetDepth),
-                                                -100.0f);
+                                                SCRIPT_FIND_GROUND_Z);
     }
 
     if (CTheScripts::DbgFlag)
@@ -1673,7 +1673,7 @@ void CRunningScript::LocateObjectCommand(Int32 CurrCommand)
         else
             CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, TargetX - TargetWidth,
                                                 TargetY - TargetDepth, TargetX + TargetWidth, TargetY + TargetDepth,
-                                                -100.0f);
+                                                SCRIPT_FIND_GROUND_Z);
     }
 
     if (CTheScripts::DbgFlag)
@@ -1879,7 +1879,7 @@ void CRunningScript::CharInAngledAreaCheckCommand(Int32 CurrCommand)
         else
             CTheScripts::HighlightImportantAngledArea((u_native)this + (u_native)PCPointer, TargetX1, TargetY1,
                                                       TargetX2, TargetY2, TargetX3, TargetY3, TargetX4, TargetY4,
-                                                      -100.0f);
+                                                      SCRIPT_FIND_GROUND_Z);
     }
 
     if (CTheScripts::DbgFlag)
@@ -2027,7 +2027,7 @@ void CRunningScript::ObjectInAngledAreaCheckCommand(Int32 CurrCommand)
         else
             CTheScripts::HighlightImportantAngledArea((u_native)this + (u_native)PCPointer, TargetX1, TargetY1,
                                                       TargetX2, TargetY2, TargetX3, TargetY3, TargetX4, TargetY4,
-                                                      -100.0f);
+                                                      SCRIPT_FIND_GROUND_Z);
     }
 
     if (CTheScripts::DbgFlag)
@@ -2132,9 +2132,9 @@ void CRunningScript::FlameInAngledAreaCheckCommand(Int32 CurrCommand)
     DistanceFrom1To2 = vec1To2.Magnitude();
     DistanceFrom1To4Test = vec1To4.Magnitude();
 
-    // every shot in ShotInfo.cpp's gaShotInfo[100] that may be a flame
+    // every shot in ShotInfo.cpp's gaShotInfo[MAX_SHOTS] that may be a flame
     FlameLoop = 0;
-    while (FlameLoop < 100 && LatestCmpFlagResult == FALSE)
+    while (FlameLoop < MAX_SHOTS && LatestCmpFlagResult == FALSE)
     {
         if (CShotInfo::GetPositionOfPossibleFlame(FlameLoop, FlamePos))
         {
@@ -2178,7 +2178,7 @@ void CRunningScript::FlameInAngledAreaCheckCommand(Int32 CurrCommand)
         else
             CTheScripts::HighlightImportantAngledArea((u_native)this + (u_native)PCPointer, TargetX1, TargetY1,
                                                       TargetX2, TargetY2, TargetX3, TargetY3, TargetX4, TargetY4,
-                                                      -100.0f);
+                                                      SCRIPT_FIND_GROUND_Z);
     }
 
     if (CTheScripts::DbgFlag)
@@ -2349,7 +2349,7 @@ void CRunningScript::CharInAreaCheckCommand(Int32 CurrCommand)
         }
         else
             CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, TargetX1, TargetY1, TargetX2,
-                                                TargetY2, -100.0f);
+                                                TargetY2, SCRIPT_FIND_GROUND_Z);
     }
 
     if (CTheScripts::DbgFlag)
@@ -2478,7 +2478,7 @@ void CRunningScript::CarInAreaCheckCommand(Int32 CurrCommand)
         }
         else
             CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, TargetX1, TargetY1, TargetX2,
-                                                TargetY2, -100.0f);
+                                                TargetY2, SCRIPT_FIND_GROUND_Z);
     }
 
     if (CTheScripts::DbgFlag)
@@ -2590,7 +2590,7 @@ void CRunningScript::ObjectInAreaCheckCommand(Int32 CurrCommand)
         }
         else
             CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, TargetX1, TargetY1, TargetX2, TargetY2,
-                                                -100.0f);
+                                                SCRIPT_FIND_GROUND_Z);
     }
 
     if (CTheScripts::DbgFlag)

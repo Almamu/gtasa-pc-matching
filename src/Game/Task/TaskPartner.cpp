@@ -91,7 +91,7 @@ CTask *CTaskComplexPartner::CreateNextSubTask(CPed *pPed)
             {
                 CTask *pDefaultTask = pPed->GetPedIntelligence()->GetTaskDefault();
                 if (pDefaultTask && pDefaultTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_WANDER &&
-                    ((CTaskComplexWander *)pDefaultTask)->GetWanderType() == 0)
+                    ((CTaskComplexWander *)pDefaultTask)->GetWanderType() == CTaskComplexWander::WANDER_TYPE_STANDARD)
                 {
                     int32 newDir = CGeneral::GetNodeHeadingFromVector(-pPed->GetForward().x, -pPed->GetForward().y);
                     CTaskComplexWanderStandard *pTaskWander = new CTaskComplexWanderStandard(PEDMOVE_WALK, newDir);
@@ -101,16 +101,16 @@ CTask *CTaskComplexPartner::CreateNextSubTask(CPed *pPed)
                 }
                 m_state = PS_DOING_PARTNER_SEQ;
             }
-            return new CTaskSimpleStandStill(50, false, false, 8.0f);
+            return new CTaskSimpleStandStill(PARTNER_STAND_TIME, false, false, 8.0f);
         }
         else if (m_firstToTarget == 1)
         {
             if (GetPartnerState() == PS_DOING_PARTNER_SEQ)
             {
                 m_state = PS_DOING_PARTNER_SEQ;
-                return new CTaskSimpleStandStill(50, false, false, 8.0f);
+                return new CTaskSimpleStandStill(PARTNER_STAND_TIME, false, false, 8.0f);
             }
-            return new CTaskSimpleStandStill(50, false, false, 8.0f);
+            return new CTaskSimpleStandStill(PARTNER_STAND_TIME, false, false, 8.0f);
         }
         else
         {
@@ -119,27 +119,27 @@ CTask *CTaskComplexPartner::CreateNextSubTask(CPed *pPed)
             CVector2D vec = ourPos - partnerPos;
             float dist = vec.Magnitude();
 
-            if (dist > 0.99f && dist < 1.01f)
+            if (dist > PARTNER_FINE_TUNE_DIST_MIN && dist < PARTNER_FINE_TUNE_DIST_MAX)
             {
                 m_state = PS_DOING_PARTNER_SEQ;
-                return new CTaskSimpleStandStill(50, false, false, 8.0f);
+                return new CTaskSimpleStandStill(PARTNER_STAND_TIME, false, false, 8.0f);
             }
             else
             {
                 vec.Normalise();
                 CVector2D target = partnerPos + vec;
                 vec = target - ourPos;
-                if (vec.Magnitude() > 0.02f)
+                if (vec.Magnitude() > PARTNER_FINE_TUNE_STEP)
                 {
                     vec.Normalise();
-                    vec *= 0.02f;
+                    vec *= PARTNER_FINE_TUNE_STEP;
                 }
 
                 CVector pedRight = pPed->m_pMat->GetRight();
                 CVector pedForward = pPed->m_pMat->GetForward();
                 pPed->m_extractedVelocity.x = DotProduct(vec, pedRight);
                 pPed->m_extractedVelocity.y = DotProduct(vec, pedForward);
-                return new CTaskSimpleStandStill(50, false, false, 8.0f);
+                return new CTaskSimpleStandStill(PARTNER_STAND_TIME, false, false, 8.0f);
             }
         }
     }
@@ -153,7 +153,7 @@ CTask *CTaskComplexPartner::CreateNextSubTask(CPed *pPed)
                 (CTaskComplexPartner *)m_pPartner->GetPedIntelligence()->FindTaskActiveByType(m_taskType);
             pTaskPartner->SetFirstToTargetFlag(true);
             m_state = PS_FINE_TUNING;
-            return new CTaskSimpleStandStill(50, false, false, 8.0f);
+            return new CTaskSimpleStandStill(PARTNER_STAND_TIME, false, false, 8.0f);
         }
         else
         {
@@ -162,7 +162,7 @@ CTask *CTaskComplexPartner::CreateNextSubTask(CPed *pPed)
                 (CTaskComplexPartner *)m_pPartner->GetPedIntelligence()->FindTaskActiveByType(m_taskType);
             pTaskPartner->SetFirstToTargetFlag(false);
             pTaskPartner->SetTargetPos(&m_targetPosOther);
-            return new CTaskSimpleStandStill(50, false, false, 8.0f);
+            return new CTaskSimpleStandStill(PARTNER_STAND_TIME, false, false, 8.0f);
         }
     }
     else if (m_state == PS_GOING_TO_TARGET)
@@ -176,7 +176,7 @@ CTask *CTaskComplexPartner::CreateNextSubTask(CPed *pPed)
         else if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_TURN_TO_FACE_ENTITY)
         {
             m_state = PS_AT_TARGET;
-            return new CTaskSimpleStandStill(50, false, false, 8.0f);
+            return new CTaskSimpleStandStill(PARTNER_STAND_TIME, false, false, 8.0f);
         }
         return NULL;
     }
@@ -186,11 +186,12 @@ CTask *CTaskComplexPartner::CreateNextSubTask(CPed *pPed)
         {
             if (m_targetPos.x == 0.0f && m_targetPos.y == 0.0f)
             {
-                return new CTaskSimpleStandStill(50, false, false, 8.0f);
+                return new CTaskSimpleStandStill(PARTNER_STAND_TIME, false, false, 8.0f);
             }
             m_state = PS_GOING_TO_TARGET;
             m_timeout = 0;
-            return new CTaskComplexGoToPointAndStandStill(PEDMOVE_WALK, m_targetPos, 0.1f, 0.0f, false, true);
+            return new CTaskComplexGoToPointAndStandStill(PEDMOVE_WALK, m_targetPos, PARTNER_GOTO_TARGET_RADIUS, 0.0f,
+                                                          false, true);
         }
         return NULL;
     }
@@ -206,10 +207,10 @@ CTask *CTaskComplexPartner::CreateNextSubTask(CPed *pPed)
                     (CTaskComplexPartner *)m_pPartner->GetPedIntelligence()->FindTaskActiveByType(m_taskType);
                 pTaskPartner->SetTargetPos(&m_targetPosOther);
                 m_state = PS_WAITING_FOR_TARGET_PT;
-                return new CTaskSimpleStandStill(50, false, false, 8.0f);
+                return new CTaskSimpleStandStill(PARTNER_STAND_TIME, false, false, 8.0f);
             }
             m_state = PS_WAITING_FOR_TARGET_PT;
-            return new CTaskSimpleStandStill(50, false, false, 8.0f);
+            return new CTaskSimpleStandStill(PARTNER_STAND_TIME, false, false, 8.0f);
         }
         return NULL;
     }
@@ -240,7 +241,7 @@ CTask *CTaskComplexPartner::CreateFirstSubTask(CPed *pPed)
     }
 
     pPed->StopPlayingHandSignal();
-    return new CTaskSimpleStandStill(50, false, false, 8.0f);
+    return new CTaskSimpleStandStill(PARTNER_STAND_TIME, false, false, 8.0f);
 }
 
 CTask *CTaskComplexPartner::ControlSubTask(CPed *pPed)
@@ -259,7 +260,7 @@ CTask *CTaskComplexPartner::ControlSubTask(CPed *pPed)
     if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL)
     {
         m_timeout++;
-        if (m_timeout > 150)
+        if (m_timeout > PARTNER_GOTO_TIMEOUT)
         {
             if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
             {
@@ -294,7 +295,7 @@ void CTaskComplexPartner::CalcTargetPositions(CPed *pPed, CVector *target1, CVec
         int32 tries = 0;
         while (!foundPt)
         {
-            if (tries > 10)
+            if (tries > PARTNER_TARGET_MAX_TRIES)
             {
                 m_abortTask = true;
                 return;
@@ -307,17 +308,17 @@ void CTaskComplexPartner::CalcTargetPositions(CPed *pPed, CVector *target1, CVec
 
             distVec = target - pos1;
             dist = distVec.Magnitude2D();
-            if (dist < 0.7f)
+            if (dist < PARTNER_TARGET_MIN_DIST)
             {
-                target += vec * (0.75f - dist);
+                target += vec * (PARTNER_TARGET_PUSH_DIST - dist);
                 errorFound = true;
             }
 
             distVec = target - pos2;
             dist = distVec.Magnitude2D();
-            if (dist < 0.7f)
+            if (dist < PARTNER_TARGET_MIN_DIST)
             {
-                target -= vec * (0.75f - dist);
+                target -= vec * (PARTNER_TARGET_PUSH_DIST - dist);
                 errorFound = true;
             }
 
@@ -477,13 +478,13 @@ CTask *CTaskComplexPartnerDeal::GetPartnerSequence()
     if (m_isLeader)
     {
         pTaskSeq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(
-            m_pPartner, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac, 0.02f));
+            m_pPartner, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac, PARTNER_DEAL_HEADING_TOLERANCE));
         pTaskSeq->AddTask(new CTaskSimpleRunAnim(ANIM_GANG_PED, ANIM_GANG_DRUGS_DEAL, 4.0f, false));
     }
     else
     {
         pTaskSeq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(
-            m_pPartner, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac, 0.02f));
+            m_pPartner, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac, PARTNER_DEAL_HEADING_TOLERANCE));
         pTaskSeq->AddTask(new CTaskSimpleRunAnim(ANIM_GANG_PED, ANIM_GANG_DRUGS_BUY, 4.0f, false));
     }
 
@@ -544,17 +545,17 @@ CTask *CTaskComplexPartnerGreet::GetPartnerSequence()
     CTaskComplexSequence *pTaskSeq = new CTaskComplexSequence();
 
     pTaskSeq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(
-        m_pPartner, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac, 0.001f));
+        m_pPartner, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac, PARTNER_HEADING_TOLERANCE));
 
-    if (m_subType == 0)
+    if (m_subType == PARTNER_GREET_SUBTYPE_A)
     {
         pTaskSeq->AddTask(new CTaskSimpleRunAnim(ANIM_GANG_PED, ANIM_GANG_GREET_A, 4.0f, false));
     }
-    else if (m_subType == 1)
+    else if (m_subType == PARTNER_GREET_SUBTYPE_B)
     {
         pTaskSeq->AddTask(new CTaskSimpleRunAnim(ANIM_GANG_PED, ANIM_GANG_GREET_B, 4.0f, false));
     }
-    else if (m_subType == 2)
+    else if (m_subType == PARTNER_GREET_SUBTYPE_C)
     {
         if (m_isLeader)
         {
@@ -565,29 +566,29 @@ CTask *CTaskComplexPartnerGreet::GetPartnerSequence()
             pTaskSeq->AddTask(new CTaskSimpleRunAnim(ANIM_GANG_PED, ANIM_GANG_GREET_CB, 4.0f, false));
         }
     }
-    else if (m_subType == 3)
+    else if (m_subType == PARTNER_GREET_SUBTYPE_D)
     {
         pTaskSeq->AddTask(new CTaskSimpleRunAnim(ANIM_GANG_PED, ANIM_GANG_GREET_D, 4.0f, false));
     }
-    else if (m_subType == 4)
+    else if (m_subType == PARTNER_GREET_SUBTYPE_E)
     {
         pTaskSeq->AddTask(new CTaskSimpleRunAnim(ANIM_GANG_PED, ANIM_GANG_GREET_E, 4.0f, false));
     }
-    else if (m_subType == 5)
+    else if (m_subType == PARTNER_GREET_SUBTYPE_F)
     {
         pTaskSeq->AddTask(new CTaskSimpleRunAnim(ANIM_GANG_PED, ANIM_GANG_GREET_F, 4.0f, false));
     }
 
-    int32 time1 = CGeneral::GetRandomNumberInRange(3000, 7000);
-    int32 time2 = CGeneral::GetRandomNumberInRange(3000, 7000);
-    int32 time3 = CGeneral::GetRandomNumberInRange(3000, 7000);
-    int32 time4 = CGeneral::GetRandomNumberInRange(3000, 7000);
+    int32 time1 = CGeneral::GetRandomNumberInRange(PARTNER_GREET_CHAT_TIME_MIN, PARTNER_GREET_CHAT_TIME_MAX);
+    int32 time2 = CGeneral::GetRandomNumberInRange(PARTNER_GREET_CHAT_TIME_MIN, PARTNER_GREET_CHAT_TIME_MAX);
+    int32 time3 = CGeneral::GetRandomNumberInRange(PARTNER_GREET_CHAT_TIME_MIN, PARTNER_GREET_CHAT_TIME_MAX);
+    int32 time4 = CGeneral::GetRandomNumberInRange(PARTNER_GREET_CHAT_TIME_MIN, PARTNER_GREET_CHAT_TIME_MAX);
     bool8 doTwo = CGeneral::GetRandomTrueFalse();
 
     if (m_isLeader)
     {
         pTaskSeq->AddTask(new CTaskSimpleDoHandSignal());
-        pTaskSeq->AddTask(new CTaskSimpleStandStill(1000, false, false, 8.0f));
+        pTaskSeq->AddTask(new CTaskSimpleStandStill(PARTNER_GREET_WAIT_TIME, false, false, 8.0f));
         pTaskSeq->AddTask(new CTaskSimpleStandStill(time1, false, false, 8.0f));
         pTaskSeq->AddTask(new CTaskSimpleChat(time2));
         if (doTwo)
@@ -598,7 +599,7 @@ CTask *CTaskComplexPartnerGreet::GetPartnerSequence()
     }
     else
     {
-        pTaskSeq->AddTask(new CTaskSimpleStandStill(1000, false, false, 8.0f));
+        pTaskSeq->AddTask(new CTaskSimpleStandStill(PARTNER_GREET_WAIT_TIME, false, false, 8.0f));
         pTaskSeq->AddTask(new CTaskSimpleDoHandSignal());
         pTaskSeq->AddTask(new CTaskSimpleChat(time1));
         pTaskSeq->AddTask(new CTaskSimpleStandStill(time2, false, false, 8.0f));
@@ -623,7 +624,7 @@ CTaskComplexPartnerChat::CTaskComplexPartnerChat(char *idString, CPed *pPartner,
     m_useAudio = useAudio;
     if (useAudio)
     {
-        m_numLoops = 4;
+        m_numLoops = PARTNER_CHAT_AUDIO_LOOPS;
     }
     m_defaultToNonAudio = defaultToNonAudio;
 
@@ -659,16 +660,16 @@ CTask *CTaskComplexPartnerChat::GetPartnerSequence()
     CTaskComplexSequence *pTaskSeq = new CTaskComplexSequence();
 
     pTaskSeq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(
-        m_pPartner, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac, 0.001f));
+        m_pPartner, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac, PARTNER_HEADING_TOLERANCE));
 
-    int32 perc = (int32)(m_numLoops * 16 + m_targetPos.x + m_targetPos.y + m_targetPos.z);
-    perc &= 127;
+    int32 perc = (int32)(m_numLoops * PARTNER_CHAT_LOOP_SEED + m_targetPos.x + m_targetPos.y + m_targetPos.z);
+    perc &= PARTNER_CHAT_SEED_MASK;
 
-    float ratio1 = perc / 128.0f;
+    float ratio1 = perc / PARTNER_CHAT_SEED_RANGE;
     float ratio2 = 1.0f - ratio1;
 
-    int32 chatTime1 = (int32)(3500.0f + ratio1 * 3000.0f);
-    int32 chatTime2 = (int32)(3500.0f + ratio2 * 3000.0f);
+    int32 chatTime1 = (int32)(PARTNER_CHAT_TIME_MIN + ratio1 * PARTNER_CHAT_TIME_RANGE);
+    int32 chatTime2 = (int32)(PARTNER_CHAT_TIME_MIN + ratio2 * PARTNER_CHAT_TIME_RANGE);
 
     if (!m_isLeader)
     {
@@ -680,10 +681,10 @@ CTask *CTaskComplexPartnerChat::GetPartnerSequence()
 
     if (m_useAudio)
     {
-        LeaderContext = CAEPedSpeechAudioEntity::s_Conversation[3 - m_numLoops][0];
-        FollowerContext = CAEPedSpeechAudioEntity::s_Conversation[3 - m_numLoops][1];
+        LeaderContext = CAEPedSpeechAudioEntity::s_Conversation[PARTNER_CHAT_LAST_STAGE - m_numLoops][0];
+        FollowerContext = CAEPedSpeechAudioEntity::s_Conversation[PARTNER_CHAT_LAST_STAGE - m_numLoops][1];
 
-        if (3 - m_numLoops == CAEPedSpeechAudioEntity::s_ConversationLength)
+        if (PARTNER_CHAT_LAST_STAGE - m_numLoops == CAEPedSpeechAudioEntity::s_ConversationLength)
         {
             m_numLoops = 0;
         }
@@ -776,7 +777,7 @@ CTask *CTaskComplexChat::CreateFirstSubTask(CPed *pPed)
         case CONTEXT_GLOBAL_PCONV_DISMISS:
         case CONTEXT_GLOBAL_PCONV_PART_FEM:
         case CONTEXT_GLOBAL_PCONV_PART_MALE:
-            rand = CGeneral::GetRandomNumberInRange(0, 3);
+            rand = CGeneral::GetRandomNumberInRange(0, CHAT_NUM_END_ANIMS);
             if (rand == 0)
             {
                 return new CTaskSimpleRunAnim(ANIM_STD_PED, ANIM_STD_ENDCHAT1, 4.0f, false);
@@ -791,15 +792,15 @@ CTask *CTaskComplexChat::CreateFirstSubTask(CPed *pPed)
             }
             break;
         default:
-            return new CTaskSimpleChat(999999);
+            return new CTaskSimpleChat(CHAT_UNTIL_DONE_TIME);
         }
     }
     else
     {
-        return new CTaskSimpleStandStill(999999, false, false, 8.0f);
+        return new CTaskSimpleStandStill(CHAT_UNTIL_DONE_TIME, false, false, 8.0f);
     }
 
-    return new CTaskSimpleChat(4000);
+    return new CTaskSimpleChat(CHAT_FALLBACK_TIME);
 }
 
 CTask *CTaskComplexChat::ControlSubTask(CPed *pPed)
@@ -844,7 +845,7 @@ CTask *CTaskComplexChat::ControlSubTask(CPed *pPed)
         }
 
         m_timeout++;
-        if (m_timeout > 50)
+        if (m_timeout > CHAT_QUIET_TIMEOUT)
         {
             m_taskFinished = true;
             if (pPartnerChatTask)
@@ -875,7 +876,7 @@ CTask *CTaskComplexPartnerShove::GetPartnerSequence()
     CTaskComplexSequence *pTaskSeq = new CTaskComplexSequence();
 
     pTaskSeq->AddTask(new CTaskComplexTurnToFaceEntityOrCoord(
-        m_pPartner, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac, 0.001f));
+        m_pPartner, CTaskSimpleAchieveHeading::ms_fHeadingChangeRateFrac, PARTNER_HEADING_TOLERANCE));
 
     if (m_isLeader)
     {
@@ -963,7 +964,8 @@ CTask *CTaskComplexWalkAlongsidePed::CreateSubTask(const int iSubTaskType, CPed 
     else if (iSubTaskType == CTaskTypes::TASK_COMPLEX_SEEK_ENTITY)
     {
         TTaskComplexSeekEntityXYOffset *pSeekTask = new TTaskComplexSeekEntityXYOffset(
-            m_pTargetPed, 50000, 1000, TTaskComplexSeekEntityXYOffset::ms_fTargetRadius * 0.5f, ms_fTargetSlowDownDist,
+            m_pTargetPed, WALK_ALONGSIDE_SEEK_TIME, WALK_ALONGSIDE_SEEK_PERIOD,
+            TTaskComplexSeekEntityXYOffset::ms_fTargetRadius * 0.5f, ms_fTargetSlowDownDist,
             TTaskComplexSeekEntityXYOffset::ms_fFollowNodeThresholdHeightChange, false, false);
         CEntitySeekPosCalculatorXYOffset seekPosCalculator(m_Offset);
         pSeekTask->SetEntitySeekPosCalculator(seekPosCalculator);
@@ -973,7 +975,7 @@ CTask *CTaskComplexWalkAlongsidePed::CreateSubTask(const int iSubTaskType, CPed 
     }
     else if (iSubTaskType == CTaskTypes::TASK_SIMPLE_STAND_STILL)
     {
-        pSubTask = new CTaskSimpleStandStill(10, false, false, 8.0f);
+        pSubTask = new CTaskSimpleStandStill(WALK_ALONGSIDE_STAND_TIME, false, false, 8.0f);
     }
 
     return pSubTask;
@@ -1019,12 +1021,12 @@ CTask *CTaskComplexWalkAlongsidePed::ControlSubTask(CPed *pPed)
 
     if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_SEEK_ENTITY)
     {
-        bool bStuck = pPed->GetPedIntelligence()->GetStaticCounter() > 8;
+        bool bStuck = pPed->GetPedIntelligence()->GetStaticCounter() > WALK_ALONGSIDE_MAX_STATIC_COUNTER;
 
         TTaskComplexSeekEntityXYOffset *pSeekEntityTask = (TTaskComplexSeekEntityXYOffset *)m_pSubTask;
         CEntitySeekPosCalculatorXYOffset *xyoffset = pSeekEntityTask->GetEntitySeekPosCalculator();
         xyoffset->SetOffset(m_Offset);
-        pSeekEntityTask->SetGoToPointDistance(3.0f);
+        pSeekEntityTask->SetGoToPointDistance(WALK_ALONGSIDE_GOTO_POINT_DIST);
 
         CTaskComplexFollowNodeRoute *pTaskNodeRoute =
             (CTaskComplexFollowNodeRoute *)pPed->GetPedIntelligence()->FindTaskActiveByType(
@@ -1059,7 +1061,7 @@ CTask *CTaskComplexWalkAlongsidePed::ControlSubTask(CPed *pPed)
 
                     if (pAnim && fGotoTargetDistSqr < fDistToExtendTargetSqr)
                     {
-                        vTarget += m_pTargetPed->GetMatrix().GetForward() * 2.0f;
+                        vTarget += m_pTargetPed->GetMatrix().GetForward() * WALK_ALONGSIDE_TARGET_EXTEND_DIST;
                     }
 
                     if (pAnim && fGotoTargetDistSqr < fDistToSlowDownSqr)
@@ -1127,7 +1129,7 @@ CTask *CTaskComplexWalkAlongsidePed::ControlSubTask(CPed *pPed)
             pTaskGoToPoint->SetTarget(vTarget, CTaskSimpleGoTo::ms_fTargetRadius, false);
         }
 
-        if (bStuck && fDistSqr < 4.0f)
+        if (bStuck && fDistSqr < WALK_ALONGSIDE_STUCK_DIST_SQR)
         {
             if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
             {
@@ -1178,7 +1180,7 @@ CTask *CTaskComplexWaitForPed::CreateFirstSubTask(CPed *pPed)
     {
         m_timer.Set(CTimer::GetTimeInMilliseconds(), m_timeout);
         m_frameCounter = 0;
-        return new CTaskSimpleStandStill(999999, false, false, 8.0f);
+        return new CTaskSimpleStandStill(WAIT_FOR_PED_STAND_TIME, false, false, 8.0f);
     }
     return NULL;
 }
@@ -1231,7 +1233,7 @@ CTask *CTaskComplexWaitForPed::ControlSubTask(CPed *pPed)
     }
 
     m_frameCounter++;
-    if (m_frameCounter > 10)
+    if (m_frameCounter > WAIT_FOR_PED_HEADING_FRAMES)
     {
         m_frameCounter = 0;
     }
@@ -1385,14 +1387,14 @@ CTask *CTaskComplexBeInCouple::ControlSubTask(CPed *pPed)
         return NULL;
     }
 
-    if (pedPedDistSqr > 4.0f && m_isLeader)
+    if (pedPedDistSqr > COUPLE_WAIT_DIST_SQR && m_isLeader)
     {
         AbortArmIK(pPed);
         CTaskComplexWaitForPed *pTaskWait =
             (CTaskComplexWaitForPed *)pPed->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_WAIT_FOR_PED);
         if (!pTaskWait)
         {
-            return new CTaskComplexWaitForPed(m_pPed, 0.75f, 20000, false);
+            return new CTaskComplexWaitForPed(m_pPed, COUPLE_WAIT_TARGET_DIST, COUPLE_WAIT_TIME, false);
         }
     }
 
@@ -1400,7 +1402,7 @@ CTask *CTaskComplexBeInCouple::ControlSubTask(CPed *pPed)
     {
         CVector handPos = pPed->GetPosition() + pedToTarget * 0.5f;
 
-        if (pedPedDistSqr < 2.25f)
+        if (pedPedDistSqr < COUPLE_HOLD_HANDS_DIST_SQR)
         {
             if (currSide != m_prevSide)
             {
@@ -1409,12 +1411,14 @@ CTask *CTaskComplexBeInCouple::ControlSubTask(CPed *pPed)
 
             if (currSide == SIDE_LEFT)
             {
-                g_ikChainMan.PointArm("CTaskComplexBeInCouple", 0, pPed, NULL, -1, &handPos, 0.5f, 250, 30.0f);
+                g_ikChainMan.PointArm("CTaskComplexBeInCouple", COUPLE_RIGHT_ARM, pPed, NULL, -1, &handPos, 0.5f, 250,
+                                      30.0f);
                 m_prevSide = SIDE_LEFT;
             }
             else if (currSide == SIDE_RIGHT)
             {
-                g_ikChainMan.PointArm("CTaskComplexBeInCouple", 1, pPed, NULL, -1, &handPos, 0.5f, 250, 30.0f);
+                g_ikChainMan.PointArm("CTaskComplexBeInCouple", COUPLE_LEFT_ARM, pPed, NULL, -1, &handPos, 0.5f, 250,
+                                      30.0f);
                 m_prevSide = SIDE_RIGHT;
             }
         }
@@ -1428,9 +1432,9 @@ CTask *CTaskComplexBeInCouple::ControlSubTask(CPed *pPed)
     {
         if (!g_ikChainMan.IsLooking(pPed))
         {
-            if (CGeneral::GetRandomNumberInRange(0, 100) > 80)
+            if (CGeneral::GetRandomNumberInRange(0, 100) > COUPLE_LOOK_ROLL)
             {
-                int32 time = CGeneral::GetRandomNumberInRange(2000, 4000);
+                int32 time = CGeneral::GetRandomNumberInRange(COUPLE_LOOK_TIME_MIN, COUPLE_LOOK_TIME_MAX);
                 g_ikChainMan.LookAt("TaskBeInCouple", pPed, m_pPed, time, BONETAG_HEAD, NULL, false, 0.25f, 500, 3,
                                     false);
             }
@@ -1438,9 +1442,9 @@ CTask *CTaskComplexBeInCouple::ControlSubTask(CPed *pPed)
 
         if (!g_ikChainMan.IsLooking(m_pPed))
         {
-            if (CGeneral::GetRandomNumberInRange(0, 100) > 80)
+            if (CGeneral::GetRandomNumberInRange(0, 100) > COUPLE_LOOK_ROLL)
             {
-                int32 time = CGeneral::GetRandomNumberInRange(2000, 4000);
+                int32 time = CGeneral::GetRandomNumberInRange(COUPLE_LOOK_TIME_MIN, COUPLE_LOOK_TIME_MAX);
                 g_ikChainMan.LookAt("TaskBeInCouple", m_pPed, pPed, time, BONETAG_HEAD, NULL, false, 0.25f, 500, 3,
                                     false);
             }
@@ -1452,14 +1456,14 @@ CTask *CTaskComplexBeInCouple::ControlSubTask(CPed *pPed)
 
 void CTaskComplexBeInCouple::AbortArmIK(CPed *pPed)
 {
-    if (g_ikChainMan.IsArmPointing(0, pPed))
+    if (g_ikChainMan.IsArmPointing(COUPLE_RIGHT_ARM, pPed))
     {
-        g_ikChainMan.AbortPointArm(0, pPed, 250);
+        g_ikChainMan.AbortPointArm(COUPLE_RIGHT_ARM, pPed, 250);
     }
 
-    if (g_ikChainMan.IsArmPointing(1, pPed))
+    if (g_ikChainMan.IsArmPointing(COUPLE_LEFT_ARM, pPed))
     {
-        g_ikChainMan.AbortPointArm(1, pPed, 250);
+        g_ikChainMan.AbortPointArm(COUPLE_LEFT_ARM, pPed, 250);
     }
 }
 

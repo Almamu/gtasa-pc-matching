@@ -2671,3 +2671,18 @@ enum
     ARGLIST_GLOBAL_TEXT_LABEL16_ARRAY,
     ARGLIST_LOCAL_TEXT_LABEL16_ARRAY,
 };
+
+// a command word's layout (CRunningScript::ProcessOneCommand): its top bit negates the condition's result, and the rest
+// is the command. Real names unknown: Android has the literals
+#define COMMAND_NOT_FLAG 0x8000  // real name unknown
+#define COMMAND_ID_MASK 0x7fff  // real name unknown
+// real name unknown: each ProcessCommandsNTo(N + 99) handles this many commands
+#define NUM_COMMANDS_PER_PROCESS_FUNCTION 100
+
+// an array argument's third word (ReadArrayInformation): its top bit says the index variable is a global, not a local.
+// Real name unknown: Android has the literal
+#define ARRAY_INDEX_IS_GLOBAL 0x8000  // real name unknown
+
+// Android's name for PC's last command, after COMMAND_IS_JAPANESE_VERSION: libGTASA's DWARF numbers it 2640, after the
+// two Xbox player-2 commands PC doesn't have
+#define COMMAND_DO_DEBUG_STUFF 2638

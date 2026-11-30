@@ -11,6 +11,12 @@
 
 class CColTriangle;
 class CColTrianglePlane;
+
+// a collision record's four-character tag, read as a little-endian word: its version. Real names unknown: Android has
+// the literals
+#define COL_FILE_TAG_COLL 0x4C4C4F43  // "COLL", real name unknown
+#define COL_FILE_TAG_COL2 0x324C4F43  // "COL2", real name unknown
+#define COL_FILE_TAG_COL3 0x334C4F43  // "COL3", real name unknown
 template <class T>
 class CLink;
 

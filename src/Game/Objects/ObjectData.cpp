@@ -4,7 +4,7 @@
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 
-CObjectInfo CObjectData::ms_aObjectInfo[160];
+CObjectInfo CObjectData::ms_aObjectInfo[NUM_OBJECT_INFOS];
 
 void CObjectData::SetObjectData(int32 nModelIndex, CObject &obj)
 {
@@ -20,7 +20,7 @@ void CObjectData::SetObjectData(int32 nModelIndex, CObject &obj)
         obj.SetBuoyancyConstant(info.m_fBuoyancyConstant);
         obj.SetDamageEffect(info.m_nCollisionDamageEffect);
 
-        if (info.m_fMass >= 99998.0f)
+        if (info.m_fMass >= OBJECT_INFINITE_MASS_MIN)
         {
             obj.m_nPhysicalFlags.bInfiniteMass = true;
             obj.m_nPhysicalFlags.bInfiniteMassFixed = true;
@@ -59,8 +59,8 @@ void CObjectData::SetObjectData(int32 nModelIndex, CObject &obj)
     else
     {
         obj.m_pObjectInfo = &ms_aObjectInfo[0];
-        obj.m_fMass = 99999.0f;  // not SetMass: the original inlines no SetMass here (its DWARF)
-        obj.SetTurnMass(99999.0f);
+        obj.m_fMass = OBJECT_INFINITE_MASS;  // not SetMass: the original inlines no SetMass here (its DWARF)
+        obj.SetTurnMass(OBJECT_INFINITE_MASS);
         obj.m_nPhysicalFlags.bInfiniteMass = true;
         obj.m_nPhysicalFlags.bInfiniteMassFixed = true;
         obj.m_nPhysicalFlags.bDoGravity = false;

@@ -64,7 +64,7 @@ eLevelName CCollision::ms_collisionInMemory;
 uint32 CCollision::ms_iProcessLineNumCrossings;
 CColCacheEntry *gpColCache;
 CColCacheEntry *gpColCache2;
-CEntity *gpMadeInvisibleEntities[10];
+CEntity *gpMadeInvisibleEntities[MAX_MADE_INVISIBLE_ENTITIES];
 int32 gnLeft;
 int32 gnBottom;
 int32 gnRight;
@@ -87,7 +87,7 @@ static const float DISK_NORM_DOTPROD_LIM = 0.77f;
 // all of each such read in TestLineTriangle and ProcessLineTriangle, the triangle's index load and the vertex's load,
 // at one column, where `aVectors[triangle.m_nIndex1].y` written out has a column for each: a macro (#2777). real name
 // unknown: named from what it does
-#define DECOMPRESS_COL_COORD(i) ((i) / 128.0f)
+#define DECOMPRESS_COL_COORD(i) ((i) / COMPRESSED_TRANSLATION_SCALE)
 
 float gLimitPrecisionOfBinarySearch = 0.001f;
 bool CCollision::bCamCollideWithVehicles = true;
@@ -98,7 +98,7 @@ float CCollision::relVelCamCollisionVehiclesSqr = 0.1f * 0.1f;
 
 void CCollision::Init()
 {
-    ms_colModelCache.Init(50);
+    ms_colModelCache.Init(COL_MODEL_CACHE_SIZE);
     ms_collisionInMemory = LEVEL_GENERIC;
     CColStore::Initialise();
 }
@@ -1328,12 +1328,12 @@ bool ProcessDiscCollision(CColPoint &tempTriCol, const CMatrix &matBA, const CCo
             lineColPoint.SetDepth(tempTriCol.GetDepth());
         }
     }
-    // 17 is Android's COLPOINT_PIECETYPE_FRONTBIKEWHEEL
-    else if (disk.m_data.m_nPieceType < 17 && tempTriCol.GetDepth() > colPoint.GetDepth())
+    else if (disk.m_data.m_nPieceType < COLPOINT_PIECETYPE_FRONTBIKEWHEEL &&
+             tempTriCol.GetDepth() > colPoint.GetDepth())
     {
         colPoint = tempTriCol;
         colPoint.SetDepth(tempTriCol.GetDepth());
-        colPoint.SetSurfaceTypeB(60);
+        colPoint.SetSurfaceTypeB(SURFACE_TYPE_WHEELBASE);
         bCollided = true;
     }
     return bCollided;
@@ -2096,17 +2096,17 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
                                    CColPoint *aColPoints, CColPoint *aLineColPoints, float *aLineRatios,
                                    bool bReturnAllCollisions)
 {
-    static CColSphere aSpheresA[128];
-    static CColSphere aSpheresB[128];
-    static CColLine aLinesA[16];
-    static int32 aSphereIndicesA[128];
-    static int32 aSphereIndicesB[128];
-    static int32 aBoxIndicesA[64];
-    static int32 aBoxIndicesB[64];
-    static int32 aTriangleIndicesA[600];
-    static int32 aTriangleIndicesB[600];
-    static int32 aLineIndicesA[16];
-    static bool aCollided[16];
+    static CColSphere aSpheresA[MAX_COLMODEL_TEST_SPHERES];
+    static CColSphere aSpheresB[MAX_COLMODEL_TEST_SPHERES];
+    static CColLine aLinesA[MAX_COLMODEL_TEST_LINES];
+    static int32 aSphereIndicesA[MAX_COLMODEL_TEST_SPHERES];
+    static int32 aSphereIndicesB[MAX_COLMODEL_TEST_SPHERES];
+    static int32 aBoxIndicesA[MAX_COLMODEL_TEST_BOXES];
+    static int32 aBoxIndicesB[MAX_COLMODEL_TEST_BOXES];
+    static int32 aTriangleIndicesA[MAX_COLMODEL_TEST_TRIANGLES];
+    static int32 aTriangleIndicesB[MAX_COLMODEL_TEST_TRIANGLES];
+    static int32 aLineIndicesA[MAX_COLMODEL_TEST_LINES];
+    static bool aCollided[MAX_COLMODEL_TEST_LINES];
     static CMatrix matAB;
     static CMatrix matBA;
 
@@ -2190,7 +2190,7 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
                 nNoOfSphereIndicesB++;
                 nNoOfDiskIndicesB++;
 
-                if (nNoOfSphereIndicesB >= 128)
+                if (nNoOfSphereIndicesB >= MAX_COLMODEL_TEST_SPHERES)
                     break;
             }
         }
@@ -2204,7 +2204,7 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
             aBoxIndicesB[nNoOfBoxIndicesB] = i;
             nNoOfBoxIndicesB++;
 
-            if (nNoOfBoxIndicesB >= 64)
+            if (nNoOfBoxIndicesB >= MAX_COLMODEL_TEST_BOXES)
                 break;
         }
     }
@@ -2230,7 +2230,7 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
                             aTriangleIndicesB[nNoOfTriangleIndicesB] = j;
                             nNoOfTriangleIndicesB++;
 
-                            if (nNoOfTriangleIndicesB >= 599)
+                            if (nNoOfTriangleIndicesB >= MAX_COLMODEL_TEST_TRIANGLES - 1)
                                 break;
                         }
                     }
@@ -2247,7 +2247,7 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
                     aTriangleIndicesB[nNoOfTriangleIndicesB] = i;
                     nNoOfTriangleIndicesB++;
 
-                    if (nNoOfTriangleIndicesB >= 599)
+                    if (nNoOfTriangleIndicesB >= MAX_COLMODEL_TEST_TRIANGLES - 1)
                         break;
                 }
             }
@@ -2290,7 +2290,8 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
             {
                 aColPoints[nNoOfCollisions].SetDataA(pSphere->m_data);
 
-                if (bReturnAllCollisions && pSphere->m_data.m_nPieceType <= 2 && nNoOfCollisions < 31)
+                if (bReturnAllCollisions && pSphere->m_data.m_nPieceType <= 2 &&
+                    nNoOfCollisions < MAX_COLLISION_POINTS - 1)
                 {
                     bCollided = false;
                     fDistanceSqr = 1.0e24f;
@@ -2309,7 +2310,8 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
                                       pColDataB->m_pTrianglePlaneArray[aTriangleIndicesB[i]],
                                       aColPoints[nNoOfCollisions], fDistanceSqr))
             {
-                if (bReturnAllCollisions && pSphere->m_data.m_nPieceType <= 2 && nNoOfCollisions < 31)
+                if (bReturnAllCollisions && pSphere->m_data.m_nPieceType <= 2 &&
+                    nNoOfCollisions < MAX_COLLISION_POINTS - 1)
                 {
                     bCollided = false;
                     fDistanceSqr = 1.0e24f;
@@ -2323,7 +2325,7 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
 
         if (bCollided)
         {
-            if (nNoOfCollisions < 31)
+            if (nNoOfCollisions < MAX_COLLISION_POINTS - 1)
                 nNoOfCollisions++;
             else
                 break;
@@ -2460,7 +2462,7 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
                     }
                 }
 
-                if (bCollided && nNoOfCollisions < 31)
+                if (bCollided && nNoOfCollisions < MAX_COLLISION_POINTS - 1)
                 {
                     nNoOfCollisions++;
                     aColPoints[nNoOfCollisions].SetDepth(-1.0f);
@@ -2557,7 +2559,7 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
                     aTriangleIndicesA[nNoOfTriangleIndicesA] = i;
                     nNoOfTriangleIndicesA++;
 
-                    if (nNoOfTriangleIndicesA >= 599)
+                    if (nNoOfTriangleIndicesA >= MAX_COLMODEL_TEST_TRIANGLES - 1)
                         break;
                 }
             }
@@ -2594,7 +2596,7 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
                 {
                     aColPoints[nNoOfCollisions].SetNormal(-1.0f * aColPoints[nNoOfCollisions].GetNormal());
 
-                    if (nNoOfCollisions < 31)
+                    if (nNoOfCollisions < MAX_COLLISION_POINTS - 1)
                     {
                         nNoOfCollisions++;
                         nExtraCollisions++;
@@ -2624,7 +2626,7 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
                         aColPoints[nNoOfCollisions].SetDataB(pSphere->m_data);
                         aColPoints[nNoOfCollisions].SetNormal(-1.0f * aColPoints[nNoOfCollisions].GetNormal());
 
-                        if (nNoOfCollisions < 31)
+                        if (nNoOfCollisions < MAX_COLLISION_POINTS - 1)
                         {
                             nNoOfCollisions++;
                             nExtraCollisions++;
@@ -2716,7 +2718,7 @@ bool CCollision::CheckCameraCollisionBuildings(int32 X, int32 Y, CColBox *pBox, 
             if (CWorld::pIgnoreEntity != pEntity)
             {
                 sph.Set(CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel().GetBoundRadius(),
-                        pEntity->GetBoundCentre(), 0, 0, 255);
+                        pEntity->GetBoundCentre(), 0, 0, COL_LIGHTING_FULL);
                 if (TestSphereSphere(*pSph, sph))
                 {
                     if (SphereCastVsEntity(pA, pB, pEntity))
@@ -2797,7 +2799,7 @@ bool CCollision::CheckCameraCollisionVehicles(int32 X, int32 Y, CColBox *pBox, C
                             {
                                 sph.Set(
                                     CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel().GetBoundRadius(),
-                                    pEntity->GetBoundCentre(), 0, 0, 255);
+                                    pEntity->GetBoundCentre(), 0, 0, COL_LIGHTING_FULL);
                                 if (TestSphereSphere(*pSph, sph))
                                 {
                                     if (SphereCastVsEntity(pA, pB, pEntity))
@@ -2808,7 +2810,7 @@ bool CCollision::CheckCameraCollisionVehicles(int32 X, int32 Y, CColBox *pBox, C
                         else
                         {
                             sph.Set(CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel().GetBoundRadius(),
-                                    pEntity->GetBoundCentre(), 0, 0, 255);
+                                    pEntity->GetBoundCentre(), 0, 0, COL_LIGHTING_FULL);
                             if (TestSphereSphere(*pSph, sph))
                             {
                                 if (SphereCastVsEntity(pA, pB, pEntity))
@@ -2854,7 +2856,7 @@ bool CCollision::CheckCameraCollisionObjects(int32 X, int32 Y, CColBox *pBox, CC
                 if (CWorld::pIgnoreEntity != pEntity)
                 {
                     sph.Set(CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetColModel().GetBoundRadius(),
-                            pEntity->GetBoundCentre(), 0, 0, 255);
+                            pEntity->GetBoundCentre(), 0, 0, COL_LIGHTING_FULL);
                     if (TestSphereSphere(*pSph, sph))
                     {
                         if (SphereCastVsEntity(pA, pB, pEntity))
@@ -2943,7 +2945,7 @@ bool CCollision::BuildCacheOfCameraCollision(CColSphere *pA, CColSphere *pB)
     CVector d = bBox.m_vecMax - bBox.m_vecMin;
     CVector c = bBox.m_vecMin + d * 0.5f;
     float rad = d.Magnitude() * 0.5f;
-    bSph.Set(rad, c, 0, 0, 255);
+    bSph.Set(rad, c, 0, 0, COL_LIGHTING_FULL);
 
     const int32 nLeft = (int32)CMaths::Floor(bBox.m_vecMin.x / 50.0f + 60.0f) > 0
                             ? (int32)CMaths::Floor(bBox.m_vecMin.x / 50.0f + 60.0f)
@@ -2951,12 +2953,12 @@ bool CCollision::BuildCacheOfCameraCollision(CColSphere *pA, CColSphere *pB)
     const int32 nBottom = (int32)CMaths::Floor(bBox.m_vecMin.y / 50.0f + 60.0f) > 0
                               ? (int32)CMaths::Floor(bBox.m_vecMin.y / 50.0f + 60.0f)
                               : 0;
-    const int32 nRight = (int32)CMaths::Floor(bBox.m_vecMax.x / 50.0f + 60.0f) < 119
+    const int32 nRight = (int32)CMaths::Floor(bBox.m_vecMax.x / 50.0f + 60.0f) < NUM_SECTORS_X - 1
                              ? (int32)CMaths::Floor(bBox.m_vecMax.x / 50.0f + 60.0f)
-                             : 119;
-    const int32 nTop = (int32)CMaths::Floor(bBox.m_vecMax.y / 50.0f + 60.0f) < 119
+                             : NUM_SECTORS_X - 1;
+    const int32 nTop = (int32)CMaths::Floor(bBox.m_vecMax.y / 50.0f + 60.0f) < NUM_SECTORS_Y - 1
                            ? (int32)CMaths::Floor(bBox.m_vecMax.y / 50.0f + 60.0f)
-                           : 119;
+                           : NUM_SECTORS_Y - 1;
 
     gnLeft = nLeft;
     gnBottom = nBottom;
@@ -3395,9 +3397,9 @@ bool CCollision::SphereCastVsEntity(CColSphere *pA, CColSphere *pB, CEntity *pEn
         CColLine line(pA->m_vecCentre, pB->m_vecCentre);
         CColLine lineTransform(matTransform * line.m_vecStart, matTransform * line.m_vecEnd);
         CVector v = lineTransform.m_vecStart;
-        sphA.Set(pA->m_fRadius, v, 0, 0, 255);
+        sphA.Set(pA->m_fRadius, v, 0, 0, COL_LIGHTING_FULL);
         v = lineTransform.m_vecEnd;
-        sphB.Set(pA->m_fRadius, v, 0, 0, 255);
+        sphB.Set(pA->m_fRadius, v, 0, 0, COL_LIGHTING_FULL);
     }
 
     CColModel &colModel = pEntity->GetColModel();
@@ -3409,7 +3411,7 @@ bool CCollision::SphereCastVsEntity(CColSphere *pA, CColSphere *pB, CEntity *pEn
     {
         const CBox &box = colModel.GetBoundBox();
         CColBox colBox;
-        colBox.Set(box.m_vecMin, box.m_vecMax, 0, 0, 255);
+        colBox.Set(box.m_vecMin, box.m_vecMax, 0, 0, COL_LIGHTING_FULL);
         if (!SphereCastVsBBox(&sphA, &sphB, &colBox))
             return false;
     }
@@ -3451,7 +3453,7 @@ bool CCollision::SphereCastVsEntity(CColSphere *pA, CColSphere *pB, CEntity *pEn
                 for (int32 j = 0; j < pColData->GetNoOfColModelSections(); j++)
                 {
                     const CColModelSection &section = pColData->GetColModelSection(j);
-                    box.Set(section.bb.m_vecMin, section.bb.m_vecMax, 0, 0, 255);
+                    box.Set(section.bb.m_vecMin, section.bb.m_vecMax, 0, 0, COL_LIGHTING_FULL);
                     if (SphereCastVsBBox(&sphA, &sphB, &box))
                     {
                         for (int32 i = section.startIndex; i <= section.endIndex; i++)
@@ -3484,7 +3486,7 @@ bool CCollision::SphereCastVsEntity(CColSphere *pA, CColSphere *pB, CEntity *pEn
                                 }
                                 else
                                     pCache[*pNumCacheEntries].AddNewEnt(NULL);
-                                pCache[(*pNumCacheEntries)++].AddNewTri(0xffff - i);
+                                pCache[(*pNumCacheEntries)++].AddNewTri(COL_CACHE_TRI_BACK - i);
                             }
                         }
                     }
@@ -3521,7 +3523,7 @@ bool CCollision::SphereCastVsEntity(CColSphere *pA, CColSphere *pB, CEntity *pEn
                         }
                         else
                             pCache[*pNumCacheEntries].AddNewEnt(NULL);
-                        pCache[(*pNumCacheEntries)++].AddNewTri(0xffff - i);
+                        pCache[(*pNumCacheEntries)++].AddNewTri(COL_CACHE_TRI_BACK - i);
                     }
                 }
             }
@@ -3686,7 +3688,7 @@ bool CCollision::SphereCastVsCaches(CColSphere *pA, CVector *pVel, int32 numTest
 
             // a triangle hit from behind (SphereCastVsEntity's double-sided test) is stored as 0xffff - its index,
             // and tested from behind again
-            if (triId < 0x7fff)
+            if (triId < COL_CACHE_TRI_FRONT_END)
             {
                 CColTriangle *pTriangle = &pTriangles[triId];
                 CColTrianglePlane *pPlane = &pPlanes[triId];
@@ -3698,12 +3700,12 @@ bool CCollision::SphereCastVsCaches(CColSphere *pA, CVector *pVel, int32 numTest
             }
             else
             {
-                triId = 0xffff - triId;
+                triId = COL_CACHE_TRI_BACK - triId;
                 CColTriangle *pTriangle = &pTriangles[triId];
                 CColTrianglePlane *pPlane = &pPlanes[triId];
                 if (SphereCastVersusVsPoly(&sphB, &sphA, pTriangle, pPlane, pVertices))
                 {
-                    pWrite[(*pNumWrite)++].AddNewTri(0xffff - triId);
+                    pWrite[(*pNumWrite)++].AddNewTri(COL_CACHE_TRI_BACK - triId);
                     pWrite[*pNumWrite].AddNewEnt(NULL);
                 }
             }

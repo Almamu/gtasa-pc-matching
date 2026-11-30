@@ -5,9 +5,9 @@
 #include "../Weapons/WeaponInfo.h"
 
 // Android's (its Gangs.cpp:7-9, which zones.cpp and gangwars.cpp declare for themselves): each gang's colour
-extern UInt8 gaGangColoursR[10];
-extern UInt8 gaGangColoursG[10];
-extern UInt8 gaGangColoursB[10];
+extern UInt8 gaGangColoursR[NUM_GANGS];
+extern UInt8 gaGangColoursG[NUM_GANGS];
+extern UInt8 gaGangColoursB[NUM_GANGS];
 
 class CGangInfo
 {
@@ -23,8 +23,8 @@ public:
 class CGangs
 {
 public:
-    static CGangInfo Gang[10];
-    static bool GangAttackWithCops[10];
+    static CGangInfo Gang[NUM_GANGS];
+    static bool GangAttackWithCops[NUM_GANGS];
     static void Initialise();
     static void SetGangWeapons(Int16 GangIndex, Int32 FirstWeap, Int32 SecondWeap, Int32 ThirdWeap);
     static void SetGangPedModelOverride(Int16 GangIndex, int8 PedModOverride);

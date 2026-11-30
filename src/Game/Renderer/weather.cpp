@@ -1,10 +1,6 @@
 #include <new>
 #include "weather.h"
 #include "../Audio/AEWeatherAudioEntity.h"
-// FAKEMATCH (#4417): real name unknown, invented: nothing calls it and cl writes no code for it. It's an early user of
-// CAEWeatherAudioEntity's implicit destructor, which cl then writes ahead of weather.h's precompiled IsCloudy, as the
-// original has it (72a400); its only user is m_WeatherAudioEntity's definition below, whose place the .bss keeps
-inline void WeatherAudioEntityDestructorUser(CAEWeatherAudioEntity *pEntity) { pEntity->~CAEWeatherAudioEntity(); }
 
 #include <rwcore.h>
 

@@ -58,6 +58,53 @@ enum
     OB_COL_POOLBALL,
 };
 
+// CObject::nNoTempObjects' caps: no temporary object is made at MAX_TEMP_OBJECTS, and a beach towel only while five
+// are spare. Real names unknown: Android has the literals
+#define MAX_TEMP_OBJECTS 150  // real name unknown
+#define MAX_TEMP_OBJECTS_FOR_TOWELS 145  // real name unknown
+// the temporary objects (and water creatures) CObject::Create frees when the object pool is full
+#define NUM_TEMP_OBJECTS_TO_FREE 5  // real name unknown
+
+// CObject::m_fHealth's starting value
+#define OBJECT_HEALTH_FULL 1000.0f  // real name unknown
+// CObject::m_fOriginalAngle, a door's closed heading: OBJECT_ANGLE_NOT_SET until SetIsStatic(false) first stores it;
+// anything above OBJECT_ANGLE_SET_ABOVE is a stored heading
+#define OBJECT_ANGLE_NOT_SET -1001.0f  // real name unknown
+#define OBJECT_ANGLE_SET_ABOVE -1000.0f  // real name unknown
+// PreRender's alpha step for a clump that fades out
+#define OBJECT_FADE_OUT_STEP 16  // real name unknown
+// CanBeUsedToTakeCoverBehind: an upright object between these heights is cover
+#define COVER_OBJECT_MIN_HEIGHT 0.75f  // real name unknown
+#define COVER_OBJECT_MAX_HEIGHT 1.25f  // real name unknown
+
+// ObjectDamage: the impulse (times the object's m_fCollisionDamageMultiplier) that damages it, and the one that plays
+// an on-hit effect (OBJECT_FX_ON_HIT)
+#define OBJECT_DAMAGE_IMPULSE 150.0f  // real name unknown
+#define OBJECT_FX_HIT_IMPULSE 30.0f  // real name unknown
+// CObjectInfo::m_fxOffset.x below this: the effect plays at the hit point, not at the offset
+#define OBJECT_FX_AT_HIT_POINT_BELOW -500.0f  // real name unknown
+// ObjectFireDamage: how long a burning grass plant smokes after each hit, in ms
+#define OBJECT_BURN_TIME 3000  // real name unknown
+
+// the SAM sites (ProcessSamSiteBehaviour): the aircraft carrier's is the one west of SAMSITE_CARRIER_X_BELOW, neither
+// targets anything north of SAMSITE_MAX_TARGET_Y, and each fires a rocket every SAMSITE_FIRE_INTERVAL ms at a target in
+// SAMSITE_RANGE that it aims at to within SAMSITE_AIM_TOLERANCE (radians)
+#define SAMSITE_CARRIER_X_BELOW -1000.0f  // real name unknown
+#define SAMSITE_MAX_TARGET_Y 2100.0f  // real name unknown
+#define SAMSITE_TURN_SPEED 0.05f  // real name unknown
+#define SAMSITE_IDLE_TURN_SPEED 0.005f  // real name unknown
+#define SAMSITE_RANGE 120.0f  // real name unknown
+#define SAMSITE_AIM_TOLERANCE 0.1f  // real name unknown
+#define SAMSITE_FIRE_INTERVAL 4000  // real name unknown
+
+// the train crossings (ProcessTrainCrossingBehaviour): a train within TRAINCROSSING_TRAIN_RANGE closes them, and the
+// lights' crossing switches the path links within TRAINCROSSING_LIGHTS_RANGE of it. The barrier turns at
+// TRAINCROSSING_BARRIER_SPEED (radians a step) up to TRAINCROSSING_BARRIER_OPEN_ANGLE
+#define TRAINCROSSING_TRAIN_RANGE 120.0f  // real name unknown
+#define TRAINCROSSING_LIGHTS_RANGE 12.0f  // real name unknown
+#define TRAINCROSSING_BARRIER_SPEED 0.005f  // real name unknown
+#define TRAINCROSSING_BARRIER_OPEN_ANGLE 1.3508849f  // real name unknown
+
 // 0x17c bytes: CObject::Init writes m_pControlListNode at 0x138 and ObjectCreatedBy at 0x13c, and CCutsceneObject's
 // own members start at 0x17c (CCutsceneObject::CCutsceneObject)
 class CObject : public CPhysical

@@ -4,7 +4,7 @@
 #include "../Animation/AnimManager.h"
 #include "../Maths/Maths.h"
 
-CVehicleAnimGroup CVehicleAnimGroupData::m_vehicleAnimGroups[30];
+CVehicleAnimGroup CVehicleAnimGroupData::m_vehicleAnimGroups[NUM_VEHICLE_ANIM_GROUPS];
 
 int CVehicleAnimGroup::GetGroup(const int index)
 {

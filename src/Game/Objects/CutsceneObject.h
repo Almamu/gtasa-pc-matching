@@ -5,6 +5,9 @@
 #include "../Maths/Vector.h"
 #include "Object.h"
 
+// FixCutsceneVehiclePipe's cutscene vehicles that take the vehicle pipeline. Real name unknown: Android has the literal
+#define NUM_WANTED_CS_VEHICLES 6  // real name unknown
+
 // 0x19c bytes, the object pool's stride: the object pool's storage is sized by CCutsceneObject (Pools.h)
 class CCutsceneObject : public CObject
 {

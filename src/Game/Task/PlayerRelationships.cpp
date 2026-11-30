@@ -30,7 +30,7 @@ CPlayerRelationshipRecorder::~CPlayerRelationshipRecorder()
 void CPlayerRelationshipRecorder::Flush()
 {
     int i;
-    for (i = 0; i < 16; i++)
+    for (i = 0; i < MAX_PLAYER_RELATIONSHIPS; i++)
     {
         m_records[i].m_pPed = NULL;
         m_records[i].m_iType = 0;
@@ -40,7 +40,7 @@ void CPlayerRelationshipRecorder::Flush()
 void CPlayerRelationshipRecorder::ClearRelationshipWithPlayer(const CPed *pPed)
 {
     int i;
-    for (i = 0; i < 16; i++)
+    for (i = 0; i < MAX_PLAYER_RELATIONSHIPS; i++)
     {
         if (m_records[i].m_pPed == pPed)
         {
@@ -54,7 +54,7 @@ void CPlayerRelationshipRecorder::ClearRelationshipWithPlayer(const CPed *pPed)
 void CPlayerRelationshipRecorder::AddRelationship(const CPed *pPed, const int iType)
 {
     int i;
-    for (i = 0; i < 16; i++)
+    for (i = 0; i < MAX_PLAYER_RELATIONSHIPS; i++)
     {
         if (m_records[i].m_pPed)
         {
@@ -70,7 +70,7 @@ uint8 CPlayerRelationshipRecorder::GetRelationshipWithPlayer(const CPed *pPed) c
     uint8 iType = 0;
     int i;
 
-    for (i = 0; i < 16; i++)
+    for (i = 0; i < MAX_PLAYER_RELATIONSHIPS; i++)
     {
         if (m_records[i].m_pPed == pPed)
         {
@@ -95,7 +95,7 @@ void CPlayerRelationshipRecorder::RecordRelationshipWithPlayer(const CPed *pPed)
     CTaskCategories::IsKillPedTask(pTaskActive, bIsKillPedTask, bIsKillPlayerTask);
     if (bIsKillPlayerTask)
     {
-        AddRelationship(pPed, 3);
+        AddRelationship(pPed, PLAYER_RELATIONSHIP_KILL_OR_FOLLOW);
         return;
     }
 
@@ -104,7 +104,7 @@ void CPlayerRelationshipRecorder::RecordRelationshipWithPlayer(const CPed *pPed)
     CTaskCategories::IsFollowPedTask(pTaskActive, bIsFollowPedTask, bIsFollowPlayerTask);
     if (bIsFollowPlayerTask)
     {
-        AddRelationship(pPed, 3);
+        AddRelationship(pPed, PLAYER_RELATIONSHIP_KILL_OR_FOLLOW);
         return;
     }
 
@@ -114,6 +114,6 @@ void CPlayerRelationshipRecorder::RecordRelationshipWithPlayer(const CPed *pPed)
     CTaskCategories::IsKillPedTask(pTaskActive, bIsFleePedTask, bIsFleePlayerTask);
     if (bIsFleePlayerTask)
     {
-        AddRelationship(pPed, 7);
+        AddRelationship(pPed, PLAYER_RELATIONSHIP_FLEE);
     }
 }

@@ -8,6 +8,46 @@
 #include "../Animation/AnimManager.h"
 #include "../Maths/Vector.h"
 
+// Getting to the door and in: the height gap a reached door may have, the heading dot CTaskSimpleCarAlign still fixes,
+// the pick-up anim's time (s) the bike starts to rise, the nudge that wakes a car whose door is closed from outside,
+// and the blend a shuffle must reach before it moves the ped. Real names unknown: Android has the literals
+#define GO_TO_CAR_DOOR_MAX_HEIGHT_DIFF 3.0f  // real name unknown
+#define CAR_ALIGN_FIX_HEADING_MAX_DOT 0.1f  // real name unknown
+#define PICK_UP_BIKE_LIFT_TIME 0.4667f  // real name unknown
+#define CAR_CLOSE_DOOR_NUDGE 0.001f  // real name unknown: added to the car's move and turn speeds
+#define CAR_SHUFFLE_MIN_BLEND 0.9f  // real name unknown
+
+// CTaskSimpleCarJumpOut's anim times (s): how long the ped keeps the car's speed (bikes, cars) and how fast it decays,
+// when it leaves the seat, and when SetPedPosition has it land
+#define CAR_JUMP_OUT_BIKE_MOMENTUM_TIME 0.73333335f  // real name unknown
+#define CAR_JUMP_OUT_CAR_MOMENTUM_TIME 0.45f  // real name unknown
+#define CAR_JUMP_OUT_SPEED_DECAY 0.96f  // real name unknown
+#define CAR_JUMP_OUT_DETACH_TIME 0.07f  // real name unknown
+#define CAR_JUMP_OUT_BIKE_DETACH_TIME 0.35f  // real name unknown
+#define CAR_JUMP_OUT_LAND_TIME 0.07f  // real name unknown
+#define CAR_JUMP_OUT_BIKE_LAND_TIME 0.27f  // real name unknown
+
+// CTaskSimpleCarSetPedOut: the step tried to get out of collision, the share of the car's speed a ped standing on it
+// keeps and its drop, the test spheres' z offset and radius, the speed below which a bike goes on its side stand, and
+// a mission char's stand-still time (ms) once out (also CTaskSimpleCarSetPedSlowDraggedOut's)
+#define CAR_SET_PED_OUT_NUDGE 0.3f  // real name unknown
+#define CAR_SET_PED_OUT_KEEP_SPEED 0.9f  // real name unknown
+#define CAR_SET_PED_OUT_DROP_SPEED 0.1f  // real name unknown
+#define CAR_SET_PED_OUT_TEST_OFFSET_Z 0.2f  // real name unknown
+#define CAR_SET_PED_OUT_TEST_RADIUS 0.4f  // real name unknown
+#define CAR_SET_PED_OUT_SIDE_STAND_SPEED 0.1  // real name unknown
+#define CAR_SET_PED_OUT_MISSION_CHAR_STAND_TIME 999999  // real name unknown
+
+// Being dragged out: the anim time (s) the ped and car unlink, and the jacker's anim time a bike rider falls at. Then
+// CTaskSimpleSetPedAsAutoDriver's cruise speed, CTaskComplexGoToBoatSteeringWheel's retarget distance, and
+// CTaskSimpleCreateCarAndGetIn's path node search range and its give-up time (ms) without one
+#define SLOW_BE_DRAGGED_OUT_UNLINK_TIME 1.7f  // real name unknown
+#define BIKE_JACKED_DRAG_TIME 0.3f  // real name unknown
+#define SET_PED_AS_AUTO_DRIVER_CRUISE_SPEED 10  // real name unknown
+#define GO_TO_BOAT_STEERING_WHEEL_TARGET_MOVED 0.2f  // real name unknown
+#define CREATE_CAR_NODE_SEARCH_RANGE 999999.9f  // real name unknown
+#define CREATE_CAR_NO_NODE_GIVE_UP_TIME 2000  // real name unknown
+
 class CPointRoute;
 // TaskGoTo.h isn't included, as in Android's header (which declares this one class): in the original's
 // TaskCarAccessories.obj this header's copies (6456c0-6456f0) come ahead of TaskGoTo.h's (645700, 645760)

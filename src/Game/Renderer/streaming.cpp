@@ -3078,7 +3078,7 @@ void CStreaming::StreamZoneModels(const CVector &posn)
         CurrentGangMemberToLoad = (CurrentGangMemberToLoad + 1) % 21;
 
         // ped groups 18 to 27: the gangs (unnamed)
-        for (i = 0; i < 10; i++)
+        for (i = 0; i < NUM_GANGS; i++)
         {
             int32 mask = 1 << i;
             if (ms_loadedGangs & mask)
@@ -3123,7 +3123,7 @@ void CStreaming::StreamZoneModels_Gangs(const CVector &posn)
     int32 requiredGangCars = 0;
 
     // ped and car groups 18 to 27: the gangs (unnamed)
-    for (i = 0; i < 10; i++)
+    for (i = 0; i < NUM_GANGS; i++)
     {
         if (CPopCycle::m_pCurrZoneInfo->aGangStrengths[i])
             requiredGangs |= 1 << i;
@@ -3138,7 +3138,7 @@ void CStreaming::StreamZoneModels_Gangs(const CVector &posn)
 
     if (requiredGangs != ms_loadedGangs || requiredGangCars != ms_loadedGangCars)
     {
-        for (i = 0; i < 10; i++)
+        for (i = 0; i < NUM_GANGS; i++)
         {
             int32 mask = 1 << i;
 
@@ -3196,7 +3196,7 @@ void CStreaming::StreamZoneModels_Gangs(const CVector &posn)
                             bStillNeeded = true;
                     }
 
-                    for (Int32 GangLoop = 0; GangLoop < 10; GangLoop++)
+                    for (Int32 GangLoop = 0; GangLoop < NUM_GANGS; GangLoop++)
                     {
                         if (GangLoop != i)
                         {
@@ -3282,7 +3282,7 @@ bool CStreaming::IsCarModelNeededInCurrentZone(Int32 MI)
             return true;
     }
 
-    for (Int32 Gang = 0; Gang < 10; Gang++)
+    for (Int32 Gang = 0; Gang < NUM_GANGS; Gang++)
     {
         if (CPopCycle::m_pCurrZoneInfo->aGangStrengths[Gang] > 0 && CPopulation::IsCarInCarGroup(Gang + POPCYCLE_TYPEGROUPS, MI))
             return true;
@@ -3311,7 +3311,7 @@ void CStreaming::RemoveCurrentZonesModels()
 
     RequestModel(7, STRFLAG_DONTDELETE);
 
-    for (i = 0; i < 10; i++)
+    for (i = 0; i < NUM_GANGS; i++)
     {
         for (Int32 C = 0; C < 5; C++)
         {
@@ -3784,7 +3784,7 @@ bool CStreaming::AddToLoadedVehiclesList(Int32 MI)
             CPopulation::m_InAppropriateLoadedCars.AddMember(MI);
     }
 
-    for (Int32 Gang = 0; Gang < 10; Gang++)
+    for (Int32 Gang = 0; Gang < NUM_GANGS; Gang++)
     {
         if (CPopulation::IsCarInCarGroup(Gang + POPCYCLE_TYPEGROUPS, MI))
             CPopulation::m_LoadedGangCars[Gang].AddMember(MI);
@@ -3905,7 +3905,7 @@ void CStreaming::RemoveCarModel(Int32 modelId)
     CPopulation::m_AppropriateLoadedCars.RemoveMember(modelId);
     CPopulation::m_InAppropriateLoadedCars.RemoveMember(modelId);
     CPopulation::m_LoadedBoats.RemoveMember(modelId);
-    for (Int32 C = 0; C < 11; C++)
+    for (Int32 C = 0; C < NUM_LOADED_GANG_CAR_GROUPS; C++)
         CPopulation::m_LoadedGangCars[C].RemoveMember(modelId);
     ms_vehiclesLoaded.RemoveMember(modelId);
     CPopulation::RemoveSpecificDriverModelsForCar(modelId);

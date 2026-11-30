@@ -39,7 +39,8 @@ static int32 entityAreaCode;
 
 void CColStore::Initialise()
 {
-    CRect worldBB(-3000.0f, -3000.0f, 3000.0f, 3000.0f);
+    CRect worldBB(-COLSTORE_WORLD_HALF_SIZE, -COLSTORE_WORLD_HALF_SIZE, COLSTORE_WORLD_HALF_SIZE,
+                  COLSTORE_WORLD_HALF_SIZE);
 
     gCheckCollisionPosn = false;
     if (ms_pColPool == NULL)
@@ -47,7 +48,7 @@ void CColStore::Initialise()
 
     AddColSlot("generic");
 
-    ms_pQuadTree = new CQuadTreeNode(worldBB, 3);
+    ms_pQuadTree = new CQuadTreeNode(worldBB, COLSTORE_QUADTREE_DEPTH);
 }
 
 void CColStore::Shutdown()
@@ -224,7 +225,7 @@ void SetIfCollisionIsRequiredReducedBB(const CVector2D &posn, void *data)
 {
     ColDef *pColDef = (ColDef *)data;
 
-    if (pColDef->bb.DoesIntersect(posn, -80.0f) &&
+    if (pColDef->bb.DoesIntersect(posn, COLDEF_OTHER_AREA_INSET) &&
         ((entityAreaCode != AREA_MAIN_MAP && pColDef->interior) ||
          (entityAreaCode == AREA_MAIN_MAP && !pColDef->interior)))
         pColDef->required = true;
@@ -267,8 +268,8 @@ void CColStore::LoadCollision(CVector posn, bool bLoadScene)
         if (pVehicle)
         {
             CVector vel = pVehicle->GetMoveSpeed();
-            posn.x += vel.x * 20.0f;
-            posn.y += vel.y * 20.0f;
+            posn.x += vel.x * COLSTORE_VEHICLE_LOOKAHEAD;
+            posn.y += vel.y * COLSTORE_VEHICLE_LOOKAHEAD;
         }
     }
 
@@ -351,7 +352,8 @@ void CColStore::EnsureCollisionIsInMemory(const CVector &posn)
 
         if (pColDef && pColDef->required)
         {
-            if (pColDef->bb.DoesIntersect(CVector2D(posn), -110.0f) && !CStreaming::HasModelLoaded(i + RESOURCE_ID_COL))
+            if (pColDef->bb.DoesIntersect(CVector2D(posn), COLDEF_LOAD_INSET) &&
+                !CStreaming::HasModelLoaded(i + RESOURCE_ID_COL))
             {
                 CStreaming::RequestCollisionModels(i, STRFLAG_FORCE_LOAD | STRFLAG_PRIORITY_LOAD);
                 if (TheCamera.GetScreenFadeStatus() == 0)
@@ -375,7 +377,7 @@ void CColStore::RequestCollision(const CVector &posn, int32 areaCode)
 
         if (pColDef && pColDef->required)
         {
-            if (pColDef->bb.DoesIntersect(CVector2D(posn), -110.0f))
+            if (pColDef->bb.DoesIntersect(CVector2D(posn), COLDEF_LOAD_INSET))
                 CStreaming::RequestCollisionModels(i, STRFLAG_FORCE_LOAD | STRFLAG_PRIORITY_LOAD);
             pColDef->required = false;
         }
@@ -393,7 +395,7 @@ bool CColStore::HasCollisionLoaded(const CVector &posn, int32 areaCode)
         if (pColDef && pColDef->required)
         {
             pColDef->required = false;
-            if (pColDef->bb.DoesIntersect(CVector2D(posn), -110.0f) && !pColDef->loaded)
+            if (pColDef->bb.DoesIntersect(CVector2D(posn), COLDEF_LOAD_INSET) && !pColDef->loaded)
             {
                 while (i < NUM_COL_SLOTS)
                 {
@@ -457,7 +459,7 @@ void CColStore::BoundingBoxesPostProcess()
             }
             else
             {
-                pColDef->bb.Grow(120.0f, 120.0f);
+                pColDef->bb.Grow(COLDEF_BOX_GROWTH, COLDEF_BOX_GROWTH);
                 CColAccel::addColDef(*pColDef);
             }
 

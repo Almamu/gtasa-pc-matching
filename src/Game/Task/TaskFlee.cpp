@@ -156,8 +156,8 @@ CTask *CTaskComplexFleePoint::ControlSubTask(CPed *pPed)
         }
         else if (m_timer.IsSet() && m_timer.IsOutOfTime())
             pReturnTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_SEQUENCE);
-        if (!g_ikChainMan.IsLooking(pPed) && CGeneral::GetRandomNumberInRange(0, 100) <= 5)
-            g_ikChainMan.LookAt("TaskFleePoint", pPed, NULL, 2000, -1, &m_vFleePos, false, 0.25f, 500, 3, false);
+        if (!g_ikChainMan.IsLooking(pPed) && CGeneral::GetRandomNumberInRange(0, 100) <= FLEE_LOOK_BACK_CHANCE)
+            g_ikChainMan.LookAt("TaskFleePoint", pPed, NULL, FLEE_LOOK_BACK_TIME, -1, &m_vFleePos, false, 0.25f, 500, 3, false);
     }
     else
     {
@@ -266,9 +266,9 @@ CTask *CTaskComplexFleeEntity::CreateFirstSubTask(CPed *pPed)
     if (!g_ikChainMan.IsLooking(pPed))
     {
         if (m_pFleeEntity->GetIsTypePed())
-            g_ikChainMan.LookAt("TaskFleeEntity", pPed, m_pFleeEntity, 3000, BONETAG_HEAD, NULL, true, 0.25f, 500, 3, false);
+            g_ikChainMan.LookAt("TaskFleeEntity", pPed, m_pFleeEntity, FLEE_ENTITY_LOOK_TIME, BONETAG_HEAD, NULL, true, 0.25f, 500, 3, false);
         else
-            g_ikChainMan.LookAt("TaskFleeEntity", pPed, m_pFleeEntity, 3000, -1, NULL, true, 0.25f, 500, 3, false);
+            g_ikChainMan.LookAt("TaskFleeEntity", pPed, m_pFleeEntity, FLEE_ENTITY_LOOK_TIME, -1, NULL, true, 0.25f, 500, 3, false);
     }
     m_timer.Set(CTimer::GetTimeInMilliseconds(), m_iEntityPosCheckPeriod);
     m_vFleePos = m_pFleeEntity->GetPosition();
@@ -463,8 +463,8 @@ CTask *CTaskComplexSmartFleePoint::ControlSubTask(CPed *pPed)
                 pReturnTask = m_pSubTask;
         }
         if (m_iMoveState == PEDMOVE_RUN && !g_ikChainMan.IsLooking(pPed) &&
-            CGeneral::GetRandomNumberInRange(0, 100) <= 5)
-            g_ikChainMan.LookAt("TaskSmartFleePoint", pPed, NULL, 2000, -1, &m_vFleePos, false, 0.25f, 500, 3, false);
+            CGeneral::GetRandomNumberInRange(0, 100) <= FLEE_LOOK_BACK_CHANCE)
+            g_ikChainMan.LookAt("TaskSmartFleePoint", pPed, NULL, FLEE_LOOK_BACK_TIME, -1, &m_vFleePos, false, 0.25f, 500, 3, false);
     }
     else
     {
@@ -578,9 +578,9 @@ CTask *CTaskComplexSmartFleeEntity::CreateFirstSubTask(CPed *pPed)
         if (!g_ikChainMan.IsLooking(pPed))
         {
             if (m_pFleeEntity->GetIsTypePed())
-                g_ikChainMan.LookAt("TaskSmartFleeEntity", pPed, m_pFleeEntity, 3000, BONETAG_HEAD, NULL, true, 0.25f, 500, 3, false);
+                g_ikChainMan.LookAt("TaskSmartFleeEntity", pPed, m_pFleeEntity, FLEE_ENTITY_LOOK_TIME, BONETAG_HEAD, NULL, true, 0.25f, 500, 3, false);
             else
-                g_ikChainMan.LookAt("TaskSmartFleeEntity", pPed, m_pFleeEntity, 3000, -1, NULL, true, 0.25f, 500, 3, false);
+                g_ikChainMan.LookAt("TaskSmartFleeEntity", pPed, m_pFleeEntity, FLEE_ENTITY_LOOK_TIME, -1, NULL, true, 0.25f, 500, 3, false);
             return CreateSubTask(CTaskTypes::TASK_COMPLEX_SMART_FLEE_POINT);
         }
     }
@@ -679,7 +679,8 @@ CTask *CTaskComplexFleeShooting::ControlSubTask(CPed *pPed)
             {
                 m_gunTimer.Set(CTimer::GetTimeInMilliseconds(), m_iShootTime);
                 pPed->GetPedIntelligence()->AddTaskSecondaryAttack(
-                    new CTaskSimpleUseGun(m_pFleeEntity, CVector(0.0f, 0.0f, 0.0f), GCOMMAND_FIREBURST, 3, false));
+                    new CTaskSimpleUseGun(m_pFleeEntity, CVector(0.0f, 0.0f, 0.0f), GCOMMAND_FIREBURST,
+                                          FLEE_SHOOTING_BURST_LENGTH, false));
             }
         }
     }
@@ -742,10 +743,10 @@ CTask *CTaskComplexFleeAnyMeans::CreateSubTask(const int iSubTaskType, CPed *pPe
                                          m_iShootRecoverTime, m_iEntityPosCheckPeriod, m_fEntityPosChangeThreshold);
         break;
     case CTaskTypes::TASK_COMPLEX_WANDER:
-        p = new CTaskComplexWanderFlee(PEDMOVE_SPRINT, CGeneral::GetRandomNumberInRange(0, 8));
+        p = new CTaskComplexWanderFlee(PEDMOVE_SPRINT, CGeneral::GetRandomNumberInRange(0, FLEE_WANDER_NUM_DIRS));
         break;
     case CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION:
-        p = new CTaskComplexCarDriveMission(pPed->m_pMyVehicle, NULL, 1, 3, 40.0f);
+        p = new CTaskComplexCarDriveMission(pPed->m_pMyVehicle, NULL, CAutoPilot::MISSION_CRUISE, CAutoPilot::DRIVINGMODE_PLOUGHTHROUGH, FLEE_CAR_CRUISE_SPEED);
         break;
     case CTaskTypes::TASK_COMPLEX_STEAL_CAR:
         p = new CTaskComplexStealCar(m_pStealVehicle);
@@ -753,7 +754,7 @@ CTask *CTaskComplexFleeAnyMeans::CreateSubTask(const int iSubTaskType, CPed *pPe
     case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_SHOOTING:
         p = new CTaskComplexGoToPointShooting(
             PEDMOVE_RUN, m_pStealVehicle->GetPosition(), m_pStealVehicle, CVector(0.0f, 0.0f, 0.0f),
-            CModelInfo::GetColModel(m_pStealVehicle->GetModelIndex()).GetBoundRadius() + 0.35f,
+            CModelInfo::GetColModel(m_pStealVehicle->GetModelIndex()).GetBoundRadius() + FLEE_STEAL_CAR_TARGET_MARGIN,
             CTaskComplexGoToPointAiming::ms_fSlowDownDistance);
         break;
     case CTaskTypes::TASK_FINISHED:

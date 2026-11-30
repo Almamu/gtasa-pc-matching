@@ -107,7 +107,7 @@ void CRunningScript::ScriptTaskPickUpObject(Int32 CurrCommand)
     const AnimationId nAnimId = ANIM_STD_NUM;
 
     ReadTextLabelFromScript(AnimName, 24);
-    ReadTextLabelFromScript(AnimGroupName, 16);
+    ReadTextLabelFromScript(AnimGroupName, SCRIPT_TEXT_LABEL16_LENGTH);
 
     bool bUseBlankId = false;
     if (strcmp(AnimName, "NULL") == 0)
@@ -153,7 +153,7 @@ void CRunningScript::ScriptTaskPickUpObject(Int32 CurrCommand)
 void CTheScripts::ClearAllSuppressedCarModels()
 {
     UInt8 loop;
-    for (loop = 0; loop < 40; loop++)
+    for (loop = 0; loop < NUM_SUPPRESSED_VEHICLE_MODELS; loop++)
         SuppressedVehicleModels[loop] = -1;
 }
 
@@ -167,7 +167,7 @@ void CTheScripts::AddToSuppressedCarModelArray(Int32 NewCarModel)
     loop = 0;
     bFound = false;
 
-    while ((loop < 40) && (!bFound))
+    while ((loop < NUM_SUPPRESSED_VEHICLE_MODELS) && (!bFound))
     {
         if (SuppressedVehicleModels[loop] == -1)
         {
@@ -188,7 +188,7 @@ void CTheScripts::RemoveFromSuppressedCarModelArray(Int32 CarModelToRemove)
     UInt8 loop;
 
     loop = 0;
-    while (loop < 40)
+    while (loop < NUM_SUPPRESSED_VEHICLE_MODELS)
     {
         if (SuppressedVehicleModels[loop] == CarModelToRemove)
             SuppressedVehicleModels[loop] = -1;
@@ -201,7 +201,7 @@ Bool8 CTheScripts::HasCarModelBeenSuppressed(Int32 CarModel)
     UInt8 loop;
 
     loop = 0;
-    while (loop < 40)
+    while (loop < NUM_SUPPRESSED_VEHICLE_MODELS)
     {
         if (SuppressedVehicleModels[loop] == CarModel)
             return true;
@@ -213,7 +213,7 @@ Bool8 CTheScripts::HasCarModelBeenSuppressed(Int32 CarModel)
 void CTheScripts::ClearAllVehicleModelsBlockedByScript()
 {
     UInt8 loop;
-    for (loop = 0; loop < 20; loop++)
+    for (loop = 0; loop < NUM_VEHICLE_MODELS_BLOCKED_BY_SCRIPT; loop++)
         VehicleModelsBlockedByScript[loop] = -1;
 }
 
@@ -227,7 +227,7 @@ void CTheScripts::AddToVehicleModelsBlockedByScript(Int32 NewVehicleModel)
     loop = 0;
     bFound = false;
 
-    while ((loop < 20) && (!bFound))
+    while ((loop < NUM_VEHICLE_MODELS_BLOCKED_BY_SCRIPT) && (!bFound))
     {
         if (VehicleModelsBlockedByScript[loop] == -1)
         {
@@ -251,7 +251,7 @@ CScriptsForBrains::CScriptsForBrains()
 void CTheScripts::RemoveFromVehicleModelsBlockedByScript(Int32 VehicleModelToRemove)
 {
     UInt8 loop;
-    for (loop = 0; loop < 20; loop++)
+    for (loop = 0; loop < NUM_VEHICLE_MODELS_BLOCKED_BY_SCRIPT; loop++)
     {
         if (VehicleModelsBlockedByScript[loop] == VehicleModelToRemove)
             VehicleModelsBlockedByScript[loop] = -1;
@@ -261,7 +261,7 @@ void CTheScripts::RemoveFromVehicleModelsBlockedByScript(Int32 VehicleModelToRem
 Bool8 CTheScripts::HasVehicleModelBeenBlockedByScript(Int32 VehicleModel)
 {
     UInt8 loop;
-    for (loop = 0; loop < 20; loop++)
+    for (loop = 0; loop < NUM_VEHICLE_MODELS_BLOCKED_BY_SCRIPT; loop++)
     {
         if (VehicleModelsBlockedByScript[loop] == VehicleModel)
             return true;
@@ -273,7 +273,7 @@ void CScriptsForBrains::Init()
 {
     UInt8 loop;
 
-    for (loop = 0; loop < 70; loop++)
+    for (loop = 0; loop < NUM_SCRIPT_BRAINS; loop++)
     {
         ScriptBrainArray[loop].StreamedScriptIndex = -1;
 
@@ -296,7 +296,7 @@ void CScriptsForBrains::SwitchAllObjectBrainsWithThisID(Int8 object_grouping_id,
     if (object_grouping_id < 0)
         return;
 
-    for (loop = 0; loop < 70; loop++)
+    for (loop = 0; loop < NUM_SCRIPT_BRAINS; loop++)
     {
         if (ScriptBrainArray[loop].ObjectGroupingID == object_grouping_id)
             ScriptBrainArray[loop].bBrainActive = bBrainOn;
@@ -313,7 +313,7 @@ void CScriptsForBrains::AddNewScriptBrain(Int16 StreamedScriptIndex, Int16 PedMo
 
     bFound = false;
     loop = 0;
-    while (loop < 70 && !bFound)
+    while (loop < NUM_SCRIPT_BRAINS && !bFound)
     {
         if (ScriptBrainArray[loop].StreamedScriptIndex == -1)
             bFound = true;
@@ -347,7 +347,7 @@ void CScriptsForBrains::AddNewStreamedScriptBrainForCodeUse(Int16 StreamedScript
 
     bFound = false;
     loop = 0;
-    while (loop < 70 && !bFound)
+    while (loop < NUM_SCRIPT_BRAINS && !bFound)
     {
         if (ScriptBrainArray[loop].StreamedScriptIndex == -1)
             bFound = true;
@@ -385,7 +385,7 @@ void CScriptsForBrains::CheckIfNewEntityNeedsScript(CEntity *pNewEntity, Int8 Br
             return;
     }
 
-    while ((loop < 70) && (!bFound))
+    while ((loop < NUM_SCRIPT_BRAINS) && (!bFound))
     {
         bMatch = false;
         if ((ScriptBrainArray[loop].TypeOfBrain == BrainType) &&
@@ -504,7 +504,7 @@ Int16 CScriptsForBrains::GetIndexOfScriptBrainWithThisName(const Char *pScriptNa
 {
     UInt16 loop;
     loop = 0;
-    while (loop < 70)
+    while (loop < NUM_SCRIPT_BRAINS)
     {
         if ((ScriptBrainArray[loop].TypeOfBrain == BrainType) && (strcasecmp(ScriptBrainArray[loop].ScriptName, pScriptName) == 0))
         {
@@ -619,7 +619,7 @@ void CTheScripts::AddToWaitingForScriptBrainArray(CEntity *pEntity, Int16 Script
 
     // a while, not Android's for: libGTASA has the step on its own line at the body's end (859:7), the test at 841:2
     loop = 0;
-    while (loop < 150)
+    while (loop < NUM_ENTITIES_WAITING_FOR_SCRIPT_BRAIN)
     {
         if (EntitiesWaitingForScriptBrain[loop].pEntity == NULL)
             free_index = loop;
@@ -640,7 +640,7 @@ void CTheScripts::RemoveFromWaitingForScriptBrainArray(CEntity *pEntity, Int16 S
 {
     Int16 loop;
 
-    for (loop = 0; loop < 150; loop++)
+    for (loop = 0; loop < NUM_ENTITIES_WAITING_FOR_SCRIPT_BRAIN; loop++)
     {
         if (EntitiesWaitingForScriptBrain[loop].pEntity == pEntity)
         {
@@ -671,7 +671,7 @@ void CTheScripts::ProcessWaitingForScriptBrainArray()
 
     // a while, not Android's for: libGTASA has the step on its own line at the body's end (983:7), the test at 920:2
     loop = 0;
-    while (loop < 150)
+    while (loop < NUM_ENTITIES_WAITING_FOR_SCRIPT_BRAIN)
     {
         // PC tests the entry before copying it out, where Android copies it first
         if (EntitiesWaitingForScriptBrain[loop].pEntity)
@@ -909,7 +909,7 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         float Radius = *(float *)&ScriptParams[3];
         ModelIndex = ScriptParams[4];
@@ -942,7 +942,7 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         CollectParameters(1);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
         char TestNode[8];
-        ReadTextLabelFromScript(TestNode, 8);
+        ReadTextLabelFromScript(TestNode, SCRIPT_TEXT_LABEL_LENGTH);
         LatestCmpFlagResult = FALSE;
         if (CConversations::IsConversationAtNode(TestNode, pPed))
             LatestCmpFlagResult = TRUE;
@@ -1532,7 +1532,7 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         const float z = *(float *)&ScriptParams[2];
         CVector vTarget(x, y, z);
         ReadTextLabelFromScript(AnimName, 24);
-        ReadTextLabelFromScript(AnimGroupName, 16);
+        ReadTextLabelFromScript(AnimGroupName, SCRIPT_TEXT_LABEL16_LENGTH);
         if (strcmp(AnimName, "NONE") != 0)
         {
             CAnimNameDescriptor animNameDescriptor(AnimName, AnimGroupName);
@@ -1554,7 +1554,7 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         CollectParameters(1);
         pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
         ReadTextLabelFromScript(AnimName, 24);
-        ReadTextLabelFromScript(AnimGroupName, 16);
+        ReadTextLabelFromScript(AnimGroupName, SCRIPT_TEXT_LABEL16_LENGTH);
         CollectParameters(3);
         float fBlendDelta = *(float *)&ScriptParams[0];
         CAnimBlock *pAnimBlock = CAnimManager::GetAnimationBlock(AnimGroupName);
@@ -1591,14 +1591,14 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
     case COMMAND_LOAD_PRICES:
     {
         Char PriceSectionName[16];
-        ReadTextLabelFromScript(PriceSectionName, 16);
+        ReadTextLabelFromScript(PriceSectionName, SCRIPT_TEXT_LABEL16_LENGTH);
         CShopping::LoadPrices(PriceSectionName);
         return 0;
     }
     case COMMAND_LOAD_SHOP:
     {
         Char ShopName[16];
-        ReadTextLabelFromScript(ShopName, 16);
+        ReadTextLabelFromScript(ShopName, SCRIPT_TEXT_LABEL16_LENGTH);
         CShopping::LoadShop(ShopName);
         return 0;
     }
@@ -1647,7 +1647,7 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
     case COMMAND_SWITCH_SEARCHLIGHT_BULB:
         return 0;
     case COMMAND_SET_ZONE_POPULATION_TYPE:
-        ReadTextLabelFromScript(ZoneLabel, 8);
+        ReadTextLabelFromScript(ZoneLabel, SCRIPT_TEXT_LABEL_LENGTH);
         CollectParameters(1);
         ZoneIndex = CTheZones::FindZoneByLabelAndReturnIndex(ZoneLabel, ZONE_INFORMATION);
         if (ZoneIndex >= 0)
@@ -1655,7 +1655,7 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
                 ScriptParams[0];
         return 0;
     case COMMAND_SET_ZONE_DEALER_STRENGTH:
-        ReadTextLabelFromScript(ZoneLabel, 8);
+        ReadTextLabelFromScript(ZoneLabel, SCRIPT_TEXT_LABEL_LENGTH);
         CollectParameters(1);
         ZoneIndex = CTheZones::FindZoneByLabelAndReturnIndex(ZoneLabel, ZONE_INFORMATION);
         if (ZoneIndex >= 0)
@@ -1663,7 +1663,7 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
                 ScriptParams[0];
         return 0;
     case COMMAND_GET_ZONE_DEALER_STRENGTH:
-        ReadTextLabelFromScript(ZoneLabel, 8);
+        ReadTextLabelFromScript(ZoneLabel, SCRIPT_TEXT_LABEL_LENGTH);
         ZoneIndex = CTheZones::FindZoneByLabelAndReturnIndex(ZoneLabel, ZONE_INFORMATION);
         ScriptParams[0] =
             CTheZones::ZoneInfoArray[CTheZones::NavigationZoneArray[ZoneIndex].ZoneInfoIndex].DealerStrength;
@@ -1732,7 +1732,7 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
     switch (CurrCommand)
     {
     case COMMAND_SET_ZONE_GANG_STRENGTH:
-        ReadTextLabelFromScript(ZoneLabel, 8);
+        ReadTextLabelFromScript(ZoneLabel, SCRIPT_TEXT_LABEL_LENGTH);
         CollectParameters(2);
         ZoneIndex = CTheZones::FindZoneByLabelAndReturnIndex(ZoneLabel, ZONE_INFORMATION);
         if (ZoneIndex >= 0)
@@ -1742,7 +1742,7 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
         }
         return 0;
     case COMMAND_GET_ZONE_GANG_STRENGTH:
-        ReadTextLabelFromScript(ZoneLabel, 8);
+        ReadTextLabelFromScript(ZoneLabel, SCRIPT_TEXT_LABEL_LENGTH);
         CollectParameters(1);
         ZoneIndex = CTheZones::FindZoneByLabelAndReturnIndex(ZoneLabel, ZONE_INFORMATION);
         ScriptParams[0] = CTheZones::ZoneInfoArray[CTheZones::NavigationZoneArray[ZoneIndex].ZoneInfoIndex]
@@ -1784,7 +1784,7 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[1]);
 
         if (iMaxSeekTime < 0)
-            iMaxSeekTime = 50000;
+            iMaxSeekTime = SCRIPT_SEEK_TIME;
         // PC passes the task's own slow-down and height-change distances where Android has 2.0f
         pTask = new CTaskComplexSeekEntity<CEntitySeekPosCalculatorStandard>(
             pVehicle, iMaxSeekTime, 1000, fSeekRadius, TTaskComplexSeekEntityStandard::ms_fSlowDownDistance,

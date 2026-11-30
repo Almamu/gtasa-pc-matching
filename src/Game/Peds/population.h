@@ -32,10 +32,55 @@ enum
     RACE_HISPANIC,
 };
 
+// CPopulation's ped and car groups: the type groups' (one for each world zone, but where m_TranslationArray shares
+// one), the gangs' and the special ones after them, and the most models one group holds; a group's empty slots hold
+// POP_GROUP_EMPTY_SLOT. Real names unknown: Android has the literals
+#define NUM_PED_GROUPS 57  // real name unknown
+#define NUM_POP_PED_GROUPS 33  // real name unknown: m_TranslationArray's rows, the ped groups before the world zones
+#define MAX_PEDS_IN_PED_GROUP 21  // real name unknown
+#define NUM_CAR_GROUPS 34  // real name unknown
+#define MAX_CARS_IN_CAR_GROUP 23  // real name unknown
+#define POP_GROUP_EMPTY_SLOT 2000  // real name unknown
+// the most models a CLoadedCarGroup holds, and m_LoadedGangCars' groups (one more than the gangs). Real names
+// unknown: Android has the literals
+#define MAX_LOADED_CAR_GROUP_MEMBERS 23  // real name unknown
+#define NUM_LOADED_GANG_CAR_GROUPS 11  // real name unknown
+// the height above which the player is in an interior (no gangs or cops are made, the zone isn't updated), and the
+// lowest PopulateInterior fills. Real names unknown: Android has the literals
+#define POP_INTERIOR_MIN_Z 950.0f  // real name unknown
+#define POP_INTERIOR_POPULATE_MIN_Z 900.0f  // real name unknown
+// the most random peds outside and in an interior, as Initialise sets them. Real names unknown: Android has the
+// literals
+#define POP_DEFAULT_MAX_PEDS 25  // real name unknown
+#define POP_DEFAULT_MAX_PEDS_INTERIOR 40  // real name unknown
+// where peds are made around the player (scaled by PedCreationDistMultiplier, the outer two also by the camera's
+// generation distance): the ring's inner and outer radius and the close ring's outer one; gangs are made, and kept,
+// POP_GANG_EXTRA_DIST further out. Real names unknown: Android has the literals
+#define POP_PED_CREATION_MIN_DIST 42.5f  // real name unknown
+#define POP_PED_CREATION_MAX_DIST 50.5f  // real name unknown
+#define POP_PED_CREATION_CLOSE_DIST 25.0f  // real name unknown
+#define POP_GANG_EXTRA_DIST 30.0f  // real name unknown
+// ManagePed: the distances past which a random ped goes (always, unless it's culled extra far away, and when off
+// screen), and how long a ped seen on screen keeps the larger range. Real names unknown: Android has the literals
+#define POP_PED_REMOVAL_FAR_DIST 65.0f  // real name unknown
+#define POP_PED_REMOVAL_DIST 54.5f  // real name unknown
+#define POP_PED_REMOVAL_OFFSCREEN_DIST 25.0f  // real name unknown
+#define POP_COP_ONSCREEN_KEEP_TIME 10000  // real name unknown
+#define POP_PED_ONSCREEN_KEEP_TIME 4000  // real name unknown
+// how long a dead ped lies before it fades: normally, in a frenzy and in a gang war. Real names unknown: Android has
+// the literals
+#define POP_DEAD_PED_FADE_TIME 30000  // real name unknown
+#define POP_DEAD_PED_FADE_TIME_FRENZY 15000  // real name unknown
+#define POP_DEAD_PED_FADE_TIME_GANG_WAR 8000  // real name unknown
+// ManageAllPopulation's batches of the object and dummy pools (one a frame), and the free ped slots below which
+// RemovePedsIfThePoolGetsFull removes one. Real names unknown: Android has the literals
+#define POP_NUM_MANAGE_BATCHES 32  // real name unknown
+#define POP_MIN_FREE_PED_SLOTS 8  // real name unknown
+
 class CLoadedCarGroup
 {
 public:
-    Int16 aMembers[23];
+    Int16 aMembers[MAX_LOADED_CAR_GROUP_MEMBERS];
     void Clear();
     void AddMember(Int32 NewMember);
     void RemoveMember(Int32 OldMember);
@@ -59,7 +104,7 @@ public:
     static bool m_bIsHospital;
     static bool m_bMoreCarsAndFewerPeds;
     static float PedDensityMultiplier;
-    static CLoadedCarGroup m_LoadedGangCars[11];
+    static CLoadedCarGroup m_LoadedGangCars[NUM_LOADED_GANG_CAR_GROUPS];
     static void Initialise();
     static Int32 FindPedRaceFromName(char *NameString);
     static void ManageAllPopulation();
@@ -101,14 +146,14 @@ public:
     static Int32 PickGangCar(Int32 Gang);
     static Int32 MaxNumberOfPedsInUse;
     static Int32 NumMiamiViceCops;
-    static UInt16 m_PedGroups[57][21];
+    static UInt16 m_PedGroups[NUM_PED_GROUPS][MAX_PEDS_IN_PED_GROUP];
 private:
-    static Int16 m_nNumPedsInGroup[57];
+    static Int16 m_nNumPedsInGroup[NUM_PED_GROUPS];
 public:
-    static UInt32 m_TranslationArray[33][3];
+    static UInt32 m_TranslationArray[NUM_POP_PED_GROUPS][POP_WORLD_ZONES];
     static Int32 CurrentWorldZone;
     static Int32 m_AllRandomPedsThisType;
-    static Int32 ms_nNumGang[10];
+    static Int32 ms_nNumGang[NUM_GANGS];
     static Int32 ms_nNumDealers;
     static Int32 ms_nNumCop;
     static Int32 ms_nNumCivMale;
@@ -140,23 +185,23 @@ public:
     static Int32 GetCarGroupCar(Int32 CarGroup, Int32 CarWithinGroup) { return m_CarGroups[CarGroup][CarWithinGroup]; }
     static void SetPedGroupPedIsEmpty(Int32 TotalPedGroup, Int32 PedWithinGroup)
     {
-        m_PedGroups[TotalPedGroup][PedWithinGroup] = 2000;
+        m_PedGroups[TotalPedGroup][PedWithinGroup] = POP_GROUP_EMPTY_SLOT;
     }
     static void SetCarGroupCar(Int32 CarGroup, Int32 CarWithinGroup, Int32 MI) { m_CarGroups[CarGroup][CarWithinGroup] = MI; }
     static void SetCarGroupCarIsEmpty(Int32 CarGroup, Int32 CarWithinGroup)
     {
-        m_CarGroups[CarGroup][CarWithinGroup] = 2000;
+        m_CarGroups[CarGroup][CarWithinGroup] = POP_GROUP_EMPTY_SLOT;
     }
     static void SetNumPedsInGroup(Int32 TotalPedGroup, Int32 Num) { m_nNumPedsInGroup[TotalPedGroup] = Num; }
     static void SetNumCarsInGroup(Int32 CarGroup, Int32 Num) { m_nNumCarsInGroup[CarGroup] = Num; }
     static Int32 GetNumCarsInGroup(Int32 CarGroup) { return m_nNumCarsInGroup[CarGroup]; }
     static bool GetCarGroupCarIsEmpty(Int32 CarGroup, Int32 CarWithinGroup)
     {
-        return m_CarGroups[CarGroup][CarWithinGroup] == 2000;
+        return m_CarGroups[CarGroup][CarWithinGroup] == POP_GROUP_EMPTY_SLOT;
     }
     static bool GetPedGroupPedIsEmpty(Int32 PedGroup, Int32 PedWithinGroup, Int32 WorldZone)
     {
-        return m_PedGroups[m_TranslationArray[PedGroup][WorldZone]][PedWithinGroup] == 2000;
+        return m_PedGroups[m_TranslationArray[PedGroup][WorldZone]][PedWithinGroup] == POP_GROUP_EMPTY_SLOT;
     }
     static bool IsCarInCarGroup(Int32 CarGroup, Int32 MI)
     {
@@ -168,8 +213,8 @@ public:
         return false;
     }
 private:
-    static UInt16 m_CarGroups[34][23];
-    static Int16 m_nNumCarsInGroup[34];
+    static UInt16 m_CarGroups[NUM_CAR_GROUPS][MAX_CARS_IN_CAR_GROUP];
+    static Int16 m_nNumCarsInGroup[NUM_CAR_GROUPS];
 public:
     static CLoadedCarGroup m_AppropriateLoadedCars;
     static CLoadedCarGroup m_InAppropriateLoadedCars;

@@ -100,7 +100,7 @@ CTask *CTaskComplexGoToCarDoorAndStandStill::CreateNextSubTask(CPed *pPed)
     case CTaskTypes::TASK_SIMPLE_GO_TO_POINT:
     {
         const float dz = CMaths::Abs(((CTaskSimpleGoToPoint *)m_pSubTask)->GetTarget().z - pPed->GetPosition().z);
-        if (((CTaskSimpleGoToPoint *)m_pSubTask)->WasTaskSuccessful() && dz < 3.0f)
+        if (((CTaskSimpleGoToPoint *)m_pSubTask)->WasTaskSuccessful() && dz < GO_TO_CAR_DOOR_MAX_HEIGHT_DIFF)
             m_bAchievedTargetDoor = true;
         p = CreateSubTask(CTaskTypes::TASK_FINISHED, pPed);
         break;
@@ -481,7 +481,7 @@ void CTaskSimpleCarAlign::FixHeading(CPed *pPed)
         if (bIsLeftDoor)
             vCar *= -1.0f;
         const float fDot = DotProduct(vCar, pPed->GetForward());
-        if (fDot > 0.0f && fDot < 0.1f)
+        if (fDot > 0.0f && fDot < CAR_ALIGN_FIX_HEADING_MAX_DOT)
         {
             // PC calls GetForward for vPed and drops the result, then calls it again for alpha (Android dots vPed)
             CVector vPed = pPed->GetForward();
@@ -812,10 +812,10 @@ bool CTaskSimplePickUpBike::ProcessPed(CPed *pPed)
     if (!((CBike *)m_pTargetVehicle)->m_nBikeFlags.bGettingPickedUp && m_pAnim)
     {
         if ((m_pAnim->GetAnimId() == ANIM_VEH_ALIGN_LHS || m_pAnim->GetAnimId() == ANIM_VEH_ALIGN_RHS) &&
-            m_pAnim->GetCurrentTime() > 0.4667f)
+            m_pAnim->GetCurrentTime() > PICK_UP_BIKE_LIFT_TIME)
             ((CBike *)m_pTargetVehicle)->m_nBikeFlags.bGettingPickedUp = true;
         else if ((m_pAnim->GetAnimId() == ANIM_VEH_ALIGNHI_LHS || m_pAnim->GetAnimId() == ANIM_VEH_ALIGNHI_RHS) &&
-                 m_pAnim->GetCurrentTime() > 0.4667f)
+                 m_pAnim->GetCurrentTime() > PICK_UP_BIKE_LIFT_TIME)
             ((CBike *)m_pTargetVehicle)->m_nBikeFlags.bGettingPickedUp = true;
     }
     return false;
@@ -1050,8 +1050,8 @@ void CTaskSimpleCarCloseDoorFromOutside::StartAnim(const CPed *pPed)
         return;
     }
     m_pTargetVehicle->m_nNoOfStaticFrames = 0;
-    m_pTargetVehicle->m_vecMoveSpeed += CVector(0.001f, 0.001f, 0.001f);
-    m_pTargetVehicle->m_vecTurnSpeed += CVector(0.001f, 0.001f, 0.001f);
+    m_pTargetVehicle->m_vecMoveSpeed += CVector(CAR_CLOSE_DOOR_NUDGE, CAR_CLOSE_DOOR_NUDGE, CAR_CLOSE_DOOR_NUDGE);
+    m_pTargetVehicle->m_vecTurnSpeed += CVector(CAR_CLOSE_DOOR_NUDGE, CAR_CLOSE_DOOR_NUDGE, CAR_CLOSE_DOOR_NUDGE);
     if (pPed->IsPlayer())
     {
         CPad *pPad;
@@ -1294,7 +1294,7 @@ bool CTaskSimpleCarShuffle::SetPedPosition(CPed *pPed)
 {
     if (pPed->m_nPedFlags.bInVehicle)
     {
-        if (m_pAnim && m_pAnim->GetBlendAmount() > 0.9f)
+        if (m_pAnim && m_pAnim->GetBlendAmount() > CAR_SHUFFLE_MIN_BLEND)
             m_pUtility->ProcessPed(pPed, m_pTargetVehicle, m_pAnim);
         else
             pPed->SetPedPositionInCar();
@@ -1425,27 +1425,27 @@ void CTaskSimpleCarWaitForDoorNotToBeInUse::CheckDoorsFreeOfPeds(const CVehicle 
     switch (iTargetDoor)
     {
     case CAR_DOOR_LF:
-        if (vehicle.m_nGettingInFlags & 1)
+        if (vehicle.m_nGettingInFlags & CAR_DOOR_FLAG_LF)
             bQuit = true;
-        if (vehicle.m_nGettingOutFlags & 1)
+        if (vehicle.m_nGettingOutFlags & CAR_DOOR_FLAG_LF)
             bWait = true;
         break;
     case CAR_DOOR_LR:
-        if (vehicle.m_nGettingInFlags & 2)
+        if (vehicle.m_nGettingInFlags & CAR_DOOR_FLAG_LR)
             bQuit = true;
-        if (vehicle.m_nGettingOutFlags & 2)
+        if (vehicle.m_nGettingOutFlags & CAR_DOOR_FLAG_LR)
             bWait = true;
         break;
     case CAR_DOOR_RF:
-        if (vehicle.m_nGettingInFlags & 4)
+        if (vehicle.m_nGettingInFlags & CAR_DOOR_FLAG_RF)
             bQuit = true;
-        if (vehicle.m_nGettingOutFlags & 4)
+        if (vehicle.m_nGettingOutFlags & CAR_DOOR_FLAG_RF)
             bWait = true;
         break;
     case CAR_DOOR_RR:
-        if (vehicle.m_nGettingInFlags & 8)
+        if (vehicle.m_nGettingInFlags & CAR_DOOR_FLAG_RR)
             bQuit = true;
-        if (vehicle.m_nGettingOutFlags & 8)
+        if (vehicle.m_nGettingOutFlags & CAR_DOOR_FLAG_RR)
             bWait = true;
         break;
     }
@@ -1914,18 +1914,20 @@ bool CTaskSimpleCarJumpOut::ProcessPed(CPed *pPed)
     if (m_bIsFinished || !m_pTargetVehicle)
         return true;
     if (!m_pAnim ||
-        (m_pAnim->GetCurrentTime() < 0.73333335f && (m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE ||
-                                                     m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE)) ||
-        (m_pAnim->GetCurrentTime() < 0.45f && m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR))
+        (m_pAnim->GetCurrentTime() < CAR_JUMP_OUT_BIKE_MOMENTUM_TIME &&
+         (m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE ||
+          m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE)) ||
+        (m_pAnim->GetCurrentTime() < CAR_JUMP_OUT_CAR_MOMENTUM_TIME &&
+         m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR))
     {
-        m_fStartCarSpeed *= CMaths::Pow(0.96f, CTimer::GetTimeStep());
+        m_fStartCarSpeed *= CMaths::Pow(CAR_JUMP_OUT_SPEED_DECAY, CTimer::GetTimeStep());
         pPed->m_extractedVelocity.y += CTimer::GetTimeStep() * m_fStartCarSpeed;
     }
     if (!pPed->m_nPedFlags.bInVehicle)
     {
         if (m_pTargetVehicle && m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
         {
-            pPed->m_ik.SetFlag(8);
+            pPed->m_ik.SetFlag(PEDIK_SLOPE_PITCH);
             pPed->m_nPedFlags.bFallenDown = true;
         }
         // Android returns m_pAnim == NULL, which computes the bool in a zeroed eax here
@@ -1938,10 +1940,10 @@ bool CTaskSimpleCarJumpOut::ProcessPed(CPed *pPed)
         StartAnim(pPed);
         return false;
     }
-    float fDetachTime = 0.07f;
+    float fDetachTime = CAR_JUMP_OUT_DETACH_TIME;
     if (m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE ||
         m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
-        fDetachTime = 0.35f;
+        fDetachTime = CAR_JUMP_OUT_BIKE_DETACH_TIME;
     else if (m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_PLANE)
         fDetachTime = PLANE_ROLLOUT_TIME;
     if (m_pAnim->GetCurrentTime() > fDetachTime)
@@ -1991,10 +1993,10 @@ bool CTaskSimpleCarJumpOut::SetPedPosition(CPed *pPed)
             CWorld::pIgnoreEntity = m_pTargetVehicle;
             CPedPlacement::FindZCoorForPed(&vecRoadHeight);
             CWorld::pIgnoreEntity = NULL;
-            float jumpOutTime = 0.07f;
+            float jumpOutTime = CAR_JUMP_OUT_LAND_TIME;
             if (m_pTargetVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE ||
                 m_pTargetVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE)
-                jumpOutTime = 0.27f;
+                jumpOutTime = CAR_JUMP_OUT_BIKE_LAND_TIME;
             if (m_pAnim &&
                 (m_pAnim->GetAnimId() == ANIM_VEH_JUMPOUT_LHS || m_pAnim->GetAnimId() == ANIM_VEH_JUMPOUT_RHS) &&
                 vecRoadHeight.z > pPed->GetPosition().z)
@@ -2129,24 +2131,24 @@ void CTaskSimpleCarSetPedOut::PositionPedOutOfCollision(CPed *pPed, CVehicle *pV
         {
             if (pTestVehicle->m_nVehicleFlags.bIsDrowning)
             {
-                pPed->GetMatrix().GetTranslate().z -= 0.3f;
+                pPed->GetMatrix().GetTranslate().z -= CAR_SET_PED_OUT_NUDGE;
                 if (pPed->TestCollision(false))
                 {
-                    pPed->GetMatrix().GetTranslate().z += 0.3f;
+                    pPed->GetMatrix().GetTranslate().z += CAR_SET_PED_OUT_NUDGE;
                     pPed->PositionPedOutOfCollision(nDoor, pTestVehicle, true);
                 }
                 return;
             }
-            pPed->GetMatrix().GetTranslate() -= pPed->GetMatrix().GetForward() * 0.3f;
+            pPed->GetMatrix().GetTranslate() -= pPed->GetMatrix().GetForward() * CAR_SET_PED_OUT_NUDGE;
             if (pPed->TestCollision(false))
             {
-                pPed->GetMatrix().GetTranslate() += 0.3f * pPed->GetMatrix().GetForward();
+                pPed->GetMatrix().GetTranslate() += CAR_SET_PED_OUT_NUDGE * pPed->GetMatrix().GetForward();
                 pPed->PositionPedOutOfCollision(nDoor, pTestVehicle, true);
                 return;
             }
         }
-        pPed->SetMoveSpeed(0.9f * pTestVehicle->m_vecMoveSpeed);
-        pPed->m_vecMoveSpeed.z -= 0.1f;
+        pPed->SetMoveSpeed(CAR_SET_PED_OUT_KEEP_SPEED * pTestVehicle->m_vecMoveSpeed);
+        pPed->m_vecMoveSpeed.z -= CAR_SET_PED_OUT_DROP_SPEED;
         pPed->SetIsStanding(true);
         if (!pPed->m_pGroundPhysical)
         {
@@ -2158,12 +2160,14 @@ void CTaskSimpleCarSetPedOut::PositionPedOutOfCollision(CPed *pPed, CVehicle *pV
     CWorld::pIgnoreEntity = pTestVehicle;
     bool bPositionPed = false;
     CEntity *pHitEntity;
-    pHitEntity = CWorld::TestSphereAgainstWorld(pPed->GetPosition() - CVector(0.0f, 0.0f, 0.2f), 0.4f, pTestVehicle,
-                                                true, true, false, false, false, false);
+    pHitEntity = CWorld::TestSphereAgainstWorld(
+        pPed->GetPosition() - CVector(0.0f, 0.0f, CAR_SET_PED_OUT_TEST_OFFSET_Z), CAR_SET_PED_OUT_TEST_RADIUS,
+        pTestVehicle, true, true, false, false, false, false);
     if (pHitEntity && pHitEntity != pTestVehicle->m_pAttachToEntity)
         bPositionPed = true;
-    pHitEntity = CWorld::TestSphereAgainstWorld(pPed->GetPosition() + CVector(0.0f, 0.0f, 0.2f), 0.4f, pTestVehicle,
-                                                true, true, false, false, false, false);
+    pHitEntity = CWorld::TestSphereAgainstWorld(
+        pPed->GetPosition() + CVector(0.0f, 0.0f, CAR_SET_PED_OUT_TEST_OFFSET_Z), CAR_SET_PED_OUT_TEST_RADIUS,
+        pTestVehicle, true, true, false, false, false, false);
     if (pHitEntity && pHitEntity != pTestVehicle->m_pAttachToEntity)
         bPositionPed = true;
     if (!CWorld::GetIsLineOfSightClear(pTestVehicle->GetPosition(), pPed->GetPosition(), true, false, false, true,
@@ -2214,8 +2218,8 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(CPed *pPed)
     if (!m_bFallingOutOfCar && !m_bKnockedOffBike)
     {
         if (pPed->m_pMyVehicle && pPed->m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE &&
-            CMaths::Abs(pPed->m_pMyVehicle->m_vecMoveSpeed.x) < 0.1 &&
-            CMaths::Abs(pPed->m_pMyVehicle->m_vecMoveSpeed.y) < 0.1)
+            CMaths::Abs(pPed->m_pMyVehicle->m_vecMoveSpeed.x) < CAR_SET_PED_OUT_SIDE_STAND_SPEED &&
+            CMaths::Abs(pPed->m_pMyVehicle->m_vecMoveSpeed.y) < CAR_SET_PED_OUT_SIDE_STAND_SPEED)
             ((CBike *)pPed->m_pMyVehicle)->m_nBikeFlags.bOnSideStand = true;
     }
     if (pPed->IsPlayer())
@@ -2223,7 +2227,8 @@ bool CTaskSimpleCarSetPedOut::ProcessPed(CPed *pPed)
     else
     {
         if (pPed->GetCharCreatedBy() == MISSION_CHAR)
-            pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimpleStandStill(999999, true, false, 8.0f), false);
+            pPed->GetPedIntelligence()->AddTaskDefault(
+                new CTaskSimpleStandStill(CAR_SET_PED_OUT_MISSION_CHAR_STAND_TIME, true, false, 8.0f), false);
         else
             pPed->GetPedIntelligence()->AddTaskDefault(CTaskComplexWander::GetWanderTaskByPedType(*pPed), false);
     }
@@ -2451,7 +2456,7 @@ bool CTaskSimpleCarSlowBeDraggedOut::ProcessPed(CPed *pPed)
     // Android returns true first; here the in-vehicle branch comes first and the true return last
     if (pPed->m_nPedFlags.bInVehicle)
     {
-        if (m_pAnim->GetCurrentTime() > 1.7f)
+        if (m_pAnim->GetCurrentTime() > SLOW_BE_DRAGGED_OUT_UNLINK_TIME)
             m_pUtility->SetPedAndCarLinkState(2);
         if (m_bDraggedBySelf)
         {
@@ -2510,7 +2515,7 @@ void CTaskSimpleCarSlowBeDraggedOut::StartAnim(const CPed *pPed)
                                            1000.0f);
     m_pAnim->SetFinishCallback(FinishAnimCarSlowBeDraggedOutCB, this);
     // 0x800 isn't one of the named m_bitsFlag bits
-    m_bFrontAnim = m_pAnim->IsFlagSet(0x800);
+    m_bFrontAnim = m_pAnim->IsFlagSet(ABA_FLAG_USER4);
 }
 
 void CTaskSimpleCarSlowBeDraggedOut::FinishAnimCarSlowBeDraggedOutCB(CAnimBlendAssociation *pAnim, void *pData)
@@ -2562,7 +2567,8 @@ bool CTaskSimpleCarSetPedSlowDraggedOut::ProcessPed(CPed *pPed)
     if (pPed->IsPlayer())
         pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimplePlayerOnFoot(), false);
     else if (pPed->GetCharCreatedBy() == MISSION_CHAR)
-        pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimpleStandStill(999999, true, false, 8.0f), false);
+        pPed->GetPedIntelligence()->AddTaskDefault(
+            new CTaskSimpleStandStill(CAR_SET_PED_OUT_MISSION_CHAR_STAND_TIME, true, false, 8.0f), false);
     else
         pPed->GetPedIntelligence()->AddTaskDefault(CTaskComplexWander::GetWanderTaskByPedType(*pPed), false);
     pPed->RestartNonPartialAnims();
@@ -2573,9 +2579,11 @@ bool CTaskSimpleCarSetPedSlowDraggedOut::ProcessPed(CPed *pPed)
     CVector vecAnimPos;
     CVector vecAnimPos2 = CCarEnterExit::ms_vecPedGetUpAnimOffset;
     if (m_iTargetDoor == CAR_DOOR_RF || m_iTargetDoor == CAR_DOOR_RR)
-        vecAnimPos = CVehicleAnimGroupData::ComputeAnimDoorOffsets(m_pTargetVehicle->pHandling->AnimGroup, 6);
+        vecAnimPos = CVehicleAnimGroupData::ComputeAnimDoorOffsets(m_pTargetVehicle->pHandling->AnimGroup,
+                                                                   CVehicleAnimGroup::ANIM_OFFSET_JACKED_RHS);
     else
-        vecAnimPos = CVehicleAnimGroupData::ComputeAnimDoorOffsets(m_pTargetVehicle->pHandling->AnimGroup, 5);
+        vecAnimPos = CVehicleAnimGroupData::ComputeAnimDoorOffsets(m_pTargetVehicle->pHandling->AnimGroup,
+                                                                   CVehicleAnimGroup::ANIM_OFFSET_JACKED_LHS);
     vecAnimPos -= vecAnimPos2;
     vecAnimPos.z = 0.0f;
     CVector vecNewPosition = Multiply3x3(Matrix, vecAnimPos);
@@ -2709,7 +2717,7 @@ void CTaskComplexCarSlowBeDraggedOut::PrepareVehicleForPedExit(CPed *pPed)
     {
         // 9 isn't named in the status enum
         if (m_pTargetVehicle->pDriver && m_pTargetVehicle->pDriver->IsPlayer())
-            m_pTargetVehicle->SetStatus(9);
+            m_pTargetVehicle->SetStatus(STATUS_PLAYER_DISABLED);
         else
             m_pTargetVehicle->SetStatus(STATUS_ABANDONED);
     }
@@ -2937,7 +2945,7 @@ bool CTaskSimpleBikeJacked::ProcessPed(CPed *pPed)
                         RpAnimBlendClumpGetAssociation((RpClump *)m_pDraggingPed->m_pRwObject, ANIM_VEH_GETIN_WINDOW);
             }
         }
-        if (!m_pDraggingPed || !pAnim || pAnim->GetCurrentTime() > 0.3f)
+        if (!m_pDraggingPed || !pAnim || pAnim->GetCurrentTime() > BIKE_JACKED_DRAG_TIME)
         {
             if (m_pDraggingPed)
             {
@@ -3110,8 +3118,8 @@ bool CTaskSimpleSetPedAsAutoDriver::ProcessPed(CPed *pPed)
 {
     CCarCtrl::JoinCarWithRoadSystem(m_pTargetVehicle);
     m_pTargetVehicle->SetStatus(STATUS_PHYSICS);
-    m_pTargetVehicle->AutoPilot.Mission = 1;
-    m_pTargetVehicle->AutoPilot.CruiseSpeed = 10;
+    m_pTargetVehicle->AutoPilot.Mission = CAutoPilot::MISSION_CRUISE;
+    m_pTargetVehicle->AutoPilot.CruiseSpeed = SET_PED_AS_AUTO_DRIVER_CRUISE_SPEED;
     m_pTargetVehicle->SetEngineOn(true);
     return true;
 }
@@ -3167,7 +3175,7 @@ CTask *CTaskComplexGoToBoatSteeringWheel::ControlSubTask(CPed *pPed)
             CVector vDiff;
             ComputeTargetPos();
             vDiff.FromSubtract(p->GetTarget(), m_vTargetPos);
-            if (vDiff.MagnitudeSqr() > 0.2f * 0.2f)
+            if (vDiff.MagnitudeSqr() > GO_TO_BOAT_STEERING_WHEEL_TARGET_MOVED * GO_TO_BOAT_STEERING_WHEEL_TARGET_MOVED)
                 p->SetTarget(m_vTargetPos);
         }
         return m_pSubTask;
@@ -3266,13 +3274,13 @@ CTaskSimpleCreateCarAndGetIn::~CTaskSimpleCreateCarAndGetIn()
 bool CTaskSimpleCreateCarAndGetIn::ProcessPed(CPed *pPed)
 {
     const CNodeAddress ResultNode =
-        ThePaths.FindNodeClosestToCoors(m_vPedPos, 0, 999999.9f, true, true, false, false, false);
+        ThePaths.FindNodeClosestToCoors(m_vPedPos, 0, CREATE_CAR_NODE_SEARCH_RANGE, true, true, false, false, false);
     bool bSuccess;
     CVector vPos = ThePaths.FindNodeCoorsForScript(ResultNode, &bSuccess);
     if (!bSuccess)
     {
         if (!m_timer.IsSet())
-            m_timer.Set(CTimer::GetTimeInMilliseconds(), 2000);
+            m_timer.Set(CTimer::GetTimeInMilliseconds(), CREATE_CAR_NO_NODE_GIVE_UP_TIME);
         if (m_timer.IsOutOfTime())
             return true;
         return false;

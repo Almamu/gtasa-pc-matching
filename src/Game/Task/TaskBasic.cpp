@@ -132,7 +132,7 @@ bool CTaskSimpleStandStill::ProcessPed(CPed *pPed)
     if (m_bTillStopped)
     {
         CAnimBlendAssociation *pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_IDLE);
-        if (pAnim && pAnim->GetBlendAmount() > 0.99f)
+        if (pAnim && pAnim->GetBlendAmount() > STAND_STILL_IDLE_BLENDED)
             return true;
     }
 
@@ -416,7 +416,7 @@ void CTaskComplexDieInCar::PreparePedVehicleForPedDeath(CVehicle *pVehicle) cons
     pVehicle->AutoPilot.CruiseSpeed = 0;
     pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_NONE;
     pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_HANDBRAKESTRAIGHT;
-    pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + 2000;
+    pVehicle->AutoPilot.TempActionFinish = CTimer::GetTimeInMilliseconds() + DIE_IN_CAR_HANDBRAKE_TIME;
 }
 
 CTask *CTaskComplexDieInCar::CreateFirstSubTask(CPed *pPed)
@@ -459,7 +459,7 @@ CTask *CTaskComplexDieInCar::CreateFirstSubTask(CPed *pPed)
         else if (pPed->m_pMyVehicle->GetVehicleAppearance() == APR_CAR && pPed->m_pMyVehicle->pDriver == pPed)
         {
             PreparePedVehicleForPedDeath(pPed->m_pMyVehicle);
-            m_pauseTimer.Set(CTimer::GetTimeInMilliseconds(), 2000);
+            m_pauseTimer.Set(CTimer::GetTimeInMilliseconds(), DIE_IN_CAR_PAUSE_TIME);
             pFirstSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_CAR_DRIVE, pPed);
         }
         else
@@ -677,16 +677,16 @@ CTask *CTaskComplexDie::CreateFirstSubTask(CPed *pPed)
             // the way the ped falls: 0 forwards, 1 to its left, 2 backwards, 3 to its right
             switch (m_iFallToDeathDir)
             {
-            case 0:
+            case PED_LOCAL_DIR_FRONT:
                 nudgeVec = mat.GetForward();
                 break;
-            case 1:
+            case PED_LOCAL_DIR_LEFT:
                 nudgeVec = mat.GetRight() * -1.0f;
                 break;
-            case 2:
+            case PED_LOCAL_DIR_BACK:
                 nudgeVec = mat.GetForward() * -1.0f;
                 break;
-            case 3:
+            case PED_LOCAL_DIR_RIGHT:
                 nudgeVec = mat.GetRight();
                 break;
             }
@@ -789,12 +789,12 @@ bool CTaskSimpleDead::ProcessPed(CPed *pPed)
     {
         UInt32 TimeSinceDeath = CTimer::GetTimeInMilliseconds() - m_iTimeOfDeath;
         float fBloodRadius = 0.0f;
-        if (TimeSinceDeath < 2000)
+        if (TimeSinceDeath < BLOOD_POOL_START_TIME)
             fBloodRadius = 0.0f;
-        else if (TimeSinceDeath > 7000)
-            fBloodRadius = 5000 * 0.00015f;
+        else if (TimeSinceDeath > BLOOD_POOL_FULL_TIME)
+            fBloodRadius = BLOOD_POOL_GROW_TIME * BLOOD_POOL_GROW_RATE;
         else
-            fBloodRadius = (TimeSinceDeath - 2000) * 0.00015f;
+            fBloodRadius = (TimeSinceDeath - BLOOD_POOL_START_TIME) * BLOOD_POOL_GROW_RATE;
         int i;
         const int N = CEntityScanner::MAX_NUM_ENTITIES;
         CEntity **ppNearbyEntities = pPed->GetPedIntelligence()->GetNearbyPeds();
@@ -810,15 +810,15 @@ bool CTaskSimpleDead::ProcessPed(CPed *pPed)
                 {
                     // a living ped's m_nTimeOfDeath counts its bloody footprints down (CPed's footprint code in
                     // Ped.cpp): standing in the pool starts 200 of them
-                    pNearbyPed->m_nTimeOfDeath = 200;
+                    pNearbyPed->m_nTimeOfDeath = BLOODY_FOOTPRINTS_COUNT;
                     pNearbyPed->m_nPedFlags.bDoBloodyFootprints = true;
                 }
             }
         }
-        if (TimeSinceDeath > 2000 && !m_bBloodPuddleCreated)
+        if (TimeSinceDeath > BLOOD_POOL_START_TIME && !m_bBloodPuddleCreated)
         {
             CVector TempVec = pPed->GetPosition();
-            TimeSinceDeath -= 2000;
+            TimeSinceDeath -= BLOOD_POOL_START_TIME;
             if (TimeSinceDeath <= CTimer::GetTimeInMilliseconds() - CTimer::GetPreviousTimeInMilliseconds())
             {
                 float WaterZ;
@@ -831,14 +831,17 @@ bool CTaskSimpleDead::ProcessPed(CPed *pPed)
             }
             if (!m_bBloodPuddleCreated && CLocalisation::Blood())
             {
-                if (TimeSinceDeath < 5000)
-                    CShadows::StoreStaticShadow((u_native)this + 17, SHAD_TYPE_DARK, gpBloodPoolTex, &TempVec,
-                                                0.00015f * TimeSinceDeath, 0.0f, 0.0f, -0.00015f * TimeSinceDeath, 255,
-                                                200, 0, 0, 4.0f, 1.0f, 40.0f, false, 0.0f);
+                if (TimeSinceDeath < BLOOD_POOL_GROW_TIME)
+                    CShadows::StoreStaticShadow((u_native)this + BLOOD_POOL_SHADOW_ID_OFFSET, SHAD_TYPE_DARK,
+                                                gpBloodPoolTex, &TempVec, BLOOD_POOL_GROW_RATE * TimeSinceDeath, 0.0f,
+                                                0.0f, -BLOOD_POOL_GROW_RATE * TimeSinceDeath, 255, 200, 0, 0,
+                                                BLOOD_POOL_SHADOW_Z_DIST, 1.0f, BLOOD_POOL_DRAW_DIST, false, 0.0f);
                 else
                 {
-                    CShadows::AddPermanentShadow(SHAD_TYPE_DARK, gpBloodPoolTex, &TempVec, 5000 * 0.00015f, 0.0f, 0.0f,
-                                                 -5000 * 0.00015f, 255, 200, 0, 0, 4.0f, 40000, 1.0f);
+                    CShadows::AddPermanentShadow(SHAD_TYPE_DARK, gpBloodPoolTex, &TempVec,
+                                                 BLOOD_POOL_GROW_TIME * BLOOD_POOL_GROW_RATE, 0.0f, 0.0f,
+                                                 -BLOOD_POOL_GROW_TIME * BLOOD_POOL_GROW_RATE, 255, 200, 0, 0,
+                                                 BLOOD_POOL_SHADOW_Z_DIST, BLOOD_POOL_LIFETIME, 1.0f);
                     m_bBloodPuddleCreated = true;
                 }
             }
@@ -1011,16 +1014,17 @@ bool CTaskSimpleSitIdle::ProcessPed(CPed *pPed)
 
     if (!g_ikChainMan.IsLooking(pPed))
     {
-        if (CGeneral::GetRandomNumberInRange(0, 100) < 5)
+        if (CGeneral::GetRandomNumberInRange(0, 100) < SIT_IDLE_LOOK_PERCENT)
         {
             CPed *pClosestPed = pPed->GetPedIntelligence()->GetClosestPedInRange();
             bool8 triggeredLookAt = false;
-            float timeToLook = CGeneral::GetRandomNumberInRange(3000, 8000);
+            float timeToLook = CGeneral::GetRandomNumberInRange(SIT_IDLE_LOOK_MIN_TIME, SIT_IDLE_LOOK_MAX_TIME);
             if (pClosestPed)
             {
                 CVector pedToPed = pClosestPed->GetPosition() - pPed->GetPosition();
                 float dot = DotProduct(pedToPed, pPed->GetForward());
-                if (dot > 0.2f && CGeneral::GetRandomNumberInRange(0, 100) < 25)
+                if (dot > SIT_IDLE_LOOK_PED_MIN_DOT &&
+                    CGeneral::GetRandomNumberInRange(0, 100) < SIT_IDLE_LOOK_PED_PERCENT)
                 {
                     triggeredLookAt = true;
                     g_ikChainMan.LookAt("TaskSitIdle", pPed, pClosestPed, (int32)timeToLook, BONETAG_HEAD, NULL, false,
@@ -1030,8 +1034,9 @@ bool CTaskSimpleSitIdle::ProcessPed(CPed *pPed)
             if (!triggeredLookAt)
             {
                 CVector lookAtPos = pPed->GetPosition();
-                lookAtPos += pPed->GetForward() * CGeneral::GetRandomNumberInRange(1.0f, 5.0f);
-                lookAtPos += pPed->GetRight() * CGeneral::GetRandomNumberInRange(-4.0f, 4.0f);
+                lookAtPos += pPed->GetForward() * CGeneral::GetRandomNumberInRange(1.0f, SIT_IDLE_LOOK_MAX_FWD);
+                lookAtPos += pPed->GetRight() *
+                             CGeneral::GetRandomNumberInRange(-SIT_IDLE_LOOK_MAX_SIDE, SIT_IDLE_LOOK_MAX_SIDE);
                 g_ikChainMan.LookAt("TaskSitIdle", pPed, NULL, (int32)timeToLook, -1, &lookAtPos, false, 0.25f, 750, 3,
                                     false);
             }
@@ -1056,7 +1061,7 @@ void CTaskSimpleSitIdle::StartAnim(CPed *pPed)
     else
         m_pAnim = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_SEAT_IDLE, 256.0f);
     if (m_pAnim)
-        m_pAnim->SetSpeed(CGeneral::GetRandomNumberInRange(0.9f, 1.5f));
+        m_pAnim->SetSpeed(CGeneral::GetRandomNumberInRange(SIT_IDLE_ANIM_MIN_SPEED, SIT_IDLE_ANIM_MAX_SPEED));
 }
 
 CTaskSimpleStandUp::CTaskSimpleStandUp(bool8 sitOnStep)
@@ -1173,7 +1178,7 @@ CTask *CTaskComplexSitDownThenIdleThenStandUp::CreateNextSubTask(CPed *pPed)
                     return CreateSubTask(CTaskTypes::TASK_SIMPLE_SIT_DOWN);
             }
             else
-                return new CTaskSimpleStandStill(100, false, false, 8.0f);
+                return new CTaskSimpleStandStill(SIT_DOWN_WAIT_TIME, false, false, 8.0f);
         }
         else
         {
@@ -1219,7 +1224,7 @@ CTask *CTaskComplexSitDownThenIdleThenStandUp::CreateSubTask(const int iSubTaskT
 
 CTask *CTaskComplexSitDownThenIdleThenStandUp::CreateFirstSubTask(CPed *pPed)
 {
-    return new CTaskSimpleStandStill(100, false, false, 8.0f);
+    return new CTaskSimpleStandStill(SIT_DOWN_WAIT_TIME, false, false, 8.0f);
 }
 
 CTask *CTaskComplexSitDownThenIdleThenStandUp::ControlSubTask(CPed *pPed)
@@ -1261,7 +1266,7 @@ CTask *CTaskComplexObserveTrafficLights::CreateNextSubTask(CPed *pPed)
         return new CTaskSimpleRunAnim(pPed->m_motionAnimGroup, ANIM_STD_ROADCROSS, 4.0f, false);
     else if (m_pSubTask->GetTaskType() == CTaskTypes::TASK_SIMPLE_ANIM)
     {
-        int32 time = CGeneral::GetRandomNumberInRange(3000, 5000);
+        int32 time = CGeneral::GetRandomNumberInRange(TRAFFIC_LIGHTS_WAIT_MIN_TIME, TRAFFIC_LIGHTS_WAIT_MAX_TIME);
         return new CTaskSimpleStandStill(time, false, false, 8.0f);
     }
     return NULL;
@@ -1453,16 +1458,16 @@ CTask *CTaskComplexHitResponse::CreateFirstSubTask(CPed *pPed)
     // m_iHitSide: 0 front, 1 left, 2 back, 3 right
     switch (m_iHitSide)
     {
-    case 1:
+    case PED_LOCAL_DIR_LEFT:
         pFirstSubTask = new CTaskSimpleHitFromLeft();
         break;
-    case 3:
+    case PED_LOCAL_DIR_RIGHT:
         pFirstSubTask = new CTaskSimpleHitFromRight();
         break;
-    case 0:
+    case PED_LOCAL_DIR_FRONT:
         pFirstSubTask = new CTaskSimpleHitFromFront();
         break;
-    case 2:
+    case PED_LOCAL_DIR_BACK:
         pFirstSubTask = new CTaskSimpleHitFromBack();
         break;
     }
@@ -1495,16 +1500,16 @@ CTask *CTaskComplexHitByGunResponse::CreateFirstSubTask(CPed *pPed)
     // m_iHitSide: 0 front, 1 left, 2 back, 3 right
     switch (m_iHitSide)
     {
-    case 1:
+    case PED_LOCAL_DIR_LEFT:
         pFirstSubTask = new CTaskSimpleHitByGunFromLeft();
         break;
-    case 3:
+    case PED_LOCAL_DIR_RIGHT:
         pFirstSubTask = new CTaskSimpleHitByGunFromRight();
         break;
-    case 0:
+    case PED_LOCAL_DIR_FRONT:
         pFirstSubTask = new CTaskSimpleHitByGunFromFront();
         break;
-    case 2:
+    case PED_LOCAL_DIR_BACK:
         pFirstSubTask = new CTaskSimpleHitByGunFromRear();
         break;
     }
@@ -1598,7 +1603,8 @@ CTask *CTaskComplexSunbathe::CreateNextSubTask(CPed *pPed)
     case CTaskTypes::TASK_SIMPLE_START_SUNBATHING:
         if (m_pBeachAnimBlock->m_loaded)
         {
-            m_BathingTimer.Set(CTimer::GetTimeInMilliseconds(), CGeneral::GetRandomNumberInRange(20000, 100000));
+            m_BathingTimer.Set(CTimer::GetTimeInMilliseconds(),
+                               CGeneral::GetRandomNumberInRange(SUNBATHE_MIN_TIME, SUNBATHE_MAX_TIME));
             pNextSubTask = CreateSubTask(CTaskTypes::TASK_SIMPLE_SUNBATHE, pPed);
             m_bBathing = true;
         }
@@ -1637,7 +1643,8 @@ CTask *CTaskComplexSunbathe::CreateFirstSubTask(CPed *pPed)
     int32 rand = CGeneral::GetRandomNumber();
 
     if (pPed->GetPedType() == PEDTYPE_CIVFEMALE)
-        m_SunbatherType = (eSunbatherType)(SUNBATHER_FEMALE_1 + CGeneral::GetRandomNumberInRange(0, 3));
+        m_SunbatherType =
+            (eSunbatherType)(SUNBATHER_FEMALE_1 + CGeneral::GetRandomNumberInRange(0, SUNBATHE_NUM_FEMALE_TYPES));
     else if (CPopulation::IsSunbather(pPed->GetModelIndex()))
         m_SunbatherType = (eSunbatherType)CGeneral::GetRandomTrueFalse();
     else
@@ -1672,7 +1679,8 @@ CTask *CTaskComplexSunbathe::CreateFirstSubTask(CPed *pPed)
         return CreateSubTask(CTaskTypes::TASK_SIMPLE_PAUSE, pPed);
     }
 
-    m_BathingTimer.Set(CTimer::GetTimeInMilliseconds(), CGeneral::GetRandomNumberInRange(20000, 100000));
+    m_BathingTimer.Set(CTimer::GetTimeInMilliseconds(),
+                       CGeneral::GetRandomNumberInRange(SUNBATHE_MIN_TIME, SUNBATHE_MAX_TIME));
     m_bBathing = true;
 
     return CreateSubTask(CTaskTypes::TASK_SIMPLE_SUNBATHE, pPed);
@@ -1733,9 +1741,10 @@ CTask *CTaskComplexSunbathe::CreateSubTask(const int iSubTaskType, CPed *pPed)
     {
     case CTaskTypes::TASK_SIMPLE_PAUSE:
         if ((!m_pSunbatheAnimBlock->m_loaded && ShouldLoadSunbatheAnims()) || !m_pBeachAnimBlock->m_loaded)
-            pSubTask = new CTaskSimplePause(10000);
+            pSubTask = new CTaskSimplePause(SUNBATHE_ANIMS_WAIT_PAUSE);
         else
-            pSubTask = new CTaskSimplePause(CGeneral::GetRandomNumberInRange(1000, 5000));
+            pSubTask = new CTaskSimplePause(
+                CGeneral::GetRandomNumberInRange(SUNBATHE_PAUSE_MIN_TIME, SUNBATHE_PAUSE_MAX_TIME));
         break;
     case CTaskTypes::TASK_SIMPLE_START_SUNBATHING:
         animId = (AnimationId)(ANIM_SUNBATHE_DOWN_MALE_1 + m_SunbatherType);
@@ -1748,18 +1757,22 @@ CTask *CTaskComplexSunbathe::CreateSubTask(const int iSubTaskType, CPed *pPed)
         int32 sunbatheTime;
         if (m_pSunbatheAnimBlock->m_loaded &&
             (m_SunbatherType == SUNBATHER_MALE_1 || m_SunbatherType == SUNBATHER_FEMALE_1))
-            sunbatheTime = CGeneral::GetRandomNumberInRange(3000, MIN(12000, m_BathingTimer.GetTimeLeft() + 1000));
+            sunbatheTime = CGeneral::GetRandomNumberInRange(
+                SUNBATHE_LIE_MIN_TIME,
+                MIN(SUNBATHE_LIE_MAX_TIME, m_BathingTimer.GetTimeLeft() + SUNBATHE_TIME_LEFT_MARGIN));
         else
-            sunbatheTime = m_BathingTimer.GetTimeLeft() + 1000;
+            sunbatheTime = m_BathingTimer.GetTimeLeft() + SUNBATHE_TIME_LEFT_MARGIN;
         pSubTask = new CTaskSimpleRunTimedAnim(ANIM_BEACH_PED, animId, 4.0f, -4.0f, sunbatheTime,
                                                CTaskTypes::TASK_SIMPLE_SUNBATHE, "sunbathe", true);
         break;
     }
     case CTaskTypes::TASK_SIMPLE_IDLE_SUNBATHING:
         if (m_SunbatherType == SUNBATHER_MALE_1)
-            animId = (AnimationId)(ANIM_SUNBATHE_IDLEA_MALE_1 + CGeneral::GetRandomNumberInRange(0, 3));
+            animId = (AnimationId)(ANIM_SUNBATHE_IDLEA_MALE_1 +
+                                   CGeneral::GetRandomNumberInRange(0, SUNBATHE_NUM_IDLE_ANIMS));
         else if (m_SunbatherType == SUNBATHER_FEMALE_1)
-            animId = (AnimationId)(ANIM_SUNBATHE_IDLEA_FEMALE_1 + CGeneral::GetRandomNumberInRange(0, 3));
+            animId = (AnimationId)(ANIM_SUNBATHE_IDLEA_FEMALE_1 +
+                                   CGeneral::GetRandomNumberInRange(0, SUNBATHE_NUM_IDLE_ANIMS));
         pSubTask = new CTaskSimpleRunAnim(ANIM_SUNBATHE_PED, animId, 4.0f, CTaskTypes::TASK_SIMPLE_IDLE_SUNBATHING,
                                           "idle sunbathing", true);
         break;
@@ -1779,7 +1792,7 @@ CTask *CTaskComplexSunbathe::CreateSubTask(const int iSubTaskType, CPed *pPed)
 bool CTaskComplexSunbathe::CanSunbathe()
 {
     // one expression: the original returns it in eax with a single `xor eax, eax`, as IsExtraSunny's copy does
-    return CClock::GetGameClockHours() >= 10 && CClock::GetGameClockHours() < 18 &&
+    return CClock::GetGameClockHours() >= SUNBATHE_START_HOUR && CClock::GetGameClockHours() < SUNBATHE_END_HOUR &&
            (IsSunny(CWeather::NewWeatherType) || IsExtraSunny(CWeather::NewWeatherType));
 }
 
@@ -1787,7 +1800,7 @@ bool CTaskComplexSunbathe::ShouldLoadSunbatheAnims()
 {
     CVehicle *pVehicle = CWorld::Players[CWorld::PlayerInFocus].pPed->m_pMyVehicle;
     if (CWorld::Players[CWorld::PlayerInFocus].pPed->m_nPedFlags.bInVehicle && pVehicle &&
-        pVehicle->m_vecMoveSpeed.MagnitudeSqr() > 0.2f * 0.2f)
+        pVehicle->m_vecMoveSpeed.MagnitudeSqr() > SUNBATHE_MAX_PLAYER_CAR_SPEED * SUNBATHE_MAX_PLAYER_CAR_SPEED)
         return false;
     return true;
 }
@@ -1834,7 +1847,7 @@ bool CTaskComplexUseEffect::MakeAbortable(CPed *pPed, const int iPriority, const
                 CVector vDiff = pPed->GetPosition() - vAttractPos;
                 vDiff.z = 0.0f;
                 float f2 = vDiff.MagnitudeSqr();
-                if (f2 < 1.5f * 1.5f)
+                if (f2 < USE_EFFECT_COLLISION_RANGE * USE_EFFECT_COLLISION_RANGE)
                 {
                     CEventPedCollisionWithPed *pEventCollision = (CEventPedCollisionWithPed *)pEvent;
                     CPed *pCollisionPed = pEventCollision->GetOtherPed();
@@ -1843,7 +1856,7 @@ bool CTaskComplexUseEffect::MakeAbortable(CPed *pPed, const int iPriority, const
                         vDiff.FromSubtract(pCollisionPed->GetPosition(), vAttractPos);
                         vDiff.z = 0.0f;
                         f2 = vDiff.MagnitudeSqr();
-                        if (f2 < 1.5f * 1.5f)
+                        if (f2 < USE_EFFECT_COLLISION_RANGE * USE_EFFECT_COLLISION_RANGE)
                         {
                             if (pCollisionPed->GetMoveState() == PEDMOVE_STILL)
                                 m_bAbort = true;
@@ -1927,7 +1940,7 @@ CTask *CTaskComplexWaitAtAttractor::CreateNextSubTask(CPed *pPed)
 
 CTask *CTaskComplexWaitAtAttractor::CreateFirstSubTask(CPed *pPed)
 {
-    return new CTaskSimpleStandStill(10000, false, false, 8.0f);
+    return new CTaskSimpleStandStill(WAIT_AT_ATTRACTOR_TIME, false, false, 8.0f);
 }
 
 CTask *CTaskComplexWaitAtAttractor::ControlSubTask(CPed *pPed)
@@ -1952,15 +1965,15 @@ CTask *CTaskComplexUseAttractor::CreateNextSubTask(CPed *pPed)
     case QT_ATM:
     {
         // a withdrawal: 20 to 1000, in twenties
-        const int iRandom = CGeneral::GetRandomNumberInRange(1, 51);
-        const int iMoney = iRandom * 20;
+        const int iRandom = CGeneral::GetRandomNumberInRange(1, ATM_WITHDRAWAL_MAX_UNITS);
+        const int iMoney = iRandom * ATM_WITHDRAWAL_UNIT;
         pPed->m_MoneyCarried += iMoney;
         break;
     }
     case QT_PIZZA:
         // pays for the pizza
-        if (pPed->m_MoneyCarried > 10)
-            pPed->m_MoneyCarried -= 10;
+        if (pPed->m_MoneyCarried > PIZZA_PRICE)
+            pPed->m_MoneyCarried -= PIZZA_PRICE;
         else
             pPed->m_MoneyCarried = 0;
         break;
@@ -1985,10 +1998,10 @@ CTask *CTaskComplexUseAttractor::CreateFirstSubTask(CPed *pPed)
     case QT_STEP:
     {
         int32 timeToSit;
-        if (CGeneral::GetRandomNumberInRange(0, 100) > 40)
-            timeToSit = 9999999;
+        if (CGeneral::GetRandomNumberInRange(0, 100) > ATTRACTOR_SIT_FOREVER_PERCENT)
+            timeToSit = ATTRACTOR_SIT_FOREVER_TIME;
         else
-            timeToSit = CGeneral::GetRandomNumberInRange(15000, 60000);
+            timeToSit = CGeneral::GetRandomNumberInRange(ATTRACTOR_SIT_MIN_TIME, ATTRACTOR_SIT_MAX_TIME);
         pFirstSubTask = new CTaskComplexSitDownThenIdleThenStandUp(timeToSit, m_pAttractor->GetType() == QT_STEP,
                                                                    pPed->m_nPedFlags.bUseAttractorInstantly);
         break;
@@ -1997,7 +2010,7 @@ CTask *CTaskComplexUseAttractor::CreateFirstSubTask(CPed *pPed)
         pFirstSubTask = new CTaskComplexWaitForBus();
         break;
     case QT_PIZZA:
-        timeToDo = CGeneral::GetRandomNumberInRange(6000, 12000);
+        timeToDo = CGeneral::GetRandomNumberInRange(ATTRACTOR_PIZZA_MIN_TIME, ATTRACTOR_PIZZA_MAX_TIME);
         pFirstSubTask = new CTaskSimpleStandStill(timeToDo, false, false, 8.0f);
         break;
     case QT_SHELTER:
@@ -2020,7 +2033,7 @@ CTask *CTaskComplexUseAttractor::CreateFirstSubTask(CPed *pPed)
         }
         break;
     case QT_LOOK_AT:
-        timeToDo = CGeneral::GetRandomNumberInRange(3000, 6000);
+        timeToDo = CGeneral::GetRandomNumberInRange(ATTRACTOR_LOOK_AT_MIN_TIME, ATTRACTOR_LOOK_AT_MAX_TIME);
         pFirstSubTask = new CTaskSimpleStandStill(timeToDo, false, false, 8.0f);
         break;
     case QT_SCRIPTED:
@@ -2064,7 +2077,7 @@ CTask *CTaskComplexWaitForDryWeather::CreateNextSubTask(CPed *pPed)
 
 CTask *CTaskComplexWaitForDryWeather::CreateFirstSubTask(CPed *pPed)
 {
-    return new CTaskSimpleStandStill(1000, false, false, 8.0f);
+    return new CTaskSimpleStandStill(DRY_WEATHER_CHECK_TIME, false, false, 8.0f);
 }
 
 CTask *CTaskComplexWaitForDryWeather::ControlSubTask(CPed *pPed)
@@ -2281,7 +2294,7 @@ CTask *CTaskComplexSequence::ControlSubTask(CPed *pPed)
 bool CTaskComplexSequence::AddTask(CTask *pTask)
 {
     int i;
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < MAX_SEQUENCE_SIZE; i++)
     {
         if (!m_tasks[i])
         {
@@ -2882,7 +2895,7 @@ CTask *CTaskComplexOnFire::ControlSubTask(CPed *pPed)
         else
         {
             if (CLocalisation::PedsOnFire())
-                pPed->Say(CONTEXT_GLOBAL_PAIN_ON_FIRE, 0, 0.1f, false, false, false);
+                pPed->Say(CONTEXT_GLOBAL_PAIN_ON_FIRE, 0, ON_FIRE_SCREAM_PROBABILITY, false, false, false);
             CPedDamageResponse damageResponse;
             ComputeFireDamage(pPed, damageResponse);
             if (damageResponse.m_bKilled && m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
@@ -2970,7 +2983,7 @@ bool CTaskSimplePlayerOnFire::ProcessPed(CPed *pPed)
             if (!m_bAddedDamageEvent)
             {
                 if (CLocalisation::PedsOnFire())
-                    pPed->Say(CONTEXT_GLOBAL_PAIN_ON_FIRE, 0, 0.1f, false, false, false);
+                    pPed->Say(CONTEXT_GLOBAL_PAIN_ON_FIRE, 0, ON_FIRE_SCREAM_PROBABILITY, false, false, false);
                 CEventDamage event(NULL, CTimer::GetTimeInMilliseconds(), WEAPONTYPE_FLAMETHROWER, PED_SPHERE_CHEST, 0,
                                    false, pPed->m_nPedFlags.bInVehicle);
                 event.m_pedDamageResponse = damageResponse;
@@ -2984,7 +2997,7 @@ bool CTaskSimplePlayerOnFire::ProcessPed(CPed *pPed)
         else
         {
             if (CLocalisation::PedsOnFire())
-                pPed->Say(CONTEXT_GLOBAL_PAIN_ON_FIRE, 0, 0.1f, false, false, false);
+                pPed->Say(CONTEXT_GLOBAL_PAIN_ON_FIRE, 0, ON_FIRE_SCREAM_PROBABILITY, false, false, false);
         }
     }
     return false;
@@ -3005,7 +3018,7 @@ bool CTaskSimpleTriggerEvent::ProcessPed(CPed *pPed)
 
 CTaskSimpleIKManager::CTaskSimpleIKManager()
 {
-    for (int32 i = 0; i < 4; i++)
+    for (int32 i = 0; i < IK_MANAGER_NUM_SLOTS; i++)
         m_pIKChainTasks[i] = NULL;
     m_aborting = false;
 }
@@ -3013,7 +3026,7 @@ CTaskSimpleIKManager::CTaskSimpleIKManager()
 CTaskSimpleIKManager::~CTaskSimpleIKManager()
 {
     int32 i;
-    for (i = 0; i < 4; i++)
+    for (i = 0; i < IK_MANAGER_NUM_SLOTS; i++)
     {
         if (m_pIKChainTasks[i])
             delete m_pIKChainTasks[i];
@@ -3024,7 +3037,7 @@ CTask *CTaskSimpleIKManager::Clone() const
 {
     CTaskSimpleIKManager *pTask = new CTaskSimpleIKManager();
 
-    for (int32 i = 0; i < 4; i++)
+    for (int32 i = 0; i < IK_MANAGER_NUM_SLOTS; i++)
     {
         if (m_pIKChainTasks[i])
             pTask->AddIKChainTask((CTaskSimpleIKChain *)m_pIKChainTasks[i]->Clone(), i);
@@ -3038,7 +3051,7 @@ bool CTaskSimpleIKManager::MakeAbortable(CPed *pPed, const int iPriority, const 
     if (iPriority == ABORT_PRIORITY_IMMEDIATE)
     {
         int32 i;
-        for (i = 0; i < 4; i++)
+        for (i = 0; i < IK_MANAGER_NUM_SLOTS; i++)
         {
             if (m_pIKChainTasks[i])
             {
@@ -3059,7 +3072,7 @@ bool CTaskSimpleIKManager::ProcessPed(CPed *pPed)
 
     bool8 endTask = true;
 
-    for (int32 i = 0; i < 4; i++)
+    for (int32 i = 0; i < IK_MANAGER_NUM_SLOTS; i++)
     {
         if (m_pIKChainTasks[i])
         {
@@ -3082,7 +3095,7 @@ int32 CTaskSimpleIKManager::AddIKChainTask(CTaskSimpleIKChain *pIKChainTask, int
 {
     if (slotID < 0)
     {
-        for (int32 i = 0; i < 4; i++)
+        for (int32 i = 0; i < IK_MANAGER_NUM_SLOTS; i++)
         {
             if (m_pIKChainTasks[i] == NULL)
             {
@@ -3755,12 +3768,13 @@ CTask *CTaskComplexUseMobilePhone::ControlSubTask(CPed *pPed)
             RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_PHONE_OUT);
         if (pStartAnim)
         {
-            if (pStartAnim->GetCurrentTime() >= 0.85f)
+            if (pStartAnim->GetCurrentTime() >= PHONE_IN_MODEL_ANIM_TIME)
                 pPed->AddWeaponModel(330);
         }
         else if (pEndAnim)
         {
-            if (pEndAnim->GetCurrentTime() >= 1.566 && pEndAnim->GetCurrentTime() - pEndAnim->GetTimeStep() < 1.566)
+            if (pEndAnim->GetCurrentTime() >= PHONE_OUT_MODEL_ANIM_TIME &&
+                pEndAnim->GetCurrentTime() - pEndAnim->GetTimeStep() < PHONE_OUT_MODEL_ANIM_TIME)
                 RemovePhoneModel(pPed);
         }
         else if (m_timer.IsOutOfTime())

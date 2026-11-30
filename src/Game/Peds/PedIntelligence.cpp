@@ -387,8 +387,8 @@ void CEntityScanner::ScanForEntitiesInRange(const int iScanType, const CPed &ped
 
     const int iLeft = MAX((int32)CMaths::Floor((vCentre.x - fRadius) / 50.0f + 60.0f), 0);
     const int iBottom = MAX((int32)CMaths::Floor((vCentre.y - fRadius) / 50.0f + 60.0f), 0);
-    const int iRight = MIN((int32)CMaths::Floor((vCentre.x + fRadius) / 50.0f + 60.0f), 119);
-    const int iTop = MIN((int32)CMaths::Floor((vCentre.y + fRadius) / 50.0f + 60.0f), 119);
+    const int iRight = MIN((int32)CMaths::Floor((vCentre.x + fRadius) / 50.0f + 60.0f), NUM_SECTORS_X - 1);
+    const int iTop = MIN((int32)CMaths::Floor((vCentre.y + fRadius) / 50.0f + 60.0f), NUM_SECTORS_Y - 1);
 
     CWorld::AdvanceCurrentScanCode();
     ((CPed &)ped).SetScanCode(CWorld::GetCurrentScanCode());
@@ -548,14 +548,13 @@ CAttractorScanner::~CAttractorScanner()
 void CAttractorScanner::Clear()
 {
     int i;
-    for (i = 0; i < 10; i++)
+    for (i = 0; i < MAX_NUM_QUEUE_TYPES; i++)
     {
         m_entities[i] = NULL;
         m_effects[i] = NULL;
-        // 4 and 7 are QT_SHELTER and QT_SCRIPTED (Android's ePedQueueType). Android has a ?: here, but PC stores the
-        // search distance and then overwrites it
+        // Android has a ?: here, but PC stores the search distance and then overwrites it
         m_minDistanceSquared[i] = CPedAttractorManager::ms_fSearchDistance * CPedAttractorManager::ms_fSearchDistance;
-        if (i != 4 && i != 7)
+        if (i != QT_SHELTER && i != QT_SCRIPTED)
             m_minDistanceSquared[i] = 5.0f * 5.0f;
     }
 }
@@ -591,10 +590,10 @@ void CAttractorScanner::ScanForAttractorsInRange(const CPed &ped)
             (int32)CMaths::Floor((ped.GetPosition().y - CPedAttractorManager::ms_fSearchDistance) / 50.0f + 60.0f), 0);
         const int32 nRight =
             MIN((int32)CMaths::Floor((ped.GetPosition().x + CPedAttractorManager::ms_fSearchDistance) / 50.0f + 60.0f),
-                119);
+                NUM_SECTORS_X - 1);
         const int32 nTop =
             MIN((int32)CMaths::Floor((ped.GetPosition().y + CPedAttractorManager::ms_fSearchDistance) / 50.0f + 60.0f),
-                119);
+                NUM_SECTORS_Y - 1);
 
         for (int32 y = nBottom; y <= nTop; y++)
         {
@@ -625,8 +624,7 @@ void CAttractorScanner::ScanForAttractorsInRange(const CPed &ped)
         GetNearestAttractorInRange(pNearestEffect, pNearestEntity);
         if (pNearestEffect && (pNearestEffect != m_pPreviousEffect || m_pPreviousEntity != pNearestEntity))
         {
-            // 7 is QT_SCRIPTED (Android's ePedQueueType, not declared here yet)
-            if (pNearestEffect->attr.q.m_type == 7)
+            if (pNearestEffect->attr.q.m_type == QT_SCRIPTED)
             {
                 if (GetNearestPedNotUsingAttractor(*pNearestEffect) == &ped)
                 {
@@ -745,7 +743,7 @@ void CAttractorScanner::GetNearestAttractorInRange(C2dEffect *&pEffect, CEntity 
     {
         float fMaxDistSqr = FLT_MAX;
         int i;
-        for (i = 0; i < 10; i++)
+        for (i = 0; i < MAX_NUM_QUEUE_TYPES; i++)
         {
             if (m_minDistanceSquared[i] < fMaxDistSqr && m_effects[i])
             {
@@ -3686,7 +3684,7 @@ CInterestingEvents::CInterestingEvents()
     m_fEventRadius = 30.0f;
     m_iCurrentFrameCounter = CTimer::m_FrameCounter - 1;
 
-    for (int e = 0; e < 8; e++)
+    for (int e = 0; e < NUM_INTERESTING_EVENTS; e++)
     {
         m_Events[e].m_eType = ENone;
         m_Events[e].m_iStartTime = 0;
@@ -3764,7 +3762,7 @@ CInterestingEvents::CInterestingEvents()
 
 CInterestingEvents::~CInterestingEvents()
 {
-    for (int e = 0; e < 8; e++)
+    for (int e = 0; e < NUM_INTERESTING_EVENTS; e++)
     {
         TInterestingEvent &pEvent = m_Events[e];
         if (pEvent.m_pEntity)
@@ -3856,8 +3854,8 @@ void CInterestingEvents::ScanForNearbyEntities()
 
     const int iLeft = MAX((int32)CMaths::Floor(((m_ScanOrigin.x - m_fEventRadius) / 50.0f + 60.0f)), 0);
     const int iBottom = MAX((int32)CMaths::Floor((m_ScanOrigin.y - m_fEventRadius) / 50.0f + 60.0f), 0);
-    const int iRight = MIN((int32)CMaths::Floor((m_ScanOrigin.x + m_fEventRadius) / 50.0f + 60.0f), 119);
-    const int iTop = MIN((int32)CMaths::Floor((m_ScanOrigin.y + m_fEventRadius) / 50.0f + 60.0f), 119);
+    const int iRight = MIN((int32)CMaths::Floor((m_ScanOrigin.x + m_fEventRadius) / 50.0f + 60.0f), NUM_SECTORS_X - 1);
+    const int iTop = MIN((int32)CMaths::Floor((m_ScanOrigin.y + m_fEventRadius) / 50.0f + 60.0f), NUM_SECTORS_Y - 1);
 
     CWorld::AdvanceCurrentScanCode();
     pPlayerPed->SetScanCode(CWorld::GetCurrentScanCode());
@@ -3985,7 +3983,7 @@ void CInterestingEvents::Add(CInterestingEvents::EType eType, CEntity *pEntity)
     int iPriority = m_EventPriorities[eType];
     bool bCanAddNewEventOfType = iTimeMs > m_NextTimeToAcceptEvents[eType];
 
-    for (int e = 0; e < 8; e++)
+    for (int e = 0; e < NUM_INTERESTING_EVENTS; e++)
     {
         TInterestingEvent &pEvent = m_Events[e];
 
@@ -4037,7 +4035,7 @@ const TInterestingEvent *CInterestingEvents::GetInterestingEvent()
 
     int iBestEventPriority = 0;
     int iBestEventIndex = -1;
-    for (int e = 0; e < 8; e++)
+    for (int e = 0; e < NUM_INTERESTING_EVENTS; e++)
     {
         TInterestingEvent *pEvent = &m_Events[e];
         if (pEvent->m_pEntity && iTimeMs < pEvent->m_iStartTime + m_EventDurations[pEvent->m_eType])
@@ -4060,7 +4058,7 @@ const TInterestingEvent *CInterestingEvents::GetInterestingEvent()
 
 void CInterestingEvents::InvalidateEvent(const TInterestingEvent *pInvalidEvent)
 {
-    for (int i = 0; i < 8; i++)
+    for (int i = 0; i < NUM_INTERESTING_EVENTS; i++)
     {
         TInterestingEvent *pEvent = &m_Events[i];
         if (pEvent == pInvalidEvent)
@@ -4085,7 +4083,7 @@ void CInterestingEvents::InvalidateNonVisibleEvents()
 {
     CVector vCameraOrigin = TheCamera.Cams[TheCamera.ActiveCam].Source;
 
-    for (int i = 0; i < 8; i++)
+    for (int i = 0; i < NUM_INTERESTING_EVENTS; i++)
     {
         TInterestingEvent *pEvent = &m_Events[i];
         if (pEvent->m_pEntity)

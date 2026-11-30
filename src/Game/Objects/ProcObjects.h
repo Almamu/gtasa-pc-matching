@@ -8,6 +8,14 @@
 class CEntity;
 class CPlantLocTri;
 
+// ProcObjectMan_c's limits: procobj.dat's surface entries, the objects placed at once, and the ones aligned to a
+// sloping surface (each takes a matrix). Real names unknown: Android has the literals
+#define MAX_PROC_SURFACE_INFOS 128  // real name unknown
+#define MAX_PROC_ENTITY_ITEMS 512  // real name unknown
+#define MAX_PROC_ALIGNED_OBJECTS 200  // real name unknown
+// ProcSurfaceInfo_c::Init: a surface's objects are placed within its distance of the camera, at most this
+#define MAX_PROC_OBJECT_DIST 80.0f  // real name unknown
+
 class EntityItem_c : public ListItem_c
 {
 public:
@@ -56,8 +64,8 @@ public:
     int32 m_numAllocatedMatrices;
 private:
     int32 m_numProcSurfaceInfos;
-    ProcSurfaceInfo_c m_procSurfaceInfos[128];
-    EntityItem_c m_entityItems[512];
+    ProcSurfaceInfo_c m_procSurfaceInfos[MAX_PROC_SURFACE_INFOS];
+    EntityItem_c m_entityItems[MAX_PROC_ENTITY_ITEMS];
     List_c m_entityPool;
 public:
     ProcObjectMan_c();

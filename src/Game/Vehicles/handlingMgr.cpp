@@ -107,7 +107,7 @@ void cHandlingDataMgr::ConvertDataToWorldUnits(tHandlingData *pHand)
     else
         pHand->Transmission.m_fEngineAcceleration /= 0.25f;
 
-    pHand->fCollisionDamageMultiplier = pHand->fCollisionDamageMultiplier * pHand->fMass / 2000.0f;
+    pHand->fCollisionDamageMultiplier = pHand->fCollisionDamageMultiplier * pHand->fMass / HANDLING_COLLISION_DAMAGE_MASS;
 }
 
 void cHandlingDataMgr::ConvertDataToGameUnits(tHandlingData *pHand)
@@ -120,7 +120,7 @@ void cHandlingDataMgr::ConvertDataToGameUnits(tHandlingData *pHand)
 
     pHand->fBuoyancyConstant = pHand->fMass * 0.008f * 100.0f / pHand->nPercentSubmerged;
 
-    pHand->fCollisionDamageMultiplier = pHand->fCollisionDamageMultiplier * 2000.0f / pHand->fMass;
+    pHand->fCollisionDamageMultiplier = pHand->fCollisionDamageMultiplier * HANDLING_COLLISION_DAMAGE_MASS / pHand->fMass;
 
     uint16 nCount = 0;  // unused: libGTASA's DWARF (397, const 0)
 

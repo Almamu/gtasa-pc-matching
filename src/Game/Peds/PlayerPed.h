@@ -17,6 +17,10 @@ enum eSprintType
     SPRINT_UNDER_WATER,
 };
 
+// how long the player holds the group control (back or forward, on foot) to disband the group. Real name unknown:
+// Android has the literal
+#define PLAYER_GROUP_DISBAND_HOLD_TIME 1200  // real name unknown
+
 class CPlayerPed : public CPed
 {
 public:

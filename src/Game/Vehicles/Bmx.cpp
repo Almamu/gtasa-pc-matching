@@ -837,7 +837,7 @@ void CBmx::PreRender()
         int32 nUseWheelLine, nExtendToLine = -1;  // nExtendToLine unused
         CVector vecWheelColPoint;
 
-        for (int32 i = 0; i < 2; i++)
+        for (int32 i = 0; i < NUM_BIKE_WHEELS; i++)
         {
             if (i == 0)
             {

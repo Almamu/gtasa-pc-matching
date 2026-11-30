@@ -656,7 +656,7 @@ const CPedGroupDefaultTaskAllocator *CPedGroupDefaultTaskAllocators::Get(const i
     case CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_CHAT:
         p = &ms_chatAllocator;
         break;
-    case 5:
+    case CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_RANDOM:
         p = &ms_randomAllocator;
         break;
     case CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_SIT_IN_LEADER_CAR:
@@ -833,7 +833,7 @@ void CPedGroupIntelligence::SetDefaultTask(CPed *pPed, const CTask &Task)
 void CPedGroupIntelligence::SetTask(CPed *pPed, const CTask &Task, CPedTaskPair *p, const int iSlot, const bool bForce)
 {
     int i;
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
     {
         if (p[i].m_pPed == pPed)
         {
@@ -3320,18 +3320,18 @@ bool CPedGroupPlacer::PlaceChatGroup(const ePedType eGroupType, const int iGroup
             const int iOccupation = CPopulation::ChooseGangOccupation(eGroupType - PEDTYPE_GANG1);
             if (CModelInfo::GetModelInfo(iOccupation)->GetRwObject())
             {
-                CEntity *pHitObjects[9];
+                CEntity *pHitObjects[PEDGROUP_PLACER_MAX_HIT_ENTITIES];
                 int l;
-                for (l = 0; l < 9; l++)
+                for (l = 0; l < PEDGROUP_PLACER_MAX_HIT_ENTITIES; l++)
                 {
                     pHitObjects[l] = NULL;
                 }
-                CPedPlacement::IsPositionClearForPed(vPedPos, CModelInfo::GetColModel(iOccupation).GetBoundRadius(), 9,
-                                                     pHitObjects, true, true, true);
+                CPedPlacement::IsPositionClearForPed(vPedPos, CModelInfo::GetColModel(iOccupation).GetBoundRadius(),
+                                                     PEDGROUP_PLACER_MAX_HIT_ENTITIES, pHitObjects, true, true, true);
 
                 int k;
                 bool bHitObject = false;
-                for (k = 0; k < 9; k++)
+                for (k = 0; k < PEDGROUP_PLACER_MAX_HIT_ENTITIES; k++)
                 {
                     CEntity *pHitEntity = pHitObjects[k];
                     if (pHitEntity)
@@ -3482,18 +3482,18 @@ bool CPedGroupPlacer::PlaceRandomGroup(const ePedType eGroupType, const int iGro
             const int iOccupation = CPopulation::ChooseGangOccupation(eGroupType - PEDTYPE_GANG1);
             if (CModelInfo::GetModelInfo(iOccupation)->GetRwObject())
             {
-                CEntity *pHitObjects[9];
+                CEntity *pHitObjects[PEDGROUP_PLACER_MAX_HIT_ENTITIES];
                 int l;
-                for (l = 0; l < 9; l++)
+                for (l = 0; l < PEDGROUP_PLACER_MAX_HIT_ENTITIES; l++)
                 {
                     pHitObjects[l] = NULL;
                 }
-                CPedPlacement::IsPositionClearForPed(vPedPos, CModelInfo::GetColModel(iOccupation).GetBoundRadius(), 9,
-                                                     pHitObjects, true, true, true);
+                CPedPlacement::IsPositionClearForPed(vPedPos, CModelInfo::GetColModel(iOccupation).GetBoundRadius(),
+                                                     PEDGROUP_PLACER_MAX_HIT_ENTITIES, pHitObjects, true, true, true);
 
                 int k;
                 bool bHitObject = false;
-                for (k = 0; k < 9; k++)
+                for (k = 0; k < PEDGROUP_PLACER_MAX_HIT_ENTITIES; k++)
                 {
                     CEntity *pHitEntity = pHitObjects[k];
                     if (pHitEntity)

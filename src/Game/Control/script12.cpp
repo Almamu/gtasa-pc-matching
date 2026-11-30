@@ -110,7 +110,7 @@ void CTheScripts::InitialiseSpecialAnimGroupsAttachedToCharModels()
 {
     UInt16 loop;
 
-    for (loop = 0; loop < 8; loop++)
+    for (loop = 0; loop < NUM_ATTACHED_ANIM_GROUPS; loop++)
         InitialiseSpecialAnimGroup(loop);
 }
 
@@ -122,7 +122,7 @@ void CTheScripts::AddToListOfSpecialAnimGroupsAttachedToCharModels(Int32 modelId
     // free_index is set after loop, where Android initialises it at its declaration: cl keeps these two stores in
     // source order (Android's order, or `free_index = -1;` before the for, stores it first), and the original stores
     // loop's stack slot first
-    for (loop = 0, free_index = -1; loop < 8; loop++)
+    for (loop = 0, free_index = -1; loop < NUM_ATTACHED_ANIM_GROUPS; loop++)
     {
         if (ScriptAttachedAnimGroups[loop].CharModelIndex == modelId)
         {
@@ -302,7 +302,7 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[3];
         NewY = *(float *)&ScriptParams[4];
         NewZ = *(float *)&ScriptParams[5];
-        ReadTextLabelFromScript(ScriptBrainName, 8);
+        ReadTextLabelFromScript(ScriptBrainName, SCRIPT_TEXT_LABEL_LENGTH);
         {
             CVector vPos;
             if (iPedID == -1)
@@ -501,7 +501,7 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
         }
         return 0;
     case COMMAND_SET_ZONE_FOR_GANG_WARS_TRAINING:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         {
             int32 index = CTheZones::FindZoneByLabelAndReturnIndex(TextLabel, ZONE_INFORMATION);
             CGangWars::ZoneInfoForTraining = CTheZones::NavigationZoneArray[index].ZoneInfoIndex;
@@ -637,7 +637,7 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
         StoreParameters(1);
         return 0;
     case COMMAND_CREATE_MENU:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         {
             char pTitle[10];
             pTitle[0] = 0;
@@ -715,13 +715,13 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
 
             char pText[10];
             pText[0] = 0;
-            ReadTextLabelFromScript(TextLabel, 8);
+            ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
             if (strcasecmp(TextLabel, "DUMMY") != 0)
                 strcpy(pText, TextLabel);
 
             char pText2[10];
             pText2[0] = 0;
-            ReadTextLabelFromScript(TextLabel1, 8);
+            ReadTextLabelFromScript(TextLabel1, SCRIPT_TEXT_LABEL_LENGTH);
             if (strcasecmp(TextLabel1, "DUMMY") != 0)
                 strcpy(pText2, TextLabel1);
 
@@ -731,7 +731,7 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
                 aTextLabels[i][0] = 0;
             for (uint32 i = 0; i < num_optional_labels; i++)
             {
-                ReadTextLabelFromScript(TextLabel2, 8);
+                ReadTextLabelFromScript(TextLabel2, SCRIPT_TEXT_LABEL_LENGTH);
                 if (strcasecmp(TextLabel2, "DUMMY") != 0)
                     strcpy(aTextLabels[i], TextLabel2);
             }
@@ -864,7 +864,7 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
         CollectParameters(1);
         {
             int32 modelId = ScriptParams[0];
-            ReadTextLabelFromScript(TextLabel1, 8);
+            ReadTextLabelFromScript(TextLabel1, SCRIPT_TEXT_LABEL_LENGTH);
             if (modelId < 0)
                 modelId = CTheScripts::UsedObjectArray[-modelId].Index;
             CTheScripts::ScriptAttachAnimGroupToCharModel(modelId, TextLabel1);
@@ -919,7 +919,7 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
         MenuIndex = ScriptParams[0];
         ColumnIndex = ScriptParams[1];
         RowIndex = ScriptParams[2];
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         char pLabel[10];
         strcpy(pLabel, TextLabel);
 
@@ -936,8 +936,8 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
         }
         return 0;
     case COMMAND_APPEND_TO_NEXT_CUTSCENE:
-        ReadTextLabelFromScript(ModelName, 8);
-        ReadTextLabelFromScript(AnimName, 8);
+        ReadTextLabelFromScript(ModelName, SCRIPT_TEXT_LABEL_LENGTH);
+        ReadTextLabelFromScript(AnimName, SCRIPT_TEXT_LABEL_LENGTH);
         CCutsceneMgr::AppendToNextCutscene(ModelName, AnimName);
         return 0;
     case COMMAND_GET_NAME_OF_INFO_ZONE:
@@ -1004,7 +1004,7 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
         return 0;
     case COMMAND_IS_VAR_TEXT_LABEL16_EQUAL_TO_TEXT_LABEL:
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
-        ReadTextLabelFromScript(LongTextLabel, 16);
+        ReadTextLabelFromScript(LongTextLabel, SCRIPT_TEXT_LABEL16_LENGTH);
         LatestCmpFlagResult = FALSE;
         if (strncmp((char *)pGlobalVar, LongTextLabel, 16) == 0)
             LatestCmpFlagResult = TRUE;
@@ -1012,7 +1012,7 @@ Int8 CRunningScript::ProcessCommands2200To2299(Int32 CurrCommand)
         return 0;
     case COMMAND_IS_LVAR_TEXT_LABEL16_EQUAL_TO_TEXT_LABEL:
         pLocalVar = GetPointerToScriptVariable(SCOPE_LOCAL);
-        ReadTextLabelFromScript(LongTextLabel, 16);
+        ReadTextLabelFromScript(LongTextLabel, SCRIPT_TEXT_LABEL16_LENGTH);
         LatestCmpFlagResult = FALSE;
         if (strncmp((char *)pLocalVar, LongTextLabel, 16) == 0)
             LatestCmpFlagResult = TRUE;
@@ -1159,7 +1159,7 @@ Int8 CRunningScript::ProcessCommands2300To2399(Int32 CurrCommand)
     case COMMAND_TRIGGER_PED_BOUNCE:
         return 0;
     case COMMAND_SET_SPECIFIC_ZONE_TO_TRIGGER_GANG_WAR:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         {
             int32 index = CTheZones::FindZoneByLabelAndReturnIndex(TextLabel, ZONE_INFORMATION);
             CGangWars::SetSpecificZoneToTriggerGangWar(index);
@@ -1221,7 +1221,7 @@ Int8 CRunningScript::ProcessCommands2300To2399(Int32 CurrCommand)
             pObject->m_nObjectFlags.bWinchCanPickMeUp = FALSE;
         return 0;
     case COMMAND_SWITCH_AUDIO_ZONE:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         CollectParameters(1);
         CAudioZones::SwitchAudioZone(TextLabel, ScriptParams[0]);
         return 0;
@@ -1249,7 +1249,7 @@ Int8 CRunningScript::ProcessCommands2300To2399(Int32 CurrCommand)
         NewZ = *(float *)&ScriptParams[2];
         fRadius = *(float *)&ScriptParams[3];
         ModelIndex = ScriptParams[4];
-        ReadTextLabelFromScript(ScriptBrainName, 8);
+        ReadTextLabelFromScript(ScriptBrainName, SCRIPT_TEXT_LABEL_LENGTH);
         TempVec = CVector(NewX, NewY, NewZ);
         if (ModelIndex == 0)
             ModelIndex = -1;
@@ -1511,7 +1511,7 @@ Int8 CRunningScript::ProcessCommands2300To2399(Int32 CurrCommand)
             float fPosXBottom = *(float *)&ScriptParams[2];
             float fPosYBottom = *(float *)&ScriptParams[3];
 
-            ReadTextLabelFromScript(TextLabel, 8);
+            ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
 
             char pTitle[10];
             pTitle[0] = 0;
@@ -1560,7 +1560,7 @@ Int8 CRunningScript::ProcessCommands2300To2399(Int32 CurrCommand)
         pVehicle->AttachEntityToEntity(pObject, CentreVec, TempVec);
         return 0;
     case COMMAND_SET_GARAGE_RESPRAY_FREE:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         CollectParameters(1);
         {
             int32 GarageIndex = CGarages::FindGarageIndex(TextLabel);
@@ -1767,7 +1767,7 @@ Int8 CRunningScript::ProcessCommands2300To2399(Int32 CurrCommand)
                 break;
             }
 
-            if (NewZ <= -100.0f)
+            if (NewZ <= SCRIPT_FIND_GROUND_Z)
                 NewZ = CWorld::FindGroundZForCoord(NewX, NewY) + 0.5f;
 
             int32 PickupIndex =
@@ -1967,7 +1967,7 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
     case COMMAND_CREATE_MENU_GRID:
     {
         char pTitle[10];
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pTitle[0] = 0;
         if (strcasecmp(TextLabel, "DUMMY"))
         {
@@ -2291,7 +2291,7 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
     case COMMAND_SET_CHAR_USES_COLLISION_CLOSEST_OBJECT_OF_TYPE:
     {
         Int16 NumOfEntities;
-        CEntity *pEntityArray[16];
+        CEntity *pEntityArray[SCRIPT_MAX_ENTITIES_FOUND];
         CEntity *pClosestObj;
         float ClosestDist;
         CVector ObjPos, DiffVector;
@@ -2306,7 +2306,7 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
 
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
         {
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         }
@@ -2321,8 +2321,8 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
             ModelIndex = CTheScripts::UsedObjectArray[ArrayIndex].Index;
         }
 
-        CWorld::FindObjectsOfTypeInRange(ModelIndex, CVector(NewX, NewY, NewZ), Radius, TRUE, &NumOfEntities, 16,
-                                         pEntityArray, TRUE, FALSE, FALSE, TRUE, TRUE);
+        CWorld::FindObjectsOfTypeInRange(ModelIndex, CVector(NewX, NewY, NewZ), Radius, TRUE, &NumOfEntities,
+                                         SCRIPT_MAX_ENTITIES_FOUND, pEntityArray, TRUE, FALSE, FALSE, TRUE, TRUE);
 
         for (loop = 0; loop < NumOfEntities; loop++)
         {
@@ -2417,7 +2417,7 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
     }
         return 0;
     case COMMAND_SET_NAMED_ENTRY_EXIT_FLAG:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         CollectParameters(2);
         CEntryExitManager::SetEntryExitFlag(TextLabel, ScriptParams[0], ScriptParams[1]);
         return 0;
@@ -2568,9 +2568,9 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
     case COMMAND_SET_UP_CONVERSATION_NODE_WITH_SPEECH:
     {
         char ThisNode[8], YesNode[8], NoNode[8];
-        ReadTextLabelFromScript(ThisNode, 8);
-        ReadTextLabelFromScript(YesNode, 8);
-        ReadTextLabelFromScript(NoNode, 8);
+        ReadTextLabelFromScript(ThisNode, SCRIPT_TEXT_LABEL_LENGTH);
+        ReadTextLabelFromScript(YesNode, SCRIPT_TEXT_LABEL_LENGTH);
+        ReadTextLabelFromScript(NoNode, SCRIPT_TEXT_LABEL_LENGTH);
         CollectParameters(3);
         CConversations::SetUpConversationNode(ThisNode, YesNode, NoNode, ScriptParams[0], ScriptParams[1],
                                               ScriptParams[2]);
@@ -2612,7 +2612,7 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
     }
         return 0;
     case COMMAND_SET_UP_CONVERSATION_END_NODE_WITH_SPEECH:
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         CollectParameters(1);
         CConversations::SetUpConversationNode(TextLabel, NULL, NULL, ScriptParams[0], 0, 0);
         return 0;
@@ -2703,7 +2703,7 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
         return 0;
     case COMMAND_SET_ZONE_NO_COPS:
     {
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         CollectParameters(1);
         Int16 ZoneIndex = CTheZones::FindZoneByLabelAndReturnIndex(TextLabel, ZONE_INFORMATION);
         if (ZoneIndex < 0)

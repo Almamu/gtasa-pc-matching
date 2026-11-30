@@ -83,7 +83,7 @@ CWeapon::CWeapon(eWeaponType WeaponType, int32 nAmmoTotal)
     m_eState = WEAPONSTATE_READY;
     // stored, then clamped in place, as in Initialise
     m_nAmmoTotal = nAmmoTotal;
-    m_nAmmoTotal = MIN(99999, m_nAmmoTotal);
+    m_nAmmoTotal = MIN(WEAPON_MAX_AMMO, m_nAmmoTotal);
     m_nAmmoInClip = 0;
     Reload(NULL);
     m_nTimer = 0;
@@ -128,7 +128,7 @@ void CWeapon::Initialise(eWeaponType WeaponType, int32 nAmmoTotal, CPed *pOwnerP
     m_eState = WEAPONSTATE_READY;
     // stored, then clamped in place: the original stores m_nAmmoTotal twice, and cl adds no store the source lacks
     m_nAmmoTotal = nAmmoTotal;
-    m_nAmmoTotal = MIN(99999, m_nAmmoTotal);
+    m_nAmmoTotal = MIN(WEAPON_MAX_AMMO, m_nAmmoTotal);
     m_nAmmoInClip = 0;
     Reload(pOwnerPed);
     m_nTimer = 0;
@@ -264,7 +264,7 @@ bool CWeapon::Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, 
             else
                 vecDiff = *pTargetPosn - pEntity->GetPosition();
 
-            if (vecDiff.Magnitude() > 8.0f || ((CPed *)pEntity)->IsPlayer())
+            if (vecDiff.Magnitude() > WEAPON_ROCKET_MIN_TARGET_DIST || ((CPed *)pEntity)->IsPlayer())
                 bWeaponFired = FireProjectile(pEntity, pBarrelPosn, pTargetEnt, pTargetPosn, 0.0f);
             else
                 bWeaponFired = false;
@@ -381,7 +381,7 @@ bool CWeapon::Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, 
         {
             if (m_nAmmoInClip > 0)
                 m_nAmmoInClip--;
-            if (m_nAmmoTotal > 0 && (m_nAmmoTotal < 25000 || bPlayerFired))
+            if (m_nAmmoTotal > 0 && (m_nAmmoTotal < WEAPON_UNLIMITED_AMMO || bPlayerFired))
                 if (!bPlayerFired || CStats::GetPercentageProgress() < 100.0f || m_eWeaponType == WEAPONTYPE_DETONATOR)
                     m_nAmmoTotal--;
         }
@@ -406,7 +406,7 @@ bool CWeapon::Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, 
         if (bUseTimer)
         {
             if (m_eWeaponType == WEAPONTYPE_CAMERA)
-                m_nTimer = CTimer::GetTimeInMilliseconds() + 1100;
+                m_nTimer = CTimer::GetTimeInMilliseconds() + WEAPON_CAMERA_FIRE_TIME;
             else
                 m_nTimer = CTimer::GetTimeInMilliseconds() + pWeaponInfo->GetWeaponFiringRate();
         }
@@ -439,7 +439,7 @@ bool CWeapon::FireFromCar(CVehicle *pVehicle, bool LeftIsTrue_FalseIsRight, bool
     {
         if (m_nAmmoInClip > 0)
             m_nAmmoInClip--;
-        if (m_nAmmoTotal < 25000 && m_nAmmoTotal > 0 &&
+        if (m_nAmmoTotal < WEAPON_UNLIMITED_AMMO && m_nAmmoTotal > 0 &&
             (pVehicle->GetStatus() != STATUS_PLAYER || CStats::GetPercentageProgress() < 100.0f))
             m_nAmmoTotal--;
     }
@@ -454,7 +454,7 @@ bool CWeapon::FireFromCar(CVehicle *pVehicle, bool LeftIsTrue_FalseIsRight, bool
                    CWeaponInfo::GetWeaponInfo(m_eWeaponType, WEAPONSKILL_STD)->GetWeaponReloadTime();
         return true;
     }
-    m_nTimer = CTimer::GetTimeInMilliseconds() + 1000;
+    m_nTimer = CTimer::GetTimeInMilliseconds() + WEAPON_CAR_FIRE_TIME;
     return true;
 }
 
@@ -849,8 +849,8 @@ bool CWeapon::FireInstantHit(CEntity *pEntity, CVector *pStartPosn, CVector *pBa
             CMatrix hitPointMatrix;
             SetUpPelletCol(nNumPellets, pEntity, pHitEntity, vecShotOrigin, colPoint, hitPointMatrix);
 
-            float aPelletLineRatios[15];
-            for (p = 0; p < 15; p++)
+            float aPelletLineRatios[MAX_NUM_PELLETS];
+            for (p = 0; p < MAX_NUM_PELLETS; p++)
                 aPelletLineRatios[p] = 1.0f;
 
             CColModel *pHitCol;
@@ -1176,7 +1176,7 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
                     (pHitEntity->GetPosition() - *pShotOrigin).Magnitude() < 1.0f &&
                     !pHitPed->m_nPedFlags.bNoCriticalHits && m_eWeaponType != WEAPONTYPE_SHOTGUN &&
                     m_eWeaponType != WEAPONTYPE_SPAS12_SHOTGUN)
-                    DamageDone = 150;
+                    DamageDone = WEAPON_POINT_BLANK_DAMAGE;
 
                 damageEventAccepted = GenerateDamageEvent(pHitPed, pEntity, m_eWeaponType, DamageDone,
                                                           (ePedPieceTypes)pColPoint->GetPieceTypeB(), dir);
@@ -1304,14 +1304,14 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
                 if (pObj->m_nCollisionDamageEffect >= D_EFFECT_BREAKABLE)
                 {
                     if (pObj->m_pObjectInfo->m_gunBreakMode == 1)
-                        pObj->ObjectDamage(151.0f, &pColPoint->GetPosition(), &pColPoint->GetNormal(), pEntity,
-                                           m_eWeaponType);
+                        pObj->ObjectDamage(WEAPON_SMASH_DAMAGE, &pColPoint->GetPosition(), &pColPoint->GetNormal(),
+                                           pEntity, m_eWeaponType);
                     else if (pObj->m_pObjectInfo->m_gunBreakMode == 2)
-                        pObj->ObjectDamage(151.0f * pObj->m_pObjectInfo->m_smashMult, &pColPoint->GetPosition(),
-                                           &pColPoint->GetNormal(), pEntity, m_eWeaponType);
+                        pObj->ObjectDamage(WEAPON_SMASH_DAMAGE * pObj->m_pObjectInfo->m_smashMult,
+                                           &pColPoint->GetPosition(), &pColPoint->GetNormal(), pEntity, m_eWeaponType);
                     else
-                        pObj->ObjectDamage(50.0f, &pColPoint->GetPosition(), &pColPoint->GetNormal(), pEntity,
-                                           m_eWeaponType);
+                        pObj->ObjectDamage(WEAPON_OBJECT_HIT_DAMAGE, &pColPoint->GetPosition(), &pColPoint->GetNormal(),
+                                           pEntity, m_eWeaponType);
                 }
                 else if (!pObj->m_nPhysicalFlags.bInfiniteMass &&
                          pObj->m_pObjectInfo->m_fCollisionDamageMultiplier < 99.9f)
@@ -1331,12 +1331,12 @@ void CWeapon::DoBulletImpact(CEntity *pEntity, CEntity *pHitEntity, CVector *pSh
                         pObj->ApplyForce(fShootForce * pColPoint->GetNormal(),
                                          pColPoint->GetPosition() - pObj->GetPosition(), true);
                     }
-                    pObj->ObjectDamage(50.0f, &pColPoint->GetPosition(), &pColPoint->GetNormal(), pEntity,
-                                       m_eWeaponType);
+                    pObj->ObjectDamage(WEAPON_OBJECT_HIT_DAMAGE, &pColPoint->GetPosition(), &pColPoint->GetNormal(),
+                                       pEntity, m_eWeaponType);
                 }
                 else
-                    pObj->ObjectDamage(50.0f, &pColPoint->GetPosition(), &pColPoint->GetNormal(), pEntity,
-                                       m_eWeaponType);
+                    pObj->ObjectDamage(WEAPON_OBJECT_HIT_DAMAGE, &pColPoint->GetPosition(), &pColPoint->GetNormal(),
+                                       pEntity, m_eWeaponType);
                 break;
             }
             default:
@@ -1425,12 +1425,13 @@ bool CWeapon::FireProjectile(CEntity *pEntity, CVector *pPosn, CEntity *pTargetE
                 if (m_eWeaponType == WEAPONTYPE_ROCKETLAUNCHER_HS && CWeaponEffects::IsLockedOn(0) &&
                     pPlayerPedData->m_FireHSMissilePressedTime)
                 {
-                    CEntity *pTargetEntity =
-                        PickTargetForHeatSeekingMissile(pEntity->GetPosition(), pEntity->GetMatrix().GetForward(), 1.2f,
-                                                        pEntity, false, pPlayerPedData->m_LastHSMissileTarget);
+                    CEntity *pTargetEntity = PickTargetForHeatSeekingMissile(
+                        pEntity->GetPosition(), pEntity->GetMatrix().GetForward(), HEATSEEK_TARGET_TOLERANCE, pEntity,
+                        false, pPlayerPedData->m_LastHSMissileTarget);
 
                     uint32 delta_ms = CTimer::GetTimeInMilliseconds() - pPlayerPedData->m_FireHSMissilePressedTime;
-                    if (pTargetEntity && pTargetEntity == pPlayerPedData->m_LastHSMissileTarget && delta_ms > 1500)
+                    if (pTargetEntity && pTargetEntity == pPlayerPedData->m_LastHSMissileTarget &&
+                        delta_ms > HEATSEEK_LOCK_ON_TIME)
                     {
                         gCrossHair[0].m_red = 255;
                         gCrossHair[0].m_green = 0;
@@ -1714,9 +1715,9 @@ bool CWeapon::FireSniper(CPed *pEntity, CEntity *pTargetEnt, CVector *pTargetPos
     // and nothing reads it, so a test of it was there until its arms were merged, after the registers were given out;
     // that it's this statement is a guess (the player's bullet speed and everyone else's)
     if (bFiredByPlayer)
-        vecShotVelocity *= 16.0f;
+        vecShotVelocity *= SNIPER_BULLET_SPEED;
     else
-        vecShotVelocity *= 16.0f;
+        vecShotVelocity *= SNIPER_BULLET_SPEED;
 
     CBulletInfo::AddBullet(pEntity, m_eWeaponType, vecShotOrigin, vecShotVelocity);
 
@@ -1790,7 +1791,7 @@ bool CWeapon::TakePhotograph(CEntity *pEntity, CVector *cameraPos)
             CVector vecDist = pPed->GetPosition() - TheCamera.GetPosition();
             Distance = CMaths::Sqrt(vecDist.x * vecDist.x + vecDist.y * vecDist.y + vecDist.z * vecDist.z);
 
-            if (Distance < 125.0f)
+            if (Distance < PHOTOGRAPH_RANGE)
             {
                 // the head
                 pPed->GetBonePosition(PedCoors, BONETAG_HEAD, false);
@@ -1839,7 +1840,7 @@ bool CWeapon::TakePhotograph(CEntity *pEntity, CVector *cameraPos)
             CVector vecObjectCoors = ObjectCoors;
             Distance = (vecObjectCoors - TheCamera.GetPosition()).Magnitude();
 
-            if (Distance < 125.0f)
+            if (Distance < PHOTOGRAPH_RANGE)
             {
                 if (CSprite::CalcScreenCoors(ObjectCoors, &ScreenCoors, &ScaleX, &ScaleY, false, true))
                 {
@@ -1952,7 +1953,7 @@ void CWeapon::SetUpPelletCol(int nNumPellets, CEntity *pEntity, CEntity *pHitEnt
 {
     if (ms_PelletTestCol.GetCollisionData() == NULL)
     {
-        ms_PelletTestCol.AllocateData(0, 0, 15, 0, 0, false);
+        ms_PelletTestCol.AllocateData(0, 0, MAX_NUM_PELLETS, 0, 0, false);
 
         // the original stores the radius, the offset and the level in this order (Android sets the level first)
         ms_PelletTestCol.SetBoundRadius(1.0f);
@@ -2152,7 +2153,7 @@ void CWeapon::FireInstantHitFromCar2(CVector vecShotOrigin, CVector vecShotTarge
 
 void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pShotTarget)
 {
-    CEntity *ppResults[16];
+    CEntity *ppResults[MAX_AUTO_AIM_TARGETS];
     int16 nNum, i, BestOne;
     float BestDist, Dist;
     float ShotDist, TargetDist, TargetZ;
@@ -2165,7 +2166,8 @@ void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pSho
     // product before the tx one and gives the matrix pointers other stack slots; through the local without the
     // brackets it's 20 bytes off (Vector.h's Magnitude goes through the bracketed DotProduct)
     float fRange = ((*pShotTarget - *pShotOrigin).Magnitude());
-    CWorld::FindObjectsInRange(*pShotOrigin, fRange, true, &nNum, 15, ppResults, false, true, true, false, false);
+    CWorld::FindObjectsInRange(*pShotOrigin, fRange, true, &nNum, MAX_AUTO_AIM_TARGETS - 1, ppResults, false, true,
+                               true, false, false);
 
     // the DWARF declares BestDist with Dist (2955), and its constant's range starts after FindObjectsInRange, on the
     // row-less line 2966: assigned here, not initialised where it's declared
@@ -2227,7 +2229,7 @@ void CWeapon::DoDoomAiming(CEntity *pEntity, CVector *pShotOrigin, CVector *pSho
 // isn't Android's ShotLength. Matches with Vector.h's bracketed sum inside Magnitude (10 bytes off without it)
 void CWeapon::DoTankDoomAiming(CEntity *pTankEntity, CEntity *pDriverEntity, CVector *pShotOrigin, CVector *pShotTarget)
 {
-    CEntity *ppResults[16];
+    CEntity *ppResults[MAX_AUTO_AIM_TARGETS];
     int16 nNum, i, BestOne;
     float BestDist, Dist;
     float ShotDist, TargetDist, TargetZ;
@@ -2244,8 +2246,8 @@ void CWeapon::DoTankDoomAiming(CEntity *pTankEntity, CEntity *pDriverEntity, CVe
     // the DWARF has no vecShot, only ShotLength (Magnitude inlined once, at its own line)
     CVector vecShot = *pShotTarget - *pShotOrigin;
 
-    CWorld::FindObjectsInRange(*pShotOrigin, (*pShotTarget - *pShotOrigin).Magnitude(), true, &nNum, 15, ppResults,
-                               false, true, false, false, false);
+    CWorld::FindObjectsInRange(*pShotOrigin, (*pShotTarget - *pShotOrigin).Magnitude(), true, &nNum,
+                               MAX_AUTO_AIM_TARGETS - 1, ppResults, false, true, false, false, false);
 
     // BestDist is set here, not in its declaration as Android has it: libGTASA's location list gives it the constant
     // from +0x8a, the first instruction after this FindObjectsInRange call, which an r15c splice of this assignment
@@ -2300,7 +2302,7 @@ void CWeapon::DoTankDoomAiming(CEntity *pTankEntity, CEntity *pDriverEntity, CVe
 void CWeapon::DoDriveByAutoAiming(CEntity *pEntity, CVehicle *pVehicle, CVector *pShotOrigin, CVector *pShotTarget,
                                   bool bDoVehicles)
 {
-    CEntity *ppResults[32];
+    CEntity *ppResults[2 * MAX_AUTO_AIM_TARGETS];
     int16 nNum, nNumPeds = 0, nNumVehicles = 0, i, BestOne;
     float BestDist, Dist;
     float fAutoAimAngle, fDistanceLimit, ShotLength, LengthToTarget;
@@ -2310,12 +2312,13 @@ void CWeapon::DoDriveByAutoAiming(CEntity *pEntity, CVehicle *pVehicle, CVector 
     if (pEntity == NULL)
         return;
 
-    CWorld::FindObjectsInRange(*pShotOrigin, radius, true, &nNumPeds, 16, ppResults, false, false, true, false, false);
+    CWorld::FindObjectsInRange(*pShotOrigin, radius, true, &nNumPeds, MAX_AUTO_AIM_TARGETS, ppResults, false, false,
+                               true, false, false);
 
     if (bDoVehicles)
     {
-        CWorld::FindObjectsInRange(*pShotOrigin, radius, true, &nNumVehicles, 16, &ppResults[nNumPeds], false, true,
-                                   false, false, false);
+        CWorld::FindObjectsInRange(*pShotOrigin, radius, true, &nNumVehicles, MAX_AUTO_AIM_TARGETS,
+                                   &ppResults[nNumPeds], false, true, false, false, false);
     }
 
     nNum = nNumPeds + nNumVehicles;
@@ -2753,7 +2756,7 @@ void CVehicle::DoDriveByShootings()
                 if (CTimer::GetTimeInMilliseconds() > pWeapon->m_nTimer)
                 {
                     pWeapon->FireFromCar(this, bLookLeft, bLookRight);
-                    pWeapon->m_nTimer = CTimer::GetTimeInMilliseconds() + 70;
+                    pWeapon->m_nTimer = CTimer::GetTimeInMilliseconds() + DRIVEBY_FIRE_TIME;
 
                     pPlayerPed->DoGunFlash(250, false);
                 }
@@ -2794,9 +2797,9 @@ void CVehicle::DoFixedMachineGuns()
     }
     else
     {
-        if (CTimer::GetTimeInMilliseconds() > TimeOfLastShotFired + 1400)
+        if (CTimer::GetTimeInMilliseconds() > TimeOfLastShotFired + FIXED_MACHINE_GUN_RELOAD_TIME)
         {
-            AmmoInClip = 20;
+            AmmoInClip = FIXED_MACHINE_GUN_CLIP;
         }
     }
 }
@@ -2805,7 +2808,7 @@ void CVehicle::FireFixedMachineGuns()
 {
     CVector Temp, StartCoors, EndCoors;
 
-    if (CTimer::GetTimeInMilliseconds() > TimeOfLastShotFired + 150)
+    if (CTimer::GetTimeInMilliseconds() > TimeOfLastShotFired + FIXED_MACHINE_GUN_FIRE_TIME)
     {
         float ForwardX, ForwardY, Length;
 
@@ -2819,29 +2822,29 @@ void CVehicle::FireFixedMachineGuns()
 
         Temp = CVector(2.0f, 2.5f, 1.0f);
         StartCoors = GetMatrix() * Temp;
-        EndCoors = StartCoors + CVector(ForwardX * 60.0f, ForwardY * 60.0f, 0.0f);
+        EndCoors = StartCoors + CVector(ForwardX * FIXED_MACHINE_GUN_RANGE, ForwardY * FIXED_MACHINE_GUN_RANGE, 0.0f);
         EndCoors += CVector(((CGeneral::GetRandomNumber() & 255) - 128) * 0.015f,
                             ((CGeneral::GetRandomNumber() & 255) - 128) * 0.015f,
                             ((CGeneral::GetRandomNumber() & 255) - 128) * 0.02f);
         CWeapon::DoTankDoomAiming(this, pDriver, &StartCoors, &EndCoors);
-        FireOneInstantHitRound(&StartCoors, &EndCoors, 15);
+        FireOneInstantHitRound(&StartCoors, &EndCoors, FIXED_MACHINE_GUN_DAMAGE);
 
         Temp = CVector(-2.0f, 2.5f, 1.0f);
         StartCoors = GetMatrix() * Temp;
-        EndCoors = StartCoors + CVector(ForwardX * 60.0f, ForwardY * 60.0f, 0.0f);
+        EndCoors = StartCoors + CVector(ForwardX * FIXED_MACHINE_GUN_RANGE, ForwardY * FIXED_MACHINE_GUN_RANGE, 0.0f);
         EndCoors += CVector(((CGeneral::GetRandomNumber() & 255) - 128) * 0.015f,
                             ((CGeneral::GetRandomNumber() & 255) - 128) * 0.015f,
                             ((CGeneral::GetRandomNumber() & 255) - 128) * 0.02f);
         CWeapon::DoTankDoomAiming(this, pDriver, &StartCoors, &EndCoors);
-        FireOneInstantHitRound(&StartCoors, &EndCoors, 15);
+        FireOneInstantHitRound(&StartCoors, &EndCoors, FIXED_MACHINE_GUN_DAMAGE);
 
         AudioEngine.ReportWeaponEvent(AUDIO_EVENT_WEAPON_FIRE_PLANE, WEAPONTYPE_M4, this);
 
         AmmoInClip--;
         if (AmmoInClip == 0)
         {
-            AmmoInClip = 20;
-            TimeOfLastShotFired = CTimer::GetTimeInMilliseconds() + 1400;
+            AmmoInClip = FIXED_MACHINE_GUN_CLIP;
+            TimeOfLastShotFired = CTimer::GetTimeInMilliseconds() + FIXED_MACHINE_GUN_RELOAD_TIME;
         }
     }
 }

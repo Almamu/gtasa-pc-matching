@@ -5,6 +5,16 @@
 
 class FxSystem_c;
 
+// FxEmitterPrt_c's packed values: the multipliers and random values in 255ths (FX_PRT_MULT_ONE is 1), the brightness
+// in percent, and m_zRot's none. Real names unknown: Android has the literals
+#define FX_PRT_MULT_ONE 255  // real name unknown
+#define FX_PRT_MULT_SCALE 255.0f  // real name unknown
+#define FX_PRT_BRIGHTNESS_SCALE 100.0f  // real name unknown
+#define FX_PRT_FULL_BRIGHTNESS 100  // real name unknown
+#define FX_PRT_NO_ZROT 255  // real name unknown
+// FxEmitterBP_c's LOD distances (m_lodStart_ui16, m_lodEnd_ui16) are in 64ths. Real name unknown
+#define FX_LOD_SCALE 64.0f  // real name unknown
+
 // 0x3c bytes (FxManager_c::Init's new[])
 class FxEmitterPrt_c : public Particle_c
 {

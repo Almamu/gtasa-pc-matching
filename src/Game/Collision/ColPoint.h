@@ -5,6 +5,10 @@
 #include "../Maths/Vector.h"
 #include "ColData.h"
 
+// the size of the CColPoint arrays that CCollision::ProcessColModels fills: it adds a point only while it has fewer
+// than MAX_COLLISION_POINTS - 1. Real name unknown: Android has the literals
+#define MAX_COLLISION_POINTS 32  // real name unknown
+
 // 0x2c bytes
 // up to the last one used
 enum

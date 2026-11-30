@@ -81,6 +81,9 @@ public:
     CObject *GetClosestObjectInRange() const;
 };
 
+// the entries CInterestingEvents keeps (m_Events). Real name unknown: Android has the literal
+#define NUM_INTERESTING_EVENTS 8  // real name unknown
+
 class CAttractorScanner
 {
     friend class CPedIntelligence;
@@ -448,7 +451,7 @@ public:
         ENumCategories,
     };
 private:
-    TInterestingEvent m_Events[8];  // 0x000
+    TInterestingEvent m_Events[NUM_INTERESTING_EVENTS];  // 0x000
     uint8 m_EventPriorities[ENumCategories];  // 0x060
     uint16 m_EventDurations[ENumCategories];  // 0x07e
     uint32 m_NextTimeToAcceptEvents[ENumCategories];  // 0x0b8
@@ -517,13 +520,13 @@ private:
 
 class CDecisionSimple
 {
-    CTaskTypes::eTaskType m_tasks[6];  // 0x00
-    float m_probs[6];  // 0x18
+    CTaskTypes::eTaskType m_tasks[CDecision::MAX_NUM_CHOICES];  // 0x00
+    float m_probs[CDecision::MAX_NUM_CHOICES];  // 0x18
     int m_iSize;  // 0x30
 public:
     CDecisionSimple()
     {
-        for (int i = 0; i < 6; i++)
+        for (int i = 0; i < CDecision::MAX_NUM_CHOICES; i++)
         {
             m_tasks[i] = CTaskTypes::TASK_NONE;
             m_probs[i] = 0;

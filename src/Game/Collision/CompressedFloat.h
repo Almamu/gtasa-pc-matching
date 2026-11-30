@@ -7,6 +7,13 @@
 typedef int16 CompressedFloat;
 typedef int8 CompressedFloat8;
 
+// the compressed floats' units: a collision vector's (and a triangle plane's offset's) 1/128, a normal's 1/4096 and a
+// CompressedFloat8 translation's 1/8. Real names unknown: Android's CollisionFloat is a float, and it has the other two
+// as literals
+#define COMPRESSED_TRANSLATION_SCALE 128.0f  // real name unknown
+#define COMPRESSED_NORMAL_SCALE 4096.0f  // real name unknown
+#define COMPRESSED_TRANSLATION8_SCALE 8.0f  // real name unknown
+
 struct CompressedVector
 {
     CompressedFloat x;
@@ -39,19 +46,19 @@ typedef CompressedFloat CollisionFloat;
 // units that call them. Real names unknown: named after AnimBlendSequence.h's CompressAnimTranslationFloat pair
 inline CollisionFloat CompressTranslationFloat(const float f)
 {
-    return f * 128.0f;
+    return f * COMPRESSED_TRANSLATION_SCALE;
 }
 
 inline float DecompressTranslationFloat(const CollisionFloat i)
 {
-    return i / 128.0f;
+    return i / COMPRESSED_TRANSLATION_SCALE;
 }
 
 inline void CompressTranslationVector(CollisionVector &cv, const CVector &v)
 {
-    cv.x = v.x * 128.0f;
-    cv.y = v.y * 128.0f;
-    cv.z = v.z * 128.0f;
+    cv.x = v.x * COMPRESSED_TRANSLATION_SCALE;
+    cv.y = v.y * COMPRESSED_TRANSLATION_SCALE;
+    cv.z = v.z * COMPRESSED_TRANSLATION_SCALE;
 }
 
 // sub_411590 is an out-of-line copy of this: CGlass::CarWindscreenShatters inlines it
@@ -59,21 +66,21 @@ inline void CompressTranslationVector(CollisionVector &cv, const CVector &v)
 // CCollision::ProcessVerticalLineTriangle (4147e0) matches
 inline void DecompressTranslationVector(CVector &v, const CollisionVector &cv)
 {
-    v.x = (cv.x / 128.0f);
-    v.y = (cv.y / 128.0f);
-    v.z = (cv.z / 128.0f);
+    v.x = (cv.x / COMPRESSED_TRANSLATION_SCALE);
+    v.y = (cv.y / COMPRESSED_TRANSLATION_SCALE);
+    v.z = (cv.z / COMPRESSED_TRANSLATION_SCALE);
 }
 
 inline CompressedFloat CompressNormalFloat(const float f)
 {
-    return f * 4096.0f;
+    return f * COMPRESSED_NORMAL_SCALE;
 }
 
 // The parentheses (this header's style) give CCollision::SphereCastVersusVsPoly and CGlass::CarWindscreenShatters
 // the original's scheduling through CColTrianglePlane::GetNormal (#2213, #2214)
 inline float DecompressNormalFloat(const CompressedFloat i)
 {
-    return (i / 4096.0f);
+    return (i / COMPRESSED_NORMAL_SCALE);
 }
 
 // The quaternion pair is defined here, after the normal floats it's made of, as libGTASA's DWARF has it
@@ -97,12 +104,12 @@ inline void DecompressQuaternion(QuaternionData &q, const CompressedQuat &cq)
 
 inline CompressedFloat8 CompressTranslationFloat8(const float f)
 {
-    return f * 8.0f;
+    return f * COMPRESSED_TRANSLATION8_SCALE;
 }
 
 // The parentheses bring the CustomCarEnvMapPipeline draft CalculateEnvMapTransScale closer (#1706): re-tested 2026-11-13, it's 33
 // instructions off with them and 41 without, and no matched function needs either form
 inline float DecompressTranslationFloat8(const CompressedFloat8 i)
 {
-    return (i / 8.0f);
+    return (i / COMPRESSED_TRANSLATION8_SCALE);
 }

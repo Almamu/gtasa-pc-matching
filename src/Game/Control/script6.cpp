@@ -255,7 +255,7 @@ Int8 CRunningScript::ProcessCommands1000To1099(Int32 CurrCommand)
     case COMMAND_LOAD_AND_LAUNCH_MISSION_INTERNAL:
     {
         // LoadMissionScript's work, reading from the mission pack's SCR.SCM first when one is running. The mission
-        // goes after the PC's 200000 bytes of main script, where Android's is 270000
+        // goes after the PC's SIZE_MAIN_SCRIPT (200000) bytes of main script, where Android's is 270000
         CRunningScript *pNewOne;
         Int32 SeekPosition;
 
@@ -288,17 +288,18 @@ Int8 CRunningScript::ProcessCommands1000To1099(Int32 CurrCommand)
                 if (id > 0)
                 {
                     CFileMgr::Seek(id, SeekPosition, 0);
-                    SizeRead = CFileMgr::Read(id, (char *)&CTheScripts::ScriptSpace[200000], 69000);
+                    SizeRead =
+                        CFileMgr::Read(id, (char *)&CTheScripts::ScriptSpace[SIZE_MAIN_SCRIPT], SIZE_MISSION_SCRIPT);
                     CFileMgr::CloseFile(id);
 
                     if (SizeRead >= 1)
                     {
                         CTheScripts::WipeLocalVariableMemoryForMissionScript();
-                        pNewOne = CTheScripts::StartNewScript(&CTheScripts::ScriptSpace[200000]);
+                        pNewOne = CTheScripts::StartNewScript(&CTheScripts::ScriptSpace[SIZE_MAIN_SCRIPT]);
 
                         pNewOne->IsThisAMissionScript = TRUE;
                         pNewOne->ThisMustBeTheOnlyMissionRunning = TRUE;
-                        pNewOne->BaseAddressOfThisScript = &CTheScripts::ScriptSpace[200000];
+                        pNewOne->BaseAddressOfThisScript = &CTheScripts::ScriptSpace[SIZE_MAIN_SCRIPT];
 
                         CTheScripts::bAlreadyRunningAMissionScript = TRUE;
 
@@ -314,15 +315,15 @@ Int8 CRunningScript::ProcessCommands1000To1099(Int32 CurrCommand)
         {
             s_native id = CFileMgr::OpenFile("data\\script\\main.scm", "rb");
             CFileMgr::Seek(id, SeekPosition, 0);
-            CFileMgr::Read(id, (char *)&CTheScripts::ScriptSpace[200000], 69000);
+            CFileMgr::Read(id, (char *)&CTheScripts::ScriptSpace[SIZE_MAIN_SCRIPT], SIZE_MISSION_SCRIPT);
             CFileMgr::CloseFile(id);
 
             CTheScripts::WipeLocalVariableMemoryForMissionScript();
-            pNewOne = CTheScripts::StartNewScript(&CTheScripts::ScriptSpace[200000]);
+            pNewOne = CTheScripts::StartNewScript(&CTheScripts::ScriptSpace[SIZE_MAIN_SCRIPT]);
 
             pNewOne->IsThisAMissionScript = TRUE;
             pNewOne->ThisMustBeTheOnlyMissionRunning = TRUE;
-            pNewOne->BaseAddressOfThisScript = &CTheScripts::ScriptSpace[200000];
+            pNewOne->BaseAddressOfThisScript = &CTheScripts::ScriptSpace[SIZE_MAIN_SCRIPT];
 
             CTheScripts::bAlreadyRunningAMissionScript = TRUE;
 
@@ -667,8 +668,8 @@ Int8 CRunningScript::ProcessCommands1100To1199(Int32 CurrCommand)
         UpdateCompareFlag(LatestCmpFlagResult);
         return 0;
     case COMMAND_TERMINATE_ALL_SCRIPTS_WITH_THIS_NAME:
-        ReadTextLabelFromScript(FileName, 8);
-        for (CharLoop = 0; CharLoop < 8; CharLoop++)
+        ReadTextLabelFromScript(FileName, SCRIPT_TEXT_LABEL_LENGTH);
+        for (CharLoop = 0; CharLoop < SCRIPT_TEXT_LABEL_LENGTH; CharLoop++)
         {
             if (FileName[CharLoop] >= 'A' && FileName[CharLoop] <= 'Z')
                 FileName[CharLoop] += 'a' - 'A';
@@ -688,7 +689,7 @@ Int8 CRunningScript::ProcessCommands1100To1199(Int32 CurrCommand)
         return 0;
     case COMMAND_DISPLAY_TEXT_WITH_NUMBER:
         CollectParameters(2);
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);
         CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextAtX =
             *(float *)&ScriptParams[0];
@@ -696,14 +697,14 @@ Int8 CRunningScript::ProcessCommands1100To1199(Int32 CurrCommand)
             *(float *)&ScriptParams[1];
         CollectParameters(1);
         strncpy(CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextLabel, TextLabel,
-                8);
+                SCRIPT_TEXT_LABEL_LENGTH);
         CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].NumberToInsert1 = ScriptParams[0];
         CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].NumberToInsert2 = -1;
         CTheScripts::NumberOfIntroTextLinesThisFrame++;
         return 0;
     case COMMAND_DISPLAY_TEXT_WITH_2_NUMBERS:
         CollectParameters(2);
-        ReadTextLabelFromScript(TextLabel, 8);
+        ReadTextLabelFromScript(TextLabel, SCRIPT_TEXT_LABEL_LENGTH);
         pString = TheText.Get(TextLabel);
         CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextAtX =
             *(float *)&ScriptParams[0];
@@ -711,7 +712,7 @@ Int8 CRunningScript::ProcessCommands1100To1199(Int32 CurrCommand)
             *(float *)&ScriptParams[1];
         CollectParameters(2);
         strncpy(CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].ScriptTextLabel, TextLabel,
-                8);
+                SCRIPT_TEXT_LABEL_LENGTH);
         CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].NumberToInsert1 = ScriptParams[0];
         CTheScripts::IntroTextLines[CTheScripts::NumberOfIntroTextLinesThisFrame].NumberToInsert2 = ScriptParams[1];
         CTheScripts::NumberOfIntroTextLinesThisFrame++;
@@ -804,7 +805,7 @@ Int8 CRunningScript::ProcessCommands1100To1199(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[1];
         NewY = *(float *)&ScriptParams[2];
         NewZ = *(float *)&ScriptParams[3];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         CRemote::GivePlayerRemoteControlledCar(NewX, NewY, NewZ, DEGTORAD(*(float *)&ScriptParams[4]),
                                                ScriptParams[5]);
@@ -1086,7 +1087,7 @@ Int8 CRunningScript::ProcessCommands1100To1199(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
         {
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
             NewZ += 0.5f;
