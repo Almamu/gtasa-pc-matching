@@ -177,6 +177,16 @@ RwBool _rwOpenGLCameraBeginUpdate(void *out, void *cam, RwInt32 in)
     emu_glMatrixMode(GL_PROJECTION);
     emu_glLoadIdentity();
 
+    // PC: a camera texture holds its image as D3D9's render targets do, its first row at the top (GL's framebuffers
+    // start at the bottom). Im2D already draws into one upside down (baim2dgl.cpp), and PC's game reads them with
+    // D3D9's texture coordinates (the real-time shadows: CShadowCamera renders the ped in 3D, then blurs, fades and
+    // projects it in 2D), so the 3D view is turned the same way, and the front faces' winding with it
+    if (frameBuffer->cType == rwRASTERTYPECAMERATEXTURE)
+    {
+        emu_glScalef(1.0f, -1.0f, 1.0f);
+        EMU_QUEUE1(rqSetWindingOrder, unsigned int, WO_CW);
+    }
+
     vw = &camera->viewWindow;
     voffset = &camera->viewOffset;
 
@@ -257,6 +267,12 @@ RwBool _rwOpenGLCameraEndUpdate(void *out, void *cameraIn, RwInt32 in)
     dgGGlobals.curCamera = NULL;
 
     RQRenderTarget::Select(oldTarget, false);
+
+    // PC: the winding back as GL's, after a camera texture's update (see _rwOpenGLCameraBeginUpdate)
+    if (camera->frameBuffer->cType == rwRASTERTYPECAMERATEXTURE)
+    {
+        EMU_QUEUE1(rqSetWindingOrder, unsigned int, WO_CCW);
+    }
 
     return TRUE;
 }

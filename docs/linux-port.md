@@ -233,6 +233,23 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   car's second env map); D3D9's specular from one directional light with no local viewer (the material's specular
   times the light's, `N·H` to the material's power, added after the stages), plus that light's own ambient and
   diffuse. The shader source buffer is twice Android's for the longer shaders.
+- **Camera textures are D3D9's way up** (#4636). A `rwRASTERTYPECAMERATEXTURE` raster is one of RWMBR's render
+  targets (an `RQRenderTarget`, a framebuffer with a texture); GL's framebuffers start at the bottom row where D3D9's
+  start at the top, and PC's game samples every such raster with D3D9's texture coordinates. Im2D already drew into
+  one upside down (Android's `baim2dgl.cpp`), so its 2D passes kept D3D9's rows, but the 3D view didn't:
+  `CShadowCamera`'s ped came out with its feet at the bottom, so the real-time shadow's distance fade
+  (`MakeGradientRaster`, 128 at the top to 64) faded the wrong end and the projection (`CastShadowEntityXYZ`'s
+  `invShdMatrix`) laid the shadow down head first from the ped's feet. `_rwOpenGLCameraBeginUpdate` now turns the 3D
+  view the same way into a camera texture and sets the front faces' winding to clockwise until the update ends
+  (`PC:`, `baintogl.cpp`): the shadow starts at the feet and fades away from them, as PC's code means. The other
+  rasters were checked and needed nothing: the post effects' front-buffer copy (`CPostEffects`, a camera texture
+  filled by `RwRasterRenderFast` from the camera raster) reads the back buffer top row first (the camera raster's
+  lock reads GL's rows from the top) and uploads it as a texture, which is D3D9's order; textures from TXDs and
+  images are uploaded top row first too; the screenshots and the swap's blit keep GL's order to the window; the
+  stencil shadows' darkening rectangle samples nothing. `CMirrors`' buffer (1024x512 or 512x256, a 3D view of the
+  mirrored scene) takes the same turn as the shadow camera, but no mirror was in view in the checked frames. Peds'
+  real-time shadows need the effects quality at high (the player) or very high (every ped), as on PC; at low and
+  medium CJ casts the `shad_ped` blob.
 - **Left to the pipelines' siblings**: the shaders' at most three directional lights (the third behind the mobile
   effect setting) and their lit colour ×1.5 (#4453; the lights' own ×1.5 in `EmuLighting.cpp` is gone, `PC:`); PC's render callback modulates an unlit prelit mesh by a non-white
   material colour (`D3D9pipe.c`'s TFACTOR), which RWMBR's doesn't, and the lit materials, light count and fog (#4602).
