@@ -23,6 +23,17 @@ typedef struct
 } ColDef;
 
 #define NUM_COL_SLOTS 255  // the collision file pool's size; Android's name, not the original's (unconfirmed)
+// CColStore's quad tree: the world's half-width and the tree's depth
+#define COLSTORE_WORLD_HALF_SIZE 3000.0f  // real name unknown
+#define COLSTORE_QUADTREE_DEPTH 3  // real name unknown
+// BoundingBoxesPostProcess grows each slot's box by COLDEF_BOX_GROWTH. A slot of another area than the current one is
+// required only COLDEF_OTHER_AREA_INSET inside that box, and LoadCollision, RequestCollision and HasCollisionLoaded
+// load one only COLDEF_LOAD_INSET inside it (negative: DoesIntersect's margin)
+#define COLDEF_BOX_GROWTH 120.0f  // real name unknown
+#define COLDEF_OTHER_AREA_INSET -80.0f  // real name unknown
+#define COLDEF_LOAD_INSET -110.0f  // real name unknown
+// LoadCollision looks this many time steps ahead of the player's vehicle
+#define COLSTORE_VEHICLE_LOOKAHEAD 20.0f  // real name unknown
 
 class CColStore
 {

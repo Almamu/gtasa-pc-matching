@@ -184,7 +184,8 @@ void CColAccel::cacheIPLSection(CEntity **ppListIn, int32 iListSize)
 
             if (mp_caccIPLItems[m_iNumIPLItems].m_iActions & IPLACTION_LOD_DISTANCE)
             {
-                CModelInfo::GetModelInfo(mp_caccIPLItems[m_iNumIPLItems].m_iModelIndex)->SetLodDistance(400.0f);
+                CModelInfo::GetModelInfo(mp_caccIPLItems[m_iNumIPLItems].m_iModelIndex)
+                    ->SetLodDistance(IPL_LOD_CHILD_DRAW_DISTANCE);
             }
 
             if (mp_caccIPLItems[m_iNumIPLItems].m_iActions & IPLACTION_SHARE_LOD_COL)
@@ -220,7 +221,8 @@ void CColAccel::addIPLEntity(CEntity **ppListIn, int32 iListSize, int32 iEntityI
     add.m_iModelIndex = pEntity->GetModelIndex();
     add.m_iLodModelIndex = pLod->GetModelIndex();
 
-    if (pEntity->GetNumLodChildren() > 0 || CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetLodDistance() > 300.0f)
+    if (pEntity->GetNumLodChildren() > 0 ||
+        CModelInfo::GetModelInfo(pEntity->GetModelIndex())->GetLodDistance() > IPL_LOD_MIN_DRAW_DISTANCE)
         add.m_iActions = IPLACTION_IS_LOD;
 
     add.m_iLodIndex = -1;

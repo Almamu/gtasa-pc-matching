@@ -6,6 +6,16 @@
 #include "../Maths/Vector.h"
 #include "../Pipes/MBR/CustomBuildingDNPipeline.h"
 
+// a collision lighting byte (CColTriangle::m_nLighting, ColData::m_lighting): the day level in the low nibble and the
+// night level in the high one, each 0-15. Real names unknown: Android has the literals
+#define COL_LIGHTING_DAY_MASK 0xf  // real name unknown
+#define COL_LIGHTING_NIGHT_SHIFT 4  // real name unknown
+#define COL_LIGHTING_MAX_LEVEL 15.0f  // real name unknown
+// the lighting of a volume made in code (full day and night), and of an object or vehicle until it reads the ground's
+// (day 8, night 4)
+#define COL_LIGHTING_FULL 0xff  // real name unknown
+#define COL_LIGHTING_DEFAULT 0x48  // real name unknown
+
 // 8 bytes here (CCollisionData::Copy's stride): Android's has int32 indices, and this build's is its CSerializedColTriangle
 class CColTriangle
 {
@@ -29,10 +39,10 @@ public:
 // the day and night nibbles, scaled and blended by the day/night balance
 inline float CColTriangle::CalculateLighting(uint8 light, float Scale)
 {
-    int32 day = light & 0xf;
-    int32 night = light >> 4;
-    float fDay = day * Scale / 15.0f;
-    float fNight = night * Scale / 15.0f;
+    int32 day = light & COL_LIGHTING_DAY_MASK;
+    int32 night = light >> COL_LIGHTING_NIGHT_SHIFT;
+    float fDay = day * Scale / COL_LIGHTING_MAX_LEVEL;
+    float fNight = night * Scale / COL_LIGHTING_MAX_LEVEL;
     float dnBalance = CCustomBuildingDNPipeline::GetDNBalanceParam();
     return fDay * (1.0f - dnBalance) + fNight * dnBalance;
 }
@@ -70,5 +80,5 @@ public:
     float GetNormalZ() const { return DecompressNormalFloat(m_compressedNormal.z); }
     // compressed like the vertices, 1/128 to a unit; the parentheses are SphereCastVersusVsPoly's (#2213). After
     // GetNormalZ, as in libGTASA's DWARF (ColTriangle.h:97, :98) and the original's copies (Collision.obj 411d60, 411d80)
-    float GetNormalOffset() const { return (m_compressedNormalOffset / 128.0f); }
+    float GetNormalOffset() const { return (m_compressedNormalOffset / COMPRESSED_TRANSLATION_SCALE); }
 };

@@ -326,7 +326,7 @@ void CObject::Init()
     m_burnTimer = 0;
     m_fScale = 1.0f;
 
-    m_storedCollisionLighting = 0x48;
+    m_storedCollisionLighting = COL_LIGHTING_DEFAULT;
 
     StreamedScriptBrainToLoad = -1;
 }

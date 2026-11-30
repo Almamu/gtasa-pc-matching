@@ -34,13 +34,16 @@ void *ClumpCollisionDestructor(void *pClump, RwInt32 offset, RwInt32 size)
     return pClump;
 }
 
+// the header's name and ID bytes, which its `size` counts besides the model's
+#define COL_TAG_NAME_SIZE 24  // real name unknown
+
 // the record's header: a four-character tag, the size of what follows and the model's name and ID, as libGTASA's DWARF
 // declares it here (CollisionPlugin.cpp:66-70)
 typedef struct
 {
     char tag[4];
     int32 size;
-    char name[24];
+    char name[COL_TAG_NAME_SIZE];
 } ColTag;
 
 // the record's version, as libGTASA's DWARF declares it here (CollisionPlugin.cpp:78, just ahead of
@@ -69,13 +72,13 @@ static RwStream *ClumpCollisionStreamRead(RwStream *pStream, RwInt32 len, void *
     ColTag *pColTag = (ColTag *)pBuffer;
     switch (PC_Scratch[0])
     {
-    case 0x4C4C4F43:  // "COLL"
+    case COL_FILE_TAG_COLL:
         iCollType = COLLTYPE1;
         break;
-    case 0x324C4F43:  // "COL2"
+    case COL_FILE_TAG_COL2:
         iCollType = COLLTYPE2;
         break;
-    case 0x334C4F43:  // "COL3"
+    case COL_FILE_TAG_COL3:
         iCollType = COLLTYPE3;
         break;
     default:
@@ -92,10 +95,10 @@ static RwStream *ClumpCollisionStreamRead(RwStream *pStream, RwInt32 len, void *
         CFileLoader::LoadCollisionModel((uint8 *)&PC_Scratch[8], *pColModel, NULL);
         break;
     case COLLTYPE2:
-        CFileLoader::LoadCollisionModelVer2(pBuffer, pColTag->size - 24, *pColModel, NULL);
+        CFileLoader::LoadCollisionModelVer2(pBuffer, pColTag->size - COL_TAG_NAME_SIZE, *pColModel, NULL);
         break;
     case COLLTYPE3:
-        CFileLoader::LoadCollisionModelVer3(pBuffer, pColTag->size - 24, *pColModel, NULL);
+        CFileLoader::LoadCollisionModelVer3(pBuffer, pColTag->size - COL_TAG_NAME_SIZE, *pColModel, NULL);
         break;
     default:
         CFileLoader::LoadCollisionModel((uint8 *)PC_Scratch, *pColModel, NULL);

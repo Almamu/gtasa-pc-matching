@@ -34,6 +34,22 @@ class CVehicle;
 
 // the camera's caches (CCollision::CameraConeCastVsWorldCollision's two arrays); name Android's (unconfirmed)
 #define NUM_COL_CACHE_ENTRIES 100
+// a COL_CACHE_TYPE_TRI entry's triId: below COL_CACHE_TRI_FRONT_END a triangle's index, and for one hit from behind
+// COL_CACHE_TRI_BACK minus its index
+#define COL_CACHE_TRI_BACK 0xffff  // real name unknown
+#define COL_CACHE_TRI_FRONT_END 0x7fff  // real name unknown
+// gpMadeInvisibleEntities' size: the peds (and what they hold) the camera hides
+#define MAX_MADE_INVISIBLE_ENTITIES 10  // real name unknown
+// CCollision::ms_colModelCache's links
+#define COL_MODEL_CACHE_SIZE 50  // real name unknown
+
+// CCollision::ProcessColModels' static lists: model A's lines and spheres, and the volumes of each model that the
+// other's bounding sphere touches (the triangle lists stop one short of their size). Real names unknown: Android has
+// the literals
+#define MAX_COLMODEL_TEST_SPHERES 128  // real name unknown
+#define MAX_COLMODEL_TEST_LINES 16  // real name unknown
+#define MAX_COLMODEL_TEST_BOXES 64  // real name unknown
+#define MAX_COLMODEL_TEST_TRIANGLES 600  // real name unknown
 
 // 0x10 bytes
 class CColCacheEntry
