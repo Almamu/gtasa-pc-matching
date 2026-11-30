@@ -29,6 +29,38 @@ public:
     void Remove(int32 nIndex);
 };
 
+// CCarGenerator's coordinates are stored in eighths of a unit, its heading in 256ths of a turn. Real names unknown:
+// Android has the literals
+#define CARGEN_COORD_SCALE 8.0f  // real name unknown
+#define CARGEN_ROT_STEPS 256.0f  // real name unknown
+// GenerateCount for a generator that never runs out, and car_remap1/2 for none (the model's own colours). Real names
+// unknown: Android has the literals
+#define CARGEN_GENERATE_FOREVER 0xffff  // real name unknown
+#define CARGEN_NO_REMAP 0xff  // real name unknown
+// DoInternalProcessing's limits: the parked cars there may be at night (22:00 to 6:59) and by day, and the longest
+// random car (bounding box, in units) a generator with no model of its own makes. Real names unknown: Android has the
+// literals
+#define CARGEN_NIGHT_START_HOUR 21  // real name unknown: after this hour
+#define CARGEN_NIGHT_END_HOUR 7  // real name unknown: before this hour
+#define CARGEN_MAX_PARKED_CARS_AT_NIGHT 10  // real name unknown
+#define CARGEN_MAX_PARKED_CARS_BY_DAY 5  // real name unknown
+#define CARGEN_MAX_RANDOM_CAR_LENGTH 8.0f  // real name unknown
+// a z at or below this is none given: the generator finds the ground. Real name unknown: Android has the literal
+#define CARGEN_NO_Z (-100.0f)  // real name unknown
+// NextGen's delays, in milliseconds: the next try after a blocked or new generator's, and the wait once the player has
+// taken its car. Real names unknown: Android has the literals
+#define CARGEN_RETRY_TIME 4  // real name unknown
+#define CARGEN_PLAYER_TOOK_CAR_TIME 60000  // real name unknown
+// CheckIfWithinRangeOfAnyPlayers: the height difference past which a generator is out of range, the range of a visible
+// boat's and of any other's, and how far inside that range a low-priority one doesn't generate (all scaled by
+// TheCamera.GenerationDistMultiplier but the first). Real names unknown: Android has the literals
+#define CARGEN_MAX_HEIGHT_DIFF 50.0f  // real name unknown
+#define CARGEN_BOAT_RANGE 240.0f  // real name unknown
+#define CARGEN_RANGE 160.0f  // real name unknown
+#define CARGEN_LOW_PRIORITY_MARGIN 20.0f  // real name unknown
+// generators at or above this height are in an interior, not the main map. Real name unknown: Android has the literal
+#define CARGEN_INTERIOR_HEIGHT 950.0f  // real name unknown
+
 class CCarGenerator
 {
     friend class CTheCarGenerators;
@@ -59,15 +91,15 @@ class CCarGenerator
     Bool8 CheckIfWithinRangeOfAnyPlayers();
 
 public:
-    float GetRot() { return rot * ((2.0f * PI) / 256.0f); }
+    float GetRot() { return rot * ((2.0f * PI) / CARGEN_ROT_STEPS); }
     // PC's has no while (Radians < 0) loop: 6f2c30 is only the multiply
-    void SetRot(float Radians) { rot = (UInt8)(Radians * (256.0f / (2.0f * PI))); }
-    float GetX() { return (nX / 8.0f); }
-    float GetY() { return (nY / 8.0f); }
-    float GetZ() { return (nZ / 8.0f); }
-    void SetX(float Crs) { nX = (Int16)(Crs * 8.0f); }
-    void SetY(float Crs) { nY = (Int16)(Crs * 8.0f); }
-    void SetZ(float Crs) { nZ = (Int16)(Crs * 8.0f); }
+    void SetRot(float Radians) { rot = (UInt8)(Radians * (CARGEN_ROT_STEPS / (2.0f * PI))); }
+    float GetX() { return (nX / CARGEN_COORD_SCALE); }
+    float GetY() { return (nY / CARGEN_COORD_SCALE); }
+    float GetZ() { return (nZ / CARGEN_COORD_SCALE); }
+    void SetX(float Crs) { nX = (Int16)(Crs * CARGEN_COORD_SCALE); }
+    void SetY(float Crs) { nY = (Int16)(Crs * CARGEN_COORD_SCALE); }
+    void SetZ(float Crs) { nZ = (Int16)(Crs * CARGEN_COORD_SCALE); }
     void Setup(const float ix, const float iy, const float iz, const float new_rot, const int visible_model,
                const Int16 remap1_for_car, const Int16 remap2_for_car, const Bool8 high_priority,
                const UInt8 alarm_likelihood, const UInt8 locked_likelihood, const UInt16 imin_delay,
@@ -89,11 +121,16 @@ public:
     bool IsUsed(uint8);
 };
 
+// CTheCarGenerators::CarGeneratorArray's size. Real name unknown: Android has the literal
+#define NUM_CAR_GENERATORS 500  // real name unknown
+// CTheCarGenerators::Process runs one in this many generators a frame. Real name unknown: Android has the literal
+#define CARGEN_PROCESS_STEPS 4  // real name unknown
+
 class CTheCarGenerators
 {
     friend class CCarGenerator;
 
-    static CCarGenerator CarGeneratorArray[500];
+    static CCarGenerator CarGeneratorArray[NUM_CAR_GENERATORS];
     static Int32 NumOfCarGenerators;
 
 public:

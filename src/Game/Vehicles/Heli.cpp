@@ -55,9 +55,9 @@
 // initialiser the original's .bss layout requires (maintainer, 2026-11-20 on #3296)
 bool CHeli::bHeliControlsCheat = false;
 UInt32 CHeli::NumberOfSearchLights;
-CHeli *CHeli::pHelis[2];
+CHeli *CHeli::pHelis[NUM_RANDOM_HELIS];
 UInt32 CHeli::TestForNewRandomHelisTimer;
-HeliSearchLight CHeli::HeliSearchLights[4];
+HeliSearchLight CHeli::HeliSearchLights[MAX_HELI_SEARCHLIGHTS];
 // Android's, here (its Heli.cpp:59). cl folds its constructor into a value, and a file's folded objects come after
 // its plain .data: bPoliceHelisAllowed, fRotRamp, then this (8d3394)
 CVector CAutomobile::vecHunterGunPos(0.0f, 4.8f, -1.3f);
@@ -75,9 +75,9 @@ CHeli::CHeli(int nModelIndex, UInt8 CreatedBy) : CAutomobile(nModelIndex, Create
     m_fMainRotorAngle = 0.0f;
     m_fRearRotorAngle = 0.0f;
 
-    m_MinHeightAboveTerrain = 10.0f;
-    m_LowestFlightHeight = 10.0f;
-    m_DesiredHeight = 10.0f;
+    m_MinHeightAboveTerrain = HELI_DEFAULT_FLIGHT_HEIGHT;
+    m_LowestFlightHeight = HELI_DEFAULT_FLIGHT_HEIGHT;
+    m_DesiredHeight = HELI_DEFAULT_FLIGHT_HEIGHT;
     m_FlightDirection = 0.0f;
 
     m_nHeliFlags.bStopFlyingForAWhile = false;
@@ -92,16 +92,16 @@ CHeli::CHeli(int nModelIndex, UInt8 CreatedBy) : CAutomobile(nModelIndex, Create
         Door[FRONT_LEFT_DOOR].Init(PI * 0.3f, 0.0f, DOOR_DIRN_NEG_X, DOOR_AXIS_Y, DOOR_FLAG_LATCHES);
     }
 
-    m_nSwatOnBoard = 4;
+    m_nSwatOnBoard = NUM_HELI_SWAT_ROPES;
 
-    for (Int32 C = 0; C < 4; C++)
+    for (Int32 C = 0; C < NUM_HELI_SWAT_ROPES; C++)
         m_SwatRopeActive[C] = false;
 
     m_LastSearchLightSample = CTimer::GetTimeInMilliseconds();
 
     // libGTASA: the loop's counter is declared on line 109 and the body's first row (111) is m_OldSearchLightX's store
     // at the line's start: a braced body, X first
-    for (int32 C = 0; C < 6; C++)
+    for (int32 C = 0; C < NUM_HELI_SEARCHLIGHT_SAMPLES; C++)
     {
         m_OldSearchLightX[C] = 0.0f;
         m_OldSearchLightY[C] = 0.0f;
@@ -228,9 +228,9 @@ void CHeli::ProcessControl()
             }
 
             TimePassed = CTimer::GetTimeInMilliseconds() - m_LastSearchLightSample;
-            while (TimePassed > 1000)
+            while (TimePassed > HELI_SEARCHLIGHT_SAMPLE_TIME)
             {
-                for (int32 C = 4; C >= 0; C--)
+                for (int32 C = NUM_HELI_SEARCHLIGHT_SAMPLES - 2; C >= 0; C--)
                 {
                     m_OldSearchLightX[C + 1] = m_OldSearchLightX[C];
                     m_OldSearchLightY[C + 1] = m_OldSearchLightY[C];
@@ -238,8 +238,8 @@ void CHeli::ProcessControl()
 
                 m_OldSearchLightX[0] = TargetPos.x + TargetSpeed.x * 50.0f * 2.0f;
                 m_OldSearchLightY[0] = TargetPos.y + TargetSpeed.y * 50.0f * 2.0f;
-                TimePassed -= 1000;
-                m_LastSearchLightSample += 1000;
+                TimePassed -= HELI_SEARCHLIGHT_SAMPLE_TIME;
+                m_LastSearchLightSample += HELI_SEARCHLIGHT_SAMPLE_TIME;
             }
 
             Interp = TimePassed / 1000.0f;
@@ -250,18 +250,18 @@ void CHeli::ProcessControl()
             LightDist = CMaths::Sqrt((m_SearchLightX - GetPosition().x) * (m_SearchLightX - GetPosition().x) +
                                      (m_SearchLightY - GetPosition().y) * (m_SearchLightY - GetPosition().y));
 
-            if (LightDist > 60.0f)
+            if (LightDist > HELI_SEARCHLIGHT_MAX_RANGE)
                 m_LightBrightness = 0.0f;
-            else if (LightDist < 40.0f)
+            else if (LightDist < HELI_SEARCHLIGHT_FULL_RANGE)
                 m_LightBrightness = 1.0f;
             else
-                m_LightBrightness = 1.0f + (LightDist - 40.0f) / -20.0f;
+                m_LightBrightness = 1.0f + (LightDist - HELI_SEARCHLIGHT_FULL_RANGE) / -20.0f;
 
             XDiff = TargetPos.x - m_SearchLightX;
             YDiff = TargetPos.y - m_SearchLightY;
             DistSqr = XDiff * XDiff + YDiff * YDiff;
 
-            if (m_LightBrightness < 0.9f || DistSqr > 7.0f * 7.0f)
+            if (m_LightBrightness < 0.9f || DistSqr > HELI_SEARCHLIGHT_SHOOT_RANGE * HELI_SEARCHLIGHT_SHOOT_RANGE)
             {
                 m_LastTimeSearchLightWasTooFarAwayToShoot = CTimer::GetTimeInMilliseconds();
                 m_LastTimeGunFired = m_LastTimeSearchLightWasTooFarAwayToShoot;
@@ -281,19 +281,19 @@ void CHeli::ProcessControl()
                 case 0:
                 case 1:
                 case 2:
-                    WaitBeforeOpeningFire = 999999;
+                    WaitBeforeOpeningFire = HELI_FIRE_WAIT_NEVER;
                     break;
                 case 3:
-                    WaitBeforeOpeningFire = 10000;
+                    WaitBeforeOpeningFire = HELI_FIRE_WAIT_WANTED_3;
                     break;
                 case 4:
-                    WaitBeforeOpeningFire = 5000;
+                    WaitBeforeOpeningFire = HELI_FIRE_WAIT_WANTED_4;
                     break;
                 case 5:
-                    WaitBeforeOpeningFire = 3500;
+                    WaitBeforeOpeningFire = HELI_FIRE_WAIT_WANTED_5;
                     break;
                 case 6:
-                    WaitBeforeOpeningFire = 2000;
+                    WaitBeforeOpeningFire = HELI_FIRE_WAIT_WANTED_6;
                     break;
                 }
 
@@ -305,7 +305,7 @@ void CHeli::ProcessControl()
                     WaitBeforeOpeningFire /= 2;
 
                 if (pSearchLightTarget != FindPlayerPed())
-                    WaitBeforeOpeningFire = 5000;
+                    WaitBeforeOpeningFire = HELI_FIRE_WAIT_NOT_PLAYER;
 
                 if (!FindPlayerWanted()->PoliceBackOff())
                 {
@@ -342,15 +342,15 @@ void CHeli::ProcessControl()
                             Temp = ShotOrigin;
                             Temp += ToExtendAWeeBit * 3.0f;
 
-                            FireOneInstantHitRound(&Temp, &TargetCoors, 20);
+                            FireOneInstantHitRound(&Temp, &TargetCoors, HELI_GUN_DAMAGE);
 
                             AudioEngine.ReportWeaponEvent(AUDIO_EVENT_WEAPON_FIRE, WEAPONTYPE_M4, this);
 
                             static float TWEAK_HELI_FIRE_PAUSE = 0.15f;
                             if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) < TWEAK_HELI_FIRE_PAUSE)
-                                m_LastTimeGunFired = CTimer::GetTimeInMilliseconds() + 400;
+                                m_LastTimeGunFired = CTimer::GetTimeInMilliseconds() + HELI_GUN_PAUSE_TIME;
                             else
-                                m_LastTimeGunFired = CTimer::GetTimeInMilliseconds() + 150;
+                                m_LastTimeGunFired = CTimer::GetTimeInMilliseconds() + HELI_GUN_FIRE_INTERVAL;
                         }
                     }
                 }
@@ -376,13 +376,13 @@ void CHeli::ProcessControl()
         }
     }
 
-    for (Int32 Rope = 0; Rope < 4; Rope++)
+    for (Int32 Rope = 0; Rope < NUM_HELI_SWAT_ROPES; Rope++)
     {
         if (m_SwatRopeActive[Rope])
         {
             m_SwatRopeActive[Rope]--;
             CRopes::RegisterRope((u_native)this + Rope, ROPETYPE_OTHER, GetMatrix() * FindSwatPositionRelativeToHeli(Rope), false, 0,
-                                 false, NULL, 20000);
+                                 false, NULL, HELI_SWAT_ROPE_LIFE_TIME);
             if (!m_SwatRopeActive[Rope])
             {
                 CVector Temp = Multiply3x3(GetMatrix(), FindSwatPositionRelativeToHeli(Rope) * 0.05f);
@@ -515,15 +515,15 @@ void CHeli::ProcessFlyingCarStuff()
 
     if (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE || GetStatus() == STATUS_PHYSICS)
     {
-        if (m_aWheelAngularVelocity[1] < 0.22f && !m_nPhysicalFlags.bIsInWater)
+        if (m_aWheelAngularVelocity[1] < HELI_ROTOR_MAX_SPEED && !m_nPhysicalFlags.bIsInWater)
         {
             if (GetModelIndex() == MODEL_RCRAIDER || GetModelIndex() == MODEL_RCGOBLIN)
-                m_aWheelAngularVelocity[1] += 0.003f;
+                m_aWheelAngularVelocity[1] += HELI_RC_ROTOR_SPIN_UP;
             else
-                m_aWheelAngularVelocity[1] += 0.001f;
+                m_aWheelAngularVelocity[1] += HELI_ROTOR_SPIN_UP;
         }
 
-        if (m_aWheelAngularVelocity[1] > 0.15f)
+        if (m_aWheelAngularVelocity[1] > HELI_ROTOR_FLYING_SPEED)
         {
             bool bSittingOnWater = false;
             if (m_nPhysicalFlags.bForceFullWaterCheck && (GetModelIndex() == MODEL_SEASPAR || GetModelIndex() == MODEL_LEVIATHN))
@@ -541,7 +541,7 @@ void CHeli::ProcessFlyingCarStuff()
             }
         }
 
-        if (m_aWheelAngularVelocity[1] > 0.15f * 0.1f && m_aCarNodes[HELI_STATIC_ROTOR])
+        if (m_aWheelAngularVelocity[1] > HELI_ROTOR_FLYING_SPEED * 0.1f && m_aCarNodes[HELI_STATIC_ROTOR])
         {
             float fRotorRadius = 0.0f;
             CMatrix matRotor;
@@ -572,14 +572,14 @@ void CHeli::ProcessFlyingCarStuff()
             }
 
             if ((GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PHYSICS) &&
-                m_aWheelAngularVelocity[1] > 0.15f * 0.05f)
-                CWindModifiers::RegisterOne(GetPosition(), CWindModifier::HELI, CMaths::Min(1.0f, m_aWheelAngularVelocity[1] / 0.15f));
+                m_aWheelAngularVelocity[1] > HELI_ROTOR_FLYING_SPEED * 0.05f)
+                CWindModifiers::RegisterOne(GetPosition(), CWindModifier::HELI, CMaths::Min(1.0f, m_aWheelAngularVelocity[1] / HELI_ROTOR_FLYING_SPEED));
             else if (GetStatus() == STATUS_SIMPLE)
                 CWindModifiers::RegisterOne(GetPosition(), CWindModifier::HELI, 1.0f);
         }
 
-        if (GetModelIndex() != MODEL_RCRAIDER && GetModelIndex() != MODEL_RCGOBLIN && m_aWheelAngularVelocity[1] < 0.154f &&
-            m_aWheelAngularVelocity[1] > 0.0044f)
+        if (GetModelIndex() != MODEL_RCRAIDER && GetModelIndex() != MODEL_RCGOBLIN && m_aWheelAngularVelocity[1] < HELI_ROTOR_WOOOP_MAX &&
+            m_aWheelAngularVelocity[1] > HELI_ROTOR_WOOOP_MIN)
             bDoRotorWooop = true;
     }
     else
@@ -588,9 +588,9 @@ void CHeli::ProcessFlyingCarStuff()
         {
             m_nVehicleFlags.bEngineOn = false;
 
-            if (m_aWheelAngularVelocity[1] > CTimer::GetTimeStep() * 0.00055f)
+            if (m_aWheelAngularVelocity[1] > CTimer::GetTimeStep() * HELI_ROTOR_SPIN_DOWN)
             {
-                m_aWheelAngularVelocity[1] -= CTimer::GetTimeStep() * 0.00055f;
+                m_aWheelAngularVelocity[1] -= CTimer::GetTimeStep() * HELI_ROTOR_SPIN_DOWN;
                 m_nNoOfStaticFrames = 0;
             }
             else
@@ -599,7 +599,7 @@ void CHeli::ProcessFlyingCarStuff()
             }
 
             if (GetModelIndex() != MODEL_RCRAIDER && GetModelIndex() != MODEL_RCGOBLIN &&
-                m_aWheelAngularVelocity[1] < 0.154f && m_aWheelAngularVelocity[1] > 0.0044f)
+                m_aWheelAngularVelocity[1] < HELI_ROTOR_WOOOP_MAX && m_aWheelAngularVelocity[1] > HELI_ROTOR_WOOOP_MIN)
                 bDoRotorWooop = true;
         }
     }
@@ -639,7 +639,7 @@ void CHeli::PreRender()
 
     if (m_bSearchLightOn && m_LightBrightness > 0.0f)
     {
-        if (CClock::GetIsTimeInRange(19, 6))
+        if (CClock::GetIsTimeInRange(HELI_SEARCHLIGHT_ON_HOUR, HELI_SEARCHLIGHT_OFF_HOUR))
         {
             CVector offsetVec(0.0f, 3.5f, -0.3f);
             AddHeliSearchLight(GetMatrix() * offsetVec, CVector(m_SearchLightX, m_SearchLightY, m_SearchLightZ), 20.0f,
@@ -653,7 +653,7 @@ void CHeli::PreRender()
     {
         DoBurstAndSoftGroundRatios();
 
-        for (int32 i = 0; i < 4; i++)
+        for (int32 i = 0; i < MAX_WHEELS; i++)
         {
             float ratio = 1.0f - m_fSuspensionLength[i] / m_fLineLength[i];
             ratio = (m_aWheelRatios[i] - ratio) / (1.0f - ratio);
@@ -810,7 +810,7 @@ void CHeli::InitHelis()
     // Android has one loop. The original stores pHelis from a zero of its own ahead of the lights' loop: a loop of its own,
     // unrolled whole before register allocation (no block or range of its own in the log), is what gives that zero; in
     // one loop the stores take the lights' zero (same constants and allocator lines either way)
-    for (C = 0; C < 2; C++)
+    for (C = 0; C < NUM_RANDOM_HELIS; C++)
         pHelis[C] = NULL;
 
     for (C = 0; C < 2; C++)
@@ -838,7 +838,7 @@ void CHeli::UpdateHelis()
 
     ReqNumHelis = FindPlayerWanted()->NumOfHelisRequired();
 
-    for (Int32 C = 0; C < 2; C++)
+    for (Int32 C = 0; C < NUM_RANDOM_HELIS; C++)
     {
         if (pHelis[C])
         {
@@ -861,7 +861,7 @@ void CHeli::UpdateHelis()
         ReqNumHelis = 0;
 
     bool bCreateNewsHeli = bWeHaveAPoliceHeli;
-    for (Int32 C = 0; C < 2; C++)
+    for (Int32 C = 0; C < NUM_RANDOM_HELIS; C++)
     {
         if (pHelis[C] && pHelis[C]->GetModelIndex() == MODEL_VCNMAV)
             bCreateNewsHeli = false;
@@ -873,7 +873,7 @@ void CHeli::UpdateHelis()
     if (((bCreateNewsHeli && CStreaming::HasModelLoaded(MODEL_VCNMAV)) || (!bCreateNewsHeli && CStreaming::HasModelLoaded(MODEL_POLMAV))) &&
         CTimer::GetTimeInMilliseconds() > TestForNewRandomHelisTimer)
     {
-        TestForNewRandomHelisTimer = CTimer::GetTimeInMilliseconds() + 15000;
+        TestForNewRandomHelisTimer = CTimer::GetTimeInMilliseconds() + HELI_NEW_RANDOM_HELI_TIME;
 
         if (NumRandomHelis < ReqNumHelis)
         {
@@ -892,7 +892,7 @@ void CHeli::UpdateHelis()
         }
     }
 
-    for (int32 C = 0; C < 2; C++)
+    for (int32 C = 0; C < NUM_RANDOM_HELIS; C++)
     {
         if (pHelis[C])
         {
@@ -902,7 +902,7 @@ void CHeli::UpdateHelis()
                 pHelis[C] = NULL;
             }
             else if (pHelis[C]->AutoPilot.Mission == CAutoPilot::MISSION_HELI_FLY_AWAY_FROM_PLAYER &&
-                     CMaths::Abs((FindPlayerCoors() - pHelis[C]->GetPosition()).Magnitude()) > 170.0f)
+                     CMaths::Abs((FindPlayerCoors() - pHelis[C]->GetPosition()).Magnitude()) > HELI_REMOVE_DISTANCE)
             {
                 CWorld::Remove(pHelis[C]);
                 delete pHelis[C];
@@ -912,7 +912,7 @@ void CHeli::UpdateHelis()
     }
 
     Allowed = ReqNumHelis;
-    for (int32 C = 0; C < 2; C++)
+    for (int32 C = 0; C < NUM_RANDOM_HELIS; C++)
     {
         if (pHelis[C] && pHelis[C]->AutoPilot.Mission != CAutoPilot::MISSION_HELI_FLY_AWAY_FROM_PLAYER)
         {
@@ -923,7 +923,7 @@ void CHeli::UpdateHelis()
             else
             {
                 pHelis[C]->AutoPilot.Mission = CAutoPilot::MISSION_HELI_FLY_AWAY_FROM_PLAYER;
-                pHelis[C]->m_LowestFlightHeight = pHelis[C]->m_MinHeightAboveTerrain = 100.0f;
+                pHelis[C]->m_LowestFlightHeight = pHelis[C]->m_MinHeightAboveTerrain = HELI_FLY_AWAY_HEIGHT;
             }
         }
     }
@@ -1152,43 +1152,43 @@ CHeli *CHeli::GenerateHeli(CPed *pTargetPed, bool bNewsHeli)
     Int8 PotentialHeliNumber;  // unused
 
     if (bNewsHeli)
-        pNewHeli = new CHeli(488, PERMANENT_VEHICLE);
+        pNewHeli = new CHeli(MODEL_VCNMAV, PERMANENT_VEHICLE);
     else
-        pNewHeli = new CHeli(497, PERMANENT_VEHICLE);
+        pNewHeli = new CHeli(MODEL_POLMAV, PERMANENT_VEHICLE);
 
     Coors = pTargetPed->GetPosition();
 
     Angle = (CGeneral::GetRandomNumber() & 255) * (6.28f / 256.0f);
-    Coors.x += 250.0f * CMaths::Cos(Angle);
-    Coors.y += 250.0f * CMaths::Sin(Angle);
+    Coors.x += HELI_GENERATE_DISTANCE * CMaths::Cos(Angle);
+    Coors.y += HELI_GENERATE_DISTANCE * CMaths::Sin(Angle);
 
     if (Coors.x < -3000.0f || Coors.x > 3000.0f || Coors.y < -3000.0f || Coors.y > 3000.0f)
     {
         Angle += PI;
         Coors = pTargetPed->GetPosition();
-        Coors.x += 250.0f * CMaths::Cos(Angle);
-        Coors.y += 250.0f * CMaths::Sin(Angle);
+        Coors.x += HELI_GENERATE_DISTANCE * CMaths::Cos(Angle);
+        Coors.y += HELI_GENERATE_DISTANCE * CMaths::Sin(Angle);
     }
 
-    Coors.z += 50.0f;
+    Coors.z += HELI_GENERATE_HEIGHT;
 
-    if ((Coors - CVector(-2322.0f, -1653.0f, 0.0f)).Magnitude2D() < 350.0f)
+    if ((Coors - CVector(HELI_CHILIAD_X, HELI_CHILIAD_Y, 0.0f)).Magnitude2D() < HELI_CHILIAD_RADIUS)
     {
         Coors = pTargetPed->GetPosition();
         // the original's rows have the add on a line of its own (1567, at the column of a `+=`) and the Max on the next
-        Coors.z += 200.0f;
-        Coors.z = CMaths::Max(Coors.z, 560.0f);
+        Coors.z += HELI_CHILIAD_HEIGHT;
+        Coors.z = CMaths::Max(Coors.z, HELI_CHILIAD_MIN_Z);
     }
 
     // as Android has it: the DWARF has this Max inlined at 1577, FindGroundZForCoord at 1577:33 and the + at :79, and
     // GetMatrix and SetTranslate(const CVector &) at 1579
-    Coors.z = CMaths::Max(Coors.z, CWorld::FindGroundZForCoord(Coors.x, Coors.y) + 20.0f);
+    Coors.z = CMaths::Max(Coors.z, CWorld::FindGroundZForCoord(Coors.x, Coors.y) + HELI_GENERATE_GROUND_CLEARANCE);
     pNewHeli->GetMatrix().SetTranslate(Coors);
 
     pNewHeli->SetStatus(STATUS_PHYSICS);
     pNewHeli->m_nVehicleFlags.bIsLocked = true;
 
-    for (PotentialHeliNumber = 0; PotentialHeliNumber < 2; PotentialHeliNumber++)
+    for (PotentialHeliNumber = 0; PotentialHeliNumber < NUM_RANDOM_HELIS; PotentialHeliNumber++)
     {
         if (pHelis[PotentialHeliNumber] == NULL)
             break;
@@ -1198,25 +1198,25 @@ CHeli *CHeli::GenerateHeli(CPed *pTargetPed, bool bNewsHeli)
     {
         pNewHeli->AutoPilot.Mission = CAutoPilot::MISSION_HELI_NEWS_BEHAVIOUR;
         pNewHeli->AutoPilot.pTargetEntity = FindPlayerPed();
-        pNewHeli->AutoPilot.CruiseSpeed = 35;
+        pNewHeli->AutoPilot.CruiseSpeed = HELI_NEWS_CRUISE_SPEED;
     }
     else
     {
         pNewHeli->AutoPilot.Mission = CAutoPilot::MISSION_HELI_POLICE_BEHAVIOUR;
-        pNewHeli->AutoPilot.CruiseSpeed = 70;
+        pNewHeli->AutoPilot.CruiseSpeed = HELI_POLICE_CRUISE_SPEED;
     }
 
-    pNewHeli->m_LowestFlightHeight = 20.0f;
-    pNewHeli->m_MinHeightAboveTerrain = 12.0f;
+    pNewHeli->m_LowestFlightHeight = HELI_POLICE_LOWEST_FLIGHT_HEIGHT;
+    pNewHeli->m_MinHeightAboveTerrain = HELI_POLICE_MIN_HEIGHT_ABOVE_TERRAIN;
     pNewHeli->AutoPilot.pTargetEntity = pTargetPed;
 
     if (bNewsHeli)
     {
-        pNewHeli->m_LowestFlightHeight = 30.0f;
-        pNewHeli->m_MinHeightAboveTerrain = 27.0f;
+        pNewHeli->m_LowestFlightHeight = HELI_NEWS_LOWEST_FLIGHT_HEIGHT;
+        pNewHeli->m_MinHeightAboveTerrain = HELI_NEWS_MIN_HEIGHT_ABOVE_TERRAIN;
     }
 
-    pNewHeli->m_aWheelAngularVelocity[1] = 0.165f;
+    pNewHeli->m_aWheelAngularVelocity[1] = HELI_GENERATED_ROTOR_SPEED;
 
     pNewHeli->SetMatrixForOrientation(Angle + PI);
 
@@ -1236,7 +1236,7 @@ bool CHeli::TestSniperCollision(CVector *pStartCoors, CVector *pEndCoors)
 
     if (DistZ < LineDist * 0.5f)
     {
-        for (int32 C = 0; C < 2; C++)
+        for (int32 C = 0; C < NUM_RANDOM_HELIS; C++)
         {
             if (pHelis[C] && !pHelis[C]->m_nPhysicalFlags.bNotDamagedByBullets)
             {
@@ -1330,7 +1330,7 @@ bool CHeli::SendDownSwat()
             WaterZ < TempZ)
         {
             if (CRopes::RegisterRope((u_native)this + m_nSwatOnBoard - 1, ROPETYPE_OTHER, vecHeliPosition, false, 0, false, NULL,
-                                     20000) >= 0)
+                                     HELI_SWAT_ROPE_LIFE_TIME) >= 0)
             {
                 pPed = CPopulation::AddPed(PEDTYPE_COP, COPTYPE_HELI_SWAT, vecHeliPosition, true);
 
@@ -1342,7 +1342,7 @@ bool CHeli::SendDownSwat()
                 pPed->SetUsesCollision(false);
 
                 m_nSwatOnBoard--;
-                m_SwatRopeActive[m_nSwatOnBoard] = 170;
+                m_SwatRopeActive[m_nSwatOnBoard] = HELI_SWAT_ROPE_TIME;
 
                 CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_ABSEIL, 4.0f);
 

@@ -20,7 +20,7 @@ float fWheelExtensionRate = 0.1f;
 CMonsterTruck::CMonsterTruck(int nModelIndex, UInt8 CreatedBy)
     : CAutomobile(nModelIndex, CreatedBy, false)
 {
-    for (int32 i = 0; i < 4; i++)
+    for (int32 i = 0; i < MAX_WHEELS; i++)
     {
         m_aBigTyreCompression[i] = 1.0f;
     }
@@ -39,7 +39,7 @@ void CMonsterTruck::ResetSuspension()
 {
     CAutomobile::ResetSuspension();
 
-    for (int32 i = 0; i < 4; i++)
+    for (int32 i = 0; i < MAX_WHEELS; i++)
     {
         m_aWheelSuspensionHeights[i] = m_fLineLength[i];
         m_aBigTyreCompression[i] = 1.0f;
@@ -58,21 +58,21 @@ void CMonsterTruck::SetupSuspensionLines()
     if (pColData->m_pDiskArray == NULL)
     {
         pColData->m_useDisksNotLines = true;
-        pColData->m_nNoOfDisks = 4;
-        pColData->m_pDiskArray = (CColDisk *)CMemoryMgr::Malloc(4 * sizeof(CColDisk), 0);
+        pColData->m_nNoOfDisks = MAX_WHEELS;
+        pColData->m_pDiskArray = (CColDisk *)CMemoryMgr::Malloc(MAX_WHEELS * sizeof(CColDisk), 0);
     }
     else if (!pColData->m_useDisksNotLines)
     {
         CMemoryMgr::Free(pColData->m_pDiskArray);
 
         pColData->m_useDisksNotLines = true;
-        pColData->m_nNoOfDisks = 4;
-        pColData->m_pDiskArray = (CColDisk *)CMemoryMgr::Malloc(4 * sizeof(CColDisk), 0);
+        pColData->m_nNoOfDisks = MAX_WHEELS;
+        pColData->m_pDiskArray = (CColDisk *)CMemoryMgr::Malloc(MAX_WHEELS * sizeof(CColDisk), 0);
     }
 
     CVector vecDiskDepth(0.0f, 0.0f, 0.0f);
 
-    for (i = 0; i < 4; i++)
+    for (i = 0; i < MAX_WHEELS; i++)
     {
         CVector posn;
 
@@ -88,13 +88,13 @@ void CMonsterTruck::SetupSuspensionLines()
 
         switch (i)
         {
-        case 1:
+        case REAR_LEFT_WHEEL:
             pColData->m_pDiskArray[i].m_data.m_nPieceType = COLPOINT_PIECETYPE_REARLEFTWHEEL;
             break;
-        case 2:
+        case FRONT_RIGHT_WHEEL:
             pColData->m_pDiskArray[i].m_data.m_nPieceType = COLPOINT_PIECETYPE_FRONTRIGHTWHEEL;
             break;
-        case 3:
+        case REAR_RIGHT_WHEEL:
             pColData->m_pDiskArray[i].m_data.m_nPieceType = COLPOINT_PIECETYPE_REARRIGHTWHEEL;
             break;
         }
@@ -108,7 +108,7 @@ void CMonsterTruck::SetupSuspensionLines()
 
     m_fRearHeightAboveRoad = m_fHeightAboveRoad;
 
-    for (i = 0; i < 4; i++)
+    for (i = 0; i < MAX_WHEELS; i++)
     {
         m_aWheelSuspensionHeights[i] = pModelInfo->m_wheelScale * 0.5f - m_fHeightAboveRoad;
         m_aWheelRatios[i] = 1.0f;
@@ -126,7 +126,7 @@ void CMonsterTruck::ProcessControl()
 {
     int32 i;
 
-    for (i = 0; i < 4; i++)
+    for (i = 0; i < MAX_WHEELS; i++)
     {
         if (m_aWheelRatios[i] < 1.0f)
         {
@@ -161,7 +161,7 @@ void CMonsterTruck::ProcessControlCollisionCheck(bool bDoMovement)
 
     CAutomobile::ProcessControlCollisionCheck(bDoMovement);
 
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < MAX_WHEELS; i++)
     {
         if (m_aWheelRatios[i] < 1.0f)
         {
@@ -177,7 +177,7 @@ void CMonsterTruck::ProcessControlCollisionCheck(bool bDoMovement)
 
 void CMonsterTruck::ExtendSuspension()
 {
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < MAX_WHEELS; i++)
     {
         m_aWheelSuspensionHeights[i] -= CTimer::GetTimeStep() * m_fWheelRadius * fWheelExtensionRate;
 
@@ -192,7 +192,7 @@ void CMonsterTruck::ExtendSuspension()
 
 void CMonsterTruck::PreRender()
 {
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < MAX_WHEELS; i++)
     {
         if (m_aWheelSuspensionHeights[i] > m_fSuspensionLength[i])
             m_aWheelSuspensionHeights[i] = m_fSuspensionLength[i];
@@ -223,12 +223,12 @@ void CMonsterTruck::PreRender()
 void CMonsterTruck::ProcessSuspension()
 {
     int32 i;
-    float aWheelSpringForces[4];
-    CVector aWheelSpeeds[4];
-    CVector aWheelDirections[4];
-    CVector aWheelOffsets[4];
+    float aWheelSpringForces[MAX_WHEELS];
+    CVector aWheelSpeeds[MAX_WHEELS];
+    CVector aWheelDirections[MAX_WHEELS];
+    CVector aWheelOffsets[MAX_WHEELS];
 
-    for (i = 0; i < 4; i++)
+    for (i = 0; i < MAX_WHEELS; i++)
     {
         aWheelDirections[i] = -1.0f * GetMatrix().GetUp();
 
@@ -238,13 +238,13 @@ void CMonsterTruck::ProcessSuspension()
             aWheelOffsets[i] = CVector(0.0f, 0.0f, 0.0f);
     }
 
-    for (i = 0; i < 4; i++)
+    for (i = 0; i < MAX_WHEELS; i++)
     {
         if (m_aWheelRatios[i] < 1.0f)
         {
             float fSusBias = pHandling->fSuspensionBias;
 
-            if (i == 1 || i == 3)
+            if (i == REAR_LEFT_WHEEL || i == REAR_RIGHT_WHEEL)
                 fSusBias = 1.0f - fSusBias;
 
             ApplySpringCollisionAlt(pHandling->fSuspensionForce, aWheelDirections[i], aWheelOffsets[i],
@@ -253,7 +253,7 @@ void CMonsterTruck::ProcessSuspension()
         }
     }
 
-    for (i = 0; i < 4; i++)
+    for (i = 0; i < MAX_WHEELS; i++)
     {
         aWheelSpeeds[i] = GetSpeed(aWheelOffsets[i]);
 
@@ -270,7 +270,7 @@ void CMonsterTruck::ProcessSuspension()
         }
     }
 
-    for (i = 0; i < 4; i++)
+    for (i = 0; i < MAX_WHEELS; i++)
     {
         if (m_aWheelRatios[i] < 1.0f)
         {
@@ -279,7 +279,7 @@ void CMonsterTruck::ProcessSuspension()
         }
     }
 
-    for (i = 0; i < 4; i++)
+    for (i = 0; i < MAX_WHEELS; i++)
     {
         if (m_aWheelRatios[i] < 1.0f && m_aGroundPhysicalPtrs[i] && m_aGroundPhysicalPtrs[i]->GetIsTypeVehicle())
         {
@@ -325,9 +325,9 @@ int32 CMonsterTruck::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoi
         CCollisionData *pColData = colModel.GetCollisionData();
         int32 nNoOfCollisions = 0; // libGTASA's location list starts at 0
         int32 nNoOfWheelCollisions = 0;
-        float aTempWheelRatios[4];
+        float aTempWheelRatios[MAX_WHEELS];
 
-        for (i = 0; i < 4; i++)
+        for (i = 0; i < MAX_WHEELS; i++)
             aTempWheelRatios[i] = m_aWheelSuspensionHeights[i];
 
         if (m_nPhysicalFlags.bSkipLineCol || m_nPhysicalFlags.bHalfSpeedCollision || pEntity->GetIsTypePed())
@@ -341,11 +341,11 @@ int32 CMonsterTruck::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoi
 
         if (pColData->m_nNoOfDisks == 0)
         {
-            pColData->m_nNoOfDisks = 4;
+            pColData->m_nNoOfDisks = MAX_WHEELS;
         }
         else
         {
-            for (i = 0; i < 4; i++)
+            for (i = 0; i < MAX_WHEELS; i++)
             {
                 if (aTempWheelRatios[i] > m_aWheelSuspensionHeights[i] &&
                     (GetUsesCollision() || nNoOfCollisions == 0))

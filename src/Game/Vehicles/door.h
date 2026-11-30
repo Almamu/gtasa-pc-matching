@@ -68,6 +68,11 @@ public:
 #define DOOR_STATE_HIT_OPEN 1
 #define DOOR_STATE_HIT_CLOSED 2
 #define DOOR_STATE_SLAMMED_SHUT 4
+// CDoor::Process: what the turn speed is multiplied by when the door hits its open angle, and its closed angle (a
+// bonnet's and any other's) without latching. Real names unknown: Android has the literals
+#define DOOR_HIT_OPEN_BOUNCE (-0.8f)  // real name unknown
+#define DOOR_BONNET_HIT_CLOSED_BOUNCE (-0.9f)  // real name unknown
+#define DOOR_HIT_CLOSED_BOUNCE (-0.4f)  // real name unknown
 
 class CDoor
 {

@@ -29,7 +29,7 @@
 // Update's fAngleOfIncidence is Maths.h's RADTODEG: libGTASA's row 393:33 puts every operation at the right-hand side's
 // first column (was `CMaths::ASin(-fDotP) * 180.0f / PI`)
 
-static CBulletInfo gaBulletInfo[8];
+static CBulletInfo gaBulletInfo[MAX_BULLETS];
 // Android's (BulletInfo.cpp:28), the original's .data at 8d60e8 with its strings at 872b18-872b4c; nothing on PC reads it
 char *pTempStrings[7] = {"Head", "Chest", "MidSection", "UArmL", "UArmR", "LegL", "LegR"};
 CVector PlayerSniperBulletStart;
@@ -38,7 +38,7 @@ CVector PlayerSniperBulletEnd;
 void CBulletInfo::Initialise()
 {
     int32 i;
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < MAX_BULLETS; i++)
     {
         gaBulletInfo[i].m_bBulletActive = false;
         gaBulletInfo[i].m_eBulletType = WEAPONTYPE_PISTOL;
@@ -56,12 +56,12 @@ bool CBulletInfo::AddBullet(CEntity *pEntBulletOwner, eWeaponType BulletType, CV
 {
     int32 i = 0;
 
-    while (gaBulletInfo[i].m_bBulletActive && i < 8)
+    while (gaBulletInfo[i].m_bBulletActive && i < MAX_BULLETS)
     {
         i++;
     }
 
-    if (i == 8)
+    if (i == MAX_BULLETS)
         return false;
 
     gaBulletInfo[i].m_pEntBulletOwner = pEntBulletOwner;
@@ -69,7 +69,7 @@ bool CBulletInfo::AddBullet(CEntity *pEntBulletOwner, eWeaponType BulletType, CV
     gaBulletInfo[i].m_nBulletDamage = CWeaponInfo::GetWeaponInfo(BulletType, WEAPONSKILL_STD)->GetWeaponDamage();
     gaBulletInfo[i].m_vecPosition = vecInitialPosition;
     gaBulletInfo[i].m_vecVelocity = vecInitialVelocity;
-    gaBulletInfo[i].m_fTimeExpires = (int32)(CTimer::GetTimeInMilliseconds() + 1000);
+    gaBulletInfo[i].m_fTimeExpires = (int32)(CTimer::GetTimeInMilliseconds() + BULLET_LIFETIME);
     gaBulletInfo[i].m_bBulletActive = true;
 
     return true;
@@ -83,7 +83,7 @@ void CBulletInfo::Update()
     CVector vecStartCoord, vecEndCoord;
     CPed *pHitPed;
 
-    for (int32 i = 0; i < 8; i++)
+    for (int32 i = 0; i < MAX_BULLETS; i++)
     {
         CBulletInfo *pBullet = &gaBulletInfo[i];
 
@@ -103,8 +103,8 @@ void CBulletInfo::Update()
         vecStartCoord = pBullet->m_vecPosition;
         vecEndCoord = pBullet->m_vecPosition + pBullet->m_vecVelocity * (CTimer::GetTimeStep() * 0.5f);
 
-        if (vecEndCoord.x <= -3000.0f || vecEndCoord.x >= 3000.0f || vecEndCoord.y <= -3000.0f ||
-            vecEndCoord.y >= 3000.0f)
+        if (vecEndCoord.x <= -BULLET_WORLD_LIMIT || vecEndCoord.x >= BULLET_WORLD_LIMIT ||
+            vecEndCoord.y <= -BULLET_WORLD_LIMIT || vecEndCoord.y >= BULLET_WORLD_LIMIT)
         {
             pBullet->m_bBulletActive = false;
             continue;
@@ -216,16 +216,16 @@ void CBulletInfo::Update()
                         if (pObj->m_nCollisionDamageEffect >= D_EFFECT_BREAKABLE)
                         {
                             if (pObj->m_pObjectInfo->m_gunBreakMode == 1)
-                                pObj->ObjectDamage(151.0f, &colPoint.GetPosition(), &colPoint.GetNormal(),
+                                pObj->ObjectDamage(WEAPON_SMASH_DAMAGE, &colPoint.GetPosition(), &colPoint.GetNormal(),
                                                    pBullet->m_pEntBulletOwner, pBullet->m_eBulletType);
                             else if (pObj->m_pObjectInfo->m_gunBreakMode == 2)
-                                pObj->ObjectDamage(pObj->m_pObjectInfo->m_smashMult * 151.0f, &colPoint.GetPosition(),
-                                                   &colPoint.GetNormal(), pBullet->m_pEntBulletOwner,
-                                                   pBullet->m_eBulletType);
+                                pObj->ObjectDamage(pObj->m_pObjectInfo->m_smashMult * WEAPON_SMASH_DAMAGE,
+                                                   &colPoint.GetPosition(), &colPoint.GetNormal(),
+                                                   pBullet->m_pEntBulletOwner, pBullet->m_eBulletType);
 
                             // original bug (probably): no `else` as in CWeapon::DoBulletImpact, so an object that
                             // breaks by gun break mode 1 or 2 takes this damage too
-                            pObj->ObjectDamage(50.0f, &colPoint.GetPosition(), &colPoint.GetNormal(),
+                            pObj->ObjectDamage(WEAPON_OBJECT_HIT_DAMAGE, &colPoint.GetPosition(), &colPoint.GetNormal(),
                                                pBullet->m_pEntBulletOwner, pBullet->m_eBulletType);
                         }
                         else if (!pObj->m_nPhysicalFlags.bInfiniteMass &&
@@ -240,11 +240,11 @@ void CBulletInfo::Update()
                             if (!pObj->GetIsStatic())
                                 pObj->ApplyMoveForce(-7.5f * colPoint.GetNormal());
 
-                            pObj->ObjectDamage(50.0f, &colPoint.GetPosition(), &colPoint.GetNormal(),
+                            pObj->ObjectDamage(WEAPON_OBJECT_HIT_DAMAGE, &colPoint.GetPosition(), &colPoint.GetNormal(),
                                                pBullet->m_pEntBulletOwner, pBullet->m_eBulletType);
                         }
                         else
-                            pObj->ObjectDamage(50.0f, &colPoint.GetPosition(), &colPoint.GetNormal(),
+                            pObj->ObjectDamage(WEAPON_OBJECT_HIT_DAMAGE, &colPoint.GetPosition(), &colPoint.GetNormal(),
                                                pBullet->m_pEntBulletOwner, pBullet->m_eBulletType);
                     }
                     else if (pHitEntity->GetIsTypeBuilding())

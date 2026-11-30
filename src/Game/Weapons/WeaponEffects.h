@@ -6,6 +6,11 @@
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 
+// gCrossHair's crosshairs, one per player, and how long (milliseconds) ClearCrossHair leaves one showing. Real names
+// unknown: Android has the literals
+#define NUM_CROSSHAIRS 2  // real name unknown
+#define CROSSHAIR_CLEAR_TIME 400  // real name unknown
+
 // from the DWARF (Weapons/WeaponEffects.h:23): CWeaponEffects::m_type, the crosshair's kind (on foot, or a
 // flying vehicle's lock-on)
 enum
@@ -44,4 +49,4 @@ public:
     static void Render();
 };
 
-extern CWeaponEffects gCrossHair[2];
+extern CWeaponEffects gCrossHair[NUM_CROSSHAIRS];

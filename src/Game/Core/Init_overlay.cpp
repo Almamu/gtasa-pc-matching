@@ -2206,7 +2206,7 @@ void CStreaming::ReadIniFile()
 
 void CWeaponInfo::Initialise()
 {
-    for (int32 i = 0; i < 80; i++)
+    for (int32 i = 0; i < NUM_WEAPON_INFOS; i++)
     {
         aWeaponInfo[i].m_eFireType = FIRETYPE_MELEE;
         aWeaponInfo[i].m_fTargetRange = 0.0f;
@@ -2235,11 +2235,11 @@ void CWeaponInfo::Initialise()
         aWeaponInfo[i].m_fSpread = 0.0f;
         aWeaponInfo[i].m_nAimOffsetIndex = 0;
         aWeaponInfo[i].m_nFlags = 0;  // PC stores it here, Android after m_fMoveSpeed
-        aWeaponInfo[i].m_defaultCombo = 4;
+        aWeaponInfo[i].m_defaultCombo = MCOMBO_UNARMED_1;
         aWeaponInfo[i].m_nCombosAvailable = 1;
     }
 
-    for (int32 i = 0; i < 21; i++)
+    for (int32 i = 0; i < NUM_WEAPON_AIM_OFFSETS; i++)
     {
         ms_aWeaponAimOffsets[i].fAimFromX = 0.0f;
         ms_aWeaponAimOffsets[i].fAimFromZ = 0.0f;

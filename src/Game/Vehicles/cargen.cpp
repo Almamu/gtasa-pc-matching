@@ -38,7 +38,7 @@
 #include "../Core/ModelIds.h"
 #include "../Control/replay.h"
 
-CCarGenerator CTheCarGenerators::CarGeneratorArray[500];
+CCarGenerator CTheCarGenerators::CarGeneratorArray[NUM_CAR_GENERATORS];
 Int32 CTheCarGenerators::NumOfCarGenerators;
 UInt8 CTheCarGenerators::ProcessCounter;
 UInt8 CTheCarGenerators::GenerateEvenIfPlayerIsCloseCounter;
@@ -107,13 +107,13 @@ void CCarGenerator::SwitchOff()
 
 void CCarGenerator::SwitchOn()
 {
-    GenerateCount = 0xffff;
+    GenerateCount = CARGEN_GENERATE_FOREVER;
     NextGen = CalcNextGen();
 }
 
 UInt32 CCarGenerator::CalcNextGen()
 {
-    return CTimer::GetTimeInMilliseconds() + 4;
+    return CTimer::GetTimeInMilliseconds() + CARGEN_RETRY_TIME;
 }
 
 void CCarGenerator::DoInternalProcessing()
@@ -130,19 +130,19 @@ void CCarGenerator::DoInternalProcessing()
     float fCarLength;
 
     bAtNight = false;
-    if (CClock::GetGameClockHours() > 21 || CClock::GetGameClockHours() < 7)
+    if (CClock::GetGameClockHours() > CARGEN_NIGHT_START_HOUR || CClock::GetGameClockHours() < CARGEN_NIGHT_END_HOUR)
         bAtNight = true;
 
     if (!bIgnorePopulationLimit)
     {
         if (bAtNight)
         {
-            if (CCarCtrl::NumParkedCars >= 10)
+            if (CCarCtrl::NumParkedCars >= CARGEN_MAX_PARKED_CARS_AT_NIGHT)
                 return;
         }
         else
         {
-            if (CCarCtrl::NumParkedCars >= 5)
+            if (CCarCtrl::NumParkedCars >= CARGEN_MAX_PARKED_CARS_BY_DAY)
                 return;
         }
     }
@@ -166,7 +166,7 @@ void CCarGenerator::DoInternalProcessing()
 
             pBaseModelInfo = CModelInfo::GetModelInfo(CarModelToUse);
 
-            if (((CVehicleModelInfo *)pBaseModelInfo)->GetVehicleList() == 5)
+            if (((CVehicleModelInfo *)pBaseModelInfo)->GetVehicleList() == CARRATING_BIG)
                 return;
 
             if (pBaseModelInfo->HasColModel())
@@ -174,18 +174,18 @@ void CCarGenerator::DoInternalProcessing()
                 CColModel &colModel = pBaseModelInfo->GetColModel();
                 fCarLength = colModel.GetBoundBoxMax().y - colModel.GetBoundBoxMin().y;
 
-                if (fCarLength > 8.0f)
+                if (fCarLength > CARGEN_MAX_RANDOM_CAR_LENGTH)
                     return;
             }
 
             VisibleModel = -CarModelToUse;
-            car_remap1 = 0xff;
-            car_remap2 = 0xff;
+            car_remap1 = CARGEN_NO_REMAP;
+            car_remap2 = CARGEN_NO_REMAP;
         }
 
         if (CheckForBlockage(CarModelToUse))
         {
-            NextGen += 4;
+            NextGen += CARGEN_RETRY_TIME;
             return;
         }
     }
@@ -193,7 +193,7 @@ void CCarGenerator::DoInternalProcessing()
     {
         if (CheckForBlockage(VisibleModel))
         {
-            NextGen += 4;
+            NextGen += CARGEN_RETRY_TIME;
             return;
         }
 
@@ -228,7 +228,7 @@ void CCarGenerator::DoInternalProcessing()
         }
 
         NewZ = GetZ();
-        if (NewZ <= -100.0f)
+        if (NewZ <= CARGEN_NO_Z)
             NewZ = CWorld::FindGroundZForCoord(GetX(), GetY());
         pNewVehicle->ExtendedRemovalRange = 255;
     }
@@ -237,7 +237,7 @@ void CCarGenerator::DoInternalProcessing()
         TestCoors.z = GetZ();
         TestCoors.x = GetX();
         TestCoors.y = GetY();
-        if (TestCoors.z <= -100.0f)
+        if (TestCoors.z <= CARGEN_NO_Z)
             TestCoors.z = 1000.0f;
         else
             TestCoors.z += 1.0f;
@@ -359,7 +359,7 @@ void CCarGenerator::DoInternalProcessing()
     if (CarModelToUse == MODEL_HOTDOG && VisibleModel == MODEL_HOTDOG && CStreaming::HasModelLoaded(MODEL_BMOCHIL))
     {
         CPed *pPed = CPopulation::AddPed(
-            PEDTYPE_CIVMALE, 168, pNewVehicle->GetPosition() - 3.0f * pNewVehicle->GetMatrix().GetRight(), false);
+            PEDTYPE_CIVMALE, MODEL_BMOCHIL, pNewVehicle->GetPosition() - 3.0f * pNewVehicle->GetMatrix().GetRight(), false);
         if (pPed)
         {
             static CVector vecHotDogPedOffset(0.0f, 0.0f, 0.6f);
@@ -378,7 +378,7 @@ void CCarGenerator::DoInternalProcessing()
         pNewVehicle->m_eDoorLockState = CARLOCK_LOCKED;
     }
 
-    if (car_remap1 != 0xff && car_remap2 != 0xff)
+    if (car_remap1 != CARGEN_NO_REMAP && car_remap2 != CARGEN_NO_REMAP)
     {
         pNewVehicle->m_colour1 = car_remap1;
         pNewVehicle->m_colour2 = car_remap2;
@@ -423,7 +423,7 @@ void CCarGenerator::Process()
     {
         if (pVehicle->GetStatus() == STATUS_PLAYER)
         {
-            NextGen += 60000;
+            NextGen += CARGEN_PLAYER_TOOK_CAR_TIME;
             LatestCarID = -1;
             bWaitUntilFarFromPlayer = true;
             pVehicle->ExtendedRemovalRange = 0;
@@ -454,11 +454,11 @@ void CCarGenerator::Setup(const float ix, const float iy, const float iz, const 
     if (remap1_for_car != -1)
         car_remap1 = remap1_for_car;
     else
-        car_remap1 = 0xff;
+        car_remap1 = CARGEN_NO_REMAP;
     if (remap2_for_car != -1)
         car_remap2 = remap2_for_car;
     else
-        car_remap2 = 0xff;
+        car_remap2 = CARGEN_NO_REMAP;
 
     ChanceOfCarAlarm = alarm_likelihood;
     ChanceOfCarLocked = locked_likelihood;
@@ -542,7 +542,7 @@ Bool8 CCarGenerator::CheckIfWithinRangeOfAnyPlayers()
     YDiff = PlayerPos.y - GetY();
     ZDiff = PlayerPos.z - GetZ();
 
-    if (CMaths::Abs(ZDiff) > 50.0f)
+    if (CMaths::Abs(ZDiff) > CARGEN_MAX_HEIGHT_DIFF)
         return false;
 
     Distance = XDiff * XDiff + YDiff * YDiff;
@@ -550,14 +550,14 @@ Bool8 CCarGenerator::CheckIfWithinRangeOfAnyPlayers()
 
     if (VisibleModel > 0 &&
         ((CVehicleModelInfo *)CModelInfo::GetModelInfo(VisibleModel))->GetVehicleClass() == VEHICLE_TYPE_BOAT &&
-        Distance < 240.0f * TheCamera.GenerationDistMultiplier &&
+        Distance < CARGEN_BOAT_RANGE * TheCamera.GenerationDistMultiplier &&
         TheCamera.IsSphereVisible(CVector(GetX(), GetY(), GetZ()), 0.0f) &&
         !COcclusion::IsPositionOccluded(CVector(GetX(), GetY(), GetZ()), 0.0f))
     {
         IsBoatVisible = true;
     }
 
-    if (Distance < 160.0f * TheCamera.GenerationDistMultiplier || IsBoatVisible)
+    if (Distance < CARGEN_RANGE * TheCamera.GenerationDistMultiplier || IsBoatVisible)
     {
         if (CTheCarGenerators::GenerateEvenIfPlayerIsCloseCounter)
             return true;
@@ -568,11 +568,11 @@ Bool8 CCarGenerator::CheckIfWithinRangeOfAnyPlayers()
         // one `||` test on two lines (rows 705, 706): 705's columns (30, 33) are this text's, and 706's `&&` sits 3
         // columns left of where a second `if` written like the first puts it, as a continuation line can; Android's
         // two ifs lay the first return out inline (79 bytes off), where the original's falls into the shared return
-        if (GetZ() >= 950.0f && CGame::currArea == AREA_MAIN_MAP ||
-            GetZ() < 950.0f && CGame::currArea != AREA_MAIN_MAP)
+        if (GetZ() >= CARGEN_INTERIOR_HEIGHT && CGame::currArea == AREA_MAIN_MAP ||
+            GetZ() < CARGEN_INTERIOR_HEIGHT && CGame::currArea != AREA_MAIN_MAP)
             return false;
 
-        if (Distance < 160.0f * TheCamera.GenerationDistMultiplier - 20.0f && !bHighPriority)
+        if (Distance < CARGEN_RANGE * TheCamera.GenerationDistMultiplier - CARGEN_LOW_PRIORITY_MARGIN && !bHighPriority)
             return false;
 
         const CVector &PlayerSpeed = FindPlayerSpeed();
@@ -601,10 +601,10 @@ void CTheCarGenerators::Process()
     Int32 i;
 
     ProcessCounter++;
-    if (ProcessCounter == 4)
+    if (ProcessCounter == CARGEN_PROCESS_STEPS)
         ProcessCounter = 0;
 
-    for (i = ProcessCounter; i < 500; i += 4)
+    for (i = ProcessCounter; i < NUM_CAR_GENERATORS; i += CARGEN_PROCESS_STEPS)
     {
         if (CarGeneratorArray[i].m_used)
         {
@@ -630,7 +630,7 @@ Int32 CTheCarGenerators::CreateCarGenerator(const float x, const float y, const 
 
     int32 i;
 
-    for (i = 0; i < 500; i++)
+    for (i = 0; i < NUM_CAR_GENERATORS; i++)
     {
         if (!CarGeneratorArray[i].m_used)
         {
@@ -648,7 +648,7 @@ void CTheCarGenerators::RemoveCarGenerators(uint8 level)
 {
     int32 i;
 
-    for (i = 0; i < 500; i++)
+    for (i = 0; i < NUM_CAR_GENERATORS; i++)
     {
         if (CarGeneratorArray[i].m_level == level)
         {
@@ -667,7 +667,7 @@ void CTheCarGenerators::Init()
 
     m_SpecialPlateHandler.Init();
 
-    for (int32 i = 0; i < 500; i++)
+    for (int32 i = 0; i < NUM_CAR_GENERATORS; i++)
     {
         CarGeneratorArray[i].m_used = false;
     }

@@ -45,6 +45,49 @@ enum
     TTYPE_NUMBEROFTHEM,
 };
 
+// the main track's stations (aStationCoors), the train configurations (TrainConfigs: the random trains on the main track
+// take the first NUM_MAIN_TRAIN_CONFIGS in turn, San Fierro's trams the two from FIRST_SF_TRAM_TRAIN_CONFIG) and the
+// carriages one can have, and the buffer a track file is read into. Real names unknown: Android has the literals
+#define NUM_TRAIN_STATIONS 6  // real name unknown
+#define NUM_TRAIN_CONFIGS 16  // real name unknown
+#define MAX_TRAIN_CARRIAGES 16  // real name unknown
+#define NUM_MAIN_TRAIN_CONFIGS 8  // real name unknown
+// real name unknown: libGTASA's line table has a 26-character name here (GenTrain_TrainConfig's `+` at column 59)
+#define FIRST_SF_TRAM_TRAIN_CONFIG 8
+#define TRAIN_TRACK_FILE_BUFFER_SIZE 46384  // real name unknown
+// a stop at a station (in ms): the doors stay open TRAIN_STATION_STOP_TIME (TRAIN_PASSENGER_STATION_STOP_TIME with
+// passenger carriages), then close until TRAIN_DOORS_CLOSED_TIME after that, and the train moves off at
+// TRAIN_STATION_LEAVE_TIME. It slows down within TRAIN_STATION_SLOW_DOWN_DIST of the next station's stopping place
+// (TRAIN_STATION_STOP_OFFSET past its node) and stops within TRAIN_AT_STATION_DIST of it. Real names unknown: Android
+// has the literals
+#define TRAIN_PASSENGER_STATION_STOP_TIME 20000  // real name unknown
+#define TRAIN_STATION_STOP_TIME 10000  // real name unknown
+#define TRAIN_DOORS_CLOSED_TIME 8000  // real name unknown
+#define TRAIN_STATION_LEAVE_TIME 12000  // real name unknown
+#define TRAIN_STATION_STOP_OFFSET 40.0f  // real name unknown
+#define TRAIN_STATION_SLOW_DOWN_DIST 500.0f  // real name unknown
+#define TRAIN_AT_STATION_DIST 5.0f  // real name unknown
+// DoTrainGenerationAndRemoval: every TRAIN_NEAR_STATION_CHECK_TIME ms it checks whether the player is within
+// TRAIN_NEAR_STATION_DIST of a station; it then looks for a node to create a train at every TRAIN_SEARCH_TIME ms
+// (TRAIN_SEARCH_TIME_NEAR_STATION near one) within TRAIN_CREATE_RANGE of the camera (TRAIN_CREATE_RANGE_NEAR_STATION),
+// and walks along the track to TRAIN_CREATE_DISTANCE away. A train is created once its node is TRAIN_CREATE_MIN_DIST
+// from the camera, and removed when all of it is TRAIN_REMOVE_DISTANCE away. A random train's speed is
+// TRAIN_RANDOM_SPEED_MIN plus up to TRAIN_RANDOM_SPEED_RANGE, a tram's TRAM_RANDOM_SPEED_MIN plus up to
+// TRAM_RANDOM_SPEED_RANGE. Real names unknown: Android has the literals
+#define TRAIN_NEAR_STATION_CHECK_TIME 3000  // real name unknown
+#define TRAIN_NEAR_STATION_DIST 60.0f  // real name unknown
+#define TRAIN_SEARCH_TIME 950  // real name unknown
+#define TRAIN_SEARCH_TIME_NEAR_STATION 1  // real name unknown
+#define TRAIN_CREATE_RANGE 70.0f  // real name unknown
+#define TRAIN_CREATE_RANGE_NEAR_STATION 100.0f  // real name unknown
+#define TRAIN_CREATE_DISTANCE 170.0f  // real name unknown
+#define TRAIN_CREATE_MIN_DIST 60.0f  // real name unknown
+#define TRAIN_REMOVE_DISTANCE 220.0f  // real name unknown
+#define TRAIN_RANDOM_SPEED_MIN 15  // real name unknown
+#define TRAIN_RANDOM_SPEED_RANGE 30  // real name unknown
+#define TRAM_RANDOM_SPEED_MIN 7  // real name unknown
+#define TRAM_RANDOM_SPEED_RANGE 7  // real name unknown
+
 // 0x6ac bytes
 class CTrain : public CVehicle
 {
@@ -103,10 +146,10 @@ public:
     CPed *m_pRandomPedForTrain;  // 0x5cc
     CTrain *pLinkedToForward;  // 0x5d0
     CTrain *pLinkedToBackward;  // 0x5d4
-    CDoor Door[6];  // 0x5d8
+    CDoor Door[MAX_DOORS];  // 0x5d8
     RwFrame *m_aTrainNodes[17];  // 0x668
 
-    static CVector aStationCoors[6];
+    static CVector aStationCoors[NUM_TRAIN_STATIONS];
     static bool bDisableRandomTrains;
     static Int32 GenTrain_Status;
     static Int32 GenTrain_GenerationNode;

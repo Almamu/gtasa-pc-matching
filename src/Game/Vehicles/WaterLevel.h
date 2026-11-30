@@ -130,6 +130,35 @@ enum
     QUADSTRIS_TRI,
     QUADSTRIS_INDEX,
 };
+// an entry's type above this bit, and its index below it. Real names unknown: Android has the literals
+#define QUADSTRIS_TYPE_SHIFT 14  // real name unknown
+#define QUADSTRIS_INDEX_MASK 0x3fff  // real name unknown
+
+// the water's grid: NUM_WATER_BLOCKS_X x NUM_WATER_BLOCKS_Y blocks of WATER_BLOCK_SIZE units each way, from
+// -WATER_WORLD_EDGE to WATER_WORLD_EDGE (the vertices are clamped to it), in the integer and the float forms the code
+// writes. Real names unknown: Android has the literals
+#define NUM_WATER_BLOCKS_X 12  // real name unknown
+#define NUM_WATER_BLOCKS_Y 12  // real name unknown
+#define WATER_BLOCK_SIZE 500  // real name unknown
+#define WATER_BLOCK_SIZE_F 500.0f  // real name unknown
+#define WATER_WORLD_EDGE 3000  // real name unknown
+#define WATER_WORLD_EDGE_F 3000.0f  // real name unknown
+// CWaterLevel's arrays: the water.dat triangles, quads and their vertices, the blocks' shared list of quads and
+// triangles, the blocks outside the world drawn this frame, and the water fog's patches. Real names unknown: Android has
+// the literals
+#define NUM_WATER_TRIANGLES 6  // real name unknown
+#define NUM_WATER_QUADS 301  // real name unknown
+#define NUM_WATER_VERTICES 1021  // real name unknown
+#define WATER_QUADSTRIS_LIST_SIZE 700  // real name unknown
+#define MAX_WATER_BLOCKS_OUTSIDE_WORLD 70  // real name unknown
+#define MAX_WATER_FOG 70  // real name unknown
+// water above this height is an interior's (MarkQuadsAndPolysToBeRendered), and the sea bed is drawn this far below 0.
+// Real names unknown: Android has the literals
+#define WATER_INTERIOR_HEIGHT 950.0f  // real name unknown
+#define WATER_SEABED_DEPTH 70.0f  // real name unknown
+// CreateBeachToy's toys are temporary objects that last this long (in milliseconds, 12 hours). Real name unknown:
+// Android has the literal
+#define BEACH_TOY_LIFETIME 43200000  // real name unknown
 
 class CWaterLevel
 {
@@ -137,15 +166,15 @@ public:
     static Int32 m_nNumOfWaterTriangles;
     static Int32 m_nNumOfWaterQuads;
     static Int32 m_nNumOfWaterVertices;
-    static CWaterTriangle m_aTriangles[6];
-    static CWaterQuad m_aQuads[301];
-    static CWaterVertex m_aVertices[1021];
-    static UInt16 m_QuadsAndTrianglesInEachBlock[12][12];
-    static UInt16 m_QuadsAndTrianglesList[700];
+    static CWaterTriangle m_aTriangles[NUM_WATER_TRIANGLES];
+    static CWaterQuad m_aQuads[NUM_WATER_QUADS];
+    static CWaterVertex m_aVertices[NUM_WATER_VERTICES];
+    static UInt16 m_QuadsAndTrianglesInEachBlock[NUM_WATER_BLOCKS_X][NUM_WATER_BLOCKS_Y];
+    static UInt16 m_QuadsAndTrianglesList[WATER_QUADSTRIS_LIST_SIZE];
     static Int32 m_ElementsOnQuadsAndTrianglesList;
     static Int32 m_NumBlocksOutsideWorldToBeRendered;
-    static Int16 m_BlocksToBeRenderedOutsideWorldX[70];
-    static Int16 m_BlocksToBeRenderedOutsideWorldY[70];
+    static Int16 m_BlocksToBeRenderedOutsideWorldX[MAX_WATER_BLOCKS_OUTSIDE_WORLD];
+    static Int16 m_BlocksToBeRenderedOutsideWorldY[MAX_WATER_BLOCKS_OUTSIDE_WORLD];
     static float m_CurrentFlowX;
     static float m_CurrentFlowY;
     static float m_CurrentDesiredFlowX;
@@ -164,11 +193,11 @@ public:
     static float m_fWaterFogInsideFadeSpeed;
     struct waterFog
     {
-        Int16 minX[70];
-        Int16 minY[70];
-        Int16 maxX[70];
-        Int16 maxY[70];
-        float z[70];
+        Int16 minX[MAX_WATER_FOG];
+        Int16 minY[MAX_WATER_FOG];
+        Int16 maxX[MAX_WATER_FOG];
+        Int16 maxY[MAX_WATER_FOG];
+        float z[MAX_WATER_FOG];
     };
     static CWaterLevel::waterFog ms_WaterFog;
     static void WaterLevelInitialise();
