@@ -7,6 +7,28 @@
 class CAutomobile;
 class CCopPed;
 
+// CSetPiece keeps its coordinates in quarter units, in Int16s. Real name unknown: Android has the literal
+#define SETPIECE_COORS_SCALE 4.0f  // real name unknown
+
+// CSetPieces::Update's batches (each frame updates one eighth of the set pieces) and CSetPiece's tuning: the wanted
+// levels that set them off, the cop cars' speeds, and the timings (ms)
+#define SETPIECE_UPDATE_BATCHES 8  // real name unknown
+#define SETPIECE_REACTIVATE_TIME 40000  // real name unknown: a set piece goes off again after this
+#define SETPIECE_ON_FOOT_MIN_WANTED 1  // real name unknown: for the ones sent at a player on foot
+#define SETPIECE_IN_CAR_MIN_WANTED 2  // real name unknown: for the ones sent at the player's car
+#define SETPIECE_ALLEY_CRUISE_SPEED 4  // real name unknown: SP_TWOCOPCARSINALLEY's
+#define SETPIECE_ALLEY_FAST_CRUISE_SPEED 24  // real name unknown: SP_TWOFASTCOPCARSINALLEY's
+#define SETPIECE_SIDE_CRUISE_SPEED 16  // real name unknown: the cars coming out from the side
+#define SETPIECE_ALLEY_KEEP_TIME 25000  // real name unknown: the alley cars' DontUseSmallerRemovalRange
+#define SETPIECE_KEEP_TIME 10000  // real name unknown: the others' DontUseSmallerRemovalRange
+#define SETPIECE_GO_FORWARD_TIME 100  // real name unknown: the cars from the side drive forward this long first
+
+// TryToGenerateCopCar and TryToGenerateCopPed: the ground test's vertical line and the clear space they need
+#define SETPIECE_GROUND_PROBE_Z 1000.0f  // real name unknown: from this height down to its negative
+#define SETPIECE_MAX_COLLIDING 16  // real name unknown: FindObjectsKindaColliding's maximum
+#define SETPIECE_COP_PED_Z_OFFSET 0.9f  // real name unknown: above the ground
+#define SETPIECE_COP_PED_RADIUS 0.6f  // real name unknown
+
 // 0x20 bytes
 class CSetPiece
 {
@@ -41,46 +63,46 @@ public:
     UInt8 Type;
     void SetActivationAreaMin(CVector2D NewVal)
     {
-        iActivationAreaMinX = NewVal.x * 4.0f;
-        iActivationAreaMinY = NewVal.y * 4.0f;
+        iActivationAreaMinX = NewVal.x * SETPIECE_COORS_SCALE;
+        iActivationAreaMinY = NewVal.y * SETPIECE_COORS_SCALE;
     }
     void SetActivationAreaMax(CVector2D NewVal)
     {
-        iActivationAreaMaxX = NewVal.x * 4.0f;
-        iActivationAreaMaxY = NewVal.y * 4.0f;
+        iActivationAreaMaxX = NewVal.x * SETPIECE_COORS_SCALE;
+        iActivationAreaMaxY = NewVal.y * SETPIECE_COORS_SCALE;
     }
     void SetGenerationCoors1(CVector2D NewVal)
     {
-        iGenerationCoors1X = NewVal.x * 4.0f;
-        iGenerationCoors1Y = NewVal.y * 4.0f;
+        iGenerationCoors1X = NewVal.x * SETPIECE_COORS_SCALE;
+        iGenerationCoors1Y = NewVal.y * SETPIECE_COORS_SCALE;
     }
     void SetGenerationCoors2(CVector2D NewVal)
     {
-        iGenerationCoors2X = NewVal.x * 4.0f;
-        iGenerationCoors2Y = NewVal.y * 4.0f;
+        iGenerationCoors2X = NewVal.x * SETPIECE_COORS_SCALE;
+        iGenerationCoors2Y = NewVal.y * SETPIECE_COORS_SCALE;
     }
     void SetHelperPoint1(CVector2D NewVal)
     {
-        iHelperPoint1X = NewVal.x * 4.0f;
-        iHelperPoint1Y = NewVal.y * 4.0f;
+        iHelperPoint1X = NewVal.x * SETPIECE_COORS_SCALE;
+        iHelperPoint1Y = NewVal.y * SETPIECE_COORS_SCALE;
     }
     void SetHelperPoint2(CVector2D NewVal)
     {
-        iHelperPoint2X = NewVal.x * 4.0f;
-        iHelperPoint2Y = NewVal.y * 4.0f;
+        iHelperPoint2X = NewVal.x * SETPIECE_COORS_SCALE;
+        iHelperPoint2Y = NewVal.y * SETPIECE_COORS_SCALE;
     }
-    float GetActivationAreaMinX() { return (iActivationAreaMinX / 4.0f); }
-    float GetActivationAreaMinY() { return (iActivationAreaMinY / 4.0f); }
-    float GetActivationAreaMaxX() { return (iActivationAreaMaxX / 4.0f); }
-    float GetActivationAreaMaxY() { return (iActivationAreaMaxY / 4.0f); }
-    float GetGenerationCoors1X() { return (iGenerationCoors1X / 4.0f); }
-    float GetGenerationCoors1Y() { return (iGenerationCoors1Y / 4.0f); }
-    float GetGenerationCoors2X() { return (iGenerationCoors2X / 4.0f); }
-    float GetGenerationCoors2Y() { return (iGenerationCoors2Y / 4.0f); }
-    float GetHelperPoint1X() { return (iHelperPoint1X / 4.0f); }
-    float GetHelperPoint1Y() { return (iHelperPoint1Y / 4.0f); }
-    float GetHelperPoint2X() { return (iHelperPoint2X / 4.0f); }
-    float GetHelperPoint2Y() { return (iHelperPoint2Y / 4.0f); }
+    float GetActivationAreaMinX() { return (iActivationAreaMinX / SETPIECE_COORS_SCALE); }
+    float GetActivationAreaMinY() { return (iActivationAreaMinY / SETPIECE_COORS_SCALE); }
+    float GetActivationAreaMaxX() { return (iActivationAreaMaxX / SETPIECE_COORS_SCALE); }
+    float GetActivationAreaMaxY() { return (iActivationAreaMaxY / SETPIECE_COORS_SCALE); }
+    float GetGenerationCoors1X() { return (iGenerationCoors1X / SETPIECE_COORS_SCALE); }
+    float GetGenerationCoors1Y() { return (iGenerationCoors1Y / SETPIECE_COORS_SCALE); }
+    float GetGenerationCoors2X() { return (iGenerationCoors2X / SETPIECE_COORS_SCALE); }
+    float GetGenerationCoors2Y() { return (iGenerationCoors2Y / SETPIECE_COORS_SCALE); }
+    float GetHelperPoint1X() { return (iHelperPoint1X / SETPIECE_COORS_SCALE); }
+    float GetHelperPoint1Y() { return (iHelperPoint1Y / SETPIECE_COORS_SCALE); }
+    float GetHelperPoint2X() { return (iHelperPoint2X / SETPIECE_COORS_SCALE); }
+    float GetHelperPoint2Y() { return (iHelperPoint2Y / SETPIECE_COORS_SCALE); }
     CVector2D GetGenerationCoors1() { return CVector2D(GetGenerationCoors1X(), GetGenerationCoors1Y()); }
     CVector2D GetGenerationCoors2() { return CVector2D(GetGenerationCoors2X(), GetGenerationCoors2Y()); }
     CVector2D GetHelperPoint1() { return CVector2D(GetHelperPoint1X(), GetHelperPoint1Y()); }

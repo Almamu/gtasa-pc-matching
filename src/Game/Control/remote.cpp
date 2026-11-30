@@ -24,7 +24,7 @@ void CRemote::GivePlayerRemoteControlledCar(float CoorX, float CoorY, float Coor
     else
         pNewCar = new CAutomobile(nModelIndex, MISSION_VEHICLE, true);
 
-    CoorZ = CWorld::FindGroundZFor3DCoord(CoorX, CoorY, CoorZ + 2.0f, &bFoundGround, NULL);
+    CoorZ = CWorld::FindGroundZFor3DCoord(CoorX, CoorY, CoorZ + REMOTE_CAR_GROUND_PROBE_HEIGHT, &bFoundGround, NULL);
 
     CoorZ += pNewCar->GetDistanceFromCentreOfMassToBaseOfModel();
 
@@ -41,7 +41,7 @@ void CRemote::GivePlayerRemoteControlledCar(float CoorX, float CoorY, float Coor
     pNewCar->AutoPilot.Mission = CAutoPilot::MISSION_NONE;
     pNewCar->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
     pNewCar->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_STOPFORCARS;
-    pNewCar->AutoPilot.CruiseSpeed = pNewCar->AutoPilot.ActualSpeed = 9;
+    pNewCar->AutoPilot.CruiseSpeed = pNewCar->AutoPilot.ActualSpeed = REMOTE_CAR_CRUISE_SPEED;
 
     pNewCar->AutoPilot.NewLane = pNewCar->AutoPilot.OldLane = 0;
 
@@ -79,7 +79,7 @@ void CRemote::TakeRemoteControlOfCar(CVehicle *pVehicle)
     pVehicle->AutoPilot.Mission = CAutoPilot::MISSION_NONE;
     pVehicle->AutoPilot.TempAction = CAutoPilot::TEMPACT_NONE;
     pVehicle->AutoPilot.DrivingMode = CAutoPilot::DRIVINGMODE_STOPFORCARS;
-    pVehicle->AutoPilot.CruiseSpeed = pVehicle->AutoPilot.ActualSpeed = 9;
+    pVehicle->AutoPilot.CruiseSpeed = pVehicle->AutoPilot.ActualSpeed = REMOTE_CAR_CRUISE_SPEED;
 
     pVehicle->AutoPilot.NewLane = pVehicle->AutoPilot.OldLane = 0;
 

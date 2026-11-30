@@ -6,6 +6,8 @@
 
 #define MAX_NUM_TAGS 150
 #define TAG_SPRAYED_ALPHA 228
+#define TAG_MESSAGE_TIME 5000  // real name unknown: the tags-sprayed message's, when one is sprayed
+#define TAG_MATERIAL_INDEX 1  // real name unknown: the tag's own material, the geometry's second
 
 class CEntity;
 class CRect;

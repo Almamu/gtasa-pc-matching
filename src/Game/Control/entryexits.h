@@ -15,6 +15,41 @@ class CVector2D;
 // the entry-exit pool's size. Real name unknown: Android has a literal (455 there)
 #define NUM_ENTRY_EXITS 400  // real name unknown
 
+// CEntryExitManager's quad tree over the world, its stack of the entry exits the player went through, the objects it
+// moves into every area for a transition, and an entry exit's title. Real names unknown: Android has the literals
+#define ENTRYEXIT_WORLD_HALF_SIZE 3000.0f  // real name unknown
+#define ENTRYEXIT_QUADTREE_DEPTH 4  // real name unknown
+#define ENTRYEXIT_STACK_SIZE 4  // real name unknown
+#define ENTRYEXIT_MAX_VISIBLE_ENTITIES 32  // real name unknown
+#define ENTRYEXIT_VISIBLE_OBJECTS_RANGE 6.0f  // real name unknown: GetObjectsInFrustum's far plane for them
+#define ENTRYEXIT_TITLE_LENGTH 8  // real name unknown; Renderer/2DEffect.h defines it too, identically
+
+// the yellow cone marking an enabled entry exit near the camera
+#define ENTRYEXIT_MARKER_AHEAD_DIST 30.0f  // real name unknown: the search square's centre ahead of the camera
+#define ENTRYEXIT_MARKER_SEARCH_RANGE 30.0f  // real name unknown: and its half size
+#define ENTRYEXIT_MARKER_VISIBLE_RADIUS 1.0f  // real name unknown
+#define ENTRYEXIT_MARKER_RANGE 40.0f  // real name unknown: from the camera, in 2D
+#define ENTRYEXIT_MARKER_Z_OFFSET 1.0f  // real name unknown
+#define ENTRYEXIT_MARKER_SIZE 2.0f  // real name unknown
+#define ENTRYEXIT_MARKER_PERIOD 1024  // real name unknown: PlaceMarkerCone's nPeriod
+#define ENTRYEXIT_MARKER_PULSE_FRACTION 1.0f  // real name unknown: PlaceMarkerCone's fPulseFrac
+#define ENTRYEXIT_MARKER_ROTATE_RATE 5  // real name unknown: PlaceMarkerCone's nRotRate
+
+// an entry exit's area and its transition
+#define ENTRYEXIT_RAISE_Z 1.0f  // real name unknown: AddOne raises the area and the spawn point by this
+#define ENTRYEXIT_AREA_HEIGHT 1.0f  // real name unknown: IsInArea's z tolerance
+#define ENTRYEXIT_WARP_DIST 10.0f  // real name unknown: a spawn point further than this from the door is a warp
+#define ENTRYEXIT_DOOR_RANGE 10.0f  // real name unknown: the door the player walks to is within this
+#define ENTRYEXIT_DOOR_SEARCH_SIZE 100  // real name unknown: FindNearestDoor's buffer of objects
+#define ENTRYEXIT_WALK_IN_DIST 4.0f  // real name unknown: with no door, the player walks this far towards the spawn
+#define ENTRYEXIT_QUICK_FADE_TIME 0.5f  // real name unknown: the fade out with no walk in (or in a vehicle)
+#define ENTRYEXIT_FADE_TIME 1.0f  // real name unknown: the fade out after the walk in, and the fade in
+#define ENTRYEXIT_DEFAULT_PEDS_TO_SPAWN 5  // real name unknown: GenerateAmbientPeds overwrites it at once
+#define ENTRYEXIT_TELEPORT_TEST_RADIUS 0.35f  // real name unknown: the sphere a spawn point must be clear for
+#define ENTRYEXIT_TELEPORT_NUM_ANGLES 8  // real name unknown: the eighth turns EIGHTH_TURN_ANGLE steps round
+#define ENTRYEXIT_TELEPORT_NEAR_RING 1.25f  // real name unknown: the first ring tried round a blocked spawn point
+#define ENTRYEXIT_TELEPORT_FAR_RING 2.0f  // real name unknown: and the second
+
 // CEntryExit::flags (Android's names)
 #define EEFLAG_RUBBISH_VISIBLE 0x0001
 #define EEFLAG_SKIP_WALK_IN 0x0002
@@ -35,7 +70,7 @@ class CVector2D;
 class CEntryExit
 {
 public:
-    char cTitle[8];
+    char cTitle[ENTRYEXIT_TITLE_LENGTH];
     CRect rect;
     float pz;
     float prot;
@@ -96,10 +131,10 @@ public:
 private:
     static CEntryExit *mp_Active;
 public:
-    static CEntryExit *ms_entryExitStack[4];
+    static CEntryExit *ms_entryExitStack[ENTRYEXIT_STACK_SIZE];
     static int32 ms_entryExitStackPosn;
 private:
-    static CEntity *ms_visibleEntityList[32];
+    static CEntity *ms_visibleEntityList[ENTRYEXIT_MAX_VISIBLE_ENTITIES];
 public:
     static int32 ms_numVisibleEntities;
 private:

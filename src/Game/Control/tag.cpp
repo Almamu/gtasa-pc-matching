@@ -95,9 +95,9 @@ void CTagManager::SetAlpha(CEntity *pEntity, uint8 alpha)
     if (bJustSprayed && !TheCamera.m_WideScreenOn)
     {
         if (ms_numTagged == ms_numTags)
-            CGarages::TriggerMessage((char *)"TAG_ALL", -1, 5000, -1);
+            CGarages::TriggerMessage((char *)"TAG_ALL", -1, TAG_MESSAGE_TIME, -1);
         else
-            CGarages::TriggerMessage((char *)"TAG_ONE", ms_numTagged, 5000, ms_numTags);
+            CGarages::TriggerMessage((char *)"TAG_ONE", ms_numTagged, TAG_MESSAGE_TIME, ms_numTags);
     }
 }
 
@@ -206,7 +206,7 @@ void CTagManager::SetupAtomic(RpAtomic *pAtomic)
 {
     RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
 
-    RpMaterial *pMaterial = RpGeometryGetMaterial(pGeom, 1);
+    RpMaterial *pMaterial = RpGeometryGetMaterial(pGeom, TAG_MATERIAL_INDEX);
 
     pMaterial->pipeline = gpTagMaterialPipe;
 
@@ -221,7 +221,7 @@ void CTagManager::RenderTagForPC(RpAtomic *pAtomic)
 {
     RwRGBA matCol;
     RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
-    RpMaterial *pMaterial = RpGeometryGetMaterial(pGeom, 1);
+    RpMaterial *pMaterial = RpGeometryGetMaterial(pGeom, TAG_MATERIAL_INDEX);
     matCol = *RpMaterialGetColor(pMaterial);
     matCol.alpha = GetAlpha(pAtomic) * CVisibilityPlugins::GetUserValue(pAtomic) / 255;
     RpMaterialSetColor(pMaterial, &matCol);

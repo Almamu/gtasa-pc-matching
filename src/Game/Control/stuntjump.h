@@ -33,6 +33,18 @@ typedef class CPool<CStuntJump, CStuntJump> CStuntJumpPool;
 
 #define NUM_STUNT_JUMPS (256)
 
+// CStuntJumpManager::Update's tuning: the speed a jump needs, its slow motion, its timings (ms) and the reward for
+// the last one
+#define STUNTJUMP_SPEED_SCALE 50.0f  // real name unknown: the move speed (per frame) to units per second
+#define STUNTJUMP_MIN_SPEED 20.0f  // real name unknown
+#define STUNTJUMP_TIME_SCALE 0.3f  // real name unknown
+#define STUNTJUMP_MIN_JUMP_TIME 100  // real name unknown: a collision before this doesn't end the jump
+#define STUNTJUMP_PASSENGER_SPEECH_TIME 1000  // real name unknown: a passenger comments once the jump lasts this long
+#define STUNTJUMP_LANDED_TIME 300  // real name unknown: the slow motion goes on this long after the landing
+#define STUNTJUMP_ALL_DONE_REWARD 10000  // real name unknown: the last jump's score, whatever its own
+#define STUNTJUMP_MESSAGE_TIME 5000  // real name unknown
+#define STUNTJUMP_REWARD_MESSAGE_TIME 6000  // real name unknown
+
 class CStuntJumpManager
 {
 public:

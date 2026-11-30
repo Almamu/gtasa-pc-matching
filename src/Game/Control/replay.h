@@ -292,6 +292,143 @@ public:
 #define REPLAY_MODE_RECORD 0
 #define REPLAY_MODE_PLAYBACK 1
 
+// the packet types, each packet's first byte (FindSizeOfPacket's cases). Real names unknown: named from what
+// RecordThisFrame writes and PlayBackThisFrameInterpolation reads
+#define REPLAY_PACKET_END 0  // real name unknown: the end of the packets in a buffer
+#define REPLAY_PACKET_VEHICLE 1  // real name unknown: CPacketVehicleUpdate alone (cars, quads, boats, trailers...)
+#define REPLAY_PACKET_BIKE 2  // real name unknown: CPacketBikeUpdate
+#define REPLAY_PACKET_NEW_PED 3  // real name unknown: CPacketNewPed
+#define REPLAY_PACKET_PED_UPDATE 4  // real name unknown: CPacketPedUpdate
+#define REPLAY_PACKET_CAMERA 5  // real name unknown: CPacketCamera
+#define REPLAY_PACKET_CLOCK 6  // real name unknown: CPacketClock
+#define REPLAY_PACKET_WEATHER 7  // real name unknown: CPacketWeather
+#define REPLAY_PACKET_END_OF_FRAME 8  // real name unknown: the end of a recorded frame
+#define REPLAY_PACKET_TIMER 9  // real name unknown: CPacketTimer
+#define REPLAY_PACKET_BULLET_TRACE 10  // real name unknown: CPacketBulletTrace
+#define REPLAY_PACKET_UNUSED 11  // real name unknown: only FindSizeOfPacket knows it, nothing writes or reads it
+#define REPLAY_PACKET_MISC 12  // real name unknown: CPacketMisc
+#define REPLAY_PACKET_DELETED_VEHICLE 13  // real name unknown: CPacketDeletedVehicle
+#define REPLAY_PACKET_DELETED_PED 14  // real name unknown: CPacketDeletedPed
+#define REPLAY_PACKET_BMX 15  // real name unknown: CPacketBmxUpdate
+#define REPLAY_PACKET_HELI 16  // real name unknown: CPacketHeliUpdate
+#define REPLAY_PACKET_PLANE 17  // real name unknown: CPacketPlaneUpdate
+#define REPLAY_PACKET_TRAIN 18  // real name unknown: CPacketTrainUpdate
+#define REPLAY_PACKET_PLAYER_CLOTHES 19  // real name unknown: CPacketPlayerClothes
+
+// the packets' sizes in bytes, as FindSizeOfPacket gives them and the recording and playback step over them.
+// Real names unknown
+#define REPLAY_PACKET_END_SIZE 0x4  // real name unknown
+#define REPLAY_PACKET_VEHICLE_SIZE 0x34  // real name unknown
+#define REPLAY_PACKET_BIKE_SIZE 0x38  // real name unknown
+#define REPLAY_PACKET_NEW_PED_SIZE 0x8  // real name unknown
+#define REPLAY_PACKET_PED_UPDATE_SIZE 0x34  // real name unknown
+#define REPLAY_PACKET_CAMERA_SIZE 0x58  // real name unknown
+#define REPLAY_PACKET_CLOCK_SIZE 0x4  // real name unknown
+#define REPLAY_PACKET_WEATHER_SIZE 0x8  // real name unknown
+#define REPLAY_PACKET_END_OF_FRAME_SIZE 0x4  // real name unknown
+#define REPLAY_PACKET_TIMER_SIZE 0x8  // real name unknown
+#define REPLAY_PACKET_BULLET_TRACE_SIZE 0x1c  // real name unknown
+#define REPLAY_PACKET_UNUSED_SIZE 0x14  // real name unknown
+#define REPLAY_PACKET_MISC_SIZE 0x10  // real name unknown
+#define REPLAY_PACKET_DELETED_VEHICLE_SIZE 0x4  // real name unknown
+#define REPLAY_PACKET_DELETED_PED_SIZE 0x4  // real name unknown
+#define REPLAY_PACKET_BMX_SIZE 0x38  // real name unknown
+#define REPLAY_PACKET_HELI_SIZE 0x38  // real name unknown
+#define REPLAY_PACKET_PLANE_SIZE 0x3c  // real name unknown
+#define REPLAY_PACKET_TRAIN_SIZE 0x4c  // real name unknown
+#define REPLAY_PACKET_PLAYER_CLOTHES_SIZE 0x78  // real name unknown
+
+// RecordThisFrame's room: what it counts before the vehicles', peds' and traces' packets, what it adds when it checks
+// the buffer, and the bytes it keeps free at a buffer's end (RecordVehicleDeleted and RecordPedDeleted keep them too)
+#define REPLAY_FRAME_BASE_SIZE 0x74  // real name unknown
+#define REPLAY_FRAME_EXTRA_SIZE 0x14  // real name unknown
+#define REPLAY_BUFFER_SPARE 16  // real name unknown
+
+// the bits of the ped update packet's m_nFlags, of the misc packet's m_nFlags, and of the vehicle packet's missing
+// doors (field_2c, a bit per door from the bonnet to the rear right door). Real names unknown
+#define REPLAY_PED_FLAG_VISIBLE 1  // real name unknown: bIsVisible
+#define REPLAY_PED_FLAG_TUNNEL 2  // real name unknown: bTunnel
+#define REPLAY_PED_FLAG_TUNNEL_TRANSITION 4  // real name unknown: bTunnelTransition
+#define REPLAY_MISC_FLAG_VIDEO_CAM 1  // real name unknown: CSpecialFX::bVideoCam
+#define REPLAY_MISC_FLAG_LIFT_CAM 2  // real name unknown: CSpecialFX::bLiftCam
+#define REPLAY_MISSING_BONNET 1  // real name unknown
+#define REPLAY_MISSING_BOOT 2  // real name unknown
+#define REPLAY_MISSING_FRONT_LEFT_DOOR 4  // real name unknown
+#define REPLAY_MISSING_FRONT_RIGHT_DOOR 8  // real name unknown
+#define REPLAY_MISSING_REAR_LEFT_DOOR 0x10  // real name unknown
+#define REPLAY_MISSING_REAR_RIGHT_DOOR 0x20  // real name unknown
+
+// how the packets squeeze values into bytes: the range kept, the factor that packs a value and the one that unpacks
+// it (StorePedAnimations and RestorePedAnimations, the vehicle packets' Fill and Extract, the ped update packet).
+// Real names unknown
+#define REPLAY_ANIM_TIME_MAX 4.0f  // real name unknown
+#define REPLAY_ANIM_TIME_PACK 63.75f  // real name unknown
+#define REPLAY_ANIM_TIME_UNPACK 0.015686275f  // real name unknown
+#define REPLAY_ANIM_SPEED_MAX 3.0f  // real name unknown
+#define REPLAY_ANIM_SPEED_PACK 85.0f  // real name unknown
+#define REPLAY_ANIM_SPEED_UNPACK 0.011764706f  // real name unknown
+#define REPLAY_ANIM_SPEED_PACKED_NORMAL 85  // real name unknown: a speed of 1 packed, kept when there's no animation
+#define REPLAY_ANIM_BLEND_MAX 2.0f  // real name unknown
+#define REPLAY_ANIM_BLEND_PACK 127.5f  // real name unknown
+#define REPLAY_ANIM_BLEND_UNPACK 0.007843138f  // real name unknown
+#define REPLAY_ANGLE_PACK 40.764328f  // real name unknown: a heading or angle in radians to a signed byte (128 / pi)
+#define REPLAY_ANGLE_UNPACK 0.02453125f  // real name unknown
+#define REPLAY_DOOR_ANGLE_PACK 20.222929f  // real name unknown
+#define REPLAY_DOOR_ANGLE_UNPACK 0.04944882f  // real name unknown
+#define REPLAY_STEER_PACK 50.0f  // real name unknown: m_fSteerAngle
+#define REPLAY_STEER_UNPACK 0.02f  // real name unknown
+#define REPLAY_WHEEL_RATIO_PACK 50.0f  // real name unknown: an automobile's m_aWheelRatios
+#define REPLAY_WHEEL_RATIO_UNPACK 0.02f  // real name unknown
+#define REPLAY_LEAN_PACK 50.0f  // real name unknown: the ride animation's lean and bar steer angles
+#define REPLAY_LEAN_UNPACK 0.02f  // real name unknown
+#define REPLAY_MOVE_SPEED_MAX 4.0f  // real name unknown
+#define REPLAY_MOVE_SPEED_PACK 8000.0f  // real name unknown
+#define REPLAY_MOVE_SPEED_UNPACK 0.000125f  // real name unknown
+#define REPLAY_VEHICLE_HEALTH_MAX 1000.0f  // real name unknown
+#define REPLAY_VEHICLE_HEALTH_PACK 0.25f  // real name unknown
+#define REPLAY_VEHICLE_HEALTH_UNPACK 4  // real name unknown
+#define REPLAY_GAS_PEDAL_PACK 100.0f  // real name unknown
+#define REPLAY_GAS_PEDAL_UNPACK 0.01f  // real name unknown
+#define REPLAY_LIGHTING_PACK 100.0f  // real name unknown: a ped's m_lightingFromCollision
+#define REPLAY_LIGHTING_UNPACK 0.01f  // real name unknown
+
+// TriggerPlayback's camera modes (SetUpReplayCamera): the recorded camera, looking straight down from above the point
+// the replay camera looks at, or looking at it from TriggerPlayback's coordinates. Real names unknown
+#define REPLAY_CAM_MODE_RECORDED 0  // real name unknown
+#define REPLAY_CAM_MODE_TOP_DOWN 1  // real name unknown
+#define REPLAY_CAM_MODE_FIXED 2  // real name unknown
+#define REPLAY_TOP_DOWN_CAM_HEIGHT 15.0f  // real name unknown
+
+// ProcessLookAroundCam's mouse look: the mouse's scale and dead zone, the distance and pitch limits, the frames it
+// stays on after the mouse stops, the zoom speed, the step back from a wall it hits and the near clip plane.
+// Real names unknown
+#define REPLAY_LOOK_AROUND_MOUSE_SCALE 0.005f  // real name unknown
+#define REPLAY_LOOK_AROUND_MOUSE_THRESHOLD 0.01f  // real name unknown
+#define REPLAY_LOOK_AROUND_MAX_DIST 15.0f  // real name unknown
+#define REPLAY_LOOK_AROUND_MIN_DIST 3.0f  // real name unknown
+#define REPLAY_LOOK_AROUND_FRAMES 60  // real name unknown
+#define REPLAY_LOOK_AROUND_ZOOM_SCALE 2.0f  // real name unknown
+#define REPLAY_LOOK_AROUND_MIN_PITCH 0.1f  // real name unknown
+#define REPLAY_LOOK_AROUND_MAX_PITCH 1.5f  // real name unknown
+#define REPLAY_WALL_STEP 0.25f  // real name unknown: the look-around camera's step back from a wall it hits
+#define REPLAY_NEAR_CLIP_PLANE 0.5f  // real name unknown
+
+// the rest: Update's time between recorded frames (ms), Display's flashing "REPLAY" (the frame counter's bit that
+// flashes it, its scale, its centre size's margin and the screen fractions it's printed at), TriggerPlayback's and
+// FinishPlayback's fades (seconds), the field of view and the radius of the temporary objects cleared, and replay.rep's
+// header length. Real names unknown
+#define REPLAY_RECORD_INTERVAL 26  // real name unknown
+#define REPLAY_TEXT_FLASH_BIT 0x20  // real name unknown
+#define REPLAY_TEXT_SCALE 1.5f  // real name unknown
+#define REPLAY_TEXT_MARGIN 20  // real name unknown
+#define REPLAY_TEXT_X_DIVISOR 10  // real name unknown
+#define REPLAY_TEXT_Y_DIVISOR 15  // real name unknown
+#define REPLAY_START_FADE_TIME 1.5f  // real name unknown
+#define REPLAY_FINISH_FADE_TIME 1.0f  // real name unknown
+#define REPLAY_FOV 70.0f  // real name unknown
+#define REPLAY_TEMP_OBJECT_CLEAR_RADIUS 999999.9f  // real name unknown
+#define REPLAY_FILE_HEADER_SIZE 8  // real name unknown: "GtaSA29" and its terminator
+
 class CReplay
 {
 public:

@@ -98,9 +98,9 @@ void CStuntJumpManager::Update()
         if (pVehicle->m_nNoOfCollisionRecords != 0)
             return;
 
-        float fCarSpeed = pVehicle->m_vecMoveSpeed.Magnitude() * 50.0f;
+        float fCarSpeed = pVehicle->m_vecMoveSpeed.Magnitude() * STUNTJUMP_SPEED_SCALE;
 
-        if (fCarSpeed < 20.0f)
+        if (fCarSpeed < STUNTJUMP_MIN_SPEED)
             return;
 
         for (int32 i = 0; i < NUM_STUNT_JUMPS; i++)
@@ -122,7 +122,7 @@ void CStuntJumpManager::Update()
                         CStats::IncrementStat(UNIQUE_JUMPS_FOUND, 1.0f);
                     }
 
-                    CTimer::SetTimeScale(0.3f);
+                    CTimer::SetTimeScale(STUNTJUMP_TIME_SCALE);
                     TheCamera.SetCamPositionForFixedMode(mp_Active->m_vecCamera, CVector(0.0f, 0.0f, 0.0f));
                     TheCamera.TakeControl(pVehicle, CCam::MODE_FIXED, CCamera::TRANS_JUMP_CUT, 1);
                 }
@@ -140,7 +140,7 @@ void CStuntJumpManager::Update()
 
         bool bRestore = false;
 
-        if (pVehicle->m_nNoOfCollisionRecords != 0 && m_iTimer >= 100)
+        if (pVehicle->m_nNoOfCollisionRecords != 0 && m_iTimer >= STUNTJUMP_MIN_JUMP_TIME)
         {
             bRestore = true;
         }
@@ -169,7 +169,8 @@ void CStuntJumpManager::Update()
         Int32 OldTimer = m_iTimer;
         m_iTimer += CTimer::GetTimeElapsedInMilliseconds();
 
-        if (m_iTimer > 1000 && OldTimer <= 1000 && FindPlayerVehicle())
+        if (m_iTimer > STUNTJUMP_PASSENGER_SPEECH_TIME && OldTimer <= STUNTJUMP_PASSENGER_SPEECH_TIME &&
+            FindPlayerVehicle())
         {
             CPed *pPassenger = FindPlayerVehicle()->PickRandomPassenger();
             if (pPassenger)
@@ -181,7 +182,7 @@ void CStuntJumpManager::Update()
     {
         m_iTimer += CTimer::GetTimeElapsedInMilliseconds();
 
-        if (m_iTimer < 300)
+        if (m_iTimer < STUNTJUMP_LANDED_TIME)
             return;
 
         CTimer::SetTimeScale(1.0f);
@@ -196,7 +197,7 @@ void CStuntJumpManager::Update()
             CStats::IncrementStat(UNIQUE_JUMPS_DONE, 1.0f);
 
             if (m_iNumCompleted == m_iNumJumps)
-                iScore = 10000;
+                iScore = STUNTJUMP_ALL_DONE_REWARD;
             else
                 iScore = mp_Active->m_iScore;
 
@@ -208,7 +209,7 @@ void CStuntJumpManager::Update()
 
             pString = TheText.Get("USJ");
             if (pString)
-                CMessages::AddBigMessageQ(pString, 5000, 4);
+                CMessages::AddBigMessageQ(pString, STUNTJUMP_MESSAGE_TIME, BIG_MESSAGE_5);
 
             if (m_iNumCompleted == m_iNumJumps)
             {
@@ -219,7 +220,8 @@ void CStuntJumpManager::Update()
 
             pString = TheText.Get("REWARD");
             if (pString)
-                CMessages::AddBigMessageWithNumber(pString, 6000, 5, iScore, -1, -1, -1, -1, -1);
+                CMessages::AddBigMessageWithNumber(pString, STUNTJUMP_REWARD_MESSAGE_TIME, BIG_MESSAGE_6, iScore, -1,
+                                                   -1, -1, -1, -1);
         }
 
         m_jumpState = JUMP_INACTIVE;

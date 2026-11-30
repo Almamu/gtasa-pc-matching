@@ -95,25 +95,25 @@ void COnscreenTimer::Init()
 
     FreezeTimers = false;
 
-    for (loop = 0; loop < 4; loop++)
+    for (loop = 0; loop < NUM_ONSCREEN_COUNTERS; loop++)
     {
         CounterEntry[loop].CounterIndex = 0;
         CounterEntry[loop].CounterIndex2 = 0;
-        for (loop2 = 0; loop2 < 10; loop2++)
+        for (loop2 = 0; loop2 < ONSCREEN_TEXT_KEY_LENGTH; loop2++)
             CounterEntry[loop].CounterTextKey[loop2] = 0;
         CounterEntry[loop].CounterDisplayMethod = COUNTER_DISPLAY_NUMBER;
         CounterEntry[loop].Counter = false;
         CounterEntry[loop].bFlashWhenFirstDisplayed = true;
     }
 
-    for (loop = 0; loop < 1; loop++)
+    for (loop = 0; loop < NUM_ONSCREEN_TIMERS; loop++)
     {
         TimerEntry[loop].ClockIndex = 0;
-        for (loop2 = 0; loop2 < 10; loop2++)
+        for (loop2 = 0; loop2 < ONSCREEN_TEXT_KEY_LENGTH; loop2++)
             TimerEntry[loop].ClockTextKey[loop2] = 0;
         TimerEntry[loop].Clock = false;
         TimerEntry[loop].bCountDown = true;
-        TimerEntry[loop].SecsToStartBeeping = 12;
+        TimerEntry[loop].SecsToStartBeeping = ONSCREEN_TIMER_BEEP_SECS;
     }
 }
 
@@ -132,7 +132,7 @@ void COnscreenTimer::ProcessForDisplay()
     {
         ClockOrCountersToDisplay = false;
 
-        for (loop = 0; loop < 1; loop++)
+        for (loop = 0; loop < NUM_ONSCREEN_TIMERS; loop++)
         {
             pTempTimer = &TimerEntry[loop];
             pTempTimer->Clock = false;
@@ -145,7 +145,7 @@ void COnscreenTimer::ProcessForDisplay()
         }
 
         pTempCounter = CounterEntry;
-        for (loop = 0; loop < 4; loop++, pTempCounter++)
+        for (loop = 0; loop < NUM_ONSCREEN_COUNTERS; loop++, pTempCounter++)
         {
             pTempCounter->Counter = false;
             if (pTempCounter->CounterIndex > 0)
@@ -166,7 +166,7 @@ void COnscreenTimer::Process()
     if (CReplay::Mode == REPLAY_MODE_PLAYBACK || FreezeTimers)
         return;
 
-    for (loop = 0; loop < 1; loop++)
+    for (loop = 0; loop < NUM_ONSCREEN_TIMERS; loop++)
     {
         pTempEntry = &TimerEntry[loop];
         pTempEntry->Process();
@@ -178,14 +178,14 @@ void COnscreenTimer::AddClock(UInt32 NewClockIndex, Char *pTextKey, bool bCountd
     UInt16 loop = 0;
     COnscreenTimerEntry *pTempEntry = &TimerEntry[loop];
 
-    while (loop < 1)
+    while (loop < NUM_ONSCREEN_TIMERS)
     {
         if (pTempEntry->ClockIndex == 0)
         {
             pTempEntry->ClockIndex = NewClockIndex;
             pTempEntry->bCountDown = bCountdown;
             if (pTextKey)
-                strncpy(pTempEntry->ClockTextKey, pTextKey, 10);
+                strncpy(pTempEntry->ClockTextKey, pTextKey, ONSCREEN_TEXT_KEY_LENGTH);
             else
                 pTempEntry->ClockTextKey[0] = 0;
             return;
@@ -206,7 +206,7 @@ void COnscreenTimer::AddCounter(UInt32 NewCounterIndex, UInt16 DisplayMethod, Ch
     {
         pTempEntry->CounterIndex = NewCounterIndex;
         if (pTextKey)
-            strncpy(pTempEntry->CounterTextKey, pTextKey, 10);
+            strncpy(pTempEntry->CounterTextKey, pTextKey, ONSCREEN_TEXT_KEY_LENGTH);
         else
             pTempEntry->CounterTextKey[0] = 0;
         pTempEntry->CounterIndex2 = 0;
@@ -227,7 +227,7 @@ void COnscreenTimer::AddCounterCounter(UInt32 NewCounterIndex1, UInt32 NewCounte
         pTempEntry->CounterIndex = NewCounterIndex1;
         pTempEntry->CounterIndex2 = NewCounterIndex2;
         if (pTextKey)
-            strncpy(pTempEntry->CounterTextKey, pTextKey, 10);
+            strncpy(pTempEntry->CounterTextKey, pTextKey, ONSCREEN_TEXT_KEY_LENGTH);
         else
             pTempEntry->CounterTextKey[0] = 0;
         pTempEntry->CounterDisplayMethod = COUNTER_DISPLAY_NUMBER_NUMBER;
@@ -239,7 +239,7 @@ void COnscreenTimer::ClearClock(UInt32 ClockIndex)
 {
     UInt16 loop;
 
-    for (loop = 0; loop < 1; loop++)
+    for (loop = 0; loop < NUM_ONSCREEN_TIMERS; loop++)
     {
         if (TimerEntry[loop].ClockIndex == ClockIndex)
         {
@@ -255,7 +255,7 @@ void COnscreenTimer::ClearCounter(UInt32 CounterIndex)
 {
     UInt16 loop;
 
-    for (loop = 0; loop < 4; loop++)
+    for (loop = 0; loop < NUM_ONSCREEN_COUNTERS; loop++)
     {
         if (CounterEntry[loop].CounterIndex == CounterIndex)
         {
@@ -272,7 +272,7 @@ void COnscreenTimer::SetCounterFlashWhenFirstDisplayed(UInt32 CounterIndex, Bool
 {
     UInt16 loop;
 
-    for (loop = 0; loop < 4; loop++)
+    for (loop = 0; loop < NUM_ONSCREEN_COUNTERS; loop++)
     {
         if (CounterEntry[loop].CounterIndex == CounterIndex)
             CounterEntry[loop].bFlashWhenFirstDisplayed = bFlash;
@@ -295,7 +295,7 @@ void COnscreenTimer::SetCounterColourID(UInt32 CounterIndex, uint8 ColourID)
 {
     UInt16 loop;
 
-    for (loop = 0; loop < 4; loop++)
+    for (loop = 0; loop < NUM_ONSCREEN_COUNTERS; loop++)
     {
         if (CounterEntry[loop].CounterIndex == CounterIndex)
             CounterEntry[loop].SetColourID(ColourID);

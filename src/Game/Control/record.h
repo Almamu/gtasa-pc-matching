@@ -8,6 +8,16 @@
 #define VEHICLE_RECORDING_MATRIX_SCALE 127.0f
 #define VEHICLE_RECORDING_STEER_SCALE 20.0f
 #define VEHICLE_RECORDING_PEDAL_SCALE 100.0f
+#define VEHICLE_RECORDING_SPEED_SCALE 16383.5f  // real name unknown: Android's getters have the literal
+
+// SaveOrRetrieveDataForThisFrame's step (the time since four frames back, a quarter of it per frame) and the step it
+// complains about, the radius it marks round a playback for collision with a train, RegisterRecordingFile's number for
+// a name it can't read, and the most Load reads. Real names unknown: Android has the literals
+#define VEHICLE_RECORDING_TIME_STEP_SCALE 0.25f  // real name unknown
+#define VEHICLE_RECORDING_BIG_STEP 500.0f  // real name unknown
+#define VEHICLE_RECORDING_TRAIN_COLLISION_RANGE 5.0f  // real name unknown
+#define VEHICLE_RECORDING_DEFAULT_FILE_NUMBER 850  // real name unknown
+#define VEHICLE_RECORDING_MAX_FILE_SIZE 9999999  // real name unknown
 
 class CMatrix;
 class CVector;
@@ -36,9 +46,9 @@ public:
     float CoorsY;
     float CoorsZ;
     // In parentheses, a product with the getter's result multiplies by the reciprocal first, as InterpolateInfoForCar does
-    float GetSpeedX() { return (SpeedX / 16383.5f); }
-    float GetSpeedY() { return (SpeedY / 16383.5f); }
-    float GetSpeedZ() { return (SpeedZ / 16383.5f); }
+    float GetSpeedX() { return (SpeedX / VEHICLE_RECORDING_SPEED_SCALE); }
+    float GetSpeedY() { return (SpeedY / VEHICLE_RECORDING_SPEED_SCALE); }
+    float GetSpeedZ() { return (SpeedZ / VEHICLE_RECORDING_SPEED_SCALE); }
     void SetSpeedX(float);
     void SetSpeedY(float);
     void SetSpeedZ(float);

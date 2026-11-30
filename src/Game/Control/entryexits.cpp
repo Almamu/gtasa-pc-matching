@@ -69,16 +69,17 @@ int32 CEntryExitManager::ms_entryExitStackPosn;
 CEntryExit *CEntryExit::ms_spawnPoint;
 CEntity *CEntryExit::ms_pDoor;
 bool CEntryExit::ms_bWarping;
-CEntity *CEntryExitManager::ms_visibleEntityList[32];
+CEntity *CEntryExitManager::ms_visibleEntityList[ENTRYEXIT_MAX_VISIBLE_ENTITIES];
 int32 CEntryExitManager::ms_oldAreaCode;
 bool CEntryExitManager::ms_bBurglaryHousesEnabled;
-CEntryExit *CEntryExitManager::ms_entryExitStack[4];
+CEntryExit *CEntryExitManager::ms_entryExitStack[ENTRYEXIT_STACK_SIZE];
 
 void CEntryExitManager::Init()
 {
-    CRect worldBB(-3000.0f, -3000.0f, 3000.0f, 3000.0f);
+    CRect worldBB(-ENTRYEXIT_WORLD_HALF_SIZE, -ENTRYEXIT_WORLD_HALF_SIZE, ENTRYEXIT_WORLD_HALF_SIZE,
+                  ENTRYEXIT_WORLD_HALF_SIZE);
 
-    mp_QuadTree = new CQuadTreeNode(worldBB, 4);
+    mp_QuadTree = new CQuadTreeNode(worldBB, ENTRYEXIT_QUADTREE_DEPTH);
 
     ms_exitEnterState = EE_DOING_NOTHING;
     ms_bDisabled = false;
@@ -147,7 +148,8 @@ void CEntryExitManager::Update()
     if (ms_exitEnterState == EE_DOING_NOTHING)
     {
         CPtrListSingleLink Found;
-        CRect rect(TheCamera.GetPosition() + 30.0f * TheCamera.GetMatrix().GetForward(), 30.0f);
+        CRect rect(TheCamera.GetPosition() + ENTRYEXIT_MARKER_AHEAD_DIST * TheCamera.GetMatrix().GetForward(),
+                   ENTRYEXIT_MARKER_SEARCH_RANGE);
 
         mp_QuadTree->GetAllMatching(rect, Found);
 
@@ -165,15 +167,17 @@ void CEntryExitManager::Update()
                 pEntryExit->rect.GetCentre(posn.x, posn.y);
                 posn.z = pEntryExit->pz;
 
-                if (TheCamera.IsSphereVisible(posn, 1.0f) && !bDisabled &&
+                if (TheCamera.IsSphereVisible(posn, ENTRYEXIT_MARKER_VISIBLE_RADIUS) && !bDisabled &&
                     CClock::GetIsTimeInRange(pEntryExit->openTime, pEntryExit->shutTime))
                 {
                     CVector camToEE = posn - TheCamera.GetPosition();
                     camToEE.z = 0.0f;
-                    if (camToEE.MagnitudeSqr() < 40.0f * 40.0f)
+                    if (camToEE.MagnitudeSqr() < ENTRYEXIT_MARKER_RANGE * ENTRYEXIT_MARKER_RANGE)
                     {
-                        posn.z += 1.0f;
-                        C3dMarkers::PlaceMarkerCone((u_native)pEntryExit, posn, 2.0f, 255, 255, 0, 255, 1024, 1.0f, 5, 0);
+                        posn.z += ENTRYEXIT_MARKER_Z_OFFSET;
+                        C3dMarkers::PlaceMarkerCone((u_native)pEntryExit, posn, ENTRYEXIT_MARKER_SIZE, 255, 255, 0, 255,
+                                                    ENTRYEXIT_MARKER_PERIOD, ENTRYEXIT_MARKER_PULSE_FRACTION,
+                                                    ENTRYEXIT_MARKER_ROTATE_RATE, 0);
                     }
                 }
             }
@@ -246,7 +250,7 @@ void CEntryExitManager::SetEntryExitFlag(const char *pName, uint32 flag, bool bS
         {
             CEntryExit *p_newEntryExit = mp_poolEntryExits->GetSlot(i);
 
-            if (strnicmp(p_newEntryExit->cTitle, pName, 8) == 0)
+            if (strnicmp(p_newEntryExit->cTitle, pName, ENTRYEXIT_TITLE_LENGTH) == 0)
             {
                 if (bSet)
                     p_newEntryExit->flags |= flag;
@@ -310,11 +314,11 @@ int32 CEntryExitManager::AddOne(float px, float py, float pz, float prot, float 
     p_newEntryExit->rect.bottom = py - wy * 0.5f;
     p_newEntryExit->rect.right = px + wx * 0.5f;
     p_newEntryExit->rect.top = py + wy * 0.5f;
-    p_newEntryExit->pz = pz + 1.0f;
+    p_newEntryExit->pz = pz + ENTRYEXIT_RAISE_Z;
     p_newEntryExit->prot = DEGTORAD(prot);
     p_newEntryExit->spawnx = spawnx;
     p_newEntryExit->spawny = spawny;
-    p_newEntryExit->spawnz = spawnz + 1.0f;
+    p_newEntryExit->spawnz = spawnz + ENTRYEXIT_RAISE_Z;
     p_newEntryExit->spawnrot = spawnrot;
     p_newEntryExit->areacode = areacode;
     p_newEntryExit->extracol = extracol;
@@ -327,7 +331,7 @@ int32 CEntryExitManager::AddOne(float px, float py, float pz, float prot, float 
 
     if (p_cTitle)
     {
-        strncpy(p_newEntryExit->cTitle, p_cTitle, 8);
+        strncpy(p_newEntryExit->cTitle, p_cTitle, ENTRYEXIT_TITLE_LENGTH);
     }
     else
     {
@@ -404,7 +408,7 @@ int32 CEntryExitManager::GetEntryExitIndex(const char *pName, uint8 flagsSet, ui
     {
         CEntryExit *pEE = mp_poolEntryExits->GetSlot(i);
         if (pEE && (pEE->flags & flagsSet) == flagsSet && (pEE->flags & flagsClear) == 0 &&
-            strnicmp(pEE->cTitle, pName, 8) == 0)
+            strnicmp(pEE->cTitle, pName, ENTRYEXIT_TITLE_LENGTH) == 0)
             return i;
     }
 
@@ -586,7 +590,7 @@ bool CEntryExit::IsInArea(const CVector &posn)
 {
     if (prot == 0.0f)
     {
-        if (rect.IsInside(CVector2D(posn)) && CMaths::Abs(posn.z - pz) < 1.0f)
+        if (rect.IsInside(CVector2D(posn)) && CMaths::Abs(posn.z - pz) < ENTRYEXIT_AREA_HEIGHT)
             return true;
     }
     else
@@ -601,7 +605,7 @@ bool CEntryExit::IsInArea(const CVector &posn)
         relpos = mat * relpos;
         relpos += centre;
 
-        if (rect.IsInside(CVector2D(relpos)) && CMaths::Abs(posn.z - pz) < 1.0f)
+        if (rect.IsInside(CVector2D(relpos)) && CMaths::Abs(posn.z - pz) < ENTRYEXIT_AREA_HEIGHT)
             return true;
     }
 
@@ -653,7 +657,7 @@ bool CEntryExit::TransitionStarted(CPed *pPed)
 
     if (!(flags & (EEFLAG_SKIP_WALK_IN | EEFLAG_NO_TELEPORT)) && !pPed->m_nPedFlags.bInVehicle)
     {
-        if (vec.Magnitude() > 10.0f)
+        if (vec.Magnitude() > ENTRYEXIT_WARP_DIST)
             ms_bWarping = true;
         else
             ms_bWarping = false;
@@ -666,7 +670,7 @@ bool CEntryExit::TransitionStarted(CPed *pPed)
         CVector Source;
         CVector LookAt;
 
-        CEntity *pDoor = CEntryExitManager::FindNearestDoor(*this, 10.0f);
+        CEntity *pDoor = CEntryExitManager::FindNearestDoor(*this, ENTRYEXIT_DOOR_RANGE);
 
         if (pDoor)
         {
@@ -681,7 +685,7 @@ bool CEntryExit::TransitionStarted(CPed *pPed)
         }
         else if (!ms_bWarping)
         {
-            CTask *pTask = new CTaskComplexGotoDoorAndOpen(posn, vec * 4.0f + posn);
+            CTask *pTask = new CTaskComplexGotoDoorAndOpen(posn, vec * ENTRYEXIT_WALK_IN_DIST + posn);
             CEventScriptCommand event(TASK_PRIORITY_PRIMARY, pTask, false);
             pPed->GetPedIntelligence()->AddEvent(event, false);
         }
@@ -700,7 +704,7 @@ bool CEntryExit::TransitionStarted(CPed *pPed)
     }
     else
     {
-        if (vec.Magnitude() > 10.0f)
+        if (vec.Magnitude() > ENTRYEXIT_WARP_DIST)
             ms_bWarping = true;
     }
 
@@ -731,7 +735,7 @@ bool CEntryExit::TransitionFinished(CPed *pPed)
         case EE_DOING_NOTHING:
         {
             TheCamera.SetFadeColour(0, 0, 0);
-            TheCamera.Fade(0.5f, CCamera::FADE_OUT);
+            TheCamera.Fade(ENTRYEXIT_QUICK_FADE_TIME, CCamera::FADE_OUT);
             CEntryExitManager::ms_exitEnterState = EE_CAMERA_FADE;
 
             CPedGroup *pPedGroup = CPedGroups::GetPedsGroup(pPed);
@@ -795,7 +799,7 @@ bool CEntryExit::TransitionFinished(CPed *pPed)
                     CTaskTypes::TASK_COMPLEX_GOTO_DOOR_AND_OPEN)
             {
                 TheCamera.SetFadeColour(0, 0, 0);
-                TheCamera.Fade(1.0f, CCamera::FADE_OUT);
+                TheCamera.Fade(ENTRYEXIT_FADE_TIME, CCamera::FADE_OUT);
                 CEntryExitManager::ms_exitEnterState = EE_CAMERA_FADE;
             }
 
@@ -887,7 +891,7 @@ bool CEntryExit::TransitionFinished(CPed *pPed)
         CVector vehicleSpawn = spawn;
         CVehicle *pVehicle = pPed->m_pMyVehicle;
 
-        vehicleSpawn.z -= 1.0f;
+        vehicleSpawn.z -= ENTRYEXIT_RAISE_Z;
         vehicleSpawn.z += pVehicle->GetHeightAboveRoad();
 
         pVehicle->Teleport(vehicleSpawn, false);
@@ -903,7 +907,7 @@ bool CEntryExit::TransitionFinished(CPed *pPed)
         pPed->SetHeading(pPed->m_fCurrentHeading);
     }
 
-    TheCamera.Fade(1.0f, CCamera::FADE_IN);
+    TheCamera.Fade(ENTRYEXIT_FADE_TIME, CCamera::FADE_IN);
 
     CTheScripts::ClearSpaceForMissionEntity(pPed->GetPosition(), pPed);
 
@@ -1019,7 +1023,7 @@ void CEntryExit::GenerateAmbientPeds(const CVector &spawn)
             !stricmp("POLICE4", cTitle))
             CPopulation::bInPoliceStation = true;
 
-        Int32 PedsToSpawn = 5;
+        Int32 PedsToSpawn = ENTRYEXIT_DEFAULT_PEDS_TO_SPAWN;
 
         if (pLink)
             PedsToSpawn = pLink->NumRandomPedsToCreate;
@@ -1081,7 +1085,8 @@ void CEntryExit::GetPositionRelativeToOutsideWorld(CVector &posn)
 
 bool IsTeleportPointValid(const CVector &initPosn, const CVector &posn)
 {
-    if (!CWorld::TestSphereAgainstWorld(posn, 0.35f, NULL, true, true, true, true, true, false) &&
+    if (!CWorld::TestSphereAgainstWorld(posn, ENTRYEXIT_TELEPORT_TEST_RADIUS, NULL, true, true, true, true, true,
+                                        false) &&
         CWorld::GetIsLineOfSightClear(initPosn, posn, true, true, false, true, true, false, false))
         return true;
     return false;
@@ -1091,13 +1096,14 @@ void CEntryExit::FindValidTeleportPoint(CVector &posn)
 {
     posn = CVector(ms_spawnPoint->spawnx, ms_spawnPoint->spawny, ms_spawnPoint->spawnz);
 
-    if (!CWorld::TestSphereAgainstWorld(posn, 0.35f, NULL, true, true, true, true, true, false))
+    if (!CWorld::TestSphereAgainstWorld(posn, ENTRYEXIT_TELEPORT_TEST_RADIUS, NULL, true, true, true, true, true,
+                                        false))
         return;
 
-    for (int32 i = 0; i < 8; i++)
+    for (int32 i = 0; i < ENTRYEXIT_TELEPORT_NUM_ANGLES; i++)
     {
-        float x = CMaths::Cos(EIGHTH_TURN_ANGLE(i)) * 1.25f;
-        float y = CMaths::Sin(EIGHTH_TURN_ANGLE(i)) * 1.25f;
+        float x = CMaths::Cos(EIGHTH_TURN_ANGLE(i)) * ENTRYEXIT_TELEPORT_NEAR_RING;
+        float y = CMaths::Sin(EIGHTH_TURN_ANGLE(i)) * ENTRYEXIT_TELEPORT_NEAR_RING;
         CVector newPosn = posn;
 
         newPosn.x += x;
@@ -1109,10 +1115,10 @@ void CEntryExit::FindValidTeleportPoint(CVector &posn)
         }
     }
 
-    for (int32 i = 0; i < 8; i++)
+    for (int32 i = 0; i < ENTRYEXIT_TELEPORT_NUM_ANGLES; i++)
     {
-        float x = CMaths::Cos(EIGHTH_TURN_ANGLE(i)) * 2.0f;
-        float y = CMaths::Sin(EIGHTH_TURN_ANGLE(i)) * 2.0f;
+        float x = CMaths::Cos(EIGHTH_TURN_ANGLE(i)) * ENTRYEXIT_TELEPORT_FAR_RING;
+        float y = CMaths::Sin(EIGHTH_TURN_ANGLE(i)) * ENTRYEXIT_TELEPORT_FAR_RING;
         CVector newPosn = posn;
 
         newPosn.x += x;
@@ -1242,7 +1248,7 @@ int32 CEntryExitManager::FindNearestEntryExit(const CVector2D &pos, float range,
 
 CEntity *CEntryExitManager::FindNearestDoor(const CEntryExit &entryExit, float range)
 {
-    CEntity *pNearEntities[100];
+    CEntity *pNearEntities[ENTRYEXIT_DOOR_SEARCH_SIZE];
     CEntity *pResult = NULL;
     int16 numNearEntities;
     float nearestDist = range;
@@ -1251,8 +1257,8 @@ CEntity *CEntryExitManager::FindNearestDoor(const CEntryExit &entryExit, float r
     entryExit.rect.GetCentre(centre.x, centre.y);
     centre.z = entryExit.pz;
 
-    CWorld::FindObjectsInRange(centre, range, false, &numNearEntities, 100, pNearEntities, false, false, false, true,
-                               false);
+    CWorld::FindObjectsInRange(centre, range, false, &numNearEntities, ENTRYEXIT_DOOR_SEARCH_SIZE, pNearEntities, false,
+                               false, false, true, false);
 
     while (numNearEntities--)
     {
@@ -1278,11 +1284,11 @@ void CEntryExitManager::SetAreaCodeForVisibleObjects()
 {
     // 256 bytes in on PC (c8e1c8), where Android's text has &PC_Scratch[256]
     CEntity **pSprEntities = (CEntity **)&PC_Scratch[64];
-    int32 num = CRenderer::GetObjectsInFrustum(pSprEntities, 6.0f, NULL);
+    int32 num = CRenderer::GetObjectsInFrustum(pSprEntities, ENTRYEXIT_VISIBLE_OBJECTS_RANGE, NULL);
     CEntity *pPlayer = FindPlayerPed();
 
     ms_numVisibleEntities = 0;
-    while (num-- && ms_numVisibleEntities < 32)
+    while (num-- && ms_numVisibleEntities < ENTRYEXIT_MAX_VISIBLE_ENTITIES)
     {
         if ((*pSprEntities)->GetAreaCode() == CGame::currArea && *pSprEntities != pPlayer)
         {

@@ -324,12 +324,13 @@ void CVehicleRecording::SaveOrRetrieveDataForThisFrame()
                 if (!bPlaybackPaused[C])
                 {
                     if (PlaybackSpeed[C] * (CTimer::GetTimeInMilliseconds() - CTimer::GetPPPPreviousTimeInMilliseconds()) *
-                            0.25f >
-                        500.0f)
+                            VEHICLE_RECORDING_TIME_STEP_SCALE >
+                        VEHICLE_RECORDING_BIG_STEP)
                         printf("That's a really big step\n");
                     PlaybackRunningTime[C] +=
                         PlaybackSpeed[C] *
-                        (CTimer::GetTimeInMilliseconds() - CTimer::GetPPPPreviousTimeInMilliseconds()) * 0.25f;
+                        (CTimer::GetTimeInMilliseconds() - CTimer::GetPPPPreviousTimeInMilliseconds()) *
+                        VEHICLE_RECORDING_TIME_STEP_SCALE;
                 }
 
                 CVehicleStateEachFrame *pVehState = (CVehicleStateEachFrame *)&pPlaybackBuffer[C][PlaybackIndex[C]];
@@ -380,7 +381,8 @@ void CVehicleRecording::SaveOrRetrieveDataForThisFrame()
                     pVehicleForPlayback[C]->UpdateRwMatrix();
                     pVehicleForPlayback[C]->UpdateRwFrame();
 
-                    MarkSurroundingEntitiesForCollisionWithTrain(pVehicleForPlayback[C]->GetPosition(), 5.0f,
+                    MarkSurroundingEntitiesForCollisionWithTrain(pVehicleForPlayback[C]->GetPosition(),
+                                                                 VEHICLE_RECORDING_TRAIN_COLLISION_RANGE,
                                                                  pVehicleForPlayback[C], true);
                 }
             }
@@ -561,7 +563,7 @@ void CVehicleRecording::Render()
 
 Int32 CVehicleRecording::RegisterRecordingFile(const char *pFilename)
 {
-    Int32 FileNameNo = 850;
+    Int32 FileNameNo = VEHICLE_RECORDING_DEFAULT_FILE_NUMBER;
 
     if (sscanf(pFilename, "carrec%d", &FileNameNo) == 0)
     {
@@ -617,7 +619,8 @@ void CVehicleRecording::RemoveRecordingFile(Int32 FileNameNo)
 void CVehicleRecording::Load(RwStream *pStream, Int32 Index, Int32 FileSize)
 {
     StreamingArray[Index].pRecordingData = (UInt8 *)CMemoryMgr::Malloc(FileSize, 0);
-    StreamingArray[Index].RecordingDataSize = RwStreamRead(pStream, StreamingArray[Index].pRecordingData, 9999999);
+    StreamingArray[Index].RecordingDataSize =
+        RwStreamRead(pStream, StreamingArray[Index].pRecordingData, VEHICLE_RECORDING_MAX_FILE_SIZE);
     RwStreamClose(pStream, NULL);
 
     Int32 IndexInFile = 0;

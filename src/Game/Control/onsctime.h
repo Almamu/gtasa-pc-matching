@@ -2,6 +2,14 @@
 
 #include "../Core/dma.h"
 
+// COnscreenTimer's clocks and counters, their text keys and display strings, and a countdown's default beeping. Real
+// names unknown: Android has the literals
+#define NUM_ONSCREEN_TIMERS 1  // real name unknown
+#define NUM_ONSCREEN_COUNTERS 4  // real name unknown
+#define ONSCREEN_TEXT_KEY_LENGTH 10  // real name unknown
+#define ONSCREEN_STRING_LENGTH 42  // real name unknown
+#define ONSCREEN_TIMER_BEEP_SECS 12  // real name unknown: a countdown beeps under this many seconds left
+
 // COnscreenCounterEntry's CounterDisplayMethod (Android's)
 enum
 {
@@ -15,9 +23,9 @@ class COnscreenCounterEntry
 public:
     UInt32 CounterIndex;
     UInt32 CounterIndex2;
-    Char CounterTextKey[10];
+    Char CounterTextKey[ONSCREEN_TEXT_KEY_LENGTH];
     UInt16 CounterDisplayMethod;
-    char CounterString[42];
+    char CounterString[ONSCREEN_STRING_LENGTH];
     Bool8 Counter;
     Bool8 bFlashWhenFirstDisplayed;
 private:
@@ -33,8 +41,8 @@ class COnscreenTimerEntry
 {
 public:
     UInt32 ClockIndex;
-    Char ClockTextKey[10];
-    char ClockString[42];
+    Char ClockTextKey[ONSCREEN_TEXT_KEY_LENGTH];
+    char ClockString[ONSCREEN_STRING_LENGTH];
     bool Clock;
     bool bCountDown;
     UInt32 SecsToStartBeeping;
@@ -45,8 +53,8 @@ public:
 class COnscreenTimer
 {
 public:
-    COnscreenTimerEntry TimerEntry[1];
-    COnscreenCounterEntry CounterEntry[4];
+    COnscreenTimerEntry TimerEntry[NUM_ONSCREEN_TIMERS];
+    COnscreenCounterEntry CounterEntry[NUM_ONSCREEN_COUNTERS];
     Bool8 ClockOrCountersToDisplay;
     Bool8 FreezeTimers;
     void Init();
