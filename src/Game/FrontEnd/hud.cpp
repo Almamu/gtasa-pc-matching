@@ -716,9 +716,9 @@ void drawTripSkipText()
 // declares i as an int32 and angle ahead of verts (solo22); Android's own DrawRadar is the touch widget's.
 // (fm-2776b, 2026-11-18) Still no natural form. The disc's node counts (3 ahead of the second quarter's `fmul 0.5`, 5
 // in the next region) also match with the fourth quarter's halves bracketed like the others, and with every half plus
-// the far edges (`(SCREEN_SCALE_X(40.0f) + SCREEN_SCALE_X(94.0f) + SCREEN_SCALE_X(4.0f))`, the far tops) bracketed instead of the near lefts; with
-// all halves bracketed these are the only two placements that fit. `(SCREEN_SCALE_X(40.0f) + SCREEN_SCALE_X(94.0f)) + SCREEN_SCALE_X(4.0f)` and a
-// bracketed `(RsGlobal.screenHeight - SCREEN_SCALE_Y(104.0f))` grow the function by 0x10. The angle as one statement (`-ATan2(...)
+// the far edges (`(SCREEN_SCALE_X(RADAR_LEFT) + SCREEN_SCALE_X(RADAR_WIDTH) + SCREEN_SCALE_X(4.0f))`, the far tops) bracketed instead of the near lefts; with
+// all halves bracketed these are the only two placements that fit. `(SCREEN_SCALE_X(RADAR_LEFT) + SCREEN_SCALE_X(RADAR_WIDTH)) + SCREEN_SCALE_X(4.0f)` and a
+// bracketed `(RsGlobal.screenHeight - SCREEN_SCALE_Y(RADAR_TOP_FROM_BOTTOM))` grow the function by 0x10. The angle as one statement (`-ATan2(...)
 // - PI / 4.0f` ahead of verts, assigned after it, or `- PI / 4.0f` or a named sum in the loop) is 0x6f6 bytes and does
 // the fpatan before `??_H`. An fThumbY local is 0x700, and the thumb's CRect set field by field 4 bytes longer.
 void CHud::DrawRadar()
@@ -758,9 +758,9 @@ void CHud::DrawRadar()
                 float fSin = CMaths::Sin(angle + i * HALFPI);
                 float fCos = CMaths::Cos(angle + i * HALFPI);
 
-                verts[i].x = (0.0f * fCos + fSin) * (SCREEN_SCALE_X(94.0f) - SCREEN_SCALE_X(18.0f)) + SCREEN_SCALE_X(40.0f) + SCREEN_SCALE_X(94.0f) * 0.5f;
-                verts[i].y = (fCos - 0.0f * fSin) * (SCREEN_SCALE_Y(76.0f) - SCREEN_SCALE_Y(18.0f)) + SCREEN_SCALE_Y(76.0f) * 0.5f +
-                             (RsGlobal.screenHeight - SCREEN_SCALE_Y(104.0f));
+                verts[i].x = (0.0f * fCos + fSin) * (SCREEN_SCALE_X(RADAR_WIDTH) - SCREEN_SCALE_X(18.0f)) + SCREEN_SCALE_X(RADAR_LEFT) + SCREEN_SCALE_X(RADAR_WIDTH) * 0.5f;
+                verts[i].y = (fCos - 0.0f * fSin) * (SCREEN_SCALE_Y(RADAR_HEIGHT) - SCREEN_SCALE_Y(18.0f)) + SCREEN_SCALE_Y(RADAR_HEIGHT) * 0.5f +
+                             (RsGlobal.screenHeight - SCREEN_SCALE_Y(RADAR_TOP_FROM_BOTTOM));
             }
 
             Sprites[HUD_AVIATION_RADAR].Draw(verts[1].x, verts[1].y, verts[0].x, verts[0].y, verts[2].x, verts[2].y,
@@ -775,28 +775,28 @@ void CHud::DrawRadar()
              FindPlayerVehicle()->GetModelIndex() != MODEL_VORTEX) ||
             FindPlayerPed()->GetWeapon()->m_eWeaponType == WEAPONTYPE_PARACHUTE)
         {
-            CSprite2d::DrawRect(CRect(SCREEN_SCALE_X(40.0f) - SCREEN_SCALE_X(20.0f), RsGlobal.screenHeight - SCREEN_SCALE_Y(104.0f),
-                                      SCREEN_SCALE_X(40.0f) - SCREEN_SCALE_X(10.0f),
-                                      RsGlobal.screenHeight - SCREEN_SCALE_Y(104.0f) + SCREEN_SCALE_Y(76.0f)),
+            CSprite2d::DrawRect(CRect(SCREEN_SCALE_X(RADAR_LEFT) - SCREEN_SCALE_X(20.0f), RsGlobal.screenHeight - SCREEN_SCALE_Y(RADAR_TOP_FROM_BOTTOM),
+                                      SCREEN_SCALE_X(RADAR_LEFT) - SCREEN_SCALE_X(10.0f),
+                                      RsGlobal.screenHeight - SCREEN_SCALE_Y(RADAR_TOP_FROM_BOTTOM) + SCREEN_SCALE_Y(RADAR_HEIGHT)),
                                 CRGBA(10, 10, 10, 100));
 
             float fCurrentHeight = FindPlayerVehicle() ? FindPlayerVehicle()->GetPosition().z
                                                                 : FindPlayerPed()->GetPosition().z;
             float fBar;
             if (fCurrentHeight > 200.0f)
-                fBar = SCREEN_SCALE_Y(76.0f) * (fCurrentHeight / 950.0f);
+                fBar = SCREEN_SCALE_Y(RADAR_HEIGHT) * (fCurrentHeight / 950.0f);
             else
-                fBar = SCREEN_SCALE_Y(76.0f) * (fCurrentHeight / 200.0f);
+                fBar = SCREEN_SCALE_Y(RADAR_HEIGHT) * (fCurrentHeight / 200.0f);
 
             RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
 
             // Accepted as the original's (PC-only, class B and P1, #3296, maintainer 2026-11-20; was FAKEMATCH #2776).
             // The thumb's y written out twice (cl shares the one Min call), no local
             CSprite2d::DrawRect(
-                CRect(SCREEN_SCALE_X(40.0f) - SCREEN_SCALE_X(25.0f),
-                      RsGlobal.screenHeight - SCREEN_SCALE_Y(104.0f) + SCREEN_SCALE_Y(76.0f) - CMaths::Min(SCREEN_SCALE_Y(76.0f), fBar),
-                      SCREEN_SCALE_X(40.0f) - 5.0f,
-                      RsGlobal.screenHeight - SCREEN_SCALE_Y(104.0f) + SCREEN_SCALE_Y(76.0f) - CMaths::Min(SCREEN_SCALE_Y(76.0f), fBar) + 2.0f),
+                CRect(SCREEN_SCALE_X(RADAR_LEFT) - SCREEN_SCALE_X(25.0f),
+                      RsGlobal.screenHeight - SCREEN_SCALE_Y(RADAR_TOP_FROM_BOTTOM) + SCREEN_SCALE_Y(RADAR_HEIGHT) - CMaths::Min(SCREEN_SCALE_Y(RADAR_HEIGHT), fBar),
+                      SCREEN_SCALE_X(RADAR_LEFT) - 5.0f,
+                      RsGlobal.screenHeight - SCREEN_SCALE_Y(RADAR_TOP_FROM_BOTTOM) + SCREEN_SCALE_Y(RADAR_HEIGHT) - CMaths::Min(SCREEN_SCALE_Y(RADAR_HEIGHT), fBar) + 2.0f),
                 CRGBA(200, 200, 200, 200));
         }
 
@@ -806,25 +806,25 @@ void CHud::DrawRadar()
         // They are #615 nodes that cut the block's scheduler regions where the original's are: three more nodes ahead
         // of the second quarter's `fmul 0.5` and exactly five more in the next region (four, six or seven fail) put
         // the second and fourth quarters' CRGBA pushes where the original has them
-        Sprites[HUD_RADAR_DISC].Draw(CRect((SCREEN_SCALE_X(40.0f) - SCREEN_SCALE_X(4.0f)),
-                                           RsGlobal.screenHeight - SCREEN_SCALE_Y(104.0f) - SCREEN_SCALE_Y(4.0f),
-                                           SCREEN_SCALE_X(40.0f) + (SCREEN_SCALE_X(94.0f) * 0.5f),
-                                           RsGlobal.screenHeight - SCREEN_SCALE_Y(104.0f) + (SCREEN_SCALE_Y(76.0f) * 0.5f)),
+        Sprites[HUD_RADAR_DISC].Draw(CRect((SCREEN_SCALE_X(RADAR_LEFT) - SCREEN_SCALE_X(4.0f)),
+                                           RsGlobal.screenHeight - SCREEN_SCALE_Y(RADAR_TOP_FROM_BOTTOM) - SCREEN_SCALE_Y(4.0f),
+                                           SCREEN_SCALE_X(RADAR_LEFT) + (SCREEN_SCALE_X(RADAR_WIDTH) * 0.5f),
+                                           RsGlobal.screenHeight - SCREEN_SCALE_Y(RADAR_TOP_FROM_BOTTOM) + (SCREEN_SCALE_Y(RADAR_HEIGHT) * 0.5f)),
                                      CRGBA(0, 0, 0, 255));
-        Sprites[HUD_RADAR_DISC].Draw(CRect(SCREEN_SCALE_X(40.0f) + SCREEN_SCALE_X(94.0f) + SCREEN_SCALE_X(4.0f),
-                                           RsGlobal.screenHeight - SCREEN_SCALE_Y(104.0f) - SCREEN_SCALE_Y(4.0f),
-                                           SCREEN_SCALE_X(40.0f) + (SCREEN_SCALE_X(94.0f) * 0.5f),
-                                           RsGlobal.screenHeight - SCREEN_SCALE_Y(104.0f) + (SCREEN_SCALE_Y(76.0f) * 0.5f)),
+        Sprites[HUD_RADAR_DISC].Draw(CRect(SCREEN_SCALE_X(RADAR_LEFT) + SCREEN_SCALE_X(RADAR_WIDTH) + SCREEN_SCALE_X(4.0f),
+                                           RsGlobal.screenHeight - SCREEN_SCALE_Y(RADAR_TOP_FROM_BOTTOM) - SCREEN_SCALE_Y(4.0f),
+                                           SCREEN_SCALE_X(RADAR_LEFT) + (SCREEN_SCALE_X(RADAR_WIDTH) * 0.5f),
+                                           RsGlobal.screenHeight - SCREEN_SCALE_Y(RADAR_TOP_FROM_BOTTOM) + (SCREEN_SCALE_Y(RADAR_HEIGHT) * 0.5f)),
                                      CRGBA(0, 0, 0, 255));
-        Sprites[HUD_RADAR_DISC].Draw(CRect((SCREEN_SCALE_X(40.0f) - SCREEN_SCALE_X(4.0f)),
-                                           RsGlobal.screenHeight - SCREEN_SCALE_Y(104.0f) + SCREEN_SCALE_Y(76.0f) + SCREEN_SCALE_Y(4.0f),
-                                           SCREEN_SCALE_X(40.0f) + (SCREEN_SCALE_X(94.0f) * 0.5f),
-                                           RsGlobal.screenHeight - SCREEN_SCALE_Y(104.0f) + (SCREEN_SCALE_Y(76.0f) * 0.5f)),
+        Sprites[HUD_RADAR_DISC].Draw(CRect((SCREEN_SCALE_X(RADAR_LEFT) - SCREEN_SCALE_X(4.0f)),
+                                           RsGlobal.screenHeight - SCREEN_SCALE_Y(RADAR_TOP_FROM_BOTTOM) + SCREEN_SCALE_Y(RADAR_HEIGHT) + SCREEN_SCALE_Y(4.0f),
+                                           SCREEN_SCALE_X(RADAR_LEFT) + (SCREEN_SCALE_X(RADAR_WIDTH) * 0.5f),
+                                           RsGlobal.screenHeight - SCREEN_SCALE_Y(RADAR_TOP_FROM_BOTTOM) + (SCREEN_SCALE_Y(RADAR_HEIGHT) * 0.5f)),
                                      CRGBA(0, 0, 0, 255));
-        Sprites[HUD_RADAR_DISC].Draw(CRect(SCREEN_SCALE_X(40.0f) + SCREEN_SCALE_X(94.0f) + SCREEN_SCALE_X(4.0f),
-                                           RsGlobal.screenHeight - SCREEN_SCALE_Y(104.0f) + SCREEN_SCALE_Y(76.0f) + SCREEN_SCALE_Y(4.0f),
-                                           SCREEN_SCALE_X(40.0f) + SCREEN_SCALE_X(94.0f) * 0.5f,
-                                           RsGlobal.screenHeight - SCREEN_SCALE_Y(104.0f) + SCREEN_SCALE_Y(76.0f) * 0.5f),
+        Sprites[HUD_RADAR_DISC].Draw(CRect(SCREEN_SCALE_X(RADAR_LEFT) + SCREEN_SCALE_X(RADAR_WIDTH) + SCREEN_SCALE_X(4.0f),
+                                           RsGlobal.screenHeight - SCREEN_SCALE_Y(RADAR_TOP_FROM_BOTTOM) + SCREEN_SCALE_Y(RADAR_HEIGHT) + SCREEN_SCALE_Y(4.0f),
+                                           SCREEN_SCALE_X(RADAR_LEFT) + SCREEN_SCALE_X(RADAR_WIDTH) * 0.5f,
+                                           RsGlobal.screenHeight - SCREEN_SCALE_Y(RADAR_TOP_FROM_BOTTOM) + SCREEN_SCALE_Y(RADAR_HEIGHT) * 0.5f),
                                      CRGBA(0, 0, 0, 255));
     }
 

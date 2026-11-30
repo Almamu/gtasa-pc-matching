@@ -12,6 +12,54 @@
 // the radar map's tiles per side (gRadarTextures holds RADAR_NUM_TILES * RADAR_NUM_TILES); name Android's, not the
 // original's (unconfirmed)
 #define RADAR_NUM_TILES 12
+// a radar tile's side and the map's half width, in world units: the map runs from -3000 to 3000 each way
+// (RADAR_NUM_TILES tiles of 500). Real names unknown: Android has the literals
+#define RADAR_TILE_SIZE 500  // real name unknown
+#define RADAR_MAP_HALF_WIDTH 3000.0f  // real name unknown
+
+// the radar's place on the 640 x 448 screen that SCREEN_SCALE_X and SCREEN_SCALE_Y scale from: its left edge, its top
+// as a distance up from the screen's bottom, and its size. Real names unknown: Android's radar is the touch widget's
+#define RADAR_LEFT 40.0f  // real name unknown
+#define RADAR_TOP_FROM_BOTTOM 104.0f  // real name unknown
+#define RADAR_WIDTH 94.0f  // real name unknown
+#define RADAR_HEIGHT 76.0f  // real name unknown
+
+// CRadar::m_radarRange, in world units: on foot, zooming out with the vehicle's speed (or a plane's height / 200) from
+// RADAR_ZOOM_OUT_START to RADAR_ZOOM_OUT_END, and the frontend map's. Real names unknown: Android has the literals
+#define RADAR_MIN_RANGE 180.0f  // real name unknown
+#define RADAR_MAX_RANGE 350.0f  // real name unknown
+#define RADAR_PLANE_MIN_RANGE 340.0f  // real name unknown
+#define RADAR_FRONTEND_MAP_RANGE 2990.0f  // real name unknown
+#define RADAR_ZOOM_OUT_START 0.3f  // real name unknown
+#define RADAR_ZOOM_OUT_END 0.9f  // real name unknown
+
+// a blip's handle (GetNewUniqueBlipIndex): its ms_RadarTrace index in the low 16 bits and its slot's reference count
+// (1 to BLIP_MAX_REFERENCE) above. Real names unknown: Android has the literals
+#define BLIP_INDEX_MASK 0xffff  // real name unknown
+#define BLIP_REFERENCE_SHIFT 16  // real name unknown
+#define BLIP_MAX_REFERENCE 0xfffe  // real name unknown
+
+// the map legend's entries for arrow blips (MapLegendList, AddBlipToLegendList): negative, where a sprite blip's entry
+// is its sprite, and ArrowBlipColour is indexed by their negation. Real names unknown: Android has the literals
+#define LEGEND_ARROW_COORDS (-1)  // real name unknown
+#define LEGEND_ARROW_OBJECT (-2)  // real name unknown
+#define LEGEND_ARROW_FRIEND (-3)  // real name unknown: a friendly car or char
+#define LEGEND_ARROW_ENEMY (-4)  // real name unknown: any other car or char
+#define LEGEND_ARROW_OTHER (-5)  // real name unknown
+#define NUM_LEGEND_ARROW_COLOURS 6  // real name unknown: ArrowBlipColour's size, indexed 1 to 5
+
+// the share of the map's zones revealed (CTheZones::ZonesRevealed, in percent) from which the frontend map shows every
+// short-range blip. Real name unknown: Android has the literal
+#define MAP_ZONES_REVEALED_FOR_ALL_BLIPS 80  // real name unknown
+
+// the frontend map's timings, in milliseconds: the legend's arrow icon steps through its three shapes, and the player's
+// sprite flashes on and off. Real names unknown: Android has the literals
+#define LEGEND_ARROW_SHAPE_TIME 600  // real name unknown
+#define MAP_PLAYER_FLASH_ON_TIME 500  // real name unknown
+#define MAP_PLAYER_FLASH_OFF_TIME 200  // real name unknown
+// how far from the map's centre (MAP_OFFSET_X and MAP_OFFSET_Y) LimitToMap keeps a point outside the options menu, on
+// the 640 x 448 screen. Real name unknown: Android has the literal
+#define MAP_LIMIT_HALF_SIZE 140  // real name unknown
 
 // sRadarTrace::nColour's indices (CRadar::GetRadarTraceColour; 5 and 6 repeat red and blue): names Android's, not the
 // original's (unconfirmed). Any other value is an RGBA colour
@@ -175,7 +223,7 @@ public:
     static CVector2D vec2DRadarOrigin;
     static Int16 MapLegendList[NUM_RADAR_TRACES];
     static UInt16 MapLegendCounter;
-    static CRGBA ArrowBlipColour[6];
+    static CRGBA ArrowBlipColour[NUM_LEGEND_ARROW_COLOURS];
 
 private:
     static int32 airstrip_blip;
