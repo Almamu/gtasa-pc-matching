@@ -15,7 +15,7 @@
 #include <stdlib.h>
 #include <windows.h>
 
-CSprite2d CLoadingScreen::m_aSplashes[7];
+CSprite2d CLoadingScreen::m_aSplashes[NUM_LOADING_SPLASHES];
 float CLoadingScreen::m_timeSinceLastScreen;
 bool CLoadingScreen::m_bReadyToDelete;
 volatile bool CLoadingScreen::m_bSignalDelete;
@@ -47,7 +47,7 @@ void CLoadingScreen::Shutdown(bool bForce)
 {
     m_bActive = false;
 
-    for (int32 i = 0; i < 7; i++)
+    for (int32 i = 0; i < NUM_LOADING_SPLASHES; i++)
     {
         if (m_aSplashes[i].mpTexture)
             m_aSplashes[i].Delete();
@@ -73,18 +73,18 @@ void CLoadingScreen::NewChunkLoaded()
     m_numChunksLoaded++;
 
     if (m_chunkBarAppeared != -1)
-        m_PercentLoaded = (m_numChunksLoaded - m_chunkBarAppeared) * 100.0f / (140 - m_chunkBarAppeared);
+        m_PercentLoaded = (m_numChunksLoaded - m_chunkBarAppeared) * 100.0f / (LOADING_NUM_CHUNKS - m_chunkBarAppeared);
 
     float time = GetClockTime(true);
     float timeSince = time - m_timeSinceLastScreen;
 
-    if (m_numChunksLoaded == 140)
+    if (m_numChunksLoaded == LOADING_NUM_CHUNKS)
     {
         DoPCScreenChange(true);
         return;
     }
 
-    if ((m_currDisplayedSplash == 0 && timeSince >= 5.5f) || (m_currDisplayedSplash != 0 && timeSince >= 5.0f))
+    if ((m_currDisplayedSplash == 0 && timeSince >= LOADING_FIRST_SPLASH_TIME) || (m_currDisplayedSplash != 0 && timeSince >= LOADING_SPLASH_TIME))
     {
         DoPCScreenChange(false);
         m_timeSinceLastScreen = time;
@@ -136,8 +136,8 @@ void CLoadingScreen::RenderSplash()
 
 void CLoadingScreen::LoadSplashes(bool8 use_splash_id, uint8 id)
 {
-    uint8 splashOrder[15];
-    uint8 choices[15];
+    uint8 splashOrder[NUM_LOADSCS_SPLASHES];
+    uint8 choices[NUM_LOADSCS_SPLASHES];
     int32 i, j;
     int32 lastChoice;
     int32 choice;
@@ -155,13 +155,13 @@ void CLoadingScreen::LoadSplashes(bool8 use_splash_id, uint8 id)
     CTxdStore::PushCurrentTxd();
     CTxdStore::SetCurrentTxd(txdId);
 
-    for (i = 0; i < 15; i++)
+    for (i = 0; i < NUM_LOADSCS_SPLASHES; i++)
         choices[i] = i;
 
     QueryPerformanceCounter(&seed);
     srand(seed.LowPart);
 
-    for (i = 0, lastChoice = 14; i < 15; lastChoice--, i++)
+    for (i = 0, lastChoice = NUM_LOADSCS_SPLASHES - 1; i < NUM_LOADSCS_SPLASHES; lastChoice--, i++)
     {
         if (i == 0)
             choice = 0;
@@ -173,9 +173,9 @@ void CLoadingScreen::LoadSplashes(bool8 use_splash_id, uint8 id)
             choices[j] = choices[j + 1];
     }
 
-    splashOrder[14] = choices[0];
+    splashOrder[NUM_LOADSCS_SPLASHES - 1] = choices[0];
 
-    for (i = 0; i < 7; i++)
+    for (i = 0; i < NUM_LOADING_SPLASHES; i++)
     {
         if (use_splash_id)
         {
@@ -270,10 +270,10 @@ void CLoadingScreen::RenderLoadingBar()
     BarColor.green = HudColour.GetRGBA(HUD_COLOUR_WHITE).green;
     BarColor.blue = HudColour.GetRGBA(HUD_COLOUR_WHITE).blue;
 
-    float barXPos = 50.0f * (RsGlobal.screenWidth * (1.0f / 640.0f));
-    float barYPos = RsGlobal.screenHeight - 40.0f * (RsGlobal.screenHeight * (1.0f / 448.0f));
-    int32 barWidth = 180.0f * (RsGlobal.screenWidth * (1.0f / 640.0f));
-    int32 barHeight = 10.0f * (RsGlobal.screenHeight * (1.0f / 448.0f));
+    float barXPos = LOADING_BAR_X * (RsGlobal.screenWidth * (1.0f / 640.0f));
+    float barYPos = RsGlobal.screenHeight - LOADING_BAR_TOP_FROM_BOTTOM * (RsGlobal.screenHeight * (1.0f / 448.0f));
+    int32 barWidth = LOADING_BAR_WIDTH * (RsGlobal.screenWidth * (1.0f / 640.0f));
+    int32 barHeight = LOADING_BAR_HEIGHT * (RsGlobal.screenHeight * (1.0f / 448.0f));
 
     BarColor.alpha = 255;
 
@@ -289,7 +289,7 @@ void CLoadingScreen::RenderLoadingBar()
 
 void CLoadingScreen::DisplayNextSplash()
 {
-    if (m_currDisplayedSplash == 6 || m_bFading)
+    if (m_currDisplayedSplash == NUM_LOADING_SPLASHES - 1 || m_bFading)
         return;
 
     m_FadeAlpha = 255;
@@ -338,7 +338,7 @@ void CLoadingScreen::Update()
     {
         float clockTime = GetClockTime(false);
         m_PercentLoaded =
-            (clockTime - m_TimeBarAppeared) * 100.0f / (36.0f - (m_TimeBarAppeared - m_TimeStartedLoading));
+            (clockTime - m_TimeBarAppeared) * 100.0f / (LOADING_ESTIMATED_TIME - (m_TimeBarAppeared - m_TimeStartedLoading));
         if (m_PercentLoaded > 100.0f)
             m_PercentLoaded = 100.0f;
     }
@@ -347,10 +347,10 @@ void CLoadingScreen::Update()
     {
         if (m_bLegalScreen)
         {
-            if (GetClockTime(false) - m_TimeStartedLoading > 5.5f)
+            if (GetClockTime(false) - m_TimeStartedLoading > LOADING_FIRST_SPLASH_TIME)
                 DisplayNextSplash();
         }
-        else if (m_currDisplayedSplash * (100.0f / 6.0f) < m_PercentLoaded)
+        else if (m_currDisplayedSplash * (100.0f / (NUM_LOADING_SPLASHES - 1)) < m_PercentLoaded)
         {
             DisplayNextSplash();
         }
@@ -366,9 +366,9 @@ void CLoadingScreen::Update()
     if (m_bFading)
     {
         float timePassed = GetClockTime(false) - m_StartFadeTime;
-        float fadeTime = 2.0f;
+        float fadeTime = LOADING_FADE_TIME;
         if (m_currDisplayedSplash >= 0 && (m_bLegalScreen || m_bFadeInNextSplashFromBlack))
-            fadeTime = 0.6f;
+            fadeTime = LOADING_FAST_FADE_TIME;
 
         if (timePassed > fadeTime)
         {
@@ -419,9 +419,9 @@ void CLoadingScreen::DoPCTitleFadeIn()
     m_currDisplayedSplash = 0;
     m_bFading = true;
 
-    for (i = 0; i < 50; i++)
+    for (i = 0; i < LOADING_FADE_FRAMES; i++)
     {
-        m_FadeAlpha = i * 5.0f;
+        m_FadeAlpha = i * LOADING_FADE_ALPHA_STEP;
         DisplayPCScreen();
     }
 
@@ -439,15 +439,15 @@ void CLoadingScreen::DoPCTitleFadeOut()
     m_currDisplayedSplash = 0;
     m_bFading = true;
 
-    for (i = 0; i < 200; i++)
+    for (i = 0; i < LOADING_TITLE_HOLD_FRAMES; i++)
     {
         m_FadeAlpha = 255;
         DisplayPCScreen();
     }
 
-    for (i = 50; i > 0; i--)
+    for (i = LOADING_FADE_FRAMES; i > 0; i--)
     {
-        m_FadeAlpha = i * 5.0f;
+        m_FadeAlpha = i * LOADING_FADE_ALPHA_STEP;
         DisplayPCScreen();
     }
 
@@ -465,15 +465,15 @@ void CLoadingScreen::DoPCScreenChange(Bool bLastOne)
     else
         m_currDisplayedSplash++;
 
-    for (i = 0; i < 20; i++)
+    for (i = 0; i < LOADING_CHANGE_BLACK_FRAMES; i++)
     {
         m_FadeAlpha = 0;
         DisplayPCScreen();
     }
 
-    for (i = 0; i < 50; i++)
+    for (i = 0; i < LOADING_FADE_FRAMES; i++)
     {
-        m_FadeAlpha = i * 5.0f;
+        m_FadeAlpha = i * LOADING_FADE_ALPHA_STEP;
 
         if (bLastOne || m_bFadeInNextSplashFromBlack)
         {

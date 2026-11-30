@@ -19,14 +19,14 @@
 
 // in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
 int8 CMenuSystem::CurrentMenuInUse;
-bool8 CMenuSystem::MenuInUse[2];
+bool8 CMenuSystem::MenuInUse[MAX_NUM_MENUS];
 uint8 CMenuSystem::num_menus_in_use;
 
-CSelectableMenu *MenuNumber[2];
+CSelectableMenu *MenuNumber[MAX_NUM_MENUS];
 
 void CMenuSystem::Initialise()
 {
-    for (uint32 i = 0; i < 2; i++)
+    for (uint32 i = 0; i < MAX_NUM_MENUS; i++)
     {
         if (MenuInUse[i])
             SwitchOffMenu(i);
@@ -51,7 +51,7 @@ uint8 CMenuSystem::CreateNewMenu(uint8 type, char *Header, float x, float y, flo
     {
     case MENU_TYPE_STANDARD:
         MenuNumber[this_menu_id]->TotalItemsInThisMenu = 0;
-        MenuNumber[this_menu_id]->TotalColumnsInThisMenu = num_columns < 4 ? num_columns : 4;
+        MenuNumber[this_menu_id]->TotalColumnsInThisMenu = num_columns < MAX_MENU_COLUMNS ? num_columns : MAX_MENU_COLUMNS;
         MenuNumber[this_menu_id]->CurrentSelectedItem = 0;
         MenuNumber[this_menu_id]->InputEnabled = input;
         MenuNumber[this_menu_id]->UseDPad = true;
@@ -64,18 +64,18 @@ uint8 CMenuSystem::CreateNewMenu(uint8 type, char *Header, float x, float y, flo
         else
             MenuNumber[this_menu_id]->MainHeader[0] = 0;
 
-        MenuNumber[this_menu_id]->CurrentOptionInUse = -99;
+        MenuNumber[this_menu_id]->CurrentOptionInUse = MENU_NONE;
 
         ActivateItems(this_menu_id, true, true, true, true, true, true, true, true, true, true, true, true);
 
-        for (count = 0; count < 4; count++)
+        for (count = 0; count < MAX_MENU_COLUMNS; count++)
         {
             MenuNumber[this_menu_id]->ColumnSize[count] = column_size;
             MenuNumber[this_menu_id]->ItemOrientation[count] = orientation;
             MenuNumber[this_menu_id]->HeaderOrientation[count] = -1;
             MenuNumber[this_menu_id]->ColumnHeader[count][0] = 0;
 
-            for (uint8 c = 0; c < 12; c++)
+            for (uint8 c = 0; c < MAX_MENU_ITEMS; c++)
             {
                 MenuNumber[this_menu_id]->Item[count][c][0] = 0;
                 MenuNumber[this_menu_id]->ItemHighlight[c] = false;
@@ -87,10 +87,10 @@ uint8 CMenuSystem::CreateNewMenu(uint8 type, char *Header, float x, float y, flo
         MenuNumber[this_menu_id]->border = border;
         MenuNumber[this_menu_id]->InputEnabled = input;
         MenuNumber[this_menu_id]->UseDPad = true;
-        MenuNumber[this_menu_id]->TotalColumnsInThisMenu = num_columns < 8 ? num_columns : 8;
+        MenuNumber[this_menu_id]->TotalColumnsInThisMenu = num_columns < MAX_GRID_COLUMNS ? num_columns : MAX_GRID_COLUMNS;
         MenuNumber[this_menu_id]->x_pos = x;
         MenuNumber[this_menu_id]->y_pos = y;
-        MenuNumber[this_menu_id]->CurrentOptionInUse = -99;
+        MenuNumber[this_menu_id]->CurrentOptionInUse = MENU_NONE;
         MenuNumber[this_menu_id]->CurrentSelectedItem = 0;
         MenuNumber[this_menu_id]->TotalItemsInThisMenu =
             MenuNumber[this_menu_id]->TotalColumnsInThisMenu * MenuNumber[this_menu_id]->TotalColumnsInThisMenu;
@@ -113,19 +113,19 @@ void CMenuSystem::SwitchOffMenu(uint8 id)
         MenuInUse[id] = false;
 
         CurrentMenuInUse = 0;
-        while (!MenuInUse[CurrentMenuInUse] && CurrentMenuInUse < 2)
+        while (!MenuInUse[CurrentMenuInUse] && CurrentMenuInUse < MAX_NUM_MENUS)
             CurrentMenuInUse++;
 
-        if (CurrentMenuInUse == 2)
+        if (CurrentMenuInUse == MAX_NUM_MENUS)
             CurrentMenuInUse = 0;
     }
 }
 
 void CMenuSystem::Process(int8 menu_num)
 {
-    if (menu_num == -99)
+    if (menu_num == MENU_NONE)
     {
-        for (uint8 count = 0; count < 2; count++)
+        for (uint8 count = 0; count < MAX_NUM_MENUS; count++)
         {
             if (count != CurrentMenuInUse)
             {
@@ -159,7 +159,7 @@ int8 CMenuSystem::CheckForAccept(uint8 id)
     if (MenuInUse[id])
         return MenuNumber[id]->CurrentOptionInUse;
 
-    return -99;
+    return MENU_NONE;
 }
 
 int8 CMenuSystem::CheckForSelected(uint8 id)
@@ -167,7 +167,7 @@ int8 CMenuSystem::CheckForSelected(uint8 id)
     if (MenuInUse[id])
         return MenuNumber[id]->CurrentSelectedItem;
 
-    return -99;
+    return MENU_NONE;
 }
 
 void CMenuSystem::Input(uint8 id)
@@ -188,13 +188,13 @@ void CMenuSystem::Input(uint8 id)
 void CMenuSystem::InputStandardMenu(uint8 id)
 {
     if (CurrentMenuInUse < 0)
-        CurrentMenuInUse = 1;
+        CurrentMenuInUse = MAX_NUM_MENUS - 1;
     while (!MenuInUse[CurrentMenuInUse] && CurrentMenuInUse > 0)
         CurrentMenuInUse--;
 
-    if (CurrentMenuInUse >= 2)
+    if (CurrentMenuInUse >= MAX_NUM_MENUS)
         CurrentMenuInUse = 0;
-    while (!MenuInUse[CurrentMenuInUse] && CurrentMenuInUse < 2)
+    while (!MenuInUse[CurrentMenuInUse] && CurrentMenuInUse < MAX_NUM_MENUS)
         CurrentMenuInUse++;
 
     if (CPad::GetPad(0)->ButtonTriangleJustDown())
@@ -215,7 +215,7 @@ void CMenuSystem::InputStandardMenu(uint8 id)
     }
 
     if (MenuNumber[id]->CurrentOptionInUse != MenuNumber[id]->CurrentSelectedItem)
-        MenuNumber[id]->CurrentOptionInUse = -99;
+        MenuNumber[id]->CurrentOptionInUse = MENU_NONE;
 
     if (MenuNumber[id]->TotalItemsInThisMenu <= 1)
         return;
@@ -274,7 +274,7 @@ void CMenuSystem::InputGridMenu(uint8 id)
     }
 
     if (MenuNumber[id]->CurrentOptionInUse != MenuNumber[id]->CurrentSelectedItem)
-        MenuNumber[id]->CurrentOptionInUse = -99;
+        MenuNumber[id]->CurrentOptionInUse = MENU_NONE;
 
     if (CPad::GetPad(0)->GetAnaloguePadUp() ||
         (MenuNumber[id]->UseDPad && CPad::GetPad(0)->DPadUpJustDown()))
@@ -324,17 +324,17 @@ void CMenuSystem::Display(uint8 id, bool8 selected)
 void CMenuSystem::DisplayStandardMenu(uint8 id, bool8 selected)
 {
     uint8 colour_fade = 0;
-    uint16 y = 20.0f * (RsGlobal.screenHeight * (1.0f / 448.0f));
+    uint16 y = MENU_FIRST_ROW_Y * (RsGlobal.screenHeight * (1.0f / 448.0f));
 
     if (!selected)
-        colour_fade = 120;
+        colour_fade = MENU_UNSELECTED_FADE;
 
     if (MenuNumber[id]->border)
     {
         uint8 adjust_value;
         uint16 total_col_size = 0;
 
-        adjust_value = 50;
+        adjust_value = MENU_BORDER_EXTRA_HEIGHT;
 
         for (uint8 Column = 0; Column < MenuNumber[id]->TotalColumnsInThisMenu; Column++)
         {
@@ -342,22 +342,22 @@ void CMenuSystem::DisplayStandardMenu(uint8 id, bool8 selected)
 
             if (MenuNumber[id]->ColumnHeader[Column][0])
             {
-                adjust_value = 70;
-                y = 40.0f * (RsGlobal.screenHeight * (1.0f / 448.0f));
+                adjust_value = MENU_BORDER_EXTRA_HEIGHT_HEADERS;
+                y = MENU_FIRST_ROW_Y_HEADERS * (RsGlobal.screenHeight * (1.0f / 448.0f));
             }
         }
 
         FrontEndMenuManager.DrawWindow(
             CRect(MenuNumber[id]->x_pos, MenuNumber[id]->y_pos,
-                  MenuNumber[id]->x_pos + 20.0f * (RsGlobal.screenWidth * (1.0f / 640.0f)) + total_col_size,
+                  MenuNumber[id]->x_pos + MENU_BORDER_EXTRA_WIDTH * (RsGlobal.screenWidth * (1.0f / 640.0f)) + total_col_size,
                   MenuNumber[id]->y_pos +
-                      ((16.0f * (RsGlobal.screenHeight * (1.0f / 448.0f))) * MenuNumber[id]->TotalItemsInThisMenu) +
+                      ((MENU_ROW_HEIGHT * (RsGlobal.screenHeight * (1.0f / 448.0f))) * MenuNumber[id]->TotalItemsInThisMenu) +
                       (RsGlobal.screenHeight * (1.0f / 448.0f)) * adjust_value),
             MenuNumber[id]->MainHeader, colour_fade, CRGBA(0, 0, 0, 190), SWIRLS_NONE, true);
     }
 
     CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
-    CFont::SetScale(0.52f * (RsGlobal.screenWidth * (1.0f / 640.0f)), (RsGlobal.screenHeight * (1.0f / 448.0f)));
+    CFont::SetScale(MENU_TEXT_SCALE * (RsGlobal.screenWidth * (1.0f / 640.0f)), (RsGlobal.screenHeight * (1.0f / 448.0f)));
     CFont::SetDropShadowPosition(2);
     CFont::SetDropColor(CRGBA(0, 0, 0, 255));
     CFont::SetOrientation(FO_CENTRE);
@@ -383,20 +383,20 @@ void CMenuSystem::DisplayStandardMenu(uint8 id, bool8 selected)
             switch (CurrentOrientation)
             {
             case FO_RIGHT:
-                CFont::PrintString(MenuNumber[id]->x_pos + 10.0f * (RsGlobal.screenWidth * (1.0f / 640.0f)) + total_column_width +
+                CFont::PrintString(MenuNumber[id]->x_pos + MENU_TEXT_X_OFFSET * (RsGlobal.screenWidth * (1.0f / 640.0f)) + total_column_width +
                                        MenuNumber[id]->ColumnSize[Column],
-                                   MenuNumber[id]->y_pos + 20.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)),
+                                   MenuNumber[id]->y_pos + MENU_HEADER_Y * (RsGlobal.screenHeight * (1.0f / 448.0f)),
                                    TheText.Get(MenuNumber[id]->ColumnHeader[Column]));
                 break;
             case FO_CENTRE:
-                CFont::PrintString(MenuNumber[id]->x_pos + 10.0f * (RsGlobal.screenWidth * (1.0f / 640.0f)) + total_column_width +
+                CFont::PrintString(MenuNumber[id]->x_pos + MENU_TEXT_X_OFFSET * (RsGlobal.screenWidth * (1.0f / 640.0f)) + total_column_width +
                                        MenuNumber[id]->ColumnSize[Column] * 0.5f,
-                                   MenuNumber[id]->y_pos + 20.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)),
+                                   MenuNumber[id]->y_pos + MENU_HEADER_Y * (RsGlobal.screenHeight * (1.0f / 448.0f)),
                                    TheText.Get(MenuNumber[id]->ColumnHeader[Column]));
                 break;
             default:
-                CFont::PrintString(MenuNumber[id]->x_pos + 10.0f * (RsGlobal.screenWidth * (1.0f / 640.0f)) + total_column_width,
-                                   MenuNumber[id]->y_pos + 20.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)),
+                CFont::PrintString(MenuNumber[id]->x_pos + MENU_TEXT_X_OFFSET * (RsGlobal.screenWidth * (1.0f / 640.0f)) + total_column_width,
+                                   MenuNumber[id]->y_pos + MENU_HEADER_Y * (RsGlobal.screenHeight * (1.0f / 448.0f)),
                                    TheText.Get(MenuNumber[id]->ColumnHeader[Column]));
                 break;
             }
@@ -455,13 +455,13 @@ void CMenuSystem::DisplayStandardMenu(uint8 id, bool8 selected)
                     CFont::SetOrientation(MenuNumber[id]->ItemOrientation[Column]);
                     CMessages::InsertPlayerControlKeysInString(TempString);
 
-                    float adptsize = 0.52f;
-                    CFont::SetScale(0.52f * (RsGlobal.screenWidth * (1.0f / 640.0f)), RsGlobal.screenHeight * (1.0f / 448.0f));
+                    float adptsize = MENU_TEXT_SCALE;
+                    CFont::SetScale(MENU_TEXT_SCALE * (RsGlobal.screenWidth * (1.0f / 640.0f)), RsGlobal.screenHeight * (1.0f / 448.0f));
 
                     float width = CFont::GetStringWidth(TempString, true, false);
                     while (width > MenuNumber[id]->ColumnSize[Column])
                     {
-                        adptsize -= 0.05f;
+                        adptsize -= MENU_TEXT_SCALE_STEP;
                         CFont::SetScale(adptsize * (RsGlobal.screenWidth * (1.0f / 640.0f)), RsGlobal.screenHeight * (1.0f / 448.0f));
                         width = CFont::GetStringWidth(TempString, true, false);
                     }
@@ -474,17 +474,17 @@ void CMenuSystem::DisplayStandardMenu(uint8 id, bool8 selected)
                     switch (MenuNumber[id]->ItemOrientation[Column])
                     {
                     case FO_RIGHT:
-                        CFont::PrintString(MenuNumber[id]->x_pos + 10.0f * (RsGlobal.screenWidth * (1.0f / 640.0f)) +
+                        CFont::PrintString(MenuNumber[id]->x_pos + MENU_TEXT_X_OFFSET * (RsGlobal.screenWidth * (1.0f / 640.0f)) +
                                                total_column_width + MenuNumber[id]->ColumnSize[Column],
                                            MenuNumber[id]->y_pos + y, TempString);
                         break;
                     case FO_CENTRE:
-                        CFont::PrintString(MenuNumber[id]->x_pos + 10.0f * (RsGlobal.screenWidth * (1.0f / 640.0f)) +
+                        CFont::PrintString(MenuNumber[id]->x_pos + MENU_TEXT_X_OFFSET * (RsGlobal.screenWidth * (1.0f / 640.0f)) +
                                                total_column_width + MenuNumber[id]->ColumnSize[Column] * 0.5f,
                                            MenuNumber[id]->y_pos + y, TempString);
                         break;
                     default:
-                        CFont::PrintString(MenuNumber[id]->x_pos + 10.0f * (RsGlobal.screenWidth * (1.0f / 640.0f)) +
+                        CFont::PrintString(MenuNumber[id]->x_pos + MENU_TEXT_X_OFFSET * (RsGlobal.screenWidth * (1.0f / 640.0f)) +
                                                total_column_width,
                                            MenuNumber[id]->y_pos + y, TempString);
                         break;
@@ -493,7 +493,7 @@ void CMenuSystem::DisplayStandardMenu(uint8 id, bool8 selected)
             }
         }
 
-        y += 16.0f * (RsGlobal.screenHeight * (1.0f / 448.0f));
+        y += MENU_ROW_HEIGHT * (RsGlobal.screenHeight * (1.0f / 448.0f));
     }
 }
 
@@ -503,11 +503,11 @@ void CMenuSystem::DisplayGridMenu(uint8 id, bool8 selected)
     uint16 y;
 
     if (!selected)
-        colour_fade = 120;
+        colour_fade = MENU_UNSELECTED_FADE;
 
     if (MenuNumber[id]->border)
     {
-        uint8 adjust_value = 50;  // DWARF: const 50, unused
+        uint8 adjust_value = MENU_BORDER_EXTRA_HEIGHT;  // DWARF: const 50, unused
 
         FrontEndMenuManager.DrawWindow(
             CRect(MenuNumber[id]->x_pos, MenuNumber[id]->y_pos,
@@ -534,14 +534,14 @@ void CMenuSystem::DisplayGridMenu(uint8 id, bool8 selected)
                     CRGBA(225, 225, 225, 255));
             }
 
-            CSprite2d::DrawRect(CRect(MenuNumber[id]->x_pos + 3.0f * (RsGlobal.screenWidth * (1.0f / 640.0f)) +
+            CSprite2d::DrawRect(CRect(MenuNumber[id]->x_pos + GRID_SWATCH_INSET * (RsGlobal.screenWidth * (1.0f / 640.0f)) +
                                           MenuNumber[id]->ColumnSize[0] * Column,
-                                      (MenuNumber[id]->y_pos + 3.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)) +
+                                      (MenuNumber[id]->y_pos + GRID_SWATCH_INSET * (RsGlobal.screenHeight * (1.0f / 448.0f)) +
                                        MenuNumber[id]->ColumnSize[0] * Row),
                                       MenuNumber[id]->x_pos + MenuNumber[id]->ColumnSize[0] -
-                                          3.0f * (RsGlobal.screenWidth * (1.0f / 640.0f)) + MenuNumber[id]->ColumnSize[0] * Column,
+                                          GRID_SWATCH_INSET * (RsGlobal.screenWidth * (1.0f / 640.0f)) + MenuNumber[id]->ColumnSize[0] * Column,
                                       MenuNumber[id]->y_pos + MenuNumber[id]->ColumnSize[0] -
-                                          3.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)) + MenuNumber[id]->ColumnSize[0] * Row),
+                                          GRID_SWATCH_INSET * (RsGlobal.screenHeight * (1.0f / 448.0f)) + MenuNumber[id]->ColumnSize[0] * Row),
                                 CRGBA(col.red, col.green, col.blue, 255));
 
             colour_count++;
@@ -645,7 +645,7 @@ void CMenuSystem::InsertOneMenuItem(uint8 id, uint8 column, uint8 item, char *It
 
     uint8 temp_count = 0;
     MenuNumber[id]->TotalItemsInThisMenu = 0;
-    for (uint8 c = 0; c < 12; c++)
+    for (uint8 c = 0; c < MAX_MENU_ITEMS; c++)
     {
         temp_count++;
 
@@ -670,7 +670,7 @@ void CMenuSystem::InsertOneMenuItemWithNumber(UInt8 MenuIndex, UInt8 ColumnIndex
 
     uint8 temp_count = 0;
     MenuNumber[MenuIndex]->TotalItemsInThisMenu = 0;
-    for (uint8 c = 0; c < 12; c++)
+    for (uint8 c = 0; c < MAX_MENU_ITEMS; c++)
     {
         temp_count++;
 
@@ -742,7 +742,7 @@ void CMenuSystem::InsertMenu(uint8 id, uint8 column, char *Header, char *Item1, 
     else
         MenuNumber[id]->Item[column][11][0] = 0;
 
-    for (row_loop = 0; row_loop < 12; row_loop++)
+    for (row_loop = 0; row_loop < MAX_MENU_ITEMS; row_loop++)
     {
         MenuNumber[id]->FirstNumberToInsert[column][row_loop] = -1;
         MenuNumber[id]->SecondNumberToInsert[column][row_loop] = -1;
@@ -752,7 +752,7 @@ void CMenuSystem::InsertMenu(uint8 id, uint8 column, char *Header, char *Item1, 
     {
         uint8 temp_count = 0;
         MenuNumber[id]->TotalItemsInThisMenu = 0;
-        for (uint8 c = 0; c < 12; c++)
+        for (uint8 c = 0; c < MAX_MENU_ITEMS; c++)
         {
             temp_count++;
 
@@ -788,15 +788,15 @@ void CMenuSystem::SetActiveMenuItem(uint8 id, int8 item)
 // Android's, with each colour test written the other way round
 void CMenuSystem::FillGridWithCarColours(uint8 id)
 {
-    CRGBA TempCarCols[64];
+    CRGBA TempCarCols[NUM_GRID_CAR_COLOURS];
 
-    for (uint8 ca = 0; ca < 64; ca++)
+    for (uint8 ca = 0; ca < NUM_GRID_CAR_COLOURS; ca++)
         TempCarCols[ca] = CRGBA(0, 0, 0, 255);
 
     uint8 colour_count = 0;
     uint8 num = 0;
 
-    while (num < 64)
+    while (num < NUM_GRID_CAR_COLOURS)
     {
         RwRGBA col = CVehicleModelInfo::GetVehicleColour(colour_count);
         uint8 temp_col_num = colour_count;
@@ -808,9 +808,9 @@ void CMenuSystem::FillGridWithCarColours(uint8 id)
         {
             if (num > 0)
             {
-                if (temp_col.red > TempCarCols[cc].red - 15 && temp_col.green > TempCarCols[cc].green - 15 &&
-                    temp_col.blue > TempCarCols[cc].blue - 15 && temp_col.red < TempCarCols[cc].red + 15 &&
-                    temp_col.green < TempCarCols[cc].green + 15 && temp_col.blue < TempCarCols[cc].blue + 15)
+                if (temp_col.red > TempCarCols[cc].red - CAR_COLOUR_MATCH_RANGE && temp_col.green > TempCarCols[cc].green - CAR_COLOUR_MATCH_RANGE &&
+                    temp_col.blue > TempCarCols[cc].blue - CAR_COLOUR_MATCH_RANGE && temp_col.red < TempCarCols[cc].red + CAR_COLOUR_MATCH_RANGE &&
+                    temp_col.green < TempCarCols[cc].green + CAR_COLOUR_MATCH_RANGE && temp_col.blue < TempCarCols[cc].blue + CAR_COLOUR_MATCH_RANGE)
                     found = true;
             }
         }

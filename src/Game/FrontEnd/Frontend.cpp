@@ -119,7 +119,7 @@ CMenuManager::CMenuManager()
     m_fieldec = NULL;
     pControlEdit = NULL;
     m_field1ae8 = false;
-    OS_Language = 9;
+    OS_Language = LANG_ENGLISH;
     m_PrefsLastUserTrackID = 0;
     m_ControlMethod = 0;
     CCamera::m_bUseMouse3rdPerson = true;
@@ -150,13 +150,13 @@ CMenuManager::CMenuManager()
     m_field5f = false;
     WantsToLoad = false;
     m_fieldf4 = false;
-    m_field4 = 150.0f;
+    m_field4 = STATS_SCROLL_SPEED_NORMAL;
     m_field0 = true;
     m_KeyPressedCode = -1;
     m_PrefsUseVibration = true;
-    NEW_MAP_SCALE = 300.0f;
-    MAP_OFFSET_X = 320.0f;
-    MAP_OFFSET_Y = 224.0f;
+    NEW_MAP_SCALE = MAP_MIN_SCALE;
+    MAP_OFFSET_X = MAP_CENTRE_X;
+    MAP_OFFSET_Y = MAP_CENTRE_Y;
 }
 
 void CMenuManager::Initialise()
@@ -173,8 +173,8 @@ void CMenuManager::Initialise()
     }
     CentreMousePointer();
     DisplayTheMouse = false;
-    BriefDisplay = 3;
-    NEW_MAP_SCALE = 1100.0f;
+    BriefDisplay = NUM_BRIEFS_SHOWN - 1;
+    NEW_MAP_SCALE = MAP_MAX_SCALE;
 
     float map_limit_top, map_limit_bottom, map_limit_left, map_limit_right;
     CalculateMapLimits(&map_limit_top, &map_limit_bottom, &map_limit_left, &map_limit_right);
@@ -198,7 +198,7 @@ void CMenuManager::Initialise()
         DisplayTheMouse = false;
     }
     m_PrefsRadioStation = AudioEngine.GetCurrentRadioStationID();
-    m_field30 = -99;
+    m_field30 = MENU_NONE;
     CFileMgr::SetDir("");
     PcSaveHelper.PopulateSlotInfo();
     CTimer::StartUserPause();
@@ -212,7 +212,7 @@ void CMenuManager::LoadAllTextures()
         return;
 
     CTimer::Stop();
-    CStreaming::MakeSpaceFor(0x21000);
+    CStreaming::MakeSpaceFor(FRONTEND1_TXD_SIZE);
     CStreaming::ImGonnaUseStreamingMemory();
     CGame::TidyUpMemory(false, true);
     CTxdStore::PushCurrentTxd();
@@ -230,7 +230,7 @@ void CMenuManager::LoadAllTextures()
     CTxdStore::PopCurrentTxd();
     CStreaming::IHaveUsedStreamingMemory();
 
-    CStreaming::MakeSpaceFor(0x3000);
+    CStreaming::MakeSpaceFor(FRONTEND_PC_TXD_SIZE);
     CStreaming::ImGonnaUseStreamingMemory();
     CGame::TidyUpMemory(false, true);
     CTxdStore::PushCurrentTxd();
@@ -248,7 +248,7 @@ void CMenuManager::LoadAllTextures()
     CTxdStore::PopCurrentTxd();
     CStreaming::IHaveUsedStreamingMemory();
 
-    CStreaming::MakeSpaceFor(0x4c000);
+    CStreaming::MakeSpaceFor(FRONTEND2_TXD_SIZE);
     CStreaming::ImGonnaUseStreamingMemory();
     CTxdStore::PushCurrentTxd();
     FrontEndTxdId = CTxdStore::FindTxdSlot("frontend2");
@@ -311,7 +311,7 @@ void CMenuManager::SwapTexturesRound(bool8 loadMap)
             FrontEndSprites[Counter].Delete();
         CTxdStore::RemoveTxd(FrontEndTxdId);
 
-        CStreaming::MakeSpaceFor(0x4c000);
+        CStreaming::MakeSpaceFor(FRONTEND2_TXD_SIZE);
         CStreaming::ImGonnaUseStreamingMemory();
         CTxdStore::PushCurrentTxd();
         FrontEndTxdId = CTxdStore::FindTxdSlot("frontend2");
@@ -335,7 +335,7 @@ void CMenuManager::SwapTexturesRound(bool8 loadMap)
             FrontEndSprites[Counter].Delete();
         CTxdStore::RemoveTxd(FrontEndTxdId);
 
-        CStreaming::MakeSpaceFor(0x6800);
+        CStreaming::MakeSpaceFor(FRONTEND3_TXD_SIZE);
         CStreaming::ImGonnaUseStreamingMemory();
         CTxdStore::PushCurrentTxd();
         FrontEndTxdId = CTxdStore::FindTxdSlot("frontend3");
@@ -554,8 +554,8 @@ void CMenuManager::DrawBackground()
         }
 
         RenderFontBuffer();
-        if (GETTIMEINMILLISECONDS() - LastFrame > 7000 ||
-            (CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown() && GETTIMEINMILLISECONDS() - LastFrame > 1000))
+        if (GETTIMEINMILLISECONDS() - LastFrame > UNBOUND_WARNING_TIME ||
+            (CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown() && GETTIMEINMILLISECONDS() - LastFrame > UNBOUND_WARNING_MIN_TIME))
         {
             DisplayWarningScreenForUnboundControls = REDEFINE_ERROR_UNBOUND_OK;
             GetNewTime = true;
@@ -591,13 +591,13 @@ void CMenuManager::DrawBackground()
 
         if (userTracksStuff.startUtraxThread() || CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown())
         {
-            if (GETTIMEINMILLISECONDS() - LastFrame > 3000 || CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown())
+            if (GETTIMEINMILLISECONDS() - LastFrame > USER_TRACK_SCAN_MIN_TIME || CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown())
             {
                 // the scan's result is read and cleared twice, as by an inline of the user track player's
                 int32 ScanResult = userTracksStuff.m_nScanState;
-                if (ScanResult >= 2 && ScanResult <= 3)
-                    userTracksStuff.m_nScanState = 0;
-                if (ScanResult == 2 && !CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown())
+                if (ScanResult >= USER_TRACKS_SCAN_DONE && ScanResult <= USER_TRACKS_SCAN_FAILED)
+                    userTracksStuff.m_nScanState = USER_TRACKS_SCAN_IDLE;
+                if (ScanResult == USER_TRACKS_SCAN_DONE && !CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown())
                 {
                     userTracksStuff.InitializeUtrax();
                     DisplayWarningScreenForUserTrackScanning = false;
@@ -607,9 +607,9 @@ void CMenuManager::DrawBackground()
                 else
                 {
                     ScanResult = userTracksStuff.m_nScanState;
-                    if (ScanResult >= 2 && ScanResult <= 3)
-                        userTracksStuff.m_nScanState = 0;
-                    if (ScanResult == 3 || CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown())
+                    if (ScanResult >= USER_TRACKS_SCAN_DONE && ScanResult <= USER_TRACKS_SCAN_FAILED)
+                        userTracksStuff.m_nScanState = USER_TRACKS_SCAN_IDLE;
+                    if (ScanResult == USER_TRACKS_SCAN_FAILED || CPad::GetPad(CurrentPadInUse)->GetEscapeJustDown())
                     {
                         DisplayWarningScreenForUserTrackScanning = false;
                         GetNewTime = true;
@@ -623,10 +623,10 @@ void CMenuManager::DrawBackground()
     else if (DisplayTheMouse)
     {
         CFont::RenderFontBuffer();
-        Int32 MouseTop = StretchY(60.0f);
-        Int32 MouseBottom = RsGlobal.screenHeight - StretchY(60.0f);
-        Int32 MouseLeft = StretchX(60.0f);
-        Int32 MouseRight = RsGlobal.screenWidth - StretchX(60.0f);
+        Int32 MouseTop = StretchY(MAP_WINDOW_TOP);
+        Int32 MouseBottom = RsGlobal.screenHeight - StretchY(MAP_WINDOW_TOP);
+        Int32 MouseLeft = StretchX(MAP_WINDOW_LEFT);
+        Int32 MouseRight = RsGlobal.screenWidth - StretchX(MAP_WINDOW_LEFT);
         // the map's crosshair, while it's being dragged
         if (CurrentScreen == SCR_MAP && CPad::GetPad(CurrentPadInUse)->GetLeftMouseButtonOn() && MousePosY > MouseTop &&
             MousePosY < MouseBottom && MousePosX > MouseLeft && MousePosX < MouseRight)
@@ -692,11 +692,11 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
         {
             CFont::SetOrientation(FO_LEFT);
             CFont::SetFontStyle(FO_FONT_STYLE_BANK);
-            CFont::SetScale(StretchX(1.3f), StretchY(2.1f));
+            CFont::SetScale(StretchX(MENU_TITLE_SCALE_X), StretchY(MENU_TITLE_SCALE_Y));
             CFont::SetEdge(1);
             CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_LIGHTBLUE));
             CFont::SetDropColor(HudColour.GetRGBA(HUD_COLOUR_BLACK));
-            CFont::PrintString(StretchX(40.0f), StretchY(28.0f), TheText.Get(aScreens[CurrentScreen].m_szTitle));
+            CFont::PrintString(StretchX(MENU_TITLE_X), StretchY(MENU_TITLE_Y), TheText.Get(aScreens[CurrentScreen].m_szTitle));
         }
     }
 
@@ -750,7 +750,7 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
             pMainString = TheText.Get(aScreens[CurrentScreen].m_aEntries[0].m_szName);
             break;
         }
-        CFont::PrintString(StretchX(60.0f), StretchY(97.0f), pMainString);
+        CFont::PrintString(StretchX(MENU_SUBTITLE_X), StretchY(MENU_SUBTITLE_Y), pMainString);
         CFont::SetWrapx(RsGlobal.screenWidth - 10);
         CFont::SetRightJustifyWrap(10.0f);
     }
@@ -762,8 +762,8 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
         DrawContollerScreenExtraText(-8);
     }
 
-    Int32 MenuOptionStartingX = 320;
-    Int32 MenuOptionStartingY = 130;
+    Int32 MenuOptionStartingX = MENU_OPTION_START_X;
+    Int32 MenuOptionStartingY = MENU_OPTION_START_Y;
     Int32 MenuOptionTextSpace;
     int16 ArrowPosition = 0;
     Int32 starting_count;
@@ -771,10 +771,10 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
         starting_count = 1;
     else
         starting_count = 0;
-    for (OptionLoop = 0; OptionLoop < 12; OptionLoop++)
+    for (OptionLoop = 0; OptionLoop < NUM_MENU_ENTRIES; OptionLoop++)
     {
         // mission packs' entries are closer together
-        MenuOptionTextSpace = aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nTextType != TI_MPACK ? 30 : 20;
+        MenuOptionTextSpace = aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nTextType != TI_MPACK ? MENU_OPTION_SPACING : MENU_MPACK_OPTION_SPACING;
         pMainString = NULL;
         pExtraString = NULL;
 
@@ -799,13 +799,13 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
         else
             CFont::SetColor(CRGBA(74, 90, 107, 255));
 
-        // m_Unknown10[0] is the entry's alignment: 1 left, 2 right, anything else centred
+        // m_Unknown10[0] is the entry's alignment: MENU_ALIGN_LEFT, MENU_ALIGN_RIGHT, anything else centred
         switch (aScreens[CurrentScreen].m_aEntries[OptionLoop].m_Unknown10[0])
         {
-        case 1:
+        case MENU_ALIGN_LEFT:
             CFont::SetOrientation(FO_LEFT);
             break;
-        case 2:
+        case MENU_ALIGN_RIGHT:
             CFont::SetOrientation(FO_RIGHT);
             break;
         default:
@@ -839,7 +839,7 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
             if (aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nTextType >= TI_SLOT1 &&
                 aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nTextType <= TI_SLOT8)
             {
-                aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nX = 80;
+                aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nX = MENU_SLOT_X;
                 CFont::SetOrientation(FO_LEFT);
 
                 if (CGenericGameStorage::GetSlot(OptionLoop - 1) == SLOT_FILLED)
@@ -859,16 +859,16 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
                 {
                     sprintf(gString, "FEM_SL%d", OptionLoop);
                     CFont::SetOrientation(FO_CENTRE);
-                    aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nX = 320;
+                    aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nX = MENU_OPTION_START_X;
                     pMainString = TheText.Get(gString);
-                    ArrowPosition = StretchX(40.0f);
+                    ArrowPosition = StretchX(MENU_ARROW_GAP);
                 }
             }
             else if (aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nTextType == TI_MPACK)
             {
-                if (MissionPack[OptionLoop - 2].id > 0)
+                if (MissionPack[OptionLoop - MENU_FIRST_MISSION_PACK_ENTRY].id > 0)
                 {
-                    AsciiToGxtChar(MissionPack[OptionLoop - 2].name, gGxtString);
+                    AsciiToGxtChar(MissionPack[OptionLoop - MENU_FIRST_MISSION_PACK_ENTRY].name, gGxtString);
                     pMainString = gGxtString;
                     aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nAction = MENUOPT_CHOOSE_MISSIONPACK;
                 }
@@ -882,7 +882,7 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
             }
             else if (aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nTextType == TI_MOUSEJOYPAD)
             {
-                if (m_ControlMethod == 0)
+                if (m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD)
                     pMainString = TheText.Get("FEC_MOU");
                 else
                     pMainString = TheText.Get("FEJ_TIT");
@@ -948,13 +948,13 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
             case MENUOPT_RADAR_MODE:
                 switch (m_field24)
                 {
-                case 0:
+                case RADAR_MODE_MAP_AND_BLIPS:
                     pExtraString = TheText.Get("FED_RDM");
                     break;
-                case 1:
+                case RADAR_MODE_BLIPS_ONLY:
                     pExtraString = TheText.Get("FED_RDB");
                     break;
-                case 2:
+                case RADAR_MODE_OFF:
                     pExtraString = TheText.Get("FEM_OFF");
                     break;
                 }
@@ -1069,7 +1069,7 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
                     pExtraString = TheText.Get("FEM_ON");
                 else
                     pExtraString = TheText.Get("FEM_OFF");
-                if (m_ControlMethod == 1)
+                if (m_ControlMethod == CONTROL_METHOD_JOYPAD)
                     CFont::SetColor(CRGBA(14, 30, 47, 255));
                 break;
             case MENUOPT_MOUSE_FLYING:
@@ -1077,7 +1077,7 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
                     pExtraString = TheText.Get("FEM_ON");
                 else
                     pExtraString = TheText.Get("FEM_OFF");
-                if (m_ControlMethod == 1)
+                if (m_ControlMethod == CONTROL_METHOD_JOYPAD)
                     CFont::SetColor(CRGBA(14, 30, 47, 255));
                 break;
             case MENUOPT_RESOLUTION:
@@ -1115,10 +1115,10 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
             case MENUOPT_CONTROLMETHOD:
                 switch (m_ControlMethod)
                 {
-                case 0:
+                case CONTROL_METHOD_MOUSE_KEYBOARD:
                     pExtraString = TheText.Get("FET_SCN");
                     break;
-                case 1:
+                case CONTROL_METHOD_JOYPAD:
                     pExtraString = TheText.Get("FET_CCN");
                     break;
                 }
@@ -1141,7 +1141,7 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
                     CFont::SetScale(StretchX(0.56f), StretchY(1.0f));
                 else
                     CFont::SetScale(StretchX(0.7f), StretchY(1.0f));
-                CFont::PrintString(RsGlobal.screenWidth - StretchX(40.0f),
+                CFont::PrintString(RsGlobal.screenWidth - StretchX(MENU_VALUE_RIGHT_MARGIN),
                                    StretchY(aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nY), pExtraString);
             }
 
@@ -1153,20 +1153,20 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
                     {
                         switch (aScreens[CurrentScreen].m_aEntries[OptionLoop].m_Unknown10[0])
                         {
-                        case 1:
+                        case MENU_ALIGN_LEFT:
                             ArrowPosition =
                                 (RsGlobal.screenWidth / 640.0f) * aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nX -
-                                StretchX(40.0f);
+                                StretchX(MENU_ARROW_GAP);
                             break;
-                        case 2:
+                        case MENU_ALIGN_RIGHT:
                             ArrowPosition =
                                 (RsGlobal.screenWidth / 640.0f) * aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nX +
-                                StretchX(40.0f);
+                                StretchX(MENU_ARROW_GAP);
                             break;
                         default:
                             ArrowPosition =
                                 (RsGlobal.screenWidth / 640.0f) * aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nX -
-                                StretchX(40.0f) - CFont::GetStringWidth(pMainString, true, false) / 2;
+                                StretchX(MENU_ARROW_GAP) - CFont::GetStringWidth(pMainString, true, false) / 2;
                             break;
                         }
                     }
@@ -1226,19 +1226,19 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
             switch (aScreens[CurrentScreen].m_aEntries[OptionLoop].m_nAction)
             {
             case MENUOPT_SLIDER_BRIGHTNESS:
-                y_pos = 125;
-                xbound = DisplaySlider(StretchX(500.0f), StretchY(y_pos), StretchY(4.0f), StretchY(20.0f),
-                                       StretchX(100.0f), m_field3c / 384.0f, StretchX(3.0f));
+                y_pos = SLIDER_Y;
+                xbound = DisplaySlider(StretchX(SLIDER_X), StretchY(y_pos), StretchY(SLIDER_START_HEIGHT), StretchY(SLIDER_END_HEIGHT),
+                                       StretchX(SLIDER_LENGTH), m_field3c / BRIGHTNESS_MAX, StretchX(SLIDER_SEGMENT_WIDTH));
                 if (OptionLoop == CurrentOption && OptionHighlighted)
                 {
-                    if (CheckHover(0, xbound - StretchX(3.0f), StretchY(y_pos), StretchY(y_pos + 25)))
+                    if (CheckHover(0, xbound - StretchX(SLIDER_SEGMENT_WIDTH), StretchY(y_pos), StretchY(y_pos + SLIDER_HOVER_HEIGHT)))
                         MouseInBounds = BRIGHTNESS_DN_MENU_ITEM;
-                    else if (CheckHover(xbound + StretchX(3.0f), StretchX(RsGlobal.screenWidth), StretchY(y_pos),
-                                        StretchY(y_pos + 25)))
+                    else if (CheckHover(xbound + StretchX(SLIDER_SEGMENT_WIDTH), StretchX(RsGlobal.screenWidth), StretchY(y_pos),
+                                        StretchY(y_pos + SLIDER_HOVER_HEIGHT)))
                     {
                         MouseInBounds = BRIGHTNESS_UP_MENU_ITEM;
-                        if (MousePosX < StretchX(500.0f) || MousePosY < StretchY(y_pos) ||
-                            MousePosY > StretchY(y_pos + 25))
+                        if (MousePosX < StretchX(SLIDER_X) || MousePosY < StretchY(y_pos) ||
+                            MousePosY > StretchY(y_pos + SLIDER_HOVER_HEIGHT))
                             MouseInBounds = NO_SELECTION;
                     }
                     else
@@ -1246,19 +1246,19 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
                 }
                 break;
             case MENUOPT_SLIDER_MUSICVOLUME:
-                y_pos = 95;
-                xbound = DisplaySlider(StretchX(500.0f), StretchY(y_pos), StretchY(4.0f), StretchY(20.0f),
-                                       StretchX(100.0f), m_PrefsMusicVolume / 64.0f, StretchX(3.0f));
+                y_pos = SLIDER_MUSIC_Y;
+                xbound = DisplaySlider(StretchX(SLIDER_X), StretchY(y_pos), StretchY(SLIDER_START_HEIGHT), StretchY(SLIDER_END_HEIGHT),
+                                       StretchX(SLIDER_LENGTH), m_PrefsMusicVolume / (float)VOLUME_MAX, StretchX(SLIDER_SEGMENT_WIDTH));
                 if (OptionLoop == CurrentOption && OptionHighlighted)
                 {
-                    if (CheckHover(0, xbound - StretchX(3.0f), StretchY(y_pos), StretchY(y_pos + 25)))
+                    if (CheckHover(0, xbound - StretchX(SLIDER_SEGMENT_WIDTH), StretchY(y_pos), StretchY(y_pos + SLIDER_HOVER_HEIGHT)))
                         MouseInBounds = MUSVOL_DN_MENU_ITEM;
-                    else if (CheckHover(xbound + StretchX(3.0f), StretchX(RsGlobal.screenWidth), StretchY(y_pos),
-                                        StretchY(y_pos + 25)))
+                    else if (CheckHover(xbound + StretchX(SLIDER_SEGMENT_WIDTH), StretchX(RsGlobal.screenWidth), StretchY(y_pos),
+                                        StretchY(y_pos + SLIDER_HOVER_HEIGHT)))
                     {
                         MouseInBounds = MUSVOL_UP_MENU_ITEM;
-                        if (MousePosX < StretchX(500.0f) || MousePosY < StretchY(y_pos) ||
-                            MousePosY > StretchY(y_pos + 25))
+                        if (MousePosX < StretchX(SLIDER_X) || MousePosY < StretchY(y_pos) ||
+                            MousePosY > StretchY(y_pos + SLIDER_HOVER_HEIGHT))
                             MouseInBounds = NO_SELECTION;
                     }
                     else
@@ -1266,19 +1266,19 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
                 }
                 break;
             case MENUOPT_SLIDER_SFXVOLUME:
-                y_pos = 125;
-                xbound = DisplaySlider(StretchX(500.0f), StretchY(y_pos), StretchY(4.0f), StretchY(20.0f),
-                                       StretchX(100.0f), m_PrefsSfxVolume / 64.0f, StretchX(3.0f));
+                y_pos = SLIDER_Y;
+                xbound = DisplaySlider(StretchX(SLIDER_X), StretchY(y_pos), StretchY(SLIDER_START_HEIGHT), StretchY(SLIDER_END_HEIGHT),
+                                       StretchX(SLIDER_LENGTH), m_PrefsSfxVolume / (float)VOLUME_MAX, StretchX(SLIDER_SEGMENT_WIDTH));
                 if (OptionLoop == CurrentOption && OptionHighlighted)
                 {
-                    if (CheckHover(0, xbound - StretchX(3.0f), StretchY(y_pos), StretchY(y_pos + 25)))
+                    if (CheckHover(0, xbound - StretchX(SLIDER_SEGMENT_WIDTH), StretchY(y_pos), StretchY(y_pos + SLIDER_HOVER_HEIGHT)))
                         MouseInBounds = SFXVOL_DN_MENU_ITEM;
-                    else if (CheckHover(xbound + StretchX(3.0f), StretchX(RsGlobal.screenWidth), StretchY(y_pos),
-                                        StretchY(y_pos + 25)))
+                    else if (CheckHover(xbound + StretchX(SLIDER_SEGMENT_WIDTH), StretchX(RsGlobal.screenWidth), StretchY(y_pos),
+                                        StretchY(y_pos + SLIDER_HOVER_HEIGHT)))
                     {
                         MouseInBounds = SFXVOL_UP_MENU_ITEM;
-                        if (MousePosX < StretchX(500.0f) || MousePosY < StretchY(y_pos) ||
-                            MousePosY > StretchY(y_pos + 25))
+                        if (MousePosX < StretchX(SLIDER_X) || MousePosY < StretchY(y_pos) ||
+                            MousePosY > StretchY(y_pos + SLIDER_HOVER_HEIGHT))
                             MouseInBounds = NO_SELECTION;
                     }
                     else
@@ -1286,19 +1286,19 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
                 }
                 break;
             case MENUOPT_SLIDER_LOD:
-                y_pos = 125;
-                xbound = DisplaySlider(StretchX(500.0f), StretchY(y_pos), StretchY(4.0f), StretchY(20.0f),
-                                       StretchX(100.0f), (m_PrefsLOD - 0.925f) / 0.875f, StretchX(3.0f));
+                y_pos = SLIDER_Y;
+                xbound = DisplaySlider(StretchX(SLIDER_X), StretchY(y_pos), StretchY(SLIDER_START_HEIGHT), StretchY(SLIDER_END_HEIGHT),
+                                       StretchX(SLIDER_LENGTH), (m_PrefsLOD - LOD_MIN) / LOD_RANGE, StretchX(SLIDER_SEGMENT_WIDTH));
                 if (OptionLoop == CurrentOption && OptionHighlighted)
                 {
-                    if (CheckHover(0, xbound - StretchX(3.0f), StretchY(y_pos), StretchY(y_pos + 25)))
+                    if (CheckHover(0, xbound - StretchX(SLIDER_SEGMENT_WIDTH), StretchY(y_pos), StretchY(y_pos + SLIDER_HOVER_HEIGHT)))
                         MouseInBounds = LOD_DN_MENU_ITEM;
-                    else if (CheckHover(xbound + StretchX(3.0f), StretchX(RsGlobal.screenWidth), StretchY(y_pos),
-                                        StretchY(y_pos + 25)))
+                    else if (CheckHover(xbound + StretchX(SLIDER_SEGMENT_WIDTH), StretchX(RsGlobal.screenWidth), StretchY(y_pos),
+                                        StretchY(y_pos + SLIDER_HOVER_HEIGHT)))
                     {
                         MouseInBounds = LOD_UP_MENU_ITEM;
-                        if (MousePosX < StretchX(500.0f) || MousePosY < StretchY(y_pos) ||
-                            MousePosY > StretchY(y_pos + 25))
+                        if (MousePosX < StretchX(SLIDER_X) || MousePosY < StretchY(y_pos) ||
+                            MousePosY > StretchY(y_pos + SLIDER_HOVER_HEIGHT))
                             MouseInBounds = NO_SELECTION;
                     }
                     else
@@ -1306,19 +1306,19 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
                 }
                 break;
             case MENUOPT_SLIDER_MS_SPD_HORIZONTAL:
-                y_pos = 125;
+                y_pos = SLIDER_Y;
                 xbound =
-                    DisplaySlider(StretchX(500.0f), StretchY(y_pos), StretchY(4.0f), StretchY(20.0f), StretchX(100.0f),
-                                  CCamera::m_fMouseAccelHorzntl / MAX_HORIZ_MOUSE_ACCEL, StretchX(3.0f));
+                    DisplaySlider(StretchX(SLIDER_X), StretchY(y_pos), StretchY(SLIDER_START_HEIGHT), StretchY(SLIDER_END_HEIGHT), StretchX(SLIDER_LENGTH),
+                                  CCamera::m_fMouseAccelHorzntl / MAX_HORIZ_MOUSE_ACCEL, StretchX(SLIDER_SEGMENT_WIDTH));
                 if (OptionLoop == CurrentOption && OptionHighlighted)
                 {
-                    if (CheckHover(0, xbound - StretchX(3.0f), StretchY(y_pos), StretchY(y_pos + 25)))
+                    if (CheckHover(0, xbound - StretchX(SLIDER_SEGMENT_WIDTH), StretchY(y_pos), StretchY(y_pos + SLIDER_HOVER_HEIGHT)))
                         MouseInBounds = MS_SPD_DN_MENU_ITEM;
-                    else if (CheckHover(xbound + StretchX(3.0f), StretchX(RsGlobal.screenWidth), StretchY(y_pos),
-                                        StretchY(y_pos + 25)))
+                    else if (CheckHover(xbound + StretchX(SLIDER_SEGMENT_WIDTH), StretchX(RsGlobal.screenWidth), StretchY(y_pos),
+                                        StretchY(y_pos + SLIDER_HOVER_HEIGHT)))
                     {
                         MouseInBounds = MS_SPD_UP_MENU_ITEM;
-                        if (MousePosX < StretchX(500.0f))
+                        if (MousePosX < StretchX(SLIDER_X))
                             MouseInBounds = NO_SELECTION;
                     }
                     else
@@ -1352,13 +1352,13 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
 
 void CMenuManager::PrintRadioStationList()
 {
-    for (uint8 c = 1; c < 13; c++)
+    for (uint8 c = RS_CLASSIC_HIP_HOP; c < RS_OFF; c++)
     {
         if (m_PrefsRadioStation != c)
             FrontEndSprites[c].Draw(StretchX(47 * c - 3), StretchY(300.0f), StretchX(35.0f), StretchY(35.0f),
                                     CRGBA(255, 255, 255, 30));
     }
-    if (m_PrefsRadioStation > 0 && m_PrefsRadioStation < 13)
+    if (m_PrefsRadioStation > 0 && m_PrefsRadioStation < RS_OFF)
         FrontEndSprites[m_PrefsRadioStation].Draw(StretchX(47 * m_PrefsRadioStation - 15), StretchY(290.0f),
                                                   StretchX(60.0f), StretchY(60.0f), CRGBA(255, 255, 255, 255));
 }
@@ -1368,53 +1368,53 @@ void CMenuManager::PrintRadioStationList()
 void CMenuManager::PrintStats()
 {
     static uint8 OldStatCategory = 15;
-    static float StatScroll = -120.0f;
+    static float StatScroll = STATS_SCROLL_START;
     static UInt32 LastScrollTime;
 
-    uint8 StatCategory = MIN(CurrentOption, 8.0f);
+    uint8 StatCategory = MIN(CurrentOption, (float)NUM_STATS_CATEGORIES);
     if (OldStatCategory != StatCategory)
     {
-        StatScroll = -120.0f;
+        StatScroll = STATS_SCROLL_START;
         OldStatCategory = StatCategory;
     }
 
-    Int32 NumLines = CStats::ConstructStatLine(99999, StatCategory);
+    Int32 NumLines = CStats::ConstructStatLine(STATS_COUNT_LINES, StatCategory);
     CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
     CFont::SetScale(StretchX(0.3f), StretchY(0.75f));
 
-    if (CTimer::m_snTimeInMillisecondsPauseMode - LastScrollTime > 40)
+    if (CTimer::m_snTimeInMillisecondsPauseMode - LastScrollTime > STATS_SCROLL_TIME)
     {
         if (m_field4 > 0.0f)
         {
             if (m_field0)
-                StatScroll += StretchY(100.0f) / m_field4;
+                StatScroll += StretchY(STATS_SCROLL_STEP) / m_field4;
             else
-                StatScroll -= StretchY(100.0f) / m_field4;
+                StatScroll -= StretchY(STATS_SCROLL_STEP) / m_field4;
         }
         LastScrollTime = CTimer::m_snTimeInMillisecondsPauseMode;
     }
 
     for (Int32 i = 0; i < NumLines; i++)
     {
-        float y = StretchY(54.0f) * i + StretchY(50.0f) - StatScroll;
+        float y = StretchY(STATS_LINE_SPACING) * i + StretchY(STATS_TOP) - StatScroll;
         // the lines wrap round, with a gap of seven lines
-        while (y < StretchY(50.0f))
-            y += StretchY((NumLines + 7) * 54.0f);
-        while (y > RsGlobal.screenHeight - StretchY(50.0f))
-            y -= StretchY((NumLines + 7) * 54.0f);
+        while (y < StretchY(STATS_TOP))
+            y += StretchY((NumLines + STATS_GAP_LINES) * STATS_LINE_SPACING);
+        while (y > RsGlobal.screenHeight - StretchY(STATS_TOP))
+            y -= StretchY((NumLines + STATS_GAP_LINES) * STATS_LINE_SPACING);
 
         float fAlpha = 0.0f;
-        if (y > StretchY(50.0f) && y < StretchY(360.0f))
+        if (y > StretchY(STATS_TOP) && y < StretchY(STATS_BOTTOM))
         {
             CStats::ConstructStatLine(i, StatCategory);
             if (gGxtString[0] == '\0')
                 y -= StretchY(37.0f);
 
-            if (y < StretchY(330.0f) && y > StretchY(300.0f))
-                fAlpha = (StretchY(330.0f) - y) * 8.0f;
-            if (y > StretchY(80.0f) && y < StretchY(110.0f))
-                fAlpha = (y - StretchY(80.0f)) * 8.0f;
-            if (y >= StretchY(110.0f) && y <= StretchY(300.0f))
+            if (y < StretchY(STATS_FADE_OUT_END) && y > StretchY(STATS_FADE_OUT_START))
+                fAlpha = (StretchY(STATS_FADE_OUT_END) - y) * STATS_FADE_RATE;
+            if (y > StretchY(STATS_FADE_IN_START) && y < StretchY(STATS_FADE_IN_END))
+                fAlpha = (y - StretchY(STATS_FADE_IN_START)) * STATS_FADE_RATE;
+            if (y >= StretchY(STATS_FADE_IN_END) && y <= StretchY(STATS_FADE_OUT_START))
                 fAlpha = 255.0f;
             if (fAlpha > 255.0f)
                 fAlpha = 255.0f;
@@ -1423,11 +1423,11 @@ void CMenuManager::PrintStats()
             CFont::SetEdge(1);
             CFont::SetOrientation(FO_CENTRE);
             CFont::SetColor(CRGBA(225, 225, 225, (uint8)fAlpha));
-            CFont::PrintString(StretchX(450.0f), y, gGxtString);
+            CFont::PrintString(StretchX(STATS_X), y, gGxtString);
             if (!CStats::m_ThisStatIsABarChart)
             {
                 CFont::SetColor(CRGBA(172, 203, 241, (uint8)fAlpha));
-                CFont::PrintString(StretchX(450.0f), StretchY(17.0f) + y, gGxtString2);
+                CFont::PrintString(StretchX(STATS_X), StretchY(17.0f) + y, gGxtString2);
             }
             else
             {
@@ -1450,8 +1450,8 @@ void CMenuManager::PrintStats()
     sprintf(gString, "%d", CStats::FindCriminalRatingNumber());
     AsciiToGxtChar(gString, RatingNumber);
     GxtCharStrcpy(gGxtString, (char *)CStats::FindCriminalRatingString());
-    CFont::PrintString(StretchX(450.0f), StretchY(40.0f), gGxtString);
-    CFont::PrintString(StretchX(450.0f), StretchY(57.0f), RatingNumber);
+    CFont::PrintString(StretchX(STATS_X), StretchY(40.0f), gGxtString);
+    CFont::PrintString(StretchX(STATS_X), StretchY(57.0f), RatingNumber);
 }
 
 // (x57d, 2026-11-16) MATCHES, with invented parts tagged FAKEMATCH (#2970). The requirement below was met from the
@@ -1635,11 +1635,11 @@ void CMenuManager::PrintMap()
         if (m_field30 >= 0)
         {
             CMenuSystem::SwitchOffMenu(m_field30);
-            m_field30 = -99;
+            m_field30 = MENU_NONE;
         }
-        MAP_OFFSET_X = 320.0f;
-        MAP_OFFSET_Y = 206.0f;
-        NEW_MAP_SCALE = 140.0f;
+        MAP_OFFSET_X = MAP_CENTRE_X;
+        MAP_OFFSET_Y = MAP_SMALL_CENTRE_Y;
+        NEW_MAP_SCALE = MAP_LIMIT_HALF_SIZE;
 
         // the map zooms out until the player is on it
         CVector PlayerCoors = FindPlayerCentreOfWorld_NoSniperShift(0);
@@ -1649,29 +1649,29 @@ void CMenuManager::PrintMap()
         CRadar::LimitRadarPoint(RadarPos);
         CVector2D ScreenPos;
         CRadar::TransformRadarPointToScreenSpace(ScreenPos, RadarPos);
-        if (ScreenPos.x > MAP_OFFSET_X + 140.0f)
-            NEW_MAP_SCALE -= ScreenPos.x - (MAP_OFFSET_X + 140.0f);
-        else if (ScreenPos.y > MAP_OFFSET_Y + 140.0f)
-            NEW_MAP_SCALE -= ScreenPos.y - (MAP_OFFSET_Y + 140.0f);
+        if (ScreenPos.x > MAP_OFFSET_X + MAP_LIMIT_HALF_SIZE)
+            NEW_MAP_SCALE -= ScreenPos.x - (MAP_OFFSET_X + MAP_LIMIT_HALF_SIZE);
+        else if (ScreenPos.y > MAP_OFFSET_Y + MAP_LIMIT_HALF_SIZE)
+            NEW_MAP_SCALE -= ScreenPos.y - (MAP_OFFSET_Y + MAP_LIMIT_HALF_SIZE);
         // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2970).
-        // the two redundant (MAP_OFFSET_ - 140.0f) brackets are 2 of the late temps the section test needs
-        else if (ScreenPos.x < MAP_OFFSET_X - 140.0f)
-            NEW_MAP_SCALE -= (MAP_OFFSET_X - 140.0f) - ScreenPos.x;
-        else if (ScreenPos.y < MAP_OFFSET_Y - 140.0f)
-            NEW_MAP_SCALE -= (MAP_OFFSET_Y - 140.0f) - ScreenPos.y;
-        if (NEW_MAP_SCALE < 70.0f)
-            NEW_MAP_SCALE = 70.0f;
+        // the two redundant (MAP_OFFSET_ - MAP_LIMIT_HALF_SIZE) brackets are 2 of the late temps the section test needs
+        else if (ScreenPos.x < MAP_OFFSET_X - MAP_LIMIT_HALF_SIZE)
+            NEW_MAP_SCALE -= (MAP_OFFSET_X - MAP_LIMIT_HALF_SIZE) - ScreenPos.x;
+        else if (ScreenPos.y < MAP_OFFSET_Y - MAP_LIMIT_HALF_SIZE)
+            NEW_MAP_SCALE -= (MAP_OFFSET_Y - MAP_LIMIT_HALF_SIZE) - ScreenPos.y;
+        if (NEW_MAP_SCALE < MAP_SMALL_MIN_SCALE)
+            NEW_MAP_SCALE = MAP_SMALL_MIN_SCALE;
     }
 
     // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2970).
     // the brackets round the two scales and xxx's argument are 3 more of the section test's late temps
-    float SECTION_SCALE = (NEW_MAP_SCALE / 6.0f);
+    float SECTION_SCALE = (NEW_MAP_SCALE / (RADAR_NUM_TILES / 2));
     float SECTION_BLANK_SCALE = (NEW_MAP_SCALE / 5.0f);
 
-    Int32 max_n = StretchY(60.0f);
-    Int32 max_s = StretchY(388.0f);
-    Int32 max_w = StretchX(60.0f);
-    Int32 max_e = StretchX(580.0f);
+    Int32 max_n = StretchY(MAP_WINDOW_TOP);
+    Int32 max_s = StretchY(MAP_WINDOW_BOTTOM);
+    Int32 max_w = StretchX(MAP_WINDOW_LEFT);
+    Int32 max_e = StretchX(MAP_WINDOW_RIGHT);
 
     float xxx = StretchX((MAP_OFFSET_X - NEW_MAP_SCALE));
     float yyy = StretchY(MAP_OFFSET_Y - NEW_MAP_SCALE);
@@ -1684,7 +1684,7 @@ void CMenuManager::PrintMap()
             MapTimeUpdater = CTimer::m_snTimeInMillisecondsPauseMode;
             status = false;
         }
-        if (CTimer::m_snTimeInMillisecondsPauseMode - MapTimeUpdater > 400)
+        if (CTimer::m_snTimeInMillisecondsPauseMode - MapTimeUpdater > MAP_SHOW_DELAY)
             status = true;
     }
     else
@@ -1708,9 +1708,9 @@ void CMenuManager::PrintMap()
         {
             CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, RsGlobal.screenHeight),
                                 CRGBA(111, 137, 170, 255));
-            for (i = 0; i < 12; i++)
+            for (i = 0; i < RADAR_NUM_TILES; i++)
             {
-                for (j = 0; j < 12; j++)
+                for (j = 0; j < RADAR_NUM_TILES; j++)
                 {
                     if (xxx + StretchX(SECTION_SCALE) * i > max_w - StretchX(SECTION_SCALE) &&
                         yyy + StretchY(SECTION_SCALE) * j > max_n - StretchY(SECTION_SCALE) &&
@@ -1753,7 +1753,7 @@ void CMenuManager::PrintMap()
     if (status || !InOptionsMenu)
     {
         CRadar::DrawRadarGangOverlay(true);
-        if (CTheZones::ZonesRevealed < 80)
+        if (CTheZones::ZonesRevealed < MAP_ZONES_REVEALED_FOR_ALL_BLIPS)
         {
             // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2970).
             // do-whiles for for loops (same bytes, 4 early temporaries fewer)
@@ -1781,8 +1781,8 @@ void CMenuManager::PrintMap()
     if (InOptionsMenu)
     {
         char *AreaName = (char *)CUserDisplay::PlaceName.GetForMap(m_field70, m_field74);
-        uint8 BorderX = StretchX(4.0f);
-        uint8 BorderY = StretchY(4.0f);
+        uint8 BorderX = StretchX(MAP_BORDER_SIZE);
+        uint8 BorderY = StretchY(MAP_BORDER_SIZE);
 
         // grey round the map, then black borders inside it
         CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth, max_n), CRGBA(100, 100, 100, 255));
@@ -1798,7 +1798,7 @@ void CMenuManager::PrintMap()
 
         if (status)
         {
-            if (CTheZones::ZonesRevealed >= 80 ||
+            if (CTheZones::ZonesRevealed >= MAP_ZONES_REVEALED_FOR_ALL_BLIPS ||
                 (CTheZones::GetCurrentZoneLockedOrUnlocked(m_field70, m_field74) &&
                  !CPad::GetPad(CurrentPadInUse)->GetLeftMouseButtonOn()))
             {
@@ -1884,7 +1884,7 @@ void CMenuManager::PrintBrief()
     CFont::SetJustify(false);
 
     float y = 100.0f;
-    for (Int32 i = BriefDisplay; i >= BriefDisplay - 3; i--)
+    for (Int32 i = BriefDisplay; i >= BriefDisplay - (NUM_BRIEFS_SHOWN - 1); i--)
     {
         if (CMessages::PreviousBriefs[i].pMessage)
         {
@@ -1908,18 +1908,18 @@ void CMenuManager::PrintBrief()
         // original's .data has it between PrintStats's statics and DrawBackground's (8cdff9), not in the file's own
         // section with FrontEndFilenames
         static bool8 bBriefHistoryAllowedToUpdate = true;
-        if (CTimer::m_snTimeInMillisecondsPauseMode - LastFlash > 700)
+        if (CTimer::m_snTimeInMillisecondsPauseMode - LastFlash > BRIEF_ARROW_FLASH_TIME)
         {
             LastFlash = CTimer::m_snTimeInMillisecondsPauseMode;
             bBriefHistoryAllowedToUpdate = !bBriefHistoryAllowedToUpdate;
         }
         if (bBriefHistoryAllowedToUpdate)
         {
-            if (BriefDisplay < 19 && CMessages::PreviousBriefs[BriefDisplay + 1].pMessage)
+            if (BriefDisplay < BRIEF_DISPLAY_MAX && CMessages::PreviousBriefs[BriefDisplay + 1].pMessage)
                 CSprite2d::Draw2DPolygon(StretchX(50.0f), StretchY(100.0f), StretchX(55.0f), StretchY(110.0f),
                                          StretchX(45.0f), StretchY(110.0f), StretchX(50.0f), StretchY(100.0f),
                                          CRGBA(225, 225, 225, 255));
-            if (BriefDisplay > 3)
+            if (BriefDisplay > NUM_BRIEFS_SHOWN - 1)
                 CSprite2d::Draw2DPolygon(StretchX(50.0f), StretchY(348.0f), StretchX(55.0f), StretchY(338.0f),
                                          StretchX(45.0f), StretchY(338.0f), StretchX(50.0f), StretchY(348.0f),
                                          CRGBA(225, 225, 225, 255));
@@ -1974,8 +1974,8 @@ void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *Headin
         aScreens[CurrentScreen].m_aEntries[1].m_nTargetMenu = SCR_SAVEGAMELIST;
         break;
     }
-    strncpy(aScreens[CurrentScreen].m_szTitle, HeadingText, 8);
-    strncpy(aScreens[CurrentScreen].m_aEntries[0].m_szName, ErrorText, 8);
+    strncpy(aScreens[CurrentScreen].m_szTitle, HeadingText, MENU_TEXT_KEY_LENGTH);
+    strncpy(aScreens[CurrentScreen].m_aEntries[0].m_szName, ErrorText, MENU_TEXT_KEY_LENGTH);
 }
 
 void CMenuManager::Process()
@@ -2006,7 +2006,7 @@ void CMenuManager::ProcessUserInput(bool8 GoDownMenu, bool8 GoUpMenu, bool8 Ente
         CurrentOption++;
         while (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction == MENUOPT_SKIP)
             CurrentOption++;
-        if (CurrentOption >= 12 || aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction == MENUOPT_NONE)
+        if (CurrentOption >= NUM_MENU_ENTRIES || aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction == MENUOPT_NONE)
             CurrentOption = aScreens[CurrentScreen].m_aEntries[0].m_nAction == MENU_SUBTITLE ? 1 : 0;
     }
 
@@ -2027,7 +2027,7 @@ void CMenuManager::ProcessUserInput(bool8 GoDownMenu, bool8 GoUpMenu, bool8 Ente
         }
         else
         {
-            while (CurrentOption < 11 &&
+            while (CurrentOption < NUM_MENU_ENTRIES - 1 &&
                    aScreens[CurrentScreen].m_aEntries[CurrentOption + 1].m_nAction != MENUOPT_NONE)
                 CurrentOption++;
             while (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction == MENUOPT_SKIP)
@@ -2070,7 +2070,7 @@ void CMenuManager::ProcessUserInput(bool8 GoDownMenu, bool8 GoUpMenu, bool8 Ente
         if (MenuIsAbleToQuit)
         {
             AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_BACK, 0.0f, 1.0f);
-            SwitchToNewScreen(-2);
+            SwitchToNewScreen(SCREEN_GO_BACK);
         }
         else
             AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_ERROR, 0.0f, 1.0f);
@@ -2114,7 +2114,7 @@ void CMenuManager::SwitchMenuOnAndOff()
                 if (m_field30 >= 0)
                 {
                     CMenuSystem::SwitchOffMenu(m_field30);
-                    m_field30 = -99;
+                    m_field30 = MENU_NONE;
                 }
                 CPad::GetPad(CurrentPadInUse)->Clear(false, true);
                 CPad::GetPad(CurrentPadInUse)->ClearKeyBoardHistory();
@@ -2124,7 +2124,7 @@ void CMenuManager::SwitchMenuOnAndOff()
                     DIReleaseMouse();
                     DInput_InitMouseDevice(true);
                 }
-                m_field4 = 150.0f;
+                m_field4 = STATS_SCROLL_SPEED_NORMAL;
                 SaveSettings();
                 pControlEdit = NULL;
                 m_fieldec = NULL;
@@ -2139,7 +2139,7 @@ void CMenuManager::SwitchMenuOnAndOff()
                 CPad::GetPad(CurrentPadInUse)->JustOutOfFrontEnd = true;
                 CPad::GetPad(CurrentPadInUse)->LastTimeTouched = 0;
                 CPad::GetPad(1)->LastTimeTouched = 0;
-                gamma.setGamma(m_field3c / 512.0f, true);
+                gamma.setGamma(m_field3c / BRIGHTNESS_GAMMA_SCALE, true);
                 if (m_fieldf4)
                 {
                     CPlayerPed *pPlayer = FindPlayerPed();
@@ -2173,7 +2173,7 @@ void CMenuManager::SwitchMenuOnAndOff()
                 }
                 Initialise();
                 LoadAllTextures();
-                gamma.setGamma(m_field3c / 512.0f, true);
+                gamma.setGamma(m_field3c / BRIGHTNESS_GAMMA_SCALE, true);
             }
         }
     }
@@ -2217,11 +2217,11 @@ void CMenuManager::SwitchMenuOnAndOff()
 
 void CMenuManager::DoSettingsBeforeStartingAGame()
 {
-    for (int32 i = 0; i < 14; i++)
+    for (int32 i = 0; i < NUM_RADIO_STATIONS; i++)
         CStats::FavoriteRadioStationList[i] = 0;
     if (m_field5c)
         AudioEngine.Reset();
-    m_PrefsRadioStation = CAEAudioUtility::GetRandomNumberInRange(1, 13);
+    m_PrefsRadioStation = CAEAudioUtility::GetRandomNumberInRange(RS_CLASSIC_HIP_HOP, RS_OFF);
     m_field32 = true;
     m_WantsToRestartGame = true;
     if (m_field2c)
@@ -2310,16 +2310,16 @@ void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool
             if (!m_field0)
             {
                 if (m_field4 == 0.0f)
-                    m_field4 = 150.0f;
+                    m_field4 = STATS_SCROLL_SPEED_NORMAL;
                 else
                     m_field4 = 0.0f;
             }
             else
             {
                 if (m_field4 == 0.0f)
-                    m_field4 = 150.0f;
-                else if (m_field4 == 150.0f)
-                    m_field4 = 20.0f;
+                    m_field4 = STATS_SCROLL_SPEED_NORMAL;
+                else if (m_field4 == STATS_SCROLL_SPEED_NORMAL)
+                    m_field4 = STATS_SCROLL_SPEED_FAST;
             }
             m_field0 = true;
         }
@@ -2328,16 +2328,16 @@ void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool
             if (m_field0)
             {
                 if (m_field4 == 0.0f)
-                    m_field4 = 150.0f;
+                    m_field4 = STATS_SCROLL_SPEED_NORMAL;
                 else
                     m_field4 = 0.0f;
             }
             else
             {
                 if (m_field4 == 0.0f)
-                    m_field4 = 150.0f;
-                else if (m_field4 == 150.0f)
-                    m_field4 = 20.0f;
+                    m_field4 = STATS_SCROLL_SPEED_NORMAL;
+                else if (m_field4 == STATS_SCROLL_SPEED_NORMAL)
+                    m_field4 = STATS_SCROLL_SPEED_FAST;
             }
             m_field0 = false;
         }
@@ -2361,7 +2361,7 @@ void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool
             else
                 m_PrefsLanguage--;
         }
-        m_previousLanguage = -99;
+        m_previousLanguage = FRONTEND_NONE;
         bFrontEnd_ReloadObrTxtGxt = true;
         InitialiseChangedLanguageSettings(false);
         SaveSettings();
@@ -2369,9 +2369,9 @@ void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool
     case MENUOPT_RADAR_MODE:
         m_field24 += LeftRight;
         if (m_field24 < 0)
-            m_field24 = 2;
-        if (m_field24 > 2)
-            m_field24 = 0;
+            m_field24 = RADAR_MODE_OFF;
+        if (m_field24 > RADAR_MODE_OFF)
+            m_field24 = RADAR_MODE_MAP_AND_BLIPS;
         SaveSettings();
         break;
     case MENUOPT_YES:
@@ -2380,7 +2380,7 @@ void CMenuManager::ProcessMenuOptions(int8 LeftRight, bool8 *GoBackOneMenu, bool
         SwitchToNewScreen(aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nTargetMenu);
         break;
     case MENUOPT_CHOOSE_MISSIONPACK:
-        CurrentSelectedMissionPack = MissionPack[CurrentOption - 2].id;
+        CurrentSelectedMissionPack = MissionPack[CurrentOption - MENU_FIRST_MISSION_PACK_ENTRY].id;
         SwitchToNewScreen(SCR_LOADMISSION);
         break;
     case MENUOPT_CHOOSE_NEWGAME:
@@ -2436,40 +2436,40 @@ void CMenuManager::CheckSliderMovement(int8 LeftRight)
     switch (aScreens[CurrentScreen].m_aEntries[CurrentOption].m_nAction)
     {
     case MENUOPT_SLIDER_BRIGHTNESS:
-        m_field3c += LeftRight * 24.19f;
+        m_field3c += LeftRight * BRIGHTNESS_STEP;
         m_field3c = MAX(0, m_field3c);
-        m_field3c = MIN(m_field3c, 384.0f);
-        gamma.setGamma(m_field3c / 512.0f, false);
+        m_field3c = MIN(m_field3c, BRIGHTNESS_MAX);
+        gamma.setGamma(m_field3c / BRIGHTNESS_GAMMA_SCALE, false);
         SaveSettings();
         break;
     case MENUOPT_SLIDER_MUSICVOLUME:
-        m_PrefsMusicVolume += LeftRight * 4;
+        m_PrefsMusicVolume += LeftRight * VOLUME_STEP;
         m_PrefsMusicVolume = MAX(0, m_PrefsMusicVolume);
-        m_PrefsMusicVolume = MIN(m_PrefsMusicVolume, 64);
+        m_PrefsMusicVolume = MIN(m_PrefsMusicVolume, VOLUME_MAX);
         AudioEngine.SetMusicMasterVolume(m_PrefsMusicVolume);
         SaveSettings();
         break;
     case MENUOPT_SLIDER_SFXVOLUME:
-        m_PrefsSfxVolume += LeftRight * 4;
+        m_PrefsSfxVolume += LeftRight * VOLUME_STEP;
         m_PrefsSfxVolume = MAX(0, m_PrefsSfxVolume);
-        m_PrefsSfxVolume = MIN(m_PrefsSfxVolume, 64);
+        m_PrefsSfxVolume = MIN(m_PrefsSfxVolume, VOLUME_MAX);
         AudioEngine.SetEffectsMasterVolume(m_PrefsSfxVolume);
         SaveSettings();
         break;
     case MENUOPT_SLIDER_LOD:
         if (LeftRight > 0)
-            m_PrefsLOD += (1.8f - 0.925f) / 16.0f;
+            m_PrefsLOD += (LOD_MAX - LOD_MIN) / LOD_NUM_STEPS;
         else
-            m_PrefsLOD -= (1.8f - 0.925f) / 16.0f;
-        if (m_PrefsLOD > 1.8f)
-            m_PrefsLOD = 1.8f;
-        if (m_PrefsLOD < 0.925f)
-            m_PrefsLOD = 0.925f;
+            m_PrefsLOD -= (LOD_MAX - LOD_MIN) / LOD_NUM_STEPS;
+        if (m_PrefsLOD > LOD_MAX)
+            m_PrefsLOD = LOD_MAX;
+        if (m_PrefsLOD < LOD_MIN)
+            m_PrefsLOD = LOD_MIN;
         CRenderer::SetLodDistanceScale(m_PrefsLOD);
         SaveSettings();
         break;
     case MENUOPT_SLIDER_MS_SPD_HORIZONTAL:
-        CCamera::m_fMouseAccelHorzntl += LeftRight * MAX_HORIZ_MOUSE_ACCEL / 15.0f;
+        CCamera::m_fMouseAccelHorzntl += LeftRight * MAX_HORIZ_MOUSE_ACCEL / MOUSE_ACCEL_NUM_STEPS;
         CCamera::m_fMouseAccelHorzntl = MAX(MIN_HORIZONTAL_ACCEL, CCamera::m_fMouseAccelHorzntl);
         CCamera::m_fMouseAccelHorzntl = MIN(CCamera::m_fMouseAccelHorzntl, MAX_HORIZ_MOUSE_ACCEL);
         SaveSettings();
@@ -2488,13 +2488,13 @@ void CMenuManager::SwitchToNewScreen(int8 newCurrentScreen)
         m_PrefsResolutionDisp = m_PrefsResolution;
     }
 
-    if (newCurrentScreen && newCurrentScreen != -2)
+    if (newCurrentScreen && newCurrentScreen != SCREEN_GO_BACK)
     {
         CurrentOption = 0;
         CurrentScreen = newCurrentScreen;
     }
 
-    if (newCurrentScreen == -2)
+    if (newCurrentScreen == SCREEN_GO_BACK)
     {
         if (m_MainMenu)
         {
@@ -2587,7 +2587,7 @@ void CMenuManager::ScrollRadioStations(Int8 direction)
         m_PrefsRadioStation += direction;
         if (m_PrefsRadioStation <= 0)
             m_PrefsRadioStation = RS_OFF;
-        if (m_PrefsRadioStation >= 14)
+        if (m_PrefsRadioStation >= NUM_RADIO_STATIONS)
             m_PrefsRadioStation = RS_CLASSIC_HIP_HOP;
         AudioEngine.RetuneRadio(m_PrefsRadioStation);
         SaveSettings();
@@ -2604,18 +2604,18 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
             static UInt32 LastMapPress;
             CVector2D radarPt;
             CVector2D screenPt;
-            Int32 max_n = 60;
-            Int32 max_s = 388;
-            Int32 max_w = 60;
-            Int32 max_e = 580;
+            Int32 max_n = MAP_WINDOW_TOP;
+            Int32 max_s = MAP_WINDOW_BOTTOM;
+            Int32 max_w = MAP_WINDOW_LEFT;
+            Int32 max_e = MAP_WINDOW_RIGHT;
 
             FrontEndMenuManager.DisplayingMap = true;
 
             float map_limit_top, map_limit_bottom, map_limit_left, map_limit_right;
             CalculateMapLimits(&map_limit_top, &map_limit_bottom, &map_limit_left, &map_limit_right);
 
-            float centre_pos_x = 320.0f - MAP_OFFSET_X;
-            float centre_pos_y = 224.0f - MAP_OFFSET_Y;
+            float centre_pos_x = MAP_CENTRE_X - MAP_OFFSET_X;
+            float centre_pos_y = MAP_CENTRE_Y - MAP_OFFSET_Y;
             float percentage_x = centre_pos_x / NEW_MAP_SCALE;
             float percentage_y = centre_pos_y / NEW_MAP_SCALE;
 
@@ -2653,26 +2653,26 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
                       !CPad::GetPad(CurrentPadInUse)->NewState.RightShoulder2) ||
                      CPad::GetPad(CurrentPadInUse)->GetMsWheelForward() ||
                      CPad::GetPad(CurrentPadInUse)->NewKeyState.kPGUP) &&
-                    GETTIMEINMILLISECONDS() - LastMapPress > 20)
+                    GETTIMEINMILLISECONDS() - LastMapPress > MAP_PRESS_TIME)
                 {
-                    if (NEW_MAP_SCALE < 1100.0f)
+                    if (NEW_MAP_SCALE < MAP_MAX_SCALE)
                     {
-                        NEW_MAP_SCALE += 7.0f;
+                        NEW_MAP_SCALE += MAP_ZOOM_STEP;
                         if (CPad::GetPad(CurrentPadInUse)->GetMsWheelForward())
-                            NEW_MAP_SCALE += 21.0f;
+                            NEW_MAP_SCALE += MAP_ZOOM_STEP_WHEEL;
                         float amount_to_adjust_x = percentage_x * NEW_MAP_SCALE - centre_pos_x;
                         float amount_to_adjust_y = percentage_y * NEW_MAP_SCALE - centre_pos_y;
                         MAP_OFFSET_X -= amount_to_adjust_x;
                         MAP_OFFSET_Y -= amount_to_adjust_y;
                     }
                     else
-                        NEW_MAP_SCALE = 1100.0f;
+                        NEW_MAP_SCALE = MAP_MAX_SCALE;
 
                     CRadar::TransformRealWorldPointToRadarSpace(radarPt, CVector2D(CVector(m_field70, m_field74, 0.0f)));
                     CRadar::LimitRadarPoint(radarPt);
                     CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
 
-                    while (screenPt.x > max_e - 4)
+                    while (screenPt.x > max_e - MAP_CURSOR_MARGIN)
                     {
                         m_field70 -= 1.0f;
                         CRadar::TransformRealWorldPointToRadarSpace(radarPt,
@@ -2680,7 +2680,7 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
                         CRadar::LimitRadarPoint(radarPt);
                         CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
                     }
-                    while (screenPt.x < max_w + 4)
+                    while (screenPt.x < max_w + MAP_CURSOR_MARGIN)
                     {
                         m_field70 += 1.0f;
                         CRadar::TransformRealWorldPointToRadarSpace(radarPt,
@@ -2688,7 +2688,7 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
                         CRadar::LimitRadarPoint(radarPt);
                         CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
                     }
-                    while (screenPt.y < max_n + 4)
+                    while (screenPt.y < max_n + MAP_CURSOR_MARGIN)
                     {
                         m_field74 -= 1.0f;
                         CRadar::TransformRealWorldPointToRadarSpace(radarPt,
@@ -2696,7 +2696,7 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
                         CRadar::LimitRadarPoint(radarPt);
                         CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
                     }
-                    while (screenPt.y > max_s - 4)
+                    while (screenPt.y > max_s - MAP_CURSOR_MARGIN)
                     {
                         m_field74 += 1.0f;
                         CRadar::TransformRealWorldPointToRadarSpace(radarPt,
@@ -2711,20 +2711,20 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
                       !CPad::GetPad(CurrentPadInUse)->NewState.LeftShoulder2) ||
                      CPad::GetPad(CurrentPadInUse)->GetMsWheelBackward() ||
                      CPad::GetPad(CurrentPadInUse)->NewKeyState.kPGDN) &&
-                    GETTIMEINMILLISECONDS() - LastMapPress > 20)
+                    GETTIMEINMILLISECONDS() - LastMapPress > MAP_PRESS_TIME)
                 {
-                    if (NEW_MAP_SCALE > 300.0f)
+                    if (NEW_MAP_SCALE > MAP_MIN_SCALE)
                     {
-                        NEW_MAP_SCALE -= 7.0f;
+                        NEW_MAP_SCALE -= MAP_ZOOM_STEP;
                         if (CPad::GetPad(CurrentPadInUse)->GetMsWheelBackward())
-                            NEW_MAP_SCALE -= 21.0f;
+                            NEW_MAP_SCALE -= MAP_ZOOM_STEP_WHEEL;
                         float amount_to_adjust_x = percentage_x * NEW_MAP_SCALE - centre_pos_x;
                         float amount_to_adjust_y = percentage_y * NEW_MAP_SCALE - centre_pos_y;
                         MAP_OFFSET_X -= amount_to_adjust_x;
                         MAP_OFFSET_Y -= amount_to_adjust_y;
                     }
                     else
-                        NEW_MAP_SCALE = 300.0f;
+                        NEW_MAP_SCALE = MAP_MIN_SCALE;
                 }
 
                 CRadar::TransformRealWorldPointToRadarSpace(radarPt, CVector2D(CVector(m_field70, m_field74, 0.0f)));
@@ -2737,13 +2737,13 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
                 XAxis = 0;
                 YAxis = 0;
                 if (CPad::GetPad(CurrentPadInUse)->NewKeyState.kUP)
-                    YAxis = -128;
+                    YAxis = -MAP_AXIS_MAX;
                 if (CPad::GetPad(CurrentPadInUse)->NewKeyState.kDOWN)
-                    YAxis = 128;
+                    YAxis = MAP_AXIS_MAX;
                 if (CPad::GetPad(CurrentPadInUse)->NewKeyState.kLEFT)
-                    XAxis = -128;
+                    XAxis = -MAP_AXIS_MAX;
                 if (CPad::GetPad(CurrentPadInUse)->NewKeyState.kRIGHT)
-                    XAxis = 128;
+                    XAxis = MAP_AXIS_MAX;
                 if (CPad::GetPad(CurrentPadInUse)->NewState.LeftStickX)
                     XAxis = CPad::GetPad(CurrentPadInUse)->NewState.LeftStickX;
                 if (CPad::GetPad(CurrentPadInUse)->NewState.LeftStickY)
@@ -2751,22 +2751,22 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
                 if (CPad::GetPad(CurrentPadInUse)->NewState.LeftStickX)
                     XAxis = CPad::GetPad(CurrentPadInUse)->NewState.LeftStickX;
                 if (CPad::GetPad(CurrentPadInUse)->NewState.DPadUp)
-                    YAxis = -(CPad::GetPad(CurrentPadInUse)->NewState.DPadUp * 0.6f);
+                    YAxis = -(CPad::GetPad(CurrentPadInUse)->NewState.DPadUp * MAP_DPAD_SCALE);
                 if (CPad::GetPad(CurrentPadInUse)->NewState.DPadDown)
-                    YAxis = CPad::GetPad(CurrentPadInUse)->NewState.DPadDown * 0.6f;
+                    YAxis = CPad::GetPad(CurrentPadInUse)->NewState.DPadDown * MAP_DPAD_SCALE;
                 if (CPad::GetPad(CurrentPadInUse)->NewState.DPadLeft)
-                    XAxis = -(CPad::GetPad(CurrentPadInUse)->NewState.DPadLeft * 0.6f);
+                    XAxis = -(CPad::GetPad(CurrentPadInUse)->NewState.DPadLeft * MAP_DPAD_SCALE);
                 if (CPad::GetPad(CurrentPadInUse)->NewState.DPadRight)
-                    XAxis = CPad::GetPad(CurrentPadInUse)->NewState.DPadRight * 0.6f;
+                    XAxis = CPad::GetPad(CurrentPadInUse)->NewState.DPadRight * MAP_DPAD_SCALE;
 
                 // the mouse: held down on the map it moves the map, else the cursor follows it
-                uint8 ScrollSpeed = 2;
+                uint8 ScrollSpeed = MAP_SCROLL_SPEED_KEYS;
                 bool8 bMoveMap = false;
                 if (DisplayTheMouse)
                 {
-                    ScrollSpeed = 50;
-                    if (MousePosY > StretchY(60.0f) && MousePosY < StretchY(388.0f) && MousePosX > StretchX(60.0f) &&
-                        MousePosX < StretchX(580.0f))
+                    ScrollSpeed = MAP_SCROLL_SPEED_MOUSE;
+                    if (MousePosY > StretchY(MAP_WINDOW_TOP) && MousePosY < StretchY(MAP_WINDOW_BOTTOM) && MousePosX > StretchX(MAP_WINDOW_LEFT) &&
+                        MousePosX < StretchX(MAP_WINDOW_RIGHT))
                     {
                         CRadar::TransformRealWorldPointToRadarSpace(radarPt,
                                                                     CVector2D(CVector(m_field70, m_field74, 0.0f)));
@@ -2776,45 +2776,45 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
                         {
                             bMoveMap = true;
                             if (MousePosX < RsGlobal.screenWidth / 2)
-                                XAxis = -(128.0f - MousePosX / StretchX(320.0f) * 128.0f);
+                                XAxis = -(MAP_AXIS_MAX - MousePosX / StretchX(MAP_CENTRE_X) * MAP_AXIS_MAX);
                             else if (MousePosX > RsGlobal.screenWidth / 2)
-                                XAxis = (MousePosX - StretchX(320.0f)) / StretchX(320.0f) * 128.0f;
+                                XAxis = (MousePosX - StretchX(MAP_CENTRE_X)) / StretchX(MAP_CENTRE_X) * MAP_AXIS_MAX;
                             if (MousePosY < RsGlobal.screenHeight / 2)
-                                YAxis = -(128.0f - MousePosY / StretchY(224.0f) * 128.0f);
+                                YAxis = -(MAP_AXIS_MAX - MousePosY / StretchY(MAP_CENTRE_Y) * MAP_AXIS_MAX);
                             else if (MousePosY > RsGlobal.screenHeight / 2)
-                                YAxis = (MousePosY - StretchY(224.0f)) / StretchY(224.0f) * 128.0f;
+                                YAxis = (MousePosY - StretchY(MAP_CENTRE_Y)) / StretchY(MAP_CENTRE_Y) * MAP_AXIS_MAX;
                         }
                         else
                         {
                             XAxis = 0;
                             YAxis = 0;
-                            while (MousePosX < StretchX(screenPt.x) && screenPt.x > max_w + 4)
+                            while (MousePosX < StretchX(screenPt.x) && screenPt.x > max_w + MAP_CURSOR_MARGIN)
                             {
-                                m_field70 -= 14.0f;
+                                m_field70 -= MAP_MOUSE_DRAG_STEP;
                                 CRadar::TransformRealWorldPointToRadarSpace(
                                     radarPt, CVector2D(CVector(m_field70, m_field74, 0.0f)));
                                 CRadar::LimitRadarPoint(radarPt);
                                 CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
                             }
-                            while (MousePosX > StretchX(screenPt.x) && screenPt.x < max_e - 4)
+                            while (MousePosX > StretchX(screenPt.x) && screenPt.x < max_e - MAP_CURSOR_MARGIN)
                             {
-                                m_field70 -= -14.0f;
+                                m_field70 -= -MAP_MOUSE_DRAG_STEP;
                                 CRadar::TransformRealWorldPointToRadarSpace(
                                     radarPt, CVector2D(CVector(m_field70, m_field74, 0.0f)));
                                 CRadar::LimitRadarPoint(radarPt);
                                 CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
                             }
-                            while (MousePosY < StretchY(screenPt.y) && screenPt.y > max_n + 4)
+                            while (MousePosY < StretchY(screenPt.y) && screenPt.y > max_n + MAP_CURSOR_MARGIN)
                             {
-                                m_field74 += 14.0f;
+                                m_field74 += MAP_MOUSE_DRAG_STEP;
                                 CRadar::TransformRealWorldPointToRadarSpace(
                                     radarPt, CVector2D(CVector(m_field70, m_field74, 0.0f)));
                                 CRadar::LimitRadarPoint(radarPt);
                                 CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
                             }
-                            while (MousePosY > StretchY(screenPt.y) && screenPt.y < max_s - 4)
+                            while (MousePosY > StretchY(screenPt.y) && screenPt.y < max_s - MAP_CURSOR_MARGIN)
                             {
-                                m_field74 -= 14.0f;
+                                m_field74 -= MAP_MOUSE_DRAG_STEP;
                                 CRadar::TransformRealWorldPointToRadarSpace(
                                     radarPt, CVector2D(CVector(m_field70, m_field74, 0.0f)));
                                 CRadar::LimitRadarPoint(radarPt);
@@ -2829,20 +2829,20 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
                 // the map moves until it reaches its edge, then the cursor does
                 if (XAxis > 0)
                 {
-                    if (map_limit_right <= max_e || screenPt.x < 320.0f || !bMoveMap)
+                    if (map_limit_right <= max_e || screenPt.x < MAP_CENTRE_X || !bMoveMap)
                     {
-                        if (GETTIMEINMILLISECONDS() - LastMapPress > 20 && screenPt.x < max_e - 4)
-                            m_field70 -= (-XAxis / 128.0f) * (ScrollSpeed * 7);
+                        if (GETTIMEINMILLISECONDS() - LastMapPress > MAP_PRESS_TIME && screenPt.x < max_e - MAP_CURSOR_MARGIN)
+                            m_field70 -= (-XAxis / MAP_AXIS_MAX) * (ScrollSpeed * MAP_SCROLL_STEP);
                     }
                     else
                     {
-                        if (GETTIMEINMILLISECONDS() - LastMapPress > 20)
-                            MAP_OFFSET_X -= (XAxis / 128.0f) * 7.0f;
+                        if (GETTIMEINMILLISECONDS() - LastMapPress > MAP_PRESS_TIME)
+                            MAP_OFFSET_X -= (XAxis / MAP_AXIS_MAX) * MAP_SCROLL_STEP;
                         CRadar::TransformRealWorldPointToRadarSpace(radarPt,
                                                                     CVector2D(CVector(m_field70, m_field74, 0.0f)));
                         CRadar::LimitRadarPoint(radarPt);
                         CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
-                        while (map_limit_right > max_e && screenPt.x < 320.0f)
+                        while (map_limit_right > max_e && screenPt.x < MAP_CENTRE_X)
                         {
                             m_field70 += 1.0f;
                             CRadar::TransformRealWorldPointToRadarSpace(
@@ -2854,20 +2854,20 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
                 }
                 if (XAxis < 0)
                 {
-                    if (map_limit_left >= max_w || screenPt.x > 320.0f || !bMoveMap)
+                    if (map_limit_left >= max_w || screenPt.x > MAP_CENTRE_X || !bMoveMap)
                     {
-                        if (GETTIMEINMILLISECONDS() - LastMapPress > 20 && screenPt.x > max_w + 4)
-                            m_field70 += ScrollSpeed * 7 * (XAxis / 128.0f);
+                        if (GETTIMEINMILLISECONDS() - LastMapPress > MAP_PRESS_TIME && screenPt.x > max_w + MAP_CURSOR_MARGIN)
+                            m_field70 += ScrollSpeed * MAP_SCROLL_STEP * (XAxis / MAP_AXIS_MAX);
                     }
                     else
                     {
-                        if (GETTIMEINMILLISECONDS() - LastMapPress > 20)
-                            MAP_OFFSET_X += (-XAxis / 128.0f) * 7.0f;
+                        if (GETTIMEINMILLISECONDS() - LastMapPress > MAP_PRESS_TIME)
+                            MAP_OFFSET_X += (-XAxis / MAP_AXIS_MAX) * MAP_SCROLL_STEP;
                         CRadar::TransformRealWorldPointToRadarSpace(radarPt,
                                                                     CVector2D(CVector(m_field70, m_field74, 0.0f)));
                         CRadar::LimitRadarPoint(radarPt);
                         CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
-                        while (map_limit_left < max_w && screenPt.x > 320.0f)
+                        while (map_limit_left < max_w && screenPt.x > MAP_CENTRE_X)
                         {
                             m_field70 -= 1.0f;
                             CRadar::TransformRealWorldPointToRadarSpace(
@@ -2879,20 +2879,20 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
                 }
                 if (YAxis > 0)
                 {
-                    if (map_limit_bottom <= max_s || screenPt.y < 224.0f || !bMoveMap)
+                    if (map_limit_bottom <= max_s || screenPt.y < MAP_CENTRE_Y || !bMoveMap)
                     {
-                        if (GETTIMEINMILLISECONDS() - LastMapPress > 20 && screenPt.y < max_s - 4)
-                            m_field74 -= ScrollSpeed * 7 * (YAxis / 128.0f);
+                        if (GETTIMEINMILLISECONDS() - LastMapPress > MAP_PRESS_TIME && screenPt.y < max_s - MAP_CURSOR_MARGIN)
+                            m_field74 -= ScrollSpeed * MAP_SCROLL_STEP * (YAxis / MAP_AXIS_MAX);
                     }
                     else
                     {
-                        if (GETTIMEINMILLISECONDS() - LastMapPress > 20)
-                            MAP_OFFSET_Y -= (YAxis / 128.0f) * 7.0f;
+                        if (GETTIMEINMILLISECONDS() - LastMapPress > MAP_PRESS_TIME)
+                            MAP_OFFSET_Y -= (YAxis / MAP_AXIS_MAX) * MAP_SCROLL_STEP;
                         CRadar::TransformRealWorldPointToRadarSpace(radarPt,
                                                                     CVector2D(CVector(m_field70, m_field74, 0.0f)));
                         CRadar::LimitRadarPoint(radarPt);
                         CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
-                        while (map_limit_bottom > max_s && screenPt.y < 224.0f)
+                        while (map_limit_bottom > max_s && screenPt.y < MAP_CENTRE_Y)
                         {
                             m_field74 -= 1.0f;
                             CRadar::TransformRealWorldPointToRadarSpace(
@@ -2904,20 +2904,20 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
                 }
                 if (YAxis < 0)
                 {
-                    if (map_limit_top >= max_n || screenPt.y > 224.0f || !bMoveMap)
+                    if (map_limit_top >= max_n || screenPt.y > MAP_CENTRE_Y || !bMoveMap)
                     {
-                        if (GETTIMEINMILLISECONDS() - LastMapPress > 20 && screenPt.y > max_n + 4)
-                            m_field74 += (-YAxis / 128.0f) * (ScrollSpeed * 7);
+                        if (GETTIMEINMILLISECONDS() - LastMapPress > MAP_PRESS_TIME && screenPt.y > max_n + MAP_CURSOR_MARGIN)
+                            m_field74 += (-YAxis / MAP_AXIS_MAX) * (ScrollSpeed * MAP_SCROLL_STEP);
                     }
                     else
                     {
-                        if (GETTIMEINMILLISECONDS() - LastMapPress > 20)
-                            MAP_OFFSET_Y += (-YAxis / 128.0f) * 7.0f;
+                        if (GETTIMEINMILLISECONDS() - LastMapPress > MAP_PRESS_TIME)
+                            MAP_OFFSET_Y += (-YAxis / MAP_AXIS_MAX) * MAP_SCROLL_STEP;
                         CRadar::TransformRealWorldPointToRadarSpace(radarPt,
                                                                     CVector2D(CVector(m_field70, m_field74, 0.0f)));
                         CRadar::LimitRadarPoint(radarPt);
                         CRadar::TransformRadarPointToScreenSpace(screenPt, radarPt);
-                        while (map_limit_top < max_n && screenPt.y > 224.0f)
+                        while (map_limit_top < max_n && screenPt.y > MAP_CENTRE_Y)
                         {
                             m_field74 += 1.0f;
                             CRadar::TransformRealWorldPointToRadarSpace(
@@ -2938,26 +2938,26 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
                 if (map_limit_bottom < max_s)
                     MAP_OFFSET_Y += max_s - map_limit_bottom;
 
-                if (m_field70 > 3000.0f)
-                    m_field70 = 3000.0f;
-                if (m_field70 < -3000.0f)
-                    m_field70 = -3000.0f;
-                if (m_field74 > 3000.0f)
-                    m_field74 = 3000.0f;
-                if (m_field74 < -3000.0f)
-                    m_field74 = -3000.0f;
+                if (m_field70 > RADAR_MAP_HALF_WIDTH)
+                    m_field70 = RADAR_MAP_HALF_WIDTH;
+                if (m_field70 < -RADAR_MAP_HALF_WIDTH)
+                    m_field70 = -RADAR_MAP_HALF_WIDTH;
+                if (m_field74 > RADAR_MAP_HALF_WIDTH)
+                    m_field74 = RADAR_MAP_HALF_WIDTH;
+                if (m_field74 < -RADAR_MAP_HALF_WIDTH)
+                    m_field74 = -RADAR_MAP_HALF_WIDTH;
             }
 
             // space held shows the legend's groups (m_field45) as a menu of their own, to switch on and off. The five
             // texts are set one by one, both times: as loops they compile to the same code, but the first
             // CalculateMapLimits above then adds MAP_OFFSET_X and NEW_MAP_SCALE the other way round
             // (docs/symptoms/2026-11-13-0356-*)
-            char BlipText[5][10];
+            char BlipText[NUM_MAP_LEGEND_GROUPS][10];
             if (CPad::GetPad(CurrentPadInUse)->NewKeyState.kAscii[' '] &&
-                CPad::GetPad(CurrentPadInUse)->OldKeyState.kAscii[' '] && m_field30 == -99)
+                CPad::GetPad(CurrentPadInUse)->OldKeyState.kAscii[' '] && m_field30 == MENU_NONE)
             {
                 AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_SELECT, 0.0f, 1.0f);
-                m_field30 = CMenuSystem::CreateNewMenu(0, "FEP_OPT", StretchX(77.0f), StretchY(250.0f),
+                m_field30 = CMenuSystem::CreateNewMenu(MENU_TYPE_STANDARD, "FEP_OPT", StretchX(77.0f), StretchY(250.0f),
                                                        StretchX(100.0f), 2, true, true, true);
                 CMenuSystem::InsertMenu(m_field30, 0, NULL, "FED_BL1", "FED_BL2", "FED_BL3", "FED_BL4", "FED_BL5",
                                         NULL, NULL, NULL, NULL, NULL, NULL, NULL);
@@ -3012,7 +3012,7 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
                         strcpy(BlipText[4], "FEM_OFF");
                     CMenuSystem::InsertMenu(m_field30, 1, NULL, BlipText[0], BlipText[1], BlipText[2], BlipText[3],
                                             BlipText[4], NULL, NULL, NULL, NULL, NULL, NULL, NULL);
-                    if (CMenuSystem::CheckForSelected(m_field30) == 4)
+                    if (CMenuSystem::CheckForSelected(m_field30) == NUM_MAP_LEGEND_GROUPS - 1)
                         CMenuSystem::SetActiveMenuItem(m_field30, 0);
                     else
                         CMenuSystem::SetActiveMenuItem(m_field30, CMenuSystem::CheckForSelected(m_field30) + 1);
@@ -3022,7 +3022,7 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
                 {
                     AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_BACK, 0.0f, 1.0f);
                     CMenuSystem::SwitchOffMenu(m_field30);
-                    m_field30 = -99;
+                    m_field30 = MENU_NONE;
                 }
             }
 
@@ -3033,7 +3033,7 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
                  !CPad::GetPad(CurrentPadInUse)->OldKeyState.kAscii['l']))
                 m_PrefsShowLegend = !m_PrefsShowLegend;
 
-            if (GETTIMEINMILLISECONDS() - LastMapPress > 20)
+            if (GETTIMEINMILLISECONDS() - LastMapPress > MAP_PRESS_TIME)
                 LastMapPress = GETTIMEINMILLISECONDS();
 
             FrontEndMenuManager.DisplayingMap = false;
@@ -3042,7 +3042,7 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
     case SCR_BRIEF:
         if (CheckFrontEndUpInput())
         {
-            if (BriefDisplay < 19 && CMessages::PreviousBriefs[BriefDisplay + 1].pMessage)
+            if (BriefDisplay < BRIEF_DISPLAY_MAX && CMessages::PreviousBriefs[BriefDisplay + 1].pMessage)
             {
                 BriefDisplay++;
                 *pGoUpMenu = true;
@@ -3050,7 +3050,7 @@ void CMenuManager::AdditionalOptionInput(bool8 *pGoUpMenu, bool8 *pGoDownMenu)
         }
         if (CheckFrontEndDownInput())
         {
-            if (BriefDisplay > 3)
+            if (BriefDisplay > NUM_BRIEFS_SHOWN - 1)
             {
                 BriefDisplay--;
                 *pGoDownMenu = true;
@@ -3174,8 +3174,8 @@ void CMenuManager::SetDefaultPreferences(int8 ScreenToDefault)
     switch (ScreenToDefault)
     {
     case SCR_AUDIO:
-        m_PrefsSfxVolume = 64;
-        m_PrefsMusicVolume = 64;
+        m_PrefsSfxVolume = VOLUME_MAX;
+        m_PrefsMusicVolume = VOLUME_MAX;
         m_PrefsAudioOutputMode = AE_OUTPUT_MODE_STEREO;
         m_PrefsUseBass = true;
         m_PrefsAutoRetune = true;
@@ -3189,9 +3189,9 @@ void CMenuManager::SetDefaultPreferences(int8 ScreenToDefault)
     case SCR_DISPLAY:
     case SCR_DISPLAY_ADVANCED:
         g_fx.SetFxQuality(FX_QUALITY_HIGH);
-        m_field3c = 256;
-        gamma.setGamma(0.5f, true);
-        m_PrefsLOD = 1.2f;
+        m_field3c = BRIGHTNESS_DEFAULT;
+        gamma.setGamma(GAMMA_DEFAULT, true);
+        m_PrefsLOD = LOD_DEFAULT;
         CRenderer::SetLodDistanceScale(m_PrefsLOD);
         m_PrefsFrameLimiter = true;
         m_PrefsDisplayHud = true;
@@ -3203,7 +3203,7 @@ void CMenuManager::SetDefaultPreferences(int8 ScreenToDefault)
         m_PrefsShowLegend = false;
         m_field24 = 0;
         m_PrefsResolutionDisp = m_PrefsResolution;
-        for (int32 i = 0; i < 5; i++)
+        for (int32 i = 0; i < NUM_MAP_LEGEND_GROUPS; i++)
             m_field45[i] = true;
         m_PrefsShowSubtitles = false;
         break;
@@ -3211,7 +3211,7 @@ void CMenuManager::SetDefaultPreferences(int8 ScreenToDefault)
         m_ControlMethod = 0;
         MousePointerStateHelper.SetUpAndDownInverted(false);
         CVehicle::m_bEnableMouseSteering = false;
-        CCamera::m_fMouseAccelHorzntl = 0.0025f;
+        CCamera::m_fMouseAccelHorzntl = MOUSE_ACCEL_DEFAULT;
         CCamera::m_bUseMouse3rdPerson = true;
         CVehicle::m_bEnableMouseFlying = true;
         m_PrefsJoyLeftXInvert = false;
@@ -3248,21 +3248,21 @@ void CMenuManager::ProcessStreaming(bool8 bLoadAllModels)
 {
     if (m_field5c && CurrentScreen == SCR_MAP && InOptionsMenu && !m_field5a)
     {
-        float SECTION_SCALE = NEW_MAP_SCALE / 6.0f;
+        float SECTION_SCALE = NEW_MAP_SCALE / (RADAR_NUM_TILES / 2);
 
         float xxx = MAP_OFFSET_X - NEW_MAP_SCALE;
         float yyy = MAP_OFFSET_Y - NEW_MAP_SCALE;
 
         // stream in the map's sections (12x12) on screen or within three sections of it, and drop the others (as
         // Android's Menu_MapUpdate, with PC's screen edges)
-        for (uint8 i = 0; i < 12; i++)
+        for (uint8 i = 0; i < RADAR_NUM_TILES; i++)
         {
-            for (uint8 j = 0; j < 12; j++)
+            for (uint8 j = 0; j < RADAR_NUM_TILES; j++)
             {
-                if (xxx + i * SECTION_SCALE > 60.0f - SECTION_SCALE * 3.0f &&
-                    yyy + j * SECTION_SCALE > 60.0f - SECTION_SCALE * 3.0f &&
-                    xxx + (i + 1) * SECTION_SCALE < 580.0f + SECTION_SCALE * 3.0f &&
-                    yyy + (j + 1) * SECTION_SCALE < 388.0f + SECTION_SCALE * 3.0f)
+                if (xxx + i * SECTION_SCALE > MAP_WINDOW_LEFT - SECTION_SCALE * MAP_STREAM_MARGIN &&
+                    yyy + j * SECTION_SCALE > MAP_WINDOW_TOP - SECTION_SCALE * MAP_STREAM_MARGIN &&
+                    xxx + (i + 1) * SECTION_SCALE < MAP_WINDOW_RIGHT + SECTION_SCALE * MAP_STREAM_MARGIN &&
+                    yyy + (j + 1) * SECTION_SCALE < MAP_WINDOW_BOTTOM + SECTION_SCALE * MAP_STREAM_MARGIN)
                     CRadar::RequestMapSection(i, j);
                 else
                     CRadar::RemoveMapSection(i, j);
@@ -3281,7 +3281,7 @@ void CMenuManager::ProcessStreaming(bool8 bLoadAllModels)
 
 uint8 CMenuManager::GetNumberOfMenuOptions()
 {
-    static int32 oldCurrentScreen = -99;
+    static int32 oldCurrentScreen = FRONTEND_NONE;
     static uint8 num_options = 0;
 
     if (CurrentScreen != SCR_MAP && CurrentScreen != SCR_BRIEF)
@@ -3289,7 +3289,7 @@ uint8 CMenuManager::GetNumberOfMenuOptions()
         if (oldCurrentScreen != CurrentScreen)
         {
             num_options = 0;
-            for (uint8 c = 0; c < 12; c++)
+            for (uint8 c = 0; c < NUM_MENU_ENTRIES; c++)
             {
                 if (aScreens[CurrentScreen].m_aEntries[c].m_nAction == MENUOPT_NONE)
                     break;

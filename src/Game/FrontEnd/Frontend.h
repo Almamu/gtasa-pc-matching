@@ -140,6 +140,168 @@ enum
     SPRITEI_MAX_NUM,
 };
 
+// Real names unknown for all the defines below: Android has the literals (its menus are the mobile ones), and libGTASA's
+// DWARF has no constants for them. Places and sizes are on the 640 x 448 screen that StretchX and StretchY scale from.
+
+// the menus' layout: the screen's title, the subtitle (a MENU_SUBTITLE entry's text), where an entry with no position
+// of its own goes (the first at MENU_OPTION_START_X, MENU_OPTION_START_Y, the next MENU_OPTION_SPACING below, or
+// MENU_MPACK_OPTION_SPACING for mission packs), a save slot's x, the gap between an entry and its arrow, and the right
+// margin of an entry's value
+#define MENU_TITLE_X 40.0f  // real name unknown
+#define MENU_TITLE_Y 28.0f  // real name unknown
+#define MENU_TITLE_SCALE_X 1.3f  // real name unknown
+#define MENU_TITLE_SCALE_Y 2.1f  // real name unknown
+#define MENU_SUBTITLE_X 60.0f  // real name unknown
+#define MENU_SUBTITLE_Y 97.0f  // real name unknown
+#define MENU_OPTION_START_X 320  // real name unknown: the screen's centre
+#define MENU_OPTION_START_Y 130  // real name unknown
+#define MENU_OPTION_SPACING 30  // real name unknown
+#define MENU_MPACK_OPTION_SPACING 20  // real name unknown
+#define MENU_SLOT_X 80  // real name unknown
+#define MENU_ARROW_GAP 40.0f  // real name unknown
+#define MENU_VALUE_RIGHT_MARGIN 40.0f  // real name unknown
+
+// the mission packs' first entry on the new game screen: MissionPack[entry - MENU_FIRST_MISSION_PACK_ENTRY]
+#define MENU_FIRST_MISSION_PACK_ENTRY 2  // real name unknown
+
+// the sliders (DisplaySlider, from DrawStandardMenus): their place and size, the width of each of their segments, and
+// the height over which the mouse picks one; the music volume's slider is higher up its screen than the others
+#define SLIDER_X 500.0f  // real name unknown
+#define SLIDER_Y 125  // real name unknown
+#define SLIDER_MUSIC_Y 95  // real name unknown
+#define SLIDER_LENGTH 100.0f  // real name unknown
+#define SLIDER_START_HEIGHT 4.0f  // real name unknown
+#define SLIDER_END_HEIGHT 20.0f  // real name unknown
+#define SLIDER_SEGMENT_WIDTH 3.0f  // real name unknown
+#define SLIDER_HOVER_HEIGHT 25  // real name unknown
+
+// the warning screens' times, in ms: the one for unbound controls stays UNBOUND_WARNING_TIME, or until escape after
+// UNBOUND_WARNING_MIN_TIME; the user track scan's shows for at least USER_TRACK_SCAN_MIN_TIME
+#define UNBOUND_WARNING_TIME 7000  // real name unknown
+#define UNBOUND_WARNING_MIN_TIME 1000  // real name unknown
+#define USER_TRACK_SCAN_MIN_TIME 3000  // real name unknown
+
+// the front end's "none" (as menusystem.h's MENU_NONE, which m_field30 holds with no CMenuSystem menu open): no language
+// yet (m_previousLanguage, so that HasLanguageChanged reports a change), and no screen or option seen yet (the statics
+// that remember the last one)
+#define FRONTEND_NONE (-99)  // real name unknown
+
+// SwitchToNewScreen's screen for going back: the current screen's parent (aScreens's m_nParentScreen)
+#define SCREEN_GO_BACK (-2)  // real name unknown
+
+// m_ControlMethod's values; the menu shows the default (anything else) as the mouse
+#define CONTROL_METHOD_MOUSE_KEYBOARD 0  // real name unknown
+#define CONTROL_METHOD_JOYPAD 1  // real name unknown
+
+// m_field24's values, the radar's mode (MENUOPT_RADAR_MODE cycles through them): the map and blips, the blips only, off
+#define RADAR_MODE_MAP_AND_BLIPS 0  // real name unknown
+#define RADAR_MODE_BLIPS_ONLY 1  // real name unknown
+#define RADAR_MODE_OFF 2  // real name unknown
+
+// the settings' ranges. The brightness (m_field3c) runs from 0 to BRIGHTNESS_MAX in steps of BRIGHTNESS_STEP, and the
+// gamma is it / BRIGHTNESS_GAMMA_SCALE; the volumes from 0 to VOLUME_MAX in steps of VOLUME_STEP; the draw distance
+// (m_PrefsLOD) from LOD_MIN to LOD_MAX in LOD_NUM_STEPS steps; the mouse's speed in MOUSE_ACCEL_NUM_STEPS steps of
+// MAX_HORIZ_MOUSE_ACCEL
+#define BRIGHTNESS_MAX 384.0f  // real name unknown
+#define BRIGHTNESS_STEP 24.19f  // real name unknown
+#define BRIGHTNESS_GAMMA_SCALE 512.0f  // real name unknown
+#define VOLUME_MAX 64  // real name unknown
+#define VOLUME_STEP 4  // real name unknown
+#define LOD_MIN 0.925f  // real name unknown
+#define LOD_MAX 1.8f  // real name unknown
+#define LOD_NUM_STEPS 16.0f  // real name unknown
+#define LOD_RANGE 0.875f  // real name unknown: LOD_MAX - LOD_MIN, which the slider divides by
+#define MOUSE_ACCEL_NUM_STEPS 15.0f  // real name unknown
+
+// the settings' defaults (SetDefaultPreferences): the brightness and its gamma (BRIGHTNESS_DEFAULT /
+// BRIGHTNESS_GAMMA_SCALE), the draw distance and the mouse's speed
+#define BRIGHTNESS_DEFAULT 256  // real name unknown
+#define GAMMA_DEFAULT 0.5f  // real name unknown
+#define LOD_DEFAULT 1.2f  // real name unknown
+#define MOUSE_ACCEL_DEFAULT 0.0025f  // real name unknown
+
+// the stats screen (PrintStats): its categories (CStats::ConstructStatLine's; with STATS_COUNT_LINES for its line it
+// returns the category's number of lines), and the scroll: StretchY(STATS_SCROLL_STEP) / the speed (m_field4: the
+// normal speed, the fast one, or 0 stopped) every STATS_SCROLL_TIME ms, from STATS_SCROLL_START
+#define NUM_STATS_CATEGORIES 8  // real name unknown
+#define STATS_COUNT_LINES 99999  // real name unknown
+#define STATS_SCROLL_SPEED_NORMAL 150.0f  // real name unknown
+#define STATS_SCROLL_SPEED_FAST 20.0f  // real name unknown
+#define STATS_SCROLL_STEP 100.0f  // real name unknown
+#define STATS_SCROLL_TIME 40  // real name unknown
+#define STATS_SCROLL_START (-120.0f)  // real name unknown
+// the stats' lines, centred on STATS_X STATS_LINE_SPACING apart, wrap round between STATS_TOP and the screen's bottom
+// with STATS_GAP_LINES lines' gap; they are drawn above STATS_BOTTOM, fading in from STATS_FADE_IN_START to
+// STATS_FADE_IN_END and out from STATS_FADE_OUT_START to STATS_FADE_OUT_END, STATS_FADE_RATE alpha a unit
+#define STATS_X 450.0f  // real name unknown
+#define STATS_LINE_SPACING 54.0f  // real name unknown
+#define STATS_TOP 50.0f  // real name unknown
+#define STATS_BOTTOM 360.0f  // real name unknown
+#define STATS_GAP_LINES 7  // real name unknown
+#define STATS_FADE_IN_START 80.0f  // real name unknown
+#define STATS_FADE_IN_END 110.0f  // real name unknown
+#define STATS_FADE_OUT_START 300.0f  // real name unknown
+#define STATS_FADE_OUT_END 330.0f  // real name unknown
+#define STATS_FADE_RATE 8.0f  // real name unknown
+
+// the brief screen: BriefDisplay is the newest of the NUM_BRIEFS_SHOWN briefs shown, from NUM_BRIEFS_SHOWN - 1 to
+// BRIEF_DISPLAY_MAX (CMessages::PreviousBriefs's last)
+#define NUM_BRIEFS_SHOWN 4  // real name unknown
+#define BRIEF_DISPLAY_MAX 19  // real name unknown
+// the brief screen's arrows blink on and off every this many ms
+#define BRIEF_ARROW_FLASH_TIME 700  // real name unknown
+
+// the map's legend groups (m_field45), which the legend's menu on the map switches on and off
+#define NUM_MAP_LEGEND_GROUPS 5  // real name unknown
+
+// the frontend map (NEW_MAP_SCALE is half its size, MAP_OFFSET_X and MAP_OFFSET_Y its centre). Its default centre is
+// the screen's; zooming takes the scale from MAP_MIN_SCALE to MAP_MAX_SCALE in steps of MAP_ZOOM_STEP (MAP_ZOOM_STEP
+// + MAP_ZOOM_STEP_WHEEL with the mouse wheel). Outside the options menu the map is drawn MAP_LIMIT_HALF_SIZE
+// (Radar.h) about MAP_SMALL_CENTRE_Y, shrinking to MAP_SMALL_MIN_SCALE to show the player
+#define MAP_CENTRE_X 320.0f  // real name unknown
+#define MAP_CENTRE_Y 224.0f  // real name unknown
+#define MAP_MIN_SCALE 300.0f  // real name unknown
+#define MAP_MAX_SCALE 1100.0f  // real name unknown
+#define MAP_ZOOM_STEP 7.0f  // real name unknown
+#define MAP_ZOOM_STEP_WHEEL 21.0f  // real name unknown
+#define MAP_SMALL_CENTRE_Y 206.0f  // real name unknown
+#define MAP_SMALL_MIN_SCALE 70.0f  // real name unknown
+
+// the map's window, inside the grey border: the map is clipped to it, the cursor kept MAP_CURSOR_MARGIN inside it,
+// and the border is MAP_BORDER_SIZE wide
+#define MAP_WINDOW_LEFT 60.0f  // real name unknown
+#define MAP_WINDOW_TOP 60.0f  // real name unknown
+#define MAP_WINDOW_RIGHT 580.0f  // real name unknown
+#define MAP_WINDOW_BOTTOM 388.0f  // real name unknown
+#define MAP_BORDER_SIZE 4.0f  // real name unknown
+#define MAP_CURSOR_MARGIN 4  // real name unknown
+// ProcessStreaming streams the map's sections (RADAR_NUM_TILES each way) in the window or within this many of it
+#define MAP_STREAM_MARGIN 3.0f  // real name unknown
+
+// moving the map's cursor: a key or a stick moves it MAP_AXIS_MAX (a full axis) / MAP_AXIS_MAX * MAP_SCROLL_STEP *
+// the scroll speed (MAP_SCROLL_SPEED_KEYS, or MAP_SCROLL_SPEED_MOUSE with the mouse), at most every MAP_PRESS_TIME ms;
+// the d-pad's axis is MAP_DPAD_SCALE of its value. Dragging the map with the mouse moves the cursor
+// MAP_MOUSE_DRAG_STEP world units a step
+#define MAP_AXIS_MAX 128.0f  // real name unknown
+#define MAP_SCROLL_STEP 7  // real name unknown
+#define MAP_SCROLL_SPEED_KEYS 2  // real name unknown
+#define MAP_SCROLL_SPEED_MOUSE 50  // real name unknown
+#define MAP_PRESS_TIME 20  // real name unknown
+#define MAP_DPAD_SCALE 0.6f  // real name unknown
+#define MAP_MOUSE_DRAG_STEP 14.0f  // real name unknown
+
+// the full map waits this long after the menu opens, with a message
+#define MAP_SHOW_DELAY 400  // real name unknown
+
+// the mission packs (MPACK//MPACK<n>//MPACK.DAT, n below this), MissionPack's size
+#define NUM_MISSION_PACKS 25  // real name unknown
+
+// the frontend TXDs' sizes, for which LoadAllTextures and SwapTexturesRound make room in the streaming memory
+#define FRONTEND1_TXD_SIZE 0x21000  // real name unknown
+#define FRONTEND_PC_TXD_SIZE 0x3000  // real name unknown
+#define FRONTEND2_TXD_SIZE 0x4c000  // real name unknown
+#define FRONTEND3_TXD_SIZE 0x6800  // real name unknown
+
 // Android's members in Android's order, at the offsets PC's code uses (Frontend_PC.cpp). PC has members Android
 // doesn't (m_fieldNN) and lacks some of Android's mobile ones. A gap that is only the next member's alignment
 // (0x01-0x03, 0xb9-0xbb) has no _pad member; the _padNN ones are bytes nothing declares yet.
@@ -162,7 +324,7 @@ public:
     int32 m_field24;  // 0x24: saved with the settings; MENUOPT_RADAR_MODE cycles it through 0-2
     uint8 _pad28[0x2c - 0x28];  // 0x28: not declared yet
     int32 m_field2c;  // 0x2c: a blip, which DoSettingsBeforeStartingAGame clears (Android's gMobileMenu.waypoint_blip)
-    Int8 m_field30;  // 0x30: a CMenuSystem menu, -99 for none (SwitchMenuOnAndOff)
+    Int8 m_field30;  // 0x30: a CMenuSystem menu, MENU_NONE for none (SwitchMenuOnAndOff)
     // libGTASA's DWARF name; MENUOPT_ONOFF_CONTDISPLAY toggles it and the constructor clears it, as Android's (was
     // m_field31)
     bool8 m_DisplayControllerOnFoot;  // 0x31
@@ -175,7 +337,7 @@ public:
                       // the gamma to it / 512
     float m_PrefsLOD;  // 0x40
     bool8 m_PrefsShowSubtitles;  // 0x44
-    bool8 m_field45[5];  // 0x45: the legend's groups, which SetDefaultPreferences sets in a loop (one dword and one
+    bool8 m_field45[NUM_MAP_LEGEND_GROUPS];  // 0x45: the legend's groups, which SetDefaultPreferences sets in a loop (one dword and one
                          // byte store): CRadar::DisplayThisBlip reads 0, 1 and 3, CRadar::DrawCoordBlip 2 (normal
                          // blips on the frontend map) and CRadar::DrawRadarGangOverlay 4
     // libGTASA's DWARF name (0x2d there, between m_PrefsShowSubtitles and m_PrefsUseWideScreen as here, after PC's
@@ -278,7 +440,7 @@ public:
     };
 
 private:
-    MissionPackStruct MissionPack[25];  // 0x161
+    MissionPackStruct MissionPack[NUM_MISSION_PACKS];  // 0x161
 public:
     bool8 m_field1ade;  // 0x1ade: LoadSettings sets it
 private:

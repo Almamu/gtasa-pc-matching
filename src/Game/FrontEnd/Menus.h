@@ -4,8 +4,8 @@
 
 #include "../Core/dma.h"
 
-// the menu screens, aScreens's indices. PC's follow Android's up to SCR_ERROR_LOAD_CORRUPT; after it PC has no
-// SCR_GAMEOPT, so only the values Frontend.cpp and Frontend_PC.cpp show are given
+// the menu screens, aScreens's indices. PC's follow Android's up to SCR_QUITTING_TO_OS, less Android's SCR_GAMEOPT
+// after SCR_QUIT
 enum
 {
     SCR_STATS,
@@ -45,18 +45,30 @@ enum
     SCR_MAINMENU,
     SCR_QUIT,
     SCR_CONTROLLER_CONFIG_PC,
-    SCR_CONTROLLER_REDEFINE = 38,
+    SCR_REDEFINE_CHOICE,  // on foot or in a car (Android's name; aScreens's entry 37)
+    SCR_CONTROLLER_REDEFINE,
     SCR_CONTROLLER_MOUSESETTINGS,
     SCR_CONTROLLER_JOYPADSETTINGS,
-    SCR_PAUSEMENU = 41,
+    SCR_PAUSEMENU,
     SCR_MAIN,
     SCR_QUITTING_TO_OS,
 };
 
+// a menu screen's entries, and the length of a screen's title and an entry's GXT key (JumpToGenericMessageScreen
+// copies them with strncpy). Real names unknown: Android has the literals
+#define NUM_MENU_ENTRIES 12  // real name unknown
+#define MENU_TEXT_KEY_LENGTH 8  // real name unknown
+
+// an entry's alignment (sMenuEntry's m_Unknown10[0]): DrawStandardMenus draws it left-aligned, right-aligned or, for
+// anything else, centred (the table's centred entries have 3). Real names unknown: Android has the literals
+#define MENU_ALIGN_LEFT 1  // real name unknown
+#define MENU_ALIGN_RIGHT 2  // real name unknown
+#define MENU_ALIGN_CENTRE 3  // real name unknown
+
 struct sMenuEntry
 {
     uint8 m_nAction;  // what selecting it does
-    char m_szName[8];  // GXT key of its text
+    char m_szName[MENU_TEXT_KEY_LENGTH];  // GXT key of its text
     int8 m_nTextType;  // signed on PC: ProcessUserInput's slot test is a signed compare
     int8 m_nTargetMenu;  // the screen it leads to
     uint8 m_Unknown11;
@@ -67,10 +79,10 @@ struct sMenuEntry
 
 typedef struct
 {
-    char m_szTitle[8];
+    char m_szTitle[MENU_TEXT_KEY_LENGTH];
     int8 m_nParentScreen;
     int8 m_nParentOption;
-    sMenuEntry m_aEntries[12];
+    sMenuEntry m_aEntries[NUM_MENU_ENTRIES];
 } sMenuScreen;
 
 // what a menu entry does (sMenuEntry's m_nAction): Android's, without its Russian, Japanese and Korean entries

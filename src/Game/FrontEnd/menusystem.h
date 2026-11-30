@@ -2,25 +2,60 @@
 
 #include "../Core/dma.h"
 
+// Real names unknown for the defines below: Android has the literals, and libGTASA's DWARF has no constants for them.
+
+// the menus that can be open at once (MenuInUse's size), a menu's columns and items, the length of an item's and a
+// header's GXT key, a car colour grid's columns and colours, and the "none" that CheckForAccept and CheckForSelected
+// return for a menu that isn't open (CurrentOptionInUse until an item is accepted; Process takes it for all menus)
+#define MAX_NUM_MENUS 2  // real name unknown
+#define MAX_MENU_COLUMNS 4  // real name unknown
+#define MAX_MENU_ITEMS 12  // real name unknown
+#define MENU_ITEM_TEXT_LENGTH 10  // real name unknown
+#define MAX_GRID_COLUMNS 8  // real name unknown
+#define NUM_GRID_CAR_COLOURS 64  // real name unknown
+#define MENU_NONE (-99)  // real name unknown
+
+// the menus' drawing, on the 640 x 448 screen: a menu that isn't selected is faded by MENU_UNSELECTED_FADE; the border
+// is MENU_BORDER_EXTRA_WIDTH wider than the columns and MENU_BORDER_EXTRA_HEIGHT (or
+// MENU_BORDER_EXTRA_HEIGHT_HEADERS with column headers) taller than the rows, MENU_ROW_HEIGHT each, which start
+// MENU_FIRST_ROW_Y (or MENU_FIRST_ROW_Y_HEADERS) down, below the headers at MENU_HEADER_Y; the text is
+// MENU_TEXT_X_OFFSET in, at MENU_TEXT_SCALE, shrunk by MENU_TEXT_SCALE_STEP until it fits its column
+#define MENU_UNSELECTED_FADE 120  // real name unknown
+#define MENU_BORDER_EXTRA_WIDTH 20.0f  // real name unknown
+#define MENU_BORDER_EXTRA_HEIGHT 50  // real name unknown
+#define MENU_BORDER_EXTRA_HEIGHT_HEADERS 70  // real name unknown
+#define MENU_ROW_HEIGHT 16.0f  // real name unknown
+#define MENU_FIRST_ROW_Y 20.0f  // real name unknown
+#define MENU_FIRST_ROW_Y_HEADERS 40.0f  // real name unknown
+#define MENU_HEADER_Y 20.0f  // real name unknown
+#define MENU_TEXT_X_OFFSET 10.0f  // real name unknown
+#define MENU_TEXT_SCALE 0.52f  // real name unknown
+#define MENU_TEXT_SCALE_STEP 0.05f  // real name unknown
+
+// a car colour grid: each colour's swatch is inset GRID_SWATCH_INSET in its cell, and FillGridWithCarColours skips a
+// colour within CAR_COLOUR_MATCH_RANGE (each of red, green and blue) of one already in the grid
+#define GRID_SWATCH_INSET 3.0f  // real name unknown
+#define CAR_COLOUR_MATCH_RANGE 15  // real name unknown
+
 class CSelectableMenu
 {
 public:
-    uint8 CarColsNum[64];
+    uint8 CarColsNum[NUM_GRID_CAR_COLOURS];
     uint8 type;
-    char Item[4][12][10];
-    Int32 FirstNumberToInsert[4][12];
-    Int32 SecondNumberToInsert[4][12];
-    char ColumnHeader[4][10];
-    char MainHeader[10];
-    bool8 ItemActive[12];
-    bool8 ItemHighlight[12];
-    uint8 ItemOrientation[4];
-    int8 HeaderOrientation[4];
+    char Item[MAX_MENU_COLUMNS][MAX_MENU_ITEMS][MENU_ITEM_TEXT_LENGTH];
+    Int32 FirstNumberToInsert[MAX_MENU_COLUMNS][MAX_MENU_ITEMS];
+    Int32 SecondNumberToInsert[MAX_MENU_COLUMNS][MAX_MENU_ITEMS];
+    char ColumnHeader[MAX_MENU_COLUMNS][MENU_ITEM_TEXT_LENGTH];
+    char MainHeader[MENU_ITEM_TEXT_LENGTH];
+    bool8 ItemActive[MAX_MENU_ITEMS];
+    bool8 ItemHighlight[MAX_MENU_ITEMS];
+    uint8 ItemOrientation[MAX_MENU_COLUMNS];
+    int8 HeaderOrientation[MAX_MENU_COLUMNS];
     uint8 TotalItemsInThisMenu;
     uint8 TotalColumnsInThisMenu;
     bool8 InputEnabled;
     bool8 UseDPad;
-    float ColumnSize[4];
+    float ColumnSize[MAX_MENU_COLUMNS];
     float x_pos;
     float y_pos;
     bool border;
@@ -39,7 +74,7 @@ enum
 class CMenuSystem
 {
 public:
-    static bool8 MenuInUse[2];
+    static bool8 MenuInUse[MAX_NUM_MENUS];
     static int8 CurrentMenuInUse;
 private:
     static uint8 num_menus_in_use;
