@@ -63,6 +63,12 @@ RQCOMMAND(rqEnableDepthWrite, 4)
 RQCOMMAND(rqEnableBlend, 4)
 RQCOMMAND(rqBlendFunc, 8)
 RQCOMMAND(rqDepthFunc, 4)
+// PC: the stencil test (RenderQueue.h): on or off; the comparison (an RQDepthFunc), its reference and mask; the
+// three RQStencilOps (stencil fail, depth fail, pass); the write mask
+RQCOMMAND(rqEnableStencil, 4)
+RQCOMMAND(rqStencilFunc, 12)
+RQCOMMAND(rqStencilOp, 12)
+RQCOMMAND(rqStencilWriteMask, 4)
 RQCOMMAND(rqSetCull, 4)
 RQCOMMAND(rqDisableCull, 4)
 RQCOMMAND(rqSetAlphaTest, 8)

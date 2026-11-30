@@ -172,4 +172,8 @@ typedef IDirectSound8 *LPDIRECTSOUND8;
 typedef IDirectSoundBuffer *LPDIRECTSOUNDBUFFER;
 typedef IDirectSound3DListener *LPDIRECTSOUND3DLISTENER;
 typedef IDirectSound3DBuffer *LPDIRECTSOUND3DBUFFER;
+#ifdef __cplusplus
+/* DirectSound's own device (the movies' sound renderer, port/linux/movie/: DirectShow's plays through DirectSound) */
+extern "C" HRESULT WINAPI DirectSoundCreate8(const GUID *device, LPDIRECTSOUND8 *out, LPUNKNOWN outer);
+#endif
 #endif

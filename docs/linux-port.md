@@ -94,13 +94,13 @@ the DirectInput 8 subset PC's input code calls, which the platform layer impleme
 
 | file | in place of | what it does |
 |---|---|---|
-| `osw_linux.cpp` | `win/osw.cpp` | `main` and WinMain's state machine as it is (splashes, movies, front end, game, restart), the `ps*` functions, video modes and psSelectDevice, MainWndProc's focus, keys and mouse, `gtaTranslateShiftKey`, InitUserDirectories, CGamma, and osw.cpp's DirectInput code as it is (the mouse, `diPadInit`, `CapturePad`: [Input](#input)). A crash prints the game state and a backtrace |
+| `osw_linux.cpp` | `win/osw.cpp` | `main` and WinMain's state machine as it is (splashes, movies, front end, game, restart), the `ps*` functions, video modes and psSelectDevice, MainWndProc's focus, keys and mouse, `gtaTranslateShiftKey`, InitUserDirectories, CGamma, and osw.cpp's DirectInput code as it is (the mouse, `diPadInit`, `CapturePad`: [Input](#input)) and its movie player as it is (`CreateVideoPlayer`, `videoPlayerEvent` and the rest, the movie states, the pause on focus: [Movies](#movies-portlinuxmovie)). A crash prints the game state and a backtrace |
 | `window_sdl2.cpp`, `window_null.cpp` | the Win32 window, DirectDraw's modes, the input devices | `platform.h`'s window layer: SDL2's window, events, keys (gtaTranslateKey's mapping), [video modes](#video-modes), cursor and relative mouse, game controllers; or headless |
 | `dinput_port.cpp` | DirectInput 8 | the mouse and pad devices osw.cpp's code creates, on the window layer's ([Input](#input)) |
 | `paths.cpp` | the install folder, "My Documents" | the [data and user folders](#folders) |
 | `settings.cpp` | the registry | `settings.ini` in the user folder |
 | `cdstream_linux.cpp` | `IOP/cdstream/eecdstream_osw.cpp` | the CD stream on one pthread reader with `pread`, PC's queue and channels; `CdStreamSync` waits on a condition, so it can't miss a read's end as PC's semaphore can (the loading-screen stall under wine) |
-| `win32.cpp` | kernel32 | the Win32 subset: a thread procedure may be WINAPI or cdecl (`CAESmoothFadeThread::SmoothFadeProc` is cast to `LPTHREAD_START_ROUTINE`), `SuspendThread` stops a thread at its next `Sleep` (`CAEStreamThread::Pause`), game paths are resolved without case for `fopen`, `chdir`, `mkdir` and `CreateFileA`, a component's trailing spaces and dots dropped as Win32 drops them, and a text-mode `fopen` drops CR LF's CR as MSVC's CRT does (the game's parsers test lines for `"\n"`) |
+| `win32.cpp` | kernel32 | the Win32 subset (with `MultiByteToWideChar` for the movies' names): a thread procedure may be WINAPI or cdecl (`CAESmoothFadeThread::SmoothFadeProc` is cast to `LPTHREAD_START_ROUTINE`), `SuspendThread` stops a thread at its next `Sleep` (`CAEStreamThread::Pause`), game paths are resolved without case for `fopen`, `chdir`, `mkdir` and `CreateFileA`, a component's trailing spaces and dots dropped as Win32 drops them, and a text-mode `fopen` drops CR LF's CR as MSVC's CRT does (the game's parsers test lines for `"\n"`) |
 | `aliases.cpp` | `config/aliases/` | functions the matching build links to another's code: `CPed::GetWantedLevel` (CPlayerPed's), `CMessages::AddMessage`'s GxtChar overload, and `CAEMP3BankLoader`'s constructor and destructor (CAEBankLoader's) |
 
 What stands for phases 2-5 (`port/linux/stubs/`), each behind the interface its phase replaces:
@@ -118,7 +118,9 @@ What stands for phases 2-5 (`port/linux/stubs/`), each behind the interface its 
   is a second long and doesn't loop, as the ambience's, the cutscenes' and the sound manager's waits and play times
   need (#4578: the game's first frames hung in `StopAmbienceTrack`, then divided by a 0 length);
 - `usertracks_null.cpp`: `CUserTracksStuff` with no tracks, for both audio devices (#4460);
-- `movie_null.cpp`: no movie plays, so the state machine goes past them as osw.cpp does without a player;
+- `movie_null.cpp`: only without FFmpeg or the GL ES 2 renderer (`-DGTASA_PORT_MOVIES=null`, the null renderer, the
+  headless build; else see [Movies](#movies-portlinuxmovie)): DirectShow's `CoCreateInstance` makes no filter graph,
+  so `CreateVideoPlayer` returns with no `mediaControl` and the movie states go past both movies;
 - `vorbis_null.c`, only when pkg-config finds no i386 libvorbisfile: every Vorbis stream fails to open.
 
 To try it:
@@ -141,8 +143,11 @@ from `deps/` (`GTASA_RW_INCLUDE`). Phase 1 was measured without the nix shell: b
 linked by hand against the i686 runtimes already in the nix store, headless. Since #4448 the shell is the way: it
 fetches the i686 clang, glibc and libraries from the nix binary cache, and `cmake` finds SDL2 and the rest through
 pkg-config with no toolchain file. `xvfb-check.py` runs the game on Xvfb with `WAYLAND_DISPLAY` dropped and
-`SDL_VIDEODRIVER=x11`, so it never opens a window on the desktop; `--wm <a window manager>` for full screen, which
-needs one to honour `_NET_WM_STATE_FULLSCREEN`, `--keys` for input through XTEST, `--close wm` for Alt+F4.
+`SDL_VIDEODRIVER=x11`, so it never opens a window on the desktop, with `ALSOFT_DRIVERS=null` (no sound on the
+speakers) unless `--env` sets it, and inside a `bwrap` sandbox with a `/dev` of its own and an empty `/run/udev`, so the
+game can't see or open the machine's keyboards, mice and pads (#4644; `--no-sandbox` for a test that needs a real
+device; `bwrap` must be on `PATH`); `--wm <a window manager>` for full screen, which needs one to honour
+`_NET_WM_STATE_FULLSCREEN`, `--keys` for input through XTEST, `--close wm` for Alt+F4.
 
 ### The renderer (`port/linux/renderer/`)
 
@@ -252,10 +257,28 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
 - **PC's stencil shadows** (#4451): `src/Game/Renderer/StencilShadows.cpp` is compiled as it is (the vehicles' and
   shadow-meshed objects' volumes, z-fail counted in two culled passes, then a darkening rectangle where the count
   isn't 0). RWMBR's `barstate.cpp` sets and reads RenderWare's stencil states (`PC:`; Android's refused them) and
-  sends them to GL through `renderer/glue/rwmbr_stencil.cpp` (`PC D3D9:`: D3D9's compare functions and stencil
-  operations, INCR/DECR wrapping), on the render queue's `rqDebugMarker` slot until the queue has commands of its own
-  (#4633). The camera clear clears the stencil with the depth, as D3D9's does. Peds' shadows are `CRealTimeShadow`'s,
+  queues them as the render queue's own stencil commands (`rqEnableStencil`, `rqStencilFunc`, `rqStencilOp`,
+  `rqStencilWriteMask`, `PC:`, #4633; their GL calls in `rq/es2/RQES2State.cpp`): D3D9's compare functions are the
+  depth test's `RQDepthFunc`, its stencil operations `RQStencilOp` (INCR/DECR wrap, the SAT ones clamp). The camera
+  clear clears the stencil with the depth, as D3D9's does. Peds' shadows are `CRealTimeShadow`'s,
   not stencil ones, on PC too.
+- **Camera textures are D3D9's way up** (#4636). A `rwRASTERTYPECAMERATEXTURE` raster is one of RWMBR's render
+  targets (an `RQRenderTarget`, a framebuffer with a texture); GL's framebuffers start at the bottom row where D3D9's
+  start at the top, and PC's game samples every such raster with D3D9's texture coordinates. Im2D already drew into
+  one upside down (Android's `baim2dgl.cpp`), so its 2D passes kept D3D9's rows, but the 3D view didn't:
+  `CShadowCamera`'s ped came out with its feet at the bottom, so the real-time shadow's distance fade
+  (`MakeGradientRaster`, 128 at the top to 64) faded the wrong end and the projection (`CastShadowEntityXYZ`'s
+  `invShdMatrix`) laid the shadow down head first from the ped's feet. `_rwOpenGLCameraBeginUpdate` now turns the 3D
+  view the same way into a camera texture and sets the front faces' winding to clockwise until the update ends
+  (`PC:`, `baintogl.cpp`): the shadow starts at the feet and fades away from them, as PC's code means. The other
+  rasters were checked and needed nothing: the post effects' front-buffer copy (`CPostEffects`, a camera texture
+  filled by `RwRasterRenderFast` from the camera raster) reads the back buffer top row first (the camera raster's
+  lock reads GL's rows from the top) and uploads it as a texture, which is D3D9's order; textures from TXDs and
+  images are uploaded top row first too; the screenshots and the swap's blit keep GL's order to the window; the
+  stencil shadows' darkening rectangle samples nothing. `CMirrors`' buffer (1024x512 or 512x256, a 3D view of the
+  mirrored scene) takes the same turn as the shadow camera, but no mirror was in view in the checked frames. Peds'
+  real-time shadows need the effects quality at high (the player) or very high (every ped), as on PC; at low and
+  medium PC draws the `shad_ped` blob instead (not checked here).
 - **Left to the pipelines' siblings**: the shaders' at most three directional lights (the third behind the mobile
   effect setting) and their lit colour ×1.5 (#4453; the lights' own ×1.5 in `EmuLighting.cpp` is gone, `PC:`); PC's render callback modulates an unlit prelit mesh by a non-white
   material colour (`D3D9pipe.c`'s TFACTOR), which RWMBR's doesn't, and the lit materials, light count and fog (#4602).
@@ -328,12 +351,61 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   stick clicks (L3, R3), 12 start, 13-16 the d-pad's up, right, down and left; the left stick is X and Y, the right
   stick Z and Rz, the pair `CapturePad` takes for the right stick (an Xbox pad through Windows' own DirectInput has its
   right stick on Rx and Ry, which PC's code ignores). Any other joystick is given as SDL has it: axes in order, its
-  buttons, its first hat as the POV. Pads are found once at start, as on PC (`diPadInit` in WinMain): one plugged in
-  later is seen at the next start.
+  buttons, its first hat as the POV.
+- **Only game controllers** (#4644): DirectInput's `EnumDevices(DI8DEVCLASS_GAMECTRL)` gives PC game controllers
+  only, but SDL lists every device with joystick-like controls, including a keyboard's or mouse's HID "System
+  Control"/"Consumer Control" interface (a ZSA ErgoDox EZ's, 3297:4976, became pad 0 and its state skipped the
+  movies). The port offers a joystick only if SDL has a game controller mapping for it (`SDL_IsGameController`) or knows
+  it as a game device (`SDL_JoystickGetDeviceType`: gamepad, wheel, arcade or flight stick, throttle, dance pad,
+  guitar, drum kit); one of unknown type with no mapping is skipped, with a `SDL2: skipped joystick` line on stderr
+  saying why. A real joystick SDL knows neither way is skipped too: an `SDL_GAMECONTROLLERCONFIG` mapping for it
+  makes it a game controller.
+- **Hot-plug** (#4641, the port's: PC finds its pads once, in WinMain): when SDL reports a pad unplugged or a game
+  controller plugged in, `osw_linux.cpp`'s `ReenumeratePads` releases PC's two pad devices and runs `diPadInit` again
+  (which gives a new pad 0 `InitDefaultControlConfigJoyPad`'s defaults), then puts back the joypad bindings saved in
+  `gta_sa.set` as WinMain's `ControlsManager.LoadSettings` reads them: only the `JOY_STICK` column (the keys and mouse
+  stay as they are), and only if the file has at least one joypad binding (one saved while no pad was ever plugged in
+  has none, and the defaults stay). The held buttons are cleared. `pads:` lines on stderr say what was done.
 - **Testing without devices:** `$GTASA_PORT_TEST_PAD=<file or FIFO>` attaches an SDL virtual game controller (SDL's
   button and axis order) and enumerates only virtual pads; lines read from the file each frame drive it:
-  `axis <n> <-32768..32767>`, `button <n> <0|1>`. Tests run the game in a `bwrap` sandbox with its own `/dev` (no
-  `/dev/input`, no hidraw) and no udev database, so a test never sees or opens a real device.
+  `axis <n> <-32768..32767>`, `button <n> <0|1>`; `detach` unplugs it and `attach` plugs it in again; `attach <type>`
+  plugs in another virtual joystick of an SDL type (`unknown`, `gamecontroller`, `wheel`, `arcadestick`,
+  `flightstick`, `dancepad`, `guitar`, `drumkit`, `arcadepad`, `throttle`) with 19 buttons, an axis and a hat, as the
+  keyboard interface above has, and `$GTASA_PORT_TEST_PAD_EXTRA=unknown,...` attaches such joysticks at start. Tests
+  run the game in a `bwrap` sandbox with its own `/dev` (no `/dev/input`, no hidraw) and no udev database, so a test
+  never sees or opens a real device (`xvfb-check.py` does by default).
+
+### Movies (`port/linux/movie/`)
+
+osw.cpp's movie player runs as it is in `osw_linux.cpp` (#4462): `CreateVideoPlayer` builds a DirectShow filter graph
+for `movies\Logo.mpg`, then `movies\GTAtitles.mpg` (`GTAtitlesGER.mpg` for French and German), WinMain's
+`GS_LOGO_MPEG` and `GS_INTRO_MPEG` skip on a key, Return, space, Alt, Tab, a click or a pad button as PC's do,
+`videoPlayerEvent` moves on at the graph's `EC_COMPLETE`, and MainWndProc's `WM_ACTIVATEAPP` pauses a movie while the
+window is away. `include/prerelease/dshow.h` declares the DirectShow subset that code calls (`IGraphBuilder::RenderFile`,
+`IMediaControl`, `IMediaEventEx`, `IVideoWindow`), and `movie/dshow_ffmpeg.cpp` implements it on FFmpeg
+(libavformat, libavcodec, libswscale, libswresample: the system's, `GTASA_PORT_MOVIES`):
+
+- `CoCreateInstance(CLSID_FilterGraph)` gives one object with the graph's interfaces; `RenderFile` opens the file and
+  the MPEG-1 video and MP2 sound decoders, as DirectShow's graph builds a splitter, decoders and renderers.
+- What DirectShow does on its own threads is done by `PortDirectShowPump`, which the message loop calls each turn:
+  - **sound:** DirectShow's sound renderer plays through DirectSound, so this one does too, on the port's
+    (`audio/dsound_openal.cpp`, which now has `DirectSoundCreate8`): a two-second 16-bit stereo buffer at the movie's
+    44100 Hz, looping, refilled behind its play cursor. It has its own device, closed with the graph, before
+    `CAEAudioHardware::Initialise` opens the game's in `GS_INIT_ONCE`;
+  - **the clock:** the sound buffer's play cursor, as DirectShow's sound renderer is its graph's clock, so the frames
+    follow the sound; without sound (the null audio build, no OpenAL device) the monotonic clock;
+  - **video:** a frame whose time has come is drawn in the owner window, stretched over it as DirectShow's video
+    window is stretched over the client area (`videoPlayerShow`): a 32-bit texture raster and an Im2D quad on the
+    game's camera (`Scene.camera`), then `RwCameraShowRaster`, through RWMBR as the loading screens are. Frames that
+    are late are dropped;
+  - **the end:** once the last frame and the movie's sound have played, `EC_COMPLETE` is queued and the pump returns
+    the notify window's message (`WM_USER + 13`), which the message loop gives to `videoPlayerEvent` as MainWndProc
+    does.
+- The port's one change to osw.cpp's code: a movie whose graph couldn't be made (no file, no decoder, the null
+  build) is skipped (`!mediaControl` in the skip test), where PC waits for a key; and `WM_ACTIVATEAPP`'s movie case
+  doesn't ask a graph that isn't there.
+- As on PC, a key still held when the second movie starts skips it too (`NewState.CheckForInput()`); the frame loop
+  waits 2 ms when no frame is due rather than spinning.
 
 ### Folders
 
@@ -710,11 +782,13 @@ The compat layer, the stand-in headers, the Win32 subset, the CMake build, and t
 - SDL2 keyboard and mouse into PC's `CPad` (osw.cpp's DirectInput mouse and keyboard reads).
 - SDL joysticks into `DIJOYSTATE2`-shaped state for `CControllerConfigManager`, so PC's bindings and menu work as they
   are.
+- Only game controllers offered as pads (#4644); hot-plug with the saved joypad bindings put back (#4641).
 
-### Phase 5: movies (3–5 days)
+### Phase 5: movies (done, #4462: see [Movies](#movies-portlinuxmovie))
 
-Play `Logo.mpg` and `GTAtitles.mpg` through pl_mpeg (or FFmpeg) into a GL texture and an OpenAL source, ending on a key
-press as DirectShow's window did.
+`Logo.mpg` and `GTAtitles.mpg` through FFmpeg (the user's choice over pl_mpeg), on a DirectShow subset under osw.cpp's
+own player: the frames as a RenderWare texture drawn by the renderer, the sound through the port's DirectSound on
+OpenAL, skipped on a key, a click or a pad button as PC's are.
 
 ### Phase 6: files, data and configuration (done, #4463: see [Folders](#folders))
 

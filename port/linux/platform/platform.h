@@ -46,6 +46,7 @@ enum PortEventType
     PORT_EVENT_RESIZE,        // x, y: the client area's new size (WM_SIZE)
     PORT_EVENT_KEY,           // key: an RsKeyCodes or a character, as gtaTranslateKey gives them
     PORT_EVENT_MOUSE_MOVE,    // x, y: the cursor in the client area (WM_MOUSEMOVE)
+    PORT_EVENT_PADS_CHANGED,  // a pad was plugged in or unplugged (no Windows message: PC has no hot-plug, #4641)
 };
 
 struct PortEvent
@@ -106,7 +107,8 @@ struct PortPadState
     unsigned pov;                             // hundredths of a degree clockwise from up, or 0xffffffff centred
 };
 
-// the pads attached now, which the next calls number from 0 (DirectInput's EnumDevices)
+// the pads attached now, which the next calls number from 0 (DirectInput's EnumDevices): game controllers only, as
+// DI8DEVCLASS_GAMECTRL gives them (not a keyboard's or mouse's HID control interface SDL lists as a joystick, #4644)
 int PortPadEnumerate();
 bool PortPadGetInfo(int pad, PortPadInfo *info);
 // false once it has been unplugged
@@ -124,10 +126,9 @@ void PortWindowMessageBox(bool error, const char *title, const char *text);
 // true for the headless build: no window, no display
 bool PortWindowIsHeadless();
 
-// ---- movies (movie_null.cpp now; phase 5's decoder later) ----
+// ---- movies: osw.cpp's player (osw_linux.cpp) on DirectShow's subset (include/prerelease/dshow.h), which
+// movie/dshow_ffmpeg.cpp implements on FFmpeg, or stubs/movie_null.cpp's makes no graph ----
 
-// Starts playing a movie (movies\\Logo.mpg ...): false if it can't, which osw.cpp's state machine takes as skipped
-bool PortMovieOpen(const char *path);
-// true while it plays; it draws itself through the window layer
-bool PortMovieUpdate();
-void PortMovieClose();
+struct RwCamera;
+// the camera the movies' video window draws with: the game's (Scene.camera)
+RwCamera *PortMainCamera();
