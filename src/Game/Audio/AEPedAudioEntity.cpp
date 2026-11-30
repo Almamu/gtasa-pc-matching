@@ -1346,7 +1346,7 @@ void CAEPedAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, float fVolumeOffse
 // swaps the arms, which turns the retest's condition round, so `!(1.0f < x) ? x : 1.0f` in the retest leaves the
 // first jnp at the retest. `!(1.0f < x) == 0` (or `!= 0`, `== false`) keeps the condition. MIN/MAX also thread the
 // path through 0.0 <= x past the retest (symptom 2026-11-15-2040). Tried 2026-11-18: MAX(MIN(x, 1.0f), 0.0f),
-// CLAMP via MAX(lo, MIN(hi, x)), CMaths::Min/Max/Clamp, MIN/MAX spelled with <=, >= or swapped operands, and a MIN
+// Maths.h's CLAMP, MAX(lo, MIN(hi, x)), CMaths::Min/Max/Clamp, MIN/MAX with <=, >= or swapped operands, and a MIN
 // written `!((a) < (b)) ? (b) : (a)` (3 bytes, the same jnp at the retest) all miss. The bike's ratio is the same
 // normalise as the air noise's `(fRatio - MIN_AUDIO_FLAP_SPEED_ON_FOOT) / AUDIO_FLAP_SPEED_RANGE_ON_FOOT` (AUDIO_FLAP_SPEED_RANGE_ON_FOOT = 1.0f - MIN_AUDIO_FLAP_SPEED_ON_FOOT), with literal
 // bounds 0.0 and 1.0: cl folds the divide by (1.0 - 0.0) but keeps Steam's `fldz; fsub` (4edce0). As
@@ -1397,7 +1397,7 @@ void CAEPedAudioEntity::Service()
                 fShirtFlapMaxVol = AE_SHIRT_FLAP_BIKE_MAX_VOL;
 
             fRatio = (fForwardSpeed - 0.0f) / (1.0f - 0.0f);
-            fRatio = MAX(0.0f, MIN(1.0f, fRatio));
+            fRatio = CLAMP(fRatio, 0.0f, 1.0f);
             fLogRatio = CAEAudioUtility::AudioLog10(fRatio);
 
             fShirtFlapVolume = fShirtFlapMaxVol + fLogRatio * 20.0f;

@@ -131,11 +131,11 @@ CHandShaker gHandShaker[6];
 // Maths.h's DEGTORAD, which Android's Camera.cpp defines itself: its parentheses keep `FOV * 0.5f` apart from PI / 180,
 // as the original multiplies twice
 
-// The file's own clamp macro, as Android's Camera.cpp has it (since its first draft), not a stand-in for Maths.h's
-// CMaths::Clamp: libGTASA inlines CMaths::Clamp in no Camera.cpp function, and PC's objects have no out-of-line copy
-// of it (see TargetInterFraction's below). With CMaths::Clamp, the seven Process_DW_* cams that clamp (51a740-51d100)
-// differ
-#define CLAMP(x, lo, hi) ((x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x)))
+// Android's Camera.cpp has a clamp macro of its own, `(x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x))`, the lower bound
+// tested first; Maths.h's CLAMP tests the upper bound first and gives other bytes, so the clamps in that order (the
+// Process_DW_* cams and CCamera::Process) are written out where they're used. Not CMaths::Clamp either, whose body is
+// the same: libGTASA inlines it in no Camera.cpp function, PC's objects have no out-of-line copy of it, and with it
+// the seven Process_DW_* cams that clamp (51a740-51d100) differ
 
 // an eased lerp from a to b, t's sine ease worked out in each (placeholder name): libGTASA's rows put all of
 // Process_DW_BirdyCam's source lerp's x (and y, which clang pairs with it), ease included, at one column, the argument's
@@ -2293,7 +2293,7 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
         vecTest = vecColToSource - fTemp1 * Front;
 
         fTemp1 = vecTest.Magnitude() / fTanFOV;
-        fTemp1 = MAX(0.1f, MIN(fNearClip, fTemp1));
+        fTemp1 = CLAMP(fTemp1, 0.1f, fNearClip);
 
         if (fTemp1 < fNearClip)
             RwCameraSetNearClipPlane(Scene.camera, fTemp1);
@@ -2681,23 +2681,23 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
             {
             case 1:
                 fCentreAlpha =
-                    CMaths::ASin(MAX(-1.0f, MIN(1.0f, -pPlayerPed->m_pAttachToEntity->GetMatrix().GetRight().z)));
+                    CMaths::ASin(CLAMP(-pPlayerPed->m_pAttachToEntity->GetMatrix().GetRight().z, -1.0f, 1.0f));
                 fCentreBeta = pPlayerPed->m_pAttachToEntity->GetHeading();
                 break;
             case 2:
                 fCentreAlpha =
-                    CMaths::ASin(MAX(-1.0f, MIN(1.0f, -pPlayerPed->m_pAttachToEntity->GetMatrix().GetForward().z)));
+                    CMaths::ASin(CLAMP(-pPlayerPed->m_pAttachToEntity->GetMatrix().GetForward().z, -1.0f, 1.0f));
                 fCentreBeta = pPlayerPed->m_pAttachToEntity->GetHeading() + HALFPI;
                 break;
             case 3:
                 fCentreAlpha =
-                    CMaths::ASin(MAX(-1.0f, MIN(1.0f, pPlayerPed->m_pAttachToEntity->GetMatrix().GetRight().z)));
+                    CMaths::ASin(CLAMP(pPlayerPed->m_pAttachToEntity->GetMatrix().GetRight().z, -1.0f, 1.0f));
                 fCentreBeta = pPlayerPed->m_pAttachToEntity->GetHeading() - PI;
                 break;
             case 0:;
             default:
                 fCentreAlpha =
-                    CMaths::ASin(MAX(-1.0f, MIN(1.0f, pPlayerPed->m_pAttachToEntity->GetMatrix().GetForward().z)));
+                    CMaths::ASin(CLAMP(pPlayerPed->m_pAttachToEntity->GetMatrix().GetForward().z, -1.0f, 1.0f));
                 fCentreBeta = pPlayerPed->m_pAttachToEntity->GetHeading() - HALFPI;
                 break;
             }
@@ -7620,8 +7620,13 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
     float dist = (src - dst).Magnitude();
     if (dist > pS->gHeliDistFOVZoomMore)
     {
-        float t = CLAMP((dist - pS->gHeliDistFOVZoomMore) / (pS->gHeliDistFOVZoomMoreMax - pS->gHeliDistFOVZoomMore),
-                        0.0f, 1.0f);
+        float t = (dist - pS->gHeliDistFOVZoomMore) / (pS->gHeliDistFOVZoomMoreMax - pS->gHeliDistFOVZoomMore) < 0.0f
+                      ? 0.0f
+                      : ((dist - pS->gHeliDistFOVZoomMore) / (pS->gHeliDistFOVZoomMoreMax - pS->gHeliDistFOVZoomMore) >
+                                 1.0f
+                             ? 1.0f
+                             : (dist - pS->gHeliDistFOVZoomMore) /
+                                   (pS->gHeliDistFOVZoomMoreMax - pS->gHeliDistFOVZoomMore));
         lessFOV += ((CMaths::Sin((270.0f - t * 180.0f) * PI / 180.0f) + 1.0f) * 0.5f) * pS->gLessFOV;
     }
 
@@ -7712,9 +7717,16 @@ bool CCam::Process_DW_HeliChaseCam(bool bCheckValid)
 
     if (pS->gZoomBackOut)
     {
-        float zt = CLAMP(((float)curTime - (float)pS->gZoomBackOutTimeStart) /
-                             ((float)pS->gZoomBackOutTimeEnd - (float)pS->gZoomBackOutTimeStart),
-                         0.0f, 1.0f) *
+        float zt = (((float)curTime - (float)pS->gZoomBackOutTimeStart) /
+                                ((float)pS->gZoomBackOutTimeEnd - (float)pS->gZoomBackOutTimeStart) <
+                            0.0f
+                        ? 0.0f
+                        : (((float)curTime - (float)pS->gZoomBackOutTimeStart) /
+                                       ((float)pS->gZoomBackOutTimeEnd - (float)pS->gZoomBackOutTimeStart) >
+                                   1.0f
+                               ? 1.0f
+                               : ((float)curTime - (float)pS->gZoomBackOutTimeStart) /
+                                     ((float)pS->gZoomBackOutTimeEnd - (float)pS->gZoomBackOutTimeStart))) *
                    180.0f;
         newFOV = pS->gFOVZoomBackOutFrom + ((CMaths::Sin((270.0f - zt) * PI / 180.0f) + 1.0f) * 0.5f) *
                                                (pS->zoomFOVStart - pS->gFOVZoomBackOutFrom);
@@ -7850,16 +7862,17 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
 
     // libGTASA has no line between nt's (18039) and newFOV's (18040), nor between tToZoom's (18046) and its ease
     // (18047), and puts each declaration's divide at its right-hand side's first column (18039:13, 18046:19): each clamp
-    // is a macro on its declaration's line, which Android's CLAMP fits. The bytes are the same as with the clamp on a
-    // line of its own
-    float nt = CLAMP(len / lenDiv, 0.0f, 1.0f);
+    // is a macro on its declaration's line, which Android's CLAMP fits (written out here, see the top of the file).
+    // The bytes are the same as with the clamp on a line of its own
+    float nt = len / lenDiv < 0.0f ? 0.0f : (len / lenDiv > 1.0f ? 1.0f : len / lenDiv);
     float newFOV = UNK_MACRO_51B850(nearFOV, farFOV, nt);
 
     static float timeToZoomInAtStart = 0.1f;
     if (t < timeToZoomInAtStart)
     {
         static float startFOV = 70.0f;
-        float tToZoom = CLAMP(t / timeToZoomInAtStart, 0.0f, 1.0f);
+        float tToZoom =
+            t / timeToZoomInAtStart < 0.0f ? 0.0f : (t / timeToZoomInAtStart > 1.0f ? 1.0f : t / timeToZoomInAtStart);
         newFOV = UNK_MACRO_51B850(startFOV, newFOV, tToZoom);
     }
 
@@ -7894,7 +7907,9 @@ bool CCam::Process_DW_CamManCam(bool bCheckValid)
     float tmLen = targetMotion.Magnitude();
     static float tmMul = 8.0f;
     static float minTmLen = 0.2f;
-    float degree = CLAMP(CMaths::Max(tmLen * tmMul, minTmLen), 0.0f, 1.0f);
+    float degree = CMaths::Max(tmLen * tmMul, minTmLen) < 0.0f
+                       ? 0.0f
+                       : (CMaths::Max(tmLen * tmMul, minTmLen) > 1.0f ? 1.0f : CMaths::Max(tmLen * tmMul, minTmLen));
 
     float nearClip = newFOV / DEFAULT_FOV;
     Finalise_DW_CineyCams(&src, &dst, 0.0f, newFOV, 10.0f - nearClip * 9.7f, degree);
@@ -8200,14 +8215,15 @@ bool CCam::Process_DW_PlaneSpotterCam(bool bCheckValid)
 
         // each clamp on its declaration's line and each ease a macro, as in Process_DW_CamManCam (18381:14, 18382:12,
         // 18388:20 and 18389:13, with no line between)
-        float nt = CLAMP(len / lenDivPlane, 0.0f, 1.0f);
+        float nt = len / lenDivPlane < 0.0f ? 0.0f : (len / lenDivPlane > 1.0f ? 1.0f : len / lenDivPlane);
         newFOV = UNK_MACRO_51B850(nearFOVPlane, farFOVPlane, nt);
 
         static float timeToZoomInAtStart = 0.1f;
         if (t < timeToZoomInAtStart)
         {
             static float startFOV = nearFOVPlane;
-            float tToZoom = CLAMP(t / timeToZoomInAtStart, 0.0f, 1.0f);
+            float tToZoom =
+                t / timeToZoomInAtStart < 0.0f ? 0.0f : (t / timeToZoomInAtStart > 1.0f ? 1.0f : t / timeToZoomInAtStart);
             newFOV = UNK_MACRO_51B850(startFOV, newFOV, tToZoom);
         }
     }
@@ -10796,7 +10812,7 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
             if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
             {
                 Beta = pPed->m_fCurrentHeading - HALFPI - fAimAngleBeta;
-                Alpha += CMaths::ASin(MAX(-1.0f, MIN(1.0f, pPed->m_pMyVehicle->GetMatrix().GetForward().z)));
+                Alpha += CMaths::ASin(CLAMP(pPed->m_pMyVehicle->GetMatrix().GetForward().z, -1.0f, 1.0f));
             }
             else if (!pPed->GetWeaponLockOnTarget())
             {
@@ -11104,7 +11120,7 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
             if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle && pPed->m_pMyVehicle->pDriver == pPed)
             {
                 float fTargetAlpha =
-                    CMaths::ASin(MAX(-1.0f, MIN(1.0f, pPed->m_pMyVehicle->GetMatrix().GetForward().z)));
+                    CMaths::ASin(CLAMP(pPed->m_pMyVehicle->GetMatrix().GetForward().z, -1.0f, 1.0f));
                 fTargetAlpha += AIMWEAPON_SETTINGS[nAimType][3];
                 if (fTargetAlpha - Alpha > PI)
                     fTargetAlpha -= TWOPI;
@@ -11497,7 +11513,7 @@ void CCam::Process_FollowPed_SA(const CVector &ThisCamsTarget, float TargetOrien
     // other bytes here (522d40 differs) (mth, 2026-11-21)
     float fCamControlBetaSpeed = (fTargetBeta - Beta) / MAX(1.0f, CTimer::GetTimeStep());
 
-    float fTargetAlpha = CMaths::ASin(MAX(-1.0f, MIN(1.0f, Front.z)));
+    float fTargetAlpha = CMaths::ASin(CLAMP(Front.z, -1.0f, 1.0f));
     static float HEADING_TOWARD_PLAYER_FOR_ALPHA = HALFPI;
     static float HEADING_TOWARD_PLAYER_ALPHA_MAX = 0.34906587f;
     if (CMaths::Abs(fHeadingBeta - fTargetBeta) > HEADING_TOWARD_PLAYER_FOR_ALPHA &&
@@ -12037,7 +12053,7 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
 
     float fCamControlBetaSpeed = (fTargetBeta - Beta) / CMaths::Max(1.0f, CTimer::GetTimeStep());
 
-    float fTargetAlpha = CMaths::ASin(MAX(-1.0f, MIN(1.0f, Front.z)));
+    float fTargetAlpha = CMaths::ASin(CLAMP(Front.z, -1.0f, 1.0f));
 
     if (fTempLength < fCamDistance && fCamDistance > fMinDistance)
         fCamDistance = CMaths::Max(fMinDistance, fTempLength);
@@ -14595,9 +14611,9 @@ void CCamera::Process()
         InterFraction = (float)TimeInInterpolation / m_uiTransitionDuration;
 
         float TempInterValue = (float)TimeInInterpolation / m_uiTransitionDurationTargetCoors;
-        // the file's CLAMP, not CMaths::Clamp: cl writes out every inline a unit calls, and the original has no
-        // out-of-line Clamp in any object (LINK 7.0 keeps every one under /OPT:NOREF, #3736)
-        TargetInterFraction = CLAMP(TempInterValue, 0.0f, 1.0f);
+        // Android's clamp written out, not CMaths::Clamp: cl writes out every inline a unit calls, and the original has
+        // no out-of-line Clamp in any object (LINK 7.0 keeps every one under /OPT:NOREF, #3736)
+        TargetInterFraction = TempInterValue < 0.0f ? 0.0f : (TempInterValue > 1.0f ? 1.0f : TempInterValue);
 
         if (TargetInterFraction <= m_fFractionInterToStopMovingTarget)
         {

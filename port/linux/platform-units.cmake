@@ -22,8 +22,9 @@ set(GTASA_PLATFORM_UNITS
   src/Game/Audio/AEWMADecoder.cpp
   src/Game/Audio/AudioFileQT.cpp
   src/Game/Audio/AEUserRadioTrackManager.cpp
-  # Direct3D 9 in the game: its pipelines, rasters, texture dictionaries, texture pool, camera, stencil shadows. The
-  # three pipelines have their GL ES 2 forms in renderer/pipes/ (#4451); CustomPipelinesCommon.cpp is D3D9 only
+  # Direct3D 9 in the game: its pipelines, rasters, texture dictionaries, texture pool. The three pipelines have their
+  # GL ES 2 forms in renderer/pipes/ (#4451); CustomPipelinesCommon.cpp is D3D9 only. (StencilShadows.cpp compiles as
+  # it is: its D3D9 is RenderWare's stencil render states and RwD3D9SetStencilClear, #4451)
   src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp
   src/Game/Pipes/MBR/CustomBuildingPipeline.cpp
   src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp
@@ -31,7 +32,6 @@ set(GTASA_PLATFORM_UNITS
   src/Game/RwStuff/d3d9raster.c
   src/Game/RwStuff/d3d9texdic.c
   src/Game/RwStuff/TexturePool.cpp
-  src/Game/Renderer/StencilShadows.cpp
   # RenderWare's Direct3D 9 driver and its plugins' D3D9 pipelines: becomes Android's GL driver (RWMBR driver/mbr,
   # rq/, rq/es2, gl2toes2) under PC's rules
   src/RenderWare/driver/d3d9/D3D9lights.c

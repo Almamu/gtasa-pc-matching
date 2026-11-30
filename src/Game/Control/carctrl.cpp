@@ -6568,7 +6568,7 @@ bool CCarCtrl::DealWithBend_Racing(CVehicle *pVehicle, CLinkAddress Link1, CLink
 
     // the distance before the bend at which to steer for the inside point: the DWARF's SteerIn (line 8823), the
     // compare on 8824
-    float SteerIn = MIN(1.0f, ABS(2.0f * OrientationDiff / PI)) * 20.0f * MAX(0.2f, MIN(1.0f, Speed / 30.0f));
+    float SteerIn = MIN(1.0f, ABS(2.0f * OrientationDiff / PI)) * 20.0f * CLAMP(Speed / 30.0f, 0.2f, 1.0f);
     if (*pDistToBend < SteerIn)
     {
         *pTargetOrientation =
@@ -8306,7 +8306,7 @@ void CCarCtrl::FlyAIHeliInCertainDirection(CHeli *pHeli, float Orientation, floa
     {
         float OurCruiseSpeed = DotProduct(pHeli->m_vecMoveSpeed, pHeli->GetMatrix().GetForward()) * CARCTRL_SPEED_SCALE;
         float CruiseSpeedDiff = pHeli->AutoPilot.CruiseSpeed - OurCruiseSpeed;
-        float MaxPitch = MAX(0.0f, MIN(1.0f, CruiseSpeedDiff / 10.0f));
+        float MaxPitch = CLAMP(CruiseSpeedDiff / 10.0f, 0.0f, 1.0f);
         pHeli->m_fPitchControl = MAX(pHeli->m_fPitchControl, -MaxPitch);
 
         if (pHeli->AutoPilot.SpeedCheat && pHeli->m_fPitchControl < -0.2f && !pHeli->m_bStopFlyingForAWhile)
