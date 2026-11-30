@@ -23,6 +23,8 @@ class CVector2D;
 #define ENTRYEXIT_MAX_VISIBLE_ENTITIES 32  // real name unknown
 #define ENTRYEXIT_VISIBLE_OBJECTS_RANGE 6.0f  // real name unknown: GetObjectsInFrustum's far plane for them
 #define ENTRYEXIT_TITLE_LENGTH 8  // real name unknown; Renderer/2DEffect.h defines it too, identically
+// shutTime for an entry exit open all day (with openTime 0). mren's name in Renderer/2DEffect.h, defined identically
+#define ENTRYEXIT_OPEN_ALL_DAY_SHUT_TIME 24  // real name unknown
 
 // the yellow cone marking an enabled entry exit near the camera
 #define ENTRYEXIT_MARKER_AHEAD_DIST 30.0f  // real name unknown: the search square's centre ahead of the camera

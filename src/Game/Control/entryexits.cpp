@@ -295,7 +295,7 @@ int32 CEntryExitManager::AddOne(float px, float py, float pz, float prot, float 
     if (flags & EEFLAG_BURGLARY_HOUSE)
     {
         openTime = 0;
-        shutTime = 24;
+        shutTime = ENTRYEXIT_OPEN_ALL_DAY_SHUT_TIME;
     }
 
     if (flags & EEFLAG_RANDOMLY_CLOSED)
@@ -429,7 +429,7 @@ void CEntryExitManager::LinkEntryExit(CEntryExit *pEntryExit)
             pOtherEE->pLink = pEntryExit;
 
         pOtherEE->openTime = 0;
-        pOtherEE->shutTime = 24;
+        pOtherEE->shutTime = ENTRYEXIT_OPEN_ALL_DAY_SHUT_TIME;
     }
 }
 
