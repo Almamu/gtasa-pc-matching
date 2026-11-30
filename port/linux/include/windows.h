@@ -123,6 +123,13 @@ typedef struct _RTL_CRITICAL_SECTION { void *DebugInfo; LONG LockCount, Recursio
 #define THREAD_PRIORITY_ABOVE_NORMAL 1
 #define THREAD_PRIORITY_HIGHEST 2
 #define THREAD_PRIORITY_BELOW_NORMAL (-1)
+/* winnt.h's language codes: CMenuManager::OS_Language holds one (Frontend.cpp's constructor sets LANG_ENGLISH) */
+#define LANG_ENGLISH 0x09
+#define LANG_FRENCH 0x0c
+#define LANG_GERMAN 0x07
+#define LANG_ITALIAN 0x10
+#define LANG_SPANISH 0x0a
+#define SUBLANG_ENGLISH_AUS 0x03
 
 typedef DWORD(WINAPI *PTHREAD_START_ROUTINE)(LPVOID parameter);
 typedef PTHREAD_START_ROUTINE LPTHREAD_START_ROUTINE;

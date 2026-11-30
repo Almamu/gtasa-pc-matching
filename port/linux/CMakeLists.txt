@@ -151,7 +151,7 @@ message(STATUS "Linux port: window layer ${WINDOW_SOURCE}")
 # the ones that read the game's headers get its flags (the precompiled header's text, /J)
 set(PLATFORM_GAME_SOURCES platform/osw_linux.cpp platform/cdstream_linux.cpp platform/aliases.cpp ${WINDOW_SOURCE}
     stubs/render_null.cpp stubs/audio_null.cpp)
-set(PLATFORM_SOURCES platform/win32.cpp platform/crt.c platform/settings.cpp stubs/movie_null.cpp
+set(PLATFORM_SOURCES platform/win32.cpp platform/crt.c platform/paths.cpp platform/settings.cpp stubs/movie_null.cpp
     ${PLATFORM_GAME_SOURCES})
 if(NOT VORBISFILE_FOUND)
   # no (i386) libvorbisfile: PC's Vorbis streams open as failed until it's there (docs/linux-port.md#dependencies)

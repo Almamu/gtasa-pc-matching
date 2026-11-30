@@ -138,14 +138,14 @@ CJoySticks::CJoySticks()
         ClearJoyInfo(JoyNumber);
 }
 
-// ---- the user's folders: "GTA San Andreas User Files" is the port's user folder (settings.cpp) ----
+// ---- the user's folders: "GTA San Andreas User Files" is the port's user folder (paths.cpp) ----
 
 char *InitUserDirectories()
 {
     static char gUserFilesDir[256];
     static char gGalleryDir[256];
     static char gUserTracksDir[256];
-    snprintf(gUserFilesDir, sizeof(gUserFilesDir), "%s", PortUserDirectory());
+    snprintf(gUserFilesDir, sizeof(gUserFilesDir), "%s", PortGameUserDirectory());
     snprintf(gGalleryDir, sizeof(gGalleryDir), "%s/Gallery", gUserFilesDir);
     snprintf(gUserTracksDir, sizeof(gUserTracksDir), "%s/User Tracks", gUserFilesDir);
     mkdir(gGalleryDir, 0755);
@@ -543,6 +543,10 @@ int main(int argc, char **argv)
     RwV2d pos;
     uint32 lastState = ~0u;
     bool trace = getenv("GTASA_PORT_TRACE") != NULL;
+
+    // the game's folder, before anything reads it (CFileMgr::Initialise takes the working directory)
+    if (!PortSelectDataDirectory(&argc, argv))
+        return 1;
 
     {
         // on a stack of its own, as a crash may be the stack's
