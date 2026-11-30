@@ -1,19 +1,28 @@
 /* The Linux port's stand-in for <windows.h>: the Win32 types the game's shared headers name (members, parameters),
    and nothing callable but the memory macros. A unit that calls the Win32 API still fails to compile here, on
    purpose: it's a platform unit, to be replaced by port/linux/platform/ (docs/linux-port.md). Written from the
-   documented Win32 API, for i386 (ILP32: long is 32-bit, as on Windows). */
+   documented Win32 API, for i386 (ILP32: long is 32-bit, as on Windows) and x86-64 (#4659: Linux is LP64, where long is
+   64-bit, so the 32-bit types are spelled with int there, as Win64's LLP64 keeps them, and the _PTR ones are
+   pointer-wide). */
 #ifndef GTASA_LINUX_WINDOWS_H
 #define GTASA_LINUX_WINDOWS_H
 
 #include <stddef.h>
+#include <stdint.h>
 #include <string.h>
 
 typedef int BOOL;
 typedef unsigned char BYTE;
 typedef unsigned short WORD;
+#if defined(__LP64__)
+typedef unsigned int DWORD;
+typedef int LONG;
+typedef unsigned int ULONG;
+#else
 typedef unsigned long DWORD;
 typedef long LONG;
 typedef unsigned long ULONG;
+#endif
 typedef unsigned int UINT;
 typedef int INT;
 typedef short SHORT;
@@ -32,10 +41,18 @@ typedef const char *LPCSTR;
 typedef unsigned short WCHAR;
 typedef DWORD *LPDWORD;
 typedef BYTE *LPBYTE;
+#if defined(__LP64__)
+typedef int HRESULT;
+typedef uintptr_t UINT_PTR, WPARAM;
+typedef intptr_t LONG_PTR, LPARAM, LRESULT;
+typedef uintptr_t ULONG_PTR, DWORD_PTR;
+typedef size_t SIZE_T;
+#else
 typedef long HRESULT;
 typedef unsigned int UINT_PTR, WPARAM;
 typedef long LONG_PTR, LPARAM, LRESULT;
 typedef unsigned long ULONG_PTR, DWORD_PTR, SIZE_T;
+#endif
 
 typedef void *HANDLE;
 #define GTASA_HANDLE(name) typedef struct name##__ *name
@@ -62,10 +79,10 @@ typedef HINSTANCE HMODULE;
 #define S_FALSE ((HRESULT)1)
 #define SUCCEEDED(hr) ((HRESULT)(hr) >= 0)
 #define FAILED(hr) ((HRESULT)(hr) < 0)
-#define WINAPI __attribute__((stdcall))
-#define CALLBACK __attribute__((stdcall))
+#define WINAPI __stdcall
+#define CALLBACK __stdcall
 #define APIENTRY WINAPI
-#define STDMETHODCALLTYPE __attribute__((stdcall))
+#define STDMETHODCALLTYPE __stdcall
 
 typedef struct tagRECT { LONG left, top, right, bottom; } RECT, *LPRECT;
 typedef struct tagPOINT { LONG x, y; } POINT, *LPPOINT;
@@ -171,6 +188,11 @@ void WINAPI LeaveCriticalSection(LPCRITICAL_SECTION section);
 void WINAPI DeleteCriticalSection(LPCRITICAL_SECTION section);
 LONG WINAPI InterlockedIncrement(LONG volatile *value);
 LONG WINAPI InterlockedDecrement(LONG volatile *value);
+#if defined(__LP64__) && defined(__cplusplus)
+/* the game's own counters that Windows' LONG was spelled long for (AEDataStream's m_cRefs): 64-bit on LP64 */
+static inline long InterlockedIncrement(long volatile *value) { return __sync_add_and_fetch(value, 1); }
+static inline long InterlockedDecrement(long volatile *value) { return __sync_sub_and_fetch(value, 1); }
+#endif
 
 DWORD WINAPI SuspendThread(HANDLE thread);
 

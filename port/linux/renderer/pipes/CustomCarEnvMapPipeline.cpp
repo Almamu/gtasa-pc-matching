@@ -771,12 +771,17 @@ void CopyCustomEnvMapPipeMaterialDataMemToDisk(CustomEnvMapPipeMaterialData *pMe
     pDiskData->pEnvTexture = pMemData->pEnvTexture;
 }
 
-// Android's text, without its tempDiskData.pEnvTexture = NULL before the read
+// Android's text, without its tempDiskData.pEnvTexture = NULL before the read on 32-bit (PC reads the file's stale
+// word there). With 64-bit pointers (#4659) the file's 24 bytes end before the pointer, at 24 as on arm64, so it is
+// Android's: NULL, or the rest of the stack
 RwStream *CCustomCarEnvMapPipeline::pluginEnvMatStreamReadCB(RwStream *stream, RwInt32 binaryLength, void *object,
                                                              RwInt32 offsetInObject, RwInt32 sizeInObject)
 {
     CustomEnvMapPipeMaterialDiskData tempDiskData;
 
+#if defined(__LP64__)
+    tempDiskData.pEnvTexture = NULL;
+#endif
     RwStreamRead(stream, &tempDiskData, binaryLength);
 
     CustomEnvMapPipeMaterialData **ppData = (CustomEnvMapPipeMaterialData **)((uint8 *)object + offsetInObject);

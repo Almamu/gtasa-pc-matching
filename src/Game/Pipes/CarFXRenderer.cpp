@@ -147,7 +147,7 @@ RwBool CCarFXRenderer::InitialiseDirtTexture()
 // pData is the dirt level: the index of the dirt texture to use
 RpMaterial *CCarFXRenderer::MaterialRemapDirtCB(RpMaterial *pMaterial, void *pData)
 {
-    UInt32 dirtLevel = (UInt32)pData;
+    UInt32 dirtLevel = (UInt32)(u_native)pData;
     RwTexture *pTexture = RpMaterialGetTexture(pMaterial);
 
     if (pTexture)

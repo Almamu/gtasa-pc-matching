@@ -521,12 +521,68 @@ How a unit gets through:
   and `platform/dinput_port.cpp` implements it on SDL2 ([Input](#input)).
 - Any other Win32 or DirectX call stays undeclared on purpose. A unit that makes one is a platform unit.
 - Defines: `PLATFORM_LINUX` for the OS's code, and #4421's `GTA_PORT` for the portable, architecture-dependent forms
-  (pointer-wide ids, the pools' slot checks), so an x86-64 build later needs no other switch.
+  (pointer-wide ids, the pools' slot checks), so the x86-64 build ([x86-64](#x86-64)) needs no other switch.
 - Flags: `-std=gnu++98` (cl 13's C++), `-funsigned-char` for the game (`/J`), the precompiled header's text forced in
   (`/FI`), `-iquote` of each source's folder (cl searches the folders of every open file), `-Wno-narrowing`, and with
   clang `-fdelayed-template-parsing` and `-fno-strict-return` (cl returns what's in eax from a function that ends
   without a return, as `AEVorbisDecoder.cpp`'s `vorbisCloseCB` does; clang took the end as unreachable and ran on into
   `vorbisSeekCB` from libvorbisfile's `ov_clear`).
+
+## x86-64
+
+The macOS port (#4657) has to run 64-bit, so the Linux port builds for x86-64 too (#4659), as its testable first step.
+Same sources, same switches (`PLATFORM_LINUX`, `GTA_PORT`), its own build folder and its own libraries:
+
+```sh
+nix-shell nix/linux-port-shell.nix --arg x64 true \
+  --run 'cmake -S port/linux -B build/linux64 -DGTASA_PORT_ARCH=x86_64 && cmake --build build/linux64 -- -k'
+# on Xvfb, as the i386 one: add --arg x64 true to the shell
+nix-shell nix/linux-port-shell.nix --arg x64 true --arg withXvfb true \
+  --run 'python3 port/linux/tools/xvfb-check.py build/linux64/gta_sa <the game's folder> --windowed'
+```
+
+`GTASA_PORT_ARCH` (`i386`, the default, or `x86_64`) picks `-m32` or `-m64`; the shell's `x64` argument takes the
+approved packages (SDL2, Mesa/libglvnd, OpenAL Soft, libogg/libvorbis, FFmpeg) from nixpkgs' own x86-64 set in place of
+`pkgsi686Linux`. Elsewhere it's the distribution's ordinary (non-`:i386`) `-dev` packages and no multilib.
+
+What the 64-bit build stands on is #4421's: pointer-wide ids (`u_native`/`s_native`), the pools' slot sizes by pointer
+width, saves and file formats read and written in PC's 32-bit layouts (with `static_assert`s on each saved structure),
+no assembly. What #4659 added:
+
+- **Win32's types as Win64's.** Linux is LP64 (`long` is 64-bit), Windows' 64-bit ABI LLP64. The stand-in `windows.h`
+  spells `DWORD`, `LONG`, `ULONG` and `HRESULT` with `int` under `__LP64__`, so every structure the game shares with
+  them keeps its size, and the `_PTR` types (`WPARAM`, `LPARAM`, `DWORD_PTR`, `SIZE_T` ...) are pointer-wide. Where the
+  game wrote `long` for Windows' 32-bit `LONG` (`AEDataStream`'s COM reference count) `InterlockedIncrement` has a
+  `long` overload. x86-64 has one calling convention: `__stdcall`, `__cdecl`, `__fastcall`, `WINAPI`, `CALLBACK` and
+  DirectSound's `PASCAL` are empty there.
+- **RWMBR's `u_native`** (`OSWrapper/arch64define.h`) chose its 64-bit type on `__aarch64__`; it chooses on pointer width
+  now, so the render queue's alignment and the render-state values keep whole pointers on x86-64 too.
+- **Pointer-to-int casts that clang refuses** (a cast to a smaller integer is an error in C++, a warning only under
+  MSVC's extensions): the remaining class-B sites of #4421 that its journals listed as harmless (the flicker phases and
+  random seeds from `this`, skidmark, water-cannon, light and sphere ids, `void *` callback data round trips, font
+  alignment tests, cargen's index) take Android's forms (`(u_native)this`, `(uint32)(u_native)pData`); two were real:
+  `CMemoryHeap::MoveMemory`'s alignment and `AEStaticChannel_PC`'s buffer arithmetic, which made pointers from a
+  truncated 32-bit address. They are `u_native` now. `GetAnimFileIndex` in `VehicleModelInfo.h` has its port form
+  under `GTA_PORT` (a cast added in a header moves the count-fragile functions). Each is the original's text to cl 13:
+  the same bytes, counts and both exes.
+- **The car env map plugin's stream data** (`renderer/pipes/CustomCarEnvMapPipeline.cpp`): the DFF's 24 bytes end
+  before the texture pointer, which sits at offset 24 with 64-bit pointers, as on arm64; the read sets it to NULL first,
+  as Android's does, or the first car crashed in `IsTextureUsingEnvMap2FX`.
+- **The platform layer**: `osw_linux.cpp` kept gta_sa.set's file id in an `int` (it's a `FILE *` since #4433) and
+  declared two `long` functions as `HRESULT`.
+
+Measured (2026-11-30, llvmpipe on Xvfb, in the bwrap sandbox): the x86-64 build compiles every unit with no
+error; windowed, `GTASA_PORT_PLAY` plays both movies with their sound, loads and runs into the game (state 9: the
+intro's cutscene draws) and exits 0 on the close; the headless build (`-DGTASA_PORT_WINDOW=headless`) runs 3,000 frames
+into a new game and exits 0; the sound renders on OpenAL Soft's wave writer (the game's at -19 to -44 dB RMS a
+second). **Saves cross:** a PC save (202,752 bytes, titled "Ryder", in CJ's house) loaded in each build, written back by each
+through the game's own save (`C_PcSave::SaveSlot`), gives two files with the same size and the same 34 blocks at the
+same offsets; the i386 build loads the x86-64 build's save and the x86-64 build loads the i386 one's, each with the money
+and place as saved, and plays on (see the journal for the runs).
+
+Not done: the x86-64 build hasn't had a long play test. A save made in the middle of the intro's mission (which the
+game's menus never offer) crashes in a script command after the load (`SET_CAR_COORDINATES`), in either build and either direction alike, on a
+mission car the save doesn't hold: not a 64-bit problem.
 
 ## Inventory
 

@@ -851,7 +851,7 @@ RpAtomic *CVehicleModelInfo::HideAllComponentsAtomicCB(RpAtomic *pAtomic, void *
 {
     RwFrame *pFrame = RpAtomicGetFrame(pAtomic);  // unused: libGTASA's DWARF declares it here, with no location
 
-    if (CVisibilityPlugins::GetAtomicId(pAtomic) & (uint32)pData)
+    if (CVisibilityPlugins::GetAtomicId(pAtomic) & (uint32)(u_native)pData)
         rwObjectSetFlags(pAtomic, 0);
     else
         rwObjectSetFlags(pAtomic, rpATOMICRENDER);
@@ -1036,14 +1036,14 @@ void CVehicleModelInfo::SetAtomicRenderCallbacks()
 
 RwObject *CVehicleModelInfo::SetAtomicFlagCB(RwObject *pObj, void *pData)
 {
-    CVisibilityPlugins::SetAtomicFlag((RpAtomic *)pObj, (uint32)pData);
+    CVisibilityPlugins::SetAtomicFlag((RpAtomic *)pObj, (uint32)(u_native)pData);
 
     return pObj;
 }
 
 RwObject *CVehicleModelInfo::ClearAtomicFlagCB(RwObject *pObj, void *pData)
 {
-    CVisibilityPlugins::ClearAtomicFlag((RpAtomic *)pObj, (uint32)pData);
+    CVisibilityPlugins::ClearAtomicFlag((RpAtomic *)pObj, (uint32)(u_native)pData);
 
     return pObj;
 }
@@ -1781,7 +1781,7 @@ RpAtomic *CVehicleModelInfo::SetEnvironmentMapAtomicCB(RpAtomic *pAtomic, void *
 
 RpMaterial *CVehicleModelInfo::SetEnvironmentMapCB(RpMaterial *pMaterial, void *pData)
 {
-    if ((uint32)pData == ENVMAP_DISABLED)
+    if ((uint32)(u_native)pData == ENVMAP_DISABLED)
     {
         RpMatFXMaterialSetEffects(pMaterial, rpMATFXEFFECTNULL);
         return pMaterial;
@@ -1809,7 +1809,7 @@ RpAtomic *CVehicleModelInfo::SetEnvMapCoeffAtomicCB(RpAtomic *pAtomic, void *pDa
 
 RpMaterial *CVehicleModelInfo::SetEnvMapCoeffCB(RpMaterial *pMaterial, void *pData)
 {
-    UInt32 coeff = (uint32)pData;
+    UInt32 coeff = (uint32)(u_native)pData;
 
     if (RpMatFXMaterialGetEffects(pMaterial) == rpMATFXEFFECTENVMAP)
         RpMatFXMaterialSetEnvMapCoefficient(pMaterial, (RwReal)coeff / ENVMAP_COEFF_SCALE);

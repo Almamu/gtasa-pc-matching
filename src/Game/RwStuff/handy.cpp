@@ -533,7 +533,7 @@ RpMaterial *forceLinearFilteringMatTexturesCB(RpMaterial *pMaterial, void *data)
 
     if (pTexture)
     {
-        RwTextureSetFilterMode(pTexture, (RwTextureFilterMode)(int)data);
+        RwTextureSetFilterMode(pTexture, (RwTextureFilterMode)(u_native)data);
     }
 
     return pMaterial;

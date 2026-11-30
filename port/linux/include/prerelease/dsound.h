@@ -17,7 +17,7 @@
 #define FAR
 #endif
 #ifndef PASCAL
-#define PASCAL __attribute__((stdcall))
+#define PASCAL __stdcall
 #endif
 #define GTASA_DECLSPEC_dllimport
 

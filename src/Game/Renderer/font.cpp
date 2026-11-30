@@ -409,7 +409,7 @@ void CFont::RenderFontBuffer()
         if (*pBufferPosn == '\0')
         {
             pBufferPosn++;
-            while ((int32)pBufferPosn & 3)
+            while ((u_native)pBufferPosn & 3)
                 pBufferPosn++;
 
             if (pBufferPosn >= pFontBufferPosn)
@@ -598,7 +598,7 @@ void CFont::RenderString(float x, float y, char *pCharacterStart, char *pCharact
 
     *pFontBufferPosn++ = 0;
 
-    while ((int32)pFontBufferPosn & 3)
+    while ((u_native)pFontBufferPosn & 3)
         pFontBufferPosn++;
 
     if (!Details.Shadow)

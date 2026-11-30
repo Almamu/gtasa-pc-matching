@@ -326,7 +326,13 @@ public:
     virtual void ConvertAnimFileIndex();
     virtual int32 GetAnimFileIndex()
     {
+#if defined(GTA_PORT)
+        // an index in a pointer's slot (ConvertAnimFileIndex): a 64-bit port takes it through a pointer-wide integer.
+        // The matching builds keep the one cast, as an added one in a header moves the count-fragile functions
+        return (int32)(s_native)m_animFileIndex;
+#else
         return (int32)m_animFileIndex;
+#endif
     }
     int32 GetVehicleClass() const { return m_vehicleType; }
     void GetWheelPosn(int32 num, CVector &posn, bool bSkipTransforms);

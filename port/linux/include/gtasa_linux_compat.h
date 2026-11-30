@@ -8,8 +8,10 @@
 #ifndef GTASA_LINUX_COMPAT_H
 #define GTASA_LINUX_COMPAT_H
 
-#if !defined(__i386__)
-#error "The Linux port is 32-bit only for now (gcc/clang -m32): structure layouts and the save format assume it"
+/* i386, or x86-64 (#4659): the 64-bit forms are #4421's under GTA_PORT (pointer-wide ids, saves and file formats
+   through their 32-bit layouts) and windows.h's LLP64 types */
+#if !defined(__i386__) && !defined(__x86_64__)
+#error "The Linux port builds for i386 (-m32) or x86-64 (GTASA_PORT_ARCH)"
 #endif
 
 #include <stddef.h>
@@ -37,7 +39,12 @@
 #define __int16 short
 #define __int8 char
 
-/* calling conventions: gcc and clang know them as attributes on i386 */
+/* calling conventions: gcc and clang know them as attributes on i386; x86-64 has the one (System V's) */
+#if defined(__x86_64__)
+#define __cdecl
+#define __stdcall
+#define __fastcall
+#endif
 #ifndef __cdecl
 #define __cdecl __attribute__((cdecl))
 #endif

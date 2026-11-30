@@ -245,7 +245,7 @@ void CEntity::CreateEffects()
                 uint32 day = CClock::GetGameClockDays();
                 if (ee.openTime > ee.shutTime && CClock::GetGameClockHours() < ee.shutTime)
                     day--;
-                CGeneral::SetRandomSeed(day + (int32)this);
+                CGeneral::SetRandomSeed(day + (s_native)this);
             }
 
             int32 eeIndex = CEntryExitManager::AddOne(
@@ -1221,10 +1221,10 @@ void CEntity::ModifyMatrixForTreeInWind()
         {
             if (CWeather::Wind < 0.2f)
                 pRwMatrix->at.x =
-                    CMaths::Sin(((CTimer::GetTimeInMilliseconds() + (int32)this) & 4095) * (6.28f / 4096.0f)) * 0.005f;
+                    CMaths::Sin(((CTimer::GetTimeInMilliseconds() + (s_native)this) & 4095) * (6.28f / 4096.0f)) * 0.005f;
             else
                 pRwMatrix->at.x =
-                    CMaths::Sin(((CTimer::GetTimeInMilliseconds() + (int32)this) & 4095) * (6.28f / 4096.0f)) * 0.008f;
+                    CMaths::Sin(((CTimer::GetTimeInMilliseconds() + (s_native)this) & 4095) * (6.28f / 4096.0f)) * 0.008f;
         }
         else
         {
@@ -1324,13 +1324,13 @@ void CEntity::PreRenderForGlassWindow()
 
 static RpMaterial *SetCompAlphaCB(RpMaterial *pMaterial, void *pData)
 {
-    pMaterial->color.alpha = (RwUInt8)(int32)pData;
+    pMaterial->color.alpha = (RwUInt8)(s_native)pData;
     return pMaterial;
 }
 
 static RpAtomic *SetAtomicAlpha(RpAtomic *pAtomic, void *data)
 {
-    int32 nAlpha = (int32)data;
+    int32 nAlpha = (int32)(s_native)data;
     RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
     uint32 flags = RpGeometryGetFlags(pGeom);
     RpGeometrySetFlags(pGeom, flags | rpGEOMETRYMODULATEMATERIALCOLOR);

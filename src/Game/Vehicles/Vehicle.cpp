@@ -3270,7 +3270,7 @@ RwObject *SetVehicleAtomicVisibilityCB(RwObject *pObject, void *data)
 {
     if (CVisibilityPlugins::GetAtomicId((RpAtomic *)pObject) & VEHICLE_ATOMIC_MASK)
     {
-        if ((CVisibilityPlugins::GetAtomicId((RpAtomic *)pObject) & 3) == (int32)data)
+        if ((CVisibilityPlugins::GetAtomicId((RpAtomic *)pObject) & 3) == (int32)(u_native)data)
             RpAtomicSetFlags(pObject, rpATOMICRENDER);
         else
             RpAtomicSetFlags(pObject, 0);
@@ -3855,7 +3855,7 @@ void CVehicle::DoBoatSplashes(float fForceMag)
 
 RpMaterial *SetCompAlphaCB(RpMaterial *pMaterial, void *pData)
 {
-    pMaterial->color.alpha = (RwUInt8)(int32)pData;
+    pMaterial->color.alpha = (RwUInt8)(s_native)pData;
     return pMaterial;
 }
 
@@ -4518,7 +4518,7 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
                     wheelPos -= GetMatrix().GetRight() * 0.15f;
             }
             if (!wheelInWater)
-                CSkidmarks::RegisterOne((uint32)this + nWheelIndex, wheelPos, GetMatrix().GetForward().x,
+                CSkidmarks::RegisterOne((u_native)this + nWheelIndex, wheelPos, GetMatrix().GetForward().x,
                                         GetMatrix().GetForward().y, (eSkidmarkType)nSkidmarkType, pBloody,
                                         FindWheelWidth(nWheelIndex & 1));
         }
@@ -4567,7 +4567,7 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
                     wheelPos -= GetMatrix().GetRight() * 0.15f;
             }
             if (!wheelInWater)
-                CSkidmarks::RegisterOne((uint32)this + nWheelIndex, wheelPos, GetMatrix().GetForward().x,
+                CSkidmarks::RegisterOne((u_native)this + nWheelIndex, wheelPos, GetMatrix().GetForward().x,
                                         GetMatrix().GetForward().y, (eSkidmarkType)nSkidmarkType, pBloody,
                                         FindWheelWidth(nWheelIndex & 1));
         }
@@ -4614,7 +4614,7 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
                     wheelPos -= GetMatrix().GetRight() * 0.15f;
             }
             if (!wheelInWater)
-                CSkidmarks::RegisterOne((uint32)this + nWheelIndex, wheelPos, GetMatrix().GetForward().x,
+                CSkidmarks::RegisterOne((u_native)this + nWheelIndex, wheelPos, GetMatrix().GetForward().x,
                                         GetMatrix().GetForward().y, (eSkidmarkType)nSkidmarkType, pBloody,
                                         FindWheelWidth(nWheelIndex & 1));
         }
@@ -4635,7 +4635,7 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
                     wheelPos -= GetMatrix().GetRight() * 0.15f;
             }
             if (!wheelInWater)
-                CSkidmarks::RegisterOne((uint32)this + nWheelIndex, wheelPos, GetMatrix().GetForward().x,
+                CSkidmarks::RegisterOne((u_native)this + nWheelIndex, wheelPos, GetMatrix().GetForward().x,
                                         GetMatrix().GetForward().y, (eSkidmarkType)nSkidmarkType, pBloody,
                                         FindWheelWidth(nWheelIndex & 1));
         }
@@ -5052,7 +5052,7 @@ RpAtomic *RemoveUpgradeCB(RpAtomic *pAtomic, void *data)
     {
         CAtomicModelInfo *pUpgradeInfo = (CAtomicModelInfo *)CVisibilityPlugins::GetModelInfo(pAtomic);
         int32 upgrade = pUpgradeInfo->GetUpgradeId();
-        if ((uint32)data == upgrade && !pUpgradeInfo->GetIsReplacementUpgrade())
+        if ((uint32)(u_native)data == upgrade && !pUpgradeInfo->GetIsReplacementUpgrade())
         {
             CBaseModelInfo *pModel = CVisibilityPlugins::GetModelInfo(pAtomic);
             RwFrame *pFrame = RpAtomicGetFrame(pAtomic);

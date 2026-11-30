@@ -1651,7 +1651,7 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         Radius = *(float *)&ScriptParams[3];
         SphereIndex = CollectNextParameterWithoutIncreasingPC();
         SphereIndex = CTheScripts::GetActualScriptThingIndex(SphereIndex, SCRIPT_THING_SPHERE);
-        ScriptParams[0] = CTheScripts::AddScriptSphere((UInt32)this + (UInt32)PCPointer, TempCoors, Radius);
+        ScriptParams[0] = CTheScripts::AddScriptSphere((u_native)this + (u_native)PCPointer, TempCoors, Radius);
         StoreParameters(1);
         return 0;
     case COMMAND_REMOVE_SPHERE:

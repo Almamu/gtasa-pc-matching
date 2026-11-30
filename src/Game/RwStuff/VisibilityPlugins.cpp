@@ -324,7 +324,7 @@ void CVisibilityPlugins::SetAtomicFlag(RpAtomic *pAtomic, uint16 flag)
 // libGTASA DWARF: VisibilityPlugins.cpp:678 (was setAtomicVisibilityFlagsCB, the label's name)
 static RpAtomic *setClumpForAllAtomicsFlagCB(RpAtomic *pAtomic, void *data)
 {
-    CVisibilityPlugins::SetAtomicFlag(pAtomic, (uint32)data);
+    CVisibilityPlugins::SetAtomicFlag(pAtomic, (uint32)(u_native)data);
     return pAtomic;
 }
 
@@ -341,7 +341,7 @@ void CVisibilityPlugins::ClearAtomicFlag(RpAtomic *pAtomic, uint16 flag)
 // libGTASA DWARF: VisibilityPlugins.cpp:702 (was clearAtomicVisibilityFlagsCB, the label's name)
 static RpAtomic *clearClumpForAllAtomicsFlagCB(RpAtomic *pAtomic, void *data)
 {
-    CVisibilityPlugins::ClearAtomicFlag(pAtomic, (uint32)data);
+    CVisibilityPlugins::ClearAtomicFlag(pAtomic, (uint32)(u_native)data);
     return pAtomic;
 }
 
@@ -382,7 +382,7 @@ void CVisibilityPlugins::SetupVehicleVariables(RpClump *pClump)
 
 RpMaterial *SetAlphaCB(RpMaterial *pMaterial, void *pData)
 {
-    RpMaterialGetColor(pMaterial)->alpha = (RwUInt8)(uint32)pData;
+    RpMaterialGetColor(pMaterial)->alpha = (RwUInt8)(uint32)(u_native)pData;
     return pMaterial;
 }
 

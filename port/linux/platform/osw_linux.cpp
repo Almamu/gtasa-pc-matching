@@ -680,7 +680,7 @@ HRESULT unused_DiCreate8()
     return S_OK;
 }
 
-HRESULT DInput_InitMouseDevice(bool exclusive)
+long DInput_InitMouseDevice(bool exclusive)
 {
     HRESULT hr;
     DWORD flags;
@@ -946,7 +946,7 @@ HRESULT diPadSetRanges(LPDIRECTINPUTDEVICE8A pad, DWORD padNum)
     return 0;
 }
 
-HRESULT DInput8_GetMouseState(DIMOUSESTATE2 *state)
+long DInput8_GetMouseState(DIMOUSESTATE2 *state)
 {
     HRESULT hr;
 
@@ -1107,7 +1107,7 @@ static void ReloadSavedPadBindings()
 
     bool loaded = false;
     CFileMgr::SetDirMyDocuments();
-    int file = CFileMgr::OpenFile("gta_sa.set", "rb");
+    s_native file = CFileMgr::OpenFile("gta_sa.set", "rb");
     if (file) {
         loaded = ControlsManager.LoadSettings(file);
         CFileMgr::CloseFile(file);
@@ -1391,7 +1391,7 @@ int main(int argc, char **argv)
     PortWindowShow();
 
     CFileMgr::SetDirMyDocuments();
-    int file = CFileMgr::OpenFile("gta_sa.set", "rb");
+    s_native file = CFileMgr::OpenFile("gta_sa.set", "rb");
     if (file) {
         if (!ControlsManager.LoadSettings(file))
             ControlsManager.ReinitControls();

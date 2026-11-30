@@ -131,20 +131,20 @@ Bool8 CAEStaticChannel::SetAudioData(void *buffer, UInt32 numBytes, UInt16 Sound
     {
         memcpy(pAudioPtr, m_pAudioData, numBytes);
         if (numBytes < m_dwBufSize)
-            memset((void *)((UInt32)pAudioPtr + numBytes), 0, m_dwBufSize - numBytes);
+            memset((void *)((u_native)pAudioPtr + numBytes), 0, m_dwBufSize - numBytes);
         m_bNeedData = false;
     }
     else
     {
         offset = m_dwTotalBufferBytes - m_dwLoopStart;
 
-        memcpy((void *)((UInt32)pAudioPtr + offset), m_pAudioData, m_dwLoopStart);
+        memcpy((void *)((u_native)pAudioPtr + offset), m_pAudioData, m_dwLoopStart);
 
         m_preLoopSlots = m_dwLoopStart / m_dwLoopLength + 1;
         m_plOffset = m_dwTotalBufferBytes - m_preLoopSlots * m_dwLoopLength;
 
         for (UInt16 c = 0; c < m_dwLoopSlots - m_preLoopSlots; c++)
-            memcpy((void *)((UInt32)pAudioPtr + c * m_dwLoopLength), (void *)((UInt32)m_pAudioData + m_dwLoopStart),
+            memcpy((void *)((u_native)pAudioPtr + c * m_dwLoopLength), (void *)((u_native)m_pAudioData + m_dwLoopStart),
                    m_dwLoopLength);
 
         m_dwPreLoopTime = ConvertFromBytesToMS(m_dwLoopStart);
@@ -238,8 +238,8 @@ void CAEStaticChannel::Service()
                 m_pDirectSoundBuffer->Lock(m_plOffset, m_dwLoopLength, &pAudioPtr, &dwAudioBytes, NULL, NULL, 0);
 
                 for (int c = 0; c < m_preLoopSlots; c++)
-                    memcpy((void *)((UInt32)pAudioPtr + c * m_dwLoopLength),
-                           (void *)((UInt32)m_pAudioData + m_dwLoopStart), m_dwLoopLength);
+                    memcpy((void *)((u_native)pAudioPtr + c * m_dwLoopLength),
+                           (void *)((u_native)m_pAudioData + m_dwLoopStart), m_dwLoopLength);
 
                 m_pDirectSoundBuffer->Unlock(pAudioPtr, dwAudioBytes, NULL, 0);
                 m_bNeedData = false;

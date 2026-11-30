@@ -1,4 +1,4 @@
-# The Linux port's build (i386, gcc or clang with -m32): a separate effort from the matching build and the IDE
+# The Linux port's build (i386, gcc or clang with -m32; or x86-64): a separate effort from the matching build and the IDE
 # solutions (docs/linux-port.md). src/ is shared with the matching build, which compiles it with cl 13 and VC6 and
 # holds both exes to their sha256, so nothing here changes what that build sees: the port's switch is PLATFORM_LINUX,
 # given only here, and its Win32/DirectX stand-in headers (include/) are only in this build's search path.
@@ -14,6 +14,19 @@ cmake_minimum_required(VERSION 3.16)
 project(gtasa-linux C CXX)
 
 get_filename_component(ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../.. ABSOLUTE)
+
+# The target: i386 (-m32, the default) or x86-64 (#4659, the macOS port's first step: docs/linux-port.md#x86-64), each
+# in a build folder of its own and with the libraries of its own architecture (nix/linux-port-shell.nix's x64 argument)
+set(GTASA_PORT_ARCH "i386" CACHE STRING "The target: i386 or x86_64")
+set_property(CACHE GTASA_PORT_ARCH PROPERTY STRINGS i386 x86_64)
+if(GTASA_PORT_ARCH STREQUAL "i386")
+  set(GTASA_ARCH_OPTIONS -m32)
+elseif(GTASA_PORT_ARCH STREQUAL "x86_64")
+  set(GTASA_ARCH_OPTIONS -m64)
+else()
+  message(FATAL_ERROR "GTASA_PORT_ARCH is ${GTASA_PORT_ARCH}: i386 or x86_64")
+endif()
+message(STATUS "Linux port: ${GTASA_PORT_ARCH}")
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # RenderWare 3.6's public headers (rwcore.h, rpworld.h ...): the SDK's, as the matching build uses. They're the
@@ -74,7 +87,7 @@ add_library(gtasa_port_flags INTERFACE)
 # (pointer-wide ids, the pools' slot checks), so a later x86-64 build needs no other switch
 target_compile_definitions(gtasa_port_flags INTERFACE PLATFORM_LINUX GTA_PORT NONMATCHING NOASM)
 target_compile_options(gtasa_port_flags INTERFACE
-  -m32 -msse2 -mfpmath=sse -fno-strict-aliasing
+  ${GTASA_ARCH_OPTIONS} -msse2 -mfpmath=sse -fno-strict-aliasing
   # the stand-ins go ahead of the system's, and the compat header ahead of everything
   "SHELL:-isystem ${PORT_INCLUDE}" "SHELL:-include ${PORT_INCLUDE}/gtasa_linux_compat.h"
   # cl 13's C++ is C++98's (a definition may leave out its declaration's throw(), as AnimBlendClumpData's does)
@@ -101,7 +114,7 @@ endif()
 target_compile_options(gtasa_port_flags INTERFACE -Wno-format-security)
 target_include_directories(gtasa_port_flags INTERFACE ${ROOT}/src)
 target_include_directories(gtasa_port_flags SYSTEM INTERFACE ${GTASA_RW_INCLUDE})
-target_link_options(gtasa_port_flags INTERFACE -m32)
+target_link_options(gtasa_port_flags INTERFACE ${GTASA_ARCH_OPTIONS})
 if(VORBISFILE_FOUND)
   target_link_libraries(gtasa_port_flags INTERFACE PkgConfig::VORBISFILE)
 endif()
