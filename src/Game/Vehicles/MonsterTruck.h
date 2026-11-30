@@ -11,7 +11,7 @@ class CEntity;
 class CMonsterTruck : public CAutomobile
 {
 public:
-    float m_aBigTyreCompression[4];  // 0x988
+    float m_aBigTyreCompression[MAX_WHEELS];  // 0x988
     float m_fWheelRadius;  // 0x998
     static float DUMPER_COL_ANGLEMULT;
     CMonsterTruck(int, UInt8);

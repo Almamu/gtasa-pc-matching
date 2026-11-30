@@ -13,6 +13,19 @@ class CEntity;
 class CPed;
 class CPhysical;
 
+// a bike's two wheels (the front's 0, the rear's 1) and its four suspension lines, two to a wheel (the front wheel's 0
+// and 1, the rear's 2 and 3). Real names unknown: Android has the literals
+#define NUM_BIKE_WHEELS 2  // real name unknown
+#define NUM_BIKE_WHEEL_LINES 4  // real name unknown
+// the start z CBike's constructor marks lines 0 and 1 with, so SetupSuspensionLines can tell a first set-up and a
+// reset. Real name unknown: Android has the literal
+#define BIKE_LINE_NOT_SET_UP 99999.99f  // real name unknown
+// how long (ms) a bike's engine burns (m_BlowUpTimer) before it blows up. Real name unknown: Android has the literal
+#define BIKE_BURN_TIME_TO_BLOW_UP 5000.0f  // real name unknown
+// DamageKnockOffRider's direction for the knock-off events before it has the driver's. Real name unknown: Android has
+// the literal
+#define BIKE_NO_KNOCKOFF_DIRECTION (-10)  // real name unknown
+
 // 0x814 bytes: CBmx's members start there
 // Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
 // inline bodies (cl 13 writes them out in definition order)
@@ -39,21 +52,21 @@ public:
     CVector m_vecOldSpeedForPlayback;  // 0x630
     tBikeHandlingData *pBikeHandling;  // 0x63c
     CRideAnimData RideAnimData;  // 0x640
-    uint8 m_nWheelStatus[2];  // 0x65c
-    CColPoint m_aWheelColPoints[4];  // 0x660
-    float m_aWheelRatios[4];  // 0x710
-    float m_aRatioHistory[4];  // 0x720
-    float m_aWheelCounts[4];  // 0x730
+    uint8 m_nWheelStatus[NUM_BIKE_WHEELS];  // 0x65c
+    CColPoint m_aWheelColPoints[NUM_BIKE_WHEEL_LINES];  // 0x660
+    float m_aWheelRatios[NUM_BIKE_WHEEL_LINES];  // 0x710
+    float m_aRatioHistory[NUM_BIKE_WHEEL_LINES];  // 0x720
+    float m_aWheelCounts[NUM_BIKE_WHEEL_LINES];  // 0x730
     float fBrakeCount;  // 0x740
-    eSkidmarkType aWheelSkidmarkType[2];  // 0x744
-    bool bWheelBloody[2];  // 0x74c
-    bool bMoreSkidMarks[2];  // 0x74e
-    float m_aWheelPitchAngles[2];  // 0x750
-    float m_aWheelAngularVelocity[2];  // 0x758
-    float m_aWheelSuspensionHeights[2];  // 0x760
-    float m_aWheelOrigHeights[2];  // 0x768
-    float m_fSuspensionLength[4];  // 0x770
-    float m_fLineLength[4];  // 0x780
+    eSkidmarkType aWheelSkidmarkType[NUM_BIKE_WHEELS];  // 0x744
+    bool bWheelBloody[NUM_BIKE_WHEELS];  // 0x74c
+    bool bMoreSkidMarks[NUM_BIKE_WHEELS];  // 0x74e
+    float m_aWheelPitchAngles[NUM_BIKE_WHEELS];  // 0x750
+    float m_aWheelAngularVelocity[NUM_BIKE_WHEELS];  // 0x758
+    float m_aWheelSuspensionHeights[NUM_BIKE_WHEELS];  // 0x760
+    float m_aWheelOrigHeights[NUM_BIKE_WHEELS];  // 0x768
+    float m_fSuspensionLength[NUM_BIKE_WHEEL_LINES];  // 0x770
+    float m_fLineLength[NUM_BIKE_WHEEL_LINES];  // 0x780
     float m_fHeightAboveRoad;  // 0x790
     float m_fExtraTractionMult;  // 0x794
     float m_fSwingArmLength;  // 0x798
@@ -68,14 +81,14 @@ public:
     uint8 m_nTestPedCollision;  // 0x7b6
     float fPrevSpeed;  // 0x7b8
     float m_BlowUpTimer;  // 0x7bc
-    CPhysical *m_aGroundPhysicalPtrs[4];  // 0x7c0
-    CVector m_aGroundOffsets[4];  // 0x7d0
+    CPhysical *m_aGroundPhysicalPtrs[NUM_BIKE_WHEEL_LINES];  // 0x7c0
+    CVector m_aGroundOffsets[NUM_BIKE_WHEEL_LINES];  // 0x7d0
     CEntity *pEntityThatSetUsOnFire;  // 0x800
     UInt8 nNoOfContactWheels;  // 0x804
     UInt8 m_nDriveWheelsOnGround;  // 0x805
     UInt8 m_nDriveWheelsOnGroundLastFrame;  // 0x806
     float m_fGasPedalAudioRevs;  // 0x808
-    tWheelState m_aWheelState[2];  // 0x80c
+    tWheelState m_aWheelState[NUM_BIKE_WHEELS];  // 0x80c
 
     CBike(int, UInt8);
     // the virtuals are in libGTASA's DWARF declaration order (Bike.h:120-198), the order of the original's copies of the
