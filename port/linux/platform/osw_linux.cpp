@@ -684,9 +684,13 @@ int main(int argc, char **argv)
             case GS_FRONTEND:
                 if (!windowMinimised)
                     RsEventHandler(rsFRONTENDIDLE, NULL);
-                // a test run (no input): $GTASA_PORT_PLAY leaves the menu at once, as "start game" does
-                if (getenv("GTASA_PORT_PLAY"))
+                // a test run (no input): $GTASA_PORT_PLAY leaves the menu at once, as "start game" does. The menu
+                // also ends the user pause its opening started (CMenuManager's exit, Frontend.cpp), or the game's
+                // timer stays paused: no fade in (DoFade returns), and a dark screen over the last loading screen
+                if (getenv("GTASA_PORT_PLAY") && FrontEndMenuManager.m_field5c) {
                     FrontEndMenuManager.m_field5c = false;
+                    CTimer::EndUserPause();
+                }
                 if (FrontEndMenuManager.m_field5c && !FrontEndMenuManager.WantsToLoad)
                     break;
                 gGameState = GS_INIT_PLAYING_GAME;

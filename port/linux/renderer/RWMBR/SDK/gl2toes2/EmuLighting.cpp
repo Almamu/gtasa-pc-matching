@@ -172,7 +172,9 @@ void emu_glLightfv(GLenum lightId, GLenum pname, const GLfloat *params)
         isDirty = light.ambientIntensity.Set(params[0], params[1], params[2], params[3]);
         break;
     case GL_DIFFUSE:
-        isDirty = light.diffuseIntensity.Set(params[0] * 1.5f, params[1] * 1.5f, params[2] * 1.5f, params[3] * 1.5f);
+        // PC: the light's own colour, as D3D9's fixed function takes it (Android brightens every light ×1.5:
+        // docs/linux-port.md's Android differences, item 2)
+        isDirty = light.diffuseIntensity.Set(params[0], params[1], params[2], params[3]);
         break;
     case GL_SPECULAR:
         isDirty = light.specularIntensity.Set(params[0], params[1], params[2], params[3]);

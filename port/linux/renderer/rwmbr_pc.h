@@ -18,7 +18,8 @@
 #define rwID_ES2_ATC ((RwPlatformID)(rwID_PCD3D9 + 3))
 #define rwID_ES2_UNC ((RwPlatformID)(rwID_PCD3D9 + 4))
 
-// RWMBR's raster private flags past PC's (RWMBR's baraster.h: 16 to 1024, in a 16-bit privateFlags). PC's raster has
+// RWMBR's raster private flags past PC's (RWMBR's baraster.h: 16 to 1024, in a 16-bit privateFlags), and its
+// rwRASTERSKIPRENDER (1, where PC's driver keeps rwRASTERPIXELLOCKEDREAD). PC's raster has
 // an 8-bit privateFlags whose 0x20 is rwRASTERPIXELLOCKEDRAW, and PC's game sets none of these: they're 0 here, so
 // the driver's tests of them are false and its sets do nothing
 #define rwRASTERFORCEZOFF 0
@@ -28,6 +29,7 @@
 #define rwRASTERMAINTAINCPU 0
 #define rwRASTERDECALZ 0
 #define rwRASTERNOALPHATEST 0
+#define rwRASTERSKIPRENDER 0
 
 // RenderWare's error macro (RWMBR's baerr.h, the SDK's rpdbgerr.h without its debug message)
 #define RWERROR(ecode) \

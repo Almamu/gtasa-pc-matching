@@ -125,6 +125,8 @@ RwDevice *_rwDeviceGetHandle()
     return &OpenGLDevice;
 }
 
+void emu_SetCameraPosition(GLfloat *cameraPosition);  // PC: gl2toes2/ImplEnvMap.cpp
+
 RwBool _rwOpenGLCameraBeginUpdate(void *out, void *cam, RwInt32 in)
 {
     RwCamera *camera = (RwCamera *)cam;
@@ -237,6 +239,11 @@ RwBool _rwOpenGLCameraBeginUpdate(void *out, void *cam, RwInt32 in)
 
     emu_glMatrixMode(GL_MODELVIEW);
     emu_glLoadIdentity();
+
+    // PC: the shaders' camera position (distance fog, env maps) is the camera's: Android's game sets it itself in
+    // RenderScene (Main.cpp, emu_SetCameraPosition(TheCamera.GetPosition())), which PC's doesn't, so the fog was
+    // measured from the world's origin
+    emu_SetCameraPosition((GLfloat *)pos);
 
     return TRUE;
 }

@@ -46,3 +46,18 @@ char *itoa(int value, char *buffer, int radix)
 }
 
 char *_itoa(int value, char *buffer, int radix) { return itoa(value, buffer, radix); }
+
+/* MSVC's rand and srand (its multithreaded CRT's: a seed per thread, 1 until srand), as gtasa_linux_compat.h maps
+   rand and srand to these: the same numbers, from 0 to 0x7fff */
+static __thread unsigned int msvcRandSeed = 1;
+
+int gtasa_rand(void)
+{
+    msvcRandSeed = msvcRandSeed * 214013u + 2531011u;
+    return (int)((msvcRandSeed >> 16) & 0x7fff);
+}
+
+void gtasa_srand(unsigned int seed)
+{
+    msvcRandSeed = seed;
+}

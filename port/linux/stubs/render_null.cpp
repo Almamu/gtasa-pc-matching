@@ -342,6 +342,7 @@ RwBool Im2DPrimitive(RwPrimitiveType, RwIm2DVertex *, RwInt32) { return TRUE; }
 RwBool Im2DIndexedPrimitive(RwPrimitiveType, RwIm2DVertex *, RwInt32, RwImVertexIndex *, RwInt32) { return TRUE; }
 #endif  // !GTASA_PORT_GLES2
 
+#ifndef GTASA_PORT_GLES2
 // a pipeline node that passes nothing on (what the D3D9 nodes would instance and submit)
 RwBool NodeBody(RxPipelineNodeInstance *, const RxPipelineNodeParam *) { return TRUE; }
 RxNodeDefinition MakeNode(const char *name)
@@ -353,6 +354,7 @@ RxNodeDefinition MakeNode(const char *name)
     node.editable = rxNODEDEFCONST;
     return node;
 }
+#endif
 
 }  // namespace
 
@@ -400,17 +402,22 @@ void RwD3D9EngineSetMultiSamplingLevels(RwUInt32) {}
 void RwD3D9EngineSetRefreshRate(RwUInt32) {}
 RwUInt32 RwD3D9EngineGetMaxMultiSamplingLevels(void) { return 1; }
 
+#ifndef GTASA_PORT_GLES2
+// lights and Im3D's vertex buffer: the GL ES 2 renderer's are RWMBR's (renderer/glue/rwmbr_pipes.cpp)
 RwBool _rpD3D9LightPluginAttach(void) { return TRUE; }
 RwBool _rwD3D9LightsOpen(void) { return TRUE; }
 void _rwD3D9LightsClose(void) {}
 RwBool _rwD3D9Im3DRenderOpen(void) { return TRUE; }
 void _rwD3D9Im3DRenderClose(void) {}
+#endif
 static rwD3D9DeviceRestoreCallBack restoreCallback;
 rwD3D9DeviceRestoreCallBack _rwD3D9DeviceGetRestoreCallback(void) { return restoreCallback; }
 void _rwD3D9DeviceSetRestoreCallback(rwD3D9DeviceRestoreCallBack callback) { restoreCallback = callback; }
 void _rpD3D9VertexShaderCacheOpen(void) {}
 void _rpD3D9VertexShaderCachePurge(void) {}
 
+#ifndef GTASA_PORT_GLES2
+// the world's, the atomics' and Im3D's nodes: the GL ES 2 renderer's are RWMBR's (renderer/glue/rwmbr_pipes.cpp)
 RxNodeDefinition *RxNodeDefinitionGetD3D9ImmInstance(void)
 {
     static RxNodeDefinition node = MakeNode("nodeD3D9ImmInstance.csl");
@@ -431,6 +438,7 @@ RxNodeDefinition *RxNodeDefinitionGetD3D9AtomicAllInOne(void)
     static RxNodeDefinition node = MakeNode("nodeD3D9AtomicAllInOne.csl");
     return &node;
 }
+#endif
 
 // world/pipe/p2/mbr/native.c: pre-instanced geometry, which PC's files don't have
 RpGeometry *_rpGeometryNativeRead(RwStream *, RpGeometry *geometry) { return geometry; }

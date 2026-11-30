@@ -34,16 +34,22 @@ own frames** (`GS_PLAYING_GAME`). Measured: 3,000 frames of the front end, and 3
 measured on Xvfb (`port/linux/tools/xvfb-check.py`), the window opens, the event loop runs, the video modes come from
 SDL2, the game reaches the front end (a blank window: the renderer is phase 2), keys reach the menu (Return on "Start
 Game", "New Game" starts a game), and closing the window (Alt+F4 through a window manager, or SIGTERM, both SDL's quit
-event) ends it with exit 0. Started from the menu, the game then crashes in its first population update
-(`CPopulation::GeneratePedsAtAttractors`, a bad 2d effect from `CEntity::GetRandom2dEffect`); `GTASA_PORT_PLAY` starts
-it without the crash in both window layers (#4569).
+event) ends it with exit 0. Started from the menu, the game then crashed in its first population update
+(`CPopulation::GeneratePedsAtAttractors`, #4569): glibc's `rand` goes past MSVC's 0x7fff, and
+`CEntity::GetRandom2dEffect` picked past its candidates. The port has MSVC's `rand` now (#4578). `GTASA_PORT_PLAY`
+seemed to start the game without the crash only because it left the menu without ending the menu's user pause: the
+game's clock stood still behind a dark screen. It ends it now, as the menu does.
 
 **With GL ES 2** (#4449) the SDL2 build draws: RWMBR's GL ES 2 driver from Android (`port/linux/renderer/`) is
 RenderWare's device, on PC's RenderWare 3.6 core, and the front end shows as on PC (the splashes, the main menu with
 its fonts and textures from PC's TXDs, the loading screen). Measured on Xvfb with Mesa's llvmpipe (GL ES 3.2): the
 800x600 back buffer windowed, and scaled with its aspect into a 1280x1024 full-screen window; `GTASA_PORT_PLAY` loads
-and runs into the game (state 9) and exits 0. The 3D world, matfx, skinning and PC's own D3D9 render code still draw
-nothing (#4578, #4450, #4451). See [The renderer](#the-renderer-portlinuxrenderer).
+and runs into the game (state 9) and exits 0.
+
+**The 3D world draws** (#4578): RenderWare's default world-sector and atomic pipelines, lights and Im3D are RWMBR's
+OpenGL ones, so the map, the vehicles, the sky and the intro's cutscene draw in game (on the default pipeline: the
+building and car pipelines are PC's D3D9 code, #4451). Skinned models (the peds, CJ's arms) and matfx are #4450. See
+[The renderer](#the-renderer-portlinuxrenderer).
 
 `port/linux/tools/compile-report.py` compiles every unit with its own command, platform units included:
 
@@ -90,11 +96,14 @@ What stands for phases 2-5 (`port/linux/stubs/`), each behind the interface its 
 
 - `render_null.cpp`: without GL ES 2 (the headless build, or `-DGTASA_PORT_RENDERER=null`), `_rwDeviceGetHandle`'s
   RenderWare device that draws nothing (rasters with memory, native textures read past as named 1x1 textures,
-  `RwCameraShowRaster` ends the frame there). For both renderers: the video modes from the window layer, and the D3D9
-  driver's and plugins' entry points (matfx, skin2, anisot, native geometry, lights, nodes) and the game's D3D9 units
+  `RwCameraShowRaster` ends the frame there), with empty pipeline nodes and no lights. For both renderers: the video
+  modes from the window layer, and the D3D9 driver's and plugins' entry points (matfx, skin2, anisot, native geometry)
+  and the game's D3D9 units
   (Pipes/MBR, TexturePool, StencilShadows, `CClouds::RenderHorizon`, which PC keeps in CustomCarEnvMapPipeline.cpp);
 - `audio_null.cpp`: `CAEAudioHardware` with 48 silent channels, so the audio engine's clients initialise as on PC, and
-  `CUserTracksStuff` with no tracks;
+  `CUserTracksStuff` with no tracks. A track goes through the stream thread's states (ready, its play time, stopped)
+  and each sound is a second long and doesn't loop, as the ambience's, the cutscenes' and the sound manager's waits
+  and play times need (#4578: the game's first frames hung in `StopAmbienceTrack`, then divided by a 0 length);
 - `movie_null.cpp`: no movie plays, so the state machine goes past them as osw.cpp does without a player;
 - `vorbis_null.c`, only when pkg-config finds no i386 libvorbisfile: every Vorbis stream fails to open.
 
@@ -138,7 +147,7 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   `RwPalQuant*`, and `Code/Core/fileMgr.h` to the game's `CFileMgr`.
 - **The public headers stay the SDK's d3d9 ones** for this phase: the game reads D3D9's types from them
   (`RwIm2DVertex` is `RwD3D9Vertex`, the pipelines' instancing structures). What that costs the driver is in the copy,
-  each marked `PC:`. Whether the 3D pipelines need a port set of `rpworld.h` is #4578's question.
+  each marked `PC:`. The default 3D pipelines need no port set of `rpworld.h` (#4578, below).
 - **What was changed in the copies** (each marked `PC:`): the device's mode and subsystem requests go to the port's
   window layer first (`bawines2.cpp`: `PortDeviceSystem` in render_null.cpp); `_rwOpenGLOpen` starts the GL context
   and the render queue, which Android's OS layer does before RenderWare opens; `_rwDeviceGetHandle` and
@@ -159,7 +168,24 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   never resizes the game's camera. A mode change resizes it at the next swap. Without ES 3.0 the game draws into the
   window's own framebuffer, unscaled.
 - `GTASA_PORT_SCREENSHOT=<frame>:<file.ppm>` writes that frame's back buffer (counted in swaps) as a PPM, for checks
-  on a virtual display.
+  on a virtual display; `<frame>,<frame>...:<file-%d.ppm>` writes several, the frame's number in each name.
+- **The world's, the atomics' and Im3D's pipelines and the lights** (#4578) are Android's
+  `RWMBR/SDK/world/pipe/p2/mbr` (`openglpipe`, `nodeOpenGLAtomicAllInOne`, `nodeOpenGLWorldSectorAllInOne`,
+  `opengllights`) and `src/pipe/p2/mbr/nodeOpenGLSubmitNoLight`, copied with their layout (new shims: `world/ba*.h`,
+  `src/pipe/p2/*.h`, `src/plcore/baresour.h`, `rwdbgerr.h`). PC's generic `world/pipe/p2/mbr/wrldpipe.c` and
+  `src/pipe/p2/d3d9/im3dpipe.c` stay and build the same pipelines as Android's `wrldpipe.cpp`/`im3dpipe.cpp`: they ask
+  for the D3D9 driver's nodes and lights by name, and `renderer/glue/rwmbr_pipes.cpp` answers those names with
+  RWMBR's (`RxNodeDefinitionGetD3D9AtomicAllInOne` is `RxNodeDefinitionGetOpenGLAtomicAllInOne` ...,
+  `_rpD3D9LightPluginAttach`/`_rwD3D9LightsOpen` are `opengllights.cpp`'s; `_rwD3D9Im3DRenderOpen` has no vertex
+  buffer to make). Native (pre-instanced) geometry stays `render_null.cpp`'s: PC's files have none. What changed in
+  the copies, each marked `PC:`: Im3D's vertices are PC's `RxObjSpace3DVertex` (`objVertex`, `u`/`v`, a D3DCOLOR sent
+  with red and blue swapped); a mesh's indices are always its own (Android's index buffers and pre-instanced vertex
+  buffers are native geometry's); PC's `RpLight` has no `isMainLight`, so lights take the emulator's lights from 0
+  in turn; `rwRASTERSKIPRENDER` is 0; and the camera's begin update gives the shaders the camera's position, which
+  Android's game sets in its `RenderScene` (without it the fog was measured from the world's origin).
+- **Left to the pipelines' siblings**: the shaders' at most three directional lights (the third behind the mobile
+  effect setting) and their lit colour ×1.5 (#4453; the lights' own ×1.5 in `EmuLighting.cpp` is gone, `PC:`); PC's render callback modulates an unlit prelit mesh by a non-white
+  material colour (`D3D9pipe.c`'s TFACTOR), which RWMBR's doesn't (#4580).
 
 ### Folders
 
@@ -204,7 +230,10 @@ Setting a mode (`RwEngineSetVideoMode`, the menu's `RwD3D9ChangeVideoMode`) goes
 How a unit gets through:
 
 - `gtasa_linux_compat.h` is forced in ahead of everything. It covers MSVC's keywords (`__int64`, `__declspec(align)`,
-  `__forceinline`, calling conventions), the CRT's other names (`stricmp`, `_snprintf`, `strupr`, `itoa`), and sends
+  `__forceinline`, calling conventions), the CRT's other names (`stricmp`, `_snprintf`, `strupr`, `itoa`), MSVC's
+  `rand` (its generator, 0 to `RAND_MAX` 0x7fff, a seed per thread: `CGeneral::GetRandomNumberInRange` scales
+  `rand() & 0xffff` by 1/32768, and glibc's larger numbers indexed past `CEntity::GetRandom2dEffect`'s table, #4569's
+  crash), and sends
   `fopen`, `chdir` and `mkdir` through the port's path resolution and `getcwd` through its long-path alias.
 - Win32 and DirectX stand-in headers (`windows.h`, `mmsystem.h`, `objbase.h`, `guiddef.h`, `d3d9.h`,
   `prerelease/dsound.h`, `prerelease/dinput.h` ...) give **types only**: what the shared headers keep as members
@@ -490,11 +519,12 @@ The compat layer, the stand-in headers, the Win32 subset, the CMake build, and t
 
 - Bring `RWMBR/SDK/driver/mbr`, `rq`, `rq/es2` and `gl2toes2` in as `port/linux/renderer/` (or `src/RenderWare/driver/gl`
   under the switch), on PC's RenderWare 3.6 core (`src/RenderWare/src`, `world`, `plugin`) in place of
-  `driver/d3d9`. **Done for the device, rasters, textures, Im2D and the swap (#4449: the front end draws)**; the
-  world's and atomics' pipelines, lights and Im3D are #4578.
+  `driver/d3d9`. **Done for the device, rasters, textures, Im2D and the swap (#4449: the front end draws), and for
+  the world's and atomics' pipelines, lights and Im3D (#4578: the world draws).**
 - Decide the public headers: the SDK's d3d9 `rwcore.h`/`rpworld.h`, or a port set with the GL platform's sections. The
-  game's pipelines read D3D9's instancing structures from them. **The SDK's d3d9 ones for now (#4449)**; #4578 decides
-  for the pipelines.
+  game's pipelines read D3D9's instancing structures from them. **The SDK's d3d9 ones (#4449).** The default
+  pipelines don't need a port set (#4578): no generic unit reads `RxD3D9ResEntryHeader` or `RxD3D9InstanceData`; only
+  skin2's `skind3d9plain.c` (#4450) and the game's Pipes/MBR (#4451), which are rewritten on the GL ones anyway.
 - Rewrite matfx's and skin2's D3D9 pipelines on the GL ones (Android's `plugin/matfx/mbr`, `plugin/skin2/mbr`).
 - Rewrite `src/Game/Pipes/MBR` (four units), `d3d9raster.c`, `d3d9texdic.c`, `TexturePool.cpp`, `RwCam.cpp`,
   `StencilShadows.cpp` and Main.cpp's D3D9 calls on `emu_*`, keeping PC's logic: CPU prelit lerp, PC's env map, PC's

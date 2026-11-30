@@ -4,12 +4,16 @@
 // (docs/linux-port.md#audio).
 //
 // Banks and sounds report themselves loaded, so the audio engine's loaders don't wait for them; nothing plays, and the
-// stream thread is never started (no track plays).
+// stream thread is never started. A track goes through the states the stream thread would report (GetTrackPlayTime's
+// STREAM_STATUS_*: ready once asked for, its play time in milliseconds once started, stopped once stopped), silently:
+// the ambience, the radio and the cutscenes wait on them (CAudioEngine::StopAmbienceTrack's loop, before the intro's
+// cutscene, never ended on a constant -1).
 #include "Audio/AEAudioHardware.h"
 #include "Audio/AEUserRadioTrackManager.h"
 #include "Audio/AEStreamingChannel.h"
 
 #include <string.h>
+#include <time.h>
 
 CAEAudioHardware AEAudioHardware;
 
@@ -53,9 +57,32 @@ void CAEAudioHardware::GetBeatInfo(tBeatInfo *pComplexBeatInfo)
 void CAEAudioHardware::PauseAllSounds() {}
 void CAEAudioHardware::ResumeAllSounds() {}
 float CAEAudioHardware::GetSoundHeadroom(UInt16, Int16) { return 0.0f; }
-void CAEAudioHardware::GetVirtualChannelSoundLengths(Int16 *) {}
-void CAEAudioHardware::GetVirtualChannelSoundLoopStartTimes(Int16 *) {}
-long int CAEAudioHardware::GetTrackPlayTime() { return -1; }
+// The sounds' lengths, which PC's bank loader reads from the banks (RequestVirtualChannelSoundInfo): a second each, and
+// none loops, so the sound manager's play times run out (CAESound::UpdatePlayTime divides by the length: 0 faults)
+void CAEAudioHardware::GetVirtualChannelSoundLengths(Int16 *pSoundLengths)
+{
+    for (unsigned i = 0; i < sizeof(m_VirtualChannelSoundLengths) / sizeof(m_VirtualChannelSoundLengths[0]); i++)
+        pSoundLengths[i] = 1000;
+}
+void CAEAudioHardware::GetVirtualChannelSoundLoopStartTimes(Int16 *pSoundLoopStartTimes)
+{
+    for (unsigned i = 0; i < sizeof(m_VirtualChannelLoopTimes) / sizeof(m_VirtualChannelLoopTimes[0]); i++)
+        pSoundLoopStartTimes[i] = -1;
+}
+namespace {
+long int trackStatus = STREAM_STATUS_STOPPED;  // a STREAM_STATUS_*, or the play time's start while one plays
+bool trackPlaying;
+long int trackStartMs;
+
+long int NowMs()
+{
+    timespec now;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    return (long int)(now.tv_sec * 1000 + now.tv_nsec / 1000000);
+}
+}  // namespace
+
+long int CAEAudioHardware::GetTrackPlayTime() { return trackPlaying ? NowMs() - trackStartMs : trackStatus; }
 long int CAEAudioHardware::GetTrackLengthMs() { return 0; }
 int CAEAudioHardware::GetActiveTrackID() { return -1; }
 int CAEAudioHardware::GetPlayingTrackID() { return -1; }
@@ -71,9 +98,23 @@ void CAEAudioHardware::SetChannelVolume(Int16, UInt16, float, Bool8) {}
 void CAEAudioHardware::SetChannelPosition(Int16, UInt16, CVector *, Bool8) {}
 void CAEAudioHardware::SetChannelFrequencyScalingFactor(Int16, UInt16, float) {}
 void CAEAudioHardware::RequestVirtualChannelSoundInfo(UInt16, UInt16, UInt16) {}
-void CAEAudioHardware::PlayTrack(unsigned int, int, unsigned int, char, bool, bool) {}
-void CAEAudioHardware::StopTrack() {}
-void CAEAudioHardware::StartTrackPlayback() {}
+void CAEAudioHardware::PlayTrack(unsigned int, int, unsigned int, char, bool, bool)
+{
+    trackPlaying = false;
+    trackStatus = STREAM_STATUS_READY;
+}
+void CAEAudioHardware::StopTrack()
+{
+    trackPlaying = false;
+    trackStatus = STREAM_STATUS_STOPPED;
+}
+void CAEAudioHardware::StartTrackPlayback()
+{
+    if (trackStatus == STREAM_STATUS_READY) {
+        trackPlaying = true;
+        trackStartMs = NowMs();
+    }
+}
 void CAEAudioHardware::SetBassSetting(Int8, float) {}
 void CAEAudioHardware::SetChannelFlags(Int16, UInt16, Int16) {}
 void CAEAudioHardware::DisableBassEq() {}

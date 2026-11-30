@@ -149,7 +149,8 @@ endif()
 message(STATUS "Linux port: window layer ${WINDOW_SOURCE}")
 
 # The renderer (phase 2, docs/linux-port.md#renderer): Android's RWMBR GL ES 2 driver (driver/mbr, rq, rq/es2,
-# gl2toes2, copied into renderer/ with their relative layout) on PC's RenderWare 3.6 core, through rwmbr_pc.h's shims,
+# gl2toes2) and its world, atomic and Im3D pipelines (world/pipe/p2/mbr, src/pipe/p2/mbr), copied into renderer/ with
+# their relative layout, on PC's RenderWare 3.6 core, through rwmbr_pc.h's shims,
 # and its glue (renderer/glue/: the OS layer it calls, the GL context on the SDL2 window). Needs SDL2 and GLES 2.0;
 # without them the null device (stubs/render_null.cpp) stays.
 set(GTASA_PORT_RENDERER "auto" CACHE STRING "The renderer: gles2, null, or auto (gles2 if SDL2 and GLES2 are found)")
@@ -163,7 +164,9 @@ endif()
 if(GLESV2_FOUND)
   set(RENDERER_DIR ${CMAKE_CURRENT_SOURCE_DIR}/renderer)
   file(GLOB RENDERER_SOURCES ${RENDERER_DIR}/RWMBR/SDK/driver/mbr/*.cpp ${RENDERER_DIR}/RWMBR/SDK/rq/*.cpp
-       ${RENDERER_DIR}/RWMBR/SDK/rq/es2/*.cpp ${RENDERER_DIR}/RWMBR/SDK/gl2toes2/*.cpp ${RENDERER_DIR}/glue/*.cpp)
+       ${RENDERER_DIR}/RWMBR/SDK/rq/es2/*.cpp ${RENDERER_DIR}/RWMBR/SDK/gl2toes2/*.cpp
+       ${RENDERER_DIR}/RWMBR/SDK/world/pipe/p2/mbr/*.cpp ${RENDERER_DIR}/RWMBR/SDK/src/pipe/p2/mbr/*.cpp
+       ${RENDERER_DIR}/glue/*.cpp)
   add_library(gtasa_renderer OBJECT ${RENDERER_SOURCES})
   target_link_libraries(gtasa_renderer PRIVATE gtasa_port_flags PkgConfig::GLESV2 PkgConfig::SDL2)
   target_include_directories(gtasa_renderer PRIVATE ${RENDERER_DIR} ${ROOT}/src/Game ${ROOT}/src/RenderWare)

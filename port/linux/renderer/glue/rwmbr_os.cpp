@@ -203,32 +203,46 @@ void SizeBackBuffer()
         fprintf(stderr, "renderer: back buffer %dx%d\n", backWidth, backHeight);
 }
 
-// $GTASA_PORT_SCREENSHOT: the back buffer of that frame (counted in swaps) as a binary PPM next to it
+// $GTASA_PORT_SCREENSHOT: the back buffer of those frames (counted in swaps) as binary PPMs, "<frame>:<file.ppm>",
+// or "<frame>,<frame>...:<file>" with a %d in the file's name for the frame
 void Screenshot(int frame)
 {
-    static int wanted = -2;
+    static const int MAX_SHOTS = 32;
+    static int wanted[MAX_SHOTS];
+    static int numWanted = -1;
     static const char *path;
-    if (wanted == -2) {
+    if (numWanted < 0) {
         const char *setting = getenv("GTASA_PORT_SCREENSHOT");
-        wanted = -1;
+        numWanted = 0;
         if (setting) {
             const char *colon = strchr(setting, ':');
-            wanted = atoi(setting);
+            for (const char *at = setting; numWanted < MAX_SHOTS && *at && at != colon;) {
+                wanted[numWanted++] = atoi(at);
+                at = strchr(at, ',');
+                if (!at || (colon && at > colon))
+                    break;
+                at++;
+            }
             path = colon ? colon + 1 : "gtasa-screenshot.ppm";
         }
     }
-    if (frame != wanted)
+    int shot = 0;
+    while (shot < numWanted && wanted[shot] != frame)
+        shot++;
+    if (shot == numWanted)
         return;
+    char name[1024];
+    snprintf(name, sizeof(name), path, frame);
     unsigned char *pixels = (unsigned char *)malloc((size_t)backWidth * backHeight * 4);
     glReadPixels(0, 0, backWidth, backHeight, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
-    FILE *file = fopen(path, "wb");
+    FILE *file = fopen(name, "wb");
     if (file) {
         fprintf(file, "P6\n%d %d\n255\n", backWidth, backHeight);
         for (int y = backHeight - 1; y >= 0; y--)
             for (int x = 0; x < backWidth; x++)
                 fwrite(pixels + ((size_t)y * backWidth + x) * 4, 1, 3, file);
         fclose(file);
-        fprintf(stderr, "renderer: frame %d's back buffer written to %s\n", frame, path);
+        fprintf(stderr, "renderer: frame %d's back buffer written to %s\n", frame, name);
     }
     free(pixels);
 }

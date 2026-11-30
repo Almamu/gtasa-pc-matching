@@ -95,8 +95,19 @@ char *_strupr(char *s);
 char *_strlwr(char *s);
 char *itoa(int value, char *buffer, int radix);
 char *_itoa(int value, char *buffer, int radix);
+
+/* MSVC's rand: 0 to 0x7fff (glibc's goes to 0x7fffffff), from its own generator and seed per thread. The game counts
+   on the range: CGeneral::GetRandomNumberInRange(int) scales rand() & 0xffff by 1/32768, so glibc's numbers index past
+   the end of a table (CEntity::GetRandom2dEffect's candidates: the crash in CPopulation::GeneratePedsAtAttractors,
+   #4569). Written in crt.c. */
+int gtasa_rand(void);
+void gtasa_srand(unsigned int seed);
 #ifdef __cplusplus
 }
 #endif
+#undef RAND_MAX
+#define RAND_MAX 0x7fff
+#define rand gtasa_rand
+#define srand gtasa_srand
 
 #endif
