@@ -84,7 +84,7 @@ void CTaskAllocatorKillOnFoot::AllocateTasks(CPedGroupIntelligence *pGroupIntell
     {
         PedsToAttackUsingCover.ExtractPedsWithGuns(PedsToAttackNotUsingCover);
 
-        CFormation::FindCoverPoints(m_pTarget->GetPosition(), 30.0f);
+        CFormation::FindCoverPoints(m_pTarget->GetPosition(), TASK_ALLOCATOR_COVER_SEARCH_RADIUS);
         CFormation::DistributeDestinations_CoverPoints(&PedsToAttackUsingCover, m_pTarget->GetPosition());
 
         for (Int32 i = 0; i < PedsToAttackUsingCover.m_nMembers; i++)
@@ -111,7 +111,8 @@ void CTaskAllocatorKillOnFoot::AllocateTasks(CPedGroupIntelligence *pGroupIntell
                     CVector TargetCoors;
                     CTask *pNewTask = new CTaskComplexKillPedOnFoot(m_pTarget, -1, 0, 0, 0, 2);
                     SequenceTask.AddTask(pNewTask);
-                    SequenceTask.AddTask(new CTaskSimpleLookAbout(CGeneral::GetRandomNumberInRange(1000, 2000)));
+                    SequenceTask.AddTask(new CTaskSimpleLookAbout(CGeneral::GetRandomNumberInRange(
+                        TASK_ALLOCATOR_LOOK_ABOUT_MIN_TIME, TASK_ALLOCATOR_LOOK_ABOUT_MAX_TIME)));
                 }
 
                 pGroupIntelligence->SetEventResponseTask(pPed, true, SequenceTask, false, CTaskSimpleNone(), -1);
@@ -187,7 +188,7 @@ Bool CTaskAllocatorAttack::TargetIsArmed()
     {
         CPedGroup *pTargetGroup = &CPedGroups::ms_groups[m_GroupTargetID];
         CPedGroupMembership *pMembers = pTargetGroup->GetGroupMembership();
-        for (int i = 0; i < 8; i++)
+        for (int i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
         {
             if (pMembers->GetMember(i) && !pMembers->GetMember(i)->GetWeapon()->IsTypeMelee())
                 return true;
@@ -208,7 +209,7 @@ CTaskAllocator *CTaskAllocatorAttack::ProcessGroup(CPedGroupIntelligence *pGroup
 bool CTaskAllocator::IsFinished(CPedGroupIntelligence *pGroupIntelligence)
 {
     Int32 Index;
-    for (Index = 0; Index < 8; Index++)
+    for (Index = 0; Index < CPedGroupMembership::MAX_NUM_MEMBERS; Index++)
     {
         if (pGroupIntelligence->m_pedTaskPairs[Index].m_pTask)
             return false;
@@ -324,7 +325,7 @@ CTaskAllocator *CTaskAllocatorKillThreatsBasic::ProcessGroup(CPedGroupIntelligen
         return this;
     }
 
-    m_timer.Set(CTimer::GetTimeInMilliseconds(), 5000);
+    m_timer.Set(CTimer::GetTimeInMilliseconds(), TASK_ALLOCATOR_KILL_THREATS_UPDATE_TIME);
     AllocateTasks(pGroupIntelligence);
 
     return this;
@@ -353,7 +354,7 @@ void CTaskAllocatorKillThreatsBasic::AllocateTasks(CPedGroupIntelligence *pGroup
             return;
         }
 
-        CPed *pClosestPeds[8];
+        CPed *pClosestPeds[CPedGroupMembership::MAX_NUM_MEMBERS];
         ComputeClosestPeds(*pGroup, *pOtherGroup, pClosestPeds);
 
         int i;
@@ -379,7 +380,8 @@ void CTaskAllocatorKillThreatsBasic::AllocateTasks(CPedGroupIntelligence *pGroup
             {
                 CTaskComplexSequence task;
                 task.AddTask(new CTaskComplexKillPedOnFoot(m_pThreatPed, -1, 0, 0, 0, 1));
-                task.AddTask(new CTaskSimpleLookAbout(CGeneral::GetRandomNumberInRange(1000, 2000)));
+                task.AddTask(new CTaskSimpleLookAbout(CGeneral::GetRandomNumberInRange(
+                    TASK_ALLOCATOR_LOOK_ABOUT_MIN_TIME, TASK_ALLOCATOR_LOOK_ABOUT_MAX_TIME)));
                 pGroupIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
             }
         }
@@ -411,7 +413,7 @@ void CTaskAllocatorKillThreatsBasicRandomGroup::AllocateTasks(CPedGroupIntellige
             return;
         }
 
-        CPed *pClosestPeds[8];
+        CPed *pClosestPeds[CPedGroupMembership::MAX_NUM_MEMBERS];
         ComputeClosestPeds(*pGroup, *pOtherGroup, pClosestPeds);
 
         int i;
@@ -452,7 +454,8 @@ void CTaskAllocatorKillThreatsBasicRandomGroup::AllocateTasks(CPedGroupIntellige
                 {
                     CTaskComplexSequence task;
                     task.AddTask(new CTaskComplexKillPedOnFoot(m_pThreatPed, -1, 0, 0, 0, 1));
-                    task.AddTask(new CTaskSimpleLookAbout(CGeneral::GetRandomNumberInRange(1000, 2000)));
+                    task.AddTask(new CTaskSimpleLookAbout(CGeneral::GetRandomNumberInRange(
+                        TASK_ALLOCATOR_LOOK_ABOUT_MIN_TIME, TASK_ALLOCATOR_LOOK_ABOUT_MAX_TIME)));
                     pGroupIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
                 }
             }
@@ -466,15 +469,15 @@ void CTaskAllocatorKillThreatsBasic::ComputeClosestPeds(CPedGroup &group, CPedGr
 {
     int i, j;
 
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
     {
         ppClosestPeds[i] = NULL;
     }
 
-    float distances[8][8];
-    for (i = 0; i < 8; i++)
+    float distances[CPedGroupMembership::MAX_NUM_MEMBERS][CPedGroupMembership::MAX_NUM_MEMBERS];
+    for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
     {
-        for (j = 0; j < 8; j++)
+        for (j = 0; j < CPedGroupMembership::MAX_NUM_MEMBERS; j++)
         {
             distances[i][j] = FLT_MAX;
         }
@@ -504,14 +507,14 @@ void CTaskAllocatorKillThreatsBasic::ComputeClosestPeds(CPedGroup &group, CPedGr
     // a while, not Android's for: libGTASA has the step on its own line at the body's end (789:4), the test at 755:2,
     // the line right after k's declaration (754)
     int k = 0;
-    while (k < 8)
+    while (k < CPedGroupMembership::MAX_NUM_MEMBERS)
     {
         int iShortest = -1;
         int jShortest = -1;
         float fShortest = FLT_MAX;
         for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
         {
-            for (j = 0; j < 8; j++)
+            for (j = 0; j < CPedGroupMembership::MAX_NUM_MEMBERS; j++)
             {
                 if (distances[i][j] < fShortest)
                 {
@@ -525,7 +528,7 @@ void CTaskAllocatorKillThreatsBasic::ComputeClosestPeds(CPedGroup &group, CPedGr
         if (iShortest >= 0 && jShortest >= 0)
         {
             int l;
-            for (l = 0; l < 8; l++)
+            for (l = 0; l < CPedGroupMembership::MAX_NUM_MEMBERS; l++)
             {
                 distances[iShortest][l] = FLT_MAX;
                 distances[l][jShortest] = FLT_MAX;
@@ -543,7 +546,7 @@ void CTaskAllocatorKillThreatsBasic::ComputeClosestPeds(CPedGroup &group, CPedGr
     }
     else
     {
-        for (i = 0; i < 7; i++)
+        for (i = 0; i < CPedGroupMembership::LEADER; i++)
         {
             pPed2 = otherMembership.GetMember(i);
             if (pPed2 && pPed2->IsAlive())
@@ -556,7 +559,7 @@ void CTaskAllocatorKillThreatsBasic::ComputeClosestPeds(CPedGroup &group, CPedGr
 
     if (pOtherGroupTargetPed)
     {
-        for (i = 0; i < 8; i++)
+        for (i = 0; i < CPedGroupMembership::MAX_NUM_MEMBERS; i++)
         {
             if (membership.GetMember(i) && !ppClosestPeds[i])
             {
@@ -595,7 +598,7 @@ CTaskAllocator *CTaskAllocatorKillThreatsDriveby::ProcessGroup(CPedGroupIntellig
         return this;
     }
 
-    m_timer.Set(CTimer::GetTimeInMilliseconds(), 5000);
+    m_timer.Set(CTimer::GetTimeInMilliseconds(), TASK_ALLOCATOR_KILL_THREATS_UPDATE_TIME);
     AllocateTasks(pGroupIntelligence);
 
     return this;
@@ -625,7 +628,7 @@ void CTaskAllocatorKillThreatsDriveby::AllocateTasks(CPedGroupIntelligence *pGro
             return;
         }
 
-        CPed *pClosestPeds[8];
+        CPed *pClosestPeds[CPedGroupMembership::MAX_NUM_MEMBERS];
         CTaskAllocatorKillThreatsBasic::ComputeClosestPeds(*pGroup, *pOtherGroup, pClosestPeds);
 
         int i;
@@ -638,7 +641,8 @@ void CTaskAllocatorKillThreatsDriveby::AllocateTasks(CPedGroupIntelligence *pGro
                 {
                     if (pMember->m_nPedFlags.bInVehicle)
                     {
-                        CTaskSimpleGangDriveBy task(pClosestPeds[i], NULL, 60.0f, 90, DRIVEBY_AI_ALL_DIRN, false);
+                        CTaskSimpleGangDriveBy task(pClosestPeds[i], NULL, TASK_ALLOCATOR_DRIVEBY_ABORT_RANGE,
+                                                    TASK_ALLOCATOR_DRIVEBY_FREQUENCY, DRIVEBY_AI_ALL_DIRN, false);
                         pGroupIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
                     }
                     else
@@ -664,14 +668,16 @@ void CTaskAllocatorKillThreatsDriveby::AllocateTasks(CPedGroupIntelligence *pGro
                 {
                     if (pMember->m_nPedFlags.bInVehicle)
                     {
-                        CTaskSimpleGangDriveBy task(m_pThreatPed, NULL, 60.0f, 90, DRIVEBY_AI_ALL_DIRN, false);
+                        CTaskSimpleGangDriveBy task(m_pThreatPed, NULL, TASK_ALLOCATOR_DRIVEBY_ABORT_RANGE,
+                                                    TASK_ALLOCATOR_DRIVEBY_FREQUENCY, DRIVEBY_AI_ALL_DIRN, false);
                         pGroupIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
                     }
                     else
                     {
                         CTaskComplexSequence task;
                         task.AddTask(new CTaskComplexKillPedOnFoot(m_pThreatPed, -1, 0, 0, 0, 1));
-                        task.AddTask(new CTaskSimpleLookAbout(CGeneral::GetRandomNumberInRange(1000, 2000)));
+                        task.AddTask(new CTaskSimpleLookAbout(CGeneral::GetRandomNumberInRange(
+                            TASK_ALLOCATOR_LOOK_ABOUT_MIN_TIME, TASK_ALLOCATOR_LOOK_ABOUT_MAX_TIME)));
                         pGroupIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
                     }
                 }

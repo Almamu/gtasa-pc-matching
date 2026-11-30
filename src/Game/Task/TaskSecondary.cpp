@@ -628,7 +628,7 @@ bool CTaskSimpleHoldEntity::SetPedPosition(CPed *pPed)
 
     if (!pPed->m_nPedFlags.bCalledPreRender)
         m_pHoldEntity->SetPosition(pPed->GetPosition());
-    else if (m_nOrientateFlags & 0x10)
+    else if (m_nOrientateFlags & HOLD_ENTITY_ORIENTATE_BONE)
     {
         CVector vec = m_vecAttachOffset;
         RpHAnimHierarchy *pHierarchy = GetAnimHierarchyFromSkinClump((RpClump *)pPed->m_pRwObject);
@@ -706,7 +706,7 @@ void CTaskSimpleHoldEntity::ReleaseEntity()
 
 bool CTaskSimpleHoldEntity::CanThrowEntity()
 {
-    if (m_pHoldEntity && m_nOrientateFlags == 0x10 && m_nBoneId == PED_HANDR)
+    if (m_pHoldEntity && m_nOrientateFlags == HOLD_ENTITY_ORIENTATE_BONE && m_nBoneId == PED_HANDR)
         return true;
     return false;
 }
@@ -726,7 +726,7 @@ void CTaskSimpleHoldEntity::DropEntity(CPed *pPed, bool bAtSpeed)
             if (pObj->m_nPhysicalFlags.bInfiniteMass && bAtSpeed)
             {
                 if (pObj->m_nObjectFlags.bIsStealable || pObj->ObjectCreatedBy == MISSION_OBJECT ||
-                    pObj->ObjectCreatedBy == 6)
+                    pObj->ObjectCreatedBy == MISSION_BRAIN_OBJECT)
                     bPlaceOnGroundAtPlayersFeet = true;
                 else
                 {
@@ -749,11 +749,13 @@ void CTaskSimpleHoldEntity::DropEntity(CPed *pPed, bool bAtSpeed)
                         pObj->AddToMovingList();
                     }
                     pObj->m_vecMoveSpeed = pPed->m_vecMoveSpeed;
-                    pObj->m_vecMoveSpeed +=
-                        CGeneral::GetRandomNumberInRange(0.03f, 0.06f) * pPed->GetMatrix().GetForward();
-                    pObj->m_vecMoveSpeed +=
-                        CGeneral::GetRandomNumberInRange(-0.03f, 0.03f) * pPed->GetMatrix().GetRight();
-                    pObj->m_vecMoveSpeed += 0.01f * pPed->GetMatrix().GetUp();
+                    pObj->m_vecMoveSpeed += CGeneral::GetRandomNumberInRange(HOLD_ENTITY_THROW_MIN_FORWARD_SPEED,
+                                                                             HOLD_ENTITY_THROW_MAX_FORWARD_SPEED) *
+                                            pPed->GetMatrix().GetForward();
+                    pObj->m_vecMoveSpeed += CGeneral::GetRandomNumberInRange(-HOLD_ENTITY_THROW_MAX_SIDE_SPEED,
+                                                                             HOLD_ENTITY_THROW_MAX_SIDE_SPEED) *
+                                            pPed->GetMatrix().GetRight();
+                    pObj->m_vecMoveSpeed += HOLD_ENTITY_THROW_UP_SPEED * pPed->GetMatrix().GetUp();
                     if (pObj->TestCollision(false))
                         bPlaceOnGroundAtPlayersFeet = true;
                 }
@@ -763,7 +765,7 @@ void CTaskSimpleHoldEntity::DropEntity(CPed *pPed, bool bAtSpeed)
 
             if (pObj->m_nObjectFlags.bIsStealable && pPed->GetPlayerData() && bAtSpeed)
             {
-                CEventSoundQuiet eventNoise(pPed, 60.0f, -1, CVector(0.0f, 0.0f, 0.0f));
+                CEventSoundQuiet eventNoise(pPed, HOLD_ENTITY_THROW_NOISE, -1, CVector(0.0f, 0.0f, 0.0f));
                 GetEventGlobalGroup()->Add(eventNoise, false);
             }
 
@@ -787,17 +789,17 @@ void CTaskSimpleHoldEntity::DropEntity(CPed *pPed, bool bAtSpeed)
 
 void CTaskSimpleHoldEntity::ChoosePutDownHeight(CPed *pPed)
 {
-    CVector vecTestPos = pPed->GetPosition() + 0.65f * pPed->GetMatrix().GetForward();
-    vecTestPos.z += 0.2f;
+    CVector vecTestPos = pPed->GetPosition() + PUTDOWN_TEST_FORWARD_DIST * pPed->GetMatrix().GetForward();
+    vecTestPos.z += PUTDOWN_TEST_START_HEIGHT;
     CColPoint colPoint;
     CEntity *pHitEntity = NULL;
 
-    if (CWorld::ProcessVerticalLine(vecTestPos, vecTestPos.z - 1.5f, colPoint, pHitEntity, true, false, false, true,
-                                    false, false, NULL))
+    if (CWorld::ProcessVerticalLine(vecTestPos, vecTestPos.z - PUTDOWN_TEST_DEPTH, colPoint, pHitEntity, true, false,
+                                    false, true, false, false, NULL))
     {
-        if (colPoint.GetPosition().z >= pPed->GetPosition().z - 0.2f)
+        if (colPoint.GetPosition().z >= pPed->GetPosition().z - PUTDOWN_HIGH_MAX_DROP)
             m_nAnimGroup = ANIM_CARRY_BOX_105;
-        else if (colPoint.GetPosition().z >= pPed->GetPosition().z - 0.7f)
+        else if (colPoint.GetPosition().z >= pPed->GetPosition().z - PUTDOWN_MIDDLE_MAX_DROP)
             m_nAnimGroup = ANIM_CARRY_BOX_05;
         else
             m_nAnimGroup = ANIM_CARRY_BOX;
@@ -943,11 +945,11 @@ CTask *CTaskComplexGoPickUpEntity::CreateFirstSubTask(CPed *pPed)
         m_vecAttachOffset.y = -HoldCol.GetBoundBoxMin().y - DEFAULT_PICKUP_ATTACH_YOFFSET;
         m_vecAttachOffset.z = -HoldCol.GetBoundBoxMin().z;
 
-        if (HoldCol.GetBoundBoxMax().x > 2.0f * HoldCol.GetBoundBoxMax().y)
+        if (HoldCol.GetBoundBoxMax().x > PICKUP_LONG_SIDE_RATIO * HoldCol.GetBoundBoxMax().y)
             m_pHoldEntity->SetHeading(CMaths::ATan2(-vecDelta.x, vecDelta.y));
-        else if (HoldCol.GetBoundBoxMax().y > 2.0f * HoldCol.GetBoundBoxMax().x)
+        else if (HoldCol.GetBoundBoxMax().y > PICKUP_LONG_SIDE_RATIO * HoldCol.GetBoundBoxMax().x)
             m_pHoldEntity->SetHeading(CMaths::ATan2(-vecDelta.x, vecDelta.y) - HALFPI);
-        else if (m_pHoldEntity->GetMatrix().GetUp().z < 0.9f)
+        else if (m_pHoldEntity->GetMatrix().GetUp().z < PICKUP_UPRIGHT_MIN_UP_Z)
             m_pHoldEntity->SetHeading(m_pHoldEntity->GetHeading());
 
         if (m_pHoldEntity->GetIsTypeObject())
@@ -981,7 +983,8 @@ CTask *CTaskComplexGoPickUpEntity::CreateFirstSubTask(CPed *pPed)
         m_vecGoTargetOffset.z = HoldCol.GetBoundBoxMin().z + 1.0f;
 
         vecDelta = m_pHoldEntity->GetMatrix() * m_vecGoTargetOffset;
-        return new CTaskComplexGoToPointAndStandStill(PEDMOVE_WALK, vecDelta, 0.2f, 0.0f, false, true);
+        return new CTaskComplexGoToPointAndStandStill(PEDMOVE_WALK, vecDelta, PICKUP_GOTO_TARGET_RADIUS, 0.0f, false,
+                                                      true);
     }
 }
 
@@ -996,7 +999,8 @@ CTask *CTaskComplexGoPickUpEntity::CreateNextSubTask(CPed *pPed)
     case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
     {
         CVector vecDelta = m_pHoldEntity->GetPosition() - pPed->GetPosition();
-        pNextSubTask = new CTaskSimpleAchieveHeading(CMaths::ATan2(-vecDelta.x, vecDelta.y), 1.0f, 0.001f);
+        pNextSubTask = new CTaskSimpleAchieveHeading(CMaths::ATan2(-vecDelta.x, vecDelta.y), PICKUP_HEADING_CHANGE_RATE,
+                                                     PICKUP_HEADING_TOLERANCE);
         break;
     }
     case CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING:
@@ -1010,14 +1014,15 @@ CTask *CTaskComplexGoPickUpEntity::CreateNextSubTask(CPed *pPed)
                 m_nAnimGroup = ANIM_CARRY_BOX_105;
                 fAttachTime = DEFAULT_PICKUP_ATTACH_TIME_105;
             }
-            else if (pPed->GetPosition().z < fBoxBottomZ + 0.55f)
+            else if (pPed->GetPosition().z < fBoxBottomZ + PICKUP_MIDDLE_MAX_HEIGHT)
             {
                 m_nAnimGroup = ANIM_CARRY_BOX_05;
                 fAttachTime = DEFAULT_PICKUP_ATTACH_TIME_05;
             }
         }
-        CTaskSimplePickUpEntity *pTask = new CTaskSimplePickUpEntity(m_pHoldEntity, &m_vecAttachOffset, 6, 1,
-                                                                     ANIM_CARRY_PICKUP, m_nAnimGroup, fAttachTime);
+        CTaskSimplePickUpEntity *pTask =
+            new CTaskSimplePickUpEntity(m_pHoldEntity, &m_vecAttachOffset, PED_HANDR, HOLD_ENTITY_ORIENTATE_PED,
+                                        ANIM_CARRY_PICKUP, m_nAnimGroup, fAttachTime);
         pNextSubTask = pTask;
         pTask->SetTargetOffset(m_vecGoTargetOffset);
         break;
@@ -1025,8 +1030,9 @@ CTask *CTaskComplexGoPickUpEntity::CreateNextSubTask(CPed *pPed)
     case CTaskTypes::TASK_SIMPLE_PICKUP_ENTITY:
         m_nStartTime = CTimer::GetTimeInMilliseconds();
         if (pPed->GetPedIntelligence()->GetTaskSecondaryPartialAnim() == NULL)
-            pPed->GetPedIntelligence()->AddTaskSecondaryPartialAnim(new CTaskSimpleHoldEntity(
-                m_pHoldEntity, &m_vecAttachOffset, 6, 1, ANIM_CARRY_HOLD, ANIM_CARRY_BOX, false));
+            pPed->GetPedIntelligence()->AddTaskSecondaryPartialAnim(
+                new CTaskSimpleHoldEntity(m_pHoldEntity, &m_vecAttachOffset, PED_HANDR, HOLD_ENTITY_ORIENTATE_PED,
+                                          ANIM_CARRY_HOLD, ANIM_CARRY_BOX, false));
         return NULL;
     }
 
@@ -1081,7 +1087,7 @@ CTask *CTaskComplexGoPickUpEntity::ControlSubTask(CPed *pPed)
                     // compare into 0 or 1, loads it with fild, and tests its fabs against 0 (Android's has the
                     // bracket after the difference)
                     if (pPad->JumpJustDown() || pPad->SprintJustDown() ||
-                        (fInputMag > 0.75f && CMaths::Abs(fInputDirn - fTargetHeading > PI / 4.0f)))
+                        (fInputMag > PICKUP_ABORT_STICK_MAG && CMaths::Abs(fInputDirn - fTargetHeading > PI / 4.0f)))
                     {
                         m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL);
                         return NULL;
@@ -1113,7 +1119,7 @@ CTaskSimpleDuck::CTaskSimpleDuck(uint8 nDuckControl, uint16 nLengthOfDuck, int16
     m_bIsInControl = true;
     m_vecMoveCommand = CVector2D(0.0f, 0.0f);
 
-    m_nCountDownFrames = 0xff;
+    m_nCountDownFrames = DUCK_NO_COUNTDOWN;
     m_nDuckControlType = nDuckControl;
     m_nStartTime = CTimer::GetTimeInMilliseconds();
     m_nLengthOfDuck = nLengthOfDuck;
@@ -1261,7 +1267,8 @@ CTask *CTaskSimpleDuck::RestartTask(CPed *pPed)
     }
     m_nStartTime = CTimer::GetTimeInMilliseconds();
     if (m_nShotWhizzingCounter > -1)
-        m_nShotWhizzingCounter = CGeneral::GetRandomNumberInRange(1000, 2500);
+        m_nShotWhizzingCounter =
+            CGeneral::GetRandomNumberInRange(DUCK_SHOTS_WHIZZING_MIN_TIME, DUCK_SHOTS_WHIZZING_MAX_TIME);
     return this;
 }
 
@@ -1307,7 +1314,7 @@ bool CTaskSimpleDuck::ProcessPed(CPed *pPed)
 
     if (m_bIsInControl)
     {
-        m_nCountDownFrames = 4;
+        m_nCountDownFrames = DUCK_IN_CONTROL_COUNTDOWN_FRAMES;
         if (m_nLengthOfDuck > 0 && CTimer::GetTimeInMilliseconds() > m_nStartTime + m_nLengthOfDuck)
             MakeAbortable(pPed, ABORT_PRIORITY_LEISURE, NULL);
     }
@@ -1370,7 +1377,7 @@ bool CTaskSimpleDuck::ControlDuckMove(CVector2D vecMove)
     if (m_vecMoveCommand.x == 1.0f || m_vecMoveCommand.x == -1.0f)
         return true;
 
-    float maxAccel = CTimer::GetTimeStep() * 0.07f;
+    float maxAccel = CTimer::GetTimeStep() * DUCK_MOVE_ACCEL;
     if (vecMove.y - m_vecMoveCommand.y > maxAccel)
         m_vecMoveCommand.y += maxAccel;
     else if (vecMove.y - m_vecMoveCommand.y < -maxAccel)
@@ -1378,7 +1385,7 @@ bool CTaskSimpleDuck::ControlDuckMove(CVector2D vecMove)
     else
         m_vecMoveCommand.y = vecMove.y;
 
-    if (CMaths::Abs(vecMove.y) < 0.1f && CMaths::Abs(vecMove.x) > 0.9f)
+    if (CMaths::Abs(vecMove.y) < DUCK_SIDESTEP_MAX_FORWARD && CMaths::Abs(vecMove.x) > DUCK_SIDESTEP_MIN_SIDE)
     {
         m_vecMoveCommand.y = 0.0f;
         if (vecMove.x > 0.0f)

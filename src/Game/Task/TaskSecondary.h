@@ -26,6 +26,50 @@ class CVehicle;
 #define FACIAL_CHEW_TIME 5000  // real name unknown
 #define FACIAL_CHEW_CHANCE 70  // real name unknown: a ped chews if the 0 to 100 roll is above it
 
+// CTaskSimpleHoldEntity's m_nOrientateFlags: only 0x10 is tested (the entity takes the bone's whole matrix and turns
+// with the hand); without it, it keeps the ped's matrix turned by m_fHeadingOffset. Android writes 1 and 16
+#define HOLD_ENTITY_ORIENTATE_PED 1  // real name unknown
+#define HOLD_ENTITY_ORIENTATE_BONE 0x10  // real name unknown
+
+// DropEntity: a thrown entity's extra speed, along the ped's forward (a random range), right (either way) and up
+// axes, and the quiet sound a stealable one makes when the player throws it
+#define HOLD_ENTITY_THROW_MIN_FORWARD_SPEED 0.03f  // real name unknown
+#define HOLD_ENTITY_THROW_MAX_FORWARD_SPEED 0.06f  // real name unknown
+#define HOLD_ENTITY_THROW_MAX_SIDE_SPEED 0.03f  // real name unknown
+#define HOLD_ENTITY_THROW_UP_SPEED 0.01f  // real name unknown
+#define HOLD_ENTITY_THROW_NOISE 60.0f  // real name unknown
+
+// ChoosePutDownHeight's line test, ahead of the ped's feet, and the heights (below the ped's position) that pick the
+// high (ANIM_CARRY_BOX_105) and middle (ANIM_CARRY_BOX_05) put-down anims
+#define PUTDOWN_TEST_FORWARD_DIST 0.65f  // real name unknown
+#define PUTDOWN_TEST_START_HEIGHT 0.2f  // real name unknown
+#define PUTDOWN_TEST_DEPTH 1.5f  // real name unknown
+#define PUTDOWN_HIGH_MAX_DROP 0.2f  // real name unknown
+#define PUTDOWN_MIDDLE_MAX_DROP 0.7f  // real name unknown
+
+// CTaskComplexGoPickUpEntity: an entity this many times longer than it is wide is picked up across its long side;
+// one tipped further than this up.z is set upright first; the go-to's target radius, the heading it then achieves,
+// the height under which the middle pick-up anim plays, and the stick push that, away from the target, aborts the
+// player's walk to it
+#define PICKUP_LONG_SIDE_RATIO 2.0f  // real name unknown
+#define PICKUP_UPRIGHT_MIN_UP_Z 0.9f  // real name unknown
+#define PICKUP_GOTO_TARGET_RADIUS 0.2f  // real name unknown
+#define PICKUP_HEADING_CHANGE_RATE 1.0f  // real name unknown
+#define PICKUP_HEADING_TOLERANCE 0.001f  // real name unknown
+#define PICKUP_MIDDLE_MAX_HEIGHT 0.55f  // real name unknown
+#define PICKUP_ABORT_STICK_MAG 0.75f  // real name unknown
+
+// CTaskSimpleDuck: m_nCountDownFrames' no countdown and its reset while the duck is in control; the random time (ms)
+// a restarted shots-whizzing duck's counter starts from; ControlDuckMove's per-step change of the forward command and
+// the stick thresholds that turn it into a full sidestep
+#define DUCK_NO_COUNTDOWN 0xff  // real name unknown
+#define DUCK_IN_CONTROL_COUNTDOWN_FRAMES 4  // real name unknown
+#define DUCK_SHOTS_WHIZZING_MIN_TIME 1000  // real name unknown
+#define DUCK_SHOTS_WHIZZING_MAX_TIME 2500  // real name unknown
+#define DUCK_MOVE_ACCEL 0.07f  // real name unknown
+#define DUCK_SIDESTEP_MAX_FORWARD 0.1f  // real name unknown
+#define DUCK_SIDESTEP_MIN_SIDE 0.9f  // real name unknown
+
 class CTaskSimpleSay : public CTaskSimple
 {
     int m_iSayID;
