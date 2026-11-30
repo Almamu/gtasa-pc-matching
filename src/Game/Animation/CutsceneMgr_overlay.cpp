@@ -10,6 +10,7 @@
 #include "RpAnimBlend.h"
 #include "../Audio/AEPedSpeechAudioEntity.h"
 #include "../Audio/AudioEngine.h"
+#include "../Audio/AudioTracks.h"
 #include "../Buildings/IplStore.h"
 #include "../Collision/ColModel.h"
 #include "../Collision/TempColModels.h"
@@ -21,6 +22,7 @@
 #include "../Core/Pad.h"
 #include "../Core/TimeCycle.h"
 #include "../Core/Timer.h"
+#include "../Core/ModelIds.h"
 #include "../Core/Wanted.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
@@ -28,6 +30,7 @@
 #include "../Effects/fxManager.h"
 #include "../Effects/fxSystem.h"
 #include "../FrontEnd/hud.h"
+#include "../IOP/cdstream/CdStream.h"
 #include "../ModelInfo/ClumpModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/CutsceneObject.h"
@@ -62,31 +65,31 @@ typedef struct
 // an initialiser, in the order they're defined (docs/decompiling.md, "The order of a file's .bss"), then the header
 // constants and the two dynamically initialised members. Android has no initialisers on them; the `= 0`s stand for
 // what the PC binary shows and neither binary can spell out.
-CObject *CCutsceneMgr::ms_pCutsceneObjects[50];
-char CCutsceneMgr::ms_cutsceneName[8];
+CObject *CCutsceneMgr::ms_pCutsceneObjects[MAX_CUTSCENE_OBJECTS];
+char CCutsceneMgr::ms_cutsceneName[CUTSCENE_NAME_LENGTH];
 CAnimBlendAssocGroup CCutsceneMgr::ms_cutsceneAssociations;
 int32 CCutsceneMgr::ms_cutscenePlayStatus = 0;
 float CCutsceneMgr::ms_cutsceneTimer;
 CVector CCutsceneMgr::ms_cutsceneOffset;
 int32 CCutsceneMgr::ms_numCutsceneObjs = 0;
 int32 CCutsceneMgr::ms_numLoadObjectNames = 0;
-char CCutsceneMgr::ms_cLoadObjectName[50][32];
-char CCutsceneMgr::ms_cLoadAnimName[50][32];
-int32 CCutsceneMgr::ms_iModelIndex[50];
+char CCutsceneMgr::ms_cLoadObjectName[MAX_CUTSCENE_OBJECTS][CUTSCENE_ITEM_NAME_LENGTH];
+char CCutsceneMgr::ms_cLoadAnimName[MAX_CUTSCENE_OBJECTS][CUTSCENE_ITEM_NAME_LENGTH];
+int32 CCutsceneMgr::ms_iModelIndex[MAX_CUTSCENE_OBJECTS];
 int32 CCutsceneMgr::ms_numTextOutput = 0;
 int32 CCutsceneMgr::ms_currTextOutput = 0;
-char CCutsceneMgr::ms_cTextOutput[64][8];
-int32 CCutsceneMgr::ms_iTextStartTime[64];
-int32 CCutsceneMgr::ms_iTextDuration[64];
-char CCutsceneMgr::ms_aUncompressedCutsceneAnims[8][32];
+char CCutsceneMgr::ms_cTextOutput[MAX_CUTSCENE_TEXT_OUTPUT][CUTSCENE_TEXT_KEY_LENGTH];
+int32 CCutsceneMgr::ms_iTextStartTime[MAX_CUTSCENE_TEXT_OUTPUT];
+int32 CCutsceneMgr::ms_iTextDuration[MAX_CUTSCENE_TEXT_OUTPUT];
+char CCutsceneMgr::ms_aUncompressedCutsceneAnims[MAX_UNCOMPRESSED_CUTSCENE_ANIMS][CUTSCENE_ITEM_NAME_LENGTH];
 int32 CCutsceneMgr::ms_numUncompressedCutsceneAnims = 0;
-int32 CCutsceneMgr::ms_iAttachObjectToBone[50][3];
-bool CCutsceneMgr::ms_bRepeatObject[50];
+int32 CCutsceneMgr::ms_iAttachObjectToBone[MAX_CUTSCENE_ATTACHMENTS][3];
+bool CCutsceneMgr::ms_bRepeatObject[MAX_CUTSCENE_OBJECTS];
 int32 CCutsceneMgr::ms_numAttachObjectToBones;
-CEntity *CCutsceneMgr::ms_pHiddenEntities[50];
+CEntity *CCutsceneMgr::ms_pHiddenEntities[MAX_CUTSCENE_HIDDEN_ITEMS];
 int32 CCutsceneMgr::ms_iNumHiddenEntities = 0;
-CutsceneRemove CCutsceneMgr::ms_crToHideItems[50];
-CutscenePEffect CCutsceneMgr::ms_pParticleEffects[8];
+CutsceneRemove CCutsceneMgr::ms_crToHideItems[MAX_CUTSCENE_HIDDEN_ITEMS];
+CutscenePEffect CCutsceneMgr::ms_pParticleEffects[MAX_CUTSCENE_PARTICLE_EFFECTS];
 int32 CCutsceneMgr::ms_iNumParticleEffects = 0;
 Int32 CCutsceneMgr::m_PrevExtraColour = 0;
 bool CCutsceneMgr::m_PrevExtraColourOn = false;
@@ -97,8 +100,8 @@ float CCutsceneMgr::m_fPrevCarDensity;
 // PC's unit has its own copies of bEverythingRemoved and the player's weapons (CutsceneMgr.cpp has the ones its
 // functions use): DeleteCutsceneData_overlay restores the player's weapons from these, and nothing here sets them
 static bool bEverythingRemoved = false;
-static eWeaponType gPlayerWeapons[13];
-static int32 gPlayerAmmo[13];
+static eWeaponType gPlayerWeapons[NUM_WEAPON_SLOTS];
+static int32 gPlayerAmmo[NUM_WEAPON_SLOTS];
 static int32 gNumPlayerWeapons;
 static bool g_bCutSceneFinishing;
 static bool bCameraAvailable = false;
@@ -107,32 +110,158 @@ static bool bCameraAvailable = false;
 const int32 g_iPreFadeOutTime = 1000;
 
 static AudioTrackNameIdAssoc musicNameIdAssoc[] = {
-    {"BCESAR2", 626}, {"BCESAR4", 627}, {"BCESA4W", 628}, {"BCESAR5", 629}, {"BCESA5W", 630}, {"BCRAS1", 631},
-    {"BCRAS2", 632},  {"BHILL1", 633},  {"BHILL2", 634},  {"BHILL3a", 635}, {"BHILL3b", 636}, {"BHILL3c", 637},
-    {"BHILL5a", 638}, {"BHILL5b", 639}, {"CAS_1a", 640},  {"CAS_1b", 642},  {"CAS_2", 643},   {"CAS_3", 644},
-    {"CAS_4a", 645},  {"CAS_4b", 646},  {"CAS_4c", 647},  {"CAS_5a", 648},  {"CAS_6a", 649},  {"CAS6b_1", 650},
-    {"CAS6b_2", 651}, {"CAS_7b", 652},  {"CAS_9a1", 653}, {"CAS_9a2", 654}, {"CAS_11a", 641}, {"CAT_1", 655},
-    {"CAT_2", 656},   {"CAT_3", 657},   {"CAT_4", 658},   {"CESAR1A", 659}, {"CESAR2A", 660}, {"CRASH1A", 661},
-    {"CRASH2A", 662}, {"CRASH3A", 663}, {"CRASHV1", 664}, {"CRASv2a", 665}, {"CRASv2b", 666}, {"D10_ALT", 667},
-    {"D8_ALT", 668},  {"DESERT1", 671}, {"DESERT2", 672}, {"DESERT3", 673}, {"DESERT4", 674}, {"DESERT6", 675},
-    {"DESERT8", 676}, {"DESERT9", 677}, {"DES_10A", 678}, {"DES_10B", 679}, {"DOC_2", 680},   {"EPILOG", 681},
-    {"FARL_2A", 682}, {"FARL_3A", 683}, {"FARL_3B", 684}, {"FARL_4A", 685}, {"FARL_5A", 686}, {"FINAL1A", 687},
-    {"FINAL2A", 688}, {"FINAL2B", 689}, {"GARAG1B", 690}, {"GARAG1C", 691}, {"GARAG3A", 692}, {"GROVE1a", 693},
-    {"GROVE1b", 694}, {"GROVE1c", 695}, {"GROVE2", 696},  {"HEIST1a", 697}, {"HEIST2a", 698}, {"HEIST4a", 699},
-    {"HEIST5a", 700}, {"HEIST6a", 701}, {"HEIST8a", 702}, {"INTRO1A", 703}, {"INTRO1B", 704}, {"INTRO2A", 705},
-    {"PROLOG1", 706}, {"PROLOG2", 707}, {"PROLOG3", 708}, {"RIOT_1a", 709}, {"RIOT_1b", 710}, {"RIOT_2", 711},
-    {"RIOT_4a", 712}, {"RIOT_4b", 713}, {"RIOT_4c", 714}, {"RIOT_4d", 715}, {"RIOT4e1", 716}, {"RIOT4e2", 717},
-    {"RYDER1A", 718}, {"RYDER2A", 719}, {"RYDER3A", 720}, {"SCRASH1", 721}, {"SCRASH2", 722}, {"SMOKE1A", 723},
-    {"SMOKE1B", 724}, {"SMOKE2A", 725}, {"SMOKE2B", 726}, {"SMOKE3A", 727}, {"SMOKE4A", 728}, {"STEAL_1", 729},
-    {"STEAL_2", 730}, {"STEAL_4", 731}, {"STEAL_5", 732}, {"STRAP1A", 733}, {"STRAP2A", 734}, {"STRAP3A", 735},
-    {"STRAP4A", 736}, {"STRP4B1", 737}, {"STRP4B2", 738}, {"SWEET1A", 739}, {"SWEET1B", 740}, {"SWEET1C", 741},
-    {"SWEET2A", 742}, {"SWEET2B", 743}, {"SWEET3A", 744}, {"SWEET3B", 745}, {"SWEET4A", 746}, {"SWEET5A", 747},
-    {"SWEET6A", 748}, {"SWEET6B", 749}, {"SWEET7A", 750}, {"SYND_2A", 751}, {"SYND_2B", 752}, {"SYND_3A", 753},
-    {"SYND_4A", 754}, {"SYND_4B", 755}, {"SYND_7", 756},  {"TRUTH_1", 758}, {"TRUTH_2", 757}, {"W2_ALT", 759},
-    {"WOOZI1A", 761}, {"WOOZI1B", 762}, {"WOOZIE2", 760}, {"WOOZIE4", 763}, {"ZERO_1", 764},  {"ZERO_2", 765},
-    {"ZERO_4", 766},  {"DATE1a", 670},  {"DATE1b", 669},  {"DATE2a", 670},  {"DATE2b", 669},  {"DATE3a", 670},
-    {"DATE3b", 669},  {"DATE4a", 670},  {"DATE4b", 669},  {"DATE5a", 670},  {"DATE5b", 669},  {"DATE6a", 670},
-    {"DATE6b", 669},  {NULL, 0},
+    {"BCESAR2", AUDIO_TRACK_CUTSCENE_BCESAR_2},
+    {"BCESAR4", AUDIO_TRACK_CUTSCENE_BCESAR_4},
+    {"BCESA4W", AUDIO_TRACK_CUTSCENE_BCESAR_4W},
+    {"BCESAR5", AUDIO_TRACK_CUTSCENE_BCESAR_5},
+    {"BCESA5W", AUDIO_TRACK_CUTSCENE_BCESAR_5W},
+    {"BCRAS1", AUDIO_TRACK_CUTSCENE_BCRAS1},
+    {"BCRAS2", AUDIO_TRACK_CUTSCENE_BCRAS2},
+    {"BHILL1", AUDIO_TRACK_CUTSCENE_BHILL_1},
+    {"BHILL2", AUDIO_TRACK_CUTSCENE_BHILL_2},
+    {"BHILL3a", AUDIO_TRACK_CUTSCENE_BHILL_3A},
+    {"BHILL3b", AUDIO_TRACK_CUTSCENE_BHILL_3B},
+    {"BHILL3c", AUDIO_TRACK_CUTSCENE_BHILL_3C},
+    {"BHILL5a", AUDIO_TRACK_CUTSCENE_BHILL_5A},
+    {"BHILL5b", AUDIO_TRACK_CUTSCENE_BHILL_5B},
+    {"CAS_1a", AUDIO_TRACK_CUTSCENE_CAS_1},
+    {"CAS_1b", AUDIO_TRACK_CUTSCENE_CAS_1B},
+    {"CAS_2", AUDIO_TRACK_CUTSCENE_CAS_2},
+    {"CAS_3", AUDIO_TRACK_CUTSCENE_CAS_3},
+    {"CAS_4a", AUDIO_TRACK_CUTSCENE_CAS_4A},
+    {"CAS_4b", AUDIO_TRACK_CUTSCENE_CAS_4B},
+    {"CAS_4c", AUDIO_TRACK_CUTSCENE_CAS_4C},
+    {"CAS_5a", AUDIO_TRACK_CUTSCENE_CAS_5A},
+    {"CAS_6a", AUDIO_TRACK_CUTSCENE_CAS_6A},
+    {"CAS6b_1", AUDIO_TRACK_CUTSCENE_CAS_6B1},
+    {"CAS6b_2", AUDIO_TRACK_CUTSCENE_CAS_6B2},
+    {"CAS_7b", AUDIO_TRACK_CUTSCENE_CAS_7B},
+    {"CAS_9a1", AUDIO_TRACK_CUTSCENE_CAS_9A1},
+    {"CAS_9a2", AUDIO_TRACK_CUTSCENE_CAS_9A2},
+    {"CAS_11a", AUDIO_TRACK_CUTSCENE_CAS_11A},
+    {"CAT_1", AUDIO_TRACK_CUTSCENE_CAT_1B},
+    {"CAT_2", AUDIO_TRACK_CUTSCENE_CAT_2},
+    {"CAT_3", AUDIO_TRACK_CUTSCENE_CAT_3},
+    {"CAT_4", AUDIO_TRACK_CUTSCENE_CAT_4},
+    {"CESAR1A", AUDIO_TRACK_CUTSCENE_CESAR_1A},
+    {"CESAR2A", AUDIO_TRACK_CUTSCENE_CESAR_2A},
+    {"CRASH1A", AUDIO_TRACK_CUTSCENE_CRASH_1A},
+    {"CRASH2A", AUDIO_TRACK_CUTSCENE_CRASH_2A},
+    {"CRASH3A", AUDIO_TRACK_CUTSCENE_CRASH_3A},
+    {"CRASHV1", AUDIO_TRACK_CUTSCENE_CRASH_V1},
+    {"CRASv2a", AUDIO_TRACK_CUTSCENE_CRASH_V2A},
+    {"CRASv2b", AUDIO_TRACK_CUTSCENE_CRASH_V2B},
+    {"D10_ALT", AUDIO_TRACK_CUTSCENE_D10_ALT},
+    {"D8_ALT", AUDIO_TRACK_CUTSCENE_D8_ALT},
+    {"DESERT1", AUDIO_TRACK_CUTSCENE_DESERT_01},
+    {"DESERT2", AUDIO_TRACK_CUTSCENE_DESERT_02},
+    {"DESERT3", AUDIO_TRACK_CUTSCENE_DESERT_03},
+    {"DESERT4", AUDIO_TRACK_CUTSCENE_DESERT_04},
+    {"DESERT6", AUDIO_TRACK_CUTSCENE_DESERT_06},
+    {"DESERT8", AUDIO_TRACK_CUTSCENE_DESERT_08},
+    {"DESERT9", AUDIO_TRACK_CUTSCENE_DESERT_09},
+    {"DES_10A", AUDIO_TRACK_CUTSCENE_DESERT_10A},
+    {"DES_10B", AUDIO_TRACK_CUTSCENE_DESERT_10B},
+    {"DOC_2", AUDIO_TRACK_CUTSCENE_DOC_2},
+    {"EPILOG", AUDIO_TRACK_CUTSCENE_EPILOGUE},
+    {"FARL_2A", AUDIO_TRACK_CUTSCENE_FARL_2A},
+    {"FARL_3A", AUDIO_TRACK_CUTSCENE_FARL_3A},
+    {"FARL_3B", AUDIO_TRACK_CUTSCENE_FARL_3B},
+    {"FARL_4A", AUDIO_TRACK_CUTSCENE_FARL_4A},
+    {"FARL_5A", AUDIO_TRACK_CUTSCENE_FARL_5A},
+    {"FINAL1A", AUDIO_TRACK_CUTSCENE_FINAL_1A},
+    {"FINAL2A", AUDIO_TRACK_CUTSCENE_FINAL_2A},
+    {"FINAL2B", AUDIO_TRACK_CUTSCENE_FINAL_2B},
+    {"GARAG1B", AUDIO_TRACK_CUTSCENE_GARAGE1B},
+    {"GARAG1C", AUDIO_TRACK_CUTSCENE_GARAGE1C},
+    {"GARAG3A", AUDIO_TRACK_CUTSCENE_GARAGE_3A},
+    {"GROVE1a", AUDIO_TRACK_CUTSCENE_GROVE_1A},
+    {"GROVE1b", AUDIO_TRACK_CUTSCENE_GROVE_1B},
+    {"GROVE1c", AUDIO_TRACK_CUTSCENE_GROVE_1C},
+    {"GROVE2", AUDIO_TRACK_CUTSCENE_GROVE_2},
+    {"HEIST1a", AUDIO_TRACK_CUTSCENE_HEIST_1A},
+    {"HEIST2a", AUDIO_TRACK_CUTSCENE_HEIST_2A},
+    {"HEIST4a", AUDIO_TRACK_CUTSCENE_HEIST_4A},
+    {"HEIST5a", AUDIO_TRACK_CUTSCENE_HEIST_5A},
+    {"HEIST6a", AUDIO_TRACK_CUTSCENE_HEIST_6A},
+    {"HEIST8a", AUDIO_TRACK_CUTSCENE_HEIST_8A},
+    {"INTRO1A", AUDIO_TRACK_CUTSCENE_INTRO_1A},
+    {"INTRO1B", AUDIO_TRACK_CUTSCENE_INTRO_1B},
+    {"INTRO2A", AUDIO_TRACK_CUTSCENE_INTRO_2A},
+    {"PROLOG1", AUDIO_TRACK_CUTSCENE_PROLOG_1},
+    {"PROLOG2", AUDIO_TRACK_CUTSCENE_PROLOG_2},
+    {"PROLOG3", AUDIO_TRACK_CUTSCENE_PROLOG_3},
+    {"RIOT_1a", AUDIO_TRACK_CUTSCENE_RIOT_1A},
+    {"RIOT_1b", AUDIO_TRACK_CUTSCENE_RIOT_1B},
+    {"RIOT_2", AUDIO_TRACK_CUTSCENE_RIOT_2},
+    {"RIOT_4a", AUDIO_TRACK_CUTSCENE_RIOT_4A},
+    {"RIOT_4b", AUDIO_TRACK_CUTSCENE_RIOT_4B},
+    {"RIOT_4c", AUDIO_TRACK_CUTSCENE_RIOT_4C},
+    {"RIOT_4d", AUDIO_TRACK_CUTSCENE_RIOT_4D},
+    {"RIOT4e1", AUDIO_TRACK_CUTSCENE_RIOT_4E1},
+    {"RIOT4e2", AUDIO_TRACK_CUTSCENE_RIOT_4E2},
+    {"RYDER1A", AUDIO_TRACK_CUTSCENE_RYDER_1A},
+    {"RYDER2A", AUDIO_TRACK_CUTSCENE_RYDER_2A},
+    {"RYDER3A", AUDIO_TRACK_CUTSCENE_RYDER_3A},
+    {"SCRASH1", AUDIO_TRACK_CUTSCENE_SCRASH_01},
+    {"SCRASH2", AUDIO_TRACK_CUTSCENE_SCRASH_02},
+    {"SMOKE1A", AUDIO_TRACK_CUTSCENE_SMOKE_1A},
+    {"SMOKE1B", AUDIO_TRACK_CUTSCENE_SMOKE_1B},
+    {"SMOKE2A", AUDIO_TRACK_CUTSCENE_SMOKE_2A},
+    {"SMOKE2B", AUDIO_TRACK_CUTSCENE_SMOKE_2B},
+    {"SMOKE3A", AUDIO_TRACK_CUTSCENE_SMOKE_3A},
+    {"SMOKE4A", AUDIO_TRACK_CUTSCENE_SMOKE_4A},
+    {"STEAL_1", AUDIO_TRACK_CUTSCENE_STEAL_1},
+    {"STEAL_2", AUDIO_TRACK_CUTSCENE_STEAL_2},
+    {"STEAL_4", AUDIO_TRACK_CUTSCENE_STEAL_4},
+    {"STEAL_5", AUDIO_TRACK_CUTSCENE_STEAL_5},
+    {"STRAP1A", AUDIO_TRACK_CUTSCENE_STRAP_1A},
+    {"STRAP2A", AUDIO_TRACK_CUTSCENE_STRAP_2A},
+    {"STRAP3A", AUDIO_TRACK_CUTSCENE_STRAP_3A},
+    {"STRAP4A", AUDIO_TRACK_CUTSCENE_STRAP_4A},
+    {"STRP4B1", AUDIO_TRACK_CUTSCENE_STRP4B1},
+    {"STRP4B2", AUDIO_TRACK_CUTSCENE_STRP4B2},
+    {"SWEET1A", AUDIO_TRACK_CUTSCENE_SWEET_1A},
+    {"SWEET1B", AUDIO_TRACK_CUTSCENE_SWEET_1B},
+    {"SWEET1C", AUDIO_TRACK_CUTSCENE_SWEET_1C},
+    {"SWEET2A", AUDIO_TRACK_CUTSCENE_SWEET_2A},
+    {"SWEET2B", AUDIO_TRACK_CUTSCENE_SWEET_2B},
+    {"SWEET3A", AUDIO_TRACK_CUTSCENE_SWEET_3A},
+    {"SWEET3B", AUDIO_TRACK_CUTSCENE_SWEET_3B},
+    {"SWEET4A", AUDIO_TRACK_CUTSCENE_SWEET_4A},
+    {"SWEET5A", AUDIO_TRACK_CUTSCENE_SWEET_5A},
+    {"SWEET6A", AUDIO_TRACK_CUTSCENE_SWEET_6A},
+    {"SWEET6B", AUDIO_TRACK_CUTSCENE_SWEET_6B},
+    {"SWEET7A", AUDIO_TRACK_CUTSCENE_SWEET_7A},
+    {"SYND_2A", AUDIO_TRACK_CUTSCENE_SYND_2A},
+    {"SYND_2B", AUDIO_TRACK_CUTSCENE_SYND_2B},
+    {"SYND_3A", AUDIO_TRACK_CUTSCENE_SYND_3A},
+    {"SYND_4A", AUDIO_TRACK_CUTSCENE_SYND_4A},
+    {"SYND_4B", AUDIO_TRACK_CUTSCENE_SYND_4B},
+    {"SYND_7", AUDIO_TRACK_CUTSCENE_SYND_7},
+    {"TRUTH_1", AUDIO_TRACK_CUTSCENE_TRUTH_01},
+    {"TRUTH_2", AUDIO_TRACK_CUTSCENE_TRUTH02},
+    {"W2_ALT", AUDIO_TRACK_CUTSCENE_W2_ALT},
+    {"WOOZI1A", AUDIO_TRACK_CUTSCENE_WOOZIE_1A},
+    {"WOOZI1B", AUDIO_TRACK_CUTSCENE_WOOZIE_1B},
+    {"WOOZIE2", AUDIO_TRACK_CUTSCENE_WOOZIE2},
+    {"WOOZIE4", AUDIO_TRACK_CUTSCENE_WOOZIE_4},
+    {"ZERO_1", AUDIO_TRACK_CUTSCENE_ZERO_01},
+    {"ZERO_2", AUDIO_TRACK_CUTSCENE_ZERO_02},
+    {"ZERO_4", AUDIO_TRACK_CUTSCENE_ZERO_04},
+    {"DATE1a", AUDIO_TRACK_CUTSCENE_DATE_GOOD},
+    {"DATE1b", AUDIO_TRACK_CUTSCENE_DATE_BAD},
+    {"DATE2a", AUDIO_TRACK_CUTSCENE_DATE_GOOD},
+    {"DATE2b", AUDIO_TRACK_CUTSCENE_DATE_BAD},
+    {"DATE3a", AUDIO_TRACK_CUTSCENE_DATE_GOOD},
+    {"DATE3b", AUDIO_TRACK_CUTSCENE_DATE_BAD},
+    {"DATE4a", AUDIO_TRACK_CUTSCENE_DATE_GOOD},
+    {"DATE4b", AUDIO_TRACK_CUTSCENE_DATE_BAD},
+    {"DATE5a", AUDIO_TRACK_CUTSCENE_DATE_GOOD},
+    {"DATE5b", AUDIO_TRACK_CUTSCENE_DATE_BAD},
+    {"DATE6a", AUDIO_TRACK_CUTSCENE_DATE_GOOD},
+    {"DATE6b", AUDIO_TRACK_CUTSCENE_DATE_BAD},
+    {NULL, 0},
 };
 
 Int16 FindCutsceneAudioTrackId(const char *pName)
@@ -183,7 +312,7 @@ void CCutsceneMgr::LoadCutsceneData_preload()
     RwStream *pStream;
     char *p_cTempData;
     const char *p_cTempCurr;
-    char cTempLine[1024];
+    char cTempLine[CUTSCENE_LINE_LENGTH];
     int32 iSpecialCharIndex = 0;
     int32 iSpecialModelIndex = 0;
     int32 i;
@@ -196,7 +325,7 @@ void CCutsceneMgr::LoadCutsceneData_preload()
             AudioEngine.PreloadCutsceneTrack(TrackID, true);
     }
 
-    for (i = 300; i <= 319; i++)
+    for (i = MODEL_CUTOBJ01; i <= MODEL_CUTOBJ20; i++)
     {
         if (CModelInfo::GetModelInfo(i)->GetNumRefs() > 0)
             continue;
@@ -223,13 +352,13 @@ void CCutsceneMgr::LoadCutsceneData_preload()
     ms_iNumParticleEffects = 0;
     g_bCutSceneFinishing = false;
 
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < MAX_UNCOMPRESSED_CUTSCENE_ANIMS; i++)
         ms_aUncompressedCutsceneAnims[i][0] = '\0';
 
-    for (i = 0; i < 50; i++)
+    for (i = 0; i < MAX_CUTSCENE_OBJECTS; i++)
         ms_iModelIndex[i] = 0;
 
-    TheCamera.SetNearClipScript(0.1f);
+    TheCamera.SetNearClipScript(CUTSCENE_NEAR_CLIP);
     CRubbish::SetVisibility(false);
 
     CPlayerPed *pPlayerPed = FindPlayerPed();
@@ -241,7 +370,7 @@ void CCutsceneMgr::LoadCutsceneData_preload()
     pPlayerPed->ResetSprintEnergy();
     CPad::GetPad(0)->DisableControlsCutscenes();
 
-    pPlayer->MakePlayerSafe(true, 10000.0f);
+    pPlayer->MakePlayerSafe(true, CUTSCENE_PLAYER_SAFE_EXTINGUISH_RANGE);
 
     sprintf(gString, "%s.CUT", ms_cutsceneName);
 
@@ -252,8 +381,8 @@ void CCutsceneMgr::LoadCutsceneData_preload()
     }
 
     // the directory gives the file's position and size in 2048-byte sectors
-    posn *= 2048;
-    size *= 2048;
+    posn *= CDSTREAM_SECTOR_SIZE;
+    size *= CDSTREAM_SECTOR_SIZE;
 
     p_cTempData = new char[size];
 
@@ -282,7 +411,7 @@ void CCutsceneMgr::LoadCutsceneData_preload()
     uint32 loadState = LS_NOTHING;
     bool bFoundExtraCol = false;
 
-    while ((p_cTempCurr = GetNextLine(p_cTempCurr, cTempLine, 1024)) != NULL)
+    while ((p_cTempCurr = GetNextLine(p_cTempCurr, cTempLine, CUTSCENE_LINE_LENGTH)) != NULL)
     {
         if (CGeneral::faststrcmp(cTempLine, "end") == 0)
         {
@@ -357,8 +486,8 @@ void CCutsceneMgr::LoadCutsceneData_preload()
             case LS_MODEL:
             {
                 uint32 type;
-                char cName[32];
-                char cAnimName[32];
+                char cName[CUTSCENE_ITEM_NAME_LENGTH];
+                char cAnimName[CUTSCENE_ITEM_NAME_LENGTH];
 
                 char *p_cToken = strtok(cTempLine, " ,");
                 sscanf(p_cToken, "%d", &type);
@@ -403,7 +532,7 @@ void CCutsceneMgr::LoadCutsceneData_preload()
             case LS_TEXT:
             {
                 uint32 begin, length;
-                char cName[8];
+                char cName[CUTSCENE_TEXT_KEY_LENGTH];
                 UInt8 loop;
 
                 sscanf(cTempLine, "%d,%d,%s", &begin, &length, cName);
@@ -412,7 +541,7 @@ void CCutsceneMgr::LoadCutsceneData_preload()
                 while (loop < strlen(cName))
                 {
                     if ((cName[loop] >= 'a') && (cName[loop] <= 'z'))
-                        cName[loop] -= 32;
+                        cName[loop] -= 'a' - 'A';
 
                     loop++;
                 }
@@ -444,7 +573,7 @@ void CCutsceneMgr::LoadCutsceneData_preload()
             }
             case LS_REMOVE:
             {
-                char cObjectName[32];
+                char cObjectName[CUTSCENE_ITEM_NAME_LENGTH];
                 float fXPos, fYPos, fZPos;
 
                 sscanf(cTempLine, "%f,%f,%f,%s", &fXPos, &fYPos, &fZPos, cObjectName);
@@ -458,8 +587,8 @@ void CCutsceneMgr::LoadCutsceneData_preload()
             }
             case LS_PEFFECT:
             {
-                char cEffectName[32];
-                char cItemAttach[32];
+                char cEffectName[CUTSCENE_ITEM_NAME_LENGTH];
+                char cItemAttach[CUTSCENE_ITEM_NAME_LENGTH];
 
                 memset(cEffectName, 0, sizeof(cEffectName));
                 memset(cItemAttach, 0, sizeof(cItemAttach));
@@ -470,7 +599,7 @@ void CCutsceneMgr::LoadCutsceneData_preload()
                 float fDirX, fDirY, fDirZ;
 
                 char *p_cToken = strtok(cTempLine, ",");
-                strncpy(cEffectName, p_cToken, 31);
+                strncpy(cEffectName, p_cToken, CUTSCENE_ITEM_NAME_LENGTH - 1);
                 p_cToken = strtok(NULL, ",");
                 iStartTime = atoi(p_cToken);
                 p_cToken = strtok(NULL, ",");
@@ -478,7 +607,7 @@ void CCutsceneMgr::LoadCutsceneData_preload()
                 p_cToken = strtok(NULL, ",");
                 iObjectAttach = atoi(p_cToken);
                 p_cToken = strtok(NULL, ",");
-                strncpy(cItemAttach, p_cToken, 31);
+                strncpy(cItemAttach, p_cToken, CUTSCENE_ITEM_NAME_LENGTH - 1);
 
                 p_cToken = strtok(NULL, ",");
                 fPosX = atof(p_cToken);
@@ -553,12 +682,12 @@ void CCutsceneMgr::LoadCutsceneData_preload()
             }
             else
             {
-                ms_iModelIndex[i] = iSpecialModelIndex + 300;
+                ms_iModelIndex[i] = iSpecialModelIndex + MODEL_CUTOBJ01;
                 CStreaming::RequestSpecialModel(ms_iModelIndex[i], ms_cLoadObjectName[i],
                                                 STRFLAG_MISSION_REQUIRED | STRFLAG_FORCE_LOAD | STRFLAG_PRIORITY_LOAD);
                 iSpecialModelIndex++;
 
-                while (CStreaming::HasModelLoaded(iSpecialModelIndex + 300))
+                while (CStreaming::HasModelLoaded(iSpecialModelIndex + MODEL_CUTOBJ01))
                     iSpecialModelIndex++;
             }
         }
@@ -577,7 +706,7 @@ void CCutsceneMgr::HideRequestedObjects()
 {
     int32 iIndex;
     int16 iNumFound;
-    CEntity *pFoundEnties[32];
+    CEntity *pFoundEnties[CUTSCENE_HIDE_MAX_FOUND];
     int32 iNumToRemove = ms_iNumHiddenEntities;
 
     ms_iNumHiddenEntities = 0;
@@ -587,8 +716,9 @@ void CCutsceneMgr::HideRequestedObjects()
         if (CModelInfo::GetModelInfo(ms_crToHideItems[i].m_cObjectName, &iIndex))
         {
             CWorld::FindObjectsOfTypeInRange(
-                iIndex, CVector(ms_crToHideItems[i].m_fX, ms_crToHideItems[i].m_fY, ms_crToHideItems[i].m_fZ), 1.5f,
-                true, &iNumFound, 32, pFoundEnties, true, false, false, true, true);
+                iIndex, CVector(ms_crToHideItems[i].m_fX, ms_crToHideItems[i].m_fY, ms_crToHideItems[i].m_fZ),
+                CUTSCENE_HIDE_SEARCH_RADIUS,
+                true, &iNumFound, CUTSCENE_HIDE_MAX_FOUND, pFoundEnties, true, false, false, true, true);
 
             for (int32 i = 0; i < iNumFound; i++)
             {
@@ -628,11 +758,12 @@ void CCutsceneMgr::LoadCutsceneData_postload()
 
         CStreaming::ImGonnaUseStreamingMemory();
 
-        RwStreamSkip(pStream, posn * 2048);
+        RwStreamSkip(pStream, posn * CDSTREAM_SECTOR_SIZE);
 
         CAnimManager::LoadAnimFile(pStream, true, ms_aUncompressedCutsceneAnims);
 
-        ms_cutsceneAssociations.CreateAssociations(ms_cutsceneName, ms_cLoadAnimName[0], ms_cLoadObjectName[0], 32);
+        ms_cutsceneAssociations.CreateAssociations(ms_cutsceneName, ms_cLoadAnimName[0], ms_cLoadObjectName[0],
+                                                   CUTSCENE_ITEM_NAME_LENGTH);
 
         CStreaming::IHaveUsedStreamingMemory();
 
@@ -652,7 +783,7 @@ void CCutsceneMgr::LoadCutsceneData_postload()
     if (ms_pCutsceneDir->FindItem(gString, posn, size))
     {
         CStreaming::ImGonnaUseStreamingMemory();
-        CFileMgr::Seek(fid, posn * 2048, 0);
+        CFileMgr::Seek(fid, posn * CDSTREAM_SECTOR_SIZE, 0);
         TheCamera.LoadPathSplines(fid);
         CStreaming::IHaveUsedStreamingMemory();
         bCameraAvailable = true;
@@ -678,7 +809,7 @@ void CCutsceneMgr::LoadCutsceneData_loading()
 
     for (i = 0; i < ms_numLoadObjectNames; i++)
     {
-        if (ms_iModelIndex[i] >= 300 && ms_iModelIndex[i] <= 319)
+        if (ms_iModelIndex[i] >= MODEL_CUTOBJ01 && ms_iModelIndex[i] <= MODEL_CUTOBJ20)
         {
             if (!CStreaming::HasModelLoaded(ms_iModelIndex[i]))
                 return;
@@ -846,7 +977,7 @@ void CCutsceneMgr::DeleteCutsceneData_overlay()
     pPlayerPed->m_nFlags.bIsVisible = true;
     CPad::GetPad(0)->EnableControlsCutscenes();
 
-    pPlayer->MakePlayerSafe(false, 10000.0f);
+    pPlayer->MakePlayerSafe(false, CUTSCENE_PLAYER_SAFE_EXTINGUISH_RANGE);
 
     if (CGeneral::faststricmp(ms_cutsceneName, "finale"))
     {
@@ -938,32 +1069,32 @@ RpAtomic *CalculateBoundingSphereRadiusCB(RpAtomic *pAtomic, void *data)
 
 void UpdateCutsceneObjectBoundingBox(RpClump *pClump, int32 modelIndex)
 {
-    float radius = CTempColModels::ms_colModelCutObj[modelIndex - 300].GetBoundRadius();
+    float radius = CTempColModels::ms_colModelCutObj[modelIndex - MODEL_CUTOBJ01].GetBoundRadius();
     float limit = radius;
 
     RpClumpForAllAtomics(pClump, CalculateBoundingSphereRadiusCB, &radius);
 
-    if (limit < 20.0f)
-        limit = 20.0f;
+    if (limit < CUTSCENE_OBJECT_MIN_RADIUS)
+        limit = CUTSCENE_OBJECT_MIN_RADIUS;
 
     if (radius > limit)
         radius = limit;
 
-    CTempColModels::ms_colModelCutObj[modelIndex - 300].SetBoundRadius(radius);
-    CTempColModels::ms_colModelCutObj[modelIndex - 300].SetBoundBoxMin(CVector(-radius, -radius, -radius));
-    CTempColModels::ms_colModelCutObj[modelIndex - 300].SetBoundBoxMax(CVector(radius, radius, radius));
+    CTempColModels::ms_colModelCutObj[modelIndex - MODEL_CUTOBJ01].SetBoundRadius(radius);
+    CTempColModels::ms_colModelCutObj[modelIndex - MODEL_CUTOBJ01].SetBoundBoxMin(CVector(-radius, -radius, -radius));
+    CTempColModels::ms_colModelCutObj[modelIndex - MODEL_CUTOBJ01].SetBoundBoxMax(CVector(radius, radius, radius));
 }
 
 CObject *CCutsceneMgr::CreateCutsceneObject(int32 id)
 {
     CStreaming::ImGonnaUseStreamingMemory();
 
-    if (id >= 300 && id <= 319)
+    if (id >= MODEL_CUTOBJ01 && id <= MODEL_CUTOBJ20)
     {
-        CModelInfo::GetModelInfo(id)->SetColModel(&CTempColModels::ms_colModelCutObj[id - 300], false);
+        CModelInfo::GetModelInfo(id)->SetColModel(&CTempColModels::ms_colModelCutObj[id - MODEL_CUTOBJ01], false);
         RpClump *pClump = (RpClump *)CModelInfo::GetModelInfo(id)->GetRwObject();
         float radius = 0.0f;
-        CTempColModels::ms_colModelCutObj[id - 300].SetBoundRadius(radius);
+        CTempColModels::ms_colModelCutObj[id - MODEL_CUTOBJ01].SetBoundRadius(radius);
         UpdateCutsceneObjectBoundingBox(pClump, id);
     }
 
@@ -1199,7 +1330,7 @@ void CCutsceneMgr::Update_overlay()
             CObject *pObject = ms_pCutsceneObjects[i];
             int32 modelIndex = pObject->GetModelIndex();
 
-            if (modelIndex >= 300 && modelIndex <= 319)
+            if (modelIndex >= MODEL_CUTOBJ01 && modelIndex <= MODEL_CUTOBJ20)
                 UpdateCutsceneObjectBoundingBox((RpClump *)pObject->GetRwObject(), modelIndex);
         }
 
@@ -1243,7 +1374,7 @@ void CCutsceneMgr::FinishCutscene()
 
     pPlayerPed->m_nFlags.bIsVisible = true;
 
-    pPlayer->MakePlayerSafe(false, 10000.0f);
+    pPlayer->MakePlayerSafe(false, CUTSCENE_PLAYER_SAFE_EXTINGUISH_RANGE);
 }
 
 uint32 CCutsceneMgr::GetCutsceneTimeInMilleseconds()
