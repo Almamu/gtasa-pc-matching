@@ -35,9 +35,9 @@ bool strcmpIgnoringDigits(const char *pStr1, const char *pStr2)
         char b = *pStr2;
 
         if (islower(a))
-            a -= 32;
+            a -= 'a' - 'A';
         if (islower(b))
-            b -= 32;
+            b -= 'a' - 'A';
 
         if ((isdigit(a) || a == '\0') && (isdigit(b) || b == '\0'))
         {

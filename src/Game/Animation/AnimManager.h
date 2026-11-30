@@ -541,11 +541,21 @@ enum AnimationId
     ANIM_VEH_OPEN_OUTSIDE_LOCKED_RHS,
 };
 
+// CAnimManager's tables. Real names unknown: Android has the literals
+#define NUM_ANIMATIONS 2500  // real name unknown: ms_aAnimations, every loaded animation hierarchy
+#define NUM_ANIM_BLOCKS 180  // real name unknown: ms_aAnimBlocks, one per animation file (ped.ifp and the .ifp blocks)
+#define NUM_ANIM_ASSOC_DEFINITIONS 145  // real name unknown: ms_aAnimAssocDefinitions, animgrp.dat's groups
+#define ANIM_NAME_LENGTH 24  // real name unknown: an .ifp file's block, animation and node names
+#define ANIM_BLOCK_NAME_LENGTH 16  // real name unknown: CAnimBlock::m_name and a definition's block name
+#define ANIM_GROUP_NAME_LENGTH 16  // real name unknown: a definition's group name
+#define ANIM_UNCOMPRESSED_NAME_LENGTH 32  // real name unknown: LoadAnimFile's list of animations not to compress
+#define ANIM_BLEND_OUT_MIN_DELTA 0.05f  // real name unknown: BlendAnimation's slowest fade-out of the other animations
+
 // 0x20 bytes, the stride of CAnimManager::ms_aAnimBlocks
 class CAnimBlock
 {
 public:
-    char m_name[16];
+    char m_name[ANIM_BLOCK_NAME_LENGTH];
     bool m_loaded;
     int16 m_numRefs;
     int32 m_animIndex;
@@ -558,7 +568,7 @@ public:
         m_numRefs = 0;
     }
     // inline (AnimManager.h:54), from its inlined copies (CAnimManager::RegisterAnimBlock)
-    void SetName(const char *pName) { strncpy(m_name, pName, 16); }
+    void SetName(const char *pName) { strncpy(m_name, pName, ANIM_BLOCK_NAME_LENGTH); }
 };
 
 class CAnimManager
@@ -566,7 +576,7 @@ class CAnimManager
 public:
     typedef struct
     {
-        char NodeName[24];
+        char NodeName[ANIM_NAME_LENGTH];
         int32 AnimFlags;
         int32 NFrames;
         int32 LoopStart;
@@ -598,8 +608,8 @@ public:
     } AnimDescriptor;
     typedef struct
     {
-        char pName[16];
-        char pBlockName[16];
+        char pName[ANIM_GROUP_NAME_LENGTH];
+        char pBlockName[ANIM_BLOCK_NAME_LENGTH];
         int32 associatedClumpId;
         int32 numReqAnims;
         const char **aReqAnims;
@@ -610,7 +620,8 @@ public:
     static void LoadAnimFiles();
     static int32 RegisterAnimBlock(const char *pName);
     static void LoadAnimFile(const char *pShortName);
-    static void LoadAnimFile(RwStream *pStream, bool bLoadCompressed, const char (*pLoadUncompressed)[32]);
+    static void LoadAnimFile(RwStream *pStream, bool bLoadCompressed,
+                             const char (*pLoadUncompressed)[ANIM_UNCOMPRESSED_NAME_LENGTH]);
     static void RemoveLastAnimFile();
     static void RemoveAnimBlock(int32 index);
     static CAnimManager::AnimAssocDefinition *AddAnimAssocDefinition(const char *pName, const char *pFile,
@@ -644,11 +655,11 @@ public:
     static void RemoveAnimBlockRef(int32 index);
     static void RemoveAnimBlockRefWithoutDelete(int32 index);
     static int32 GetNumRefsToAnimBlock(int32 index);
-    static CAnimBlock ms_aAnimBlocks[180];
+    static CAnimBlock ms_aAnimBlocks[NUM_ANIM_BLOCKS];
 protected:
-    static CAnimManager::AnimAssocDefinition ms_aAnimAssocDefinitions[145];
+    static CAnimManager::AnimAssocDefinition ms_aAnimAssocDefinitions[NUM_ANIM_ASSOC_DEFINITIONS];
 public:
-    static CAnimBlendHierarchy ms_aAnimations[2500];
+    static CAnimBlendHierarchy ms_aAnimations[NUM_ANIMATIONS];
 protected:
     static CAnimBlendAssociation *AddAnimationAndSync(RpClump *pClump, CAnimBlendAssociation *pSyncAnim,
                                                       AssocGroupId groupId, AnimationId animId);

@@ -11,22 +11,41 @@ struct CutscenePEffect;
 struct CutsceneRemove;
 class FxSystem_c;
 
+// CCutsceneMgr's tables and limits. Real names unknown: Android has the literals
+#define CUTSCENE_NAME_LENGTH 8  // real name unknown: ms_cutsceneName, the .cut, .ifp and .dat files' name
+#define CUTSCENE_ITEM_NAME_LENGTH 32  // real name unknown: a .cut file's object, animation, effect and frame names
+#define CUTSCENE_TEXT_KEY_LENGTH 8  // real name unknown: a .cut file's text keys (ms_cTextOutput)
+#define CUTSCENE_LINE_LENGTH 1024  // real name unknown: LoadCutsceneData_preload's line of a .cut file
+#define MAX_CUTSCENE_OBJECTS 50  // real name unknown: the objects a cutscene loads, and the ones appended to it
+#define MAX_CUTSCENE_ATTACHMENTS 50  // real name unknown: ms_iAttachObjectToBone's rows
+#define MAX_CUTSCENE_HIDDEN_ITEMS 50  // real name unknown: ms_crToHideItems and ms_pHiddenEntities
+#define MAX_CUTSCENE_TEXT_OUTPUT 64  // real name unknown: the texts a cutscene shows
+#define MAX_CUTSCENE_PARTICLE_EFFECTS 8  // real name unknown: ms_pParticleEffects
+#define MAX_UNCOMPRESSED_CUTSCENE_ANIMS 8  // real name unknown: the animations LoadAnimFile leaves uncompressed
+#define CUTSCENE_DIR_SIZE 512  // real name unknown: ms_pCutsceneDir's entries, the directory of cuts.img
+#define CUTSCENE_CLEAR_AREA_RADIUS 120.0f  // real name unknown: LoadCutsceneData's clearing around the player
+#define CUTSCENE_PLAYER_SAFE_EXTINGUISH_RANGE 10000.0f  // real name unknown: MakePlayerSafe's ExtinguishRange
+#define CUTSCENE_NEAR_CLIP 0.1f  // real name unknown: the camera's near clip while a cutscene plays
+#define CUTSCENE_HIDE_SEARCH_RADIUS 1.5f  // real name unknown: HideRequestedObjects' search around a hidden item
+#define CUTSCENE_HIDE_MAX_FOUND 32  // real name unknown: HideRequestedObjects' entities found per hidden item
+#define CUTSCENE_OBJECT_MIN_RADIUS 20.0f  // real name unknown: UpdateCutsceneObjectBoundingBox's smallest limit
+
 struct CutsceneRemove
 {
     float m_fX;
     float m_fY;
     float m_fZ;
-    char m_cObjectName[32];
+    char m_cObjectName[CUTSCENE_ITEM_NAME_LENGTH];
 };
 
 struct CutscenePEffect
 {
-    char m_cEffectName[32];
+    char m_cEffectName[CUTSCENE_ITEM_NAME_LENGTH];
     FxSystem_c *mp_fxSystem;
     int32 m_iStartTime;
     int32 m_iDuration;
     int32 m_iObjectAttach;
-    char m_cItemAttach[32];
+    char m_cItemAttach[CUTSCENE_ITEM_NAME_LENGTH];
     float m_fPosX;
     float m_fPosY;
     float m_fPosZ;
@@ -70,7 +89,7 @@ public:
     // Android's and libGTASA's IntroTextIsActiveHack (the DWARF's CutsceneMgr.h:44) is left out: no file defines it and
     // PC has no data for it (a count payment for the audio headers' move out of the precompiled header, #3751, aeh)
 private:
-    static char ms_cutsceneName[8];
+    static char ms_cutsceneName[CUTSCENE_NAME_LENGTH];
     static bool ms_hasFileInfo;
     static bool ms_animLoaded;
     static bool ms_running;
@@ -82,31 +101,31 @@ private:
     static int32 ms_cutsceneLoadStatus;
     static float ms_cutsceneTimer;
     static CAnimBlendAssocGroup ms_cutsceneAssociations;
-    static bool ms_bRepeatObject[50];
+    static bool ms_bRepeatObject[MAX_CUTSCENE_OBJECTS];
     static int32 ms_numLoadObjectNames;
-    static char ms_cLoadObjectName[50][32];
-    static char ms_cLoadAnimName[50][32];
+    static char ms_cLoadObjectName[MAX_CUTSCENE_OBJECTS][CUTSCENE_ITEM_NAME_LENGTH];
+    static char ms_cLoadAnimName[MAX_CUTSCENE_OBJECTS][CUTSCENE_ITEM_NAME_LENGTH];
     static int32 ms_numAppendObjectNames;
-    static char ms_cAppendObjectName[50][32];
-    static char ms_cAppendAnimName[50][32];
-    static int32 ms_iModelIndex[50];
+    static char ms_cAppendObjectName[MAX_CUTSCENE_OBJECTS][CUTSCENE_ITEM_NAME_LENGTH];
+    static char ms_cAppendAnimName[MAX_CUTSCENE_OBJECTS][CUTSCENE_ITEM_NAME_LENGTH];
+    static int32 ms_iModelIndex[MAX_CUTSCENE_OBJECTS];
     static int32 ms_numTextOutput;
     static int32 ms_currTextOutput;
-    static char ms_cTextOutput[64][8];
-    static int32 ms_iTextStartTime[64];
-    static int32 ms_iTextDuration[64];
-    static CutsceneRemove ms_crToHideItems[50];
-    static CEntity *ms_pHiddenEntities[50];
+    static char ms_cTextOutput[MAX_CUTSCENE_TEXT_OUTPUT][CUTSCENE_TEXT_KEY_LENGTH];
+    static int32 ms_iTextStartTime[MAX_CUTSCENE_TEXT_OUTPUT];
+    static int32 ms_iTextDuration[MAX_CUTSCENE_TEXT_OUTPUT];
+    static CutsceneRemove ms_crToHideItems[MAX_CUTSCENE_HIDDEN_ITEMS];
+    static CEntity *ms_pHiddenEntities[MAX_CUTSCENE_HIDDEN_ITEMS];
     static int32 ms_iNumHiddenEntities;
-    static CutscenePEffect ms_pParticleEffects[8];
+    static CutscenePEffect ms_pParticleEffects[MAX_CUTSCENE_PARTICLE_EFFECTS];
     static int32 ms_iNumParticleEffects;
     static int32 ms_numCutsceneObjs;
-    static CObject *ms_pCutsceneObjects[50];
+    static CObject *ms_pCutsceneObjects[MAX_CUTSCENE_OBJECTS];
     static CVector ms_cutsceneOffset;
     static CDirectory *ms_pCutsceneDir;
-    static char ms_aUncompressedCutsceneAnims[8][32];
+    static char ms_aUncompressedCutsceneAnims[MAX_UNCOMPRESSED_CUTSCENE_ANIMS][CUTSCENE_ITEM_NAME_LENGTH];
     static int32 ms_numUncompressedCutsceneAnims;
-    static int32 ms_iAttachObjectToBone[50][3];
+    static int32 ms_iAttachObjectToBone[MAX_CUTSCENE_ATTACHMENTS][3];
     static int32 ms_numAttachObjectToBones;
     static Int32 m_PrevExtraColour;
     static bool m_PrevExtraColourOn;

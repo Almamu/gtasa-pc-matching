@@ -26,7 +26,7 @@ void CWeaponModelInfo::SetClump(RpClump *pClump)
 
             RpGeometry *pGeom = RpAtomicGetGeometry(pFlashAtomic);
             RpMaterial *pMat = RpGeometryGetMaterial(pGeom, 0);
-            pMat->surfaceProps.ambient = 16.0f;
+            pMat->surfaceProps.ambient = WEAPON_FLASH_AMBIENT;
         }
     }
 }

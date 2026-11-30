@@ -51,7 +51,7 @@ bool CAnimBlendAssociation::UpdateTime(float fTimeStep, float oneOverTotalTime)
                 if (IsFlagSet(ABA_FLAG_ISFINISHAUTOREMOVE))
                 {
                     SetFlag(ABA_FLAG_ISBLENDAUTOREMOVE);
-                    m_fBlendDelta = -4.0f;
+                    m_fBlendDelta = -ANIM_FINISHED_BLEND_OUT_DELTA;
                 }
                 if (m_cbType == ABCB_FINISH)
                 {
@@ -103,10 +103,14 @@ bool CAnimBlendAssociation::UpdateBlend(float fTimeStep)
     return true;
 }
 
+// the most associations RpAnimBlendClumpUpdateAnimations blends at once, its node arrays' list ending in a NULL. Real
+// name unknown: Android has the literal
+#define MAX_BLENDED_ANIMATIONS 12  // real name unknown
+
 struct AnimBlendUpdateData
 {
     int32 includePartial;
-    CAnimBlendNode *apAnimBlendNodeArrays[12];
+    CAnimBlendNode *apAnimBlendNodeArrays[MAX_BLENDED_ANIMATIONS];
 };
 
 static CAnimBlendClumpData *gpAnimBlendClump;
@@ -155,7 +159,7 @@ void RpAnimBlendClumpUpdateAnimations(RpClump *pClump, float fTimeStep, bool bOn
             if (pAssociation->GetAnimHierarchy()->GetAnimSequences())
             {
                 CAnimManager::UncompressAnimation(pAssociation->GetAnimHierarchy());
-                if (index < 11)
+                if (index < MAX_BLENDED_ANIMATIONS - 1)
                     animBlendUpdateData.apAnimBlendNodeArrays[index++] = pAssociation->GetNode(0);
                 if (pAssociation->IsFlagSet(ABA_FLAG_ISSYNCRONISED))
                 {

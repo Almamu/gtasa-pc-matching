@@ -17,6 +17,10 @@
 #define ABS_FLAG_DOESNT_OWN_KEYMEM 8  // the keyframes are in the animation block's memory
 #define ABS_FLAG_USE_BONE_TAG 0x10
 
+// a compressed keyframe's fixed-point scales. Real names unknown: Android has the literals
+#define COMPRESSED_KEYFRAME_TIME_SCALE 60.0f  // real name unknown: a keyframe's time, in 60ths of a second
+#define COMPRESSED_ANIM_TRANSLATION_SCALE 1024.0f  // real name unknown: a keyframe's translation, in 1024ths
+
 class CAnimBlendSequence
 {
     friend class CAnimBlendHierarchy;
@@ -90,22 +94,22 @@ inline CCompressedAnimBlendKeyFrame &CAnimBlendSequence::GetCompressedKeyFrame(i
 
 inline CompressedFloat CompressKeyframeTimeFloat(const float f)
 {
-    return f * 60.0f + 0.5f;
+    return f * COMPRESSED_KEYFRAME_TIME_SCALE + 0.5f;
 }
 
 inline float DecompressKeyframeTimeFloat(const CompressedFloat i)
 {
-    return i * (1.0f / 60.0f);
+    return i * (1.0f / COMPRESSED_KEYFRAME_TIME_SCALE);
 }
 
 inline CompressedFloat CompressAnimTranslationFloat(const float f)
 {
-    return f * 1024.0f;
+    return f * COMPRESSED_ANIM_TRANSLATION_SCALE;
 }
 
 inline float DecompressAnimTranslationFloat(const CompressedFloat i)
 {
-    return i / 1024.0f;
+    return i / COMPRESSED_ANIM_TRANSLATION_SCALE;
 }
 
 inline void CompressAnimTranslationVector(CompressedVector &cv, const CVector &v)

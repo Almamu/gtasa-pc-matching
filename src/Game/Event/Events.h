@@ -28,6 +28,54 @@
 // Android's Events.h includes it too (Android Events.h:25)
 #include "../Ragdoll/IKChain.h"
 
+// GetSoundLevel's distance to the listener when the event has no position of its own (all but CEventSoundQuiet)
+#define EVENT_SOUND_DEFAULT_RANGE 1000.0f  // real name unknown
+// CEventSoundQuiet: affects a ped only this loud at it, and a repeat from the same source within this many ms (or
+// the same place) only this much louder; CEventSoundLoud: only this loud at the ped
+#define SOUND_QUIET_MIN_LEVEL 30.0f  // real name unknown
+#define SOUND_QUIET_REPEAT_TIME 2000  // real name unknown
+#define SOUND_QUIET_MIN_RISE 3.0f  // real name unknown
+#define SOUND_LOUD_MIN_LEVEL 70.0f  // real name unknown
+
+// CInformGroupEventQueue::Add: how long the group waits to hear of a hated or disliked ped in a vehicle, when the ped
+// who saw it is neither in the player's group nor a mission ped
+#define ACQUAINTANCE_INFORM_IN_VEHICLE_DELAY 5000  // real name unknown
+
+// CEventGunShot: the range non-mission peds hear a shot from
+#define GUNSHOT_SENSE_RANGE 45.0f  // real name unknown
+
+// CEventVehicleCollision: only a vehicle the ped is walking into this squarely (the dot of its forward with the normal)
+#define VEHICLE_COLLISION_MIN_FACING_DOT 0.35f  // real name unknown
+
+// CPedDamageResponseCalculator: the damage the player's hits count as havoc from; the frames a bleeding weapon's hit
+// bleeds for; the share of the damage the player takes; friendly fire's share and cap; the health a fall from a moving
+// car leaves at least; and the low pain line's most damage and least health
+#define HAVOC_MIN_DAMAGE 3.0f  // real name unknown
+#define DAMAGE_BLEEDING_FRAMES 200  // real name unknown
+#define PLAYER_DAMAGE_MULT 0.33f  // real name unknown
+#define FRIENDLY_DAMAGE_MULT 0.1f  // real name unknown
+#define FRIENDLY_DAMAGE_MAX 12.5f  // real name unknown
+#define FALL_OUT_OF_CAR_MIN_HEALTH 5.0f  // real name unknown
+#define PAIN_LOW_MAX_DAMAGE 5.0f  // real name unknown
+#define PAIN_LOW_MIN_HEALTH 10.0f  // real name unknown
+
+// CEventDamage::ComputeDamageAnim: a weapon doing more damage than this knocks the ped down
+#define KNOCKDOWN_WEAPON_DAMAGE 50  // real name unknown
+
+// CEventAttractor: how long a ped looks at the attractor
+#define ATTRACTOR_LOOK_AT_TIME_MIN 2000  // real name unknown
+#define ATTRACTOR_LOOK_AT_TIME_MAX 4000  // real name unknown
+
+// CEventVehicleOnFire and CEventSeenPanickedPed: a ped on foot reacts within 10m (squared)
+#define VEHICLE_ON_FIRE_RANGE_SQR 100.0f  // real name unknown
+#define PANICKED_PED_RANGE_SQR 100.0f  // real name unknown
+
+// CEventPotentialWalkIntoFire: the fire's radius by its strength (below 1, below 2, the rest), and the margin added
+#define FIRE_WALK_RADIUS_SMALL 0.7f  // real name unknown
+#define FIRE_WALK_RADIUS_MEDIUM 1.0f  // real name unknown
+#define FIRE_WALK_RADIUS_LARGE 1.5f  // real name unknown
+#define FIRE_WALK_RADIUS_MARGIN 0.35f  // real name unknown
+
 class C2dEffect;
 class CBuilding;
 class CEntity;

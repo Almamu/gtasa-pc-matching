@@ -132,7 +132,7 @@ void CClumpModelInfo::SetClump(RpClump *pClump)
 
         RpAtomic *pAtomic = GetFirstAtomic(pClump);
         RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
-        RpGeometryGetMorphTarget(pGeom, 0)->boundingSphere.radius *= 1.2f;
+        RpGeometryGetMorphTarget(pGeom, 0)->boundingSphere.radius *= MI_SKINNED_BOUND_SPHERE_SCALE;
 
         RpHAnimHierarchy *pHierarchy = GETANIMHIERARCHYFROMCLUMP(pClump);
         RpClumpForAllAtomics(pClump, SetHierarchyForSkinAtomic, pHierarchy);

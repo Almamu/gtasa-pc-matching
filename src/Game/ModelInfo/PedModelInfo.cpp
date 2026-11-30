@@ -3,6 +3,7 @@
 #include "../Core/Game.h"
 #include "../Core/General.h"
 #include "../Core/SurfaceTable.h"
+#include "../Renderer/HierarchyIds.h"
 #include "../RwStuff/handy.h"
 #include <rphanim.h>
 
@@ -11,9 +12,19 @@
 #include "../RwStuff/VisibilityPlugins.h"
 
 RwObjectNameIdAssocation CPedModelInfo::m_pPedIds[] = {
-    {"Smid", 1, 0},        {"Shead", 2, 0},       {"Supperarml", 3, 0}, {"Supperarmr", 4, 0}, {"SLhand", 5, 0},
-    {"SRhand", 6, 0},      {"Supperlegl", 7, 0},  {"Supperlegr", 8, 0}, {"Sfootl", 9, 0},     {"Sfootr", 10, 0},
-    {"Slowerlegl", 12, 0}, {"Slowerlegr", 11, 0}, {NULL, 0, 0},
+    {"Smid", PED_TORSO, 0},
+    {"Shead", PED_HEAD, 0},
+    {"Supperarml", PED_UPPERARML, 0},
+    {"Supperarmr", PED_UPPERARMR, 0},
+    {"SLhand", PED_HANDL, 0},
+    {"SRhand", PED_HANDR, 0},
+    {"Supperlegl", PED_UPPERLEGL, 0},
+    {"Supperlegr", PED_UPPERLEGR, 0},
+    {"Sfootl", PED_FOOTL, 0},
+    {"Sfootr", PED_FOOTR, 0},
+    {"Slowerlegl", PED_KNEEL, 0},
+    {"Slowerlegr", PED_KNEER, 0},
+    {NULL, 0, 0},
 };
 
 colModelNodeInfo CPedModelInfo::m_pColNodeInfos[] = {
@@ -139,8 +150,9 @@ void CPedModelInfo::CreateHitColModelSkinned(RpClump *pClump)
         pColSpheres[i].m_data.m_nPieceType = m_pColNodeInfos[i].nPieceType;
     }
 
-    pColModel->GetBoundSphere().Set(1.5f, CVector(0.0f, 0.0f, 0.0f));
-    pColModel->GetBoundBox().Set(CVector(-0.5f, -0.5f, -1.2f), CVector(0.5f, 0.5f, 1.2f));
+    pColModel->GetBoundSphere().Set(PED_HIT_COL_BOUND_RADIUS, CVector(0.0f, 0.0f, 0.0f));
+    pColModel->GetBoundBox().Set(CVector(-PED_HIT_COL_HALF_WIDTH, -PED_HIT_COL_HALF_WIDTH, -PED_HIT_COL_HALF_HEIGHT),
+                                 CVector(PED_HIT_COL_HALF_WIDTH, PED_HIT_COL_HALF_WIDTH, PED_HIT_COL_HALF_HEIGHT));
     pColModel->m_level = LEVEL_GENERIC;
     m_pHitColModel = pColModel;
 }
@@ -190,8 +202,10 @@ CColModel *CPedModelInfo::AnimatePedColModelSkinned(RpClump *pClump)
 
     RwV3dTransformPoints(&posn, &posn, 1, pResultantMatrix);
 
-    m_pHitColModel->GetBoundSphere().Set(1.5f, posn);
-    m_pHitColModel->GetBoundBox().Set(posn - CVector(1.2f, 1.2f, 1.2f), posn + CVector(1.2f, 1.2f, 1.2f));
+    m_pHitColModel->GetBoundSphere().Set(PED_HIT_COL_BOUND_RADIUS, posn);
+    m_pHitColModel->GetBoundBox().Set(
+        posn - CVector(PED_ANIM_HIT_COL_HALF_SIZE, PED_ANIM_HIT_COL_HALF_SIZE, PED_ANIM_HIT_COL_HALF_SIZE),
+        posn + CVector(PED_ANIM_HIT_COL_HALF_SIZE, PED_ANIM_HIT_COL_HALF_SIZE, PED_ANIM_HIT_COL_HALF_SIZE));
 
     return m_pHitColModel;
 }
@@ -229,8 +243,10 @@ CColModel *CPedModelInfo::AnimatePedColModelSkinnedWorld(RpClump *pClump)
 
     RwV3dTransformPoints(&posn, &posn, 1, pMatrix);
 
-    m_pHitColModel->GetBoundSphere().Set(1.5f, posn);
-    m_pHitColModel->GetBoundBox().Set(posn - CVector(1.2f, 1.2f, 1.2f), posn + CVector(1.2f, 1.2f, 1.2f));
+    m_pHitColModel->GetBoundSphere().Set(PED_HIT_COL_BOUND_RADIUS, posn);
+    m_pHitColModel->GetBoundBox().Set(
+        posn - CVector(PED_ANIM_HIT_COL_HALF_SIZE, PED_ANIM_HIT_COL_HALF_SIZE, PED_ANIM_HIT_COL_HALF_SIZE),
+        posn + CVector(PED_ANIM_HIT_COL_HALF_SIZE, PED_ANIM_HIT_COL_HALF_SIZE, PED_ANIM_HIT_COL_HALF_SIZE));
 
     return m_pHitColModel;
 }

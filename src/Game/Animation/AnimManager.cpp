@@ -18,8 +18,8 @@
 #include <stdio.h>
 #include <string.h>
 
-CAnimBlendHierarchy CAnimManager::ms_aAnimations[2500];
-CAnimBlock CAnimManager::ms_aAnimBlocks[180];
+CAnimBlendHierarchy CAnimManager::ms_aAnimations[NUM_ANIMATIONS];
+CAnimBlock CAnimManager::ms_aAnimBlocks[NUM_ANIM_BLOCKS];
 CAnimBlendAssocGroup *CAnimManager::ms_aAnimAssocGroups;
 int32 CAnimManager::ms_numAnimBlocks;
 int32 CAnimManager::ms_numAnimations;
@@ -37,7 +37,7 @@ int AnimManagerReturnZero() // real name unknown: named from what it does; nothi
 void CAnimManager::Shutdown()
 {
     int32 i;
-    for (i = 0; i < 180; i++)
+    for (i = 0; i < NUM_ANIM_BLOCKS; i++)
         CStreaming::RemoveAnimations(i);
 
     for (i = 0; i < ms_numAnimations; i++)
@@ -299,7 +299,7 @@ CAnimBlendAssociation *CAnimManager::BlendAnimation(RpClump *pClump, CAnimBlendH
                     (pAnim->GetAnimHierarchy()->GetAnimBlock() == pHier->GetAnimBlock() &&
                      pAnim->GetAnimHierarchy()->GetAnimBlock()))
                 {
-                    pAnim->SetBlendDelta(CMaths::Min(-0.05f, -delta * pAnim->GetBlendAmount()));
+                    pAnim->SetBlendDelta(CMaths::Min(-ANIM_BLEND_OUT_MIN_DELTA, -delta * pAnim->GetBlendAmount()));
                 }
             }
             else
@@ -381,7 +381,7 @@ CAnimBlendAssociation *CAnimManager::BlendAnimation(RpClump *pClump, AssocGroupI
                 if (pAnim->GetBlendAmount() > 0.0f)
                 {
                     if (-delta * pAnim->GetBlendAmount() < pAnim->GetBlendDelta() || !isPartial)
-                        pAnim->SetBlendDelta(CMaths::Min(-0.05f, -delta * pAnim->GetBlendAmount()));
+                        pAnim->SetBlendDelta(CMaths::Min(-ANIM_BLEND_OUT_MIN_DELTA, -delta * pAnim->GetBlendAmount()));
                 }
                 else
                 {
@@ -441,15 +441,15 @@ CAnimManager::AnimAssocDefinition *CAnimManager::AddAnimAssocDefinition(const ch
     pDef->aAnimDesc = pAnimDescs;
 
     pDef->aReqAnims = new const char *[numAnims];
-    char *pAnimNames = new char[numAnims * 24];
+    char *pAnimNames = new char[numAnims * ANIM_NAME_LENGTH];
     for (int32 i = 0; i < numAnims; i++)
     {
-        pDef->aReqAnims[i] = &pAnimNames[i * 24];
+        pDef->aReqAnims[i] = &pAnimNames[i * ANIM_NAME_LENGTH];
         ((char *)pDef->aReqAnims[i])[0] = '\0';
     }
 
     ms_numAnimAssocDefinitions++;
-    if (ms_numAnimAssocDefinitions < 145)
+    if (ms_numAnimAssocDefinitions < NUM_ANIM_ASSOC_DEFINITIONS)
         ms_aAnimAssocDefinitions[ms_numAnimAssocDefinitions].pName[0] = '\0';
 
     return pDef;
@@ -514,6 +514,9 @@ typedef struct
     int32 size;
 } IFFBlockHeader;
 
+// the old format's INFO block: the animation count (an int32), then the block's name. Real name unknown
+#define IFF_INFO_BLOCK_MAX_SIZE 256  // real name unknown: LoadAnimFile's buffer for it
+
 #define ROUNDSIZE(size) \
     if ((size) & 3) \
     (size) += 4 - ((size) & 3)
@@ -535,12 +538,13 @@ int32 CAnimManager::RegisterAnimBlock(const char *pName)
 // The ANP2/ANP3 path comes first in the source (the two `new`s' EH states) and ends in its own copy of the tail and a
 // `return`; libGTASA's DWARF has its own pAnimBlock (line 1040) apart from the function-scope one (line 1263). The old
 // format's KRT0 keys have no clamps here, and the ANP3 flag is an if/else (below).
-void CAnimManager::LoadAnimFile(RwStream *pStream, bool bLoadCompressed, const char (*pLoadUncompressed)[32])
+void CAnimManager::LoadAnimFile(RwStream *pStream, bool bLoadCompressed,
+                                const char (*pLoadUncompressed)[ANIM_UNCOMPRESSED_NAME_LENGTH])
 {
     IFFBlockHeader anpkblock;
     IFFBlockHeader dganblock;
     IFFBlockHeader block;
-    char blockData[256];
+    char blockData[IFF_INFO_BLOCK_MAX_SIZE];
     // size and animSize only add up RwStreamRead's results and are never read (DW_AT_const_value 0 in the DWARF;
     // the columns of the reads, 10/11/15/16/17/19, are their 'size += ' and 'animSize += ' prefixes at each depth)
     int32 size, animSize;
@@ -566,12 +570,12 @@ void CAnimManager::LoadAnimFile(RwStream *pStream, bool bLoadCompressed, const c
         if (!strncmp(anpkblock.tag, "ANP3", 4))
             bBlockAllocInfo = true;
 
-        char cNameBuffer[24];
+        char cNameBuffer[ANIM_NAME_LENGTH];
         int32 iNumAnims;
         int32 i, j;
         CAnimBlock *pAnimBlock;
 
-        RwStreamRead(pStream, cNameBuffer, 24);
+        RwStreamRead(pStream, cNameBuffer, ANIM_NAME_LENGTH);
         RwStreamRead(pStream, &iNumAnims, sizeof(int32));
 
         pAnimBlock = GetAnimationBlock(cNameBuffer);
@@ -608,7 +612,7 @@ void CAnimManager::LoadAnimFile(RwStream *pStream, bool bLoadCompressed, const c
 
             CAnimBlendHierarchy *pAnim = &ms_aAnimations[animIndex++];
 
-            RwStreamRead(pStream, cNameBuffer, 24);
+            RwStreamRead(pStream, cNameBuffer, ANIM_NAME_LENGTH);
             RwStreamRead(pStream, &iNumNodes, sizeof(int32));
 
             if (bBlockAllocInfo)
@@ -640,7 +644,7 @@ void CAnimManager::LoadAnimFile(RwStream *pStream, bool bLoadCompressed, const c
             {
                 int32 iNumKeys, iType, iBoneTag;
 
-                RwStreamRead(pStream, cNameBuffer, 24);
+                RwStreamRead(pStream, cNameBuffer, ANIM_NAME_LENGTH);
                 RwStreamRead(pStream, &iType, sizeof(int32));
                 RwStreamRead(pStream, &iNumKeys, sizeof(int32));
                 RwStreamRead(pStream, &iBoneTag, sizeof(int32));
@@ -717,11 +721,11 @@ void CAnimManager::LoadAnimFile(RwStream *pStream, bool bLoadCompressed, const c
 
     size += RwStreamRead(pStream, blockData, block.size);
 
-    CAnimBlock *pAnimBlock = GetAnimationBlock(blockData + 4);
+    CAnimBlock *pAnimBlock = GetAnimationBlock(blockData + sizeof(int32));
     if (!pAnimBlock)
     {
         pAnimBlock = &ms_aAnimBlocks[ms_numAnimBlocks++];
-        pAnimBlock->SetName(blockData + 4);
+        pAnimBlock->SetName(blockData + sizeof(int32));
         pAnimBlock->m_numAnims = *(int32 *)blockData;
         pAnimBlock->m_animIndex = ms_numAnimations;
         pAnimBlock->m_firstAssocGroup = GetFirstAssocGroup(pAnimBlock->m_name);
