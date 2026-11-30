@@ -81,9 +81,12 @@ public:
     void SetBreakInfo(BreakInfo_t *pInfo, int32 breakStyle);
 };
 
+// BreakManager_c's slots: the objects breaking at once. Real name unknown: Android has the literal
+#define MAX_BREAK_OBJECTS 64  // real name unknown
+
 class BreakManager_c
 {
-    BreakObject_c m_breakObjects[64];
+    BreakObject_c m_breakObjects[MAX_BREAK_OBJECTS];
 public:
     BreakManager_c();
     ~BreakManager_c();

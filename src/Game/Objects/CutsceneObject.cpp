@@ -47,21 +47,21 @@ static RpAtomic *ForceVehiclePipeOnAtomicCB(RpAtomic *pAtomic, void *data)
 static void FixCutsceneVehiclePipe(int32 index, RpClump *pClump)
 {
     static bool bWantedCsVehiclesHashTabInitialized = false;
-    static uint32 WantedCsVehiclesHashTab[6];
+    static uint32 WantedCsVehiclesHashTab[NUM_WANTED_CS_VEHICLES];
     // libGTASA's DWARF has the names as this function's third static (CutsceneObject.cpp:101, char *[6]; was
     // aWantedCsVehicles at file scope). As a static here its strings come out after the vtable, as at 868abc
-    static char *WantedCsVehiclesHashNames[6] = {"cscopcarla92", "cscopcarsf",   "csbravura",
-                                                 "CsFireLa",     "csmothership", "CsVoodoo"};
+    static char *WantedCsVehiclesHashNames[NUM_WANTED_CS_VEHICLES] = {"cscopcarla92", "cscopcarsf",   "csbravura",
+                                                                     "CsFireLa",     "csmothership", "CsVoodoo"};
 
     if (!bWantedCsVehiclesHashTabInitialized)
     {
         bWantedCsVehiclesHashTabInitialized = true;
-        for (int32 i = 0; i < 6; i++)
+        for (int32 i = 0; i < NUM_WANTED_CS_VEHICLES; i++)
             WantedCsVehiclesHashTab[i] = CKeyGen::GetUppercaseKey(WantedCsVehiclesHashNames[i]);
     }
 
     CClumpModelInfo *pClumpMI = (CClumpModelInfo *)CModelInfo::GetModelInfo(index);
-    for (int32 i = 0; i < 6; i++)
+    for (int32 i = 0; i < NUM_WANTED_CS_VEHICLES; i++)
     {
         if (pClumpMI->GetHashKey() == WantedCsVehiclesHashTab[i])
         {

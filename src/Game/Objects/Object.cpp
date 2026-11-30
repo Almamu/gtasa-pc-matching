@@ -154,7 +154,8 @@ CObject::~CObject()
     if (GetModelIndex() == miTraincross1)
     {
         CVector posn = m_pRelatedDummy->GetPosition();
-        ThePaths.SetLinksBridgeLights(posn.x - 12.0f, posn.x + 12.0f, posn.y - 12.0f, posn.y + 12.0f, false);
+        ThePaths.SetLinksBridgeLights(posn.x - TRAINCROSSING_LIGHTS_RANGE, posn.x + TRAINCROSSING_LIGHTS_RANGE,
+                                      posn.y - TRAINCROSSING_LIGHTS_RANGE, posn.y + TRAINCROSSING_LIGHTS_RANGE, false);
     }
 
     if (m_pFire)
@@ -179,8 +180,8 @@ CObject *CObject::Create(int32 nModelIndex, bool CreateRWObject)
 
     if (pObject == NULL)
     {
-        TryToFreeUpTempObjects(5);
-        g_waterCreatureMan.TryToFreeUpWaterCreatures(5);
+        TryToFreeUpTempObjects(NUM_TEMP_OBJECTS_TO_FREE);
+        g_waterCreatureMan.TryToFreeUpWaterCreatures(NUM_TEMP_OBJECTS_TO_FREE);
         pObject = new CObject(nModelIndex, false);
     }
 
@@ -195,8 +196,8 @@ CObject *CObject::Create(CDummyObject *pDummy)
 
     if (pObject == NULL)
     {
-        TryToFreeUpTempObjects(5);
-        g_waterCreatureMan.TryToFreeUpWaterCreatures(5);
+        TryToFreeUpTempObjects(NUM_TEMP_OBJECTS_TO_FREE);
+        g_waterCreatureMan.TryToFreeUpWaterCreatures(NUM_TEMP_OBJECTS_TO_FREE);
         pObject = new CObject(pDummy);
     }
 
@@ -273,8 +274,8 @@ void CObject::Init()
             pColData->m_nNoOfSpheres = 0;
     }
 
-    m_fHealth = 1000.0f;
-    m_fOriginalAngle = -1001.0f;
+    m_fHealth = OBJECT_HEALTH_FULL;
+    m_fOriginalAngle = OBJECT_ANGLE_NOT_SET;
     m_nEndOfLifeTime = 0;
 
     ObjectMessage = 0;
@@ -485,7 +486,7 @@ void CObject::ProcessControl()
     static float DOOR_PHYSICS_SPRING_ROT_SPEED_LIMIT = 0.02f;
     static float DOOR_PHYSICS_SPRING_ROT_FORCE = 0.002f;
 
-    if (m_nPhysicalFlags.bDoorPhysics && m_fOriginalAngle > -1000.0f)
+    if (m_nPhysicalFlags.bDoorPhysics && m_fOriginalAngle > OBJECT_ANGLE_SET_ABOVE)
     {
         float fSwingSpring = GetHeading();
         if (fSwingSpring > m_fOriginalAngle + PI)
@@ -635,7 +636,7 @@ void CObject::PreRender()
         if (m_nObjectFlags.bFadeOut)
         {
             int32 alpha = CVisibilityPlugins::GetClumpAlpha((RpClump *)GetRwObject());
-            alpha -= 16;
+            alpha -= OBJECT_FADE_OUT_STEP;
             if (alpha < 0)
                 alpha = 0;
 
@@ -727,7 +728,7 @@ void CObject::SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingSh
     }
     else if (pPhysical->GetIsTypeVehicle())
     {
-        if (GetModelIndex() >= 374 && GetModelIndex() <= 381)
+        if (GetModelIndex() >= MODELID_CAR_DOOR && GetModelIndex() <= MODELID_BODYPART_2)
         {
             bSkipTestEntirely = true;
         }
@@ -867,7 +868,7 @@ void CObject::SetIsStatic(bool bIsStatic)
 {
     CEntity::SetIsStatic(bIsStatic);
 
-    if (!bIsStatic && m_nPhysicalFlags.bDoorPhysics && m_fOriginalAngle < -1000.0f)
+    if (!bIsStatic && m_nPhysicalFlags.bDoorPhysics && m_fOriginalAngle < OBJECT_ANGLE_SET_ABOVE)
         m_fOriginalAngle = GetHeading();
 
     m_nPhysicalFlags.bDoorHitEndStop = false;
@@ -881,7 +882,7 @@ void CObject::ProcessSamSiteBehaviour()
     if (m_nObjectFlags.bHasBeenShattered)
         return;
 
-    if (GetPosition().x < -1000.0f)
+    if (GetPosition().x < SAMSITE_CARRIER_X_BELOW)
     {
         if (bAircraftCarrierSamSiteDisabled)
             return;
@@ -907,7 +908,7 @@ void CObject::ProcessSamSiteBehaviour()
     if (pPotentialTarget && pPotentialTarget->GetPosition().z < this->GetPosition().z - 2.0f)
         pPotentialTarget = NULL;
 
-    if (pPotentialTarget && pPotentialTarget->GetPosition().y > 2100.0f)
+    if (pPotentialTarget && pPotentialTarget->GetPosition().y > SAMSITE_MAX_TARGET_Y)
         pPotentialTarget = NULL;
 
     if (pPotentialTarget)
@@ -921,7 +922,7 @@ void CObject::ProcessSamSiteBehaviour()
         while (DeltaRot < -PI)
             DeltaRot += TWOPI;
 
-        float MaxChange = CTimer::GetTimeStep() * 0.05f;
+        float MaxChange = CTimer::GetTimeStep() * SAMSITE_TURN_SPEED;
         if (ABS(DeltaRot) > MaxChange)
         {
             if (DeltaRot < 0.0f)
@@ -936,7 +937,7 @@ void CObject::ProcessSamSiteBehaviour()
     }
     else
     {
-        ZRot += CTimer::GetTimeStep() * 0.005f;
+        ZRot += CTimer::GetTimeStep() * SAMSITE_IDLE_TURN_SPEED;
     }
 
     GetMatrix().SetRotateZOnly(ZRot - HALFPI);
@@ -946,8 +947,9 @@ void CObject::ProcessSamSiteBehaviour()
     if (pPotentialTarget)
     {
         float Dist = (GetPosition() - pPotentialTarget->GetPosition()).Magnitude2D();
-        if (Dist < 120.0f && ABS(DeltaRot) < 0.1f &&
-            CTimer::GetTimeInMilliseconds() / 4000 != CTimer::GetPreviousTimeInMilliseconds() / 4000)
+        if (Dist < SAMSITE_RANGE && ABS(DeltaRot) < SAMSITE_AIM_TOLERANCE &&
+            CTimer::GetTimeInMilliseconds() / SAMSITE_FIRE_INTERVAL !=
+                CTimer::GetPreviousTimeInMilliseconds() / SAMSITE_FIRE_INTERVAL)
         {
             CVector Speed = GetMatrix().GetForward() + GetMatrix().GetUp();
             CProjectileInfo::AddProjectile(this, WEAPONTYPE_ROCKET_HS, GetMatrix() * CVector(0.0f, 2.0f, 4.0f), 0.0f,
@@ -981,7 +983,7 @@ void CObject::ProcessTrainCrossingBehaviour()
         m_nObjectFlags.bTrainNearby = false;
         if (pTrain)
         {
-            if ((pTrain->GetPosition() - GetPosition()).Magnitude2D() < 120.0f)
+            if ((pTrain->GetPosition() - GetPosition()).Magnitude2D() < TRAINCROSSING_TRAIN_RANGE)
                 m_nObjectFlags.bTrainNearby = true;
         }
 
@@ -991,12 +993,18 @@ void CObject::ProcessTrainCrossingBehaviour()
             if (oldTrainNearby && !m_nObjectFlags.bTrainNearby)
             {
                 posn = m_pRelatedDummy->GetPosition();
-                ThePaths.SetLinksBridgeLights(posn.x - 12.0f, posn.x + 12.0f, posn.y - 12.0f, posn.y + 12.0f, false);
+                ThePaths.SetLinksBridgeLights(posn.x - TRAINCROSSING_LIGHTS_RANGE,
+                                              posn.x + TRAINCROSSING_LIGHTS_RANGE,
+                                              posn.y - TRAINCROSSING_LIGHTS_RANGE,
+                                              posn.y + TRAINCROSSING_LIGHTS_RANGE, false);
             }
             else if (!oldTrainNearby && m_nObjectFlags.bTrainNearby)
             {
                 posn = m_pRelatedDummy->GetPosition();
-                ThePaths.SetLinksBridgeLights(posn.x - 12.0f, posn.x + 12.0f, posn.y - 12.0f, posn.y + 12.0f, true);
+                ThePaths.SetLinksBridgeLights(posn.x - TRAINCROSSING_LIGHTS_RANGE,
+                                              posn.x + TRAINCROSSING_LIGHTS_RANGE,
+                                              posn.y - TRAINCROSSING_LIGHTS_RANGE,
+                                              posn.y + TRAINCROSSING_LIGHTS_RANGE, true);
             }
         }
     }
@@ -1008,11 +1016,11 @@ void CObject::ProcessTrainCrossingBehaviour()
 
     if (m_nObjectFlags.bTrainNearby)
     {
-        Angle = MAX(Angle - CTimer::GetTimeStep() * 0.005f, 0.0f);
+        Angle = MAX(Angle - CTimer::GetTimeStep() * TRAINCROSSING_BARRIER_SPEED, 0.0f);
     }
     else
     {
-        Angle = MIN(Angle + CTimer::GetTimeStep() * 0.005f, 1.3508849f);
+        Angle = MIN(Angle + CTimer::GetTimeStep() * TRAINCROSSING_BARRIER_SPEED, TRAINCROSSING_BARRIER_OPEN_ANGLE);
     }
 
     SetMatrixForTrainCrossing(&GetMatrix(), Angle);
@@ -1081,7 +1089,8 @@ void CObject::ObjectDamage(float fImpulse, CVector *colPos, CVector *colNormal, 
     bool8 nForceSwitch = false;  // libGTASA's DWARF (1621, const 0)
     int32 fxSystemHitType = 0;
 
-    if (fImpulse * m_pObjectInfo->m_fCollisionDamageMultiplier > 150.0f || nForceSwitch || m_fHealth == 0.0f)
+    if (fImpulse * m_pObjectInfo->m_fCollisionDamageMultiplier > OBJECT_DAMAGE_IMPULSE || nForceSwitch ||
+        m_fHealth == 0.0f)
     {
         switch (m_nCollisionDamageEffect)
         {
@@ -1089,7 +1098,8 @@ void CObject::ObjectDamage(float fImpulse, CVector *colPos, CVector *colNormal, 
         case D_EFFECT_BREAKABLE_REMOVE:
         {
             RwV3d vel = {m_pObjectInfo->m_breakVelX, m_pObjectInfo->m_breakVelY, m_pObjectInfo->m_breakVelZ};
-            if (fImpulse * m_pObjectInfo->m_fCollisionDamageMultiplier > m_pObjectInfo->m_smashMult * 150.0f)
+            if (fImpulse * m_pObjectInfo->m_fCollisionDamageMultiplier >
+                m_pObjectInfo->m_smashMult * OBJECT_DAMAGE_IMPULSE)
                 g_breakMan.Add(this, &vel, m_pObjectInfo->m_breakVelRand, BREAKSTYLE_SMASH);
             else
                 g_breakMan.Add(this, &vel, m_pObjectInfo->m_breakVelRand, BREAKSTYLE_GROUPS);
@@ -1176,12 +1186,13 @@ void CObject::ObjectDamage(float fImpulse, CVector *colPos, CVector *colNormal, 
             return;
     }
 
-    if (m_pObjectInfo->m_fxMode > 0 &&
-        (m_pObjectInfo->m_fxMode == 3 || (fxSystemHitType == 0 && m_pObjectInfo->m_fxMode == 1 && fImpulse > 30.0f) ||
-         (fxSystemHitType == 1 && m_pObjectInfo->m_fxMode == 2)))
+    if (m_pObjectInfo->m_fxMode > OBJECT_FX_NONE &&
+        (m_pObjectInfo->m_fxMode == OBJECT_FX_ON_HIT_AND_DESTROY ||
+         (fxSystemHitType == 0 && m_pObjectInfo->m_fxMode == OBJECT_FX_ON_HIT && fImpulse > OBJECT_FX_HIT_IMPULSE) ||
+         (fxSystemHitType == 1 && m_pObjectInfo->m_fxMode == OBJECT_FX_ON_DESTROY)))
     {
         FxSystem_c *pFxSys;
-        if (m_pObjectInfo->m_fxOffset.x < -500.0f)
+        if (m_pObjectInfo->m_fxOffset.x < OBJECT_FX_AT_HIT_POINT_BELOW)
         {
             if (colPos == NULL)
                 return;
@@ -1245,7 +1256,7 @@ void CObject::Explode()
         }
     }
 
-    if (m_pObjectInfo->m_fxMode == 2)
+    if (m_pObjectInfo->m_fxMode == OBJECT_FX_ON_DESTROY)
     {
         FxSystem_c *pFxSys;
         CVector fxPos;
@@ -1277,7 +1288,7 @@ void CObject::ObjectFireDamage(float Amount, CEntity *pEntityResponsible)
 
             if (GetModelIndex() == MI_GRASSPLANT)
             {
-                m_burnTimer = CTimer::GetTimeInMilliseconds() + 3000;
+                m_burnTimer = CTimer::GetTimeInMilliseconds() + OBJECT_BURN_TIME;
                 m_burnMult = 1.0f - m_fHealth / 2000.0f;
             }
 
@@ -1529,7 +1540,8 @@ bool CObject::CanBeUsedToTakeCoverBehind()
     float BoundingBoxHeight = CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMax().z -
                     CModelInfo::GetColModel(GetModelIndex()).GetBoundBoxMin().z;
 
-    if (BoundingBoxHeight < 1.25f && BoundingBoxHeight > 0.75f && GetMatrix().zz > 0.9f)
+    if (BoundingBoxHeight < COVER_OBJECT_MAX_HEIGHT && BoundingBoxHeight > COVER_OBJECT_MIN_HEIGHT &&
+        GetMatrix().zz > 0.9f)
         return true;
 
     return false;
@@ -1537,7 +1549,7 @@ bool CObject::CanBeUsedToTakeCoverBehind()
 
 void CObject::ResetDoorAngle()
 {
-    if (!m_nPhysicalFlags.bDoorPhysics || m_fOriginalAngle <= -1000.0f)
+    if (!m_nPhysicalFlags.bDoorPhysics || m_fOriginalAngle <= OBJECT_ANGLE_SET_ABOVE)
         return;
 
     SetHeading(m_fOriginalAngle);

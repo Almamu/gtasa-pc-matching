@@ -38,8 +38,8 @@ bool8 ProcSurfaceInfo_c::Init(char *surfaceName, char *objName, float spacing, f
     if (!CModelInfo::GetModelInfo(objName, &m_modelIndex))
         return false;
 
-    if (minDist > 80.0f)
-        minDist = 80.0f;
+    if (minDist > MAX_PROC_OBJECT_DIST)
+        minDist = MAX_PROC_OBJECT_DIST;
 
     m_spacing = spacing;
     m_density = 1.0f / (spacing * spacing);
@@ -86,14 +86,14 @@ EntityItem_c *ProcSurfaceInfo_c::AddObject(CVector pos, CVector normal, uint8 li
         // Android logs "Cannot create procedural object aligned to surface - no matrices left" here; PC has no call
         if (m_alignObj && normal.z < 0.95f)
         {
-            if (g_procObjMan.m_numAllocatedMatrices >= 200)
+            if (g_procObjMan.m_numAllocatedMatrices >= MAX_PROC_ALIGNED_OBJECTS)
                 return NULL;
         }
 
         bool8 isDynamic = CModelInfo::GetModelInfo(m_modelIndex)->IsDynamic();
         if (isDynamic)
         {
-            if (CObject::nNoTempObjects >= 150)
+            if (CObject::nNoTempObjects >= MAX_TEMP_OBJECTS)
                 return NULL;
 
             CPools::GetObjectPool().SetCanDealWithNoMemory(true);
@@ -341,7 +341,7 @@ ProcObjectMan_c::~ProcObjectMan_c()
 
 bool8 ProcObjectMan_c::Init()
 {
-    for (int32 i = 0; i < 512; i++)
+    for (int32 i = 0; i < MAX_PROC_ENTITY_ITEMS; i++)
         m_entityPool.AddItem(&m_entityItems[i]);
 
     m_numProcSurfaceInfos = 0;

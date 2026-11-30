@@ -772,7 +772,7 @@ void BreakManager_c::Exit()
 
 void BreakManager_c::Update(float timeStep)
 {
-    for (int32 i = 0; i < 64; i++)
+    for (int32 i = 0; i < MAX_BREAK_OBJECTS; i++)
     {
         if (m_breakObjects[i].m_active)
         {
@@ -788,7 +788,7 @@ void BreakManager_c::Render(bool8 renderAlphas)
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)TRUE);
 
-    for (int32 i = 0; i < 64; i++)
+    for (int32 i = 0; i < MAX_BREAK_OBJECTS; i++)
     {
         if (m_breakObjects[i].m_active)
         {
@@ -799,7 +799,7 @@ void BreakManager_c::Render(bool8 renderAlphas)
 
 BreakObject_c *BreakManager_c::GetFirstFreeSlot()
 {
-    for (int32 i = 0; i < 64; i++)
+    for (int32 i = 0; i < MAX_BREAK_OBJECTS; i++)
     {
         if (!m_breakObjects[i].m_active)
             return &m_breakObjects[i];
@@ -810,7 +810,7 @@ BreakObject_c *BreakManager_c::GetFirstFreeSlot()
 
 void BreakManager_c::ResetAll()
 {
-    for (int32 i = 0; i < 64; i++)
+    for (int32 i = 0; i < MAX_BREAK_OBJECTS; i++)
     {
         if (m_breakObjects[i].m_active)
         {
