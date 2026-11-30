@@ -52,6 +52,11 @@ draw** (#4450): the peds and CJ whole, with his arms and the skin the clothes bu
 day/night building and car pipelines** (#4451) are PC's code on RWMBR's node: the day/night colours blended on the
 CPU, the env maps and the cars' specular light. See [The renderer](#the-renderer-portlinuxrenderer).
 
+**Sound plays** (#4454): PC's audio device units are compiled as they are, on a DirectSound subset over OpenAL Soft
+(`port/linux/audio/`). Rendered to a wave file on a `GTASA_PORT_PLAY` run, the intro's cutscenes (PROLOG1's and
+PROLOG3's tracks) play with their speech and music, the stream alone at -17 to -40 dB RMS a second, and the
+sound effects come in after them. See [Audio](#audio-portlinuxaudio).
+
 `port/linux/tools/compile-report.py` compiles every unit with its own command, platform units included:
 
 | compiler (`-m32`) | port units | platform units (to be replaced) | all of src/ | links |
@@ -94,8 +99,8 @@ Pad.cpp, ControllerConfig.cpp and Frontend_PC.cpp compile with no change: the po
 | `paths.cpp` | the install folder, "My Documents" | the [data and user folders](#folders) |
 | `settings.cpp` | the registry | `settings.ini` in the user folder |
 | `cdstream_linux.cpp` | `IOP/cdstream/eecdstream_osw.cpp` | the CD stream on one pthread reader with `pread`, PC's queue and channels; `CdStreamSync` waits on a condition, so it can't miss a read's end as PC's semaphore can (the loading-screen stall under wine) |
-| `win32.cpp` | kernel32 | the Win32 subset: `SuspendThread` stops a thread at its next `Sleep` (`CAEStreamThread::Pause`), game paths are resolved without case for `fopen`, `chdir`, `mkdir` and `CreateFileA`, a component's trailing spaces and dots dropped as Win32 drops them, and a text-mode `fopen` drops CR LF's CR as MSVC's CRT does (the game's parsers test lines for `"\n"`) |
-| `aliases.cpp` | `config/aliases/` | functions the matching build links to another's code: `CPed::GetWantedLevel` (CPlayerPed's) and `CMessages::AddMessage`'s GxtChar overload |
+| `win32.cpp` | kernel32 | the Win32 subset: a thread procedure may be WINAPI or cdecl (`CAESmoothFadeThread::SmoothFadeProc` is cast to `LPTHREAD_START_ROUTINE`), `SuspendThread` stops a thread at its next `Sleep` (`CAEStreamThread::Pause`), game paths are resolved without case for `fopen`, `chdir`, `mkdir` and `CreateFileA`, a component's trailing spaces and dots dropped as Win32 drops them, and a text-mode `fopen` drops CR LF's CR as MSVC's CRT does (the game's parsers test lines for `"\n"`) |
+| `aliases.cpp` | `config/aliases/` | functions the matching build links to another's code: `CPed::GetWantedLevel` (CPlayerPed's), `CMessages::AddMessage`'s GxtChar overload, and `CAEMP3BankLoader`'s constructor and destructor (CAEBankLoader's) |
 
 What stands for phases 2-5 (`port/linux/stubs/`), each behind the interface its phase replaces:
 
@@ -106,10 +111,12 @@ What stands for phases 2-5 (`port/linux/stubs/`), each behind the interface its 
   skin2 only without GL ES 2) and the game's D3D9 units (TexturePool; Pipes/MBR and `CClouds::RenderHorizon`, which
   PC keeps in CustomCarEnvMapPipeline.cpp, only without GL ES 2: `renderer/pipes/` has them, #4451), and
   `RwD3D9SetStencilClear` (RWMBR's stencil clear value with GL ES 2, nothing without);
-- `audio_null.cpp`: `CAEAudioHardware` with 48 silent channels, so the audio engine's clients initialise as on PC, and
-  `CUserTracksStuff` with no tracks. A track goes through the stream thread's states (ready, its play time, stopped)
-  and each sound is a second long and doesn't loop, as the ambience's, the cutscenes' and the sound manager's waits
-  and play times need (#4578: the game's first frames hung in `StopAmbienceTrack`, then divided by a 0 length);
+- `audio_null.cpp`: only without OpenAL (`-DGTASA_PORT_AUDIO=null`, or no i386 OpenAL Soft 1.21 found; else see
+  [Audio](#audio-portlinuxaudio)): `CAEAudioHardware` with 48 silent channels, so the audio engine's clients
+  initialise as on PC. A track goes through the stream thread's states (ready, its play time, stopped) and each sound
+  is a second long and doesn't loop, as the ambience's, the cutscenes' and the sound manager's waits and play times
+  need (#4578: the game's first frames hung in `StopAmbienceTrack`, then divided by a 0 length);
+- `usertracks_null.cpp`: `CUserTracksStuff` with no tracks, for both audio devices (#4460);
 - `movie_null.cpp`: no movie plays, so the state machine goes past them as osw.cpp does without a player;
 - `vorbis_null.c`, only when pkg-config finds no i386 libvorbisfile: every Vorbis stream fails to open.
 
@@ -170,7 +177,11 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   quality effects), `AllowDistanceFog` (always, as PC), `eglGetProcAddress` (SDL's).
 - **The context and the swap.** The window asks for GL ES 2.0 with 24-bit depth and 8-bit stencil (as Android's own
   Linux port does). The render queue draws on its own thread, as on Android (`OS_ThreadMakeCurrent` makes the context
-  current there).
+  current there). RenderWare's close (`_rwOpenGLClose`, `PortRendererClose`) drains the queue and stops the thread;
+  what RenderWare queues after that runs on the main thread, which takes the context, as the window layer deletes it
+  right after `rsRWTERMINATE` (Android's OS layer kills the queue after `rsTERMINATE` and owns its EGL context beyond
+  that). The thread used to be still deleting the shutdown's buffers in the deleted context: #4601's crash at the
+  close, which looked like one a minute into play because the test runs closed the game then.
 - **The back buffer** is the video mode's size, PC's D3D9 back buffer: a framebuffer of that size is what RWMBR's
   "back buffer" target binds. The swap scales it into the window with `glBlitFramebuffer` (GL ES 3.0, which Mesa and
   the desktop drivers give an ES 2.0 request), keeping its aspect with black bars, so a full-screen window's size
@@ -236,9 +247,46 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
 - **Left to the pipelines' siblings**: the shaders' at most three directional lights (the third behind the mobile
   effect setting) and their lit colour ×1.5 (#4453; the lights' own ×1.5 in `EmuLighting.cpp` is gone, `PC:`); PC's render callback modulates an unlit prelit mesh by a non-white
   material colour (`D3D9pipe.c`'s TFACTOR), which RWMBR's doesn't, and the lit materials, light count and fog (#4602).
-  About a minute into the game the render queue's thread crashes deleting a vertex buffer (#4601). For matfx: the
-  environment map's own frame (`envMapData->frame`, PC's texture matrix from the frame and the camera), the dual pass's
-  and bump map's PC forms, and the skin's specular (×0.125, shader item 3) are left (#4453, #4615).
+  For matfx: the environment map's own frame (`envMapData->frame`, PC's texture matrix from the frame and the
+  camera), the dual pass's and bump map's PC forms, and the skin's specular (×0.125, shader item 3) are left (#4453,
+  #4615).
+
+### Audio (`port/linux/audio/`)
+
+PC's five audio device units, `AEAudioHardwarePC`, `AEAudioChannel`, `AEStaticChannel_PC`, `AEStreamingChannel` and
+`AESmoothFadeThread`, are compiled **as they are**: `include/prerelease/dsound.h` declares the DirectSound 8 interfaces
+they call, and `audio/dsound_openal.cpp` implements them on OpenAL Soft (built when pkg-config finds an i386 `openal`
+1.21 or later; `GTASA_PORT_AUDIO`: `auto`, `openal` or `null`). So everything above the device is PC's: the 48 software
+channels with their 30/28 ms smooth fades (`GetCaps` reports no free hardware 3D buffers, so `Initialise` takes PC's
+software path), the banks' sample rates through `CAEStaticChannel::SetAudioData` and its copies of a sound's loop, the
+48000 Hz stereo stream on its two 0x60000-byte slots, and `CAEStreamingChannel`'s play times, which the cutscenes and
+the radio follow. PC's bank and track loaders and its Vorbis decoder are generic code and read PC's data unchanged.
+
+- **A secondary buffer is an OpenAL source** playing a callback buffer (`AL_SOFT_callback_buffer`) that reads the
+  buffer's memory at its play cursor. `Lock` hands out that memory, `GetCurrentPosition` and `SetCurrentPosition` are
+  the cursor, `Play` with `DSBPLAY_LOOPING` wraps it, and `Stop` pauses the source, as DirectSound's keeps its place.
+  The streaming channel refills the slot behind the cursor exactly as on PC.
+- **Android's mapping, PC's numbers.** Android's `OALSource` is what stands where PC has an `IDirectSoundBuffer`
+  (`AESmoothFadeThread.h`), and Android's `OALManagement` makes one source per sound and its decibels a gain. Its
+  channel classes are PC's rewritten for its own data (MP3 banks, a 22050 Hz mono stream), so they're not taken: the
+  port keeps PC's and gives them OpenAL underneath. Volumes in hundredths of a decibel are `10^(mB/2000)`
+  (`DSBVOLUME_MIN` silent), the frequency is the source's pitch over the buffer's own rate, the device mixes at the
+  primary buffer's 48000 Hz with the listener's gain at 1 (items 40-41), basic stereo panning and no HRTF (item 45).
+  The listener is at the origin facing +y with -z up (`InitialisePrimaryBuffer`), z changes sign (DirectSound is
+  left-handed), the zero roll-off is OpenAL's `AL_NONE` distance model (the game rolls sounds off itself), and a 2D
+  buffer (the stream, the silence) goes to the speakers as it is (`AL_DIRECT_CHANNELS_SOFT`).
+- **Not there yet:** EAX (`IKsPropertySet` is refused, so `InitialiseEAX` leaves `m_nDA8` at 2 and no reverb is set:
+  #4455) and the radio's bass boost (`SetFX` is refused, so `CAEStreamingChannel::InitialiseEQ` fails and
+  `SetBassEQ` does nothing: #4631). Without an OpenAL device, `CAEAudioHardware::Initialise` fails, as it does on PC
+  without DirectSound, and the game stops loading: `ALSOFT_DRIVERS=null` runs it silently.
+
+To hear nothing and check the sound, render it to a file with OpenAL Soft's wave writer, which runs in real time:
+
+```sh
+printf '[general]\ndrivers=wave\n[wave]\nfile=/tmp/gta.wav\n' > /tmp/alsoft.conf
+python3 port/linux/tools/xvfb-check.py build/linux/gta_sa <the game's folder> --windowed --seconds 80 \
+  --env ALSOFT_CONF=/tmp/alsoft.conf --env ALSOFT_DRIVERS=wave --env GTASA_PORT_PLAY=1
+```
 
 ### Folders
 
@@ -293,12 +341,17 @@ How a unit gets through:
   (`DIJOYSTATE2`, `DSCAPS`, `WAVEFORMATEX`, `CRITICAL_SECTION`, `IStream`). They also declare one **Win32 subset**: the
   kernel calls generic units make (timers, the clock, plain files, threads, semaphores, critical sections, `lstr*`), and
   the three cursor calls. `platform/win32.cpp` implements the kernel ones on POSIX.
+- The one exception is DirectSound: `prerelease/dsound.h` declares the DirectSound 8 interfaces PC's audio device units
+  call, and `audio/dsound_openal.cpp` implements them on OpenAL, so those units compile as they are
+  ([Audio](#audio-portlinuxaudio)).
 - Any other Win32 or DirectX call stays undeclared on purpose. A unit that makes one is a platform unit.
 - Defines: `PLATFORM_LINUX` for the OS's code, and #4421's `GTA_PORT` for the portable, architecture-dependent forms
   (pointer-wide ids, the pools' slot checks), so an x86-64 build later needs no other switch.
 - Flags: `-std=gnu++98` (cl 13's C++), `-funsigned-char` for the game (`/J`), the precompiled header's text forced in
   (`/FI`), `-iquote` of each source's folder (cl searches the folders of every open file), `-Wno-narrowing`, and with
-  clang `-fdelayed-template-parsing`.
+  clang `-fdelayed-template-parsing` and `-fno-strict-return` (cl returns what's in eax from a function that ends
+  without a return, as `AEVorbisDecoder.cpp`'s `vorbisCloseCB` does; clang took the end as unreachable and ran on into
+  `vorbisSeekCB` from libvorbisfile's `ov_clear`).
 
 ## Inventory
 
@@ -381,7 +434,8 @@ Android's audio is OpenAL. `Code/Audio/OALManagement.cpp/.h` has `OALBase`, `OAL
 list under `OS_Mutex`.
 
 - `AEAudioHardwarePC.cpp`, `AEAudioChannel`, `AEStaticChannel_PC` and `AEStreamingChannel` are PC's classes, ported to
-  OpenAL sources.
+  OpenAL sources. The Linux port keeps PC's own and puts OpenAL under their DirectSound calls instead
+  ([Audio](#audio-portlinuxaudio)).
 - `AEDataStream` uses `OS_File*`, keeping the encryption flag.
 - `AEStreamThread` and `AESmoothFadeThread` use `OS_Thread`.
 - What it needs: OpenAL Soft (vendored there as 1.15.1, `OSWrapper/OAL/Soft`) and mpg123, which Android uses for its
@@ -482,15 +536,15 @@ item says what's PC's truth. "Exclude" means don't port it; "PC values" means po
 **Audio**
 
 40. **22050 Hz context** (`AEAudioHardwarePC.cpp:116`). PC's 48000 Hz primary buffer and 44100 Hz channels
-    (`src/Game/Audio/AEAudioHardwarePC.cpp` 780/810).
+    (`src/Game/Audio/AEAudioHardwarePC.cpp` 780/810). Done (#4454): a 48000 Hz device, the banks' own rates.
 41. **Listener gain 0.5** and `AL_NONE` distance model. PC's level (1.0), checked for loudness against the Windows
-    build.
-42. **25 channels.** PC's: the hardware's channels − 7, or 48 software ones.
+    build. The gain is 1 (#4454); the loudness check against Windows is #4631.
+42. **25 channels.** PC's: the hardware's channels − 7, or 48 software ones. Done (#4454): 48 software ones.
 43. **MP3 banks and tracks** (`AEMP3BankLoader`, `AEMP3TrackLoader`, `AEMP3Decoder`). Exclude: PC's
-    `AEPCBankLoader`, `AEPCTrackLoader` and `AEVorbisDecoder` on PC's data. Glue: PC's PCM in `OALBuffer`s, and
-    streams on OpenAL's buffer queue.
+    `AEPCBankLoader`, `AEPCTrackLoader` and `AEVorbisDecoder` on PC's data. Done (#4454): PC's loaders and channels as
+    they are, on OpenAL callback buffers.
 44. **No EAX.** Glue: OpenAL Soft's EFX reverb set to what `InitialiseEAX` asks (`src/Game/Audio/AEAudioHardwarePC.cpp:65`),
-    or a documented loss.
+    or a documented loss (#4455).
 45. **HRTF and OpenSL pause.** Exclude.
 46. **`MS_Autotune`, `MS_SFXVolume`, `MS_MusicVolume`.** PC's frontend preferences.
 47. **User tracks** are Windows-only on PC (WMA, QuickTime). Glue: a portable decoder if they're wanted.
@@ -590,8 +644,10 @@ The compat layer, the stand-in headers, the Win32 subset, the CMake build, and t
 
 ### Phase 3: audio (2–3 weeks)
 
-- Bring Android's `OALManagement` and its OpenAL forms of `AEAudioHardwarePC`, `AEAudioChannel`, `AEStaticChannel_PC`,
-  `AEStreamingChannel` and `AESmoothFadeThread` in under the switch, with PC's numbers (audio items 40-46).
+- Done (#4454), another way than planned: PC's own `AEAudioHardwarePC`, `AEAudioChannel`, `AEStaticChannel_PC`,
+  `AEStreamingChannel` and `AESmoothFadeThread` on a DirectSound subset over OpenAL, with Android's mapping and PC's
+  numbers (audio items 40-46; see [Audio](#audio-portlinuxaudio)). Was: bring Android's `OALManagement` and its
+  OpenAL forms of those classes in under the switch.
 - Keep PC's bank and track loaders and the Vorbis decoder.
 - EAX becomes EFX, or a documented loss.
 - User tracks get a Vorbis/WAV (optional MP3) decoder and an XDG music folder.

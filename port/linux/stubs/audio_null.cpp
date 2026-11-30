@@ -1,7 +1,6 @@
-// The audio device until phase 3: CAEAudioHardware (AEAudioHardwarePC.cpp's DirectSound and EAX) as a device with no
-// channels, and CUserTracksStuff (AEUserRadioTrackManager.cpp's user tracks, Windows' shell and decoders) with no
-// tracks. Phase 3 puts Android's OpenAL layer (OALManagement) behind the same class with PC's numbers
-// (docs/linux-port.md#audio).
+// The audio device without OpenAL (GTASA_PORT_AUDIO=null, or no i386 OpenAL found): CAEAudioHardware
+// (AEAudioHardwarePC.cpp's DirectSound and EAX) as a device with no sound. With OpenAL, PC's units are compiled on
+// audio/dsound_openal.cpp instead (docs/linux-port.md#audio-portlinuxaudio).
 //
 // Banks and sounds report themselves loaded, so the audio engine's loaders don't wait for them; nothing plays, and the
 // stream thread is never started. A track goes through the states the stream thread would report (GetTrackPlayTime's
@@ -9,7 +8,6 @@
 // the ambience, the radio and the cutscenes wait on them (CAudioEngine::StopAmbienceTrack's loop, before the intro's
 // cutscene, never ended on a constant -1).
 #include "Audio/AEAudioHardware.h"
-#include "Audio/AEUserRadioTrackManager.h"
 #include "Audio/AEStreamingChannel.h"
 
 #include <string.h>
@@ -119,37 +117,6 @@ void CAEAudioHardware::SetBassSetting(Int8, float) {}
 void CAEAudioHardware::SetChannelFlags(Int16, UInt16, Int16) {}
 void CAEAudioHardware::DisableBassEq() {}
 void CAEAudioHardware::EnableBassEq() {}
-
-CUserTracksStuff userTracksStuff;
-
-CUserTracksStuff::CUserTracksStuff()
-{
-    m_pTrackInfo = NULL;
-    m_bTracksLoaded = false;
-    m_bInitialised = false;
-    m_nNumTracks = 0;
-    memset(m_bDecoderAvailable, 0, sizeof(m_bDecoderAvailable));
-    m_ThreadID = 0;
-    m_hThread = NULL;
-    m_nScanState = 0;
-}
-
-CUserTracksStuff::~CUserTracksStuff() {}
-
-void CUserTracksStuff::SetScanState(Int32 state) { m_nScanState = state; }
-void CUserTracksStuff::Func4f2fb0() {}
-Int32 CUserTracksStuff::GetNextTrackID() { return -1; }
-Int8 CUserTracksStuff::GetPlayMode() { return 0; }
-void CUserTracksStuff::SetLastTrackID(Int32) {}
-bool CUserTracksStuff::InitializeUtrax() { return false; }
-CAEStreamingDecoder *CUserTracksStuff::CreateDecoder(Int32) { return NULL; }
-void CUserTracksStuff::CancelScan() {}
-// the scan ends at once, finding nothing (3: failed, as with no "User Tracks" folder)
-bool CUserTracksStuff::startUtraxThread()
-{
-    m_nScanState = 3;
-    return true;
-}
 
 // The stream thread's channel (AEStreamingChannel.cpp, AEAudioChannel.cpp): the null device makes none and never
 // starts the thread, so these are only for its calls to link

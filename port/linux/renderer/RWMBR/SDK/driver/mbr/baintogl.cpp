@@ -1026,4 +1026,7 @@ RwBool _rwOpenGLOpen()
 
 void _rwOpenGLClose()
 {
+    // PC: the render queue's thread stops before the window layer deletes the GL context (Android's OS layer kills
+    // the queue after rsTERMINATE)
+    PortRendererClose();
 }

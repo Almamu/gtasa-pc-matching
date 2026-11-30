@@ -1,6 +1,14 @@
 # The units of src/ the Linux port replaces as a whole (docs/linux-port.md#inventory). They're left out of the
 # port's libraries and kept in gtasa_survey (not built by default), so tools/compile-report.py still measures them.
 # A unit leaves this list when it compiles on Linux under PLATFORM_LINUX or has its replacement in platform/.
+# PC's audio device units: platform units only in a build without OpenAL (CMakeLists.txt's GTASA_PORT_AUDIO)
+set(GTASA_AUDIO_DEVICE_UNITS
+  src/Game/Audio/AEAudioHardwarePC.cpp
+  src/Game/Audio/AEAudioChannel.cpp
+  src/Game/Audio/AEStaticChannel_PC.cpp
+  src/Game/Audio/AEStreamingChannel.cpp
+  src/Game/Audio/AESmoothFadeThread.cpp
+)
 set(GTASA_PLATFORM_UNITS
   # the window, messages, registry, DirectInput devices, video modes, movies (QuickTime): the PC platform layer
   src/Game/win/osw.cpp
@@ -8,12 +16,8 @@ set(GTASA_PLATFORM_UNITS
   src/Game/IOP/cdstream/eecdstream_osw.cpp
   # Winsock, never used by the single-player game
   src/Game/Network/NetworkPC.cpp
-  # DirectSound and EAX: becomes OpenAL (Android's OALManagement layer, with PC's rates and mixing)
-  src/Game/Audio/AEAudioHardwarePC.cpp
-  src/Game/Audio/AEAudioChannel.cpp
-  src/Game/Audio/AEStaticChannel_PC.cpp
-  src/Game/Audio/AEStreamingChannel.cpp
-  src/Game/Audio/AESmoothFadeThread.cpp
+  # DirectSound and EAX: compiled as they are on OpenAL (audio/dsound_openal.cpp), unless the port is built without it
+  ${GTASA_AUDIO_DEVICE_UNITS}
   # user tracks' Windows decoders (WMA via the WMF SDK, QuickTime) and the shell's folders
   src/Game/Audio/AEWMADecoder.cpp
   src/Game/Audio/AudioFileQT.cpp

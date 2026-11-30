@@ -4,7 +4,8 @@
 # given only here, and its Win32/DirectX stand-in headers (include/) are only in this build's search path.
 #
 # It compiles every unit of src/ that isn't a platform unit (platform-units.cmake), the game's third-party libraries,
-# the port's platform layer (platform/: SDL2 or headless; stubs/: no audio or movies yet, the D3D9 entry points) and
+# the port's platform layer (platform/: SDL2 or headless; stubs/: no movies yet, the D3D9 entry points), the audio
+# device (audio/: DirectSound on OpenAL) and
 # the renderer (renderer/: Android's RWMBR GL ES 2 driver, with SDL2), and links them into gta_sa (docs/linux-port.md).
 #   cmake -S port/linux -B build/linux -DCMAKE_BUILD_TYPE=RelWithDebInfo
 #   cmake --build build/linux -- -k                  (gta_sa)
@@ -29,6 +30,27 @@ if(PKG_CONFIG_FOUND)
 endif()
 
 include(${CMAKE_CURRENT_SOURCE_DIR}/platform-units.cmake)
+
+# The audio device (phase 3, docs/linux-port.md#audio): PC's DirectSound units (AEAudioHardwarePC, AEAudioChannel,
+# AEStaticChannel_PC, AEStreamingChannel, AESmoothFadeThread) compiled as they are, on audio/dsound_openal.cpp's
+# DirectSound subset over OpenAL Soft (1.21 or later, for AL_SOFT_callback_buffer); or, without it, the null device
+# (stubs/audio_null.cpp: nothing sounds)
+set(GTASA_PORT_AUDIO "auto" CACHE STRING "The audio device: openal, null, or auto (openal if found)")
+set_property(CACHE GTASA_PORT_AUDIO PROPERTY STRINGS auto openal null)
+if(PKG_CONFIG_FOUND AND NOT GTASA_PORT_AUDIO STREQUAL "null")
+  pkg_check_modules(OPENAL IMPORTED_TARGET openal>=1.21)
+endif()
+if(GTASA_PORT_AUDIO STREQUAL "openal" AND NOT OPENAL_FOUND)
+  message(FATAL_ERROR "GTASA_PORT_AUDIO is openal, but pkg-config finds no (i386) openal 1.21 or later")
+endif()
+if(OPENAL_FOUND)
+  list(REMOVE_ITEM GTASA_PLATFORM_UNITS ${GTASA_AUDIO_DEVICE_UNITS})
+  set(AUDIO_SOURCES audio/dsound_openal.cpp)
+  message(STATUS "Linux port: audio OpenAL")
+else()
+  set(AUDIO_SOURCES stubs/audio_null.cpp)
+  message(STATUS "Linux port: audio null")
+endif()
 
 file(GLOB_RECURSE GAME_SOURCES RELATIVE ${ROOT} CONFIGURE_DEPENDS ${ROOT}/src/Game/*.cpp ${ROOT}/src/Game/*.c)
 file(GLOB_RECURSE RW_SOURCES RELATIVE ${ROOT} CONFIGURE_DEPENDS ${ROOT}/src/RenderWare/*.c)
@@ -64,6 +86,10 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   # cl 13 parses a template's body at its instantiation: TaskSeekEntity.h names CPedGroups and CTaskSimpleStandStill
   # before any header declares them (docs/linux-port.md#c-dialect)
   target_compile_options(gtasa_port_flags INTERFACE $<$<COMPILE_LANGUAGE:CXX>:-fdelayed-template-parsing>)
+  # cl returns what's in eax from a non-void function that ends without a return (AEVorbisDecoder.cpp's vorbisCloseCB,
+  # whose original returns what Close leaves there); clang's C++ takes the end as unreachable and runs on into the
+  # next function (vorbisSeekCB, from libvorbisfile's ov_clear)
+  target_compile_options(gtasa_port_flags INTERFACE $<$<COMPILE_LANGUAGE:CXX>:-fno-strict-return>)
 elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
   # gcc 14 and later can make that a warning, -Wtemplate-body (an earlier gcc refuses those units)
   if(CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 14)
@@ -193,9 +219,15 @@ endif()
 
 # the ones that read the game's headers get its flags (the precompiled header's text, /J)
 set(PLATFORM_GAME_SOURCES platform/osw_linux.cpp platform/cdstream_linux.cpp platform/aliases.cpp ${WINDOW_SOURCE}
-    ${RENDER_SOURCE} stubs/audio_null.cpp)
+    ${RENDER_SOURCE} stubs/usertracks_null.cpp)
 set(PLATFORM_SOURCES platform/win32.cpp platform/crt.c platform/paths.cpp platform/settings.cpp stubs/movie_null.cpp
     ${PLATFORM_GAME_SOURCES})
+if(OPENAL_FOUND)
+  list(APPEND PLATFORM_SOURCES ${AUDIO_SOURCES})
+else()
+  list(APPEND PLATFORM_GAME_SOURCES ${AUDIO_SOURCES})
+  list(APPEND PLATFORM_SOURCES ${AUDIO_SOURCES})
+endif()
 if(NOT VORBISFILE_FOUND)
   # no (i386) libvorbisfile: PC's Vorbis streams open as failed until it's there (docs/linux-port.md#dependencies)
   list(APPEND PLATFORM_SOURCES stubs/vorbis_null.c)
@@ -209,6 +241,9 @@ endforeach()
 if(SDL2_FOUND)
   target_link_libraries(gtasa_platform PRIVATE PkgConfig::SDL2)
 endif()
+if(OPENAL_FOUND)
+  target_link_libraries(gtasa_platform PRIVATE PkgConfig::OPENAL)
+endif()
 
 # The game: every port unit, RenderWare, the libraries and the platform layer
 add_executable(gta_sa $<TARGET_OBJECTS:gtasa_game> $<TARGET_OBJECTS:gtasa_renderware>
@@ -220,6 +255,9 @@ if(SDL2_FOUND)
 endif()
 if(GLESV2_FOUND)
   target_link_libraries(gta_sa PRIVATE PkgConfig::GLESV2)
+endif()
+if(OPENAL_FOUND)
+  target_link_libraries(gta_sa PRIVATE PkgConfig::OPENAL)
 endif()
 
 # the platform units, compiled as they are: not built by default, there for compile-report.py's count

@@ -328,6 +328,9 @@ void OS_DebugOut(const char *str) { fputs(str, stderr); }
 // which comes here (_rwOpenGLOpen)
 bool PortRendererOpen()
 {
+    // opened again after a close: the queue already runs on this thread (PortRendererClose)
+    if (renderQueue)
+        return true;
     if (!PortWindowCreateGLContext())
         return false;
     OS_ThreadMakeCurrent();
@@ -336,4 +339,26 @@ bool PortRendererOpen()
     renderQueue->ApplyQueued();
     renderQueue->Flush();
     return true;
+}
+
+// defined in rq/RenderQueue.cpp
+extern bool KillGraphicsThread;
+extern OSThreadHandle GraphicsThreadHandle;
+
+// RwEngineClose (_rwOpenGLClose): the render queue's thread runs what's queued and stops, and what RenderWare queues
+// from then on runs on this thread, which takes the GL context. Android's never stops while RenderWare closes (its OS
+// layer flushes and kills the queue after rsTERMINATE, and owns the EGL context beyond that); PC's window layer
+// deletes the context right after rsRWTERMINATE, while the thread could still be deleting the buffers the game's
+// shutdown queued, in a context that no longer existed (#4601)
+void PortRendererClose()
+{
+    if (!renderQueue || !renderQueue->multiThread)
+        return;
+    renderQueue->Flush();
+    KillGraphicsThread = true;
+    OS_ThreadWait(GraphicsThreadHandle);
+    OS_ThreadClose(GraphicsThreadHandle);
+    GraphicsThreadHandle = NULL;
+    renderQueue->multiThread = false;
+    OS_ThreadMakeCurrent();
 }

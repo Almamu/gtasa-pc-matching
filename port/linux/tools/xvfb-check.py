@@ -9,7 +9,7 @@ It starts Xvfb on a free display (and a window manager if --wm names one: full s
 reports the window (title, size, map state, _NET_WM_STATE), then closes the game: SIGTERM, which SDL turns into its
 quit event as for the window's close button, or Alt+F4 through the window manager (--close wm). It prints the game
 states the trace passed, how the game ended and the trace's SDL2 lines, and exits 0 if the window was viewable and
-the game exited 0 by itself after the close.
+the game exited 0 by itself after the close, with no crash printed.
 
 The user folder is a fresh temporary one unless $GTASA_USER_DIR is set. The game never sees the desktop's display:
 WAYLAND_DISPLAY is dropped and SDL_VIDEODRIVER is x11. Needs Xvfb, xdotool, xwininfo and xprop on PATH:
@@ -139,7 +139,9 @@ def main():
         print("exit:", code)
         if args.log:
             print("log:", log_path)
-        ok = window is not None and window["map state"] == "IsViewable" and code == 0
+        # a crash on another thread while the game exits can print its "signal" line and still end in exit 0 (#4601)
+        crashed = re.search(r"^signal \d+", text, re.M) is not None
+        ok = window is not None and window["map state"] == "IsViewable" and code == 0 and not crashed
         return 0 if ok else 1
     finally:
         for process in (game, wm, xvfb):

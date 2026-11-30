@@ -22,6 +22,8 @@
 
 extern "C" const IID IID_IUnknown = {0x00000000, 0x0000, 0x0000, {0xC0, 0, 0, 0, 0, 0, 0, 0x46}};
 extern "C" const IID IID_IStream = {0x0000000C, 0x0000, 0x0000, {0xC0, 0, 0, 0, 0, 0, 0, 0x46}};
+// COM has nothing to start here: the audio device (audio/dsound_openal.cpp) is a plain C++ object
+extern "C" HRESULT WINAPI CoInitialize(LPVOID) { return S_OK; }
 
 namespace {
 
@@ -267,12 +269,35 @@ BOOL WINAPI CloseHandle(HANDLE object)
     return TRUE;
 }
 
+// A thread procedure is WINAPI (stdcall: it pops its parameter), or cdecl cast to LPTHREAD_START_ROUTINE, as
+// CAESmoothFadeThread::SmoothFadeProc is (AESmoothFadeThread.cpp): Windows' thread start tolerates either, as its frame
+// is never returned to. The stack pointer is kept across the call so both return cleanly; called as stdcall, the cdecl
+// one left its parameter behind and its return went astray.
+static DWORD CallThreadStart(LPTHREAD_START_ROUTINE start, LPVOID parameter)
+{
+#if defined(__i386__)
+    DWORD result;
+    __asm__ volatile("movl %%esp, %%esi\n\t"
+                     "andl $-16, %%esp\n\t"
+                     "subl $12, %%esp\n\t"
+                     "pushl %2\n\t"
+                     "call *%1\n\t"
+                     "movl %%esi, %%esp"
+                     : "=a"(result)
+                     : "r"(start), "r"(parameter)
+                     : "esi", "ecx", "edx", "memory", "cc");
+    return result;
+#else
+    return start(parameter);
+#endif
+}
+
 static void *ThreadMain(void *parameter)
 {
     ThreadHandle *thread = static_cast<ThreadHandle *>(parameter);
     currentThread = thread;
     WaitWhileSuspended();
-    return (void *)(uintptr_t)thread->start(thread->parameter);
+    return (void *)(uintptr_t)CallThreadStart(thread->start, thread->parameter);
 }
 
 HANDLE WINAPI CreateThread(LPSECURITY_ATTRIBUTES, SIZE_T, LPTHREAD_START_ROUTINE start, LPVOID parameter, DWORD flags,
