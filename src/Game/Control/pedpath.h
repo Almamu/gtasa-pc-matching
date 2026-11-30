@@ -7,6 +7,21 @@ class CEntity;
 class CPtrList;
 class CVector;
 
+// CalcPedRoute's grid: 40 x 40 cells of 0.7 units (28 a side, 14 either way of the middle), 39 the last cell's index;
+// the target has to be within 85% of the side. The blockades keep 0.3 units round a vehicle's or object's box. The
+// search's distances: a straight step costs 5 and a diagonal 7, in 416 buckets, and it gives up after 414
+#define PEDPATH_GRID_SIZE 40  // real name unknown
+#define PEDPATH_GRID_LAST 39  // real name unknown
+#define PEDPATH_CELL_SIZE 0.7f  // real name unknown
+#define PEDPATH_GRID_WIDTH 28.0f  // real name unknown
+#define PEDPATH_GRID_HALF_WIDTH 14.0f  // real name unknown
+#define PEDPATH_TARGET_RANGE_FRACTION 0.85f  // real name unknown
+#define PEDPATH_BLOCKADE_MARGIN 0.3f  // real name unknown
+#define PEDPATH_STEP_DIST 5  // real name unknown
+#define PEDPATH_DIAG_STEP_DIST 7  // real name unknown
+#define PEDPATH_NUM_DIST_BUCKETS 416  // real name unknown
+#define PEDPATH_MAX_SEARCH_DIST 414  // real name unknown
+
 class CPedPathNode
 {
 public:
@@ -47,8 +62,11 @@ public:
     static void PossiblyAddThisNode(CPedPathNode *pNode, Int16 Distance, CPedPathNode *pDistList);
     static void RemoveNodeFromList(CPedPathNode *pNode);
     static void AddNodeToList(CPedPathNode *pNode, Int16 Dist, CPedPathNode *pDistList);
-    static void AddBlockade(CEntity *pEntity, CPedPathNode (*aNodes)[40], CVector *pTopLeftPoint);
-    static void AddBlockadeSectorList(CPtrList &list, CPedPathNode (*aNodes)[40], CVector *pTopLeftPoint);
-    static void AddBuildingBlockade(CEntity *pEntity, CPedPathNode (*aNodes)[40], CVector *pTopLeftPoint);
-    static void AddBuildingBlockadeSectorList(CPtrList &list, CPedPathNode (*aNodes)[40], CVector *pTopLeftPoint);
+    static void AddBlockade(CEntity *pEntity, CPedPathNode (*aNodes)[PEDPATH_GRID_SIZE], CVector *pTopLeftPoint);
+    static void AddBlockadeSectorList(CPtrList &list, CPedPathNode (*aNodes)[PEDPATH_GRID_SIZE],
+                                      CVector *pTopLeftPoint);
+    static void AddBuildingBlockade(CEntity *pEntity, CPedPathNode (*aNodes)[PEDPATH_GRID_SIZE],
+                                    CVector *pTopLeftPoint);
+    static void AddBuildingBlockadeSectorList(CPtrList &list, CPedPathNode (*aNodes)[PEDPATH_GRID_SIZE],
+                                              CVector *pTopLeftPoint);
 };

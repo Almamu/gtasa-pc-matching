@@ -131,7 +131,7 @@ void CPathFind::Init()
     }
 
     for (C = 0; C < NUM_PATH_INTERIOR_AREAS; C++)
-        InteriorID[C] = 0xffffffff;
+        InteriorID[C] = PF_EMPTY_INTERIOR_ID;
 }
 
 void CPathFind::ReInit()
@@ -278,8 +278,8 @@ void CPathFind::ComputeRoute(const UInt8 GraphType, const CVector &StartCoors, c
 
     CNodeAddress pathNodes[8];
 
-    DoPathSearch(GraphType, StartCoors, StartNode, TargetCoors, pathNodes, &iPathSize, 8, NULL, 999999.9f, NULL,
-                 999999.9f, false, EmptyNodeAddress, false, false);
+    DoPathSearch(GraphType, StartCoors, StartNode, TargetCoors, pathNodes, &iPathSize, 8, NULL, PF_HUGE_DIST, NULL,
+                 PF_HUGE_DIST, false, EmptyNodeAddress, false, false);
 
     int i;
     route.Clear();
@@ -325,7 +325,7 @@ void CPathFind::DoPathSearch(UInt8 GraphType, CVector StartCoors, CNodeAddress S
     {
         *pNumNodesGiven = 0;
         if (pDistance)
-            *pDistance = 100000.0f;
+            *pDistance = PF_NO_PATH_DIST;
         return;
     }
 
@@ -339,7 +339,7 @@ void CPathFind::DoPathSearch(UInt8 GraphType, CVector StartCoors, CNodeAddress S
     {
         *pNumNodesGiven = 0;
         if (pDistance)
-            *pDistance = 100000.0f;
+            *pDistance = PF_NO_PATH_DIST;
         return;
     }
 
@@ -358,7 +358,7 @@ void CPathFind::DoPathSearch(UInt8 GraphType, CVector StartCoors, CNodeAddress S
     {
         *pNumNodesGiven = 0;
         if (pDistance)
-            *pDistance = 100000.0f;
+            *pDistance = PF_NO_PATH_DIST;
         return;
     }
 
@@ -474,7 +474,7 @@ void CPathFind::DoPathSearch(UInt8 GraphType, CVector StartCoors, CNodeAddress S
         CurrentHashValue = CurrentRoughDist & (PF_HASH_TABLE_SIZE - 1);
 
         if (NodesOnListDuringPathfinding == 0 || CurrentRoughDist > MaxSearchDistance ||
-            NumNodesToBeCleared >= PF_MAXNUMNODES_INSEARCH - 50)
+            NumNodesToBeCleared >= PF_MAXNUMNODES_INSEARCH - PF_CLEAR_LIST_MARGIN)
         {
             *pNumNodesGiven = 0;
 
@@ -514,7 +514,7 @@ void CPathFind::DoPathSearch(UInt8 GraphType, CVector StartCoors, CNodeAddress S
                 {
                     pBacktrackNode = pNeighbourNode;
                     pNodeList[(pNumNodesGiven[0])++] = pBacktrackNode->Address;
-                    Neighbours = 29030;  // ends the loop: on to the next step
+                    Neighbours = PF_NEIGHBOURS_DONE;  // ends the loop: on to the next step
                 }
             }
         }
@@ -647,7 +647,7 @@ void CPathFind::CountFloodFillGroups(UInt8 GraphType)
                 {
                     pCandidateNode->Group = CurrentColour;
                     if (pCandidateNode->Group == 0)
-                        pCandidateNode->Group = 128;
+                        pCandidateNode->Group = PF_WRAPPED_COLOUR_GROUP;
                     pCandidateNode->SetNext(pToDoList);
                     pToDoList = pCandidateNode;
                 }
@@ -732,8 +732,8 @@ void CPathFind::FindNextNodeWandering(UInt8 GraphType, CVector CurrentCoors, CNo
     // (#1075). The re-tests of pCurrentNode are threaded away, so the near path reaches the IsEmpty test below directly
     if (!pCurrentNode || pCurrentNode->IsEmpty() ||
         (CurrentCoors - FindNodePointer(*pCurrentNode)->GetCoors()).Magnitude() >
-            CMaths::Max(7.0f, FindNodePointer(*pCurrentNode)->Width / 8.0f))
-        StartNode = FindNodeClosestToCoors(CurrentCoors, GraphType, 999999.9f, false, false, false, false, false);
+            CMaths::Max(PF_WANDER_MAX_NODE_DIST, FindNodePointer(*pCurrentNode)->Width / PF_COORS_SCALE))
+        StartNode = FindNodeClosestToCoors(CurrentCoors, GraphType, PF_HUGE_DIST, false, false, false, false, false);
     else
         StartNode = *pCurrentNode;
 
@@ -781,28 +781,28 @@ void CPathFind::FindNextNodeWandering(UInt8 GraphType, CVector CurrentCoors, CNo
                         if (DiffX >= 0.0f)
                         {
                             if (DiffX > CMaths::Abs(DiffY) * 2.0f)
-                                *pDirectionFound = 2;
+                                *pDirectionFound = PF_DIR_EAST;
                             else if (DiffY > DiffX * 2.0f)
-                                *pDirectionFound = 0;
+                                *pDirectionFound = PF_DIR_NORTH;
                             else if (DiffY < DiffX * -2.0f)
-                                *pDirectionFound = 4;
+                                *pDirectionFound = PF_DIR_SOUTH;
                             else if (DiffY > 0.0f)
-                                *pDirectionFound = 1;
+                                *pDirectionFound = PF_DIR_NORTH_EAST;
                             else
-                                *pDirectionFound = 3;
+                                *pDirectionFound = PF_DIR_SOUTH_EAST;
                         }
                         else
                         {
                             if ((-DiffX) > CMaths::Abs(DiffY) * 2.0f)
-                                *pDirectionFound = 6;
+                                *pDirectionFound = PF_DIR_WEST;
                             else if (DiffY > -DiffX * 2.0f)
-                                *pDirectionFound = 0;
+                                *pDirectionFound = PF_DIR_NORTH;
                             else if (DiffY < DiffX * 2.0f)
-                                *pDirectionFound = 4;
+                                *pDirectionFound = PF_DIR_SOUTH;
                             else if (DiffY > 0.0f)
-                                *pDirectionFound = 7;
+                                *pDirectionFound = PF_DIR_NORTH_WEST;
                             else
-                                *pDirectionFound = 5;
+                                *pDirectionFound = PF_DIR_SOUTH_WEST;
                         }
                     }
                 }
@@ -862,9 +862,9 @@ UInt8 CPathFind::GeneratePedCreationCoors(float CentreX, float CentreY, float Mi
     bool bOnScreen, FoundGround;
     Int32 Node1;
     CPathNode *pNode1, *pTargetNode;
-    Int32 DensityWeAreLookingFor = CGeneral::GetRandomNumberInRange(0, 15);
+    Int32 DensityWeAreLookingFor = CGeneral::GetRandomNumberInRange(0, PF_MAX_DENSITY);
 
-    TestDist = MaxRad + 30.0f;
+    TestDist = MaxRad + PF_PED_CREATION_RANGE_MARGIN;
     // Accepted as the original's: UB, a bracket libGTASA's columns can't see
     // (maintainer, 2026-11-20, #3296; was FAKEMATCH #1766).
     // The brackets give C2 one more temporary ahead of DistNode2's (tv219 and tv256 for tv223 and tv218), which is
@@ -883,7 +883,7 @@ UInt8 CPathFind::GeneratePedCreationCoors(float CentreX, float CentreY, float Mi
     // libGTASA steps Tries as a statement at the body's end (2777:8), with only the compare on the
     // header's row (2671:2): `while (Tries < 300) { ... Tries++; }`. That and a step-less `for` are 2 bytes off at +214
     // (the DistNode2 term's temporaries, which the TestDistSqr brackets above order)
-    for (; Tries < 300; Tries++)
+    for (; Tries < PF_PED_CREATION_TRIES; Tries++)
     {
         if (pNodes[Region] && NumNodesPedNodes[Region])
         {
@@ -919,7 +919,7 @@ UInt8 CPathFind::GeneratePedCreationCoors(float CentreX, float CentreY, float Mi
 
                                 if (DistNode1 < MaxRad || DistNode2 < MaxRad)
                                 {
-                                    for (Tries2 = 0; Tries2 < 5; Tries2++)
+                                    for (Tries2 = 0; Tries2 < PF_PED_CREATION_POINT_TRIES; Tries2++)
                                     {
                                         *pFraction = (CGeneral::GetRandomNumber() & 255) / 256.0f;
 
@@ -932,11 +932,13 @@ UInt8 CPathFind::GeneratePedCreationCoors(float CentreX, float CentreY, float Mi
 
                                         if (pInvCam)
                                         {
-                                            bOnScreen = TheCamera.IsSphereVisible(Coors, 2.0f, pInvCam);
+                                            bOnScreen = TheCamera.IsSphereVisible(
+                                                Coors, PF_PED_CREATION_VISIBLE_RADIUS, pInvCam);
                                         }
                                         else
                                         {
-                                            bOnScreen = TheCamera.IsSphereVisible(Coors, 2.0f);
+                                            bOnScreen = TheCamera.IsSphereVisible(
+                                                Coors, PF_PED_CREATION_VISIBLE_RADIUS);
                                         }
 
                                         if ((bOnScreen && Dist > MinRad && Dist < MaxRad) ||
@@ -947,11 +949,12 @@ UInt8 CPathFind::GeneratePedCreationCoors(float CentreX, float CentreY, float Mi
                                             *pToNode = pTargetNode->Address;
                                             *pResult = Coors;
 
-                                            GroundZ = CWorld::FindGroundZFor3DCoord(Coors.x, Coors.y, Coors.z + 2.0f,
-                                                                                    &FoundGround, NULL);
+                                            GroundZ = CWorld::FindGroundZFor3DCoord(
+                                                Coors.x, Coors.y, Coors.z + PF_PED_CREATION_GROUND_PROBE,
+                                                &FoundGround, NULL);
                                             if (FoundGround)
                                             {
-                                                if (CMaths::Abs(GroundZ - Coors.z) > 3.0f)
+                                                if (CMaths::Abs(GroundZ - Coors.z) > PF_PED_CREATION_MAX_GROUND_DIFF)
                                                 {
                                                     return false;
                                                 }
@@ -987,7 +990,7 @@ bool CPathFind::GeneratePedCreationCoors_Interior(float CentreX, float CentreY, 
     Region = FindRegionForCoors(CentreX, CentreY);
 
     // a while, not Android's for: libGTASA has the step on its own line at the body's end (2859:8), the test at 2805:2
-    while (Tries < 200)
+    while (Tries < PF_PED_CREATION_INTERIOR_TRIES)
     {
         if (pNodes[Region] && NumNodesPedNodes[Region])
         {
@@ -997,7 +1000,8 @@ bool CPathFind::GeneratePedCreationCoors_Interior(float CentreX, float CentreY, 
             DistNode1 = (pNode1->GetCoors().x - CentreX) * (pNode1->GetCoors().x - CentreX) +
                         (pNode1->GetCoors().y - CentreY) * (pNode1->GetCoors().y - CentreY);
 
-            if (DistNode1 < 50.0f * 50.0f && pNode1->GetCoors().z > 900.0f)
+            if (DistNode1 < PF_INTERIOR_PED_CREATION_RANGE * PF_INTERIOR_PED_CREATION_RANGE &&
+                pNode1->GetCoors().z > PF_INTERIOR_MIN_Z)
             {
                 int32 adj = pNode1->NumberAdjNodes;
 
@@ -1011,7 +1015,7 @@ bool CPathFind::GeneratePedCreationCoors_Interior(float CentreX, float CentreY, 
                         {
                             pTargetNode = FindNodePointer(TargetNode);
 
-                            for (Tries2 = 0; Tries2 < 5; Tries2++)
+                            for (Tries2 = 0; Tries2 < PF_PED_CREATION_POINT_TRIES; Tries2++)
                             {
                                 *pFraction = (CGeneral::GetRandomNumber() & 255) / 256.0f;
 
@@ -1019,11 +1023,12 @@ bool CPathFind::GeneratePedCreationCoors_Interior(float CentreX, float CentreY, 
                                     pNode1->GetCoors() * (1.0f - *pFraction) + pTargetNode->GetCoors() * *pFraction;
                                 *pResult = Coors;
 
-                                GroundZ = CWorld::FindGroundZFor3DCoord(pResult->x, pResult->y, pResult->z + 2.0f,
+                                GroundZ = CWorld::FindGroundZFor3DCoord(pResult->x, pResult->y,
+                                                                        pResult->z + PF_PED_CREATION_GROUND_PROBE,
                                                                         &FoundGround, NULL);
                                 if (FoundGround)
                                 {
-                                    if (CMaths::Abs(GroundZ - pResult->z) < 3.0f)
+                                    if (CMaths::Abs(GroundZ - pResult->z) < PF_PED_CREATION_MAX_GROUND_DIFF)
                                     {
                                         pResult->z = GroundZ;
                                         return true;
@@ -1045,10 +1050,10 @@ bool CPathFind::TestCoorsCloseness(CVector Coors, UInt8 GraphType, CVector Playe
     float Distance;
     CNodeAddress Empty;
 
-    DoPathSearch(GraphType, PlayerCoors, Empty, Coors, NULL, &DummyResult2, 0, &Distance, 50.0f, NULL, 100.0f, false,
-                 EmptyNodeAddress, false, false);
+    DoPathSearch(GraphType, PlayerCoors, Empty, Coors, NULL, &DummyResult2, 0, &Distance, PF_CLOSENESS_NODE_CUTOFF,
+                 NULL, PF_CLOSENESS_DIST, false, EmptyNodeAddress, false, false);
 
-    if (Distance < 100.0f)
+    if (Distance < PF_CLOSENESS_DIST)
         return true;
     else
         return false;
@@ -1070,8 +1075,8 @@ float CPathFind::CalcRoadDensity(float TestX, float TestY)
             for (Node = 0; Node < NumNodesCarNodes[Region]; Node++)
             {
                 pNode = &pNodes[Region][Node];
-                if (CMaths::Abs(pNode->GetCoors().x - TestX) < 80.0f &&
-                    CMaths::Abs(pNode->GetCoors().y - TestY) < 80.0f)
+                if (CMaths::Abs(pNode->GetCoors().x - TestX) < PF_ROAD_DENSITY_RANGE &&
+                    CMaths::Abs(pNode->GetCoors().y - TestY) < PF_ROAD_DENSITY_RANGE)
                 {
                     if (pNode->NumberAdjNodes)
                     {
@@ -1100,7 +1105,7 @@ float CPathFind::CalcRoadDensity(float TestX, float TestY)
         }
     }
 
-    return DensityCount / 2500.0f;
+    return DensityCount / PF_ROAD_DENSITY_SCALE;
 }
 
 void CPathFind::RemoveNodeFromList(CPathNode *pNode)
@@ -1131,7 +1136,7 @@ void CPathFind::AddNodeToList(CPathNode *pNode, Int32 Dist)
 
 float CPathFind::CalcDistToAnyConnectingLinks(CPathNode *pNode, CVector SearchCoors)
 {
-    float SmallestDist = 999999.9f;
+    float SmallestDist = PF_HUGE_DIST;
 
     for (Int32 AdjNode = 0; AdjNode < pNode->NumberAdjNodes; AdjNode++)
     {
@@ -1178,13 +1183,16 @@ void CPathFind::FindNodeClosestInRegion(CNodeAddress *pNodeFound, UInt16 Region,
             if ((!bIgnoreSwitchedOff || !pNode->SwitchedOff) && (!bIgnoreAlreadyFound || !pNode->AlreadyFound) &&
                 bBoatNodes == pNode->WaterNode)
             {
-                float DistToNode = 0.3f * (CMaths::Abs(pNode->GetCoors().x - SearchCoors.x) +
-                                           CMaths::Abs(pNode->GetCoors().y - SearchCoors.y) +
-                                           3.0f * CMaths::Abs(pNode->GetCoors().z - SearchCoors.z));
+                float DistToNode =
+                    PF_CLOSEST_NODE_DIST_SCALE * (CMaths::Abs(pNode->GetCoors().x - SearchCoors.x) +
+                                                  CMaths::Abs(pNode->GetCoors().y - SearchCoors.y) +
+                                                  PF_NODE_SEARCH_Z_WEIGHT *
+                                                      CMaths::Abs(pNode->GetCoors().z - SearchCoors.z));
 
                 if (DistToNode < *pClosestDist)
                 {
-                    float TotalDist = DistToNode + 0.2f * CalcDistToAnyConnectingLinks(pNode, SearchCoors);
+                    float TotalDist =
+                        DistToNode + PF_CLOSEST_NODE_LINK_WEIGHT * CalcDistToAnyConnectingLinks(pNode, SearchCoors);
 
                     if (TotalDist < *pClosestDist)
                     {
@@ -1222,7 +1230,7 @@ CNodeAddress CPathFind::FindNodeClosestToCoors(CVector SearchCoors, UInt8 GraphT
 
     if (ClosestDist > DistToBorderOfRegion)
     {
-        for (Area = 1; Area < 5; Area++)
+        for (Area = 1; Area < PF_NUM_SEARCH_RINGS; Area++)
         {
             RegionX = CenterRegionX - Area;
             if (RegionX >= 0 && RegionX < NUM_PATH_MAP_AREA_X)
@@ -1360,9 +1368,10 @@ CNodeAddress CPathFind::FindNthNodeClosestToCoors(CVector SearchCoors, UInt8 Gra
 void CPathFind::Find2NodesForCarCreation(CVector SearchCoors, CNodeAddress *ClosestNode, CNodeAddress *OtherNode,
                                          bool bIgnoreSwitchedOff)
 {
-    CNodeAddress aNodes[4];
+    CNodeAddress aNodes[PF_CAR_CREATION_NUM_NODES];
 
-    RecordNodesClosestToCoors(SearchCoors, PFGRAPH_CARS, 4, aNodes, 999999.9f, bIgnoreSwitchedOff, false, false, true);
+    RecordNodesClosestToCoors(SearchCoors, PFGRAPH_CARS, PF_CAR_CREATION_NUM_NODES, aNodes, PF_HUGE_DIST,
+                              bIgnoreSwitchedOff, false, false, true);
 
     if (aNodes[0].IsEmpty())
     {
@@ -1373,7 +1382,7 @@ void CPathFind::Find2NodesForCarCreation(CVector SearchCoors, CNodeAddress *Clos
 
     *ClosestNode = aNodes[0];
 
-    for (Int32 C = 1; C < 4; C++)
+    for (Int32 C = 1; C < PF_CAR_CREATION_NUM_NODES; C++)
     {
         if (!aNodes[C].IsEmpty())
         {
@@ -1457,7 +1466,7 @@ Int32 CPathFind::RecordNodesInCircle(const CVector &Centre, const float Radius, 
 {
     // ClosestNode and ClosestDist are unused: libGTASA's DWARF (4040 const 0, 4041 10000.0f)
     Int32 Region, ClosestNode = 0, Node;
-    float ClosestDist = 10000.0f;
+    float ClosestDist = PF_NODE_SEARCH_START_DIST;
     Int32 StartNode, EndNode;
     Int32 iNoOfNodes = 0;
 
@@ -1525,7 +1534,7 @@ CNodeAddress CPathFind::FindNodeClosestToCoorsFavourDirection(CVector SearchCoor
     }
 
     CNodeAddress ClosestNode;
-    ClosestDist = 10000.0f;
+    ClosestDist = PF_NODE_SEARCH_START_DIST;
 
     for (Region = 0; Region < NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS; Region++)
     {
@@ -1549,7 +1558,7 @@ CNodeAddress CPathFind::FindNodeClosestToCoorsFavourDirection(CVector SearchCoor
 
                 ThisDist = CMaths::Abs(pNode->GetCoors().x - SearchCoors.x) +
                            CMaths::Abs(pNode->GetCoors().y - SearchCoors.y) +
-                           3.0f * CMaths::Abs(pNode->GetCoors().z - SearchCoors.z);
+                           PF_NODE_SEARCH_Z_WEIGHT * CMaths::Abs(pNode->GetCoors().z - SearchCoors.z);
 
                 if (ThisDist < ClosestDist)
                 {
@@ -1566,7 +1575,7 @@ CNodeAddress CPathFind::FindNodeClosestToCoorsFavourDirection(CVector SearchCoor
                         DiffX = 1.0f;
                     }
 
-                    ThisDist += (DirX * DiffX + DirY * DiffY - 1.0f) * -20.0f;
+                    ThisDist += (DirX * DiffX + DirY * DiffY - 1.0f) * -PF_FAVOUR_DIRECTION_WEIGHT;
 
                     if (ThisDist < ClosestDist)
                     {
@@ -1591,7 +1600,7 @@ void CPathFind::FindNodePairClosestToCoors(CVector SearchCoors, UInt8 GraphType,
     CNodeAddress ClosestNode, ClosestOtherNode, OtherNode;
     CVector Diff;
 
-    ClosestDist = 10000.0f;
+    ClosestDist = PF_NODE_SEARCH_START_DIST;
 
     for (Region = 0; Region < NUM_PATH_MAP_AREAS + NUM_PATH_INTERIOR_AREAS; Region++)
     {
@@ -1617,7 +1626,7 @@ void CPathFind::FindNodePairClosestToCoors(CVector SearchCoors, UInt8 GraphType,
                 {
                     ThisDist = CMaths::Abs(pNode->GetCoors().x - SearchCoors.x) +
                                CMaths::Abs(pNode->GetCoors().y - SearchCoors.y) +
-                               3.0f * CMaths::Abs(pNode->GetCoors().z - SearchCoors.z);
+                               PF_NODE_SEARCH_Z_WEIGHT * CMaths::Abs(pNode->GetCoors().z - SearchCoors.z);
                     if (ThisDist < ClosestDist)
                     {
                         for (Neighbour = 0; Neighbour < pNode->NumberAdjNodes; Neighbour++)
@@ -1857,7 +1866,7 @@ void CPathFind::SwitchRoadsOffInArea(float MinX, float MaxX, float MinY, float M
 // Forgets the switched areas past the first 54, presumably the ones the game sets up before any mission
 void CPathFind::TidyUpNodeSwitchesAfterMission()
 {
-    NumNodeSwitches = MIN(NumNodeSwitches, 54);
+    NumNodeSwitches = MIN(NumNodeSwitches, PF_NUM_PERMANENT_NODE_SWITCHES);
 }
 
 void CPathFind::SwitchPedRoadsOffInArea(float MinX, float MaxX, float MinY, float MaxY, float MinZ, float MaxZ,
@@ -1964,7 +1973,7 @@ void CPathFind::SwitchOffNodeAndNeighbours(CPathNode *pNode, CPathNode **ppNextN
     if (ppNextNode2)
         *ppNextNode2 = NULL;
 
-    if (CountNeighboursToBeSwitchedOff(pNode) < 3)
+    if (CountNeighboursToBeSwitchedOff(pNode) < PF_JUNCTION_NUM_NEIGHBOURS)
     {
         for (Neighbour = 0; Neighbour < pNode->NumberAdjNodes; Neighbour++)
         {
@@ -1987,7 +1996,7 @@ void CPathFind::SwitchOffNodeAndNeighbours(CPathNode *pNode, CPathNode **ppNextN
                             bNeedsChanged = true;
                     }
 
-                    if (bNeedsChanged && CountNeighboursToBeSwitchedOff(pNeighbourNode) < 3)
+                    if (bNeedsChanged && CountNeighboursToBeSwitchedOff(pNeighbourNode) < PF_JUNCTION_NUM_NEIGHBOURS)
                     {
                         if (*ppNextNode1 == NULL)
                             *ppNextNode1 = pNeighbourNode;
@@ -2038,7 +2047,7 @@ bool CPathFind::ThisNodeHasToBeSwitchedOff(CPathNode *pNode)
 // FF`, and base and index swapped in `lea eax, [edx + ecx + 19h]`. Otherwise the same.
 void CPathFind::MarkRoadNodeAsDontWander(float NodeX, float NodeY, float NodeZ)
 {
-    CNodeAddress Node = FindNodeClosestToCoors(CVector(NodeX, NodeY, NodeZ), PFGRAPH_CARS, 999999.9f, false, false,
+    CNodeAddress Node = FindNodeClosestToCoors(CVector(NodeX, NodeY, NodeZ), PFGRAPH_CARS, PF_HUGE_DIST, false, false,
                                                false, false, false);
 
     if (!Node.IsEmpty())
@@ -2284,7 +2293,8 @@ CVector CPathFind::FindNodeCoorsForScript(CNodeAddress Node, bool *pSuccess)
             Dir.y = -Dir.y;
         }
 
-        return pNode->GetCoors() + CVector(-Dir.y, Dir.x, 0.0f) * (2.7f + pNode->Width / 16.0f);
+        return pNode->GetCoors() +
+               CVector(-Dir.y, Dir.x, 0.0f) * (PF_SCRIPT_NODE_SIDE_OFFSET + pNode->Width / PF_HALF_WIDTH_SCALE);
     }
 }
 
@@ -2321,7 +2331,8 @@ CVector CPathFind::FindNodeCoorsForScript(CNodeAddress CurrentNode, CNodeAddress
         Dir.x = pNewNode->GetCoors().x - pCurrentNode->GetCoors().x;
         Dir.y = pNewNode->GetCoors().y - pCurrentNode->GetCoors().y;
         Dir.Normalise();
-        return pCurrentNode->GetCoors() + CVector(Dir.y, -Dir.x, 0.0f) * (2.7f + pCurrentNode->Width / 16.0f);
+        return pCurrentNode->GetCoors() +
+               CVector(Dir.y, -Dir.x, 0.0f) * (PF_SCRIPT_NODE_SIDE_OFFSET + pCurrentNode->Width / PF_HALF_WIDTH_SCALE);
     }
 }
 
@@ -2351,8 +2362,8 @@ CVector CPathFind::TakeWidthIntoAccountForWandering(CNodeAddress Node, UInt16 Ra
     CPathNode *pNode = FindNodePointer(Node);
 
     CVector Result = pNode->GetCoors();
-    Result.x += (((Int16)RandomSeed & 15) - 7) * pNode->Width * 0.00775f;
-    Result.y += ((((Int16)RandomSeed >> 4) & 15) - 7) * pNode->Width * 0.00775f;
+    Result.x += (((Int16)RandomSeed & 15) - 7) * pNode->Width * PF_WANDER_WIDTH_SPREAD;
+    Result.y += ((((Int16)RandomSeed >> 4) & 15) - 7) * pNode->Width * PF_WANDER_WIDTH_SPREAD;
     return Result;
 }
 
@@ -2365,8 +2376,8 @@ void CPathFind::TakeWidthIntoAccountForCoors(CNodeAddress Node1, CNodeAddress No
     CPathNode *pNode1 = FindNodePointer(Node1);
     CPathNode *pNode2 = FindNodePointer(Node2);
 
-    *pX += (((Int16)RandomSeed & 15) - 7) * MIN(pNode1->Width, pNode2->Width) * 0.00775f;
-    *pY += ((((Int16)RandomSeed >> 4) & 15) - 7) * MIN(pNode1->Width, pNode2->Width) * 0.00775f;
+    *pX += (((Int16)RandomSeed & 15) - 7) * MIN(pNode1->Width, pNode2->Width) * PF_WANDER_WIDTH_SPREAD;
+    *pY += ((((Int16)RandomSeed >> 4) & 15) - 7) * MIN(pNode1->Width, pNode2->Width) * PF_WANDER_WIDTH_SPREAD;
 }
 
 float CCarPathLink::OneWayLaneOffset()
@@ -2375,7 +2386,7 @@ float CCarPathLink::OneWayLaneOffset()
         return 0.5f - LanesFro * 0.5f;
     if (LanesFro == 0)
         return 0.5f - LanesTo * 0.5f;
-    return 0.5f + Width / 86.4f;
+    return 0.5f + Width / PF_ONE_WAY_LANE_WIDTH_SCALE;
 }
 
 void CPathFind::MarkRegionsForCoors(CVector Coors, float Range)
@@ -2403,7 +2414,8 @@ void CPathFind::SetPathsNeededAtPosition(const CVector &posn)
 void CPathFind::UpdateStreaming(bool bForceLoad)
 {
     if (bForceLoad || gNeedExtraPaths ||
-        (CTimer::GetTimeInMilliseconds() & ~511) != (CTimer::GetPreviousTimeInMilliseconds() & ~511))
+        (CTimer::GetTimeInMilliseconds() & ~PF_STREAMING_PERIOD_MASK) !=
+            (CTimer::GetPreviousTimeInMilliseconds() & ~PF_STREAMING_PERIOD_MASK))
     {
         Int32 RegionY, RegionX;
 
@@ -2418,12 +2430,12 @@ void CPathFind::UpdateStreaming(bool bForceLoad)
 
         if (FindPlayerPed())
         {
-            MarkRegionsForCoors(FindPlayerCoors(), 350.0f);
+            MarkRegionsForCoors(FindPlayerCoors(), PF_PLAYER_STREAM_RANGE);
         }
 
         if (gNeedExtraPaths)
         {
-            MarkRegionsForCoors(gPathPosn, 300.0f);
+            MarkRegionsForCoors(gPathPosn, PF_EXTRA_STREAM_RANGE);
             gNeedExtraPaths = false;
         }
 
@@ -2443,7 +2455,7 @@ void CPathFind::UpdateStreaming(bool bForceLoad)
                 {
                     if (pVehicle->GetVehicleCreatedBy() == MISSION_VEHICLE)
                     {
-                        MarkRegionsForCoors(pVehicle->GetPosition(), 300.0f);
+                        MarkRegionsForCoors(pVehicle->GetPosition(), PF_EXTRA_STREAM_RANGE);
                     }
                 }
             }
@@ -2551,7 +2563,7 @@ void CPathFind::LoadSceneForPathNodes(CVector CenterCoors)
 
     memset(ToBeStreamed, 0, sizeof(ToBeStreamed));
 
-    MarkRegionsForCoors(CenterCoors, 350.0f);
+    MarkRegionsForCoors(CenterCoors, PF_PLAYER_STREAM_RANGE);
 
     for (RegionX = 0; RegionX < NUM_PATH_MAP_AREA_X; RegionX++)
     {
@@ -2598,7 +2610,7 @@ void CPathFind::StartNewInterior(UInt32 ID)
     NumLinksToExteriorNodes = 0;
 
     NewInteriorSlot = 0;
-    while (InteriorID[NewInteriorSlot] != 0xffffffff)
+    while (InteriorID[NewInteriorSlot] != PF_EMPTY_INTERIOR_ID)
     {
         NewInteriorSlot++;
     }
@@ -2679,7 +2691,7 @@ CNodeAddress CPathFind::FindNearestExteriorNodeToInteriorNode(Int32 Node)
 {
     CNodeAddress NearestWorldNode =
         ThePaths.FindNodeClosestToCoors(CVector(XCoorGiven[Node], YCoorGiven[Node], ZCoorGiven[Node]), PFGRAPH_PEDS,
-                                        3.0f, false, false, false, false, true);
+                                        PF_INTERIOR_EXTERIOR_NODE_RANGE, false, false, false, false, true);
 
     return NearestWorldNode;
 }
@@ -2733,7 +2745,7 @@ void CPathFind::CompleteNewInterior(CNodeAddress *pNearestExteriorNode)
         return;
     }
 
-    UInt8 InteriorGroup = NewInteriorSlot + 100;
+    UInt8 InteriorGroup = NewInteriorSlot + PF_INTERIOR_GROUP_BASE;
     if (NumLinksToExteriorNodes > 0)
     {
         CPathNode *pNode = FindNodePointer(aExteriorNodeLinkedTo[0]);
@@ -2764,7 +2776,7 @@ void CPathFind::CompleteNewInterior(CNodeAddress *pNearestExteriorNode)
         pNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS][Node].InteriorNode = true;
 
         pNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS][Node].Speed = 0;
-        pNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS][Node].Density = 15;
+        pNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS][Node].Density = PF_MAX_DENSITY;
         pNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS][Node].SpecialFunction = CPathNode::SPECIAL_NONE;
         pNodes[NewInteriorSlot + NUM_PATH_MAP_AREAS][Node].DistanceToTarget = PF_DISTANCE_UNREACHED;
     }
@@ -2889,7 +2901,7 @@ void CPathFind::AddDynamicLinkBetween2Nodes_For1Node(CNodeAddress Node, CNodeAdd
     }
 
     pAdjacentNodes[Region][ToIndex + pNode->NumberAdjNodes] = LinkedToNode;
-    pAdjacentNodesDist[Region][ToIndex + pNode->NumberAdjNodes] = 5;
+    pAdjacentNodesDist[Region][ToIndex + pNode->NumberAdjNodes] = PF_DYNAMIC_LINK_DIST;
     pAdjacentNodesFlags[Region][ToIndex + pNode->NumberAdjNodes] = 0;
 
     pNode->NumberAdjNodes++;

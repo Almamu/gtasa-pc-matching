@@ -34,6 +34,98 @@
 #define EMPTY_NODE_REGION 0xffff
 #define EMPTY_LINK_ADDRESS 0xffff
 
+// InteriorID's value for a free interior slot
+#define PF_EMPTY_INTERIOR_ID 0xffffffff  // real name unknown
+
+// Nodes' and links' coordinates and nodes' widths are stored in eighths of a unit: a Width over 8 is the width in
+// units, over 16 half of it
+#define PF_COORS_SCALE 8.0f  // real name unknown
+#define PF_HALF_WIDTH_SCALE 16.0f  // real name unknown
+
+// A node's Density's highest value (4 bits): interior nodes get it, and the ped creation draws its threshold below it
+#define PF_MAX_DENSITY 15  // real name unknown
+
+// The path searches' distances: no cutoff (and larger than any distance found), the distance given back when there is
+// no path, and the closest-node searches' starting distance
+#define PF_HUGE_DIST 999999.9f  // real name unknown
+#define PF_NO_PATH_DIST 100000.0f  // real name unknown
+#define PF_NODE_SEARCH_START_DIST 10000.0f  // real name unknown
+
+// DoPathSearch: it gives up this many nodes short of aNodesToBeCleared's end, and a backtracking step sets its
+// neighbour counter past any node's count to end the loop
+#define PF_CLEAR_LIST_MARGIN 50  // real name unknown
+#define PF_NEIGHBOURS_DONE 29030  // real name unknown
+
+// CountFloodFillGroups: the group a node gets when the colour count wraps to 0 in Group's byte
+#define PF_WRAPPED_COLOUR_GROUP 128  // real name unknown
+
+// FindNextNodeWandering: past this distance (or the node's width) from the current node it starts from the nearest
+// node instead. Its Direction and the direction it finds are compass octants, 0 north (+y), clockwise to 7 north-west
+#define PF_WANDER_MAX_NODE_DIST 7.0f  // real name unknown
+#define PF_DIR_NORTH 0  // real name unknown
+#define PF_DIR_NORTH_EAST 1  // real name unknown
+#define PF_DIR_EAST 2  // real name unknown
+#define PF_DIR_SOUTH_EAST 3  // real name unknown
+#define PF_DIR_SOUTH 4  // real name unknown
+#define PF_DIR_SOUTH_WEST 5  // real name unknown
+#define PF_DIR_WEST 6  // real name unknown
+#define PF_DIR_NORTH_WEST 7  // real name unknown
+
+// GeneratePedCreationCoors and its interior form: the margin added to the outer radius for the nodes tried, the tries
+// at a node and at a point on its link, the visibility sphere's radius, the ground probe's height above the point and
+// the most the ground may differ; interiors' nodes are within 50 units and above 900
+#define PF_PED_CREATION_RANGE_MARGIN 30.0f  // real name unknown
+#define PF_PED_CREATION_TRIES 300  // real name unknown
+#define PF_PED_CREATION_INTERIOR_TRIES 200  // real name unknown
+#define PF_PED_CREATION_POINT_TRIES 5  // real name unknown
+#define PF_PED_CREATION_VISIBLE_RADIUS 2.0f  // real name unknown
+#define PF_PED_CREATION_GROUND_PROBE 2.0f  // real name unknown
+#define PF_PED_CREATION_MAX_GROUND_DIFF 3.0f  // real name unknown
+#define PF_INTERIOR_PED_CREATION_RANGE 50.0f  // real name unknown
+#define PF_INTERIOR_MIN_Z 900.0f  // real name unknown
+
+// TestCoorsCloseness: the search's node cutoff, and the path distance that counts as close
+#define PF_CLOSENESS_NODE_CUTOFF 50.0f  // real name unknown
+#define PF_CLOSENESS_DIST 100.0f  // real name unknown
+
+// CalcRoadDensity: the square round the point whose car nodes count, and the lane length that makes a density of 1
+#define PF_ROAD_DENSITY_RANGE 80.0f  // real name unknown
+#define PF_ROAD_DENSITY_SCALE 2500.0f  // real name unknown
+
+// The closest-node searches: the scale on a node's distance, the weight of its height difference and of its distance
+// to its links, how far out (in rings of regions) FindNodeClosestToCoors looks, the nodes Find2NodesForCarCreation
+// takes and the weight FindNodeClosestToCoorsFavourDirection puts on the direction
+#define PF_CLOSEST_NODE_DIST_SCALE 0.3f  // real name unknown
+#define PF_NODE_SEARCH_Z_WEIGHT 3.0f  // real name unknown
+#define PF_CLOSEST_NODE_LINK_WEIGHT 0.2f  // real name unknown
+#define PF_NUM_SEARCH_RINGS 5  // real name unknown: rings 1 to 4 round the centre region
+#define PF_CAR_CREATION_NUM_NODES 4  // real name unknown
+#define PF_FAVOUR_DIRECTION_WEIGHT 20.0f  // real name unknown
+
+// The node switches TidyUpNodeSwitchesAfterMission keeps (presumably the ones set up before any mission), and the
+// neighbours to switch that make a node a junction, where a switch stops spreading along the road
+#define PF_NUM_PERMANENT_NODE_SWITCHES 54  // real name unknown
+#define PF_JUNCTION_NUM_NEIGHBOURS 3  // real name unknown
+
+// FindNodeCoorsForScript's offset to the side of a node with width, plus its half width
+#define PF_SCRIPT_NODE_SIDE_OFFSET 2.7f  // real name unknown
+// TakeWidthIntoAccountForWandering/ForCoors: the scale on the seed's nibble (-7 to 8) times the width
+#define PF_WANDER_WIDTH_SPREAD 0.00775f  // real name unknown
+// OneWayLaneOffset: a link's Width over this is its offset in lanes
+#define PF_ONE_WAY_LANE_WIDTH_SCALE 86.4f  // real name unknown
+
+// UpdateStreaming: it runs when the time crosses a multiple of 512 ms, and loads the regions within these ranges of
+// the player (and of LoadSceneForPathNodes' centre), and of the extra position and mission vehicles
+#define PF_STREAMING_PERIOD_MASK 511  // real name unknown
+#define PF_PLAYER_STREAM_RANGE 350.0f  // real name unknown
+#define PF_EXTRA_STREAM_RANGE 300.0f  // real name unknown
+
+// Interiors: the cutoff for an interior node's nearest exterior node, the group an interior's nodes get when it has no
+// link outside (its slot added), and the distance a dynamic link is given
+#define PF_INTERIOR_EXTERIOR_NODE_RANGE 3.0f  // real name unknown
+#define PF_INTERIOR_GROUP_BASE 100  // real name unknown
+#define PF_DYNAMIC_LINK_DIST 5  // real name unknown
+
 class CMatrix;
 class CNodeRoute;
 class CPathInfoForObject;

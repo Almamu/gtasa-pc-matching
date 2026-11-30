@@ -51,7 +51,7 @@ void CPedPath::PossiblyAddThisNode(CPedPathNode *pNode, Int16 Distance, CPedPath
     }
 }
 
-void CPedPath::AddBlockade(CEntity *pEntity, CPedPathNode (*aNodes)[40], CVector *pTopLeftPoint)
+void CPedPath::AddBlockade(CEntity *pEntity, CPedPathNode (*aNodes)[PEDPATH_GRID_SIZE], CVector *pTopLeftPoint)
 {
     CVector Forward, Side;
     float DeltaX, DeltaY, DeltaThingX, DeltaThingY;
@@ -59,9 +59,9 @@ void CPedPath::AddBlockade(CEntity *pEntity, CPedPathNode (*aNodes)[40], CVector
     float DotProductFront, DotProductSide;
     Int16 CountX, CountY;
 
-    LengthFront = pEntity->GetColModel().GetBoundBoxMax().y + 0.3f;
-    LengthBack = pEntity->GetColModel().GetBoundBoxMin().y - 0.3f;
-    HalfWidth = pEntity->GetColModel().GetBoundBoxMax().x + 0.3f;
+    LengthFront = pEntity->GetColModel().GetBoundBoxMax().y + PEDPATH_BLOCKADE_MARGIN;
+    LengthBack = pEntity->GetColModel().GetBoundBoxMin().y - PEDPATH_BLOCKADE_MARGIN;
+    HalfWidth = pEntity->GetColModel().GetBoundBoxMax().x + PEDPATH_BLOCKADE_MARGIN;
 
     Forward.x = pEntity->GetMatrix().xy;
     Forward.y = pEntity->GetMatrix().yy;
@@ -73,18 +73,18 @@ void CPedPath::AddBlockade(CEntity *pEntity, CPedPathNode (*aNodes)[40], CVector
 
     if (pEntity->GetBoundCentre().x + pEntity->GetBoundRadius() < pTopLeftPoint->x ||
         pEntity->GetBoundCentre().y + pEntity->GetBoundRadius() < pTopLeftPoint->y ||
-        pEntity->GetBoundCentre().x - pEntity->GetBoundRadius() > pTopLeftPoint->x + 28.0f ||
-        pEntity->GetBoundCentre().y - pEntity->GetBoundRadius() > pTopLeftPoint->y + 28.0f)
+        pEntity->GetBoundCentre().x - pEntity->GetBoundRadius() > pTopLeftPoint->x + PEDPATH_GRID_WIDTH ||
+        pEntity->GetBoundCentre().y - pEntity->GetBoundRadius() > pTopLeftPoint->y + PEDPATH_GRID_WIDTH)
         return;
 
-    for (CountX = 0; CountX < 40; CountX++)
+    for (CountX = 0; CountX < PEDPATH_GRID_SIZE; CountX++)
     {
-        for (CountY = 0; CountY < 40; CountY++)
+        for (CountY = 0; CountY < PEDPATH_GRID_SIZE; CountY++)
         {
             if (!aNodes[CountX][CountY].BlockedState)
             {
-                DeltaX = DeltaThingX + CountX * 0.7f;
-                DeltaY = DeltaThingY + CountY * 0.7f;
+                DeltaX = DeltaThingX + CountX * PEDPATH_CELL_SIZE;
+                DeltaY = DeltaThingY + CountY * PEDPATH_CELL_SIZE;
 
                 DotProductSide = Side.x * DeltaX + Side.y * DeltaY;
                 if (ABS(DotProductSide) < HalfWidth)
@@ -100,7 +100,7 @@ void CPedPath::AddBlockade(CEntity *pEntity, CPedPathNode (*aNodes)[40], CVector
     }
 }
 
-void CPedPath::AddBlockadeSectorList(CPtrList &list, CPedPathNode (*aNodes)[40], CVector *pTopLeftPoint)
+void CPedPath::AddBlockadeSectorList(CPtrList &list, CPedPathNode (*aNodes)[PEDPATH_GRID_SIZE], CVector *pTopLeftPoint)
 {
     CPtrNode *pNode = list.GetHeadPtr();
 
@@ -117,7 +117,7 @@ void CPedPath::AddBlockadeSectorList(CPtrList &list, CPedPathNode (*aNodes)[40],
     }
 }
 
-void CPedPath::AddBuildingBlockade(CEntity *pEntity, CPedPathNode (*aNodes)[40], CVector *pTopLeftPoint)
+void CPedPath::AddBuildingBlockade(CEntity *pEntity, CPedPathNode (*aNodes)[PEDPATH_GRID_SIZE], CVector *pTopLeftPoint)
 {
     CVector Forward, Side;
     float DeltaX, DeltaY, DeltaThingX, DeltaThingY;
@@ -128,9 +128,9 @@ void CPedPath::AddBuildingBlockade(CEntity *pEntity, CPedPathNode (*aNodes)[40],
     if (!pEntity->GetIsTypeBuilding())
         return;
 
-    LengthFront = pEntity->GetColModel().GetBoundBoxMax().y + 0.3f;
-    LengthBack = pEntity->GetColModel().GetBoundBoxMin().y - 0.3f;
-    HalfWidth = pEntity->GetColModel().GetBoundBoxMax().x + 0.3f;
+    LengthFront = pEntity->GetColModel().GetBoundBoxMax().y + PEDPATH_BLOCKADE_MARGIN;
+    LengthBack = pEntity->GetColModel().GetBoundBoxMin().y - PEDPATH_BLOCKADE_MARGIN;
+    HalfWidth = pEntity->GetColModel().GetBoundBoxMax().x + PEDPATH_BLOCKADE_MARGIN;
 
     Forward.x = pEntity->GetMatrix().xy;
     Forward.y = pEntity->GetMatrix().yy;
@@ -142,18 +142,18 @@ void CPedPath::AddBuildingBlockade(CEntity *pEntity, CPedPathNode (*aNodes)[40],
 
     if (pEntity->GetBoundCentre().x + pEntity->GetBoundRadius() < pTopLeftPoint->x ||
         pEntity->GetBoundCentre().y + pEntity->GetBoundRadius() < pTopLeftPoint->y ||
-        pEntity->GetBoundCentre().x - pEntity->GetBoundRadius() > pTopLeftPoint->x + 28.0f ||
-        pEntity->GetBoundCentre().y - pEntity->GetBoundRadius() > pTopLeftPoint->y + 28.0f)
+        pEntity->GetBoundCentre().x - pEntity->GetBoundRadius() > pTopLeftPoint->x + PEDPATH_GRID_WIDTH ||
+        pEntity->GetBoundCentre().y - pEntity->GetBoundRadius() > pTopLeftPoint->y + PEDPATH_GRID_WIDTH)
         return;
 
-    for (CountX = 0; CountX < 40; CountX++)
+    for (CountX = 0; CountX < PEDPATH_GRID_SIZE; CountX++)
     {
-        for (CountY = 0; CountY < 40; CountY++)
+        for (CountY = 0; CountY < PEDPATH_GRID_SIZE; CountY++)
         {
             if (!aNodes[CountX][CountY].BlockedState)
             {
-                DeltaX = DeltaThingX + CountX * 0.7f;
-                DeltaY = DeltaThingY + CountY * 0.7f;
+                DeltaX = DeltaThingX + CountX * PEDPATH_CELL_SIZE;
+                DeltaY = DeltaThingY + CountY * PEDPATH_CELL_SIZE;
 
                 DotProductSide = Side.x * DeltaX + Side.y * DeltaY;
                 if (ABS(DotProductSide) < HalfWidth)
@@ -169,7 +169,8 @@ void CPedPath::AddBuildingBlockade(CEntity *pEntity, CPedPathNode (*aNodes)[40],
     }
 }
 
-void CPedPath::AddBuildingBlockadeSectorList(CPtrList &list, CPedPathNode (*aNodes)[40], CVector *pTopLeftPoint)
+void CPedPath::AddBuildingBlockadeSectorList(CPtrList &list, CPedPathNode (*aNodes)[PEDPATH_GRID_SIZE],
+                                             CVector *pTopLeftPoint)
 {
     CPtrNode *pNode = list.GetHeadPtr();
 
@@ -205,12 +206,12 @@ void CPedPath::AddBuildingBlockadeSectorList(CPtrList &list, CPedPathNode (*aNod
 UInt8 CPedPath::CalcPedRoute(UInt8 Flag, CVector StartCoors, CVector TargetCoors, CVector *pCoorsList,
                              Int16 *pNumNodesGiven, Int16 NumNodesRequested)
 {
-    CPedPathNode aNodes[40][40];
+    CPedPathNode aNodes[PEDPATH_GRID_SIZE][PEDPATH_GRID_SIZE];
     Int16 CountX, CountY, StartX, StartY, TargetX, TargetY;
     CVector TopLeftPoint, BottomRightPoint;
     CVector Diff, NodeCoors;
     Int16 CurrentDist, C;
-    CPedPathNode aDistList[416];
+    CPedPathNode aDistList[PEDPATH_NUM_DIST_BUCKETS];
     CPedPathNode *pStartNode, *pTargetNode, *pCurrentNode, *pNextNode;
     Int32 nLeft, nRight, nTop, nBottom;
     UInt8 Done;
@@ -220,27 +221,27 @@ UInt8 CPedPath::CalcPedRoute(UInt8 Flag, CVector StartCoors, CVector TargetCoors
 
     Diff = TargetCoors - StartCoors;
 
-    if (ABS(Diff.x) > 28.0f * 0.85f)
+    if (ABS(Diff.x) > PEDPATH_GRID_WIDTH * PEDPATH_TARGET_RANGE_FRACTION)
         return false;
-    if (ABS(Diff.y) > 28.0f * 0.85f)
+    if (ABS(Diff.y) > PEDPATH_GRID_WIDTH * PEDPATH_TARGET_RANGE_FRACTION)
         return false;
-    if (ABS(Diff.z) > 28.0f * 0.85f)
+    if (ABS(Diff.z) > PEDPATH_GRID_WIDTH * PEDPATH_TARGET_RANGE_FRACTION)
         return false;
 
-    TopLeftPoint = (StartCoors + TargetCoors) * 0.5f - CVector(14.0f, 14.0f, 0.0f);
-    BottomRightPoint = TopLeftPoint + CVector(28.0f, 28.0f, 0.0f);
+    TopLeftPoint = (StartCoors + TargetCoors) * 0.5f - CVector(PEDPATH_GRID_HALF_WIDTH, PEDPATH_GRID_HALF_WIDTH, 0.0f);
+    BottomRightPoint = TopLeftPoint + CVector(PEDPATH_GRID_WIDTH, PEDPATH_GRID_WIDTH, 0.0f);
 
-    StartX = (StartCoors.x - TopLeftPoint.x) / 0.7f;
-    StartY = (StartCoors.y - TopLeftPoint.y) / 0.7f;
-    TargetX = (TargetCoors.x - TopLeftPoint.x) / 0.7f;
-    TargetY = (TargetCoors.y - TopLeftPoint.y) / 0.7f;
+    StartX = (StartCoors.x - TopLeftPoint.x) / PEDPATH_CELL_SIZE;
+    StartY = (StartCoors.y - TopLeftPoint.y) / PEDPATH_CELL_SIZE;
+    TargetX = (TargetCoors.x - TopLeftPoint.x) / PEDPATH_CELL_SIZE;
+    TargetY = (TargetCoors.y - TopLeftPoint.y) / PEDPATH_CELL_SIZE;
 
     if (StartX == TargetX && StartY == TargetY)
         return false;
 
-    for (CountX = 0; CountX < 40; CountX++)
+    for (CountX = 0; CountX < PEDPATH_GRID_SIZE; CountX++)
     {
-        for (CountY = 0; CountY < 40; CountY++)
+        for (CountY = 0; CountY < PEDPATH_GRID_SIZE; CountY++)
         {
             aNodes[CountX][CountY].BlockedState = false;
             aNodes[CountX][CountY].DistanceToTarget = CPedPathNode::LARGESTPOSSIBLEDISTANCE;
@@ -251,10 +252,10 @@ UInt8 CPedPath::CalcPedRoute(UInt8 Flag, CVector StartCoors, CVector TargetCoors
 
     CWorld::AdvanceCurrentScanCode();
 
-    nLeft = MAX((Int32)CMaths::Floor(TopLeftPoint.x / 50.0f + 60.0f), 0);
-    nTop = MAX((Int32)CMaths::Floor(TopLeftPoint.y / 50.0f + 60.0f), 0);
-    nRight = MIN((Int32)CMaths::Floor(BottomRightPoint.x / 50.0f + 60.0f), 119);
-    nBottom = MIN((Int32)CMaths::Floor(BottomRightPoint.y / 50.0f + 60.0f), 119);
+    nLeft = MAX((Int32)SECTOR_FROM_COORD(TopLeftPoint.x), 0);
+    nTop = MAX((Int32)SECTOR_FROM_COORD(TopLeftPoint.y), 0);
+    nRight = MIN((Int32)SECTOR_FROM_COORD(BottomRightPoint.x), NUM_SECTORS_X - 1);
+    nBottom = MIN((Int32)SECTOR_FROM_COORD(BottomRightPoint.y), NUM_SECTORS_Y - 1);
 
     // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2181).
     // `while` loops here and for aDistList below, where Android has `for`s: C2 takes a `for` with an
@@ -282,7 +283,7 @@ UInt8 CPedPath::CalcPedRoute(UInt8 Flag, CVector StartCoors, CVector TargetCoors
     }
 
     C = 0;
-    while (C < 416)
+    while (C < PEDPATH_NUM_DIST_BUCKETS)
     {
         aDistList[C].pNext = NULL;
         aDistList[C].pPrevious = NULL;
@@ -312,26 +313,26 @@ UInt8 CPedPath::CalcPedRoute(UInt8 Flag, CVector StartCoors, CVector TargetCoors
             }
             if (pCurrentNode->X > 0)
             {
-                PossiblyAddThisNode(pCurrentNode - 40, CurrentDist + 5, aDistList);
+                PossiblyAddThisNode(pCurrentNode - PEDPATH_GRID_SIZE, CurrentDist + PEDPATH_STEP_DIST, aDistList);
                 if (pCurrentNode->Y > 0)
-                    PossiblyAddThisNode(pCurrentNode - 41, CurrentDist + 7, aDistList);
-                if (pCurrentNode->Y < 39)
-                    PossiblyAddThisNode(pCurrentNode - 39, CurrentDist + 7, aDistList);
+                    PossiblyAddThisNode(pCurrentNode - 41, CurrentDist + PEDPATH_DIAG_STEP_DIST, aDistList);
+                if (pCurrentNode->Y < PEDPATH_GRID_LAST)
+                    PossiblyAddThisNode(pCurrentNode - 39, CurrentDist + PEDPATH_DIAG_STEP_DIST, aDistList);
             }
-            if (pCurrentNode->X < 39)
+            if (pCurrentNode->X < PEDPATH_GRID_LAST)
             {
-                PossiblyAddThisNode(pCurrentNode + 40, CurrentDist + 5, aDistList);
+                PossiblyAddThisNode(pCurrentNode + PEDPATH_GRID_SIZE, CurrentDist + PEDPATH_STEP_DIST, aDistList);
                 if (pCurrentNode->Y > 0)
-                    PossiblyAddThisNode(pCurrentNode + 39, CurrentDist + 7, aDistList);
-                if (pCurrentNode->Y < 39)
-                    PossiblyAddThisNode(pCurrentNode + 41, CurrentDist + 7, aDistList);
+                    PossiblyAddThisNode(pCurrentNode + 39, CurrentDist + PEDPATH_DIAG_STEP_DIST, aDistList);
+                if (pCurrentNode->Y < PEDPATH_GRID_LAST)
+                    PossiblyAddThisNode(pCurrentNode + 41, CurrentDist + PEDPATH_DIAG_STEP_DIST, aDistList);
             }
             if (pCurrentNode->Y > 0)
-                PossiblyAddThisNode(pCurrentNode - 1, CurrentDist + 5, aDistList);
-            if (pCurrentNode->Y < 39)
-                PossiblyAddThisNode(pCurrentNode + 1, CurrentDist + 5, aDistList);
+                PossiblyAddThisNode(pCurrentNode - 1, CurrentDist + PEDPATH_STEP_DIST, aDistList);
+            if (pCurrentNode->Y < PEDPATH_GRID_LAST)
+                PossiblyAddThisNode(pCurrentNode + 1, CurrentDist + PEDPATH_STEP_DIST, aDistList);
         }
-        if (Done || CurrentDist == 414)
+        if (Done || CurrentDist == PEDPATH_MAX_SEARCH_DIST)
             break;
         CurrentDist++;
     }
@@ -348,31 +349,37 @@ UInt8 CPedPath::CalcPedRoute(UInt8 Flag, CVector StartCoors, CVector TargetCoors
         while (pCurrentNode != pTargetNode && *pNumNodesGiven < NumNodesRequested)
         {
             pNextNode = NULL;
-            if (pCurrentNode->X > 0 && (pCurrentNode - 40)->DistanceToTarget + 5 == pCurrentNode->DistanceToTarget)
-                pNextNode = pCurrentNode - 40;
-            else if (pCurrentNode->X < 39 && (pCurrentNode + 40)->DistanceToTarget + 5 == pCurrentNode->DistanceToTarget)
-                pNextNode = pCurrentNode + 40;
-            else if (pCurrentNode->Y > 0 && (pCurrentNode - 1)->DistanceToTarget + 5 == pCurrentNode->DistanceToTarget)
+            if (pCurrentNode->X > 0 &&
+                (pCurrentNode - PEDPATH_GRID_SIZE)->DistanceToTarget + PEDPATH_STEP_DIST ==
+                    pCurrentNode->DistanceToTarget)
+                pNextNode = pCurrentNode - PEDPATH_GRID_SIZE;
+            else if (pCurrentNode->X < PEDPATH_GRID_LAST &&
+                     (pCurrentNode + PEDPATH_GRID_SIZE)->DistanceToTarget + PEDPATH_STEP_DIST ==
+                         pCurrentNode->DistanceToTarget)
+                pNextNode = pCurrentNode + PEDPATH_GRID_SIZE;
+            else if (pCurrentNode->Y > 0 &&
+                     (pCurrentNode - 1)->DistanceToTarget + PEDPATH_STEP_DIST == pCurrentNode->DistanceToTarget)
                 pNextNode = pCurrentNode - 1;
-            else if (pCurrentNode->Y < 39 && (pCurrentNode + 1)->DistanceToTarget + 5 == pCurrentNode->DistanceToTarget)
+            else if (pCurrentNode->Y < PEDPATH_GRID_LAST &&
+                     (pCurrentNode + 1)->DistanceToTarget + PEDPATH_STEP_DIST == pCurrentNode->DistanceToTarget)
                 pNextNode = pCurrentNode + 1;
             else if (pCurrentNode->X > 0 && pCurrentNode->Y > 0 &&
-                     (pCurrentNode - 41)->DistanceToTarget + 7 == pCurrentNode->DistanceToTarget)
+                     (pCurrentNode - 41)->DistanceToTarget + PEDPATH_DIAG_STEP_DIST == pCurrentNode->DistanceToTarget)
                 pNextNode = pCurrentNode - 41;
-            else if (pCurrentNode->X > 0 && pCurrentNode->Y < 39 &&
-                     (pCurrentNode - 39)->DistanceToTarget + 7 == pCurrentNode->DistanceToTarget)
+            else if (pCurrentNode->X > 0 && pCurrentNode->Y < PEDPATH_GRID_LAST &&
+                     (pCurrentNode - 39)->DistanceToTarget + PEDPATH_DIAG_STEP_DIST == pCurrentNode->DistanceToTarget)
                 pNextNode = pCurrentNode - 39;
-            else if (pCurrentNode->X < 39 && pCurrentNode->Y > 0 &&
-                     (pCurrentNode + 39)->DistanceToTarget + 7 == pCurrentNode->DistanceToTarget)
+            else if (pCurrentNode->X < PEDPATH_GRID_LAST && pCurrentNode->Y > 0 &&
+                     (pCurrentNode + 39)->DistanceToTarget + PEDPATH_DIAG_STEP_DIST == pCurrentNode->DistanceToTarget)
                 pNextNode = pCurrentNode + 39;
-            else if (pCurrentNode->X < 39 && pCurrentNode->Y < 39 &&
-                     (pCurrentNode + 41)->DistanceToTarget + 7 == pCurrentNode->DistanceToTarget)
+            else if (pCurrentNode->X < PEDPATH_GRID_LAST && pCurrentNode->Y < PEDPATH_GRID_LAST &&
+                     (pCurrentNode + 41)->DistanceToTarget + PEDPATH_DIAG_STEP_DIST == pCurrentNode->DistanceToTarget)
                 pNextNode = pCurrentNode + 41;
 
             pCurrentNode = pNextNode;
             pCoorsList[*pNumNodesGiven] = TopLeftPoint;
-            pCoorsList[*pNumNodesGiven].x += pCurrentNode->X * 0.7f;
-            pCoorsList[*pNumNodesGiven].y += pCurrentNode->Y * 0.7f;
+            pCoorsList[*pNumNodesGiven].x += pCurrentNode->X * PEDPATH_CELL_SIZE;
+            pCoorsList[*pNumNodesGiven].y += pCurrentNode->Y * PEDPATH_CELL_SIZE;
             (*pNumNodesGiven)++;
         }
 

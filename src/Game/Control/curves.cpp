@@ -29,18 +29,18 @@ float CCurves::CalcSpeedVariationInBend(const CVector &startCoors, const CVector
     float DotProduct = StartDirX * EndDirX + StartDirY * EndDirY;
 
     if (DotProduct <= 0.0f)
-        return 0.3333333f;
+        return CURVE_MAX_SPEED_VARIATION;
 
-    if (DotProduct > 0.7f)
+    if (DotProduct > CURVE_STRAIGHT_DOT_PRODUCT)
     {
         float SideDist =
             CCollision::DistToMathematicalLine2D(endCoors.x, endCoors.y, EndDirX, EndDirY, startCoors.x, startCoors.y);
         float LengthDist = (startCoors - endCoors).Magnitude2D();
         float Fraction = SideDist / LengthDist;
-        return Fraction * 0.3333333f;
+        return Fraction * CURVE_MAX_SPEED_VARIATION;
     }
 
-    return (1.0f - DotProduct / 0.7f) * 0.3333333f;
+    return (1.0f - DotProduct / CURVE_STRAIGHT_DOT_PRODUCT) * CURVE_MAX_SPEED_VARIATION;
 }
 
 float CCurves::CalcSpeedScaleFactor(const CVector &startCoors, const CVector &endCoors, float StartDirX,
@@ -56,7 +56,7 @@ float CCurves::CalcSpeedScaleFactor(const CVector &startCoors, const CVector &en
     if (DistToPoint1 > 0.0f && DistToPoint2 > 0.0f)
     {
         BendDistOneSegment = CMaths::Min(DistToPoint1, DistToPoint2);
-        BendDistOneSegment = CMaths::Min(5.0f, BendDistOneSegment);
+        BendDistOneSegment = CMaths::Min(CURVE_MAX_BEND_SEGMENT, BendDistOneSegment);
         StraightDist1 = DistToPoint1 - BendDistOneSegment;
         StraightDist2 = DistToPoint2 - BendDistOneSegment;
         BendDist = BendDistOneSegment * 2.0f;
@@ -102,7 +102,7 @@ void CCurves::CalcCurvePoint(const CVector &startCoors, const CVector &endCoors,
     if (DistToPoint1 > 0.0f && DistToPoint2 > 0.0f)
     {
         BendDistOneSegment = CMaths::Min(DistToPoint1, DistToPoint2);
-        BendDistOneSegment = CMaths::Min(5.0f, BendDistOneSegment);
+        BendDistOneSegment = CMaths::Min(CURVE_MAX_BEND_SEGMENT, BendDistOneSegment);
         StraightDist1 = DistToPoint1 - BendDistOneSegment;
         StraightDist2 = DistToPoint2 - BendDistOneSegment;
 
@@ -160,7 +160,7 @@ float CCurves::CalcCorrectedDist(float Current, float Total, float SpeedVariatio
 
     float CorrectedDist = AverageSpeed * Current;
 
-    if (Total < 0.00001f)
+    if (Total < CURVE_MIN_TOTAL_DIST)
     {
         *pInterPol = 0.5f;
         return 0.0f;
