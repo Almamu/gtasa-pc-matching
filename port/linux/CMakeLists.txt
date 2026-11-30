@@ -3,10 +3,11 @@
 # holds both exes to their sha256, so nothing here changes what that build sees: the port's switch is PLATFORM_LINUX,
 # given only here, and its Win32/DirectX stand-in headers (include/) are only in this build's search path.
 #
-# Today it's the skeleton: it compiles every unit of src/ that isn't a platform unit (platform-units.cmake) into
-# object libraries, with the port's platform/ code, and links nothing (no renderer, audio device or window yet).
+# It compiles every unit of src/ that isn't a platform unit (platform-units.cmake), the game's third-party libraries
+# and the port's platform layer (platform/: SDL2 or headless; stubs/: no renderer, audio or movies yet), and links
+# them into gta_sa (phase 1, docs/linux-port.md).
 #   cmake -S port/linux -B build/linux -DCMAKE_BUILD_TYPE=RelWithDebInfo
-#   cmake --build build/linux -- -k                  (gtasa_game, gtasa_renderware, gtasa_platform)
+#   cmake --build build/linux -- -k                  (gta_sa)
 #   python3 port/linux/tools/compile-report.py build/linux   (every unit, platform units included)
 cmake_minimum_required(VERSION 3.16)
 project(gtasa-linux C CXX)
@@ -47,7 +48,9 @@ endforeach()
 
 set(PORT_INCLUDE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 add_library(gtasa_port_flags INTERFACE)
-target_compile_definitions(gtasa_port_flags INTERFACE PLATFORM_LINUX NONMATCHING NOASM)
+# PLATFORM_LINUX: the OS-specific code; GTA_PORT: the portable, architecture-dependent forms #4421 puts under it
+# (pointer-wide ids, the pools' slot checks), so a later x86-64 build needs no other switch
+target_compile_definitions(gtasa_port_flags INTERFACE PLATFORM_LINUX GTA_PORT NONMATCHING NOASM)
 target_compile_options(gtasa_port_flags INTERFACE
   -m32 -msse2 -mfpmath=sse -fno-strict-aliasing
   # the stand-ins go ahead of the system's, and the compat header ahead of everything
@@ -104,8 +107,74 @@ target_link_libraries(gtasa_game PRIVATE gtasa_port_flags)
 add_library(gtasa_renderware OBJECT ${RW_SOURCES})
 target_link_libraries(gtasa_renderware PRIVATE gtasa_port_flags)
 
-add_library(gtasa_platform OBJECT platform/win32.cpp platform/crt.c)
+# The game's third-party libraries from thirdparty/, with the game's patches as tools/libsource.py applies them
+# (tools/thirdparty.py writes them out): libjpeg as C++ (the game's /TP), zlib, and libpng with RenderWare's options
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+set(THIRDPARTY_OUT ${CMAKE_CURRENT_BINARY_DIR}/thirdparty)
+execute_process(COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/thirdparty.py ${THIRDPARTY_OUT}
+                RESULT_VARIABLE thirdparty_result)
+if(NOT thirdparty_result EQUAL 0)
+  message(FATAL_ERROR "tools/thirdparty.py failed (${thirdparty_result})")
+endif()
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/tools/thirdparty.py
+             ${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/pngrwreal.h)
+file(GLOB JPEG_SOURCES ${THIRDPARTY_OUT}/jpeg-6b/j*.c)
+list(FILTER JPEG_SOURCES EXCLUDE REGEX "/(jmemansi|jmemdos|jmemmac|jmemname)\\.c$")
+file(GLOB ZLIB_SOURCES ${THIRDPARTY_OUT}/zlib-1.1.3/*.c)
+file(GLOB PNG_SOURCES ${THIRDPARTY_OUT}/libpng-1.0.12/png*.c)
+set_source_files_properties(${JPEG_SOURCES} PROPERTIES LANGUAGE CXX COMPILE_OPTIONS "-funsigned-char")
+add_library(gtasa_thirdparty OBJECT ${JPEG_SOURCES} ${ZLIB_SOURCES} ${PNG_SOURCES})
+target_link_libraries(gtasa_thirdparty PRIVATE gtasa_port_flags)
+target_include_directories(gtasa_thirdparty PRIVATE ${THIRDPARTY_OUT}/zlib-1.1.3)
+target_compile_definitions(gtasa_thirdparty PRIVATE PNG_USER_MEM_SUPPORTED PNG_NO_STDIO PNG_NO_PROGRESSIVE_READ
+                           PNG_NO_WRITE_tIME)
+target_compile_options(gtasa_thirdparty PRIVATE -w)
+
+# The platform layer (platform/, docs/linux-port.md phase 1) and what stands for phases 2-5 until they're in
+# (stubs/: the renderer, the audio device, movies). The window is SDL2's, or headless (no window, no input) when
+# GTASA_PORT_WINDOW is "headless" or SDL2 isn't found.
+set(GTASA_PORT_WINDOW "auto" CACHE STRING "The window layer: sdl2, headless, or auto (sdl2 if found)")
+set_property(CACHE GTASA_PORT_WINDOW PROPERTY STRINGS auto sdl2 headless)
+if(NOT GTASA_PORT_WINDOW STREQUAL "headless" AND PKG_CONFIG_FOUND)
+  pkg_check_modules(SDL2 IMPORTED_TARGET sdl2)
+endif()
+if(GTASA_PORT_WINDOW STREQUAL "sdl2" AND NOT SDL2_FOUND)
+  message(FATAL_ERROR "GTASA_PORT_WINDOW is sdl2, but pkg-config finds no (i386) sdl2")
+endif()
+if(SDL2_FOUND)
+  set(WINDOW_SOURCE platform/window_sdl2.cpp)
+else()
+  set(WINDOW_SOURCE platform/window_null.cpp)
+endif()
+message(STATUS "Linux port: window layer ${WINDOW_SOURCE}")
+
+# the ones that read the game's headers get its flags (the precompiled header's text, /J)
+set(PLATFORM_GAME_SOURCES platform/osw_linux.cpp platform/cdstream_linux.cpp platform/aliases.cpp ${WINDOW_SOURCE}
+    stubs/render_null.cpp stubs/audio_null.cpp)
+set(PLATFORM_SOURCES platform/win32.cpp platform/crt.c platform/settings.cpp stubs/movie_null.cpp
+    ${PLATFORM_GAME_SOURCES})
+if(NOT VORBISFILE_FOUND)
+  # no (i386) libvorbisfile: PC's Vorbis streams open as failed until it's there (docs/linux-port.md#dependencies)
+  list(APPEND PLATFORM_SOURCES stubs/vorbis_null.c)
+endif()
+add_library(gtasa_platform OBJECT ${PLATFORM_SOURCES})
 target_link_libraries(gtasa_platform PRIVATE gtasa_port_flags)
+target_include_directories(gtasa_platform PRIVATE ${ROOT}/src/Game ${ROOT}/src/RenderWare)
+foreach(source ${PLATFORM_GAME_SOURCES})
+  set_property(SOURCE ${source} APPEND PROPERTY COMPILE_OPTIONS ${GAME_CXX_OPTIONS})
+endforeach()
+if(SDL2_FOUND)
+  target_link_libraries(gtasa_platform PRIVATE PkgConfig::SDL2)
+endif()
+
+# The game: every port unit, RenderWare, the libraries and the platform layer
+add_executable(gta_sa $<TARGET_OBJECTS:gtasa_game> $<TARGET_OBJECTS:gtasa_renderware>
+               $<TARGET_OBJECTS:gtasa_thirdparty> $<TARGET_OBJECTS:gtasa_platform>)
+set_target_properties(gta_sa PROPERTIES LINKER_LANGUAGE CXX)
+target_link_libraries(gta_sa PRIVATE gtasa_port_flags pthread m)
+if(SDL2_FOUND)
+  target_link_libraries(gta_sa PRIVATE PkgConfig::SDL2)
+endif()
 
 # the platform units, compiled as they are: not built by default, there for compile-report.py's count
 add_library(gtasa_survey OBJECT EXCLUDE_FROM_ALL ${SURVEY_SOURCES})

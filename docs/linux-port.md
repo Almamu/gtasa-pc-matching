@@ -13,56 +13,107 @@ effort from the IDE solutions (ROADMAP Phase 3) and changes nothing they build (
 
 Tracking issue: #4427. This page is the plan; `port/linux/` is the skeleton.
 
-## Where it stands (2026-11-30, skeleton)
+## Where it stands (2026-11-30, phase 1: the platform layer, first link)
 
 `port/linux/CMakeLists.txt` compiles every unit of `src/` except the platform units, which are replaced as a whole and
-listed in `port/linux/platform-units.cmake`. It builds them into three object libraries:
+listed in `port/linux/platform-units.cmake`, and **links them into `gta_sa`**, an i386 ELF executable:
 
 - `gtasa_game` and `gtasa_renderware`, from `src/`;
-- `gtasa_platform`, the port's own code (`port/linux/platform/`).
+- `gtasa_thirdparty`: libjpeg 6b, zlib 1.1.3 and libpng 1.0.12 from `thirdparty/`, with the game's patches applied as
+  `tools/libsource.py` applies them (`port/linux/tools/thirdparty.py` writes them out at configure time);
+- `gtasa_platform`, the port's own code: `port/linux/platform/` (phase 1) and `port/linux/stubs/` (phases 2-5).
 
-Nothing is linked yet: there's no renderer, audio device or window. `port/linux/tools/compile-report.py` compiles every
-unit with its own command, platform units included, and counts the results.
+Built with the headless window layer, it **runs on the game's files**: it starts, shows the start-up splashes, skips
+the movies, loads the game's data (`GS_INIT_ONCE`: every .dat, .ide, .ipl, IMG directory, text, decision maker and audio
+bank list, through the RenderWare core with a device that draws nothing), and runs the front end's frames, then quits
+when `GTASA_HEADLESS_FRAMES` frames have passed. With `GTASA_PORT_PLAY` set it leaves the menu at once, as "start game"
+does: it loads the level (`CGame::Initialise`: the map's IDEs and IPLs, the streaming, the script) and **runs the game's
+own frames** (`GS_PLAYING_GAME`). Measured: 3,000 frames of the front end, and 3,000 frames into a new game, each exit 0.
 
-| compiler (`-m32`) | port units | platform units (to be replaced) | all of src/ |
-|---|---|---|---|
-| clang 21 | **415 of 416** | 0 of 54 | 415 of 470 |
-| gcc 16 | **411 of 416** | 0 of 54 | 411 of 470 |
+`port/linux/tools/compile-report.py` compiles every unit with its own command, platform units included:
 
-The ones still failing:
+| compiler (`-m32`) | port units | platform units (to be replaced) | all of src/ | links |
+|---|---|---|---|---|
+| clang 21 | **426 of 426** | 0 of 44 | 426 of 470 | yes |
+| gcc 16 | **422 of 426** | 0 of 44 | 422 of 470 | not tried |
 
-- `AEStreamThread.cpp` calls `SuspendThread`, which has no POSIX form: its `Pause` needs a cooperative one.
-- With gcc only, four units through `TaskSeekEntity.h`, whose templates name `CPedGroups` and `CTaskSimpleStandStill`
-  before any header declares them. cl 13 and clang's `-fdelayed-template-parsing` parse a template body at its
-  instantiation; gcc's `-Wno-template-body` isn't enough, because an erroneous template can't be instantiated.
+The four that gcc refuses come through `TaskSeekEntity.h`, whose templates name `CPedGroups` and `CTaskSimpleStandStill`
+before any header declares them. cl 13 and clang's `-fdelayed-template-parsing` parse a template body at its
+instantiation; gcc's `-Wno-template-body` isn't enough, because an erroneous template can't be instantiated. The
+headers it would take to fix are count-fragile (EventHandler.cpp 4c2610, train.cpp 6f8170), so clang is the port's
+compiler.
 
-How a unit gets through, without touching `src/`:
+### What phase 1 changed in src/
 
-- `gtasa_linux_compat.h` is forced in ahead of everything. It covers MSVC's keywords (`__int64`, `__declspec(align)`,
-  `__forceinline`, calling conventions) and the CRT's other names (`stricmp`, `_snprintf`, `strupr`, `itoa`).
-- Win32 and DirectX stand-in headers (`windows.h`, `mmsystem.h`, `objbase.h`, `guiddef.h`, `prerelease/dsound.h`,
-  `prerelease/dinput.h` ...) give **types only**: what the shared headers keep as members (`DIJOYSTATE2`, `DSCAPS`,
-  `WAVEFORMATEX`, `CRITICAL_SECTION`, `IStream`). They also declare one **Win32 subset**: the kernel calls generic
-  units make (timers, the clock, plain files, threads, semaphores, critical sections, `lstr*`).
-  `platform/win32.cpp` implements that subset on POSIX, with game paths resolved without case (`ResolvePath`).
-- Any other Win32 or DirectX call stays undeclared on purpose. A unit that makes one is a platform unit.
-- Flags: `-std=gnu++98` (cl 13's C++), `-funsigned-char` for the game (`/J`), the precompiled header's text forced in
-  (`/FI`), `-iquote` of each source's folder (cl searches the folders of every open file), `-Wno-narrowing`, and with
-  clang `-fdelayed-template-parsing`.
+Seven units, each a preprocessor guard on a DirectX SDK include, with the matching builds byte for byte the same (both
+exes, the normal sha256, try-func, the non-matching link, LINK 7's check, the count windows):
+
+- `Building.cpp`, `carctrl.cpp`, `conversations.cpp`, `gamelogic.cpp`: their DirectX headers are there only for where
+  the matching build places the GUIDs, so they're left out under `PLATFORM_LINUX` (`conversations.cpp`'s `GUID_NULL`
+  with them);
+- `Core/Main.cpp` takes the port's `<d3d9.h>` stand-in for Terminate3D's gamma ramp;
+- `RwStuff/RwCam.cpp` reads nothing of its `d3d9.h`;
+- RenderWare's `src/badevice.c` declares `_rwDeviceGetHandle` itself where it read the D3D9 driver's header.
+
+Pad.cpp, ControllerConfig.cpp and Frontend_PC.cpp compile with no change: the port's `prerelease/dinput.h` gives
+`DIDEVCAPS` and a device interface (`GetCapabilities`, `GetDeviceState`) that the platform layer implements, and its
+`windows.h` declares the three user32 cursor calls the PC menu makes (`ClientToScreen`, `SetCursorPos`, `ShowCursor`).
+
+### The platform layer (`port/linux/platform/`)
+
+| file | in place of | what it does |
+|---|---|---|
+| `osw_linux.cpp` | `win/osw.cpp` | `main` and WinMain's state machine as it is (splashes, movies, front end, game, restart), the `ps*` functions, video modes and psSelectDevice, MainWndProc's focus, keys and mouse, `gtaTranslateShiftKey`, InitUserDirectories, CGamma, DirectInput's mouse on the window layer's. No pads yet (`CapturePad`: phase 4). A crash prints the game state and a backtrace |
+| `window_sdl2.cpp`, `window_null.cpp` | the Win32 window, DirectDraw's modes | `platform.h`'s window layer: SDL2's window, events, keys (gtaTranslateKey's mapping), modes, cursor and relative mouse; or headless |
+| `settings.cpp` | the registry | `settings.ini` in the user folder (`$GTASA_USER_DIR`, else `$XDG_DATA_HOME/gtasa-pc`, else `~/.local/share/gtasa-pc`), which is also "GTA San Andreas User Files" (saves, `gta_sa.set`, Gallery, User Tracks) |
+| `cdstream_linux.cpp` | `IOP/cdstream/eecdstream_osw.cpp` | the CD stream on one pthread reader with `pread`, PC's queue and channels; `CdStreamSync` waits on a condition, so it can't miss a read's end as PC's semaphore can (the loading-screen stall under wine) |
+| `win32.cpp` | kernel32 | the Win32 subset: `SuspendThread` stops a thread at its next `Sleep` (`CAEStreamThread::Pause`), game paths are resolved without case for `fopen`, `chdir`, `mkdir` and `CreateFileA`, a component's trailing spaces and dots dropped as Win32 drops them, and a text-mode `fopen` drops CR LF's CR as MSVC's CRT does (the game's parsers test lines for `"\n"`) |
+| `aliases.cpp` | `config/aliases/` | functions the matching build links to another's code: `CPed::GetWantedLevel` (CPlayerPed's) and `CMessages::AddMessage`'s GxtChar overload |
+
+What stands for phases 2-5 (`port/linux/stubs/`), each behind the interface its phase replaces:
+
+- `render_null.cpp`: `_rwDeviceGetHandle`'s RenderWare device that draws nothing (rasters with memory, native textures
+  read past as named 1x1 textures, modes from the window layer, `RwCameraShowRaster` ends the frame there), the D3D9
+  driver's and plugins' entry points (matfx, skin2, anisot, native geometry, lights, nodes), and the game's D3D9 units
+  (Pipes/MBR, TexturePool, StencilShadows, `CClouds::RenderHorizon`, which PC keeps in CustomCarEnvMapPipeline.cpp);
+- `audio_null.cpp`: `CAEAudioHardware` with 48 silent channels, so the audio engine's clients initialise as on PC, and
+  `CUserTracksStuff` with no tracks;
+- `movie_null.cpp`: no movie plays, so the state machine goes past them as osw.cpp does without a player;
+- `vorbis_null.c`, only when pkg-config finds no i386 libvorbisfile: every Vorbis stream fails to open.
 
 To try it:
 
 ```sh
-cmake -S port/linux -B build/linux             # CC=clang CXX=clang++ for clang
+nix-shell nix/linux-port-shell.nix             # NixOS: the i686 toolchain and libraries; elsewhere, Dependencies
+cmake -S port/linux -B build/linux             # -DGTASA_PORT_WINDOW=headless for no SDL2
 cmake --build build/linux -- -k
 python3 port/linux/tools/compile-report.py build/linux
-python3 port/linux/tools/inventory.py          # the counts below
+cd <the game's folder> && GTASA_HEADLESS_FRAMES=3000 GTASA_PORT_TRACE=1 <repo>/build/linux/gta_sa   # GTASA_PORT_PLAY=1: into a game
 ```
 
-It needs a multilib compiler: Debian's `gcc-multilib`/`g++-multilib`, or `libc6-dev-i386`, or the distribution's i686
-glibc. The RenderWare 3.6 SDK headers come from `deps/` (`GTASA_RW_INCLUDE`). The machine the skeleton was measured on
-has no 32-bit glibc headers, so it was configured with an empty `gnu/stubs-32.h` on `CMAKE_C(XX)_FLAGS`, and with the
-host's (arch-independent) Ogg Vorbis headers. Nothing was downloaded.
+It needs a multilib compiler and the i686 libraries in [Dependencies](#dependencies). The RenderWare 3.6 SDK headers come
+from `deps/` (`GTASA_RW_INCLUDE`). The machine phase 1 was measured on has neither: it was built with the x86-64 glibc
+headers and an empty `gnu/stubs-32.h`, and linked by hand (a toolchain file in the scratchpad) against the i686 glibc
+and libstdc++ runtimes already in its nix store, with no crtbegin.o (`__dso_handle` given by a one-line object) and no
+SDL2 (the headless window layer; `window_sdl2.cpp` compiles against SDL2's headers but wasn't linked). Nothing was
+downloaded.
+
+How a unit gets through:
+
+- `gtasa_linux_compat.h` is forced in ahead of everything. It covers MSVC's keywords (`__int64`, `__declspec(align)`,
+  `__forceinline`, calling conventions), the CRT's other names (`stricmp`, `_snprintf`, `strupr`, `itoa`), and sends
+  `fopen`, `chdir` and `mkdir` through the port's path resolution.
+- Win32 and DirectX stand-in headers (`windows.h`, `mmsystem.h`, `objbase.h`, `guiddef.h`, `d3d9.h`,
+  `prerelease/dsound.h`, `prerelease/dinput.h` ...) give **types only**: what the shared headers keep as members
+  (`DIJOYSTATE2`, `DSCAPS`, `WAVEFORMATEX`, `CRITICAL_SECTION`, `IStream`). They also declare one **Win32 subset**: the
+  kernel calls generic units make (timers, the clock, plain files, threads, semaphores, critical sections, `lstr*`), and
+  the three cursor calls. `platform/win32.cpp` implements the kernel ones on POSIX.
+- Any other Win32 or DirectX call stays undeclared on purpose. A unit that makes one is a platform unit.
+- Defines: `PLATFORM_LINUX` for the OS's code, and #4421's `GTA_PORT` for the portable, architecture-dependent forms
+  (pointer-wide ids, the pools' slot checks), so an x86-64 build later needs no other switch.
+- Flags: `-std=gnu++98` (cl 13's C++), `-funsigned-char` for the game (`/J`), the precompiled header's text forced in
+  (`/FI`), `-iquote` of each source's folder (cl searches the folders of every open file), `-Wno-narrowing`, and with
+  clang `-fdelayed-template-parsing`.
 
 ## Inventory
 
@@ -95,7 +146,8 @@ Also outside the compiled C:
 
 ### The platform units, by area
 
-These are the 54 units in `platform-units.cmake`, about 66k lines.
+These are the 44 units left in `platform-units.cmake` (54 in the skeleton; phase 1 took out the ten in [What phase 1
+changed in src/](#what-phase-1-changed-in-src)).
 
 | area | units | replaced by |
 |---|---|---|
@@ -103,11 +155,8 @@ These are the 54 units in `platform-units.cmake`, about 66k lines.
 | CD streaming (overlapped Win32 reads) | IOP/cdstream/eecdstream_osw.cpp | a pthread reader on the Win32 subset's files |
 | audio device (DirectSound, EAX) | AEAudioHardwarePC, AEAudioChannel, AEStaticChannel_PC, AEStreamingChannel, AESmoothFadeThread | Android's OpenAL layer (`OALManagement`) with PC's rates and mixing |
 | user tracks | AEWMADecoder, AudioFileQT, AEUserRadioTrackManager | portable decoders (Vorbis, and WAV; MP3 optional), XDG folder |
-| input | Pad.cpp, ControllerConfig.cpp (DirectInput caps) | SDL2 into PC's own `CPad`/`CControllerConfigManager` |
-| PC menu's cursor | Frontend_PC.cpp | SDL2 mouse |
-| Direct3D 9 in the game | Pipes/MBR (4), RwStuff d3d9raster.c, d3d9texdic.c, TexturePool.cpp, RwCam.cpp, Renderer/StencilShadows.cpp, Core/Main.cpp | PC's pipelines rewritten on Android's GL emulation, PC logic kept |
-| GUID placement only | Buildings/Building.cpp, Control/carctrl.cpp, conversations.cpp, gamelogic.cpp | a `PLATFORM_LINUX` guard on their DirectX includes (phase 1) |
-| RenderWare's D3D9 driver | driver/d3d9 (14), plugin matfx/skin2/anisot D3D9 (8), src/badevice.c, world/pipe/p2/mbr/native.c | Android's RWMBR GL driver |
+| Direct3D 9 in the game | Pipes/MBR (4), RwStuff d3d9raster.c, d3d9texdic.c, TexturePool.cpp, Renderer/StencilShadows.cpp | PC's pipelines rewritten on Android's GL emulation, PC logic kept |
+| RenderWare's D3D9 driver | driver/d3d9 (14), plugin matfx/skin2/anisot D3D9 (8), world/pipe/p2/mbr/native.c | Android's RWMBR GL driver |
 | x86 asm | driver/common/cpuext.c, ssematml.c | C forms |
 
 ## Android's counterparts
@@ -284,6 +333,26 @@ Nothing has been downloaded. Each of these needs the user's OK before it's fetch
 | RenderWare 3.6 SDK headers (`deps/rw36`) | rwcore.h, rpworld.h ... | its own RWMBR headers | proprietary, the user's copy | none: `deps/` |
 | CMake ≥ 3.16, Python 3 | the build and its reports | — | BSD-3 / PSF | everywhere |
 
+The user approved SDL2, GLES2/EGL (Mesa, libglvnd), OpenAL Soft, libogg/libvorbis and FFmpeg as **system packages**
+(2026-11-30), none copied into the tree. What to install for the build and phases 1-5, by distribution:
+
+```sh
+# NixOS (or any nix): nothing to install; the shell fetches them
+nix-shell nix/linux-port-shell.nix
+# Debian / Ubuntu
+sudo dpkg --add-architecture i386 && sudo apt update
+sudo apt install gcc-multilib g++-multilib clang cmake pkg-config libsdl2-dev:i386 libgles-dev:i386 libegl-dev:i386 \
+  libgl1-mesa-dri:i386 libopenal-dev:i386 libvorbis-dev:i386 libogg-dev:i386 libavcodec-dev:i386 libavformat-dev:i386
+# Fedora
+sudo dnf install glibc-devel.i686 libstdc++-devel.i686 clang cmake SDL2-devel.i686 mesa-libGLES-devel.i686 \
+  mesa-libEGL-devel.i686 openal-soft-devel.i686 libvorbis-devel.i686 libogg-devel.i686
+# Arch ([multilib] enabled)
+sudo pacman -S lib32-glibc lib32-gcc-libs clang cmake lib32-sdl2-compat lib32-mesa lib32-libglvnd lib32-openal \
+  lib32-libvorbis lib32-libogg lib32-ffmpeg
+```
+
+Phase 1 needs only the compiler and, for a window, SDL2; libvorbisfile is linked if pkg-config finds it.
+
 32-bit packages are a risk in themselves. Ubuntu keeps its i386 libraries for Steam and Wine, Fedora still builds i686
 user-space libraries, and Arch has them in `[multilib]`. They are all shrinking.
 
@@ -295,7 +364,7 @@ Rough estimates, for one agent with reviews, assuming the renderer's interface q
 
 The compat layer, the stand-in headers, the Win32 subset, the CMake build, and the compile report and inventory.
 
-### Phase 1: platform layer (2–3 weeks)
+### Phase 1: platform layer (2–3 weeks; first link and headless run done, see [Where it stands](#where-it-stands-2026-11-30-phase-1-the-platform-layer-first-link))
 
 - Give the four GUID-placement units a `PLATFORM_LINUX` guard on their DirectX SDK includes. This is a `src/` change:
   it must leave both exes and the normal sha256 unchanged (it does if `__LINE__` reaches no code; check with

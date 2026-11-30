@@ -19,11 +19,13 @@
 // again under it. Which C++ header isn't known: <ios>, <istream>, <ostream>, <iostream> and <string> all give the same,
 // and <ios> is the least of them. Uuid.lib, dxguid.lib and libcpmt's string.obj have the same data, which LINK would
 // put among the libraries'
+#ifndef PLATFORM_LINUX // the Linux port defines no DirectX GUIDs (docs/linux-port.md)
 #include <windows.h>
 #include <initguid.h>
 #include <winioctl.h>
 #include "../../../deps/dx90bsdk/sdk/Include/dplay.h"
 #include <ios>
+#endif
 
 CBuilding::CBuilding()
 {
