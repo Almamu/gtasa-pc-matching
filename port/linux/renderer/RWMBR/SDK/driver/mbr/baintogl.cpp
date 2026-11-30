@@ -295,7 +295,9 @@ RwBool _rwOpenGLCameraClear(void *inOut, void *in, RwInt32 nIn)
     clearType =
         ((nIn & rwCAMERACLEARIMAGE) ? GL_COLOR_BUFFER_BIT : 0) | ((nIn & rwCAMERACLEARZ) ? GL_DEPTH_BUFFER_BIT : 0);
 
-    if (nIn & rwCAMERACLEARSTENCIL)
+    // PC: D3D9's camera clear clears the stencil with the depth (_rwD3D9CameraClear's back buffer path, where there's
+    // a stencil buffer)
+    if (nIn & (rwCAMERACLEARSTENCIL | rwCAMERACLEARZ))
     {
         clearType |= GL_STENCIL_BUFFER_BIT;
     }

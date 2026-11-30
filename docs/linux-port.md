@@ -77,6 +77,10 @@ exes, the normal sha256, try-func, the non-matching link, LINK 7's check, the co
 - `RwStuff/RwCam.cpp` reads nothing of its `d3d9.h`;
 - RenderWare's `src/badevice.c` declares `_rwDeviceGetHandle` itself where it read the D3D9 driver's header.
 
+Since then (phase 2): `Renderer/StencilShadows.cpp` (#4451) leaves out its d3d8.h GUIDs the same way, and under
+`GTA_PORT` with gcc or clang takes the address of its inline `AreStencilShadowsEnabled`, so the compiler emits the
+out-of-line copy that Shadows.cpp and specialfx.cpp call (cl's 70f9b0).
+
 Pad.cpp, ControllerConfig.cpp and Frontend_PC.cpp compile with no change: the port's `prerelease/dinput.h` gives
 `DIDEVCAPS` and a device interface (`GetCapabilities`, `GetDeviceState`) that the platform layer implements, and its
 `windows.h` declares the three user32 cursor calls the PC menu makes (`ClientToScreen`, `SetCursorPos`, `ShowCursor`).
@@ -99,9 +103,9 @@ What stands for phases 2-5 (`port/linux/stubs/`), each behind the interface its 
   RenderWare device that draws nothing (rasters with memory, native textures read past as named 1x1 textures,
   `RwCameraShowRaster` ends the frame there), with empty pipeline nodes and no lights. For both renderers: the video
   modes from the window layer, and the D3D9 driver's and plugins' entry points (anisot, native geometry; matfx and
-  skin2 only without GL ES 2) and the game's D3D9 units (TexturePool, StencilShadows; Pipes/MBR and
-  `CClouds::RenderHorizon`, which PC keeps in CustomCarEnvMapPipeline.cpp, only without GL ES 2: `renderer/pipes/` has
-  them, #4451);
+  skin2 only without GL ES 2) and the game's D3D9 units (TexturePool; Pipes/MBR and `CClouds::RenderHorizon`, which
+  PC keeps in CustomCarEnvMapPipeline.cpp, only without GL ES 2: `renderer/pipes/` has them, #4451), and
+  `RwD3D9SetStencilClear` (RWMBR's stencil clear value with GL ES 2, nothing without);
 - `audio_null.cpp`: `CAEAudioHardware` with 48 silent channels, so the audio engine's clients initialise as on PC, and
   `CUserTracksStuff` with no tracks. A track goes through the stream thread's states (ready, its play time, stopped)
   and each sound is a second long and doesn't loop, as the ambience's, the cutscenes' and the sound manager's waits
@@ -222,6 +226,13 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   car's second env map); D3D9's specular from one directional light with no local viewer (the material's specular
   times the light's, `N·H` to the material's power, added after the stages), plus that light's own ambient and
   diffuse. The shader source buffer is twice Android's for the longer shaders.
+- **PC's stencil shadows** (#4451): `src/Game/Renderer/StencilShadows.cpp` is compiled as it is (the vehicles' and
+  shadow-meshed objects' volumes, z-fail counted in two culled passes, then a darkening rectangle where the count
+  isn't 0). RWMBR's `barstate.cpp` sets and reads RenderWare's stencil states (`PC:`; Android's refused them) and
+  sends them to GL through `renderer/glue/rwmbr_stencil.cpp` (`PC D3D9:`: D3D9's compare functions and stencil
+  operations, INCR/DECR wrapping), on the render queue's `rqDebugMarker` slot until the queue has commands of its own
+  (#4633). The camera clear clears the stencil with the depth, as D3D9's does. Peds' shadows are `CRealTimeShadow`'s,
+  not stencil ones, on PC too.
 - **Left to the pipelines' siblings**: the shaders' at most three directional lights (the third behind the mobile
   effect setting) and their lit colour ×1.5 (#4453; the lights' own ×1.5 in `EmuLighting.cpp` is gone, `PC:`); PC's render callback modulates an unlit prelit mesh by a non-white
   material colour (`D3D9pipe.c`'s TFACTOR), which RWMBR's doesn't, and the lit materials, light count and fog (#4602).
@@ -321,8 +332,8 @@ Also outside the compiled C:
 
 ### The platform units, by area
 
-These are the 44 units left in `platform-units.cmake` (54 in the skeleton; phase 1 took out the ten in [What phase 1
-changed in src/](#what-phase-1-changed-in-src)).
+These are the 43 units left in `platform-units.cmake` (54 in the skeleton; phase 1 took out the ten in [What phase 1
+changed in src/](#what-phase-1-changed-in-src), phase 2 StencilShadows.cpp).
 
 | area | units | replaced by |
 |---|---|---|
@@ -330,7 +341,7 @@ changed in src/](#what-phase-1-changed-in-src)).
 | CD streaming (overlapped Win32 reads) | IOP/cdstream/eecdstream_osw.cpp | a pthread reader on the Win32 subset's files |
 | audio device (DirectSound, EAX) | AEAudioHardwarePC, AEAudioChannel, AEStaticChannel_PC, AEStreamingChannel, AESmoothFadeThread | Android's OpenAL layer (`OALManagement`) with PC's rates and mixing |
 | user tracks | AEWMADecoder, AudioFileQT, AEUserRadioTrackManager | portable decoders (Vorbis, and WAV; MP3 optional), XDG folder |
-| Direct3D 9 in the game | Pipes/MBR (4), RwStuff d3d9raster.c, d3d9texdic.c, TexturePool.cpp, Renderer/StencilShadows.cpp | PC's pipelines rewritten on Android's GL emulation, PC logic kept |
+| Direct3D 9 in the game | Pipes/MBR (4), RwStuff d3d9raster.c, d3d9texdic.c, TexturePool.cpp | PC's pipelines rewritten on Android's GL emulation, PC logic kept |
 | RenderWare's D3D9 driver | driver/d3d9 (14), plugin matfx/skin2/anisot D3D9 (8), world/pipe/p2/mbr/native.c | Android's RWMBR GL driver |
 | x86 asm | driver/common/cpuext.c, ssematml.c | intrinsics under `GTA_PORT` (#4472); cpuext.c's `_rwCPUGetOSName` is Win32's |
 

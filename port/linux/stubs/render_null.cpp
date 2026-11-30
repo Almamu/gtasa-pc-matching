@@ -41,7 +41,6 @@ RwDevice *_rwDeviceGetHandle(void);
 #include "Pipes/MBR/CustomBuildingDNPipeline.h"
 #include "Pipes/MBR/CustomBuildingPipeline.h"
 #include "Pipes/MBR/CustomCarEnvMapPipeline.h"
-#include "Renderer/StencilShadows.h"
 #include "Renderer/clouds.h"
 #include "RwStuff/TexturePool.h"
 #include "Core/Pad.h"
@@ -527,9 +526,11 @@ void D3DPoolsSetEnabled(RwInt32) {}
 void D3DPoolsReleaseTextures(RwInt32) {}
 void D3DPoolsReleaseIndexBuffers(RwInt32) {}
 
-bool AreStencilShadowsEnabled() { return false; }
-bool InitUnknownRenderingSubsystem() { return true; }
-bool SetStencilShadowLightDirection(const CVector &) { return true; }
-void ShutdownStencilShadows() {}
-bool RenderStencilShadows() { return true; }
-bool CStencilShadows__Process(const CVector &) { return true; }
+// StencilShadows.cpp is PC's, compiled as it is (#4451): its D3D9 is RenderWare's stencil render states (RWMBR's
+// barstate.cpp with the GL ES 2 renderer, refused by the null device) and the stencil clear value
+#ifdef GTASA_PORT_GLES2
+void RwOpenGLSetStencilClear(RwUInt32 stencilValue);  // RWMBR's barstate.cpp
+void RwD3D9SetStencilClear(RwUInt32 stencilClear) { RwOpenGLSetStencilClear(stencilClear); }
+#else
+void RwD3D9SetStencilClear(RwUInt32) {}
+#endif
