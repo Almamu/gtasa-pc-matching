@@ -164,7 +164,11 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   quality effects), `AllowDistanceFog` (always, as PC), `eglGetProcAddress` (SDL's).
 - **The context and the swap.** The window asks for GL ES 2.0 with 24-bit depth and 8-bit stencil (as Android's own
   Linux port does). The render queue draws on its own thread, as on Android (`OS_ThreadMakeCurrent` makes the context
-  current there).
+  current there). RenderWare's close (`_rwOpenGLClose`, `PortRendererClose`) drains the queue and stops the thread;
+  what RenderWare queues after that runs on the main thread, which takes the context, as the window layer deletes it
+  right after `rsRWTERMINATE` (Android's OS layer kills the queue after `rsTERMINATE` and owns its EGL context beyond
+  that). The thread used to be still deleting the shutdown's buffers in the deleted context: #4601's crash at the
+  close, which looked like one a minute into play because the test runs closed the game then.
 - **The back buffer** is the video mode's size, PC's D3D9 back buffer: a framebuffer of that size is what RWMBR's
   "back buffer" target binds. The swap scales it into the window with `glBlitFramebuffer` (GL ES 3.0, which Mesa and
   the desktop drivers give an ES 2.0 request), keeping its aspect with black bars, so a full-screen window's size
@@ -204,9 +208,9 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
 - **Left to the pipelines' siblings**: the shaders' at most three directional lights (the third behind the mobile
   effect setting) and their lit colour ×1.5 (#4453; the lights' own ×1.5 in `EmuLighting.cpp` is gone, `PC:`); PC's render callback modulates an unlit prelit mesh by a non-white
   material colour (`D3D9pipe.c`'s TFACTOR), which RWMBR's doesn't, and the lit materials, light count and fog (#4602).
-  About a minute into the game the render queue's thread crashes deleting a vertex buffer (#4601). For matfx: the
-  environment map's own frame (`envMapData->frame`, PC's texture matrix from the frame and the camera), the dual pass's
-  and bump map's PC forms, and the skin's specular (×0.125, shader item 3) are left (#4453, #4615).
+  For matfx: the environment map's own frame (`envMapData->frame`, PC's texture matrix from the frame and the
+  camera), the dual pass's and bump map's PC forms, and the skin's specular (×0.125, shader item 3) are left (#4453,
+  #4615).
 
 ### Folders
 
