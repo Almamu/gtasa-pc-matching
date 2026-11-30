@@ -75,9 +75,10 @@ typedef void (*RQCommandFunction)(char *&);
 
 struct RenderQueue
 {
-    RQCommandFunction commands[50];
-    int commandSizes[50];
-    const char *commandNames[50];
+    // PC: RQC_MAX of each (was 50, Android's command count, which the stencil commands outgrow)
+    RQCommandFunction commands[RQC_MAX];
+    int commandSizes[RQC_MAX];
+    const char *commandNames[RQC_MAX];
     bool multiThread;
     bool useMutex;
     OSMutex commandMutex;
