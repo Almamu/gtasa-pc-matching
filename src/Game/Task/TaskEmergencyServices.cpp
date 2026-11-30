@@ -806,7 +806,7 @@ const float CTaskComplexUseSwatRope::ms_fRopeSpeed = 0.003f;
 const float CTaskComplexUseSwatRope::ms_fAbseilSpeed = -0.03f;
 const float CTaskComplexUseSwatRope::ms_fAbseilTurnSpeed = -0.05f;
 
-CTaskComplexUseSwatRope::CTaskComplexUseSwatRope(const int iRopeID)
+CTaskComplexUseSwatRope::CTaskComplexUseSwatRope(const s_native iRopeID)
     : CTaskComplex(),
       m_iRopeID(iRopeID),
       m_fPositionAlongRope(0.0f),
@@ -815,7 +815,7 @@ CTaskComplexUseSwatRope::CTaskComplexUseSwatRope(const int iRopeID)
 {
 }
 
-CTaskComplexUseSwatRope::CTaskComplexUseSwatRope(const int iRopeID, CHeli *pHeli)
+CTaskComplexUseSwatRope::CTaskComplexUseSwatRope(const s_native iRopeID, CHeli *pHeli)
     : CTaskComplex(),
       m_iRopeID(iRopeID),
       m_fPositionAlongRope(0.0f),

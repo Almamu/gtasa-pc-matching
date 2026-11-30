@@ -258,8 +258,8 @@ public:
     void CreateEffects();
     void DestroyEffects();
     void RenderEffects();
-    void SetLodIndex(int32 index) { m_pLod = (CEntity *)index; }
-    int32 GetLodIndex() { return (int32)m_pLod; }
+    void SetLodIndex(s_native index) { m_pLod = (CEntity *)index; }
+    s_native GetLodIndex() { return (s_native)m_pLod; }
     void SetLod(CEntity *pEntity) { m_pLod = pEntity; }
     CEntity *GetLod() { return m_pLod; }
     void AddLodChild() { numLodChildren++; }

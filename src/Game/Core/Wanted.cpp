@@ -328,7 +328,7 @@ void CWanted::ClearQdCrimes()
     }
 }
 
-bool CWanted::AddCrimeToQ(eCrimeType ArgCrimeType, Int32 ArgCrimeID, const CVector &Coors, bool bArgAlreadyReported,
+bool CWanted::AddCrimeToQ(eCrimeType ArgCrimeType, s_native ArgCrimeID, const CVector &Coors, bool bArgAlreadyReported,
                           bool bArgPoliceDontReallyCare)
 {
     Int32 C;
@@ -744,12 +744,12 @@ void CWanted::Reset()
     ResetPolicePursuit();
 }
 
-void CWanted::RegisterCrime(eCrimeType CrimeType, const CVector &Pos, Int32 IDKey, bool bPoliceDontReallyCare)
+void CWanted::RegisterCrime(eCrimeType CrimeType, const CVector &Pos, s_native IDKey, bool bPoliceDontReallyCare)
 {
     AddCrimeToQ(CrimeType, IDKey, Pos, false, bPoliceDontReallyCare);
 }
 
-void CWanted::RegisterCrime_Immediately(eCrimeType CrimeType, const CVector &Pos, Int32 IDKey,
+void CWanted::RegisterCrime_Immediately(eCrimeType CrimeType, const CVector &Pos, s_native IDKey,
                                         bool bPoliceDontReallyCare)
 {
     if (!AddCrimeToQ(CrimeType, IDKey, Pos, true, bPoliceDontReallyCare))

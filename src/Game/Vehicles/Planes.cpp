@@ -1473,14 +1473,14 @@ void CPlane::PreRender()
 
         CVector wingPos1 = GetMatrix() * wingOffset;
         CVector wingPos2 = GetMatrix() * wingOffset2;
-        uint32 nStreakId = (uint32)this;
+        u_native nStreakId = (u_native)this;
         CMotionBlurStreaks::RegisterStreak(nStreakId, 255, 255, 255, alpha, wingPos1, wingPos2);
 
         wingOffset.x = -wingOffset.x;
         wingOffset2.x = -wingOffset2.x;
         wingPos1 = GetMatrix() * wingOffset;
         wingPos2 = GetMatrix() * wingOffset2;
-        CMotionBlurStreaks::RegisterStreak((uint32)this + 1, 255, 255, 255, alpha, wingPos1, wingPos2);
+        CMotionBlurStreaks::RegisterStreak((u_native)this + 1, 255, 255, 255, alpha, wingPos1, wingPos2);
     }
 
     if (m_fxActive)

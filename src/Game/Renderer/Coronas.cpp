@@ -732,7 +732,7 @@ void CCoronas::RenderSunReflection()
     }
 }
 
-void CCoronas::RegisterCorona(UInt32 ID, CEntity *pAttachedToEntity, UInt8 R, UInt8 G, UInt8 B, UInt8 Intensity,
+void CCoronas::RegisterCorona(u_native ID, CEntity *pAttachedToEntity, UInt8 R, UInt8 G, UInt8 B, UInt8 Intensity,
                               const CVector &Coors, float Size, float Range, UInt8 CoronaType, UInt8 FlareType,
                               UInt8 ReflType, UInt8 LOSCheck, UInt8 UsesTrails, float fNormalAngle, bool bNeonFade,
                               float ArgPullTowardsCam, bool bFullBrightAtStart, float FadeSpeed, bool bOnlyFromBelow,
@@ -743,7 +743,7 @@ void CCoronas::RegisterCorona(UInt32 ID, CEntity *pAttachedToEntity, UInt8 R, UI
                    bFullBrightAtStart, FadeSpeed, bOnlyFromBelow, bWhiteCore);
 }
 
-void CCoronas::RegisterCorona(UInt32 ID, CEntity *pAttachedToEntity, UInt8 R, UInt8 G, UInt8 B, UInt8 Intensity,
+void CCoronas::RegisterCorona(u_native ID, CEntity *pAttachedToEntity, UInt8 R, UInt8 G, UInt8 B, UInt8 Intensity,
                               const CVector &Coors, float Size, float Range, RwTexture *pCoronaTex, UInt8 FlareType,
                               UInt8 ReflType, UInt8 LOSCheck, UInt8 UsesTrails, float fNormalAngle, bool bNeonFade,
                               float ArgPullTowardsCam, bool bFullBrightAtStart, float FadeSpeed, bool bOnlyFromBelow,
@@ -841,7 +841,7 @@ void CCoronas::RegisterCorona(UInt32 ID, CEntity *pAttachedToEntity, UInt8 R, UI
     }
 }
 
-void CCoronas::UpdateCoronaCoors(UInt32 ID, const CVector &Coors, float Range, float fNormalAngle)
+void CCoronas::UpdateCoronaCoors(u_native ID, const CVector &Coors, float Range, float fNormalAngle)
 {
     UInt16 Index;
 
@@ -1178,7 +1178,7 @@ void CEntity::ProcessLightsForEntity()
                 ColourMult *= CTimeCycle::GetSpriteBrightness();
 
                 CCoronas::RegisterCorona(
-                    (UInt32)this + C, NULL, ColourMult * pEffect->attr.l.m_colour.red,
+                    (u_native)this + C, NULL, ColourMult * pEffect->attr.l.m_colour.red,
                     ColourMult * pEffect->attr.l.m_colour.green, ColourMult * pEffect->attr.l.m_colour.blue,
                     LightFade * 255.0f, Pos, SizeMult * pEffect->attr.l.m_coronaSize, pEffect->attr.l.m_lodDistance,
                     pEffect->attr.l.m_pCoronaTex, pEffect->attr.l.m_lensFlareType, pEffect->attr.l.m_reflectionType,
@@ -1188,14 +1188,14 @@ void CEntity::ProcessLightsForEntity()
             else if (ApplyOffVersion)
             {
                 CCoronas::RegisterCorona(
-                    (UInt32)this + C, NULL, 0, 0, 0, 255, Pos, pEffect->attr.l.m_coronaSize,
+                    (u_native)this + C, NULL, 0, 0, 0, 255, Pos, pEffect->attr.l.m_coronaSize,
                     pEffect->attr.l.m_lodDistance, pEffect->attr.l.m_pCoronaTex, pEffect->attr.l.m_lensFlareType,
                     pEffect->attr.l.m_reflectionType, pEffect->attr.l.m_flags & 1, CCoronas::TRAIL_OFF, 0.0f,
                     (pEffect->attr.l.m_flags & 0x10) != 0, 1.5f, false, 15.0f, false, false);
             }
             else if (UpdateCoors)
             {
-                CCoronas::UpdateCoronaCoors((UInt32)this + C, Pos, pEffect->attr.l.m_lodDistance, 0.0f);
+                CCoronas::UpdateCoronaCoors((u_native)this + C, Pos, pEffect->attr.l.m_lodDistance, 0.0f);
             }
 
             {
@@ -1253,7 +1253,7 @@ void CEntity::ProcessLightsForEntity()
                 if (ApplyOnVersion)
                 {
                     CShadows::StoreStaticShadow(
-                        (UInt32)this + C, SHAD_TYPE_ADDITIVE, pEffect->attr.l.m_pShadowTex, &Pos,
+                        (u_native)this + C, SHAD_TYPE_ADDITIVE, pEffect->attr.l.m_pShadowTex, &Pos,
                         pEffect->attr.l.m_shadowSize, 0.0f, 0.0f, -pEffect->attr.l.m_shadowSize, 128,
                         pEffect->attr.l.m_colour.red * (float)pEffect->attr.l.m_shadowAlpha * ColourMult / 256.0f,
                         pEffect->attr.l.m_colour.green * (float)pEffect->attr.l.m_shadowAlpha * ColourMult / 256.0f,
@@ -1262,7 +1262,7 @@ void CEntity::ProcessLightsForEntity()
                 }
                 else if (ApplyOffVersion)
                 {
-                    CShadows::StoreStaticShadow((UInt32)this + C, SHAD_TYPE_ADDITIVE, pEffect->attr.l.m_pShadowTex,
+                    CShadows::StoreStaticShadow((u_native)this + C, SHAD_TYPE_ADDITIVE, pEffect->attr.l.m_pShadowTex,
                                                 &Pos, pEffect->attr.l.m_shadowSize, 0.0f, 0.0f,
                                                 -pEffect->attr.l.m_shadowSize, 0, 0, 0, 0, ShadowDepth, 1.0f, 40.0f,
                                                 false, 0.0f);
@@ -1296,7 +1296,7 @@ void CEntity::ProcessLightsForEntity()
                     UInt8 ColourG = DotP * (510 + CTimeCycle::GetSunCoreGreen()) / 3.0f;
                     UInt8 ColourB = DotP * (510 + CTimeCycle::GetSunCoreBlue()) / 3.0f;
 
-                    CCoronas::RegisterCorona((UInt32)this + C + 33, NULL, ColourR, ColourG, ColourB, 255, Pos,
+                    CCoronas::RegisterCorona((u_native)this + C + 33, NULL, ColourR, ColourG, ColourB, 255, Pos,
                                              CWeather::SunGlare * 0.5f * CMaths::Sqrt(DistToPoint), 120.0f,
                                              CCoronas::CORONATYPE_SHINYSTAR, CCoronas::FLARETYPE_NONE,
                                              CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f,

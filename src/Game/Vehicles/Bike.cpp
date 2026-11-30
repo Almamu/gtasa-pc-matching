@@ -2334,7 +2334,7 @@ void CBike::PreRender()
         {
             Red = (UInt8)TimeVal;
             Blue = 255 - Red;
-            CCoronas::RegisterCorona((UInt32)this + 21, this, CTimeCycle::GetSpriteBrightness() * 255.0f, 0, 0, 255,
+            CCoronas::RegisterCorona((u_native)this + 21, this, CTimeCycle::GetSpriteBrightness() * 255.0f, 0, 0, 255,
                                      SirenCoorsR, 0.4f, 40.0f, CCoronas::CORONATYPE_SHINYSTAR, CCoronas::FLARETYPE_NONE,
                                      CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false,
                                      1.5f, false, 30.0f, false, true);
@@ -2343,7 +2343,7 @@ void CBike::PreRender()
         {
             Red = 512 - TimeVal;
             Blue = 255 - Red;
-            CCoronas::RegisterCorona((UInt32)this + 22, this, 0, 0, CTimeCycle::GetSpriteBrightness() * 255.0f, 255,
+            CCoronas::RegisterCorona((u_native)this + 22, this, 0, 0, CTimeCycle::GetSpriteBrightness() * 255.0f, 255,
                                      SirenCoorsL, 0.4f, 40.0f, CCoronas::CORONATYPE_SHINYSTAR, CCoronas::FLARETYPE_NONE,
                                      CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false,
                                      1.5f, false, 30.0f, false, true);

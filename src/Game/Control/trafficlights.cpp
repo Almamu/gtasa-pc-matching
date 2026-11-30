@@ -279,7 +279,7 @@ void CTrafficLights::DisplayActualLight(CEntity *pEntity)
                 if (ThisLight == LightState)
                 {
                     CCoronas::RegisterCorona(
-                        (UInt32)pEntity + C, NULL,
+                        (u_native)pEntity + C, NULL,
                         aTrafficLightColoursR[ThisLight] * (CTimeCycle::GetSpriteBrightness() * 0.7f),
                         aTrafficLightColoursG[ThisLight] * (CTimeCycle::GetSpriteBrightness() * 0.7f),
                         aTrafficLightColoursB[ThisLight] * (CTimeCycle::GetSpriteBrightness() * 0.7f), 255, LightCoors,
@@ -313,7 +313,7 @@ void CTrafficLights::DisplayActualLight(CEntity *pEntity)
             if (CWeather::TrafficLightsBrightness > 0.05f)
             {
                 CShadows::StoreStaticShadow(
-                    (UInt32)pEntity, SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &CentralCoors, 8.0f, 0.0f, 0.0f, -8.0f,
+                    (u_native)pEntity, SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &CentralCoors, 8.0f, 0.0f, 0.0f, -8.0f,
                     128,
                     aTrafficLightColoursR[LightState] * CWeather::TrafficLightsBrightness *
                         CTimeCycle::GetLightsOnGroundBrightness() / 8.0f,

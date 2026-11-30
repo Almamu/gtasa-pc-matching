@@ -39,7 +39,7 @@ class CRope
 public:
     CVector aCoors[32];  // 0x000
     CVector aSpeeds[32];  // 0x180
-    UInt32 ID;  // 0x300
+    u_native ID;  // 0x300
     float GroundHeight;  // 0x304
     float m_RopeLength;  // 0x308
     float m_SegmentLength;  // 0x30c
@@ -73,12 +73,12 @@ public:
     static void Update();
     static void Render();
     static void Shutdown();
-    static Int32 RegisterRope(UInt32 ID, UInt32 ArgRopeType, CVector Coors, bool bKeepAliveForAWhile,
+    static Int32 RegisterRope(u_native ID, UInt32 ArgRopeType, CVector Coors, bool bKeepAliveForAWhile,
                               UInt8 ArgFixedAtNode, bool bArgSitOnGround, CPhysical *pArgConnectedTo, Int32 LifeTime);
-    static void SetSpeedOfTopNode(UInt32 ID, CVector Speed);
+    static void SetSpeedOfTopNode(u_native ID, CVector Speed);
     static bool FindCoorsAlongRope(UInt32 ID, float DistAlongRope, CVector *pResult, CVector *pResultSpeed);
     static bool IsCarriedByRope(CPhysical *pPhysical);
-    static Int32 FindRope(UInt32 ID);
+    static Int32 FindRope(u_native ID);
     static float FindPickUpHeight(CEntity *pCarried);
     static int CreateRopeForSwatPed(const CVector &Coors);
     static bool IsPlayerControllingACrane() { return PlayerControlsCrane != CONTROL_NONE; }

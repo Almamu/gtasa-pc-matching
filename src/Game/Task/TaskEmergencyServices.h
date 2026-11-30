@@ -131,13 +131,13 @@ public:
     static const float ms_fAbseilSpeed;
     static const float ms_fAbseilTurnSpeed;
 private:
-    int m_iRopeID;  // 0x0c
+    s_native m_iRopeID;  // 0x0c
     float m_fPositionAlongRope;  // 0x10
     uint8 m_bAbseilingFromHeli : 1;  // 0x14
     CHeli *m_pHeli;  // 0x18
 public:
-    CTaskComplexUseSwatRope(const int);
-    CTaskComplexUseSwatRope(const int, CHeli *);
+    CTaskComplexUseSwatRope(const s_native);
+    CTaskComplexUseSwatRope(const s_native, CHeli *);
     virtual ~CTaskComplexUseSwatRope();
     virtual CTask *Clone() const
     {

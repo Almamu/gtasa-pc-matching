@@ -476,7 +476,7 @@ Int8 CRunningScript::ProcessCommands500To599(Int32 CurrCommand)
         // the map's lower bound is subtracted, where Android adds 3000
         UniqueID = (UInt32)((NewY - -3000.0f) * 12001.0f);
         UniqueID += NewX - -3000.0f;
-        UniqueID += (UInt32)this + (UInt32)PCPointer;
+        UniqueID += (u_native)this + (u_native)PCPointer;
         CCoronas::RegisterCorona(UniqueID, NULL, ScriptParams[6], ScriptParams[7], ScriptParams[8], 255,
                                  CVector(NewX, NewY, NewZ), *(float *)&ScriptParams[3], 450.0f, ScriptParams[4],
                                  ScriptParams[5], CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF, 0, 0.0f, false,
@@ -941,7 +941,7 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
             LatestCmpFlagResult = true;
         UpdateCompareFlag(LatestCmpFlagResult);
         if (ScriptParams[5])
-            CTheScripts::HighlightImportantArea((UInt32)this + (UInt32)PCPointer, *(float *)&ScriptParams[1],
+            CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, *(float *)&ScriptParams[1],
                                                 *(float *)&ScriptParams[2], *(float *)&ScriptParams[3],
                                                 *(float *)&ScriptParams[4], -100.0f);
         if (CTheScripts::DbgFlag)

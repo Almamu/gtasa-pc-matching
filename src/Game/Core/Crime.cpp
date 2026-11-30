@@ -61,12 +61,12 @@ void CCrime::ReportCrime(eCrimeType CrimeType, CEntity *pVictim, CPed *pCommited
                   CrimeType == CRIME_COP_SET_ON_FIRE) &&
                  CLocalisation::GermanGame()))
             {
-                FindPlayerPed()->GetPlayerData()->m_Wanted->RegisterCrime_Immediately(CrimeType, Temp, (Int32)pVictim,
+                FindPlayerPed()->GetPlayerData()->m_Wanted->RegisterCrime_Immediately(CrimeType, Temp, (s_native)pVictim,
                                                                                          bPoliceDontCare);
                 FindPlayerPed()->GetPlayerData()->m_Wanted->SetWantedLevelNoDrop(1);
             }
             else
-                FindPlayerPed()->GetPlayerData()->m_Wanted->RegisterCrime(CrimeType, Temp, (Int32)pVictim,
+                FindPlayerPed()->GetPlayerData()->m_Wanted->RegisterCrime(CrimeType, Temp, (s_native)pVictim,
                                                                              bPoliceDontCare);
         }
     }

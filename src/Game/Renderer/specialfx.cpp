@@ -460,7 +460,7 @@ void CSpecialFX::AddWeaponStreak(int32 nWeaponType)
 
             CVector TempVec1 = MatLTM * CVector(0.02f, 0.05f, 0.07f);
             CVector TempVec2 = MatLTM * CVector(0.246f, 0.0325f, 0.796f);
-            CMotionBlurStreaks::RegisterStreak((uint32)pWeaponClump, 100, 100, 100, 255, TempVec1, TempVec2);
+            CMotionBlurStreaks::RegisterStreak((u_native)pWeaponClump, 100, 100, 100, 255, TempVec1, TempVec2);
         }
         else if (nWeaponType == WEAPONTYPE_GOLFCLUB)
         {
@@ -468,7 +468,7 @@ void CSpecialFX::AddWeaponStreak(int32 nWeaponType)
 
             CVector TempVec1 = MatLTM * CVector(0.02f, 0.05f, 0.07f);
             CVector TempVec2 = MatLTM * CVector(-0.054f, 0.0325f, 0.796f);
-            CMotionBlurStreaks::RegisterStreak((uint32)pWeaponClump, 100, 100, 100, 255, TempVec1, TempVec2);
+            CMotionBlurStreaks::RegisterStreak((u_native)pWeaponClump, 100, 100, 100, 255, TempVec1, TempVec2);
         }
         else if (nWeaponType == WEAPONTYPE_KATANA)
         {
@@ -476,7 +476,7 @@ void CSpecialFX::AddWeaponStreak(int32 nWeaponType)
 
             CVector TempVec1 = MatLTM * CVector(0.02f, 0.05f, 0.07f);
             CVector TempVec2 = MatLTM * CVector(0.096f, -0.0175f, 1.096f);
-            CMotionBlurStreaks::RegisterStreak((uint32)pWeaponClump, 100, 100, 100, 255, TempVec1, TempVec2);
+            CMotionBlurStreaks::RegisterStreak((u_native)pWeaponClump, 100, 100, 100, 255, TempVec1, TempVec2);
         }
     }
 }
@@ -975,7 +975,7 @@ void CMotionBlurStreaks::Render()
     }
 }
 
-void CMotionBlurStreaks::RegisterStreak(uint32 ID, UInt8 R, UInt8 G, UInt8 B, UInt8 A, CVector FirstPoint,
+void CMotionBlurStreaks::RegisterStreak(u_native ID, UInt8 R, UInt8 G, UInt8 B, UInt8 A, CVector FirstPoint,
                                         CVector SecondPoint)
 {
     Int32 i, C;
@@ -1394,7 +1394,7 @@ RpAtomic *MarkerAtomicCB(RpAtomic *pAtomic, void *pData)
     return pAtomic;
 }
 
-bool8 C3dMarker::AddMarker(uint32 nIdentifier, uint16 nType, float fSize, uint8 setr, uint8 setg, uint8 setb, uint8 seta,
+bool8 C3dMarker::AddMarker(u_native nIdentifier, uint16 nType, float fSize, uint8 setr, uint8 setg, uint8 setb, uint8 seta,
                            uint16 nPeriod, float fPulseFrac, int16 nRotRate)
 {
     m_nIdentifier = nIdentifier;
@@ -1760,7 +1760,7 @@ void C3dMarkers::ForceRender(bool8 value)
     IgnoreRenderLimit = value;
 }
 
-void C3dMarkers::PlaceMarkerCone(uint32 nIdentifier, CVector &vecPosition, float fSize, uint8 r, uint8 g, uint8 b,
+void C3dMarkers::PlaceMarkerCone(u_native nIdentifier, CVector &vecPosition, float fSize, uint8 r, uint8 g, uint8 b,
                                  uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate, bool8 useCollision)
 {
     float minMarkerDistance = 1.6f;
@@ -1796,7 +1796,7 @@ void C3dMarkers::PlaceMarkerCone(uint32 nIdentifier, CVector &vecPosition, float
 // - the arm for a marker that's already placed ends with its own copy of the normal's stores and the return: the
 //   original has both copies, scheduled differently;
 // - DEGTORAD's brackets, for the scheduling of the three sines and RotateZ's angle.
-C3dMarker *C3dMarkers::PlaceMarker(uint32 nIdentifier, uint16 nType, CVector &vecPosition, float fSize, uint8 r,
+C3dMarker *C3dMarkers::PlaceMarker(u_native nIdentifier, uint16 nType, CVector &vecPosition, float fSize, uint8 r,
                                    uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate,
                                    float normalX, float normalY, float normalZ, bool zCheck)
 {
@@ -2057,7 +2057,7 @@ C3dMarker *C3dMarkers::PlaceMarker(uint32 nIdentifier, uint16 nType, CVector &ve
     return pMarker;
 }
 
-C3dMarker *C3dMarkers::PlaceMarkerSet(uint32 nIdentifier, uint16 nType, CVector &vecPosition, float fSize, uint8 r,
+C3dMarker *C3dMarkers::PlaceMarkerSet(u_native nIdentifier, uint16 nType, CVector &vecPosition, float fSize, uint8 r,
                                       uint8 g, uint8 b, uint8 a, uint16 nPeriod, float fPulseFrac, int16 nRotRate)
 {
     a = a / 3.0f;

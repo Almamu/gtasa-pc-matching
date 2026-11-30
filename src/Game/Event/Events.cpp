@@ -1409,28 +1409,28 @@ void CEventDamage::ReportCriminalEvent(CPed *pPed) const
         if (m_eWeaponUsed <= WEAPONTYPE_CHAINSAW)
         {
             if (pPed->GetPedType() == PEDTYPE_COP)
-                FindPlayerWanted()->RegisterCrime(CRIME_HIT_COP, m_pInflictor->GetPosition(), (uint32)pPed,
+                FindPlayerWanted()->RegisterCrime(CRIME_HIT_COP, m_pInflictor->GetPosition(), (u_native)pPed,
                                                     bPoliceDontCare);
             else
-                FindPlayerWanted()->RegisterCrime(CRIME_HIT_PED, m_pInflictor->GetPosition(), (uint32)pPed,
+                FindPlayerWanted()->RegisterCrime(CRIME_HIT_PED, m_pInflictor->GetPosition(), (u_native)pPed,
                                                     bPoliceDontCare);
         }
         else if (m_eWeaponUsed <= WEAPONTYPE_DETONATOR || m_eWeaponUsed == WEAPONTYPE_SPRAYCAN)
         {
             if (pPed->GetPedType() == PEDTYPE_COP)
-                FindPlayerWanted()->RegisterCrime(CRIME_SHOOT_COP, m_pInflictor->GetPosition(), (uint32)pPed,
+                FindPlayerWanted()->RegisterCrime(CRIME_SHOOT_COP, m_pInflictor->GetPosition(), (u_native)pPed,
                                                     bPoliceDontCare);
             else
-                FindPlayerWanted()->RegisterCrime(CRIME_SHOOT_PED, m_pInflictor->GetPosition(), (uint32)pPed,
+                FindPlayerWanted()->RegisterCrime(CRIME_SHOOT_PED, m_pInflictor->GetPosition(), (u_native)pPed,
                                                     bPoliceDontCare);
         }
         else if (m_eWeaponUsed == WEAPONTYPE_RAMMEDBYCAR || m_eWeaponUsed == WEAPONTYPE_RUNOVERBYCAR)
         {
             if (pPed->GetPedType() == PEDTYPE_COP)
-                FindPlayerWanted()->RegisterCrime(CRIME_RUNOVER_COP, m_pInflictor->GetPosition(), (uint32)pPed,
+                FindPlayerWanted()->RegisterCrime(CRIME_RUNOVER_COP, m_pInflictor->GetPosition(), (u_native)pPed,
                                                     bPoliceDontCare);
             else
-                FindPlayerWanted()->RegisterCrime(CRIME_RUNOVER_PED, m_pInflictor->GetPosition(), (uint32)pPed,
+                FindPlayerWanted()->RegisterCrime(CRIME_RUNOVER_PED, m_pInflictor->GetPosition(), (u_native)pPed,
                                                     bPoliceDontCare);
         }
     }
@@ -3297,7 +3297,7 @@ CEventGunAimedAt::~CEventGunAimedAt()
 void CEventKnockOffBike::ReportCriminalEvent(CPed *pPed) const
 {
     if (IsCriminalEvent() && pPed->GetPedType() == PEDTYPE_COP && m_pDraggingPed && m_pDraggingPed->IsPlayer())
-        FindPlayerWanted()->RegisterCrime(CRIME_SHOOT_COP, pPed->GetPosition(), (uint32)pPed, false);
+        FindPlayerWanted()->RegisterCrime(CRIME_SHOOT_COP, pPed->GetPosition(), (u_native)pPed, false);
 }
 
 bool CEventGunAimedAt::TakesPriorityOver(const CEvent &otherEvent) const
@@ -3917,7 +3917,7 @@ void CEventVehicleDamage::ReportCriminalEvent(CPed *pPed) const
     {
         bool bPoliceDontCare = CPedType::PoliceDontCareAboutCrimesAgainstPedType(pPed->GetPedType());
         if (pPed->GetPedType() == PEDTYPE_COP)
-            FindPlayerWanted()->RegisterCrime(CRIME_RECKLESS_DRIVING, m_pInflictor->GetPosition(), (uint32)pPed,
+            FindPlayerWanted()->RegisterCrime(CRIME_RECKLESS_DRIVING, m_pInflictor->GetPosition(), (u_native)pPed,
                                                 bPoliceDontCare);
     }
 }

@@ -721,7 +721,7 @@ void CEntity::PreRender()
                                                   1.0f, NULL, false);
                 CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, TempCoors, CVector(0.0f, 0.0f, 0.0f), 8.0f, I,
                                        I * 0.8f, I * 0.6f, CPointLights::FOGEFF_OFF, true, NULL);
-                CCoronas::RegisterCorona((int32)this, NULL, I * 255.0f, I * 220.0f, I * 190.0f, 255, TempCoors,
+                CCoronas::RegisterCorona((s_native)this, NULL, I * 255.0f, I * 220.0f, I * 190.0f, 255, TempCoors,
                                          I * 6.0f, 300.0f, gpCoronaTexture[CCoronas::CORONATYPE_SHINYSTAR],
                                          CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF, 0,
                                          0.0f, false, 1.5f, false, 15.0f, false, false);
@@ -736,7 +736,7 @@ void CEntity::PreRender()
                                               false);
             CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, TempCoors, CVector(0.0f, 0.0f, 0.0f), 32.0f, I, I,
                                    I, CPointLights::FOGEFF_OFF, true, NULL);
-            CCoronas::RegisterCorona((int32)this, NULL, I * 255.0f, I * 255.0f, I * 255.0f, 255, TempCoors, I * 6.0f,
+            CCoronas::RegisterCorona((s_native)this, NULL, I * 255.0f, I * 255.0f, I * 255.0f, 255, TempCoors, I * 6.0f,
                                      300.0f, gpCoronaTexture[CCoronas::CORONATYPE_SHINYSTAR], CCoronas::FLARETYPE_NONE,
                                      CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF, 0, 0.0f, false, 1.5f, false,
                                      15.0f, false, false);
@@ -759,7 +759,7 @@ void CEntity::PreRender()
                 PointLeft = GetPosition() - TheCamera.GetMatrix().GetRight() * 0.07f;
                 PointRight = GetPosition() + TheCamera.GetMatrix().GetRight() * 0.07f;
                 if (((CPhysical *)this)->m_vecMoveSpeed.Magnitude2D() > 0.03f)
-                    CMotionBlurStreaks::RegisterStreak((int32)this, 100, 100, 100, 255, PointLeft, PointRight);
+                    CMotionBlurStreaks::RegisterStreak((s_native)this, 100, 100, 100, 255, PointLeft, PointRight);
             }
             else if (m_nModelIndex == MODEL_MOLOTOV)  // the molotov
             {
@@ -777,7 +777,7 @@ void CEntity::PreRender()
                             doStreak = false;
                     }
                     if (doStreak)
-                        CMotionBlurStreaks::RegisterStreak((int32)this, 255, 160, 100, 255, PointLeft, PointRight);
+                        CMotionBlurStreaks::RegisterStreak((s_native)this, 255, 160, 100, 255, PointLeft, PointRight);
                 }
             }
             else if (m_nModelIndex == MI_BEACHBALL)

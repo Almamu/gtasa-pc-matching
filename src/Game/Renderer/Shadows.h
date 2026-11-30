@@ -60,7 +60,7 @@ struct CPolyBunch
 class CStaticShadow
 {
 public:
-    UInt32 ID;  // 0x00
+    u_native ID;  // 0x00
     CPolyBunch *pFirstBunch;  // 0x04
     UInt32 TimeAdded;  // 0x08
     CVector Coors;  // 0x0c
@@ -128,7 +128,7 @@ public:
     static void AddPermanentShadow(UInt8 Type, RwTexture *pTexture, CVector *pCoors, float ForwardX, float ForwardY,
                                    float SideX, float SideY, Int16 Brightness, UInt8 Red, UInt8 Green, UInt8 Blue,
                                    float ShadowDepth, UInt32 Duration, float TextureScale);
-    static bool StoreStaticShadow(UInt32 ID, UInt8 Type, RwTexture *pTexture, CVector *pCoors, float ForwardX,
+    static bool StoreStaticShadow(u_native ID, UInt8 Type, RwTexture *pTexture, CVector *pCoors, float ForwardX,
                                   float ForwardY, float SideX, float SideY, Int16 Brightness, UInt8 Red, UInt8 Green,
                                   UInt8 Blue, float ShadowDepth, float TextureScale, float MaxDist, bool bFromTree,
                                   float Margin);
@@ -184,7 +184,7 @@ public:
                                     float *pShadowSideX, float *pShadowSideY, float *pShadowDisplacementX,
                                     float *pShadowDisplacementY);
     static void RenderExtraPlayerShadows();
-    static void RenderIndicatorShadow(UInt32 ID, UInt8 Type, RwTexture *pTexture, CVector *pCoors, float ForwardX,
+    static void RenderIndicatorShadow(u_native ID, UInt8 Type, RwTexture *pTexture, CVector *pCoors, float ForwardX,
                                       float ForwardY, float SideX, float SideY, Int16 Brightness);
     static void TidyUpShadows();
     static void GunShotSetsOilOnFire(const CVector *pShotStart, const CVector *pShotEnd);

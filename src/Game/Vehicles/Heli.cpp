@@ -381,13 +381,13 @@ void CHeli::ProcessControl()
         if (m_SwatRopeActive[Rope])
         {
             m_SwatRopeActive[Rope]--;
-            CRopes::RegisterRope((UInt32)this + Rope, ROPETYPE_OTHER, GetMatrix() * FindSwatPositionRelativeToHeli(Rope), false, 0,
+            CRopes::RegisterRope((u_native)this + Rope, ROPETYPE_OTHER, GetMatrix() * FindSwatPositionRelativeToHeli(Rope), false, 0,
                                  false, NULL, 20000);
             if (!m_SwatRopeActive[Rope])
             {
                 CVector Temp = Multiply3x3(GetMatrix(), FindSwatPositionRelativeToHeli(Rope) * 0.05f);
                 Temp.z = 0.0f;
-                CRopes::SetSpeedOfTopNode((UInt32)this + Rope, Temp);
+                CRopes::SetSpeedOfTopNode((u_native)this + Rope, Temp);
             }
         }
     }
@@ -1329,13 +1329,13 @@ bool CHeli::SendDownSwat()
                                                NULL) ||
             WaterZ < TempZ)
         {
-            if (CRopes::RegisterRope((UInt32)this + m_nSwatOnBoard - 1, ROPETYPE_OTHER, vecHeliPosition, false, 0, false, NULL,
+            if (CRopes::RegisterRope((u_native)this + m_nSwatOnBoard - 1, ROPETYPE_OTHER, vecHeliPosition, false, 0, false, NULL,
                                      20000) >= 0)
             {
                 pPed = CPopulation::AddPed(PEDTYPE_COP, COPTYPE_HELI_SWAT, vecHeliPosition, true);
 
                 CTaskComplexSequence *pTask = new CTaskComplexSequence();
-                pTask->AddTask(new CTaskComplexUseSwatRope((UInt32)this + m_nSwatOnBoard - 1, this));
+                pTask->AddTask(new CTaskComplexUseSwatRope((u_native)this + m_nSwatOnBoard - 1, this));
                 pTask->AddTask(new CTaskComplexWanderCop(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8)));
                 pPed->GetPedIntelligence()->AddTaskPrimary(pTask, false);
 

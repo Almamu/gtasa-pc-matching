@@ -311,9 +311,9 @@ void CTaskSimpleEvasiveDive::StartAnim(CPed *pPed)
     if (m_pTargetVehicle && pPed->GetPedType() == PEDTYPE_COP && m_pTargetVehicle->pDriver &&
         m_pTargetVehicle->pDriver->IsPlayer())
     {
-        FindPlayerWanted()->RegisterCrime_Immediately(CRIME_RECKLESS_DRIVING, pPed->GetPosition(), (Int32)pPed,
+        FindPlayerWanted()->RegisterCrime_Immediately(CRIME_RECKLESS_DRIVING, pPed->GetPosition(), (s_native)pPed,
                                                         false);
-        FindPlayerWanted()->RegisterCrime_Immediately(CRIME_SPEEDING, pPed->GetPosition(), (Int32)pPed, false);
+        FindPlayerWanted()->RegisterCrime_Immediately(CRIME_SPEEDING, pPed->GetPosition(), (s_native)pPed, false);
     }
 }
 

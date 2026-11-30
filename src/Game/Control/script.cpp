@@ -2998,7 +2998,7 @@ Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
         UpdateCompareFlag(LatestCmpFlagResult);
         // the last parameter highlights the area; this script's address plus the command's identifies it
         if (ScriptParams[5])
-            CTheScripts::HighlightImportantArea((UInt32)this + (UInt32)PCPointer, *(float *)&ScriptParams[1],
+            CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, *(float *)&ScriptParams[1],
                                                 *(float *)&ScriptParams[2], *(float *)&ScriptParams[3],
                                                 *(float *)&ScriptParams[4], -100.0f);
         return 0;
@@ -3022,7 +3022,7 @@ Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
         if (ScriptParams[7])
         {
             CentreZ = (*(float *)&ScriptParams[3] + *(float *)&ScriptParams[6]) * 0.5f;
-            CTheScripts::HighlightImportantArea((UInt32)this + (UInt32)PCPointer, *(float *)&ScriptParams[1],
+            CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, *(float *)&ScriptParams[1],
                                                 *(float *)&ScriptParams[2], *(float *)&ScriptParams[4],
                                                 *(float *)&ScriptParams[5], CentreZ);
         }
@@ -3126,7 +3126,7 @@ Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
             LatestCmpFlagResult = false;
         UpdateCompareFlag(LatestCmpFlagResult);
         if (ScriptParams[5])
-            CTheScripts::HighlightImportantArea((UInt32)this + (UInt32)PCPointer, *(float *)&ScriptParams[1],
+            CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, *(float *)&ScriptParams[1],
                                                 *(float *)&ScriptParams[2], *(float *)&ScriptParams[3],
                                                 *(float *)&ScriptParams[4], -100.0f);
         return 0;
@@ -3142,7 +3142,7 @@ Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
         if (ScriptParams[7])
         {
             CentreZ = (*(float *)&ScriptParams[3] + *(float *)&ScriptParams[6]) * 0.5f;
-            CTheScripts::HighlightImportantArea((UInt32)this + (UInt32)PCPointer, *(float *)&ScriptParams[1],
+            CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, *(float *)&ScriptParams[1],
                                                 *(float *)&ScriptParams[2], *(float *)&ScriptParams[4],
                                                 *(float *)&ScriptParams[5], CentreZ);
         }
