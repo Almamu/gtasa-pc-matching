@@ -123,9 +123,9 @@ private:
     static uint32 GetKey(const char *pTag, int32 section);
     static int32 FindItem(uint32 key);
     static int32 GetItemIndex(uint32 key);
-    static bool FindSection(int32 fid, const char *pSectionName);
-    static const char *GetNextSection(int32 fid);
-    static bool FindSectionInSection(int32 fid, const char *pParentSectionName, const char *pSectionName);
+    static bool FindSection(s_native fid, const char *pSectionName);
+    static const char *GetNextSection(s_native fid);
+    static bool FindSectionInSection(s_native fid, const char *pParentSectionName, const char *pSectionName);
 };
 
 int32 GetStatFromChangingStatIndex(int32 index);

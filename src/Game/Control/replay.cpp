@@ -597,7 +597,7 @@ void CReplay::Display()
 void CReplay::SaveReplayToHD()
 {
     CFileMgr::SetDirMyDocuments();
-    int32 fid = CFileMgr::OpenFileForWriting("replay.rep");
+    s_native fid = CFileMgr::OpenFileForWriting("replay.rep");
     if (fid >= 0)
     {
         // the original's literal is 9 to 12 bytes: its .rdata has 4 zeros after "GtaSA29" that nothing points at and no
@@ -2030,7 +2030,7 @@ bool CReplay::FastForwardToTime(uint32 Time)
 void PlayReplayFromHD()
 {
     CFileMgr::SetDirMyDocuments();
-    int32 fid = CFileMgr::OpenFile("replay.rep", "rb");
+    s_native fid = CFileMgr::OpenFile("replay.rep", "rb");
     if (fid)
     {
         CFileMgr::Read(fid, gString, 8);

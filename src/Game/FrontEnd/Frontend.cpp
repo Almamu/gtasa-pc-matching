@@ -3104,7 +3104,7 @@ void CMenuManager::ProcessFileActions()
             {
                 CFileMgr::SetDirMyDocuments();
                 sprintf(gString, "MPACK//MPACK%d//SCR.SCM", CGame::bMissionPackGame);
-                int32 fid = CFileMgr::OpenFile(gString, "rb");
+                s_native fid = CFileMgr::OpenFile(gString, "rb");
                 if (fid > 0)
                 {
                     CFileMgr::CloseFile(fid);

@@ -129,7 +129,7 @@ public:
     static void LoadCollisionModelVer2(uint8 *pData, uint32 size, CColModel &colModel, const char *pColModelName);
     static void LoadCollisionModelVer3(uint8 *pData, uint32 size, CColModel &colModel, const char *pColModelName);
     static void LoadCollisionModelVer4(uint8 *pData, uint32 size, CColModel &colModel, const char *pColModelName);
-    static char *LoadLine(int32 fid);
+    static char *LoadLine(s_native fid);
 private:
     static RpAtomic *FindRelatedModelInfoCB(RpAtomic *pAtomic, void *data);
     static RpAtomic *SetRelatedModelInfoCB(RpAtomic *pAtomic, void *data);

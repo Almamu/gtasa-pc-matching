@@ -1,0 +1,83 @@
+// The Linux port's platform layer: what its parts (the Win32 subset, the window, input, settings, CD stream and the
+// osw.cpp replacement) share. None of it is the game's: the game sees only osw.h's and platform.h's functions, which
+// osw_linux.cpp defines on top of this (docs/linux-port.md, phase 1).
+#pragma once
+
+#include <string>
+
+// A game path (backslashes, any case) as the file on disk, resolved against the working directory (win32.cpp)
+std::string ResolvePath(const char *path);
+
+// ---- settings (settings.cpp): an ini file where osw.cpp keeps the registry's, in the user's folder ----
+
+// The folder the port keeps its files in: $GTASA_USER_DIR, or $XDG_DATA_HOME/gtasa-pc, or ~/.local/share/gtasa-pc.
+// It is made if missing. The game's "GTA San Andreas User Files" (saves, gta_sa.set, Gallery, User Tracks) go in it.
+const char *PortUserDirectory();
+// HKCU\SOFTWARE\Rockstar North Ltd\GTA:San Andreas's values, as [GTA:San Andreas] in settings.ini there
+bool PortSettingsGetString(const char *section, const char *name, char *value, unsigned size);
+bool PortSettingsGetInt(const char *section, const char *name, int *value);
+void PortSettingsSetString(const char *section, const char *name, const char *value);
+void PortSettingsSetInt(const char *section, const char *name, int value);
+
+// ---- the window (window_sdl2.cpp, or window_null.cpp for the headless build) ----
+
+struct PortVideoMode
+{
+    int width, height, depth;
+    bool fullScreen;
+    int refreshRate;
+};
+
+enum PortEventType
+{
+    PORT_EVENT_NONE,
+    PORT_EVENT_QUIT,          // the window was closed (WM_CLOSE)
+    PORT_EVENT_FOCUS,         // down: gained (WM_ACTIVATE/WM_SETFOCUS), else lost
+    PORT_EVENT_MINIMISED,     // down: minimised, else restored
+    PORT_EVENT_RESIZE,        // x, y: the client area's new size (WM_SIZE)
+    PORT_EVENT_KEY,           // key: an RsKeyCodes or a character, as gtaTranslateKey gives them
+    PORT_EVENT_MOUSE_MOVE,    // x, y: the cursor in the client area (WM_MOUSEMOVE)
+};
+
+struct PortEvent
+{
+    PortEventType type;
+    bool down;
+    int key;
+    int x, y;
+};
+
+// The mouse as DirectInput's DIMOUSESTATE2 gives it: movement and wheel since the last call, buttons held
+struct PortMouseState
+{
+    int dx, dy, wheel;
+    unsigned char buttons[8];
+};
+
+bool PortWindowInitialise();
+void PortWindowShutdown();
+// The display's modes, best first. The window layer lists the desktop's when it can, 640x480 to the desktop's size
+int PortWindowGetVideoModes(PortVideoMode *modes, int maxModes);
+// Opens the game's window (hidden until PortWindowShow); returns an opaque handle, PsGlobal's HWND
+void *PortWindowCreate(const char *title, int width, int height, bool fullScreen);
+void PortWindowShow();
+void PortWindowDestroy();
+void PortWindowSetTitle(const char *title);
+bool PortWindowPollEvent(PortEvent *event);
+void PortWindowWarpMouse(int x, int y);
+void PortWindowShowCursor(bool show);
+void PortWindowGetMouseState(PortMouseState *state);
+bool PortWindowIsShiftDown(bool right);
+// what the camera's raster shows when the frame ends (RwCameraShowRaster): the renderer's swap, once it has one
+void PortWindowSwap(bool vsync);
+void PortWindowMessageBox(bool error, const char *title, const char *text);
+// true for the headless build: no window, no display
+bool PortWindowIsHeadless();
+
+// ---- movies (movie_null.cpp now; phase 5's decoder later) ----
+
+// Starts playing a movie (movies\\Logo.mpg ...): false if it can't, which osw.cpp's state machine takes as skipped
+bool PortMovieOpen(const char *path);
+// true while it plays; it draws itself through the window layer
+bool PortMovieUpdate();
+void PortMovieClose();

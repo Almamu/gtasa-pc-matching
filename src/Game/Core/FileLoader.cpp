@@ -44,7 +44,7 @@ static int32 gpRelatedModelInfoIndex;
 // CompressTranslationVector is an inline in CompressedFloat.h, as Android's: LoadCollisionModel has it inlined, and its
 // out-of-line copy (536e90), which CAutomobile::UpdateMovingCollision calls, sits just before this file's functions
 
-char *CFileLoader::LoadLine(int32 fid)
+char *CFileLoader::LoadLine(s_native fid)
 {
     int32 linePosn;
     char *pLineStart = ms_line;

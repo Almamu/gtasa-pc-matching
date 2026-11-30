@@ -105,7 +105,7 @@ public:
     ~FxSystemBP_c();
     static void *operator new(size_t nSize);
 private:
-    bool8 Load(char *filename, int32 fileId, int32 version);
+    bool8 Load(char *filename, s_native fileId, int32 version);
     void Unload();
     int32 Update(float deltaTime);
     void Render(RwCamera *camPtr, float brightness, bool8 doHeatHaze);

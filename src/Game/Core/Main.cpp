@@ -80,7 +80,11 @@ class CWorldPeds { public: };
 
 // The DirectX 9.0b SDK's d3d9.h (#3339's way to deps) for Terminate3D's device, its gamma ramp and D3DSGR_CALIBRATE; the
 // original's file has none of its IIDs (no <initguid.h>)
+#ifdef PLATFORM_LINUX // the Linux port's stand-in (port/linux/include), until its GL renderer gives the ramp
+#include <d3d9.h>
+#else
 #include "../../../deps/dx90bsdk/sdk/Include/d3d9.h"
+#endif
 
 // savedGamma, the gamma ramp that was in use before the game changed it, and bGammaSaved, whether it has
 #include "../win/osw.h"

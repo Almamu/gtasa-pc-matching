@@ -396,7 +396,16 @@ void CPedSaveStructure::Construct(CPed *pPed)
             m_lastEntryExit = CEntryExitManager::GetEntryExitPool().GetJustIndex(pPed->m_pLastEntryExit);
     }
 
+#if !defined(GTA_PORT)
     memcpy(m_WeaponSlots, pPed->m_WeaponSlots, sizeof(m_WeaponSlots));
+#else
+    // PC's 32-bit CWeapon, without the effect system (nothing reads it back)
+    for (int32 i = 0; i < 13; i++)
+    {
+        memcpy(&m_WeaponSlots[i], &pPed->m_WeaponSlots[i], offsetof(CWeaponSaveStructure, m_pWeaponFxSys));
+        m_WeaponSlots[i].m_pWeaponFxSys = 0;
+    }
+#endif
 }
 
 void CPedSaveStructure::Extract(CPed *pPed)
@@ -412,7 +421,11 @@ void CPedSaveStructure::Extract(CPed *pPed)
 
     for (int32 i = 0; i < 13; i++)
     {
+#if !defined(GTA_PORT)
         CWeapon *pWeapon = &m_WeaponSlots[i];
+#else
+        CWeaponSaveStructure *pWeapon = &m_WeaponSlots[i];
+#endif
         if (pWeapon->m_eWeaponType != WEAPONTYPE_UNARMED)
         {
             int32 modelId = CWeaponInfo::GetWeaponInfo(pWeapon->m_eWeaponType, WEAPONSKILL_STD)->GetModelId();
@@ -444,7 +457,11 @@ void CPedSaveStructure::Extract(CPed *pPed)
 void CVehicleSaveStructure::Construct(CVehicle *pVehicle)
 {
     // PC reads the matrix without allocating one
+#if !defined(GTA_PORT)
     m_Matrix = pVehicle->GetMatrix();
+#else
+    CopyToMatrixSerialize(&m_Matrix, pVehicle->GetMatrix());
+#endif
     m_Colour1 = pVehicle->m_colour1;
     m_Colour2 = pVehicle->m_colour2;
     m_Colour3 = pVehicle->m_colour3;
@@ -459,7 +476,13 @@ void CVehicleSaveStructure::Construct(CVehicle *pVehicle)
 
 void CVehicleSaveStructure::Extract(CVehicle *pVehicle)
 {
+#if !defined(GTA_PORT)
     pVehicle->SetMatrix(m_Matrix);
+#else
+    CMatrix Matrix;
+    CopyFromMatrixSerialize(&Matrix, m_Matrix);
+    pVehicle->SetMatrix(Matrix);
+#endif
     pVehicle->m_colour1 = m_Colour1;
     pVehicle->m_colour2 = m_Colour2;
     pVehicle->m_colour3 = m_Colour3;
@@ -1326,7 +1349,25 @@ void CTheScripts::Save()
         {
             ScriptIndex = GetScriptIndexFromPointer(pCurrActiveScript);
             CGenericGameStorage::SaveDataToWorkBuffer(&ScriptIndex, sizeof(ScriptIndex));
+#if !defined(GTA_PORT)
             CGenericGameStorage::SaveDataToWorkBuffer(pCurrActiveScript, sizeof(CRunningScript));
+#else
+            {
+                // PC's 32-bit CRunningScript (Arch64Serialize.h, #4421): its script pointers as PC's addresses
+                CRunningScriptSerialize Serialized;
+                memset(&Serialized, 0, sizeof(Serialized));
+                memcpy(Serialized.ScriptName, pCurrActiveScript->ScriptName, 8);
+                Serialized.BaseAddressOfThisScript =
+                    ScriptPointerToPC(pCurrActiveScript->BaseAddressOfThisScript, ScriptSpace, sizeof(ScriptSpace));
+                Serialized.PCPointer = ScriptPointerToPC(pCurrActiveScript->PCPointer, ScriptSpace, sizeof(ScriptSpace));
+                for (loop = 0; loop < 8; loop++)
+                    Serialized.PCStack[loop] =
+                        ScriptPointerToPC(pCurrActiveScript->PCStack[loop], ScriptSpace, sizeof(ScriptSpace));
+                memcpy(&Serialized.StackDepth, &pCurrActiveScript->StackDepth,
+                       sizeof(CRunningScriptSerialize) - offsetof(CRunningScriptSerialize, StackDepth));
+                CGenericGameStorage::SaveDataToWorkBuffer(&Serialized, sizeof(Serialized));
+            }
+#endif
 
             StackPointer = pCurrActiveScript->PCPointer - ScriptSpace;
             CGenericGameStorage::SaveDataToWorkBuffer(&StackPointer, sizeof(StackPointer));
@@ -1487,7 +1528,20 @@ void CTheScripts::Load()
 
         pTempNext = pNewScript->pNext;
         pTempPrevious = pNewScript->pPrevious;
+#if !defined(GTA_PORT)
         CGenericGameStorage::LoadDataFromWorkBuffer(pNewScript, sizeof(CRunningScript));
+#else
+        {
+            // PC's 32-bit CRunningScript (Arch64Serialize.h, #4421); PC and stack come from the offsets below
+            CRunningScriptSerialize Serialized;
+            CGenericGameStorage::LoadDataFromWorkBuffer(&Serialized, sizeof(Serialized));
+            memcpy(pNewScript->ScriptName, Serialized.ScriptName, 8);
+            pNewScript->BaseAddressOfThisScript =
+                ScriptPointerFromPC(Serialized.BaseAddressOfThisScript, ScriptSpace, sizeof(ScriptSpace));
+            memcpy(&pNewScript->StackDepth, &Serialized.StackDepth,
+                   sizeof(CRunningScriptSerialize) - offsetof(CRunningScriptSerialize, StackDepth));
+        }
+#endif
         bool SkipStackPointer = false;  // unused: libGTASA's DWARF (3080, const 0)
         pNewScript->pNext = pTempNext;
         pNewScript->pPrevious = pTempPrevious;
@@ -1575,7 +1629,19 @@ bool CPickups::Save()
     CObject *pObject, *pObject2;
 
     for (Pickup = 0; Pickup < NUMPICKUPS; Pickup++)
+#if !defined(GTA_PORT)
         CGenericGameStorage::SaveDataToWorkBuffer(&aPickUps[Pickup], sizeof(CPickup));
+#else
+    {
+        // PC's 32-bit CPickup (Arch64Serialize.h, #4421): the object pointer as whether there is one
+        CPickupSerialize Serialized;
+        Serialized.CurrentValue = aPickUps[Pickup].CurrentValue;
+        Serialized.pObject = aPickUps[Pickup].pObject != NULL;
+        memcpy(&Serialized.MonetaryValue, &aPickUps[Pickup].MonetaryValue,
+               sizeof(CPickupSerialize) - offsetof(CPickupSerialize, MonetaryValue));
+        CGenericGameStorage::SaveDataToWorkBuffer(&Serialized, sizeof(Serialized));
+    }
+#endif
     CGenericGameStorage::SaveDataToWorkBuffer(&CollectedPickUpIndex, 2);
     CGenericGameStorage::SaveDataToWorkBuffer(&DisplayHelpMessage, 1);
     for (loop = 0; loop < NUMCOLLECTEDPICKUPS; loop++)
@@ -1590,7 +1656,18 @@ bool CPickups::Load()
 
     for (Pickup = 0; Pickup < NUMPICKUPS; Pickup++)
     {
+#if !defined(GTA_PORT)
         CGenericGameStorage::LoadDataFromWorkBuffer(&aPickUps[Pickup], sizeof(CPickup));
+#else
+        {
+            CPickupSerialize Serialized;
+            CGenericGameStorage::LoadDataFromWorkBuffer(&Serialized, sizeof(Serialized));
+            aPickUps[Pickup].CurrentValue = Serialized.CurrentValue;
+            aPickUps[Pickup].pObject = (CObject *)(u_native)Serialized.pObject;  // only tested below
+            memcpy(&aPickUps[Pickup].MonetaryValue, &Serialized.MonetaryValue,
+                   sizeof(CPickupSerialize) - offsetof(CPickupSerialize, MonetaryValue));
+        }
+#endif
         // the saved object pointer is stale: the pickup makes its object again
         if (aPickUps[Pickup].Type != PICKUP_NONE)
         {
@@ -1703,7 +1780,19 @@ bool CRadar::Save()
                 bRestoreTheTrackingFlag = true;
             }
         }
+#if !defined(GTA_PORT)
         CGenericGameStorage::SaveDataToWorkBuffer(&ms_RadarTrace[loop], sizeof(sRadarTrace));
+#else
+        {
+            // PC's 32-bit sRadarTrace (Arch64Serialize.h, #4421): pEntryExit is the pool index + 1 here
+            sRadarTraceSerialize Serialized;
+            memcpy(&Serialized, &ms_RadarTrace[loop], offsetof(sRadarTraceSerialize, pEntryExit));
+            Serialized.pEntryExit = (fakePtr)(u_native)ms_RadarTrace[loop].pEntryExit;
+            memcpy(&Serialized.nBlipSprite, &ms_RadarTrace[loop].nBlipSprite,
+                   sizeof(sRadarTraceSerialize) - offsetof(sRadarTraceSerialize, nBlipSprite));
+            CGenericGameStorage::SaveDataToWorkBuffer(&Serialized, sizeof(Serialized));
+        }
+#endif
         if (pEntryExit)
             ms_RadarTrace[loop].pEntryExit = pEntryExit;
         if (bRestoreTheTrackingFlag)
@@ -1720,10 +1809,22 @@ bool CRadar::Load()
     Initialise();
     for (loop = 0; loop < NUM_RADAR_TRACES; loop++)
     {
+#if !defined(GTA_PORT)
         CGenericGameStorage::LoadDataFromWorkBuffer(&ms_RadarTrace[loop], sizeof(sRadarTrace));
         if (ms_RadarTrace[loop].pEntryExit)
             ms_RadarTrace[loop].pEntryExit =
                 CEntryExitManager::GetEntryExitPool().GetSlot((int32)ms_RadarTrace[loop].pEntryExit - 1);
+#else
+        {
+            sRadarTraceSerialize Serialized;
+            CGenericGameStorage::LoadDataFromWorkBuffer(&Serialized, sizeof(Serialized));
+            memcpy(&ms_RadarTrace[loop], &Serialized, offsetof(sRadarTraceSerialize, pEntryExit));
+            memcpy(&ms_RadarTrace[loop].nBlipSprite, &Serialized.nBlipSprite,
+                   sizeof(sRadarTraceSerialize) - offsetof(sRadarTraceSerialize, nBlipSprite));
+            ms_RadarTrace[loop].pEntryExit =
+                Serialized.pEntryExit ? CEntryExitManager::GetEntryExitPool().GetSlot(Serialized.pEntryExit - 1) : NULL;
+        }
+#endif
     }
     return true;
 }
@@ -2225,3 +2326,9 @@ bool C3dMarkers::SaveUser3dMarkers()
         CGenericGameStorage::SaveDataToWorkBuffer(&ms_user3dMarkers[i], sizeof(user3dMarkers));
     return true;
 }
+
+#if defined(GTA_PORT)
+// the ports write these whole in PC's 32-bit layout (#4421): CPed::Save's 0x18c, CVehicle::Save's sizeof on cl 13
+static_assert(sizeof(CPedSaveStructure) == 0x18c, "CPedSaveStructure is 0x18c bytes in PC's saves");
+static_assert(sizeof(CVehicleSaveStructure) == 0x68, "CVehicleSaveStructure is 0x68 bytes in PC's saves");
+#endif

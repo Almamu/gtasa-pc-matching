@@ -608,7 +608,7 @@ void CCutsceneMgr::LoadCutsceneData_postload()
 {
     uint32 size, posn;
     RwStream *pStream;
-    int32 fid;
+    s_native fid;
 
     CMessages::ClearThisBigPrintNow(BIG_MESSAGE_COMPLETE);
 

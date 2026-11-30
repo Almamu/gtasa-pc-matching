@@ -427,7 +427,7 @@ void ProcObjectMan_c::ReturnEntityToPool(EntityItem_c *objItem)
 
 void ProcObjectMan_c::LoadDataFile()
 {
-    int32 fileId = CFileMgr::OpenFile("data\\procobj.dat", "r");
+    s_native fileId = CFileMgr::OpenFile("data\\procobj.dat", "r");
 
     char *pLine;
     while ((pLine = CFileLoader::LoadLine(fileId)) != NULL)

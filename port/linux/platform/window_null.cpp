@@ -1,0 +1,79 @@
+// The headless window layer (platform.h): no window and no display, for the build without SDL2 and for running the
+// game on a machine with no screen. It lists one 800x600x32 mode, as the game asks for one (psSelectDevice), takes no
+// input, and quits after $GTASA_HEADLESS_FRAMES frames if that is set.
+#include "platform.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+
+namespace {
+int framesLeft = -1;
+bool quitSent;
+}
+
+bool PortWindowInitialise()
+{
+    const char *frames = getenv("GTASA_HEADLESS_FRAMES");
+    if (frames && *frames)
+        framesLeft = atoi(frames);
+    return true;
+}
+
+void PortWindowShutdown() {}
+
+int PortWindowGetVideoModes(PortVideoMode *modes, int maxModes)
+{
+    static const PortVideoMode list[] = {{640, 480, 32, true, 60}, {800, 600, 32, true, 60}};
+    int count = 0;
+    for (; count < (int)(sizeof(list) / sizeof(list[0])) && count < maxModes; count++)
+        modes[count] = list[count];
+    return count;
+}
+
+void *PortWindowCreate(const char *, int, int, bool)
+{
+    static int window;
+    return &window;
+}
+
+void PortWindowShow() {}
+void PortWindowDestroy() {}
+void PortWindowSetTitle(const char *) {}
+
+bool PortWindowPollEvent(PortEvent *event)
+{
+    if (framesLeft == 0 && !quitSent) {
+        quitSent = true;
+        event->type = PORT_EVENT_QUIT;
+        return true;
+    }
+    return false;
+}
+
+void PortWindowWarpMouse(int, int) {}
+void PortWindowShowCursor(bool) {}
+
+void PortWindowGetMouseState(PortMouseState *state)
+{
+    state->dx = state->dy = state->wheel = 0;
+    for (int i = 0; i < 8; i++)
+        state->buttons[i] = 0;
+}
+
+bool PortWindowIsShiftDown(bool) { return false; }
+
+void PortWindowSwap(bool)
+{
+    if (framesLeft > 0) {
+        framesLeft--;
+        if (framesLeft % 100 == 0)
+            fprintf(stderr, "headless: %d frames to go\n", framesLeft);
+    }
+}
+
+void PortWindowMessageBox(bool error, const char *title, const char *text)
+{
+    fprintf(stderr, "%s: %s: %s\n", error ? "error" : "warning", title ? title : "", text ? text : "");
+}
+
+bool PortWindowIsHeadless() { return true; }

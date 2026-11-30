@@ -797,7 +797,7 @@ public:
     void SetFadeColour(UInt8 RedFade, UInt8 GreenFade, UInt8 BlueFade);
     void Fade(float FadeOutTime, Int16 OutOrIn);
     void DeleteCutSceneCamDataMemory();
-    void LoadPathSplines(int32 fid);
+    void LoadPathSplines(s_native fid);
     void Restore();
     void RestoreWithJumpCut();
     Bool8 GetFading();

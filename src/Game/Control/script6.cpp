@@ -283,7 +283,7 @@ Int8 CRunningScript::ProcessCommands1000To1099(Int32 CurrCommand)
                 CFileMgr::SetDirMyDocuments();
 
                 sprintf(gString, "MPACK//MPACK%d//SCR.SCM", CGame::bMissionPackGame);
-                Int32 id = CFileMgr::OpenFile(gString, "rb");
+                s_native id = CFileMgr::OpenFile(gString, "rb");
 
                 if (id > 0)
                 {
@@ -312,7 +312,7 @@ Int8 CRunningScript::ProcessCommands1000To1099(Int32 CurrCommand)
 
         if (!CGame::bMissionPackGame)
         {
-            Int32 id = CFileMgr::OpenFile("data\\script\\main.scm", "rb");
+            s_native id = CFileMgr::OpenFile("data\\script\\main.scm", "rb");
             CFileMgr::Seek(id, SeekPosition, 0);
             CFileMgr::Read(id, (char *)&CTheScripts::ScriptSpace[200000], 69000);
             CFileMgr::CloseFile(id);

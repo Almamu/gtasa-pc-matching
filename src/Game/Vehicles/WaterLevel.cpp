@@ -215,7 +215,7 @@ extern "C"
 // unlike Android's, PC's retries opening the file until it succeeds, and keeps each texture's raster
 void CWaterLevel::WaterLevelInitialise()
 {
-    int32 FileID;
+    s_native FileID;
     CVector ScanStart;
 
     m_nNumOfWaterTriangles = 0;

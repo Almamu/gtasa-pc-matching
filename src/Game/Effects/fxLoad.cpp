@@ -13,7 +13,7 @@
 
 #include "fxUtils.h"
 
-bool8 FxSystemBP_c::Load(char *filename, int32 fileId, int32 version)
+bool8 FxSystemBP_c::Load(char *filename, s_native fileId, int32 version)
 {
     char lineBuff[256];
     char charBuff[32];
@@ -158,7 +158,7 @@ bool8 FxEmitterBP_c::LoadTextures(FxName32_t *textureInfo, int32 version)
     return true;
 }
 
-void FxInfoManager_c::Load(int32 fileId, int32 version)
+void FxInfoManager_c::Load(s_native fileId, int32 version)
 {
     char lineBuff[256];
     char charBuff[128];
@@ -535,7 +535,7 @@ void FxInfoManager_c::Load(int32 fileId, int32 version)
         m_movementOffset = m_renderOffset;
 }
 
-void FxInterpInfoFloat_c::Load(int32 fileId)
+void FxInterpInfoFloat_c::Load(s_native fileId)
 {
     char lineBuff[256];
     char charBuff[128];
@@ -578,7 +578,7 @@ void FxInterpInfoFloat_c::Load(int32 fileId)
     }
 }
 
-void FxInterpInfoU255_c::Load(int32 fileId)
+void FxInterpInfoU255_c::Load(s_native fileId)
 {
     char lineBuff[256];
     char charBuff[128];
@@ -622,7 +622,7 @@ void FxInterpInfoU255_c::Load(int32 fileId)
     }
 }
 
-void FxInterpInfo32_c::Load(int32 fileId)
+void FxInterpInfo32_c::Load(s_native fileId)
 {
     char lineBuff[256];
     char charBuff[128];
@@ -666,7 +666,7 @@ void FxInterpInfo32_c::Load(int32 fileId)
     }
 }
 
-void FxInterpInfo255_c::Load(int32 fileId)
+void FxInterpInfo255_c::Load(s_native fileId)
 {
     char lineBuff[256];
     char charBuff[128];
@@ -710,7 +710,7 @@ void FxInterpInfo255_c::Load(int32 fileId)
     }
 }
 
-FxSystemBP_c *FxManager_c::LoadFxSystemBP(char *filename, int32 fileId)
+FxSystemBP_c *FxManager_c::LoadFxSystemBP(char *filename, s_native fileId)
 {
     FxSystemBP_c *fxSysBPPtr;
     int32 version;
@@ -728,7 +728,7 @@ FxSystemBP_c *FxManager_c::LoadFxSystemBP(char *filename, int32 fileId)
 }
 
 // fxLoad.cpp's in Android, and the original's is among this file's code (5c2010) and its .rdata (86b2c0)
-bool8 FxPrimBP_c::Load(int32 fileId, int32 version, FxName32_t *textureInfo)
+bool8 FxPrimBP_c::Load(s_native fileId, int32 version, FxName32_t *textureInfo)
 {
     char lineBuff[256];
     char charBuff[128];
@@ -816,7 +816,7 @@ bool8 FxManager_c::LoadFxProject(char *filename)
 
     // the file is opened in the `if` test, as libGTASA has it: fileId's declaration line (DWARF 85) has no code, and
     // row 86 holds OpenFile's call (:16) on the test's own row, `(fileId = ` after the test's column (:6)
-    int32 fileId;
+    s_native fileId;
     if ((fileId = OpenFile(filename, "r")) <= 0)
         return false;
 
@@ -847,7 +847,7 @@ bool8 FxManager_c::LoadFxProject(char *filename)
     return true;
 }
 
-bool8 FxEmitterBP_c::Load(int32 fileId, int32 version, FxName32_t *textureInfo)
+bool8 FxEmitterBP_c::Load(s_native fileId, int32 version, FxName32_t *textureInfo)
 {
     char lineBuff[256];
     char charBuff[128];
