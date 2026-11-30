@@ -47,7 +47,7 @@ protected:
     FxInfoManager_c m_fxInfoMan;
     FxPrimBP_c();
     virtual ~FxPrimBP_c() = 0;
-    virtual bool8 Load(int32 fileId, int32 version, FxName32_t *textureInfo) = 0;
+    virtual bool8 Load(s_native fileId, int32 version, FxName32_t *textureInfo) = 0;
     virtual bool8 LoadTextures(FxName32_t *, int32) = 0;
     virtual FxPrim_c *CreateInstance() = 0;
     virtual int32 Update(float) = 0;

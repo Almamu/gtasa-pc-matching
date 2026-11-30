@@ -10,7 +10,7 @@ float CIniFile::CarNumberMultiplier = 1.0f;
 
 void CIniFile::LoadIniFile()
 {
-    int32 fid;
+    s_native fid;
 
     CFileMgr::SetDir("");
     fid = CFileMgr::OpenFile("gta3.ini", "r");

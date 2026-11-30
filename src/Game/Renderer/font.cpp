@@ -219,7 +219,7 @@ void CFont::LoadFontValues()
     char *pLine;
 
     CFileMgr::SetDir("");
-    int32 fid = CFileMgr::OpenFile("DATA\\FONTS.DAT", "rb");
+    s_native fid = CFileMgr::OpenFile("DATA\\FONTS.DAT", "rb");
 
     while ((pLine = CFileLoader::LoadLine(fid)) != NULL)
     {

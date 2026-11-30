@@ -185,7 +185,7 @@ void CMenuManager::SaveSettings()
 {
     CFileMgr::SetDirMyDocuments();
 
-    int32 fid = CFileMgr::OpenFile("gta_sa.set", "w+b");
+    s_native fid = CFileMgr::OpenFile("gta_sa.set", "w+b");
 
     // three bytes spread through the file, which LoadSettings checks
     uint8 Check1 = 0x54;
@@ -256,7 +256,7 @@ void CMenuManager::LoadSettings()
 
     CFileMgr::SetDirMyDocuments();
 
-    int32 fid = CFileMgr::OpenFile("gta_sa.set", "rb");
+    s_native fid = CFileMgr::OpenFile("gta_sa.set", "rb");
 
     if (fid)
     {
@@ -668,7 +668,7 @@ void CMenuManager::ProcessMissionPackNewGame()
 {
     uint8 c;
     bool8 packFound = false;
-    int32 fid;
+    s_native fid;
     char mpname[256];
 
     for (c = 0; c < 25; c++)
@@ -743,7 +743,7 @@ void CMenuManager::ProcessMissionPackNewGame()
 // the main game
 bool8 CMenuManager::CheckMissionPackValidMenu()
 {
-    int32 fid1, fid2;
+    s_native fid1, fid2;
 
     CFileMgr::SetDirMyDocuments();
 

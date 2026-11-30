@@ -2135,7 +2135,7 @@ bool CDecisionMakerTypesFileLoader::LoadDecisionMaker(const char *pFileName, CDe
     char line[512];
 
     CFileMgr::SetDir("data\\decision\\allowed\\");
-    const int32 fileID = CFileMgr::OpenFile(pFileName, "r");
+    const s_native fileID = CFileMgr::OpenFile(pFileName, "r");
     CFileMgr::SetDir("");
 
     // The file's probability columns per event source, and its facial columns

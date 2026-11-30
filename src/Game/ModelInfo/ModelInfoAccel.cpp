@@ -24,7 +24,7 @@ void CModelInfoAccelerator::Init()
 
 bool CModelInfoAccelerator::GetModelInfoIdFile()
 {
-    int32 fd = CFileMgr::OpenFile(m_FileName, "rb");
+    s_native fd = CFileMgr::OpenFile(m_FileName, "rb");
 
     m_bFileFound = (fd > 0);
 
@@ -44,7 +44,7 @@ void CModelInfoAccelerator::EndOfLoadPhase()
 {
     if (!m_bFileFound)
     {
-        int32 fd = CFileMgr::OpenFileForWriting(m_FileName);
+        s_native fd = CFileMgr::OpenFileForWriting(m_FileName);
 
         if (fd > 0)
         {

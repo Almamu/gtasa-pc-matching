@@ -3297,7 +3297,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 
     CFileMgr::SetDirMyDocuments();
 
-    int file = CFileMgr::OpenFile("gta_sa.set", "rb");
+    s_native file = CFileMgr::OpenFile("gta_sa.set", "rb");
 
     if (file)
     {

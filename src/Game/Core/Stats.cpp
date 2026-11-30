@@ -1460,7 +1460,7 @@ void CStats::LoadStatUpdateConditions()
     int32 num = 0;
     uint32 c;
     char *pLine;
-    int32 fid;
+    s_native fid;
 
     CFileMgr::SetDir("");
     fid = CFileMgr::OpenFile("DATA\\STATDISP.DAT", "rb");
@@ -1500,7 +1500,7 @@ void CStats::LoadActionReactionStats()
     float value = 0.0f;
     int32 num = 0;
     char *pLine;
-    int32 fid;
+    s_native fid;
 
     CFileMgr::SetDir("");
     fid = CFileMgr::OpenFile("DATA\\AR_STATS.DAT", "rb");

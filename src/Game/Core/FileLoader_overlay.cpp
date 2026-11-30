@@ -255,7 +255,7 @@ void CFileLoader::LoadObjectTypes(const char *pFilename)
     int32 minIndex = 0x7ffffff;
     int32 index;
 
-    int32 id;
+    s_native id;
     id = CFileMgr::OpenFile(pFilename, "rb");
 
     char strFilename[255];
@@ -385,7 +385,7 @@ void CFileLoader::ReloadPaths(const char *pFilename)
         LOADING_WATER_PATH,
     };
 
-    int32 id;
+    s_native id;
     id = CFileMgr::OpenFile(pFilename, "r");
 
     while ((pLine = LoadLine(id)) != NULL)
@@ -982,7 +982,7 @@ void CFileLoader::LoadCollisionFile(const char *pFilename, uint8 level)
 {
     static uint8 tempBuffer[32768];
     ColTag tag;
-    int32 fileId;
+    s_native fileId;
     CBaseModelInfo *pModel;
     char colModelName[24];
     int32 iCollType;
@@ -1224,7 +1224,7 @@ void CObjectData::Initialise(char *pFilename, bool bReload)
     ms_aObjectInfo[4] = ms_aObjectInfo[0];
     ms_aObjectInfo[4].m_nCollisionSpecial = OB_COL_GRENADE;
 
-    int32 fid;
+    s_native fid;
     char *pLine;
 
     CFileMgr::SetDir("");
@@ -2022,7 +2022,7 @@ void CFileLoader::LoadScene(const char *pFilename)
         LOADING_WATER_PATH,
     };
     CEntity *pEntity;
-    int32 id;
+    s_native id;
 
     gNumLoadedBuildings = 0;
 
@@ -2262,7 +2262,7 @@ void CStreaming::LoadCdDirectory()
 // goto, is tail-merged and laid out at the end of the loop).
 void CStreaming::LoadCdDirectory(const char *pDirName, int32 imgIndex)
 {
-    int32 fid;
+    s_native fid;
     uint32 posn, size;
     int32 index;
     char *pDot;
@@ -2422,7 +2422,7 @@ void CVehicleModelInfo::LoadVehicleUpgrades()
     ModLoadingState loadingState = LOADING_NOTHING;
     char *pLine;
     const char whitespace[] = " \t,";
-    int32 fd;
+    s_native fd;
     char *pToken;
     int32 i;
 
@@ -2523,7 +2523,7 @@ void CVehicleModelInfo::LoadVehicleColours()
     };
 
     ColLoadingState status = COLLOAD_NOTHING;
-    int32 fd;
+    s_native fd;
     char line[1024];
     int32 lineStart;
     int32 colNum = 0;
@@ -2805,7 +2805,7 @@ void CStreaming::Init()
 
 void CFileLoader::LoadLevel(const char *pDatFilename)
 {
-    int32 fd;
+    s_native fd;
     char *pLine;
     char filename[64];
     char *pFilename;

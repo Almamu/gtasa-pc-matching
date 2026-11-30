@@ -116,7 +116,7 @@ eJOY_BUTTONS CControllerConfigManager::GetJoyButtonJustDown()
     return NO_JOYBUTTONS;
 }
 
-void CControllerConfigManager::SaveSettings(int FileHandle)
+void CControllerConfigManager::SaveSettings(s_native FileHandle)
 {
     if (FileHandle)
     {
@@ -138,7 +138,7 @@ void CControllerConfigManager::SaveSettings(int FileHandle)
     }
 }
 
-bool CControllerConfigManager::LoadSettings(int FileHandle)
+bool CControllerConfigManager::LoadSettings(s_native FileHandle)
 {
     bool FileIsValid = true;
     int SettingsVersionNumber = 0;

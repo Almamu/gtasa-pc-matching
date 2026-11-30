@@ -121,7 +121,7 @@ bool CUserTracksStuff::InitializeUtrax()
 bool CUserTracksStuff::readSaUtraxDat()
 {
     CFileMgr::SetDirMyDocuments();
-    Int32 file = CFileMgr::OpenFile("sa-utrax.dat", "rb");
+    s_native file = CFileMgr::OpenFile("sa-utrax.dat", "rb");
     CFileMgr::SetDir("");
     if (file <= 0)
         return false;
@@ -147,7 +147,7 @@ char *CUserTracksStuff::GetTrackPath(Int32 TrackID)
         return NULL;
 
     CFileMgr::SetDirMyDocuments();
-    Int32 file = CFileMgr::OpenFile("sa-ufiles.dat", "rb");
+    s_native file = CFileMgr::OpenFile("sa-ufiles.dat", "rb");
     CFileMgr::SetDir("");
     if (file < 0)
         return NULL;
@@ -314,7 +314,7 @@ CAEStreamingDecoder *CUserTracksStuff::CreateDecoder(Int32 TrackID)
 
 // writes the paths of the tracks in a folder, and in the folders in it, to sa-ufiles.dat, and adds a
 // tUserTrackInfo for each one to pTracks; the shortcuts in "User Tracks" itself are followed. The number of tracks
-Int32 CUserTracksStuff::writeSaUtraxDat(char *pPath, std::vector<tUserTrackInfo *> *pTracks, Int32 file,
+Int32 CUserTracksStuff::writeSaUtraxDat(char *pPath, std::vector<tUserTrackInfo *> *pTracks, s_native file,
                                         Int32 *pOffset, Int32 depth)
 {
     WIN32_FIND_DATAA FindData;
@@ -418,7 +418,7 @@ DWORD WINAPI writeUtraxThread(LPVOID pParam)
     std::vector<tUserTrackInfo *> tracks;
 
     CFileMgr::SetDirMyDocuments();
-    Int32 file = CFileMgr::OpenFile("sa-ufiles.dat", "wb");
+    s_native file = CFileMgr::OpenFile("sa-ufiles.dat", "wb");
 
     if (!file)
     {
