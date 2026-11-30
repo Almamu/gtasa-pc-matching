@@ -6,6 +6,51 @@ class CVehicle;
 
 typedef void (*CheatFunction)();
 
+// the typed keys AddToCheatString keeps (newest first) and the shortest text it hashes. Real names unknown: Android has
+// the literals
+#define CHEAT_STRING_LEN 30  // real name unknown
+#define CHEAT_MIN_LENGTH 6  // real name unknown
+
+// the cheats' values: the money, the wanted levels added, the time scale's limits, the dusk hour, the stats' and the
+// car's full values, the suicide's damage, the jetpack's height, the tanker's trailer heading (degrees) and the gap
+// between the player and a cheat's car. Real names unknown: Android has the literals
+#define CHEAT_MONEY 250000  // real name unknown
+#define CHEAT_WANTED_LEVEL_STEP 2  // real name unknown
+#define CHEAT_MAX_TIME_SCALE 4.0f  // real name unknown
+#define CHEAT_MIN_TIME_SCALE 0.25f  // real name unknown
+#define CHEAT_DUSK_HOUR 21  // real name unknown
+#define CHEAT_STAT_MAX 1000.0f  // real name unknown
+#define CHEAT_SUICIDE_DAMAGE 1000.0f  // real name unknown
+#define CHEAT_JETPACK_CRUISE_HEIGHT 10.0f  // real name unknown
+#define CHEAT_TANKER_TRAILER_HEADING 200.0f  // real name unknown
+#define CHEAT_VEHICLE_SPAWN_GAP 2.0f  // real name unknown: past the car's bounding radius
+#define CHEAT_MAX_VEHICLES 50  // real name unknown: no cheat car with more cars than this in the pool
+#define CHEAT_MAYHEM_HATE_FLAGS 0xfffff  // real name unknown: every ped type's flag
+
+// the ammo the three weapon cheats give with each weapon (the M4 is in two of them, the micro uzi in the drive-by
+// cheat too). Real names unknown: Android has the literals
+#define CHEAT_MOLOTOV_AMMO 10  // real name unknown
+#define CHEAT_PISTOL_AMMO 100  // real name unknown
+#define CHEAT_SHOTGUN_AMMO 50  // real name unknown
+#define CHEAT_MICRO_UZI_AMMO 150  // real name unknown
+#define CHEAT_AK47_AMMO 120  // real name unknown
+#define CHEAT_COUNTRYRIFLE_AMMO 25  // real name unknown
+#define CHEAT_ROCKETLAUNCHER_AMMO 200  // real name unknown
+#define CHEAT_SPRAYCAN_AMMO 200  // real name unknown
+#define CHEAT_GRENADE_AMMO 10  // real name unknown
+#define CHEAT_DESERT_EAGLE_AMMO 40  // real name unknown
+#define CHEAT_SAWNOFF_SHOTGUN_AMMO 40  // real name unknown
+#define CHEAT_TEC9_AMMO 150  // real name unknown
+#define CHEAT_M4_AMMO 150  // real name unknown
+#define CHEAT_SNIPERRIFLE_AMMO 21  // real name unknown
+#define CHEAT_FLAMETHROWER_AMMO 500  // real name unknown
+#define CHEAT_EXTINGUISHER_AMMO 200  // real name unknown
+#define CHEAT_SATCHEL_CHARGE_AMMO 5  // real name unknown
+#define CHEAT_PISTOL_SILENCED_AMMO 40  // real name unknown
+#define CHEAT_SPAS12_SHOTGUN_AMMO 30  // real name unknown
+#define CHEAT_MP5_AMMO 100  // real name unknown
+#define CHEAT_ROCKETLAUNCHER_HS_AMMO 200  // real name unknown
+
 class CCheat
 {
 public:
@@ -16,7 +61,7 @@ public:
     static int m_nLastScriptBypasstime;
 protected:
     static bool8 m_aCheatsActive[92];
-    static char m_CheatString[30];
+    static char m_CheatString[CHEAT_STRING_LEN];
     static uint32 m_aCheatHashKeys[92];
     static CheatFunction m_aCheatFunctions[92];
 

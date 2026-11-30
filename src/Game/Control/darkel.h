@@ -6,6 +6,43 @@
 class CPed;
 class CVehicle;
 
+// RegisteredKills' size: a count per model for each of the two players. The ped models (and the weapons') come before
+// the vehicles', which start at 400. Real names unknown: Android has the literals
+#define DARKEL_NUM_MODELS 800  // real name unknown
+#define DARKEL_NUM_PLAYERS 2  // real name unknown
+#define DARKEL_FIRST_VEHICLE_MODEL 400  // real name unknown
+
+// ModelToKill's special values: any ped, any vehicle, any bike. Real names unknown: Android has the literals
+#define DARKEL_ANY_PED (-1)  // real name unknown
+#define DARKEL_ANY_VEHICLE (-2)  // real name unknown
+#define DARKEL_ANY_BIKE (-3)  // real name unknown
+
+// the frenzy's messages (times in ms since it started), the countdown and its beeps in the last seconds, and the
+// ammo given for it. Real names unknown: Android has the literals
+#define DARKEL_START_MESSAGE_DELAY 3000  // real name unknown
+#define DARKEL_START_MESSAGE_END 11000  // real name unknown
+#define DARKEL_SCRIPT_START_MESSAGE_END 8000  // real name unknown: without the standard sound and messages
+#define DARKEL_PASSED_MESSAGE_END 5000  // real name unknown
+#define DARKEL_BIG_MESSAGE_TIME 3000  // real name unknown
+#define DARKEL_TIMER_FLASH_TIME 4000  // real name unknown: the countdown flashes below it
+#define DARKEL_TIMER_BEEP_SECONDS 12  // real name unknown
+#define DARKEL_FADE_TIME 500  // real name unknown: CalcFade's
+#define DARKEL_FRENZY_AMMO 30000  // real name unknown
+
+// the countdown's and the kill count's place on screen, below the HUD's health. Real names unknown: Android has the
+// literals
+#define DARKEL_TEXT_SCALE_X 0.5f  // real name unknown
+#define DARKEL_TIMER_Y 148.0f  // real name unknown
+#define DARKEL_KILLS_Y_OFFSET 20.0f  // real name unknown
+#define DARKEL_PLAYER2_Y_OFFSET 72.0f  // real name unknown
+#define DARKEL_HEALTH_Y_ADJUST 12  // real name unknown: GetYPosBasedOnHealth's adjuster
+
+// the respect a kill gives or takes. Real names unknown: Android has the literals
+#define DARKEL_COP_KILL_RESPECT 1.5f  // real name unknown: a cop or a dealer
+#define DARKEL_ENEMY_GANG_KILL_RESPECT 0.75f  // real name unknown
+#define DARKEL_FRIENDLY_GANG_KILL_RESPECT 5.0f  // real name unknown
+#define DARKEL_RECRUIT_KILLED_RESPECT 2.0f  // real name unknown: by someone else
+
 class CDarkel
 {
 public:
@@ -33,7 +70,7 @@ public:
     static eWeaponType InterruptedWeaponType;
     static int32 AmmoInterruptedWeapon;
     static GxtChar *pStartMessage;
-    static int16 RegisteredKills[800][2];
+    static int16 RegisteredKills[DARKEL_NUM_MODELS][DARKEL_NUM_PLAYERS];
     static bool bStandardSoundAndMessages;
     static bool bNeedHeadShot;
     static bool bProperKillFrenzy;

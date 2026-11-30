@@ -24,6 +24,113 @@ class CVehicle;
 #define STOREDCAR_HYDRAULICS 64
 #define STOREDCAR_NOS 128
 
+// CStoredCar's iFrontX/Y/Z: the forward vector in hundredths
+#define STOREDCAR_FRONT_SCALE 100.0f  // real name unknown
+
+// the garages' and the safe houses' array sizes: 50 garages, 20 safe houses (the hideouts and the impounds, by
+// FindSafeHouseIndexForGarageType) of 4 stored cars, of which an impound uses 3 and the first hideout 2, the 4
+// collected car types, a garage's name (7 characters and the terminator) and the message's text key. Real names
+// unknown: Android has the literals
+#define MAX_NUM_GARAGES 50  // real name unknown
+#define NUM_SAFEHOUSES 20  // real name unknown
+#define MAX_STORED_CARS_IN_SAFEHOUSE 4  // real name unknown
+#define MAX_STORED_CARS_IN_IMPOUND 3  // real name unknown
+#define MAX_STORED_CARS_IN_HIDEOUT_ONE 2  // real name unknown
+#define NUM_CAR_TYPES_COLLECTED 4  // real name unknown
+#define GARAGE_NAME_SIZE 8  // real name unknown
+#define GARAGE_NAME_MAX_LENGTH 7  // real name unknown: what AddOne copies
+#define GARAGE_MESSAGE_ID_SIZE 8  // real name unknown
+
+// AddOne's FlagsFromMax bits
+#define GARAGE_FLAG_ROTATING_DOOR 1  // real name unknown: Flags.bRotatyDoor
+#define GARAGE_FLAG_INVERT_ROTATION 2  // real name unknown: Flags.bInvertRotation
+#define GARAGE_FLAG_LEAVE_CAMERA_ALONE 4  // real name unknown: Flags.bLeaveCameraAlone
+
+// the doors: Openness per time step (the 17th and 18th hideouts' are slow), the openness a rotating door loses its
+// collision above and the one the controls come back at, how a door moves with Openness (a rotating door rises by this
+// share of its height, the 18th hideout's slides this far sideways, the others rise by their height over 1.1), the
+// height's margin, and how far outside a garage a door may be to belong to it
+#define GARAGE_DOOR_OPEN_SPEED 0.011f  // real name unknown
+#define GARAGE_DOOR_CLOSE_SPEED 0.013f  // real name unknown
+#define GARAGE_DOOR_SLOW_OPEN_SPEED 0.0011f  // real name unknown
+#define GARAGE_DOOR_SLOW_CLOSE_SPEED 0.0013f  // real name unknown
+#define GARAGE_ROTATING_DOOR_NO_COLLISION_OPENNESS 0.4f  // real name unknown
+#define GARAGE_CONTROLS_BACK_OPENNESS 0.5f  // real name unknown
+#define GARAGE_ROTATING_DOOR_RISE 0.48f  // real name unknown
+#define GARAGE_SLIDING_DOOR_DISTANCE 14.0f  // real name unknown
+#define GARAGE_DOOR_RISE_DIVISOR 1.1f  // real name unknown
+#define GARAGE_DOOR_HEIGHT_MARGIN 0.1f  // real name unknown
+#define GARAGE_DOOR_SEARCH_MARGIN 7.0f  // real name unknown
+
+// CGarages::Update tidies one garage every 16 frames, closely when the camera is near it; the camera's margins; the
+// height above which the player is in an interior; the messages' time and the wait before a closed garage reopens (ms)
+#define GARAGE_TIDY_FRAME_MASK 0xf  // real name unknown
+#define GARAGE_TIDY_FRAME 12  // real name unknown
+#define GARAGE_TIDY_CLOSE_RANGE 40.0f  // real name unknown
+#define GARAGE_CAMERA_INSIDE_MARGIN 0.25f  // real name unknown
+#define GARAGE_CAMERA_ZONE_MARGIN 0.5f  // real name unknown
+#define GARAGE_INTERIOR_MIN_Z 950.0f  // real name unknown
+#define GARAGE_MESSAGE_TIME 4000  // real name unknown
+#define GARAGE_REOPEN_DELAY 2000  // real name unknown
+
+// CGarage::Update's distances (from the garage's centre or, as squares, its rectangle), the frames it tests on and
+// the margins
+#define GARAGE_CLOSE_DISTANCE 30.0f  // real name unknown: a garage closes once the player is further away
+#define GARAGE_CLOSE_CHECK_FRAME_MASK 31  // real name unknown
+#define GARAGE_OPEN_FOR_CAR_DIST_SQR 64.0f  // real name unknown
+#define GARAGE_PLAYER_OUTSIDE_MARGIN 2.0f  // real name unknown
+#define GARAGE_KEEPCAR_OPEN_DISTANCE 17.0f  // real name unknown
+#define HIDEOUT_CLOSE_DISTANCE 15.0f  // real name unknown
+#define HIDEOUT_CLOSE_DISTANCE_ON_FOOT 4.0f  // real name unknown: on foot or on a BMX
+#define HIDEOUT_FAR_CLOSE_DISTANCE 70.0f  // real name unknown
+#define HIDEOUT_PLAYER_OUTSIDE_MARGIN 0.25f  // real name unknown
+#define HIDEOUT_OPEN_DISTANCE_ON_FOOT 3.5f  // real name unknown
+#define HIDEOUT_OPEN_DISTANCE 10.0f  // real name unknown: in a vehicle but a BMX
+#define HIDEOUT_FULL_HELP_DOOR_DISTANCE 5.0f  // real name unknown
+#define HIDEOUT_FULL_HELP_INTERVAL 18000  // real name unknown
+#define IMPOUND_CEILING_MARGIN 2.0f  // real name unknown
+#define IMPOUND_CLOSE_DISTANCE 65.0f  // real name unknown
+#define IMPOUND_OPEN_DISTANCE 60.0f  // real name unknown
+
+// the respray's and the bomb shop's prices (and their stats), the health below which a respray is charged for, the
+// police's call-off area, and the respray's smoke (FxPrtMult_c's alpha, size and life, the particles, their spread and
+// rise)
+#define RESPRAY_COST 100  // real name unknown
+#define RESPRAY_COST_STAT 100.0f  // real name unknown: SPRAYING_BUDGET's increment
+#define RESPRAY_CHARGE_HEALTH 970.0f  // real name unknown
+#define RESPRAY_CALL_OFF_CHASE_DIST_SQR 64.0f  // real name unknown
+#define RESPRAY_CALL_OFF_CHASE_MARGIN 10.0f  // real name unknown
+#define RESPRAY_SMOKE_ALPHA 0.6f  // real name unknown
+#define RESPRAY_SMOKE_SIZE 0.7f  // real name unknown
+#define RESPRAY_SMOKE_LIFE 0.4f  // real name unknown
+#define RESPRAY_SMOKE_NUM_PARTICLES 10  // real name unknown
+#define RESPRAY_SMOKE_SPREAD 3.0f  // real name unknown
+#define RESPRAY_SMOKE_MAX_RISE 0.05f  // real name unknown
+#define BOMB_COST 500  // real name unknown
+#define BOMB_EXPLOSIVES_STAT 10.0f  // real name unknown: EXPLOSIVES_USED's increment
+
+// the car checks: a static car's speed, the entities IsGarageEmpty looks at, the push out of a closing garage, an
+// upside-down car's up.z, CenterCarInGarage's step and margin, a stored car's sphere margin, an impound's line-up
+// spacing and height, and what StopCarFromBlowingUp leaves the engine at
+#define GARAGE_STATIC_CAR_MAX_SPEED 0.01f  // real name unknown
+#define GARAGE_STATIC_CAR_MAX_SPEED_SQR 0.0001f  // real name unknown
+#define GARAGE_MAX_ENTITIES_IN_CUBE 16  // real name unknown
+#define GARAGE_THROW_OUT_ACCEL 0.02f  // real name unknown
+#define GARAGE_TIDY_UPSIDE_DOWN_UP_Z 0.5f  // real name unknown
+#define GARAGE_CENTER_CAR_STEP 0.4f  // real name unknown
+#define GARAGE_CENTER_CAR_INSIDE_MARGIN 0.3f  // real name unknown
+#define GARAGE_STORE_CAR_SPHERE_MARGIN 1.0f  // real name unknown
+#define GARAGE_IMPOUND_CAR_SPACING 4.0f  // real name unknown
+#define GARAGE_IMPOUND_CAR_HEIGHT 0.5f  // real name unknown
+#define GARAGE_SAFE_CAR_ENGINE_STATUS 275  // real name unknown
+
+// PrintMessages' layout (on the 640 x 448 screen) and how old a repeated message is made (ms)
+#define GARAGE_MESSAGE_SCALE_X 0.5f  // real name unknown
+#define GARAGE_MESSAGE_SCALE_Y 1.4f  // real name unknown
+#define GARAGE_MESSAGE_SIDE_MARGIN 230.0f  // real name unknown
+#define GARAGE_MESSAGE_Y 155.0f  // real name unknown
+#define GARAGE_MESSAGE_REPEAT_AGE 500  // real name unknown
+
 // 0x40 bytes
 class CStoredCar
 {
@@ -144,7 +251,7 @@ public:
 
     CAutomobile *pCarToCollect;
 
-    char Name[8];
+    char Name[GARAGE_NAME_SIZE];
 
     UInt8 Type;
     UInt8 State;
@@ -229,7 +336,7 @@ public:
     float MaxY;
     float Openness;
     UInt32 TimeOfNextEvent;
-    char Name[8];
+    char Name[GARAGE_NAME_SIZE];
     UInt8 OriginalType;
     void CopyGarageIntoSaveGarage(CGarage *pGarage);
     void CopyGarageOutOfSaveGarage(CGarage *pGarage);
@@ -238,11 +345,11 @@ public:
 class CGarages
 {
 public:
-    static CGarage aGarages[50];
+    static CGarage aGarages[MAX_NUM_GARAGES];
     static UInt32 NumGarages;
     static UInt32 MessageStartTime;
     static UInt32 MessageEndTime;
-    static char MessageIDString[8];
+    static char MessageIDString[GARAGE_MESSAGE_ID_SIZE];
     static Int32 MessageNumberInString;
     static Int32 MessageNumberInString2;
     static bool PlayerInGarage;
@@ -252,12 +359,12 @@ public:
     static Int32 CarsCollected;
     static Int32 BankVansCollected;
     static Int32 PoliceCarsCollected;
-    static UInt32 CarTypesCollected[4];
+    static UInt32 CarTypesCollected[NUM_CAR_TYPES_COLLECTED];
     static Int32 CrushedCarId;
     static bool bCamShouldBeOutside;
     static UInt32 LastTimeHelpMessage;
     static Int32 LastGaragePlayerWasIn;
-    static CStoredCar aCarsInSafeHouse[20][4];
+    static CStoredCar aCarsInSafeHouse[NUM_SAFEHOUSES][MAX_STORED_CARS_IN_SAFEHOUSE];
 
     static void Init();
     static void Shutdown();

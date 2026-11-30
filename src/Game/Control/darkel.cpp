@@ -46,7 +46,7 @@ eWeaponType CDarkel::InterruptedWeaponTypeSelected;
 eWeaponType CDarkel::InterruptedWeaponType;
 int32 CDarkel::AmmoInterruptedWeapon;
 GxtChar *CDarkel::pStartMessage;
-int16 CDarkel::RegisteredKills[800][2];
+int16 CDarkel::RegisteredKills[DARKEL_NUM_MODELS][DARKEL_NUM_PLAYERS];
 bool CDarkel::bStandardSoundAndMessages;
 bool CDarkel::bNeedHeadShot;
 bool CDarkel::bProperKillFrenzy;
@@ -74,25 +74,25 @@ void CDarkel::DrawMessages()
         if (bStandardSoundAndMessages)
         {
             TimeExpired = CTimer::GetTimeInMilliseconds() - TimeOfFrenzyStart;
-            if (TimeExpired >= 3000)
+            if (TimeExpired >= DARKEL_START_MESSAGE_DELAY)
             {
-                if (TimeExpired < 11000 && pStartMessage)
-                    CMessages::AddBigMessage((char *)pStartMessage, 3000, BIG_MESSAGE_COMPLETE);
+                if (TimeExpired < DARKEL_START_MESSAGE_END && pStartMessage)
+                    CMessages::AddBigMessage((char *)pStartMessage, DARKEL_BIG_MESSAGE_TIME, BIG_MESSAGE_COMPLETE);
             }
         }
         else
         {
             TimeExpired = CTimer::GetTimeInMilliseconds() - TimeOfFrenzyStart;
-            if (TimeExpired < 8000)
+            if (TimeExpired < DARKEL_SCRIPT_START_MESSAGE_END)
             {
                 if (pStartMessage)
-                    CMessages::AddBigMessage((char *)pStartMessage, 3000, BIG_MESSAGE_COMPLETE);
+                    CMessages::AddBigMessage((char *)pStartMessage, DARKEL_BIG_MESSAGE_TIME, BIG_MESSAGE_COMPLETE);
             }
         }
 
         CFont::SetProportional(true);
         CFont::SetBackground(false, false);
-        CFont::SetScale(SCREEN_SCALE_X(0.5f), (RsGlobal.screenHeight / 448.0f));
+        CFont::SetScale(SCREEN_SCALE_X(DARKEL_TEXT_SCALE_X), (RsGlobal.screenHeight / 448.0f));
         CFont::SetOrientation(FO_RIGHT);
         CFont::SetRightJustifyWrap(0.0f);
         CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
@@ -101,13 +101,20 @@ void CDarkel::DrawMessages()
         CFont::SetDropColor(CRGBA(0, 0, 0, 255));
         CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_WHITE));
 
-        float fTimeY = CHud::GetYPosBasedOnHealth(1, CHud::GetYPosBasedOnHealth(CWorld::PlayerInFocus, SCREEN_SCALE_Y(148.0f), 12), 12);
+        float fTimeY = CHud::GetYPosBasedOnHealth(
+            1,
+            CHud::GetYPosBasedOnHealth(CWorld::PlayerInFocus, SCREEN_SCALE_Y(DARKEL_TIMER_Y), DARKEL_HEALTH_Y_ADJUST),
+            DARKEL_HEALTH_Y_ADJUST);
         float fKillsY = CHud::GetYPosBasedOnHealth(
-            1, CHud::GetYPosBasedOnHealth(CWorld::PlayerInFocus, SCREEN_SCALE_Y(148.0f) + SCREEN_SCALE_Y(20.0f), 12), 12);
+            1,
+            CHud::GetYPosBasedOnHealth(CWorld::PlayerInFocus,
+                                       SCREEN_SCALE_Y(DARKEL_TIMER_Y) + SCREEN_SCALE_Y(DARKEL_KILLS_Y_OFFSET),
+                                       DARKEL_HEALTH_Y_ADJUST),
+            DARKEL_HEALTH_Y_ADJUST);
         if (CWorld::Players[1].pPed)
         {
-            fTimeY += SCREEN_SCALE_Y(72.0f);
-            fKillsY += SCREEN_SCALE_Y(72.0f);
+            fTimeY += SCREEN_SCALE_Y(DARKEL_PLAYER2_Y_OFFSET);
+            fKillsY += SCREEN_SCALE_Y(DARKEL_PLAYER2_Y_OFFSET);
         }
 
         if (TimeLimit >= 0)
@@ -115,21 +122,21 @@ void CDarkel::DrawMessages()
             UInt32 TimeLeft = TimeLimit - (CTimer::GetTimeInMilliseconds() - TimeOfFrenzyStart);
             sprintf(gString, "%d:%02d", TimeLeft / 60000, TimeLeft % 60000 / 1000);
             AsciiToGxtChar(gString, gGxtString);
-            if (TimeLeft > 4000 || CTimer::m_FrameCounter & 1)
-                CFont::PrintString(RsGlobal.screenWidth - SCREEN_SCALE_X(32.0f), fTimeY, gGxtString);
+            if (TimeLeft > DARKEL_TIMER_FLASH_TIME || CTimer::m_FrameCounter & 1)
+                CFont::PrintString(RsGlobal.screenWidth - SCREEN_SCALE_X(HUD_RIGHT_MARGIN), fTimeY, gGxtString);
         }
 
         sprintf(gString, "%d", KillsNeeded >= 0 ? KillsNeeded : 0);
         AsciiToGxtChar(gString, gGxtString);
-        CFont::PrintString(RsGlobal.screenWidth - SCREEN_SCALE_X(32.0f), fKillsY, gGxtString);
+        CFont::PrintString(RsGlobal.screenWidth - SCREEN_SCALE_X(HUD_RIGHT_MARGIN), fKillsY, gGxtString);
         break;
     }
     case DARKSTAT_FRENZYPASSED:
         if (bStandardSoundAndMessages)
         {
             TimeExpired = CTimer::GetTimeInMilliseconds() - TimeOfFrenzyStart;
-            if (TimeExpired < 5000)
-                CMessages::AddBigMessage(TheText.Get("KILLPA"), 3000, BIG_MESSAGE_COMPLETE);
+            if (TimeExpired < DARKEL_PASSED_MESSAGE_END)
+                CMessages::AddBigMessage(TheText.Get("KILLPA"), DARKEL_BIG_MESSAGE_TIME, BIG_MESSAGE_COMPLETE);
         }
         break;
     case DARKSTAT_FRENZYFAILED:
@@ -156,7 +163,7 @@ void CDarkel::RegisterKillNotByPlayer(const CPed *pKilledPed, eWeaponType Weapon
         CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(
             pKilledPed))
     {
-        CStats::DecrementStat(RESPECT, 2.0f);
+        CStats::DecrementStat(RESPECT, DARKEL_RECRUIT_KILLED_RESPECT);
         CStats::IncrementStat(RECRUITED_GANG_MEMBERS_KILLED, 1.0f);
         CStats::DisplayScriptStatUpdateMessage(0, GANG_MEMBER_COUNT, 1.0f);
     }
@@ -189,8 +196,9 @@ bool CDarkel::ThisPedShouldBeKilledForFrenzy(const CPed *pPed)
 {
     if (Status == DARKSTAT_FRENZYONGOING || Status == DARKSTAT_2PFRENZYONGOING)
     {
-        if (ModelToKill == -1 || pPed->GetModelIndex() == ModelToKill || pPed->GetModelIndex() == ModelToKill2 ||
-            pPed->GetModelIndex() == ModelToKill3 || pPed->GetModelIndex() == ModelToKill4)
+        if (ModelToKill == DARKEL_ANY_PED || pPed->GetModelIndex() == ModelToKill ||
+            pPed->GetModelIndex() == ModelToKill2 || pPed->GetModelIndex() == ModelToKill3 ||
+            pPed->GetModelIndex() == ModelToKill4)
         {
             if (pPed->GetPedType() != PEDTYPE_PLAYER1 && pPed->GetPedType() != PEDTYPE_PLAYER2)
                 return true;
@@ -206,9 +214,10 @@ bool CDarkel::ThisVehicleShouldBeKilledForFrenzy(const CVehicle *pVeh)
 {
     if (Status == DARKSTAT_FRENZYONGOING || Status == DARKSTAT_2PFRENZYONGOING)
     {
-        if (ModelToKill == -2 || pVeh->GetModelIndex() == ModelToKill || pVeh->GetModelIndex() == ModelToKill2 ||
-            pVeh->GetModelIndex() == ModelToKill3 || pVeh->GetModelIndex() == ModelToKill4 ||
-            (ModelToKill == -3 && pVeh->GetVehicleType() == VEHICLE_TYPE_BIKE))
+        if (ModelToKill == DARKEL_ANY_VEHICLE || pVeh->GetModelIndex() == ModelToKill ||
+            pVeh->GetModelIndex() == ModelToKill2 || pVeh->GetModelIndex() == ModelToKill3 ||
+            pVeh->GetModelIndex() == ModelToKill4 ||
+            (ModelToKill == DARKEL_ANY_BIKE && pVeh->GetVehicleType() == VEHICLE_TYPE_BIKE))
             return true;
     }
     return false;
@@ -281,11 +290,11 @@ void CDarkel::StartFrenzy(eWeaponType ArgWeaponType, Int32 ArgTimeLimit, UInt16 
         if (InterruptedWeaponType)
             CModelInfo::GetModelInfo(CWeaponInfo::GetWeaponInfo(InterruptedWeaponType, WEAPONSKILL_STD)->GetModelId())->AddRef();
 
-        for (Int32 Player = 0; Player < 2; Player++)
+        for (Int32 Player = 0; Player < DARKEL_NUM_PLAYERS; Player++)
         {
             if (FindPlayerPed(Player))
             {
-                FindPlayerPed(Player)->GiveWeapon(RealWeaponType, 30000, true);
+                FindPlayerPed(Player)->GiveWeapon(RealWeaponType, DARKEL_FRENZY_AMMO, true);
                 FindPlayerPed(Player)->SetCurrentWeapon(RealWeaponType);
                 FindPlayerPed(Player)->MakeChangesForNewWeapon(RealWeaponType);
             }
@@ -306,7 +315,7 @@ void CDarkel::ResetModelsKilledByPlayer(Int32 PlayerIndex)
 {
     Int16 MI;
 
-    for (MI = 0; MI < 800; MI++)
+    for (MI = 0; MI < DARKEL_NUM_MODELS; MI++)
     {
         RegisteredKills[MI][PlayerIndex] = 0;
     }
@@ -323,7 +332,7 @@ int32 CDarkel::FindTotalPedsKilledByPlayer(Int32 PlayerIndex)
 {
     Int32 Result = 0;
 
-    for (Int32 MI = 0; MI < 400; MI++)
+    for (Int32 MI = 0; MI < DARKEL_FIRST_VEHICLE_MODEL; MI++)
     {
         Result += RegisteredKills[MI][PlayerIndex];
     }
@@ -335,10 +344,10 @@ uint8 CDarkel::CalcFade(UInt32 Time, UInt32 Start, UInt32 End)
 {
     if (Time >= Start && Time <= End)
     {
-        if (Time < Start + 500)
-            return 255 * (Time - Start) / 500;
-        if (Time > End - 500)
-            return 255 * (End - Time) / 500;
+        if (Time < Start + DARKEL_FADE_TIME)
+            return 255 * (Time - Start) / DARKEL_FADE_TIME;
+        if (Time > End - DARKEL_FADE_TIME)
+            return 255 * (End - Time) / DARKEL_FADE_TIME;
         return 255;
     }
     return 0;
@@ -571,7 +580,7 @@ void CDarkel::Update()
 
             if (NewTimeInSeconds != PreviousTime)
             {
-                if (PreviousTime < 12)
+                if (PreviousTime < DARKEL_TIMER_BEEP_SECONDS)
                 {
                     AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_TIMER_COUNT, 0.0f, 1.0f);
                 }
@@ -633,7 +642,7 @@ void CDarkel::RegisterKillByPlayer(const CPed *pKilledPed, eWeaponType WeaponUse
     {
     case PEDTYPE_COP:
     case PEDTYPE_DEALER:
-        CStats::IncrementStat(RESPECT, 1.5f);
+        CStats::IncrementStat(RESPECT, DARKEL_COP_KILL_RESPECT);
         break;
     case PEDTYPE_GANG1:
     case PEDTYPE_GANG3:
@@ -644,11 +653,11 @@ void CDarkel::RegisterKillByPlayer(const CPed *pKilledPed, eWeaponType WeaponUse
     case PEDTYPE_GANG8:
     case PEDTYPE_GANG9:
     case PEDTYPE_GANG10:
-        CStats::IncrementStat(RESPECT, 0.75f);
+        CStats::IncrementStat(RESPECT, DARKEL_ENEMY_GANG_KILL_RESPECT);
         CStats::IncrementStat(NUMBER_ENEMY_GANG_MEMBERS_KILLED, 1.0f);
         break;
     case PEDTYPE_GANG2:
-        CStats::DecrementStat(RESPECT, 5.0f);
+        CStats::DecrementStat(RESPECT, DARKEL_FRIENDLY_GANG_KILL_RESPECT);
         CStats::IncrementStat(NUMBER_FRIENDLY_GANG_MEMBERS_KILLED, 1.0f);
 
         if (CPedGroups::ms_groups[FindPlayerPed()->GetPlayerData()->m_PlayerGroup].GetGroupMembership()->IsMember(

@@ -116,7 +116,7 @@ void CRestart::FindClosestHospitalRestartPoint(CVector TestPoint, CVector *Close
 
             if (LevelForTestPoint != LEVEL_GENERIC &&
                 LevelForTestPoint != CTheZones::GetLevelFromPosition(&HospitalRestartPoints[loop]))
-                DiffDist *= 6.0f;
+                DiffDist *= RESTART_OTHER_LEVEL_DIST_MULT;
 
             if (DiffDist < ClosestMag)
             {
@@ -175,7 +175,7 @@ void CRestart::FindClosestPoliceRestartPoint(CVector TestPoint, CVector *Closest
 
             if (LevelForTestPoint != LEVEL_GENERIC &&
                 LevelForTestPoint != CTheZones::GetLevelFromPosition(&PoliceRestartPoints[loop]))
-                DiffDist *= 6.0f;
+                DiffDist *= RESTART_OTHER_LEVEL_DIST_MULT;
 
             if (DiffDist < ClosestMag)
             {
