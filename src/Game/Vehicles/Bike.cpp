@@ -590,7 +590,7 @@ void CBike::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEnt
         }
     }
 
-    if (m_nHealth < 250.0f && !m_nBikeFlags.bEngineOnFire)
+    if (m_nHealth < VEHICLE_HEALTH_ON_FIRE && !m_nBikeFlags.bEngineOnFire)
     {
         m_nBikeFlags.bEngineOnFire = true;
         m_BlowUpTimer = 0.0f;
@@ -1773,7 +1773,7 @@ void CBike::ProcessControl()
             ReduceHornCounter();
     }
 
-    if (m_nHealth < 250.0f && GetStatus() != STATUS_WRECKED)
+    if (m_nHealth < VEHICLE_HEALTH_ON_FIRE && GetStatus() != STATUS_WRECKED)
     {
         if (GetVehicleType() != VEHICLE_TYPE_BMX)
         {
@@ -2532,7 +2532,7 @@ int32 CBike::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
         if (pDriver && m_nTestPedCollision)
         {
             CColModel &pedCol = pDriver->GetColModel();
-            static CColPoint aPedColPoints[32];
+            static CColPoint aPedColPoints[MAX_COLLISION_POINTS];
             int32 nNoPedCollisions = 0;
 
             if (pedCol.GetCollisionData()->m_nNoOfLines == 0)
@@ -2553,7 +2553,7 @@ int32 CBike::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
                         m_nTestPedCollision = 0;
                     else
                     {
-                        for (int32 i = 0; i < nNoPedCollisions && nNoOfCollisions < 31; i++)
+                        for (int32 i = 0; i < nNoPedCollisions && nNoOfCollisions < MAX_COLLISION_POINTS - 1; i++)
                         {
                             if (aPedColPoints[i].GetPieceTypeA() > 0)
                             {

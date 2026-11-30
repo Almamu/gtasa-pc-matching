@@ -468,7 +468,7 @@ void CBoat::ProcessControl()
     }
 
     float fImpulse = GetDamageImpulseMagnitude() * pHandling->fCollisionDamageMultiplier;
-    if (fImpulse > BOAT_DAMAGE_IMPULSE_MIN && GetStatus() != STATUS_WRECKED && m_nHealth >= 250.0f)
+    if (fImpulse > BOAT_DAMAGE_IMPULSE_MIN && GetStatus() != STATUS_WRECKED && m_nHealth >= VEHICLE_HEALTH_ON_FIRE)
     {
         float OldHealth = m_nHealth;
 
@@ -522,7 +522,7 @@ void CBoat::ProcessControl()
 
             DamagePosition.z += 1.0f;
 
-            if (m_nHealth < 250.0f)
+            if (m_nHealth < VEHICLE_HEALTH_ON_FIRE)
             {
                 if (m_fxSysEngFire == NULL)
                 {
@@ -570,11 +570,13 @@ void CBoat::ProcessControl()
     if (GetModelIndex() == MODEL_SKIMMER)
     {
         if (m_fEngineSpeed > CPlane::PLANE_MIN_PROP_SPEED || m_vecMoveSpeed.MagnitudeSqr() > 0.05)
-            FlyingControl(FLIGHTMODEL_PLANE, -9999.99f, -9999.99f, -9999.99f, -9999.99f);
+            FlyingControl(FLIGHTMODEL_PLANE, FLYING_CONTROL_FROM_PAD, FLYING_CONTROL_FROM_PAD, FLYING_CONTROL_FROM_PAD,
+                          FLYING_CONTROL_FROM_PAD);
     }
     else if (CCheat::IsCheatActive(CCheat::FLYINGFISH_CHEAT))
     {
-        FlyingControl(FLIGHTMODEL_PLANE_GLIDER, -9999.99f, -9999.99f, -9999.99f, -9999.99f);
+        FlyingControl(FLIGHTMODEL_PLANE_GLIDER, FLYING_CONTROL_FROM_PAD, FLYING_CONTROL_FROM_PAD,
+                      FLYING_CONTROL_FROM_PAD, FLYING_CONTROL_FROM_PAD);
     }
 
     if (m_nBoatFlags.bLockedToXY)
