@@ -22,6 +22,22 @@ const char *PortUserDirectory();
 // too long for the game's buffers
 const char *PortGameUserDirectory();
 
+// ---- $GTASA_PORT_RATE's counters: what the main thread waited on, in nanoseconds since the start, for the rate
+// trace's long frames (osw_linux.cpp, #4681). Counted only while portRateTrace is set ----
+
+extern bool portRateTrace;
+// the render queue's thread (rq/RenderQueue.cpp's Flush and Finish)
+extern unsigned long long portRateQueueWait;
+extern unsigned portRateQueueFlushes, portRateQueueFinishes;
+// the CD stream's reads (cdstream_linux.cpp's CdStreamSync), and the reads asked for
+extern unsigned long long portRateCdWait, portRateCdBytes;
+extern unsigned portRateCdReads;
+unsigned long long PortNanoseconds();
+
+// A test pad file's "screenshot <file>" (window_sdl2.cpp): the next swapped frame's back buffer as a PPM. The
+// renderer takes the request on its thread: true with the file's name if there is one (#4681)
+bool PortTakeScreenshotRequest(char *path, unsigned size);
+
 // ---- settings (settings.cpp): an ini file where osw.cpp keeps the registry's, in the user's folder ----
 
 // HKCU\SOFTWARE\Rockstar North Ltd\GTA:San Andreas's values, as [GTA:San Andreas] in settings.ini there

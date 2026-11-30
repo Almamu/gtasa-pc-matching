@@ -30,6 +30,9 @@ static bool rateTrace;
 static unsigned int rateFlushes, rateFinishes, rateSleeps;
 static unsigned long long rateMainWait, rateIdle;
 unsigned long long rqRateSwap;
+// PC: platform/platform.h's, for the rate trace's long frames: totals the main thread waited
+extern unsigned long long portRateQueueWait;
+extern unsigned portRateQueueFlushes, portRateQueueFinishes;
 
 unsigned long long RQ_Nanoseconds()
 {
@@ -138,8 +141,11 @@ void RenderQueue::Flush()
         OS_SemaphoreWait(GraphicsFlushSemaphore);
         if (rateTrace)
         {
+            unsigned long long waited = RQ_Nanoseconds() - start;
             rateFlushes++;
-            rateMainWait += RQ_Nanoseconds() - start;
+            rateMainWait += waited;
+            portRateQueueFlushes++;
+            portRateQueueWait += waited;
         }
     }
     else
@@ -157,8 +163,11 @@ void RenderQueue::Finish()
         OS_SemaphoreWait(GraphicsFinishSemaphore);
         if (rateTrace)
         {
+            unsigned long long waited = RQ_Nanoseconds() - start;
             rateFinishes++;
-            rateMainWait += RQ_Nanoseconds() - start;
+            rateMainWait += waited;
+            portRateQueueFinishes++;
+            portRateQueueWait += waited;
         }
     }
 }

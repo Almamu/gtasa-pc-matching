@@ -14,6 +14,7 @@
 #include "platform.h"
 
 #include <SDL.h>
+#include <pthread.h>
 
 #include <errno.h>
 #include <fcntl.h>
@@ -230,6 +231,40 @@ void StartTestPads()
         fprintf(stderr, "test pad: %s: %s\n", path, strerror(errno));
 }
 
+pthread_mutex_t screenshotLock = PTHREAD_MUTEX_INITIALIZER;
+std::string screenshotPath;
+
+void RequestScreenshot(const char *path)
+{
+    pthread_mutex_lock(&screenshotLock);
+    screenshotPath = path;
+    pthread_mutex_unlock(&screenshotLock);
+}
+
+// a test pad file's `key <SDL key name> <0|1>`: a key pressed or released, as from the keyboard, for runs with no X
+// server to send keys through (the offscreen driver on a GPU); names with spaces as SDL_GetKeyFromName takes them
+// with underscores (Left_Shift) (#4681)
+void PushTestKey(const char *line)
+{
+    char name[32];
+    int down;
+    if (sscanf(line, "key %31s %d", name, &down) != 2)
+        return;
+    for (char *c = name; *c; c++)
+        if (*c == '_')
+            *c = ' ';
+    SDL_Event event;
+    memset(&event, 0, sizeof(event));
+    event.type = down ? SDL_KEYDOWN : SDL_KEYUP;
+    event.key.state = down ? SDL_PRESSED : SDL_RELEASED;
+    event.key.keysym.sym = SDL_GetKeyFromName(name);
+    event.key.keysym.scancode = SDL_GetScancodeFromKey(event.key.keysym.sym);
+    if (event.key.keysym.sym == SDLK_UNKNOWN)
+        fprintf(stderr, "test pad: no key %s\n", name);
+    else
+        SDL_PushEvent(&event);
+}
+
 void ReadTestPad()
 {
     if (testPadFile < 0)
@@ -251,6 +286,10 @@ void ReadTestPad()
                 SDL_JoystickSetVirtualAxis(testPad, which, (Sint16)value);
             else if (fields == 3 && !strcmp(what, "button") && testPad)
                 SDL_JoystickSetVirtualButton(testPad, which, (Uint8)value);
+            else if (fields >= 1 && !strcmp(what, "screenshot"))
+                RequestScreenshot(line.c_str() + strlen("screenshot "));
+            else if (fields >= 1 && !strcmp(what, "key"))
+                PushTestKey(line.c_str());
             else if (fields >= 1 && !strcmp(what, "detach"))
                 DetachTestPad();
             else if (sscanf(line.c_str(), "attach %15s", type) == 1)
@@ -760,3 +799,15 @@ void PortWindowMessageBox(bool error, const char *title, const char *text)
 }
 
 bool PortWindowIsHeadless() { return false; }
+
+bool PortTakeScreenshotRequest(char *path, unsigned size)
+{
+    pthread_mutex_lock(&screenshotLock);
+    bool wanted = !screenshotPath.empty();
+    if (wanted) {
+        snprintf(path, size, "%s", screenshotPath.c_str());
+        screenshotPath.clear();
+    }
+    pthread_mutex_unlock(&screenshotLock);
+    return wanted;
+}

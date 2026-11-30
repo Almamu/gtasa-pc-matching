@@ -24,6 +24,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
 #include <unistd.h>
 
 #include "Core/Camera.h"
@@ -1189,6 +1190,8 @@ static void HandleEvent(const PortEvent &event)
         RsGlobal.quit = TRUE;
         break;
     case PORT_EVENT_FOCUS:
+        if (getenv("GTASA_PORT_TRACE"))
+            fprintf(stderr, "SDL2: focus %s\n", event.down ? "gained" : "lost");  // #4681
         if (!event.down) {
             AudioEngine.PauseAllSounds();
             ForegroundApp = FALSE;
@@ -1270,15 +1273,66 @@ extern "C" int WINAPI ShowCursor(BOOL show)
 // $GTASA_PORT_RATE: once a real second in play, the frames drawn and how far the game's clock went in that second
 // (CTimer::m_snTimeInMilliseconds, clipped as the world sees it, and the unclipped one), to tell a low frame rate from
 // a clock that runs slow (#4645)
+bool portRateTrace;
+unsigned long long portRateQueueWait, portRateCdWait, portRateCdBytes;
+unsigned portRateQueueFlushes, portRateQueueFinishes, portRateCdReads;
+
+unsigned long long PortNanoseconds()
+{
+    struct timespec now;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    return now.tv_sec * 1000000000ull + now.tv_nsec;
+}
+
+// a frame of 100 ms or longer, real time (the time step can't tell: it's 0 in the menu, clipped in play): what the
+// main thread waited on in it, the render queue's thread and the CD stream, and how much it read (#4681)
+static void TraceLongFrame(bool afterAway)
+{
+    static unsigned long long frameStart, queueWait, cdWait, cdBytes;
+    static unsigned queueFlushes, queueFinishes, cdReads;
+    unsigned long long now = PortNanoseconds();
+    if (frameStart && !afterAway && now - frameStart >= 100000000ull)
+        fprintf(stderr,
+                "rate: long frame %.0f ms%s: waited %.0f ms on the render queue (%u flushes, %u finishes), %.0f ms on "
+                "the CD stream (%u reads, %.0f KB)\n",
+                (now - frameStart) / 1e6, FrontEndMenuManager.m_field5c ? " in the menu" : "",
+                (portRateQueueWait - queueWait) / 1e6, portRateQueueFlushes - queueFlushes,
+                portRateQueueFinishes - queueFinishes, (portRateCdWait - cdWait) / 1e6, portRateCdReads - cdReads,
+                (portRateCdBytes - cdBytes) / 1024.0);
+    frameStart = now;
+    queueWait = portRateQueueWait;
+    queueFlushes = portRateQueueFlushes;
+    queueFinishes = portRateQueueFinishes;
+    cdWait = portRateCdWait;
+    cdReads = portRateCdReads;
+    cdBytes = portRateCdBytes;
+}
+
+// the rate trace's time with the window away (unfocused): since when (0 while it's there), and how long it was away
+// in all since the last rate line
+static unsigned long long windowAwaySince, windowAway;
+
 static void TraceGameRate()
 {
     static uint64 start;
     static uint32 frames, gameStart, nonClippedStart;
+    // while the window is away osw.cpp's loop draws nothing (WinMain sleeps 100 ms a turn), and the game opens its
+    // menu when it's back (CGame::InitAfterLostFocus): said as such, and the second it fell in started again, rather
+    // than counted as a second of a few frames (the user's single-digit "fps" in the menu, #4681)
+    bool afterAway = windowAway != 0;
+    if (afterAway) {
+        if (start)
+            fprintf(stderr, "rate: the window was away %.1f s (no frames drawn while it is, as on PC)\n",
+                    windowAway / 1e9);
+        windowAway = 0;
+        start = 0;
+    }
     // each frame's length (its unclipped time step) by Idle's MIN_FRAME_TIME of 14 ms: under 2 ms, 2-14 ms, 14 ms or
     // longer (#4654)
     static uint32 lastFrame, shortFrames, midFrames, longFrames;
     if (CTimer::m_FrameCounter != lastFrame) {
         lastFrame = CTimer::m_FrameCounter;
+        TraceLongFrame(afterAway);
         float frameMs = CTimer::ms_fTimeStepNonClipped * 20.0f;
         if (frameMs < 2.0f)
             shortFrames++;
@@ -1343,7 +1397,7 @@ int main(int argc, char **argv)
     RwV2d pos;
     uint32 lastState = ~0u;
     bool trace = getenv("GTASA_PORT_TRACE") != NULL;
-    bool rateTrace = getenv("GTASA_PORT_RATE") != NULL;
+    bool rateTrace = portRateTrace = getenv("GTASA_PORT_RATE") != NULL;
     int cmdShow = 1;  // WinMain's (SW_SHOWNORMAL): CreateVideoPlayer takes it and doesn't use it
 
     // the game's folder, before anything reads it (CFileMgr::Initialise takes the working directory)
@@ -1429,9 +1483,15 @@ int main(int argc, char **argv)
             if (RsGlobal.quit)
                 break;
             if (!ForegroundApp) {
+                if (rateTrace && !windowAwaySince)
+                    windowAwaySince = PortNanoseconds();
                 bWindowActive = FALSE;
                 Sleep(100);
                 continue;
+            }
+            if (windowAwaySince) {
+                windowAway += PortNanoseconds() - windowAwaySince;
+                windowAwaySince = 0;
             }
 
             if (trace && gGameState != lastState)

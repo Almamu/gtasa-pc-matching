@@ -166,6 +166,10 @@ int CdStreamRead(int cid, void *pBuffer, unsigned int posn, unsigned int size)
     channel.posn = posn & CDSTREAM_SECTOR_MASK;
     channel.size = size;
     channel.buffer = pBuffer;
+    if (portRateTrace) {
+        portRateCdReads++;
+        portRateCdBytes += (unsigned long long)size * CDSTREAM_SECTOR_SIZE;
+    }
     queue[queueLast] = cid;
     queueLast = (queueLast + 1) % (numChannels + 1);
     pthread_cond_signal(&queued);
@@ -194,6 +198,7 @@ int CdStreamGetLastPosn() { return lastPosnRead; }
 
 int CdStreamSync(int cid)
 {
+    unsigned long long start = portRateTrace ? PortNanoseconds() : 0;
     pthread_mutex_lock(&lock);
     Channel &channel = channels[cid];
     while (channel.size)
@@ -201,6 +206,8 @@ int CdStreamSync(int cid)
     channel.loading = false;
     int error = channel.error;
     pthread_mutex_unlock(&lock);
+    if (portRateTrace)
+        portRateCdWait += PortNanoseconds() - start;
     return error;
 }
 

@@ -227,9 +227,17 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   (`CTimer::m_snTimeInMilliseconds`, clipped and unclipped) and the time step: a low frame rate and a slow clock look
   alike in play. Also the frames by length (under 2 ms, 2-14 ms, 14 ms or longer: `Idle`'s wait above) and the render
   queue's second (`rq:`): flushes and finishes, the main thread's wait on them, and the queue's thread's drawing, swap
-  and idle time. `GTASA_PORT_FRAMELIMITER=0` or `1` sets the menu's frame limiter for a test run.
+  and idle time. `GTASA_PORT_FRAMELIMITER=0` or `1` sets the menu's frame limiter for a test run. Since #4681 it
+  also prints each frame of 100 ms or longer (real time: the time step is 0 in the menu and clipped in play), with
+  what the main thread waited on in it: the render queue (flushes, finishes) and the CD stream (`CdStreamSync`, and
+  the reads asked for). And time with the window away is said as such (`rate: the window was away 4.5 s`), with the
+  second it fell in started again: osw.cpp's loop draws nothing while the window hasn't the focus (WinMain's
+  `Sleep(100)` a turn), and the game opens its menu when it's back (`CGame::InitAfterLostFocus`), so before #4681
+  that time came out as a "second" of a few frames with the game clock stopped: the user's 7.6, 6.5, 1.6, 33 and
+  2.2 fps lines. `GTASA_PORT_TRACE` prints the focus changes (`SDL2: focus lost`, `gained`).
 - `GTASA_PORT_SCREENSHOT=<frame>:<file.ppm>` writes that frame's back buffer (counted in swaps) as a PPM, for checks
-  on a virtual display; `<frame>,<frame>...:<file-%d.ppm>` writes several, the frame's number in each name.
+  on a virtual display; `<frame>,<frame>...:<file-%d.ppm>` writes several, the frame's number in each name. A test
+  pad file's `screenshot <file.ppm>` line writes the next frame's (#4681).
 - **The world's, the atomics' and Im3D's pipelines and the lights** (#4578) are Android's
   `RWMBR/SDK/world/pipe/p2/mbr` (`openglpipe`, `nodeOpenGLAtomicAllInOne`, `nodeOpenGLWorldSectorAllInOne`,
   `opengllights`) and `src/pipe/p2/mbr/nodeOpenGLSubmitNoLight`, copied with their layout (new shims: `world/ba*.h`,
@@ -442,7 +450,9 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   has none, and the defaults stay). The held buttons are cleared. `pads:` lines on stderr say what was done.
 - **Testing without devices:** `$GTASA_PORT_TEST_PAD=<file or FIFO>` attaches an SDL virtual game controller (SDL's
   button and axis order) and enumerates only virtual pads; lines read from the file each frame drive it:
-  `axis <n> <-32768..32767>`, `button <n> <0|1>`; `detach` unplugs it and `attach` plugs it in again; `attach <type>`
+  `axis <n> <-32768..32767>`, `button <n> <0|1>`; `key <SDL key name> <0|1>` presses or releases a key (spaces in
+  the name as underscores), for runs with no X server to send keys through, such as SDL's offscreen driver on a GPU
+  (#4681); `detach` unplugs it and `attach` plugs it in again; `attach <type>`
   plugs in another virtual joystick of an SDL type (`unknown`, `gamecontroller`, `wheel`, `arcadestick`,
   `flightstick`, `dancepad`, `guitar`, `drumkit`, `arcadepad`, `throttle`) with 19 buttons, an axis and a hat, as the
   keyboard interface above has, and `$GTASA_PORT_TEST_PAD_EXTRA=unknown,...` attaches such joysticks at start. Tests

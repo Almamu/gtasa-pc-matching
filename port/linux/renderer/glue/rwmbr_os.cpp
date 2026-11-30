@@ -239,7 +239,8 @@ void SizeBackBuffer()
 }
 
 // $GTASA_PORT_SCREENSHOT: the back buffer of those frames (counted in swaps) as binary PPMs, "<frame>:<file.ppm>",
-// or "<frame>,<frame>...:<file>" with a %d in the file's name for the frame
+// or "<frame>,<frame>...:<file>" with a %d in the file's name for the frame; and the next frame after a test pad file's
+// "screenshot <file>" (window_sdl2.cpp)
 void Screenshot(int frame)
 {
     static const int MAX_SHOTS = 32;
@@ -264,10 +265,11 @@ void Screenshot(int frame)
     int shot = 0;
     while (shot < numWanted && wanted[shot] != frame)
         shot++;
-    if (shot == numWanted)
-        return;
     char name[1024];
-    snprintf(name, sizeof(name), path, frame);
+    if (shot < numWanted)
+        snprintf(name, sizeof(name), path, frame);
+    else if (!PortTakeScreenshotRequest(name, sizeof(name)))  // a test pad file's "screenshot <file>"
+        return;
     unsigned char *pixels = (unsigned char *)malloc((size_t)backWidth * backHeight * 4);
     glReadPixels(0, 0, backWidth, backHeight, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
     FILE *file = fopen(name, "wb");
