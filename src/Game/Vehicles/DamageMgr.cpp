@@ -11,11 +11,11 @@ const float DAMAGE_THESHOLD = 150.0f;
 extern const float DAMAGE_ENGINE_THRESHOLD;
 const float DAMAGE_ENGINE_THRESHOLD = 220.0f;
 
-float G_aComponentDamage[7] = {2.5f, 1.25f, 3.2f, 1.4f, 2.5f, 2.8f, 0.5f};
+float G_aComponentDamage[CG_MAX] = {2.5f, 1.25f, 3.2f, 1.4f, 2.5f, 2.8f, 0.5f};
 
 bool CDamageManager::GetComponentGroup(tComponent Component, tComponentGroup *pComponentGroup, uint8 *pComponentNumber)
 {
-    *pComponentNumber = 254;
+    *pComponentNumber = DAMAGE_COMPONENT_NONE;
 
     if (Component >= CT_PANEL_FRONT_LEFT)
     {
@@ -71,36 +71,36 @@ void CDamageManager::ResetDamageStatus()
 
 void CDamageManager::SetLightStatus(eLights LightID, uint32 Status)
 {
-    uint8 Shift = LightID * 2;
+    uint8 Shift = LightID * DT_LIGHT_STATUS_BITS;
     uint32 lStatus = Status;
 
-    m_Lights &= ~(3 << Shift);
+    m_Lights &= ~(DT_LIGHT_STATUS_MASK << Shift);
 
     m_Lights |= (lStatus << Shift);
 }
 
 uint32 CDamageManager::GetLightStatus(eLights LightID) const
 {
-    uint8 Shift = LightID * 2;
+    uint8 Shift = LightID * DT_LIGHT_STATUS_BITS;
 
-    return (m_Lights >> Shift) & 3;
+    return (m_Lights >> Shift) & DT_LIGHT_STATUS_MASK;
 }
 
 void CDamageManager::SetPanelStatus(int32 PanelID, uint32 Status)
 {
-    uint8 Shift = PanelID * 4;
+    uint8 Shift = PanelID * DT_PANEL_STATUS_BITS;
     uint32 lStatus = Status;
 
-    m_Panels &= ~(15 << Shift);
+    m_Panels &= ~(DT_PANEL_STATUS_MASK << Shift);
 
     m_Panels |= (lStatus << Shift);
 }
 
 uint32 CDamageManager::GetPanelStatus(int32 PanelID) const
 {
-    uint8 Shift = PanelID * 4;
+    uint8 Shift = PanelID * DT_PANEL_STATUS_BITS;
 
-    return (m_Panels >> Shift) & 15;
+    return (m_Panels >> Shift) & DT_PANEL_STATUS_MASK;
 }
 
 void CDamageManager::SetWheelStatus(int32 WheelID, uint32 Status)
@@ -178,8 +178,8 @@ uint32 CDamageManager::GetDoorStatus(int32 iDoorIndex) const
 
 void CDamageManager::SetEngineStatus(uint32 Status)
 {
-    if (Status > 250)
-        m_Engine = 250;
+    if (Status > DT_ENGINE_MAX)
+        m_Engine = DT_ENGINE_MAX;
     else
         m_Engine = Status;
 }
@@ -191,20 +191,20 @@ uint32 CDamageManager::GetEngineStatus() const
 
 void CDamageManager::SetAeroplaneCompStatus(int32 CompID, uint32 Status)
 {
-    uint8 nCompIndex = CompID - 12;
-    uint8 Shift = nCompIndex * 2;
+    uint8 nCompIndex = CompID - PLANE_STATIC_PROP;
+    uint8 Shift = nCompIndex * DT_PLANE_STATUS_BITS;
     uint32 lStatus = Status;
 
-    m_Panels &= ~(3 << Shift);
+    m_Panels &= ~(DT_PLANE_STATUS_MASK << Shift);
 
     m_Panels |= (lStatus << Shift);
 }
 
 uint32 CDamageManager::GetAeroplaneCompStatus(int32 CompID) const
 {
-    uint8 Shift = (CompID - 12) * 2;
+    uint8 Shift = (CompID - PLANE_STATIC_PROP) * DT_PLANE_STATUS_BITS;
 
-    return (m_Panels >> Shift) & 3;
+    return (m_Panels >> Shift) & DT_PLANE_STATUS_MASK;
 }
 
 bool CDamageManager::ProgressDoorDamage(uint8 ComponentNumber, CAutomobile *pCar)
@@ -352,7 +352,7 @@ void CDamageManager::FuckCarCompletely(bool bKeepWheels)
 
     m_Lights = 0;
     m_Panels = 0;
-    m_Engine = 250;
+    m_Engine = DT_ENGINE_MAX;
 }
 
 int32 CDamageManager::GetCarNodeIndexFromPanel(ePanels PanelIndex)
