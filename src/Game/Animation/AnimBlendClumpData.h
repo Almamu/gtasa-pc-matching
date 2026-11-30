@@ -21,6 +21,10 @@ typedef void (*AnimBlendFrameCallback)(AnimBlendFrameData *, void *);
 #define ANIMFRAME_COMPRESSED 0x40
 #define ANIMFRAME_UPDATED 0x80
 
+// the frame data array and an association's node array are allocated on a 64-byte (cache line) boundary, their sizes
+// rounded up to it. Real name unknown: Android has the literal
+#define ANIM_BLEND_ALIGNMENT 64  // real name unknown
+
 struct AnimBlendFrameData
 {
     RwInt8 Flags;
@@ -95,13 +99,14 @@ public:
     // copies of GetVelocityPtr and GetList are in the original (4d1370, 4d1380)
     void SetVelocityPtr(float *pVelocity) { m_pExtractedVelocity = pVelocity; }
     float *GetVelocityPtr() { return m_pExtractedVelocity; }
-    // its one user (CCutsceneObject::SetModelIndex) sets the first frame's 0x10 flag; the clearing branch is unconfirmed
+    // its one user (CCutsceneObject::SetModelIndex) sets the first frame's ANIMFRAME_VELOCITY_EXTRACTION_3D flag; the
+    // clearing branch is unconfirmed
     void SetExtract3dVelocity(bool extract)
     {
         if (extract)
-            m_pFrameDataArray[0].Flags |= 0x10;
+            m_pFrameDataArray[0].Flags |= ANIMFRAME_VELOCITY_EXTRACTION_3D;
         else
-            m_pFrameDataArray[0].Flags &= ~0x10;
+            m_pFrameDataArray[0].Flags &= ~ANIMFRAME_VELOCITY_EXTRACTION_3D;
     }
     ListLink *GetList() { return &m_list; }
     void LoadFramesIntoSPR();

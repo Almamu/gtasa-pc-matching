@@ -111,16 +111,16 @@ void CMemoryHeap::Init(void *pBuffer, size_t size, bool bIncludeCommonSizes)
 
     m_startFreeBlock.m_pNextFreeBlock = &m_endFreeBlock;
     m_endFreeBlock.m_pPrevFreeBlock = &m_startFreeBlock;
-    m_endFreeBlock.hb.blockSize = 0x7fffffff;
+    m_endFreeBlock.hb.blockSize = HEAP_END_FREE_BLOCK_SIZE;
     m_startFreeBlock.InsertHeapFreeBlock((HeapFreeBlockDesc *)m_pHeap);
 
     if (bIncludeCommonSizes)
     {
         m_pCommonSizes = NULL;
-        m_pCommonSizes = (CommonSize *)Malloc(sizeof(CommonSize) * 64);
+        m_pCommonSizes = (CommonSize *)Malloc(sizeof(CommonSize) * NUM_COMMON_SIZES);
 
-        for (int32 i = 0; i < 64; i++)
-            m_pCommonSizes[i].Init((i + 1) * 16);
+        for (int32 i = 0; i < NUM_COMMON_SIZES; i++)
+            m_pCommonSizes[i].Init((i + 1) * HEAP_BLOCK_ALIGNMENT);
     }
 }
 
@@ -175,9 +175,9 @@ void CMemoryHeap::FillInBlockData(HeapBlockDesc *pBlock, HeapBlockDesc *pNextBlo
 
         pNewBlock = AppendFreeBlocks(pNewBlock);
 
-        if (m_pCommonSizes && pNewBlock->hb.blockSize <= 1024)
+        if (m_pCommonSizes && pNewBlock->hb.blockSize <= MAX_COMMON_SIZE)
         {
-            int32 index = (int32)((pNewBlock->hb.blockSize >> 4) - 1);
+            int32 index = (int32)((pNewBlock->hb.blockSize >> HEAP_BLOCK_ALIGNMENT_SHIFT) - 1);
             m_pCommonSizes[index].Free(pNewBlock);
         }
         else
@@ -201,13 +201,13 @@ void *CMemoryHeap::Malloc(size_t size)
 
     // sizes are rounded up to 16 bytes; up to 1024 bytes, a free block of the common sizes' lists (one list per
     // multiple of 16, Init's 64) is taken first, the size's own or the next larger one that has a block
-    if (size & 0xf)
-        size = (size & ~0xf) + 16;
+    if (size & (HEAP_BLOCK_ALIGNMENT - 1))
+        size = (size & ~(HEAP_BLOCK_ALIGNMENT - 1)) + HEAP_BLOCK_ALIGNMENT;
 
-    if (m_pCommonSizes && size <= 1024)
+    if (m_pCommonSizes && size <= MAX_COMMON_SIZE)
     {
-        int32 index = (int32)(size >> 4);
-        for (index = index - 1; index < 64; index++)
+        int32 index = (int32)(size >> HEAP_BLOCK_ALIGNMENT_SHIFT);
+        for (index = index - 1; index < NUM_COMMON_SIZES; index++)
         {
             HeapBlockDesc *pSmallBlock = m_pCommonSizes[index].Malloc();
             if (pSmallBlock)
@@ -243,9 +243,9 @@ void CMemoryHeap::Free(void *pMem)
 
     pDesc = AppendFreeBlocks(pDesc);
 
-    if (m_pCommonSizes && pDesc->hb.blockSize <= 1024)
+    if (m_pCommonSizes && pDesc->hb.blockSize <= MAX_COMMON_SIZE)
     {
-        int32 index = (int32)((pDesc->hb.blockSize >> 4) - 1);
+        int32 index = (int32)((pDesc->hb.blockSize >> HEAP_BLOCK_ALIGNMENT_SHIFT) - 1);
         m_pCommonSizes[index].Free(pDesc);
     }
     else
@@ -261,8 +261,8 @@ void *CMemoryHeap::Realloc(void *pMem, size_t size)
 
     HeapBlockDesc *pDesc = GetHeapBlockFromMemPtr(pMem);
 
-    if (size & 0xf)
-        size = (size & ~0xf) + 16;
+    if (size & (HEAP_BLOCK_ALIGNMENT - 1))
+        size = (size & ~(HEAP_BLOCK_ALIGNMENT - 1)) + HEAP_BLOCK_ALIGNMENT;
 
     if (size <= pDesc->blockSize)
     {
@@ -311,7 +311,7 @@ void CMemoryHeap::IntegrityCheck() const
     int32 allocatedSize2 = 0;
     int32 numBlocks = 0, numBlocks2 = 0;
     int32 i;
-    int32 blockMemUsed[20];
+    int32 blockMemUsed[HEAP_NUM_MEM_IDS];
 
     // totals the free lists and the heap's blocks (walked forwards, then back through m_pPrevBlock); nothing checks
     // them in this build
@@ -325,7 +325,7 @@ void CMemoryHeap::IntegrityCheck() const
 
     if (m_pCommonSizes)
     {
-        for (int32 i = 0; i < 64; i++)
+        for (int32 i = 0; i < NUM_COMMON_SIZES; i++)
         {
             HeapFreeBlockDesc *pFreeBlock = m_pCommonSizes[i].m_startBlock.m_pNextFreeBlock;
             while (pFreeBlock != &m_pCommonSizes[i].m_endBlock)
@@ -337,7 +337,7 @@ void CMemoryHeap::IntegrityCheck() const
         }
     }
 
-    for (i = 0; i < 20; i++)
+    for (i = 0; i < HEAP_NUM_MEM_IDS; i++)
         blockMemUsed[i] = 0;
 
     pBlock = (HeapBlockDesc *)m_pHeap;
@@ -385,7 +385,7 @@ int32 CMemoryHeap::GetSizeOfHoles() const
 
     if (m_pCommonSizes)
     {
-        for (int32 i = 0; i < 64; i++)
+        for (int32 i = 0; i < NUM_COMMON_SIZES; i++)
         {
             pBlock = m_pCommonSizes[i].m_startBlock.m_pNextFreeBlock;
             while (pBlock != &m_pCommonSizes[i].m_endBlock)
@@ -421,7 +421,7 @@ void CMemoryHeap::ParseHeap() const
     {
         // Android's is blockSize >> 4. The original counts the header too and takes it back after the if/else: it
         // runs both the `inc` and the `dec`, which cl never adds or keeps apart by itself (#2097's rule)
-        size = (int32)((pBlock->blockSize >> 4) + 1);
+        size = (int32)((pBlock->blockSize >> HEAP_BLOCK_ALIGNMENT_SHIFT) + 1);
         c = pBlock->refId;
         if (c == 0)
             c = '*';
@@ -430,9 +430,9 @@ void CMemoryHeap::ParseHeap() const
         size--;
 
         // a test of the low bits (test bl, 3Fh), where Android's % 64 is a signed remainder
-        if ((totalSize & 63) == 0)
+        if ((totalSize & (HEAP_MAP_LINE_LENGTH - 1)) == 0)
         {
-            sprintf(str, "\n%5dK:", totalSize / 64);
+            sprintf(str, "\n%5dK:", totalSize / HEAP_MAP_LINE_LENGTH);
             CFileMgr::Write(fd, str, 8);
         }
         CFileMgr::Write(fd, "#", 1);
@@ -440,9 +440,9 @@ void CMemoryHeap::ParseHeap() const
 
         while (size--)
         {
-            if ((totalSize & 63) == 0)
+            if ((totalSize & (HEAP_MAP_LINE_LENGTH - 1)) == 0)
             {
-                sprintf(str, "\n%5dK:", totalSize / 64);
+                sprintf(str, "\n%5dK:", totalSize / HEAP_MAP_LINE_LENGTH);
                 CFileMgr::Write(fd, str, 8);
             }
             CFileMgr::Write(fd, &c, 1);
@@ -523,7 +523,8 @@ HeapFreeBlockDesc *CMemoryHeap::WhereShouldMemoryMove(void *pMem)
 
     pNewBlock = m_startFreeBlock.FindSmallestFreeBlock((int32)pBlock->blockSize);
     if (pNewBlock->hb.blockSize < totalSize - sizeof(HeapBlockDesc) &&
-        (m_restrictMemoryMove == false || pNewBlock->hb.blockSize < pBlock->blockSize * 1.25f + sizeof(HeapBlockDesc)))
+        (m_restrictMemoryMove == false ||
+         pNewBlock->hb.blockSize < pBlock->blockSize * HEAP_RESTRICTED_MOVE_MAX_GROWTH + sizeof(HeapBlockDesc)))
         return pNewBlock;
 
     return NULL;

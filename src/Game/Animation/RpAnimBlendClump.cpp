@@ -146,7 +146,7 @@ static void RpAnimBlendClumpInitSkinned(RpClump *pClump)
 
     RpHAnimHierarchy *pHierarchy = GETANIMHIERARCHYFROMSKINCLUMP(pClump);
 
-    RwV3d BonePositions[64] = {0};
+    RwV3d BonePositions[MAX_SKIN_BONE_POSITIONS] = {0};
     SkinGetBonePositionsToTable(pClump, BonePositions);
 
     AnimBlendFrameData *pFrameDataArray = pAnimBlendClump->GetFrameDataArray();

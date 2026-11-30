@@ -7,6 +7,9 @@
 #include <rphanim.h>
 #include "../Core/dma.h"
 
+// RpAnimBlendClumpInitSkinned's table of a skin's bone positions. Real name unknown: Android has the literal
+#define MAX_SKIN_BONE_POSITIONS 64  // real name unknown
+
 struct RpHAnimBlendInterpFrame
 {
     RtQuat q;
