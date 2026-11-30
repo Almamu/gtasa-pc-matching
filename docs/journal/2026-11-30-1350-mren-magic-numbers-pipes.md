@@ -11,7 +11,7 @@
 - `MBR/CustomPipelinesCommon.h`: `ENVMAP_SHININESS_SCALE` (254.0f) for the three env map passes. A #define, so it stays
   the exe's one shared literal, as the comments that dropped the old const SHININESS_SCALE want.
 
-19 new defines, all invented and marked `// real name unknown`: Android's headers have only the three already here.
+18 new defines, all invented and marked `// real name unknown`: Android's headers have only the three already here.
 
 ## Left
 
