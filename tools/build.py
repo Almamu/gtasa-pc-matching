@@ -589,9 +589,10 @@ def list_file(directory, source):
     return os.path.join(directory, os.path.splitext(relative)[0] + ".csv")
 
 
-def library_slot(address, slots):
-    """The start of the library slot an address is in (libraries.slots), or None."""
-    starts = sorted(slots)
+def library_slot(address, slots, starts=None):
+    """The start of the library slot an address is in (libraries.slots), or None. starts is sorted(slots), for a caller
+    that asks of many addresses."""
+    starts = sorted(slots) if starts is None else starts
     i = bisect.bisect_right(starts, address) - 1
     if i >= 0 and address < starts[i] + slots[starts[i]][3]:
         return starts[i]
@@ -682,9 +683,11 @@ def asm_files(files, placed):
     for row in placed.values():
         replaced.update(int(address, 16) for address in row["funclet_files"].split())
     slots = libraries.slots()
+    starts = sorted(slots)
     return [
         path for path in files
-        if int(os.path.basename(path)[:8], 16) not in replaced and library_slot(int(os.path.basename(path)[:8], 16), slots) is None
+        if int(os.path.basename(path)[:8], 16) not in replaced
+        and library_slot(int(os.path.basename(path)[:8], 16), slots, starts) is None
     ]
 
 
@@ -1300,12 +1303,16 @@ def contested_aliases(rows=None):
     return {name for name, found in labels.items() if len(found) > 1}
 
 
-def ready_object(path, rows, suffix="", aliases=None, nonmatching=False, data=(), source=None):
+def ready_object(path, rows, suffix="", aliases=None, nonmatching=False, data=(), source=None, contested=None,
+                 aliased=None):
     """Gives each of a compiled object's functions, and each data section config/data/ has (data, its rows), the
     section name the script places it by. A link that places other functions of the file than another link does gives
     its object a suffix of its own. A unit with only data has no rows, and gives its source. Compiles nothing, but for
-    keys (keyed_object)."""
+    keys (keyed_object). contested (contested_aliases) and aliased (the names aliases has) are worked out from aliases
+    when not given, for a caller that readies many objects to give them once."""
     aliases = read_rows(ALIASES) if aliases is None else aliases
+    contested = contested_aliases(aliases) if contested is None else contested
+    aliased = {row["name"] for row in aliases} if aliased is None else aliased
     source = source or rows[0]["source"]
     obj = keyed_object(os.path.join(ROOT, source), path, nonmatching)
     functions = obj.functions()
@@ -1368,7 +1375,6 @@ def ready_object(path, rows, suffix="", aliases=None, nonmatching=False, data=()
                     symbol["storage"] = coff.EXTERNAL
     # what isn't placed can be in other objects too, as strings and inline functions are, or be in the asm under the same name,
     # as C's are. What's used is the asm's, but a draft's constants have nothing else to go to and stay the object's own
-    aliased = {row["name"] for row in aliases}
     used = {index for section in placed for _, index, _ in obj.sections[section]["relocations"]}
     for index, symbol in obj.symbols.items():
         home = symbol["section"] - 1
@@ -1379,7 +1385,6 @@ def ready_object(path, rows, suffix="", aliases=None, nonmatching=False, data=()
                 else:
                     obj.localise(index)
     # which one a contested name means depends on the file, so it can't be left for the script to say
-    contested = contested_aliases(aliases)
     own = {row["name"]: row["label"] for row in read_file(list_file(ALIASES, source))}
     for index, symbol in obj.symbols.items():
         if symbol["name"] in contested and symbol["name"] in own and symbol["section"] == 0:
@@ -1414,6 +1419,27 @@ def quoted(label):
     return f'"{name}" + {offset}' if offset else f'"{name}"'
 
 
+def slot_ends(starts, free):
+    """For script_lines: a function of an index i of starts (a section's files' addresses, in link order) giving the
+    first later address past starts[i] that free (no library slot covers it) has, else the first later address past
+    it at all, else None."""
+    if all(a < b for a, b in zip(starts, starts[1:])):
+        # in address order, as the files are: the next free file's, else the next file's, worked out back to front
+        next_free = [None] * len(starts)
+        found = None
+        for i in range(len(starts) - 1, -1, -1):
+            next_free[i] = found
+            if free[i]:
+                found = starts[i]
+        return lambda i: next_free[i] if next_free[i] is not None else (starts[i + 1] if i + 1 < len(starts) else None)
+
+    def scan(i):
+        later = [after for after in starts[i + 1:] if after > starts[i]]
+        return next((after for after, ok in zip(starts[i + 1:], free[i + 1:]) if after > starts[i] and ok),
+                    later[0] if later else None)
+    return scan
+
+
 def script_lines(files, placed, readies, fixed, padded, aliases, library_objects):
     """The linker script: output sections with their contents in link order, and the names the two worlds call things.
     library_objects has the object of each library slot (libraries.write)."""
@@ -1435,8 +1461,11 @@ def script_lines(files, placed, readies, fixed, padded, aliases, library_objects
         at = f" {address:#x}" if address and (fixed or address == CODE_START) else " ALIGN(0x1000)"
         lines.append(f"  {name}{at} : {{")
         here = [path for path in files if path.startswith(tuple(prefixes))]
+        here_starts = [int(os.path.basename(path)[:8], 16) for path in here]
+        free = [library_slot(start, slots, slot_starts) is None for start in here_starts]
+        ends = slot_ends(here_starts, free)
         for i, path in enumerate(here):
-            start = int(os.path.basename(path)[:8], 16)
+            start = here_starts[i]
             if start in slots:
                 # each slot from here to the next file no slot covers, as a library function no file has of its own
                 # (IDA took it for part of the one before) still has a section, a section of a member built without
@@ -1445,10 +1474,10 @@ def script_lines(files, placed, readies, fixed, padded, aliases, library_objects
                 # (check-relocation.py's paddings are 00000000_pad<n>, and say nothing of where the next file is)
                 # (the last file of a section stops at the next section's first, as the slots after it are that
                 # section's: nomemory.obj's _$E2 is .text's last file, LIBCMT's data starts .rdata)
-                later = [int(os.path.basename(after)[:8], 16) for after in here[i + 1:]]
-                beyond = file_starts[bisect.bisect_right(file_starts, start):]
-                end = next((after for after in later if after > start and library_slot(after, slots) is None),
-                           next((after for after in later if after > start), beyond[0] if beyond else 1 << 32))
+                end = ends(i)
+                if end is None:
+                    beyond = bisect.bisect_right(file_starts, start)
+                    end = file_starts[beyond] if beyond < len(file_starts) else 1 << 32
                 for slot in slot_starts[bisect.bisect_left(slot_starts, start):bisect.bisect_left(slot_starts, end)]:
                     if slot in emitted:
                         continue
@@ -1463,7 +1492,7 @@ def script_lines(files, placed, readies, fixed, padded, aliases, library_objects
                     obj = os.path.relpath(library_objects[slot], ROOT).replace(os.sep, "/")
                     lines += placement(obj, libraries.section_name(slot), size * padded, fill)
                 continue
-            if library_slot(start, slots) is not None:
+            if not free[i]:
                 continue
             if start in data:
                 # the rows from here to the next file, a data section each, the last of a section's padded by the
@@ -1554,10 +1583,13 @@ def link_with_ld(files, output, placed, fixed, padded, extra=(), name="", as_mat
     readies = {}
     with_functions = {row["source"] for row in placed.values()}
     # a unit with only data (data_sources) is linked for its data alone; any other has to have a function placed
-    data_only = {source for source in data_sources() - with_functions
-                 if not any(row["source"] == source for row in read_rows(MATCHED))}
+    matched = {row["source"] for row in read_rows(MATCHED)}
+    data_only = {source for source in data_sources() - with_functions if source not in matched}
     sources = sorted(with_functions | data_only)
-    rows_of = {source: [row for row in placed.values() if row["source"] == source] for source in sources}
+    placed_of = collections.defaultdict(list)
+    for row in placed.values():
+        placed_of[row["source"]].append(row)
+    rows_of = {source: placed_of[source] for source in sources}
     data_of = collections.defaultdict(list)
     for row in read_data().values():
         if row["source"] not in rows_of:
@@ -1566,13 +1598,16 @@ def link_with_ld(files, output, placed, fixed, padded, extra=(), name="", as_mat
     paths = compile_sources([(source, draft_compile(rows_of[source], fixed or as_matching)) for source in sources])
     # read once, as every object would read all of them again
     aliases = read_rows(ALIASES)
+    contested = contested_aliases(aliases)
+    aliased = {row["name"] for row in aliases}
     for source in sources:
         nonmatching = draft_compile(rows_of[source], fixed or as_matching)
         path = paths[source, nonmatching]
         if not path:
             sys.exit(f"{source} didn't compile")
         suffix = f".{name or 'original'}" if any(row["status"] != MATCHING for row in rows_of[source]) else ""
-        ready = ready_object(path, rows_of[source], suffix, aliases, nonmatching, data_of[source], source)
+        ready = ready_object(path, rows_of[source], suffix, aliases, nonmatching, data_of[source], source, contested,
+                             aliased)
         readies[source] = os.path.relpath(ready, ROOT).replace(os.sep, "/")
     os.makedirs(OBJ, exist_ok=True)
     library_objects = libraries.write(linked_library_rows(fixed))
