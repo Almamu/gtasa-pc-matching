@@ -231,8 +231,8 @@ bool CBmx::ProcessAI(uint32 &nProcContFlags)
                 float fZRotSpeed = DotProduct(m_vecTurnSpeed, GetMatrix().GetUp());
                 if ((fZRotSpeed < BMX_INAIR_ROTLIM && pPad->GetSteeringLeftRight() < 0.0f) ||
                     (fZRotSpeed > -BMX_INAIR_ROTLIM && pPad->GetSteeringLeftRight() > 0.0f))
-                    ApplyTurnForce(m_fTurnMass * (pPad->GetSteeringLeftRight() / 128.0f) * CTimer::GetTimeStep() *
-                                       BMX_INAIR_ROTF * GetMatrix().GetRight(),
+                    ApplyTurnForce(m_fTurnMass * (pPad->GetSteeringLeftRight() / PAD_STICK_RANGE) *
+                                       CTimer::GetTimeStep() * BMX_INAIR_ROTF * GetMatrix().GetRight(),
                                    GetMatrix().GetForward());
             }
 
@@ -424,7 +424,7 @@ bool CBmx::ProcessAI(uint32 &nProcContFlags)
         else if (m_nVehicleFlags.bUseCarCheats)
             fBoostPercentage *= 1.25f;
 
-        ApplyMoveForce(fBoostPercentage * (CTimer::GetTimeStep() * m_fMass * BMX_SPRINT_BOOST) * 0.008f *
+        ApplyMoveForce(fBoostPercentage * (CTimer::GetTimeStep() * m_fMass * BMX_SPRINT_BOOST) * PHYSICAL_GRAVITY *
                        GetMatrix().GetForward());
     }
 

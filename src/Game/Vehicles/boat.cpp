@@ -353,8 +353,8 @@ void CBoat::ProcessControl()
 
     if (m_nPhysicalFlags.bRenderScorched)
     {
-        if (m_fBuoyancyConstant > m_fMass * 0.008f * 100.0f / 125.0f)
-            m_fBuoyancyConstant += m_fMass * -0.001f * 0.008f;
+        if (m_fBuoyancyConstant > m_fMass * PHYSICAL_GRAVITY * 100.0f / 125.0f)
+            m_fBuoyancyConstant += m_fMass * -0.001f * PHYSICAL_GRAVITY;
     }
 
     if (FindPlayerPed()->GetWantedLevel() > 0)
@@ -798,14 +798,14 @@ void CBoat::ProcessControlInputs(uint8 CtrlNum)
         }
         else if (CPad::GetPad(CtrlNum)->GetSteeringLeftRight() != 0 || CVehicle::m_nLastControlInput != 2)
         {
-            fSteer += (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / 128.0f - fSteer) * BOAT_STEER_SMOOTH_RATE *
-                      CTimer::GetTimeStep();
+            fSteer += (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / PAD_STICK_RANGE - fSteer) *
+                      BOAT_STEER_SMOOTH_RATE * CTimer::GetTimeStep();
             CVehicle::m_nLastControlInput = 0;
         }
     }
     else
     {
-        fSteer += (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / 128.0f - fSteer) * BOAT_STEER_SMOOTH_RATE *
+        fSteer += (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / PAD_STICK_RANGE - fSteer) * BOAT_STEER_SMOOTH_RATE *
                   CTimer::GetTimeStep();
         CVehicle::m_nLastControlInput = 0;
     }

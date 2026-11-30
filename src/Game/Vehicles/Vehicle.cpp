@@ -2157,7 +2157,8 @@ bool CVehicle::CanPedJumpOutCar(CPed *pPed) const
                 {
                     ((CVehicle *)this)->m_vecTurnSpeed *= 0.9f;
                     float fTempVelMagSqr = m_vecMoveSpeed.MagnitudeSqr();
-                    if (0.01f * fTempVelMagSqr > 0.008f * 0.008f * CTimer::GetTimeStep() * CTimer::GetTimeStep())
+                    if (0.01f * fTempVelMagSqr >
+                        PHYSICAL_GRAVITY * PHYSICAL_GRAVITY * CTimer::GetTimeStep() * CTimer::GetTimeStep())
                     {
                         ((CVehicle *)this)->m_vecMoveSpeed *= 0.9f;
                         return false;
@@ -2466,7 +2467,7 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
 
         float fTailPlane = 0.0f;
         if (pPad)
-            fTailPlane = pPad->GetSteeringUpDown() * -(1.0f / 128.0f);
+            fTailPlane = pPad->GetSteeringUpDown() * -(1.0f / PAD_STICK_RANGE);
         vecRudderForce = GetMatrix().GetUp();
         vecRudderForce *=
             (fAngleOfAttack * 0.002f + fTailPlane * 0.001f) * fRudderForceMag * m_fTurnMass * CTimer::GetTimeStep();
@@ -2474,10 +2475,11 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
 
         fRudderForceMag = (fAngleOfAttack * 3.5 + 0.5) * 0.05 * fRudderForceMag * m_fMass * CTimer::GetTimeStep();
         if ((GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PLAYER_REMOTE) &&
-            fRudderForceMag > CTimer::GetTimeStep() * 0.008f * m_fMass && HeightAboveCeiling(GetPosition().z, nType) > 0.0f)
+            fRudderForceMag > CTimer::GetTimeStep() * PHYSICAL_GRAVITY * m_fMass &&
+            HeightAboveCeiling(GetPosition().z, nType) > 0.0f)
             // Capped at 90% of gravity: the original multiplies the double-converted time step by 0.9 * 0.008f folded
             // in double (0.0072000003) and the mass.
-            fRudderForceMag = 0.9 * 0.008f * CTimer::GetTimeStep() * m_fMass;
+            fRudderForceMag = 0.9 * PHYSICAL_GRAVITY * CTimer::GetTimeStep() * m_fMass;
         vecRudderForce = fRudderForceMag * GetMatrix().GetUp();
         vecRudderArm = 2.0f * GetMatrix().GetUp() + vecCOM;
         ApplyMoveForce(vecRudderForce);
@@ -2496,16 +2498,16 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
         {
             fYawControl = 0.0f;
             if (pPad)
-                fYawControl = pPad->GetSteeringLeftRight() / 128.0f;
+                fYawControl = pPad->GetSteeringLeftRight() / PAD_STICK_RANGE;
         }
         if (fPitchControl == FLYING_CONTROL_FROM_PAD)
         {
             fPitchControl = 0.0f;
             if (pPad)
             {
-                fPitchControl = pPad->GetSteeringUpDown() / 128.0f;
+                fPitchControl = pPad->GetSteeringUpDown() / PAD_STICK_RANGE;
                 if (CMaths::Abs(pPad->GetCarGunUpDown()) > 1.0f)
-                    fPitchControl = -pPad->GetCarGunUpDown() / 128.0f;
+                    fPitchControl = -pPad->GetCarGunUpDown() / PAD_STICK_RANGE;
             }
         }
 
@@ -2581,7 +2583,7 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
             vecThrust = CMaths::Cos(fNozzleAngle) * GetMatrix().GetForward() + CMaths::Sin(fNozzleAngle) * GetMatrix().GetUp();
         }
         // Android's operand order: libGTASA's columns for this line (3771) are its text's, not the vector-first order
-        ApplyMoveForce(fThrottleControl * (vecThrust * 0.008f) * m_fMass * CTimer::GetTimeStep());
+        ApplyMoveForce(fThrottleControl * (vecThrust * PHYSICAL_GRAVITY) * m_fMass * CTimer::GetTimeStep());
 
         float fSideSlipAngle = -1.0f * DotProduct(vecAirSpeed, GetMatrix().GetRight());
         CVector vecRudderForce = GetMatrix().GetRight();
@@ -2661,16 +2663,17 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
             static float LIMIT_RC_PLANE_FORM_LIFT = 0.5f;
             // Android's text (no local: libGTASA's DWARF has only the static, at 3856), with PC's scaling at both uses;
             // it matches with the dead statement at the end at nine products (pad4, 2026-11-19)
-            if (fFormLift * fForwardSpdSqr > LIMIT_RC_PLANE_FORM_LIFT * 0.008f)
-                fFormLift = LIMIT_RC_PLANE_FORM_LIFT * 0.008f / fForwardSpdSqr;
+            if (fFormLift * fForwardSpdSqr > LIMIT_RC_PLANE_FORM_LIFT * PHYSICAL_GRAVITY)
+                fFormLift = LIMIT_RC_PLANE_FORM_LIFT * PHYSICAL_GRAVITY / fForwardSpdSqr;
         }
         else if (GetVehicleType() == VEHICLE_TYPE_PLANE && ((CPlane *)this)->m_fLGearAngle < 1.0f)
             fFormLift *= pFlyingHandling->fGearDownLiftMult;
 
         float fWingForce = (fFormLift + fAngleOfAttack * pFlyingHandling->fAttackLiftMult) * fForwardSpdSqr * m_fMass *
                            CTimer::GetTimeStep();
-        if (fWingForce > CTimer::GetTimeStep() * 0.008f * m_fMass && HeightAboveCeiling(GetPosition().z, nType) > 0.0f)
-            fWingForce = MAX(0.0f, HeightAboveCeiling(GetPosition().z, nType) / -50.0f + 1.0f) * 0.008f *
+        if (fWingForce > CTimer::GetTimeStep() * PHYSICAL_GRAVITY * m_fMass &&
+            HeightAboveCeiling(GetPosition().z, nType) > 0.0f)
+            fWingForce = MAX(0.0f, HeightAboveCeiling(GetPosition().z, nType) / -50.0f + 1.0f) * PHYSICAL_GRAVITY *
                          CTimer::GetTimeStep() * m_fMass;
         vecRudderForce = fWingForce * GetMatrix().GetUp();
         ApplyMoveForce(vecRudderForce);
@@ -2725,7 +2728,7 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
             }
             fRotorRotationSpeed *= AUTOGYRO_ROTORLIFT_MULT;
             fRotorRotationSpeed -= AUTOGYRO_ROTORLIFT_FALLOFF * fSpeedThroRotor;
-            ApplyMoveForce(vecRotorUp * 0.008f * fRotorRotationSpeed * m_fMass * CTimer::GetTimeStep());
+            ApplyMoveForce(vecRotorUp * PHYSICAL_GRAVITY * fRotorRotationSpeed * m_fMass * CTimer::GetTimeStep());
         }
         else
         {
@@ -2758,19 +2761,19 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
                 {
                     fThrottleControl = (pPad->GetAccelerate() - pPad->GetBrake()) / 255.0f;
                     if (CMaths::Abs(pPad->GetCarGunUpDown()) > 1.0f)
-                        fThrottleControl = pPad->GetCarGunUpDown() / 128.0f;
+                        fThrottleControl = pPad->GetCarGunUpDown() / PAD_STICK_RANGE;
                 }
             }
 
             fThrottleMult = fThrottleControl * pFlyingHandling->fThrust + 0.45f;
             // one product, the mass and time step last (arm64 loads m_fMass after the subtraction); the columns (the
             // subtraction at 51, m_fMass at 93) suggest more text before it: unconfirmed
-            ApplyMoveForce(CVector(0.0f, 0.0f, 1.0f) * (0.5f - m_vecMoveSpeed.z) * 0.008f * m_fMass *
+            ApplyMoveForce(CVector(0.0f, 0.0f, 1.0f) * (0.5f - m_vecMoveSpeed.z) * PHYSICAL_GRAVITY * m_fMass *
                            CTimer::GetTimeStep());
             fThrottleMult -= fSpeedThroRotor * pFlyingHandling->fThrustFallOff;
             if (HeightAboveCeiling(GetPosition().z, nType) > 0.0f)
                 fThrottleMult *= 10.0f / (HeightAboveCeiling(GetPosition().z, nType) + 10.0f);
-            ApplyMoveForce(vecLift * 0.008f * fThrottleMult * m_fMass * CTimer::GetTimeStep());
+            ApplyMoveForce(vecLift * PHYSICAL_GRAVITY * fThrottleMult * m_fMass * CTimer::GetTimeStep());
         }
 
         float fForceOffset = 0.0f;
@@ -2810,13 +2813,13 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
             {
                 fPitchControl = 0.0f;
                 if (pPad)
-                    fPitchControl = pPad->GetSteeringUpDown() / 128.0f;
+                    fPitchControl = pPad->GetSteeringUpDown() / PAD_STICK_RANGE;
             }
             if (fRollControl == FLYING_CONTROL_FROM_PAD)
             {
                 fRollControl = 0.0f;
                 if (pPad)
-                    fRollControl = -pPad->GetSteeringLeftRight() / 128.0f;
+                    fRollControl = -pPad->GetSteeringLeftRight() / PAD_STICK_RANGE;
             }
             if (fYawControl == FLYING_CONTROL_FROM_PAD)
             {
@@ -2830,7 +2833,7 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
                     // again for the division where Android divides fCarGun
                     float fCarGun = pPad->GetCarGunLeftRight();
                     if (CMaths::Abs(fCarGun) > 1.0f)
-                        fYawControl = pPad->GetCarGunLeftRight() / 128.0f;
+                        fYawControl = pPad->GetCarGunLeftRight() / PAD_STICK_RANGE;
                 }
             }
         }
@@ -2840,7 +2843,7 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
             {
                 fPitchControl = 0.0f;
                 if (pPad)
-                    fPitchControl = pPad->GetSteeringUpDown() / 128.0f;
+                    fPitchControl = pPad->GetSteeringUpDown() / PAD_STICK_RANGE;
             }
             if (fRollControl == FLYING_CONTROL_FROM_PAD)
             {
@@ -2855,7 +2858,7 @@ void CVehicle::FlyingControl(eFlightModel nType, float fYawControl, float fPitch
                 {
                     if (pPad->GetLookRight())
                         fRollControl = -1.0f;
-                    fYawControl = pPad->GetSteeringLeftRight() / 128.0f;
+                    fYawControl = pPad->GetSteeringLeftRight() / PAD_STICK_RANGE;
                 }
             }
         }
@@ -3377,7 +3380,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
 
     if (mod_Buoyancy.ProcessBuoyancyBoat(this, m_fBuoyancyConstant, &CentreOfBuoyancy, &BuoyancyForce, bBoatHasHitWall))
     {
-        if (BuoyancyForce.z > m_fMass * 0.1f * 0.008f * CTimer::GetTimeStep())
+        if (BuoyancyForce.z > m_fMass * 0.1f * PHYSICAL_GRAVITY * CTimer::GetTimeStep())
         {
             m_nPhysicalFlags.bIsInWater = true;
             bBoatInWater = true;
@@ -3433,8 +3436,8 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
             (m_f2ndSteerAngle != 0.0f ||
              (GetMatrix().GetForward().z < SEAPLANE_H_ANGLE_LIMIT && GetMatrix().GetUp().z > -0.5f &&
               m_vecMoveSpeed.z < SEAPLANE_H_SPEED_LIMIT &&
-              BuoyancyForce.z > m_fMass * 0.01f * 0.008f * CTimer::GetTimeStep() &&
-              BuoyancyForce.z < m_fMass * SEAPLANE_H_BUOY_LIMIT * 0.008f * CTimer::GetTimeStep())))
+              BuoyancyForce.z > m_fMass * 0.01f * PHYSICAL_GRAVITY * CTimer::GetTimeStep() &&
+              BuoyancyForce.z < m_fMass * SEAPLANE_H_BUOY_LIMIT * PHYSICAL_GRAVITY * CTimer::GetTimeStep())))
         {
             ApplyTurnForce(GetMatrix().GetForward() * (GetMatrix().GetForward().z * SEAPLANE_H_TURN_MULT *
                                                        BuoyancyForce.z * m_fTurnMass * CTimer::GetTimeStep()),
@@ -3470,7 +3473,7 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
             // libGTASA's DWARF has no fAquaplaneLimit; Android's
             // `fAquaplaneForce = MIN(fAquaplaneForce, ...)` turns the forward-speed DotProduct's x product round above
             // (10 bytes at +458), with either operand order there
-            float fAquaplaneLimit = pBoatHandling->fAquaplaneLimit * 0.008f * m_fMass * CTimer::GetTimeStep();
+            float fAquaplaneLimit = pBoatHandling->fAquaplaneLimit * PHYSICAL_GRAVITY * m_fMass * CTimer::GetTimeStep();
             if (fAquaplaneForce > fAquaplaneLimit)
                 fAquaplaneForce = fAquaplaneLimit;
 
@@ -4008,11 +4011,11 @@ void CVehicle::DoSunGlare()
                         Coors = GetMatrix() * (CenterCoors + CVector(Length * ToSunVector.x, Length * ToSunVector.y,
                                                                      Length * ToSunVector.z));
                         Coors += ToCamVector;
-                        CCoronas::RegisterCorona((u_native)this + 27 + TranglesDone, NULL, ColourR, ColourG, ColourB,
-                                                 255, Coors, CWeather::SunGlare * 0.9f, 90.0f,
-                                                 CCoronas::CORONATYPE_SHINYSTAR, CCoronas::FLARETYPE_NONE,
-                                                 CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF,
-                                                 0.0f, false, 1.5f, false, 15.0f, false, false);
+                        CCoronas::RegisterCorona(
+                            (u_native)this + 27 + TranglesDone, NULL, ColourR, ColourG, ColourB, 255, Coors,
+                            CWeather::SunGlare * 0.9f, 90.0f, CCoronas::CORONATYPE_SHINYSTAR, CCoronas::FLARETYPE_NONE,
+                            CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false,
+                            CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
                     }
                 }
             }
@@ -6538,7 +6541,7 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
                 lightSize = 0.3f;
             CCoronas::RegisterCorona(lightFxId1, this, colR, colG, colB, 255, lightPos, lightSize,
                                      150.0f * TheCamera.LODDistMultiplier, 4, 0, 0, 0, 0, dotProd, false, 0.3f, false,
-                                     15.0f, false, false);
+                                     CORONA_DEFAULT_FADE_SPEED, false, false);
         }
 
         float lightIntensity = 0.3f + dotProd * 0.5f;
@@ -6569,7 +6572,7 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
         }
         CCoronas::RegisterCorona(lightFxId2, this, colR, colG, colB, 128, lightPos, lightSize,
                                  150.0f * TheCamera.LODDistMultiplier, 1, 0, 1, 0, 0, dotProd, false, 0.5f, false,
-                                 15.0f, false, false);
+                                 CORONA_DEFAULT_FADE_SPEED, false, false);
     }
     return !forcedOff;
 }
@@ -6817,7 +6820,7 @@ bool8 CVehicle::DoTailLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
         }
         CCoronas::RegisterCorona(lightFxId, this, colR, colG, colB, 128, lightPos, lightSize,
                                  150.0f * TheCamera.LODDistMultiplier, 1, 0, 1, 0, 0, dotProd, false, 0.5f, false,
-                                 15.0f, false, false);
+                                 CORONA_DEFAULT_FADE_SPEED, false, false);
     }
     return isLightOn && !forcedOff;
 }

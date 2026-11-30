@@ -627,7 +627,7 @@ void BreakObject_c::Update(float timeStep)
     {
         if (!m_groups[j].m_atRest)
         {
-            m_groups[j].m_vel.z -= timeStep * 0.008f;
+            m_groups[j].m_vel.z -= timeStep * PHYSICAL_GRAVITY;
 
             m_groups[j].m_mat.pos.x += m_groups[j].m_vel.x * timeStep;
             m_groups[j].m_mat.pos.y += m_groups[j].m_vel.y * timeStep;

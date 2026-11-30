@@ -451,15 +451,15 @@ void CHeli::ProcessControlInputs(uint8 CtrlNum)
                  CVehicle::m_nLastControlInput != 2)
         {
             CVehicle::m_nLastControlInput = 0;
-            m_fPitchControl = pPad->GetSteeringUpDown() / 128.0f;
-            m_fRollControl = -pPad->GetSteeringLeftRight() / 128.0f;
+            m_fPitchControl = pPad->GetSteeringUpDown() / PAD_STICK_RANGE;
+            m_fRollControl = -pPad->GetSteeringLeftRight() / PAD_STICK_RANGE;
         }
     }
     else
     {
         CVehicle::m_nLastControlInput = 0;
-        m_fPitchControl = pPad->GetSteeringUpDown() / 128.0f;
-        m_fRollControl = -pPad->GetSteeringLeftRight() / 128.0f;
+        m_fPitchControl = pPad->GetSteeringUpDown() / PAD_STICK_RANGE;
+        m_fRollControl = -pPad->GetSteeringLeftRight() / PAD_STICK_RANGE;
     }
 
     m_fPitchControl = CMaths::Max(-1.0f, CMaths::Min(1.0f, m_fPitchControl));
@@ -1005,7 +1005,8 @@ void CHeli::SearchLightCone(Int32 UniqueID, CVector position, CVector targetPos,
         CCoronas::RegisterCorona(UniqueID, NULL, 200, 200, 255, (UInt8)(dotBrightness * 255.0f), position,
                                  dotBrightness * 20.0f, 100.0f, CCoronas::CORONATYPE_SHINYSTAR,
                                  CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF,
-                                 CCoronas::TRAIL_OFF, 0.0f, false, 1.5f, false, 15.0f, false, false);
+                                 CCoronas::TRAIL_OFF, 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false,
+                                 CORONA_DEFAULT_FADE_SPEED, false, false);
 
         float maxAlphaMult = 0.0f;
 
@@ -1134,10 +1135,10 @@ void CHeli::SearchLightCone(Int32 UniqueID, CVector position, CVector targetPos,
                 {
                     brightness *= 1.0f - distToCam * 0.04f;
                     brightness *= 0.5f;
-                    CShadows::StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &shadowPos, forward.x,
-                                                      forward.y, side.x, side.y, (Int16)(brightness * 128.0f),
-                                                      (UInt8)(brightness * 200.0f), (UInt8)(brightness * 200.0f),
-                                                      (UInt8)(brightness * 255.0f), 15.0f, true, 1.0f, NULL, false);
+                    CShadows::StoreShadowToBeRendered(
+                        SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &shadowPos, forward.x, forward.y, side.x, side.y,
+                        (Int16)(brightness * 128.0f), (UInt8)(brightness * 200.0f), (UInt8)(brightness * 200.0f),
+                        (UInt8)(brightness * 255.0f), SHADOW_DEFAULT_DEPTH, true, 1.0f, NULL, false);
                 }
             }
         }

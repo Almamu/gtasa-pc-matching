@@ -172,14 +172,14 @@ void CQuadBike::ProcessControlInputs(uint8 CtrlNum)
         {
             CVehicle::m_nLastControlInput = 0;
             RideAnimData.m_fLeanFwd +=
-                (-CPad::GetPad(CtrlNum)->GetSteeringUpDown() * (1.0f / 128.0f) - RideAnimData.m_fLeanFwd) * 0.2f *
-                CTimer::GetTimeStep();
+                (-CPad::GetPad(CtrlNum)->GetSteeringUpDown() * (1.0f / PAD_STICK_RANGE) - RideAnimData.m_fLeanFwd) *
+                0.2f * CTimer::GetTimeStep();
         }
     }
     else
     {
         RideAnimData.m_fLeanFwd +=
-            (-CPad::GetPad(CtrlNum)->GetSteeringUpDown() * (1.0f / 128.0f) - RideAnimData.m_fLeanFwd) * 0.2f *
+            (-CPad::GetPad(CtrlNum)->GetSteeringUpDown() * (1.0f / PAD_STICK_RANGE) - RideAnimData.m_fLeanFwd) * 0.2f *
             CTimer::GetTimeStep();
     }
 
@@ -288,7 +288,7 @@ bool CQuadBike::ProcessAI(uint32 &nProcContFlags)
             if (m_aWheelRatios[FRONT_LEFT_WHEEL] == 1.0f && m_aWheelRatios[REAR_LEFT_WHEEL] == 1.0f &&
                 m_aWheelRatios[FRONT_RIGHT_WHEEL] == 1.0f && m_aWheelRatios[REAR_RIGHT_WHEEL] == 1.0f && pPad)
             {
-                float fStickX = pPad->GetSteeringLeftRight() * (1.0f / 128.0f);
+                float fStickX = pPad->GetSteeringLeftRight() * (1.0f / PAD_STICK_RANGE);
 
                 if (CCamera::m_bUseMouse3rdPerson && CMaths::Abs(fStickX) < 0.05f)
                 {

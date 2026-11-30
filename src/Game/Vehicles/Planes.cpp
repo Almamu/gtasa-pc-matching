@@ -316,18 +316,18 @@ void CPlane::ProcessControlInputs(uint8 CtrlNum)
         {
             CVehicle::m_nLastControlInput = 0;
             m_fRollControl += CTimer::GetTimeStep() *
-                              (CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / 128.0f - m_fRollControl) * 0.2f;
+                              (CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / PAD_STICK_RANGE - m_fRollControl) * 0.2f;
             m_fPitchControl += CTimer::GetTimeStep() *
-                               (CPad::GetPad(CtrlNum)->GetSteeringUpDown() / 128.0f - m_fPitchControl) * 0.2f;
+                               (CPad::GetPad(CtrlNum)->GetSteeringUpDown() / PAD_STICK_RANGE - m_fPitchControl) * 0.2f;
         }
     }
     else
     {
         CVehicle::m_nLastControlInput = 0;
-        m_fRollControl +=
-            CTimer::GetTimeStep() * (CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / 128.0f - m_fRollControl) * 0.2f;
-        m_fPitchControl +=
-            CTimer::GetTimeStep() * (CPad::GetPad(CtrlNum)->GetSteeringUpDown() / 128.0f - m_fPitchControl) * 0.2f;
+        m_fRollControl += CTimer::GetTimeStep() *
+                          (CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / PAD_STICK_RANGE - m_fRollControl) * 0.2f;
+        m_fPitchControl += CTimer::GetTimeStep() *
+                           (CPad::GetPad(CtrlNum)->GetSteeringUpDown() / PAD_STICK_RANGE - m_fPitchControl) * 0.2f;
     }
 
     m_fRollControl = MIN(MAX(m_fRollControl, -1.0f), 1.0f);
@@ -335,8 +335,8 @@ void CPlane::ProcessControlInputs(uint8 CtrlNum)
 
     if (GetModelIndex() == MODEL_VORTEX)
     {
-        m_fYawControl +=
-            CTimer::GetTimeStep() * (CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / 128.0f - m_fYawControl) * 0.2f;
+        m_fYawControl += CTimer::GetTimeStep() *
+                         (CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / PAD_STICK_RANGE - m_fYawControl) * 0.2f;
         m_fYawControl = MIN(MAX(m_fYawControl, -1.0f), 1.0f);
     }
     else
@@ -406,7 +406,7 @@ void CPlane::ProcessControlInputs(uint8 CtrlNum)
         m_nOldSuspensionHydraulics = m_nSuspensionHydraulics;
         m_nSuspensionHydraulics =
             MAX(0, m_nSuspensionHydraulics + (int16)(CTimer::GetTimeStep() * CPad::GetPad(CtrlNum)->GetCarGunUpDown() *
-                                                     HARRIER_NOZZLE_ROTATERATE / 128.0f));
+                                                     HARRIER_NOZZLE_ROTATERATE / PAD_STICK_RANGE));
 
         if (m_nSuspensionHydraulics > HARRIER_NOZZLE_ROTATE_LIMIT)
             m_nSuspensionHydraulics = HARRIER_NOZZLE_ROTATE_LIMIT;

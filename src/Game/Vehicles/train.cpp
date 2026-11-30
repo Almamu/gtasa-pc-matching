@@ -2107,7 +2107,8 @@ void CTrain::ProcessControl()
             if (mod_Buoyancy.ProcessBuoyancy(this, m_fBuoyancyConstant, &CentreOfBuoyancy, &BuoyancyForce))
             {
                 m_nPhysicalFlags.bForceFullWaterCheck = true;
-                float fBuoyancyFraction = BuoyancyForce.z / (MAX(0.01f, CTimer::GetTimeStep()) * m_fMass * 0.008f);
+                float fBuoyancyFraction =
+                    BuoyancyForce.z / (MAX(0.01f, CTimer::GetTimeStep()) * m_fMass * PHYSICAL_GRAVITY);
                 float fPow = CMaths::Pow(1.0f - fBuoyancyFraction * 0.05f, CTimer::GetTimeStep());
                 m_vecMoveSpeed *= fPow;
                 m_vecTurnSpeed *= fPow;

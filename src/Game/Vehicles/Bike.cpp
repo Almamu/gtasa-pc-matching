@@ -769,10 +769,10 @@ void CBike::ProcessBuoyancy()
 
         CVector vecOldMoveSpeed;
 
-        float fBuoyancyFraction = BuoyancyForce.z / (m_fMass * 0.008f * MAX(0.01f, CTimer::GetTimeStep()));
+        float fBuoyancyFraction = BuoyancyForce.z / (m_fMass * PHYSICAL_GRAVITY * MAX(0.01f, CTimer::GetTimeStep()));
 
-        if (m_fBuoyancyConstant < m_fMass * 0.008f)
-            fBuoyancyFraction *= m_fMass * 0.008f / m_fBuoyancyConstant * 1.05f;
+        if (m_fBuoyancyConstant < m_fMass * PHYSICAL_GRAVITY)
+            fBuoyancyFraction *= m_fMass * PHYSICAL_GRAVITY / m_fBuoyancyConstant * 1.05f;
 
         if (m_nPhysicalFlags.bExtraHeavy)
             fBuoyancyFraction *= 1.5f;
@@ -1056,12 +1056,12 @@ void CBike::ProcessControl()
             bForceStatic)
         {
             m_nNoOfStaticFrames++;
-            if (m_nNoOfStaticFrames > 10 || bForceStatic)
+            if (m_nNoOfStaticFrames > PHYSICAL_MAX_STATIC_FRAMES || bForceStatic)
             {
                 if (!CCarCtrl::MapCouldMoveInThisArea(GetPosition().x, GetPosition().y))
                 {
-                    if (!bForceStatic || m_nNoOfStaticFrames > 10)
-                        m_nNoOfStaticFrames = 10;
+                    if (!bForceStatic || m_nNoOfStaticFrames > PHYSICAL_MAX_STATIC_FRAMES)
+                        m_nNoOfStaticFrames = PHYSICAL_MAX_STATIC_FRAMES;
 
                     bSkipPhysics = true;
 
@@ -1160,7 +1160,8 @@ void CBike::ProcessControl()
 
                 if (GetGasPedal() > 0.5f && DotProduct(m_vecMoveSpeed, GetMatrix().GetForward()) > 0.25f)
                 {
-                    ApplyMoveForce(0.2f * m_fMass * 0.008f * CTimer::GetTimeStep() * GetMatrix().GetForward());
+                    ApplyMoveForce(0.2f * m_fMass * PHYSICAL_GRAVITY * CTimer::GetTimeStep() *
+                                   GetMatrix().GetForward());
                     m_nBikeFlags.bPlayerBoost = true;
                 }
             }
@@ -1724,7 +1725,7 @@ void CBike::ProcessControl()
             else
                 fSideForce = DotProduct(m_vecMoveSpeed - vecOrigMoveSpeed, m_vecGroundRight);
 
-            fSideForce /= MAX(0.01f, CTimer::GetTimeStep()) * 0.008f;
+            fSideForce /= MAX(0.01f, CTimer::GetTimeStep()) * PHYSICAL_GRAVITY;
 
             if (m_nWheelStatus[0] == DT_WHEEL_BURST)
             {
@@ -2337,7 +2338,7 @@ void CBike::PreRender()
             CCoronas::RegisterCorona((u_native)this + 21, this, CTimeCycle::GetSpriteBrightness() * 255.0f, 0, 0, 255,
                                      SirenCoorsR, 0.4f, 40.0f, CCoronas::CORONATYPE_SHINYSTAR, CCoronas::FLARETYPE_NONE,
                                      CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false,
-                                     1.5f, false, 30.0f, false, true);
+                                     CORONA_DEFAULT_PULL_TOWARDS_CAM, false, 30.0f, false, true);
         }
         else
         {
@@ -2346,7 +2347,7 @@ void CBike::PreRender()
             CCoronas::RegisterCorona((u_native)this + 22, this, 0, 0, CTimeCycle::GetSpriteBrightness() * 255.0f, 255,
                                      SirenCoorsL, 0.4f, 40.0f, CCoronas::CORONATYPE_SHINYSTAR, CCoronas::FLARETYPE_NONE,
                                      CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false,
-                                     1.5f, false, 30.0f, false, true);
+                                     CORONA_DEFAULT_PULL_TOWARDS_CAM, false, 30.0f, false, true);
         }
 
         // the forward vector first: the original adds it to the position's y and z, and the position to its x
@@ -2658,20 +2659,22 @@ void CBike::ProcessControlInputs(uint8 CtrlNum)
                  CPad::GetPad(CtrlNum)->GetSteeringUpDown() != 0 || CVehicle::m_nLastControlInput != 2)
         {
             CVehicle::m_nLastControlInput = 0;
-            fSteer += (CTimer::GetTimeStep() * (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / 128.0f - fSteer)) *
-                      BIKE_STEER_SMOOTH_RATE;
-            RideAnimData.m_fLeanFwd += CTimer::GetTimeStep() *
-                                       (-CPad::GetPad(CtrlNum)->GetSteeringUpDown() / 128.0f - RideAnimData.m_fLeanFwd) *
-                                       0.2f;
+            fSteer +=
+                (CTimer::GetTimeStep() * (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / PAD_STICK_RANGE - fSteer)) *
+                BIKE_STEER_SMOOTH_RATE;
+            RideAnimData.m_fLeanFwd +=
+                CTimer::GetTimeStep() *
+                (-CPad::GetPad(CtrlNum)->GetSteeringUpDown() / PAD_STICK_RANGE - RideAnimData.m_fLeanFwd) * 0.2f;
         }
     }
     else
     {
-        fSteer += (CTimer::GetTimeStep() * (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / 128.0f - fSteer)) *
-                  BIKE_STEER_SMOOTH_RATE;
-        RideAnimData.m_fLeanFwd += CTimer::GetTimeStep() *
-                                   (-CPad::GetPad(CtrlNum)->GetSteeringUpDown() / 128.0f - RideAnimData.m_fLeanFwd) *
-                                   0.2f;
+        fSteer +=
+            (CTimer::GetTimeStep() * (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / PAD_STICK_RANGE - fSteer)) *
+            BIKE_STEER_SMOOTH_RATE;
+        RideAnimData.m_fLeanFwd +=
+            CTimer::GetTimeStep() *
+            (-CPad::GetPad(CtrlNum)->GetSteeringUpDown() / PAD_STICK_RANGE - RideAnimData.m_fLeanFwd) * 0.2f;
     }
 
     fSteer = CMaths::Min(CMaths::Max(fSteer, -1.0f), 1.0f);

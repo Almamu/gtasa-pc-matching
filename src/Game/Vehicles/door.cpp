@@ -44,9 +44,9 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
 
     CVector vecAcceleration = vecVelocity - vecOldVelocity;
     if (m_nDirn & DOOR_FLAG_BONNET)
-        vecAcceleration.z += CTimer::GetTimeStep() * (0.008f * 0.2f);
+        vecAcceleration.z += CTimer::GetTimeStep() * (PHYSICAL_GRAVITY * 0.2f);
     else
-        vecAcceleration.z += CTimer::GetTimeStep() * 0.008f;
+        vecAcceleration.z += CTimer::GetTimeStep() * PHYSICAL_GRAVITY;
 
     CMatrix mat(pVehicle->GetMatrix());
     vecAcceleration = Multiply3x3(vecAcceleration, mat);

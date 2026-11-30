@@ -411,9 +411,9 @@ void CObject::ProcessControl()
             m_vecAverageTurnSpeed.MagnitudeSqr() < CMaths::Sqr(0.003f * CTimer::GetTimeStep()))
         {
             m_nNoOfStaticFrames++;
-            if (m_nNoOfStaticFrames > 10 && !GetNeverGoStatic())
+            if (m_nNoOfStaticFrames > PHYSICAL_MAX_STATIC_FRAMES && !GetNeverGoStatic())
             {
-                m_nNoOfStaticFrames = 10;
+                m_nNoOfStaticFrames = PHYSICAL_MAX_STATIC_FRAMES;
 
                 if (!bIsAnimated)
                     SetIsStatic(true);

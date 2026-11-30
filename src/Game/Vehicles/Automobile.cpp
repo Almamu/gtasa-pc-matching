@@ -818,7 +818,8 @@ void CAutomobile::HydraulicControl()
             float fGunLR = pPlayerPed->GetPadFromPlayer()->GetCarGunLeftRight();
             float fGunUD = pPlayerPed->GetPadFromPlayer()->GetCarGunUpDown();
 
-            float fStickMag = CMaths::Sqrt(fGunLR * fGunLR + fGunUD * fGunUD) * HYDRAULIC_STICK_CONTROL_MULT / 128.0f;
+            float fStickMag =
+                CMaths::Sqrt(fGunLR * fGunLR + fGunUD * fGunUD) * HYDRAULIC_STICK_CONTROL_MULT / PAD_STICK_RANGE;
             static float HYDRAULIC_STICK_ROTATE_ANGLE = -PI / 4.0f;
             float fStickAngle = CMaths::ATan2(fGunLR, fGunUD) + HYDRAULIC_STICK_ROTATE_ANGLE;
 
@@ -1006,13 +1007,13 @@ bool CAutomobile::UpdateMovingCollision(float fScriptControl)
                 m_nSuspensionHydraulics = CMaths::Min(
                     (float)DEFAULT_COLLISION_EXTENDLIMIT,
                     (float)(m_nSuspensionHydraulics - (int16)(CTimer::GetTimeStep() * (2 * pPad->GetCarGunUpDown()) *
-                                                              DEFAULT_COLLISION_MOVERATE / 128.0f)));
+                                                              DEFAULT_COLLISION_MOVERATE / PAD_STICK_RANGE)));
             }
             else if (m_nSuspensionHydraulics > 0)
             {
                 m_nSuspensionHydraulics = CMaths::Max(
                     0.0f, (float)(m_nSuspensionHydraulics - (int16)(CTimer::GetTimeStep() * (pPad->GetCarGunUpDown() + 100) *
-                                                                     DEFAULT_COLLISION_MOVERATE / 128.0f)));
+                                                                     DEFAULT_COLLISION_MOVERATE / PAD_STICK_RANGE)));
             }
         }
         return false;
@@ -1049,7 +1050,8 @@ bool CAutomobile::UpdateMovingCollision(float fScriptControl)
                 fMoveRate = pPad->GetCarGunUpDown() < 0.0f ? FORKLIFT_COLLISION_MOVERATE : FORKLIFT_COLLISION_RETURNRATE;
 
             m_nSuspensionHydraulics =
-                MAX(0, m_nSuspensionHydraulics + (int16)(CTimer::GetTimeStep() * pPad->GetCarGunUpDown() * fMoveRate / 128.0f));
+                MAX(0, m_nSuspensionHydraulics +
+                           (int16)(CTimer::GetTimeStep() * pPad->GetCarGunUpDown() * fMoveRate / PAD_STICK_RANGE));
             if (m_nSuspensionHydraulics > DEFAULT_COLLISION_EXTENDLIMIT)
                 m_nSuspensionHydraulics = DEFAULT_COLLISION_EXTENDLIMIT;
         }
@@ -2679,11 +2681,11 @@ void CAutomobile::ProcessBuoyancy()
         m_nPhysicalFlags.bForceFullWaterCheck = true;
 
         float fBuoyancyFraction =
-            BuoyancyForce.z / (m_fMass * 0.008f * MAX(0.01f, CTimer::GetTimeStep()));
+            BuoyancyForce.z / (m_fMass * PHYSICAL_GRAVITY * MAX(0.01f, CTimer::GetTimeStep()));
 
-        if (m_fBuoyancyConstant < m_fMass * 0.008f)
+        if (m_fBuoyancyConstant < m_fMass * PHYSICAL_GRAVITY)
         {
-            fBuoyancyFraction *= m_fMass * 0.008f / m_fBuoyancyConstant * 1.05f;
+            fBuoyancyFraction *= m_fMass * PHYSICAL_GRAVITY / m_fBuoyancyConstant * 1.05f;
         }
 
         if (m_nPhysicalFlags.bExtraHeavy)
@@ -2758,10 +2760,10 @@ void CAutomobile::ProcessBuoyancy()
             if (m_vecMoveSpeed.z < -0.1f)
                 m_vecMoveSpeed.z = -0.1f;
 
-            if (m_fBuoyancyConstant > m_fMass * 0.008f * 100.0f / 125.0f)
-                m_fBuoyancyConstant -= m_fMass * 0.001f * 0.008f;
+            if (m_fBuoyancyConstant > m_fMass * PHYSICAL_GRAVITY * 100.0f / 125.0f)
+                m_fBuoyancyConstant -= m_fMass * 0.001f * PHYSICAL_GRAVITY;
 
-            if (m_fBuoyancyConstant < m_fMass * 0.008f)
+            if (m_fBuoyancyConstant < m_fMass * PHYSICAL_GRAVITY)
                 m_nVehicleFlags.bEngineOn = false;
 
             if (pDriver)
@@ -3873,7 +3875,7 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
                     fCountScale *= -1.0f;
 
                 m_vecCOM.z = pHandling->CentreOfMass.z + fCountScale * CAR_BALANCE_MULT *
-                                                             (pPad->GetSteeringLeftRight() / 128.0f) *
+                                                             (pPad->GetSteeringLeftRight() / PAD_STICK_RANGE) *
                                                              pColModel->GetBoundBoxMax().z;
             }
             else
@@ -3902,8 +3904,8 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
             fRotForce *= CMaths::Min(1.0f, 3000.0f / m_fTurnMass);
             fRotForce *= m_fTurnMass;
 
-            float fStickX = pPad->GetSteeringLeftRight() / 128.0f;
-            float fStickY = pPad->GetSteeringUpDown() / 128.0f;
+            float fStickX = pPad->GetSteeringLeftRight() / PAD_STICK_RANGE;
+            float fStickY = pPad->GetSteeringUpDown() / PAD_STICK_RANGE;
 
             // PC's: the mouse when it's on for the camera, where Android asks CHID for a keyboard
             if (CCamera::m_bUseMouse3rdPerson && CMaths::Abs(fStickX) < 0.05f &&
@@ -4973,14 +4975,16 @@ void CAutomobile::PreRender()
                                                  SirenCoors, 0.4f, TheCamera.LODDistMultiplier * 150.0f,
                                                  CCoronas::CORONATYPE_SHINYSTAR, CCoronas::FLARETYPE_NONE,
                                                  CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF,
-                                                 0.0f, false, 1.5f, false, 15.0f, false, true);
+                                                 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false,
+                                                 CORONA_DEFAULT_FADE_SPEED, false, true);
                         break;
                     case 2:
                         CCoronas::RegisterCorona((u_native)this + 21 + SirenNum, this, Red2, Green2, Blue2, 255,
                                                  SirenCoors, 0.4f, TheCamera.LODDistMultiplier * 150.0f,
                                                  CCoronas::CORONATYPE_SHINYSTAR, CCoronas::FLARETYPE_NONE,
                                                  CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF,
-                                                 0.0f, false, 1.5f, false, 15.0f, false, true);
+                                                 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false,
+                                                 CORONA_DEFAULT_FADE_SPEED, false, true);
                         break;
                     }
                 }
@@ -4996,7 +5000,8 @@ void CAutomobile::PreRender()
                                      CTimeCycle::GetSpriteBrightness() * 100.0f, 0, 255, offset, 0.8f,
                                      TheCamera.LODDistMultiplier * 150.0f, CCoronas::CORONATYPE_HEADLIGHT,
                                      CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF,
-                                     CCoronas::TRAIL_OFF, 0.0f, false, 1.5f, false, 15.0f, false, true);
+                                     CCoronas::TRAIL_OFF, 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false,
+                                     CORONA_DEFAULT_FADE_SPEED, false, true);
             CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, posWld, CVector(0.0f, 0.0f, 0.0f), 10.0f, 0.1f,
                                    0.1f, 0.05f, CPointLights::FOGEFF_OFF, true, NULL);
         }
@@ -5010,7 +5015,8 @@ void CAutomobile::PreRender()
                                      CTimeCycle::GetSpriteBrightness() * 100.0f, 0, 255, offset, 0.8f,
                                      TheCamera.LODDistMultiplier * 150.0f, CCoronas::CORONATYPE_HEADLIGHT,
                                      CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF,
-                                     CCoronas::TRAIL_OFF, 0.0f, false, 1.5f, false, 15.0f, false, true);
+                                     CCoronas::TRAIL_OFF, 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false,
+                                     CORONA_DEFAULT_FADE_SPEED, false, true);
             CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, posWld, CVector(0.0f, 0.0f, 0.0f), 10.0f, 0.1f,
                                    0.1f, 0.05f, CPointLights::FOGEFF_OFF, true, NULL);
         }
@@ -5025,7 +5031,8 @@ void CAutomobile::PreRender()
                 CCoronas::RegisterCorona((u_native)this + 21, this, 0, 0, 255, 255, offset, 0.4f,
                                          TheCamera.LODDistMultiplier * 150.0f, CCoronas::CORONATYPE_SHINYSTAR,
                                          CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF,
-                                         CCoronas::TRAIL_OFF, 0.0f, false, 1.5f, false, 15.0f, false, true);
+                                         CCoronas::TRAIL_OFF, 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false,
+                                         CORONA_DEFAULT_FADE_SPEED, false, true);
             }
         }
         break;
@@ -5758,14 +5765,15 @@ void CAutomobile::ProcessControlInputs(uint8 CtrlNum)
         }
         else if (CPad::GetPad(CtrlNum)->GetSteeringLeftRight() != 0 || CVehicle::m_nLastControlInput != 2)
         {
-            fSteer += (CTimer::GetTimeStep() * (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / 128.0f - fSteer)) *
-                      CAR_STEER_SMOOTH_RATE;
+            fSteer +=
+                (CTimer::GetTimeStep() * (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / PAD_STICK_RANGE - fSteer)) *
+                CAR_STEER_SMOOTH_RATE;
             CVehicle::m_nLastControlInput = 0;
         }
     }
     else
     {
-        fSteer += (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / 128.0f - fSteer) * CAR_STEER_SMOOTH_RATE *
+        fSteer += (-CPad::GetPad(CtrlNum)->GetSteeringLeftRight() / PAD_STICK_RANGE - fSteer) * CAR_STEER_SMOOTH_RATE *
                   CTimer::GetTimeStep();
         CVehicle::m_nLastControlInput = 0;
     }
@@ -7017,9 +7025,9 @@ void CAutomobile::TankControl()
             else
             {
                 GunOrientation +=
-                    -TANK_ROTATE_RATE * CTimer::GetTimeStep() * pPad->GetCarGunLeftRight() / 128.0f;
+                    -TANK_ROTATE_RATE * CTimer::GetTimeStep() * pPad->GetCarGunLeftRight() / PAD_STICK_RANGE;
                 GunElevation += TANK_ELEVATE_RATE * CTimer::GetTimeStep() *
-                                pPad->GetCarGunUpDown() / 128.0f;
+                                pPad->GetCarGunUpDown() / PAD_STICK_RANGE;
             }
 
             if (GunOrientation < -PI)
