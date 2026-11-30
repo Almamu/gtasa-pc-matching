@@ -1,6 +1,11 @@
-// The renderer until phase 2: a RenderWare device that draws nothing, and the D3D9 pieces the generic code calls.
+// The renderer's device code: a RenderWare device that draws nothing (the headless build's, and any build without
+// GL ES 2), and the D3D9 pieces the generic code calls, for both renderers.
 //
-// This stands where Android's RWMBR GL driver (driver/mbr, rq, rq/es2, gl2toes2) will (docs/linux-port.md#renderer):
+// With GTASA_PORT_GLES2 (CMakeLists.txt, when SDL2 and GLES 2 are found) the device is RWMBR's GL ES 2 driver
+// (renderer/), and this keeps only what PC's device has that RWMBR's doesn't: the window layer's video modes and the
+// subsystem (PortDeviceSystem, which RWMBR's _rwOpenGLSystem asks first), and the D3D9 entry points below.
+//
+// Without it, this stands where Android's RWMBR GL driver (driver/mbr, rq, rq/es2, gl2toes2) is (docs/linux-port.md):
 // _rwDeviceGetHandle's device, the D3D9 driver's entry points other units of RenderWare and the game call, and the
 // game's own D3D9 units (Pipes/MBR, TexturePool, StencilShadows). Everything here answers as a device would that
 // accepts every request and shows nothing:
@@ -23,6 +28,9 @@
 #include <map>
 
 #include "../platform/platform.h"
+#ifdef GTASA_PORT_GLES2
+#include "../renderer/glue/renderer_glue.h"
+#endif
 
 extern "C" {
 #include "plugin/skin2/skin.h"
@@ -53,6 +61,21 @@ void ListModes()
         numModes = PortWindowGetVideoModes(modes, MAX_MODES);
 }
 
+// the device's mode change (rwDEVICESYSTEMUSEMODE, RwD3D9ChangeVideoMode): the window, and the back buffer's size
+RwBool UseMode(RwInt32 index)
+{
+    ListModes();
+    if (index < 0 || index >= numModes)
+        return FALSE;
+    currentMode = index;
+    PortWindowSetVideoMode(modes[currentMode]);
+#ifdef GTASA_PORT_GLES2
+    PortRendererSetBackBufferSize(modes[currentMode].width, modes[currentMode].height);
+#endif
+    return TRUE;
+}
+
+#ifndef GTASA_PORT_GLES2
 RwBool NullTrue(void *, void *, RwInt32) { return TRUE; }
 
 RwBool RasterCreate(void *, void *rasterIn, RwInt32 flags)
@@ -234,12 +257,16 @@ RwBool Standards(void *out, RwInt32 count)
     return TRUE;
 }
 
+#endif  // !GTASA_PORT_GLES2
+
 RwBool System(RwInt32 request, void *out, void *inOut, RwInt32 in)
 {
     switch (request) {
+#ifndef GTASA_PORT_GLES2
     case rwDEVICESYSTEMREGISTER:
         *(RwDevice *)out = *_rwDeviceGetHandle();
         return TRUE;
+#endif
     case rwDEVICESYSTEMGETNUMMODES:
         ListModes();
         *(RwInt32 *)out = numModes;
@@ -258,22 +285,23 @@ RwBool System(RwInt32 request, void *out, void *inOut, RwInt32 in)
         return TRUE;
     }
     case rwDEVICESYSTEMUSEMODE:
-        ListModes();
-        if (in < 0 || in >= numModes)
-            return FALSE;
-        currentMode = in;
-        PortWindowSetVideoMode(modes[currentMode]);
-        return TRUE;
+        return UseMode(in);
     case rwDEVICESYSTEMGETMODE:
         *(RwInt32 *)out = currentMode;
         return TRUE;
+#ifndef GTASA_PORT_GLES2
     case rwDEVICESYSTEMSTANDARDS:
         return Standards(out, in);
+#endif
     case rwDEVICESYSTEMGETNUMSUBSYSTEMS:
         *(RwInt32 *)out = 1;
         return TRUE;
     case rwDEVICESYSTEMGETSUBSYSTEMINFO:
+#ifdef GTASA_PORT_GLES2
+        strcpy(((RwSubSystemInfo *)out)->name, "SDL2 GL ES 2");
+#else
         strcpy(((RwSubSystemInfo *)out)->name, PortWindowIsHeadless() ? "Headless" : "SDL2");
+#endif
         return TRUE;
     case rwDEVICESYSTEMGETCURRENTSUBSYSTEM:
         *(RwInt32 *)out = 0;
@@ -301,6 +329,7 @@ RwBool System(RwInt32 request, void *out, void *inOut, RwInt32 in)
     }
 }
 
+#ifndef GTASA_PORT_GLES2
 RwBool SetRenderState(RwRenderState, void *) { return TRUE; }
 RwBool GetRenderState(RwRenderState, void *value)
 {
@@ -311,6 +340,7 @@ RwBool Im2DLine(RwIm2DVertex *, RwInt32, RwInt32, RwInt32) { return TRUE; }
 RwBool Im2DTriangle(RwIm2DVertex *, RwInt32, RwInt32, RwInt32, RwInt32) { return TRUE; }
 RwBool Im2DPrimitive(RwPrimitiveType, RwIm2DVertex *, RwInt32) { return TRUE; }
 RwBool Im2DIndexedPrimitive(RwPrimitiveType, RwIm2DVertex *, RwInt32, RwImVertexIndex *, RwInt32) { return TRUE; }
+#endif  // !GTASA_PORT_GLES2
 
 // a pipeline node that passes nothing on (what the D3D9 nodes would instance and submit)
 RwBool NodeBody(RxPipelineNodeInstance *, const RxPipelineNodeParam *) { return TRUE; }
@@ -326,10 +356,32 @@ RxNodeDefinition MakeNode(const char *name)
 
 }  // namespace
 
+#ifdef GTASA_PORT_GLES2
+bool PortDeviceSystem(RwInt32 request, void *out, void *inOut, RwInt32 in, RwBool *result)
+{
+    switch (request) {
+    case rwDEVICESYSTEMGETNUMMODES:
+    case rwDEVICESYSTEMGETMODEINFO:
+    case rwDEVICESYSTEMUSEMODE:
+    case rwDEVICESYSTEMGETMODE:
+    case rwDEVICESYSTEMGETNUMSUBSYSTEMS:
+    case rwDEVICESYSTEMGETSUBSYSTEMINFO:
+    case rwDEVICESYSTEMGETCURRENTSUBSYSTEM:
+    case rwDEVICESYSTEMSETSUBSYSTEM:
+    case rwDEVICESYSTEMGETTEXMEMSIZE:
+        *result = System(request, out, inOut, in);
+        return true;
+    default:
+        return false;
+    }
+}
+#endif
+
 // ---- RenderWare's device and its D3D9 driver's entry points ----
 
 extern "C" {
 
+#ifndef GTASA_PORT_GLES2
 RwDevice *_rwDeviceGetHandle(void)
 {
     static RwDevice device = {
@@ -338,18 +390,11 @@ RwDevice *_rwDeviceGetHandle(void)
     };
     return &device;
 }
+#endif
 
 RwBool RwD3D9DeviceSupportsDXTTexture(void) { return TRUE; }
 void *RwD3D9GetCurrentD3DDevice(void) { return NULL; }
-RwBool RwD3D9ChangeVideoMode(RwInt32 modeIndex)
-{
-    ListModes();
-    if (modeIndex < 0 || modeIndex >= numModes)
-        return FALSE;
-    currentMode = modeIndex;
-    PortWindowSetVideoMode(modes[currentMode]);
-    return TRUE;
-}
+RwBool RwD3D9ChangeVideoMode(RwInt32 modeIndex) { return UseMode(modeIndex); }
 RwBool RwD3D9ChangeMultiSamplingLevels(RwUInt32) { return TRUE; }
 void RwD3D9EngineSetMultiSamplingLevels(RwUInt32) {}
 void RwD3D9EngineSetRefreshRate(RwUInt32) {}
@@ -416,8 +461,10 @@ RwStream *_rpSkinGeometryNativeWrite(RwStream *stream, const RpGeometry *) { ret
 RwBool _rpSkinPipelinesDestroy(void) { return TRUE; }
 RxPipeline *_rpSkinD3D9CreatePlainPipe(void) { return NULL; }
 
+#ifndef GTASA_PORT_GLES2
 // the device's raster plugin (d3d9device.c attaches the D3D9 raster extension here): the null device has none
 RwBool _rwDeviceRegisterPlugin(void) { return TRUE; }
+#endif
 
 // the anisotropy plugin reads D3D9's caps
 RwBool RpAnisotPluginAttach(void) { return TRUE; }
