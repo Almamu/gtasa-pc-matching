@@ -1482,7 +1482,7 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
                 FindPlayerVehicle()->m_nHealth = MIN(249.0f, FindPlayerVehicle()->m_nHealth);
                 if (FindPlayerVehicle()->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
                 {
-                    ((CAutomobile *)FindPlayerVehicle())->Damage.SetEngineStatus(225);
+                    ((CAutomobile *)FindPlayerVehicle())->Damage.SetEngineStatus(DT_ENGINE_ON_FIRE);
                     ((CAutomobile *)FindPlayerVehicle())->pEntityThatSetUsOnFire = NULL;
                 }
             }

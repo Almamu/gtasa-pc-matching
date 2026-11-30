@@ -948,6 +948,7 @@
     <ClInclude Include="..\..\src\RenderWare\driver\common\baprocfp.h" />
     <ClInclude Include="..\..\src\RenderWare\driver\common\barwtyp.h" />
     <ClInclude Include="..\..\src\RenderWare\driver\common\cpuext.h" />
+    <ClInclude Include="..\..\src\RenderWare\driver\common\portcpu.h" />
     <ClInclude Include="..\..\src\RenderWare\driver\common\ssematml.h" />
     <ClInclude Include="..\..\src\RenderWare\driver\common\x86matml.h" />
     <ClInclude Include="..\..\src\RenderWare\driver\common\x86matvc.h" />

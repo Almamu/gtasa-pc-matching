@@ -206,7 +206,7 @@ void CControllerConfigManager::ReinitControls()
     ControlsManager.MakeControllerActionsBlank();
     ControlsManager.InitDefaultControlConfiguration();
     ControlsManager.InitDefaultControlConfigMouse(MousePointerStateHelper.GetMouseSetUp(),
-                                                  FrontEndMenuManager.m_ControlMethod == 0);
+                                                  FrontEndMenuManager.m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD);
 
     if (AllValidWinJoys.JoyStickNum[0].bJoyAttachedToPort)
     {
@@ -1027,7 +1027,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_ThirdPersonOnl
         ControllerToUpdate.ButtonCross = 255;
     if (GetControllerKeyAssociatedWithAction(PED_DUCK, ControllerType) == ButtonPress)
         ControllerToUpdate.ShockButtonL = 255;
-    if (FrontEndMenuManager.m_ControlMethod == 1)
+    if (FrontEndMenuManager.m_ControlMethod == CONTROL_METHOD_JOYPAD)
     {
         if (GetControllerKeyAssociatedWithAction(PED_CENTER_CAMERA_BEHIND_PLAYER, ControllerType) == ButtonPress)
             ControllerToUpdate.LeftShoulder1 = 255;
@@ -1143,7 +1143,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstAndThirdP
             ControllerToUpdate.RightStickX = 128;
         }
     }
-    if (FrontEndMenuManager.m_ControlMethod == 1)
+    if (FrontEndMenuManager.m_ControlMethod == CONTROL_METHOD_JOYPAD)
     {
         if (GetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_UP, ControllerType) == ButtonPress)
         {
@@ -2005,13 +2005,13 @@ void CControllerConfigManager::DeleteMatching3rdPersonControls(e_ControllerActio
             ClearSettingsAssociatedWithAction(PED_DUCK, ControllerTypeToBeChecked);
         if (KeyToBeChecked == GetControllerKeyAssociatedWithAction(PED_ANSWER_PHONE, ControllerTypeToBeChecked))
         {
-            if ((Action != PED_FIREWEAPON_ALT && FrontEndMenuManager.m_ControlMethod == 1) ||
-                FrontEndMenuManager.m_ControlMethod == 0)
+            if ((Action != PED_FIREWEAPON_ALT && FrontEndMenuManager.m_ControlMethod == CONTROL_METHOD_JOYPAD) ||
+                FrontEndMenuManager.m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD)
                 ClearSettingsAssociatedWithAction(PED_ANSWER_PHONE, ControllerTypeToBeChecked);
         }
         if (KeyToBeChecked == GetControllerKeyAssociatedWithAction(PED_WALK, ControllerTypeToBeChecked))
             ClearSettingsAssociatedWithAction(PED_WALK, ControllerTypeToBeChecked);
-        if (FrontEndMenuManager.m_ControlMethod == 1)
+        if (FrontEndMenuManager.m_ControlMethod == CONTROL_METHOD_JOYPAD)
         {
             if (KeyToBeChecked == GetControllerKeyAssociatedWithAction(PED_CENTER_CAMERA_BEHIND_PLAYER, ControllerTypeToBeChecked))
                 ClearSettingsAssociatedWithAction(PED_CENTER_CAMERA_BEHIND_PLAYER, ControllerTypeToBeChecked);
@@ -2026,8 +2026,8 @@ void CControllerConfigManager::DeleteMatching1rst3rdPersonControls(e_ControllerA
     {
         if (KeyToBeChecked == GetControllerKeyAssociatedWithAction(PED_FIREWEAPON_ALT, ControllerTypeToBeChecked))
         {
-            if ((Action != PED_ANSWER_PHONE && FrontEndMenuManager.m_ControlMethod == 1) ||
-                FrontEndMenuManager.m_ControlMethod == 0)
+            if ((Action != PED_ANSWER_PHONE && FrontEndMenuManager.m_ControlMethod == CONTROL_METHOD_JOYPAD) ||
+                FrontEndMenuManager.m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD)
                 ClearSettingsAssociatedWithAction(PED_FIREWEAPON_ALT, ControllerTypeToBeChecked);
         }
         if (KeyToBeChecked == GetControllerKeyAssociatedWithAction(PED_FIREWEAPON, ControllerTypeToBeChecked))
@@ -2038,7 +2038,7 @@ void CControllerConfigManager::DeleteMatching1rst3rdPersonControls(e_ControllerA
             ClearSettingsAssociatedWithAction(GO_FORWARD, ControllerTypeToBeChecked);
         if (KeyToBeChecked == GetControllerKeyAssociatedWithAction(GO_BACK, ControllerTypeToBeChecked))
             ClearSettingsAssociatedWithAction(GO_BACK, ControllerTypeToBeChecked);
-        if (FrontEndMenuManager.m_ControlMethod == 1)
+        if (FrontEndMenuManager.m_ControlMethod == CONTROL_METHOD_JOYPAD)
         {
             if (KeyToBeChecked == GetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_LEFT, ControllerTypeToBeChecked))
                 ClearSettingsAssociatedWithAction(PED_1RST_PERSON_LOOK_LEFT, ControllerTypeToBeChecked);

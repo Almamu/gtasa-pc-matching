@@ -463,7 +463,7 @@ CVehicle::CVehicle(UInt8 CreatedBy)
     SetBodyDirtLevel((float)(CGeneral::GetRandomNumber() % 15));
     m_TimeOfCreation = CTimer::GetTimeInMilliseconds();
 
-    SetCollisionLighting(0x48);
+    SetCollisionLighting(COL_LIGHTING_DEFAULT);
 }
 
 // libGTASA's order (its Vehicle.cpp:185, 414, 516, 529): the constructor, the destructor, Shutdown, then operator new.
@@ -3831,7 +3831,8 @@ void CVehicle::DoBoatSplashes(float fForceMag)
                 velL += GetMatrix().GetUp() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
                 velL *= mult * 10.0f;
 
-                g_fx.m_fxSysBoatSplash->AddParticle(&splashPosL, &velL, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+                g_fx.m_fxSysBoatSplash->AddParticle(&splashPosL, &velL, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL,
+                                                    FX_LIGHT_MULT_LIMIT, false);
 
                 CVector splashPosR(bbMax.x * fSidePosMultX, bbMax.y * 0.5f, bbMin.z * fSidePosMultZ);
                 splashPosR = GetMatrix() * splashPosR;
@@ -3842,7 +3843,8 @@ void CVehicle::DoBoatSplashes(float fForceMag)
                 velR += GetMatrix().GetUp() * CGeneral::GetRandomNumberInRange(0.8f, 1.2f);
                 velR *= mult * 10.0f;
 
-                g_fx.m_fxSysBoatSplash->AddParticle(&splashPosR, &velR, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+                g_fx.m_fxSysBoatSplash->AddParticle(&splashPosR, &velR, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL,
+                                                    FX_LIGHT_MULT_LIMIT, false);
             }
         }
     }
@@ -4202,7 +4204,8 @@ void CVehicle::AddWaterSplashParticles()
             float beta = CGeneral::GetRandomNumberInRange(0.0f, alpha);
             CVector pos = p1 + alpha * p12 + beta * p23;
             RwV3d zeroVec = {0.0f, 0.0f, 0.0f};
-            g_fx.m_fxSysSplash->AddParticle(&pos, &zeroVec, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+            g_fx.m_fxSysSplash->AddParticle(&pos, &zeroVec, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL,
+                                            FX_LIGHT_MULT_LIMIT, false);
         }
     }
 }
@@ -4314,12 +4317,12 @@ void CVehicle::AddExhaustParticles()
                 {
                     fxMults.m_alpha = alpha * 0.5f;
                     fxMults.m_size = 0.6f;
-                    g_fx.m_fxSysBubble->AddParticle(&pos1, &prtVel, 0.0f, &fxMults, -1.0f, m_lightingFromCollision,
-                                                    0.6f, false);
+                    g_fx.m_fxSysBubble->AddParticle(&pos1, &prtVel, 0.0f, &fxMults, FX_NO_ZROT, m_lightingFromCollision,
+                                                    FX_LIGHT_MULT_LIMIT, false);
                 }
                 else
-                    g_fx.m_fxSysSmoke2->AddParticle(&pos1, &prtVel, 0.0f, &fxMults, -1.0f, m_lightingFromCollision,
-                                                    0.6f, false);
+                    g_fx.m_fxSysSmoke2->AddParticle(&pos1, &prtVel, 0.0f, &fxMults, FX_NO_ZROT, m_lightingFromCollision,
+                                                    FX_LIGHT_MULT_LIMIT, false);
 
                 if (bDoubleExhausts)
                 {
@@ -4327,12 +4330,12 @@ void CVehicle::AddExhaustParticles()
                     {
                         fxMults.m_alpha = alpha * 0.5f;
                         fxMults.m_size = 0.6f;
-                        g_fx.m_fxSysBubble->AddParticle(&pos2, &prtVel, 0.0f, &fxMults, -1.0f, m_lightingFromCollision,
-                                                        0.6f, false);
+                        g_fx.m_fxSysBubble->AddParticle(&pos2, &prtVel, 0.0f, &fxMults, FX_NO_ZROT,
+                                                        m_lightingFromCollision, FX_LIGHT_MULT_LIMIT, false);
                     }
                     else
-                        g_fx.m_fxSysSmoke2->AddParticle(&pos2, &prtVel, 0.0f, &fxMults, -1.0f, m_lightingFromCollision,
-                                                        0.6f, false);
+                        g_fx.m_fxSysSmoke2->AddParticle(&pos2, &prtVel, 0.0f, &fxMults, FX_NO_ZROT,
+                                                        m_lightingFromCollision, FX_LIGHT_MULT_LIMIT, false);
                 }
 
                 if (GetGasPedal() > fDoExtraGasCar && m_nCurrentGear < 3)
@@ -4343,12 +4346,12 @@ void CVehicle::AddExhaustParticles()
                         {
                             fxMults.m_alpha = alpha * 0.5f;
                             fxMults.m_size = 0.6f;
-                            g_fx.m_fxSysBubble->AddParticle(&pos1, &prtVel, 0.0f, &fxMults, -1.0f,
-                                                            m_lightingFromCollision, 0.6f, false);
+                            g_fx.m_fxSysBubble->AddParticle(&pos1, &prtVel, 0.0f, &fxMults, FX_NO_ZROT,
+                                                            m_lightingFromCollision, FX_LIGHT_MULT_LIMIT, false);
                         }
                         else
-                            g_fx.m_fxSysSmoke2->AddParticle(&pos1, &prtVel, 0.0f, &fxMults, -1.0f,
-                                                            m_lightingFromCollision, 0.6f, false);
+                            g_fx.m_fxSysSmoke2->AddParticle(&pos1, &prtVel, 0.0f, &fxMults, FX_NO_ZROT,
+                                                            m_lightingFromCollision, FX_LIGHT_MULT_LIMIT, false);
                     }
                     else if (bDoubleExhausts)
                     {
@@ -4356,12 +4359,12 @@ void CVehicle::AddExhaustParticles()
                         {
                             fxMults.m_alpha = alpha * 0.5f;
                             fxMults.m_size = 0.6f;
-                            g_fx.m_fxSysBubble->AddParticle(&pos2, &prtVel, 0.0f, &fxMults, -1.0f,
-                                                            m_lightingFromCollision, 0.6f, false);
+                            g_fx.m_fxSysBubble->AddParticle(&pos2, &prtVel, 0.0f, &fxMults, FX_NO_ZROT,
+                                                            m_lightingFromCollision, FX_LIGHT_MULT_LIMIT, false);
                         }
                         else
-                            g_fx.m_fxSysSmoke2->AddParticle(&pos2, &prtVel, 0.0f, &fxMults, -1.0f,
-                                                            m_lightingFromCollision, 0.6f, false);
+                            g_fx.m_fxSysSmoke2->AddParticle(&pos2, &prtVel, 0.0f, &fxMults, FX_NO_ZROT,
+                                                            m_lightingFromCollision, FX_LIGHT_MULT_LIMIT, false);
                     }
                 }
             }
@@ -4480,7 +4483,8 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
             vel.z = UNK_MACRO_6DE880(0.0f, 0.8f);
             fxMults.m_blue = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);
             fxMults.m_red = fxMults.m_green = fxMults.m_blue * 0.9f;
-            g_fx.m_fxSysSmoke2->AddParticle(pVecPos, &vel, 0.0f, &fxMults, -1.0f, m_lightingFromCollision, 0.6f, false);
+            g_fx.m_fxSysSmoke2->AddParticle(pVecPos, &vel, 0.0f, &fxMults, FX_NO_ZROT, m_lightingFromCollision,
+                                            FX_LIGHT_MULT_LIMIT, false);
         }
         if (nWheelStatus != DT_WHEEL_BURST)
         {
@@ -4527,8 +4531,8 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
                 fxMults.m_blue = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);
                 fxMults.m_red = fxMults.m_green = fxMults.m_blue * 0.9f;
                 CVector pos = *pVecPos - moveVec * (1.0f - (float)i / (float)numParticles);
-                g_fx.m_fxSysSmoke2->AddParticle(&pos, &vel, 0.3f, &fxMults, -1.0f, m_lightingFromCollision, 0.6f,
-                                                false);
+                g_fx.m_fxSysSmoke2->AddParticle(&pos, &vel, 0.3f, &fxMults, FX_NO_ZROT, m_lightingFromCollision,
+                                                FX_LIGHT_MULT_LIMIT, false);
             }
         }
         if (nWheelStatus != DT_WHEEL_BURST)
@@ -4574,8 +4578,8 @@ uint32 CVehicle::AddSingleWheelParticles(tWheelState nWheelState, uint32 nWheelS
                 fxMults.m_blue = CGeneral::GetRandomNumberInRange(0.5f, 1.0f);
                 fxMults.m_red = fxMults.m_green = fxMults.m_blue * 0.9f;
                 CVector pos = *pVecPos - moveVec * (1.0f - (float)i / (float)numParticles);
-                g_fx.m_fxSysSmoke2->AddParticle(&pos, &vel, 0.3f, &fxMults, -1.0f, m_lightingFromCollision, 0.6f,
-                                                false);
+                g_fx.m_fxSysSmoke2->AddParticle(&pos, &vel, 0.3f, &fxMults, FX_NO_ZROT, m_lightingFromCollision,
+                                                FX_LIGHT_MULT_LIMIT, false);
             }
         }
         if (nWheelStatus != DT_WHEEL_BURST)

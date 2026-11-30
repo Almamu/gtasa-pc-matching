@@ -3106,7 +3106,7 @@ Int8 CRunningScript::ProcessCommands1700To1799(Int32 CurrCommand)
 
         ActualIndex = CTheScripts::GetActualScriptThingIndex(ScriptParams[0], SCRIPT_THING_FIRE);
 
-        if (ActualIndex >= 0 && ActualIndex < 60)
+        if (ActualIndex >= 0 && ActualIndex < MAX_NUM_FIRES)
         {
             TempCoors = gFireManager.GetScriptFireCoords(ActualIndex);
 

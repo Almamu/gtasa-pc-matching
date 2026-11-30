@@ -137,16 +137,15 @@ enum eSwimStates
 #define SWIM_MAX_DEPTH 69.0f  // real name unknown
 
 // ProcessEffects: the ripples' place ahead of the ped (and above an AI ped), the wake's alpha, size and life, the
-// particles' light multiplier and its limit, the hand's or foot's height from the ped's that splashes, an AI ped's
-// bubble chance (%) and the divisor of the player's (the breath used, in %), the skin hierarchy node the bubbles start
-// at, and the bubbles' alpha, size, life and rise speed
+// hand's or foot's height from the ped's that splashes, an AI ped's bubble chance (%) and the divisor of the player's
+// (the breath used, in %), the skin hierarchy node the bubbles start at, and the bubbles' alpha, size, life and rise
+// speed.
+// The particles' light multiplier and its limit are fxSystem.h's FX_LIGHT_MULT_FULL and FX_LIGHT_MULT_LIMIT
 #define SWIM_RIPPLE_FWD_OFFSET 0.4f  // real name unknown
 #define SWIM_AI_RIPPLE_HEIGHT 0.5f  // real name unknown
 #define SWIM_WAKE_ALPHA 0.2f  // real name unknown
 #define SWIM_WAKE_SIZE 0.4f  // real name unknown
 #define SWIM_WAKE_LIFE 0.5f  // real name unknown
-#define SWIM_FX_LIGHT_MULT 1.2f  // real name unknown
-#define SWIM_FX_LIGHT_MULT_LIMIT 0.6f  // real name unknown
 #define SWIM_STROKE_SPLASH_HEIGHT 0.05f  // real name unknown
 #define SWIM_AI_BUBBLE_CHANCE 5  // real name unknown
 #define SWIM_PLAYER_BUBBLE_CHANCE_DIV 3.0f  // real name unknown

@@ -3198,7 +3198,7 @@ void CWaterLevel::HandleBeachToysStuff()
 
 CObject *CWaterLevel::CreateBeachToy(const CVector &pos, eBeachToy beachToy)
 {
-    if (CObject::nNoTempObjects >= 150)
+    if (CObject::nNoTempObjects >= MAX_TEMP_OBJECTS)
         return NULL;
 
     UInt16 ModelIndex = MI_BEACHBALL;
@@ -3228,7 +3228,7 @@ CObject *CWaterLevel::CreateBeachToy(const CVector &pos, eBeachToy beachToy)
             break;
         }
 
-        if (CObject::nNoTempObjects >= 145)
+        if (CObject::nNoTempObjects >= MAX_TEMP_OBJECTS_FOR_TOWELS)
             return NULL;
         break;
     }
