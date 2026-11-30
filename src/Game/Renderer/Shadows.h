@@ -24,6 +24,48 @@ enum
     SHAD_TYPE_SCRIPT_OIL,
 };
 
+// CShadows' arrays: the shadows stored to be rendered this frame, the static shadows, the permanent ones (oil, blood)
+// and the polygon bunches the static shadows are cut into, with each bunch's greatest number of points. Real names
+// unknown: Android has the literals
+#define MAX_STORED_SHADOWS 48  // real name unknown
+#define MAX_STATIC_SHADOWS 48  // real name unknown
+#define MAX_PERMANENT_SHADOWS 48  // real name unknown
+#define MAX_POLYBUNCHES 360  // real name unknown
+#define MAX_POLYBUNCH_POINTS 7  // real name unknown
+// ShadowIndexList: a fan of 8 triangles over a polygon bunch's points, 3 indices each. Real names unknown
+#define NUM_SHADOW_FAN_TRIANGLES 8  // real name unknown
+#define SHADOW_INDEX_LIST_SIZE 24  // real name unknown
+
+// The shadow texture numbers the script passes to the short StoreShadowToBeRendered. Real names unknown: Android has
+// the literals
+#define SHADOWTEX_CAR 1  // real name unknown
+#define SHADOWTEX_PED 2  // real name unknown
+#define SHADOWTEX_EXPLOSION 3  // real name unknown
+#define SHADOWTEX_HELI 4  // real name unknown
+#define SHADOWTEX_HEADLIGHTS 5  // real name unknown
+#define SHADOWTEX_BLOODPOOL 6  // real name unknown
+
+// The usual shadow depth (how far down a shadow is cast) and StoreStaticShadow's usual distance it's drawn up to. Real
+// names unknown
+#define SHADOW_DEFAULT_DEPTH 15.0f  // real name unknown
+#define STATIC_SHADOW_DEFAULT_DRAW_DIST 40.0f  // real name unknown
+
+// StoreShadowForVehicle: the shadow's depth, the greatest distance from the camera of a plane's or heli's, a huge
+// plane's and any other vehicle's shadow, and a flying player's depth. Real names unknown
+#define VEHICLE_SHADOW_DEPTH 4.5f  // real name unknown
+#define VEHICLE_SHADOW_FLYING_DIST 144.0f  // real name unknown
+#define VEHICLE_SHADOW_HUGEPLANE_DIST 288.0f  // real name unknown
+#define VEHICLE_SHADOW_DIST 18.0f  // real name unknown
+#define VEHICLE_SHADOW_PLAYER_FLYING_DEPTH 50.0f  // real name unknown
+// StoreCarLightShadow's greatest distance from the camera. Real name unknown
+#define CAR_LIGHT_SHADOW_DIST 27.0f  // real name unknown
+
+// UpdateStaticShadows: a tree's static shadow lasts this long (ms) without an update. Real name unknown
+#define TREE_SHADOW_KEEP_TIME 5000  // real name unknown
+// UpdatePermanentShadows: burnt-out oil stays this long (ms), and its fire spreads to oil this near. Real names unknown
+#define OIL_DONE_BURNING_TIME 2000  // real name unknown
+#define OIL_FIRE_SPREAD_DIST 3.0f  // real name unknown
+
 // 0x34 bytes
 struct CStoredShadow
 {
@@ -49,11 +91,11 @@ struct CStoredShadow
 // 0x68 bytes
 struct CPolyBunch
 {
-    CVector Coors[7];  // 0x00
+    CVector Coors[MAX_POLYBUNCH_POINTS];  // 0x00
     CPolyBunch *pNext;  // 0x54
     Int16 NumPoints;  // 0x58
-    UInt8 nTextureX[7];  // 0x5a
-    UInt8 nTextureY[7];  // 0x61
+    UInt8 nTextureX[MAX_POLYBUNCH_POINTS];  // 0x5a
+    UInt8 nTextureY[MAX_POLYBUNCH_POINTS];  // 0x61
 };
 
 // 0x40 bytes
@@ -118,11 +160,11 @@ class CShadows
 {
 public:
     static UInt16 ShadowsStoredToBeRendered;
-    static CStoredShadow asShadowsStored[48];
-    static CPolyBunch aPolyBunches[360];
-    static CStaticShadow aStaticShadows[48];
+    static CStoredShadow asShadowsStored[MAX_STORED_SHADOWS];
+    static CPolyBunch aPolyBunches[MAX_POLYBUNCHES];
+    static CStaticShadow aStaticShadows[MAX_STATIC_SHADOWS];
     static CPolyBunch *pEmptyBunchList;
-    static CPermanentShadow aPermanentShadows[48];
+    static CPermanentShadow aPermanentShadows[MAX_PERMANENT_SHADOWS];
     static void Init();
     static void Shutdown();
     static void AddPermanentShadow(UInt8 Type, RwTexture *pTexture, CVector *pCoors, float ForwardX, float ForwardY,

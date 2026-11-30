@@ -44,16 +44,16 @@ void CPointLights::AddLight(UInt8 Type, CVector Coors, CVector Dir, float Range,
     float DiffX, DiffY, Distance, Mult;
 
     DiffX = Coors.x - TheCamera.GetPosition().x;
-    if (DiffX < Range + 15.0f && DiffX > -(Range + 15.0f))
+    if (DiffX < Range + POINTLIGHT_CAMERA_MARGIN && DiffX > -(Range + POINTLIGHT_CAMERA_MARGIN))
     {
         DiffY = Coors.y - TheCamera.GetPosition().y;
-        if (DiffY < Range + 15.0f && DiffY > -(Range + 15.0f))
+        if (DiffY < Range + POINTLIGHT_CAMERA_MARGIN && DiffY > -(Range + POINTLIGHT_CAMERA_MARGIN))
         {
             if (NumLights < NUM_POINTLIGHTS)
             {
                 Distance = CMaths::Sqrt(DiffX * DiffX + DiffY * DiffY +
                                         (Coors.z - TheCamera.GetPosition().z) * (Coors.z - TheCamera.GetPosition().z));
-                if (Distance < Range + 15.0f)
+                if (Distance < Range + POINTLIGHT_CAMERA_MARGIN)
                 {
                     aLights[NumLights].Type = Type;
                     aLights[NumLights].FogEffect = FogEffect;
@@ -63,7 +63,7 @@ void CPointLights::AddLight(UInt8 Type, CVector Coors, CVector Dir, float Range,
                     aLights[NumLights].bCastsShadowFromPlayerCarAndPed = bCastsShadowFromPlayerCarAndPed;
                     aLights[NumLights].pCastingEntity = pArgCastingEntity;
 
-                    if (Distance < 0.75f * (Range + 15.0f))
+                    if (Distance < 0.75f * (Range + POINTLIGHT_CAMERA_MARGIN))
                     {
                         aLights[NumLights].Red = Red;
                         aLights[NumLights].Green = Green;
@@ -71,7 +71,7 @@ void CPointLights::AddLight(UInt8 Type, CVector Coors, CVector Dir, float Range,
                     }
                     else
                     {
-                        Mult = 1.0f - (Distance / (Range + 15.0f) - 0.75f) * 4.0f;
+                        Mult = 1.0f - (Distance / (Range + POINTLIGHT_CAMERA_MARGIN) - 0.75f) * 4.0f;
                         aLights[NumLights].Red = Mult * Red;
                         aLights[NumLights].Green = Mult * Green;
                         aLights[NumLights].Blue = Mult * Blue;
@@ -280,19 +280,19 @@ void CPointLights::RenderFogEffect()
             if (aLights[Light].FogEffect == FOGEFF_ON)
             {
                 OurFoggyness = CWeather::Foggyness;
-                EFFECTSIZERADIUS = 9.0f;
+                EFFECTSIZERADIUS = POINTLIGHT_FOG_RADIUS;
             }
             else
             {
-                OurFoggyness = 0.4f;
-                EFFECTSIZERADIUS = 3.0f;
+                OurFoggyness = POINTLIGHT_FOG_ALWAYS_FOGGYNESS;
+                EFFECTSIZERADIUS = POINTLIGHT_FOG_ALWAYS_RADIUS;
             }
 
             if (OurFoggyness != 0.0f)
             {
                 if (aLights[Light].Type == PLTYPE_DIRECTIONAL)
                 {
-                    EndPoint = aLights[Light].Coors + aLights[Light].Dir * 12.0f;
+                    EndPoint = aLights[Light].Coors + aLights[Light].Dir * POINTLIGHT_DIRECTIONAL_FOG_LENGTH;
 
                     if (EndPoint.x < aLights[Light].Coors.x)
                     {
@@ -320,9 +320,13 @@ void CPointLights::RenderFogEffect()
                     MinY -= 5.0f;
                     MaxY += 5.0f;
 
-                    for (int32 LoopX = (Int16)MinX - (Int16)MinX % 4; LoopX <= (Int16)MaxX + 4; LoopX += 4)
+                    for (int32 LoopX = (Int16)MinX - (Int16)MinX % POINTLIGHT_DIRECTIONAL_FOG_GRID;
+                         LoopX <= (Int16)MaxX + POINTLIGHT_DIRECTIONAL_FOG_GRID;
+                         LoopX += POINTLIGHT_DIRECTIONAL_FOG_GRID)
                     {
-                        for (int32 LoopY = (Int16)MinY - (Int16)MinY % 4; LoopY <= (Int16)MaxY + 4; LoopY += 4)
+                        for (int32 LoopY = (Int16)MinY - (Int16)MinY % POINTLIGHT_DIRECTIONAL_FOG_GRID;
+                             LoopY <= (Int16)MaxY + POINTLIGHT_DIRECTIONAL_FOG_GRID;
+                             LoopY += POINTLIGHT_DIRECTIONAL_FOG_GRID)
                         {
                             Int16 RandomKey = ((LoopX >> 2) ^ (LoopY >> 2)) & 15;
                             if (RandomKey & 1)
@@ -332,13 +336,14 @@ void CPointLights::RenderFogEffect()
                                 RelX = LoopX - aLights[Light].Coors.x;
                                 RelY = LoopY - aLights[Light].Coors.y;
                                 Dot = RelX * aLights[Light].Dir.x + RelY * aLights[Light].Dir.y;
-                                if (Dot > 0.0f && Dot < 12.0f &&
+                                if (Dot > 0.0f && Dot < POINTLIGHT_DIRECTIONAL_FOG_LENGTH &&
                                     RelX * RelX + RelY * RelY - Dot * Dot < 25.0f)
                                 {
                                     CVector WorldCoors(LoopX, LoopY, aLights[Light].Coors.z + 10.0f);
-                                    if (CWorld::ProcessVerticalLine(WorldCoors, WorldCoors.z - 20.0f, TestColPoint,
-                                                                    TestEntity, true, false, false, false, true, false,
-                                                                    NULL))
+                                    if (CWorld::ProcessVerticalLine(WorldCoors,
+                                                                    WorldCoors.z - POINTLIGHT_GROUND_TEST_DEPTH,
+                                                                    TestColPoint, TestEntity, true, false, false, false,
+                                                                    true, false, NULL))
                                     {
                                         WorldCoors.z = TestColPoint.GetPosition().z + 1.3f;
 
@@ -347,7 +352,7 @@ void CPointLights::RenderFogEffect()
                                         RelZ = WorldCoors.z - aLights[Light].Coors.z;
                                         Dot = RelX * aLights[Light].Dir.x + RelY * aLights[Light].Dir.y +
                                                RelZ * aLights[Light].Dir.z;
-                                        if (Dot > 0.0f && Dot < 12.0f)
+                                        if (Dot > 0.0f && Dot < POINTLIGHT_DIRECTIONAL_FOG_LENGTH)
                                         {
                                             LengthRelSqr = RelX * RelX + RelY * RelY + RelZ * RelZ;
                                             LengthSideSqr = LengthRelSqr - Dot * Dot;
@@ -356,7 +361,8 @@ void CPointLights::RenderFogEffect()
                                             {
                                                 LengthRel = CMaths::Sqrt(LengthRelSqr);
                                                 I = Dot / LengthRel * OurFoggyness * 50.0f;
-                                                I *= 1.0f - (Dot / 12.0f) * (Dot / 12.0f);
+                                                I *= 1.0f - (Dot / POINTLIGHT_DIRECTIONAL_FOG_LENGTH) *
+                                                                (Dot / POINTLIGHT_DIRECTIONAL_FOG_LENGTH);
                                                 I *= 1.0f - (CMaths::Sqrt(LengthSideSqr) / 5.0f) *
                                                                         (CMaths::Sqrt(LengthSideSqr) / 5.0f);
 
@@ -393,11 +399,13 @@ void CPointLights::RenderFogEffect()
                         MinY = aLights[Light].Coors.y - EFFECTSIZERADIUS;
                         MaxY = EFFECTSIZERADIUS + aLights[Light].Coors.y;
 
-                        for (int32 LoopX = (Int16)MinX - (Int16)MinX % 2; LoopX <= (Int16)MaxX + 2; LoopX += 2)
+                        for (int32 LoopX = (Int16)MinX - (Int16)MinX % POINTLIGHT_FOG_GRID;
+                             LoopX <= (Int16)MaxX + POINTLIGHT_FOG_GRID; LoopX += POINTLIGHT_FOG_GRID)
                         {
-                            for (int32 LoopY = (Int16)MinY - (Int16)MinY % 2; LoopY <= (Int16)MaxY + 2; LoopY += 2)
+                            for (int32 LoopY = (Int16)MinY - (Int16)MinY % POINTLIGHT_FOG_GRID;
+                                 LoopY <= (Int16)MaxY + POINTLIGHT_FOG_GRID; LoopY += POINTLIGHT_FOG_GRID)
                             {
-                                Int16 RandomKey = ((LoopX / 2) ^ (LoopY / 2)) & 15;
+                                Int16 RandomKey = ((LoopX / POINTLIGHT_FOG_GRID) ^ (LoopY / POINTLIGHT_FOG_GRID)) & 15;
                                 if (RandomKey & 1)
                                 {
                                     RandomKey >>= 1;
@@ -410,12 +418,13 @@ void CPointLights::RenderFogEffect()
                                         CamDist = CMaths::Sqrt(
                                             (LoopX - TheCamera.GetPosition().x) * (LoopX - TheCamera.GetPosition().x) +
                                             (LoopY - TheCamera.GetPosition().y) * (LoopY - TheCamera.GetPosition().y));
-                                        if (CamDist < 15.0f)
+                                        if (CamDist < POINTLIGHT_FOG_CAMERA_DIST)
                                         {
-                                            if (CamDist < 7.5f)
+                                            if (CamDist < POINTLIGHT_FOG_FULL_CAMERA_DIST)
                                                 I = 1.0f;
                                             else
-                                                I = 1.0f - (CamDist - 7.5f) / 7.5f;
+                                                I = 1.0f - (CamDist - POINTLIGHT_FOG_FULL_CAMERA_DIST) /
+                                                               POINTLIGHT_FOG_FULL_CAMERA_DIST;
 
                                             I *= OurFoggyness * 37.0f *
                                                  (1.0f - (Dist / EFFECTSIZERADIUS) * (Dist / EFFECTSIZERADIUS));
@@ -463,8 +472,8 @@ bool CPointLights::ProcessVerticalLineUsingCache(CVector Coors, float *pResult)
     CColPoint TestColPoint;
     CEntity *TestEntity;
 
-    if (CWorld::ProcessVerticalLine(Coors, Coors.z - 20.0f, TestColPoint, TestEntity, true, false, false, false, true,
-                                    false, NULL))
+    if (CWorld::ProcessVerticalLine(Coors, Coors.z - POINTLIGHT_GROUND_TEST_DEPTH, TestColPoint, TestEntity, true,
+                                    false, false, false, true, false, NULL))
     {
         aCachedMapReads[NextCachedValue] = Coors;
         aCachedMapReadResults[NextCachedValue] = TestColPoint.GetPosition().z;
