@@ -35,12 +35,12 @@
 #include "../Core/ModelIds.h"
 #include "../Control/replay.h"
 
-CProjectileInfo gaProjectileInfo[32];
-CProjectile *CProjectileInfo::ms_apProjectile[32];
+CProjectileInfo gaProjectileInfo[MAX_PROJECTILES];
+CProjectile *CProjectileInfo::ms_apProjectile[MAX_PROJECTILES];
 
 void CProjectileInfo::Initialise()
 {
-    for (int32 i = 0; i < 32; i++)
+    for (int32 i = 0; i < MAX_PROJECTILES; i++)
     {
         ms_apProjectile[i] = NULL;
 
@@ -68,7 +68,7 @@ void CProjectileInfo::RemoveFXSystem(bool8 instantly)
 
 void CProjectileInfo::Shutdown()
 {
-    for (int32 i = 0; i < 32; i++)
+    for (int32 i = 0; i < MAX_PROJECTILES; i++)
     {
         if (gaProjectileInfo[i].m_fxSystem)
         {
@@ -108,12 +108,12 @@ bool CProjectileInfo::AddProjectile(CEntity *pEntProjOwner, eWeaponType ProjType
     switch (ProjType)
     {
     case WEAPONTYPE_TEARGAS:
-        TimeExpires = CTimer::GetTimeInMilliseconds() + 20000;
+        TimeExpires = CTimer::GetTimeInMilliseconds() + PROJECTILE_TEARGAS_LIFETIME;
 
         if (ThrowForce == 0.0f)
             fSpeed = 0.0f;
         else
-            fSpeed = ThrowForce * 0.22f + 0.15f;
+            fSpeed = ThrowForce * PROJECTILE_THROW_SPEED_MULT + PROJECTILE_THROW_SPEED_BASE;
 
         fHeading = pEntProjOwner->GetHeading();
         mat.SetTranslate(0.0f, 0.0f, 0.0f);
@@ -127,12 +127,12 @@ bool CProjectileInfo::AddProjectile(CEntity *pEntProjOwner, eWeaponType ProjType
         break;
     case WEAPONTYPE_GRENADE:
     case WEAPONTYPE_REMOTE_SATCHEL_CHARGE:
-        TimeExpires = CTimer::GetTimeInMilliseconds() + 2000;
+        TimeExpires = CTimer::GetTimeInMilliseconds() + PROJECTILE_GRENADE_LIFETIME;
 
         if (ThrowForce == 0.0f)
             fSpeed = 0.0f;
         else
-            fSpeed = ThrowForce * 0.22f + 0.15f;
+            fSpeed = ThrowForce * PROJECTILE_THROW_SPEED_MULT + PROJECTILE_THROW_SPEED_BASE;
 
         if (ProjType == WEAPONTYPE_REMOTE_SATCHEL_CHARGE)
             fSpeed *= 0.5f;
@@ -156,9 +156,9 @@ bool CProjectileInfo::AddProjectile(CEntity *pEntProjOwner, eWeaponType ProjType
             Elasticity = 0.03f;
         break;
     case WEAPONTYPE_MOLOTOV:
-        TimeExpires = CTimer::GetTimeInMilliseconds() + 2000;
+        TimeExpires = CTimer::GetTimeInMilliseconds() + PROJECTILE_GRENADE_LIFETIME;
 
-        fSpeed = ThrowForce * 0.22f + 0.15f;
+        fSpeed = ThrowForce * PROJECTILE_THROW_SPEED_MULT + PROJECTILE_THROW_SPEED_BASE;
 
         if (fSpeed < 0.2f)
             fSpeed = 0.2f;
@@ -175,13 +175,13 @@ bool CProjectileInfo::AddProjectile(CEntity *pEntProjOwner, eWeaponType ProjType
     case WEAPONTYPE_ROCKET_HS:
         if (ProjType == WEAPONTYPE_ROCKET)
         {
-            TimeExpires = CTimer::GetTimeInMilliseconds() + 3000;
-            fSpeed = 0.4f;
+            TimeExpires = CTimer::GetTimeInMilliseconds() + PROJECTILE_ROCKET_LIFETIME;
+            fSpeed = PROJECTILE_ROCKET_SPEED;
         }
         else
         {
-            TimeExpires = CTimer::GetTimeInMilliseconds() + 10000;
-            fSpeed = 0.2f;
+            TimeExpires = CTimer::GetTimeInMilliseconds() + PROJECTILE_ROCKET_HS_LIFETIME;
+            fSpeed = PROJECTILE_ROCKET_HS_SPEED;
         }
 
         if (pEntProjOwner->GetIsTypeVehicle())
@@ -221,7 +221,7 @@ bool CProjectileInfo::AddProjectile(CEntity *pEntProjOwner, eWeaponType ProjType
         bDoGravity = false;
         break;
     case WEAPONTYPE_FREEFALL_BOMB:
-        TimeExpires = CTimer::GetTimeInMilliseconds() + 2000000;
+        TimeExpires = CTimer::GetTimeInMilliseconds() + PROJECTILE_FREEFALL_BOMB_LIFETIME;
         if (pEntProjOwner->GetIsPhysical())
             vecMoveSpeed = ((CPhysical *)pEntProjOwner)->m_vecMoveSpeed;
         else
@@ -231,7 +231,7 @@ bool CProjectileInfo::AddProjectile(CEntity *pEntProjOwner, eWeaponType ProjType
         break;
     case WEAPONTYPE_FLARE:
         CStreaming::RequestModel(MI_FLARE, 0);
-        TimeExpires = CTimer::GetTimeInMilliseconds() + 10000;
+        TimeExpires = CTimer::GetTimeInMilliseconds() + PROJECTILE_FLARE_LIFETIME;
         if (pEntProjOwner->GetIsPhysical())
             vecMoveSpeed = ((CPhysical *)pEntProjOwner)->m_vecMoveSpeed;
         else
@@ -245,14 +245,14 @@ bool CProjectileInfo::AddProjectile(CEntity *pEntProjOwner, eWeaponType ProjType
 
     // libGTASA's DWARF has i and physical in one block (449-554) that no test row opens
     {
-        // original bug: tests the slot before the bound, so a full table reads gaProjectileInfo[32]
+        // original bug: tests the slot before the bound, so a full table reads gaProjectileInfo[MAX_PROJECTILES]
         int32 i = 0;
-        while (gaProjectileInfo[i].m_bProjectileActive && i < 32)
+        while (gaProjectileInfo[i].m_bProjectileActive && i < MAX_PROJECTILES)
         {
             i++;
         }
 
-        if (i == 32)
+        if (i == MAX_PROJECTILES)
             return false;
 
         switch (ProjType)
@@ -382,7 +382,7 @@ void CProjectileInfo::RemoveDetonatorProjectiles()
 {
     int32 i;
 
-    for (i = 0; i < 32; i++)
+    for (i = 0; i < MAX_PROJECTILES; i++)
     {
         if (gaProjectileInfo[i].m_bProjectileActive)
         {
@@ -478,7 +478,7 @@ void CProjectileInfo::Update()
     if (CReplay::Mode == REPLAY_MODE_PLAYBACK)
         return;
 
-    for (int32 i = 0; i < 32; i++)
+    for (int32 i = 0; i < MAX_PROJECTILES; i++)
     {
         CProjectile *pProj = ms_apProjectile[i];
         CProjectileInfo *pProjInfo = &gaProjectileInfo[i];
@@ -518,11 +518,13 @@ void CProjectileInfo::Update()
                         float fx, fy, fz;
 
                         // the gas chokes peds once the canister has been out 2.5 s (it lasts 20 s, AddProjectile)
-                        if (CTimer::GetTimeInMilliseconds() > pProjInfo->m_fTimeExpires - 17500)
+                        if (CTimer::GetTimeInMilliseconds() >
+                            pProjInfo->m_fTimeExpires - PROJECTILE_TEARGAS_GAS_TIME_LEFT)
                         {
                             if (CGeneral::GetRandomNumberInRange(0, 100) < 10)
                                 CWorld::SetPedsChoking(pProj->GetPosition().x, pProj->GetPosition().y,
-                                                       pProj->GetPosition().z, 6.0f, pProjInfo->m_pEntProjectileOwner);
+                                                       pProj->GetPosition().z, PROJECTILE_TEARGAS_RADIUS,
+                                                       pProjInfo->m_pEntProjectileOwner);
                         }
                     }
                 }
@@ -585,11 +587,12 @@ void CProjectileInfo::Update()
                     // seeker, satchel
                     if (pProjInfo->m_eProjectileType == WEAPONTYPE_ROCKET)
                     {
-                        pProj->m_vecMoveSpeed += CTimer::GetTimeStep() * 0.008f * pProj->GetMatrix().GetForward();
+                        pProj->m_vecMoveSpeed +=
+                            CTimer::GetTimeStep() * PROJECTILE_ROCKET_ACCEL * pProj->GetMatrix().GetForward();
 
                         float Speed = pProj->m_vecMoveSpeed.Magnitude();
-                        if (Speed > 9.9f)
-                            pProj->m_vecMoveSpeed *= 9.9f / Speed;
+                        if (Speed > PROJECTILE_ROCKET_MAX_SPEED)
+                            pProj->m_vecMoveSpeed *= PROJECTILE_ROCKET_MAX_SPEED / Speed;
 
                         bool bCollided = pProj->m_nPhysicalFlags.bCollidedThisFrame;
                         if (!bCollided)
@@ -663,11 +666,12 @@ void CProjectileInfo::Update()
                             vOrigin += vAimingVector * 1.0f;
 
                             float fTargetValue = CWeapon::EvaluateTargetForHeatSeekingMissile(
-                                pProjInfo->m_pTargetEntity, vOrigin, vAimingVector, 1.2f, true, NULL);
+                                pProjInfo->m_pTargetEntity, vOrigin, vAimingVector, HEATSEEK_TARGET_TOLERANCE, true,
+                                NULL);
                             float fBestFlareValue = 0.0f;
                             CEntity *pBestFlare = NULL;
 
-                            for (int32 f = 0; f < 32; f++)
+                            for (int32 f = 0; f < MAX_PROJECTILES; f++)
                             {
                                 CProjectile *pFlare = ms_apProjectile[f];
                                 CProjectileInfo *pFlareInfo = &gaProjectileInfo[f];
@@ -675,7 +679,7 @@ void CProjectileInfo::Update()
                                 if (pFlareInfo->m_eProjectileType == WEAPONTYPE_FLARE && pFlareInfo->m_bProjectileActive)
                                 {
                                     float fFlareValue = CWeapon::EvaluateTargetForHeatSeekingMissile(
-                                        pFlare, vOrigin, vAimingVector, 1.2f, true, NULL);
+                                        pFlare, vOrigin, vAimingVector, HEATSEEK_TARGET_TOLERANCE, true, NULL);
                                     if (fFlareValue >= fBestFlareValue)
                                     {
                                         fBestFlareValue = fFlareValue;
@@ -724,7 +728,7 @@ void CProjectileInfo::Update()
                                 Forward -= VisualForward * DotPr;
                             Forward.Normalise();
 
-                            float Accel = 0.009f;
+                            float Accel = PROJECTILE_ROCKET_HS_ACCEL;
                             float Friction = 1.0f;
                             if (pProjInfo->m_pEntProjectileOwner == FindPlayerPed() ||
                                 pProjInfo->m_pEntProjectileOwner == FindPlayerVehicle())
@@ -746,8 +750,8 @@ void CProjectileInfo::Update()
                             pProj->m_vecMoveSpeed += Forward * (Accel * CTimer::GetTimeStep());
 
                             float Speed = pProj->m_vecMoveSpeed.Magnitude();
-                            if (Speed > 9.9f)
-                                pProj->m_vecMoveSpeed *= 9.9f / Speed;
+                            if (Speed > PROJECTILE_ROCKET_MAX_SPEED)
+                                pProj->m_vecMoveSpeed *= PROJECTILE_ROCKET_MAX_SPEED / Speed;
 
                             pProj->GetMatrix().xy = VisualForward.x;
                             pProj->GetMatrix().yy = VisualForward.y;
@@ -799,7 +803,7 @@ bool CProjectileInfo::IsProjectileInRange(float MinX, float MaxX, float MinY, fl
 {
     bool bReturnVal = false;
 
-    for (int32 i = 0; i < 32; i++)
+    for (int32 i = 0; i < MAX_PROJECTILES; i++)
     {
         CProjectile *pProj = ms_apProjectile[i];
         CProjectileInfo *pProjInfo = &gaProjectileInfo[i];
@@ -840,7 +844,7 @@ void CProjectileInfo::RemoveAllProjectiles()
 {
     int32 i;
 
-    for (i = 0; i < 32; i++)
+    for (i = 0; i < MAX_PROJECTILES; i++)
     {
         CProjectile *pProj = ms_apProjectile[i];
         CProjectileInfo *pProjInfo = &gaProjectileInfo[i];
@@ -861,7 +865,7 @@ void CProjectileInfo::RemoveAllProjectiles()
 
 bool CProjectileInfo::RemoveIfThisIsAProjectile(CObject *pObject)
 {
-    for (Int32 C = 0; C < 32; C++)
+    for (Int32 C = 0; C < MAX_PROJECTILES; C++)
     {
         if (ms_apProjectile[C] == pObject && gaProjectileInfo[C].m_bProjectileActive)
         {

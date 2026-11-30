@@ -134,6 +134,51 @@ enum
     FORCE_CAR_LIGHTS_ON,
 };
 
+// the seats besides the driver's (pPassengers), the upgrade slots (m_upgrades) and the special collision models the
+// vehicles with moving collision share (m_aSpecialColModel and its two sibling arrays). Real names unknown: Android has
+// the literals
+#define MAX_PASSENGERS 8  // real name unknown
+#define NUM_VEHICLE_UPGRADES 15  // real name unknown
+#define NUM_SPECIAL_COL_MODELS 4  // real name unknown
+
+// m_nHealth's levels: a new vehicle's, the least ExtinguishCarFire leaves, the level the engine smokes below, and the
+// one it burns below (cars' engines catch fire, and the vehicle is on its way to blowing up). Real names unknown:
+// Android has the literals
+#define VEHICLE_HEALTH_FULL 1000.0f  // real name unknown
+#define VEHICLE_HEALTH_EXTINGUISHED 300.0f  // real name unknown
+#define VEHICLE_HEALTH_SMOKING 650.0f  // real name unknown
+#define VEHICLE_HEALTH_ON_FIRE 250.0f  // real name unknown
+
+// CVehicle::BombOnBoard: no bomb, a timed or an ignition bomb fitted (ActivateBomb arms them), a remote one, and the
+// timed and ignition bombs once armed. Real names unknown: Android has the literals
+#define CARBOMB_NONE 0  // real name unknown
+#define CARBOMB_TIMED 1  // real name unknown
+#define CARBOMB_ONIGNITION 2  // real name unknown
+#define CARBOMB_REMOTE 3  // real name unknown
+#define CARBOMB_TIMED_ACTIVE 4  // real name unknown
+#define CARBOMB_ONIGNITION_ACTIVE 5  // real name unknown
+// DelayedExplosion's fuse (ms) for an armed timed bomb, and for an ignition bomb once someone drives. Real names
+// unknown: Android has the literals
+#define CARBOMB_TIMED_FUSE 7000  // real name unknown
+#define CARBOMB_ONIGNITION_FUSE 1000  // real name unknown
+
+// DoVehicleLights' nLightFlags: both sides' lights (left as well as right), lights whatever their damage, and no front
+// or no rear lights. Real names unknown: Android has the literals
+#define VEHICLE_LIGHTS_TWIN 1  // real name unknown
+#define VEHICLE_LIGHTS_IGNORE_DAMAGE 4  // real name unknown
+#define VEHICLE_LIGHTS_DISABLE_FRONT 16  // real name unknown
+#define VEHICLE_LIGHTS_DISABLE_REAR 32  // real name unknown
+
+// CarAlarmState: an alarm that is fitted but not sounding (any other non-zero value is the time it still sounds, in
+// ms), and how long one sounds once set off (CPhysical's collisions, the car-jacking tasks). Real names unknown:
+// Android has the literals
+#define CAR_ALARM_FITTED 0xffff  // real name unknown
+#define CAR_ALARM_DURATION 15000  // real name unknown
+
+// FlyingControl's yaw, pitch, roll and throttle when the pad's are to be read instead. Real name unknown: Android has
+// the literal
+#define FLYING_CONTROL_FROM_PAD (-9999.99f)  // real name unknown
+
 typedef struct
 {
     float fStdUpper;
@@ -163,9 +208,9 @@ public:
     static bool bDisableRemoteDetonationOnContact;
     static bool m_bEnableMouseFlying;
     static int m_nLastControlInput;
-    static CColModel m_aSpecialColModel[4];
-    static tHydraulicData m_aSpecialHydraulicData[4];
-    static CVehicle *m_aSpecialColVehicle[4];
+    static CColModel m_aSpecialColModel[NUM_SPECIAL_COL_MODELS];
+    static tHydraulicData m_aSpecialHydraulicData[NUM_SPECIAL_COL_MODELS];
+    static CVehicle *m_aSpecialColVehicle[NUM_SPECIAL_COL_MODELS];
     static void Shutdown();
     CAEVehicleAudioEntity m_VehicleAudioEntity;  // 0x138
     tHandlingData *pHandling;  // 0x384
@@ -243,12 +288,12 @@ public:
     uint8 m_colour4;  // 0x437
     int8 m_comp1;  // 0x438
     int8 m_comp2;  // 0x439
-    Int16 m_upgrades[15];  // 0x43a
+    Int16 m_upgrades[NUM_VEHICLE_UPGRADES];  // 0x43a
     float m_wheelScale;  // 0x458
     UInt16 CarAlarmState;  // 0x45c
     UInt16 ForcedRandomSeed;  // 0x45e
     CPed *pDriver;  // 0x460
-    CPed *pPassengers[8];  // 0x464
+    CPed *pPassengers[MAX_PASSENGERS];  // 0x464
     uint8 m_nNumPassengers;  // 0x484
     uint8 m_nNumGettingIn;  // 0x485
     uint8 m_nGettingInFlags;  // 0x486
@@ -590,7 +635,7 @@ public:
     void DoHeadLightReflection(CMatrix &matVehicle, uint32 nLightFlags, bool8 doLeft, bool8 doRight);
     bool IsAlarmActivated() const
     {
-        return CarAlarmState != 0 && CarAlarmState != 0xffff && GetStatus() != STATUS_WRECKED;
+        return CarAlarmState != 0 && CarAlarmState != CAR_ALARM_FITTED && GetStatus() != STATUS_WRECKED;
     }
     void DoHeadLightBeam(int32 lightId, CMatrix &matVehicle, bool8 isRight);
     void ProcessCarAlarm();

@@ -5,6 +5,17 @@
 
 class CAutomobile;
 
+// GetComponentGroup's component number for none, before it finds one. Android's name (its DamageMgr.h:10)
+#define DAMAGE_COMPONENT_NONE 254
+
+// the engine's damage status (CDamageManager::m_Engine), from 0 up to DT_ENGINE_MAX: smoking, smoking heavily, and on
+// fire (set when the car's health drops below 250; from it the engine burns). Real names unknown: Android has the
+// literals
+#define DT_ENGINE_SMOKING 100  // real name unknown
+#define DT_ENGINE_HEAVY_SMOKE 200  // real name unknown
+#define DT_ENGINE_ON_FIRE 225  // real name unknown
+#define DT_ENGINE_MAX 250  // real name unknown
+
 // wheel status (anonymous in the DWARF)
 enum
 {
@@ -86,13 +97,22 @@ typedef enum
     MAX_LIGHTS,
 } eLights;
 
+// how m_Lights and m_Panels pack their statuses: 2 bits a light, 4 bits a panel, and an aeroplane's components (from
+// PLANE_STATIC_PROP) in m_Panels at 2 bits each. Real names unknown: Android has the literals
+#define DT_LIGHT_STATUS_BITS 2  // real name unknown
+#define DT_LIGHT_STATUS_MASK 3  // real name unknown
+#define DT_PANEL_STATUS_BITS 4  // real name unknown
+#define DT_PANEL_STATUS_MASK 15  // real name unknown
+#define DT_PLANE_STATUS_BITS 2  // real name unknown
+#define DT_PLANE_STATUS_MASK 3  // real name unknown
+
 class CDamageManager
 {
 public:
     float fWheelDamageEffect;
     uint8 m_Engine;
-    uint8 m_Wheel[4];
-    uint8 m_Door[6];
+    uint8 m_Wheel[MAX_WHEELS];
+    uint8 m_Door[MAX_DOORS];
     uint32 m_Lights;
     uint32 m_Panels;
     bool GetComponentGroup(tComponent Component, tComponentGroup *pComponentGroup, uint8 *pComponentNumber);

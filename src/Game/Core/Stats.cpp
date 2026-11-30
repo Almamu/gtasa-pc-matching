@@ -7,59 +7,10 @@
 #include "../Maths/Maths.h"
 // FAKEMATCH (#4425): Physical.h and menusystem.h ahead of PlayerPed.h are only their IL: CMenuSystem::NumMenusInUse's
 // copy (558dc0) then comes between tag.h's and stuntjump.h's, as in the original's run (fpb's find, #3751 7264435222).
-// They cost ConstructStatLine (55a780) its keys' numbers; eStatsCountPayment's 42nd enumerator pays that back
+// ConstructStatLine (55a780) keeps its keys' numbers with them
 #include "Physical.h"
 #include "../FrontEnd/menusystem.h"
 #include "../Peds/PlayerPed.h"
-// FAKEMATCH (#4407): count payment. Ped.h no longer brings AnimBlendAssociation.h (Android's and the DWARF's Ped.h
-// don't), which takes 299 symbols from ahead of ConstructStatLine's (55a780) keys, +21 mod 64 where its room is
-// -2..+0. Nothing PC has makes up for it, so this enum, which nothing reads, is invented: its tag and 41 enumerators
-// made 42, the middle of that room; a 42nd (STATS_COUNT_PAYMENT_41) pays for the two includes above (#4425)
-enum eStatsCountPayment
-{
-    STATS_COUNT_PAYMENT_0,
-    STATS_COUNT_PAYMENT_1,
-    STATS_COUNT_PAYMENT_2,
-    STATS_COUNT_PAYMENT_3,
-    STATS_COUNT_PAYMENT_4,
-    STATS_COUNT_PAYMENT_5,
-    STATS_COUNT_PAYMENT_6,
-    STATS_COUNT_PAYMENT_7,
-    STATS_COUNT_PAYMENT_8,
-    STATS_COUNT_PAYMENT_9,
-    STATS_COUNT_PAYMENT_10,
-    STATS_COUNT_PAYMENT_11,
-    STATS_COUNT_PAYMENT_12,
-    STATS_COUNT_PAYMENT_13,
-    STATS_COUNT_PAYMENT_14,
-    STATS_COUNT_PAYMENT_15,
-    STATS_COUNT_PAYMENT_16,
-    STATS_COUNT_PAYMENT_17,
-    STATS_COUNT_PAYMENT_18,
-    STATS_COUNT_PAYMENT_19,
-    STATS_COUNT_PAYMENT_20,
-    STATS_COUNT_PAYMENT_21,
-    STATS_COUNT_PAYMENT_22,
-    STATS_COUNT_PAYMENT_23,
-    STATS_COUNT_PAYMENT_24,
-    STATS_COUNT_PAYMENT_25,
-    STATS_COUNT_PAYMENT_26,
-    STATS_COUNT_PAYMENT_27,
-    STATS_COUNT_PAYMENT_28,
-    STATS_COUNT_PAYMENT_29,
-    STATS_COUNT_PAYMENT_30,
-    STATS_COUNT_PAYMENT_31,
-    STATS_COUNT_PAYMENT_32,
-    STATS_COUNT_PAYMENT_33,
-    STATS_COUNT_PAYMENT_34,
-    STATS_COUNT_PAYMENT_35,
-    STATS_COUNT_PAYMENT_36,
-    STATS_COUNT_PAYMENT_37,
-    STATS_COUNT_PAYMENT_38,
-    STATS_COUNT_PAYMENT_39,
-    STATS_COUNT_PAYMENT_40,
-    STATS_COUNT_PAYMENT_41,
-};
 #include "../Vehicles/Automobile.h"
 // VehicleModelInfo.h where Automobile.h's Vehicle.h brought it in before: ConstructStatLine (55a780) keeps its numbers
 #include "../ModelInfo/VehicleModelInfo.h"

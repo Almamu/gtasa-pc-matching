@@ -75,7 +75,10 @@ void CUserTracksStuff::SetScanState(Int32 state)
 
 // FileMgr.h isn't in the unit's precompiled header (precompiled_vtimer.h): its line is where the original's run has
 // CFileMgr::GetCurrentDirectory's copy (4f2f70), after this file's first function. Parsed after windows.h, its own
-// #undef of GetCurrentDirectory runs here, so the file needs none of its own (it calls the A functions by name)
+// #undef of GetCurrentDirectory runs here. A build that reads FileMgr.h before windows.h (tools/modern.py's forced
+// precompiled.h) skips that #undef, and windows.h's macro would make CFileMgr::GetCurrentDirectory GetCurrentDirectoryA,
+// so the file has its own as well (it calls the A functions by name; #4459)
+#undef GetCurrentDirectory
 #include "../Core/FileMgr.h"
 
 CUserTracksStuff::CUserTracksStuff()

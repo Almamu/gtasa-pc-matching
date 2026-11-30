@@ -89,6 +89,12 @@ enum eWeaponType
 };
 
 #define NUM_WEAPON_TYPES_WITH_SKILL (WEAPONTYPE_TEC9 - WEAPONTYPE_PISTOL + 1)
+// aWeaponInfo's entries (80): one per weapon type up to the parachute, then the poor, pro and special skill levels'
+// entries of the weapons with skills (GetWeaponInfo). Real name unknown: Android has the literal
+#define NUM_WEAPON_INFOS (WEAPONTYPE_LAST_WEAPONTYPE + 3 * NUM_WEAPON_TYPES_WITH_SKILL)  // real name unknown
+// ms_aWeaponAimOffsets' entries (21): one per attack anim group, from the python's to the spray can's
+// (LoadWeaponData). Real name unknown: Android has the literal
+#define NUM_WEAPON_AIM_OFFSETS (ANIM_ATTACK_SPRAYCAN - ANIM_ATTACK_PYTHON + 1)  // real name unknown
 
 enum eWeaponSkill
 {
@@ -141,6 +147,14 @@ typedef struct
 #define WEAPONINFO_RANDSPEED 0x20000
 #define WEAPONINFO_EXPANDS 0x80000
 
+// GetWeaponReloadTime's times, in milliseconds: a reloading weapon's (the twin pistols' twice as long), and for the
+// others the shortest, which their reload samples' times plus a margin can lengthen. Real names unknown: Android has
+// the literals
+#define WEAPON_RELOAD_TIME 1000  // real name unknown
+#define WEAPON_TWIN_PISTOL_RELOAD_TIME 2000  // real name unknown
+#define WEAPON_MIN_RELOAD_TIME 400  // real name unknown
+#define WEAPON_RELOAD_SAMPLE_MARGIN 100  // real name unknown
+
 class CWeaponInfo
 {
 public:
@@ -188,7 +202,7 @@ public:
     int8 m_defaultCombo;
     int8 m_nCombosAvailable;
     static char *ms_aWeaponNames[];
-    static tAnimAimOffsets ms_aWeaponAimOffsets[21];
+    static tAnimAimOffsets ms_aWeaponAimOffsets[NUM_WEAPON_AIM_OFFSETS];
     // the member functions in libGTASA's DWARF declaration order, which cl writes the copies out in: the original's
     // runs of them follow it (PlayerPed.cpp's GetWeaponAmmo to GetMeleeCombo at 608ee0-608f40, TaskAttack.cpp's
     // GetAnimGroup to GetReloadAnim at 61c110-61c180; #3751)
@@ -282,4 +296,4 @@ public:
 };
 
 // WeaponInfo.cpp's table
-extern CWeaponInfo aWeaponInfo[80];
+extern CWeaponInfo aWeaponInfo[NUM_WEAPON_INFOS];

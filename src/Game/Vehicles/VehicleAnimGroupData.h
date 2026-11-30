@@ -6,6 +6,18 @@
 
 #include <string.h>
 
+// CVehicleAnimGroup::m_specialFlags' bits, named from the accessors that test them (whose polarity is unconfirmed). Real
+// names unknown: Android has the literals
+#define VAG_SPECIAL_NO_CLOSE_DOOR_AFTER_GETTING_OUT 0x1  // real name unknown
+#define VAG_SPECIAL_NO_CLOSE_DOOR_AFTER_GETTING_IN 0x2  // real name unknown
+#define VAG_SPECIAL_KART_DRIVE_ANIMS 0x4  // real name unknown
+#define VAG_SPECIAL_TRUCK_DRIVE_ANIMS 0x8  // real name unknown
+#define VAG_SPECIAL_LOCKED_DOOR 0x20  // real name unknown
+#define VAG_SPECIAL_NO_OPEN_DOOR_BEFORE_GETTING_IN 0x40  // real name unknown
+
+// CVehicleAnimGroupData::m_vehicleAnimGroups' size. Real name unknown: Android has the literal
+#define NUM_VEHICLE_ANIM_GROUPS 30  // real name unknown
+
 class CVehicleAnimGroup
 {
 public:
@@ -62,12 +74,12 @@ public:
         m_secondGroup = 0;
         m_flags = 0;
         m_specialFlags = 0;
-        for (i = 0; i < 5; i++)
+        for (i = 0; i < MAX_INOUT; i++)
         {
             m_criticalBlendTimes[i] = 0.0f;
             m_offsets[i] = CVector(0.0f, 0.0f, 0.0f);
         }
-        for (i = 0; i < 4; i++)
+        for (i = 0; i < MAX_DOOR_TIMES; i++)
         {
             m_processDoorStartTimes[i] = 0.0f;
             m_processDoorStopTimes[i] = 0.0f;
@@ -86,10 +98,10 @@ public:
         m_secondGroup = src.m_secondGroup;
         m_flags = src.m_flags;
         m_specialFlags = src.m_specialFlags;
-        for (i = 0; i < 5; i++)
+        for (i = 0; i < MAX_INOUT; i++)
             m_criticalBlendTimes[i] = src.m_criticalBlendTimes[i];
         // one loop for both door-time arrays, as Android has it: the copy (5b9e40) interleaves their stores
-        for (i = 0; i < 4; i++)
+        for (i = 0; i < MAX_DOOR_TIMES; i++)
         {
             m_processDoorStartTimes[i] = src.m_processDoorStartTimes[i];
             m_processDoorStopTimes[i] = src.m_processDoorStopTimes[i];
@@ -104,10 +116,10 @@ public:
         m_secondGroup = secondGroup;
         m_flags = flags;
         m_specialFlags = specialFlags;
-        for (i = 0; i < 5; i++)
+        for (i = 0; i < MAX_INOUT; i++)
             m_criticalBlendTimes[i] = pCriticalBlendTimes[i];
         // one loop for both door-time arrays (Android has two): the copy (5b9eb0) interleaves their stores
-        for (i = 0; i < 4; i++)
+        for (i = 0; i < MAX_DOOR_TIMES; i++)
         {
             m_processDoorStartTimes[i] = pProcessDoorStartTimes[i];
             m_processDoorStopTimes[i] = pProcessDoorStopTimes[i];
@@ -121,14 +133,14 @@ public:
         fStop = m_processDoorStopTimes[iProcessType];
     }
     // the flags these test are from their inlined copies (TaskCarAccessories.cpp); the polarity is unconfirmed
-    bool DoCloseDoorAfterGettingOut() const { return (m_specialFlags & 0x1) == 0; }
-    bool DoCloseDoorAfterGettingIn() const { return (m_specialFlags & 0x2) == 0; }
-    bool DoOpenDoorBeforeGettingIn() const { return (m_specialFlags & 0x40) == 0; }
-    bool RunSpecialLockedDoor() const { return (m_specialFlags & 0x20) ? true : false; }
+    bool DoCloseDoorAfterGettingOut() const { return (m_specialFlags & VAG_SPECIAL_NO_CLOSE_DOOR_AFTER_GETTING_OUT) == 0; }
+    bool DoCloseDoorAfterGettingIn() const { return (m_specialFlags & VAG_SPECIAL_NO_CLOSE_DOOR_AFTER_GETTING_IN) == 0; }
+    bool DoOpenDoorBeforeGettingIn() const { return (m_specialFlags & VAG_SPECIAL_NO_OPEN_DOOR_BEFORE_GETTING_IN) == 0; }
+    bool RunSpecialLockedDoor() const { return (m_specialFlags & VAG_SPECIAL_LOCKED_DOOR) ? true : false; }
     // from ProcessDrivingAnims's inlined copy (CVehicle)
-    bool UseKartDriveAnims() const { return (m_specialFlags & 0x4) ? true : false; }
+    bool UseKartDriveAnims() const { return (m_specialFlags & VAG_SPECIAL_KART_DRIVE_ANIMS) ? true : false; }
     // the body is from its inlined copy (CTaskSimpleCarDrive::ProcessArmBopping)
-    bool UseTruckDriveAnims() const { return (m_specialFlags & 0x8) ? true : false; }
+    bool UseTruckDriveAnims() const { return (m_specialFlags & VAG_SPECIAL_TRUCK_DRIVE_ANIMS) ? true : false; }
     // libGTASA's DWARF declares this (VehicleAnimGroupData.h:161); no libGTASA unit defines it
     bool UseHoverDriveAnims() const;
 };
@@ -138,7 +150,7 @@ class CVehicleAnimGroupData
 public:
     // libGTASA's DWARF declares this (VehicleAnimGroupData.h:194); no libGTASA unit defines it
     CVehicleAnimGroupData();
-    static CVehicleAnimGroup m_vehicleAnimGroups[30];
+    static CVehicleAnimGroup m_vehicleAnimGroups[NUM_VEHICLE_ANIM_GROUPS];
     static void Set(const int groupIndex, const CVehicleAnimGroup &a) { m_vehicleAnimGroups[groupIndex] = a; }
     static int GetAnimGroup(const int groupIndex, const int animIndex)
     {

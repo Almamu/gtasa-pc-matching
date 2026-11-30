@@ -20,6 +20,9 @@ static const float GAME_ACCELERATION_CONST = 1.0f / (HEADER_CONST_50 * HEADER_CO
 static const float G_fGravity = GAME_ACCELERATION_CONST * 10.0f;
 static const float GAME_VELOCITY_CONST = 0.277778f / HEADER_CONST_50;
 static const float GAME_AIR_RESISTANCE_MASS = 1000.0f;  // Android's, after GAME_VELOCITY_CONST
+// handling.cfg's collision damage multipliers are for a car of this mass, and the game's scale with 1 / mass. Real name
+// unknown: Android has the literal
+#define HANDLING_COLLISION_DAMAGE_MASS 2000.0f  // real name unknown
 
 typedef enum
 {
@@ -442,6 +445,12 @@ struct tBoatHandlingData
 };
 
 #define FIRST_BIKE_HANDLING 162  // the bikes' handling ids follow the cars' (from GetBikePointer's code)
+// cHandlingDataMgr's bike, flying and boat data: one entry for each handling id from VT_BIKE to VT_FREEWAY, from
+// VT_SEAPLANE to VT_RCRAIDER and from VT_PREDATOR to VT_SEAPLANE (the seaplane is in both). Real names unknown: Android
+// has the literals
+#define NUM_BIKE_HANDLING_DATA 13  // real name unknown
+#define NUM_FLYING_HANDLING_DATA 24  // real name unknown
+#define NUM_BOAT_HANDLING_DATA 12  // real name unknown
 
 // 0xc624 bytes: the handling data at 0x14, the bikes' at 0xb7d4, the planes' at 0xbb14 and the boats' at 0xc354
 class cHandlingDataMgr
@@ -450,10 +459,10 @@ public:
     float m_fCoefficientOfRestitution;
     float m_fWheelFriction;
     float m_aResistanceTable[RT_MAX];
-    tHandlingData m_aHandlingData[210];
-    tBikeHandlingData m_aBikeHandlingData[13];
-    tFlyingHandlingData m_aFlyingHandlingData[24];
-    tBoatHandlingData m_aBoatHandlingData[12];
+    tHandlingData m_aHandlingData[VT_MAX];
+    tBikeHandlingData m_aBikeHandlingData[NUM_BIKE_HANDLING_DATA];
+    tFlyingHandlingData m_aFlyingHandlingData[NUM_FLYING_HANDLING_DATA];
+    tBoatHandlingData m_aBoatHandlingData[NUM_BOAT_HANDLING_DATA];
 private:
     int FindExactWord(char *szLine, char *szArray, int nWidth, int nMaxCount);
     void LoadHandlingData();

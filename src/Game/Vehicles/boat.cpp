@@ -53,9 +53,9 @@ float fRangeMult = 0.6f;
 
 // defined last to first of the original's .bss (c278f8-c279cf), as the precompiled header lays out the last defined first
 float fTimeMult = 1.2f / CBoat::WAKE_LIFETIME;
-static int16 nWakeSkipCounterVertex[4];
-static int16 nWakeSkipCounters[4];
-CBoat *CBoat::apFrameWakeGeneratingBoats[4];
+static int16 nWakeSkipCounterVertex[NUM_WAKE_QUADRANTS];
+static int16 nWakeSkipCounters[NUM_WAKE_QUADRANTS];
+CBoat *CBoat::apFrameWakeGeneratingBoats[MAX_WAKE_GENERATING_BOATS];
 static RwImVertexIndex KeepWaterOutIndices[6];
 static RxObjSpace3DVertex KeepWaterOutVertices[4];
 
@@ -125,14 +125,14 @@ CBoat::CBoat(int nModelIndex, UInt8 CreatedBy)
 
     m_nBoatFlags.bBoatEngineInWater = true;
     m_nBoatFlags.bLockedToXY = true;
-    fLockedHeading = -9999.99f;
+    fLockedHeading = BOAT_NO_LOCKED_HEADING;
 
     m_nPhysicalFlags.bIsInWater = true;
     m_BlowUpTimer = 0.0f;
     pEntityThatSetUsOnFire = NULL;
 
     m_nNumWakeCoords = 0;
-    for (uint16 i = 0; i < 32; i++)
+    for (uint16 i = 0; i < NUM_BOAT_WAKE_POINTS; i++)
         m_fWakePtCounters[i] = 0.0f;
 
     AmmoInClip = 20;
@@ -391,7 +391,7 @@ void CBoat::ProcessControl()
     {
     case STATUS_PLAYER:
         m_nBoatFlags.bLockedToXY = false;
-        fLockedHeading = -9999.99f;
+        fLockedHeading = BOAT_NO_LOCKED_HEADING;
 
         if (pDriver)
             ProcessControlInputs(pDriver->GetPedType());
@@ -403,7 +403,7 @@ void CBoat::ProcessControl()
         break;
     case STATUS_SIMPLE:
         m_nBoatFlags.bLockedToXY = false;
-        fLockedHeading = -9999.99f;
+        fLockedHeading = BOAT_NO_LOCKED_HEADING;
 
         CCarAI::UpdateCarAI(this);
         CPhysical::ProcessControl();
@@ -413,7 +413,7 @@ void CBoat::ProcessControl()
         return;
     case STATUS_PHYSICS:
         m_nBoatFlags.bLockedToXY = false;
-        fLockedHeading = -9999.99f;
+        fLockedHeading = BOAT_NO_LOCKED_HEADING;
 
         CCarAI::UpdateCarAI(this);
         CCarCtrl::SteerAICarWithPhysics(this);
@@ -468,7 +468,7 @@ void CBoat::ProcessControl()
     }
 
     float fImpulse = GetDamageImpulseMagnitude() * pHandling->fCollisionDamageMultiplier;
-    if (fImpulse > 25.0f && GetStatus() != STATUS_WRECKED && m_nHealth >= 250.0f)
+    if (fImpulse > BOAT_DAMAGE_IMPULSE_MIN && GetStatus() != STATUS_WRECKED && m_nHealth >= 250.0f)
     {
         float OldHealth = m_nHealth;
 
@@ -478,19 +478,19 @@ void CBoat::ProcessControl()
         if (this == FindPlayerVehicle())
         {
             if (!m_nVehicleFlags.bTakeLessDamage)
-                m_nHealth -= (fImpulse - 25.0f) / 2.0f;
+                m_nHealth -= (fImpulse - BOAT_DAMAGE_IMPULSE_MIN) / 2.0f;
             else
-                m_nHealth -= (fImpulse - 25.0f) / 6.0f;
+                m_nHealth -= (fImpulse - BOAT_DAMAGE_IMPULSE_MIN) / 6.0f;
         }
         else
         {
-            if (fImpulse > 60.0f && pDriver)
+            if (fImpulse > BOAT_CRASH_SPEECH_IMPULSE && pDriver)
                 pDriver->Say(CONTEXT_GLOBAL_CRASH_GENERIC, 0, 1.0f, false, false, false);
 
             if (!m_nVehicleFlags.bTakeLessDamage)
-                m_nHealth -= (fImpulse - 25.0f) / 4.0f;
+                m_nHealth -= (fImpulse - BOAT_DAMAGE_IMPULSE_MIN) / 4.0f;
             else
-                m_nHealth -= (fImpulse - 25.0f) / 12.0f;
+                m_nHealth -= (fImpulse - BOAT_DAMAGE_IMPULSE_MIN) / 12.0f;
         }
 
         if (m_nHealth <= 0.0f && OldHealth > 0.0f)
@@ -500,10 +500,10 @@ void CBoat::ProcessControl()
         }
     }
 
-    if (m_nHealth <= 460.0f && GetStatus() != STATUS_WRECKED)
+    if (m_nHealth <= BOAT_DAMAGE_SMOKE_HEALTH && GetStatus() != STATUS_WRECKED)
     {
-        if (ABS(GetPosition().x - TheCamera.GetPosition().x) < 200.0f &&
-            ABS(GetPosition().y - TheCamera.GetPosition().y) < 200.0f)
+        if (ABS(GetPosition().x - TheCamera.GetPosition().x) < BOAT_DAMAGE_FX_RANGE &&
+            ABS(GetPosition().y - TheCamera.GetPosition().y) < BOAT_DAMAGE_FX_RANGE)
         {
             CVector DamagePosition;
 
@@ -542,7 +542,7 @@ void CBoat::ProcessControl()
                 }
 
                 m_BlowUpTimer += CTimer::GetTimeElapsedInMilliseconds();
-                if (m_BlowUpTimer > 5000.0f)
+                if (m_BlowUpTimer > BOAT_BLOW_UP_TIME)
                     BlowUpCar(pEntityThatSetUsOnFire, false);
             }
         }
@@ -582,7 +582,7 @@ void CBoat::ProcessControl()
         m_vecMoveSpeed.x = 0.0f;
         m_vecMoveSpeed.y = 0.0f;
 
-        if (fLockedHeading == -9999.99f)
+        if (fLockedHeading == BOAT_NO_LOCKED_HEADING)
         {
             fLockedHeading = GetHeading();
         }
@@ -909,7 +909,7 @@ void CBoat::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
         if (pComponent == NULL)
             return;
 
-        pComponent->SetModelIndexNoCreate(379);
+        pComponent->SetModelIndexNoCreate(MODELID_CAR_WHEEL);
 
         pComponent->RefModelInfo(m_nModelIndex);
 
@@ -967,7 +967,7 @@ void CBoat::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
 
 void CBoat::PruneWakeTrail()
 {
-    for (uint16 i = 0; i < 32; i++)
+    for (uint16 i = 0; i < NUM_BOAT_WAKE_POINTS; i++)
     {
         if (m_fWakePtCounters[i] > 0.0f)
         {
@@ -1003,7 +1003,7 @@ bool CBoat::IsSectorAffectedByWake(CVector2D CentreCoords, float SemiSize, CBoat
     if (apFrameWakeGeneratingBoats[0] == NULL)
         return false;
 
-    for (int16 i = 0; i < 4; i++)
+    for (int16 i = 0; i < MAX_WAKE_GENERATING_BOATS; i++)
     {
         pBoat = apFrameWakeGeneratingBoats[i];
         if (pBoat == NULL)
@@ -1044,11 +1044,11 @@ void CBoat::AddWakePoint(CVector pos)
     {
         uint16 i;
         if (GetStatus() == STATUS_PLAYER)
-            i = MIN(m_nNumWakeCoords, 31);
+            i = MIN(m_nNumWakeCoords, NUM_BOAT_WAKE_POINTS - 1);
         else if (VehicleCreatedBy == MISSION_VEHICLE)
-            i = MIN(m_nNumWakeCoords, 20);
+            i = MIN(m_nNumWakeCoords, BOAT_MISSION_LAST_WAKE_POINT);
         else
-            i = MIN(m_nNumWakeCoords, 15);
+            i = MIN(m_nNumWakeCoords, BOAT_LAST_WAKE_POINT);
 
         // a while, not Android's for: libGTASA has the step on its own line at the body's end (1521:5), the test
         // at 1516:3
@@ -1065,7 +1065,7 @@ void CBoat::AddWakePoint(CVector pos)
         m_fWakePtCounters[0] = WAKE_LIFETIME;
         m_fWakeBoatSpeed[0] = boatSpeed;
 
-        if (m_nNumWakeCoords < 32)
+        if (m_nNumWakeCoords < NUM_BOAT_WAKE_POINTS)
             m_nNumWakeCoords++;
     }
 }
@@ -1104,7 +1104,7 @@ void CBoat::FillBoatList()
             if (!(fBoatCamDotProd > 100.0f) && !(fBoatCamDotProd < -15.0f) &&
                 !((fBoatCamDistSqr = fBoatOffsetX * fBoatOffsetX + fBoatOffsetY * fBoatOffsetY) > 6400.0f))
             {
-                if (nBoats < 4)
+                if (nBoats < MAX_WAKE_GENERATING_BOATS)
                 {
                     apFrameWakeGeneratingBoats[nBoats] = (CBoat *)pVehicle;
                     nBoats++;
@@ -1116,7 +1116,7 @@ void CBoat::FillBoatList()
                     float fBoatDistSqr;
                     float fTestBoatOffsetX, fTestBoatOffsetY;
 
-                    for (int16 j = 0; j < 4; j++)
+                    for (int16 j = 0; j < MAX_WAKE_GENERATING_BOATS; j++)
                     {
                         fTestBoatOffsetX = apFrameWakeGeneratingBoats[j]->GetPosition().x - fCamX;
                         fTestBoatOffsetY = apFrameWakeGeneratingBoats[j]->GetPosition().y - fCamY;
@@ -1184,7 +1184,7 @@ float CBoat::IsVertexAffectedByWake(CVector Coords, CBoat *pBoat, int16 nWakeQua
 
 void CBoat::CheckForSkippingCalculations()
 {
-    for (int16 i = 0; i < 4; i++)
+    for (int16 i = 0; i < NUM_WAKE_QUADRANTS; i++)
     {
         if (nWakeSkipCounterVertex[i] > 0 && nWakeSkipCounterVertex[i] < 8)
         {

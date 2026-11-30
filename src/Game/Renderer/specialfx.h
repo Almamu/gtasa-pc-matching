@@ -209,8 +209,9 @@ public:
     float m_roofHeight;
     CVector m_lastPosition;
     uint32 m_OnScreenTestTime;
-    C3dMarker() {}
-    ~C3dMarker() {}
+    // no constructor or destructor of its own: libGTASA's arm64 DWARF marks both DW_AT_artificial, so they're implicit,
+    // and cl writes them where m_aMarkerArray's definition first needs them, after CShinyText's, as the original has
+    // them (720f60, 720f70)
     bool8 AddMarker(u_native nIdentifier, uint16 nType, float fSize, uint8 setr, uint8 setg, uint8 setb, uint8 seta,
                     uint16 nPeriod, float fPulseFrac, int16 nRotRate);
     void DeleteMarkerObject();
@@ -267,6 +268,9 @@ public:
     // Android's is a CRGBA (specialfx.h:266), but PC holds it as static data, the first of specialfx.cpp's .data, which
     // CRGBA's out-of-line constructor can't give (RV: libGTASA's CRGBA is mobile's form)
     static RwRGBA m_colDiamond;
+    // libGTASA's arm64 DWARF declares this (specialfx.h:318), and no PC function reads it. With CMirrors::reflBuffer it
+    // puts back the 4 .pch symbols C3dMarker's two in-class bodies took, which count-fragile functions need
+    static CRGBA m_colDiamondMat;
     static float m_angleDiamond;
     static void Init();
     static void Shutdown();
@@ -406,6 +410,7 @@ public:
 
     static RwRaster *pBuffer;
     static RwRaster *pZBuffer;
+    static RwRaster *reflBuffer[2];  // libGTASA's arm64 DWARF declares this (specialfx.h:509); see m_colDiamondMat
     static float MirrorV;
     static CVector MirrorNormal;
     static Int32 TypeOfMirror;
