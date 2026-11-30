@@ -46,7 +46,7 @@
 // PedGroup.h after Events.h: CAutoPilot::SetMission (463490), then CPedGroupMembership::SetMaxSeparation (4634b0)
 #include "../Peds/PedGroup.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-// nullsub_236 (4634f0) is defined inside PedIntelligence.h, where this define turns it on (FAKEMATCH #4561): the
+// EmptyScriptFunction1 (4634f0) is defined inside PedIntelligence.h, where this define turns it on (FAKEMATCH #4561): the
 // original's copy run has it among PedIntelligence.h's copies, after CDecisionMaker::SetDefault (4634d0) and ahead of
 // CPedIntelligence::FindTaskPrimaryByType (463500), and cl writes a function where its body is parsed, so no place in
 // this file gives that order (right after the include line, it came after FindTaskPrimaryByType)
@@ -63,10 +63,10 @@
 #include "../RwStuff/TxdStore.h"
 #include "../Text/text.h"
 #include "../skeleton/skeleton.h"
-// 463530: the original's layout places nullsub_237 here, as cl writes a function where its body is parsed (untagged:
+// 463530: the original's layout places EmptyScriptFunction2 here, as cl writes a function where its body is parsed (untagged:
 // maintainer's ruling 2026-11-28 12:43Z, #3750). Its copy run has it after Streaming.h's EnableStreaming (463520) and ahead of
 // TaskBasic.h's CTaskSimpleNone (463540)
-void nullsub_237()
+void EmptyScriptFunction2() // real name unknown: an empty function nothing calls (was nullsub_237)
 {
 }
 #include "../Task/TaskBasic.h"
@@ -74,7 +74,7 @@ void nullsub_237()
 // entryexits.h and shopping.h after TaskCarAccessories.h, as the original's copy run has
 // CEntryExitManager::DisableAllEntryExits and CShopping::GetShopLoaded (463700, 463710) after
 // CTaskSimpleCarSetPedInAsDriver::SetIsWarpingPedIntoCar (4636f0); the unit parses them itself, as it does Streaming.h
-// (build.SHORT_PCH_UNITS), so EnableStreaming (463520) comes where Streaming.h is included, after nullsub_236
+// (build.SHORT_PCH_UNITS), so EnableStreaming (463520) comes where Streaming.h is included, after EmptyScriptFunction1
 // (includes fitted to the original's layout, #3751 fpa)
 #include "entryexits.h"
 #include "shopping.h"
@@ -197,8 +197,8 @@ uint8 CTheScripts::m_nMenuIndex = 0xff;
 Int32 ScriptParams[NUM_SCRIPT_PARAMS];
 
 // PC-only stubs with no name or use in any source (was FAKEMATCH #2904; closed as unimprovable, maintainer 2026-11-19)
-// nullsub_236 (in PedIntelligence.h), nullsub_237 (above, among the include lines) and nullsub_238 are written as free
-// functions with placeholder names (the fourth, 4633d0, is Timer.h's CTimer::GetDebugTimer, the copy
+// EmptyScriptFunction1 (in PedIntelligence.h), EmptyScriptFunction2 (above, among the include lines) and
+// EmptyScriptFunction3 are written as free functions with invented names (the fourth, 4633d0, is Timer.h's CTimer::GetDebugTimer, the copy
 // CTheScripts::Process's use gives, #3751): nothing in the exe refers to any of them, so their class, names and
 // parameters are unknown, and only their addresses put them here.
 
@@ -1602,7 +1602,7 @@ void CMissionCleanup::DoFadeScrewUpCheck()
     }
 }
 
-void nullsub_238()
+void EmptyScriptFunction3() // real name unknown: an empty function nothing calls (was nullsub_238)
 {
 }
 
