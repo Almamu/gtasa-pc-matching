@@ -338,6 +338,9 @@ public:
     friend class CDecisionMakerTypes;
 };
 
+// the entities CPedGroupPlacer's placements test a ped's spot against. Real name unknown: Android has the literal
+#define PEDGROUP_PLACER_MAX_HIT_ENTITIES 9  // real name unknown
+
 class CPedGroupPlacer
 {
 public:
