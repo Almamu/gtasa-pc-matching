@@ -1637,7 +1637,7 @@ bool CPhysical::ProcessShiftSectorList(Int32 x, Int32 y)
 {
     // first of this function's statics in .data (8cd7d0)
     static float PHYSICAL_SHIFT_SPEED_DAMP = 1.5f;
-    CColPoint aColPoints[32];
+    CColPoint aColPoints[MAX_COLLISION_POINTS];
     int32 count = 4;
     CVector vecShiftIncrement;
     CPtrList *pList;  // not set to NULL here, unlike Android: the original stores nothing to it before the switch
@@ -3393,7 +3393,7 @@ bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, fl
 // reciprocal of nDone and the fAdhesiveLimit products are scheduled differently (two bytes long)
 bool CPhysical::ProcessCollisionSectorList(Int32 x, Int32 y)
 {
-    static CColPoint aColPoints[32];
+    static CColPoint aColPoints[MAX_COLLISION_POINTS];
     int32 count = 4;
     float fImpulseMagnitudeA = -1.0f, fImpulseMagnitudeB = -1.0f;
     Int32 nNoOfCollisions, nNoOfSoftCollisions, i = 0;
@@ -3975,7 +3975,7 @@ bool CPhysical::ProcessCollisionSectorList(Int32 x, Int32 y)
 
 bool CPhysical::ProcessCollisionSectorList_SimpleCar(CRepeatSector *pSectorList)
 {
-    static CColPoint aColPoints[32];
+    static CColPoint aColPoints[MAX_COLLISION_POINTS];
     CPtrList *pList;
     int32 count = 2;
     float fImpulseMagnitudeA = -1.0f, fImpulseMagnitudeB = -1.0f;

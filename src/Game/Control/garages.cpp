@@ -663,8 +663,8 @@ void CGarage::Update(Int32 MyIndex)
                                         pos.y += CGeneral::GetRandomNumberInRange(-3.0f, 3.0f);
 
                                         vel.z = CGeneral::GetRandomNumberInRange(0.0f, 0.05f);
-                                        g_fx.m_fxSysSmokeHuge->AddParticle(&pos, &vel, 0.0f, &fxMults, -1.0f, 1.2f,
-                                                                           0.6f, 0);
+                                        g_fx.m_fxSysSmokeHuge->AddParticle(&pos, &vel, 0.0f, &fxMults, FX_NO_ZROT,
+                                                                           FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, 0);
                                     }
                                 }
                             }

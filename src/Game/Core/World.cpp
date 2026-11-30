@@ -83,7 +83,7 @@ CRepeatSector CWorld::ms_aRepeatSectors[NUM_REPEAT_SECTORS_X * NUM_REPEAT_SECTOR
 CPtrListSingleLink CWorld::ms_aLodPtrLists[NUM_LOD_SECTORS_X * NUM_LOD_SECTORS_Y];
 CPtrListDoubleLink CWorld::ms_listMovingEntityPtrs;
 CPtrListDoubleLink CWorld::ms_listObjectsWithControlCode;
-CColPoint CWorld::m_aTempColPts[32];
+CColPoint CWorld::m_aTempColPts[MAX_COLLISION_POINTS];
 
 // Accepted as the original's: class K, maintainer 2026-11-20 on #3296, a zero initialiser the original's .bss layout
 // requires (was FAKEMATCH #3382, which had it defined ahead of World.h). Android defines it here with no
@@ -103,7 +103,7 @@ int16 SPRAY_ALPHA_CHANGE = 8;
 CVector CWorld::SnookerTableMax(2497.7925f, -1670.3999f, 13.19f);
 CVector CWorld::SnookerTableMin(2495.8525f, -1671.4099f, 12.9f);
 
-CColPoint gaTempSphereColPoints[32];
+CColPoint gaTempSphereColPoints[MAX_COLLISION_POINTS];
 
 static UInt32 MIs[NUM_VEHICLES];  // one per vehicle pool slot
 
@@ -2890,7 +2890,7 @@ void CWorld::SetPedsOnFire(float CenterX, float CenterY, float CenterZ, float Ra
                     if (!pPed->m_nPhysicalFlags.bOnlyDamagedByPlayer || !pCulprit ||
                         (pCulprit->GetIsTypePed() && ((CPed *)pCulprit)->IsPlayer()))
                     {
-                        gFireManager.StartFire(pPed, pCulprit, 0.8f, true, 7000, 2);
+                        gFireManager.StartFire(pPed, pCulprit, FIRE_DEFAULT_SIZE, true, FIRE_ENTITY_BURN_TIME, 2);
                     }
                 }
             }
@@ -2936,7 +2936,8 @@ void CWorld::SetCarsOnFire(float CenterX, float CenterY, float CenterZ, float Ra
             if (ABS(pVehicle->GetPosition().z - CenterZ) < 5.0f && ABS(pVehicle->GetPosition().x - CenterX) < Radius &&
                 ABS(pVehicle->GetPosition().y - CenterY) < Radius)
             {
-                gFireManager.StartFire(pVehicle, pCulprit, 0.8f, true, 7000, 100);
+                gFireManager.StartFire(pVehicle, pCulprit, FIRE_DEFAULT_SIZE, true, FIRE_ENTITY_BURN_TIME,
+                                       FIRE_DEFAULT_GENERATIONS);
             }
         }
     }
@@ -2952,7 +2953,7 @@ void CWorld::SetWorldOnFire(float CenterX, float CenterY, float CenterZ, float R
     {
         if (gFireManager.GetNumFiresInRange(&pos, 2.0f) == 0)
         {
-            gFireManager.StartFire(pos, 0.8f, true, NULL, 7000, 100, true);
+            gFireManager.StartFire(pos, FIRE_DEFAULT_SIZE, true, NULL, 7000, FIRE_DEFAULT_GENERATIONS, true);
         }
     }
 }
@@ -3387,7 +3388,7 @@ bool CWorld::ProcessVerticalLineSectorList_FillGlobeColPoints(CPtrList &list, co
             if (CCollision::ProcessVerticalLine(LocalLine, pEntity9->GetMatrix(), pEntity9->GetColModel(), colPoint,
                                                 fCollisionRatio, bSeeThroughStuff, false, NULL))
             {
-                if (FilledColPointIndex < 32)
+                if (FilledColPointIndex < MAX_COLLISION_POINTS)
                 {
                     LocalLine.m_vecStart = colPoint.GetPosition();
                     if (Sign == 1)

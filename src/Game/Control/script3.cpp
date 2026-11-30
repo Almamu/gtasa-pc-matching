@@ -884,15 +884,15 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
         NewZ = *(float *)&ScriptParams[2];
         if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
-        ScriptParams[0] =
-            gFireManager.StartScriptFire(CVector(NewX, NewY, NewZ), NULL, 0.8f, true, ScriptParams[3], ScriptParams[4]);
+        ScriptParams[0] = gFireManager.StartScriptFire(CVector(NewX, NewY, NewZ), NULL, FIRE_DEFAULT_SIZE, true,
+                                                       ScriptParams[3], ScriptParams[4]);
         StoreParameters(1);
         return 0;
     case COMMAND_IS_SCRIPT_FIRE_EXTINGUISHED:
         CollectParameters(1);
         ActualIndex = CTheScripts::GetActualScriptThingIndex(ScriptParams[0], SCRIPT_THING_FIRE);
         LatestCmpFlagResult = false;
-        if (ActualIndex >= 0 && ActualIndex < 60)
+        if (ActualIndex >= 0 && ActualIndex < MAX_NUM_FIRES)
         {
             if (gFireManager.IsScriptFireExtinguished(ActualIndex))
                 LatestCmpFlagResult = true;
@@ -902,7 +902,7 @@ Int8 CRunningScript::ProcessCommands700To799(Int32 CurrCommand)
     case COMMAND_REMOVE_SCRIPT_FIRE:
         CollectParameters(1);
         ActualIndex = CTheScripts::GetActualScriptThingIndex(ScriptParams[0], SCRIPT_THING_FIRE);
-        if (ActualIndex >= 0 && ActualIndex < 60)
+        if (ActualIndex >= 0 && ActualIndex < MAX_NUM_FIRES)
             gFireManager.RemoveScriptFire(ActualIndex);
         return 0;
     case COMMAND_BOAT_GOTO_COORDS:

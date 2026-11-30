@@ -7191,7 +7191,7 @@ void CCarCtrl::SteerAICarParkParallel(CVehicle *pCar, float *pSteerAngle, float 
             {
                 pCar->pDriver->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexLeaveAnyCar(0, true, false), false);
             }
-            for (Int32 Passenger = 0; Passenger < 8; Passenger++)
+            for (Int32 Passenger = 0; Passenger < MAX_PASSENGERS; Passenger++)
             {
                 if (pCar->pPassengers[Passenger])
                 {
@@ -7258,7 +7258,7 @@ void CCarCtrl::SteerAICarParkPerpendicular(CVehicle *pCar, float *pSteerAngle, f
         {
             pCar->pDriver->GetPedIntelligence()->AddTaskPrimary(new CTaskComplexLeaveAnyCar(0, true, false), false);
         }
-        for (Int32 Passenger = 0; Passenger < 8; Passenger++)
+        for (Int32 Passenger = 0; Passenger < MAX_PASSENGERS; Passenger++)
         {
             if (pCar->pPassengers[Passenger])
             {
