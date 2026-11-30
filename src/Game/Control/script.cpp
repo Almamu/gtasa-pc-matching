@@ -5,7 +5,6 @@
 #include "../Animation/CutsceneMgr.h"
 #include "../Audio/AudioEngine.h"
 #include "carctrl.h"
-#include "entryexits.h"
 #include "gamelogic.h"
 #include "gangwars.h"
 #include "garages.h"
@@ -15,7 +14,6 @@
 #include "replay.h"
 #include "restart.h"
 #include "roadblocks.h"
-#include "shopping.h"
 #include "../Buildings/IplStore.h"
 #include "../Collision/ColStore.h"
 #include "../Core/Debug.h"
@@ -76,6 +74,13 @@ void nullsub_237()
 }
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskCarAccessories.h"
+// entryexits.h and shopping.h after TaskCarAccessories.h, as the original's copy run has
+// CEntryExitManager::DisableAllEntryExits and CShopping::GetShopLoaded (463700, 463710) after
+// CTaskSimpleCarSetPedInAsDriver::SetIsWarpingPedIntoCar (4636f0); the unit parses them itself, as it does Streaming.h
+// (build.SHORT_PCH_UNITS), so EnableStreaming (463520) comes where Streaming.h is included, after nullsub_236
+// (includes fitted to the original's layout, #3751 fpa)
+#include "entryexits.h"
+#include "shopping.h"
 // LoadMonitor.h after TaskCarAccessories.h (Android has it at its script.cpp:30), as the original's copy run has
 // CLoadMonitor::EnableAmbientCrime (463720) after CTaskSimpleCarSetPedInAsDriver::SetIsWarpingPedIntoCar (4636f0) and
 // ahead of stuck_car_data's constructor (463730) (an include fitted to the original's layout, #3751 wp5)

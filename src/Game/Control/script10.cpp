@@ -10,7 +10,6 @@
 #include "record.h"
 #include "remote.h"
 #include "replay.h"
-#include "shopping.h"
 #include "tag.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Audio/AudioEngine.h"
@@ -46,6 +45,13 @@
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "../Task/TaskCar.h"
 #include "../Task/TaskCarAccessories.h"
+// Streaming.h and shopping.h after TaskCarAccessories.h: the unit parses them itself (build.SHORT_PCH_UNITS), and
+// the original's copy run has CStreaming::RequestScript and HasScriptLoaded (46a570, 46a590), then
+// CShopping::GetNumItemsInShop and GetItemInShop (46a5b0, 46a5c0), after
+// CTaskSimpleCarSetPedInAsPassenger::SetIsWarpingPedIntoCar (46a560) and ahead of TaskSeekEntity.h's (46a5d0)
+// (includes fitted to the original's layout, #3751 fpa)
+#include "../Renderer/Streaming.h"
+#include "shopping.h"
 #include "../Task/TaskCarUtils.h"
 #include "../Task/TaskFlee.h"
 #include "../Task/TaskGoTo.h"
@@ -69,7 +75,6 @@
 #include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/copped.h"
-#include "../Renderer/Streaming.h"
 #include "../skeleton/skeleton.h"
 #include "../Core/ModelIds.h"
 

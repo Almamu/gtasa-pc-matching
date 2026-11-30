@@ -21,7 +21,6 @@
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/PedModelInfo.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Buildings/IplStore.h"
 #include "../Collision/ColBox.h"
 #include "../Collision/ColLine.h"
@@ -48,6 +47,10 @@
 #include "../Peds/population.h"
 #include "../Peds/PedTaskRecord.h"
 #include "../Task/TaskAttack.h"
+// CutsceneMgr.h after TaskAttack.h: the unit parses it itself (build.SHORT_PCH_UNITS), and the original's copy run has
+// CCutsceneMgr::GetCutsceneObject (563120) after CTaskComplexDestroyCar::GetTargetVehicle (563110) and ahead of
+// ~CSector (563130) (an include fitted to the original's layout, #3751 fpa)
+#include "../Animation/CutsceneMgr.h"
 #include "../Task/TaskBasic.h"
 #include "../Task/TaskTypes.h"
 #include "../Vehicles/Heli.h"
