@@ -163,7 +163,9 @@ enum VehiclePartPosn
 #define MAX_WHEEL_UPGRADES 15  // real name unknown: ms_upgradeWheels' columns
 #define MAX_LINKED_UPGRADES 30  // real name unknown: CLinkedUpgradeList's pairs
 #define VEHICLE_GAME_NAME_LENGTH 8  // real name unknown: m_gameName, the GXT key of the vehicle's name
-#define CARPLATE_TEXT_LENGTH 8  // real name unknown: a plate's characters (tabCustomPlateText has one more, a NUL)
+// tabCustomPlateText's characters, plus a NUL: CustomCarPlateMgr.h's CARPLATE_NUM_CHARS, which this header doesn't
+// include. Real name unknown
+#define CARPLATE_TEXT_LENGTH 8  // real name unknown
 #define VEHICLE_COLOUR_NONE 255  // real name unknown: m_lastCol before a colour is chosen
 #define VEHICLE_COLOUR_PINK 126  // real name unknown: the pink cars cheat's colour
 #define VEHICLE_STEER_ANGLE_NOT_SET 999.99f  // real name unknown: Init's m_steerAngle, not set yet

@@ -24,7 +24,8 @@
     - `NUM_VEHICLE_EXTRAS` (6), `NUM_VEHICLE_COLOURS` (128) and `NUM_VEHICLE_COLOUR_SLOTS` (4);
     - `MAX_POSSIBLE_VEHICLE_COLOURS` (8) and `NUM_VEHICLE_REMAPS` (4);
     - `NUM_WHEEL_UPGRADE_CLASSES` (4), `MAX_WHEEL_UPGRADES` (15) and `MAX_LINKED_UPGRADES` (30);
-    - `VEHICLE_GAME_NAME_LENGTH` (8) and `CARPLATE_TEXT_LENGTH` (8; the plate buffers are `+ 1`).
+    - `VEHICLE_GAME_NAME_LENGTH` (8) and `CARPLATE_TEXT_LENGTH` (8, tabCustomPlateText's; the header doesn't see
+      CustomCarPlateMgr.h, whose `CARPLATE_NUM_CHARS` (#4584) the .cpp's plate buffer and GeneratePlateText call use).
   - Colours: `VEHICLE_COLOUR_NONE` (255), `VEHICLE_COLOUR_PINK` (126), and the paint and light marker colours
     `VEHICLE_MATCOL_*` with their `VEHICLE_MATCOL_MASK`.
   - The environment map's `ENVMAP_COEFF_SCALE` (1000) and `ENVMAP_DISABLED` (0xffff).

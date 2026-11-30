@@ -1844,8 +1844,8 @@ void CVehicleModelInfo::SetCarCustomPlate()
     SetCustomCarPlateText(NULL);
     SetCustomCarPlateDesign(CARPLATE_DESIGN_DEFAULT);
 
-    char plateText[CARPLATE_TEXT_LENGTH + 1] = "DEFAULT";
-    CCustomCarPlateMgr::GeneratePlateText(plateText, CARPLATE_TEXT_LENGTH);
+    char plateText[CARPLATE_NUM_CHARS + 1] = "DEFAULT";
+    CCustomCarPlateMgr::GeneratePlateText(plateText, CARPLATE_NUM_CHARS);
 
     RpMaterial *pMaterial =
         CCustomCarPlateMgr::SetupClump((RpClump *)m_pRwObject, plateText, GetCustomCarPlateDesign());
