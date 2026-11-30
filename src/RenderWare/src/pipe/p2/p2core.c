@@ -134,7 +134,7 @@ RxPipelineNode *PipelineNodeDestroy(RxPipelineNode *node, RxPipeline *pipeline)
             }
         }
 
-        nodeIndex = node - pipeline->nodes;
+        nodeIndex = (RwInt32)(node - pipeline->nodes);
 
         if ((RwUInt32)nodeIndex < pipeline->numNodes - 1)
         {
