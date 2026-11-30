@@ -170,6 +170,13 @@ const int NUM_OR_ORDER_STATES = 5;
 const int MAX_WAYS_OF_CONTROL = 4;
 const int MAX_NO_POSSIBLE_BUTTON_RESPONSES = 17;  // Android's; libGTASA's DWARF const variable (controllerconfig.h:310)
 
+// the length of a controller action's name, in GXT characters (m_arrControllerActionName's rows)
+#define CONTROLLER_ACTION_NAME_LEN 40  // real name unknown
+// PC only: the one joypad (by its DirectInput vendor and product ids) whose face buttons InitDefaultControlConfigJoyPad
+// and UpdateJoyInConfigMenus_ButtonDown/Up number another way
+#define CONTROLLER_SPECIAL_JOY_VENDOR_ID 0x3427  // real name unknown
+#define CONTROLLER_SPECIAL_JOY_PRODUCT_ID 0x1190  // real name unknown
+
 enum eJOY_BUTTONS
 {
     NO_JOYBUTTONS,
@@ -220,7 +227,7 @@ public:
     bool m_bJoyJustInitialised;
     DIJOYSTATE2 m_OldJoyState;  // 0x04
     DIJOYSTATE2 m_NewJoyState;  // 0x114
-    char m_arrControllerActionName[NUM_OF_CONTROLLER_ACTIONS][40];  // 0x224
+    char m_arrControllerActionName[NUM_OF_CONTROLLER_ACTIONS][CONTROLLER_ACTION_NAME_LEN];  // 0x224
     bool m_arrJoyButtonState[MAX_NO_POSSIBLE_BUTTON_RESPONSES];  // 0xb5c
     CControllerConfig ConfigurationForAction[NUM_OF_CONTROLLER_ACTIONS][MAX_WAYS_OF_CONTROL];  // 0xb70
     bool m_bStickL_X_Rgh_Lft_MovementBothDown[MAX_WAYS_OF_CONTROL];

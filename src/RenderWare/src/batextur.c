@@ -12,6 +12,16 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/batextu
 
 #define RWTEXTUREGLOBAL(var) (RWPLUGINOFFSET(rwTextureGlobals, RwEngineInstance, textureModule.globalsOffset)->var)
 
+/* the most mip levels a texture's raster is built with (mipArray), and the levels a mip map's name can number
+   (m1 to mf) */
+#define rwTEXTUREMAXMIPLEVELS 16  /* real name unknown */
+
+/* a palette's most entries (an 8-bit one's) */
+#define rwTEXTUREMAXPALETTEENTRIES 256  /* real name unknown */
+
+/* PalettizeMipmaps sets the level to this, past any count, when two levels' palettes differ */
+#define rwTEXTUREMIPPALETTEMISMATCH 64  /* real name unknown */
+
 /* Android's (sizeof(RwTexture) is the original's 0x58, sizeof(RwTexDictionary) 0x18): the first of the file's .data
    (8e23cc) */
 RwPluginRegistry textureTKList = {sizeof(RwTexture), sizeof(RwTexture), 0, 0, NULL, NULL};
@@ -482,7 +492,7 @@ static RwChar CalculateIndexCharacter(RwUInt8 mipLevel)
     static const RwChar character[] = "0123456789abcdef";
     RwChar result;
 
-    if (mipLevel > 0 && mipLevel < 16)
+    if (mipLevel > 0 && mipLevel < rwTEXTUREMAXMIPLEVELS)
     {
         result = character[mipLevel];
     }
@@ -658,7 +668,7 @@ void *_rwTextureOpen(void *instance, RwInt32 offset, RwInt32 size)
    RwTextureCreate (a draft) and RwTextureSetName */
 static RwTexture *TextureDefaultNormalRead(const RwChar *name, const RwChar *maskName)
 {
-    RwRGBA MipPalette[256];
+    RwRGBA MipPalette[rwTEXTUREMAXPALETTEENTRIES];
     RwChar mipName[rwTEXTUREMIPMAPNAMELENGTH];
     RwChar mipmaskName[rwTEXTUREMIPMAPNAMELENGTH];
     RwImage *image;
@@ -779,7 +789,7 @@ RwBool PalettizeMipmaps(RwRGBA *MipPalette, RwImage *sourceImage, RwImage **mipA
 
             if (!pal1 || !pal2)
             {
-                mipLevel = 64;
+                mipLevel = rwTEXTUREMIPPALETTEMISMATCH;
                 break;
             }
 
@@ -787,7 +797,7 @@ RwBool PalettizeMipmaps(RwRGBA *MipPalette, RwImage *sourceImage, RwImage **mipA
             {
                 if (pal1[i] != pal2[i])
                 {
-                    mipLevel = 64;
+                    mipLevel = rwTEXTUREMIPPALETTEMISMATCH;
                     break;
                 }
             }
@@ -842,7 +852,7 @@ RwBool PalettizeMipmaps(RwRGBA *MipPalette, RwImage *sourceImage, RwImage **mipA
 /* Inlined in both places */
 static RwBool PalettizeImage(RwImage **image, RwInt32 depth)
 {
-    RwRGBA palette[256];
+    RwRGBA palette[rwTEXTUREMAXPALETTEENTRIES];
     RwImage *palImage;
     RwPalQuant palQuant;
 
@@ -985,8 +995,8 @@ RwImage *TextureImageReadAndSize(const RwChar *name, const RwChar *maskName, RwI
    has the arms the other way round and `while (mipLevel-- > 0)`). */
 static RwTexture *TextureDefaultMipmapRead(const RwChar *name, const RwChar *maskName)
 {
-    RwImage *mipArray[16];
-    RwRGBA MipPalette[256];
+    RwImage *mipArray[rwTEXTUREMAXMIPLEVELS];
+    RwRGBA MipPalette[rwTEXTUREMAXPALETTEENTRIES];
     RwChar mipName[rwTEXTUREMIPMAPNAMELENGTH];
     RwChar mipmaskName[rwTEXTUREMIPMAPNAMELENGTH];
     RwInt32 format;
@@ -1168,12 +1178,12 @@ static RwTexture *TextureDefaultMipmapRead(const RwChar *name, const RwChar *mas
 static RwRaster *TextureRasterDefaultBuildMipmaps(RwRaster *raster, RwImage *sourceImage)
 {
     RwInt32 mipLevel, totalMipLevels;
-    RwImage *mipArray[16];
+    RwImage *mipArray[rwTEXTUREMAXMIPLEVELS];
     RwInt32 rasterWidth;
     RwInt32 rasterHeight;
     RwInt32 rasterDepth;
     RwUInt32 autoMipmap;
-    RwRGBA MipPalette[256];
+    RwRGBA MipPalette[rwTEXTUREMAXPALETTEENTRIES];
 
     rasterWidth = RwRasterGetWidth(raster);
     rasterHeight = RwRasterGetHeight(raster);

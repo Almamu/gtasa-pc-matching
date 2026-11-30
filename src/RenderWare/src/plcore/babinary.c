@@ -14,6 +14,18 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/plcore/
 #define RWLIBRARYIDPACK(_version, _buildNum) \
     ((((((_version) - 0x30000) & 0x3ff00) << 14) | (((_version) & 0x3f) << 16) | ((_buildNum) & 0xffff)))
 
+/* RWLIBRARYIDPACK's reverse, for _rwStreamReadChunkHeader: whether an id is packed (an older stream's is a plain
+   version, 0x300 for 3.0.0, in the bottom half), an older id's version in rwLIBRARYCURRENTVERSION's form, and a packed
+   id's version and build */
+#define RWLIBRARYIDISPACKED(_libraryID) ((_libraryID) & 0xffff0000)  /* real name unknown */
+#define RWLIBRARYIDOLDVERSION(_libraryID) ((_libraryID) << 8)  /* real name unknown */
+#define RWLIBRARYIDUNPACKVERSION(_libraryID) \
+    (((((_libraryID) >> 14) & 0x3ff00) + 0x30000) | (((_libraryID) >> 16) & 0x3f))  /* real name unknown */
+#define RWLIBRARYIDUNPACKBUILDNUM(_libraryID) ((_libraryID) & 0xffff)  /* real name unknown */
+
+/* RwStreamWriteReal's buffer for the reals converted to little-endian floats, written a buffer at a time */
+#define rwSTREAMREALBUFFERSIZE 256  /* real name unknown */
+
 typedef struct __rwMark _rwMark;
 
 struct __rwMark
@@ -44,15 +56,15 @@ RwBool _rwStreamReadChunkHeader(RwStream *stream, RwUInt32 *type, RwUInt32 *leng
     chunkHeaderInfo.length = mark.length;
     /* older streams store a plain version number (its top half clear) and no build number; newer ones pack both
        (RWLIBRARYIDPACK) */
-    if (!(mark.libraryID & 0xffff0000))
+    if (!RWLIBRARYIDISPACKED(mark.libraryID))
     {
-        chunkHeaderInfo.version = mark.libraryID << 8;
+        chunkHeaderInfo.version = RWLIBRARYIDOLDVERSION(mark.libraryID);
         chunkHeaderInfo.buildNum = 0;
     }
     else
     {
-        chunkHeaderInfo.version = (((mark.libraryID >> 14) & 0x3ff00) + 0x30000) | ((mark.libraryID >> 16) & 0x3f);
-        chunkHeaderInfo.buildNum = mark.libraryID & 0xffff;
+        chunkHeaderInfo.version = RWLIBRARYIDUNPACKVERSION(mark.libraryID);
+        chunkHeaderInfo.buildNum = RWLIBRARYIDUNPACKBUILDNUM(mark.libraryID);
     }
     chunkHeaderInfo.isComplex = ChunkIsComplex(&chunkHeaderInfo);
 
@@ -203,7 +215,7 @@ RwBool RwStreamFindChunk(RwStream *stream, RwUInt32 type, RwUInt32 *lengthOut, R
 
 RwStream *RwStreamWriteReal(RwStream *stream, const RwReal *reals, RwUInt32 numBytes)
 {
-    RwUInt8 convertBuffer[256];
+    RwUInt8 convertBuffer[rwSTREAMREALBUFFERSIZE];
 
     while (numBytes != 0)
     {

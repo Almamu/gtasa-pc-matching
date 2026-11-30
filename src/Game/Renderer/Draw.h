@@ -2,6 +2,10 @@
 
 #include "../Core/dma.h"
 
+// The field of view the screen scales of CSprite::CalcScreenCoors and the occlusion's are for (they're scaled by
+// DEFAULT_FOV / CDraw::GetFOV()). Real name unknown: Android has the literal
+#define DEFAULT_FOV 70.0f  // real name unknown
+
 class CDraw
 {
 protected:

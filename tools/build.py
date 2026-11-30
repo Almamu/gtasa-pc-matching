@@ -274,6 +274,9 @@ MATHS_PCH_UNITS = [
     # 1 to 0, CQuaternion(float, float, float, float) ahead of CMatrix::Translate in the late copies (46ade0, 46ae00),
     # with no change to the unit (lc2, #4475)
     "src/Game/Control/script10.cpp",
+    # precompiled.h's: 1 to 0, CVector2D::operator+= (5de710) ahead of ColModel.h's and Entity.h's copies, with no
+    # change to the unit (the mfirst header gives the same; lc2, #4475)
+    "src/Game/Peds/Ped.cpp",
 ]
 # the units compiled with /FI and /Yu of TLATE_PCH_HEADER, a fourth precompiled header that holds precompiled.h's
 # headers with Timer.h after tag.h, made and used as EMPTY_PCH_HEADER is (user, 2026-11-29, #3751: standing approval for

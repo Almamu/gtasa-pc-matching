@@ -7,6 +7,17 @@
 #include "../Maths/Rect.h"
 #include "../Maths/Vector2D.h"
 
+// DrawBarChart's legend (the value in %): its scale per pixel of the bar's height, and where it goes. It's drawn right
+// of the bar's end, this many pixels on, when the end is within BAR_LEGEND_MIN_WIDTH of the bar's start. Real names
+// unknown: Android has the literals
+#define BAR_LEGEND_SCALE_X 0.03f  // real name unknown
+#define BAR_LEGEND_SCALE_Y 0.04f  // real name unknown
+#define BAR_LEGEND_MIN_WIDTH 50.0f  // real name unknown
+#define BAR_LEGEND_OFFSET_X 5  // real name unknown
+#define BAR_LEGEND_OFFSET_Y 2.0f  // real name unknown
+// SetVerticesForSniper: the sniper scope's quads go this much behind the near screen z. Real name unknown
+#define SNIPER_SCREEN_Z_BIAS 1e-6f  // real name unknown
+
 class CSprite2d
 {
 public:

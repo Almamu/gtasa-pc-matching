@@ -22,6 +22,9 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/pip
    16-aligned. */
 static RwUInt32 Id = rwID_PCD3D9;
 
+/* the most elements a vertex declaration is read into or written out of here */
+#define NATIVEMAXDECLARATIONELEMENTS 20  /* real name unknown */
+
 RwStream *_rpGeometryNativeWrite(RwStream *stream, const RpGeometry *geometry)
 {
     if (RpGeometryGetFlags(geometry) & rpGEOMETRYNATIVE)
@@ -29,7 +32,7 @@ RwStream *_rpGeometryNativeWrite(RwStream *stream, const RpGeometry *geometry)
         RxD3D9ResEntryHeader *resEntryHeader;
         RxD3D9InstanceData *instancedData;
         RxD3D9VertexStream *vertexStream;
-        D3DVERTEXELEMENT9 declaration[20]; /* the most elements a declaration is read into or out of */
+        D3DVERTEXELEMENT9 declaration[NATIVEMAXDECLARATIONELEMENTS];
         RwUInt32 numElements;
         RwUInt32 size;
         RwUInt32 numMeshes;
@@ -174,7 +177,7 @@ RpGeometry *_rpGeometryNativeRead(RwStream *stream, RpGeometry *geometry)
     RxD3D9ResEntryHeader *resEntryHeader;
     RxD3D9InstanceData *instancedData;
     RxD3D9VertexStream *vertexStream;
-    D3DVERTEXELEMENT9 declaration[20]; /* the most elements a declaration is read into or out of */
+    D3DVERTEXELEMENT9 declaration[NATIVEMAXDECLARATIONELEMENTS];
     RwUInt32 id;
     RwUInt32 resEntrySize;
     RwUInt32 numElements;
@@ -422,7 +425,7 @@ RwInt32 _rpGeometryNativeSize(const RpGeometry *geometry)
     if (RpGeometryGetFlags(geometry) & rpGEOMETRYNATIVE)
     {
         const RxD3D9ResEntryHeader *resEntryHeader;
-        D3DVERTEXELEMENT9 declaration[20]; /* the most elements a declaration is read into or out of */
+        D3DVERTEXELEMENT9 declaration[NATIVEMAXDECLARATIONELEMENTS];
         RwUInt32 numElements;
         RwUInt32 n;
 
@@ -462,7 +465,7 @@ RwStream *_rpWorldSectorNativeWrite(RwStream *stream, const RpWorldSector *secto
         RxD3D9ResEntryHeader *resEntryHeader;
         RxD3D9InstanceData *instancedData;
         RxD3D9VertexStream *vertexStream;
-        D3DVERTEXELEMENT9 declaration[20]; /* the most elements a declaration is read into or out of */
+        D3DVERTEXELEMENT9 declaration[NATIVEMAXDECLARATIONELEMENTS];
         RwUInt32 numElements;
         RwUInt32 size;
         RwUInt32 numMeshes;
@@ -616,7 +619,7 @@ RpWorldSector *_rpWorldSectorNativeRead(RwStream *stream, RpWorldSector *sector)
         RxD3D9ResEntryHeader *resEntryHeader;
         RxD3D9InstanceData *instancedData;
         RxD3D9VertexStream *vertexStream;
-        D3DVERTEXELEMENT9 declaration[20]; /* the most elements a declaration is read into or out of */
+        D3DVERTEXELEMENT9 declaration[NATIVEMAXDECLARATIONELEMENTS];
         RwUInt32 id;
         RwUInt32 resEntrySize;
         RwUInt32 numElements;
@@ -838,7 +841,7 @@ RwInt32 _rpWorldSectorNativeSize(const RpWorldSector *sector)
     if (sector->repEntry != NULL && (RpWorldGetFlags(RpWorldSectorGetWorld(sector)) & rpWORLDNATIVE))
     {
         const RxD3D9ResEntryHeader *resEntryHeader;
-        D3DVERTEXELEMENT9 declaration[20]; /* the most elements a declaration is read into or out of */
+        D3DVERTEXELEMENT9 declaration[NATIVEMAXDECLARATIONELEMENTS];
         RwUInt32 numElements;
         RwUInt32 n;
 

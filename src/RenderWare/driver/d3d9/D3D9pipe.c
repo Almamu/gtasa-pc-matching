@@ -482,6 +482,14 @@ _rwD3D9EnableClippingIfNeeded(void *object, RwUInt32 type)
     RwD3D9SetRenderState(D3DRS_CLIPPING, (inside == FALSE));
 }
 
+/* _rxD3D9DefaultRenderCallback's unlit path: what a mesh's texture stages are set up for. Stage 0 takes the texture,
+   and the material's colour is modulated in through D3DRS_TEXTUREFACTOR, by stage 0 without a texture or by stage 1
+   with one (so with both, stage 1 is disabled again after). The first mesh compares against D3D9RENDERFLAGSNONE */
+#define D3D9RENDERFLAGTEXTURED 1 /* real name unknown */
+#define D3D9RENDERFLAGMATERIALCOLOR 2 /* real name unknown */
+#define D3D9RENDERFLAGSBOTH (D3D9RENDERFLAGTEXTURED | D3D9RENDERFLAGMATERIALCOLOR) /* real name unknown */
+#define D3D9RENDERFLAGSNONE 0x80000000 /* real name unknown */
+
 /* The unlit path's alpha flag is cleared just before its loop, which leaves the zero VC6 keeps in edi free for the
    pushes of 0 before it; renderFlags is set before the calls that go with it */
 void
@@ -601,7 +609,7 @@ _rxD3D9DefaultRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, R
 
     vertexAlphaBlend = _rwD3D9RenderStateIsVertexAlphaEnable();
 
-    lastRenderFlags = 0x80000000;
+    lastRenderFlags = D3D9RENDERFLAGSNONE;
 
     /* Get the instanced data */
     instancedData = (RxD3D9InstanceData *)(resEntryHeader + 1);
@@ -638,7 +646,7 @@ _rxD3D9DefaultRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, R
         }
         else if ((flags & rxGEOMETRY_MODULATE) && *((const RwUInt32 *)matcolor) != 0xffffffff)
         {
-            renderFlags = 2;
+            renderFlags = D3D9RENDERFLAGMATERIALCOLOR;
 
             RwD3D9SetRenderState(D3DRS_TEXTUREFACTOR,
                                  RWRGBALONG(matcolor->red, matcolor->green, matcolor->blue, matcolor->alpha));
@@ -646,7 +654,7 @@ _rxD3D9DefaultRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, R
 
         if (material->texture && (flags & (rxGEOMETRY_TEXTURED | rxGEOMETRY_TEXTURED2)))
         {
-            renderFlags |= 1;
+            renderFlags |= D3D9RENDERFLAGTEXTURED;
 
             RwD3D9SetTexture(material->texture, 0);
         }
@@ -657,9 +665,9 @@ _rxD3D9DefaultRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, R
 
         if (renderFlags != lastRenderFlags)
         {
-            if (renderFlags & 1)
+            if (renderFlags & D3D9RENDERFLAGTEXTURED)
             {
-                if (!(lastRenderFlags & 1))
+                if (!(lastRenderFlags & D3D9RENDERFLAGTEXTURED))
                 {
                     RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
                     RwD3D9SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
@@ -669,7 +677,7 @@ _rxD3D9DefaultRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, R
                     RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
                 }
 
-                if (renderFlags & 2)
+                if (renderFlags & D3D9RENDERFLAGMATERIALCOLOR)
                 {
                     RwD3D9SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_MODULATE);
                     RwD3D9SetTextureStageState(1, D3DTSS_COLORARG1, D3DTA_CURRENT);
@@ -678,7 +686,7 @@ _rxD3D9DefaultRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, R
                     RwD3D9SetTextureStageState(1, D3DTSS_ALPHAARG1, D3DTA_CURRENT);
                     RwD3D9SetTextureStageState(1, D3DTSS_ALPHAARG2, D3DTA_TFACTOR);
                 }
-                else if (lastRenderFlags == 3)
+                else if (lastRenderFlags == D3D9RENDERFLAGSBOTH)
                 {
                     RwD3D9SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
                     RwD3D9SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
@@ -686,7 +694,7 @@ _rxD3D9DefaultRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, R
             }
             else
             {
-                if (renderFlags & 2)
+                if (renderFlags & D3D9RENDERFLAGMATERIALCOLOR)
                 {
                     RwD3D9SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
                     RwD3D9SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_DIFFUSE);
@@ -703,7 +711,7 @@ _rxD3D9DefaultRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, R
                     RwD3D9SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
                 }
 
-                if (lastRenderFlags == 3)
+                if (lastRenderFlags == D3D9RENDERFLAGSBOTH)
                 {
                     RwD3D9SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
                     RwD3D9SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
@@ -732,7 +740,7 @@ _rxD3D9DefaultRenderCallback(RwResEntry *repEntry, void *object, RwUInt8 type, R
         instancedData++;
     }
 
-    if (lastRenderFlags == 3)
+    if (lastRenderFlags == D3D9RENDERFLAGSBOTH)
     {
         RwD3D9SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
         RwD3D9SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);

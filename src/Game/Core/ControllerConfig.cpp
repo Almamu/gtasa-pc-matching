@@ -100,7 +100,8 @@ eJOY_BUTTONS CControllerConfigManager::GetJoyButtonJustUp()
 {
     for (int ButtonNo = 0; ButtonNo < JOYBUTTON_SIXTEEN; ButtonNo++)
     {
-        if (!(m_NewJoyState.rgbButtons[ButtonNo] & 0x80) && (m_OldJoyState.rgbButtons[ButtonNo] & 0x80))
+        if (!(m_NewJoyState.rgbButtons[ButtonNo] & PAD_DI_BUTTON_DOWN) &&
+            (m_OldJoyState.rgbButtons[ButtonNo] & PAD_DI_BUTTON_DOWN))
             return (eJOY_BUTTONS)(ButtonNo + 1);
     }
     return NO_JOYBUTTONS;
@@ -110,7 +111,8 @@ eJOY_BUTTONS CControllerConfigManager::GetJoyButtonJustDown()
 {
     for (int ButtonNo = 0; ButtonNo < JOYBUTTON_SIXTEEN; ButtonNo++)
     {
-        if ((m_NewJoyState.rgbButtons[ButtonNo] & 0x80) && !(m_OldJoyState.rgbButtons[ButtonNo] & 0x80))
+        if ((m_NewJoyState.rgbButtons[ButtonNo] & PAD_DI_BUTTON_DOWN) &&
+            !(m_OldJoyState.rgbButtons[ButtonNo] & PAD_DI_BUTTON_DOWN))
             return (eJOY_BUTTONS)(ButtonNo + 1);
     }
     return NO_JOYBUTTONS;
@@ -372,57 +374,58 @@ void CControllerConfigManager::InitDefaultControlConfigMouse(const CMouseControl
 void CControllerConfigManager::InitDefaultControlConfigJoyPad(UInt32 NumButtons)
 {
     m_bJoyJustInitialised = true;
-    if (NumButtons > 16)
-        NumButtons = 16;
+    if (NumButtons > JOYBUTTON_SIXTEEN)
+        NumButtons = JOYBUTTON_SIXTEEN;
 
-    if (AllValidWinJoys.JoyStickNum[0].wVendorID == 0x3427 && AllValidWinJoys.JoyStickNum[0].wProductID == 0x1190)
+    if (AllValidWinJoys.JoyStickNum[0].wVendorID == CONTROLLER_SPECIAL_JOY_VENDOR_ID &&
+        AllValidWinJoys.JoyStickNum[0].wProductID == CONTROLLER_SPECIAL_JOY_PRODUCT_ID)
     {
         switch (NumButtons)
         {
-        case 16:
+        case JOYBUTTON_SIXTEEN:
             SetControllerKeyAssociatedWithAction(CONVERSATION_NO, JOYBUTTON_SIXTEEN, JOY_STICK);
-        case 15:
+        case JOYBUTTON_FIFTHTEEN:
             SetControllerKeyAssociatedWithAction(GROUP_CONTROL_BWD, JOYBUTTON_FIFTHTEEN, JOY_STICK);
             SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_DOWN, JOYBUTTON_FIFTHTEEN, JOY_STICK);
-        case 14:
+        case JOYBUTTON_FOURTEEN:
             SetControllerKeyAssociatedWithAction(CONVERSATION_YES, JOYBUTTON_FOURTEEN, JOY_STICK);
-        case 13:
+        case JOYBUTTON_THIRTEEN:
             SetControllerKeyAssociatedWithAction(GROUP_CONTROL_FWD, JOYBUTTON_THIRTEEN, JOY_STICK);
             SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_UP, JOYBUTTON_THIRTEEN, JOY_STICK);
-        case 12:
-        case 11:
+        case JOYBUTTON_TWELVE:
+        case JOYBUTTON_ELEVEN:
             SetControllerKeyAssociatedWithAction(PED_LOOKBEHIND, JOYBUTTON_ELEVEN, JOY_STICK);
             SetControllerKeyAssociatedWithAction(TOGGLE_SUBMISSIONS, JOYBUTTON_ELEVEN, JOY_STICK);
-        case 10:
+        case JOYBUTTON_TEN:
             SetControllerKeyAssociatedWithAction(VEHICLE_HORN, JOYBUTTON_TEN, JOY_STICK);
             SetControllerKeyAssociatedWithAction(PED_DUCK, JOYBUTTON_TEN, JOY_STICK);
-        case 9:
+        case JOYBUTTON_NINE:
             SetControllerKeyAssociatedWithAction(CAMERA_CHANGE_VIEW_ALL_SITUATIONS, JOYBUTTON_NINE, JOY_STICK);
-        case 8:
+        case JOYBUTTON_EIGHT:
             SetControllerKeyAssociatedWithAction(VEHICLE_HANDBRAKE, JOYBUTTON_EIGHT, JOY_STICK);
             SetControllerKeyAssociatedWithAction(PED_LOCK_TARGET, JOYBUTTON_EIGHT, JOY_STICK);
-        case 7:
+        case JOYBUTTON_SEVEN:
             SetControllerKeyAssociatedWithAction(PED_ANSWER_PHONE, JOYBUTTON_SEVEN, JOY_STICK);
             SetControllerKeyAssociatedWithAction(PED_FIREWEAPON_ALT, JOYBUTTON_SEVEN, JOY_STICK);
             SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON_ALT, JOYBUTTON_SEVEN, JOY_STICK);
-        case 6:
+        case JOYBUTTON_SIX:
             SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_RIGHT, JOYBUTTON_SIX, JOY_STICK);
             SetControllerKeyAssociatedWithAction(VEHICLE_LOOKRIGHT, JOYBUTTON_SIX, JOY_STICK);
-        case 5:
+        case JOYBUTTON_FIVE:
             SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_LEFT, JOYBUTTON_FIVE, JOY_STICK);
             SetControllerKeyAssociatedWithAction(VEHICLE_LOOKLEFT, JOYBUTTON_FIVE, JOY_STICK);
-        case 4:
+        case JOYBUTTON_FOUR:
             SetControllerKeyAssociatedWithAction(VEHICLE_BRAKE, JOYBUTTON_FOUR, JOY_STICK);
             SetControllerKeyAssociatedWithAction(PED_JUMPING, JOYBUTTON_FOUR, JOY_STICK);
             SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_IN, JOYBUTTON_FOUR, JOY_STICK);
-        case 3:
+        case JOYBUTTON_THREE:
             SetControllerKeyAssociatedWithAction(VEHICLE_ACCELERATE, JOYBUTTON_THREE, JOY_STICK);
             SetControllerKeyAssociatedWithAction(PED_SPRINT, JOYBUTTON_THREE, JOY_STICK);
             SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_OUT, JOYBUTTON_THREE, JOY_STICK);
-        case 2:
+        case JOYBUTTON_TWO:
             SetControllerKeyAssociatedWithAction(PED_FIREWEAPON, JOYBUTTON_TWO, JOY_STICK);
             SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON, JOYBUTTON_TWO, JOY_STICK);
-        case 1:
+        case JOYBUTTON_ONE:
             SetControllerKeyAssociatedWithAction(VEHICLE_ENTER_EXIT, JOYBUTTON_ONE, JOY_STICK);
         }
     }
@@ -430,41 +433,41 @@ void CControllerConfigManager::InitDefaultControlConfigJoyPad(UInt32 NumButtons)
     {
         switch (NumButtons)
         {
-        case 16:
+        case JOYBUTTON_SIXTEEN:
             SetControllerKeyAssociatedWithAction(CONVERSATION_NO, JOYBUTTON_SIXTEEN, JOY_STICK);
-        case 15:
+        case JOYBUTTON_FIFTHTEEN:
             SetControllerKeyAssociatedWithAction(GROUP_CONTROL_BWD, JOYBUTTON_FIFTHTEEN, JOY_STICK);
             SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_DOWN, JOYBUTTON_FIFTHTEEN, JOY_STICK);
-        case 14:
+        case JOYBUTTON_FOURTEEN:
             SetControllerKeyAssociatedWithAction(CONVERSATION_YES, JOYBUTTON_FOURTEEN, JOY_STICK);
-        case 13:
+        case JOYBUTTON_THIRTEEN:
             SetControllerKeyAssociatedWithAction(GROUP_CONTROL_FWD, JOYBUTTON_THIRTEEN, JOY_STICK);
             SetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_UP, JOYBUTTON_THIRTEEN, JOY_STICK);
-        case 12:
-        case 11:
+        case JOYBUTTON_TWELVE:
+        case JOYBUTTON_ELEVEN:
             SetControllerKeyAssociatedWithAction(PED_LOOKBEHIND, JOYBUTTON_ELEVEN, JOY_STICK);
             SetControllerKeyAssociatedWithAction(TOGGLE_SUBMISSIONS, JOYBUTTON_ELEVEN, JOY_STICK);
-        case 10:
+        case JOYBUTTON_TEN:
             SetControllerKeyAssociatedWithAction(VEHICLE_HORN, JOYBUTTON_TEN, JOY_STICK);
             SetControllerKeyAssociatedWithAction(PED_DUCK, JOYBUTTON_TEN, JOY_STICK);
-        case 9:
+        case JOYBUTTON_NINE:
             SetControllerKeyAssociatedWithAction(CAMERA_CHANGE_VIEW_ALL_SITUATIONS, JOYBUTTON_NINE, JOY_STICK);
-        case 8:
+        case JOYBUTTON_EIGHT:
             SetControllerKeyAssociatedWithAction(VEHICLE_HANDBRAKE, JOYBUTTON_EIGHT, JOY_STICK);
             SetControllerKeyAssociatedWithAction(PED_LOCK_TARGET, JOYBUTTON_EIGHT, JOY_STICK);
-        case 7:
+        case JOYBUTTON_SEVEN:
             SetControllerKeyAssociatedWithAction(PED_ANSWER_PHONE, JOYBUTTON_SEVEN, JOY_STICK);
             SetControllerKeyAssociatedWithAction(PED_FIREWEAPON_ALT, JOYBUTTON_SEVEN, JOY_STICK);
             SetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON_ALT, JOYBUTTON_SEVEN, JOY_STICK);
-        case 6:
+        case JOYBUTTON_SIX:
             SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_RIGHT, JOYBUTTON_SIX, JOY_STICK);
             SetControllerKeyAssociatedWithAction(VEHICLE_LOOKRIGHT, JOYBUTTON_SIX, JOY_STICK);
-        case 5:
+        case JOYBUTTON_FIVE:
             SetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_LEFT, JOYBUTTON_FIVE, JOY_STICK);
             SetControllerKeyAssociatedWithAction(VEHICLE_LOOKLEFT, JOYBUTTON_FIVE, JOY_STICK);
-        case 4:
+        case JOYBUTTON_FOUR:
             SetControllerKeyAssociatedWithAction(VEHICLE_ENTER_EXIT, JOYBUTTON_FOUR, JOY_STICK);
-        case 3:
+        case JOYBUTTON_THREE:
             SetControllerKeyAssociatedWithAction(VEHICLE_BRAKE, JOYBUTTON_THREE, JOY_STICK);
             SetControllerKeyAssociatedWithAction(PED_JUMPING, JOYBUTTON_THREE, JOY_STICK);
             SetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_IN, JOYBUTTON_THREE, JOY_STICK);
@@ -481,178 +484,192 @@ void CControllerConfigManager::InitDefaultControlConfigJoyPad(UInt32 NumButtons)
 
 void CControllerConfigManager::InitialiseControllerActionNameArray()
 {
-    char TempGxtString[40];
+    char TempGxtString[CONTROLLER_ACTION_NAME_LEN];
 
     AsciiToGxtChar("PED_LOOKBEHIND", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_LOOKBEHIND], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_LOOKBEHIND], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_CYCLE_WEAPON_LEFT", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_CYCLE_WEAPON_LEFT], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_CYCLE_WEAPON_LEFT], TempGxtString,
+                             CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_CYCLE_WEAPON_RIGHT", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_CYCLE_WEAPON_RIGHT], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_CYCLE_WEAPON_RIGHT], TempGxtString,
+                             CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_LOCK_TARGET", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_LOCK_TARGET], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_LOCK_TARGET], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_JUMPING", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_JUMPING], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_JUMPING], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_SPRINT", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_SPRINT], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_SPRINT], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("SNEAK_ABOUT", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_WALK], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_WALK], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_CYCLE_TARGET_LEFT", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_CYCLE_TARGET_LEFT], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_CYCLE_TARGET_LEFT], TempGxtString,
+                             CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_CYCLE_TARGET_RIGHT", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_CYCLE_TARGET_RIGHT], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_CYCLE_TARGET_RIGHT], TempGxtString,
+                             CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_LOCK_TARGET", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_LOCK_TARGET], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_LOCK_TARGET], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_CENTER_CAMERA_BEHIND_PLAYER", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_CENTER_CAMERA_BEHIND_PLAYER], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_CENTER_CAMERA_BEHIND_PLAYER], TempGxtString,
+                             CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("VEHICLE_LOOKBEHIND", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_LOOKBEHIND], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_LOOKBEHIND], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_DUCK", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_DUCK], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_DUCK], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_ANSWER_PHONE", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_ANSWER_PHONE], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_ANSWER_PHONE], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("VEHICLE_STEERLEFT", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_STEER_LEFT], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_STEER_LEFT], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("VEHICLE_STEERRIGHT", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_STEER_RIGHT], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_STEER_RIGHT], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("VEHICLE_STEERUP", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_STEER_UP], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_STEER_UP], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("VEHICLE_STEERDOWN", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_STEER_DOWN], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_STEER_DOWN], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("VEHICLE_LOOKLEFT", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_LOOKLEFT], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_LOOKLEFT], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("VEHICLE_LOOKRIGHT", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_LOOKRIGHT], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_LOOKRIGHT], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("VEHICLE_MOUSELOOK", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_MOUSELOOK], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_MOUSELOOK], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("VEHICLE_HORN", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_HORN], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_HORN], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("VEHICLE_HANDBRAKE", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_HANDBRAKE], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_HANDBRAKE], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("VEHICLE_ACCELERATE", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_ACCELERATE], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_ACCELERATE], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("VEHICLE_BRAKE", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_BRAKE], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_BRAKE], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("VEHICLE_RADIO_STATION_UP", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_RADIO_STATION_UP], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_RADIO_STATION_UP], TempGxtString,
+                             CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("VEHICLE_RADIO_STATION_DOWN", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_RADIO_STATION_DOWN], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_RADIO_STATION_DOWN], TempGxtString,
+                             CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("TOGGLE_SUBMISSIONS", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[TOGGLE_SUBMISSIONS], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[TOGGLE_SUBMISSIONS], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_SNIPER_ZOOM_IN", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_SNIPER_ZOOM_IN], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_SNIPER_ZOOM_IN], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_SNIPER_ZOOM_OUT", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_SNIPER_ZOOM_OUT], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_SNIPER_ZOOM_OUT], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_1RST_PERSON_LOOK_LEFT", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_1RST_PERSON_LOOK_LEFT], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_1RST_PERSON_LOOK_LEFT], TempGxtString,
+                             CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_1RST_PERSON_LOOK_RIGHT", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_1RST_PERSON_LOOK_RIGHT], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_1RST_PERSON_LOOK_RIGHT], TempGxtString,
+                             CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_1RST_PERSON_LOOK_UP", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_1RST_PERSON_LOOK_UP], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_1RST_PERSON_LOOK_UP], TempGxtString,
+                             CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_1RST_PERSON_LOOK_DOWN", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_1RST_PERSON_LOOK_DOWN], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_1RST_PERSON_LOOK_DOWN], TempGxtString,
+                             CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("SHOW_MOUSE_POINTER_TOGGLE", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[SHOW_MOUSE_POINTER_TOGGLE], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[SHOW_MOUSE_POINTER_TOGGLE], TempGxtString,
+                             CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("CAMERA_CHANGE_VIEW_ALL_SITUATIONS", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[CAMERA_CHANGE_VIEW_ALL_SITUATIONS], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[CAMERA_CHANGE_VIEW_ALL_SITUATIONS], TempGxtString,
+                             CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_FIREWEAPON", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_FIREWEAPON], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_FIREWEAPON], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("PED_FIREWEAPON_ALT", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[PED_FIREWEAPON_ALT], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[PED_FIREWEAPON_ALT], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("VEHICLE_FIREWEAPON", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_FIREWEAPON], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_FIREWEAPON], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("VEHICLE_FIREWEAPON_ALT", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_FIREWEAPON_ALT], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_FIREWEAPON_ALT], TempGxtString,
+                             CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("VEHICLE_ENTER_EXIT", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_ENTER_EXIT], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_ENTER_EXIT], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("CONVERSATION_NO", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[CONVERSATION_NO], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[CONVERSATION_NO], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("CONVERSATION_YES", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[CONVERSATION_YES], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[CONVERSATION_YES], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("GROUP_CONTROL_FWD", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[GROUP_CONTROL_FWD], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[GROUP_CONTROL_FWD], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("GROUP_CONTROL_BWD", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[GROUP_CONTROL_BWD], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[GROUP_CONTROL_BWD], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("GO_LEFT", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[GO_LEFT], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[GO_LEFT], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("GO_RIGHT", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[GO_RIGHT], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[GO_RIGHT], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("GO_FORWARD", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[GO_FORWARD], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[GO_FORWARD], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("GO_BACK", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[GO_BACK], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[GO_BACK], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("VEHICLE_TURRETLEFT", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_TURRETLEFT], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_TURRETLEFT], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("VEHICLE_TURRETRIGHT", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_TURRETRIGHT], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_TURRETRIGHT], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("VEHICLE_TURRETUP", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_TURRETUP], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_TURRETUP], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("VEHICLE_TURRETDOWN", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_TURRETDOWN], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[VEHICLE_TURRETDOWN], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("NETWORK_TALK", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[NETWORK_TALK], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[NETWORK_TALK], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("TOGGLE_DPAD", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[TOGGLE_DPAD], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[TOGGLE_DPAD], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("SWITCH_DEBUG_CAM_ON", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[SWITCH_DEBUG_CAM_ON], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[SWITCH_DEBUG_CAM_ON], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
 
     AsciiToGxtChar("TAKE_SCREEN_SHOT", TempGxtString);
-    CMessages::GxtStringCopy(m_arrControllerActionName[TAKE_SCREEN_SHOT], TempGxtString, 40);
+    CMessages::GxtStringCopy(m_arrControllerActionName[TAKE_SCREEN_SHOT], TempGxtString, CONTROLLER_ACTION_NAME_LEN);
     // ME (#3296): libGTASA's pszNames and ndx are mobile's loop naming its touch-widget actions (widget_camera on,
     // Android's text); PC's action list has no widget actions (rvn2, 2026-11-21)
 
@@ -686,62 +703,62 @@ void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown(RwInt32 ButtonP
             switch (ButtonPress)
             {
             case JOYBUTTON_SIXTEEN:
-                pPad->PCTempJoyState.DPadLeft = 255;
+                pPad->PCTempJoyState.DPadLeft = PAD_BUTTON_DOWN;
                 break;
             case JOYBUTTON_FIFTHTEEN:
-                pPad->PCTempJoyState.DPadDown = 255;
+                pPad->PCTempJoyState.DPadDown = PAD_BUTTON_DOWN;
                 break;
             case JOYBUTTON_FOURTEEN:
-                pPad->PCTempJoyState.DPadRight = 255;
+                pPad->PCTempJoyState.DPadRight = PAD_BUTTON_DOWN;
                 break;
             case JOYBUTTON_THIRTEEN:
-                pPad->PCTempJoyState.DPadUp = 255;
+                pPad->PCTempJoyState.DPadUp = PAD_BUTTON_DOWN;
                 break;
             case JOYBUTTON_TWELVE:
                 if (PadNumber == 1)
-                    pPad->PCTempJoyState.Start = 255;
+                    pPad->PCTempJoyState.Start = PAD_BUTTON_DOWN;
                 break;
             case JOYBUTTON_ELEVEN:
-                pPad->PCTempJoyState.ShockButtonR = 255;
+                pPad->PCTempJoyState.ShockButtonR = PAD_BUTTON_DOWN;
                 break;
             case JOYBUTTON_TEN:
-                pPad->PCTempJoyState.ShockButtonL = 255;
+                pPad->PCTempJoyState.ShockButtonL = PAD_BUTTON_DOWN;
                 break;
             case JOYBUTTON_NINE:
-                pPad->PCTempJoyState.Select = 255;
+                pPad->PCTempJoyState.Select = PAD_BUTTON_DOWN;
                 break;
             case JOYBUTTON_EIGHT:
-                pPad->PCTempJoyState.RightShoulder1 = 255;
+                pPad->PCTempJoyState.RightShoulder1 = PAD_BUTTON_DOWN;
                 break;
             case JOYBUTTON_SEVEN:
-                pPad->PCTempJoyState.LeftShoulder1 = 255;
+                pPad->PCTempJoyState.LeftShoulder1 = PAD_BUTTON_DOWN;
                 break;
             case JOYBUTTON_SIX:
-                pPad->PCTempJoyState.RightShoulder2 = 255;
+                pPad->PCTempJoyState.RightShoulder2 = PAD_BUTTON_DOWN;
                 break;
             case JOYBUTTON_FIVE:
-                pPad->PCTempJoyState.LeftShoulder2 = 255;
+                pPad->PCTempJoyState.LeftShoulder2 = PAD_BUTTON_DOWN;
                 break;
             }
 
             // The face-button switches count down like the first switch (whose lines go 16 to 5); only the else
             // switch's order shows in the code: case 1 has to be last, or the early exits branch to another return.
-            if (AllValidWinJoys.JoyStickNum[0].wVendorID == 0x3427 &&
-                AllValidWinJoys.JoyStickNum[0].wProductID == 0x1190)
+            if (AllValidWinJoys.JoyStickNum[0].wVendorID == CONTROLLER_SPECIAL_JOY_VENDOR_ID &&
+                AllValidWinJoys.JoyStickNum[0].wProductID == CONTROLLER_SPECIAL_JOY_PRODUCT_ID)
             {
                 switch (ButtonPress)
                 {
                 case JOYBUTTON_FOUR:
-                    pPad->PCTempJoyState.ButtonSquare = 255;
+                    pPad->PCTempJoyState.ButtonSquare = PAD_BUTTON_DOWN;
                     break;
                 case JOYBUTTON_THREE:
-                    pPad->PCTempJoyState.ButtonCross = 255;
+                    pPad->PCTempJoyState.ButtonCross = PAD_BUTTON_DOWN;
                     break;
                 case JOYBUTTON_TWO:
-                    pPad->PCTempJoyState.ButtonCircle = 255;
+                    pPad->PCTempJoyState.ButtonCircle = PAD_BUTTON_DOWN;
                     break;
                 case JOYBUTTON_ONE:
-                    pPad->PCTempJoyState.ButtonTriangle = 255;
+                    pPad->PCTempJoyState.ButtonTriangle = PAD_BUTTON_DOWN;
                     break;
                 }
             }
@@ -750,16 +767,16 @@ void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonDown(RwInt32 ButtonP
                 switch (ButtonPress)
                 {
                 case JOYBUTTON_FOUR:
-                    pPad->PCTempJoyState.ButtonTriangle = 255;
+                    pPad->PCTempJoyState.ButtonTriangle = PAD_BUTTON_DOWN;
                     break;
                 case JOYBUTTON_THREE:
-                    pPad->PCTempJoyState.ButtonSquare = 255;
+                    pPad->PCTempJoyState.ButtonSquare = PAD_BUTTON_DOWN;
                     break;
                 case JOYBUTTON_TWO:
-                    pPad->PCTempJoyState.ButtonCross = 255;
+                    pPad->PCTempJoyState.ButtonCross = PAD_BUTTON_DOWN;
                     break;
                 case JOYBUTTON_ONE:
-                    pPad->PCTempJoyState.ButtonCircle = 255;
+                    pPad->PCTempJoyState.ButtonCircle = PAD_BUTTON_DOWN;
                     break;
                 }
             }
@@ -869,28 +886,28 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(RwInt3
                                                                           CControllerState &ControllerToUpdate)
 {
     if (GetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON, ControllerType) == ButtonPress)
-        ControllerToUpdate.ButtonCircle = 255;
+        ControllerToUpdate.ButtonCircle = PAD_BUTTON_DOWN;
     if (GetControllerKeyAssociatedWithAction(VEHICLE_FIREWEAPON_ALT, ControllerType) == ButtonPress)
-        ControllerToUpdate.LeftShoulder1 = 255;
+        ControllerToUpdate.LeftShoulder1 = PAD_BUTTON_DOWN;
     if (GetControllerKeyAssociatedWithAction(VEHICLE_LOOKBEHIND, ControllerType) == ButtonPress)
     {
-        ControllerToUpdate.LeftShoulder2 = 255;
-        ControllerToUpdate.RightShoulder2 = 255;
+        ControllerToUpdate.LeftShoulder2 = PAD_BUTTON_DOWN;
+        ControllerToUpdate.RightShoulder2 = PAD_BUTTON_DOWN;
     }
     if (GetControllerKeyAssociatedWithAction(VEHICLE_LOOKLEFT, ControllerType) == ButtonPress)
-        ControllerToUpdate.LeftShoulder2 = 255;
+        ControllerToUpdate.LeftShoulder2 = PAD_BUTTON_DOWN;
     if (GetControllerKeyAssociatedWithAction(VEHICLE_LOOKRIGHT, ControllerType) == ButtonPress)
-        ControllerToUpdate.RightShoulder2 = 255;
+        ControllerToUpdate.RightShoulder2 = PAD_BUTTON_DOWN;
     if (GetControllerKeyAssociatedWithAction(VEHICLE_MOUSELOOK, ControllerType) == ButtonPress)
-        ControllerToUpdate.m_bVehicleMouseLook = 255;
+        ControllerToUpdate.m_bVehicleMouseLook = PAD_BUTTON_DOWN;
     if (GetControllerKeyAssociatedWithAction(VEHICLE_HORN, ControllerType) == ButtonPress)
-        ControllerToUpdate.ShockButtonL = 255;
+        ControllerToUpdate.ShockButtonL = PAD_BUTTON_DOWN;
     if (GetControllerKeyAssociatedWithAction(VEHICLE_HANDBRAKE, ControllerType) == ButtonPress)
-        ControllerToUpdate.RightShoulder1 = 255;
+        ControllerToUpdate.RightShoulder1 = PAD_BUTTON_DOWN;
     if (GetControllerKeyAssociatedWithAction(VEHICLE_ACCELERATE, ControllerType) == ButtonPress)
-        ControllerToUpdate.ButtonCross = 255;
+        ControllerToUpdate.ButtonCross = PAD_BUTTON_DOWN;
     if (GetControllerKeyAssociatedWithAction(VEHICLE_BRAKE, ControllerType) == ButtonPress)
-        ControllerToUpdate.ButtonSquare = 255;
+        ControllerToUpdate.ButtonSquare = PAD_BUTTON_DOWN;
     if (GetControllerKeyAssociatedWithAction(VEHICLE_STEER_UP, ControllerType) == ButtonPress)
     {
         if (m_bStickL_Up_Dwn_MovementBothDown[ControllerType])
@@ -900,7 +917,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(RwInt3
         }
         else
         {
-            ControllerToUpdate.LeftStickY = -128;
+            ControllerToUpdate.LeftStickY = -PAD_STICK_MAX;
         }
     }
     if (GetControllerKeyAssociatedWithAction(VEHICLE_STEER_DOWN, ControllerType) == ButtonPress)
@@ -912,7 +929,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(RwInt3
         }
         else
         {
-            ControllerToUpdate.LeftStickY = 128;
+            ControllerToUpdate.LeftStickY = PAD_STICK_MAX;
         }
     }
     if (GetControllerKeyAssociatedWithAction(VEHICLE_STEER_LEFT, ControllerType) == ButtonPress)
@@ -924,7 +941,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(RwInt3
         }
         else
         {
-            ControllerToUpdate.LeftStickX = -128;
+            ControllerToUpdate.LeftStickX = -PAD_STICK_MAX;
         }
     }
     if (GetControllerKeyAssociatedWithAction(VEHICLE_STEER_RIGHT, ControllerType) == ButtonPress)
@@ -936,63 +953,63 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_Driving(RwInt3
         }
         else
         {
-            ControllerToUpdate.LeftStickX = 128;
+            ControllerToUpdate.LeftStickX = PAD_STICK_MAX;
         }
     }
     if (GetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_UP, ControllerType) == ButtonPress)
-        ControllerToUpdate.DPadUp = 255;
+        ControllerToUpdate.DPadUp = PAD_BUTTON_DOWN;
     if (GetControllerKeyAssociatedWithAction(VEHICLE_RADIO_STATION_DOWN, ControllerType) == ButtonPress)
-        ControllerToUpdate.DPadDown = 255;
+        ControllerToUpdate.DPadDown = PAD_BUTTON_DOWN;
     if (GetControllerKeyAssociatedWithAction(VEHICLE_RADIO_TRACK_SKIP, ControllerType) == ButtonPress)
-        ControllerToUpdate.m_bRadioTrackSkip = 255;
+        ControllerToUpdate.m_bRadioTrackSkip = PAD_BUTTON_DOWN;
     if (GetControllerKeyAssociatedWithAction(TOGGLE_SUBMISSIONS, ControllerType) == ButtonPress)
-        ControllerToUpdate.ShockButtonR = 255;
+        ControllerToUpdate.ShockButtonR = PAD_BUTTON_DOWN;
     if (GetControllerKeyAssociatedWithAction(VEHICLE_TURRETLEFT, ControllerType) == ButtonPress)
     {
-        if (ControllerToUpdate.RightStickX == 128 || m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType])
+        if (ControllerToUpdate.RightStickX == PAD_STICK_MAX || m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType])
         {
             ControllerToUpdate.RightStickX = 0;
             m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType] = true;
         }
         else
         {
-            ControllerToUpdate.RightStickX = -128;
+            ControllerToUpdate.RightStickX = -PAD_STICK_MAX;
         }
     }
     if (GetControllerKeyAssociatedWithAction(VEHICLE_TURRETRIGHT, ControllerType) == ButtonPress)
     {
-        if (ControllerToUpdate.RightStickX == -128 || m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType])
+        if (ControllerToUpdate.RightStickX == -PAD_STICK_MAX || m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType])
         {
             ControllerToUpdate.RightStickX = 0;
             m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType] = true;
         }
         else
         {
-            ControllerToUpdate.RightStickX = 128;
+            ControllerToUpdate.RightStickX = PAD_STICK_MAX;
         }
     }
     if (GetControllerKeyAssociatedWithAction(VEHICLE_TURRETUP, ControllerType) == ButtonPress)
     {
-        if (ControllerToUpdate.RightStickY == -128 || m_bStickR_Up_Dwn_MovementBothDown[ControllerType])
+        if (ControllerToUpdate.RightStickY == -PAD_STICK_MAX || m_bStickR_Up_Dwn_MovementBothDown[ControllerType])
         {
             ControllerToUpdate.RightStickY = 0;
             m_bStickR_Up_Dwn_MovementBothDown[ControllerType] = true;
         }
         else
         {
-            ControllerToUpdate.RightStickY = 128;
+            ControllerToUpdate.RightStickY = PAD_STICK_MAX;
         }
     }
     if (GetControllerKeyAssociatedWithAction(VEHICLE_TURRETDOWN, ControllerType) == ButtonPress)
     {
-        if (ControllerToUpdate.RightStickY == 128 || m_bStickR_Up_Dwn_MovementBothDown[ControllerType])
+        if (ControllerToUpdate.RightStickY == PAD_STICK_MAX || m_bStickR_Up_Dwn_MovementBothDown[ControllerType])
         {
             ControllerToUpdate.RightStickY = 0;
             m_bStickR_Up_Dwn_MovementBothDown[ControllerType] = true;
         }
         else
         {
-            ControllerToUpdate.RightStickY = -128;
+            ControllerToUpdate.RightStickY = -PAD_STICK_MAX;
         }
     }
 }
@@ -1002,11 +1019,11 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstPersonOnl
                                                                                   CControllerState &ControllerToUpdate)
 {
     if (GetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_IN, ControllerType) == ButtonPress)
-        ControllerToUpdate.ButtonSquare = 255;
+        ControllerToUpdate.ButtonSquare = PAD_BUTTON_DOWN;
     if (GetControllerKeyAssociatedWithAction(PED_SNIPER_ZOOM_OUT, ControllerType) == ButtonPress)
-        ControllerToUpdate.ButtonCross = 255;
+        ControllerToUpdate.ButtonCross = PAD_BUTTON_DOWN;
     if (GetControllerKeyAssociatedWithAction(PED_DUCK, ControllerType) == ButtonPress)
-        ControllerToUpdate.ShockButtonL = 255;
+        ControllerToUpdate.ShockButtonL = PAD_BUTTON_DOWN;
 }
 
 void CControllerConfigManager::AffectControllerStateOn_ButtonDown_ThirdPersonOnly(RwInt32 ButtonPress,
@@ -1014,23 +1031,23 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_ThirdPersonOnl
                                                                                   CControllerState &ControllerToUpdate)
 {
     if (GetControllerKeyAssociatedWithAction(PED_LOOKBEHIND, ControllerType) == ButtonPress)
-        ControllerToUpdate.ShockButtonR = 255;
+        ControllerToUpdate.ShockButtonR = PAD_BUTTON_DOWN;
     if (GetControllerKeyAssociatedWithAction(PED_JUMPING, ControllerType) == ButtonPress)
-        ControllerToUpdate.ButtonSquare = 255;
+        ControllerToUpdate.ButtonSquare = PAD_BUTTON_DOWN;
     if (GetControllerKeyAssociatedWithAction(PED_ANSWER_PHONE, ControllerType) == ButtonPress)
-        ControllerToUpdate.LeftShoulder1 = 255;
+        ControllerToUpdate.LeftShoulder1 = PAD_BUTTON_DOWN;
     if (GetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_LEFT, ControllerType) == ButtonPress)
-        ControllerToUpdate.LeftShoulder2 = 255;
+        ControllerToUpdate.LeftShoulder2 = PAD_BUTTON_DOWN;
     if (GetControllerKeyAssociatedWithAction(PED_CYCLE_WEAPON_RIGHT, ControllerType) == ButtonPress)
-        ControllerToUpdate.RightShoulder2 = 255;
+        ControllerToUpdate.RightShoulder2 = PAD_BUTTON_DOWN;
     if (GetControllerKeyAssociatedWithAction(PED_SPRINT, ControllerType) == ButtonPress)
-        ControllerToUpdate.ButtonCross = 255;
+        ControllerToUpdate.ButtonCross = PAD_BUTTON_DOWN;
     if (GetControllerKeyAssociatedWithAction(PED_DUCK, ControllerType) == ButtonPress)
-        ControllerToUpdate.ShockButtonL = 255;
+        ControllerToUpdate.ShockButtonL = PAD_BUTTON_DOWN;
     if (FrontEndMenuManager.m_ControlMethod == CONTROL_METHOD_JOYPAD)
     {
         if (GetControllerKeyAssociatedWithAction(PED_CENTER_CAMERA_BEHIND_PLAYER, ControllerType) == ButtonPress)
-            ControllerToUpdate.LeftShoulder1 = 255;
+            ControllerToUpdate.LeftShoulder1 = PAD_BUTTON_DOWN;
     }
 }
 
@@ -1040,11 +1057,11 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstAndThirdP
     CPad *pPad0 = CPad::GetPad(0);
 
     if (GetControllerKeyAssociatedWithAction(PED_FIREWEAPON, ControllerType) == ButtonPress)
-        ControllerToUpdate.ButtonCircle = 255;
+        ControllerToUpdate.ButtonCircle = PAD_BUTTON_DOWN;
     if (GetControllerKeyAssociatedWithAction(PED_FIREWEAPON_ALT, ControllerType) == ButtonPress)
-        ControllerToUpdate.LeftShoulder1 = 255;
+        ControllerToUpdate.LeftShoulder1 = PAD_BUTTON_DOWN;
     if (GetControllerKeyAssociatedWithAction(PED_LOCK_TARGET, ControllerType) == ButtonPress)
-        ControllerToUpdate.RightShoulder1 = 255;
+        ControllerToUpdate.RightShoulder1 = PAD_BUTTON_DOWN;
     if (GetControllerKeyAssociatedWithAction(GO_FORWARD, ControllerType) == ButtonPress)
     {
         if (m_bStickL_Up_Dwn_MovementBothDown[ControllerType])
@@ -1054,7 +1071,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstAndThirdP
         }
         else
         {
-            ControllerToUpdate.LeftStickY = -128;
+            ControllerToUpdate.LeftStickY = -PAD_STICK_MAX;
         }
     }
     if (GetControllerKeyAssociatedWithAction(GO_BACK, ControllerType) == ButtonPress)
@@ -1066,7 +1083,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstAndThirdP
         }
         else
         {
-            ControllerToUpdate.LeftStickY = 128;
+            ControllerToUpdate.LeftStickY = PAD_STICK_MAX;
         }
     }
     if (GetControllerKeyAssociatedWithAction(GO_LEFT, ControllerType) == ButtonPress)
@@ -1078,7 +1095,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstAndThirdP
         }
         else
         {
-            ControllerToUpdate.LeftStickX = -128;
+            ControllerToUpdate.LeftStickX = -PAD_STICK_MAX;
         }
     }
     if (GetControllerKeyAssociatedWithAction(GO_RIGHT, ControllerType) == ButtonPress)
@@ -1090,11 +1107,11 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstAndThirdP
         }
         else
         {
-            ControllerToUpdate.LeftStickX = 128;
+            ControllerToUpdate.LeftStickX = PAD_STICK_MAX;
         }
     }
     if (GetControllerKeyAssociatedWithAction(PED_WALK, ControllerType) == ButtonPress)
-        ControllerToUpdate.m_bPedWalk = 255;
+        ControllerToUpdate.m_bPedWalk = PAD_BUTTON_DOWN;
     if (GetControllerKeyAssociatedWithAction(GROUP_CONTROL_FWD, ControllerType) == ButtonPress)
     {
         if (ControllerToUpdate.DPadDown)
@@ -1104,7 +1121,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstAndThirdP
         }
         else
         {
-            ControllerToUpdate.DPadUp = 255;
+            ControllerToUpdate.DPadUp = PAD_BUTTON_DOWN;
         }
     }
     if (GetControllerKeyAssociatedWithAction(GROUP_CONTROL_BWD, ControllerType) == ButtonPress)
@@ -1116,57 +1133,57 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_FirstAndThirdP
         }
         else
         {
-            ControllerToUpdate.DPadDown = 255;
+            ControllerToUpdate.DPadDown = PAD_BUTTON_DOWN;
         }
     }
     if (GetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_LEFT, ControllerType) == ButtonPress)
     {
-        if (ControllerToUpdate.RightStickX == 128 || m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType])
+        if (ControllerToUpdate.RightStickX == PAD_STICK_MAX || m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType])
         {
             ControllerToUpdate.RightStickX = 0;
             m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType] = true;
         }
         else
         {
-            ControllerToUpdate.RightStickX = -128;
+            ControllerToUpdate.RightStickX = -PAD_STICK_MAX;
         }
     }
     if (GetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_RIGHT, ControllerType) == ButtonPress)
     {
-        if (ControllerToUpdate.RightStickX == -128 || m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType])
+        if (ControllerToUpdate.RightStickX == -PAD_STICK_MAX || m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType])
         {
             ControllerToUpdate.RightStickX = 0;
             m_bStickR_X_Rgh_Lft_MovementBothDown[ControllerType] = true;
         }
         else
         {
-            ControllerToUpdate.RightStickX = 128;
+            ControllerToUpdate.RightStickX = PAD_STICK_MAX;
         }
     }
     if (FrontEndMenuManager.m_ControlMethod == CONTROL_METHOD_JOYPAD)
     {
         if (GetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_UP, ControllerType) == ButtonPress)
         {
-            if (ControllerToUpdate.RightStickY == -128 || m_bStickR_Up_Dwn_MovementBothDown[ControllerType])
+            if (ControllerToUpdate.RightStickY == -PAD_STICK_MAX || m_bStickR_Up_Dwn_MovementBothDown[ControllerType])
             {
                 ControllerToUpdate.RightStickY = 0;
                 m_bStickR_Up_Dwn_MovementBothDown[ControllerType] = true;
             }
             else
             {
-                ControllerToUpdate.RightStickY = 128;
+                ControllerToUpdate.RightStickY = PAD_STICK_MAX;
             }
         }
         if (GetControllerKeyAssociatedWithAction(PED_1RST_PERSON_LOOK_DOWN, ControllerType) == ButtonPress)
         {
-            if (ControllerToUpdate.RightStickY == 128 || m_bStickR_Up_Dwn_MovementBothDown[ControllerType])
+            if (ControllerToUpdate.RightStickY == PAD_STICK_MAX || m_bStickR_Up_Dwn_MovementBothDown[ControllerType])
             {
                 ControllerToUpdate.RightStickY = 0;
                 m_bStickR_Up_Dwn_MovementBothDown[ControllerType] = true;
             }
             else
             {
-                ControllerToUpdate.RightStickY = -128;
+                ControllerToUpdate.RightStickY = -PAD_STICK_MAX;
             }
         }
     }
@@ -1177,7 +1194,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_AllStates(RwIn
                                                                             CControllerState &ControllerToUpdate)
 {
     if (GetControllerKeyAssociatedWithAction(CAMERA_CHANGE_VIEW_ALL_SITUATIONS, ControllerType) == ButtonPress)
-        ControllerToUpdate.Select = 255;
+        ControllerToUpdate.Select = PAD_BUTTON_DOWN;
     if (GetControllerKeyAssociatedWithAction(CONVERSATION_NO, ControllerType) == ButtonPress)
     {
         if (ControllerToUpdate.DPadRight)
@@ -1187,7 +1204,7 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_AllStates(RwIn
         }
         else
         {
-            ControllerToUpdate.DPadLeft = 255;
+            ControllerToUpdate.DPadLeft = PAD_BUTTON_DOWN;
         }
     }
     if (GetControllerKeyAssociatedWithAction(CONVERSATION_YES, ControllerType) == ButtonPress)
@@ -1199,18 +1216,18 @@ void CControllerConfigManager::AffectControllerStateOn_ButtonDown_AllStates(RwIn
         }
         else
         {
-            ControllerToUpdate.DPadRight = 255;
+            ControllerToUpdate.DPadRight = PAD_BUTTON_DOWN;
         }
     }
     if (GetControllerKeyAssociatedWithAction(NETWORK_TALK, ControllerType) == ButtonPress)
-        ControllerToUpdate.m_bChatIndicated = 255;
+        ControllerToUpdate.m_bChatIndicated = PAD_BUTTON_DOWN;
 }
 
 void CControllerConfigManager::AffectControllerStateOn_ButtonDown_VehicleAndThirdPersonOnly(
     RwInt32 ButtonPress, eControllerType ControllerType, CControllerState &ControllerToUpdate)
 {
     if (GetControllerKeyAssociatedWithAction(VEHICLE_ENTER_EXIT, ControllerType) == ButtonPress)
-        ControllerToUpdate.ButtonTriangle = 255;
+        ControllerToUpdate.ButtonTriangle = PAD_BUTTON_DOWN;
 }
 
 void CControllerConfigManager::AffectControllerStateOn_ButtonDown_DebugStuff(RwInt32 ButtonPress,
@@ -1268,8 +1285,8 @@ void CControllerConfigManager::UpdateJoyInConfigMenus_ButtonUp(RwInt32 ButtonPre
 
             // The face-button switches count down like the first switch (whose lines go 16 to 5); only the else
             // switch's order shows in the code: case 1 has to be last, or the early exits branch to another return.
-            if (AllValidWinJoys.JoyStickNum[0].wVendorID == 0x3427 &&
-                AllValidWinJoys.JoyStickNum[0].wProductID == 0x1190)
+            if (AllValidWinJoys.JoyStickNum[0].wVendorID == CONTROLLER_SPECIAL_JOY_VENDOR_ID &&
+                AllValidWinJoys.JoyStickNum[0].wProductID == CONTROLLER_SPECIAL_JOY_PRODUCT_ID)
             {
                 switch (ButtonPress)
                 {
@@ -1447,7 +1464,7 @@ bool CControllerConfigManager::GetIsKeyboardKeyDown(RsKeyCodes RwKeyCodeToCheck)
             return true;
     }
 
-    for (int i = 0; i < 12; i++)
+    for (int i = 0; i < PAD_NUM_FUNCTION_KEYS; i++)
     {
         if (i + rsF1 == RwKeyCodeToCheck)
         {
@@ -1646,7 +1663,7 @@ bool CControllerConfigManager::GetIsKeyboardKeyJustDown(RsKeyCodes RwKeyCodeToCh
             return true;
     }
 
-    for (int i = 0; i < 12; i++)
+    for (int i = 0; i < PAD_NUM_FUNCTION_KEYS; i++)
     {
         if (i + rsF1 == RwKeyCodeToCheck)
         {

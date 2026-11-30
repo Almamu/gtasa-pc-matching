@@ -84,6 +84,10 @@ CAnimBlendAssocationCallback FindCBFunction(UInt8 ID)
     return CBArray[ID];
 }
 
+// a panel's status's place in m_Panels, and its status in a m_Panels
+#define PANEL_SHIFT(Panel) ((Panel) * DT_PANEL_STATUS_BITS)  // real name unknown
+#define PANEL_STATUS(Panels, Panel) (((Panels) >> PANEL_SHIFT(Panel)) & DT_PANEL_STATUS_MASK)  // real name unknown
+
 // PanelDamage is a CDamageManager::m_Panels: a 4-bit status per panel (ePanels) at bit 4 * panel. Copy each panel's
 // status that differs and let the car show it; the rear panels have no SetPanelDamage. Comparing the masked words, as
 // Android's source has it, gives and/and/cmp for every panel, where this asm tests (m_Panels ^ PanelDamage) for all but
@@ -92,50 +96,57 @@ void ApplyPanelDamageToCar(UInt32 PanelDamage, CAutomobile *pVeh, bool bDontSpaw
 {
     UInt32 Mask;
 
-    Mask = 0xf << 0;
-    if (((pVeh->Damage.m_Panels >> 0) & 0xf) != ((PanelDamage >> 0) & 0xf))
+    Mask = DT_PANEL_STATUS_MASK << PANEL_SHIFT(FRONT_LEFT_PANEL);
+    if (PANEL_STATUS(pVeh->Damage.m_Panels, FRONT_LEFT_PANEL) != PANEL_STATUS(PanelDamage, FRONT_LEFT_PANEL))
     {
-        pVeh->Damage.m_Panels = (pVeh->Damage.m_Panels & ~Mask) | (((PanelDamage >> 0) & 0xf) << 0);
+        pVeh->Damage.m_Panels = (pVeh->Damage.m_Panels & ~Mask) |
+                                (PANEL_STATUS(PanelDamage, FRONT_LEFT_PANEL) << PANEL_SHIFT(FRONT_LEFT_PANEL));
         pVeh->SetPanelDamage(FRONT_LEFT_PANEL, bDontSpawnStuff);
     }
 
-    Mask = 0xf << 4;
-    if (((pVeh->Damage.m_Panels >> 4) & 0xf) != ((PanelDamage >> 4) & 0xf))
+    Mask = DT_PANEL_STATUS_MASK << PANEL_SHIFT(FRONT_RIGHT_PANEL);
+    if (PANEL_STATUS(pVeh->Damage.m_Panels, FRONT_RIGHT_PANEL) != PANEL_STATUS(PanelDamage, FRONT_RIGHT_PANEL))
     {
-        pVeh->Damage.m_Panels = (pVeh->Damage.m_Panels & ~Mask) | (((PanelDamage >> 4) & 0xf) << 4);
+        pVeh->Damage.m_Panels = (pVeh->Damage.m_Panels & ~Mask) |
+                                (PANEL_STATUS(PanelDamage, FRONT_RIGHT_PANEL) << PANEL_SHIFT(FRONT_RIGHT_PANEL));
         pVeh->SetPanelDamage(FRONT_RIGHT_PANEL, bDontSpawnStuff);
     }
 
-    Mask = 0xf << 8;  // REAR_LEFT_PANEL
-    if (((pVeh->Damage.m_Panels >> 8) & 0xf) != ((PanelDamage >> 8) & 0xf))
+    Mask = DT_PANEL_STATUS_MASK << PANEL_SHIFT(REAR_LEFT_PANEL);
+    if (PANEL_STATUS(pVeh->Damage.m_Panels, REAR_LEFT_PANEL) != PANEL_STATUS(PanelDamage, REAR_LEFT_PANEL))
     {
-        pVeh->Damage.m_Panels = (pVeh->Damage.m_Panels & ~Mask) | (((PanelDamage >> 8) & 0xf) << 8);
+        pVeh->Damage.m_Panels = (pVeh->Damage.m_Panels & ~Mask) |
+                                (PANEL_STATUS(PanelDamage, REAR_LEFT_PANEL) << PANEL_SHIFT(REAR_LEFT_PANEL));
     }
 
-    Mask = 0xf << 12;  // REAR_RIGHT_PANEL
-    if (((pVeh->Damage.m_Panels >> 12) & 0xf) != ((PanelDamage >> 12) & 0xf))
+    Mask = DT_PANEL_STATUS_MASK << PANEL_SHIFT(REAR_RIGHT_PANEL);
+    if (PANEL_STATUS(pVeh->Damage.m_Panels, REAR_RIGHT_PANEL) != PANEL_STATUS(PanelDamage, REAR_RIGHT_PANEL))
     {
-        pVeh->Damage.m_Panels = (pVeh->Damage.m_Panels & ~Mask) | (((PanelDamage >> 12) & 0xf) << 12);
+        pVeh->Damage.m_Panels = (pVeh->Damage.m_Panels & ~Mask) |
+                                (PANEL_STATUS(PanelDamage, REAR_RIGHT_PANEL) << PANEL_SHIFT(REAR_RIGHT_PANEL));
     }
 
-    Mask = 0xf << 16;
-    if (((pVeh->Damage.m_Panels >> 16) & 0xf) != ((PanelDamage >> 16) & 0xf))
+    Mask = DT_PANEL_STATUS_MASK << PANEL_SHIFT(WINDSCREEN_PANEL);
+    if (PANEL_STATUS(pVeh->Damage.m_Panels, WINDSCREEN_PANEL) != PANEL_STATUS(PanelDamage, WINDSCREEN_PANEL))
     {
-        pVeh->Damage.m_Panels = (pVeh->Damage.m_Panels & ~Mask) | (((PanelDamage >> 16) & 0xf) << 16);
+        pVeh->Damage.m_Panels = (pVeh->Damage.m_Panels & ~Mask) |
+                                (PANEL_STATUS(PanelDamage, WINDSCREEN_PANEL) << PANEL_SHIFT(WINDSCREEN_PANEL));
         pVeh->SetPanelDamage(WINDSCREEN_PANEL, bDontSpawnStuff);
     }
 
-    Mask = 0xf << 20;
-    if (((pVeh->Damage.m_Panels >> 20) & 0xf) != ((PanelDamage >> 20) & 0xf))
+    Mask = DT_PANEL_STATUS_MASK << PANEL_SHIFT(FRONT_BUMPER);
+    if (PANEL_STATUS(pVeh->Damage.m_Panels, FRONT_BUMPER) != PANEL_STATUS(PanelDamage, FRONT_BUMPER))
     {
-        pVeh->Damage.m_Panels = (pVeh->Damage.m_Panels & ~Mask) | (((PanelDamage >> 20) & 0xf) << 20);
+        pVeh->Damage.m_Panels = (pVeh->Damage.m_Panels & ~Mask) |
+                                (PANEL_STATUS(PanelDamage, FRONT_BUMPER) << PANEL_SHIFT(FRONT_BUMPER));
         pVeh->SetBumperDamage(FRONT_BUMPER, bDontSpawnStuff);
     }
 
-    Mask = 0xf << 24;
-    if (((pVeh->Damage.m_Panels >> 24) & 0xf) != ((PanelDamage >> 24) & 0xf))
+    Mask = DT_PANEL_STATUS_MASK << PANEL_SHIFT(REAR_BUMPER);
+    if (PANEL_STATUS(pVeh->Damage.m_Panels, REAR_BUMPER) != PANEL_STATUS(PanelDamage, REAR_BUMPER))
     {
-        pVeh->Damage.m_Panels = (pVeh->Damage.m_Panels & ~Mask) | (((PanelDamage >> 24) & 0xf) << 24);
+        pVeh->Damage.m_Panels = (pVeh->Damage.m_Panels & ~Mask) |
+                                (PANEL_STATUS(PanelDamage, REAR_BUMPER) << PANEL_SHIFT(REAR_BUMPER));
         pVeh->SetBumperDamage(REAR_BUMPER, bDontSpawnStuff);
     }
 }

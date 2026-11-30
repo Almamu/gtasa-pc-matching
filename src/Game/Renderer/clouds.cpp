@@ -26,9 +26,9 @@
 // The file's .data is in the DWARF's line order, as the original's is (8d5370-8d579c): the rainbow's colours (86-88),
 // the volumetric clouds' values, the low clouds (113-115), the stars (160-162), RandomArray (1056) and
 // fgMovingFogAlphaFader (2602), so they're all defined here
-static UInt8 BowRed[6] = {30, 30, 30, 10, 0, 15};
-static UInt8 BowGreen[6] = {0, 15, 30, 30, 0, 0};
-static UInt8 BowBlue[6] = {0, 0, 0, 10, 30, 30};
+static UInt8 BowRed[NUM_RAINBOW_BANDS] = {30, 30, 30, 10, 0, 15};
+static UInt8 BowGreen[NUM_RAINBOW_BANDS] = {0, 15, 30, 30, 0, 0};
+static UInt8 BowBlue[NUM_RAINBOW_BANDS] = {0, 0, 0, 10, 30, 30};
 
 float CClouds::m_fVolumetricCloudDensity = 1.0f;
 bool CClouds::m_bVolumetricCloudHeightSwitch = true;
@@ -58,9 +58,9 @@ float CClouds::m_fVolumetricCloudMaxDistance;
 CClouds::volumeClouds CClouds::ms_vc;
 CClouds::movingFog CClouds::ms_mf;
 
-static float LowCloudsX[12] = {1.0f, 0.7f, 0.0f, -0.7f, -1.0f, -0.7f, 0.0f, 0.7f, 0.8f, -0.8f, 0.4f, -0.4f};
-static float LowCloudsY[12] = {0.0f, -0.7f, -1.0f, -0.7f, 0.0f, 0.7f, 1.0f, 0.7f, 0.4f, 0.4f, -0.8f, -0.8f};
-static float LowCloudsZ[12] = {0.0f, 1.0f, 0.5f, 0.0f, 1.0f, 0.3f, 0.9f, 0.4f, 1.3f, 1.4f, 1.2f, 1.7f};
+static float LowCloudsX[NUM_LOW_CLOUDS] = {1.0f, 0.7f, 0.0f, -0.7f, -1.0f, -0.7f, 0.0f, 0.7f, 0.8f, -0.8f, 0.4f, -0.4f};
+static float LowCloudsY[NUM_LOW_CLOUDS] = {0.0f, -0.7f, -1.0f, -0.7f, 0.0f, 0.7f, 1.0f, 0.7f, 0.4f, 0.4f, -0.8f, -0.8f};
+static float LowCloudsZ[NUM_LOW_CLOUDS] = {0.0f, 1.0f, 0.5f, 0.0f, 1.0f, 0.3f, 0.9f, 0.4f, 1.3f, 1.4f, 1.2f, 1.7f};
 
 // real name unknown: nothing on PC reads these 113 floats, between LowCloudsZ and StarCoorsX in the original's .data
 // (8d5428-8d55ec), with no counterpart in Android or the DWARF; cl 8-aligns an array this large, as the zeros before it
@@ -75,12 +75,12 @@ float aUnusedCloudValues[113] = {
     1.2f,   0.3f,   0.7f,   1.4f,   0.0f,   0.1f,   0.5f,   0.4f,   0.55f,  0.75f,  1.0f,   1.4f,   1.7f,   2.0f,   2.0f,
     2.3f,   1.9f,   2.4f,   2.0f,   2.0f,   1.5f,   1.2f,   1.7f,   1.5f,   2.1f};
 
-static float StarCoorsX[9] = {0.0f, 0.05f, 0.13f, 0.4f, 0.7f, 0.6f, 0.27f, 0.55f, 0.75f};
-static float StarCoorsY[9] = {0.0f, 0.45f, 0.9f, 1.0f, 0.85f, 0.52f, 0.48f, 0.35f, 0.2f};
-static float StarSizes[9] = {1.0f, 1.4f, 0.9f, 1.0f, 0.6f, 1.5f, 1.3f, 1.0f, 0.8f};
+static float StarCoorsX[NUM_STAR_POSITIONS] = {0.0f, 0.05f, 0.13f, 0.4f, 0.7f, 0.6f, 0.27f, 0.55f, 0.75f};
+static float StarCoorsY[NUM_STAR_POSITIONS] = {0.0f, 0.45f, 0.9f, 1.0f, 0.85f, 0.52f, 0.48f, 0.35f, 0.2f};
+static float StarSizes[NUM_STAR_POSITIONS] = {1.0f, 1.4f, 0.9f, 1.0f, 0.6f, 1.5f, 1.3f, 1.0f, 0.8f};
 
 // only RenderBottomFromHeight's draft uses it so far. 8d5658, in .data here
-static float RandomArray[80] = {
+static float RandomArray[NUM_CLOUD_RANDOM_VALUES] = {
     0.36f, 0.12f, 0.94f, 0.34f, 0.83f, 0.75f, 0.28f, 0.1f,  0.03f, 0.85f, 0.52f, 0.92f, 0.36f, 0.83f, 0.09f, 0.26f,
     0.43f, 0.27f, 0.95f, 0.02f, 0.64f, 0.23f, 0.49f, 0.55f, 0.3f,  0.88f, 0.37f, 0.94f, 0.58f, 0.67f, 0.21f, 0.47f,
     0.38f, 0.03f, 0.26f, 0.96f, 0.74f, 0.66f, 0.99f, 0.11f, 0.85f, 0.29f, 0.58f, 0.3f,  0.3f,  0.36f, 0.39f, 0.08f,
@@ -158,7 +158,7 @@ void CClouds::Render()
             if (CSprite::CalcScreenCoors(Coors, &ScreenCoors, &ScaleX, &ScaleY, false, true))
             {
                 const float RecipZ = 1.0f / CDraw::GetFarClipZ();
-                float LunarCycle = CClock::GetGameClockDays() / 31.0f;
+                float LunarCycle = CClock::GetGameClockDays() / MOON_CYCLE_DAYS;
 
                 RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
                 RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
@@ -218,24 +218,25 @@ void CClouds::Render()
                              RwTextureGetRaster(gpCoronaTexture[CCoronas::CORONATYPE_SHINYSTAR]));
 
             // eleven stars from nine positions: the last two mirror the first two to the other side
-            for (int32 Stars = 0; Stars < 11; Stars++)
+            for (int32 Stars = 0; Stars < NUM_STARS; Stars++)
             {
                 CVector Coors(100.0f, 0.0f, 10.0f);
-                if (Stars >= 9)
+                if (Stars >= NUM_STAR_POSITIONS)
                     Coors.x = -100.0f;
                 Coors += TheCamera.GetPosition();
 
-                Coors.y += StarCoorsX[Stars % 9] * -90.0f;
-                Coors.z += StarCoorsY[Stars % 9] * 80.0f;
+                Coors.y += StarCoorsX[Stars % NUM_STAR_POSITIONS] * -90.0f;
+                Coors.z += StarCoorsY[Stars % NUM_STAR_POSITIONS] * 80.0f;
 
                 if (CSprite::CalcScreenCoors(Coors, &ScreenCoors, &ScaleX, &ScaleY, false, true))
                 {
                     const float RecipZ = 1.0f / ScreenCoors.z;
                     ThisStarsBrightNess = StarsBrightNess * (1.0f - (CGeneral::GetRandomNumber() & 31) * 0.015f);
                     CSprite::RenderBufferedOneXLUSprite(ScreenCoors.x, ScreenCoors.y, ScreenCoors.z,
-                                                        StarSizes[Stars % 9] * 0.8f * ScaleX,
-                                                        StarSizes[Stars % 9] * 0.8f * ScaleY, ThisStarsBrightNess,
-                                                        ThisStarsBrightNess, ThisStarsBrightNess, 255, RecipZ, 255);
+                                                        StarSizes[Stars % NUM_STAR_POSITIONS] * 0.8f * ScaleX,
+                                                        StarSizes[Stars % NUM_STAR_POSITIONS] * 0.8f * ScaleY,
+                                                        ThisStarsBrightNess, ThisStarsBrightNess, ThisStarsBrightNess,
+                                                        255, RecipZ, 255);
                 }
             }
 
@@ -270,7 +271,7 @@ void CClouds::Render()
 
     ms_cameraRoll = TheCamera.GetRoll();
 
-    for (int32 C = 0; C < 12; C++)
+    for (int32 C = 0; C < NUM_LOW_CLOUDS; C++)
     {
         CVector Coors = TheCamera.GetPosition();
         Coors.x += 800.0f * LowCloudsX[C];
@@ -292,7 +293,7 @@ void CClouds::Render()
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER,
                          RwTextureGetRaster(gpCoronaTexture[CCoronas::CORONATYPE_SHINYSTAR]));
 
-        for (int32 Bit = 0; Bit < 6; Bit++)
+        for (int32 Bit = 0; Bit < NUM_RAINBOW_BANDS; Bit++)
         {
             CVector Coors(Bit * 1.5f, 100.0f, 5.0f);
             Coors += TheCamera.GetPosition();
@@ -514,18 +515,19 @@ void CClouds::RenderBottomFromHeight()
         TempBufferIndicesStored = 0;
         TempBufferVerticesStored = 0;
 
-        for (i = 0; i < 28; i++)
+        for (i = 0; i < NUM_BOTTOM_CLOUDS; i++)
         {
-            OurWindShift = WindShift * (RandomArray[(i + 6) % 80] * 0.5f + 1.0f);
+            OurWindShift = WindShift * (RandomArray[(i + 6) % NUM_CLOUD_RANDOM_VALUES] * 0.5f + 1.0f);
 
-            VecToX = RandomArray[i % 80] * 512.0f + OurWindShift - TheCamera.GetPosition().x;
-            VecToY = RandomArray[(i + 1) % 80] * 512.0f + OurWindShift - TheCamera.GetPosition().y;
+            VecToX = RandomArray[i % NUM_CLOUD_RANDOM_VALUES] * 512.0f + OurWindShift - TheCamera.GetPosition().x;
+            VecToY = RandomArray[(i + 1) % NUM_CLOUD_RANDOM_VALUES] * 512.0f + OurWindShift - TheCamera.GetPosition().y;
 
             VecToX -= ((Int32)VecToX & ~511) + 256;
             VecToY -= ((Int32)VecToY & ~511) + 256;
 
             Coors = CVector(TheCamera.GetPosition().x + VecToX, TheCamera.GetPosition().y + VecToY,
-                            LayerLowerHeight + (LayerTopHeight - LayerLowerHeight) * RandomArray[(i + 2) % 80]);
+                            LayerLowerHeight +
+                                (LayerTopHeight - LayerLowerHeight) * RandomArray[(i + 2) % NUM_CLOUD_RANDOM_VALUES]);
 
             HeightDiff = Coors.z - TheCamera.GetPosition().z;
             if (HeightDiff > 0.0f)
@@ -544,8 +546,8 @@ void CClouds::RenderBottomFromHeight()
                 }
                 if (Alpha > 0)
                 {
-                    Offset1 = CVector(RandomArray[(i + 3) % 80] * 100.0f + 60.0f, 0.0f, 0.0f);
-                    Offset2 = CVector(0.0f, RandomArray[(i + 4) % 80] * 100.0f + 60.0f, 0.0f);
+                    Offset1 = CVector(RandomArray[(i + 3) % NUM_CLOUD_RANDOM_VALUES] * 100.0f + 60.0f, 0.0f, 0.0f);
+                    Offset2 = CVector(0.0f, RandomArray[(i + 4) % NUM_CLOUD_RANDOM_VALUES] * 100.0f + 60.0f, 0.0f);
 
                     TempBufferRenderIndexList[TempBufferIndicesStored + 0] = TempBufferVerticesStored + 2;
                     TempBufferRenderIndexList[TempBufferIndicesStored + 1] = TempBufferVerticesStored + 1;
@@ -607,16 +609,16 @@ void CClouds::RenderBottomFromHeight()
 
     if (Alpha2 > 0)
     {
-        static float FluffyCloudsY[30] = {54.0f,  105.0f, 203.0f, 65.0f,  213.0f, 154.0f, 169.0f, 54.0f,
+        static float FluffyCloudsY[NUM_FLUFFY_CLOUDS] = {54.0f,  105.0f, 203.0f, 65.0f,  213.0f, 154.0f, 169.0f, 54.0f,
                                           76.0f,  10.0f,  119.0f, 204.0f, 176.0f, 154.0f, 132.0f, 190.0f,
                                           200.0f, 37.0f,  193.0f, 154.0f, 71.0f,  111.0f, 234.0f, 12.0f,
                                           195.0f, 165.0f, 104.0f, 94.0f,  23.0f,  222.0f};
-        static float FluffyCloudsX[30] = {100.0f, 50.0f,  156.0f, 123.0f, 232.0f, 12.0f,  76.0f,  203.0f,
+        static float FluffyCloudsX[NUM_FLUFFY_CLOUDS] = {100.0f, 50.0f,  156.0f, 123.0f, 232.0f, 12.0f,  76.0f,  203.0f,
                                           164.0f, 120.0f, 64.0f,  164.0f, 94.0f,  195.0f, 125.0f, 71.0f,
                                           243.0f, 123.0f, 176.0f, 65.0f,  132.0f, 54.0f,  94.0f,  12.0f,
                                           234.0f, 167.0f, 165.0f, 200.0f, 100.0f, 40.0f};
 
-        for (Int32 C = 0; C < 30; C++)
+        for (Int32 C = 0; C < NUM_FLUFFY_CLOUDS; C++)
         {
             VecToX = FluffyCloudsX[C] + WindShift * 0.5f - TheCamera.GetPosition().x;
             VecToY = FluffyCloudsY[C] + WindShift * 0.5f - TheCamera.GetPosition().y;
@@ -626,12 +628,12 @@ void CClouds::RenderBottomFromHeight()
 
             Coors.x = TheCamera.GetPosition().x + VecToX;
             Coors.y = TheCamera.GetPosition().y + VecToY;
-            Coors.z = LayerLowerHeight + (LayerTopHeight - LayerLowerHeight) * RandomArray[C % 80];
+            Coors.z = LayerLowerHeight + (LayerTopHeight - LayerLowerHeight) * RandomArray[C % NUM_CLOUD_RANDOM_VALUES];
 
             Alpha = (1.0f - ABS(TheCamera.GetPosition().z - Coors.z) / 250.0f) * Alpha2;
             if (Alpha > 0)
             {
-                CloudSize = (RandomArray[(C + 1) % 80] + 1.0f) * 12.0f;
+                CloudSize = (RandomArray[(C + 1) % NUM_CLOUD_RANDOM_VALUES] + 1.0f) * 12.0f;
 
                 Distance = MAX(ABS(TheCamera.GetPosition().x - Coors.x), ABS(TheCamera.GetPosition().y - Coors.y));
                 Distance = Distance / 128.0f;
@@ -874,7 +876,7 @@ Int32 CClouds::VolumetricClouds_Create(CVector *pPos)
             ms_vc.bUsed[i] = true;
             ms_vc.bJustCreated[i] = true;
 
-            ms_vc.alpha[i] = CGeneral::GetRandomNumberInRange(36, 128);
+            ms_vc.alpha[i] = CGeneral::GetRandomNumberInRange(VOLUMETRIC_CLOUD_MIN_ALPHA, VOLUMETRIC_CLOUD_MAX_ALPHA);
 
             ms_vc.size[i].x = CGeneral::GetRandomNumberInRange(minRandomSizeX, maxRandomSizeX);
             ms_vc.size[i].y = CGeneral::GetRandomNumberInRange(minRandomSizeY, maxRandomSizeY);
@@ -906,7 +908,7 @@ Int32 CClouds::VolumetricClouds_Create(CVector *pPos)
             ms_vc.bUsed[i] = true;
             ms_vc.bJustCreated[i] = true;
 
-            ms_vc.alpha[i] = CGeneral::GetRandomNumberInRange(36, 128);
+            ms_vc.alpha[i] = CGeneral::GetRandomNumberInRange(VOLUMETRIC_CLOUD_MIN_ALPHA, VOLUMETRIC_CLOUD_MAX_ALPHA);
 
             ms_vc.size[i].x = CGeneral::GetRandomNumberInRange(minRandomSizeX, maxRandomSizeX);
             ms_vc.size[i].y = CGeneral::GetRandomNumberInRange(minRandomSizeY, maxRandomSizeY);
@@ -924,7 +926,7 @@ Int32 CClouds::VolumetricClouds_Create(CVector *pPos)
 float CClouds::VolumetricCloudsGetMaxDistance()
 {
     // not Android's CMaths::Min(farPlane, 600.0f): the asm loads 600 first and keeps a copy of farPlane
-    float maxDistance = 600.0f;
+    float maxDistance = VOLUMETRIC_CLOUD_MAX_DIST;
     float farPlane = RwCameraGetFarClipPlane(Scene.camera);
 
     if (farPlane < maxDistance)
@@ -966,9 +968,9 @@ void CClouds::VolumetricCloudsRender()
 
     if (m_bVolumetricCloudHeightSwitch)
     {
-        if (posCamera.z < 220.0f)
+        if (posCamera.z < VOLUMETRIC_CLOUD_SWITCH_HEIGHT)
         {
-            gfVolumetricCloudFader += CTimer::GetTimeStep() * 4.0f;
+            gfVolumetricCloudFader += CTimer::GetTimeStep() * VOLUMETRIC_CLOUD_FADER_SPEED;
             if (gfVolumetricCloudFader >= 255.0f)
             {
                 gfVolumetricCloudFader = 255.0f;
@@ -977,7 +979,7 @@ void CClouds::VolumetricCloudsRender()
         }
         else
         {
-            gfVolumetricCloudFader -= CTimer::GetTimeStep() * 4.0f;
+            gfVolumetricCloudFader -= CTimer::GetTimeStep() * VOLUMETRIC_CLOUD_FADER_SPEED;
             if (gfVolumetricCloudFader < 0.0f)
                 gfVolumetricCloudFader = 0.0f;
         }
@@ -1024,12 +1026,14 @@ void CClouds::VolumetricCloudsRender()
 
         if (pVehicle)
         {
-            posCreate = pVehicle->GetMatrix().GetForward() * (m_fVolumetricCloudMaxDistance + 200.0f);
+            posCreate =
+                pVehicle->GetMatrix().GetForward() * (m_fVolumetricCloudMaxDistance + VOLUMETRIC_CLOUD_CREATE_AHEAD);
             posCreate += pVehicle->GetPosition();
         }
         else
         {
-            posCreate = TheCamera.m_cameraMatrix.GetForward() * (m_fVolumetricCloudMaxDistance + 200.0f);
+            posCreate =
+                TheCamera.m_cameraMatrix.GetForward() * (m_fVolumetricCloudMaxDistance + VOLUMETRIC_CLOUD_CREATE_AHEAD);
             posCreate += posCamera;
         }
 
@@ -1077,7 +1081,7 @@ void CClouds::VolumetricCloudsRender()
             }
 
             if (fCloudDistance < m_fVolumetricCloudMaxDistance ||
-                fCloudDistance > m_fVolumetricCloudMaxDistance + 200.0f)
+                fCloudDistance > m_fVolumetricCloudMaxDistance + VOLUMETRIC_CLOUD_CREATE_AHEAD)
                 ms_vc.bJustCreated[c] = false;
 
             Int32 alphaCloud = ms_vc.alpha[c];
@@ -1085,7 +1089,7 @@ void CClouds::VolumetricCloudsRender()
             if (alphaCloud < 0)
                 alphaCloud = 0;
 
-            float fDist = m_fVolumetricCloudMaxDistance - 100.0f;
+            float fDist = m_fVolumetricCloudMaxDistance - VOLUMETRIC_CLOUD_FADE_DIST;
             if (fCloudDistance > fDist)
             {
                 Int32 iAlphaOriginal = alphaCloud;
@@ -1200,8 +1204,8 @@ void CClouds::MovingFogInit()
     for (Int32 i = 0; i < NUM_MOVING_FOG; i++)
         ms_mf.bUsed[i] = false;
 
-    ms_mf.windVector.x = 0.06f;
-    ms_mf.windVector.y = 0.06f;
+    ms_mf.windVector.x = MOVING_FOG_WIND;
+    ms_mf.windVector.y = MOVING_FOG_WIND;
     ms_mf.windVector.z = 0.0f;
 }
 
@@ -1243,9 +1247,9 @@ void CClouds::MovingFog_Create(CVector *pPos)
 
     CVector posCreation = *pPos;
 
-    ms_mf.pos[i].x = CGeneral::GetRandomNumberInRange(-58.0f, 58.0f);
-    ms_mf.pos[i].y = CGeneral::GetRandomNumberInRange(-58.0f, 58.0f);
-    ms_mf.pos[i].z = CGeneral::GetRandomNumberInRange(-5.0f, 5.0f);
+    ms_mf.pos[i].x = CGeneral::GetRandomNumberInRange(-MOVING_FOG_SPREAD, MOVING_FOG_SPREAD);
+    ms_mf.pos[i].y = CGeneral::GetRandomNumberInRange(-MOVING_FOG_SPREAD, MOVING_FOG_SPREAD);
+    ms_mf.pos[i].z = CGeneral::GetRandomNumberInRange(-MOVING_FOG_SPREAD_Z, MOVING_FOG_SPREAD_Z);
     ms_mf.pos[i] += posCreation;
 
     ms_mf.fSize[i] = CGeneral::GetRandomNumberInRange(4.0f, 10.0f);
@@ -1305,7 +1309,7 @@ void CClouds::MovingFogRender()
     if (CGame::currArea != AREA_MAIN_MAP || FindPlayerPed()->GetAreaCode() != AREA_MAIN_MAP)
         return;
 
-    float fadeSpeedFactor = 1.0f / 300.0f;
+    float fadeSpeedFactor = 1.0f / MOVING_FOG_FADE_TIME;
     float fadeValue = CTimer::GetTimeStep() * fadeSpeedFactor;
 
     if (!CCullZones::CamNoRain() || !CCullZones::PlayerNoRain())

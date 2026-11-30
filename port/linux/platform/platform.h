@@ -65,8 +65,10 @@ struct PortMouseState
 
 bool PortWindowInitialise();
 void PortWindowShutdown();
-// The display's modes, best first. The window layer lists the desktop's when it can, 640x480 to the desktop's size
+// The game's video modes, by width then height as a D3D9 adapter lists them: 640x480 to the desktop's size
 int PortWindowGetVideoModes(PortVideoMode *modes, int maxModes);
+// Shows the window in one of them, as the D3D9 device's mode change does (RwEngineSetVideoMode, RwD3D9ChangeVideoMode)
+void PortWindowSetVideoMode(const PortVideoMode &mode);
 // Opens the game's window (hidden until PortWindowShow); returns an opaque handle, PsGlobal's HWND
 void *PortWindowCreate(const char *title, int width, int height, bool fullScreen);
 void PortWindowShow();
@@ -77,8 +79,15 @@ void PortWindowWarpMouse(int x, int y);
 void PortWindowShowCursor(bool show);
 void PortWindowGetMouseState(PortMouseState *state);
 bool PortWindowIsShiftDown(bool right);
-// what the camera's raster shows when the frame ends (RwCameraShowRaster): the renderer's swap, once it has one
+// what the camera's raster shows when the frame ends (RwCameraShowRaster): the GL context's swap
 void PortWindowSwap(bool vsync);
+// The renderer's GL ES 2.0 context on the window (24-bit depth, 8-bit stencil): false for the headless layer
+bool PortWindowCreateGLContext();
+// makes it current on the calling thread (RWMBR's render queue draws on its own), or no context there
+void PortWindowGLMakeCurrent(bool current);
+// the window's size in pixels, which the renderer scales the game's back buffer to
+void PortWindowGetDrawableSize(int *width, int *height);
+void *PortWindowGLGetProcAddress(const char *name);
 void PortWindowMessageBox(bool error, const char *title, const char *text);
 // true for the headless build: no window, no display
 bool PortWindowIsHeadless();

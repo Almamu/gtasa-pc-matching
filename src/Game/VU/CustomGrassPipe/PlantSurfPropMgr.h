@@ -11,6 +11,9 @@
 #define PLANTSURFPROP_NUM_SURFACE_TYPES 178
 #define PLANTSURFPROP_MAX_PROPS 57
 
+// the plants a surface property describes (CPlantSurfProp's m_PlantData)
+#define PLANTSURFPROP_NUM_PLANTS 3  // real name unknown
+
 struct CPlantSurfPropPlantData
 {
     uint16 m_nModelID;
@@ -30,7 +33,7 @@ struct CPlantSurfPropPlantData
 struct CPlantSurfProp
 {
     uint16 m_nPlantSlotID;
-    CPlantSurfPropPlantData m_PlantData[3];
+    CPlantSurfPropPlantData m_PlantData[PLANTSURFPROP_NUM_PLANTS];
 };
 
 class CPlantSurfPropMgr

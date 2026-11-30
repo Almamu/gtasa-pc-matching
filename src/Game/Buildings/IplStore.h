@@ -9,11 +9,14 @@ class CEntity;
 class CQuadTreeNode;
 class CVector;
 
+// an IPL's name (IplDef's name), the 0 included
+#define IPLDEF_NAME_LENGTH 18  // real name unknown
+
 // 0x34 bytes: ignore at 0x2f (CDummyObject::UpdateFromObject)
 typedef struct
 {
     CRect bb;
-    char name[18];
+    char name[IPLDEF_NAME_LENGTH];
     int16 firstBuilding;
     int16 lastBuilding;
     int16 firstDummy;
@@ -39,7 +42,8 @@ private:
 public:
     static void Initialise();
     static void Shutdown();
-    // IplStore.h:55 in the original's DWARF, without a body; this file's copy (404320) returns the pool's size
+    // IplStore.h:55 in the original's DWARF, without a body; this file's copy (404320) returns the pool's size,
+    // MAX_IPLDEFS (ColAccel.h, which this header doesn't include)
     static int32 GetSize() { return 256; }
     static int32 AddIplSlot(const char *pName);
     static void RemoveIplSlot(int32 index);

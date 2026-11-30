@@ -12,9 +12,14 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/driver/d3
    globals here are the SDK object's symbols, and the bodies come from the asm. The types of the caches have no name in
    the SDK, so theirs are ours, and the fields of _RwD3D9StateCache are named after the render state each one keeps */
 
-#define MAX_RENDERSTATE_CACHED 210 /* D3DRS_BLENDOPALPHA + 1 */
-#define MAX_TEXTURESTAGESTATE_CACHED 33 /* D3DTSS_CONSTANT + 1 */
-#define MAX_SAMPLERSTATE_CACHED 14 /* D3DSAMP_DMAPOFFSET + 1 */
+/* The D3D states the caches keep: up to the last one of each kind in d3d9types.h */
+#define MAX_RENDERSTATE_CACHED (D3DRS_BLENDOPALPHA + 1)
+#define MAX_TEXTURESTAGESTATE_CACHED (D3DTSS_CONSTANT + 1)
+#define MAX_SAMPLERSTATE_CACHED (D3DSAMP_DMAPOFFSET + 1)
+
+/* The driver's own filter mode after rwplcore.h's RwTextureFilterMode: anisotropic filtering, which a texture whose
+   anisotropy (the anisot plugin's) is above 1 is drawn with */
+#define D3D9FILTERANISOTROPIC (rwFILTERLINEARMIPLINEAR + 1) /* real name unknown */
 
 /* A float's bits, as D3D takes them in a DWORD render state */
 #define FLOATASDWORD(f) (*(const RwUInt32 *)&(f))
@@ -114,7 +119,7 @@ static const D3DTEXTUREADDRESS _RwD3D9AddressConvTable[] = {
     (D3DTEXTUREADDRESS)0, D3DTADDRESS_WRAP, D3DTADDRESS_MIRROR, D3DTADDRESS_CLAMP, D3DTADDRESS_BORDER,
 };
 
-/* Per RwTextureFilterMode (and 7 for anisotropic), the minification and magnification filter and the mipmap one */
+/* Per RwTextureFilterMode (and D3D9FILTERANISOTROPIC), the minification and magnification filter and the mipmap one */
 static const struct
 {
     D3DTEXTUREFILTERTYPE minmag;
@@ -1150,7 +1155,7 @@ RwD3D9SetTexture(RwTexture *texture, RwUInt32 stage)
 
             if (anisotropy > 1)
             {
-                filterMode = (RwTextureFilterMode)7;
+                filterMode = (RwTextureFilterMode)D3D9FILTERANISOTROPIC;
             }
         }
 

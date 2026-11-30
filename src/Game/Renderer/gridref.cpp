@@ -13,11 +13,11 @@
 // real name unknown: nothing in the original refers to c73c30-c73c33, between GridRefList and the header constants, so
 // it's defined first, as the precompiled header lays out the last defined first (was unk_c73c30)
 int32 gridrefUnreferencedWord;
-sGridRefList GridRefList[10];
+sGridRefList GridRefList[GRIDREF_NUM_SQUARES];
 
 void CGridRef::Init()
 {
-    char name[32];
+    char name[GRIDREF_NAME_LENGTH];
     char NewGridX = 0;
     int32 NewGridY = 0;
     char *pLine;
@@ -45,8 +45,8 @@ void CGridRef::Init()
 // north (GRIDREF.DAT's lines name a square as a letter and a row number, "A1" its first)
 void CGridRef::GetGridRefPositions(CVector Coors, uint8 *pGridX, uint8 *pGridY)
 {
-    *pGridX = (Coors.x + 3000.0f) / 600.0f;
-    *pGridY = 9 - (uint8)((Coors.y + 3000.0f) / 600.0f);
+    *pGridX = (Coors.x + GRIDREF_MAP_HALF_WIDTH) / GRIDREF_SQUARE_SIZE;
+    *pGridY = GRIDREF_NUM_SQUARES - 1 - (uint8)((Coors.y + GRIDREF_MAP_HALF_WIDTH) / GRIDREF_SQUARE_SIZE);
 }
 
 void CGridRef::GetGridRefPositions(uint8 *pGridX, uint8 *pGridY)
@@ -58,7 +58,7 @@ void CGridRef::GetGridRefPositions(uint8 *pGridX, uint8 *pGridY)
 
 char *CGridRef::GetAreaName(uint8 grid_pos_x, uint8 grid_pos_y)
 {
-    if (grid_pos_x >= 10 || grid_pos_y >= 10)
+    if (grid_pos_x >= GRIDREF_NUM_SQUARES || grid_pos_y >= GRIDREF_NUM_SQUARES)
     {
         return NULL;
     }
@@ -68,7 +68,7 @@ char *CGridRef::GetAreaName(uint8 grid_pos_x, uint8 grid_pos_y)
 
 int CGridRef::GetArtistBugstarID(uint8 grid_pos_x, uint8 grid_pos_y)
 {
-    if (grid_pos_x >= 10 || grid_pos_y >= 10)
+    if (grid_pos_x >= GRIDREF_NUM_SQUARES || grid_pos_y >= GRIDREF_NUM_SQUARES)
     {
         return 0;
     }

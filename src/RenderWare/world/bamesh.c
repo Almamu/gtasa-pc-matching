@@ -36,6 +36,9 @@ struct RpMeshStatic
 
 typedef RwUInt32 RpIndexBuffer[rpINDEXBUFFERLENGTH];
 
+/* the build meshes' free list: entries per block */
+#define rpBUILDMESHFREELISTBLOCKSIZE 50  /* real name unknown */
+
 RwModuleInfo meshModule;
 
 static RpMeshStatic MeshStatic;
@@ -51,7 +54,7 @@ static void MeshFreeListsDestroy(void)
 
 static RwBool MeshFreeListsCreate(void)
 {
-    MeshStatic.BuildMeshFreeList = RwFreeListCreate(sizeof(RpBuildMesh), 50, sizeof(RwUInt32),
+    MeshStatic.BuildMeshFreeList = RwFreeListCreate(sizeof(RpBuildMesh), rpBUILDMESHFREELISTBLOCKSIZE, sizeof(RwUInt32),
                                                     rwMEMHINTDUR_GLOBAL | rwID_MESHMODULE);
 
     return MeshStatic.BuildMeshFreeList != NULL;

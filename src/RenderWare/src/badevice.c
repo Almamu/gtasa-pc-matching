@@ -81,7 +81,7 @@ static RwBool CorePluginAttach(void)
     state |= RwEngineRegisterPlugin(sizeof(rwTextureGlobals), rwID_TEXTUREMODULE, _rwTextureOpen, _rwTextureClose);
     state |=
         RwEngineRegisterPlugin(sizeof(rwPipeGlobals), rwID_PIPEMODULE, _rwRenderPipelineOpen, _rwRenderPipelineClose);
-    state |= RwEngineRegisterPlugin(4, rwID_CHUNKGROUPMODULE, _rwChunkGroupOpen, _rwChunkGroupClose);
+    state |= RwEngineRegisterPlugin(sizeof(RwFreeList *), rwID_CHUNKGROUPMODULE, _rwChunkGroupOpen, _rwChunkGroupClose);
     state |= _rwPipeAttach();
     state |= RwEngineRegisterPlugin(sizeof(rwImmediGlobals), rwID_IMMEDIATEMODULE, _rwIm3DOpen, _rwIm3DClose);
     state |=

@@ -181,9 +181,9 @@ bool TEST_SPEEDFX_OLD_VALUES = true;
 // Android's is m_DarknessFilterAlphaDefault, worked out at startup; the original's .data has 170 here, last
 Int32 CPostEffects::m_DarknessFilterAlpha = 170;
 
-static Int32 hpX[180];
-static Int32 hpY[180];
-static Int32 hpS[180];
+static Int32 hpX[NUM_HEAT_HAZE_PARTICLES];
+static Int32 hpY[NUM_HEAT_HAZE_PARTICLES];
+static Int32 hpS[NUM_HEAT_HAZE_PARTICLES];
 
 static float fDayNightBalanceParamOld;
 
@@ -285,11 +285,11 @@ void CPostEffects::SetupBackBufferVertex()
 void CPostEffects::Initialise()
 {
     SetupBackBufferVertex();
-    m_pGrainRaster = RwRasterCreate(256, 256, 32, rwRASTERTYPETEXTURE | rwRASTERFORMAT8888);
+    m_pGrainRaster = RwRasterCreate(GRAIN_RASTER_SIZE, GRAIN_RASTER_SIZE, 32, rwRASTERTYPETEXTURE | rwRASTERFORMAT8888);
     if (m_pGrainRaster)
     {
         RwUInt8 *pPixels = RwRasterLock(m_pGrainRaster, 0, rwRASTERLOCKWRITE);
-        for (Int32 i = 0; i < 256 * 256 * 4; i += 4)
+        for (Int32 i = 0; i < GRAIN_RASTER_SIZE * GRAIN_RASTER_SIZE * 4; i += 4)
             pPixels[i] = pPixels[i + 1] = pPixels[i + 2] = pPixels[i + 3] = rand();
         RwRasterUnlock(m_pGrainRaster);
     }
@@ -756,7 +756,7 @@ void CPostEffects::Render()
             currentStrength--;
         currentStrength = currentStrength < 0 ? 0 : currentStrength;
         if (!CCullZones::CamNoRain() && !CCullZones::PlayerNoRain() && CWeather::UnderWaterness <= 0.0f &&
-            CGame::currArea == 0 && TheCamera.GetPosition().z <= 900.0f)
+            CGame::currArea == AREA_MAIN_MAP && TheCamera.GetPosition().z <= 900.0f)
             Grain(currentStrength / 4, true);
     }
 
@@ -976,7 +976,7 @@ void CPostEffects::InfraredVisionStoreAndSetLightsForHeatObjects(CPed *pPed)
         Int32 deathTime = CTimer::GetTimeInMilliseconds() - pPed->m_nTimeOfDeath;
         if (deathTime < 0)
             deathTime = -deathTime;
-        float fColorChanger = deathTime / 10000.0f;
+        float fColorChanger = deathTime / INFRARED_DEATH_FADE_TIME;
         m_fInfraredVisionHeatObjectCol.red -= fColorChanger;
         if (m_fInfraredVisionHeatObjectCol.red < 0.0f)
             m_fInfraredVisionHeatObjectCol.red = 0.0f;
@@ -1063,7 +1063,7 @@ void CPostEffects::HeatHazeFXInit()
 
     m_HeatHazeFXTypeLast = m_HeatHazeFXType;
 
-    for (Int32 i = 0; i < 180; i++)
+    for (Int32 i = 0; i < NUM_HEAT_HAZE_PARTICLES; i++)
     {
         hpX[i] = CGeneral::GetRandomNumberInRange(0, RwRasterGetWidth(pRasterFrontBuffer) - m_HeatHazeFXScanSizeX);
         hpY[i] = CGeneral::GetRandomNumberInRange(0, RwRasterGetHeight(pRasterFrontBuffer) - m_HeatHazeFXScanSizeY);
@@ -1147,7 +1147,7 @@ void CPostEffects::HeatHazeFX(float fIntensity, bool bAlphaMaskMode)
 
     if (!m_bHeatHazeMaskModeTest)
     {
-        Int32 numHeatParticles = 180;
+        Int32 numHeatParticles = NUM_HEAT_HAZE_PARTICLES;
         Int32 scanSizeX = m_HeatHazeFXScanSizeX;
         Int32 scanSizeY = m_HeatHazeFXScanSizeY;
         Int32 renderSizeX = m_HeatHazeFXRenderSizeX;
@@ -1832,7 +1832,7 @@ void CPostEffects::Grain(int32 strengthMask, bool update)
         RwUInt32 count = 0;
         srand((unsigned int)(time(NULL) + CTimer::GetTimeInMilliseconds()));
         srand(CTimer::GetCurrentTimeInMilleseconds());
-        for (Int32 i = 0; i < 256 * 256 * 4; i += 4)
+        for (Int32 i = 0; i < GRAIN_RASTER_SIZE * GRAIN_RASTER_SIZE * 4; i += 4)
         {
             if (++count >= 100)
             {

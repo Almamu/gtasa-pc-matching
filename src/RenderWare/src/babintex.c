@@ -11,6 +11,20 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/babinte
 /* defined in batextur.c */
 #include "batextur.h"
 
+/* rwStreamTexture's word: the U and V addressing modes' places, under rwTEXTUREADDRESSINGUMASK and
+   rwTEXTUREADDRESSINGVMASK (rwcore.h, whose RwTextureSetAddressing macros shift by the same), and the
+   RwTextureStreamFlags' (bits 16-23) */
+#define rwTEXTUREADDRESSINGUSHIFT 8  /* real name unknown */
+#define rwTEXTUREADDRESSINGVSHIFT 12  /* real name unknown */
+#define rwTEXTURESTREAMFLAGSSHIFT 16  /* real name unknown */
+#define rwTEXTURESTREAMFLAGSMASK 0xFF0000  /* real name unknown */
+
+/* RwTextureStreamRead's buffers for the streamed name and mask (a texture keeps rwTEXTUREBASENAMELENGTH of each) */
+#define rwTEXTURESTREAMNAMELENGTH 128  /* real name unknown */
+
+/* a dictionary's texture count is streamed in 16 bits: one with this many or more isn't written */
+#define rwTEXDICTIONARYSTREAMMAXTEXTURES 0x10000  /* real name unknown */
+
 typedef struct _rwStreamTexture rwStreamTexture;
 
 struct _rwStreamTexture
@@ -108,7 +122,7 @@ const RwTexture *RwTextureStreamWrite(const RwTexture *texture, RwStream *stream
 
     texFiltAddr.filterAndAddress = texture->filterAddressing & (rwTEXTUREFILTERMODEMASK | rwTEXTUREADDRESSINGMASK);
 
-    texFiltAddr.filterAndAddress |= (flags << 16) & 0xFF0000;
+    texFiltAddr.filterAndAddress |= (flags << rwTEXTURESTREAMFLAGSSHIFT) & rwTEXTURESTREAMFLAGSMASK;
 
     RwMemLittleEndian32(&texFiltAddr, sizeof(rwStreamTexture));
 
@@ -147,8 +161,8 @@ RwTexture *RwTextureStreamRead(RwStream *stream)
     if ((version >= rwLIBRARYBASEVERSION) && (version <= rwLIBRARYCURRENTVERSION))
     {
         RwTexture *texture;
-        RwChar textureName[128];
-        RwChar textureMask[128];
+        RwChar textureName[rwTEXTURESTREAMNAMELENGTH];
+        RwChar textureMask[rwTEXTURESTREAMNAMELENGTH];
         RwTextureFilterMode filtering;
         RwTextureAddressMode addressingU;
         RwTextureAddressMode addressingV;
@@ -167,17 +181,20 @@ RwTexture *RwTextureStreamRead(RwStream *stream)
         RwMemNative32(&texFiltAddr, sizeof(texFiltAddr));
 
         filtering = (RwTextureFilterMode)(texFiltAddr.filterAndAddress & rwTEXTUREFILTERMODEMASK);
-        addressingU = (RwTextureAddressMode)((texFiltAddr.filterAndAddress & rwTEXTUREADDRESSINGUMASK) >> 8);
-        addressingV = (RwTextureAddressMode)((texFiltAddr.filterAndAddress & rwTEXTUREADDRESSINGVMASK) >> 12);
+        addressingU = (RwTextureAddressMode)((texFiltAddr.filterAndAddress & rwTEXTUREADDRESSINGUMASK) >>
+                                             rwTEXTUREADDRESSINGUSHIFT);
+        addressingV = (RwTextureAddressMode)((texFiltAddr.filterAndAddress & rwTEXTUREADDRESSINGVMASK) >>
+                                             rwTEXTUREADDRESSINGVSHIFT);
 
         /* older streams only stored one addressing mode, for both directions */
         if (addressingV == rwTEXTUREADDRESSNATEXTUREADDRESS)
         {
             addressingV = addressingU;
-            texFiltAddr.filterAndAddress |= (((RwUInt32)addressingV << 12) & rwTEXTUREADDRESSINGVMASK);
+            texFiltAddr.filterAndAddress |=
+                (((RwUInt32)addressingV << rwTEXTUREADDRESSINGVSHIFT) & rwTEXTUREADDRESSINGVMASK);
         }
 
-        flags = (RwTextureStreamFlags)((texFiltAddr.filterAndAddress >> 16) & 0xFF);
+        flags = (RwTextureStreamFlags)((texFiltAddr.filterAndAddress >> rwTEXTURESTREAMFLAGSSHIFT) & 0xFF);
 
         mipmapState = RwTextureGetMipmapping();
         autoMipmapState = RwTextureGetAutoMipmapping();
@@ -379,7 +396,7 @@ const RwTexDictionary *RwTexDictionaryStreamWrite(const RwTexDictionary *texDict
     RwTexDictionaryForAllTextures(texDict, countTexturesInDictionary, &count);
 
     /* not in Android's source, but in this binary: the count has to fit in the stream's 16 bits */
-    if (count >= 0x10000)
+    if (count >= rwTEXDICTIONARYSTREAMMAXTEXTURES)
     {
         return NULL;
     }
@@ -547,9 +564,9 @@ RwTextureChunkInfo *_rwTextureChunkInfoRead(RwStream *stream, RwTextureChunkInfo
 
     textureChunkInfo->filtering = (RwTextureFilterMode)(texFiltAddr.filterAndAddress & rwTEXTUREFILTERMODEMASK);
     textureChunkInfo->addressingU =
-        (RwTextureAddressMode)((texFiltAddr.filterAndAddress & rwTEXTUREADDRESSINGUMASK) >> 8);
+        (RwTextureAddressMode)((texFiltAddr.filterAndAddress & rwTEXTUREADDRESSINGUMASK) >> rwTEXTUREADDRESSINGUSHIFT);
     textureChunkInfo->addressingV =
-        (RwTextureAddressMode)((texFiltAddr.filterAndAddress & rwTEXTUREADDRESSINGVMASK) >> 12);
+        (RwTextureAddressMode)((texFiltAddr.filterAndAddress & rwTEXTUREADDRESSINGVMASK) >> rwTEXTUREADDRESSINGVSHIFT);
 
     return textureChunkInfo;
 }

@@ -17,6 +17,10 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/driver/d3
 /* How many indices the Im2D index buffer holds */
 #define IM2DMAXINDICES 10000
 
+/* Without hardware transform and lighting, the driver only takes a vertex buffer of its own when the card has more
+   texture memory than this */
+#define IM2DOWNVERTEXBUFFERMINTEXTUREMEM (8 * 1024 * 1024) /* real name unknown */
+
 /* RenderWare's primitive types (RwPrimitiveType) as D3D's */
 static const D3DPRIMITIVETYPE _RwD3D9PrimConvTable[] = {
     (D3DPRIMITIVETYPE)0, /* rwPRIMTYPENAPRIMTYPE */
@@ -52,7 +56,7 @@ _rwD3D9Im2DRenderOpen(void)
     UseOwnVertexBuffer = FALSE;
 
     if ((_RwD3D9DeviceCaps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) == 0 &&
-        IDirect3DDevice9_GetAvailableTextureMem(_RwD3DDevice) > (8 * 1024 * 1024))
+        IDirect3DDevice9_GetAvailableTextureMem(_RwD3DDevice) > IM2DOWNVERTEXBUFFERMINTEXTUREMEM)
     {
         if (D3D_OK == IDirect3DDevice9_CreateVertexBuffer(_RwD3DDevice, IM2DVERTEXBUFFERSIZE,
                                                           D3DUSAGE_WRITEONLY | D3DUSAGE_DONOTCLIP | D3DUSAGE_DYNAMIC,
