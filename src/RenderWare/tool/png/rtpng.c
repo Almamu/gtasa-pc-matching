@@ -166,7 +166,7 @@ static void PNGWrite(png_structp png_ptr, png_bytep data, png_size_t length)
 
     if (stream)
     {
-        RwStreamWrite(stream, data, length);
+        RwStreamWrite(stream, data, (RwUInt32)length);
     }
     else
     {
@@ -534,7 +534,7 @@ static void PNGRead(png_structp png_ptr, png_bytep destAddr, png_size_t length)
 
     if (stream)
     {
-        RwStreamRead(stream, destAddr, length);
+        RwStreamRead(stream, destAddr, (RwUInt32)length);
     }
     else
     {
