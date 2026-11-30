@@ -272,6 +272,27 @@
 						ForcedIncludeFiles="Game/precompiled_anim.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
+			<File
+				RelativePath="precompiled_streaming.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_streaming.pch"
+						ForcedIncludeFiles="Game/precompiled_streaming.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_streaming.pch"
+						ForcedIncludeFiles="Game/precompiled_streaming.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
 		</Filter>
 		<Filter
 			Name="Animation">
@@ -2941,6 +2962,22 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Renderer\streaming.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_streaming.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_streaming.pch"
+						ForcedIncludeFiles="Game/precompiled_streaming.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_streaming.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_streaming.pch"
+						ForcedIncludeFiles="Game/precompiled_streaming.h;$(NoInherit)"/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Renderer\Streaming.h">
@@ -3661,6 +3698,9 @@
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_short.h">
+		</File>
+		<File
+			RelativePath="..\..\src\Game\precompiled_streaming.h">
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_tlate.h">

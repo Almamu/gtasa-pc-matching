@@ -14,19 +14,22 @@
 // new (Entity.h and ClumpModelInfo.h include it too): it puts GetBoundRadius's copy ahead of Camera.h's. The headers with no copy in
 // the run follow, in their old order.
 // The stubs are PC-only, with no name or use in any source (was FAKEMATCH #2901; closed as unimprovable, maintainer
-// 2026-11-19): nullsub_212, EmptyStreamingFunction1, EmptyStreamingFunction2 and EmptyStreamingFunction3 are written as
-// free functions with their placeholder and invented names. Nothing in the exe refers to any of them, so their class,
-// names and parameters are unknown, and only their addresses put them here.
+// 2026-11-19): EmptyStreamingFunction0 to EmptyStreamingFunction3 are written as free functions with invented names.
+// Nothing in the exe refers to any of them, so their class, names and parameters are unknown, and only their addresses
+// put them here.
+// 406cd0: the original has the first stub after math.h's sqrtf copy (406cc0) and ahead of CMaths::Floor's (406ce0),
+// ahead of every own header's copies. The unit is compiled with its own precompiled header
+// (build.STREAMING_PCH_UNITS), whose order puts the maths headers' copies, and CTimer's, CAnimManager's, CFileMgr's,
+// Streaming.h's, CRenderer's and CCutsceneMgr's, among the ones of the headers below; with it, any place ahead of
+// Camera.h's line puts CMaths', CVector's, CCamera::GetMatrix's and CBaseModelInfo's copies (406ce0-406e30) in the
+// original's order. math.h's three (406c90-406cc0) and CBoundingBox::GetBoundRadius's (406d40) still come after the
+// stub: no place gives the unit enough IL of its own ahead of it without copies (lc3, #4475)
+void EmptyStreamingFunction0() // real name unknown: an empty function nothing calls (was nullsub_212)
+{
+}
 #include "../Collision/ColModel.h"  // 406d40 CBoundingBox::GetBoundRadius
 #include "../Core/Camera.h"  // 406dc0 CCamera::GetMatrix
 #include "../ModelInfo/ModelInfo.h"  // 406dd0-406e30 CBaseModelInfo's (BaseModelInfo.h)
-// 406cd0: the original has nullsub_212 after math.h's sqrtf copy (406cc0) and ahead of CMaths::Floor's (406ce0), ahead of
-// every own header's copies, which no place among the include lines gives (Timer.h's and FileMgr.h's precompiled copies
-// come first here, not in the original). Here, after the CBaseModelInfo copies, it leaves CCamera::GetMatrix's and the
-// CBaseModelInfo copies up to SetAlpha's at the original's addresses (406dc0-406df0); at the top it would move them
-void nullsub_212()
-{
-}
 #include "../Peds/PopCycle.h"  // 406e60 CPopCycle::ShouldDealerBeStreamedIn
 #include "../Peds/population.h"  // 406e80-406f50 CPopulation's
 #include "../Core/Entity.h"  // 406fa0-407020 CEntity's
@@ -38,10 +41,10 @@ void nullsub_212()
 // where the original calls the copy (407100), and streaming.cpp's .bss needs Streaming.h precompiled (pch2, #3258). A
 // plain definition without `inline` gives the same bytes (mbo, rtx). Its place is the original's layout: its copy
 // (407100) comes after script.h's (407060), ahead of RequestAnimations' (407120) and EmptyStreamingFunction1 (407140).
-// Here Streaming.h's precompiled CStreamingInfo copies and RequestAnimations' come out later, after ClumpModelInfo.h's,
-// so RequestTxd's copy is ahead of SetCdImage's (4070f0) but, as in the original, ahead of RequestAnimations'; after
-// the include lines it would come after RequestAnimations' and leave VehicleModelInfo.h's to cheat.h's copies
-// (4073a0-407410) 0x20 bytes short of the original's addresses
+// Under the unit's own precompiled header (build.STREAMING_PCH_UNITS) Streaming.h's CStreamingInfo copies come ahead of
+// it, as the original's (407070-4070f0); RequestAnimations' comes after EmptyStreamingFunction1, not ahead of it. After
+// the include lines RequestTxd's copy would come after RequestAnimations' and leave VehicleModelInfo.h's to cheat.h's
+// copies (4073a0-407410) 0x20 bytes short of the original's addresses
 inline void CStreaming::RequestTxd(int32 index, int32 flags) { RequestModel(index + RESOURCE_ID_TXD, flags); }
 // 407140: after Streaming.h's RequestAnimations copy (407120), ahead of zones.h's
 void EmptyStreamingFunction1() // real name unknown: an empty function nothing calls (was sub_407140)

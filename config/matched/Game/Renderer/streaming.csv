@@ -2,7 +2,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 406c90,src/Game/Renderer/streaming.cpp,_fabsf,matching,16,90,,,,
 406ca0,src/Game/Renderer/streaming.cpp,_floorf,matching,32,90,,,,
 406cc0,src/Game/Renderer/streaming.cpp,_sqrtf,matching,16,90,,,,
-406cd0,src/Game/Renderer/streaming.cpp,?nullsub_212@@YAXXZ,matching,16,90,,,,
+406cd0,src/Game/Renderer/streaming.cpp,?EmptyStreamingFunction0@@YAXXZ,matching,16,90,,,,
 406d00,src/Game/Renderer/streaming.cpp,?Sqrt@CMaths@@SAMM@Z,matching,16,90,,,,
 406d20,src/Game/Renderer/streaming.cpp,??0CVector@@QAE@MMM@Z,matching,32,90,,,,
 406d40,src/Game/Renderer/streaming.cpp,?GetBoundRadius@CBoundingBox@@QBEMXZ,matching,16,90,,,,

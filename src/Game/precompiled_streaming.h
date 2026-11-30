@@ -1,0 +1,40 @@
+// The game's tenth precompiled header: precompiled.h's headers, with math.h, Maths.h and Vector.h (which precompiled.h
+// reads through matrix.h) named on their own, in the order streaming.obj's head run of copies (406c90-407410) gives
+// them (#4475). build.py makes it with /Yc of PCH_UNIT, as it does the empty one, and compiles
+// build.STREAMING_PCH_UNITS with /FI and /Yu of it. A precompiled inline's copy comes out where the unit's own IL
+// passes the inline's offset in the .pch (docs/symptoms/2026-11-25-1428-*), so this order, and the headers with no copy
+// in the run between them, interleave math.h's, CMaths', CVector's, CTimer's, CAnimManager's, CFileMgr's,
+// CStreamingInfo's, CStreaming's, CRenderer's and CCutsceneMgr's copies with those of the headers streaming.cpp parses
+// itself, as the original's run has them: CTimer::GetTimeInMilliseconds after CBaseModelInfo's (406e50), CFileMgr's
+// after CEntity's (407040), CStreamingInfo's after script.h's (407070). Streaming.h stays precompiled, which
+// streaming.cpp's .bss needs (pch2, #3258). The order is a search's (lc3, one-unit compiles scored as seq2 does,
+// docs/journal/2026-11-30-*-lc3-*), not a known original list. Same bytes and .bss. Its name is ours (the original's
+// is unknown).
+#ifdef __cplusplus
+#include "Game/Renderer/weather.h"
+#include "Game/Core/Clock.h"
+#include "Game/Pipes/MBR/CustomCarEnvMapPipeline.h"
+#include <math.h>
+#include "Game/Renderer/Draw.h"
+#include "Game/Maths/Maths.h"
+#include "Game/Maths/Vector.h"
+#include "Game/Core/Timer.h"
+#include "Game/Maths/matrix.h"
+#include "Game/Renderer/color.h"
+#include "Game/Maths/Quaternion.h"
+#include "Game/RwStuff/TxdStore.h"
+#include "Game/Animation/AnimManager.h"
+#include "Game/Core/FileMgr.h"
+#include "Game/Renderer/specialfx.h"
+#include "Game/Renderer/pointlights.h"
+#include "Game/Renderer/Streaming.h"
+#include "Game/Pipes/PC_PlantsMgr.h"
+#include "Game/Control/tag.h"
+#include "Game/Control/entryexits.h"
+#include "Game/Core/Renderer.h"
+#include "Game/Animation/CutsceneMgr.h"
+#include "Game/Control/shopping.h"
+#include "Game/Collision/ColStore.h"
+#include "Game/Control/stuntjump.h"
+#include "Game/FrontEnd/loadingscreen.h"
+#endif

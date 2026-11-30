@@ -65,8 +65,9 @@ Placeable.h (src/Game/precompiled_placeable.h, #3751), those of SHORT_PCH_UNITS 
 without the six headers they parse themselves (src/Game/precompiled_short.h, #3751), those of MFIRST_PCH_UNITS with a
 seventh, the sixth's without Renderer.h and with the maths headers first (src/Game/precompiled_mfirst.h, #3751),
 those of VTIMER_PCH_UNITS with an eighth, the sixth's without four more and with Timer.h after Vector.h
-(src/Game/precompiled_vtimer.h, #3751), and those of ANIM_PCH_UNITS with a ninth, the sixth's with the animation headers
-ahead of AnimManager.h (src/Game/precompiled_anim.h, #3751). --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py)
+(src/Game/precompiled_vtimer.h, #3751), those of ANIM_PCH_UNITS with a ninth, the sixth's with the animation headers
+ahead of AnimManager.h (src/Game/precompiled_anim.h, #3751), and those of STREAMING_PCH_UNITS with a tenth, precompiled.h's
+in streaming.obj's copy order (src/Game/precompiled_streaming.h, #4475). --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py)
 compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled
 header that file's text instead, for experiments only (2026-11-20, pchbss): its `#include "..."` lines are found from
 src/, and what they reach of src/ is in the cache keys (pch_digest).
@@ -381,6 +382,19 @@ ANIM_PCH_UNITS = [
     # CAnimBlendStaticAssociation::SetFlag, CAnimBlendAssociation's SetFlags and GetList, with AtomicModelInfo.h first
     # (FAKEMATCH #4435)
     "src/Game/Animation/AnimManager.cpp",
+]
+# the units compiled with /FI and /Yu of STREAMING_PCH_HEADER, a tenth precompiled header that holds precompiled.h's
+# headers with zones.h and the maths headers, in the order of streaming.obj's head run of copies (406c90-407410), made
+# and used as EMPTY_PCH_HEADER is (#4475, standing approval (2)): a precompiled inline's copy comes out where the unit's
+# own IL passes the inline's offset in the .pch (docs/symptoms/2026-11-25-1428-*), so the headers' order and the IL
+# between them interleave the precompiled copies (math.h's, CMaths', CVector's, CTimer's, CAnimManager's, CFileMgr's,
+# CStreamingInfo's, CTheZones', CRenderer's, CCutsceneMgr's) with the ones of the headers the unit parses itself, as
+# the original's run does. Streaming.h stays precompiled, which streaming.cpp's .bss needs (pch2, #3258). .bss the
+# same. The numbers are copies out of order (seq2), precompiled.h's to this one. Journal: docs/journal/2026-11-30-*-lc3-*
+STREAMING_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_streaming.h")
+STREAMING_PCH_UNITS = [
+    # precompiled.h's: 36 to 13 (one-unit compiles), with EmptyStreamingFunction0 (was nullsub_212) at the head of the unit
+    "src/Game/Renderer/streaming.cpp",
 ]
 # what every compile that makes a precompiled header holds, in every process of the worktree (pch_lock)
 PCH_LOCK = "pch.lock"
@@ -911,7 +925,8 @@ def second_pch_header(source):
     """The header a game cl 13 file is compiled with /Yu of in place of precompiled.h: EMPTY_PCH_HEADER for
     EMPTY_PCH_UNITS, MATHS_PCH_HEADER for MATHS_PCH_UNITS, TLATE_PCH_HEADER for TLATE_PCH_UNITS, PLACEABLE_PCH_HEADER
     for PLACEABLE_PCH_UNITS, SHORT_PCH_HEADER for SHORT_PCH_UNITS, MFIRST_PCH_HEADER for MFIRST_PCH_UNITS,
-    VTIMER_PCH_HEADER for VTIMER_PCH_UNITS, ANIM_PCH_HEADER for ANIM_PCH_UNITS, else None (source: a path, or one relative to the root)."""
+    VTIMER_PCH_HEADER for VTIMER_PCH_UNITS, ANIM_PCH_HEADER for ANIM_PCH_UNITS, STREAMING_PCH_HEADER for
+    STREAMING_PCH_UNITS, else None (source: a path, or one relative to the root)."""
     if uses_empty_pch(source):
         return EMPTY_PCH_HEADER
     relative = os.path.relpath(os.path.join(ROOT, source), ROOT).replace(os.sep, "/")
@@ -929,6 +944,8 @@ def second_pch_header(source):
         return VTIMER_PCH_HEADER
     if relative.lower() in {unit.lower() for unit in ANIM_PCH_UNITS}:
         return ANIM_PCH_HEADER
+    if relative.lower() in {unit.lower() for unit in STREAMING_PCH_UNITS}:
+        return STREAMING_PCH_HEADER
     return None
 
 
