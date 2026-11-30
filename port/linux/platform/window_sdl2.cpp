@@ -8,7 +8,9 @@
 //
 // The pads are SDL's game controllers, shaped as the DirectInput pad PC's defaults are written for (a PlayStation 2
 // pad on a USB adapter, as ControllerConfig.cpp's UpdateJoyInConfigMenus_ButtonDown names its buttons), and SDL's
-// other joysticks as they come; platform/dinput_port.cpp gives them to osw.cpp's pad code (docs/linux-port.md#input).
+// other game devices' joysticks as they come (no keyboard's or mouse's control interface, #4644);
+// platform/dinput_port.cpp gives them to osw.cpp's pad code (docs/linux-port.md#input). SDL's hot-plug events become
+// PORT_EVENT_PADS_CHANGED.
 #include "platform.h"
 
 #include <SDL.h>

@@ -1129,7 +1129,8 @@ static void ReloadSavedPadBindings()
             }
         }
     }
-    fprintf(stderr, "pads: %s\n", saved && loaded ? "the joypad bindings saved in gta_sa.set" : "the default joypad bindings");
+    fprintf(stderr, "pads: %s\n",
+            saved && loaded ? "the joypad bindings saved in gta_sa.set" : "the default joypad bindings");
 }
 
 // SDL saw a pad plugged in or unplugged: PC's pads are found again as WinMain finds them (diPadInit, which gives a
