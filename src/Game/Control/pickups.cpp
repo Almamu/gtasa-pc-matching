@@ -396,7 +396,7 @@ void CPickups::DetonateMinesHitByGunShot(CVector *pStart, CVector *pEnd)
 
 void ModifyStringLabelForControlSetting(char *pTextLabel)
 {
-    Int32 Length = strlen(pTextLabel);
+    Int32 Length = (Int32)strlen(pTextLabel);
 
     if (Length > 2 && pTextLabel[Length - 2] == '_')
     {

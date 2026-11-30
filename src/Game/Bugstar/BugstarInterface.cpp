@@ -53,12 +53,12 @@ unsigned int CBug::GetMessageSize()
 
 void CBug::SetOwner(const char *val)
 {
-    SetField(BUG_ASSIGNED_TO, (void *)val, strlen(val));
+    SetField(BUG_ASSIGNED_TO, (void *)val, (uint32)strlen(val));
 }
 
 void CBug::SetSeverity(const char *val)
 {
-    SetField(BUG_SEVERITY, (void *)val, strlen(val));
+    SetField(BUG_SEVERITY, (void *)val, (uint32)strlen(val));
 }
 
 void CBug::SetSummary(const char *val, ...)
@@ -70,12 +70,12 @@ void CBug::SetSummary(const char *val, ...)
     vsprintf(value, val, argptr);
     va_end(argptr);
 
-    SetField(BUG_SHORT_DESC, value, strlen(value));
+    SetField(BUG_SHORT_DESC, value, (uint32)strlen(value));
 }
 
 void CBug::SetProduct(const char *val)
 {
-    SetField(BUG_PRODUCT, (void *)val, strlen(val));
+    SetField(BUG_PRODUCT, (void *)val, (uint32)strlen(val));
 }
 
 void CBug::SetPlatform(unsigned int val)
@@ -83,7 +83,7 @@ void CBug::SetPlatform(unsigned int val)
     char value[2048];
 
     sprintf(value, "%d", val);
-    SetField(BUG_REP_PLATFORM, value, strlen(value));
+    SetField(BUG_REP_PLATFORM, value, (uint32)strlen(value));
 }
 
 void CBug::SetVersion(unsigned int val)
@@ -91,7 +91,7 @@ void CBug::SetVersion(unsigned int val)
     char value[2048];
 
     sprintf(value, "%d", val);
-    SetField(BUG_VERSION, value, strlen(value));
+    SetField(BUG_VERSION, value, (uint32)strlen(value));
 }
 
 void CBug::SetComponent(unsigned int val)
@@ -99,7 +99,7 @@ void CBug::SetComponent(unsigned int val)
     char value[2048];
 
     sprintf(value, "%d", val);
-    SetField(BUG_COMPONENT, value, strlen(value));
+    SetField(BUG_COMPONENT, value, (uint32)strlen(value));
 }
 
 // A custom field (BUG_CUSTOMFIELDS) starts with its name and data type, each a length and its characters; its data
@@ -110,8 +110,8 @@ void CBug::BeginField(const char *name, const char *dtype)
     int type_len = 0;
     int offset;
 
-    name_len = strlen(name);
-    type_len = strlen(dtype);
+    name_len = (int)strlen(name);
+    type_len = (int)strlen(dtype);
 
     int size = name_len + type_len + 2 * sizeof(int);
     char *tmp = new char[size];
@@ -197,27 +197,27 @@ void CBugstarInterface::CreateBug(float x, float y, float z, char *grid, char *o
     sprintf(tmp, "%f", x);
     bug.BeginField("XCoord", "text");
     bug.BeginCustomFieldData();
-    bug.AddCustomFieldData(tmp, strlen(tmp));
+    bug.AddCustomFieldData(tmp, (uint32)strlen(tmp));
     bug.EndCustomFieldData();
     bug.EndField();
 
     sprintf(tmp, "%f", y);
     bug.BeginField("YCoord", "text");
     bug.BeginCustomFieldData();
-    bug.AddCustomFieldData(tmp, strlen(tmp));
+    bug.AddCustomFieldData(tmp, (uint32)strlen(tmp));
     bug.EndCustomFieldData();
     bug.EndField();
 
     sprintf(tmp, "%f", z);
     bug.BeginField("ZCoord", "text");
     bug.BeginCustomFieldData();
-    bug.AddCustomFieldData(tmp, strlen(tmp));
+    bug.AddCustomFieldData(tmp, (uint32)strlen(tmp));
     bug.EndCustomFieldData();
     bug.EndField();
 
     bug.BeginField("grid", "text");
     bug.BeginCustomFieldData();
-    bug.AddCustomFieldData(grid, strlen(grid));
+    bug.AddCustomFieldData(grid, (uint32)strlen(grid));
     bug.EndCustomFieldData();
     bug.EndField();
 

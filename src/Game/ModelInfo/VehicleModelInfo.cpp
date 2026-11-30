@@ -1283,7 +1283,7 @@ void CVehicleModelInfo::PreprocessHierarchy()
 void AddVehicleRemapTxd(const char *pName, int32 txdIndex)
 {
     char modelName[24];
-    int32 length = strlen(pName);
+    int32 length = (int32)strlen(pName);
 
     if (isdigit(pName[length - 1]))
     {

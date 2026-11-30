@@ -635,7 +635,7 @@ RwBool RsLoadPresetViews()
             {
                 RwChar *dst, *src;
 
-                length = rwstrlen(line);
+                length = (RwInt32)rwstrlen(line);
 
                 src = dst = line;
                 while (*src)
@@ -714,7 +714,7 @@ RwBool RsSavePresetView(RwCamera *camera)
             rwsprintf(line, "%0.6f %0.6f %0.6f  %0.6f %0.6f  %0.6f %0.6f %s%d\n", pos.x, pos.y, pos.z, el, az,
                       RwCameraGetNearClipPlane(camera), RwCameraGetFarClipPlane(camera), "View", NumPresetViews);
 
-            length = rwstrlen(line);
+            length = (RwUInt32)rwstrlen(line);
 
             if (fileFuncs->rwfputs(line, fp) > 0)
             {

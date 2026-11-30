@@ -449,7 +449,7 @@ void CMessages::InsertNumberInString(char *pOriginalString, Int32 NumberToInsert
 
     NumberOfNumbersInserted = 0;
     sprintf(NumberAsAsciiString, "%d", NumberToInsert);
-    NumberStringLength = strlen(NumberAsAsciiString);
+    NumberStringLength = (UInt32)strlen(NumberAsAsciiString);
     AsciiToGxtChar(NumberAsAsciiString, NumberAsGxtString);
 
     OriginalStringLength = 0;
@@ -496,7 +496,7 @@ void CMessages::InsertNumberInString(char *pOriginalString, Int32 NumberToInsert
                 break;
             }
 
-            NumberStringLength = strlen(NumberAsAsciiString);
+            NumberStringLength = (UInt32)strlen(NumberAsAsciiString);
             AsciiToGxtChar(NumberAsAsciiString, NumberAsGxtString);
         }
         else

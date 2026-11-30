@@ -2384,8 +2384,8 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
         pGlobalVar2 = GetPointerToScriptVariable(SCOPE_GLOBAL);
 
-        string_length = strlen((char *)pGlobalVar);
-        string_length2 = strlen((char *)pGlobalVar2);
+        string_length = (Int32)strlen((char *)pGlobalVar);
+        string_length2 = (Int32)strlen((char *)pGlobalVar2);
 
         if (CurrCommand == COMMAND_STRING_CAT16)
         {

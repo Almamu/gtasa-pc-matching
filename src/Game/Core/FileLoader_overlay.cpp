@@ -942,7 +942,7 @@ void CFileLoader::LoadOcclusionVolume(const char *pLine, const char *pFilename)
 
     bool bInterior = false;
 
-    Int32 StrLength = strlen(pFilename);
+    Int32 StrLength = (Int32)strlen(pFilename);
     if (pFilename[StrLength - 7] == 'i' && pFilename[StrLength - 6] == 'n' && pFilename[StrLength - 5] == 't')
         bInterior = true;
 

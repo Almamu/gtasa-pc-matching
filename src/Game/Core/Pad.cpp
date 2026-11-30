@@ -1697,7 +1697,7 @@ void LittleTest()
 // Android's is empty: PC's types into pString from the keyboard, and gives NULL once Enter, up or down is pressed
 char *CPad::EditString(char *pString, Int32 MaxStringLength)
 {
-    Int32 Length = strlen(pString);
+    Int32 Length = (Int32)strlen(pString);
     for (Int32 C = 0; C < 26; C++)
     {
         if (NewKeyState.kAscii['A' + C] && !OldKeyState.kAscii['A' + C] && Length < MaxStringLength - 1)
