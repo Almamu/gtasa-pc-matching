@@ -34,11 +34,11 @@ runs:
       shell: bash
       run: |
         prefix="gtasa-objects-v1-${{ runner.os }}-$(cut -c1-16 config/deps-zip.sha256)-"
-        key="$prefix${{ hashFiles('src/**', 'asm/**', 'thirdparty/**', 'config/**', 'tools/*.py') }}"
+        key="${prefix}${{ hashFiles('src/**', 'asm/**', 'thirdparty/**', 'config/**', 'tools/*.py') }}"
         echo "prefix=$prefix" >> "$GITHUB_OUTPUT"
         echo "key=$key" >> "$GITHUB_OUTPUT"
-        # also in the environment: the first run on GitHub's runners (run 46343524976) got an empty steps.keys.outputs.key
-        # in the restore below although this step wrote it, so the restore reads these instead
+        # ${prefix}, braced: the hash starts with letters and digits, so "$prefix<hash>" named another (unset) variable and the
+        # key came out empty (run 46343524976). Also in the environment, for the restore below and report.yml's save
         echo "GTASA_OBJ_PREFIX=$prefix" >> "$GITHUB_ENV"
         echo "GTASA_OBJ_KEY=$key" >> "$GITHUB_ENV"
         echo "object cache key: $key"
