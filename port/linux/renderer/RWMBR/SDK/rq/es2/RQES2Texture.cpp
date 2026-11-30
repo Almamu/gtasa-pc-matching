@@ -5,6 +5,7 @@
 #include "../RQVector.h"
 #include "../../../../OSWrapper/OS_BASE/LIB/LIBArray.h"
 #include "../../../../OSWrapper/OS_BASE/OS/OSSystem.h"
+#include "../../../../glue/renderer_glue.h"  // PC: rqTextureFromBackBuffer
 
 // defined in src/texdb/batexdb_runtime.cpp
 bool IsLowSpecDevice();
@@ -695,6 +696,39 @@ void RQ_Command_rqTargetDelete(char *&qData)
     glDeleteRenderbuffers(1, &target->colorBuffer);
     glDeleteRenderbuffers(1, &target->depthBuffer);
     delete target;
+}
+
+// PC: CPostEffects::Render copies the camera into its front buffer each frame (RwRasterRenderFast). Android's driver
+// copies on the CPU (basprigl.cpp's OpenGLLockAndCopyRasters): the camera read back a row at a time, each row a
+// flush of the queue, then the texture uploaded again, which stalled the game on every frame (#4645). D3D9's copy is
+// the device's, on the GPU: this blits the back buffer into the texture through a framebuffer of the port's
+void RQTexture::CopyFromBackBuffer(RQTexture *toTexture, const int rect[8])
+{
+    renderQueue->QueueCommand(rqTextureFromBackBuffer);
+    {
+        const ES2Texture *send = (ES2Texture *)toTexture;
+        renderQueue->QueueData(&send, sizeof(send));
+    }
+    renderQueue->QueueData(rect, 8 * sizeof(int));
+    renderQueue->ApplyQueued();
+}
+
+void RQ_Command_rqTextureFromBackBuffer(char *&qData)
+{
+    static GLuint copyFramebuffer;
+    ES2Texture *texture = RQ_PopFromQueue<ES2Texture *>(qData);
+    int rect[8];
+    for (int i = 0; i < 8; i++)
+        rect[i] = RQ_PopFromQueue<int>(qData);
+    if (!copyFramebuffer)
+        glGenFramebuffers(1, &copyFramebuffer);
+    glBindFramebuffer(GL_FRAMEBUFFER, copyFramebuffer);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture->texID, 0);
+    PortRendererBlitFromBackBuffer(rect[0], rect[1], rect[2], rect[3], rect[4], rect[5], rect[6], rect[7]);
+    // the texture isn't kept attached: it may be deleted, or bound to be read
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0);
+    ES2RenderTarget::ResolveBackBuffer();
+    glBindFramebuffer(GL_FRAMEBUFFER, currentTarget ? currentTarget->frameBuffer : ES2RenderTarget::backBuffer);
 }
 
 void RQ_Command_rqTargetViewport(char *&qData)

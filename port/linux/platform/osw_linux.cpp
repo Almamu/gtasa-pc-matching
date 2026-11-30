@@ -906,6 +906,34 @@ static bool MovieSkipped()
            CPad::GetPad(0)->GetAltJustDown() || CPad::GetPad(0)->GetTabJustDown();
 }
 
+// $GTASA_PORT_RATE: once a real second in play, the frames drawn and how far the game's clock went in that second
+// (CTimer::m_snTimeInMilliseconds, clipped as the world sees it, and the unclipped one), to tell a low frame rate from
+// a clock that runs slow (#4645)
+static void TraceGameRate()
+{
+    static uint64 start;
+    static uint32 frames, gameStart, nonClippedStart;
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now);
+    if (!start) {
+        start = now.QuadPart;
+        gameStart = CTimer::m_snTimeInMilliseconds;
+        nonClippedStart = CTimer::m_snTimeInMillisecondsNonClipped;
+        frames = CTimer::m_FrameCounter;
+        return;
+    }
+    double real = (now.QuadPart - start) / 1e9;
+    if (real < 1.0)
+        return;
+    fprintf(stderr, "rate: %.1f fps, game clock %.0f ms (unclipped %.0f) a real second, timestep %.3f\n",
+            (CTimer::m_FrameCounter - frames) / real, (CTimer::m_snTimeInMilliseconds - gameStart) / real,
+            (CTimer::m_snTimeInMillisecondsNonClipped - nonClippedStart) / real, CTimer::ms_fTimeStep);
+    start = now.QuadPart;
+    gameStart = CTimer::m_snTimeInMilliseconds;
+    nonClippedStart = CTimer::m_snTimeInMillisecondsNonClipped;
+    frames = CTimer::m_FrameCounter;
+}
+
 // A crash prints the game state and a backtrace to stderr (no Windows crash dialog to fall back on)
 static void CrashHandler(int signal)
 {
@@ -936,6 +964,7 @@ int main(int argc, char **argv)
     RwV2d pos;
     uint32 lastState = ~0u;
     bool trace = getenv("GTASA_PORT_TRACE") != NULL;
+    bool rateTrace = getenv("GTASA_PORT_RATE") != NULL;
 
     // the game's folder, before anything reads it (CFileMgr::Initialise takes the working directory)
     if (!PortSelectDataDirectory(&argc, argv))
@@ -1110,6 +1139,8 @@ int main(int argc, char **argv)
                       !AudioEngine.IsBeatInfoPresent()) ||
                      1000.0f / RsGlobal.maxFPS < ms))
                     RsEventHandler(rsIDLE, (void *)TRUE);
+                if (rateTrace)
+                    TraceGameRate();
                 break;
             }
             }

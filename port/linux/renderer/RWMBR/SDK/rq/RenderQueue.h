@@ -62,6 +62,7 @@ enum RQCommand
     rqDebugMarker,
     rqShutdown,
     rqCleanup,
+    rqTextureFromBackBuffer,  // PC: the camera's copy into a texture on the GPU (basprigl.cpp)
     RQC_MAX,
 };
 
@@ -69,9 +70,10 @@ typedef void (*RQCommandFunction)(char *&);
 
 struct RenderQueue
 {
-    RQCommandFunction commands[50];
-    int commandSizes[50];
-    const char *commandNames[50];
+    // PC: RQC_MAX of each (Android's 50, its commands' count, before rqTextureFromBackBuffer)
+    RQCommandFunction commands[RQC_MAX];
+    int commandSizes[RQC_MAX];
+    const char *commandNames[RQC_MAX];
     bool multiThread;
     bool useMutex;
     OSMutex commandMutex;
