@@ -1,6 +1,4 @@
 #include <stdlib.h>
-#include "phones.h"
-#include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/AnimManager.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Buildings/Building.h"
@@ -8,6 +6,19 @@
 #include "../Core/General.h"
 #include "../Core/ModelIndices.h"
 #include "../Core/Pad.h"
+// PC-only stub with no name or use in any source (was FAKEMATCH #2903; closed as unimprovable, maintainer 2026-11-19),
+// written as a free function with an invented name: nothing in the exe refers to it, so its class, name and parameters
+// are unknown, and only its address puts it here.
+void EmptyPhonesFunction() // real name unknown: an empty function nothing calls (was nullsub_234)
+{
+}
+// phones.h (with AnimBlendAssociation.h) after the stub, and the stub after Pad.h: the original's copy run has Pad.h's
+// DisableControlsPhones and EnableControlsPhones (453dd0, 453de0), then the stub (453df0), then
+// CAnimBlendAssociation's SetFlag, ClearFlag, GetBlendAmount and SetBlendDelta (453e00-453e30), and cl writes a
+// function, a header's inline copies included, where its body is parsed (include and definition order fitted to the
+// original's layout, untagged: maintainer's ruling 2026-11-28 12:43Z, #3750; lc3, #4475)
+#include "phones.h"
+#include "../Animation/AnimBlendAssociation.h"
 #include "../Core/Pools.h"
 #include "../Core/Timer.h"
 #include "../Core/World.h"
@@ -26,13 +37,6 @@ static bool bDisplayingPhoneMessage;
 static CPhone *pPhoneDisplayingMessages;
 static bool bPickingUpPhone;
 static CPed *pCallBackPed;
-
-// PC-only stub with no name or use in any source (was FAKEMATCH #2903; closed as unimprovable, maintainer 2026-11-19)
-// nullsub_234 is written as a free function with its placeholder name: nothing in
-// the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.
-void nullsub_234()
-{
-}
 
 void PhonePickUpCB(CAnimBlendAssociation *pAnim, void *pData)
 {
