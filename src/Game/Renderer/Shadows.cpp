@@ -58,14 +58,14 @@ RwTexture *gpShadowCarTex;
 UInt16 CShadows::ShadowsStoredToBeRendered;
 CPolyBunch *CShadows::pEmptyBunchList;
 
-CStoredShadow CShadows::asShadowsStored[48];
-CPolyBunch CShadows::aPolyBunches[360];
-CStaticShadow CShadows::aStaticShadows[48];
-CPermanentShadow CShadows::aPermanentShadows[48];
+CStoredShadow CShadows::asShadowsStored[MAX_STORED_SHADOWS];
+CPolyBunch CShadows::aPolyBunches[MAX_POLYBUNCHES];
+CStaticShadow CShadows::aStaticShadows[MAX_STATIC_SHADOWS];
+CPermanentShadow CShadows::aPermanentShadows[MAX_PERMANENT_SHADOWS];
 
 // Android's static (its Shadows.cpp:53), defined last, so the precompiled header puts it first: c403a8, ahead of
 // pEmptyBunchList
-static RwImVertexIndex ShadowIndexList[24];
+static RwImVertexIndex ShadowIndexList[SHADOW_INDEX_LIST_SIZE];
 
 void CShadows::Init()
 {
@@ -88,25 +88,25 @@ void CShadows::Init()
     CTxdStore::PopCurrentTxd();
 
     RwImVertexIndex *pIndex = ShadowIndexList;
-    for (int32 C = 0; C < 8; C++)
+    for (int32 C = 0; C < NUM_SHADOW_FAN_TRIANGLES; C++)
     {
         *pIndex++ = 0;
         *pIndex++ = C + 2;
         *pIndex++ = C + 1;
     }
 
-    for (int32 C = 0; C < 48; C++)
+    for (int32 C = 0; C < MAX_STATIC_SHADOWS; C++)
     {
         aStaticShadows[C].ID = 0;
         aStaticShadows[C].pFirstBunch = NULL;
     }
 
     pEmptyBunchList = &aPolyBunches[0];
-    for (int32 C = 0; C < 359; C++)
+    for (int32 C = 0; C < MAX_POLYBUNCHES - 1; C++)
         aPolyBunches[C].pNext = &aPolyBunches[C + 1];
-    aPolyBunches[359].pNext = NULL;
+    aPolyBunches[MAX_POLYBUNCHES - 1].pNext = NULL;
 
-    for (int32 C = 0; C < 48; C++)
+    for (int32 C = 0; C < MAX_PERMANENT_SHADOWS; C++)
         aPermanentShadows[C].Type = SHAD_TYPE_NONE;
 }
 
@@ -131,16 +131,16 @@ void CShadows::AddPermanentShadow(UInt8 Type, RwTexture *pTexture, CVector *pCoo
                                   float ShadowDepth, UInt32 Duration, float TextureScale)
 {
     int32 C;
-    for (C = 0; C < 48; C++)
+    for (C = 0; C < MAX_PERMANENT_SHADOWS; C++)
     {
         if (aPermanentShadows[C].Type == SHAD_TYPE_NONE)
             break;
     }
 
-    if (C >= 48)
+    if (C >= MAX_PERMANENT_SHADOWS)
     {
         UInt32 TimeOldestFootStep = 0xffffffff;
-        for (Int32 TestC = 0; TestC < 48; TestC++)
+        for (Int32 TestC = 0; TestC < MAX_PERMANENT_SHADOWS; TestC++)
         {
             if (aPermanentShadows[TestC].ForwardX * aPermanentShadows[TestC].ForwardX +
                         aPermanentShadows[TestC].ForwardY * aPermanentShadows[TestC].ForwardY <
@@ -156,7 +156,7 @@ void CShadows::AddPermanentShadow(UInt8 Type, RwTexture *pTexture, CVector *pCoo
         }
     }
 
-    if (C < 48)
+    if (C < MAX_PERMANENT_SHADOWS)
     {
         aPermanentShadows[C].Type = Type;
         aPermanentShadows[C].pTex = pTexture;
@@ -203,12 +203,13 @@ bool CShadows::StoreStaticShadow(u_native ID, UInt8 Type, RwTexture *pTexture, C
         }
 
         ShadowNum = 0;
-        while (ShadowNum < 48 && (ID != aStaticShadows[ShadowNum].ID || aStaticShadows[ShadowNum].pFirstBunch == NULL))
+        while (ShadowNum < MAX_STATIC_SHADOWS &&
+               (ID != aStaticShadows[ShadowNum].ID || aStaticShadows[ShadowNum].pFirstBunch == NULL))
         {
             ShadowNum++;
         }
 
-        if (ShadowNum < 48)
+        if (ShadowNum < MAX_STATIC_SHADOWS)
         {
             if ((CMaths::Abs(pCoors->x - aStaticShadows[ShadowNum].Coors.x) < Margin &&
                  CMaths::Abs(pCoors->y - aStaticShadows[ShadowNum].Coors.y) < Margin) ||
@@ -236,11 +237,11 @@ bool CShadows::StoreStaticShadow(u_native ID, UInt8 Type, RwTexture *pTexture, C
         else
         {
             ShadowNum = 0;
-            while (ShadowNum < 48 && aStaticShadows[ShadowNum].pFirstBunch)
+            while (ShadowNum < MAX_STATIC_SHADOWS && aStaticShadows[ShadowNum].pFirstBunch)
             {
                 ShadowNum++;
             }
-            if (ShadowNum == 48)
+            if (ShadowNum == MAX_STATIC_SHADOWS)
                 return true;
         }
 
@@ -277,29 +278,29 @@ void CShadows::StoreShadowToBeRendered(UInt8 Type, CVector *pCoors, float Forwar
     {
     case 0:
         return;
-    case 1:
+    case SHADOWTEX_CAR:
         StoreShadowToBeRendered(SHAD_TYPE_DARK, gpShadowCarTex, pCoors, ForwardX, ForwardY, SideX, SideY, Brightness,
-                                Red, Green, Blue, 15.0f, false, 1.0f, NULL, false);
+                                Red, Green, Blue, SHADOW_DEFAULT_DEPTH, false, 1.0f, NULL, false);
         return;
-    case 2:
+    case SHADOWTEX_PED:
         StoreShadowToBeRendered(SHAD_TYPE_DARK, gpShadowPedTex, pCoors, ForwardX, ForwardY, SideX, SideY, Brightness,
-                                Red, Green, Blue, 15.0f, false, 1.0f, NULL, false);
+                                Red, Green, Blue, SHADOW_DEFAULT_DEPTH, false, 1.0f, NULL, false);
         return;
-    case 3:
+    case SHADOWTEX_EXPLOSION:
         StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, pCoors, ForwardX, ForwardY, SideX, SideY,
-                                Brightness, Red, Green, Blue, 15.0f, false, 1.0f, NULL, false);
+                                Brightness, Red, Green, Blue, SHADOW_DEFAULT_DEPTH, false, 1.0f, NULL, false);
         return;
-    case 4:
+    case SHADOWTEX_HELI:
         StoreShadowToBeRendered(SHAD_TYPE_DARK, gpShadowHeliTex, pCoors, ForwardX, ForwardY, SideX, SideY, Brightness,
-                                Red, Green, Blue, 15.0f, false, 1.0f, NULL, false);
+                                Red, Green, Blue, SHADOW_DEFAULT_DEPTH, false, 1.0f, NULL, false);
         return;
-    case 5:
+    case SHADOWTEX_HEADLIGHTS:
         StoreShadowToBeRendered(SHAD_TYPE_ADDITIVE, gpShadowHeadLightsTex, pCoors, ForwardX, ForwardY, SideX, SideY,
-                                Brightness, Red, Green, Blue, 15.0f, false, 1.0f, NULL, false);
+                                Brightness, Red, Green, Blue, SHADOW_DEFAULT_DEPTH, false, 1.0f, NULL, false);
         return;
-    case 6:
+    case SHADOWTEX_BLOODPOOL:
         StoreShadowToBeRendered(SHAD_TYPE_DARK, gpBloodPoolTex, pCoors, ForwardX, ForwardY, SideX, SideY, Brightness,
-                                Red, Green, Blue, 15.0f, false, 1.0f, NULL, false);
+                                Red, Green, Blue, SHADOW_DEFAULT_DEPTH, false, 1.0f, NULL, false);
         return;
     }
 }
@@ -312,7 +313,7 @@ void CShadows::StoreShadowToBeRendered(UInt8 Type, RwTexture *pTexture, CVector 
                                        float ShadowDepth, bool OnWater, float TextureScale,
                                        CRealTimeShadow *pRealTimeShadow, bool bIsPlayer)
 {
-    if (ShadowsStoredToBeRendered < 48)
+    if (ShadowsStoredToBeRendered < MAX_STORED_SHADOWS)
     {
         CStoredShadow *pStoredShadow = &asShadowsStored[ShadowsStoredToBeRendered];
         pStoredShadow->Type = Type;
@@ -353,7 +354,7 @@ void CShadows::StoreShadowForVehicle(CVehicle *pVehicle, VEH_SHD_TYPE VehicleSha
 
     if (CTimeCycle::GetShadowStrength())
     {
-        float ShadowDepth = 4.5f;
+        float ShadowDepth = VEHICLE_SHADOW_DEPTH;
         CVector ShadowPos = pVehicle->GetPosition();
         CVector CamPos = TheCamera.GetPosition();
 
@@ -368,24 +369,24 @@ void CShadows::StoreShadowForVehicle(CVehicle *pVehicle, VEH_SHD_TYPE VehicleSha
         {
         case VEHICLE_SHADOW_PLANE:
         case VEHICLE_SHADOW_RCBARON:
-            if (DistSqr < 144.0f * 144.0f)
+            if (DistSqr < VEHICLE_SHADOW_FLYING_DIST * VEHICLE_SHADOW_FLYING_DIST)
                 bDrawShadow = true;
-            fMAX_SHADOW_DISTANCE = 144.0f;
+            fMAX_SHADOW_DISTANCE = VEHICLE_SHADOW_FLYING_DIST;
             break;
         case VEHICLE_SHADOW_HUGEPLANE:
-            if (DistSqr < 288.0f * 288.0f)
+            if (DistSqr < VEHICLE_SHADOW_HUGEPLANE_DIST * VEHICLE_SHADOW_HUGEPLANE_DIST)
                 bDrawShadow = true;
-            fMAX_SHADOW_DISTANCE = 288.0f;
+            fMAX_SHADOW_DISTANCE = VEHICLE_SHADOW_HUGEPLANE_DIST;
             break;
         case VEHICLE_SHADOW_HELI:
-            if (DistSqr < 144.0f * 144.0f)
+            if (DistSqr < VEHICLE_SHADOW_FLYING_DIST * VEHICLE_SHADOW_FLYING_DIST)
                 bDrawShadow = true;
-            fMAX_SHADOW_DISTANCE = 144.0f;
+            fMAX_SHADOW_DISTANCE = VEHICLE_SHADOW_FLYING_DIST;
             break;
         default:
-            if (DistSqr < 18.0f * 18.0f)
+            if (DistSqr < VEHICLE_SHADOW_DIST * VEHICLE_SHADOW_DIST)
                 bDrawShadow = true;
-            fMAX_SHADOW_DISTANCE = 18.0f;
+            fMAX_SHADOW_DISTANCE = VEHICLE_SHADOW_DIST;
             break;
         }
 
@@ -474,14 +475,14 @@ void CShadows::StoreShadowForVehicle(CVehicle *pVehicle, VEH_SHD_TYPE VehicleSha
             case VEHICLE_SHADOW_HELI:
                 pShadowTexture = gpShadowHeliTex;
                 if (pVehicle == FindPlayerVehicle())
-                    ShadowDepth = 50.0f;
+                    ShadowDepth = VEHICLE_SHADOW_PLAYER_FLYING_DEPTH;
                 break;
             case VEHICLE_SHADOW_PLANE:
             case VEHICLE_SHADOW_HUGEPLANE:
                 pShadowTexture = gpShadowBaronTex;
                 ShadowStrength = CTimeCycle::GetShadowStrength();
                 if (pVehicle == FindPlayerVehicle())
-                    ShadowDepth = 50.0f;
+                    ShadowDepth = VEHICLE_SHADOW_PLAYER_FLYING_DEPTH;
                 break;
             case VEHICLE_SHADOW_RCBARON:
                 pShadowTexture = gpShadowBaronTex;
@@ -600,7 +601,7 @@ void CShadows::StoreCarLightShadow(CVehicle *pCar, s_native ID, RwTexture *pText
                        TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_TOP_DOWN_PED ||
                        CCutsceneMgr::IsCutsceneRunning();
 
-    if (DistSqr < 27.0f * 27.0f || bRenderAlways)
+    if (DistSqr < CAR_LIGHT_SHADOW_DIST * CAR_LIGHT_SHADOW_DIST || bRenderAlways)
     {
         if (bRenderAlways || (pShadowPos->x - TheCamera.GetPosition().x) * TheCamera.CamFrontXNorm +
                                    (pShadowPos->y - TheCamera.GetPosition().y) * TheCamera.CamFrontYNorm >
@@ -774,7 +775,8 @@ void CShadows::StoreShadowForPole(CEntity *pPole, float OffsetX, float OffsetY, 
         StoreStaticShadow((u_native)pPole + Number + 51, SHAD_TYPE_DARK, gpPostShadowTex, &ShadowPos, DisplacementX,
                           DisplacementY, CTimeCycle::m_fShadowSideX[CTimeCycle::m_CurrentStoredValue] * Width,
                           CTimeCycle::m_fShadowSideY[CTimeCycle::m_CurrentStoredValue] * Width,
-                          (Int16)(2 * ShadowStrength / 3), 0, 0, 0, 9.0f, 1.0f, 40.0f, false, 0.0f);
+                          (Int16)(2 * ShadowStrength / 3), 0, 0, 0, 9.0f, 1.0f, STATIC_SHADOW_DEFAULT_DRAW_DIST, false,
+                          0.0f);
     }
 }
 
@@ -879,10 +881,10 @@ void CShadows::RenderStoredShadows()
                     float YMin = ShadowPos.y - MaxDeltaY;
                     float YMax = ShadowPos.y + MaxDeltaY;
 
-                    int32 nLeft = MAX((Int32)CMaths::Floor(XMin / 50.0f + 60.0f), 0);
-                    int32 nBottom = MAX((Int32)CMaths::Floor(YMin / 50.0f + 60.0f), 0);
-                    int32 nRight = MIN((Int32)CMaths::Floor(XMax / 50.0f + 60.0f), 119);
-                    int32 nTop = MIN((Int32)CMaths::Floor(YMax / 50.0f + 60.0f), 119);
+                    int32 nLeft = MAX((Int32)SECTOR_FROM_COORD(XMin), 0);
+                    int32 nBottom = MAX((Int32)SECTOR_FROM_COORD(YMin), 0);
+                    int32 nRight = MIN((Int32)SECTOR_FROM_COORD(XMax), NUM_SECTORS_X - 1);
+                    int32 nTop = MIN((Int32)SECTOR_FROM_COORD(YMax), NUM_SECTORS_Y - 1);
 
                     CWorld::AdvanceCurrentScanCode();
 
@@ -1013,10 +1015,10 @@ void CShadows::RenderStaticShadows()
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)0);
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
 
-    for (int32 ShadowNum = 0; ShadowNum < 48; ShadowNum++)
+    for (int32 ShadowNum = 0; ShadowNum < MAX_STATIC_SHADOWS; ShadowNum++)
         aStaticShadows[ShadowNum].bRendered = false;
 
-    for (int32 ShadowNum = 0; ShadowNum < 48; ShadowNum++)
+    for (int32 ShadowNum = 0; ShadowNum < MAX_STATIC_SHADOWS; ShadowNum++)
     {
         if (!aStaticShadows[ShadowNum].pFirstBunch || aStaticShadows[ShadowNum].bRendered)
             continue;
@@ -1024,7 +1026,7 @@ void CShadows::RenderStaticShadows()
         SetRenderModeForShadowType(aStaticShadows[ShadowNum].Type);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(aStaticShadows[ShadowNum].pTex));
 
-        for (int32 RenderShadowNum = ShadowNum; RenderShadowNum < 48; RenderShadowNum++)
+        for (int32 RenderShadowNum = ShadowNum; RenderShadowNum < MAX_STATIC_SHADOWS; RenderShadowNum++)
         {
             if (!aStaticShadows[RenderShadowNum].pFirstBunch || aStaticShadows[ShadowNum].Type != aStaticShadows[RenderShadowNum].Type ||
                 aStaticShadows[ShadowNum].pTex != aStaticShadows[RenderShadowNum].pTex)
@@ -1081,10 +1083,10 @@ void CShadows::GeneratePolysForStaticShadow(Int16 ShadowNum)
     YMin = ShadowPos.y - MaxDeltaY;
     YMax = ShadowPos.y + MaxDeltaY;
 
-    nLeft = MAX((Int32)CMaths::Floor(XMin / 50.0f + 60.0f), 0);
-    nBottom = MAX((Int32)CMaths::Floor(YMin / 50.0f + 60.0f), 0);
-    nRight = MIN((Int32)CMaths::Floor(XMax / 50.0f + 60.0f), 119);
-    nTop = MIN((Int32)CMaths::Floor(YMax / 50.0f + 60.0f), 119);
+    nLeft = MAX((Int32)SECTOR_FROM_COORD(XMin), 0);
+    nBottom = MAX((Int32)SECTOR_FROM_COORD(YMin), 0);
+    nRight = MIN((Int32)SECTOR_FROM_COORD(XMax), NUM_SECTORS_X - 1);
+    nTop = MIN((Int32)SECTOR_FROM_COORD(YMax), NUM_SECTORS_Y - 1);
 
     CWorld::AdvanceCurrentScanCode();
 
@@ -2006,10 +2008,11 @@ void CShadows::CastShadowEntityXYZ(CEntity *pEntity, CVector *pShadowPos, float 
 
 void CShadows::UpdateStaticShadows()
 {
-    for (int32 C = 0; C < 48; C++)
+    for (int32 C = 0; C < MAX_STATIC_SHADOWS; C++)
     {
         if (aStaticShadows[C].pFirstBunch && !aStaticShadows[C].UpdatedThisFrame &&
-            (!aStaticShadows[C].bFromTree || CTimer::m_snTimeInMilliseconds > aStaticShadows[C].TimeAdded + 5000))
+            (!aStaticShadows[C].bFromTree ||
+             CTimer::m_snTimeInMilliseconds > aStaticShadows[C].TimeAdded + TREE_SHADOW_KEEP_TIME))
         {
             aStaticShadows[C].Free();
         }
@@ -2020,7 +2023,7 @@ void CShadows::UpdateStaticShadows()
 // PC has no texture reloading for Android's shadow setting
 void CShadows::UpdatePermanentShadows()
 {
-    for (int32 C = 0; C < 48; C++)
+    for (int32 C = 0; C < MAX_PERMANENT_SHADOWS; C++)
     {
         if (aPermanentShadows[C].Type != SHAD_TYPE_NONE)
         {
@@ -2036,7 +2039,7 @@ void CShadows::UpdatePermanentShadows()
                         &aPermanentShadows[C].Coors, aPermanentShadows[C].ForwardX, aPermanentShadows[C].ForwardY,
                         aPermanentShadows[C].SideX, aPermanentShadows[C].SideY, aPermanentShadows[C].Brightness,
                         aPermanentShadows[C].Red, aPermanentShadows[C].Green, aPermanentShadows[C].Blue,
-                        aPermanentShadows[C].ShadowDepth, 1.0f, 40.0f, false, 0.0f))
+                        aPermanentShadows[C].ShadowDepth, 1.0f, STATIC_SHADOW_DEFAULT_DRAW_DIST, false, 0.0f))
                 {
                     if (aPermanentShadows[C].Type != SHAD_TYPE_SCRIPT_OIL)
                         aPermanentShadows[C].Type = SHAD_TYPE_NONE;
@@ -2051,7 +2054,8 @@ void CShadows::UpdatePermanentShadows()
                         &aPermanentShadows[C].Coors, aPermanentShadows[C].ForwardX, aPermanentShadows[C].ForwardY,
                         aPermanentShadows[C].SideX, aPermanentShadows[C].SideY, aPermanentShadows[C].Brightness * Mult,
                         aPermanentShadows[C].Red * Mult, aPermanentShadows[C].Green * Mult,
-                        aPermanentShadows[C].Blue * Mult, aPermanentShadows[C].ShadowDepth, 1.0f, 40.0f, false, 0.0f))
+                        aPermanentShadows[C].Blue * Mult, aPermanentShadows[C].ShadowDepth, 1.0f,
+                        STATIC_SHADOW_DEFAULT_DRAW_DIST, false, 0.0f))
                 {
                     if (aPermanentShadows[C].Type != SHAD_TYPE_SCRIPT_OIL)
                         aPermanentShadows[C].Type = SHAD_TYPE_NONE;
@@ -2062,18 +2066,18 @@ void CShadows::UpdatePermanentShadows()
 
     if ((CTimer::m_FrameCounter & 3) == 0)
     {
-        for (int32 C = 0; C < 48; C++)
+        for (int32 C = 0; C < MAX_PERMANENT_SHADOWS; C++)
         {
             if (aPermanentShadows[C].Type != SHAD_TYPE_OIL_BURNING)
                 continue;
 
             aPermanentShadows[C].Type = SHAD_TYPE_OIL_DONE_BURNING;
             aPermanentShadows[C].StartTime = CTimer::GetTimeInMilliseconds();
-            aPermanentShadows[C].Duration = 2000;
+            aPermanentShadows[C].Duration = OIL_DONE_BURNING_TIME;
 
-            float ClosestDist = 3.0f;
+            float ClosestDist = OIL_FIRE_SPREAD_DIST;
             Int32 ClosestFire = -1;
-            for (int32 OtherFires = 0; OtherFires < 48; OtherFires++)
+            for (int32 OtherFires = 0; OtherFires < MAX_PERMANENT_SHADOWS; OtherFires++)
             {
                 if (aPermanentShadows[OtherFires].Type == SHAD_TYPE_OIL || aPermanentShadows[OtherFires].Type == SHAD_TYPE_SCRIPT_OIL)
                 {
@@ -2093,9 +2097,9 @@ void CShadows::UpdatePermanentShadows()
 
                 float DirX = aPermanentShadows[ClosestFire].Coors.x - aPermanentShadows[C].Coors.x;
                 float DirY = aPermanentShadows[ClosestFire].Coors.y - aPermanentShadows[C].Coors.y;
-                ClosestDist = 3.0f;
+                ClosestDist = OIL_FIRE_SPREAD_DIST;
                 ClosestFire = -1;
-                for (Int32 OtherFires = 0; OtherFires < 48; OtherFires++)
+                for (Int32 OtherFires = 0; OtherFires < MAX_PERMANENT_SHADOWS; OtherFires++)
                 {
                     if (aPermanentShadows[OtherFires].Type == SHAD_TYPE_OIL ||
                         aPermanentShadows[OtherFires].Type == SHAD_TYPE_SCRIPT_OIL)
@@ -2120,7 +2124,7 @@ void CShadows::UpdatePermanentShadows()
             }
         }
 
-        for (int32 C = 0; C < 48; C++)
+        for (int32 C = 0; C < MAX_PERMANENT_SHADOWS; C++)
         {
             if (aPermanentShadows[C].Type == SHAD_TYPE_OIL_JUST_IGNITED)
                 aPermanentShadows[C].Type = SHAD_TYPE_OIL_BURNING;
@@ -2130,7 +2134,7 @@ void CShadows::UpdatePermanentShadows()
 
 void CShadows::RemoveOilInArea(float MinX, float MaxX, float MinY, float MaxY)
 {
-    for (int32 C = 0; C < 48; C++)
+    for (int32 C = 0; C < MAX_PERMANENT_SHADOWS; C++)
     {
         if ((aPermanentShadows[C].Type == SHAD_TYPE_SCRIPT_OIL || aPermanentShadows[C].Type == SHAD_TYPE_OIL) &&
             aPermanentShadows[C].Coors.x > MinX && aPermanentShadows[C].Coors.x < MaxX &&
@@ -2151,7 +2155,7 @@ void CShadows::GunShotSetsOilOnFire(const CVector *pShotStart, const CVector *pS
     ShotStart.z *= 0.27f;
     ShotEnd.z *= 0.27f;
 
-    for (Int32 C = 0; C < 48; C++)
+    for (Int32 C = 0; C < MAX_PERMANENT_SHADOWS; C++)
     {
         if (aPermanentShadows[C].Type == SHAD_TYPE_OIL || aPermanentShadows[C].Type == SHAD_TYPE_SCRIPT_OIL)
         {
@@ -2289,7 +2293,7 @@ void CShadows::RenderExtraPlayerShadows()
 
 void CShadows::TidyUpShadows()
 {
-    for (int32 C = 0; C < 48; C++)
+    for (int32 C = 0; C < MAX_PERMANENT_SHADOWS; C++)
         aPermanentShadows[C].Type = SHAD_TYPE_NONE;
 }
 
@@ -2303,9 +2307,9 @@ void RenderBuffer::ClearRenderBuffer()
 void RenderBuffer::StartStoring(int32 IndicesWeNeed, int32 VerticesWeNeed, RwImVertexIndex **ppIndex,
                                 RwIm3DVertex **ppVertex)
 {
-    if (IndicesWeNeed + TempBufferIndicesStored >= 4096)
+    if (IndicesWeNeed + TempBufferIndicesStored >= TEMPBUFFERINDEXSIZE)
         RenderStuffInBuffer();
-    if (VerticesWeNeed + TempBufferVerticesStored >= 2048)
+    if (VerticesWeNeed + TempBufferVerticesStored >= TEMPBUFFERVERTSIZE)
         RenderStuffInBuffer();
     *ppIndex = &TempBufferRenderIndexList[TempBufferIndicesStored];
     *ppVertex = &TempVertexBuffer.m_3d[TempBufferVerticesStored];
@@ -2367,7 +2371,7 @@ void CShadows::RenderIndicatorShadow(u_native ID, UInt8 Type, RwTexture *pTextur
         Green = (UInt8)(ColourMult * 255.0f);
         Blue = (UInt8)(ColourMult * 255.0f);
         StoreStaticShadow(ID, Type, pTexture, pCoors, ForwardX, ForwardY, SideX, SideY, Brightness, Red, Green, Blue,
-                          4.0f, 1.0f, 40.0f, false, 0.0f);
+                          4.0f, 1.0f, STATIC_SHADOW_DEFAULT_DRAW_DIST, false, 0.0f);
     }
 
     SpriteCoors = *pCoors;

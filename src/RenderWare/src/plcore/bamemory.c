@@ -19,6 +19,9 @@ static RwFreeList _masterFreeList;
 static RwBool _freeListModuleOpen = FALSE;
 static RwFreeList *_masterFreeListPtr = NULL;
 
+/* the master free list (of the free lists themselves): entries per block */
+#define rwMASTERFREELISTBLOCKSIZE 16  /* real name unknown */
+
 void _rwFreeListEnable(RwBool enabled)
 {
     FreeListsEnabled = enabled;
@@ -420,7 +423,8 @@ static RwBool _rwFreeListModuleOpen(void)
     _freeListModuleOpen = TRUE;
 
     _masterFreeListPtr =
-        FreeListCreate(sizeof(RwFreeList), 16, sizeof(RwUInt32), 0, &_masterFreeList, rwMEMHINTDUR_GLOBAL);
+        FreeListCreate(sizeof(RwFreeList), rwMASTERFREELISTBLOCKSIZE, sizeof(RwUInt32), 0, &_masterFreeList,
+                       rwMEMHINTDUR_GLOBAL);
     if (!_masterFreeListPtr)
     {
         _freeListModuleOpen = FALSE;
