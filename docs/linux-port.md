@@ -605,6 +605,60 @@ Not done: the x86-64 build hasn't had a long play test. A save made in the middl
 game's menus never offer) crashes in a script command after the load (`SET_CAR_COORDINATES`), in either build and either direction alike, on a
 mission car the save doesn't hold: not a 64-bit problem.
 
+## arm64
+
+The macOS port runs on Apple Silicon, so the Linux port cross-compiles for aarch64 too (#4660), as the check that no
+x86-only code is left in a port build. Same sources and switches as x86-64, its own build folder:
+
+```sh
+nix-shell nix/linux-port-shell.nix --arg arm64 true --run 'cmake -S port/linux -B build/linux-arm64 \
+  -DCMAKE_TOOLCHAIN_FILE=$PWD/port/linux/cmake/aarch64-linux-gnu.cmake && cmake --build build/linux-arm64 -- -k'
+# headless, under qemu-user (a test tool), in the sandbox
+cmake -S port/linux -B build/linux-arm64-headless -DCMAKE_TOOLCHAIN_FILE=... -DGTASA_PORT_WINDOW=headless
+QEMU_SET_ENV=LD_LIBRARY_PATH=$GTASA_AARCH64_SYSROOT/lib GTASA_HEADLESS_FRAMES=3000 GTASA_PORT_PLAY=1 \
+  bwrap --unshare-net --dev-bind / / --dev /dev --tmpfs /run/udev --tmpfs /tmp -- \
+  qemu-aarch64 -L $GTASA_AARCH64_SYSROOT build/linux-arm64-headless/gta_sa --data <the game's folder>
+```
+
+- **The toolchain.** The shell's `arm64` argument gives the build machine's clang and lld, and a sysroot of nixpkgs'
+  native aarch64-linux glibc and gcc runtime (a symlink tree with glibc's `libc.so` scripts rewritten to name their
+  libraries from the sysroot's root, which lld needs); the approved packages are the aarch64-linux builds of the same
+  ones, all from the binary cache (`pkgsCross.aarch64-multiplatform` would build some 380 derivations from source).
+  `PKG_CONFIG_LIBDIR` lists only their folders. `cmake/aarch64-linux-gnu.cmake` sets `--target=aarch64-linux-gnu`,
+  `--sysroot` (from `GTASA_AARCH64_SYSROOT`; without one, a distribution's own cross toolchain), lld, and the dynamic
+  linker by name (nixpkgs' clang leaves it out). CMake finds ogg next to vorbisfile, as `vorbis.pc` names it only as
+  a private requirement.
+- **`GTASA_PORT_ARCH=aarch64`:** no `-m32`/`-m64` and no `-msse2 -mfpmath=sse` (x86 options), and
+  `-ffp-contract=off`, as clang fuses `a * b + c` into one `fmadd` on arm64 (one rounding where x86 has two). The
+  compat header accepts `__aarch64__`, refuses a big-endian target (the game reads its files and saves in place), and
+  empties the calling-convention keywords on everything but i386.
+- **`char`:** `-fsigned-char` for every unit (x86's and cl's default, which RenderWare, the libraries and the port's
+  code were written for; arm64's is unsigned), then `-funsigned-char` for the game's units as before (`/J`).
+
+The audit (what is x86-only, and what each became):
+
+| Risk | Where | Handled |
+| --- | --- | --- |
+| Inline asm | `osw.cpp`, RenderWare's D3D9 driver, `cpuext.c` (platform units, not in the port); `win32.cpp`'s thread start | the platform units aren't built; `win32.cpp`'s is under `__i386__` with a plain call otherwise |
+| cpuid, rdtsc, MXCSR | `portcpu.h` | its non-x86 arm (zeros); only platform units call it |
+| SSE intrinsics, `-msse2` | `CMakeLists.txt` | i386 only; none in the port's sources |
+| Calling conventions | `gtasa_linux_compat.h`, `windows.h`, `dsound.h` | empty except on i386 |
+| `char` signedness | every unit | `-fsigned-char`, then `-funsigned-char` for the game |
+| Byte order | file and save readers | little-endian required (`#error`), as all three targets are |
+| Unaligned access | file readers | arm64 Linux and macOS allow it for ordinary loads; the atomics (`Interlocked*`, the DirectSound stand-in's counts) are on aligned members |
+| `va_list` | `p2define.c`, `BugstarInterface.cpp` | standard `va_start`/`va_arg`/`vsprintf` only, nothing that takes it for a pointer |
+| `long double` | none | |
+| Fused multiply-add | all float code | `-ffp-contract=off` |
+| Float to `unsigned` | 124 sites (LLVM IR's `fptoui ... to i32/i64` over every port unit) | cl converts through `__ftol2`'s 64-bit integer, so a negative float wraps; arm64's `fcvtzu` makes it 0. Interior.cpp's and ProcObjects.cpp's seeds are negative for most of the map: `(uint32)(Int64)` under `GTA_PORT`. The others are times, colours and sizes that aren't negative |
+| Float to `int` out of range | any | x86 gives 0x80000000, arm64 saturates (and NaN gives 0); only for values that are already wrong |
+| Flush to zero | RenderWare's D3D9 device sets MXCSR.FTZ | not in the port on any architecture: PC's own float code was x87, which FTZ doesn't touch |
+| Memory order | stream, fade and CD threads | data crosses under critical sections and events (pthread locks, full barriers); the flags polled with `Sleep` only stop a loop |
+| `realloc` moving a block | `FxMemoryPool_c::Optimise` | PC's heap shrinks in place; glibc under qemu-user moved the 1 MB pool (macOS's malloc can too) and the blueprints dangled: the ports leave it, as Android's empty Optimise does |
+
+Measured (2026-11-30): every unit compiles for aarch64 with no error and the game links, with SDL2, GL ES 2 (RWMBR),
+OpenAL and FFmpeg; the headless build runs under qemu-aarch64 in the sandbox: 3,000 and 8,000 frames into a new game (state 9),
+exit 0 both times. The windowed build hasn't run (GL under qemu, or arm64 hardware: #4670).
+
 ## Inventory
 
 `port/linux/tools/inventory.py` counts Windows-only names in the code of `src/Game` and `src/RenderWare` (933 files,

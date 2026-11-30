@@ -16,15 +16,25 @@ project(gtasa-linux C CXX)
 get_filename_component(ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../.. ABSOLUTE)
 
 # The target: i386 (-m32, the default) or x86-64 (#4659, the macOS port's first step: docs/linux-port.md#x86-64), each
-# in a build folder of its own and with the libraries of its own architecture (nix/linux-port-shell.nix's x64 argument)
-set(GTASA_PORT_ARCH "i386" CACHE STRING "The target: i386 or x86_64")
-set_property(CACHE GTASA_PORT_ARCH PROPERTY STRINGS i386 x86_64)
+# in a build folder of its own and with the libraries of its own architecture (nix/linux-port-shell.nix's x64 argument);
+# or aarch64 (#4660, Apple Silicon's: docs/linux-port.md#arm64), cross-compiled with cmake/aarch64-linux-gnu.cmake
+set(GTASA_PORT_ARCH "i386" CACHE STRING "The target: i386, x86_64 or aarch64")
+set_property(CACHE GTASA_PORT_ARCH PROPERTY STRINGS i386 x86_64 aarch64)
 if(GTASA_PORT_ARCH STREQUAL "i386")
+  # SSE2 for float maths: the same results as x86-64 and arm64 (no x87 extended precision)
   set(GTASA_ARCH_OPTIONS -m32)
+  set(GTASA_ARCH_COMPILE_OPTIONS -msse2 -mfpmath=sse)
 elseif(GTASA_PORT_ARCH STREQUAL "x86_64")
   set(GTASA_ARCH_OPTIONS -m64)
+  set(GTASA_ARCH_COMPILE_OPTIONS)
+elseif(GTASA_PORT_ARCH STREQUAL "aarch64")
+  # the target comes from the toolchain file
+  set(GTASA_ARCH_OPTIONS)
+  # no fused multiply-adds: clang contracts a*b+c into one fmadd on arm64 (one rounding where x86 has two), which
+  # moves the physics' results off the x86 builds'
+  set(GTASA_ARCH_COMPILE_OPTIONS -ffp-contract=off)
 else()
-  message(FATAL_ERROR "GTASA_PORT_ARCH is ${GTASA_PORT_ARCH}: i386 or x86_64")
+  message(FATAL_ERROR "GTASA_PORT_ARCH is ${GTASA_PORT_ARCH}: i386, x86_64 or aarch64")
 endif()
 message(STATUS "Linux port: ${GTASA_PORT_ARCH}")
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -39,7 +49,9 @@ endif()
 # Ogg Vorbis for AEVorbisDecoder and the stream thread: the system's (i386) libvorbisfile
 find_package(PkgConfig)
 if(PKG_CONFIG_FOUND)
-  pkg_check_modules(VORBISFILE IMPORTED_TARGET vorbisfile)
+  # and ogg's headers, which vorbis/codec.h includes (vorbis.pc has ogg as a private requirement only, so pkg-config's
+  # --cflags leaves it out: the nix shells' compiler wrappers hid that, the arm64 one has none)
+  pkg_check_modules(VORBISFILE IMPORTED_TARGET vorbisfile ogg)
 endif()
 
 include(${CMAKE_CURRENT_SOURCE_DIR}/platform-units.cmake)
@@ -87,7 +99,10 @@ add_library(gtasa_port_flags INTERFACE)
 # (pointer-wide ids, the pools' slot checks), so a later x86-64 build needs no other switch
 target_compile_definitions(gtasa_port_flags INTERFACE PLATFORM_LINUX GTA_PORT NONMATCHING NOASM)
 target_compile_options(gtasa_port_flags INTERFACE
-  ${GTASA_ARCH_OPTIONS} -msse2 -mfpmath=sse -fno-strict-aliasing
+  ${GTASA_ARCH_OPTIONS} ${GTASA_ARCH_COMPILE_OPTIONS} -fno-strict-aliasing
+  # char is signed, as on x86 (cl's default; RenderWare, the libraries and the port's own code were written on it), where
+  # arm64's is unsigned; the game's units add -funsigned-char after this (build.py's /J)
+  -fsigned-char
   # the stand-ins go ahead of the system's, and the compat header ahead of everything
   "SHELL:-isystem ${PORT_INCLUDE}" "SHELL:-include ${PORT_INCLUDE}/gtasa_linux_compat.h"
   # cl 13's C++ is C++98's (a definition may leave out its declaration's throw(), as AnimBlendClumpData's does)

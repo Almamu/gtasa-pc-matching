@@ -8,10 +8,14 @@
 #ifndef GTASA_LINUX_COMPAT_H
 #define GTASA_LINUX_COMPAT_H
 
-/* i386, or x86-64 (#4659): the 64-bit forms are #4421's under GTA_PORT (pointer-wide ids, saves and file formats
-   through their 32-bit layouts) and windows.h's LLP64 types */
-#if !defined(__i386__) && !defined(__x86_64__)
-#error "The Linux port builds for i386 (-m32) or x86-64 (GTASA_PORT_ARCH)"
+/* i386, x86-64 (#4659) or arm64 (#4660): the 64-bit forms are #4421's under GTA_PORT (pointer-wide ids, saves and file
+   formats through their 32-bit layouts) and windows.h's LLP64 types. The file formats are read in place, so the target
+   must be little-endian, as all three are. */
+#if !defined(__i386__) && !defined(__x86_64__) && !defined(__aarch64__)
+#error "The Linux port builds for i386 (-m32), x86-64 or aarch64 (GTASA_PORT_ARCH)"
+#endif
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ != __ORDER_LITTLE_ENDIAN__
+#error "The Linux port needs a little-endian target: the game reads its files and saves in place"
 #endif
 
 #include <stddef.h>
@@ -39,8 +43,9 @@
 #define __int16 short
 #define __int8 char
 
-/* calling conventions: gcc and clang know them as attributes on i386; x86-64 has the one (System V's) */
-#if defined(__x86_64__)
+/* calling conventions: gcc and clang know them as attributes on i386; x86-64 has the one (System V's), and arm64 the
+   one (AAPCS64's) */
+#if !defined(__i386__)
 #define __cdecl
 #define __stdcall
 #define __fastcall
