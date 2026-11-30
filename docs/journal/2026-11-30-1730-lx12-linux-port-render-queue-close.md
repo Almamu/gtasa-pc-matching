@@ -24,9 +24,19 @@ twice nor any delete of an unknown one, while the crash still came (so not `Impl
 - `xvfb-check.py` fails a run whose log has a crash's `signal` line, even if the game then exited 0.
 - docs/linux-port.md's renderer section says how the queue stops; #4601's line there is gone.
 
-**Verified:** see the PR (#4601's runs: Xvfb, Mesa llvmpipe, windowed 800x600, `GTASA_PORT_PLAY=1`, frames counted
-by `GTASA_PORT_SCREENSHOT`). In play (after the intro's cutscene, about frame 2,400) llvmpipe draws only a few frames
-a second, so 5,000 frames takes about 20 minutes on this machine.
+**Verified** on Xvfb (Mesa llvmpipe), windowed 800x600, `GTASA_PORT_PLAY=1`, frames counted by
+`GTASA_PORT_SCREENSHOT` (in play llvmpipe draws only about 5 frames a second here, so 5,000 frames takes about 11
+minutes):
+
+- before: 4 of 6 runs of 200-280 s printed "signal 11 in game state 9" at the close, after `PortWindowDestroy` (two
+  with markers: exit 139 and exit 0); the 60-second runs (still in the intro's cutscene) didn't;
+- after: five runs, every one exit 0 with no `signal` line: 25 minutes past frame 9,000 (on main before #4618), three
+  of 15 minutes past frames 6,000, 5,000 and 5,000 (on main with #4618), and one of 16 minutes past frame 6,000 on
+  the PR's head (main with #4628);
+- the `-DGTASA_PORT_RENDERER=null` build still builds; matching gates (nothing in `src/`): build `matches`, both exes
+  23343eaae1b8ec10, normal exe equal to config/gta_sa_normal.sha256, try-func `0 failed`, non-matching `built`,
+  check-relocation 0 bytes with no pointer, link7 `--check` 0, count-windows `--shifts -2:2 --check` OK, gen-ide
+  `--check` OK.
 
 **Left:** the crash handler's backtrace is lost when another thread exits the process first (it only `_exit`s on its
 own thread); nothing else found on the queue's shared fields (`flushQueue`, `renderPointer`, `mainPointer` are read
