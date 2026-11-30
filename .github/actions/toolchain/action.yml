@@ -13,7 +13,7 @@ inputs:
 outputs:
   cache-key:
     description: the key a run of this tree saves the object cache under
-    value: ${{ steps.keys.outputs.key }}
+    value: ${{ steps.keys.outputs.key }}  # report.yml saves under env.GTASA_OBJ_KEY instead, the same value
   cache-hit:
     description: whether the object cache restored was this tree's own (then there's nothing new to save)
     value: ${{ steps.objects.outputs.cache-hit }}
@@ -34,8 +34,14 @@ runs:
       shell: bash
       run: |
         prefix="gtasa-objects-v1-${{ runner.os }}-$(cut -c1-16 config/deps-zip.sha256)-"
+        key="${prefix}${{ hashFiles('src/**', 'asm/**', 'thirdparty/**', 'config/**', 'tools/*.py') }}"
         echo "prefix=$prefix" >> "$GITHUB_OUTPUT"
-        echo "key=$prefix${{ hashFiles('src/**', 'asm/**', 'thirdparty/**', 'config/**', 'tools/*.py') }}" >> "$GITHUB_OUTPUT"
+        echo "key=$key" >> "$GITHUB_OUTPUT"
+        # ${prefix}, braced: the hash starts with letters and digits, so "$prefix<hash>" named another (unset) variable and the
+        # key came out empty (run 46343524976). Also in the environment, for the restore below and report.yml's save
+        echo "GTASA_OBJ_PREFIX=$prefix" >> "$GITHUB_ENV"
+        echo "GTASA_OBJ_KEY=$key" >> "$GITHUB_ENV"
+        echo "object cache key: $key"
 
     # the zip itself, by its sha256, so a run doesn't download it again: it's checked below either way
     - name: Restore the toolchain zip
@@ -73,5 +79,5 @@ runs:
       uses: actions/cache/restore@v4
       with:
         path: ${{ env.GTASA_OBJ_CACHE }}
-        key: ${{ steps.keys.outputs.key }}
-        restore-keys: ${{ steps.keys.outputs.prefix }}
+        key: ${{ env.GTASA_OBJ_KEY }}
+        restore-keys: ${{ env.GTASA_OBJ_PREFIX }}

@@ -69,7 +69,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ${{ env.GTASA_OBJ_CACHE }}
-          key: ${{ steps.toolchain.outputs.cache-key }}
+          key: ${{ env.GTASA_OBJ_KEY }}
 
       # LINK 7.0's links (#3736), which replace ld's once build.py --link7 matches (the function order, #3750):
       # allowed to fail until then, and after the report, as build.py --link7 leaves build/ as a build that doesn't
