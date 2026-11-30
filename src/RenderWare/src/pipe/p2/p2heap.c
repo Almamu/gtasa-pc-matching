@@ -10,6 +10,20 @@
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/pipe/p2/p2heap.c#1 $";
 
+/* The heap's sizes (all real names unknown):
+   - its free block list grows by this many entries;
+   - a super block's start is aligned to 128 bytes, and every block's size to 32 (add the mask, then mask it off);
+   - the smallest block, and the smallest heap RxHeapCreate makes;
+   - a free block is split, or a shrinking block gives up its tail, only when that leaves this much or more;
+   - HeapGrow's message buffer. */
+#define rxHEAPFREEBLOCKSGROWBY 32  /* real name unknown */
+#define rxHEAPSUPERBLOCKALIGNMASK 127  /* real name unknown */
+#define rxHEAPBLOCKALIGNMASK 31  /* real name unknown */
+#define rxHEAPMINBLOCKSIZE 32  /* real name unknown */
+#define rxHEAPMINSIZE 1024  /* real name unknown */
+#define rxHEAPMINSPLITSIZE 256  /* real name unknown */
+#define rxHEAPMESSAGELENGTH 256  /* real name unknown */
+
 /* Static, as in Android and the SDK's p2heap.obj. (#458: the callers reached the asm's copy of
  * HeapFreeBlocksNewEntry through an alias while it was a draft) */
 static rxHeapFreeBlock *HeapFreeBlocksNewEntry(RxHeap *heap);
@@ -34,14 +48,14 @@ static rxHeapFreeBlock *HeapFreeBlocksNewEntry(RxHeap *heap)
     if (heap->entriesAlloced <= entriesUsed)
     {
         freeBlocks = (rxHeapFreeBlock *)
-            RwRealloc(freeBlocks, sizeof(rxHeapFreeBlock) * (heap->entriesAlloced += 32),
+            RwRealloc(freeBlocks, sizeof(rxHeapFreeBlock) * (heap->entriesAlloced += rxHEAPFREEBLOCKSGROWBY),
                       rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_EVENT | rwID_PIPEMODULE);
 
         if (freeBlocks == NULL)
         {
             RWERRORCORE((E_RW_NOMEM, sizeof(rxHeapFreeBlock) * heap->entriesAlloced));
 
-            heap->entriesAlloced -= 32;
+            heap->entriesAlloced -= rxHEAPFREEBLOCKSGROWBY;
         }
         else
         {
@@ -82,16 +96,19 @@ static rxHeapSuperBlockDescriptor *HeapSuperBlockCreate(RwUInt32 size)
 {
     rxHeapSuperBlockDescriptor *superBlock;
 
-    superBlock = (rxHeapSuperBlockDescriptor *)RwMalloc(sizeof(rxHeapSuperBlockDescriptor) + size + 127,
-                                                        rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_GLOBAL | rwID_PIPEMODULE);
+    superBlock = (rxHeapSuperBlockDescriptor *)RwMalloc(
+        sizeof(rxHeapSuperBlockDescriptor) + size + rxHEAPSUPERBLOCKALIGNMASK,
+        rwMEMHINTFLAG_RESIZABLE | rwMEMHINTDUR_GLOBAL | rwID_PIPEMODULE);
 
     if (superBlock != NULL)
     {
 #if !defined(GTA_PORT)
-        superBlock->start = (void *)(((RwUInt32)(superBlock + 1) + 127) & ~127);
+        superBlock->start =
+            (void *)(((RwUInt32)(superBlock + 1) + rxHEAPSUPERBLOCKALIGNMASK) & ~rxHEAPSUPERBLOCKALIGNMASK);
 #else
         /* the ports' (#4421): the address in a pointer-sized integer */
-        superBlock->start = (void *)(((uintptr_t)(superBlock + 1) + 127) & ~127);
+        superBlock->start =
+            (void *)(((uintptr_t)(superBlock + 1) + rxHEAPSUPERBLOCKALIGNMASK) & ~rxHEAPSUPERBLOCKALIGNMASK);
 #endif
         superBlock->size = size;
         superBlock->next = NULL;
@@ -153,7 +170,7 @@ static RwBool HeapSuperBlockReset(rxHeapSuperBlockDescriptor *superBlock, rxHeap
 
 static rxHeapBlockHeader *HeapGrow(RxHeap *heap, RwUInt32 toServiceAllocation)
 {
-    RwChar string[256];
+    RwChar string[rxHEAPMESSAGELENGTH];
     RwUInt32 superBlockSize;
     rxHeapSuperBlockDescriptor *superBlock;
 
@@ -199,7 +216,7 @@ static void *HeapAllocFrom(RxHeap *heap, rxHeapFreeBlock *freeEntry, RwUInt32 si
 {
     RwUInt32 delta = freeEntry->size - size;
 
-    if (delta < 256)
+    if (delta < rxHEAPMINSPLITSIZE)
     {
         rxHeapBlockHeader *blockHdr = freeEntry->ptr;
 
@@ -244,7 +261,7 @@ static void *HeapReallocLarger(RxHeap *heap, void *block, RwUInt32 newSize, rxHe
         RwUInt32 newBlockSize = blockHdr->size + blockHdr->next->size + sizeof(rxHeapBlockHeader);
         RwUInt32 xs = newBlockSize - newSize;
 
-        if (xs < 256)
+        if (xs < rxHEAPMINSPLITSIZE)
         {
             HeapFreeBlocksDeleteEntry(heap, blockHdr->next->freeEntry);
 
@@ -301,7 +318,7 @@ static void *HeapReallocSmaller(RxHeap *heap, void *block, RwUInt32 newSize, rxH
 {
     delta = -delta;
 
-    if (delta >= 256)
+    if (delta >= rxHEAPMINSPLITSIZE)
     {
         rxHeapFreeBlock *freeEntry = HeapFreeBlocksNewEntry(heap);
 
@@ -336,7 +353,7 @@ static void *HeapRealloc(RxHeap *heap, void *block, RwUInt32 newSize, RwBool all
     rxHeapBlockHeader *blockHdr = (rxHeapBlockHeader *)block - 1;
     RwInt32 delta;
 
-    newSize = (newSize + 31) & ~31;
+    newSize = (newSize + rxHEAPBLOCKALIGNMASK) & ~rxHEAPBLOCKALIGNMASK;
 
     delta = newSize - blockHdr->size;
 
@@ -419,7 +436,7 @@ void RxHeapFree(RxHeap *heap, void *block)
  * RxHeapRealloc calls it, as the original does (Android's bare --n is inlined there, #1967) */
 void *RxHeapAlloc(RxHeap *heap, RwUInt32 size)
 {
-    size = (size + 31) & ~31;
+    size = (size + rxHEAPBLOCKALIGNMASK) & ~rxHEAPBLOCKALIGNMASK;
 
     {
         /* searches the free blocks newest first; original bug: with none left (entriesUsed 0), it starts at
@@ -537,9 +554,9 @@ RxHeap *RxHeapCreate(RwUInt32 size)
 {
     RxHeap *heap;
 
-    if (size < 1024)
+    if (size < rxHEAPMINSIZE)
     {
-        size = 1024;
+        size = rxHEAPMINSIZE;
     }
 
     heap = (RxHeap *)RwMalloc(sizeof(RxHeap), rwMEMHINTDUR_GLOBAL | rwID_PIPEMODULE);
@@ -548,12 +565,12 @@ RxHeap *RxHeapCreate(RwUInt32 size)
     {
         rxHeapSuperBlockDescriptor *superBlock;
 
-        size = (size + 31) & ~31;
+        size = (size + rxHEAPBLOCKALIGNMASK) & ~rxHEAPBLOCKALIGNMASK;
 
         /* three block headers (HeapSuperBlockReset's begin, principal and end) and the smallest allocation */
-        if (size < 3 * sizeof(rxHeapBlockHeader) + 32)
+        if (size < 3 * sizeof(rxHeapBlockHeader) + rxHEAPMINBLOCKSIZE)
         {
-            size = 3 * sizeof(rxHeapBlockHeader) + 32;
+            size = 3 * sizeof(rxHeapBlockHeader) + rxHEAPMINBLOCKSIZE;
         }
 
         superBlock = HeapSuperBlockCreate(size);

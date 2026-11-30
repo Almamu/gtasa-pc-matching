@@ -2,12 +2,18 @@
 
 #include <rwcore.h>
 
+/* an image format's extension, with its dot and terminator (rwImageFormat's lcExtension and ucExtension) */
+#define rwIMAGEFORMATEXTENSIONLENGTH 20  /* real name unknown */
+
+/* the gamma tables: one entry per 8-bit channel value */
+#define rwIMAGEGAMMATABLESIZE 256  /* real name unknown */
+
 typedef struct rwImageFormat rwImageFormat;
 
 struct rwImageFormat
 {
-    RwChar lcExtension[20];
-    RwChar ucExtension[20];
+    RwChar lcExtension[rwIMAGEFORMATEXTENSIONLENGTH];
+    RwChar ucExtension[rwIMAGEFORMATEXTENSIONLENGTH];
     RwImageCallBackRead readImage;
     RwImageCallBackWrite writeImage;
     rwImageFormat *nextFormat;
@@ -20,8 +26,8 @@ struct rwImageGlobals
     RwFreeList *imageFreeList;
     RwChar *imagePath;
     RwInt32 imagePathSize;
-    RwUInt8 gammaTable[256];
-    RwUInt8 invGammaTable[256];
+    RwUInt8 gammaTable[rwIMAGEGAMMATABLESIZE];
+    RwUInt8 invGammaTable[rwIMAGEGAMMATABLESIZE];
     RwReal gammaVal;
     RwUInt8 *scratchMem;
     RwInt32 scratchMemSize;

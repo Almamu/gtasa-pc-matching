@@ -3,9 +3,30 @@
 #include "../Core/dma.h"
 #include "../Maths/Vector.h"
 
+// The attribute zones' flags (cull.ipl's flags column), as Android's zonecull.h names them after the accessors and code
+// that test them (0x20 has no user we know of). Real names unknown: Android's names are its own
+#define ATTRZONE_CAMCLOSEIN 0x1
+#define ATTRZONE_STAIRS 0x2
+#define ATTRZONE_1STPERSON 0x4
+#define ATTRZONE_NORAIN 0x8
+#define ATTRZONE_NOPOLICE 0x10
+#define ATTRZONE_LOADCOLLISION 0x40
 #define ATTRZONE_TUNNELTRANSITION 0x80  // the outside is drawn too
+#define ATTRZONE_POLICEABANDONCARS 0x100
+#define ATTRZONE_INROOMFORAUDIO 0x200
+#define ATTRZONE_FEWERPEDS 0x400
 #define ATTRZONE_TUNNEL 0x800
+#define ATTRZONE_MILITARYZONE 0x1000  // the player gets five stars
 #define ATTRZONE_INTUNNELNESS 0x2000  // CWeather::UpdateInTunnelness darkens the camera's view
+#define ATTRZONE_EXTRAAIRRESISTANCE 0x4000
+#define ATTRZONE_FEWERCARS 0x8000
+
+// CCullZones' zone arrays. Real names unknown: Android has the literals
+#define NUM_ATTRIBUTE_ZONES 1300  // real name unknown
+#define NUM_TUNNEL_ATTRIBUTE_ZONES 40  // real name unknown
+#define NUM_MIRROR_ATTRIBUTE_ZONES 72  // real name unknown
+// CMirrorAttributeZone::MirrorNormalX/Y/Z: the normal's components in hundredths, in an Int8 each. Real name unknown
+#define MIRROR_NORMAL_SCALE 100.0f  // real name unknown
 
 class CZoneDef
 {
@@ -65,9 +86,9 @@ public:
     static Int32 CurrentFlags_Camera;
     static Int32 CurrentFlags_Player;
     static bool bMilitaryZonesDisabled;
-    static CAttributeZone aAttributeZones[1300];
-    static CAttributeZone aTunnelAttributeZones[40];
-    static CMirrorAttributeZone aMirrorAttributeZones[72];
+    static CAttributeZone aAttributeZones[NUM_ATTRIBUTE_ZONES];
+    static CAttributeZone aTunnelAttributeZones[NUM_TUNNEL_ATTRIBUTE_ZONES];
+    static CMirrorAttributeZone aMirrorAttributeZones[NUM_MIRROR_ATTRIBUTE_ZONES];
     static bool bRenderCullzones;
 
     static void Init();

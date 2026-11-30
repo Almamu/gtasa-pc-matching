@@ -59,7 +59,7 @@ void CLines::RenderLineWithClipping(float StartX, float StartY, float StartZ, fl
     Length = CMaths::Sqrt((StartX - EndX) * (StartX - EndX) + (StartY - EndY) * (StartY - EndY) +
                           (StartZ - EndZ) * (StartZ - EndZ));
 
-    NumSegments = MIN(7.0f, Length / 2.5f + 1.0f);
+    NumSegments = MIN(LINES_MAX_SEGMENTS, Length / LINES_SEGMENT_LENGTH + 1.0f);
 
     StartRed = Colour1 >> 24;
     StartGreen = (Colour1 >> 16) & 255;

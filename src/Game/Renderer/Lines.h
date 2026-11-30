@@ -2,6 +2,11 @@
 
 #include "../Core/dma.h"
 
+// RenderLineWithClipping: a line is drawn in segments of about this length, at most this many. Real names unknown:
+// Android has the literals
+#define LINES_SEGMENT_LENGTH 2.5f  // real name unknown
+#define LINES_MAX_SEGMENTS 7.0f  // real name unknown
+
 class CLines
 {
 public:

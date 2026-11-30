@@ -124,21 +124,21 @@ RwBool _rwD3D9Im3DRenderOpen(void)
         declaration[0].UsageIndex = 0;
 
         declaration[1].Stream = 0;
-        declaration[1].Offset = 12;
+        declaration[1].Offset = offsetof(RwIm3DVertex, objNormal);
         declaration[1].Type = D3DDECLTYPE_FLOAT3;
         declaration[1].Method = D3DDECLMETHOD_DEFAULT;
         declaration[1].Usage = D3DDECLUSAGE_NORMAL;
         declaration[1].UsageIndex = 0;
 
         declaration[2].Stream = 0;
-        declaration[2].Offset = 24;
+        declaration[2].Offset = offsetof(RwIm3DVertex, color);
         declaration[2].Type = D3DDECLTYPE_D3DCOLOR;
         declaration[2].Method = D3DDECLMETHOD_DEFAULT;
         declaration[2].Usage = D3DDECLUSAGE_COLOR;
         declaration[2].UsageIndex = 0;
 
         declaration[3].Stream = 0;
-        declaration[3].Offset = 28;
+        declaration[3].Offset = offsetof(RwIm3DVertex, u);
         declaration[3].Type = D3DDECLTYPE_FLOAT2;
         declaration[3].Method = D3DDECLMETHOD_DEFAULT;
         declaration[3].Usage = D3DDECLUSAGE_TEXCOORD;
@@ -162,14 +162,14 @@ RwBool _rwD3D9Im3DRenderOpen(void)
         declaration[0].UsageIndex = 0;
 
         declaration[1].Stream = 0;
-        declaration[1].Offset = 12;
+        declaration[1].Offset = offsetof(_rwD3D9Im3DVertexTex, color);
         declaration[1].Type = D3DDECLTYPE_D3DCOLOR;
         declaration[1].Method = D3DDECLMETHOD_DEFAULT;
         declaration[1].Usage = D3DDECLUSAGE_COLOR;
         declaration[1].UsageIndex = 0;
 
         declaration[2].Stream = 0;
-        declaration[2].Offset = 16;
+        declaration[2].Offset = offsetof(_rwD3D9Im3DVertexTex, u);
         declaration[2].Type = D3DDECLTYPE_FLOAT2;
         declaration[2].Method = D3DDECLMETHOD_DEFAULT;
         declaration[2].Usage = D3DDECLUSAGE_TEXCOORD;
@@ -193,7 +193,7 @@ RwBool _rwD3D9Im3DRenderOpen(void)
         declaration[0].UsageIndex = 0;
 
         declaration[1].Stream = 0;
-        declaration[1].Offset = 12;
+        declaration[1].Offset = offsetof(_rwD3D9Im3DVertexNoTex, color);
         declaration[1].Type = D3DDECLTYPE_D3DCOLOR;
         declaration[1].Method = D3DDECLMETHOD_DEFAULT;
         declaration[1].Usage = D3DDECLUSAGE_COLOR;

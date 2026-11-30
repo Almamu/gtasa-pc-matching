@@ -31,6 +31,31 @@ enum
 // real name unknown: named from its use in CFont::PrintChar and GetHeight (was UNK_MACRO_718A10)
 #define HALF_GLYPH_HEIGHT(s, h) (((s) * (h)) / 2.0f)
 
+// The two font textures (fonts.txd's font1 and font2), CFont::Size's and CFont::Sprite's entries, one per style up to
+// FO_FONT_STYLE_STANDARD. Real name unknown: Android has the literal (three sprites there)
+#define NUM_FONT_TEXTURES 2  // real name unknown
+// fonts.dat's [PROP] widths: the characters a font has, then CFontSize::x's last entry, [REPLACEMENT_SPACE_CHAR]'s
+// width, which is also the character PrintChar draws as a space with a sub-font. Real names unknown
+#define FONT_NUM_PROP_CHARACTERS 208  // real name unknown
+#define FONT_REPLACEMENT_SPACE_CHAR 208  // real name unknown
+// A glyph's cell in the font texture, at scale 1 (fonts.dat's widths are out of it), and the taller cell PrintChar
+// draws the two main fonts' characters below 192 in. Real names unknown: Android has the literals
+#define FONT_GLYPH_SIZE 32.0f  // real name unknown
+#define FONT_TALL_GLYPH_HEIGHT 40.0f  // real name unknown
+// The gap under each line, at scale 1 (GetHeight, PrintStringFromBottom, ProcessCurrentString, GetTextRect). Real name
+// unknown
+#define FONT_LINE_SPACING 2.0f  // real name unknown
+// GetTextRect's border round the text. Real name unknown
+#define FONT_TEXT_RECT_MARGIN 4.0f  // real name unknown
+// fontBuffer: the render states and characters queued for RenderFontBuffer. Real name unknown
+#define FONT_BUFFER_SIZE 512  // real name unknown
+// GetStringWidth's copy of the string: at most one less than this many characters. Real name unknown
+#define FONT_MAX_WIDTH_STRING 400  // real name unknown
+// ParseToken's `~h~`: the colour so far, brightened by this (each channel capped at 255). Real name unknown
+#define FONT_HIGHLIGHT_SCALE 1.5f  // real name unknown
+// SetScaleLang: French, German, Italian and Spanish text is this much narrower. Real name unknown
+#define FONT_EUROPEAN_SCALE_X 0.8f  // real name unknown
+
 enum
 {
     FO_CENTRE,
@@ -41,7 +66,7 @@ enum
 class CFontSize
 {
 public:
-    uint8 x[209];
+    uint8 x[FONT_NUM_PROP_CHARACTERS + 1];
     uint8 NonProportionalWidth;
 };
 
@@ -124,9 +149,9 @@ public:
     // libGTASA's DWARF declares this (font.h:244); no libGTASA unit defines it
     CFont();
 protected:
-    static CFontSize Size[2];
+    static CFontSize Size[NUM_FONT_TEXTURES];
     // two on PC, where Android has three: its static initialiser (854dc0) constructs two, and PS2Sprite follows 8 bytes on
-    static CSprite2d Sprite[2];
+    static CSprite2d Sprite[NUM_FONT_TEXTURES];
     static CSprite2d PS2Sprite[FO_MAX_PS2_SYMBOLS];
     static CFontDetails Details;
     static bool8 NewLine;
@@ -164,7 +189,7 @@ public:
     static float GetStringWidth(char *pCharacters, bool8 bIncludeSpaces, bool8 bUsingWithScriptValues);
     static float GetHeight()
     {
-        return HALF_GLYPH_HEIGHT(Details.ScaleY, 32.0f) + Details.ScaleY * 2.0f;
+        return HALF_GLYPH_HEIGHT(Details.ScaleY, FONT_GLYPH_SIZE) + Details.ScaleY * FONT_LINE_SPACING;
     }
     static char *GetNextSpace(char *pCharacters);
     static void FilterOutTokensFromString(char *String);

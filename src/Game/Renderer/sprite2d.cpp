@@ -111,9 +111,10 @@ bool CSprite2d::IsVertexBufferEmpty()
     return nextBufferVertex == 0;
 }
 
+// full when it hasn't room for one more quad (4 vertices, 6 indices)
 bool CSprite2d::IsVertexBufferFull()
 {
-    return nextBufferVertex > 1532 || nextBufferIndex > 4090;
+    return nextBufferVertex > TEMPBUFFER2DVERTSIZE - 4 || nextBufferIndex > TEMPBUFFERINDEXSIZE - 6;
 }
 
 void CSprite2d::RenderVertexBuffer()
@@ -199,8 +200,8 @@ void CSprite2d::Draw2DPolygon(float x1, float y1, float x2, float y2, float x3, 
 // The bar's end and x + w are written out at each use, not kept in locals: cl keeps the common subexpressions in their own
 // slots and copies the bar's end into CMaths::Min's argument each time, as the original does
 #define BAR_END (x + (value * 0.01f) * w)
-#define BORDER_HEIGHT (2.0f * (RsGlobal.screenHeight * (1.0f / 448.0f)))
-#define BORDER_WIDTH (2.0f * (RsGlobal.screenWidth * (1.0f / 640.0f)))
+#define BORDER_HEIGHT (2.0f * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT)))
+#define BORDER_WIDTH (2.0f * (RsGlobal.screenWidth * (1.0f / DEFAULT_SCREEN_WIDTH)))
 
 void CSprite2d::DrawBarChart(float x, float y, uint16 w, uint8 h, float value, int8 increase, bool legend,
                              bool border, CRGBA c, CRGBA c2)
@@ -243,20 +244,20 @@ void CSprite2d::DrawBarChart(float x, float y, uint16 w, uint8 h, float value, i
         CFont::SetColor(CRGBA(0, 0, 0, c.alpha));
         CFont::SetEdge(0);
         CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
-        CFont::SetScale(h * 0.03f, h * 0.04f);
+        CFont::SetScale(h * BAR_LEGEND_SCALE_X, h * BAR_LEGEND_SCALE_Y);
 
         uint16 text_pos = BAR_END;
-        if (text_pos < x + 50.0f)
+        if (text_pos < x + BAR_LEGEND_MIN_WIDTH)
         {
             CFont::SetOrientation(FO_LEFT);
-            text_pos += 5;
+            text_pos += BAR_LEGEND_OFFSET_X;
         }
         else
         {
             CFont::SetOrientation(FO_RIGHT);
         }
 
-        CFont::PrintString(text_pos, y + 2.0f, bufGxt);
+        CFont::PrintString(text_pos, y + BAR_LEGEND_OFFSET_Y, bufGxt);
     }
 }
 
@@ -601,7 +602,7 @@ void CSprite2d::SetVerticesForSniper(const CRect &Rectangle, const CRGBA &TopLef
 {
     float fRecipCameraZ, fScreenZ;
 
-    fScreenZ = NearScreenZ + 1e-6f;
+    fScreenZ = NearScreenZ + SNIPER_SCREEN_Z_BIAS;
     fRecipCameraZ = RecipNearClip;
 
     RwIm2DVertexSetScreenX(&maVertices[0], Rectangle.left);

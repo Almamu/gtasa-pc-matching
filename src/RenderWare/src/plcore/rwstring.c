@@ -9,6 +9,9 @@
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/plcore/rwstring.c#1 $";
 
+/* the string readers' buffers: a streamed string is read and converted this many characters at a time */
+#define rwSTRINGSTREAMBUFFERLENGTH 64  /* real name unknown */
+
 /* The SDK's rwstring.obj (rwcore.lib, stamped 48 build 9044) has the same bytes as the game. Android's rwstring.cpp has
    the string vector and its helpers; the string chunk functions come from the asm */
 
@@ -219,7 +222,7 @@ const RwChar *_rwStringStreamWrite(const RwChar *string, RwStream *stream)
  * keeps the start in a register and the walker in memory, the other way round from the original (rwline2). */
 static RwChar *StringStreamRead(RwChar *nativeString, RwStream *stream, RwUInt32 length)
 {
-    char multiByteString[64];
+    char multiByteString[rwSTRINGSTREAMBUFFERLENGTH];
     RwChar *baseString;
 
     if (!nativeString)
@@ -261,7 +264,7 @@ static RwChar *StringStreamRead(RwChar *nativeString, RwStream *stream, RwUInt32
 
 static RwChar *UnicodeStringStreamRead(RwChar *nativeString, RwStream *stream, RwUInt32 length)
 {
-    RwUInt16 uniCodeString[64];
+    RwUInt16 uniCodeString[rwSTRINGSTREAMBUFFERLENGTH];
     RwBool mallocced = FALSE;
     RwChar *baseString;
 

@@ -48,6 +48,16 @@ static RwFreeList _rwImageFormatFreeList;
 
 static RwModuleInfo imageModule;
 
+/* the image path's and scratch memory's first sizes (both grow as needed) */
+#define rwIMAGEPATHINITIALSIZE 256  /* real name unknown */
+#define rwIMAGESCRATCHINITIALSIZE 256  /* real name unknown */
+
+/* the room RwImageRead's path search leaves past a file's name (RwImageFindFileType's leaves room for an extension) */
+#define rwIMAGEREADPATHEXTRABYTES 5  /* real name unknown */
+
+/* ImageCopy's switch: the source's depth in the high byte, the destination's in the low one */
+#define IMAGECOPYDEPTHS(_srcDepth, _dstDepth) (((_srcDepth) << 8) | (_dstDepth))  /* real name unknown */
+
 static const RwChar *ImagePathForAllFullNames(const RwChar *filename, RwInt32 extraBytes, rwPathCallBack *callBack,
                                               void *data);
 static RwChar *ImageAttempRead(RwChar *pathname, void *data);
@@ -95,7 +105,7 @@ void *_rwImageOpen(void *instance, RwInt32 offset, RwInt32 size)
         return NULL;
     }
 
-    RWIMAGEGLOBAL(imagePathSize) = 256;
+    RWIMAGEGLOBAL(imagePathSize) = rwIMAGEPATHINITIALSIZE;
     RWIMAGEGLOBAL(imagePath) = (RwChar *)RwMalloc(RWIMAGEGLOBAL(imagePathSize),
                                                   rwID_IMAGEMODULE | rwMEMHINTDUR_GLOBAL | rwMEMHINTFLAG_RESIZABLE);
     if (!RWIMAGEGLOBAL(imagePath))
@@ -115,7 +125,7 @@ void *_rwImageOpen(void *instance, RwInt32 offset, RwInt32 size)
 
     RWIMAGEGLOBAL(imageFormats) = NULL;
 
-    RWIMAGEGLOBAL(scratchMemSize) = 256;
+    RWIMAGEGLOBAL(scratchMemSize) = rwIMAGESCRATCHINITIALSIZE;
     RWIMAGEGLOBAL(scratchMem) = (RwUInt8 *)RwMalloc(RWIMAGEGLOBAL(scratchMemSize),
                                                     rwID_IMAGE | rwMEMHINTDUR_GLOBAL | rwMEMHINTFLAG_RESIZABLE);
     if (!RWIMAGEGLOBAL(scratchMem))
@@ -586,7 +596,7 @@ RwImage *RwImageRead(const RwChar *imageName)
                     imageData.readImage = imageFormat->readImage;
                     imageData.image = NULL;
 
-                    ImagePathForAllFullNames(imageName, 5, ImageAttempRead, &imageData);
+                    ImagePathForAllFullNames(imageName, rwIMAGEREADPATHEXTRABYTES, ImageAttempRead, &imageData);
 
                     return imageData.image;
                 }
@@ -722,7 +732,7 @@ const RwChar *RwImageFindFileType(const RwChar *imageName)
 {
     RwChar *extender = NULL;
 
-    ImagePathForAllFullNames(imageName, 20, ImageDetermineExtender, &extender);
+    ImagePathForAllFullNames(imageName, rwIMAGEFORMATEXTENSIONLENGTH, ImageDetermineExtender, &extender);
 
     return extender;
 }
@@ -761,13 +771,13 @@ static RwChar *ImageDetermineExtender(RwChar *pathname, void *data)
 RwBool RwImageRegisterImageFormat(const RwChar *extension, RwImageCallBackRead imageRead,
                                   RwImageCallBackWrite imageWrite)
 {
-    RwChar lcExtension[20];
+    RwChar lcExtension[rwIMAGEFORMATEXTENSIONLENGTH];
     rwImageFormat *imageFormat;
     rwImageFormat *newFormat;
 
     lcExtension[0] = '.';
-    rwstrncpy(&lcExtension[1], extension, 18);
-    lcExtension[19] = '\0';
+    rwstrncpy(&lcExtension[1], extension, rwIMAGEFORMATEXTENSIONLENGTH - 2);
+    lcExtension[rwIMAGEFORMATEXTENSIONLENGTH - 1] = '\0';
     rwstrlwr(lcExtension);
 
     imageFormat = RWIMAGEGLOBAL(imageFormats);
@@ -796,8 +806,8 @@ RwBool RwImageRegisterImageFormat(const RwChar *extension, RwImageCallBackRead i
         memcpy(newFormat->lcExtension, lcExtension, sizeof(lcExtension));
 
         newFormat->ucExtension[0] = '.';
-        rwstrncpy(&newFormat->ucExtension[1], extension, 18);
-        newFormat->ucExtension[19] = '\0';
+        rwstrncpy(&newFormat->ucExtension[1], extension, rwIMAGEFORMATEXTENSIONLENGTH - 2);
+        newFormat->ucExtension[rwIMAGEFORMATEXTENSIONLENGTH - 1] = '\0';
         rwstrupr(newFormat->ucExtension);
 
         newFormat->readImage = NULL;
@@ -954,15 +964,15 @@ static RwBool ImageConvertDepth(RwImage *ipDestin, const RwImage *ipSource)
 
     /* The source's depth in the high byte, the destination's in the low one: 0x408 copies 4-bit indices into an 8-bit
        image (both keep one index per byte), 0x420 and 0x820 expand palettised pixels to 32-bit colours */
-    switchKey = (ipSource->depth << 8) | ipDestin->depth;
+    switchKey = IMAGECOPYDEPTHS(ipSource->depth, ipDestin->depth);
 
     switch (switchKey)
     {
-    case 0x404:
-    case 0x808:
-    case 0x2020:
+    case IMAGECOPYDEPTHS(4, 4):
+    case IMAGECOPYDEPTHS(8, 8):
+    case IMAGECOPYDEPTHS(32, 32):
         break;
-    case 0x408:
+    case IMAGECOPYDEPTHS(4, 8):
         for (i = 0; i < height; i++)
         {
             memcpy(cpDst, cpSrc, width);
@@ -970,8 +980,8 @@ static RwBool ImageConvertDepth(RwImage *ipDestin, const RwImage *ipSource)
             cpDst += ipDestin->stride;
         }
         break;
-    case 0x420:
-    case 0x820:
+    case IMAGECOPYDEPTHS(4, 32):
+    case IMAGECOPYDEPTHS(8, 32):
         for (i = 0; i < height; i++)
         {
             RwRGBA *rpDst = (RwRGBA *)cpDst;
@@ -1209,7 +1219,7 @@ RwBool RwImageSetGamma(RwReal gammaValue)
     RWIMAGEGLOBAL(gammaTable)[0] = 0;
     RWIMAGEGLOBAL(invGammaTable)[0] = 0;
 
-    for (i = 1; i < 256; i++)
+    for (i = 1; i < rwIMAGEGAMMATABLESIZE; i++)
     {
         RwReal nT = ((RwReal)i) / ((RwReal)255);
         RwReal scaled;

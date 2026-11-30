@@ -93,7 +93,7 @@ void CCustomCarPlateMgr::Shutdown()
         pCharsetTex = NULL;
     }
 
-    for (int32 i = 0; i < 3; i++)
+    for (int32 i = 0; i < CARPLATEMGR_PLATEDESIGN_NUM; i++)
     {
         if (pPlatebackTexTab[i])
         {
@@ -406,22 +406,22 @@ static bool8 drawPlateTextEE(char *TheText, RwRaster *pCharsetRaster, uint16 *pP
     if (!dstStride)
         return FALSE;
 
-    for (int32 LETTER = 0; LETTER < 8; LETTER++)
+    for (int32 LETTER = 0; LETTER < CARPLATE_NUM_CHARS; LETTER++)
     {
         // the original sets both to 1 before the call
         int32 PX = 1, PY = 1;
         getCharPXPY(TheText[LETTER], &PX, &PY);
 
-        uint8 *Src = pCharset + (PY * 64 + PX) * 32;
-        uint8 *Dst = &pDestRaster[LETTER * 32];
+        uint8 *Src = pCharset + (PY * 64 + PX) * CARPLATE_CHAR_BYTES;
+        uint8 *Dst = &pDestRaster[LETTER * CARPLATE_CHAR_BYTES];
 
-        for (int32 j = 0; j < 16; j++)
+        for (int32 j = 0; j < CARPLATE_CHAR_HEIGHT; j++)
         {
             // a row through two cursors, where Android writes pDst[k] = pSrc[k]: with that, cl merges the two
             // addresses into one pointer and their difference, and spills the letter index, which the original doesn't
             uint8 *_src8 = Src;
             uint8 *_dst8 = Dst;
-            for (int32 k = 0; k < 32; k++)
+            for (int32 k = 0; k < CARPLATE_CHAR_BYTES; k++)
                 *_dst8++ = *_src8++;
 
             Src += srcStride;
@@ -454,7 +454,7 @@ RwTexture *CCustomCarPlateMgr::CreatePlateTexture(char *PlateText, uint8 plateDe
     const uint32 BPP = 32;
     const uint32 flags = rwRASTERTYPETEXTURE | rwRASTERFORMAT888;
 
-    plateRaster = RwRasterCreate(64, 16, BPP, flags);
+    plateRaster = RwRasterCreate(CARPLATE_NUM_CHARS * CARPLATE_CHAR_WIDTH, CARPLATE_CHAR_HEIGHT, BPP, flags);
     if (!plateRaster)
         return NULL;
 

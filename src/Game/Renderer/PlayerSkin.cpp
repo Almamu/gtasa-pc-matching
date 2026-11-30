@@ -49,13 +49,13 @@ void CPlayerSkin::RenderFrontendSkinEdit()
     RwV3d xaxis;
     RwV3d yaxis = {0.0f, 1.0f, 0.0f};
     RwV3d zaxis;
-    RwV3d offset = {1.35f, 0.1f, 7.725f};
+    RwV3d offset = {PLAYERSKIN_OFFSET_X, PLAYERSKIN_OFFSET_Y, PLAYERSKIN_OFFSET_Z};
     RwFrame *pFrame = RpClumpGetFrame(gpPlayerClump);
-    RwRGBAReal ambColour = {0.65f, 0.65f, 0.65f, 1.0f};
+    RwRGBAReal ambColour = {PLAYERSKIN_AMBIENT, PLAYERSKIN_AMBIENT, PLAYERSKIN_AMBIENT, 1.0f};
 
-    if (CTimer::GetCurrentTimeInPauseMode() - LastFlash > 7)
+    if (CTimer::GetCurrentTimeInPauseMode() - LastFlash > PLAYERSKIN_ROTATE_INTERVAL)
     {
-        rotation += 2.0f;
+        rotation += PLAYERSKIN_ROTATE_STEP;
         if (rotation > 360.0f)
             rotation -= 360.0f;
 

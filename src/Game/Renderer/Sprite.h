@@ -12,6 +12,11 @@
 // the 2D half is 1536 vertices in the exe (TempVertexBuffer c4d958-c6a158, its m_2d at c5f958), where Android's has
 // TEMPBUFFERVERTSIZE; CSprite2d's buffer is full at 1532. Name ours (real name unknown)
 #define TEMPBUFFER2DVERTSIZE 1536
+// CSprite's buffered quads: CheckSpriteBufferLoad flushes at this many (a quad is 4 vertices and 6 indices). Real name
+// unknown
+#define MAX_SPRITES_IN_BUFFER 384  // real name unknown
+// CalcHorizonCoors: the point on the horizon is this far ahead of the camera, at sea level. Real name unknown
+#define SPRITE_HORIZON_DIST 3000.0f  // real name unknown
 
 typedef struct
 {
