@@ -38,6 +38,13 @@ enum ModelInfoType
 #define MI_IS_LOD 0x20
 #define MI_IS_BACKFACE_CULLED 0x40
 #define MI_OWNS_COLMODEL 0x80
+// the bits above: CAtomicModelInfo's and CClumpModelInfo's own flags start at 0x100. Real name unknown
+#define MI_BASE_FLAGS_MASK 0xff  // real name unknown
+
+// a model's defaults and its fade in. Real names unknown: Android has the literals
+#define MI_DEFAULT_LOD_DISTANCE 2000.0f  // real name unknown: Init's m_lodDistance
+#define MI_ALPHA_OPAQUE 255  // real name unknown: m_alpha's full value
+#define MI_ALPHA_FADE_IN_STEP 16  // real name unknown: IncreaseAlpha's step
 
 // Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
 // inline bodies (cl 13 writes them out in definition order; the virtuals keep the vtable's order)
@@ -182,9 +189,9 @@ public:
     bool IsVisibleFromDistance(float dist) { return m_lodDistance * TheCamera.LODDistMultiplier > dist; }
     void IncreaseAlpha()
     {
-        if (m_alpha < 239)
-            m_alpha += 16;
+        if (m_alpha < MI_ALPHA_OPAQUE - MI_ALPHA_FADE_IN_STEP)
+            m_alpha += MI_ALPHA_FADE_IN_STEP;
         else
-            m_alpha = 255;
+            m_alpha = MI_ALPHA_OPAQUE;
     }
 };

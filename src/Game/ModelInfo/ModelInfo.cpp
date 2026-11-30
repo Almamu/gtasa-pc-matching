@@ -11,18 +11,18 @@
 #include "../Renderer/2DEffect.h"
 #include "VehicleModelInfo.h"
 
-static CStore<CAtomicModelInfo, 14000> ms_atomicModelStore;
-static CStore<CDamageAtomicModelInfo, 70> ms_damageAtomicModelStore;
-static CStore<CLodAtomicModelInfo, 1> ms_lodModelStore;
-static CStore<CTimeModelInfo, 169> ms_timeModelStore;
-static CStore<CLodTimeModelInfo, 1> ms_lodTimeModelStore;
-static CStore<CWeaponModelInfo, 51> ms_weaponModelStore;
-static CStore<CClumpModelInfo, 92> ms_clumpModelStore;
-static CStore<CVehicleModelInfo, 212> ms_vehicleModelStore;
-static CStore<CPedModelInfo, 278> ms_pedModelStore;
+static CStore<CAtomicModelInfo, NUM_ATOMIC_MODEL_INFOS> ms_atomicModelStore;
+static CStore<CDamageAtomicModelInfo, NUM_DAMAGE_ATOMIC_MODEL_INFOS> ms_damageAtomicModelStore;
+static CStore<CLodAtomicModelInfo, NUM_LOD_ATOMIC_MODEL_INFOS> ms_lodModelStore;
+static CStore<CTimeModelInfo, NUM_TIME_MODEL_INFOS> ms_timeModelStore;
+static CStore<CLodTimeModelInfo, NUM_LOD_TIME_MODEL_INFOS> ms_lodTimeModelStore;
+static CStore<CWeaponModelInfo, NUM_WEAPON_MODEL_INFOS> ms_weaponModelStore;
+static CStore<CClumpModelInfo, NUM_CLUMP_MODEL_INFOS> ms_clumpModelStore;
+static CStore<CVehicleModelInfo, NUM_VEHICLE_MODEL_INFOS> ms_vehicleModelStore;
+static CStore<CPedModelInfo, NUM_PED_MODEL_INFOS> ms_pedModelStore;
 
 // libGTASA DWARF: ModelInfo.cpp:58, a file static there (was d2fxModels, the label's name)
-CStore<C2dEffect, 100> ms_2dEffectStore;
+CStore<C2dEffect, NUM_2DEFFECTS> ms_2dEffectStore;
 
 CBaseModelInfo *CModelInfo::ms_modelInfoPtrs[NUM_MODEL_INFOS];
 // Accepted as the original's: class K, maintainer 2026-11-20 on #3296, a zero initialiser the original's .bss layout
@@ -53,42 +53,42 @@ void CModelInfo::Initialise()
     CAtomicModelInfo *pModelInfo1 = AddAtomicModel(MODELID_CAR_DOOR);
     pModelInfo1->SetColModel(&CTempColModels::ms_colModelDoor1, false);
     pModelInfo1->SetTexDictionary("generic");
-    pModelInfo1->SetLodDistance(80.0f);
+    pModelInfo1->SetLodDistance(CAR_PART_LOD_DISTANCE);
 
     CAtomicModelInfo *pModelInfo2 = AddAtomicModel(MODELID_CAR_BUMPER);
     pModelInfo2->SetColModel(&CTempColModels::ms_colModelBumper1, false);
     pModelInfo2->SetTexDictionary("generic");
-    pModelInfo2->SetLodDistance(80.0f);
+    pModelInfo2->SetLodDistance(CAR_PART_LOD_DISTANCE);
 
     CAtomicModelInfo *pModelInfo3 = AddAtomicModel(MODELID_CAR_PANEL);
     pModelInfo3->SetColModel(&CTempColModels::ms_colModelPanel1, false);
     pModelInfo3->SetTexDictionary("generic");
-    pModelInfo3->SetLodDistance(80.0f);
+    pModelInfo3->SetLodDistance(CAR_PART_LOD_DISTANCE);
 
     CAtomicModelInfo *pModelInfo4 = AddAtomicModel(MODELID_CAR_BONNET);
     pModelInfo4->SetColModel(&CTempColModels::ms_colModelBonnet1, false);
     pModelInfo4->SetTexDictionary("generic");
-    pModelInfo4->SetLodDistance(80.0f);
+    pModelInfo4->SetLodDistance(CAR_PART_LOD_DISTANCE);
 
     CAtomicModelInfo *pModelInfo5 = AddAtomicModel(MODELID_CAR_BOOT);
     pModelInfo5->SetColModel(&CTempColModels::ms_colModelBoot1, false);
     pModelInfo5->SetTexDictionary("generic");
-    pModelInfo5->SetLodDistance(80.0f);
+    pModelInfo5->SetLodDistance(CAR_PART_LOD_DISTANCE);
 
     CAtomicModelInfo *pModelInfo6 = AddAtomicModel(MODELID_CAR_WHEEL);
     pModelInfo6->SetColModel(&CTempColModels::ms_colModelWheel1, false);
     pModelInfo6->SetTexDictionary("generic");
-    pModelInfo6->SetLodDistance(80.0f);
+    pModelInfo6->SetLodDistance(CAR_PART_LOD_DISTANCE);
 
     CAtomicModelInfo *pModelInfo7 = AddAtomicModel(MODELID_BODYPART_1);
     pModelInfo7->SetColModel(&CTempColModels::ms_colModelBodyPart1, false);
     pModelInfo7->SetTexDictionary("generic");
-    pModelInfo7->SetLodDistance(80.0f);
+    pModelInfo7->SetLodDistance(CAR_PART_LOD_DISTANCE);
 
     CAtomicModelInfo *pModelInfo8 = AddAtomicModel(MODELID_BODYPART_2);
     pModelInfo8->SetColModel(&CTempColModels::ms_colModelBodyPart2, false);
     pModelInfo8->SetTexDictionary("generic");
-    pModelInfo8->SetLodDistance(80.0f);
+    pModelInfo8->SetLodDistance(CAR_PART_LOD_DISTANCE);
 }
 
 void CModelInfo::PrintModelInfoStoreUsage()
@@ -215,7 +215,7 @@ CBaseModelInfo *CModelInfo::GetModelInfo(const char *pName, int32 start, int32 e
     return NULL;
 }
 
-CStore<C2dEffect, 100> &CModelInfo::Get2dEffectStore()
+CStore<C2dEffect, NUM_2DEFFECTS> &CModelInfo::Get2dEffectStore()
 {
     return ms_2dEffectStore;
 }
