@@ -856,7 +856,6 @@ public:
     // comes ahead of IncrementAngerAtPlayer's (:1420), as carctrl.cpp's copies are (421040, 421050)
     CTaskManager &GetTaskManager() { return m_taskManager; }
     void AddTaskDefault(CTask *pTask, const bool bForce) { m_taskManager.SetTask(pTask, TASK_PRIORITY_DEFAULT, bForce); }
-    void ClearTaskEventResponse() { m_taskManager.ClearTaskEventResponse(); }
     void AddTaskSecondarySay(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_SAY); }
     void AddTaskSecondaryAttack(CTask *pTask) { m_taskManager.SetTaskSecondary(pTask, TASK_SECONDARY_ATTACK); }
     void AddTaskSecondaryFacialComplex(CTask *pTask)
@@ -894,6 +893,9 @@ public:
     CTask *GetTaskDefault() const { return m_taskManager.GetTask(TASK_PRIORITY_DEFAULT); }
     CTask *GetTaskSecondaryDuck() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_DUCK); }
     CTask *GetTaskSecondarySay() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_SAY); }
+    // after GetTaskSecondarySay, where libGTASA has it after AddTaskDefault (:1325): EventHandler.cpp's copies run
+    // GetTaskSecondarySay 4b8600, ClearTaskEventResponse 4b8610, RemoveEvent 4b8620
+    void ClearTaskEventResponse() { m_taskManager.ClearTaskEventResponse(); }
     CTask *GetTaskSecondaryAttack() const { return m_taskManager.GetTaskSecondary(TASK_SECONDARY_ATTACK); }
     // ahead of GetTaskSecondaryPartialAnim, where libGTASA has it after (:1357, :1493): Events.cpp's copies run
     // IsPedStuckInAir 4abef0, GetTaskSecondaryPartialAnim 4abf00
