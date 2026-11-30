@@ -402,6 +402,12 @@ RwBool _rwOpenGLRasterLock(void *pPixels, void *rasterIn, RwInt32 accessMode)
                 RwInt32 y;
                 RwUInt8 *dstPixels;
 
+                // PC: the game's CameraSize (RwCam.cpp) resizes a camera raster by writing its width and height
+                // alone, on a mode change or a window's resize, which Android's never does. The stride set at the
+                // raster's creation was the old width's: the rows read below at the new width overran this buffer
+                // (#4637). D3D9's lock gives the surface's pitch at its current size; this takes the width's
+                rasterParent->stride = rasterParent->width * 4;
+
                 // size_t: the sign extensions come before the multiply, and arm64 loads stride first
                 rasterParent->cpPixels = (RwUInt8 *)RwDriverMalloc((size_t)rasterParent->stride * rasterParent->height);
 
