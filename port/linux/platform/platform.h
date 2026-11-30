@@ -65,8 +65,10 @@ struct PortMouseState
 
 bool PortWindowInitialise();
 void PortWindowShutdown();
-// The display's modes, best first. The window layer lists the desktop's when it can, 640x480 to the desktop's size
+// The game's video modes, by width then height as a D3D9 adapter lists them: 640x480 to the desktop's size
 int PortWindowGetVideoModes(PortVideoMode *modes, int maxModes);
+// Shows the window in one of them, as the D3D9 device's mode change does (RwEngineSetVideoMode, RwD3D9ChangeVideoMode)
+void PortWindowSetVideoMode(const PortVideoMode &mode);
 // Opens the game's window (hidden until PortWindowShow); returns an opaque handle, PsGlobal's HWND
 void *PortWindowCreate(const char *title, int width, int height, bool fullScreen);
 void PortWindowShow();

@@ -36,6 +36,7 @@ void *PortWindowCreate(const char *, int, int, bool)
     return &window;
 }
 
+void PortWindowSetVideoMode(const PortVideoMode &) {}
 void PortWindowShow() {}
 void PortWindowDestroy() {}
 void PortWindowSetTitle(const char *) {}
