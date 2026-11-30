@@ -101,9 +101,9 @@ float CalcNewDeltaVal(RwV2d *pStartPoint, RwV2d *pEndPoint)
 // (4) NumPoints' reload is scheduled after the copy-down loop's last instruction, before it in the original.
 void CWorldScan::ScanWorld(RwV2d *Points, Int32 NumPoints, void (*HitFunc)(Int32, Int32))
 {
-    bool bFrustumPointAllreadyFound[5] = {false, false, false, false, false};
+    bool bFrustumPointAllreadyFound[MAX_WORLDSCAN_POINTS] = {false, false, false, false, false};
     Int32 C2, C3, C, NumHullPoints;
-    RwV2d HullPoints[5];
+    RwV2d HullPoints[MAX_WORLDSCAN_POINTS];
 
     // remove points that are on top of each other
     for (C = 0; C < NumPoints - 1; C++)
@@ -146,7 +146,7 @@ void CWorldScan::ScanWorld(RwV2d *Points, Int32 NumPoints, void (*HitFunc)(Int32
 
     while (true)
     {
-        float SmallestAngleDiff = 99999.9f;
+        float SmallestAngleDiff = WORLDSCAN_ANGLE_DIFF_INIT;
         Int32 CandidateIndex;
 
         for (C = 0; C < NumPoints; C++)
@@ -190,7 +190,7 @@ void CWorldScan::ScanWorld(RwV2d *Points, Int32 NumPoints, void (*HitFunc)(Int32
     int32 iHighestY;
     float leftDelta, rightDelta;
     float leftValue, rightValue;
-    int32 tempLeftValue = 9999, tempRightValue = -9999;
+    int32 tempLeftValue = WORLDSCAN_EXTENT_INIT, tempRightValue = -WORLDSCAN_EXTENT_INIT;
     int32 count;
     float difference;
     int32 i;

@@ -16,9 +16,9 @@ Int32 CCullZones::NumMirrorAttributeZones;
 Int32 CCullZones::NumTunnelAttributeZones;
 Int32 CCullZones::CurrentFlags_Camera;
 Int32 CCullZones::CurrentFlags_Player;
-CAttributeZone CCullZones::aAttributeZones[1300];
-CAttributeZone CCullZones::aTunnelAttributeZones[40];
-CMirrorAttributeZone CCullZones::aMirrorAttributeZones[72];
+CAttributeZone CCullZones::aAttributeZones[NUM_ATTRIBUTE_ZONES];
+CAttributeZone CCullZones::aTunnelAttributeZones[NUM_TUNNEL_ATTRIBUTE_ZONES];
+CMirrorAttributeZone CCullZones::aMirrorAttributeZones[NUM_MIRROR_ATTRIBUTE_ZONES];
 
 void CCullZones::Init()
 {
@@ -116,7 +116,7 @@ CAttributeZone *CCullZones::FindZoneWithStairsAttributeForPlayer()
 
     for (Zone = 0; Zone < NumAttributeZones; Zone++)
     {
-        if ((aAttributeZones[Zone].Flags & 2) && aAttributeZones[Zone].ZoneDef.IsPointWithin(TestCoors))
+        if ((aAttributeZones[Zone].Flags & ATTRZONE_STAIRS) && aAttributeZones[Zone].ZoneDef.IsPointWithin(TestCoors))
         {
             return &aAttributeZones[Zone];
         }
@@ -156,9 +156,9 @@ void CCullZones::AddMirrorAttributeZone(const CVector &posn, float ArgVec1X, flo
     aMirrorAttributeZones[NumMirrorAttributeZones].ZoneDef.MaxZ = ArgMaxZ;
     aMirrorAttributeZones[NumMirrorAttributeZones].Flags = ArgFlags;
     aMirrorAttributeZones[NumMirrorAttributeZones].MirrorV = ArgMirrorV;
-    aMirrorAttributeZones[NumMirrorAttributeZones].MirrorNormalX = ArgMirrorNormalX * 100.0f;
-    aMirrorAttributeZones[NumMirrorAttributeZones].MirrorNormalY = ArgMirrorNormalY * 100.0f;
-    aMirrorAttributeZones[NumMirrorAttributeZones].MirrorNormalZ = ArgMirrorNormalZ * 100.0f;
+    aMirrorAttributeZones[NumMirrorAttributeZones].MirrorNormalX = ArgMirrorNormalX * MIRROR_NORMAL_SCALE;
+    aMirrorAttributeZones[NumMirrorAttributeZones].MirrorNormalY = ArgMirrorNormalY * MIRROR_NORMAL_SCALE;
+    aMirrorAttributeZones[NumMirrorAttributeZones].MirrorNormalZ = ArgMirrorNormalZ * MIRROR_NORMAL_SCALE;
 
     NumMirrorAttributeZones++;
 }
@@ -167,84 +167,84 @@ void CCullZones::AddMirrorAttributeZone(const CVector &posn, float ArgVec1X, flo
 // `test al, al; setne al`
 bool8 CCullZones::CamCloseInForPlayer()
 {
-    if (CurrentFlags_Player & 0x1)
+    if (CurrentFlags_Player & ATTRZONE_CAMCLOSEIN)
         return true;
     return false;
 }
 
 bool CCullZones::CamStairsForPlayer()
 {
-    if (CurrentFlags_Player & 0x2)
+    if (CurrentFlags_Player & ATTRZONE_STAIRS)
         return true;
     return false;
 }
 
 bool CCullZones::Cam1stPersonForPlayer()
 {
-    if (CurrentFlags_Player & 0x4)
+    if (CurrentFlags_Player & ATTRZONE_1STPERSON)
         return true;
     return false;
 }
 
 bool CCullZones::NoPolice()
 {
-    if (CurrentFlags_Player & 0x10)
+    if (CurrentFlags_Player & ATTRZONE_NOPOLICE)
         return true;
     return false;
 }
 
 bool CCullZones::PoliceAbandonCars()
 {
-    if (CurrentFlags_Player & 0x100)
+    if (CurrentFlags_Player & ATTRZONE_POLICEABANDONCARS)
         return true;
     return false;
 }
 
 bool CCullZones::InRoomForAudio()
 {
-    if (CurrentFlags_Camera & 0x200)
+    if (CurrentFlags_Camera & ATTRZONE_INROOMFORAUDIO)
         return true;
     return false;
 }
 
 bool CCullZones::FewerCars()
 {
-    if (CurrentFlags_Player & 0x8000)
+    if (CurrentFlags_Player & ATTRZONE_FEWERCARS)
         return true;
     return false;
 }
 
 bool CCullZones::FewerPeds()
 {
-    if (CurrentFlags_Player & 0x400)
+    if (CurrentFlags_Player & ATTRZONE_FEWERPEDS)
         return true;
     return false;
 }
 
 bool CCullZones::DoINeedToLoadCollision()
 {
-    if (CurrentFlags_Player & 0x40)
+    if (CurrentFlags_Player & ATTRZONE_LOADCOLLISION)
         return true;
     return false;
 }
 
 bool CCullZones::CamNoRain()
 {
-    if (CurrentFlags_Camera & 0x8)
+    if (CurrentFlags_Camera & ATTRZONE_NORAIN)
         return true;
     return false;
 }
 
 bool CCullZones::PlayerNoRain()
 {
-    if (CurrentFlags_Player & 0x8)
+    if (CurrentFlags_Player & ATTRZONE_NORAIN)
         return true;
     return false;
 }
 
 bool CCullZones::DoExtraAirResistanceForPlayer()
 {
-    if (CurrentFlags_Player & 0x4000)
+    if (CurrentFlags_Player & ATTRZONE_EXTRAAIRRESISTANCE)
         return true;
     return false;
 }
@@ -281,7 +281,7 @@ void CCullZones::Update()
 
         CurrentFlags_Player = FindAttributesForCoors(TestCoors);
 
-        if (!bMilitaryZonesDisabled && (CurrentFlags_Player & 0x1000))
+        if (!bMilitaryZonesDisabled && (CurrentFlags_Player & ATTRZONE_MILITARYZONE))
         {
             if (FindPlayerPed()->IsAlive())
             {
@@ -295,11 +295,11 @@ void CCullZones::Update()
 void CCullZones::AddCullZone(const CVector &posn, float ArgVec1X, float ArgVec1Y, float ArgMinZ, float ArgVec2X,
                              float ArgVec2Y, float ArgMaxZ, UInt16 ArgFlags, Int16 ArgWantedLevelDrop)
 {
-    if ((ArgFlags & 0x80) || (ArgFlags & 0x800))
+    if ((ArgFlags & ATTRZONE_TUNNELTRANSITION) || (ArgFlags & ATTRZONE_TUNNEL))
     {
         AddTunnelAttributeZone(posn, ArgVec1X, ArgVec1Y, ArgMinZ, ArgVec2X, ArgVec2Y, ArgMaxZ, ArgFlags);
 
-        ArgFlags &= ~0x880;
+        ArgFlags &= ~(ATTRZONE_TUNNEL | ATTRZONE_TUNNELTRANSITION);
     }
 
     if (ArgFlags)

@@ -36,8 +36,8 @@ typedef struct
     uint8 m_lensFlareType;
     uint8 m_shadowAlpha;
     uint8 m_flags;
-    char m_coronaTex[24];
-    char m_shadowTex[24];
+    char m_coronaTex[EFFECT_TEXTURE_NAME_LENGTH];
+    char m_shadowTex[EFFECT_TEXTURE_NAME_LENGTH];
     uint8 m_shadowDepth;
     uint8 m_extraFlags;
 } OldLightAttrFileStructure;
@@ -54,8 +54,8 @@ typedef struct
     uint8 m_lensFlareType;
     uint8 m_shadowAlpha;
     uint8 m_flags;
-    char m_coronaTex[24];
-    char m_shadowTex[24];
+    char m_coronaTex[EFFECT_TEXTURE_NAME_LENGTH];
+    char m_shadowTex[EFFECT_TEXTURE_NAME_LENGTH];
     uint8 m_shadowDepth;
     uint8 m_extraFlags;
     int8 m_lightDirX;
@@ -65,7 +65,7 @@ typedef struct
 
 typedef struct
 {
-    char m_name[24];
+    char m_name[EFFECT_PARTICLE_NAME_LENGTH];
 } ParticleAttrFileStructure;
 
 typedef struct
@@ -80,7 +80,7 @@ typedef struct
     float dx3;
     float dy3;
     float dz3;
-    char cScriptName[8];
+    char cScriptName[PEDQUEUE_SCRIPT_NAME_LENGTH];
     int32 interest;
     int16 lookAt;
     int16 flags;
@@ -94,7 +94,7 @@ struct RoadsignAttrFileStructure
     float rotY;
     float rotZ;
     uint16 flags;
-    char textTabPtr[64];
+    char textTabPtr[ROADSIGN_TEXT_SIZE];
 };
 
 CScriptedEffectPair::~CScriptedEffectPair()
@@ -247,7 +247,7 @@ static RwStream *RpGeometry2dEffectStreamRead(RwStream *pStream, RwInt32 len, vo
                     pEffects[i].attr.l.m_shadowDepth = light.m_shadowDepth;
                     pEffects[i].attr.l.m_lightDirX = 0;
                     pEffects[i].attr.l.m_lightDirY = 0;
-                    pEffects[i].attr.l.m_lightDirZ = 100;
+                    pEffects[i].attr.l.m_lightDirZ = EFFECT_LIGHT_DEFAULT_DIR_Z;
 
                     CTxdStore::PushCurrentTxd();
                     CTxdStore::SetCurrentTxd(particleTxdSlot);
@@ -308,7 +308,7 @@ static RwStream *RpGeometry2dEffectStreamRead(RwStream *pStream, RwInt32 len, vo
                 // the shorter, older format stops after cTitle: open all day, no extra flags
                 CEntryExitAttr entryexit;
                 entryexit.openTime = 0;
-                entryexit.shutTime = 24;
+                entryexit.shutTime = ENTRYEXIT_OPEN_ALL_DAY_SHUT_TIME;
 
                 if (effectFileSize == sizeof(CEntryExitAttr) || effectFileSize == sizeof(CEntryExitAttr) - 4)
                 {
@@ -325,7 +325,7 @@ static RwStream *RpGeometry2dEffectStreamRead(RwStream *pStream, RwInt32 len, vo
                     attrEntryExit->areacode = entryexit.areacode;
                     attrEntryExit->flags = entryexit.flags;
                     attrEntryExit->extracol = entryexit.extracol;
-                    strncpy(attrEntryExit->cTitle, entryexit.cTitle, 8);
+                    strncpy(attrEntryExit->cTitle, entryexit.cTitle, ENTRYEXIT_TITLE_LENGTH);
                     attrEntryExit->openTime = entryexit.openTime;
                     attrEntryExit->shutTime = entryexit.shutTime;
                     attrEntryExit->extraFlags = entryexit.extraFlags;
@@ -419,7 +419,7 @@ static RwStream *RpGeometry2dEffectStreamRead(RwStream *pStream, RwInt32 len, vo
                     attrPedQueue->m_interest = pedqueue.interest;
                     attrPedQueue->m_lookAt = pedqueue.lookAt;
                     attrPedQueue->m_flags = pedqueue.flags;
-                    strncpy(attrPedQueue->m_scriptName, pedqueue.cScriptName, 8);
+                    strncpy(attrPedQueue->m_scriptName, pedqueue.cScriptName, PEDQUEUE_SCRIPT_NAME_LENGTH);
                 }
                 else
                 {

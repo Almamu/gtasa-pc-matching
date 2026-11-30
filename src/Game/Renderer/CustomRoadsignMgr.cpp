@@ -180,17 +180,17 @@ RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
         RwRGBA matColor = {255, 255, 255, 255};
         switch (nPalID)
         {
-        case 1:
+        case ROADSIGN_PAL_BLACK:
             matColor.red = 0;
             matColor.green = 0;
             matColor.blue = 0;
             break;
-        case 2:
+        case ROADSIGN_PAL_GREY:
             matColor.red = 128;
             matColor.green = 128;
             matColor.blue = 128;
             break;
-        case 3:
+        case ROADSIGN_PAL_RED:
             matColor.red = 255;
             matColor.green = 0;
             matColor.blue = 0;
@@ -442,19 +442,19 @@ RpAtomic *CCustomRoadsignMgr::RenderRoadsignAtomic(RpAtomic *pAtomic, const CVec
     // libGTASA has one return (its epilogue on 1184's return row) and the far test's taken edge goes straight to it,
     // with no code of its own, while the near test is that test's `else if(` (1164:10/18, against 1160:5/13). Its
     // three lines (1161-1163) have no rows, so what the far arm held (a comment, nothing) is left open (aud14)
-    if (distSqr > 250000.0f)
+    if (distSqr > ROADSIGN_DRAW_DIST_SQR)
     {
     }
-    else if (distSqr >= 1600.0f)
+    else if (distSqr >= ROADSIGN_OPAQUE_DIST_SQR)
     {
-        const float ratio = (250000.0f - distSqr) / 248400.0f;
-        const uint8 alpha = ratio * 254.0f;
+        const float ratio = (ROADSIGN_DRAW_DIST_SQR - distSqr) / ROADSIGN_FADE_DIST_SQR;
+        const uint8 alpha = ratio * ROADSIGN_FADE_MAX_ALPHA;
         SetAtomicAlpha(pAtomic, alpha);
         RpAtomicRender(pAtomic);
     }
     else
     {
-        RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)100);
+        RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)ROADSIGN_ALPHA_REF);
         SetAtomicAlpha(pAtomic, 255);
         RpAtomicRender(pAtomic);
     }
@@ -847,10 +847,10 @@ static bool8 drawPlateTextEE(char *TheText, int32 nNumLetters, RwRaster *pCharse
         int32 PX = 1, PY = 1;
         getCharPXPY(TheText[LETTER], &PX, &PY);
 
-        uint8 *Src = pCharset + PY * 16 * 128 + PX * 32;
-        uint8 *Dst = pDestRaster + LETTER * 32;
+        uint8 *Src = pCharset + PY * ROADSIGN_CHAR_HEIGHT * ROADSIGN_CHARSET_STRIDE + PX * ROADSIGN_CHAR_BYTES;
+        uint8 *Dst = pDestRaster + LETTER * ROADSIGN_CHAR_BYTES;
 
-        for (int32 j = 0; j < 16; j++)
+        for (int32 j = 0; j < ROADSIGN_CHAR_HEIGHT; j++)
         {
             uint64 *_src64 = (uint64 *)Src;
             uint64 *_dst64 = (uint64 *)Dst;
@@ -876,7 +876,7 @@ RwTexture *CCustomRoadsignMgr::CreateRoadsignTexture(char *PlateText, int32 numL
     const uint32 BPP = 32;
     const uint32 flags = rwRASTERTYPETEXTURE | rwRASTERFORMAT8888;
 
-    plateRaster = RwRasterCreate(numLettersInLine * 8, 16, BPP, flags);
+    plateRaster = RwRasterCreate(numLettersInLine * ROADSIGN_CHAR_WIDTH, ROADSIGN_CHAR_HEIGHT, BPP, flags);
     if (!plateRaster)
         return NULL;
 

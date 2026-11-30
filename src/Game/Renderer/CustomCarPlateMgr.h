@@ -16,6 +16,13 @@ enum
     CARPLATEMGR_PLATEDESIGN_NUM,
 };
 
+// A plate's text (CreatePlateTexture's raster is one row of them) and platecharset's characters: 8 x 16 pixels of 32
+// bits, 32 bytes a row. Real names unknown: Android has the literals
+#define CARPLATE_NUM_CHARS 8  // real name unknown
+#define CARPLATE_CHAR_WIDTH 8  // real name unknown
+#define CARPLATE_CHAR_HEIGHT 16  // real name unknown
+#define CARPLATE_CHAR_BYTES 32  // real name unknown
+
 class CCustomCarPlateMgr
 {
 public:

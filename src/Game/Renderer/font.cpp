@@ -26,11 +26,11 @@ bool8 CFont::NewLine;
 uint8 CFont::PS2Symbol;
 CFontDetails CFont::Details;
 CFontRenderState CFont::RenderState;
-CSprite2d CFont::Sprite[2];
+CSprite2d CFont::Sprite[NUM_FONT_TEXTURES];
 CSprite2d CFont::PS2Sprite[FO_MAX_PS2_SYMBOLS];
 // Android's (font.cpp), after the sprites; the original's .bss has it between fontBuffer and PS2Symbol (c718b0), as
 // the precompiled header lays the plain ones out last defined first
-CFontSize CFont::Size[2];
+CFontSize CFont::Size[NUM_FONT_TEXTURES];
 
 // Android's (font.cpp), defined here: PC's entry 0x30 is 0 where Android's is 0x5f. The original's .data has it at 8d5bd8,
 // this file's only .data
@@ -45,7 +45,7 @@ extern "C" UInt16 foreign_table[128] = {
     0,    0xae, 0xa5, 0xa6, 0xa7, 0, 0xa8, 0,    0,    0xa9, 0xaa, 0xab, 0xac, 0,    0,    0,
 };
 
-static char fontBuffer[512];
+static char fontBuffer[FONT_BUFFER_SIZE];
 static char *pFontBufferPosn;
 
 void AsciiToGxtChar(const Char *aStr, char *pOutput)
@@ -142,7 +142,7 @@ void MakeLowerCase(char *pString)
 
 float CFont::GetRenderedCharacterWidth(uint8 Character)
 {
-    if (Character == 63)
+    if (Character == '?')
         Character = 0;
 
     if (RenderState.Proportional == true)
@@ -153,7 +153,7 @@ float CFont::GetRenderedCharacterWidth(uint8 Character)
 
 float CFont::GetCharacterSizeFromScript(uint8 Character)
 {
-    if (Character == 63)
+    if (Character == '?')
         Character = 0;
 
     uint8 new_font;
@@ -198,7 +198,7 @@ float CFont::GetCharacterSizeFromScript(uint8 Character)
 
 float CFont::GetCharacterSize(uint8 Character)
 {
-    if (Character == 63)
+    if (Character == '?')
         Character = 0;
 
     if (Details.ExtraFont)
@@ -243,11 +243,11 @@ void CFont::LoadFontValues()
         {
             pLine = CFileLoader::LoadLine(fid);
             sscanf(pLine, "%d", &num[0]);
-            Size[font_number_in_use].x[208] = num[0];
+            Size[font_number_in_use].x[FONT_REPLACEMENT_SPACE_CHAR] = num[0];
         }
         else if (!strcmp(title, "[PROP]"))
         {
-            for (uint16 char_num = 0; char_num < 208; char_num += 8)
+            for (uint16 char_num = 0; char_num < FONT_NUM_PROP_CHARACTERS; char_num += 8)
             {
                 pLine = CFileLoader::LoadLine(fid);
                 sscanf(pLine, "%d  %d  %d  %d  %d  %d  %d  %d", &num[0], &num[1], &num[2], &num[3], &num[4], &num[5],
@@ -325,9 +325,9 @@ void CFont::PrintChar(float x, float y, uint8 Character)
             Character = 0;
         }
 
-        Width = GetRenderedCharacterWidth(Character) / 32.0f;
+        Width = GetRenderedCharacterWidth(Character) / FONT_GLYPH_SIZE;
 
-        if (RenderState.ExtraFont == true && Character == 208)
+        if (RenderState.ExtraFont == true && Character == FONT_REPLACEMENT_SPACE_CHAR)
             Character = 0;
 
         Texy = Character >> 4;
@@ -341,14 +341,16 @@ void CFont::PrintChar(float x, float y, uint8 Character)
             {
                 if (Character >= 192)
                 {
-                    CRect rect(x, y, x + RenderState.ScaleX * 32.0f, y + HALF_GLYPH_HEIGHT(RenderState.ScaleY, 32.0f));
+                    CRect rect(x, y, x + RenderState.ScaleX * FONT_GLYPH_SIZE,
+                               y + HALF_GLYPH_HEIGHT(RenderState.ScaleY, FONT_GLYPH_SIZE));
                     CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy + 0.0021f, Texx + 0.0625f - 0.001f,
                                            Texy + 0.0021f, Texx, Texy + 0.078125f - 0.016f, Texx + 0.0625f - 0.001f,
                                            Texy + 0.078125f - 0.015f);
                 }
                 else
                 {
-                    CRect rect(x, y, x + RenderState.ScaleX * 32.0f, y + HALF_GLYPH_HEIGHT(RenderState.ScaleY, 40.0f));
+                    CRect rect(x, y, x + RenderState.ScaleX * FONT_GLYPH_SIZE,
+                               y + HALF_GLYPH_HEIGHT(RenderState.ScaleY, FONT_TALL_GLYPH_HEIGHT));
                     CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy + 0.0021f, Texx + 0.0625f - 0.001f,
                                            Texy + 0.0021f, Texx, Texy + 0.078125f - 0.0021f, Texx + 0.0625f - 0.001f,
                                            Texy + 0.078125f - 0.0021f);
@@ -356,8 +358,8 @@ void CFont::PrintChar(float x, float y, uint8 Character)
             }
             else if (!CharacterIsSpace)
             {
-                CRect rect(x, y + 0.015f, x + RenderState.ScaleX * 32.0f,
-                           y + 0.015f + HALF_GLYPH_HEIGHT(RenderState.ScaleY, 40.0f));
+                CRect rect(x, y + 0.015f, x + RenderState.ScaleX * FONT_GLYPH_SIZE,
+                           y + 0.015f + HALF_GLYPH_HEIGHT(RenderState.ScaleY, FONT_TALL_GLYPH_HEIGHT));
                 CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy + 0.00055f, Texx + 0.0625f - 0.001f,
                                        Texy + 0.0021f + 0.01f, Texx, Texy + 0.078125f - 0.009f, Texx + 0.0625f - 0.001f,
                                        Texy + 0.078125f - 0.0021f + 0.01f);
@@ -368,8 +370,8 @@ void CFont::PrintChar(float x, float y, uint8 Character)
             Texy = Texy / 16.0f;
             if (!CharacterIsSpace)
             {
-                CRect rect(x, y, x + Width * (RenderState.ScaleX * 32.0f),
-                           y + HALF_GLYPH_HEIGHT(RenderState.ScaleY, 32.0f));
+                CRect rect(x, y, x + Width * (RenderState.ScaleX * FONT_GLYPH_SIZE),
+                           y + HALF_GLYPH_HEIGHT(RenderState.ScaleY, FONT_GLYPH_SIZE));
                 CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy, Texx + Width / 16.0f, Texy, Texx,
                                        Texy + 0.0625f, Texx + Width / 16.0f - 0.0001f, Texy + 0.0625f - 0.0001f);
             }
@@ -474,8 +476,8 @@ void CFont::RenderFontBuffer()
     pFontBufferPosn = fontBuffer;
 }
 
-// Every screen-scaled offset is bracketed whole, `(edgeAmount * (RsGlobal.screenWidth / 640.0f))`, as a scaling
-// macro would expand: without the outer brackets the fifth edge call loads RsGlobal.screenWidth after reloading y
+// Every screen-scaled offset is skeleton.h's SCREEN_SCALE_X / SCREEN_SCALE_Y, bracketed whole as the macro expands:
+// without the outer brackets the fifth edge call loads RsGlobal.screenWidth after reloading y
 void CFont::RenderString(float x, float y, char *pCharacterStart, char *pCharacterEnd, float PixelsToAdd)
 {
     CRGBA ColourInUse = Details.Color;
@@ -498,12 +500,12 @@ void CFont::RenderString(float x, float y, char *pCharacterStart, char *pCharact
 
         if (Details.Slope != 0.0f)
         {
-            Details.SlopeRefX += (dropAmount * (RsGlobal.screenWidth / 640.0f));
-            Details.SlopeRefY += (dropAmount * (RsGlobal.screenHeight / 448.0f));
+            Details.SlopeRefX += SCREEN_SCALE_X(dropAmount);
+            Details.SlopeRefY += SCREEN_SCALE_Y(dropAmount);
         }
 
-        RenderString(x + (dropAmount * (RsGlobal.screenWidth / 640.0f)),
-                     y + (dropAmount * (RsGlobal.screenHeight / 448.0f)), pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x + SCREEN_SCALE_X(dropAmount),
+                     y + SCREEN_SCALE_Y(dropAmount), pCharacterStart, pCharacterEnd, PixelsToAdd);
 
         Details.Color = colour;
         Details.DropAmount = dropAmount;
@@ -521,26 +523,26 @@ void CFont::RenderString(float x, float y, char *pCharacterStart, char *pCharact
 
         if (Details.Slope != 0.0f)
         {
-            Details.SlopeRefX += (edgeAmount * (RsGlobal.screenWidth / 640.0f));
-            Details.SlopeRefY += (edgeAmount * (RsGlobal.screenHeight / 448.0f));
+            Details.SlopeRefX += SCREEN_SCALE_X(edgeAmount);
+            Details.SlopeRefY += SCREEN_SCALE_Y(edgeAmount);
         }
 
-        RenderString(x + (edgeAmount * (RsGlobal.screenWidth / 640.0f)),
-                     y - (edgeAmount * (RsGlobal.screenHeight / 448.0f)), pCharacterStart, pCharacterEnd, PixelsToAdd);
-        RenderString(x - (edgeAmount * (RsGlobal.screenWidth / 640.0f)),
-                     y - (edgeAmount * (RsGlobal.screenHeight / 448.0f)), pCharacterStart, pCharacterEnd, PixelsToAdd);
-        RenderString(x + (edgeAmount * (RsGlobal.screenWidth / 640.0f)),
-                     y + (edgeAmount * (RsGlobal.screenHeight / 448.0f)), pCharacterStart, pCharacterEnd, PixelsToAdd);
-        RenderString(x - (edgeAmount * (RsGlobal.screenWidth / 640.0f)),
-                     y + (edgeAmount * (RsGlobal.screenHeight / 448.0f)), pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x + SCREEN_SCALE_X(edgeAmount),
+                     y - SCREEN_SCALE_Y(edgeAmount), pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x - SCREEN_SCALE_X(edgeAmount),
+                     y - SCREEN_SCALE_Y(edgeAmount), pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x + SCREEN_SCALE_X(edgeAmount),
+                     y + SCREEN_SCALE_Y(edgeAmount), pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x - SCREEN_SCALE_X(edgeAmount),
+                     y + SCREEN_SCALE_Y(edgeAmount), pCharacterStart, pCharacterEnd, PixelsToAdd);
 
-        RenderString(x + (edgeAmount * (RsGlobal.screenWidth / 640.0f)), y, pCharacterStart, pCharacterEnd,
+        RenderString(x + SCREEN_SCALE_X(edgeAmount), y, pCharacterStart, pCharacterEnd,
                      PixelsToAdd);
-        RenderString(x - (edgeAmount * (RsGlobal.screenWidth / 640.0f)), y, pCharacterStart, pCharacterEnd,
+        RenderString(x - SCREEN_SCALE_X(edgeAmount), y, pCharacterStart, pCharacterEnd,
                      PixelsToAdd);
-        RenderString(x, y + (edgeAmount * (RsGlobal.screenHeight / 448.0f)), pCharacterStart, pCharacterEnd,
+        RenderString(x, y + SCREEN_SCALE_Y(edgeAmount), pCharacterStart, pCharacterEnd,
                      PixelsToAdd);
-        RenderString(x, y - (edgeAmount * (RsGlobal.screenHeight / 448.0f)), pCharacterStart, pCharacterEnd,
+        RenderString(x, y - SCREEN_SCALE_Y(edgeAmount), pCharacterStart, pCharacterEnd,
                      PixelsToAdd);
 
         Details.Color = colour;
@@ -549,7 +551,7 @@ void CFont::RenderString(float x, float y, char *pCharacterStart, char *pCharact
     }
 
     // Android's 26 counts its 16-bit characters: PC's text is 8-bit, and the original keeps 52 bytes free
-    if (pFontBufferPosn >= &fontBuffer[512] - (pCharacterEnd - pCharacterStart + 52))
+    if (pFontBufferPosn >= &fontBuffer[FONT_BUFFER_SIZE] - (pCharacterEnd - pCharacterStart + 52))
         RenderFontBuffer();
 
     CFontRenderState *pFontRenderState = (CFontRenderState *)pFontBufferPosn;
@@ -610,7 +612,7 @@ void CFont::PrintStringFromBottom(float x, float Bottomy, char *pCharacters)
     NumberLines = GetNumberLines(x, Bottomy, pCharacters);
 
     // the line's height written out, where Android's calls GetHeight: the original has no copy of font.h's inline (#3901)
-    Bottomy -= NumberLines * (HALF_GLYPH_HEIGHT(Details.ScaleY, 32.0f) + Details.ScaleY * 2.0f);
+    Bottomy -= NumberLines * (HALF_GLYPH_HEIGHT(Details.ScaleY, FONT_GLYPH_SIZE) + Details.ScaleY * FONT_LINE_SPACING);
 
     if (Details.Slope != 0.0f)
         Bottomy -= Details.Slope * (Details.SlopeRefX - x) + Details.SlopeRefY;
@@ -786,7 +788,7 @@ Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *
             NewLine = false;
 
             // the line's height written out, where Android's calls GetHeight: the original has no copy of font.h's inline (#3901)
-            fCurrentY += HALF_GLYPH_HEIGHT(Details.ScaleY, 32.0f) + Details.ScaleY * 2.0f;
+            fCurrentY += HALF_GLYPH_HEIGHT(Details.ScaleY, FONT_GLYPH_SIZE) + Details.ScaleY * FONT_LINE_SPACING;
 
             if (Details.Centre || Details.RightJustify)
                 fCurrentX = 0.0f;
@@ -854,23 +856,25 @@ void CFont::GetTextRect(CRect *pRect, float x, float y, char *pCharacters)
 
     if (Details.Centre)
     {
-        pRect->left = x - (Details.Centrex * 0.5f + 4.0f);
-        pRect->right = x + (Details.Centrex * 0.5f + 4.0f);
+        pRect->left = x - (Details.Centrex * 0.5f + FONT_TEXT_RECT_MARGIN);
+        pRect->right = x + (Details.Centrex * 0.5f + FONT_TEXT_RECT_MARGIN);
     }
     else if (Details.RightJustify)
     {
-        pRect->left = Details.RightJustifyWrap - 4.0f;
-        pRect->right = x + 4.0f;
+        pRect->left = Details.RightJustifyWrap - FONT_TEXT_RECT_MARGIN;
+        pRect->right = x + FONT_TEXT_RECT_MARGIN;
     }
     else
     {
-        pRect->left = x - 4.0f;
-        pRect->right = Details.WrapEnd + 4.0f;
+        pRect->left = x - FONT_TEXT_RECT_MARGIN;
+        pRect->right = Details.WrapEnd + FONT_TEXT_RECT_MARGIN;
     }
 
-    pRect->top = y - 4.0f;
+    pRect->top = y - FONT_TEXT_RECT_MARGIN;
     // the line's height written out, where Android's calls GetHeight: the original has no copy of font.h's inline (#3901)
-    pRect->bottom = y + (HALF_GLYPH_HEIGHT(Details.ScaleY, 32.0f) + Details.ScaleY * 2.0f) * NumberLines + 4.0f;
+    pRect->bottom =
+        y + (HALF_GLYPH_HEIGHT(Details.ScaleY, FONT_GLYPH_SIZE) + Details.ScaleY * FONT_LINE_SPACING) * NumberLines +
+        FONT_TEXT_RECT_MARGIN;
 }
 
 float CFont::GetStringWidth(char *pInCharacters, bool8 bIncludeSpaces, bool8 bUsingWithScriptValues)
@@ -880,12 +884,14 @@ float CFont::GetStringWidth(char *pInCharacters, bool8 bIncludeSpaces, bool8 bUs
     float Width = 0.0f;
     bool8 FoundTilda = false;
     bool8 FoundWord = false;
-    char TempString[400];
+    char TempString[FONT_MAX_WIDTH_STRING];
     Int32 NewCharLoop;
 
     Int32 TotalLength = CMessages::GetGxtStringLength(pCharacters);
 
-    for (NewCharLoop = 0; NewCharLoop < (TotalLength > 399 ? 399 : TotalLength); NewCharLoop++)
+    for (NewCharLoop = 0;
+         NewCharLoop < (TotalLength > FONT_MAX_WIDTH_STRING - 1 ? FONT_MAX_WIDTH_STRING - 1 : TotalLength);
+         NewCharLoop++)
         TempString[NewCharLoop] = pCharacters[NewCharLoop];
     TempString[NewCharLoop] = 0;
 
@@ -977,10 +983,10 @@ char *CFont::ParseToken(char *pCharacters, CRGBA &color, bool8 shadow, char *lat
             // the DWARF has only r, g and b. With red's product in its Min call too, as Android has
             // it, cl stores the int for the fild after the first push; green's and blue's are Android's (lev2,
             // 2026-11-21: with fRed, either or both in place match; without it, every set differs)
-            float fRed = color.red * 1.5f;
+            float fRed = color.red * FONT_HIGHLIGHT_SCALE;
             r = CMaths::Min(fRed, 255.0f);
-            g = CMaths::Min(color.green * 1.5f, 255.0f);
-            b = CMaths::Min(color.blue * 1.5f, 255.0f);
+            g = CMaths::Min(color.green * FONT_HIGHLIGHT_SCALE, 255.0f);
+            b = CMaths::Min(color.blue * FONT_HIGHLIGHT_SCALE, 255.0f);
             color = CRGBA(r, g, b, color.alpha);
         }
         if (latest_token)
@@ -1190,16 +1196,16 @@ void CFont::SetScaleLang(float fWidth, float fHeight)
     switch ((Int32)FrontEndMenuManager.m_PrefsLanguage)
     {
     case LANGUAGE_FRENCH:
-        fWidth *= 0.8f;
+        fWidth *= FONT_EUROPEAN_SCALE_X;
         break;
     case LANGUAGE_GERMAN:
-        fWidth *= 0.8f;
+        fWidth *= FONT_EUROPEAN_SCALE_X;
         break;
     case LANGUAGE_ITALIAN:
-        fWidth *= 0.8f;
+        fWidth *= FONT_EUROPEAN_SCALE_X;
         break;
     case LANGUAGE_SPANISH:
-        fWidth *= 0.8f;
+        fWidth *= FONT_EUROPEAN_SCALE_X;
         break;
     }
 
