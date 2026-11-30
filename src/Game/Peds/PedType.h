@@ -55,6 +55,10 @@ enum ePedType
     PEDTYPE_LAST_PEDTYPE,
 };
 
+// the gangs, PEDTYPE_GANG1 to PEDTYPE_GANG10 (CGangs::Gang, CPopulation::ms_nNumGang). Real name unknown: Android has
+// the literal
+#define NUM_GANGS 10  // real name unknown
+
 class CAcquaintance
 {
     uint32 m_nAcquaintances[MAX_NUM_ACQUAINTANCE_TYPES];

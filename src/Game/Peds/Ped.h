@@ -103,6 +103,10 @@ enum ePedState
     PED_NUM_STATES,
 };
 
+// a ped's weapon slots, WEAPONSLOT_TYPE_UNARMED to WEAPONSLOP_TYPE_DETONATOR (m_WeaponSlots). Real name unknown: the
+// DWARF's eWeaponSlot has no count and Android has the literal
+#define NUM_WEAPON_SLOTS 13  // real name unknown
+
 enum eMoveState
 {
     PEDMOVE_NONE,
@@ -327,7 +331,7 @@ public:
     class CAccident *m_pAccident;  // 0x594
     int32 m_nPedType;  // 0x598
     CPedStats *m_pPedStats;  // 0x59c
-    CWeapon m_WeaponSlots[13];  // 0x5a0
+    CWeapon m_WeaponSlots[NUM_WEAPON_SLOTS];  // 0x5a0
     eWeaponType m_eStoredWeapon;  // 0x70c
     eWeaponType m_eDelayedWeapon;  // 0x710
     uint32 m_delayedAmmo;  // 0x714
@@ -593,10 +597,10 @@ public:
     float m_nHealth;  // 0x0c
     float m_nArmour;  // 0x10
 #if !defined(GTA_PORT)
-    CWeapon m_WeaponSlots[13];  // 0x14
+    CWeapon m_WeaponSlots[NUM_WEAPON_SLOTS];  // 0x14
 #else
     // the ports save PC's 32-bit CWeapon (Arch64Serialize.h, #4421)
-    CWeaponSaveStructure m_WeaponSlots[13];
+    CWeaponSaveStructure m_WeaponSlots[NUM_WEAPON_SLOTS];
 #endif
     UInt8 m_CharCreatedBy;  // 0x180
     int8 m_nCurrentWeapon;  // 0x181

@@ -63,17 +63,24 @@ enum
     POPCYCLE_TYPEGROUPS
 };
 
+// the population tables' time slots: two hours each. Real name unknown: Android has the literal
+#define POPCYCLE_TIMESLOTS 12  // real name unknown
+// ShouldDealerBeStreamedIn's least share of dealers. Real name unknown: Android has the literal
+#define POPCYCLE_MIN_DEALERS_TO_STREAM 0.03f  // real name unknown
+// the highest dealer strength a zone gets to (aDealerIncreaseOdds' entries). Real name unknown: Android has the literal
+#define POPCYCLE_MAX_DEALER_STRENGTH 15  // real name unknown
+
 class CPopCycle
 {
 public:
     static void Initialise();
-    static uint8 m_nMaxNumPeds[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
-    static uint8 m_nMaxNumCars[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
-    static uint8 m_nPercDealers[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
-    static uint8 m_nPercGang[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
-    static uint8 m_nPercCops[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
-    static uint8 m_nPercOther[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
-    static uint8 m_nPercTypeGroup[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES][POPCYCLE_TYPEGROUPS];
+    static uint8 m_nMaxNumPeds[POPCYCLE_TIMESLOTS][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
+    static uint8 m_nMaxNumCars[POPCYCLE_TIMESLOTS][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
+    static uint8 m_nPercDealers[POPCYCLE_TIMESLOTS][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
+    static uint8 m_nPercGang[POPCYCLE_TIMESLOTS][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
+    static uint8 m_nPercCops[POPCYCLE_TIMESLOTS][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
+    static uint8 m_nPercOther[POPCYCLE_TIMESLOTS][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
+    static uint8 m_nPercTypeGroup[POPCYCLE_TIMESLOTS][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES][POPCYCLE_TYPEGROUPS];
     static Int32 m_nCurrentTimeIndex;
     static Int32 m_nCurrentTimeOfWeek;
     static Int32 m_nCurrentZoneType;
@@ -93,7 +100,7 @@ public:
     static float m_NumGangs_Cars;
     static float m_NumCops_Cars;
     static float m_NumOther_Cars;
-    static bool ShouldDealerBeStreamedIn() { return m_NumDealers_Peds > 0.03f; }
+    static bool ShouldDealerBeStreamedIn() { return m_NumDealers_Peds > POPCYCLE_MIN_DEALERS_TO_STREAM; }
     static void Update();
     static void Display();
     static ePedType PickGangToCreateMembersOf();
