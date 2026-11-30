@@ -15,6 +15,105 @@ class CVehicle;
 class CColSphere;
 class CPed;
 
+// the go-to tasks' look-at: past 3 units from the target (squared) a ped turns its head to a point 2 units ahead at
+// head height, for 5 seconds. Real names unknown: Android has the literals
+#define GOTO_IK_MIN_DIST_SQR 9.0f  // real name unknown
+#define GOTO_IK_LOOK_AHEAD_DIST 2.0f  // real name unknown
+#define GOTO_IK_HEAD_HEIGHT 0.61f  // real name unknown
+#define GOTO_IK_LOOK_TIME 5000  // real name unknown
+
+// CTaskSimpleGoTo's m_TargetSideFlags: which sides of the target the ped has been on, all four once it has circled it
+#define GOTO_SIDE_SMALLER_X 1  // real name unknown
+#define GOTO_SIDE_LARGER_X 2  // real name unknown
+#define GOTO_SIDE_SMALLER_Y 4  // real name unknown
+#define GOTO_SIDE_LARGER_Y 8  // real name unknown
+#define GOTO_SIDE_ALL 15  // real name unknown
+#define GOTO_TARGET_HEIGHT_TOLERANCE 2.0f  // real name unknown: the height within which the target counts as reached
+
+// CTaskSimpleGoToPoint's ducking move speeds, CTaskComplexGoToPointAndStandStill's sprint distances and its stop
+#define GOTO_DUCK_RUN_SPEED 1.1f  // real name unknown
+#define GOTO_DUCK_WALK_SPEED 0.75f  // real name unknown
+#define GOTO_NEVER_SPRINT_DIST 100000000.0f  // real name unknown: a running ped's sprint distance, never reached
+#define GOTO_SPRINT_DIST 10.0f  // real name unknown
+#define GOTO_STOP_MIN_EXTRACTED_SPEED 0.01f  // real name unknown
+#define GOTO_STOP_MIN_DIST 0.01f  // real name unknown
+#define GOTO_STOP_EXACTLY_STAND_TIME 2000  // real name unknown
+
+// CTaskComplexGoToPointAiming's and CTaskComplexFollowNodeRouteShooting's guns: the burst, the gun control's time and a
+// one in 64 chance a frame to fire while aiming with an arm
+#define GOTO_SHOOTING_BURST_LENGTH 3  // real name unknown
+#define GOTO_AIMING_GUN_CONTROL_TIME 600000  // real name unknown
+#define GOTO_SHOOTING_FIRE_CHANCE_MASK 0x3f  // real name unknown
+
+// the point and node routes' corners: a turn sharper than 45 degrees slows the ped, by more and over a longer stretch
+// when sprinting; and the slowest a route lets it go, above a walk
+#define ROUTE_CORNER_MIN_DOT 0.707f  // real name unknown
+#define ROUTE_CORNER_SLOW_RANGE 1.707f  // real name unknown
+#define ROUTE_CORNER_SPRINT_SLOW_SCALE 3.0f  // real name unknown
+#define ROUTE_CORNER_SPRINT_SLOW_DIST 5.0f  // real name unknown
+#define ROUTE_CORNER_SPRINT_SPEEDUP_DIST 5.0f  // real name unknown
+#define ROUTE_CORNER_SLOW_SCALE 1.5f  // real name unknown
+#define ROUTE_CORNER_SLOW_DIST 4.0f  // real name unknown
+#define ROUTE_CORNER_SPEEDUP_DIST 4.0f  // real name unknown
+#define ROUTE_MIN_RATIO_ABOVE_WALK 0.75f  // real name unknown
+
+// CTaskComplexFollowNodeRoute: the samples of its straight-path test, and how much farther from the target the first
+// node may be than the ped before the nodes are dropped (near the target's height, and away from it)
+#define NODE_ROUTE_PATH_CLEAR_SAMPLES 4  // real name unknown
+#define NODE_ROUTE_MAX_BACKTRACK_NEAR 3.0f  // real name unknown
+#define NODE_ROUTE_MAX_BACKTRACK_FAR 50.0f  // real name unknown
+
+// the wander tasks: the 8 path directions and the turns at junctions (6 and 10 are a quarter turn either way, modulo
+// 8), the chat line, the pauses, and the distance used when a node isn't loaded
+#define WANDER_NUM_DIRS 8  // real name unknown
+#define WANDER_JUNCTION_MIN_LINKS 3  // real name unknown
+#define WANDER_TURN_FRAME_MULT 3  // real name unknown: the frame counter's weight in the turn's roll
+#define WANDER_TURN_ONE_WAY_PERCENT 90  // real name unknown
+#define WANDER_TURN_ONE_WAY 6  // real name unknown
+#define WANDER_TURN_OTHER_WAY_PERCENT 80  // real name unknown
+#define WANDER_TURN_OTHER_WAY 10  // real name unknown
+#define WANDER_MAX_DIR_CHANGE 3  // real name unknown
+#define WANDER_CHAT_SAY_PROBABILITY 0.1f  // real name unknown
+#define WANDER_ROUTE_END_STAND_TIME 500  // real name unknown
+#define WANDER_CAR_DRIVE_TIME 2000  // real name unknown
+#define WANDER_NO_NODE_DIST_SQR 999999.0f  // real name unknown
+
+// CTaskComplexAvoidOtherPedWhileWandering: the detour's least time, the stand when stuck (500 to 2500 ms), the height
+// past which it gives up, and how close to the other ped's heading counts as walking the same way
+#define AVOID_PED_DONT_QUIT_TIME 2000  // real name unknown
+#define AVOID_PED_STUCK_STAND_RANDOM_TIME 2000  // real name unknown
+#define AVOID_PED_STUCK_STAND_MIN_TIME 500  // real name unknown
+#define AVOID_PED_MAX_HEIGHT_DIFF 3.0f  // real name unknown
+#define AVOID_PED_SAME_DIR_MIN_DOT 0.923f  // real name unknown
+
+// the standard, cop, criminal and prostitute wanders' scans
+#define WANDER_CHAT_MAX_PLAYER_CAR_SPEED 0.2f  // real name unknown: no chats while the player drives faster
+#define WANDER_GANG_NEAR_TARGET_RANGE 5.0f  // real name unknown
+#define WANDER_SEXY_CAR_MIN_VALUE 40000  // real name unknown
+#define WANDER_SEXY_CAR_MIN_HEALTH 500.0f  // real name unknown
+#define WANDER_COP_ROADBLOCK_STAND_TIME 100000  // real name unknown
+#define WANDER_COP_PURSUIT_WAIT_TIME 3000  // real name unknown
+#define WANDER_CRIMINAL_STEAL_CAR_PROBABILITY 0.2f  // real name unknown
+#define WANDER_PROSTITUTE_SURE_PUNTER_CAR_VALUE 50000  // real name unknown: a punter's car worth this always tempts
+
+// CTaskComplexGoToPointAnyMeans' wait before making the car, the door and entry-exit tasks', the slide's timeouts
+#define GOTO_ANY_MEANS_MAKE_CAR_TIME 3000  // real name unknown
+#define GOTO_DOOR_TIMEOUT 1000  // real name unknown
+#define GOTO_DOOR_TARGET1_RADIUS 0.35f  // real name unknown
+#define GOTO_DOOR_TARGET2_RADIUS 0.2f  // real name unknown
+#define USE_ENTRY_EXIT_DOOR_RANGE 10.0f  // real name unknown
+#define SLIDE_TO_COORD_TIMEOUT 2000  // real name unknown
+#define SLIDE_TO_COORD_ANIM_TIMEOUT 500  // real name unknown
+
+// CTaskComplexInvestigateDisturbance: the alert line's odds, the look (when the target is more than 45 degrees off) or
+// duck, the turn, and the seek
+#define INVESTIGATE_ALERT_GENERIC_PROBABILITY 0.2f  // real name unknown
+#define INVESTIGATE_LOOK_AT_MAX_DOT 0.707f  // real name unknown
+#define INVESTIGATE_DUCK_TIME 5000  // real name unknown
+#define INVESTIGATE_TURN_RATE 3.0f  // real name unknown
+#define INVESTIGATE_SEEK_TIME 50000  // real name unknown
+#define INVESTIGATE_SEEK_PERIOD 1000  // real name unknown
+
 class CTaskSimpleGoTo : public CTaskSimple
 {
 public:

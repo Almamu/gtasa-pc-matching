@@ -28,6 +28,83 @@ class CTask;
 class CVehicle;
 class IKChain_c;
 
+// a ped's local directions, as the hit responses' m_iHitSide and CTaskComplexDie's fall-to-death direction number them
+#define PED_LOCAL_DIR_FRONT 0  // real name unknown
+#define PED_LOCAL_DIR_LEFT 1  // real name unknown
+#define PED_LOCAL_DIR_BACK 2  // real name unknown
+#define PED_LOCAL_DIR_RIGHT 3  // real name unknown
+
+// standing still till the idle is fully blended in, and the dying ped's car: the handbrake and the pause at the wheel
+#define STAND_STILL_IDLE_BLENDED 0.99f  // real name unknown
+#define DIE_IN_CAR_HANDBRAKE_TIME 2000  // real name unknown
+#define DIE_IN_CAR_PAUSE_TIME 2000  // real name unknown
+
+// CTaskSimpleDead's blood pool: it starts 2 seconds after death and grows for 5 (full at 7), then stays as a permanent
+// shadow; and the bloody footprints a ped standing in it gets. Real names unknown: Android has the literals
+#define BLOOD_POOL_START_TIME 2000  // real name unknown
+#define BLOOD_POOL_FULL_TIME 7000  // real name unknown
+#define BLOOD_POOL_GROW_TIME 5000  // real name unknown
+#define BLOOD_POOL_GROW_RATE 0.00015f  // real name unknown: the pool's radius per ms
+#define BLOODY_FOOTPRINTS_COUNT 200  // real name unknown
+#define BLOOD_POOL_SHADOW_ID_OFFSET 17  // real name unknown: added to the task's address for the static shadow's id
+#define BLOOD_POOL_SHADOW_Z_DIST 4.0f  // real name unknown
+#define BLOOD_POOL_DRAW_DIST 40.0f  // real name unknown
+#define BLOOD_POOL_LIFETIME 40000  // real name unknown
+
+// the sitting tasks: CTaskSimpleSitIdle's glances (a 5% chance a frame, 3 to 8 seconds, at the nearest ped ahead one
+// time in 4, else at a point up to 5 ahead and 4 aside), its idle's speed, and the waits
+#define SIT_IDLE_LOOK_PERCENT 5  // real name unknown
+#define SIT_IDLE_LOOK_MIN_TIME 3000  // real name unknown
+#define SIT_IDLE_LOOK_MAX_TIME 8000  // real name unknown
+#define SIT_IDLE_LOOK_PED_MIN_DOT 0.2f  // real name unknown
+#define SIT_IDLE_LOOK_PED_PERCENT 25  // real name unknown
+#define SIT_IDLE_LOOK_MAX_FWD 5.0f  // real name unknown
+#define SIT_IDLE_LOOK_MAX_SIDE 4.0f  // real name unknown
+#define SIT_IDLE_ANIM_MIN_SPEED 0.9f  // real name unknown
+#define SIT_IDLE_ANIM_MAX_SPEED 1.5f  // real name unknown
+#define SIT_DOWN_WAIT_TIME 100  // real name unknown
+#define TRAFFIC_LIGHTS_WAIT_MIN_TIME 3000  // real name unknown
+#define TRAFFIC_LIGHTS_WAIT_MAX_TIME 5000  // real name unknown
+
+// CTaskComplexSunbathe: how long, the variants (the three female types and three idles), the pauses while the anims
+// stream, the lie's length, the hours (10:00 to 18:00), and no anims while the player drives faster than 0.2
+#define SUNBATHE_MIN_TIME 20000  // real name unknown
+#define SUNBATHE_MAX_TIME 100000  // real name unknown
+#define SUNBATHE_NUM_FEMALE_TYPES 3  // real name unknown
+#define SUNBATHE_NUM_IDLE_ANIMS 3  // real name unknown
+#define SUNBATHE_ANIMS_WAIT_PAUSE 10000  // real name unknown
+#define SUNBATHE_PAUSE_MIN_TIME 1000  // real name unknown
+#define SUNBATHE_PAUSE_MAX_TIME 5000  // real name unknown
+#define SUNBATHE_LIE_MIN_TIME 3000  // real name unknown
+#define SUNBATHE_LIE_MAX_TIME 12000  // real name unknown
+#define SUNBATHE_TIME_LEFT_MARGIN 1000  // real name unknown
+#define SUNBATHE_START_HOUR 10  // real name unknown
+#define SUNBATHE_END_HOUR 18  // real name unknown
+#define SUNBATHE_MAX_PLAYER_CAR_SPEED 0.2f  // real name unknown
+
+// the attractors: CTaskComplexUseEffect's collision range, the waits, the ATM's withdrawal (1 to 50 twenties), the
+// pizza's price, and how long a ped sits (forever 60% of the time), eats or looks
+#define USE_EFFECT_COLLISION_RANGE 1.5f  // real name unknown
+#define WAIT_AT_ATTRACTOR_TIME 10000  // real name unknown
+#define DRY_WEATHER_CHECK_TIME 1000  // real name unknown
+#define ATM_WITHDRAWAL_MAX_UNITS 51  // real name unknown: GetRandomNumberInRange's exclusive top
+#define ATM_WITHDRAWAL_UNIT 20  // real name unknown
+#define PIZZA_PRICE 10  // real name unknown
+#define ATTRACTOR_SIT_FOREVER_PERCENT 40  // real name unknown: above this roll the ped sits for good
+#define ATTRACTOR_SIT_FOREVER_TIME 9999999  // real name unknown
+#define ATTRACTOR_SIT_MIN_TIME 15000  // real name unknown
+#define ATTRACTOR_SIT_MAX_TIME 60000  // real name unknown
+#define ATTRACTOR_PIZZA_MIN_TIME 6000  // real name unknown
+#define ATTRACTOR_PIZZA_MAX_TIME 12000  // real name unknown
+#define ATTRACTOR_LOOK_AT_MIN_TIME 3000  // real name unknown
+#define ATTRACTOR_LOOK_AT_MAX_TIME 6000  // real name unknown
+
+// the on-fire tasks' scream odds, and the phone's model: in at 0.85 s into taking it out, away at 1.566 s into putting
+// it back
+#define ON_FIRE_SCREAM_PROBABILITY 0.1f  // real name unknown
+#define PHONE_IN_MODEL_ANIM_TIME 0.85f  // real name unknown
+#define PHONE_OUT_MODEL_ANIM_TIME 1.566  // real name unknown: a double, as the original compares it
+
 class CTaskSimpleNone : public CTaskSimple
 {
 public:
@@ -1139,10 +1216,11 @@ public:
 // (Android's names, not the original's (unconfirmed))
 #define IK_SLOT_LOOK_AT 0
 #define IK_SLOT_POINT_ARM 1
+#define IK_MANAGER_NUM_SLOTS 4  // real name unknown: CTaskSimpleIKManager's chain slots
 
 class CTaskSimpleIKManager : public CTaskSimple
 {
-    CTaskSimpleIKChain *m_pIKChainTasks[4];
+    CTaskSimpleIKChain *m_pIKChainTasks[IK_MANAGER_NUM_SLOTS];
     bool8 m_aborting;
 public:
     CTaskSimpleIKManager();
