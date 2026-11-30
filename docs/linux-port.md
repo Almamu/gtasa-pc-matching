@@ -298,10 +298,34 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   The listener is at the origin facing +y with -z up (`InitialisePrimaryBuffer`), z changes sign (DirectSound is
   left-handed), the zero roll-off is OpenAL's `AL_NONE` distance model (the game rolls sounds off itself), and a 2D
   buffer (the stream, the silence) goes to the speakers as it is (`AL_DIRECT_CHANNELS_SOFT`).
-- **Not there yet:** EAX (`IKsPropertySet` is refused, so `InitialiseEAX` leaves `m_nDA8` at 2 and no reverb is set:
-  #4455) and the radio's bass boost (`SetFX` is refused, so `CAEStreamingChannel::InitialiseEQ` fails and
-  `SetBassEQ` does nothing: #4631). Without an OpenAL device, `CAEAudioHardware::Initialise` fails, as it does on PC
-  without DirectSound, and the game stops loading: `ALSOFT_DRIVERS=null` runs it silently.
+- **EAX on EFX** (#4455): a 3D buffer's `IKsPropertySet` takes the EAX 4.0 properties PC sets, so `InitialiseEAX`
+  leaves `m_nDA8` at 1 as on a card with EAX, and `UpdateReverbEnvironment`'s zone and interior reverbs
+  (`CAEAudioEnvironment::GetReverbEnvironmentAndDepth`) are heard. FXSlot0 is one EFX auxiliary slot holding an EAX
+  reverb effect: `EAXREVERB_ENVIRONMENT` loads the environment's preset into it (OpenAL Soft's `efx-presets.h`:
+  Creative's 26 EAX environments in EFX's units, in eax.h's order), which, as in EAX, sets every reverb parameter,
+  and `EAXREVERB_ROOM` (the zone's depth × 100) is its gain in mB. A 3D buffer sends to the slot at EAX's default Room
+  of 0, and `UpdateEnvironmentWithSoundType`'s `EAXSOURCE_ROOM` (0, or -10000 for unpausable front-end sounds) is
+  that send's gain; a 2D buffer (the stream) has no EAX, as PC's `LOCSOFTWARE` stream has none. OpenAL Soft's own
+  EAX emulation (`EAXSet`, the `ALSOFT_EAX` build option) is built for Windows only, so the nix package has none and
+  the port maps the few properties itself. On PC the reverb was heard only with an EAX card (the hardware 3D path);
+  the port gives it on the software path's 48 channels, as such a card would. `GTASA_PORT_EAX=0` plays as a card
+  without EAX: no `IKsPropertySet`, `m_nDA8` 2, no reverb.
+- **The radio's bass EQ** (#4631): `SetFX` takes DirectSound's ParamEq effects on a `DSBCAPS_CTRLFX` buffer (the
+  stream's, while it isn't playing, as DirectSound requires) and `GetObjectInPath` hands out each band's
+  `IDirectSoundFXParamEq`. Each band starts at the DMO's defaults (8000 Hz, 12 semitones, 0 dB: flat) and
+  `SetAllParameters` refuses values outside the DMO's ranges and keeps the band, as `InitialiseEQ`'s zeroed
+  `BASS_EQ_NORMAL` bands are refused on PC. The bands are peaking biquads (the audio EQ cookbook's, bandwidth in
+  octaves) run on the samples as the source reads them, as DirectSound runs its effect DMOs on a buffer's data. Not
+  EFX: its equalizer's lowest peaking band starts at 200 Hz and its effects are sends beside the dry path, while
+  `aBassEqParams` wants 80 and 180 Hz bands on the dry path.
+- Without an OpenAL device, `CAEAudioHardware::Initialise` fails, as it does on PC without DirectSound, and the game
+  stops loading: `ALSOFT_DRIVERS=null` runs it silently.
+- **Levels, measured** on the wave writer (#4631): a 2D buffer at 0 mB plays at unity (white noise at -17.0 dB RMS
+  comes out at -16.8 dB). A 3D buffer at 0 mB in front of the listener comes out 5 dB lower in each channel, 90° to
+  one side -0.8 dB in the near channel and -15.3 dB in the far one, behind -8 dB (OpenAL Soft's basic stereo
+  panning), and `+x` (the camera's right in the game's camera-relative positions) is the right channel. DirectSound's
+  software 3D panning hasn't been measured on Windows, so whether the sound effects sit as loud against the music as
+  on PC is still open (#4651).
 
 To hear nothing and check the sound, render it to a file with OpenAL Soft's wave writer, which runs in real time:
 
@@ -651,13 +675,14 @@ item says what's PC's truth. "Exclude" means don't port it; "PC values" means po
 40. **22050 Hz context** (`AEAudioHardwarePC.cpp:116`). PC's 48000 Hz primary buffer and 44100 Hz channels
     (`src/Game/Audio/AEAudioHardwarePC.cpp` 780/810). Done (#4454): a 48000 Hz device, the banks' own rates.
 41. **Listener gain 0.5** and `AL_NONE` distance model. PC's level (1.0), checked for loudness against the Windows
-    build. The gain is 1 (#4454); the loudness check against Windows is #4631.
+    build. The gain is 1 (#4454); the levels and panning are measured on Linux ([Audio](#audio-portlinuxaudio),
+    #4631), the comparison with Windows' DirectSound is #4651.
 42. **25 channels.** PC's: the hardware's channels − 7, or 48 software ones. Done (#4454): 48 software ones.
 43. **MP3 banks and tracks** (`AEMP3BankLoader`, `AEMP3TrackLoader`, `AEMP3Decoder`). Exclude: PC's
     `AEPCBankLoader`, `AEPCTrackLoader` and `AEVorbisDecoder` on PC's data. Done (#4454): PC's loaders and channels as
     they are, on OpenAL callback buffers.
 44. **No EAX.** Glue: OpenAL Soft's EFX reverb set to what `InitialiseEAX` asks (`src/Game/Audio/AEAudioHardwarePC.cpp:65`),
-    or a documented loss (#4455).
+    or a documented loss (#4455). Done (#4455): PC's EAX 4.0 properties on an EFX EAX reverb and the sources' sends.
 45. **HRTF and OpenSL pause.** Exclude.
 46. **`MS_Autotune`, `MS_SFXVolume`, `MS_MusicVolume`.** PC's frontend preferences.
 47. **User tracks** are Windows-only on PC (WMA, QuickTime). Glue: a portable decoder if they're wanted.
@@ -762,7 +787,8 @@ The compat layer, the stand-in headers, the Win32 subset, the CMake build, and t
   numbers (audio items 40-46; see [Audio](#audio-portlinuxaudio)). Was: bring Android's `OALManagement` and its
   OpenAL forms of those classes in under the switch.
 - Keep PC's bank and track loaders and the Vorbis decoder.
-- EAX becomes EFX, or a documented loss.
+- EAX becomes EFX, or a documented loss. Done (#4455): PC's EAX properties on EFX; the radio's bass EQ is DirectSound's
+  ParamEq on the stream's samples (#4631).
 - User tracks get a Vorbis/WAV (optional MP3) decoder and an XDG music folder.
 
 ### Phase 4: input (done, #4461: see [Input](#input))
