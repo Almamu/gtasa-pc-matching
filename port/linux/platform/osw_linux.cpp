@@ -738,7 +738,12 @@ int main(int argc, char **argv)
 
     if (gGameState == GS_PLAYING_GAME)
         CGame::Shutdown();
-    AudioEngine.Shutdown();
+    // osw.cpp shuts the audio engine down whatever the state, but it is only initialised in GS_INIT_ONCE
+    // (CGame::InitialiseCoreDataAfterRW). Quitting during the start-up movies would reach Shutdown's
+    // ReportFrontendAudioEvent, which reads CAEAudioEntity::m_pAudioEventVolumes while it is still NULL: a crash
+    // in the original too (AddAudioEvent at 0x4dd5a3). The port skips it until the engine has been set up (#4563).
+    if (gGameState > GS_INIT_ONCE)
+        AudioEngine.Shutdown();
     FreeVideoModeList();
     RsEventHandler(rsRWTERMINATE, NULL);
     PortWindowDestroy();
