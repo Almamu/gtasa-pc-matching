@@ -822,8 +822,9 @@ void CPostEffects::Render()
 
         fXoffsetFactor = gfWaterGreen / fWaterGreenMax;
 
-        UnderWaterRipple(col, m_xoffset * fXoffsetFactor * (RsGlobal.screenWidth / 640.0f),
-                         m_yoffset * (RsGlobal.screenHeight / 448.0f), m_waterStrength, m_waterSpeed, m_waterFreq);
+        UnderWaterRipple(col, m_xoffset * fXoffsetFactor * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH),
+                         m_yoffset * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT), m_waterStrength, m_waterSpeed,
+                         m_waterFreq);
     }
     else
         gfWaterGreen = 0.0f;

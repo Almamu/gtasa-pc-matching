@@ -86,7 +86,7 @@ static int32 entityAreaCode;
 
 void CIplStore::Initialise()
 {
-    CRect worldBB(-3000.0f, -3000.0f, 3000.0f, 3000.0f);
+    CRect worldBB(-WORLD_HALF_SIZE, -WORLD_HALF_SIZE, WORLD_HALF_SIZE, WORLD_HALF_SIZE);
 
     gCheckIplPosn = false;
     if (ms_pPool == NULL)

@@ -724,7 +724,8 @@ void CEntity::PreRender()
                 CCoronas::RegisterCorona((s_native)this, NULL, I * 255.0f, I * 220.0f, I * 190.0f, 255, TempCoors,
                                          I * 6.0f, 300.0f, gpCoronaTexture[CCoronas::CORONATYPE_SHINYSTAR],
                                          CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF, 0,
-                                         0.0f, false, 1.5f, false, 15.0f, false, false);
+                                         0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED,
+                                         false, false);
             }
         }
         else if (m_nModelIndex == MI_FLARE)
@@ -738,8 +739,8 @@ void CEntity::PreRender()
                                    I, CPointLights::FOGEFF_OFF, true, NULL);
             CCoronas::RegisterCorona((s_native)this, NULL, I * 255.0f, I * 255.0f, I * 255.0f, 255, TempCoors, I * 6.0f,
                                      300.0f, gpCoronaTexture[CCoronas::CORONATYPE_SHINYSTAR], CCoronas::FLARETYPE_NONE,
-                                     CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF, 0, 0.0f, false, 1.5f, false,
-                                     15.0f, false, false);
+                                     CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF, 0, 0.0f, false,
+                                     CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
         }
         else if (CGlass::IsObjectGlass(this))
         {
