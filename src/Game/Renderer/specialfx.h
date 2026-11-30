@@ -14,6 +14,35 @@ class CEntity;
 // PC only: ends CSpecialFX::bSnapShotActive (specialfx.cpp)
 void EndSnapShot();
 
+// The special effects' arrays: the bullet traces, the motion blur streaks and each streak's points, the user's 3D
+// markers and direction arrows (the script's), the 3D markers, the checkpoints and CLightFxs's lights. Real names
+// unknown: Android has the literals (CBrightLights' and CShinyTexts' sizes are the DWARF's, in their classes)
+#define MAX_NUM_BULLET_TRACES 16  // real name unknown
+#define MAX_NUM_MOTIONBLUR_STREAKS 4  // real name unknown
+#define MOTIONBLUR_STREAK_POINTS 3  // real name unknown
+#define MAX_NUM_USER_3DMARKERS 5  // real name unknown
+#define MAX_NUM_DIRECTION_ARROWS 5  // real name unknown
+#define MAX_NUM_3DMARKERS 32  // real name unknown
+#define MAX_NUM_CHECKPOINTS 32  // real name unknown
+#define MAX_NUM_LIGHTFXS 32  // real name unknown
+// The m_nType of a free 3D marker and of a free checkpoint. Real names unknown: Android has the literal
+#define MARKER3D_FREE 257  // real name unknown
+#define CHECKPOINT_FREE 257  // real name unknown
+// C3dMarker::m_roofHeight when there's no roof over the marker. Real name unknown: Android has the literal
+#define MARKER3D_NO_ROOF_HEIGHT 65535.0f  // real name unknown
+// The usual pulse fraction of a new 3D marker or checkpoint. Real name unknown
+#define MARKER3D_DEFAULT_PULSE_FRACTION 0.25f  // real name unknown
+// C3dMarkers::Render: a marker's greatest camera range to be drawn (a torus's always is). PlaceMarker: an arrow or cone
+// shrinks from the far to the near camera range, and a marker fades within this of its size. Real names unknown
+#define MARKER3D_RENDER_RANGE 150.0f  // real name unknown
+#define MARKER3D_SHRINK_FAR_RANGE 25.0f  // real name unknown
+#define MARKER3D_SHRINK_NEAR_RANGE 5.0f  // real name unknown
+#define MARKER3D_FADE_RANGE 12.0f  // real name unknown
+// CBrightLights: a light is registered within the far distance of the camera, and drawn fully bright within the near.
+// Real names unknown
+#define BRIGHTLIGHT_FULL_DIST 45.0f  // real name unknown
+#define BRIGHTLIGHT_MAX_DIST 60.0f  // real name unknown
+
 struct CBulletTrace
 {
     CVector Start;
@@ -29,7 +58,7 @@ struct CBulletTrace
 class CBulletTraces
 {
 public:
-    static CBulletTrace aTraces[16];
+    static CBulletTrace aTraces[MAX_NUM_BULLET_TRACES];
     static void Init();
     static void AddTrace(CVector *pStart, CVector *pEnd, Int32 WeaponType, CEntity *pFiredByEntity);
     static void AddTrace(CVector *pStart, CVector *pEnd, float SizeArg, UInt32 LifeTimeArg, UInt8 OpaquenessArg);
@@ -45,9 +74,9 @@ public:
     UInt8 G;
     UInt8 B;
     UInt8 A;
-    CVector FirstPoints[3];
-    CVector SecondPoints[3];
-    bool bThisOneUsed[3];
+    CVector FirstPoints[MOTIONBLUR_STREAK_POINTS];
+    CVector SecondPoints[MOTIONBLUR_STREAK_POINTS];
+    bool bThisOneUsed[MOTIONBLUR_STREAK_POINTS];
     void Update();
     void Render();
 };
@@ -55,7 +84,7 @@ public:
 class CMotionBlurStreaks
 {
 public:
-    static CRegisteredMotionBlurStreak aStreaks[4];
+    static CRegisteredMotionBlurStreak aStreaks[MAX_NUM_MOTIONBLUR_STREAKS];
     static void RegisterStreak(u_native ID, UInt8 R, UInt8 G, UInt8 B, UInt8 A, CVector FirstPoint, CVector SecondPoint);
     static void Init();
     static void Render();
@@ -235,7 +264,7 @@ public:
         Int32 g;
         Int32 b;
     };
-    static user3dMarkers ms_user3dMarkers[5];
+    static user3dMarkers ms_user3dMarkers[MAX_NUM_USER_3DMARKERS];
     static RwRGBA m_user3dMarkerColor;
     static Int32 User3dMarkerFindFirstFreeSlot();
     static Int32 User3dMarkerSet(float x, float y, float z, Int32 colID);
@@ -256,14 +285,14 @@ public:
         Int32 b;
         Int32 a;
     };
-    static directionArrows ms_directionArrows[5];
+    static directionArrows ms_directionArrows[MAX_NUM_DIRECTION_ARROWS];
     static void DirectionArrowsInit();
     static Int32 DirectionArrowFindFirstFreeSlot();
     static void DirectionArrowSet(CVector pos, float fSize, Int32 r, Int32 g, Int32 b, Int32 a, float normalX,
                                   float normalY, float normalZ);
     static void DirectionArrowsDraw();
     static RpClump *m_pRpClumpArray[MARKER3D_NUM];
-    static C3dMarker m_aMarkerArray[32];
+    static C3dMarker m_aMarkerArray[MAX_NUM_3DMARKERS];
     static int32 NumActiveMarkers;
     // Android's is a CRGBA (specialfx.h:266), but PC holds it as static data, the first of specialfx.cpp's .data, which
     // CRGBA's out-of-line constructor can't give (RV: libGTASA's CRGBA is mobile's form)
@@ -324,7 +353,7 @@ public:
 class CCheckpoints
 {
 public:
-    static CCheckpoint m_aCheckPtArray[32];
+    static CCheckpoint m_aCheckPtArray[MAX_NUM_CHECKPOINTS];
     static int32 NumActiveCPts;
     static void Init();
     static void Shutdown();
@@ -369,7 +398,7 @@ public:
 class CLightFxs
 {
 public:
-    static CLightFx m_aLightFxArray[32];
+    static CLightFx m_aLightFxArray[MAX_NUM_LIGHTFXS];
     // nothing on PC reads these two, but the original's .bss has a dword for each, at c7c6d0 (after StreakIndexList)
     // and c7c708 (after IgnoreRenderLimit); which is which isn't known, as both are zero and unread
     static int32 NumActiveLightFxs;

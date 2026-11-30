@@ -58,6 +58,8 @@
 #include "../Vehicles/Automobile.h"
 #include "../Vehicles/Bike.h"
 #include "../Vehicles/Vehicle.h"
+// PED_LOCAL_DIR_*, for the hit directions
+#include "../Task/TaskBasic.h"
 
 CInformFriendsEvent CInformFriendsEventQueue::ms_informFriendsEvents[MAX_QUEUE_SIZE];
 
@@ -147,7 +149,7 @@ float CEvent::GetSoundLevel(const CEntity *pSourceEnt, const CVector &vecMicPos)
 {
     if ((pSourceEnt && GetSourceEntity() != pSourceEnt) || GetLocalSoundLevel() == 0.0f)
         return 0.0f;
-    float fRange = 1000.0f;
+    float fRange = EVENT_SOUND_DEFAULT_RANGE;
     if (GetEventType() == CEventTypes::EVENT_SOUND_QUIET)
         fRange = (vecMicPos - ((CEventSoundQuiet *)this)->GetTargetPosAtHeardTime()).Magnitude();
     else if (GetSourceEntity())
@@ -372,7 +374,7 @@ bool CInformGroupEventQueue::Add(CPed *pPedWhoInformed, CPedGroup *pPedGroup, CE
                 if (pPedWhoInformed->GetCharCreatedBy() != MISSION_CHAR &&
                     pEventAcq->GetAcquaintancePed()->m_nPedFlags.bInVehicle &&
                     pEventAcq->GetResponseTaskType() != CTaskTypes::TASK_NONE)
-                    timeToWait = 5000;
+                    timeToWait = ACQUAINTANCE_INFORM_IN_VEHICLE_DELAY;
                 else
                     timeToWait = 0;
             }
@@ -683,7 +685,7 @@ bool CEventGunShot::AffectsPed(CPed *pPed) const
     else if (pPed->GetCharCreatedBy() == MISSION_CHAR)
         fSenseRange = pPed->GetPedIntelligence()->GetSenseRange();
     else
-        fSenseRange = 45.0f;
+        fSenseRange = GUNSHOT_SENSE_RANGE;
     if (fDist2 > fSenseRange * fSenseRange)
         return false;
     if (m_bSilent)
@@ -772,7 +774,7 @@ bool CEventVehicleCollision::AffectsPed(CPed *pPed) const
     if (m_pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
         return false;
     const float fDot = -DotProduct(m_vNormal, pPed->GetMatrix().GetForward());
-    if (fDot < 0.35f)
+    if (fDot < VEHICLE_COLLISION_MIN_FACING_DOT)
         return false;
     CTask *pTaskActiveSimplest = pPed->GetPedIntelligence()->GetTaskActiveSimplest();
     if (pTaskActiveSimplest && CTask::IsGoToTask(pTaskActiveSimplest))
@@ -1102,7 +1104,7 @@ void CPedDamageResponseCalculator::ComputeDamageResponse(CPed *pVictim, CPedDama
     AccountForPedArmour(pVictim, damageResponse);
     ComputeWillKillPed(pVictim, damageResponse, bTriggerPainAudio);
     if (m_pInflictor && (m_pInflictor == FindPlayerPed() || m_pInflictor == FindPlayerVehicle()) &&
-        m_pInflictor != pVictim && damageResponse.m_fHealthLost + damageResponse.m_fArmourLost > 3.0f)
+        m_pInflictor != pVictim && damageResponse.m_fHealthLost + damageResponse.m_fArmourLost > HAVOC_MIN_DAMAGE)
         CWorld::Players[CWorld::PlayerInFocus].HavocCaused++;
     if (pVictim == FindPlayerPed())
         FindPlayerPed()->AnnoyPlayerPed(false);
@@ -1115,7 +1117,7 @@ void CPedDamageResponseCalculator::ComputeDamageResponse(CPed *pVictim, CPedDama
     if (damageResponse.m_fHealthLost + damageResponse.m_fArmourLost > 0.0f)
     {
         if (IsBleedingWeapon(pVictim))
-            pVictim->BleedingFrames = 200;
+            pVictim->BleedingFrames = DAMAGE_BLEEDING_FRAMES;
         if (pVictim == FindPlayerPed())
             CWorld::Players[CWorld::PlayerInFocus].LastTimeEnergyLost = CTimer::GetTimeInMilliseconds();
         pVictim->LastDamagedWeaponType = m_eWeaponUsed;
@@ -1136,22 +1138,22 @@ void CPedDamageResponseCalculator::AccountForPedDamageStats(CPed *pVictim, CPedD
 {
     bool bStealthKill = m_fRawDamage == ms_fStealthKillDamage;
     if (pVictim->IsPlayer())
-        m_fRawDamage = 0.33f * m_fRawDamage;
+        m_fRawDamage = PLAYER_DAMAGE_MULT * m_fRawDamage;
     else
         m_fRawDamage = pVictim->m_pPedStats->m_fDefendMult * m_fRawDamage;
     if (m_pInflictor && m_pInflictor->GetIsTypePed() && ((CPed *)m_pInflictor)->IsPlayer())
     {
         if (CPedGroups::AreInSameGroup(pVictim, (CPed *)m_pInflictor) && m_eWeaponUsed != WEAPONTYPE_EXPLOSION &&
             m_eWeaponUsed != WEAPONTYPE_FLAMETHROWER && !bStealthKill)
-            m_fRawDamage = CMaths::Min(12.5f, m_fRawDamage * 0.1f);
+            m_fRawDamage = CMaths::Min(FRIENDLY_DAMAGE_MAX, m_fRawDamage * FRIENDLY_DAMAGE_MULT);
     }
     else if (pVictim && pVictim->IsPlayer() && m_pInflictor && m_pInflictor->GetIsTypePed() &&
              CPedIntelligence::AreFriends(*pVictim, *(CPed *)m_pInflictor))
-        m_fRawDamage = CMaths::Min(12.5f, m_fRawDamage * 0.1f);
+        m_fRawDamage = CMaths::Min(FRIENDLY_DAMAGE_MAX, m_fRawDamage * FRIENDLY_DAMAGE_MULT);
     else if (m_pInflictor && m_pInflictor->GetIsTypePed() && pVictim->GetCharCreatedBy() == MISSION_CHAR &&
              CPedGroups::AreInSameGroup(pVictim, (CPed *)m_pInflictor) && m_eWeaponUsed != WEAPONTYPE_EXPLOSION &&
              m_eWeaponUsed != WEAPONTYPE_FLAMETHROWER)
-        m_fRawDamage = CMaths::Min(12.5f, m_fRawDamage * 0.1f);
+        m_fRawDamage = CMaths::Min(FRIENDLY_DAMAGE_MAX, m_fRawDamage * FRIENDLY_DAMAGE_MULT);
 }
 
 void CPedDamageResponseCalculator::AccountForPedArmour(CPed *pVictim, CPedDamageResponse &damageResponse)
@@ -1193,7 +1195,7 @@ void CPedDamageResponseCalculator::ComputeWillKillPed(CPed *pVictim, CPedDamageR
         if (m_eWeaponUsed == WEAPONTYPE_FALL && m_bJumpedOutOfMovingCar)
         {
             damageResponse.m_bKilled = false;
-            pVictim->m_nHealth = MAX(5.0f, pVictim->m_nHealth - m_fRawDamage);
+            pVictim->m_nHealth = MAX(FALL_OUT_OF_CAR_MIN_HEALTH, pVictim->m_nHealth - m_fRawDamage);
             damageResponse.m_fHealthLost = fOldHealth - pVictim->m_nHealth;
             if (bTriggerPainAudio)
                 pVictim->Say(CONTEXT_GLOBAL_PAIN_LOW, 0, 1.0f, false, false, false);
@@ -1215,7 +1217,7 @@ void CPedDamageResponseCalculator::ComputeWillKillPed(CPed *pVictim, CPedDamageR
                     pVictim->Say(CONTEXT_GLOBAL_PAIN_CJ_DROWNING, 0, 1.0f, false, false, false);
                 else
                 {
-                    if (m_fRawDamage < 5.0f && pVictim->m_nHealth > 10.0f)
+                    if (m_fRawDamage < PAIN_LOW_MAX_DAMAGE && pVictim->m_nHealth > PAIN_LOW_MIN_HEALTH)
                         pVictim->Say(CONTEXT_GLOBAL_PAIN_LOW, 0, 1.0f, false, false, false);
                     else
                         pVictim->Say(CONTEXT_GLOBAL_PAIN_HIGH, 0, 1.0f, false, false, false);
@@ -1610,7 +1612,7 @@ void CEventDamage::ComputeBodyPartToRemove(int &iBodyPartToRemove) const
     case WEAPONTYPE_CANE:
     case WEAPONTYPE_PARACHUTE:
         if (m_pedDamageResponse.m_bInstantKill)
-            iBodyPartToRemove = 2;
+            iBodyPartToRemove = PED_HEAD;
         break;
     // Empty cases (the line table leaves 11 lines more than the labels need here): SimplifyCFG drops them and moves
     // the last case (WEAPONTYPE_EXPLOSION) into their slot, which puts the inlined copy's switch lookup table first
@@ -1632,19 +1634,19 @@ void CEventDamage::ComputeBodyPartToRemove(int &iBodyPartToRemove) const
             switch (m_eHitZone)
             {
             case PED_SPHERE_HEAD:
-                iBodyPartToRemove = 2;
+                iBodyPartToRemove = PED_HEAD;
                 break;
             case PED_SPHERE_UPPERARM_L:
-                iBodyPartToRemove = 3;
+                iBodyPartToRemove = PED_UPPERARML;
                 break;
             case PED_SPHERE_UPPERARM_R:
-                iBodyPartToRemove = 4;
+                iBodyPartToRemove = PED_UPPERARMR;
                 break;
             case PED_SPHERE_LEG_L:
-                iBodyPartToRemove = 7;
+                iBodyPartToRemove = PED_UPPERLEGL;
                 break;
             case PED_SPHERE_LEG_R:
-                iBodyPartToRemove = 8;
+                iBodyPartToRemove = PED_UPPERLEGR;
                 break;
             default:
                 break;
@@ -1768,7 +1770,7 @@ void CEventDamage::ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage)
             m_nAnimId = ANIM_STD_HIT_FLOOR;
         return;
     }
-    if (m_iPedHitDir == 0 && pTaskFight && pTaskFight->GetHitFallFlagSet() &&
+    if (m_iPedHitDir == PED_LOCAL_DIR_FRONT && pTaskFight && pTaskFight->GetHitFallFlagSet() &&
         pTaskFight->GetCurrentCombo() >= MCOMBO_UNARMED_1 && pTaskFight->GetCurrentMove() <= MATTACK_3)
     {
         m_nAnimGroup = pTaskFight->GetAnimGroup();
@@ -1811,16 +1813,16 @@ void CEventDamage::ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage)
             {
                 switch (m_iPedHitDir)
                 {
-                case 0:
+                case PED_LOCAL_DIR_FRONT:
                     m_nAnimId = ANIM_STD_HIGHIMPACT_FRONT;
                     break;
-                case 1:
+                case PED_LOCAL_DIR_LEFT:
                     m_nAnimId = ANIM_STD_HIGHIMPACT_LEFT;
                     break;
-                case 2:
+                case PED_LOCAL_DIR_BACK:
                     m_nAnimId = ANIM_STD_HIGHIMPACT_BACK;
                     break;
-                case 3:
+                case PED_LOCAL_DIR_RIGHT:
                     m_nAnimId = ANIM_STD_HIGHIMPACT_RIGHT;
                     break;
                 }
@@ -1867,16 +1869,16 @@ void CEventDamage::ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage)
             {
                 switch (m_iPedHitDir)
                 {
-                case 0:
+                case PED_LOCAL_DIR_FRONT:
                     m_nAnimId = ANIM_STD_HIGHIMPACT_FRONT;
                     break;
-                case 1:
+                case PED_LOCAL_DIR_LEFT:
                     m_nAnimId = ANIM_STD_HIGHIMPACT_LEFT;
                     break;
-                case 2:
+                case PED_LOCAL_DIR_BACK:
                     m_nAnimId = ANIM_STD_HIGHIMPACT_BACK;
                     break;
-                case 3:
+                case PED_LOCAL_DIR_RIGHT:
                     m_nAnimId = ANIM_STD_HIGHIMPACT_RIGHT;
                     break;
                 }
@@ -1898,16 +1900,16 @@ void CEventDamage::ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage)
         case WEAPONTYPE_EXPLOSION:
             switch (m_iPedHitDir)
             {
-            case 0:
+            case PED_LOCAL_DIR_FRONT:
                 m_nAnimId = ANIM_STD_HIGHIMPACT_FRONT;
                 break;
-            case 1:
+            case PED_LOCAL_DIR_LEFT:
                 m_nAnimId = ANIM_STD_HIGHIMPACT_LEFT;
                 break;
-            case 2:
+            case PED_LOCAL_DIR_BACK:
                 m_nAnimId = ANIM_STD_HIGHIMPACT_BACK;
                 break;
-            case 3:
+            case PED_LOCAL_DIR_RIGHT:
                 m_nAnimId = ANIM_STD_HIGHIMPACT_RIGHT;
                 break;
             }
@@ -1919,7 +1921,7 @@ void CEventDamage::ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage)
         case WEAPONTYPE_RUNOVERBYCAR:
             switch (m_iPedHitDir)
             {
-            case 2:
+            case PED_LOCAL_DIR_BACK:
                 if (m_eHitZone == PED_SPHERE_UPPERARM_L)
                     m_nAnimId = ANIM_STD_SPINFORWARD_LEFT;
                 else if (m_eHitZone == PED_SPHERE_UPPERARM_R)
@@ -1927,10 +1929,10 @@ void CEventDamage::ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage)
                 else
                     m_nAnimId = ANIM_STD_HIGHIMPACT_FRONT;
                 break;
-            case 1:
+            case PED_LOCAL_DIR_LEFT:
                 m_nAnimId = ANIM_STD_HIGHIMPACT_LEFT;
                 break;
-            case 0:
+            case PED_LOCAL_DIR_FRONT:
                 if (m_eHitZone == PED_SPHERE_UPPERARM_L)
                     m_nAnimId = ANIM_STD_SPINFORWARD_LEFT;
                 else if (m_eHitZone == PED_SPHERE_UPPERARM_R)
@@ -1938,7 +1940,7 @@ void CEventDamage::ComputeDeathAnim(CPed *pPed, bool bAtGenerateEventStage)
                 else
                     m_nAnimId = ANIM_STD_HIGHIMPACT_BACK;
                 break;
-            case 3:
+            case PED_LOCAL_DIR_RIGHT:
                 m_nAnimId = ANIM_STD_HIGHIMPACT_RIGHT;
                 break;
             }
@@ -1974,7 +1976,7 @@ void CEventDamage::ComputeDamageAnim(CPed *pPed, bool bAtGenerateEventStage)
         if (pWeaponInfo->GetWeaponFireType() == FIRETYPE_MELEE && m_eWeaponUsed != WEAPONTYPE_UNARMED &&
             m_eWeaponUsed != WEAPONTYPE_BRASSKNUCKLE && m_eWeaponUsed != WEAPONTYPE_PARACHUTE)
             m_bFallDown = true;
-        else if (pWeaponInfo->GetWeaponDamage() > 50)
+        else if (pWeaponInfo->GetWeaponDamage() > KNOCKDOWN_WEAPON_DAMAGE)
             m_bFallDown = true;
         m_nAnimId = ANIM_STD_NUM;
         return;
@@ -2054,12 +2056,12 @@ void CEventDamage::ComputeDamageAnim(CPed *pPed, bool bAtGenerateEventStage)
     }
     bool bDoFallForce = false;
     if (m_bFallDown &&
-        !(m_iPedHitDir == 0 && pTaskFight && (pTaskFight->GetHitFallFlagSet() || pTaskFight->GetNoHitFallFlagSet())))
+        !(m_iPedHitDir == PED_LOCAL_DIR_FRONT && pTaskFight && (pTaskFight->GetHitFallFlagSet() || pTaskFight->GetNoHitFallFlagSet())))
         bDoFallForce = true;
     else
     {
         m_bFallDown = false;
-        if (m_iPedHitDir == 0 && pTaskFight && pTaskFight->GetCurrentCombo() >= MCOMBO_UNARMED_1 &&
+        if (m_iPedHitDir == PED_LOCAL_DIR_FRONT && pTaskFight && pTaskFight->GetCurrentCombo() >= MCOMBO_UNARMED_1 &&
             pTaskFight->GetCurrentMove() <= MATTACK_3)
         {
             m_nAnimGroup = pTaskFight->GetAnimGroup();
@@ -2068,7 +2070,7 @@ void CEventDamage::ComputeDamageAnim(CPed *pPed, bool bAtGenerateEventStage)
             if (pTaskFight->GetHitFallFlagSet())
                 m_bFallDown = true;
         }
-        else if (m_iPedHitDir == 0 && pTaskUseGun && pTaskUseGun->GetCurrentCommand() == GCOMMAND_PISTOLWHIP)
+        else if (m_iPedHitDir == PED_LOCAL_DIR_FRONT && pTaskUseGun && pTaskUseGun->GetCurrentCommand() == GCOMMAND_PISTOLWHIP)
         {
             m_nAnimGroup = CTaskSimpleFight::m_aComboData[0].nAnimGroup;
             m_nAnimId = ANIM_MELEE_HIT_2;
@@ -2123,9 +2125,9 @@ void CEventDamage::ComputeDamageAnim(CPed *pPed, bool bAtGenerateEventStage)
                     // an if chain: the original compares the hit zone and direction one value at a time
                     if (m_eHitZone == PED_SPHERE_UPPERARM_L)
                     {
-                        if (m_iPedHitDir == 2)
+                        if (m_iPedHitDir == PED_LOCAL_DIR_BACK)
                             m_nAnimId = ANIM_STD_DAM_ARML_B;
-                        else if (m_iPedHitDir == 1)
+                        else if (m_iPedHitDir == PED_LOCAL_DIR_LEFT)
                             m_nAnimId = ANIM_STD_DAM_ARML_L;
                         else
                             m_nAnimId = ANIM_STD_DAM_ARML_F;
@@ -2134,9 +2136,9 @@ void CEventDamage::ComputeDamageAnim(CPed *pPed, bool bAtGenerateEventStage)
                     }
                     else if (m_eHitZone == PED_SPHERE_UPPERARM_R)
                     {
-                        if (m_iPedHitDir == 2)
+                        if (m_iPedHitDir == PED_LOCAL_DIR_BACK)
                             m_nAnimId = ANIM_STD_DAM_ARMR_B;
-                        else if (m_iPedHitDir == 3)
+                        else if (m_iPedHitDir == PED_LOCAL_DIR_RIGHT)
                             m_nAnimId = ANIM_STD_DAM_ARMR_R;
                         else
                             m_nAnimId = ANIM_STD_DAM_ARMR_F;
@@ -2145,9 +2147,9 @@ void CEventDamage::ComputeDamageAnim(CPed *pPed, bool bAtGenerateEventStage)
                     }
                     else if (m_eHitZone == PED_SPHERE_LEG_L)
                     {
-                        if (m_iPedHitDir == 2)
+                        if (m_iPedHitDir == PED_LOCAL_DIR_BACK)
                             m_nAnimId = ANIM_STD_DAM_LEGL_B;
-                        else if (m_iPedHitDir == 1)
+                        else if (m_iPedHitDir == PED_LOCAL_DIR_LEFT)
                             m_nAnimId = ANIM_STD_DAM_LEGL_L;
                         else
                             m_nAnimId = ANIM_STD_DAM_LEGL_F;
@@ -2156,9 +2158,9 @@ void CEventDamage::ComputeDamageAnim(CPed *pPed, bool bAtGenerateEventStage)
                     }
                     else if (m_eHitZone == PED_SPHERE_LEG_R)
                     {
-                        if (m_iPedHitDir == 2)
+                        if (m_iPedHitDir == PED_LOCAL_DIR_BACK)
                             m_nAnimId = ANIM_STD_DAM_LEGR_B;
-                        else if (m_iPedHitDir == 3)
+                        else if (m_iPedHitDir == PED_LOCAL_DIR_RIGHT)
                             m_nAnimId = ANIM_STD_DAM_LEGR_R;
                         else
                             m_nAnimId = ANIM_STD_DAM_LEGR_F;
@@ -2167,13 +2169,13 @@ void CEventDamage::ComputeDamageAnim(CPed *pPed, bool bAtGenerateEventStage)
                     }
                     else if (m_eHitZone == PED_SPHERE_CHEST || m_eHitZone == PED_SPHERE_MIDSECTION)
                     {
-                        if (m_iPedHitDir == 0)
+                        if (m_iPedHitDir == PED_LOCAL_DIR_FRONT)
                             m_nAnimId = ANIM_STD_DAM_STOMACH_F;
-                        else if (m_iPedHitDir == 1)
+                        else if (m_iPedHitDir == PED_LOCAL_DIR_LEFT)
                             m_nAnimId = ANIM_STD_DAM_STOMACH_L;
-                        else if (m_iPedHitDir == 2)
+                        else if (m_iPedHitDir == PED_LOCAL_DIR_BACK)
                             m_nAnimId = ANIM_STD_DAM_STOMACH_B;
-                        else if (m_iPedHitDir == 3)
+                        else if (m_iPedHitDir == PED_LOCAL_DIR_RIGHT)
                             m_nAnimId = ANIM_STD_DAM_STOMACH_R;
                         while (m_nAnimId == currAnimId)
                             m_nAnimId = (AnimationId)(ANIM_STD_DAM_STOMACH_B + CGeneral::GetRandomNumberInRange(0, 4));
@@ -2184,9 +2186,9 @@ void CEventDamage::ComputeDamageAnim(CPed *pPed, bool bAtGenerateEventStage)
                 else
                 {
                     m_nAnimId = (AnimationId)(ANIM_STD_HIT_FRONT + m_iPedHitDir);
-                    if (m_iPedHitDir == 0 && GetDamageApplied() > 20.0f)
+                    if (m_iPedHitDir == PED_LOCAL_DIR_FRONT && GetDamageApplied() > 20.0f)
                         m_nAnimId = ANIM_STD_HIT_WALK;
-                    else if (m_iPedHitDir == 2 && m_eWeaponUsed <= WEAPONTYPE_CANE)
+                    else if (m_iPedHitDir == PED_LOCAL_DIR_BACK && m_eWeaponUsed <= WEAPONTYPE_CANE)
                         m_nAnimId = ANIM_STD_HIT_BEHIND;
                 }
             }
@@ -2790,7 +2792,7 @@ bool CEventAttractor::AffectsPed(CPed *pPed) const
     {
         if (!g_ikChainMan.IsLooking(pPed))
         {
-            int32 time = CGeneral::GetRandomNumberInRange(2000, 4000);
+            int32 time = CGeneral::GetRandomNumberInRange(ATTRACTOR_LOOK_AT_TIME_MIN, ATTRACTOR_LOOK_AT_TIME_MAX);
             CVector effectPos = m_pEntity->GetMatrix() * m_pEffect->m_posn;
             g_ikChainMan.LookAt("CEventAttractor", pPed, NULL, time, -1, &effectPos, false, 0.25f, 500, 3, false);
         }
@@ -3663,7 +3665,7 @@ bool CEventVehicleOnFire::AffectsPed(CPed *pPed) const
     if (pPedGroup && !pPedGroup->GetGroupMembership()->IsLeader(pPed) && pPed->m_nPedFlags.bInVehicle)
         return false;
     if (!pPed->m_nPedFlags.bInVehicle &&
-        (pPed->GetPosition() - m_pVehicleOnFire->GetPosition()).MagnitudeSqr() > 100.0f)
+        (pPed->GetPosition() - m_pVehicleOnFire->GetPosition()).MagnitudeSqr() > VEHICLE_ON_FIRE_RANGE_SQR)
         return false;
     return true;
 }
@@ -3977,12 +3979,12 @@ CEventPotentialWalkIntoFire::CEventPotentialWalkIntoFire(const CVector &vFirePos
 {
     // Android's folds the 0.35 into each radius (1.05, 1.35, 1.85); this build adds it at run time
     if (fStrength < 1.0f)
-        m_fFireRadius = 0.7f;
+        m_fFireRadius = FIRE_WALK_RADIUS_SMALL;
     else if (fStrength < 2.0f)
-        m_fFireRadius = 1.0f;
+        m_fFireRadius = FIRE_WALK_RADIUS_MEDIUM;
     else
-        m_fFireRadius = 1.5f;
-    m_fFireRadius += 0.35f;
+        m_fFireRadius = FIRE_WALK_RADIUS_LARGE;
+    m_fFireRadius += FIRE_WALK_RADIUS_MARGIN;
 }
 
 CEventPotentialWalkIntoFire::~CEventPotentialWalkIntoFire()
@@ -4102,7 +4104,7 @@ bool CEventSoundQuiet::AffectsPed(CPed *pPed) const
     if (!GetSourceEntity())
         return false;
     float fNewSoundLevel = GetSoundLevel(NULL, pPed->GetPosition());
-    if (fNewSoundLevel < 30.0f)
+    if (fNewSoundLevel < SOUND_QUIET_MIN_LEVEL)
         return false;
     CEvent *pCurrentEvent = pPed->GetPedIntelligence()->GetCurrentEvent();
     if (pCurrentEvent && pCurrentEvent->GetEventType() == CEventTypes::EVENT_SOUND_QUIET &&
@@ -4114,9 +4116,9 @@ bool CEventSoundQuiet::AffectsPed(CPed *pPed) const
             CVector w;
             w.FromSubtract(m_vTargetPosAtHeardTime, pCurrentEventSoundQuiet->m_vTargetPosAtHeardTime);
             const float f2 = w.MagnitudeSqr();
-            if (dt < 2000 || f2 < 1.0f)
+            if (dt < SOUND_QUIET_REPEAT_TIME || f2 < 1.0f)
             {
-                if (3.0f > fNewSoundLevel - pCurrentEventSoundQuiet->GetSoundLevel(NULL, pPed->GetPosition()))
+                if (SOUND_QUIET_MIN_RISE > fNewSoundLevel - pCurrentEventSoundQuiet->GetSoundLevel(NULL, pPed->GetPosition()))
                     return false;
             }
         }
@@ -4132,7 +4134,7 @@ bool CEventSoundLoud::AffectsPed(CPed *pPed) const
         return false;
     if (!GetSourceEntity())
         return false;
-    if (GetSoundLevel(NULL, pPed->GetPosition()) < 70.0f)
+    if (GetSoundLevel(NULL, pPed->GetPosition()) < SOUND_LOUD_MIN_LEVEL)
         return false;
     return true;
 }
@@ -4152,7 +4154,7 @@ bool CEventSeenPanickedPed::AffectsPed(CPed *pPed) const
     CVector vDiff;
     vDiff.FromSubtract(pPed->GetPosition(), m_pPanickedPed->GetPosition());
     const float f2 = vDiff.MagnitudeSqr();
-    return f2 < 100.0f;
+    return f2 < PANICKED_PED_RANGE_SQR;
 }
 
 bool CEventAreaCodes::AffectsPed(CPed *pPed) const

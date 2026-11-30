@@ -236,7 +236,8 @@ void CAnimBlendAssociation::Init(CAnimBlendStaticAssociation &assoc)
 void CAnimBlendAssociation::AllocateAnimBlendNodeArray(int32 num)
 {
     m_pAnimBlendNodes = (CAnimBlendNode *)CMemoryMgr::MallocAlign(
-        ((num * sizeof(CAnimBlendNode) - 1) / 64 + 1) * 64, 64, 0);
+        ((num * sizeof(CAnimBlendNode) - 1) / ANIM_BLEND_ALIGNMENT + 1) * ANIM_BLEND_ALIGNMENT,
+        ANIM_BLEND_ALIGNMENT, 0);
 
     for (int32 i = 0; i < num; i++)
         m_pAnimBlendNodes[i].Init();

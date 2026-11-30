@@ -37,6 +37,12 @@ typedef struct
 } colModelNodeInfo;
 
 #define NUM_PED_COL_SPHERES 12
+// the hit col model's bounds: CreateHitColModelSkinned's box at the ped's centre, and AnimatePedColModelSkinned's
+// (and its world version's) cube round the spine. Real names unknown: Android has the literals
+#define PED_HIT_COL_BOUND_RADIUS 1.5f  // real name unknown
+#define PED_HIT_COL_HALF_WIDTH 0.5f  // real name unknown
+#define PED_HIT_COL_HALF_HEIGHT 1.2f  // real name unknown
+#define PED_ANIM_HIT_COL_HALF_SIZE 1.2f  // real name unknown
 
 // Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
 // inline bodies (cl 13 writes them out in definition order; the virtuals keep the vtable's order)

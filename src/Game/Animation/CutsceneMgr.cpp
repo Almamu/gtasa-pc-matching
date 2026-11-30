@@ -28,11 +28,11 @@ bool CCutsceneMgr::ms_running;
 bool CCutsceneMgr::ms_animLoaded;
 int32 CCutsceneMgr::ms_cutsceneLoadStatus;
 CDirectory *CCutsceneMgr::ms_pCutsceneDir;
-char CCutsceneMgr::ms_cAppendObjectName[50][32];
-char CCutsceneMgr::ms_cAppendAnimName[50][32];
+char CCutsceneMgr::ms_cAppendObjectName[MAX_CUTSCENE_OBJECTS][CUTSCENE_ITEM_NAME_LENGTH];
+char CCutsceneMgr::ms_cAppendAnimName[MAX_CUTSCENE_OBJECTS][CUTSCENE_ITEM_NAME_LENGTH];
 // the player's weapons and ammo, one per weapon slot, kept while a cutscene runs
-static eWeaponType gPlayerWeapons[13];
-static int32 gPlayerAmmo[13];
+static eWeaponType gPlayerWeapons[NUM_WEAPON_SLOTS];
+static int32 gPlayerAmmo[NUM_WEAPON_SLOTS];
 static int32 gNumPlayerWeapons;
 
 void CCutsceneMgr::Initialise()
@@ -45,7 +45,7 @@ void CCutsceneMgr::Initialise()
     ms_wasCutsceneSkipped = false;
     ms_hasFileInfo = false;
 
-    ms_pCutsceneDir = new CDirectory(512);
+    ms_pCutsceneDir = new CDirectory(CUTSCENE_DIR_SIZE);
 }
 
 void CCutsceneMgr::Shutdown()
@@ -91,7 +91,7 @@ void CCutsceneMgr::RemoveEverythingBecauseCutsceneDoesntFitInMemory()
         return;
     }
 
-    CWorld::ClearExcitingStuffFromArea(FindPlayerCoors(), 120.0f, true);
+    CWorld::ClearExcitingStuffFromArea(FindPlayerCoors(), CUTSCENE_CLEAR_AREA_RADIUS, true);
     CColStore::RemoveAllCollision();
     CWorld::bProcessCutsceneOnly = true;
 
@@ -102,8 +102,8 @@ void CCutsceneMgr::RemoveEverythingBecauseCutsceneDoesntFitInMemory()
 
     CRadar::RemoveRadarSections();
 
-    CStreaming::SetModelIsDeletable(7);
-    CStreaming::SetModelTxdIsDeletable(7);
+    CStreaming::SetModelIsDeletable(MODEL_MALE01);
+    CStreaming::SetModelTxdIsDeletable(MODEL_MALE01);
 
     CStreaming::SetModelIsDeletable(MODEL_COLT45);
     CStreaming::SetModelTxdIsDeletable(MODEL_COLT45);
@@ -115,7 +115,7 @@ void CCutsceneMgr::RemoveEverythingBecauseCutsceneDoesntFitInMemory()
     CPed *pPlayer = FindPlayerPed();
     pPlayer->RemoveWeaponAnims(0, -1000.0f);
     gNumPlayerWeapons = 0;
-    for (int32 i = 0; i < 13; i++)
+    for (int32 i = 0; i < NUM_WEAPON_SLOTS; i++)
     {
         if (pPlayer->m_WeaponSlots[i].m_eWeaponType)
         {

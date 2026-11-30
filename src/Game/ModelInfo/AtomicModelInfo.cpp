@@ -131,7 +131,7 @@ void CAtomicModelInfo::SetupVehicleUpgradeFlags(const char *pName)
 
     // RV (#3296): libGTASA's two prefix tables are function-local statics (DW_OP_addr, 272/288), but PC builds them on
     // the stack, and `static const` gives other bytes (sta, rvn, 2026-11-21)
-    const UpgradePrefix pUpgradePrefixes[14] = {
+    const UpgradePrefix pUpgradePrefixes[NUM_UPGRADE_PREFIXES + 1] = {
         {"bnt_", VEH_UPGRADE_BONNET},        {"bntl_", VEH_UPGRADE_BONNET_LEFT},
         {"bntr_", VEH_UPGRADE_BONNET_RIGHT}, {"spl_", VEH_UPGRADE_SPOILER},
         {"wg_l_", VEH_UPGRADE_WING_LEFT},    {"wg_r_", VEH_UPGRADE_WING_RIGHT},
@@ -140,13 +140,13 @@ void CAtomicModelInfo::SetupVehicleUpgradeFlags(const char *pName)
         {"nto_", VEH_UPGRADE_NITRO},         {"hydralics", VEH_UPGRADE_HYDRAULICS},
         {"stereo", VEH_UPGRADE_STEREO},      {NULL},
     };
-    const UpgradePrefix pReplacementPrefixes[9] = {
+    const UpgradePrefix pReplacementPrefixes[NUM_REPLACEMENT_PREFIXES + 1] = {
         {"chss_", CAR_CHASSIS},   {"wheel_", CAR_WHEEL_RF}, {"exh_", CAR_EXHAUST},
         {"fbmp_", CAR_BUMPFRONT}, {"rbmp_", CAR_BUMPREAR},  {"misc_a_", CAR_MISC_A},
         {"misc_b_", CAR_MISC_B},  {"misc_c_", CAR_MISC_C},  {NULL},
     };
 
-    m_flags &= 0xff;
+    m_flags &= MI_BASE_FLAGS_MASK;
 
     int32 i;
     for (i = 0; pUpgradePrefixes[i].pPrefix != NULL; i++)

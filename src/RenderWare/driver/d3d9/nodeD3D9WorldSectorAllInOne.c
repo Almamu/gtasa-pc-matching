@@ -13,6 +13,12 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/pip
 /* A world sector's object type, as the pipelines pass it */
 #define D3D9WORLDSECTORTYPE ((RwUInt8)-1)
 
+/* the most elements of a vertex declaration built here; the shader constants kept back when lights and fog are dropped
+   to fit _rwD3D9VertexShaderMaxConstants; and the dispatch's "no offset set yet" */
+#define ALLINONEMAXDECLARATIONELEMENTS 20  /* real name unknown */
+#define ALLINONERESERVEDCONSTANTS 10  /* real name unknown */
+#define ALLINONENOOFFSET 0xff  /* real name unknown */
+
 /* Static in the SDK's object; a draft below, so the asm's is linked and it's declared here as an extern */
 RwBool D3D9WorldSectorDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEntryHeader, RwBool reinstance);
 
@@ -172,7 +178,7 @@ D3D9WorldSectorDefaultInstanceCallback(void *object, RxD3D9ResEntryHeader *resEn
     const RwUInt32 usageFlags = RpD3D9WorldSectorGetUsageFlags(sector);
     RxD3D9VertexStream *vertexStream;
     RxD3D9InstanceData *instancedData;
-    D3DVERTEXELEMENT9 declaration[20];
+    D3DVERTEXELEMENT9 declaration[ALLINONEMAXDECLARATIONELEMENTS];
     RwUInt32 declarationIndex, numMeshes, vbSize, offset;
     RwUInt8 *lockedVertexBuffer;
     const RwV3d *pos;
@@ -456,8 +462,8 @@ _rxD3D9VertexShaderWorldSectorAllInOneNode(RxPipelineNode *self, const RxPipelin
     _rpD3D9VertexShaderDispatchDescriptor dispatch;
     RwReal lastAmbient = 1.0f;
     RwReal lastDiffuse = 1.0f;
-    RwUInt8 lastOffsetMaterialColor = 0xff;
-    RwUInt8 lastOffsetFogRange = 0xff;
+    RwUInt8 lastOffsetMaterialColor = ALLINONENOOFFSET;
+    RwUInt8 lastOffsetFogRange = ALLINONENOOFFSET;
 
     privateData = (_rxD3D9VertexShaderInstanceNodeData *)self->privateData;
     sector = (RpWorldSector *)RxPipelineNodeParamGetData(params);
@@ -526,7 +532,7 @@ _rxD3D9VertexShaderWorldSectorAllInOneNode(RxPipelineNode *self, const RxPipelin
                                                   _rxD3D9VertexShaderConstants + RWD3D9VSCONST_AMBIENT_OFFSET, &desc);
 
                 /* Too many constants: drop lights, then the fog, until they fit */
-                while (_rpD3D9GetNumConstantsUsed(&desc) > _rwD3D9VertexShaderMaxConstants - 10)
+                while (_rpD3D9GetNumConstantsUsed(&desc) > _rwD3D9VertexShaderMaxConstants - ALLINONERESERVEDCONSTANTS)
                 {
                     if (desc.numSpotLights)
                     {

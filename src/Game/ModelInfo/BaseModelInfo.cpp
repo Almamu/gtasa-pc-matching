@@ -20,7 +20,7 @@ void CBaseModelInfo::Init()
     m_n2dEffects = -1;
     m_num2dEffects = 0;
     m_dynamicIndex = -1;
-    m_lodDistance = 2000.0f;
+    m_lodDistance = MI_DEFAULT_LOD_DISTANCE;
     m_pRwObject = NULL;
     m_flags = 0;
     SetOwnsColModel(true);

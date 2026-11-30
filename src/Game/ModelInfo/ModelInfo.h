@@ -31,6 +31,21 @@ class CWeaponModelInfo;
 
 #define NUM_MODEL_INFOS 20000
 
+// the model info stores' sizes (ModelInfo.cpp). Real names unknown: Android has the literals
+#define NUM_ATOMIC_MODEL_INFOS 14000  // real name unknown
+#define NUM_DAMAGE_ATOMIC_MODEL_INFOS 70  // real name unknown
+#define NUM_LOD_ATOMIC_MODEL_INFOS 1  // real name unknown
+#define NUM_TIME_MODEL_INFOS 169  // real name unknown
+#define NUM_LOD_TIME_MODEL_INFOS 1  // real name unknown
+#define NUM_WEAPON_MODEL_INFOS 51  // real name unknown
+#define NUM_CLUMP_MODEL_INFOS 92  // real name unknown
+#define NUM_VEHICLE_MODEL_INFOS 212  // real name unknown
+#define NUM_PED_MODEL_INFOS 278  // real name unknown
+#define NUM_2DEFFECTS 100  // real name unknown: the 2d effects the models' own effects come from (ms_2dEffectStore)
+
+// Initialise's LOD distance for the car parts and body parts above. Real name unknown: Android has the literal
+#define CAR_PART_LOD_DISTANCE 80.0f  // real name unknown
+
 class CModelInfo
 {
     static CBaseModelInfo *ms_modelInfoPtrs[NUM_MODEL_INFOS];
@@ -44,7 +59,7 @@ public:
     static CBaseModelInfo *GetModelInfo(const char *pName, int32 *pIndex);
     static CBaseModelInfo *GetModelInfo(const char *pName, int32 start, int32 end);
     static CBaseModelInfo *GetModelInfoFromHashKey(uint32 key, int32 *pIndex);
-    static CStore<C2dEffect, 100> &Get2dEffectStore();
+    static CStore<C2dEffect, NUM_2DEFFECTS> &Get2dEffectStore();
     static CAtomicModelInfo *AddAtomicModel(int32 index);
     static CDamageAtomicModelInfo *AddDamageAtomicModel(int32 index);
     static CLodAtomicModelInfo *AddLodAtomicModel(int32 index);

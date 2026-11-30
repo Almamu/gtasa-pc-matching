@@ -22,6 +22,11 @@
 #define MI_UPGRADE_ID_SHIFT 10
 
 #define MI_PLANT_FRIENDLY 0x200
+// the upgrade id's bits (VEH_UPGRADE_* or a CAR_* node), MI_UPGRADE_ID_SHIFT up. Real name unknown
+#define MI_UPGRADE_ID_MASK 0x7c00  // real name unknown
+// SetupVehicleUpgradeFlags' name prefixes, each table ended by a NULL. Real names unknown: Android has the literals
+#define NUM_UPGRADE_PREFIXES 13  // real name unknown
+#define NUM_REPLACEMENT_PREFIXES 8  // real name unknown
 
 // Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
 // inline bodies (cl 13 writes them out in definition order; the virtuals keep the vtable's order)
@@ -39,7 +44,7 @@ public:
     virtual void SetAtomic(RpAtomic *pAtomic);
     RpAtomic *GetAtomic() { return (RpAtomic *)m_pRwObject; }
     RpAtomic *GetAtomicFromDistance(float dist);
-    uint32 GetWetRoadReflection() const { return m_flags & 0x100; }
+    uint32 GetWetRoadReflection() const { return m_flags & MI_WET_ROAD_REFLECTION; }
     void SetWetRoadReflection(uint32 useWetRoadReflection)
     {
         if (useWetRoadReflection)
@@ -138,7 +143,7 @@ public:
     }
     uint32 GetIsUpgrade() const { return m_flags & MI_IS_UPGRADE; }
     uint32 GetIsReplacementUpgrade() const { return m_flags & MI_REPLACEMENT_UPGRADE; }
-    uint32 GetUpgradeId() const { return (m_flags & 0x7c00) >> MI_UPGRADE_ID_SHIFT; }
+    uint32 GetUpgradeId() const { return (m_flags & MI_UPGRADE_ID_MASK) >> MI_UPGRADE_ID_SHIFT; }
     void SetupVehicleUpgradeFlags(const char *pName);
 };
 

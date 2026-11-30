@@ -2930,7 +2930,7 @@ static CAnimManager::AnimDescriptor aPedVanCarAnimDescs[] = {
     {ANIM_VEH_OPEN_OUTSIDE_LOCKED_RHS, 0x18},
 };
 
-CAnimManager::AnimAssocDefinition CAnimManager::ms_aAnimAssocDefinitions[145] = {
+CAnimManager::AnimAssocDefinition CAnimManager::ms_aAnimAssocDefinitions[NUM_ANIM_ASSOC_DEFINITIONS] = {
     {"default", "ped", 7, 191, aStdAnimations, aStdAnimDescs},
     {"door", "ped", -1, 2, aDoorAnimations, aDoorAnimDescs},
     {"bikes", "bikes", 7, 12, aSportsBikeAnimations, aBikeAnimDescs},

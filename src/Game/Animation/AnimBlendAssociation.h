@@ -90,6 +90,10 @@ enum
     ABA_FLAG_REFERENCE_BLOCK = 0x4000,
     ABA_FLAG_FACIAL = 0x8000,
 };
+
+// UpdateTime's fade-out of an ABA_FLAG_ISFINISHAUTOREMOVE animation that has finished. Real name unknown: Android has
+// the literal
+#define ANIM_FINISHED_BLEND_OUT_DELTA 4.0f  // real name unknown
 // Each run of member functions is in libGTASA's DWARF declaration order, the order of the original's copies of the
 // inline bodies (cl 13 writes them out in definition order; the virtuals keep the vtable's order)
 class CAnimBlendAssociation

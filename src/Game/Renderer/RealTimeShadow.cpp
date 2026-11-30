@@ -649,7 +649,7 @@ bool CRealTimeShadow::Create(bool bResampleRaster, int NumBlurPass, bool bGradie
 
     RpLightSetFrame(m_pDirectionalLight, RwFrameCreate());
 
-    if (!m_ShadowCamera.Create(7))
+    if (!m_ShadowCamera.Create(REALTIME_SHADOW_CAMERA_RES))
     {
         Destroy();
         return false;
@@ -659,7 +659,7 @@ bool CRealTimeShadow::Create(bool bResampleRaster, int NumBlurPass, bool bGradie
     m_bAAResample = bResampleRaster;
     m_bGradientDistDisappear = bGradientDistDisappear;
 
-    if (m_bAAResample && !m_ResampleCamera.Create(6))
+    if (m_bAAResample && !m_ResampleCamera.Create(REALTIME_SHADOW_RESAMPLE_RES))
     {
         Destroy();
         return false;
@@ -884,7 +884,7 @@ CRealTimeShadowManager::CRealTimeShadowManager()
     m_initialised = false;
     m_needReinit = false;
 
-    for (int32 i = 0; i < 16; i++)
+    for (int32 i = 0; i < MAX_NUM_REALTIME_SHADOWS; i++)
     {
         m_pRealTimeShadows[i] = NULL;
     }
@@ -899,14 +899,14 @@ void CRealTimeShadowManager::Init()
     if (m_initialised)
         return;
 
-    for (int32 i = 0; i < 16; i++)
+    for (int32 i = 0; i < MAX_NUM_REALTIME_SHADOWS; i++)
     {
         m_pRealTimeShadows[i] = new CRealTimeShadow;
-        m_pRealTimeShadows[i]->Create(true, 4, true);
+        m_pRealTimeShadows[i]->Create(true, REALTIME_SHADOW_BLUR_PASSES, true);
     }
 
-    m_IPCameraMB.Create(6);
-    m_IPCameraGradient.Create(6);
+    m_IPCameraMB.Create(REALTIME_SHADOW_RESAMPLE_RES);
+    m_IPCameraGradient.Create(REALTIME_SHADOW_RESAMPLE_RES);
 
     m_IPCameraGradient.MakeGradientRaster();
     m_initialised = true;
@@ -916,7 +916,7 @@ void CRealTimeShadowManager::Exit()
 {
     if (m_initialised)
     {
-        for (int32 i = 0; i < 16; i++)
+        for (int32 i = 0; i < MAX_NUM_REALTIME_SHADOWS; i++)
         {
             delete m_pRealTimeShadows[i];
             m_pRealTimeShadows[i] = NULL;
@@ -936,16 +936,20 @@ void CRealTimeShadowManager::Update()
         m_needReinit = false;
     }
 
-    for (int32 i = 0; i < 16; i++)
+    for (int32 i = 0; i < MAX_NUM_REALTIME_SHADOWS; i++)
     {
         if (m_pRealTimeShadows[i]->m_pPhysical)
         {
             if (m_pRealTimeShadows[i]->m_usedThisFrame)
                 m_pRealTimeShadows[i]->m_fadeVal =
-                    m_pRealTimeShadows[i]->m_fadeVal + 3 < 100 ? m_pRealTimeShadows[i]->m_fadeVal + 3 : 100;
+                    m_pRealTimeShadows[i]->m_fadeVal + REALTIME_SHADOW_FADE_STEP < REALTIME_SHADOW_FADE_MAX
+                        ? m_pRealTimeShadows[i]->m_fadeVal + REALTIME_SHADOW_FADE_STEP
+                        : REALTIME_SHADOW_FADE_MAX;
             else
                 m_pRealTimeShadows[i]->m_fadeVal =
-                    m_pRealTimeShadows[i]->m_fadeVal - 3 > 0 ? m_pRealTimeShadows[i]->m_fadeVal - 3 : 0;
+                    m_pRealTimeShadows[i]->m_fadeVal - REALTIME_SHADOW_FADE_STEP > 0
+                        ? m_pRealTimeShadows[i]->m_fadeVal - REALTIME_SHADOW_FADE_STEP
+                        : 0;
 
             if (m_pRealTimeShadows[i]->m_fadeVal == 0)
             {
@@ -965,7 +969,7 @@ void CRealTimeShadowManager::Update()
         }
     }
 
-    for (int32 i = 0; i < 16; i++)
+    for (int32 i = 0; i < MAX_NUM_REALTIME_SHADOWS; i++)
     {
         m_pRealTimeShadows[i]->m_usedThisFrame = false;
     }
@@ -973,7 +977,7 @@ void CRealTimeShadowManager::Update()
 
 void CRealTimeShadowManager::ReInit()
 {
-    for (int32 i = 0; i < 16; i++)
+    for (int32 i = 0; i < MAX_NUM_REALTIME_SHADOWS; i++)
     {
         m_pRealTimeShadows[i]->m_ShadowCamera.ReInitRasters();
         m_pRealTimeShadows[i]->m_ResampleCamera.ReInitRasters();
@@ -1024,7 +1028,7 @@ CRealTimeShadow *CRealTimeShadowManager::GetRealTimeShadow(CPhysical *pPhysical)
         }
         else
         {
-            for (int i = 1; i < 16; i++)
+            for (int i = 1; i < MAX_NUM_REALTIME_SHADOWS; i++)
             {
                 if (m_pRealTimeShadows[i]->m_pPhysical == NULL)
                     pRealTimeShadow = m_pRealTimeShadows[i];
