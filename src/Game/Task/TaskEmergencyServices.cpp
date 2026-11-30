@@ -100,7 +100,7 @@ bool CTaskSimpleGiveCPR::MakeAbortable(CPed *pPed, const int iPriority, const CE
                 pEvent->GetEventType() == CEventTypes::EVENT_VEHICLE_DAMAGE_WEAPON ||
                 pEvent->GetEventType() == CEventTypes::EVENT_VEHICLE_DAMAGE_COLLISION ||
                 (pEvent->GetEventType() == CEventTypes::EVENT_DAMAGE &&
-                 (pPed->m_nHealth <= 10.0f || m_nMedicInitialHealth - pPed->m_nHealth >= 40.0f)) ||
+                 (pPed->m_nHealth <= GIVE_CPR_MIN_HEALTH || m_nMedicInitialHealth - pPed->m_nHealth >= GIVE_CPR_MAX_DAMAGE)) ||
                 pPed->m_nHealth <= 0.0f;
     }
 
@@ -164,7 +164,7 @@ CTask *CTaskComplexTreatAccident::CreateFirstSubTask(CPed *pPed)
     {
         m_pAccident->m_pInjuredPed->m_nTimeOfDeath = CTimer::GetTimeInMilliseconds();
         pPed->Say(CONTEXT_GLOBAL_VICTIM, 0, 1.0f, false, false, false);
-        g_ikChainMan.LookAt("TaskTreatAccident", pPed, m_pAccident->m_pInjuredPed, 5000, BONETAG_HEAD, NULL, true,
+        g_ikChainMan.LookAt("TaskTreatAccident", pPed, m_pAccident->m_pInjuredPed, TREAT_ACCIDENT_LOOK_TIME, BONETAG_HEAD, NULL, true,
                             0.25f, 500, 3, false);
         return CreateSubTask(CTaskTypes::TASK_SIMPLE_ACHIEVE_HEADING, pPed);
     }
@@ -430,9 +430,9 @@ CTask *CTaskComplexMedicTreatInjuredPed::ControlSubTask(CPed *pPed)
         if (m_pAccident && m_pAccident->m_pInjuredPed)
         {
             CTaskComplexGoToPointAndStandStill *gotoTask = (CTaskComplexGoToPointAndStandStill *)m_pSubTask;
-            if (gotoTask->GetMoveState() != PEDMOVE_WALK && (m_vTarget - pPed->GetPosition()).MagnitudeSqr() < 25.0f)
+            if (gotoTask->GetMoveState() != PEDMOVE_WALK && (m_vTarget - pPed->GetPosition()).MagnitudeSqr() < MEDIC_NEAR_TARGET_DIST_SQR)
             {
-                for (int e = 0; e < 16; e++)
+                for (int e = 0; e < CEntityScanner::MAX_NUM_ENTITIES; e++)
                 {
                     CEntity *vehicle = pPed->GetPedIntelligence()->GetNearbyVehicles()[e];
                     if (vehicle)
@@ -537,16 +537,16 @@ CTask *CTaskComplexMedicTreatInjuredPed::CreateSubTask(const int iSubTaskType)
     switch (iSubTaskType)
     {
     case CTaskTypes::TASK_COMPLEX_CAR_DRIVE_WANDER:
-        pSubTask = new CTaskComplexCarDriveWander(m_pAmbulance, 2, 30.0f);
+        pSubTask = new CTaskComplexCarDriveWander(m_pAmbulance, CAutoPilot::DRIVINGMODE_AVOIDCARS, MEDIC_CRUISE_SPEED);
         break;
     case CTaskTypes::TASK_COMPLEX_CAR_DRIVE_TO_POINT:
-        pSubTask = new CTaskComplexDriveToPoint(m_pAmbulance, m_vTarget, 30.0f, 0, -1, -1.0f, 2);
+        pSubTask = new CTaskComplexDriveToPoint(m_pAmbulance, m_vTarget, MEDIC_CRUISE_SPEED, 0, -1, -1.0f, CAutoPilot::DRIVINGMODE_AVOIDCARS);
         break;
     case CTaskTypes::TASK_SIMPLE_CAR_DRIVE:
         pSubTask = new CTaskSimpleCarDrive(m_pAmbulance, NULL, false);
         break;
     case CTaskTypes::TASK_COMPLEX_WANDER:
-        pSubTask = new CTaskComplexWanderMedic(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8));
+        pSubTask = new CTaskComplexWanderMedic(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, MEDIC_WANDER_NUM_DIRS));
         break;
     case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
         pSubTask = new CTaskComplexGoToPointAndStandStill(PEDMOVE_RUN, m_vTarget, ms_fInjuredPedTargetRadius,
@@ -560,7 +560,7 @@ CTask *CTaskComplexMedicTreatInjuredPed::CreateSubTask(const int iSubTaskType)
         pSubTask = new CTaskComplexEnterCarAsDriver(m_pAmbulance);
         break;
     case CTaskTypes::TASK_SIMPLE_STAND_STILL:
-        pSubTask = new CTaskSimpleStandStill(10000, false, false, 8.0f);
+        pSubTask = new CTaskSimpleStandStill(MEDIC_STAND_STILL_TIME, false, false, 8.0f);
         break;
     case CTaskTypes::TASK_COMPLEX_TREAT_ACCIDENT:
         pSubTask = new CTaskComplexTreatAccident(m_pAccident);
@@ -630,7 +630,7 @@ CTask *CTaskComplexPresentIDToCop::CreateSubTask(const int iSubTaskType, const C
                                                  CTaskSimpleAchieveHeading::ms_fHeadingTolerance);
         break;
     case CTaskTypes::TASK_SIMPLE_HANDS_UP:
-        pSubTask = new CTaskSimpleHandsUp(3000);
+        pSubTask = new CTaskSimpleHandsUp(PRESENT_ID_HANDS_UP_TIME);
         break;
     case CTaskTypes::TASK_FINISHED:
         pSubTask = NULL;
@@ -781,13 +781,13 @@ CTask *CTaskComplexDriveFireTruck::CreateSubTask(const int iSubTaskType, CPed *p
     switch (iSubTaskType)
     {
     case CTaskTypes::TASK_COMPLEX_CAR_DRIVE_TO_POINT:
-        pSubTask = new CTaskComplexDriveToPoint(m_pVehicle, m_pNearestFire->m_vLocation, 30.0f, 0, -1, 25.0f, 2);
+        pSubTask = new CTaskComplexDriveToPoint(m_pVehicle, m_pNearestFire->m_vLocation, FIRE_TRUCK_CRUISE_SPEED, 0, -1, FIRE_TRUCK_TARGET_RADIUS, CAutoPilot::DRIVINGMODE_AVOIDCARS);
         break;
     case CTaskTypes::TASK_SIMPLE_CAR_DRIVE:
         pSubTask = new CTaskSimpleCarDrive(m_pVehicle, NULL, false);
         break;
     case CTaskTypes::TASK_COMPLEX_CAR_DRIVE_WANDER:
-        pSubTask = new CTaskComplexCarDriveWander(m_pVehicle, 0, 10.0f);
+        pSubTask = new CTaskComplexCarDriveWander(m_pVehicle, CAutoPilot::DRIVINGMODE_STOPFORCARS, FIRE_TRUCK_WANDER_SPEED);
         break;
     case CTaskTypes::TASK_COMPLEX_USE_WATER_CANNON:
         pSubTask = new CTaskComplexUseWaterCannon(m_pNearestFire);
@@ -844,7 +844,7 @@ bool CTaskComplexUseSwatRope::MakeAbortable(CPed *pPed, const int iPriority, con
                 pEvent->GetEventType() == CEventTypes::EVENT_IN_WATER ||
                 pEvent->GetEventType() == CEventTypes::EVENT_HIT_BY_WATER_CANNON ||
                 pEvent->GetEventType() == CEventTypes::EVENT_VEHICLE_DAMAGE_COLLISION ||
-                pEvent->GetEventType() == CEventTypes::EVENT_VEHICLE_DAMAGE_WEAPON || pPed->GetHealth() < 20.0f;
+                pEvent->GetEventType() == CEventTypes::EVENT_VEHICLE_DAMAGE_WEAPON || pPed->GetHealth() < SWAT_ROPE_MIN_HEALTH;
     }
     if (abort)
     {
@@ -884,7 +884,7 @@ CTask *CTaskComplexUseSwatRope::ControlSubTask(CPed *pPed)
 {
     if (m_bAbseilingFromHeli)
     {
-        if (m_pHeli == NULL || m_pHeli->AutoPilot.Mission == 58 || m_pHeli->m_nHealth <= 0.0f)
+        if (m_pHeli == NULL || m_pHeli->AutoPilot.Mission == CAutoPilot::MISSION_HELI_CRASH_AND_BURN || m_pHeli->m_nHealth <= 0.0f)
         {
             if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
             {
@@ -946,7 +946,7 @@ CTask *CTaskComplexUseSwatRope::CreateSubTask(const int iSubTaskType, CPed *pPed
         pSubTask = new CTaskSimpleAbseil();
         break;
     case CTaskTypes::TASK_SIMPLE_PAUSE:
-        pSubTask = new CTaskSimplePause(100000);
+        pSubTask = new CTaskSimplePause(SWAT_ROPE_PAUSE_TIME);
         break;
     case CTaskTypes::TASK_NONE:
         pSubTask = new CTaskSimpleNone();
@@ -1065,7 +1065,7 @@ CFire *CTaskComplexExtinguishFireOnFoot::FindNearestFire(CPed *pPed)
     CVector vDiff;
     vDiff.FromSubtract(pPed->GetPosition(), pFire->m_vLocation);
     const float f2 = vDiff.MagnitudeSqr();
-    if (f2 < 10.0f * 10.0f)
+    if (f2 < EXTINGUISH_FIRE_ON_FOOT_RANGE * EXTINGUISH_FIRE_ON_FOOT_RANGE)
         return pFire;
     return NULL;
 }

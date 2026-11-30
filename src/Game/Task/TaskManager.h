@@ -8,6 +8,10 @@ class CPed;
 class CTask;
 template <class T> class SArray;
 
+// how many times ManageTasks looks again for an unfinished simplest task before giving up. Real name unknown: Android
+// has the literal
+#define TASKMANAGER_MAX_SIMPLEST_TASK_TRIES 10  // real name unknown
+
 // Task slots: the DWARF's anonymous enums of TaskManager.h (Android declares them inside CTaskManager).
 enum
 {

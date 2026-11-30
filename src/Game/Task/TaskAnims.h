@@ -201,6 +201,11 @@ protected:
     void StartAnim(CPed *pPed);
 };
 
+// the hand signals: ANIM_HANDSIGNAL1 to 5 for the body, and the wait of up to 1.5 s before the signal (ms). Real names
+// unknown: Android has the literals
+#define NUM_HANDSIGNAL_ANIMS 5  // real name unknown
+#define HANDSIGNAL_MAX_WAIT_TIME 1500  // real name unknown
+
 class CTaskSimplePlayHandSignalAnim : public CTaskSimpleAnim
 {
     AnimationId m_animId;
