@@ -5,13 +5,15 @@
 // the front end, the game), psSelectDevice's choice of a video mode, MainWndProc's handling of focus, keys and the
 // mouse, gtaTranslateShiftKey, InitUserDirectories' folders and CGamma. What is Windows' only has no counterpart: the
 // single-instance event, sticky keys, the multi-monitor dialog, the CPU, OS, DirectX and memory checks, the code
-// checksum, the DVD drive search, and DirectShow (movies go to platform.h's PortMovie*). DirectInput's mouse and pads
+// checksum and the DVD drive search. The movies are osw.cpp's own code (CreateVideoPlayer and the rest, the movie
+// states, their pause on focus) on movie/dshow_ffmpeg.cpp's DirectShow (FFmpeg). DirectInput's mouse and pads
 // are the window layer's mouse and, for now, no pads (phase 4 puts SDL's game controllers behind CapturePad).
 #include "platform.h"
 
 #include <windows.h>
 #include <d3d9.h>
 #include <prerelease/dinput.h>
+#include <prerelease/dshow.h>
 
 #include <rwcore.h>
 #include <rwplcore.h>
@@ -55,6 +57,11 @@ D3DGAMMARAMP gammaTable;
 D3DGAMMARAMP savedGamma;
 }
 RwBool dontCreateVideoPlayer;
+IUnknown *videoFilter;
+IVideoWindow *videoWindow;
+IMediaEventEx *mediaEvent;
+IMediaControl *mediaControl;
+IUnknown *graphBuilder;
 bool8 bGammaSaved;
 int32 PC_Scratch[4096];
 uint32 gGameState;
@@ -395,6 +402,286 @@ RwBool psSelectDevice()
     return TRUE;
 }
 
+// ---- the movies: osw.cpp's player as it is, on movie/dshow_ffmpeg.cpp's DirectShow ----
+
+RwCamera *PortMainCamera() { return Scene.camera; }
+
+void videoPlayerWaitState(OAFilterState state)
+{
+    OAFilterState current;
+
+    do
+    {
+        mediaControl->GetState(10, &current);
+    } while (state != current);
+}
+
+HRESULT videoPlayerEvent()
+{
+    long code;
+    LONG_PTR param1;
+    LONG_PTR param2;
+    HRESULT hr = S_OK;
+
+    while (SUCCEEDED(mediaEvent->GetEvent(&code, &param1, &param2, 0)))
+    {
+        hr = mediaEvent->FreeEventParams(code, param1, param2);
+
+        if (code == EC_COMPLETE)
+        {
+            switch (gGameState)
+            {
+            case GS_LOGO_MPEG:
+                gGameState = GS_INIT_INTRO_MPEG;
+                break;
+
+            case GS_INTRO_MPEG:
+                gGameState = GS_INIT_ONCE;
+                break;
+            }
+
+            mediaEvent->SetNotifyWindow(NULL, 0, 0);
+        }
+    }
+
+    return hr;
+}
+
+HRESULT videoPlayerShow()
+{
+    RECT rect;
+    HRESULT hr;
+
+    GetClientRect((HWND)PSGLOBAL(m_field0), &rect);
+
+    hr = videoWindow->SetWindowPosition(rect.left, rect.top, rect.right, rect.bottom);
+
+    if (SUCCEEDED(hr))
+    {
+        hr = videoWindow->put_MessageDrain((OAHWND)PSGLOBAL(m_field0));
+        SetFocus((HWND)PSGLOBAL(m_field0));
+    }
+
+    return hr;
+}
+
+void ReleaseVideoPlayer()
+{
+    if (mediaEvent)
+    {
+        mediaEvent->Release();
+    }
+
+    mediaEvent = NULL;
+
+    if (videoFilter)
+    {
+        videoFilter->Release();
+    }
+
+    videoFilter = NULL;
+
+    if (mediaControl)
+    {
+        mediaControl->Release();
+    }
+
+    mediaControl = NULL;
+
+    if (videoWindow)
+    {
+        videoWindow->Release();
+    }
+
+    videoWindow = NULL;
+
+    if (graphBuilder)
+    {
+        graphBuilder->Release();
+    }
+
+    graphBuilder = NULL;
+}
+
+void StopVideoPlayer()
+{
+    if (mediaControl)
+    {
+        mediaControl->Stop();
+    }
+
+    ReleaseVideoPlayer();
+}
+
+void CreateVideoPlayer(int cmdShow, const char *file)
+{
+    WCHAR wideFile[256];
+    HRESULT hr;
+
+    UpdateWindow((HWND)PSGLOBAL(m_field0));
+
+    MultiByteToWideChar(CP_ACP, 0, file, -1, wideFile, 255);
+
+    hr = CoInitialize(NULL);
+
+    if (FAILED(hr))
+    {
+        return;
+    }
+
+    hr = CoCreateInstance(CLSID_FilterGraph, NULL, CLSCTX_INPROC, IID_IGraphBuilder, (void **)&graphBuilder);
+
+    if (FAILED(hr))
+    {
+        return;
+    }
+
+    // osw.cpp calls RenderFile through a slot table of its own (IGraphBuilderSlots), for the original's vtable offset
+    hr = ((IGraphBuilder *)graphBuilder)->RenderFile(wideFile, NULL);
+
+    if (FAILED(hr))
+    {
+        return;
+    }
+
+    hr = graphBuilder->QueryInterface(IID_IMediaControl, (void **)&mediaControl);
+
+    if (FAILED(hr))
+    {
+        return;
+    }
+
+    hr = graphBuilder->QueryInterface(IID_IMediaEventEx, (void **)&mediaEvent);
+
+    if (FAILED(hr))
+    {
+        return;
+    }
+
+    hr = graphBuilder->QueryInterface(IID_IMediaSeeking, (void **)&videoFilter);
+
+    if (FAILED(hr))
+    {
+        return;
+    }
+
+    hr = graphBuilder->QueryInterface(IID_IVideoWindow, (void **)&videoWindow);
+
+    if (FAILED(hr))
+    {
+        return;
+    }
+
+    hr = videoWindow->put_Owner((OAHWND)PSGLOBAL(m_field0));
+
+    if (FAILED(hr))
+    {
+        return;
+    }
+
+    hr = videoWindow->put_WindowStyle(WS_CHILD | WS_CLIPSIBLINGS | WS_CLIPCHILDREN);
+
+    if (FAILED(hr))
+    {
+        return;
+    }
+
+    hr = mediaEvent->SetNotifyWindow((OAHWND)PSGLOBAL(m_field0), WM_USER + 13, 0);
+
+    if (FAILED(hr))
+    {
+        return;
+    }
+
+    videoPlayerShow();
+
+    hr = mediaControl->Run();
+
+    if (FAILED(hr))
+    {
+        return;
+    }
+
+    SetFocus((HWND)PSGLOBAL(m_field0));
+}
+
+// user32's window calls the player makes: the window layer's window is the screen, and has the focus while it plays
+extern "C" BOOL WINAPI UpdateWindow(HWND) { return TRUE; }
+
+extern "C" BOOL WINAPI GetClientRect(HWND, LPRECT rect)
+{
+    rect->left = 0;
+    rect->top = 0;
+    PortWindowGetDrawableSize((int *)&rect->right, (int *)&rect->bottom);
+    return TRUE;
+}
+
+extern "C" HWND WINAPI SetFocus(HWND window) { return window; }
+
+// MainWndProc's WM_ACTIVATEAPP, its movie part: a movie pauses while the window is away and plays on when it's back;
+// going away while full screen at start-up means no movies
+static void ActivateMovie(bool active)
+{
+    switch (gGameState)
+    {
+    case GS_START_UP:
+        if (!active && PSGLOBAL(fullScreen))
+        {
+            dontCreateVideoPlayer = TRUE;
+        }
+
+        break;
+
+    case GS_LOGO_MPEG:
+    case GS_INTRO_MPEG:
+    {
+        OAFilterState state;
+
+        // the port's: osw.cpp asks a graph that couldn't be made (mediaControl NULL) too
+        if (!mediaControl)
+        {
+            break;
+        }
+
+        mediaControl->GetState(10, &state);
+
+        if (!active)
+        {
+            if (state == 2 && mediaControl)
+            {
+                if (mediaControl->Pause())
+                {
+                    OutputDebugStringA("Failed to pause the MPEG");
+                }
+                else
+                {
+                    videoPlayerWaitState(1);
+                }
+            }
+        }
+        else
+        {
+            videoPlayerShow();
+
+            if (state != 2 && mediaControl)
+            {
+                if (mediaControl->Run())
+                {
+                    OutputDebugStringA("Failed to run the MPEG");
+                }
+                else
+                {
+                    videoPlayerWaitState(2);
+                    SetFocus((HWND)PSGLOBAL(m_field0));
+                }
+            }
+        }
+
+        break;
+    }
+    }
+}
+
 // ---- focus, input ----
 
 bool IsForeground() { return ForegroundApp != FALSE; }
@@ -462,6 +749,7 @@ static void HandleEvent(const PortEvent &event)
         }
         CPad::GetPad(0)->Clear(false, true);
         CPad::GetPad(1)->Clear(false, true);
+        ActivateMovie(event.down);
         break;
     case PORT_EVENT_MINIMISED:
         windowMinimised = event.down;
@@ -494,6 +782,16 @@ void MessageLoop()
     PortEvent event;
     while (PortWindowPollEvent(&event))
         HandleEvent(event);
+
+    // what DirectShow's threads do while a movie plays, and their message to the notify window: MainWndProc's
+    // WM_USER + 13
+    if (PortDirectShowPump() == WM_USER + 13)
+    {
+        if (gGameState == GS_INTRO_MPEG || gGameState == GS_LOGO_MPEG)
+        {
+            videoPlayerEvent();
+        }
+    }
 }
 
 // user32's cursor calls (windows.h's subset): the window's client area is the screen
@@ -512,16 +810,6 @@ extern "C" int WINAPI ShowCursor(BOOL show)
 }
 
 // ---- the entry point: osw.cpp's WinMain ----
-
-// a movie state: plays until it ends or a key, button or click skips it (osw.cpp's GS_LOGO_MPEG and GS_INTRO_MPEG)
-static bool MovieSkipped()
-{
-    CPad::UpdatePads();
-    return dontCreateVideoPlayer || !PortMovieUpdate() || ControlsManager.GetJoyButtonJustDown() ||
-           CPad::GetPad(0)->NewState.CheckForInput() || CPad::GetPad(0)->GetLeftMouseButtonJustDown() ||
-           CPad::GetPad(0)->GetReturnJustDown() || CPad::GetPad(0)->GetKeyJustDown(' ') ||
-           CPad::GetPad(0)->GetAltJustDown() || CPad::GetPad(0)->GetTabJustDown();
-}
 
 // A crash prints the game state and a backtrace to stderr (no Windows crash dialog to fall back on)
 static void CrashHandler(int signal)
@@ -553,6 +841,7 @@ int main(int argc, char **argv)
     RwV2d pos;
     uint32 lastState = ~0u;
     bool trace = getenv("GTASA_PORT_TRACE") != NULL;
+    int cmdShow = 1;  // WinMain's (SW_SHOWNORMAL): CreateVideoPlayer takes it and doesn't use it
 
     // the game's folder, before anything reads it (CFileMgr::Initialise takes the working directory)
     if (!PortSelectDataDirectory(&argc, argv))
@@ -655,24 +944,69 @@ int main(int argc, char **argv)
                 break;
             case GS_INIT_LOGO_MPEG:
                 if (!dontCreateVideoPlayer)
-                    PortMovieOpen("movies\\Logo.mpg");
+                {
+                    CreateVideoPlayer(cmdShow, "movies\\Logo.mpg");
+                }
+
                 gGameState = GS_LOGO_MPEG;
                 break;
+
+            // osw.cpp's skip test, one copy per state as there. The port's addition: a movie whose graph couldn't
+            // be made (no file, no decoder, the null build's DirectShow) is skipped; osw.cpp waits for a key there
             case GS_LOGO_MPEG:
-            case GS_INTRO_MPEG:
-                if (MovieSkipped())
+                CPad::UpdatePads();
+
+                if (dontCreateVideoPlayer || !mediaControl || ControlsManager.GetJoyButtonJustDown() ||
+                    CPad::GetPad(0)->NewState.CheckForInput() || CPad::GetPad(0)->GetLeftMouseButtonJustDown() ||
+                    CPad::GetPad(0)->GetReturnJustDown() || CPad::GetPad(0)->GetKeyJustDown(' ') ||
+                    CPad::GetPad(0)->GetAltJustDown() || CPad::GetPad(0)->GetTabJustDown())
+                {
                     gGameState++;
+                }
+
                 break;
+
+            case GS_INTRO_MPEG:
+                CPad::UpdatePads();
+
+                if (dontCreateVideoPlayer || !mediaControl || ControlsManager.GetJoyButtonJustDown() ||
+                    CPad::GetPad(0)->NewState.CheckForInput() || CPad::GetPad(0)->GetLeftMouseButtonJustDown() ||
+                    CPad::GetPad(0)->GetReturnJustDown() || CPad::GetPad(0)->GetKeyJustDown(' ') ||
+                    CPad::GetPad(0)->GetAltJustDown() || CPad::GetPad(0)->GetTabJustDown())
+                {
+                    gGameState++;
+                }
+
+                break;
+
             case GS_INIT_INTRO_MPEG:
-                PortMovieClose();
+                if (mediaControl)
+                {
+                    mediaControl->Stop();
+                }
+
+                ReleaseVideoPlayer();
+
                 if (FrontEndMenuManager.OS_Language == 0x0c || FrontEndMenuManager.OS_Language == 0x07)
-                    PortMovieOpen("movies\\GTAtitlesGER.mpg");
+                {
+                    CreateVideoPlayer(cmdShow, "movies\\GTAtitlesGER.mpg");
+                }
                 else
-                    PortMovieOpen("movies\\GTAtitles.mpg");
+                {
+                    CreateVideoPlayer(cmdShow, "movies\\GTAtitles.mpg");
+                }
+
                 gGameState = GS_INTRO_MPEG;
                 break;
+
             case GS_INIT_ONCE:
-                PortMovieClose();
+                if (mediaControl)
+                {
+                    mediaControl->Stop();
+                }
+
+                ReleaseVideoPlayer();
+
                 CLoadingScreen::Init(true, false);
                 CLoadingScreen::DoPCTitleFadeIn();
                 if (!CGame::InitialiseEssentialsAfterRW())
