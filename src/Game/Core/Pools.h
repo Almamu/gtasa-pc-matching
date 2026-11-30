@@ -38,11 +38,16 @@ typedef class CPool<CPed, CCopPed> CPedPool;
 
 // Each pool's second argument is its largest class, which the arm64 build's 8-byte pointers change. The original has
 // these typedefs on the same lines in both builds (57, 91 and 92), so it chose them elsewhere, by a macro or an
-// earlier conditional; which one, and the macro it tested, is unconfirmed (here __aarch64__)
-#if !defined(__aarch64__)
+// earlier conditional; which one, and the macro it tested, is unconfirmed (here __aarch64__). The 64-bit port's
+// (#4421) take arm64's sizes, which x86-64's largest classes fit as well (Pools.cpp checks it under GTA_PORT), but the
+// vehicle pool's slot is sized by hand: CPlane as its argument would need CPlane.h in every unit that reads the pool,
+// where PC's units include Heli.h. CPlane is 3,136 bytes on x86-64
+#if !defined(__aarch64__) && !defined(_WIN64) && !defined(__LP64__)
 typedef class CPool<CVehicle, CHeli> CVehiclePool;
-#else
+#elif !defined(GTA_PORT)
 typedef class CPool<CVehicle, CPlane> CVehiclePool;
+#else
+typedef class CPool<CVehicle, char[3136]> CVehiclePool;
 #endif
 
 typedef class CPool<CBuilding, CBuilding> CBuildingPool;
@@ -53,7 +58,7 @@ typedef class CPool<CDummy, CDummy> CDummyPool;
 
 typedef class CPool<CColModel, CColModel> CColModelPool;
 
-#if !defined(__aarch64__)
+#if !defined(__aarch64__) && !defined(_WIN64) && !defined(__LP64__)
 typedef class CPool<CTask, char[128]> CTaskPool;
 
 typedef class CPool<CEvent, char[68]> CEventPool;
@@ -73,7 +78,13 @@ typedef class CPool<CTaskAllocator, CTaskAllocatorPlayerCommandAttack> CTaskAllo
 
 typedef class CPool<CPedIntelligence, CPedIntelligence> CPedIntelligencePool;
 
+#if !defined(_WIN64) && !defined(__LP64__)
 typedef class CPool<CPedAttractor, char[196]> CPedAttractorPool;
+#else
+// the 64-bit port's (#4421): CPedScriptedAttractor and CPedTriggerScriptAttractor, the largest, are 256 bytes on x86-64
+// (Android has 236 on both its builds, for its own CPedAttractor)
+typedef class CPool<CPedAttractor, char[256]> CPedAttractorPool;
+#endif
 
 class CPools
 {
