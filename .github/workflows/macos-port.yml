@@ -1,7 +1,9 @@
 # The macOS port's build (docs/macos-port.md#ci, #4664), on GitHub-hosted macOS runners: gtasa-pc.app for arm64
 # (macos-15) and x86_64 (macos-15-intel), each with Homebrew's libraries bundled in, then the universal .app made of
-# the two. Each .app gets a start with no game files: with Homebrew's folder moved away (so only what's bundled can
-# load), it must get to the data-folder check and exit with its message, not crash.
+# the two. The renderer is RWMBR's GL ES 2 driver on ANGLE, from MacPorts' angle port (#4662: MacPorts is installed on
+# the runner from its signed installer, docs/macos-port.md#angle). Each .app gets a start with no game files: with
+# Homebrew's and MacPorts' folders moved away (so only what's bundled can load), it must get to the data-folder check
+# and exit with its message, not crash; and a render check that makes the window and its GL context on ANGLE.
 #
 # Separate from verify.yml, whose `gates` stays the one required check: this runs on pull requests that touch the
 # port, and by hand. It needs no secrets, and no game files: the SDK headers the port compiles against (RenderWare,
@@ -29,6 +31,16 @@ defaults:
     shell: bash
 
 env:
+  # MacPorts' installer (https://www.macports.org/install.php), one package per macOS version: its SHA-256 from the
+  # release's MacPorts-<version>.chk.txt, and the GPG key that signs it (Joshua Root's 2026 key, linked from that page)
+  # by fingerprint
+  MACPORTS_VERSION: 2.12.7
+  MACPORTS_PKG_SHA256_15: 87b2e87ed7adc4aca947b42eb7ff991614cc0edfccb486237f2bbc75f28aae63
+  MACPORTS_PKG_SHA256_26: 588f14ccd3c6199559a070a80e6cddd6871721a08cc434775bf54378fd667910
+  MACPORTS_KEY_URL: https://trac.macports.org/raw-attachment/wiki/jmr/jmr_at_macports_org-2026.pubkey
+  MACPORTS_KEY_FINGERPRINT: 38C7BEED648DCC82A2FA341A87A7C502C1815ACB
+  # bumped by hand to take a newer angle port into the cache
+  ANGLE_CACHE_REV: 1
   HOMEBREW_NO_AUTO_UPDATE: 1
   HOMEBREW_NO_INSTALL_CLEANUP: 1
   HOMEBREW_NO_ANALYTICS: 1
@@ -51,13 +63,86 @@ jobs:
         with:
           persist-credentials: false
 
-      # the approved libraries (#4658): SDL2, OpenAL Soft, FFmpeg, libvorbis/libogg. ANGLE has no Homebrew formula
-      # (docs/macos-port.md#angle), so this build's renderer is the null one until #4662
+      # the approved libraries (#4658): SDL2, OpenAL Soft, FFmpeg (the movies), libvorbis/libogg. ANGLE has no Homebrew
+      # formula: it's MacPorts' (below)
       - name: Homebrew's libraries
         run: |
           brew install sdl2 openal-soft ffmpeg libvorbis libogg pkgconf
           brew list --versions sdl2 sdl2-compat sdl3 openal-soft ffmpeg libvorbis libogg pkgconf || true
           sw_vers; uname -m; cmake --version | head -1; clang --version | head -1
+
+      # MacPorts and its angle port in /opt/local, kept as a tarball (actions/cache can't write /opt as the runner's
+      # user), by MacPorts' version, the macOS version, the architecture and ANGLE_CACHE_REV
+      - name: The macOS version
+        id: os
+        run: echo "major=$(sw_vers -productVersion | cut -d. -f1)" >> "$GITHUB_OUTPUT"
+      - name: Restore MacPorts
+        id: macports-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/macports-cache/opt-local.tar.gz
+          key: macports-${{ env.MACPORTS_VERSION }}-macos${{ steps.os.outputs.major }}-${{ matrix.arch }}-angle${{ env.ANGLE_CACHE_REV }}
+      - name: MacPorts and ANGLE from the cache
+        if: steps.macports-cache.outputs.cache-hit == 'true'
+        run: |
+          sudo tar -C / -xzf ~/macports-cache/opt-local.tar.gz
+          /opt/local/bin/port version
+          /opt/local/bin/port installed
+      # the installer from MacPorts' GitHub release, checked three ways: its SHA-256 against the one pinned above (from
+      # the release's checksums file, which is fetched and must list the same), its detached GPG signature against
+      # MacPorts' key with the pinned fingerprint, and its Apple Developer ID signature (pkgutil). Then the ports tree
+      # (port selfupdate, rsync from rsync.macports.org) and the angle port, as MacPorts' prebuilt archive from
+      # packages.macports.org, which port checks against MacPorts' own signing key; the build tools it lists (gn,
+      # ninja, python) are only fetched if it has to build from source
+      - name: MacPorts and ANGLE
+        if: steps.macports-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          major=${{ steps.os.outputs.major }}
+          case "$major" in
+            15) name=Sequoia; sha=$MACPORTS_PKG_SHA256_15 ;;
+            26) name=Tahoe; sha=$MACPORTS_PKG_SHA256_26 ;;
+            *) echo "::error::no MacPorts installer pinned for macOS $major"; exit 1 ;;
+          esac
+          pkg=MacPorts-$MACPORTS_VERSION-$major-$name.pkg
+          base=https://github.com/macports/macports-base/releases/download/v$MACPORTS_VERSION
+          dl=$(mktemp -d)
+          curl -fsSL --retry 5 -o "$dl/$pkg" "$base/$pkg"
+          curl -fsSL --retry 5 -o "$dl/$pkg.asc" "$base/$pkg.asc"
+          curl -fsSL --retry 5 -o "$dl/checksums.txt" "$base/MacPorts-$MACPORTS_VERSION.chk.txt"
+          curl -fsSL --retry 5 -o "$dl/key.asc" "$MACPORTS_KEY_URL"
+          echo "$sha  $dl/$pkg" | shasum -a 256 --check
+          grep -qx "SHA2-256($pkg)= $sha" "$dl/checksums.txt"
+          command -v gpg >/dev/null || brew install gnupg
+          export GNUPGHOME=$(mktemp -d)
+          gpg --batch --import "$dl/key.asc"
+          gpg --batch --status-fd 1 --verify "$dl/$pkg.asc" "$dl/$pkg" > "$dl/gpg.status"
+          cat "$dl/gpg.status"
+          grep -q "^\[GNUPG:\] VALIDSIG $MACPORTS_KEY_FINGERPRINT " "$dl/gpg.status"
+          pkgutil --check-signature "$dl/$pkg"
+          sudo installer -pkg "$dl/$pkg" -target /
+          rm -rf "$dl"
+          sudo /opt/local/bin/port -N selfupdate
+          /opt/local/bin/port info angle
+          /opt/local/bin/port variants angle
+          sudo /opt/local/bin/port -N install angle
+          /opt/local/bin/port installed
+          /opt/local/bin/port contents angle | grep -E 'lib/|include/(EGL|GLES2|KHR)/' || true
+          mkdir -p ~/macports-cache
+          sudo tar -C / -czf ~/macports-cache/opt-local.tar.gz opt/local
+          sudo chown "$(id -u)" ~/macports-cache/opt-local.tar.gz
+      - name: Save MacPorts
+        if: steps.macports-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/macports-cache/opt-local.tar.gz
+          key: ${{ steps.macports-cache.outputs.cache-primary-key }}
+      - name: ANGLE's libraries
+        run: |
+          for f in /opt/local/lib/libEGL.dylib /opt/local/lib/libGLESv2.dylib; do
+            lipo -info "$f"; otool -L "$f" | tail -n +2; otool -l "$f" | grep -A3 LC_BUILD_VERSION | grep minos || true
+          done
 
       - name: Restore the toolchain zip
         id: zip
@@ -83,7 +168,9 @@ jobs:
           ls deps/rw36/RW36/Graphics/rwsdk/include/d3d9/rwcore.h
 
       - name: Configure
-        run: cmake -S port/linux -B build/macos -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_OSX_ARCHITECTURES=${{ matrix.arch }}
+        run: >-
+          cmake -S port/linux -B build/macos -DCMAKE_BUILD_TYPE=RelWithDebInfo -DCMAKE_OSX_ARCHITECTURES=${{ matrix.arch }}
+          -DGTASA_PORT_RENDERER=gles2 -DGTASA_PORT_MOVIES=ffmpeg -DGTASA_PORT_AUDIO=openal -DGTASA_PORT_WINDOW=sdl2
 
       - name: Build
         timeout-minutes: 60
@@ -109,11 +196,25 @@ jobs:
         run: |
           app="$PWD/build/macos/gtasa-pc.app"
           cellar=$(brew --cellar)
-          # Homebrew's packages out of the way (every library of theirs is in the Cellar), so that only the bundled
-          # libraries can load
+          # Homebrew's packages out of the way (every library of theirs is in the Cellar), and MacPorts', so that only
+          # the bundled libraries can load
           sudo mv "$cellar" "$cellar.away"
-          trap 'sudo mv "$cellar.away" "$cellar"' EXIT
+          sudo mv /opt/local /opt/local.away
+          trap 'sudo mv "$cellar.away" "$cellar"; sudo mv /opt/local.away /opt/local' EXIT
           /bin/bash port/macos/tools/start-check.sh "$app"
+
+      # the window and its GL ES 2.0 context on the bundled ANGLE, one cleared frame (GTASA_PORT_RENDER_CHECK), with
+      # Homebrew and MacPorts away as above. The runners are virtual machines with no GPU of their own: what ANGLE
+      # gets there is recorded in docs/macos-port.md#ci
+      - name: The renderer's start
+        timeout-minutes: 10
+        run: |
+          app="$PWD/build/macos/gtasa-pc.app"
+          cellar=$(brew --cellar)
+          sudo mv "$cellar" "$cellar.away"
+          sudo mv /opt/local /opt/local.away
+          trap 'sudo mv "$cellar.away" "$cellar"; sudo mv /opt/local.away /opt/local' EXIT
+          GTASA_START_ENV=DYLD_PRINT_LIBRARIES=1 /bin/bash port/macos/tools/render-check.sh "$app"
 
       - name: Upload the .app
         run: ditto -c -k --keepParent build/macos/gtasa-pc.app "$RUNNER_TEMP/gtasa-pc-${{ matrix.arch }}.zip"
@@ -148,8 +249,10 @@ jobs:
         timeout-minutes: 10
         run: |
           /bin/bash port/macos/tools/start-check.sh "$RUNNER_TEMP/apps/gtasa-pc.app"
+          /bin/bash port/macos/tools/render-check.sh "$RUNNER_TEMP/apps/gtasa-pc.app"
           if arch -x86_64 /usr/bin/true 2>/dev/null; then
             GTASA_START_ARCH=x86_64 /bin/bash port/macos/tools/start-check.sh "$RUNNER_TEMP/apps/gtasa-pc.app"
+            GTASA_START_ARCH=x86_64 /bin/bash port/macos/tools/render-check.sh "$RUNNER_TEMP/apps/gtasa-pc.app"
           else
             echo "no Rosetta on this runner: the x86_64 slice was started on its own runner"
           fi

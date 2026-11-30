@@ -21,7 +21,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <string>
 #include <vector>
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#endif
 
 #include "skeleton/skeleton.h"
 
@@ -324,10 +328,49 @@ bool IsPad(SDL_JoystickID id)
     return false;
 }
 
+#ifdef __APPLE__
+// macOS has no EGL or GL ES of its own: the renderer's GL ES 2.0 is ANGLE's (docs/macos-port.md#renderer), whose
+// libGLESv2 the executable links (from the .app's Frameworks, or MacPorts' /opt/local/lib unbundled). SDL is pointed at
+// that one and at the libEGL next to it, as it would otherwise dlopen the bare names "libEGL.dylib" and
+// "libGLESv2.dylib", which dyld doesn't look for in the .app; and it's told to make its GL contexts with EGL (Cocoa's
+// default is CGL, desktop GL only). Settings in the environment (SDL_VIDEO_EGL_DRIVER, SDL_VIDEO_GL_DRIVER) win.
+void PointSDLAtANGLE()
+{
+    std::string folder;
+    const char suffix[] = "/libGLESv2.dylib";
+    const size_t suffixLength = sizeof(suffix) - 1;
+    for (uint32_t i = 0, count = _dyld_image_count(); i < count; i++) {
+        const char *name = _dyld_get_image_name(i);
+        size_t length = name ? strlen(name) : 0;
+        if (length > suffixLength && strcmp(name + length - suffixLength, suffix) == 0) {
+            folder.assign(name, length - suffixLength);
+            break;
+        }
+    }
+    if (folder.empty()) {
+        fprintf(stderr, "SDL2: no libGLESv2.dylib loaded: SDL looks for ANGLE by itself\n");
+    } else {
+        std::string gles = folder + "/libGLESv2.dylib", egl = folder + "/libEGL.dylib";
+        SDL_SetHint("SDL_VIDEO_GL_DRIVER", gles.c_str());
+        if (access(egl.c_str(), R_OK) == 0)
+            SDL_SetHint("SDL_VIDEO_EGL_DRIVER", egl.c_str());
+        else
+            fprintf(stderr, "SDL2: no %s next to the loaded libGLESv2\n", egl.c_str());
+    }
+    SDL_SetHint("SDL_VIDEO_FORCE_EGL", "1");
+    SDL_SetHint("SDL_OPENGL_ES_DRIVER", "1");
+    if (getenv("GTASA_PORT_TRACE"))
+        fprintf(stderr, "SDL2: ANGLE from %s\n", folder.empty() ? "SDL's search" : folder.c_str());
+}
+#endif
+
 }  // namespace
 
 bool PortWindowInitialise()
 {
+#ifdef __APPLE__
+    PointSDLAtANGLE();
+#endif
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS) != 0) {
         fprintf(stderr, "SDL_Init: %s\n", SDL_GetError());
         return false;
@@ -412,6 +455,20 @@ int PortWindowGetVideoModes(PortVideoMode *modes, int maxModes)
         if (SDL_GetDisplayMode(display, i, &mode) == 0)
             AddMode(modes, count, maxModes, mode.w, mode.h, mode.refresh_rate);
     }
+#ifdef __APPLE__
+    // a Retina display: SDL's modes are in points, the window's drawable (SDL_WINDOW_ALLOW_HIGHDPI) in pixels, so the
+    // desktop's size in pixels is offered too, and the standard sizes up to it
+    if (window) {
+        int pointWidth, pointHeight, pixelWidth, pixelHeight;
+        SDL_GetWindowSize(window, &pointWidth, &pointHeight);
+        SDL_GL_GetDrawableSize(window, &pixelWidth, &pixelHeight);
+        if (pointWidth > 0 && pixelWidth > pointWidth) {
+            desktop.w = (int)((long long)desktop.w * pixelWidth / pointWidth);
+            desktop.h = (int)((long long)desktop.h * pixelWidth / pointWidth);
+            AddMode(modes, count, maxModes, desktop.w, desktop.h, desktop.refresh_rate);
+        }
+    }
+#endif
     for (unsigned i = 0; i < sizeof(standardSizes) / sizeof(standardSizes[0]); i++)
         if (standardSizes[i][0] <= desktop.w && standardSizes[i][1] <= desktop.h)
             AddMode(modes, count, maxModes, standardSizes[i][0], standardSizes[i][1], desktop.refresh_rate);
@@ -432,6 +489,11 @@ void *PortWindowCreate(const char *title, int width, int height, bool fullScreen
     SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
     SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
     Uint32 flags = SDL_WINDOW_HIDDEN | SDL_WINDOW_OPENGL | (fullScreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+#ifdef __APPLE__
+    // a Retina display's own pixels (Info.plist's NSHighResolutionCapable): the renderer scales the game's back buffer
+    // to the drawable's size in pixels, not the window's in points
+    flags |= SDL_WINDOW_ALLOW_HIGHDPI;
+#endif
     window = SDL_CreateWindow(title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, width, height, flags);
     if (!window)
         fprintf(stderr, "SDL_CreateWindow: %s\n", SDL_GetError());
@@ -752,6 +814,50 @@ void PortWindowGetDrawableSize(int *width, int *height)
 }
 
 void *PortWindowGLGetProcAddress(const char *name) { return SDL_GL_GetProcAddress(name); }
+
+// $GTASA_PORT_RENDER_CHECK: the window and its GL ES 2.0 context, as the renderer makes them, one cleared frame, and
+// out, before the data folder is looked for (no game files needed): the macOS CI's check that ANGLE starts
+int PortWindowRenderCheck()
+{
+    typedef const unsigned char *(*GetStringFunction)(unsigned);
+    typedef void (*ClearColorFunction)(float, float, float, float);
+    typedef void (*ClearFunction)(unsigned);
+    typedef unsigned (*GetErrorFunction)();
+    if (!PortWindowInitialise())
+        return 1;
+    int status = 1;
+    if (PortWindowCreate("gtasa-pc render check", 640, 480, false) && PortWindowCreateGLContext()) {
+        PortWindowGLMakeCurrent(true);
+        GetStringFunction getString = (GetStringFunction)SDL_GL_GetProcAddress("glGetString");
+        ClearColorFunction clearColor = (ClearColorFunction)SDL_GL_GetProcAddress("glClearColor");
+        ClearFunction clear = (ClearFunction)SDL_GL_GetProcAddress("glClear");
+        GetErrorFunction getError = (GetErrorFunction)SDL_GL_GetProcAddress("glGetError");
+        if (getString && clearColor && clear && getError) {
+            const unsigned names[] = {0x1f00, 0x1f01, 0x1f02, 0x8b8c};  // GL_VENDOR, _RENDERER, _VERSION, GLSL's
+            const char *labels[] = {"vendor", "renderer", "version", "shading language"};
+            for (int i = 0; i < 4; i++) {
+                const unsigned char *text = getString(names[i]);
+                fprintf(stderr, "render check: GL %s: %s\n", labels[i], text ? (const char *)text : "(none)");
+            }
+            clearColor(0.0f, 0.0f, 0.0f, 1.0f);
+            clear(0x4000 | 0x100 | 0x400);  // colour, depth, stencil
+            PortWindowSwap(false);
+            unsigned error = getError();
+            int pointWidth, pointHeight, pixelWidth, pixelHeight;
+            SDL_GetWindowSize(window, &pointWidth, &pointHeight);
+            SDL_GL_GetDrawableSize(window, &pixelWidth, &pixelHeight);
+            fprintf(stderr, "render check: window %dx%d, drawable %dx%d, GL error 0x%x, video driver %s\n", pointWidth,
+                    pointHeight, pixelWidth, pixelHeight, error, SDL_GetCurrentVideoDriver());
+            status = error == 0 && getString(0x1f02) ? 0 : 1;
+        } else
+            fprintf(stderr, "render check: no glGetString/glClear from the context\n");
+        PortWindowGLMakeCurrent(false);
+    }
+    PortWindowDestroy();
+    PortWindowShutdown();
+    fprintf(stderr, "render check: %s\n", status == 0 ? "ok" : "failed");
+    return status;
+}
 
 void PortWindowMessageBox(bool error, const char *title, const char *text)
 {
