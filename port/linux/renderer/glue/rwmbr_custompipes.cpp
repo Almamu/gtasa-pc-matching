@@ -166,81 +166,11 @@ RwBool PortPipeLightingEnabled()
     return _rwOpenGLLightingEnabled;
 }
 
-// the mesh body of RWMBR's default render callback (openglpipe.cpp's _rxOpenGLDefaultAllInOneRenderCB)
+// PC D3D9: PC's custom pipelines' mesh (D3D9RenderPreLit/D3D9RenderNotLit after RwD3D9SetSurfaceProperties when lit:
+// no material colour when unlit), RWMBR's mesh draw by D3D9's rules (openglpipe.cpp's _rxOpenGLRenderMeshPC)
 void PortPipeDrawMesh(RwResEntry *repEntry, RwInt32 mesh, RwUInt32 flags)
 {
-    RxOpenGLMeshInstanceData *instanceData = GetMesh(repEntry, mesh);
-    const RwRGBA *matColor;
-    RwBool vertexAlphaEnabled;
-
-    if (NULL == instanceData->material)
-        return;
-
-    matColor = RpMaterialGetColor(instanceData->material);
-
-    if (instanceData->vertexAlpha || (0xFF != matColor->alpha))
-    {
-        vertexAlphaEnabled = TRUE;
-
-        if (0 == matColor->alpha)
-            return;
-
-        emu_EnableAlphaModulate((RwReal)matColor->alpha / 255.0f);
-    }
-    else
-    {
-        vertexAlphaEnabled = FALSE;
-    }
-
-    _rwOpenGLSetRenderState(rwRENDERSTATEVERTEXALPHAENABLE, (void *)vertexAlphaEnabled);
-
-    if (FALSE != _rwOpenGLLightingEnabled)
-    {
-        _rwOpenGLLightsSetMaterialProperties(instanceData->material, flags);
-    }
-    else
-    {
-        if (_rwOpenGLColorMaterialEnabled)
-        {
-            emu_glDisable(GL_COLOR_MATERIAL);
-            _rwOpenGLColorMaterialEnabled = FALSE;
-        }
-
-        if (0 == (flags & rxGEOMETRY_PRELIT))
-            emu_glColor4fv(_rwOpenGLOpaqueBlack);
-    }
-
-    if (flags & (rxGEOMETRY_TEXTURED | rpGEOMETRYTEXTURED2))
-    {
-        RwTexture *matTexture = instanceData->material->texture;
-        if (NULL != matTexture)
-        {
-            RwRaster *matRaster = RwTextureGetRaster(matTexture);
-
-            if (matRaster->privateFlags & rwRASTERSKIPRENDER)
-            {
-                if (vertexAlphaEnabled)
-                    emu_DisableAlphaModulate();
-                return;
-            }
-
-            _rwOpenGLSetRenderStateNoExtras(rwRENDERSTATETEXTURERASTER, (void *)matRaster);
-            _rwOpenGLSetRenderState(rwRENDERSTATETEXTUREFILTER, (void *)RwTextureGetFilterMode(matTexture));
-        }
-        else
-        {
-            _rwOpenGLSetRenderState(rwRENDERSTATETEXTURERASTER, (void *)NULL);
-        }
-    }
-    else
-    {
-        _rwOpenGLSetRenderState(rwRENDERSTATETEXTURERASTER, (void *)NULL);
-    }
-
-    instanceData->DrawStored();
-
-    if (vertexAlphaEnabled)
-        emu_DisableAlphaModulate();
+    _rxOpenGLRenderMeshPC(GetMesh(repEntry, mesh), flags, FALSE);
 }
 
 void PortPipeSetEnvMap(RwTexture *texture, RwBool fromTexCoords1, const RwReal *u, const RwReal *v, const RwReal *w,
@@ -271,6 +201,10 @@ void PortPipeSetSpecular(const RwV3d *direction, const RwRGBAReal *lightSpecular
                             lightSpecular->blue * materialSpecular};
 
     emu_PCSetSpecular(toLight, color, lightAmbient, lightDiffuse, power);
+
+    // PC D3D9: the specular light is device light 1 (RwD3D9SetLight(1, ...)), in place of RenderWare's light with that
+    // index, which stays off after the mesh (RwD3D9EnableLight(1, FALSE)) until the next atomic's lights are set
+    _rwOpenGLLightEnableIndex(1, FALSE);
 }
 
 void PortPipeResetSpecular()

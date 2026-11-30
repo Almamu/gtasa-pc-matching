@@ -67,6 +67,9 @@ typedef struct
     RwStencilOperation stencilZPass;
     RwUInt32 stencilClearVal;
     RwCullMode cullMode;
+    // PC: D3D9's alpha test function and reference (rwRENDERSTATEALPHATESTFUNCTION/REF), which Android's ignored
+    RwAlphaTestFunction alphaTestFunction;
+    RwUInt32 alphaTestRef;
 } rwOGlRenderState;
 
 static rwOGlRenderState RenderState;
@@ -274,14 +277,53 @@ RwUInt8 _rwOpenGLGetActiveTextureUnit()
     return RenderState.activeTexUnit;
 }
 
+// PC: D3D9's alpha test is on while blending is (vertex alpha or a texture with alpha) and its function isn't
+// rwALPHATESTFUNCTIONALWAYS (d3d9rendst.c's _RwD3D9StateCache.alphaTestEnable), at its reference: Android's was on for
+// any texture with alpha, at a threshold fixed in its shader
+static void HandleAlphaTest()
+{
+    if ((RenderState.alphaBlendingOn || RenderState.lastTextureHadAlpha) &&
+        RenderState.alphaTestFunction != rwALPHATESTFUNCTIONALWAYS)
+    {
+        emu_glEnable(GL_ALPHA_TEST);
+    }
+    else
+    {
+        emu_glDisable(GL_ALPHA_TEST);
+    }
+}
+
+static void HandleAlphaTestRef()
+{
+    // a pixel's alpha is a multiple of 1/255: GREATER passes from ref + 1, GREATEREQUAL from ref (the shader's test is
+    // alpha >= AlphaTestRef); the others aren't used by PC's game
+    RwReal ref = (RwReal)RenderState.alphaTestRef;
+    if (RenderState.alphaTestFunction == rwALPHATESTFUNCTIONGREATEREQUAL)
+        ref -= 0.5f;
+    else
+        ref += 0.5f;
+    emu_SetAlphaTestRef(ref / 255.0f);
+}
+
+// PC: D3D9's linear fog from the camera's fog plane to its far plane, taken when the fog type is set
+// (d3d9rendst.c's rwD3D9RenderStateFogType), in the colour the fog colour state has now (D3DRS_FOGCOLOR). Android's
+// took both when the fog was switched on, so the game's fog colour, set after that, was the last frame's sky colour
+static void HandleFogSetup()
+{
+    // red, green, blue: the fog colour state keeps the 0xAARRGGBB long, whose low byte (the RwRGBA's blue) is red
+    emu_DistanceFogSetup(RenderState.fogStart, RenderState.fogEnd, RenderState.fogColor.blue / 255.0f,
+                         RenderState.fogColor.green / 255.0f, RenderState.fogColor.red / 255.0f);
+}
+
 void _rwGLHandleBlend(RwRaster *raster)
 {
     bool useBlend = false;
-    bool useAT = false;
 
-    // PC: no texture database entry (RwRaster::dbEntry) to take the alpha format from
+    // PC: the raster's alpha as D3D9's raster extension has it (rasExt->alpha: the TXD's alpha flag or its format,
+    // an image's alpha, a created raster's format: baintogl.cpp, texcreate.cpp), which turns on D3D9's blending
+    // (d3d9rendst.c's textureAlphaBlendEnable); Android's took any format but 888
     {
-        useBlend = useAT = (RwRasterGetFormat(raster) & rwRASTERFORMATPIXELFORMATMASK) != rwRASTERFORMAT888;
+        useBlend = RASTEREXTFROMRASTER(raster)->alpha != 0;
     }
 
     if (useBlend)
@@ -301,14 +343,7 @@ void _rwGLHandleBlend(RwRaster *raster)
 
     RenderState.lastTextureHadAlpha = useBlend;
 
-    if (useAT == true)
-    {
-        emu_glEnable(GL_ALPHA_TEST);
-    }
-    else
-    {
-        emu_glDisable(GL_ALPHA_TEST);
-    }
+    HandleAlphaTest();
 }
 
 RwBool _rwOpenGLSetRenderStateNoExtras(RwRenderState state, void *param)
@@ -352,7 +387,6 @@ RwBool _rwOpenGLSetRenderStateNoExtras(RwRenderState state, void *param)
         else if (RenderState.texRaster[RenderState.activeTexUnit] != NULL)
         {
             emu_glDisable(GL_TEXTURE_2D);
-            emu_glDisable(GL_ALPHA_TEST);
 
             if (RenderState.lastTextureHadAlpha)
             {
@@ -363,6 +397,8 @@ RwBool _rwOpenGLSetRenderStateNoExtras(RwRenderState state, void *param)
                     emu_glDisable(GL_BLEND);
                 }
             }
+
+            HandleAlphaTest();  // PC: on with vertex alpha (Android's was off without a texture)
 
             RenderState.texRaster[RenderState.activeTexUnit] = NULL;
 
@@ -394,12 +430,7 @@ RwBool _rwOpenGLSetRenderState(RwRenderState state, void *param)
 
             if (RenderState.fogOn && AllowDistanceFog() == true)
             {
-                // red, green, blue: the fog colour state keeps the 0xAARRGGBB long, whose low byte (the RwRGBA's
-                // blue) is red
-                emu_DistanceFogSetEnabled(1);
-                emu_DistanceFogSetup(dgGGlobals.curCamera->fogPlane, dgGGlobals.curCamera->farPlane,
-                                     RenderState.fogColor.blue / 255.0f, RenderState.fogColor.green / 255.0f,
-                                     RenderState.fogColor.red / 255.0f);
+                emu_DistanceFogSetEnabled(1);  // PC: the distances and colour are the fog type's and colour's
             }
             else
             {
@@ -410,6 +441,18 @@ RwBool _rwOpenGLSetRenderState(RwRenderState state, void *param)
 
     case rwRENDERSTATEFOGCOLOR:
         *(RwUInt32 *)&RenderState.fogColor = (RwUInt32)(u_native)param;
+        HandleFogSetup();  // PC: D3DRS_FOGCOLOR at once
+        break;
+
+    // PC: D3D9's (Android's refused it): linear fog takes the current camera's fog and far planes
+    case rwRENDERSTATEFOGTYPE:
+        RenderState.fogType = (RwFogType)(RwInt32)(u_native)param;
+        if (RenderState.fogType == rwFOGTYPELINEAR)
+        {
+            RenderState.fogStart = dgGGlobals.curCamera->fogPlane;
+            RenderState.fogEnd = dgGGlobals.curCamera->farPlane;
+            HandleFogSetup();
+        }
         break;
 
     case rwRENDERSTATETEXTUREADDRESS:
@@ -460,7 +503,6 @@ RwBool _rwOpenGLSetRenderState(RwRenderState state, void *param)
         else if (RenderState.texRaster[RenderState.activeTexUnit] != NULL)
         {
             emu_glDisable(GL_TEXTURE_2D);
-            emu_glDisable(GL_ALPHA_TEST);
 
             if (RenderState.lastTextureHadAlpha)
             {
@@ -471,6 +513,8 @@ RwBool _rwOpenGLSetRenderState(RwRenderState state, void *param)
                     emu_glDisable(GL_BLEND);
                 }
             }
+
+            HandleAlphaTest();  // PC: on with vertex alpha (Android's was off without a texture)
 
             RenderState.texRaster[RenderState.activeTexUnit] = NULL;
 
@@ -493,6 +537,8 @@ RwBool _rwOpenGLSetRenderState(RwRenderState state, void *param)
                     emu_glEnable(GL_BLEND);
                 }
 
+                HandleAlphaTest();
+
                 _rwOpenGLIm2DSetVertexFuncs(RenderState.depthTestOn, RenderState.depthWriteOn, TRUE);
             }
         }
@@ -508,6 +554,8 @@ RwBool _rwOpenGLSetRenderState(RwRenderState state, void *param)
                 {
                     emu_glDisable(GL_BLEND);
                 }
+
+                HandleAlphaTest();
 
                 _rwOpenGLIm2DSetVertexFuncs(RenderState.depthTestOn, RenderState.depthWriteOn, FALSE);
             }
@@ -697,8 +745,21 @@ RwBool _rwOpenGLSetRenderState(RwRenderState state, void *param)
         break;
 
     case rwRENDERSTATESHADEMODE:
+        break;
+
+    // PC: D3D9's alpha test function and reference (Android's ignored them)
     case rwRENDERSTATEALPHATESTFUNCTION:
+        if (RenderState.alphaTestFunction != (RwAlphaTestFunction)(RwInt32)(u_native)param)
+        {
+            RenderState.alphaTestFunction = (RwAlphaTestFunction)(RwInt32)(u_native)param;
+            HandleAlphaTestRef();
+            HandleAlphaTest();
+        }
+        break;
+
     case rwRENDERSTATEALPHATESTFUNCTIONREF:
+        RenderState.alphaTestRef = (RwUInt32)(u_native)param;
+        HandleAlphaTestRef();
         break;
 
     default:
@@ -809,6 +870,15 @@ RwBool _rwOpenGLGetRenderState(RwRenderState state, void *param)
         *(RwUInt32 *)param = RenderState.stencilWriteMask;
         break;
 
+    // PC: D3D9's alpha test function and reference
+    case rwRENDERSTATEALPHATESTFUNCTION:
+        *(RwAlphaTestFunction *)param = RenderState.alphaTestFunction;
+        break;
+
+    case rwRENDERSTATEALPHATESTFUNCTIONREF:
+        *(RwUInt32 *)param = RenderState.alphaTestRef;
+        break;
+
     default:
         return FALSE;
     }
@@ -857,6 +927,12 @@ void _rwOpenGLSetInitialRenderState()
 
     RenderState.fogStart = -1.0f;
     RenderState.fogEnd = -1.0f;
+    RenderState.fogType = rwFOGTYPELINEAR;
+
+    // PC: D3D9's start (_rwD3D9RenderStateOpen: D3DCMP_GREATER, reference 0)
+    RenderState.alphaTestFunction = rwALPHATESTFUNCTIONGREATER;
+    RenderState.alphaTestRef = 0;
+    HandleAlphaTestRef();
 
     emu_glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 

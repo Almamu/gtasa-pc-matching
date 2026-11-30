@@ -300,12 +300,38 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   mirrored scene) takes the same turn as the shadow camera, but no mirror was in view in the checked frames. Peds'
   real-time shadows need the effects quality at high (the player) or very high (every ped), as on PC; at low and
   medium PC draws the `shad_ped` blob instead (not checked here).
-- **Left to the pipelines' siblings**: the shaders' at most three directional lights (the third behind the mobile
-  effect setting) and their lit colour ×1.5 (#4453; the lights' own ×1.5 in `EmuLighting.cpp` is gone, `PC:`); PC's render callback modulates an unlit prelit mesh by a non-white
-  material colour (`D3D9pipe.c`'s TFACTOR), which RWMBR's doesn't, and the lit materials, light count and fog (#4602).
-  For matfx: the environment map's own frame (`envMapData->frame`, PC's texture matrix from the frame and the
-  camera), the dual pass's and bump map's PC forms, and the skin's specular (×0.125, shader item 3) are left (#4453,
-  #4615).
+- **D3D9's lighting, material colour, blending, alpha test and fog** (#4602, #4580, #4625, lx22), each place marked
+  `PC:`/`PC D3D9:`:
+  - the shaders light as D3D9's fixed function does with the `D3DMATERIAL9` that `RwD3D9SetSurfaceProperties` sets
+    (`opengllights.cpp`'s `_rwOpenGLLightsSetMaterialProperties` is its copy): emissive plus ambient (each the
+    material's or, prelit, the vertex colour: `D3DMCS_COLOR1` as emissive, or as ambient against `D3DRS_AMBIENT` of the
+    material colour under `rxGEOMETRY_MODULATE`, `SHADERFLAG_COLORMATERIALAMBIENT`), plus each directional light's
+    diffuse times the material's, saturated, with the material's diffuse alpha. Android's added the vertex colour ×1.5,
+    multiplied the ambient by the material's diffuse, kept the vertex alpha and brightened `GL_LIGHT_MODEL_AMBIENT`
+    ×1.5;
+  - up to 7 directional lights (`SHADERFLAG_DIRLIGHTS` is a count; PC's game has pDirect and six extras), where
+    Android's took three, the third behind its mobile effect setting; no back light, no mobile specular on env-mapped
+    or skinned meshes (×0.125 for skin); a light keeps D3D9's index (`D3D9LIGHTGETINDEX`), so the car pipeline's
+    specular light replaces RenderWare's light 1 for its mesh and leaves it off after, as `RwD3D9SetLight(1, ...)`
+    and `RwD3D9EnableLight(1, FALSE)` do;
+  - the default render callback's mesh is `D3D9pipe.c`'s (`openglpipe.cpp`'s `_rxOpenGLRenderMeshPC`, which PC's
+    custom pipelines use too, without the material colour): unlit and prelit, a non-white material colour modulates
+    the mesh (`D3DTA_TFACTOR`, `SHADERFLAG_PCMATERIALCOLOR`); unlit and not prelit, black with the texture's alpha and
+    vertex alpha off; a material alpha of 0 is drawn (Android's skipped it);
+  - blending from the raster's alpha as D3D9 keeps it (`rasExt->alpha`: the TXD's flag, or the format a raster was
+    created with), not "any format but 888"; the alpha test is on while blending is and its function isn't
+    `ALWAYS`, at `rwRENDERSTATEALPHATESTFUNCTIONREF` (GREATER and GREATEREQUAL), with depth writes on or off, where
+    Android's discarded below a fixed 0.2;
+  - fog is D3D9's linear table fog over the depth (`gl_Position.w`), from the camera's fog plane to its far plane,
+    set when the fog type is set, in the colour the fog colour state has now, to full fog. Android's measured the
+    distance, clamped at 0.90 and took the colour when fog was switched on, before the game set it: the frame's fog
+    was the sky colour `DefinedState` left;
+  - `GetMobileEffectSetting` (0) now gates only the back light (off, as PC); `DirectionalLightColourFromDay` is only
+    read with camera-based normals, which PC never sets.
+- **Left to the pipelines' siblings**: for matfx, the environment map's own frame (`envMapData->frame`, PC's texture
+  matrix from the frame and the camera), the dual pass's and bump map's PC forms (#4615); matfx's mesh still skips a
+  material alpha of 0 and takes no material colour unlit. Point and spot lights go through the same light indices but
+  no shader draws them (PC's game lights atomics with directionals only).
 
 ### Audio (`port/linux/audio/`)
 
@@ -331,10 +357,34 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   The listener is at the origin facing +y with -z up (`InitialisePrimaryBuffer`), z changes sign (DirectSound is
   left-handed), the zero roll-off is OpenAL's `AL_NONE` distance model (the game rolls sounds off itself), and a 2D
   buffer (the stream, the silence) goes to the speakers as it is (`AL_DIRECT_CHANNELS_SOFT`).
-- **Not there yet:** EAX (`IKsPropertySet` is refused, so `InitialiseEAX` leaves `m_nDA8` at 2 and no reverb is set:
-  #4455) and the radio's bass boost (`SetFX` is refused, so `CAEStreamingChannel::InitialiseEQ` fails and
-  `SetBassEQ` does nothing: #4631). Without an OpenAL device, `CAEAudioHardware::Initialise` fails, as it does on PC
-  without DirectSound, and the game stops loading: `ALSOFT_DRIVERS=null` runs it silently.
+- **EAX on EFX** (#4455): a 3D buffer's `IKsPropertySet` takes the EAX 4.0 properties PC sets, so `InitialiseEAX`
+  leaves `m_nDA8` at 1 as on a card with EAX, and `UpdateReverbEnvironment`'s zone and interior reverbs
+  (`CAEAudioEnvironment::GetReverbEnvironmentAndDepth`) are heard. FXSlot0 is one EFX auxiliary slot holding an EAX
+  reverb effect: `EAXREVERB_ENVIRONMENT` loads the environment's preset into it (OpenAL Soft's `efx-presets.h`:
+  Creative's 26 EAX environments in EFX's units, in eax.h's order), which, as in EAX, sets every reverb parameter,
+  and `EAXREVERB_ROOM` (the zone's depth × 100) is its gain in mB. A 3D buffer sends to the slot at EAX's default Room
+  of 0, and `UpdateEnvironmentWithSoundType`'s `EAXSOURCE_ROOM` (0, or -10000 for unpausable front-end sounds) is
+  that send's gain; a 2D buffer (the stream) has no EAX, as PC's `LOCSOFTWARE` stream has none. OpenAL Soft's own
+  EAX emulation (`EAXSet`, the `ALSOFT_EAX` build option) is built for Windows only, so the nix package has none and
+  the port maps the few properties itself. On PC the reverb was heard only with an EAX card (the hardware 3D path);
+  the port gives it on the software path's 48 channels, as such a card would. `GTASA_PORT_EAX=0` plays as a card
+  without EAX: no `IKsPropertySet`, `m_nDA8` 2, no reverb.
+- **The radio's bass EQ** (#4631): `SetFX` takes DirectSound's ParamEq effects on a `DSBCAPS_CTRLFX` buffer (the
+  stream's, while it isn't playing, as DirectSound requires) and `GetObjectInPath` hands out each band's
+  `IDirectSoundFXParamEq`. Each band starts at the DMO's defaults (8000 Hz, 12 semitones, 0 dB: flat) and
+  `SetAllParameters` refuses values outside the DMO's ranges and keeps the band, as `InitialiseEQ`'s zeroed
+  `BASS_EQ_NORMAL` bands are refused on PC. The bands are peaking biquads (the audio EQ cookbook's, bandwidth in
+  octaves) run on the samples as the source reads them, as DirectSound runs its effect DMOs on a buffer's data. Not
+  EFX: its equalizer's lowest peaking band starts at 200 Hz and its effects are sends beside the dry path, while
+  `aBassEqParams` wants 80 and 180 Hz bands on the dry path.
+- Without an OpenAL device, `CAEAudioHardware::Initialise` fails, as it does on PC without DirectSound, and the game
+  stops loading: `ALSOFT_DRIVERS=null` runs it silently.
+- **Levels, measured** on the wave writer (#4631): a 2D buffer at 0 mB plays at unity (white noise at -17.0 dB RMS
+  comes out at -16.8 dB). A 3D buffer at 0 mB in front of the listener comes out 5 dB lower in each channel, 90° to
+  one side -0.8 dB in the near channel and -15.3 dB in the far one, behind -8 dB (OpenAL Soft's basic stereo
+  panning), and `+x` (the camera's right in the game's camera-relative positions) is the right channel. DirectSound's
+  software 3D panning hasn't been measured on Windows, so whether the sound effects sit as loud against the music as
+  on PC is still open (#4651).
 
 To hear nothing and check the sound, render it to a file with OpenAL Soft's wave writer, which runs in real time:
 
@@ -601,13 +651,13 @@ item says what's PC's truth. "Exclude" means don't port it; "PC values" means po
 1. **2D "gamma" boost**, `fcolor += fcolor*0.5` (:137). It's switched on around the HUD, fonts and messages (`Main.cpp`
    820/857/1009, `hud.cpp` 1464-1508). Exclude: `emu_GammaSet` does nothing.
 2. **Lit vertex colour ×1.5 and `CAMERANORMALS` ambient ×1.5** (:361, :389). PC values (×1), checked against D3D9's
-   lighting.
+   lighting. Done (#4602): D3D9's lighting.
 3. **Mobile specular**, `pow(...,10/9)*EnvMapCoefficient*2`, and skin specular ×0.125 (:401-417). Exclude, or match
-   PC's car specular (`CustomCarEnvMapPipeline.cpp`).
-4. **Backlight** (:195, :371, from `EmuLighting.cpp:278` when the effects setting is 3). Exclude.
-5. **Fixed alpha-test discards** 0.2/0.5/0.8 (:141-168). Glue: use `rwRENDERSTATEALPHATESTFUNCTIONREF`, as PC does.
+   PC's car specular (`CustomCarEnvMapPipeline.cpp`). Done (#4602): excluded.
+4. **Backlight** (:195, :371, from `EmuLighting.cpp:278` when the effects setting is 3). Exclude. Done (#4602): excluded.
+5. **Fixed alpha-test discards** 0.2/0.5/0.8 (:141-168). Glue: use `rwRENDERSTATEALPHATESTFUNCTIONREF`, as PC does. Done (#4580).
 6. **Mip LOD bias** −0.5/−1.5 (:86-91). Exclude: PC's bias is 0.
-7. **Fog clamped to 0.90** (:318), and distance fog off at Visuals 0 (`Core/Renderer.cpp:91`). PC's fog.
+7. **Fog clamped to 0.90** (:318), and distance fog off at Visuals 0 (`Core/Renderer.cpp:91`). PC's fog. Done (#4602): D3D9's linear fog over the depth.
 8. **Detail textures** from the texture database (`driver/mbr/barstate.cpp:169`) and the **water detail shader**
    (`SHADERFLAG_WATER`, `emu_SetWater`, `Vehicles/WaterLevel.cpp` 1042/1191). Exclude: PC's `CWaterLevel` rendering.
 9. **Mali, Tegra and low-memory branches** (`RQES2Misc.cpp` 25-76). Glue: desktop caps forced.
@@ -684,13 +734,14 @@ item says what's PC's truth. "Exclude" means don't port it; "PC values" means po
 40. **22050 Hz context** (`AEAudioHardwarePC.cpp:116`). PC's 48000 Hz primary buffer and 44100 Hz channels
     (`src/Game/Audio/AEAudioHardwarePC.cpp` 780/810). Done (#4454): a 48000 Hz device, the banks' own rates.
 41. **Listener gain 0.5** and `AL_NONE` distance model. PC's level (1.0), checked for loudness against the Windows
-    build. The gain is 1 (#4454); the loudness check against Windows is #4631.
+    build. The gain is 1 (#4454); the levels and panning are measured on Linux ([Audio](#audio-portlinuxaudio),
+    #4631), the comparison with Windows' DirectSound is #4651.
 42. **25 channels.** PC's: the hardware's channels − 7, or 48 software ones. Done (#4454): 48 software ones.
 43. **MP3 banks and tracks** (`AEMP3BankLoader`, `AEMP3TrackLoader`, `AEMP3Decoder`). Exclude: PC's
     `AEPCBankLoader`, `AEPCTrackLoader` and `AEVorbisDecoder` on PC's data. Done (#4454): PC's loaders and channels as
     they are, on OpenAL callback buffers.
 44. **No EAX.** Glue: OpenAL Soft's EFX reverb set to what `InitialiseEAX` asks (`src/Game/Audio/AEAudioHardwarePC.cpp:65`),
-    or a documented loss (#4455).
+    or a documented loss (#4455). Done (#4455): PC's EAX 4.0 properties on an EFX EAX reverb and the sources' sends.
 45. **HRTF and OpenSL pause.** Exclude.
 46. **`MS_Autotune`, `MS_SFXVolume`, `MS_MusicVolume`.** PC's frontend preferences.
 47. **User tracks** are Windows-only on PC (WMA, QuickTime). Glue: a portable decoder if they're wanted.
@@ -795,7 +846,8 @@ The compat layer, the stand-in headers, the Win32 subset, the CMake build, and t
   numbers (audio items 40-46; see [Audio](#audio-portlinuxaudio)). Was: bring Android's `OALManagement` and its
   OpenAL forms of those classes in under the switch.
 - Keep PC's bank and track loaders and the Vorbis decoder.
-- EAX becomes EFX, or a documented loss.
+- EAX becomes EFX, or a documented loss. Done (#4455): PC's EAX properties on EFX; the radio's bass EQ is DirectSound's
+  ParamEq on the stream's samples (#4631).
 - User tracks get a Vorbis/WAV (optional MP3) decoder and an XDG music folder.
 
 ### Phase 4: input (done, #4461: see [Input](#input))

@@ -86,6 +86,9 @@ RwBool _rxOpenGLReinstance(void *object, const RpMeshHeader *meshHeader, RxOpenG
                            const RwBool instanceDLandVA, RxOpenGLAllInOneInstanceCallBack instanceCB);
 
 void _rxOpenGLDefaultAllInOneRenderCB(RwResEntry *repEntry, void *object, const RwUInt8 type, const RwUInt32 flags);
+// PC: one mesh by D3D9's rules, the default render callback's (d3dDefaultCallback) or PC's custom pipelines'
+// (openglpipe.cpp)
+void _rxOpenGLRenderMeshPC(RxOpenGLMeshInstanceData *instanceData, const RwUInt32 flags, const RwBool d3dDefaultCallback);
 
 void _rxOpenGLMeshGetNumVerticesAndMinIndex(RxVertexIndex *indices, RwUInt32 numIndices, RwUInt32 *numVertices,
                                             RwUInt32 *minIndex);

@@ -61,6 +61,9 @@ void emu_PCSetSpecular(const float *directionToLight, const float *color, float 
                        float power);
 void emu_PCResetSpecular();
 void emu_PCApplyShaderConstants(RQShader *shader, unsigned int programFlags);
+// PC: D3D9's TFACTOR for an unlit mesh's material colour (NULL: none) and the alpha test's reference (EmuLighting.cpp)
+void emu_PCSetMaterialColor(const float *color);
+void emu_SetAlphaTestRef(float ref);
 void emu_glColorMaterial(GLenum face, GLenum mode);  // EmuImmRendering.cpp
 void emu_glLightModelfv(GLenum pname, const GLfloat *params);  // EmuLighting.cpp
 void emu_glLightf(GLenum light, GLenum pname, GLfloat param);  // EmuLighting.cpp

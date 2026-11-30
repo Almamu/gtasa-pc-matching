@@ -13,6 +13,7 @@ struct _rpOpenGLLightData
 {
     RwReal softSpotExponent;
     RpOpenGLLightAttentuation attenuationParams;
+    RwInt32 index;  // PC: D3D9's light index (D3D9lights.c's _rpD3D9LightData::index), -1 until first lit
 };
 
 #define RPOPENGLLIGHTDATA(_light) ((_rpOpenGLLightData *)(((RwUInt8 *)(_light)) + rpOpenGLLightOffset))
@@ -59,19 +60,50 @@ int GetNextLightApplied()
     return -1;
 }
 
-// PC: PC's RpLight has no isMainLight (Android's game marks its sun with it, for light 0): every light takes the first
-// free one, from 0
-static int openglNextFreeLight()
+// PC: a light keeps the index D3D9's driver gives it the first time it lights anything, as its device light
+// (D3D9lights.c's D3D9LIGHTGETINDEX: the last one freed, else the next new one), and a light's index goes back when
+// it's destroyed. PC's car pipeline replaces device light 1 with its specular light (#4625), whichever RenderWare
+// light that is (Android's game marks its sun as light 0, RpLight::isMainLight, and the rest took the next free one).
+// The emulator has the D3D9 device's 8 lights; PC's game makes 8 directionals (pDirect, the six pExtraDirectionals and
+// CRealTimeShadow's)
+static RwInt32 openglLightIndexFree[rpOPENGLMAXLIGHTS * 4];
+static RwInt32 openglNumLightIndexFree;
+static RwInt32 openglMaxLightIndex;
+
+static int openglLightGetIndex(const RpLight *light)
 {
-    for (int i = 0; i < rpOPENGLMAXLIGHTS; i++)
+    _rpOpenGLLightData *lightData = RPOPENGLLIGHTDATA((void *)light);
+
+    if (lightData->index < 0)
     {
-        if (!openglLightApplied[i])
+        if (openglNumLightIndexFree > 0)
         {
-            return i;
+            lightData->index = openglLightIndexFree[--openglNumLightIndexFree];
+        }
+        else
+        {
+            lightData->index = openglMaxLightIndex++;
         }
     }
 
-    return -1;
+    return lightData->index < rpOPENGLMAXLIGHTS ? lightData->index : -1;
+}
+
+void _rwOpenGLLightEnableIndex(RwUInt32 index, RwBool enable)
+{
+    if (index >= openglLightsMaxLights || openglLightStatus == NULL)
+        return;
+
+    if (enable && !openglLightStatus[index])
+    {
+        emu_glEnable(GL_LIGHT0 + index);
+        openglLightStatus[index] = TRUE;
+    }
+    else if (!enable && openglLightStatus[index])
+    {
+        emu_glDisable(GL_LIGHT0 + index);
+        openglLightStatus[index] = FALSE;
+    }
 }
 
 void ClearLightApplied()
@@ -245,7 +277,7 @@ RwBool _rwOpenGLLightsGlobalLightsEnable(const RpLightFlag lightFlags)
         {
             if (rpLIGHTDIRECTIONAL == RpLightGetType(light))
             {
-                int lightNum = openglNextFreeLight(); // PC: was light->isMainLight ? 0 : GetNextLightApplied()
+                int lightNum = openglLightGetIndex(light); // PC: was light->isMainLight ? 0 : GetNextLightApplied()
 
                 if (lightNum != -1)
                 {
@@ -291,7 +323,7 @@ RwBool _rwOpenGLLightsLocalLightEnable(const RpLight *const localLight)
 {
     RwReal lightRadius;
 
-    int lightNum = openglNextFreeLight(); // PC: was localLight->isMainLight ? 0 : GetNextLightApplied()
+    int lightNum = openglLightGetIndex(localLight); // PC: was localLight->isMainLight ? 0 : GetNextLightApplied()
 
     if (-1 == lightNum)
     {
@@ -418,24 +450,35 @@ RwBool _rwOpenGLLightsLocalLightEnable(const RpLight *const localLight)
     return TRUE;
 }
 
+// PC: D3D9's material for the surface, as RwD3D9SetSurfaceProperties (d3d9rendst.c) sets it: the diffuse from the
+// surface's diffuse (times the colour under rxGEOMETRY_MODULATE with a colour that isn't white, with its alpha); the
+// ambient from the surface's ambient times the ambient lights' sum (AmbientSaturated, openglAmbientLight here) and
+// the colour, against D3DRS_AMBIENT white; a prelit mesh's vertex colour as the emissive term, or with a material
+// colour as the ambient one against D3DRS_AMBIENT of that colour, the emissive then the colour's ambient. Android's
+// kept the vertex colour as the emissive term in both, without the colour
 void _rwOpenGLLightsSetMaterialProperties(const RpMaterial *material, const RwUInt32 flags)
 {
+    static const GLfloat opaqueWhite[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+
     GLfloat diffuse[4];
 
     GLfloat ambient[4];
+
+    GLfloat emissive[4];
 
     const RwSurfaceProperties *matSurfaceProps;
 
     const RwRGBA *matColor;
 
-    diffuse[0] = ambient[0] = _rwOpenGLOpaqueBlack[0];
-    diffuse[1] = ambient[1] = _rwOpenGLOpaqueBlack[1];
-    diffuse[2] = ambient[2] = _rwOpenGLOpaqueBlack[2];
-    diffuse[3] = ambient[3] = _rwOpenGLOpaqueBlack[3];
+    bool colorAmbient = false;
 
     matSurfaceProps = &material->surfaceProps;
 
     matColor = RpMaterialGetColor(material);
+
+    emissive[0] = emissive[1] = emissive[2] = 0.0f;
+    emissive[3] = 1.0f;
+    ambient[3] = 1.0f;
 
     if ((flags & rxGEOMETRY_MODULATE) && (0xFFFFFFFF != *((const RwUInt32 *)matColor)))
     {
@@ -452,15 +495,36 @@ void _rwOpenGLLightsSetMaterialProperties(const RpMaterial *material, const RwUI
 
         ambientScale = matSurfaceProps->ambient * (1.0f / 255.0f);
 
-        ambient[0] = ambientScale * matColor->red * openglAmbientLight.red;
-        ambient[1] = ambientScale * matColor->green * openglAmbientLight.green;
-        ambient[2] = ambientScale * matColor->blue * openglAmbientLight.blue;
-        ambient[3] = diffuse[3];
+        if (flags & rxGEOMETRY_PRELIT)
+        {
+            const GLfloat globalAmbient[4] = {matColor->red / 255.0f, matColor->green / 255.0f,
+                                              matColor->blue / 255.0f, matColor->alpha / 255.0f};
+
+            // D3DRS_AMBIENT is the colour, the ambient the vertex colour (D3DMCS_COLOR1)
+            emu_glLightModelfv(GL_LIGHT_MODEL_AMBIENT, globalAmbient);
+            colorAmbient = true;
+
+            ambient[0] = ambient[1] = ambient[2] = 0.0f;
+
+            emissive[0] = ambientScale * matColor->red * openglAmbientLight.red;
+            emissive[1] = ambientScale * matColor->green * openglAmbientLight.green;
+            emissive[2] = ambientScale * matColor->blue * openglAmbientLight.blue;
+        }
+        else
+        {
+            emu_glLightModelfv(GL_LIGHT_MODEL_AMBIENT, opaqueWhite);
+
+            ambient[0] = ambientScale * matColor->red * openglAmbientLight.red;
+            ambient[1] = ambientScale * matColor->green * openglAmbientLight.green;
+            ambient[2] = ambientScale * matColor->blue * openglAmbientLight.blue;
+        }
     }
     else
     {
         diffuse[0] = diffuse[1] = diffuse[2] = matSurfaceProps->diffuse;
         diffuse[3] = 1.0f;
+
+        emu_glLightModelfv(GL_LIGHT_MODEL_AMBIENT, opaqueWhite);
 
         if (1.0f != matSurfaceProps->ambient)
         {
@@ -474,12 +538,11 @@ void _rwOpenGLLightsSetMaterialProperties(const RpMaterial *material, const RwUI
             ambient[1] = openglAmbientLight.green;
             ambient[2] = openglAmbientLight.blue;
         }
-
-        ambient[3] = 1.0f;
     }
 
     emu_glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, diffuse);
     emu_glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, ambient);
+    emu_glMaterialfv(GL_FRONT_AND_BACK, GL_EMISSION, emissive);
 
     if (flags & rxGEOMETRY_PRELIT)
     {
@@ -488,7 +551,7 @@ void _rwOpenGLLightsSetMaterialProperties(const RpMaterial *material, const RwUI
             emu_glEnable(GL_COLOR_MATERIAL);
             _rwOpenGLColorMaterialEnabled = TRUE;
         }
-        emu_glColorMaterial(GL_FRONT_AND_BACK, GL_EMISSION);
+        emu_glColorMaterial(GL_FRONT_AND_BACK, colorAmbient ? GL_AMBIENT : GL_EMISSION);
     }
     else
     {
@@ -497,7 +560,6 @@ void _rwOpenGLLightsSetMaterialProperties(const RpMaterial *material, const RwUI
             emu_glDisable(GL_COLOR_MATERIAL);
             _rwOpenGLColorMaterialEnabled = FALSE;
         }
-        emu_glMaterialfv(GL_FRONT_AND_BACK, GL_EMISSION, _rwOpenGLOpaqueBlack);
     }
 }
 
@@ -571,6 +633,8 @@ static void *openglLightConstructor(void *object, RwInt32 offsetInObject, RwInt3
         lightData->attenuationParams.linear = 0.0f;
         lightData->attenuationParams.quadratic = 5.0f;
 
+        lightData->index = -1;  // PC: D3D9's
+
         return object;
     }
 
@@ -599,6 +663,26 @@ static void *openglLightCopy(void *dstObject, const void *srcObject, RwInt32 off
 
 static void *openglLightDestructor(void *object, RwInt32 offsetInObject, RwInt32 sizeInObject)
 {
+    // PC: the light's index goes back (D3D9lights.c's _rpD3D9LightDestructor; every one when the last goes)
+    if (NULL != object)
+    {
+        _rpOpenGLLightData *lightData = RPOPENGLLIGHTDATA(object);
+
+        if (lightData->index >= 0)
+        {
+            if (openglNumLightIndexFree >= openglMaxLightIndex - 1)
+            {
+                openglNumLightIndexFree = 0;
+                openglMaxLightIndex = 0;
+            }
+            else if (openglNumLightIndexFree < (RwInt32)(sizeof(openglLightIndexFree) / sizeof(openglLightIndexFree[0])))
+            {
+                openglLightIndexFree[openglNumLightIndexFree++] = lightData->index;
+            }
+            lightData->index = -1;
+        }
+    }
+
     return object;
 }
 

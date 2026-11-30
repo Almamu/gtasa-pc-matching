@@ -173,46 +173,6 @@ public:
     static Int32 ChooseCivilianOccupation(bool bMustBeMale, bool bMustBeFemale, Int32 MustHaveAnimGroup,
                                           Int32 AvoidThisOccupation, Int32 compatibleWithThisPedStat, bool bOnlyOnFoots,
                                           bool bTestForUsedOccupations, bool bAtAttractor, char *pAttractorScriptName);
-    static Int32 GetPedGroupPed(Int32 PedGroup, Int32 PedWithinGroup, Int32 WorldZone);
-    // In libGTASA's DWARF's declaration order (population.h:144-156), which is the original's copy order in
-    // streaming.cpp's run (GetPedGroupPedIsEmpty 406eb0, GetCarGroupCar 406ee0, GetCarGroupCarIsEmpty 406f00,
-    // GetNumCarsInGroup 406f40, IsCarInCarGroup 406f50). The first body that reads m_PedGroups comes before the first that
-    // reads m_CarGroups, for Population.cpp's .bss to be the original's (the inlines here touch them before its
-    // definitions do, docs/decompiling.md, "The order of a file's .bss")
-    static bool GetPedGroupPedIsEmpty(Int32 PedGroup, Int32 PedWithinGroup, Int32 WorldZone)
-    {
-        return m_PedGroups[m_TranslationArray[PedGroup][WorldZone]][PedWithinGroup] == POP_GROUP_EMPTY_SLOT;
-    }
-    static void SetPedGroupPed(Int32 TotalPedGroup, Int32 PedWithinGroup, Int32 MI)
-    {
-        m_PedGroups[TotalPedGroup][PedWithinGroup] = MI;
-    }
-    static void SetPedGroupPedIsEmpty(Int32 TotalPedGroup, Int32 PedWithinGroup)
-    {
-        m_PedGroups[TotalPedGroup][PedWithinGroup] = POP_GROUP_EMPTY_SLOT;
-    }
-    static Int32 GetCarGroupCar(Int32 CarGroup, Int32 CarWithinGroup) { return m_CarGroups[CarGroup][CarWithinGroup]; }
-    static bool GetCarGroupCarIsEmpty(Int32 CarGroup, Int32 CarWithinGroup)
-    {
-        return m_CarGroups[CarGroup][CarWithinGroup] == POP_GROUP_EMPTY_SLOT;
-    }
-    static void SetCarGroupCar(Int32 CarGroup, Int32 CarWithinGroup, Int32 MI) { m_CarGroups[CarGroup][CarWithinGroup] = MI; }
-    static void SetCarGroupCarIsEmpty(Int32 CarGroup, Int32 CarWithinGroup)
-    {
-        m_CarGroups[CarGroup][CarWithinGroup] = POP_GROUP_EMPTY_SLOT;
-    }
-    static void SetNumPedsInGroup(Int32 TotalPedGroup, Int32 Num) { m_nNumPedsInGroup[TotalPedGroup] = Num; }
-    static Int32 GetNumCarsInGroup(Int32 CarGroup) { return m_nNumCarsInGroup[CarGroup]; }
-    static void SetNumCarsInGroup(Int32 CarGroup, Int32 Num) { m_nNumCarsInGroup[CarGroup] = Num; }
-    static bool IsCarInCarGroup(Int32 CarGroup, Int32 MI)
-    {
-        for (Int32 C = 0; C < m_nNumCarsInGroup[CarGroup]; C++)
-        {
-            if (m_CarGroups[CarGroup][C] == MI)
-                return true;
-        }
-        return false;
-    }
 private:
     static UInt16 m_CarGroups[NUM_CAR_GROUPS][MAX_CARS_IN_CAR_GROUP];
     static Int16 m_nNumCarsInGroup[NUM_CAR_GROUPS];
@@ -225,7 +185,6 @@ public:
     static CVector RegenerationPoint_b;
     static CVector RegenerationFront;
     static bool bZoneChangeHasHappened;
-    static Int32 GetNumPedsInGroup(Int32 PedGroup, Int32 WorldZone);
     static void Shutdown();
     static void Update(bool bAddPeds);
     static bool AddToPopulation(float fMinRad, float fMaxRad, float fMinRadClose, float fMaxRadClose);
@@ -251,15 +210,76 @@ public:
                                    int32 decisionMaker);
     static float FindDistanceToNearestPedOfType(ePedType PedType, CVector TestCoors);
     static Int32 PickRiotRoadBlockCar();
+    // The group accessors where libGTASA's DWARF declares them, last in the class (population.h:247-259), in its order.
+    // The DWARF defines all of them after the class in that order (:278-353), as Android's text does. That order is the
+    // original's copy order in streaming.cpp's run (GetPedGroupPed 406e80, GetPedGroupPedIsEmpty 406eb0, GetCarGroupCar
+    // 406ee0, GetCarGroupCarIsEmpty 406f00, GetNumPedsInGroup 406f20, GetNumCarsInGroup 406f40, IsCarInCarGroup
+    // 406f50). Here the first eleven bodies are in the class and the last two come after it (fitted, #4475): each body
+    // out of the class is 2 more symbols for every later key of the header's readers, and this split keeps main's count.
+    // The declaration place matters for carctrl's GenerateOneRandomCar (430050): with this block where the class's
+    // other members are, it doesn't match. The first body that reads m_PedGroups comes before the first that reads
+    // m_CarGroups, for Population.cpp's .bss to be the original's (the inlines here touch them before its definitions
+    // do, docs/decompiling.md, "The order of a file's .bss")
+    static Int32 GetPedGroupPed(Int32 PedGroup, Int32 PedWithinGroup, Int32 WorldZone)
+    {
+        Int32 Result = m_PedGroups[m_TranslationArray[PedGroup][WorldZone]][PedWithinGroup];
+        return Result;
+    }
+    static bool GetPedGroupPedIsEmpty(Int32 PedGroup, Int32 PedWithinGroup, Int32 WorldZone)
+    {
+        return m_PedGroups[m_TranslationArray[PedGroup][WorldZone]][PedWithinGroup] == POP_GROUP_EMPTY_SLOT;
+    }
+    static void SetPedGroupPed(Int32 TotalPedGroup, Int32 PedWithinGroup, Int32 MI)
+    {
+        m_PedGroups[TotalPedGroup][PedWithinGroup] = MI;
+    }
+    static void SetPedGroupPedIsEmpty(Int32 TotalPedGroup, Int32 PedWithinGroup)
+    {
+        m_PedGroups[TotalPedGroup][PedWithinGroup] = POP_GROUP_EMPTY_SLOT;
+    }
+    static Int32 GetCarGroupCar(Int32 CarGroup, Int32 CarWithinGroup)
+    {
+        return m_CarGroups[CarGroup][CarWithinGroup];
+    }
+    static bool GetCarGroupCarIsEmpty(Int32 CarGroup, Int32 CarWithinGroup)
+    {
+        return m_CarGroups[CarGroup][CarWithinGroup] == POP_GROUP_EMPTY_SLOT;
+    }
+    static void SetCarGroupCar(Int32 CarGroup, Int32 CarWithinGroup, Int32 MI)
+    {
+        m_CarGroups[CarGroup][CarWithinGroup] = MI;
+    }
+    static void SetCarGroupCarIsEmpty(Int32 CarGroup, Int32 CarWithinGroup)
+    {
+        m_CarGroups[CarGroup][CarWithinGroup] = POP_GROUP_EMPTY_SLOT;
+    }
+    static Int32 GetNumPedsInGroup(Int32 PedGroup, Int32 WorldZone)
+    {
+        return m_nNumPedsInGroup[m_TranslationArray[PedGroup][WorldZone]];
+    }
+    static void SetNumPedsInGroup(Int32 TotalPedGroup, Int32 Num)
+    {
+        m_nNumPedsInGroup[TotalPedGroup] = Num;
+    }
+    static Int32 GetNumCarsInGroup(Int32 CarGroup)
+    {
+        return m_nNumCarsInGroup[CarGroup];
+    }
+    static void SetNumCarsInGroup(Int32 CarGroup, Int32 Num);
+    static bool IsCarInCarGroup(Int32 CarGroup, Int32 MI);
 };
 
-inline Int32 CPopulation::GetPedGroupPed(Int32 PedGroup, Int32 PedWithinGroup, Int32 WorldZone)
+inline void CPopulation::SetNumCarsInGroup(Int32 CarGroup, Int32 Num)
 {
-    Int32 Result = m_PedGroups[m_TranslationArray[PedGroup][WorldZone]][PedWithinGroup];
-    return Result;
+    m_nNumCarsInGroup[CarGroup] = Num;
 }
 
-inline Int32 CPopulation::GetNumPedsInGroup(Int32 PedGroup, Int32 WorldZone)
+inline bool CPopulation::IsCarInCarGroup(Int32 CarGroup, Int32 MI)
 {
-    return m_nNumPedsInGroup[m_TranslationArray[PedGroup][WorldZone]];
+    for (Int32 C = 0; C < m_nNumCarsInGroup[CarGroup]; C++)
+    {
+        if (m_CarGroups[CarGroup][C] == MI)
+            return true;
+    }
+    return false;
 }

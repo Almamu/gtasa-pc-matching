@@ -20,7 +20,7 @@ struct RpOpenGLLightAttentuation
 #define rwID_OPENGLLIGHTPLUGIN 0x505
 
 // The emulator's lights, GL_LIGHT0 to GL_LIGHT7; light 0 is kept for the main light (RpLight::isMainLight) (name
-// ours, not the original's (unconfirmed))
+// ours, not the original's (unconfirmed)). PC: each RenderWare light keeps D3D9's index instead (opengllights.cpp)
 #define rpOPENGLMAXLIGHTS 8
 
 // functions (defined in opengllights.cpp)
@@ -39,6 +39,9 @@ void _rwOpenGLLightsEnable(const RwBool enableLighting);
 RwBool _rwOpenGLLightsGlobalLightsEnable(const RpLightFlag lightFlags);
 RwBool _rwOpenGLLightsLocalLightEnable(const RpLight *const localLight);
 void _rwOpenGLLightsSetMaterialProperties(const RpMaterial *material, const RwUInt32 flags);
+// PC: D3D9's RwD3D9EnableLight for the emulator's light index (PC's car pipeline turns light 1 off after a specular
+// mesh)
+void _rwOpenGLLightEnableIndex(RwUInt32 index, RwBool enable);
 void RpOpenGLLightSetAttenuationParams(void *const voidLight, const RpOpenGLLightAttentuation *params);
 RpOpenGLLightAttentuation RpOpenGLLightGetAttenuationParams(const void *const voidLight);
 void RpOpenGLLightSetSoftSpotExponent(void *const voidLight, const RwReal exponent);
