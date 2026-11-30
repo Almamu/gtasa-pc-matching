@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compiles the game and RenderWare with a modern compiler, for debugging and modding (#3741). Nothing is linked.
 
-usage: modern.py [--clang PATH] [--jobs N] [--syntax-only] [--errors N] [--verbose] [--show] [FILE ...]
+usage: modern.py [--x64] [--clang PATH] [--jobs N] [--syntax-only] [--errors N] [--verbose] [--show] [FILE ...]
 
 Every .cpp and .c of src/ (or the files given) is compiled by clang as a Windows x86 compiler, `--target
 i686-pc-windows-msvc` with Microsoft's extensions and a modern MSVC's language rules (-fms-compatibility-version), against
@@ -15,6 +15,11 @@ first error. It prints the totals, the most common errors and the warnings' flag
 
 The matching build doesn't use any of it: cl 13 and VC6 still compile what's linked, and a fix made for clang must
 leave what they compile unchanged. ide/README.md says how a modder uses it and what a full modern link still needs.
+
+--x64 compiles the same files for x86-64 instead (`--target x86_64-pc-windows-msvc`, #4421) into build/modern-x64/, as a
+port build (GTA_PORT defined: the switch no matching build defines), with clang's 64-bit warnings on (X64_FLAGS:
+pointers cast to and from narrower integers, 64-bit values made 32-bit), and writes every file's diagnostics to
+build/modern-x64/diagnostics.txt: the port's inventory of what isn't 64-bit clean.
 
 On Linux and macOS the headers' file names are matched without case, as cl matches them on Windows (VC7's are upper
 case: `<assert.h>` is ASSERT.H): clang is given a VFS overlay of the include folders that's case-insensitive.
@@ -64,6 +69,12 @@ FLAGS = ["--target=i686-pc-windows-msvc", "-fms-extensions", "-fms-compatibility
 CPP_FLAGS = ["-xc++", "-std=c++14", "-fno-threadsafe-statics", "-fno-sized-deallocation", "-fno-exceptions",
              "-fno-rtti"]
 C_FLAGS = ["-xc"]
+# --x64 (#4421): a port build (GTA_PORT: what src/ changes for the ports, never defined by a matching build), and what
+# isn't 64-bit clean in it: a pointer held in or made from a 32-bit integer, and a 64-bit value (size_t, a pointer
+# difference) stored in a 32-bit one
+X64_TARGET = "--target=x86_64-pc-windows-msvc"
+X64_FLAGS = ["-DGTA_PORT", "-Wpointer-to-int-cast", "-Wint-to-pointer-cast", "-Wvoid-pointer-to-int-cast",
+             "-Wshorten-64-to-32"]
 # build.py's GAME_FLAGS: the game's char is unsigned
 GAME_FLAGS = ["-funsigned-char"]
 DIAGNOSTIC = re.compile(r"^(.*?)\((\d+)(?:,\d+)?\)\s*: (warning|error|fatal error): (.*)$")
@@ -190,6 +201,7 @@ def kind(line):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("files", nargs="*", help="files of src/ (default: all of them)")
+    parser.add_argument("--x64", action="store_true", help="compile for x86-64 into build/modern-x64/ (#4421)")
     parser.add_argument("--clang", default=os.environ.get("GTASA_CLANG", "clang"),
                         help="the clang to run (default: GTASA_CLANG, else clang on the PATH)")
     parser.add_argument("--jobs", type=int, default=os.cpu_count() or 4)
@@ -199,6 +211,13 @@ def main():
     parser.add_argument("--show", action="store_true", help="print each file's clang command line, and compile nothing")
     args = parser.parse_args()
 
+    if args.x64:
+        global OUTPUT, REPORT, OVERLAY, FIXED, FLAGS
+        OUTPUT = os.path.join(ROOT, "build", "modern-x64")
+        REPORT = os.path.join(OUTPUT, "report.tsv")
+        OVERLAY = os.path.join(OUTPUT, "headers.yaml")
+        FIXED = os.path.join(OUTPUT, "include")
+        FLAGS = [X64_TARGET] + FLAGS[1:] + X64_FLAGS
     if not shutil.which(args.clang):
         sys.exit(f"{args.clang} isn't there: install clang (any recent one) or give --clang")
     clang = real_clang(args.clang)
@@ -230,6 +249,10 @@ def main():
             flags.update(set(re.findall(r"\[(-W[^\],]+)", "\n".join(warnings))))
             first = errors[0].replace("\t", " ") if errors else ""
             f.write(f"{os.path.relpath(source, ROOT)}\t{status}\t{len(warnings)}\t{len(errors)}\t{first}\n")
+    if args.x64:
+        with open(os.path.join(OUTPUT, "diagnostics.txt"), "w", newline="") as f:
+            for _, _, _, output in results:
+                f.write(output)
     print(f"{len(results)} files: {counts['compiles']} compile, {counts['warnings']} compile with warnings, "
           f"{counts['errors']} don't compile ({os.path.relpath(REPORT, ROOT)})")
     for text, count in common.most_common(args.errors):
