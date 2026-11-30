@@ -93,7 +93,7 @@ CCopPed::CCopPed(eCopType CopType) : CPed(PEDTYPE_COP)
     GetPedIntelligence()->SetInformRespectedFriends(60.0f, 8);
     // Android clears m_pPartner after the criminals; here it's stored first
     m_pPartner = NULL;
-    for (int32 i = 0; i < 5; i++)
+    for (int32 i = 0; i < NUM_COP_CRIMINALS; i++)
         m_aCriminalsImAfter[i] = NULL;
     m_bIAmDriver = false;
 }
@@ -172,7 +172,7 @@ int32 CCopPed::AddCriminalToKill(CPed *pCriminal)
         pCriminal->GetPedType() == PEDTYPE_MEDIC || pCriminal->GetPedType() == PEDTYPE_FIRE ||
         pCriminal->GetPedType() >= PEDTYPE_MISSION1 || pCriminal->GetCharCreatedBy() == MISSION_CHAR)
         return -1;
-    for (i = 0; i < 5; i++)
+    for (i = 0; i < NUM_COP_CRIMINALS; i++)
     {
         if (m_aCriminalsImAfter[i] && m_aCriminalsImAfter[i]->m_nHealth <= 0.0f)
         {
@@ -189,7 +189,7 @@ int32 CCopPed::AddCriminalToKill(CPed *pCriminal)
         return -1;
     else
     {
-        for (i = 0; i < 5; i++)
+        for (i = 0; i < NUM_COP_CRIMINALS; i++)
         {
             if (!m_aCriminalsImAfter[i] && index == -1)
                 index = i;
@@ -227,7 +227,7 @@ void CCopPed::RemoveCriminalToKill(CPed *pCriminal, int32 i)
 
 void CCopPed::ClearCriminalsToKill()
 {
-    for (int32 i = 0; i < 5; i++)
+    for (int32 i = 0; i < NUM_COP_CRIMINALS; i++)
     {
         if (m_aCriminalsImAfter[i])
         {

@@ -255,6 +255,9 @@ enum
     KNOCKOFFBIKE_EASY,
 };
 
+// m_fHitHeadHeight when nothing is above the ped's head. Real name unknown: Android has the literal
+#define PED_NO_HIT_HEAD_HEIGHT 99999.99f  // real name unknown
+
 // 0x79c bytes: CCopPed's own members start at 0x79c (CCopPed's constructor)
 class CPedIntelligence;
 

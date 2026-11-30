@@ -92,7 +92,7 @@ SprintControlData PLAYER_SPRINT_SET[4] = {
     {4.0f, 0.7f, 0.2f, 5.0f, 10.0f, 0.0f, 0.0f, 1.0f},
 };
 
-bool abTempNeverLeavesGroup[8];
+bool abTempNeverLeavesGroup[CPedGroupMembership::MAX_NUM_MEMBERS];
 
 static const float CHAINGUN_SPINUP_RATE = 0.025f;
 static const float CHAINGUN_SPINDOWN_RATE = 0.003f;
@@ -2395,13 +2395,14 @@ void CPlayerPed::ProcessGroupBehaviour(CPad *pPad)
         if (pPad->GetGroupControlForward())
         {
             GetPlayerData()->m_DPadUpPressedInMilliseconds += CTimer::GetTimeElapsedInMillisecondsNonClipped();
-            if (GetPlayerData()->m_DPadUpPressedInMilliseconds == 1200 && !GetPlayerData()->m_GroupStuffDisabled)
+            if (GetPlayerData()->m_DPadUpPressedInMilliseconds == PLAYER_GROUP_DISBAND_HOLD_TIME &&
+                !GetPlayerData()->m_GroupStuffDisabled)
                 DisbandPlayerGroup();
         }
         else
         {
             if (GetPlayerData()->m_DPadUpPressedInMilliseconds != 0 &&
-                GetPlayerData()->m_DPadUpPressedInMilliseconds < 1200)
+                GetPlayerData()->m_DPadUpPressedInMilliseconds < PLAYER_GROUP_DISBAND_HOLD_TIME)
             {
                 if (pTargetEnt && pTargetEnt->GetIsTypePed() &&
                     (((CPed *)pTargetEnt)->GetPedType() == PEDTYPE_GANG2 || CCheat::IsRecruitCheatActive()))
@@ -2424,13 +2425,13 @@ void CPlayerPed::ProcessGroupBehaviour(CPad *pPad)
         if (pPad->GetGroupControlBack())
         {
             GetPlayerData()->m_DPadDownPressedInMilliseconds += CTimer::GetTimeElapsedInMillisecondsNonClipped();
-            if (GetPlayerData()->m_DPadDownPressedInMilliseconds >= 1200)
+            if (GetPlayerData()->m_DPadDownPressedInMilliseconds >= PLAYER_GROUP_DISBAND_HOLD_TIME)
                 DisbandPlayerGroup();
         }
         else
         {
             if (GetPlayerData()->m_DPadDownPressedInMilliseconds != 0 &&
-                GetPlayerData()->m_DPadDownPressedInMilliseconds < 1200)
+                GetPlayerData()->m_DPadDownPressedInMilliseconds < PLAYER_GROUP_DISBAND_HOLD_TIME)
             {
                 if (pTargetEnt && pTargetEnt->GetIsTypePed() && ((CPed *)pTargetEnt)->GetPedType() == PEDTYPE_GANG2)
                     MakeThisPedJoinOurGroup((CPed *)pTargetEnt);
@@ -2655,7 +2656,8 @@ void CPlayerPed::TellGroupToStartFollowingPlayer(bool bFollow, bool bPlaySound, 
         return;
 
     CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].m_followLeader = bFollow;
-    CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupIntelligence()->SetDefaultTaskAllocatorType(5);
+    CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].GetGroupIntelligence()->SetDefaultTaskAllocatorType(
+        CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_RANDOM);
 
     if (bFollow)
     {

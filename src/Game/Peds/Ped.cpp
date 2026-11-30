@@ -200,7 +200,7 @@ CPed::CPed(uint32 pedType)
     m_pEntLookEntity = NULL;
     m_fLookHeading = 0.0f;
     m_pEntityStandingOn = NULL;
-    m_fHitHeadHeight = 99999.99f;
+    m_fHitHeadHeight = PED_NO_HIT_HEAD_HEIGHT;
     m_fMass = 70.0f;
     m_fTurnMass = 100.0f;
     m_fAirResistance = 0.4f / m_fMass;
@@ -1738,7 +1738,7 @@ void CPed::ProcessControl()
     if (m_nPedFlags.bKnockedOffBike)
     {
         if ((GetIsStanding() || m_nPedFlags.bIsDrowning) && !m_pGroundPhysical && !m_nPedFlags.bHeadStuckInCollision &&
-            m_fHitHeadHeight == 99999.99f && m_vecMoveSpeed.MagnitudeSqr() < 0.01f)
+            m_fHitHeadHeight == PED_NO_HIT_HEAD_HEIGHT && m_vecMoveSpeed.MagnitudeSqr() < 0.01f)
         {
             if (m_pMyVehicle)
             {
@@ -1769,7 +1769,7 @@ void CPed::ProcessControl()
     m_nPedFlags.bPedHitWallLastFrame = false;
     m_nPedFlags.bTestForShotInVehicle = false;
 
-    m_fHitHeadHeight = 99999.99f;
+    m_fHitHeadHeight = PED_NO_HIT_HEAD_HEIGHT;
 
     if (m_nGunFlashBlendAmount > 0)
     {
@@ -2075,7 +2075,7 @@ int32 CPed::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
                       DotProduct(aLegColPoints[0].GetNormal(), m_vecMoveSpeed) > 0.0f)) &&
                     !bDownwardCollision)
                 {
-                    if (m_fHitHeadHeight < 99999.99f)
+                    if (m_fHitHeadHeight < PED_NO_HIT_HEAD_HEIGHT)
                     {
                         // the DWARF declares fOldZ here (Ped.cpp:3814, no location), unused; it matches with Android's
                         // m_vecPosition reads below (with GetPosition() there, two float slots of the slope branch's
@@ -2878,12 +2878,12 @@ void CPed::AddWeaponModel(int32 weaponId)
     if (IsPlayer())
     {
         CWeapon *pWeapon = GetWeapon();
-        // 344: the molotov's model (no model ids in the DWARF). The type test comes first and the effect's test is
-        // a nested `if` (line 6260's `&&` at column 52, after `GetWeaponType()==WEAPONTYPE_MOLOTOV` written without
-        // spaces; line 6262's `if (` three tabs deep): SimplifyCFG folds the cheap model test into the type test's
-        // block, and the split `and` keeps the two `this + slot * 32` apart on arm64 (MachineCSE doesn't reuse a cheap
-        // value from a block that isn't an immediate predecessor).
-        if (pWeapon->GetWeaponType() == WEAPONTYPE_MOLOTOV && weaponId == 344)
+        // The type test comes first and the effect's test is a nested `if` (line 6260's `&&` at column 52, after
+        // `GetWeaponType()==WEAPONTYPE_MOLOTOV` written without spaces; line 6262's `if (` three tabs deep):
+        // SimplifyCFG folds the cheap model test into the type test's block, and the split `and` keeps the two
+        // `this + slot * 32` apart on arm64 (MachineCSE doesn't reuse a cheap value from a block that isn't an
+        // immediate predecessor).
+        if (pWeapon->GetWeaponType() == WEAPONTYPE_MOLOTOV && weaponId == MODEL_MOLOTOV)
         {
             if (pWeapon->m_pWeaponFxSys == NULL)
             {
@@ -3637,8 +3637,8 @@ void CPed::PreRenderAfterTest()
         }
     }
 
-    // model 0: the player's (CJ's) skinned model
-    if (GetModelIndex() == 0)
+    // MODEL_NULL (peds.ide's `null`): the player's (CJ's) skinned model
+    if (GetModelIndex() == MODEL_NULL)
     {
         ShoulderBoneRotation((RpClump *)m_pRwObject);
         m_nFlags.bDontUpdateHierarchy = true;
@@ -4592,11 +4592,11 @@ void CPed::PositionAttachedPed()
     CMatrix newMatrix, Matrix2;
     CVector vecAttachOffset;
 
-    // 544: a model index (no model ids in the DWARF); 21: a car node (no names in the DWARF)
-    if (m_pAttachToEntity->GetModelIndex() == MODEL_FIRELA && ((CAutomobile *)m_pAttachToEntity)->m_aCarNodes[21] &&
+    if (m_pAttachToEntity->GetModelIndex() == MODEL_FIRELA &&
+        ((CAutomobile *)m_pAttachToEntity)->m_aCarNodes[CAR_MISC_B] &&
         m_vecAttachOffset.z < -900.0f)
     {
-        newMatrix.Attach(RwFrameGetLTM(((CAutomobile *)m_pAttachToEntity)->m_aCarNodes[21]), false);
+        newMatrix.Attach(RwFrameGetLTM(((CAutomobile *)m_pAttachToEntity)->m_aCarNodes[CAR_MISC_B]), false);
         newMatrix.Detach();
         vecAttachOffset = m_vecAttachOffset;
         vecAttachOffset.z += 1000.0f;
