@@ -113,6 +113,26 @@ enum VehiclePartPosn
     VEHICLE_MISC_B_POSN,
     VEHICLE_MAX_POSNS,
 };
+// the other vehicles' positions, which reuse the slots above: the rest of the DWARF's enum (Android's VehiclePartPosn
+// has them as enumerators). Defines here, as more enumerators would cost every unit that reads this header a symbol
+#define TRAIN_FRONT_POS 9
+#define TRAIN_MID_POS 10
+#define TRAIN_REAR_POS 11
+#define TRAIN_MAX_POSNS 12
+#define PLANE_AILERON_POSN 9
+#define PLANE_ELEVATOR_POSN 10
+#define PLANE_RUDDER_POSN 11
+#define PLANE_WINGTIP_POSN 12
+#define PLANE_MAX_POSNS 13
+#define FAKE_PLANE_TAILLIGHT_POSN 0
+#define FAKE_PLANE_LEFTLIGHT_POSN 1
+#define FAKE_PLANE_RIGHTLIGHT_POSN 2
+#define BOAT_FRONTSEAT_POSN 0
+#define BOAT_MAX_POSNS 1
+#define BIKE_BARGRIP_POSN 10
+#define BIKE_MISC_A_POSN 11
+#define BIKE_MISC_B_POSN 12
+#define BIKE_MAX_POSNS 13
 
 #define NUM_VEHICLE_STRUCTURES 50  // real name unknown: CVehicleStructure's pool size (Android has the literal)
 
@@ -123,6 +143,52 @@ enum VehiclePartPosn
 #define COMPRULE_ONE_OF_IF_RAIN 2  // the same, only while it rains (IsValidCompRule)
 #define COMPRULE_ONE_OF_OR_NONE 3  // one of the listed extras or none
 #define COMPRULE_ANY 4  // any of the first five extras
+// the rules' layout. Real names unknown: Android has the literals
+#define COMPRULE_MAX_COMPS 3  // real name unknown: the extras a rule lists
+#define COMPRULE_COMP_BITS 4  // real name unknown: one extra's number
+#define COMPRULE_COMP_MASK 0xf  // real name unknown
+#define COMPRULE_NO_COMP 15  // real name unknown: an empty slot in a rule
+#define COMPRULE_COMPS_MASK 0xfff  // real name unknown: a rule's three extras
+#define COMPRULE_KIND_SHIFT 12  // real name unknown: a rule's kind, above its extras
+#define COMPRULE_SECOND_SHIFT 16  // real name unknown: the second rule
+#define COMPRULE_ANY_NUM_EXTRAS 5  // real name unknown: COMPRULE_ANY's choice
+
+// a vehicle's tables. Real names unknown: Android has the literals
+#define NUM_VEHICLE_EXTRAS 6  // real name unknown: CVehicleStructure::m_pXtraAtomic, extra1 to extra6
+#define NUM_VEHICLE_COLOURS 128  // real name unknown: carcols.dat's colours (ms_vehicleColourTable)
+#define NUM_VEHICLE_COLOUR_SLOTS 4  // real name unknown: a vehicle's primary to fourth colour
+#define MAX_POSSIBLE_VEHICLE_COLOURS 8  // real name unknown: carcols.dat's colour sets per vehicle
+#define NUM_VEHICLE_REMAPS 4  // real name unknown: m_remaps
+#define NUM_WHEEL_UPGRADE_CLASSES 4  // real name unknown: ms_numWheelUpgrades and ms_upgradeWheels' rows
+#define MAX_WHEEL_UPGRADES 15  // real name unknown: ms_upgradeWheels' columns
+#define MAX_LINKED_UPGRADES 30  // real name unknown: CLinkedUpgradeList's pairs
+#define VEHICLE_GAME_NAME_LENGTH 8  // real name unknown: m_gameName, the GXT key of the vehicle's name
+#define CARPLATE_TEXT_LENGTH 8  // real name unknown: a plate's characters (tabCustomPlateText has one more, a NUL)
+#define VEHICLE_COLOUR_NONE 255  // real name unknown: m_lastCol before a colour is chosen
+#define VEHICLE_COLOUR_PINK 126  // real name unknown: the pink cars cheat's colour
+#define VEHICLE_STEER_ANGLE_NOT_SET 999.99f  // real name unknown: Init's m_steerAngle, not set yet
+#define VEHICLE_MAX_NUM_TIMES_USED 120  // real name unknown: IncreaseNumTimesUsed's cap
+
+// the material colours that mark a vehicle's paint and its lights in its model. Real names unknown: Android has the
+// literals
+#define VEHICLE_MATCOL_MASK 0xffffff  // real name unknown: the colour's RGB
+#define VEHICLE_MATCOL_PRIMARY 0x00ff3c  // real name unknown
+#define VEHICLE_MATCOL_SECONDARY 0xaf00ff  // real name unknown
+#define VEHICLE_MATCOL_TERTIARY 0xffff00  // real name unknown
+#define VEHICLE_MATCOL_QUATERNARY 0xff00ff  // real name unknown
+#define VEHICLE_MATCOL_LIGHT_FRONT_LEFT 0x00afff  // real name unknown
+#define VEHICLE_MATCOL_LIGHT_FRONT_RIGHT 0xc8ff00  // real name unknown
+#define VEHICLE_MATCOL_LIGHT_REAR_LEFT 0x00ffb9  // real name unknown
+#define VEHICLE_MATCOL_LIGHT_REAR_RIGHT 0x003cff  // real name unknown
+
+// the environment map's coefficient passes to the materials as an integer, in thousandths, and this value turns the
+// map off instead (DisableEnvMap). Real names unknown: Android has the literals
+#define ENVMAP_COEFF_SCALE 1000.0f  // real name unknown
+#define ENVMAP_DISABLED 0xffff  // real name unknown
+
+// AddVehicleRemapTxd's model search: the vehicles' ids, from the first (MODEL_LANDSTAL) to past the last. Real name
+// unknown: Android has the literal
+#define VEHICLE_REMAP_SEARCH_LAST_MODEL 630  // real name unknown
 
 class CVehicle;
 
@@ -137,9 +203,9 @@ class CVehicleModelInfo : public CClumpModelInfo
 {
 private:
     RpMaterial *pCustomPlateMaterial;  // 0x24
-    char tabCustomPlateText[9];  // 0x28
+    char tabCustomPlateText[CARPLATE_TEXT_LENGTH + 1];  // 0x28
     uint8 nCarplateDesign;  // 0x31
-    char m_gameName[8];  // 0x32
+    char m_gameName[VEHICLE_GAME_NAME_LENGTH];  // 0x32
     int32 m_vehicleType;  // 0x3c
 public:
     float m_wheelScale;  // 0x40
@@ -165,7 +231,7 @@ public:
     public:
         CVector m_positions[15];  // 0x0
         UpgradePosnDesc m_upgrades[18];  // 0xb4
-        RpAtomic *m_pXtraAtomic[6];  // 0x2f4
+        RpAtomic *m_pXtraAtomic[NUM_VEHICLE_EXTRAS];  // 0x2f4
         int8 m_numXtraAtomics;  // 0x30c
         uint32 m_nFlagDamageModelsAvailable;  // 0x310
         static CPool<CVehicleModelInfo::CVehicleStructure, CVehicleModelInfo::CVehicleStructure> *m_pInfoPool;
@@ -183,23 +249,23 @@ private:
     RpMaterial *m_fourthColour[17];  // 0x1ec
     // 32 here by what's left for it, where Android has 64. CCarFXRenderer::RemapDirt's loop goes through 16 of them
     RpMaterial *m_aDirtMaterials[32];  // 0x230
-    uint8 m_possibleColours[4][8];  // 0x2b0
+    uint8 m_possibleColours[NUM_VEHICLE_COLOUR_SLOTS][MAX_POSSIBLE_VEHICLE_COLOURS];  // 0x2b0
     uint8 m_numPossibleColours;  // 0x2d0
     uint8 m_lastColUsed;  // 0x2d1
-    uint8 m_lastCol[4];  // 0x2d2
+    uint8 m_lastCol[NUM_VEHICLE_COLOUR_SLOTS];  // 0x2d2
     int16 m_upgradeModels[18];  // 0x2d6
     // texture dictionary slots here, where Android has the textures' names
-    int16 m_remaps[4];  // 0x2fa
+    int16 m_remaps[NUM_VEHICLE_REMAPS];  // 0x2fa
     // the name of the animation file, until ConvertAnimFileIndex swaps it for the animation block's index, as in CClumpModelInfo
     char *m_animFileIndex;  // 0x304
 
-    static RwRGBA ms_vehicleColourTable[128];
+    static RwRGBA ms_vehicleColourTable[NUM_VEHICLE_COLOURS];
     static VehicleDesc ms_vehicleDescs[];
     static RwTexture *ms_pLightsTexture;
     static RwTexture *ms_pLightsOnTexture;
-    static int16 ms_numWheelUpgrades[4];
-    static int16 ms_upgradeWheels[4][15];
-    static uint8 ms_currentCol[4];
+    static int16 ms_numWheelUpgrades[NUM_WHEEL_UPGRADE_CLASSES];
+    static int16 ms_upgradeWheels[NUM_WHEEL_UPGRADE_CLASSES][MAX_WHEEL_UPGRADES];
+    static uint8 ms_currentCol[NUM_VEHICLE_COLOUR_SLOTS];
     static RwTexture *ms_pRemapTexture;
     static int8 ms_compsUsed[2];
     static int8 ms_compsToUse[2];
@@ -218,8 +284,8 @@ public:
     class CLinkedUpgradeList
     {
     public:
-        int16 m_model1[30];
-        int16 m_model2[30];
+        int16 m_model1[MAX_LINKED_UPGRADES];
+        int16 m_model2[MAX_LINKED_UPGRADES];
         int32 m_number;
         CLinkedUpgradeList() { m_number = 0; }
         void AddUpgradeLink(int16 m1, int16 m2);
@@ -242,7 +308,7 @@ public:
         CClumpModelInfo::Init();
         m_vehicleType = -1;
         m_wheelId = -1;
-        m_steerAngle = 999.99f;
+        m_steerAngle = VEHICLE_STEER_ANGLE_NOT_SET;
     }
     virtual uint8 GetModelType()
     {
@@ -274,8 +340,8 @@ public:
     // Android has a ?:, as CWeapon::FireInstantHitFromCar's `seat.y + box.y` loads the box first only this way
     const CVector &GetFrontSeatPosn()
     {
-        if (m_vehicleType == 5 /* VEHICLE_TYPE_BOAT */)
-            return m_pStructure->m_positions[VEHICLE_HEADLIGHTS_POSN];
+        if (m_vehicleType == VEHICLE_TYPE_BOAT)
+            return m_pStructure->m_positions[BOAT_FRONTSEAT_POSN];
         return m_pStructure->m_positions[VEHICLE_FRONTSEAT_POSN];
     }
     const CVector &GetBackSeatPosn() { return m_pStructure->m_positions[VEHICLE_BACKSEAT_POSN]; }
@@ -349,7 +415,7 @@ public:
 private:
     void SetVehicleComponentFlags();
 public:
-    void SetGameName(const char *pName) { strncpy(m_gameName, pName, 8); }
+    void SetGameName(const char *pName) { strncpy(m_gameName, pName, VEHICLE_GAME_NAME_LENGTH); }
     const char *GetGameName() { return m_gameName; }
     void SetVehicleClass(int32 type) { m_vehicleType = type; }
     void SetWheels(int32 id, float scale, float scaleRear)
@@ -387,7 +453,7 @@ public:
     RpMaterial *GetCustomPlateMaterial() { return pCustomPlateMaterial; }
     Int32 GetNumTimesUsed() { return m_NumTimesUsed; }
     void ResetNumTimesUsed() { m_NumTimesUsed = 0; }
-    void IncreaseNumTimesUsed() { m_NumTimesUsed = MIN(m_NumTimesUsed + 1, 120); }
+    void IncreaseNumTimesUsed() { m_NumTimesUsed = MIN(m_NumTimesUsed + 1, VEHICLE_MAX_NUM_TIMES_USED); }
     void PreprocessHierarchy();
     void ReduceMaterialsInVehicle();
     static void ResetEditableMaterials(RpClump *pClump);
