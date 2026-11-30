@@ -1979,7 +1979,7 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
             {
                 if (IsThisVehicleInteresting(pVehicle))
                 {
-                    pVehicle->m_nNoOfStaticFrames = 10;
+                    pVehicle->m_nNoOfStaticFrames = PHYSICAL_MAX_STATIC_FRAMES;
                 }
                 else if (pVehicle->GetIsOnScreen())
                 {

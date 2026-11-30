@@ -1096,7 +1096,8 @@ void CPickups::DoPickUpEffects(CEntity *pEntity)
                 CCoronas::RegisterCorona((u_native)&pPickUp + 29, NULL, Colour, Colour * 0.7f, Colour * 0.7f, 255,
                                          pEntity->GetPosition(), Size, 100.0f, CCoronas::CORONATYPE_HEADLIGHT,
                                          CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, 0,
-                                         0.0f, false, 1.5f, false, 15.0f, false, false);
+                                         0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED,
+                                         false, false);
             }
         }
     }
@@ -1258,13 +1259,15 @@ void CPickups::DoCollectableEffects(CEntity *pEntity)
     {
         Brightness = 0.5f + 0.5f * CMaths::Sin(((CTimer::GetTimeInMilliseconds() + (UInt32)pEntity) & 2047) * (6.28f / 2048.0f));
         ColourMult = (14.0f - DistToPlayer) * Brightness / 14.0f;
-        CShadows::StoreStaticShadow((u_native)pEntity, SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &Coors, 2.0f, 0.0f, 0.0f,
-                                    -2.0f, 0, (UInt8)(ColourMult * 255.0f), (UInt8)(ColourMult * 255.0f),
-                                    (UInt8)(ColourMult * 255.0f), 4.0f, 1.0f, 40.0f, false, 0.0f);
+        CShadows::StoreStaticShadow((u_native)pEntity, SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &Coors, 2.0f, 0.0f,
+                                    0.0f, -2.0f, 0, (UInt8)(ColourMult * 255.0f), (UInt8)(ColourMult * 255.0f),
+                                    (UInt8)(ColourMult * 255.0f), 4.0f, 1.0f, STATIC_SHADOW_DEFAULT_DRAW_DIST, false,
+                                    0.0f);
         CCoronas::RegisterCorona((u_native)pEntity, NULL, (UInt8)(ColourMult * 255.0f), (UInt8)(ColourMult * 255.0f),
                                  (UInt8)(ColourMult * 255.0f), 255, Coors, 0.6f, 40.0f, CCoronas::CORONATYPE_TORUS,
                                  CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, 0, 0.0f,
-                                 false, 1.5f, false, 15.0f, false, false);
+                                 false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false,
+                                 false);
     }
 
     a = (CTimer::GetTimeInMilliseconds() & 4095) * (6.26f / 4096.0f);
@@ -1316,11 +1319,13 @@ void CPickups::DoMineEffects(CEntity *pEntity)
     {
         Brightness = 0.5f + 0.5f * CMaths::Sin(((CTimer::GetTimeInMilliseconds() + (UInt32)pEntity) & 511) * (6.28f / 512.0f));
         ColourMult = (20.0f - DistToPlayer) * Brightness / 20.0f;
-        CShadows::StoreStaticShadow((u_native)pEntity, SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &Coors, 2.0f, 0.0f, 0.0f,
-                                    -2.0f, 0, (UInt8)(ColourMult * 64.0f), 0, 0, 4.0f, 1.0f, 40.0f, false, 0.0f);
+        CShadows::StoreStaticShadow((u_native)pEntity, SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &Coors, 2.0f, 0.0f,
+                                    0.0f, -2.0f, 0, (UInt8)(ColourMult * 64.0f), 0, 0, 4.0f, 1.0f,
+                                    STATIC_SHADOW_DEFAULT_DRAW_DIST, false, 0.0f);
         CCoronas::RegisterCorona((u_native)pEntity, NULL, (UInt8)(ColourMult * 64.0f), 0, 0, 255, Coors, 0.6f, 60.0f,
                                  CCoronas::CORONATYPE_TORUS, CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE,
-                                 CCoronas::LOSCHECK_OFF, 0, 0.0f, false, 1.5f, false, 15.0f, false, false);
+                                 CCoronas::LOSCHECK_OFF, 0, 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false,
+                                 CORONA_DEFAULT_FADE_SPEED, false, false);
     }
 
     a = (CTimer::GetTimeInMilliseconds() & 1023) * (6.26f / 1024.0f);

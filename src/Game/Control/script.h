@@ -97,7 +97,7 @@ struct RwStream;
 #define INTRO_TEXT_X_SCALE 0.48f  // real name unknown
 #define INTRO_TEXT_Y_SCALE 1.12f  // real name unknown
 #define INTRO_TEXT_WRAP_X 182.0f  // real name unknown
-#define INTRO_TEXT_CENTRE_SIZE 640.0f  // real name unknown
+#define INTRO_TEXT_CENTRE_SIZE DEFAULT_SCREEN_WIDTH  // real name unknown: the whole screen's width
 
 // the commands' common arguments. Real names unknown: Android has the literals
 // a speed's scale: the scripts give speeds in units a second, and the game's are per 50th of a second (a frame at 50

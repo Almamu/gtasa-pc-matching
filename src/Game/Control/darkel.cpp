@@ -92,11 +92,11 @@ void CDarkel::DrawMessages()
 
         CFont::SetProportional(true);
         CFont::SetBackground(false, false);
-        CFont::SetScale(SCREEN_SCALE_X(DARKEL_TEXT_SCALE_X), (RsGlobal.screenHeight / 448.0f));
+        CFont::SetScale(SCREEN_SCALE_X(DARKEL_TEXT_SCALE_X), (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT));
         CFont::SetOrientation(FO_RIGHT);
         CFont::SetRightJustifyWrap(0.0f);
         CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
-        CFont::SetWrapx(SCREEN_SCALE_X(640.0f));
+        CFont::SetWrapx(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH));
         CFont::SetEdge(2);
         CFont::SetDropColor(CRGBA(0, 0, 0, 255));
         CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_WHITE));

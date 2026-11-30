@@ -480,7 +480,7 @@ Int8 CRunningScript::ProcessCommands500To599(Int32 CurrCommand)
         CCoronas::RegisterCorona(UniqueID, NULL, ScriptParams[6], ScriptParams[7], ScriptParams[8], 255,
                                  CVector(NewX, NewY, NewZ), *(float *)&ScriptParams[3], 450.0f, ScriptParams[4],
                                  ScriptParams[5], CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF, 0, 0.0f, false,
-                                 1.5f, false, 15.0f, false, false);
+                                 CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
         return 0;
     case COMMAND_DRAW_LIGHT:
         return 0;
