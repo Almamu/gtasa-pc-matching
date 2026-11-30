@@ -9,10 +9,14 @@ typedef struct
     float fChangeDownVelocity;
 } tGearRatio;
 
+// cTransmission::m_GearRatio's size: reverse (gear 0) and up to five forward gears. Real name unknown: Android has the
+// literal
+#define NUM_GEAR_RATIOS 6  // real name unknown
+
 class cTransmission
 {
 private:
-    tGearRatio m_GearRatio[6];
+    tGearRatio m_GearRatio[NUM_GEAR_RATIOS];
 public:
     char m_nDriveType;
     char m_nEngineType;

@@ -76,7 +76,7 @@ void cTransmission::CalculateGearForSimpleCar(float CurrentVel, uint8 &nCurrentG
 
 void cTransmission::DisplayGearRatios()
 {
-    for (int i = 0; i < 6; i++)
+    for (int i = 0; i < NUM_GEAR_RATIOS; i++)
     {
         float fScale = 1.0f / GAME_VELOCITY_CONST;
         printf("%d, max v = %3.2f, up at = %3.2f, down at = %3.2f\n", i, fScale * m_GearRatio[i].fMaxVelocity,
