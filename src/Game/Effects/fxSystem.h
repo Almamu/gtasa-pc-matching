@@ -54,11 +54,14 @@ public:
     float GetDistToPlane(FxPlane_c *plane);
 };
 
+// FxFrustumInfo_c's planes: the camera's four side planes (RwCamera's frustumPlanes from the third). Real name unknown
+#define FX_NUM_FRUSTUM_PLANES 4  // real name unknown
+
 class FxFrustumInfo_c
 {
 public:
     FxSphere_c m_boundingSphere;
-    FxPlane_c m_planes[4];
+    FxPlane_c m_planes[FX_NUM_FRUSTUM_PLANES];
     int32 IsCollision(FxSphere_c *sphere);
 };
 
@@ -117,6 +120,24 @@ public:
 
 // 0x104 bytes (FxManager_c::CreateFxSystem's operator new). PC has no m_pEntity: m_offsetMat is at 0x10
 // (SetOffsetPos), m_playStatus at 0x50 (GetPlayStatus) and the flags at 0x62 (SetLocalParticles, SetMustCreatePrts)
+// FxSystem_c's rate and time multipliers (m_rateMult_ui16, m_timeMult_ui16) are in 1000ths. Real names unknown:
+// Android has the literals
+#define FX_MULT_ONE 1000  // real name unknown
+#define FX_MULT_SCALE 1000.0f  // real name unknown
+// AddParticle: a particle is dropped this percent of the time at low and at medium quality, and the systems are made
+// with these rate multipliers there. Real names unknown: Android has the literals
+#define FX_LOW_QUALITY_SKIP_PERCENT 50  // real name unknown
+#define FX_MEDIUM_QUALITY_SKIP_PERCENT 25  // real name unknown
+#define FX_LOW_QUALITY_RATE 0.5f  // real name unknown
+#define FX_MEDIUM_QUALITY_RATE 0.75f  // real name unknown
+// AddParticle's arguments as most callers pass them: no z rotation (any negative zRot), and a light multiplier over
+// the usual limit, so the particle is at full brightness. Real names unknown: Android has the literals
+#define FX_NO_ZROT -1.0f  // real name unknown
+#define FX_LIGHT_MULT_FULL 1.2f  // real name unknown
+#define FX_LIGHT_MULT_LIMIT 0.6f  // real name unknown
+// GetBoundingBox's starting extents, before the particles grow it. Real name unknown
+#define FX_BOUNDING_BOX_EXTENT 999999.0f  // real name unknown
+
 class FxSystem_c : public ListItem_c
 {
     // FxManager_c creates, updates and destroys the systems

@@ -12,11 +12,22 @@
 // (name ours, not the original's (unconfirmed))
 #define FX_PRIM_EMITTER 0
 
+// the blend functions a primitive's m_srcBlendId and m_dstBlendId index (g_blendFunctions). Real name unknown
+#define FX_NUM_BLEND_FUNCTIONS 11  // real name unknown
+// a primitive's matrix (m_matVals_i16): its 12 values (right, up, at, pos) as signed 16-bit fractions of
+// FX_MATRIX_SCALE. Real names unknown: Android has the literals
+#define FX_NUM_MATRIX_VALUES 12  // real name unknown
+#define FX_MATRIX_SCALE 32767.0f  // real name unknown
+// FxSystemBP_c::Load's texture names: up to FX_MAX_PRIMS primitives with FX_NUM_PRIM_TEXTURES each
+// (m_texturePtr to m_texturePtr4). Real names unknown: Android has the literals
+#define FX_MAX_PRIMS 8  // real name unknown
+#define FX_NUM_PRIM_TEXTURES 4  // real name unknown
+
 class FxPrim_c;
 class FxPrtMult_c;
 class FxSystem_c;
 
-extern RwBlendFunction g_blendFunctions[11];
+extern RwBlendFunction g_blendFunctions[FX_NUM_BLEND_FUNCTIONS];
 
 class Particle_c : public ListItem_c
 {

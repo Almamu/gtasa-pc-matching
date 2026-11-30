@@ -16,7 +16,7 @@
 
 // a LOD distance stored as fixed point. libGTASA's rows put all of each `x / 64.0f` (the load, the conversion and the
 // multiply) at one column: a macro (#2777). real name unknown: named from what it does
-#define FX_DIV64(x) ((x) / 64.0f)
+#define FX_DIV64(x) ((x) / FX_LOD_SCALE)
 
 // in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
 RwIm3DVertex *g_pVertex3d;
@@ -76,7 +76,7 @@ void RenderAddTri(float x1, float y1, float z1, float x2, float y2, float z2, fl
 
     g_numTris++;
 
-    if (g_numVertices >= 2045 || g_numTris >= 4095)
+    if (g_numVertices >= TEMPBUFFERVERTSIZE - 3 || g_numTris >= 4095)
     {
         if (RwIm3DTransform(TempVertexBuffer.m_3d, g_numTris * 3, g_pMatrix, g_rwFlags))
         {
@@ -183,7 +183,7 @@ void RotateVecAboutVec(RwV3d *vecRes, RwV3d *vec, RwV3d *axis, float angle)
 
 void *FxEmitterPrt_c::operator new[](size_t nSize)
 {
-    return g_fxMan.m_fxMemPool.GetMem(nSize, 4);
+    return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
 }
 
 FxEmitterBP_c::FxEmitterBP_c()
@@ -197,7 +197,7 @@ FxEmitterBP_c::~FxEmitterBP_c()
 
 void *FxEmitterBP_c::operator new(size_t nSize)
 {
-    return g_fxMan.m_fxMemPool.GetMem(nSize, 4);
+    return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
 }
 
 // From here on in libGTASA's definition order (its fxEmitter.cpp:404-2179): the held functions then come out after
@@ -352,7 +352,8 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
 
             CVector pos = prtPtr->m_pos;
             CVector vel(0.0f, 0.0f, 0.0f);
-            g_fx.m_fxSysSmokeHuge->AddParticle(&pos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+            g_fx.m_fxSysSmokeHuge->AddParticle(&pos, &vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL,
+                                                 FX_LIGHT_MULT_LIMIT, false);
         }
 
         RwMatrix *pPrtMat = g_fxMan.FxRwMatrixCreate();
@@ -447,7 +448,7 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
             prtAt = camMat->at;
         }
 
-        if (prtPtr->m_zRot != 255)
+        if (prtPtr->m_zRot != FX_PRT_NO_ZROT)
         {
             prtPtr->m_currRot = prtPtr->m_zRot * 2.0f;
         }
@@ -475,18 +476,18 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
 
         g_fxMan.FxRwMatrixDestroy(pPrtMat);
 
-        renderInfo.size.x = renderInfo.size.x + (prtPtr->m_randR / 255.0f - 0.5f) * renderInfo.sizeBias.x;
-        renderInfo.size.y = renderInfo.size.y + (prtPtr->m_randG / 255.0f - 0.5f) * renderInfo.sizeBias.y;
+        renderInfo.size.x = renderInfo.size.x + (prtPtr->m_randR / FX_PRT_MULT_SCALE - 0.5f) * renderInfo.sizeBias.x;
+        renderInfo.size.y = renderInfo.size.y + (prtPtr->m_randG / FX_PRT_MULT_SCALE - 0.5f) * renderInfo.sizeBias.y;
 
         // statics in libGTASA's DWARF (849/850, plain floats, before the parameters), which mobile's fade folds
         // in. PC has no fade and doesn't read them (unused, they cost nothing under cl, nor as plain consts now)
         static float fadeAreaStart = 2.0f;
         static float fadeAreaEnd = 4.0f;
 
-        if (prtPtr->m_multSize < 255)
+        if (prtPtr->m_multSize < FX_PRT_MULT_ONE)
         {
-            renderInfo.size.x = renderInfo.size.x * (prtPtr->m_multSize / 255.0f);
-            renderInfo.size.y = renderInfo.size.y * (prtPtr->m_multSize / 255.0f);
+            renderInfo.size.x = renderInfo.size.x * (prtPtr->m_multSize / FX_PRT_MULT_SCALE);
+            renderInfo.size.y = renderInfo.size.y * (prtPtr->m_multSize / FX_PRT_MULT_SCALE);
         }
 
         float red = renderInfo.colour.red;
@@ -496,9 +497,9 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
 
         if (renderInfo.colId == FX_COLOUR_RANGE)
         {
-            red = (renderInfo.colour2.red - red) * (prtPtr->m_randR / 255.0f) + red;
-            green = (renderInfo.colour2.green - green) * (prtPtr->m_randG / 255.0f) + green;
-            blue = (renderInfo.colour2.blue - blue) * (prtPtr->m_randB / 255.0f) + blue;
+            red = (renderInfo.colour2.red - red) * (prtPtr->m_randR / FX_PRT_MULT_SCALE) + red;
+            green = (renderInfo.colour2.green - green) * (prtPtr->m_randG / FX_PRT_MULT_SCALE) + green;
+            blue = (renderInfo.colour2.blue - blue) * (prtPtr->m_randB / FX_PRT_MULT_SCALE) + blue;
         }
         else if (renderInfo.colId == FX_COLOUR_BRIGHT)
         {
@@ -534,24 +535,24 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
             }
         }
 
-        if (prtPtr->m_multR < 255)
+        if (prtPtr->m_multR < FX_PRT_MULT_ONE)
         {
-            red = (prtPtr->m_multR / 255.0f) * red;
+            red = (prtPtr->m_multR / FX_PRT_MULT_SCALE) * red;
         }
 
-        if (prtPtr->m_multG < 255)
+        if (prtPtr->m_multG < FX_PRT_MULT_ONE)
         {
-            green = (prtPtr->m_multG / 255.0f) * green;
+            green = (prtPtr->m_multG / FX_PRT_MULT_SCALE) * green;
         }
 
-        if (prtPtr->m_multB < 255)
+        if (prtPtr->m_multB < FX_PRT_MULT_ONE)
         {
-            blue = (prtPtr->m_multB / 255.0f) * blue;
+            blue = (prtPtr->m_multB / FX_PRT_MULT_SCALE) * blue;
         }
 
-        if (prtPtr->m_multA < 255)
+        if (prtPtr->m_multA < FX_PRT_MULT_ONE)
         {
-            alpha = (prtPtr->m_multA / 255.0f) * alpha;
+            alpha = (prtPtr->m_multA / FX_PRT_MULT_SCALE) * alpha;
         }
 
         if (renderInfo.isSelfLit)
@@ -562,7 +563,7 @@ void FxEmitterBP_c::Render(RwCamera *camPtr, uint32 txdHashKey, float brightness
         }
         else
         {
-            if (prtPtr->m_brightness <= 100)
+            if (prtPtr->m_brightness <= FX_PRT_FULL_BRIGHTNESS)
             {
                 brightness = prtPtr->m_brightness * 0.01f;
             }
@@ -741,7 +742,7 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera *camPtr, uint32 txdHashKey, float br
             prtAt = camMat->at;
         }
 
-        if (prtPtr->m_zRot != 255)
+        if (prtPtr->m_zRot != FX_PRT_NO_ZROT)
         {
             prtPtr->m_currRot = prtPtr->m_zRot * 2.0f;
         }
@@ -769,13 +770,15 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera *camPtr, uint32 txdHashKey, float br
 
         g_fxMan.FxRwMatrixDestroy(pPrtMat);
 
-        renderInfo.size.x = renderInfo.size.x + (((prtPtr->m_randR / 255.0f) - 0.5f) * renderInfo.sizeBias.x);
-        renderInfo.size.y = renderInfo.size.y + (((prtPtr->m_randG / 255.0f) - 0.5f) * renderInfo.sizeBias.y);
+        renderInfo.size.x =
+            renderInfo.size.x + (((prtPtr->m_randR / FX_PRT_MULT_SCALE) - 0.5f) * renderInfo.sizeBias.x);
+        renderInfo.size.y =
+            renderInfo.size.y + (((prtPtr->m_randG / FX_PRT_MULT_SCALE) - 0.5f) * renderInfo.sizeBias.y);
 
-        if (prtPtr->m_multSize < 255)
+        if (prtPtr->m_multSize < FX_PRT_MULT_ONE)
         {
-            renderInfo.size.x = renderInfo.size.x * (prtPtr->m_multSize / 255.0f);
-            renderInfo.size.y = renderInfo.size.y * (prtPtr->m_multSize / 255.0f);
+            renderInfo.size.x = renderInfo.size.x * (prtPtr->m_multSize / FX_PRT_MULT_SCALE);
+            renderInfo.size.y = renderInfo.size.y * (prtPtr->m_multSize / FX_PRT_MULT_SCALE);
         }
 
         renderInfo.colour.red = 0;
@@ -852,7 +855,7 @@ void FxEmitterBP_c::RenderHeatHaze(RwCamera *camPtr, uint32 txdHashKey, float br
 
 bool8 FxEmitterBP_c::UpdateParticle(float deltaTime, FxEmitterPrt_c *prtPtr)
 {
-    deltaTime = (prtPtr->m_fxSysPtr->m_timeMult_ui16 / 1000.0f) * deltaTime;
+    deltaTime = (prtPtr->m_fxSysPtr->m_timeMult_ui16 / FX_MULT_SCALE) * deltaTime;
 
     prtPtr->m_currLife += deltaTime;
 
@@ -904,29 +907,29 @@ bool8 FxEmitterBP_c::UpdateParticle(float deltaTime, FxEmitterPrt_c *prtPtr)
         {
             float d = prtPtr->m_randR / 128.0f;
             float rotSpeed = movementInfo.rot[0] + d * (movementInfo.rot[1] - movementInfo.rot[0]);
-            float rotFrame = deltaTime * rotSpeed * prtPtr->m_multRot / 255.0f;
+            float rotFrame = deltaTime * rotSpeed * prtPtr->m_multRot / FX_PRT_MULT_SCALE;
             prtPtr->m_currRot += rotFrame;
         }
         else
         {
             float d = (prtPtr->m_randR - 128.0f) / 128.0f;
             float rotSpeed = movementInfo.rot[2] + d * (movementInfo.rot[3] - movementInfo.rot[2]);
-            float rotFrame = deltaTime * rotSpeed * prtPtr->m_multRot / 255.0f;
+            float rotFrame = deltaTime * rotSpeed * prtPtr->m_multRot / FX_PRT_MULT_SCALE;
             prtPtr->m_currRot -= rotFrame;
         }
     }
     else if (movementInfo.rot[0] > 0.0f || movementInfo.rot[1] > 0.0f)
     {
-        float d = prtPtr->m_randR / 255.0f;
+        float d = prtPtr->m_randR / FX_PRT_MULT_SCALE;
         float rotSpeed = movementInfo.rot[0] + d * (movementInfo.rot[1] - movementInfo.rot[0]);
-        float rotFrame = deltaTime * rotSpeed * prtPtr->m_multRot / 255.0f;
+        float rotFrame = deltaTime * rotSpeed * prtPtr->m_multRot / FX_PRT_MULT_SCALE;
         prtPtr->m_currRot += rotFrame;
     }
     else if (movementInfo.rot[2] > 0.0f || movementInfo.rot[3] > 0.0f)
     {
-        float d = prtPtr->m_randR / 255.0f;
+        float d = prtPtr->m_randR / FX_PRT_MULT_SCALE;
         float rotSpeed = movementInfo.rot[2] + d * (movementInfo.rot[3] - movementInfo.rot[2]);
-        float rotFrame = deltaTime * rotSpeed * prtPtr->m_multRot / 255.0f;
+        float rotFrame = deltaTime * rotSpeed * prtPtr->m_multRot / FX_PRT_MULT_SCALE;
         prtPtr->m_currRot -= rotFrame;
     }
 
@@ -1084,7 +1087,7 @@ void FxEmitter_c::CreateParticles(float currTime, float deltaTime)
     m_bpPtr->m_fxInfoMan.ProcessEmissionInfo(currTime, deltaTime, m_fxSysPtr->m_bpPtr->m_length,
                                              m_fxSysPtr->m_useConstTime, &emissionInfo);
 
-    float rateMult = m_fxSysPtr->m_rateMult_ui16 / 1000.0f;
+    float rateMult = m_fxSysPtr->m_rateMult_ui16 / FX_MULT_SCALE;
 
     float fadeRatio;
     float lodStart = FX_DIV64(((FxEmitterBP_c *)m_bpPtr)->m_lodStart_ui16);
@@ -1169,20 +1172,20 @@ FxEmitterPrt_c *FxEmitter_c::CreateParticle(EmissionInfo_t *emissionInfo, RwMatr
             fxMults->m_life * (emissionInfo->life.x + FX_RAND_SIGNED() * emissionInfo->life.y);
         prtPtr->m_currLife = 0.0f;
         prtPtr->m_fxSysPtr = m_fxSysPtr;
-        prtPtr->m_multR = fxMults->m_red * 255.0f;
-        prtPtr->m_multG = fxMults->m_green * 255.0f;
-        prtPtr->m_multB = fxMults->m_blue * 255.0f;
-        prtPtr->m_multA = fxMults->m_alpha * 255.0f;
-        prtPtr->m_multSize = fxMults->m_size * 255.0f;
-        prtPtr->m_multRot = fxMults->m_rot * 255.0f;
+        prtPtr->m_multR = fxMults->m_red * FX_PRT_MULT_SCALE;
+        prtPtr->m_multG = fxMults->m_green * FX_PRT_MULT_SCALE;
+        prtPtr->m_multB = fxMults->m_blue * FX_PRT_MULT_SCALE;
+        prtPtr->m_multA = fxMults->m_alpha * FX_PRT_MULT_SCALE;
+        prtPtr->m_multSize = fxMults->m_size * FX_PRT_MULT_SCALE;
+        prtPtr->m_multRot = fxMults->m_rot * FX_PRT_MULT_SCALE;
         prtPtr->m_localToSystem = createLocal;
-        prtPtr->m_randR = (0.0f + (rand() % 10000) * 0.0001f) * 255.0f;
-        prtPtr->m_randG = (0.0f + (rand() % 10000) * 0.0001f) * 255.0f;
-        prtPtr->m_randB = (0.0f + (rand() % 10000) * 0.0001f) * 255.0f;
-        prtPtr->m_brightness = brightness * 100.0f;
+        prtPtr->m_randR = (0.0f + (rand() % 10000) * 0.0001f) * FX_PRT_MULT_SCALE;
+        prtPtr->m_randG = (0.0f + (rand() % 10000) * 0.0001f) * FX_PRT_MULT_SCALE;
+        prtPtr->m_randB = (0.0f + (rand() % 10000) * 0.0001f) * FX_PRT_MULT_SCALE;
+        prtPtr->m_brightness = brightness * FX_PRT_BRIGHTNESS_SCALE;
         prtPtr->m_currRot =
             emissionInfo->rot[0] + (0.0f + (rand() % 10000) * 0.0001f) * (emissionInfo->rot[1] - emissionInfo->rot[0]);
-        prtPtr->m_zRot = 255;
+        prtPtr->m_zRot = FX_PRT_NO_ZROT;
 
         if (prtPtr->m_localToSystem)
         {

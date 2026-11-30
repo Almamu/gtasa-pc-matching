@@ -10,12 +10,12 @@
 #include "Ped.h"
 
 // Android's (its Gangs.cpp:7-9), the file's .data (8d1344-8d1368)
-UInt8 gaGangColoursR[10] = {200, 70, 255, 0, 255, 200, 240, 0, 255, 255};
-UInt8 gaGangColoursG[10] = {0, 200, 200, 0, 220, 200, 140, 200, 255, 255};
-UInt8 gaGangColoursB[10] = {200, 0, 0, 200, 190, 200, 240, 255, 255, 255};
+UInt8 gaGangColoursR[NUM_GANGS] = {200, 70, 255, 0, 255, 200, 240, 0, 255, 255};
+UInt8 gaGangColoursG[NUM_GANGS] = {0, 200, 200, 0, 220, 200, 140, 200, 255, 255};
+UInt8 gaGangColoursB[NUM_GANGS] = {200, 0, 0, 200, 190, 200, 240, 255, 255, 255};
 
-CGangInfo CGangs::Gang[10];
-bool CGangs::GangAttackWithCops[10];
+CGangInfo CGangs::Gang[NUM_GANGS];
+bool CGangs::GangAttackWithCops[NUM_GANGS];
 
 void CGangs::SetWillAttackPlayerWithCops(ePedType pedType, bool b)
 {

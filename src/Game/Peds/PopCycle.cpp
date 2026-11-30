@@ -20,13 +20,13 @@
 
 #include "../Control/darkel.h"
 
-uint8 CPopCycle::m_nMaxNumPeds[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
-uint8 CPopCycle::m_nMaxNumCars[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
-uint8 CPopCycle::m_nPercDealers[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
-uint8 CPopCycle::m_nPercGang[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
-uint8 CPopCycle::m_nPercCops[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
-uint8 CPopCycle::m_nPercOther[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
-uint8 CPopCycle::m_nPercTypeGroup[12][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES][POPCYCLE_TYPEGROUPS];
+uint8 CPopCycle::m_nMaxNumPeds[POPCYCLE_TIMESLOTS][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
+uint8 CPopCycle::m_nMaxNumCars[POPCYCLE_TIMESLOTS][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
+uint8 CPopCycle::m_nPercDealers[POPCYCLE_TIMESLOTS][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
+uint8 CPopCycle::m_nPercGang[POPCYCLE_TIMESLOTS][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
+uint8 CPopCycle::m_nPercCops[POPCYCLE_TIMESLOTS][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
+uint8 CPopCycle::m_nPercOther[POPCYCLE_TIMESLOTS][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES];
+uint8 CPopCycle::m_nPercTypeGroup[POPCYCLE_TIMESLOTS][POPCYCLE_TIMESOFWEEK][POPCYCLE_ZONETYPES][POPCYCLE_TYPEGROUPS];
 Int32 CPopCycle::m_nCurrentTimeIndex;
 Int32 CPopCycle::m_nCurrentTimeOfWeek;
 Int32 CPopCycle::m_nCurrentZoneType;
@@ -61,7 +61,7 @@ enum
 
 #include "../Core/Globals.h"
 
-static float aDealerIncreaseOdds[15] = {0.05f, 0.2f, 0.3f, 0.35f, 0.4f, 0.5f, 0.55f, 0.6f,
+static float aDealerIncreaseOdds[POPCYCLE_MAX_DEALER_STRENGTH] = {0.05f, 0.2f, 0.3f, 0.35f, 0.4f, 0.5f, 0.55f, 0.6f,
                                               0.65f, 0.7f, 0.7f, 0.7f,  0.7f, 0.7f, 0.7f};
 
 void CPopCycle::Update()
@@ -97,7 +97,7 @@ void CPopCycle::Update()
     CPlayerInfo *pPlayer;
     CVector PlayerPos = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
 
-    if (PlayerPos.z < 950.0f || m_pCurrZoneInfo == NULL)
+    if (PlayerPos.z < POP_INTERIOR_MIN_Z || m_pCurrZoneInfo == NULL)
     {
         m_pCurrZoneInfo = CTheZones::GetZoneInfo(&PlayerPos, &m_pCurrZone);
         m_nCurrentZoneType = m_pCurrZoneInfo->ZonePopulationType;
@@ -119,7 +119,7 @@ ePedType CPopCycle::PickGangToCreateMembersOf()
         return (ePedType)CGeneral::GetRandomNumberInRange(PEDTYPE_GANG1, PEDTYPE_GANG9);
 
     float TotalGangStrength = 0.0f;
-    for (Int32 Gang = 0; Gang < 10; Gang++)
+    for (Int32 Gang = 0; Gang < NUM_GANGS; Gang++)
         TotalGangStrength += m_pCurrZoneInfo->aGangStrengths[Gang];
 
     if (TotalGangStrength <= 0.0f)
@@ -127,7 +127,7 @@ ePedType CPopCycle::PickGangToCreateMembersOf()
 
     float HighestDeficit = 0.0f;
     Int32 GangWithHighestDeficit = 0;
-    for (Int32 Gang = 0; Gang < 10; Gang++)
+    for (Int32 Gang = 0; Gang < NUM_GANGS; Gang++)
     {
         float PercWeShouldHave = m_pCurrZoneInfo->aGangStrengths[Gang] / TotalGangStrength;
         float PercWeHave = CPopulation::ms_nNumGang[Gang] / m_NumGangs_Peds;
@@ -156,7 +156,7 @@ bool CPopCycle::FindNewPedType(ePedType *pNewPedType, Int32 *pNewPedMI, bool bNo
 
     float DealerShortage = m_NumDealers_Peds - CPopulation::ms_nNumDealers;
     float GangShortage = 0.0f;
-    for (Int32 C = 0; C < 10; C++)
+    for (Int32 C = 0; C < NUM_GANGS; C++)
         GangShortage += CPopulation::ms_nNumGang[C];
     GangShortage = m_NumGangs_Peds - GangShortage;
     if (CPopulation::m_bOnlyCreateRandomGangMembers)
@@ -250,7 +250,7 @@ void CPopCycle::UpdatePercentages()
     m_fPercDealers = MIN(0.1f, m_pCurrZoneInfo->DealerStrength / 100.0f);
 
     TotalGangStrength = 0;
-    for (Int32 C = 0; C < 10; C++)
+    for (Int32 C = 0; C < NUM_GANGS; C++)
         TotalGangStrength += m_pCurrZoneInfo->aGangStrengths[C];
 
     m_fPercGangs = MIN(0.5f, TotalGangStrength / 100.0f);
@@ -525,10 +525,11 @@ void CPopCycle::UpdateDealerStrengths()
                     CTheZones::ZoneInfoArray[Zone].aGangStrengths[2] > 10)
                 {
                     if (CGeneral::GetRandomNumberInRange(0.0f, 1.0f) <
-                            aDealerIncreaseOdds[CTheZones::ZoneInfoArray[Zone].DealerStrength < 14
+                            aDealerIncreaseOdds[CTheZones::ZoneInfoArray[Zone].DealerStrength <
+                                                        POPCYCLE_MAX_DEALER_STRENGTH - 1
                                                     ? CTheZones::ZoneInfoArray[Zone].DealerStrength
-                                                    : 14] &&
-                        CTheZones::ZoneInfoArray[Zone].DealerStrength < 15)
+                                                    : POPCYCLE_MAX_DEALER_STRENGTH - 1] &&
+                        CTheZones::ZoneInfoArray[Zone].DealerStrength < POPCYCLE_MAX_DEALER_STRENGTH)
                     {
                         CTheZones::ZoneInfoArray[Zone].DealerStrength++;
                     }
@@ -543,7 +544,7 @@ void CPopCycle::UpdateAreaDodgyness()
     m_fCurrentZoneDodgyness = 0.0f;
     m_fCurrentZoneDodgyness += m_pCurrZoneInfo->DealerStrength * 0.07f;
 
-    for (Int32 Gang = 0; Gang < 10; Gang++)
+    for (Int32 Gang = 0; Gang < NUM_GANGS; Gang++)
         m_fCurrentZoneDodgyness += m_pCurrZoneInfo->aGangStrengths[Gang] * 0.01f;
 
     m_fCurrentZoneDodgyness = MIN(m_fCurrentZoneDodgyness, 1.0f);
@@ -553,7 +554,7 @@ void CPopCycle::UpdateIsGangArea()
 {
     Int32 TotalGangStrength = 0;
 
-    for (Int32 Gang = 0; Gang < 10; Gang++)
+    for (Int32 Gang = 0; Gang < NUM_GANGS; Gang++)
         TotalGangStrength += m_pCurrZoneInfo->aGangStrengths[Gang];
 
     m_bCurrentZoneIsGangArea = TotalGangStrength > 20;

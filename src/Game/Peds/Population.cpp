@@ -77,15 +77,15 @@
 // (docs/symptoms/2026-11-20-1342-*), then the header constants and the three CVectors. These are Android's, with the
 // groups' arrays first. Android has no initialisers on them; the `= 0`s stand for what the PC binary shows and neither
 // binary can spell out. Android's bZoneChangeHasHappened has no place in it.
-UInt16 CPopulation::m_PedGroups[57][21];
-UInt16 CPopulation::m_CarGroups[34][23];
-Int16 CPopulation::m_nNumPedsInGroup[57];
-Int16 CPopulation::m_nNumCarsInGroup[34];
+UInt16 CPopulation::m_PedGroups[NUM_PED_GROUPS][MAX_PEDS_IN_PED_GROUP];
+UInt16 CPopulation::m_CarGroups[NUM_CAR_GROUPS][MAX_CARS_IN_CAR_GROUP];
+Int16 CPopulation::m_nNumPedsInGroup[NUM_PED_GROUPS];
+Int16 CPopulation::m_nNumCarsInGroup[NUM_CAR_GROUPS];
 Int32 CPopulation::ms_nNumCivMale;
 Int32 CPopulation::ms_nNumCivFemale;
 Int32 CPopulation::ms_nNumCop;
 Int32 CPopulation::ms_nNumEmergency;
-Int32 CPopulation::ms_nNumGang[10];
+Int32 CPopulation::ms_nNumGang[NUM_GANGS];
 Int32 CPopulation::ms_nNumDealers;
 Int32 CPopulation::ms_nTotalCarPassengerPeds;
 Int32 CPopulation::ms_nTotalCivPeds;
@@ -94,7 +94,7 @@ Int32 CPopulation::ms_nTotalPeds;
 Int32 CPopulation::ms_nTotalMissionPeds;
 UInt8 CPopulation::m_CountDownToPedsAtStart;
 bool CPopulation::m_bIsHospital;
-CLoadedCarGroup CPopulation::m_LoadedGangCars[11];
+CLoadedCarGroup CPopulation::m_LoadedGangCars[NUM_LOADED_GANG_CAR_GROUPS];
 CLoadedCarGroup CPopulation::m_AppropriateLoadedCars;
 CLoadedCarGroup CPopulation::m_InAppropriateLoadedCars;
 CLoadedCarGroup CPopulation::m_LoadedBoats;
@@ -112,9 +112,9 @@ CVector CPopulation::RegenerationFront;
 // the file's .data (8d2530), Android's
 float CPopulation::PedDensityMultiplier = 1.0f;
 Int32 CPopulation::m_AllRandomPedsThisType = -1;
-Int32 CPopulation::MaxNumberOfPedsInUse = 25;
-Int32 CPopulation::NumberOfPedsInUseInterior = 40;
-UInt32 CPopulation::m_TranslationArray[33][3] = {
+Int32 CPopulation::MaxNumberOfPedsInUse = POP_DEFAULT_MAX_PEDS;
+Int32 CPopulation::NumberOfPedsInUseInterior = POP_DEFAULT_MAX_PEDS_INTERIOR;
+UInt32 CPopulation::m_TranslationArray[NUM_POP_PED_GROUPS][POP_WORLD_ZONES] = {
     {0, 1, 2},    {3, 4, 5},    {6, 7, 8},    {9, 9, 9},    {10, 10, 10}, {11, 12, 13}, {14, 15, 16},
     {17, 18, 19}, {20, 21, 22}, {23, 24, 25}, {26, 27, 28}, {29, 29, 29}, {30, 31, 32}, {33, 34, 35},
     {36, 37, 38}, {39, 39, 39}, {40, 40, 40}, {41, 41, 41}, {42, 42, 42}, {43, 43, 43}, {44, 44, 44},
@@ -128,7 +128,7 @@ void CPopulation::Initialise()
     ms_nNumCivFemale = 0;
     ms_nNumCop = 0;
     ms_nNumEmergency = 0;
-    for (Int32 C = 0; C < 10; C++)
+    for (Int32 C = 0; C < NUM_GANGS; C++)
     {
         ms_nNumGang[C] = 0;
     }
@@ -144,8 +144,8 @@ void CPopulation::Initialise()
 
     PedDensityMultiplier = 1.0f;
     m_AllRandomPedsThisType = -1;
-    MaxNumberOfPedsInUse = 25;
-    NumberOfPedsInUseInterior = 40;
+    MaxNumberOfPedsInUse = POP_DEFAULT_MAX_PEDS;
+    NumberOfPedsInUseInterior = POP_DEFAULT_MAX_PEDS_INTERIOR;
     bInPoliceStation = false;
     m_bDontCreateRandomGangMembers = false;
     m_bOnlyCreateRandomGangMembers = false;
@@ -167,13 +167,13 @@ void CPopulation::Update(bool bAddPeds)
     case WEATHERREGION_DEFAULT:
     case WEATHERREGION_LA:
     case WEATHERREGION_DESERT:
-        CurrentWorldZone = 0;
+        CurrentWorldZone = POP_WORLD_ZONE_DEFAULT;
         break;
     case WEATHERREGION_SF:
-        CurrentWorldZone = 1;
+        CurrentWorldZone = POP_WORLD_ZONE_SF;
         break;
     case WEATHERREGION_VEGAS:
-        CurrentWorldZone = 2;
+        CurrentWorldZone = POP_WORLD_ZONE_VEGAS;
         break;
     }
 
@@ -195,7 +195,7 @@ void CPopulation::Update(bool bAddPeds)
     {
         ms_nTotalCivPeds = ms_nNumCivMale + ms_nNumCivFemale;
         ms_nTotalGangPeds = 0;
-        for (Int32 C = 0; C < 10; C++)
+        for (Int32 C = 0; C < NUM_GANGS; C++)
         {
             ms_nTotalGangPeds += ms_nNumGang[C];
         }
@@ -203,18 +203,23 @@ void CPopulation::Update(bool bAddPeds)
 
         if (!CCutsceneMgr::IsCutsceneProcessing() && bAddPeds)
         {
-            bool bMorePedsNeeded =
-                AddToPopulation(TheCamera.GenerationDistMultiplier * 42.5f * PedCreationDistMultiplier(),
-                                TheCamera.GenerationDistMultiplier * 50.5f * PedCreationDistMultiplier(),
-                                25.0f * PedCreationDistMultiplier() - 10.0f, 25.0f * PedCreationDistMultiplier());
+            bool bMorePedsNeeded = AddToPopulation(
+                TheCamera.GenerationDistMultiplier * POP_PED_CREATION_MIN_DIST * PedCreationDistMultiplier(),
+                TheCamera.GenerationDistMultiplier * POP_PED_CREATION_MAX_DIST * PedCreationDistMultiplier(),
+                POP_PED_CREATION_CLOSE_DIST * PedCreationDistMultiplier() - 10.0f,
+                POP_PED_CREATION_CLOSE_DIST * PedCreationDistMultiplier());
 
             if (bMorePedsNeeded)
             {
-                GeneratePedsAtAttractors(FindPlayerCentreOfWorld(CWorld::PlayerInFocus),
-                                         TheCamera.GenerationDistMultiplier * 42.5f * PedCreationDistMultiplier(),
-                                         TheCamera.GenerationDistMultiplier * 50.5f * PedCreationDistMultiplier(),
-                                         25.0f * PedCreationDistMultiplier() - 10.0f,
-                                         25.0f * PedCreationDistMultiplier(), !CGame::currArea ? -1 : 7, 1);
+                GeneratePedsAtAttractors(
+                    FindPlayerCentreOfWorld(CWorld::PlayerInFocus),
+                    TheCamera.GenerationDistMultiplier * POP_PED_CREATION_MIN_DIST * PedCreationDistMultiplier(),
+                    TheCamera.GenerationDistMultiplier * POP_PED_CREATION_MAX_DIST * PedCreationDistMultiplier(),
+                    POP_PED_CREATION_CLOSE_DIST * PedCreationDistMultiplier() - 10.0f,
+                    POP_PED_CREATION_CLOSE_DIST * PedCreationDistMultiplier(),
+                    !CGame::currArea ? CDecisionMakerTypes::DEFAULT_DECISION_MAKER
+                                     : CDecisionMakerTypes::DECISION_MAKER_PED_INDOORS,
+                    1);
             }
         }
     }
@@ -228,19 +233,21 @@ void CPopulation::GeneratePedsAtStartOfGame()
     {
         ms_nTotalCivPeds = ms_nNumCivMale + ms_nNumCivFemale;
         ms_nTotalGangPeds = 0;
-        for (Int32 C = 0; C < 10; C++)
+        for (Int32 C = 0; C < NUM_GANGS; C++)
         {
             ms_nTotalGangPeds += ms_nNumGang[C];
         }
         ms_nTotalPeds =
             ms_nTotalCivPeds + ms_nTotalGangPeds + ms_nNumCop + ms_nNumEmergency - ms_nTotalCarPassengerPeds;
 
-        AddToPopulation(10.0f, 50.5f * PedCreationDistMultiplier(), 10.0f, 50.5f * PedCreationDistMultiplier());
+        AddToPopulation(10.0f, POP_PED_CREATION_MAX_DIST * PedCreationDistMultiplier(), 10.0f,
+                        POP_PED_CREATION_MAX_DIST * PedCreationDistMultiplier());
     }
 
     // PC doesn't clear m_bIsHospital here, where Android does
-    GeneratePedsAtAttractors(FindPlayerCentreOfWorld(CWorld::PlayerInFocus), 10.0f, 50.5f * PedCreationDistMultiplier(),
-                             10.0f, 50.5f * PedCreationDistMultiplier(), -1, 1);
+    GeneratePedsAtAttractors(FindPlayerCentreOfWorld(CWorld::PlayerInFocus), 10.0f,
+                             POP_PED_CREATION_MAX_DIST * PedCreationDistMultiplier(), 10.0f,
+                             POP_PED_CREATION_MAX_DIST * PedCreationDistMultiplier(), -1, 1);
 }
 
 float CPopulation::FindDummyDistForModel(Int32 ModelIndex)
@@ -345,8 +352,9 @@ void CPopulation::ManagePed(CPed *pPed, const CVector &vecCentre)
         {
             int32 timeSinceDead = CTimer::GetTimeInMilliseconds() - pPed->m_nTimeOfDeath;
             if (pPed->GetPedState() == PED_DEAD &&
-                (timeSinceDead > 30000 || ((bool8)CDarkel::FrenzyOnGoing() && timeSinceDead > 15000) ||
-                 (timeSinceDead > 8000 && CGangWars::GangWarFightingGoingOn())))
+                (timeSinceDead > POP_DEAD_PED_FADE_TIME ||
+                 ((bool8)CDarkel::FrenzyOnGoing() && timeSinceDead > POP_DEAD_PED_FADE_TIME_FRENZY) ||
+                 (timeSinceDead > POP_DEAD_PED_FADE_TIME_GANG_WAR && CGangWars::GangWarFightingGoingOn())))
             {
                 pPed->m_nPedFlags.bFadeOut = true;
             }
@@ -366,23 +374,25 @@ void CPopulation::ManagePed(CPed *pPed, const CVector &vecCentre)
                     float fDist = pPed->fRemoveRangeMultiplier * Dist;
                     if (pPed->GetPedType() >= PEDTYPE_GANG1 && pPed->GetPedType() <= PEDTYPE_GANG10)
                     {
-                        fDist -= 30.0f;
+                        fDist -= POP_GANG_EXTRA_DIST;
                     }
                     else if (pPed->m_nPedFlags.bDeadPedInFrontOfCar && pPed->m_pMyAccidentVehicle)
                     {
                         fDist = 0.0f;
                     }
 
-                    if (fDist > 65.0f * TheCamera.GenerationDistMultiplier * PedCreationDistMultiplier())
+                    if (fDist >
+                        POP_PED_REMOVAL_FAR_DIST * TheCamera.GenerationDistMultiplier * PedCreationDistMultiplier())
                     {
                         bRemovePed = true;
                     }
                     else if (!pPed->m_nPedFlags.bCullExtraFarAway &&
-                             fDist > PedCreationDistMultiplier() * TheCamera.GenerationDistMultiplier * 54.5f)
+                             fDist > PedCreationDistMultiplier() * TheCamera.GenerationDistMultiplier *
+                                         POP_PED_REMOVAL_DIST)
                     {
                         bRemovePed = true;
                     }
-                    else if (fDist > 25.0f * PedCreationDistMultiplier())
+                    else if (fDist > POP_PED_REMOVAL_OFFSCREEN_DIST * PedCreationDistMultiplier())
                     {
                         bool bPedIsOnScreen = pPed->GetIsOnScreen();
 
@@ -406,17 +416,21 @@ void CPopulation::ManagePed(CPed *pPed, const CVector &vecCentre)
                         if (bPedIsOnScreen)
                         {
                             if (pPed->GetPedType() == PEDTYPE_COP)
-                                pPed->DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 10000;
+                                pPed->DontUseSmallerRemovalRange =
+                                    CTimer::GetTimeInMilliseconds() + POP_COP_ONSCREEN_KEEP_TIME;
                             else
-                                pPed->DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 4000;
+                                pPed->DontUseSmallerRemovalRange =
+                                    CTimer::GetTimeInMilliseconds() + POP_PED_ONSCREEN_KEEP_TIME;
                         }
                     }
                     else
                     {
                         if (pPed->GetPedType() == PEDTYPE_COP)
-                            pPed->DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 10000;
+                            pPed->DontUseSmallerRemovalRange =
+                                CTimer::GetTimeInMilliseconds() + POP_COP_ONSCREEN_KEEP_TIME;
                         else
-                            pPed->DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 4000;
+                            pPed->DontUseSmallerRemovalRange =
+                                CTimer::GetTimeInMilliseconds() + POP_PED_ONSCREEN_KEEP_TIME;
                     }
                 }
 
@@ -478,12 +492,13 @@ void CPopulation::ManagePopulation()
     Int16 Batch;
     int32 PoolSize;
 
-    Batch = CTimer::m_FrameCounter & 31;
+    Batch = CTimer::m_FrameCounter & (POP_NUM_MANAGE_BATCHES - 1);
 
     vecCentre = FindPlayerCentreOfWorld(CWorld::PlayerInFocus);
 
     PoolSize = pObjPool.GetSize();
-    for (CurrSlot = PoolSize * Batch / 32; CurrSlot < PoolSize * (Batch + 1) / 32; CurrSlot++)
+    for (CurrSlot = PoolSize * Batch / POP_NUM_MANAGE_BATCHES;
+         CurrSlot < PoolSize * (Batch + 1) / POP_NUM_MANAGE_BATCHES; CurrSlot++)
     {
         pObj = pObjPool.GetSlot(CurrSlot);
         if (pObj)
@@ -491,7 +506,8 @@ void CPopulation::ManagePopulation()
     }
 
     PoolSize = pDummyPool.GetSize();
-    for (CurrSlot = PoolSize * Batch / 32; CurrSlot < PoolSize * (Batch + 1) / 32; CurrSlot++)
+    for (CurrSlot = PoolSize * Batch / POP_NUM_MANAGE_BATCHES;
+         CurrSlot < PoolSize * (Batch + 1) / POP_NUM_MANAGE_BATCHES; CurrSlot++)
     {
         pDummy = pDummyPool.GetSlot(CurrSlot);
         if (pDummy)
@@ -538,7 +554,7 @@ void CPopulation::RemovePedsIfThePoolGetsFull()
     {
         CPedPool &pool = CPools::GetPedPool();
 
-        if (pool.GetNoOfFreeSpaces() < 8)
+        if (pool.GetNoOfFreeSpaces() < POP_MIN_FREE_PED_SLOTS)
         {
             int32 i;
             CPed *pPed;
@@ -692,8 +708,10 @@ bool CPopulation::TestSafeForRealObject(CDummyObject *pDummy)
     CColModel &cCol = CModelInfo::GetColModel(pDummy->GetModelIndex());
     int32 nLeft = MAX((Int32)CMaths::Floor((pDummy->GetPosition().x - cCol.GetBoundRadius()) / 50.0f + 60.0f), 0);
     int32 nBottom = MAX((Int32)CMaths::Floor((pDummy->GetPosition().y - cCol.GetBoundRadius()) / 50.0f + 60.0f), 0);
-    int32 nRight = MIN((Int32)CMaths::Floor((pDummy->GetPosition().x + cCol.GetBoundRadius()) / 50.0f + 60.0f), 120);
-    int32 nTop = MIN((Int32)CMaths::Floor((pDummy->GetPosition().y + cCol.GetBoundRadius()) / 50.0f + 60.0f), 120);
+    int32 nRight =
+        MIN((Int32)CMaths::Floor((pDummy->GetPosition().x + cCol.GetBoundRadius()) / 50.0f + 60.0f), NUM_SECTORS_X);
+    int32 nTop =
+        MIN((Int32)CMaths::Floor((pDummy->GetPosition().y + cCol.GetBoundRadius()) / 50.0f + 60.0f), NUM_SECTORS_Y);
 
     CVector centre;
     float radius = pDummy->GetBoundRadius();
@@ -789,8 +807,8 @@ bool CPopulation::AddToPopulation(float fMinRad, float fMaxRad, float fMinRadClo
              CCarCtrl::MaxNumberOfCarsInUse))
     {
         bMoreCopsNeeded = true;
-        fMinRad = 42.5f * PedCreationDistMultiplier();
-        fMaxRad = 50.5f * PedCreationDistMultiplier();
+        fMinRad = POP_PED_CREATION_MIN_DIST * PedCreationDistMultiplier();
+        fMaxRad = POP_PED_CREATION_MAX_DIST * PedCreationDistMultiplier();
     }
 
     if (CGameLogic::LaRiotsActiveHere() && PedDensityMultiplier > 0.1f && ms_nNumCop < 1)
@@ -825,7 +843,8 @@ bool CPopulation::AddToPopulation(float fMinRad, float fMaxRad, float fMinRadClo
         }
         else
         {
-            if (!CPopCycle::FindNewPedType(&NewPedType, &NewPedOccupation, PlayerPos.z > 950.0f, PlayerPos.z > 950.0f))
+            if (!CPopCycle::FindNewPedType(&NewPedType, &NewPedOccupation, PlayerPos.z > POP_INTERIOR_MIN_Z,
+                                           PlayerPos.z > POP_INTERIOR_MIN_Z))
                 return bMorePedsNeeded;
 
             if (NewPedType == PEDTYPE_CIVMALE || NewPedType == PEDTYPE_CIVFEMALE)
@@ -854,8 +873,8 @@ bool CPopulation::AddToPopulation(float fMinRad, float fMaxRad, float fMinRadClo
         float fMaxRClose = fMaxRadClose;
         if (NewPedType >= PEDTYPE_GANG1 && NewPedType <= PEDTYPE_GANG10)
         {
-            fMinR += 30.0f;
-            fMaxR += 30.0f;
+            fMinR += POP_GANG_EXTRA_DIST;
+            fMaxR += POP_GANG_EXTRA_DIST;
             fMinRClose += 0.0f;
             fMaxRClose += 0.0f;
         }
@@ -956,7 +975,7 @@ bool CPopulation::AddToPopulation(float fMinRad, float fMaxRad, float fMinRadClo
 
                 bool bGoAhead = true;
                 if (TheCamera.IsSphereVisible(vecResult, 2.0f) &&
-                    (vecResult - PlayerPos).Magnitude2D() < 42.5f * PedCreationDistMultiplier())
+                    (vecResult - PlayerPos).Magnitude2D() < POP_PED_CREATION_MIN_DIST * PedCreationDistMultiplier())
                     bGoAhead = false;
                 else if (((CPedModelInfo *)CModelInfo::GetModelInfo(NewPedOccupation))->GetDefaultPedStats() ==
                          PEDSTAT_SKATER)
@@ -1078,7 +1097,7 @@ bool CPopulation::AddToPopulation(float fMinRad, float fMaxRad, float fMinRadClo
                         if (CGeneral::GetRandomNumber() & 3)
                         {
                             CTaskComplexWander *pTaskWander =
-                                new CTaskComplexWanderCriminal(6, CGeneral::GetRandomNumberInRange(0, 8));
+                                new CTaskComplexWanderCriminal(PEDMOVE_RUN, CGeneral::GetRandomNumberInRange(0, 8));
                             pThisPed->GetPedIntelligence()->AddTaskDefault(pTaskWander, false);
                         }
                         else if (NewPedType != PEDTYPE_COP)
@@ -1088,8 +1107,8 @@ bool CPopulation::AddToPopulation(float fMinRad, float fMaxRad, float fMinRadClo
                             pThisPed->GetPedIntelligence()->AddTaskDefault(
                                 CTaskComplexWander::GetWanderTaskByPedType(*pThisPed), false);
                             CVector HoldOffset(0.0f, 0.45f, 0.35f);
-                            CTask *pTaskSecond = new CTaskSimpleHoldEntity(pNewTelly, &HoldOffset, 1, 1, (AnimationId)318,
-                                                                           (AssocGroupId)81, false);
+                            CTask *pTaskSecond = new CTaskSimpleHoldEntity(pNewTelly, &HoldOffset, 1, 1,
+                                                                           ANIM_CARRY_HOLD, ANIM_CARRY_BOX, false);
                             pThisPed->GetPedIntelligence()->AddTaskSecondaryPartialAnim(pTaskSecond);
                         }
                     }
@@ -1179,7 +1198,7 @@ CPed *CPopulation::AddPed(ePedType PedType, UInt32 PedOcc, const CVector &vecPos
         pPed = new CCivilianPed(PedType, PedOcc);
         if (CCheat::IsCheatActive(CCheat::NINJA_CHEAT) && PedType == PEDTYPE_GANG7)
         {
-            weaponType = (eWeaponType)8;
+            weaponType = WEAPONTYPE_KATANA;
         }
         else
         {
@@ -1241,7 +1260,7 @@ CPed *CPopulation::AddPed(ePedType PedType, UInt32 PedOcc, const CVector &vecPos
         if (pPed->GetPedType() == PEDTYPE_COP)
         {
             pPed->GetPedIntelligence()->AddTaskPrimary(
-                new CTaskComplexWanderCop(4, CGeneral::GetRandomNumberInRange(0, 8)), false);
+                new CTaskComplexWanderCop(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, 8)), false);
             pPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimpleStandStill(0, true, false, 8.0f), false);
         }
         else
@@ -1254,7 +1273,7 @@ CPed *CPopulation::AddPed(ePedType PedType, UInt32 PedOcc, const CVector &vecPos
             CEventSexyPed event(FindPlayerPed());
             event.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_GANG_HASSLE_PED);
             pPed->GetPedIntelligence()->AddEvent(event, false);
-            eWeaponType sexToy = (eWeaponType)CGeneral::GetRandomNumberInRange(10, 14);
+            eWeaponType sexToy = (eWeaponType)CGeneral::GetRandomNumberInRange(WEAPONTYPE_DILDO1, WEAPONTYPE_FLOWERS);
             pPed->GiveDelayedWeapon(sexToy, 0);
             pPed->SetCurrentWeapon(sexToy);
         }
@@ -1302,7 +1321,8 @@ CPed *CPopulation::AddDeadPedInFrontOfCar(const CVector &vPedPos, CVehicle *pVeh
     const float fRadius = 2.0f;
     if (TheCamera.IsSphereVisible(vPedPos, fRadius))
     {
-        if ((vPedPos - FindPlayerPed()->GetPosition()).Magnitude2D() < 42.5f * PedCreationDistMultiplier())
+        if ((vPedPos - FindPlayerPed()->GetPosition()).Magnitude2D() <
+            POP_PED_CREATION_MIN_DIST * PedCreationDistMultiplier())
             return NULL;
     }
 
@@ -1314,13 +1334,13 @@ CPed *CPopulation::AddDeadPedInFrontOfCar(const CVector &vPedPos, CVehicle *pVeh
 
     const float z = MAX(vPedPos.z, fGroundZ);
 
-    const int iOccupation = 7;
+    const int iOccupation = MODEL_MALE01;
     if (!CModelInfo::GetModelInfo(iOccupation)->GetRwObject())
         return NULL;
 
     CPed *pPed = AddPed(PEDTYPE_CIVMALE, iOccupation, CVector(vPedPos.x, vPedPos.y, z), false);
     CTask *pTask =
-        new CTaskComplexDie(WEAPONTYPE_UNARMED, ANIM_STD_PED, (AnimationId)15, 4.0f, 0.0f, false, false, 0, false);
+        new CTaskComplexDie(WEAPONTYPE_UNARMED, ANIM_STD_PED, ANIM_STD_KO_FRONT, 4.0f, 0.0f, false, false, 0, false);
     CEventScriptCommand event(TASK_PRIORITY_DEFAULT, pTask, false);
     pPed->GetPedIntelligence()->AddEvent(event, false);
     pPed->m_MoneyCarried = 0;
@@ -1606,7 +1626,7 @@ Int32 CPopulation::ChooseCivilianOccupation(bool bMustBeMale, bool bMustBeFemale
     }
 
     if (!bTestForUsedOccupations)
-        return 7;
+        return MODEL_MALE01;
     // A stand-in for text neither binary can recover (was FAKEMATCH #2679), accepted as class K by the
     // maintainer (#3296, 2026-11-20).
     // A stand-in condition; any side-effect-free compare that returns -1 both ways gives these bytes
@@ -1708,7 +1728,7 @@ Int32 CPopulation::ChooseCivilianOccupationForVehicle(bool bMustBeMale, CVehicle
         }
     }
 
-    return 7;
+    return MODEL_MALE01;
 }
 
 bool CPopulation::IsMale(const Int32 iOccupation)
@@ -1888,7 +1908,7 @@ CPed *CPopulation::AddPedInCar(CVehicle *pVehicle, bool bDriver, Int32 CarRating
     Int32 NewPedOccupation;
     bool assumePedIsAvailable = true;
     CVector vecDriverPosition;
-    int32 defaultPed = 7;
+    int32 defaultPed = MODEL_MALE01;
     int door = -1;
     CVector posn = FindPlayerCoors();
 
@@ -1949,10 +1969,10 @@ CPed *CPopulation::AddPedInCar(CVehicle *pVehicle, bool bDriver, Int32 CarRating
             break;
         default:
             assumePedIsAvailable = false;
-            if (CarRating >= 14 && CarRating <= 23)
+            if (CarRating >= CARRATING_GANG1 && CarRating <= CARRATING_GANG10)
             {
-                NewPedType = (ePedType)(CarRating - 7);
-                NewPedOccupation = ChooseGangOccupation(CarRating - 14);
+                NewPedType = (ePedType)(CarRating - (CARRATING_GANG1 - PEDTYPE_GANG1));
+                NewPedOccupation = ChooseGangOccupation(CarRating - CARRATING_GANG1);
             }
             else
             {
@@ -2149,7 +2169,8 @@ bool CPopulation::CanJeerAtStripper(const Int32 iModelID)
 void CPopulation::PlaceGangMembers(const ePedType eGangPedType, const int iNoOfGangMembers, const CVector &vCentrePos)
 {
     CPedGroupPlacer groupPlacer;
-    groupPlacer.PlaceGroup(eGangPedType, iNoOfGangMembers, vCentrePos, 5);
+    groupPlacer.PlaceGroup(eGangPedType, iNoOfGangMembers, vCentrePos,
+                           CPedGroupDefaultTaskAllocatorTypes::DEFAULT_TASK_ALLOCATOR_RANDOM);
 }
 
 void CPopulation::PlaceMallPedsAsStationaryGroup(const CVector &vCentrePos, const Int32 iPedGroup)
@@ -2185,7 +2206,8 @@ void CPopulation::PlaceCouple(const ePedType malePedType, const Int32 iMaleOccup
     const float fRadius = 1.5f;
     if (TheCamera.IsSphereVisible(vManPos, fRadius))
     {
-        if ((vManPos - FindPlayerPed()->GetPosition()).Magnitude2D() < 42.5f * PedCreationDistMultiplier())
+        if ((vManPos - FindPlayerPed()->GetPosition()).Magnitude2D() <
+            POP_PED_CREATION_MIN_DIST * PedCreationDistMultiplier())
             return;
     }
 
@@ -2284,27 +2306,27 @@ void CPopulation::LoadSpecificDriverModelsForCar(Int32 CarMI)
     switch (CarMI)
     {
     case MODEL_BMX:
-        CStreaming::RequestModel(MODEL_WMYBMX, 10);
+        CStreaming::RequestModel(MODEL_WMYBMX, STRFLAG_DONTDELETE | STRFLAG_FORCE_LOAD);
         break;
     case MODEL_PIZZABOY:
-        CStreaming::RequestModel(MODEL_WMYPIZZ, 10);
+        CStreaming::RequestModel(MODEL_WMYPIZZ, STRFLAG_DONTDELETE | STRFLAG_FORCE_LOAD);
         break;
     case MODEL_TAXI:
     case MODEL_CABBIE:
-        CStreaming::RequestModel(CStreaming::GetDefaultCabDriverModel(), 10);
+        CStreaming::RequestModel(CStreaming::GetDefaultCabDriverModel(), STRFLAG_DONTDELETE | STRFLAG_FORCE_LOAD);
         break;
     case MODEL_FREEWAY:
-        CStreaming::RequestModel(MODEL_BIKERA, 10);
-        CStreaming::RequestModel(MODEL_BIKERB, 10);
+        CStreaming::RequestModel(MODEL_BIKERA, STRFLAG_DONTDELETE | STRFLAG_FORCE_LOAD);
+        CStreaming::RequestModel(MODEL_BIKERB, STRFLAG_DONTDELETE | STRFLAG_FORCE_LOAD);
         break;
     case MODEL_STRETCH:
-        CStreaming::RequestModel(MODEL_WMYCH, 10);
+        CStreaming::RequestModel(MODEL_WMYCH, STRFLAG_DONTDELETE | STRFLAG_FORCE_LOAD);
         break;
     case MODEL_MRWHOOP:
-        CStreaming::RequestModel(MODEL_WMOICE, 10);
+        CStreaming::RequestModel(MODEL_WMOICE, STRFLAG_DONTDELETE | STRFLAG_FORCE_LOAD);
         break;
     case MODEL_SECURICA:
-        CStreaming::RequestModel(MODEL_WMYSGRD, 10);
+        CStreaming::RequestModel(MODEL_WMYSGRD, STRFLAG_DONTDELETE | STRFLAG_FORCE_LOAD);
         break;
     }
 }
@@ -2314,9 +2336,9 @@ Int32 CPopulation::FindSpecificDriverModelForCar_ToUse(Int32 CarMI)
     switch (CarMI)
     {
     case MODEL_BMX:
-        return 23;
+        return MODEL_WMYBMX;
     case MODEL_PIZZABOY:
-        return 155;
+        return MODEL_WMYPIZZ;
     case MODEL_TAXI:
     case MODEL_CABBIE:
         return CStreaming::GetDefaultCabDriverModel();
@@ -2324,17 +2346,17 @@ Int32 CPopulation::FindSpecificDriverModelForCar_ToUse(Int32 CarMI)
         switch (CGeneral::GetRandomNumberInRange(0, 3))
         {
         case 0:
-            return 247;
+            return MODEL_BIKERA;
         case 1:
-            return 248;
+            return MODEL_BIKERB;
         }
         break;
     case MODEL_STRETCH:
-        return 255;
+        return MODEL_WMYCH;
     case MODEL_MRWHOOP:
-        return 264;
+        return MODEL_WMOICE;
     case MODEL_SECURICA:
-        return 71;
+        return MODEL_WMYSGRD;
     }
     return -1;
 }
@@ -2384,7 +2406,7 @@ void CPopulation::PopulateInterior(Int32 NumPeds, CVector Coors)
 {
     float PedMult = 0.0f;  // unused; the DWARF's constant 0 location from the function's start
 
-    if (Coors.z < 900.0f)
+    if (Coors.z < POP_INTERIOR_POPULATE_MIN_Z)
         return;
 
     RemoveAllRandomPeds();
@@ -2394,7 +2416,8 @@ void CPopulation::PopulateInterior(Int32 NumPeds, CVector Coors)
 
     if (NumPeds > 0)
     {
-        NumPeds -= GeneratePedsAtAttractors(Coors, 0.0f, 150.0f, 0.0f, 150.0f, 7, NumPeds * 0.95f);
+        NumPeds -= GeneratePedsAtAttractors(Coors, 0.0f, 150.0f, 0.0f, 150.0f,
+                                            CDecisionMakerTypes::DECISION_MAKER_PED_INDOORS, NumPeds * 0.95f);
 
         // the count is incremented at the top of the loop (after the locals), where Android has a for
         Int32 Tries = 0;
@@ -2416,7 +2439,8 @@ void CPopulation::PopulateInterior(Int32 NumPeds, CVector Coors)
                     PedCoors.z += 0.9f;
                     CPed *pNewPed = AddPed(NewPedType, NewPedOccupation, PedCoors, true);
                     NumPeds--;
-                    pNewPed->GetPedIntelligence()->SetPedDecisionMakerType(7);
+                    pNewPed->GetPedIntelligence()->SetPedDecisionMakerType(
+                        CDecisionMakerTypes::DECISION_MAKER_PED_INDOORS);
 
                     Int32 Loop = 0;
                     bool bFound = false;
@@ -2451,9 +2475,8 @@ void CPopulation::PopulateInterior(Int32 NumPeds, CVector Coors)
 
 bool CPopulation::IsCorrectTimeOfDayForEffect(const C2dEffect *pEffect)
 {
-    // the attractor types are literals: the DWARF has no enum for them
-    if (!pEffect->attr.q.m_type || pEffect->attr.q.m_type == 1 || pEffect->attr.q.m_type == 2 ||
-        pEffect->attr.q.m_type == 8)
+    if (pEffect->attr.q.m_type == QT_ATM || pEffect->attr.q.m_type == QT_SEAT ||
+        pEffect->attr.q.m_type == QT_BUS_STOP || pEffect->attr.q.m_type == QT_PARK)
     {
         const int iTime = CClock::GetGameClockHours();
         return (iTime > 8 && iTime < 20);
@@ -2532,10 +2555,10 @@ Int32 CPopulation::GeneratePedsAtAttractors(CVector Coors, float minRad, float m
                         else
                         {
                             MI = CStreaming::GetDefaultCopModel();
-                            decisionMaker = 1;
+                            decisionMaker = CDecisionMakerTypes::DECISION_MAKER_PED_COP;
                         }
 
-                        if (MI > 0 && MI != 7)
+                        if (MI > 0 && MI != MODEL_MALE01)
                         {
                             if (AddPedAtAttractor(MI, pEffect, effectPos, pNearEntities[i], decisionMaker))
                             {
@@ -2640,11 +2663,11 @@ Int32 CPopulation::PickGangCar(Int32 Gang)
 
 Int32 CPopulation::PickRiotRoadBlockCar()
 {
-    Int32 StartGang = CGeneral::GetRandomNumberInRange(0, 10);
+    Int32 StartGang = CGeneral::GetRandomNumberInRange(0, NUM_GANGS);
 
-    for (Int32 C = 0; C < 10; C++)
+    for (Int32 C = 0; C < NUM_GANGS; C++)
     {
-        Int32 GangToTry = (StartGang + C) % 10;
+        Int32 GangToTry = (StartGang + C) % NUM_GANGS;
 
         Int32 MI = m_LoadedGangCars[GangToTry].PickRandomCar(false, false);
         if (MI >= 0)
@@ -2653,7 +2676,7 @@ Int32 CPopulation::PickRiotRoadBlockCar()
 
     // The vehicle lists are literals: the DWARF has no enum for them. Each loop's test is one `if` on the inlined
     // GetVehicleList (one row, at the first `&&`'s column, three lines after MI's), where Android has a switch
-    for (Int32 C = 0; C < 23; C++)
+    for (Int32 C = 0; C < MAX_LOADED_CAR_GROUP_MEMBERS; C++)
     {
         Int32 MI = m_AppropriateLoadedCars.GetMember(C);
         // The original tests the index's sign before the list (`test edx, edx; jl` to the step), and cl 13 adds no
@@ -2668,7 +2691,7 @@ Int32 CPopulation::PickRiotRoadBlockCar()
             return MI;
     }
 
-    for (Int32 C = 0; C < 23; C++)
+    for (Int32 C = 0; C < MAX_LOADED_CAR_GROUP_MEMBERS; C++)
     {
         Int32 MI = m_InAppropriateLoadedCars.GetMember(C);
         // The original tests the index's sign before the list (`test edx, edx; jl` to the step), and cl 13 adds no
@@ -2707,7 +2730,7 @@ void CLoadedCarGroup::Clear()
 
 void CLoadedCarGroup::AddMember(Int32 NewMember)
 {
-    for (Int32 C = 0; C < 23; C++)
+    for (Int32 C = 0; C < MAX_LOADED_CAR_GROUP_MEMBERS; C++)
     {
         if (aMembers[C] < 0)
         {
@@ -2719,15 +2742,15 @@ void CLoadedCarGroup::AddMember(Int32 NewMember)
 
 void CLoadedCarGroup::RemoveMember(Int32 OldMember)
 {
-    for (Int32 C = 0; C < 23; C++)
+    for (Int32 C = 0; C < MAX_LOADED_CAR_GROUP_MEMBERS; C++)
     {
         if (aMembers[C] == OldMember)
         {
-            for (Int32 K = C; K < 22; K++)
+            for (Int32 K = C; K < MAX_LOADED_CAR_GROUP_MEMBERS - 1; K++)
             {
                 aMembers[K] = aMembers[K + 1];
             }
-            aMembers[22] = -1;
+            aMembers[MAX_LOADED_CAR_GROUP_MEMBERS - 1] = -1;
             return;
         }
     }
@@ -2742,7 +2765,7 @@ Int32 CLoadedCarGroup::CountMembers()
 {
     Int32 Result = 0;
 
-    for (Int32 C = 0; C < 23; C++)
+    for (Int32 C = 0; C < MAX_LOADED_CAR_GROUP_MEMBERS; C++)
     {
         if (aMembers[C] >= 0)
             Result++;
@@ -2761,13 +2784,13 @@ Int32 CLoadedCarGroup::PickRandomCar(bool bNotTooMany, const bool bOnlyPickNorma
 
     Int32 TotalFreq = 0;
     Int32 C;
-    Int16 aNormalMembers[23];
+    Int16 aNormalMembers[MAX_LOADED_CAR_GROUP_MEMBERS];
     Int32 NumberOfNormalCars = 0;
     int32 VehicleClass;
 
     if (bOnlyPickNormalCars)
     {
-        for (C = 0; C < 23; C++)
+        for (C = 0; C < MAX_LOADED_CAR_GROUP_MEMBERS; C++)
         {
             aNormalMembers[C] = -1;
         }

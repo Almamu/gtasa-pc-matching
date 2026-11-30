@@ -27,7 +27,7 @@ FxSphere_c::FxSphere_c()
 void *FxSphere_c::operator new(size_t nSize, int32 allocMethod)
 {
     if (allocMethod == 0)
-        return g_fxMan.m_fxMemPool.GetMem(nSize, 4);
+        return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
     else
         return CMemoryMgr::Malloc(nSize, 0);
 }
@@ -57,10 +57,10 @@ int32 FxFrustumInfo_c::IsCollision(FxSphere_c *sphere)
     if (!m_boundingSphere.IsCollision(sphere))
         return false;
 
-    for (int32 i = 0; i < 4; i++)
+    for (int32 i = 0; i < FX_NUM_FRUSTUM_PLANES; i++)
     {
         // No bracket round the sum: libGTASA's row 152 puts the `+` at 45 and the `&` at 49, as `a + i & 3` does
-        int32 index = sphere->m_lastPlaneRejected + i & 3;
+        int32 index = sphere->m_lastPlaneRejected + i & (FX_NUM_FRUSTUM_PLANES - 1);
 
         if (sphere->GetDistToPlane(&m_planes[index]) > sphere->m_radius)
         {
@@ -83,7 +83,7 @@ FxSystemBP_c::~FxSystemBP_c()
 
 void *FxSystemBP_c::operator new(size_t nSize)
 {
-    return g_fxMan.m_fxMemPool.GetMem(nSize, 4);
+    return g_fxMan.m_fxMemPool.GetMem(nSize, FX_MEM_ALIGN);
 }
 
 void FxSystemBP_c::Unload()
@@ -215,10 +215,10 @@ void FxSystem_c::AddParticle(RwV3d *pos, RwV3d *vel, float timeSince, FxPrtMult_
 {
     int32 particleChance = CGeneral::GetRandomNumberInRange(0, 100);
 
-    if (g_fx.GetFxQuality() == FX_QUALITY_LOW && particleChance < 50)
+    if (g_fx.GetFxQuality() == FX_QUALITY_LOW && particleChance < FX_LOW_QUALITY_SKIP_PERCENT)
         return;
 
-    if (g_fx.GetFxQuality() == FX_QUALITY_MEDIUM && particleChance < 25)
+    if (g_fx.GetFxQuality() == FX_QUALITY_MEDIUM && particleChance < FX_MEDIUM_QUALITY_SKIP_PERCENT)
         return;
 
     float prtBrightness = 1.0f;
@@ -237,10 +237,10 @@ void FxSystem_c::AddParticle(RwMatrix *mat, RwV3d *vel, float timeSince, FxPrtMu
 {
     int32 particleChance = CGeneral::GetRandomNumberInRange(0, 100);
 
-    if (g_fx.GetFxQuality() == FX_QUALITY_LOW && particleChance < 50)
+    if (g_fx.GetFxQuality() == FX_QUALITY_LOW && particleChance < FX_LOW_QUALITY_SKIP_PERCENT)
         return;
 
-    if (g_fx.GetFxQuality() == FX_QUALITY_MEDIUM && particleChance < 25)
+    if (g_fx.GetFxQuality() == FX_QUALITY_MEDIUM && particleChance < FX_MEDIUM_QUALITY_SKIP_PERCENT)
         return;
 
     float prtBrightness = 1.0f;
@@ -282,17 +282,17 @@ void FxSystem_c::AddOffsetPos(RwV3d *pos)
 void FxSystem_c::SetConstTime(bool8 on, float time)
 {
     m_useConstTime = on;
-    m_constTime_ui16 = time * 256.0f;
+    m_constTime_ui16 = time * FX_FIXED_SCALE;
 }
 
 void FxSystem_c::SetRateMult(float rateMult)
 {
-    m_rateMult_ui16 = (int32)(rateMult * 1000.0f);
+    m_rateMult_ui16 = (int32)(rateMult * FX_MULT_SCALE);
 }
 
 void FxSystem_c::SetTimeMult(float timeMult)
 {
-    m_timeMult_ui16 = (int32)(timeMult * 1000.0f);
+    m_timeMult_ui16 = (int32)(timeMult * FX_MULT_SCALE);
 }
 
 void FxSystem_c::SetVelAdd(RwV3d *vel)
@@ -310,8 +310,8 @@ bool8 FxSystem_c::Init(FxSystemBP_c *fxSysBPPtr, RwMatrix *offsetMat, RwMatrix *
     m_killStatus = FX_NOT_KILLED;
     m_useConstTime = false;
     m_constTime_ui16 = 0;
-    m_rateMult_ui16 = 1000;
-    m_timeMult_ui16 = 1000;
+    m_rateMult_ui16 = FX_MULT_ONE;
+    m_timeMult_ui16 = FX_MULT_ONE;
     m_velAdd.x = 0.0f;
     m_velAdd.y = 0.0f;
     m_velAdd.z = 0.0f;
@@ -409,7 +409,7 @@ bool8 FxSystem_c::Update(RwCamera *camPtr, float deltaTime)
 
         if (!culled && m_playStatus == FX_PLAYING)
         {
-            deltaTime = (m_timeMult_ui16 / 1000.0f) * deltaTime;
+            deltaTime = (m_timeMult_ui16 / FX_MULT_SCALE) * deltaTime;
 
             if (m_useConstTime)
                 m_currTime = FX_DIV256(m_constTime_ui16);
@@ -574,8 +574,8 @@ void FxSystem_c::UpdateBoundingBoxCB(Particle_c *prtPtr, int32 type, void **user
 
 void FxSystem_c::GetBoundingBox(FxBox_c *bBox)
 {
-    bBox->minX = bBox->minY = bBox->minZ = 999999.0f;
-    bBox->maxX = bBox->maxY = bBox->maxZ = -999999.0f;
+    bBox->minX = bBox->minY = bBox->minZ = FX_BOUNDING_BOX_EXTENT;
+    bBox->maxX = bBox->maxY = bBox->maxZ = -FX_BOUNDING_BOX_EXTENT;
 
     int32 numPrt = ForAllParticles(UpdateBoundingBoxCB, bBox);
 

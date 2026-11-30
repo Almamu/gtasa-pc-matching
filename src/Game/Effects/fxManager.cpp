@@ -94,7 +94,7 @@ void FxManager_c::CalcFrustumInfo(RwCamera *camPtr)
     m_frustumInfo.m_boundingSphere.m_center = c;
     m_frustumInfo.m_boundingSphere.m_radius = x;
 
-    for (int32 i = 0; i < 4; i++)
+    for (int32 i = 0; i < FX_NUM_FRUSTUM_PLANES; i++)
     {
         m_frustumInfo.m_planes[i].m_normal = camPtr->frustumPlanes[i + 2].plane.normal;
         m_frustumInfo.m_planes[i].m_dist = camPtr->frustumPlanes[i + 2].plane.distance;
@@ -215,9 +215,9 @@ FxSystem_c *FxManager_c::CreateFxSystem(FxSystemBP_c *fxSysBPPtr, RwMatrix *offs
     m_fxSystemList.AddItem(fxSysPtr);
 
     if (g_fx.GetFxQuality() == FX_QUALITY_LOW)
-        fxSysPtr->SetRateMult(0.5f);
+        fxSysPtr->SetRateMult(FX_LOW_QUALITY_RATE);
     else if (g_fx.GetFxQuality() == FX_QUALITY_MEDIUM)
-        fxSysPtr->SetRateMult(0.75f);
+        fxSysPtr->SetRateMult(FX_MEDIUM_QUALITY_RATE);
     else if (g_fx.GetFxQuality() >= FX_QUALITY_HIGH)
         fxSysPtr->SetRateMult(1.0f);
 
@@ -250,9 +250,9 @@ FxSystem_c *FxManager_c::CreateFxSystem(FxSystemBP_c *fxSysBPPtr, RwV3d *offsetP
     m_fxSystemList.AddItem(fxSysPtr);
 
     if (g_fx.GetFxQuality() == FX_QUALITY_LOW)
-        fxSysPtr->SetRateMult(0.5f);
+        fxSysPtr->SetRateMult(FX_LOW_QUALITY_RATE);
     else if (g_fx.GetFxQuality() == FX_QUALITY_MEDIUM)
-        fxSysPtr->SetRateMult(0.75f);
+        fxSysPtr->SetRateMult(FX_MEDIUM_QUALITY_RATE);
     else if (g_fx.GetFxQuality() >= FX_QUALITY_HIGH)
         fxSysPtr->SetRateMult(1.0f);
 

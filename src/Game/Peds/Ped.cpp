@@ -332,7 +332,7 @@ CPed::CPed(uint32 pedType)
     m_eStoredWeapon = WEAPONTYPE_UNIDENTIFIED;
     m_eDelayedWeapon = WEAPONTYPE_UNIDENTIFIED;
 
-    for (int loop = 0; loop < 13; loop++)
+    for (int loop = 0; loop < NUM_WEAPON_SLOTS; loop++)
     {
         m_WeaponSlots[loop].m_eWeaponType = WEAPONTYPE_UNARMED;
         m_WeaponSlots[loop].m_eState = WEAPONSTATE_READY;
@@ -3198,7 +3198,7 @@ void CPed::ClearWeapons()
     RemoveWeaponModel(-1);
     RemoveGogglesModel();
 
-    for (i = 0; i < 13; i++)
+    for (i = 0; i < NUM_WEAPON_SLOTS; i++)
         m_WeaponSlots[i].Shutdown();
 
     SetCurrentWeapon(WEAPONTYPE_UNARMED);

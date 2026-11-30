@@ -182,7 +182,7 @@ void FxInterpInfo32_c::GetVal(float *values, float t)
     if (m_numKeys == 1)
     {
         for (int32 v = 0; v < m_numAttribs; v++)
-            values[v] = m_keys[v][0] / 1000.0f;
+            values[v] = m_keys[v][0] / FX_KEY32_SCALE;
         return;
     }
 
@@ -201,13 +201,14 @@ void FxInterpInfo32_c::GetVal(float *values, float t)
             float timeLast = FX_DIV256(m_times[i - 1]);
             float d = (t - timeLast) / (timeThis - timeLast);
             for (int32 v = 0; v < m_numAttribs; v++)
-                values[v] = m_keys[v][i - 1] / 1000.0f + d * (m_keys[v][i] / 1000.0f - m_keys[v][i - 1] / 1000.0f);
+                values[v] = m_keys[v][i - 1] / FX_KEY32_SCALE +
+                            d * (m_keys[v][i] / FX_KEY32_SCALE - m_keys[v][i - 1] / FX_KEY32_SCALE);
             return;
         }
     }
 
     for (int32 v = 0; v < m_numAttribs; v++)
-        values[v] = m_keys[v][m_numKeys - 1] / 1000.0f;
+        values[v] = m_keys[v][m_numKeys - 1] / FX_KEY32_SCALE;
 }
 
 FxInterpInfo255_c::FxInterpInfo255_c()
@@ -224,7 +225,7 @@ void FxInterpInfo255_c::GetVal(float *values, float t)
     if (m_numKeys == 1)
     {
         for (int32 v = 0; v < m_numAttribs; v++)
-            values[v] = m_keys[v][0] / 128.0f;
+            values[v] = m_keys[v][0] / FX_KEY255_SCALE;
         return;
     }
 
@@ -243,11 +244,12 @@ void FxInterpInfo255_c::GetVal(float *values, float t)
             float timeLast = FX_DIV256(m_times[i - 1]);
             float d = (t - timeLast) / (timeThis - timeLast);
             for (int32 v = 0; v < m_numAttribs; v++)
-                values[v] = m_keys[v][i - 1] / 128.0f + d * (m_keys[v][i] / 128.0f - m_keys[v][i - 1] / 128.0f);
+                values[v] = m_keys[v][i - 1] / FX_KEY255_SCALE +
+                            d * (m_keys[v][i] / FX_KEY255_SCALE - m_keys[v][i - 1] / FX_KEY255_SCALE);
             return;
         }
     }
 
     for (int32 v = 0; v < m_numAttribs; v++)
-        values[v] = m_keys[v][m_numKeys - 1] / 128.0f;
+        values[v] = m_keys[v][m_numKeys - 1] / FX_KEY255_SCALE;
 }
