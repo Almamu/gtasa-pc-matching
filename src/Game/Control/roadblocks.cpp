@@ -112,7 +112,8 @@ bool CRoadBlocks::GetRoadBlockNodeInfo(CNodeAddress Node, float &Width, CVector 
         CCarPathLink *pLink1 = ThePaths.FindLinkPointer(Link1);
         CCarPathLink *pLink2 = ThePaths.FindLinkPointer(Link2);
 
-        Width = MAX(pLink1->LanesTo + pLink1->LanesFro, pLink2->LanesTo + pLink2->LanesFro) * 5.0f + 5.0f;
+        Width = MAX(pLink1->LanesTo + pLink1->LanesFro, pLink2->LanesTo + pLink2->LanesFro) * ROADBLOCK_LANE_WIDTH +
+                ROADBLOCK_WIDTH_MARGIN;
 
         VecAlongRoad.x = pLink2->GetCoorsX() - pLink1->GetCoorsX();
         VecAlongRoad.y = pLink2->GetCoorsY() - pLink1->GetCoorsY();
@@ -128,14 +129,14 @@ bool CRoadBlocks::GetRoadBlockNodeInfo(CNodeAddress Node, float &Width, CVector 
 bool CRoadBlocks::ClearSpaceForRoadBlockObject(CVector BoxMinTrans, CVector BoxMaxTrans)
 {
     Int16 NumObjectsInRange, Obj;
-    CEntity *ObjectsInTheWay[2];
+    CEntity *ObjectsInTheWay[ROADBLOCK_MAX_OBJECTS_IN_THE_WAY];
     CEntity *pObject;
     bool bCanDelete;
 
-    CWorld::FindObjectsIntersectingCube(BoxMinTrans, BoxMaxTrans, &NumObjectsInRange, 2, ObjectsInTheWay, false, true,
-                                        true, true, false);
+    CWorld::FindObjectsIntersectingCube(BoxMinTrans, BoxMaxTrans, &NumObjectsInRange, ROADBLOCK_MAX_OBJECTS_IN_THE_WAY,
+                                        ObjectsInTheWay, false, true, true, true, false);
 
-    if (NumObjectsInRange > 2)
+    if (NumObjectsInRange > ROADBLOCK_MAX_OBJECTS_IN_THE_WAY)
     {
         return false;
     }
@@ -189,11 +190,13 @@ bool CRoadBlocks::GenerateRoadBlockPedsForCar(CVehicle *pVehicle, int nOrientati
     CMatrix matNew;
     bool bCarIsVan = false;
 
-    CVector vecPositionsCar[6] = {CVector(-1.5f, 1.9f, 0.0f), CVector(-1.5f, -2.6f, 0.0f), CVector(1.5f, 1.9f, 0.0f),
-                                  CVector(1.5f, -2.6f, 0.0f), CVector(-1.5f, 0.0f, 0.0f),  CVector(1.5f, 0.0f, 0.0f)};
+    CVector vecPositionsCar[ROADBLOCK_NUM_PED_POSITIONS] = {
+        CVector(-1.5f, 1.9f, 0.0f), CVector(-1.5f, -2.6f, 0.0f), CVector(1.5f, 1.9f, 0.0f),
+        CVector(1.5f, -2.6f, 0.0f), CVector(-1.5f, 0.0f, 0.0f),  CVector(1.5f, 0.0f, 0.0f)};
 
-    CVector vecPositionsVan[6] = {CVector(0.0f, 3.2f, 0.0f),   CVector(1.5f, -1.8f, 0.0f), CVector(0.0f, 3.2f, 0.0f),
-                                  CVector(-1.5f, -1.8f, 0.0f), CVector(-1.5f, 0.0f, 0.0f), CVector(1.5f, 0.0f, 0.0f)};
+    CVector vecPositionsVan[ROADBLOCK_NUM_PED_POSITIONS] = {
+        CVector(0.0f, 3.2f, 0.0f),   CVector(1.5f, -1.8f, 0.0f), CVector(0.0f, 3.2f, 0.0f),
+        CVector(-1.5f, -1.8f, 0.0f), CVector(-1.5f, 0.0f, 0.0f), CVector(1.5f, 0.0f, 0.0f)};
 
     CEntity *pPlayer;
     CVector vecPositionForPed;
@@ -209,19 +212,19 @@ bool CRoadBlocks::GenerateRoadBlockPedsForCar(CVehicle *pVehicle, int nOrientati
         {
         case MODEL_ENFORCER:
             copType = COPTYPE_SWAT;
-            modelId = 285;
+            modelId = MODEL_SWAT;
             bCarIsVan = true;
             break;
 
         case MODEL_FBIRANCH:
             copType = COPTYPE_FBI;
-            modelId = 286;
+            modelId = MODEL_FBI;
             bCarIsVan = true;
             break;
 
         case MODEL_BARRACKS:
             copType = COPTYPE_ARMY;
-            modelId = 287;
+            modelId = MODEL_ARMY;
             bCarIsVan = true;
             break;
 
@@ -238,7 +241,7 @@ bool CRoadBlocks::GenerateRoadBlockPedsForCar(CVehicle *pVehicle, int nOrientati
     }
     else if (pedType >= PEDTYPE_GANG1 && pedType <= PEDTYPE_GANG10)
     {
-        for (i = 0; i < 10; i++)
+        for (i = 0; i < NUM_GANGS; i++)
         {
             if (CPopCycle::m_pCurrZoneInfo->aGangStrengths[i] > 0)
             {
@@ -264,11 +267,13 @@ bool CRoadBlocks::GenerateRoadBlockPedsForCar(CVehicle *pVehicle, int nOrientati
     {
         if (bCarIsVan)
         {
-            vecPositionForPed = pVehicle->GetMatrix() * (vecPositionsVan[nOrientationToCar * 2 + i] * PosMultiplier);
+            vecPositionForPed = pVehicle->GetMatrix() *
+                                (vecPositionsVan[nOrientationToCar * ROADBLOCK_MAX_PEDS_PER_CAR + i] * PosMultiplier);
         }
         else
         {
-            vecPositionForPed = pVehicle->GetMatrix() * (vecPositionsCar[nOrientationToCar * 2 + i] * PosMultiplier);
+            vecPositionForPed = pVehicle->GetMatrix() *
+                                (vecPositionsCar[nOrientationToCar * ROADBLOCK_MAX_PEDS_PER_CAR + i] * PosMultiplier);
         }
 
         if (pedType == PEDTYPE_COP)
@@ -303,16 +308,16 @@ bool CRoadBlocks::GenerateRoadBlockPedsForCar(CVehicle *pVehicle, int nOrientati
         {
             ((CCopPed *)pNewPed)->m_bRoadBlockCop = true;
             pNewPed->GetPedIntelligence()->AddTaskPrimary(
-                new CTaskComplexWanderCop(PEDMOVE_STILL, CGeneral::GetRandomNumberInRange(0, 8)), false);
+                new CTaskComplexWanderCop(PEDMOVE_STILL, CGeneral::GetRandomNumberInRange(0, WANDER_NUM_DIRS)), false);
         }
 
         pNewPed->GetPedIntelligence()->AddTaskDefault(new CTaskSimpleStandStill(0, true, false, 8.0f), false);
 
         pNewPed->m_nPedFlags.bStayInSamePlace = true;
         pNewPed->m_nPedFlags.bNotAllowedToDuck = true;
-        pNewPed->DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 10000;
+        pNewPed->DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + ROADBLOCK_PED_KEEP_TIME;
 
-        if (!bCarIsVan || nOrientationToCar != 2)
+        if (!bCarIsVan || nOrientationToCar != ROADBLOCK_PEDS_FACING)
         {
             pNewPed->m_nPedFlags.bCrouchWhenShooting = true;
         }
@@ -333,11 +338,11 @@ bool CRoadBlocks::GenerateRoadBlockPedsForCar(CVehicle *pVehicle, int nOrientati
 
             if (CGangs::Gang[pedType - PEDTYPE_GANG1].ThirdWeapon)
             {
-                if (RandomInt < 33)
+                if (RandomInt < ROADBLOCK_GANG_WEAPON1_PERCENT)
                 {
                     weaponType = CGangs::Gang[pedType - PEDTYPE_GANG1].FirstWeapon;
                 }
-                else if (RandomInt < 66)
+                else if (RandomInt < ROADBLOCK_GANG_WEAPON2_PERCENT)
                 {
                     weaponType = CGangs::Gang[pedType - PEDTYPE_GANG1].SecondWeapon;
                 }
@@ -348,7 +353,7 @@ bool CRoadBlocks::GenerateRoadBlockPedsForCar(CVehicle *pVehicle, int nOrientati
             }
             else if (CGangs::Gang[pedType - PEDTYPE_GANG1].SecondWeapon)
             {
-                if (RandomInt >= 50)
+                if (RandomInt >= ROADBLOCK_GANG_SECOND_WEAPON_PERCENT)
                 {
                     weaponType = CGangs::Gang[pedType - PEDTYPE_GANG1].SecondWeapon;
                 }
@@ -364,7 +369,7 @@ bool CRoadBlocks::GenerateRoadBlockPedsForCar(CVehicle *pVehicle, int nOrientati
 
             if (weaponType)
             {
-                pNewPed->GiveDelayedWeapon(weaponType, 25001);
+                pNewPed->GiveDelayedWeapon(weaponType, ROADBLOCK_GANG_AMMO);
                 pNewPed->SetCurrentWeapon(CWeaponInfo::GetWeaponInfo(weaponType, 1)->m_nWeaponSlot);
             }
         }
@@ -406,7 +411,7 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
     CAutomobile *pNewCar;
     CObject *pNewObj;
     bool bGroundFound;
-    bool aCarsFacingPlayer[5];
+    bool aCarsFacingPlayer[ROADBLOCK_MAX_CARS];
     CVector BoundBoxMin, BoundBoxMax, BoxMinTrans, BoxMaxTrans;
 
     Diff = Point2 - Point1;
@@ -465,18 +470,18 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
     BoundBoxMin = CModelInfo::GetColModel(ModelIndex).GetBoundBoxMin();
     BoundBoxMax = CModelInfo::GetColModel(ModelIndex).GetBoundBoxMax();
 
-    CarWidth = BoundBoxMax.x - BoundBoxMin.x + 2.0f;
-    CarLength = BoundBoxMax.y - BoundBoxMin.y + 0.2f;
+    CarWidth = BoundBoxMax.x - BoundBoxMin.x + ROADBLOCK_CAR_WIDTH_MARGIN;
+    CarLength = BoundBoxMax.y - BoundBoxMin.y + ROADBLOCK_CAR_LENGTH_MARGIN;
 
     if (bGangRoadBlock)
     {
-        CarLength += 0.5f;
+        CarLength += ROADBLOCK_GANG_CAR_LENGTH_MARGIN;
     }
 
     NumCars = 0;
     Gap = Width;
 
-    for (Num = 0; Num < 5; Num++)
+    for (Num = 0; Num < ROADBLOCK_MAX_CARS; Num++)
     {
         if (ModelIndex == MODEL_BARRACKS || bGangRoadBlock)
         {
@@ -493,7 +498,7 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
             {
                 Gap -= CarWidth;
                 NumCars++;
-                if (NumCars == 5)
+                if (NumCars == ROADBLOCK_MAX_CARS)
                     break;
             }
             else
@@ -507,7 +512,7 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
             {
                 Gap -= CarLength;
                 NumCars++;
-                if (NumCars == 5)
+                if (NumCars == ROADBLOCK_MAX_CARS)
                     break;
             }
             else
@@ -541,12 +546,12 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
             if (bGangRoadBlock)
             {
                 // the brackets' scheduler node orders the shared RotateZ tail's loads
-                RandomRot = (((CGeneral::GetRandomNumber() & 255) - 128.0f) * 0.004f);
+                RandomRot = (((CGeneral::GetRandomNumber() & 255) - 128.0f) * ROADBLOCK_GANG_FACING_ROT_SCALE);
             }
             else
             {
                 // the brackets' scheduler node orders the shared RotateZ tail's loads
-                RandomRot = (((CGeneral::GetRandomNumber() & 255) - 128.0f) * 0.002f);
+                RandomRot = (((CGeneral::GetRandomNumber() & 255) - 128.0f) * ROADBLOCK_FACING_ROT_SCALE);
             }
 
             OurMat.RotateZ(RandomRot);
@@ -557,7 +562,7 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 
             if (bGangRoadBlock)
             {
-                bPlaceOnSide = (CGeneral::GetRandomNumber() & 255) < 64;
+                bPlaceOnSide = (CGeneral::GetRandomNumber() & 255) < ROADBLOCK_GANG_ON_SIDE_CHANCE;
             }
 
             OurMat.xy = DiffUnit.x;
@@ -598,12 +603,12 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
             if (bGangRoadBlock)
             {
                 // the brackets' scheduler node orders the shared RotateZ tail's loads
-                RandomRot = (((CGeneral::GetRandomNumber() & 255) - 128.0f) * 0.006f);
+                RandomRot = (((CGeneral::GetRandomNumber() & 255) - 128.0f) * ROADBLOCK_GANG_ACROSS_ROT_SCALE);
             }
             else
             {
                 // the brackets' scheduler node orders the shared RotateZ tail's loads
-                RandomRot = (((CGeneral::GetRandomNumber() & 255) - 128.0f) * 0.003f);
+                RandomRot = (((CGeneral::GetRandomNumber() & 255) - 128.0f) * ROADBLOCK_ACROSS_ROT_SCALE);
             }
 
             OurMat.RotateZ(RandomRot);
@@ -613,11 +618,11 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 
         if (bPlaceOnSide)
         {
-            OurMat.GetTranslate().z = OurMat.GetTranslate().z - BoundBoxMin.x + 0.3f;
+            OurMat.GetTranslate().z = OurMat.GetTranslate().z - BoundBoxMin.x + ROADBLOCK_CAR_Z_OFFSET;
         }
         else
         {
-            OurMat.GetTranslate().z = OurMat.GetTranslate().z - BoundBoxMin.z + 0.3f;
+            OurMat.GetTranslate().z = OurMat.GetTranslate().z - BoundBoxMin.z + ROADBLOCK_CAR_Z_OFFSET;
         }
 
         AlongLine += CarLength * 0.5f + Gap;
@@ -629,7 +634,7 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 
         if (ClearSpaceForRoadBlockObject(BoxMinTrans, BoxMaxTrans))
         {
-            if (bGangRoadBlock && (bPlaceOnSide || (CGeneral::GetRandomNumber() & 255) < 64))
+            if (bGangRoadBlock && (bPlaceOnSide || (CGeneral::GetRandomNumber() & 255) < ROADBLOCK_GANG_WRECK_CHANCE))
             {
                 pNewObj = new CObject(MI_ROADBLOCKFUCKEDCAR1, true);
                 pNewObj->GetMatrix() = OurMat;
@@ -638,15 +643,16 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 
                 CObject::nNoTempObjects++;
                 pNewObj->ObjectCreatedBy = TEMP_OBJECT;
-                pNewObj->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 600000;
+                pNewObj->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + ROADBLOCK_TEMP_OBJECT_LIFETIME;
 
                 CWorld::Add(pNewObj);
 
-                gFireManager.StartFire(pNewObj, NULL, 2.8f, true, 60000, 2);
+                gFireManager.StartFire(pNewObj, NULL, ROADBLOCK_FIRE_SIZE, true, ROADBLOCK_FIRE_BURN_TIME,
+                                       ROADBLOCK_FIRE_GENERATIONS);
 
                 if (pNewObj->m_pFire)
                 {
-                    pNewObj->m_pFire->m_RemovalDist = 92;
+                    pNewObj->m_pFire->m_RemovalDist = ROADBLOCK_FIRE_REMOVAL_DIST;
                 }
             }
             else
@@ -656,7 +662,7 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
                 pNewCar = new CAutomobile(ModelIndex, RANDOM_VEHICLE, true);
                 pNewCar->SetStatus(STATUS_ABANDONED);
 
-                OurMat.tz += pNewCar->GetHeightAboveRoad() - 0.6f;
+                OurMat.tz += pNewCar->GetHeightAboveRoad() - ROADBLOCK_CAR_HEIGHT_ADJUST;
 
                 pNewCar->GetMatrix() = OurMat;
                 pNewCar->PlaceOnRoadProperly();
@@ -680,14 +686,14 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 
                 if (bGangRoadBlock)
                 {
-                    if (CGeneral::GetRandomNumberInRange(0, 4) == 0)
+                    if (CGeneral::GetRandomNumberInRange(0, ROADBLOCK_GANG_CAR_DAMAGED_ODDS) == 0)
                     {
                         pNewCar->SetTotalDamage(true);
                     }
                     else
                     {
                         pNewCar->BlowUpCarCutSceneNoExtras(true, true, true, true);
-                        pNewCar->m_nTimeOfDeath += 1000000;
+                        pNewCar->m_nTimeOfDeath += ROADBLOCK_WRECK_DEATH_TIME_DELAY;
                         bStartFire = true;
                     }
                 }
@@ -702,27 +708,27 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
                     }
                 }
 
-                if (pNewCar->GetMatrix().GetUp().z > 0.94f)
+                if (pNewCar->GetMatrix().GetUp().z > ROADBLOCK_CAR_MIN_UP_Z)
                 {
                     CVisibilityPlugins::SetClumpAlpha((RpClump *)pNewCar->GetRwObject(), 0);
                     CWorld::Add(pNewCar);
 
                     pNewCar->m_nVehicleFlags.bCreateRoadBlockPeds = true;
-                    pNewCar->DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + 7000;
-                    if (NumCars > 3)
+                    pNewCar->DontUseSmallerRemovalRange = CTimer::GetTimeInMilliseconds() + ROADBLOCK_CAR_KEEP_TIME;
+                    if (NumCars > ROADBLOCK_CROWDED_NUM_CARS)
                     {
                         pNewCar->NumPedsForRoadBlock = 1;
                     }
                     else
                     {
-                        pNewCar->NumPedsForRoadBlock = 2;
+                        pNewCar->NumPedsForRoadBlock = ROADBLOCK_MAX_PEDS_PER_CAR;
                     }
 
                     // where GenerateRoadBlockPedsForCar puts the peds (its nOrientationToCar): 0 on the car's left,
                     // 1 on its right, 2 at its sides when it faces the player
                     if (aCarsFacingPlayer[Num])
                     {
-                        pNewCar->PedsPositionForRoadBlock = 2;
+                        pNewCar->PedsPositionForRoadBlock = ROADBLOCK_PEDS_FACING;
 
                         int32 PanelId = CDamageManager::GetCarNodeIndexFromDoor(FRONT_LEFT_DOOR);
 
@@ -747,21 +753,22 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
                         if (DotProduct(pNewCar->GetMatrix().GetRight(), pNewCar->GetPosition() - FindPlayerCoors()) <
                             0.0f)
                         {
-                            pNewCar->PedsPositionForRoadBlock = 0;
+                            pNewCar->PedsPositionForRoadBlock = ROADBLOCK_PEDS_LEFT;
                         }
                         else
                         {
-                            pNewCar->PedsPositionForRoadBlock = 1;
+                            pNewCar->PedsPositionForRoadBlock = ROADBLOCK_PEDS_RIGHT;
                         }
                     }
 
                     if (bStartFire)
                     {
-                        gFireManager.StartFire(pNewCar, NULL, 2.8f, true, 60000, 2);
+                        gFireManager.StartFire(pNewCar, NULL, ROADBLOCK_FIRE_SIZE, true, ROADBLOCK_FIRE_BURN_TIME,
+                                               ROADBLOCK_FIRE_GENERATIONS);
 
                         if (pNewCar->m_pFire)
                         {
-                            pNewCar->m_pFire->m_RemovalDist = 92;
+                            pNewCar->m_pFire->m_RemovalDist = ROADBLOCK_FIRE_REMOVAL_DIST;
                         }
                     }
                 }
@@ -780,9 +787,9 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
         BoundBoxMin = CModelInfo::GetColModel(MI).GetBoundBoxMin();
         BoundBoxMax = CModelInfo::GetColModel(MI).GetBoundBoxMax();
 
-        BarrierLength = BoundBoxMax.x - BoundBoxMin.x + 0.5f;
+        BarrierLength = BoundBoxMax.x - BoundBoxMin.x + ROADBLOCK_BARRIER_LENGTH_MARGIN;
         NumObjects = Width / BarrierLength;
-        NumObjects = MIN(8, NumObjects);
+        NumObjects = MIN(ROADBLOCK_MAX_BARRIERS, NumObjects);
 
         Gap = Width - BarrierLength * NumObjects;
         Gap /= NumObjects + 1;
@@ -812,12 +819,14 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
             RandomRot = 0.003f * ((((CGeneral::GetRandomNumber()) & 255) - 128.0f));
             OurMat.RotateZ(RandomRot);
 
-            OurMat.SetTranslateOnly(Point1 + AlongLine * DiffUnit + 5.0f * TowardPlayerUnit);
+            OurMat.SetTranslateOnly(Point1 + AlongLine * DiffUnit + ROADBLOCK_BARRIER_DIST * TowardPlayerUnit);
 
             OurMat.tx += (CGeneral::GetRandomNumber() & 15) * 0.05f;
             OurMat.ty += (CGeneral::GetRandomNumber() & 15) * 0.05f;
 
-            OurMat.tz = CWorld::FindGroundZFor3DCoord(OurMat.tx, OurMat.ty, OurMat.tz + 2.0f, &bGroundFound, NULL);
+            OurMat.tz = CWorld::FindGroundZFor3DCoord(OurMat.tx, OurMat.ty,
+                                                      OurMat.tz + ROADBLOCK_BARRIER_GROUND_PROBE_HEIGHT, &bGroundFound,
+                                                      NULL);
 
             if (bGroundFound)
             {
@@ -836,7 +845,7 @@ void CRoadBlocks::CreateRoadBlockBetween2Points(CVector Point1, CVector Point2, 
 
                     CObject::nNoTempObjects++;
                     pNewObj->ObjectCreatedBy = TEMP_OBJECT;
-                    pNewObj->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + 600000;
+                    pNewObj->m_nEndOfLifeTime = CTimer::GetTimeInMilliseconds() + ROADBLOCK_TEMP_OBJECT_LIFETIME;
 
                     CWorld::Add(pNewObj);
                 }
@@ -884,10 +893,10 @@ void CRoadBlocks::GenerateRoadBlocks()
     if (bGenerateDynamicRoadBlocks)
     {
         // a sixteenth of the list each frame
-        Batch = CTimer::m_FrameCounter & 15;
+        Batch = CTimer::m_FrameCounter & ROADBLOCK_BATCH_MASK;
 
-        for (ListNode = Batch * MAXNUMROADBLOCKS / 16;
-             ListNode < MIN(NumRoadBlocks, (Batch + 1) * MAXNUMROADBLOCKS / 16); ListNode++)
+        for (ListNode = Batch * MAXNUMROADBLOCKS / ROADBLOCK_NUM_BATCHES;
+             ListNode < MIN(NumRoadBlocks, (Batch + 1) * MAXNUMROADBLOCKS / ROADBLOCK_NUM_BATCHES); ListNode++)
         {
             Node = RoadBlockNodes[ListNode];
 
@@ -900,21 +909,22 @@ void CRoadBlocks::GenerateRoadBlocks()
 
             DiffX = FindPlayerCoors().x - pNode->GetCoors().x;
 
-            if (DiffX > -90.0f && DiffX < 90.0f)
+            if (DiffX > -ROADBLOCK_GENERATE_DIST && DiffX < ROADBLOCK_GENERATE_DIST)
             {
                 DiffY = FindPlayerCoors().y - pNode->GetCoors().y;
 
-                if (DiffY > -90.0f && DiffY < 90.0f)
+                if (DiffY > -ROADBLOCK_GENERATE_DIST && DiffY < ROADBLOCK_GENERATE_DIST)
                 {
                     Distance = CMaths::Sqrt(DiffX * DiffX + DiffY * DiffY);
 
-                    if (Distance < 90.0f)
+                    if (Distance < ROADBLOCK_GENERATE_DIST)
                     {
                         if (!InOrOut[ListNode])
                         {
                             InOrOut[ListNode] = true;
 
-                            if ((CGeneral::GetRandomNumber() & 127) < FindPlayerWanted()->m_nChanceOnRoadBlock)
+                            if ((CGeneral::GetRandomNumber() & ROADBLOCK_CHANCE_MASK) <
+                                FindPlayerWanted()->m_nChanceOnRoadBlock)
                             {
                                 if (GetRoadBlockNodeInfo(Node, Width, VecAlongRoadBlock))
                                 {
@@ -943,16 +953,19 @@ void CRoadBlocks::GenerateRoadBlocks()
 
                                                 DiffX = pNode->GetCoors().x - pNode2->GetCoors().x;
 
-                                                if (DiffX > -30.0f && DiffX < 30.0f)
+                                                if (DiffX > -ROADBLOCK_PAIR_NODE_DIST &&
+                                                    DiffX < ROADBLOCK_PAIR_NODE_DIST)
                                                 {
                                                     DiffY = pNode->GetCoors().y - pNode2->GetCoors().y;
 
-                                                    if (DiffY > -30.0f && DiffY < 30.0f)
+                                                    if (DiffY > -ROADBLOCK_PAIR_NODE_DIST &&
+                                                        DiffY < ROADBLOCK_PAIR_NODE_DIST)
                                                     {
                                                         if (GetRoadBlockNodeInfo(Node2, Width2, VecAlongRoadBlock2) &&
                                                             Width == Width2 &&
                                                             CMaths::Abs(DotProduct(VecAlongRoadBlock,
-                                                                                   VecAlongRoadBlock2)) > 0.7f)
+                                                                                   VecAlongRoadBlock2)) >
+                                                                ROADBLOCK_PAIR_PARALLEL_DOT)
                                                         {
                                                             v1 = pNode->GetCoors() + CVector(0.0f, 0.0f, 1.0f);
                                                             v2 = pNode2->GetCoors() + CVector(0.0f, 0.0f, 1.0f);
@@ -1023,7 +1036,7 @@ void CRoadBlocks::GenerateRoadBlocks()
 
         Distance = (Center - FindPlayerCoors()).Magnitude();
 
-        if (Distance < 90.0f)
+        if (Distance < ROADBLOCK_GENERATE_DIST)
         {
             if (aScriptRoadBlocks[ScriptRoadBlock].bSafeToCreate)
             {

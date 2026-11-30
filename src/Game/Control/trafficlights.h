@@ -6,6 +6,40 @@
 class CEntity;
 class CVehicle;
 
+// CTrafficLights's tuning. Real names unknown: Android has the literals (its own names for the light states and the
+// cycle are trafficlights.cpp's defines)
+// ShouldCarStopForLight: how far before the lights a car stops (on its old or new link, and on the link it has left)
+#define TRAFFIC_LIGHT_STOP_DIST 12.0f  // real name unknown
+#define TRAFFIC_LIGHT_STOP_DIST_LEFT_LINK 6.0f  // real name unknown
+// FindTrafficLightTypeFromOrientation: the headings (in degrees) of the north-south lights
+#define TRAFFIC_LIGHT_NS_MIN_ANGLE1 60.0f  // real name unknown
+#define TRAFFIC_LIGHT_NS_MAX_ANGLE1 150.0f  // real name unknown
+#define TRAFFIC_LIGHT_NS_MIN_ANGLE2 240.0f  // real name unknown
+#define TRAFFIC_LIGHT_NS_MAX_ANGLE2 330.0f  // real name unknown
+// DisplayActualLight: the least up z of a pole that is lit, the 2D effects' colours that tell red and yellow lights,
+// the coronas' brightness, size, range, pull towards the camera and fade speed, the point light's least weather
+// brightness, range and least colour, the ground shadow's least brightness, size, intensity, colour divisor, depth
+// and range, and the walk sign's flash bit (of the time in ms) and range
+#define TRAFFIC_LIGHT_MIN_UP_Z 0.96f  // real name unknown
+#define TRAFFIC_LIGHT_RED_MIN_RED 200  // real name unknown
+#define TRAFFIC_LIGHT_YELLOW_MIN_GREEN 100  // real name unknown
+#define TRAFFIC_LIGHT_CORONA_BRIGHTNESS 0.7f  // real name unknown
+#define TRAFFIC_LIGHT_CORONA_SIZE_MULT 1.75f  // real name unknown
+#define TRAFFIC_LIGHT_CORONA_RANGE 50.0f  // real name unknown
+#define TRAFFIC_LIGHT_CORONA_PULL_TOWARDS_CAM 1.5f  // real name unknown
+#define TRAFFIC_LIGHT_CORONA_FADE_SPEED 15.0f  // real name unknown
+#define TRAFFIC_LIGHT_POINTLIGHT_MIN_BRIGHTNESS 0.5f  // real name unknown
+#define TRAFFIC_LIGHT_POINTLIGHT_RANGE 14.0f  // real name unknown
+#define TRAFFIC_LIGHT_POINTLIGHT_MIN_COLOUR 50  // real name unknown
+#define TRAFFIC_LIGHT_SHADOW_MIN_BRIGHTNESS 0.05f  // real name unknown
+#define TRAFFIC_LIGHT_SHADOW_SIZE 8.0f  // real name unknown
+#define TRAFFIC_LIGHT_SHADOW_INTENSITY 128  // real name unknown
+#define TRAFFIC_LIGHT_SHADOW_COLOUR_DIV 8.0f  // real name unknown
+#define TRAFFIC_LIGHT_SHADOW_DEPTH 12.0f  // real name unknown
+#define TRAFFIC_LIGHT_SHADOW_RANGE 40.0f  // real name unknown
+#define TRAFFIC_LIGHT_PED_FLASH_BIT 0x100  // real name unknown
+#define TRAFFIC_LIGHT_PED_SIGN_RANGE 60.0f  // real name unknown
+
 class CTrafficLights
 {
 public:

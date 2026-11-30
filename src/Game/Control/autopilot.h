@@ -8,6 +8,18 @@
 
 class CEntity;
 
+// CAutoPilot's defaults (its constructor): the time to the next link in ms, the cruise speed, the distance at which a
+// goto switches to a straight line, the following and target-reached distances, and the lane change counter's random
+// part and least value; and ModifySpeed's least speed. Real names unknown: Android has the literals
+#define AUTOPILOT_DEFAULT_LINK_TIME 1000  // real name unknown
+#define AUTOPILOT_DEFAULT_CRUISE_SPEED 10  // real name unknown
+#define AUTOPILOT_DEFAULT_SWITCH_DISTANCE 20  // real name unknown
+#define AUTOPILOT_DEFAULT_FOLLOW_CAR_DISTANCE 10  // real name unknown
+#define AUTOPILOT_DEFAULT_TARGET_REACHED_DIST 10  // real name unknown
+#define AUTOPILOT_LANE_CHANGE_RANDOM_MASK 7  // real name unknown
+#define AUTOPILOT_LANE_CHANGE_MIN 2  // real name unknown
+#define AUTOPILOT_MIN_SPEED 0.01f  // real name unknown
+
 // 0x98 bytes: it's at 0x390 in CVehicle, and m_nVehicleFlags follows at 0x428
 class CAutoPilot
 {
@@ -191,13 +203,13 @@ public:
     CAutoPilot()
     {
         TimeToLeaveLink = 0;
-        TimeToGetToNextLink = 1000;
+        TimeToGetToNextLink = AUTOPILOT_DEFAULT_LINK_TIME;
         InvertDirOldLink = InvertDirNewLink = 1;
         OldLane = NewLane = 0;
         DrivingMode = DRIVINGMODE_STOPFORCARS;
         Mission = MISSION_NONE;
         TempAction = TEMPACT_NONE;
-        CruiseSpeed = 10;
+        CruiseSpeed = AUTOPILOT_DEFAULT_CRUISE_SPEED;
         ActualSpeed = CruiseSpeed;
         SlowingDownForCar = false;
         SlowingDownForPed = false;
@@ -211,19 +223,20 @@ public:
         RecordingNumber = -1;
         NumTimesWantingToChangeNodes = 0;
         bWarnTargetEntity = false;
-        AISwitchToStraightLineDistance = 20;
+        AISwitchToStraightLineDistance = AUTOPILOT_DEFAULT_SWITCH_DISTANCE;
         LastTimeWeStartedTempActReverse = 0;
         WhatToTryForReverse = 0;
         SpeedCheat = 0;
         AimAheadOfTarget = 0;
-        FollowCarDistance = 10;
-        TargetReachedDist = 10;
+        FollowCarDistance = AUTOPILOT_DEFAULT_FOLLOW_CAR_DISTANCE;
+        TargetReachedDist = AUTOPILOT_DEFAULT_TARGET_REACHED_DIST;
         Diversion = 0;
         bDontGoAgainstTraffic = false;
         bLeaveAfterAWhile = false;
         bWaitForValidNodes = false;
         bCarHasToReverseFirst = false;
-        LaneChangeCounter = (CGeneral::GetRandomNumber() & 7) + 2;
+        LaneChangeCounter =
+            (CGeneral::GetRandomNumber() & AUTOPILOT_LANE_CHANGE_RANDOM_MASK) + AUTOPILOT_LANE_CHANGE_MIN;
         pObstructingEntity = NULL;
         MaxSpeedBuffer = 0.0f;
     }

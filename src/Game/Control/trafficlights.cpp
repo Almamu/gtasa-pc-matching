@@ -80,12 +80,12 @@ UInt8 CTrafficLights::ShouldCarStopForLight(CVehicle *pCar, bool bDontCheckLight
                          (pCar->GetPosition().y - pLink->GetCoorsY()) * DIRB_TO_FLT(pLink->DirYb);
                 if (pCar->AutoPilot.InvertDirOldLink == -1)
                 {
-                    if (Offset > 0.0f && Offset < 12.0f)
+                    if (Offset > 0.0f && Offset < TRAFFIC_LIGHT_STOP_DIST)
                         return true;
                 }
                 else
                 {
-                    if (Offset < 0.0f && Offset > -12.0f)
+                    if (Offset < 0.0f && Offset > -TRAFFIC_LIGHT_STOP_DIST)
                         return true;
                 }
             }
@@ -109,12 +109,12 @@ UInt8 CTrafficLights::ShouldCarStopForLight(CVehicle *pCar, bool bDontCheckLight
                          (pCar->GetPosition().y - pLink->GetCoorsY()) * DIRB_TO_FLT(pLink->DirYb);
                 if (pCar->AutoPilot.InvertDirNewLink == -1)
                 {
-                    if (Offset > 0.0f && Offset < 12.0f)
+                    if (Offset > 0.0f && Offset < TRAFFIC_LIGHT_STOP_DIST)
                         return true;
                 }
                 else
                 {
-                    if (Offset < 0.0f && Offset > -12.0f)
+                    if (Offset < 0.0f && Offset > -TRAFFIC_LIGHT_STOP_DIST)
                         return true;
                 }
             }
@@ -138,12 +138,12 @@ UInt8 CTrafficLights::ShouldCarStopForLight(CVehicle *pCar, bool bDontCheckLight
                          (pCar->GetPosition().y - pLink->GetCoorsY()) * DIRB_TO_FLT(pLink->DirYb);
                 if (pCar->AutoPilot.InvertDirVeryOldLink == -1)
                 {
-                    if (Offset > 0.0f && Offset < 6.0f)
+                    if (Offset > 0.0f && Offset < TRAFFIC_LIGHT_STOP_DIST_LEFT_LINK)
                         return true;
                 }
                 else
                 {
-                    if (Offset < 0.0f && Offset > -6.0f)
+                    if (Offset < 0.0f && Offset > -TRAFFIC_LIGHT_STOP_DIST_LEFT_LINK)
                         return true;
                 }
             }
@@ -231,7 +231,7 @@ void CTrafficLights::DisplayActualLight(CEntity *pEntity)
     UInt32 LightState;
     Int32 BrightLightBase = CBrightLight::TRAFFICLIGHT_GREEN;
 
-    if (pEntity->GetMatrix().GetUp().z < 0.96f)
+    if (pEntity->GetMatrix().GetUp().z < TRAFFIC_LIGHT_MIN_UP_Z)
         return;
     if (pEntity->m_nFlags.bRenderDamaged)
         return;
@@ -263,9 +263,9 @@ void CTrafficLights::DisplayActualLight(CEntity *pEntity)
             CVector LightCoors = pEntity->GetMatrix() * pEffect->m_posn;
             CentralCoors += LightCoors;
 
-            if (pEffect->attr.l.m_colour.red > 200)
+            if (pEffect->attr.l.m_colour.red > TRAFFIC_LIGHT_RED_MIN_RED)
             {
-                if (pEffect->attr.l.m_colour.green > 100)
+                if (pEffect->attr.l.m_colour.green > TRAFFIC_LIGHT_YELLOW_MIN_GREEN)
                     ThisLight = LIGHT_YELLOW;
                 else
                     ThisLight = LIGHT_RED;
@@ -280,12 +280,16 @@ void CTrafficLights::DisplayActualLight(CEntity *pEntity)
                 {
                     CCoronas::RegisterCorona(
                         (u_native)pEntity + C, NULL,
-                        aTrafficLightColoursR[ThisLight] * (CTimeCycle::GetSpriteBrightness() * 0.7f),
-                        aTrafficLightColoursG[ThisLight] * (CTimeCycle::GetSpriteBrightness() * 0.7f),
-                        aTrafficLightColoursB[ThisLight] * (CTimeCycle::GetSpriteBrightness() * 0.7f), 255, LightCoors,
-                        CTimeCycle::GetSpriteSize() * 1.75f, 50.0f, CCoronas::CORONATYPE_SHINYSTAR,
+                        aTrafficLightColoursR[ThisLight] *
+                            (CTimeCycle::GetSpriteBrightness() * TRAFFIC_LIGHT_CORONA_BRIGHTNESS),
+                        aTrafficLightColoursG[ThisLight] *
+                            (CTimeCycle::GetSpriteBrightness() * TRAFFIC_LIGHT_CORONA_BRIGHTNESS),
+                        aTrafficLightColoursB[ThisLight] *
+                            (CTimeCycle::GetSpriteBrightness() * TRAFFIC_LIGHT_CORONA_BRIGHTNESS),
+                        255, LightCoors, CTimeCycle::GetSpriteSize() * TRAFFIC_LIGHT_CORONA_SIZE_MULT,
+                        TRAFFIC_LIGHT_CORONA_RANGE, CCoronas::CORONATYPE_SHINYSTAR,
                         CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF, false, 0.0f, false,
-                        1.5f, false, 15.0f, false, false);
+                        TRAFFIC_LIGHT_CORONA_PULL_TOWARDS_CAM, false, TRAFFIC_LIGHT_CORONA_FADE_SPEED, false, false);
                     CBrightLights::RegisterOne(LightCoors, pEntity->GetMatrix().GetUp(),
                                                pEntity->GetMatrix().GetRight(), CVector(0.0f, 0.0f, 0.0f),
                                                LightState + BrightLightBase, 0, 0, 0);
@@ -300,28 +304,30 @@ void CTrafficLights::DisplayActualLight(CEntity *pEntity)
 
         if (LightState < LIGHT_OFF)
         {
-            if (CWeather::TrafficLightsBrightness > 0.5f)
+            if (CWeather::TrafficLightsBrightness > TRAFFIC_LIGHT_POINTLIGHT_MIN_BRIGHTNESS)
             {
                 static float lightMult = 0.4f / 255.0f;
-                CPointLights::AddLight(CPointLights::PLTYPE_POINTLIGHT, CentralCoors, CVector(0.0f, 0.0f, 0.0f), 14.0f,
-                                       lightMult * MAX(50, aTrafficLightColoursR[LightState]),
-                                       lightMult * MAX(50, aTrafficLightColoursG[LightState]),
-                                       lightMult * MAX(50, aTrafficLightColoursB[LightState]), CPointLights::FOGEFF_ON,
-                                       true, NULL);
+                CPointLights::AddLight(
+                    CPointLights::PLTYPE_POINTLIGHT, CentralCoors, CVector(0.0f, 0.0f, 0.0f),
+                    TRAFFIC_LIGHT_POINTLIGHT_RANGE,
+                    lightMult * MAX(TRAFFIC_LIGHT_POINTLIGHT_MIN_COLOUR, aTrafficLightColoursR[LightState]),
+                    lightMult * MAX(TRAFFIC_LIGHT_POINTLIGHT_MIN_COLOUR, aTrafficLightColoursG[LightState]),
+                    lightMult * MAX(TRAFFIC_LIGHT_POINTLIGHT_MIN_COLOUR, aTrafficLightColoursB[LightState]),
+                    CPointLights::FOGEFF_ON, true, NULL);
             }
 
-            if (CWeather::TrafficLightsBrightness > 0.05f)
+            if (CWeather::TrafficLightsBrightness > TRAFFIC_LIGHT_SHADOW_MIN_BRIGHTNESS)
             {
                 CShadows::StoreStaticShadow(
-                    (u_native)pEntity, SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &CentralCoors, 8.0f, 0.0f, 0.0f, -8.0f,
-                    128,
+                    (u_native)pEntity, SHAD_TYPE_ADDITIVE, gpShadowExplosionTex, &CentralCoors,
+                    TRAFFIC_LIGHT_SHADOW_SIZE, 0.0f, 0.0f, -TRAFFIC_LIGHT_SHADOW_SIZE, TRAFFIC_LIGHT_SHADOW_INTENSITY,
                     aTrafficLightColoursR[LightState] * CWeather::TrafficLightsBrightness *
-                        CTimeCycle::GetLightsOnGroundBrightness() / 8.0f,
+                        CTimeCycle::GetLightsOnGroundBrightness() / TRAFFIC_LIGHT_SHADOW_COLOUR_DIV,
                     aTrafficLightColoursG[LightState] * CWeather::TrafficLightsBrightness *
-                        CTimeCycle::GetLightsOnGroundBrightness() / 8.0f,
+                        CTimeCycle::GetLightsOnGroundBrightness() / TRAFFIC_LIGHT_SHADOW_COLOUR_DIV,
                     aTrafficLightColoursB[LightState] * CWeather::TrafficLightsBrightness *
-                        CTimeCycle::GetLightsOnGroundBrightness() / 8.0f,
-                    12.0f, 1.0f, 40.0f, false, 0.0f);
+                        CTimeCycle::GetLightsOnGroundBrightness() / TRAFFIC_LIGHT_SHADOW_COLOUR_DIV,
+                    TRAFFIC_LIGHT_SHADOW_DEPTH, 1.0f, TRAFFIC_LIGHT_SHADOW_RANGE, false, 0.0f);
             }
         }
     }
@@ -366,18 +372,20 @@ void CTrafficLights::DisplayActualLight(CEntity *pEntity)
                                      pEntity->GetMatrix() * CVector((V1.x + V2.x) * 0.5f, (V1.y + V2.y) * 0.5f, V2.z),
                                      pEntity->GetMatrix() * CVector(V1.x, V1.y, V1.z),
                                      pEntity->GetMatrix() * CVector((V1.x + V2.x) * 0.5f, (V1.y + V2.y) * 0.5f, V1.z),
-                                     0.5f, 0.0f, 0.0f, 0.0f, 0.5f, 1.0f, 0.0f, 1.0f, 1, 255, 0, 0, 60.0f);
+                                     0.5f, 0.0f, 0.0f, 0.0f, 0.5f, 1.0f, 0.0f, 1.0f, CShinyText::HANDMAN, 255, 0, 0,
+                                     TRAFFIC_LIGHT_PED_SIGN_RANGE);
         }
         else
         {
             // yellow: the walk sign flashes, drawn as green's every other 256 ms
-            if (LightState != LIGHT_GREEN && !(CTimer::GetTimeInMilliseconds() & 0x100))
+            if (LightState != LIGHT_GREEN && !(CTimer::GetTimeInMilliseconds() & TRAFFIC_LIGHT_PED_FLASH_BIT))
                 return;
             CShinyTexts::RegisterOne(pEntity->GetMatrix() * CVector((V1.x + V2.x) * 0.5f, (V1.y + V2.y) * 0.5f, V2.z),
                                      pEntity->GetMatrix() * CVector(V2.x, V2.y, V2.z),
                                      pEntity->GetMatrix() * CVector((V1.x + V2.x) * 0.5f, (V1.y + V2.y) * 0.5f, V1.z),
                                      pEntity->GetMatrix() * CVector(V2.x, V2.y, V1.z), 1.0f, 0.0f, 0.5f, 0.0f, 1.0f,
-                                     1.0f, 0.5f, 1.0f, 1, 255, 255, 255, 60.0f);
+                                     1.0f, 0.5f, 1.0f, CShinyText::HANDMAN, 255, 255, 255,
+                                     TRAFFIC_LIGHT_PED_SIGN_RANGE);
         }
     }
 }
@@ -399,7 +407,8 @@ bool CTrafficLights::ShouldCarStopForBridge(CVehicle *pCar)
 
 Int32 CTrafficLights::FindTrafficLightTypeFromOrientation(float Orientation)
 {
-    if ((Orientation > 60.0f && Orientation < 150.0f) || (Orientation > 240.0f && Orientation < 330.0f))
+    if ((Orientation > TRAFFIC_LIGHT_NS_MIN_ANGLE1 && Orientation < TRAFFIC_LIGHT_NS_MAX_ANGLE1) ||
+        (Orientation > TRAFFIC_LIGHT_NS_MIN_ANGLE2 && Orientation < TRAFFIC_LIGHT_NS_MAX_ANGLE2))
         return DIR_NORTH_SOUTH;
     return DIR_WEST_EAST;
 }
