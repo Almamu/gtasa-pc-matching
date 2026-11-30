@@ -9,6 +9,7 @@
 #include "plugin/matfx/effectPipes.h"
 #include <math.h>
 #include <string.h>
+#include <stddef.h>
 #include "Effects/fx.h"
 #include "ModelInfo/VehicleModelInfo.h"
 #include "Renderer/clouds.h"
@@ -771,6 +772,25 @@ void CopyCustomEnvMapPipeMaterialDataMemToDisk(CustomEnvMapPipeMaterialData *pMe
     pDiskData->pEnvTexture = pMemData->pEnvTexture;
 }
 
+#if defined(__LP64__)
+// The material plugin's DFF data is PC's 24 bytes (#4668): five floats and a 32-bit texture pointer, a value of the
+// writing process that a read never uses as one. With 64-bit pointers CustomEnvMapPipeMaterialDiskData is 32 bytes,
+// its pointer at offset 24, after the 24 the stream holds. So the 64-bit builds write PC's size, with the pointer's low
+// dword where PC's was, as the i386 build does; a read leaves the pointer NULL (below).
+#define ENVMAP_DISK_DATA_SIZE 24
+static_assert(offsetof(CustomEnvMapPipeMaterialDiskData, pEnvTexture) == ENVMAP_DISK_DATA_SIZE,
+              "the 64-bit layout puts the pointer after PC's 24 bytes");
+
+static void PutPcEnvTexture(CustomEnvMapPipeMaterialDiskData *pDiskData)
+{
+    UInt32 texture = (UInt32)(u_native)pDiskData->pEnvTexture;
+    memcpy((uint8 *)pDiskData + ENVMAP_DISK_DATA_SIZE - sizeof(texture), &texture, sizeof(texture));
+}
+#else
+#define ENVMAP_DISK_DATA_SIZE sizeof(CustomEnvMapPipeMaterialDiskData)
+static_assert(sizeof(CustomEnvMapPipeMaterialDiskData) == 24, "PC's layout");
+#endif
+
 // Android's text, without its tempDiskData.pEnvTexture = NULL before the read on 32-bit (PC reads the file's stale
 // word there). With 64-bit pointers (#4659) the file's 24 bytes end before the pointer, at 24 as on arm64, so it is
 // Android's: NULL, or the rest of the stack
@@ -826,6 +846,9 @@ RwStream *CCustomCarEnvMapPipeline::pluginEnvMatStreamWriteCB(RwStream *stream, 
     {
         CustomEnvMapPipeMaterialData tempData;
         CopyCustomEnvMapPipeMaterialDataMemToDisk(pData, &diskData);
+#if defined(__LP64__)
+        PutPcEnvTexture(&diskData);
+#endif
         RwStreamWrite(stream, &diskData, binaryLength);
         return stream;
     }
@@ -836,6 +859,9 @@ RwStream *CCustomCarEnvMapPipeline::pluginEnvMatStreamWriteCB(RwStream *stream, 
     // two-copy spelling gives libGTASA's code, but the copies merge, so the arm's block has no code left, and tempData
     // goes with it. libGTASA declares tempData (1225) in a lexical block, which only a single copy keeps
     CopyCustomEnvMapPipeMaterialDataMemToDisk(pData, &diskData);
+#if defined(__LP64__)
+    PutPcEnvTexture(&diskData);
+#endif
     RwStreamWrite(stream, &diskData, binaryLength);
     return stream;
 }
@@ -846,7 +872,7 @@ RwInt32 CCustomCarEnvMapPipeline::pluginEnvMatStreamGetSizeCB(const void *object
     if (!object)
         return 0;
 
-    return sizeof(CustomEnvMapPipeMaterialDiskData);
+    return ENVMAP_DISK_DATA_SIZE;  // PC's 24 bytes on every target (above)
 }
 
 void CCustomCarEnvMapPipeline::SetCustomEnvMapPipeAtomicDataDefaults(CustomEnvMapPipeAtomicData *pData)

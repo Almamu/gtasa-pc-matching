@@ -15,8 +15,9 @@ The user folder is a fresh temporary one unless $GTASA_USER_DIR is set. The game
 WAYLAND_DISPLAY is dropped and SDL_VIDEODRIVER is x11. Nor its sound: ALSOFT_DRIVERS is null unless --env sets it.
 Nor its input devices: the game runs in a bubblewrap sandbox with a /dev of its own (no /dev/input, no hidraw) and an
 empty /run/udev, so SDL can't see or open a real keyboard, mouse or pad (#4644); --no-sandbox runs it as it is, for a
-test that needs a real device. Needs Xvfb, xdotool, xwininfo, xprop and bwrap on PATH:
-`nix-shell nix/linux-port-shell.nix --arg withXvfb true` has them. Not one of the matching build's tools.
+test that needs a real device. The sandbox has a network namespace of its own too (the game needs none, and it
+reaches Xvfb through the socket file in /tmp/.X11-unix, which libxcb tries after the abstract one). Xvfb itself runs
+outside it, on the first display from :200 (never lower) with no lock file, socket file or abstract socket (#4668).
 """
 import argparse
 import os
@@ -29,19 +30,50 @@ import tempfile
 import time
 
 
-def free_display():
-    for n in range(90, 200):
-        if not os.path.exists("/tmp/.X11-unix/X%d" % n) and not os.path.exists("/tmp/.X%d-lock" % n):
-            return ":%d" % n
+FIRST_DISPLAY = 200  # never lower: a desktop's displays and other tools' Xvfbs are below (maintainer, #4668)
+
+
+def free_display(start=FIRST_DISPLAY):
+    """The first display from START (at least FIRST_DISPLAY) with no lock file, socket file or abstract socket. The
+    abstract socket is checked too: it is per network namespace, not per /tmp, so a run in a caller's sandbox with a
+    /tmp of its own (where the other runs' lock files can't be seen) would otherwise take a display another run's Xvfb
+    has (#4668)."""
+    try:
+        with open("/proc/net/unix") as f:
+            abstract = f.read()
+    except OSError:
+        abstract = ""
+    for n in range(max(start, FIRST_DISPLAY), FIRST_DISPLAY + 200):
+        if os.path.exists("/tmp/.X11-unix/X%d" % n) or os.path.exists("/tmp/.X%d-lock" % n):
+            continue
+        if re.search(r" @/tmp/\.X11-unix/X%d$" % n, abstract, re.M):
+            continue
+        return n
     sys.exit("no free X display number")
 
 
-def wait_for_socket(display, process):
-    socket = "/tmp/.X11-unix/X" + display[1:]
-    for _ in range(100):
-        if os.path.exists(socket) or process.poll() is not None:
-            return
-        time.sleep(0.1)
+def start_xvfb(screen):
+    """Xvfb on a free display, in the machine's own namespaces (inside a user namespace Xvfb can't tell a live lock
+    file's owner from a dead one, and would take a desktop's display). If another run took the number in between,
+    Xvfb ends at once and the next number is tried. Always an explicit number, never -displayfd (which starts at
+    :0)."""
+    n = FIRST_DISPLAY
+    for _ in range(10):
+        n = free_display(n)
+        display = ":%d" % n
+        assert n >= FIRST_DISPLAY
+        process = subprocess.Popen(["Xvfb", display, "-screen", "0", screen, "-nolisten", "tcp"],
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        socket = "/tmp/.X11-unix/X%d" % n
+        for _ in range(100):
+            if os.path.exists(socket) or process.poll() is not None:
+                break
+            time.sleep(0.1)
+        time.sleep(0.5)
+        if process.poll() is None:
+            return process, display
+        n += 1
+    sys.exit("Xvfb didn't start")
 
 
 def x(display, *args):
@@ -106,14 +138,11 @@ def main():
         if not shutil.which(tool):
             sys.exit("%s isn't on PATH (nix-shell nix/linux-port-shell.nix --arg withXvfb true)" % tool)
 
-    display = free_display()
     work = tempfile.mkdtemp(prefix="gtasa-xvfb-")
-    xvfb = subprocess.Popen(["Xvfb", display, "-screen", "0", args.screen, "-nolisten", "tcp"],
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    xvfb, display = start_xvfb(args.screen)
     wm = None
     game = None
     try:
-        wait_for_socket(display, xvfb)
         if args.wm:
             wm = subprocess.Popen([args.wm], env=dict(os.environ, DISPLAY=display),
                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -133,7 +162,7 @@ def main():
             if not args.no_sandbox:
                 # the whole tree as it is, but a /dev of bwrap's own (null, zero, random, tty, shm, pts) and no udev
                 # database; the X socket in /tmp stays reachable
-                command = ["bwrap", "--dev-bind", "/", "/", "--dev", "/dev", "--tmpfs", "/run/udev",
+                command = ["bwrap", "--unshare-net", "--dev-bind", "/", "/", "--dev", "/dev", "--tmpfs", "/run/udev",
                            "--die-with-parent", "--"] + command
             game = subprocess.Popen(command, env=env, stdout=log, stderr=subprocess.STDOUT)
             time.sleep(args.seconds)
@@ -161,6 +190,7 @@ def main():
         with open(log_path, errors="replace") as log:
             text = log.read()
         states = re.findall(r"^game state (\d+)", text, re.M)
+        print("display:", display)
         print("window:", window if window else "none")
         print("game states:", " ".join(states))
         for line in text.splitlines():
@@ -174,10 +204,18 @@ def main():
         ok = window is not None and window["map state"] == "IsViewable" and code == 0 and not crashed
         return 0 if ok else 1
     finally:
-        for process in (game, wm, xvfb):
+        for process in (game, wm):
             if process and process.poll() is None:
                 process.kill()
                 process.wait()
+        # Xvfb by SIGTERM, so it removes its lock file and socket
+        if xvfb.poll() is None:
+            xvfb.terminate()
+            try:
+                xvfb.wait(10)
+            except subprocess.TimeoutExpired:
+                xvfb.kill()
+                xvfb.wait()
         shutil.rmtree(work, ignore_errors=True)
 
 

@@ -146,7 +146,10 @@ pkg-config with no toolchain file. `xvfb-check.py` runs the game on Xvfb with `W
 `SDL_VIDEODRIVER=x11`, so it never opens a window on the desktop, with `ALSOFT_DRIVERS=null` (no sound on the
 speakers) unless `--env` sets it, and inside a `bwrap` sandbox with a `/dev` of its own and an empty `/run/udev`, so the
 game can't see or open the machine's keyboards, mice and pads (#4644; `--no-sandbox` for a test that needs a real
-device; `bwrap` must be on `PATH`); `--wm <a window manager>` for full screen, which needs one to honour
+device; `bwrap` must be on `PATH`) and has no network (#4668). Xvfb itself runs outside the sandbox, always on an
+explicit display from :200 up that has no lock file, no socket file and no abstract socket: never a lower number, never
+`-displayfd`, and never inside a user namespace, where Xvfb can't tell a live lock's owner from a dead one and would take
+over (and unlink the socket of) a desktop's display (#4668: one did, :0); `--wm <a window manager>` for full screen, which needs one to honour
 `_NET_WM_STATE_FULLSCREEN`, `--keys` for input through XTEST, `--close wm` for Alt+F4.
 
 ### The renderer (`port/linux/renderer/`)
@@ -588,7 +591,10 @@ no assembly. What #4659 added:
   the same bytes, counts and both exes.
 - **The car env map plugin's stream data** (`renderer/pipes/CustomCarEnvMapPipeline.cpp`): the DFF's 24 bytes end
   before the texture pointer, which sits at offset 24 with 64-bit pointers, as on arm64; the read sets it to NULL first,
-  as Android's does, or the first car crashed in `IsTextureUsingEnvMap2FX`.
+  as Android's does, or the first car crashed in `IsTextureUsingEnvMap2FX`. The write (#4668) keeps PC's 24 bytes too:
+  the size callback says 24, and the pointer's low dword goes where PC's 32-bit pointer was (the game never writes a
+  DFF; this is for tools). A material written by the x86-64 build has the same 24-byte chunks with the same floats as
+  the i386 build's, all 136 of a police car's.
 - **The platform layer**: `osw_linux.cpp` kept gta_sa.set's file id in an `int` (it's a `FILE *` since #4433) and
   declared two `long` functions as `HRESULT`.
 
@@ -601,9 +607,27 @@ through the game's own save (`C_PcSave::SaveSlot`), gives two files with the sam
 same offsets; the i386 build loads the x86-64 build's save and the x86-64 build loads the i386 one's, each with the money
 and place as saved, and plays on (see the journal for the runs).
 
-Not done: the x86-64 build hasn't had a long play test. A save made in the middle of the intro's mission (which the
-game's menus never offer) crashes in a script command after the load (`SET_CAR_COORDINATES`), in either build and either direction alike, on a
-mission car the save doesn't hold: not a 64-bit problem.
+**Saves with mission state** (#4668): the "Ryder" save holds the story's pickups, radar blips, the mission
+launcher's script locals and handles, garages and stored cars. Loaded and saved straight away by each build, the two
+files differ only in uninitialised padding (the save name's tail, structure padding the game never clears: PC's own
+save has junk there too) and timers, block by block: the scripts, pickups, radar, car generator and zone blocks are
+identical, and the garages' differ only in padding. Each build then loaded the other's save and saved again; against the same build's
+second generation from its own save, the only extra differences are the script threads' wake times (the game timer at
+the save), and a run's repeat shows the same noise. A save made after the play test below (13 game hours on, after a
+death) loads in the i386 build; the headless x86-64 build hangs on it in `CAudioEngine::InitialisePostLoading`, the sound
+banks never loading (#4677).
+
+**A long play** (#4668), windowed on SDL's offscreen driver (no X server; llvmpipe), from the "Ryder" save, driven by
+an uncommitted debug hook that teleports the player and spawns vehicles (the cheat's `VehicleCheat`, then the warp
+into the driver's seat that `WARP_CHAR_INTO_CAR` uses): 9,300 frames through Grove Street (Infernus), Ganton (Rhino),
+San Fierro (NRG-500), the Las Venturas strip (quad), the LV airport (Hunter, Hydra), Ammu-Nation's interior, Dillimore
+(Monster: CJ died there and came back at the hospital, money -100), Mount Chiliad (BMX), Santa Maria beach (Squalo, in
+the water), El Quebrados (Sanchez) and back to CJ's house interior, then a save; no crash. Missions and cutscenes past
+the intro's still need a player.
+
+A save made in the middle of the intro's mission (which the game's menus never offer) crashes in a script command
+after the load (`SET_CAR_COORDINATES`), in either build and either direction alike, on a mission car the save doesn't
+hold: not a 64-bit problem.
 
 ## arm64
 
