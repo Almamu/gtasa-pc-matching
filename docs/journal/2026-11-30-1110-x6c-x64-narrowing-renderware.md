@@ -1,6 +1,6 @@
 # 2026-11-30: x64 class C, RenderWare's 64-bit values narrowed to 32 (#4471)
 
-**Done:** RenderWare's 64-to-32 bit narrowings of `modern.py --x64` (29 places -> 2, rtpng.c's, left to #4473):
+**Done:** RenderWare's 64-to-32 bit narrowings of `modern.py --x64` (26 places -> 2, rtpng.c's, left to #4473):
 
 - **Real truncation fixed:** p2define.c's `ReallocAndFixupSuperBlock` moved every pointer into a pipeline's reallocated
   super block by an `RwInt32` difference between the old and new blocks. Under `GTA_PORT` it is a `ptrdiff_t`: a
