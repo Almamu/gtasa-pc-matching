@@ -48,7 +48,6 @@ class IKChain_c;
 #define BLOODY_FOOTPRINTS_COUNT 200  // real name unknown
 #define BLOOD_POOL_SHADOW_ID_OFFSET 17  // real name unknown: added to the task's address for the static shadow's id
 #define BLOOD_POOL_SHADOW_Z_DIST 4.0f  // real name unknown
-#define BLOOD_POOL_DRAW_DIST 40.0f  // real name unknown
 #define BLOOD_POOL_LIFETIME 40000  // real name unknown
 
 // the sitting tasks: CTaskSimpleSitIdle's glances (a 5% chance a frame, 3 to 8 seconds, at the nearest ped ahead one

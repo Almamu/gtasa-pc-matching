@@ -750,7 +750,7 @@ CTask *CTaskComplexFleeAnyMeans::CreateSubTask(const int iSubTaskType, CPed *pPe
                                          m_iShootRecoverTime, m_iEntityPosCheckPeriod, m_fEntityPosChangeThreshold);
         break;
     case CTaskTypes::TASK_COMPLEX_WANDER:
-        p = new CTaskComplexWanderFlee(PEDMOVE_SPRINT, CGeneral::GetRandomNumberInRange(0, FLEE_WANDER_NUM_DIRS));
+        p = new CTaskComplexWanderFlee(PEDMOVE_SPRINT, CGeneral::GetRandomNumberInRange(0, WANDER_NUM_DIRS));
         break;
     case CTaskTypes::TASK_COMPLEX_CAR_DRIVE_MISSION:
         p = new CTaskComplexCarDriveMission(pPed->m_pMyVehicle, NULL, CAutoPilot::MISSION_CRUISE, CAutoPilot::DRIVINGMODE_PLOUGHTHROUGH, FLEE_CAR_CRUISE_SPEED);

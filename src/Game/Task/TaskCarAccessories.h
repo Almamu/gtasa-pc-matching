@@ -40,12 +40,11 @@
 
 // Being dragged out: the anim time (s) the ped and car unlink, and the jacker's anim time a bike rider falls at. Then
 // CTaskSimpleSetPedAsAutoDriver's cruise speed, CTaskComplexGoToBoatSteeringWheel's retarget distance, and
-// CTaskSimpleCreateCarAndGetIn's path node search range and its give-up time (ms) without one
+// CTaskSimpleCreateCarAndGetIn's give-up time (ms) without a path node (its search has no cutoff: PF_HUGE_DIST)
 #define SLOW_BE_DRAGGED_OUT_UNLINK_TIME 1.7f  // real name unknown
 #define BIKE_JACKED_DRAG_TIME 0.3f  // real name unknown
 #define SET_PED_AS_AUTO_DRIVER_CRUISE_SPEED 10  // real name unknown
 #define GO_TO_BOAT_STEERING_WHEEL_TARGET_MOVED 0.2f  // real name unknown
-#define CREATE_CAR_NODE_SEARCH_RANGE 999999.9f  // real name unknown
 #define CREATE_CAR_NO_NODE_GIVE_UP_TIME 2000  // real name unknown
 
 class CPointRoute;

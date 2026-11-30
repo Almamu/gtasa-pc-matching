@@ -272,7 +272,7 @@ void CPlantMgr::Render()
             {
                 CPlantSurfProp *pSurfProp = CPlantSurfPropMgr::GetSurfProperties(pLocTri->m_nSurfaceType);
 
-                for (int32 n = 0; n < NUM_PLANTS_PER_LOCTRI; n++)
+                for (int32 n = 0; n < PLANTSURFPROP_NUM_PLANTS; n++)
                 {
                     CPlantSurfPropPlantData *pPlantData = &pSurfProp->m_PlantData[n];
 
@@ -893,7 +893,7 @@ CPlantLocTri *CPlantLocTri::Add(const RwV3d &v1, const RwV3d &v2, const RwV3d &v
 
 void CPlantLocTri::Release()
 {
-    for (int32 n = 0; n < NUM_PLANTS_PER_LOCTRI; n++)
+    for (int32 n = 0; n < PLANTSURFPROP_NUM_PLANTS; n++)
         m_nMaxNumPlants[n] = 0;
 
     if (m_createdObjects)

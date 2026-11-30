@@ -10,8 +10,8 @@
 
 // Choosing what an interior ped does: a house's odds (percent) of the bed and a chair (a gang member always takes a
 // chair) and the sink's time range, the office's odds of a timed sit and its sit and stand time ranges, and the shop's
-// wander directions and target radius, scan range, the rolls (of 100) above which a shelf or the till is used, and the
-// shelf glance's time. Times in ms. Real names unknown: Android has the literals
+// wander target radius (its directions are TaskGoTo.h's WANDER_NUM_DIRS), scan range, the rolls (of 100) above which a
+// shelf or the till is used, and the shelf glance's time. Times in ms. Real names unknown: Android has the literals
 #define INTERIOR_HOUSE_BED_PROB 90  // real name unknown
 #define INTERIOR_HOUSE_CHAIR_PROB 10  // real name unknown
 #define INTERIOR_HOUSE_GANG_CHAIR_PROB 100  // real name unknown
@@ -22,7 +22,6 @@
 #define INTERIOR_OFFICE_SIT_MAX_TIME 30000  // real name unknown
 #define INTERIOR_OFFICE_STAND_MIN_TIME 5000  // real name unknown
 #define INTERIOR_OFFICE_STAND_MAX_TIME 10000  // real name unknown
-#define INTERIOR_SHOP_NUM_WANDER_DIRS 8  // real name unknown
 #define INTERIOR_SHOP_WANDER_TARGET_RADIUS 0.2f  // real name unknown
 #define INTERIOR_SHOP_SCAN_RANGE 2.0f  // real name unknown
 #define INTERIOR_SHOP_SHELF_USE_ROLL 50  // real name unknown

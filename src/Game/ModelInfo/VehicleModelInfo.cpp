@@ -1864,7 +1864,7 @@ char *CVehicleModelInfo::GetCustomCarPlateText()
 void CVehicleModelInfo::SetCustomCarPlateText(char *pText)
 {
     if (pText)
-        strncpy(tabCustomPlateText, pText, CARPLATE_TEXT_LENGTH);
+        strncpy(tabCustomPlateText, pText, CARPLATE_NUM_CHARS);
     else
         tabCustomPlateText[0] = 0;
 }

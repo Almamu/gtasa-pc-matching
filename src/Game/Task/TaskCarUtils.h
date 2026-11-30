@@ -22,15 +22,14 @@ class CVehicle;
 
 // IsRoomForPedToLeaveCar: a bike's exit point raise, the test sphere's radius (also the raise above that and the
 // line's extension), the vertical tests' reach up and down, and the headroom a ped needs. GetPositionToOpenCarDoor's
-// anim height for big vehicles, IsVehicleStealable's lowest health, and IsPlayerToQuitCarEnter's stick range and the
-// push that quits
+// anim height for big vehicles, IsVehicleStealable's lowest health, and the push (of Pad.h's PAD_STICK_RANGE) that
+// quits IsPlayerToQuitCarEnter
 #define CAR_EXIT_BIKE_RAISE 0.2f  // real name unknown
 #define CAR_EXIT_TEST_RADIUS 0.35f  // real name unknown
 #define CAR_EXIT_TEST_HEIGHT 1000.0f  // real name unknown
 #define CAR_EXIT_MIN_HEADROOM 0.6f  // real name unknown
 #define OPEN_CAR_DOOR_BIG_VEHICLE_HEIGHT 0.95f  // real name unknown
 #define CAR_STEALABLE_MIN_HEALTH 600.0f  // real name unknown
-#define QUIT_CAR_ENTER_STICK_RANGE 128.0f  // real name unknown
 #define QUIT_CAR_ENTER_MIN_STICK 0.75f  // real name unknown
 
 // CTaskUtilityLineUpPedWithCar: the ground z before it's found, the up z below which the car is upside down, the

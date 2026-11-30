@@ -101,7 +101,6 @@ class CPed;
 #define GOTO_DOOR_TIMEOUT 1000  // real name unknown
 #define GOTO_DOOR_TARGET1_RADIUS 0.35f  // real name unknown
 #define GOTO_DOOR_TARGET2_RADIUS 0.2f  // real name unknown
-#define USE_ENTRY_EXIT_DOOR_RANGE 10.0f  // real name unknown
 #define SLIDE_TO_COORD_TIMEOUT 2000  // real name unknown
 #define SLIDE_TO_COORD_ANIM_TIMEOUT 500  // real name unknown
 

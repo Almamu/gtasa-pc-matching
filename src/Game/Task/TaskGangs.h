@@ -238,15 +238,14 @@ private:
 #define HASSLE_POS_BEHIND 4  // real name unknown
 #define HASSLE_POS_IN_FRONT 5  // real name unknown
 // CTaskGangHassleVehicle: cars no wider than 4 and no longer than 8, hassled for 150 to 250 seconds, tracked by node
-// route from 10 units and given up past 40, fled to 30 units once under 250 health; the driver who gets out is hassled
-// for 12 to 20 seconds. Real names unknown: Android has the literals
+// route from 10 units and given up past 40, fled to 30 units once it burns (under Vehicle.h's VEHICLE_HEALTH_ON_FIRE);
+// the driver who gets out is hassled for 12 to 20 seconds. Real names unknown: Android has the literals
 #define GANG_HASSLE_VEHICLE_MAX_WIDTH 4.0f  // real name unknown
 #define GANG_HASSLE_VEHICLE_MAX_LENGTH 8.0f  // real name unknown
 #define GANG_HASSLE_VEHICLE_TIME_MIN 150000  // real name unknown
 #define GANG_HASSLE_VEHICLE_TIME_MAX 250000  // real name unknown
 #define GANG_HASSLE_VEHICLE_NODE_ROUTE_DIST 10.0f  // real name unknown
 #define GANG_HASSLE_VEHICLE_GIVE_UP_DIST 40.0f  // real name unknown
-#define GANG_HASSLE_VEHICLE_FLEE_HEALTH 250.0f  // real name unknown
 #define GANG_HASSLE_VEHICLE_FLEE_DIST 30.0f  // real name unknown
 #define GANG_HASSLE_DRIVER_TIME_MIN 12000  // real name unknown
 #define GANG_HASSLE_DRIVER_TIME_MAX 20000  // real name unknown

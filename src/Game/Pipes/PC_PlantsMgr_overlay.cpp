@@ -359,7 +359,7 @@ bool8 CPlantMgr::ReloadConfig()
         pLocTri->m_Center = CVector(0.0f, 0.0f, 0.0f);
 
         pLocTri->m_nSurfaceType = 0;
-        for (int32 n = 0; n < NUM_PLANTS_PER_LOCTRI; n++)
+        for (int32 n = 0; n < PLANTSURFPROP_NUM_PLANTS; n++)
             pLocTri->m_nMaxNumPlants[n] = 0;
 
         // The links are set through the array with an if each, where Android has ternaries through pLocTri: the

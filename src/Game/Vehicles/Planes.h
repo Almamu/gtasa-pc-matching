@@ -9,12 +9,11 @@ class CPed;
 class CVector;
 class FxSystem_c;
 
-// a new plane's lowest flight height, desired height and least height above the terrain, and its extended removal
-// range. Real names unknown: Android has the literals
+// a new plane's lowest flight height, desired height and least height above the terrain (its extended removal range is
+// carctrl.h's CAR_MAX_EXTENDED_REMOVAL_RANGE). Real names unknown: Android has the literals
 #define PLANE_DEFAULT_LOWEST_FLIGHT_HEIGHT 15.0f  // real name unknown
 #define PLANE_DEFAULT_DESIRED_HEIGHT 25.0f  // real name unknown
 #define PLANE_DEFAULT_MIN_HEIGHT_ABOVE_TERRAIN 20.0f  // real name unknown
-#define PLANE_EXTENDED_REMOVAL_RANGE 255  // real name unknown
 // the Hydra's (Android's harrier's) jet nozzles, m_fxSysNozzle's, and a plane's fire's time (ms) after it's hit. Real
 // names unknown: Android has the literals
 #define HARRIER_NUM_NOZZLES 4  // real name unknown

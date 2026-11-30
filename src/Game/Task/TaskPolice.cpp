@@ -1105,7 +1105,7 @@ CTask *CTaskComplexKillCriminal::CreateFirstSubTask(CPed *pPed)
     pPed->fRemoveRangeMultiplier = KILL_CRIMINAL_COP_REMOVE_RANGE_MULTIPLIER;
     if (pPed->m_pMyVehicle)
     {
-        pPed->m_pMyVehicle->ExtendedRemovalRange = KILL_CRIMINAL_CAR_EXTENDED_REMOVAL_RANGE;
+        pPed->m_pMyVehicle->ExtendedRemovalRange = CAR_MAX_EXTENDED_REMOVAL_RANGE;
         pPed->m_pMyVehicle->m_nVehicleFlags.bNeverUseSmallerRemovalRange = true;
     }
     // libGTASA's columns put this test at the function's depth (TaskPolice.cpp:1721), not inside the if above

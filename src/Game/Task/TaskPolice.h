@@ -35,7 +35,6 @@ class CVehicle;
 #define KILL_CRIMINAL_PISTOL_AMMO 1000  // real name unknown
 #define KILL_CRIMINAL_COP_REMOVAL_TIME 300000  // real name unknown: ms the cop keeps the larger removal range
 #define KILL_CRIMINAL_COP_REMOVE_RANGE_MULTIPLIER 0.3f  // real name unknown
-#define KILL_CRIMINAL_CAR_EXTENDED_REMOVAL_RANGE 255  // real name unknown
 #define KILL_CRIMINAL_DRIVEBY_RANGE 60.0f  // real name unknown
 #define KILL_CRIMINAL_DRIVEBY_ABORT_RANGE 70.0f  // real name unknown
 #define KILL_CRIMINAL_DRIVEBY_FREQUENCY 70  // real name unknown: a percentage

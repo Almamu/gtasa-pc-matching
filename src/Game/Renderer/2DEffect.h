@@ -15,12 +15,13 @@
 #define EFFECT_TEXTURE_NAME_LENGTH 24  // real name unknown
 #define EFFECT_PARTICLE_NAME_LENGTH 24  // real name unknown
 #define PEDQUEUE_SCRIPT_NAME_LENGTH 8  // real name unknown
-#define ENTRYEXIT_TITLE_LENGTH 8  // real name unknown
+#define ENTRYEXIT_TITLE_LENGTH 8  // real name unknown; Control/entryexits.h defines it too, identically
 #define ROADSIGN_TEXT_SIZE 64  // real name unknown
 // The older light format's direction, which has none: straight up (CLightAttr::m_lightDirZ is in hundredths). Real
 // name unknown
 #define EFFECT_LIGHT_DEFAULT_DIR_Z 100  // real name unknown
-// CEntryExitAttr::shutTime for an entry-exit open all day (the hour it shuts, with openTime 0). Real name unknown
+// CEntryExitAttr::shutTime for an entry-exit open all day (the hour it shuts, with openTime 0). Control/entryexits.h
+// defines it too, identically. Real name unknown
 #define ENTRYEXIT_OPEN_ALL_DAY_SHUT_TIME 24  // real name unknown
 
 // CLightAttr::m_flags, as CEntity::ProcessLightsForEntity reads them (the model file's flags byte, plus its extra flags

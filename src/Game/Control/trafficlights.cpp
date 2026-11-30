@@ -289,7 +289,7 @@ void CTrafficLights::DisplayActualLight(CEntity *pEntity)
                         255, LightCoors, CTimeCycle::GetSpriteSize() * TRAFFIC_LIGHT_CORONA_SIZE_MULT,
                         TRAFFIC_LIGHT_CORONA_RANGE, CCoronas::CORONATYPE_SHINYSTAR,
                         CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF, false, 0.0f, false,
-                        TRAFFIC_LIGHT_CORONA_PULL_TOWARDS_CAM, false, TRAFFIC_LIGHT_CORONA_FADE_SPEED, false, false);
+                        CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
                     CBrightLights::RegisterOne(LightCoors, pEntity->GetMatrix().GetUp(),
                                                pEntity->GetMatrix().GetRight(), CVector(0.0f, 0.0f, 0.0f),
                                                LightState + BrightLightBase, 0, 0, 0);
@@ -327,7 +327,7 @@ void CTrafficLights::DisplayActualLight(CEntity *pEntity)
                         CTimeCycle::GetLightsOnGroundBrightness() / TRAFFIC_LIGHT_SHADOW_COLOUR_DIV,
                     aTrafficLightColoursB[LightState] * CWeather::TrafficLightsBrightness *
                         CTimeCycle::GetLightsOnGroundBrightness() / TRAFFIC_LIGHT_SHADOW_COLOUR_DIV,
-                    TRAFFIC_LIGHT_SHADOW_DEPTH, 1.0f, TRAFFIC_LIGHT_SHADOW_RANGE, false, 0.0f);
+                    TRAFFIC_LIGHT_SHADOW_DEPTH, 1.0f, STATIC_SHADOW_DEFAULT_DRAW_DIST, false, 0.0f);
             }
         }
     }

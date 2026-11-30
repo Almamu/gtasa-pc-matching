@@ -1525,7 +1525,7 @@ CTask *CTaskGangHassleVehicle::CreateNextSubTask(CPed *pPed)
 
     if (m_pSubTask && m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_SMART_FLEE_ENTITY)
         return NULL;
-    else if (m_pVehicle->m_nHealth < GANG_HASSLE_VEHICLE_FLEE_HEALTH)
+    else if (m_pVehicle->m_nHealth < VEHICLE_HEALTH_ON_FIRE)
         return new CTaskComplexSmartFleeEntity(m_pVehicle, false, GANG_HASSLE_VEHICLE_FLEE_DIST,
                                                CTaskComplexSmartFleeEntity::ms_iFleeTime,
                                                CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
@@ -1672,7 +1672,7 @@ CTask *CTaskGangHassleVehicle::ControlSubTask(CPed *pPed)
     if (m_pSubTask && (m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_TRACK_ENTITY ||
                        m_pSubTask->GetTaskType() == CTaskTypes::TASK_COMPLEX_FOLLOW_NODE_ROUTE))
     {
-        if (m_pVehicle->m_nHealth < GANG_HASSLE_VEHICLE_FLEE_HEALTH)
+        if (m_pVehicle->m_nHealth < VEHICLE_HEALTH_ON_FIRE)
         {
             if (m_pSubTask->MakeAbortable(pPed, ABORT_PRIORITY_URGENT, NULL))
                 return CreateNextSubTask(pPed);

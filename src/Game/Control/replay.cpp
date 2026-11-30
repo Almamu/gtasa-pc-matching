@@ -368,7 +368,7 @@ void CPacketVehicleUpdate::Fill(CVehicle *pVehicle, uint8 Index)
 {
     field_1 = Index;
     field_4.CompressFromFullMatrix(*pVehicle->m_pMat);
-    field_2 = CMaths::Min(REPLAY_VEHICLE_HEALTH_MAX, pVehicle->m_nHealth) * REPLAY_VEHICLE_HEALTH_PACK;
+    field_2 = CMaths::Min(VEHICLE_HEALTH_FULL, pVehicle->m_nHealth) * REPLAY_VEHICLE_HEALTH_PACK;
     field_3 = pVehicle->m_fGasPedal * REPLAY_GAS_PEDAL_PACK;
     if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
         field_1c = ((CAutomobile *)pVehicle)->Damage.m_Panels;

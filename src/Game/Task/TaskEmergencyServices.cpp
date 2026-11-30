@@ -546,7 +546,7 @@ CTask *CTaskComplexMedicTreatInjuredPed::CreateSubTask(const int iSubTaskType)
         pSubTask = new CTaskSimpleCarDrive(m_pAmbulance, NULL, false);
         break;
     case CTaskTypes::TASK_COMPLEX_WANDER:
-        pSubTask = new CTaskComplexWanderMedic(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, MEDIC_WANDER_NUM_DIRS));
+        pSubTask = new CTaskComplexWanderMedic(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, WANDER_NUM_DIRS));
         break;
     case CTaskTypes::TASK_COMPLEX_GO_TO_POINT_AND_STAND_STILL:
         pSubTask = new CTaskComplexGoToPointAndStandStill(PEDMOVE_RUN, m_vTarget, ms_fInjuredPedTargetRadius,

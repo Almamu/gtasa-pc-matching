@@ -3274,7 +3274,7 @@ CTaskSimpleCreateCarAndGetIn::~CTaskSimpleCreateCarAndGetIn()
 bool CTaskSimpleCreateCarAndGetIn::ProcessPed(CPed *pPed)
 {
     const CNodeAddress ResultNode =
-        ThePaths.FindNodeClosestToCoors(m_vPedPos, 0, CREATE_CAR_NODE_SEARCH_RANGE, true, true, false, false, false);
+        ThePaths.FindNodeClosestToCoors(m_vPedPos, 0, PF_HUGE_DIST, true, true, false, false, false);
     bool bSuccess;
     CVector vPos = ThePaths.FindNodeCoorsForScript(ResultNode, &bSuccess);
     if (!bSuccess)

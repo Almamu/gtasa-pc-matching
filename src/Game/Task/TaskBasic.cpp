@@ -832,10 +832,10 @@ bool CTaskSimpleDead::ProcessPed(CPed *pPed)
             if (!m_bBloodPuddleCreated && CLocalisation::Blood())
             {
                 if (TimeSinceDeath < BLOOD_POOL_GROW_TIME)
-                    CShadows::StoreStaticShadow((u_native)this + BLOOD_POOL_SHADOW_ID_OFFSET, SHAD_TYPE_DARK,
-                                                gpBloodPoolTex, &TempVec, BLOOD_POOL_GROW_RATE * TimeSinceDeath, 0.0f,
-                                                0.0f, -BLOOD_POOL_GROW_RATE * TimeSinceDeath, 255, 200, 0, 0,
-                                                BLOOD_POOL_SHADOW_Z_DIST, 1.0f, BLOOD_POOL_DRAW_DIST, false, 0.0f);
+                    CShadows::StoreStaticShadow(
+                        (u_native)this + BLOOD_POOL_SHADOW_ID_OFFSET, SHAD_TYPE_DARK, gpBloodPoolTex, &TempVec,
+                        BLOOD_POOL_GROW_RATE * TimeSinceDeath, 0.0f, 0.0f, -BLOOD_POOL_GROW_RATE * TimeSinceDeath, 255,
+                        200, 0, 0, BLOOD_POOL_SHADOW_Z_DIST, 1.0f, STATIC_SHADOW_DEFAULT_DRAW_DIST, false, 0.0f);
                 else
                 {
                     CShadows::AddPermanentShadow(SHAD_TYPE_DARK, gpBloodPoolTex, &TempVec,

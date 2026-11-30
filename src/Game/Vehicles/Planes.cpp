@@ -117,7 +117,7 @@ CPlane::CPlane(int nModelIndex, UInt8 CreatedBy) : CAutomobile(nModelIndex, Crea
     if (GetModelIndex() != MODEL_VORTEX)
         m_nPhysicalFlags.bFlyer = true;
 
-    ExtendedRemovalRange = PLANE_EXTENDED_REMOVAL_RANGE;
+    ExtendedRemovalRange = CAR_MAX_EXTENDED_REMOVAL_RANGE;
     m_nVehicleFlags.bNeverUseSmallerRemovalRange = true;
     m_nVehicleFlags.bIsBig = true;
 
@@ -1847,7 +1847,7 @@ void CPlane::DoPlaneGenerationAndRemoval()
                     pHeli->SetMoveSpeed(CMaths::Cos(PlaneOrientation) * FlightSpeed,
                                         CMaths::Sin(PlaneOrientation) * FlightSpeed, 0.0f);
                     pHeli->m_nVehicleFlags.bNeverUseSmallerRemovalRange = true;
-                    pHeli->ExtendedRemovalRange = PLANE_EXTENDED_REMOVAL_RANGE;
+                    pHeli->ExtendedRemovalRange = CAR_MAX_EXTENDED_REMOVAL_RANGE;
                     pHeli->AutoPilot.CruiseSpeed = PLANE_GEN_HELI_CRUISE_SPEED;
                     pHeli->SetEngineOn(true);
 

@@ -14,14 +14,13 @@ class CVehicle;
 
 // the medics' tasks: CPR stops if the patient's health falls to GIVE_CPR_MIN_HEALTH or the medic loses
 // GIVE_CPR_MAX_DAMAGE; the look at the injured ped (ms); the check for cars in the way within 5 units of the patient;
-// the ambulance's cruise speed; the wander's directions; the stand still at the end (ms). Real names unknown: Android has
-// the literals
+// the ambulance's cruise speed; the stand still at the end (ms). The wander's directions are TaskGoTo.h's
+// WANDER_NUM_DIRS. Real names unknown: Android has the literals
 #define GIVE_CPR_MIN_HEALTH 10.0f  // real name unknown
 #define GIVE_CPR_MAX_DAMAGE 40.0f  // real name unknown
 #define TREAT_ACCIDENT_LOOK_TIME 5000  // real name unknown
 #define MEDIC_NEAR_TARGET_DIST_SQR 25.0f  // real name unknown
 #define MEDIC_CRUISE_SPEED 30.0f  // real name unknown
-#define MEDIC_WANDER_NUM_DIRS 8  // real name unknown
 #define MEDIC_STAND_STILL_TIME 10000  // real name unknown
 // CTaskComplexPresentIDToCop's hands up (ms). Real name unknown: Android has the literal
 #define PRESENT_ID_HANDS_UP_TIME 3000  // real name unknown

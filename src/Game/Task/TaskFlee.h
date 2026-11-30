@@ -33,10 +33,10 @@ public:
 #define FLEE_LOOK_BACK_CHANCE 5  // real name unknown
 #define FLEE_LOOK_BACK_TIME 2000  // real name unknown
 #define FLEE_ENTITY_LOOK_TIME 3000  // real name unknown
-// CTaskComplexFleeShooting's and CTaskComplexFleeAnyMeans' burst, wander directions, car cruise speed and the margin past
-// a car to steal's bounding radius. Real names unknown: Android has the literals
+// CTaskComplexFleeShooting's and CTaskComplexFleeAnyMeans' burst, car cruise speed and the margin past a car to steal's
+// bounding radius (the wander directions are TaskGoTo.h's WANDER_NUM_DIRS). Real names unknown: Android has the
+// literals
 #define FLEE_SHOOTING_BURST_LENGTH 3  // real name unknown
-#define FLEE_WANDER_NUM_DIRS 8  // real name unknown
 #define FLEE_CAR_CRUISE_SPEED 40.0f  // real name unknown
 #define FLEE_STEAL_CAR_TARGET_MARGIN 0.35f  // real name unknown
 

@@ -3989,7 +3989,7 @@ CTask *CTaskComplexUseEntryExit::CreateNextSubTask(CPed *pPed)
             m_pSpawnEE = m_pEE->pLink;
         else
             m_pSpawnEE = m_pEE;
-        CEntity *pDoor = CEntryExitManager::FindNearestDoor(*m_pEE, USE_ENTRY_EXIT_DOOR_RANGE);
+        CEntity *pDoor = CEntryExitManager::FindNearestDoor(*m_pEE, ENTRYEXIT_DOOR_RANGE);
         if (pDoor)
             return new CTaskComplexGotoDoorAndOpen((CObject *)pDoor);
         UseEntryExit(pPed);

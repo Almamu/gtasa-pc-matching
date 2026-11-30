@@ -819,7 +819,7 @@ bool CCarEnterExit::IsPlayerToQuitCarEnter(const CPed &ped, const CVehicle &vehi
         CVector2D vecStick(pPad->GetPedWalkLeftRight(), pPad->GetPedWalkUpDown());
         float fInputDirn =
             CGeneral::GetRadianAngleBetweenPoints(0.0f, 0.0f, -vecStick.x, vecStick.y) - TheCamera.Orientation;
-        float fInputMag = vecStick.Magnitude() * (1.0f / QUIT_CAR_ENTER_STICK_RANGE);
+        float fInputMag = vecStick.Magnitude() * (1.0f / PAD_STICK_RANGE);
         if (fInputDirn > fTaskHeading + PI)
             fInputDirn -= (2.0f * PI);
         else if (fInputDirn < fTaskHeading - PI)

@@ -187,7 +187,7 @@ void CTaskInteriorBeInOffice::GetInfoForPedToUse(int32 *pTime)
 }
 
 CTaskInteriorBeInShop::CTaskInteriorBeInShop(InteriorGroup_c *pInteriorGroup)
-    : CTaskComplexWander(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, INTERIOR_SHOP_NUM_WANDER_DIRS), true,
+    : CTaskComplexWander(PEDMOVE_WALK, CGeneral::GetRandomNumberInRange(0, WANDER_NUM_DIRS), true,
                          INTERIOR_SHOP_WANDER_TARGET_RADIUS)
 {
     m_pInteriorGroup = pInteriorGroup;

@@ -384,7 +384,6 @@ public:
 #define REPLAY_MOVE_SPEED_MAX 4.0f  // real name unknown
 #define REPLAY_MOVE_SPEED_PACK 8000.0f  // real name unknown
 #define REPLAY_MOVE_SPEED_UNPACK 0.000125f  // real name unknown
-#define REPLAY_VEHICLE_HEALTH_MAX 1000.0f  // real name unknown
 #define REPLAY_VEHICLE_HEALTH_PACK 0.25f  // real name unknown
 #define REPLAY_VEHICLE_HEALTH_UNPACK 4  // real name unknown
 #define REPLAY_GAS_PEDAL_PACK 100.0f  // real name unknown
