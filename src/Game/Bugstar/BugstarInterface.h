@@ -3,6 +3,14 @@
 
 #include <stddef.h>
 
+// a text field's buffer (CBug's SetSummary, SetPlatform, SetVersion, SetComponent), bugstar.cnf's lines and its
+// settings (ParseParameterLine; the method and the user, target and address strings)
+#define BUGSTAR_FIELD_VALUE_LENGTH 2048  // real name unknown
+#define BUGSTAR_CONFIG_LINE_LENGTH 100  // real name unknown
+#define BUGSTAR_NUM_CONFIG_PARAMS 4  // real name unknown
+#define BUGSTAR_METHOD_LENGTH 10  // real name unknown
+#define BUGSTAR_NAME_LENGTH 64  // real name unknown
+
 // The DWARF's anonymous enums (bugstarinterface.h:6 and :13): CBugstarInterface::SendMsg's message ids, and the
 // field ids CBug::SetField writes before each field's data
 enum
@@ -84,10 +92,10 @@ protected:
     CBugstarNetwork *m_network;
     unsigned int m_port;
     unsigned int m_socket;
-    char m_method[10];
-    char m_user_name[64];
-    char m_target_name[64];
-    char m_target_ip[64];
+    char m_method[BUGSTAR_METHOD_LENGTH];
+    char m_user_name[BUGSTAR_NAME_LENGTH];
+    char m_target_name[BUGSTAR_NAME_LENGTH];
+    char m_target_ip[BUGSTAR_NAME_LENGTH];
 
 public:
     CBugstarInterface(CBugstarNetwork *);

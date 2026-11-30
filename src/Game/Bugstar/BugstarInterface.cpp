@@ -63,7 +63,7 @@ void CBug::SetSeverity(const char *val)
 
 void CBug::SetSummary(const char *val, ...)
 {
-    char value[2048];
+    char value[BUGSTAR_FIELD_VALUE_LENGTH];
 
     va_list argptr;
     va_start(argptr, val);
@@ -80,7 +80,7 @@ void CBug::SetProduct(const char *val)
 
 void CBug::SetPlatform(unsigned int val)
 {
-    char value[2048];
+    char value[BUGSTAR_FIELD_VALUE_LENGTH];
 
     sprintf(value, "%d", val);
     SetField(BUG_REP_PLATFORM, value, (uint32)strlen(value));
@@ -88,7 +88,7 @@ void CBug::SetPlatform(unsigned int val)
 
 void CBug::SetVersion(unsigned int val)
 {
-    char value[2048];
+    char value[BUGSTAR_FIELD_VALUE_LENGTH];
 
     sprintf(value, "%d", val);
     SetField(BUG_VERSION, value, (uint32)strlen(value));
@@ -96,7 +96,7 @@ void CBug::SetVersion(unsigned int val)
 
 void CBug::SetComponent(unsigned int val)
 {
-    char value[2048];
+    char value[BUGSTAR_FIELD_VALUE_LENGTH];
 
     sprintf(value, "%d", val);
     SetField(BUG_COMPONENT, value, (uint32)strlen(value));
@@ -278,7 +278,7 @@ void CBugstarInterface::RecvData(void **data, unsigned int *size)
 void CBugstarInterface::ParseParameterLine(char *param)
 {
     int i = 0;
-    char buff[100];
+    char buff[BUGSTAR_CONFIG_LINE_LENGTH];
     int ti = 0;
 
     printf("%s\n", param);

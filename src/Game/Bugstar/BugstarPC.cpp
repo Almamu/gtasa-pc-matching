@@ -3,13 +3,13 @@
 
 void CBugstarPC::Init()
 {
-    m_port = 3490;
+    m_port = BUGSTAR_PORT;
     ReadConfigData();
 }
 
 void CBugstarPC::ReadConfigData()
 {
-    char *buff = new char[100];
+    char *buff = new char[BUGSTAR_CONFIG_LINE_LENGTH];
     const char *dir = "bugstar.cnf";
 
     FILE *file;
@@ -20,7 +20,7 @@ void CBugstarPC::ReadConfigData()
     char c;
 
     // one line for each of ParseParameterLine's four settings
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < BUGSTAR_NUM_CONFIG_PARAMS; i++)
     {
         int count = 0;
 
