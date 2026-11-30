@@ -370,8 +370,10 @@ bool d3dhasAlpha(RwUInt32 d3dformat, RwUInt8 flags)
 {
     switch (d3dformat)
     {
+    // PC: D3DFMT_X8R8G8B8 has no alpha (PC's _rwD3D9NativeTextureRead creates its raster at the format the TXD
+    // stores, rwRASTERFORMAT888): it goes to the default's test of the TXD's alpha flag (CJ's skin, the player's torso
+    // textures, are X8R8G8B8 with an X byte of 0, which drew alpha-tested away, #4450)
     case D3DFMT_A8R8G8B8:
-    case D3DFMT_X8R8G8B8:
     case D3DFMT_DXT3:
     case D3DFMT_DXT5:
         return true;

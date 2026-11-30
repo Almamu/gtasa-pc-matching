@@ -48,8 +48,8 @@ and runs into the game (state 9) and exits 0.
 
 **The 3D world draws** (#4578): RenderWare's default world-sector and atomic pipelines, lights and Im3D are RWMBR's
 OpenGL ones, so the map, the vehicles, the sky and the intro's cutscene draw in game (on the default pipeline: the
-building and car pipelines are PC's D3D9 code, #4451). Skinned models (the peds, CJ's arms) and matfx are #4450. See
-[The renderer](#the-renderer-portlinuxrenderer).
+building and car pipelines are PC's D3D9 code, #4451). **Skinned models and matfx draw** (#4450): the peds and CJ
+whole, with his arms and the skin the clothes builder blends. See [The renderer](#the-renderer-portlinuxrenderer).
 
 `port/linux/tools/compile-report.py` compiles every unit with its own command, platform units included:
 
@@ -97,8 +97,8 @@ What stands for phases 2-5 (`port/linux/stubs/`), each behind the interface its 
 - `render_null.cpp`: without GL ES 2 (the headless build, or `-DGTASA_PORT_RENDERER=null`), `_rwDeviceGetHandle`'s
   RenderWare device that draws nothing (rasters with memory, native textures read past as named 1x1 textures,
   `RwCameraShowRaster` ends the frame there), with empty pipeline nodes and no lights. For both renderers: the video
-  modes from the window layer, and the D3D9 driver's and plugins' entry points (matfx, skin2, anisot, native geometry)
-  and the game's D3D9 units
+  modes from the window layer, and the D3D9 driver's and plugins' entry points (anisot, native geometry; matfx and
+  skin2 only without GL ES 2) and the game's D3D9 units
   (Pipes/MBR, TexturePool, StencilShadows, `CClouds::RenderHorizon`, which PC keeps in CustomCarEnvMapPipeline.cpp);
 - `audio_null.cpp`: `CAEAudioHardware` with 48 silent channels, so the audio engine's clients initialise as on PC, and
   `CUserTracksStuff` with no tracks. A track goes through the stream thread's states (ready, its play time, stopped)
@@ -152,8 +152,11 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   window layer first (`bawines2.cpp`: `PortDeviceSystem` in render_null.cpp); `_rwOpenGLOpen` starts the GL context
   and the render queue, which Android's OS layer does before RenderWare opens; `_rwDeviceGetHandle` and
   `_rwDeviceRegisterPlugin` have C linkage for PC's C core; Im2D draws from a copy of the game's D3D9 vertices with red
-  and blue swapped (a D3DCOLOR is blue first in memory); a 32-bit `rwRASTERFORMAT888` raster is made 8888, as D3D9's
-  X8R8G8B8 (the car plates write 4 bytes a pixel); the texture database's detail textures and alpha formats are gone
+  and blue swapped (a D3DCOLOR is blue first in memory); a 32-bit `rwRASTERFORMAT888` raster is D3D9's X8R8G8B8: it
+  stays 888 (no alpha) with 4 bytes a pixel, stored as 8888 (the car plates write 4 bytes a pixel; #4450: #4449 made it
+  8888, whose X byte then drew as alpha), and a TXD's `D3DFMT_X8R8G8B8` texture has no alpha (`texcreate.cpp`); a
+  texture raster keeps its pixels after it's unlocked (`rwRASTERMAINTAINCPU`, 0x40, a bit PC's `privateFlags` doesn't
+  use), as D3D9's managed textures can be read back at any time (the clothes builder reads the player's TXDs); the texture database's detail textures and alpha formats are gone
   (`barstate.cpp`); the driver's memory macros pass RenderWare 3.6's hint (`barwtyp.h`); `drvmodel.h` takes PC's
   vertex. #4579 lists the raster semantics still Android's, #4580 the render states.
 - `renderer/glue/rwmbr_os.cpp` is what the driver calls outside itself: Android's `OS_*` (mutexes, semaphores and
@@ -183,10 +186,27 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   buffers are native geometry's); PC's `RpLight` has no `isMainLight`, so lights take the emulator's lights from 0
   in turn; `rwRASTERSKIPRENDER` is 0; and the camera's begin update gives the shaders the camera's position, which
   Android's game sets in its `RenderScene` (without it the fog was measured from the world's origin).
+- **skin2's and matfx's pipelines** (#4450) are Android's `RWMBR/SDK/plugin/skin2/mbr` (`skinmbr`, `x86matbl`) and
+  `plugin/matfx/mbr` (`effectPipesMBR`), copied with their layout. PC's `rpskin.c`, `skind3d9plain.c` and `rpmatfx.c`
+  stay and call the platform functions by their names (C linkage), on PC's structures: `plugin/skin2/skin.h` and
+  `plugin/matfx/effectPipes.h` are shims to PC's (whose D3D9 platform structs have Android's fields under PC's names),
+  `include/mbr/rpskin.h`, `plugin/hanim/rphanim.h` and `plugin/matfx/rpmatfx.h` to the SDK's. skind3d9plain.c makes
+  the generic skin pipeline from `_rpSkinD3D9CreatePlainPipe`, which `rwmbr_pipes.cpp` answers with skinmbr's
+  GPU-skinned atomic pipeline with the default render callback, as PC's plain pipe has (PC attaches no matfx skin
+  pipeline). What changed in the copies (`PC:`): `_rpSkinInitialize` is PC's (the weights sorted, then the used bones;
+  no platform `maxWeights`: the instancing reads `vertexMaps.maxWeights`), no native skin; matfx draws its environment
+  maps at every setting (Android's only at a mobile effect setting), and not for a shinyness of 0 or a texture with no
+  raster, as PC's `_rpMatFXD3D9AtomicMatFXEnvRender`. The shaders' `SHADERFLAG_ENVMAP` (only matfx uses it in the port)
+  is PC's: the map added times the shinyness (D3D9's `D3DTOP_MULTIPLYADD`), at the camera-space normal through PC's
+  texture matrix (Android's mixed it in, at a reflection vector). Cars don't use matfx's pipeline, as on PC:
+  `CCustomCarEnvMapPipeline::CustomPipeAtomicSetup`'s stand-in sets their pipeline to the car pipeline's (NULL until
+  #4451: the default one); with matfx's their DFFs' maps at a shinyness of 1 washed them out.
 - **Left to the pipelines' siblings**: the shaders' at most three directional lights (the third behind the mobile
   effect setting) and their lit colour ×1.5 (#4453; the lights' own ×1.5 in `EmuLighting.cpp` is gone, `PC:`); PC's render callback modulates an unlit prelit mesh by a non-white
   material colour (`D3D9pipe.c`'s TFACTOR), which RWMBR's doesn't, and the lit materials, light count and fog (#4602).
-  About a minute into the game the render queue's thread crashes deleting a vertex buffer (#4601).
+  About a minute into the game the render queue's thread crashes deleting a vertex buffer (#4601). For matfx: the
+  environment map's own frame (`envMapData->frame`, PC's texture matrix from the frame and the camera), the dual pass's
+  and bump map's PC forms, and the skin's specular (×0.125, shader item 3) are left (#4453, #4615).
 
 ### Folders
 
@@ -527,6 +547,7 @@ The compat layer, the stand-in headers, the Win32 subset, the CMake build, and t
   pipelines don't need a port set (#4578): no generic unit reads `RxD3D9ResEntryHeader` or `RxD3D9InstanceData`; only
   skin2's `skind3d9plain.c` (#4450) and the game's Pipes/MBR (#4451), which are rewritten on the GL ones anyway.
 - Rewrite matfx's and skin2's D3D9 pipelines on the GL ones (Android's `plugin/matfx/mbr`, `plugin/skin2/mbr`).
+  **Done (#4450): peds and CJ draw skinned.**
 - Rewrite `src/Game/Pipes/MBR` (four units), `d3d9raster.c`, `d3d9texdic.c`, `TexturePool.cpp`, `RwCam.cpp`,
   `StencilShadows.cpp` and Main.cpp's D3D9 calls on `emu_*`, keeping PC's logic: CPU prelit lerp, PC's env map, PC's
   post effects with a back-buffer copy, stencil shadows.

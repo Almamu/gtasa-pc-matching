@@ -9,6 +9,10 @@
 //    nodeD3D9SubmitNoLight.c and its Im3D vertex buffer, _rwD3D9Im3DRenderOpen: the emulator's immediate mode needs
 //    none);
 //  - lights: opengllights.cpp (in place of D3D9lights.c).
+//  - skin2's plain pipeline (skind3d9pipesshared.c's _rpSkinD3D9CreatePlainPipe, which PC's skind3d9plain.c makes
+//    the generic skin pipeline of): Android's plugin/skin2/mbr skinned pipeline (skinmbr.cpp), with no render callback
+//    of its own (PC's skinned atomics draw with the default one, matfx or not). matfx's platform functions are
+//    plugin/matfx/mbr's (effectPipesMBR.cpp), which rpmatfx.c calls by the same names.
 // The D3D9 vertex shader cache (wrldpipe.c's _rpD3D9VertexShaderCache*) and the device restore callback stay
 // render_null.cpp's: GL has neither.
 #include <rwcore.h>
@@ -18,6 +22,7 @@
 #include "../RWMBR/SDK/world/pipe/p2/mbr/nodeOpenGLAtomicAllInOne.h"
 #include "../RWMBR/SDK/world/pipe/p2/mbr/nodeOpenGLWorldSectorAllInOne.h"
 #include "../RWMBR/SDK/world/pipe/p2/mbr/opengllights.h"
+#include "../RWMBR/SDK/plugin/skin2/mbr/skinmbr.h"
 
 extern "C" {
 
@@ -38,5 +43,7 @@ void _rwD3D9Im3DRenderClose(void) {}
 RwBool _rpD3D9LightPluginAttach(void) { return _rpOpenGLLightPluginAttach(); }
 RwBool _rwD3D9LightsOpen(void) { return _rwOpenGLLightsOpen(); }
 void _rwD3D9LightsClose(void) { _rwOpenGLLightsClose(); }
+
+RxPipeline *_rpSkinD3D9CreatePlainPipe(void) { return _rpSkinOpenGLPipelineCreate(rpSKINTYPEGENERIC, NULL); }
 
 }  // extern "C"

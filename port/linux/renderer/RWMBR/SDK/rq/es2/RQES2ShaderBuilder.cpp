@@ -110,7 +110,9 @@ void BuildPixelSource(unsigned int flags)
         if (flags & SHADERFLAG_WATER)
             PXL("fcolor.a += Out_WaterAlphaBlend;");
         if (flags & SHADERFLAG_ENVMAP)
-            PXL("fcolor.xyz = mix(fcolor.xyz, texture2D(EnvMap, Out_Tex1).xyz, EnvMapCoefficient);");
+            // PC: added, as PC's D3D9 matfx environment map (D3DTOP_MULTIPLYADD: what's drawn plus the map times the
+            // shinyness, effectPipesD3D9.c), not Android's mix (also in the untextured arm below)
+            PXL("fcolor.xyz += texture2D(EnvMap, Out_Tex1).xyz * EnvMapCoefficient;");
     }
     else
     {
@@ -119,7 +121,7 @@ void BuildPixelSource(unsigned int flags)
         else
             PXL("fcolor = 0.0;")
         if (flags & SHADERFLAG_ENVMAP)
-            PXL("fcolor.xyz = mix(fcolor.xyz, texture2D(EnvMap, Out_Tex1).xyz, EnvMapCoefficient);");
+            PXL("fcolor.xyz += texture2D(EnvMap, Out_Tex1).xyz * EnvMapCoefficient;");
     }
     if (flags & SHADERFLAG_REFLECTION)
     {
@@ -340,7 +342,10 @@ void BuildVertexSource(unsigned int flags)
             if (flags & SHADERFLAG_REFLECTION)
                 VTX("Out_Refl = reflVector;")
             else
-                VTX("Out_Tex1 = vec2(length(reflVector.xy), (reflVector.z * 0.5) + 0.25);")
+                // PC: matfx's environment map (the only SHADERFLAG_ENVMAP user in the port) as PC's D3D9 one
+                // (effectPipesD3D9.c's ApplyEnvMapTextureMatrix): the camera-space normal through its texture matrix,
+                // x * 0.5 + 0.5, y * -0.5 + 0.5 (was Android's vec2(length(reflVector.xy), reflVector.z * 0.5 + 0.25))
+                VTX("Out_Tex1 = (ViewMatrix * vec4(WorldNormal, 0.0)).xy * vec2(0.5, -0.5) + vec2(0.5, 0.5);")
         }
 
         char colorSource[512];
