@@ -1,4 +1,5 @@
 #include "AEFireAudioEntity.h"
+#include "PC/GameAudioEvents.h"
 #include "PC/SoundBankSlots.h"
 #include "PC/SoundBanks.h"
 #include "PC/Sounds.h"
@@ -31,13 +32,13 @@ void CAEFireAudioEntity::AddAudioEvent(tAudioEvent AudioEvent, CVector &vPositio
 {
     switch (AudioEvent)
     {
-    case 137:  // AUDIO_EVENT_FIRE_HYDRANT
+    case AUDIO_EVENT_FIRE_HYDRANT:
         if (m_pParentEffectSystem && !m_pFireSound && !m_pFireSound2)
-            PlayWaterSounds(137, vPosition);
+            PlayWaterSounds(AUDIO_EVENT_FIRE_HYDRANT, vPosition);
         break;
-    case 138:  // AUDIO_EVENT_SMOKE_FLARE
-    case 139:  // AUDIO_EVENT_TEARGAS
-    case 140:  // AUDIO_EVENT_HELI_DUST
+    case AUDIO_EVENT_SMOKE_FLARE:
+    case AUDIO_EVENT_TEARGAS:
+    case AUDIO_EVENT_HELI_DUST:
         break;
     default:
         if (m_pParentEffectSystem && !m_pFireSound)
@@ -78,14 +79,14 @@ void CAEFireAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
         else if (pSound->GetAudioEvent() == 4)
         {
             if (m_pParentEffectSystem && m_pParentEffectSystem->GetPlayStatus() == FX_STOPPED)
-                pSound->SetEmittedVolume(-100.0f);
+                pSound->SetEmittedVolume(AE_VOLUME_SILENT);
         }
         else if (pSound->GetAudioEvent() == 3)
         {
             if (m_pParentEffectSystem && m_pParentEffectSystem->GetPlayStatus() == FX_STOPPED)
             {
                 fOldEmittedVolume = pSound->GetEmittedVolume();
-                if (fOldEmittedVolume > -100.0f)
+                if (fOldEmittedVolume > AE_VOLUME_SILENT)
                     pSound->SetEmittedVolume(fOldEmittedVolume - 1.0f);
             }
         }

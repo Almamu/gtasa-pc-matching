@@ -31,7 +31,7 @@ static float AE_JETPACK_MASTER_VOLUME = 0.0f;
 // real name unknown: nothing in the original refers to b61388-b6138b, between AE_JETPACK_MASTER_VOLUME and the header
 // constants: a static set to 0, as those come after the plain globals, in definition order (was unk_b61388)
 static int32 pedAudioUnreferencedWord = 0;
-static float AE_JETPACK_GAS_MIN_VOLUME = -100.0f;
+static float AE_JETPACK_GAS_MIN_VOLUME = AE_VOLUME_SILENT;
 static float AE_JETPACK_GAS_MAX_VOLUME = -17.0f;
 // real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_b613a4)
 static float AE_JETPACK_GAS_VOLUME_RANGE = AE_JETPACK_GAS_MAX_VOLUME - AE_JETPACK_GAS_MIN_VOLUME;
@@ -40,7 +40,7 @@ static float AE_JETPACK_GAS_MIN_FREQ = 0.56f;
 static float AE_JETPACK_GAS_MAX_FREQ = 0.56f;
 // real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_b613a8)
 static float AE_JETPACK_GAS_FREQ_RANGE = AE_JETPACK_GAS_MAX_FREQ - AE_JETPACK_GAS_MIN_FREQ;
-static float AE_JETPACK_THRUST_MIN_VOLUME = -100.0f;
+static float AE_JETPACK_THRUST_MIN_VOLUME = AE_VOLUME_SILENT;
 static float AE_JETPACK_THRUST_MAX_VOLUME = -15.0f;
 // real name unknown: a gap in libGTASA's DWARF declaration order at this place, named by the pattern of its neighbours (was unk_b613ac)
 static float AE_JETPACK_THRUST_VOLUME_RANGE = AE_JETPACK_THRUST_MAX_VOLUME - AE_JETPACK_THRUST_MIN_VOLUME;
@@ -117,12 +117,12 @@ void CAEPedAudioEntity::Initialise(CEntity *pPed)
     m_nLastSwimWakeTriggerTimeMs = 0;
     m_bJetPackOn = false;
     m_pJetPackThrustSound = NULL;
-    m_fCurrentJetPackThrustVolume = -100.0f;
+    m_fCurrentJetPackThrustVolume = AE_VOLUME_SILENT;
     m_pJetPackGasSound = NULL;
-    m_fCurrentJetPackGasVolume = -100.0f;
+    m_fCurrentJetPackGasVolume = AE_VOLUME_SILENT;
     m_pWindRushSound = NULL;
-    m_fCurrentWindRushVolume = -100.0f;
-    m_fCurrentShirtFlapVolume = -100.0f;
+    m_fCurrentWindRushVolume = AE_VOLUME_SILENT;
+    m_fCurrentShirtFlapVolume = AE_VOLUME_SILENT;
     m_bInitialised = true;
 }
 
@@ -1182,19 +1182,19 @@ void CAEPedAudioEntity::TurnOnJetPack()
     m_fCurrentJetPackRoarFrequency = AE_JETPACK_ROAR_MIN_FREQ;
 
     ScratchSound.Initialise(SND_BANK_SLOT_VEHICLE_GEN, SND_GENRL_VEHICLE_GEN_THRUST, this, m_pParentPed->GetPosition(),
-                            -100.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                            AE_VOLUME_SILENT, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
     ScratchSound.SetRelativeFrequency(1.0f);
     ScratchSound.SetEnvironment(SOUND_REQUEST_UPDATES);
     m_pJetPackThrustSound = AESoundManager.RequestNewSound(&ScratchSound);
 
     ScratchSound.Initialise(SND_BANK_SLOT_WEAPON_GEN, SND_GENRL_WEAPONS_GAS_LOOP, this, m_pParentPed->GetPosition(),
-                            -100.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                            AE_VOLUME_SILENT, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
     ScratchSound.SetRelativeFrequency(1.0f);
     ScratchSound.SetEnvironment(SOUND_REQUEST_UPDATES);
     m_pJetPackGasSound = AESoundManager.RequestNewSound(&ScratchSound);
 
     ScratchSound.Initialise(SND_BANK_SLOT_FRONTEND_GAME, SND_GENRL_FRONTEND_GAME_CITY_NOISE_L, this,
-                            m_pParentPed->GetPosition(), -100.0f, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
+                            m_pParentPed->GetPosition(), AE_VOLUME_SILENT, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
     ScratchSound.SetRelativeFrequency(1.0f);
     ScratchSound.SetEnvironment(SOUND_REQUEST_UPDATES);
     m_pJetPackRoarSound = AESoundManager.RequestNewSound(&ScratchSound);
@@ -1361,7 +1361,7 @@ void CAEPedAudioEntity::Service()
 {
     float fRatio = 0.0f;
     float fLogRatio = 0.0f;
-    float fShirtFlapVolume = -100.0f;
+    float fShirtFlapVolume = AE_VOLUME_SILENT;
     float fShirtFlapFrequency = 1.0f;
     Bool8 bOnBike = false;
     Bool8 bAllowAirNoise = true;
@@ -1462,7 +1462,7 @@ void CAEPedAudioEntity::Service()
     if (fShirtFlapVolume < AE_WIND_SHIRT_MIN_SMOOTHED_VOLUME && m_fCurrentShirtFlapVolume < AE_WIND_SHIRT_MIN_SMOOTHED_VOLUME)
         m_fCurrentShirtFlapVolume = fShirtFlapVolume;
 
-    if (m_fCurrentShirtFlapVolume <= -100.0f)
+    if (m_fCurrentShirtFlapVolume <= AE_VOLUME_SILENT)
         m_ShirtFlapTwinLoopSound.StopSoundAndForget();
     else
         PlayShirtFlap(m_fCurrentShirtFlapVolume, fShirtFlapFrequency);

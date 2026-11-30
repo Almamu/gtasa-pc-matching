@@ -131,215 +131,215 @@ enum
 // - VehicleAudioTypeForName: AE_VAT_*
 static const tVehicleAudioSettings gVehicleAudioSettings[231] = {
     {0, 99, 98, 0, 0.78f, 1.0f, 7, 1.0f, 2, 0, 8, 0, 0, 0.0f},
-    {0, 8, 7, 0, 0.7f, 1.0f, 2, 1.1892071f, 2, 0, 5, 0, 1, 0.0f},
-    {0, 38, 37, 1, 0.9f, 1.0f, 2, 1.0594631f, 2, 0, 7, 0, 2, 0.0f},
-    {0, 84, 83, 0, 0.0f, 1.0f, 9, 0.8408964f, 3, 0, 2, 0, 3, 6.0f},
-    {0, 95, 94, 0, 0.78f, 1.0f, 7, 1.122462f, 1, 0, 9, 0, 4, 0.0f},
-    {0, 87, 86, 0, 0.85f, 1.0f, 3, 0.9438743f, 2, 0, 4, 0, 45, 0.0f},
-    {0, 84, 83, 0, 0.7f, 0.8408964f, 4, 0.7937005f, 3, 0, 2, 0, 6, 6.0f},
-    {0, 84, 83, 0, 0.7f, 1.0f, 4, 0.8908987f, 3, 0, 13, 3, 7, 5.0f},
-    {0, 81, 80, 0, 0.7f, 1.0f, 5, 0.8908987f, 3, 0, 3, 0, 8, 0.0f},
+    {0, 8, 7, 0, 0.7f, 1.0f, 2, AE_SEMITONES_UP_3, 2, 0, 5, 0, 1, 0.0f},
+    {0, 38, 37, 1, 0.9f, 1.0f, 2, AE_SEMITONES_UP_1, 2, 0, 7, 0, 2, 0.0f},
+    {0, 84, 83, 0, 0.0f, 1.0f, 9, AE_SEMITONES_DOWN_3, 3, 0, 2, 0, 3, 6.0f},
+    {0, 95, 94, 0, 0.78f, 1.0f, 7, AE_SEMITONES_UP_2, 1, 0, 9, 0, 4, 0.0f},
+    {0, 87, 86, 0, 0.85f, 1.0f, 3, AE_SEMITONES_DOWN_1, 2, 0, 4, 0, 45, 0.0f},
+    {0, 84, 83, 0, 0.7f, AE_SEMITONES_DOWN_3, 4, AE_SEMITONES_DOWN_4, 3, 0, 2, 0, 6, 6.0f},
+    {0, 84, 83, 0, 0.7f, 1.0f, 4, AE_SEMITONES_DOWN_2, 3, 0, 13, 3, 7, 5.0f},
+    {0, 81, 80, 0, 0.7f, 1.0f, 5, AE_SEMITONES_DOWN_2, 3, 0, 3, 0, 8, 0.0f},
     {0, 87, 86, 0, 0.85f, 1.0f, 2, 1.0f, 2, 0, 10, 0, 9, 0.0f},
-    {0, 95, 94, 0, 0.7f, 1.0f, 1, 1.0594631f, 1, 0, 4, 0, 1, 0.0f},
-    {0, 38, 37, 1, 0.9f, 1.0f, 8, 1.122462f, 2, 0, 6, 0, 2, 0.0f},
-    {0, 46, 45, 0, 1.0f, 1.0f, 2, 1.122462f, 1, 0, 6, 0, 10, 0.0f},
-    {0, 137, 136, 0, 0.78f, 1.0f, 2, 1.2599211f, 4, 0, 1, 0, 11, 0.0f},
-    {0, 137, 136, 0, 0.7f, 1.3348398f, 7, 0.9438743f, 4, 0, 2, 0, 11, 5.0f},
+    {0, 95, 94, 0, 0.7f, 1.0f, 1, AE_SEMITONES_UP_1, 1, 0, 4, 0, 1, 0.0f},
+    {0, 38, 37, 1, 0.9f, 1.0f, 8, AE_SEMITONES_UP_2, 2, 0, 6, 0, 2, 0.0f},
+    {0, 46, 45, 0, 1.0f, 1.0f, 2, AE_SEMITONES_UP_2, 1, 0, 6, 0, 10, 0.0f},
+    {0, 137, 136, 0, 0.78f, 1.0f, 2, AE_SEMITONES_UP_4, 4, 0, 1, 0, 11, 0.0f},
+    {0, 137, 136, 0, 0.7f, AE_SEMITONES_UP_5, 7, AE_SEMITONES_DOWN_1, 4, 0, 2, 0, 11, 5.0f},
     {0, 103, 102, 1, 0.9f, 1.0f, 8, 1.0f, 2, 0, 5, 0, 2, 0.0f},
-    {0, 137, 136, 0, 0.7f, 1.0f, 7, 0.9438743f, 4, 0, 13, 3, 12, 0.0f},
+    {0, 137, 136, 0, 0.7f, 1.0f, 7, AE_SEMITONES_DOWN_1, 4, 0, 13, 3, 12, 0.0f},
     {4, 12, -1, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 13, 0.0f},
-    {0, 95, 94, 0, 0.7f, 1.0f, 1, 0.8908987f, 4, 0, 11, 0, 11, 0.0f},
-    {0, 93, 92, 0, 0.7f, 1.0f, 2, 1.0594631f, 1, 0, 10, 0, 1, 0.0f},
-    {0, 87, 86, 0, 0.85f, 1.0f, 5, 1.122462f, 2, 0, 8, 0, 14, 0.0f},
-    {0, 95, 94, 0, 0.7f, 1.0f, 3, 0.8908987f, 2, 0, 11, 0, 45, 0.0f},
+    {0, 95, 94, 0, 0.7f, 1.0f, 1, AE_SEMITONES_DOWN_2, 4, 0, 11, 0, 11, 0.0f},
+    {0, 93, 92, 0, 0.7f, 1.0f, 2, AE_SEMITONES_UP_1, 1, 0, 10, 0, 1, 0.0f},
+    {0, 87, 86, 0, 0.85f, 1.0f, 5, AE_SEMITONES_UP_2, 2, 0, 8, 0, 14, 0.0f},
+    {0, 95, 94, 0, 0.7f, 1.0f, 3, AE_SEMITONES_DOWN_2, 2, 0, 11, 0, 45, 0.0f},
     {0, 95, 94, 0, 0.78f, 1.0f, 7, 1.0f, 4, 0, 7, 0, 15, 0.0f},
-    {0, 79, 141, 0, 0.7f, 1.0f, 5, 0.9438743f, 4, 0, 13, 0, 16, 0.0f},
-    {0, 76, 75, 0, 0.9f, 1.0f, 6, 0.8908987f, -1, 0, 6, 0, 17, 0.0f},
+    {0, 79, 141, 0, 0.7f, 1.0f, 5, AE_SEMITONES_DOWN_1, 4, 0, 13, 0, 16, 0.0f},
+    {0, 76, 75, 0, 0.9f, 1.0f, 6, AE_SEMITONES_DOWN_2, -1, 0, 6, 0, 17, 0.0f},
     {4, 12, -1, 0, 0.85f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 13, 0.0f},
     {0, 87, 86, 0, 0.78f, 1.0f, 8, 1.0f, 2, 0, 8, 0, 45, 0.0f},
-    {0, 81, 80, 0, 0.7f, 1.3348398f, 9, 1.122462f, 3, 0, 13, 3, 18, 0.0f},
-    {0, 137, 136, 0, 0.7f, 1.0f, 4, 0.8908987f, 4, 0, 4, 0, 11, 0.0f},
-    {0, 103, 102, 1, 1.0f, 1.0f, 3, 1.0594631f, 2, 0, 7, 0, 2, 0.0f},
+    {0, 81, 80, 0, 0.7f, AE_SEMITONES_UP_5, 9, AE_SEMITONES_UP_2, 3, 0, 13, 3, 18, 0.0f},
+    {0, 137, 136, 0, 0.7f, 1.0f, 4, AE_SEMITONES_DOWN_2, 4, 0, 4, 0, 11, 0.0f},
+    {0, 103, 102, 1, 1.0f, 1.0f, 3, AE_SEMITONES_UP_1, 2, 0, 7, 0, 2, 0.0f},
     {3, 22, 21, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 7, 0, 19, 0.0f},
-    {0, 33, 32, 0, 0.7f, 1.0f, 5, 0.8408964f, -1, 0, 10, 0, 20, 0.0f},
-    {0, 84, 83, 0, 0.9f, 1.0f, 9, 0.8908987f, 3, 0, 13, -1, 21, 6.0f},
-    {0, 81, 80, 0, 0.7f, 1.0f, 9, 0.9438743f, 3, 0, 13, -1, 6, 0.0f},
-    {0, 76, 75, 0, 0.7f, 1.0f, 3, 1.122462f, 1, 0, 1, 0, 17, 0.0f},
+    {0, 33, 32, 0, 0.7f, 1.0f, 5, AE_SEMITONES_DOWN_3, -1, 0, 10, 0, 20, 0.0f},
+    {0, 84, 83, 0, 0.9f, 1.0f, 9, AE_SEMITONES_DOWN_2, 3, 0, 13, -1, 21, 6.0f},
+    {0, 81, 80, 0, 0.7f, 1.0f, 9, AE_SEMITONES_DOWN_1, 3, 0, 13, -1, 6, 0.0f},
+    {0, 76, 75, 0, 0.7f, 1.0f, 3, AE_SEMITONES_UP_2, 1, 0, 1, 0, 17, 0.0f},
     {9, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, 1, -1, 0.0f},
-    {0, 8, 7, 0, 0.78f, 1.0f, 1, 0.8908987f, 2, 0, 8, 0, 1, 0.0f},
-    {0, 33, 32, 0, 0.7f, 1.0f, 5, 0.8908987f, -1, 0, 11, 0, 20, 0.0f},
-    {0, 26, 25, 0, 0.78f, 1.0f, 4, 1.0594631f, 1, 0, 4, 0, 14, 0.0f},
-    {0, 46, 45, 0, 0.85f, 1.0f, 7, 1.122462f, 1, 0, 3, 0, 22, 0.0f},
-    {0, 142, 141, 0, 0.78f, 1.0f, 1, 0.8408964f, 4, 0, 1, 0, 11, 0.0f},
+    {0, 8, 7, 0, 0.78f, 1.0f, 1, AE_SEMITONES_DOWN_2, 2, 0, 8, 0, 1, 0.0f},
+    {0, 33, 32, 0, 0.7f, 1.0f, 5, AE_SEMITONES_DOWN_2, -1, 0, 11, 0, 20, 0.0f},
+    {0, 26, 25, 0, 0.78f, 1.0f, 4, AE_SEMITONES_UP_1, 1, 0, 4, 0, 14, 0.0f},
+    {0, 46, 45, 0, 0.85f, 1.0f, 7, AE_SEMITONES_UP_2, 1, 0, 3, 0, 22, 0.0f},
+    {0, 142, 141, 0, 0.78f, 1.0f, 1, AE_SEMITONES_DOWN_3, 4, 0, 1, 0, 11, 0.0f},
     {9, 36, 118, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, 1, -1, 0.0f},
-    {0, 95, 94, 0, 0.9f, 1.0f, 5, 1.122462f, 4, 0, 13, 0, 23, 0.0f},
+    {0, 95, 94, 0, 0.9f, 1.0f, 5, AE_SEMITONES_UP_2, 4, 0, 13, 0, 23, 0.0f},
     {0, 84, 83, 0, 0.78f, 1.0f, 9, 1.0f, 3, 0, 3, 0, 6, 6.0f},
-    {0, 71, 70, 0, 0.9f, 1.0f, 9, 1.0594631f, 2, 0, 7, 0, 24, 6.0f},
+    {0, 71, 70, 0, 0.9f, 1.0f, 9, AE_SEMITONES_UP_1, 2, 0, 7, 0, 24, 6.0f},
     {0, 87, 86, 0, 0.85f, 1.0f, 3, 1.0f, 2, 0, 8, 0, 45, 0.0f},
     {3, 22, 21, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 3, 0, 19, 0.0f},
     {4, 104, -1, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 13, 0.0f},
-    {1, 119, 118, 2, 1.0f, 1.0f, 1, 1.0594631f, -1, 0, 9, 0, 25, 0.0f},
+    {1, 119, 118, 2, 1.0f, 1.0f, 1, AE_SEMITONES_UP_1, -1, 0, 9, 0, 25, 0.0f},
     {8, 132, 133, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, 26, 0.0f},
     {9, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, 1, -1, 0.0f},
     {0, 103, 102, 1, 0.9f, 1.0f, 8, 1.0f, 2, 0, 5, 0, 2, 0.0f},
     {3, 22, 21, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 3, 0, 19, 0.0f},
     {3, 22, 21, 2, 0.85f, 1.0f, -1, 1.0f, -1, 0, 3, 0, 19, 0.0f},
     {3, 22, 21, 2, 0.85f, 1.0f, -1, 1.0f, -1, 0, 9, 0, 19, 0.0f},
-    {0, 81, 80, 0, 0.7f, 1.0f, 9, 0.9438743f, 3, 0, 3, 0, 6, 0.0f},
-    {0, 142, 141, 0, 0.7f, 1.0f, 4, 0.9438743f, 3, 0, 2, 0, 11, 0.0f},
-    {9, 64, 63, 2, 0.9f, 1.0f, 1, 1.2599211f, -1, 0, 2, 0, 27, 0.0f},
-    {0, 8, 7, 0, 0.78f, 1.0f, 3, 1.122462f, 2, 0, 11, 0, 4, 0.0f},
-    {0, 137, 136, 0, 0.85f, 1.0f, 2, 1.0594631f, 4, 0, 1, 0, 11, 0.0f},
+    {0, 81, 80, 0, 0.7f, 1.0f, 9, AE_SEMITONES_DOWN_1, 3, 0, 3, 0, 6, 0.0f},
+    {0, 142, 141, 0, 0.7f, 1.0f, 4, AE_SEMITONES_DOWN_1, 3, 0, 2, 0, 11, 0.0f},
+    {9, 64, 63, 2, 0.9f, 1.0f, 1, AE_SEMITONES_UP_4, -1, 0, 2, 0, 27, 0.0f},
+    {0, 8, 7, 0, 0.78f, 1.0f, 3, AE_SEMITONES_UP_2, 2, 0, 11, 0, 4, 0.0f},
+    {0, 137, 136, 0, 0.85f, 1.0f, 2, AE_SEMITONES_UP_1, 4, 0, 1, 0, 11, 0.0f},
     {5, 120, 54, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 8, 0, 42, 0.0f},
-    {1, 125, 124, 2, 0.7f, 1.1892071f, 6, 1.122462f, -1, 0, 7, 0, 29, 0.0f},
-    {1, 119, 118, 2, 1.0f, 1.0f, 1, 1.0594631f, -1, 0, 10, 0, 25, 0.0f},
-    {1, 140, 139, 2, 0.65f, 1.0f, 1, 0.8408964f, -1, 0, 3, 0, 29, 0.0f},
+    {1, 125, 124, 2, 0.7f, AE_SEMITONES_UP_3, 6, AE_SEMITONES_UP_2, -1, 0, 7, 0, 29, 0.0f},
+    {1, 119, 118, 2, 1.0f, 1.0f, 1, AE_SEMITONES_UP_1, -1, 0, 10, 0, 25, 0.0f},
+    {1, 140, 139, 2, 0.65f, 1.0f, 1, AE_SEMITONES_DOWN_3, -1, 0, 3, 0, 29, 0.0f},
     {9, 107, 106, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, 1, -1, 0.0f},
     {9, 109, 108, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, 1, -1, 0.0f},
-    {0, 17, 16, 0, 0.85f, 1.0f, 5, 0.9438743f, 1, 0, 6, 0, 45, 0.0f},
+    {0, 17, 16, 0, 0.85f, 1.0f, 5, AE_SEMITONES_DOWN_1, 1, 0, 6, 0, 45, 0.0f},
     {0, 17, 16, 0, 0.78f, 1.0f, 2, 1.0f, 1, 0, 4, 0, 45, 0.0f},
-    {1, 48, 47, 2, 0.85f, 1.0f, 6, 0.8908987f, -1, 0, 2, 0, 29, 0.0f},
+    {1, 48, 47, 2, 0.85f, 1.0f, 6, AE_SEMITONES_DOWN_2, -1, 0, 2, 0, 29, 0.0f},
     {4, 104, -1, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 13, 0.0f},
-    {0, 99, 98, 0, 0.9f, 1.1892071f, 9, 1.2599211f, 4, 0, 3, 0, 0, 0.0f},
+    {0, 99, 98, 0, 0.9f, AE_SEMITONES_UP_3, 9, AE_SEMITONES_UP_4, 4, 0, 3, 0, 0, 0.0f},
     {0, 48, 47, 2, 0.3f, 1.0f, 1, 1.0f, -1, 0, 2, 0, 30, 0.0f},
     {3, 22, 21, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, 3, 19, 0.0f},
     {3, 22, 21, 2, 0.9f, 1.0f, -1, 1.0f, -1, 0, 8, 0, 43, 0.0f},
-    {0, 35, 34, 0, 1.0f, 1.0f, 4, 1.0594631f, 1, 0, 6, 0, 1, 0.0f},
-    {0, 46, 45, 0, 0.85f, 1.0f, 8, 0.9438743f, 1, 0, 10, 0, 1, 0.0f},
+    {0, 35, 34, 0, 1.0f, 1.0f, 4, AE_SEMITONES_UP_1, 1, 0, 6, 0, 1, 0.0f},
+    {0, 46, 45, 0, 0.85f, 1.0f, 8, AE_SEMITONES_DOWN_1, 1, 0, 10, 0, 1, 0.0f},
     {5, 53, 54, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 28, 0.0f},
-    {0, 8, 7, 1, 0.9f, 1.0f, 3, 1.122462f, 2, 0, 5, 0, 31, 0.0f},
-    {0, 89, 88, 0, 0.65f, 1.0f, 2, 0.9438743f, 4, 0, 2, 0, 15, 0.0f},
-    {0, 95, 94, 0, 0.65f, 1.0f, 7, 1.1892071f, 2, 0, 9, 0, 4, 0.0f},
-    {0, 103, 102, 1, 0.9f, 1.0f, 8, 1.122462f, 2, 0, 8, 0, 2, 0.0f},
+    {0, 8, 7, 1, 0.9f, 1.0f, 3, AE_SEMITONES_UP_2, 2, 0, 5, 0, 31, 0.0f},
+    {0, 89, 88, 0, 0.65f, 1.0f, 2, AE_SEMITONES_DOWN_1, 4, 0, 2, 0, 15, 0.0f},
+    {0, 95, 94, 0, 0.65f, 1.0f, 7, AE_SEMITONES_UP_3, 2, 0, 9, 0, 4, 0.0f},
+    {0, 103, 102, 1, 0.9f, 1.0f, 8, AE_SEMITONES_UP_2, 2, 0, 8, 0, 2, 0.0f},
     {2, 19, 18, 2, 0.7f, 1.0f, 0, 1.0f, -1, 0, 13, 1, 41, 0.0f},
-    {0, 137, 136, 0, 0.78f, 1.0f, 7, 1.122462f, 4, 0, 6, 0, 11, 0.0f},
-    {0, 142, 141, 0, 0.7f, 1.0f, 2, 1.122462f, 4, 0, 9, 0, 44, 0.0f},
+    {0, 137, 136, 0, 0.78f, 1.0f, 7, AE_SEMITONES_UP_2, 4, 0, 6, 0, 11, 0.0f},
+    {0, 142, 141, 0, 0.7f, 1.0f, 2, AE_SEMITONES_UP_2, 4, 0, 9, 0, 44, 0.0f},
     {3, 22, 21, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 3, 0, 19, 0.0f},
-    {0, 11, 10, 2, 1.0f, 1.0f, 1, 1.122462f, -1, 0, 9, 0, 6, 0.0f},
+    {0, 11, 10, 2, 1.0f, 1.0f, 1, AE_SEMITONES_UP_2, -1, 0, 9, 0, 6, 0.0f},
     {0, 89, 88, 0, 0.7f, 1.0f, 9, 1.0f, -1, 0, 13, -1, 32, 0.0f},
     {4, 85, -1, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 13, 0.0f},
     {4, 85, -1, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 13, 0.0f},
-    {0, 99, 98, 0, 0.85f, 1.0f, 5, 0.9438743f, 2, 0, 3, 0, 0, 0.0f},
+    {0, 99, 98, 0, 0.85f, 1.0f, 5, AE_SEMITONES_DOWN_1, 2, 0, 3, 0, 0, 0.0f},
     {0, 99, 98, 0, 0.7f, 1.0f, 5, 1.0f, 2, 0, 13, 3, 0, 0.0f},
-    {0, 95, 94, 0, 0.7f, 1.0f, 3, 0.9438743f, 2, 0, 4, 0, 1, 0.0f},
-    {0, 95, 94, 0, 0.85f, 1.0f, 7, 1.122462f, 2, 0, 6, 0, 45, 0.0f},
+    {0, 95, 94, 0, 0.7f, 1.0f, 3, AE_SEMITONES_DOWN_1, 2, 0, 4, 0, 1, 0.0f},
+    {0, 95, 94, 0, 0.85f, 1.0f, 7, AE_SEMITONES_UP_2, 2, 0, 6, 0, 45, 0.0f},
     {3, 22, 21, 1, 0.85f, 1.0f, -1, 1.0f, -1, 0, 3, 0, 19, 0.0f},
-    {0, 38, 37, 0, 0.9f, 1.0f, 3, 1.122462f, 2, 0, 7, 0, 2, 0.0f},
-    {0, 99, 98, 0, 0.7f, 1.1892071f, 5, 0.9438743f, 2, 0, 3, 0, 0, 0.0f},
-    {0, 93, 92, 0, 0.78f, 1.0f, 8, 1.122462f, 2, 0, 5, 0, 31, 0.0f},
+    {0, 38, 37, 0, 0.9f, 1.0f, 3, AE_SEMITONES_UP_2, 2, 0, 7, 0, 2, 0.0f},
+    {0, 99, 98, 0, 0.7f, AE_SEMITONES_UP_3, 5, AE_SEMITONES_DOWN_1, 2, 0, 3, 0, 0, 0.0f},
+    {0, 93, 92, 0, 0.78f, 1.0f, 8, AE_SEMITONES_UP_2, 2, 0, 5, 0, 31, 0.0f},
     {4, 85, -1, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 13, 3, 13, 0.0f},
-    {0, 142, 141, 0, 0.7f, 1.0f, 3, 0.8408964f, 3, 0, 6, 0, 11, 0.0f},
-    {0, 84, 83, 0, 0.65f, 1.3348398f, 2, 0.9438743f, 3, 0, 2, 0, 11, 3.0f},
+    {0, 142, 141, 0, 0.7f, 1.0f, 3, AE_SEMITONES_DOWN_3, 3, 0, 6, 0, 11, 0.0f},
+    {0, 84, 83, 0, 0.65f, AE_SEMITONES_UP_5, 2, AE_SEMITONES_DOWN_1, 3, 0, 2, 0, 11, 3.0f},
     {0, 8, 7, 0, 0.85f, 1.0f, 6, 1.0f, 2, 0, 11, 0, 0, 0.0f},
     {9, 109, 108, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, 1, -1, 0.0f},
-    {0, 38, 37, 0, 0.9f, 1.0f, 3, 0.9438743f, 2, 0, 3, 0, 2, 0.0f},
-    {0, 101, 100, 0, 0.9f, 1.0f, 7, 1.122462f, 2, 0, 7, 0, 2, 0.0f},
-    {0, 71, 70, 0, 0.7f, 1.0f, 2, 0.9438743f, 1, 0, 2, 0, 1, 0.0f},
-    {0, 99, 98, 0, 0.7f, 1.0f, 5, 0.9438743f, 2, 0, 3, 0, 0, 0.0f},
+    {0, 38, 37, 0, 0.9f, 1.0f, 3, AE_SEMITONES_DOWN_1, 2, 0, 3, 0, 2, 0.0f},
+    {0, 101, 100, 0, 0.9f, 1.0f, 7, AE_SEMITONES_UP_2, 2, 0, 7, 0, 2, 0.0f},
+    {0, 71, 70, 0, 0.7f, 1.0f, 2, AE_SEMITONES_DOWN_1, 1, 0, 2, 0, 1, 0.0f},
+    {0, 99, 98, 0, 0.7f, 1.0f, 5, AE_SEMITONES_DOWN_1, 2, 0, 3, 0, 0, 0.0f},
     {0, 103, 102, 1, 0.9f, 1.0f, 4, 1.0f, 2, 0, 8, 0, 2, 0.0f},
-    {0, 87, 86, 0, 0.7f, 1.0f, 7, 1.1892071f, 2, 0, 11, 0, 45, 0.0f},
-    {0, 137, 136, 0, 0.65f, 1.0f, 4, 1.1892071f, 0, 0, 9, 0, 44, 0.0f},
+    {0, 87, 86, 0, 0.7f, 1.0f, 7, AE_SEMITONES_UP_3, 2, 0, 11, 0, 45, 0.0f},
+    {0, 137, 136, 0, 0.65f, 1.0f, 4, AE_SEMITONES_UP_3, 0, 0, 9, 0, 44, 0.0f},
     {2, 19, 18, 2, 0.7f, 1.0f, 0, 1.0f, -1, 0, 13, 1, 41, 0.0f},
     {2, 19, 18, 2, 0.7f, 1.0f, 0, 1.0f, -1, 0, 13, 1, 41, 0.0f},
     {5, 134, 135, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 28, 0.0f},
     {5, 120, 54, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 28, 0.0f},
     {5, 53, 54, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 28, 0.0f},
-    {0, 84, 83, 0, 0.85f, 1.0f, 9, 0.7937005f, 3, 0, 3, 0, 3, 6.0f},
-    {0, 84, 83, 0, 0.78f, 1.0f, 9, 0.8408964f, 3, 0, 2, 0, 3, 6.0f},
-    {0, 8, 7, 0, 0.7f, 1.0f, 4, 1.2599211f, 2, 0, 10, 0, 45, 0.0f},
-    {0, 93, 92, 0, 0.78f, 1.0f, 8, 1.122462f, 2, 0, 4, 0, 1, 0.0f},
+    {0, 84, 83, 0, 0.85f, 1.0f, 9, AE_SEMITONES_DOWN_4, 3, 0, 3, 0, 3, 6.0f},
+    {0, 84, 83, 0, 0.78f, 1.0f, 9, AE_SEMITONES_DOWN_3, 3, 0, 2, 0, 3, 6.0f},
+    {0, 8, 7, 0, 0.7f, 1.0f, 4, AE_SEMITONES_UP_4, 2, 0, 10, 0, 45, 0.0f},
+    {0, 93, 92, 0, 0.78f, 1.0f, 8, AE_SEMITONES_UP_2, 2, 0, 4, 0, 1, 0.0f},
     {0, 46, 45, 0, 0.7f, 1.0f, 3, 1.0f, 1, 0, 1, 0, 1, 0.0f},
     {5, -1, -1, 0, 0.85f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 28, 0.0f},
     {5, -1, -1, 0, 0.78f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 28, 0.0f},
-    {1, 115, 114, 2, 0.78f, 1.0594631f, 7, 1.2599211f, -1, 0, 7, 0, 29, 0.0f},
-    {1, 125, 124, 2, 0.65f, 1.0f, 6, 1.1892071f, -1, 0, 5, 0, 29, 0.0f},
+    {1, 115, 114, 2, 0.78f, AE_SEMITONES_UP_1, 7, AE_SEMITONES_UP_4, -1, 0, 7, 0, 29, 0.0f},
+    {1, 125, 124, 2, 0.65f, 1.0f, 6, AE_SEMITONES_UP_3, -1, 0, 5, 0, 29, 0.0f},
     {1, 41, 40, 2, 0.9f, 1.0f, 6, 1.0f, -1, 0, 13, 3, 29, 0.0f},
-    {0, 84, 83, 0, 0.65f, 1.0f, 4, 0.9438743f, 3, 0, 3, 0, 6, 0.0f},
+    {0, 84, 83, 0, 0.65f, 1.0f, 4, AE_SEMITONES_DOWN_1, 3, 0, 3, 0, 6, 0.0f},
     {0, 137, 136, 0, 0.7f, 1.0f, 4, 1.0f, 4, 0, 3, 0, 6, 0.0f},
-    {0, 26, 25, 0, 0.78f, 1.0f, 3, 0.9438743f, 2, 0, 8, 0, 1, 0.0f},
+    {0, 26, 25, 0, 0.78f, 1.0f, 3, AE_SEMITONES_DOWN_1, 2, 0, 8, 0, 1, 0.0f},
     {0, 8, 7, 0, 0.78f, 1.0f, 8, 1.0f, 2, 0, 4, 0, 1, 0.0f},
-    {0, 81, 80, 0, 0.7f, 1.1892071f, 5, 0.9438743f, 4, 0, 13, 3, 18, 0.0f},
-    {0, 26, 25, 0, 0.7f, 1.0f, 2, 1.1892071f, 2, 0, 1, 0, 45, 0.0f},
-    {0, 58, 57, 2, 1.0f, 1.0f, 1, 1.0594631f, -1, 0, 13, 1, 33, 0.0f},
-    {0, 89, 88, 2, 0.65f, 1.0f, 7, 0.8908987f, -1, 0, 13, -1, 34, 0.0f},
-    {0, 69, 68, 0, 0.7f, 1.0f, 4, 0.8408964f, 0, 0, 2, 0, 35, 0.0f},
-    {0, 93, 92, 0, 0.85f, 1.0f, 2, 1.1892071f, 2, 0, 6, 0, 22, 0.0f},
-    {0, 35, 34, 0, 0.9f, 1.0f, 3, 1.0594631f, 1, 0, 6, 0, 10, 0.0f},
-    {0, 76, 75, 0, 1.0f, 1.0f, 7, 1.122462f, 2, 0, 1, 0, 10, 0.0f},
-    {0, 46, 45, 0, 0.9f, 1.0f, 2, 1.1892071f, 1, 1, 6, 0, 10, 0.0f},
+    {0, 81, 80, 0, 0.7f, AE_SEMITONES_UP_3, 5, AE_SEMITONES_DOWN_1, 4, 0, 13, 3, 18, 0.0f},
+    {0, 26, 25, 0, 0.7f, 1.0f, 2, AE_SEMITONES_UP_3, 2, 0, 1, 0, 45, 0.0f},
+    {0, 58, 57, 2, 1.0f, 1.0f, 1, AE_SEMITONES_UP_1, -1, 0, 13, 1, 33, 0.0f},
+    {0, 89, 88, 2, 0.65f, 1.0f, 7, AE_SEMITONES_DOWN_2, -1, 0, 13, -1, 34, 0.0f},
+    {0, 69, 68, 0, 0.7f, 1.0f, 4, AE_SEMITONES_DOWN_3, 0, 0, 2, 0, 35, 0.0f},
+    {0, 93, 92, 0, 0.85f, 1.0f, 2, AE_SEMITONES_UP_3, 2, 0, 6, 0, 22, 0.0f},
+    {0, 35, 34, 0, 0.9f, 1.0f, 3, AE_SEMITONES_UP_1, 1, 0, 6, 0, 10, 0.0f},
+    {0, 76, 75, 0, 1.0f, 1.0f, 7, AE_SEMITONES_UP_2, 2, 0, 1, 0, 10, 0.0f},
+    {0, 46, 45, 0, 0.9f, 1.0f, 2, AE_SEMITONES_UP_3, 1, 1, 6, 0, 10, 0.0f},
     {8, 132, 131, 0, 0.7f, 1.0f, -1, 1.0f, 3, 0, 13, -1, 39, 0.0f},
     {8, 132, 131, 0, 0.7f, 1.0f, -1, 1.0f, 3, 0, 13, -1, 39, 0.0f},
     {9, 78, 77, 0, 0.85f, 1.0f, -1, 1.0f, -1, 0, 7, 0, 40, 0.0f},
-    {0, 26, 25, 0, 0.85f, 1.0f, 3, 0.9438743f, 2, 0, 1, 0, 45, 0.0f},
-    {0, 17, 16, 1, 1.0f, 1.1892071f, 2, 1.2599211f, 2, 0, 5, 0, 2, 0.0f},
-    {0, 46, 45, 0, 0.65f, 1.0f, 7, 1.1892071f, 1, 0, 9, 0, 1, 0.0f},
-    {0, 95, 94, 0, 0.78f, 1.0f, 7, 1.0594631f, 1, 0, 7, 0, 15, 0.0f},
-    {0, 84, 83, 0, 0.7f, 1.0f, 9, 0.9438743f, 3, 0, 13, 3, 7, 5.0f},
-    {0, 76, 75, 0, 0.85f, 1.0f, 8, 0.9438743f, 1, 0, 3, 0, 1, 0.0f},
-    {0, 26, 25, 0, 0.78f, 1.0f, 3, 0.8908987f, 2, 0, 8, 0, 45, 0.0f},
-    {0, 8, 7, 0, 0.7f, 1.0f, 1, 0.9438743f, 2, 0, 4, 0, 45, 0.0f},
+    {0, 26, 25, 0, 0.85f, 1.0f, 3, AE_SEMITONES_DOWN_1, 2, 0, 1, 0, 45, 0.0f},
+    {0, 17, 16, 1, 1.0f, AE_SEMITONES_UP_3, 2, AE_SEMITONES_UP_4, 2, 0, 5, 0, 2, 0.0f},
+    {0, 46, 45, 0, 0.65f, 1.0f, 7, AE_SEMITONES_UP_3, 1, 0, 9, 0, 1, 0.0f},
+    {0, 95, 94, 0, 0.78f, 1.0f, 7, AE_SEMITONES_UP_1, 1, 0, 7, 0, 15, 0.0f},
+    {0, 84, 83, 0, 0.7f, 1.0f, 9, AE_SEMITONES_DOWN_1, 3, 0, 13, 3, 7, 5.0f},
+    {0, 76, 75, 0, 0.85f, 1.0f, 8, AE_SEMITONES_DOWN_1, 1, 0, 3, 0, 1, 0.0f},
+    {0, 26, 25, 0, 0.78f, 1.0f, 3, AE_SEMITONES_DOWN_2, 2, 0, 8, 0, 45, 0.0f},
+    {0, 8, 7, 0, 0.7f, 1.0f, 1, AE_SEMITONES_DOWN_1, 2, 0, 4, 0, 45, 0.0f},
     {4, 12, -1, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 13, 0.0f},
-    {0, 95, 94, 0, 0.65f, 1.0f, 2, 0.9438743f, 1, 0, 9, 0, 1, 0.0f},
-    {0, 26, 25, 0, 0.7f, 1.0f, 8, 0.9438743f, 2, 0, 8, 0, 45, 0.0f},
-    {0, 8, 7, 0, 0.78f, 1.0f, 6, 0.8408964f, 2, 0, 11, 0, 45, 0.0f},
-    {0, 137, 136, 0, 0.65f, 1.0f, 7, 1.122462f, 4, 0, 2, 0, 11, 0.0f},
+    {0, 95, 94, 0, 0.65f, 1.0f, 2, AE_SEMITONES_DOWN_1, 1, 0, 9, 0, 1, 0.0f},
+    {0, 26, 25, 0, 0.7f, 1.0f, 8, AE_SEMITONES_DOWN_1, 2, 0, 8, 0, 45, 0.0f},
+    {0, 8, 7, 0, 0.78f, 1.0f, 6, AE_SEMITONES_DOWN_3, 2, 0, 11, 0, 45, 0.0f},
+    {0, 137, 136, 0, 0.65f, 1.0f, 7, AE_SEMITONES_UP_2, 4, 0, 2, 0, 11, 0.0f},
     {5, 134, 135, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 28, 0.0f},
-    {0, 26, 25, 0, 0.85f, 1.0f, 7, 1.0594631f, 2, 0, 3, 0, 15, 0.0f},
-    {0, 101, 100, 0, 0.78f, 1.0f, 2, 1.2599211f, 1, 0, 10, 0, 1, 0.0f},
-    {0, 71, 70, 1, 0.9f, 1.1892071f, 9, 1.0594631f, 2, 0, 3, 0, 24, 6.0f},
-    {0, 71, 70, 1, 0.9f, 1.1892071f, 9, 1.122462f, 2, 0, 7, 0, 24, 6.0f},
-    {0, 8, 7, 0, 0.85f, 1.0f, 8, 1.0594631f, 2, 2, 3, 0, 31, 0.0f},
-    {0, 93, 92, 1, 0.9f, 1.0f, 3, 1.122462f, 2, 2, 8, 0, 31, 0.0f},
-    {0, 87, 86, 0, 1.0f, 1.0f, 7, 1.1892071f, 2, 2, 6, 0, 45, 0.0f},
-    {0, 87, 86, 0, 0.78f, 1.0f, 3, 1.0594631f, 2, 2, 4, 0, 4, 0.0f},
-    {0, 8, 7, 0, 0.85f, 1.0f, 3, 1.122462f, 2, 2, 8, 0, 1, 0.0f},
+    {0, 26, 25, 0, 0.85f, 1.0f, 7, AE_SEMITONES_UP_1, 2, 0, 3, 0, 15, 0.0f},
+    {0, 101, 100, 0, 0.78f, 1.0f, 2, AE_SEMITONES_UP_4, 1, 0, 10, 0, 1, 0.0f},
+    {0, 71, 70, 1, 0.9f, AE_SEMITONES_UP_3, 9, AE_SEMITONES_UP_1, 2, 0, 3, 0, 24, 6.0f},
+    {0, 71, 70, 1, 0.9f, AE_SEMITONES_UP_3, 9, AE_SEMITONES_UP_2, 2, 0, 7, 0, 24, 6.0f},
+    {0, 8, 7, 0, 0.85f, 1.0f, 8, AE_SEMITONES_UP_1, 2, 2, 3, 0, 31, 0.0f},
+    {0, 93, 92, 1, 0.9f, 1.0f, 3, AE_SEMITONES_UP_2, 2, 2, 8, 0, 31, 0.0f},
+    {0, 87, 86, 0, 1.0f, 1.0f, 7, AE_SEMITONES_UP_3, 2, 2, 6, 0, 45, 0.0f},
+    {0, 87, 86, 0, 0.78f, 1.0f, 3, AE_SEMITONES_UP_1, 2, 2, 4, 0, 4, 0.0f},
+    {0, 8, 7, 0, 0.85f, 1.0f, 3, AE_SEMITONES_UP_2, 2, 2, 8, 0, 1, 0.0f},
     {4, 12, -1, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 13, 0.0f},
     {9, 113, 112, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, 1, -1, 0.0f},
-    {0, 93, 92, 0, 0.9f, 1.0f, 2, 1.2599211f, 2, 2, 5, 0, 31, 0.0f},
-    {0, 93, 92, 0, 0.85f, 1.0f, 3, 0.9438743f, 2, 0, 1, 0, 45, 0.0f},
-    {0, 46, 45, 0, 0.9f, 1.0f, 7, 0.9438743f, 1, 1, 6, 0, 10, 0.0f},
-    {0, 115, 114, 0, 0.7f, 1.0f, 7, 1.2599211f, -1, 0, 13, -1, 17, 0.0f},
+    {0, 93, 92, 0, 0.9f, 1.0f, 2, AE_SEMITONES_UP_4, 2, 2, 5, 0, 31, 0.0f},
+    {0, 93, 92, 0, 0.85f, 1.0f, 3, AE_SEMITONES_DOWN_1, 2, 0, 1, 0, 45, 0.0f},
+    {0, 46, 45, 0, 0.9f, 1.0f, 7, AE_SEMITONES_DOWN_1, 1, 1, 6, 0, 10, 0.0f},
+    {0, 115, 114, 0, 0.7f, 1.0f, 7, AE_SEMITONES_UP_4, -1, 0, 13, -1, 17, 0.0f},
     {8, 132, 131, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
     {8, 132, 131, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
-    {0, 62, 61, 2, 0.78f, 1.0f, 1, 1.122462f, -1, 0, 7, 0, 36, 0.0f},
-    {0, 62, 61, 2, 0.9f, 1.0f, 1, 0.9438743f, -1, 0, 2, 0, 37, 0.0f},
-    {0, 81, 80, 0, 0.7f, 1.1892071f, 4, 0.8908987f, 3, 0, 9, 0, 0, 0.0f},
-    {0, 127, 126, 2, 0.85f, 1.0f, 5, 1.1892071f, 4, 0, 1, 0, 11, 0.0f},
-    {0, 35, 34, 0, 0.9f, 1.0f, 3, 0.8908987f, 1, 1, 10, 0, 10, 0.0f},
-    {0, 17, 16, 0, 0.78f, 1.0f, 5, 1.122462f, 1, 1, 6, 0, 10, 0.0f},
+    {0, 62, 61, 2, 0.78f, 1.0f, 1, AE_SEMITONES_UP_2, -1, 0, 7, 0, 36, 0.0f},
+    {0, 62, 61, 2, 0.9f, 1.0f, 1, AE_SEMITONES_DOWN_1, -1, 0, 2, 0, 37, 0.0f},
+    {0, 81, 80, 0, 0.7f, AE_SEMITONES_UP_3, 4, AE_SEMITONES_DOWN_2, 3, 0, 9, 0, 0, 0.0f},
+    {0, 127, 126, 2, 0.85f, 1.0f, 5, AE_SEMITONES_UP_3, 4, 0, 1, 0, 11, 0.0f},
+    {0, 35, 34, 0, 0.9f, 1.0f, 3, AE_SEMITONES_DOWN_2, 1, 1, 10, 0, 10, 0.0f},
+    {0, 17, 16, 0, 0.78f, 1.0f, 5, AE_SEMITONES_UP_2, 1, 1, 6, 0, 10, 0.0f},
     {5, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 28, 0.0f},
-    {0, 33, 32, 0, 0.78f, 1.0f, 4, 0.8408964f, 3, 0, 1, 0, 6, 0.0f},
+    {0, 33, 32, 0, 0.78f, 1.0f, 4, AE_SEMITONES_DOWN_3, 3, 0, 1, 0, 6, 0.0f},
     {0, 99, 98, 0, 0.78f, 1.0f, 7, 1.0f, 2, 0, 11, 0, 0, 0.0f},
-    {0, 87, 86, 1, 0.85f, 1.0f, 2, 0.8908987f, 2, 0, 11, 0, 45, 0.0f},
-    {1, 125, 124, 2, 0.78f, 1.0f, 6, 0.8908987f, -1, 0, 1, 0, 29, 0.0f},
-    {0, 137, 136, 0, 0.7f, 1.0f, 4, 1.0594631f, 4, 0, 11, 0, 11, 0.0f},
-    {0, 11, 10, 2, 0.65f, 1.0f, 1, 0.8408964f, 4, 0, 3, 0, 11, 0.0f},
+    {0, 87, 86, 1, 0.85f, 1.0f, 2, AE_SEMITONES_DOWN_2, 2, 0, 11, 0, 45, 0.0f},
+    {1, 125, 124, 2, 0.78f, 1.0f, 6, AE_SEMITONES_DOWN_2, -1, 0, 1, 0, 29, 0.0f},
+    {0, 137, 136, 0, 0.7f, 1.0f, 4, AE_SEMITONES_UP_1, 4, 0, 11, 0, 11, 0.0f},
+    {0, 11, 10, 2, 0.65f, 1.0f, 1, AE_SEMITONES_DOWN_3, 4, 0, 3, 0, 11, 0.0f},
     {9, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, 3, 0, 13, 1, -1, 0.0f},
     {0, 87, 86, 0, 0.78f, 1.0f, 8, 1.0f, 2, 0, 8, 0, 45, 0.0f},
-    {1, 41, 40, 2, 0.3f, 0.8908987f, 7, 1.1892071f, -1, 0, 2, 0, 29, 0.0f},
-    {0, 8, 7, 0, 0.85f, 1.0f, 5, 1.2599211f, 2, 0, 9, 0, 31, 0.0f},
-    {0, 142, 141, 0, 0.65f, 1.0f, 4, 0.9438743f, 4, 0, 3, 0, 11, 0.0f},
-    {0, 93, 92, 0, 1.0f, 1.0f, 6, 0.9438743f, 2, 0, 5, 0, 31, 0.0f},
+    {1, 41, 40, 2, 0.3f, AE_SEMITONES_DOWN_2, 7, AE_SEMITONES_UP_3, -1, 0, 2, 0, 29, 0.0f},
+    {0, 8, 7, 0, 0.85f, 1.0f, 5, AE_SEMITONES_UP_4, 2, 0, 9, 0, 31, 0.0f},
+    {0, 142, 141, 0, 0.65f, 1.0f, 4, AE_SEMITONES_DOWN_1, 4, 0, 3, 0, 11, 0.0f},
+    {0, 93, 92, 0, 1.0f, 1.0f, 6, AE_SEMITONES_DOWN_1, 2, 0, 5, 0, 31, 0.0f},
     {8, 132, 131, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
     {9, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, 1, -1, 0.0f},
     {5, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, -1, 0.0f},
     {5, 120, 54, 0, 0.7f, 1.0f, -1, 1.0f, 0, 0, 3, 0, 28, 0.0f},
     {10, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
     {3, 22, 21, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, 3, 19, 0.0f},
-    {0, 87, 86, 0, 0.7f, 1.0f, 2, 1.0594631f, 2, 0, 13, 3, 38, 0.0f},
-    {0, 87, 86, 0, 0.7f, 1.0f, 2, 1.0594631f, 2, 0, 13, 3, 38, 0.0f},
-    {0, 87, 86, 0, 0.7f, 1.0f, 7, 1.0594631f, 2, 0, 13, 3, 38, 0.0f},
-    {0, 99, 98, 0, 0.7f, 1.0f, 4, 1.0594631f, 2, 0, 13, 3, 38, 0.0f},
-    {0, 26, 25, 0, 0.7f, 1.0f, 7, 1.122462f, 2, 0, 6, 0, 15, 0.0f},
-    {0, 81, 80, 0, 0.7f, 1.0f, 9, 0.9438743f, 3, 0, 13, 3, 18, 0.0f},
+    {0, 87, 86, 0, 0.7f, 1.0f, 2, AE_SEMITONES_UP_1, 2, 0, 13, 3, 38, 0.0f},
+    {0, 87, 86, 0, 0.7f, 1.0f, 2, AE_SEMITONES_UP_1, 2, 0, 13, 3, 38, 0.0f},
+    {0, 87, 86, 0, 0.7f, 1.0f, 7, AE_SEMITONES_UP_1, 2, 0, 13, 3, 38, 0.0f},
+    {0, 99, 98, 0, 0.7f, 1.0f, 4, AE_SEMITONES_UP_1, 2, 0, 13, 3, 38, 0.0f},
+    {0, 26, 25, 0, 0.7f, 1.0f, 7, AE_SEMITONES_UP_2, 2, 0, 6, 0, 15, 0.0f},
+    {0, 81, 80, 0, 0.7f, 1.0f, 9, AE_SEMITONES_DOWN_1, 3, 0, 13, 3, 18, 0.0f},
     {0, 38, 37, 0, 0.85f, 1.0f, 3, 1.0f, 2, 0, 6, 0, 31, 0.0f},
-    {0, 101, 100, 0, 0.9f, 1.0f, 8, 1.0594631f, 1, 0, 1, 0, 2, 0.0f},
-    {0, 17, 16, 0, 0.65f, 1.0f, 5, 1.0594631f, 1, 0, 1, 0, 45, 0.0f},
-    {0, 95, 94, 0, 0.65f, 1.0f, 7, 1.0594631f, 1, 0, 3, 0, 15, 0.0f},
+    {0, 101, 100, 0, 0.9f, 1.0f, 8, AE_SEMITONES_UP_1, 1, 0, 1, 0, 2, 0.0f},
+    {0, 17, 16, 0, 0.65f, 1.0f, 5, AE_SEMITONES_UP_1, 1, 0, 1, 0, 45, 0.0f},
+    {0, 95, 94, 0, 0.65f, 1.0f, 7, AE_SEMITONES_UP_1, 1, 0, 3, 0, 15, 0.0f},
     {10, 130, 129, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
     {10, 130, 129, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
     {10, 130, 129, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
-    {0, 137, 136, 0, 0.7f, 1.0f, 3, 0.8408964f, -1, 0, 6, 0, -1, 0.0f},
+    {0, 137, 136, 0, 0.7f, 1.0f, 3, AE_SEMITONES_DOWN_3, -1, 0, 6, 0, -1, 0.0f},
     {10, 130, 129, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
     {10, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
     {10, -1, -1, 0, 0.7f, 1.0f, -1, 1.0f, -1, 0, 13, -1, -1, 0.0f},
@@ -579,13 +579,13 @@ static float AE_LEARJET_REAR_MAX_VOL = 8.0f;
 static float AE_LEARJET_THRUST_MAX_VOL = 0.0f;
 static float AM_LEARJET_FAR_START_FADE_OUT_RADIUS = 128.0f;
 static float AM_LEARJET_FAR_FADED_OUT_RADIUS = 48.0f;
-static float AE_LEARJET_DISTANT_MAX_VOL = -100.0f;
+static float AE_LEARJET_DISTANT_MAX_VOL = AE_VOLUME_SILENT;
 static float AE_HARRIER_FRONT_MAX_VOL = 8.0f;
 static float AE_HARRIER_REAR_MAX_VOL = 8.0f;
 static float AE_HARRIER_THRUST_MAX_VOL = 0.0f;
 static float AM_HARRIER_FAR_START_FADE_OUT_RADIUS = 128.0f;
 static float AM_HARRIER_FAR_FADED_OUT_RADIUS = 48.0f;
-static float AE_HARRIER_DISTANT_MAX_VOL = -100.0f;
+static float AE_HARRIER_DISTANT_MAX_VOL = AE_VOLUME_SILENT;
 static float AE_JUMBO_FRONT_MAX_VOL = 20.0f;
 static float AE_JUMBO_REAR_MAX_VOL = 20.0f;
 static float AE_JUMBO_THRUST_MAX_VOL = 6.0f;
@@ -668,7 +668,7 @@ static float AE_COMBINE_LOOP_VOL = -12.0f;
 static float AE_COMBINE_MAX_ROTATE_SPEED = 0.2f;
 // set at startup by sub_84d190, so this build keeps it after the file's other initialised data
 static float fRCCarDummyVolume[4][2] = {
-    {0.0f, -100.0f}, {0.05f, -24.0f}, {0.2f, AE_RC_CAR_MIN_VOL}, {1.0f, AE_RC_CAR_MAX_VOL}};
+    {0.0f, AE_VOLUME_SILENT}, {0.05f, -24.0f}, {0.2f, AE_RC_CAR_MIN_VOL}, {1.0f, AE_RC_CAR_MAX_VOL}};
 static float fRCCarDummyFrequency[4][2] = {{0.0f, 0.7f}, {0.05f, 0.7f}, {0.2f, 0.9f}, {1.0f, 1.15f}};
 static float AE_HOVERCRAFT_MIN_VOL = -12.0f;
 static float AE_HOVERCRAFT_MAX_VOL = -6.0f;
@@ -1494,11 +1494,11 @@ void CAEVehicleAudioEntity::Initialise(CEntity *pVehicle)
     m_ReverseSoundID = -1;
     m_ReverseSoundPtr = NULL;
     m_HornSoundPtr = NULL;
-    m_HornVolume = -100.0f;
+    m_HornVolume = AE_VOLUME_SILENT;
     m_SirenSoundPtr = NULL;
     m_FastSirenSoundPtr = NULL;
 
-    m_CurrentDummyEngineVolume = -100.0f;
+    m_CurrentDummyEngineVolume = AE_VOLUME_SILENT;
     m_CurrentDummyEngineFrequency = -1.0f;
     m_CurrentRotorFrequency = -1.0f;
     m_CurrentNitroRatio = -1.0f;
@@ -1634,8 +1634,8 @@ void CAEVehicleAudioEntity::Terminate()
         }
     }
 
-    PlaySkidSound(-1, 1.0f, -100.0f);
-    PlayTrainBrakeSound(-1, 1.0f, -100.0f);
+    PlaySkidSound(-1, 1.0f, AE_VOLUME_SILENT);
+    PlayTrainBrakeSound(-1, 1.0f, AE_VOLUME_SILENT);
 
     if (m_SurfaceSoundPtr)
     {
@@ -2150,7 +2150,7 @@ void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(cVehicleParams &vp)
     CVehicle *pVehicle = vp.pVehicle;
     Int16 i;
     float fFreq = 1.0f;
-    float fVol = -100.0f;
+    float fVol = AE_VOLUME_SILENT;
     Bool8 bBackwards = FALSE;
 
     if (!AEAudioHardware.IsSoundBankLoaded(m_DummyEngineBank, m_DummySlot))
@@ -2296,13 +2296,13 @@ void CAEVehicleAudioEntity::ProcessPlayerVehicleEngine(cVehicleParams &vp)
             }
             else
             {
-                RequestNewPlayerCarEngineSound(AE_SOUND_CAR_ID, 1.0f, -100.0f);
+                RequestNewPlayerCarEngineSound(AE_SOUND_CAR_ID, 1.0f, AE_VOLUME_SILENT);
                 m_State = AE_STATE_PLAYER_ID;
             }
         }
         else
         {
-            RequestNewPlayerCarEngineSound(AE_SOUND_CAR_ID, 1.0f, -100.0f);
+            RequestNewPlayerCarEngineSound(AE_SOUND_CAR_ID, 1.0f, AE_VOLUME_SILENT);
             m_State = AE_STATE_PLAYER_ID;
         }
         break;
@@ -2898,7 +2898,7 @@ Int16 CAEVehicleAudioEntity::RequestNewPlayerCarEngineSound(Int16 SoundType, flo
 
 void CAEVehicleAudioEntity::ProcessDummyStateTransition(Int16 NewState, float fRatio, cVehicleParams &vp)
 {
-    float Volume = -100.0f;
+    float Volume = AE_VOLUME_SILENT;
     float Frequency = 1.0f;
 
     m_TimeLastServiced = CTimer::GetTimeInMilliseconds();
@@ -3341,7 +3341,7 @@ void CAEVehicleAudioEntity::JustGotInVehicleAsDriver()
         }
 
         m_CurrentRotorFrequency = -1.0f;
-        m_CurrentDummyEngineVolume = -100.0f;
+        m_CurrentDummyEngineVolume = AE_VOLUME_SILENT;
     }
     else if (m_VehicleAudioSetting.VehicleAudioType == AE_BMX)
     {
@@ -3441,7 +3441,7 @@ void CAEVehicleAudioEntity::JustGotOutOfVehicleAsDriver()
             }
         }
 
-        PlayReverseSound(-1, 1.0f, -100.0f);
+        PlayReverseSound(-1, 1.0f, AE_VOLUME_SILENT);
         m_AudioGear = 0;
     }
     else if (m_VehicleAudioSetting.VehicleAudioType == AE_AIRCRAFT_PLANE ||
@@ -3453,7 +3453,7 @@ void CAEVehicleAudioEntity::JustGotOutOfVehicleAsDriver()
             CancelVehicleEngineSound(i);
         }
         m_CurrentRotorFrequency = -1.0f;
-        m_CurrentDummyEngineVolume = -100.0f;
+        m_CurrentDummyEngineVolume = AE_VOLUME_SILENT;
     }
     // the original tests AE_BMX here and does nothing (Android has no such arm)
     else if (m_VehicleAudioSetting.VehicleAudioType == AE_BMX)
@@ -3461,7 +3461,7 @@ void CAEVehicleAudioEntity::JustGotOutOfVehicleAsDriver()
     }
     else if (m_VehicleAudioSetting.VehicleAudioType == AE_TRAIN)
     {
-        PlayTrainBrakeSound(-1, 1.0f, -100.0f);
+        PlayTrainBrakeSound(-1, 1.0f, AE_VOLUME_SILENT);
     }
     else if (m_VehicleAudioSetting.VehicleAudioType == AE_SPECIAL)
     {
@@ -3580,7 +3580,7 @@ void CAEVehicleAudioEntity::JustWreckedVehicle()
         break;
     }
 
-    PlaySkidSound(-1, 1.0f, -100.0f);
+    PlaySkidSound(-1, 1.0f, AE_VOLUME_SILENT);
 
     if (m_SurfaceSoundPtr)
     {
@@ -4033,7 +4033,7 @@ void CAEVehicleAudioEntity::ProcessVehicleFlatTyre(cVehicleParams &VehicleParams
     // local, so both are in the source. Android initialises all three here and has no else. libGTASA's location lists
     // start all three at these constants from +0x10, and an r15c splice of Android's initialisers with this else gives
     // the same lists (without the initialisers, Frequency and RoadNoiseSoundID get none)
-    float Volume = -100.0f;
+    float Volume = AE_VOLUME_SILENT;
     float Frequency = 1.0f;
     Int16 RoadNoiseSoundID = -1;
 
@@ -4092,7 +4092,7 @@ void CAEVehicleAudioEntity::ProcessVehicleFlatTyre(cVehicleParams &VehicleParams
     }
     else
     {
-        Volume = -100.0f;
+        Volume = AE_VOLUME_SILENT;
         Frequency = 1.0f;
         RoadNoiseSoundID = -1;
     }
@@ -4104,11 +4104,11 @@ void CAEVehicleAudioEntity::ProcessVehicleFlatTyre(cVehicleParams &VehicleParams
 void CAEVehicleAudioEntity::ProcessVehicleRoadNoise(cVehicleParams &VehicleParams)
 {
     float fLinearVolume = 0.0f;
-    float fMaxVolume = -100.0f;
+    float fMaxVolume = AE_VOLUME_SILENT;
     float fAbsVel;
     float fRatio;
     UInt8 NumContactWheels;
-    float Volume = -100.0f;
+    float Volume = AE_VOLUME_SILENT;
     float Frequency = 1.0f;
     Int16 RoadNoiseSoundID = -1;
     CVector PositionRelativeToCamera;
@@ -4201,7 +4201,7 @@ void CAEVehicleAudioEntity::ProcessReverseGear(cVehicleParams &VehicleParams)
     float Frequency;
     float Volume;
 
-    Volume = -100.0f;
+    Volume = AE_VOLUME_SILENT;
     Frequency = 1.0f;
     ReverseSoundID = -1;
 
@@ -4250,7 +4250,7 @@ void CAEVehicleAudioEntity::ProcessVehicleSkidding(cVehicleParams &VehicleParams
     float fGasPedalAudioRevs;
     Int16 SurfaceSoundID = -1;
     float Frequency = 1.0f;
-    float Volume = -100.0f;
+    float Volume = AE_VOLUME_SILENT;
     float VolumeAdjustment = 0.0f;
     float *pWheelCounts;
 
@@ -4366,16 +4366,16 @@ void CAEVehicleAudioEntity::ProcessVehicleSkidding(cVehicleParams &VehicleParams
         Volume = 20.0f * CAEAudioUtility::AudioLog10(fMaxRatio);
         VolumeAdjustment += AE_CAR_SKID_MAX_VOL;
         Volume = VolumeAdjustment + Volume;
-        if (Volume < -100.0f)
+        if (Volume < AE_VOLUME_SILENT)
         {
             SurfaceSoundID = -1;
-            Volume = -100.0f;
+            Volume = AE_VOLUME_SILENT;
         }
     }
     else
     {
         SurfaceSoundID = -1;
-        Volume = -100.0f;
+        Volume = AE_VOLUME_SILENT;
     }
 
     PlaySkidSound(SurfaceSoundID, Frequency, Volume);
@@ -4467,7 +4467,7 @@ void CAEVehicleAudioEntity::ProcessRainOnVehicle(cVehicleParams &VehicleParams)
 
     fVolume = CAEWeatherAudioEntity::m_sfRainVolume;
 
-    if (fVolume > -100.0f)
+    if (fVolume > AE_VOLUME_SILENT)
     {
         fVolume = AE_RAIN_ON_CAR_OFFSET + fVolume;
 
@@ -4484,7 +4484,7 @@ void CAEVehicleAudioEntity::ProcessRainOnVehicle(cVehicleParams &VehicleParams)
                                     fVolume, 1.0f, 1.0f, 1.0f, 0, 0, 0.0f, 0);
             ScratchSound.SetFrequencyVariance(0.1f);
             ScratchSound.SetRollOffFactor(1.0f);
-            ScratchSound.SetAudioEvent(142);
+            ScratchSound.SetAudioEvent(AUDIO_EVENT_RAIN_COLLISION);
             AESoundManager.RequestNewSound(&ScratchSound);
         }
     }
@@ -4763,7 +4763,7 @@ void CAEVehicleAudioEntity::ProcessPlayerProp(cVehicleParams &vp)
     {
         if (fDistanceFromCamera < 48.0f)
         {
-            DistantVolume = -100.0f;
+            DistantVolume = AE_VOLUME_SILENT;
         }
         else
         {
@@ -5010,7 +5010,7 @@ void CAEVehicleAudioEntity::ProcessDummyProp(cVehicleParams &vp)
     {
         if (fDistanceFromCamera < 48.0f)
         {
-            DistantVolume = -100.0f;
+            DistantVolume = AE_VOLUME_SILENT;
         }
         else
         {
@@ -5218,7 +5218,7 @@ void CAEVehicleAudioEntity::ProcessAIProp(cVehicleParams &vp)
     {
         if (fDistanceFromCamera < 48.0f)
         {
-            DistantVolume = -100.0f;
+            DistantVolume = AE_VOLUME_SILENT;
         }
         else
         {
@@ -5338,7 +5338,7 @@ void CAEVehicleAudioEntity::ProcessPlayerHeli(cVehicleParams &vp)
     {
         if (fDistanceFromCamera < 48.0f)
         {
-            DistantVolume = -100.0f;
+            DistantVolume = AE_VOLUME_SILENT;
         }
         else
         {
@@ -5455,7 +5455,7 @@ void CAEVehicleAudioEntity::ProcessDummyHeli(cVehicleParams &vp)
     {
         if (fDistanceFromCamera < 48.0f)
         {
-            DistantVolume = -100.0f;
+            DistantVolume = AE_VOLUME_SILENT;
         }
         else
         {
@@ -5567,7 +5567,7 @@ void CAEVehicleAudioEntity::ProcessAIHeli(cVehicleParams &vp)
     {
         if (fDistanceFromCamera < 48.0f)
         {
-            DistantVolume = -100.0f;
+            DistantVolume = AE_VOLUME_SILENT;
         }
         else
         {
@@ -5711,7 +5711,7 @@ void CAEVehicleAudioEntity::ProcessPlayerSeaPlane(cVehicleParams &vp)
     {
         if (fDistanceFromCamera < 48.0f)
         {
-            DistantVolume = -100.0f;
+            DistantVolume = AE_VOLUME_SILENT;
         }
         else
         {
@@ -6243,7 +6243,7 @@ float CAEVehicleAudioEntity::GetFlyingMetalVolume(CPhysical *pPhysical)
     fTurnSpeedSqr = fTurnSpeedSqr / (0.75f * 0.75f);
 
     if (fTurnSpeedSqr < 0.00001f * 0.00001f)
-        return -100.0f;
+        return AE_VOLUME_SILENT;
     else
         Volume = 10.0f * CAEAudioUtility::AudioLog10(fTurnSpeedSqr);
 
@@ -6393,10 +6393,10 @@ void CAEVehicleAudioEntity::PlayHornOrSiren(Bool8 bHornOn, Bool8 bSirenOn, Bool8
         }
         else
         {
-            m_HornVolume = MAX(m_HornVolume - AE_BIKE_BELL_VOLUME_DEC, -100.0f);
+            m_HornVolume = MAX(m_HornVolume - AE_BIKE_BELL_VOLUME_DEC, AE_VOLUME_SILENT);
             if (m_HornSoundPtr)
             {
-                if (m_HornVolume > -100.0f)
+                if (m_HornVolume > AE_VOLUME_SILENT)
                 {
                     m_HornSoundPtr->SetEmittedVolume(m_HornVolume);
                 }
@@ -6575,7 +6575,7 @@ void CAEVehicleAudioEntity::ProcessBoatEngine(cVehicleParams &VehicleParams)
 
     if (CWeather::UnderWaterness >= 0.5f)
     {
-        UpdateBoatSound(AE_SOUND_BOAT_ENGINE, m_DummySlot, 0, 1.0f, -100.0f);
+        UpdateBoatSound(AE_SOUND_BOAT_ENGINE, m_DummySlot, 0, 1.0f, AE_VOLUME_SILENT);
         UpdateBoatSound(AE_SOUND_BOAT_DISTANT, SND_BANK_SLOT_VEHICLE_GEN, SND_GENRL_VEHICLE_GEN_UNDERWATER_BOAT_LOOP,
                         TargetFreq, TargetVol + 6.0f);
     }
@@ -6583,7 +6583,7 @@ void CAEVehicleAudioEntity::ProcessBoatEngine(cVehicleParams &VehicleParams)
     {
         UpdateBoatSound(AE_SOUND_BOAT_ENGINE, m_DummySlot, 0, TargetFreq, TargetVol);
         UpdateBoatSound(AE_SOUND_BOAT_DISTANT, SND_BANK_SLOT_VEHICLE_GEN, SND_GENRL_VEHICLE_GEN_UNDERWATER_BOAT_LOOP,
-                        1.0f, -100.0f);
+                        1.0f, AE_VOLUME_SILENT);
     }
 
     m_CurrentDummyEngineVolume = TargetVol;
@@ -6672,7 +6672,7 @@ void CAEVehicleAudioEntity::ProcessBoatMovingOverWater(cVehicleParams &VehiclePa
 
     if (fLinearVolume < 0.00001f)
     {
-        fVolume = -100.0f;
+        fVolume = AE_VOLUME_SILENT;
     }
     else
     {
@@ -6894,7 +6894,7 @@ void CAEVehicleAudioEntity::ProcessTrainTrackSound(cVehicleParams &VehicleParams
 
     fLinearVolume = fRatio;
     if (fLinearVolume < 0.00001f)
-        fVolume = -100.0f;
+        fVolume = AE_VOLUME_SILENT;
     else
         fVolume = 20.0f * CAEAudioUtility::AudioLog10(fLinearVolume) + fMaxTrackVolume;
 
@@ -6968,13 +6968,13 @@ void CAEVehicleAudioEntity::ProcessPlayerTrainBrakes(cVehicleParams &VehiclePara
 
     if (pTrain->m_nTrainFlags.bDerailed)
     {
-        PlayTrainBrakeSound(-1, 1.0f, -100.0f);
+        PlayTrainBrakeSound(-1, 1.0f, AE_VOLUME_SILENT);
         return;
     }
 
     if (!pTrain->m_nTrainFlags.bEngine)
     {
-        PlayTrainBrakeSound(-1, 1.0f, -100.0f);
+        PlayTrainBrakeSound(-1, 1.0f, AE_VOLUME_SILENT);
         return;
     }
 
@@ -6983,9 +6983,9 @@ void CAEVehicleAudioEntity::ProcessPlayerTrainBrakes(cVehicleParams &VehiclePara
     float fLinearVolume = CAEAudioUtility::GetPiecewiseLinear(fRatio, 4, fTrainBrakeVolume);
     fLinearVolume = fNormalisedBrake * fLinearVolume;
 
-    if (fLinearVolume < -100.0f)
+    if (fLinearVolume < AE_VOLUME_SILENT)
     {
-        PlayTrainBrakeSound(-1, fFrequency, -100.0f);
+        PlayTrainBrakeSound(-1, fFrequency, AE_VOLUME_SILENT);
     }
     else
     {
@@ -7738,7 +7738,7 @@ void CAEVehicleAudioEntity::ProcessMovingParts(cVehicleParams &vp)
         return;
     }
 
-    if (fVolume > -100.0f)
+    if (fVolume > AE_VOLUME_SILENT)
         UpdateGenericVehicleSound(AE_SOUND_MOVING_PARTS, nSlotID, nBankID, nSoundID, fFrequency, fVolume, 1.5f);
     else
         StopGenericEngineSound(AE_SOUND_MOVING_PARTS);

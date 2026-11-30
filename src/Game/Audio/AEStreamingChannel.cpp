@@ -146,7 +146,7 @@ int CAEStreamingChannel::GetPlayingTrackID()
 
 void CAEStreamingChannel::Stop(bool bUpdateState)
 {
-    if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, -100.0f, 35, true))
+    if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, AE_VOLUME_SILENT, 35, true))
         m_pDirectSoundBuffer->Stop();
 
     if (bUpdateState)
@@ -288,7 +288,7 @@ int CAEStreamingChannel::PrepareStream(CAEStreamingDecoder *stream, Int8 SoundFl
         if (m_trackStatus == STREAM_STATUS_PLAYING || m_trackStatus == STREAM_STATUS_STARVED ||
             m_trackStatus == STREAM_STATUS_STARTING)
         {
-            if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, -100.0f, 35, true))
+            if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, AE_VOLUME_SILENT, 35, true))
                 m_pDirectSoundBuffer->Stop();
         }
         m_trackStatus = STREAM_STATUS_STOPPED;
@@ -467,7 +467,7 @@ void CAEStreamingChannel::SetFrequencyScalingFactor(float fScalingFactor)
     {
         if (m_pDirectSoundBuffer && m_trackStatus != STREAM_STATUS_PAUSED && IsBufferPlaying())
         {
-            if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, -100.0f, 35, true))
+            if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, AE_VOLUME_SILENT, 35, true))
                 m_pDirectSoundBuffer->Stop();
             m_trackStatus = STREAM_STATUS_PAUSED;
         }
@@ -494,7 +494,7 @@ void CAEStreamingChannel::Pause()
 {
     if (m_pDirectSoundBuffer && IsBufferPlaying())
     {
-        if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, -100.0f, 35, true))
+        if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, AE_VOLUME_SILENT, 35, true))
             m_pDirectSoundBuffer->Stop();
         m_trackStatus = STREAM_STATUS_PAUSED;
     }

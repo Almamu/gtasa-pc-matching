@@ -39,7 +39,7 @@ CAEAudioChannel::CAEAudioChannel(IDirectSound *pDirectSound, UInt16 channelID, U
     m_originalFrequency = frequency;
     m_WaveFormat.wFormatTag = WAVE_FORMAT_PCM;
     m_WaveFormat.nAvgBytesPerSec = (bitsPerSample >> 3) * frequency;
-    m_fVol = -100.0f;
+    m_fVol = AE_VOLUME_SILENT;
 
     m_pDirectSoundBuffer = NULL;
     m_pDirectSound3DBuffer = NULL;
@@ -140,7 +140,7 @@ void CAEAudioChannel::SetFrequencyScalingFactor(float fScalingFactor)
     {
         if (m_pDirectSoundBuffer && !m_bPaused && IsBufferPlaying())
         {
-            if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, -100.0f, -1, true))
+            if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, AE_VOLUME_SILENT, -1, true))
                 m_pDirectSoundBuffer->Stop();
         }
 

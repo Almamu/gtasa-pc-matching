@@ -139,7 +139,7 @@ void CAEDoorAudioEntity::PlayDoorSound(short SoundID, tAudioEvent AudioEvent, CV
 
     fEventVolume = m_pAudioEventVolumes[AudioEvent] + fVolumeOffsetdB;
 
-    if (vPosition == CVector(-1000.0f, -1000.0f, -1000.0f) || vPosition == CVector(0.0f, 0.0f, 0.0f))
+    if (vPosition == CVector(AE_NO_AUDIO_POSITION, AE_NO_AUDIO_POSITION, AE_NO_AUDIO_POSITION) || vPosition == CVector(0.0f, 0.0f, 0.0f))
     {
         vSoundPosition = CVector(0.0f, 1.0f, 0.0f);
         bFrontend = true;

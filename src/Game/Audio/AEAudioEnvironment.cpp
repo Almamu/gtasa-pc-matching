@@ -229,7 +229,7 @@ float CAEAudioEnvironment::GetDistanceAttenuation(float fDistance)
     float fAttenuation;
 
     if (fDistance >= 128.0f)
-        fAttenuation = -100.0f;
+        fAttenuation = AE_VOLUME_SILENT;
     else
         fAttenuation = gAudioFreeSpacePathLoss[(Int32)CMaths::Floor(fDistance * 10.0f)];
 

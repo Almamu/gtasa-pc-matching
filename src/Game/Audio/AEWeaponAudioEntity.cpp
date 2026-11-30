@@ -628,7 +628,7 @@ void CAEWeaponAudioEntity::PlayGunSounds(CPhysical *pParentPhysical, Int16 DryFi
 
             if (fNormalisedDistance >= fFarDistance)
             {
-                fStereoShotVolume = -100.0f;
+                fStereoShotVolume = AE_VOLUME_SILENT;
                 fMonoShotVolume = fEventVolume;
             }
             else
@@ -644,7 +644,7 @@ void CAEWeaponAudioEntity::PlayGunSounds(CPhysical *pParentPhysical, Int16 DryFi
     }
     else
     {
-        fStereoShotVolume = -100.0f;
+        fStereoShotVolume = AE_VOLUME_SILENT;
         fMonoShotVolume = fEventVolume;
     }
 

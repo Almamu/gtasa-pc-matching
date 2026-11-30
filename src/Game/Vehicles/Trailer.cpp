@@ -545,7 +545,7 @@ bool CTrailer::BreakTowLink()
 {
     if (m_pTowingVehicle)
     {
-        m_pTowingVehicle->m_VehicleAudioEntity.AddAudioEvent(114, 0.0f);
+        m_pTowingVehicle->m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_TRAILER_DETACH, 0.0f);
     }
 
     if (m_pTowingVehicle)

@@ -6407,7 +6407,7 @@ void CAutomobile::PopDoor(int32 index, eDoors iDoor, bool bSpawnStuff)
             SpawnFlyingComponent(index, CG_BOOT);
             break;
         case BONNET:
-            m_VehicleAudioEntity.AddAudioEvent(93 /* AUDIO_EVENT_BONNET_FLUBBER_FLUBBER */,
+            m_VehicleAudioEntity.AddAudioEvent(AUDIO_EVENT_BONNET_FLUBBER_FLUBBER,
                                                SpawnFlyingComponent(index, CG_BONNET));
             break;
         default:

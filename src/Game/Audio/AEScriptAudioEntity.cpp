@@ -69,7 +69,7 @@ void CAEScriptAudioEntity::ClearMissionAudio(UInt8 Slot)
         AESoundManager.CancelSoundsInBankSlot(Slot + SND_BANK_SLOT_MISSION1, true);
         m_MissionSlotSettings[Slot].pSound = NULL;
         m_MissionSlotSettings[Slot].pAttachedPhysical = NULL;
-        m_MissionSlotSettings[Slot].vAudioPosition = CVector(-1000.0f, -1000.0f, -1000.0f);
+        m_MissionSlotSettings[Slot].vAudioPosition = CVector(AE_NO_AUDIO_POSITION, AE_NO_AUDIO_POSITION, AE_NO_AUDIO_POSITION);
     }
 }
 
@@ -82,7 +82,7 @@ void CAEScriptAudioEntity::SetMissionAudioPosition(UInt8 Slot, CVector &vPositio
 void CAEScriptAudioEntity::AttachMissionAudioToPhysical(UInt8 Slot, CPhysical *pPhysical)
 {
     m_MissionSlotSettings[Slot].pAttachedPhysical = pPhysical;
-    m_MissionSlotSettings[Slot].vAudioPosition = CVector(-1000.0f, -1000.0f, -1000.0f);
+    m_MissionSlotSettings[Slot].vAudioPosition = CVector(AE_NO_AUDIO_POSITION, AE_NO_AUDIO_POSITION, AE_NO_AUDIO_POSITION);
 }
 
 void CAEScriptAudioEntity::Reset()
@@ -118,7 +118,7 @@ void CAEScriptAudioEntity::PreloadMissionAudio(UInt8 Slot, tAudioEvent ScriptSlo
 
             m_MissionSlotSettings[Slot].AudioEvent = ScriptSlotAudioEvent;
             m_MissionSlotSettings[Slot].pAttachedPhysical = NULL;
-            m_MissionSlotSettings[Slot].vAudioPosition = CVector(-1000.0f, -1000.0f, -1000.0f);
+            m_MissionSlotSettings[Slot].vAudioPosition = CVector(AE_NO_AUDIO_POSITION, AE_NO_AUDIO_POSITION, AE_NO_AUDIO_POSITION);
         }
     }
 }
@@ -134,7 +134,7 @@ void CAEScriptAudioEntity::PlayLoadedMissionAudio(UInt8 Slot)
         GetMissionAudioLoadingStatus(Slot) == 1)
     {
         if (m_MissionSlotSettings[Slot].AudioEvent == 0xffff)
-            fEventVolume = -100.0f;
+            fEventVolume = AE_VOLUME_SILENT;
         else
         {
             fEventVolume = m_pAudioEventVolumes[m_MissionSlotSettings[Slot].AudioEvent];
@@ -149,7 +149,7 @@ void CAEScriptAudioEntity::PlayLoadedMissionAudio(UInt8 Slot)
 
         if (m_MissionSlotSettings[Slot].pAttachedPhysical)
             vPosition = m_MissionSlotSettings[Slot].pAttachedPhysical->GetPosition();
-        else if (m_MissionSlotSettings[Slot].vAudioPosition == CVector(-1000.0f, -1000.0f, -1000.0f) ||
+        else if (m_MissionSlotSettings[Slot].vAudioPosition == CVector(AE_NO_AUDIO_POSITION, AE_NO_AUDIO_POSITION, AE_NO_AUDIO_POSITION) ||
                  m_MissionSlotSettings[Slot].vAudioPosition == CVector(0.0f, 0.0f, 0.0f))
         {
             vPosition = CVector(0.0f, 1.0f, 0.0f);
@@ -174,7 +174,7 @@ CVector *CAEScriptAudioEntity::GetMissionAudioPosition(UInt8 Slot)
     if (m_MissionSlotSettings[Slot].pAttachedPhysical)
         return &m_MissionSlotSettings[Slot].pAttachedPhysical->GetPosition();
 
-    if (!(m_MissionSlotSettings[Slot].vAudioPosition == CVector(-1000.0f, -1000.0f, -1000.0f)) &&
+    if (!(m_MissionSlotSettings[Slot].vAudioPosition == CVector(AE_NO_AUDIO_POSITION, AE_NO_AUDIO_POSITION, AE_NO_AUDIO_POSITION)) &&
         !(m_MissionSlotSettings[Slot].vAudioPosition == CVector(0.0f, 0.0f, 0.0f)))
         return &m_MissionSlotSettings[Slot].vAudioPosition;
 
@@ -198,7 +198,7 @@ void CAEScriptAudioEntity::PlayResidentSoundEvent(Int16 BankSlotID, Int16 BankID
     {
         vSoundPosition = pPhysical->GetPosition();
     }
-    else if (vPosition == CVector(-1000.0f, -1000.0f, -1000.0f) || vPosition == CVector(0.0f, 0.0f, 0.0f))
+    else if (vPosition == CVector(AE_NO_AUDIO_POSITION, AE_NO_AUDIO_POSITION, AE_NO_AUDIO_POSITION) || vPosition == CVector(0.0f, 0.0f, 0.0f))
     {
         vSoundPosition = CVector(0.0f, 1.0f, 0.0f);
         bFrontend = true;
@@ -247,7 +247,7 @@ void CAEScriptAudioEntity::PlayMissionBankSound(UInt16 Event, CVector &vPosition
     {
         vSoundPosition = pPhysical->GetPosition();
     }
-    else if (vPosition == CVector(-1000.0f, -1000.0f, -1000.0f) || vPosition == CVector(0.0f, 0.0f, 0.0f))
+    else if (vPosition == CVector(AE_NO_AUDIO_POSITION, AE_NO_AUDIO_POSITION, AE_NO_AUDIO_POSITION) || vPosition == CVector(0.0f, 0.0f, 0.0f))
     {
         vSoundPosition = CVector(0.0f, 1.0f, 0.0f);
         bFrontend = true;
@@ -846,9 +846,9 @@ void CAEScriptAudioEntity::ProcessMissionAudioEvent(UInt16 Event, CVector &vPosi
         break;
     case SOUND_SHUTTER_DOOR_SLOW_STOP:
         if (pPhysical)
-            m_DoorAudioEntity.AddAudioEvent(160, pPhysical->GetPosition(), 0.0f, 1.0f);
+            m_DoorAudioEntity.AddAudioEvent(AUDIO_EVENT_GARAGE_DOOR_OPENED, pPhysical->GetPosition(), 0.0f, 1.0f);
         else
-            m_DoorAudioEntity.AddAudioEvent(160, vPosition, 0.0f, 1.0f);
+            m_DoorAudioEntity.AddAudioEvent(AUDIO_EVENT_GARAGE_DOOR_OPENED, vPosition, 0.0f, 1.0f);
         break;
     case SOUND_PED_COLLAPSE:
         PlayResidentSoundEvent(SND_BANK_SLOT_FOOTSTEPS_GENERIC, SND_BANK_FEET_GENERIC,

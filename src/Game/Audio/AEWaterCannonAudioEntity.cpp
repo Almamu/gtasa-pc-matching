@@ -39,7 +39,7 @@ void CAEWaterCannonAudioEntity::Terminate()
 {
     Int16 i;
     for (i = 0; i < AE_WATER_CANNON_MAX; i++)
-        UpdateGenericWaterCannonSound(false, i, -1, -1, 1.0f, -100.0f, m_vSplashPosition, 1.0f);
+        UpdateGenericWaterCannonSound(false, i, -1, -1, 1.0f, AE_VOLUME_SILENT, m_vSplashPosition, 1.0f);
 }
 
 // 502ee0, the first of this file's functions (it was AEWMADecoder.cpp's nullsub_284): libGTASA's DWARF defines it here,

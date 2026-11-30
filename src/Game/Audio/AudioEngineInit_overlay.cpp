@@ -205,7 +205,7 @@ Bool8 CAEAmbienceTrackManager::Initialise(int HardwareClientHandle)
 {
     m_nHardwareClientHandle = HardwareClientHandle;
     m_nAmbienceStatus = AMBIENCE_STOPPED;
-    m_fAmbienceVolume = -100.0f;
+    m_fAmbienceVolume = AE_VOLUME_SILENT;
     m_fAmbienceFrequencyScalingFactor = 1.0f;
     m_RequestedSettings.TrackFlags = 3;  // looped (STREAM_FLAG_LOOP), and bit 1 as the radio's
     m_RequestedSettings.TrackID = -1;
@@ -255,9 +255,9 @@ void CAEAudioUtility::StaticInitialise()
     Int16 i;
 
     m_sfLogLookup[0][0] = 0.0f;
-    m_sfLogLookup[0][1] = -100.0f;
+    m_sfLogLookup[0][1] = AE_VOLUME_SILENT;
     m_sfLogLookup[1][0] = 0.00001f;
-    m_sfLogLookup[1][1] = -100.0f;
+    m_sfLogLookup[1][1] = AE_VOLUME_SILENT;
 
     for (i = 2; i < 50; i++)
     {
@@ -397,7 +397,7 @@ void CAEScriptAudioEntity::Initialise()
         m_MissionSlotSettings[i].AudioEvent = -1;
         m_MissionSlotSettings[i].BankID = -1;
         m_MissionSlotSettings[i].SoundID = -1;
-        m_MissionSlotSettings[i].vAudioPosition = CVector(-1000.0f, -1000.0f, -1000.0f);
+        m_MissionSlotSettings[i].vAudioPosition = CVector(AE_NO_AUDIO_POSITION, AE_NO_AUDIO_POSITION, AE_NO_AUDIO_POSITION);
         m_MissionSlotSettings[i].pAttachedPhysical = NULL;
         m_MissionSlotSettings[i].pSound = NULL;
     }
