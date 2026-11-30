@@ -556,7 +556,8 @@ void CProjectileInfo::Update()
                         vel = CrossProduct(projVel, vecRand);
                         vel *= 1.5f;
 
-                        g_fx.m_fxSysSmokeHuge->AddParticle(&pos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, 0);
+                        g_fx.m_fxSysSmokeHuge->AddParticle(&pos, &vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL,
+                                                           FX_LIGHT_MULT_LIMIT, 0);
                     }
                 }
 

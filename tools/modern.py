@@ -73,8 +73,11 @@ C_FLAGS = ["-xc"]
 # isn't 64-bit clean in it: a pointer held in or made from a 32-bit integer, and a 64-bit value (size_t, a pointer
 # difference) stored in a 32-bit one
 X64_TARGET = "--target=x86_64-pc-windows-msvc"
-X64_FLAGS = ["-DGTA_PORT", "-Wpointer-to-int-cast", "-Wint-to-pointer-cast", "-Wvoid-pointer-to-int-cast",
-             "-Wshorten-64-to-32"]
+# RWINT32FROMFLOAT: the SDK's own switch for rwplcore.h's other __asm, int32fromreal's x87 fistp in truncating mode,
+# which leaves RwInt32FromRealMacro its C cast, the same truncation (#4472: a port build has no __asm; with NOASM
+# above, none is left in RenderWare's headers)
+X64_FLAGS = ["-DGTA_PORT", "-DRWINT32FROMFLOAT", "-Wpointer-to-int-cast", "-Wint-to-pointer-cast",
+             "-Wvoid-pointer-to-int-cast", "-Wshorten-64-to-32"]
 # build.py's GAME_FLAGS: the game's char is unsigned
 GAME_FLAGS = ["-funsigned-char"]
 DIAGNOSTIC = re.compile(r"^(.*?)\((\d+)(?:,\d+)?\)\s*: (warning|error|fatal error): (.*)$")

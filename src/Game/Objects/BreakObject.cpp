@@ -593,7 +593,8 @@ void BreakObject_c::DoCollisionResponse(BreakGroup_t *group, float timeStep, RwV
             speed.y = CGeneral::GetRandomNumberInRange(-0.15f, 0.15f);
             speed.z = 0.0f;
 
-            g_fx.m_fxSysSmoke2->AddParticle(&pos, &speed, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+            g_fx.m_fxSysSmoke2->AddParticle(&pos, &speed, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL,
+                                            FX_LIGHT_MULT_LIMIT, false);
         }
 
         if (m_produceSparks)

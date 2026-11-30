@@ -795,7 +795,7 @@ bool CPools::SaveVehiclePool()
         {
             PassengerFound = false;
             PassengerNumber = 0;
-            while (PassengerNumber < 8 && !PassengerFound)
+            while (PassengerNumber < MAX_PASSENGERS && !PassengerFound)
             {
                 if (pVehicle->pPassengers[PassengerNumber])
                     PassengerFound = true;

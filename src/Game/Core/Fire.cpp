@@ -238,7 +238,7 @@ CFire *CFireManager::StartFire(CEntity *pBurningEntity, CEntity *pStartedFireEnt
         if (pBurningVehicle->m_pFire)
             return NULL;
         if (pBurningVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR &&
-            ((CAutomobile *)pBurningVehicle)->Damage.GetEngineStatus() >= 225)
+            ((CAutomobile *)pBurningVehicle)->Damage.GetEngineStatus() >= DT_ENGINE_ON_FIRE)
             return NULL;
         if (pBurningVehicle->m_nPhysicalFlags.bNotDamagedByFlames)
             return NULL;
@@ -446,8 +446,10 @@ bool CFireManager::ExtinguishPointWithWater(CVector Coors, float Radius, float f
 
                     FxPrtMult_c fxMults(1.0f, 1.0f, 1.0f, 0.6f, 0.75f, 0.0f, 0.4f);
 
-                    g_fx.m_fxSysSmoke2->AddParticle(&pos, &vel1, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
-                    g_fx.m_fxSysSmoke2->AddParticle(&pos, &vel2, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+                    g_fx.m_fxSysSmoke2->AddParticle(&pos, &vel1, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL,
+                                                    FX_LIGHT_MULT_LIMIT, false);
+                    g_fx.m_fxSysSmoke2->AddParticle(&pos, &vel2, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL,
+                                                    FX_LIGHT_MULT_LIMIT, false);
 
                     m_Fires[FireIndex].m_bBeingExtinguished = true;
                 }
@@ -636,7 +638,7 @@ Int32 CFireManager::StartScriptFire(const CVector &Coors, CEntity *pEntity, floa
 
             if (pBurningVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
             {
-                if (((CAutomobile *)pBurningVehicle)->Damage.GetEngineStatus() >= 225)
+                if (((CAutomobile *)pBurningVehicle)->Damage.GetEngineStatus() >= DT_ENGINE_ON_FIRE)
                     ((CAutomobile *)pBurningVehicle)->Damage.SetEngineStatus(215);
             }
         }

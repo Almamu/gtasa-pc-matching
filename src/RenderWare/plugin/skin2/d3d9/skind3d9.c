@@ -404,6 +404,7 @@ _rwSkinD3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *p
                         normals = NULL;
                     }
 
+#if !defined(GTA_PORT)
                     if (_rwD3D9CPUSupportsSSE)
                     {
                         const RwMatrix *matrixArray = _rwD3D9SkinPrepareMatrix(atomic, skin, hierarchy);
@@ -434,6 +435,9 @@ _rwSkinD3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *p
                         }
                     }
                     else
+#else
+                    /* the ports' (#4472): ssematbl.c's SSE blends are inline asm, so always the C ones */
+#endif
                     {
                         const D3DMATRIX *matrixArray =
                             (const D3DMATRIX *)_rwD3D9SkinPrepareMatrixTransposed(atomic, skin, hierarchy);

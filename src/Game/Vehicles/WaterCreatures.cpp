@@ -39,7 +39,7 @@ WaterCreature_c::~WaterCreature_c()
 
 bool8 WaterCreature_c::Init(int32 id, CVector *pos, WaterCreature_c *pLeader, float waterLevel, float waterDepth)
 {
-    if (CObject::nNoTempObjects >= 150)
+    if (CObject::nNoTempObjects >= MAX_TEMP_OBJECTS)
         return false;
 
     WaterCreatureInfo_t creatureInfo = WaterCreatureManager_c::ms_waterCreatureInfos[id];

@@ -1803,8 +1803,8 @@ Int8 CRunningScript::ProcessCommands2300To2399(Int32 CurrCommand)
             float life = *(float *)&ScriptParams[11];
 
             FxPrtMult_c fxMults(r, g, b, a, size, 1.0f, life);
-            g_fx.m_fxSysSmokeHuge->AddParticle((RwV3d *)&CentreVec, (RwV3d *)&TempVec, 0.0f, &fxMults, -1.0f, 1.2f,
-                                               0.6f, 0);
+            g_fx.m_fxSysSmokeHuge->AddParticle((RwV3d *)&CentreVec, (RwV3d *)&TempVec, 0.0f, &fxMults, FX_NO_ZROT,
+                                               FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, 0);
         }
         return 0;
     case COMMAND_IS_CHAR_STUCK_UNDER_CAR:
@@ -2137,7 +2137,7 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
         int32 ActualIndex = CTheScripts::GetActualScriptThingIndex(ScriptParams[0], SCRIPT_THING_FIRE);
         LatestCmpFlagResult = FALSE;
         // gFireManager's 60 fires
-        if (ActualIndex >= 0 && ActualIndex < 60)
+        if (ActualIndex >= 0 && ActualIndex < MAX_NUM_FIRES)
             LatestCmpFlagResult = TRUE;
         UpdateCompareFlag(LatestCmpFlagResult);
     }

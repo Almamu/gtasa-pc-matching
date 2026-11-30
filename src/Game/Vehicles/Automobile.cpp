@@ -1434,7 +1434,8 @@ void CAutomobile::dmgDrawCarCollidingParticles(const CVector &DamagePosition, fl
         for (int32 i = 0; i < numParticles; i++)
         {
             CVector pos2;  // unused: the DWARF has it with no location
-            g_fx.m_fxSysSmokeHuge->AddParticle(&pos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, 0);
+            g_fx.m_fxSysSmokeHuge->AddParticle(&pos, &vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL,
+                                               FX_LIGHT_MULT_LIMIT, 0);
         }
 
         if (m_vecMoveSpeed.MagnitudeSqr() > 0.25f * 0.25f)
@@ -1534,7 +1535,8 @@ void CAutomobile::ProcessCarOnFireAndExplode(bool8 forceExplode)
                             pos.y += CGeneral::GetRandomNumberInRange(-2.0f, 2.0f);
                         }
 
-                        g_fx.m_fxSysSmokeHuge->AddParticle(&pos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+                        g_fx.m_fxSysSmokeHuge->AddParticle(&pos, &vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL,
+                                                           FX_LIGHT_MULT_LIMIT, false);
                     }
                 }
                 else
@@ -2472,7 +2474,7 @@ RpMaterial *DisableMatFx(RpMaterial *pMaterial, void *data)
 
 CPhysical *CAutomobile::SpawnFlyingComponent(int32 index, uint32 type)
 {
-    if (CObject::nNoTempObjects >= 150)
+    if (CObject::nNoTempObjects >= MAX_TEMP_OBJECTS)
         return NULL;
 
     if (m_aCarNodes[index] == NULL)
@@ -4267,7 +4269,8 @@ void CAutomobile::ProcessHarvester()
                 FxPrtMult_c fxMults;
                 fxMults.SetUp(0.15f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f, 1.0f);
 
-                g_fx.m_fxSysSmoke2->AddParticle(&ObjectCoors, &ObjectSpeed, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, false);
+                g_fx.m_fxSysSmoke2->AddParticle(&ObjectCoors, &ObjectSpeed, 0.0f, &fxMults, FX_NO_ZROT,
+                                                FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
             }
         }
     }
@@ -4615,18 +4618,21 @@ void CAutomobile::UpdateWheelMatrix(int32 nWheelIndex, int32 nOptionFlags)
                 if ((CTimer::m_FrameCounter - 1) & 1)
                 {
                     vel.z += 2.0f;
-                    g_fx.m_fxSysWaterSplash->AddParticle(&pos, &vel, 0.0f, &fxMultsWater, -1.0f, 1.2f, 0.6f, false);
+                    g_fx.m_fxSysWaterSplash->AddParticle(&pos, &vel, 0.0f, &fxMultsWater, FX_NO_ZROT,
+                                                         FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, false);
                 }
                 else
                 {
-                    g_fx.m_fxSysSmokeHuge->AddParticle(&pos, &vel, 0.0f, &fxMultsWater, -1.0f, 1.2f, 0.6f, false);
+                    g_fx.m_fxSysSmokeHuge->AddParticle(&pos, &vel, 0.0f, &fxMultsWater, FX_NO_ZROT, FX_LIGHT_MULT_FULL,
+                                                       FX_LIGHT_MULT_LIMIT, false);
                 }
             }
             else if (g_surfaceInfos.IsSand(m_aWheelColPoints[nWheelNumber].GetSurfaceTypeB()))
             {
                 FxPrtMult_c fxMultsSand(0.81f, 0.67f, 0.57f, 0.35f, 0.5f, 0.0f, 0.05f);
 
-                g_fx.m_fxSysSand->AddParticle(&pos, &vel, 0.0f, &fxMultsSand, -1.0f, 1.2f, 0.6f, false);
+                g_fx.m_fxSysSand->AddParticle(&pos, &vel, 0.0f, &fxMultsSand, FX_NO_ZROT, FX_LIGHT_MULT_FULL,
+                                              FX_LIGHT_MULT_LIMIT, false);
             }
         }
     }
@@ -5694,7 +5700,7 @@ int32 CAutomobile::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoint
                     aColPoints[nNoOfCollisions].SetSurfaceTypeB(SURFACE_TYPE_WHEELBASE);
 
                     // aColPoints holds 32 (CPhysical::ProcessCollisionSectorList's static array)
-                    if (nNoOfCollisions < 31)
+                    if (nNoOfCollisions < MAX_COLLISION_POINTS - 1)
                     {
                         nNoOfCollisions++;
                     }
@@ -6070,7 +6076,7 @@ void CAutomobile::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
 
     ChangeLawEnforcerState(false);
 
-    gFireManager.StartFire(this, pCulprit, 0.8f, true, 7000, 0);
+    gFireManager.StartFire(this, pCulprit, FIRE_DEFAULT_SIZE, true, FIRE_ENTITY_BURN_TIME, 0);
 
     CDarkel::RegisterCarBlownUpByPlayer(this, 0);
 
@@ -6212,7 +6218,7 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnS
     {
         CDarkel::RegisterCarBlownUpByPlayer(this, 0);
 
-        gFireManager.StartFire(this, NULL, 0.8f, true, 7000, 0);
+        gFireManager.StartFire(this, NULL, FIRE_DEFAULT_SIZE, true, FIRE_ENTITY_BURN_TIME, 0);
         CExplosion::AddExplosion(this, NULL, EXP_TYPE_MOLOTOV, GetPosition(), 0, bMakeSound, -1.0f, false);
     }
 }

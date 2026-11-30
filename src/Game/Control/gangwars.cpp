@@ -917,7 +917,7 @@ bool CGangWars::CreateAttackWave(Int32 Ferocity, Int32 Number)
                 if (pDriveByCar->pDriver)
                     pDriveByCar->pDriver->GetPedIntelligence()->SetPedDecisionMakerType(-1);
 
-                for (Int32 Passenger = 0; Passenger < 8; Passenger++)
+                for (Int32 Passenger = 0; Passenger < MAX_PASSENGERS; Passenger++)
                 {
                     if (pDriveByCar->pPassengers[Passenger])
                     {

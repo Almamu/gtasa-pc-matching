@@ -626,7 +626,8 @@ void CWeather::AddSandStormParticles()
         CVector vel;
         vel = WindDir * 25.0f;
 
-        g_fx.m_fxSysSand2->AddParticle(&Pos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, 0);
+        g_fx.m_fxSysSand2->AddParticle(&Pos, &vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL,
+                                       FX_LIGHT_MULT_LIMIT, 0);
     }
 }
 
@@ -715,9 +716,11 @@ void CWeather::AddRain()
                     // removed after register allocation (`merge hoisted` of the two calls, then `merge sunk` of the jump),
                     // so the original tested the bit too; Android keeps only the bare GetRandomNumber() call
                     if (CGeneral::GetRandomNumber() & 1)
-                        g_fx.m_fxSysSplash->AddParticle(&SplashPos, &zeroVec, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, 0);
+                        g_fx.m_fxSysSplash->AddParticle(&SplashPos, &zeroVec, 0.0f, &fxMults, FX_NO_ZROT,
+                                                        FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, 0);
                     else
-                        g_fx.m_fxSysSplash->AddParticle(&SplashPos, &zeroVec, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, 0);
+                        g_fx.m_fxSysSplash->AddParticle(&SplashPos, &zeroVec, 0.0f, &fxMults, FX_NO_ZROT,
+                                                        FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, 0);
                 }
             }
         }
@@ -747,7 +750,8 @@ void CWeather::AddRain()
 
             vel = WindDir * 15.0f;
 
-            g_fx.m_fxSysSand2->AddParticle(&Pos, &vel, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f, 0);
+            g_fx.m_fxSysSand2->AddParticle(&Pos, &vel, 0.0f, &fxMults, FX_NO_ZROT, FX_LIGHT_MULT_FULL,
+                                           FX_LIGHT_MULT_LIMIT, 0);
         }
     }
 }

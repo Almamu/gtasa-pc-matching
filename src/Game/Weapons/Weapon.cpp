@@ -944,8 +944,8 @@ void CWeapon::AddGunshell(CEntity *pEntity, const CVector &posGunshell, const CV
         fxMults.m_blue = 0.1f;
     }
 
-    g_fx.m_fxSysGunshell->AddParticle((RwV3d *)&posGunshell, (RwV3d *)&gunshellSpeed, 0.0f, &fxMults, -1.0f, 1.2f, 0.6f,
-                                      0);
+    g_fx.m_fxSysGunshell->AddParticle((RwV3d *)&posGunshell, (RwV3d *)&gunshellSpeed, 0.0f, &fxMults, FX_NO_ZROT,
+                                      FX_LIGHT_MULT_FULL, FX_LIGHT_MULT_LIMIT, 0);
 }
 
 bool8 CWeapon::GenerateDamageEvent(CPed *pHitPed, CEntity *pEntity, eWeaponType WeaponType, Int32 WeaponDamage,
@@ -2918,7 +2918,7 @@ void CWeapon::CheckForShootingVehicleOccupant(CEntity **ppHitEntity, CColPoint *
         }
     }
 
-    for (passenger_loop = 0; passenger_loop < 8; passenger_loop++)
+    for (passenger_loop = 0; passenger_loop < MAX_PASSENGERS; passenger_loop++)
     {
         if (pHitVehicle->pPassengers[passenger_loop] &&
             pHitVehicle->pPassengers[passenger_loop]->m_nPedFlags.bCanBeShotInVehicle)

@@ -4390,7 +4390,7 @@ CTask *CTaskComplexKillPedOnFoot::ControlSubTask(CPed *pPed)
                     else if (pPed->GetWeapon()->GetWeaponAmmoTotal() == 0 && !pPed->IsPlayer())
                     {
                         int i;
-                        for (i = 0; i < 13; i++)  // every weapon slot (CPed::m_WeaponSlots)
+                        for (i = 0; i < NUM_WEAPON_SLOTS; i++)  // every weapon slot (CPed::m_WeaponSlots)
                         {
                             if (pPed->m_WeaponSlots[i].m_nAmmoTotal > 0)
                             {
@@ -6430,7 +6430,7 @@ CTask *CTaskComplexDestroyCar::ControlSubTask(CPed *pPed)
         if (pPed->GetWeapon()->GetWeaponAmmoTotal() == 0 && !pPed->IsPlayer())
         {
             int i;
-            for (i = 0; i < 13; i++)  // every weapon slot (CPed::m_WeaponSlots)
+            for (i = 0; i < NUM_WEAPON_SLOTS; i++)  // every weapon slot (CPed::m_WeaponSlots)
             {
                 if (pPed->m_WeaponSlots[i].m_nAmmoTotal > 0)
                 {

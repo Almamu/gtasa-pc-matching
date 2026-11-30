@@ -303,14 +303,14 @@ Int8 CRunningScript::ProcessCommands800To899(Int32 CurrCommand)
         CollectParameters(1);
         pVehicle = CPools::GetVehiclePool().GetAt(ScriptParams[0]);
         TempCoors = pVehicle->GetPosition();
-        ScriptParams[0] = gFireManager.StartScriptFire(TempCoors, pVehicle, 0.8f, true, 0, 1);
+        ScriptParams[0] = gFireManager.StartScriptFire(TempCoors, pVehicle, FIRE_DEFAULT_SIZE, true, 0, 1);
         StoreParameters(1);
         return 0;
     case COMMAND_START_CHAR_FIRE:
         CollectParameters(1);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
         TempCoors = pPed->GetPosition();
-        ScriptParams[0] = gFireManager.StartScriptFire(TempCoors, pPed, 0.8f, true, 0, 1);
+        ScriptParams[0] = gFireManager.StartScriptFire(TempCoors, pPed, FIRE_DEFAULT_SIZE, true, 0, 1);
         StoreParameters(1);
         return 0;
     case COMMAND_GET_RANDOM_CAR_OF_TYPE_IN_AREA:

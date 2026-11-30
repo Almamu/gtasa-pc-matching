@@ -441,7 +441,7 @@ bool CTaskSimplePlayHandSignalAnim::ProcessPed(CPed *pPed)
 
     if (m_pAnim == NULL)
     {
-        if (CObject::nNoTempObjects + 1 >= 150)
+        if (CObject::nNoTempObjects + 1 >= MAX_TEMP_OBJECTS)
             return true;
 
         StartAnim(pPed);

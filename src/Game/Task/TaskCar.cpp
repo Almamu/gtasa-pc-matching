@@ -1225,7 +1225,7 @@ CTask *CTaskComplexEnterCar::CreateNextSubTask_AfterSimpleCarAlign(CPed *pPed)
     if (!m_pTargetVehicle->m_nVehicleFlags.bIsBus)
     {
         int32 time;
-        for (int32 i = 0; i < 8; i++)
+        for (int32 i = 0; i < MAX_PASSENGERS; i++)
         {
             if (m_pTargetVehicle->pPassengers[i])
             {
