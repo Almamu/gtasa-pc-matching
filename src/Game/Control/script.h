@@ -24,6 +24,81 @@ class CVehicle;
 class FxSystem_c;
 struct RwStream;
 
+// the script machine's sizes, as the original's .bss lays out its arrays. Real names unknown: Android has the literals
+#define NUM_SCRIPTS 96  // real name unknown: CTheScripts::ScriptsArray, the scripts that can run at once
+#define SIZE_MAIN_SCRIPT 200000  // real name unknown: main.scm's part of ScriptSpace, read whole at Init
+#define SIZE_MISSION_SCRIPT 69000  // real name unknown: the mission's part, after the main script's
+#define SIZE_SCRIPT_SPACE (SIZE_MAIN_SCRIPT + SIZE_MISSION_SCRIPT)  // real name unknown
+#define NUM_MISSION_LOCAL_VARIABLES 1024  // real name unknown: LocalVariablesForCurrentMission
+#define NUM_LOCAL_VARIABLES 34  // real name unknown: CRunningScript::Locals (Android's has 42)
+#define SCRIPT_TIMERA 32  // real name unknown: the local (and mission local) that counts up in milliseconds
+#define SCRIPT_TIMERB 33  // real name unknown: the second one
+#define MAX_STACK_DEPTH 8  // real name unknown: CRunningScript::PCStack, the GOSUBs' return addresses
+#define SCRIPT_TEXT_LABEL_LENGTH 8  // real name unknown: an ARGLIST_TEXT_LABEL's characters, and a script's name
+#define SCRIPT_TEXT_LABEL16_LENGTH 16  // real name unknown: an ARGLIST_TEXT_LABEL16's characters
+#define NUM_MISSION_CLEANUP_ENTITIES 75  // real name unknown: CMissionCleanup::cleanup_entities
+#define NUM_SCRIPT_BRAINS 70  // real name unknown: CScriptsForBrains::ScriptBrainArray
+#define NUM_UPSIDEDOWN_CARS 6  // real name unknown: CUpsideDownCarCheck::Cars
+#define NUM_STUCK_CARS 16  // real name unknown: CStuckCarCheck::Cars
+#define NUM_USED_OBJECTS 395  // real name unknown: CTheScripts::UsedObjectArray, the script's object models
+#define USED_OBJECT_NAME_LENGTH 24  // real name unknown: UsedObjects::Name
+#define NUM_SCRIPT_RESOURCES 75  // real name unknown: CScriptResourceManager::ScriptResources
+#define NUM_STREAMED_SCRIPTS 82  // real name unknown: CStreamedScripts::ScriptStructures
+#define STREAMED_SCRIPT_NAME_LENGTH 20  // real name unknown: streamed_script_struct::Filename
+#define NUM_ENTITIES_WAITING_FOR_SCRIPT_BRAIN 150  // real name unknown: CTheScripts::EntitiesWaitingForScriptBrain
+#define NUM_SCRIPT_SPHERES 16  // real name unknown: CTheScripts::ScriptSphereArray
+#define NUM_INTRO_TEXT_LINES 96  // real name unknown: CTheScripts::IntroTextLines
+#define NUM_INTRO_RECTANGLES 128  // real name unknown: CTheScripts::IntroRectangles
+#define NUM_SCRIPT_SPRITES 128  // real name unknown: CTheScripts::ScriptSprites
+#define NUM_BUILDING_SWAPS 25  // real name unknown: CTheScripts::BuildingSwapArray
+#define NUM_INVISIBILITY_SETTINGS 20  // real name unknown: CTheScripts::InvisibilitySettingArray
+#define NUM_SUPPRESSED_VEHICLE_MODELS 40  // real name unknown: CTheScripts::SuppressedVehicleModels
+#define NUM_VEHICLE_MODELS_BLOCKED_BY_SCRIPT 20  // real name unknown: CTheScripts::VehicleModelsBlockedByScript
+#define NUM_CONNECT_LODS_OBJECTS 10  // real name unknown: CTheScripts::ScriptConnectLodsObjects
+#define NUM_ATTACHED_ANIM_GROUPS 8  // real name unknown: CTheScripts::ScriptAttachedAnimGroups
+#define ATTACHED_ANIM_GROUP_NAME_LENGTH 16  // real name unknown: anim_group_attached_to_char::AnimGroupName
+#define NUM_MULTI_SCRIPTS 200  // real name unknown: CTheScripts::MultiScriptArray, the mission scripts' offsets
+#define NUM_CARDS_IN_STACK 312  // real name unknown: CTheScripts::CardStack, six decks of 52
+#define NUM_SCRIPT_EFFECT_SYSTEMS 32  // real name unknown: CTheScripts::ScriptEffectSystemArray
+#define NUM_SCRIPT_SEARCHLIGHTS 8  // real name unknown: CTheScripts::ScriptSearchLightArray
+#define NUM_SCRIPT_CHECKPOINTS 20  // real name unknown: CTheScripts::ScriptCheckpointArray
+// real name unknown: CTheScripts::ScriptSequenceTaskArray, one for each of CTaskSequences::MAX_NUM_SEQUENCE_TASKS
+#define NUM_SCRIPT_SEQUENCE_TASKS 64
+#define NUM_SWITCH_JUMP_TABLE_ENTRIES 75  // real name unknown: CTheScripts::SwitchJumpTable
+#define NUM_SCRIPT_PARAMS 32  // real name unknown: ScriptParams, a command's arguments
+
+// a script thing's handle (GetNewUniqueScriptThingIndex): its array index in the low 16 bits and its slot's reference
+// count (1 to SCRIPT_THING_MAX_REFERENCE) above. Real names unknown: Android has the literals
+#define SCRIPT_THING_INDEX_MASK 0xffff  // real name unknown
+#define SCRIPT_THING_REFERENCE_SHIFT 16  // real name unknown
+#define SCRIPT_THING_MAX_REFERENCE 0xfffe  // real name unknown
+
+// a script's z coordinate at or below this asks for the ground's (CWorld::FindGroundZForCoord). Real name unknown:
+// Android has the literal
+#define SCRIPT_FIND_GROUND_Z (-100.0f)  // real name unknown
+
+// CRunningScript::AndOrState after COMMAND_AND_OR: 1 to 8 while an AND of two to nine conditions runs, and 21 to 28
+// while an OR does, counting down to the last condition's. Real names unknown: Android has the literals
+#define ANDOR_ALL_MIN 1  // real name unknown
+#define ANDOR_ALL_MAX 8  // real name unknown
+#define ANDOR_ANY_MIN 21  // real name unknown
+#define ANDOR_ANY_MAX 28  // real name unknown
+
+// CUpsideDownCarCheck: a car whose up vector's z is under UPSIDEDOWN_CAR_MAX_UP_Z, without all four wheels down, is
+// upside down, and counts once it has been for UPSIDEDOWN_CAR_TIME milliseconds. Real names unknown: Android has the
+// literals
+#define UPSIDEDOWN_CAR_MAX_UP_Z 0.3f  // real name unknown
+#define UPSIDEDOWN_CAR_TIME 2000  // real name unknown
+// a free CStuckCarCheck slot's LastPos, each coordinate. Real name unknown: Android has the literal
+#define STUCK_CAR_NO_LAST_POS (-5000.0f)  // real name unknown
+
+// an intro text line's defaults (CTheScripts::Init, and each frame's reset in Process): its scale, and the reset's
+// wrap and centre size on the 640-wide screen. Real names unknown: Android has the literals
+#define INTRO_TEXT_X_SCALE 0.48f  // real name unknown
+#define INTRO_TEXT_Y_SCALE 1.12f  // real name unknown
+#define INTRO_TEXT_WRAP_X 182.0f  // real name unknown
+#define INTRO_TEXT_CENTRE_SIZE 640.0f  // real name unknown
+
 enum eSaveTypes
 {
     eCheckpointSave,
@@ -92,7 +167,7 @@ enum EScriptCrossHair
 // 0x25c bytes: 75 entries and Count, with StuckCars next in .bss
 class CMissionCleanup
 {
-    cleanup_entity_struct cleanup_entities[75];
+    cleanup_entity_struct cleanup_entities[NUM_MISSION_CLEANUP_ENTITIES];
     UInt8 Count;  // 0x258
     cleanup_entity_struct *FindFree();
 public:
@@ -122,7 +197,7 @@ struct script_brain_struct
             UInt16 PercentageChance;
             UInt32 Pad;
         } RandomPedData;
-        Char ScriptName[8];
+        Char ScriptName[SCRIPT_TEXT_LABEL_LENGTH];
     };  // 0xc
 };
 
@@ -140,7 +215,7 @@ public:
         CODE_ATTRACTOR_PED,
     };
 
-    script_brain_struct ScriptBrainArray[70];
+    script_brain_struct ScriptBrainArray[NUM_SCRIPT_BRAINS];
     CScriptsForBrains();
     void Init();
     void SwitchAllObjectBrainsWithThisID(Int8 object_grouping_id, bool bBrainOn);
@@ -168,7 +243,7 @@ struct upsidedown_car_data
 
 class CUpsideDownCarCheck
 {
-    upsidedown_car_data Cars[6];
+    upsidedown_car_data Cars[NUM_UPSIDEDOWN_CARS];
     Bool8 IsCarUpsideDown(Int32 CarToCheckID);
 public:
     Bool8 IsCarUpsideDown(const CVehicle *pVehicleToCheck);
@@ -198,7 +273,7 @@ struct stuck_car_data
 
 class CStuckCarCheck
 {
-    stuck_car_data Cars[16];
+    stuck_car_data Cars[NUM_STUCK_CARS];
     void ResetArrayElement(UInt16 Index);
     bool AttemptToWarpVehicle(CVehicle *pVehicle, CVector &NewCoords, float NewHeading);
 public:
@@ -226,12 +301,12 @@ class CRunningScript
 public:
     CRunningScript *pNext;  // 0x0
     CRunningScript *pPrevious;  // 0x4
-    Char ScriptName[8];  // 0x8
+    Char ScriptName[SCRIPT_TEXT_LABEL_LENGTH];  // 0x8
     UInt8 *BaseAddressOfThisScript;  // 0x10
     UInt8 *PCPointer;  // 0x14
-    UInt8 *PCStack[8];  // 0x18
+    UInt8 *PCStack[MAX_STACK_DEPTH];  // 0x18
     UInt16 StackDepth;  // 0x38
-    Int32 Locals[34];  // 0x3c
+    Int32 Locals[NUM_LOCAL_VARIABLES];  // 0x3c
     Bool8 bActive;  // 0xc4
     Bool8 CmpFlag;  // 0xc5
     Bool8 IsThisAMissionScript;  // 0xc6
@@ -319,7 +394,7 @@ public:
 // 0x1c bytes: UsedObjectArray runs for 395 of them
 struct UsedObjects
 {
-    char Name[24];
+    char Name[USED_OBJECT_NAME_LENGTH];
     int32 Index;
 };
 
@@ -346,7 +421,7 @@ struct intro_text_line
     Int32 ScriptTextFontStyle;  // 0x28
     float ScriptTextAtX;  // 0x2c
     float ScriptTextAtY;  // 0x30
-    Char ScriptTextLabel[8];  // 0x34
+    Char ScriptTextLabel[SCRIPT_TEXT_LABEL_LENGTH];  // 0x34
     Int32 NumberToInsert1;  // 0x3c
     Int32 NumberToInsert2;  // 0x40
 };
@@ -500,7 +575,7 @@ struct script_resource_struct
 
 class CScriptResourceManager
 {
-    script_resource_struct ScriptResources[75];
+    script_resource_struct ScriptResources[NUM_SCRIPT_RESOURCES];
 public:
     void Initialise();
     void Save();
@@ -516,13 +591,13 @@ struct streamed_script_struct
     UInt8 *pStreamedScriptMemory;  // 0x0
     UInt8 NumberOfUsers;  // 0x4
     Int16 IndexUsedByScriptFile;  // 0x6
-    Char Filename[20];  // 0x8
+    Char Filename[STREAMED_SCRIPT_NAME_LENGTH];  // 0x8
     Int32 SizeInBytes;  // 0x1c
 };
 
 class CStreamedScripts
 {
-    streamed_script_struct ScriptStructures[82];
+    streamed_script_struct ScriptStructures[NUM_STREAMED_SCRIPTS];
     UInt32 SizeOfLargestStreamedScript;
     UInt16 NumberOfStreamedScripts;
 public:
@@ -562,7 +637,7 @@ struct entity_waiting_for_script_brain
 struct anim_group_attached_to_char
 {
     Int32 CharModelIndex;
-    Char AnimGroupName[16];
+    Char AnimGroupName[ATTACHED_ANIM_GROUP_NAME_LENGTH];
 };
 
 struct connect_lods_objects
@@ -576,39 +651,39 @@ struct connect_lods_objects
 class CTheScripts
 {
 public:
-    static CRunningScript ScriptsArray[96];
+    static CRunningScript ScriptsArray[NUM_SCRIPTS];
     static CRunningScript *pActiveScripts;
     static CRunningScript *pIdleScripts;
-    static UInt8 ScriptSpace[269000];
-    static Int32 LocalVariablesForCurrentMission[1024];
+    static UInt8 ScriptSpace[SIZE_SCRIPT_SPACE];
+    static Int32 LocalVariablesForCurrentMission[NUM_MISSION_LOCAL_VARIABLES];
     static CMissionCleanup MissionCleanUp;
     static CUpsideDownCarCheck UpsideDownCars;
     static CStuckCarCheck StuckCars;
     static CScriptsForBrains ScriptsForBrains;
     static CScriptResourceManager ScriptResourceManager;
     static CStreamedScripts StreamedScripts;
-    static entity_waiting_for_script_brain EntitiesWaitingForScriptBrain[150];
+    static entity_waiting_for_script_brain EntitiesWaitingForScriptBrain[NUM_ENTITIES_WAITING_FOR_SCRIPT_BRAIN];
     static UInt32 OnAMissionFlag;
     static UInt32 LastMissionPassedTime;
     static Int32 LastRandomPedId;
-    static UsedObjects UsedObjectArray[395];
+    static UsedObjects UsedObjectArray[NUM_USED_OBJECTS];
     static UInt16 NumberOfUsedObjects;
-    static script_sphere_struct ScriptSphereArray[16];
-    static intro_text_line IntroTextLines[96];
+    static script_sphere_struct ScriptSphereArray[NUM_SCRIPT_SPHERES];
+    static intro_text_line IntroTextLines[NUM_INTRO_TEXT_LINES];
     static UInt16 NumberOfIntroTextLinesThisFrame;
     static UInt8 UseTextCommands;
     static Bool8 bUseMessageFormatting;
     static UInt16 MessageCentre;
     static UInt16 MessageWidth;
-    static intro_script_rectangle IntroRectangles[128];
+    static intro_script_rectangle IntroRectangles[NUM_INTRO_RECTANGLES];
     static UInt16 NumberOfIntroRectanglesThisFrame;
-    static CSprite2d ScriptSprites[128];
-    static building_swap_struct BuildingSwapArray[25];
-    static invisibility_setting_struct InvisibilitySettingArray[20];
-    static Int32 SuppressedVehicleModels[40];
-    static Int32 VehicleModelsBlockedByScript[20];
-    static connect_lods_objects ScriptConnectLodsObjects[10];
-    static anim_group_attached_to_char ScriptAttachedAnimGroups[8];
+    static CSprite2d ScriptSprites[NUM_SCRIPT_SPRITES];
+    static building_swap_struct BuildingSwapArray[NUM_BUILDING_SWAPS];
+    static invisibility_setting_struct InvisibilitySettingArray[NUM_INVISIBILITY_SETTINGS];
+    static Int32 SuppressedVehicleModels[NUM_SUPPRESSED_VEHICLE_MODELS];
+    static Int32 VehicleModelsBlockedByScript[NUM_VEHICLE_MODELS_BLOCKED_BY_SCRIPT];
+    static connect_lods_objects ScriptConnectLodsObjects[NUM_CONNECT_LODS_OBJECTS];
+    static anim_group_attached_to_char ScriptAttachedAnimGroups[NUM_ATTACHED_ANIM_GROUPS];
     static Int16 ScriptsUpdated;
     static Int16 CommandsExecuted;
     static Bool8 StoreVehicleWasRandom;
@@ -633,7 +708,7 @@ public:
     static Bool8 bScriptHasFadedOut;
     static Bool8 bDrawOddJobTitleBeforeFade;
     static Bool8 bDrawSubtitlesBeforeFade;
-    static multi_script_struct MultiScriptArray[200];
+    static multi_script_struct MultiScriptArray[NUM_MULTI_SCRIPTS];
     static UInt32 MainScriptSize;
     static UInt32 LargestMissionScriptSize;
     static Int16 NumberOfMissionScripts;
@@ -644,20 +719,20 @@ public:
     static UInt32 ScriptPickupCycleIndex;
     static Bool8 bMiniGameInProgress;
     static Bool8 bDisplayNonMiniGameHelpMessages;
-    static Int16 CardStack[312];
+    static Int16 CardStack[NUM_CARDS_IN_STACK];
     static Int16 CardStackPosition;
-    static script_effect_struct ScriptEffectSystemArray[32];
-    static script_searchlight_struct ScriptSearchLightArray[8];
+    static script_effect_struct ScriptEffectSystemArray[NUM_SCRIPT_EFFECT_SYSTEMS];
+    static script_searchlight_struct ScriptSearchLightArray[NUM_SCRIPT_SEARCHLIGHTS];
     static UInt16 NumberOfScriptSearchLights;
-    static script_checkpoint_struct ScriptCheckpointArray[20];
+    static script_checkpoint_struct ScriptCheckpointArray[NUM_SCRIPT_CHECKPOINTS];
     static UInt16 NumberOfScriptCheckpoints;
-    static script_unique_thing_struct ScriptSequenceTaskArray[64];
+    static script_unique_thing_struct ScriptSequenceTaskArray[NUM_SCRIPT_SEQUENCE_TASKS];
     static UInt16 NumberOfEntriesStillToReadForSwitch;
     static Int32 ValueToCheckInSwitchStatement;
     static Bool8 SwitchDefaultExists;
     static Int32 SwitchDefaultAddress;
     static UInt16 NumberOfEntriesInSwitchTable;
-    static jump_table_entry SwitchJumpTable[75];
+    static jump_table_entry SwitchJumpTable[NUM_SWITCH_JUMP_TABLE_ENTRIES];
     static uint8 m_nMenuIndex;
     static void PrintListSizes();
     static void RemoveScriptTextureDictionary();
@@ -802,7 +877,7 @@ inline Int8 CTheScripts::ReadInt8FromScript(UInt8 *&PC)
     return OneByte;
 }
 
-extern Int32 ScriptParams[32];
+extern Int32 ScriptParams[NUM_SCRIPT_PARAMS];
 
 extern int SkipToMissionPage;
 extern int SkipToMissionNumber;

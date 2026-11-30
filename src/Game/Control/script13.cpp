@@ -410,7 +410,7 @@ Int8 CRunningScript::ProcessCommands2600To2699(Int32 CurrCommand)
     case COMMAND_IS_JAPANESE_VERSION:
         UpdateCompareFlag(FALSE);
         return 0;
-    case 2638:  // the body of Android's COMMAND_DO_DEBUG_STUFF, which the DWARF numbers 2640
+    case COMMAND_DO_DEBUG_STUFF:  // PC numbers it 2638, where the DWARF has 2640
         static int32 nDebugInt32;
         nDebugInt32++;
         return 0;

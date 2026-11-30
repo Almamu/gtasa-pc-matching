@@ -112,39 +112,39 @@ extern "C" bool gAllowScriptedFixedCameraCollision;
 // in Android's order, which the precompiled header lays out reversed (a43c78-a90834): the ones whose structs hold a
 // CVector emit their implicit constructors' copies (stuck_car_data 463730, script_sphere_struct 463740,
 // script_searchlight_struct 463790, CStuckCarCheck 4652a0), the initialisers folding away
-CRunningScript CTheScripts::ScriptsArray[96];
+CRunningScript CTheScripts::ScriptsArray[NUM_SCRIPTS];
 CRunningScript *CTheScripts::pActiveScripts;
 CRunningScript *CTheScripts::pIdleScripts;
-UInt8 CTheScripts::ScriptSpace[269000];
-Int32 CTheScripts::LocalVariablesForCurrentMission[1024];
+UInt8 CTheScripts::ScriptSpace[SIZE_SCRIPT_SPACE];
+Int32 CTheScripts::LocalVariablesForCurrentMission[NUM_MISSION_LOCAL_VARIABLES];
 CMissionCleanup CTheScripts::MissionCleanUp;
 CUpsideDownCarCheck CTheScripts::UpsideDownCars;
 CStuckCarCheck CTheScripts::StuckCars;
 CScriptsForBrains CTheScripts::ScriptsForBrains;
 CScriptResourceManager CTheScripts::ScriptResourceManager;
 CStreamedScripts CTheScripts::StreamedScripts;
-entity_waiting_for_script_brain CTheScripts::EntitiesWaitingForScriptBrain[150];
+entity_waiting_for_script_brain CTheScripts::EntitiesWaitingForScriptBrain[NUM_ENTITIES_WAITING_FOR_SCRIPT_BRAIN];
 UInt32 CTheScripts::OnAMissionFlag;
 UInt32 CTheScripts::LastMissionPassedTime;
 Int32 CTheScripts::LastRandomPedId;
-UsedObjects CTheScripts::UsedObjectArray[395];
+UsedObjects CTheScripts::UsedObjectArray[NUM_USED_OBJECTS];
 UInt16 CTheScripts::NumberOfUsedObjects;
-script_sphere_struct CTheScripts::ScriptSphereArray[16];
-intro_text_line CTheScripts::IntroTextLines[96];
+script_sphere_struct CTheScripts::ScriptSphereArray[NUM_SCRIPT_SPHERES];
+intro_text_line CTheScripts::IntroTextLines[NUM_INTRO_TEXT_LINES];
 UInt16 CTheScripts::NumberOfIntroTextLinesThisFrame;
 UInt8 CTheScripts::UseTextCommands;
 Bool8 CTheScripts::bUseMessageFormatting;
 UInt16 CTheScripts::MessageCentre;
 UInt16 CTheScripts::MessageWidth;
-intro_script_rectangle CTheScripts::IntroRectangles[128];
+intro_script_rectangle CTheScripts::IntroRectangles[NUM_INTRO_RECTANGLES];
 UInt16 CTheScripts::NumberOfIntroRectanglesThisFrame;
-CSprite2d CTheScripts::ScriptSprites[128];
-building_swap_struct CTheScripts::BuildingSwapArray[25];
-invisibility_setting_struct CTheScripts::InvisibilitySettingArray[20];
-Int32 CTheScripts::SuppressedVehicleModels[40];
-Int32 CTheScripts::VehicleModelsBlockedByScript[20];
-anim_group_attached_to_char CTheScripts::ScriptAttachedAnimGroups[8];
-connect_lods_objects CTheScripts::ScriptConnectLodsObjects[10];
+CSprite2d CTheScripts::ScriptSprites[NUM_SCRIPT_SPRITES];
+building_swap_struct CTheScripts::BuildingSwapArray[NUM_BUILDING_SWAPS];
+invisibility_setting_struct CTheScripts::InvisibilitySettingArray[NUM_INVISIBILITY_SETTINGS];
+Int32 CTheScripts::SuppressedVehicleModels[NUM_SUPPRESSED_VEHICLE_MODELS];
+Int32 CTheScripts::VehicleModelsBlockedByScript[NUM_VEHICLE_MODELS_BLOCKED_BY_SCRIPT];
+anim_group_attached_to_char CTheScripts::ScriptAttachedAnimGroups[NUM_ATTACHED_ANIM_GROUPS];
+connect_lods_objects CTheScripts::ScriptConnectLodsObjects[NUM_CONNECT_LODS_OBJECTS];
 Int16 CTheScripts::ScriptsUpdated;
 Int16 CTheScripts::CommandsExecuted;
 // Android's (its script.cpp:158), the file's .rdata after the header constants (859cf8)
@@ -152,7 +152,7 @@ const Bool8 CTheScripts::DbgFlag = false;
 Bool8 CTheScripts::StoreVehicleWasRandom;
 Int32 CTheScripts::StoreVehicleIndex;
 Bool8 CTheScripts::bUsingAMultiScriptFile;
-multi_script_struct CTheScripts::MultiScriptArray[200];
+multi_script_struct CTheScripts::MultiScriptArray[NUM_MULTI_SCRIPTS];
 UInt32 CTheScripts::MainScriptSize;
 UInt32 CTheScripts::LargestMissionScriptSize;
 Int16 CTheScripts::NumberOfMissionScripts;
@@ -181,23 +181,23 @@ Bool8 CTheScripts::bAddNextMessageToPreviousBriefs;
 Bool8 CTheScripts::bScriptHasFadedOut;
 Bool8 CTheScripts::bDrawOddJobTitleBeforeFade;
 Bool8 CTheScripts::bDrawSubtitlesBeforeFade;
-Int16 CTheScripts::CardStack[312];
+Int16 CTheScripts::CardStack[NUM_CARDS_IN_STACK];
 Int16 CTheScripts::CardStackPosition;
-script_effect_struct CTheScripts::ScriptEffectSystemArray[32];
-script_searchlight_struct CTheScripts::ScriptSearchLightArray[8];
+script_effect_struct CTheScripts::ScriptEffectSystemArray[NUM_SCRIPT_EFFECT_SYSTEMS];
+script_searchlight_struct CTheScripts::ScriptSearchLightArray[NUM_SCRIPT_SEARCHLIGHTS];
 UInt16 CTheScripts::NumberOfScriptSearchLights;
-script_checkpoint_struct CTheScripts::ScriptCheckpointArray[20];
+script_checkpoint_struct CTheScripts::ScriptCheckpointArray[NUM_SCRIPT_CHECKPOINTS];
 UInt16 CTheScripts::NumberOfScriptCheckpoints;
-script_unique_thing_struct CTheScripts::ScriptSequenceTaskArray[64];
+script_unique_thing_struct CTheScripts::ScriptSequenceTaskArray[NUM_SCRIPT_SEQUENCE_TASKS];
 UInt16 CTheScripts::NumberOfEntriesStillToReadForSwitch;
 Int32 CTheScripts::ValueToCheckInSwitchStatement;
 Bool8 CTheScripts::SwitchDefaultExists;
 Int32 CTheScripts::SwitchDefaultAddress;
 UInt16 CTheScripts::NumberOfEntriesInSwitchTable;
-jump_table_entry CTheScripts::SwitchJumpTable[75];
+jump_table_entry CTheScripts::SwitchJumpTable[NUM_SWITCH_JUMP_TABLE_ENTRIES];
 uint8 CTheScripts::m_nMenuIndex = 0xff;
 
-Int32 ScriptParams[32];
+Int32 ScriptParams[NUM_SCRIPT_PARAMS];
 
 // PC-only stubs with no name or use in any source (was FAKEMATCH #2904; closed as unimprovable, maintainer 2026-11-19)
 // nullsub_236, nullsub_237 (both above, among the include lines) and nullsub_238 are written as free functions with
@@ -424,7 +424,7 @@ void CMissionCleanup::Process()
     }
 
     Curr = cleanup_entities;
-    for (loop = 0; loop < 75; loop++)
+    for (loop = 0; loop < NUM_MISSION_CLEANUP_ENTITIES; loop++)
     {
         if (Curr->Type != CLEANUP_UNUSED)
         {
@@ -551,7 +551,7 @@ void CMissionCleanup::Init()
 
     Count = 0;
 
-    for (loop = 0; loop < 75; loop++)
+    for (loop = 0; loop < NUM_MISSION_CLEANUP_ENTITIES; loop++)
     {
         cleanup_entities[loop].Type = CLEANUP_UNUSED;
         cleanup_entities[loop].Id = 0;
@@ -563,7 +563,7 @@ cleanup_entity_struct *CMissionCleanup::FindFree()
     UInt16 Index = 0;
     cleanup_entity_struct *Curr = cleanup_entities;
 
-    while (Index < 75)
+    while (Index < NUM_MISSION_CLEANUP_ENTITIES)
     {
         if (Curr->Type == CLEANUP_UNUSED)
         {
@@ -592,7 +592,7 @@ void CUpsideDownCarCheck::Init()
 {
     UInt16 loop;
 
-    for (loop = 0; loop < 6; loop++)
+    for (loop = 0; loop < NUM_UPSIDEDOWN_CARS; loop++)
     {
         Cars[loop].CarID = -1;
         Cars[loop].UpsideDownTimer = 0;
@@ -608,7 +608,7 @@ Bool8 CUpsideDownCarCheck::IsCarUpsideDown(const CVehicle *pVehicleToCheck)
     else if (pVehicleToCheck->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
         nNumWheelsOnGround = ((CBike *)pVehicleToCheck)->nNoOfContactWheels;
 
-    if ((pVehicleToCheck->GetMatrix().GetUp().z < 0.3f && nNumWheelsOnGround < 4) ||
+    if ((pVehicleToCheck->GetMatrix().GetUp().z < UPSIDEDOWN_CAR_MAX_UP_Z && nNumWheelsOnGround < 4) ||
         pVehicleToCheck->GetMatrix().GetUp().z < 0.0f)
     {
         if (pVehicleToCheck->CanPedStepOutCar(false))
@@ -621,11 +621,11 @@ Bool8 CUpsideDownCarCheck::AreAnyCarsUpsideDown()
 {
     UInt16 loop;
 
-    for (loop = 0; loop < 6; loop++)
+    for (loop = 0; loop < NUM_UPSIDEDOWN_CARS; loop++)
     {
         if (Cars[loop].CarID >= 0)
         {
-            if (Cars[loop].UpsideDownTimer > 2000)
+            if (Cars[loop].UpsideDownTimer > UPSIDEDOWN_CAR_TIME)
                 return true;
         }
     }
@@ -638,10 +638,10 @@ void CUpsideDownCarCheck::AddCarToCheck(Int32 NewCarID)
 {
     UInt16 loop = 0;
 
-    while (loop < 6 && Cars[loop].CarID >= 0)
+    while (loop < NUM_UPSIDEDOWN_CARS && Cars[loop].CarID >= 0)
         loop++;
 
-    if (loop < 6)
+    if (loop < NUM_UPSIDEDOWN_CARS)
     {
         Cars[loop].CarID = NewCarID;
         Cars[loop].UpsideDownTimer = 0;
@@ -655,7 +655,7 @@ void CUpsideDownCarCheck::RemoveCarFromCheck(Int32 RemoveCarID)
 {
     UInt16 loop;
 
-    for (loop = 0; loop < 6; loop++)
+    for (loop = 0; loop < NUM_UPSIDEDOWN_CARS; loop++)
     {
         if (Cars[loop].CarID == RemoveCarID)
         {
@@ -671,11 +671,11 @@ Bool8 CUpsideDownCarCheck::HasCarBeenUpsideDownForAWhile(Int32 CheckCarID)
 {
     UInt16 loop;
 
-    for (loop = 0; loop < 6; loop++)
+    for (loop = 0; loop < NUM_UPSIDEDOWN_CARS; loop++)
     {
         if (Cars[loop].CarID == CheckCarID)
         {
-            if (Cars[loop].UpsideDownTimer > 2000)
+            if (Cars[loop].UpsideDownTimer > UPSIDEDOWN_CAR_TIME)
                 return true;
             return false;
         }
@@ -689,7 +689,7 @@ Bool8 CUpsideDownCarCheck::HasCarBeenUpsideDownForAWhile(Int32 CheckCarID)
 void CStuckCarCheck::ResetArrayElement(UInt16 Index)
 {
     Cars[Index].CarID = -1;
-    Cars[Index].LastPos = CVector(-5000.0f, -5000.0f, -5000.0f);
+    Cars[Index].LastPos = CVector(STUCK_CAR_NO_LAST_POS, STUCK_CAR_NO_LAST_POS, STUCK_CAR_NO_LAST_POS);
     Cars[Index].LastChecked = -1;
     Cars[Index].StuckRadius = 0.0f;
     Cars[Index].CheckTime = 0;
@@ -705,7 +705,7 @@ void CStuckCarCheck::Init()
 {
     UInt16 loop;
 
-    for (loop = 0; loop < 16; loop++)
+    for (loop = 0; loop < NUM_STUCK_CARS; loop++)
         ResetArrayElement(loop);
 }
 
@@ -746,7 +746,7 @@ void CStuckCarCheck::RemoveCarFromCheck(Int32 RemoveCarID)
 {
     UInt16 loop;
 
-    for (loop = 0; loop < 16; loop++)
+    for (loop = 0; loop < NUM_STUCK_CARS; loop++)
     {
         if (Cars[loop].CarID == RemoveCarID)
             ResetArrayElement(loop);
@@ -757,7 +757,7 @@ Bool8 CStuckCarCheck::HasCarBeenStuckForAWhile(Int32 CheckCarID)
 {
     UInt16 loop;
 
-    for (loop = 0; loop < 16; loop++)
+    for (loop = 0; loop < NUM_STUCK_CARS; loop++)
     {
         if (Cars[loop].CarID == CheckCarID)
         {
@@ -776,7 +776,7 @@ void CStuckCarCheck::ClearStuckFlagForCar(Int32 CheckCarID)
 {
     UInt16 loop;
 
-    for (loop = 0; loop < 16; loop++)
+    for (loop = 0; loop < NUM_STUCK_CARS; loop++)
     {
         if (Cars[loop].CarID == CheckCarID)
             Cars[loop].bStuck = false;
@@ -787,7 +787,7 @@ Bool8 CStuckCarCheck::IsCarInStuckCarArray(Int32 CheckCarID)
 {
     UInt16 loop;
 
-    for (loop = 0; loop < 16; loop++)
+    for (loop = 0; loop < NUM_STUCK_CARS; loop++)
     {
         if (Cars[loop].CarID == CheckCarID)
             return true;
@@ -835,7 +835,7 @@ void CRunningScript::ReadArrayInformation(Int32 bUpdatePC, UInt16 *pReturnArrayB
     *pReturnArrayBaseAddress = CTheScripts::ReadUInt16FromScript(TempPCPointer);
     VarIndex = CTheScripts::ReadUInt16FromScript(TempPCPointer);
     ArrayInfo = CTheScripts::ReadUInt16FromScript(TempPCPointer);
-    if (ArrayInfo & 0x8000)
+    if (ArrayInfo & ARRAY_INDEX_IS_GLOBAL)
     {
         ArrayIndex = *(Int32 *)&CTheScripts::ScriptSpace[VarIndex];
     }
@@ -866,36 +866,41 @@ void CRunningScript::ReadTextLabelFromScript(Char *pStringToFill, UInt8 MaxStrin
     switch (ArgType)
     {
     case ARGLIST_TEXT_LABEL:
-        for (CharLoop = 0; CharLoop < 8; CharLoop++)
+        for (CharLoop = 0; CharLoop < SCRIPT_TEXT_LABEL_LENGTH; CharLoop++)
         {
             pStringToFill[CharLoop] = CTheScripts::ReadInt8FromScript(PCPointer);
         }
         break;
     case ARGLIST_GLOBAL_TEXT_LABEL_VARIABLE:
         VarIndex = CTheScripts::ReadUInt16FromScript(PCPointer);
-        strncpy(pStringToFill, (Char *)&CTheScripts::ScriptSpace[VarIndex], 8);
+        strncpy(pStringToFill, (Char *)&CTheScripts::ScriptSpace[VarIndex], SCRIPT_TEXT_LABEL_LENGTH);
         break;
     case ARGLIST_LOCAL_TEXT_LABEL_VARIABLE:
         VarIndex = CTheScripts::ReadUInt16FromScript(PCPointer);
-        strncpy(pStringToFill, (Char *)GetPointerToLocalVariable(VarIndex), 8);
+        strncpy(pStringToFill, (Char *)GetPointerToLocalVariable(VarIndex), SCRIPT_TEXT_LABEL_LENGTH);
         break;
     case ARGLIST_GLOBAL_TEXT_LABEL_ARRAY:
     case ARGLIST_GLOBAL_TEXT_LABEL16_ARRAY:
         ReadArrayInformation(true, &ArrayBaseAddress, &ArrayIndex);
         if (ArgType == ARGLIST_GLOBAL_TEXT_LABEL_ARRAY)
         {
-            strncpy(pStringToFill, (Char *)&CTheScripts::ScriptSpace[ArrayBaseAddress + 8 * ArrayIndex], 8);
+            strncpy(pStringToFill,
+                    (Char *)&CTheScripts::ScriptSpace[ArrayBaseAddress + SCRIPT_TEXT_LABEL_LENGTH * ArrayIndex],
+                    SCRIPT_TEXT_LABEL_LENGTH);
         }
         else
         {
-            if (MaxStringLength < 16)
+            if (MaxStringLength < SCRIPT_TEXT_LABEL16_LENGTH)
             {
-                strncpy(pStringToFill, (Char *)&CTheScripts::ScriptSpace[ArrayBaseAddress + 16 * ArrayIndex],
+                strncpy(pStringToFill,
+                        (Char *)&CTheScripts::ScriptSpace[ArrayBaseAddress + SCRIPT_TEXT_LABEL16_LENGTH * ArrayIndex],
                         MaxStringLength);
             }
             else
             {
-                strncpy(pStringToFill, (Char *)&CTheScripts::ScriptSpace[ArrayBaseAddress + 16 * ArrayIndex], 16);
+                strncpy(pStringToFill,
+                        (Char *)&CTheScripts::ScriptSpace[ArrayBaseAddress + SCRIPT_TEXT_LABEL16_LENGTH * ArrayIndex],
+                        SCRIPT_TEXT_LABEL16_LENGTH);
             }
         }
         break;
@@ -905,18 +910,18 @@ void CRunningScript::ReadTextLabelFromScript(Char *pStringToFill, UInt8 MaxStrin
         if (ArgType == ARGLIST_LOCAL_TEXT_LABEL_ARRAY)
         {
             pLocalVariable = GetPointerToLocalArrayElement(ArrayBaseAddress, ArrayIndex, 2);
-            strncpy(pStringToFill, (Char *)pLocalVariable, 8);
+            strncpy(pStringToFill, (Char *)pLocalVariable, SCRIPT_TEXT_LABEL_LENGTH);
         }
         else
         {
             pLocalVariable = GetPointerToLocalArrayElement(ArrayBaseAddress, ArrayIndex, 4);
-            if (MaxStringLength < 16)
+            if (MaxStringLength < SCRIPT_TEXT_LABEL16_LENGTH)
             {
                 strncpy(pStringToFill, (Char *)pLocalVariable, MaxStringLength);
             }
             else
             {
-                strncpy(pStringToFill, (Char *)pLocalVariable, 16);
+                strncpy(pStringToFill, (Char *)pLocalVariable, SCRIPT_TEXT_LABEL16_LENGTH);
             }
         }
         break;
@@ -932,20 +937,20 @@ void CRunningScript::ReadTextLabelFromScript(Char *pStringToFill, UInt8 MaxStrin
         }
         break;
     case ARGLIST_TEXT_LABEL16:
-        if (MaxStringLength < 16)
+        if (MaxStringLength < SCRIPT_TEXT_LABEL16_LENGTH)
         {
             for (CharLoop = 0; CharLoop < MaxStringLength; CharLoop++)
             {
                 pStringToFill[CharLoop] = CTheScripts::ReadInt8FromScript(PCPointer);
             }
-            for (; CharLoop < 16; CharLoop++)
+            for (; CharLoop < SCRIPT_TEXT_LABEL16_LENGTH; CharLoop++)
             {
                 PCPointer++;
             }
         }
         else
         {
-            for (CharLoop = 0; CharLoop < 16; CharLoop++)
+            for (CharLoop = 0; CharLoop < SCRIPT_TEXT_LABEL16_LENGTH; CharLoop++)
             {
                 pStringToFill[CharLoop] = CTheScripts::ReadInt8FromScript(PCPointer);
             }
@@ -953,24 +958,24 @@ void CRunningScript::ReadTextLabelFromScript(Char *pStringToFill, UInt8 MaxStrin
         break;
     case ARGLIST_GLOBAL_TEXT_LABEL16_VARIABLE:
         VarIndex = CTheScripts::ReadUInt16FromScript(PCPointer);
-        if (MaxStringLength < 16)
+        if (MaxStringLength < SCRIPT_TEXT_LABEL16_LENGTH)
         {
             strncpy(pStringToFill, (Char *)&CTheScripts::ScriptSpace[VarIndex], MaxStringLength);
         }
         else
         {
-            strncpy(pStringToFill, (Char *)&CTheScripts::ScriptSpace[VarIndex], 16);
+            strncpy(pStringToFill, (Char *)&CTheScripts::ScriptSpace[VarIndex], SCRIPT_TEXT_LABEL16_LENGTH);
         }
         break;
     case ARGLIST_LOCAL_TEXT_LABEL16_VARIABLE:
         pLocalVariable = GetPointerToLocalVariable(CTheScripts::ReadUInt16FromScript(PCPointer));
-        if (MaxStringLength < 16)
+        if (MaxStringLength < SCRIPT_TEXT_LABEL16_LENGTH)
         {
             strncpy(pStringToFill, (Char *)pLocalVariable, MaxStringLength);
         }
         else
         {
-            strncpy(pStringToFill, (Char *)pLocalVariable, 16);
+            strncpy(pStringToFill, (Char *)pLocalVariable, SCRIPT_TEXT_LABEL16_LENGTH);
         }
         break;
     }
@@ -1241,11 +1246,11 @@ Int32 *CRunningScript::GetPointerToScriptVariable(UInt8 VariableScope)
         ReadArrayInformation(true, &ArrayBaseAddress, &ArrayIndex);
         if (ArgType == ARGLIST_GLOBAL_TEXT_LABEL16_ARRAY)
         {
-            return (Int32 *)&CTheScripts::ScriptSpace[ArrayBaseAddress + 16 * ArrayIndex];
+            return (Int32 *)&CTheScripts::ScriptSpace[ArrayBaseAddress + SCRIPT_TEXT_LABEL16_LENGTH * ArrayIndex];
         }
         else if (ArgType == ARGLIST_GLOBAL_TEXT_LABEL_ARRAY)
         {
-            return (Int32 *)&CTheScripts::ScriptSpace[ArrayBaseAddress + 8 * ArrayIndex];
+            return (Int32 *)&CTheScripts::ScriptSpace[ArrayBaseAddress + SCRIPT_TEXT_LABEL_LENGTH * ArrayIndex];
         }
         else
         {
@@ -1283,7 +1288,7 @@ void CRunningScript::Init()
 
     pNext = pPrevious = NULL;
     PCPointer = NULL;
-    for (loop = 0; loop < 8; loop++)
+    for (loop = 0; loop < MAX_STACK_DEPTH; loop++)
     {
         PCStack[loop] = NULL;
     }
@@ -1299,7 +1304,7 @@ void CRunningScript::Init()
 
     ScriptBrainType = -1;
 
-    for (loop = 0; loop < 34; loop++)
+    for (loop = 0; loop < NUM_LOCAL_VARIABLES; loop++)
     {
         Locals[loop] = 0;
     }
@@ -1320,7 +1325,7 @@ void CTheScripts::DrawScriptSpritesAndRectangles(Bool8 bBeforeFade)
     float x1, y1, x2, y2, x3, y3, x4, y4;
     float sin_float, cos_float;
 
-    for (loop = 0; loop < 128; loop++)
+    for (loop = 0; loop < NUM_INTRO_RECTANGLES; loop++)
     {
         if (IntroRectangles[loop].ScriptRectBeforeFade == bBeforeFade)
         {
@@ -1403,7 +1408,7 @@ void CTheScripts::WipeLocalVariableMemoryForMissionScript()
 {
     UInt32 loop;
 
-    for (loop = 0; loop < 1024; loop++)
+    for (loop = 0; loop < NUM_MISSION_LOCAL_VARIABLES; loop++)
     {
         LocalVariablesForCurrentMission[loop] = 0;
     }
@@ -1513,7 +1518,7 @@ void CRunningScript::SetCharCoordinates(CPed *pPed, float NewX, float NewY, floa
     else
         pVehicle = NULL;
 
-    if (NewZ <= -100.0f)
+    if (NewZ <= SCRIPT_FIND_GROUND_Z)
         NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
 
     if (pVehicle)
@@ -1619,7 +1624,7 @@ void CMissionCleanup::CheckIfCollisionHasLoadedForMissionObjects()
     CVector2D EntityPosition2d;
 
     Curr = cleanup_entities;
-    for (loop = 0; loop < 75; loop++, Curr++)
+    for (loop = 0; loop < NUM_MISSION_CLEANUP_ENTITIES; loop++, Curr++)
     {
         if (Curr->Type != CLEANUP_UNUSED)
         switch (Curr->Type)
@@ -1705,7 +1710,7 @@ void CMissionCleanup::RemoveEntityFromList(Int32 Id, UInt8 Type)
     CObject *pObject;
 
     Curr = cleanup_entities;
-    for (loop = 0; loop < 75; loop++, Curr++)
+    for (loop = 0; loop < NUM_MISSION_CLEANUP_ENTITIES; loop++, Curr++)
     {
         if (Curr->Type == Type && Curr->Id == Id)
         {
@@ -1777,7 +1782,7 @@ void CUpsideDownCarCheck::UpdateTimers()
 
     TimeStep = CTimer::GetTimeElapsedInMilliseconds();
 
-    for (loop = 0; loop < 6; loop++)
+    for (loop = 0; loop < NUM_UPSIDEDOWN_CARS; loop++)
     {
         pVehicle = CPools::GetVehiclePool().GetAt(Cars[loop].CarID);
 
@@ -1818,7 +1823,7 @@ void CStuckCarCheck::Process()
 
     TimeStep = CTimer::GetTimeInMilliseconds();
 
-    for (loop = 0; loop < 16; loop++)
+    for (loop = 0; loop < NUM_STUCK_CARS; loop++)
     {
         if (Cars[loop].CarID >= 0)
         {
@@ -1950,10 +1955,10 @@ void CStuckCarCheck::AddCarToCheck(Int32 NewCarID, float StuckRad, UInt32 CheckE
         return;
 
     loop = 0;
-    while (loop < 16 && Cars[loop].CarID >= 0)
+    while (loop < NUM_STUCK_CARS && Cars[loop].CarID >= 0)
         loop++;
 
-    if (loop < 16)
+    if (loop < NUM_STUCK_CARS)
     {
         Cars[loop].CarID = NewCarID;
         Cars[loop].LastPos = pVehicle->GetPosition();
@@ -1975,7 +1980,7 @@ void CTheScripts::RemoveScriptTextureDictionary()
     UInt16 loop;
     Int32 txdIndex;
 
-    for (loop = 0; loop < 128; loop++)
+    for (loop = 0; loop < NUM_SCRIPT_SPRITES; loop++)
     {
         ScriptSprites[loop].Delete();
     }
@@ -2563,7 +2568,7 @@ Int8 CRunningScript::ProcessCommands0To99(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[1];
         NewY = *(float *)&ScriptParams[2];
         NewZ = *(float *)&ScriptParams[3];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         NewZ += CWorld::Players[PlayerIndex].pPed->GetDistanceFromCentreOfMassToBaseOfModel();
         CWorld::Players[PlayerIndex].pPed->SetPosition(NewX, NewY, NewZ);
@@ -2938,7 +2943,7 @@ Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[2];
         NewY = *(float *)&ScriptParams[3];
         NewZ = *(float *)&ScriptParams[4];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         NewZ += 1.0f;
         TempCoors = CVector(NewX, NewY, NewZ);
@@ -3000,7 +3005,7 @@ Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
         if (ScriptParams[5])
             CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, *(float *)&ScriptParams[1],
                                                 *(float *)&ScriptParams[2], *(float *)&ScriptParams[3],
-                                                *(float *)&ScriptParams[4], -100.0f);
+                                                *(float *)&ScriptParams[4], SCRIPT_FIND_GROUND_Z);
         return 0;
     case COMMAND_IS_CHAR_IN_AREA_3D:
         CollectParameters(8);
@@ -3054,7 +3059,7 @@ Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[1];
         NewY = *(float *)&ScriptParams[2];
         NewZ = *(float *)&ScriptParams[3];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         NewZ += pVehicle->GetDistanceFromCentreOfMassToBaseOfModel();
         if (CCarCtrl::JoinCarWithRoadSystemGotoCoors(pVehicle, CVector(NewX, NewY, NewZ), false, false))
@@ -3128,7 +3133,7 @@ Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
         if (ScriptParams[5])
             CTheScripts::HighlightImportantArea((u_native)this + (u_native)PCPointer, *(float *)&ScriptParams[1],
                                                 *(float *)&ScriptParams[2], *(float *)&ScriptParams[3],
-                                                *(float *)&ScriptParams[4], -100.0f);
+                                                *(float *)&ScriptParams[4], SCRIPT_FIND_GROUND_Z);
         return 0;
     case COMMAND_IS_CAR_IN_AREA_3D:
         CollectParameters(8);
@@ -3197,7 +3202,7 @@ Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[0];
         NewY = *(float *)&ScriptParams[1];
         NewZ = *(float *)&ScriptParams[2];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         LatestCmpFlagResult = FALSE;
         if (TheCamera.IsSphereVisible(CVector(NewX, NewY, NewZ), *(float *)&ScriptParams[3]))
@@ -3216,7 +3221,7 @@ void CTheScripts::Init()
 {
     Int32 Counter, Counter2;
 
-    for (Counter = 0; Counter < 269000; Counter++)
+    for (Counter = 0; Counter < SIZE_SCRIPT_SPACE; Counter++)
     {
         ScriptSpace[Counter] = 0;
     }
@@ -3225,7 +3230,7 @@ void CTheScripts::Init()
 
     pActiveScripts = pIdleScripts = NULL;
 
-    for (Counter = 0; Counter < 96; Counter++)
+    for (Counter = 0; Counter < NUM_SCRIPTS; Counter++)
     {
         ScriptsArray[Counter].Init();
         ScriptsArray[Counter].AddScriptToList(&pIdleScripts);
@@ -3239,7 +3244,7 @@ void CTheScripts::Init()
 
     ScriptResourceManager.Initialise();
 
-    for (Counter = 0; Counter < 150; Counter++)
+    for (Counter = 0; Counter < NUM_ENTITIES_WAITING_FOR_SCRIPT_BRAIN; Counter++)
     {
         EntitiesWaitingForScriptBrain[Counter].pEntity = NULL;
         EntitiesWaitingForScriptBrain[Counter].ScriptBrainIndex = -1;
@@ -3258,7 +3263,7 @@ void CTheScripts::Init()
 
             if (gFileId > 0)
             {
-                SizeRead = CFileMgr::Read(gFileId, (char *)ScriptSpace, 200000);
+                SizeRead = CFileMgr::Read(gFileId, (char *)ScriptSpace, SIZE_MAIN_SCRIPT);
                 CFileMgr::CloseFile(gFileId);
             }
 
@@ -3275,7 +3280,7 @@ void CTheScripts::Init()
     {
         CFileMgr::SetDir("data\\script");
         s_native id = CFileMgr::OpenFile("main.scm", "rb");
-        CFileMgr::Read(id, (char *)ScriptSpace, 200000);
+        CFileMgr::Read(id, (char *)ScriptSpace, SIZE_MAIN_SCRIPT);
         CFileMgr::CloseFile(id);
     }
 
@@ -3287,9 +3292,9 @@ void CTheScripts::Init()
     LastMissionPassedTime = -1;
     LastRandomPedId = -1;
 
-    for (Counter = 0; Counter < 395; Counter++)
+    for (Counter = 0; Counter < NUM_USED_OBJECTS; Counter++)
     {
-        for (Counter2 = 0; Counter2 < 24; Counter2++)
+        for (Counter2 = 0; Counter2 < USED_OBJECT_NAME_LENGTH; Counter2++)
         {
             UsedObjectArray[Counter].Name[Counter2] = 0;
         }
@@ -3304,7 +3309,7 @@ void CTheScripts::Init()
     bAlreadyRunningAMissionScript = false;
     bUsingAMultiScriptFile = true;
 
-    for (Counter = 0; Counter < 200; Counter++)
+    for (Counter = 0; Counter < NUM_MULTI_SCRIPTS; Counter++)
     {
         MultiScriptArray[Counter].StartOfScriptIndex = 0;
     }
@@ -3354,7 +3359,7 @@ void CTheScripts::Init()
     bDrawOddJobTitleBeforeFade = true;
     bDrawSubtitlesBeforeFade = true;
 
-    for (Counter = 0; Counter < 16; Counter++)
+    for (Counter = 0; Counter < NUM_SCRIPT_SPHERES; Counter++)
     {
         ScriptSphereArray[Counter].bUsed = false;
         ScriptSphereArray[Counter].ReferenceIndex = 1;
@@ -3363,10 +3368,10 @@ void CTheScripts::Init()
         ScriptSphereArray[Counter].Radius = 0.0f;
     }
 
-    for (Counter = 0; Counter < 96; Counter++)
+    for (Counter = 0; Counter < NUM_INTRO_TEXT_LINES; Counter++)
     {
-        IntroTextLines[Counter].ScriptTextXScale = 0.48f;
-        IntroTextLines[Counter].ScriptTextYScale = 1.12f;
+        IntroTextLines[Counter].ScriptTextXScale = INTRO_TEXT_X_SCALE;
+        IntroTextLines[Counter].ScriptTextYScale = INTRO_TEXT_Y_SCALE;
         IntroTextLines[Counter].ScriptTextColor = CRGBA(225, 225, 225, 255);
         IntroTextLines[Counter].ScriptTextJustify = false;
         IntroTextLines[Counter].ScriptTextRightJustify = false;
@@ -3384,7 +3389,7 @@ void CTheScripts::Init()
         IntroTextLines[Counter].ScriptTextFontStyle = FO_FONT_STYLE_STANDARD;
         IntroTextLines[Counter].ScriptTextAtX = 0.0f;
         IntroTextLines[Counter].ScriptTextAtY = 0.0f;
-        for (Counter2 = 0; Counter2 < 8; Counter2++)
+        for (Counter2 = 0; Counter2 < SCRIPT_TEXT_LABEL_LENGTH; Counter2++)
         {
             IntroTextLines[Counter].ScriptTextLabel[Counter2] = 0;
         }
@@ -3400,7 +3405,7 @@ void CTheScripts::Init()
     MessageCentre = 0;
     MessageWidth = 0;
 
-    for (Counter = 0; Counter < 128; Counter++)
+    for (Counter = 0; Counter < NUM_INTRO_RECTANGLES; Counter++)
     {
         IntroRectangles[Counter].eWindowType = WINDOW_NONE;
         IntroRectangles[Counter].ScriptRectBeforeFade = false;
@@ -3419,14 +3424,14 @@ void CTheScripts::Init()
 
     RemoveScriptTextureDictionary();
 
-    for (Counter = 0; Counter < 25; Counter++)
+    for (Counter = 0; Counter < NUM_BUILDING_SWAPS; Counter++)
     {
         BuildingSwapArray[Counter].pBuilding = NULL;
         BuildingSwapArray[Counter].NewModelIndex = -1;
         BuildingSwapArray[Counter].OldModelIndex = -1;
     }
 
-    for (Counter = 0; Counter < 20; Counter++)
+    for (Counter = 0; Counter < NUM_INVISIBILITY_SETTINGS; Counter++)
     {
         InvisibilitySettingArray[Counter].pEntity = NULL;
     }
@@ -3437,14 +3442,14 @@ void CTheScripts::Init()
     InitialiseAllConnectLodObjects();
     InitialiseSpecialAnimGroupsAttachedToCharModels();
 
-    for (Counter = 0; Counter < 32; Counter++)
+    for (Counter = 0; Counter < NUM_SCRIPT_EFFECT_SYSTEMS; Counter++)
     {
         ScriptEffectSystemArray[Counter].bUsed = false;
         ScriptEffectSystemArray[Counter].ReferenceIndex = 1;
         ScriptEffectSystemArray[Counter].pFXSystem = NULL;
     }
 
-    for (Counter = 0; Counter < 8; Counter++)
+    for (Counter = 0; Counter < NUM_SCRIPT_SEARCHLIGHTS; Counter++)
     {
         ScriptSearchLightArray[Counter].bUsed = false;
         ScriptSearchLightArray[Counter].bClipIfColliding = false;
@@ -3467,7 +3472,7 @@ void CTheScripts::Init()
 
     NumberOfScriptSearchLights = 0;
 
-    for (Counter = 0; Counter < 20; Counter++)
+    for (Counter = 0; Counter < NUM_SCRIPT_CHECKPOINTS; Counter++)
     {
         ScriptCheckpointArray[Counter].bUsed = false;
         ScriptCheckpointArray[Counter].ReferenceIndex = 1;
@@ -3524,12 +3529,12 @@ Int8 CRunningScript::ProcessCommands200To299(Int32 CurrCommand)
         {
             CmpFlag = FALSE;
         }
-        else if (AndOrState >= 1 && AndOrState <= 8)
+        else if (AndOrState >= ANDOR_ALL_MIN && AndOrState <= ANDOR_ALL_MAX)
         {
             CmpFlag = TRUE;
             AndOrState += 1;
         }
-        else if (AndOrState >= 21 && AndOrState <= 28)
+        else if (AndOrState >= ANDOR_ANY_MIN && AndOrState <= ANDOR_ANY_MAX)
         {
             CmpFlag = FALSE;
             AndOrState += 1;
@@ -3696,7 +3701,7 @@ Int8 CRunningScript::ProcessCommands200To299(Int32 CurrCommand)
         NewX = *(float *)&ScriptParams[1];
         NewY = *(float *)&ScriptParams[2];
         NewZ = *(float *)&ScriptParams[3];
-        if (NewZ <= -100.0f)
+        if (NewZ <= SCRIPT_FIND_GROUND_Z)
             NewZ = CWorld::FindGroundZForCoord(NewX, NewY);
         NewZ += pObject->GetDistanceFromCentreOfMassToBaseOfModel();
         pObject->SetPosition(NewX, NewY, NewZ);
@@ -3889,10 +3894,10 @@ Int8 CRunningScript::ProcessOneCommand()
 
     CTheScripts::CommandsExecuted++;
     CurrentCommand = CTheScripts::ReadInt16FromScript(PCPointer);
-    NotForLatestExpression = (CurrentCommand & 0x8000) ? TRUE : FALSE;
-    CurrentCommand &= 0x7FFF;
+    NotForLatestExpression = (CurrentCommand & COMMAND_NOT_FLAG) ? TRUE : FALSE;
+    CurrentCommand &= COMMAND_ID_MASK;
 
-    fn = processCommandFuncs[CurrentCommand / 100];
+    fn = processCommandFuncs[CurrentCommand / NUM_COMMANDS_PER_PROCESS_FUNCTION];
     return (this->*fn)(CurrentCommand);
 }
 
@@ -3964,18 +3969,18 @@ void CTheScripts::Process()
 
     if (UseTextCommands)
     {
-        for (loop = 0; loop < 96; loop++)
+        for (loop = 0; loop < NUM_INTRO_TEXT_LINES; loop++)
         {
-            IntroTextLines[loop].ScriptTextXScale = 0.48f;
-            IntroTextLines[loop].ScriptTextYScale = 1.12f;
+            IntroTextLines[loop].ScriptTextXScale = INTRO_TEXT_X_SCALE;
+            IntroTextLines[loop].ScriptTextYScale = INTRO_TEXT_Y_SCALE;
             IntroTextLines[loop].ScriptTextColor = CRGBA(225, 225, 225, 255);
             IntroTextLines[loop].ScriptTextJustify = FALSE;
             IntroTextLines[loop].ScriptTextRightJustify = FALSE;
             IntroTextLines[loop].ScriptTextCentre = FALSE;
             IntroTextLines[loop].ScriptTextBackgrnd = FALSE;
             IntroTextLines[loop].ScriptTextBackgrndOnlyText = FALSE;
-            IntroTextLines[loop].ScriptTextWrapX = 182.0f;
-            IntroTextLines[loop].ScriptTextCentreSize = 640.0f;
+            IntroTextLines[loop].ScriptTextWrapX = INTRO_TEXT_WRAP_X;
+            IntroTextLines[loop].ScriptTextCentreSize = INTRO_TEXT_CENTRE_SIZE;
             IntroTextLines[loop].ScriptTextBackgrndColor = CRGBA(128, 128, 128, 128);
             IntroTextLines[loop].ScriptTextProportional = TRUE;
             IntroTextLines[loop].ScriptTextDropShadowColour = CRGBA(0, 0, 0, 255);
@@ -3985,14 +3990,14 @@ void CTheScripts::Process()
             IntroTextLines[loop].ScriptTextFontStyle = FO_FONT_STYLE_STANDARD;
             IntroTextLines[loop].ScriptTextAtX = 0.0f;
             IntroTextLines[loop].ScriptTextAtY = 0.0f;
-            for (loop2 = 0; loop2 < 8; loop2++)
+            for (loop2 = 0; loop2 < SCRIPT_TEXT_LABEL_LENGTH; loop2++)
                 IntroTextLines[loop].ScriptTextLabel[loop2] = 0;
             IntroTextLines[loop].NumberToInsert1 = -1;
             IntroTextLines[loop].NumberToInsert2 = -1;
         }
         NumberOfIntroTextLinesThisFrame = 0;
 
-        for (loop = 0; loop < 128; loop++)
+        for (loop = 0; loop < NUM_INTRO_RECTANGLES; loop++)
         {
             IntroRectangles[loop].eWindowType = WINDOW_NONE;
             IntroRectangles[loop].ScriptRectBeforeFade = FALSE;
@@ -4007,8 +4012,8 @@ void CTheScripts::Process()
 
     // ME (#3296): libGTASA's statics TimeToWaitTill and RestoredHealth belong to mobile's mission-retry switch on
     // AllowMissionReplay here (Android's text), which PC doesn't have (rvn, 2026-11-21)
-    LocalVariablesForCurrentMission[32] += TimeStep;
-    LocalVariablesForCurrentMission[33] += TimeStep;
+    LocalVariablesForCurrentMission[SCRIPT_TIMERA] += TimeStep;
+    LocalVariablesForCurrentMission[SCRIPT_TIMERB] += TimeStep;
 
     // libGTASA's DWARF keeps this `Timer` (script.cpp:3823) with no location, a value computed and dropped, and
     // GetDebugTimer (Timer.h:96) is the CTimer inline that has no code anywhere: its copy is 4633d0, right after
@@ -4026,8 +4031,8 @@ void CTheScripts::Process()
     {
         ScriptsUpdated++;
         pNextOne = pCurrent->pNext;
-        pCurrent->Locals[32] += TimeStep;
-        pCurrent->Locals[33] += TimeStep;
+        pCurrent->Locals[SCRIPT_TIMERA] += TimeStep;
+        pCurrent->Locals[SCRIPT_TIMERB] += TimeStep;
 
         pCurrent->Process();
 
