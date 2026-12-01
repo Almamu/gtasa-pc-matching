@@ -235,7 +235,8 @@ headers may need more of `HEADER_FIXES` for it.
 `build\modern\gta_sa.exe`: a non-matching game for 32-bit Windows, built by clang, that runs with PC's own D3D9
 renderer, DirectSound and DirectInput (tried under wine into a game, 2026-12-01). `--link --fixes` defines `GTA_FIXES`
 too, into `build\modern-fixes\`. It needs `tools/build.py` run once first (the reference link's map gives the objects'
-order and the names `config/aliases/` joins; its `rc.exe` gives `build\rsrc\gta_sa.res`). `lld-link` is the devenv's,
+order and the names `config/aliases/` joins; its `rc.exe` gives the resources, `build\rsrc-nonmatching\gta_sa.res` with NONMATCHING defined: the device selection
+dialog with the renderer's list, #4686). `lld-link` is the devenv's,
 or LLVM's Windows installer's `lld-link.exe`, or `--lld-link PATH` / `GTASA_LLD_LINK`. `tools/modernlink.py` has the
 details:
 
