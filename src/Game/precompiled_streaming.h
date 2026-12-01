@@ -12,9 +12,13 @@
 // (407360-407390) there, as the original's run has them; precompiled, no place in this list did (cen12, pchS, #4475).
 // zones.h is precompiled, right after Streaming.h: CTheZones::GetLevelPlayerIsIn's copy (407150) then comes after
 // EmptyStreamingFunction1, once the IL of streaming.cpp's CutsceneObject.h and Object.h lines passes it. Parsed by the
-// unit through PopCycle.h, it came at the head of the run (cen13, #4475). The order is a search's (lc3, one-unit
-// compiles scored as seq2 does, docs/journal/2026-11-30-*-lc3-*), not a known original list. Same bytes and .bss. Its
-// name is ours (the original's is unknown).
+// unit through PopCycle.h, it came at the head of the run (cen13, #4475). AnimManager.h comes right after Timer.h, then
+// PC_PlantsMgr.h and player.h (which streaming.cpp otherwise parses itself, after the run, with no copy in it):
+// CAnimManager::GetAnimationBlock's record then sits where streaming.cpp's own carctrl.h line passes it, after
+// CPopulation's copies and ahead of CEntity's (406f90), and the IL of PC_PlantsMgr.h and player.h ahead of FileMgr.h
+// keeps CFileMgr's, CStreamingInfo's and later records as far past the unit's as before (cen13, #4475). The order is a
+// search's (lc3, one-unit compiles scored as seq2 does, docs/journal/2026-11-30-*-lc3-*), not a known original list.
+// Same bytes and .bss. Its name is ours (the original's is unknown).
 #ifdef __cplusplus
 #include "Game/Renderer/weather.h"
 #include "Game/Core/Clock.h"
@@ -24,17 +28,18 @@
 #include "Game/Maths/Maths.h"
 #include "Game/Maths/Vector.h"
 #include "Game/Core/Timer.h"
+#include "Game/Animation/AnimManager.h"
+#include "Game/Pipes/PC_PlantsMgr.h"
+#include "Game/Core/player.h"
 #include "Game/Maths/matrix.h"
 #include "Game/Renderer/color.h"
 #include "Game/Maths/Quaternion.h"
 #include "Game/RwStuff/TxdStore.h"
-#include "Game/Animation/AnimManager.h"
 #include "Game/Core/FileMgr.h"
 #include "Game/Renderer/specialfx.h"
 #include "Game/Renderer/pointlights.h"
 #include "Game/Renderer/Streaming.h"
 #include "Game/Core/zones.h"
-#include "Game/Pipes/PC_PlantsMgr.h"
 #include "Game/Control/tag.h"
 #include "Game/Control/entryexits.h"
 #include "Game/Control/shopping.h"

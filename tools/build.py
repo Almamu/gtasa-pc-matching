@@ -410,7 +410,9 @@ STREAMING_PCH_UNITS = [
     # precompiled.h's: 36 to 12 (one-unit compiles), with EmptyStreamingFunction0 (was nullsub_212) at the head of the
     # unit and Pools.h ahead of EmptyStreamingFunction1; without Renderer.h and CutsceneMgr.h, which the unit parses
     # after EmptyStreamingFunction3: 10 to 6 (CRenderer's three and IsCutsceneProcessing, #4475); with zones.h after
-    # Streaming.h and the unit's CutsceneObject.h and Object.h lines after zones.h's: 6 to 5 (GetLevelPlayerIsIn)
+    # Streaming.h and the unit's CutsceneObject.h and Object.h lines after zones.h's: 6 to 5 (GetLevelPlayerIsIn); with
+    # AnimManager.h, PC_PlantsMgr.h and player.h right after Timer.h and the unit's carctrl.h line ahead of Entity.h's:
+    # 5 to 4 (GetAnimationBlock)
     "src/Game/Renderer/streaming.cpp",
 ]
 # the units compiled with /FI and /Yu of MTIMER_PCH_HEADER, an eleventh precompiled header that holds TLATE_PCH_HEADER's

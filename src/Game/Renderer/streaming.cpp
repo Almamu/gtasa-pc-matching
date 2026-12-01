@@ -32,6 +32,11 @@ void EmptyStreamingFunction0() // real name unknown: an empty function nothing c
 #include "../ModelInfo/ModelInfo.h"  // 406dd0-406e30 CBaseModelInfo's (BaseModelInfo.h)
 #include "../Peds/PopCycle.h"  // 406e60 CPopCycle::ShouldDealerBeStreamedIn
 #include "../Peds/population.h"  // 406e80-406f50 CPopulation's
+// carctrl.h ahead of Entity.h, as Android's streaming.cpp has it (:40, :44): its IL takes the unit past
+// CAnimManager::GetAnimationBlock's offset in the .pch (precompiled_streaming.h has AnimManager.h right after Timer.h),
+// so that copy (406f90) comes after CPopulation's and ahead of CEntity's, as the original's run has it (include order
+// fitted to the original's layout, cen13, #4475)
+#include "../Control/carctrl.h"
 #include "../Core/Entity.h"  // 406fa0-407020 CEntity's
 #include "../Control/script.h"  // 407060 CStreamedScripts::GetNumUsersOfStreamedScript
 // Streaming.h declares it (see there). Its body is the unit's own text, here: an (RV) form (was FAKEMATCH #4199;
@@ -88,7 +93,6 @@ void EmptyStreamingFunction3() // real name unknown: an empty function nothing c
 #include "../Buildings/Building.h"
 #include "../Buildings/IplStore.h"
 #include "../Collision/ColStore.h"
-#include "../Control/carctrl.h"
 #include "../Control/gangwars.h"
 #include "../Control/pathfind.h"
 #include "../Control/record.h"
