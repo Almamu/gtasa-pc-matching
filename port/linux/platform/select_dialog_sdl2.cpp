@@ -50,7 +50,23 @@ struct State
     int hot;     // the open list's item under the mouse (or chosen by the keys)
     int scroll;  // the open list's first item shown
     int pressed; // the button held down, or -1
+    // keys already down when the window opened or gained the focus: not presses in it until released (below)
+    bool held[SDL_NUM_SCANCODES];
 };
+
+// A key that is down when the window opens or gains the focus wasn't pressed in it: one still held from what started
+// the game (the Enter that ran it), or one the X server keeps down (a test's XTEST press whose release went nowhere once
+// the window it closed was gone). SDL sends a KEYDOWN for each such key when the window gains the focus, which was
+// taken as OK or EXIT at once, so the window closed before it was seen (rv9's second start). A Win32 dialog gets no
+// WM_KEYDOWN for a key pressed before it had the focus. Such a key counts again once it's released.
+void MarkHeldKeys(State &s)
+{
+    int count = 0;
+    const Uint8 *keys = SDL_GetKeyboardState(&count);
+    for (int i = 0; i < count && i < SDL_NUM_SCANCODES; i++)
+        if (keys[i])
+            s.held[i] = true;
+}
 
 void Fill(State &s, int x, int y, int w, int h, Uint32 colour)
 {
@@ -300,6 +316,7 @@ bool PortWindowSelectionDialog(PortSelectionDialog *dialog)
     s.focus = COMBO_DISPLAY;
     s.open = -1;
     s.pressed = -1;
+    memset(s.held, 0, sizeof(s.held));
     const char *automatic = getenv("GTASA_PORT_SELECT");
     const char *shot = getenv("GTASA_PORT_SELECT_SHOT");
     const char *openList = getenv("GTASA_PORT_SELECT_OPEN");
@@ -323,6 +340,8 @@ bool PortWindowSelectionDialog(PortSelectionDialog *dialog)
     }
     SDL_ShowWindow(window);
     SDL_RaiseWindow(window);
+    SDL_PumpEvents();
+    MarkHeldKeys(s);
 
     if (openList && atoi(openList) >= 0 && atoi(openList) < 3)
         Open(s, atoi(openList));
@@ -355,6 +374,8 @@ bool PortWindowSelectionDialog(PortSelectionDialog *dialog)
         case SDL_WINDOWEVENT:
             if (event.window.event == SDL_WINDOWEVENT_CLOSE)
                 result = 0;
+            else if (event.window.event == SDL_WINDOWEVENT_FOCUS_GAINED)
+                MarkHeldKeys(s);
             break;
         case SDL_MOUSEMOTION:
             if (s.open >= 0) {
@@ -407,8 +428,14 @@ bool PortWindowSelectionDialog(PortSelectionDialog *dialog)
                 s.pressed = -1;
             }
             break;
+        case SDL_KEYUP:
+            if (event.key.keysym.scancode < SDL_NUM_SCANCODES)
+                s.held[event.key.keysym.scancode] = false;
+            break;
         case SDL_KEYDOWN: {
             SDL_Keycode key = event.key.keysym.sym;
+            if (event.key.keysym.scancode < SDL_NUM_SCANCODES && s.held[event.key.keysym.scancode])
+                break;  // down since before the window had it (MarkHeldKeys)
             // a held key repeats only in the lists (as a combo box's Up and Down do)
             if (event.key.repeat && key != SDLK_UP && key != SDLK_DOWN)
                 break;

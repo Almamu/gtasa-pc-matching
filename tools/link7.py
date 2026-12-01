@@ -88,13 +88,16 @@ and data has to have the same bytes in LINK's image but for pointers that moved 
 apart the pointers ld's link sends to asm/'s copy of a file's data and the library members LINK pulls itself, and
 fails on anything else in the game's, RenderWare's or asm/'s objects, on pointers that disagree on where a section
 went and on pointers of ld's to where it put nothing; what it can't explain goes to build/link7/unexplained.txt. It's
-one of the checks before a pull request (#3757).
+one of the checks before a pull request (#3757). A C or C++ file of src/ nothing is placed from, which the matching
+build hasn't got (a file someone added: a mod's), is compiled with NONMATCHING and linked after every object of the
+reference link's (new_sources); it's NormalX32's link (ide/README.md), so changes need nothing in config/.
 
 --compiled DIR (with --nonmatching) links objects something else compiled instead of compiling them: VS.NET 2002's
 solution (ide/vs2002/, #3739) compiles the game with its own cl 13 and RenderWare with VC6 into DIR, and this is its
 link. Each file's object is looked for in DIR and its folders by build.py's stem (src_RenderWare_..._stdkey.obj) or by
 the file's own name (Camera.obj, cl's default in a project, as no two game files share one); a file with none is an
-error. Everything else (the order, asm/'s and src/'s asm, the resources, the archives, the aliases) is as above.
+error. Everything else (the order, asm/'s and src/'s asm, the resources, the archives, the aliases) is as above. DIR
+is from the repository's root, or an absolute path.
 
 --compare prints, against build/gta_sa_original.exe and the reference link's map: each section's share of equal
 bytes, how many objects' symbols are where the original has them relative to each other (by output section, and for
@@ -969,19 +972,38 @@ def placed_aliases(inputs, weak):
     return result
 
 
-def nonmatching_objects(compiled=None):
+def placed_sources():
+    """The files of src/ the non-matching build places a function or data of, with their rows."""
+    rows_of = collections.defaultdict(list)
+    for row in build.read_placed(True).values():
+        rows_of[row["source"]].append(row)
+    return rows_of, set(rows_of) | build.data_sources()
+
+
+def new_sources():
+    """--nonmatching: the C and C++ files of src/ that nothing is placed from, which the reference link hasn't got: a
+    file someone added (a mod's). Every file of src/ is placed from today, so this is empty in the tree itself."""
+    _, known = placed_sources()
+    found = []
+    for folder, _, names in os.walk(os.path.join(ROOT, "src")):
+        for name in names:
+            source = os.path.relpath(os.path.join(folder, name), ROOT).replace(os.sep, "/")
+            if name.endswith((".c", ".cpp")) and source not in known:
+                found.append(source)
+    return sorted(found)
+
+
+def nonmatching_objects(compiled=None, new=()):
     """cl's objects as build.py --nonmatching compiles them: every file of src/ with a function or data placed, with
     NONMATCHING defined where it has anything not matching (build.draft_compile), by the stem the reference link's
-    objects are named by. With compiled, a folder's objects instead (compiled_objects), for either link: the files
-    the matching build places are among those the non-matching build places."""
-    placed = build.read_placed(True)
-    rows_of = collections.defaultdict(list)
-    for row in placed.values():
-        rows_of[row["source"]].append(row)
-    sources = sorted(source for source in set(rows_of) | build.data_sources() if not source.endswith(".asm"))
+    objects are named by, and new's files (new_sources), with NONMATCHING. With compiled, a folder's objects instead
+    (compiled_objects), for either link: the files the matching build places are among those the non-matching build
+    places."""
+    rows_of, known = placed_sources()
+    sources = sorted(source for source in known | set(new) if not source.endswith(".asm"))
     if compiled:
         return compiled_objects(sources, compiled)
-    jobs = [(source, build.draft_compile(rows_of.get(source, ()), False)) for source in sources]
+    jobs = [(source, source in new or build.draft_compile(rows_of.get(source, ()), False)) for source in sources]
     paths = build.compile_sources(jobs)
     failed = [source for source, path in paths.items() if not path]
     if failed:
@@ -1024,7 +1046,10 @@ def link(emulate=False, order_file=False, nonmatching=False, loose=False, compil
         sys.exit(f"{os.path.relpath(MSOBJ, ROOT)} is missing, which LINK's /DEBUG needs: run tools/extract-deps.sh again, "
                  "or unzip a deps zip that has it")
     os.makedirs(OUT, exist_ok=True)
-    compiled = nonmatching_objects(compiled_folder) if nonmatching or compiled_folder else None
+    # a file the matching build hasn't got goes into the non-matching link only, after every object of the reference
+    # link's: a mod's new file, which no matching build's map can give a place
+    new = new_sources() if nonmatching else []
+    compiled = nonmatching_objects(compiled_folder, new) if nonmatching or compiled_folder else None
     # reference: what reference_map gives, from elsewhere (script_reference, for build.py --link7)
     contributions, symbols, by_address = reference or reference_map()
     objects = object_order(contributions)
@@ -1055,6 +1080,9 @@ def link(emulate=False, order_file=False, nonmatching=False, loose=False, compil
         else:
             inputs.append(found)
         given[input_key(path)] = found
+    for source in new:
+        print(f"{source}: not in the matching build, linked after every object of its")
+        inputs.append(compiled[source.replace("/", "_").rsplit(".", 1)[0]])
     with open(INPUTS, "w") as f:
         f.write("".join(f"{key}\t{value}\n" for key, value in given.items()))
     # the C runtime's are the objects' /DEFAULTLIB
@@ -1961,7 +1989,8 @@ def main():
         if "--nonmatching" not in sys.argv and "--matching" not in sys.argv:
             sys.exit("--compiled goes with --nonmatching or --matching")
         # as an IDE gives it, with backslashes, from the root
-        compiled = os.path.join(ROOT, *sys.argv[at].replace("\\", "/").split("/"))
+        folder = sys.argv[at].replace("\\", "/")
+        compiled = folder if os.path.isabs(folder) else os.path.join(ROOT, *folder.split("/"))
     if "--nonmatching" in sys.argv:
         link(nonmatching=True, loose="--objects" in sys.argv, compiled_folder=compiled)
         if "--check" in sys.argv and not check_nonmatching():

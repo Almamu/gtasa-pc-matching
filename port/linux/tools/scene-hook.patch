@@ -18,7 +18,7 @@ index ddd8b9a3c..31c138d4e 100644
          CPad::GetPad(0)->GetReturnJustDown() || CPad::GetPad(0)->GetKeyJustDown(' ') || !isForegroundWindow())
          return true;
 diff --git a/src/Game/Core/Game.cpp b/src/Game/Core/Game.cpp
-index aeb780944..217d69f30 100644
+index aeb780944..6714fcc4c 100644
 --- a/src/Game/Core/Game.cpp
 +++ b/src/Game/Core/Game.cpp
 @@ -489,6 +489,20 @@ void CGame::InitialiseWhenRestarting()
@@ -30,7 +30,7 @@ index aeb780944..217d69f30 100644
 +#include <stdlib.h>
 +#include "../SaveLoad/pcsave.h"
 +// $GTASA_SCENE: "camX camY camZ lookX lookY lookZ hour minute weather pedX pedY pedZ pedHeading carModel carX carY
-+// carZ carHeading colour1 colour2". Once the intro's cutscenes are skipped and none has run for 30 frames: the scene is
++// carZ carHeading colour1 colour2 [area [hud]]" (area: an interior's, 0 when left out; hud 1: the HUD stays). Once the intro's cutscenes are skipped and none has run for 30 frames: the scene is
 +// loaded around the camera, the player put at ped*, the car (carModel 0: none) made there with its colours, and from
 +// then on every frame the clock, the weather, the camera, no peds or cars, no HUD. $GTASA_SCENE_READY names a file
 +// written with "applied <frame>" then, and "ready <frame>" once $GTASA_SCENE_FRAMES (default 200) frames have gone since.
@@ -42,7 +42,7 @@ index aeb780944..217d69f30 100644
  void CGame::Process()
  {
      uint32 millisecondTimer;
-@@ -659,6 +673,162 @@ void CGame::Process()
+@@ -659,6 +673,166 @@ void CGame::Process()
      }
  
      CWaterLevel::PreRenderWater();
@@ -74,15 +74,15 @@ index aeb780944..217d69f30 100644
 +    do  // the scene hook (in place: the non-matching link places no new function)
 +    {
 +        static int parsed = 0;
-+        static float v[20];
++        static float v[22];  // v[20]: the area (0, the main map, when not given); v[21]: 1 keeps the HUD
 +        static int quiet = 0, applied = -1;
 +        static CVehicle *car = NULL;
 +        if (parsed == 0)
 +        {
 +            const char *spec = getenv("GTASA_SCENE");
-+            parsed = spec && sscanf(spec, "%f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f", &v[0], &v[1],
-+                                    &v[2], &v[3], &v[4], &v[5], &v[6], &v[7], &v[8], &v[9], &v[10], &v[11], &v[12], &v[13],
-+                                    &v[14], &v[15], &v[16], &v[17], &v[18], &v[19]) == 20 ? 1 : -1;
++            parsed = spec && sscanf(spec, "%f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f %f", &v[0],
++                                    &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7], &v[8], &v[9], &v[10], &v[11], &v[12],
++                                    &v[13], &v[14], &v[15], &v[16], &v[17], &v[18], &v[19], &v[20], &v[21]) >= 20 ? 1 : -1;
 +        }
 +        if (parsed < 0 || FindPlayerPed() == NULL)
 +            break;
@@ -123,14 +123,18 @@ index aeb780944..217d69f30 100644
 +        CPopulation::PedDensityMultiplier = 0.0f;
 +        CWorld::Players[0].Score = CWorld::Players[0].DisplayScore = 4464;
 +        CCarCtrl::CarDensityMultiplier = 0.0f;
-+        CHud::m_Wants_To_Draw_Hud = false;
-+        CHud::bScriptDontDisplayRadar = true;
-+        CTheScripts::bDisplayHud = false;
-+        if (CGame::currArea != 0 || FindPlayerPed()->GetAreaCode() != 0)  // the intro is in an interior's area
++        if (v[21] == 0.0f)
 +        {
-+            CGame::currArea = 0;
-+            CStreaming::RemoveBuildingsNotInArea(0);
-+            FindPlayerPed()->SetAreaCode(0);
++            CHud::m_Wants_To_Draw_Hud = false;
++            CHud::bScriptDontDisplayRadar = true;
++            CTheScripts::bDisplayHud = false;
++        }
++        // the scene's area (the intro is in an interior's area): the main map's, 0, or an interior's
++        if (CGame::currArea != (int)v[20] || FindPlayerPed()->GetAreaCode() != (int)v[20])
++        {
++            CGame::currArea = (int)v[20];
++            CStreaming::RemoveBuildingsNotInArea((int)v[20]);
++            FindPlayerPed()->SetAreaCode((int)v[20]);
 +            CTimeCycle::StopExtraColour(false);
 +            CStreaming::LoadScene(CVector(v[0], v[1], v[2]));
 +        }
@@ -206,7 +210,7 @@ index aeb780944..217d69f30 100644
  
  void CGame::GenerateTempPedAtStartOfNetworkGame()
 diff --git a/src/Game/FrontEnd/Frontend.cpp b/src/Game/FrontEnd/Frontend.cpp
-index cea1986af..d873f3406 100644
+index cea1986af..3ca4bcde0 100644
 --- a/src/Game/FrontEnd/Frontend.cpp
 +++ b/src/Game/FrontEnd/Frontend.cpp
 @@ -1,4 +1,5 @@
@@ -215,11 +219,29 @@ index cea1986af..d873f3406 100644
  // ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
  #include "../Core/Camera.h"
  #include "Menus.h"
-@@ -1980,6 +1981,21 @@ void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *Headin
+@@ -1980,6 +1981,39 @@ void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *Headin
  
  void CMenuManager::Process()
  {
 +    // side-by-side scene hook (port/linux/tools/scene-hook.patch): $GTASA_LOAD_SLOT loads that slot from the main menu
++    // $GTASA_SCENE_MENU: the main menu as it is: "applied" in $GTASA_SCENE_READY 100 frames after it first shows,
++    // "ready" 200 frames later
++    if (m_field5c && m_MainMenu && getenv("GTASA_SCENE_MENU"))
++    {
++        static int menuFrames;
++        menuFrames++;
++        if (menuFrames == 100 || menuFrames == 300)
++        {
++            const char *ready = getenv("GTASA_SCENE_READY");
++            FILE *file = ready ? fopen(ready, "w") : NULL;
++            if (file)
++            {
++                fprintf(file, "%s %d\n", menuFrames == 100 ? "applied" : "ready", menuFrames);
++                fclose(file);
++            }
++            fprintf(stderr, "scene: menu %s\n", menuFrames == 100 ? "applied" : "ready");
++        }
++    }
 +    static bool sceneLoadAsked;
 +    if (m_field5c && m_MainMenu && !sceneLoadAsked && getenv("GTASA_LOAD_SLOT"))
 +    {

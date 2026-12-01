@@ -15,8 +15,10 @@ worktree (`git apply port/linux/tools/scene-hook.patch`) and build there, the Wi
 function or data the original hasn't, and the hook has both) and the port with CMake. With $GTASA_SCENE set, the hook
 skips every cutscene, and once none has run for 30 frames loads the scene around a fixed camera, puts the player and
 a car of fixed colours in it, and from then on holds the clock, the weather and the camera every frame, with no peds,
-no traffic and no HUD; it writes "applied" then "ready" (some frames later) into $GTASA_SCENE_READY. The matching exes
-are never touched.
+no traffic and no HUD; it writes "applied" then "ready" (some frames later) into $GTASA_SCENE_READY. A scene may name
+an area (an interior's: the restaurant's 1, the Four Dragons' 10) and keep the HUD (grove-hud). The "menu" scene sets
+$GTASA_SCENE_MENU instead: no game is started, and the main menu is grabbed 300 frames after it first shows (the mouse
+cursor is wherever each Xvfb's pointer is). The matching exes are never touched.
 
 windows: the exe runs under wine (D3D9 by wined3d, on GL) with tools/playtest.py's recipe: a prefix of its own made
 under --work (never ~/.wine), its user folders real ones, sound through ALSA's null device, the intro's logos and
@@ -92,6 +94,19 @@ SCENES = {
                       ped=(2470, -1672, 13.5, 0), car=(411, 2482, -1662, 13.5, 90, 3, 1)),
     "skyline": dict(camera=(2330, -1560, 60), look=(1550, -1300, 50), clock=(17, 0), weather=1,
                     ped=(2475, -1668, 13.5, 270), car=(0, 0, 0, 0, 0, 0, 0)),
+    "menu": dict(menu=True),  # the main menu, before any game ($GTASA_SCENE_MENU)
+    "grove-hud": dict(camera=(2445, -1680, 22), look=(2490, -1660, 14), clock=(12, 0), weather=1,
+                      ped=(2475, -1668, 13.5, 270), car=(411, 2482, -1662, 13.5, 90, 1, 1), hud=True),
+    "copcar-envmap": dict(camera=(2477.5, -1657.5, 14.8), look=(2482, -1662, 13.6), clock=(12, 0), weather=1,
+                          ped=(2470, -1672, 13.5, 0), car=(596, 2482, -1662, 13.5, 90, 0, 1)),
+    "casino-envmap": dict(camera=(2070, 1483, 20), look=(2135, 1483, 25), clock=(12, 0), weather=1,
+                          ped=(2075, 1480, 11, 90), car=(0, 0, 0, 0, 0, 0, 0)),
+    "flamingo-envmap": dict(camera=(2020, 1150, 25), look=(1940, 1177, 35), clock=(12, 0), weather=1,
+                            ped=(2025, 1150, 11, 90), car=(0, 0, 0, 0, 0, 0, 0)),
+    "restaurant-dual": dict(camera=(452, -18, 1001.5), look=(444, -8, 1001), clock=(12, 0), weather=1,
+                            ped=(452, -16, 999.7, 0), car=(0, 0, 0, 0, 0, 0, 0), area=1),
+    "fourdragons-env": dict(camera=(1956, 1001, 995), look=(1956, 993, 994), clock=(12, 0), weather=1,
+                            ped=(1955, 984, 992.5, 0), car=(0, 0, 0, 0, 0, 0, 0), area=10),
 }
 SETTLE_FRAMES = 200
 APPLY_TIMEOUT = 300
@@ -104,7 +119,11 @@ TRIES = 3
 
 def scene_spec(name):
     s = SCENES[name]
+    if s.get("menu"):
+        return ""
     values = [*s["camera"], *s["look"], *s["clock"], s["weather"], *s["ped"], *s["car"]]
+    if s.get("area") or s.get("hud"):
+        values += [s.get("area", 0), 1 if s.get("hud") else 0]
     return " ".join("%g" % v for v in values)
 
 
@@ -167,6 +186,8 @@ def run_windows_once(exe, scene, out, work, save=False, load=None):
         os.makedirs(user)
         shutil.copyfile(load, os.path.join(user, SAVE_NAME % 1))
         env["GTASA_LOAD_SLOT"] = "0"
+    elif SCENES[scene].get("menu"):
+        env["GTASA_SCENE_MENU"] = "1"
     else:
         env["GTASA_SCENE"] = scene_spec(scene)
         env["GTASA_SCENE_FRAMES"] = str(SETTLE_FRAMES)
@@ -186,14 +207,15 @@ def run_windows_once(exe, scene, out, work, save=False, load=None):
 
             def poke():
                 playtest.focus(env)
-                if not load:  # through the menu: "Start Game", "New Game"
+                if not load and not SCENES[scene].get("menu"):  # through the menu: "Start Game", "New Game"
                     subprocess.run(["xdotool", "key", "--clearmodifiers", "Return"], env=env)
 
             time.sleep(10)
             if load:
                 if wait_marker(ready, "loaded", APPLY_TIMEOUT, game, poke):
                     result = " ".join(marker(ready))
-            elif wait_marker(ready, "applied", APPLY_TIMEOUT, game, poke):
+            # the menu scene's "applied" may come and go before the first look: its "ready" will do
+            elif wait_marker(ready, "ready" if SCENES[scene].get("menu") else "applied", APPLY_TIMEOUT, game, poke):
                 playtest.focus(env)
                 if wait_marker(ready, "ready", READY_TIMEOUT, game):
                     subprocess.run(["import", "-window", "root", "-depth", "8", shot], env=env, check=True)
@@ -247,6 +269,8 @@ def run_linux(game_path, scene, out, save=False, load=None, renderer=None):
         os.makedirs(user)
         shutil.copyfile(load, os.path.join(user, SAVE_NAME % 1))
         env["GTASA_LOAD_SLOT"] = "0"
+    elif SCENES[scene].get("menu"):
+        env["GTASA_SCENE_MENU"] = "1"
     else:
         env.update(GTASA_PORT_PLAY="1", GTASA_SCENE=scene_spec(scene), GTASA_SCENE_FRAMES=str(SETTLE_FRAMES))
         if save:
