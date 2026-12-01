@@ -406,6 +406,16 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   mirrored scene) takes the same turn as the shadow camera, but no mirror was in view in the checked frames. Peds'
   real-time shadows need the effects quality at high (the player) or very high (every ped), as on PC; at low and
   medium PC draws the `shad_ped` blob instead (not checked here).
+- **D3D9's pixel centres** (#4744). D3D9 puts a pixel's centre at whole screen coordinates, GL (and Vulkan) half way
+  between them, and PC's RenderWare passes Im2D's screen coordinates to D3D9 as they are. PC's game counts on it:
+  `CShadowCamera`'s resample and blur passes give their quads D3D9's half texel (`TEXELOFFSET`, 0.5; Android's is 0),
+  so on D3D9 each pass samples between texels (a 2x2 box) and the four blur passes soften CJ's real-time shadow.
+  Drawn at GL's centres, each pass sampled a texel centre instead: no blur, and the image moved a texel up and left
+  each blur pass (half a texel in the resample), 5 of the 64 texels on each axis in all, about 20 cm in the shadow
+  camera's view (`side-by-side.py`'s shadow scenes: a sharp shadow off its place by 10-15 pixels at 800x600). Im2D's
+  projection (`baim2dgl.cpp`) now draws a vertex half a pixel right and down, where D3D9 put it, and the 3D view
+  (`_rwOpenGLCameraBeginUpdate`) is moved the same half pixel in clip space, so a camera texture holds what PC's
+  held where PC's had it. Every 2D and 3D draw moves by that half pixel, as on D3D9.
 - **D3D9's lighting, material colour, blending, alpha test and fog** (#4602, #4580, #4625, lx22), each place marked
   `PC:`/`PC D3D9:`:
   - the shaders light as D3D9's fixed function does with the `D3DMATERIAL9` that `RwD3D9SetSurfaceProperties` sets
