@@ -816,6 +816,41 @@ It reports OpenGL ES 3.2 on llvmpipe, plays Logo.mpg and GTAtitles.mpg through F
 (a splash sprite's texture pointer is bad), which neither the x86-64 windowed build nor the headless arm64 build does:
 #4670's follow-up. The same offscreen driver runs the x86-64 build with no display too.
 
+## CI
+
+`.github/workflows/linux-port.yml` (#4708): on pull requests that touch `port/**`, `src/**`, `thirdparty/**`,
+`nix/linux-port-shell.nix` or the workflow, and by hand (`workflow_dispatch`), on `ubuntu-24.04`. It's separate from
+`verify.yml`, whose `gates` stays the one required check. No secrets and no game files: the SDK headers (RenderWare,
+EAX 4.0, DirectX) come from the public toolchain zip, checked against `config/deps-zip.sha256`.
+
+- `build (i386)` and `build (x86-64)`: the nix shell (`--arg x64 true` for x86-64), configured with each layer forced
+  (`-DGTASA_PORT_WINDOW=sdl2 -DGTASA_PORT_RENDERER=gles2 -DGTASA_PORT_AUDIO=openal -DGTASA_PORT_USERTRACKS=ffmpeg
+  -DGTASA_PORT_MOVIES=ffmpeg`), so a library that goes missing fails the configure rather than falling back to a null
+  layer; `build (i386 headless)`: `-DGTASA_PORT_WINDOW=headless`; `build (i386, Ubuntu's packages)`: the runner's own
+  shell with the [Dependencies](#dependencies) Debian/Ubuntu line, `CC=clang CXX=clang++` and
+  `PKG_CONFIG_LIBDIR=/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig`, the way the README gives for a
+  distribution.
+- Each checks the executable's machine (`readelf`) and prints its libraries (`ldd`), then a **start with no game
+  files**: `port/linux/tools/start-check.sh` runs it in a scratch `HOME` with an empty environment, five ways (no data
+  folder, `--data` empty, `--data=` missing, `$GTASA_DATA` empty, `$XDG_DATA_HOME` set): each must exit with status 1
+  and the data-folder message within 60 s, and the user folder (`~/.local/share/gtasa-pc`, `$XDG_DATA_HOME/gtasa-pc`)
+  must have been made.
+- The SDL2 builds then run the **render check**, `port/linux/tools/render-check.sh`: `$GTASA_PORT_RENDER_CHECK` makes
+  the game's window and its GL ES 2.0 context as the renderer does, prints GL's vendor, renderer and version, clears
+  and shows one frame, and exits 0 if GL reported no error (the same check as the macOS port's, #4679). It runs on
+  SDL's offscreen video driver, so EGL with no X server, and must report Mesa's llvmpipe. Nix's Mesa isn't where
+  libglvnd looks outside NixOS (`/run/opengl-driver`), so EGL is given its vendor file
+  (`__EGL_VENDOR_LIBRARY_FILENAMES`, from the shell's `$buildInputs`); Ubuntu's is found as it is.
+- Each job uploads `gta_sa` as an artifact, kept 7 days.
+
+Locally (with `bwrap` per the sandbox rule; neither needs a display):
+
+```sh
+bash port/linux/tools/start-check.sh build/linux/gta_sa
+GTASA_START_ENV=__EGL_VENDOR_LIBRARY_FILENAMES=<Mesa>/share/glvnd/egl_vendor.d/50_mesa.json \
+  bash port/linux/tools/render-check.sh build/linux/gta_sa
+```
+
 ## Inventory
 
 `port/linux/tools/inventory.py` counts Windows-only names in the code of `src/Game` and `src/RenderWare` (933 files,

@@ -809,6 +809,51 @@ void PortWindowGetDrawableSize(int *width, int *height)
 
 void *PortWindowGLGetProcAddress(const char *name) { return SDL_GL_GetProcAddress(name); }
 
+// $GTASA_PORT_RENDER_CHECK: the window and its GL ES 2.0 context, as the renderer makes them, one cleared frame, and
+// out, before the data folder is looked for (no game files needed): the CI's check that the GL ES context starts
+// (Mesa's llvmpipe on SDL's offscreen driver on Linux, .github/workflows/linux-port.yml)
+int PortWindowRenderCheck()
+{
+    typedef const unsigned char *(*GetStringFunction)(unsigned);
+    typedef void (*ClearColorFunction)(float, float, float, float);
+    typedef void (*ClearFunction)(unsigned);
+    typedef unsigned (*GetErrorFunction)();
+    if (!PortWindowInitialise())
+        return 1;
+    int status = 1;
+    if (PortWindowCreate("gtasa-pc render check", 640, 480, false) && PortWindowCreateGLContext()) {
+        PortWindowGLMakeCurrent(true);
+        GetStringFunction getString = (GetStringFunction)SDL_GL_GetProcAddress("glGetString");
+        ClearColorFunction clearColor = (ClearColorFunction)SDL_GL_GetProcAddress("glClearColor");
+        ClearFunction clear = (ClearFunction)SDL_GL_GetProcAddress("glClear");
+        GetErrorFunction getError = (GetErrorFunction)SDL_GL_GetProcAddress("glGetError");
+        if (getString && clearColor && clear && getError) {
+            const unsigned names[] = {0x1f00, 0x1f01, 0x1f02, 0x8b8c};  // GL_VENDOR, _RENDERER, _VERSION, GLSL's
+            const char *labels[] = {"vendor", "renderer", "version", "shading language"};
+            for (int i = 0; i < 4; i++) {
+                const unsigned char *text = getString(names[i]);
+                fprintf(stderr, "render check: GL %s: %s\n", labels[i], text ? (const char *)text : "(none)");
+            }
+            clearColor(0.0f, 0.0f, 0.0f, 1.0f);
+            clear(0x4000 | 0x100 | 0x400);  // colour, depth, stencil
+            PortWindowSwap(false);
+            unsigned error = getError();
+            int pointWidth, pointHeight, pixelWidth, pixelHeight;
+            SDL_GetWindowSize(window, &pointWidth, &pointHeight);
+            SDL_GL_GetDrawableSize(window, &pixelWidth, &pixelHeight);
+            fprintf(stderr, "render check: window %dx%d, drawable %dx%d, GL error 0x%x, video driver %s\n", pointWidth,
+                    pointHeight, pixelWidth, pixelHeight, error, SDL_GetCurrentVideoDriver());
+            status = error == 0 && getString(0x1f02) ? 0 : 1;
+        } else
+            fprintf(stderr, "render check: no glGetString/glClear from the context\n");
+        PortWindowGLMakeCurrent(false);
+    }
+    PortWindowDestroy();
+    PortWindowShutdown();
+    fprintf(stderr, "render check: %s\n", status == 0 ? "ok" : "failed");
+    return status;
+}
+
 void PortWindowMessageBox(bool error, const char *title, const char *text)
 {
     fprintf(stderr, "%s: %s: %s\n", error ? "error" : "warning", title ? title : "", text ? text : "");

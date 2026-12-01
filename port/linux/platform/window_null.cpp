@@ -90,3 +90,8 @@ bool PortWindowCreateGLContext() { return false; }
 void PortWindowGLMakeCurrent(bool) {}
 void PortWindowGetDrawableSize(int *width, int *height) { *width = *height = 0; }
 void *PortWindowGLGetProcAddress(const char *) { return 0; }
+int PortWindowRenderCheck()
+{
+    fprintf(stderr, "render check: the headless build has no window or GL context\n");
+    return 1;
+}

@@ -140,6 +140,9 @@ void PortWindowGLMakeCurrent(bool current);
 // the window's size in pixels, which the renderer scales the game's back buffer to
 void PortWindowGetDrawableSize(int *width, int *height);
 void *PortWindowGLGetProcAddress(const char *name);
+// $GTASA_PORT_RENDER_CHECK: makes the window and its GL context, clears and shows one frame, and returns the exit
+// status (0: the context works); the headless layer fails it
+int PortWindowRenderCheck();
 void PortWindowMessageBox(bool error, const char *title, const char *text);
 // true for the headless build: no window, no display
 bool PortWindowIsHeadless();
