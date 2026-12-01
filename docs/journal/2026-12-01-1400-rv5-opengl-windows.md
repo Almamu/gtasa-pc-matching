@@ -48,9 +48,9 @@ unchanged (gates in the PR).
 
 **Not done** (sub-issues of #4682):
 
-- **Vulkan on Windows** needs shaderc (glslang) for Windows: nixpkgs has none (glslang isn't available for
+- **Vulkan on Windows** (#4724) needs shaderc (glslang) for Windows: nixpkgs has none (glslang isn't available for
   i686-windows), so it needs a new source; asked in its issue.
-- A real full-screen mode change and the GL frame's screenshot (psGrabScreen gets a black surface).
+- #4725: a real full-screen mode change and the GL frame's screenshot (psGrabScreen gets a black surface).
 
 **Learned:**
 
