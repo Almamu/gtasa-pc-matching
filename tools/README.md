@@ -30,7 +30,8 @@ these it needs Python 3.8 or later with `capstone`, `deps/`, and GNU ld.
 | `archives.py` | RenderWare's libraries as LIB.EXE archives, for LINK 7.0 |
 | `coff.py` | Reads COFF objects, and readies cl's for the linker script to place function by function |
 | `vc7.py` | Runs the compilers in `deps/` (natively on Windows, through wine elsewhere) |
-| `modern.py` | Compiles `src/` with a modern clang for Windows, against `deps/`'s headers, and reports what each file gives; nothing is linked (#3741, [ide/README.md](../ide/README.md#a-modern-compiler-3741)) |
+| `modern.py` | Compiles `src/` with a modern clang for Windows, against `deps/`'s headers, and reports what each file gives; `--link` links the clang-built non-matching exe (#3741, #4684, [ide/README.md](../ide/README.md#a-modern-compiler-3741)) |
+| `modernlink.py` | `modern.py --link`'s link: the non-matching objects in link7.py's order, the libraries and resources, linked by lld-link (#4684) |
 
 ## Getting the toolchain
 
