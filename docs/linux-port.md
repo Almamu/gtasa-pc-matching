@@ -1183,6 +1183,24 @@ deadlock between the render queue's thread and the window's, fixed but not yet r
 the window's events above), #4766 (white boxes in the GDI capture on the HD 630), #4767 (D3D9 at
 640x480), #4768 (RWMBR's full screen), #4769 (`RwGrabScreen` black on OpenGL/Vulkan).
 
+**Re-run after #4772** (2026-12-01, win1). I rebuilt the clang exe from #4772's head (366daf5b4, as merged): the main
+thread's waits on the render queue answer the window. It has Vulkan and the scene hook, with its PDB next to it.
+Each run had a 90 s cap and no retry, and a stack sample was ready to take on a hang. No run hung:
+
+| renderer | GTX 1050 (`gta_sa.exe`) | HD 630 (another name) |
+|---|---|---|
+| OpenGL | menu, then grove-noon ready at frame 303 (20 s); was the hang after Start Game | menu and grove-noon ready; GDI still captures white boxes |
+| Vulkan | menu and grove-noon ready | menu (9 s), then grove-noon ready (19 s); was never reaching the menu |
+
+So #4763's two failures were the deadlock #4772 fixed. `nvidia-smi` lists the `gta_sa.exe` runs as C+G processes on
+the GTX 1050, and the other name draws only on the Intel. On NVIDIA the game's frame is now centred and pillarboxed
+in the 1920x1080 screen, at grove-noon with both renderers and at the Vulkan menu. The OpenGL menu's capture is
+still offset to the right. The mode still isn't changed (#4768).
+
+The HD 630's white boxes on black (#4766) now show with **Vulkan too**, at the menu and in grove-noon. So they come
+from how GDI captures the Intel's presented window, or from the Intel present path, not from GL. The game reaches its
+markers and the Intel's 3D engine is busy (22-32%). Whether the panel shows the frame has to be checked by eye.
+
 **DirectSound's levels and panning** (#4651; `port/linux/tools/dslevels.cpp`, the same program on both sides).
 On Windows it runs on real DirectSound and measures the output by WASAPI loopback inside the program (no recorder,
 no Stereo Mix, no setting changed). On Linux it runs on the port's `dsound_openal.cpp` and `dslevels.py` measures
