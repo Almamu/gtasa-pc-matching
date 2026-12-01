@@ -19,6 +19,7 @@ window every 4 s. Changes in play: 800x600 (the start), 1920x1080, 1024x768, 128
   frame zoomed in. The trace said the camera was still the old mode's size when the mode changed:
   `mode 14 1920x1080 camera 800x600`, then `1024x768 camera 1920x1080`, `1280x1024 camera 1024x768`, and so on.
 - **After:** `camera` is the new mode's size at every change, and every frame after a change is evenly filtered.
+- OpenGL (llvmpipe), the same sequence: the same lit 1024x1024 rectangle before the fix, and clean frames after it.
 
 **Cause.** PC's `CSettings__SetCurrentVideoMode` (osw.cpp) calls `RwD3D9ChangeVideoMode`, then
 `CPostEffects::SetupBackBufferVertex`, which sizes the post effects' front buffer from the camera raster: the next
@@ -34,9 +35,18 @@ game sizes it. The Linux port already had this fix in its own `CSettings__SetCur
 The Windows exe compiles PC's osw.cpp, which has no such step.
 
 **Fix.** `PortWindowSetVideoMode` (window_win32.cpp) sends the mode's own `WM_SIZE` last, as D3D9's window of the
-mode's size would. It works the same once #4778 lands (the display's mode really changes, the window covers the
-monitor at that mode): there the system's `WM_SIZE` already has the mode's size, and the extra one changes nothing. It
-still matters on #4778's borderless paths (the desktop's own size, a failed change, `GTASA_PORT_BORDERLESS`).
+mode's size would.
+
+**With #4778** (rv10's real display mode change, open), checked with its branch's port changes on this main and no fix
+of mine: when the display really changes, the window covers a monitor of the mode's size, the system's `WM_SIZE` has
+the mode's size, and the camera followed at every change (1024x768, 1280x1024, 640x480). On its borderless path
+(`GTASA_PORT_BORDERLESS=1` here; also a mode of the desktop's own size, or a failed change) the bug is the same as on
+main: 640x480 -> 1280x1024 drew most of the frame darker, and 800x600 -> 1280x1024 left a darker band right of 1024,
+with the trace's camera one mode behind. So the fix is still needed once #4778 lands. There the extra `WM_SIZE`
+changes nothing after a real change. The two touch the same function, so whichever lands second keeps the
+`SendMessageA` as the last line of #4778's `PortWindowSetVideoMode`. (With #4778 the D3D9 list's index 0 is the
+desktop's windowed mode, and my hook picked it for 1920x1080. The menu offers only full-screen modes, so those
+changes aren't counted.)
 
 **Linux port:** the same changes on its Vulkan and GL backends (Xvfb 1920x1080, lavapipe/llvmpipe, `GTASA_PORT_PLAY`)
 have the camera at the new size at each change (osw_linux.cpp's `rsCAMERASIZE`), with no lit rectangle. It was
