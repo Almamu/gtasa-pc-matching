@@ -7,14 +7,17 @@
 #include "port_semaphore.h"
 
 #include <dirent.h>
+#include <algorithm>
 #include <errno.h>
 #include <fcntl.h>
+#include <fnmatch.h>
 #include <pthread.h>
 #include <stdio.h>
 #include <string>
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
+#include <vector>
 
 // the compat header's renames of the CRT's file calls are what this file implements
 #undef fopen
@@ -25,6 +28,7 @@ extern "C" const IID IID_IUnknown = {0x00000000, 0x0000, 0x0000, {0xC0, 0, 0, 0,
 extern "C" const IID IID_IStream = {0x0000000C, 0x0000, 0x0000, {0xC0, 0, 0, 0, 0, 0, 0, 0x46}};
 // COM has nothing to start here: the audio device (audio/dsound_openal.cpp) is a plain C++ object
 extern "C" HRESULT WINAPI CoInitialize(LPVOID) { return S_OK; }
+extern "C" void WINAPI CoUninitialize(void) {}
 
 // osw.cpp's CreateVideoPlayer widens the movie's name for DirectShow's RenderFile: the game's names are ASCII
 extern "C" int WINAPI MultiByteToWideChar(UINT, DWORD, LPCSTR from, int fromLength, WCHAR *to, int toLength)
@@ -41,7 +45,7 @@ extern "C" int WINAPI MultiByteToWideChar(UINT, DWORD, LPCSTR from, int fromLeng
 
 namespace {
 
-enum HandleKind { HANDLE_FILE, HANDLE_THREAD, HANDLE_SEMAPHORE };
+enum HandleKind { HANDLE_FILE, HANDLE_THREAD, HANDLE_SEMAPHORE, HANDLE_FIND };
 
 struct Handle {
     HandleKind kind;
@@ -79,6 +83,20 @@ struct SemaphoreHandle : Handle {
     PortSemaphore semaphore;
     SemaphoreHandle(LONG initial) : Handle(HANDLE_SEMAPHORE), semaphore((unsigned)initial) {}
 };
+
+// FindFirstFileA's search: the folder's matching entries, read at once and sorted
+struct FindHandle : Handle {
+    std::string folder;
+    std::vector<std::string> names;
+    size_t next;
+    FindHandle() : Handle(HANDLE_FIND), next(0) {}
+};
+
+bool NameBefore(const std::string &a, const std::string &b)
+{
+    int order = strcasecmp(a.c_str(), b.c_str());
+    return order != 0 ? order < 0 : a < b;
+}
 
 __thread DWORD lastError;
 // the thread CreateThread started this one as, for SuspendThread's cooperative stop (Sleep)
@@ -268,6 +286,85 @@ DWORD WINAPI GetFileSize(HANDLE file, LPDWORD sizeHigh)
 
 BOOL WINAPI DeleteFileA(LPCSTR name) { return unlink(ResolvePath(name).c_str()) == 0; }
 
+// A file's attributes as Win32 has them: a folder, or a plain file. stat follows symbolic links, which stand for the
+// Windows shell's shortcuts here (a link to a folder is a folder)
+static DWORD AttributesOf(const std::string &path)
+{
+    struct stat info;
+    if (stat(path.c_str(), &info) != 0)
+        return INVALID_FILE_ATTRIBUTES;
+    return S_ISDIR(info.st_mode) ? FILE_ATTRIBUTE_DIRECTORY : FILE_ATTRIBUTE_NORMAL;
+}
+
+DWORD WINAPI GetFileAttributesA(LPCSTR name)
+{
+    DWORD attributes = AttributesOf(ResolvePath(name));
+    if (attributes == INVALID_FILE_ATTRIBUTES)
+        lastError = FromErrno(errno);
+    return attributes;
+}
+
+static void FillFindData(FindHandle *find, const std::string &name, LPWIN32_FIND_DATAA data)
+{
+    memset(data, 0, sizeof(*data));
+    DWORD attributes = AttributesOf(find->folder + "/" + name);
+    data->dwFileAttributes = attributes == INVALID_FILE_ATTRIBUTES ? FILE_ATTRIBUTE_NORMAL : attributes;
+    strncpy(data->cFileName, name.c_str(), MAX_PATH - 1);
+}
+
+// The pattern is a folder and a mask ("...\User Tracks\\*.*"): the folder's entries matching the mask without case,
+// "." and ".." among them as Win32 gives them, in name order as NTFS keeps a folder (readdir's order is the file
+// system's own), so a scan lists a folder's files in the same order as on Windows
+HANDLE WINAPI FindFirstFileA(LPCSTR pattern, LPWIN32_FIND_DATAA data)
+{
+    std::string text(pattern ? pattern : "");
+    size_t slash = text.find_last_of("\\/");
+    std::string folder = slash == std::string::npos ? "." : text.substr(0, slash);
+    std::string mask = slash == std::string::npos ? text : text.substr(slash + 1);
+    // Win32's "*.*" is every name, with a dot or not
+    if (mask == "*.*")
+        mask = "*";
+    FindHandle *find = new FindHandle;
+    find->folder = folder.empty() ? "/" : ResolvePath(folder.c_str());
+    DIR *dir = opendir(find->folder.c_str());
+    if (!dir) {
+        lastError = FromErrno(errno);
+        delete find;
+        return INVALID_HANDLE_VALUE;
+    }
+    while (struct dirent *entry = readdir(dir))
+        if (fnmatch(mask.c_str(), entry->d_name, FNM_CASEFOLD) == 0)
+            find->names.push_back(entry->d_name);
+    closedir(dir);
+    if (find->names.empty()) {
+        lastError = 2;  // ERROR_FILE_NOT_FOUND
+        delete find;
+        return INVALID_HANDLE_VALUE;
+    }
+    std::sort(find->names.begin(), find->names.end(), NameBefore);
+    FillFindData(find, find->names[find->next++], data);
+    return find;
+}
+
+BOOL WINAPI FindNextFileA(HANDLE object, LPWIN32_FIND_DATAA data)
+{
+    FindHandle *find = static_cast<FindHandle *>(object);
+    if (find->next >= find->names.size()) {
+        lastError = 18;  // ERROR_NO_MORE_FILES
+        return FALSE;
+    }
+    FillFindData(find, find->names[find->next++], data);
+    return TRUE;
+}
+
+BOOL WINAPI FindClose(HANDLE object)
+{
+    if (!object || object == INVALID_HANDLE_VALUE)
+        return FALSE;
+    delete static_cast<FindHandle *>(object);
+    return TRUE;
+}
+
 BOOL WINAPI CloseHandle(HANDLE object)
 {
     if (!object || object == INVALID_HANDLE_VALUE)
@@ -349,6 +446,16 @@ DWORD WINAPI SuspendThread(HANDLE object)
     DWORD previous = (DWORD)thread->suspendCount++;
     pthread_mutex_unlock(&thread->lock);
     return previous;
+}
+
+// Win32 stops the thread at once; here it's cancelled at its next cancellation point (a file call). Only
+// CUserTracksStuff::CancelScan calls it, and nothing calls that
+BOOL WINAPI TerminateThread(HANDLE object, DWORD)
+{
+    ThreadHandle *thread = static_cast<ThreadHandle *>(object);
+    if (!thread || !thread->started)
+        return FALSE;
+    return pthread_cancel(thread->thread) == 0;
 }
 
 // Thread priorities are the scheduler's on Linux; the game only ever asks for normal ones

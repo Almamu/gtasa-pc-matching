@@ -115,6 +115,34 @@ else()
   message(STATUS "Linux port: audio null")
 endif()
 
+# The user tracks (phase 3, docs/linux-port.md#user-tracks): PC's AEUserRadioTrackManager.cpp compiled as it is (its
+# scan of "User Tracks", the tracks files, the play modes), with audio/usertracks_ffmpeg.cpp's QuickTime and Windows
+# Media decoders on FFmpeg (libavformat, libavcodec, libswresample); without FFmpeg, stubs/usertracks_null.cpp offers
+# no tracks
+set(GTASA_PORT_USERTRACKS "auto" CACHE STRING "The user tracks: ffmpeg, null, or auto (ffmpeg if found)")
+set_property(CACHE GTASA_PORT_USERTRACKS PROPERTY STRINGS auto ffmpeg null)
+if(PKG_CONFIG_FOUND AND NOT GTASA_PORT_USERTRACKS STREQUAL "null")
+  pkg_check_modules(FFMPEG_AUDIO IMPORTED_TARGET libavformat libavcodec libavutil libswresample)
+endif()
+if(GTASA_PORT_USERTRACKS STREQUAL "ffmpeg" AND NOT FFMPEG_AUDIO_FOUND)
+  message(FATAL_ERROR "GTASA_PORT_USERTRACKS is ffmpeg, but pkg-config finds no (i386) FFmpeg")
+endif()
+# (pkg-config's result is cached: a switch to null after a configure that found it must still drop it)
+set(USERTRACKS_FFMPEG OFF)
+if(FFMPEG_AUDIO_FOUND AND NOT GTASA_PORT_USERTRACKS STREQUAL "null")
+  set(USERTRACKS_FFMPEG ON)
+endif()
+if(USERTRACKS_FFMPEG)
+  list(REMOVE_ITEM GTASA_PLATFORM_UNITS src/Game/Audio/AEUserRadioTrackManager.cpp)
+  set(USERTRACKS_SOURCE audio/usertracks_ffmpeg.cpp)
+  # FFmpeg's headers are C99 and newer C++'s
+  set_property(SOURCE audio/usertracks_ffmpeg.cpp APPEND PROPERTY COMPILE_OPTIONS -std=gnu++11)
+  message(STATUS "Linux port: user tracks FFmpeg")
+else()
+  set(USERTRACKS_SOURCE stubs/usertracks_null.cpp)
+  message(STATUS "Linux port: user tracks null")
+endif()
+
 file(GLOB_RECURSE GAME_SOURCES RELATIVE ${ROOT} CONFIGURE_DEPENDS ${ROOT}/src/Game/*.cpp ${ROOT}/src/Game/*.c)
 file(GLOB_RECURSE RW_SOURCES RELATIVE ${ROOT} CONFIGURE_DEPENDS ${ROOT}/src/RenderWare/*.c)
 set(SURVEY_SOURCES)
@@ -326,10 +354,16 @@ endif()
 
 # the ones that read the game's headers get its flags (the precompiled header's text, /J)
 set(PLATFORM_GAME_SOURCES platform/osw_linux.cpp platform/cdstream_linux.cpp platform/aliases.cpp ${WINDOW_SOURCE}
-    ${RENDER_SOURCE} stubs/usertracks_null.cpp)
+    ${RENDER_SOURCE})
 set(PLATFORM_SOURCES platform/win32.cpp platform/crt.c platform/paths.cpp platform/settings.cpp platform/dinput_port.cpp
     ${MOVIE_SOURCE}
     ${PLATFORM_GAME_SOURCES})
+if(USERTRACKS_FFMPEG)
+  list(APPEND PLATFORM_SOURCES ${USERTRACKS_SOURCE})
+else()
+  list(APPEND PLATFORM_GAME_SOURCES ${USERTRACKS_SOURCE})
+  list(APPEND PLATFORM_SOURCES ${USERTRACKS_SOURCE})
+endif()
 if(OPENAL_FOUND)
   list(APPEND PLATFORM_SOURCES ${AUDIO_SOURCES})
 else()
@@ -355,6 +389,9 @@ endif()
 if(FFMPEG_FOUND)
   target_link_libraries(gtasa_platform PRIVATE PkgConfig::FFMPEG)
 endif()
+if(USERTRACKS_FFMPEG)
+  target_link_libraries(gtasa_platform PRIVATE PkgConfig::FFMPEG_AUDIO)
+endif()
 
 # The game: every port unit, RenderWare, the libraries and the platform layer
 add_executable(gta_sa $<TARGET_OBJECTS:gtasa_game> $<TARGET_OBJECTS:gtasa_renderware>
@@ -375,6 +412,9 @@ if(OPENAL_FOUND)
 endif()
 if(FFMPEG_FOUND)
   target_link_libraries(gta_sa PRIVATE PkgConfig::FFMPEG)
+endif()
+if(USERTRACKS_FFMPEG)
+  target_link_libraries(gta_sa PRIVATE PkgConfig::FFMPEG_AUDIO)
 endif()
 
 # the platform units, compiled as they are: not built by default, there for compile-report.py's count

@@ -27,6 +27,7 @@ typedef struct tagSTATSTG {
 extern "C" const IID IID_IUnknown;
 /* COM's start-up, which the audio device units call before DirectSound (platform/win32.cpp: nothing to start) */
 extern "C" HRESULT WINAPI CoInitialize(LPVOID reserved);
+extern "C" void WINAPI CoUninitialize(void);
 extern "C" const IID IID_IStream;
 static inline bool operator==(const GUID &a, const GUID &b) { return memcmp(&a, &b, sizeof(GUID)) == 0; }
 static inline bool operator!=(const GUID &a, const GUID &b) { return !(a == b); }

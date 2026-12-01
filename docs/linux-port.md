@@ -84,7 +84,11 @@ exes, the normal sha256, try-func, the non-matching link, LINK 7's check, the co
 
 Since then (phase 2): `Renderer/StencilShadows.cpp` (#4451) leaves out its d3d8.h GUIDs the same way, and under
 `GTA_PORT` with gcc or clang takes the address of its inline `AreStencilShadowsEnabled`, so the compiler emits the
-out-of-line copy that Shadows.cpp and specialfx.cpp call (cl's 70f9b0).
+out-of-line copy that Shadows.cpp and specialfx.cpp call (cl's 70f9b0). Phase 3 (#4460): `Audio/AEUserRadioTrackManager.cpp`
+leaves out its shell and Windows Media headers and its shortcut reader under `PLATFORM_LINUX`, declares
+`CAudioFileWindowsMedia`'s members for the port's decoder there, and tests its tracks files' `FILE *` for NULL under
+`GTA_PORT` ([User tracks](#user-tracks)); `Audio/AudioFileQT.h` gives `CAudioFileQT` the port decoder's pointer in
+place of QuickTime's members.
 
 Pad.cpp, ControllerConfig.cpp and Frontend_PC.cpp compile with no change: the port's `prerelease/dinput.h` declares
 the DirectInput 8 subset PC's input code calls, which the platform layer implements ([Input](#input)), and its
@@ -117,7 +121,8 @@ What stands for phases 2-5 (`port/linux/stubs/`), each behind the interface its 
   initialise as on PC. A track goes through the stream thread's states (ready, its play time, stopped) and each sound
   is a second long and doesn't loop, as the ambience's, the cutscenes' and the sound manager's waits and play times
   need (#4578: the game's first frames hung in `StopAmbienceTrack`, then divided by a 0 length);
-- `usertracks_null.cpp`: `CUserTracksStuff` with no tracks, for both audio devices (#4460);
+- `usertracks_null.cpp`: only without FFmpeg (`-DGTASA_PORT_USERTRACKS=null`, or no i386 FFmpeg found; else see
+  [User tracks](#user-tracks)): `CUserTracksStuff` with no tracks, for both audio devices;
 - `movie_null.cpp`: only without FFmpeg or the GL ES 2 renderer (`-DGTASA_PORT_MOVIES=null`, the null renderer, the
   headless build; else see [Movies](#movies-portlinuxmovie)): DirectShow's `CoCreateInstance` makes no filter graph,
   so `CreateVideoPlayer` returns with no `mediaControl` and the movie states go past both movies;
@@ -408,6 +413,43 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   panning), and `+x` (the camera's right in the game's camera-relative positions) is the right channel. DirectSound's
   software 3D panning hasn't been measured on Windows, so whether the sound effects sit as loud against the music as
   on PC is still open (#4651).
+
+### User tracks
+
+PC's user track player, `AEUserRadioTrackManager.cpp`, is compiled **as it is** when pkg-config finds FFmpeg
+(libavformat, libavcodec, libswresample: the system's, `GTASA_PORT_USERTRACKS`: `auto`, `ffmpeg` or `null`, #4460):
+the menu's "Scan user tracks" and the automatic scan at start (`m_PrefsAutoMediaScan`) run its `writeUtraxThread` over
+`User Tracks/` in the [user folder](#folders), writing `sa-ufiles.dat` (the paths) and `sa-utrax.dat` (each track's
+place in it and type) there as on PC; the MP3 player's play modes (radio, random, sequential), the last track, the
+7-second minimum and `CreateDecoder`'s choice of decoder by extension are PC's. `.ogg` and `.wav` go to PC's
+`AEVorbisDecoder` and `AEWaveDecoder` (16-bit stereo WAV only, as on PC). What PC hands to Windows,
+`audio/usertracks_ffmpeg.cpp` does on FFmpeg, behind the same classes and functions:
+
+- `CAudioFileQT` (QuickTime on PC: `.mp3`, `.aac`, `.m4a`, `.mov`) opens the file by its path, as QuickTime's
+  `NewMovieFromFile` does, and gives 16-bit stereo at 44100 Hz, PC's sound converter output;
+- `CAudioFileWindowsMedia` (`AEWMADecoder.cpp`'s, wmvcore on PC: `.wma`, `.wmv`) reads the track through its
+  `CAEDataStream`, as wmvcore's sync reader reads the stream it's given, and gives 16-bit stereo at the track's own
+  rate. PC refused a track that wmvcore didn't give as stereo; FFmpeg's resampler plays a mono one as stereo;
+- `loadQuickTime` and `loadWmvcore` are true, so InitializeUtrax offers both, and `.mp3` stays QuickTime's.
+
+The port's Win32 subset gained what the scan calls: `FindFirstFileA`/`FindNextFileA`/`FindClose` (a folder's entries
+matching the mask without case, sorted by name without case as NTFS lists a folder, so the tracks are numbered as on
+Windows; readdir's order is the file system's own), `GetFileAttributesA` (folder or file), `TerminateThread`
+(`CancelScan`'s, which nothing calls: a pthread cancel) and `CoUninitialize`. Windows' shortcuts (`.lnk`, the shell's
+`IShellLinkA`) have no Linux form: `RetrievePathFromShortcutFile` finds nothing under `PLATFORM_LINUX`, and a symbolic
+link in `User Tracks/` stands for one (stat follows it, so it's scanned as the file or folder it points to). FLAC and
+other extensions PC's table (`audioFileTypes`) doesn't list are left out of the scan, as on PC.
+
+One fix in PC's code for the ports (`GTA_PORT`): `readSaUtraxDat` and `GetTrackPath` test the `FILE *` CFileMgr
+gives as an `s_native` for `<= 0`/`< 0`. On 32-bit Linux a FILE from the stream thread's malloc arena is above 2 GB, so
+the test took it for a failure and every track failed to open; the ports test it for NULL.
+
+Seen on PC's own code paths, not the decoders' (they happen with PC's WAV and Vorbis decoders too), and left for
+follow-ups: a track at another sample rate than the one before it (a 22050 Hz one after 44100) goes silent, as
+`CAEStreamingChannel::Service`'s switch `Stop(false)`s the buffer through a smooth fade that stops it again after the
+switch's `Play` (#4696); and starting the MP3 player can stall with its first track prepared and never played (the radio
+starts the stream from the last frame's status, `RADIO_WAITING_TO_PLAY`, before the stream thread has taken the new
+track; #4697).
 
 To hear nothing and check the sound, render it to a file with OpenAL Soft's wave writer, which runs in real time:
 
@@ -765,7 +807,7 @@ changed in src/](#what-phase-1-changed-in-src), phase 2 StencilShadows.cpp).
 | window, messages, registry, video modes, DirectInput devices, DirectShow movies | win/osw.cpp | `platform/` on SDL2 (see the phases) |
 | CD streaming (overlapped Win32 reads) | IOP/cdstream/eecdstream_osw.cpp | a pthread reader on the Win32 subset's files |
 | audio device (DirectSound, EAX) | AEAudioHardwarePC, AEAudioChannel, AEStaticChannel_PC, AEStreamingChannel, AESmoothFadeThread | Android's OpenAL layer (`OALManagement`) with PC's rates and mixing |
-| user tracks | AEWMADecoder, AudioFileQT, AEUserRadioTrackManager | portable decoders (Vorbis, and WAV; MP3 optional), XDG folder |
+| user tracks | AEWMADecoder, AudioFileQT (AEUserRadioTrackManager only without FFmpeg) | `audio/usertracks_ffmpeg.cpp`'s decoders on FFmpeg, PC's player and scan as they are ([User tracks](#user-tracks)) |
 | Direct3D 9 in the game | Pipes/MBR (4), RwStuff d3d9raster.c, d3d9texdic.c, TexturePool.cpp | PC's pipelines rewritten on Android's GL emulation, PC logic kept |
 | RenderWare's D3D9 driver | driver/d3d9 (14), plugin matfx/skin2/anisot D3D9 (8), world/pipe/p2/mbr/native.c | Android's RWMBR GL driver |
 | x86 asm | driver/common/cpuext.c, ssematml.c | intrinsics under `GTA_PORT` (#4472); cpuext.c's `_rwCPUGetOSName` is Win32's |
@@ -926,7 +968,8 @@ item says what's PC's truth. "Exclude" means don't port it; "PC values" means po
     or a documented loss (#4455). Done (#4455): PC's EAX 4.0 properties on an EFX EAX reverb and the sources' sends.
 45. **HRTF and OpenSL pause.** Exclude.
 46. **`MS_Autotune`, `MS_SFXVolume`, `MS_MusicVolume`.** PC's frontend preferences.
-47. **User tracks** are Windows-only on PC (WMA, QuickTime). Glue: a portable decoder if they're wanted.
+47. **User tracks** are Windows-only on PC (WMA, QuickTime). Glue: a portable decoder if they're wanted. Done (#4460):
+    PC's player on FFmpeg's decoders ([User tracks](#user-tracks)).
 
 **What to take from Android:**
 
@@ -1030,7 +1073,9 @@ The compat layer, the stand-in headers, the Win32 subset, the CMake build, and t
 - Keep PC's bank and track loaders and the Vorbis decoder.
 - EAX becomes EFX, or a documented loss. Done (#4455): PC's EAX properties on EFX; the radio's bass EQ is DirectSound's
   ParamEq on the stream's samples (#4631).
-- User tracks get a Vorbis/WAV (optional MP3) decoder and an XDG music folder.
+- User tracks get a Vorbis/WAV (optional MP3) decoder and an XDG music folder. Done (#4460), on FFmpeg (the user's
+  ruling): PC's own player, scan and tracks files, with QuickTime's and Windows Media's decoders on FFmpeg; the
+  folder is `User Tracks/` in the user folder ([User tracks](#user-tracks)).
 
 ### Phase 4: input (done, #4461: see [Input](#input))
 
@@ -1052,7 +1097,7 @@ OpenAL, skipped on a key, a click or a pad button as PC's are.
   user tracks.
 - The registry's settings go in an ini file there.
 - Paths without case everywhere, including RenderWare's file system and the IMG archives' names.
-- Left for phase 3: reading the user tracks themselves (`AEUserRadioTrackManager`'s scan of `User Tracks/` and its
+- Phase 3 reads the user tracks themselves (#4460: `AEUserRadioTrackManager`'s scan of `User Tracks/` and its
   `sa-ufiles.dat`/`sa-utrax.dat`, which it writes there too).
 
 ### Phase 7: testing on Linux with the user's game files (ongoing, about 2 weeks to a first playable)

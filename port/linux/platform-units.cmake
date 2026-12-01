@@ -18,9 +18,10 @@ set(GTASA_PLATFORM_UNITS
   src/Game/Network/NetworkPC.cpp
   # DirectSound and EAX: compiled as they are on OpenAL (audio/dsound_openal.cpp), unless the port is built without it
   ${GTASA_AUDIO_DEVICE_UNITS}
-  # user tracks' Windows decoders (WMA via the WMF SDK, QuickTime) and the shell's folders
+  # user tracks' Windows decoders (WMA via the WMF SDK, QuickTime): audio/usertracks_ffmpeg.cpp's on FFmpeg
   src/Game/Audio/AEWMADecoder.cpp
   src/Game/Audio/AudioFileQT.cpp
+  # the user track player: compiled as it is with FFmpeg (CMakeLists.txt's GTASA_PORT_USERTRACKS), else the stub
   src/Game/Audio/AEUserRadioTrackManager.cpp
   # Direct3D 9 in the game: its pipelines, rasters, texture dictionaries, texture pool. The three pipelines have their
   # GL ES 2 forms in renderer/pipes/ (#4451); CustomPipelinesCommon.cpp is D3D9 only. (StencilShadows.cpp compiles as

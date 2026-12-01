@@ -150,6 +150,18 @@ typedef struct _RTL_CRITICAL_SECTION { void *DebugInfo; LONG LockCount, Recursio
 #define LANG_SPANISH 0x0a
 #define SUBLANG_ENGLISH_AUS 0x03
 
+/* the folder search and attributes the user track scan makes (AEUserRadioTrackManager.cpp's writeSaUtraxDat) */
+#define FILE_ATTRIBUTE_DIRECTORY 0x10
+#define INVALID_FILE_ATTRIBUTES ((DWORD)-1)
+typedef struct _WIN32_FIND_DATAA {
+    DWORD dwFileAttributes;
+    FILETIME ftCreationTime, ftLastAccessTime, ftLastWriteTime;
+    DWORD nFileSizeHigh, nFileSizeLow;
+    DWORD dwReserved0, dwReserved1;
+    CHAR cFileName[MAX_PATH];
+    CHAR cAlternateFileName[14];
+} WIN32_FIND_DATAA, *LPWIN32_FIND_DATAA;
+
 typedef DWORD(WINAPI *PTHREAD_START_ROUTINE)(LPVOID parameter);
 typedef PTHREAD_START_ROUTINE LPTHREAD_START_ROUTINE;
 typedef struct _SECURITY_ATTRIBUTES *LPSECURITY_ATTRIBUTES;
@@ -174,6 +186,12 @@ DWORD WINAPI SetFilePointer(HANDLE file, LONG distance, LONG *distanceHigh, DWOR
 DWORD WINAPI GetFileSize(HANDLE file, LPDWORD sizeHigh);
 BOOL WINAPI DeleteFileA(LPCSTR name);
 BOOL WINAPI CloseHandle(HANDLE object);
+/* a folder's entries in the order NTFS gives them (by name, without case); the pattern's folder is resolved as
+   CreateFileA's paths are */
+HANDLE WINAPI FindFirstFileA(LPCSTR pattern, LPWIN32_FIND_DATAA data);
+BOOL WINAPI FindNextFileA(HANDLE find, LPWIN32_FIND_DATAA data);
+BOOL WINAPI FindClose(HANDLE find);
+DWORD WINAPI GetFileAttributesA(LPCSTR name);
 
 HANDLE WINAPI CreateThread(LPSECURITY_ATTRIBUTES security, SIZE_T stack, LPTHREAD_START_ROUTINE start, LPVOID parameter,
                            DWORD flags, LPDWORD id);
@@ -195,6 +213,7 @@ static inline long InterlockedDecrement(long volatile *value) { return __sync_su
 #endif
 
 DWORD WINAPI SuspendThread(HANDLE thread);
+BOOL WINAPI TerminateThread(HANDLE thread, DWORD exitCode);
 
 /* user32's cursor calls, which the PC menu makes (Frontend_PC.cpp's CentreMousePointer): the port's window layer
    (platform/window.h) gives them on its window, whose client area is the screen */

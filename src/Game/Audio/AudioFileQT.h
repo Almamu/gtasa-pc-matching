@@ -64,6 +64,11 @@ class CAudioFileQT : public CAEStreamingDecoder
 {
     char *m_pPath;  // 0x08
     bool m_bInitialised;  // 0x0c
+#if defined(PLATFORM_LINUX)
+    // the Linux port's: FFmpeg in place of QuickTime's movie, media and sound converter
+    // (port/linux/audio/usertracks_ffmpeg.cpp)
+    struct tPortAudioFile *m_pFile;
+#else
     Movie m_Movie;  // 0x10
     Media m_Media;  // 0x14
     SoundConverter m_SoundConverter;  // 0x18
@@ -71,6 +76,7 @@ class CAudioFileQT : public CAEStreamingDecoder
     SoundComponentData m_OutputFormat;  // 0x38
     tQTFillBufferData m_FillData;  // 0x54
     SoundConverterFillBufferDataUPP m_FillBufferUPP;  // 0xb0
+#endif
     int m_nTrackID;  // 0xb4
     long m_nLengthMs;  // 0xb8
     long m_nSampleRate;  // 0xbc
