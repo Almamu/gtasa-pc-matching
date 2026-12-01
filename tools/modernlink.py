@@ -32,7 +32,8 @@ link7.py's but for the original's layout (no /FIXED or /FILEALIGN: the image is 
 loader may want) and with /DEBUG's PDB next to the exe, for native debugging. /SAFESEH:NO, as ML's and VC7's objects
 have no safe exception handler tables.
 
-It writes build/modern/gta_sa.exe (build/modern-fixes/ with --fixes), its map and PDB, and link.rsp, the command line.
+It writes build/modern/gta_sa.exe (build/modern-fixes/ with --fixes), its map and PDB, and link.rsp, the command line,
+and the exe's symbols file from that map, gta_sa.symbols.txt (linksymbols.py, #4750).
 """
 import collections
 import os
@@ -47,6 +48,7 @@ import imports  # noqa: E402
 import libraries  # noqa: E402
 import libsource  # noqa: E402
 import link7  # noqa: E402
+import linksymbols  # noqa: E402
 import modernrender  # noqa: E402
 import vc7  # noqa: E402
 
@@ -267,4 +269,7 @@ def link(linker, objects_folder, output, compile_flags):
         sys.exit("lld-link failed")
     warnings = [line for line in log.splitlines() if "warning" in line]
     print(f"linked {os.path.relpath(exe, ROOT)} ({len(objects)} objects, {len(warnings)} warnings in link.log)")
+    # its symbols file, from its own map (#4750)
+    if not linksymbols.run(exe):
+        sys.exit(1)
     return exe

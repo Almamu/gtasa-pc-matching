@@ -94,6 +94,13 @@ SCENES = {
                       ped=(2470, -1672, 13.5, 0), car=(411, 2482, -1662, 13.5, 90, 3, 1)),
     "skyline": dict(camera=(2330, -1560, 60), look=(1550, -1300, 50), clock=(17, 0), weather=1,
                     ped=(2475, -1668, 13.5, 270), car=(0, 0, 0, 0, 0, 0, 0)),
+    # CJ's real-time shadow and the car's (#4744): close, from above, the sun from the east, overhead and the west
+    "shadow-morning": dict(camera=(2471, -1673, 17), look=(2477, -1665, 13.5), clock=(8, 0), weather=0,
+                           ped=(2475, -1668, 13.5, 270), car=(411, 2482, -1662, 13.5, 90, 1, 1)),
+    "shadow-noon": dict(camera=(2471, -1673, 17), look=(2477, -1665, 13.5), clock=(12, 0), weather=0,
+                        ped=(2475, -1668, 13.5, 270), car=(411, 2482, -1662, 13.5, 90, 1, 1)),
+    "shadow-evening": dict(camera=(2471, -1673, 17), look=(2477, -1665, 13.5), clock=(18, 0), weather=0,
+                           ped=(2475, -1668, 13.5, 270), car=(411, 2482, -1662, 13.5, 90, 1, 1)),
     "menu": dict(menu=True),  # the main menu, before any game ($GTASA_SCENE_MENU)
     "grove-hud": dict(camera=(2445, -1680, 22), look=(2490, -1660, 14), clock=(12, 0), weather=1,
                       ped=(2475, -1668, 13.5, 270), car=(411, 2482, -1662, 13.5, 90, 1, 1), hud=True),

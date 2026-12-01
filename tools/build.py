@@ -35,6 +35,8 @@ that one link (#3736, the user's decision of 2026-11-30):
   check passes (commit it with the change).
 No game exe is read to build: deps/compact/gta_sa_compact.exe only says where a build differs, when it's there, down
 to the slot for what the pass writes.
+When both match, each gets its symbols file from the link's map and what it placed, build/gta_sa.symbols.txt and
+build/gta_sa_normal.symbols.txt (linksymbols.py, #4750).
 --compact makes only the compact exe. What's done to each linked exe after ld (the dump's IAT, the SecuROM pass for
 the compact one, the game's headers, the file's end) is tools/postlink.py's run(), which is also the post-build step
 for a link by LINK 7.0.
@@ -68,11 +70,18 @@ seventh, the sixth's without Renderer.h and with the maths headers first (src/Ga
 those of VTIMER_PCH_UNITS with an eighth, the sixth's without five more and with Vector2D.h and Timer.h after Vector.h
 (src/Game/precompiled_vtimer.h, #3751), those of ANIM_PCH_UNITS with a ninth, the sixth's with the animation headers
 ahead of AnimManager.h (src/Game/precompiled_anim.h, #3751), those of STREAMING_PCH_UNITS with a tenth,
-precompiled.h's in streaming.obj's copy order (src/Game/precompiled_streaming.h, #4475), and those of MTIMER_PCH_UNITS
-with an eleventh, the fourth's with Timer.h after matrix.h and shopping.h ahead of Streaming.h
-(src/Game/precompiled_mtimer.h, #4475), and those of PIPES_PCH_UNITS with one of their own, precompiled.h's with
-CustomPipelinesCommon.h before CustomCarEnvMapPipeline.h (src/Game/precompiled_pipes.h, #4475). --no-pch (or GTASA_PCH=0 for
-any tool that compiles through build.py) compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled
+precompiled.h's in streaming.obj's copy order (src/Game/precompiled_streaming.h, #4475), those of MTIMER_PCH_UNITS with
+an eleventh, the fourth's with Timer.h after matrix.h and shopping.h ahead of Streaming.h
+(src/Game/precompiled_mtimer.h, #4475), TaskAttack.cpp (TASKATTACK_PCH_UNITS) with one of its own, precompiled.h's and
+ColModel.h, Placeable.h and <vector> (src/Game/precompiled_taskattack.h, #4475), Collision.cpp
+(COLLISION_PCH_UNITS) with one of its own, the maths headers with Draw.h and Timer.h first
+(src/Game/precompiled_collision.h, #4475), Building.cpp (BUILDING_PCH_UNITS)
+with one of its own, precompiled.h's and Placeable.h and Pools.h (src/Game/precompiled_building.h, #4475),
+script.cpp (SCRIPT_PCH_UNITS) with one of its own, the sixth's with Pad.h and Timer.h after color.h
+(src/Game/precompiled_script.h, #4475), and CustomBuildingDNPipeline.cpp (PIPES_PCH_UNITS) with
+one of its own, precompiled.h's with CustomPipelinesCommon.h before CustomCarEnvMapPipeline.h (src/Game/precompiled_pipes.h,
+#4475).
+--no-pch (or GTASA_PCH=0 for any tool that compiles through build.py) compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled
 header that file's text instead, for experiments only (2026-11-20, pchbss): its `#include "..."` lines are found from
 src/, and what they reach of src/ is in the cache keys (pch_digest).
 """
@@ -270,8 +279,6 @@ MATHS_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_maths.h")
 MATHS_PCH_UNITS = [
     # NO_PCH_UNITS' (copies 9 to 3 without the .pch, pcho): 1 to 0, InitSlerp
     "src/Game/Animation/AnimBlendNode.cpp",
-    # EMPTY_PCH_UNITS' (4 to 3 under it): 3 to 2, CPlaceable::GetMatrix
-    "src/Game/Collision/Collision.cpp",
     # precompiled.h's (2 to 2 under it, 1 under the empty header or none, with ReturnFloat after TimeCycle.h): 2 to 0,
     # CClock::GetGameClockSeconds and GetMinutesSinceMidnight after ReturnFloat (wpi, #3751)
     "src/Game/Core/TimeCycle.cpp",
@@ -324,9 +331,6 @@ SHORT_PCH_UNITS = [
     "src/Game/Control/gamelogic.cpp",
     # precompiled.h's: 2 to 1, IsCutsceneLoaded, with CutsceneMgr.h last
     "src/Game/Control/pickups.cpp",
-    # TLATE_PCH_UNITS' (10 to 8 under it): 8 to 5, EnableStreaming, DisableAllEntryExits and GetShopLoaded, with
-    # entryexits.h and shopping.h after TaskCarAccessories.h
-    "src/Game/Control/script.cpp",
     # precompiled.h's: 1 to 0, SetProcessingCutscene, with CutsceneMgr.h ahead of credits.h
     "src/Game/Control/script6.cpp",
     # precompiled.h's: 1 to 0, SetUsesCollisionRecords, with CutsceneMgr.h next to Streaming.h, after Ped.h
@@ -424,6 +428,48 @@ MTIMER_PCH_UNITS = [
     # precompiled.h's: 1 to 0, CShopping::GetPriceSectionName (49aa70), with no change to the unit (precompiled.h with
     # shopping.h ahead of Streaming.h gives the same; shopping.h parsed by the unit changes its .bss)
     "src/Game/Control/shopping.cpp",
+]
+# the units compiled with /FI and /Yu of TASKATTACK_PCH_HEADER, a precompiled header of TaskAttack.cpp's own that holds
+# precompiled.h's headers and then ColModel.h, Placeable.h and <vector>, made and used as EMPTY_PCH_HEADER is (#4475,
+# the user's go-ahead for measured .pch-list changes, 2026-12-01): CBoundingBox::SetBoundOffset's copy then comes between
+# WeaponInfo.h's and TaskAttack.h's copies, as the original's (61c1a0). .bss the same. The numbers are copies out of order
+# (seq2), precompiled.h's to this one. Journal: docs/journal/2026-12-01-*-pchR-*
+TASKATTACK_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_taskattack.h")
+TASKATTACK_PCH_UNITS = [
+    # precompiled.h's: 1 to 0, CBoundingBox::SetBoundOffset, with no change to the unit
+    "src/Game/Task/TaskAttack.cpp",
+]
+# the units compiled with /FI and /Yu of COLLISION_PCH_HEADER, a precompiled header of Collision.cpp's own that holds
+# MATHS_PCH_HEADER's headers with Draw.h and Timer.h ahead of them and Vector2D.h after matrix.h, then <new>, made and
+# used as EMPTY_PCH_HEADER is (#4475, the user's go-ahead for measured .pch-list changes, 2026-12-01): CColLine()'s copy
+# then comes between CMaths::Sqr's and CVector's operator/, as the original's (4119c0). .bss the same. The numbers are
+# copies out of order (seq2), MATHS_PCH_UNITS' to this one. Journal: docs/journal/2026-12-01-*-pchR-*
+COLLISION_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_collision.h")
+COLLISION_PCH_UNITS = [
+    # MATHS_PCH_UNITS' (EMPTY_PCH_UNITS' 4 to 3, then 3 to 2 and now 1 under it): 1 to 0, CColLine(), with no change to
+    # the unit
+    "src/Game/Collision/Collision.cpp",
+]
+# the units compiled with /FI and /Yu of BUILDING_PCH_HEADER, a precompiled header of Building.cpp's own that holds
+# precompiled.h's headers and then Placeable.h and Pools.h, made and used as EMPTY_PCH_HEADER is (#4475, the user's
+# go-ahead for measured .pch-list changes, 2026-12-01): CPools::GetBuildingPool's copy then comes after LOCALE.H's
+# ___dummy, as the original's (403df0). .bss the same. The numbers are copies out of order (seq2), precompiled.h's to
+# this one. Journal: docs/journal/2026-12-01-*-pchR-*
+BUILDING_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_building.h")
+BUILDING_PCH_UNITS = [
+    # precompiled.h's: 1 to 0, GetBuildingPool, with no change to the unit
+    "src/Game/Buildings/Building.cpp",
+]
+# the units compiled with /FI and /Yu of SCRIPT_PCH_HEADER, a precompiled header of script.cpp's own that holds
+# SHORT_PCH_HEADER's headers with Pad.h and Timer.h right after color.h, made and used as EMPTY_PCH_HEADER is (#4475, the
+# user's go-ahead for measured .pch-list changes, 2026-12-01): CPad::EnableControlsScript's copy then comes between
+# CCamera::ForceCinemaCam's and CTimer's, as the original's (4633a0). .bss the same. The numbers are copies out of order
+# (seq2), SHORT_PCH_UNITS' to this one. Journal: docs/journal/2026-12-01-*-pchR-*
+SCRIPT_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_script.h")
+SCRIPT_PCH_UNITS = [
+    # SHORT_PCH_UNITS' (TLATE_PCH_UNITS' 10 to 8, then 8 to 5 under it with entryexits.h and shopping.h after
+    # TaskCarAccessories.h): 2 to 1, EnableControlsScript, with no change to the unit (EmptyScriptFunction3's row left)
+    "src/Game/Control/script.cpp",
 ]
 # the units compiled with /FI and /Yu of PIPES_PCH_HEADER, a precompiled header that holds PCH_HEADER's headers with
 # CustomPipelinesCommon.h right before CustomCarEnvMapPipeline.h, made and used as EMPTY_PCH_HEADER is (#4475): a
@@ -1002,8 +1048,10 @@ def second_pch_header(source):
     EMPTY_PCH_UNITS, MATHS_PCH_HEADER for MATHS_PCH_UNITS, TLATE_PCH_HEADER for TLATE_PCH_UNITS, PLACEABLE_PCH_HEADER
     for PLACEABLE_PCH_UNITS, SHORT_PCH_HEADER for SHORT_PCH_UNITS, MFIRST_PCH_HEADER for MFIRST_PCH_UNITS,
     VTIMER_PCH_HEADER for VTIMER_PCH_UNITS, ANIM_PCH_HEADER for ANIM_PCH_UNITS, STREAMING_PCH_HEADER for
-    STREAMING_PCH_UNITS, MTIMER_PCH_HEADER for MTIMER_PCH_UNITS, PIPES_PCH_HEADER for PIPES_PCH_UNITS, else None
-    (source: a path, or one relative to the root)."""
+    STREAMING_PCH_UNITS, MTIMER_PCH_HEADER for MTIMER_PCH_UNITS, TASKATTACK_PCH_HEADER for TASKATTACK_PCH_UNITS,
+    COLLISION_PCH_HEADER for COLLISION_PCH_UNITS, BUILDING_PCH_HEADER for
+    BUILDING_PCH_UNITS, SCRIPT_PCH_HEADER for SCRIPT_PCH_UNITS,
+    PIPES_PCH_HEADER for PIPES_PCH_UNITS, else None (source: a path, or one relative to the root)."""
     if uses_empty_pch(source):
         return EMPTY_PCH_HEADER
     relative = os.path.relpath(os.path.join(ROOT, source), ROOT).replace(os.sep, "/")
@@ -1025,6 +1073,14 @@ def second_pch_header(source):
         return STREAMING_PCH_HEADER
     if relative.lower() in {unit.lower() for unit in MTIMER_PCH_UNITS}:
         return MTIMER_PCH_HEADER
+    if relative.lower() in {unit.lower() for unit in TASKATTACK_PCH_UNITS}:
+        return TASKATTACK_PCH_HEADER
+    if relative.lower() in {unit.lower() for unit in COLLISION_PCH_UNITS}:
+        return COLLISION_PCH_HEADER
+    if relative.lower() in {unit.lower() for unit in BUILDING_PCH_UNITS}:
+        return BUILDING_PCH_HEADER
+    if relative.lower() in {unit.lower() for unit in SCRIPT_PCH_UNITS}:
+        return SCRIPT_PCH_HEADER
     if relative.lower() in {unit.lower() for unit in PIPES_PCH_UNITS}:
         return PIPES_PCH_HEADER
     return None
@@ -1883,7 +1939,13 @@ def main():
         if LINK7:
             # LINK links the matching build's objects of asm/ (its layout's), which that build assembled, and
             # link7.py compiles src/ for it
-            print(f"built {os.path.relpath(link_nonmatching_with_link7(), ROOT)}")
+            exe = link_nonmatching_with_link7()
+            # its symbols file, from LINK's map (#4750)
+            import linksymbols
+
+            if not linksymbols.run(exe):
+                sys.exit(1)
+            print(f"built {os.path.relpath(exe, ROOT)}")
             return
         if "--link-only" not in sys.argv:
             assemble(asm_files(files, placed))
@@ -1926,6 +1988,12 @@ def main():
         sys.exit(1)
     if os.path.exists(DOESNT_MATCH):
         os.remove(DOESNT_MATCH)
+    # each exe's symbols file, from the link's map and what it placed (#4750)
+    import linksymbols
+
+    exes = [OUTPUT] + ([] if compact_only else [NORMAL_OUTPUT])
+    if not all([linksymbols.run(exe, linksymbols.LD_MAP) for exe in exes]):
+        sys.exit("the exes match, but their symbols files weren't written")
     print(f"{os.path.relpath(OUTPUT, ROOT)} matches {os.path.relpath(TARGET, ROOT)} with {len(rewritten)} of "
           f"{len(table)} dual and equivalent functions from src/ through the SecuROM pass "
           f"({sum(bool(row['sequences']) for row in rewritten.values())} with SecuROM's sequences from asm/securom/)"

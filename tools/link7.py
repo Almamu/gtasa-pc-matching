@@ -82,7 +82,8 @@ function (LNK4037), so it can't give the original's order (the measurement is in
 --nonmatching links the non-matching build with LINK (#3749): the objects build.py --nonmatching compiles (NONMATCHING
 defined in every file with something not matching), in the same plain object order, nothing placed or reordered, no
 absolute symbols (it fails if a name needs one), and no SecuROM pass, header or IAT patch. It writes
-build/link7/gta_sa_nonmatching.exe and its map. --check then compares it with build.py --nonmatching's
+build/link7/gta_sa_nonmatching.exe and its map, and the exe's symbols file from that map,
+build/link7/gta_sa_nonmatching.symbols.txt (linksymbols.py, #4750). --check then compares it with build.py --nonmatching's
 build/gta_sa_nonmatching.exe, which links the same objects with ld (check_nonmatching): every input section of code
 and data has to have the same bytes in LINK's image but for pointers that moved with what they point to. It counts
 apart the pointers ld's link sends to asm/'s copy of a file's data and the library members LINK pulls itself, and
@@ -1993,6 +1994,11 @@ def main():
         compiled = folder if os.path.isabs(folder) else os.path.join(ROOT, *folder.split("/"))
     if "--nonmatching" in sys.argv:
         link(nonmatching=True, loose="--objects" in sys.argv, compiled_folder=compiled)
+        # its symbols file, from its own map (#4750)
+        import linksymbols
+
+        if not linksymbols.run(NONMATCHING_OUTPUT):
+            sys.exit(1)
         if "--check" in sys.argv and not check_nonmatching():
             sys.exit(1)
         return
@@ -2014,6 +2020,12 @@ def main():
         if not check_matching(folders, normal="--compact" not in sys.argv):
             print("doesn't match")
             sys.exit(1)
+        # their symbols files: the matching build's, from build/obj/gta_sa.map and what it placed (#4750)
+        import linksymbols
+
+        exes = [MATCHING_ORIGINAL] + ([] if "--compact" in sys.argv else [MATCHING_NORMAL])
+        if not all([linksymbols.run(exe, linksymbols.LD_MAP) for exe in exes]):
+            sys.exit("the exes match, but their symbols files weren't written")
         print("matches")
         return
     copies = "--emulate-copies" in sys.argv

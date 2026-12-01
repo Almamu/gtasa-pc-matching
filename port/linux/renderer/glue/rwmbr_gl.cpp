@@ -399,7 +399,16 @@ void OS_ScreenSwapBuffers()
         Swap();
 }
 
-bool PortRendererCreateContext() { return PortWindowCreateGLContext(); }
+bool PortRendererCreateContext()
+{
+    if (PortWindowCreateGLContext())
+        return true;
+#if !defined(_WIN32)
+    // why, for the message (#4745)
+    PortRendererFailed("no GL ES 2.0 context: %s", PortWindowLastError()[0] ? PortWindowLastError() : "no window");
+#endif
+    return false;
+}
 
 void PortRendererMakeCurrent(bool current)
 {

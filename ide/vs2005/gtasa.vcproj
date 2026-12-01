@@ -3278,6 +3278,14 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\src\Game\precompiled_building.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\src\Game\precompiled_collision.h"
+					>
+				</File>
+				<File
 					RelativePath="..\..\src\Game\precompiled_empty.h"
 					>
 				</File>
@@ -3302,11 +3310,19 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\src\Game\precompiled_script.h"
+					>
+				</File>
+				<File
 					RelativePath="..\..\src\Game\precompiled_short.h"
 					>
 				</File>
 				<File
 					RelativePath="..\..\src\Game\precompiled_streaming.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\src\Game\precompiled_taskattack.h"
 					>
 				</File>
 				<File
