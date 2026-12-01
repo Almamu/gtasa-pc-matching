@@ -1766,6 +1766,17 @@ void CAERadioTrackManager::CheckForTrackConcatenation()
         m_ActiveSettings.TrackTypes[4] = RADIO_TRACK_TYPE_NONE;
         m_ActiveSettings.MusicTrackIndices[4] = -1;
 
+#if defined(GTA_FIXES)
+        // A fix of PC's own bug (#4697): PC's (4ea930) queues the tracks below at TrackIndex as the play mode block
+        // above left it. When both run in one frame (the play mode changed to or from sequential, and the stream has
+        // just moved on to the next track: as when the MP3 player starts, after a change of play mode in Audio
+        // Setup, less than a stream buffer, about 4.5 s, before the end of its first track), the queue starts at
+        // TrackIDs[2] and TrackIDs[1] stays -1. The stream thread then prepares the playing track again from its
+        // start (CAEStreamThread::Service only keeps it for a request with a next track), and the radio, in
+        // RADIO_PLAYING, never plays a prepared stream: the player goes silent unless its frame happened to read the
+        // stopped status inside PrepareStream. The queue starts at the next track's slot again
+        TrackIndex = 1;
+#endif
         if (m_ActiveSettings.TrackIDs[1] == -1)
         {
             if (m_ActiveSettings.StationID == RS_MP3)

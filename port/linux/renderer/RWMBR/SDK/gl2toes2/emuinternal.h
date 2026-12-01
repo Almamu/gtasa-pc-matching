@@ -57,6 +57,25 @@ void emu_ResetEnvMap();  // ImplEnvMap.cpp
 void emu_PCSetEnvMap(void *texture, GLboolean fromTexCoord1, const float *u, const float *v, const float *w,
                      float coefficient, float diffuseWeight, float blend);
 void emu_PCResetEnvMap();
+// PC: what texture stage 1 does with its map, as D3D9's stages and ps_1_1 shaders of PC's matfx pipeline
+// (plugin/matfx/mbr/effectPipesMBR.cpp, from effectPipesD3D9.c) combine it: the shader's PCEnvCombine.w.
+// emu_PCSetEnvMap sets EMU_PCSTAGE_ENVMAP; set another after it. Names ours (not Android's)
+enum EmuPCStageOp
+{
+    EMU_PCSTAGE_ENVMAP,  // the custom pipelines' sum (and matfx's D3DTOP_MULTIPLYADD/ADD): PCEnvCombine.x, .y, .z
+    EMU_PCSTAGE_ENVMAPALPHA,  // dwEnvMapPixelShader/dwEnvMapNoBaseTexturePixelShader: + the map times its alpha times .x
+    EMU_PCSTAGE_ENVMAPPASS,  // the env map's blended pass: the map times .x (D3DTOP_MODULATE with TFACTOR), its alpha
+    EMU_PCSTAGE_MODULATE,  // D3DTOP_MODULATE (TEXTURE, CURRENT), the alpha CURRENT's
+    EMU_PCSTAGE_MODULATE2X,  // D3DTOP_MODULATE2X (TEXTURE, CURRENT), the alpha CURRENT's
+    EMU_PCSTAGE_MODULATEALPHA,  // D3DTOP_MODULATE (TEXTURE | D3DTA_ALPHAREPLICATE, CURRENT), the alpha CURRENT's
+    EMU_PCSTAGE_BLENDTEXTUREALPHA,  // stage 0 the texture alone, D3DTOP_BLENDTEXTUREALPHA, then times the diffuse
+    EMU_PCSTAGE_MODULATEPASS,  // a blended pass's texture: the map times the diffuse colour, alpha too
+    EMU_PCSTAGE_BUMPMAP,  // dwBumpMapPixelShader: (t0 * (1 - t0.a) + t1 * t1.a) * the diffuse colour
+};
+void emu_PCSetStageOp(int op);
+// PC: one more attribute of a stored array (emu_ArraysStore's), at its vertices' stride
+void emu_ArraysStoredAttrib(u_native arrayRef, GLuint attributeIndex, GLint numComponents, GLenum type,
+                            GLboolean normalize, GLsizei offset);
 void emu_PCSetSpecular(const float *directionToLight, const float *color, float lightAmbient, float lightDiffuse,
                        float power);
 void emu_PCResetSpecular();

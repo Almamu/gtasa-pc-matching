@@ -127,6 +127,65 @@ the rest are for decompiling and checking.
 `tools/check-relocation.py` proves the game can move, and `tools/playtest.py` plays a build with scripted keys. Check what
 it shows: a byte match can't tell whether moved code still works, and a build can look fine with no faults.
 
+## Linux port
+
+`port/linux/` builds the PC game as a native Linux program, `gta_sa`, with CMake: the same `src/`, PC's code and PC's
+visuals, with Android's GL ES 2 renderer (RWMBR) and an OpenAL sound device in place of Direct3D 9 and DirectSound,
+and SDL2 for the window, keys, mouse and pads. It's a non-matching build, separate from the exes above, and nothing in
+it changes them. i386 is the main target; x86-64 builds too. CI builds both on each pull request that touches `port/`
+or `src/` (`.github/workflows/linux-port.yml`).
+
+**What you need:** your own copy of the game (1.0, the Windows install's folder: `models/gta3.img`, `data/gta.dat`,
+`audio/`, `movies/` ...). Nothing of the game is downloaded or committed. To build: clang with multilib, CMake,
+pkg-config, the RenderWare SDK headers from `deps/` (any of the [three ways](#2-the-toolchain-in-deps-one-of-three-ways)
+gives them), and SDL2, GL ES 2 through EGL (Mesa, or your GPU's 32-bit driver), OpenAL Soft, libvorbis and FFmpeg,
+all 32-bit for i386.
+
+**Build**, in the nix shell (it fetches the 32-bit toolchain and libraries; `--arg x64 true` and
+`-DGTASA_PORT_ARCH=x86_64` for x86-64):
+
+```sh
+nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux && cmake --build build/linux'
+```
+
+or with your distribution's packages, for example on Debian or Ubuntu (Fedora's and Arch's are in
+[docs/linux-port.md#dependencies](docs/linux-port.md#dependencies)):
+
+```sh
+sudo dpkg --add-architecture i386 && sudo apt update
+sudo apt install gcc-multilib g++-multilib clang cmake pkg-config libsdl2-dev:i386 libgles-dev:i386 libegl-dev:i386 \
+  libgl1-mesa-dri:i386 libopenal-dev:i386 libvorbis-dev:i386 libogg-dev:i386 libavcodec-dev:i386 libavformat-dev:i386 \
+  libswscale-dev:i386
+export CC=clang CXX=clang++ PKG_CONFIG_LIBDIR=/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig
+cmake -S port/linux -B build/linux && cmake --build build/linux
+```
+
+clang is the port's compiler (gcc refuses some of the game's templates). The configure step says which window layer,
+renderer, audio, user tracks and movies it found; without one it falls back to a null one (`-DGTASA_PORT_WINDOW=headless`
+builds with no window at all, for tests).
+
+**Run:** `build/linux/gta_sa --data <the game's folder>` (or `GTASA_DATA=<folder>`, or start it in that folder; the
+folder is remembered). Saves, `gta_sa.set`, `User Tracks/`, the gallery and `settings.ini` (the registry's settings) go
+in `$XDG_DATA_HOME/gtasa-pc`, by default `~/.local/share/gtasa-pc` (`GTASA_USER_DIR` to choose another), the Linux
+counterpart of "GTA San Andreas User Files"; PC's saves load as they are. File names are found without case, as on
+Windows.
+
+- The video modes are PC's list, each a full-screen window at the desktop's resolution with the game scaled to it;
+  `GTASA_PORT_WINDOWED=1` gives a window of the mode's size instead (PC has no windowed mode).
+- The menu's frame limiter is PC's: on, the game runs at PC's 25 fps with vsync; off, at about 130 fps, PC's own
+  ceiling (`Idle`'s 14 ms wait). Both are PC's behaviour, not the port's.
+- Keyboard and mouse are PC's controls. Pads go through PC's DirectInput code: up to two, any SDL game controller laid
+  out as the PlayStation 2 pad PC's defaults are written for, plugged in or out while the game runs.
+
+**Known gaps** ([#4427](https://github.com/Almamu/gtasa-pc-matching/issues/4427) tracks them): matfx's combined
+bump-and-environment pass needs a third texture stage the renderer doesn't have yet (no PC surface uses it), the 3D
+sound levels haven't been compared with Windows', the game has been played through its intro and free roam but not
+through the missions, and the visuals haven't yet been compared frame by frame with the Windows game. gcc isn't
+supported. 32-bit libraries are shrinking in every distribution, which is why x86-64 builds too.
+
+[docs/linux-port.md](docs/linux-port.md) has the details: the platform layer, the renderer, audio, input, folders, the
+x86-64 and arm64 builds, and the CI.
+
 ## Symbols for other tools
 
 The matching build is the compact exe byte for byte, so every function and datum named here is at the compact exe's

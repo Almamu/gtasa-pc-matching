@@ -3,7 +3,8 @@
 // what the emulator has:
 //  - texture stage 1: an env map at the camera-space normal (D3DTSS_TCI_CAMERASPACENORMAL) or at the second texture
 //    coordinates, through a texture transform (optionally projected), added to or blended with stage 0's result
-//    (SHADERFLAG_PCENVMAP, SHADERFLAG_PCENVMAP2);
+//    (SHADERFLAG_PCENVMAP, SHADERFLAG_PCENVMAP2), or combined as PC's matfx pipeline's stages and pixel shaders do
+//    (emu_PCSetStageOp);
 //  - one more directional light with D3D9's specular (D3DRS_SPECULARENABLE, a viewer at infinity), and that light's
 //    ambient and diffuse (SHADERFLAG_PCSPECULAR).
 // The shader lines are RQES2ShaderBuilder.cpp's, under the same flags; EmuShader::Select (ImplShader.cpp) sets the
@@ -18,7 +19,7 @@ namespace {
 float envU[4] = {1.0f, 0.0f, 0.0f, 0.0f};
 float envV[4] = {0.0f, 1.0f, 0.0f, 0.0f};
 float envW[4] = {0.0f, 0.0f, 0.0f, 1.0f};
-float envCombine[3];
+float envCombine[4];  // x, y, z: the sum's weights; w: the stage's op (EmuPCStageOp)
 
 float specDirection[3] = {0.0f, 0.0f, 1.0f};
 float specColor[3];
@@ -45,6 +46,12 @@ void emu_PCSetEnvMap(void *texture, GLboolean fromTexCoord1, const float *u, con
     envCombine[0] = coefficient;
     envCombine[1] = diffuseWeight;
     envCombine[2] = blend;
+    envCombine[3] = (float)EMU_PCSTAGE_ENVMAP;
+}
+
+void emu_PCSetStageOp(int op)
+{
+    envCombine[3] = (float)op;
 }
 
 void emu_PCResetEnvMap()
@@ -79,7 +86,7 @@ void emu_PCApplyShaderConstants(RQShader *shader, unsigned int programFlags)
         shader->SetVectorConstant(SCV_PCEnvU, envU, 4);
         shader->SetVectorConstant(SCV_PCEnvV, envV, 4);
         shader->SetVectorConstant(SCV_PCEnvW, envW, 4);
-        shader->SetVectorConstant(SCV_PCEnvCombine, envCombine, 3);
+        shader->SetVectorConstant(SCV_PCEnvCombine, envCombine, 4);
     }
 
     if (programFlags & SHADERFLAG_PCSPECULAR)

@@ -280,9 +280,9 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
 - `GTASA_PORT_SCREENSHOT=<frame>:<file.ppm>` writes that frame's back buffer (counted in swaps) as a PPM, for checks
   on a virtual display; `<frame>,<frame>...:<file-%d.ppm>` writes several, the frame's number in each name. A test
   pad file's `screenshot <file.ppm>` line writes the next frame's (#4681). With `GTASA_PORT_SCREENSHOT_WINDOW` set
-  they're of the window instead, as it's shown: scaled, and through the [gamma ramp](#gamma). (SDL's `offscreen`
-  driver keeps the surface of the size the window was made at, 640x480: only that corner of a bigger window is read
-  back.)
+  they're of the window instead, as it's shown: scaled, and through the [gamma ramp](#gamma). SDL's `offscreen`
+  driver keeps the EGL surface of the size the window was made at, so on it the window is made at the desktop's size
+  (1024x768, the largest mode) and then sized as asked: the whole window is read back in any mode (#4701).
 - <a id="gamma"></a>**PC's gamma ramp** (#4451, lx28). PC's brightness slider is the D3D9 device's gamma ramp:
   `CGamma::setGamma` (osw.cpp, PC's code in `osw_linux.cpp`) fills each channel with `pow((i + 1) / 256, 1.2 - 0.7 *
   brightness / 512)` and calls `SetGammaRamp`, and `Terminate3D` (Main.cpp) puts the ramp it saved back. The adapter
@@ -329,7 +329,18 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   mixed it in at a reflection vector, and its frame went to a GL_TEXTURE matrix the ES 2 shaders don't read. The mesh
   is PC's `_rwD3D9AtomicMatFXRenderCallback`'s: a material alpha of 0 is drawn, no material colour unlit, unlit and
   not prelit drawn black with no texture or effect; `rpMATFXEFFECTDUALUVTRANSFORM` is the dual pass with the third
-  pass's texture over the UV-transformed base (Android's fell to the default render). Cars don't use matfx's pipeline, as on PC:
+  pass's texture over the UV-transformed base (Android's fell to the default render). The rest of
+  `effectPipesD3D9.c`'s forms (#4615, lx30) go through the same stage 1, combined by `emu_PCSetStageOp`
+  (`EmuPCStageOp`, a uniform's branch in the shader: the shader flags are all taken): an opaque mesh's env map with
+  alpha is `dwEnvMapPixelShader`'s sum (the map times its alpha times the coefficient), a translucent mesh's (vertex
+  alpha, material alpha under 255, a base texture with alpha) is the base pass then the map blended over it at
+  SRCALPHA/ONE with black fog; the dual pass is one pass on an atomic with a base texture for D3D9's single-pass
+  blends (MODULATE, MODULATE2X, BLENDTEXTUREALPHA, MULTIPLYADD, alpha-replicated MODULATE), the second texture at the
+  second coordinates (`VAT_TexCoord1`, added by matfx's atomic instance callback: the first set without a second)
+  through the dual transform, else PC's second pass (with its fog colours and no alpha test for the modulating
+  blends); the bump map is `dwBumpMapPixelShader`'s one pass with `CalculatePerturbedUVs`'s coordinates (the triangle
+  arm: RWMBR's instance has no tangents) from the atomic's geometry. A bump map's env map is a blended pass of its own,
+  as PC's is without `dwBumpEnvMapPixelShader` (a third texture the emulator doesn't have). Cars don't use matfx's pipeline, as on PC:
   `CCustomCarEnvMapPipeline::CustomPipeAtomicSetup` sets their pipeline to the car pipeline's (PC's own since #4451,
   below); with matfx's their DFFs' maps at a shinyness of 1 washed them out.
 - **PC's custom pipelines** (#4451): `renderer/pipes/` has PC's `CustomBuildingPipeline.cpp`,
@@ -404,10 +415,10 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
     was the sky colour `DefinedState` left;
   - `GetMobileEffectSetting` (0) now gates only the back light (off, as PC); `DirectionalLightColourFromDay` is only
     read with camera-based normals, which PC never sets.
-- **Left to the pipelines' siblings**: for matfx (#4615's rest), the bump map's perturbed coordinates
-  (`CalculatePerturbedUVs`), the dual pass's one-pass stage forms (it's still Android's second blended pass), the env
-  map's blended second pass for a mesh with vertex alpha, a material alpha under 255 or a base texture with alpha, and
-  its pixel shader for a map with alpha; no matfx effect surface was in view in the checked frames. Point and spot lights go through the same light indices but
+- **Left to the pipelines' siblings**: for matfx (#4615), the bump and env map pixel shader (`dwBumpEnvMapPixelShader`
+  and its modulated forms: three textures), the dual pass's one-pass forms without a base texture but the modulating
+  one, and world sectors' one-pass forms (no second coordinates in their instance; PC's world has no matfx sectors).
+  Point and spot lights go through the same light indices but
   no shader draws them (PC's game lights atomics with directionals only).
 
 ### Audio (`port/linux/audio/`)
@@ -909,6 +920,43 @@ It reports OpenGL ES 3.2 on llvmpipe, plays Logo.mpg and GTAtitles.mpg through F
 (a splash sprite's texture pointer is bad), which neither the x86-64 windowed build nor the headless arm64 build does:
 #4670's follow-up. The same offscreen driver runs the x86-64 build with no display too.
 
+## CI
+
+`.github/workflows/linux-port.yml` (#4708): on pull requests that touch `port/**`, `src/**`, `thirdparty/**`,
+`nix/linux-port-shell.nix` or the workflow, and by hand (`workflow_dispatch`), on `ubuntu-24.04`. It's separate from
+`verify.yml`, whose `gates` stays the one required check. No secrets and no game files: the SDK headers (RenderWare,
+EAX 4.0, DirectX) come from the public toolchain zip, checked against `config/deps-zip.sha256`.
+
+- `build (i386)` and `build (x86-64)`: the nix shell (`--arg x64 true` for x86-64), configured with each layer forced
+  (`-DGTASA_PORT_WINDOW=sdl2 -DGTASA_PORT_RENDERER=gles2 -DGTASA_PORT_AUDIO=openal -DGTASA_PORT_USERTRACKS=ffmpeg
+  -DGTASA_PORT_MOVIES=ffmpeg`), so a library that goes missing fails the configure rather than falling back to a null
+  layer; `build (i386 headless)`: `-DGTASA_PORT_WINDOW=headless`; `build (i386, Ubuntu's packages)`: a clean
+  `ubuntu:24.04` container with the [Dependencies](#dependencies) Debian/Ubuntu line, `CC=clang CXX=clang++` and
+  `PKG_CONFIG_LIBDIR=/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig`, the way the README gives for a
+  distribution. A container, because the runner image's own amd64 `-dev` packages keep the i386 ones from installing
+  (`libglib2.0-dev:i386` needs an i386 `libglib2.0-dev-bin`, which isn't Multi-Arch: same). The line lacked
+  `libswscale-dev:i386`, which the movies need (found by this job, added).
+- Each checks the executable's machine (`readelf`) and prints its libraries (`ldd`), then a **start with no game
+  files**: `port/linux/tools/start-check.sh` runs it in a scratch `HOME` with an empty environment, five ways (no data
+  folder, `--data` empty, `--data=` missing, `$GTASA_DATA` empty, `$XDG_DATA_HOME` set): each must exit with status 1
+  and the data-folder message within 60 s, and the user folder (`~/.local/share/gtasa-pc`, `$XDG_DATA_HOME/gtasa-pc`)
+  must have been made.
+- The SDL2 builds then run the **render check**, `port/linux/tools/render-check.sh`: `$GTASA_PORT_RENDER_CHECK` makes
+  the game's window and its GL ES 2.0 context as the renderer does, prints GL's vendor, renderer and version, clears
+  and shows one frame, and exits 0 if GL reported no error (the same check as the macOS port's, #4679). It runs on
+  SDL's offscreen video driver, so EGL with no X server, and must report Mesa's llvmpipe. Nix's Mesa isn't where
+  libglvnd looks outside NixOS (`/run/opengl-driver`), so EGL is given its vendor file
+  (`__EGL_VENDOR_LIBRARY_FILENAMES`, from the shell's `$buildInputs`); Ubuntu's is found as it is.
+- Each job uploads `gta_sa` as an artifact, kept 7 days.
+
+Locally (with `bwrap` per the sandbox rule; neither needs a display):
+
+```sh
+bash port/linux/tools/start-check.sh build/linux/gta_sa
+GTASA_START_ENV=__EGL_VENDOR_LIBRARY_FILENAMES=<Mesa>/share/glvnd/egl_vendor.d/50_mesa.json \
+  bash port/linux/tools/render-check.sh build/linux/gta_sa
+```
+
 ## Inventory
 
 `port/linux/tools/inventory.py` counts Windows-only names in the code of `src/Game` and `src/RenderWare` (933 files,
@@ -1148,7 +1196,9 @@ nix-shell nix/linux-port-shell.nix
 # Debian / Ubuntu
 sudo dpkg --add-architecture i386 && sudo apt update
 sudo apt install gcc-multilib g++-multilib clang cmake pkg-config libsdl2-dev:i386 libgles-dev:i386 libegl-dev:i386 \
-  libgl1-mesa-dri:i386 libopenal-dev:i386 libvorbis-dev:i386 libogg-dev:i386 libavcodec-dev:i386 libavformat-dev:i386
+  libgl1-mesa-dri:i386 libopenal-dev:i386 libvorbis-dev:i386 libogg-dev:i386 libavcodec-dev:i386 libavformat-dev:i386 \
+  libswscale-dev:i386
+export CC=clang CXX=clang++ PKG_CONFIG_LIBDIR=/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig   # then cmake
 # Fedora
 sudo dnf install glibc-devel.i686 libstdc++-devel.i686 clang cmake SDL2-devel.i686 mesa-libGLES-devel.i686 \
   mesa-libEGL-devel.i686 openal-soft-devel.i686 libvorbis-devel.i686 libogg-devel.i686

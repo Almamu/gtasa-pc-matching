@@ -1,0 +1,189 @@
+# The Linux port's build (docs/linux-port.md#ci, #4708), on GitHub-hosted Ubuntu runners: gta_sa for i386 with SDL2, the
+# GL ES 2 renderer (RWMBR), OpenAL and FFmpeg, the same for x86-64, and the headless i386 build, each from
+# nix/linux-port-shell.nix (the shell every local build uses, pinned to devenv.lock's nixpkgs, all from
+# cache.nixos.org); and the i386 build once more from Ubuntu's own multilib packages, the ones the README and
+# docs/linux-port.md#dependencies list. Each is started with no game files: it must get to the data-folder check and
+# exit with its message (port/linux/tools/start-check.sh). The SDL2 builds then make their window and GL ES 2.0 context
+# on SDL's offscreen driver, through EGL on Mesa's llvmpipe, and clear and show a frame (GTASA_PORT_RENDER_CHECK,
+# port/linux/tools/render-check.sh).
+#
+# Separate from verify.yml, whose `gates` stays the one required check: this runs on pull requests that touch the port
+# or src/ (which the port compiles), and by hand. It needs no secrets, and no game files: the SDK headers the port
+# compiles against (RenderWare, EAX, DirectX) come from the public toolchain zip (as in .github/actions/toolchain),
+# checked against config/deps-zip.sha256.
+name: linux-port
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'port/**'
+      - 'src/**'
+      - 'thirdparty/**'
+      - 'nix/linux-port-shell.nix'
+      - '.github/workflows/linux-port.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-port-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash  # named, so that it runs with -o pipefail
+
+env:
+  NIX_BUILD_SHELL: bash  # else nix-shell fetches a whole nixpkgs channel for bashInteractive
+
+jobs:
+  build:
+    name: build (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: i386
+            packages: nix
+            shell-args: ''
+            cmake-args: >-
+              -DGTASA_PORT_WINDOW=sdl2 -DGTASA_PORT_RENDERER=gles2 -DGTASA_PORT_AUDIO=openal
+              -DGTASA_PORT_USERTRACKS=ffmpeg -DGTASA_PORT_MOVIES=ffmpeg
+            machine: 'Intel 80386'
+            render-check: true
+          - name: x86-64
+            packages: nix
+            shell-args: '--arg x64 true'
+            cmake-args: >-
+              -DGTASA_PORT_ARCH=x86_64 -DGTASA_PORT_WINDOW=sdl2 -DGTASA_PORT_RENDERER=gles2 -DGTASA_PORT_AUDIO=openal
+              -DGTASA_PORT_USERTRACKS=ffmpeg -DGTASA_PORT_MOVIES=ffmpeg
+            machine: 'Advanced Micro Devices X86-64'
+            render-check: true
+          - name: i386 headless
+            packages: nix
+            shell-args: ''
+            cmake-args: -DGTASA_PORT_WINDOW=headless
+            machine: 'Intel 80386'
+            render-check: false
+          - name: i386, Ubuntu's packages
+            packages: apt
+            cmake-args: >-
+              -DGTASA_PORT_WINDOW=sdl2 -DGTASA_PORT_RENDERER=gles2 -DGTASA_PORT_AUDIO=openal
+              -DGTASA_PORT_USERTRACKS=ffmpeg -DGTASA_PORT_MOVIES=ffmpeg
+            machine: 'Intel 80386'
+            render-check: true
+            # a clean Ubuntu, as a player's: the runner image's own amd64 -dev packages (GLib's tools, which aren't
+            # Multi-Arch: same) keep the i386 ones SDL2's headers pull in from installing
+            container: ubuntu:24.04
+    runs-on: ubuntu-24.04
+    container: ${{ matrix.container }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - if: matrix.packages == 'nix'
+        uses: cachix/install-nix-action@v31
+
+      # what every step runs in: the nix shell (with no PKG_CONFIG_PATH from outside, docs/linux-port.md), or the
+      # runner's own shell with Ubuntu's i386 libraries for pkg-config and clang as the compiler
+      - name: The environment
+        run: |
+          if [ "${{ matrix.packages }}" = nix ]; then
+            echo "PORT_RUN=env -u PKG_CONFIG_PATH nix-shell nix/linux-port-shell.nix ${{ matrix.shell-args }} --run" >> "$GITHUB_ENV"
+          else
+            echo "PORT_RUN=bash -c" >> "$GITHUB_ENV"
+            echo "PKG_CONFIG_LIBDIR=/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig" >> "$GITHUB_ENV"
+            echo "CC=clang" >> "$GITHUB_ENV"
+            echo "CXX=clang++" >> "$GITHUB_ENV"
+          fi
+
+      # docs/linux-port.md#dependencies' Debian / Ubuntu line, and what the steps here use that the container lacks
+      # (curl, unzip, file)
+      - name: Ubuntu's packages
+        if: matrix.packages == 'apt'
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          dpkg --add-architecture i386
+          apt-get update -q
+          apt-get install -y -q curl ca-certificates unzip file
+          apt-get install -y -q gcc-multilib g++-multilib clang cmake pkg-config libsdl2-dev:i386 libgles-dev:i386 \
+            libegl-dev:i386 libgl1-mesa-dri:i386 libopenal-dev:i386 libvorbis-dev:i386 libogg-dev:i386 \
+            libavcodec-dev:i386 libavformat-dev:i386 libswscale-dev:i386
+
+      - name: The tools and libraries
+        run: |
+          $PORT_RUN 'clang --version | head -1; cmake --version | head -1
+            pkg-config --modversion sdl2 glesv2 egl openal vorbisfile libavformat libavcodec libswresample'
+
+      - name: Restore the toolchain zip
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/gtasa-deps/gtasa-buildtools.zip
+          key: gtasa-buildtools-${{ hashFiles('config/deps-zip.sha256') }}
+
+      # only the SDK headers the port's units include are taken out of it: RenderWare's, EAX 4.0's eax.h (the audio
+      # device units) and the DirectX SDK's
+      - name: The SDK headers
+        run: |
+          zip=~/gtasa-deps/gtasa-buildtools.zip
+          mkdir -p ~/gtasa-deps
+          if [ ! -f "$zip" ]; then
+            curl -fsSL --retry 5 --retry-all-errors --retry-max-time 300 -o "$zip" https://gtasa.alma.mu/gtasa-buildtools.zip
+          fi
+          if ! echo "$(cat config/deps-zip.sha256)  $zip" | sha256sum --check --status; then
+            echo "::error::gtasa-buildtools.zip doesn't match config/deps-zip.sha256 (sha256 $(sha256sum "$zip" | cut -d' ' -f1))"
+            exit 1
+          fi
+          unzip -qo "$zip" 'deps/rw36/RW36/Graphics/rwsdk/*' 'deps/eax40/include/*' 'deps/dx90bsdk/sdk/Include/*'
+          ls deps/rw36/RW36/Graphics/rwsdk/include/d3d9/rwcore.h
+
+      - name: Configure
+        run: |
+          $PORT_RUN 'cmake -S port/linux -B build/linux -DCMAKE_BUILD_TYPE=RelWithDebInfo ${{ matrix.cmake-args }}' \
+            | tee "$RUNNER_TEMP/configure.log"
+
+      - name: Build
+        timeout-minutes: 60
+        run: |
+          $PORT_RUN 'cmake --build build/linux -j "$(nproc)" -- -k' 2>&1 | tee "$RUNNER_TEMP/build.log" \
+            | grep -vE '^\[ *[0-9]+%\] Building'
+
+      - name: The executable
+        run: |
+          file build/linux/gta_sa
+          readelf -h build/linux/gta_sa | grep -q "Machine: *${{ matrix.machine }}" \
+            || { echo "::error::gta_sa isn't ${{ matrix.machine }}"; exit 1; }
+          $PORT_RUN 'ldd build/linux/gta_sa'
+          ls -l build/linux/gta_sa
+          grep -c 'warning:' "$RUNNER_TEMP/build.log" | sed 's/^/compiler warnings: /' || true
+
+      - name: A start with no game files
+        timeout-minutes: 10
+        run: bash port/linux/tools/start-check.sh build/linux/gta_sa
+
+      # nix's Mesa isn't in the folders libglvnd looks in outside NixOS (/run/opengl-driver), so EGL is pointed at its
+      # vendor file; Ubuntu's is found as it is
+      - name: The renderer's start on llvmpipe
+        if: matrix.render-check
+        timeout-minutes: 10
+        run: |
+          start_env=
+          if [ "${{ matrix.packages }}" = nix ]; then
+            vendor=$($PORT_RUN 'for p in $buildInputs; do f=$p/share/glvnd/egl_vendor.d/50_mesa.json; if [ -f $f ]; then echo $f; fi; done' | head -1)
+            [ -n "$vendor" ] || { echo "::error::no Mesa EGL vendor file in the nix shell"; exit 1; }
+            start_env="__EGL_VENDOR_LIBRARY_FILENAMES=$vendor"
+          fi
+          GTASA_START_ENV="$start_env" GTASA_RENDER_EXPECT=llvmpipe bash port/linux/tools/render-check.sh build/linux/gta_sa
+
+      - name: Upload the executable
+        run: tar -C build/linux -czf "$RUNNER_TEMP/gta_sa.tar.gz" gta_sa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gta_sa-${{ matrix.packages }}-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/gta_sa.tar.gz
+          retention-days: 7
