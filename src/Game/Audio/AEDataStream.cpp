@@ -17,6 +17,21 @@ CAEDataStream::CAEDataStream(int ID, char *file, int start, int size, bool encry
 {
 }
 
+// Second, as libGTASA defines it (AEDataStream.cpp:31): it inlines Close, defined later, so it waits a round and comes
+// out after ISequentialStream(), with its vtable's in-class methods and ??_G (4dc480-4dc550); Release, which inlines
+// ??_G, then waits one more and comes after IStream() (4dc5a0, 4dc5b0)
+CAEDataStream::~CAEDataStream()
+{
+    if (m_bInitialised)
+        Close();
+
+    if (m_pFileName)
+    {
+        delete[] m_pFileName;
+        m_pFileName = NULL;
+    }
+}
+
 size_t CAEDataStream::FillBuffer(void *dest, size_t destSize)
 {
     DWORD dwBytes;
@@ -136,58 +151,6 @@ HRESULT CAEDataStream::QueryInterface(REFIID riid, void **ppvObject)
 ULONG CAEDataStream::AddRef()
 {
     return InterlockedIncrement(&m_cRefs);
-}
-
-CAEDataStream::~CAEDataStream()
-{
-    if (m_bInitialised)
-        Close();
-
-    if (m_pFileName)
-    {
-        delete[] m_pFileName;
-        m_pFileName = NULL;
-    }
-}
-
-HRESULT CAEDataStream::Write(const void *pv, ULONG cb, ULONG *pcbWritten)
-{
-    return E_NOTIMPL;
-}
-
-HRESULT CAEDataStream::SetSize(ULARGE_INTEGER libNewSize)
-{
-    return E_NOTIMPL;
-}
-
-HRESULT CAEDataStream::CopyTo(IStream *pstm, ULARGE_INTEGER cb, ULARGE_INTEGER *pcbRead, ULARGE_INTEGER *pcbWritten)
-{
-    return E_NOTIMPL;
-}
-
-HRESULT CAEDataStream::Commit(DWORD grfCommitFlags)
-{
-    return E_NOTIMPL;
-}
-
-HRESULT CAEDataStream::Revert()
-{
-    return E_NOTIMPL;
-}
-
-HRESULT CAEDataStream::LockRegion(ULARGE_INTEGER libOffset, ULARGE_INTEGER cb, DWORD dwLockType)
-{
-    return E_NOTIMPL;
-}
-
-HRESULT CAEDataStream::UnlockRegion(ULARGE_INTEGER libOffset, ULARGE_INTEGER cb, DWORD dwLockType)
-{
-    return E_NOTIMPL;
-}
-
-HRESULT CAEDataStream::Clone(IStream **ppstm)
-{
-    return E_NOTIMPL;
 }
 
 ULONG CAEDataStream::Release()

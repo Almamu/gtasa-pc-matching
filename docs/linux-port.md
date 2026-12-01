@@ -1199,6 +1199,12 @@ the GTX 1050, and the other name draws only on the Intel. On NVIDIA the game's f
 in the 1920x1080 screen, at grove-noon with both renderers and at the Vulkan menu. The OpenGL menu's capture is
 still offset to the right. The mode still isn't changed (#4768).
 
+**Fixed since, under wine only** (rv10, 2026-12-01; to re-check on the laptop): RWMBR's full screen changes the
+display's mode and gives the desktop's back on Alt+Tab and at the end (#4768, rv8's #4725 work), `RwGrabScreen` is
+the frame on OpenGL and Vulkan (#4769: psGrabScreen read the stand-in device's black front buffer), and RWMBR's mode
+list is D3D9's, so a resolution saved by one renderer is the same one in the others (#4767: the 640x480 was the
+OpenGL/Vulkan runs' saved 800x600, index 1 of RWMBR's old list, read by D3D9 as its index 1, 640x480x16).
+
 The HD 630's white boxes on black (#4766) now show with **Vulkan too**, at the menu and in grove-noon. So they come
 from how GDI captures the Intel's presented window, or from the Intel present path, not from GL. The game reaches its
 markers and the Intel's 3D engine is busy (22-32%). Whether the panel shows the frame has to be checked by eye.
