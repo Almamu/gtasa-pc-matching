@@ -506,10 +506,22 @@ nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux -DG
   frame cleared and presented (on SDL's offscreen driver, a headless surface); `$GTASA_PORT_SCREENSHOT_WINDOW`'s frames
   are the swapchain image as presented, copied out before the present. CI's nix builds run it on lavapipe
   ([CI](#ci)).
-- **Not yet** (#4687's sub-issues): real-GPU testing (#4719), the aarch64 and macOS (MoltenVK) builds, a list of the
-  pipelines seen to make them all at the start (on a real GPU, where making a pipeline is what costs; lavapipe compiles
-  its shaders at the first draw, where Mesa's own disk cache keeps them), and `VK_EXT_vertex_input_dynamic_state` to
-  cut the pipelines' vertex-layout variants.
+- **On a real GPU** (#4719; AMD RX 5700 XT on Mesa's RADV, i386 and x86-64, SDL's offscreen driver with `/dev/dri`
+  in the sandbox and `VK_DRIVER_FILES` at the shell's `radeon_icd`): the menus, the scenes, play, mode changes in play
+  (`mode <n>` on the test pad) and the selection window's pick (`GTASA_PORT_SELECT=ok`, `GTASA_RENDERER=vulkan`) all
+  draw as GL's do. RADV is a discrete GPU, so static buffers take the device-local path (the trace says which);
+  forcing them in place changes nothing measurable (111 against 112 fps). Two `VkDeviceMemory` blocks, three after the
+  scene, five after mode changes. The caches: a cold start makes 50 shaderc compiles (160 ms) and 41 pipelines
+  (143 ms), most of them in the world's first frame, which takes 153 ms (33 compiles, 36 ms; 27 pipelines, 101 ms);
+  a warm one makes 0 compiles (48 SPIR-V modules loaded) and 37 pipelines in 1.1 ms from the `VkPipelineCache`, and
+  that frame takes 15.6 ms. Mesa's own cache alone gives 2.6 ms for the pipelines but doesn't save shaderc's compiles. Frame rate with the limiter off: Vulkan 112 / GL 114 fps in grove-noon, 120 / 121
+  on the skyline: PC's `Idle` timing caps both, as above; the queue's thread works longer a frame on Vulkan (2.1 ms
+  against 1.2) and the main thread waits about 0.7 ms a frame more for it at the swap, with no effect on the rate.
+- **Not yet** (#4687's sub-issues): NVIDIA and Intel GPUs; macOS (MoltenVK, on hold): its portability subset has no
+  triangle fans, which `rqDraw` uses for `RDM_TriFan` and `RDM_Quads` (`RQVKBuffer.cpp`'s topology), so those must
+  become lists there; a list of the pipelines seen to make them all at the start (on RADV only a cold start's first world
+  frame pays, once); and `VK_EXT_vertex_input_dynamic_state` to cut the
+  pipelines' vertex-layout variants.
 
 Testing runs on Mesa's lavapipe (software Vulkan; the nix shell points `VK_DRIVER_FILES` at it). The validation
 layers are not a dependency (not approved). GL against Vulkan, each built with the scene hook (`side-by-side.py linux`
@@ -690,7 +702,8 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   button and axis order) and enumerates only virtual pads; lines read from the file each frame drive it:
   `axis <n> <-32768..32767>`, `button <n> <0|1>`; `key <SDL key name> <0|1>` presses or releases a key (spaces in
   the name as underscores), for runs with no X server to send keys through, such as SDL's offscreen driver on a GPU
-  (#4681); `detach` unplugs it and `attach` plugs it in again; `attach <type>`
+  (#4681); `mode <n>` changes to the game's video mode `n` in play, as the menu's resolution does (#4719);
+  `detach` unplugs it and `attach` plugs it in again; `attach <type>`
   plugs in another virtual joystick of an SDL type (`unknown`, `gamecontroller`, `wheel`, `arcadestick`,
   `flightstick`, `dancepad`, `guitar`, `drumkit`, `arcadepad`, `throttle`) with 19 buttons, an axis and a hat, as the
   keyboard interface above has, and `$GTASA_PORT_TEST_PAD_EXTRA=unknown,...` attaches such joysticks at start. Tests
@@ -772,7 +785,10 @@ The menu's change (`CSettings__SetCurrentVideoMode`) then resizes the camera to 
 before the post effects size their front buffer from it, as PC's `SetWindowPos` does through its synchronous
 `WM_SIZE`; SDL's resize event comes a loop later, and never while full screen. The game's `CameraSize` resizes a
 camera raster by writing its width and height alone, so RWMBR's camera lock takes the stride from the width, and its
-raster copy (the camera into the front buffer, `CPostEffects::Render`) is clipped to the destination (#4637).
+raster copy (the camera into the front buffer, `CPostEffects::Render`) is clipped to the destination (#4637). The
+GPU copy (`OpenGLCopyCameraToTexture`, both backends) takes its columns from the camera's width too, not its stride:
+after a change to a wider mode the stride was the first mode's, and the columns past it kept an old frame (a dark band
+right of 800 at 1024x768, on GL and Vulkan alike, #4719).
 
 How a unit gets through:
 
@@ -1003,6 +1019,12 @@ QEMU_SET_ENV=LD_LIBRARY_PATH=$GTASA_AARCH64_SYSROOT/lib GTASA_HEADLESS_FRAMES=30
   `--sysroot` (from `GTASA_AARCH64_SYSROOT`; without one, a distribution's own cross toolchain), lld, and the dynamic
   linker by name (nixpkgs' clang leaves it out). CMake finds ogg next to vorbisfile, as `vorbis.pc` names it only as
   a private requirement.
+- **The render queue backends** (#4685's relocatable link and symbol prefixes, `tools/prefix-backend.py`) are linked
+  with the compiler's `--target` and the toolchain's `-fuse-ld=lld`, and renamed with `llvm-nm`/`llvm-objcopy` (the
+  shell has LLVM's tools; else a distribution's `aarch64-linux-gnu-nm`/`-objcopy`), as the build machine's `ld`, `nm`
+  and `objcopy` take only x86 objects: the cross build failed at that link from #4685 until #4719. The shell has the
+  Vulkan loader, its headers and shaderc in their aarch64 builds too, so the Vulkan backend is linked beside GL ES 2's
+  (#4719). CI builds it (`build (aarch64)`), without starting it.
 - **`GTASA_PORT_ARCH=aarch64`:** no `-m32`/`-m64` and no `-msse2 -mfpmath=sse` (x86 options), and
   `-ffp-contract=off`, as clang fuses `a * b + c` into one `fmadd` on arm64 (one rounding where x86 has two). The
   compat header accepts `__aarch64__`, refuses a big-endian target (the game reads its files and saves in place), and
@@ -1047,6 +1069,13 @@ It reports OpenGL ES 3.2 on llvmpipe, plays Logo.mpg and GTAtitles.mpg through F
 15 s and 89 s), and loads, then crashes in state 8 in `CSprite2d::SetRenderState` under `CLoadingScreen::RenderSplash`
 (a splash sprite's texture pointer is bad), which neither the x86-64 windowed build nor the headless arm64 build does:
 #4670's follow-up. The same offscreen driver runs the x86-64 build with no display too.
+
+The Vulkan backend runs there too (#4719), on aarch64 Mesa's lavapipe: add
+`VK_DRIVER_FILES=$M/share/vulkan/icd.d/lvp_icd.aarch64.json` to `QEMU_SET_ENV` and set `GTASA_RENDERER=vulkan` (the
+game's own variables can be set outside `QEMU_SET_ENV`, which splits at commas: qemu-user passes the environment on).
+Measured (2026-12-01): `GTASA_PORT_RENDER_CHECK` makes the device, a 640x480 swapchain and its frame (`render check:
+ok`); with `GTASA_PORT_PLAY` the game plays both movies, loads and reaches state 9, drawing the intro's cutscene in
+Grove Street at 1.8 fps (lavapipe under qemu) for 15 minutes with no crash.
 
 ## CI
 

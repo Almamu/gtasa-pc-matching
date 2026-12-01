@@ -349,6 +349,17 @@ if(GLESV2_FOUND)
                               ${RQ_VULKAN_SOURCES} PROPERTIES COMPILE_OPTIONS "-std=gnu++11;-w")
   set(RQ_BACKEND_LIST "")
   set(RQ_BACKEND_OBJECTS)
+  # the backends' relocatable link (tools/prefix-backend.py): the compiler with the target's options, and in a cross
+  # build (cmake/aarch64-linux-gnu.cmake) its target and the executable's linker (lld), or the build machine's ld
+  # takes the aarch64 objects as its own (#4719)
+  set(RQ_LINK "${CMAKE_CXX_COMPILER} ${GTASA_ARCH_OPTIONS}")
+  if(CMAKE_CXX_COMPILER_TARGET)
+    string(APPEND RQ_LINK " --target=${CMAKE_CXX_COMPILER_TARGET}")
+    string(REGEX MATCH "-fuse-ld=[^ ]+" rq_linker "${CMAKE_EXE_LINKER_FLAGS}")
+    if(rq_linker)
+      string(APPEND RQ_LINK " ${rq_linker}")
+    endif()
+  endif()
   foreach(backend ${RQ_BACKENDS})
     string(REPLACE "|" ";" fields "${backend}")
     list(GET fields 0 name)
@@ -368,7 +379,7 @@ if(GLESV2_FOUND)
     set(out ${CMAKE_CURRENT_BINARY_DIR}/rq/rq_${name}.o)
     add_custom_command(OUTPUT ${out}
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/prefix-backend.py --prefix ${prefix}
-              --out ${out} --link "${CMAKE_CXX_COMPILER} ${GTASA_ARCH_OPTIONS}" --nm ${CMAKE_NM}
+              --out ${out} --link "${RQ_LINK}" --nm ${CMAKE_NM}
               --objcopy ${CMAKE_OBJCOPY} --dispatchers $<TARGET_OBJECTS:gtasa_rq_dispatch>
               $<TARGET_OBJECTS:gtasa_rq_${name}>
       DEPENDS gtasa_rq_${name} gtasa_rq_dispatch $<TARGET_OBJECTS:gtasa_rq_${name}>

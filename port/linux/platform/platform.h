@@ -41,6 +41,9 @@ unsigned long long PortNanoseconds();
 // A test pad file's "screenshot <file>" (window_sdl2.cpp): the next swapped frame's back buffer as a PPM. The
 // renderer takes the request on its thread: true with the file's name if there is one (#4681)
 bool PortTakeScreenshotRequest(char *path, unsigned size);
+// A test pad file's "mode <n>" (window_sdl2.cpp): the video mode to change to, as the menu's resolution does, on the
+// main thread's next turn; -1 for none (#4719)
+int PortTakeTestModeRequest();
 
 // ---- settings (settings.cpp): an ini file where osw.cpp keeps the registry's, in the user's folder ----
 

@@ -33,7 +33,7 @@ let
   approved = set: with set; [ SDL2 libGL libglvnd mesa openal libogg libvorbis ffmpeg ];
   # the Vulkan renderer's (#4687, the user's OK of 2026-12-01 in #4683): the loader and its headers, and shaderc
   # (glslang's compiler) for the shaders' SPIR-V; mesa (above) has lavapipe, the software Vulkan driver the tests run
-  # on (VK_DRIVER_FILES, set below). Not the validation layers (not approved). Not yet in the aarch64 shell
+  # on (VK_DRIVER_FILES, set below). Not the validation layers (not approved). The aarch64 shell has them too (#4719)
   vulkan = set: with set; [ vulkan-loader vulkan-headers shaderc ];
   xvfbTools = pkgs.lib.optionals withXvfb [ pkgs.xorg-server pkgs.xdotool pkgs.xwininfo pkgs.xprop ];
 
@@ -56,8 +56,10 @@ let
     '';
   };
   arm64Shell = pkgs.mkShellNoCC {
+    # llvm: llvm-nm and llvm-objcopy, which read aarch64 objects, for the render queue backends' symbol prefixes
+    # (tools/prefix-backend.py, #4719)
     nativeBuildInputs = [ pkgs.cmake pkgs.gnumake pkgs.pkg-config pkgs.python3 pkgs.llvmPackages.clang-unwrapped pkgs.lld
-                          pkgs.qemu-user ] ++ xvfbTools;
+                          pkgs.llvmPackages.llvm pkgs.qemu-user ] ++ xvfbTools;
     GTASA_AARCH64_SYSROOT = aarch64Sysroot;
     # the libraries' pkg-config folders, and those of what they require (each dev output's propagated inputs), as the
     # only ones pkg-config reads: none of the build machine's
@@ -70,7 +72,7 @@ let
           [ -f "$p/nix-support/propagated-build-inputs" ] && walk $(cat "$p/nix-support/propagated-build-inputs")
         done
       }
-      walk ${pkgs.lib.concatMapStringsSep " " (p: "${pkgs.lib.getDev p}") (approved aarch64)}
+      walk ${pkgs.lib.concatMapStringsSep " " (p: "${pkgs.lib.getDev p}") (approved aarch64 ++ vulkan aarch64)}
       PKG_CONFIG_LIBDIR=
       for p in $seen; do
         for d in "$p/lib/pkgconfig" "$p/share/pkgconfig"; do

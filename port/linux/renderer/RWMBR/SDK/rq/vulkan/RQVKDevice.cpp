@@ -1161,6 +1161,9 @@ bool Open()
     fprintf(stderr, "renderer: Vulkan %u.%u.%u, %s\n", VK_API_VERSION_MAJOR(properties.apiVersion),
             VK_API_VERSION_MINOR(properties.apiVersion), VK_API_VERSION_PATCH(properties.apiVersion),
             properties.deviceName);
+    if (trace)
+        fprintf(stderr, "renderer: Vulkan static buffers %s\n",
+                sharedBuffers ? "written in place" : "device-local, copied by the upload commands");
 
     // PC's D3D9 device has a D24S8 depth buffer
     VkFormatProperties formatProperties;

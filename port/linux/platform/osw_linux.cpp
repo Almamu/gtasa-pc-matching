@@ -1822,6 +1822,14 @@ int main(int argc, char **argv)
                     usleep((useconds_t)((1000.0f / RsGlobal.maxFPS - ms - 1.0f) * 1000.0f));
                 if (rateTrace)
                     TraceGameRate();
+                // a test pad file's "mode <n>": the menu's resolution change (Frontend_PC.cpp's), for tests of the
+                // renderers' mode changes in play (#4719)
+                int testMode = PortTakeTestModeRequest();
+                if (testMode >= 0 && testMode < RwEngineGetNumVideoModes()) {
+                    FrontEndMenuManager.m_PrefsResolution = FrontEndMenuManager.m_PrefsResolutionDisp = testMode;
+                    CSettings__SetCurrentVideoMode(testMode);
+                    CPostEffects::DoScreenModeDependentInitializations();
+                }
                 break;
             }
             }

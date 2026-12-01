@@ -7,7 +7,8 @@
 # on SDL's offscreen driver, through EGL on Mesa's llvmpipe, and clear and show a frame (GTASA_PORT_RENDER_CHECK,
 # port/linux/tools/render-check.sh). The nix builds have the Vulkan backend too (GTASA_PORT_VULKAN=on, #4687): they
 # run the check once more with it (GTASA_RENDERER=vulkan, #4718), a Vulkan device and swapchain on the offscreen
-# driver's headless surface, on Mesa's lavapipe (the nix shell's VK_DRIVER_FILES).
+# driver's headless surface, on Mesa's lavapipe (the nix shell's VK_DRIVER_FILES). The aarch64 cross build (#4719) is
+# built and its machine checked only.
 #
 # Separate from verify.yml, whose `gates` stays the one required check: this runs on pull requests that touch the port
 # or src/ (which the port compiles), and by hand. It needs no secrets, and no game files: the SDK headers the port
@@ -65,6 +66,18 @@ jobs:
             machine: 'Advanced Micro Devices X86-64'
             render-check: true
             vulkan: true
+          # the aarch64 cross build (docs/linux-port.md#arm64, #4719): built and checked as aarch64, not started (no
+          # qemu here)
+          - name: aarch64
+            packages: nix
+            shell-args: '--arg arm64 true'
+            cmake-args: >-
+              -DCMAKE_TOOLCHAIN_FILE=$PWD/port/linux/cmake/aarch64-linux-gnu.cmake -DGTASA_PORT_WINDOW=sdl2
+              -DGTASA_PORT_RENDERER=gles2 -DGTASA_PORT_VULKAN=on -DGTASA_PORT_AUDIO=openal -DGTASA_PORT_USERTRACKS=ffmpeg
+              -DGTASA_PORT_MOVIES=ffmpeg
+            machine: 'AArch64'
+            render-check: false
+            cross: true
           - name: i386 headless
             packages: nix
             shell-args: ''
@@ -165,11 +178,12 @@ jobs:
           file build/linux/gta_sa
           readelf -h build/linux/gta_sa | grep -q "Machine: *${{ matrix.machine }}" \
             || { echo "::error::gta_sa isn't ${{ matrix.machine }}"; exit 1; }
-          $PORT_RUN 'ldd build/linux/gta_sa'
+          if [ "${{ matrix.cross }}" != true ]; then $PORT_RUN 'ldd build/linux/gta_sa'; fi
           ls -l build/linux/gta_sa
           grep -c 'warning:' "$RUNNER_TEMP/build.log" | sed 's/^/compiler warnings: /' || true
 
       - name: A start with no game files
+        if: ${{ !matrix.cross }}
         timeout-minutes: 10
         run: bash port/linux/tools/start-check.sh build/linux/gta_sa
 

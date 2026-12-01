@@ -263,8 +263,11 @@ static RwBool OpenGLCopyCameraToTexture(RwRaster *srcRaster)
     columns = parentDstRaster->width - srcRaster->nOffsetX;
     if (rows > srcRaster->height)
         rows = srcRaster->height;
-    if (columns > srcRaster->stride / 4)
-        columns = srcRaster->stride / 4;
+    // the camera's width, not its stride: the game's CameraSize changes a camera's width and height on a mode change
+    // and leaves the stride as it was made (the lock sets it, baintogl.cpp), so a camera grown past its first mode
+    // was copied only as wide as that (#4719)
+    if (columns > srcRaster->width)
+        columns = srcRaster->width;
     if (rows <= 0 || columns <= 0 || rows > parentSrcRaster->height)
     {
         return TRUE;

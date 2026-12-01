@@ -5,6 +5,7 @@
 // texture is its colour attachment (kept in GENERAL, sampled there), with a depth and stencil image of its own or
 // shared; the back buffer (RQVKDevice.cpp) is the NULL target. The camera's copy of the back buffer into a texture is a
 // blit on the GPU (rqTextureFromBackBuffer, #4650's).
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -686,6 +687,33 @@ void RQ_Command_rqTargetDelete(char *&qData)
     delete target;
 }
 
+// one axis of a blit's two rectangles clipped to their images' sizes (0..srcSize and 0..dstSize), as
+// glBlitFramebuffer's: a cut from one cuts the matching length from the other, in their ratio. Either rectangle may run
+// backwards (a flip). False when nothing is left
+static bool ClipBlit(int32_t &s0, int32_t &s1, int32_t &d0, int32_t &d1, int32_t srcSize, int32_t dstSize)
+{
+    if (s0 == s1 || d0 == d1)
+        return false;
+    // the source's ends, then the destination's, each moved inside its image with the other's end it maps to
+    for (int pass = 0; pass < 2; pass++)
+    {
+        int32_t &a0 = pass ? d0 : s0, &a1 = pass ? d1 : s1, &b0 = pass ? s0 : d0, &b1 = pass ? s1 : d1;
+        const int32_t size = pass ? dstSize : srcSize;
+        const double scale = (double)(b1 - b0) / (double)(a1 - a0);
+        const int32_t lo0 = a0, lo1 = a1, from0 = b0;
+        int32_t c0 = RQMax(0, RQMin(lo0, size)), c1 = RQMax(0, RQMin(lo1, size));
+        if (c0 == c1)
+            return false;
+        b0 = from0 + (int32_t)floor((c0 - lo0) * scale + 0.5);
+        b1 = from0 + (int32_t)floor((c1 - lo0) * scale + 0.5);
+        a0 = c0;
+        a1 = c1;
+        if (b0 == b1)
+            return false;
+    }
+    return true;
+}
+
 // the camera's copy into a texture (basprigl.cpp), glBlitFramebuffer's rectangles: the back buffer's and the
 // texture's top mip's, either upside down by its corners' order
 void RQ_Command_rqTextureFromBackBuffer(char *&qData)
@@ -697,16 +725,6 @@ void RQ_Command_rqTextureFromBackBuffer(char *&qData)
     if (!texture->image.image || !Samples(texture->image.format, VK_FORMAT_FEATURE_BLIT_DST_BIT))
         return;
     VKImage *back = vk::BackColor();
-    vk::EndRendering();
-    VkImageLayout layout = texture->image.layout;
-    if (layout != VK_IMAGE_LAYOUT_GENERAL)
-        vk::Transition(texture->image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
-    // the back buffer's drawing before the copy reads it; a target texture's draws and samples before it's written
-    vk::Barrier(VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT |
-                    VK_PIPELINE_STAGE_TRANSFER_BIT,
-                VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT,
-                VK_ACCESS_TRANSFER_READ_BIT | VK_ACCESS_TRANSFER_WRITE_BIT);
-    texture->image.recorded = vkFrameSerial;
     VkImageBlit blit = {};
     blit.srcSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
     blit.srcSubresource.layerCount = 1;
@@ -720,14 +738,24 @@ void RQ_Command_rqTextureFromBackBuffer(char *&qData)
         blit.dstOffsets[corner].y = rect[4 + corner * 2 + 1];
         blit.dstOffsets[corner].z = corner;
     }
-    // inside both images, as glBlitFramebuffer clips
-    for (int corner = 0; corner < 2; corner++)
-    {
-        blit.srcOffsets[corner].x = RQMax(0, RQMin(blit.srcOffsets[corner].x, (int32_t)back->width));
-        blit.srcOffsets[corner].y = RQMax(0, RQMin(blit.srcOffsets[corner].y, (int32_t)back->height));
-        blit.dstOffsets[corner].x = RQMax(0, RQMin(blit.dstOffsets[corner].x, (int32_t)texture->image.width));
-        blit.dstOffsets[corner].y = RQMax(0, RQMin(blit.dstOffsets[corner].y, (int32_t)texture->image.height));
-    }
+    // inside both images, as glBlitFramebuffer clips: a part of one rectangle that is outside its image takes the
+    // matching part of the other with it, so the copy keeps its scale (clamping each alone stretched a 640-wide
+    // camera's copy, whose rectangles are as wide as the 800-wide one it had before a mode change, #4719)
+    if (!ClipBlit(blit.srcOffsets[0].x, blit.srcOffsets[1].x, blit.dstOffsets[0].x, blit.dstOffsets[1].x,
+                  (int32_t)back->width, (int32_t)texture->image.width) ||
+        !ClipBlit(blit.srcOffsets[0].y, blit.srcOffsets[1].y, blit.dstOffsets[0].y, blit.dstOffsets[1].y,
+                  (int32_t)back->height, (int32_t)texture->image.height))
+        return;
+    vk::EndRendering();
+    VkImageLayout layout = texture->image.layout;
+    if (layout != VK_IMAGE_LAYOUT_GENERAL)
+        vk::Transition(texture->image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+    // the back buffer's drawing before the copy reads it; a target texture's draws and samples before it's written
+    vk::Barrier(VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT |
+                    VK_PIPELINE_STAGE_TRANSFER_BIT,
+                VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT,
+                VK_ACCESS_TRANSFER_READ_BIT | VK_ACCESS_TRANSFER_WRITE_BIT);
+    texture->image.recorded = vkFrameSerial;
     vkCmdBlitImage(vk::Cmd(), back->image, VK_IMAGE_LAYOUT_GENERAL, texture->image.image, texture->image.layout, 1,
                    &blit, VK_FILTER_NEAREST);
     // the copy before the texture is sampled (or drawn to, a target's) and the back buffer drawn to again

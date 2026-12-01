@@ -88,6 +88,7 @@ void PortWindowSetDisplay(int) {}
 int PortWindowGetNumDisplays() { return 1; }
 void PortWindowGetDisplayName(int, char *name, unsigned size) { snprintf(name, size, "Headless"); }
 void PortWindowUseVulkan(bool) {}
+int PortTakeTestModeRequest() { return -1; }
 bool PortWindowSelectionDialog(PortSelectionDialog *) { return true; }
 
 // no display, so no GL context: the headless build keeps the null device (stubs/render_null.cpp)

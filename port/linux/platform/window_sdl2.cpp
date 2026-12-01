@@ -271,6 +271,9 @@ void PushTestKey(const char *line)
         SDL_PushEvent(&event);
 }
 
+// a test pad file's "mode <n>", taken by osw_linux.cpp's loop (PortTakeTestModeRequest)
+int testMode = -1;
+
 void ReadTestPad()
 {
     if (testPadFile < 0)
@@ -296,6 +299,8 @@ void ReadTestPad()
                 RequestScreenshot(line.c_str() + strlen("screenshot "));
             else if (fields >= 1 && !strcmp(what, "key"))
                 PushTestKey(line.c_str());
+            else if (fields >= 2 && !strcmp(what, "mode"))
+                testMode = which;
             else if (fields >= 1 && !strcmp(what, "detach"))
                 DetachTestPad();
             else if (sscanf(line.c_str(), "attach %15s", type) == 1)
@@ -928,6 +933,13 @@ void PortWindowMessageBox(bool error, const char *title, const char *text)
 }
 
 bool PortWindowIsHeadless() { return false; }
+
+int PortTakeTestModeRequest()
+{
+    int mode = testMode;
+    testMode = -1;
+    return mode;
+}
 
 bool PortTakeScreenshotRequest(char *path, unsigned size)
 {
