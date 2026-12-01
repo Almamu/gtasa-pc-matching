@@ -54,7 +54,14 @@ inline void CStreaming::RequestTxd(int32 index, int32 flags) { RequestModel(inde
 void EmptyStreamingFunction1() // real name unknown: an empty function nothing calls (was sub_407140)
 {
 }
+// zones.h is precompiled (precompiled_streaming.h), so this line is a repeat. CTheZones::GetLevelPlayerIsIn's copy
+// (407150) comes once the unit's own IL passes its offset in the .pch, and these two lines move it there. They are
+// Android's relative order (zones.h, Radar.h, CutsceneObject.h, Object.h, ..., General.h): their IL puts it after
+// EmptyStreamingFunction1 and ahead of CGeneral's copies, as the original's run has it. This include order is
+// fitted to the original's layout (cen13, #4475)
 #include "../Core/zones.h"  // 407150 CTheZones::GetLevelPlayerIsIn
+#include "../Objects/CutsceneObject.h"
+#include "../Objects/Object.h"
 #include "../Core/General.h"  // 407160-407180 CGeneral's
 #include "../ModelInfo/ClumpModelInfo.h"  // 4071c0 CClumpModelInfo::SetHasComplexHierarchy
 #include "../Vehicles/Vehicle.h"  // 4071e0 CVehicle::GetVehicleType
@@ -101,8 +108,6 @@ void EmptyStreamingFunction3() // real name unknown: an empty function nothing c
 #include "../FrontEnd/loadingscreen.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/AtomicModelInfo.h"
-#include "../Objects/CutsceneObject.h"
-#include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/copped.h"

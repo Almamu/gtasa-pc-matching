@@ -400,12 +400,13 @@ ANIM_PCH_UNITS = [
 # CAnimManager's, CFileMgr's, CStreamingInfo's, CTheZones') with the ones of the headers the unit parses itself, as the
 # original's run does. Streaming.h stays precompiled, which streaming.cpp's .bss needs (pch2, #3258). .bss the same. The
 # numbers are copies out of order (seq2), precompiled.h's to this one. Journals: docs/journal/2026-11-30-*-lc3-*,
-# 2026-12-01-*-pchS-*
+# 2026-12-01-*-pchS-*, 2026-12-01-*-cen13-*
 STREAMING_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_streaming.h")
 STREAMING_PCH_UNITS = [
     # precompiled.h's: 36 to 12 (one-unit compiles), with EmptyStreamingFunction0 (was nullsub_212) at the head of the
     # unit and Pools.h ahead of EmptyStreamingFunction1; without Renderer.h and CutsceneMgr.h, which the unit parses
-    # after EmptyStreamingFunction3: 10 to 6 (CRenderer's three and IsCutsceneProcessing, #4475)
+    # after EmptyStreamingFunction3: 10 to 6 (CRenderer's three and IsCutsceneProcessing, #4475); with zones.h after
+    # Streaming.h and the unit's CutsceneObject.h and Object.h lines after zones.h's: 6 to 5 (GetLevelPlayerIsIn)
     "src/Game/Renderer/streaming.cpp",
 ]
 # the units compiled with /FI and /Yu of MTIMER_PCH_HEADER, an eleventh precompiled header that holds TLATE_PCH_HEADER's
