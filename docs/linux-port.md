@@ -1235,7 +1235,7 @@ listener's top, -z in the game's coordinates):
   gives -4.9 dB in the near channel and nothing in the far one. Behind is the same as ahead (no front/back cue). At
   45° the split is -10.1 / -6.3, a gentle pan. Within the minimum distance (1 m) it pans less. `+x` is the right
   channel on both, and with roll-off 0 distance changes nothing on both.
-- **The port's 3D sounds are louder and pan harder.** They are 3.3 dB louder ahead and 4.9 dB louder at the side.
+- **Before #4771 the port's 3D sounds were louder and panned harder.** They were 3.3 dB louder ahead and 4.9 dB louder at the side.
   At 45° the port is already almost fully to one side: -22.5 / 0.0 against Windows' -10.1 / -6.3. Behind is the same
   level (-7.9) on both. So against the 2D streams (the music and the radio, stereo 2D buffers), the port's sound
   effects sit about 3-5 dB louder than on PC, and more to one side.
