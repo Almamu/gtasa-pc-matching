@@ -71,8 +71,10 @@ ahead of AnimManager.h (src/Game/precompiled_anim.h, #3751), those of STREAMING_
 precompiled.h's in streaming.obj's copy order (src/Game/precompiled_streaming.h, #4475), those of MTIMER_PCH_UNITS with
 an eleventh, the fourth's with Timer.h after matrix.h and shopping.h ahead of Streaming.h
 (src/Game/precompiled_mtimer.h, #4475), TaskAttack.cpp (TASKATTACK_PCH_UNITS) with one of its own, precompiled.h's and
-ColModel.h, Placeable.h and <vector> (src/Game/precompiled_taskattack.h, #4475), Collision.cpp (COLLISION_PCH_UNITS)
-with one of its own, the maths headers with Draw.h and Timer.h first (src/Game/precompiled_collision.h, #4475), and
+ColModel.h, Placeable.h and <vector> (src/Game/precompiled_taskattack.h, #4475), Collision.cpp
+(COLLISION_PCH_UNITS) with one of its own, the maths headers with Draw.h and Timer.h first
+(src/Game/precompiled_collision.h, #4475), Building.cpp (BUILDING_PCH_UNITS)
+with one of its own, precompiled.h's and Placeable.h and Pools.h (src/Game/precompiled_building.h, #4475), and
 script.cpp (SCRIPT_PCH_UNITS) with one of its own, the sixth's with Pad.h and Timer.h after color.h
 (src/Game/precompiled_script.h, #4475).
 --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py) compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled
@@ -443,6 +445,16 @@ COLLISION_PCH_UNITS = [
     # MATHS_PCH_UNITS' (EMPTY_PCH_UNITS' 4 to 3, then 3 to 2 and now 1 under it): 1 to 0, CColLine(), with no change to
     # the unit
     "src/Game/Collision/Collision.cpp",
+]
+# the units compiled with /FI and /Yu of BUILDING_PCH_HEADER, a precompiled header of Building.cpp's own that holds
+# precompiled.h's headers and then Placeable.h and Pools.h, made and used as EMPTY_PCH_HEADER is (#4475, the user's
+# go-ahead for measured .pch-list changes, 2026-12-01): CPools::GetBuildingPool's copy then comes after LOCALE.H's
+# ___dummy, as the original's (403df0). .bss the same. The numbers are copies out of order (seq2), precompiled.h's to
+# this one. Journal: docs/journal/2026-12-01-*-pchR-*
+BUILDING_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_building.h")
+BUILDING_PCH_UNITS = [
+    # precompiled.h's: 1 to 0, GetBuildingPool, with no change to the unit
+    "src/Game/Buildings/Building.cpp",
 ]
 # the units compiled with /FI and /Yu of SCRIPT_PCH_HEADER, a precompiled header of script.cpp's own that holds
 # SHORT_PCH_HEADER's headers with Pad.h and Timer.h right after color.h, made and used as EMPTY_PCH_HEADER is (#4475, the
@@ -1020,8 +1032,8 @@ def second_pch_header(source):
     for PLACEABLE_PCH_UNITS, SHORT_PCH_HEADER for SHORT_PCH_UNITS, MFIRST_PCH_HEADER for MFIRST_PCH_UNITS,
     VTIMER_PCH_HEADER for VTIMER_PCH_UNITS, ANIM_PCH_HEADER for ANIM_PCH_UNITS, STREAMING_PCH_HEADER for
     STREAMING_PCH_UNITS, MTIMER_PCH_HEADER for MTIMER_PCH_UNITS, TASKATTACK_PCH_HEADER for TASKATTACK_PCH_UNITS,
-    COLLISION_PCH_HEADER for COLLISION_PCH_UNITS, SCRIPT_PCH_HEADER for SCRIPT_PCH_UNITS, else None (source: a path, or
-    one relative to the root)."""
+    COLLISION_PCH_HEADER for COLLISION_PCH_UNITS, BUILDING_PCH_HEADER for
+    BUILDING_PCH_UNITS, SCRIPT_PCH_HEADER for SCRIPT_PCH_UNITS, else None (source: a path, or one relative to the root)."""
     if uses_empty_pch(source):
         return EMPTY_PCH_HEADER
     relative = os.path.relpath(os.path.join(ROOT, source), ROOT).replace(os.sep, "/")
@@ -1047,6 +1059,8 @@ def second_pch_header(source):
         return TASKATTACK_PCH_HEADER
     if relative.lower() in {unit.lower() for unit in COLLISION_PCH_UNITS}:
         return COLLISION_PCH_HEADER
+    if relative.lower() in {unit.lower() for unit in BUILDING_PCH_UNITS}:
+        return BUILDING_PCH_HEADER
     if relative.lower() in {unit.lower() for unit in SCRIPT_PCH_UNITS}:
         return SCRIPT_PCH_HEADER
     return None
