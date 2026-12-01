@@ -262,9 +262,14 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   pipeline). What changed in the copies (`PC:`): `_rpSkinInitialize` is PC's (the weights sorted, then the used bones;
   no platform `maxWeights`: the instancing reads `vertexMaps.maxWeights`), no native skin; matfx draws its environment
   maps at every setting (Android's only at a mobile effect setting), and not for a shinyness of 0 or a texture with no
-  raster, as PC's `_rpMatFXD3D9AtomicMatFXEnvRender`. The shaders' `SHADERFLAG_ENVMAP` (only matfx uses it in the port)
-  is PC's: the map added times the shinyness (D3D9's `D3DTOP_MULTIPLYADD`), at the camera-space normal through PC's
-  texture matrix (Android's mixed it in, at a reflection vector). Cars don't use matfx's pipeline, as on PC:
+  raster, as PC's `_rpMatFXD3D9AtomicMatFXEnvRender`. The map is PC's D3D9 stage 1 (#4615): the emulator's texture
+  stage of PC's custom pipelines (`SHADERFLAG_PCENVMAP`, below) at D3D9's camera-space normal through
+  `ApplyEnvMapTextureMatrix`'s transform (with the map's own frame: the inverse of its LTM times the camera's, `right`
+  negated, then the half-scale matrix), added times the shinyness (`D3DTOP_MULTIPLYADD` with TFACTOR). Android's
+  mixed it in at a reflection vector, and its frame went to a GL_TEXTURE matrix the ES 2 shaders don't read. The mesh
+  is PC's `_rwD3D9AtomicMatFXRenderCallback`'s: a material alpha of 0 is drawn, no material colour unlit, unlit and
+  not prelit drawn black with no texture or effect; `rpMATFXEFFECTDUALUVTRANSFORM` is the dual pass with the third
+  pass's texture over the UV-transformed base (Android's fell to the default render). Cars don't use matfx's pipeline, as on PC:
   `CCustomCarEnvMapPipeline::CustomPipeAtomicSetup` sets their pipeline to the car pipeline's (PC's own since #4451,
   below); with matfx's their DFFs' maps at a shinyness of 1 washed them out.
 - **PC's custom pipelines** (#4451): `renderer/pipes/` has PC's `CustomBuildingPipeline.cpp`,
@@ -339,9 +344,10 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
     was the sky colour `DefinedState` left;
   - `GetMobileEffectSetting` (0) now gates only the back light (off, as PC); `DirectionalLightColourFromDay` is only
     read with camera-based normals, which PC never sets.
-- **Left to the pipelines' siblings**: for matfx, the environment map's own frame (`envMapData->frame`, PC's texture
-  matrix from the frame and the camera), the dual pass's and bump map's PC forms (#4615); matfx's mesh still skips a
-  material alpha of 0 and takes no material colour unlit. Point and spot lights go through the same light indices but
+- **Left to the pipelines' siblings**: for matfx (#4615's rest), the bump map's perturbed coordinates
+  (`CalculatePerturbedUVs`), the dual pass's one-pass stage forms (it's still Android's second blended pass), the env
+  map's blended second pass for a mesh with vertex alpha, a material alpha under 255 or a base texture with alpha, and
+  its pixel shader for a map with alpha; no matfx effect surface was in view in the checked frames. Point and spot lights go through the same light indices but
   no shader draws them (PC's game lights atomics with directionals only).
 
 ### Audio (`port/linux/audio/`)
