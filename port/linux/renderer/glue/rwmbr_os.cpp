@@ -377,8 +377,8 @@ void LockGamma() { EnterCriticalSection(&gammaMutex.section); }
 void UnlockGamma() { LeaveCriticalSection(&gammaMutex.section); }
 #else
 pthread_mutex_t gammaMutex = PTHREAD_MUTEX_INITIALIZER;
-void LockGamma() { LockGamma(); }
-void UnlockGamma() { UnlockGamma(); }
+void LockGamma() { pthread_mutex_lock(&gammaMutex); }
+void UnlockGamma() { pthread_mutex_unlock(&gammaMutex); }
 #endif
 unsigned char gammaTable[256 * 3];  // red, green and blue of each entry, 8 bits as they're scanned out
 unsigned gammaVersion;
