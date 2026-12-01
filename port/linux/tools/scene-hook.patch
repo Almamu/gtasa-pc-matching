@@ -18,10 +18,10 @@ index ddd8b9a3c..31c138d4e 100644
          CPad::GetPad(0)->GetReturnJustDown() || CPad::GetPad(0)->GetKeyJustDown(' ') || !isForegroundWindow())
          return true;
 diff --git a/src/Game/Core/Game.cpp b/src/Game/Core/Game.cpp
-index aeb780944..6714fcc4c 100644
+index aeb780944..fd4e794a5 100644
 --- a/src/Game/Core/Game.cpp
 +++ b/src/Game/Core/Game.cpp
-@@ -489,6 +489,20 @@ void CGame::InitialiseWhenRestarting()
+@@ -489,6 +489,21 @@ void CGame::InitialiseWhenRestarting()
      D3DPoolsSetEnabled(1);
  }
  
@@ -29,6 +29,7 @@ index aeb780944..6714fcc4c 100644
 +#include <stdio.h>
 +#include <stdlib.h>
 +#include "../SaveLoad/pcsave.h"
++RwBool RwGrabScreen(RwCamera *camera, RwChar *filename);  // Main.cpp: the front buffer to a BMP ($GTASA_SCENE_SHOT)
 +// $GTASA_SCENE: "camX camY camZ lookX lookY lookZ hour minute weather pedX pedY pedZ pedHeading carModel carX carY
 +// carZ carHeading colour1 colour2 [area [hud]]" (area: an interior's, 0 when left out; hud 1: the HUD stays). Once the intro's cutscenes are skipped and none has run for 30 frames: the scene is
 +// loaded around the camera, the player put at ped*, the car (carModel 0: none) made there with its colours, and from
@@ -42,7 +43,7 @@ index aeb780944..6714fcc4c 100644
  void CGame::Process()
  {
      uint32 millisecondTimer;
-@@ -659,6 +673,166 @@ void CGame::Process()
+@@ -659,6 +674,177 @@ void CGame::Process()
      }
  
      CWaterLevel::PreRenderWater();
@@ -138,6 +139,15 @@ index aeb780944..6714fcc4c 100644
 +            CTimeCycle::StopExtraColour(false);
 +            CStreaming::LoadScene(CVector(v[0], v[1], v[2]));
 +        }
++        // $GTASA_SCENE_FX: one post effect forced every frame (night, infrared, heathaze, speed, darkness; night and infrared have grain)
++        if (const char *fx = getenv("GTASA_SCENE_FX"))
++        {
++            CPostEffects::m_bNightVision = strcmp(fx, "night") == 0;
++            CPostEffects::m_bInfraredVision = strcmp(fx, "infrared") == 0;
++            CPostEffects::m_bHeatHazeFX = strcmp(fx, "heathaze") == 0;
++            CPostEffects::m_bSpeedFXTestMode = strcmp(fx, "speed") == 0;
++            CPostEffects::m_bDarknessFilter = strcmp(fx, "darkness") == 0;
++        }
 +        TheCamera.SetWideScreenOff();
 +        TheCamera.Fade(0.0f, CCamera::FADE_IN);
 +        CMessages::ClearMessages(false);
@@ -201,6 +211,8 @@ index aeb780944..6714fcc4c 100644
 +                fprintf(file, "ready %d\n", (int)CTimer::m_FrameCounter);
 +                fclose(file);
 +            }
++            if (getenv("GTASA_SCENE_SHOT"))  // Windows runs: the frame as D3D9 presented it (GetFrontBufferData)
++                fprintf(stderr, "scene: shot %d\n", (int)RwGrabScreen(Scene.camera, (RwChar *)getenv("GTASA_SCENE_SHOT")));
 +            fprintf(stderr, "scene: ready at frame %d, area %d, player %.1f %.1f %.1f, camera %.1f %.1f %.1f\n",
 +                (int)CTimer::m_FrameCounter, (int)CGame::currArea, FindPlayerCoors().x, FindPlayerCoors().y,
 +                FindPlayerCoors().z, TheCamera.GetPosition().x, TheCamera.GetPosition().y, TheCamera.GetPosition().z);
@@ -210,16 +222,18 @@ index aeb780944..6714fcc4c 100644
  
  void CGame::GenerateTempPedAtStartOfNetworkGame()
 diff --git a/src/Game/FrontEnd/Frontend.cpp b/src/Game/FrontEnd/Frontend.cpp
-index cea1986af..3ca4bcde0 100644
+index cea1986af..76e42cb8f 100644
 --- a/src/Game/FrontEnd/Frontend.cpp
 +++ b/src/Game/FrontEnd/Frontend.cpp
-@@ -1,4 +1,5 @@
+@@ -1,4 +1,7 @@
  #include "Frontend.h"
 +#include <stdlib.h>
++#include "../RwStuff/setup.h"
++RwBool RwGrabScreen(RwCamera *camera, RwChar *filename);
  // ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
  #include "../Core/Camera.h"
  #include "Menus.h"
-@@ -1980,6 +1981,39 @@ void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *Headin
+@@ -1980,6 +1983,41 @@ void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *Headin
  
  void CMenuManager::Process()
  {
@@ -240,6 +254,8 @@ index cea1986af..3ca4bcde0 100644
 +                fclose(file);
 +            }
 +            fprintf(stderr, "scene: menu %s\n", menuFrames == 100 ? "applied" : "ready");
++            if (menuFrames == 300 && getenv("GTASA_SCENE_SHOT"))
++                RwGrabScreen(Scene.camera, (RwChar *)getenv("GTASA_SCENE_SHOT"));
 +        }
 +    }
 +    static bool sceneLoadAsked;
@@ -259,3 +275,80 @@ index cea1986af..3ca4bcde0 100644
      if (m_field5c)
      {
          ProcessStreaming(m_field5b);
+diff --git a/src/Game/Renderer/clouds.cpp b/src/Game/Renderer/clouds.cpp
+index b69f40164..1977b9f0f 100644
+--- a/src/Game/Renderer/clouds.cpp
++++ b/src/Game/Renderer/clouds.cpp
+@@ -1,6 +1,7 @@
+ #include "clouds.h"
+ #include <rpworld.h>
+ #include <string.h>
++#include <stdlib.h>
+ #include "Coronas.h"
+ #include "specialfx.h"
+ #include "Draw.h"
+@@ -1303,6 +1304,8 @@ void CClouds::MovingFog_Update()
+ 
+ void CClouds::MovingFogRender()
+ {
++    if (getenv("GTASA_NO_MOVINGFOG"))  // scene hook (lx33's toggle, #4711): the moving fog's random sprites off
++        return;
+     if (MovingFog_GetFXIntensity() == 0.0f)
+         return;
+ 
+diff --git a/src/Game/win/osw.cpp b/src/Game/win/osw.cpp
+index 0dc017d6e..02fc2ae7a 100644
+--- a/src/Game/win/osw.cpp
++++ b/src/Game/win/osw.cpp
+@@ -1032,7 +1032,12 @@ static void ReadRendererChoice()
+     DWORD type;
+ 
+     selectedRenderer = 0;
+-    if (ReadRegistryValue("Renderer", name, &type, sizeof(name) - 1) != ERROR_SUCCESS || type != REG_SZ)
++    if (getenv("GTASA_SCENE_RENDERER"))  // scene hook: the renderer for this run (d3d9, opengl, vulkan)
++    {
++        strncpy(name, getenv("GTASA_SCENE_RENDERER"), sizeof(name) - 1);
++        type = REG_SZ;
++    }
++    else if (ReadRegistryValue("Renderer", name, &type, sizeof(name) - 1) != ERROR_SUCCESS || type != REG_SZ)
+         return;
+     name[sizeof(name) - 1] = '\0';
+     for (RwInt32 i = 0; i < (RwInt32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])); i++)
+@@ -1246,6 +1251,8 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
+     {
+     case WM_INITDIALOG:
+         DialogInitDialog(hDlg, message, wParam, lParam);
++        if (getenv("GTASA_SCENE_NODIALOG"))  // scene hook: the dialog's choices as they are, OK at once
++            PostMessageA(hDlg, WM_COMMAND, MAKEWPARAM(IDOK, BN_CLICKED), 0);
+         return FALSE;
+ 
+     case WM_COMMAND:
+@@ -3709,6 +3716,11 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
+                 switch (gGameState)
+                 {
+                 case GS_START_UP:
++                    if (getenv("GTASA_SCENE_NOINTRO"))  // scene hook: no splashes, logos or movies
++                    {
++                        gGameState = GS_INIT_ONCE;
++                        break;
++                    }
+                     CLoadingScreen::LoadSplashes(true, false);
+                     CLoadingScreen::Init(true, true);
+                     CLoadingScreen::DoPCTitleFadeIn();
+@@ -3830,6 +3842,16 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
+                         RsEventHandler(rsFRONTENDIDLE, NULL);
+                     }
+ 
++                    // scene hook: $GTASA_SCENE leaves the menu at once as the port's $GTASA_PORT_PLAY does (the user
++                    // pause ended, the brightness's ramp set: $GTASA_SCENE_BRIGHTNESS, the menu's 0-384, or the saved)
++                    if (getenv("GTASA_SCENE") && FrontEndMenuManager.m_field5c)
++                    {
++                        FrontEndMenuManager.m_field5c = false;
++                        CTimer::EndUserPause();
++                        if (getenv("GTASA_SCENE_BRIGHTNESS"))
++                            FrontEndMenuManager.m_field3c = atoi(getenv("GTASA_SCENE_BRIGHTNESS"));
++                        gamma.setGamma(FrontEndMenuManager.m_field3c / BRIGHTNESS_GAMMA_SCALE, true);
++                    }
+                     if (FrontEndMenuManager.m_field5c && !FrontEndMenuManager.WantsToLoad)
+                     {
+                         break;

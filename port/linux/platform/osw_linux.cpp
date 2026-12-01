@@ -434,6 +434,9 @@ const char SETTINGS_SECTION[] = "GTA:San Andreas";
 
 // the dialog's mode, or -1 when it didn't run: psSelectDevice takes it
 RwInt32 dialogMode = -1;
+// psSelectDevice changed the menu's resolution to the dialog's: gta_sa.set is saved once WinMain has read the controls
+// back from it, since SaveSettings writes the controls too and before that they're still the defaults
+bool dialogModeToSave;
 
 // a display's modes, labelled as Resolutions (osw.cpp) labels PC's, with the menu's resolution selected (else 800x600)
 void ListDialogModes(PortSelectionDialog *dialog)
@@ -560,7 +563,7 @@ RwBool psSelectDevice()
         GcurSelVM = dialogMode;
         if (FrontEndMenuManager.m_PrefsResolution != dialogMode || FrontEndMenuManager.m_PrefsResolutionDisp != dialogMode) {
             FrontEndMenuManager.m_PrefsResolution = FrontEndMenuManager.m_PrefsResolutionDisp = dialogMode;
-            FrontEndMenuManager.SaveSettings();
+            dialogModeToSave = true;
         }
     } else if (FrontEndMenuManager.m_PrefsResolutionDisp > 0 && FrontEndMenuManager.m_PrefsResolutionDisp < numModes &&
         modes[FrontEndMenuManager.m_PrefsResolutionDisp]) {
@@ -1705,6 +1708,11 @@ int main(int argc, char **argv)
         CFileMgr::CloseFile(file);
     }
     CFileMgr::SetDir("");
+    // the selection window's resolution, now that the controls in memory are the file's (see dialogModeToSave)
+    if (dialogModeToSave) {
+        dialogModeToSave = false;
+        FrontEndMenuManager.SaveSettings();
+    }
 
     while (true) {
         pos.x = RsGlobal.screenWidth * 0.5f;

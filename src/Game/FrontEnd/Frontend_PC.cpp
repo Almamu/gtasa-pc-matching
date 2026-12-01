@@ -729,6 +729,15 @@ void CMenuManager::ProcessMissionPackNewGame()
         }
     }
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4758, GTA_FIXES: docs/decompiling.md): the scan leaves the working directory in the
+    // user's documents (57d520 calls SetDirMyDocuments and never SetDir), so until something sets it back the game's
+    // relative opens fail there. With the menu over a game that has a stream track, the frame loop's
+    // IsBeatInfoPresent reads the track's header from AUDIO\STREAMS\ in that folder: the open fails, and PC reads from
+    // INVALID_HANDLE_VALUE, which Windows fails and the port's shim used to crash on
+    CFileMgr::SetDir("");
+#endif
+
     if (packFound)
         SwitchToNewScreen(SCR_MISSIONPACKLIST);
     else
