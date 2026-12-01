@@ -324,6 +324,16 @@ u_native emu_ArraysStore(GLboolean cpuSide, GLboolean claimCPUPtr)
     return (u_native)newState;
 }
 
+// PC: matfx's second texture coordinates (plugin/matfx/mbr/effectPipesMBR.cpp): an attribute added to an array
+// already stored, with its stride (emu_ArraysVertexAttrib's 0 is filled in only at the array's first draw)
+void emu_ArraysStoredAttrib(u_native arrayRef, GLuint attributeIndex, GLint numComponents, GLenum type,
+                            GLboolean normalize, GLsizei offset)
+{
+    ArrayState *array = (ArrayState *)arrayRef;
+    array->desc.SetAttribute((RQVertexAttributeType)attributeIndex, numComponents, GLTypeToRQ(type), normalize,
+                             array->vertexStride, offset);
+}
+
 void *emu_ArraysLock(u_native arrayRef)
 {
     memcpy(&staticState, (void *)arrayRef, sizeof(ArrayState));

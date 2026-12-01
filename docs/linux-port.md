@@ -329,7 +329,18 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   mixed it in at a reflection vector, and its frame went to a GL_TEXTURE matrix the ES 2 shaders don't read. The mesh
   is PC's `_rwD3D9AtomicMatFXRenderCallback`'s: a material alpha of 0 is drawn, no material colour unlit, unlit and
   not prelit drawn black with no texture or effect; `rpMATFXEFFECTDUALUVTRANSFORM` is the dual pass with the third
-  pass's texture over the UV-transformed base (Android's fell to the default render). Cars don't use matfx's pipeline, as on PC:
+  pass's texture over the UV-transformed base (Android's fell to the default render). The rest of
+  `effectPipesD3D9.c`'s forms (#4615, lx30) go through the same stage 1, combined by `emu_PCSetStageOp`
+  (`EmuPCStageOp`, a uniform's branch in the shader: the shader flags are all taken): an opaque mesh's env map with
+  alpha is `dwEnvMapPixelShader`'s sum (the map times its alpha times the coefficient), a translucent mesh's (vertex
+  alpha, material alpha under 255, a base texture with alpha) is the base pass then the map blended over it at
+  SRCALPHA/ONE with black fog; the dual pass is one pass on an atomic with a base texture for D3D9's single-pass
+  blends (MODULATE, MODULATE2X, BLENDTEXTUREALPHA, MULTIPLYADD, alpha-replicated MODULATE), the second texture at the
+  second coordinates (`VAT_TexCoord1`, added by matfx's atomic instance callback: the first set without a second)
+  through the dual transform, else PC's second pass (with its fog colours and no alpha test for the modulating
+  blends); the bump map is `dwBumpMapPixelShader`'s one pass with `CalculatePerturbedUVs`'s coordinates (the triangle
+  arm: RWMBR's instance has no tangents) from the atomic's geometry. A bump map's env map is a blended pass of its own,
+  as PC's is without `dwBumpEnvMapPixelShader` (a third texture the emulator doesn't have). Cars don't use matfx's pipeline, as on PC:
   `CCustomCarEnvMapPipeline::CustomPipeAtomicSetup` sets their pipeline to the car pipeline's (PC's own since #4451,
   below); with matfx's their DFFs' maps at a shinyness of 1 washed them out.
 - **PC's custom pipelines** (#4451): `renderer/pipes/` has PC's `CustomBuildingPipeline.cpp`,
@@ -404,10 +415,10 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
     was the sky colour `DefinedState` left;
   - `GetMobileEffectSetting` (0) now gates only the back light (off, as PC); `DirectionalLightColourFromDay` is only
     read with camera-based normals, which PC never sets.
-- **Left to the pipelines' siblings**: for matfx (#4615's rest), the bump map's perturbed coordinates
-  (`CalculatePerturbedUVs`), the dual pass's one-pass stage forms (it's still Android's second blended pass), the env
-  map's blended second pass for a mesh with vertex alpha, a material alpha under 255 or a base texture with alpha, and
-  its pixel shader for a map with alpha; no matfx effect surface was in view in the checked frames. Point and spot lights go through the same light indices but
+- **Left to the pipelines' siblings**: for matfx (#4615), the bump and env map pixel shader (`dwBumpEnvMapPixelShader`
+  and its modulated forms: three textures), the dual pass's one-pass forms without a base texture but the modulating
+  one, and world sectors' one-pass forms (no second coordinates in their instance; PC's world has no matfx sectors).
+  Point and spot lights go through the same light indices but
   no shader draws them (PC's game lights atomics with directionals only).
 
 ### Audio (`port/linux/audio/`)

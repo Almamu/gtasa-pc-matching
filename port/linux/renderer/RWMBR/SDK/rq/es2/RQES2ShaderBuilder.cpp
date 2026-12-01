@@ -53,7 +53,7 @@ void BuildPixelSource(unsigned int flags)
         if (!(flags & (SHADERFLAG_ENVMAP | SHADERFLAG_REFLECTION)))
             PXL("uniform sampler2D EnvMap;");
         PXL("varying mediump vec3 Out_PCEnv;");
-        PXL("uniform lowp vec3 PCEnvCombine;");
+        PXL("uniform lowp vec4 PCEnvCombine;");
     }
     if (flags & SHADERFLAG_PCSPECULAR)
         PXL("varying lowp vec3 Out_PCSpec;");
@@ -127,12 +127,35 @@ void BuildPixelSource(unsigned int flags)
     // the transform is projected, D3DTTFF_PROJECTED) blended in by PCEnvCombine.z (D3DTOP_BLENDFACTORALPHA) and added
     // times PCEnvCombine.x plus the diffuse colour times PCEnvCombine.y (D3DTOP_MULTIPLYADD with D3DTA_TFACTOR or
     // D3DTA_DIFFUSE), saturated as a stage's result is; then D3D9's specular, added after the stages
+    // PC: or, by PCEnvCombine.w (gl2toes2/emuinternal.h's EmuPCStageOp), as PC's matfx pipeline's other stage forms and
+    // ps_1_1 pixel shaders combine the map (effectPipesD3D9.c, plugin/matfx/mbr/effectPipesMBR.cpp): a uniform's
+    // branches, not shader flags, which are all taken
     if (flags & SHADERFLAG_PCENVMAPS)
     {
+        const char *diffuse =
+            ((flags & SHADERFLAG_VERTEXCOLOR) || (flags & SHADERFLAG_LIGHTING)) ? "Out_Color" : "vec4(1.0)";
+        const char *base = (flags & SHADERFLAG_TEXTURE) ? "diffuseColor" : "vec4(1.0)";
         PXL("lowp vec4 pcEnv = texture2D(EnvMap, Out_PCEnv.xy / Out_PCEnv.z);");
+        PXL("if (PCEnvCombine.w < 0.5) ");
         PXL("fcolor.xyz = clamp(mix(fcolor.xyz, pcEnv.xyz, PCEnvCombine.z) + pcEnv.xyz * (PCEnvCombine.x + "
-            "PCEnvCombine.y * %s), 0.0, 1.0);",
-            ((flags & SHADERFLAG_VERTEXCOLOR) || (flags & SHADERFLAG_LIGHTING)) ? "Out_Color.xyz" : "vec3(1.0)");
+            "PCEnvCombine.y * %s.xyz), 0.0, 1.0);",
+            diffuse);
+        PXL("else if (PCEnvCombine.w < 1.5) ");
+        PXL("fcolor.xyz = clamp(fcolor.xyz + pcEnv.xyz * pcEnv.w * PCEnvCombine.x, 0.0, 1.0);");
+        PXL("else if (PCEnvCombine.w < 2.5) ");
+        PXL("fcolor = vec4(pcEnv.xyz * PCEnvCombine.x, pcEnv.w);");
+        PXL("else if (PCEnvCombine.w < 3.5) ");
+        PXL("fcolor.xyz *= pcEnv.xyz;");
+        PXL("else if (PCEnvCombine.w < 4.5) ");
+        PXL("fcolor.xyz = clamp(fcolor.xyz * pcEnv.xyz * 2.0, 0.0, 1.0);");
+        PXL("else if (PCEnvCombine.w < 5.5) ");
+        PXL("fcolor.xyz *= pcEnv.w;");
+        PXL("else if (PCEnvCombine.w < 6.5) ");
+        PXL("fcolor = mix(%s, pcEnv, pcEnv.w) * %s;", base, diffuse);
+        PXL("else if (PCEnvCombine.w < 7.5) ");
+        PXL("fcolor = pcEnv * %s;", diffuse);
+        PXL("else ");
+        PXL("fcolor = clamp((%s * (1.0 - %s.w) + pcEnv * pcEnv.w) * %s, 0.0, 1.0);", base, base, diffuse);
     }
     if (flags & SHADERFLAG_PCSPECULAR)
         PXL("fcolor.xyz += Out_PCSpec;");
