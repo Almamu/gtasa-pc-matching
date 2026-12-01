@@ -314,6 +314,27 @@
 						ForcedIncludeFiles="Game/precompiled_mtimer.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
+			<File
+				RelativePath="precompiled_collision.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_collision.pch"
+						ForcedIncludeFiles="Game/precompiled_collision.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_collision.pch"
+						ForcedIncludeFiles="Game/precompiled_collision.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
 		</Filter>
 		<Filter
 			Name="Animation">
@@ -1043,17 +1064,17 @@
 					Name="Matching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						PrecompiledHeaderThrough="Game/precompiled_maths.h"
-						PrecompiledHeaderFile="$(IntDir)/gtasa_maths.pch"
-						ForcedIncludeFiles="Game/precompiled_maths.h;$(NoInherit)"/>
+						PrecompiledHeaderThrough="Game/precompiled_collision.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_collision.pch"
+						ForcedIncludeFiles="Game/precompiled_collision.h;$(NoInherit)"/>
 				</FileConfiguration>
 				<FileConfiguration
 					Name="NonMatching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						PrecompiledHeaderThrough="Game/precompiled_maths.h"
-						PrecompiledHeaderFile="$(IntDir)/gtasa_maths.pch"
-						ForcedIncludeFiles="Game/precompiled_maths.h;$(NoInherit)"/>
+						PrecompiledHeaderThrough="Game/precompiled_collision.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_collision.pch"
+						ForcedIncludeFiles="Game/precompiled_collision.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
 			<File
@@ -3720,6 +3741,9 @@
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_anim.h">
+		</File>
+		<File
+			RelativePath="..\..\src\Game\precompiled_collision.h">
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_empty.h">
