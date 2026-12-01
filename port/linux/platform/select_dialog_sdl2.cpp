@@ -484,5 +484,7 @@ bool PortWindowSelectionDialog(PortSelectionDialog *dialog)
     SDL_DestroyTexture(texture);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
+    // the game's start from here: the trace's gaps between event pumps count from the window's close (#4742)
+    PortWindowKeepAlive("the selection window's close");
     return result != 0;
 }

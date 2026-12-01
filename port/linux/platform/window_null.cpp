@@ -51,6 +51,7 @@ bool PortWindowPollEvent(PortEvent *event)
     return false;
 }
 
+void PortWindowKeepAlive(const char *) {}
 void PortWindowWarpMouse(int, int) {}
 void PortWindowShowCursor(bool) {}
 
