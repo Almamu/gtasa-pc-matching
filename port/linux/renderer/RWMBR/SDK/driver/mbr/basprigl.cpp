@@ -5,6 +5,7 @@
 #include "../../gl2toes2/emuinternal.h"
 #include "../../os/mbr/ostypes.h"
 #include "../../rq/RenderQueue.h"
+#include "../../rq/RQRenderTarget.h"  // PC: the camera texture's render target (OpenGLCopyCameraToTexture)
 #include "../../rq/RQTexture.h"
 #include "../../src/baraster.h"
 #include "../../src/plcore/batypes.h"
@@ -73,7 +74,10 @@ static RwBool OpenGLLockAndCopyRasters(RwRaster *srcRaster, RwRect *dstRect, RwB
     dstRasterFormat = (RwRasterFormat)(RwRasterGetFormat(dstRaster) &
                                        (rwRASTERFORMATPIXELFORMATMASK | rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8));
 
-    if (srcRasterFormat != dstRasterFormat)
+    // PC D3D9: the 8888 camera into an X8R8G8B8 camera texture (PC's default for one, baintogl.cpp) is taken too, as
+    // D3D9's StretchRect converts; both are 4 bytes a pixel, and the X byte is set to 255 below
+    if (srcRasterFormat != dstRasterFormat &&
+        !(srcRasterFormat == rwRASTERFORMAT8888 && dstRasterFormat == rwRASTERFORMAT888 && dstRaster->depth == 32))
     {
         return FALSE;
     }
@@ -176,6 +180,14 @@ static RwBool OpenGLLockAndCopyRasters(RwRaster *srcRaster, RwRect *dstRect, RwB
         for (y = 0; y < copyRows; y++)
         {
             memcpy(dstPixels, srcPixels, copyBytes);
+            // PC D3D9: X8R8G8B8 has no alpha: its X byte reads as 1 (the texture is stored as 8888)
+            if (dstRasterFormat == rwRASTERFORMAT888)
+            {
+                for (size_t x = 3; x < copyBytes; x += 4)
+                {
+                    dstPixels[x] = 255;
+                }
+            }
 
             srcPixels += parentSrcRaster->stride;
             dstPixels += parentDstRaster->stride;
@@ -231,8 +243,15 @@ static RwBool OpenGLCopyCameraToTexture(RwRaster *srcRaster)
     {
         parentSrcRaster = parentSrcRaster->parent;
     }
-    if ((RwRasterGetFormat(srcRaster) & (rwRASTERFORMATPIXELFORMATMASK | rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8)) !=
-            (RwRasterGetFormat(dstRaster) & (rwRASTERFORMATPIXELFORMATMASK | rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8)) ||
+    // PC D3D9: a camera texture takes the copy into its render target's texture whatever their formats (the camera
+    // is 8888, the camera texture X8R8G8B8 since it's PC's default, baintogl.cpp), as D3D9's StretchRect converts;
+    // any other destination's format must match, as the CPU copy needs
+    const RwBool intoTarget = (parentDstRaster->cType == rwRASTERTYPECAMERATEXTURE) &&
+                              (RASTEREXTFROMRASTER(parentDstRaster)->rt != NULL) && (parentDstRaster->depth == 32) &&
+                              (srcRaster->depth == 32);
+    if ((!intoTarget &&
+         (RwRasterGetFormat(srcRaster) & (rwRASTERFORMATPIXELFORMATMASK | rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8)) !=
+             (RwRasterGetFormat(dstRaster) & (rwRASTERFORMATPIXELFORMATMASK | rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8))) ||
         (RwRasterGetFormat(dstRaster) & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8)) ||
         (parentDstRaster->privateFlags & (rwRASTERPIXELLOCKEDREAD | rwRASTERPIXELLOCKEDWRITE)) ||
         parentDstRaster->cpPixels != NULL)
@@ -251,10 +270,15 @@ static RwBool OpenGLCopyCameraToTexture(RwRaster *srcRaster)
         return TRUE;
     }
 
-    // the texture the unlock would make (_rwOpenGLRasterUnlock), made once with no pixels
+    // the render target's texture (GL_RGB: its alpha samples as 1, D3D9's X8R8G8B8), or the texture the unlock would
+    // make (_rwOpenGLRasterUnlock), made once with no pixels
     dstExt = RASTEREXTFROMRASTER(parentDstRaster);
     format = GetRQFormatForRaster(parentDstRaster);
-    if ((dstExt->tex == NULL) || (dstExt->tex->GetFormat() != format))
+    if (intoTarget)
+    {
+        dstExt->tex = dstExt->rt->GetTexture();
+    }
+    else if ((dstExt->tex == NULL) || (dstExt->tex->GetFormat() != format))
     {
         void *pixels = calloc(1, RQTexture::GetTextureSize(parentDstRaster->width, parentDstRaster->height, format));
 

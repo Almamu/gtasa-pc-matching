@@ -45,15 +45,12 @@ void BuildPixelSource(unsigned int flags)
         else
             PXL("varying mediump vec3 Out_Refl;")
     }
-    else if (flags & SHADERFLAG_DETAILTEXTURE)
-    {
-        PXL("uniform sampler2D EnvMap;");
-        PXL("uniform float DetailTiling;");
-    }
+    // PC: no detail textures (docs/linux-port.md's Android differences, item 8): they're the texture database's,
+    // which PC's RenderWare doesn't have (driver/mbr/barstate.cpp), and SHADERFLAG_DETAILTEXTURE is never set
     // PC: PC's custom pipelines' texture stage 1 and specular light (gl2toes2/ImplPCPipes.cpp), in EnvMap's slot
     if (flags & SHADERFLAG_PCENVMAPS)
     {
-        if (!(flags & (SHADERFLAG_ENVMAP | SHADERFLAG_REFLECTION | SHADERFLAG_DETAILTEXTURE)))
+        if (!(flags & (SHADERFLAG_ENVMAP | SHADERFLAG_REFLECTION)))
             PXL("uniform sampler2D EnvMap;");
         PXL("varying mediump vec3 Out_PCEnv;");
         PXL("uniform lowp vec3 PCEnvCombine;");
@@ -82,12 +79,8 @@ void BuildPixelSource(unsigned int flags)
         PXL("uniform lowp vec4 PCMaterialColor;");
     if (flags & SHADERFLAG_ALPHATEST)
         PXL("uniform mediump float AlphaTestRef;");
-    if (flags & SHADERFLAG_WATER)
-    {
-        PXL("varying mediump vec2 Out_WaterDetail;");
-        PXL("varying mediump vec2 Out_WaterDetail2;");
-        PXL("varying mediump float Out_WaterAlphaBlend;");
-    }
+    // PC: no water detail shader (item 8): PC's CWaterLevel draws its water through RenderWare's Im3D, with no
+    // emu_SetWater (Android's WaterLevel.cpp calls it), so SHADERFLAG_WATER is never set
 
     // Unused (the DWARF has it, a constant 0 from here on)
     float doAlphaDisacrd = 0.0f;
@@ -97,32 +90,13 @@ void BuildPixelSource(unsigned int flags)
     PXL("lowp vec4 fcolor;");
     if (flags & SHADERFLAG_TEXTURE)
     {
-        if (flags & SHADERFLAG_ENHANCEDDETAIL)
-            PXL("lowp vec4 diffuseColor = texture2D(Diffuse, Out_Tex0, -1.5);")
-        else if (RQHasCap(RQC_SlowGPU))
-            PXL("lowp vec4 diffuseColor = texture2D(Diffuse, Out_Tex0);")
-        else
-            PXL("lowp vec4 diffuseColor = texture2D(Diffuse, Out_Tex0, -0.5);")
+        // PC: no mip LOD bias (item 6): D3D9's D3DSAMP_MIPMAPLODBIAS stays 0 on PC, which neither RenderWare nor the
+        // game sets. Android's sampled with -0.5 (-1.5 with its enhanced detail, none on a slow GPU)
+        PXL("lowp vec4 diffuseColor = texture2D(Diffuse, Out_Tex0);")
         PXL("fcolor = diffuseColor;");
+        // PC: D3D9's texture times the diffuse colour (D3DTOP_MODULATE), with no detail texture or water detail
         if ((flags & SHADERFLAG_VERTEXCOLOR) || (flags & SHADERFLAG_LIGHTING))
-        {
-            if (flags & SHADERFLAG_DETAILTEXTURE)
-            {
-                if (flags & SHADERFLAG_WATER)
-                {
-                    PXL("float waterDetail = texture2D(EnvMap, Out_WaterDetail, -1.0).x + texture2D(EnvMap, "
-                        "Out_WaterDetail2, -1.0).x;");
-                    PXL("fcolor *= vec4(Out_Color.xyz * waterDetail * 1.1, Out_Color.w);");
-                }
-                else
-                    PXL("fcolor *= vec4(Out_Color.xyz * texture2D(EnvMap, Out_Tex0.xy * DetailTiling, -0.5).xyz * 2.0, "
-                        "Out_Color.w);")
-            }
-            else
-                PXL("fcolor *= Out_Color;")
-        }
-        if (flags & SHADERFLAG_WATER)
-            PXL("fcolor.a += Out_WaterAlphaBlend;");
+            PXL("fcolor *= Out_Color;")
         if (flags & SHADERFLAG_ENVMAP)
             // PC: added, as PC's D3D9 matfx environment map (D3DTOP_MULTIPLYADD: what's drawn plus the map times the
             // shinyness, effectPipesD3D9.c), not Android's mix (also in the untextured arm below)
@@ -164,8 +138,9 @@ void BuildPixelSource(unsigned int flags)
         PXL("fcolor.xyz += Out_PCSpec;");
     if (!RQHasCap(RQC_LowMemory) && (flags & SHADERFLAG_FOG))
         PXL("fcolor.xyz = mix(fcolor.xyz, FogColor, Out_FogAmt);");
-    if (flags & SHADERFLAG_GAMMA)
-        PXL("fcolor.xyz += fcolor.xyz * 0.5;");
+    // PC: no 2D "gamma" boost (item 1): Android's game brightened the HUD, fonts and messages by half
+    // (emu_GammaSet around them in its Main.cpp and hud.cpp); PC's draws them as they are, and SHADERFLAG_GAMMA is
+    // never set
     PXL("gl_FragColor = fcolor;");
 
     if (flags & SHADERFLAG_ALPHATEST)
@@ -249,13 +224,7 @@ void BuildVertexSource(unsigned int flags)
         VTX("varying mediump float Out_FogAmt;");
         VTX("uniform vec3 FogDistances;");
     }
-    if (flags & SHADERFLAG_WATER)
-    {
-        VTX("uniform vec3 WaterSpecs;");
-        VTX("varying mediump vec2 Out_WaterDetail;");
-        VTX("varying mediump vec2 Out_WaterDetail2;");
-        VTX("varying mediump float Out_WaterAlphaBlend;");
-    }
+    // PC: no water detail shader (item 8, BuildPixelSource)
     if (flags & SHADERFLAG_COLOR2)
     {
         VTX("attribute vec4 Color2;");
@@ -442,12 +411,6 @@ void BuildVertexSource(unsigned int flags)
         else if (flags & SHADERFLAG_VERTEXCOLOR)
             VTX("Out_Color = %s;", colorSource)
 
-        if (flags & SHADERFLAG_WATER)
-        {
-            VTX("Out_WaterDetail = (Out_Tex0 * 4.0) + vec2(WaterSpecs.x * -0.3, WaterSpecs.x * 0.21);");
-            VTX("Out_WaterDetail2 = (Out_Tex0 * -8.0) + vec2(WaterSpecs.x * 0.12, WaterSpecs.x * -0.05);");
-            VTX("Out_WaterAlphaBlend = distance(WorldPos.xy, CameraPosition.xy) * WaterSpecs.y;");
-        }
     }
     VTX("}");
 }

@@ -21,14 +21,12 @@ void RQ_Command_rqInit(char *&qData)
 
     const char *extensions = (const char *)glGetString(GL_EXTENSIONS);
 
-    if (strcmp(glRenderer, "Adreno (TM) 320") == 0)
-        RQCaps[RQC_IsAdreno320] = true;
-
-    if (strstr(extensions, "GL_OES_depth24"))
-        RQCaps[RQC_Depth24] = true;
-
-    if (strstr(extensions, "GL_OES_packed_depth_stencil"))
-        RQCaps[RQC_PackedDepthStencil] = true;
+    // PC: a desktop GPU's caps (docs/linux-port.md's Android differences, item 9): none of Android's Adreno 320,
+    // Mali, slow-GPU or low-memory branches, and the 24-bit depth, packed depth-stencil and RGBA8 render targets that
+    // GL ES 3.0 has in its core (the port's back buffer needs 3.0's glBlitFramebuffer anyway), as D3D9's PC device
+    // has a D24S8 depth buffer and 32-bit render targets. The extensions are still read for the texture formats
+    RQCaps[RQC_Depth24] = true;
+    RQCaps[RQC_PackedDepthStencil] = true;
 
     if (strstr(extensions, "GL_NV_depth_nonlinear"))
         RQCaps[RQC_NonLinearZ] = true;
@@ -37,44 +35,15 @@ void RQ_Command_rqInit(char *&qData)
         RQCaps[RQC_DXT] = true;
 
     if (strstr(extensions, "GL_AMD_compressed_ATC_texture"))
-    {
         RQCaps[RQC_ATC] = true;
-        RQCaps[RQC_IsAdreno320] = true;
-    }
 
     if (strstr(extensions, "GL_IMG_texture_compression_pvrtc"))
         RQCaps[RQC_PVR] = true;
 
-    if (!RQCaps[RQC_DXT] && !RQCaps[RQC_ATC] && !RQCaps[RQC_PVR])
-        RQCaps[RQC_IsMali] = true;
-
-    if (strstr(extensions, "GL_OES_rgb8_rgba8"))
-        RQCaps[RQC_RenderRGBA8] = true;
+    RQCaps[RQC_RenderRGBA8] = true;
 
     if (strstr(extensions, "GL_EXT_texture_filter_anisotropic"))
         RQCaps[RQC_Aniso] = true;
-
-    if (strstr(extensions, "GL_QCOM_alpha_test"))
-        RQCaps[RQC_AlphaTest] = true;
-
-    if (strstr(extensions, "GL_QCOM_binning_control"))
-    {
-        glHint(GL_BINNING_CONTROL_HINT_QCOM, GL_CPU_OPTIMIZED_QCOM);
-        RQCaps[RQC_BinningControl] = true;
-    }
-
-    OSDeviceChip chip = OS_SystemChip();
-    if (chip == OSDC_A3 || chip == OSDC_A4)
-    {
-        RQCaps[RQC_LowMemory] = true;
-        RQCaps[RQC_SlowGPU] = true;
-    }
-
-    if (RQCaps[RQC_ATC] && strstr(glRenderer, "225"))
-        RQCaps[RQC_SlowGPU] = true;
-
-    if (RQCaps[RQC_PVR] && strstr(glRenderer, "540"))
-        RQCaps[RQC_SlowGPU] = true;
 
     RQCaps[RQC_VertexState] = false;
 
@@ -85,10 +54,7 @@ void RQ_Command_rqInit(char *&qData)
     if (RQMaxBones > 128)
         RQMaxBones = 128;
 
-    if (RQCaps[RQC_Depth24] && !RQCaps[RQC_PVR] && !RQCaps[RQC_IsMali])
-        glPolygonOffset(-0.15625f, -0.015625f);
-    else
-        glPolygonOffset(-10.0f, -1.0f);
+    glPolygonOffset(-0.15625f, -0.015625f);
 
     ES2InitTextures();
 }

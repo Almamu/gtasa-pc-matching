@@ -204,6 +204,18 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   `basprigl.cpp`'s `OpenGLCopyCameraToTexture` (`PC:`) queues the port's `rqTextureFromBackBuffer` instead, which
   blits the back buffer into the texture, rows flipped as the CPU copy made them, with its clip; D3D9's copy is the
   device's too. Without `glBlitFramebuffer` it falls back to the CPU copy.
+- **PC's post effects** (#4453): `CPostEffects::Render` is PC's, compiled as it is: the colour filter (the time
+  cycle's two PostFx colours added over the front buffer), the darkness filter, night and infrared vision with their
+  grain, the rain's and the script's grain, the heat haze (the stencil test where its mask mode asks), the underwater
+  ripple, the speed blur in a car (`SpeedFX`), CCTV, all Im2D passes over the front buffer. A camera texture's default
+  format is D3D9's X8R8G8B8 (888 at 32 bits; Android's was 8888), and the copy goes into its render target's own
+  texture (`GL_RGB`, `basprigl.cpp`, `PC D3D9:`): the front buffer samples with an alpha of 1, as D3D9's StretchRect
+  into an X8R8G8B8 surface leaves it, and it doesn't turn on blending as a texture (`rasExt->alpha` 0), as
+  `_rwD3D9RWSetRasterStage` decides. Before, the copy made an 8888 texture of its own, which took the back buffer's
+  alpha (translucent pixels, foliage's edges): the colour filter (`rwBLENDSRCALPHA`, texture alpha times the
+  colour's) added less there, and a pass with vertex alpha off blended where PC's draws opaque. The CPU copy without
+  `glBlitFramebuffer` writes 255 into the X byte. PC's `Radiosity` draws its quads as two-vertex triangle strips, so
+  nearly nothing (PC's own, unchanged; `pe_bRadiosity` is off in PC's `stream.ini`).
 - **The render queue's thread sleeps until it has work** (#4654): Android's polled its queue with a 30 us sleep
   (`GraphicsThread`); the port's waits on a condition variable (`PortRenderQueueSleep` in `rwmbr_os.cpp`) that the
   main thread signals when it queues a command, flushes, finishes or kills the thread, only while the thread sleeps
@@ -811,18 +823,23 @@ item says what's PC's truth. "Exclude" means don't port it; "PC values" means po
 **Shaders** (`RWMBR/SDK/rq/es2/RQES2ShaderBuilder.cpp`; PC's truth is D3D9's fixed function plus PC's pipelines)
 
 1. **2D "gamma" boost**, `fcolor += fcolor*0.5` (:137). It's switched on around the HUD, fonts and messages (`Main.cpp`
-   820/857/1009, `hud.cpp` 1464-1508). Exclude: `emu_GammaSet` does nothing.
+   820/857/1009, `hud.cpp` 1464-1508). Exclude: `emu_GammaSet` does nothing. Done (#4453): `emu_GammaSet` is empty and
+   the shader has no such line.
 2. **Lit vertex colour ×1.5 and `CAMERANORMALS` ambient ×1.5** (:361, :389). PC values (×1), checked against D3D9's
    lighting. Done (#4602): D3D9's lighting.
 3. **Mobile specular**, `pow(...,10/9)*EnvMapCoefficient*2`, and skin specular ×0.125 (:401-417). Exclude, or match
    PC's car specular (`CustomCarEnvMapPipeline.cpp`). Done (#4602): excluded.
 4. **Backlight** (:195, :371, from `EmuLighting.cpp:278` when the effects setting is 3). Exclude. Done (#4602): excluded.
 5. **Fixed alpha-test discards** 0.2/0.5/0.8 (:141-168). Glue: use `rwRENDERSTATEALPHATESTFUNCTIONREF`, as PC does. Done (#4580).
-6. **Mip LOD bias** −0.5/−1.5 (:86-91). Exclude: PC's bias is 0.
+6. **Mip LOD bias** −0.5/−1.5 (:86-91). Exclude: PC's bias is 0. Done (#4453): `texture2D` with no bias, and no
+   enhanced detail (`emu_TexturingSetEnhancedDetail` is empty).
 7. **Fog clamped to 0.90** (:318), and distance fog off at Visuals 0 (`Core/Renderer.cpp:91`). PC's fog. Done (#4602): D3D9's linear fog over the depth.
 8. **Detail textures** from the texture database (`driver/mbr/barstate.cpp:169`) and the **water detail shader**
    (`SHADERFLAG_WATER`, `emu_SetWater`, `Vehicles/WaterLevel.cpp` 1042/1191). Exclude: PC's `CWaterLevel` rendering.
-9. **Mali, Tegra and low-memory branches** (`RQES2Misc.cpp` 25-76). Glue: desktop caps forced.
+   Done (#4453): `emu_SetWater` and `emu_TextureSetDetailTexture` set nothing, and the shaders have neither branch.
+9. **Mali, Tegra and low-memory branches** (`RQES2Misc.cpp` 25-76). Glue: desktop caps forced. Done (#4453): 24-bit
+   depth, packed depth-stencil and RGBA8 render targets always (GL ES 3.0's core), none of the Adreno 320, Mali,
+   slow-GPU, low-memory or Qualcomm branches; the texture compression extensions are still read.
 
 **Post effects and colour**
 
@@ -831,7 +848,8 @@ item says what's PC's truth. "Exclude" means don't port it; "PC values" means po
     (`Init_overlay.cpp` 1676-1701, ×0.67). It also adds a pause desaturate and blur, and a brightness slider. Exclude;
     PC's `CPostEffects::Render` (`src/Game/Core/Main.cpp:674`, `PostEffects.cpp`'s `ColourFilter`, `Radiosity`,
     `HeatHazeFX`, `Grain`). Glue: the GL driver has to give PC's camera-texture raster (a copy of the back buffer),
-    as D3D9's does.
+    as D3D9's does. Done (#4645, #4453): PC's `CPostEffects::Render` runs as it is, on the GPU copy into the front
+    buffer, an X8R8G8B8 camera texture as on D3D9 ([The renderer](#the-renderer-portlinuxrenderer)).
 11. **Brightness slider on the timecycle's ambient** (`TimeCycle.cpp:675`). Exclude: PC's gamma/brightness
     preference.
 12. **Resolution scaling** of the render target, `640+(max−640)*res/100` (`Main.cpp` 879-896). Exclude: native size.

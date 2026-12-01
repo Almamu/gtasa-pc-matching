@@ -127,10 +127,8 @@ void emu_DistanceFogSetDirty(GLboolean dirty)
     emu_fogdirty = dirty;
 }
 
+// PC: Android's 2D "gamma" boost isn't PC's (docs/linux-port.md's Android differences, item 1): nothing to set. PC's
+// game never calls this; it's kept for the emulator's interface
 void emu_GammaSet(GLboolean enabled)
 {
-    if (enabled)
-        curShaderStateFlags |= SHADERFLAG_GAMMA;
-    else
-        curShaderStateFlags &= ~SHADERFLAG_GAMMA;
 }

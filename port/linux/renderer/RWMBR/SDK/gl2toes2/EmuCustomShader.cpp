@@ -39,12 +39,9 @@ void emu_CustomShaderUniform(GLvoid *withShader, unsigned int id, int numFloats,
 
 RQVector waterVars(0.0f, 0.0f, 0.0f, 1.0f);
 
+// PC: Android's water detail shader isn't PC's (item 8): PC's CWaterLevel never calls this, and nothing is set
 void emu_SetWater(GLboolean enabled)
 {
-    if (enabled)
-        curShaderStateFlags |= SHADERFLAG_WATER;
-    else
-        curShaderStateFlags &= ~SHADERFLAG_WATER;
 }
 
 // The water shader's constants: the animation time, and two fixed factors (1/90 and 0.65)

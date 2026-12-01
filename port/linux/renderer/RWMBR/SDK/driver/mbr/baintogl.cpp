@@ -782,11 +782,16 @@ RwBool _rwOpenGLGetRasterFormat(void *inOut, void *ras, RwInt32 flags)
     // inside block placement, which then redoes the layout and leaves the z-buffer test's branch as bne to the error
     // (one case gives beq to the 16 block). Which labels go in which copy is unconfirmed: every split matches
     case rwRASTERTYPECAMERATEXTURE:
+        // PC D3D9: a camera texture's default format is X8R8G8B8 (d3d9raster.c's rwD3D9GetRasterFormat: 888 at 32 bits,
+        // no alpha, where Android's was 8888), so it doesn't turn on blending as a texture (rasExt->alpha 0) and its
+        // texture is the render target's, with no alpha (RQES2Texture.cpp's GL_RGB): what's copied into it from the
+        // back buffer (CPostEffects' front buffer, basprigl.cpp) samples with an alpha of 1, as D3D9's StretchRect
+        // into an X8R8G8B8 surface leaves it. 8888 asked for is still taken
         if (format == rwRASTERFORMATDEFAULT)
         {
-            format = rwRASTERFORMAT8888;
+            format = rwRASTERFORMAT888;
         }
-        else if (format != rwRASTERFORMAT8888)
+        else if (format != rwRASTERFORMAT8888 && format != rwRASTERFORMAT888)
         {
             RWERROR((E_RW_INVRASTERFORMAT));
             return FALSE;

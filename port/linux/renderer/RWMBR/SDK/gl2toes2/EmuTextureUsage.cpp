@@ -11,12 +11,10 @@ void emu_TexturingSetTrilinear(GLboolean enabled)
     emu_TrilinearEnabled = enabled;
 }
 
+// PC: no enhanced detail (item 6, its -1.5 LOD bias): PC's rasters have no rwRASTERENHANCEDDETAIL (0 in
+// rwmbr_pc.h), and nothing is set
 void emu_TexturingSetEnhancedDetail(GLboolean with)
 {
-    if (with)
-        curShaderStateFlags |= SHADERFLAG_ENHANCEDDETAIL;
-    else
-        curShaderStateFlags &= ~SHADERFLAG_ENHANCEDDETAIL;
 }
 
 GLboolean emu_TexturingGetEnhancedDetail()
@@ -24,18 +22,10 @@ GLboolean emu_TexturingGetEnhancedDetail()
     return (curShaderStateFlags & SHADERFLAG_ENHANCEDDETAIL) != 0;
 }
 
+// PC: no detail textures (item 8): they're the texture database's, which PC's RenderWare doesn't have; barstate.cpp
+// only ever passes NULL here, and nothing is set
 void emu_TextureSetDetailTexture(void *texture, unsigned int tiling)
 {
-    if (texture)
-    {
-        curShaderStateFlags |= SHADERFLAG_DETAILTEXTURE;
-        RQTexture *tex = (RQTexture *)texture;
-        tex->Select(1);
-        tex->SetWrap(WM_Repeat, WM_Repeat);
-        detailTilingFactor = tiling / 10.0f;
-    }
-    else
-        curShaderStateFlags &= ~SHADERFLAG_DETAILTEXTURE;
 }
 
 void emu_TexturingSet4444Conversion(GLboolean enabled)
