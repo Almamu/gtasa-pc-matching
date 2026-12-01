@@ -41,7 +41,5 @@ showed the borderless path (desktop size, no change), and its photo was 1024x768
 - wine's virtual desktop is the way to test display mode changes on Xvfb: wine lists the standard modes up to the
   desktop's and resizes the desktop on a change; without it the mode list is Xvfb's one size.
 
-**State (WIP, paused 2026-12-01 for the Linux port):** the code and the runs above were made on 1bf7ecb96; this branch
-is that work moved onto main after rv7's Vulkan (#4729), with one comment conflict in window_win32.cpp resolved. Not yet
-done on this branch: a rebuild and re-run of `modern.py --link` (OpenGL and Vulkan full screen, a photo on Vulkan),
-and the gates.
+**State:** paused 2026-12-01 for the Linux port; finished by rv10 (#4768, #4769: Vulkan's runs, the D3D9 mode list,
+gates), see docs/journal/2026-12-01-2330-rv10-windows-display-modes.md.

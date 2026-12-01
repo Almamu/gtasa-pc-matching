@@ -108,7 +108,7 @@ const char *PortRenderFailure()
 
 namespace {
 
-const int MAX_MODES = 64;
+const int MAX_MODES = 256;  // D3D9's list on Windows: three formats of each size (#4767)
 PortVideoMode modes[MAX_MODES];
 int numModes = -1;
 int currentMode;

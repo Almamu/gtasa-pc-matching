@@ -11,8 +11,9 @@
 // VK_KHR_win32_surface surface on the same window. vulkan-1.dll isn't imported either: vk_win32.cpp's functions look
 // themselves up in it (PortVulkanProcAddress), loaded when the Vulkan renderer asks for the window's extensions.
 //
-// The video modes are the window's monitor's (EnumDisplaySettings), each listed as a full-screen one as D3D9's are. A
-// full-screen mode changes the display's mode (ChangeDisplaySettingsEx, CDS_FULLSCREEN: a change that's the process's
+// The video modes are D3D9's list of the window's monitor's adapter, as RenderWare's D3D9 driver makes it, so that
+// gta_sa.set's index of the menu's resolution is the same mode for every renderer (#4767); the display's own list
+// (EnumDisplaySettings) without D3D9. A full-screen mode changes the display's mode (ChangeDisplaySettingsEx, CDS_FULLSCREEN: a change that's the process's
 // own) and covers the monitor with a window without borders, as D3D9's exclusive mode does (#4725), with the refresh
 // rate osw.cpp's GetRefreshRate gives RwD3D9EngineSetRefreshRate. As D3D9 does for its focus window, the desktop's mode
 // comes back when the game loses the focus (WM_ACTIVATEAPP: the window is minimised) and at the end, and the game's
@@ -30,6 +31,7 @@
 #include <vulkan/vulkan.h>
 #endif
 
+#include <d3d9.h>
 #include <direct.h>
 
 #include <string>
@@ -224,7 +226,77 @@ void PortWindowSetRefreshRate(int rate)
 
 // ---- video modes ----
 
-int PortWindowGetVideoModes(PortVideoMode *modes, int maxModes)
+namespace {
+
+// D3D9's list, as RenderWare's D3D9 driver makes it (d3d9device.c's D3D9CreateDisplayModesList), so that a mode's
+// index means the same mode for every renderer (#4767): gta_sa.set keeps the menu's resolution as an index into the
+// driver's list, the dialog shows it from that index, and the matching exe, cl's non-matching exe and this one's D3D9
+// all read the same file. First the desktop's mode in a window, then each size and format of R5G6B5, X8R8G8B8 and
+// A2R10G10B10 (D3D9's back buffer formats) once, in the adapter's order, at its highest rate. The adapter is the
+// window's monitor's. d3d9.dll isn't imported here: the D3D9 set imports it, and it's loaded when the list is made.
+// Returns -1 without D3D9.
+int D3D9VideoModes(PortVideoMode *modes, int maxModes)
+{
+    typedef IDirect3D9 *(WINAPI * CreateFunction)(UINT);
+    HMODULE library = LoadLibraryA("d3d9.dll");
+    CreateFunction create = library ? (CreateFunction)GetProcAddress(library, "Direct3DCreate9") : NULL;
+    IDirect3D9 *d3d = create ? create(D3D_SDK_VERSION) : NULL;
+    if (!d3d)
+        return -1;
+    UINT adapter = D3DADAPTER_DEFAULT;
+    HMONITOR monitor = window ? MonitorFromWindow(window, MONITOR_DEFAULTTOPRIMARY) : NULL;
+    for (UINT i = 0; monitor && i < d3d->GetAdapterCount(); i++)
+        if (d3d->GetAdapterMonitor(i) == monitor)
+            adapter = i;
+    static const D3DFORMAT formats[3] = {D3DFMT_R5G6B5, D3DFMT_X8R8G8B8, D3DFMT_A2R10G10B10};
+    D3DFORMAT format[1024];  // each listed mode's (the list's own sizes and depths can't tell A2R10G10B10's apart)
+    if (maxModes > 1024)
+        maxModes = 1024;
+    int count = 0;
+    D3DDISPLAYMODE mode;
+    // the desktop's, in a window (D3D9FormatDepth: a format of no depth isn't listed)
+    if (maxModes > 0 && SUCCEEDED(d3d->GetAdapterDisplayMode(adapter, &mode)) &&
+        (mode.Format == D3DFMT_R5G6B5 || mode.Format == D3DFMT_X8R8G8B8 || mode.Format == D3DFMT_A8R8G8B8 ||
+         mode.Format == D3DFMT_X1R5G5B5 || mode.Format == D3DFMT_A1R5G5B5 || mode.Format == D3DFMT_A2R10G10B10)) {
+        modes[0].width = mode.Width;
+        modes[0].height = mode.Height;
+        modes[0].depth = mode.Format == D3DFMT_R5G6B5 || mode.Format == D3DFMT_X1R5G5B5 || mode.Format == D3DFMT_A1R5G5B5 ? 16 : 32;
+        modes[0].fullScreen = false;
+        modes[0].refreshRate = mode.RefreshRate;
+        format[0] = mode.Format;
+        count = 1;
+    }
+    for (int f = 0; f < 3; f++) {
+        UINT numModes = d3d->GetAdapterModeCount(adapter, formats[f]);
+        for (UINT i = 0; i < numModes; i++) {
+            if (FAILED(d3d->EnumAdapterModes(adapter, formats[f], i, &mode)))
+                continue;
+            int n;
+            for (n = 1; n < count; n++)  // from 1, as D3D9's (the desktop's is skipped)
+                if (modes[n].width == (int)mode.Width && modes[n].height == (int)mode.Height && format[n] == mode.Format)
+                    break;
+            if (n < count) {
+                if (modes[n].refreshRate < (int)mode.RefreshRate)
+                    modes[n].refreshRate = mode.RefreshRate;
+                continue;
+            }
+            if (count == maxModes)
+                break;
+            modes[count].width = mode.Width;
+            modes[count].height = mode.Height;
+            modes[count].depth = mode.Format == D3DFMT_R5G6B5 ? 16 : 32;
+            modes[count].fullScreen = true;
+            modes[count].refreshRate = mode.RefreshRate;
+            format[count] = mode.Format;
+            count++;
+        }
+    }
+    d3d->Release();
+    return count;
+}
+
+// the display's own list (EnumDisplaySettings), when there's no D3D9 to ask
+int DisplayVideoModes(PortVideoMode *modes, int maxModes)
 {
     int count = 0;
     MONITORINFOEXA monitor;
@@ -268,6 +340,20 @@ int PortWindowGetVideoModes(PortVideoMode *modes, int maxModes)
             modes[j] = modes[j - 1];
             modes[j - 1] = swap;
         }
+    return count;
+}
+
+}  // namespace
+
+int PortWindowGetVideoModes(PortVideoMode *modes, int maxModes)
+{
+    int count = D3D9VideoModes(modes, maxModes);
+    if (count < 0)
+        count = DisplayVideoModes(modes, maxModes);
+    if (getenv("GTASA_PORT_TRACE"))
+        for (int i = 0; i < count; i++)
+            fprintf(stderr, "renderer: video mode %d: %dx%dx%d%s at %d Hz\n", i, modes[i].width, modes[i].height,
+                    modes[i].depth, modes[i].fullScreen ? "" : " (window)", modes[i].refreshRate);
     return count;
 }
 
