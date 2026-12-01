@@ -177,11 +177,11 @@ Windows.
 - Keyboard and mouse are PC's controls. Pads go through PC's DirectInput code: up to two, any SDL game controller laid
   out as the PlayStation 2 pad PC's defaults are written for, plugged in or out while the game runs.
 
-**Known gaps** ([#4427](https://github.com/Almamu/gtasa-pc-matching/issues/4427) tracks them): some of PC's render
-passes are still Android's (matfx's bump map and dual passes, the post effects that copy the back buffer), the 3D sound
-levels haven't been compared with Windows', the game has been played through its intro and free roam but not through
-the missions, and the visuals haven't yet been compared frame by frame with the Windows game. gcc isn't supported. 32-bit
-libraries are shrinking in every distribution, which is why x86-64 builds too.
+**Known gaps** ([#4427](https://github.com/Almamu/gtasa-pc-matching/issues/4427) tracks them): matfx's combined
+bump-and-environment pass needs a third texture stage the renderer doesn't have yet (no PC surface uses it), the 3D
+sound levels haven't been compared with Windows', the game has been played through its intro and free roam but not
+through the missions, and the visuals haven't yet been compared frame by frame with the Windows game. gcc isn't
+supported. 32-bit libraries are shrinking in every distribution, which is why x86-64 builds too.
 
 [docs/linux-port.md](docs/linux-port.md) has the details: the platform layer, the renderer, audio, input, folders, the
 x86-64 and arm64 builds, and the CI.
