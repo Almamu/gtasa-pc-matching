@@ -177,7 +177,15 @@ void OS_SemaphoreDelete(OSSemaphore toDelete)
 }
 
 void OS_SemaphorePost(OSSemaphore onSem) { ((PortSemaphore *)onSem)->Post(); }
-void OS_SemaphoreWait(OSSemaphore forSem) { ((PortSemaphore *)forSem)->Wait(); }
+// PC: the main thread's waits are on the render queue's thread (rq/RenderQueue.cpp's Flush and Finish): a frame's
+// draw and swap, or longer when the backend makes its pipelines or the swapchain. The window system's events are read
+// every 100 ms of one, as osw.cpp's thread is never blocked on D3D9 for long, so the window keeps answering the
+// compositor's pings (#4742)
+void OS_SemaphoreWait(OSSemaphore forSem)
+{
+    while (!((PortSemaphore *)forSem)->WaitFor(100))
+        PortWindowKeepAlive("a wait on the render queue");
+}
 
 // PC: the render queue's thread sleeps until the main thread has work for it (#4654). Android's polls its queue with a
 // 30 us sleep (rq/RenderQueue.cpp's GraphicsThread): a wake-up each 30-80 us whether or not there is work, and up to

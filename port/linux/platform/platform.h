@@ -101,6 +101,12 @@ void PortWindowShow();
 void PortWindowDestroy();
 void PortWindowSetTitle(const char *title);
 bool PortWindowPollEvent(PortEvent *event);
+// Reads the window system's events into SDL's queue, for PortWindowPollEvent to hand over at the next MessageLoop, if
+// none were read for 100 ms: from the main thread's long stretches that PC runs without a message loop
+// (the title fades, the loading screens, RenderWare's start), so the window keeps answering the compositor's pings
+// (Wayland's xdg_wm_base ping, X11's _NET_WM_PING) and the desktop doesn't call it not responding (#4742). WHERE names
+// the caller for $GTASA_PORT_TRACE's long gaps. Does nothing on another thread
+void PortWindowKeepAlive(const char *where);
 void PortWindowWarpMouse(int x, int y);
 void PortWindowShowCursor(bool show);
 void PortWindowGetMouseState(PortMouseState *state);
