@@ -5,7 +5,7 @@
 #include <string.h>
 
 #include <string>
-#include <unordered_map>
+#include <map>
 
 #include "RQVK.h"
 
@@ -38,7 +38,7 @@ struct GLState
 GLState state;
 bool dynamicDirty = true;
 VkPipeline boundPipeline;
-std::unordered_map<std::string, VkPipeline> pipelines;
+std::map<std::string, VkPipeline> pipelines;
 
 VkBlendFactor FactorFromRQ(RQBlendFactor factor)
 {
@@ -341,7 +341,7 @@ bool PrepareDraw(VKShader *shader, VkPrimitiveTopology topology, const uint32_t 
         if (shader->blockDirty || shader->blockFrame != vkFrameSerial)
         {
             VKSlice slice = Allocate(shader->block.size(), properties.limits.minUniformBufferOffsetAlignment);
-            memcpy(slice.mapped, shader->block.data(), shader->block.size());
+            memcpy(slice.mapped, Data(shader->block), shader->block.size());
             shader->blockBuffer = slice.buffer;
             shader->blockOffset = slice.offset;
             shader->blockFrame = vkFrameSerial;

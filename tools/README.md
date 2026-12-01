@@ -32,7 +32,8 @@ these it needs Python 3.8 or later with `capstone`, `deps/`, and GNU ld.
 | `vc7.py` | Runs the compilers in `deps/` (natively on Windows, through wine elsewhere) |
 | `modern.py` | Compiles `src/` with a modern clang for Windows, against `deps/`'s headers, and reports what each file gives; `--link` links the clang-built non-matching exe (#3741, #4684, [ide/README.md](../ide/README.md#a-modern-compiler-3741)) |
 | `modernlink.py` | `modern.py --link`'s link: the non-matching objects in link7.py's order, the libraries and resources, linked by lld-link (#4684) |
-| `modernrender.py` | `modernlink.py`'s renderers: RWMBR's OpenGL set compiled for i686 Windows beside PC's D3D9 driver, their shared names prefixed per set and dispatched through a generated table (#4688) |
+| `modernrender.py` | `modernlink.py`'s renderers: RWMBR's OpenGL and Vulkan sets compiled for i686 Windows beside PC's D3D9 driver, their shared names prefixed per set and dispatched through a generated table (#4688, #4724) |
+| `vkspirv.py` | `modernrender.py`'s SPIR-V table for the Vulkan renderer, compiled on the host with glslc for the shader flag sets `port/windows/renderer/vulkan-shaders.txt` lists (`--merge`, `--check` with the port's shader logs, #4724) |
 
 ## Getting the toolchain
 

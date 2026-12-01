@@ -7,7 +7,11 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <algorithm>
+
+#if !defined(GTASA_VULKAN_SPIRV_TABLE)
 #include <shaderc/shaderc.h>
+#endif
 
 #include "RQVK.h"
 #include "../../../../../platform/platform.h"
@@ -51,7 +55,7 @@ struct Frame
     std::vector<VKBuffer> chunks;
     size_t chunk;
     VkDeviceSize used;
-    std::vector<std::function<void()>> deletes;
+    std::vector<DeferredBase *> deletes;
     bool submitted;
 };
 
@@ -78,7 +82,9 @@ VkPipeline presentPipeline;
 VKImage gammaImage;
 unsigned gammaSeen = ~0u;
 VkSampler nearestSampler, linearSampler;
+#if !defined(GTASA_VULKAN_SPIRV_TABLE)
 shaderc_compiler_t compiler;
+#endif
 int frameNumber;
 unsigned long long lastPresent;
 
@@ -144,10 +150,13 @@ void Check(VkResult result, const char *what)
 
 void RunDeletes(Frame &frame)
 {
-    std::vector<std::function<void()>> deletes;
+    std::vector<DeferredBase *> deletes;
     deletes.swap(frame.deletes);
     for (size_t i = 0; i < deletes.size(); i++)
-        deletes[i]();
+    {
+        deletes[i]->Run();
+        delete deletes[i];
+    }
 }
 
 void BeginCommandBuffer(Frame &frame)
@@ -256,7 +265,7 @@ bool MakeSwapchain()
     uint32_t numModes = 0;
     vkGetPhysicalDeviceSurfacePresentModesKHR(physicalDevice, surface, &numModes, NULL);
     std::vector<VkPresentModeKHR> modes(numModes);
-    vkGetPhysicalDeviceSurfacePresentModesKHR(physicalDevice, surface, &numModes, modes.data());
+    vkGetPhysicalDeviceSurfacePresentModesKHR(physicalDevice, surface, &numModes, Data(modes));
     VkPresentModeKHR mode = VK_PRESENT_MODE_FIFO_KHR;
     for (size_t i = 0; i < modes.size(); i++)
     {
@@ -291,7 +300,7 @@ bool MakeSwapchain()
     DestroySwapchainViews();
     vkGetSwapchainImagesKHR(device, swapchain, &count, NULL);
     swapImages.resize(count);
-    vkGetSwapchainImagesKHR(device, swapchain, &count, swapImages.data());
+    vkGetSwapchainImagesKHR(device, swapchain, &count, Data(swapImages));
     for (uint32_t i = 0; i < count; i++)
     {
         VkImageViewCreateInfo view = {VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO};
@@ -316,32 +325,10 @@ bool MakeSwapchain()
     return true;
 }
 
-// the swap's pass: a triangle over the viewport, the back buffer upside down (its first row is the bottom one), each
-// channel through the gamma ramp's table at its 8-bit value's texel (rwmbr_gl.cpp's ramp shader)
-const char presentVertex[] = "#version 450\n"
-                             "layout(location = 0) out vec2 uv;\n"
-                             "void main()\n"
-                             "{\n"
-                             "    vec2 p = vec2((gl_VertexIndex << 1) & 2, gl_VertexIndex & 2);\n"
-                             "    gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);\n"
-                             "    uv = vec2(p.x, 1.0 - p.y);\n"
-                             "}\n";
-const char presentPixel[] = "#version 450\n"
-                            "layout(set = 0, binding = 1) uniform sampler2D scene;\n"
-                            "layout(set = 0, binding = 2) uniform sampler2D table;\n"
-                            "layout(location = 0) in vec2 uv;\n"
-                            "layout(location = 0) out vec4 color;\n"
-                            "void main()\n"
-                            "{\n"
-                            "    vec3 c = texture(scene, uv).rgb * (255.0 / 256.0) + 0.5 / 256.0;\n"
-                            "    color = vec4(texture(table, vec2(c.r, 0.5)).r, texture(table, vec2(c.g, 0.5)).g,\n"
-                            "                 texture(table, vec2(c.b, 0.5)).b, 1.0);\n"
-                            "}\n";
-
 void MakePresentPipeline()
 {
-    VkShaderModule vertex = CompileGLSL(presentVertex, true, "present.vert");
-    VkShaderModule pixel = CompileGLSL(presentPixel, false, "present.frag");
+    VkShaderModule vertex = CompileGLSL(presentVertex, true, "present.vert", 0);
+    VkShaderModule pixel = CompileGLSL(presentPixel, false, "present.frag", 0);
     VkPipelineShaderStageCreateInfo stages[2] = {{VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO},
                                                  {VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO}};
     stages[0].stage = VK_SHADER_STAGE_VERTEX_BIT;
@@ -486,7 +473,7 @@ uint32_t CommandBuffers(Frame &frame, VkCommandBuffer *cmds)
         vkCmdPipelineBarrier(frame.upload, VK_PIPELINE_STAGE_TRANSFER_BIT,
                              VK_PIPELINE_STAGE_VERTEX_INPUT_BIT | VK_PIPELINE_STAGE_VERTEX_SHADER_BIT |
                                  VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
-                             0, 1, &memory, 0, NULL, (uint32_t)images.size(), images.data());
+                             0, 1, &memory, 0, NULL, (uint32_t)images.size(), Data(images));
         Check(vkEndCommandBuffer(frame.upload), "vkEndCommandBuffer (uploads)");
         frame.uploadImages.clear();
         frame.uploading = false;
@@ -514,9 +501,9 @@ void Present()
         else
         {
             std::vector<unsigned char> pixels((size_t)backColor.width * backColor.height * 4);
-            ReadBack(backColor, 0, 0, backColor.width, backColor.height, pixels.data());
+            ReadBack(backColor, 0, 0, backColor.width, backColor.height, Data(pixels));
             PortRendererWriteScreenshot(name, frameNumber, "back buffer", backColor.width, backColor.height,
-                                        pixels.data());
+                                        Data(pixels));
         }
     }
     if (statsEnabled)
@@ -688,7 +675,7 @@ void Present()
         for (unsigned y = 0; y < height; y++)
         {
             const unsigned char *src = (const unsigned char *)shotBuffer.mapped + (size_t)(height - 1 - y) * width * 4;
-            unsigned char *dst = pixels.data() + (size_t)y * width * 4;
+            unsigned char *dst = Data(pixels) + (size_t)y * width * 4;
             for (unsigned x = 0; x < width; x++, src += 4, dst += 4)
             {
                 dst[0] = src[bgra ? 2 : 0];
@@ -697,7 +684,7 @@ void Present()
                 dst[3] = 255;
             }
         }
-        PortRendererWriteScreenshot(windowShot, shotFrame, "window", width, height, pixels.data());
+        PortRendererWriteScreenshot(windowShot, shotFrame, "window", width, height, Data(pixels));
         FreeBufferNow(shotBuffer);
     }
     frameIndex = (frameIndex + 1) % FRAMES;
@@ -867,7 +854,7 @@ VKSlice Allocate(VkDeviceSize size, VkDeviceSize alignment)
     }
 }
 
-void Defer(std::function<void()> destroy) { frames[frameIndex].deletes.push_back(destroy); }
+void DeferRun(DeferredBase *deferred) { frames[frameIndex].deletes.push_back(deferred); }
 
 void SubmitAndWait()
 {
@@ -1007,8 +994,49 @@ void DestroyImage(VKImage &image)
     image = VKImage();
 }
 
+#if defined(GTASA_VULKAN_SPIRV_TABLE)
+// The Windows exe (#4724): no shaderc, the module of the source's SPIR-V from the table tools/vkspirv.py compiled on the
+// build's host for every shader flag set port/windows/renderer/vulkan-shaders.txt lists. A source that isn't in it
+// (flags the list lacks, or a source changed without the table) gets no module, so its shader's draws are skipped;
+// it's said on stderr ($GTASA_PORT_LOG) once for its flags and kept in the cache folder's
+// vulkan/missing-shaders.txt, which tools/vkspirv.py --merge adds to the list
+VkShaderModule CompileGLSL(const std::string &source, bool vertex, const char *name, unsigned flags)
+{
+    uint64_t key = SPIRVKey(source, vertex);
+    unsigned low = 0, high = spirvTableSize;
+    while (low < high)
+    {
+        unsigned middle = (low + high) / 2;
+        if (spirvTable[middle].key < key)
+            low = middle + 1;
+        else
+            high = middle;
+    }
+    if (low < spirvTableSize && spirvTable[low].key == key)
+    {
+        VkShaderModuleCreateInfo info = {VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO};
+        info.codeSize = spirvTable[low].words * 4;
+        info.pCode = spirvTable[low].code;
+        VkShaderModule module = VK_NULL_HANDLE;
+        Check(vkCreateShaderModule(device, &info, NULL, &module), "vkCreateShaderModule");
+        stats.spirvLoads++;
+        return module;
+    }
+    static std::vector<unsigned> reported;
+    if (std::find(reported.begin(), reported.end(), flags) == reported.end())
+    {
+        reported.push_back(flags);
+        fprintf(stderr,
+                "renderer: Vulkan: no precompiled SPIR-V for the %s of shader flags 0x%08x (key %08x%08x): its draws "
+                "are skipped (port/windows/renderer/vulkan-shaders.txt lacks the flags: tools/vkspirv.py --merge)\n",
+                name, flags, (unsigned)(key >> 32), (unsigned)key);
+        CacheNoteMissingShader(flags);
+    }
+    return VK_NULL_HANDLE;
+}
+#else
 // a module of the source's SPIR-V: from the cache on disk, else compiled by shaderc (and put in the cache)
-VkShaderModule CompileGLSL(const std::string &source, bool vertex, const char *name)
+VkShaderModule CompileGLSL(const std::string &source, bool vertex, const char *name, unsigned flags)
 {
     uint64_t key = SPIRVKey(source, vertex);
     std::vector<uint32_t> cached;
@@ -1016,7 +1044,7 @@ VkShaderModule CompileGLSL(const std::string &source, bool vertex, const char *n
     {
         VkShaderModuleCreateInfo info = {VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO};
         info.codeSize = cached.size() * 4;
-        info.pCode = cached.data();
+        info.pCode = Data(cached);
         VkShaderModule module = VK_NULL_HANDLE;
         if (vkCreateShaderModule(device, &info, NULL, &module) == VK_SUCCESS)
         {
@@ -1053,6 +1081,8 @@ VkShaderModule CompileGLSL(const std::string &source, bool vertex, const char *n
     return module;
 }
 
+#endif
+
 VKImage *BackColor() { return &backColor; }
 VKImage *BackDepth() { return &backDepth; }
 
@@ -1068,14 +1098,14 @@ bool Open()
         return false;
     }
     std::vector<const char *> extensions(numExtensions);
-    PortWindowVulkanInstanceExtensions(&numExtensions, extensions.data());
+    PortWindowVulkanInstanceExtensions(&numExtensions, Data(extensions));
     VkApplicationInfo application = {VK_STRUCTURE_TYPE_APPLICATION_INFO};
     application.pApplicationName = "gta_sa";
     application.apiVersion = VK_API_VERSION_1_3;
     VkInstanceCreateInfo instanceInfo = {VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO};
     instanceInfo.pApplicationInfo = &application;
     instanceInfo.enabledExtensionCount = numExtensions;
-    instanceInfo.ppEnabledExtensionNames = extensions.data();
+    instanceInfo.ppEnabledExtensionNames = Data(extensions);
     if (vkCreateInstance(&instanceInfo, NULL, &instance) != VK_SUCCESS)
     {
         fprintf(stderr, "renderer: no Vulkan 1.3 instance\n");
@@ -1089,7 +1119,7 @@ bool Open()
     uint32_t numDevices = 0;
     vkEnumeratePhysicalDevices(instance, &numDevices, NULL);
     std::vector<VkPhysicalDevice> devices(numDevices);
-    vkEnumeratePhysicalDevices(instance, &numDevices, devices.data());
+    vkEnumeratePhysicalDevices(instance, &numDevices, Data(devices));
     const char *wantedDevice = getenv("GTASA_PORT_VULKAN_DEVICE");
     for (uint32_t i = 0; i < numDevices && !physicalDevice; i++)
     {
@@ -1102,7 +1132,7 @@ bool Open()
         uint32_t numFamilies = 0;
         vkGetPhysicalDeviceQueueFamilyProperties(devices[i], &numFamilies, NULL);
         std::vector<VkQueueFamilyProperties> families(numFamilies);
-        vkGetPhysicalDeviceQueueFamilyProperties(devices[i], &numFamilies, families.data());
+        vkGetPhysicalDeviceQueueFamilyProperties(devices[i], &numFamilies, Data(families));
         for (uint32_t f = 0; f < numFamilies; f++)
         {
             VkBool32 presents = VK_FALSE;
@@ -1176,7 +1206,7 @@ bool Open()
     uint32_t numFormats = 0;
     vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, surface, &numFormats, NULL);
     std::vector<VkSurfaceFormatKHR> formats(numFormats);
-    vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, surface, &numFormats, formats.data());
+    vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, surface, &numFormats, Data(formats));
     swapFormat = numFormats ? formats[0].format : VK_FORMAT_B8G8R8A8_UNORM;
     for (uint32_t i = 0; i < numFormats; i++)
     {

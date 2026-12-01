@@ -11,7 +11,6 @@
 
 #include <vulkan/vulkan.h>
 
-#include <functional>
 #include <string>
 #include <vector>
 
@@ -20,6 +19,11 @@
 #include "../RQRenderTarget.h"
 #include "../RQShader.h"
 #include "../RQTexture.h"
+#include "RQVKGLSL.h"
+
+// a vector's elements (its data(), which VC7's C++ library, the Windows exe's, #4724, doesn't have), NULL if it's empty
+template <typename T> inline T *Data(std::vector<T> &v) { return v.empty() ? NULL : &v[0]; }
+template <typename T> inline const T *Data(const std::vector<T> &v) { return v.empty() ? NULL : &v[0]; }
 
 // defined in ../RenderQueue.cpp, set by rqInit
 extern int RQMaxBones;
@@ -107,8 +111,21 @@ bool UploadImage(VKImage &image, VkBuffer buffer, const VkBufferImageCopy &copy)
 void BeginRendering();
 // the data of this frame's commands
 VKSlice Allocate(VkDeviceSize size, VkDeviceSize alignment);
-// run once the frame that's recording has finished on the GPU
-void Defer(std::function<void()> destroy);
+// run once the frame that's recording has finished on the GPU: a copy of the function (a lambda), kept as
+// std::function would keep it, which VC7's C++ library (the Windows exe's, #4724) doesn't have
+struct DeferredBase
+{
+    virtual ~DeferredBase() {}
+    virtual void Run() = 0;
+};
+template <typename Function> struct Deferred : DeferredBase
+{
+    Function function;
+    explicit Deferred(const Function &f) : function(f) {}
+    void Run() { function(); }
+};
+void DeferRun(DeferredBase *deferred);
+template <typename Function> void Defer(const Function &destroy) { DeferRun(new Deferred<Function>(destroy)); }
 // submits what's recorded and waits for it (a read-back); recording goes on after it
 void SubmitAndWait();
 
@@ -137,7 +154,9 @@ void FreeBufferNow(VKBuffer &buffer);  // once nothing uses it
 bool CreateImage(VKImage &image, unsigned width, unsigned height, unsigned mips, VkFormat format,
                  VkImageUsageFlags usage, VkImageAspectFlags aspect, const VkComponentMapping *swizzle = NULL);
 void DestroyImage(VKImage &image);  // deferred
-VkShaderModule CompileGLSL(const std::string &source, bool vertex, const char *name);
+// a module of a source's SPIR-V: from the cache on disk or shaderc, or the precompiled table (the Windows exe); NULL
+// if it can't be made, named by its shader's flags
+VkShaderModule CompileGLSL(const std::string &source, bool vertex, const char *name, unsigned flags);
 
 // the caches on disk (RQVKCache.cpp, #4717): the pipeline cache every pipeline is made with, loaded at the start and
 // saved when it has grown (at most every 300 frames, or forced), and the SPIR-V of each GLSL source
@@ -145,9 +164,10 @@ extern VkPipelineCache pipelineCache;
 void CacheInit();
 void CachePipelineMade();
 void CacheSave(int frame, bool force);
-uint64_t SPIRVKey(const std::string &source, bool vertex);
 bool CacheLoadSPIRV(uint64_t key, std::vector<uint32_t> &code);
 void CacheStoreSPIRV(uint64_t key, const void *code, size_t size);
+// a shader flag set the precompiled table lacks, kept in vulkan/missing-shaders.txt
+void CacheNoteMissingShader(unsigned flags);
 
 // $GTASA_PORT_VULKAN_STATS: a line a frame on stderr (RQVKDevice.cpp's Present) with the frame's time on the render
 // queue's thread and these counters, for the measurements of #4716/#4717
@@ -193,15 +213,6 @@ void TexturesShutdown();
 
 }  // namespace vk
 
-// a shader (RQVKShader.cpp): the ES2 builder's GLSL, as Vulkan GLSL and SPIR-V, and its uniforms' block
-struct VKUniform
-{
-    std::string name;
-    std::string type;  // float, vec2, vec3, vec4, mat3, mat4 (others are kept but not set)
-    unsigned arraySize;  // 0 for none
-    unsigned offset;  // in the std140 block
-};
-
 // the main thread's side of the shader's constants, as ES2Shader's (es2/RQES2.h): sent with rqSelectShader when they
 // change
 struct VKVectorBinding
@@ -217,6 +228,7 @@ struct VKMatrixBinding
     bool isDirty = true;
 };
 
+// a shader (RQVKShader.cpp): the ES2 builder's GLSL, as Vulkan GLSL (RQVKGLSL.h) and SPIR-V, and its uniforms' block
 class VKShader : public RQShader
 {
 public:

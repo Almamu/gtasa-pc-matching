@@ -27,8 +27,15 @@ and anything more is an error. The data only each set uses (the custom pipelines
 
 The GL ES and Khronos headers (GLES2/gl2.h, EGL/egl.h, KHR/khrplatform.h: libglvnd's or the Khronos registry's) are
 looked for in GTASA_RENDER_INCLUDE (folders separated by os.pathsep), the devenv's profile and pkg-config's glesv2.
-Without them the exe is linked with D3D9 only, as before. Vulkan (rq/vulkan) needs shaderc for Windows, which isn't
-in nixpkgs for Windows: it isn't built here yet (#4688).
+Without them the exe is linked with D3D9 only, as before.
+
+Vulkan (#4724) is a second render queue backend in RWMBR's set, rq/vulkan with the prefix vk_ (as on Linux), when the
+Vulkan headers (vulkan/vulkan.h: the same places, pkg-config's vulkan) and tools/vkspirv.py's SPIR-V table (the host's
+glslc and C++ compiler) are there. Its shaders' SPIR-V is the table's: there's no shaderc for Windows. Nothing of
+vulkan-1.dll is imported: vk_win32.cpp (written here, in RWMBR's set) gives each Vulkan function the backend and the
+window layer call, looked up in the loader (window_win32.cpp's PortVulkanProcAddress) on its first call, so a start
+on D3D9 or OpenGL never loads it and a machine without Vulkan only loses that choice. The surface is
+VK_KHR_win32_surface's on PC's window.
 """
 import concurrent.futures
 import os
@@ -40,6 +47,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import vc7  # noqa: E402
+import vkspirv  # noqa: E402
 
 ROOT = vc7.ROOT
 RENDERER = "port/linux/renderer"
@@ -78,8 +86,10 @@ D3D9_UNITS = [
     "src/RenderWare/plugin/skin2/d3d9/x86matbl.c",
     "src/RenderWare/world/pipe/p2/mbr/native.c",
 ]
-# the renderers as osw.cpp's dialog names them (its rendererOptions), and the render queue backend each selects
+# the renderers as osw.cpp's dialog names them (its rendererOptions), and the render queue backend each selects (Vulkan
+# when it's built)
 RENDERERS = {"opengl": "gles2"}
+VULKAN_RENDERER = {"vulkan": "vulkan"}
 SETS = (("d3d9", "d3d9_"), ("mbr", "mbr_"))
 
 
@@ -124,6 +134,19 @@ def gl_headers():
     for folder in folders:
         if all(os.path.isfile(os.path.join(folder, *name.split("/")))
                for name in ("GLES2/gl2.h", "EGL/egl.h", "KHR/khrplatform.h")):
+            return folder
+    return None
+
+
+def vulkan_headers():
+    """The folder with vulkan/vulkan.h and vulkan/vulkan_core.h, or None."""
+    folders = [path for path in os.environ.get("GTASA_RENDER_INCLUDE", "").split(os.pathsep) if path]
+    folders.append(os.path.join(ROOT, ".devenv", "profile", "include"))
+    if shutil.which("pkg-config"):
+        result = subprocess.run(["pkg-config", "--cflags-only-I", "vulkan"], capture_output=True, text=True)
+        folders += [flag[2:] for flag in result.stdout.split() if flag.startswith("-I")]
+    for folder in folders:
+        if all(os.path.isfile(os.path.join(folder, "vulkan", name)) for name in ("vulkan.h", "vulkan_core.h")):
             return folder
     return None
 
@@ -257,6 +280,40 @@ def gl_stubs(header):
     return "\n".join(lines)
 
 
+VK_PROTOTYPE = re.compile(r"^VKAPI_ATTR\s+(.+?)\s+VKAPI_CALL\s+(vk\w+)\s*\((.*?)\);", re.M | re.S)
+
+
+def vk_stubs(folder, wanted):
+    """vk_win32.cpp: each Vulkan function of wanted (their names: the ones RWMBR's set calls), looked up in vulkan-1.dll
+    on its first call (window_win32.cpp's PortVulkanProcAddress), with vulkan_core.h's and vulkan_win32.h's
+    prototypes."""
+    text = ""
+    for name in ("vulkan_core.h", "vulkan_win32.h"):
+        with open(os.path.join(folder, "vulkan", name)) as f:
+            text += f.read()
+    lines = ["// written by tools/modernrender.py from vulkan_core.h (#4724): the Vulkan functions RWMBR's set calls, looked",
+             "// up in the Vulkan loader on their first call: nothing of vulkan-1.dll is imported",
+             "#include <windows.h>", "#define VK_USE_PLATFORM_WIN32_KHR", "#include <vulkan/vulkan.h>", "",
+             "void *PortVulkanProcAddress(const char *name);", "", 'extern "C" {']
+    found = set()
+    for returns, name, params in VK_PROTOTYPE.findall(text):
+        if name not in wanted or name in found:
+            continue
+        found.add(name)
+        params = " ".join(params.split())
+        args = [] if params in ("", "void") else [re.split(r"[\s*]+", p.split("[")[0].strip())[-1]
+                                                  for p in params.split(",")]
+        call = f"function({', '.join(args)})"
+        lines += [f"{returns} VKAPI_CALL {name}({params})", "{", f"    static PFN_{name} function;",
+                  "    if (!function)", f'        function = (PFN_{name})PortVulkanProcAddress("{name}");',
+                  f"    {'return ' if returns.strip() != 'void' else ''}{call};", "}"]
+    lines += ["}", ""]
+    missing = sorted(set(wanted) - found)
+    if missing:
+        sys.exit("Vulkan functions with no prototype in vulkan_core.h or vulkan_win32.h: " + " ".join(missing))
+    return "\n".join(lines)
+
+
 def dispatcher(functions, sets, renderers):
     """render_sets.s: for each function both sets define, a jump through its slot of the table, which holds the D3D9
     set's until PortRenderSetSelect copies another set's row in; and the table of each set. Then
@@ -332,14 +389,28 @@ def objects(clang, compile_flags, objects_folder, output, d3d9_objects, others):
               "profile, pkg-config's glesv2): the exe has D3D9 only")
         return d3d9_objects + write_dispatcher(compile_flags, folder, obj, [], SETS[:1], {})
     objcopy = find_tool("llvm-objcopy", clang)
+    # Vulkan (#4724): its headers, and the SPIR-V table tools/vkspirv.py compiles on this host
+    vulkan = vulkan_headers()
+    spirv = None
+    if not vulkan:
+        print("no Vulkan headers (vulkan/vulkan.h: GTASA_RENDER_INCLUDE, the devenv's profile, pkg-config's vulkan): "
+              "the exe has no Vulkan")
+    else:
+        spirv, summary = vkspirv.table(os.path.join(folder, "vk_spirv_table.cpp"), headers, quiet=True)
+        if not spirv:
+            print(f"{summary}: the exe has no Vulkan")
+            vulkan = None
+    backends = 'RQ_BACKEND("gles2", gles2_)' + (' RQ_BACKEND("vulkan", vk_)' if vulkan else "")
     with open(os.path.join(folder, "rq_backends.h"), "w") as f:
         f.write("// written by tools/modernrender.py: the render queue backends linked in (rq/RQBackend.h)\n"
-                '#define GTASA_RQ_BACKENDS RQ_BACKEND("gles2", gles2_)\n')
+                f"#define GTASA_RQ_BACKENDS {backends}\n")
     generated = os.path.join(folder, "gl_win32.cpp")
     with open(generated, "w") as f:
         f.write(gl_stubs(os.path.join(headers, "GLES2", "gl2.h")))
 
     common, gles2, game = rwmbr_sources()
+    vk = (sorted(f"{RQ}/vulkan/{name}" for name in os.listdir(os.path.join(ROOT, *RQ.split("/"), "vulkan"))
+                 if name.endswith(".cpp")) + [RQ + "/RQBackendTable.cpp", spirv]) if vulkan else []
     includes = [os.path.join(ROOT, *RENDERER.split("/")), os.path.join(ROOT, "src", "Game"),
                 os.path.join(ROOT, "src", "RenderWare"), os.path.join(ROOT, "src"), folder]
     precompiled = os.path.join(ROOT, "src", "Game", "precompiled.h")
@@ -352,22 +423,49 @@ def objects(clang, compile_flags, objects_folder, output, d3d9_objects, others):
             flags += ["-funsigned-char", "-include", precompiled]
         if source.endswith("render_null.cpp"):
             flags.append("-DGTASA_PORT_GLES2")  # its device's entry points for RWMBR's driver
-        flags += [f"-I{path}" for path in includes] + ["-isystem", headers] + list(extra)
+        if vulkan:
+            flags.append("-DGTASA_WINDOWS_VULKAN")  # window_win32.cpp's Vulkan surface
+        flags += [f"-I{path}" for path in includes] + ["-isystem", headers]
+        if vulkan:
+            flags += ["-isystem", vulkan]
+        flags += list(extra)
         stem = os.path.relpath(path, ROOT).replace(os.sep, "_").replace("/", "_").rsplit(".", 1)[0]
         return flags + ["-c", "-o", os.path.join(obj, stem + ".obj"), path]
 
     gles2_flags = ['-DRQ_BACKEND_DESCRIPTION="OpenGL (rq/es2 on WGL)"', "-DRQ_BACKEND_VULKAN_WINDOW=0"]
+    vk_flags = ['-DRQ_BACKEND_DESCRIPTION="Vulkan (rq/vulkan on Win32)"', "-DRQ_BACKEND_VULKAN_WINDOW=1",
+                "-DGTASA_VULKAN_SPIRV_TABLE"]
     commands = ([command(path) for path in common + game + [generated]] +
                 [command(path, gles2_flags) for path in gles2])
-    compile_all(commands)
+    vk_commands = [command(path, vk_flags) for path in vk]
+    # RQBackendTable.cpp is in both backends' sets: the Vulkan set's object gets a name of its own
+    for line in vk_commands:
+        if line[-1].endswith("RQBackendTable.cpp"):
+            line[-2] = line[-2][:-len(".obj")] + "_vk.obj"
+    compile_all(commands + vk_commands)
     built = [c[-2] for c in commands]
     gles2_objects = built[len(common) + len(game) + 1:]
     mbr_objects = built[:len(common) + len(game) + 1]
+    vk_objects = [c[-2] for c in vk_commands]
 
-    # the render queue's backend set: everything it defines, prefixed (port/linux/tools/prefix-backend.py's rule)
+    # the render queue's backend sets: everything each defines, prefixed (port/linux/tools/prefix-backend.py's rule)
     gles2_defined = defined_names(gles2_objects, comdat=True)
     if "_RQBackendFill" not in gles2_defined:
         sys.exit("the GL ES 2 backend's set has no RQBackendFill (rq/RQBackendTable.cpp)")
+    if vulkan:
+        # the Vulkan functions RWMBR's set calls (stdcall: _vkName@bytes), looked up in vulkan-1.dll by vk_win32.cpp
+        wanted = {match.group(1) for match in (re.match(r"^_(vk\w+)@\d+$", name)
+                                               for name in referenced_names(vk_objects + mbr_objects)) if match}
+        loader = os.path.join(folder, "vk_win32.cpp")
+        with open(loader, "w") as f:
+            f.write(vk_stubs(vulkan, wanted))
+        loader_command = command(loader)
+        compile_all([loader_command])
+        mbr_objects.append(loader_command[-2])
+        vk_defined = defined_names(vk_objects, comdat=True)
+        if "_RQBackendFill" not in vk_defined:
+            sys.exit("the Vulkan backend's set has no RQBackendFill (rq/RQBackendTable.cpp)")
+        mbr_objects += rename(objcopy, vk_objects, vk_defined, "vk_", os.path.join(folder, "vk"))
     mbr_objects += rename(objcopy, gles2_objects, gles2_defined, "gles2_", os.path.join(folder, "gles2"))
 
     # the two renderer sets: what both define (but COMDAT copies) is each set's own
@@ -383,9 +481,12 @@ def objects(clang, compile_flags, objects_folder, output, d3d9_objects, others):
     d3d9_renamed = rename(objcopy, d3d9_objects, both, "d3d9_", os.path.join(folder, "d3d9"))
     mbr_renamed = rename(objcopy, mbr_objects, both, "mbr_", os.path.join(folder, "mbr"))
 
-    extra = write_dispatcher(compile_flags, folder, obj, functions, SETS, RENDERERS)
-    print(f"renderers: D3D9 and RWMBR's OpenGL, {len(functions)} functions dispatched "
-          f"({os.path.relpath(os.path.join(folder, 'render_sets.s'), ROOT)})")
+    renderers = dict(RENDERERS, **VULKAN_RENDERER) if vulkan else RENDERERS
+    extra = write_dispatcher(compile_flags, folder, obj, functions, SETS, renderers)
+    print(f"renderers: D3D9 and RWMBR's OpenGL{' and Vulkan' if vulkan else ''}, {len(functions)} functions "
+          f"dispatched ({os.path.relpath(os.path.join(folder, 'render_sets.s'), ROOT)})")
+    if vulkan:
+        print(f"Vulkan's SPIR-V (tools/vkspirv.py): {summary}")
     return d3d9_renamed + mbr_renamed + extra
 
 

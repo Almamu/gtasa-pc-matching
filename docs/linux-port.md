@@ -487,7 +487,11 @@ nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux -DG
   GLSL 4.50 (the uniforms of both stages one std140 block, the samplers Diffuse/EnvMap at units 0/1, the attributes at
   `glBindAttribLocation`'s VAT_ locations, the varyings matched by name, precision qualifiers dropped) and compiled to
   SPIR-V with shaderc. Each source is compiled once; shaders of the same flags share their modules and pipelines. A
-  constant of another type than its uniform's is dropped, as `glUniform*` drops it.
+  constant of another type than its uniform's is dropped, as `glUniform*` drops it. The translation is
+  `RQVKGLSL.cpp`'s, which includes nothing of Vulkan, so `tools/vkspirv.py` builds it for the host and compiles the
+  Windows exe's SPIR-V at build time (#4724: the Windows exe has no shaderc). `$GTASA_PORT_VULKAN_SHADER_LOG=<file>`
+  appends every shader flag set built to the file, for `vkspirv.py --merge` (the list the table is made for,
+  `port/windows/renderer/vulkan-shaders.txt`) and `--check`.
 - **State** (`RQVKState.cpp`): pipelines are made on first use and cached, keyed by the shader's modules, the vertex
   layout (each attribute its own binding; a disabled one the shader reads gets GL's current value through a binding of
   stride 0, `VAT_Color`'s `glVertexAttrib4fv` colour), the topology, the blend and whether the target has depth; depth,

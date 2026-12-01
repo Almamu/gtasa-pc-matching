@@ -1,7 +1,7 @@
 // PC: the Vulkan backend's caches on disk (#4717), in the port's cache folder (platform.h's PortCacheDirectory:
 // $XDG_CACHE_HOME/gtasa-pc or ~/.cache/gtasa-pc), under vulkan/:
 //
-// - spirv/<key>.spv: each shader's SPIR-V, keyed by a hash of its GLSL source, its stage and kCacheVersion, as ES2's
+// - spirv/<key>.spv: each shader's SPIR-V, keyed by a hash of its GLSL source, its stage and kCacheVersion (RQVKGLSL.cpp's SPIRVKey), as ES2's
 //   ImplShaderCache keeps GL's (scache.txt). A second start compiles nothing with shaderc. SPIR-V doesn't depend on the
 //   device, so it's shared by all of them.
 // - pipelines-<vendor>-<device>-<uuid>.bin: the VkPipelineCache's data, for that device and driver build (the
@@ -15,7 +15,17 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#if defined(_WIN32)
+// the Windows exe (#4724): the C runtime's names for them
+#include <direct.h>
+#include <process.h>
+#include <io.h>
+#define mkdir(path, mode) _mkdir(path)
+#define getpid _getpid
+#define unlink _unlink
+#else
 #include <unistd.h>
+#endif
 
 #include "RQVK.h"
 #include "../../../../../platform/platform.h"
@@ -26,22 +36,11 @@ VkPipelineCache pipelineCache;
 
 namespace {
 
-// a change to how the GLSL is made or compiled (shaderc's options) that doesn't change the source starts a new cache
-const char kCacheVersion[] = "rq-vulkan-1 vulkan1.3";
-
 bool enabled;
 std::string folder, spirvFolder, pipelinePath;
 size_t savedSize;
 bool pipelinesDirty;
 int lastSaveFrame;
-
-uint64_t Hash(const void *data, size_t size, uint64_t hash = 14695981039346656037ull)
-{
-    const unsigned char *bytes = (const unsigned char *)data;
-    for (size_t i = 0; i < size; i++)
-        hash = (hash ^ bytes[i]) * 1099511628211ull;
-    return hash;
-}
 
 bool ReadFile(const std::string &path, std::vector<unsigned char> &data)
 {
@@ -55,7 +54,7 @@ bool ReadFile(const std::string &path, std::vector<unsigned char> &data)
     if (ok)
     {
         data.resize(size);
-        ok = fread(data.data(), 1, size, file) == (size_t)size;
+        ok = fread(Data(data), 1, size, file) == (size_t)size;
     }
     fclose(file);
     return ok;
@@ -105,7 +104,7 @@ void CacheInit()
             bool ok = data.size() >= sizeof(header);
             if (ok)
             {
-                memcpy(&header, data.data(), sizeof(header));
+                memcpy(&header, Data(data), sizeof(header));
                 ok = header.headerSize >= sizeof(header) && header.headerVersion == VK_PIPELINE_CACHE_HEADER_VERSION_ONE &&
                      header.vendorID == properties.vendorID && header.deviceID == properties.deviceID &&
                      !memcmp(header.pipelineCacheUUID, properties.pipelineCacheUUID, VK_UUID_SIZE);
@@ -116,7 +115,7 @@ void CacheInit()
     }
     VkPipelineCacheCreateInfo info = {VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO};
     info.initialDataSize = data.size();
-    info.pInitialData = data.empty() ? NULL : data.data();
+    info.pInitialData = data.empty() ? NULL : Data(data);
     if (vkCreatePipelineCache(device, &info, NULL, &pipelineCache) != VK_SUCCESS)
     {
         info.initialDataSize = 0;
@@ -126,7 +125,8 @@ void CacheInit()
     }
     savedSize = data.size();
     if (enabled)
-        fprintf(stderr, "renderer: Vulkan caches in %s (pipeline cache %zu bytes)\n", folder.c_str(), data.size());
+        fprintf(stderr, "renderer: Vulkan caches in %s (pipeline cache %lu bytes)\n", folder.c_str(),
+                (unsigned long)data.size());
 }
 
 void CachePipelineMade() { pipelinesDirty = true; }
@@ -139,27 +139,21 @@ void CacheSave(int frame, bool force)
     if (vkGetPipelineCacheData(device, pipelineCache, &size, NULL) != VK_SUCCESS || !size)
         return;
     std::vector<unsigned char> data(size);
-    if (vkGetPipelineCacheData(device, pipelineCache, &size, data.data()) != VK_SUCCESS)
+    if (vkGetPipelineCacheData(device, pipelineCache, &size, Data(data)) != VK_SUCCESS)
         return;
-    WriteFile(pipelinePath, data.data(), size);
+    WriteFile(pipelinePath, Data(data), size);
     pipelinesDirty = false;
     lastSaveFrame = frame;
     if (statsEnabled)
-        fprintf(stderr, "vkstats: pipeline cache saved, %zu bytes (was %zu)\n", size, savedSize);
+        fprintf(stderr, "vkstats: pipeline cache saved, %lu bytes (was %lu)\n", (unsigned long)size,
+                (unsigned long)savedSize);
     savedSize = size;
-}
-
-uint64_t SPIRVKey(const std::string &source, bool vertex)
-{
-    uint64_t hash = Hash(kCacheVersion, sizeof(kCacheVersion));
-    hash = Hash(vertex ? "v" : "f", 1, hash);
-    return Hash(source.data(), source.size(), hash);
 }
 
 static std::string SPIRVPath(uint64_t key)
 {
     char name[32];
-    snprintf(name, sizeof(name), "/%016llx.spv", (unsigned long long)key);
+    snprintf(name, sizeof(name), "/%08x%08x.spv", (unsigned)(key >> 32), (unsigned)key);
     return spirvFolder + name;
 }
 
@@ -169,7 +163,7 @@ bool CacheLoadSPIRV(uint64_t key, std::vector<uint32_t> &code)
     if (!enabled || !ReadFile(SPIRVPath(key), data) || data.size() % 4 || data.size() < 20)
         return false;
     code.resize(data.size() / 4);
-    memcpy(code.data(), data.data(), data.size());
+    memcpy(Data(code), Data(data), data.size());
     return code[0] == 0x07230203;  // SPIR-V's magic number
 }
 
@@ -177,6 +171,17 @@ void CacheStoreSPIRV(uint64_t key, const void *code, size_t size)
 {
     if (enabled)
         WriteFile(SPIRVPath(key), code, size);
+}
+
+void CacheNoteMissingShader(unsigned flags)
+{
+    if (!enabled)
+        return;
+    FILE *file = fopen((folder + "/missing-shaders.txt").c_str(), "a");
+    if (!file)
+        return;
+    fprintf(file, "%08x\n", flags);
+    fclose(file);
 }
 
 }  // namespace vk

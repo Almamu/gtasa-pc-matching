@@ -116,7 +116,7 @@ Block *NewBlock(uint32_t type, VkDeviceSize size, bool dedicated)
         }
     }
     if (statsEnabled)
-        fprintf(stderr, "vkstats: block of %llu KiB in memory type %u%s\n", (unsigned long long)(size >> 10), type,
+        fprintf(stderr, "vkstats: block of %lu KiB in memory type %u%s\n", (unsigned long)(size >> 10), type,
                 dedicated ? " (its own)" : "");
     return block;
 }
@@ -261,8 +261,8 @@ bool AllocateMemory(const VkMemoryRequirements &requirements, MemoryUse use, boo
     }
     if (!block)
     {
-        fprintf(stderr, "renderer: Vulkan: out of memory for %llu bytes in memory type %u\n",
-                (unsigned long long)requirements.size, type);
+        fprintf(stderr, "renderer: Vulkan: out of memory for %lu KiB in memory type %u\n",
+                (unsigned long)(requirements.size >> 10), type);
         return false;
     }
     allocation.memory = block->memory;

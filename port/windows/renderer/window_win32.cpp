@@ -7,6 +7,10 @@
 // name, which gl_win32.cpp (written by tools/modernrender.py) loads. Nothing of opengl32.dll or the pixel format
 // functions is imported: they're looked up when the renderer is chosen, so a D3D9 start never loads them.
 //
+// Vulkan (#4724, GTASA_WINDOWS_VULKAN: tools/modernrender.py found its headers and made the SPIR-V table): a
+// VK_KHR_win32_surface surface on the same window. vulkan-1.dll isn't imported either: vk_win32.cpp's functions look
+// themselves up in it (PortVulkanProcAddress), loaded when the Vulkan renderer asks for the window's extensions.
+//
 // The video modes are the desktop's (EnumDisplaySettings), each listed as a full-screen one as D3D9's are; a mode is
 // shown in a window without borders over the whole monitor, the back buffer scaled to it (rwmbr_gl.cpp's swap), so
 // the display's own mode never changes.
@@ -15,6 +19,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+#if defined(GTASA_WINDOWS_VULKAN)
+#define VK_USE_PLATFORM_WIN32_KHR
+#include <vulkan/vulkan.h>
+#endif
+
+#include <direct.h>
+
+#include <string>
 
 #include "../../linux/platform/platform.h"
 
@@ -223,3 +236,78 @@ void PortWindowSwap(bool vsync)
     }
     swapBuffers(deviceContext);
 }
+
+// ---- the cache folder (platform.h's PortCacheDirectory: the Vulkan renderer's pipeline cache) ----
+
+// %LOCALAPPDATA%\gtasa-pc ($GTASA_USER_DIR\cache when that's set, as on Linux), else a cache folder beside the exe
+const char *PortCacheDirectory()
+{
+    static std::string folder;
+    if (folder.empty()) {
+        const char *own = getenv("GTASA_USER_DIR");
+        const char *local = getenv("LOCALAPPDATA");
+        if (own && *own)
+            folder = std::string(own) + "\\cache";
+        else if (local && *local)
+            folder = std::string(local) + "\\gtasa-pc";
+        else {
+            char path[MAX_PATH];
+            DWORD length = GetModuleFileNameA(NULL, path, sizeof(path));
+            while (length > 0 && path[length - 1] != '\\' && path[length - 1] != '/')
+                length--;
+            folder = std::string(path, length) + "cache";
+        }
+        // each folder of the path, the ones that are there failing harmlessly
+        for (size_t at = folder.find_first_of("\\/", 3); at != std::string::npos; at = folder.find_first_of("\\/", at + 1))
+            _mkdir(folder.substr(0, at).c_str());
+        _mkdir(folder.c_str());
+    }
+    return folder.c_str();
+}
+
+#if defined(GTASA_WINDOWS_VULKAN)
+// ---- Vulkan ----
+
+namespace {
+HMODULE vulkanLoader;
+bool vulkanLoaderTried;
+}  // namespace
+
+// a function of the Vulkan loader, for vk_win32.cpp (NULL without vulkan-1.dll)
+void *PortVulkanProcAddress(const char *name)
+{
+    if (!vulkanLoaderTried) {
+        vulkanLoaderTried = true;
+        vulkanLoader = LoadLibraryA("vulkan-1.dll");
+    }
+    return vulkanLoader ? (void *)GetProcAddress(vulkanLoader, name) : NULL;
+}
+
+bool PortWindowVulkanInstanceExtensions(unsigned *count, const char **names)
+{
+    if (!window || !PortVulkanProcAddress("vkCreateInstance")) {
+        fprintf(stderr, "renderer: no vulkan-1.dll (the Vulkan loader)\n");
+        return false;
+    }
+    static const char *const extensions[] = {VK_KHR_SURFACE_EXTENSION_NAME, VK_KHR_WIN32_SURFACE_EXTENSION_NAME};
+    if (names)
+        for (unsigned i = 0; i < *count && i < 2; i++)
+            names[i] = extensions[i];
+    *count = 2;
+    return true;
+}
+
+bool PortWindowCreateVulkanSurface(void *instance, void *surface)
+{
+    VkWin32SurfaceCreateInfoKHR info;
+    memset(&info, 0, sizeof(info));
+    info.sType = VK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR;
+    info.hinstance = GetModuleHandleA(NULL);
+    info.hwnd = window;
+    VkResult result = vkCreateWin32SurfaceKHR((VkInstance)instance, &info, NULL, (VkSurfaceKHR *)surface);
+    if (result == VK_SUCCESS)
+        return true;
+    fprintf(stderr, "renderer: vkCreateWin32SurfaceKHR failed (%d)\n", (int)result);
+    return false;
+}
+#endif

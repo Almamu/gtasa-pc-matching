@@ -263,11 +263,12 @@ details:
 lld-link's `link.log` has about 1,900 warnings, all about the old CodeView in VC7's and VC6's objects (`unrecognized
 magic`, `empty symbols subsection`, LIBCMT's PDB missing): their debug information is left out of the PDB.
 
-#### The renderers: D3D9 and OpenGL (#4688)
+#### The renderers: D3D9, OpenGL and Vulkan (#4688, #4724)
 
-The exe has two renderers, chosen in the device selection dialog's "Renderer" list on every start: PC's Direct3D 9
-(RenderWare's D3D9 driver) and **OpenGL**, the Linux port's RWMBR driver (`port/linux/renderer`) with its GL ES 2
-render queue on a desktop GL context. `tools/modernrender.py` builds the second and has the details:
+The exe has three renderers, chosen in the device selection dialog's "Renderer" list on every start: PC's Direct3D 9
+(RenderWare's D3D9 driver), **OpenGL**, the Linux port's RWMBR driver (`port/linux/renderer`) with its GL ES 2
+render queue on a desktop GL context, and **Vulkan**, the same driver with its Vulkan render queue (`rq/vulkan`).
+`tools/modernrender.py` builds the other two and has the details:
 
 - RWMBR's units are compiled by clang as the Linux port compiles them, with `port/windows/renderer`'s Win32 layer: the
   WGL context on the game's own window (no SDL), Win32 threads for the render queue, the desktop's modes as
@@ -284,8 +285,17 @@ render queue on a desktop GL context. `tools/modernrender.py` builds the second 
   Khronos registry's), found in `GTASA_RENDER_INCLUDE`, the devenv's profile or pkg-config's `glesv2`, and
   `llvm-objcopy`. Without the headers the exe is D3D9 only, as before. `GTASA_PORT_LOG=<file>` writes the
   renderers' traces there (`GTASA_PORT_TRACE=1` for more), as a Windows program's stderr goes nowhere.
-- Vulkan (`rq/vulkan`) isn't in it yet: it compiles its shaders with shaderc at run time, which nixpkgs has no Windows
-  build of.
+- Vulkan is a second render queue backend in RWMBR's set (prefixed `vk_`), on a `VK_KHR_win32_surface` surface on the
+  game's window. Nothing of `vulkan-1.dll` is imported (`vk_win32.cpp`, written at each build, looks each function up
+  in the loader), so a machine without Vulkan only loses that choice: it falls back to D3D9 with a message. Windows has
+  no shaderc: `tools/vkspirv.py` compiles the shaders' SPIR-V on the build's host with glslc (shaderc's: the devenv
+  and `nix-shell nix/linux-port-shell.nix` have it, or `GTASA_GLSLC`) for every shader flag set
+  `port/windows/renderer/vulkan-shaders.txt` lists (sets recorded from the Linux port, widened over the fog, the alpha
+  test and the number of lights), into a table the backend looks its shaders up in. A set that isn't there is said in
+  the log (`GTASA_PORT_LOG`) and its draws are skipped; `vkspirv.py --merge` adds the cache folder's
+  `vulkan\missing-shaders.txt` to the list. It needs the Vulkan headers (`vulkan/vulkan.h`: the devenv's,
+  `GTASA_RENDER_INCLUDE` or pkg-config's `vulkan`), glslc and a C++ compiler for the host; without one of them the exe
+  has D3D9 and OpenGL only.
 
 ### For x86-64: `--x64` (#4421)
 

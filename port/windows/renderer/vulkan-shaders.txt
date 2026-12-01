@@ -1,0 +1,89 @@
+# The shader flag sets the Windows exe's Vulkan renderer has SPIR-V for (#4724): tools/vkspirv.py compiles each, widened
+# by its expand() (with and without fog and the alpha test, lit ones under 0 to 7 directional lights), into the table
+# the renderer looks its shaders up in. One hexadecimal set a line (rq/RQShader.h's SHADERFLAG_*), as
+# $GTASA_PORT_VULKAN_SHADER_LOG and the cache folder's vulkan/missing-shaders.txt write them; `vkspirv.py --merge LOG`
+# adds a log's new ones at the end.
+#
+# Recorded 2026-12-01 (rv7) from the Linux port on lavapipe: side-by-side.py's six scenes (grove noon, evening, night
+# and fog, car-close, skyline) and a free run (the intro cutscene, then the world with the HUD, peds and traffic,
+# walking), and the clang-built exe's own misses under wine (the intro cutscene and the bike ride).
+00000010
+00000011
+00000030
+00000031
+0000040a
+00000411
+0000042a
+0000042b
+00000431
+00200090
+00200412
+00200413
+00200432
+00200433
+00202412
+00202413
+00202432
+00202433
+002024b2
+002024b3
+00202532
+00202533
+00204412
+00204413
+00204432
+00204433
+002044b2
+002044b3
+00204532
+00206412
+00206413
+00206432
+00206433
+002064b2
+00206532
+00208412
+00208432
+00208433
+00208532
+0020e4b2
+08202432
+08204432
+08206432
+10202432
+10202433
+10204432
+10206432
+10208432
+20200432
+20200433
+20202412
+20202432
+20202433
+20204432
+20206432
+20208432
+28200432
+28202432
+28202433
+28204432
+28204433
+28206432
+28208432
+30200432
+30200433
+30202432
+30202433
+30204432
+30204433
+30206432
+30206433
+30208432
+30208433
+40000430
+40000431
+8000040a
+8000040b
+8000042a
+8000042b
+8000202b
