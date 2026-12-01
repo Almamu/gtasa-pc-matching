@@ -30,8 +30,8 @@ match the Windows build under wine ([Side by side](#side-by-side-with-the-window
 **Checked on real Windows** (#4735, [Real Windows results](#real-windows-results-4735)): the 16 scenes on real D3D9
 on a GTX 1050 and an HD 630 agree with the port to 0.2-1.4 levels (8x8 means), closer than wine did. Fog and texture
 filtering match, PC's full-screen exclusive mode and Alt+Tab work, and saves move both ways. **What remains** on
-#4735: DirectSound's levels and panning (#4651's measurement, which waits for a recorder on the Windows machine), the
-gamma ramp seen by eye, the post effects that the hook can't force yet, and an underwater scene. Every other sub-issue
+#4735: matching DirectSound's 3D pan law in the port (measured: the port's sound effects are 3-5 dB louder and pan
+harder than PC's software 3D), the gamma ramp seen by eye, the post effects that the hook can't force yet, and an underwater scene. Every other sub-issue
 of #4427 is done.
 
 ## Troubleshooting
@@ -718,9 +718,10 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
 - **Levels, measured** on the wave writer (#4631): a 2D buffer at 0 mB plays at unity (white noise at -17.0 dB RMS
   comes out at -16.8 dB). A 3D buffer at 0 mB in front of the listener comes out 5 dB lower in each channel, 90° to
   one side -0.8 dB in the near channel and -15.3 dB in the far one, behind -8 dB (OpenAL Soft's basic stereo
-  panning), and `+x` (the camera's right in the game's camera-relative positions) is the right channel. DirectSound's
-  software 3D panning hasn't been measured on Windows, so whether the sound effects sit as loud against the music as
-  on PC is still open (#4651).
+  panning), and `+x` (the camera's right in the game's camera-relative positions) is the right channel. Against
+  Windows' DirectSound (measured on real Windows, [Real Windows results](#real-windows-results-4735)), the port's
+  3D sounds are 3.3 dB louder ahead and 4.9 dB at the side, and pan harder; matching DirectSound's pan law is open
+  (#4735).
 
 ### User tracks
 
@@ -1056,8 +1057,7 @@ their env map; lx30's scan, #4707), and a dual pass with no base texture.
 
 `side-by-side.py`'s picture pairs from these runs were kept with the pull request's notes, not in the repository.
 The same scenes on a real Windows machine, the full-screen mode and the saves through a real Windows install are in
-[Real Windows results](#real-windows-results-4735). DirectSound's levels and panning (#4651's measurement) are
-still open (#4735).
+[Real Windows results](#real-windows-results-4735), with DirectSound's levels and panning (#4651's measurement).
 
 ### Real Windows results (#4735)
 
@@ -1170,9 +1170,45 @@ menu) or offset to the right (Vulkan's menu), with the rest black. Its `RwGrabSc
 front buffer), so these were judged from the GDI screenshots. The OpenGL hang on NVIDIA, the Vulkan start on Intel
 and the full-screen placement are left to the clang exe's issues.
 
-**Not done**: DirectSound's levels and panning (#4651's measurement). It needs a loopback recorder on the laptop
-(ffmpeg, not yet approved), so it stays on #4735. Also still open: the gamma ramp by eye, the post effects other
-than the colour and darkness filters, and an underwater scene.
+**DirectSound's levels and panning** (#4651; `port/linux/tools/dslevels.cpp`, the same program on both sides).
+On Windows it runs on real DirectSound and measures the output by WASAPI loopback inside the program (no recorder,
+no Stereo Mix, no setting changed). On Linux it runs on the port's `dsound_openal.cpp` and `dslevels.py` measures
+OpenAL Soft's wave writer. The setup is the game's: `InitialisePrimaryBuffer`'s listener (front +y, top -z, roll-off
+0, Doppler 0), AEStaticChannel_PC's 3D buffers (mono, `DSBCAPS_LOCSOFTWARE | CTRL3D`, `DS3DALG_DEFAULT`), and white
+noise at -30 dBFS RMS. The laptop has no free hardware 3D buffers, so software 3D is PC's path there; its speaker
+config is 0x140004 (stereo, wide). Levels are per channel, L / R, in dB against the source:
+
+| case | Windows DirectSound | the port (OpenAL Soft, basic stereo) |
+|---|---|---|
+| 2D mono buffer, 0 mB | 0.0 / 0.0 | -4.5 / -4.5 |
+| 3D ahead, 10 m | -7.8 / -7.8 | -4.5 / -4.5 |
+| 3D 90° right, 10 m | silent / -4.9 | silent / 0.0 |
+| 3D 90° left, 10 m | -4.9 / silent | 0.0 / silent |
+| 3D behind, 10 m | -7.8 / -7.8 | -7.9 / -7.9 |
+| 3D 90° right, 1 m | -10.0 / -6.3 | silent / 0.0 |
+| 3D 45° right, 10 m | -10.1 / -6.3 | -22.5 / 0.0 |
+| 3D ahead, 100 m | -7.8 / -7.8 | -4.5 / -4.5 |
+
+- **DirectSound's software 3D is constant power at -4.8 dB.** Ahead, it gives -7.8 dB in each channel; at 90° it
+  gives -4.9 dB in the near channel and nothing in the far one. Behind is the same as ahead (no front/back cue). At
+  45° the split is -10.1 / -6.3, a gentle pan. Within the minimum distance (1 m) it pans less. `+x` is the right
+  channel on both, and with roll-off 0 distance changes nothing on both.
+- **The port's 3D sounds are louder and pan harder.** They are 3.3 dB louder ahead and 4.9 dB louder at the side.
+  At 45° the port is already almost fully to one side: -22.5 / 0.0 against Windows' -10.1 / -6.3. Behind is the same
+  level (-7.9) on both. So against the 2D streams (the music and the radio, stereo 2D buffers), the port's sound
+  effects sit about 3-5 dB louder than on PC, and more to one side.
+  (lx21's earlier figures, -5 dB ahead and -0.8 / -15.3 at the side, came from a harness of its own; this table is
+  the like-for-like one.)
+- **A mono 2D buffer** plays at unity on Windows and at -4.5 dB in the port. The port puts a 2D buffer on
+  `AL_DIRECT_CHANNELS_SOFT`, where a mono source is centred at -4.5 dB. The game's own 2D buffers are stereo (the
+  streams), which the port plays at unity (Audio, above), so the game isn't affected.
+- **To match PC**, the port's 3D sources would need DirectSound's pan law in `dsound_openal.cpp`: constant power at
+  -4.8 dB, a sin/cos split by azimuth that reaches one channel at 90°, no front/back difference, and narrower inside
+  the minimum distance. That means panning in the port itself instead of with OpenAL Soft's basic stereo, or a gain
+  and a narrower source spread at least. Not done here (#4735).
+
+Also still open: the gamma ramp by eye, the post effects other than the colour and darkness filters, and an underwater
+scene.
 
 ## Modding: the symbols file
 
