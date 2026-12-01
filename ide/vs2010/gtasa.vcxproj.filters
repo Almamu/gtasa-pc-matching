@@ -2426,6 +2426,9 @@
     <ClInclude Include="..\..\src\Game\precompiled_placeable.h">
       <Filter>src\Game</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\Game\precompiled_script.h">
+      <Filter>src\Game</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\Game\precompiled_short.h">
       <Filter>src\Game</Filter>
     </ClInclude>
