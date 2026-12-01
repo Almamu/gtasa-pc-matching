@@ -18,11 +18,11 @@ so the ped and the shadow camera were the same and only the texture differed. Th
 | scene | Windows | port before | port after (GL) | port after (Vulkan) |
 |---|---|---|---|---|
 | shadow-noon | 30.19, 29.45 | 25.20, 24.51 | 30.20, 29.47 | 30.28, 29.48 |
-| shadow-evening | 32.46, 29.60 | 27.40, 24.80 | 32.45, 29.59 | |
-| shadow-morning | 30.09, 30.48 | 24.93, 25.49 | 30.08, 30.44 | |
+| shadow-evening | 32.46, 29.60 | 27.40, 24.80 | 32.45, 29.59 | 32.46, 29.40 |
+| shadow-morning | 30.09, 30.48 | 24.93, 25.49 | 30.08, 30.44 | 30.02, 30.44 |
 
 Before: 5 texels off on each axis whatever the sun's direction, and sharp where Windows' is soft (the legs apart,
-holes in the body). The 64 texels cover 2.51 m in the shadow camera's view (1.1 times the sphere's radius each way),
+holes in the body); on Vulkan before, at noon, 25.23, 24.51, the same. The 64 texels cover 2.51 m in the shadow camera's view (1.1 times the sphere's radius each way),
 3.9 cm a texel, so about 20 cm on each axis, 28 cm across; on screen at 800x600 CJ's shadow was 10-15 pixels off
 (three times that at 2560x1440), and darker for being unblurred.
 
