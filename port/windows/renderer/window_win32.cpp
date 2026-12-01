@@ -11,9 +11,15 @@
 // VK_KHR_win32_surface surface on the same window. vulkan-1.dll isn't imported either: vk_win32.cpp's functions look
 // themselves up in it (PortVulkanProcAddress), loaded when the Vulkan renderer asks for the window's extensions.
 //
-// The video modes are the desktop's (EnumDisplaySettings), each listed as a full-screen one as D3D9's are; a mode is
-// shown in a window without borders over the whole monitor, the back buffer scaled to it (rwmbr_gl.cpp's swap), so
-// the display's own mode never changes.
+// The video modes are D3D9's list of the window's monitor's adapter, as RenderWare's D3D9 driver makes it, so that
+// gta_sa.set's index of the menu's resolution is the same mode for every renderer (#4767); the display's own list
+// (EnumDisplaySettings) without D3D9. A full-screen mode changes the display's mode (ChangeDisplaySettingsEx, CDS_FULLSCREEN: a change that's the process's
+// own) and covers the monitor with a window without borders, as D3D9's exclusive mode does (#4725), with the refresh
+// rate osw.cpp's GetRefreshRate gives RwD3D9EngineSetRefreshRate. As D3D9 does for its focus window, the desktop's mode
+// comes back when the game loses the focus (WM_ACTIVATEAPP: the window is minimised) and at the end, and the game's
+// mode when it's active again. A mode of the desktop's own size and rate needs no change, and is that borderless window
+// over the desktop; so is every mode when the change fails or $GTASA_PORT_BORDERLESS is set, the back buffer scaled to
+// the monitor (the renderer's swap: rwmbr_gl.cpp's for GL).
 #include <windows.h>
 
 #include <stdio.h>
@@ -25,6 +31,7 @@
 #include <vulkan/vulkan.h>
 #endif
 
+#include <d3d9.h>
 #include <direct.h>
 
 #include <string>
@@ -44,6 +51,7 @@ void PortWindowUseVulkan(bool) {}
 namespace {
 
 HWND window;
+WNDPROC gameProc;  // osw.cpp's MainWndProc, which WindowProc passes every message on to
 HDC deviceContext;
 HGLRC context;
 HMODULE openGL;
@@ -66,24 +74,240 @@ bool Find(Function &function, HMODULE module, const char *name)
     return function != NULL;
 }
 
-}  // namespace
+// ---- the full-screen mode (#4725) ----
 
-// From render_null.cpp's PortDeviceSystem, at RwEngineOpen: the window PC made, its displayID
-void PortWindowSetHandle(void *handle) { window = (HWND)handle; }
+PortVideoMode shownMode;  // PortWindowSetVideoMode's last
+bool fullScreen;          // that mode is a full-screen one
+bool displayChanged;      // the display is in that mode's (ChangeDisplaySettingsEx), not the desktop's
+int refreshRate;          // RwD3D9EngineSetRefreshRate's (0: the display's choice)
 
-// ---- video modes ----
-
-int PortWindowGetVideoModes(PortVideoMode *modes, int maxModes)
+// the display device of the window's monitor (NULL, the primary display's, without a window)
+const char *MonitorDevice(MONITORINFOEXA &monitor)
 {
-    int count = 0;
+    monitor.cbSize = sizeof(monitor);
+    if (window && GetMonitorInfoA(MonitorFromWindow(window, MONITOR_DEFAULTTOPRIMARY), &monitor))
+        return monitor.szDevice;
+    return NULL;
+}
+
+// the desktop's mode (the registry's: the one the display has without the game's change)
+DEVMODEA DesktopMode(const char *device)
+{
     DEVMODEA mode;
     memset(&mode, 0, sizeof(mode));
     mode.dmSize = sizeof(mode);
-    DEVMODEA desktop = mode;
-    EnumDisplaySettingsA(NULL, ENUM_CURRENT_SETTINGS, &desktop);
-    for (DWORD i = 0; count < maxModes && EnumDisplaySettingsA(NULL, i, &mode); i++) {
-        if (mode.dmBitsPerPel != 32 || mode.dmPelsWidth < 640 || mode.dmPelsHeight < 480 ||
-            mode.dmPelsWidth > desktop.dmPelsWidth || mode.dmPelsHeight > desktop.dmPelsHeight)
+    if (!EnumDisplaySettingsA(device, ENUM_REGISTRY_SETTINGS, &mode))
+        EnumDisplaySettingsA(device, ENUM_CURRENT_SETTINGS, &mode);
+    return mode;
+}
+
+// the desktop's mode on the display again
+void RestoreDisplay()
+{
+    if (!displayChanged)
+        return;
+    MONITORINFOEXA monitor;
+    ChangeDisplaySettingsExA(MonitorDevice(monitor), NULL, NULL, 0, NULL);
+    displayChanged = false;
+    if (getenv("GTASA_PORT_TRACE"))
+        fprintf(stderr, "renderer: the desktop's display mode restored\n");
+}
+
+void RestoreDisplayAtExit() { RestoreDisplay(); }
+
+// the shown full-screen mode on the display, unless it's the desktop's (or the borderless window is wanted)
+void ChangeDisplay()
+{
+    static const bool borderless = getenv("GTASA_PORT_BORDERLESS") != NULL;
+    MONITORINFOEXA monitor;
+    const char *device = MonitorDevice(monitor);
+    DEVMODEA desktop = DesktopMode(device);
+    bool desktopSize = (int)desktop.dmPelsWidth == shownMode.width && (int)desktop.dmPelsHeight == shownMode.height;
+    if (borderless || (desktopSize && (refreshRate == 0 || (int)desktop.dmDisplayFrequency == refreshRate))) {
+        RestoreDisplay();
+        return;
+    }
+    DEVMODEA mode;
+    memset(&mode, 0, sizeof(mode));
+    mode.dmSize = sizeof(mode);
+    mode.dmPelsWidth = shownMode.width;
+    mode.dmPelsHeight = shownMode.height;
+    mode.dmBitsPerPel = 32;
+    mode.dmFields = DM_PELSWIDTH | DM_PELSHEIGHT | DM_BITSPERPEL;
+    if (refreshRate > 0) {
+        mode.dmDisplayFrequency = refreshRate;
+        mode.dmFields |= DM_DISPLAYFREQUENCY;
+    }
+    LONG result = ChangeDisplaySettingsExA(device, &mode, NULL, CDS_FULLSCREEN, NULL);
+    if (result != DISP_CHANGE_SUCCESSFUL && refreshRate > 0) {
+        // the size at the display's own choice of rate
+        mode.dmFields &= ~DM_DISPLAYFREQUENCY;
+        result = ChangeDisplaySettingsExA(device, &mode, NULL, CDS_FULLSCREEN, NULL);
+    }
+    if (result == DISP_CHANGE_SUCCESSFUL) {
+        static bool registered;
+        if (!registered) {
+            registered = true;
+            atexit(RestoreDisplayAtExit);
+        }
+        displayChanged = true;
+    } else {
+        // a borderless window over the desktop's mode, the back buffer scaled to it
+        RestoreDisplay();
+    }
+    if (getenv("GTASA_PORT_TRACE")) {
+        DEVMODEA now;
+        memset(&now, 0, sizeof(now));
+        now.dmSize = sizeof(now);
+        EnumDisplaySettingsA(device, ENUM_CURRENT_SETTINGS, &now);
+        fprintf(stderr, "renderer: display mode %dx%d at %d Hz: %s (%ld), the display is %lux%lu at %lu Hz\n",
+                shownMode.width, shownMode.height, refreshRate, result == DISP_CHANGE_SUCCESSFUL ? "changed" : "failed",
+                result, now.dmPelsWidth, now.dmPelsHeight, now.dmDisplayFrequency);
+    }
+}
+
+// the window over the whole monitor the window is on, at the display's mode now
+void CoverMonitor()
+{
+    MONITORINFO monitor;
+    monitor.cbSize = sizeof(monitor);
+    GetMonitorInfoA(MonitorFromWindow(window, MONITOR_DEFAULTTOPRIMARY), &monitor);
+    SetWindowLongA(window, GWL_STYLE, WS_POPUP | WS_VISIBLE);
+    SetWindowPos(window, HWND_TOP, monitor.rcMonitor.left, monitor.rcMonitor.top,
+                 monitor.rcMonitor.right - monitor.rcMonitor.left, monitor.rcMonitor.bottom - monitor.rcMonitor.top,
+                 SWP_FRAMECHANGED | SWP_SHOWWINDOW);
+}
+
+// ahead of osw.cpp's MainWndProc: what D3D9 does for a full-screen device's focus window
+LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    switch (message) {
+    case WM_ACTIVATEAPP:
+        if (fullScreen) {
+            if (!wParam) {
+                // alt-tab, another program's window: the desktop's mode, and the game minimised
+                RestoreDisplay();
+                ShowWindow(hwnd, SW_MINIMIZE);
+            } else {
+                ChangeDisplay();
+                if (IsIconic(hwnd))
+                    ShowWindow(hwnd, SW_RESTORE);
+                CoverMonitor();
+            }
+        }
+        break;
+    case WM_DESTROY:
+        RestoreDisplay();
+        break;
+    }
+    return CallWindowProcA(gameProc, hwnd, message, wParam, lParam);
+}
+
+}  // namespace
+
+// From render_null.cpp's PortDeviceSystem, at RwEngineOpen: the window PC made, its displayID
+void PortWindowSetHandle(void *handle)
+{
+    if (window == (HWND)handle)
+        return;
+    window = (HWND)handle;
+    if (window)
+        gameProc = (WNDPROC)SetWindowLongPtrA(window, GWLP_WNDPROC, (LONG_PTR)WindowProc);
+}
+
+// From render_null.cpp's RwD3D9EngineSetRefreshRate: osw.cpp's GetRefreshRate's for a full-screen mode, after the mode
+// is set (psSelectDevice), as D3D9 takes it at the device's creation
+void PortWindowSetRefreshRate(int rate)
+{
+    refreshRate = rate > 0 && rate < 1000 ? rate : 0;
+    if (fullScreen && window && !IsIconic(window))
+        ChangeDisplay();
+}
+
+// ---- video modes ----
+
+namespace {
+
+// D3D9's list, as RenderWare's D3D9 driver makes it (d3d9device.c's D3D9CreateDisplayModesList), so that a mode's
+// index means the same mode for every renderer (#4767): gta_sa.set keeps the menu's resolution as an index into the
+// driver's list, the dialog shows it from that index, and the matching exe, cl's non-matching exe and this one's D3D9
+// all read the same file. First the desktop's mode in a window, then each size and format of R5G6B5, X8R8G8B8 and
+// A2R10G10B10 (D3D9's back buffer formats) once, in the adapter's order, at its highest rate. The adapter is the
+// window's monitor's. d3d9.dll isn't imported here: the D3D9 set imports it, and it's loaded when the list is made.
+// Returns -1 without D3D9.
+int D3D9VideoModes(PortVideoMode *modes, int maxModes)
+{
+    typedef IDirect3D9 *(WINAPI * CreateFunction)(UINT);
+    HMODULE library = LoadLibraryA("d3d9.dll");
+    CreateFunction create = library ? (CreateFunction)GetProcAddress(library, "Direct3DCreate9") : NULL;
+    IDirect3D9 *d3d = create ? create(D3D_SDK_VERSION) : NULL;
+    if (!d3d)
+        return -1;
+    UINT adapter = D3DADAPTER_DEFAULT;
+    HMONITOR monitor = window ? MonitorFromWindow(window, MONITOR_DEFAULTTOPRIMARY) : NULL;
+    for (UINT i = 0; monitor && i < d3d->GetAdapterCount(); i++)
+        if (d3d->GetAdapterMonitor(i) == monitor)
+            adapter = i;
+    static const D3DFORMAT formats[3] = {D3DFMT_R5G6B5, D3DFMT_X8R8G8B8, D3DFMT_A2R10G10B10};
+    D3DFORMAT format[1024];  // each listed mode's (the list's own sizes and depths can't tell A2R10G10B10's apart)
+    if (maxModes > 1024)
+        maxModes = 1024;
+    int count = 0;
+    D3DDISPLAYMODE mode;
+    // the desktop's, in a window (D3D9FormatDepth: a format of no depth isn't listed)
+    if (maxModes > 0 && SUCCEEDED(d3d->GetAdapterDisplayMode(adapter, &mode)) &&
+        (mode.Format == D3DFMT_R5G6B5 || mode.Format == D3DFMT_X8R8G8B8 || mode.Format == D3DFMT_A8R8G8B8 ||
+         mode.Format == D3DFMT_X1R5G5B5 || mode.Format == D3DFMT_A1R5G5B5 || mode.Format == D3DFMT_A2R10G10B10)) {
+        modes[0].width = mode.Width;
+        modes[0].height = mode.Height;
+        modes[0].depth = mode.Format == D3DFMT_R5G6B5 || mode.Format == D3DFMT_X1R5G5B5 || mode.Format == D3DFMT_A1R5G5B5 ? 16 : 32;
+        modes[0].fullScreen = false;
+        modes[0].refreshRate = mode.RefreshRate;
+        format[0] = mode.Format;
+        count = 1;
+    }
+    for (int f = 0; f < 3; f++) {
+        UINT numModes = d3d->GetAdapterModeCount(adapter, formats[f]);
+        for (UINT i = 0; i < numModes; i++) {
+            if (FAILED(d3d->EnumAdapterModes(adapter, formats[f], i, &mode)))
+                continue;
+            int n;
+            for (n = 1; n < count; n++)  // from 1, as D3D9's (the desktop's is skipped)
+                if (modes[n].width == (int)mode.Width && modes[n].height == (int)mode.Height && format[n] == mode.Format)
+                    break;
+            if (n < count) {
+                if (modes[n].refreshRate < (int)mode.RefreshRate)
+                    modes[n].refreshRate = mode.RefreshRate;
+                continue;
+            }
+            if (count == maxModes)
+                break;
+            modes[count].width = mode.Width;
+            modes[count].height = mode.Height;
+            modes[count].depth = mode.Format == D3DFMT_R5G6B5 ? 16 : 32;
+            modes[count].fullScreen = true;
+            modes[count].refreshRate = mode.RefreshRate;
+            format[count] = mode.Format;
+            count++;
+        }
+    }
+    d3d->Release();
+    return count;
+}
+
+// the display's own list (EnumDisplaySettings), when there's no D3D9 to ask
+int DisplayVideoModes(PortVideoMode *modes, int maxModes)
+{
+    int count = 0;
+    MONITORINFOEXA monitor;
+    const char *device = MonitorDevice(monitor);
+    DEVMODEA mode;
+    memset(&mode, 0, sizeof(mode));
+    mode.dmSize = sizeof(mode);
+    DEVMODEA desktop = DesktopMode(device);
+    // every 32-bit mode the display has, as D3D9's adapter lists X8R8G8B8's
+    for (DWORD i = 0; count < maxModes && EnumDisplaySettingsA(device, i, &mode); i++) {
+        if (mode.dmBitsPerPel != 32 || mode.dmPelsWidth < 640 || mode.dmPelsHeight < 480)
             continue;
         bool known = false;
         for (int j = 0; j < count; j++)
@@ -119,20 +343,31 @@ int PortWindowGetVideoModes(PortVideoMode *modes, int maxModes)
     return count;
 }
 
+}  // namespace
+
+int PortWindowGetVideoModes(PortVideoMode *modes, int maxModes)
+{
+    int count = D3D9VideoModes(modes, maxModes);
+    if (count < 0)
+        count = DisplayVideoModes(modes, maxModes);
+    if (getenv("GTASA_PORT_TRACE"))
+        for (int i = 0; i < count; i++)
+            fprintf(stderr, "renderer: video mode %d: %dx%dx%d%s at %d Hz\n", i, modes[i].width, modes[i].height,
+                    modes[i].depth, modes[i].fullScreen ? "" : " (window)", modes[i].refreshRate);
+    return count;
+}
+
 void PortWindowSetVideoMode(const PortVideoMode &mode)
 {
     if (!window)
         return;
+    shownMode = mode;
+    fullScreen = mode.fullScreen;
     if (mode.fullScreen) {
-        // the monitor the window is on, covered by a window without borders
-        MONITORINFO monitor;
-        monitor.cbSize = sizeof(monitor);
-        GetMonitorInfoA(MonitorFromWindow(window, MONITOR_DEFAULTTOPRIMARY), &monitor);
-        SetWindowLongA(window, GWL_STYLE, WS_POPUP | WS_VISIBLE);
-        SetWindowPos(window, HWND_TOP, monitor.rcMonitor.left, monitor.rcMonitor.top,
-                     monitor.rcMonitor.right - monitor.rcMonitor.left, monitor.rcMonitor.bottom - monitor.rcMonitor.top,
-                     SWP_FRAMECHANGED | SWP_SHOWWINDOW);
+        ChangeDisplay();
+        CoverMonitor();
     } else {
+        RestoreDisplay();
         RECT rect = {0, 0, mode.width, mode.height};
         DWORD style = WS_OVERLAPPEDWINDOW | WS_VISIBLE;
         AdjustWindowRect(&rect, style, FALSE);

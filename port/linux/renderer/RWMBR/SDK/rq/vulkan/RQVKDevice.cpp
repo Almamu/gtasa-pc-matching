@@ -661,6 +661,11 @@ void Present()
         vkCmdDraw(cmd, 3, 1, 0, 0);
         vkCmdEndRendering(cmd);
         InvalidateState();
+        // the next frame's first draw into the back buffer (its clear) waits for this pass's reads of it
+        // (BeginRendering's barrier): the next frame's commands are a later submission with nothing else ordering
+        // them after these, so a GPU could clear and draw the next frame while this pass still sampled it, and show a
+        // frame of the next one's clear colour and part of its world (#4741)
+        backColor.sampled = true;
 
         VkImageMemoryBarrier toPresent = toAttachment;
         toPresent.srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;

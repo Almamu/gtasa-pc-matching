@@ -420,6 +420,33 @@ RwUInt32 psTimer()
 // here, after psTimer, as the original has it (7452b0, ahead of psMouseSetVisibility): cl lists a function's imports
 // after it, so defined here osw.cpp asks for GetWindowRect between MessageBoxA and ShowCursor, the original's IAT
 // order (#3736)
+#if defined(GTASA_RENDER_SETS)
+// modern.py --link's renderers (tools/modernrender.py): the one in use
+extern "C" const char *PortRenderSetSelected();
+
+// The clang-built exe's OpenGL (and RWMBR's other renderers, #4725): no D3D9 front buffer to read. The camera raster's
+// pixels instead, which RWMBR's camera lock reads back from the frame being drawn (as D3D9's X8R8G8B8, #4579), as the
+// Linux port's psGrabScreen (port/linux/platform/osw_linux.cpp) takes them
+static RwImage *GrabCameraRaster(RwCamera *camera)
+{
+    RwRaster *raster = camera ? RwCameraGetRaster(camera) : NULL;
+    RwImage *image;
+
+    if (raster == NULL || RwRasterGetWidth(raster) <= 0 || RwRasterGetHeight(raster) <= 0)
+        return NULL;
+    image = RwImageCreate(RwRasterGetWidth(raster), RwRasterGetHeight(raster), 32);
+    if (image == NULL)
+        return NULL;
+    RwImageAllocatePixels(image);
+    if (!RwImageSetFromRaster(image, raster))
+    {
+        RwImageDestroy(image);
+        return NULL;
+    }
+    return image;
+}
+#endif
+
 RwImage *psGrabScreen(RwCamera *camera)
 {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)RwD3D9GetCurrentD3DDevice();
@@ -428,6 +455,11 @@ RwImage *psGrabScreen(RwCamera *camera)
     D3DLOCKED_RECT locked;
     RECT rect;
     RwImage *image;
+
+#if defined(GTASA_RENDER_SETS)
+    if (strcmp(PortRenderSetSelected(), "d3d9") != 0)
+        return GrabCameraRaster(camera);
+#endif
 
     device->GetDisplayMode(0, &mode);
     device->CreateOffscreenPlainSurface(mode.Width, mode.Height, D3DFMT_A8R8G8B8, D3DPOOL_SYSTEMMEM, &surface, NULL);
