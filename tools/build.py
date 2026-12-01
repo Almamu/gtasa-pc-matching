@@ -65,13 +65,17 @@ tag.h (src/Game/precompiled_tlate.h, #3751), those of PLACEABLE_PCH_UNITS with a
 Placeable.h (src/Game/precompiled_placeable.h, #3751), those of SHORT_PCH_UNITS with a sixth, the fourth's
 without the six headers they parse themselves (src/Game/precompiled_short.h, #3751), those of MFIRST_PCH_UNITS with a
 seventh, the sixth's without Renderer.h and with the maths headers first (src/Game/precompiled_mfirst.h, #3751),
-those of VTIMER_PCH_UNITS with an eighth, the sixth's without four more and with Timer.h after Vector.h
+those of VTIMER_PCH_UNITS with an eighth, the sixth's without five more and with Vector2D.h and Timer.h after Vector.h
 (src/Game/precompiled_vtimer.h, #3751), those of ANIM_PCH_UNITS with a ninth, the sixth's with the animation headers
 ahead of AnimManager.h (src/Game/precompiled_anim.h, #3751), those of STREAMING_PCH_UNITS with a tenth,
-precompiled.h's in streaming.obj's copy order (src/Game/precompiled_streaming.h, #4475), and script.cpp
-(SCRIPT_PCH_UNITS) with one of its own, the sixth's with Pad.h and Timer.h after color.h (src/Game/precompiled_script.h,
-#4475). --no-pch (or GTASA_PCH=0 for
-any tool that compiles through build.py) compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled
+precompiled.h's in streaming.obj's copy order (src/Game/precompiled_streaming.h, #4475), those of MTIMER_PCH_UNITS with
+an eleventh, the fourth's with Timer.h after matrix.h and shopping.h ahead of Streaming.h
+(src/Game/precompiled_mtimer.h, #4475), TaskAttack.cpp (TASKATTACK_PCH_UNITS) with one of its own, precompiled.h's and
+ColModel.h, Placeable.h and <vector> (src/Game/precompiled_taskattack.h, #4475), Collision.cpp (COLLISION_PCH_UNITS)
+with one of its own, the maths headers with Draw.h and Timer.h first (src/Game/precompiled_collision.h, #4475), and
+script.cpp (SCRIPT_PCH_UNITS) with one of its own, the sixth's with Pad.h and Timer.h after color.h
+(src/Game/precompiled_script.h, #4475).
+--no-pch (or GTASA_PCH=0 for any tool that compiles through build.py) compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled
 header that file's text instead, for experiments only (2026-11-20, pchbss): its `#include "..."` lines are found from
 src/, and what they reach of src/ is in the cache keys (pch_digest).
 """
@@ -269,8 +273,6 @@ MATHS_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_maths.h")
 MATHS_PCH_UNITS = [
     # NO_PCH_UNITS' (copies 9 to 3 without the .pch, pcho): 1 to 0, InitSlerp
     "src/Game/Animation/AnimBlendNode.cpp",
-    # EMPTY_PCH_UNITS' (4 to 3 under it): 3 to 2, CPlaceable::GetMatrix
-    "src/Game/Collision/Collision.cpp",
     # precompiled.h's (2 to 2 under it, 1 under the empty header or none, with ReturnFloat after TimeCycle.h): 2 to 0,
     # CClock::GetGameClockSeconds and GetMinutesSinceMidnight after ReturnFloat (wpi, #3751)
     "src/Game/Core/TimeCycle.cpp",
@@ -281,6 +283,11 @@ MATHS_PCH_UNITS = [
     # precompiled.h's: 1 to 0, CVector2D::operator+= (5de710) ahead of ColModel.h's and Entity.h's copies, with no
     # change to the unit (the mfirst header gives the same; lc2, #4475)
     "src/Game/Peds/Ped.cpp",
+    # SHORT_PCH_UNITS' (precompiled.h's 4 to 3 under it, CEntryExitManager::GetEnterState, fpc): 3 to 0 once
+    # AnimManagerData.h is Android's (#4475), with AnimBlendAssocGroup.h after player.h and AnimManager.h after
+    # AnimBlendAssociation.h, the run order of CAnimBlendAssocGroup's, CAnimBlendAssociation's and CAnimManager's copies
+    # (rw2, pay40)
+    "src/Game/Control/replay.cpp",
 ]
 # the units compiled with /FI and /Yu of TLATE_PCH_HEADER, a fourth precompiled header that holds precompiled.h's
 # headers with Timer.h after tag.h, made and used as EMPTY_PCH_HEADER is (user, 2026-11-29, #3751: standing approval for
@@ -291,7 +298,6 @@ TLATE_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_tlate.h")
 TLATE_PCH_UNITS = [
     "src/Game/Audio/AERadioTrackManager.cpp",  # 1 to 0
     "src/Game/Audio/AEStaticChannel_PC.cpp",  # 1 to 0, its ??_G
-    "src/Game/Control/carai.cpp",  # 3 to 2
     "src/Game/Control/cheat.cpp",  # 2 to 0
     "src/Game/Control/record.cpp",  # 1 to 0
 ]
@@ -330,8 +336,6 @@ SHORT_PCH_UNITS = [
     # precompiled.h's: 1 to 0, CVehicle::SetMatrixForOrientation ahead of weather.h's IsSandStorm, with no change to
     # the unit (fpc, on 484baca04)
     "src/Game/Vehicles/Heli.cpp",
-    # precompiled.h's: 4 to 3, CEntryExitManager::GetEnterState, with entryexits.h after AnimBlendAssociation.h (fpc)
-    "src/Game/Control/replay.cpp",
 ]
 # the units compiled with /FI and /Yu of MFIRST_PCH_HEADER, a seventh precompiled header that holds SHORT_PCH_HEADER's
 # headers without Renderer.h, with math.h, Draw.h, Maths.h, Vector.h and ColStore.h first, made and used as
@@ -354,16 +358,19 @@ MFIRST_PCH_UNITS = [
     "src/Game/Control/script12.cpp",
 ]
 # the units compiled with /FI and /Yu of VTIMER_PCH_HEADER, an eighth precompiled header that holds SHORT_PCH_HEADER's
-# headers without FileMgr.h, Renderer.h, specialfx.h and ColStore.h, with math.h, Draw.h, Maths.h and Vector.h after
-# Clock.h and then Timer.h, made and used as EMPTY_PCH_HEADER is (#3751, standing approval (2)). Their copies of those
-# four headers' inlines come where the original's do once the unit parses the header itself, at the include line its
-# copy run places, and Entity.obj's CTimer copy wants Timer.h's records after Vector.h's. .bss the same. Numbers as
-# SHORT_PCH_UNITS', on 484baca04. Journal: docs/journal/2026-11-30-*-fpc-*
+# headers without FileMgr.h, Renderer.h, specialfx.h, ColStore.h and loadingscreen.h, with math.h, Draw.h, Maths.h and
+# Vector.h after Clock.h and then Vector2D.h and Timer.h, made and used as EMPTY_PCH_HEADER is (#3751, standing approval
+# (2)). Their copies of those five headers' inlines come where the original's do once the unit parses the header
+# itself, at the include line its copy run places (loadingscreen.h brought sprite2d.h and so Rect.h, whose CRect::Add
+# Entity.obj has between Placeable.h's and ColModel.h's copies), and Entity.obj's CTimer copy wants Timer.h's records
+# after Vector.h's and Vector2D.h's. .bss the same. Numbers as SHORT_PCH_UNITS', on 484baca04 (Entity's on 679c12c5f).
+# Journal: docs/journal/2026-11-30-*-fpc-*, docs/journal/2026-12-01-*-pche-*
 VTIMER_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_vtimer.h")
 VTIMER_PCH_UNITS = [
     # precompiled.h's: 1 to 0, CFileMgr::GetCurrentDirectory, with FileMgr.h after CUserTracksStuff::SetScanState
     "src/Game/Audio/AEUserRadioTrackManager.cpp",
-    # precompiled.h's: 2 to 1, CTimer::GetTimeStepInSecondsNonClipped, with no change to the unit (CRect::Add left)
+    # precompiled.h's: 2 to 0, CTimer::GetTimeStepInSecondsNonClipped, then CRect::Add with Placeable.h and Rect.h
+    # ahead of Entity.h (rw1 and pchE, #4475)
     "src/Game/Core/Entity.cpp",
     # precompiled.h's: 2 to 1, CRenderer::SetLodDistanceScale, with Renderer.h after EmptyFrontendFunction2
     # (CMousePointerStateHelper() left)
@@ -384,19 +391,58 @@ ANIM_PCH_UNITS = [
     "src/Game/Animation/AnimManager.cpp",
 ]
 # the units compiled with /FI and /Yu of STREAMING_PCH_HEADER, a tenth precompiled header that holds precompiled.h's
-# headers with zones.h and the maths headers, in the order of streaming.obj's head run of copies (406c90-407410), made
-# and used as EMPTY_PCH_HEADER is (#4475, standing approval (2)): a precompiled inline's copy comes out where the unit's
-# own IL passes the inline's offset in the .pch (docs/symptoms/2026-11-25-1428-*), so the headers' order and the IL
-# between them interleave the precompiled copies (math.h's, CMaths', CVector's, CTimer's, CAnimManager's, CFileMgr's,
-# CStreamingInfo's, CTheZones', CRenderer's, CCutsceneMgr's) with the ones of the headers the unit parses itself, as
-# the original's run does. Streaming.h stays precompiled, which streaming.cpp's .bss needs (pch2, #3258). .bss the
-# same. The numbers are copies out of order (seq2), precompiled.h's to this one. Journal:
-# docs/journal/2026-11-30-*-lc3-*
+# headers but Renderer.h and CutsceneMgr.h, with zones.h and the maths headers, in the order of streaming.obj's head run
+# of copies (406c90-407410), made and used as EMPTY_PCH_HEADER is (#4475, standing approval (2)): a precompiled inline's
+# copy comes out where the unit's own IL passes the inline's offset in the .pch (docs/symptoms/2026-11-25-1428-*), so
+# the headers' order and the IL between them interleave the precompiled copies (math.h's, CMaths', CVector's, CTimer's,
+# CAnimManager's, CFileMgr's, CStreamingInfo's, CTheZones') with the ones of the headers the unit parses itself, as the
+# original's run does. Streaming.h stays precompiled, which streaming.cpp's .bss needs (pch2, #3258). .bss the same. The
+# numbers are copies out of order (seq2), precompiled.h's to this one. Journals: docs/journal/2026-11-30-*-lc3-*,
+# 2026-12-01-*-pchS-*
 STREAMING_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_streaming.h")
 STREAMING_PCH_UNITS = [
     # precompiled.h's: 36 to 12 (one-unit compiles), with EmptyStreamingFunction0 (was nullsub_212) at the head of the
-    # unit and Pools.h ahead of EmptyStreamingFunction1
+    # unit and Pools.h ahead of EmptyStreamingFunction1; without Renderer.h and CutsceneMgr.h, which the unit parses
+    # after EmptyStreamingFunction3: 10 to 6 (CRenderer's three and IsCutsceneProcessing, #4475)
     "src/Game/Renderer/streaming.cpp",
+]
+# the units compiled with /FI and /Yu of MTIMER_PCH_HEADER, an eleventh precompiled header that holds TLATE_PCH_HEADER's
+# headers with Timer.h right after matrix.h and shopping.h ahead of Streaming.h, made and used as EMPTY_PCH_HEADER is
+# (#4475, standing approval (2)): a precompiled inline's copy comes out where the unit's own IL passes the inline's
+# offset in the .pch (docs/symptoms/2026-11-25-1428-*), so CTimer's records ahead of the other headers' put carai.obj's
+# CEntity::SetStatus copy where the original's is, and shopping.h's ahead of Streaming.h's put shopping.obj's
+# CShopping::GetPriceSectionName copy ahead of CStreaming's, as the original's run has them. Changing the tlate header
+# itself instead costs AERadioTrackManager.obj a copy (0 to 1). .bss the same. The numbers are copies out of order
+# (seq2), the list each came from to this one, on 679c12c5f. Journal: docs/journal/2026-12-01-*-pchC-*
+MTIMER_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_mtimer.h")
+MTIMER_PCH_UNITS = [
+    # TLATE_PCH_UNITS' (precompiled.h's 3 to 2 under it): 2 to 1, CEntity::SetStatus (41bd60), with no change to the
+    # unit (CTimer::GetTimeElapsedInMilliseconds left, Timer.h's own order)
+    "src/Game/Control/carai.cpp",
+    # precompiled.h's: 1 to 0, CShopping::GetPriceSectionName (49aa70), with no change to the unit (precompiled.h with
+    # shopping.h ahead of Streaming.h gives the same; shopping.h parsed by the unit changes its .bss)
+    "src/Game/Control/shopping.cpp",
+]
+# the units compiled with /FI and /Yu of TASKATTACK_PCH_HEADER, a precompiled header of TaskAttack.cpp's own that holds
+# precompiled.h's headers and then ColModel.h, Placeable.h and <vector>, made and used as EMPTY_PCH_HEADER is (#4475,
+# the user's go-ahead for measured .pch-list changes, 2026-12-01): CBoundingBox::SetBoundOffset's copy then comes between
+# WeaponInfo.h's and TaskAttack.h's copies, as the original's (61c1a0). .bss the same. The numbers are copies out of order
+# (seq2), precompiled.h's to this one. Journal: docs/journal/2026-12-01-*-pchR-*
+TASKATTACK_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_taskattack.h")
+TASKATTACK_PCH_UNITS = [
+    # precompiled.h's: 1 to 0, CBoundingBox::SetBoundOffset, with no change to the unit
+    "src/Game/Task/TaskAttack.cpp",
+]
+# the units compiled with /FI and /Yu of COLLISION_PCH_HEADER, a precompiled header of Collision.cpp's own that holds
+# MATHS_PCH_HEADER's headers with Draw.h and Timer.h ahead of them and Vector2D.h after matrix.h, then <new>, made and
+# used as EMPTY_PCH_HEADER is (#4475, the user's go-ahead for measured .pch-list changes, 2026-12-01): CColLine()'s copy
+# then comes between CMaths::Sqr's and CVector's operator/, as the original's (4119c0). .bss the same. The numbers are
+# copies out of order (seq2), MATHS_PCH_UNITS' to this one. Journal: docs/journal/2026-12-01-*-pchR-*
+COLLISION_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_collision.h")
+COLLISION_PCH_UNITS = [
+    # MATHS_PCH_UNITS' (EMPTY_PCH_UNITS' 4 to 3, then 3 to 2 and now 1 under it): 1 to 0, CColLine(), with no change to
+    # the unit
+    "src/Game/Collision/Collision.cpp",
 ]
 # the units compiled with /FI and /Yu of SCRIPT_PCH_HEADER, a precompiled header of script.cpp's own that holds
 # SHORT_PCH_HEADER's headers with Pad.h and Timer.h right after color.h, made and used as EMPTY_PCH_HEADER is (#4475, the
@@ -973,8 +1019,9 @@ def second_pch_header(source):
     EMPTY_PCH_UNITS, MATHS_PCH_HEADER for MATHS_PCH_UNITS, TLATE_PCH_HEADER for TLATE_PCH_UNITS, PLACEABLE_PCH_HEADER
     for PLACEABLE_PCH_UNITS, SHORT_PCH_HEADER for SHORT_PCH_UNITS, MFIRST_PCH_HEADER for MFIRST_PCH_UNITS,
     VTIMER_PCH_HEADER for VTIMER_PCH_UNITS, ANIM_PCH_HEADER for ANIM_PCH_UNITS, STREAMING_PCH_HEADER for
-    STREAMING_PCH_UNITS, SCRIPT_PCH_HEADER for SCRIPT_PCH_UNITS, else None (source: a path, or one relative to the
-    root)."""
+    STREAMING_PCH_UNITS, MTIMER_PCH_HEADER for MTIMER_PCH_UNITS, TASKATTACK_PCH_HEADER for TASKATTACK_PCH_UNITS,
+    COLLISION_PCH_HEADER for COLLISION_PCH_UNITS, SCRIPT_PCH_HEADER for SCRIPT_PCH_UNITS, else None (source: a path, or
+    one relative to the root)."""
     if uses_empty_pch(source):
         return EMPTY_PCH_HEADER
     relative = os.path.relpath(os.path.join(ROOT, source), ROOT).replace(os.sep, "/")
@@ -994,6 +1041,12 @@ def second_pch_header(source):
         return ANIM_PCH_HEADER
     if relative.lower() in {unit.lower() for unit in STREAMING_PCH_UNITS}:
         return STREAMING_PCH_HEADER
+    if relative.lower() in {unit.lower() for unit in MTIMER_PCH_UNITS}:
+        return MTIMER_PCH_HEADER
+    if relative.lower() in {unit.lower() for unit in TASKATTACK_PCH_UNITS}:
+        return TASKATTACK_PCH_HEADER
+    if relative.lower() in {unit.lower() for unit in COLLISION_PCH_UNITS}:
+        return COLLISION_PCH_HEADER
     if relative.lower() in {unit.lower() for unit in SCRIPT_PCH_UNITS}:
         return SCRIPT_PCH_HEADER
     return None

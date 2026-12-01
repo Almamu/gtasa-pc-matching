@@ -721,6 +721,16 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   `gta_sa.set` as WinMain's `ControlsManager.LoadSettings` reads them: only the `JOY_STICK` column (the keys and mouse
   stay as they are), and only if the file has at least one joypad binding (one saved while no pad was ever plugged in
   has none, and the defaults stay). The held buttons are cleared. `pads:` lines on stderr say what was done.
+- **The window's events while PC has no message loop** (#4742): PC services its window's messages only in WinMain's
+  loop and a few `MessageLoop` calls; its title fades (`GS_START_UP`'s two titles, about 1,100 frames, 10-20 s at
+  vsync), the start's other fades and the loading screens draw with none. A Wayland compositor pings its clients
+  (`xdg_wm_base.ping`; Hyprland and GNOME every few seconds) and calls one that doesn't answer for a few seconds not
+  responding, as did the user's Hyprland after the selection window. The port reads the window system's events
+  (`SDL_PumpEvents`, `PortWindowKeepAlive`) from the main thread when none were read for 100 ms, at each present
+  (`psCameraShowRaster`) and every 100 ms of a wait on the render queue's thread (`OS_SemaphoreWait` in
+  `renderer/glue/rwmbr_os.cpp`: a swap that blocks, the backend's pipelines). That only queues them: `MessageLoop`
+  hands them to the game as before, as Windows' messages wait for `PeekMessage`. `$GTASA_PORT_TRACE` prints each gap
+  of 200 ms or more between two pumps (`SDL2: no event pump for ...`) and the longest at the end.
 - **Testing without devices:** `$GTASA_PORT_TEST_PAD=<file or FIFO>` attaches an SDL virtual game controller (SDL's
   button and axis order) and enumerates only virtual pads; lines read from the file each frame drive it:
   `axis <n> <-32768..32767>`, `button <n> <0|1>`; `key <SDL key name> <0|1>` presses or releases a key (spaces in

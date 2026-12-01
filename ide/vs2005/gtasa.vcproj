@@ -3278,6 +3278,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\src\Game\precompiled_collision.h"
+					>
+				</File>
+				<File
 					RelativePath="..\..\src\Game\precompiled_empty.h"
 					>
 				</File>
@@ -3287,6 +3291,10 @@
 				</File>
 				<File
 					RelativePath="..\..\src\Game\precompiled_mfirst.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\src\Game\precompiled_mtimer.h"
 					>
 				</File>
 				<File
@@ -3303,6 +3311,10 @@
 				</File>
 				<File
 					RelativePath="..\..\src\Game\precompiled_streaming.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\src\Game\precompiled_taskattack.h"
 					>
 				</File>
 				<File

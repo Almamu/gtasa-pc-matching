@@ -220,6 +220,11 @@ RwBool psCameraBeginUpdate(RwCamera *pCamera)
 
 void psCameraShowRaster(RwCamera *camera)
 {
+    // the port's: the window system's events read at a frame's present if none were for 100 ms. PC's title fades and
+    // loading screens (CLoadingScreen's, GS_START_UP's ten seconds and more at vsync) draw with no message loop, and
+    // a Wayland compositor calls a window that doesn't answer its pings for a few seconds not responding (#4742);
+    // what was read waits in SDL's queue for MessageLoop, as Windows' messages wait for PeekMessage
+    PortWindowKeepAlive("a frame's present");
     if (FrontEndMenuManager.m_PrefsFrameLimiter || CLoadingScreen::IsActive())
         RwCameraShowRaster(camera, PSGLOBAL(m_field0), rwRASTERFLIPWAITVSYNC);
     else
