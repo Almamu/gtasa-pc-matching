@@ -1178,7 +1178,10 @@ Two things are wrong in RWMBR's Windows full screen whatever the GPU. It doesn't
 1920x1080), and the game's 800x600 is drawn in the top left of the 1920x1080 screen (OpenGL, Vulkan on NVIDIA's
 menu) or offset to the right (Vulkan's menu), with the rest black. Its `RwGrabScreen` gives a black frame (no D3D9
 front buffer), so these were judged from the GDI screenshots. The OpenGL hang on NVIDIA, the Vulkan start on Intel
-and the full-screen placement are left to the clang exe's issues.
+and the full-screen placement are left to the clang exe's issues: #4763 (the hang and the Vulkan start: a suspected
+deadlock between the render queue's thread and the window's, fixed but not yet re-tested there; the #4763 item among
+the window's events above), #4766 (white boxes in the GDI capture on the HD 630), #4767 (D3D9 at
+640x480), #4768 (RWMBR's full screen), #4769 (`RwGrabScreen` black on OpenGL/Vulkan).
 
 **Not done**: DirectSound's levels and panning (#4651's measurement). It needs a loopback recorder on the laptop
 (ffmpeg, not yet approved), so it stays on #4735. Also still open: the gamma ramp by eye, the post effects other
