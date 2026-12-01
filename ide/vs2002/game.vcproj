@@ -419,6 +419,27 @@
 						ForcedIncludeFiles="Game/precompiled_pipes.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
+			<File
+				RelativePath="precompiled_entryexits.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_entryexits.pch"
+						ForcedIncludeFiles="Game/precompiled_entryexits.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_entryexits.pch"
+						ForcedIncludeFiles="Game/precompiled_entryexits.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
 		</Filter>
 		<Filter
 			Name="Animation">
@@ -1367,6 +1388,22 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Control\entryexits.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_entryexits.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_entryexits.pch"
+						ForcedIncludeFiles="Game/precompiled_entryexits.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_entryexits.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_entryexits.pch"
+						ForcedIncludeFiles="Game/precompiled_entryexits.h;$(NoInherit)"/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Control\entryexits.h">
@@ -3882,6 +3919,9 @@
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_empty.h">
+		</File>
+		<File
+			RelativePath="..\..\src\Game\precompiled_entryexits.h">
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_maths.h">

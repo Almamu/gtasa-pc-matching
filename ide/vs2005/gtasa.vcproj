@@ -3290,6 +3290,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\src\Game\precompiled_entryexits.h"
+					>
+				</File>
+				<File
 					RelativePath="..\..\src\Game\precompiled_maths.h"
 					>
 				</File>

@@ -58,21 +58,26 @@
 
 
 
-static CEntryExit *gpEntryExitCycle;
-int32 CEntryExitManager::ms_numVisibleEntities;
-CEntryExitPool *CEntryExitManager::mp_poolEntryExits;
-CEntryExit *CEntryExitManager::mp_Active;
-CQuadTreeNode *CEntryExitManager::mp_QuadTree;
-int32 CEntryExitManager::ms_exitEnterState;
-bool CEntryExitManager::ms_bDisabled;
-int32 CEntryExitManager::ms_entryExitStackPosn;
+// libGTASA's definition order (its .bss), with gpEntryExitCycle at its place there, ahead of GotoNextEntryExit (:780).
+// The original's .bss follows from it (rule BSS-Z, real cl 13 boxes, #4475): under /Yu a unit lays out its uninitialised
+// statics in reverse order of first use, then the ones defined with an initialiser, in definition order. This unit
+// parses entryexits.h itself (build.ENTRYEXITS_PCH_UNITS), and the accessors in its class use ms_exitEnterState,
+// ms_bDisabled and ms_entryExitStackPosn first. The five initialised definitions are fitted: they're the one set that
+// gives the original's .bss with this order (96a720-96a7dc, then gpEntryExitCycle at 96a7e0)
 CEntryExit *CEntryExit::ms_spawnPoint;
 CEntity *CEntryExit::ms_pDoor;
 bool CEntryExit::ms_bWarping;
+CQuadTreeNode *CEntryExitManager::mp_QuadTree = NULL;
+CEntryExit *CEntryExitManager::mp_Active = NULL;
+CEntryExitPool *CEntryExitManager::mp_poolEntryExits = NULL;
 CEntity *CEntryExitManager::ms_visibleEntityList[ENTRYEXIT_MAX_VISIBLE_ENTITIES];
+int32 CEntryExitManager::ms_numVisibleEntities = 0;
 int32 CEntryExitManager::ms_oldAreaCode;
+int32 CEntryExitManager::ms_exitEnterState;
+bool CEntryExitManager::ms_bDisabled;
 bool CEntryExitManager::ms_bBurglaryHousesEnabled;
 CEntryExit *CEntryExitManager::ms_entryExitStack[ENTRYEXIT_STACK_SIZE];
+int32 CEntryExitManager::ms_entryExitStackPosn;
 
 void CEntryExitManager::Init()
 {
@@ -486,6 +491,9 @@ void CEntryExitManager::GotoEntryExitVC(const char *pName)
         GotoEntryExit(mp_poolEntryExits->GetSlot(index));
     }
 }
+
+// initialised as the .bss needs (fitted, see the definitions at the top)
+static CEntryExit *gpEntryExitCycle = NULL;
 
 void CEntryExitManager::GotoNextEntryExit()
 {
