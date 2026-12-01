@@ -280,9 +280,9 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
 - `GTASA_PORT_SCREENSHOT=<frame>:<file.ppm>` writes that frame's back buffer (counted in swaps) as a PPM, for checks
   on a virtual display; `<frame>,<frame>...:<file-%d.ppm>` writes several, the frame's number in each name. A test
   pad file's `screenshot <file.ppm>` line writes the next frame's (#4681). With `GTASA_PORT_SCREENSHOT_WINDOW` set
-  they're of the window instead, as it's shown: scaled, and through the [gamma ramp](#gamma). (SDL's `offscreen`
-  driver keeps the surface of the size the window was made at, 640x480: only that corner of a bigger window is read
-  back.)
+  they're of the window instead, as it's shown: scaled, and through the [gamma ramp](#gamma). SDL's `offscreen`
+  driver keeps the EGL surface of the size the window was made at, so on it the window is made at the desktop's size
+  (1024x768, the largest mode) and then sized as asked: the whole window is read back in any mode (#4701).
 - <a id="gamma"></a>**PC's gamma ramp** (#4451, lx28). PC's brightness slider is the D3D9 device's gamma ramp:
   `CGamma::setGamma` (osw.cpp, PC's code in `osw_linux.cpp`) fills each channel with `pow((i + 1) / 256, 1.2 - 0.7 *
   brightness / 512)` and calls `SetGammaRamp`, and `Terminate3D` (Main.cpp) puts the ramp it saved back. The adapter

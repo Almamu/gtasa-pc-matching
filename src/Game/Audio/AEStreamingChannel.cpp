@@ -576,7 +576,18 @@ void CAEStreamingChannel::Service()
             CAEStreamingDecoder *tempStream = m_pNextStream;
             m_pNextStream = NULL;
             m_trackStatus = STREAM_STATUS_PAUSED;
+#if defined(GTA_FIXES)
+            // A fix of PC's own bug (#4696): PC's (4f2550) calls Stop(false) here, which asks the smooth fade thread
+            // to fade the buffer out over 35 ms and stop it at the end. The Play below doesn't cancel that fade (it
+            // only does for STREAM_STATUS_STOPPING, and the status is PAUSED), so the fade stops the buffer after it
+            // has started the next track: a track at another sample rate from the one before goes silent, and the
+            // stream stays on it. The buffer only holds the silence FillBuffer wrote (m_bSilenced), so it is stopped
+            // at once, with any fade on it cancelled, as Play and SetReady stop a stopping buffer
+            AESmoothFadeThread.CancelFade(m_pDirectSoundBuffer);
+            m_pDirectSoundBuffer->Stop();
+#else
             Stop(false);
+#endif
             PrepareStream(tempStream, 0, false);
             Play(0, 0, 1.0f);
             return;
