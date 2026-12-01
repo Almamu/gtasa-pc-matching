@@ -177,6 +177,18 @@ Windows.
 - Keyboard and mouse are PC's controls. Pads go through PC's DirectInput code: up to two, any SDL game controller laid
   out as the PlayStation 2 pad PC's defaults are written for, plugged in or out while the game runs.
 
+**Troubleshooting.** A black window, a "renderer could not start" message or a start that ends at once is almost
+always a missing **32-bit graphics driver**: the i386 build loads only 32-bit libraries. Every start prints a
+`diagnostics:` line (the build, SDL's video driver, the renderer and its GPU or why it failed), and
+`build/linux/gta_sa --diagnose` prints a full report of the system's OpenGL, EGL and Vulkan (paste it into an issue).
+A renderer that can't start (Vulkan or OpenGL) says exactly why, in a message box too, and the game ends; the next
+start's selection window shows the reason, so you can pick the other renderer there. The 32-bit
+drivers: Debian/Ubuntu `libgl1-mesa-dri:i386 libegl-mesa0:i386 mesa-vulkan-drivers:i386`; Fedora
+`mesa-dri-drivers.i686 mesa-vulkan-drivers.i686`; Arch `lib32-mesa` and `lib32-vulkan-radeon`, `lib32-vulkan-intel` or
+`lib32-nvidia-utils`; NixOS `hardware.graphics.enable32Bit = true;`. NVIDIA's proprietary driver has its own 32-bit
+package of the same version. The x86-64 build (`-DGTASA_PORT_ARCH=x86_64`) needs none of them.
+[docs/linux-port.md#troubleshooting](docs/linux-port.md#troubleshooting) has the details.
+
 **Known gaps** ([#4427](https://github.com/Almamu/gtasa-pc-matching/issues/4427) tracks them): matfx's combined
 bump-and-environment pass needs a third texture stage the renderer doesn't have yet (no PC surface uses it), the 3D
 sound levels haven't been compared with Windows', the game has been played through its intro and free roam but not
@@ -186,26 +198,94 @@ supported. 32-bit libraries are shrinking in every distribution, which is why x8
 [docs/linux-port.md](docs/linux-port.md) has the details: the platform layer, the renderer, audio, input, folders, the
 x86-64 and arm64 builds, and the CI.
 
-## Symbols for other tools
+## Modding: the symbols file
 
-The matching build is the compact exe byte for byte, so every function and datum named here is at the compact exe's
-address. `python3 tools/export-symbols.py` writes them to `build/gta_sa.symbols.txt`, one `address name` line each,
-sorted by address, with the image base (`00401000 MD5Init`). Names are the linker's (cl's decorated C++ names, Android's
-Itanium ones where a function is still asm), which the tools below demangle themselves; `--demangle` adds a readable
-third column after a tab. It needs no build, but checks itself against `build/obj/gta_sa.map` when there is one. The
-script's header says what's left out (placeholders such as `sub_`/`unk_`, and string and float constants unless
-`--literals`).
+Every build writes a symbols file next to its exe, from that link's own output, so each build (and each later
+version of one) says where its own functions and data are: for a modding framework, a debugger or a disassembler
+(#4750). `tools/linksymbols.py` writes it; nothing needs running by hand.
+
+| Build | Exe | Symbols file | Read from |
+|---|---|---|---|
+| matching, compact and normal (`build.py`, the IDE's Compact and NormalMatching) | `build/gta_sa.exe`, `build/gta_sa_normal.exe` | `build/gta_sa.symbols.txt`, `build/gta_sa_normal.symbols.txt` | what the build places by (`config/`), checked against ld's map, and every other name the map has |
+| NormalX32 (`link7.py --nonmatching`, the IDE's NormalX32) | `build/link7/gta_sa_nonmatching.exe` | `build/link7/gta_sa_nonmatching.symbols.txt` | LINK 7.0's map |
+| clang (`modern.py --link`) | `build/modern/gta_sa.exe` (`build/modern-fixes/` with `--fixes`) | `build/modern/gta_sa.symbols.txt` | lld-link's map |
+| Linux port, i386 and x86-64 (CMake) | `build/linux/gta_sa`, `build/linux64/gta_sa` | `gta_sa.symbols.txt` next to it | the ELF's symbol table |
+
+The format is one `address name` line a symbol, sorted by address, then, after a tab, the readable name where the
+linker's is decorated (when llvm-undname and llvm-cxxfilt are on the PATH or in the devenv). The first line is a comment
+naming the build:
+
+```
+# gta_sa.exe i386 PE, base 0x400000, fixed, sha256 23343eaae1b8ec1091477333cd21c0f59ffcb25fc0e617403c89406379362419
+00401000 MD5Init
+0053bc80 ?Initialise@CGame@@SA_NPBD@Z	public: static bool __cdecl CGame::Initialise(char const *)
+008cd800 ?ms_lodDistScale@CRenderer@@1MA	protected: static float CRenderer::ms_lodDistScale
+```
+
+Addresses are where the link put each symbol at the base on that line. `fixed` (the matching exes and NormalX32: no
+relocations) means the exe is always loaded there, so the address is the address. A `relocatable` exe (the clang one,
+/DYNAMICBASE) or a `PIE` one (the Linux port, base 0) can be loaded elsewhere: at run time a symbol is at
+`the module's real base + (address - base)`. Names are the linker's, so they differ between compilers: cl's and
+clang's decorated names on Windows (`?Initialise@CGame@@SA_NPBD@Z`, a C name without its underscore), Itanium ones in
+the Linux port (`_ZN5CGame10InitialiseEPKc`), and the asm's Android names where a function is still asm in the
+matching build. The matching build's file is also exactly the compact exe 1.0's. A symbol one build hasn't got just
+isn't in its file. Left out, as they aren't names: IDA's placeholders (`sub_`, `unk_`...), names with a `$`, cl's
+string and float constants, and the linker's own (import tables, absolute symbols). Several names at one address
+(a constructor's C1 and C2, a folded function) each get a line. If a build can't write its file, it says so and fails.
+
+**Using it from a mod.** A mod reads the file of the build it's loaded into and adds the difference of bases. On
+Windows (an ASI or a DLL injected into gta_sa.exe):
+
+```c
+#include <windows.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+/* resolves a name from the symbols file next to the exe: GetModuleHandle(NULL) is where the exe really is */
+void *GameSymbol(const char *path, const char *want)
+{
+    char line[4096], name[2048];
+    unsigned long address, base = 0x400000;
+    void *found = NULL;
+    FILE *f = fopen(path, "r");
+    while (f && !found && fgets(line, sizeof line, f)) {
+        char *at = strstr(line, ", base ");
+        if (line[0] == '#') { if (at) base = strtoul(at + 7, NULL, 16); continue; }
+        if (sscanf(line, "%lx %2047[^\t\n]", &address, name) == 2 && !strcmp(name, want))
+            found = (char *)GetModuleHandleA(NULL) + (address - base);
+    }
+    if (f) fclose(f);
+    return found;
+}
+
+void ModInit(void)   /* from DllMain's DLL_PROCESS_ATTACH, or an ASI loader's entry */
+{
+    float (*limitRadianAngle)(float) =
+        (float (*)(float))GameSymbol("gta_sa.symbols.txt", "?LimitRadianAngle@CGeneral@@SAMM@Z");
+    float *lodDistScale = GameSymbol("gta_sa.symbols.txt", "?ms_lodDistScale@CRenderer@@1MA");
+    /* limitRadianAngle(7.0f) is 0.716815, *lodDistScale 1.2 */
+}
+```
+
+On Linux, the same function with the main program's load bias from `dl_iterate_phdr` (its first entry) in place of
+`GetModuleHandleA(NULL)`, and the Itanium name (`_ZN8CGeneral16LimitRadianAngleEf`), in a library given to the game
+with `LD_PRELOAD`: [docs/linux-port.md](docs/linux-port.md#modding-the-symbols-file) has it whole.
+
+**Other tools.** The same file loads into:
 
 - **IDA**: in the Python bar (`File > Script command`),
-  `import ida_name; [ida_name.set_name(int(a, 16), n, ida_name.SN_NOCHECK | ida_name.SN_NOWARN | ida_name.SN_FORCE) for a, n in (l.split()[:2] for l in open(r"build/gta_sa.symbols.txt"))]`
+  `import ida_name; [ida_name.set_name(int(a, 16), n, ida_name.SN_NOCHECK | ida_name.SN_NOWARN | ida_name.SN_FORCE) for a, n in (l.split()[:2] for l in open(r"build/gta_sa.symbols.txt") if not l.startswith("#"))]`
   (give the file's full path; SN_FORCE adds a suffix to the few statics that share a name).
 - **Ghidra**: its `ImportSymbolsScript.py` (Script Manager) reads `name address [f|l]`, the other column order:
-  `tools/export-symbols.py --format ghidra` writes that, to `build/gta_sa.symbols.ghidra.txt`, `f` for functions.
+  `tools/export-symbols.py --format ghidra` writes that for the matching build, to `build/gta_sa.symbols.ghidra.txt`,
+  `f` for functions.
 - **x64dbg**: `tools/export-symbols.py --format x64dbg` writes a script of `lbl` commands,
   `build/gta_sa.symbols.x64dbg.txt`, for its Script tab (load, then run) with gta_sa.exe loaded.
 
-Once the build links with LINK 7.0 by default (#3750), its PDB (`build/link7/`) will carry all of this and more:
-types, statics, line numbers.
+`tools/export-symbols.py` writes the matching build's names without a build (to `build/gta_sa.symbols.config.txt`;
+`--demangle` adds the readable column, `--literals` the string and float constants). The clang exe has a PDB too
+(`build/modern/gta_sa.pdb`), with types, statics and line numbers.
 
 ## Contributing
 

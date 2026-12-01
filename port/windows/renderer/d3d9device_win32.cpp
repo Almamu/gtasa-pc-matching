@@ -2,8 +2,9 @@
 // Main.cpp ask PC's D3D9 device for its caps, its gamma ramp and the front buffer (psGrabScreen), and nothing else.
 // This is an IDirect3DDevice9 with those methods, as render_null.cpp's PortD3D9Device is on Linux: the ramp goes to
 // the backend's swap (PortRendererSetGammaRamp, docs/linux-port.md#gamma), the caps say the adapter has a
-// full-screen gamma ramp, and the front buffer is a black surface of the window's size (a screenshot of the GL frame
-// is a leftover of #4688). Every other method fails with D3DERR_INVALIDCALL.
+// full-screen gamma ramp, and the front buffer is a black surface of the window's size: psGrabScreen doesn't read it
+// when RWMBR renders, it takes the camera raster's pixels (osw.cpp's GrabCameraRaster, #4725). Every other method fails
+// with D3DERR_INVALIDCALL.
 
 // d3d9.h's C form (each interface a struct with its table of methods, by name), in C++
 #define CINTERFACE

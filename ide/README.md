@@ -23,13 +23,33 @@ The user's configurations (2026-11-30): **Compact**, the SecuROM-matching build,
 |---|---|---|
 | **Compact** | `tools/build.py --compact` | `build\gta_sa.exe`, the compact exe (and the same file as `build\gta_sa_original.exe`): byte for byte `config/gta_sa.sha256`, the SecuROM pass over every dual and equivalent function. Ends in `matches`, or an error for each function that differs, on its source file |
 | **NormalMatching** | `tools/build.py` | `build\gta_sa_normal.exe`, the normal exe: the same link with no SecuROM pass, each dual and equivalent function cl's code in its slot. Held to `config/gta_sa_normal.sha256`, and to the compact exe outside the pass's slots, so it makes the compact exe too. Ends in `matches` if both are |
-| **NormalX32** | `tools/build.py --nonmatching`, then `tools/link7.py --nonmatching` | `build\link7\gta_sa_nonmatching.exe`: everything in `src/`, drafts included, linked by VS.NET 2002's LINK 7.0 with nothing at a fixed place, so code can grow, shrink or change. Nothing is compared, and it isn't tested at run time. It was NonMatching |
+| **NormalX32** | `tools/link7.py --nonmatching` | `build\link7\gta_sa_nonmatching.exe`: everything in `src/`, drafts included, linked by VS.NET 2002's LINK 7.0 with nothing at a fixed place, so code can grow, shrink or change. Nothing is compared, and it isn't tested at run time. It was NonMatching |
 
 **Normal x64**, a 64-bit build with a modern compiler, is for later: there's no configuration or code for it yet
 (#4421, and [a modern compiler](#a-modern-compiler-3741) for the first step).
 
 NormalX32 takes the objects' order from a matching build's map, so build **Compact once first** in a fresh checkout
 (it says so if you haven't).
+
+### Changing the code in NormalX32
+
+NormalX32 needs no change to `config/`: change a function, add functions, static functions and globals to a file,
+or add a file, and it links. What config/ has (`matched/`, `data/`, `labels/`, `aliases/`, `functions.csv`,
+`link.txt`) is the matching build's, where each function and variable has the original's address; LINK lays out
+NormalX32 by itself, in the matching build's object order, and keeps all of each object (`/OPT:NOREF`). A file of
+`src\` the matching build has nothing of (a new one) is compiled with `NONMATCHING` and linked after every other
+object of the game's. For a new file:
+
+- **NMake projects**: nothing to do, link7.py finds it in `src\`. To see it in the IDE's file list, `git add` it and
+  run `python tools\gen-ide.py` (it lists the files git tracks).
+- **vs2002**: the game project has to compile it: `git add` it and run `python tools\gen-ide.py`, then reload the
+  solution (or add it to `game` by hand). The link says `no object in ... for src/...` if it wasn't compiled.
+
+build.py's own non-matching link (`build.py --nonmatching`, GNU ld) isn't NormalX32's. It places every section by
+`config/` and so refuses what isn't there: a new function or static function another unit or a call needs
+(`undefined reference to`), a new global (`...'s section in ... is N bytes, and config/data/ has M for it`), a new
+file. No CSV edit fixes that, as a row is an address of the original's. It stays one of the gates for the tree's own
+code (with `link7.py --nonmatching --check`, which compares the two).
 
 ### Which linker, today and after the switch
 
@@ -41,13 +61,12 @@ again (and committed) in the change that flips it.
 | Project, configuration | Today (`LINK7_BY_DEFAULT = False`) | After the switch (`True`) |
 |---|---|---|
 | NMake (vs2005, vs2010, vs2025), **Compact**, **NormalMatching** | `build.py --compact`, `build.py`: cl 13 and VC6 from `deps\`, GNU ld, postlink.py's passes, the exes checked | the same but LINK 7.0 links (`build.py --link7` today): from the script build.py writes, `/DEBUG` and `/PDBALTPATH`, the LIBCMT copy, then postlink.py's passes |
-| NMake, **NormalX32** | `build.py --nonmatching` (ld's link, `build\gta_sa_nonmatching.exe`), then `link7.py --nonmatching` (LINK's, `build\link7\gta_sa_nonmatching.exe`) | `build.py --nonmatching` alone, which is LINK's link then (`build.py --nonmatching --link7` today) |
+| NMake, **NormalX32** | `link7.py --nonmatching` (LINK's link, `build\link7\gta_sa_nonmatching.exe`) | `build.py --nonmatching` alone, which is LINK's link then (`build.py --nonmatching --link7` today) |
 | vs2002, **Compact**, **NormalMatching** | gtasa runs `build.py --compact` or `build.py`, as the NMake projects do; game and renderware aren't built | VS.NET 2002's own build: what **CompactLink7** and **NormalMatchingLink7** are today |
 | vs2002, **CompactLink7**, **NormalMatchingLink7** | game and renderware compiled by VS.NET 2002 (cl 13) and VC6 without `NONMATCHING` (their Matching configuration, the same for both), then gtasa's link step, LINK 7.0 as `link7.py --matching` links (`link7.py --matching --compiled`), and its post-build step, postlink.py's passes and the checks (`--compact` for CompactLink7): see [below](#vsnet-2002-vs2002-3739) | gone: they're Compact and NormalMatching |
 | vs2002, **NormalX32** | game and renderware compiled with `NONMATCHING` (their NonMatching configuration), then `link7.py --nonmatching --compiled` | the same |
 
-GNU ld is needed today by Compact and NormalMatching (build.py) and the NMake projects' NormalX32; after the switch
-by nothing the projects run. Until `link7.py --matching` matches (the function order, #3750), the Link7
+GNU ld is needed today by Compact and NormalMatching (build.py); after the switch by nothing the projects run. Until `link7.py --matching` matches (the function order, #3750), the Link7
 configurations and `build.py --link7` end in `doesn't match`, as `link7.py --matching` does: that's the link, not
 the projects.
 
@@ -153,6 +172,26 @@ A library member's object is found by its member name (`game:File.obj` is `File.
 build.py's naming (`src_Game_..._File.obj`) and an IDE's (`File.obj`) work. `--keep-going` skips a pass that refuses
 the link and runs the rest, for measuring a link that doesn't match yet. Today's LINK 7.0 output
 (`tools/link7.py`) is like that, as ROADMAP.md's Phase 2 says.
+
+## Modding: the symbols file
+
+Every configuration's link writes a symbols file next to its exe, from that link's own output (`tools/linksymbols.py`,
+#4750): Compact and NormalMatching `build/gta_sa.symbols.txt` and `build/gta_sa_normal.symbols.txt` (also
+`build/link7/gta_sa_original.symbols.txt` and `gta_sa_normal.symbols.txt` for the Link7 configurations' exes, the
+same addresses), NormalX32 `build/link7/gta_sa_nonmatching.symbols.txt` from LINK 7.0's map, and `modern.py --link`
+`build/modern/gta_sa.symbols.txt` from lld-link's. Each is `address name` lines (a readable name after a tab where the
+name is decorated) under a first comment line naming the exe, its base, whether it can move and its sha256:
+
+```
+# gta_sa_nonmatching.exe i386 PE, base 0x400000, fixed, sha256 33b67e5b...
+0053bc80 ?Initialise@CGame@@SA_NPBD@Z	public: static bool __cdecl CGame::Initialise(char const *)
+```
+
+A mod made with NormalX32 or the clang exe reads its own exe's file, as the addresses move whenever code does: the
+matching exes' and NormalX32's are `fixed` (loaded at 0x400000), the clang exe's `relocatable` (/DYNAMICBASE: at run
+time `GetModuleHandleA(NULL) + (address - 0x400000)`). [README.md](../README.md#modding-the-symbols-file) has the
+format, what's left out and an example of a mod resolving a name from it. If a link can't write its file, the build
+says why and fails.
 
 ## A modern compiler (#3741)
 
@@ -272,9 +311,14 @@ render queue on a desktop GL context, and **Vulkan**, the same driver with its V
 `tools/modernrender.py` builds the other two and has the details:
 
 - RWMBR's units are compiled by clang as the Linux port compiles them, with `port/windows/renderer`'s Win32 layer: the
-  WGL context on the game's own window (no SDL), Win32 threads for the render queue, the desktop's modes as
-  full-screen ones shown in a window without borders over the monitor, and an `IDirect3DDevice9` with the gamma ramp
-  and caps `osw.cpp` asks for. Windows has no GL ES: the context is OpenGL 4.1 or later, which reads the GL ES 2
+  WGL context on the game's own window (no SDL), Win32 threads for the render queue, D3D9's list of video modes (made
+  as RenderWare's D3D9 driver makes it, so that `gta_sa.set`'s index of the resolution is the same mode for every
+  renderer and exe, #4767), with full-screen ones as D3D9 has them (#4725, #4768: the display's mode is changed, at
+  `GetRefreshRate`'s rate, and the desktop's comes back when the game loses the focus and at its end; the desktop's own
+  size, a failed change or `GTASA_PORT_BORDERLESS=1` is a window without borders over the monitor), and an
+  `IDirect3DDevice9` with the gamma ramp and caps `osw.cpp` asks for. `psGrabScreen` (the gallery's photos,
+  `RwGrabScreen`) takes the camera raster's pixels, which RWMBR's camera lock reads back from the last frame drawn
+  (#4769). Windows has no GL ES: the context is OpenGL 4.1 or later, which reads the GL ES 2
   shaders (`#version 100`); `gl_win32.cpp`, written from `GLES2/gl2.h` at each build, looks every GL ES function up
   in the context, so nothing of `opengl32.dll` is imported and a D3D9 start never loads it.
 - Both drivers define the same names (`_rwDeviceGetHandle`, the D3D9 entry points the game calls, the plugins'

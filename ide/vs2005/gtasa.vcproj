@@ -3278,6 +3278,14 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\src\Game\precompiled_building.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\src\Game\precompiled_collision.h"
+					>
+				</File>
+				<File
 					RelativePath="..\..\src\Game\precompiled_empty.h"
 					>
 				</File>
@@ -3290,7 +3298,19 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\src\Game\precompiled_mtimer.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\src\Game\precompiled_pipes.h"
+					>
+				</File>
+				<File
 					RelativePath="..\..\src\Game\precompiled_placeable.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\src\Game\precompiled_script.h"
 					>
 				</File>
 				<File
@@ -3299,6 +3319,10 @@
 				</File>
 				<File
 					RelativePath="..\..\src\Game\precompiled_streaming.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\src\Game\precompiled_taskattack.h"
 					>
 				</File>
 				<File

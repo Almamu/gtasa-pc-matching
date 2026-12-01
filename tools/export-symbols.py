@@ -27,8 +27,10 @@ function is. cl's string and floating constants (`??_C@...`, `__real@...`) are n
 source, so they're left out too unless --literals.
 
 --format ghidra writes `name 0xaddress f|l` (f a function, l a label), what Ghidra's ImportSymbolsScript.py reads;
---format x64dbg writes an x64dbg script of `lbl address, "name"` lines. The default output is build/gta_sa.symbols.txt
-(build/gta_sa.symbols.ghidra.txt, build/gta_sa.symbols.x64dbg.txt for the others). Nothing the build makes is changed.
+--format x64dbg writes an x64dbg script of `lbl address, "name"` lines. The default output is
+build/gta_sa.symbols.config.txt (build/gta_sa.symbols.ghidra.txt, build/gta_sa.symbols.x64dbg.txt for the others).
+Nothing the build makes is changed: build/gta_sa.symbols.txt is build.py's, which tools/linksymbols.py writes on every
+build from these names, checked as here, and the other names ld's map has (#4750).
 """
 import csv
 import glob
@@ -106,13 +108,13 @@ def collect(literals):
     return found
 
 
-def check_map(found):
+def check_map(found, path=MAP):
     """Every name the map lists where the map has it, or the reasons it isn't."""
-    if not os.path.exists(MAP):
-        print(f"no {os.path.relpath(MAP, ROOT)}: not checked against the link (run tools/build.py first to check)")
+    if not os.path.exists(path):
+        print(f"no {os.path.relpath(path, ROOT)}: not checked against the link (run tools/build.py first to check)")
         return []
     listed = {}
-    with open(MAP, errors="replace") as f:
+    with open(path, errors="replace") as f:
         for line in f:
             # a symbol an input section defines (not one of the script's own assignments)
             m = re.match(r"^ {16}0x([0-9a-f]{8,16}) {16}(\S+)\s*$", line)
@@ -123,7 +125,7 @@ def check_map(found):
              for address, (name, listed_as, _) in sorted(found.items())
              if listed_as in listed and address not in listed[listed_as]]
     checked = sum(1 for _, listed_as, _ in found.values() if listed_as in listed)
-    print(f"{checked} of the names are in {os.path.relpath(MAP, ROOT)}, {len(wrong)} elsewhere than here")
+    print(f"{checked} of the names are in {os.path.relpath(path, ROOT)}, {len(wrong)} elsewhere than here")
     return wrong
 
 
@@ -153,7 +155,7 @@ def main():
     if style not in ("plain", "ghidra", "x64dbg"):
         sys.exit(__doc__)
     suffix = "" if style == "plain" else "." + style
-    output = args[args.index("-o") + 1] if "-o" in args else os.path.join(ROOT, "build", f"gta_sa.symbols{suffix}.txt")
+    output = args[args.index("-o") + 1] if "-o" in args else os.path.join(ROOT, "build", f"gta_sa.symbols{suffix or '.config'}.txt")
 
     found = collect("--literals" in args)
     wrong = check_map(found)

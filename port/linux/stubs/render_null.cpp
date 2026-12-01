@@ -53,6 +53,7 @@ RwDevice *_rwDeviceGetHandle(void);
 bool RQHasBackend(const char *name);
 bool RQSelectBackend(const char *name);
 bool RQBackendWantsVulkanWindow();
+const char *RQSelectedBackend();
 #endif
 
 bool PortRenderBackendLinked(const char *name)
@@ -76,9 +77,38 @@ bool PortRenderBackendSelect(const char *name)
 #endif
 }
 
+// ---- the renderer that runs, and why it didn't start (#4745) ----
+
+const char *PortRenderSelected()
+{
+#ifdef GTASA_PORT_GLES2
+    return RQSelectedBackend();
+#else
+    return "null";
+#endif
+}
+
+const char *PortRenderDescription()
+{
+#ifdef GTASA_PORT_GLES2
+    return PortRendererDescription();
+#else
+    return "";
+#endif
+}
+
+const char *PortRenderFailure()
+{
+#ifdef GTASA_PORT_GLES2
+    return PortRendererFailure();
+#else
+    return "";
+#endif
+}
+
 namespace {
 
-const int MAX_MODES = 64;
+const int MAX_MODES = 256;  // D3D9's list on Windows: three formats of each size (#4767)
 PortVideoMode modes[MAX_MODES];
 int numModes = -1;
 int currentMode;
@@ -480,7 +510,16 @@ extern "C" {
 RwBool RwD3D9ChangeVideoMode(RwInt32 modeIndex) { return UseMode(modeIndex); }
 RwBool RwD3D9ChangeMultiSamplingLevels(RwUInt32) { return TRUE; }
 void RwD3D9EngineSetMultiSamplingLevels(RwUInt32) {}
+#if defined(GTASA_PORT_GLES2) && defined(_WIN32)
+}
+// the clang-built Windows exe's window layer (port/windows/renderer/window_win32.cpp): the full-screen mode's rate
+// (#4725)
+void PortWindowSetRefreshRate(int rate);
+extern "C" {
+void RwD3D9EngineSetRefreshRate(RwUInt32 refreshRate) { PortWindowSetRefreshRate((int)refreshRate); }
+#else
 void RwD3D9EngineSetRefreshRate(RwUInt32) {}
+#endif
 RwUInt32 RwD3D9EngineGetMaxMultiSamplingLevels(void) { return 1; }
 
 #ifndef GTASA_PORT_GLES2

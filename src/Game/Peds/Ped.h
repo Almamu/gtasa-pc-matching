@@ -7,7 +7,7 @@
 // needs the class by pointer. Its readers then reach its copies where the original's do (EventHandler.cpp's IsFlagSet
 // and GetBlendDelta at 4b84e0/4b84f0, after Events.h's)
 class CAnimBlendAssociation;
-#include "../Animation/AnimManager.h"
+#include "../Animation/AnimManagerData.h"
 #include "../Audio/AEPedSpeechAudioEntity.h"
 #include "../Audio/AEPedWeaponAudioEntity.h"
 #include "../Collision/StoredCollPoly.h"

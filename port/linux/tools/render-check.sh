@@ -7,6 +7,9 @@
 # driver (EGL, no X server or Wayland compositor), so on CI it runs on Mesa's llvmpipe. Run in a scratch HOME and folder
 # with an empty environment, limited to 60 s, with the port's trace on.
 #
+# Then `gta_sa --diagnose` (#4745) in the same environment: its report is printed, and it must end in its summary with
+# status 0 (it opens EGL, SDL's video drivers and the Vulkan loader on their own, so it is checked to finish anywhere).
+#
 # GTASA_START_ENV adds NAME=VALUE settings (__EGL_VENDOR_LIBRARY_FILENAMES for a Mesa outside the default folders, as
 # nix's on a distribution that isn't NixOS; EGL_LOG_LEVEL=debug to see what EGL tries; VK_DRIVER_FILES for the Vulkan
 # driver, lavapipe's in the nix shell).
@@ -35,4 +38,14 @@ if [ -n "${GTASA_RENDER_EXPECT:-}" ] && ! grep -q "render check: \(GL\|Vulkan\) 
   exit 1
 fi
 grep "render check: \(GL\|Vulkan\) renderer\|render check: \(GL\|Vulkan\) version" "$scratch/out" | sed 's/^/::notice::/'
+
+(cd "$scratch/start" && timeout 60 env -i HOME="$scratch/home" PATH=/usr/bin:/bin SDL_VIDEODRIVER=offscreen \
+   ${GTASA_START_ENV:-} "$executable" --diagnose) > "$scratch/diagnose" 2>&1
+status=$?
+cat "$scratch/diagnose"
+echo "--- --diagnose: exit status $status"
+if [ "$status" != 0 ] || ! grep -q "^== summary ==" "$scratch/diagnose"; then
+  echo "::error::--diagnose: exit status $status, or no summary"
+  exit 1
+fi
 exit 0

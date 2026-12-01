@@ -10,6 +10,9 @@
 #include "AnimManager.h"
 #include "AnimManagerData.h"
 
+// defined in AnimManagerData_overlay.cpp (C linkage, as that file defines it)
+extern "C" const char *aStdAnimations[191];
+
 CAnimManager::AnimDescriptor aStdAnimDescs[] = {
     {ANIM_STD_WALK, 0x162},
     {ANIM_STD_RUN, 0x162},

@@ -51,6 +51,7 @@ bool PortWindowPollEvent(PortEvent *event)
     return false;
 }
 
+void PortWindowKeepAlive(const char *) {}
 void PortWindowWarpMouse(int, int) {}
 void PortWindowShowCursor(bool) {}
 
@@ -88,6 +89,7 @@ void PortWindowSetDisplay(int) {}
 int PortWindowGetNumDisplays() { return 1; }
 void PortWindowGetDisplayName(int, char *name, unsigned size) { snprintf(name, size, "Headless"); }
 void PortWindowUseVulkan(bool) {}
+const char *PortWindowLastError() { return "the headless build has no window"; }
 int PortTakeTestModeRequest() { return -1; }
 bool PortWindowSelectionDialog(PortSelectionDialog *) { return true; }
 

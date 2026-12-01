@@ -2,7 +2,7 @@
 #pragma once
 
 #include "ClumpModelInfo.h"
-#include "../Animation/AnimManager.h"
+#include "../Animation/AnimManagerData.h"
 #include "../Collision/ColModel.h"
 #include "../Peds/PedType.h"
 

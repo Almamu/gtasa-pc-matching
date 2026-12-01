@@ -2,7 +2,7 @@
 #pragma once
 
 #include "dma.h"
-#include "../Animation/AnimManager.h"
+#include "../Animation/AnimManagerData.h"
 #include "../Maths/Vector.h"
 #include "../Maths/Vector2D.h"
 

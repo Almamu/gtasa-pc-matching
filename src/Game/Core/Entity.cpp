@@ -20,6 +20,10 @@ inline void UpdateClumpDNColours(RpClump *pClump, RwBool bForce)
     nvcClump(pClump, bForce);
 }
 
+// Placeable.h and Rect.h ahead of Entity.h: the original's layout places them. Its copy run has Placeable.h's
+// HasFullTransform (5327e0), then CRect::Add (5327f0), then ColModel.h's GetBoundOffset (532850), which Entity.h brings
+#include "Placeable.h"
+#include "../Maths/Rect.h"
 #include "Entity.h"
 #include "../Animation/AnimBlendAssociation.h"
 #include "../Animation/RpAnimBlend.h"
@@ -50,7 +54,6 @@ inline void UpdateClumpDNColours(RpClump *pClump, RwBool bForce)
 #include "Timer.h"
 #include "../Control/tag.h"
 #include "../Control/trafficlights.h"
-#include "../Maths/Rect.h"
 #include "../ModelInfo/AtomicModelInfo.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../Objects/Object.h"

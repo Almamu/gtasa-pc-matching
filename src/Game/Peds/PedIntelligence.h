@@ -476,10 +476,10 @@ public:
     void Add(CInterestingEvents::EType eType, CEntity *pEntity);
     bool IsActive() { return m_bIsActive; }
     void SetActive(bool b) { m_bIsActive = b; }
-    bool GetIgnoreEventsBehindPlayer();
-    void SetIgnoreEventsBehindPlayer(bool);
+    // libGTASA's DWARF also declares GetIgnoreEventsBehindPlayer, SetIgnoreEventsBehindPlayer and SetEventRadius
+    // (:1979-1984), and no libGTASA unit defines one; PC has no function for any of them and nothing calls one. They're
+    // left out as the count payment (5 symbols) for CDecisionMakerTypes' Init and Flush bodies (PedGroup.cpp 5f8180)
     float GetEventRadius();
-    void SetEventRadius(float);
 private:
     static const uint32 ms_iScanFrequency;
 };
@@ -630,7 +630,11 @@ public:
         return m_pPedDecisionTypes;
     }
     ~CDecisionMakerTypes();
-    void Init();
+    // libGTASA's DWARF has Init's and Flush's bodies in the class (PedIntelligence.h:1157-1161 and :1162-1166, one line
+    // each between the braces), with no code on Android or PC. Init's line is taken to be the call to Flush: Flush is
+    // defined after it, so cl 13 compiles Init a pass late, and script.obj's copy of it (4650e0) comes in the end batch
+    // between CDecisionMaker()'s and CDecisionMakerTypes()'s, as the original's does
+    void Init() { Flush(); }
     void Flush();
     // PC's has no indexToReplace: it takes the first free slot
     int AddDecisionMaker(const CDecisionMaker &decisionMaker, const uint8 iType, const Bool8 bDecisionMakerForMission);
@@ -715,16 +719,13 @@ inline void CDecisionMaker::SetDefault()
     }
 }
 
-// FAKEMATCH (#4561): script.cpp's stub EmptyScriptFunction1 (4634f0), defined here for that unit alone (it defines
-// SCRIPT_DEFINES_NULLSUB_236 ahead of its include): the original's script.obj has it between CDecisionMaker::SetDefault's
-// copy and CPedIntelligence::FindTaskPrimaryByType's, so its body was parsed inside this header. Its real name, class
-// and place are unknown (no DWARF identity: docs/journal/2026-11-29-1930-wpi-*), and nothing refers to it. Real name
-// unknown (was nullsub_236)
-#ifdef SCRIPT_DEFINES_NULLSUB_236
-void EmptyScriptFunction1() // real name unknown: an empty function nothing calls (was nullsub_236)
+// empty on Android and PC (libGTASA's DWARF has its body in the class, :1162). Defined here, after SetDefault, because
+// the original's script.obj has its copy (4634f0) between SetDefault's and CPedIntelligence::FindTaskPrimaryByType's:
+// this file defines CDecisionMaker's bodies after the class, where libGTASA has them in it, so Flush in the class would
+// come ahead of SetDefault (a definition order fitted to the original's layout)
+inline void CDecisionMakerTypes::Flush()
 {
 }
-#endif
 
 inline void CDecisionMaker::From(const CDecisionMaker &src)
 {
