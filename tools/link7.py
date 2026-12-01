@@ -4,7 +4,7 @@ the original (ROADMAP.md, Phase 2; docs/decompiling.md#linking-with-link-70).
 
 usage: link7.py [--objects] [--emulate-order [--emulate-copies]] [--order-file] [--compare]
        link7.py --matching [--compact] [--objects] [--compiled DIR [--only-link | --only-passes]]
-       link7.py --nonmatching [--objects] [--check] [--compiled DIR]
+       link7.py --nonmatching [--fixes] [--objects] [--check] [--compiled DIR]
 
 It's a measurement, not a build: run tools/build.py first (it has to end in `matches`), as this takes its objects and
 its link's results. What LINK is given is what the original's linker was given, as far as the tree has it:
@@ -1951,6 +1951,8 @@ def check_matching(folders=(build.SRC_OBJ,), normal=True):
 def main():
     if not os.path.exists(MAP) or os.path.exists(build.DOESNT_MATCH):
         sys.exit("run tools/build.py first: this links its objects, and it has to match")
+    # --fixes: GTA_FIXES in the non-matching build's compiles (build.py's FIXES)
+    build.fixes_requested(sys.argv)
     compiled = None
     if "--compiled" in sys.argv:
         at = sys.argv.index("--compiled") + 1

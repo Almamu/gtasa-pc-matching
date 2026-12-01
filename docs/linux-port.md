@@ -556,6 +556,8 @@ How a unit gets through:
 - Any other Win32 or DirectX call stays undeclared on purpose. A unit that makes one is a platform unit.
 - Defines: `PLATFORM_LINUX` for the OS's code, and #4421's `GTA_PORT` for the portable, architecture-dependent forms
   (pointer-wide ids, the pools' slot checks), so the x86-64 build ([x86-64](#x86-64)) needs no other switch.
+  `GTA_FIXES` (CMake's `GTASA_FIXES`, on by default) for the fixes of PC's own bugs, which aren't port adaptations
+  ([the list](decompiling.md#fixes-gta_fixes)).
 - Flags: `-std=gnu++98` (cl 13's C++), `-funsigned-char` for the game (`/J`), the precompiled header's text forced in
   (`/FI`), `-iquote` of each source's folder (cl searches the folders of every open file), `-Wno-narrowing`, and with
   clang `-fdelayed-template-parsing` and `-fno-strict-return` (cl returns what's in eax from a function that ends

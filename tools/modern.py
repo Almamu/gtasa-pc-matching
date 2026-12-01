@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 r"""Compiles the game and RenderWare with a modern compiler, for debugging and modding (#3741). Nothing is linked.
 
-usage: modern.py [--x64 [--crt DIR ...]] [--clang PATH] [--jobs N] [--syntax-only] [--errors N] [--verbose] [--show] [FILE ...]
+usage: modern.py [--x64 [--crt DIR ...]] [--fixes] [--clang PATH] [--jobs N] [--syntax-only] [--errors N] [--verbose] [--show] [FILE ...]
 
 Every .cpp and .c of src/ (or the files given) is compiled by clang as a Windows x86 compiler, `--target
 i686-pc-windows-msvc` with Microsoft's extensions and a modern MSVC's language rules (-fms-compatibility-version), against
@@ -20,6 +20,9 @@ leave what they compile unchanged. ide/README.md says how a modder uses it and w
 port build (GTA_PORT defined: the switch no matching build defines), with clang's 64-bit warnings on (X64_FLAGS:
 pointers cast to and from narrower integers, 64-bit values made 32-bit), and writes every file's diagnostics to
 build/modern-x64/diagnostics.txt: the port's inventory of what isn't 64-bit clean.
+
+--fixes defines GTA_FIXES as well: the fixes of PC's own bugs, which no matching build has (docs/decompiling.md,
+"Fixes (GTA_FIXES)"; build.py --nonmatching --fixes for cl's non-matching build).
 
 An x64 build compiles against a modern C runtime's headers (#4473): VC7's LIBCMT has no x64 build, so a 64-bit link
 takes a modern CRT, and VC7's headers fall short for x64 (SETJMP.H has no x64 jmp_buf, which rtpng.c's png_struct
@@ -267,6 +270,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("files", nargs="*", help="files of src/ (default: all of them)")
     parser.add_argument("--x64", action="store_true", help="compile for x86-64 into build/modern-x64/ (#4421)")
+    parser.add_argument("--fixes", action="store_true", help="define GTA_FIXES: the fixes of PC's own bugs")
     parser.add_argument("--crt", action="append", metavar="DIR",
                         help="--x64: a modern CRT's include folder, ahead of VC7's (default: GTASA_CRT, else wine's; "
                              "none: VC7's)")
@@ -279,8 +283,8 @@ def main():
     parser.add_argument("--show", action="store_true", help="print each file's clang command line, and compile nothing")
     args = parser.parse_args()
 
+    global OUTPUT, REPORT, OVERLAY, FIXED, FLAGS
     if args.x64:
-        global OUTPUT, REPORT, OVERLAY, FIXED, FLAGS
         OUTPUT = os.path.join(ROOT, "build", "modern-x64")
         REPORT = os.path.join(OUTPUT, "report.tsv")
         OVERLAY = os.path.join(OUTPUT, "headers.yaml")
@@ -289,6 +293,8 @@ def main():
         crt = modern_crt(args.crt)
     elif args.crt:
         sys.exit("--crt is for --x64: the x86 build's CRT is VC7's LIBCMT")
+    if args.fixes:
+        FLAGS = FLAGS + ["-DGTA_FIXES"]
     if not shutil.which(args.clang):
         sys.exit(f"{args.clang} isn't there: install clang (any recent one) or give --clang")
     clang = real_clang(args.clang)

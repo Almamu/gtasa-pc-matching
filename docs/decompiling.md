@@ -110,6 +110,20 @@ Moving code has broken things that a byte comparison can't see, so play a draft 
 pointer moves just like a real one, and CJ once disappeared with no fault at all. `tools/gen-asm.py` lists the values it
 refused to take for pointers in `build/false-pointers.txt`.
 
+## Fixes (GTA_FIXES)
+
+A bug that is PC's own, not something a port changes to run elsewhere, is fixed under `GTA_FIXES`, with the original's
+text in the `#else` (the user's ruling, 2026-12-01). `GTA_PORT` stays for port adaptations (architecture, platform). No
+matching build defines `GTA_FIXES`, so the bytes don't change. A non-matching build turns it on: `build.py
+--nonmatching --fixes` (and `link7.py --nonmatching --fixes`; `--fixes` without `--nonmatching` is refused),
+`modern.py --fixes`, and the ports' CMake option `GTASA_FIXES` (on by default; `-DGTASA_FIXES=OFF` gives PC's
+behaviour, bugs included).
+
+| Fix | Where | Issue |
+| --- | --- | --- |
+| The loading screen keeps its last splash until the load ends: PC moves to the next one every 5 s with no end test, so a load over about 35 s draws past `m_aSplashes`' 7 entries (a garbage texture pointer) | `CLoadingScreen::NewChunkLoaded` (loadingscreen.cpp) | #4676 |
+| The audio bank loader's requests finish in the order they were made: PC reads the CD stream channel's status again at each request, in slot order, so two requests for one bank slot can end the wrong way round and `CAudioEngine::InitialisePostLoading` waits for a bank for good | `CAEBankLoader::readAudioStreams` (AEPCBankLoader.cpp) | #4677 |
+
 ## Hand-written assembly
 
 A few functions were assembly in the original, and no compiler gives them: RenderWare's nine in `_rwcseg`

@@ -136,6 +136,12 @@ add_library(gtasa_port_flags INTERFACE)
 # PLATFORM_LINUX: the OS-specific code; GTA_PORT: the portable, architecture-dependent forms #4421 puts under it
 # (pointer-wide ids, the pools' slot checks), so a later x86-64 build needs no other switch
 target_compile_definitions(gtasa_port_flags INTERFACE PLATFORM_LINUX GTA_PORT NONMATCHING NOASM)
+# GTA_FIXES: the fixes of PC's own bugs (docs/decompiling.md, "Fixes (GTA_FIXES)"), on by default in the ports;
+# -DGTASA_FIXES=OFF builds PC's behaviour, bugs included
+option(GTASA_FIXES "Define GTA_FIXES: the fixes of PC's own bugs" ON)
+if(GTASA_FIXES)
+  target_compile_definitions(gtasa_port_flags INTERFACE GTA_FIXES)
+endif()
 # macOS: PLATFORM_LINUX names the shared POSIX layer (src/'s few tests of it mean "a port, no DirectX SDK"), and
 # PLATFORM_MACOS the Apple parts on top (docs/macos-port.md#platform-layer)
 if(APPLE)

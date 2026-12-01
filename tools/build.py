@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the game and compares it against the original.
 
-usage: build.py [--link-only] [--compact | --normal-sha256] [--nonmatching] [--no-pch] [--link7 | --ld]
+usage: build.py [--link-only] [--compact | --normal-sha256] [--nonmatching [--fixes]] [--no-pch] [--link7 | --ld]
 
 asm/ is what's linked until a function is in config/matched/, and then it's what cl makes of src/. GNU ld does the
 linking, as a linker script can put a function anywhere and give it any name, which Microsoft's linker can't, and what
@@ -50,7 +50,8 @@ either linker) has to have been made first. LINK7_BY_DEFAULT makes --link7 the d
 
 --nonmatching links everything in src/, matching or not, with NONMATCHING defined, wherever it ends up, so what moves
 things around has to work: the import tables come from import libraries instead of imports.py's, the header is the linker's own, and there's nothing
-to compare against.
+to compare against. --fixes (only with --nonmatching) also defines GTA_FIXES: the fixes of PC's own bugs, which no
+matching build has (docs/decompiling.md, "Fixes (GTA_FIXES)").
 
 The game's cl 13 files are compiled with a precompiled header (pch_flags), as the original was built with one (#2746):
 that's what gives a file's .bss the original's order. Its text is src/Game/precompiled.h's, the headers the original's
@@ -869,6 +870,31 @@ def inputs_digest(source, extra=()):
     return digest.digest()
 
 
+# GTA_FIXES: the fixes of PC's own bugs (the user's ruling, 2026-12-01), defined in a non-matching build only, on request:
+# build.py --nonmatching --fixes or link7.py --nonmatching --fixes set it (fixes_requested). Never in a matching build,
+# so never for a draft compiled into one
+FIXES = False
+
+
+def nonmatching_defines():
+    """What a NONMATCHING compile defines: NONMATCHING, and GTA_FIXES when --fixes asked for it."""
+    return ["/DNONMATCHING"] + (["/DGTA_FIXES"] if FIXES else [])
+
+
+def fixes_requested(argv):
+    """Sets FIXES for --fixes, which needs --nonmatching (exits without it), in this module and in the one tools import
+    as build (they're two when build.py is the script)."""
+    global FIXES
+    if "--fixes" not in argv:
+        return False
+    if "--nonmatching" not in argv:
+        sys.exit("--fixes is for the non-matching build only: GTA_FIXES is never defined in a matching one")
+    import build as imported
+
+    FIXES = imported.FIXES = True
+    return True
+
+
 def compile_key(source, nonmatching=False, extra=()):
     """What compile_source compiles a file with, extra flags made absolute (resolve_flags): (toolchain, flags, stem, the
     compile cache's file for it). The cache's name for an object covers the toolchain, the flags, the object's stem and
@@ -876,7 +902,7 @@ def compile_key(source, nonmatching=False, extra=()):
     stem = os.path.relpath(os.path.abspath(source), ROOT).replace(os.sep, "_").replace("/", "_").rsplit(".", 1)[0]
     extra = resolve_flags(extra)
     toolchain, flags = compiler(source)
-    flags = flags + (["/DNONMATCHING"] if nonmatching else []) + extra
+    flags = flags + (nonmatching_defines() if nonmatching else []) + extra
     pch = pch_flags(toolchain, flags, source)
     # the precompiled header by what it is, not where it is, so that a shared cache serves every checkout
     digest = empty_pch_digest(source) if second_pch_header(source) else pch_digest(pch_language(source))
@@ -1121,8 +1147,9 @@ def make_pch(flags, language, header, pch):
         # the flags are compiler()'s, NONMATCHING's and the extra ones, in that order (compile_key)
         base = compiler(PCH_CREATOR)[1]
         rest = list(flags[len(base):])
-        nonmatching = rest[:1] == ["/DNONMATCHING"]
-        extra = rest[1:] if nonmatching else rest
+        defines = nonmatching_defines()
+        nonmatching = rest[:len(defines)] == defines
+        extra = rest[len(defines):] if nonmatching else rest
         _, creator_flags, stem, cached = compile_key(PCH_CREATOR, nonmatching, extra)
         work = tempfile.mkdtemp(prefix="pch.", dir=PCH_FOLDER)
         try:
@@ -1210,7 +1237,7 @@ def compile_source(source, nonmatching=False, extra=(), output=None, cache=True)
     toolchain, flags, stem, cached = compile_key(source, nonmatching, extra)
     if f"/Fp{PCH_MADE}" in flags:
         # PCH_CREATOR, which makes the precompiled header (pch_flags)
-        base = compiler(source)[1] + (["/DNONMATCHING"] if nonmatching else []) + resolve_flags(extra)
+        base = compiler(source)[1] + (nonmatching_defines() if nonmatching else []) + resolve_flags(extra)
         return compile_creator(flags, stem, cached, output, cache, pch_path(base, ".cpp"))
     includes = [f"/I{vc7.winpath(path)}" for path in INCLUDES]
     path = os.path.join(output, stem + ".obj")
@@ -1239,7 +1266,7 @@ def compile_source(source, nonmatching=False, extra=(), output=None, cache=True)
 def assemble_source(source, stem, output, nonmatching=False, extra=()):
     """Hand-written asm of src/, for a function whose original was assembly: assembled by ML as asm/ is, and then each
     function given a section of its own (coff.split_functions), so that it's placed and compared as cl's code is."""
-    flags = vc7.ML_FLAGS + (["/DNONMATCHING"] if nonmatching else []) + list(extra)
+    flags = vc7.ML_FLAGS + (nonmatching_defines() if nonmatching else []) + list(extra)
     path = os.path.join(output, stem + ".obj")
     assembled = os.path.join(output, stem + ".ml.obj")
     for old in (path, assembled):
@@ -1277,7 +1304,7 @@ def frame_table(source, symbol, nonmatching=False, extra=(), output=None):
     output = output or private_folder("frame")
     os.makedirs(output, exist_ok=True)
     toolchain, flags = compiler(source)
-    flags = flags + (["/DNONMATCHING"] if nonmatching else []) + resolve_flags(extra)
+    flags = flags + (nonmatching_defines() if nonmatching else []) + resolve_flags(extra)
     flags = flags + pch_flags(toolchain, flags, source)
     includes = [f"/I{vc7.winpath(path)}" for path in INCLUDES]
     listing = os.path.join(output, "frame.asm")
@@ -1796,6 +1823,7 @@ def main():
         sys.exit("\n".join(problems + ["the toolchain isn't all there: README.md's \"Getting started\" says where "
                                         "each piece comes from"]))
     nonmatching = "--nonmatching" in sys.argv
+    fixes_requested(sys.argv)
     files = nonmatching_sources() if nonmatching else sources()
     if nonmatching:
         placed = read_placed(True)
