@@ -271,9 +271,12 @@ render queue on a desktop GL context, and **Vulkan**, the same driver with its V
 `tools/modernrender.py` builds the other two and has the details:
 
 - RWMBR's units are compiled by clang as the Linux port compiles them, with `port/windows/renderer`'s Win32 layer: the
-  WGL context on the game's own window (no SDL), Win32 threads for the render queue, the desktop's modes as
-  full-screen ones shown in a window without borders over the monitor, and an `IDirect3DDevice9` with the gamma ramp
-  and caps `osw.cpp` asks for. Windows has no GL ES: the context is OpenGL 4.1 or later, which reads the GL ES 2
+  WGL context on the game's own window (no SDL), Win32 threads for the render queue, the display's modes as
+  full-screen ones (#4725: the display's mode is changed, at `GetRefreshRate`'s rate, and the desktop's comes back when
+  the game loses the focus and at its end, as D3D9 does; the desktop's own size, a failed change or
+  `GTASA_PORT_BORDERLESS=1` is a window without borders over the monitor), and an `IDirect3DDevice9` with the gamma
+  ramp and caps `osw.cpp` asks for. `psGrabScreen` (the gallery's photos, `RwGrabScreen`) takes the camera raster's
+  pixels, which RWMBR's camera lock reads back from the frame. Windows has no GL ES: the context is OpenGL 4.1 or later, which reads the GL ES 2
   shaders (`#version 100`); `gl_win32.cpp`, written from `GLES2/gl2.h` at each build, looks every GL ES function up
   in the context, so nothing of `opengl32.dll` is imported and a D3D9 start never loads it.
 - Both drivers define the same names (`_rwDeviceGetHandle`, the D3D9 entry points the game calls, the plugins'
