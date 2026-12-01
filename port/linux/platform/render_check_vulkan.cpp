@@ -37,9 +37,9 @@ struct Check
     uint32_t family;
 
     Check()
-        : instance(VK_NULL_HANDLE), surface(VK_NULL_HANDLE), physical(VK_NULL_HANDLE), device(VK_NULL_HANDLE),
-          swapchain(VK_NULL_HANDLE), pool(VK_NULL_HANDLE), acquired(VK_NULL_HANDLE), drawn(VK_NULL_HANDLE),
-          fence(VK_NULL_HANDLE), family(0)
+        : instance(0), surface(0), physical(0), device(0),
+          swapchain(0), pool(0), acquired(0), drawn(0),
+          fence(0), family(0)
     {
     }
 
@@ -247,7 +247,7 @@ struct Check
         if (!Ok(vkAllocateCommandBuffers(device, &allocate, &cmd), "vkAllocateCommandBuffers"))
             return false;
         uint32_t index;
-        if (!Ok(vkAcquireNextImageKHR(device, swapchain, UINT64_MAX, acquired, VK_NULL_HANDLE, &index),
+        if (!Ok(vkAcquireNextImageKHR(device, swapchain, UINT64_MAX, acquired, 0, &index),
                 "vkAcquireNextImageKHR"))
             return false;
         VkCommandBufferBeginInfo begin = {VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO};
