@@ -918,7 +918,10 @@ to scale the game's back buffer to it, so a full-screen window's size changes do
 Setting a mode (`RwEngineSetVideoMode`, the menu's `RwD3D9ChangeVideoMode`) goes to `PortWindowSetVideoMode`.
 The menu's change (`CSettings__SetCurrentVideoMode`) then resizes the camera to the mode's size (`rsCAMERASIZE`)
 before the post effects size their front buffer from it, as PC's `SetWindowPos` does through its synchronous
-`WM_SIZE`; SDL's resize event comes a loop later, and never while full screen. The game's `CameraSize` resizes a
+`WM_SIZE`; SDL's resize event comes a loop later, and never while full screen. The clang Windows exe compiles PC's
+own `CSettings__SetCurrentVideoMode`, so there the window layer (`window_win32.cpp`'s `PortWindowSetVideoMode`) sends
+the mode's `WM_SIZE` itself: its full-screen window covers the monitor whatever the mode, and without it the front
+buffer kept the old mode's size, the colour filter lighting only that rectangle of a larger mode (#4780). The game's `CameraSize` resizes a
 camera raster by writing its width and height alone, so RWMBR's camera lock takes the stride from the width, and its
 raster copy (the camera into the front buffer, `CPostEffects::Render`) is clipped to the destination (#4637). The
 GPU copy (`OpenGLCopyCameraToTexture`, both backends) takes its columns from the camera's width too, not its stride:

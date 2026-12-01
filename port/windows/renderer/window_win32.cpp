@@ -375,6 +375,13 @@ void PortWindowSetVideoMode(const PortVideoMode &mode)
         SetWindowPos(window, HWND_TOP, 0, 0, rect.right - rect.left, rect.bottom - rect.top,
                      SWP_NOMOVE | SWP_FRAMECHANGED | SWP_SHOWWINDOW);
     }
+    // PC's D3D9 device shows a mode in a window of the mode's size, and that SetWindowPos's WM_SIZE (sent at once)
+    // resizes the camera (osw.cpp's MainWndProc: rsCAMERASIZE) before CSettings__SetCurrentVideoMode's
+    // SetupBackBufferVertex sizes the post effects' front buffer from the camera. Here a full-screen window covers the
+    // monitor whatever the mode, so it sends no WM_SIZE when its size stays (or one of the monitor's size), and the
+    // front buffer kept the old mode's size: the colour filter lit only that rectangle of a larger mode, and copied
+    // the screen at the old size into a smaller one (#4780). The mode's size is sent last, as D3D9's window would.
+    SendMessageA(window, WM_SIZE, SIZE_RESTORED, MAKELPARAM(mode.width, mode.height));
 }
 
 void PortWindowGetDrawableSize(int *width, int *height)
