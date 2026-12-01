@@ -870,9 +870,17 @@ void *PortWindowGLGetProcAddress(const char *name) { return SDL_GL_GetProcAddres
 
 // $GTASA_PORT_RENDER_CHECK: the window and its GL ES 2.0 context, as the renderer makes them, one cleared frame, and
 // out, before the data folder is looked for (no game files needed): the CI's check that the GL ES context starts
-// (Mesa's llvmpipe on SDL's offscreen driver on Linux, .github/workflows/linux-port.yml)
+// (Mesa's llvmpipe on SDL's offscreen driver on Linux, .github/workflows/linux-port.yml). With $GTASA_RENDERER=vulkan,
+// in a build with the Vulkan backend, the Vulkan renderer's (render_check_vulkan.cpp, #4718)
 int PortWindowRenderCheck()
 {
+#if defined(GTASA_PORT_VULKAN)
+    const char *renderer = getenv("GTASA_RENDERER");
+    if (renderer && strcmp(renderer, "vulkan") == 0) {
+        vulkanWindow = true;
+        return PortWindowVulkanRenderCheck();
+    }
+#endif
     typedef const unsigned char *(*GetStringFunction)(unsigned);
     typedef void (*ClearColorFunction)(float, float, float, float);
     typedef void (*ClearFunction)(unsigned);

@@ -5,7 +5,9 @@
 # docs/linux-port.md#dependencies list. Each is started with no game files: it must get to the data-folder check and
 # exit with its message (port/linux/tools/start-check.sh). The SDL2 builds then make their window and GL ES 2.0 context
 # on SDL's offscreen driver, through EGL on Mesa's llvmpipe, and clear and show a frame (GTASA_PORT_RENDER_CHECK,
-# port/linux/tools/render-check.sh).
+# port/linux/tools/render-check.sh). The nix builds have the Vulkan backend too (GTASA_PORT_VULKAN=on, #4687): they
+# run the check once more with it (GTASA_RENDERER=vulkan, #4718), a Vulkan device and swapchain on the offscreen
+# driver's headless surface, on Mesa's lavapipe (the nix shell's VK_DRIVER_FILES).
 #
 # Separate from verify.yml, whose `gates` stays the one required check: this runs on pull requests that touch the port
 # or src/ (which the port compiles), and by hand. It needs no secrets, and no game files: the SDK headers the port
@@ -49,18 +51,20 @@ jobs:
             packages: nix
             shell-args: ''
             cmake-args: >-
-              -DGTASA_PORT_WINDOW=sdl2 -DGTASA_PORT_RENDERER=gles2 -DGTASA_PORT_AUDIO=openal
+              -DGTASA_PORT_WINDOW=sdl2 -DGTASA_PORT_RENDERER=gles2 -DGTASA_PORT_VULKAN=on -DGTASA_PORT_AUDIO=openal
               -DGTASA_PORT_USERTRACKS=ffmpeg -DGTASA_PORT_MOVIES=ffmpeg
             machine: 'Intel 80386'
             render-check: true
+            vulkan: true
           - name: x86-64
             packages: nix
             shell-args: '--arg x64 true'
             cmake-args: >-
-              -DGTASA_PORT_ARCH=x86_64 -DGTASA_PORT_WINDOW=sdl2 -DGTASA_PORT_RENDERER=gles2 -DGTASA_PORT_AUDIO=openal
-              -DGTASA_PORT_USERTRACKS=ffmpeg -DGTASA_PORT_MOVIES=ffmpeg
+              -DGTASA_PORT_ARCH=x86_64 -DGTASA_PORT_WINDOW=sdl2 -DGTASA_PORT_RENDERER=gles2 -DGTASA_PORT_VULKAN=on
+              -DGTASA_PORT_AUDIO=openal -DGTASA_PORT_USERTRACKS=ffmpeg -DGTASA_PORT_MOVIES=ffmpeg
             machine: 'Advanced Micro Devices X86-64'
             render-check: true
+            vulkan: true
           - name: i386 headless
             packages: nix
             shell-args: ''
@@ -119,6 +123,9 @@ jobs:
         run: |
           $PORT_RUN 'clang --version | head -1; cmake --version | head -1
             pkg-config --modversion sdl2 glesv2 egl openal vorbisfile libavformat libavcodec libswresample'
+          if [ "${{ matrix.vulkan }}" = true ]; then
+            $PORT_RUN 'pkg-config --modversion vulkan shaderc; echo "VK_DRIVER_FILES=$VK_DRIVER_FILES"'
+          fi
 
       - name: Restore the toolchain zip
         uses: actions/cache/restore@v4
@@ -179,6 +186,16 @@ jobs:
             start_env="__EGL_VENDOR_LIBRARY_FILENAMES=$vendor"
           fi
           GTASA_START_ENV="$start_env" GTASA_RENDER_EXPECT=llvmpipe bash port/linux/tools/render-check.sh build/linux/gta_sa
+
+      # the Vulkan backend's (#4718): the nix shell's lavapipe, whose device is named llvmpipe too
+      - name: The Vulkan renderer's start on lavapipe
+        if: matrix.vulkan
+        timeout-minutes: 10
+        run: |
+          driver=$($PORT_RUN 'echo $VK_DRIVER_FILES')
+          [ -f "$driver" ] || { echo "::error::no lavapipe ICD file in the nix shell ($driver)"; exit 1; }
+          GTASA_START_ENV="GTASA_RENDERER=vulkan VK_DRIVER_FILES=$driver" GTASA_RENDER_EXPECT=llvmpipe \
+            bash port/linux/tools/render-check.sh build/linux/gta_sa
 
       - name: Upload the executable
         run: tar -C build/linux -czf "$RUNNER_TEMP/gta_sa.tar.gz" gta_sa

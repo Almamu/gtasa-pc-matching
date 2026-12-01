@@ -24,24 +24,38 @@
 // defined in ../RenderQueue.cpp, set by rqInit
 extern int RQMaxBones;
 
+// a piece of one of RQVKMemory.cpp's blocks
+struct VKAllocation
+{
+    VkDeviceMemory memory = VK_NULL_HANDLE;
+    VkDeviceSize offset = 0, size = 0;
+    void *mapped = NULL;  // where it's host-visible
+    void *block = NULL;
+    uint32_t type = 0;
+    bool linear = false;
+};
+
 // an image and its view, with what the backend tracks of it
 struct VKImage
 {
     VkImage image = VK_NULL_HANDLE;
-    VkDeviceMemory memory = VK_NULL_HANDLE;
+    VKAllocation memory;
     VkImageView view = VK_NULL_HANDLE;
     VkFormat format = VK_FORMAT_UNDEFINED;
     VkImageAspectFlags aspect = VK_IMAGE_ASPECT_COLOR_BIT;
     VkImageLayout layout = VK_IMAGE_LAYOUT_UNDEFINED;
     unsigned width = 0, height = 0, mips = 1;
     bool drawnTo = false;  // written as an attachment since the last barrier: sampling it needs one
+    bool sampled = false;  // sampled since it was last drawn to: drawing to it again waits for those reads
+    unsigned recorded = 0;  // the vkFrameSerial of the last frame whose commands use it (its uploads are then theirs)
+    unsigned uploaded = 0;  // the upload commands' batch (RQVKDevice.cpp) that turns it to SHADER_READ_ONLY_OPTIMAL
 };
 
-// a buffer in host-visible memory, mapped
+// a buffer and its memory (mapped where it's host-visible)
 struct VKBuffer
 {
     VkBuffer buffer = VK_NULL_HANDLE;
-    VkDeviceMemory memory = VK_NULL_HANDLE;
+    VKAllocation memory;
     void *mapped = NULL;
     VkDeviceSize size = 0;
 };
@@ -75,10 +89,20 @@ extern PFN_vkCmdPushDescriptorSetKHR cmdPushDescriptorSet;
 VkCommandBuffer Cmd();
 // ends the dynamic rendering if it's on (transfers and barriers come outside it)
 void EndRendering();
-// a full memory barrier between what's recorded and what's next (outside a rendering)
-void Barrier();
-// the image into a layout, with a full barrier
-void Transition(VKImage &image, VkImageLayout layout);
+// a barrier between what's recorded and what's next (outside a rendering), from the stages and accesses before it to
+// those after
+void Barrier(VkPipelineStageFlags srcStages, VkAccessFlags srcAccess, VkPipelineStageFlags dstStages,
+             VkAccessFlags dstAccess);
+// the image into a layout, with a barrier from what its old layout is for to what its new one is (in the frame's
+// commands, or with cmd those of another command buffer)
+void Transition(VKImage &image, VkImageLayout layout, VkCommandBuffer cmd = VK_NULL_HANDLE);
+// the frame's upload commands (RQVKDevice.cpp): a command buffer submitted before the frame's own, for copies into
+// buffers and images that the frame's commands haven't used yet (so nothing ends a rendering for them). Its end makes
+// the copies visible to every later command; UploadImage's images are turned to SHADER_READ_ONLY_OPTIMAL there
+VkCommandBuffer UploadCmd();
+// a texture's mip copied in by the upload commands where its image isn't used by the frame's commands yet (true), or
+// false: the caller copies it in the frame's commands
+bool UploadImage(VKImage &image, VkBuffer buffer, const VkBufferImageCopy &copy);
 // the rendering on the selected target, begun if it isn't
 void BeginRendering();
 // the data of this frame's commands
@@ -88,13 +112,57 @@ void Defer(std::function<void()> destroy);
 // submits what's recorded and waits for it (a read-back); recording goes on after it
 void SubmitAndWait();
 
+// RQVKMemory.cpp's: what memory is for, and a piece of a block for it
+enum MemoryUse
+{
+    MEMORY_DEVICE,  // the GPU's own (device-local)
+    MEMORY_SHARED,  // written by the host and device-local where there's such memory (integrated GPUs, CPUs)
+    MEMORY_UPLOAD,  // written by the host (the frame's ring, staging)
+    MEMORY_READBACK,  // read by the host (cached where there's such memory)
+};
+void MemoryInit();
+void MemoryShutdown();
 uint32_t MemoryType(uint32_t typeBits, VkMemoryPropertyFlags properties);
-bool CreateBuffer(VKBuffer &buffer, VkDeviceSize size, VkBufferUsageFlags usage);
+bool HasMemory(VkMemoryPropertyFlags flags);
+bool AllocateMemory(const VkMemoryRequirements &requirements, MemoryUse use, bool linear, VKAllocation &allocation);
+void FreeMemory(VKAllocation &allocation);
+// a buffer in memory for that use (mapped where it's host-visible)
+bool CreateBuffer(VKBuffer &buffer, VkDeviceSize size, VkBufferUsageFlags usage, MemoryUse use = MEMORY_UPLOAD);
+// a buffer with its data, for vertices or indices: device-local, filled through the frame's ring and the upload
+// commands, or written in place where the device's memory is the host's ($GTASA_PORT_VULKAN_STAGING=1 or 0 forces
+// one or the other)
+bool CreateStaticBuffer(VKBuffer &buffer, const void *data, VkDeviceSize size, VkBufferUsageFlags usage);
 void DestroyBuffer(VKBuffer &buffer);  // deferred
+void FreeBufferNow(VKBuffer &buffer);  // once nothing uses it
 bool CreateImage(VKImage &image, unsigned width, unsigned height, unsigned mips, VkFormat format,
                  VkImageUsageFlags usage, VkImageAspectFlags aspect, const VkComponentMapping *swizzle = NULL);
 void DestroyImage(VKImage &image);  // deferred
 VkShaderModule CompileGLSL(const std::string &source, bool vertex, const char *name);
+
+// the caches on disk (RQVKCache.cpp, #4717): the pipeline cache every pipeline is made with, loaded at the start and
+// saved when it has grown (at most every 300 frames, or forced), and the SPIR-V of each GLSL source
+extern VkPipelineCache pipelineCache;
+void CacheInit();
+void CachePipelineMade();
+void CacheSave(int frame, bool force);
+uint64_t SPIRVKey(const std::string &source, bool vertex);
+bool CacheLoadSPIRV(uint64_t key, std::vector<uint32_t> &code);
+void CacheStoreSPIRV(uint64_t key, const void *code, size_t size);
+
+// $GTASA_PORT_VULKAN_STATS: a line a frame on stderr (RQVKDevice.cpp's Present) with the frame's time on the render
+// queue's thread and these counters, for the measurements of #4716/#4717
+struct Stats
+{
+    unsigned memoryLive;  // VkDeviceMemory allocations alive (maxMemoryAllocationCount's count)
+    unsigned memoryMade;  // vkAllocateMemory calls, in all
+    unsigned compiles;  // GLSL compiled by shaderc
+    unsigned spirvLoads;  // SPIR-V read from the cache instead (RQVKCache.cpp)
+    unsigned long long compileNs;
+    unsigned pipelines;  // pipelines made
+    unsigned long long pipelineNs;
+};
+extern Stats stats;
+extern bool statsEnabled;
 
 // the back buffer's images (RQVKDevice.cpp)
 VKImage *BackColor();

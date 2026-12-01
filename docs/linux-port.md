@@ -449,7 +449,31 @@ nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux -DG
 - **Device** (`RQVKDevice.cpp`): Vulkan 1.3 (dynamic rendering, extended dynamic state) with `VK_KHR_push_descriptor`,
   on SDL2's Vulkan surface (`PortWindowCreateVulkanSurface`; the window is made with `SDL_WINDOW_VULKAN`). Two frames in
   flight, each a command buffer, a fence and a ring of host-visible buffers for the frame's data (client-side vertices
-  and indices, uniform blocks, uploads). `$GTASA_PORT_VULKAN_DEVICE` picks a device by its number.
+  and indices, uniform blocks, uploads), and an upload command buffer submitted before the frame's own (below).
+  `$GTASA_PORT_VULKAN_DEVICE` picks a device by its number.
+- **Memory** (`RQVKMemory.cpp`, #4716): a few large `VkDeviceMemory` blocks (64 MiB, or an eighth of a smaller heap) per
+  memory type, kept apart for buffers and images, each handed out by a first-fit free list; a request of half a block
+  or more gets a block of its own. A grove scene needs 2 allocations where it took 2,800 (real GPUs cap them at
+  `maxMemoryAllocationCount`, often 4,096). An empty block is freed when its pool has another empty one.
+- **Uploads** (#4716): static vertex and index buffers are device-local, filled from the frame's ring by the upload
+  command buffer, which runs before the frame's commands (each update makes a new buffer, so a draw recorded before it
+  still reads the old one, as on GL); on a device whose memory is the host's (an integrated GPU, lavapipe) they're
+  written in place. `$GTASA_PORT_VULKAN_STAGING=1` or `0` forces one or the other. A texture's mips go through the upload
+  commands too unless the frame's commands already used its image (then they're copied in place, as before), so
+  streaming no longer ends the rendering for each mip.
+- **Barriers** (#4716): each is from the stages and accesses that wrote to those that read (a render target drawn to
+  then sampled, a clear then drawn to, the back buffer before the swap's pass and its copies), and a layout change's
+  from what its old layout is for to what its new one is; drawing to a target that was sampled waits for those reads.
+  No full `ALL_COMMANDS` memory barrier is left.
+- **Caches on disk** (`RQVKCache.cpp`, #4717), in `PortCacheDirectory()`'s `vulkan/` (`$XDG_CACHE_HOME/gtasa-pc`, else
+  `~/.cache/gtasa-pc`; the user folder's `cache/` when `$GTASA_USER_DIR` is set, so a test run keeps its own): each
+  shader's SPIR-V (`spirv/<hash>.spv`, keyed by its GLSL source and stage; a second start compiles nothing), and the
+  `VkPipelineCache` (`pipelines-<vendor>-<device>-<pipelineCacheUUID>.bin`, loaded if its header is the device's,
+  saved at most every 300 frames when pipelines were made). Files are written under a temporary name and renamed.
+  `$GTASA_PORT_VULKAN_CACHE=0` turns both off.
+- **Measurement**: `$GTASA_PORT_VULKAN_STATS` prints a line a frame (`vkstats:`): the frame's time on the render
+  queue's thread, the live and total `VkDeviceMemory` allocations, shaderc's compiles and SPIR-V cache loads, and the
+  pipelines made, with the time in each.
 - **Row order is GL's.** Nothing is flipped as it's drawn: the vertex shaders keep GL's clip space (only the depth is
   mapped from -w..w to 0..w), so every image's first row is the bottom one, as in a GL framebuffer; viewports and
   scissors take GL's numbers, GL's counter-clockwise front faces are Vulkan's clockwise ones, the camera textures'
@@ -477,10 +501,15 @@ nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux -DG
 - **Glue:** `glue/rwmbr_os.cpp` is what both backends share (OS layer, start-up, the back buffer's size, screenshots'
   frames, the gamma table, vsync); `glue/rwmbr_gl.cpp` is GL's context, back buffer and swap; Vulkan's are in
   `RQVKDevice.cpp`. `RQCaps` and `RQMaxBones` are `rq/RenderQueue.cpp`'s, set by each backend's `rqInit`.
-- **Not yet** (#4687's sub-issues): a memory allocator (each buffer and image is its own allocation: fine on lavapipe,
-  too many for some GPUs' `maxMemoryAllocationCount`), an on-disk SPIR-V/pipeline cache, the render check
-  (`$GTASA_PORT_RENDER_CHECK` is GL's), the window screenshot (`$GTASA_PORT_SCREENSHOT_WINDOW`), CI, real-GPU testing,
-  and the aarch64 and macOS (MoltenVK) builds.
+- **Test tools** (#4718): `$GTASA_PORT_RENDER_CHECK` with `$GTASA_RENDERER=vulkan` is
+  `platform/render_check_vulkan.cpp`'s: the window's instance, the device the backend would take, a swapchain and one
+  frame cleared and presented (on SDL's offscreen driver, a headless surface); `$GTASA_PORT_SCREENSHOT_WINDOW`'s frames
+  are the swapchain image as presented, copied out before the present. CI's nix builds run it on lavapipe
+  ([CI](#ci)).
+- **Not yet** (#4687's sub-issues): real-GPU testing (#4719), the aarch64 and macOS (MoltenVK) builds, a list of the
+  pipelines seen to make them all at the start (on a real GPU, where making a pipeline is what costs; lavapipe compiles
+  its shaders at the first draw, where Mesa's own disk cache keeps them), and `VK_EXT_vertex_input_dynamic_state` to
+  cut the pipelines' vertex-layout variants.
 
 Testing runs on Mesa's lavapipe (software Vulkan; the nix shell points `VK_DRIVER_FILES` at it). The validation
 layers are not a dependency (not approved). GL against Vulkan, each built with the scene hook (`side-by-side.py linux`
@@ -788,7 +817,11 @@ python3 tools/build.py --nonmatching --link7     # the Windows exe with the hook
 cmake --build build/linux                        # the port with the hook
 python3 port/linux/tools/side-by-side.py all build/link7/gta_sa_nonmatching.exe build/linux/gta_sa --out <dir> --work <dir>
 python3 port/linux/tools/side-by-side.py saves build/link7/gta_sa_nonmatching.exe build/linux/gta_sa --out <dir> --work <dir>
+python3 port/linux/tools/side-by-side.py renderers build/linux/gta_sa --out <dir>   # GL ES 2 against Vulkan (#4718)
 ```
+
+The port's runs skip the start-up selection window (`GTASA_PORT_SELECT=skip`, #4686); `linux --renderer` and
+`renderers` choose the backend with `GTASA_RENDERER` (the Vulkan runs need `VK_DRIVER_FILES`, as the nix shell sets).
 
 - **The hook** (`$GTASA_SCENE`): every cutscene is skipped (`IsCutsceneSkipButtonBeingPressed`); 100 frames after the
   last one, the scene is loaded around a fixed camera (`CStreaming::LoadScene`), the main map's area set (a new game
@@ -1025,7 +1058,7 @@ EAX 4.0, DirectX) come from the public toolchain zip, checked against `config/de
 - `build (i386)` and `build (x86-64)`: the nix shell (`--arg x64 true` for x86-64), configured with each layer forced
   (`-DGTASA_PORT_WINDOW=sdl2 -DGTASA_PORT_RENDERER=gles2 -DGTASA_PORT_AUDIO=openal -DGTASA_PORT_USERTRACKS=ffmpeg
   -DGTASA_PORT_MOVIES=ffmpeg`), so a library that goes missing fails the configure rather than falling back to a null
-  layer; `build (i386 headless)`: `-DGTASA_PORT_WINDOW=headless`; `build (i386, Ubuntu's packages)`: a clean
+  layer, and `-DGTASA_PORT_VULKAN=on` (the Vulkan backend, #4687); `build (i386 headless)`: `-DGTASA_PORT_WINDOW=headless`; `build (i386, Ubuntu's packages)`: a clean
   `ubuntu:24.04` container with the [Dependencies](#dependencies) Debian/Ubuntu line, `CC=clang CXX=clang++` and
   `PKG_CONFIG_LIBDIR=/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig`, the way the README gives for a
   distribution. A container, because the runner image's own amd64 `-dev` packages keep the i386 ones from installing
@@ -1041,7 +1074,10 @@ EAX 4.0, DirectX) come from the public toolchain zip, checked against `config/de
   and shows one frame, and exits 0 if GL reported no error (the same check as the macOS port's, #4679). It runs on
   SDL's offscreen video driver, so EGL with no X server, and must report Mesa's llvmpipe. Nix's Mesa isn't where
   libglvnd looks outside NixOS (`/run/opengl-driver`), so EGL is given its vendor file
-  (`__EGL_VENDOR_LIBRARY_FILENAMES`, from the shell's `$buildInputs`); Ubuntu's is found as it is.
+  (`__EGL_VENDOR_LIBRARY_FILENAMES`, from the shell's `$buildInputs`); Ubuntu's is found as it is. The nix builds
+  run it again with `GTASA_RENDERER=vulkan` (#4718): the window's Vulkan instance, the device the backend would take,
+  a swapchain on the offscreen driver's headless surface and one cleared, presented frame, on the nix shell's lavapipe
+  (its `VK_DRIVER_FILES`, given in `GTASA_START_ENV`; lavapipe's device is named llvmpipe too).
 - Each job uploads `gta_sa` as an artifact, kept 7 days.
 
 Locally (with `bwrap` per the sandbox rule; neither needs a display):
@@ -1050,6 +1086,7 @@ Locally (with `bwrap` per the sandbox rule; neither needs a display):
 bash port/linux/tools/start-check.sh build/linux/gta_sa
 GTASA_START_ENV=__EGL_VENDOR_LIBRARY_FILENAMES=<Mesa>/share/glvnd/egl_vendor.d/50_mesa.json \
   bash port/linux/tools/render-check.sh build/linux/gta_sa
+GTASA_START_ENV="GTASA_RENDERER=vulkan VK_DRIVER_FILES=$VK_DRIVER_FILES" bash port/linux/tools/render-check.sh build/linux/gta_sa
 ```
 
 ## Inventory

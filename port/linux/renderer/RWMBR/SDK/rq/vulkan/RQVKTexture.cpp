@@ -315,10 +315,17 @@ void PrepareTextures(VKShader *shader)
         }
         else if (tex->image.drawnTo)
         {
+            // a render target drawn to (or copied into), then sampled
             EndRendering();
-            Barrier();
+            Barrier(VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_TRANSFER_BIT,
+                    VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_TRANSFER_WRITE_BIT,
+                    VK_PIPELINE_STAGE_VERTEX_SHADER_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
+                    VK_ACCESS_SHADER_READ_BIT);
             tex->image.drawnTo = false;
         }
+        tex->image.recorded = vkFrameSerial;
+        if (tex->isTarget)
+            tex->image.sampled = true;
     }
 }
 
@@ -589,9 +596,6 @@ void RQ_Command_rqTextureMip(char *&qData)
         convertHeight = RQMax(height, 4u);
     }
     VKSlice slice = ConvertMip(tex, convertWidth, convertHeight, imgData, size, bytes);
-    vk::EndRendering();
-    if (tex->image.layout != VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL)
-        vk::Transition(tex->image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
     VkBufferImageCopy copy = {};
     copy.bufferOffset = slice.offset;
     copy.bufferRowLength = convertWidth != width ? convertWidth : 0;
@@ -602,6 +606,13 @@ void RQ_Command_rqTextureMip(char *&qData)
     copy.imageExtent.width = width;
     copy.imageExtent.height = height;
     copy.imageExtent.depth = 1;
+    // through the upload commands, before the frame's, unless the frame's commands have used the image already (a
+    // texture changed after it was drawn with: GL's later draws see the new mip, the earlier ones the old)
+    if (!tex->isTarget && vk::UploadImage(tex->image, slice.buffer, copy))
+        return;
+    vk::EndRendering();
+    if (tex->image.layout != VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL)
+        vk::Transition(tex->image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
     vkCmdCopyBufferToImage(vk::Cmd(), slice.buffer, tex->image.image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &copy);
 }
 
@@ -637,7 +648,12 @@ void RQ_Command_rqTargetCreate(char *&qData)
                                     &depthRange);
         vk::Transition(target->depth, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL);
     }
-    vk::Barrier();
+    // the colour's clear, before it's drawn to or sampled
+    vk::Barrier(VK_PIPELINE_STAGE_TRANSFER_BIT, VK_ACCESS_TRANSFER_WRITE_BIT,
+                VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT |
+                    VK_PIPELINE_STAGE_TRANSFER_BIT,
+                VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT |
+                    VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_TRANSFER_READ_BIT | VK_ACCESS_TRANSFER_WRITE_BIT);
 }
 
 void RQ_Command_rqTargetSelect(char *&qData)
@@ -685,8 +701,12 @@ void RQ_Command_rqTextureFromBackBuffer(char *&qData)
     VkImageLayout layout = texture->image.layout;
     if (layout != VK_IMAGE_LAYOUT_GENERAL)
         vk::Transition(texture->image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
-    else
-        vk::Barrier();
+    // the back buffer's drawing before the copy reads it; a target texture's draws and samples before it's written
+    vk::Barrier(VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT |
+                    VK_PIPELINE_STAGE_TRANSFER_BIT,
+                VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT,
+                VK_ACCESS_TRANSFER_READ_BIT | VK_ACCESS_TRANSFER_WRITE_BIT);
+    texture->image.recorded = vkFrameSerial;
     VkImageBlit blit = {};
     blit.srcSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
     blit.srcSubresource.layerCount = 1;
@@ -710,7 +730,11 @@ void RQ_Command_rqTextureFromBackBuffer(char *&qData)
     }
     vkCmdBlitImage(vk::Cmd(), back->image, VK_IMAGE_LAYOUT_GENERAL, texture->image.image, texture->image.layout, 1,
                    &blit, VK_FILTER_NEAREST);
-    vk::Barrier();
+    // the copy before the texture is sampled (or drawn to, a target's) and the back buffer drawn to again
+    vk::Barrier(VK_PIPELINE_STAGE_TRANSFER_BIT, VK_ACCESS_TRANSFER_WRITE_BIT | VK_ACCESS_TRANSFER_READ_BIT,
+                VK_PIPELINE_STAGE_VERTEX_SHADER_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT |
+                    VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
+                VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT);
 }
 
 void RQ_Command_rqTargetViewport(char *&qData)
