@@ -1,9 +1,8 @@
-// What RWMBR's driver (driver/mbr, rq, rq/es2, gl2toes2) calls outside itself, on Linux: Android's OS layer (OS_*:
-// threads, mutexes, semaphores, the screen and its swap), the texture database's string hash, and the start-up
-// Android's osw.cpp does before RenderWare opens (the render queue, its GL thread, rqInit).
-//
-// The GL ES 2 backend's own parts (its context, the back buffer's framebuffer, the swap and the gamma ramp's
-// draw) are in rwmbr_gl.cpp, part of that backend (rq/RQBackend.h, #4685).
+// What RWMBR's driver (driver/mbr, rq, rq/es2 or rq/vulkan, gl2toes2) calls outside itself, on Linux: Android's OS
+// layer (OS_*: threads, mutexes, semaphores, the screen), the texture database's string hash, and the start-up
+// Android's osw.cpp does before RenderWare opens (the render queue, its thread, rqInit); and what both backends share
+// (the back buffer's size, the screenshots' frames, the gamma ramp's table, the swap's vsync). Each backend's own
+// part, the context, the back buffer and the swap, is in rwmbr_gl.cpp (GL ES 2) or rq/vulkan/RQVKDevice.cpp (Vulkan).
 #include <rwcore.h>
 
 #include <pthread.h>
@@ -171,7 +170,8 @@ void OS_ThreadWait(OSThreadHandle untilFinished) { pthread_join(*(pthread_t *)un
 void OS_ThreadSetValue(void *value) { threadValue = value; }
 void OS_ThreadSleep(int uS) { usleep(uS); }
 
-// The backend's context follows the render queue: the main thread lets go of it, the queue's thread takes it
+// The renderer's context follows the render queue: the main thread lets go of it, the queue's thread takes it (GL's;
+// Vulkan's device has no current thread)
 void OS_ThreadMakeCurrent() { PortRendererMakeCurrent(true); }
 
 void OS_ThreadUnmakeCurrent() { PortRendererMakeCurrent(false); }
@@ -183,14 +183,6 @@ OSDeviceChip OS_SystemChip() { return OSDC_UnknownAndroid; }
 namespace {
 
 volatile int wantedWidth = 640, wantedHeight = 480;
-// the flip's rwRASTERFLIPWAITVSYNC (#4654), set by the main thread between the render queue's finish and its
-// rqSwapBuffers: the next finish waits for that swap, so it's never set again while a swap reads it
-bool swapVsync;
-
-pthread_mutex_t gammaMutex = PTHREAD_MUTEX_INITIALIZER;
-unsigned char gammaTable[256 * 3];  // red, green and blue of each entry, 8 bits as they're scanned out
-unsigned gammaVersion;
-bool gammaIdentity = true;
 
 }  // namespace
 
@@ -203,13 +195,81 @@ void PortRendererSetBackBufferSize(int width, int height)
 unsigned int OS_ScreenGetWidth() { return wantedWidth; }
 unsigned int OS_ScreenGetHeight() { return wantedHeight; }
 
+// $GTASA_PORT_SCREENSHOT: the back buffer of those frames (counted in swaps) as binary PPMs, "<frame>:<file.ppm>",
+// or "<frame>,<frame>...:<file>" with a %d in the file's name for the frame; and the next frame after a test pad file's
+// "screenshot <file>" (window_sdl2.cpp). The back buffer as the game drew it, or with $GTASA_PORT_SCREENSHOT_WINDOW
+// the window as it's shown, scaled and through the gamma ramp
+bool PortRendererScreenshotName(int frame, char *name, unsigned size)
+{
+    static const int MAX_SHOTS = 32;
+    static int wanted[MAX_SHOTS];
+    static int numWanted = -1;
+    static const char *path;
+    if (numWanted < 0) {
+        const char *setting = getenv("GTASA_PORT_SCREENSHOT");
+        numWanted = 0;
+        if (setting) {
+            const char *colon = strchr(setting, ':');
+            for (const char *at = setting; numWanted < MAX_SHOTS && *at && at != colon;) {
+                wanted[numWanted++] = atoi(at);
+                at = strchr(at, ',');
+                if (!at || (colon && at > colon))
+                    break;
+                at++;
+            }
+            path = colon ? colon + 1 : "gtasa-screenshot.ppm";
+        }
+    }
+    int shot = 0;
+    while (shot < numWanted && wanted[shot] != frame)
+        shot++;
+    if (shot < numWanted) {
+        snprintf(name, size, path, frame);
+        return true;
+    }
+    return PortTakeScreenshotRequest(name, size);  // a test pad file's "screenshot <file>"
+}
+
+void PortRendererWriteScreenshot(const char *name, int frame, const char *what, int width, int height,
+                                 const unsigned char *pixels)
+{
+    FILE *file = fopen(name, "wb");
+    if (file) {
+        fprintf(file, "P6\n%d %d\n255\n", width, height);
+        for (int y = height - 1; y >= 0; y--)
+            for (int x = 0; x < width; x++)
+                fwrite(pixels + ((size_t)y * width + x) * 4, 1, 3, file);
+        fclose(file);
+        fprintf(stderr, "renderer: frame %d's %s written to %s\n", frame, what, name);
+    }
+}
+
+namespace {
+
+// the flip's rwRASTERFLIPWAITVSYNC (#4654), set by the main thread between the render queue's finish and its
+// rqSwapBuffers: the next finish waits for that swap, so it's never set again while a swap reads it
+bool swapVsync;
+
+}  // namespace
+
 void PortRendererSetSwapVsync(bool vsync) { swapVsync = vsync; }
 bool PortRendererSwapVsync() { return swapVsync; }
 
 // ---- PC's gamma ramp (docs/linux-port.md#gamma) ----
 //
-// The table CGamma::setGamma gives the D3D9 device (render_null.cpp's), set on the main thread; the backend applies it
-// as the back buffer goes to the window, on the render queue's thread (rwmbr_gl.cpp's BlitThroughRamp for GL ES 2)
+// PC's brightness is the D3D9 device's gamma ramp (CGamma::setGamma: each entry pow((i + 1) / 256, 1.2 - 0.7 *
+// brightness), the slider's middle giving 0.85), which the adapter applies to what it scans out. The backends apply
+// it as the back buffer goes to the window, through this table: set on the main thread (render_null.cpp's device),
+// read on the render queue's.
+
+namespace {
+
+pthread_mutex_t gammaMutex = PTHREAD_MUTEX_INITIALIZER;
+unsigned char gammaTable[256 * 3];  // red, green and blue of each entry, 8 bits as they're scanned out
+unsigned gammaVersion;
+bool gammaIdentity = true;
+
+}  // namespace
 
 void PortRendererSetGammaRamp(const unsigned short *red, const unsigned short *green, const unsigned short *blue)
 {

@@ -6,11 +6,6 @@
 #include "RQBackend.h"
 #include "rq_backends.h"
 
-// what the backends fill in their rqInit and the common code reads (were rq/es2/RQES2Misc.cpp's)
-extern "C" bool RQCaps[RQC_MAXCAP];
-bool RQCaps[RQC_MAXCAP];
-int RQMaxBones;
-
 RQBackend rqBackend;
 
 // GTASA_RQ_BACKENDS: RQ_BACKEND(name, prefix) for each set linked in (port/linux/CMakeLists.txt)

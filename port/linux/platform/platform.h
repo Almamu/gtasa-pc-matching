@@ -140,6 +140,10 @@ void PortWindowGLMakeCurrent(bool current);
 // the window's size in pixels, which the renderer scales the game's back buffer to
 void PortWindowGetDrawableSize(int *width, int *height);
 void *PortWindowGLGetProcAddress(const char *name);
+// the Vulkan renderer's (#4687, a window made for Vulkan when the port is built with it): the instance extensions the
+// window's surface needs (names NULL: their count), and the surface (a VkSurfaceKHR) on a VkInstance
+bool PortWindowVulkanInstanceExtensions(unsigned *count, const char **names);
+bool PortWindowCreateVulkanSurface(void *instance, void *surface);
 // $GTASA_PORT_RENDER_CHECK: makes the window and its GL context, clears and shows one frame, and returns the exit
 // status (0: the context works); the headless layer fails it
 int PortWindowRenderCheck();

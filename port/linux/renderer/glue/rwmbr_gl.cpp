@@ -1,45 +1,25 @@
-// The GL ES 2 backend's glue (rq/es2's, rq/RQBackend.h): its context on the SDL2 window, the game's back buffer and
-// the swap through PC's gamma ramp. Split from rwmbr_os.cpp (#4685), whose common parts every backend shares.
-
+// The GL ES 2 backend's part of the renderer's glue (rwmbr_os.cpp has what both backends share): the GL context, the
+// back buffer, the gamma ramp's pass and the swap.
+//
 // The back buffer: the game renders at its video mode's size (PC's D3D9 back buffer), into a framebuffer of that size
 // which is what RWMBR's "back buffer" target binds (ES2RenderTarget::ResolveBackBuffer takes the framebuffer bound when
 // the render queue first selects it). The swap scales it to the window (a full-screen window covers the desktop, with
 // no mode change: docs/linux-port.md#video-modes), keeping its aspect with black bars, through glBlitFramebuffer
 // (GL ES 3.0, which Mesa and the desktop drivers give an ES 2.0 request). Without it the game draws to the window's
 // own framebuffer at the mode's size, bottom left.
-#include <rwcore.h>
-
 #include <GLES2/gl2.h>
 
 #include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
 
 #include "../../platform/platform.h"
-#include "../../platform/port_semaphore.h"
-#include "../OSWrapper/OS_BASE/OS/OSDebug.h"
-#include "../OSWrapper/OS_BASE/OS/OSMutex.h"
-#include "../OSWrapper/OS_BASE/OS/OSSemaphore.h"
 #include "../OSWrapper/OS_BASE/OS/OSSystem.h"
-#include "../OSWrapper/OS_BASE/OS/OSThread.h"
-#include "../RWMBR/SDK/rq/RenderQueue.h"
 #include "renderer_glue.h"
-
 
 // EGL's, which RQES2State asks for an extension's function: SDL's context gives it
 extern "C" void *eglGetProcAddress(const char *name) { return PortWindowGLGetProcAddress(name); }
-
-bool PortRendererCreateContext() { return PortWindowCreateGLContext(); }
-
-// the GL context follows the render queue: the main thread lets go of it, the queue's thread takes it
-void PortRendererMakeCurrent(bool current)
-{
-    PortWindowGLMakeCurrent(current);
-    if (current)
-        PortRendererBindBackBuffer();
-}
 
 namespace {
 
@@ -86,55 +66,19 @@ void SizeBackBuffer()
         fprintf(stderr, "renderer: back buffer %dx%d\n", backWidth, backHeight);
 }
 
-// $GTASA_PORT_SCREENSHOT: the back buffer of those frames (counted in swaps) as binary PPMs, "<frame>:<file.ppm>",
-// or "<frame>,<frame>...:<file>" with a %d in the file's name for the frame; and the next frame after a test pad file's
-// "screenshot <file>" (window_sdl2.cpp). The framebuffer bound for reading, width x height: the back buffer as the
-// game drew it, or with $GTASA_PORT_SCREENSHOT_WINDOW the window as it's shown, scaled and through the gamma ramp
+// the framebuffer bound for reading, width x height, if this frame's wanted (PortRendererScreenshotName)
 void Screenshot(int frame, int width, int height, const char *what)
 {
-    static const int MAX_SHOTS = 32;
-    static int wanted[MAX_SHOTS];
-    static int numWanted = -1;
-    static const char *path;
-    if (numWanted < 0) {
-        const char *setting = getenv("GTASA_PORT_SCREENSHOT");
-        numWanted = 0;
-        if (setting) {
-            const char *colon = strchr(setting, ':');
-            for (const char *at = setting; numWanted < MAX_SHOTS && *at && at != colon;) {
-                wanted[numWanted++] = atoi(at);
-                at = strchr(at, ',');
-                if (!at || (colon && at > colon))
-                    break;
-                at++;
-            }
-            path = colon ? colon + 1 : "gtasa-screenshot.ppm";
-        }
-    }
-    int shot = 0;
-    while (shot < numWanted && wanted[shot] != frame)
-        shot++;
     char name[1024];
-    if (shot < numWanted)
-        snprintf(name, sizeof(name), path, frame);
-    else if (!PortTakeScreenshotRequest(name, sizeof(name)))  // a test pad file's "screenshot <file>"
+    if (!PortRendererScreenshotName(frame, name, sizeof(name)))
         return;
     unsigned char *pixels = (unsigned char *)malloc((size_t)width * height * 4);
     glReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
-    FILE *file = fopen(name, "wb");
-    if (file) {
-        fprintf(file, "P6\n%d %d\n255\n", width, height);
-        for (int y = height - 1; y >= 0; y--)
-            for (int x = 0; x < width; x++)
-                fwrite(pixels + ((size_t)y * width + x) * 4, 1, 3, file);
-        fclose(file);
-        fprintf(stderr, "renderer: frame %d's %s written to %s\n", frame, what, name);
-    }
+    PortRendererWriteScreenshot(name, frame, what, width, height, pixels);
     free(pixels);
 }
 
 }  // namespace
-
 
 void PortRendererBindBackBuffer()
 {
@@ -169,13 +113,11 @@ void PortRendererBlitFromBackBuffer(int srcX0, int srcY0, int srcX1, int srcY1, 
     if (scissor)
         glEnable(GL_SCISSOR_TEST);
 }
-
 // defined in rq/RenderQueue.cpp: $GTASA_PORT_RATE's time in the swap
 extern unsigned long long rqRateSwap;
 unsigned long long RQ_Nanoseconds();
 
 namespace {
-
 
 void Swap()
 {
@@ -186,14 +128,10 @@ void Swap()
 
 }  // namespace
 
-// on the GL thread (rqSwapBuffers)
-// ---- PC's gamma ramp (docs/linux-port.md#gamma) ----
+// ---- PC's gamma ramp (rwmbr_os.cpp's table) ----
 //
-// PC's brightness is the D3D9 device's gamma ramp (CGamma::setGamma: each entry pow((i + 1) / 256, 1.2 - 0.7 *
-// brightness), the slider's middle giving 0.85), which the adapter applies to what it scans out. Here it is applied
-// as the back buffer goes to the window: the back buffer is copied into a texture, and drawn to the window through
-// the ramp's table. The table is set on the main thread (render_null.cpp's device) and read here, on the GL thread.
-// The GL state the render queue keeps is put back as it was after the draw.
+// The back buffer is copied into a texture, and drawn to the window through the ramp's table. The GL state the render
+// queue keeps is put back as it was after the draw.
 
 namespace {
 
@@ -284,7 +222,6 @@ bool MakeRampResources()
     return true;
 }
 
-// on the GL thread, with GL_TEXTURE_2D's binding saved by the caller: the newest table into its texture
 void UpdateRampTable()
 {
     unsigned char table[256 * 3];
@@ -410,7 +347,6 @@ bool BlitThroughRamp(int x, int y, int width, int height, GLenum filter)
 }
 
 }  // namespace
-
 void OS_ScreenSwapBuffers()
 {
     static int frame;
@@ -458,3 +394,11 @@ void OS_ScreenSwapBuffers()
         Swap();
 }
 
+bool PortRendererCreateContext() { return PortWindowCreateGLContext(); }
+
+void PortRendererMakeCurrent(bool current)
+{
+    PortWindowGLMakeCurrent(current);
+    if (current)
+        PortRendererBindBackBuffer();
+}

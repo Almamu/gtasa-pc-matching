@@ -20,7 +20,15 @@ display, mode (PC's `Resolutions` labels) and renderer (OpenGL, Vulkan). Choices
 (`Renderer`, `Display`) and the menu's resolution (gta_sa.set). Key repeats only move in the lists (xdotool's held
 keys cycled the focus twenty times).
 
-**Checked** (all in bwrap, never on the desktop): the dialog on Xvfb (`dialog-renderer-open`, keys `Tab Tab Down
+**Vulkan wired in (after rv1's #4721).** rq/vulkan is its own set (`vk_`, a Vulkan window), linked when CMake finds
+the Vulkan loader and shaderc (`GTASA_PORT_VULKAN` auto/on/off, replacing `GTASA_PORT_RENDERER=vulkan`): one
+executable has both, and the window is made with `SDL_WINDOW_VULKAN` (and its drawable size read through
+SDL_Vulkan) only when Vulkan is chosen. `RQCaps`/`RQMaxBones` stay in RenderQueue.cpp, as #4721 put them. The test copy
+of GL ES 2's set is now "gles2test". With keys `Tab Tab Down Return` on Xvfb the dialog chose Vulkan, the trace showed
+"render queue backend vulkan (Vulkan (rq/vulkan))" on lavapipe (Vulkan 1.4, llvmpipe), the game ran through its logos
+(`vulkan-frame`), and settings.ini kept `Renderer=vulkan`.
+
+**Checked earlier, before Vulkan was in** (all in bwrap, never on the desktop; the stub then was the test copy): the dialog on Xvfb (`dialog-renderer-open`, keys `Tab Tab Down
 Return` chose the stub Vulkan: "render queue backend vulkan (GL ES 2's test copy standing for Vulkan)", and the game
 ran to its menus on it); the next start offered Vulkan and 1280x1024 again (`dialog-remembered`); EXIT ended the game
 before any state; the offscreen driver and a headless weston (Wayland) both drew the same dialog and the game ran on

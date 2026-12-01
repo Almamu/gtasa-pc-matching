@@ -14,6 +14,9 @@
 #include "platform.h"
 
 #include <SDL.h>
+#if defined(GTASA_PORT_VULKAN)
+#include <SDL_vulkan.h>
+#endif
 #include <pthread.h>
 
 #include <errno.h>
@@ -838,9 +841,30 @@ void PortWindowGLMakeCurrent(bool current)
 void PortWindowGetDrawableSize(int *width, int *height)
 {
     *width = *height = 0;
+#if defined(GTASA_PORT_VULKAN)
+    if (window && vulkanWindow) {
+        SDL_Vulkan_GetDrawableSize(window, width, height);
+        return;
+    }
+#endif
     if (window)
         SDL_GL_GetDrawableSize(window, width, height);
 }
+
+#if defined(GTASA_PORT_VULKAN)
+bool PortWindowVulkanInstanceExtensions(unsigned *count, const char **names)
+{
+    return window && SDL_Vulkan_GetInstanceExtensions(window, count, names);
+}
+
+bool PortWindowCreateVulkanSurface(void *instance, void *surface)
+{
+    if (window && SDL_Vulkan_CreateSurface(window, (VkInstance)instance, (VkSurfaceKHR *)surface))
+        return true;
+    fprintf(stderr, "SDL_Vulkan_CreateSurface: %s\n", SDL_GetError());
+    return false;
+}
+#endif
 
 void *PortWindowGLGetProcAddress(const char *name) { return SDL_GL_GetProcAddress(name); }
 

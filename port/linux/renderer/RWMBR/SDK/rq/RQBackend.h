@@ -10,7 +10,7 @@
 //
 // A backend to add: its units in a set of their own (port/linux/CMakeLists.txt's GTASA_RQ_BACKENDS), defining every
 // entry below and every command but rqFree and rqCopy (RenderQueue.cpp's), and filling RQCaps and RQMaxBones (shared,
-// defined in RQBackend.cpp) in its rqInit.
+// defined in RenderQueue.cpp) in its rqInit.
 #pragma once
 
 #include "RenderQueue.h"
@@ -65,8 +65,8 @@ void OS_ScreenSwapBuffers();
 
 struct RQBackend
 {
-    const char *description;
-    bool vulkanWindow;  // a window made for Vulkan (RQ_BACKEND_VULKAN_WINDOW), else for GL  // for the trace: what the set is (RQBackendTable.cpp's RQ_BACKEND_DESCRIPTION)
+    const char *description;  // for the trace: what the set is (RQBackendTable.cpp's RQ_BACKEND_DESCRIPTION)
+    bool vulkanWindow;        // a window made for Vulkan (RQ_BACKEND_VULKAN_WINDOW), else for GL
     RQCommandFunction commands[RQC_MAX];
 #define RQBACKEND_ENTRY(field, ret, function, params, args) ret(*field) params;
     RQBACKEND_ENTRIES
@@ -77,7 +77,7 @@ struct RQBackend
 extern RQBackend rqBackend;
 
 // the backends linked in, by name: "gles2" and "vulkan" (port/linux/CMakeLists.txt's GTASA_RQ_BACKENDS), and
-// "gles2-test", a second copy of GL ES 2's under another prefix that a test build can add (-DGTASA_PORT_RQ_TEST_BACKEND=ON)
+// "gles2test", a second copy of GL ES 2's under another prefix that a test build can add (-DGTASA_PORT_RQ_TEST_BACKEND=ON)
 // to prove that two backends of the same names coexist and the selected one runs
 bool RQHasBackend(const char *name);
 // before RenderWare opens its device (the render queue starts in _rwOpenGLOpen): false if the build has no such backend
