@@ -27,10 +27,12 @@ exe. Thirteen fixed scenes (Grove Street by day, evening, night and fog, the sky
 env maps, two Las Venturas buildings' env maps, the restaurant's matfx dual pass and the Four Dragons' matfx env map)
 match the Windows build under wine ([Side by side](#side-by-side-with-the-windows-build-4464)).
 
-**What remains** needs a real Windows machine, which wine can't stand in for (#4735): the frames against a real D3D9
-driver (fog, filtering, the gamma ramp, full-screen exclusive mode, and the same scenes), the 3D sound's levels and
-panning against DirectSound (#4651's measurement), and saves through a real Windows install. Every other sub-issue of
-#4427 is done.
+**Checked on real Windows** (#4735, [Real Windows results](#real-windows-results-4735)): the 16 scenes on real D3D9
+on a GTX 1050 and an HD 630 agree with the port to 0.2-1.4 levels (8x8 means), closer than wine did. Fog and texture
+filtering match, PC's full-screen exclusive mode and Alt+Tab work, and saves move both ways. **What remains** on
+#4735: DirectSound's levels and panning (#4651's measurement, which waits for a recorder on the Windows machine), the
+gamma ramp seen by eye, the post effects that the hook can't force yet, and an underwater scene. Every other sub-issue
+of #4427 is done.
 
 ## Troubleshooting
 
@@ -1053,9 +1055,124 @@ pipeline (`tikitorch01_lvs`'s bump-env and the other bump materials are on the b
 their env map; lx30's scan, #4707), and a dual pass with no base texture.
 
 `side-by-side.py`'s picture pairs from these runs were kept with the pull request's notes, not in the repository.
-What still needs a real Windows machine (#4735): the reference itself (a D3D9 driver's fog, filtering and gamma ramp,
-which wined3d translates, and these scenes on it), the full-screen exclusive mode, DirectSound's levels and panning
-(#4651's measurement), and saves moved through a real Windows install.
+The same scenes on a real Windows machine, the full-screen mode and the saves through a real Windows install are in
+[Real Windows results](#real-windows-results-4735). DirectSound's levels and panning (#4651's measurement) are
+still open (#4735).
+
+### Real Windows results (#4735)
+
+The same scenes on a real Windows machine (2026-12-01, win1): the user's laptop, Windows 11 Home 26100 (Spanish
+locale), an **NVIDIA GeForce GTX 1050** (driver 32.0.15.8278) and an **Intel HD Graphics 630** (31.0.101.2111) in an
+Optimus pair, the display on the Intel at 1920x1080, 120 Hz. The Windows exe is `build.py --nonmatching --link7`'s
+with `scene-hook.patch`, the port the same commit's i386 build with the same patch on Mesa llvmpipe, as above.
+
+**How it was run.** Everything was kept in one folder on the laptop (the game's files, the exes, the runs). Each run was
+started in the user's session by a one-off scheduled task (`schtasks /create ... /it`, then `/run`, then `/delete`),
+because a program started over ssh has no desktop. A `wscript` launcher set the run's environment, so no console
+window showed. The patch's Windows switches made the runs unattended:
+
+- `GTASA_SCENE_NODIALOG` presses OK in the device dialog with its own choices;
+- `GTASA_SCENE` leaves the main menu at once, as the port's `GTASA_PORT_PLAY` does;
+- `GTASA_SCENE_SHOT` writes the frame as D3D9 presented it (`RwGrabScreen`: `GetFrontBufferData`, before any gamma
+  ramp) to a BMP when the scene is ready;
+- `GTASA_SCENE_BRIGHTNESS` sets the menu's brightness;
+- `GTASA_SCENE_NOINTRO` skips the logos and the movies (the clang exe, which `playtest.skip_intro` can't patch);
+- `GTASA_SCENE_RENDERER` chooses the clang exe's renderer;
+- `GTASA_NO_MOVINGFOG` turns off lx33's moving fog (#4711);
+- `GTASA_SCENE_FX` forces a post effect.
+
+A hidden PowerShell script in the same session read the display's mode, the GDI gamma ramp and the foreground window,
+and took a GDI screenshot. The `GPU Engine` performance counters and `nvidia-smi` said which GPU drew. The game
+created its user folder and registry key (`HKCU\Software\Rockstar North Ltd`) on the first run. Both were exported to
+the test folder and removed afterwards, since neither was there before.
+
+**Choosing the GPU without a system setting.** The device dialog lists one adapter, the Intel that drives the display
+(Optimus gives D3D9 no second one). NVIDIA's driver profile for `gta_sa.exe` does the choosing: the same exe named
+`gta_sa.exe` (in a folder of its own, run from the game's folder) draws on the GTX 1050. `nvidia-smi` lists it as a
+C+G process, and its 3D engine and 22 MB of dedicated memory are on the NVIDIA LUID. Named anything else
+(`sbs-hook.exe`) it draws on the Intel. Nothing in Windows' graphics settings or NVIDIA's control panel was changed.
+
+**Frames** (800x600; A the real D3D9 frame, B the port's back buffer; the columns as above; "Intel" is the 8x8-block
+difference of the Intel frame against the port's, "NV/Intel" that of the two GPUs; "detail" is the mean |pixel minus
+its 1-pixel blur| over the frame's lower third, for NVIDIA / Intel / the port):
+
+| scene | \|A-B\| | >24 | PSNR | \|A-B\| of 8x8 means | Intel: 8x8 | NV/Intel: 8x8 | detail |
+|---|---|---|---|---|---|---|---|
+| grove-noon | 3.8 | 4% | 26.5 | 1.3 | 1.3 | 0.3 | 6.21 / 6.15 / 5.91 |
+| grove-evening | 3.5 | 3% | 27.1 | 1.2 | 1.2 | 0.3 | 5.27 / 5.27 / 5.10 |
+| grove-night | 1.8 | 2% | 31.5 | 0.8 | 0.8 | 0.2 | 2.12 / 2.11 / 2.16 |
+| grove-fog (moving fog off) | 3.1 | 2% | 28.2 | 1.3 | 1.2 | 0.4 | 5.05 / 4.96 / 4.83 |
+| car-close | 2.4 | 1% | 32.2 | 0.6 | 0.7 | 0.2 | 6.15 / 6.10 / 6.82 |
+| skyline | 1.7 | 2% | 31.6 | 0.5 | 0.6 | 0.1 | 9.15 / 9.14 / 9.11 |
+| shadow-morning | 2.4 | 2% | 30.5 | 0.8 | 0.7 | 0.5 | 6.02 / 5.88 / 6.30 |
+| shadow-noon | 2.5 | 1% | 30.1 | 0.7 | 0.7 | 0.3 | 6.27 / 6.12 / 6.53 |
+| shadow-evening | 2.5 | 1% | 30.3 | 0.7 | 0.8 | 0.3 | 6.17 / 6.04 / 6.43 |
+| menu | 3.0 | 3% | 21.8 | 2.1 | 2.1 | 0.0 | |
+| grove-hud | 3.5 | 3% | 27.3 | 1.4 | 1.3 | 0.3 | 6.86 / 6.80 / 6.49 |
+| copcar-envmap | 2.0 | 1% | 32.7 | 0.6 | 0.6 | 0.2 | 5.45 / 5.39 / 5.83 |
+| casino-envmap | 0.4 | 0% | 38.7 | 0.3 | 0.3 | 0.1 | 1.64 / 1.62 / 1.65 |
+| flamingo-envmap | 1.5 | 0% | 35.4 | 0.7 | 0.6 | 0.2 | 3.43 / 3.44 / 3.49 |
+| restaurant-dual | 1.8 | 2% | 27.5 | 1.0 | 0.6 | 0.6 | 1.62 / 1.60 / 1.65 |
+| fourdragons-env | 0.4 | 0% | 42.7 | 0.2 | 0.2 | 0.2 | 3.77 / 3.68 / 3.79 |
+
+wine on the same commit, for three scenes (8x8 means): grove-noon wine/port 1.0, NVIDIA/wine 0.9; grove-fog 1.0 and
+0.7; car-close 0.8 and 0.7. Detail: grove-noon wine 5.68, grove-fog 4.55, car-close 6.54.
+
+- **The port matches real D3D9 more closely than wine did.** Every scene's 8x8-block difference is 0.2-1.4, and the
+  menu's 2.1 is its text: PC takes its first language from Windows' locale (`osw.cpp`, `GetUserDefaultLCID`), so the
+  laptop's menu is in Spanish and the port's in English. The difference pictures show edges, the peds placed before
+  the density went to 0 and the cars' resting poses. No area is of another shade: the lighting, the env maps (copcar,
+  car-close, casino, flamingo), matfx (restaurant, Four Dragons), the HUD and CJ's and the car's real-time shadows are
+  all the same.
+- **The two GPUs agree with each other** to 0.1-0.6 (peds aside), and each agrees with the port as well as the other
+  does. The pass-through runs found nothing that depends on the driver.
+- **Fog** (#4580, #4464): with the moving fog off, grove-fog is the same in every region, at 1.3 on NVIDIA and 1.2 on
+  Intel. A real driver's table fog over w agrees with the port's, as wined3d's did. Underwater wasn't framed.
+- **Texture filtering and mips** (#4464, lx36's grainier ground under wine): neither GPU's ground is grainier or
+  sharper than the port's. Close crops of the forecourt look the same. The detail measure differs by under 6% in
+  each direction (D3D9 a little more on the far ground at noon and in fog, the port a little more in the close
+  scenes). wine's is the lowest of the three in two of three scenes. No driver default (LOD bias, anisotropy) shows.
+- **Full-screen exclusive mode** (#4464): the matching renderer's full screen is a real mode change. While the game
+  runs, the desktop's mode is 800x600 at 120 Hz, and it goes back to 1920x1080 when the game ends. Alt+Tab leaves
+  the game minimised with the desktop back at 1920x1080. Restoring its window (as clicking its taskbar button does)
+  brings 800x600 back, and the game goes on drawing: CPU time grows and the screen shows the scene, with no lost
+  device left behind.
+- **The gamma ramp** (#4464, #4700): the brightness was set to the menu's 0, 256 and 384. The front buffer is taken
+  before the ramp, so it doesn't show it. GDI's `GetDeviceGammaRamp` of the display reads identity in every run,
+  even at 0 and 384. D3D9's `SetGammaRamp` in full screen doesn't reach GDI's ramp on Windows 11, so a program can't
+  read whether the panel applies it. It has to be seen by eye: move the menu's brightness slider in full screen on
+  the laptop. The port's ramp is still checked only against PC's formula.
+- **Post effects** (#4453): the colour filter is in every frame above and matches. The darkness filter, forced, is
+  0.5 apart. Night vision, infrared, heat haze and the speed blur set in the hook's frame are reset before
+  `CPostEffects::Render` in both builds, so these frames show the scene without them (both agree, 1.0-1.8). Forcing
+  them needs a later hook point (lx25's was inside `Render`). Not compared here.
+- **A stall**: one Intel run (shadow-noon) stopped for good after the scene was applied, at 8 s of CPU. A second run
+  passed. This is the original's loading-screen stall (CdStreamSync's lost wakeup, as under wine), not the port's.
+  The runs now give up 90 s after the expected marker.
+
+**Saves through a real Windows install** (#4464): the port saved grove-noon in slot 0 and the Windows exe loaded it
+from the main menu: player 2475.36, -1668.00, 13.32, area 0, 18:04 day 2, $4464. The Windows exe saved it on the
+laptop (code 0, 202,752 bytes) and the port loaded that file: 2475.33, -1668.00, 13.32, area 0, 18:04 day 2, $4464.
+The same as under wine, both ways.
+
+**The clang exe's renderers** (#4713/#4719; `tools/modern.py --link` with the Vulkan headers and SPIR-V table, and
+`scene-hook.patch` for its switches):
+
+| renderer | GTX 1050 | HD 630 |
+|---|---|---|
+| D3D9 | grove-noon plays (but at 640x480: the saved mode's index means another mode in this exe's list) | not run |
+| OpenGL | menu shows; **grove-noon never loads** (no scene in 4 minutes, CPU spinning, killed) | menu and grove-noon reach their markers, but GDI captures white boxes on black |
+| Vulkan | menu and grove-noon show | **never reaches the menu** (90 s, nothing captured) |
+
+Two things are wrong in RWMBR's Windows full screen whatever the GPU. It doesn't change the mode (the desktop stays
+1920x1080), and the game's 800x600 is drawn in the top left of the 1920x1080 screen (OpenGL, Vulkan on NVIDIA's
+menu) or offset to the right (Vulkan's menu), with the rest black. Its `RwGrabScreen` gives a black frame (no D3D9
+front buffer), so these were judged from the GDI screenshots. The OpenGL hang on NVIDIA, the Vulkan start on Intel
+and the full-screen placement are left to the clang exe's issues.
+
+**Not done**: DirectSound's levels and panning (#4651's measurement). It needs a loopback recorder on the laptop
+(ffmpeg, not yet approved), so it stays on #4735. Also still open: the gamma ramp by eye, the post effects other
+than the colour and darkness filters, and an underwater scene.
 
 ## Modding: the symbols file
 
