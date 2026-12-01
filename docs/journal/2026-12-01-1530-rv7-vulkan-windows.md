@@ -47,7 +47,23 @@ build's host**, nothing of shaderc or glslang is built for Windows.
   `%08x`. The same code on Linux.
 
 **Verified** (the clang exe under wine 11 wow64, a fresh prefix in the scratchpad, its own Xvfb from :200, ALSA null,
-wine's Vulkan on the host's lavapipe through `VK_DRIVER_FILES`): RESULTS
+wine's Vulkan on the host's lavapipe through `VK_DRIVER_FILES`):
+
+- D3D9 at the first start; in the dialog Tab Tab Down Down chose Vulkan, the game restarted on it (`Vulkan 1.4.354,
+  llvmpipe`) into the menus, the intro cutscene and the world, CJ getting on the bike and riding into the street with
+  traffic, with **no shader missing** (`no precompiled SPIR-V` never logged, `missing-shaders.txt` empty).
+- The next start's dialog offered Vulkan again and ran it without a restart (the menus, the whole intro cutscene).
+- From there Tab Tab Up chose OpenGL: the restart ran OpenGL into the menus, the cutscene and the world; Tab Tab Up
+  again chose Direct3D 9: the menus and the cutscene's streets on D3D9.
+- With no Vulkan driver (`VK_DRIVER_FILES` at nothing: "no Vulkan 1.3 instance") the saved Vulkan choice fell back:
+  rv5's message ("The renderer chosen could not start. Direct3D 9 is chosen for the next start.").
+- Without glslc the link says so and the exe has D3D9 and OpenGL, as before (683 objects; 694 with Vulkan).
+- Before the table had the world's sets (a placeholder list), the same exe drew the menus on Vulkan and logged every
+  missing set with its flags, skipping their draws: the failure path, and the log that went into the list.
+- The Linux port still builds (nix-shell --pure, GL ES 2 + Vulkan); a free run on Vulkan with its runtime shaderc and
+  the side-by-side scenes draw as before (the scenes' frames were taken with this backend), and 25 sets logged there
+  are all in the table (`vkspirv.py --check`).
+- The matching builds and cl 13's non-matching link are unchanged (gates in the PR).
 
 **Not done / left:**
 
