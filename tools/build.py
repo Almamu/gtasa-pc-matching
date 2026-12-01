@@ -385,18 +385,19 @@ ANIM_PCH_UNITS = [
     "src/Game/Animation/AnimManager.cpp",
 ]
 # the units compiled with /FI and /Yu of STREAMING_PCH_HEADER, a tenth precompiled header that holds precompiled.h's
-# headers with zones.h and the maths headers, in the order of streaming.obj's head run of copies (406c90-407410), made
-# and used as EMPTY_PCH_HEADER is (#4475, standing approval (2)): a precompiled inline's copy comes out where the unit's
-# own IL passes the inline's offset in the .pch (docs/symptoms/2026-11-25-1428-*), so the headers' order and the IL
-# between them interleave the precompiled copies (math.h's, CMaths', CVector's, CTimer's, CAnimManager's, CFileMgr's,
-# CStreamingInfo's, CTheZones', CRenderer's, CCutsceneMgr's) with the ones of the headers the unit parses itself, as
-# the original's run does. Streaming.h stays precompiled, which streaming.cpp's .bss needs (pch2, #3258). .bss the
-# same. The numbers are copies out of order (seq2), precompiled.h's to this one. Journal:
-# docs/journal/2026-11-30-*-lc3-*
+# headers but Renderer.h and CutsceneMgr.h, with zones.h and the maths headers, in the order of streaming.obj's head run
+# of copies (406c90-407410), made and used as EMPTY_PCH_HEADER is (#4475, standing approval (2)): a precompiled inline's
+# copy comes out where the unit's own IL passes the inline's offset in the .pch (docs/symptoms/2026-11-25-1428-*), so
+# the headers' order and the IL between them interleave the precompiled copies (math.h's, CMaths', CVector's, CTimer's,
+# CAnimManager's, CFileMgr's, CStreamingInfo's, CTheZones') with the ones of the headers the unit parses itself, as the
+# original's run does. Streaming.h stays precompiled, which streaming.cpp's .bss needs (pch2, #3258). .bss the same. The
+# numbers are copies out of order (seq2), precompiled.h's to this one. Journals: docs/journal/2026-11-30-*-lc3-*,
+# 2026-12-01-*-pchS-*
 STREAMING_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_streaming.h")
 STREAMING_PCH_UNITS = [
     # precompiled.h's: 36 to 12 (one-unit compiles), with EmptyStreamingFunction0 (was nullsub_212) at the head of the
-    # unit and Pools.h ahead of EmptyStreamingFunction1
+    # unit and Pools.h ahead of EmptyStreamingFunction1; without Renderer.h and CutsceneMgr.h, which the unit parses
+    # after EmptyStreamingFunction3: 10 to 6 (CRenderer's three and IsCutsceneProcessing, #4475)
     "src/Game/Renderer/streaming.cpp",
 ]
 # what every compile that makes a precompiled header holds, in every process of the worktree (pch_lock)
