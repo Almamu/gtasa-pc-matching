@@ -39,7 +39,6 @@ import vc7
 ROOT = vc7.ROOT
 GAME = os.path.join(ROOT, "deps", "game")
 PREFIX = os.path.join(ROOT, "deps", "wine-game")
-PREFIX_OWNER = os.path.join(PREFIX, "created-by")
 OUTPUT = os.path.join(ROOT, "build", "playtest")
 CONFIG = os.path.join(ROOT, "config", "playtest")
 DEFAULT_SCRIPT = os.path.join(CONFIG, "new-game.txt")
@@ -62,7 +61,9 @@ DEBUGGER_FAULT = "FFF40D6C"
 
 def environment(prefix):
     e = dict(os.environ)
+    # never the desktop's display: wineboot and the game only see the private Xvfb start_display sets
     e.pop("WAYLAND_DISPLAY", None)
+    e.pop("DISPLAY", None)
     e["WINEPREFIX"] = prefix
     e["WINEDEBUG"] = "-all,+seh,err+all"
     e["WINEDLLOVERRIDES"] = "winemenubuilder.exe=d;mscoree=d;mshtml=d"
@@ -83,19 +84,20 @@ def wine_identity():
     return os.path.realpath(shutil.which("wine"))
 
 
-def prepare_prefix():
+def prepare_prefix(prefix=PREFIX):
     """The prefix runs are copied from. It's tied to the wine creating it, which registers the decoders for the movies."""
-    env = environment(PREFIX)
-    if os.path.exists(PREFIX_OWNER):
-        with open(PREFIX_OWNER) as f:
+    env = environment(prefix)
+    owner = os.path.join(prefix, "created-by")
+    if os.path.exists(owner):
+        with open(owner) as f:
             if f.read() == wine_identity():
                 return
     print("creating the prefix")
-    shutil.rmtree(PREFIX, ignore_errors=True)
+    shutil.rmtree(prefix, ignore_errors=True)
     subprocess.run(["wineboot", "-i"], env=env, capture_output=True)
     subprocess.run(["wineserver", "-w"], env=env)
     for name in HOME_LINKS:
-        path = os.path.join(user_folder(PREFIX), name)
+        path = os.path.join(user_folder(prefix), name)
         if os.path.islink(path):
             os.remove(path)
             os.mkdir(path)
@@ -105,24 +107,64 @@ def prepare_prefix():
     set_registry(env, r"HKCU\Software\Wine\Drivers", "Audio", "alsa")
     set_registry(env, r"HKCU\Software\Wine\WineDbg", "ShowCrashDialog", "0", "REG_DWORD")
     subprocess.run(["wineserver", "-w"], env=env)
-    with open(PREFIX_OWNER, "w") as f:
+    with open(owner, "w") as f:
         f.write(wine_identity())
 
 
-def start_display(env, output):
-    """Starts a display on a free number and a window manager on it, which focus needs."""
-    read, write = os.pipe()
+FIRST_DISPLAY = 200  # never lower: a desktop's displays and other tools' Xvfbs are below (#4668)
+
+
+def free_display(start=FIRST_DISPLAY):
+    """The first display from START (at least FIRST_DISPLAY) with no lock file, socket file or abstract socket, as
+    port/linux/tools/xvfb-check.py picks one: never -displayfd, which starts at :0."""
+    try:
+        with open("/proc/net/unix") as f:
+            abstract = f.read()
+    except OSError:
+        abstract = ""
+    for n in range(max(start, FIRST_DISPLAY), FIRST_DISPLAY + 200):
+        if os.path.exists(f"/tmp/.X11-unix/X{n}") or os.path.exists(f"/tmp/.X{n}-lock"):
+            continue
+        if re.search(rf" @/tmp/\.X11-unix/X{n}$", abstract, re.M):
+            continue
+        return n
+    sys.exit("no free X display number")
+
+
+def start_xvfb(output, screen=SCREEN):
+    """Xvfb on an explicit free display from :200 up, in the machine's own namespaces. If another run took the number
+    in between, Xvfb ends at once and the next one is tried. Returns the process and the display."""
+    n = FIRST_DISPLAY
     with open(os.path.join(output, "xvfb.log"), "w") as log:
-        xvfb = subprocess.Popen(
-            ["Xvfb", "-displayfd", str(write), "-screen", "0", SCREEN, "+extension", "GLX", "+render", "-noreset"],
-            stdout=log, stderr=log, pass_fds=[write],
-        )
-    os.close(write)
-    with os.fdopen(read) as f:
-        number = f.readline().strip()
-    if not number:
-        sys.exit("Xvfb didn't start")
-    env["DISPLAY"] = ":" + number
+        for _ in range(10):
+            n = free_display(n)
+            xvfb = subprocess.Popen(["Xvfb", f":{n}", "-screen", "0", screen, "+extension", "GLX", "+render",
+                                     "-noreset", "-nolisten", "tcp"], stdout=log, stderr=log)
+            for _ in range(100):
+                if os.path.exists(f"/tmp/.X11-unix/X{n}") or xvfb.poll() is not None:
+                    break
+                time.sleep(0.1)
+            time.sleep(0.5)
+            if xvfb.poll() is None:
+                return xvfb, f":{n}"
+            n += 1
+    sys.exit("Xvfb didn't start")
+
+
+def stop_xvfb(xvfb):
+    """By SIGTERM, so Xvfb removes its own lock file and socket."""
+    if xvfb.poll() is None:
+        xvfb.terminate()
+        try:
+            xvfb.wait(10)
+        except subprocess.TimeoutExpired:
+            xvfb.kill()
+            xvfb.wait()
+
+
+def start_display(env, output, screen=SCREEN):
+    """Starts a display on a free number and a window manager on it, which focus needs."""
+    xvfb, env["DISPLAY"] = start_xvfb(output, screen)
     openbox = subprocess.Popen(["openbox"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return [openbox, xvfb]
 
@@ -247,8 +289,8 @@ def main():
     finally:
         subprocess.run(["wineserver", "-k"], env=env)
         subprocess.run(["wineserver", "-w"], env=env)
-        for helper in helpers:
-            helper.kill()
+        helpers[0].kill()
+        stop_xvfb(helpers[1])
         os.remove(exe_path)
         shutil.rmtree(prefix, ignore_errors=True)
 
@@ -268,4 +310,5 @@ def main():
     print("still running at the end")
 
 
-main()
+if __name__ == "__main__":
+    main()

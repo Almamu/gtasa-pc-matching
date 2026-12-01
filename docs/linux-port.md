@@ -667,6 +667,99 @@ How a unit gets through:
   without a return, as `AEVorbisDecoder.cpp`'s `vorbisCloseCB` does; clang took the end as unreachable and ran on into
   `vorbisSeekCB` from libvorbisfile's `ov_clear`).
 
+### Side by side with the Windows build (#4464)
+
+`port/linux/tools/side-by-side.py` takes frames of the same scene from the Windows build under wine (D3D9 by
+wined3d, on Mesa's llvmpipe) and from the port, compares them, and moves saves between the two. Both builds need the
+scene hook, `port/linux/tools/scene-hook.patch`, which isn't in `src/`: apply it in a scratch worktree and build the
+Windows exe there with `build.py --nonmatching --link7` (`build/link7/gta_sa_nonmatching.exe`; build.py's own
+non-matching link places no function or data the original lacks, and the hook adds both) and the port with CMake. The
+matching exes are never touched.
+
+```sh
+git apply port/linux/tools/scene-hook.patch      # in a scratch worktree only
+python3 tools/build.py --nonmatching --link7     # the Windows exe with the hook
+cmake --build build/linux                        # the port with the hook
+python3 port/linux/tools/side-by-side.py all build/link7/gta_sa_nonmatching.exe build/linux/gta_sa --out <dir> --work <dir>
+python3 port/linux/tools/side-by-side.py saves build/link7/gta_sa_nonmatching.exe build/linux/gta_sa --out <dir> --work <dir>
+```
+
+- **The hook** (`$GTASA_SCENE`): every cutscene is skipped (`IsCutsceneSkipButtonBeingPressed`); 100 frames after the
+  last one, the scene is loaded around a fixed camera (`CStreaming::LoadScene`), the main map's area set (a new game
+  starts in an interior's area, 14), the player put down and a car of fixed colours made next to him
+  (`CCheat::VehicleCheat`); from then on, every frame, the clock, the weather (`ForceWeatherNow`), the fixed camera
+  (`SetCamPositionForFixedMode` and `TakeControlNoEntity`, as the script's commands), no new peds or cars, no HUD, no
+  fade, no messages. `$GTASA_SCENE_READY` names a file it writes "applied", then "ready" 200 frames later.
+  `$GTASA_SAVE_SLOT` saves after that (the new game's mission failed first: a save made on a mission crashes the game
+  that loads it, below), `$GTASA_LOAD_SLOT` loads a slot from the main menu as its load screen does, and reports the
+  player's position and area, the clock and the money 100 frames into the game.
+- **Windows**: tools/playtest.py's recipe (its prefix functions, now importable): a wine prefix of its own under
+  `--work` (never `~/.wine`), sound into ALSA's null device, the logos and movies skipped in a throwaway copy of the exe,
+  on a private Xvfb of 800x600 (an explicit display from :200 up; playtest.py no longer uses `-displayfd`) with openbox
+  for the focus; Return through the menu until the hook says applied, the root window grabbed when it says ready. A run
+  that stalls on a loading screen (CdStreamSync's lost wakeup, the original's own) is tried again, up to three times.
+- **Linux**: the port windowed (800x600) on a private Xvfb, in the bubblewrap sandbox, `ALSOFT_DRIVERS=null`,
+  `GTASA_PORT_PLAY`; a test pad file's `screenshot` line takes the back buffer when the hook says ready, and the
+  window is grabbed as X shows it (through PC's gamma ramp).
+- **compare**: per region (the frame and a 4x3 grid) each frame's channel means, the mean absolute difference, the
+  share of pixels more than 24 levels apart, PSNR, and the mean absolute difference of 8x8 block means (a low pass: an
+  edge a pixel to one side weighs little there, a shading difference over an area stays); and a picture of the two
+  frames and their difference times 4. `--ramp-a` puts PC's gamma ramp on the Windows frame first.
+
+**What wine is as a reference.** wined3d is D3D9 translated to GL, on the same Mesa llvmpipe as the port, so it is
+close to a Windows driver but not one: its fixed-function pipeline is GLSL of its own (lighting, fog, texture stages
+and their `D3DTOP_*` combiners), its table fog may be computed from depth where a Windows driver uses eye distance,
+its texture filtering and mip selection are Mesa's (no driver's anisotropy or LOD bias defaults), and on Xvfb the
+gamma ramp never reaches the frame (wine sets it on the X screen, after the framebuffer the grab reads). Where the two
+builds agree, both may share a wined3d/Mesa trait; where they differ, either may be off.
+
+**Results** (2026-12-01, lx31; the port at c3e4383e5 with #4700's gamma ramp; 800x600; A Windows, B the port's back
+buffer; "ramped" is the port's window against the Windows frame through PC's ramp at the default brightness):
+
+| scene | \|A-B\| | >24 | PSNR | \|A-B\| of 8x8 means | ramped: \|A-B\| of means |
+|---|---|---|---|---|---|
+| grove-noon (12:00, sunny) | 8.9 | 12% | 22.0 | 2.8 | 2.8 |
+| grove-evening (19:30) | 8.1 | 10% | 22.8 | 2.6 | 2.7 |
+| grove-night (23:00) | 4.7 | 6% | 25.9 | 1.7 | 1.9 |
+| grove-fog (12:00, FOGGY_SF) | 14.8 | 18% | 21.2 | **11.5** | 11.2 |
+| car-close (Infernus, red) | 8.1 | 8% | 23.7 | 2.1 | 2.1 |
+| skyline (17:00, downtown from Ganton) | 6.3 | 9% | 23.6 | 1.9 | 1.9 |
+
+The frames' channel means agree to within 1.5 levels in every region of every scene but the fog's. What the
+difference pictures show:
+
+| area | what differs | |
+|---|---|---|
+| geometry | the same view and objects, with edges often a pixel off (rasterisation, the alpha-tested foliage's edges): most of the per-pixel difference, gone in the 8x8 means | wined3d and RWMBR draw the same triangles with other state; expected |
+| lighting (#4602) | the buildings' day/night colours, the peds and CJ (skin), the world's directional light at noon, evening and night: within 1-2 levels a region | matches |
+| fog (#4580) | **the port fogs more at middle distance**: the houses across the street and the trees 10-25 levels lighter in FOGGY_SF (r0c0 +25, r1c0/r1c1 +12), the near ground the same; in clear weather the skyline's far towers fade alike | open: the port's linear fog over `gl_Position.w` against wined3d's table fog; which one a Windows driver gives needs a real machine (wined3d may take depth) |
+| env maps (#4624) | the car's body: the same highlights and reflections in car-close, the door seams a little darker on Windows; no building env map in view | matches as far as seen |
+| specular (#4625) | the car's light 1 highlight on the bonnet and roof: the same place and size | matches |
+| gamma (#4700) | the port's window equals its back buffer through PC's ramp (the ramped column equals the unramped one); wine on Xvfb applies no ramp, so the Windows side can't show it | the ramp itself needs a real machine |
+| post effects (#4453) | the colour filter: the frames' means agree (it's in both back buffers); no grain, heat haze or night vision in these scenes | matches |
+| texture filtering | Windows' far grass and road a little sharper (the wrecked car's bonnet, the ground) | wined3d's or Mesa's mip choice; small |
+| coronas | the street lights' coronas at night a little dimmer in the port | small; not followed |
+| not the renderer | the peds placed before the density went to 0 (each run's own), the car's resting pose after its physics settle (a few pixels) | not compared |
+
+**Saves** (`side-by-side.py saves`): each build saved grove-noon in slot 0 (the player at 2475, -1668, money $4464, the
+new game's mission scripts ended first), and each save was loaded by both from the main menu:
+
+| saved by | loaded by | 100 frames after the load |
+|---|---|---|
+| Windows (wine) | Windows | player 2475.33 -1668.00 13.32, area 0, 18:04 day 2, $4464 |
+| Windows (wine) | Linux | the same |
+| Linux | Windows (wine) | the same |
+| Linux | Linux | the same |
+
+(the clock is 6 hours on: saving does that, as at a savehouse). Both files are 202,752 bytes, PC's fixed size, and
+differ in 2,052 bytes (the save's date, the peds and their random state). A save made while a mission script runs
+crashes both builds on loading (a call through `ScriptsArray`), the matching normal exe too: a property of such a save,
+not of the platform; the game itself never saves on a mission.
+
+`side-by-side.py`'s picture pairs from these runs were kept with the pull request's notes, not in the repository.
+What still needs a real Windows machine: the reference itself (a D3D9 driver's fog, filtering and gamma ramp, which
+wined3d translates), the full-screen exclusive mode, and saves moved through a real Windows install.
+
 ## x86-64
 
 The macOS port (#4657) has to run 64-bit, so the Linux port builds for x86-64 too (#4659), as its testable first step.
@@ -1168,9 +1261,9 @@ OpenAL, skipped on a key, a click or a pad button as PC's are.
 ### Phase 7: testing on Linux with the user's game files (ongoing, about 2 weeks to a first playable)
 
 - A Linux version of `tools/playtest.py`'s frame checks.
-- Screenshots of fixed scenes (title, a mission start, night driving, rain), compared with the Windows exe under wine,
-  to keep the visuals PC's.
-- A save made on Windows loads on Linux and back. Both are 32-bit, so the layouts match.
+- Screenshots of fixed scenes, compared with the Windows exe under wine, to keep the visuals PC's: done for six
+  scenes (#4464, [Side by side with the Windows build](#side-by-side-with-the-windows-build-4464)); the fog differs.
+- A save made on Windows loads on Linux and back. Both are 32-bit, so the layouts match (#4464: see the same section).
 
 ### Risks
 
