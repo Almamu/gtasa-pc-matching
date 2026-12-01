@@ -2423,6 +2423,9 @@
     <ClInclude Include="..\..\src\Game\precompiled_mfirst.h">
       <Filter>src\Game</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\Game\precompiled_mtimer.h">
+      <Filter>src\Game</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\Game\precompiled_placeable.h">
       <Filter>src\Game</Filter>
     </ClInclude>

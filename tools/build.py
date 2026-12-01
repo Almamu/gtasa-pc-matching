@@ -67,8 +67,10 @@ without the six headers they parse themselves (src/Game/precompiled_short.h, #37
 seventh, the sixth's without Renderer.h and with the maths headers first (src/Game/precompiled_mfirst.h, #3751),
 those of VTIMER_PCH_UNITS with an eighth, the sixth's without four more and with Timer.h after Vector.h
 (src/Game/precompiled_vtimer.h, #3751), those of ANIM_PCH_UNITS with a ninth, the sixth's with the animation headers
-ahead of AnimManager.h (src/Game/precompiled_anim.h, #3751), and those of STREAMING_PCH_UNITS with a tenth,
-precompiled.h's in streaming.obj's copy order (src/Game/precompiled_streaming.h, #4475). --no-pch (or GTASA_PCH=0 for
+ahead of AnimManager.h (src/Game/precompiled_anim.h, #3751), those of STREAMING_PCH_UNITS with a tenth,
+precompiled.h's in streaming.obj's copy order (src/Game/precompiled_streaming.h, #4475), and those of MTIMER_PCH_UNITS
+with an eleventh, the fourth's with Timer.h after matrix.h and shopping.h ahead of Streaming.h
+(src/Game/precompiled_mtimer.h, #4475). --no-pch (or GTASA_PCH=0 for
 any tool that compiles through build.py) compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled
 header that file's text instead, for experiments only (2026-11-20, pchbss): its `#include "..."` lines are found from
 src/, and what they reach of src/ is in the cache keys (pch_digest).
@@ -289,7 +291,6 @@ TLATE_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_tlate.h")
 TLATE_PCH_UNITS = [
     "src/Game/Audio/AERadioTrackManager.cpp",  # 1 to 0
     "src/Game/Audio/AEStaticChannel_PC.cpp",  # 1 to 0, its ??_G
-    "src/Game/Control/carai.cpp",  # 3 to 2
     "src/Game/Control/cheat.cpp",  # 2 to 0
     "src/Game/Control/record.cpp",  # 1 to 0
 ]
@@ -398,6 +399,23 @@ STREAMING_PCH_UNITS = [
     # precompiled.h's: 36 to 12 (one-unit compiles), with EmptyStreamingFunction0 (was nullsub_212) at the head of the
     # unit and Pools.h ahead of EmptyStreamingFunction1
     "src/Game/Renderer/streaming.cpp",
+]
+# the units compiled with /FI and /Yu of MTIMER_PCH_HEADER, an eleventh precompiled header that holds TLATE_PCH_HEADER's
+# headers with Timer.h right after matrix.h and shopping.h ahead of Streaming.h, made and used as EMPTY_PCH_HEADER is
+# (#4475, standing approval (2)): a precompiled inline's copy comes out where the unit's own IL passes the inline's
+# offset in the .pch (docs/symptoms/2026-11-25-1428-*), so CTimer's records ahead of the other headers' put carai.obj's
+# CEntity::SetStatus copy where the original's is, and shopping.h's ahead of Streaming.h's put shopping.obj's
+# CShopping::GetPriceSectionName copy ahead of CStreaming's, as the original's run has them. Changing the tlate header
+# itself instead costs AERadioTrackManager.obj a copy (0 to 1). .bss the same. The numbers are copies out of order
+# (seq2), the list each came from to this one, on 679c12c5f. Journal: docs/journal/2026-12-01-*-pchC-*
+MTIMER_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_mtimer.h")
+MTIMER_PCH_UNITS = [
+    # TLATE_PCH_UNITS' (precompiled.h's 3 to 2 under it): 2 to 1, CEntity::SetStatus (41bd60), with no change to the
+    # unit (CTimer::GetTimeElapsedInMilliseconds left, Timer.h's own order)
+    "src/Game/Control/carai.cpp",
+    # precompiled.h's: 1 to 0, CShopping::GetPriceSectionName (49aa70), with no change to the unit (precompiled.h with
+    # shopping.h ahead of Streaming.h gives the same; shopping.h parsed by the unit changes its .bss)
+    "src/Game/Control/shopping.cpp",
 ]
 # what every compile that makes a precompiled header holds, in every process of the worktree (pch_lock)
 PCH_LOCK = "pch.lock"
@@ -963,7 +981,8 @@ def second_pch_header(source):
     EMPTY_PCH_UNITS, MATHS_PCH_HEADER for MATHS_PCH_UNITS, TLATE_PCH_HEADER for TLATE_PCH_UNITS, PLACEABLE_PCH_HEADER
     for PLACEABLE_PCH_UNITS, SHORT_PCH_HEADER for SHORT_PCH_UNITS, MFIRST_PCH_HEADER for MFIRST_PCH_UNITS,
     VTIMER_PCH_HEADER for VTIMER_PCH_UNITS, ANIM_PCH_HEADER for ANIM_PCH_UNITS, STREAMING_PCH_HEADER for
-    STREAMING_PCH_UNITS, else None (source: a path, or one relative to the root)."""
+    STREAMING_PCH_UNITS, MTIMER_PCH_HEADER for MTIMER_PCH_UNITS, else None (source: a path, or one relative to the
+    root)."""
     if uses_empty_pch(source):
         return EMPTY_PCH_HEADER
     relative = os.path.relpath(os.path.join(ROOT, source), ROOT).replace(os.sep, "/")
@@ -983,6 +1002,8 @@ def second_pch_header(source):
         return ANIM_PCH_HEADER
     if relative.lower() in {unit.lower() for unit in STREAMING_PCH_UNITS}:
         return STREAMING_PCH_HEADER
+    if relative.lower() in {unit.lower() for unit in MTIMER_PCH_UNITS}:
+        return MTIMER_PCH_HEADER
     return None
 
 

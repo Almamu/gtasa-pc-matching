@@ -293,6 +293,27 @@
 						ForcedIncludeFiles="Game/precompiled_streaming.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
+			<File
+				RelativePath="precompiled_mtimer.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_mtimer.pch"
+						ForcedIncludeFiles="Game/precompiled_mtimer.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_mtimer.pch"
+						ForcedIncludeFiles="Game/precompiled_mtimer.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
 		</Filter>
 		<Filter
 			Name="Animation">
@@ -1139,17 +1160,17 @@
 					Name="Matching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						PrecompiledHeaderThrough="Game/precompiled_tlate.h"
-						PrecompiledHeaderFile="$(IntDir)/gtasa_tlate.pch"
-						ForcedIncludeFiles="Game/precompiled_tlate.h;$(NoInherit)"/>
+						PrecompiledHeaderThrough="Game/precompiled_mtimer.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_mtimer.pch"
+						ForcedIncludeFiles="Game/precompiled_mtimer.h;$(NoInherit)"/>
 				</FileConfiguration>
 				<FileConfiguration
 					Name="NonMatching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						PrecompiledHeaderThrough="Game/precompiled_tlate.h"
-						PrecompiledHeaderFile="$(IntDir)/gtasa_tlate.pch"
-						ForcedIncludeFiles="Game/precompiled_tlate.h;$(NoInherit)"/>
+						PrecompiledHeaderThrough="Game/precompiled_mtimer.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_mtimer.pch"
+						ForcedIncludeFiles="Game/precompiled_mtimer.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
 			<File
@@ -1558,6 +1579,22 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Control\shopping.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_mtimer.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_mtimer.pch"
+						ForcedIncludeFiles="Game/precompiled_mtimer.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_mtimer.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_mtimer.pch"
+						ForcedIncludeFiles="Game/precompiled_mtimer.h;$(NoInherit)"/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Control\shopping.h">
@@ -3692,6 +3729,9 @@
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_mfirst.h">
+		</File>
+		<File
+			RelativePath="..\..\src\Game\precompiled_mtimer.h">
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_placeable.h">

@@ -3290,6 +3290,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\src\Game\precompiled_mtimer.h"
+					>
+				</File>
+				<File
 					RelativePath="..\..\src\Game\precompiled_placeable.h"
 					>
 				</File>
