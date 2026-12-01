@@ -1061,11 +1061,42 @@ void DestroyImage(VKImage &image)
 }
 
 #if defined(GTASA_VULKAN_SPIRV_TABLE)
+// The modules' stream, unpacked from spirvPacked at the first lookup (RQVKGLSL.h's tokens)
+const uint32_t *SPIRVStream()
+{
+    static std::vector<uint32_t> stream;
+    if (stream.empty())
+    {
+        stream.reserve(spirvStreamWords);
+        for (unsigned at = 0; at < spirvPackedWords;)
+        {
+            uint32_t token = spirvPacked[at++];
+            uint32_t count = token >> 1;
+            if (token & 1)
+            {
+                size_t from = stream.size() - spirvPacked[at++];
+                for (uint32_t i = 0; i < count; i++)
+                    stream.push_back(stream[from + i]);
+            }
+            else
+            {
+                stream.insert(stream.end(), spirvPacked + at, spirvPacked + at + count);
+                at += count;
+            }
+        }
+        if (stream.size() != spirvStreamWords)
+            fprintf(stderr, "renderer: Vulkan: the precompiled SPIR-V unpacks to %u words, not %u\n",
+                    (unsigned)stream.size(), spirvStreamWords);
+    }
+    return Data(stream);
+}
+
 // The Windows exe (#4724): no shaderc, the module of the source's SPIR-V from the table tools/vkspirv.py compiled on
-// the build's host for every shader flag set port/windows/renderer/vulkan-shaders.txt lists. A source that isn't in it
-// (flags the list lacks, or a source changed without the table) gets no module, so its shader's draws are skipped;
-// it's said on stderr ($GTASA_PORT_LOG) once for its flags and kept in the cache folder's
-// vulkan/missing-shaders.txt, which tools/vkspirv.py --merge adds to the list
+// the build's host for every shader flag set the renderer can ask for (its reachable(), #4728, and the sets
+// port/windows/renderer/vulkan-shaders.txt adds). A source that isn't in it (a flag set outside those, or a source
+// changed without the table) gets no module, so its shader's draws are skipped; it's said on stderr ($GTASA_PORT_LOG)
+// once for its flags, with the stage and key, and kept in the cache folder's vulkan/missing-shaders.txt, which
+// tools/vkspirv.py --merge adds to the list
 VkShaderModule CompileGLSL(const std::string &source, bool vertex, const char *name, unsigned flags)
 {
     uint64_t key = SPIRVKey(source, vertex);
@@ -1078,11 +1109,12 @@ VkShaderModule CompileGLSL(const std::string &source, bool vertex, const char *n
         else
             high = middle;
     }
-    if (low < spirvTableSize && spirvTable[low].key == key)
+    if (low < spirvTableSize && spirvTable[low].key == key &&
+        spirvTable[low].offset + spirvTable[low].words <= spirvStreamWords)
     {
         VkShaderModuleCreateInfo info = {VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO};
         info.codeSize = spirvTable[low].words * 4;
-        info.pCode = spirvTable[low].code;
+        info.pCode = SPIRVStream() + spirvTable[low].offset;
         VkShaderModule module = VK_NULL_HANDLE;
         Check(vkCreateShaderModule(device, &info, NULL, &module), "vkCreateShaderModule");
         stats.spirvLoads++;
@@ -1094,7 +1126,8 @@ VkShaderModule CompileGLSL(const std::string &source, bool vertex, const char *n
         reported.push_back(flags);
         fprintf(stderr,
                 "renderer: Vulkan: no precompiled SPIR-V for the %s of shader flags 0x%08x (key %08x%08x): its draws "
-                "are skipped (port/windows/renderer/vulkan-shaders.txt lacks the flags: tools/vkspirv.py --merge)\n",
+                "are skipped (tools/vkspirv.py's reachable() lacks the flags: add them to it, or to "
+                "port/windows/renderer/vulkan-shaders.txt with tools/vkspirv.py --merge)\n",
                 name, flags, (unsigned)(key >> 32), (unsigned)key);
         CacheNoteMissingShader(flags);
     }
