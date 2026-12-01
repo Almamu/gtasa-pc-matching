@@ -19,8 +19,8 @@
 // put them here.
 // 406cd0: the original has the first stub after math.h's sqrtf copy (406cc0) and ahead of CMaths::Floor's (406ce0),
 // ahead of every own header's copies. The unit is compiled with its own precompiled header
-// (build.STREAMING_PCH_UNITS), whose order puts the maths headers' copies, and CTimer's, CAnimManager's, CFileMgr's,
-// Streaming.h's, CRenderer's and CCutsceneMgr's, among the ones of the headers below; with it, any place ahead of
+// (build.STREAMING_PCH_UNITS), whose order puts the maths headers' copies, and CTimer's, CAnimManager's, CFileMgr's
+// and Streaming.h's, among the ones of the headers below; with it, any place ahead of
 // Camera.h's line puts CMaths', CVector's, CCamera::GetMatrix's and CBaseModelInfo's copies (406ce0-406e30) in the
 // original's order. math.h's three (406c90-406cc0) and CBoundingBox::GetBoundRadius's (406d40) still come after the
 // stub: no place gives the unit enough IL of its own ahead of it without copies (lc3, #4475)
@@ -71,12 +71,13 @@ void EmptyStreamingFunction2() // real name unknown: an empty function nothing c
 void EmptyStreamingFunction3() // real name unknown: an empty function nothing calls (was sub_407350)
 {
 }
+#include "../Core/Renderer.h"  // 407360-407380 CRenderer's
+#include "../Animation/CutsceneMgr.h"  // 407390 CCutsceneMgr::IsCutsceneProcessing
 #include "../ModelInfo/VehicleModelInfo.h"  // 4073a0-4073d0 CVehicleModelInfo's
 #include "../Control/replay.h"  // 4073e0 CReplay::IsPlayingBack
 #include "../Core/LoadMonitor.h"  // 4073f0 CLoadMonitor::SetTimeForThisFrame
 #include "../Control/cheat.h"  // 407400-407410 CCheat's
 #include "../Animation/AnimManager.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Buildings/Building.h"
 #include "../Buildings/IplStore.h"
 #include "../Collision/ColStore.h"
@@ -94,7 +95,6 @@ void EmptyStreamingFunction3() // real name unknown: an empty function nothing c
 #include "../Core/KeyGen.h"
 #include "../Core/ModelIndices.h"
 #include "../Core/Pad.h"
-#include "../Core/Renderer.h"
 #include "../Core/Timer.h"
 #include "../Core/player.h"
 #include "../FrontEnd/Radar.h"
