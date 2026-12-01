@@ -74,7 +74,11 @@ jobs:
               -DGTASA_PORT_USERTRACKS=ffmpeg -DGTASA_PORT_MOVIES=ffmpeg
             machine: 'Intel 80386'
             render-check: true
+            # a clean Ubuntu, as a player's: the runner image's own amd64 -dev packages (GLib's tools, which aren't
+            # Multi-Arch: same) keep the i386 ones SDL2's headers pull in from installing
+            container: ubuntu:24.04
     runs-on: ubuntu-24.04
+    container: ${{ matrix.container }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -97,18 +101,19 @@ jobs:
             echo "CXX=clang++" >> "$GITHUB_ENV"
           fi
 
-      # docs/linux-port.md#dependencies' Debian / Ubuntu line
+      # docs/linux-port.md#dependencies' Debian / Ubuntu line, and what the steps here use that the container lacks
+      # (curl, unzip, file)
       - name: Ubuntu's packages
         if: matrix.packages == 'apt'
+        env:
+          DEBIAN_FRONTEND: noninteractive
         run: |
-          sudo dpkg --add-architecture i386
-          sudo apt-get update -q
-          # the runner image's amd64 GLib headers: their tools package isn't Multi-Arch: same, so it can't stand beside
-          # the i386 one SDL2's headers pull in (a desktop without libglib2.0-dev:amd64 never meets this)
-          sudo apt-get remove -y -q libglib2.0-dev libglib2.0-dev-bin || true
-          sudo apt-get install -y -q gcc-multilib g++-multilib clang cmake pkg-config \
-            libsdl2-dev:i386 libgles-dev:i386 libegl-dev:i386 libgl1-mesa-dri:i386 \
-            libopenal-dev:i386 libvorbis-dev:i386 libogg-dev:i386 libavcodec-dev:i386 libavformat-dev:i386
+          dpkg --add-architecture i386
+          apt-get update -q
+          apt-get install -y -q curl ca-certificates unzip file
+          apt-get install -y -q gcc-multilib g++-multilib clang cmake pkg-config libsdl2-dev:i386 libgles-dev:i386 \
+            libegl-dev:i386 libgl1-mesa-dri:i386 libopenal-dev:i386 libvorbis-dev:i386 libogg-dev:i386 \
+            libavcodec-dev:i386 libavformat-dev:i386 libswscale-dev:i386
 
       - name: The tools and libraries
         run: |

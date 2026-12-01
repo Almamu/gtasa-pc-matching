@@ -826,10 +826,12 @@ EAX 4.0, DirectX) come from the public toolchain zip, checked against `config/de
 - `build (i386)` and `build (x86-64)`: the nix shell (`--arg x64 true` for x86-64), configured with each layer forced
   (`-DGTASA_PORT_WINDOW=sdl2 -DGTASA_PORT_RENDERER=gles2 -DGTASA_PORT_AUDIO=openal -DGTASA_PORT_USERTRACKS=ffmpeg
   -DGTASA_PORT_MOVIES=ffmpeg`), so a library that goes missing fails the configure rather than falling back to a null
-  layer; `build (i386 headless)`: `-DGTASA_PORT_WINDOW=headless`; `build (i386, Ubuntu's packages)`: the runner's own
-  shell with the [Dependencies](#dependencies) Debian/Ubuntu line, `CC=clang CXX=clang++` and
+  layer; `build (i386 headless)`: `-DGTASA_PORT_WINDOW=headless`; `build (i386, Ubuntu's packages)`: a clean
+  `ubuntu:24.04` container with the [Dependencies](#dependencies) Debian/Ubuntu line, `CC=clang CXX=clang++` and
   `PKG_CONFIG_LIBDIR=/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig`, the way the README gives for a
-  distribution.
+  distribution. A container, because the runner image's own amd64 `-dev` packages keep the i386 ones from installing
+  (`libglib2.0-dev:i386` needs an i386 `libglib2.0-dev-bin`, which isn't Multi-Arch: same). The line lacked
+  `libswscale-dev:i386`, which the movies need (found by this job, added).
 - Each checks the executable's machine (`readelf`) and prints its libraries (`ldd`), then a **start with no game
   files**: `port/linux/tools/start-check.sh` runs it in a scratch `HOME` with an empty environment, five ways (no data
   folder, `--data` empty, `--data=` missing, `$GTASA_DATA` empty, `$XDG_DATA_HOME` set): each must exit with status 1
@@ -1090,7 +1092,9 @@ nix-shell nix/linux-port-shell.nix
 # Debian / Ubuntu
 sudo dpkg --add-architecture i386 && sudo apt update
 sudo apt install gcc-multilib g++-multilib clang cmake pkg-config libsdl2-dev:i386 libgles-dev:i386 libegl-dev:i386 \
-  libgl1-mesa-dri:i386 libopenal-dev:i386 libvorbis-dev:i386 libogg-dev:i386 libavcodec-dev:i386 libavformat-dev:i386
+  libgl1-mesa-dri:i386 libopenal-dev:i386 libvorbis-dev:i386 libogg-dev:i386 libavcodec-dev:i386 libavformat-dev:i386 \
+  libswscale-dev:i386
+export CC=clang CXX=clang++ PKG_CONFIG_LIBDIR=/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig   # then cmake
 # Fedora
 sudo dnf install glibc-devel.i686 libstdc++-devel.i686 clang cmake SDL2-devel.i686 mesa-libGLES-devel.i686 \
   mesa-libEGL-devel.i686 openal-soft-devel.i686 libvorbis-devel.i686 libogg-devel.i686
