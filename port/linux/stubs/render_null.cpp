@@ -29,6 +29,7 @@
 
 #include "../platform/platform.h"
 #ifdef GTASA_PORT_GLES2
+#include <d3d9.h>
 #include "../renderer/glue/renderer_glue.h"
 #endif
 
@@ -394,7 +395,44 @@ RwDevice *_rwDeviceGetHandle(void)
 #endif
 
 RwBool RwD3D9DeviceSupportsDXTTexture(void) { return TRUE; }
-void *RwD3D9GetCurrentD3DDevice(void) { return NULL; }
+}  // extern "C"
+
+// RwD3D9GetCurrentD3DDevice's device: only PC's gamma ramp is asked of it (CGamma::setGamma in osw_linux.cpp, and
+// Main.cpp's Terminate3D, through the port's <d3d9.h>). With GL ES 2 its ramp is applied at the swap, after the back
+// buffer is scaled to the window, as a D3D9 adapter applies the ramp to what it scans out (rwmbr_os.cpp,
+// docs/linux-port.md#gamma); the null renderer has no device, as an adapter without D3DCAPS2_FULLSCREENGAMMA has none
+// for CGamma
+#ifdef GTASA_PORT_GLES2
+namespace {
+
+struct PortD3D9Device : IDirect3DDevice9 {
+    D3DGAMMARAMP ramp;
+
+    PortD3D9Device()
+    {
+        // a desktop's own ramp, which D3D9's GetGammaRamp gives before anything set one: the identity
+        for (int i = 0; i < 256; i++)
+            ramp.red[i] = ramp.green[i] = ramp.blue[i] = (WORD)(i * 257);
+    }
+    // D3DSGR_CALIBRATE asks for the driver's calibrator, if there is one: there isn't
+    void STDMETHODCALLTYPE SetGammaRamp(UINT, DWORD, const D3DGAMMARAMP *newRamp)
+    {
+        ramp = *newRamp;
+        PortRendererSetGammaRamp(ramp.red, ramp.green, ramp.blue);
+    }
+    void STDMETHODCALLTYPE GetGammaRamp(UINT, D3DGAMMARAMP *out) { *out = ramp; }
+};
+
+PortD3D9Device d3d9Device;
+
+}  // namespace
+
+extern "C" void *RwD3D9GetCurrentD3DDevice(void) { return &d3d9Device; }
+#else
+extern "C" void *RwD3D9GetCurrentD3DDevice(void) { return NULL; }
+#endif
+
+extern "C" {
 RwBool RwD3D9ChangeVideoMode(RwInt32 modeIndex) { return UseMode(modeIndex); }
 RwBool RwD3D9ChangeMultiSamplingLevels(RwUInt32) { return TRUE; }
 void RwD3D9EngineSetMultiSamplingLevels(RwUInt32) {}

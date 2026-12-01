@@ -240,8 +240,9 @@ void SizeBackBuffer()
 
 // $GTASA_PORT_SCREENSHOT: the back buffer of those frames (counted in swaps) as binary PPMs, "<frame>:<file.ppm>",
 // or "<frame>,<frame>...:<file>" with a %d in the file's name for the frame; and the next frame after a test pad file's
-// "screenshot <file>" (window_sdl2.cpp)
-void Screenshot(int frame)
+// "screenshot <file>" (window_sdl2.cpp). The framebuffer bound for reading, width x height: the back buffer as the
+// game drew it, or with $GTASA_PORT_SCREENSHOT_WINDOW the window as it's shown, scaled and through the gamma ramp
+void Screenshot(int frame, int width, int height, const char *what)
 {
     static const int MAX_SHOTS = 32;
     static int wanted[MAX_SHOTS];
@@ -270,16 +271,16 @@ void Screenshot(int frame)
         snprintf(name, sizeof(name), path, frame);
     else if (!PortTakeScreenshotRequest(name, sizeof(name)))  // a test pad file's "screenshot <file>"
         return;
-    unsigned char *pixels = (unsigned char *)malloc((size_t)backWidth * backHeight * 4);
-    glReadPixels(0, 0, backWidth, backHeight, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+    unsigned char *pixels = (unsigned char *)malloc((size_t)width * height * 4);
+    glReadPixels(0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
     FILE *file = fopen(name, "wb");
     if (file) {
-        fprintf(file, "P6\n%d %d\n255\n", backWidth, backHeight);
-        for (int y = backHeight - 1; y >= 0; y--)
-            for (int x = 0; x < backWidth; x++)
-                fwrite(pixels + ((size_t)y * backWidth + x) * 4, 1, 3, file);
+        fprintf(file, "P6\n%d %d\n255\n", width, height);
+        for (int y = height - 1; y >= 0; y--)
+            for (int x = 0; x < width; x++)
+                fwrite(pixels + ((size_t)y * width + x) * 4, 1, 3, file);
         fclose(file);
-        fprintf(stderr, "renderer: frame %d's back buffer written to %s\n", frame, name);
+        fprintf(stderr, "renderer: frame %d's %s written to %s\n", frame, what, name);
     }
     free(pixels);
 }
@@ -351,10 +352,263 @@ void Swap()
 void PortRendererSetSwapVsync(bool vsync) { swapVsync = vsync; }
 
 // on the GL thread (rqSwapBuffers)
+// ---- PC's gamma ramp (docs/linux-port.md#gamma) ----
+//
+// PC's brightness is the D3D9 device's gamma ramp (CGamma::setGamma: each entry pow((i + 1) / 256, 1.2 - 0.7 *
+// brightness), the slider's middle giving 0.85), which the adapter applies to what it scans out. Here it is applied
+// as the back buffer goes to the window: the back buffer is copied into a texture, and drawn to the window through
+// the ramp's table. The table is set on the main thread (render_null.cpp's device) and read here, on the GL thread.
+// The GL state the render queue keeps is put back as it was after the draw.
+
+namespace {
+
+pthread_mutex_t gammaMutex = PTHREAD_MUTEX_INITIALIZER;
+unsigned char gammaTable[256 * 3];  // red, green and blue of each entry, 8 bits as they're scanned out
+unsigned gammaVersion;
+bool gammaIdentity = true;
+
+GLuint rampProgram, rampBuffer, rampTable, rampScene, rampFramebuffer;
+int rampSceneWidth, rampSceneHeight;
+unsigned rampVersion;
+bool rampOn;
+
+const char rampVertexShader[] = "attribute vec2 a_position;\n"
+                                "varying vec2 v_uv;\n"
+                                "void main()\n"
+                                "{\n"
+                                "    v_uv = a_position * 0.5 + 0.5;\n"
+                                "    gl_Position = vec4(a_position, 0.0, 1.0);\n"
+                                "}\n";
+// the table's entry for each channel's 8-bit value, at its texel's centre
+const char rampFragmentShader[] = "#ifdef GL_FRAGMENT_PRECISION_HIGH\n"
+                                  "precision highp float;\n"
+                                  "#else\n"
+                                  "precision mediump float;\n"
+                                  "#endif\n"
+                                  "uniform sampler2D u_scene;\n"
+                                  "uniform sampler2D u_table;\n"
+                                  "varying vec2 v_uv;\n"
+                                  "void main()\n"
+                                  "{\n"
+                                  "    vec3 c = texture2D(u_scene, v_uv).rgb * (255.0 / 256.0) + 0.5 / 256.0;\n"
+                                  "    gl_FragColor = vec4(texture2D(u_table, vec2(c.r, 0.5)).r,\n"
+                                  "                        texture2D(u_table, vec2(c.g, 0.5)).g,\n"
+                                  "                        texture2D(u_table, vec2(c.b, 0.5)).b, 1.0);\n"
+                                  "}\n";
+
+GLuint CompileRampShader(GLenum type, const char *source)
+{
+    GLuint shader = glCreateShader(type);
+    glShaderSource(shader, 1, &source, NULL);
+    glCompileShader(shader);
+    GLint compiled = 0;
+    glGetShaderiv(shader, GL_COMPILE_STATUS, &compiled);
+    if (!compiled) {
+        char log[1024] = "";
+        glGetShaderInfoLog(shader, sizeof(log), NULL, log);
+        fprintf(stderr, "renderer: gamma ramp shader: %s\n", log);
+    }
+    return shader;
+}
+
+// on the GL thread, the first time a ramp other than the identity is set: its program, quad and textures
+bool MakeRampResources()
+{
+    if (rampProgram)
+        return true;
+    GLuint vertex = CompileRampShader(GL_VERTEX_SHADER, rampVertexShader);
+    GLuint fragment = CompileRampShader(GL_FRAGMENT_SHADER, rampFragmentShader);
+    GLuint program = glCreateProgram();
+    glAttachShader(program, vertex);
+    glAttachShader(program, fragment);
+    glBindAttribLocation(program, 0, "a_position");
+    glLinkProgram(program);
+    glDeleteShader(vertex);
+    glDeleteShader(fragment);
+    GLint linked = 0;
+    glGetProgramiv(program, GL_LINK_STATUS, &linked);
+    if (!linked) {
+        fprintf(stderr, "renderer: the gamma ramp's program doesn't link: no gamma ramp\n");
+        glDeleteProgram(program);
+        return false;
+    }
+    GLint savedProgram;
+    glGetIntegerv(GL_CURRENT_PROGRAM, &savedProgram);
+    glUseProgram(program);
+    glUniform1i(glGetUniformLocation(program, "u_scene"), 0);
+    glUniform1i(glGetUniformLocation(program, "u_table"), 1);
+    glUseProgram(savedProgram);
+    rampProgram = program;
+
+    static const GLfloat quad[] = {-1.0f, -1.0f, 1.0f, -1.0f, -1.0f, 1.0f, 1.0f, 1.0f};
+    GLint savedBuffer;
+    glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &savedBuffer);
+    glGenBuffers(1, &rampBuffer);
+    glBindBuffer(GL_ARRAY_BUFFER, rampBuffer);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(quad), quad, GL_STATIC_DRAW);
+    glBindBuffer(GL_ARRAY_BUFFER, savedBuffer);
+
+    glGenTextures(1, &rampTable);
+    glGenTextures(1, &rampScene);
+    glGenFramebuffers(1, &rampFramebuffer);
+    return true;
+}
+
+// on the GL thread, with GL_TEXTURE_2D's binding saved by the caller: the newest table into its texture
+void UpdateRampTable()
+{
+    unsigned char table[256 * 3];
+    pthread_mutex_lock(&gammaMutex);
+    bool changed = gammaVersion != rampVersion;
+    rampVersion = gammaVersion;
+    rampOn = !gammaIdentity;
+    memcpy(table, gammaTable, sizeof(table));
+    pthread_mutex_unlock(&gammaMutex);
+    if (!changed || !rampOn)
+        return;
+    if (!MakeRampResources()) {
+        rampOn = false;
+        return;
+    }
+    glBindTexture(GL_TEXTURE_2D, rampTable);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, 256, 1, 0, GL_RGB, GL_UNSIGNED_BYTE, table);  // 768-byte rows: any alignment
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+}
+
+// on the GL thread, in place of the swap's blit: the back buffer into the window's rectangle through the ramp, or
+// false if the ramp is the identity (the caller blits)
+bool BlitThroughRamp(int x, int y, int width, int height, GLenum filter)
+{
+    GLint savedActive, savedTextures[2], savedProgram, savedBuffer;
+    glGetIntegerv(GL_ACTIVE_TEXTURE, &savedActive);
+    glActiveTexture(GL_TEXTURE1);
+    glGetIntegerv(GL_TEXTURE_BINDING_2D, &savedTextures[1]);
+    glActiveTexture(GL_TEXTURE0);
+    glGetIntegerv(GL_TEXTURE_BINDING_2D, &savedTextures[0]);
+    UpdateRampTable();
+    if (!rampOn) {
+        glBindTexture(GL_TEXTURE_2D, savedTextures[0]);
+        glActiveTexture(savedActive);
+        return false;
+    }
+    glGetIntegerv(GL_CURRENT_PROGRAM, &savedProgram);
+    glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &savedBuffer);
+
+    // the back buffer into a texture of its size
+    glBindTexture(GL_TEXTURE_2D, rampScene);
+    if (rampSceneWidth != backWidth || rampSceneHeight != backHeight) {
+        rampSceneWidth = backWidth;
+        rampSceneHeight = backHeight;
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, backWidth, backHeight, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        glBindFramebuffer(GL_FRAMEBUFFER, rampFramebuffer);
+        glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, rampScene, 0);
+    }
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, backFramebuffer);
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, rampFramebuffer);
+    blitFramebuffer(0, 0, backWidth, backHeight, 0, 0, backWidth, backHeight, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+
+    // drawn into the window's rectangle, with nothing of the render queue's state in the way
+    GLboolean blend = glIsEnabled(GL_BLEND), depth = glIsEnabled(GL_DEPTH_TEST), cull = glIsEnabled(GL_CULL_FACE),
+              stencil = glIsEnabled(GL_STENCIL_TEST), colourMask[4];
+    glGetBooleanv(GL_COLOR_WRITEMASK, colourMask);
+    glDisable(GL_BLEND);
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_CULL_FACE);
+    glDisable(GL_STENCIL_TEST);
+    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+    GLint numAttributes = 0;
+    glGetIntegerv(GL_MAX_VERTEX_ATTRIBS, &numAttributes);
+    if (numAttributes > 32)
+        numAttributes = 32;
+    GLint enabled[32];
+    for (int i = 0; i < numAttributes; i++) {
+        glGetVertexAttribiv(i, GL_VERTEX_ATTRIB_ARRAY_ENABLED, &enabled[i]);
+        if (i && enabled[i])
+            glDisableVertexAttribArray(i);
+    }
+    GLint size0, type0, normalized0, stride0, buffer0;
+    void *pointer0;
+    glGetVertexAttribiv(0, GL_VERTEX_ATTRIB_ARRAY_SIZE, &size0);
+    glGetVertexAttribiv(0, GL_VERTEX_ATTRIB_ARRAY_TYPE, &type0);
+    glGetVertexAttribiv(0, GL_VERTEX_ATTRIB_ARRAY_NORMALIZED, &normalized0);
+    glGetVertexAttribiv(0, GL_VERTEX_ATTRIB_ARRAY_STRIDE, &stride0);
+    glGetVertexAttribiv(0, GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING, &buffer0);
+    glGetVertexAttribPointerv(0, GL_VERTEX_ATTRIB_ARRAY_POINTER, &pointer0);
+
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glViewport(x, y, width, height);
+    glUseProgram(rampProgram);
+    glActiveTexture(GL_TEXTURE1);
+    glBindTexture(GL_TEXTURE_2D, rampTable);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, rampScene);
+    glBindBuffer(GL_ARRAY_BUFFER, rampBuffer);
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, 0);
+    glEnableVertexAttribArray(0);
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+
+    // the render queue's state as it was
+    glBindBuffer(GL_ARRAY_BUFFER, buffer0);
+    glVertexAttribPointer(0, size0, type0, normalized0, stride0, pointer0);
+    for (int i = 0; i < numAttributes; i++)
+        if (enabled[i])
+            glEnableVertexAttribArray(i);
+        else if (!i)
+            glDisableVertexAttribArray(i);
+    glBindBuffer(GL_ARRAY_BUFFER, savedBuffer);
+    glUseProgram(savedProgram);
+    glBindTexture(GL_TEXTURE_2D, savedTextures[0]);
+    glActiveTexture(GL_TEXTURE1);
+    glBindTexture(GL_TEXTURE_2D, savedTextures[1]);
+    glActiveTexture(savedActive);
+    if (blend)
+        glEnable(GL_BLEND);
+    if (depth)
+        glEnable(GL_DEPTH_TEST);
+    if (cull)
+        glEnable(GL_CULL_FACE);
+    if (stencil)
+        glEnable(GL_STENCIL_TEST);
+    glColorMask(colourMask[0], colourMask[1], colourMask[2], colourMask[3]);
+    return true;
+}
+
+}  // namespace
+
+void PortRendererSetGammaRamp(const unsigned short *red, const unsigned short *green, const unsigned short *blue)
+{
+    unsigned char table[256 * 3];
+    bool identity = true;
+    for (int i = 0; i < 256; i++) {
+        table[i * 3 + 0] = (unsigned char)((red[i] * 255u + 32767u) / 65535u);
+        table[i * 3 + 1] = (unsigned char)((green[i] * 255u + 32767u) / 65535u);
+        table[i * 3 + 2] = (unsigned char)((blue[i] * 255u + 32767u) / 65535u);
+        if (table[i * 3] != i || table[i * 3 + 1] != i || table[i * 3 + 2] != i)
+            identity = false;
+    }
+    pthread_mutex_lock(&gammaMutex);
+    memcpy(gammaTable, table, sizeof(table));
+    gammaIdentity = identity;
+    gammaVersion++;
+    pthread_mutex_unlock(&gammaMutex);
+    if (getenv("GTASA_PORT_TRACE"))
+        fprintf(stderr, "renderer: gamma ramp %s (entry 64: %d)\n", identity ? "the identity" : "set", table[64 * 3]);
+}
+
 void OS_ScreenSwapBuffers()
 {
     static int frame;
-    Screenshot(frame++);
+    static const bool windowShots = getenv("GTASA_PORT_SCREENSHOT_WINDOW") != NULL;
+    if (!windowShots || !backFramebuffer)
+        Screenshot(frame, backWidth, backHeight, "back buffer");
+    frame++;
     if (backFramebuffer) {
         int windowWidth, windowHeight;
         PortWindowGetDrawableSize(&windowWidth, &windowHeight);
@@ -375,9 +629,15 @@ void OS_ScreenSwapBuffers()
         else
             height = (int)((long long)windowWidth * backHeight / backWidth);
         int x = (windowWidth - width) / 2, y = (windowHeight - height) / 2;
-        glBindFramebuffer(GL_READ_FRAMEBUFFER, backFramebuffer);
-        blitFramebuffer(0, 0, backWidth, backHeight, x, y, x + width, y + height, GL_COLOR_BUFFER_BIT,
-                        width == backWidth && height == backHeight ? GL_NEAREST : GL_LINEAR);
+        GLenum filter = width == backWidth && height == backHeight ? GL_NEAREST : GL_LINEAR;
+        if (!BlitThroughRamp(x, y, width, height, filter)) {
+            glBindFramebuffer(GL_READ_FRAMEBUFFER, backFramebuffer);
+            blitFramebuffer(0, 0, backWidth, backHeight, x, y, x + width, y + height, GL_COLOR_BUFFER_BIT, filter);
+        }
+        if (windowShots) {
+            glBindFramebuffer(GL_FRAMEBUFFER, 0);
+            Screenshot(frame - 1, windowWidth, windowHeight, "window");
+        }
         Swap();
         if (backWidth != wantedWidth || backHeight != wantedHeight)
             SizeBackBuffer();

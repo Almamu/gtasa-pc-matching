@@ -20,6 +20,9 @@ bool PortRendererCanBlit();
 void PortRendererBlitFromBackBuffer(int srcX0, int srcY0, int srcX1, int srcY1, int dstX0, int dstY0, int dstX1,
                                     int dstY1);
 
+// render_null.cpp's D3D9 device: PC's gamma ramp (CGamma::setGamma's), 256 16-bit entries a channel as D3DGAMMARAMP
+// has them, applied from the next swap on as the back buffer goes to the window (docs/linux-port.md#gamma)
+void PortRendererSetGammaRamp(const unsigned short *red, const unsigned short *green, const unsigned short *blue);
 // from _rwOpenGLRasterShowRaster, before it queues the swap: the flip's rwRASTERFLIPWAITVSYNC
 void PortRendererSetSwapVsync(bool vsync);
 // the render queue's thread waits until hasWork() (called under the wake mutex) is true; the main thread wakes it

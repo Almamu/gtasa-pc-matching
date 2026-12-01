@@ -19,6 +19,7 @@
 #include <rwplcore.h>
 
 #include <execinfo.h>
+#include <math.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -89,21 +90,66 @@ float padX2;
 CGamma::CGamma() {}
 CGamma::~CGamma() {}
 
+// osw.cpp's, on the renderer's D3D9 device (stubs/render_null.cpp): the GL ES 2 renderer's takes a gamma ramp, which
+// its swap applies (docs/linux-port.md#gamma); the null renderer has no device, as an adapter with no gamma caps
 void CGamma::init()
 {
-    // osw.cpp asks the device whether it takes a gamma ramp: the port's renderer has none yet (phase 2)
-    m_field0 = 0;
-    m_field4 = 0.0f;
-    m_field8 = -1.0f;
-    m_fieldc = 0.0f;
+    m_field0 = 1;
+    m_field4 = 0.5f;
+    m_field8 = -1000.0f;
+    m_fieldc = 1000.0f;
+
+    // PC D3D9: GetDeviceCaps' D3DCAPS2_FULLSCREENGAMMA and D3DCAPS2_CANCALIBRATEGAMMA, and RwD3D9GetCaps' DeclTypes
+    // without D3DDTCAPS_DEC3N: RWMBR has no packed normals to drop
+    int count = RwD3D9GetCurrentD3DDevice() != NULL ? 1 : 0;
+
+    if (!count)
+    {
+        m_field0 = count;
+    }
 }
 
 void CGamma::setGamma(float fGamma, bool bApply)
 {
-    m_fieldc = fGamma;
-    if (!m_field0 || (!bApply && m_field8 == fGamma))
-        return;
-    m_field8 = fGamma;
+    fGamma *= 0.7f;
+
+    if (m_field0)
+    {
+        m_fieldc = fGamma;
+
+        if (fGamma != m_field8)
+        {
+            m_field8 = fGamma;
+        }
+        else if (!bApply)
+        {
+            return;
+        }
+
+        IDirect3DDevice9 *device = (IDirect3DDevice9 *)RwD3D9GetCurrentD3DDevice();
+
+        if (device)
+        {
+            float exponent = 1.0f - fGamma + 0.2f;
+
+            if (!bGammaSaved)
+            {
+                bGammaSaved = true;
+                ((IDirect3DDevice9 *)RwD3D9GetCurrentD3DDevice())->GetGammaRamp(0, &savedGamma);
+            }
+
+            for (int i = 0; i < 256; i++)
+            {
+                WORD value = (WORD)(pow((i + 1) * (1.0f / 256.0f), exponent) * 65535.0);
+
+                gammaTable.blue[i] = value;
+                gammaTable.green[i] = value;
+                gammaTable.red[i] = value;
+            }
+
+            device->SetGammaRamp(0, D3DSGR_CALIBRATE, &gammaTable);
+        }
+    }
 }
 
 void CJoySticks::ClearJoyInfo(int JoyNumber)
@@ -1613,10 +1659,12 @@ int main(int argc, char **argv)
                     RsEventHandler(rsFRONTENDIDLE, NULL);
                 // a test run (no input): $GTASA_PORT_PLAY leaves the menu at once, as "start game" does. The menu
                 // also ends the user pause its opening started (CMenuManager's exit, Frontend.cpp), or the game's
-                // timer stays paused: no fade in (DoFade returns), and a dark screen over the last loading screen
+                // timer stays paused: no fade in (DoFade returns), and a dark screen over the last loading screen.
+                // The exit also sets the brightness's gamma ramp
                 if (getenv("GTASA_PORT_PLAY") && FrontEndMenuManager.m_field5c) {
                     FrontEndMenuManager.m_field5c = false;
                     CTimer::EndUserPause();
+                    gamma.setGamma(FrontEndMenuManager.m_field3c / BRIGHTNESS_GAMMA_SCALE, true);
                 }
                 if (FrontEndMenuManager.m_field5c && !FrontEndMenuManager.WantsToLoad)
                     break;

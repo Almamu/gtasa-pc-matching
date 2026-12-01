@@ -24,7 +24,9 @@ set(GTASA_PLATFORM_UNITS
   src/Game/Audio/AEUserRadioTrackManager.cpp
   # Direct3D 9 in the game: its pipelines, rasters, texture dictionaries, texture pool. The three pipelines have their
   # GL ES 2 forms in renderer/pipes/ (#4451); CustomPipelinesCommon.cpp is D3D9 only. (StencilShadows.cpp compiles as
-  # it is: its D3D9 is RenderWare's stencil render states and RwD3D9SetStencilClear, #4451)
+  # it is: its D3D9 is RenderWare's stencil render states and RwD3D9SetStencilClear, #4451). d3d9raster.c and
+  # d3d9texdic.c are RenderWare's D3D9 raster driver, whose semantics RWMBR's follows (#4579); TexturePool.cpp pools
+  # only their D3D9 textures, so its entry points are render_null.cpp's empty ones (docs/linux-port.md, phase 2)
   src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp
   src/Game/Pipes/MBR/CustomBuildingPipeline.cpp
   src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp

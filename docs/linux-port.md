@@ -78,7 +78,8 @@ exes, the normal sha256, try-func, the non-matching link, LINK 7's check, the co
 - `Building.cpp`, `carctrl.cpp`, `conversations.cpp`, `gamelogic.cpp`: their DirectX headers are there only for where
   the matching build places the GUIDs, so they're left out under `PLATFORM_LINUX` (`conversations.cpp`'s `GUID_NULL`
   with them);
-- `Core/Main.cpp` takes the port's `<d3d9.h>` stand-in for Terminate3D's gamma ramp;
+- `Core/Main.cpp` takes the port's `<d3d9.h>` stand-in for Terminate3D's gamma ramp (a real one since #4451:
+  [Gamma](#gamma));
 - `RwStuff/RwCam.cpp` reads nothing of its `d3d9.h`;
 - RenderWare's `src/badevice.c` declares `_rwDeviceGetHandle` itself where it read the D3D9 driver's header.
 
@@ -273,7 +274,25 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   2.2 fps lines. `GTASA_PORT_TRACE` prints the focus changes (`SDL2: focus lost`, `gained`).
 - `GTASA_PORT_SCREENSHOT=<frame>:<file.ppm>` writes that frame's back buffer (counted in swaps) as a PPM, for checks
   on a virtual display; `<frame>,<frame>...:<file-%d.ppm>` writes several, the frame's number in each name. A test
-  pad file's `screenshot <file.ppm>` line writes the next frame's (#4681).
+  pad file's `screenshot <file.ppm>` line writes the next frame's (#4681). With `GTASA_PORT_SCREENSHOT_WINDOW` set
+  they're of the window instead, as it's shown: scaled, and through the [gamma ramp](#gamma). (SDL's `offscreen`
+  driver keeps the surface of the size the window was made at, 640x480: only that corner of a bigger window is read
+  back.)
+- <a id="gamma"></a>**PC's gamma ramp** (#4451, lx28). PC's brightness slider is the D3D9 device's gamma ramp:
+  `CGamma::setGamma` (osw.cpp, PC's code in `osw_linux.cpp`) fills each channel with `pow((i + 1) / 256, 1.2 - 0.7 *
+  brightness / 512)` and calls `SetGammaRamp`, and `Terminate3D` (Main.cpp) puts the ramp it saved back. The adapter
+  applies it to what it scans out, so every frame a PC player sees went through it: at the slider's default (256) the
+  exponent is 0.85, which lifts the darks (64 shows as 80). `RwD3D9GetCurrentD3DDevice` gives the port's device
+  (`render_null.cpp`, through the stand-in `<d3d9.h>`'s two ramp methods), and its ramp is applied as the swap puts
+  the back buffer in the window (`rwmbr_os.cpp`): the back buffer is blitted into a texture, which is drawn to the
+  window's rectangle through the ramp's 256-entry table, with the render queue's GL state put back after. The identity
+  ramp keeps the plain blit. The back buffer itself is never changed, so the post effects' copies and
+  `GTASA_PORT_SCREENSHOT`'s frames are as the game drew them, as D3D9's back buffer is. Not taken: D3D9 applies the
+  ramp only in full-screen modes (`D3DCAPS2_FULLSCREENGAMMA`), and PC's game has no windowed mode; the port applies
+  it to `GTASA_PORT_WINDOWED`'s window too. SDL's own window gamma (`SDL_SetWindowGammaRamp`) works on almost no
+  desktop (X11 only with a DirectColor visual, never on Wayland) and would change the whole display's. The null
+  renderer has no device, as an adapter without gamma caps: `CGamma::init` turns the ramp off. `GTASA_PORT_PLAY`'s
+  menu exit sets the ramp as the menu's own exit does.
 - **The world's, the atomics' and Im3D's pipelines and the lights** (#4578) are Android's
   `RWMBR/SDK/world/pipe/p2/mbr` (`openglpipe`, `nodeOpenGLAtomicAllInOne`, `nodeOpenGLWorldSectorAllInOne`,
   `opengllights`) and `src/pipe/p2/mbr/nodeOpenGLSubmitNoLight`, copied with their layout (new shims: `world/ba*.h`,
@@ -1045,7 +1064,23 @@ The compat layer, the stand-in headers, the Win32 subset, the CMake build, and t
   **Done (#4450): peds and CJ draw skinned.**
 - Rewrite `src/Game/Pipes/MBR` (four units), `d3d9raster.c`, `d3d9texdic.c`, `TexturePool.cpp`, `RwCam.cpp`,
   `StencilShadows.cpp` and Main.cpp's D3D9 calls on `emu_*`, keeping PC's logic: CPU prelit lerp, PC's env map, PC's
-  post effects with a back-buffer copy, stencil shadows.
+  post effects with a back-buffer copy, stencil shadows. **Done (#4451)**: the three pipelines are PC's on RWMBR's
+  (#4628; CustomPipelinesCommon.cpp is D3D9 calls only), StencilShadows.cpp and RwCam.cpp compile as they are
+  (#4639; RwCam's `CameraSize` needed RWMBR's camera lock to follow the raster's width, #4637), and Main.cpp's one D3D9
+  call, the gamma ramp, has a device ([Gamma](#gamma)). Kept as stand-ins, each for a reason:
+  - `d3d9raster.c` and `d3d9texdic.c` are RenderWare's D3D9 raster driver and native-texture stream code (the SDK's
+    files, changed for the game and built with it: rasters on `IDirect3DTexture9`/surfaces, `_rwD3D9NativeTextureRead`
+    and `Write`). Compiling them would mean emulating D3D9's textures, surfaces and locks under them; RWMBR's raster
+    driver is the port's device as the rest of `driver/d3d9` is RWMBR's, and it follows these files' semantics instead
+    (#4579: their formats, lock layout, mips and d3d9convrt.c's conversions), and `texcreate.cpp` reads PC's D3D9
+    native textures as `_rwD3D9NativeTextureRead` does. Writing a TXD (`_rwD3D9NativeTextureWrite`) isn't done by the
+    game.
+  - `TexturePool.cpp` pools `IDirect3DTexture9`s and `IDirect3DIndexBuffer9`s for reuse, filled only by d3d9raster.c's
+    `gtaD3D9CreateTexture`/`gtaD3D9TextureDestroy` and the D3D9 driver's index buffers, none of which exist on the
+    port: compiled over a fake D3D9 texture it would be dead code, and its pools empty. Its entry points the game calls
+    (`D3DPoolsInitialise`, `SetEnabled`, `ReleaseTextures`, ...: Init_overlay.cpp, Game.cpp) stay empty in
+    `render_null.cpp`, which is what PC's do with empty pools. RWMBR's textures could be pooled the same way; nothing
+    shows that the allocations cost a frame on the port.
 - Apply the shader edits in [What not to take from Android](#what-not-to-take-from-android).
 - Load textures through `_rwOpenGLNativeTextureReadD3D9` from PC's TXDs.
 - RenderWare's asm (`cpuext.c`, `ssematml.c`, `driver/common/*.asm`) has its C and intrinsic forms under `GTA_PORT`
