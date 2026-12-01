@@ -412,7 +412,20 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   - fog is D3D9's linear table fog over the depth (`gl_Position.w`), from the camera's fog plane to its far plane,
     set when the fog type is set, in the colour the fog colour state has now, to full fog. Android's measured the
     distance, clamped at 0.90 and took the colour when fog was switched on, before the game set it: the frame's fog
-    was the sky colour `DefinedState` left;
+    was the sky colour `DefinedState` left. What PC asks for (#4580, lx33): `d3d9rendst.c` sets
+    `D3DRS_FOGTABLEMODE` (`D3DFOG_LINEAR`, `D3DRS_FOGVERTEXMODE` none) when the device has both
+    `D3DPRASTERCAPS_FOGTABLE` and `D3DPRASTERCAPS_WFOG`, else vertex fog; `D3DRS_RANGEFOGENABLE` is never set;
+    `FOGSTART`/`FOGEND` are the camera's fog and far planes. `d3d9device.c`'s projection has a fourth column of
+    (0, 0, 1, 0), so D3D9 takes eye-relative depth (w, the eye-space z) for that table fog, per pixel ("Pixel Fog
+    (Direct3D 9)": w-based when WFOG is set and the projection's fourth column isn't (0, 0, 0, 1)). The game's own
+    pipelines are fixed-function; RW's generated vertex shaders (skin, matfx) write `oFog`, which table fog ignores.
+    Vertex fog, the fallback, would be the same eye-space z without range. The port's factor is clamped per pixel,
+    as table fog is (the vertex shader hands on the unclamped ratio, which is linear in eye z and so exact when
+    interpolated); clamped per vertex, a triangle reaching nearer than the fog plane was fogged across its width.
+    wined3d (11.0) does the same: its fixed-function GLSL passes `abs(ec_pos.z)` for table fog with a perspective
+    projection, a shader's `gl_Position.w`, and clamps per fragment. In the side-by-side scenes (#4464) the table fog
+    matches; FOGGY_SF's remaining difference was the moving fog (`CClouds::MovingFogRender`'s 350 sprites placed
+    at random round the camera, each run's own), not the fog state;
   - `GetMobileEffectSetting` (0) now gates only the back light (off, as PC); `DirectionalLightColourFromDay` is only
     read with camera-based normals, which PC never sets.
 - **Left to the pipelines' siblings**: for matfx (#4615), the bump and env map pixel shader (`dwBumpEnvMapPixelShader`

@@ -160,7 +160,8 @@ void BuildPixelSource(unsigned int flags)
     if (flags & SHADERFLAG_PCSPECULAR)
         PXL("fcolor.xyz += Out_PCSpec;");
     if (!RQHasCap(RQC_LowMemory) && (flags & SHADERFLAG_FOG))
-        PXL("fcolor.xyz = mix(fcolor.xyz, FogColor, Out_FogAmt);");
+        // PC: table fog is per pixel (D3DRS_FOGTABLEMODE): the factor is clamped here, on the interpolated depth
+        PXL("fcolor.xyz = mix(fcolor.xyz, FogColor, clamp(Out_FogAmt, 0.0, 1.0));");
     // PC: no 2D "gamma" boost (item 1): Android's game brightened the HUD, fonts and messages by half
     // (emu_GammaSet around them in its Main.cpp and hud.cpp); PC's draws them as they are, and SHADERFLAG_GAMMA is
     // never set
@@ -359,8 +360,11 @@ void BuildVertexSource(unsigned int flags)
         if (!RQHasCap(RQC_LowMemory) && (flags & SHADERFLAG_FOG))
             // PC: D3D9's linear table fog over the depth (D3DRS_FOGTABLEMODE with W-based fog, the eye-space z that
             // gl_Position.w is), from the camera's fog plane to its far plane, to full fog (Android's was the distance
-            // from the camera, clamped to 0.90: docs/linux-port.md's Android differences, item 7)
-            VTX("Out_FogAmt = clamp((gl_Position.w - FogDistances.x) * FogDistances.z, 0.0, 1.0);");
+            // from the camera, clamped to 0.90: docs/linux-port.md's Android differences, item 7). Table fog is
+            // computed per pixel, so the vertex passes the unclamped ratio, linear in eye z and so exact when
+            // interpolated, and the pixel clamps it: clamped here, a triangle reaching nearer than the fog plane
+            // (the ground under clear weather's fog plane of hundreds of units) was fogged across its whole width
+            VTX("Out_FogAmt = (gl_Position.w - FogDistances.x) * FogDistances.z;");
 
         if (flags & SHADERFLAG_TEXTURE)
         {
