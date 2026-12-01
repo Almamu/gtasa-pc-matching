@@ -630,7 +630,7 @@ death) loads in every build. The headless x86-64 build used to hang on it now an
 `CAudioEngine::InitialisePostLoading` (#4677): the bank loader's requests share one CD stream channel, and each one
 polls the channel's status on its own, in slot order. So the loading tune's half could finish after the weapons bank
 that replaced it in slot 5, and overwrite it. That is a race PC has too, not a 64-bit issue, and the save only made it
-likelier. Under `GTA_PORT`, `readAudioStreams` reads the status once per pass and serves the requests oldest first
+likelier. Under `GTA_FIXES` (a fix of PC's own bug, on in the ports by default), `readAudioStreams` reads the status once per pass and serves the requests oldest first
 (24 of 24 loads, against 4 hangs in 14 before).
 
 **A long play** (#4668), windowed on SDL's offscreen driver (no X server; llvmpipe), from the "Ryder" save, driven by
