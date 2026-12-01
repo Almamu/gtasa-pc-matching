@@ -279,6 +279,11 @@ MATHS_PCH_UNITS = [
     # precompiled.h's: 1 to 0, CVector2D::operator+= (5de710) ahead of ColModel.h's and Entity.h's copies, with no
     # change to the unit (the mfirst header gives the same; lc2, #4475)
     "src/Game/Peds/Ped.cpp",
+    # SHORT_PCH_UNITS' (precompiled.h's 4 to 3 under it, CEntryExitManager::GetEnterState, fpc): 3 to 0 once
+    # AnimManagerData.h is Android's (#4475), with AnimBlendAssocGroup.h after player.h and AnimManager.h after
+    # AnimBlendAssociation.h, the run order of CAnimBlendAssocGroup's, CAnimBlendAssociation's and CAnimManager's copies
+    # (rw2, pay40)
+    "src/Game/Control/replay.cpp",
 ]
 # the units compiled with /FI and /Yu of TLATE_PCH_HEADER, a fourth precompiled header that holds precompiled.h's
 # headers with Timer.h after tag.h, made and used as EMPTY_PCH_HEADER is (user, 2026-11-29, #3751: standing approval for
@@ -331,8 +336,6 @@ SHORT_PCH_UNITS = [
     # precompiled.h's: 1 to 0, CVehicle::SetMatrixForOrientation ahead of weather.h's IsSandStorm, with no change to
     # the unit (fpc, on 484baca04)
     "src/Game/Vehicles/Heli.cpp",
-    # precompiled.h's: 4 to 3, CEntryExitManager::GetEnterState, with entryexits.h after AnimBlendAssociation.h (fpc)
-    "src/Game/Control/replay.cpp",
 ]
 # the units compiled with /FI and /Yu of MFIRST_PCH_HEADER, a seventh precompiled header that holds SHORT_PCH_HEADER's
 # headers without Renderer.h, with math.h, Draw.h, Maths.h, Vector.h and ColStore.h first, made and used as
