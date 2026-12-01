@@ -10,10 +10,12 @@ usage: ide.py build|rebuild|clean Compact|NormalMatching|NormalX32 [--compiled D
 - **NormalMatching** is tools/build.py: the normal exe, build/gta_sa_normal.exe, the same link with no SecuROM pass,
   held to config/gta_sa_normal.sha256 and to the compact exe outside the pass's slots, so it makes the compact exe
   too. Normal's other configuration is NormalX32; a 64-bit one (x64) is for later and isn't here (#4421).
-- **NormalX32** (the non-matching build, which was NonMatching) is tools/build.py --nonmatching and then
-  tools/link7.py --nonmatching: everything in src/, drafts included, linked by ld and then by VS.NET 2002's LINK 7.0 with no fixed placement, into
-  build/link7/gta_sa_nonmatching.exe. Nothing is compared. link7.py takes the objects' order from the matching
-  build's map (build/obj/gta_sa.map), so Compact or NormalMatching has to have been built once in the tree.
+- **NormalX32** (the non-matching build, which was NonMatching) is tools/link7.py --nonmatching: everything in src/,
+  drafts included, linked by VS.NET 2002's LINK 7.0 with no fixed placement, into build/link7/gta_sa_nonmatching.exe.
+  Nothing is compared. link7.py takes the objects' order from the matching build's map (build/obj/gta_sa.map), so
+  Compact or NormalMatching has to have been built once in the tree. It isn't build.py --nonmatching's ld link first:
+  that one places each section by config/, so it refuses what isn't there (a new function, global or file), which
+  LINK takes (nx1, 2026-12-01). build.py --nonmatching stays a gate (with link7.py --nonmatching --check).
 - With build.LINK7_BY_DEFAULT True (#3736), build.py links with LINK 7.0, so Compact and NormalMatching do too, and
   NormalX32 is build.py --nonmatching alone, which is LINK's link then; none needs GNU ld.
 - **NormalX32 --compiled DIR** is VS.NET 2002's (ide/vs2002/, #3739): its game and renderware projects have
@@ -58,7 +60,8 @@ import build  # noqa: E402
 CONFIGURATIONS = {
     "Compact": [["build.py", "--compact"]],
     "NormalMatching": [["build.py"]],
-    "NormalX32": [["build.py", "--nonmatching"], ["link7.py", "--nonmatching"]],
+    # LINK's link alone: build.py --nonmatching's ld link places by config/, and refuses code config/ hasn't got
+    "NormalX32": [["link7.py", "--nonmatching"]],
 }
 # the configurations of the matching build, which compile src/ as build.py's matching build does
 MATCHING = ("Compact", "NormalMatching")
@@ -129,7 +132,8 @@ def missing(configuration, env, compiled=None, action="build"):
         if not os.path.exists(os.path.join(ROOT, *path.split("/"))):
             problems.append(error("deps", 6, f"{path} is missing ({what}): README.md's \"Getting started\" "
                                              "says where it comes from (the deps zip, tools/fetch-deps.py, or your own)"))
-    if not compiled and not build.LINK7_BY_DEFAULT and not shutil.which(LINKER, path=env.get("PATH")):
+    if not compiled and configuration in MATCHING and not build.LINK7_BY_DEFAULT \
+            and not shutil.which(LINKER, path=env.get("PATH")):
         problems.append(error("ld", 7, f"{LINKER} isn't on the PATH: on Windows, MSYS2's "
                                        "`pacman -S mingw-w64-cross-mingw32-binutils` (ide/README.md)"))
     if configuration in MATCHING and action != "link":

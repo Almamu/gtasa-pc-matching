@@ -23,13 +23,33 @@ The user's configurations (2026-11-30): **Compact**, the SecuROM-matching build,
 |---|---|---|
 | **Compact** | `tools/build.py --compact` | `build\gta_sa.exe`, the compact exe (and the same file as `build\gta_sa_original.exe`): byte for byte `config/gta_sa.sha256`, the SecuROM pass over every dual and equivalent function. Ends in `matches`, or an error for each function that differs, on its source file |
 | **NormalMatching** | `tools/build.py` | `build\gta_sa_normal.exe`, the normal exe: the same link with no SecuROM pass, each dual and equivalent function cl's code in its slot. Held to `config/gta_sa_normal.sha256`, and to the compact exe outside the pass's slots, so it makes the compact exe too. Ends in `matches` if both are |
-| **NormalX32** | `tools/build.py --nonmatching`, then `tools/link7.py --nonmatching` | `build\link7\gta_sa_nonmatching.exe`: everything in `src/`, drafts included, linked by VS.NET 2002's LINK 7.0 with nothing at a fixed place, so code can grow, shrink or change. Nothing is compared, and it isn't tested at run time. It was NonMatching |
+| **NormalX32** | `tools/link7.py --nonmatching` | `build\link7\gta_sa_nonmatching.exe`: everything in `src/`, drafts included, linked by VS.NET 2002's LINK 7.0 with nothing at a fixed place, so code can grow, shrink or change. Nothing is compared, and it isn't tested at run time. It was NonMatching |
 
 **Normal x64**, a 64-bit build with a modern compiler, is for later: there's no configuration or code for it yet
 (#4421, and [a modern compiler](#a-modern-compiler-3741) for the first step).
 
 NormalX32 takes the objects' order from a matching build's map, so build **Compact once first** in a fresh checkout
 (it says so if you haven't).
+
+### Changing the code in NormalX32
+
+NormalX32 needs no change to `config/`: change a function, add functions, static functions and globals to a file,
+or add a file, and it links. What config/ has (`matched/`, `data/`, `labels/`, `aliases/`, `functions.csv`,
+`link.txt`) is the matching build's, where each function and variable has the original's address; LINK lays out
+NormalX32 by itself, in the matching build's object order, and keeps all of each object (`/OPT:NOREF`). A file of
+`src\` the matching build has nothing of (a new one) is compiled with `NONMATCHING` and linked after every other
+object of the game's. For a new file:
+
+- **NMake projects**: nothing to do, link7.py finds it in `src\`. To see it in the IDE's file list, `git add` it and
+  run `python tools\gen-ide.py` (it lists the files git tracks).
+- **vs2002**: the game project has to compile it: `git add` it and run `python tools\gen-ide.py`, then reload the
+  solution (or add it to `game` by hand). The link says `no object in ... for src/...` if it wasn't compiled.
+
+build.py's own non-matching link (`build.py --nonmatching`, GNU ld) isn't NormalX32's. It places every section by
+`config/` and so refuses what isn't there: a new function or static function another unit or a call needs
+(`undefined reference to`), a new global (`...'s section in ... is N bytes, and config/data/ has M for it`), a new
+file. No CSV edit fixes that, as a row is an address of the original's. It stays one of the gates for the tree's own
+code (with `link7.py --nonmatching --check`, which compares the two).
 
 ### Which linker, today and after the switch
 
@@ -41,13 +61,12 @@ again (and committed) in the change that flips it.
 | Project, configuration | Today (`LINK7_BY_DEFAULT = False`) | After the switch (`True`) |
 |---|---|---|
 | NMake (vs2005, vs2010, vs2025), **Compact**, **NormalMatching** | `build.py --compact`, `build.py`: cl 13 and VC6 from `deps\`, GNU ld, postlink.py's passes, the exes checked | the same but LINK 7.0 links (`build.py --link7` today): from the script build.py writes, `/DEBUG` and `/PDBALTPATH`, the LIBCMT copy, then postlink.py's passes |
-| NMake, **NormalX32** | `build.py --nonmatching` (ld's link, `build\gta_sa_nonmatching.exe`), then `link7.py --nonmatching` (LINK's, `build\link7\gta_sa_nonmatching.exe`) | `build.py --nonmatching` alone, which is LINK's link then (`build.py --nonmatching --link7` today) |
+| NMake, **NormalX32** | `link7.py --nonmatching` (LINK's link, `build\link7\gta_sa_nonmatching.exe`) | `build.py --nonmatching` alone, which is LINK's link then (`build.py --nonmatching --link7` today) |
 | vs2002, **Compact**, **NormalMatching** | gtasa runs `build.py --compact` or `build.py`, as the NMake projects do; game and renderware aren't built | VS.NET 2002's own build: what **CompactLink7** and **NormalMatchingLink7** are today |
 | vs2002, **CompactLink7**, **NormalMatchingLink7** | game and renderware compiled by VS.NET 2002 (cl 13) and VC6 without `NONMATCHING` (their Matching configuration, the same for both), then gtasa's link step, LINK 7.0 as `link7.py --matching` links (`link7.py --matching --compiled`), and its post-build step, postlink.py's passes and the checks (`--compact` for CompactLink7): see [below](#vsnet-2002-vs2002-3739) | gone: they're Compact and NormalMatching |
 | vs2002, **NormalX32** | game and renderware compiled with `NONMATCHING` (their NonMatching configuration), then `link7.py --nonmatching --compiled` | the same |
 
-GNU ld is needed today by Compact and NormalMatching (build.py) and the NMake projects' NormalX32; after the switch
-by nothing the projects run. Until `link7.py --matching` matches (the function order, #3750), the Link7
+GNU ld is needed today by Compact and NormalMatching (build.py); after the switch by nothing the projects run. Until `link7.py --matching` matches (the function order, #3750), the Link7
 configurations and `build.py --link7` end in `doesn't match`, as `link7.py --matching` does: that's the link, not
 the projects.
 
