@@ -471,9 +471,26 @@ void *PortWindowCreate(const char *title, int width, int height, bool fullScreen
     SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
     SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
     Uint32 flags = SDL_WINDOW_HIDDEN | SDL_WINDOW_OPENGL | (fullScreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
-    window = SDL_CreateWindow(title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, width, height, flags);
+    // the test runs' offscreen driver (a GPU with no display): its window's EGL surface is a pbuffer made at the size
+    // the window is created at and never resized, so a later mode (800x600 windowed, the desktop's 1024x768 full
+    // screen) would draw into a 640x480 corner (#4701). The window is made at the desktop's size, the largest mode,
+    // then sized as asked: the surface holds any mode, and the drawable size is the window's, its lower left corner,
+    // where the swap draws and a window screenshot reads
+    const char *driver = SDL_GetCurrentVideoDriver();
+    SDL_DisplayMode desktop;
+    const bool offscreen = driver && strcmp(driver, "offscreen") == 0 && SDL_GetDesktopDisplayMode(0, &desktop) == 0 &&
+                           (desktop.w > width || desktop.h > height);
+    window = SDL_CreateWindow(title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+                              offscreen && desktop.w > width ? desktop.w : width,
+                              offscreen && desktop.h > height ? desktop.h : height, flags);
     if (!window)
         fprintf(stderr, "SDL_CreateWindow: %s\n", SDL_GetError());
+    else if (offscreen) {
+        SDL_SetWindowSize(window, width, height);
+        if (getenv("GTASA_PORT_TRACE"))
+            fprintf(stderr, "SDL2: offscreen surface %dx%d for a %dx%d window\n", desktop.w > width ? desktop.w : width,
+                    desktop.h > height ? desktop.h : height, width, height);
+    }
     windowFullScreen = fullScreen;
     return window;
 }
