@@ -123,6 +123,7 @@ behaviour, bugs included).
 | --- | --- | --- |
 | The loading screen keeps its last splash until the load ends: PC moves to the next one every 5 s with no end test, so a load over about 35 s draws past `m_aSplashes`' 7 entries (a garbage texture pointer) | `CLoadingScreen::NewChunkLoaded` (loadingscreen.cpp) | #4676 |
 | The audio bank loader's requests finish in the order they were made: PC reads the CD stream channel's status again at each request, in slot order, so two requests for one bank slot can end the wrong way round and `CAudioEngine::InitialisePostLoading` waits for a bank for good | `CAEBankLoader::readAudioStreams` (AEPCBankLoader.cpp) | #4677 |
+| A user track at another sample rate from the one before plays: PC's stream switch stops the buffer with a 35 ms smooth fade that ends after the next track's `Play`, so the buffer stops again and the player stays silent on that track | `CAEStreamingChannel::Service` (AEStreamingChannel.cpp) | #4696 |
 
 ## Hand-written assembly
 
