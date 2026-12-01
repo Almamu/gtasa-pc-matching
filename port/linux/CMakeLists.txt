@@ -499,6 +499,13 @@ target_link_libraries(gta_sa PRIVATE gtasa_port_flags pthread m)
 if(APPLE)
   include(${ROOT}/port/macos/bundle.cmake)
 endif()
+# the exe's symbols file next to it, gta_sa.symbols.txt, from its own symbol table (#4750): `address name` lines at
+# the link's base, for a modding framework or a debugger. A failure fails the build, saying why
+if(NOT APPLE)
+  add_custom_command(TARGET gta_sa POST_BUILD
+    COMMAND ${Python3_EXECUTABLE} ${ROOT}/tools/linksymbols.py $<TARGET_FILE:gta_sa>
+    VERBATIM)
+endif()
 if(SDL2_FOUND)
   target_link_libraries(gta_sa PRIVATE PkgConfig::SDL2)
 endif()

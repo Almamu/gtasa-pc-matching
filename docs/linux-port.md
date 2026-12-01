@@ -970,6 +970,70 @@ What still needs a real Windows machine (#4735): the reference itself (a D3D9 dr
 which wined3d translates, and these scenes on it), the full-screen exclusive mode, DirectSound's levels and panning
 (#4651's measurement), and saves moved through a real Windows install.
 
+## Modding: the symbols file
+
+Each link of `gta_sa` writes `gta_sa.symbols.txt` next to it (a POST_BUILD step running `tools/linksymbols.py` on the
+ELF, #4750): every FUNC and OBJECT symbol its symbol table defines, one `address name` line each (a readable name
+after a tab when llvm-cxxfilt is there), under a line naming the build:
+
+```
+# gta_sa i386 ELF, base 0x0, PIE, sha256 0e413e95...
+00178a60 _ZN5CGame10InitialiseEPKc	CGame::Initialise(char const*)
+0064ea0c gfFireFrequencyVariations
+```
+
+The exe is a PIE, so the addresses are from base 0 and move by its load bias at run time: the main program's
+`dl_iterate_phdr` entry (its first) has it in `dlpi_addr`. The i386 and x86-64 builds have files of their own, with the
+same names (Itanium ones: the port's names are clang's, not the Windows exes'). A mod in a library given to the game
+with `LD_PRELOAD`, checked in both builds (#4750; in the sandbox, it calls `CGeneral::LimitRadianAngle` and reads
+`CRenderer::ms_lodDistScale` and `gfFireFrequencyVariations` before `main`):
+
+```c
+#define _GNU_SOURCE
+#include <link.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static int MainProgram(struct dl_phdr_info *info, size_t size, void *bias)
+{
+    *(unsigned long *)bias = info->dlpi_addr; /* the main program comes first */
+    return 1;
+}
+
+/* a name's address in the running game, from its symbols file */
+void *GameSymbol(const char *path, const char *want)
+{
+    char line[4096], name[2048];
+    unsigned long address, base = 0, bias = 0;
+    void *found = NULL;
+    FILE *f = fopen(path, "r");
+    dl_iterate_phdr(MainProgram, &bias);
+    while (f && !found && fgets(line, sizeof line, f)) {
+        char *at = strstr(line, ", base ");
+        if (line[0] == '#') { if (at) base = strtoul(at + 7, NULL, 16); continue; }
+        if (sscanf(line, "%lx %2047[^\t\n]", &address, name) == 2 && !strcmp(name, want))
+            found = (void *)(bias + address - base);
+    }
+    if (f) fclose(f);
+    return found;
+}
+
+__attribute__((constructor)) static void ModMain(void)
+{
+    float (*limitRadianAngle)(float) = GameSymbol("build/linux/gta_sa.symbols.txt", "_ZN8CGeneral16LimitRadianAngleEf");
+    float *lodDistScale = GameSymbol("build/linux/gta_sa.symbols.txt", "_ZN9CRenderer15ms_lodDistScaleE");
+    printf("%f %f\n", limitRadianAngle(7.0f), *lodDistScale);   /* 0.716815 1.200000 */
+}
+```
+
+```sh
+clang -m32 -shared -fPIC -o mod.so mod.c      # -m64 for build/linux64
+LD_PRELOAD=$PWD/mod.so build/linux/gta_sa --data <the game's folder>
+```
+
+A failure to write the file fails the build with the reason. The macOS bundle has no step yet (Mach-O).
+
 ## x86-64
 
 The macOS port (#4657) has to run 64-bit, so the Linux port builds for x86-64 too (#4659), as its testable first step.

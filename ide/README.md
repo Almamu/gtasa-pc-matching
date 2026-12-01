@@ -173,6 +173,26 @@ build.py's naming (`src_Game_..._File.obj`) and an IDE's (`File.obj`) work. `--k
 the link and runs the rest, for measuring a link that doesn't match yet. Today's LINK 7.0 output
 (`tools/link7.py`) is like that, as ROADMAP.md's Phase 2 says.
 
+## Modding: the symbols file
+
+Every configuration's link writes a symbols file next to its exe, from that link's own output (`tools/linksymbols.py`,
+#4750): Compact and NormalMatching `build/gta_sa.symbols.txt` and `build/gta_sa_normal.symbols.txt` (also
+`build/link7/gta_sa_original.symbols.txt` and `gta_sa_normal.symbols.txt` for the Link7 configurations' exes, the
+same addresses), NormalX32 `build/link7/gta_sa_nonmatching.symbols.txt` from LINK 7.0's map, and `modern.py --link`
+`build/modern/gta_sa.symbols.txt` from lld-link's. Each is `address name` lines (a readable name after a tab where the
+name is decorated) under a first comment line naming the exe, its base, whether it can move and its sha256:
+
+```
+# gta_sa_nonmatching.exe i386 PE, base 0x400000, fixed, sha256 33b67e5b...
+0053bc80 ?Initialise@CGame@@SA_NPBD@Z	public: static bool __cdecl CGame::Initialise(char const *)
+```
+
+A mod made with NormalX32 or the clang exe reads its own exe's file, as the addresses move whenever code does: the
+matching exes' and NormalX32's are `fixed` (loaded at 0x400000), the clang exe's `relocatable` (/DYNAMICBASE: at run
+time `GetModuleHandleA(NULL) + (address - 0x400000)`). [README.md](../README.md#modding-the-symbols-file) has the
+format, what's left out and an example of a mod resolving a name from it. If a link can't write its file, the build
+says why and fails.
+
 ## A modern compiler (#3741)
 
 For debugging and modding, the game and RenderWare also compile with a modern compiler. It never matches; `--link`

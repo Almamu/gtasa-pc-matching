@@ -35,6 +35,8 @@ that one link (#3736, the user's decision of 2026-11-30):
   check passes (commit it with the change).
 No game exe is read to build: deps/compact/gta_sa_compact.exe only says where a build differs, when it's there, down
 to the slot for what the pass writes.
+When both match, each gets its symbols file from the link's map and what it placed, build/gta_sa.symbols.txt and
+build/gta_sa_normal.symbols.txt (linksymbols.py, #4750).
 --compact makes only the compact exe. What's done to each linked exe after ld (the dump's IAT, the SecuROM pass for
 the compact one, the game's headers, the file's end) is tools/postlink.py's run(), which is also the post-build step
 for a link by LINK 7.0.
@@ -1893,7 +1895,13 @@ def main():
         if LINK7:
             # LINK links the matching build's objects of asm/ (its layout's), which that build assembled, and
             # link7.py compiles src/ for it
-            print(f"built {os.path.relpath(link_nonmatching_with_link7(), ROOT)}")
+            exe = link_nonmatching_with_link7()
+            # its symbols file, from LINK's map (#4750)
+            import linksymbols
+
+            if not linksymbols.run(exe):
+                sys.exit(1)
+            print(f"built {os.path.relpath(exe, ROOT)}")
             return
         if "--link-only" not in sys.argv:
             assemble(asm_files(files, placed))
@@ -1936,6 +1944,12 @@ def main():
         sys.exit(1)
     if os.path.exists(DOESNT_MATCH):
         os.remove(DOESNT_MATCH)
+    # each exe's symbols file, from the link's map and what it placed (#4750)
+    import linksymbols
+
+    exes = [OUTPUT] + ([] if compact_only else [NORMAL_OUTPUT])
+    if not all([linksymbols.run(exe, linksymbols.LD_MAP) for exe in exes]):
+        sys.exit("the exes match, but their symbols files weren't written")
     print(f"{os.path.relpath(OUTPUT, ROOT)} matches {os.path.relpath(TARGET, ROOT)} with {len(rewritten)} of "
           f"{len(table)} dual and equivalent functions from src/ through the SecuROM pass "
           f"({sum(bool(row['sequences']) for row in rewritten.values())} with SecuROM's sequences from asm/securom/)"
