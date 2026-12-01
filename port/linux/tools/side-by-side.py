@@ -13,10 +13,11 @@ Both builds need the scene hook, scene-hook.patch next to this script: it isn't 
 worktree (`git apply port/linux/tools/scene-hook.patch`) and build there, the Windows exe with
 `build.py --nonmatching --link7` (build/link7/gta_sa_nonmatching.exe: build.py's own non-matching link places no
 function or data the original hasn't, and the hook has both) and the port with CMake. With $GTASA_SCENE set, the hook
-skips every cutscene, and once none has run for 30 frames loads the scene around a fixed camera, puts the player and
+skips every cutscene, and 100 frames after the new game's intro cutscene has been skipped loads the scene around a fixed camera, puts the player and
 a car of fixed colours in it, and from then on holds the clock, the weather and the camera every frame, with no peds,
 no traffic and no HUD; it writes "applied" then "ready" (some frames later) into $GTASA_SCENE_READY. A scene may name
-an area (an interior's: the restaurant's 1, the Four Dragons' 10) and keep the HUD (grove-hud). The "menu" scene sets
+an area (an interior's: the restaurant's 1, the Four Dragons' 10) and keep the HUD (grove-hud); the fx-* scenes are
+grove-noon with one post effect forced ($GTASA_SCENE_FX, at the start of CPostEffects::Render). The "menu" scene sets
 $GTASA_SCENE_MENU instead: no game is started, and the main menu is grabbed 300 frames after it first shows (the mouse
 cursor is wherever each Xvfb's pointer is). The matching exes are never touched.
 
@@ -89,7 +90,7 @@ SCENES = {
     "grove-night": dict(camera=(2445, -1680, 22), look=(2490, -1660, 14), clock=(23, 0), weather=1,
                         ped=(2475, -1668, 13.5, 270), car=(411, 2482, -1662, 13.5, 90, 1, 1)),
     "grove-fog": dict(camera=(2445, -1680, 22), look=(2490, -1660, 14), clock=(12, 0), weather=9,
-                      ped=(2475, -1668, 13.5, 270), car=(411, 2482, -1662, 13.5, 90, 1, 1)),
+                      ped=(2475, -1668, 13.5, 270), car=(411, 2482, -1662, 13.5, 90, 1, 1), movingfog=False),
     "car-close": dict(camera=(2474, -1656, 15.5), look=(2482, -1662, 13.8), clock=(12, 0), weather=1,
                       ped=(2470, -1672, 13.5, 0), car=(411, 2482, -1662, 13.5, 90, 3, 1)),
     "skyline": dict(camera=(2330, -1560, 60), look=(1550, -1300, 50), clock=(17, 0), weather=1,
@@ -114,7 +115,21 @@ SCENES = {
                             ped=(452, -16, 999.7, 0), car=(0, 0, 0, 0, 0, 0, 0), area=1),
     "fourdragons-env": dict(camera=(1956, 1001, 995), look=(1956, 993, 994), clock=(12, 0), weather=1,
                             ped=(1955, 984, 992.5, 0), car=(0, 0, 0, 0, 0, 0, 0), area=10),
+    # the sea off Santa Maria Beach from 3 m under the surface, CJ swimming above (#4735): the camera's underwaterness
+    # turns on the underwater ripple, its tint and the heat haze pass (CPostEffects::Render), and the water's fog
+    "underwater": dict(camera=(835, -2080, -3), look=(835, -2105, -1), clock=(12, 0), weather=1,
+                       ped=(835, -2095, 0, 180), car=(0, 0, 0, 0, 0, 0, 0)),
+    # the rain's grain (CPostEffects::Render's m_bRainEnable branch) and streaks; the moving fog off, as in grove-fog
+    "grove-rain": dict(camera=(2445, -1680, 22), look=(2490, -1660, 14), clock=(12, 0), weather=16,
+                       ped=(2475, -1668, 13.5, 270), car=(411, 2482, -1662, 13.5, 90, 1, 1), movingfog=False),
 }
+# The post effects (#4453, #4735), each forced on grove-noon by $GTASA_SCENE_FX, which the hook applies at the start
+# of CPostEffects::Render (set in CGame::Process alone they were reset before it): night and infrared vision (with
+# their grain), the heat haze, the speed blur (SpeedFX at speed 1), the darkness filter, the grain alone, the water
+# ripple and tint above water, radiosity ("trails"), the CCTV lines and CPostEffects::Fog
+FX = ("night", "infrared", "heathaze", "speed", "darkness", "grain", "water", "radiosity", "cctv", "fog")
+for _fx in FX:
+    SCENES["fx-" + _fx] = dict(SCENES["grove-noon"], fx=_fx)
 SETTLE_FRAMES = 200
 APPLY_TIMEOUT = 300
 READY_TIMEOUT = 600
@@ -198,6 +213,10 @@ def run_windows_once(exe, scene, out, work, save=False, load=None):
     else:
         env["GTASA_SCENE"] = scene_spec(scene)
         env["GTASA_SCENE_FRAMES"] = str(SETTLE_FRAMES)
+        if SCENES[scene].get("fx"):
+            env["GTASA_SCENE_FX"] = SCENES[scene]["fx"]
+        if SCENES[scene].get("movingfog") is False:  # lx33's toggle (#4711): its sprites are random in each build
+            env["GTASA_NO_MOVINGFOG"] = "1"
         if save:
             env["GTASA_SAVE_SLOT"] = "0"
     copy = f"side-by-side-{scene}.exe"
@@ -280,6 +299,10 @@ def run_linux(game_path, scene, out, save=False, load=None, renderer=None):
         env["GTASA_SCENE_MENU"] = "1"
     else:
         env.update(GTASA_PORT_PLAY="1", GTASA_SCENE=scene_spec(scene), GTASA_SCENE_FRAMES=str(SETTLE_FRAMES))
+        if SCENES[scene].get("fx"):
+            env["GTASA_SCENE_FX"] = SCENES[scene]["fx"]
+        if SCENES[scene].get("movingfog") is False:  # lx33's toggle (#4711): its sprites are random in each build
+            env["GTASA_NO_MOVINGFOG"] = "1"
         if save:
             env["GTASA_SAVE_SLOT"] = "0"
     game_path = os.path.abspath(game_path)
@@ -511,7 +534,8 @@ def main():
     signal.signal(signal.SIGTERM, lambda *_: sys.exit("stopped"))
     if args.command == "scenes":
         for name in SCENES:
-            print(f"{name}: GTASA_SCENE='{scene_spec(name)}'")
+            fx = SCENES[name].get("fx")
+            print(f"{name}: GTASA_SCENE='{scene_spec(name)}'" + (f" GTASA_SCENE_FX={fx}" if fx else ""))
         return 0
     if args.command != "compare" and not os.path.exists(os.path.join(GAME, "models", "gta3.img")):
         sys.exit("the game's data has to be in deps/game")
