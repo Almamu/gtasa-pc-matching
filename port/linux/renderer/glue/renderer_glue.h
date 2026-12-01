@@ -4,13 +4,26 @@
 
 #include <rwcore.h>
 
-// rwmbr_os.cpp: the GL context, the render queue and its thread (from _rwOpenGLOpen)
+// rwmbr_os.cpp: the backend's context, the render queue and its thread (from _rwOpenGLOpen)
 bool PortRendererOpen();
 // from _rwOpenGLClose: the render queue's thread drains and stops, and the queue runs on the caller's thread from then
 // on, the GL context current there (the window layer deletes the context next)
 void PortRendererClose();
 // the game's back buffer: its video mode's size, scaled to the window at the swap
 void PortRendererSetBackBufferSize(int width, int height);
+// the backend's (rwmbr_gl.cpp for GL ES 2, rq/vulkan/RQVKDevice.cpp for Vulkan): its context on the window, and
+// making it current on the calling thread or none (GL's; Vulkan's device has no current thread)
+bool PortRendererCreateContext();
+void PortRendererMakeCurrent(bool current);
+// shared by the backends (rwmbr_os.cpp): the name of this frame's screenshot if one is wanted ($GTASA_PORT_SCREENSHOT,
+// a test pad's "screenshot" line), and a screenshot written from RGBA pixels whose first row is the bottom one (GL's)
+bool PortRendererScreenshotName(int frame, char *name, unsigned size);
+void PortRendererWriteScreenshot(const char *name, int frame, const char *what, int width, int height,
+                                 const unsigned char *pixels);
+// the flip's vsync (PortRendererSetSwapVsync's), and the gamma ramp's table (PortRendererSetGammaRamp's: red, green
+// and blue of each of 256 entries) with whether it's the identity; the version counts the changes
+bool PortRendererSwapVsync();
+unsigned PortRendererGetGammaRamp(unsigned char *table, bool *identity);
 // on the GL thread: binds the back buffer's framebuffer (made on the first call)
 void PortRendererBindBackBuffer();
 // glBlitFramebuffer (GL ES 3.0), or false without it: known once the render queue has run its first command

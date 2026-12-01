@@ -14,6 +14,9 @@
 #include "platform.h"
 
 #include <SDL.h>
+#if defined(GTASA_PORT_VULKAN)
+#include <SDL_vulkan.h>
+#endif
 #include <pthread.h>
 
 #include <errno.h>
@@ -465,12 +468,17 @@ int PortWindowGetVideoModes(PortVideoMode *modes, int maxModes)
 
 void *PortWindowCreate(const char *title, int width, int height, bool fullScreen)
 {
+#if defined(GTASA_PORT_VULKAN)
+    // the Vulkan renderer (#4687): a Vulkan surface on the window, made by the renderer (PortWindowCreateVulkanSurface)
+    Uint32 flags = SDL_WINDOW_HIDDEN | SDL_WINDOW_VULKAN | (fullScreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+#else
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
     SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
     SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
     Uint32 flags = SDL_WINDOW_HIDDEN | SDL_WINDOW_OPENGL | (fullScreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+#endif
     // the test runs' offscreen driver (a GPU with no display): its window's EGL surface is a pbuffer made at the size
     // the window is created at and never resized, so a later mode (800x600 windowed, the desktop's 1024x768 full
     // screen) would draw into a 640x480 corner (#4701). The window is made at the desktop's size, the largest mode,
@@ -803,9 +811,29 @@ void PortWindowGLMakeCurrent(bool current)
 void PortWindowGetDrawableSize(int *width, int *height)
 {
     *width = *height = 0;
+#if defined(GTASA_PORT_VULKAN)
+    if (window)
+        SDL_Vulkan_GetDrawableSize(window, width, height);
+#else
     if (window)
         SDL_GL_GetDrawableSize(window, width, height);
+#endif
 }
+
+#if defined(GTASA_PORT_VULKAN)
+bool PortWindowVulkanInstanceExtensions(unsigned *count, const char **names)
+{
+    return window && SDL_Vulkan_GetInstanceExtensions(window, count, names);
+}
+
+bool PortWindowCreateVulkanSurface(void *instance, void *surface)
+{
+    if (window && SDL_Vulkan_CreateSurface(window, (VkInstance)instance, (VkSurfaceKHR *)surface))
+        return true;
+    fprintf(stderr, "SDL_Vulkan_CreateSurface: %s\n", SDL_GetError());
+    return false;
+}
+#endif
 
 void *PortWindowGLGetProcAddress(const char *name) { return SDL_GL_GetProcAddress(name); }
 

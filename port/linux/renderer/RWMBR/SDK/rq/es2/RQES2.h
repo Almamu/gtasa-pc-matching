@@ -13,7 +13,7 @@ void ES2InitTextures();
 // defined in RQES2Texture.cpp
 void ES2BindActiveTextures();
 
-// defined in RQES2Misc.cpp
+// defined in ../RenderQueue.cpp (PC: was RQES2Misc.cpp)
 extern int RQMaxBones;
 
 #include "../RQMatrix.h"

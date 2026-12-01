@@ -31,6 +31,10 @@ let
   # the approved packages (2026-11-30): the window and input, GLES 2.0 through EGL (phase 2), OpenAL (phase 3), Vorbis
   # for PC's streams, FFmpeg for the movies (phase 5)
   approved = set: with set; [ SDL2 libGL libglvnd mesa openal libogg libvorbis ffmpeg ];
+  # the Vulkan renderer's (#4687, the user's OK of 2026-12-01 in #4683): the loader and its headers, and shaderc
+  # (glslang's compiler) for the shaders' SPIR-V; mesa (above) has lavapipe, the software Vulkan driver the tests run
+  # on (VK_DRIVER_FILES, set below). Not the validation layers (not approved). Not yet in the aarch64 shell
+  vulkan = set: with set; [ vulkan-loader vulkan-headers shaderc ];
   xvfbTools = pkgs.lib.optionals withXvfb [ pkgs.xorg-server pkgs.xdotool pkgs.xwininfo pkgs.xprop ];
 
   # aarch64: nixpkgs' native aarch64-linux set, which the binary cache holds, as the target's libraries
@@ -84,5 +88,9 @@ target.mkShell.override { stdenv = target.clangStdenv; } {
   # the tools run on the build machine
   nativeBuildInputs = with pkgs; [ cmake pkg-config python3 ] ++ xvfbTools;
   # the target's (i686 or x86-64) libraries
-  buildInputs = approved target;
+  buildInputs = approved target ++ vulkan target;
+  # lavapipe, Mesa's software Vulkan, as the Vulkan renderer's driver in tests (GTASA_PORT_RENDERER=vulkan)
+  shellHook = ''
+    export VK_DRIVER_FILES=${target.mesa}/share/vulkan/icd.d/lvp_icd.${if x64 then "x86_64" else "i686"}.json
+  '';
 }

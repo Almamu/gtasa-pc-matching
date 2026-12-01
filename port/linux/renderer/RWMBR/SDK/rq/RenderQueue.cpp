@@ -22,6 +22,10 @@ OSSemaphore GraphicsFlushSemaphore;
 OSSemaphore GraphicsFinishSemaphore;
 bool KillGraphicsThread;
 RenderQueue *renderQueue;
+// PC: the backend's caps and bone count, set by its rqInit (rq/es2/RQES2Misc.cpp's or rq/vulkan/RQVKDevice.cpp's), here
+// so the backends share them (were RQES2Misc.cpp's)
+bool RQCaps[RQC_MAXCAP];
+int RQMaxBones;
 
 // PC: $GTASA_PORT_RATE's counters (#4654): what the main thread waited on the queue's thread (flushes, finishes), and
 // what the queue's thread spent drawing, swapping (rwmbr_os.cpp's OS_ScreenSwapBuffers) and idle, printed once a real

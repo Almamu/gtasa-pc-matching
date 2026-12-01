@@ -165,7 +165,7 @@ inline T RQMax(T a, T b)
     return a > b ? a : b;
 }
 
-// defined in es2/RQES2Misc.cpp
+// defined in RenderQueue.cpp (PC: was es2/RQES2Misc.cpp)
 extern "C" bool RQCaps[RQC_MAXCAP];
 
 inline bool RQIsPowerOf2(unsigned int val)

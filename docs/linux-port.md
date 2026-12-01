@@ -434,6 +434,57 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   Point and spot lights go through the same light indices but
   no shader draws them (PC's game lights atomics with directionals only).
 
+### Vulkan
+
+A Vulkan backend for RWMBR's render queue (#4687, part of the renderer options #4682), built in place of `rq/es2` with
+`-DGTASA_PORT_RENDERER=vulkan` (the start-up choice between them is #4685/#4686). It executes the same commands
+(`rq/RQCommands.inl`) on the queue's thread, in `port/linux/renderer/RWMBR/SDK/rq/vulkan/`, the port's own code (not
+Android's):
+
+```sh
+nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux-vk -DGTASA_PORT_RENDERER=vulkan && cmake --build build/linux-vk'
+```
+
+- **Device** (`RQVKDevice.cpp`): Vulkan 1.3 (dynamic rendering, extended dynamic state) with `VK_KHR_push_descriptor`,
+  on SDL2's Vulkan surface (`PortWindowCreateVulkanSurface`; the window is made with `SDL_WINDOW_VULKAN`). Two frames in
+  flight, each a command buffer, a fence and a ring of host-visible buffers for the frame's data (client-side vertices
+  and indices, uniform blocks, uploads). `$GTASA_PORT_VULKAN_DEVICE` picks a device by its number.
+- **Row order is GL's.** Nothing is flipped as it's drawn: the vertex shaders keep GL's clip space (only the depth is
+  mapped from -w..w to 0..w), so every image's first row is the bottom one, as in a GL framebuffer; viewports and
+  scissors take GL's numbers, GL's counter-clockwise front faces are Vulkan's clockwise ones, the camera textures'
+  rows are as on GL (#4646), and `rqReadPixels` and the screenshots read GL's layout. Only the swap's pass turns the
+  back buffer the right way up.
+- **Back buffer and swap:** as `glue/rwmbr_gl.cpp`'s, an image at the video mode (RGBA8, D24S8 or D32S8), drawn to the
+  swapchain image scaled with its aspect kept, always through PC's gamma ramp table (the identity's when it's the
+  identity; `glue/rwmbr_os.cpp` keeps the table for both backends). FIFO with the flip's vsync (FIFO_RELAXED where
+  there is one), IMMEDIATE or MAILBOX without. The camera's copy (`rqTextureFromBackBuffer`, #4650) is a blit.
+- **Shaders** (`RQVKShader.cpp`): `RQES2ShaderBuilder.cpp` writes the same GLSL ES for the same flags; it's turned into
+  GLSL 4.50 (the uniforms of both stages one std140 block, the samplers Diffuse/EnvMap at units 0/1, the attributes at
+  `glBindAttribLocation`'s VAT_ locations, the varyings matched by name, precision qualifiers dropped) and compiled to
+  SPIR-V with shaderc. Each source is compiled once; shaders of the same flags share their modules and pipelines. A
+  constant of another type than its uniform's is dropped, as `glUniform*` drops it.
+- **State** (`RQVKState.cpp`): pipelines are made on first use and cached, keyed by the shader's modules, the vertex
+  layout (each attribute its own binding; a disabled one the shader reads gets GL's current value through a binding of
+  stride 0, `VAT_Color`'s `glVertexAttrib4fv` colour), the topology, the blend and whether the target has depth; depth,
+  stencil, culling, winding, depth bias, viewport and scissor are dynamic state. `rqTargetClear` is glClear's: inside
+  the scissor, depth only while depth writes are on.
+- **Textures** (`RQVKTexture.cpp`): 8888 as it is, 888 widened, 565/5551/4444 as Vulkan's packed formats of the same
+  bit order (widened where the device doesn't sample them), L8 and LA88 through a swizzle, DXT1/1A/3/5 as BC1 RGB, BC1
+  RGBA, BC2 and BC3 (decompressed by `DXTTextureSwizzler` where BC isn't sampled). Samplers are GL's texture parameters
+  (wrap, `MM_*` mip filter, anisotropy 2 or 4). Render targets keep their colour in `GENERAL`, sampled there, with a
+  barrier before a texture drawn into is sampled.
+- **Glue:** `glue/rwmbr_os.cpp` is what both backends share (OS layer, start-up, the back buffer's size, screenshots'
+  frames, the gamma table, vsync); `glue/rwmbr_gl.cpp` is GL's context, back buffer and swap; Vulkan's are in
+  `RQVKDevice.cpp`. `RQCaps` and `RQMaxBones` are `rq/RenderQueue.cpp`'s, set by each backend's `rqInit`.
+- **Not yet** (#4687's sub-issues): a memory allocator (each buffer and image is its own allocation: fine on lavapipe,
+  too many for some GPUs' `maxMemoryAllocationCount`), an on-disk SPIR-V/pipeline cache, the render check
+  (`$GTASA_PORT_RENDER_CHECK` is GL's), the window screenshot (`$GTASA_PORT_SCREENSHOT_WINDOW`), CI, real-GPU testing,
+  and the aarch64 and macOS (MoltenVK) builds.
+
+Testing runs on Mesa's lavapipe (software Vulkan; the nix shell points `VK_DRIVER_FILES` at it). The validation
+layers are not a dependency (not approved). GL against Vulkan, each built with the scene hook (`side-by-side.py linux`
+on each, then `compare`): see the journal (2026-12-01, rv1).
+
 ### Audio (`port/linux/audio/`)
 
 PC's five audio device units, `AEAudioHardwarePC`, `AEAudioChannel`, `AEStaticChannel_PC`, `AEStreamingChannel` and
@@ -1198,6 +1249,7 @@ shell's binary cache, none of them in the tree.
 | zlib, libpng, libjpeg | already in the tree from their original releases (#2745) | yes | zlib / libpng / IJG | none (built from `thirdparty/`) |
 | RenderWare 3.6 SDK headers (`deps/rw36`) | rwcore.h, rpworld.h ... | its own RWMBR headers | proprietary, the user's copy | none: `deps/` |
 | CMake ≥ 3.16, Python 3 | the build and its reports | — | BSD-3 / PSF | everywhere |
+| Vulkan loader and Vulkan-Headers, shaderc (glslang); Mesa's lavapipe for tests | the Vulkan renderer (`GTASA_PORT_RENDERER=vulkan`, #4687) | no | Apache-2.0 / MIT | `libvulkan-dev:i386 libshaderc-dev` + `mesa-vulkan-drivers:i386`; Arch `lib32-vulkan-icd-loader vulkan-headers shaderc lib32-vulkan-swrast`; Nix `pkgsi686Linux.vulkan-loader vulkan-headers shaderc` (the user's OK, 2026-12-01, #4683; not the validation layers) |
 | (testing only) Xvfb, xdotool, xwininfo, xprop | `port/linux/tools/xvfb-check.py`: the SDL2 build on a virtual display | — | MIT | `xvfb xdotool x11-utils`; Nix: the shell's `--arg withXvfb true` |
 
 The user approved SDL2, GLES2/EGL (Mesa, libglvnd), OpenAL Soft, libogg/libvorbis and FFmpeg as **system packages**
