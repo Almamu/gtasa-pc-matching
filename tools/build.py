@@ -70,9 +70,11 @@ those of VTIMER_PCH_UNITS with an eighth, the sixth's without five more and with
 ahead of AnimManager.h (src/Game/precompiled_anim.h, #3751), those of STREAMING_PCH_UNITS with a tenth,
 precompiled.h's in streaming.obj's copy order (src/Game/precompiled_streaming.h, #4475), those of MTIMER_PCH_UNITS with
 an eleventh, the fourth's with Timer.h after matrix.h and shopping.h ahead of Streaming.h
-(src/Game/precompiled_mtimer.h, #4475), and TaskAttack.cpp (TASKATTACK_PCH_UNITS) with one of its own, precompiled.h's
-and ColModel.h, Placeable.h and <vector> (src/Game/precompiled_taskattack.h, #4475). --no-pch (or GTASA_PCH=0 for
-any tool that compiles through build.py) compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled
+(src/Game/precompiled_mtimer.h, #4475), TaskAttack.cpp (TASKATTACK_PCH_UNITS) with one of its own, precompiled.h's and
+ColModel.h, Placeable.h and <vector> (src/Game/precompiled_taskattack.h, #4475), and Collision.cpp
+(COLLISION_PCH_UNITS) with one of its own, the maths headers with Draw.h and Timer.h first
+(src/Game/precompiled_collision.h, #4475).
+--no-pch (or GTASA_PCH=0 for any tool that compiles through build.py) compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled
 header that file's text instead, for experiments only (2026-11-20, pchbss): its `#include "..."` lines are found from
 src/, and what they reach of src/ is in the cache keys (pch_digest).
 """
@@ -270,8 +272,6 @@ MATHS_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_maths.h")
 MATHS_PCH_UNITS = [
     # NO_PCH_UNITS' (copies 9 to 3 without the .pch, pcho): 1 to 0, InitSlerp
     "src/Game/Animation/AnimBlendNode.cpp",
-    # EMPTY_PCH_UNITS' (4 to 3 under it): 3 to 2, CPlaceable::GetMatrix
-    "src/Game/Collision/Collision.cpp",
     # precompiled.h's (2 to 2 under it, 1 under the empty header or none, with ReturnFloat after TimeCycle.h): 2 to 0,
     # CClock::GetGameClockSeconds and GetMinutesSinceMidnight after ReturnFloat (wpi, #3751)
     "src/Game/Core/TimeCycle.cpp",
@@ -434,6 +434,17 @@ TASKATTACK_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_taskattac
 TASKATTACK_PCH_UNITS = [
     # precompiled.h's: 1 to 0, CBoundingBox::SetBoundOffset, with no change to the unit
     "src/Game/Task/TaskAttack.cpp",
+]
+# the units compiled with /FI and /Yu of COLLISION_PCH_HEADER, a precompiled header of Collision.cpp's own that holds
+# MATHS_PCH_HEADER's headers with Draw.h and Timer.h ahead of them and Vector2D.h after matrix.h, then <new>, made and
+# used as EMPTY_PCH_HEADER is (#4475, the user's go-ahead for measured .pch-list changes, 2026-12-01): CColLine()'s copy
+# then comes between CMaths::Sqr's and CVector's operator/, as the original's (4119c0). .bss the same. The numbers are
+# copies out of order (seq2), MATHS_PCH_UNITS' to this one. Journal: docs/journal/2026-12-01-*-pchR-*
+COLLISION_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_collision.h")
+COLLISION_PCH_UNITS = [
+    # MATHS_PCH_UNITS' (EMPTY_PCH_UNITS' 4 to 3, then 3 to 2 and now 1 under it): 1 to 0, CColLine(), with no change to
+    # the unit
+    "src/Game/Collision/Collision.cpp",
 ]
 # what every compile that makes a precompiled header holds, in every process of the worktree (pch_lock)
 PCH_LOCK = "pch.lock"
@@ -999,8 +1010,8 @@ def second_pch_header(source):
     EMPTY_PCH_UNITS, MATHS_PCH_HEADER for MATHS_PCH_UNITS, TLATE_PCH_HEADER for TLATE_PCH_UNITS, PLACEABLE_PCH_HEADER
     for PLACEABLE_PCH_UNITS, SHORT_PCH_HEADER for SHORT_PCH_UNITS, MFIRST_PCH_HEADER for MFIRST_PCH_UNITS,
     VTIMER_PCH_HEADER for VTIMER_PCH_UNITS, ANIM_PCH_HEADER for ANIM_PCH_UNITS, STREAMING_PCH_HEADER for
-    STREAMING_PCH_UNITS, MTIMER_PCH_HEADER for MTIMER_PCH_UNITS, TASKATTACK_PCH_HEADER for TASKATTACK_PCH_UNITS, else
-    None (source: a path, or one relative to the root)."""
+    STREAMING_PCH_UNITS, MTIMER_PCH_HEADER for MTIMER_PCH_UNITS, TASKATTACK_PCH_HEADER for TASKATTACK_PCH_UNITS,
+    COLLISION_PCH_HEADER for COLLISION_PCH_UNITS, else None (source: a path, or one relative to the root)."""
     if uses_empty_pch(source):
         return EMPTY_PCH_HEADER
     relative = os.path.relpath(os.path.join(ROOT, source), ROOT).replace(os.sep, "/")
@@ -1024,6 +1035,8 @@ def second_pch_header(source):
         return MTIMER_PCH_HEADER
     if relative.lower() in {unit.lower() for unit in TASKATTACK_PCH_UNITS}:
         return TASKATTACK_PCH_HEADER
+    if relative.lower() in {unit.lower() for unit in COLLISION_PCH_UNITS}:
+        return COLLISION_PCH_HEADER
     return None
 
 
