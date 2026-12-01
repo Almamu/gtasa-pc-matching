@@ -40,6 +40,32 @@ bool windowFullScreen;
 int wheelSinceRead;
 int gameWidth, gameHeight;  // the video mode's, which the renderer scales to the window
 
+// the event pumps (#4742): the thread SDL's video was initialised on, the only one that may read the window system's
+// events, and when they were last read (PortNanoseconds; 0 before the first), for PortWindowKeepAlive and the trace's
+// long gaps
+pthread_t eventThread;
+unsigned long long lastPump;
+bool pumpTrace;
+// the trace's longest gap, and the pump that ended it, said at the end
+unsigned long long longestGap;
+const char *longestGapUntil;
+
+// a gap between two pumps the trace reports: long enough to be more than a slow frame, well short of the compositors'
+// timeouts (Hyprland's and GNOME's pings, X11's _NET_WM_PING: a few seconds)
+const unsigned long long PUMP_GAP_TRACE_NS = 200000000ull;
+
+void NotePump(const char *where)
+{
+    unsigned long long now = PortNanoseconds();
+    if (pumpTrace && lastPump && now - lastPump >= PUMP_GAP_TRACE_NS)
+        fprintf(stderr, "SDL2: no event pump for %.0f ms, until %s\n", (now - lastPump) / 1e6, where);
+    if (lastPump && now - lastPump > longestGap) {
+        longestGap = now - lastPump;
+        longestGapUntil = where;
+    }
+    lastPump = now;
+}
+
 // where the game's screen is in the window (in the window's coordinates, the mouse's): the largest rectangle of the
 // mode's aspect, centred, as the renderer blits it (renderer/glue/rwmbr_os.cpp's OS_ScreenSwapBuffers)
 bool GameRect(int *x, int *y, int *width, int *height)
@@ -384,6 +410,8 @@ bool PortWindowInitialise()
     }
     if (SDL_InitSubSystem(SDL_INIT_JOYSTICK | SDL_INIT_GAMECONTROLLER) != 0)
         fprintf(stderr, "SDL_InitSubSystem (pads): %s\n", SDL_GetError());
+    eventThread = pthread_self();
+    pumpTrace = getenv("GTASA_PORT_TRACE") != NULL;
     StartTestPads();
     // the game reads keys, not text (osw.cpp has no WM_CHAR): no input method in between
     SDL_StopTextInput();
@@ -398,6 +426,8 @@ bool PortWindowInitialise()
 
 void PortWindowShutdown()
 {
+    if (pumpTrace && longestGapUntil)
+        fprintf(stderr, "SDL2: longest gap between event pumps %.0f ms, until %s\n", longestGap / 1e6, longestGapUntil);
     ClosePads();
     if (testPad)
         SDL_JoystickClose(testPad);
@@ -579,8 +609,18 @@ void PortWindowSetTitle(const char *title)
         SDL_SetWindowTitle(window, title);
 }
 
+// a pump at most every 100 ms (a few of the loading screens' frames at vsync), so it costs next to nothing
+void PortWindowKeepAlive(const char *where)
+{
+    if (!pthread_equal(pthread_self(), eventThread) || PortNanoseconds() - lastPump < 100000000ull)
+        return;
+    SDL_PumpEvents();
+    NotePump(where);
+}
+
 bool PortWindowPollEvent(PortEvent *event)
 {
+    NotePump("MessageLoop");
     ReadTestPad();
     SDL_Event sdl;
     while (SDL_PollEvent(&sdl)) {

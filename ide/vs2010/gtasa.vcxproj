@@ -818,6 +818,7 @@
     <ClInclude Include="..\..\src\Game\precompiled.h" />
     <ClInclude Include="..\..\src\Game\precompiled_anim.h" />
     <ClInclude Include="..\..\src\Game\precompiled_building.h" />
+    <ClInclude Include="..\..\src\Game\precompiled_collision.h" />
     <ClInclude Include="..\..\src\Game\precompiled_empty.h" />
     <ClInclude Include="..\..\src\Game\precompiled_maths.h" />
     <ClInclude Include="..\..\src\Game\precompiled_mfirst.h" />
