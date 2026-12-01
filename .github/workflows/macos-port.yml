@@ -10,11 +10,8 @@
 name: macos-port
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-    paths:
-      - 'port/**'
-      - '.github/workflows/macos-port.yml'
+  # manual only while the macOS port is on hold (user, 2026-12-01): the Linux port and the renderer options come
+  # first. Put the pull_request trigger back (paths port/**, this file) when macOS work resumes (#4657)
   workflow_dispatch:
 
 permissions:
