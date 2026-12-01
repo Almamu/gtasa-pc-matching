@@ -182,10 +182,25 @@ void psCameraShowRaster(RwCamera *camera)
 
 RwUInt32 psTimer() { return GetTickCount(); }
 
+// PC's (osw.cpp) reads the D3D9 front buffer into a 32-bit image. Here it's the camera raster's, through RenderWare
+// (the driver's camera lock reads the back buffer, as D3D9's X8R8G8B8, #4579); the null renderer has none (NULL, as
+// before: the gallery's JPegCompressScreen and RwGrabScreen need an image)
 RwImage *psGrabScreen(RwCamera *camera)
 {
-    (void)camera;  // the renderer's back buffer, once it has one (phase 2)
-    return NULL;
+    RwRaster *raster = camera ? RwCameraGetRaster(camera) : NULL;
+    RwImage *image;
+
+    if (raster == NULL || RwRasterGetWidth(raster) <= 0 || RwRasterGetHeight(raster) <= 0)
+        return NULL;
+    image = RwImageCreate(RwRasterGetWidth(raster), RwRasterGetHeight(raster), 32);
+    if (image == NULL)
+        return NULL;
+    RwImageAllocatePixels(image);
+    if (!RwImageSetFromRaster(image, raster)) {
+        RwImageDestroy(image);
+        return NULL;
+    }
+    return image;
 }
 
 void psMouseSetVisibility(RwBool visible) { PortWindowShowCursor(visible != FALSE); }

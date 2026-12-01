@@ -1,4 +1,5 @@
 // The OpenGL driver's raster/image conversions and pixel colour packing.
+#include <stdlib.h>
 #include <string.h>
 
 #include "../common/palquant.h"
@@ -6,587 +7,220 @@
 #include "../../src/baraster.h"
 #include "../../src/plcore/baerr.h"
 #include "../../src/plcore/batypes.h"
+#include "baintogl.h"
 
 // defined in baintogl.cpp
 RwBool _rwOpenGLGetRasterFormat(void *inOut, void *ras, RwInt32 flags);
 // defined in bautilgl.cpp
 RwInt32 _rwOpenGLGetMaxSupportedTextureSize();
 
+// PC: the conversions are D3D9's (src/RenderWare/driver/d3d9/d3d9convrt.c), on the raster's pixels in D3D9's layout
+// as the lock gives them (_rwOpenGLRasterLock): 8888 and 888 32-bit words (B, G, R, A/X in memory), 565, 555, 1555 and
+// 4444 D3D9's 16-bit words, LUM8 a byte, and a palette's indices into 256 RwRGBA entries. Android's were for its own
+// layout (R, G, B, A bytes, a packed 24-bit 888, 3-byte palettes), which isn't what PC's game and RenderWare 3.6 read
+// and write (#4579)
+#define D3D9LUMINANCE(rgba) (((rgba)->red * 30 + (rgba)->green * 59 + (rgba)->blue * 11) / 100)
+
+// defined in baintogl.cpp: a level's pixels in D3D9's layout to R, G, B, A bytes (malloc's)
+RwUInt8 *OpenGLRasterPixelsToRGBA(RwRaster *raster, const RwUInt8 *pixels, RwInt32 width, RwInt32 height,
+                                  RwInt32 stride);
+
+RwBool _rwOpenGLRGBToPixel(void *pPixel, void *pCol, RwInt32 nFormat);
+RwBool _rwOpenGLPixelToRGB(void *pRGB, void *pPixel, RwInt32 nFormat);
+
+// _rwD3D9ImageGetFromRaster: a 32-bit image from any raster, an 8-bit one from a palettised raster
 RwBool _rwOpenGLImageSetRaster(void *inImage, void *inRaster, RwInt32 num)
 {
     RwRaster *raster = (RwRaster *)inRaster;
     RwImage *image = (RwImage *)inImage;
-    RwBool alreadyPixelLocked = FALSE;
-    RwBool alreadyPaletteLocked = FALSE;
+    RwBool unlockPixels = FALSE;
+    RwInt32 format = RwRasterGetFormat(raster);
+    RwInt32 width, height, y;
 
-    if (image->cpPixels)
+    if (image->cpPixels == NULL)
     {
-        RwInt32 x, y;
-        RwUInt8 *srcPixels;
-        RwUInt8 *dstPixels = image->cpPixels;
-        RwRasterFormat format = (RwRasterFormat)RwRasterGetFormat(raster);
-
-        if (image->width < raster->width || image->height < raster->height)
-            return FALSE;
-
-        if (!(format & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8)))
-        {
-            if (image->depth != 32)
-                return FALSE;
-        }
-
-        if ((format & rwRASTERFORMATPAL8) && image->depth < 8)
-            return FALSE;
-
-        if (raster->privateFlags & rwRASTERPIXELLOCKEDREAD)
-        {
-            alreadyPixelLocked = TRUE;
-        }
-
-        if (!alreadyPixelLocked)
-        {
-            if (!RwRasterLock(raster, 0, rwRASTERLOCKREAD))
-                return FALSE;
-        }
-
-        srcPixels = raster->cpPixels;
-
-        switch (format & (rwRASTERFORMATPIXELFORMATMASK | rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8))
-        {
-        case rwRASTERFORMAT888:
-        {
-            for (y = 0; y < raster->height; y++)
-            {
-                RwRGBA *imageRGBAs = (RwRGBA *)dstPixels;
-                RwUInt8 *rasterPixels = srcPixels;
-
-                for (x = 0; x < raster->width; x++)
-                {
-                    RwUInt8 *nIn = rasterPixels;
-
-                    imageRGBAs->alpha = 0xff;
-                    imageRGBAs->red = nIn[0];
-                    imageRGBAs->green = nIn[1];
-                    imageRGBAs->blue = nIn[2];
-                    imageRGBAs++;
-                    rasterPixels += 3;
-                }
-
-                dstPixels += image->stride;
-                srcPixels += raster->stride;
-            }
-            break;
-        }
-        case rwRASTERFORMAT8888:
-        {
-            for (y = 0; y < raster->height; y++)
-            {
-                RwRGBA *imageRGBAs = (RwRGBA *)dstPixels;
-                RwUInt8 *rasterPixels = srcPixels;
-
-                memcpy(imageRGBAs, rasterPixels, raster->width * sizeof(RwRGBA));
-
-                dstPixels += image->stride;
-                srcPixels += raster->stride;
-            }
-            break;
-        }
-        case rwRASTERFORMATPAL4 | rwRASTERFORMAT888:
-        {
-            if (image->depth == 4 || image->depth == 8)
-            {
-                RwRGBA *imagePalette = image->palette;
-                RwUInt8 *rasterPalette = raster->palette;
-
-                for (x = 0; x < 16; x++)
-                {
-                    imagePalette[x].red = rasterPalette[0];
-                    imagePalette[x].green = rasterPalette[1];
-                    imagePalette[x].blue = rasterPalette[2];
-                    imagePalette[x].alpha = 0xff;
-                    rasterPalette += 3;
-                }
-
-                for (y = 0; y < raster->height; y++)
-                {
-                    RwUInt8 *imagePixels = dstPixels;
-                    RwUInt8 *rasterPixels = srcPixels;
-
-                    for (x = 0; x < raster->width; x++)
-                    {
-                        *imagePixels = *rasterPixels;
-                        imagePixels++;
-                        rasterPixels++;
-                    }
-
-                    dstPixels += image->stride;
-                    srcPixels += raster->stride;
-                }
-            }
-            else if (image->depth == 32)
-            {
-                RwUInt8 *rasterPalette = raster->palette;
-
-                for (y = 0; y < raster->height; y++)
-                {
-                    RwRGBA *imagePixels = (RwRGBA *)dstPixels;
-                    RwUInt8 *rasterPixels = srcPixels;
-
-                    for (x = 0; x < raster->width; x++)
-                    {
-                        RwUInt8 *rasterPixel = &rasterPalette[*rasterPixels * 3];
-
-                        imagePixels->red = rasterPixel[0];
-                        imagePixels->green = rasterPixel[1];
-                        imagePixels->blue = rasterPixel[2];
-                        imagePixels->alpha = 0xff;
-                        imagePixels++;
-                        rasterPixels++;
-                    }
-
-                    dstPixels += image->stride;
-                    srcPixels += raster->stride;
-                }
-            }
-            else
-            {
-                RWERROR((E_RW_INVIMAGEDEPTH));
-            }
-            break;
-        }
-        case rwRASTERFORMATPAL4 | rwRASTERFORMAT8888:
-        {
-            if (image->depth == 4 || image->depth == 8)
-            {
-                RwRGBA *imagePalette = image->palette;
-                RwRGBA *rasterPalette = (RwRGBA *)raster->palette;
-
-                for (x = 0; x < 16; x++)
-                {
-                    imagePalette[x].red = rasterPalette[x].red;
-                    imagePalette[x].green = rasterPalette[x].green;
-                    imagePalette[x].blue = rasterPalette[x].blue;
-                    imagePalette[x].alpha = rasterPalette[x].alpha;
-                }
-
-                for (y = 0; y < raster->height; y++)
-                {
-                    RwUInt8 *imagePixels = dstPixels;
-                    RwUInt8 *rasterPixels = srcPixels;
-
-                    for (x = 0; x < raster->width; x++)
-                    {
-                        *imagePixels = *rasterPixels;
-                        imagePixels++;
-                        rasterPixels++;
-                    }
-
-                    dstPixels += image->stride;
-                    srcPixels += raster->stride;
-                }
-            }
-            else if (image->depth == 32)
-            {
-                RwRGBA *rasterPalette = (RwRGBA *)raster->palette;
-
-                for (y = 0; y < raster->height; y++)
-                {
-                    RwRGBA *imagePixels = (RwRGBA *)dstPixels;
-                    RwUInt8 *rasterPixels = srcPixels;
-
-                    for (x = 0; x < raster->width; x++)
-                    {
-                        *imagePixels = rasterPalette[*rasterPixels];
-                        imagePixels++;
-                        rasterPixels++;
-                    }
-
-                    dstPixels += image->stride;
-                    srcPixels += raster->stride;
-                }
-            }
-            else
-            {
-                RWERROR((E_RW_INVIMAGEDEPTH));
-            }
-            break;
-        }
-        case rwRASTERFORMATPAL8 | rwRASTERFORMAT888:
-        {
-            if (image->depth == 8)
-            {
-                RwRGBA *imagePalette = image->palette;
-                RwUInt8 *rasterPalette = raster->palette;
-
-                for (x = 0; x < 256; x++)
-                {
-                    imagePalette[x].red = rasterPalette[0];
-                    imagePalette[x].green = rasterPalette[1];
-                    imagePalette[x].blue = rasterPalette[2];
-                    imagePalette[x].alpha = 0xff;
-                    rasterPalette += 3;
-                }
-
-                for (y = 0; y < raster->height; y++)
-                {
-                    RwUInt8 *imagePixels = dstPixels;
-                    RwUInt8 *rasterPixels = srcPixels;
-
-                    for (x = 0; x < raster->width; x++)
-                    {
-                        *imagePixels = *rasterPixels;
-                        imagePixels++;
-                        rasterPixels++;
-                    }
-
-                    dstPixels += image->stride;
-                    srcPixels += raster->stride;
-                }
-            }
-            else if (image->depth == 32)
-            {
-                RwUInt8 *rasterPalette = raster->palette;
-
-                for (y = 0; y < raster->height; y++)
-                {
-                    RwRGBA *imagePixels = (RwRGBA *)dstPixels;
-                    RwUInt8 *rasterPixels = srcPixels;
-
-                    for (x = 0; x < raster->width; x++)
-                    {
-                        RwUInt8 *rasterPixel = &rasterPalette[*rasterPixels * 3];
-
-                        imagePixels->red = rasterPixel[0];
-                        imagePixels->green = rasterPixel[1];
-                        imagePixels->blue = rasterPixel[2];
-                        imagePixels->alpha = 0xff;
-                        imagePixels++;
-                        rasterPixels++;
-                    }
-
-                    dstPixels += image->stride;
-                    srcPixels += raster->stride;
-                }
-            }
-            else
-            {
-                RWERROR((E_RW_INVIMAGEDEPTH));
-            }
-            break;
-        }
-        case rwRASTERFORMATPAL8 | rwRASTERFORMAT8888:
-        {
-            if (image->depth == 8)
-            {
-                RwRGBA *imagePalette = image->palette;
-                RwRGBA *rasterPalette = (RwRGBA *)raster->palette;
-
-                for (x = 0; x < 256; x++)
-                {
-                    imagePalette[x].red = rasterPalette[x].red;
-                    imagePalette[x].green = rasterPalette[x].green;
-                    imagePalette[x].blue = rasterPalette[x].blue;
-                    imagePalette[x].alpha = rasterPalette[x].alpha;
-                }
-
-                for (y = 0; y < raster->height; y++)
-                {
-                    RwUInt8 *imagePixels = dstPixels;
-                    RwUInt8 *rasterPixels = srcPixels;
-
-                    for (x = 0; x < raster->width; x++)
-                    {
-                        *imagePixels = *rasterPixels;
-                        imagePixels++;
-                        rasterPixels++;
-                    }
-
-                    dstPixels += image->stride;
-                    srcPixels += raster->stride;
-                }
-            }
-            else if (image->depth == 32)
-            {
-                RwRGBA *rasterPalette = (RwRGBA *)raster->palette;
-
-                for (y = 0; y < raster->height; y++)
-                {
-                    RwRGBA *imagePixels = (RwRGBA *)dstPixels;
-                    RwUInt8 *rasterPixels = srcPixels;
-
-                    for (x = 0; x < raster->width; x++)
-                    {
-                        *imagePixels = rasterPalette[*rasterPixels];
-                        imagePixels++;
-                        rasterPixels++;
-                    }
-
-                    dstPixels += image->stride;
-                    srcPixels += raster->stride;
-                }
-            }
-            else
-            {
-                RWERROR((E_RW_INVIMAGEDEPTH));
-            }
-            break;
-        }
-        default:
-        {
-            RWERROR((E_RW_INVRASTERFORMAT));
-            break;
-        }
-        }
-
-        if (!alreadyPixelLocked)
-            RwRasterUnlock(raster);
-
-        if (format & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8))
-        {
-            if (!alreadyPaletteLocked)
-                RwRasterUnlockPalette(raster);
-        }
-
-        return TRUE;
+        return FALSE;
     }
 
-    return FALSE;
+    if (RASTEREXTFROMRASTER(raster)->dxtFormat)
+    {
+        RWERROR((E_RW_INVRASTERFORMAT));
+        return FALSE;
+    }
+
+    if (!(raster->privateFlags & rwRASTERPIXELLOCKEDREAD))
+    {
+        if (!RwRasterLock(raster, 0, rwRASTERLOCKREAD))
+        {
+            return FALSE;
+        }
+        unlockPixels = TRUE;
+    }
+
+    width = raster->width < image->width ? raster->width : image->width;
+    height = raster->height < image->height ? raster->height : image->height;
+
+    if (image->depth == 32)
+    {
+        RwUInt8 *rgba = OpenGLRasterPixelsToRGBA(raster, raster->cpPixels, width, height, raster->stride);
+
+        if (rgba != NULL)
+        {
+            for (y = 0; y < height; y++)
+            {
+                memcpy(image->cpPixels + image->stride * y, rgba + (size_t)y * width * 4, (size_t)width * 4);
+            }
+            free(rgba);
+        }
+    }
+    else if (image->depth == 8 && (format & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8)))
+    {
+        for (y = 0; y < height; y++)
+        {
+            memcpy(image->cpPixels + image->stride * y, raster->cpPixels + raster->stride * y, width);
+        }
+        memcpy(image->palette, raster->palette, 256 * sizeof(RwRGBA));
+        if ((format & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMAT888)
+        {
+            for (y = 0; y < 256; y++)
+            {
+                image->palette[y].alpha = 0xff;
+            }
+        }
+    }
+    else
+    {
+        RWERROR((E_RW_INVIMAGEDEPTH));
+    }
+
+    if (unlockPixels)
+    {
+        RwRasterUnlock(raster);
+    }
+
+    return TRUE;
+}
+
+// D3D9Raster16LinearSetFromImage's and D3D9Raster24_32LinearSetFromImage's pixel, from an RwRGBA: _rwOpenGLRGBToPixel
+static RwUInt32 OpenGLPixelFromRGBA(const RwRGBA *color, RwInt32 format)
+{
+    RwUInt32 pixel = 0;
+
+    _rwOpenGLRGBToPixel(&pixel, (void *)color, format & rwRASTERFORMATPIXELFORMATMASK);
+
+    return pixel;
 }
 
 static RwBool OpenGLRasterNormalSetImage(RwRaster *raster, RwImage *image)
 {
-    RwRasterFormat format = (RwRasterFormat)RwRasterGetFormat(raster);
+    const RwInt32 format = RwRasterGetFormat(raster);
+    RwInt32 x, y;
 
-    if (image->depth == 4 || image->depth == 8)
+    for (y = 0; y < raster->height; y++)
     {
-        RwUInt8 *imgPixels = image->cpPixels;
-        RwRGBA *palette = image->palette;
-        RwUInt8 *rasPixels = raster->cpPixels;
-        RwInt32 y, x;
+        RwUInt8 *dst = raster->cpPixels + raster->stride * y;
+        RwUInt8 *src = image->cpPixels + image->stride * y;
 
-        switch (format & rwRASTERFORMATPIXELFORMATMASK)
+        for (x = 0; x < raster->width; x++)
         {
-        case rwRASTERFORMAT888:
-        {
-            for (y = 0; y < image->height; y++)
+            const RwRGBA *color = (image->depth == 4 || image->depth == 8) ? &image->palette[src[x]]
+                                                                           : &((const RwRGBA *)src)[x];
+            const RwUInt32 pixel = OpenGLPixelFromRGBA(color, format);
+
+            switch (raster->depth)
             {
-                RwUInt8 *imgPixelsCur = imgPixels;
-                RwUInt8 *rasPixelsCur = rasPixels;
-
-                for (x = 0; x < image->width; x++)
-                {
-                    RwRGBA *col = &palette[*imgPixelsCur];
-
-                    rasPixelsCur[0] = col->red;
-                    rasPixelsCur[1] = col->green;
-                    rasPixelsCur[2] = col->blue;
-                    imgPixelsCur++;
-                    rasPixelsCur += 3;
-                }
-
-                imgPixels += image->stride;
-                rasPixels += raster->stride;
+            case 8:
+                dst[x] = (RwUInt8)pixel;
+                break;
+            case 16:
+                ((RwUInt16 *)dst)[x] = (RwUInt16)pixel;
+                break;
+            default:
+                ((RwUInt32 *)dst)[x] = pixel;
+                break;
             }
-            break;
-        }
-        case rwRASTERFORMAT8888:
-        {
-            for (y = 0; y < image->height; y++)
-            {
-                RwUInt8 *imgPixelsCur = imgPixels;
-                RwUInt8 *rasPixelsCur = rasPixels;
-
-                for (x = 0; x < image->width; x++)
-                {
-                    RwRGBA *col = &palette[*imgPixelsCur];
-
-                    rasPixelsCur[0] = col->red;
-                    rasPixelsCur[1] = col->green;
-                    rasPixelsCur[2] = col->blue;
-                    rasPixelsCur[3] = col->alpha;
-                    imgPixelsCur++;
-                    rasPixelsCur += 4;
-                }
-
-                imgPixels += image->stride;
-                rasPixels += raster->stride;
-            }
-            break;
-        }
-        default:
-        {
-            RWERROR((E_RW_INVRASTERFORMAT));
-            return FALSE;
-        }
-        }
-    }
-    else
-    {
-        RwUInt8 *rasPixels = raster->cpPixels;
-        RwUInt8 *imgPixels = image->cpPixels;
-        RwInt32 y, x;
-
-        switch (format & rwRASTERFORMATPIXELFORMATMASK)
-        {
-        case rwRASTERFORMAT888:
-        {
-            for (y = 0; y < image->height; y++)
-            {
-                RwRGBA *col = (RwRGBA *)imgPixels;
-                RwUInt8 *rasPixelsCur = rasPixels;
-
-                for (x = 0; x < image->width; x++)
-                {
-                    rasPixelsCur[0] = col->red;
-                    rasPixelsCur[1] = col->green;
-                    rasPixelsCur[2] = col->blue;
-                    col++;
-                    rasPixelsCur += 3;
-                }
-
-                imgPixels += image->stride;
-                rasPixels += raster->stride;
-            }
-            break;
-        }
-        case rwRASTERFORMAT8888:
-        {
-            for (y = 0; y < image->height; y++)
-            {
-                RwRGBA *col = (RwRGBA *)imgPixels;
-                RwUInt8 *rasPixelsCur = rasPixels;
-
-                for (x = 0; x < image->width; x++)
-                {
-                    rasPixelsCur[0] = col->red;
-                    rasPixelsCur[1] = col->green;
-                    rasPixelsCur[2] = col->blue;
-                    rasPixelsCur[3] = col->alpha;
-                    col++;
-                    rasPixelsCur += 4;
-                }
-
-                imgPixels += image->stride;
-                rasPixels += raster->stride;
-            }
-            break;
-        }
-        default:
-        {
-            RWERROR((E_RW_INVRASTERFORMAT));
-            return FALSE;
-        }
         }
     }
 
     return TRUE;
 }
 
+// D3D9RasterPalletizedSetFromImage: a palettised image's indices and palette as they are, a true colour one quantised
 static RwBool OpenGLRasterPalettisedSetFromImage(RwRaster *raster, RwImage *image)
 {
-    RwRasterFormat format;
-    RwInt32 imageDepth, rasterPalSize, i;
-    RwUInt8 *OGLpal = raster->palette;
-    RwUInt8 *imgPixels = image->cpPixels;
+    RwInt32 y;
 
-    format = (RwRasterFormat)RwRasterGetFormat(raster);
-    imageDepth = image->depth;
-    if (format & rwRASTERFORMATPAL4)
-        rasterPalSize = 16;
-    else
-        rasterPalSize = 256;
-
-    if (((imageDepth != 4) && (rasterPalSize == 16)) || ((imageDepth != 8) && (rasterPalSize == 256)))
+    if (image->depth != 4 && image->depth != 8)
     {
         rwPalQuant palQuant;
-        RwRGBA palette[256];
-        RwBool palQuantInitState;
 
-        palQuantInitState = _rwPalQuantInit(&palQuant);
-        _rwPalQuantAddImage(&palQuant, image, 1.0f);
-        _rwPalQuantResolvePalette(palette, rasterPalSize, &palQuant);
-        _rwPalQuantMatchImage(raster->cpPixels, raster->stride, raster->depth, FALSE, &palQuant, image);
-
-        switch (format & rwRASTERFORMATPIXELFORMATMASK)
+        if (!_rwPalQuantInit(&palQuant))
         {
-        case rwRASTERFORMAT888:
-        {
-            for (i = 0; i < rasterPalSize; i++)
-            {
-                OGLpal[i * 3 + 0] = palette[i].red;
-                OGLpal[i * 3 + 1] = palette[i].green;
-                OGLpal[i * 3 + 2] = palette[i].blue;
-            }
-            break;
-        }
-        case rwRASTERFORMAT8888:
-        {
-            for (i = 0; i < rasterPalSize; i++)
-            {
-                OGLpal[i * 4 + 0] = palette[i].red;
-                OGLpal[i * 4 + 1] = palette[i].green;
-                OGLpal[i * 4 + 2] = palette[i].blue;
-                OGLpal[i * 4 + 3] = palette[i].alpha;
-            }
-            break;
-        }
-        default:
-        {
-            RWERROR((E_RW_INVRASTERFORMAT));
             return FALSE;
         }
-        }
-
+        _rwPalQuantAddImage(&palQuant, image, 1.0f);
+        _rwPalQuantResolvePalette((RwRGBA *)raster->palette, 256, &palQuant);
+        _rwPalQuantMatchImage(raster->cpPixels, raster->stride, 8, FALSE, &palQuant, image);
         _rwPalQuantTerm(&palQuant);
     }
     else
     {
-        switch (format & rwRASTERFORMATPIXELFORMATMASK)
+        for (y = 0; y < raster->height; y++)
         {
-        case rwRASTERFORMAT888:
+            memcpy(raster->cpPixels + raster->stride * y, image->cpPixels + image->stride * y, raster->width);
+        }
+        if (RASTEREXTFROMRASTER(raster)->lockedMipLevel == 0)
         {
-            for (i = 0; i < rasterPalSize; i++)
-            {
-                OGLpal[i * 3 + 0] = image->palette[i].red;
-                OGLpal[i * 3 + 1] = image->palette[i].green;
-                OGLpal[i * 3 + 2] = image->palette[i].blue;
-            }
-            break;
+            memcpy(raster->palette, image->palette, (1 << image->depth) * sizeof(RwRGBA));
         }
-        case rwRASTERFORMAT8888:
-        {
-            for (i = 0; i < rasterPalSize; i++)
-            {
-                OGLpal[i * 4 + 0] = image->palette[i].red;
-                OGLpal[i * 4 + 1] = image->palette[i].green;
-                OGLpal[i * 4 + 2] = image->palette[i].blue;
-                OGLpal[i * 4 + 3] = image->palette[i].alpha;
-            }
-            break;
-        }
-        default:
-        {
-            RWERROR((E_RW_INVRASTERFORMAT));
-            return FALSE;
-        }
-        }
-
-        memcpy(raster->cpPixels, imgPixels, image->height * image->width);
     }
 
     return TRUE;
 }
 
+// _rwD3D9RasterSetFromImage: the raster's alpha flag from its format (what makes it blend: barstate.cpp), the image
+// resampled to the raster's size, and the pixels in the raster's format
 RwBool _rwOpenGLRasterSetImage(void *rasterIn, void *imageIn, RwInt32 flags)
 {
     RwRaster *raster = (RwRaster *)rasterIn;
     RwImage *image = (RwImage *)imageIn;
+    _rwGlRasterExt *rasExt = RASTEREXTFROMRASTER(raster);
     RwBool status;
-    RwRasterFormat format;
+    RwInt32 format;
     RwBool alreadyPixelLocked = FALSE;
-    RwBool alreadyPaletteLocked = FALSE;
 
-    format = (RwRasterFormat)RwRasterGetFormat(raster);
+    if (rasExt->dxtFormat)
+    {
+        RWERROR((E_RW_INVRASTERFORMAT));
+        return FALSE;
+    }
+
+    format = RwRasterGetFormat(raster);
+
+    switch (format & rwRASTERFORMATPIXELFORMATMASK)
+    {
+    case rwRASTERFORMAT8888:
+    case rwRASTERFORMAT1555:
+    case rwRASTERFORMAT4444:
+        rasExt->alpha = TRUE;
+        break;
+    default:
+        rasExt->alpha = FALSE;
+        break;
+    }
+    if (rasExt->alpha && raster != raster->parent)
+    {
+        RASTEREXTFROMRASTER(raster->parent)->alpha = TRUE;
+    }
+
+    if (raster->width != image->width || raster->height != image->height)
+    {
+        image = RwImageCreateResample(image, raster->width, raster->height);
+        if (image == NULL)
+        {
+            return FALSE;
+        }
+    }
 
     if (raster->privateFlags & rwRASTERPIXELLOCKEDWRITE)
     {
@@ -596,7 +230,11 @@ RwBool _rwOpenGLRasterSetImage(void *rasterIn, void *imageIn, RwInt32 flags)
     if (!alreadyPixelLocked)
     {
         if (!RwRasterLock(raster, 0, rwRASTERLOCKWRITE | rwRASTERLOCKNOFETCH))
+        {
+            if (image != (RwImage *)imageIn)
+                RwImageDestroy(image);
             return FALSE;
+        }
     }
 
     if (format & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8))
@@ -604,59 +242,110 @@ RwBool _rwOpenGLRasterSetImage(void *rasterIn, void *imageIn, RwInt32 flags)
     else
         status = OpenGLRasterNormalSetImage(raster, image);
 
-    if (format & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8))
-    {
-        if (!alreadyPaletteLocked)
-            RwRasterUnlockPalette(raster);
-    }
-
     if (!alreadyPixelLocked)
         RwRasterUnlock(raster);
+
+    if (image != (RwImage *)imageIn)
+        RwImageDestroy(image);
 
     return status;
 }
 
+// _rwD3D9RGBToPixel
 RwBool _rwOpenGLRGBToPixel(void *pPixel, void *pCol, RwInt32 nFormat)
 {
-    RwRGBA *rpCol = (RwRGBA *)pCol;
-    RwInt32 *npOut = (RwInt32 *)pPixel;
+    RwRGBA *col = (RwRGBA *)pCol;
+    RwInt32 pixel;
 
     switch (nFormat & rwRASTERFORMATPIXELFORMATMASK)
     {
     case rwRASTERFORMATDEFAULT:
     case rwRASTERFORMAT8888:
-        *npOut = (rpCol->red << 24) | (rpCol->green << 16) | (rpCol->blue << 8) | rpCol->alpha;
+        pixel = ((col->alpha << 24) | (col->red << 16) | (col->green << 8) | col->blue);
         break;
     case rwRASTERFORMAT888:
-        *npOut = (rpCol->red << 24) | (rpCol->green << 16) | (rpCol->blue << 8) | 0xff;
+        pixel = ((0xff << 24) | (col->red << 16) | (col->green << 8) | col->blue);
+        break;
+    case rwRASTERFORMAT555:
+        pixel = (((col->red & 0xf8) << 7) | ((col->green & 0xf8) << 2) | (col->blue >> 3));
+        break;
+    case rwRASTERFORMAT1555:
+        pixel = (((col->alpha & 0x80) << 8) | ((col->red & 0xf8) << 7) | ((col->green & 0xf8) << 2) |
+                 (col->blue >> 3));
+        break;
+    case rwRASTERFORMAT565:
+        pixel = (((col->red & 0xf8) << 8) | ((col->green & 0xfc) << 3) | (col->blue >> 3));
+        break;
+    case rwRASTERFORMAT4444:
+        pixel = (((col->alpha & 0xf0) << 8) | ((col->red & 0xf0) << 4) | (col->green & 0xf0) | (col->blue >> 4));
+        break;
+    case rwRASTERFORMATLUM8:
+        pixel = (RwUInt32)D3D9LUMINANCE(col) * col->alpha / 255;
         break;
     default:
         RWERROR((E_RW_INVRASTERFORMAT));
         return FALSE;
     }
 
+    *(RwInt32 *)pPixel = pixel;
+
     return TRUE;
 }
 
+// _rwD3D9PixelToRGB
 RwBool _rwOpenGLPixelToRGB(void *pRGB, void *pPixel, RwInt32 nFormat)
 {
-    RwRGBA *rpRGB = (RwRGBA *)pRGB;
-    RwInt32 nPixel = *(RwInt32 *)pPixel;
+    RwRGBA *rgb = (RwRGBA *)pRGB;
+    RwUInt32 pixel = *(RwUInt32 *)pPixel;
+
+    if (nFormat & rwRASTERFORMATPAL8)
+    {
+        *(RwUInt32 *)pRGB = pixel;
+        return TRUE;
+    }
 
     switch (nFormat & rwRASTERFORMATPIXELFORMATMASK)
     {
+    case rwRASTERFORMAT1555:
+        rgb->alpha = (pixel & 0x8000) ? 0xff : 0;
+        rgb->red = (RwUInt8)((pixel >> 7) & 0xf8);
+        rgb->green = (RwUInt8)((pixel >> 2) & 0xf8);
+        rgb->blue = (RwUInt8)(pixel << 3);
+        break;
+    case rwRASTERFORMAT555:
+        rgb->red = (RwUInt8)((pixel >> 7) & 0xf8);
+        rgb->green = (RwUInt8)((pixel >> 2) & 0xf8);
+        rgb->blue = (RwUInt8)(pixel << 3);
+        rgb->alpha = 0xff;
+        break;
+    case rwRASTERFORMAT565:
+        rgb->alpha = 0xff;
+        rgb->red = (RwUInt8)((pixel >> 8) & 0xf8);
+        rgb->green = (RwUInt8)((pixel >> 3) & 0xfc);
+        rgb->blue = (RwUInt8)(pixel << 3);
+        break;
+    case rwRASTERFORMAT4444:
+        rgb->alpha = ((pixel & 0xf000) == 0xf000) ? 0xff : (RwUInt8)((pixel >> 8) & 0xf0);
+        rgb->red = (RwUInt8)((pixel >> 4) & 0xf0);
+        rgb->green = (RwUInt8)(pixel & 0xf0);
+        rgb->blue = (RwUInt8)(pixel << 4);
+        break;
+    case rwRASTERFORMATLUM8:
+        rgb->alpha = 0xff;
+        rgb->red = rgb->green = rgb->blue = (RwUInt8)pixel;
+        break;
     case rwRASTERFORMATDEFAULT:
     case rwRASTERFORMAT8888:
-        rpRGB->red = (RwUInt8)(nPixel >> 24);
-        rpRGB->green = (RwUInt8)(nPixel >> 16);
-        rpRGB->blue = (RwUInt8)(nPixel >> 8);
-        rpRGB->alpha = (RwUInt8)nPixel;
+        rgb->red = (RwUInt8)(pixel >> 16);
+        rgb->green = (RwUInt8)(pixel >> 8);
+        rgb->blue = (RwUInt8)pixel;
+        rgb->alpha = (RwUInt8)(pixel >> 24);
         break;
     case rwRASTERFORMAT888:
-        rpRGB->red = (RwUInt8)(nPixel >> 24);
-        rpRGB->green = (RwUInt8)(nPixel >> 16);
-        rpRGB->blue = (RwUInt8)(nPixel >> 8);
-        rpRGB->alpha = 0xff;
+        rgb->red = (RwUInt8)(pixel >> 16);
+        rgb->green = (RwUInt8)(pixel >> 8);
+        rgb->blue = (RwUInt8)pixel;
+        rgb->alpha = 0xff;
         break;
     default:
         RWERROR((E_RW_INVRASTERFORMAT));

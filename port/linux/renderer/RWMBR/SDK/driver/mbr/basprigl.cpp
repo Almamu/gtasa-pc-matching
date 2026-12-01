@@ -518,9 +518,10 @@ RwBool _rwOpenGLRasterClearRect(void *inOut, void *rectangle, RwInt32 value)
             GLfloat savedCol[4];
 
             emu_glGetFloatv(GL_COLOR_CLEAR_VALUE, savedCol);
+            // PC: the value is RwRGBAToPixel's for the camera's format, D3D9's A8R8G8B8 word (_rwD3D9RGBToPixel)
             emu_glClearColor(
-                (RwReal)((value >> 24) & 0xFF) * (1.0f / 255.0f), (RwReal)((value >> 16) & 0xFF) * (1.0f / 255.0f),
-                (RwReal)((value >> 8) & 0xFF) * (1.0f / 255.0f), (RwReal)((value) & 0xFF) * (1.0f / 255.0f));
+                (RwReal)((value >> 16) & 0xFF) * (1.0f / 255.0f), (RwReal)((value >> 8) & 0xFF) * (1.0f / 255.0f),
+                (RwReal)((value) & 0xFF) * (1.0f / 255.0f), (RwReal)((value >> 24) & 0xFF) * (1.0f / 255.0f));
 
             emu_glClear(GL_COLOR_BUFFER_BIT);
 
@@ -568,43 +569,27 @@ RwBool _rwOpenGLRasterClearRect(void *inOut, void *rectangle, RwInt32 value)
 
             rasterData += rect.y * stride;
 
-            switch (format & rwRASTERFORMATPIXELFORMATMASK)
+            // PC: the value is RwRGBAToPixel's for the raster's format, a pixel in D3D9's layout
+            // (_rwD3D9RGBToPixel), stored at the raster's depth as D3D9's clear of a locked surface would
+            for (y = 0; y < rect.h; y++)
             {
-            case rwRASTERFORMAT888:
-                for (y = 0; y < rect.h; y++)
+                for (x = rect.x; x < rect.x + rect.w; x++)
                 {
-                    for (x = rect.x; x < rect.x + rect.w; x++)
+                    switch (raster->depth)
                     {
-                        // PC: D3D9's X8R8G8B8 is 4 bytes a pixel (was x * 3)
-                        const RwInt32 bytesPerPixel = raster->depth / 8;
-
-                        rasterData[x * bytesPerPixel + 0] = (RwUInt8)(value >> 24);
-                        rasterData[x * bytesPerPixel + 1] = (RwUInt8)(value >> 16);
-                        rasterData[x * bytesPerPixel + 2] = (RwUInt8)(value >> 8);
+                    case 8:
+                        rasterData[x] = (RwUInt8)value;
+                        break;
+                    case 16:
+                        ((RwUInt16 *)rasterData)[x] = (RwUInt16)value;
+                        break;
+                    default:
+                        ((RwUInt32 *)rasterData)[x] = (RwUInt32)value;
+                        break;
                     }
-
-                    rasterData += stride;
                 }
-                break;
 
-            case rwRASTERFORMAT8888:
-                for (y = 0; y < rect.h; y++)
-                {
-                    for (x = rect.x; x < rect.x + rect.w; x++)
-                    {
-                        rasterData[x * 4 + 0] = (RwUInt8)(value >> 24);
-                        rasterData[x * 4 + 1] = (RwUInt8)(value >> 16);
-                        rasterData[x * 4 + 2] = (RwUInt8)(value >> 8);
-                        rasterData[x * 4 + 3] = (RwUInt8)(value);
-                    }
-
-                    rasterData += stride;
-                }
-                break;
-
-            default:
-                RwRasterUnlock(raster);
-                return FALSE;
+                rasterData += stride;
             }
         }
 

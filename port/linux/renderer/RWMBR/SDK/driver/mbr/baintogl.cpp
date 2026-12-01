@@ -1,3 +1,6 @@
+#include <stdlib.h>
+#include <string.h>
+
 #include "baintogl.h"
 #include "barstate.h"
 #include "../common/barwtyp.h"
@@ -41,6 +44,8 @@ RwBool _rwOpenGLDescribeMipLevel(RwInt32 mipLevel, RwInt32 width, RwInt32 height
                                  RwInt32 *mipWidth, RwInt32 *mipHeight, RwInt32 *stride);
 RwInt32 _rwOpenGLDetermineMaxMipLevel(RwInt32 width, RwInt32 height);
 RwUInt32 _rwOpenGLNextPowerOf2(RwUInt32 in);
+// defined in baconvgl.cpp
+RwBool _rwOpenGLPixelToRGB(void *pRGB, void *pPixel, RwInt32 nFormat);
 
 extern "C"
 {
@@ -50,27 +55,121 @@ extern "C"
     bool keepingCPU;
 }
 
+// PC: a raster's pixels are uploaded as RGBA 8888 whatever their format: the unlock converts D3D9's locked layout
+// (OpenGLRasterPixelsToRGBA) and makes the mips from that. Android's uploaded each format as it was, which D3D9's
+// layouts aren't (1555 and 4444 have alpha in the top bits, GL's in the bottom; 8888 is B, G, R, A in memory)
 RQTextureFormat GetRQFormatForRaster(RwRaster *raster)
 {
-    RwRasterFormat format = (RwRasterFormat)(RwRasterGetFormat(raster) & rwRASTERFORMATPIXELFORMATMASK);
+    (void)raster;
+    return TF_RGBA_8888;
+}
 
-    switch (format)
+// PC: a level's pixels in D3D9's layout, as _rwD3D9RasterLock gives them (and d3d9convrt.c reads them), to R, G, B, A
+// bytes: 8888 is D3DFMT_A8R8G8B8 and 888 D3DFMT_X8R8G8B8 (a 32-bit word, B, G, R, A/X in memory), 565, 555, 1555 and
+// 4444 D3D9's 16-bit words (R5G6B5, X1R5G5B5, A1R5G5B5, A4R4G4B4: _rwD3D9PixelToRGB's conversions), LUM8 D3DFMT_L8,
+// and a palettised raster's indices into its palette of RwRGBA (D3D9's PALETTEENTRY, red first), whose alpha is 0xff
+// for an 888 palette. Returns malloc's buffer, width * height * 4 bytes, or NULL
+RwUInt8 *OpenGLRasterPixelsToRGBA(RwRaster *raster, const RwUInt8 *pixels, RwInt32 width, RwInt32 height,
+                                         RwInt32 stride)
+{
+    const RwInt32 format = RwRasterGetFormat(raster);
+    RwUInt8 *rgba = (RwUInt8 *)malloc((size_t)width * height * 4);
+    RwRGBA *out = (RwRGBA *)rgba;
+    RwInt32 x, y;
+
+    if (rgba == NULL)
     {
-    case rwRASTERFORMAT1555:
-        return TF_RGBA_5551;
-    case rwRASTERFORMAT565:
-        return TF_RGB_565;
-    case rwRASTERFORMAT4444:
-        return TF_RGBA_4444;
-    case rwRASTERFORMATLUM8:
-        return TF_RGBA_8888;
-    case rwRASTERFORMAT8888:
-        return TF_RGBA_8888;
-    case rwRASTERFORMAT888:
-        // PC: D3D9's X8R8G8B8 (888 at 32 bits, see _rwOpenGLGetRasterFormat) is stored as 8888, its X byte unused
-        return raster->depth == 32 ? TF_RGBA_8888 : TF_RGB_888;
-    default:
-        return TF_RGBA_8888;
+        return NULL;
+    }
+
+    for (y = 0; y < height; y++)
+    {
+        const RwUInt8 *row = pixels + (size_t)y * stride;
+
+        for (x = 0; x < width; x++, out++)
+        {
+            if (format & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8))
+            {
+                const RwRGBA *palette = (const RwRGBA *)raster->palette;
+
+                if (palette != NULL)
+                {
+                    *out = palette[row[x]];
+                }
+                else
+                {
+                    out->red = out->green = out->blue = row[x];
+                }
+                if (palette == NULL || (format & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMAT888)
+                {
+                    out->alpha = 0xff;
+                }
+                continue;
+            }
+
+            switch (format & rwRASTERFORMATPIXELFORMATMASK)
+            {
+            case rwRASTERFORMAT1555:
+            case rwRASTERFORMAT565:
+            case rwRASTERFORMAT555:
+            case rwRASTERFORMAT4444:
+            {
+                const RwUInt32 pixel = ((const RwUInt16 *)row)[x];
+
+                // _rwD3D9PixelToRGB reads a 32-bit word; the conversions look at its low 16 bits
+                _rwOpenGLPixelToRGB(out, (void *)&pixel, format & rwRASTERFORMATPIXELFORMATMASK);
+                break;
+            }
+            case rwRASTERFORMATLUM8:
+                out->red = out->green = out->blue = row[x];
+                out->alpha = 0xff;
+                break;
+            case rwRASTERFORMAT888:
+                out->red = row[x * 4 + 2];
+                out->green = row[x * 4 + 1];
+                out->blue = row[x * 4 + 0];
+                out->alpha = 0xff;
+                break;
+            default:  // 8888
+                out->red = row[x * 4 + 2];
+                out->green = row[x * 4 + 1];
+                out->blue = row[x * 4 + 0];
+                out->alpha = row[x * 4 + 3];
+                break;
+            }
+        }
+    }
+
+    return rgba;
+}
+
+// PC: the next mip of an RGBA 8888 level, each pixel the mean of the 2x2 above it (a side of 1 takes its one row or
+// column twice), into a buffer of its own: Android's loop made each level over the pixels it had just uploaded, which
+// are the raster's kept level 0 (rwRASTERMAINTAINCPU) here, and the next lock read the smallest mip as the texture
+// (#4579). D3D9 makes an automatic mipmap's levels from level 0 (RwTextureRasterGenerateMipmaps) and leaves level 0
+static void OpenGLMakeMipRGBA(RwUInt8 *dst, const RwUInt8 *src, RwInt32 srcWidth, RwInt32 srcHeight,
+                              RwInt32 dstWidth, RwInt32 dstHeight)
+{
+    RwInt32 x, y, c;
+
+    for (y = 0; y < dstHeight; y++)
+    {
+        const RwInt32 y0 = (y * 2 < srcHeight) ? y * 2 : srcHeight - 1;
+        const RwInt32 y1 = (y0 + 1 < srcHeight) ? y0 + 1 : y0;
+
+        for (x = 0; x < dstWidth; x++)
+        {
+            const RwInt32 x0 = (x * 2 < srcWidth) ? x * 2 : srcWidth - 1;
+            const RwInt32 x1 = (x0 + 1 < srcWidth) ? x0 + 1 : x0;
+
+            for (c = 0; c < 4; c++)
+            {
+                dst[(y * dstWidth + x) * 4 + c] =
+                    (RwUInt8)((src[(y0 * srcWidth + x0) * 4 + c] + src[(y0 * srcWidth + x1) * 4 + c] +
+                               src[(y1 * srcWidth + x0) * 4 + c] + src[(y1 * srcWidth + x1) * 4 + c] + 2) >>
+                              2);
+            }
+        }
     }
 }
 
@@ -432,6 +531,15 @@ RwBool _rwOpenGLRasterLock(void *pPixels, void *rasterIn, RwInt32 accessMode)
                 {
                     emu_glReadPixels(0, y, rasterParent->width, 1, GL_RGBA, GL_UNSIGNED_BYTE, dstPixels);
 
+                    // PC: D3D9's back buffer is X8R8G8B8, B, G, R, X in memory (osw.cpp's psGrabScreen reads it so)
+                    for (RwInt32 x = 0; x < rasterParent->width; x++)
+                    {
+                        RwUInt8 red = dstPixels[x * 4];
+
+                        dstPixels[x * 4] = dstPixels[x * 4 + 2];
+                        dstPixels[x * 4 + 2] = red;
+                    }
+
                     dstPixels += rasterParent->stride;
                 }
             }
@@ -460,6 +568,22 @@ RwBool _rwOpenGLRasterLock(void *pPixels, void *rasterIn, RwInt32 accessMode)
     case rwRASTERTYPENORMAL:
     case rwRASTERTYPETEXTURE:
     case rwRASTERTYPECAMERATEXTURE:
+        // PC: as _rwD3D9RasterLock, a lock is of one mip level, at that level's size. A texture keeps its level 0
+        // (rwRASTERMAINTAINCPU), which is what a lock of level 0 returns; for another level it's set aside until the
+        // unlock (Android's lock returned level 0's pixels at level 0's size for any level)
+        if ((raster->parent == raster) && (raster->cpPixels != NULL) && (mipLevel != 0) &&
+            !(raster->privateFlags & (rwRASTERPIXELLOCKEDREAD | rwRASTERPIXELLOCKEDWRITE)) &&
+            (RASTEREXTFROMRASTER(raster)->keptPixels == NULL))
+        {
+            RASTEREXTFROMRASTER(raster)->keptPixels = raster->cpPixels;
+            raster->cpPixels = NULL;
+        }
+
+        if (raster->parent == raster)
+        {
+            RASTEREXTFROMRASTER(raster)->lockedMipLevel = mipLevel;
+        }
+
         if ((raster->parent == raster) && (raster->cpPixels == NULL))
         {
             _rwGlRasterExt *rasExt;
@@ -468,6 +592,7 @@ RwBool _rwOpenGLRasterLock(void *pPixels, void *rasterIn, RwInt32 accessMode)
 
             format = (RwRasterFormat)RwRasterGetFormat(raster);
 
+            // PC: D3D9's sizes (_rwD3D9PixelFormatInfo): every 888 is X8R8G8B8, 4 bytes, and LUM8 is L8, 1
             if (format & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8))
             {
                 bytesPerPixel = 1;
@@ -477,15 +602,17 @@ RwBool _rwOpenGLRasterLock(void *pPixels, void *rasterIn, RwInt32 accessMode)
                 switch (format & rwRASTERFORMATPIXELFORMATMASK)
                 {
                 case rwRASTERFORMAT8888:
+                case rwRASTERFORMAT888:
                     bytesPerPixel = 4;
                     break;
                 case rwRASTERFORMAT1555:
                 case rwRASTERFORMAT565:
+                case rwRASTERFORMAT555:
                 case rwRASTERFORMAT4444:
                     bytesPerPixel = 2;
                     break;
-                case rwRASTERFORMAT888:
-                    bytesPerPixel = raster->depth == 32 ? 4 : 3;  // PC: D3D9's X8R8G8B8 is 4 bytes a pixel
+                case rwRASTERFORMATLUM8:
+                    bytesPerPixel = 1;
                     break;
                 default:
                     RWERROR((E_RW_INVRASTERFORMAT));
@@ -599,112 +726,97 @@ RwBool _rwOpenGLRasterUnlock(void *inOut, void *ras, RwInt32 flags)
         {
             _rwGlRasterExt *rasExt = RASTEREXTFROMRASTER(raster);
 
+            // PC: D3D9's unlock (_rwD3D9RasterUnlock): the locked level's pixels, in D3D9's layout, go to that level
+            // of the texture, and after a write of level 0 an automatic mipmap's other levels are made from it
+            // (RwTextureRasterGenerateMipmaps). The upload is RGBA 8888 (GetRQFormatForRaster), converted into a
+            // buffer of its own, and the mips are made from that, so the raster's own pixels, which a texture keeps
+            // (rwRASTERMAINTAINCPU), stay as they were written (#4579: Android's mip loop made each level over them,
+            // and the clothes builder then read the smallest mip as CJ's skin)
             if (raster->privateFlags & rwRASTERPIXELLOCKEDWRITE)
             {
+                const RwInt32 format = RwRasterGetFormat(raster);
+                const RwUInt8 level = rasExt->lockedMipLevel;
                 RQTextureFormat f = GetRQFormatForRaster(raster);
-                bool makeMips =
-                    (RwRasterGetFormat(raster) & rwRASTERFORMATAUTOMIPMAP) && (f == TF_RGBA_8888 || f == TF_RGB_888);
+                bool makeMips = (format & rwRASTERFORMATAUTOMIPMAP) != 0;
+                bool hasMips = (format & (rwRASTERFORMATMIPMAP | rwRASTERFORMATAUTOMIPMAP)) != 0;
+                RwUInt8 *rgba = OpenGLRasterPixelsToRGBA(raster, raster->cpPixels, raster->width, raster->height,
+                                                         raster->stride);
 
-                if ((rasExt->tex == NULL) || (rasExt->tex->GetFormat() != f))
+                if ((rasExt->tex == NULL) || (rasExt->tex->GetFormat() != f) ||
+                    (rasExt->tex->GetWidth() != (unsigned int)raster->originalWidth) ||
+                    (rasExt->tex->GetHeight() != (unsigned int)raster->originalHeight))
                 {
-                    rasExt->tex = RQTexture::Create(f, raster->width, raster->height, makeMips);
+                    if ((rasExt->tex != NULL) && (rasExt->rt == NULL))
+                    {
+                        RQTexture::Delete(rasExt->tex);
+                    }
+                    rasExt->tex = RQTexture::Create(f, raster->originalWidth, raster->originalHeight, hasMips);
                     rasExt->tex->SetWrap(WM_Repeat, WM_Repeat);
                 }
 
-                rasExt->tex->UploadMip(0, raster->cpPixels);
-
-                if (makeMips == true)
+                if (rgba != NULL)
                 {
-                    int nextWidth = raster->width;
-                    int nextHeight = raster->height;
-                    int curlevel = 0;
+                    rasExt->tex->UploadMip(level, rgba);
 
-                    while (nextWidth + nextHeight > 2)
+                    if (makeMips && level == 0)
                     {
-                        unsigned int lastWidth = nextWidth;
+                        RwInt32 curWidth = raster->width;
+                        RwInt32 curHeight = raster->height;
+                        unsigned int curLevel = 0;
+                        RwUInt8 *cur = rgba;
 
-                        nextWidth = (nextWidth >> 1) ? (nextWidth >> 1) : 1;
-                        nextHeight = (nextHeight >> 1) ? (nextHeight >> 1) : 1;
-
-                        curlevel++;
-
-                        if (rasExt->tex->GetNumComponents() == 4)
+                        while (curWidth > 1 || curHeight > 1)
                         {
-                            RwRGBA *data = (RwRGBA *)raster->cpPixels;
+                            const RwInt32 nextWidth = (curWidth > 1) ? curWidth >> 1 : 1;
+                            const RwInt32 nextHeight = (curHeight > 1) ? curHeight >> 1 : 1;
+                            RwUInt8 *next = (RwUInt8 *)malloc((size_t)nextWidth * nextHeight * 4);
 
-                            for (int y = 0; y < nextHeight; y++)
+                            if (next == NULL)
                             {
-                                for (int x = 0; x < nextWidth; x++)
-                                {
-                                    const int srcPixel = (y * 2) * lastWidth + x * 2;
-                                    RwUInt32 newColor;
-
-                                    newColor =
-                                        ((data[srcPixel].red + data[srcPixel + 1].red + data[srcPixel + lastWidth].red +
-                                          data[srcPixel + lastWidth + 1].red) >>
-                                         2) |
-                                        (((data[srcPixel].green + data[srcPixel + 1].green +
-                                           data[srcPixel + lastWidth].green + data[srcPixel + lastWidth + 1].green) >>
-                                          2)
-                                         << 8) |
-                                        (((data[srcPixel].blue + data[srcPixel + 1].blue +
-                                           data[srcPixel + lastWidth].blue + data[srcPixel + lastWidth + 1].blue) >>
-                                          2)
-                                         << 16) |
-                                        (((data[srcPixel].alpha + data[srcPixel + 1].alpha +
-                                           data[srcPixel + lastWidth].alpha + data[srcPixel + lastWidth + 1].alpha) >>
-                                          2)
-                                         << 24);
-
-                                    ((RwUInt32 *)raster->cpPixels)[y * nextWidth + x] = newColor;
-                                }
+                                break;
                             }
+                            OpenGLMakeMipRGBA(next, cur, curWidth, curHeight, nextWidth, nextHeight);
+                            if (cur != rgba)
+                            {
+                                free(cur);
+                            }
+                            cur = next;
+                            curWidth = nextWidth;
+                            curHeight = nextHeight;
+                            rasExt->tex->UploadMip(++curLevel, cur);
                         }
-                        else
+                        if (cur != rgba)
                         {
-                            RwUInt8 *data = raster->cpPixels;
-                            int stride = lastWidth * 3;
-
-                            for (int y = 0; y < nextHeight; y++)
-                            {
-                                for (int x = 0; x < nextWidth; x++)
-                                {
-                                    const int srcPixel = ((y * 2) * lastWidth + x * 2) * 3;
-                                    RwUInt32 newColor;
-
-                                    newColor = ((data[srcPixel + 0] + data[srcPixel + 3] + data[srcPixel + stride + 0] +
-                                                 data[srcPixel + stride + 3]) >>
-                                                2) |
-                                               (((data[srcPixel + 1] + data[srcPixel + 4] +
-                                                  data[srcPixel + stride + 1] + data[srcPixel + stride + 4]) >>
-                                                 2)
-                                                << 8) |
-                                               (((data[srcPixel + 2] + data[srcPixel + 5] +
-                                                  data[srcPixel + stride + 2] + data[srcPixel + stride + 5]) >>
-                                                 2)
-                                                << 16);
-
-                                    data[(y * nextWidth + x) * 3] = newColor & 0xFF;
-                                    data[(y * nextWidth + x) * 3 + 1] = (newColor & 0xFF00) >> 8;
-                                    data[(y * nextWidth + x) * 3 + 2] = (newColor & 0xFF0000) >> 16;
-                                }
-                            }
+                            free(cur);
                         }
-
-                        rasExt->tex->UploadMip(curlevel, raster->cpPixels);
                     }
-                }
 
-                if ((raster->cpPixels != NULL) && !(raster->privateFlags & rwRASTERMAINTAINCPU))
-                {
-                    RwDriverFree(raster->cpPixels);
-                    raster->cpPixels = NULL;
+                    free(rgba);
                 }
             }
+
+            // a level other than level 0, or a raster that doesn't keep its pixels: freed, and a texture's kept
+            // level 0 back (D3D9's lock is of the surface itself, which the unlock lets go)
+            if ((rasExt->lockedMipLevel != 0) || !(raster->privateFlags & rwRASTERMAINTAINCPU))
+            {
+                RwDriverFree(raster->cpPixels);
+                raster->cpPixels = rasExt->keptPixels;
+                rasExt->keptPixels = NULL;
+            }
+            rasExt->lockedMipLevel = 0;
 
             raster->privateFlags &= ~(rwRASTERPIXELLOCKEDREAD | rwRASTERPIXELLOCKEDWRITE);
             raster->width = raster->originalWidth;
             raster->height = raster->originalHeight;
+            // PC: level 0's stride again (a lock of another level made it that level's)
+            if (raster->height != 0)
+            {
+                RwInt32 depth = raster->depth;
+
+                raster->stride = (RwRasterGetFormat(raster) & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8))
+                                     ? raster->width
+                                     : raster->width * (depth / 8);
+            }
         }
         return TRUE;
 
@@ -715,13 +827,44 @@ RwBool _rwOpenGLRasterUnlock(void *inOut, void *ras, RwInt32 flags)
     return FALSE;
 }
 
+// PC: D3D9's palette lock (_rwD3D9RasterLockPalette): a palettised raster's 256 entries of RwRGBA (D3D9's
+// PALETTEENTRY, red first), which _rwOpenGLRasterCreate allocates. The pixels' next unlock uploads them through it
+// (D3D9's palettes are the device's, set at the palette's unlock; here the texture is RGBA, so a palette written
+// after the pixels takes the pixels' next write lock to show). Android's had no palettes
 RwBool _rwOpenGLRasterLockPalette(void *pPalette, void *rasterIn, RwInt32 accessMode)
 {
-    return FALSE;
+    RwRaster *raster = (RwRaster *)rasterIn;
+
+    while (raster != raster->parent)
+    {
+        raster = raster->parent;
+    }
+
+    if (!(RwRasterGetFormat(raster) & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8)) || raster->palette == NULL)
+    {
+        return FALSE;
+    }
+
+    if (accessMode & rwRASTERLOCKWRITE)
+    {
+        ((RwRaster *)rasterIn)->privateFlags |= rwRASTERPALETTELOCKEDREAD | rwRASTERPALETTELOCKEDWRITE;
+    }
+    else
+    {
+        ((RwRaster *)rasterIn)->privateFlags |= rwRASTERPALETTELOCKEDREAD;
+    }
+
+    *(RwUInt8 **)pPalette = raster->palette;
+
+    return TRUE;
 }
 
 RwBool _rwOpenGLRasterUnlockPalette(void *inOut, void *ras, RwInt32 flags)
 {
+    RwRaster *raster = (RwRaster *)ras;
+
+    raster->privateFlags &= ~(rwRASTERPALETTELOCKEDREAD | rwRASTERPALETTELOCKEDWRITE);
+
     return TRUE;
 }
 
@@ -739,13 +882,6 @@ RwBool _rwOpenGLGetRasterFormat(void *inOut, void *ras, RwInt32 flags)
 {
     RwRaster *raster = (RwRaster *)ras;
 
-    // PC: D3D9's rwRASTERFORMAT888 is X8R8G8B8, 32 bits a pixel, and PC's game writes such a raster so
-    // (CCustomCarPlateMgr's plates: 64 pixels of 4 bytes a row). Here 888 is packed 24-bit, so a raster asked for at
-    // 888 with 32 bits keeps its 32 bits (stored as 8888: GetRQFormatForRaster, the lock's pixel size) and its format,
-    // 888: it has no alpha, as on D3D9, where the X byte is never read. (#4449 made it 8888, which then drew with the
-    // X byte as alpha: PC's X8R8G8B8 textures, CJ's skin among them, were alpha tested away, #4450)
-    const RwBool pcX8R8G8B8 = (flags & rwRASTERFORMATPIXELFORMATMASK) == rwRASTERFORMAT888 && raster->depth == 32;
-
     RwInt32 format = flags & rwRASTERFORMATMASK;
 
     raster->cType = (RwUInt8)(flags & rwRASTERTYPEMASK);
@@ -754,23 +890,45 @@ RwBool _rwOpenGLGetRasterFormat(void *inOut, void *ras, RwInt32 flags)
     switch (raster->cType)
     {
     case rwRASTERTYPETEXTURE:
+        // PC: D3D9's texture formats and depths (rwD3D9SetRasterFormat, _rwD3D9PixelFormatInfo): 8888 is A8R8G8B8 and
+        // 888 X8R8G8B8, both 32 bits (PC's game writes 888 rasters at 4 bytes a pixel: CCustomCarPlateMgr's plates,
+        // #4449/#4450), 565, 555, 1555 and 4444 16, LUM8 8, and a palette's indices 8 (PAL4 is made PAL8, as D3D9's
+        // _rwD3D9FindCorrectRasterFormat does). Android's took 8888 and 888 only, and tested 888 as a bit mask, which
+        // 8888, 565, 4444 and LUM8 also pass (#4579)
         if (!(flags & rwRASTERFORMATPIXELFORMATMASK))
         {
             format |= rwRASTERFORMAT8888;
             raster->depth = 32;
         }
+        else if (format & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8))
+        {
+            if ((format & rwRASTERFORMATPIXELFORMATMASK) != rwRASTERFORMAT8888 &&
+                (format & rwRASTERFORMATPIXELFORMATMASK) != rwRASTERFORMAT888)
+            {
+                RWERROR((E_RW_INVRASTERFORMAT));
+                return FALSE;
+            }
+            format = (format & ~rwRASTERFORMATPAL4) | rwRASTERFORMATPAL8;
+            raster->depth = 8;
+        }
         else
         {
-            if (flags & rwRASTERFORMAT888)
+            switch (format & rwRASTERFORMATPIXELFORMATMASK)
             {
-                raster->depth = pcX8R8G8B8 ? 32 : 24;  // PC: was 24
-            }
-            else if (flags & rwRASTERFORMAT8888)
-            {
+            case rwRASTERFORMAT8888:
+            case rwRASTERFORMAT888:
                 raster->depth = 32;
-            }
-            else
-            {
+                break;
+            case rwRASTERFORMAT1555:
+            case rwRASTERFORMAT565:
+            case rwRASTERFORMAT555:
+            case rwRASTERFORMAT4444:
+                raster->depth = 16;
+                break;
+            case rwRASTERFORMATLUM8:
+                raster->depth = 8;
+                break;
+            default:
                 RWERROR((E_RW_INVRASTERFORMAT));
                 return FALSE;
             }
@@ -907,6 +1065,8 @@ RwBool _rwOpenGLRasterCreate(void *inOut, void *ras, RwInt32 flags)
     rasExt->addressModeV = rwTEXTUREADDRESSNATEXTUREADDRESS;
     rasExt->filterMode = rwFILTERNAFILTERMODE;
     rasExt->lockRefCount = 0;
+    rasExt->lockedMipLevel = 0;
+    rasExt->keptPixels = NULL;
 
     if ((raster->width != 0) && (raster->height != 0))
     {
@@ -923,41 +1083,41 @@ RwBool _rwOpenGLRasterCreate(void *inOut, void *ras, RwInt32 flags)
             // fall through
         case rwRASTERTYPENORMAL:
         case rwRASTERTYPETEXTURE:
+            // PC: D3D9's (_rwOpenGLGetRasterFormat set the depth): 8888 and 888 4 bytes a pixel, 565, 555, 1555 and
+            // 4444 2, LUM8 1, and a palette's indices 1 with its 256 RwRGBA entries (D3D9's PALETTEENTRY, red first)
             switch (format & rwRASTERFORMATPIXELFORMATMASK)
             {
             case rwRASTERFORMAT1555:
-                raster->depth = 16;
-                raster->stride = raster->width * 2;
-                break;
-
             case rwRASTERFORMAT565:
-                raster->depth = 16;
-                raster->stride = raster->width * 2;
-                break;
-
+            case rwRASTERFORMAT555:
             case rwRASTERFORMAT4444:
-                raster->depth = 16;
-                raster->stride = raster->width * 2;
-                break;
-
+            case rwRASTERFORMATLUM8:
             case rwRASTERFORMAT8888:
-                raster->depth = 32;
-                raster->stride =
-                    (format & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8)) == 0 ? raster->width * 4 : raster->width;
-                break;
-
             case rwRASTERFORMAT888:
-                // PC: D3D9's X8R8G8B8 (_rwOpenGLGetRasterFormat left it 32 bits) is 4 bytes a pixel (was 24 bits, 3)
-                if (raster->depth != 32)
-                    raster->depth = 24;
-                raster->stride = (format & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8)) == 0
-                                     ? raster->width * (raster->depth / 8)
-                                     : raster->width;
                 break;
 
             default:
                 RWERROR((E_RW_INVRASTERFORMAT));
                 return FALSE;
+            }
+
+            if (format & (rwRASTERFORMATPAL4 | rwRASTERFORMATPAL8))
+            {
+                raster->stride = raster->width;
+                if (raster->palette == NULL)
+                {
+                    raster->palette = (RwUInt8 *)RwDriverMalloc(256 * sizeof(RwRGBA));
+                    if (raster->palette == NULL)
+                    {
+                        RWERROR((E_RW_NOMEM, 256 * sizeof(RwRGBA)));
+                        return FALSE;
+                    }
+                    memset(raster->palette, 0, 256 * sizeof(RwRGBA));
+                }
+            }
+            else
+            {
+                raster->stride = raster->width * (raster->depth / 8);
             }
             break;
 
@@ -1014,6 +1174,12 @@ RwBool _rwOpenGLRasterDestroy(void *inOut, void *ras, RwInt32 flags)
         if (raster->cpPixels)
         {
             RwDriverFree(raster->cpPixels);
+        }
+
+        // PC: a texture's kept level 0, set aside while another level is locked
+        if (rasExt->keptPixels)
+        {
+            RwDriverFree(rasExt->keptPixels);
         }
 
         if (raster->palette)

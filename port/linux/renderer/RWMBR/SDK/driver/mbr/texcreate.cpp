@@ -517,6 +517,15 @@ RwBool _rwOpenGLNativeTextureReadD3D9(void *streamIn, void *textureIn)
                         return FALSE;
                     }
 
+                    // PC: the kept level 0 (rwRASTERMAINTAINCPU) is D3D9's locked layout, the TXD's own A8R8G8B8 or
+                    // X8R8G8B8 words (B, G, R, A in memory), as _rwD3D9RasterLock gives a managed texture's: kept
+                    // before the swap below, which is for the upload (#4579; the lock and unlock convert the same way)
+                    if ((raster->privateFlags & rwRASTERMAINTAINCPU) && curMip == 0 && size == curWidth * curHeight * 4)
+                    {
+                        raster->cpPixels = (RwUInt8 *)malloc(size);
+                        memcpy(raster->cpPixels, curData, size);
+                    }
+
                     if (d3dShouldSwap(dxtFormat))
                     {
                         RwUInt32 *colorData = (RwUInt32 *)curData;
@@ -529,11 +538,6 @@ RwBool _rwOpenGLNativeTextureReadD3D9(void *streamIn, void *textureIn)
                         }
                     }
 
-                    if ((raster->privateFlags & rwRASTERMAINTAINCPU) && curMip == 0 && size == curWidth * curHeight * 4)
-                    {
-                        raster->cpPixels = (RwUInt8 *)malloc(size);
-                        memcpy(raster->cpPixels, curData, size);
-                    }
                 }
 
                 rasExt->tex->UploadMip(curMip, curData);

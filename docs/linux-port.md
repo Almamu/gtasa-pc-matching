@@ -174,13 +174,37 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   window layer first (`bawines2.cpp`: `PortDeviceSystem` in render_null.cpp); `_rwOpenGLOpen` starts the GL context
   and the render queue, which Android's OS layer does before RenderWare opens; `_rwDeviceGetHandle` and
   `_rwDeviceRegisterPlugin` have C linkage for PC's C core; Im2D draws from a copy of the game's D3D9 vertices with red
-  and blue swapped (a D3DCOLOR is blue first in memory); a 32-bit `rwRASTERFORMAT888` raster is D3D9's X8R8G8B8: it
-  stays 888 (no alpha) with 4 bytes a pixel, stored as 8888 (the car plates write 4 bytes a pixel; #4450: #4449 made it
-  8888, whose X byte then drew as alpha), and a TXD's `D3DFMT_X8R8G8B8` texture has no alpha (`texcreate.cpp`); a
-  texture raster keeps its pixels after it's unlocked (`rwRASTERMAINTAINCPU`, 0x40, a bit PC's `privateFlags` doesn't
-  use), as D3D9's managed textures can be read back at any time (the clothes builder reads the player's TXDs); the texture database's detail textures and alpha formats are gone
-  (`barstate.cpp`); the driver's memory macros pass RenderWare 3.6's hint (`barwtyp.h`); `drvmodel.h` takes PC's
-  vertex. #4579 lists the raster semantics still Android's, #4580 the render states.
+  and blue swapped (a D3DCOLOR is blue first in memory); rasters follow D3D9's semantics (below); the texture
+  database's detail textures and alpha formats are gone (`barstate.cpp`); the driver's memory macros pass RenderWare
+  3.6's hint (`barwtyp.h`); `drvmodel.h` takes PC's vertex. #4580 lists the render states.
+- **Rasters are D3D9's** (#4579, lx26; `PC:` in `baintogl.cpp`, `baconvgl.cpp`, `basprigl.cpp`, `texcreate.cpp`):
+  - the formats and depths are `rwD3D9SetRasterFormat`'s: 8888 (A8R8G8B8) and 888 (X8R8G8B8, no alpha) 32 bits, 565,
+    555, 1555 and 4444 16, LUM8 8, a palette's indices 8 (PAL4 is made PAL8) with 256 `RwRGBA` entries
+    (`RwRasterLockPalette`). Android's took 8888 and 888 only, and tested 888 as a bit mask that 8888, 565, 4444 and
+    LUM8 pass too (so 565 came out 24-bit). #4449/#4450 had made 888 32-bit for the car plates' 4 bytes a pixel;
+  - a lock gives D3D9's layout: 8888 and 888 32-bit words, B, G, R, A in memory (Android's were R, G, B, A bytes and a
+    packed 24-bit 888), the 16-bit formats D3D9's words (1555 and 4444 with alpha in the top bits), LUM8 a byte. The
+    camera's lock turns GL's rows into the back buffer's X8R8G8B8. The unlock converts the locked level to RGBA 8888
+    for the upload, every format alike (`OpenGLRasterPixelsToRGBA`), so GL never sees D3D9's layouts;
+  - a lock is of one mip level at its size, and the unlock uploads that level (Android's returned level 0's pixels at
+    level 0's size for any level and uploaded them as level 0). A texture keeps its level 0 (`rwRASTERMAINTAINCPU`, as
+    D3D9's managed textures can be read back: the clothes builder reads the player's TXDs, `CCustomCarPlateMgr` keeps
+    its charset locked): set aside while another level is locked, and a TXD's kept pixels are the file's own words,
+    before the swap for the upload;
+  - an automatic mipmap's levels are made after a write of level 0, from the converted level into buffers of their own.
+    Android's loop made each level over the pixels it had just uploaded, which are the kept level 0 here: every later
+    lock read the smallest mip as the texture (lx11's note);
+  - `RwImageSetFromRaster`, `RwRasterSetFromImage`, `RwRGBAToPixel` and `RwPixelToRGBA` are d3d9convrt.c's
+    (`_rwD3D9ImageGetFromRaster`, `_rwD3D9RasterSetFromImage` with its resample and alpha flag, `_rwD3D9RGBToPixel`,
+    `_rwD3D9PixelToRGB`), and `RwRasterClear`'s value is such a pixel. Android's read and wrote its own layout (the
+    gallery's `CopyCameraRasterScanlineToTexture` packs with `RwRGBAToPixel`, `CShadowCamera::ApplyAlphaMapToRaster`
+    and `WriteRaster` go through images);
+  - the formats PC's own TXDs use (every TXD under models/ and in the IMGs, 2026-12-01): DXT1 and DXT3 (31,238
+    textures), A8R8G8B8 (291) and X8R8G8B8 (1,061), all D3D9's; D3D8 ones only in misc.txd, generic/wheels.txd (DXT1)
+    and txd/outro.txd (PAL8), which PC's game doesn't load. The game's own rasters are 888 (the plates), 8888 (the
+    roadsigns, the grain, the gallery, copies of TXD textures in the clothes builder and the car dirt) and camera
+    textures. Every game-side lock reads and writes the bytes symmetrically (channel by channel, alpha in byte 3), so
+    only RenderWare's conversions saw the layout.
 - `renderer/glue/rwmbr_os.cpp` is what the driver calls outside itself: Android's `OS_*` (mutexes, semaphores and
   threads on pthreads; the screen), the texture database's hash, `GetMobileEffectSetting` (0: none of Android's
   quality effects), `AllowDistanceFog` (always, as PC), `eglGetProcAddress` (SDL's).

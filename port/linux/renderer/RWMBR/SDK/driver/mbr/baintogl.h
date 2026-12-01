@@ -18,6 +18,10 @@ typedef struct
     RwUInt8 cube;
     RwUInt8 alpha;
     RQRenderTarget *rt;
+    // PC: D3D9's lock of one mip level (_rwD3D9RasterLock's lockedMipLevel), and a texture's kept level 0 pixels
+    // (rwRASTERMAINTAINCPU) set aside while another level is locked (_rwOpenGLRasterLock)
+    RwUInt8 lockedMipLevel;
+    RwUInt8 *keptPixels;
 } _rwGlRasterExt;
 
 // defined in baintogl.cpp
