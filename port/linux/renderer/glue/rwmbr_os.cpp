@@ -84,7 +84,33 @@ void OS_MutexRelease(OSMutex fromMutex) { LeaveCriticalSection((CRITICAL_SECTION
 OSSemaphore OS_SemaphoreCreate() { return CreateSemaphoreA(NULL, 0, 0x7fffffff, NULL); }
 void OS_SemaphoreDelete(OSSemaphore toDelete) { CloseHandle((HANDLE)toDelete); }
 void OS_SemaphorePost(OSSemaphore onSem) { ReleaseSemaphore((HANDLE)onSem, 1, NULL); }
-void OS_SemaphoreWait(OSSemaphore forSem) { WaitForSingleObject((HANDLE)forSem, INFINITE); }
+
+// The main thread's waits on the render queue's thread (rq/RenderQueue.cpp's Flush and Finish, its end) answer the
+// messages other threads send to the window while they wait (#4763). The window is osw.cpp's, made on the main thread,
+// but the queue's thread presents to it: a driver whose present (SwapBuffers, a Vulkan swapchain's) sends the window a
+// message and waits for the answer would wait on the main thread, which waits on it in a plain WaitForSingleObject.
+// Only sent messages are dispatched here (PM_QS_SENDMESSAGE): posted input stays for osw.cpp's message loop, as on
+// Linux (#4742, where the wait reads the window system's events into SDL's queue)
+namespace {
+
+void WaitAnsweringWindow(HANDLE handle)
+{
+    for (;;) {
+        DWORD result = MsgWaitForMultipleObjects(1, &handle, FALSE, INFINITE, QS_SENDMESSAGE);
+        if (result == WAIT_OBJECT_0 + 1) {
+            MSG message;
+            PeekMessageA(&message, NULL, 0, 0, PM_NOREMOVE | PM_QS_SENDMESSAGE);
+            continue;
+        }
+        if (result != WAIT_OBJECT_0)
+            WaitForSingleObject(handle, INFINITE);
+        return;
+    }
+}
+
+}  // namespace
+
+void OS_SemaphoreWait(OSSemaphore forSem) { WaitAnsweringWindow((HANDLE)forSem); }
 
 // The queue's sleep (#4654, as the pthreads form below): an auto-reset event in place of the condition, which keeps a
 // signal given between the thread's last look for work and its wait, so none is lost
@@ -144,7 +170,8 @@ OSThreadHandle OS_ThreadLaunch(OSThreadFunction function, void *functionData, un
 }
 
 void OS_ThreadClose(OSThreadHandle thread) { CloseHandle((HANDLE)thread); }
-void OS_ThreadWait(OSThreadHandle untilFinished) { WaitForSingleObject((HANDLE)untilFinished, INFINITE); }
+// the queue's thread's end (RenderQueue::Kill, PortRendererClose), which may present a last frame
+void OS_ThreadWait(OSThreadHandle untilFinished) { WaitAnsweringWindow((HANDLE)untilFinished); }
 void OS_ThreadSetValue(void *value) { threadValue = value; }
 void OS_ThreadSleep(int uS) { Sleep(uS / 1000); }
 

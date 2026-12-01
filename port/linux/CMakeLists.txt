@@ -349,17 +349,6 @@ if(GLESV2_FOUND)
                               ${RQ_VULKAN_SOURCES} PROPERTIES COMPILE_OPTIONS "-std=gnu++11;-w")
   set(RQ_BACKEND_LIST "")
   set(RQ_BACKEND_OBJECTS)
-  # the backends' relocatable link (tools/prefix-backend.py): the compiler with the target's options, and in a cross
-  # build (cmake/aarch64-linux-gnu.cmake) its target and the executable's linker (lld), or the build machine's ld
-  # takes the aarch64 objects as its own (#4719)
-  set(RQ_LINK "${CMAKE_CXX_COMPILER} ${GTASA_ARCH_OPTIONS}")
-  if(CMAKE_CXX_COMPILER_TARGET)
-    string(APPEND RQ_LINK " --target=${CMAKE_CXX_COMPILER_TARGET}")
-    string(REGEX MATCH "-fuse-ld=[^ ]+" rq_linker "${CMAKE_EXE_LINKER_FLAGS}")
-    if(rq_linker)
-      string(APPEND RQ_LINK " ${rq_linker}")
-    endif()
-  endif()
   foreach(backend ${RQ_BACKENDS})
     string(REPLACE "|" ";" fields "${backend}")
     list(GET fields 0 name)
@@ -376,16 +365,22 @@ if(GLESV2_FOUND)
     target_include_directories(gtasa_rq_${name} PRIVATE ${RENDERER_DIR} ${ROOT}/src/Game ${ROOT}/src/RenderWare)
     target_compile_definitions(gtasa_rq_${name} PRIVATE "RQ_BACKEND_DESCRIPTION=\"${description}\""
                                RQ_BACKEND_VULKAN_WINDOW=${vulkan_window})
-    set(out ${CMAKE_CURRENT_BINARY_DIR}/rq/rq_${name}.o)
-    add_custom_command(OUTPUT ${out}
+    # the set's objects renamed one by one into rq/<name>/ (tools/prefix-backend.py), under their own file names
+    set(out_dir ${CMAKE_CURRENT_BINARY_DIR}/rq/${name})
+    set(outs)
+    foreach(source ${${sources}} ${RQ_DIR}/RQBackendTable.cpp)
+      get_filename_component(source_name ${source} NAME)
+      list(APPEND outs ${out_dir}/${source_name}${CMAKE_CXX_OUTPUT_EXTENSION})
+    endforeach()
+    add_custom_command(OUTPUT ${outs}
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/prefix-backend.py --prefix ${prefix}
-              --out ${out} --link "${RQ_LINK}" --nm ${CMAKE_NM}
+              --out-dir ${out_dir} --nm ${CMAKE_NM}
               --objcopy ${CMAKE_OBJCOPY} --dispatchers $<TARGET_OBJECTS:gtasa_rq_dispatch>
               $<TARGET_OBJECTS:gtasa_rq_${name}>
       DEPENDS gtasa_rq_${name} gtasa_rq_dispatch $<TARGET_OBJECTS:gtasa_rq_${name}>
               $<TARGET_OBJECTS:gtasa_rq_dispatch> ${CMAKE_CURRENT_SOURCE_DIR}/tools/prefix-backend.py
       COMMAND_EXPAND_LISTS VERBATIM)
-    list(APPEND RQ_BACKEND_OBJECTS ${out})
+    list(APPEND RQ_BACKEND_OBJECTS ${outs})
   endforeach()
   file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/rq)
   file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/rq/rq_backends.h.new
