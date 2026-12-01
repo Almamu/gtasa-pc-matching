@@ -995,8 +995,8 @@ void DestroyImage(VKImage &image)
 }
 
 #if defined(GTASA_VULKAN_SPIRV_TABLE)
-// The Windows exe (#4724): no shaderc, the module of the source's SPIR-V from the table tools/vkspirv.py compiled on the
-// build's host for every shader flag set port/windows/renderer/vulkan-shaders.txt lists. A source that isn't in it
+// The Windows exe (#4724): no shaderc, the module of the source's SPIR-V from the table tools/vkspirv.py compiled on
+// the build's host for every shader flag set port/windows/renderer/vulkan-shaders.txt lists. A source that isn't in it
 // (flags the list lacks, or a source changed without the table) gets no module, so its shader's draws are skipped;
 // it's said on stderr ($GTASA_PORT_LOG) once for its flags and kept in the cache folder's
 // vulkan/missing-shaders.txt, which tools/vkspirv.py --merge adds to the list

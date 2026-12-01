@@ -43,7 +43,8 @@ RENDERER = os.path.join(ROOT, "port", "linux", "renderer")
 RQ = os.path.join(RENDERER, "RWMBR", "SDK", "rq")
 LIST = os.path.join(ROOT, "port", "windows", "renderer", "vulkan-shaders.txt")
 GENERATOR = os.path.join(ROOT, "port", "windows", "tools", "spirv-sources.cpp")
-GENERATOR_UNITS = [GENERATOR, os.path.join(RQ, "es2", "RQES2ShaderBuilder.cpp"), os.path.join(RQ, "vulkan", "RQVKGLSL.cpp")]
+GENERATOR_UNITS = [GENERATOR, os.path.join(RQ, "es2", "RQES2ShaderBuilder.cpp"),
+                   os.path.join(RQ, "vulkan", "RQVKGLSL.cpp")]
 OUTPUT = os.path.join(ROOT, "build", "vkspirv")
 
 # rq/RQShader.h's flags that expand() varies
@@ -188,7 +189,7 @@ def compile_sources(glslc, sources, cache):
 
 
 def write_table(path, spirv):
-    lines = ["// written by tools/vkspirv.py (#4724): the Vulkan backend's precompiled SPIR-V, by RQVKGLSL.cpp's SPIRVKey",
+    lines = ["// written by tools/vkspirv.py (#4724): the Vulkan backend's precompiled SPIR-V, by its SPIRVKey",
              '#include "RWMBR/SDK/rq/vulkan/RQVKGLSL.h"', "", "namespace vk {", "", "namespace {"]
     keys = sorted(spirv, key=lambda key: int(key, 16))
     for i, key in enumerate(keys):

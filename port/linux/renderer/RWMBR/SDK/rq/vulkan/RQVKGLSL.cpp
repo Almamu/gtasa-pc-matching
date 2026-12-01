@@ -1,7 +1,7 @@
 // PC: the Vulkan backend's shader sources (#4687), apart from Vulkan (RQVKGLSL.h): the ES2 builder's GLSL ES 1.00
-// (RQES2ShaderBuilder.cpp, the same feature flags, and the post effects' fixed ones) as Vulkan GLSL 4.50: the uniforms of
-// both stages become one std140 block (binding 0, which the draw pushes from the frame's ring), the samplers the texture
-// units' bindings (Diffuse unit 0, EnvMap unit 1, as ES2Shader::InitializeAfterCompile sets them), the attributes the
+// (RQES2ShaderBuilder.cpp, the same feature flags, and the post effects' fixed ones) as Vulkan GLSL 4.50: the
+// uniforms of both stages become one std140 block (binding 0, which the draw pushes from the frame's ring), the
+// samplers the texture units' bindings (Diffuse unit 0, EnvMap unit 1, as ES2Shader::InitializeAfterCompile sets them), the attributes the
 // VAT_ locations (ES2Shader::Build's glBindAttribLocation), the varyings matched by name, and gl_Position's depth GL's
 // -w..w mapped to Vulkan's 0..w. Moved out of RQVKShader.cpp for #4724: tools/vkspirv.py's host program compiles this
 // file too, so the SPIR-V the Windows exe carries is of the same sources.
@@ -304,7 +304,8 @@ extern const char presentPixel[] = "#version 450\n"
                                    "void main()\n"
                                    "{\n"
                                    "    vec3 c = texture(scene, uv).rgb * (255.0 / 256.0) + 0.5 / 256.0;\n"
-                                   "    color = vec4(texture(table, vec2(c.r, 0.5)).r, texture(table, vec2(c.g, 0.5)).g,\n"
+                                   "    color = vec4(texture(table, vec2(c.r, 0.5)).r,\n"
+                                   "                 texture(table, vec2(c.g, 0.5)).g,\n"
                                    "                 texture(table, vec2(c.b, 0.5)).b, 1.0);\n"
                                    "}\n";
 

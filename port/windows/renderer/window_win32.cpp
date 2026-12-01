@@ -258,7 +258,8 @@ const char *PortCacheDirectory()
             folder = std::string(path, length) + "cache";
         }
         // each folder of the path, the ones that are there failing harmlessly
-        for (size_t at = folder.find_first_of("\\/", 3); at != std::string::npos; at = folder.find_first_of("\\/", at + 1))
+        for (size_t at = folder.find_first_of("\\/", 3); at != std::string::npos;
+             at = folder.find_first_of("\\/", at + 1))
             _mkdir(folder.substr(0, at).c_str());
         _mkdir(folder.c_str());
     }

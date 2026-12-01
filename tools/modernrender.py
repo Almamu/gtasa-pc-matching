@@ -291,8 +291,8 @@ def vk_stubs(folder, wanted):
     for name in ("vulkan_core.h", "vulkan_win32.h"):
         with open(os.path.join(folder, "vulkan", name)) as f:
             text += f.read()
-    lines = ["// written by tools/modernrender.py from vulkan_core.h (#4724): the Vulkan functions RWMBR's set calls, looked",
-             "// up in the Vulkan loader on their first call: nothing of vulkan-1.dll is imported",
+    lines = ["// written by tools/modernrender.py from vulkan_core.h (#4724): the Vulkan functions RWMBR's set",
+             "// calls, looked up in the Vulkan loader on their first call: nothing of vulkan-1.dll is imported",
              "#include <windows.h>", "#define VK_USE_PLATFORM_WIN32_KHR", "#include <vulkan/vulkan.h>", "",
              "void *PortVulkanProcAddress(const char *name);", "", 'extern "C" {']
     found = set()

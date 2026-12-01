@@ -1,9 +1,9 @@
 // PC: the Vulkan backend's caches on disk (#4717), in the port's cache folder (platform.h's PortCacheDirectory:
 // $XDG_CACHE_HOME/gtasa-pc or ~/.cache/gtasa-pc), under vulkan/:
 //
-// - spirv/<key>.spv: each shader's SPIR-V, keyed by a hash of its GLSL source, its stage and kCacheVersion (RQVKGLSL.cpp's SPIRVKey), as ES2's
-//   ImplShaderCache keeps GL's (scache.txt). A second start compiles nothing with shaderc. SPIR-V doesn't depend on the
-//   device, so it's shared by all of them.
+// - spirv/<key>.spv: each shader's SPIR-V, keyed by a hash of its GLSL source, its stage and kCacheVersion
+//   (RQVKGLSL.cpp's SPIRVKey), as ES2's ImplShaderCache keeps GL's (scache.txt). A second start compiles nothing with
+//   shaderc. SPIR-V doesn't depend on the device, so it's shared by all of them.
 // - pipelines-<vendor>-<device>-<uuid>.bin: the VkPipelineCache's data, for that device and driver build (the
 //   pipelineCacheUUID changes with the driver); loaded at the start if its header is the device's, saved when new
 //   pipelines were made (at most every 300 frames, and at the end).
