@@ -96,11 +96,18 @@ private:
     HeapFreeBlockDesc *WhereShouldMemoryMove(void *pMem);
 
 public:
-    // FAKEMATCH (#4351): libGTASA's DWARF has these three bodies in the class (MemoryHeap.h:126-129); they're defined
-    // in MemoryMgr.cpp, their only user, to steer cl 13's waits there
-    static int32 GetMemorySize(void *pMem);
-    static int32 GetBlockSize(void *pMem);
-    static int32 GetBlockId(void *pMem);
+    // In the class, as libGTASA's DWARF has them (MemoryHeap.h:126-129). They read the block through
+    // GetHeapBlockFromMemPtr, which is defined after them (:131): libGTASA's line table has GetBlockId's code at :129
+    // columns 53 and 83, 30 apart, the length of "GetHeapBlockFromMemPtr(pMem)->". The helper has no line row or inline
+    // record of its own anywhere in libGTASA, though PC's MemoryHeap.obj has its copy. GetMemorySize, which libGTASA
+    // never uses, is written the same way. Inlining that later body makes cl 13 hold the three a pass, so their copies
+    // come after CStack<int, 16>'s and ahead of InternalRealloc (72f610-72f630), as the original's do
+    static int32 GetMemorySize(void *pMem) { return (int32)GetHeapBlockFromMemPtr(pMem)->blockSize; }
+    static int32 GetBlockSize(void *pMem)
+    {
+        return (int32)(GetHeapBlockFromMemPtr(pMem)->blockSize + sizeof(HeapBlockDesc));
+    }
+    static int32 GetBlockId(void *pMem) { return GetHeapBlockFromMemPtr(pMem)->refId; }
 
 private:
     // the DWARF's (Android's header has neither): their copies are MemoryHeap.cpp's 72e730 and 72e750
