@@ -27,7 +27,11 @@
 #define DNGEOMDAYCOLTABLE(_geometry) (DNGEOMEXTENSION(_geometry)->m_pDayColTable)
 
 int32 CCustomBuildingDNPipeline::ms_extraVertColourPluginOffset = -1;
+// GTASA_RENDER_SET: one renderer of several in one exe (the clang-built Windows one, tools/modernrender.py, #4688),
+// where PC's D3D9 set defines it too and the game sets it: that one copy, the D3D9 set's, for both
+#if !defined(GTASA_RENDER_SET)
 float CCustomBuildingDNPipeline::m_fDNBalanceParam = 1.0f;
+#endif
 // defined last to first of the original's .bss (c02c14-c02c27), as the precompiled header lays out the last defined first
 RwBool CCustomBuildingDNPipeline::m_bDeviceSupportsVS11;
 RxPipeline *CCustomBuildingDNPipeline::ObjPipeline;

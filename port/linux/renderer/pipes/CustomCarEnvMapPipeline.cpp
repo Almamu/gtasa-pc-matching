@@ -29,7 +29,11 @@
 int32 CCustomCarEnvMapPipeline::ms_envMapPluginOffset = -1;
 int32 CCustomCarEnvMapPipeline::ms_envMapAtmPluginOffset = -1;
 int32 CCustomCarEnvMapPipeline::ms_specularMapPluginOffset = -1;
+// GTASA_RENDER_SET: one renderer of several in one exe (the clang-built Windows one, tools/modernrender.py, #4688),
+// where PC's D3D9 set defines it too and the game sets it: that one copy, the D3D9 set's, for both
+#if !defined(GTASA_RENDER_SET)
 float CCustomCarEnvMapPipeline::m_EnvMapLightingMult = 1.0f;
+#endif
 CustomSpecMapPipeMaterialDataPool *CCustomCarEnvMapPipeline::m_gSpecMapPipeMatDataPool;
 CustomEnvMapPipeAtomicDataPool *CCustomCarEnvMapPipeline::m_gEnvMapPipeAtmDataPool;
 CustomEnvMapPipeMaterialDataPool *CCustomCarEnvMapPipeline::m_gEnvMapPipeMatDataPool;

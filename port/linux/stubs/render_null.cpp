@@ -29,7 +29,9 @@
 
 #include "../platform/platform.h"
 #ifdef GTASA_PORT_GLES2
+#if !defined(_WIN32)
 #include <d3d9.h>
+#endif
 #include "../renderer/glue/renderer_glue.h"
 #endif
 
@@ -325,7 +327,9 @@ RwBool System(RwInt32 request, void *out, void *inOut, RwInt32 in)
         *(RwInt32 *)out = 1;
         return TRUE;
     case rwDEVICESYSTEMGETSUBSYSTEMINFO:
-#ifdef GTASA_PORT_GLES2
+#if defined(GTASA_PORT_GLES2) && defined(_WIN32)
+        strcpy(((RwSubSystemInfo *)out)->name, "OpenGL");
+#elif defined(GTASA_PORT_GLES2)
         strcpy(((RwSubSystemInfo *)out)->name, "SDL2 GL ES 2");
 #else
         strcpy(((RwSubSystemInfo *)out)->name, PortWindowIsHeadless() ? "Headless" : "SDL2");
@@ -387,9 +391,20 @@ RxNodeDefinition MakeNode(const char *name)
 }  // namespace
 
 #ifdef GTASA_PORT_GLES2
+#if defined(_WIN32)
+// the clang-built Windows exe's window layer (port/windows/renderer/window_win32.cpp, #4688): PC's window, which
+// RwEngineOpen gives as its displayID
+void PortWindowSetHandle(void *handle);
+#endif
+
 bool PortDeviceSystem(RwInt32 request, void *out, void *inOut, RwInt32 in, RwBool *result)
 {
     switch (request) {
+#if defined(_WIN32)
+    case rwDEVICESYSTEMOPEN:
+        PortWindowSetHandle(inOut ? ((RwEngineOpenParams *)inOut)->displayID : NULL);
+        return false;  // and RWMBR's own open
+#endif
     case rwDEVICESYSTEMGETNUMMODES:
     case rwDEVICESYSTEMGETMODEINFO:
     case rwDEVICESYSTEMUSEMODE:
@@ -429,8 +444,9 @@ RwBool RwD3D9DeviceSupportsDXTTexture(void) { return TRUE; }
 // Main.cpp's Terminate3D, through the port's <d3d9.h>). With GL ES 2 its ramp is applied at the swap, after the back
 // buffer is scaled to the window, as a D3D9 adapter applies the ramp to what it scans out (rwmbr_os.cpp,
 // docs/linux-port.md#gamma); the null renderer has no device, as an adapter without D3DCAPS2_FULLSCREENGAMMA has none
-// for CGamma
-#ifdef GTASA_PORT_GLES2
+// for CGamma. The clang-built Windows exe's is port/windows/renderer/d3d9device_win32.cpp, on the real <d3d9.h>
+#if defined(GTASA_PORT_GLES2) && defined(_WIN32)
+#elif defined(GTASA_PORT_GLES2)
 namespace {
 
 struct PortD3D9Device : IDirect3DDevice9 {

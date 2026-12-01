@@ -5,14 +5,19 @@
 // part, the context, the back buffer and the swap, is in rwmbr_gl.cpp (GL ES 2) or rq/vulkan/RQVKDevice.cpp (Vulkan).
 #include <rwcore.h>
 
-#include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#if defined(_WIN32)
+// the clang-built Windows exe's (#4688): the same layer on Win32's threads, critical sections and semaphores
+#include <windows.h>
+#else
+#include <pthread.h>
 #include <unistd.h>
+#include "../../platform/port_semaphore.h"
+#endif
 
 #include "../../platform/platform.h"
-#include "../../platform/port_semaphore.h"
 #include "../OSWrapper/OS_BASE/OS/OSDebug.h"
 #include "../OSWrapper/OS_BASE/OS/OSMutex.h"
 #include "../OSWrapper/OS_BASE/OS/OSSemaphore.h"
@@ -56,6 +61,93 @@ unsigned int HashMem(const unsigned char *mem, unsigned int size)
 
 unsigned int HashString(const char *name) { return HashMem((const unsigned char *)name, strlen(name)); }
 
+#if defined(_WIN32)
+// ---- OS_BASE/OS on Win32 (the clang-built Windows exe, #4688) ----
+
+OSMutex OS_MutexCreate(const char *)
+{
+    CRITICAL_SECTION *mutex = new CRITICAL_SECTION;
+    InitializeCriticalSection(mutex);
+    return mutex;
+}
+
+void OS_MutexDelete(OSMutex toDelete)
+{
+    DeleteCriticalSection((CRITICAL_SECTION *)toDelete);
+    delete (CRITICAL_SECTION *)toDelete;
+}
+
+void OS_MutexObtain(OSMutex onMutex) { EnterCriticalSection((CRITICAL_SECTION *)onMutex); }
+void OS_MutexRelease(OSMutex fromMutex) { LeaveCriticalSection((CRITICAL_SECTION *)fromMutex); }
+
+OSSemaphore OS_SemaphoreCreate() { return CreateSemaphoreA(NULL, 0, 0x7fffffff, NULL); }
+void OS_SemaphoreDelete(OSSemaphore toDelete) { CloseHandle((HANDLE)toDelete); }
+void OS_SemaphorePost(OSSemaphore onSem) { ReleaseSemaphore((HANDLE)onSem, 1, NULL); }
+void OS_SemaphoreWait(OSSemaphore forSem) { WaitForSingleObject((HANDLE)forSem, INFINITE); }
+
+// The queue's sleep (#4654, as the pthreads form below): an auto-reset event in place of the condition, which keeps a
+// signal given between the thread's last look for work and its wait, so none is lost
+namespace {
+
+HANDLE queueWakeEvent = CreateEventA(NULL, FALSE, FALSE, NULL);
+volatile LONG queueSleeping;
+
+}  // namespace
+
+void PortRenderQueueSleep(bool (*hasWork)())
+{
+    InterlockedExchange(&queueSleeping, 1);
+    while (!hasWork())
+        WaitForSingleObject(queueWakeEvent, INFINITE);
+    InterlockedExchange(&queueSleeping, 0);
+}
+
+void PortRenderQueueWake()
+{
+    if (InterlockedCompareExchange(&queueSleeping, 0, 0))
+        SetEvent(queueWakeEvent);
+}
+
+namespace {
+
+struct ThreadStart
+{
+    OSThreadFunction function;
+    void *data;
+};
+
+DWORD WINAPI ThreadMain(void *startIn)
+{
+    ThreadStart start = *(ThreadStart *)startIn;
+    delete (ThreadStart *)startIn;
+    return (DWORD)start.function(start.data);
+}
+
+__declspec(thread) void *threadValue;
+
+}  // namespace
+
+OSThreadHandle OS_ThreadLaunch(OSThreadFunction function, void *functionData, unsigned int, const char *, int,
+                               OSThreadPriority)
+{
+    ThreadStart *start = new ThreadStart;
+    start->function = function;
+    start->data = functionData;
+    // as osw.cpp makes the game's own threads (CdStream's): CreateThread
+    HANDLE thread = CreateThread(NULL, 0, ThreadMain, start, 0, NULL);
+    if (!thread) {
+        delete start;
+        return NULL;
+    }
+    return thread;
+}
+
+void OS_ThreadClose(OSThreadHandle thread) { CloseHandle((HANDLE)thread); }
+void OS_ThreadWait(OSThreadHandle untilFinished) { WaitForSingleObject((HANDLE)untilFinished, INFINITE); }
+void OS_ThreadSetValue(void *value) { threadValue = value; }
+void OS_ThreadSleep(int uS) { Sleep(uS / 1000); }
+
+#else
 // ---- OS_BASE/OS on pthreads ----
 
 OSMutex OS_MutexCreate(const char *)
@@ -170,6 +262,8 @@ void OS_ThreadWait(OSThreadHandle untilFinished) { pthread_join(*(pthread_t *)un
 void OS_ThreadSetValue(void *value) { threadValue = value; }
 void OS_ThreadSleep(int uS) { usleep(uS); }
 
+#endif
+
 // The renderer's context follows the render queue: the main thread lets go of it, the queue's thread takes it (GL's;
 // Vulkan's device has no current thread)
 void OS_ThreadMakeCurrent() { PortRendererMakeCurrent(true); }
@@ -264,7 +358,19 @@ bool PortRendererSwapVsync() { return swapVsync; }
 
 namespace {
 
+#if defined(_WIN32)
+struct GammaMutex
+{
+    CRITICAL_SECTION section;
+    GammaMutex() { InitializeCriticalSection(&section); }
+} gammaMutex;
+void LockGamma() { EnterCriticalSection(&gammaMutex.section); }
+void UnlockGamma() { LeaveCriticalSection(&gammaMutex.section); }
+#else
 pthread_mutex_t gammaMutex = PTHREAD_MUTEX_INITIALIZER;
+void LockGamma() { LockGamma(); }
+void UnlockGamma() { UnlockGamma(); }
+#endif
 unsigned char gammaTable[256 * 3];  // red, green and blue of each entry, 8 bits as they're scanned out
 unsigned gammaVersion;
 bool gammaIdentity = true;
@@ -282,22 +388,22 @@ void PortRendererSetGammaRamp(const unsigned short *red, const unsigned short *g
         if (table[i * 3] != i || table[i * 3 + 1] != i || table[i * 3 + 2] != i)
             identity = false;
     }
-    pthread_mutex_lock(&gammaMutex);
+    LockGamma();
     memcpy(gammaTable, table, sizeof(table));
     gammaIdentity = identity;
     gammaVersion++;
-    pthread_mutex_unlock(&gammaMutex);
+    UnlockGamma();
     if (getenv("GTASA_PORT_TRACE"))
         fprintf(stderr, "renderer: gamma ramp %s (entry 64: %d)\n", identity ? "the identity" : "set", table[64 * 3]);
 }
 
 unsigned PortRendererGetGammaRamp(unsigned char *table, bool *identity)
 {
-    pthread_mutex_lock(&gammaMutex);
+    LockGamma();
     unsigned version = gammaVersion;
     *identity = gammaIdentity;
     memcpy(table, gammaTable, sizeof(gammaTable));
-    pthread_mutex_unlock(&gammaMutex);
+    UnlockGamma();
     return version;
 }
 

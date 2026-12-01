@@ -27,7 +27,8 @@ build/modern-x64/diagnostics.txt: the port's inventory of what isn't 64-bit clea
 
 --link (#4684) compiles every file and links them with lld-link into build/modern/gta_sa.exe, a non-matching exe for
 32-bit Windows that runs with PC's own D3D9 renderer, DirectSound and DirectInput: tools/modernlink.py says what's
-linked and how (VC7's LIBCMT is its C runtime). It needs tools/build.py run first, whose link gives the objects' order
+linked and how (VC7's LIBCMT is its C runtime). It has OpenGL too, the Linux port's RWMBR renderer, chosen in the
+device selection dialog (#4688): tools/modernrender.py builds it. It needs tools/build.py run first, whose link gives the objects' order
 and the names config/aliases/ joins, and whose rc.exe gives the resources. With --fixes, the objects and the exe go to
 build/modern-fixes/ instead, so both builds can be kept.
 
@@ -325,6 +326,8 @@ def main():
             sys.exit("--link compiles and links every file for x86: no --x64, files, --syntax-only or --show")
         linker = modernlink.lld_link(args.lld_link)
         DEBUG_INFO = ["-g", "-gcodeview"]
+        # osw.cpp's renderer choice calls the renderers' dispatcher, which only this link has (modernrender.py, #4688)
+        FLAGS = FLAGS + ["-DGTASA_RENDER_SETS"]
         if args.fixes:
             OUTPUT = os.path.join(ROOT, "build", "modern-fixes")
             REPORT = os.path.join(OUTPUT, "report.tsv")

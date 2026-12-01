@@ -987,20 +987,43 @@ RwUInt8 isCurrentModeFullscreen()
 #if defined(NONMATCHING)
 // The non-matching builds' renderer choice (#4685, #4686): a third list in the device selection dialog (gta_sa.rc's
 // NONMATCHING resource 104, control 1003), saved as the registry's "Renderer" beside the adapter's "Adapter". Windows
-// offers D3D9, OpenGL and Vulkan; this build has D3D9 only (RenderWare's D3D9 driver), and the other two are listed
-// as not in it until the Windows build links RWMBR's backends (port/linux/renderer, #4682)
+// offers D3D9, OpenGL and Vulkan. The clang-built exe links RWMBR's renderer beside RenderWare's D3D9 driver
+// (tools/modernrender.py, #4688), whose PortRenderSetLinked says which it has and PortRenderSetSelect picks one
+// before RwEngineInit (GTASA_RENDER_SETS); any other build has D3D9 only (the forms below)
 static const struct
 {
-    const char *name;  // the registry's value
+    const char *name;  // the registry's value, and the renderer's for PortRenderSetSelect
     const char *label;
-    RwBool available;
 } rendererOptions[] = {
-    {"d3d9", "Direct3D 9", TRUE},
-    {"opengl", "OpenGL", FALSE},
-    {"vulkan", "Vulkan", FALSE},
+    {"d3d9", "Direct3D 9"},
+    {"opengl", "OpenGL"},
+    {"vulkan", "Vulkan"},
 };
 
+#if defined(GTASA_RENDER_SETS)
+// modern.py --link's dispatcher between the renderers (tools/modernrender.py)
+extern "C" int PortRenderSetLinked(const char *name);
+extern "C" int PortRenderSetSelect(const char *name);
+#else
+static int PortRenderSetLinked(const char *name)
+{
+    return strcmp(name, "d3d9") == 0;
+}
+
+static int PortRenderSetSelect(const char *name)
+{
+    return strcmp(name, "d3d9") == 0;
+}
+#endif
+
+#define RENDERER_AVAILABLE(i) PortRenderSetLinked(rendererOptions[i].name)
+
 static RwInt32 selectedRenderer;
+// the renderer RenderWare's driver is (SelectSavedRenderer's), which a different choice in the dialog restarts the
+// game for: a driver is chosen before RwEngineInit, which registers its plugins
+static RwInt32 activeRenderer;
+// psSelectDevice was reached: RenderWare's driver opened
+static RwBool rendererOpened;
 
 // the saved renderer, if this build has it, else the first it has
 static void ReadRendererChoice()
@@ -1014,9 +1037,89 @@ static void ReadRendererChoice()
     name[sizeof(name) - 1] = '\0';
     for (RwInt32 i = 0; i < (RwInt32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])); i++)
     {
-        if (rendererOptions[i].available && strcmp(rendererOptions[i].name, name) == 0)
+        if (RENDERER_AVAILABLE(i) && strcmp(rendererOptions[i].name, name) == 0)
             selectedRenderer = i;
     }
+}
+
+// From WinMain, before RenderWare starts: the saved renderer's driver
+static void SelectSavedRenderer()
+{
+    ReadRendererChoice();
+    if (!PortRenderSetSelect(rendererOptions[selectedRenderer].name))
+    {
+        selectedRenderer = 0;
+        PortRenderSetSelect(rendererOptions[0].name);
+    }
+    activeRenderer = selectedRenderer;
+}
+
+// The environment a restart for another renderer gives the new process (RestartForRenderer): the old one's id, which
+// it waits for (isAlreadyRunning's event is the old one's until it ends), and the mode chosen in the dialog, which it
+// takes without showing it again
+#define RESTART_PROCESS "GTASA_RENDERER_RESTART_PROCESS"
+#define RESTART_MODE "GTASA_RENDERER_RESTART_MODE"
+
+// The dialog chose another renderer than RenderWare's driver is: the game starts again with it, in the mode chosen
+static RwBool RestartForRenderer(RwInt32 mode)
+{
+    RwVideoMode vm;
+    char value[64];
+    char path[MAX_PATH];
+    STARTUPINFOA startup;
+    PROCESS_INFORMATION process;
+
+    RwEngineGetVideoModeInfo(&vm, mode);
+    rwsprintf(value, "%dx%dx%d", vm.width, vm.height, vm.depth);
+    SetEnvironmentVariableA(RESTART_MODE, value);
+    rwsprintf(value, "%lu", GetCurrentProcessId());
+    SetEnvironmentVariableA(RESTART_PROCESS, value);
+    GetModuleFileNameA(NULL, path, sizeof(path));
+    memset(&startup, 0, sizeof(startup));
+    startup.cb = sizeof(startup);
+    if (!CreateProcessA(path, GetCommandLineA(), NULL, NULL, FALSE, 0, NULL, NULL, &startup, &process))
+        return FALSE;
+    CloseHandle(process.hThread);
+    CloseHandle(process.hProcess);
+    return TRUE;
+}
+
+// In the new process, before isAlreadyRunning: the old one gone
+static void WaitForRestartedProcess()
+{
+    char value[32];
+    HANDLE process;
+
+    if (!GetEnvironmentVariableA(RESTART_PROCESS, value, sizeof(value)))
+        return;
+    SetEnvironmentVariableA(RESTART_PROCESS, NULL);
+    process = OpenProcess(SYNCHRONIZE, FALSE, strtoul(value, NULL, 10));
+    if (process)
+    {
+        WaitForSingleObject(process, 30000);
+        CloseHandle(process);
+    }
+}
+
+// In the new process, for the dialog: the mode chosen before the restart, in this driver's list, or -1
+static RwInt32 RestartedMode()
+{
+    char value[64];
+    RwInt32 width, height, depth;
+    RwVideoMode vm;
+
+    if (!GetEnvironmentVariableA(RESTART_MODE, value, sizeof(value)))
+        return -1;
+    SetEnvironmentVariableA(RESTART_MODE, NULL);
+    if (sscanf(value, "%dx%dx%d", &width, &height, &depth) != 3)
+        return -1;
+    for (RwInt32 i = 0; i < RwEngineGetNumVideoModes(); i++)
+    {
+        RwEngineGetVideoModeInfo(&vm, i);
+        if (vm.width == width && vm.height == height && vm.depth == depth && (vm.flags & rwVIDEOMODEEXCLUSIVE))
+            return i;
+    }
+    return -1;
 }
 
 static void RendererList(HWND hWndRenderer)
@@ -1025,7 +1128,7 @@ static void RendererList(HWND hWndRenderer)
     {
         RwChar text[64];
 
-        rwsprintf(text, "%s%s", rendererOptions[i].label, rendererOptions[i].available ? "" : " (not in this build)");
+        rwsprintf(text, "%s%s", rendererOptions[i].label, RENDERER_AVAILABLE(i) ? "" : " (not in this build)");
         RwInt32 index = (RwInt32)SendMessageA(hWndRenderer, CB_ADDSTRING, 0, (LPARAM)text);
         SendMessageA(hWndRenderer, CB_SETITEMDATA, index, i);
     }
@@ -1040,7 +1143,7 @@ static void RendererChanged(HWND hWndRenderer)
     RwInt32 option = (RwInt32)SendMessageA(hWndRenderer, CB_GETITEMDATA, selection, 0);
 
     if (option >= 0 && option < (RwInt32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])) &&
-        rendererOptions[option].available)
+        RENDERER_AVAILABLE(option))
     {
         selectedRenderer = option;
     }
@@ -1373,7 +1476,7 @@ RwBool psSelectDevice()
         DWORD adapter;
         DWORD type;
 
-        ReadRendererChoice();
+        selectedRenderer = activeRenderer;  // the one WinMain selected (SelectSavedRenderer)
         if (ReadRegistryValue("Adapter", &adapter, &type, sizeof(adapter)) == ERROR_SUCCESS && type == REG_DWORD &&
             (RwInt32)adapter < monitorCount && (RwInt32)adapter != uiAdapter && RwEngineSetSubSystem(adapter))
         {
@@ -1383,10 +1486,22 @@ RwBool psSelectDevice()
 
     if (TRUE)
     {
+        RwInt32 restartedMode = multiMonitor ? -1 : RestartedMode();
+
+        rendererOpened = TRUE;
         bMultipleMonitors = monitorCount > 1;
 
-        if (!multiMonitor && !DialogBoxParamA(hInstance, MAKEINTRESOURCE(104), hWnd, DialogFunc, 0))
+        if (restartedMode >= 0)
+            GcurSelVM = restartedMode;  // chosen in the dialog before the restart
+        else if (!multiMonitor && !DialogBoxParamA(hInstance, MAKEINTRESOURCE(104), hWnd, DialogFunc, 0))
             return FALSE;
+
+        if (selectedRenderer != activeRenderer)
+        {
+            // another renderer than RenderWare's driver: the game starts again with it (its choice is saved)
+            RestartForRenderer(GcurSelVM);
+            return FALSE;
+        }
 
         if (!RwEngineSetSubSystem(uiAdapter))
             return FALSE;
@@ -3427,6 +3542,11 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 
     SystemParametersInfoA(0x2001, 0, 0, SPIF_SENDCHANGE);
 
+#if defined(NONMATCHING)
+    // a restart for another renderer (#4688): the old process gone first
+    WaitForRestartedProcess();
+#endif
+
     if (isAlreadyRunning())
     {
         return FALSE;
@@ -3472,8 +3592,22 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
     ControlsManager.InitDefaultControlConfigMouse(MousePointerStateHelper.GetMouseSetUp(),
                                                   FrontEndMenuManager.m_ControlMethod == CONTROL_METHOD_MOUSE_KEYBOARD);
 
+#if defined(NONMATCHING)
+    // the saved renderer's driver, before RenderWare starts (#4688)
+    SelectSavedRenderer();
+#endif
+
     if (!RsEventHandler(rsRWINITIALIZE, PSGLOBAL(m_field0)))
     {
+#if defined(NONMATCHING)
+        if (activeRenderer != 0 && !rendererOpened)
+        {
+            // a renderer that didn't start (no OpenGL 4.1, say) isn't kept: the next start is D3D9's, with the dialog
+            WriteRegistryString("Renderer", rendererOptions[0].name);
+            MessageBoxA(NULL, "The renderer chosen could not start. Direct3D 9 is chosen for the next start.",
+                        "GTA: San Andreas", MB_OK | MB_ICONEXCLAMATION);
+        }
+#endif
         DestroyWindow((HWND)PSGLOBAL(m_field0));
         RsEventHandler(rsTERMINATE, NULL);
         return FALSE;

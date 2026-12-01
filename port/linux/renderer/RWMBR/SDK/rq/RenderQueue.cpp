@@ -39,11 +39,27 @@ unsigned long long rqRateSwap;
 extern unsigned long long portRateQueueWait;
 extern unsigned portRateQueueFlushes, portRateQueueFinishes;
 
+#if defined(_WIN32)
+extern "C" __declspec(dllimport) int __stdcall QueryPerformanceCounter(long long *count);
+extern "C" __declspec(dllimport) int __stdcall QueryPerformanceFrequency(long long *frequency);
+#endif
+
 unsigned long long RQ_Nanoseconds()
 {
+#if defined(_WIN32)
+    // the clang-built Windows exe's (#4688)
+    static long long frequency;
+    long long count;
+    if (!frequency)
+        QueryPerformanceFrequency(&frequency);
+    QueryPerformanceCounter(&count);
+    return (unsigned long long)(count / frequency) * 1000000000ull +
+           (unsigned long long)(count % frequency) * 1000000000ull / frequency;
+#else
     struct timespec now;
     clock_gettime(CLOCK_MONOTONIC, &now);
     return now.tv_sec * 1000000000ull + now.tv_nsec;
+#endif
 }
 
 static void TraceRate()

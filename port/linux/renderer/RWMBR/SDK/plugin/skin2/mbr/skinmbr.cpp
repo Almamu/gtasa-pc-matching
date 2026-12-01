@@ -34,8 +34,11 @@ struct skinData
 
 extern "C" int UseGpuSkinning = 1;
 
-// PC: skin.h declares it, C (PC's rpskin.c builds it)
+// PC: skin.h declares it, C (PC's rpskin.c builds it). GTASA_RENDER_SET: one renderer of several in one exe (the clang-built Windows one, tools/modernrender.py, #4688),
+// where PC's D3D9 set defines it too and the game sets it: that one copy, the D3D9 set's, for both
+#if !defined(GTASA_RENDER_SET)
 SkinGlobals _rpSkinGlobals;
+#endif
 
 static RxOpenGLAllInOneReinstanceCallBack openglDefaultReinstanceCB;
 

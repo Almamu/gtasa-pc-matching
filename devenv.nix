@@ -27,6 +27,9 @@
     llvmPackages.llvm
     # lld-link, for modern.py --link: the clang-built non-matching exe (#4684)
     llvmPackages.lld
+    # and the GL ES and Khronos headers (GLES2/gl2.h, EGL/egl.h, KHR/khrplatform.h) its OpenGL renderer is built
+    # against (tools/modernrender.py, #4688): libglvnd's, approved for the Linux port (2026-11-30)
+    libglvnd.dev
 
     # disassembly / decompilation
     ghidra

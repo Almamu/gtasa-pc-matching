@@ -261,9 +261,31 @@ details:
   `/SAFESEH:NO`, as ML's and VC7's objects have no safe-handler tables. The code is clang's `-O0`.
 
 lld-link's `link.log` has about 1,900 warnings, all about the old CodeView in VC7's and VC6's objects (`unrecognized
-magic`, `empty symbols subsection`, LIBCMT's PDB missing): their debug information is left out of the PDB. The OpenGL
-and Vulkan renderers (#4685-#4688) go into `modernlink.EXTRA_UNITS`, which `modern.py --link` compiles with `src/`'s
-flags and links after `src/`'s objects.
+magic`, `empty symbols subsection`, LIBCMT's PDB missing): their debug information is left out of the PDB.
+
+#### The renderers: D3D9 and OpenGL (#4688)
+
+The exe has two renderers, chosen in the device selection dialog's "Renderer" list on every start: PC's Direct3D 9
+(RenderWare's D3D9 driver) and **OpenGL**, the Linux port's RWMBR driver (`port/linux/renderer`) with its GL ES 2
+render queue on a desktop GL context. `tools/modernrender.py` builds the second and has the details:
+
+- RWMBR's units are compiled by clang as the Linux port compiles them, with `port/windows/renderer`'s Win32 layer: the
+  WGL context on the game's own window (no SDL), Win32 threads for the render queue, the desktop's modes as
+  full-screen ones shown in a window without borders over the monitor, and an `IDirect3DDevice9` with the gamma ramp
+  and caps `osw.cpp` asks for. Windows has no GL ES: the context is OpenGL 4.1 or later, which reads the GL ES 2
+  shaders (`#version 100`); `gl_win32.cpp`, written from `GLES2/gl2.h` at each build, looks every GL ES function up
+  in the context, so nothing of `opengl32.dll` is imported and a D3D9 start never loads it.
+- Both drivers define the same names (`_rwDeviceGetHandle`, the D3D9 entry points the game calls, the plugins'
+  pipelines, the game's custom pipelines...). Each set's copies are renamed by `llvm-objcopy` (`d3d9_`, `mbr_`), and
+  the shared names (146 functions) jump through a table the selection fills (`build\modern\render\render_sets.s`).
+  `osw.cpp` (NONMATCHING) selects the saved renderer before RenderWare starts, as a driver registers its plugins in
+  `RwEngineInit`; choosing another one in the dialog saves it and starts the game again with it, in the mode chosen.
+- It needs the GL ES headers (`GLES2/gl2.h`, `EGL/egl.h`, `KHR/khrplatform.h`: libglvnd's in the devenv, or the
+  Khronos registry's), found in `GTASA_RENDER_INCLUDE`, the devenv's profile or pkg-config's `glesv2`, and
+  `llvm-objcopy`. Without the headers the exe is D3D9 only, as before. `GTASA_PORT_LOG=<file>` writes the
+  renderers' traces there (`GTASA_PORT_TRACE=1` for more), as a Windows program's stderr goes nowhere.
+- Vulkan (`rq/vulkan`) isn't in it yet: it compiles its shaders with shaderc at run time, which nixpkgs has no Windows
+  build of.
 
 ### For x86-64: `--x64` (#4421)
 

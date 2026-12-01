@@ -9,7 +9,6 @@
 // own framebuffer at the mode's size, bottom left.
 #include <GLES2/gl2.h>
 
-#include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -19,13 +18,19 @@
 #include "renderer_glue.h"
 
 // EGL's, which RQES2State asks for an extension's function: SDL's context gives it
+#if defined(_WIN32)
+// the clang-built Windows exe's (#4688): EGL's calling convention there (EGLAPIENTRY), as RQES2State.cpp calls it
+extern "C" void *__stdcall eglGetProcAddress(const char *name) { return PortWindowGLGetProcAddress(name); }
+#else
 extern "C" void *eglGetProcAddress(const char *name) { return PortWindowGLGetProcAddress(name); }
+#endif
 
 namespace {
 
 int backWidth = 640, backHeight = 480;
 GLuint backFramebuffer, backColour, backDepth;
-typedef void (*BlitFramebufferFunc)(GLint, GLint, GLint, GLint, GLint, GLint, GLint, GLint, GLbitfield, GLenum);
+// GL's calling convention: stdcall on Windows (the clang-built Windows exe, #4688)
+typedef void(GL_APIENTRY *BlitFramebufferFunc)(GLint, GLint, GLint, GLint, GLint, GLint, GLint, GLint, GLbitfield, GLenum);
 BlitFramebufferFunc blitFramebuffer;
 bool checkedBlit;
 

@@ -9,11 +9,12 @@
 
 // defined in src/texdb/batexdb_runtime.cpp
 bool IsLowSpecDevice();
-// defined in RQES2ATCConversion.cpp
-void *ATCConvertFromDXT1(int w, int h, void *data);
+// defined in RQES2ATCConversion.cpp (PC: as it defines them, DXT1's, DXT3's and DXT5's converting in place, with no
+// result: MSVC's names have the return type, which the Windows exe's link checks, #4688)
+void ATCConvertFromDXT1(int w, int h, void *data);
 void *ATCConvertFromDXT1A(int w, int h, void *data);
-void *ATCConvertFromDXT3(int w, int h, void *data);
-void *ATCConvertFromDXT5(int w, int h, void *data);
+void ATCConvertFromDXT3(int w, int h, void *data);
+void ATCConvertFromDXT5(int w, int h, void *data);
 // defined in gl2toes2
 void wrapped_glCompressedTexImage2D(GLenum target, GLint level, GLenum internalformat, GLsizei width, GLsizei height,
                                     GLsizei imageSize, const void *data);

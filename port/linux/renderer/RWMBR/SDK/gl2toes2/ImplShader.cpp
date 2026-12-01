@@ -47,7 +47,7 @@ void emu_DistanceFogSetDirty(GLboolean dirty);  // ImplEnvMap.cpp
 bool emu_InternalSkinMatricesDirty();  // ImplSkinning.cpp
 GLfloat *emu_InternalSkinGetMatrices();  // ImplSkinning.cpp
 GLint emu_InternalSkinGetVectorCount();  // ImplSkinning.cpp
-extern float detailTilingFactor;  // EmuTextureUsage.cpp
+extern "C" float detailTilingFactor;  // EmuTextureUsage.cpp (PC: C, as it's defined there)
 extern float colorInterp;  // EmuCustomShader.cpp
 extern RQVector waterVars;  // the game
 extern RwRGBAReal DirectionalLightColourFromDay;  // Code/RwStuff/lights.cpp

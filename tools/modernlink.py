@@ -19,6 +19,8 @@ What's linked is what link7.py --nonmatching links, with clang's objects in cl's
   replaced for every file, which only the x64 build does (#4473, #4559). The objects' own /DEFAULTLIB (clang's
   lower-case libcmt.lib, cl's LIBCMT.LIB) are dropped with /NODEFAULTLIB and the libraries given by path, which finds
   them on a file system that has case.
+- **The renderers** (modernrender.py, #4688): the D3D9 units' objects are renamed copies, and RWMBR's OpenGL renderer
+  and the dispatcher between them come after EXTRA_UNITS.
 - **The names only config/aliases/ joins**: where an object asks for a name nothing defines (a C function declared as
   C++, a global under another name), link7.py's aliases_for gives the name defined at the address the reference link
   sent it to, and lld-link's /ALTERNATENAME joins them, as link7.py's weak externals do for LINK. A name with no
@@ -45,11 +47,13 @@ import imports  # noqa: E402
 import libraries  # noqa: E402
 import libsource  # noqa: E402
 import link7  # noqa: E402
+import modernrender  # noqa: E402
 import vc7  # noqa: E402
 
 ROOT = vc7.ROOT
-# the units only this build links, after src/'s: the renderers the Windows non-matching exe adds (#4685-#4688) go here,
-# as files of the repository modern.py compiles with src/'s flags (their own -I given in EXTRA_INCLUDES)
+# the units only this build links, after src/'s, as files of the repository modern.py compiles with src/'s flags (their
+# own -I given in EXTRA_INCLUDES). The renderers (#4688) aren't among them: modernrender.py compiles those with the
+# Linux port's flags
 EXTRA_UNITS = []
 EXTRA_INCLUDES = []
 # VC7's C runtime and C++ library, and OLDNAMES (the CRT's names without their underscore, which clang's objects ask
@@ -194,6 +198,12 @@ def inputs(objects_folder, output, compile_flags):
         stem = source.replace("/", "_").rsplit(".", 1)[0]
         objects.append(compiled[stem])
         used.add(stem)
+    # the renderers (modernrender.py, #4688): the D3D9 units' objects as the D3D9 set's, and RWMBR's set after them
+    d3d9 = [compiled[source.replace("/", "_").rsplit(".", 1)[0]] for source in modernrender.D3D9_UNITS]
+    render = modernrender.objects(compile_flags(True)[0], compile_flags, objects_folder, output, d3d9,
+                                  [path for path in objects if path not in d3d9])
+    renamed = dict(zip(d3d9, render[:len(d3d9)]))
+    objects = [renamed.get(path, path) for path in objects] + render[len(d3d9):]
     left = sorted(set(compiled) - used)
     if left:
         print(f"{len(left)} objects of clang's not linked, as the reference link has nothing of theirs: "

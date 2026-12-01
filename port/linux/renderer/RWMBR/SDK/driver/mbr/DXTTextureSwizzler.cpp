@@ -38,10 +38,18 @@ typedef unsigned int u4;
 #define GL_ATC_RGBA_EXPLICIT_ALPHA_AMD 0x8C93
 #define GL_ATC_RGBA_INTERPOLATED_ALPHA_AMD 0x87EE
 
-extern "C" void glCompressedTexImage2D(GLenum target, GLint level, GLenum internalformat, GLsizei width, GLsizei height,
-                                       GLint border, GLsizei imageSize, const void *data);
-extern "C" void glTexImage2D(GLenum target, GLint level, GLint internalformat, GLsizei width, GLsizei height,
-                             GLint border, GLenum format, GLenum type, const void *pixels);
+// PC: GL's calling convention, which is stdcall on Windows (the clang-built Windows exe, #4688)
+#if defined(_WIN32)
+#define SWIZZLER_GLAPIENTRY __stdcall
+#else
+#define SWIZZLER_GLAPIENTRY
+#endif
+extern "C" void SWIZZLER_GLAPIENTRY glCompressedTexImage2D(GLenum target, GLint level, GLenum internalformat,
+                                                           GLsizei width, GLsizei height, GLint border,
+                                                           GLsizei imageSize, const void *data);
+extern "C" void SWIZZLER_GLAPIENTRY glTexImage2D(GLenum target, GLint level, GLint internalformat, GLsizei width,
+                                                 GLsizei height, GLint border, GLenum format, GLenum type,
+                                                 const void *pixels);
 
 struct alphablock
 {
