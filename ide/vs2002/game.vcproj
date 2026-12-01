@@ -356,6 +356,69 @@
 						ForcedIncludeFiles="Game/precompiled_collision.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
+			<File
+				RelativePath="precompiled_building.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_building.pch"
+						ForcedIncludeFiles="Game/precompiled_building.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_building.pch"
+						ForcedIncludeFiles="Game/precompiled_building.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="precompiled_script.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_script.pch"
+						ForcedIncludeFiles="Game/precompiled_script.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_script.pch"
+						ForcedIncludeFiles="Game/precompiled_script.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="precompiled_pipes.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_pipes.pch"
+						ForcedIncludeFiles="Game/precompiled_pipes.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_pipes.pch"
+						ForcedIncludeFiles="Game/precompiled_pipes.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
 		</Filter>
 		<Filter
 			Name="Animation">
@@ -1008,6 +1071,22 @@
 			Name="Buildings">
 			<File
 				RelativePath="..\..\src\Game\Buildings\Building.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_building.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_building.pch"
+						ForcedIncludeFiles="Game/precompiled_building.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_building.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_building.pch"
+						ForcedIncludeFiles="Game/precompiled_building.h;$(NoInherit)"/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Buildings\Building.h">
@@ -1446,17 +1525,17 @@
 					Name="Matching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						PrecompiledHeaderThrough="Game/precompiled_short.h"
-						PrecompiledHeaderFile="$(IntDir)/gtasa_short.pch"
-						ForcedIncludeFiles="Game/precompiled_short.h;$(NoInherit)"/>
+						PrecompiledHeaderThrough="Game/precompiled_script.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_script.pch"
+						ForcedIncludeFiles="Game/precompiled_script.h;$(NoInherit)"/>
 				</FileConfiguration>
 				<FileConfiguration
 					Name="NonMatching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						PrecompiledHeaderThrough="Game/precompiled_short.h"
-						PrecompiledHeaderFile="$(IntDir)/gtasa_short.pch"
-						ForcedIncludeFiles="Game/precompiled_short.h;$(NoInherit)"/>
+						PrecompiledHeaderThrough="Game/precompiled_script.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_script.pch"
+						ForcedIncludeFiles="Game/precompiled_script.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
 			<File
@@ -2694,6 +2773,22 @@
 				Name="MBR">
 				<File
 					RelativePath="..\..\src\Game\Pipes\MBR\CustomBuildingDNPipeline.cpp">
+					<FileConfiguration
+						Name="Matching|Win32">
+						<Tool
+							Name="VCCLCompilerTool"
+							PrecompiledHeaderThrough="Game/precompiled_pipes.h"
+							PrecompiledHeaderFile="$(IntDir)/gtasa_pipes.pch"
+							ForcedIncludeFiles="Game/precompiled_pipes.h;$(NoInherit)"/>
+					</FileConfiguration>
+					<FileConfiguration
+						Name="NonMatching|Win32">
+						<Tool
+							Name="VCCLCompilerTool"
+							PrecompiledHeaderThrough="Game/precompiled_pipes.h"
+							PrecompiledHeaderFile="$(IntDir)/gtasa_pipes.pch"
+							ForcedIncludeFiles="Game/precompiled_pipes.h;$(NoInherit)"/>
+					</FileConfiguration>
 				</File>
 				<File
 					RelativePath="..\..\src\Game\Pipes\MBR\CustomBuildingDNPipeline.h">
@@ -3780,6 +3875,9 @@
 			RelativePath="..\..\src\Game\precompiled_anim.h">
 		</File>
 		<File
+			RelativePath="..\..\src\Game\precompiled_building.h">
+		</File>
+		<File
 			RelativePath="..\..\src\Game\precompiled_collision.h">
 		</File>
 		<File
@@ -3795,7 +3893,13 @@
 			RelativePath="..\..\src\Game\precompiled_mtimer.h">
 		</File>
 		<File
+			RelativePath="..\..\src\Game\precompiled_pipes.h">
+		</File>
+		<File
 			RelativePath="..\..\src\Game\precompiled_placeable.h">
+		</File>
+		<File
+			RelativePath="..\..\src\Game\precompiled_script.h">
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_short.h">

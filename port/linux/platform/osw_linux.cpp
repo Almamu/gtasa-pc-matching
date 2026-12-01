@@ -495,6 +495,9 @@ bool PortSelectDevice()
             dialog.renderer = i;
     }
 
+    // what the last start's renderer said (#4745)
+    PortSettingsGetString(SETTINGS_SECTION, "RendererNote", dialog.note, sizeof(dialog.note));
+
     const char *select = getenv("GTASA_PORT_SELECT");
     if (!(select && strcmp(select, "skip") == 0) && !PortWindowSelectionDialog(&dialog))
         return false;
@@ -510,6 +513,38 @@ bool PortSelectDevice()
         fprintf(stderr, "selection: display %d, mode %d, renderer %s\n", dialog.display, dialogMode,
                 dialog.renderer >= 0 ? rendererOptions[dialog.renderer].backend : "none");
     return true;
+}
+
+// ---- the renderer's start, said (#4745) ----
+
+// The renderer didn't start: what failed, on stderr and in a message box (no black window), with the diagnostics line;
+// the game then ends. No other renderer is taken in its place (user, 2026-12-01): the reason is kept for the next
+// start's selection window (settings.ini's RendererNote), where the saved renderer stays chosen and the player picks
+static void PortRendererStartFailed(const char *why)
+{
+    PortDiagnosticsPrintLine();
+    const char *renderer = strcmp(PortRenderSelected(), "vulkan") == 0 ? "Vulkan" : "OpenGL";
+    char note[256];
+    snprintf(note, sizeof(note), "%s didn't start: %s", renderer, why && *why ? why : "(no reason given)");
+    PortSettingsSetString(SETTINGS_SECTION, "RendererNote", note);
+    char text[2048];
+    snprintf(text, sizeof(text),
+             "The %s renderer could not start.\n\n%s\n\nThe graphics drivers for this %d-bit build may be missing "
+             "(docs/linux-port.md, Troubleshooting). `gta_sa --diagnose` prints a full report of the system's OpenGL "
+             "and Vulkan.",
+             renderer, why && *why ? why : "(no reason given)", (int)sizeof(void *) * 8);
+    PortWindowMessageBox(true, "GTA: San Andreas", text);
+}
+
+// The renderer started: the diagnostics line, and what the selection window says next time (settings.ini's
+// RendererNote): that GL ran in software; nothing once the chosen one runs on a GPU
+static void PortRendererStarted()
+{
+    PortDiagnosticsPrintLine();
+    char note[256] = "";
+    if (strcmp(PortRenderSelected(), "gles2") == 0 && PortDiagnosticsSoftwareGL())
+        snprintf(note, sizeof(note), "OpenGL ran in software (%s): no GPU driver?", PortDiagnosticsSoftwareGL());
+    PortSettingsSetString(SETTINGS_SECTION, "RendererNote", note);
 }
 
 RwBool psSelectDevice()
@@ -1582,6 +1617,10 @@ int main(int argc, char **argv)
     // the window and GL context only, then out (CI's check of the renderer's start with no game files)
     if (getenv("GTASA_PORT_RENDER_CHECK"))
         return PortWindowRenderCheck();
+    // the system's GL, EGL and Vulkan, reported and out (#4745): no game files needed
+    for (int i = 1; i < argc; i++)
+        if (strcmp(argv[i], "--diagnose") == 0)
+            return PortDiagnose();
 
     // the game's folder, before anything reads it (CFileMgr::Initialise takes the working directory)
     if (!PortSelectDataDirectory(&argc, argv))
@@ -1622,8 +1661,12 @@ int main(int argc, char **argv)
     }
 
     PSGLOBAL(m_field0) = PortWindowCreate(RsGlobal.appName, RsGlobal.screenWidth, RsGlobal.screenHeight, false);
-    if (!PSGLOBAL(m_field0))
+    // no window for the renderer (no GL path worked, or SDL can't make a Vulkan window): said, and out (#4745)
+    if (!PSGLOBAL(m_field0)) {
+        PortRendererStartFailed(PortWindowLastError());
+        RsEventHandler(rsTERMINATE, NULL);
         return 1;
+    }
     // the window class's WM_SETCURSOR: no system cursor over the window (the menus draw their own)
     PortWindowShowCursor(false);
 
@@ -1638,9 +1681,11 @@ int main(int argc, char **argv)
 
     if (!RsEventHandler(rsRWINITIALIZE, PSGLOBAL(m_field0))) {
         PortWindowDestroy();
+        PortRendererStartFailed(PortRenderFailure());
         RsEventHandler(rsTERMINATE, NULL);
         return 1;
     }
+    PortRendererStarted();
 
     for (int i = 1; i < argc; i++)
         RsEventHandler(rsCOMMANDLINE, argv[i]);

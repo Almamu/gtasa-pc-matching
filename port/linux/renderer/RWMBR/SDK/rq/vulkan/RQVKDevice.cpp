@@ -3,11 +3,13 @@
 // game's video mode, as rwmbr_gl.cpp's framebuffer), and the swap: the back buffer drawn to the window, the right way
 // up, scaled with its aspect kept, through PC's gamma ramp (rwmbr_os.cpp's table), as rwmbr_gl.cpp's swap does. Also
 // the render queue's device commands (rqInit, rqSwapBuffers, rqReadPixels ...), as rq/es2/RQES2Misc.cpp's.
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include <algorithm>
+#include <string>
 
 #if !defined(GTASA_VULKAN_SPIRV_TABLE)
 #include <shaderc/shaderc.h>
@@ -139,13 +141,56 @@ void LayoutScope(VkImageLayout layout, VkPipelineStageFlags &stages, VkAccessFla
     }
 }
 
-void Check(VkResult result, const char *what)
+// a VkResult's name, for the messages
+const char *ResultName(VkResult result)
 {
-    if (result != VK_SUCCESS)
+    switch (result)
     {
-        fprintf(stderr, "renderer: Vulkan: %s failed (%d)\n", what, (int)result);
-        abort();
+    case VK_SUCCESS: return "VK_SUCCESS";
+    case VK_NOT_READY: return "VK_NOT_READY";
+    case VK_TIMEOUT: return "VK_TIMEOUT";
+    case VK_INCOMPLETE: return "VK_INCOMPLETE";
+    case VK_SUBOPTIMAL_KHR: return "VK_SUBOPTIMAL_KHR";
+    case VK_ERROR_OUT_OF_HOST_MEMORY: return "VK_ERROR_OUT_OF_HOST_MEMORY";
+    case VK_ERROR_OUT_OF_DEVICE_MEMORY: return "VK_ERROR_OUT_OF_DEVICE_MEMORY";
+    case VK_ERROR_INITIALIZATION_FAILED: return "VK_ERROR_INITIALIZATION_FAILED";
+    case VK_ERROR_DEVICE_LOST: return "VK_ERROR_DEVICE_LOST";
+    case VK_ERROR_MEMORY_MAP_FAILED: return "VK_ERROR_MEMORY_MAP_FAILED";
+    case VK_ERROR_LAYER_NOT_PRESENT: return "VK_ERROR_LAYER_NOT_PRESENT";
+    case VK_ERROR_EXTENSION_NOT_PRESENT: return "VK_ERROR_EXTENSION_NOT_PRESENT";
+    case VK_ERROR_FEATURE_NOT_PRESENT: return "VK_ERROR_FEATURE_NOT_PRESENT";
+    case VK_ERROR_INCOMPATIBLE_DRIVER: return "VK_ERROR_INCOMPATIBLE_DRIVER";
+    case VK_ERROR_TOO_MANY_OBJECTS: return "VK_ERROR_TOO_MANY_OBJECTS";
+    case VK_ERROR_FORMAT_NOT_SUPPORTED: return "VK_ERROR_FORMAT_NOT_SUPPORTED";
+    case VK_ERROR_SURFACE_LOST_KHR: return "VK_ERROR_SURFACE_LOST_KHR";
+    case VK_ERROR_NATIVE_WINDOW_IN_USE_KHR: return "VK_ERROR_NATIVE_WINDOW_IN_USE_KHR";
+    case VK_ERROR_OUT_OF_DATE_KHR: return "VK_ERROR_OUT_OF_DATE_KHR";
+    case VK_ERROR_INCOMPATIBLE_DISPLAY_KHR: return "VK_ERROR_INCOMPATIBLE_DISPLAY_KHR";
+    default: return "an error";
     }
+}
+
+// while Open runs (#4745): a failed call is kept as the reason the backend didn't start, and Open gives up, so the
+// game reports it and ends (osw_linux.cpp's main) rather than aborting; once it runs, the game can't go on without it
+bool opening;
+char openFailure[256];
+
+bool Check(VkResult result, const char *what)
+{
+    if (result == VK_SUCCESS)
+        return true;
+    if (opening)
+    {
+        if (!openFailure[0])
+            snprintf(openFailure, sizeof(openFailure), "%s failed (%s, %d)", what, ResultName(result), (int)result);
+        return false;
+    }
+    fprintf(stderr,
+            "renderer: Vulkan: %s failed (%s, %d): the Vulkan driver failed while the game ran; OpenGL (the selection "
+            "window's, or GTASA_RENDERER=gles2) doesn't need it\n",
+            what, ResultName(result), (int)result);
+    abort();
+    return false;
 }
 
 void RunDeletes(Frame &frame)
@@ -246,7 +291,8 @@ bool MakeSwapchain()
 {
     vkDeviceWaitIdle(device);
     VkSurfaceCapabilitiesKHR caps;
-    Check(vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physicalDevice, surface, &caps), "surface capabilities");
+    if (!Check(vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physicalDevice, surface, &caps), "surface capabilities"))
+        return false;
     int width, height;
     PortWindowGetDrawableSize(&width, &height);
     VkExtent2D extent = caps.currentExtent;
@@ -292,7 +338,8 @@ bool MakeSwapchain()
     info.clipped = VK_TRUE;
     info.oldSwapchain = swapchain;
     VkSwapchainKHR newSwapchain;
-    Check(vkCreateSwapchainKHR(device, &info, NULL, &newSwapchain), "vkCreateSwapchainKHR");
+    if (!Check(vkCreateSwapchainKHR(device, &info, NULL, &newSwapchain), "vkCreateSwapchainKHR"))
+        return false;
     if (swapchain)
         vkDestroySwapchainKHR(device, swapchain, NULL);
     swapchain = newSwapchain;
@@ -311,11 +358,13 @@ bool MakeSwapchain()
         view.subresourceRange.levelCount = 1;
         view.subresourceRange.layerCount = 1;
         VkImageView imageView;
-        Check(vkCreateImageView(device, &view, NULL, &imageView), "swapchain view");
+        if (!Check(vkCreateImageView(device, &view, NULL, &imageView), "swapchain view"))
+            return false;
         swapViews.push_back(imageView);
         VkSemaphoreCreateInfo semaphoreInfo = {VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
         VkSemaphore semaphore;
-        Check(vkCreateSemaphore(device, &semaphoreInfo, NULL, &semaphore), "vkCreateSemaphore");
+        if (!Check(vkCreateSemaphore(device, &semaphoreInfo, NULL, &semaphore), "vkCreateSemaphore"))
+            return false;
         presentSemaphores.push_back(semaphore);
     }
     swapStale = false;
@@ -325,10 +374,20 @@ bool MakeSwapchain()
     return true;
 }
 
-void MakePresentPipeline()
+bool MakePresentPipeline()
 {
     VkShaderModule vertex = CompileGLSL(presentVertex, true, "present.vert", 0);
     VkShaderModule pixel = CompileGLSL(presentPixel, false, "present.frag", 0);
+    if (!vertex || !pixel)
+    {
+        if (vertex)
+            vkDestroyShaderModule(device, vertex, NULL);
+        if (pixel)
+            vkDestroyShaderModule(device, pixel, NULL);
+        if (!openFailure[0])
+            snprintf(openFailure, sizeof(openFailure), "the swap's shaders don't compile to SPIR-V");
+        return false;
+    }
     VkPipelineShaderStageCreateInfo stages[2] = {{VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO},
                                                  {VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO}};
     stages[0].stage = VK_SHADER_STAGE_VERTEX_BIT;
@@ -373,9 +432,11 @@ void MakePresentPipeline()
     info.pColorBlendState = &blend;
     info.pDynamicState = &dynamic;
     info.layout = pipelineLayout;
-    Check(vkCreateGraphicsPipelines(device, pipelineCache, 1, &info, NULL, &presentPipeline), "present pipeline");
+    bool made = Check(vkCreateGraphicsPipelines(device, pipelineCache, 1, &info, NULL, &presentPipeline),
+                      "present pipeline");
     vkDestroyShaderModule(device, vertex, NULL);
     vkDestroyShaderModule(device, pixel, NULL);
+    return made;
 }
 
 // the gamma ramp's table into its texture when it has changed (the identity's when it's the identity)
@@ -1086,17 +1147,94 @@ VkShaderModule CompileGLSL(const std::string &source, bool vertex, const char *n
 VKImage *BackColor() { return &backColor; }
 VKImage *BackDepth() { return &backDepth; }
 
-// the device, the window's surface and swapchain, the frames, the back buffer and the swap's pass
+// $GTASA_PORT_VULKAN_TEST_MASK (#4745, tests): a comma-separated list of what the devices are taken not to have, to
+// try the start on a driver that lacks it: device extension names (VK_KHR_push_descriptor ...), "dynamicRendering",
+// "vulkan1.3" (the device's version taken as 1.2), "present" (no queue presents to the window), "devices" (none listed)
+bool Masked(const char *name)
+{
+    const char *mask = getenv("GTASA_PORT_VULKAN_TEST_MASK");
+    size_t length = strlen(name);
+    while (mask && *mask)
+    {
+        const char *end = strchr(mask, ',');
+        size_t size = end ? (size_t)(end - mask) : strlen(mask);
+        if (size == length && strncmp(mask, name, length) == 0)
+            return true;
+        mask = end ? end + 1 : NULL;
+    }
+    return false;
+}
+
+bool HasDeviceExtension(VkPhysicalDevice candidate, const char *name)
+{
+    if (Masked(name))
+        return false;
+    uint32_t count = 0;
+    if (vkEnumerateDeviceExtensionProperties(candidate, NULL, &count, NULL) != VK_SUCCESS)
+        return false;
+    std::vector<VkExtensionProperties> extensions(count);
+    if (count && vkEnumerateDeviceExtensionProperties(candidate, NULL, &count, Data(extensions)) < 0)
+        return false;
+    for (uint32_t i = 0; i < count; i++)
+    {
+        if (strcmp(extensions[i].extensionName, name) == 0)
+            return true;
+    }
+    return false;
+}
+
+// what this build's architecture is called in the messages
+const char *BuildBits() { return sizeof(void *) == 4 ? "32-bit" : "64-bit"; }
+
+// Open's failure (#4745): what was made is destroyed and the reason kept
+bool Fail(const char *format, ...) __attribute__((format(printf, 1, 2)));
+bool Fail(const char *format, ...)
+{
+    char reason[1024];
+    va_list args;
+    va_start(args, format);
+    vsnprintf(reason, sizeof(reason), format, args);
+    va_end(args);
+    fprintf(stderr, "renderer: Vulkan can't start: %s\n", reason);
+    if (device)
+    {
+        vkDeviceWaitIdle(device);
+        DestroySwapchainViews();
+        if (swapchain)
+            vkDestroySwapchainKHR(device, swapchain, NULL);
+        vkDestroyDevice(device, NULL);
+    }
+    if (surface)
+        vkDestroySurfaceKHR(instance, surface, NULL);
+    if (instance)
+        vkDestroyInstance(instance, NULL);
+    device = VK_NULL_HANDLE;
+    swapchain = VK_NULL_HANDLE;
+    surface = VK_NULL_HANDLE;
+    instance = VK_NULL_HANDLE;
+    physicalDevice = VK_NULL_HANDLE;
+    swapImages.clear();
+    opening = false;
+    PortRendererFailed("%s", reason);
+    return false;
+}
+
+// the device, the window's surface and swapchain, the frames, the back buffer and the swap's pass. Every step is
+// checked: a failure says why and returns false, which the game reports (#4745)
 bool Open()
 {
     trace = getenv("GTASA_PORT_TRACE") != NULL;
     statsEnabled = getenv("GTASA_PORT_VULKAN_STATS") != NULL;
+    opening = true;
+    openFailure[0] = 0;
+    uint32_t loaderVersion = VK_API_VERSION_1_0;
+    vkEnumerateInstanceVersion(&loaderVersion);
+    if (loaderVersion < VK_API_VERSION_1_3)
+        return Fail("the Vulkan loader (libvulkan) is %u.%u.%u; 1.3 is needed", VK_API_VERSION_MAJOR(loaderVersion),
+                    VK_API_VERSION_MINOR(loaderVersion), VK_API_VERSION_PATCH(loaderVersion));
     unsigned numExtensions = 0;
     if (!PortWindowVulkanInstanceExtensions(&numExtensions, NULL))
-    {
-        fprintf(stderr, "renderer: no Vulkan on the window\n");
-        return false;
-    }
+        return Fail("the window has no Vulkan surface extensions (the window system's Vulkan support is missing)");
     std::vector<const char *> extensions(numExtensions);
     PortWindowVulkanInstanceExtensions(&numExtensions, Data(extensions));
     VkApplicationInfo application = {VK_STRUCTURE_TYPE_APPLICATION_INFO};
@@ -1106,51 +1244,108 @@ bool Open()
     instanceInfo.pApplicationInfo = &application;
     instanceInfo.enabledExtensionCount = numExtensions;
     instanceInfo.ppEnabledExtensionNames = Data(extensions);
-    if (vkCreateInstance(&instanceInfo, NULL, &instance) != VK_SUCCESS)
+    VkResult result = vkCreateInstance(&instanceInfo, NULL, &instance);
+    if (result != VK_SUCCESS)
     {
-        fprintf(stderr, "renderer: no Vulkan 1.3 instance\n");
-        return false;
+        instance = VK_NULL_HANDLE;
+        if (result == VK_ERROR_INCOMPATIBLE_DRIVER)
+            return Fail("no Vulkan driver for this %s build (VK_ERROR_INCOMPATIBLE_DRIVER: the loader found no ICD it "
+                        "could load, or none of Vulkan 1.3)",
+                        BuildBits());
+        if (result == VK_ERROR_EXTENSION_NOT_PRESENT)
+        {
+            std::string names;
+            for (unsigned i = 0; i < numExtensions; i++)
+                names += std::string(i ? ", " : "") + extensions[i];
+            return Fail("the Vulkan drivers lack the window's surface extensions (%s: VK_ERROR_EXTENSION_NOT_PRESENT)",
+                        names.c_str());
+        }
+        return Fail("vkCreateInstance failed (%s, %d)", ResultName(result), (int)result);
     }
     if (!PortWindowCreateVulkanSurface(instance, &surface))
-        return false;
+    {
+        surface = VK_NULL_HANDLE;
+        return Fail("no Vulkan surface on the window (SDL_Vulkan_CreateSurface: the window system and the driver don't "
+                    "match)");
+    }
 
-    // the first device with Vulkan 1.3, a queue that draws and presents, and VK_KHR_push_descriptor;
-    // $GTASA_PORT_VULKAN_DEVICE picks another by its number
+    // the first device with Vulkan 1.3, a queue that draws and presents, VK_KHR_swapchain, VK_KHR_push_descriptor and
+    // dynamic rendering (1.3's extended dynamic state needs nothing more); $GTASA_PORT_VULKAN_DEVICE picks another by
+    // its number. Why each other one isn't taken, for the message
     uint32_t numDevices = 0;
-    vkEnumeratePhysicalDevices(instance, &numDevices, NULL);
+    result = vkEnumeratePhysicalDevices(instance, &numDevices, NULL);
+    if (result != VK_SUCCESS && result != VK_INCOMPLETE)
+        return Fail("vkEnumeratePhysicalDevices failed (%s, %d)", ResultName(result), (int)result);
+    if (Masked("devices"))
+        numDevices = 0;
     std::vector<VkPhysicalDevice> devices(numDevices);
-    vkEnumeratePhysicalDevices(instance, &numDevices, Data(devices));
+    if (numDevices)
+    {
+        result = vkEnumeratePhysicalDevices(instance, &numDevices, Data(devices));
+        if (result != VK_SUCCESS && result != VK_INCOMPLETE)
+            return Fail("vkEnumeratePhysicalDevices failed (%s, %d)", ResultName(result), (int)result);
+    }
+    if (!numDevices)
+        return Fail("the Vulkan loader lists no device (no driver of this %s build's architecture for the GPU)",
+                    BuildBits());
     const char *wantedDevice = getenv("GTASA_PORT_VULKAN_DEVICE");
+    std::string rejected;
     for (uint32_t i = 0; i < numDevices && !physicalDevice; i++)
     {
         if (wantedDevice && (uint32_t)atoi(wantedDevice) != i)
             continue;
         VkPhysicalDeviceProperties deviceProperties;
         vkGetPhysicalDeviceProperties(devices[i], &deviceProperties);
-        if (deviceProperties.apiVersion < VK_API_VERSION_1_3)
-            continue;
-        uint32_t numFamilies = 0;
-        vkGetPhysicalDeviceQueueFamilyProperties(devices[i], &numFamilies, NULL);
-        std::vector<VkQueueFamilyProperties> families(numFamilies);
-        vkGetPhysicalDeviceQueueFamilyProperties(devices[i], &numFamilies, Data(families));
-        for (uint32_t f = 0; f < numFamilies; f++)
+        uint32_t apiVersion = Masked("vulkan1.3") ? VK_API_VERSION_1_2 : deviceProperties.apiVersion;
+        char why[256] = "";
+        if (apiVersion < VK_API_VERSION_1_3)
+            snprintf(why, sizeof(why), "Vulkan %u.%u, 1.3 needed", VK_API_VERSION_MAJOR(apiVersion),
+                     VK_API_VERSION_MINOR(apiVersion));
+        else if (!HasDeviceExtension(devices[i], VK_KHR_SWAPCHAIN_EXTENSION_NAME))
+            snprintf(why, sizeof(why), "no %s", VK_KHR_SWAPCHAIN_EXTENSION_NAME);
+        else if (!HasDeviceExtension(devices[i], VK_KHR_PUSH_DESCRIPTOR_EXTENSION_NAME))
+            snprintf(why, sizeof(why), "no %s", VK_KHR_PUSH_DESCRIPTOR_EXTENSION_NAME);
+        else
         {
-            VkBool32 presents = VK_FALSE;
-            vkGetPhysicalDeviceSurfaceSupportKHR(devices[i], f, surface, &presents);
-            if ((families[f].queueFlags & VK_QUEUE_GRAPHICS_BIT) && presents)
+            VkPhysicalDeviceVulkan13Features supported13 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES};
+            VkPhysicalDeviceFeatures2 supported = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2};
+            supported.pNext = &supported13;
+            vkGetPhysicalDeviceFeatures2(devices[i], &supported);
+            if (!supported13.dynamicRendering || Masked("dynamicRendering"))
+                snprintf(why, sizeof(why), "no dynamic rendering");
+        }
+        if (!why[0])
+        {
+            uint32_t numFamilies = 0;
+            vkGetPhysicalDeviceQueueFamilyProperties(devices[i], &numFamilies, NULL);
+            std::vector<VkQueueFamilyProperties> families(numFamilies);
+            vkGetPhysicalDeviceQueueFamilyProperties(devices[i], &numFamilies, Data(families));
+            for (uint32_t f = 0; f < numFamilies && !physicalDevice; f++)
             {
-                physicalDevice = devices[i];
-                queueFamily = f;
-                properties = deviceProperties;
-                break;
+                VkBool32 presents = VK_FALSE;
+                if (vkGetPhysicalDeviceSurfaceSupportKHR(devices[i], f, surface, &presents) != VK_SUCCESS ||
+                    Masked("present"))
+                    presents = VK_FALSE;
+                if ((families[f].queueFlags & VK_QUEUE_GRAPHICS_BIT) && presents)
+                {
+                    physicalDevice = devices[i];
+                    queueFamily = f;
+                    properties = deviceProperties;
+                }
             }
+            if (!physicalDevice)
+                snprintf(why, sizeof(why), "no queue that draws and presents to the window");
+        }
+        if (why[0])
+        {
+            char line[512];
+            snprintf(line, sizeof(line), "%s%s: %s", rejected.empty() ? "" : "; ", deviceProperties.deviceName, why);
+            rejected += line;
         }
     }
     if (!physicalDevice)
-    {
-        fprintf(stderr, "renderer: no Vulkan 1.3 device that draws to the window\n");
-        return false;
-    }
+        return Fail("no usable Vulkan device (%s)",
+                    rejected.empty() ? "GTASA_PORT_VULKAN_DEVICE names no device" : rejected.c_str());
     vkGetPhysicalDeviceFeatures(physicalDevice, &features);
     float priority = 1.0f;
     VkDeviceQueueCreateInfo queueInfo = {VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO};
@@ -1170,11 +1365,12 @@ bool Open()
     deviceInfo.enabledExtensionCount = 2;
     deviceInfo.ppEnabledExtensionNames = deviceExtensions;
     deviceInfo.pEnabledFeatures = &enabled;
-    if (vkCreateDevice(physicalDevice, &deviceInfo, NULL, &device) != VK_SUCCESS)
+    result = vkCreateDevice(physicalDevice, &deviceInfo, NULL, &device);
+    if (result != VK_SUCCESS)
     {
-        fprintf(stderr, "renderer: the Vulkan device (%s) doesn't open with dynamic rendering and push descriptors\n",
-                properties.deviceName);
-        return false;
+        device = VK_NULL_HANDLE;
+        return Fail("the Vulkan device (%s) doesn't open with dynamic rendering and push descriptors (%s, %d)",
+                    properties.deviceName, ResultName(result), (int)result);
     }
     vkGetDeviceQueue(device, queueFamily, 0, &queue);
     MemoryInit();
@@ -1191,6 +1387,26 @@ bool Open()
     fprintf(stderr, "renderer: Vulkan %u.%u.%u, %s\n", VK_API_VERSION_MAJOR(properties.apiVersion),
             VK_API_VERSION_MINOR(properties.apiVersion), VK_API_VERSION_PATCH(properties.apiVersion),
             properties.deviceName);
+    {
+        // what it runs on, for the start-up diagnostics line: the device, its driver (Vulkan 1.2's driver properties)
+        VkPhysicalDeviceDriverProperties driver = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES};
+        VkPhysicalDeviceProperties2 properties2 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2};
+        properties2.pNext = &driver;
+        vkGetPhysicalDeviceProperties2(physicalDevice, &properties2);
+        const char *types[] = {"other", "integrated GPU", "discrete GPU", "virtual GPU", "CPU (software)"};
+        PortRendererSetDescription("Vulkan %u.%u.%u, %s (%s), driver %s %s, loader %u.%u.%u",
+                                   VK_API_VERSION_MAJOR(properties.apiVersion),
+                                   VK_API_VERSION_MINOR(properties.apiVersion),
+                                   VK_API_VERSION_PATCH(properties.apiVersion), properties.deviceName,
+                                   properties.deviceType <= VK_PHYSICAL_DEVICE_TYPE_CPU ? types[properties.deviceType]
+                                                                                        : "?",
+                                   driver.driverName[0] ? driver.driverName : "?", driver.driverInfo,
+                                   VK_API_VERSION_MAJOR(loaderVersion), VK_API_VERSION_MINOR(loaderVersion),
+                                   VK_API_VERSION_PATCH(loaderVersion));
+        if (properties.deviceType == VK_PHYSICAL_DEVICE_TYPE_CPU)
+            fprintf(stderr, "renderer: Vulkan renders in software (%s): no GPU driver for this %s build was found, so "
+                    "the game will be slow (docs/linux-port.md#troubleshooting)\n", properties.deviceName, BuildBits());
+    }
     if (trace)
         fprintf(stderr, "renderer: Vulkan static buffers %s\n",
                 sharedBuffers ? "written in place" : "device-local, copied by the upload commands");
@@ -1259,14 +1475,21 @@ bool Open()
     }
     nearestSampler = MakeSampler(VK_FILTER_NEAREST);
     linearSampler = MakeSampler(VK_FILTER_LINEAR);
+    if (openFailure[0])
+        return Fail("%s", openFailure);
     swapVsync = PortRendererSwapVsync();
+    // (none yet if the surface has no size: the first present makes it)
     MakeSwapchain();
-    MakePresentPipeline();
+    if (openFailure[0] || !MakePresentPipeline())
+        return Fail("%s", openFailure);
     CreateImage(gammaImage, 256, 1, 1, VK_FORMAT_R8G8B8A8_UNORM,
                 VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT, VK_IMAGE_ASPECT_COLOR_BIT);
     MakeBackBuffer();
     TexturesInit();
     SubmitAndWait();
+    if (openFailure[0])
+        return Fail("%s", openFailure);
+    opening = false;
     return true;
 }
 

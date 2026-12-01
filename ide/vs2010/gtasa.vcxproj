@@ -817,12 +817,15 @@
     <ClInclude Include="..\..\src\Game\Pipes\PC_PlantsMgr.h" />
     <ClInclude Include="..\..\src\Game\precompiled.h" />
     <ClInclude Include="..\..\src\Game\precompiled_anim.h" />
+    <ClInclude Include="..\..\src\Game\precompiled_building.h" />
     <ClInclude Include="..\..\src\Game\precompiled_collision.h" />
     <ClInclude Include="..\..\src\Game\precompiled_empty.h" />
     <ClInclude Include="..\..\src\Game\precompiled_maths.h" />
     <ClInclude Include="..\..\src\Game\precompiled_mfirst.h" />
     <ClInclude Include="..\..\src\Game\precompiled_mtimer.h" />
+    <ClInclude Include="..\..\src\Game\precompiled_pipes.h" />
     <ClInclude Include="..\..\src\Game\precompiled_placeable.h" />
+    <ClInclude Include="..\..\src\Game\precompiled_script.h" />
     <ClInclude Include="..\..\src\Game\precompiled_short.h" />
     <ClInclude Include="..\..\src\Game\precompiled_streaming.h" />
     <ClInclude Include="..\..\src\Game\precompiled_taskattack.h" />

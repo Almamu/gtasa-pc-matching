@@ -4,7 +4,8 @@
 // Keys are translated as osw.cpp's gtaTranslateKey translates Windows' virtual keys: the named keys to RsKeyCodes, and
 // the rest to the character MapVirtualKey gives (an upper-case letter, a digit, the unshifted punctuation). The window
 // is made for a GL ES 2.0 context with 24-bit depth and 8-bit stencil, as Android's driver wants (Android's Linux
-// port, port/linux/platform/SDL.cpp, asks SDL for the same); the renderer creates it and swaps in PortWindowSwap.
+// port, port/linux/platform/SDL.cpp, asks SDL for the same); it is made with the window, through the first of SDL's GL
+// paths that gives a context which draws (StartGL, #4745), the renderer takes it and swaps in PortWindowSwap.
 //
 // The pads are SDL's game controllers, shaped as the DirectInput pad PC's defaults are written for (a PlayStation 2
 // pad on a USB adapter, as ControllerConfig.cpp's UpdateJoyInConfigMenus_ButtonDown names its buttons), and SDL's
@@ -504,18 +505,25 @@ int PortWindowGetVideoModes(PortVideoMode *modes, int maxModes)
     return count;
 }
 
-void *PortWindowCreate(const char *title, int width, int height, bool fullScreen)
+namespace {
+
+// why PortWindowCreate last failed (#4745)
+std::string lastError;
+
+// the game's window, made for Vulkan or for GL (depthStencil: the GL config with 24-bit depth and 8-bit stencil)
+SDL_Window *MakeWindow(const char *title, int width, int height, bool fullScreen, bool depthStencil)
 {
     Uint32 flags = SDL_WINDOW_HIDDEN | (fullScreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
     if (vulkanWindow)
         // the Vulkan backend's (#4685, #4687): its surface on the window, made by the backend
         flags |= SDL_WINDOW_VULKAN;
     else {
+        SDL_GL_ResetAttributes();
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
-        SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
-        SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
+        SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, depthStencil ? 24 : 0);
+        SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, depthStencil ? 8 : 0);
         flags |= SDL_WINDOW_OPENGL;
     }
     // the test runs' offscreen driver (a GPU with no display): its window's EGL surface is a pbuffer made at the size
@@ -528,21 +536,278 @@ void *PortWindowCreate(const char *title, int width, int height, bool fullScreen
     const bool offscreen = driver && strcmp(driver, "offscreen") == 0 &&
                            SDL_GetDesktopDisplayMode(chosenDisplay, &desktop) == 0 &&
                            (desktop.w > width || desktop.h > height);
-    window = SDL_CreateWindow(title, SDL_WINDOWPOS_CENTERED_DISPLAY(chosenDisplay),
-                              SDL_WINDOWPOS_CENTERED_DISPLAY(chosenDisplay),
-                              offscreen && desktop.w > width ? desktop.w : width,
-                              offscreen && desktop.h > height ? desktop.h : height, flags);
-    if (!window)
-        fprintf(stderr, "SDL_CreateWindow: %s\n", SDL_GetError());
-    else if (offscreen) {
-        SDL_SetWindowSize(window, width, height);
+    SDL_Window *made = SDL_CreateWindow(title, SDL_WINDOWPOS_CENTERED_DISPLAY(chosenDisplay),
+                                        SDL_WINDOWPOS_CENTERED_DISPLAY(chosenDisplay),
+                                        offscreen && desktop.w > width ? desktop.w : width,
+                                        offscreen && desktop.h > height ? desktop.h : height, flags);
+    if (made && offscreen) {
+        SDL_SetWindowSize(made, width, height);
         if (getenv("GTASA_PORT_TRACE"))
             fprintf(stderr, "SDL2: offscreen surface %dx%d for a %dx%d window\n", desktop.w > width ? desktop.w : width,
                     desktop.h > height ? desktop.h : height, width, height);
     }
+    return made;
+}
+
+// ---- the GL context's start (#4745): SDL's GL paths tried in turn, and the context checked before it's taken ----
+
+typedef const unsigned char *(*GetStringFunction)(unsigned);
+typedef unsigned (*GetErrorFunction)();
+typedef void (*ClearColorFunction)(float, float, float, float);
+typedef void (*ClearFunction)(unsigned);
+typedef void (*GenFunction)(int, unsigned *);
+typedef void (*BindFunction)(unsigned, unsigned);
+typedef void (*StorageFunction)(unsigned, unsigned, int, int);
+typedef void (*AttachFunction)(unsigned, unsigned, unsigned, unsigned);
+typedef unsigned (*StatusFunction)(unsigned);
+typedef void (*ReadPixelsFunction)(int, int, int, int, unsigned, unsigned, void *);
+typedef void (*ViewportFunction)(int, int, int, int);
+
+bool IsSoftwareRenderer(const char *renderer)
+{
+    return renderer && (strstr(renderer, "llvmpipe") || strstr(renderer, "softpipe") || strstr(renderer, "swrast") ||
+                        strstr(renderer, "Software Rasterizer"));
+}
+
+// The context just made, current on this thread: it must answer glGetString, give GL ES 3.0's glBlitFramebuffer if the
+// window has no depth and stencil of its own (the back buffer then has them, rwmbr_gl.cpp), and draw: a framebuffer
+// cleared to green must read back green (a context of a vendor library that loads but has no driver behind it draws
+// nothing, which is a black window). Else false with why. What it is goes to the diagnostics line.
+bool CheckGLContext(bool depthStencil, std::string &why)
+{
+    GetStringFunction getString = (GetStringFunction)SDL_GL_GetProcAddress("glGetString");
+    GetErrorFunction getError = (GetErrorFunction)SDL_GL_GetProcAddress("glGetError");
+    if (!getString || !getError) {
+        why = "the context has no glGetString";
+        return false;
+    }
+    const char *version = (const char *)getString(0x1f02);   // GL_VERSION
+    const char *vendor = (const char *)getString(0x1f00);    // GL_VENDOR
+    const char *renderer = (const char *)getString(0x1f01);  // GL_RENDERER
+    if (!version) {
+        char text[64];
+        snprintf(text, sizeof(text), "glGetString(GL_VERSION) gives nothing (GL error 0x%x)", getError());
+        why = text;
+        return false;
+    }
+    int major = 0, minor = 0;
+    if (sscanf(version, "OpenGL ES %d.%d", &major, &minor) != 2)
+        major = 2;
+    bool blit = major >= 3 && SDL_GL_GetProcAddress("glBlitFramebuffer");
+    if (!blit && !depthStencil) {
+        why = std::string("no depth and stencil in the window's config and no GL ES 3.0 glBlitFramebuffer (") +
+              version + ") for a back buffer with them";
+        return false;
+    }
+
+    // the draw test: a 4x4 RGBA4 renderbuffer (GL ES 2.0 core) cleared to green and read back
+    GenFunction genFramebuffers = (GenFunction)SDL_GL_GetProcAddress("glGenFramebuffers");
+    GenFunction genRenderbuffers = (GenFunction)SDL_GL_GetProcAddress("glGenRenderbuffers");
+    GenFunction deleteFramebuffers = (GenFunction)SDL_GL_GetProcAddress("glDeleteFramebuffers");
+    GenFunction deleteRenderbuffers = (GenFunction)SDL_GL_GetProcAddress("glDeleteRenderbuffers");
+    BindFunction bindFramebuffer = (BindFunction)SDL_GL_GetProcAddress("glBindFramebuffer");
+    BindFunction bindRenderbuffer = (BindFunction)SDL_GL_GetProcAddress("glBindRenderbuffer");
+    StorageFunction storage = (StorageFunction)SDL_GL_GetProcAddress("glRenderbufferStorage");
+    AttachFunction attach = (AttachFunction)SDL_GL_GetProcAddress("glFramebufferRenderbuffer");
+    StatusFunction status = (StatusFunction)SDL_GL_GetProcAddress("glCheckFramebufferStatus");
+    ClearColorFunction clearColor = (ClearColorFunction)SDL_GL_GetProcAddress("glClearColor");
+    ClearFunction clear = (ClearFunction)SDL_GL_GetProcAddress("glClear");
+    ReadPixelsFunction readPixels = (ReadPixelsFunction)SDL_GL_GetProcAddress("glReadPixels");
+    ViewportFunction viewport = (ViewportFunction)SDL_GL_GetProcAddress("glViewport");
+    const char *drawTest = "not run";
+    if (genFramebuffers && genRenderbuffers && deleteFramebuffers && deleteRenderbuffers && bindFramebuffer &&
+        bindRenderbuffer && storage && attach && status && clearColor && clear && readPixels && viewport) {
+        unsigned framebuffer = 0, colour = 0;
+        genFramebuffers(1, &framebuffer);
+        genRenderbuffers(1, &colour);
+        bindRenderbuffer(0x8d41, colour);              // GL_RENDERBUFFER
+        storage(0x8d41, 0x8056, 4, 4);                 // GL_RGBA4
+        bindFramebuffer(0x8d40, framebuffer);          // GL_FRAMEBUFFER
+        attach(0x8d40, 0x8ce0, 0x8d41, colour);        // GL_COLOR_ATTACHMENT0
+        if (status(0x8d40) == 0x8cd5) {                // GL_FRAMEBUFFER_COMPLETE
+            unsigned char pixel[4] = {0x55, 0x55, 0x55, 0x55};
+            viewport(0, 0, 4, 4);
+            clearColor(0.0f, 1.0f, 0.0f, 1.0f);
+            clear(0x4000);                             // GL_COLOR_BUFFER_BIT
+            readPixels(1, 1, 1, 1, 0x1908, 0x1401, pixel);  // GL_RGBA, GL_UNSIGNED_BYTE
+            if (pixel[0] > 0x20 || pixel[1] < 0xe0 || pixel[2] > 0x20) {
+                char text[160];
+                snprintf(text, sizeof(text), "the context doesn't draw: a framebuffer cleared to green reads back "
+                         "%02x%02x%02x (GL error 0x%x)", pixel[0], pixel[1], pixel[2], getError());
+                why = text;
+            } else
+                drawTest = "ok";
+        } else
+            drawTest = "skipped (an RGBA4 framebuffer isn't complete)";
+        bindFramebuffer(0x8d40, 0);
+        bindRenderbuffer(0x8d41, 0);
+        deleteFramebuffers(1, &framebuffer);
+        deleteRenderbuffers(1, &colour);
+        clearColor(0.0f, 0.0f, 0.0f, 0.0f);
+        while (getError() != 0) {
+        }
+        if (!why.empty())
+            return false;
+    }
+    bool software = IsSoftwareRenderer(renderer);
+    PortDiagnosticsSetGL(software, "%s, %s, %s%s%s", version, vendor ? vendor : "?", renderer ? renderer : "?",
+                         blit ? "" : ", no GL ES 3.0 blit (drawn unscaled)", software ? ", software rendering" : "");
+    if (getenv("GTASA_PORT_TRACE"))
+        fprintf(stderr, "SDL2: GL context %s / %s / %s, draw test %s\n", version, vendor, renderer, drawTest);
+    if (software)
+        fprintf(stderr, "renderer: OpenGL renders in software (%s): no GPU driver for this %d-bit build was found, so "
+                "the game will be slow (docs/linux-port.md#troubleshooting)\n", renderer, (int)sizeof(void *) * 8);
+    if (!blit)
+        fprintf(stderr, "renderer: %s has no GL ES 3.0 glBlitFramebuffer: the game is drawn unscaled, bottom left\n",
+                version);
+    return true;
+}
+
+// the X11 GL API SDL's video device was made with ("1": EGL, "0": SDL's default, GLX where it gives GL ES, else EGL):
+// SDL reads the hint as it makes the device, so another one needs the video subsystem started again
+std::string deviceEgl;
+
+// One of SDL's GL paths: the video driver (NULL: as it is), X11's EGL ("1") or SDL's default ("0"), and the GL config
+// with or without depth and stencil. The window and its checked context, or false with why
+bool TryGLPath(const char *title, int width, int height, bool fullScreen, const char *driver, const char *forceEgl,
+               bool depthStencil, std::string &why)
+{
+    const char *now = SDL_GetCurrentVideoDriver();
+    std::string current = now ? now : "";
+    std::string wanted = driver ? driver : current;
+    if (wanted != current || deviceEgl != forceEgl) {
+        // over the environment's SDL_VIDEO_X11_FORCE_EGL
+        SDL_SetHintWithPriority(SDL_HINT_VIDEO_X11_FORCE_EGL, forceEgl, SDL_HINT_OVERRIDE);
+        SDL_VideoQuit();
+        if (SDL_VideoInit(wanted.empty() ? NULL : wanted.c_str()) != 0) {
+            why = std::string("SDL_VideoInit: ") + SDL_GetError();
+            if (SDL_VideoInit(current.empty() ? NULL : current.c_str()) != 0)
+                fprintf(stderr, "SDL2: video driver %s again: %s\n", current.c_str(), SDL_GetError());
+            return false;
+        }
+        deviceEgl = forceEgl;
+        chosenDisplay = chosenDisplay < SDL_GetNumVideoDisplays() ? chosenDisplay : 0;
+    }
+    window = MakeWindow(title, width, height, fullScreen, depthStencil);
+    if (!window) {
+        why = std::string("SDL_CreateWindow: ") + SDL_GetError();
+        return false;
+    }
+    context = SDL_GL_CreateContext(window);
+    if (!context) {
+        why = std::string("SDL_GL_CreateContext: ") + SDL_GetError();
+    } else if (SDL_GL_MakeCurrent(window, context) != 0) {
+        why = std::string("SDL_GL_MakeCurrent: ") + SDL_GetError();
+    } else if (CheckGLContext(depthStencil, why))
+        return true;
+    if (context)
+        SDL_GL_DeleteContext(context);
+    context = NULL;
+    SDL_DestroyWindow(window);
+    window = NULL;
+    return false;
+}
+
+// The GL window and context: SDL's own path first; then, as each can fail where another works (a 32-bit libglvnd with
+// no 32-bit vendor library for GLX or for EGL, an EGL that has no X11 or Wayland platform), X11's other GL API (EGL for
+// GLX, or GLX for EGL), the other window system (Wayland for X11 or X11 for Wayland, when its display is there), and a
+// config with no depth and stencil (the back buffer has its own when GL ES 3.0's blit is there). Each path tried and
+// why it failed is kept for the message (lastError)
+bool StartGL(const char *title, int width, int height, bool fullScreen)
+{
+    const char *driver = SDL_GetCurrentVideoDriver();
+    std::string original = driver ? driver : "";
+    const char *forced = SDL_GetHint(SDL_HINT_VIDEO_X11_FORCE_EGL);
+    bool x11 = original == "x11";
+    bool egl = forced && atoi(forced) != 0;
+    deviceEgl = egl ? "1" : "0";
+    struct Path
+    {
+        std::string driver;    // empty: the original
+        const char *forceEgl;  // NULL: as it was (the environment's SDL_VIDEO_X11_FORCE_EGL, or SDL's default)
+        bool depthStencil;
+        const char *label;
+    };
+    std::vector<Path> paths;
+    Path first = {"", NULL, true, ""};
+    paths.push_back(first);
+    if (!getenv("GTASA_PORT_GL_ONE_PATH")) {
+        if (x11) {
+            Path other = {"", egl ? "0" : "1", true, egl ? "GLX" : "EGL"};
+            paths.push_back(other);
+        }
+        if (x11 && getenv("WAYLAND_DISPLAY")) {
+            Path wayland = {"wayland", NULL, true, ""};
+            paths.push_back(wayland);
+        } else if (original == "wayland" && getenv("DISPLAY")) {
+            Path glx = {"x11", "0", true, "GLX"}, eglX11 = {"x11", "1", true, "EGL"};
+            paths.push_back(eglX11);
+            paths.push_back(glx);
+        }
+        Path noDepth = {original, NULL, false, "no depth/stencil"};
+        paths.push_back(noDepth);
+    }
+    lastError.clear();
+    for (size_t i = 0; i < paths.size(); i++) {
+        const Path &path = paths[i];
+        std::string why;
+        // the path's name: the video driver, and X11's GL API
+        const char *driverName = path.driver.empty() ? original.c_str() : path.driver.c_str();
+        std::string name = driverName[0] ? driverName : "?";
+        if (path.label[0])
+            name += std::string(" (") + path.label + ")";
+        else if (strcmp(driverName, "x11") == 0)
+            name += egl ? " (EGL)" : " (SDL's choice of GLX or EGL)";
+        const char *forceEgl = path.forceEgl ? path.forceEgl : egl ? "1" : "0";
+        if (TryGLPath(title, width, height, fullScreen, path.driver.empty() ? NULL : path.driver.c_str(), forceEgl,
+                      path.depthStencil, why)) {
+            if (i > 0)
+                fprintf(stderr, "SDL2: GL started on %s, after: %s\n", name.c_str(), lastError.c_str());
+            return true;
+        }
+        fprintf(stderr, "SDL2: GL on %s: %s\n", name.c_str(), why.c_str());
+        if (!lastError.empty())
+            lastError += "; ";
+        lastError += name + ": " + why;
+    }
+    // back as it was, for the message box
+    const char *now = SDL_GetCurrentVideoDriver();
+    if (!original.empty() && (!now || original != now || deviceEgl != (egl ? "1" : "0"))) {
+        SDL_SetHintWithPriority(SDL_HINT_VIDEO_X11_FORCE_EGL, egl ? "1" : "0", SDL_HINT_OVERRIDE);
+        SDL_VideoQuit();
+        SDL_VideoInit(original.c_str());
+        deviceEgl = egl ? "1" : "0";
+    }
+    return false;
+}
+
+}  // namespace
+
+void *PortWindowCreate(const char *title, int width, int height, bool fullScreen)
+{
+    lastError.clear();
     windowFullScreen = fullScreen;
+    if (vulkanWindow) {
+        window = MakeWindow(title, width, height, fullScreen, true);
+        if (!window) {
+            // SDL couldn't load the Vulkan loader, or no driver gives the window system's surface: most often no Vulkan
+            // driver of this build's architecture is installed
+            char text[512];
+            snprintf(text, sizeof(text), "SDL can't make a Vulkan window (no Vulkan driver for this %d-bit build?): %s",
+                     (int)sizeof(void *) * 8, SDL_GetError());
+            lastError = text;
+            fprintf(stderr, "SDL_CreateWindow: %s\n", lastError.c_str());
+        }
+        return window;
+    }
+    if (!StartGL(title, width, height, fullScreen)) {
+        PortDiagnosticsSetGL(false, "failed: %s", lastError.c_str());
+        return NULL;
+    }
     return window;
 }
+
+const char *PortWindowLastError() { return lastError.c_str(); }
 
 void PortWindowSetDisplay(int display)
 {
@@ -860,6 +1125,22 @@ void PortWindowSwap(bool vsync)
         else if (getenv("GTASA_PORT_TRACE"))
             fprintf(stderr, "SDL2: swap interval %d\n", interval);
     }
+    // the first swaps' errors (#4745): a surface that never shows (eglSwapBuffers failing on a window system its EGL
+    // platform isn't) is a black window, said here once
+    static int checkedSwaps;
+    if (checkedSwaps < 3) {
+        checkedSwaps++;
+        SDL_ClearError();
+        SDL_GL_SwapWindow(window);
+        const char *error = SDL_GetError();
+        static bool said;
+        if (error && *error && !said) {
+            said = true;
+            fprintf(stderr, "renderer: the swap failed, the window may show nothing: %s (video driver %s; "
+                    "gta_sa --diagnose)\n", error, SDL_GetCurrentVideoDriver());
+        }
+        return;
+    }
     SDL_GL_SwapWindow(window);
 }
 
@@ -969,6 +1250,9 @@ int PortWindowRenderCheck()
 void PortWindowMessageBox(bool error, const char *title, const char *text)
 {
     fprintf(stderr, "%s: %s: %s\n", error ? "error" : "warning", title ? title : "", text ? text : "");
+    // tests on a virtual display: no box to wait on
+    if (getenv("GTASA_PORT_NO_MESSAGE_BOX"))
+        return;
     SDL_ShowSimpleMessageBox(error ? SDL_MESSAGEBOX_ERROR : SDL_MESSAGEBOX_WARNING, title, text, window);
 }
 

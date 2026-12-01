@@ -53,6 +53,7 @@ RwDevice *_rwDeviceGetHandle(void);
 bool RQHasBackend(const char *name);
 bool RQSelectBackend(const char *name);
 bool RQBackendWantsVulkanWindow();
+const char *RQSelectedBackend();
 #endif
 
 bool PortRenderBackendLinked(const char *name)
@@ -73,6 +74,35 @@ bool PortRenderBackendSelect(const char *name)
     return true;
 #else
     return false;
+#endif
+}
+
+// ---- the renderer that runs, and why it didn't start (#4745) ----
+
+const char *PortRenderSelected()
+{
+#ifdef GTASA_PORT_GLES2
+    return RQSelectedBackend();
+#else
+    return "null";
+#endif
+}
+
+const char *PortRenderDescription()
+{
+#ifdef GTASA_PORT_GLES2
+    return PortRendererDescription();
+#else
+    return "";
+#endif
+}
+
+const char *PortRenderFailure()
+{
+#ifdef GTASA_PORT_GLES2
+    return PortRendererFailure();
+#else
+    return "";
 #endif
 }
 

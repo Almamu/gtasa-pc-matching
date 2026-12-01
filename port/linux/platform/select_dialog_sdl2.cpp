@@ -18,6 +18,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <string>
+#include <vector>
+
 #include "dialog_font.h"
 
 namespace {
@@ -26,7 +29,11 @@ namespace {
 const Uint32 FACE = 0xd4d0c8, LIGHT = 0xffffff, SHADOW = 0x808080, DARK = 0x404040, BLACK = 0x000000,
              WHITE = 0xffffff, HIGHLIGHT = 0x0a246a, GREYTEXT = 0x808080;
 
-const int WIDTH = 384, HEIGHT = 200;
+// the window's height grows by the note's lines (#4745): what the last start's renderer said, under the lists
+const int WIDTH = 384, BASE_HEIGHT = 200, NOTE_LINES = 3, NOTE_COLUMNS = (WIDTH - 24) / 8,
+          MAX_HEIGHT = BASE_HEIGHT + NOTE_LINES * 16 + 8;
+int HEIGHT = BASE_HEIGHT;
+const Uint32 NOTE = 0x800000;  // a dark red
 const int GLYPH_W = 8, GLYPH_H = 16, ROW_H = 18;
 
 struct Rect
@@ -37,14 +44,42 @@ struct Rect
 
 enum Control { COMBO_DISPLAY, COMBO_MODE, COMBO_RENDERER, BUTTON_OK, BUTTON_EXIT, NUM_CONTROLS };
 
-const Rect controls[NUM_CONTROLS] = {
+Rect controls[NUM_CONTROLS] = {
     {12, 34, 360, 22}, {12, 62, 360, 22}, {12, 114, 360, 22}, {64, 160, 88, 26}, {232, 160, 88, 26},
 };
+const int BUTTON_Y = 160;
+
+// the note, wrapped at spaces into at most NOTE_LINES lines (the last cut short with "...")
+std::vector<std::string> noteLines;
+
+void WrapNote(const char *note)
+{
+    noteLines.clear();
+    std::string rest = note;
+    while (!rest.empty() && (int)noteLines.size() < NOTE_LINES) {
+        size_t cut = rest.size();
+        if ((int)cut > NOTE_COLUMNS) {
+            cut = rest.rfind(' ', NOTE_COLUMNS);
+            if (cut == std::string::npos || cut == 0)
+                cut = NOTE_COLUMNS;
+        }
+        std::string line = rest.substr(0, cut);
+        rest.erase(0, cut);
+        while (!rest.empty() && rest[0] == ' ')
+            rest.erase(0, 1);
+        if (!rest.empty() && (int)noteLines.size() == NOTE_LINES - 1)
+            line = line.substr(0, NOTE_COLUMNS - 3) + "...";
+        noteLines.push_back(line);
+    }
+    int extra = noteLines.empty() ? 0 : (int)noteLines.size() * 16 + 8;
+    HEIGHT = BASE_HEIGHT + extra;
+    controls[BUTTON_OK].y = controls[BUTTON_EXIT].y = BUTTON_Y + extra;
+}
 
 struct State
 {
     PortSelectionDialog *dialog;
-    Uint32 pixels[WIDTH * HEIGHT];
+    Uint32 pixels[WIDTH * MAX_HEIGHT];
     int focus;
     int open;    // the combo whose list is open, or -1
     int hot;     // the open list's item under the mouse (or chosen by the keys)
@@ -221,6 +256,8 @@ void Draw(State &s)
     DrawCombo(s, COMBO_DISPLAY);
     DrawCombo(s, COMBO_MODE);
     DrawCombo(s, COMBO_RENDERER);
+    for (size_t i = 0; i < noteLines.size(); i++)
+        Text(s, 12, 144 + (int)i * 16, noteLines[i].c_str(), NOTE);
     DrawButton(s, BUTTON_OK, "OK");
     DrawButton(s, BUTTON_EXIT, "EXIT");
     DrawOpenList(s);
@@ -320,6 +357,9 @@ bool PortWindowSelectionDialog(PortSelectionDialog *dialog)
     const char *automatic = getenv("GTASA_PORT_SELECT");
     const char *shot = getenv("GTASA_PORT_SELECT_SHOT");
     const char *openList = getenv("GTASA_PORT_SELECT_OPEN");
+    WrapNote(dialog->note);
+    if (dialog->note[0])
+        fprintf(stderr, "selection: %s\n", dialog->note);
 
     SDL_Window *window = SDL_CreateWindow("Device Selection", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, WIDTH,
                                           HEIGHT, SDL_WINDOW_HIDDEN);

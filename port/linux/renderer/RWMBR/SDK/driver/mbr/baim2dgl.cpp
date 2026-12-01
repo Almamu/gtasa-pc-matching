@@ -80,7 +80,11 @@ inline void SetupScreenSpaceProjection()
             emu_glScalef(1.0f, -1.0f, 1.0f);
 
         emu_glScaled(2.0 / frameBuffer->width, -2.0 / frameBuffer->height, 1.0);
-        emu_glTranslated(frameBuffer->width * -0.5, frameBuffer->height * -0.5, 0.0);
+        // PC: D3D9's pixel centres are at whole screen coordinates, GL's half way between them, so a vertex is drawn
+        // half a pixel right and down, where D3D9 put it (#4744). Without it, CShadowCamera's resample and blur passes
+        // (D3D9's half texel in their texture coordinates, TEXELOFFSET) sampled texel centres: no blur, and the
+        // real-time shadow moved a texel each pass, a quarter of a metre in all
+        emu_glTranslated(frameBuffer->width * -0.5 + 0.5, frameBuffer->height * -0.5 + 0.5, 0.0);
     }
 
     emu_glMatrixMode(EMU_MATRIXMODE_VIEW);
