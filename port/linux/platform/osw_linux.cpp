@@ -401,6 +401,112 @@ RwUInt8 isCurrentModeFullscreen()
 }
 
 // osw.cpp's single-monitor path: the front end's resolution if it's a mode, else the first 800x600x32 one
+// ---- the start-up selection window (#4686) ----
+//
+// PC's psSelectDevice shows its device selection dialog (resource 104) only when there's more than one adapter; the
+// non-matching builds show it on every start, with the renderer as a third choice. Here it comes before the game's
+// window opens, as the window is made for the renderer (GL or Vulkan): PortSelectDevice, from main. The choices are
+// saved where osw.cpp keeps its registry values (settings.ini's [GTA:San Andreas]: Renderer, Display), and the mode
+// is the menu's resolution (gta_sa.set's, FrontEndMenuManager.m_PrefsResolution), so the next start offers them again.
+
+// stubs/render_null.cpp: the render queue's backends linked in (rq/RQBackend.h, #4685)
+bool PortRenderBackendLinked(const char *name);
+bool PortRenderBackendSelect(const char *name);
+
+namespace {
+
+// the renderers the Linux port offers (no D3D9: user, 2026-12-01), by the render queue backend's name
+const struct
+{
+    const char *backend;
+    const char *label;
+} rendererOptions[] = {
+    {"gles2", "OpenGL"},
+    {"vulkan", "Vulkan"},
+};
+
+const char SETTINGS_SECTION[] = "GTA:San Andreas";
+
+// the dialog's mode, or -1 when it didn't run: psSelectDevice takes it
+RwInt32 dialogMode = -1;
+
+// a display's modes, labelled as Resolutions (osw.cpp) labels PC's, with the menu's resolution selected (else 800x600)
+void ListDialogModes(PortSelectionDialog *dialog)
+{
+    PortVideoMode modes[PortSelectionDialog::MAX_ITEMS];
+    dialog->numModes = PortWindowGetVideoModes(modes, PortSelectionDialog::MAX_ITEMS);
+    dialog->mode = 0;
+    for (int i = 0; i < dialog->numModes; i++) {
+        float aspect = (float)modes[i].height / modes[i].width;
+        const char *kind = aspect == 0.75f || aspect == 0.8f                                 ? " (FULLSCREEN)"
+                           : aspect == 0.6f || aspect == 0.625f || aspect == 0.5625f ? " (WIDESCREEN)"
+                                                                                       : "";
+        snprintf(dialog->modes[i].label, sizeof(dialog->modes[i].label), "%d x %d x %d%s", modes[i].width,
+                 modes[i].height, modes[i].depth, kind);
+        dialog->modes[i].enabled = true;
+        if (modes[i].width == 800 && modes[i].height == 600 && dialog->mode == 0)
+            dialog->mode = i;
+    }
+    if (FrontEndMenuManager.m_PrefsResolutionDisp > 0 && FrontEndMenuManager.m_PrefsResolutionDisp < dialog->numModes)
+        dialog->mode = FrontEndMenuManager.m_PrefsResolutionDisp;
+}
+
+}  // namespace
+
+// From main, before the game's window: the display, the mode and the renderer, from the window or (headless, or
+// $GTASA_PORT_SELECT=skip) the saved ones. $GTASA_RENDERER names a renderer to select first ("gles2", "vulkan").
+// False for EXIT
+bool PortSelectDevice()
+{
+    static PortSelectionDialog dialog;
+    memset(&dialog, 0, sizeof(dialog));
+    dialog.listModes = ListDialogModes;
+
+    int display = 0;
+    PortSettingsGetInt(SETTINGS_SECTION, "Display", &display);
+    dialog.numDisplays = PortWindowGetNumDisplays();
+    if (dialog.numDisplays > PortSelectionDialog::MAX_ITEMS)
+        dialog.numDisplays = PortSelectionDialog::MAX_ITEMS;
+    for (int i = 0; i < dialog.numDisplays; i++) {
+        PortWindowGetDisplayName(i, dialog.displays[i].label, sizeof(dialog.displays[i].label));
+        dialog.displays[i].enabled = true;
+    }
+    dialog.display = display >= 0 && display < dialog.numDisplays ? display : 0;
+    PortWindowSetDisplay(dialog.display);
+    ListDialogModes(&dialog);
+
+    char saved[32] = "";
+    PortSettingsGetString(SETTINGS_SECTION, "Renderer", saved, sizeof(saved));
+    if (getenv("GTASA_RENDERER"))
+        snprintf(saved, sizeof(saved), "%s", getenv("GTASA_RENDERER"));
+    dialog.renderer = -1;
+    dialog.numRenderers = sizeof(rendererOptions) / sizeof(rendererOptions[0]);
+    for (int i = 0; i < dialog.numRenderers; i++) {
+        PortSelectionItem &item = dialog.renderers[i];
+        item.enabled = PortRenderBackendLinked(rendererOptions[i].backend);
+        snprintf(item.label, sizeof(item.label), "%s%s", rendererOptions[i].label,
+                 item.enabled ? "" : " (not in this build)");
+        if (item.enabled && (dialog.renderer < 0 || strcmp(saved, rendererOptions[i].backend) == 0))
+            dialog.renderer = i;
+    }
+
+    const char *select = getenv("GTASA_PORT_SELECT");
+    if (!(select && strcmp(select, "skip") == 0) && !PortWindowSelectionDialog(&dialog))
+        return false;
+
+    PortSettingsSetInt(SETTINGS_SECTION, "Display", dialog.display);
+    PortWindowSetDisplay(dialog.display);
+    dialogMode = dialog.numModes > 0 ? dialog.mode : -1;
+    if (dialog.renderer >= 0) {
+        PortSettingsSetString(SETTINGS_SECTION, "Renderer", rendererOptions[dialog.renderer].backend);
+        PortRenderBackendSelect(rendererOptions[dialog.renderer].backend);
+    }
+    if (getenv("GTASA_PORT_TRACE"))
+        fprintf(stderr, "selection: display %d, mode %d, renderer %s\n", dialog.display, dialogMode,
+                dialog.renderer >= 0 ? rendererOptions[dialog.renderer].backend : "none");
+    return true;
+}
+
 RwBool psSelectDevice()
 {
     RwVideoMode vm;
@@ -409,7 +515,14 @@ RwBool psSelectDevice()
 
     char **modes = GetVideoModeStringArray_();
     RwInt32 numModes = RwEngineGetNumVideoModes();
-    if (FrontEndMenuManager.m_PrefsResolutionDisp > 0 && FrontEndMenuManager.m_PrefsResolutionDisp < numModes &&
+    if (dialogMode >= 0 && dialogMode < numModes) {
+        // the selection window's (#4686), which the menu's resolution then keeps (gta_sa.set)
+        GcurSelVM = dialogMode;
+        if (FrontEndMenuManager.m_PrefsResolution != dialogMode || FrontEndMenuManager.m_PrefsResolutionDisp != dialogMode) {
+            FrontEndMenuManager.m_PrefsResolution = FrontEndMenuManager.m_PrefsResolutionDisp = dialogMode;
+            FrontEndMenuManager.SaveSettings();
+        }
+    } else if (FrontEndMenuManager.m_PrefsResolutionDisp > 0 && FrontEndMenuManager.m_PrefsResolutionDisp < numModes &&
         modes[FrontEndMenuManager.m_PrefsResolutionDisp]) {
         FrontEndMenuManager.m_PrefsResolution = FrontEndMenuManager.m_PrefsResolutionDisp;
         GcurSelVM = FrontEndMenuManager.m_PrefsResolutionDisp;
@@ -1495,6 +1608,13 @@ int main(int argc, char **argv)
 
     for (int i = 1; i < argc; i++)
         RsEventHandler(rsPREINITCOMMANDLINE, argv[i]);
+
+    // the non-matching builds' selection window, on every start (#4686): EXIT ends the game here, as PC's dialog's
+    // does in psSelectDevice
+    if (!PortSelectDevice()) {
+        RsEventHandler(rsTERMINATE, NULL);
+        return 0;
+    }
 
     PSGLOBAL(m_field0) = PortWindowCreate(RsGlobal.appName, RsGlobal.screenWidth, RsGlobal.screenHeight, false);
     if (!PSGLOBAL(m_field0))

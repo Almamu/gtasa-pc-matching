@@ -434,6 +434,35 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   Point and spot lights go through the same light indices but
   no shader draws them (PC's game lights atomics with directionals only).
 
+### Renderer options: the backends and the selection window (#4682)
+
+The render queue's backend is chosen at start-up (#4685): RWMBR's queue (`rq/`) runs one backend's commands,
+factories (`RQTexture::Create` ...) and glue (the context on the window, the swap). A backend is written as if it were
+the only one, under the same names: GL ES 2's is `rq/es2` plus `glue/rwmbr_gl.cpp` (split from `rwmbr_os.cpp`, whose
+OS layer, back-buffer size, vsync and gamma table every backend shares), and Vulkan's will be `rq/vulkan` (#4687).
+CMake compiles each backend's units as a set (`GTASA_RQ_BACKENDS`), and `tools/prefix-backend.py` links the set into
+one object (`-r`) and renames every global symbol it defines with the set's prefix (`objcopy --redefine-syms`), so the
+sets link side by side. Each set compiles `rq/RQBackendTable.cpp`, which fills an `RQBackend` (`rq/RQBackend.h`) with
+the set's own functions; the common code calls them through `rq/RQBackend.cpp`'s dispatchers, and `RenderQueue`'s
+constructor copies the selected set's commands. The script fails a set that refers to a dispatcher (an entry it
+lacks). `RQCaps` and `RQMaxBones` are shared, defined in `RQBackend.cpp`. A backend that draws on a Vulkan surface
+says so (`RQ_BACKEND_VULKAN_WINDOW`), and the window is made for it (`PortWindowUseVulkan`). Until rq/vulkan is in,
+`-DGTASA_PORT_RQ_TEST_BACKEND=ON` links GL ES 2's set a second time as "vulkan" (prefix `vulkanstub_`), the test of
+two backends of the same names in one executable; without it Vulkan is listed greyed, "(not in this build)".
+
+The selection window (#4686) is PC's device selection dialog (osw.cpp's `DialogFunc` on resource 104, which PC shows
+only with more than one adapter), shown on every start of the non-matching builds, with the renderer as a third
+choice: OpenGL and Vulkan on Linux (no D3D9). `platform/select_dialog_sdl2.cpp` draws it with SDL2 in software (an
+SDL renderer on a streaming texture, the font GNU Unifont's 8x16 ASCII glyphs, `platform/dialog_font.h`), before the
+game's window, which is made for the renderer chosen: on X11, Wayland and the offscreen driver alike. The display
+(SDL's), the mode (the window layer's list, labelled as PC's `Resolutions` labels them) and the renderer; OK, or
+EXIT, Escape or the close button, which end the game as PC's EXIT does. `osw_linux.cpp`'s `PortSelectDevice` fills
+it from the saved choices: settings.ini's `[GTA:San Andreas]` `Renderer` and `Display` (where osw.cpp keeps its
+registry values), and the menu's resolution (gta_sa.set), which the chosen mode is saved as. The headless build has
+no window and takes the saved choices. For tests: `GTASA_PORT_SELECT=ok|exit|skip` (draw once and take that button,
+or no window), `GTASA_PORT_SELECT_SHOT=<file.ppm>` (the window's pixels), `GTASA_PORT_SELECT_OPEN=0|1|2` (that list
+open for the picture) and `GTASA_RENDERER=gles2|vulkan` (selected first).
+
 ### Audio (`port/linux/audio/`)
 
 PC's five audio device units, `AEAudioHardwarePC`, `AEAudioChannel`, `AEStaticChannel_PC`, `AEStreamingChannel` and

@@ -29,6 +29,9 @@
 namespace {
 
 SDL_Window *window;
+// the selection window's display (#4686), and whether the renderer draws with Vulkan (a window made for it)
+int chosenDisplay;
+bool vulkanWindow;
 SDL_GLContext context;
 bool windowFullScreen;
 int wheelSinceRead;
@@ -437,7 +440,7 @@ void AddMode(PortVideoMode *modes, int &count, int maxModes, int width, int heig
 int PortWindowGetVideoModes(PortVideoMode *modes, int maxModes)
 {
     int count = 0;
-    int display = window ? SDL_GetWindowDisplayIndex(window) : 0;
+    int display = window ? SDL_GetWindowDisplayIndex(window) : chosenDisplay;
     SDL_DisplayMode desktop;
     if (SDL_GetDesktopDisplayMode(display, &desktop) != 0) {
         fprintf(stderr, "SDL_GetDesktopDisplayMode: %s\n", SDL_GetError());
@@ -465,12 +468,18 @@ int PortWindowGetVideoModes(PortVideoMode *modes, int maxModes)
 
 void *PortWindowCreate(const char *title, int width, int height, bool fullScreen)
 {
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
-    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
-    SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
-    SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
-    Uint32 flags = SDL_WINDOW_HIDDEN | SDL_WINDOW_OPENGL | (fullScreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+    Uint32 flags = SDL_WINDOW_HIDDEN | (fullScreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+    if (vulkanWindow)
+        // the Vulkan backend's (#4685, #4687): its surface on the window, made by the backend
+        flags |= SDL_WINDOW_VULKAN;
+    else {
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+        SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
+        SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
+        flags |= SDL_WINDOW_OPENGL;
+    }
     // the test runs' offscreen driver (a GPU with no display): its window's EGL surface is a pbuffer made at the size
     // the window is created at and never resized, so a later mode (800x600 windowed, the desktop's 1024x768 full
     // screen) would draw into a 640x480 corner (#4701). The window is made at the desktop's size, the largest mode,
@@ -478,9 +487,11 @@ void *PortWindowCreate(const char *title, int width, int height, bool fullScreen
     // where the swap draws and a window screenshot reads
     const char *driver = SDL_GetCurrentVideoDriver();
     SDL_DisplayMode desktop;
-    const bool offscreen = driver && strcmp(driver, "offscreen") == 0 && SDL_GetDesktopDisplayMode(0, &desktop) == 0 &&
+    const bool offscreen = driver && strcmp(driver, "offscreen") == 0 &&
+                           SDL_GetDesktopDisplayMode(chosenDisplay, &desktop) == 0 &&
                            (desktop.w > width || desktop.h > height);
-    window = SDL_CreateWindow(title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
+    window = SDL_CreateWindow(title, SDL_WINDOWPOS_CENTERED_DISPLAY(chosenDisplay),
+                              SDL_WINDOWPOS_CENTERED_DISPLAY(chosenDisplay),
                               offscreen && desktop.w > width ? desktop.w : width,
                               offscreen && desktop.h > height ? desktop.h : height, flags);
     if (!window)
@@ -495,6 +506,29 @@ void *PortWindowCreate(const char *title, int width, int height, bool fullScreen
     return window;
 }
 
+void PortWindowSetDisplay(int display)
+{
+    chosenDisplay = display >= 0 && display < SDL_GetNumVideoDisplays() ? display : 0;
+}
+
+int PortWindowGetNumDisplays()
+{
+    int count = SDL_GetNumVideoDisplays();
+    return count > 0 ? count : 1;
+}
+
+void PortWindowGetDisplayName(int display, char *name, unsigned size)
+{
+    const char *sdlName = SDL_GetDisplayName(display);
+    SDL_DisplayMode desktop;
+    if (SDL_GetDesktopDisplayMode(display, &desktop) == 0)
+        snprintf(name, size, "%d: %s (%dx%d)", display + 1, sdlName ? sdlName : "Display", desktop.w, desktop.h);
+    else
+        snprintf(name, size, "%d: %s", display + 1, sdlName ? sdlName : "Display");
+}
+
+void PortWindowUseVulkan(bool vulkan) { vulkanWindow = vulkan; }
+
 void PortWindowSetVideoMode(const PortVideoMode &mode)
 {
     if (!window)
@@ -504,7 +538,8 @@ void PortWindowSetVideoMode(const PortVideoMode &mode)
         if (windowFullScreen)
             SDL_SetWindowFullscreen(window, 0);
         SDL_SetWindowSize(window, mode.width, mode.height);
-        SDL_SetWindowPosition(window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+        int display = SDL_GetWindowDisplayIndex(window);
+        SDL_SetWindowPosition(window, SDL_WINDOWPOS_CENTERED_DISPLAY(display), SDL_WINDOWPOS_CENTERED_DISPLAY(display));
     } else if (!windowFullScreen && SDL_SetWindowFullscreen(window, SDL_WINDOW_FULLSCREEN_DESKTOP) != 0)
         fprintf(stderr, "SDL_SetWindowFullscreen: %s\n", SDL_GetError());
     windowFullScreen = fullScreen;

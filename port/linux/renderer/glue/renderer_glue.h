@@ -4,13 +4,22 @@
 
 #include <rwcore.h>
 
-// rwmbr_os.cpp: the GL context, the render queue and its thread (from _rwOpenGLOpen)
+// rwmbr_os.cpp: the backend's context, the render queue and its thread (from _rwOpenGLOpen)
 bool PortRendererOpen();
 // from _rwOpenGLClose: the render queue's thread drains and stops, and the queue runs on the caller's thread from then
 // on, the GL context current there (the window layer deletes the context next)
 void PortRendererClose();
 // the game's back buffer: its video mode's size, scaled to the window at the swap
 void PortRendererSetBackBufferSize(int width, int height);
+// the render queue backend's (rq/RQBackend.h, #4685; rwmbr_gl.cpp for GL ES 2): its context on the window, and
+// making it current on the calling thread or none (GL's; a Vulkan device has no current thread)
+bool PortRendererCreateContext();
+void PortRendererMakeCurrent(bool current);
+// for the backends' swaps: the flip's vsync (PortRendererSetSwapVsync's), and the gamma ramp's table
+// (PortRendererSetGammaRamp's: red, green and blue of each of 256 entries) with whether it's the identity; the
+// returned version counts the changes
+bool PortRendererSwapVsync();
+unsigned PortRendererGetGammaRamp(unsigned char *table, bool *identity);
 // on the GL thread: binds the back buffer's framebuffer (made on the first call)
 void PortRendererBindBackBuffer();
 // glBlitFramebuffer (GL ES 3.0), or false without it: known once the render queue has run its first command

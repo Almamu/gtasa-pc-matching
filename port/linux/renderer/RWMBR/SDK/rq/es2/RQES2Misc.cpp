@@ -3,8 +3,7 @@
 #include "RQES2.h"
 #include "../../../../OSWrapper/OS_BASE/OS/OSSystem.h"
 
-bool RQCaps[RQC_MAXCAP];
-int RQMaxBones;
+// PC: RQCaps and RQMaxBones are rq/RQBackend.cpp's, shared by every backend (#4685)
 const char *rqVendor;
 const char *rqRenderer;
 

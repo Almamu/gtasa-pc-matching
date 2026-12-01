@@ -46,6 +46,34 @@ RwDevice *_rwDeviceGetHandle(void);
 #include "RwStuff/TexturePool.h"
 #include "Core/Pad.h"
 
+// the render queue's backends (rq/RQBackend.h, #4685), for the selection window (osw_linux.cpp's PortSelectDevice)
+#ifdef GTASA_PORT_GLES2
+bool RQHasBackend(const char *name);
+bool RQSelectBackend(const char *name);
+bool RQBackendWantsVulkanWindow();
+#endif
+
+bool PortRenderBackendLinked(const char *name)
+{
+#ifdef GTASA_PORT_GLES2
+    return RQHasBackend(name);
+#else
+    return false;
+#endif
+}
+
+bool PortRenderBackendSelect(const char *name)
+{
+#ifdef GTASA_PORT_GLES2
+    if (!RQSelectBackend(name))
+        return false;
+    PortWindowUseVulkan(RQBackendWantsVulkanWindow());
+    return true;
+#else
+    return false;
+#endif
+}
+
 namespace {
 
 const int MAX_MODES = 64;

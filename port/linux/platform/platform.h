@@ -146,6 +146,38 @@ int PortWindowRenderCheck();
 void PortWindowMessageBox(bool error, const char *title, const char *text);
 // true for the headless build: no window, no display
 bool PortWindowIsHeadless();
+// the display the game's window opens on and its modes are listed for (the selection window's adapter, #4686): 0 to
+// PortWindowGetNumDisplays() - 1, the first by default; a display's name for the list
+void PortWindowSetDisplay(int display);
+int PortWindowGetNumDisplays();
+void PortWindowGetDisplayName(int display, char *name, unsigned size);
+// before PortWindowCreate: a window made for Vulkan rather than GL (the selected render queue backend's, #4685)
+void PortWindowUseVulkan(bool vulkan);
+
+// ---- the start-up selection window (#4686): PC's device selection dialog (osw.cpp's DialogFunc, its resource 104),
+// which the non-matching builds show on every start, with the renderer as a third choice. select_dialog_sdl2.cpp
+// draws it with SDL2 before the game's window opens; the headless layer has none ----
+
+struct PortSelectionItem
+{
+    char label[96];
+    bool enabled;  // a renderer this build doesn't have is listed, greyed, and can't be chosen
+};
+
+struct PortSelectionDialog
+{
+    enum { MAX_ITEMS = 64 };
+    PortSelectionItem displays[MAX_ITEMS], modes[MAX_ITEMS], renderers[8];
+    int numDisplays, numModes, numRenderers;
+    int display, mode, renderer;  // the selected item of each list
+    // when the display changes: its modes into modes and numModes, and mode to select
+    void (*listModes)(PortSelectionDialog *dialog);
+};
+
+// shows the window until OK (true) or EXIT, its close button or Escape (false); the headless layer returns true at
+// once. $GTASA_PORT_SELECT: "ok" or "exit" draws it once and takes that button (tests); $GTASA_PORT_SELECT_SHOT: the
+// window's pixels as a binary PPM written there before that
+bool PortWindowSelectionDialog(PortSelectionDialog *dialog);
 
 // ---- movies: osw.cpp's player (osw_linux.cpp) on DirectShow's subset (include/prerelease/dshow.h), which
 // movie/dshow_ffmpeg.cpp implements on FFmpeg, or stubs/movie_null.cpp's makes no graph ----

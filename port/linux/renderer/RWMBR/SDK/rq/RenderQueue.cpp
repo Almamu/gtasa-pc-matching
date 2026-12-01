@@ -4,6 +4,7 @@
 #include <time.h>
 #include "RenderQueue.h"
 #include "RQBuffer.h"
+#include "RQBackend.h"
 #include "../../../OSWrapper/OS_BASE/OS/OSSemaphore.h"
 #include "../../../OSWrapper/OS_BASE/OS/OSThread.h"
 
@@ -12,9 +13,9 @@ bool IsLowSpecDevice();
 // defined in OS_AND/ANDMain.cpp
 extern "C" int IsAndroidPaused;
 
-#define RQCOMMAND(name, size) void RQ_Command_##name(char *&qData);
-#include "RQCommands.inl"
-#undef RQCOMMAND
+// PC: the commands are the selected backend's (RQBackend.h, #4685), but for rqFree and rqCopy, this file's
+void RQ_Command_rqFree(char *&qData);
+void RQ_Command_rqCopy(char *&qData);
 
 bool commandLog;
 OSThreadHandle GraphicsThreadHandle;
@@ -74,8 +75,9 @@ RenderQueue::RenderQueue()
     mainWorkPointer = queueStart;
     flushQueue = false;
     finishQueue = false;
+    RQSelectedBackend();  // PC: the first linked, if none was selected
 #define RQCOMMAND(name, size) \
-    commands[name] = RQ_Command_##name; \
+    commands[name] = rqBackend.commands[name]; \
     commandSizes[name] = size; \
     commandNames[name] = #name;
 #include "RQCommands.inl"

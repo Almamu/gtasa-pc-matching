@@ -278,7 +278,8 @@ if(GTASA_PORT_WINDOW STREQUAL "sdl2" AND NOT SDL2_FOUND)
   message(FATAL_ERROR "GTASA_PORT_WINDOW is sdl2, but pkg-config finds no (i386) sdl2")
 endif()
 if(SDL2_FOUND)
-  set(WINDOW_SOURCE platform/window_sdl2.cpp)
+  # and the start-up selection window (#4686)
+  set(WINDOW_SOURCE platform/window_sdl2.cpp platform/select_dialog_sdl2.cpp)
 else()
   set(WINDOW_SOURCE platform/window_null.cpp)
 endif()
@@ -300,11 +301,62 @@ if(GTASA_PORT_RENDERER STREQUAL "gles2" AND NOT GLESV2_FOUND)
 endif()
 if(GLESV2_FOUND)
   set(RENDERER_DIR ${CMAKE_CURRENT_SOURCE_DIR}/renderer)
-  file(GLOB RENDERER_SOURCES ${RENDERER_DIR}/RWMBR/SDK/driver/mbr/*.cpp ${RENDERER_DIR}/RWMBR/SDK/rq/*.cpp
-       ${RENDERER_DIR}/RWMBR/SDK/rq/es2/*.cpp ${RENDERER_DIR}/RWMBR/SDK/gl2toes2/*.cpp
+  set(RQ_DIR ${RENDERER_DIR}/RWMBR/SDK/rq)
+  # The render queue's backends (rq/RQBackend.h, #4685): each a set of units written as the only one, whose symbols
+  # tools/prefix-backend.py renames with the set's prefix, so the player picks one at start-up. GL ES 2's is rq/es2
+  # (but its shader builder, which every backend shares) and glue/rwmbr_gl.cpp
+  file(GLOB RQ_GLES2_SOURCES ${RQ_DIR}/es2/*.cpp)
+  list(REMOVE_ITEM RQ_GLES2_SOURCES ${RQ_DIR}/es2/RQES2ShaderBuilder.cpp)
+  list(APPEND RQ_GLES2_SOURCES ${RENDERER_DIR}/glue/rwmbr_gl.cpp)
+  file(GLOB RENDERER_SOURCES ${RENDERER_DIR}/RWMBR/SDK/driver/mbr/*.cpp ${RQ_DIR}/*.cpp
+       ${RQ_DIR}/es2/RQES2ShaderBuilder.cpp ${RENDERER_DIR}/RWMBR/SDK/gl2toes2/*.cpp
        ${RENDERER_DIR}/RWMBR/SDK/world/pipe/p2/mbr/*.cpp ${RENDERER_DIR}/RWMBR/SDK/src/pipe/p2/mbr/*.cpp
        ${RENDERER_DIR}/RWMBR/SDK/plugin/skin2/mbr/*.cpp ${RENDERER_DIR}/RWMBR/SDK/plugin/matfx/mbr/*.cpp
        ${RENDERER_DIR}/glue/*.cpp)
+  list(REMOVE_ITEM RENDERER_SOURCES ${RQ_DIR}/RQBackendTable.cpp ${RQ_DIR}/RQBackend.cpp ${RQ_GLES2_SOURCES})
+  # GTASA_PORT_RQ_TEST_BACKEND: GL ES 2's set a second time, as "vulkan", until rq/vulkan is in (#4687): the
+  # selection's test of two backends of the same names in one executable
+  option(GTASA_PORT_RQ_TEST_BACKEND "Link a second copy of the GL ES 2 backend, standing for Vulkan (a test)" OFF)
+  # name, prefix, description, Vulkan window (0: GL)
+  set(RQ_BACKENDS "gles2|gles2_|GL ES 2 (rq/es2)|0")
+  if(GTASA_PORT_RQ_TEST_BACKEND)
+    list(APPEND RQ_BACKENDS "vulkan|vulkanstub_|GL ES 2's test copy standing for Vulkan|0")
+  endif()
+  add_library(gtasa_rq_dispatch OBJECT ${RQ_DIR}/RQBackend.cpp)
+  target_link_libraries(gtasa_rq_dispatch PRIVATE gtasa_port_flags)
+  target_include_directories(gtasa_rq_dispatch PRIVATE ${RENDERER_DIR} ${CMAKE_CURRENT_BINARY_DIR}/rq)
+  set_source_files_properties(${RQ_DIR}/RQBackend.cpp ${RQ_DIR}/RQBackendTable.cpp ${RQ_GLES2_SOURCES} PROPERTIES
+                              COMPILE_OPTIONS "-std=gnu++11;-w")
+  set(RQ_BACKEND_LIST "")
+  set(RQ_BACKEND_OBJECTS)
+  foreach(backend ${RQ_BACKENDS})
+    string(REPLACE "|" ";" fields "${backend}")
+    list(GET fields 0 name)
+    list(GET fields 1 prefix)
+    list(GET fields 2 description)
+    list(GET fields 3 vulkan_window)
+    string(APPEND RQ_BACKEND_LIST " RQ_BACKEND(\"${name}\", ${prefix})")
+    add_library(gtasa_rq_${name} OBJECT ${RQ_GLES2_SOURCES} ${RQ_DIR}/RQBackendTable.cpp)
+    target_link_libraries(gtasa_rq_${name} PRIVATE gtasa_port_flags PkgConfig::GLESV2 PkgConfig::SDL2)
+    target_include_directories(gtasa_rq_${name} PRIVATE ${RENDERER_DIR} ${ROOT}/src/Game ${ROOT}/src/RenderWare)
+    target_compile_definitions(gtasa_rq_${name} PRIVATE "RQ_BACKEND_DESCRIPTION=\"${description}\""
+                               RQ_BACKEND_VULKAN_WINDOW=${vulkan_window})
+    set(out ${CMAKE_CURRENT_BINARY_DIR}/rq/rq_${name}.o)
+    add_custom_command(OUTPUT ${out}
+      COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/prefix-backend.py --prefix ${prefix}
+              --out ${out} --link "${CMAKE_CXX_COMPILER} ${GTASA_ARCH_OPTIONS}" --nm ${CMAKE_NM}
+              --objcopy ${CMAKE_OBJCOPY} --dispatchers $<TARGET_OBJECTS:gtasa_rq_dispatch>
+              $<TARGET_OBJECTS:gtasa_rq_${name}>
+      DEPENDS gtasa_rq_${name} gtasa_rq_dispatch $<TARGET_OBJECTS:gtasa_rq_${name}>
+              $<TARGET_OBJECTS:gtasa_rq_dispatch> ${CMAKE_CURRENT_SOURCE_DIR}/tools/prefix-backend.py
+      COMMAND_EXPAND_LISTS VERBATIM)
+    list(APPEND RQ_BACKEND_OBJECTS ${out})
+  endforeach()
+  file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/rq)
+  file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/rq/rq_backends.h.new
+       "// written by port/linux/CMakeLists.txt: the render queue backends linked in (rq/RQBackend.h)\n#define GTASA_RQ_BACKENDS${RQ_BACKEND_LIST}\n")
+  configure_file(${CMAKE_CURRENT_BINARY_DIR}/rq/rq_backends.h.new ${CMAKE_CURRENT_BINARY_DIR}/rq/rq_backends.h COPYONLY)
+  set_source_files_properties(${RQ_BACKEND_OBJECTS} PROPERTIES EXTERNAL_OBJECT TRUE GENERATED TRUE)
   add_library(gtasa_renderer OBJECT ${RENDERER_SOURCES})
   target_link_libraries(gtasa_renderer PRIVATE gtasa_port_flags PkgConfig::GLESV2 PkgConfig::SDL2)
   target_include_directories(gtasa_renderer PRIVATE ${RENDERER_DIR} ${ROOT}/src/Game ${ROOT}/src/RenderWare)
@@ -319,7 +371,7 @@ if(GLESV2_FOUND)
   set(RENDER_SOURCE stubs/render_null.cpp renderer/pipes/CustomBuildingDNPipeline.cpp
       renderer/pipes/CustomBuildingPipeline.cpp renderer/pipes/CustomCarEnvMapPipeline.cpp)
   set_property(SOURCE stubs/render_null.cpp APPEND PROPERTY COMPILE_DEFINITIONS GTASA_PORT_GLES2)
-  set(RENDERER_OBJECTS $<TARGET_OBJECTS:gtasa_renderer>)
+  set(RENDERER_OBJECTS $<TARGET_OBJECTS:gtasa_renderer> $<TARGET_OBJECTS:gtasa_rq_dispatch> ${RQ_BACKEND_OBJECTS})
   message(STATUS "Linux port: renderer GL ES 2 (RWMBR)")
 else()
   set(RENDERER_OBJECTS)
