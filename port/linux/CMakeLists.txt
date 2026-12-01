@@ -447,7 +447,7 @@ endif()
 set(PLATFORM_GAME_SOURCES platform/osw_linux.cpp platform/cdstream_linux.cpp platform/aliases.cpp ${WINDOW_SOURCE}
     ${RENDER_SOURCE})
 set(PLATFORM_SOURCES platform/win32.cpp platform/crt.c platform/paths.cpp platform/settings.cpp platform/dinput_port.cpp
-    ${MOVIE_SOURCE}
+    platform/diagnostics.cpp ${MOVIE_SOURCE}
     ${PLATFORM_GAME_SOURCES})
 if(USERTRACKS_FFMPEG)
   list(APPEND PLATFORM_SOURCES ${USERTRACKS_SOURCE})
@@ -473,6 +473,8 @@ foreach(source ${PLATFORM_GAME_SOURCES})
 endforeach()
 if(SDL2_FOUND)
   target_link_libraries(gtasa_platform PRIVATE PkgConfig::SDL2)
+  # the start-up diagnostics line and --diagnose (#4745): SDL's video drivers and GL paths
+  set_property(SOURCE platform/diagnostics.cpp APPEND PROPERTY COMPILE_DEFINITIONS GTASA_PORT_SDL2)
 endif()
 if(VULKAN_FOUND)
   # the window made for Vulkan, and its surface (platform/window_sdl2.cpp)
@@ -495,7 +497,8 @@ endif()
 add_executable(gta_sa $<TARGET_OBJECTS:gtasa_game> $<TARGET_OBJECTS:gtasa_renderware>
                $<TARGET_OBJECTS:gtasa_thirdparty> $<TARGET_OBJECTS:gtasa_platform> ${RENDERER_OBJECTS})
 set_target_properties(gta_sa PROPERTIES LINKER_LANGUAGE CXX)
-target_link_libraries(gta_sa PRIVATE gtasa_port_flags pthread m)
+# dl: diagnostics.cpp opens the GL, EGL and Vulkan libraries it reports on (#4745)
+target_link_libraries(gta_sa PRIVATE gtasa_port_flags pthread m ${CMAKE_DL_LIBS})
 if(APPLE)
   include(${ROOT}/port/macos/bundle.cmake)
 endif()

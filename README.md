@@ -177,6 +177,17 @@ Windows.
 - Keyboard and mouse are PC's controls. Pads go through PC's DirectInput code: up to two, any SDL game controller laid
   out as the PlayStation 2 pad PC's defaults are written for, plugged in or out while the game runs.
 
+**Troubleshooting.** A black window, a "renderer could not start" message or a start that ends at once is almost
+always a missing **32-bit graphics driver**: the i386 build loads only 32-bit libraries. Every start prints a
+`diagnostics:` line (the build, SDL's video driver, the renderer and its GPU or why it failed), and
+`build/linux/gta_sa --diagnose` prints a full report of the system's OpenGL, EGL and Vulkan (paste it into an issue).
+Vulkan that can't start falls back to OpenGL for that start, and the next start's selection window says why. The 32-bit
+drivers: Debian/Ubuntu `libgl1-mesa-dri:i386 libegl-mesa0:i386 mesa-vulkan-drivers:i386`; Fedora
+`mesa-dri-drivers.i686 mesa-vulkan-drivers.i686`; Arch `lib32-mesa` and `lib32-vulkan-radeon`, `lib32-vulkan-intel` or
+`lib32-nvidia-utils`; NixOS `hardware.graphics.enable32Bit = true;`. NVIDIA's proprietary driver has its own 32-bit
+package of the same version. The x86-64 build (`-DGTASA_PORT_ARCH=x86_64`) needs none of them.
+[docs/linux-port.md#troubleshooting](docs/linux-port.md#troubleshooting) has the details.
+
 **Known gaps** ([#4427](https://github.com/Almamu/gtasa-pc-matching/issues/4427) tracks them): matfx's combined
 bump-and-environment pass needs a third texture stage the renderer doesn't have yet (no PC surface uses it), the 3D
 sound levels haven't been compared with Windows', the game has been played through its intro and free roam but not

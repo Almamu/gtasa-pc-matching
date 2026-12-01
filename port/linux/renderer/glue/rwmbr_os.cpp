@@ -5,6 +5,7 @@
 // part, the context, the back buffer and the swap, is in rwmbr_gl.cpp (GL ES 2) or rq/vulkan/RQVKDevice.cpp (Vulkan).
 #include <rwcore.h>
 
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -414,6 +415,33 @@ void OS_DebugOut(const char *str) { fputs(str, stderr); }
 
 // ---- start-up ----
 
+// ---- why a backend didn't start, and what the started one runs on (#4745) ----
+
+namespace {
+char rendererFailure[1024];
+char rendererDescription[512];
+}  // namespace
+
+void PortRendererFailed(const char *format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    vsnprintf(rendererFailure, sizeof(rendererFailure), format, args);
+    va_end(args);
+}
+
+const char *PortRendererFailure() { return rendererFailure; }
+
+void PortRendererSetDescription(const char *format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    vsnprintf(rendererDescription, sizeof(rendererDescription), format, args);
+    va_end(args);
+}
+
+const char *PortRendererDescription() { return rendererDescription; }
+
 // Android's OS_ApplicationStartup does this before rsRWINITIALIZE; PC's RenderWare opens its device in RwEngineOpen,
 // which comes here (_rwOpenGLOpen)
 bool PortRendererOpen()
@@ -421,8 +449,17 @@ bool PortRendererOpen()
     // opened again after a close: the queue already runs on this thread (PortRendererClose)
     if (renderQueue)
         return true;
-    if (!PortRendererCreateContext())
+    if (!PortRendererCreateContext()) {
+#if defined(_WIN32)
         return false;
+#else
+        // a backend other than GL ES 2's that couldn't start (Vulkan with no usable driver, #4745): GL ES 2's for this
+        // start, on the window made again for GL (render_null.cpp's PortRenderFallBack says so and keeps the reason)
+        if (!PortRenderFallBack(rendererFailure[0] ? rendererFailure : "it didn't start") || !PortWindowRecreate() ||
+            !PortRendererCreateContext())
+            return false;
+#endif
+    }
     OS_ThreadMakeCurrent();
     RenderQueue::Initialize();
     renderQueue->QueueCommand(rqInit);

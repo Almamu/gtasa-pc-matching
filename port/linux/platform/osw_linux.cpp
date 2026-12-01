@@ -490,6 +490,9 @@ bool PortSelectDevice()
             dialog.renderer = i;
     }
 
+    // what the last start's renderer said (#4745)
+    PortSettingsGetString(SETTINGS_SECTION, "RendererNote", dialog.note, sizeof(dialog.note));
+
     const char *select = getenv("GTASA_PORT_SELECT");
     if (!(select && strcmp(select, "skip") == 0) && !PortWindowSelectionDialog(&dialog))
         return false;
@@ -505,6 +508,38 @@ bool PortSelectDevice()
         fprintf(stderr, "selection: display %d, mode %d, renderer %s\n", dialog.display, dialogMode,
                 dialog.renderer >= 0 ? rendererOptions[dialog.renderer].backend : "none");
     return true;
+}
+
+// ---- the renderer's start, said (#4745) ----
+
+// The renderer didn't start: what failed, on stderr and in a message box (no black window), with the diagnostics line
+static void PortRendererStartFailed(const char *why)
+{
+    PortDiagnosticsPrintLine();
+    char text[2048];
+    snprintf(text, sizeof(text),
+             "The renderer could not start.\n\n%s\n\nThe graphics drivers for this %d-bit build may be missing "
+             "(docs/linux-port.md, Troubleshooting). `gta_sa --diagnose` prints a full report of the system's OpenGL "
+             "and Vulkan.",
+             why && *why ? why : "(no reason given)", (int)sizeof(void *) * 8);
+    PortWindowMessageBox(true, "GTA: San Andreas", text);
+}
+
+// The renderer started: the diagnostics line, and what the selection window says next time (settings.ini's
+// RendererNote): a renderer that couldn't start (which is no longer the saved choice: GL is, as on Windows, #4688), or
+// GL in software; nothing once the chosen one runs on a GPU
+static void PortRendererStarted()
+{
+    PortDiagnosticsPrintLine();
+    char note[256] = "";
+    const char *failed = PortRenderFailedBackend();
+    if (failed) {
+        snprintf(note, sizeof(note), "%s unavailable: %s", strcmp(failed, "vulkan") == 0 ? "Vulkan" : failed,
+                 PortRenderFailure());
+        PortSettingsSetString(SETTINGS_SECTION, "Renderer", PortRenderSelected());
+    } else if (strcmp(PortRenderSelected(), "gles2") == 0 && PortDiagnosticsSoftwareGL())
+        snprintf(note, sizeof(note), "OpenGL ran in software (%s): no GPU driver?", PortDiagnosticsSoftwareGL());
+    PortSettingsSetString(SETTINGS_SECTION, "RendererNote", note);
 }
 
 RwBool psSelectDevice()
@@ -1577,6 +1612,10 @@ int main(int argc, char **argv)
     // the window and GL context only, then out (CI's check of the renderer's start with no game files)
     if (getenv("GTASA_PORT_RENDER_CHECK"))
         return PortWindowRenderCheck();
+    // the system's GL, EGL and Vulkan, reported and out (#4745): no game files needed
+    for (int i = 1; i < argc; i++)
+        if (strcmp(argv[i], "--diagnose") == 0)
+            return PortDiagnose();
 
     // the game's folder, before anything reads it (CFileMgr::Initialise takes the working directory)
     if (!PortSelectDataDirectory(&argc, argv))
@@ -1617,8 +1656,14 @@ int main(int argc, char **argv)
     }
 
     PSGLOBAL(m_field0) = PortWindowCreate(RsGlobal.appName, RsGlobal.screenWidth, RsGlobal.screenHeight, false);
-    if (!PSGLOBAL(m_field0))
+    // a Vulkan window SDL can't make (no Vulkan loader for SDL, no Vulkan surface on the window system): GL's (#4745)
+    if (!PSGLOBAL(m_field0) && PortRenderFallBack(PortWindowLastError()))
+        PSGLOBAL(m_field0) = PortWindowCreate(RsGlobal.appName, RsGlobal.screenWidth, RsGlobal.screenHeight, false);
+    if (!PSGLOBAL(m_field0)) {
+        PortRendererStartFailed(PortWindowLastError());
+        RsEventHandler(rsTERMINATE, NULL);
         return 1;
+    }
     // the window class's WM_SETCURSOR: no system cursor over the window (the menus draw their own)
     PortWindowShowCursor(false);
 
@@ -1633,9 +1678,14 @@ int main(int argc, char **argv)
 
     if (!RsEventHandler(rsRWINITIALIZE, PSGLOBAL(m_field0))) {
         PortWindowDestroy();
+        PortRendererStartFailed(PortRenderFailure());
         RsEventHandler(rsTERMINATE, NULL);
         return 1;
     }
+    // made again if the renderer fell back to GL (#4745)
+    if (PortWindowHandle())
+        PSGLOBAL(m_field0) = PortWindowHandle();
+    PortRendererStarted();
 
     for (int i = 1; i < argc; i++)
         RsEventHandler(rsCOMMANDLINE, argv[i]);

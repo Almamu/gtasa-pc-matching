@@ -167,6 +167,42 @@ int PortWindowGetNumDisplays();
 void PortWindowGetDisplayName(int display, char *name, unsigned size);
 // before PortWindowCreate: a window made for Vulkan rather than GL (the selected render queue backend's, #4685)
 void PortWindowUseVulkan(bool vulkan);
+// the window made again as PortWindowCreate last made it, for the backend now selected (a Vulkan start that fell back
+// to GL, #4745); false if it couldn't be (PortWindowLastError says why)
+bool PortWindowRecreate();
+// the window, as PortWindowCreate returned it (PortWindowRecreate makes a new one)
+void *PortWindowHandle();
+// why the last PortWindowCreate or PortWindowRecreate failed: each of SDL's GL paths tried and its error, or SDL's
+// error for a Vulkan window; "" if it didn't
+const char *PortWindowLastError();
+
+// ---- the renderer's start (stubs/render_null.cpp, #4745) ----
+//
+// the render queue backend that runs ("gles2", "vulkan"; "null" without the renderer) and what it runs on (Vulkan's
+// device and driver; GL's is the window layer's, PortDiagnosticsSetGL); after a fallback the backend that couldn't
+// start (else NULL), and why it or the renderer didn't start ("" if nothing failed)
+const char *PortRenderSelected();
+const char *PortRenderDescription();
+const char *PortRenderFailedBackend();
+const char *PortRenderFailure();
+// a backend other than GL ES 2's that couldn't start: GL ES 2's selected for this start in its place, the window to be
+// made for GL; false if the selected one is GL ES 2's already (nothing to fall back to)
+bool PortRenderFallBack(const char *reason);
+
+// ---- start-up diagnostics (diagnostics.cpp, #4745) ----
+//
+// the GL context the window layer made (version, vendor, renderer, what it lacks) or why it couldn't, and whether it is
+// a software renderer (llvmpipe, softpipe, swrast: no GPU driver for this build's architecture, most likely)
+void PortDiagnosticsSetGL(bool software, const char *format, ...) __attribute__((format(printf, 2, 3)));
+// the GL renderer's name if it renders in software, else NULL
+const char *PortDiagnosticsSoftwareGL();
+// the line printed at every start once the renderer started or failed (no setting needed): the build's architecture,
+// SDL's version and video driver, the renderer and what it runs on or why it failed, the Vulkan loader's version
+void PortDiagnosticsPrintLine();
+// `gta_sa --diagnose`: the full report (the build, the environment, the libraries, libglvnd's EGL vendors, EGL's
+// displays and GL ES contexts, SDL's video drivers and GL paths, the Vulkan loader, its driver files and devices) on
+// stdout; the exit status
+int PortDiagnose();
 
 // ---- the start-up selection window (#4686): PC's device selection dialog (osw.cpp's DialogFunc, its resource 104),
 // which the non-matching builds show on every start, with the renderer as a third choice. select_dialog_sdl2.cpp
@@ -182,6 +218,8 @@ struct PortSelectionDialog
 {
     enum { MAX_ITEMS = 64 };
     PortSelectionItem displays[MAX_ITEMS], modes[MAX_ITEMS], renderers[8];
+    // what the last start's renderer said (#4745): "Vulkan unavailable: <why>", a software GL; shown under the lists
+    char note[256];
     int numDisplays, numModes, numRenderers;
     int display, mode, renderer;  // the selected item of each list
     // when the display changes: its modes into modes and numModes, and mode to select

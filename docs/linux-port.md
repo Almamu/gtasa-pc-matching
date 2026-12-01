@@ -32,6 +32,77 @@ driver (fog, filtering, the gamma ramp, full-screen exclusive mode, and the same
 panning against DirectSound (#4651's measurement), and saves through a real Windows install. Every other sub-issue of
 #4427 is done.
 
+## Troubleshooting
+
+A black window, a message box that says the renderer could not start, or a start that ends at once is almost always a
+missing **32-bit graphics driver**: the i386 build loads only 32-bit libraries, and most systems install only the
+64-bit ones (#4745). What the game does about it, and how to find out:
+
+- **Every start prints a `diagnostics:` line** on stderr: the build (`i386 (32-bit)` or `x86-64 (64-bit)`), SDL's
+  version and video driver, the renderer and what it runs on (GL's version, vendor and renderer, or Vulkan's device,
+  driver and loader), and why another renderer didn't start. For example:
+
+  ```
+  diagnostics: gta_sa i386 (32-bit), SDL 2.32.72 (x11), renderer OpenGL: OpenGL ES 3.2 Mesa 26.3.0, Mesa, llvmpipe (LLVM 21.1.8, 256 bits), software rendering; Vulkan loader 1.4.357, not used
+  diagnostics: gta_sa i386 (32-bit), SDL 2.32.72 (offscreen), renderer OpenGL: OpenGL ES 3.2 Mesa 26.2.4, Mesa, llvmpipe (LLVM 21.1.8, 256 bits), software rendering (Vulkan unavailable: no usable Vulkan device (llvmpipe (LLVM 21.1.8, 256 bits): no VK_KHR_push_descriptor)); Vulkan loader 1.4.357
+  ```
+
+- **`gta_sa --diagnose`** prints a full report and exits (no game files needed): the environment variables that steer
+  the drivers, which GL, EGL and Vulkan libraries this build can load, libglvnd's EGL vendor files and the Vulkan
+  loader's driver (ICD) files with whether each one's library loads in this build (`wrong ELF class: ELFCLASS64` is a
+  64-bit driver in the 32-bit build), Mesa's DRI drivers, the kernel's GPU driver and `/dev/dri`, a GL ES 2.0 context
+  on each EGL display (default, X11, Wayland, surfaceless), SDL's video drivers with X11's GLX and EGL paths, and the
+  Vulkan devices with what the renderer needs. Paste all of it into an issue.
+- **Vulkan never ends the game at its start.** If the Vulkan renderer can't start (no Vulkan driver of the build's
+  architecture, `VK_ERROR_INCOMPATIBLE_DRIVER`, a device below Vulkan 1.3 or without `VK_KHR_push_descriptor`,
+  `VK_KHR_swapchain` or dynamic rendering, no queue that presents to the window, a surface, device or swapchain that
+  isn't made), the reason is printed and the game runs on **OpenGL for this start**; the next start's selection window
+  has OpenGL chosen and says *"Vulkan unavailable: \<reason\>"* under the renderer list (settings.ini's `RendererNote`).
+  Choosing Vulkan again tries it again. A Vulkan error once the game runs still ends it, with the error's name.
+- **OpenGL tries SDL's other GL paths** before it gives up: SDL's own first, then on X11 the other GL API (EGL for GLX,
+  or GLX for EGL: each needs its own 32-bit vendor library from libglvnd, `libEGL_mesa.so.0` or `libGLX_mesa.so.0`),
+  Wayland's or X11's driver when the other display is there, and a window with no depth and stencil (the back buffer
+  has its own). Each context is checked before it's taken: GL ES must answer, and a framebuffer cleared to green must
+  read back green (a vendor library with no driver behind it draws nothing). If none works, a message box lists each
+  path and why it failed. A context that renders in software (Mesa's llvmpipe, which is what a 32-bit Mesa without its
+  DRI drivers falls back to) works but is slow: the start says so, and so does the next selection window.
+
+**The 32-bit drivers**, by distribution (the i386 build's; the x86-64 build needs none of them, below):
+
+| distribution | OpenGL (Mesa: AMD, Intel, nouveau, llvmpipe) | Vulkan |
+|---|---|---|
+| Debian / Ubuntu (`sudo dpkg --add-architecture i386 && sudo apt update` first) | `libgl1-mesa-dri:i386 libegl-mesa0:i386 libegl1:i386 libgles2:i386` | `mesa-vulkan-drivers:i386 libvulkan1:i386` |
+| Fedora | `mesa-dri-drivers.i686 mesa-libEGL.i686 libglvnd-gles.i686` | `mesa-vulkan-drivers.i686 vulkan-loader.i686` |
+| Arch (`[multilib]` enabled) | `lib32-mesa lib32-libglvnd` | `lib32-vulkan-icd-loader` and `lib32-vulkan-radeon` (AMD), `lib32-vulkan-intel` (Intel) or `lib32-nvidia-utils` (NVIDIA) |
+| NixOS | `hardware.graphics.enable = true;` and `hardware.graphics.enable32Bit = true;` (before 24.11: `hardware.opengl.driSupport32Bit`) | the same |
+
+**NVIDIA's proprietary driver** has its 32-bit libraries in a package of their own, of exactly the 64-bit driver's
+version: Ubuntu `libnvidia-gl-<version>:i386` (e.g. `libnvidia-gl-550:i386`), Debian `nvidia-driver-libs:i386` and
+`nvidia-vulkan-icd:i386`, Fedora (RPM Fusion) `xorg-x11-drv-nvidia-libs.i686`, Arch `lib32-nvidia-utils`, NixOS
+`hardware.graphics.enable32Bit`. Without them libglvnd finds no 32-bit vendor library (EGL: `EGL_BAD_DISPLAY` or
+"Could not get EGL display"; GLX: no visual) and the Vulkan loader skips NVIDIA's 64-bit ICD.
+
+**The x86-64 build avoids all of this**: it loads the 64-bit drivers every desktop already has
+([x86-64](#x86-64): `-DGTASA_PORT_ARCH=x86_64`, with the 64-bit `-dev` packages).
+
+Other things to try, each an environment variable for one start:
+
+- `SDL_VIDEODRIVER=x11` or `SDL_VIDEODRIVER=wayland`: the other window system (SDL 3 under sdl2-compat prefers
+  Wayland); `SDL_VIDEO_X11_FORCE_EGL=1` (or `0`): X11's GL through EGL (or GLX) first.
+- `GTASA_RENDERER=gles2` or `vulkan`: the renderer chosen in the selection window first.
+- Two GPUs: `DRI_PRIME=1` (Mesa), `__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia` (NVIDIA's offload), or
+  `GTASA_PORT_VULKAN_DEVICE=<n>` (the Vulkan device's number in `--diagnose`).
+- `VK_LOADER_DEBUG=driver` (the Vulkan loader says which ICDs it tried and why it dropped each),
+  `EGL_LOG_LEVEL=debug` (Mesa's EGL says what it tried).
+
+For tests: `GTASA_PORT_VULKAN_TEST_MASK` takes a comma-separated list of what the Vulkan devices are taken not to have
+(device extension names such as `VK_KHR_push_descriptor`, `dynamicRendering`, `vulkan1.3`, `present`, `devices`), to
+start on a driver that lacks it; `GTASA_PORT_GL_ONE_PATH=1` tries only SDL's own GL path; `GTASA_PORT_NO_MESSAGE_BOX=1`
+prints the message boxes' text without showing them (a virtual display that nobody answers). A broken system is
+simulated with `VK_DRIVER_FILES=/nonexistent` (no ICD), `__EGL_VENDOR_LIBRARY_FILENAMES=/nonexistent` (EGL with no
+driver) and `SDL_VIDEO_X11_FORCE_EGL=1` with it (X11's EGL fails, GLX is taken). The CI's render check runs
+`--diagnose` after its check ([CI](#ci)).
+
 ## Where it stands (2026-11-30, phase 1: the platform layer, first link)
 
 `port/linux/CMakeLists.txt` compiles every unit of `src/` except the platform units, which are replaced as a whole and
@@ -469,7 +540,8 @@ nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux -DG
   on SDL2's Vulkan surface (`PortWindowCreateVulkanSurface`; the window is made with `SDL_WINDOW_VULKAN`). Two frames in
   flight, each a command buffer, a fence and a ring of host-visible buffers for the frame's data (client-side vertices
   and indices, uniform blocks, uploads), and an upload command buffer submitted before the frame's own (below).
-  `$GTASA_PORT_VULKAN_DEVICE` picks a device by its number.
+  `$GTASA_PORT_VULKAN_DEVICE` picks a device by its number. Every step of the start is checked: a failure says why
+  and the renderer falls back to GL ES 2's for that start ([Troubleshooting](#troubleshooting), #4745).
 - **Memory** (`RQVKMemory.cpp`, #4716): a few large `VkDeviceMemory` blocks (64 MiB, or an eighth of a smaller heap) per
   memory type, kept apart for buffers and images, each handed out by a first-fit free list; a request of half a block
   or more gets a block of its own. A grove scene needs 2 allocations where it took 2,800 (real GPUs cap them at
@@ -578,7 +650,9 @@ it from the saved choices: settings.ini's `[GTA:San Andreas]` `Renderer` and `Di
 registry values), and the menu's resolution (gta_sa.set), which the chosen mode is saved as. The headless build has
 no window and takes the saved choices. For tests: `GTASA_PORT_SELECT=ok|exit|skip` (draw once and take that button,
 or no window), `GTASA_PORT_SELECT_SHOT=<file.ppm>` (the window's pixels), `GTASA_PORT_SELECT_OPEN=0|1|2` (that list
-open for the picture) and `GTASA_RENDERER=gles2|vulkan` (selected first).
+open for the picture) and `GTASA_RENDERER=gles2|vulkan` (selected first). Under the lists it shows what the last
+start's renderer said (settings.ini's `RendererNote`, #4745): "Vulkan unavailable: \<reason\>" after a fallback, or
+that OpenGL ran in software.
 
 ### Audio (`port/linux/audio/`)
 
@@ -1151,7 +1225,8 @@ EAX 4.0, DirectX) come from the public toolchain zip, checked against `config/de
   (`__EGL_VENDOR_LIBRARY_FILENAMES`, from the shell's `$buildInputs`); Ubuntu's is found as it is. The nix builds
   run it again with `GTASA_RENDERER=vulkan` (#4718): the window's Vulkan instance, the device the backend would take,
   a swapchain on the offscreen driver's headless surface and one cleared, presented frame, on the nix shell's lavapipe
-  (its `VK_DRIVER_FILES`, given in `GTASA_START_ENV`; lavapipe's device is named llvmpipe too).
+  (its `VK_DRIVER_FILES`, given in `GTASA_START_ENV`; lavapipe's device is named llvmpipe too). After each check it
+  runs `gta_sa --diagnose` in the same environment, which must end in its summary with status 0 (#4745).
 - Each job uploads `gta_sa` as an artifact, kept 7 days.
 
 Locally (with `bwrap` per the sandbox rule; neither needs a display):

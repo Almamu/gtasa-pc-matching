@@ -53,6 +53,7 @@ RwDevice *_rwDeviceGetHandle(void);
 bool RQHasBackend(const char *name);
 bool RQSelectBackend(const char *name);
 bool RQBackendWantsVulkanWindow();
+const char *RQSelectedBackend();
 #endif
 
 bool PortRenderBackendLinked(const char *name)
@@ -72,6 +73,62 @@ bool PortRenderBackendSelect(const char *name)
     PortWindowUseVulkan(RQBackendWantsVulkanWindow());
     return true;
 #else
+    return false;
+#endif
+}
+
+// ---- the renderer that runs, and a fallback from one that couldn't start (#4745) ----
+
+namespace {
+char failedBackend[32];
+char fallbackReason[1024];
+}  // namespace
+
+const char *PortRenderSelected()
+{
+#ifdef GTASA_PORT_GLES2
+    return RQSelectedBackend();
+#else
+    return "null";
+#endif
+}
+
+const char *PortRenderDescription()
+{
+#ifdef GTASA_PORT_GLES2
+    return PortRendererDescription();
+#else
+    return "";
+#endif
+}
+
+const char *PortRenderFailure()
+{
+#ifdef GTASA_PORT_GLES2
+    return fallbackReason[0] ? fallbackReason : PortRendererFailure();
+#else
+    return "";
+#endif
+}
+
+const char *PortRenderFailedBackend() { return failedBackend[0] ? failedBackend : NULL; }
+
+bool PortRenderFallBack(const char *reason)
+{
+#ifdef GTASA_PORT_GLES2
+    const char *from = RQSelectedBackend();
+    if (strcmp(from, "gles2") == 0 || !RQHasBackend("gles2"))
+        return false;
+    snprintf(failedBackend, sizeof(failedBackend), "%s", from);
+    snprintf(fallbackReason, sizeof(fallbackReason), "%s", reason);
+    if (!RQSelectBackend("gles2"))
+        return false;
+    PortWindowUseVulkan(RQBackendWantsVulkanWindow());
+    fprintf(stderr, "renderer: %s unavailable (%s): OpenGL for this start\n",
+            strcmp(from, "vulkan") == 0 ? "Vulkan" : from, reason);
+    return true;
+#else
+    (void)reason;
     return false;
 #endif
 }
