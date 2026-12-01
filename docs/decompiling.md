@@ -123,6 +123,7 @@ behaviour, bugs included).
 | --- | --- | --- |
 | The loading screen keeps its last splash until the load ends: PC moves to the next one every 5 s with no end test, so a load over about 35 s draws past `m_aSplashes`' 7 entries (a garbage texture pointer) | `CLoadingScreen::NewChunkLoaded` (loadingscreen.cpp) | #4676 |
 | The audio bank loader's requests finish in the order they were made: PC reads the CD stream channel's status again at each request, in slot order, so two requests for one bank slot can end the wrong way round and `CAudioEngine::InitialisePostLoading` waits for a bank for good | `CAEBankLoader::readAudioStreams` (AEPCBankLoader.cpp) | #4677 |
+| The radio's track queue after a change of user track play mode keeps the next track: when the play mode block and a track concatenation run in one frame, PC queues from `TrackIDs[2]`, leaving no next track, so the stream thread prepares the playing track again and the radio (in `RADIO_PLAYING`) never plays it: the MP3 player goes silent | `CAERadioTrackManager::CheckForTrackConcatenation` (AERadioTrackManager.cpp) | #4697 |
 
 ## Hand-written assembly
 
