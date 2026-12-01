@@ -1,5 +1,7 @@
-// PC: the Vulkan backend's buffers and draws (#4687), rq/es2/RQES2Buffer.cpp's commands. A buffer is host-visible
-// memory, made again (the old one freed once the GPU is done with it) when it's updated; client-side (CPU) vertices and
+// PC: the Vulkan backend's buffers and draws (#4687), rq/es2/RQES2Buffer.cpp's commands. A buffer is made again (the
+// old one freed once the GPU is done with it) when it's updated: device-local, filled by the frame's upload commands
+// before the frame's own run (RQVKDevice.cpp's CreateStaticBuffer, #4716), so a draw recorded before the update still
+// reads the old one, as GL's would; client-side (CPU) vertices and
 // indices, which point into the render queue, are copied into the frame's ring buffer at the draw. Each attribute is
 // its own vertex binding, at the buffer and offset GL's glVertexAttribPointer would have; one the shader reads that's
 // disabled reads GL's current value (VAT_Color's glVertexAttrib4fv, else 0, 0, 0, 1) through a binding with no stride.
@@ -253,8 +255,7 @@ void RQ_Command_rqVertexBufferUpdate(char *&qData)
     {
         const void *dataPtr = RQ_GetDataQueue(qData, size);
         vk::DestroyBuffer(buff->buffer);
-        vk::CreateBuffer(buff->buffer, size, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT);
-        memcpy(buff->buffer.mapped, dataPtr, size);
+        vk::CreateStaticBuffer(buff->buffer, dataPtr, size, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT);
         buff->size = size;
     }
 }
@@ -330,8 +331,7 @@ void RQ_Command_rqIndexBufferUpdate(char *&qData)
     {
         const void *dataPtr = RQ_GetDataQueue(qData, size);
         vk::DestroyBuffer(buff->buffer);
-        vk::CreateBuffer(buff->buffer, size, VK_BUFFER_USAGE_INDEX_BUFFER_BIT);
-        memcpy(buff->buffer.mapped, dataPtr, size);
+        vk::CreateStaticBuffer(buff->buffer, dataPtr, size, VK_BUFFER_USAGE_INDEX_BUFFER_BIT);
         buff->size = size;
     }
 }

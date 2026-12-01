@@ -16,6 +16,9 @@
 
 unsigned vkFrameSerial = 1;
 
+// defined in rq/RenderQueue.cpp
+unsigned long long RQ_Nanoseconds();
+
 namespace vk {
 
 VkInstance instance;
@@ -29,6 +32,8 @@ VkDescriptorSetLayout setLayout;
 VkPipelineLayout pipelineLayout;
 PFN_vkCmdPushDescriptorSetKHR cmdPushDescriptorSet;
 VKRenderTarget *currentTarget;
+Stats stats;
+bool statsEnabled;
 
 namespace {
 
@@ -38,6 +43,9 @@ const VkDeviceSize CHUNK_SIZE = 8 << 20;
 struct Frame
 {
     VkCommandBuffer cmd;
+    VkCommandBuffer upload;  // submitted before cmd when uploading (UploadCmd)
+    bool uploading;
+    std::vector<VkImage> uploadImages;  // turned to SHADER_READ_ONLY_OPTIMAL at the upload commands' end
     VkFence fence;
     VkSemaphore acquire;
     std::vector<VKBuffer> chunks;
@@ -62,6 +70,9 @@ VkCommandPool commandPool;
 Frame frames[FRAMES];
 unsigned frameIndex;
 bool recording, rendering;
+unsigned uploadBatch;
+// static buffers written in place (the device's memory is the host's) rather than through the upload commands
+bool sharedBuffers;
 VKImage backColor, backDepth;
 VkPipeline presentPipeline;
 VKImage gammaImage;
@@ -69,6 +80,58 @@ unsigned gammaSeen = ~0u;
 VkSampler nearestSampler, linearSampler;
 shaderc_compiler_t compiler;
 int frameNumber;
+unsigned long long lastPresent;
+
+// $GTASA_PORT_VULKAN_STATS's line: the frame, its time since the last one's present, and the counters (RQVK.h)
+void PrintStats()
+{
+    unsigned long long now = RQ_Nanoseconds();
+    if (lastPresent)
+        fprintf(stderr,
+                "vkstats: frame %d ms %.2f memory %u made %u compiles %u (%.1f ms) pipelines %u (%.1f ms) spirv %u\n",
+                frameNumber, (now - lastPresent) / 1e6, stats.memoryLive, stats.memoryMade, stats.compiles,
+                stats.compileNs / 1e6, stats.pipelines, stats.pipelineNs / 1e6, stats.spirvLoads);
+    lastPresent = now;
+}
+
+// what an image's layout is for: the stages and accesses before a barrier that leaves it (writes) and after one that
+// enters it (reads and writes)
+void LayoutScope(VkImageLayout layout, VkPipelineStageFlags &stages, VkAccessFlags &writes, VkAccessFlags &reads)
+{
+    switch (layout)
+    {
+    case VK_IMAGE_LAYOUT_UNDEFINED:
+        stages = VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT;
+        writes = reads = 0;
+        break;
+    case VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL:
+        stages = VK_PIPELINE_STAGE_TRANSFER_BIT;
+        writes = VK_ACCESS_TRANSFER_WRITE_BIT;
+        reads = 0;
+        break;
+    case VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL:
+        stages = VK_PIPELINE_STAGE_TRANSFER_BIT;
+        writes = 0;
+        reads = VK_ACCESS_TRANSFER_READ_BIT;
+        break;
+    case VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL:
+        stages = VK_PIPELINE_STAGE_VERTEX_SHADER_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
+        writes = 0;
+        reads = VK_ACCESS_SHADER_READ_BIT;
+        break;
+    case VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL:
+        stages = VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
+        writes = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+        reads = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT;
+        break;
+    default:  // GENERAL: a render target's colour, drawn to, sampled, copied from and into
+        stages = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT |
+                 VK_PIPELINE_STAGE_TRANSFER_BIT;
+        writes = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_TRANSFER_WRITE_BIT;
+        reads = VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_TRANSFER_READ_BIT;
+        break;
+    }
+}
 
 void Check(VkResult result, const char *what)
 {
@@ -151,7 +214,11 @@ void MakeBackBuffer()
     VkClearColorValue black = {{0.0f, 0.0f, 0.0f, 1.0f}};
     VkImageSubresourceRange range = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
     vkCmdClearColorImage(Cmd(), backColor.image, VK_IMAGE_LAYOUT_GENERAL, &black, 1, &range);
-    Barrier();
+    Barrier(VK_PIPELINE_STAGE_TRANSFER_BIT, VK_ACCESS_TRANSFER_WRITE_BIT,
+            VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT |
+                VK_PIPELINE_STAGE_TRANSFER_BIT,
+            VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_SHADER_READ_BIT |
+                VK_ACCESS_TRANSFER_READ_BIT | VK_ACCESS_TRANSFER_WRITE_BIT);
     if (trace)
         fprintf(stderr, "renderer: back buffer %ux%u\n", width, height);
 }
@@ -319,7 +386,7 @@ void MakePresentPipeline()
     info.pColorBlendState = &blend;
     info.pDynamicState = &dynamic;
     info.layout = pipelineLayout;
-    Check(vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &info, NULL, &presentPipeline), "present pipeline");
+    Check(vkCreateGraphicsPipelines(device, pipelineCache, 1, &info, NULL, &presentPipeline), "present pipeline");
     vkDestroyShaderModule(device, vertex, NULL);
     vkDestroyShaderModule(device, pixel, NULL);
 }
@@ -360,14 +427,16 @@ void ReadBack(VKImage &image, int x, int y, unsigned width, unsigned height, voi
     if (!width || !height)
         return;
     VKBuffer buffer;
-    if (!CreateBuffer(buffer, (VkDeviceSize)width * height * 4, VK_BUFFER_USAGE_TRANSFER_DST_BIT))
+    if (!CreateBuffer(buffer, (VkDeviceSize)width * height * 4, VK_BUFFER_USAGE_TRANSFER_DST_BIT, MEMORY_READBACK))
         return;
     EndRendering();
     VkImageLayout layout = image.layout;
     if (layout != VK_IMAGE_LAYOUT_GENERAL)
         Transition(image, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
     else
-        Barrier();
+        Barrier(VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_TRANSFER_BIT,
+                VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT,
+                VK_ACCESS_TRANSFER_READ_BIT);
     VkBufferImageCopy copy = {};
     copy.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
     copy.imageSubresource.layerCount = 1;
@@ -377,21 +446,72 @@ void ReadBack(VKImage &image, int x, int y, unsigned width, unsigned height, voi
     copy.imageExtent.height = height;
     copy.imageExtent.depth = 1;
     vkCmdCopyImageToBuffer(Cmd(), image.image, image.layout, buffer.buffer, 1, &copy);
+    // the copy made visible to the host's read after the wait
+    Barrier(VK_PIPELINE_STAGE_TRANSFER_BIT, VK_ACCESS_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_HOST_BIT,
+            VK_ACCESS_HOST_READ_BIT);
     if (layout != VK_IMAGE_LAYOUT_GENERAL)
         Transition(image, layout);
     SubmitAndWait();
     memcpy(pixels, buffer.mapped, (size_t)width * height * 4);
-    vkDestroyBuffer(device, buffer.buffer, NULL);
-    vkFreeMemory(device, buffer.memory, NULL);
+    FreeBufferNow(buffer);
+}
+
+// the frame's command buffers to submit, in order: the upload commands (ended here, with their barrier) if there are
+// any, then the frame's own (ended by the caller)
+uint32_t CommandBuffers(Frame &frame, VkCommandBuffer *cmds)
+{
+    uint32_t count = 0;
+    if (frame.uploading)
+    {
+        // the copies, before the vertex input and the shaders of everything submitted after them
+        VkMemoryBarrier memory = {VK_STRUCTURE_TYPE_MEMORY_BARRIER};
+        memory.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+        memory.dstAccessMask = VK_ACCESS_VERTEX_ATTRIBUTE_READ_BIT | VK_ACCESS_INDEX_READ_BIT;
+        std::vector<VkImageMemoryBarrier> images(frame.uploadImages.size());
+        for (size_t i = 0; i < images.size(); i++)
+        {
+            VkImageMemoryBarrier &barrier = images[i];
+            barrier = VkImageMemoryBarrier();
+            barrier.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
+            barrier.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+            barrier.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
+            barrier.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+            barrier.newLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+            barrier.srcQueueFamilyIndex = barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+            barrier.image = frame.uploadImages[i];
+            barrier.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+            barrier.subresourceRange.levelCount = VK_REMAINING_MIP_LEVELS;
+            barrier.subresourceRange.layerCount = 1;
+        }
+        vkCmdPipelineBarrier(frame.upload, VK_PIPELINE_STAGE_TRANSFER_BIT,
+                             VK_PIPELINE_STAGE_VERTEX_INPUT_BIT | VK_PIPELINE_STAGE_VERTEX_SHADER_BIT |
+                                 VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
+                             0, 1, &memory, 0, NULL, (uint32_t)images.size(), images.data());
+        Check(vkEndCommandBuffer(frame.upload), "vkEndCommandBuffer (uploads)");
+        frame.uploadImages.clear();
+        frame.uploading = false;
+        cmds[count++] = frame.upload;
+    }
+    cmds[count++] = frame.cmd;
+    return count;
 }
 
 void Present()
 {
     Cmd();
     EndRendering();
+    // $GTASA_PORT_SCREENSHOT's frames: the back buffer as the game drew it, or with $GTASA_PORT_SCREENSHOT_WINDOW the
+    // window's image as it's presented, scaled and through the gamma ramp (rwmbr_gl.cpp's OS_ScreenSwapBuffers')
+    static const bool windowShots = getenv("GTASA_PORT_SCREENSHOT_WINDOW") != NULL;
+    char windowShot[1024] = "";
+    int shotFrame = frameNumber;
     {
         char name[1024];
-        if (PortRendererScreenshotName(frameNumber, name, sizeof(name)))
+        if (!PortRendererScreenshotName(frameNumber, name, sizeof(name)))
+            ;
+        else if (windowShots)
+            snprintf(windowShot, sizeof(windowShot), "%s", name);
+        else
         {
             std::vector<unsigned char> pixels((size_t)backColor.width * backColor.height * 4);
             ReadBack(backColor, 0, 0, backColor.width, backColor.height, pixels.data());
@@ -399,6 +519,9 @@ void Present()
                                         pixels.data());
         }
     }
+    if (statsEnabled)
+        PrintStats();
+    CacheSave(frameNumber, false);
     frameNumber++;
     UpdateGammaTable();
 
@@ -425,9 +548,13 @@ void Present()
         swapStale = true;
 
     VkCommandBuffer cmd = Cmd();
+    VKBuffer shotBuffer;
     if (present)
     {
-        Barrier();
+        // the back buffer's drawing and copies, before the swap's pass samples it
+        Barrier(VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_TRANSFER_BIT,
+                VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_TRANSFER_WRITE_BIT,
+                VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT, VK_ACCESS_SHADER_READ_BIT);
         VkImageMemoryBarrier toAttachment = {VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER};
         toAttachment.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
         toAttachment.oldLayout = VK_IMAGE_LAYOUT_UNDEFINED;
@@ -492,14 +619,40 @@ void Present()
         toPresent.dstAccessMask = 0;
         toPresent.oldLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
         toPresent.newLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
-        vkCmdPipelineBarrier(cmd, VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT,
-                             0, 0, NULL, 0, NULL, 1, &toPresent);
+        VkPipelineStageFlags presentSrcStage = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+        if (windowShot[0] &&
+            CreateBuffer(shotBuffer, (VkDeviceSize)swapExtent.width * swapExtent.height * 4,
+                         VK_BUFFER_USAGE_TRANSFER_DST_BIT, MEMORY_READBACK))
+        {
+            // the window's image copied out before it's presented
+            VkImageMemoryBarrier toCopy = toPresent;
+            toCopy.dstAccessMask = VK_ACCESS_TRANSFER_READ_BIT;
+            toCopy.newLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+            vkCmdPipelineBarrier(cmd, VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0,
+                                 0, NULL, 0, NULL, 1, &toCopy);
+            VkBufferImageCopy copy = {};
+            copy.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+            copy.imageSubresource.layerCount = 1;
+            copy.imageExtent.width = swapExtent.width;
+            copy.imageExtent.height = swapExtent.height;
+            copy.imageExtent.depth = 1;
+            vkCmdCopyImageToBuffer(cmd, swapImages[imageIndex], VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, shotBuffer.buffer,
+                                   1, &copy);
+            Barrier(VK_PIPELINE_STAGE_TRANSFER_BIT, VK_ACCESS_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_HOST_BIT,
+                    VK_ACCESS_HOST_READ_BIT);
+            toPresent.srcAccessMask = 0;
+            toPresent.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+            presentSrcStage = VK_PIPELINE_STAGE_TRANSFER_BIT;
+        }
+        vkCmdPipelineBarrier(cmd, presentSrcStage, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, 0, 0, NULL, 0, NULL, 1,
+                             &toPresent);
     }
     Check(vkEndCommandBuffer(cmd), "vkEndCommandBuffer");
     VkPipelineStageFlags waitStage = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+    VkCommandBuffer cmds[2];
     VkSubmitInfo submit = {VK_STRUCTURE_TYPE_SUBMIT_INFO};
-    submit.commandBufferCount = 1;
-    submit.pCommandBuffers = &cmd;
+    submit.commandBufferCount = CommandBuffers(frame, cmds);
+    submit.pCommandBuffers = cmds;
     if (present)
     {
         submit.waitSemaphoreCount = 1;
@@ -525,6 +678,28 @@ void Present()
         else
             Check(presented, "vkQueuePresentKHR");
     }
+    if (shotBuffer.buffer)
+    {
+        // the window's image (its first row the top one, BGRA or RGBA) as the screenshot writer's RGBA, bottom row first
+        Check(vkWaitForFences(device, 1, &frame.fence, VK_TRUE, UINT64_MAX), "vkWaitForFences");
+        unsigned width = swapExtent.width, height = swapExtent.height;
+        std::vector<unsigned char> pixels((size_t)width * height * 4);
+        bool bgra = swapFormat == VK_FORMAT_B8G8R8A8_UNORM || swapFormat == VK_FORMAT_B8G8R8A8_SRGB;
+        for (unsigned y = 0; y < height; y++)
+        {
+            const unsigned char *src = (const unsigned char *)shotBuffer.mapped + (size_t)(height - 1 - y) * width * 4;
+            unsigned char *dst = pixels.data() + (size_t)y * width * 4;
+            for (unsigned x = 0; x < width; x++, src += 4, dst += 4)
+            {
+                dst[0] = src[bgra ? 2 : 0];
+                dst[1] = src[1];
+                dst[2] = src[bgra ? 0 : 2];
+                dst[3] = 255;
+            }
+        }
+        PortRendererWriteScreenshot(windowShot, shotFrame, "window", width, height, pixels.data());
+        FreeBufferNow(shotBuffer);
+    }
     frameIndex = (frameIndex + 1) % FRAMES;
     // a new video mode's back buffer, from the next frame on (rwmbr_gl.cpp's SizeBackBuffer after its swap)
     if (backColor.width != OS_ScreenGetWidth() || backColor.height != OS_ScreenGetHeight())
@@ -549,20 +724,29 @@ void EndRendering()
     }
 }
 
-void Barrier()
+void Barrier(VkPipelineStageFlags srcStages, VkAccessFlags srcAccess, VkPipelineStageFlags dstStages,
+             VkAccessFlags dstAccess)
 {
     VkMemoryBarrier barrier = {VK_STRUCTURE_TYPE_MEMORY_BARRIER};
-    barrier.srcAccessMask = VK_ACCESS_MEMORY_WRITE_BIT;
-    barrier.dstAccessMask = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT;
-    vkCmdPipelineBarrier(Cmd(), VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0, 1, &barrier,
-                         0, NULL, 0, NULL);
+    barrier.srcAccessMask = srcAccess;
+    barrier.dstAccessMask = dstAccess;
+    vkCmdPipelineBarrier(Cmd(), srcStages, dstStages, 0, 1, &barrier, 0, NULL, 0, NULL);
 }
 
-void Transition(VKImage &image, VkImageLayout layout)
+void Transition(VKImage &image, VkImageLayout layout, VkCommandBuffer cmd)
 {
+    VkPipelineStageFlags srcStages, dstStages;
+    VkAccessFlags srcWrites, srcReads, dstWrites, dstReads;
+    LayoutScope(image.layout, srcStages, srcWrites, srcReads);
+    LayoutScope(layout, dstStages, dstWrites, dstReads);
+    if (!cmd)
+    {
+        cmd = Cmd();
+        image.recorded = vkFrameSerial;
+    }
     VkImageMemoryBarrier barrier = {VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER};
-    barrier.srcAccessMask = VK_ACCESS_MEMORY_WRITE_BIT;
-    barrier.dstAccessMask = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT;
+    barrier.srcAccessMask = srcWrites;
+    barrier.dstAccessMask = dstWrites | dstReads;
     barrier.oldLayout = image.layout;
     barrier.newLayout = layout;
     barrier.srcQueueFamilyIndex = barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
@@ -570,10 +754,44 @@ void Transition(VKImage &image, VkImageLayout layout)
     barrier.subresourceRange.aspectMask = image.aspect;
     barrier.subresourceRange.levelCount = VK_REMAINING_MIP_LEVELS;
     barrier.subresourceRange.layerCount = 1;
-    vkCmdPipelineBarrier(Cmd(), VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0, 0, NULL, 0,
-                         NULL, 1, &barrier);
+    vkCmdPipelineBarrier(cmd, srcStages, dstStages, 0, 0, NULL, 0, NULL, 1, &barrier);
     image.layout = layout;
     image.drawnTo = false;
+    image.sampled = false;
+}
+
+VkCommandBuffer UploadCmd()
+{
+    Cmd();
+    Frame &frame = frames[frameIndex];
+    if (!frame.uploading)
+    {
+        Check(vkResetCommandBuffer(frame.upload, 0), "vkResetCommandBuffer (uploads)");
+        VkCommandBufferBeginInfo begin = {VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO};
+        begin.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+        Check(vkBeginCommandBuffer(frame.upload, &begin), "vkBeginCommandBuffer (uploads)");
+        frame.uploading = true;
+        uploadBatch++;
+    }
+    return frame.upload;
+}
+
+bool UploadImage(VKImage &image, VkBuffer buffer, const VkBufferImageCopy &copy)
+{
+    if (image.recorded == vkFrameSerial)
+        return false;
+    VkCommandBuffer cmd = UploadCmd();
+    if (image.uploaded != uploadBatch)
+    {
+        // into TRANSFER_DST_OPTIMAL for this batch's copies, from the layout the commands submitted so far left it in
+        Transition(image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, cmd);
+        frames[frameIndex].uploadImages.push_back(image.image);
+        image.uploaded = uploadBatch;
+    }
+    vkCmdCopyBufferToImage(cmd, buffer, image.image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &copy);
+    // as it is once the batch has ended (CommandBuffers), when the frame's commands run
+    image.layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+    return true;
 }
 
 void BeginRendering()
@@ -583,6 +801,15 @@ void BeginRendering()
         return;
     VKImage *color = TargetColor(currentTarget);
     VKImage *depth = TargetDepth(currentTarget);
+    if (color->sampled)
+    {
+        // drawn to after it was sampled: the draws wait for those reads
+        Barrier(VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT, 0, VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT, 0);
+        color->sampled = false;
+    }
+    color->recorded = vkFrameSerial;
+    if (depth)
+        depth->recorded = vkFrameSerial;
     VkRenderingAttachmentInfo colorAttachment = {VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};
     colorAttachment.imageView = color->view;
     colorAttachment.imageLayout = VK_IMAGE_LAYOUT_GENERAL;
@@ -649,9 +876,10 @@ void SubmitAndWait()
     Frame &frame = frames[frameIndex];
     EndRendering();
     Check(vkEndCommandBuffer(frame.cmd), "vkEndCommandBuffer");
+    VkCommandBuffer cmds[2];
     VkSubmitInfo submit = {VK_STRUCTURE_TYPE_SUBMIT_INFO};
-    submit.commandBufferCount = 1;
-    submit.pCommandBuffers = &frame.cmd;
+    submit.commandBufferCount = CommandBuffers(frame, cmds);
+    submit.pCommandBuffers = cmds;
     Check(vkQueueSubmit(queue, 1, &submit, frame.fence), "vkQueueSubmit");
     Check(vkWaitForFences(device, 1, &frame.fence, VK_TRUE, UINT64_MAX), "vkWaitForFences");
     Check(vkResetFences(device, 1, &frame.fence), "vkResetFences");
@@ -659,19 +887,7 @@ void SubmitAndWait()
     BeginCommandBuffer(frame);
 }
 
-uint32_t MemoryType(uint32_t typeBits, VkMemoryPropertyFlags wanted)
-{
-    VkPhysicalDeviceMemoryProperties memory;
-    vkGetPhysicalDeviceMemoryProperties(physicalDevice, &memory);
-    for (uint32_t i = 0; i < memory.memoryTypeCount; i++)
-    {
-        if ((typeBits & (1u << i)) && (memory.memoryTypes[i].propertyFlags & wanted) == wanted)
-            return i;
-    }
-    return ~0u;
-}
-
-bool CreateBuffer(VKBuffer &buffer, VkDeviceSize size, VkBufferUsageFlags usage)
+bool CreateBuffer(VKBuffer &buffer, VkDeviceSize size, VkBufferUsageFlags usage, MemoryUse use)
 {
     VkBufferCreateInfo info = {VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO};
     info.size = size;
@@ -681,26 +897,53 @@ bool CreateBuffer(VKBuffer &buffer, VkDeviceSize size, VkBufferUsageFlags usage)
         return false;
     VkMemoryRequirements requirements;
     vkGetBufferMemoryRequirements(device, buffer.buffer, &requirements);
-    VkMemoryAllocateInfo allocate = {VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO};
-    allocate.allocationSize = requirements.size;
-    allocate.memoryTypeIndex = MemoryType(requirements.memoryTypeBits, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
-                                                                           VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
-    Check(vkAllocateMemory(device, &allocate, NULL, &buffer.memory), "vkAllocateMemory (buffer)");
-    vkBindBufferMemory(device, buffer.buffer, buffer.memory, 0);
-    Check(vkMapMemory(device, buffer.memory, 0, VK_WHOLE_SIZE, 0, &buffer.mapped), "vkMapMemory");
+    if (!AllocateMemory(requirements, use, true, buffer.memory))
+    {
+        vkDestroyBuffer(device, buffer.buffer, NULL);
+        buffer = VKBuffer();
+        return false;
+    }
+    Check(vkBindBufferMemory(device, buffer.buffer, buffer.memory.memory, buffer.memory.offset), "vkBindBufferMemory");
+    buffer.mapped = buffer.memory.mapped;
     buffer.size = size;
+    return true;
+}
+
+bool CreateStaticBuffer(VKBuffer &buffer, const void *data, VkDeviceSize size, VkBufferUsageFlags usage)
+{
+    if (sharedBuffers)
+    {
+        if (!CreateBuffer(buffer, size, usage, MEMORY_SHARED))
+            return false;
+        memcpy(buffer.mapped, data, size);
+        return true;
+    }
+    if (!CreateBuffer(buffer, size, usage | VK_BUFFER_USAGE_TRANSFER_DST_BIT, MEMORY_DEVICE))
+        return false;
+    VKSlice slice = Allocate(size, 16);
+    memcpy(slice.mapped, data, size);
+    VkBufferCopy copy = {slice.offset, 0, size};
+    vkCmdCopyBuffer(UploadCmd(), slice.buffer, buffer.buffer, 1, &copy);
     return true;
 }
 
 void DestroyBuffer(VKBuffer &buffer)
 {
     VkBuffer handle = buffer.buffer;
-    VkDeviceMemory memory = buffer.memory;
+    VKAllocation memory = buffer.memory;
     if (handle)
-        Defer([handle, memory]() {
+        Defer([handle, memory]() mutable {
             vkDestroyBuffer(device, handle, NULL);
-            vkFreeMemory(device, memory, NULL);
+            FreeMemory(memory);
         });
+    buffer = VKBuffer();
+}
+
+void FreeBufferNow(VKBuffer &buffer)
+{
+    if (buffer.buffer)
+        vkDestroyBuffer(device, buffer.buffer, NULL);
+    FreeMemory(buffer.memory);
     buffer = VKBuffer();
 }
 
@@ -722,13 +965,12 @@ bool CreateImage(VKImage &image, unsigned width, unsigned height, unsigned mips,
     Check(vkCreateImage(device, &info, NULL, &image.image), "vkCreateImage");
     VkMemoryRequirements requirements;
     vkGetImageMemoryRequirements(device, image.image, &requirements);
-    VkMemoryAllocateInfo allocate = {VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO};
-    allocate.allocationSize = requirements.size;
-    allocate.memoryTypeIndex = MemoryType(requirements.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
-    if (allocate.memoryTypeIndex == ~0u)
-        allocate.memoryTypeIndex = MemoryType(requirements.memoryTypeBits, 0);
-    Check(vkAllocateMemory(device, &allocate, NULL, &image.memory), "vkAllocateMemory (image)");
-    vkBindImageMemory(device, image.image, image.memory, 0);
+    if (!AllocateMemory(requirements, MEMORY_DEVICE, false, image.memory))
+    {
+        fprintf(stderr, "renderer: Vulkan: no memory for a %ux%u image\n", width, height);
+        abort();
+    }
+    Check(vkBindImageMemory(device, image.image, image.memory.memory, image.memory.offset), "vkBindImageMemory");
     VkImageViewCreateInfo view = {VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO};
     view.image = image.image;
     view.viewType = VK_IMAGE_VIEW_TYPE_2D;
@@ -746,6 +988,8 @@ bool CreateImage(VKImage &image, unsigned width, unsigned height, unsigned mips,
     image.height = height;
     image.mips = mips;
     image.drawnTo = false;
+    image.sampled = false;
+    image.recorded = image.uploaded = 0;
     return true;
 }
 
@@ -753,20 +997,36 @@ void DestroyImage(VKImage &image)
 {
     VkImage handle = image.image;
     VkImageView view = image.view;
-    VkDeviceMemory memory = image.memory;
+    VKAllocation memory = image.memory;
     if (handle)
-        Defer([handle, view, memory]() {
+        Defer([handle, view, memory]() mutable {
             vkDestroyImageView(device, view, NULL);
             vkDestroyImage(device, handle, NULL);
-            vkFreeMemory(device, memory, NULL);
+            FreeMemory(memory);
         });
     image = VKImage();
 }
 
+// a module of the source's SPIR-V: from the cache on disk, else compiled by shaderc (and put in the cache)
 VkShaderModule CompileGLSL(const std::string &source, bool vertex, const char *name)
 {
+    uint64_t key = SPIRVKey(source, vertex);
+    std::vector<uint32_t> cached;
+    if (CacheLoadSPIRV(key, cached))
+    {
+        VkShaderModuleCreateInfo info = {VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO};
+        info.codeSize = cached.size() * 4;
+        info.pCode = cached.data();
+        VkShaderModule module = VK_NULL_HANDLE;
+        if (vkCreateShaderModule(device, &info, NULL, &module) == VK_SUCCESS)
+        {
+            stats.spirvLoads++;
+            return module;
+        }
+    }
     if (!compiler)
         compiler = shaderc_compiler_initialize();
+    unsigned long long start = RQ_Nanoseconds();
     shaderc_compile_options_t options = shaderc_compile_options_initialize();
     shaderc_compile_options_set_target_env(options, shaderc_target_env_vulkan, shaderc_env_version_vulkan_1_3);
     shaderc_compilation_result_t result =
@@ -785,8 +1045,11 @@ VkShaderModule CompileGLSL(const std::string &source, bool vertex, const char *n
         info.codeSize = shaderc_result_get_length(result);
         info.pCode = (const uint32_t *)shaderc_result_get_bytes(result);
         Check(vkCreateShaderModule(device, &info, NULL, &module), "vkCreateShaderModule");
+        CacheStoreSPIRV(key, info.pCode, info.codeSize);
     }
     shaderc_result_release(result);
+    stats.compiles++;
+    stats.compileNs += RQ_Nanoseconds() - start;
     return module;
 }
 
@@ -797,6 +1060,7 @@ VKImage *BackDepth() { return &backDepth; }
 bool Open()
 {
     trace = getenv("GTASA_PORT_TRACE") != NULL;
+    statsEnabled = getenv("GTASA_PORT_VULKAN_STATS") != NULL;
     unsigned numExtensions = 0;
     if (!PortWindowVulkanInstanceExtensions(&numExtensions, NULL))
     {
@@ -883,6 +1147,16 @@ bool Open()
         return false;
     }
     vkGetDeviceQueue(device, queueFamily, 0, &queue);
+    MemoryInit();
+    CacheInit();
+    // vertices and indices written in place where the device's memory is the host's (an integrated GPU, lavapipe),
+    // else copied into device-local buffers
+    sharedBuffers = (properties.deviceType == VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU ||
+                     properties.deviceType == VK_PHYSICAL_DEVICE_TYPE_CPU) &&
+                    HasMemory(VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT | VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
+                              VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+    if (const char *staging = getenv("GTASA_PORT_VULKAN_STAGING"))
+        sharedBuffers = atoi(staging) == 0;
     cmdPushDescriptorSet = (PFN_vkCmdPushDescriptorSetKHR)vkGetDeviceProcAddr(device, "vkCmdPushDescriptorSetKHR");
     fprintf(stderr, "renderer: Vulkan %u.%u.%u, %s\n", VK_API_VERSION_MAJOR(properties.apiVersion),
             VK_API_VERSION_MINOR(properties.apiVersion), VK_API_VERSION_PATCH(properties.apiVersion),
@@ -940,6 +1214,8 @@ bool Open()
         allocate.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
         allocate.commandBufferCount = 1;
         Check(vkAllocateCommandBuffers(device, &allocate, &frames[i].cmd), "vkAllocateCommandBuffers");
+        Check(vkAllocateCommandBuffers(device, &allocate, &frames[i].upload), "vkAllocateCommandBuffers");
+        frames[i].uploading = false;
         VkFenceCreateInfo fenceInfo = {VK_STRUCTURE_TYPE_FENCE_CREATE_INFO};
         Check(vkCreateFence(device, &fenceInfo, NULL, &frames[i].fence), "vkCreateFence");
         VkSemaphoreCreateInfo semaphoreInfo = {VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};
@@ -997,6 +1273,7 @@ void RQ_Command_rqInit(char *&qData)
 void RQ_Command_rqShutdown(char *&qData)
 {
     vkDeviceWaitIdle(vk::device);
+    vk::CacheSave(0, true);
 }
 
 const char *RQGetVendor() { return "Vulkan"; }
@@ -1015,7 +1292,6 @@ void RQ_Command_rqReadPixels(char *&qData)
 
 // defined in rq/RenderQueue.cpp: $GTASA_PORT_RATE's time in the swap
 extern unsigned long long rqRateSwap;
-unsigned long long RQ_Nanoseconds();
 
 void RQ_Command_rqSwapBuffers(char *&qData)
 {

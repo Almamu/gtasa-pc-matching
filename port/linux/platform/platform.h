@@ -18,6 +18,10 @@ bool PortSelectDataDirectory(int *argc, char **argv);
 // on macOS $GTASA_USER_DIR or ~/Library/Application Support/gtasa-pc.
 // It is made if missing. The game's "GTA San Andreas User Files" (saves, gta_sa.set, Gallery, User Tracks) go in it.
 const char *PortUserDirectory();
+// The folder the port keeps what it can make again in (the Vulkan renderer's SPIR-V and pipeline caches, #4717):
+// $XDG_CACHE_HOME/gtasa-pc, or ~/.cache/gtasa-pc (macOS: ~/Library/Caches/gtasa-pc); with $GTASA_USER_DIR set, its
+// cache subfolder, so a test's user folder keeps its run apart. Made if missing.
+const char *PortCacheDirectory();
 // The same folder as the game keeps it (InitUserDirectories): /proc/self/fd/<n> (macOS: a /tmp symlink) if its path is
 // too long for the game's buffers
 const char *PortGameUserDirectory();
@@ -147,6 +151,9 @@ bool PortWindowCreateVulkanSurface(void *instance, void *surface);
 // $GTASA_PORT_RENDER_CHECK: makes the window and its GL context, clears and shows one frame, and returns the exit
 // status (0: the context works); the headless layer fails it
 int PortWindowRenderCheck();
+// the same for the Vulkan backend, with $GTASA_RENDERER=vulkan in a build that has it (render_check_vulkan.cpp, #4718):
+// the window's instance, the device the backend would take, a swapchain and one cleared, presented frame
+int PortWindowVulkanRenderCheck();
 void PortWindowMessageBox(bool error, const char *title, const char *text);
 // true for the headless build: no window, no display
 bool PortWindowIsHeadless();

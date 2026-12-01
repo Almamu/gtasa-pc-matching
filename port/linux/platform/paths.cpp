@@ -201,6 +201,36 @@ const char *PortUserDirectory()
     return folder.c_str();
 }
 
+const char *PortCacheDirectory()
+{
+    static std::string folder;
+    if (folder.empty()) {
+        const char *own = getenv("GTASA_USER_DIR");
+        const char *cache = getenv("XDG_CACHE_HOME");
+        const char *home = getenv("HOME");
+        if (!home || !*home) {
+            struct passwd *user = getpwuid(getuid());
+            home = user && user->pw_dir && *user->pw_dir ? user->pw_dir : NULL;
+        }
+        if (own && *own)
+            folder = std::string(PortUserDirectory()) + "/cache";
+#if defined(__APPLE__)
+        else if (home)
+            folder = std::string(home) + "/Library/Caches/gtasa-pc";
+#endif
+        else if (cache && cache[0] == '/')
+            folder = std::string(cache) + "/gtasa-pc";
+        else if (home)
+            folder = std::string(home) + "/.cache/gtasa-pc";
+        else
+            folder = std::string(PortUserDirectory()) + "/cache";
+        while (folder.size() > 1 && folder[folder.size() - 1] == '/')
+            folder.erase(folder.size() - 1);
+        MakeFolders(folder);
+    }
+    return folder.c_str();
+}
+
 const char *PortGameUserDirectory()
 {
     static std::string folder;

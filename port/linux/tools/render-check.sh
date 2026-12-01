@@ -1,12 +1,15 @@
 #!/bin/bash
 # The renderer's start with no game files (.github/workflows/linux-port.yml, docs/linux-port.md#ci):
 # $GTASA_PORT_RENDER_CHECK makes the game's window with its GL ES 2.0 context, as the renderer does, prints GL's
-# vendor, renderer and version, clears and shows one frame, and exits with 0 if that worked. On SDL's offscreen video
+# vendor, renderer and version, clears and shows one frame, and exits with 0 if that worked; with
+# GTASA_RENDERER=vulkan in GTASA_START_ENV, the Vulkan backend's instance, device, swapchain and one cleared frame
+# (#4718). On SDL's offscreen video
 # driver (EGL, no X server or Wayland compositor), so on CI it runs on Mesa's llvmpipe. Run in a scratch HOME and folder
 # with an empty environment, limited to 60 s, with the port's trace on.
 #
 # GTASA_START_ENV adds NAME=VALUE settings (__EGL_VENDOR_LIBRARY_FILENAMES for a Mesa outside the default folders, as
-# nix's on a distribution that isn't NixOS; EGL_LOG_LEVEL=debug to see what EGL tries).
+# nix's on a distribution that isn't NixOS; EGL_LOG_LEVEL=debug to see what EGL tries; VK_DRIVER_FILES for the Vulkan
+# driver, lavapipe's in the nix shell).
 #
 # usage: render-check.sh EXECUTABLE
 set -u
@@ -26,9 +29,10 @@ elif [ "$status" != 0 ]; then
   echo "::error::render check: exit status $status"
   exit 1
 fi
-if [ -n "${GTASA_RENDER_EXPECT:-}" ] && ! grep -q "render check: GL renderer: .*$GTASA_RENDER_EXPECT" "$scratch/out"; then
-  echo "::error::render check: the GL renderer isn't $GTASA_RENDER_EXPECT"
+# the GL renderer's name (glGetString), or the Vulkan device's (render_check_vulkan.cpp)
+if [ -n "${GTASA_RENDER_EXPECT:-}" ] && ! grep -q "render check: \(GL\|Vulkan\) renderer: .*$GTASA_RENDER_EXPECT" "$scratch/out"; then
+  echo "::error::render check: the renderer isn't $GTASA_RENDER_EXPECT"
   exit 1
 fi
-grep "render check: GL renderer\|render check: GL version" "$scratch/out" | sed 's/^/::notice::/'
+grep "render check: \(GL\|Vulkan\) renderer\|render check: \(GL\|Vulkan\) version" "$scratch/out" | sed 's/^/::notice::/'
 exit 0

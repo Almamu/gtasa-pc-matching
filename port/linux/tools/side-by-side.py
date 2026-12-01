@@ -3,7 +3,8 @@
 
 usage: side-by-side.py scenes
        side-by-side.py windows EXE --scene NAME [--out DIR] [--work DIR]
-       side-by-side.py linux GTA_SA --scene NAME [--out DIR]
+       side-by-side.py linux GTA_SA --scene NAME [--out DIR] [--renderer gles2|vulkan]
+       side-by-side.py renderers GTA_SA [--scene NAME ...] [--out DIR]
        side-by-side.py compare A B [--out DIR] [--name NAME] [--ramp-a BRIGHTNESS] [--grid COLSxROWS]
        side-by-side.py all EXE GTA_SA [--scene NAME ...] [--out DIR] [--work DIR]
        side-by-side.py saves EXE GTA_SA [--scene NAME] [--out DIR] [--work DIR]
@@ -32,6 +33,9 @@ compare: per-region statistics of B against A (the mean of each channel, the mea
 pixels more than 24 levels apart, PSNR) over a grid and the whole frame, and <out>/<name>-pair.png: A, B and their
 difference times 4 side by side. --ramp-a applies PC's gamma ramp at that brightness (the menu's 0-512, 256 the
 default) to A first, as a D3D9 display shows a frame that wine on Xvfb leaves without it.
+
+renderers: linux once with each render queue backend (GTASA_RENDERER gles2, then vulkan: #4685's start-up choice,
+#4718) for each scene, <out>/<scene>-linux-gles2.ppm and -vulkan.ppm, compared (A GL, B Vulkan), then a table.
 
 all: windows, linux and compare for each scene (every scene if none is named), then a table of the whole frames.
 
@@ -212,9 +216,11 @@ def run_windows_once(exe, scene, out, work, save=False, load=None):
     return result
 
 
-def run_linux(game_path, scene, out, save=False, load=None):
+def run_linux(game_path, scene, out, save=False, load=None, renderer=None):
     """The port on a private Xvfb in the sandbox: the back buffer through the test pad's screenshot line, and the
-    window as X shows it. save and load as run_windows's (<out>/<scene>-linux.b)."""
+    window as X shows it. save and load as run_windows's (<out>/<scene>-linux.b). renderer: the render queue backend
+    ($GTASA_RENDERER), named in the frames' files (<out>/<scene>-linux-<renderer>.ppm); the selection window is skipped
+    either way ($GTASA_PORT_SELECT=skip)."""
     os.makedirs(out, exist_ok=True)
     run = tempfile.mkdtemp(prefix=f"lx-{scene}-")
     ready = os.path.join(run, "ready")
@@ -222,15 +228,20 @@ def run_linux(game_path, scene, out, save=False, load=None):
     user = os.path.join(run, "user")
     open(pad, "w").close()
     kind = "linux-load" if load else "linux"
-    shot = os.path.join(out, f"{scene}-linux.ppm")
-    window_shot = os.path.join(out, f"{scene}-linux-window.ppm")
+    if renderer:
+        kind += "-" + renderer
+    shot = os.path.join(out, f"{scene}-{kind}.ppm")
+    window_shot = os.path.join(out, f"{scene}-{kind}-window.ppm")
     if not load:
         for path in (shot, window_shot):
             if os.path.exists(path):
                 os.remove(path)
     xvfb, display = playtest.start_xvfb(run, "1024x768x24")
     env = dict(os.environ, DISPLAY=display, SDL_VIDEODRIVER="x11", ALSOFT_DRIVERS="null", GTASA_PORT_TRACE="1",
-               GTASA_PORT_WINDOWED="1", GTASA_USER_DIR=user, GTASA_PORT_TEST_PAD=pad, GTASA_SCENE_READY=ready)
+               GTASA_PORT_WINDOWED="1", GTASA_USER_DIR=user, GTASA_PORT_TEST_PAD=pad, GTASA_SCENE_READY=ready,
+               GTASA_PORT_SELECT="skip")
+    if renderer:
+        env["GTASA_RENDERER"] = renderer
     env.pop("WAYLAND_DISPLAY", None)
     if load:
         os.makedirs(user)
@@ -439,6 +450,11 @@ def main():
     p.add_argument("game")
     p.add_argument("--scene", required=True, choices=SCENES)
     p.add_argument("--out", default="side-by-side")
+    p.add_argument("--renderer", choices=("gles2", "vulkan"))
+    p = sub.add_parser("renderers")
+    p.add_argument("game")
+    p.add_argument("--scene", action="append", choices=SCENES)
+    p.add_argument("--out", default="side-by-side")
     p = sub.add_parser("compare")
     p.add_argument("a")
     p.add_argument("b")
@@ -471,7 +487,20 @@ def main():
     if args.command == "windows":
         return 0 if run_windows(os.path.abspath(args.exe), args.scene, args.out, os.path.abspath(args.work)) else 1
     if args.command == "linux":
-        return 0 if run_linux(args.game, args.scene, args.out) else 1
+        return 0 if run_linux(args.game, args.scene, args.out, renderer=args.renderer) else 1
+    if args.command == "renderers":
+        rows = []
+        for scene in args.scene or list(SCENES):
+            a = run_linux(args.game, scene, args.out, renderer="gles2")
+            b = run_linux(args.game, scene, args.out, renderer="vulkan")
+            st = compare(a, b, args.out, f"{scene}-renderers")["frame"] if a and b else None
+            rows.append((scene, st))
+        print("\n| scene | \\|A-B\\| | >24 | PSNR | \\|A-B\\| of %dx%d means |" % (BLOCK, BLOCK))
+        print("|---|---|---|---|---|")
+        for scene, st in rows:
+            print("| %s | %.1f | %.0f%% | %.1f | %.1f |" % (scene, st["mad"], st["far"] * 100, st["psnr"], st["block"])
+                  if st else f"| {scene} | no frames | | | |")
+        return 0
     if args.command == "compare":
         cols, rows = (int(v) for v in args.grid.split("x"))
         name = args.name or os.path.splitext(os.path.basename(args.b))[0]

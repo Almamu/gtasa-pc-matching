@@ -9,6 +9,9 @@
 
 #include "RQVK.h"
 
+// defined in rq/RenderQueue.cpp
+unsigned long long RQ_Nanoseconds();
+
 namespace {
 
 // GL's state, as RQES2State.cpp sets it, from GL's defaults
@@ -207,8 +210,12 @@ VkPipeline MakePipeline(VKShader *shader, VkPrimitiveTopology topology, const ui
     info.pDynamicState = &dynamic;
     info.layout = vk::pipelineLayout;
     VkPipeline pipeline = VK_NULL_HANDLE;
-    if (vkCreateGraphicsPipelines(vk::device, VK_NULL_HANDLE, 1, &info, NULL, &pipeline) != VK_SUCCESS)
+    unsigned long long start = RQ_Nanoseconds();
+    if (vkCreateGraphicsPipelines(vk::device, vk::pipelineCache, 1, &info, NULL, &pipeline) != VK_SUCCESS)
         fprintf(stderr, "renderer: Vulkan: a pipeline of shader %u doesn't build\n", shader->id);
+    vk::CachePipelineMade();
+    vk::stats.pipelines++;
+    vk::stats.pipelineNs += RQ_Nanoseconds() - start;
     return pipeline;
 }
 
