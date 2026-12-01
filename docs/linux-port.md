@@ -643,9 +643,9 @@ The render queue's backend is chosen at start-up (#4685): RWMBR's queue (`rq/`) 
 factories (`RQTexture::Create` ...) and glue (the context on the window, the swap). A backend is written as if it were
 the only one, under the same names: GL ES 2's is `rq/es2` plus `glue/rwmbr_gl.cpp` (split from `rwmbr_os.cpp`, whose
 OS layer, back-buffer size, vsync and gamma table every backend shares), and Vulkan's will be `rq/vulkan` (#4687).
-CMake compiles each backend's units as a set (`GTASA_RQ_BACKENDS`), and `tools/prefix-backend.py` links the set into
-one object (`-r`) and renames every global symbol it defines with the set's prefix (`objcopy --redefine-syms`), so the
-sets link side by side. Each set compiles `rq/RQBackendTable.cpp`, which fills an `RQBackend` (`rq/RQBackend.h`) with
+CMake compiles each backend's units as a set (`GTASA_RQ_BACKENDS`), and `tools/prefix-backend.py` renames every
+global symbol the set defines with the set's prefix (`objcopy --redefine-syms`, object by object into `rq/<name>/`;
+not through a `-r` link, whose lld 21 output broke the aarch64 build, #4764), so the sets link side by side. Each set compiles `rq/RQBackendTable.cpp`, which fills an `RQBackend` (`rq/RQBackend.h`) with
 the set's own functions; the common code calls them through `rq/RQBackend.cpp`'s dispatchers, and `RenderQueue`'s
 constructor copies the selected set's commands. The script fails a set that refers to a dispatcher (an entry it
 lacks). `RQCaps` and `RQMaxBones` are shared (`RenderQueue.cpp`). A backend that draws on a Vulkan surface says so
@@ -1342,10 +1342,11 @@ QEMU_SET_ENV=LD_LIBRARY_PATH=$GTASA_AARCH64_SYSROOT/lib GTASA_HEADLESS_FRAMES=30
   `--sysroot` (from `GTASA_AARCH64_SYSROOT`; without one, a distribution's own cross toolchain), lld, and the dynamic
   linker by name (nixpkgs' clang leaves it out). CMake finds ogg next to vorbisfile, as `vorbis.pc` names it only as
   a private requirement.
-- **The render queue backends** (#4685's relocatable link and symbol prefixes, `tools/prefix-backend.py`) are linked
-  with the compiler's `--target` and the toolchain's `-fuse-ld=lld`, and renamed with `llvm-nm`/`llvm-objcopy` (the
-  shell has LLVM's tools; else a distribution's `aarch64-linux-gnu-nm`/`-objcopy`), as the build machine's `ld`, `nm`
-  and `objcopy` take only x86 objects: the cross build failed at that link from #4685 until #4719. The shell has the
+- **The render queue backends** (#4685's symbol prefixes, `tools/prefix-backend.py`) are renamed with
+  `llvm-nm`/`llvm-objcopy` (the shell has LLVM's tools; else a distribution's `aarch64-linux-gnu-nm`/`-objcopy`), as the
+  build machine's `nm` and `objcopy` take only x86 objects: the cross build failed there from #4685 until #4719. The
+  sets were linked into one object with `-r` until #4764: LLVM 21.1's lld wrote some of that object's section symbols
+  as undefined, and the executable's link failed on symbols with no name from #4749 on. The shell has the
   Vulkan loader, its headers and shaderc in their aarch64 builds too, so the Vulkan backend is linked beside GL ES 2's
   (#4719). CI builds it (`build (aarch64)`), without starting it.
 - **`GTASA_PORT_ARCH=aarch64`:** no `-m32`/`-m64` and no `-msse2 -mfpmath=sse` (x86 options), and
