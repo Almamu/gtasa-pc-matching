@@ -13,6 +13,25 @@ effort from the IDE solutions (ROADMAP Phase 3) and changes nothing they build (
 
 Tracking issue: #4427. This page is the plan; `port/linux/` is the skeleton.
 
+## Status (2026-12-01)
+
+**What works.** The game builds for Linux i386 with clang and CMake (also x86-64 and arm64, and in CI) and plays on
+the user's game files: the platform layer on SDL2 (window, video modes, full screen, ini settings, XDG user folder,
+paths without case, a pthread CD stream, PC's start-up selection window with a renderer choice); the renderer on
+RWMBR's render queue, GL ES 2 or Vulkan, with PC's own pipelines on it (the world, skinned peds, matfx, the building,
+day/night building and car pipelines with their env maps and specular light), D3D9's lighting, blending, alpha test,
+table fog and raster formats, PC's stencil and real-time shadows, PC's post effects and gamma ramp; sound through
+OpenAL Soft with PC's audio device units, EAX on EFX and the radio's bass EQ; user tracks and the two movies through
+FFmpeg; keyboard, mouse and pads through PC's DirectInput code; saves that move both ways between the port and the PC
+exe. Thirteen fixed scenes (Grove Street by day, evening, night and fog, the skyline, the HUD, the main menu, two cars'
+env maps, two Las Venturas buildings' env maps, the restaurant's matfx dual pass and the Four Dragons' matfx env map)
+match the Windows build under wine ([Side by side](#side-by-side-with-the-windows-build-4464)).
+
+**What remains** needs a real Windows machine, which wine can't stand in for (#4735): the frames against a real D3D9
+driver (fog, filtering, the gamma ramp, full-screen exclusive mode, and the same scenes), the 3D sound's levels and
+panning against DirectSound (#4651's measurement), and saves through a real Windows install. Every other sub-issue of
+#4427 is done.
+
 ## Where it stands (2026-11-30, phase 1: the platform layer, first link)
 
 `port/linux/CMakeLists.txt` compiles every unit of `src/` except the platform units, which are replaced as a whole and
@@ -891,7 +910,7 @@ difference pictures show:
 |---|---|---|
 | geometry | the same view and objects, with edges often a pixel off (rasterisation, the alpha-tested foliage's edges): most of the per-pixel difference, gone in the 8x8 means | wined3d and RWMBR draw the same triangles with other state; expected |
 | lighting (#4602) | the buildings' day/night colours, the peds and CJ (skin), the world's directional light at noon, evening and night: within 1-2 levels a region | matches |
-| fog (#4580) | **the port fogs more at middle distance**: the houses across the street and the trees 10-25 levels lighter in FOGGY_SF (r0c0 +25, r1c0/r1c1 +12), the near ground the same; in clear weather the skyline's far towers fade alike | open: the port's linear fog over `gl_Position.w` against wined3d's table fog; which one a Windows driver gives needs a real machine (wined3d may take depth) |
+| fog (#4580) | **the port fogs more at middle distance**: the houses across the street and the trees 10-25 levels lighter in FOGGY_SF (r0c0 +25, r1c0/r1c1 +12), the near ground the same; in clear weather the skyline's far towers fade alike | settled (#4711): not the fog state but `CClouds::MovingFogRender`'s random sprites, placed elsewhere by each build; with them off or seeded alike the fog scene agrees as the clear ones do. The port's table fog is now clamped per pixel, as D3D9's and wined3d's |
 | env maps (#4624) | the car's body: the same highlights and reflections in car-close, the door seams a little darker on Windows; no building env map in view | matches as far as seen |
 | specular (#4625) | the car's light 1 highlight on the bonnet and roof: the same place and size | matches |
 | gamma (#4700) | the port's window equals its back buffer through PC's ramp (the ramped column equals the unramped one); wine on Xvfb applies no ramp, so the Windows side can't show it | the ramp itself needs a real machine |
@@ -915,9 +934,31 @@ differ in 2,052 bytes (the save's date, the peds and their random state). A save
 crashes both builds on loading (a call through `ScriptsArray`), the matching normal exe too: a property of such a save,
 not of the platform; the game itself never saves on a mission.
 
+**More scenes** (2026-12-01, lxa; the port at 679c12c5f): the forms #4624, #4615 and #4580 asked to see. The hook takes
+an area (an interior's) and can keep the HUD, and a `menu` scene grabs the main menu before any game
+(`$GTASA_SCENE_MENU`).
+
+| scene | what's in it | \|A-B\| | >24 | PSNR | \|A-B\| of 8x8 means | ramped: \|A-B\| of means |
+|---|---|---|---|---|---|---|
+| copcar-envmap | a cop car (`copcarla`) close up: the car pipeline's first env map (`vehicleenvmap128`) and specular light | 7.3 | 7% | 23.9 | 2.1 | 2.1 |
+| casino-envmap | the Royal Casino's domes (`casroyale01-04_lvs`): the building pipeline's env map | 2.5 | 1% | 29.7 | 1.2 | 1.3 |
+| flamingo-envmap | the Flamingo (`flamingo01_lvs`): the day/night building pipeline's env map, times the vertex colour | 10.5 | 19% | 20.9 | 3.1 | 2.9 |
+| restaurant-dual | interior 1, `int_rest_main`'s walls: matfx's dual pass | 6.6 | 11% | 21.3 | 2.2 | 2.5 |
+| fourdragons-env | interior 10, the gold Buddha (`triad_buddha01`): matfx's env map | 4.0 | 6% | 26.6 | 1.7 | 3.3 |
+| grove-hud | grove-noon with the HUD: the radar, clock, money, health and weapon icon | 9.3 | 12% | 21.6 | 3.0 | 3.1 |
+| menu | the main menu, no game started | 1.2 | 2% | 31.5 | 0.4 | 0.4 |
+
+In every one the difference picture shows edges only (rasterisation a pixel off, alpha-tested foliage, the flamingo's
+window grid), and no area of another shade: the env maps' reflections, the Buddha's gold, the dual-pass walls, the
+HUD's widgets and the menu's text and background are the same. The cars' and the buildings' env maps differ by no
+more than the scene around them. Not reachable in PC's data, so not in a frame: a matfx bump map on matfx's own
+pipeline (`tikitorch01_lvs`'s bump-env and the other bump materials are on the building pipelines, which draw only
+their env map; lx30's scan, #4707), and a dual pass with no base texture.
+
 `side-by-side.py`'s picture pairs from these runs were kept with the pull request's notes, not in the repository.
-What still needs a real Windows machine: the reference itself (a D3D9 driver's fog, filtering and gamma ramp, which
-wined3d translates), the full-screen exclusive mode, and saves moved through a real Windows install.
+What still needs a real Windows machine (#4735): the reference itself (a D3D9 driver's fog, filtering and gamma ramp,
+which wined3d translates, and these scenes on it), the full-screen exclusive mode, DirectSound's levels and panning
+(#4651's measurement), and saves moved through a real Windows install.
 
 ## x86-64
 
@@ -1436,7 +1477,7 @@ The compat layer, the stand-in headers, the Win32 subset, the CMake build, and t
 - Apply the shader edits in [What not to take from Android](#what-not-to-take-from-android).
 - Load textures through `_rwOpenGLNativeTextureReadD3D9` from PC's TXDs.
 - RenderWare's asm (`cpuext.c`, `ssematml.c`, `driver/common/*.asm`) has its C and intrinsic forms under `GTA_PORT`
-  (#4472); cpuext.c's `_rwCPUGetOSName` still needs a Linux form.
+  (#4472). cpuext.c's `_rwCPUGetOSName` (Win32's `GetVersionEx`) needs no Linux form: nothing calls it.
 
 ### Phase 3: audio (2–3 weeks)
 
@@ -1474,11 +1515,12 @@ OpenAL, skipped on a key, a click or a pad button as PC's are.
 - Phase 3 reads the user tracks themselves (#4460: `AEUserRadioTrackManager`'s scan of `User Tracks/` and its
   `sa-ufiles.dat`/`sa-utrax.dat`, which it writes there too).
 
-### Phase 7: testing on Linux with the user's game files (ongoing, about 2 weeks to a first playable)
+### Phase 7: testing on Linux with the user's game files (done under wine; a real Windows machine's checks are #4735)
 
 - A Linux version of `tools/playtest.py`'s frame checks.
 - Screenshots of fixed scenes, compared with the Windows exe under wine, to keep the visuals PC's: done for six
-  scenes (#4464, [Side by side with the Windows build](#side-by-side-with-the-windows-build-4464)); the fog differs.
+  scenes, then thirteen (#4464, #4624, #4615, #4580: [Side by side with the Windows build](#side-by-side-with-the-windows-build-4464));
+  they match under wine. Against a real D3D9 driver: #4735.
 - A save made on Windows loads on Linux and back. Both are 32-bit, so the layouts match (#4464: see the same section).
 
 ### Risks
