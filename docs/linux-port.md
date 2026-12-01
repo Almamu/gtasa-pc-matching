@@ -817,7 +817,11 @@ python3 tools/build.py --nonmatching --link7     # the Windows exe with the hook
 cmake --build build/linux                        # the port with the hook
 python3 port/linux/tools/side-by-side.py all build/link7/gta_sa_nonmatching.exe build/linux/gta_sa --out <dir> --work <dir>
 python3 port/linux/tools/side-by-side.py saves build/link7/gta_sa_nonmatching.exe build/linux/gta_sa --out <dir> --work <dir>
+python3 port/linux/tools/side-by-side.py renderers build/linux/gta_sa --out <dir>   # GL ES 2 against Vulkan (#4718)
 ```
+
+The port's runs skip the start-up selection window (`GTASA_PORT_SELECT=skip`, #4686); `linux --renderer` and
+`renderers` choose the backend with `GTASA_RENDERER` (the Vulkan runs need `VK_DRIVER_FILES`, as the nix shell sets).
 
 - **The hook** (`$GTASA_SCENE`): every cutscene is skipped (`IsCutsceneSkipButtonBeingPressed`); 100 frames after the
   last one, the scene is loaded around a fixed camera (`CStreaming::LoadScene`), the main map's area set (a new game

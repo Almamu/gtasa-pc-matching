@@ -65,8 +65,11 @@ own disk cache (`$XDG_CACHE_HOME/mesa_shader_cache`) already removes on a second
 desktop GPU, where pipeline creation is the cost, the pipeline cache is what matters: not measured here (#4719).
 
 Correctness: the grove frame against rv1's build is |A-B| 0.3-0.8 (peds walk elsewhere each run, as rv1 found), with
-staging forced 0.3; the window screenshot against rv1's back buffer through PC's ramp 0.6.
+staging forced 0.3; the window screenshot against rv1's back buffer through PC's ramp 0.6. On main with rv3's start-up
+choice, `side-by-side.py renderers` (new: the port once per backend, `GTASA_RENDERER` and `GTASA_PORT_SELECT=skip`,
+then compare) gives GL against Vulkan for grove-noon |A-B| 1.1, >24 levels 1%, PSNR 31.3 (rv1's table: 0.9, 1%, 33.0).
+`side-by-side.py`'s Linux runs now skip the selection window, which #4686 opens on every start.
 
 **Left**: real-GPU runs (#4719: allocation count, staging and the pipeline cache's effect); a pipeline warm list (the
 pipelines seen, made at start through the cache) once a real GPU shows creation stalls; `VK_EXT_vertex_input_dynamic_state`
-to cut vertex-layout variants; `side-by-side.py` running both renderers of one scene (#4718's last point, not done).
+to cut vertex-layout variants.
