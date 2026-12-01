@@ -46,6 +46,28 @@ static const Case CASES[] = {
     {"right-1m", true, 1, 0, 0},
     {"ahead-100m", true, 0, 100, 0},
     {"right-45-10m", true, 7.071f, 7.071f, 0},
+    // the pan law's shape (#4771): azimuths between, behind and above, and distances around the minimum distance (1 m)
+    {"right-22-10m", true, 3.827f, 9.239f, 0},
+    {"right-67-10m", true, 9.239f, 3.827f, 0},
+    {"right-135-10m", true, 7.071f, -7.071f, 0},
+    {"up-10m", true, 0, 0, -10},
+    {"right-up-45-10m", true, 7.071f, 0, -7.071f},
+    {"right-0.5m", true, 0.5f, 0, 0},
+    {"right-1.5m", true, 1.5f, 0, 0},
+    {"right-2m", true, 2, 0, 0},
+    {"right-4m", true, 4, 0, 0},
+    {"right-45-1m", true, 0.7071f, 0.7071f, 0},
+    {"right-45-2m", true, 1.414f, 1.414f, 0},
+    {"right-up-10-10m", true, 9.848f, 0, -1.736f},
+    {"right-up-30-10m", true, 8.660f, 0, -5.000f},
+    {"right-up-60-10m", true, 5.000f, 0, -8.660f},
+    {"right-up-80-10m", true, 1.736f, 0, -9.848f},
+    {"right-45-up-45-10m", true, 5, 5, -7.071f},
+    {"right-up-45-2m", true, 1.414f, 0, -1.414f},
+    {"right-down-45-10m", true, 7.071f, 0, 7.071f},
+    {"left-2m", true, -2, 0, 0},
+    {"right-135-1m", true, 0.7071f, -0.7071f, 0},
+    {"at-listener", true, 0, 0, 0},
 };
 static const int NUM_CASES = sizeof(CASES) / sizeof(CASES[0]);
 

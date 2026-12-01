@@ -30,8 +30,7 @@ match the Windows build under wine ([Side by side](#side-by-side-with-the-window
 **Checked on real Windows** (#4735, [Real Windows results](#real-windows-results-4735)): the 16 scenes on real D3D9
 on a GTX 1050 and an HD 630 agree with the port to 0.2-1.4 levels (8x8 means), closer than wine did. Fog and texture
 filtering match, PC's full-screen exclusive mode and Alt+Tab work, and saves move both ways. **What remains** on
-#4735: matching DirectSound's 3D pan law in the port (measured: the port's sound effects are 3-5 dB louder and pan
-harder than PC's software 3D), the gamma ramp seen by eye, the post effects that the hook can't force yet, and an underwater scene. Every other sub-issue
+#4735: the gamma ramp seen by eye, the post effects that the hook can't force yet, and an underwater scene. Every other sub-issue
 of #4427 is done.
 
 ## Troubleshooting
@@ -690,9 +689,10 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   port keeps PC's and gives them OpenAL underneath. Volumes in hundredths of a decibel are `10^(mB/2000)`
   (`DSBVOLUME_MIN` silent), the frequency is the source's pitch over the buffer's own rate, the device mixes at the
   primary buffer's 48000 Hz with the listener's gain at 1 (items 40-41), basic stereo panning and no HRTF (item 45).
-  The listener is at the origin facing +y with -z up (`InitialisePrimaryBuffer`), z changes sign (DirectSound is
-  left-handed), the zero roll-off is OpenAL's `AL_NONE` distance model (the game rolls sounds off itself), and a 2D
-  buffer (the stream, the silence) goes to the speakers as it is (`AL_DIRECT_CHANNELS_SOFT`).
+  The listener is at the origin facing +y with -z up (`InitialisePrimaryBuffer`) and the roll-off is 0 (the game
+  rolls sounds off itself). Every buffer goes to the speakers as it is (`AL_DIRECT_CHANNELS_SOFT`): a 2D buffer (the
+  stream, the silence) unchanged, and a 3D one panned by the port with DirectSound's software-3D law from its
+  position and the listener's (#4771, [Real Windows results](#real-windows-results-4735)), not by OpenAL Soft.
 - **EAX on EFX** (#4455): a 3D buffer's `IKsPropertySet` takes the EAX 4.0 properties PC sets, so `InitialiseEAX`
   leaves `m_nDA8` at 1 as on a card with EAX, and `UpdateReverbEnvironment`'s zone and interior reverbs
   (`CAEAudioEnvironment::GetReverbEnvironmentAndDepth`) are heard. FXSlot0 is one EFX auxiliary slot holding an EAX
@@ -718,10 +718,12 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
 - **Levels, measured** on the wave writer (#4631): a 2D buffer at 0 mB plays at unity (white noise at -17.0 dB RMS
   comes out at -16.8 dB). A 3D buffer at 0 mB in front of the listener comes out 5 dB lower in each channel, 90° to
   one side -0.8 dB in the near channel and -15.3 dB in the far one, behind -8 dB (OpenAL Soft's basic stereo
-  panning), and `+x` (the camera's right in the game's camera-relative positions) is the right channel. Against
-  Windows' DirectSound (measured on real Windows, [Real Windows results](#real-windows-results-4735)), the port's
-  3D sounds are 3.3 dB louder ahead and 4.9 dB at the side, and pan harder; matching DirectSound's pan law is open
-  (#4735).
+  panning), and `+x` (the camera's right in the game's camera-relative positions) is the right channel. That was
+  3.3 dB louder ahead and 4.9 dB at the side than Windows' DirectSound, and panned harder (measured on real Windows,
+  [Real Windows results](#real-windows-results-4735)). **Since #4771 the port pans 3D buffers itself with
+  DirectSound's software-3D law**, fitted to 28 cases measured on Windows: -4.8 dB constant power, -7.8 dB in each
+  channel ahead and behind, one channel only at 90°, narrower within 2.5 m. A mono 2D buffer plays at unity in each
+  channel, as on Windows. OpenAL Soft's panning and its listener aren't used.
 
 ### User tracks
 
@@ -1178,16 +1180,43 @@ OpenAL Soft's wave writer. The setup is the game's: `InitialisePrimaryBuffer`'s 
 noise at -30 dBFS RMS. The laptop has no free hardware 3D buffers, so software 3D is PC's path there; its speaker
 config is 0x140004 (stereo, wide). Levels are per channel, L / R, in dB against the source:
 
-| case | Windows DirectSound | the port (OpenAL Soft, basic stereo) |
+| case | Windows DirectSound | the port before #4771 (OpenAL Soft, basic stereo) | the port since #4771 |
+|---|---|---|---|
+| 2D mono buffer, 0 mB | 0.0 / 0.0 | -4.5 / -4.5 | 0.0 / 0.0 |
+| 3D ahead, 10 m | -7.8 / -7.8 | -4.5 / -4.5 | -7.8 / -7.8 |
+| 3D 90° right, 10 m | silent / -4.9 | silent / 0.0 | silent / -4.8 |
+| 3D 90° left, 10 m | -4.9 / silent | 0.0 / silent | -4.8 / silent |
+| 3D behind, 10 m | -7.8 / -7.8 | -7.9 / -7.9 | -7.8 / -7.8 |
+| 3D 90° right, 1 m | -10.0 / -6.3 | silent / 0.0 | -10.0 / -6.4 |
+| 3D 45° right, 10 m | -10.1 / -6.3 | -22.5 / 0.0 | -10.1 / -6.3 |
+| 3D ahead, 100 m | -7.8 / -7.8 | -4.5 / -4.5 | -7.8 / -7.8 |
+
+More cases, measured for #4771 on the same laptop with the same program, give the law its shape ("up" is the
+listener's top, -z in the game's coordinates):
+
+| case | Windows DirectSound | the port since #4771 |
 |---|---|---|
-| 2D mono buffer, 0 mB | 0.0 / 0.0 | -4.5 / -4.5 |
-| 3D ahead, 10 m | -7.8 / -7.8 | -4.5 / -4.5 |
-| 3D 90° right, 10 m | silent / -4.9 | silent / 0.0 |
-| 3D 90° left, 10 m | -4.9 / silent | 0.0 / silent |
-| 3D behind, 10 m | -7.8 / -7.8 | -7.9 / -7.9 |
-| 3D 90° right, 1 m | -10.0 / -6.3 | silent / 0.0 |
-| 3D 45° right, 10 m | -10.1 / -6.3 | -22.5 / 0.0 |
-| 3D ahead, 100 m | -7.8 / -7.8 | -4.5 / -4.5 |
+| 3D 22.5° right, 10 m | -8.8 / -7.0 | -8.8 / -7.0 |
+| 3D 67.5° right, 10 m | -12.6 / -5.6 | -12.6 / -5.6 |
+| 3D 135° right (behind), 10 m | -10.1 / -6.3 | -10.1 / -6.3 |
+| 3D above, 10 m | -7.8 / -7.8 | -7.8 / -7.8 |
+| 3D 90° right, 10° up, 10 m | -32.9 / -4.9 | -32.7 / -4.8 |
+| 3D 90° right, 30° up, 10 m | -27.8 / -5.0 | -27.6 / -4.8 |
+| 3D 90° right, 45° up, 10 m | -25.4 / -5.0 | -25.3 / -4.8 |
+| 3D 90° right, 45° down, 10 m | -25.4 / -5.0 | -25.3 / -4.8 |
+| 3D 90° right, 60° up, 10 m | -23.1 / -5.0 | -22.9 / -4.9 |
+| 3D 90° right, 80° up, 10 m | -12.2 / -5.7 | -12.1 / -5.7 |
+| 3D 45° right, 45° up, 10 m | -10.2 / -6.3 | -10.1 / -6.3 |
+| 3D 90° right, 0.5 m | -8.8 / -7.0 | -8.8 / -7.0 |
+| 3D 90° right, 1.5 m | -11.8 / -5.8 | -11.8 / -5.8 |
+| 3D 90° right, 2 m | -14.8 / -5.3 | -14.8 / -5.3 |
+| 3D 90° left, 2 m | -5.3 / -14.8 | -5.3 / -14.8 |
+| 3D 90° right, 4 m | silent / -4.9 | silent / -4.8 |
+| 3D 90° right, 45° up, 2 m | -11.3 / -5.9 | -11.3 / -5.9 |
+| 3D 45° right, 1 m | -8.6 / -7.1 | -8.6 / -7.2 |
+| 3D 45° right, 2 m | -9.6 / -6.6 | -9.6 / -6.6 |
+| 3D 135° right, 1 m | -8.6 / -7.1 | -8.6 / -7.2 |
+| 3D at the listener | -7.8 / -7.8 | -7.8 / -7.8 |
 
 - **DirectSound's software 3D is constant power at -4.8 dB.** Ahead, it gives -7.8 dB in each channel; at 90° it
   gives -4.9 dB in the near channel and nothing in the far one. Behind is the same as ahead (no front/back cue). At
@@ -1199,13 +1228,22 @@ config is 0x140004 (stereo, wide). Levels are per channel, L / R, in dB against 
   effects sit about 3-5 dB louder than on PC, and more to one side.
   (lx21's earlier figures, -5 dB ahead and -0.8 / -15.3 at the side, came from a harness of its own; this table is
   the like-for-like one.)
-- **A mono 2D buffer** plays at unity on Windows and at -4.5 dB in the port. The port puts a 2D buffer on
+- **A mono 2D buffer** plays at unity on Windows and played at -4.5 dB in the port before #4771, which put it on
   `AL_DIRECT_CHANNELS_SOFT`, where a mono source is centred at -4.5 dB. The game's own 2D buffers are stereo (the
-  streams), which the port plays at unity (Audio, above), so the game isn't affected.
-- **To match PC**, the port's 3D sources would need DirectSound's pan law in `dsound_openal.cpp`: constant power at
-  -4.8 dB, a sin/cos split by azimuth that reaches one channel at 90°, no front/back difference, and narrower inside
-  the minimum distance. That means panning in the port itself instead of with OpenAL Soft's basic stereo, or a gain
-  and a narrower source spread at least. Not done here (#4735).
+  streams), which the port plays at unity (Audio, above), so the game wasn't affected.
+- **DirectSound's law, as fitted (#4771):** constant power at -4.8 dB, the right channel taking (1 + t) / 2 of it and
+  the left (1 - t) / 2. In the listener's horizontal plane t is the tangent of half the azimuth, x / (h + |y|) with h
+  the horizontal distance (0 ahead and behind, 0.41 at 45°, 1 at 90°). Above or below, |z| adds a little to the
+  denominator (0.0183 |z|): at 90° right and 45° up the far channel is at -25.4 dB, not silent. Within 2.5 m
+  horizontally t shrinks in proportion (h / 2.5) at any azimuth, so at 0.5, 1, 1.5 and 2 m to the right the
+  channels are 1.8, 3.7, 6.0 and 9.5 dB apart. Every 3D case above is within 0.2 dB of the law. The game never sets
+  a minimum distance, so the 2.5 m is measured only at DirectSound's default of 1 m.
+- **The port pans as DirectSound since #4771.** `dsound_openal.cpp` gives each mono buffer to OpenAL Soft as stereo
+  floats with its own gain per channel (`AL_DIRECT_CHANNELS_SOFT`, so OpenAL Soft pans nothing): a 3D buffer at
+  `PanGains`' law from its position and the listener's (kept by the port, not OpenAL's listener), a 2D one at unity
+  (so the mono 2D row matches too). The gains ramp from one mixer block to the next. With EAX, the -4.8 dB is a filter
+  on the dry path only, so the send to FXSlot0 keeps the level the mono source's send had. The port's column is
+  `dslevels.py` on OpenAL Soft's wave writer: every case within 0.2 dB of Windows.
 
 Also still open: the gamma ramp by eye, the post effects other than the colour and darkness filters, and an underwater
 scene.

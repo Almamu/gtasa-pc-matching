@@ -17,7 +17,11 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 ROOT = os.path.dirname(ROOT)
-CASES = ["2d", "ahead-10m", "right-10m", "left-10m", "behind-10m", "right-1m", "ahead-100m", "right-45-10m"]
+CASES = ["2d", "ahead-10m", "right-10m", "left-10m", "behind-10m", "right-1m", "ahead-100m", "right-45-10m",
+         "right-22-10m", "right-67-10m", "right-135-10m", "up-10m", "right-up-45-10m", "right-0.5m", "right-1.5m",
+         "right-2m", "right-4m", "right-45-1m", "right-45-2m", "right-up-10-10m", "right-up-30-10m", "right-up-60-10m",
+         "right-up-80-10m", "right-45-up-45-10m", "right-up-45-2m", "right-down-45-10m", "left-2m", "right-135-1m",
+         "at-listener"]
 
 
 def build(out):
