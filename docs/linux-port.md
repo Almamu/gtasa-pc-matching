@@ -820,6 +820,16 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   `renderer/glue/rwmbr_os.cpp`: a swap that blocks, the backend's pipelines). That only queues them: `MessageLoop`
   hands them to the game as before, as Windows' messages wait for `PeekMessage`. `$GTASA_PORT_TRACE` prints each gap
   of 200 ms or more between two pumps (`SDL2: no event pump for ...`) and the longest at the end.
+- **The clang Windows exe's waits on the render queue answer the window** (#4763): RWMBR's queue thread presents
+  (`SwapBuffers`, the Vulkan swapchain) to osw.cpp's window, which the main thread owns, while the main thread waits
+  for it (`RenderQueue::Flush`/`Finish`, the thread's end). A driver whose present sends the window a message and
+  waits for the answer would deadlock a plain `WaitForSingleObject`, so the Win32 `OS_SemaphoreWait` and
+  `OS_ThreadWait` in `renderer/glue/rwmbr_os.cpp` wait with `MsgWaitForMultipleObjects(QS_SENDMESSAGE)` and dispatch
+  only sent messages (`PeekMessage(PM_QS_SENDMESSAGE)`); posted input stays for `MessageLoop`. Under wine a test
+  `SendMessage(window, WM_NULL)` in the swap hung the old form at the first loading screen
+  (`CLoadingScreen::DisplayPCScreen` -> `RwCameraShowRaster` -> `RenderQueue::Finish`) and plays with this one. The
+  suspected cause of OpenGL's hang after "Start Game" on the user's GTX 1050 and Vulkan's start on the HD 630 (#4762's
+  real Windows runs), which wine's drivers don't show.
 - **Testing without devices:** `$GTASA_PORT_TEST_PAD=<file or FIFO>` attaches an SDL virtual game controller (SDL's
   button and axis order) and enumerates only virtual pads; lines read from the file each frame drive it:
   `axis <n> <-32768..32767>`, `button <n> <0|1>`; `key <SDL key name> <0|1>` presses or releases a key (spaces in
