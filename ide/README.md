@@ -156,8 +156,8 @@ the link and runs the rest, for measuring a link that doesn't match yet. Today's
 
 ## A modern compiler (#3741)
 
-For debugging and modding, the game and RenderWare also compile with a modern compiler. It never matches, and so far
-it's a compile only: nothing links what it gives yet (below). `tools/modern.py` compiles every `.cpp` and `.c` of
+For debugging and modding, the game and RenderWare also compile with a modern compiler. It never matches; `--link`
+makes a running exe of it ([below](#the-link---link-4684)). `tools/modern.py` compiles every `.cpp` and `.c` of
 `src/` with clang as a Windows x86 compiler, against the same headers the matching build gives cl (`src\`,
 RenderWare's SDK headers, VC7's, the Platform SDK's and DirectX 9.0b's in `deps\`), never an installed Visual Studio's
 or Windows SDK's:
@@ -189,7 +189,10 @@ narrowing in braces (3), and a few of other kinds. What `modern.py` gives clang,
 | `-fno-threadsafe-statics -fno-sized-deallocation -fno-exceptions` | so the objects need nothing VC7's LIBCMT lacks: `_Init_thread_header`, sized `operator delete`, `__CxxFrameHandler3`. The game throws and catches nothing, and VC7's STL leaves out its `try` blocks without `_CPPUNWIND` |
 | `-fno-rtti` | cl 13's default, as build.py gives no `/GR`: no `??_R` type descriptors |
 | `-Wno-error=c++11-narrowing` | narrowing in braces (skeleton.cpp's key tables of bytes, clouds.cpp's `RwRGBA`, garages.cpp's `case -2`) is a warning, as it is to MSVC 2022 (C4838, C4305): that text is what cl 13 compiles |
-| `-ivfsoverlay build/modern/headers.yaml` (not on Windows) | header names matched without case, as on Windows: VC7's headers are `ASSERT.H` and the code says `<assert.h>` |
+| `-fno-strict-return` (C++) | cl returns what's in `eax` from a non-void function that ends without a `return` (AEVorbisDecoder.cpp's `vorbisCloseCB`); clang would take the end as unreachable and trap there (`ud2`). The Linux port's switch too |
+| `-fno-strict-aliasing` | the game reads one type through a pointer to another all over, which cl never took advantage of. The Linux port's switch too |
+| `-ivfsoverlay build/modern/headers.yaml` (not on Windows) | header names matched without case, as on Windows: VC7's headers are `ASSERT.H` and the code says `<assert.h>`, its folders too (`<sys/types.h>` is `SYS\TYPES.H`) |
+| `-g -gcodeview` (`--link` only) | CodeView debug information, for the PDB lld-link writes |
 
 One of deps/'s headers needs a fix that modern compilers insist on: VC7's `XSTRING` casts to a dependent type with
 no `typename` in `npos`'s initialiser. `modern.py` writes a copy with the `typename` into `build\modern\include\`,
@@ -226,29 +229,40 @@ clang-cl's exceptions are off unless `/EHsc` is given, which is what's wanted he
 switches without the two `-W` ones (`/external:I` is its own); that hasn't been tried (no MSVC here), and VC7's
 headers may need more of `HEADER_FIXES` for it.
 
-### What a full modern link still needs
+### The link: `--link` (#4684)
 
-Not built yet, as there's no linker here to try it with (no lld-link, no MSVC `link`). From the objects' symbols
-(`llvm-nm`):
+`python3 tools/modern.py --link` compiles every file and links them with LLVM's `lld-link` into
+`build\modern\gta_sa.exe`: a non-matching game for 32-bit Windows, built by clang, that runs with PC's own D3D9
+renderer, DirectSound and DirectInput (tried under wine into a game, 2026-12-01). `--link --fixes` defines `GTA_FIXES`
+too, into `build\modern-fixes\`. It needs `tools/build.py` run once first (the reference link's map gives the objects'
+order and the names `config/aliases/` joins; its `rc.exe` gives `build\rsrc\gta_sa.res`). `lld-link` is the devenv's,
+or LLVM's Windows installer's `lld-link.exe`, or `--lld-link PATH` / `GTASA_LLD_LINK`. `tools/modernlink.py` has the
+details:
 
-- **The CRT.** Everything the clang objects take from the C runtime is in VC7's `LIBCMT.LIB` in `deps\`
-  (`__chkstk`, `__fltused`, `__purecall`, `__CxxThrowException@8`, `__charmax`, `__aulldiv`, `operator new` and the
-  others), so a link can use the same libraries as `link7.py --nonmatching`: LIBCMT, the Platform SDK's import
-  libraries and DirectX 9's, which lld-link and MSVC's link both read. Linking a modern CRT instead would need the
-  three flags above dropped and asm/'s calls into VC7's CRT checked against it.
-- **What isn't in `src/` yet.** Every function and datum still in `asm/` comes from ML's objects, as in
-  `link7.py --nonmatching`, and the three `.asm` files of `src/` (RenderWare's x86 maths) from ML as well: clang
-  can't assemble MASM. So the link is the non-matching one with clang's objects in place of cl's: link7.py's object
-  list and the weak externals of `config/aliases/`, with cl's objects swapped for `build/modern/obj/`'s.
-- **Names.** clang's decoration is Microsoft's, but each compiler writes out its own set of helpers and inline copies.
-  cl 13's 467 objects (the matching build's) define 43,817 names, clang's 43,869; 3,140 of cl's aren't in clang's
-  object of the same file: 2,039 floating-point constants (`__real@`, which clang names and folds its own way), 339
-  `??_C@` strings, 289 `??_H` (cl's vector constructor iterator, which clang writes inline), 70 deleting destructors
-  (`??_G`, `??_E`), and 399 inline copies cl writes out (`_fabsf` in 74 objects, `_floorf` in 33, ...). What asm/'s
-  objects refer to of those has to come from somewhere else, or asm/ has to be linked with cl's objects of those
-  files.
-- **Run time.** clang's code doesn't keep cl 13's layout of the stack or its floating-point habits, so nothing says it
-  behaves the same where the game depends on undefined behaviour; it's never been run.
+- **Objects.** link7.py --nonmatching's list in its order, with clang's objects of `src/` in cl's place. ML still
+  assembles `src/`'s three `.asm` files (RenderWare's x86 maths) and what's left in `asm/` (HASP4), as clang can't
+  read MASM. libjpeg 6b, libpng 1.0.12 and zlib 1.1.3 are compiled by clang from `thirdparty/` (their original
+  releases, #2745, with `thirdparty/patches/` applied as `libsource.py` applies them), the members the reference link
+  linked.
+- **The C runtime is VC7's** `LIBCMT.LIB` and `LIBCPMT.LIB` (with `OLDNAMES.LIB`), as in the cl 13 link: everything
+  clang's objects take from a runtime is there, given `modern.py`'s C++ flags (no thread-safe statics, no sized
+  delete, no exceptions or RTTI), and `src/` is written against VC7's headers. A modern CRT (the UCRT and MSVC's STL)
+  would need every file compiled against its headers instead, which only the x64 build tries (#4473, #4559), and a
+  download this build doesn't need. `wincrt0.obj` is taken out of LIBCMT and given first, as lld-link would otherwise
+  take `crt0.obj` for `__amsg_exit` before it looks for the entry point.
+- **Libraries.** The Platform SDK's, DirectX 9's, Ogg Vorbis's and EAX's import libraries of `imports.LIBRARIES`,
+  `d3dx9.lib`, `dinput8.lib`, QuickTime's, the GUID libraries, and VC7's `DELAYIMP.LIB` for `/DELAYLOAD` of d3d9,
+  DINPUT8, DSOUND and DDRAW, all from `deps\`. lld-link writes the import tables itself, as LINK does.
+- **Names.** The nine names only `config/aliases/` joins (a function declared under another class or type, the HASP4
+  code's undecorated KERNEL32 names) are given as `/ALTERNATENAME`, found as link7.py finds its weak externals.
+- **Flags.** link7.py's, without the original's layout: no `/FIXED` or `/FILEALIGN`, so the image can be relocated;
+  `/DEBUG` with `build\modern\gta_sa.pdb` from clang's CodeView (`-g -gcodeview`), for a native debugger;
+  `/SAFESEH:NO`, as ML's and VC7's objects have no safe-handler tables. The code is clang's `-O0`.
+
+lld-link's `link.log` has about 1,900 warnings, all about the old CodeView in VC7's and VC6's objects (`unrecognized
+magic`, `empty symbols subsection`, LIBCMT's PDB missing): their debug information is left out of the PDB. The OpenGL
+and Vulkan renderers (#4685-#4688) go into `modernlink.EXTRA_UNITS`, which `modern.py --link` compiles with `src/`'s
+flags and links after `src/`'s objects.
 
 ### For x86-64: `--x64` (#4421)
 

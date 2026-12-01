@@ -25,6 +25,8 @@
 
     # PE + PDB tooling (llvm-objdump, llvm-readobj, llvm-pdbutil...)
     llvmPackages.llvm
+    # lld-link, for modern.py --link: the clang-built non-matching exe (#4684)
+    llvmPackages.lld
 
     # disassembly / decompilation
     ghidra

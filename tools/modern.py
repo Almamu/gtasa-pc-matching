@@ -2,6 +2,7 @@
 r"""Compiles the game and RenderWare with a modern compiler, for debugging and modding (#3741). Nothing is linked.
 
 usage: modern.py [--x64 [--crt DIR ...]] [--fixes] [--clang PATH] [--jobs N] [--syntax-only] [--errors N] [--verbose] [--show] [FILE ...]
+       modern.py --link [--fixes] [--lld-link PATH] [--clang PATH] [--jobs N]
 
 Every .cpp and .c of src/ (or the files given) is compiled by clang as a Windows x86 compiler, `--target
 i686-pc-windows-msvc` with Microsoft's extensions and a modern MSVC's language rules (-fms-compatibility-version), against
@@ -23,6 +24,12 @@ build/modern-x64/diagnostics.txt: the port's inventory of what isn't 64-bit clea
 
 --fixes defines GTA_FIXES as well: the fixes of PC's own bugs, which no matching build has (docs/decompiling.md,
 "Fixes (GTA_FIXES)"; build.py --nonmatching --fixes for cl's non-matching build).
+
+--link (#4684) compiles every file and links them with lld-link into build/modern/gta_sa.exe, a non-matching exe for
+32-bit Windows that runs with PC's own D3D9 renderer, DirectSound and DirectInput: tools/modernlink.py says what's
+linked and how (VC7's LIBCMT is its C runtime). It needs tools/build.py run first, whose link gives the objects' order
+and the names config/aliases/ joins, and whose rc.exe gives the resources. With --fixes, the objects and the exe go to
+build/modern-fixes/ instead, so both builds can be kept.
 
 An x64 build compiles against a modern C runtime's headers (#4473): VC7's LIBCMT has no x64 build, so a 64-bit link
 takes a modern CRT, and VC7's headers fall short for x64 (SETJMP.H has no x64 jmp_buf, which rtpng.c's png_struct
@@ -48,6 +55,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
+import modernlink
 import vc7
 
 ROOT = vc7.ROOT
@@ -70,6 +78,9 @@ FLAGS = ["--target=i686-pc-windows-msvc", "-fms-extensions", "-fms-compatibility
          # narrowing in braces (skeleton.cpp's key tables, clouds.cpp's RwRGBA, garages.cpp's case -2) is cl 13's text,
          # which MSVC 2022 takes with warnings (C4838, C4305, C4309): clang's errors are made warnings to match
          "-Wno-error=c++11-narrowing",
+         # the game reads one type through a pointer to another all over, which cl never took advantage of (the Linux
+         # port's switch too)
+         "-fno-strict-aliasing",
          # the headers are deps/'s, not a Visual Studio or Windows SDK clang would look for (nor its INCLUDE variable)
          "-nostdlibinc",
          # cl's diagnostics are what an IDE's error list reads; one line each, without the source line under it
@@ -77,9 +88,12 @@ FLAGS = ["--target=i686-pc-windows-msvc", "-fms-extensions", "-fms-compatibility
 # C++14, MSVC 2022's default, without what needs a newer CRT than VC7's LIBCMT, which a link would take: thread-safe
 # statics' _Init_thread_header and its TLS, C++14's sized operator delete (??3@YAXPAXI@Z), and the unwinding tables'
 # __CxxFrameHandler3 (VC7's is __CxxFrameHandler; the game throws and catches nothing, and VC7's STL headers leave out
-# their try blocks without _CPPUNWIND). And no RTTI, as cl 13's default (build.py gives no /GR)
+# their try blocks without _CPPUNWIND). And no RTTI, as cl 13's default (build.py gives no /GR). -fno-strict-return:
+# cl returns what's in eax from a non-void function that ends without a return (AEVorbisDecoder.cpp's vorbisCloseCB,
+# whose original returns what Close leaves there), where clang's C++ takes the end as unreachable and traps (ud2), as
+# the Linux port found (port/linux/CMakeLists.txt)
 CPP_FLAGS = ["-xc++", "-std=c++14", "-fno-threadsafe-statics", "-fno-sized-deallocation", "-fno-exceptions",
-             "-fno-rtti"]
+             "-fno-rtti", "-fno-strict-return"]
 C_FLAGS = ["-xc"]
 # --x64 (#4421): a port build (GTA_PORT: what src/ changes for the ports, never defined by a matching build), and what
 # isn't 64-bit clean in it: a pointer held in or made from a 32-bit integer, and a 64-bit value (size_t, a pointer
@@ -98,6 +112,8 @@ GAME_FLAGS = ["-funsigned-char"]
 CRT = []
 CRT_AFTER = []
 CRT_CPP = False
+# --link: CodeView debug information, for the PDB lld-link writes (a debugger on Windows, winedbg)
+DEBUG_INFO = []
 DIAGNOSTIC = re.compile(r"^(.*?)\((\d+)(?:,\d+)?\)\s*: (warning|error|fatal error): (.*)$")
 
 
@@ -114,12 +130,13 @@ def real_clang(clang):
     return clang
 
 
-def sources():
-    """Every .cpp and .c of src/, in a fixed order."""
+def sources(link=False):
+    """Every .cpp and .c of src/, in a fixed order; for --link, modernlink.EXTRA_UNITS after them."""
     found = []
     for folder, _, names in os.walk(SRC):
         found += [os.path.join(folder, name) for name in names if name.endswith((".cpp", ".c"))]
-    return sorted(found)
+    extra = [os.path.join(ROOT, *path.split("/")) for path in modernlink.EXTRA_UNITS] if link else []
+    return sorted(found) + extra
 
 
 # (system header, its text, what a modern compiler takes instead): what of deps/'s headers clang refuses, made a copy of
@@ -208,18 +225,19 @@ def write_overlay():
     if vc7.WINDOWS:
         return None
 
-    def directory(path):
+    def directory(path, name):
         contents = []
-        for name in sorted(os.listdir(path)):
-            full = os.path.join(path, name)
+        for entry in sorted(os.listdir(path)):
+            full = os.path.join(path, entry)
             if os.path.isdir(full):
-                contents.append(directory(full))
+                contents.append(directory(full, entry))
             elif os.path.isfile(full):
-                contents.append({"type": "file", "name": name, "external-contents": full})
-        return {"type": "directory", "name": path, "contents": contents}
+                contents.append({"type": "file", "name": entry, "external-contents": full})
+        # a root by its full path, a folder in it by its own name (VC7's SYS, for <sys/types.h>)
+        return {"type": "directory", "name": name, "contents": contents}
 
     local, system = include_folders()
-    roots = [directory(path) for path in local + system]
+    roots = [directory(path, path) for path in local + system]
     os.makedirs(OUTPUT, exist_ok=True)
     with open(OVERLAY, "w") as f:
         json.dump({"version": 0, "case-sensitive": "false", "roots": roots}, f)
@@ -237,12 +255,27 @@ def command(clang, source, overlay, syntax_only):
     if overlay:
         flags += ["-ivfsoverlay", overlay]
     flags += [f"-I{path}" for path in local]
+    if os.path.relpath(source, ROOT).replace(os.sep, "/") in modernlink.EXTRA_UNITS:
+        flags += [f"-I{os.path.join(ROOT, *path.split('/'))}" for path in modernlink.EXTRA_INCLUDES]
     for path in system:
         flags += ["-isystem", path]
     if syntax_only:
         return flags + ["-fsyntax-only", source]
     stem = os.path.relpath(source, ROOT).replace(os.sep, "_").replace("/", "_").rsplit(".", 1)[0]
+    if DEBUG_INFO:
+        flags += DEBUG_INFO
     return flags + ["-c", "-o", os.path.join(OUTPUT, "obj", stem + ".obj"), source]
+
+
+def library_command(clang, overlay, cpp):
+    """clang's command line for a library of thirdparty/ (modernlink.thirdparty_objects): FLAGS and the system
+    headers, without the game's own folder or flags."""
+    flags = [clang] + FLAGS + (CPP_FLAGS if cpp else C_FLAGS)
+    if overlay:
+        flags += ["-ivfsoverlay", overlay]
+    for path in include_folders()[1]:
+        flags += ["-isystem", path]
+    return flags
 
 
 def compile_one(clang, source, overlay, syntax_only):
@@ -274,6 +307,9 @@ def main():
     parser.add_argument("--crt", action="append", metavar="DIR",
                         help="--x64: a modern CRT's include folder, ahead of VC7's (default: GTASA_CRT, else wine's; "
                              "none: VC7's)")
+    parser.add_argument("--link", action="store_true",
+                        help="compile everything and link it with lld-link into build/modern/gta_sa.exe (#4684)")
+    parser.add_argument("--lld-link", help="--link: the lld-link to run (default: GTASA_LLD_LINK, else the PATH's)")
     parser.add_argument("--clang", default=os.environ.get("GTASA_CLANG", "clang"),
                         help="the clang to run (default: GTASA_CLANG, else clang on the PATH)")
     parser.add_argument("--jobs", type=int, default=os.cpu_count() or 4)
@@ -283,7 +319,19 @@ def main():
     parser.add_argument("--show", action="store_true", help="print each file's clang command line, and compile nothing")
     args = parser.parse_args()
 
-    global OUTPUT, REPORT, OVERLAY, FIXED, FLAGS
+    global OUTPUT, REPORT, OVERLAY, FIXED, FLAGS, DEBUG_INFO
+    if args.link:
+        if args.x64 or args.files or args.syntax_only or args.show:
+            sys.exit("--link compiles and links every file for x86: no --x64, files, --syntax-only or --show")
+        linker = modernlink.lld_link(args.lld_link)
+        DEBUG_INFO = ["-g", "-gcodeview"]
+        if args.fixes:
+            OUTPUT = os.path.join(ROOT, "build", "modern-fixes")
+            REPORT = os.path.join(OUTPUT, "report.tsv")
+            OVERLAY = os.path.join(OUTPUT, "headers.yaml")
+            FIXED = os.path.join(OUTPUT, "include")
+    elif args.lld_link:
+        sys.exit("--lld-link is for --link")
     if args.x64:
         OUTPUT = os.path.join(ROOT, "build", "modern-x64")
         REPORT = os.path.join(OUTPUT, "report.tsv")
@@ -298,7 +346,7 @@ def main():
     if not shutil.which(args.clang):
         sys.exit(f"{args.clang} isn't there: install clang (any recent one) or give --clang")
     clang = real_clang(args.clang)
-    files = [os.path.abspath(path) for path in args.files] or sources()
+    files = [os.path.abspath(path) for path in args.files] or sources(args.link)
     os.makedirs(os.path.join(OUTPUT, "obj"), exist_ok=True)
     fixed_headers()
     overlay = write_overlay()
@@ -338,7 +386,12 @@ def main():
         print(f"  {count:4} files: {text}")
     if flags:
         print("warnings: " + ", ".join(f"{flag} ({count} files)" for flag, count in flags.most_common()))
-    return 1 if counts["errors"] else 0
+    if counts["errors"]:
+        return 1
+    if args.link:
+        modernlink.link(linker, os.path.join(OUTPUT, "obj"), OUTPUT,
+                        lambda cpp: library_command(clang, overlay, cpp) + (DEBUG_INFO if DEBUG_INFO else []))
+    return 0
 
 
 if __name__ == "__main__":
