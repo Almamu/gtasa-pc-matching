@@ -314,6 +314,27 @@
 						ForcedIncludeFiles="Game/precompiled_mtimer.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
+			<File
+				RelativePath="precompiled_pipes.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_pipes.pch"
+						ForcedIncludeFiles="Game/precompiled_pipes.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_pipes.pch"
+						ForcedIncludeFiles="Game/precompiled_pipes.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
 		</Filter>
 		<Filter
 			Name="Animation">
@@ -2652,6 +2673,22 @@
 				Name="MBR">
 				<File
 					RelativePath="..\..\src\Game\Pipes\MBR\CustomBuildingDNPipeline.cpp">
+					<FileConfiguration
+						Name="Matching|Win32">
+						<Tool
+							Name="VCCLCompilerTool"
+							PrecompiledHeaderThrough="Game/precompiled_pipes.h"
+							PrecompiledHeaderFile="$(IntDir)/gtasa_pipes.pch"
+							ForcedIncludeFiles="Game/precompiled_pipes.h;$(NoInherit)"/>
+					</FileConfiguration>
+					<FileConfiguration
+						Name="NonMatching|Win32">
+						<Tool
+							Name="VCCLCompilerTool"
+							PrecompiledHeaderThrough="Game/precompiled_pipes.h"
+							PrecompiledHeaderFile="$(IntDir)/gtasa_pipes.pch"
+							ForcedIncludeFiles="Game/precompiled_pipes.h;$(NoInherit)"/>
+					</FileConfiguration>
 				</File>
 				<File
 					RelativePath="..\..\src\Game\Pipes\MBR\CustomBuildingDNPipeline.h">
@@ -3732,6 +3769,9 @@
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_mtimer.h">
+		</File>
+		<File
+			RelativePath="..\..\src\Game\precompiled_pipes.h">
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_placeable.h">

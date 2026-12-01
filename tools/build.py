@@ -70,7 +70,8 @@ those of VTIMER_PCH_UNITS with an eighth, the sixth's without five more and with
 ahead of AnimManager.h (src/Game/precompiled_anim.h, #3751), those of STREAMING_PCH_UNITS with a tenth,
 precompiled.h's in streaming.obj's copy order (src/Game/precompiled_streaming.h, #4475), and those of MTIMER_PCH_UNITS
 with an eleventh, the fourth's with Timer.h after matrix.h and shopping.h ahead of Streaming.h
-(src/Game/precompiled_mtimer.h, #4475). --no-pch (or GTASA_PCH=0 for
+(src/Game/precompiled_mtimer.h, #4475), and those of PIPES_PCH_UNITS with one of their own, precompiled.h's with
+CustomPipelinesCommon.h before CustomCarEnvMapPipeline.h (src/Game/precompiled_pipes.h, #4475). --no-pch (or GTASA_PCH=0 for
 any tool that compiles through build.py) compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled
 header that file's text instead, for experiments only (2026-11-20, pchbss): its `#include "..."` lines are found from
 src/, and what they reach of src/ is in the cache keys (pch_digest).
@@ -423,6 +424,19 @@ MTIMER_PCH_UNITS = [
     # precompiled.h's: 1 to 0, CShopping::GetPriceSectionName (49aa70), with no change to the unit (precompiled.h with
     # shopping.h ahead of Streaming.h gives the same; shopping.h parsed by the unit changes its .bss)
     "src/Game/Control/shopping.cpp",
+]
+# the units compiled with /FI and /Yu of PIPES_PCH_HEADER, a precompiled header that holds PCH_HEADER's headers with
+# CustomPipelinesCommon.h right before CustomCarEnvMapPipeline.h, made and used as EMPTY_PCH_HEADER is (#4475): a
+# precompiled inline's copy comes out where the unit's own IL passes the inline's offset in the .pch
+# (docs/symptoms/2026-11-25-1428-*), so CustomPipelinesCommon.h's records between CompressedFloat.h's and
+# CustomCarEnvMapPipeline.h's put CustomBuildingDNPipeline.obj's CBMATFX_GET/SET_PASS_CFG copies between theirs, as
+# the original's run has them. .bss the same. The numbers are copies out of order (seq2), the list each came from to
+# this one, on 295622c10. Journal: docs/journal/2026-12-01-*-cen13-*
+PIPES_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_pipes.h")
+PIPES_PCH_UNITS = [
+    # precompiled.h's: 2 to 0, CBMATFX_GET_PASS_CFG and CBMATFX_SET_PASS_CFG (5d5e20, 5d5e30), with no change to the
+    # unit (moving its include of CustomPipelinesCommon.h to any later line gives 2, rw3)
+    "src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp",
 ]
 # what every compile that makes a precompiled header holds, in every process of the worktree (pch_lock)
 PCH_LOCK = "pch.lock"
@@ -988,8 +1002,8 @@ def second_pch_header(source):
     EMPTY_PCH_UNITS, MATHS_PCH_HEADER for MATHS_PCH_UNITS, TLATE_PCH_HEADER for TLATE_PCH_UNITS, PLACEABLE_PCH_HEADER
     for PLACEABLE_PCH_UNITS, SHORT_PCH_HEADER for SHORT_PCH_UNITS, MFIRST_PCH_HEADER for MFIRST_PCH_UNITS,
     VTIMER_PCH_HEADER for VTIMER_PCH_UNITS, ANIM_PCH_HEADER for ANIM_PCH_UNITS, STREAMING_PCH_HEADER for
-    STREAMING_PCH_UNITS, MTIMER_PCH_HEADER for MTIMER_PCH_UNITS, else None (source: a path, or one relative to the
-    root)."""
+    STREAMING_PCH_UNITS, MTIMER_PCH_HEADER for MTIMER_PCH_UNITS, PIPES_PCH_HEADER for PIPES_PCH_UNITS, else None
+    (source: a path, or one relative to the root)."""
     if uses_empty_pch(source):
         return EMPTY_PCH_HEADER
     relative = os.path.relpath(os.path.join(ROOT, source), ROOT).replace(os.sep, "/")
@@ -1011,6 +1025,8 @@ def second_pch_header(source):
         return STREAMING_PCH_HEADER
     if relative.lower() in {unit.lower() for unit in MTIMER_PCH_UNITS}:
         return MTIMER_PCH_HEADER
+    if relative.lower() in {unit.lower() for unit in PIPES_PCH_UNITS}:
+        return PIPES_PCH_HEADER
     return None
 
 
