@@ -65,7 +65,7 @@ tag.h (src/Game/precompiled_tlate.h, #3751), those of PLACEABLE_PCH_UNITS with a
 Placeable.h (src/Game/precompiled_placeable.h, #3751), those of SHORT_PCH_UNITS with a sixth, the fourth's
 without the six headers they parse themselves (src/Game/precompiled_short.h, #3751), those of MFIRST_PCH_UNITS with a
 seventh, the sixth's without Renderer.h and with the maths headers first (src/Game/precompiled_mfirst.h, #3751),
-those of VTIMER_PCH_UNITS with an eighth, the sixth's without four more and with Timer.h after Vector.h
+those of VTIMER_PCH_UNITS with an eighth, the sixth's without five more and with Vector2D.h and Timer.h after Vector.h
 (src/Game/precompiled_vtimer.h, #3751), those of ANIM_PCH_UNITS with a ninth, the sixth's with the animation headers
 ahead of AnimManager.h (src/Game/precompiled_anim.h, #3751), and those of STREAMING_PCH_UNITS with a tenth,
 precompiled.h's in streaming.obj's copy order (src/Game/precompiled_streaming.h, #4475). --no-pch (or GTASA_PCH=0 for
@@ -355,16 +355,19 @@ MFIRST_PCH_UNITS = [
     "src/Game/Control/script12.cpp",
 ]
 # the units compiled with /FI and /Yu of VTIMER_PCH_HEADER, an eighth precompiled header that holds SHORT_PCH_HEADER's
-# headers without FileMgr.h, Renderer.h, specialfx.h and ColStore.h, with math.h, Draw.h, Maths.h and Vector.h after
-# Clock.h and then Timer.h, made and used as EMPTY_PCH_HEADER is (#3751, standing approval (2)). Their copies of those
-# four headers' inlines come where the original's do once the unit parses the header itself, at the include line its
-# copy run places, and Entity.obj's CTimer copy wants Timer.h's records after Vector.h's. .bss the same. Numbers as
-# SHORT_PCH_UNITS', on 484baca04. Journal: docs/journal/2026-11-30-*-fpc-*
+# headers without FileMgr.h, Renderer.h, specialfx.h, ColStore.h and loadingscreen.h, with math.h, Draw.h, Maths.h and
+# Vector.h after Clock.h and then Vector2D.h and Timer.h, made and used as EMPTY_PCH_HEADER is (#3751, standing approval
+# (2)). Their copies of those five headers' inlines come where the original's do once the unit parses the header
+# itself, at the include line its copy run places (loadingscreen.h brought sprite2d.h and so Rect.h, whose CRect::Add
+# Entity.obj has between Placeable.h's and ColModel.h's copies), and Entity.obj's CTimer copy wants Timer.h's records
+# after Vector.h's and Vector2D.h's. .bss the same. Numbers as SHORT_PCH_UNITS', on 484baca04 (Entity's on 679c12c5f).
+# Journal: docs/journal/2026-11-30-*-fpc-*, docs/journal/2026-12-01-*-pche-*
 VTIMER_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_vtimer.h")
 VTIMER_PCH_UNITS = [
     # precompiled.h's: 1 to 0, CFileMgr::GetCurrentDirectory, with FileMgr.h after CUserTracksStuff::SetScanState
     "src/Game/Audio/AEUserRadioTrackManager.cpp",
-    # precompiled.h's: 2 to 1, CTimer::GetTimeStepInSecondsNonClipped, with no change to the unit (CRect::Add left)
+    # precompiled.h's: 2 to 0, CTimer::GetTimeStepInSecondsNonClipped, then CRect::Add with Placeable.h and Rect.h
+    # ahead of Entity.h (rw1 and pchE, #4475)
     "src/Game/Core/Entity.cpp",
     # precompiled.h's: 2 to 1, CRenderer::SetLodDistanceScale, with Renderer.h after EmptyFrontendFunction2
     # (CMousePointerStateHelper() left)

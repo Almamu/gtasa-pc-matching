@@ -342,8 +342,8 @@ SHORT_PCH_UNIT = ("precompiled_short.cpp", "gtasa_short.pch")
 # (#3751), made and used as the second is
 MFIRST_PCH_THROUGH = "Game/precompiled_mfirst.h"
 MFIRST_PCH_UNIT = ("precompiled_mfirst.cpp", "gtasa_mfirst.pch")
-# the eighth, the sixth's headers without four more and with Timer.h after Vector.h, for build.VTIMER_PCH_UNITS
-# (#3751), made and used as the second is
+# the eighth, the sixth's headers without five more and with Vector2D.h and Timer.h after Vector.h, for
+# build.VTIMER_PCH_UNITS (#3751), made and used as the second is
 VTIMER_PCH_THROUGH = "Game/precompiled_vtimer.h"
 VTIMER_PCH_UNIT = ("precompiled_vtimer.cpp", "gtasa_vtimer.pch")
 # the ninth, the sixth's headers with the animation headers ahead of AnimManager.h, for build.ANIM_PCH_UNITS (#3751),
