@@ -17,6 +17,10 @@
 // its Room level, and a source's Room is its send to that slot. So PC's zone and interior reverbs play as on a card
 // with EAX. GTASA_PORT_EAX=0 leaves it out, as a card without EAX: InitialiseEAX then leaves m_nDA8 at 2.
 //
+// Panning (#4771): a 3D buffer is panned here with DirectSound's software-3D law on stereo speakers, as measured on
+// real Windows (PanGains), and a mono buffer reaches OpenAL Soft as stereo on direct channels, so its own panning
+// and listener aren't used.
+//
 // The radio's bass EQ (#4631): SetFX's DirectSound ParamEq effects (CAEStreamingChannel::InitialiseEQ, SetBassEQ) are
 // peaking biquads run on the buffer's samples as the source reads them, as DirectSound runs its effect DMOs on a
 // buffer's data before mixing it. EFX has no peaking band below 200 Hz (its equalizer's low band is a shelf), so the
@@ -63,9 +67,6 @@ double TraceTime()
     return (double)(now.tv_sec - deviceOpened.tv_sec) + (double)(now.tv_nsec - deviceOpened.tv_nsec) / 1e9;
 }
 
-// DirectSound is left-handed and OpenAL right-handed: z changes sign
-inline void ToOpenAL(float &z) { z = -z; }
-
 // hundredths of a decibel (DSBVOLUME_MIN is silence) as OpenAL's linear gain
 float GainFromVolume(LONG volume)
 {
@@ -74,6 +75,63 @@ float GainFromVolume(LONG volume)
     if (volume >= DSBVOLUME_MAX)
         return 1.0f;
     return powf(10.0f, (float)volume / 2000.0f);
+}
+
+// The listener as DirectSound has it (its own left-handed coordinates), which the 3D buffers' pan reads on OpenAL's
+// mixer thread, under its lock. DirectSound's defaults: at the origin, front +z, top +y, roll-off 1.
+struct ListenerState
+{
+    float position[3], front[3], top[3];
+    float rolloff;
+} listenerState = {{0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 1.0f}, {0.0f, 1.0f, 0.0f}, 1.0f};
+pthread_mutex_t listenerLock = PTHREAD_MUTEX_INITIALIZER;
+
+// DirectSound's software 3D on stereo speakers (DS3DALG_DEFAULT, PC's path with no hardware 3D buffers), as
+// measured on real Windows with port/linux/tools/dslevels.cpp (#4735, #4771; docs/linux-port.md, Real Windows
+// results): the per-channel gains of a source at `position`. Constant power at -4.8 dB, split by t from -1 (left
+// only) to 1 (right only): left (1 - t) / 2 and right (1 + t) / 2 of that power. In the listener's horizontal plane
+// t is the tangent of half the azimuth (x / (h + |y|), h the horizontal distance), so 22.5°, 45°, 67.5° and 90° give
+// 1.8, 3.8, 7.0 dB and one channel only, and behind is as ahead; above or below, |z| counts a little in the
+// denominator (90° right and 45° up: -25.4 / -5.0 dB); and within 2.5 m horizontally the pan narrows in proportion
+// (90° right at 0.5, 1, 1.5, 2 m: 1.8, 3.7, 6.0, 9.5 dB). Each of dslevels' 28 3D cases is within 0.2 dB of
+// Windows. Distance, with a roll-off, is DirectSound's inverse law from its default minimum distance of 1 m.
+// `dry` false leaves the -4.8 dB out, for a source whose dry path has it (Efx::dry) and whose send hasn't.
+const float SOFTWARE_3D_GAIN = 0.5754399f;  // -4.8 dB
+
+void PanGains(const float position[3], float &left, float &right, bool dry)
+{
+    pthread_mutex_lock(&listenerLock);
+    ListenerState l = listenerState;
+    pthread_mutex_unlock(&listenerLock);
+
+    float rel[3] = {position[0] - l.position[0], position[1] - l.position[1], position[2] - l.position[2]};
+    // DirectSound's right: top × front (+x for its default listener, and for the game's: front +y, top -z)
+    float side[3] = {l.top[1] * l.front[2] - l.top[2] * l.front[1], l.top[2] * l.front[0] - l.top[0] * l.front[2],
+                     l.top[0] * l.front[1] - l.top[1] * l.front[0]};
+    float sideLength = sqrtf(side[0] * side[0] + side[1] * side[1] + side[2] * side[2]);
+    float frontLength = sqrtf(l.front[0] * l.front[0] + l.front[1] * l.front[1] + l.front[2] * l.front[2]);
+    float topLength = sqrtf(l.top[0] * l.top[0] + l.top[1] * l.top[1] + l.top[2] * l.top[2]);
+    if (sideLength == 0.0f || frontLength == 0.0f || topLength == 0.0f) {
+        sideLength = frontLength = topLength = 1.0f;
+        side[0] = side[1] = side[2] = 0.0f;
+    }
+    float x = (rel[0] * side[0] + rel[1] * side[1] + rel[2] * side[2]) / sideLength;
+    float y = (rel[0] * l.front[0] + rel[1] * l.front[1] + rel[2] * l.front[2]) / frontLength;
+    float z = (rel[0] * l.top[0] + rel[1] * l.top[1] + rel[2] * l.top[2]) / topLength;
+
+    float horizontal = sqrtf(x * x + y * y);
+    float t = 0.0f;
+    if (horizontal > 0.0f) {
+        t = x / (horizontal + fabsf(y) + 0.0183f * fabsf(z));
+        if (horizontal < 2.5f)
+            t *= horizontal / 2.5f;
+    }
+    float gain = dry ? SOFTWARE_3D_GAIN : 1.0f;
+    float distance = sqrtf(horizontal * horizontal + z * z);
+    if (l.rolloff > 0.0f && distance > 1.0f)
+        gain /= 1.0f + l.rolloff * (distance - 1.0f);
+    left = gain * sqrtf((1.0f - t) * 0.5f);
+    right = gain * sqrtf((1.0f + t) * 0.5f);
 }
 
 // EAX 4.0's property ids (deps/eax40/include/eax.h's enums): the ones PC sets
@@ -100,11 +158,12 @@ const EFXEAXREVERBPROPERTIES eaxPresets[EAX_ENVIRONMENT_COUNT] = {
     EFX_REVERB_PRESET_DIZZY,         EFX_REVERB_PRESET_PSYCHOTIC,
 };
 
-// EAX's FXSlot0 on EFX: one auxiliary slot holding an EAX reverb, and a filter for the sources' sends
+// EAX's FXSlot0 on EFX: one auxiliary slot holding an EAX reverb, a filter for the sources' sends, and one for the 3D
+// sources' dry path (DirectSound's software 3D level, PanGains)
 struct Efx
 {
     bool on;
-    ALuint slot, effect, filter;
+    ALuint slot, effect, filter, dry;
     EFXEAXREVERBPROPERTIES reverb;  // FXSlot0's reverb as EAX last set it
     LPALGENEFFECTS GenEffects;
     LPALDELETEEFFECTS DeleteEffects;
@@ -143,8 +202,12 @@ struct Efx
         GenAuxiliaryEffectSlots(1, &slot);
         GenEffects(1, &effect);
         GenFilters(1, &filter);
+        GenFilters(1, &dry);
         Effecti(effect, AL_EFFECT_TYPE, AL_EFFECT_EAXREVERB);
         Filteri(filter, AL_FILTER_TYPE, AL_FILTER_LOWPASS);
+        Filteri(dry, AL_FILTER_TYPE, AL_FILTER_LOWPASS);
+        Filterf(dry, AL_LOWPASS_GAIN, SOFTWARE_3D_GAIN);
+        Filterf(dry, AL_LOWPASS_GAINHF, 1.0f);
         if (alGetError() != AL_NO_ERROR) {
             Close();
             return false;
@@ -166,7 +229,9 @@ struct Efx
             DeleteEffects(1, &effect);
         if (filter)
             DeleteFilters(1, &filter);
-        slot = effect = filter = 0;
+        if (dry)
+            DeleteFilters(1, &dry);
+        slot = effect = filter = dry = 0;
         on = false;
     }
 
@@ -280,26 +345,37 @@ public:
             delete this;
         return left;
     }
+    // the listener's place, orientation and roll-off are kept for the 3D buffers' pan (PanGains), which the port does
+    // itself: OpenAL's listener isn't used
     HRESULT STDMETHODCALLTYPE SetPosition(D3DVALUE x, D3DVALUE y, D3DVALUE z, DWORD)
     {
-        ToOpenAL(z);
-        alListener3f(AL_POSITION, x, y, z);
+        pthread_mutex_lock(&listenerLock);
+        listenerState.position[0] = x;
+        listenerState.position[1] = y;
+        listenerState.position[2] = z;
+        pthread_mutex_unlock(&listenerLock);
         return DS_OK;
     }
     HRESULT STDMETHODCALLTYPE SetOrientation(D3DVALUE frontX, D3DVALUE frontY, D3DVALUE frontZ, D3DVALUE topX,
                                              D3DVALUE topY, D3DVALUE topZ, DWORD)
     {
-        ToOpenAL(frontZ);
-        ToOpenAL(topZ);
-        ALfloat orientation[6] = {frontX, frontY, frontZ, topX, topY, topZ};
-        alListenerfv(AL_ORIENTATION, orientation);
+        pthread_mutex_lock(&listenerLock);
+        listenerState.front[0] = frontX;
+        listenerState.front[1] = frontY;
+        listenerState.front[2] = frontZ;
+        listenerState.top[0] = topX;
+        listenerState.top[1] = topY;
+        listenerState.top[2] = topZ;
+        pthread_mutex_unlock(&listenerLock);
         return DS_OK;
     }
     // PC sets 0: the game rolls the sounds off itself (CAESound's volumes), so the sources keep their gain at any
-    // distance, as with OpenAL's AL_NONE
+    // distance
     HRESULT STDMETHODCALLTYPE SetRolloffFactor(D3DVALUE factor, DWORD)
     {
-        alDistanceModel(factor == 0.0f ? AL_NONE : AL_INVERSE_DISTANCE_CLAMPED);
+        pthread_mutex_lock(&listenerLock);
+        listenerState.rolloff = factor;
+        pthread_mutex_unlock(&listenerLock);
         return DS_OK;
     }
     HRESULT STDMETHODCALLTYPE SetDopplerFactor(D3DVALUE factor, DWORD)
@@ -345,6 +421,13 @@ class Buffer : public IDirectSoundBuffer8
     WORD channels, bits;
     DWORD fxCount;
     EqBand fx[MAX_FX];
+    // a mono buffer is given to OpenAL as stereo floats with its own gain per channel (Spread), so OpenAL Soft pans
+    // nothing: a 3D buffer at DirectSound's pan (PanGains, from its position, under lock), a 2D one at unity in each
+    // channel, as DirectSound plays a mono buffer at pan 0
+    bool spread;
+    bool dryFiltered;  // with EAX: the -4.8 dB is on the dry path's filter (Efx::dry), not in the samples
+    float position[3];
+    float panLeft, panRight;  // the gains the last block ended at (OpenAL's mixer thread)
 
     void RunFX(unsigned char *samples, ALsizei bytes)
     {
@@ -359,13 +442,11 @@ class Buffer : public IDirectSoundBuffer8
         }
     }
 
-    static ALsizei AL_APIENTRY Callback(ALvoid *user, ALvoid *out, ALsizei bytes)
+    // the buffer's bytes from the play cursor, as many as fit in `bytes`, under lock
+    ALsizei Read(unsigned char *to, ALsizei bytes)
     {
-        Buffer *buffer = (Buffer *)user;
-        unsigned char *to = (unsigned char *)out;
+        Buffer *buffer = this;
         ALsizei given = 0;
-
-        pthread_mutex_lock(&buffer->lock);
         DWORD position = buffer->cursor;
         while (given < bytes && buffer->size && !buffer->ended) {
             if (position >= buffer->size) {
@@ -391,6 +472,41 @@ class Buffer : public IDirectSoundBuffer8
         buffer->cursor = position;
         if (buffer->fxCount)
             buffer->RunFX(to, given);
+        return given;
+    }
+
+    // a mono buffer's samples, read into the end of the block, as stereo floats from its start (each frame is
+    // written after it's read, and never over a frame still to be read), the gains going from the last block's to
+    // this one's across it
+    ALsizei Spread(unsigned char *to, ALsizei bytes)
+    {
+        ALsizei frames = bytes / 8;
+        unsigned char *from = to + bytes - frames * blockAlign;
+        ALsizei given = Read(from, frames * blockAlign) / blockAlign;
+        float left = 1.0f, right = 1.0f;
+        if (caps & DSBCAPS_CTRL3D)
+            PanGains(position, left, right, !dryFiltered);
+        float *out = (float *)to;
+        float stepLeft = given ? (left - panLeft) / (float)given : 0.0f;
+        float stepRight = given ? (right - panRight) / (float)given : 0.0f;
+        for (ALsizei i = 0; i < given; i++) {
+            float sample = bits == 16 ? ((short *)from)[i] * (1.0f / 32768.0f) : (from[i] - 128) * (1.0f / 128.0f);
+            float gainLeft = panLeft + stepLeft * (float)(i + 1);
+            float gainRight = panRight + stepRight * (float)(i + 1);
+            out[i * 2] = sample * gainLeft;
+            out[i * 2 + 1] = sample * gainRight;
+        }
+        panLeft = left;
+        panRight = right;
+        return given * 8;
+    }
+
+    static ALsizei AL_APIENTRY Callback(ALvoid *user, ALvoid *out, ALsizei bytes)
+    {
+        Buffer *buffer = (Buffer *)user;
+        pthread_mutex_lock(&buffer->lock);
+        ALsizei given =
+            buffer->spread ? buffer->Spread((unsigned char *)out, bytes) : buffer->Read((unsigned char *)out, bytes);
         pthread_mutex_unlock(&buffer->lock);
         return given;
     }
@@ -398,8 +514,10 @@ class Buffer : public IDirectSoundBuffer8
 public:
     Buffer()
         : refs(1), primary(false), caps(0), source(0), alBuffer(0), data(NULL), size(0), sampleRate(0), blockAlign(1),
-          volume(DSBVOLUME_MAX), cursor(0), looping(false), ended(false), channels(1), bits(16), fxCount(0)
+          volume(DSBVOLUME_MAX), cursor(0), looping(false), ended(false), channels(1), bits(16), fxCount(0),
+          spread(false), dryFiltered(false), panLeft(0.0f), panRight(0.0f)
     {
+        position[0] = position[1] = position[2] = 0.0f;
         pthread_mutex_init(&lock, NULL);
         facet.owner = this;
     }
@@ -428,6 +546,9 @@ public:
         if (!format || format->wFormatTag != WAVE_FORMAT_PCM || !desc->dwBufferBytes || format->nChannels < 1 ||
             format->nChannels > 2 || (format->wBitsPerSample != 8 && format->wBitsPerSample != 16))
             return DSERR_INVALIDPARAM;
+        // as DirectSound: a 3D buffer is mono
+        if ((caps & DSBCAPS_CTRL3D) && format->nChannels != 1)
+            return DSERR_INVALIDPARAM;
 
         ALenum alFormat = format->nChannels == 1 ? (format->wBitsPerSample == 8 ? AL_FORMAT_MONO8 : AL_FORMAT_MONO16)
                                                  : (format->wBitsPerSample == 8 ? AL_FORMAT_STEREO8 : AL_FORMAT_STEREO16);
@@ -446,24 +567,32 @@ public:
             source = 0;
             return DSERR_GENERIC;
         }
+        spread = channels == 1;
+        if (spread) {
+            alFormat = AL_FORMAT_STEREO_FLOAT32;
+            dryFiltered = (caps & DSBCAPS_CTRL3D) && efx.on;
+            if (caps & DSBCAPS_CTRL3D)
+                PanGains(position, panLeft, panRight, !dryFiltered);
+            else
+                panLeft = panRight = 1.0f;
+        }
         alGenBuffers(1, &alBuffer);
         pAlBufferCallbackSOFT(alBuffer, alFormat, sampleRate, Callback, this);
         alSourcei(source, AL_BUFFER, alBuffer);
         if (alGetError() != AL_NO_ERROR)
             return DSERR_GENERIC;
 
-        if (caps & DSBCAPS_CTRL3D) {
-            // at the listener until the game positions it, as DirectSound's 3D buffers start
-            alSourcei(source, AL_SOURCE_RELATIVE, AL_FALSE);
-            alSource3f(source, AL_POSITION, 0.0f, 0.0f, 0.0f);
-            // and, with EAX, sending to FXSlot0 at EAX's default Room of 0 (a 2D buffer has no EAX)
-            if (efx.on)
-                efx.SetSend(source, 0);
-        } else {
-            // a 2D buffer (the stream's, the silence) goes to the speakers as it is
-            alSourcei(source, AL_SOURCE_RELATIVE, AL_TRUE);
-            alSource3f(source, AL_POSITION, 0.0f, 0.0f, 0.0f);
-            alSourcei(source, AL_DIRECT_CHANNELS_SOFT, AL_TRUE);
+        // every buffer goes to the speakers as it is: a 2D buffer (the stream's, the silence) and a 3D one panned
+        // here (Spread)
+        alSourcei(source, AL_SOURCE_RELATIVE, AL_TRUE);
+        alSource3f(source, AL_POSITION, 0.0f, 0.0f, 0.0f);
+        alSourcei(source, AL_DIRECT_CHANNELS_SOFT, AL_TRUE);
+        if (dryFiltered) {
+            // with EAX, a 3D buffer sends to FXSlot0 at EAX's default Room of 0 (a 2D buffer has no EAX); the send
+            // carries the pan's split at full power, as the mono source's send did, and DirectSound's -4.8 dB is on
+            // the dry path only
+            efx.SetSend(source, 0);
+            alSourcei(source, AL_DIRECT_FILTER, (ALint)efx.dry);
         }
         alSourcef(source, AL_GAIN, 1.0f);
         return DS_OK;
@@ -553,8 +682,12 @@ public:
         alGetSourcei(source, AL_SOURCE_STATE, &state);
         pthread_mutex_lock(&lock);
         looping = (flags & DSBPLAY_LOOPING) != 0;
-        if (state != AL_PLAYING)
+        if (state != AL_PLAYING) {
             ended = false;
+            // a sound starts at its own position's pan, not ramping from the last sound's
+            if (spread && (caps & DSBCAPS_CTRL3D))
+                PanGains(position, panLeft, panRight, !dryFiltered);
+        }
         pthread_mutex_unlock(&lock);
         if (state != AL_PLAYING)
             alSourcePlay(source);
@@ -654,10 +787,11 @@ public:
 
     void SetPosition3D(float x, float y, float z)
     {
-        if (source) {
-            ToOpenAL(z);
-            alSource3f(source, AL_POSITION, x, y, z);
-        }
+        pthread_mutex_lock(&lock);
+        position[0] = x;
+        position[1] = y;
+        position[2] = z;
+        pthread_mutex_unlock(&lock);
     }
 };
 
@@ -814,8 +948,8 @@ public:
             fprintf(stderr, "gta_sa: no OpenAL device: no sound\n");
             return false;
         }
-        // PC's primary buffer: 48000 Hz (InitialisePrimaryBuffer(2, 48000, 16)), with basic stereo panning, as
-        // DirectSound's software 3D (DS3DALG_DEFAULT) pans, and no HRTF
+        // PC's primary buffer: 48000 Hz (InitialisePrimaryBuffer(2, 48000, 16)), plain stereo and no HRTF (the 3D
+        // buffers are panned here, PanGains, and reach OpenAL Soft as stereo on direct channels)
         ALCint attributes[10];
         int n = 0;
         attributes[n++] = ALC_FREQUENCY;
@@ -840,6 +974,11 @@ public:
         if (!alIsExtensionPresent("AL_SOFT_callback_buffer") ||
             !(pAlBufferCallbackSOFT = (LPALBUFFERCALLBACKSOFT)alGetProcAddress("alBufferCallbackSOFT"))) {
             fprintf(stderr, "gta_sa: OpenAL has no AL_SOFT_callback_buffer (OpenAL Soft 1.21 or later): no sound\n");
+            return false;
+        }
+        // the mono buffers' stereo floats (Buffer::Spread)
+        if (!alIsExtensionPresent("AL_EXT_FLOAT32")) {
+            fprintf(stderr, "gta_sa: OpenAL has no AL_EXT_FLOAT32: no sound\n");
             return false;
         }
         alListenerf(AL_GAIN, 1.0f);

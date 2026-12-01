@@ -1,3 +1,9 @@
+// text.h, then Pad.h, ahead of Frontend.h (include order fitted to the original's layout, maintainer's ruling
+// 2026-11-28 12:43Z, #3750): the original's copies of text.h's inlines come before Pad.h's (572d70-572d80, then
+// 572d90), and of the two held header bodies Pad.h's CMousePointerStateHelper() (574330) comes out ahead of Frontend.h's
+// GETTIMEINMILLISECONDS (574340). cl 13 writes held bodies in the order it parsed them, so Pad.h is read first (#4475)
+#include "../Text/text.h"
+#include "../Core/Pad.h"
 #include "Frontend.h"
 // ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
 #include "../Core/Camera.h"
@@ -10,9 +16,6 @@
 #include "../Core/Debug.h"
 #include "../Core/FileMgr.h"
 #include "../Core/Game.h"
-// text.h ahead of Pad.h: the original's copies of text.h's inlines come before Pad.h's (572d70-572d80, then 572d90)
-#include "../Text/text.h"
-#include "../Core/Pad.h"
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Core/localisation.h"
