@@ -2,7 +2,7 @@
 #pragma once
 
 #include "../Animation/AnimBlendAssociation.h"
-#include "../Animation/AnimManager.h"
+#include "../Animation/AnimManagerData.h"
 #include "../Audio/AEBasicDefinitions.h"
 #include "../Maths/Vector.h"
 #include "../Maths/Vector2D.h"

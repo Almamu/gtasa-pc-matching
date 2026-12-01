@@ -11,9 +11,11 @@
 
 #include "../RwStuff/VisibilityPlugins.h"
 
-// ConvertBoneTag2BoneName, ConvertPedNode2BoneTag
-#include "AnimManagerData.h"
 #include "../RwStuff/NodeNamePlugin.h"
+
+// defined in AnimManagerData.cpp (its header isn't in the DWARF)
+const char *ConvertBoneTag2BoneName(int32 boneTag);
+int32 ConvertPedNode2BoneTag(int32 nPedNode);
 
 static AnimBlendFrameData *pFrameDataFound;
 
