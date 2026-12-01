@@ -46,11 +46,6 @@
 // PedGroup.h after Events.h: CAutoPilot::SetMission (463490), then CPedGroupMembership::SetMaxSeparation (4634b0)
 #include "../Peds/PedGroup.h"
 #include "../ModelInfo/VehicleModelInfo.h"
-// EmptyScriptFunction1 (4634f0) is defined inside PedIntelligence.h, where this define turns it on (FAKEMATCH #4561): the
-// original's copy run has it among PedIntelligence.h's copies, after CDecisionMaker::SetDefault (4634d0) and ahead of
-// CPedIntelligence::FindTaskPrimaryByType (463500), and cl writes a function where its body is parsed, so no place in
-// this file gives that order (right after the include line, it came after FindTaskPrimaryByType)
-#define SCRIPT_DEFINES_NULLSUB_236
 #include "../Peds/PedIntelligence.h"
 #include "../Renderer/2DEffect.h"
 #include "../Renderer/font.h"
@@ -74,7 +69,7 @@ void EmptyScriptFunction2() // real name unknown: an empty function nothing call
 // entryexits.h and shopping.h after TaskCarAccessories.h, as the original's copy run has
 // CEntryExitManager::DisableAllEntryExits and CShopping::GetShopLoaded (463700, 463710) after
 // CTaskSimpleCarSetPedInAsDriver::SetIsWarpingPedIntoCar (4636f0); the unit parses them itself, as it does Streaming.h
-// (build.SHORT_PCH_UNITS), so EnableStreaming (463520) comes where Streaming.h is included, after EmptyScriptFunction1
+// (build.SHORT_PCH_UNITS), so EnableStreaming (463520) comes where Streaming.h is included, after CDecisionMakerTypes::Flush
 // (includes fitted to the original's layout, #3751 fpa)
 #include "entryexits.h"
 #include "shopping.h"
@@ -197,10 +192,10 @@ uint8 CTheScripts::m_nMenuIndex = 0xff;
 Int32 ScriptParams[NUM_SCRIPT_PARAMS];
 
 // PC-only stubs with no name or use in any source (was FAKEMATCH #2904; closed as unimprovable, maintainer 2026-11-19)
-// EmptyScriptFunction1 (in PedIntelligence.h), EmptyScriptFunction2 (above, among the include lines) and
-// EmptyScriptFunction3 are written as free functions with invented names (the fourth, 4633d0, is Timer.h's CTimer::GetDebugTimer, the copy
-// CTheScripts::Process's use gives, #3751): nothing in the exe refers to any of them, so their class, names and
-// parameters are unknown, and only their addresses put them here.
+// EmptyScriptFunction2 (above, among the include lines) is written as a free function with an invented name: nothing in
+// the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here. Of the other
+// empty functions, 4633d0 is Timer.h's CTimer::GetDebugTimer, the copy CTheScripts::Process's use gives (#3751), and
+// 4634f0 and 4650e0 are PedIntelligence.h's CDecisionMakerTypes::Flush and Init, the copies CTheScripts::Init's call gives.
 
 void CMissionCleanup::Process()
 {
@@ -1600,10 +1595,6 @@ void CMissionCleanup::DoFadeScrewUpCheck()
             CPad::GetPad(0)->EnableControlsScript();
         }
     }
-}
-
-void EmptyScriptFunction3() // real name unknown: an empty function nothing calls (was nullsub_238)
-{
 }
 
 // Equivalent: the protection moved this one (the cracked exe starts it with a jmp into .HOODLUM) and rewrote it: the 6-byte `lea
@@ -3491,7 +3482,10 @@ void CTheScripts::Init()
     CInformFriendsEventQueue::Init();
     CInformGroupEventQueue::Init();
 
-    CDecisionMakerTypes::GetDecisionMakerTypes();
+    // libGTASA inlines GetDecisionMakerTypes here (script.cpp:3628) and has no code for Init, which leaves none: it only
+    // calls the empty Flush. PC's script.obj has both copies (Flush's at 4634f0, Init's at 4650e0), so this unit called
+    // Init (the call is inferred from those copies)
+    CDecisionMakerTypes::GetDecisionMakerTypes()->Init();
 }
 
 
