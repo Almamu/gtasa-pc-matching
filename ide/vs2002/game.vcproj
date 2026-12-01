@@ -314,6 +314,27 @@
 						ForcedIncludeFiles="Game/precompiled_mtimer.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
+			<File
+				RelativePath="precompiled_taskattack.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_taskattack.pch"
+						ForcedIncludeFiles="Game/precompiled_taskattack.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_taskattack.pch"
+						ForcedIncludeFiles="Game/precompiled_taskattack.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
 		</Filter>
 		<Filter
 			Name="Animation">
@@ -3245,6 +3266,22 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Task\TaskAttack.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_taskattack.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_taskattack.pch"
+						ForcedIncludeFiles="Game/precompiled_taskattack.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_taskattack.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_taskattack.pch"
+						ForcedIncludeFiles="Game/precompiled_taskattack.h;$(NoInherit)"/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Task\TaskAttack.h">
@@ -3741,6 +3778,9 @@
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_streaming.h">
+		</File>
+		<File
+			RelativePath="..\..\src\Game\precompiled_taskattack.h">
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_tlate.h">
