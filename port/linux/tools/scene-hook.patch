@@ -233,10 +233,12 @@ index aeb780944..e1e724924 100644
  
  void CGame::GenerateTempPedAtStartOfNetworkGame()
 diff --git a/src/Game/FrontEnd/Frontend.cpp b/src/Game/FrontEnd/Frontend.cpp
-index cea1986af..76e42cb8f 100644
+index 37d2bf7ef..c6db77d55 100644
 --- a/src/Game/FrontEnd/Frontend.cpp
 +++ b/src/Game/FrontEnd/Frontend.cpp
-@@ -1,4 +1,7 @@
+@@ -5,6 +5,9 @@
+ #include "../Text/text.h"
+ #include "../Core/Pad.h"
  #include "Frontend.h"
 +#include <stdlib.h>
 +#include "../RwStuff/setup.h"
@@ -244,7 +246,7 @@ index cea1986af..76e42cb8f 100644
  // ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
  #include "../Core/Camera.h"
  #include "Menus.h"
-@@ -1980,6 +1983,41 @@ void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *Headin
+@@ -1983,6 +1986,41 @@ void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *Headin
  
  void CMenuManager::Process()
  {
@@ -342,10 +344,10 @@ index b69f40164..1977b9f0f 100644
          return;
  
 diff --git a/src/Game/win/osw.cpp b/src/Game/win/osw.cpp
-index 0dc017d6e..02fc2ae7a 100644
+index 0f623c477..404167775 100644
 --- a/src/Game/win/osw.cpp
 +++ b/src/Game/win/osw.cpp
-@@ -1032,7 +1032,12 @@ static void ReadRendererChoice()
+@@ -1064,7 +1064,12 @@ static void ReadRendererChoice()
      DWORD type;
  
      selectedRenderer = 0;
@@ -359,7 +361,7 @@ index 0dc017d6e..02fc2ae7a 100644
          return;
      name[sizeof(name) - 1] = '\0';
      for (RwInt32 i = 0; i < (RwInt32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])); i++)
-@@ -1246,6 +1251,8 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
+@@ -1278,6 +1283,8 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
      {
      case WM_INITDIALOG:
          DialogInitDialog(hDlg, message, wParam, lParam);
@@ -368,7 +370,7 @@ index 0dc017d6e..02fc2ae7a 100644
          return FALSE;
  
      case WM_COMMAND:
-@@ -3709,6 +3716,11 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
+@@ -3741,6 +3748,11 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                  switch (gGameState)
                  {
                  case GS_START_UP:
@@ -380,7 +382,7 @@ index 0dc017d6e..02fc2ae7a 100644
                      CLoadingScreen::LoadSplashes(true, false);
                      CLoadingScreen::Init(true, true);
                      CLoadingScreen::DoPCTitleFadeIn();
-@@ -3830,6 +3842,16 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
+@@ -3862,6 +3874,16 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                          RsEventHandler(rsFRONTENDIDLE, NULL);
                      }
  
