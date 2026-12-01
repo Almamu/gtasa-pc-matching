@@ -477,10 +477,7 @@ int PortWindowGetVideoModes(PortVideoMode *modes, int maxModes)
 
 namespace {
 
-// PortWindowCreate's arguments, for PortWindowRecreate, and why it last failed (#4745)
-std::string createdTitle;
-int createdWidth = 640, createdHeight = 480;
-bool createdFullScreen;
+// why PortWindowCreate last failed (#4745)
 std::string lastError;
 
 // the game's window, made for Vulkan or for GL (depthStencil: the GL config with 24-bit depth and 8-bit stencil)
@@ -758,10 +755,6 @@ bool StartGL(const char *title, int width, int height, bool fullScreen)
 
 void *PortWindowCreate(const char *title, int width, int height, bool fullScreen)
 {
-    createdTitle = title ? title : "";
-    createdWidth = width;
-    createdHeight = height;
-    createdFullScreen = fullScreen;
     lastError.clear();
     windowFullScreen = fullScreen;
     if (vulkanWindow) {
@@ -783,14 +776,6 @@ void *PortWindowCreate(const char *title, int width, int height, bool fullScreen
     }
     return window;
 }
-
-bool PortWindowRecreate()
-{
-    PortWindowDestroy();
-    return PortWindowCreate(createdTitle.c_str(), createdWidth, createdHeight, createdFullScreen) != NULL;
-}
-
-void *PortWindowHandle() { return window; }
 
 const char *PortWindowLastError() { return lastError.c_str(); }
 

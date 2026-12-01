@@ -171,7 +171,7 @@ const char *ResultName(VkResult result)
 }
 
 // while Open runs (#4745): a failed call is kept as the reason the backend didn't start, and Open gives up, so the
-// renderer falls back to GL ES 2's (rwmbr_os.cpp's PortRendererOpen); once it runs, the game can't go on without it
+// game reports it and ends (osw_linux.cpp's main) rather than aborting; once it runs, the game can't go on without it
 bool opening;
 char openFailure[256];
 
@@ -1186,7 +1186,7 @@ bool HasDeviceExtension(VkPhysicalDevice candidate, const char *name)
 // what this build's architecture is called in the messages
 const char *BuildBits() { return sizeof(void *) == 4 ? "32-bit" : "64-bit"; }
 
-// Open's failure (#4745): what was made is destroyed (the window is made again for GL next) and the reason kept
+// Open's failure (#4745): what was made is destroyed and the reason kept
 bool Fail(const char *format, ...) __attribute__((format(printf, 1, 2)));
 bool Fail(const char *format, ...)
 {
@@ -1220,7 +1220,7 @@ bool Fail(const char *format, ...)
 }
 
 // the device, the window's surface and swapchain, the frames, the back buffer and the swap's pass. Every step is
-// checked: a failure says why and returns false, and the renderer falls back to GL ES 2's (#4745)
+// checked: a failure says why and returns false, which the game reports (#4745)
 bool Open()
 {
     trace = getenv("GTASA_PORT_TRACE") != NULL;

@@ -181,7 +181,8 @@ Windows.
 always a missing **32-bit graphics driver**: the i386 build loads only 32-bit libraries. Every start prints a
 `diagnostics:` line (the build, SDL's video driver, the renderer and its GPU or why it failed), and
 `build/linux/gta_sa --diagnose` prints a full report of the system's OpenGL, EGL and Vulkan (paste it into an issue).
-Vulkan that can't start falls back to OpenGL for that start, and the next start's selection window says why. The 32-bit
+A renderer that can't start (Vulkan or OpenGL) says exactly why, in a message box too, and the game ends; the next
+start's selection window shows the reason, so you can pick the other renderer there. The 32-bit
 drivers: Debian/Ubuntu `libgl1-mesa-dri:i386 libegl-mesa0:i386 mesa-vulkan-drivers:i386`; Fedora
 `mesa-dri-drivers.i686 mesa-vulkan-drivers.i686`; Arch `lib32-mesa` and `lib32-vulkan-radeon`, `lib32-vulkan-intel` or
 `lib32-nvidia-utils`; NixOS `hardware.graphics.enable32Bit = true;`. NVIDIA's proprietary driver has its own 32-bit

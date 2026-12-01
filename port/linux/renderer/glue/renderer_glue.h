@@ -16,7 +16,7 @@ void PortRendererSetBackBufferSize(int width, int height);
 bool PortRendererCreateContext();
 void PortRendererMakeCurrent(bool current);
 // rwmbr_os.cpp, for the backends (#4745): why the backend's context didn't start (printf's format; the backend prints
-// it, this keeps it for the fallback's message, the start-up diagnostics line and the selection window's note), and
+// it, this keeps it for main's message, the start-up diagnostics line and the selection window's note), and
 // what the started one runs on (the diagnostics line's: Vulkan's device and driver)
 void PortRendererFailed(const char *format, ...) __attribute__((format(printf, 1, 2)));
 const char *PortRendererFailure();

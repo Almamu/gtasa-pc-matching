@@ -961,20 +961,19 @@ void PortDiagnosticsPrintLine()
     line += ", no window (headless)";
 #endif
     const char *selected = PortRenderSelected();
-    const char *failed = PortRenderFailedBackend();
-    const char *failure = PortRenderFailure();
+    // the renderer's reason, or the window's (SDL couldn't make a window for it)
+    const char *failure = PortRenderFailure()[0] ? PortRenderFailure() : PortWindowLastError();
     line += std::string(", renderer ") + RendererLabel(selected);
     bool vulkan = strcmp(selected, "vulkan") == 0;
     if (strcmp(selected, "gles2") == 0)
         line += std::string(": ") + (glText[0] ? glText : failure[0] ? failure : "not started");
     else if (vulkan) {
         const char *description = PortRenderDescription();
-        line += std::string(": ") + (description[0] ? description : failure[0] ? failure : "not started");
+        line += std::string(": ") + (description[0] ? description : failure[0] ? "failed: " + std::string(failure)
+                                                                                 : std::string("not started"));
     }
-    if (failed)
-        line += std::string(" (") + RendererLabel(failed) + " unavailable: " + failure + ")";
     if (!vulkan)
-        line += "; Vulkan " + LoaderVersion() + (failed && strcmp(failed, "vulkan") == 0 ? "" : ", not used");
+        line += "; Vulkan " + LoaderVersion() + ", not used";
     fprintf(stderr, "%s\n", line.c_str());
 }
 

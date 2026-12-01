@@ -449,17 +449,9 @@ bool PortRendererOpen()
     // opened again after a close: the queue already runs on this thread (PortRendererClose)
     if (renderQueue)
         return true;
-    if (!PortRendererCreateContext()) {
-#if defined(_WIN32)
+    // a backend that couldn't start keeps its reason (PortRendererFailed), which main reports (#4745)
+    if (!PortRendererCreateContext())
         return false;
-#else
-        // a backend other than GL ES 2's that couldn't start (Vulkan with no usable driver, #4745): GL ES 2's for this
-        // start, on the window made again for GL (render_null.cpp's PortRenderFallBack says so and keeps the reason)
-        if (!PortRenderFallBack(rendererFailure[0] ? rendererFailure : "it didn't start") || !PortWindowRecreate() ||
-            !PortRendererCreateContext())
-            return false;
-#endif
-    }
     OS_ThreadMakeCurrent();
     RenderQueue::Initialize();
     renderQueue->QueueCommand(rqInit);

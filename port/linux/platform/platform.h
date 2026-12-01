@@ -167,27 +167,18 @@ int PortWindowGetNumDisplays();
 void PortWindowGetDisplayName(int display, char *name, unsigned size);
 // before PortWindowCreate: a window made for Vulkan rather than GL (the selected render queue backend's, #4685)
 void PortWindowUseVulkan(bool vulkan);
-// the window made again as PortWindowCreate last made it, for the backend now selected (a Vulkan start that fell back
-// to GL, #4745); false if it couldn't be (PortWindowLastError says why)
-bool PortWindowRecreate();
-// the window, as PortWindowCreate returned it (PortWindowRecreate makes a new one)
-void *PortWindowHandle();
-// why the last PortWindowCreate or PortWindowRecreate failed: each of SDL's GL paths tried and its error, or SDL's
+// why the last PortWindowCreate failed: each of SDL's GL paths tried and its error, or SDL's
 // error for a Vulkan window; "" if it didn't
 const char *PortWindowLastError();
 
 // ---- the renderer's start (stubs/render_null.cpp, #4745) ----
 //
-// the render queue backend that runs ("gles2", "vulkan"; "null" without the renderer) and what it runs on (Vulkan's
-// device and driver; GL's is the window layer's, PortDiagnosticsSetGL); after a fallback the backend that couldn't
-// start (else NULL), and why it or the renderer didn't start ("" if nothing failed)
+// the render queue backend that runs ("gles2", "vulkan"; "null" without the renderer), what it runs on (Vulkan's
+// device and driver; GL's is the window layer's, PortDiagnosticsSetGL), and why it didn't start ("" if it did). A
+// renderer that can't start is reported and the game ends: there is no fallback to another (user, 2026-12-01)
 const char *PortRenderSelected();
 const char *PortRenderDescription();
-const char *PortRenderFailedBackend();
 const char *PortRenderFailure();
-// a backend other than GL ES 2's that couldn't start: GL ES 2's selected for this start in its place, the window to be
-// made for GL; false if the selected one is GL ES 2's already (nothing to fall back to)
-bool PortRenderFallBack(const char *reason);
 
 // ---- start-up diagnostics (diagnostics.cpp, #4745) ----
 //
@@ -218,7 +209,7 @@ struct PortSelectionDialog
 {
     enum { MAX_ITEMS = 64 };
     PortSelectionItem displays[MAX_ITEMS], modes[MAX_ITEMS], renderers[8];
-    // what the last start's renderer said (#4745): "Vulkan unavailable: <why>", a software GL; shown under the lists
+    // what the last start's renderer said (#4745): why it couldn't start, or a software GL; shown under the lists
     char note[256];
     int numDisplays, numModes, numRenderers;
     int display, mode, renderer;  // the selected item of each list

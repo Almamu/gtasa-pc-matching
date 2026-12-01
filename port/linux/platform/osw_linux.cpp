@@ -512,32 +512,32 @@ bool PortSelectDevice()
 
 // ---- the renderer's start, said (#4745) ----
 
-// The renderer didn't start: what failed, on stderr and in a message box (no black window), with the diagnostics line
+// The renderer didn't start: what failed, on stderr and in a message box (no black window), with the diagnostics line;
+// the game then ends. No other renderer is taken in its place (user, 2026-12-01): the reason is kept for the next
+// start's selection window (settings.ini's RendererNote), where the saved renderer stays chosen and the player picks
 static void PortRendererStartFailed(const char *why)
 {
     PortDiagnosticsPrintLine();
+    const char *renderer = strcmp(PortRenderSelected(), "vulkan") == 0 ? "Vulkan" : "OpenGL";
+    char note[256];
+    snprintf(note, sizeof(note), "%s didn't start: %s", renderer, why && *why ? why : "(no reason given)");
+    PortSettingsSetString(SETTINGS_SECTION, "RendererNote", note);
     char text[2048];
     snprintf(text, sizeof(text),
-             "The renderer could not start.\n\n%s\n\nThe graphics drivers for this %d-bit build may be missing "
+             "The %s renderer could not start.\n\n%s\n\nThe graphics drivers for this %d-bit build may be missing "
              "(docs/linux-port.md, Troubleshooting). `gta_sa --diagnose` prints a full report of the system's OpenGL "
              "and Vulkan.",
-             why && *why ? why : "(no reason given)", (int)sizeof(void *) * 8);
+             renderer, why && *why ? why : "(no reason given)", (int)sizeof(void *) * 8);
     PortWindowMessageBox(true, "GTA: San Andreas", text);
 }
 
 // The renderer started: the diagnostics line, and what the selection window says next time (settings.ini's
-// RendererNote): a renderer that couldn't start (which is no longer the saved choice: GL is, as on Windows, #4688), or
-// GL in software; nothing once the chosen one runs on a GPU
+// RendererNote): that GL ran in software; nothing once the chosen one runs on a GPU
 static void PortRendererStarted()
 {
     PortDiagnosticsPrintLine();
     char note[256] = "";
-    const char *failed = PortRenderFailedBackend();
-    if (failed) {
-        snprintf(note, sizeof(note), "%s unavailable: %s", strcmp(failed, "vulkan") == 0 ? "Vulkan" : failed,
-                 PortRenderFailure());
-        PortSettingsSetString(SETTINGS_SECTION, "Renderer", PortRenderSelected());
-    } else if (strcmp(PortRenderSelected(), "gles2") == 0 && PortDiagnosticsSoftwareGL())
+    if (strcmp(PortRenderSelected(), "gles2") == 0 && PortDiagnosticsSoftwareGL())
         snprintf(note, sizeof(note), "OpenGL ran in software (%s): no GPU driver?", PortDiagnosticsSoftwareGL());
     PortSettingsSetString(SETTINGS_SECTION, "RendererNote", note);
 }
@@ -1656,9 +1656,7 @@ int main(int argc, char **argv)
     }
 
     PSGLOBAL(m_field0) = PortWindowCreate(RsGlobal.appName, RsGlobal.screenWidth, RsGlobal.screenHeight, false);
-    // a Vulkan window SDL can't make (no Vulkan loader for SDL, no Vulkan surface on the window system): GL's (#4745)
-    if (!PSGLOBAL(m_field0) && PortRenderFallBack(PortWindowLastError()))
-        PSGLOBAL(m_field0) = PortWindowCreate(RsGlobal.appName, RsGlobal.screenWidth, RsGlobal.screenHeight, false);
+    // no window for the renderer (no GL path worked, or SDL can't make a Vulkan window): said, and out (#4745)
     if (!PSGLOBAL(m_field0)) {
         PortRendererStartFailed(PortWindowLastError());
         RsEventHandler(rsTERMINATE, NULL);
@@ -1682,9 +1680,6 @@ int main(int argc, char **argv)
         RsEventHandler(rsTERMINATE, NULL);
         return 1;
     }
-    // made again if the renderer fell back to GL (#4745)
-    if (PortWindowHandle())
-        PSGLOBAL(m_field0) = PortWindowHandle();
     PortRendererStarted();
 
     for (int i = 1; i < argc; i++)
