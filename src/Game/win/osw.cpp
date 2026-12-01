@@ -984,6 +984,74 @@ RwUInt8 isCurrentModeFullscreen()
 }
 
 // real name unknown: named from its use: DialogFunc's WM_INITDIALOG (was sub_745cc0)
+#if defined(NONMATCHING)
+// The non-matching builds' renderer choice (#4685, #4686): a third list in the device selection dialog (gta_sa.rc's
+// NONMATCHING resource 104, control 1003), saved as the registry's "Renderer" beside the adapter's "Adapter". Windows
+// offers D3D9, OpenGL and Vulkan; this build has D3D9 only (RenderWare's D3D9 driver), and the other two are listed
+// as not in it until the Windows build links RWMBR's backends (port/linux/renderer, #4682)
+static const struct
+{
+    const char *name;  // the registry's value
+    const char *label;
+    RwBool available;
+} rendererOptions[] = {
+    {"d3d9", "Direct3D 9", TRUE},
+    {"opengl", "OpenGL", FALSE},
+    {"vulkan", "Vulkan", FALSE},
+};
+
+static RwInt32 selectedRenderer;
+
+// the saved renderer, if this build has it, else the first it has
+static void ReadRendererChoice()
+{
+    char name[32];
+    DWORD type;
+
+    selectedRenderer = 0;
+    if (ReadRegistryValue("Renderer", name, &type, sizeof(name) - 1) != ERROR_SUCCESS || type != REG_SZ)
+        return;
+    name[sizeof(name) - 1] = '\0';
+    for (RwInt32 i = 0; i < (RwInt32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])); i++)
+    {
+        if (rendererOptions[i].available && strcmp(rendererOptions[i].name, name) == 0)
+            selectedRenderer = i;
+    }
+}
+
+static void RendererList(HWND hWndRenderer)
+{
+    for (RwInt32 i = 0; i < (RwInt32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])); i++)
+    {
+        RwChar text[64];
+
+        rwsprintf(text, "%s%s", rendererOptions[i].label, rendererOptions[i].available ? "" : " (not in this build)");
+        RwInt32 index = (RwInt32)SendMessageA(hWndRenderer, CB_ADDSTRING, 0, (LPARAM)text);
+        SendMessageA(hWndRenderer, CB_SETITEMDATA, index, i);
+    }
+
+    SendMessageA(hWndRenderer, CB_SETCURSEL, selectedRenderer, 0);
+}
+
+// the list's choice: one this build hasn't got goes back to the one before
+static void RendererChanged(HWND hWndRenderer)
+{
+    RwInt32 selection = (RwInt32)SendMessageA(hWndRenderer, CB_GETCURSEL, 0, 0);
+    RwInt32 option = (RwInt32)SendMessageA(hWndRenderer, CB_GETITEMDATA, selection, 0);
+
+    if (option >= 0 && option < (RwInt32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])) &&
+        rendererOptions[option].available)
+    {
+        selectedRenderer = option;
+    }
+    else
+    {
+        MessageBeep(MB_ICONEXCLAMATION);
+        SendMessageA(hWndRenderer, CB_SETCURSEL, selectedRenderer, 0);
+    }
+}
+#endif
+
 static void DialogInitDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
 {
     HWND hWndDevice = GetDlgItem(hDlg, 1000);
@@ -1018,7 +1086,30 @@ static void DialogInitDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPar
         GcurSelVM = RwEngineGetCurrentVideoMode();
     }
 
+#if defined(NONMATCHING)
+    // no saved resolution (the menu's 0, a first start): 800x600x32, psSelectDevice's own choice without the dialog
+    if (FrontEndMenuManager.m_PrefsResolutionDisp == 0)
+    {
+        RwInt32 count = (RwInt32)SendMessageA(hWndVM, CB_GETCOUNT, 0, 0);
+
+        for (RwInt32 i = 0; i < count; i++)
+        {
+            RwVideoMode vm;
+
+            RwEngineGetVideoModeInfo(&vm, (RwInt32)SendMessageA(hWndVM, CB_GETITEMDATA, i, 0));
+            if (vm.width == 800 && vm.height == 600 && vm.depth == 32)
+            {
+                GcurSelVM = i;
+                break;
+            }
+        }
+    }
+#endif
+
     SendMessageA(hWndVM, CB_SETCURSEL, GcurSelVM, 0);
+#if defined(NONMATCHING)
+    RendererList(GetDlgItem(hDlg, 1003));
+#endif
     SetFocus(hWndDevice);
 }
 
@@ -1072,6 +1163,14 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
 
             return TRUE;
 
+#if defined(NONMATCHING)
+        case 1003:
+            if (HIWORD(wParam) == CBN_SELCHANGE)
+                RendererChanged(GetDlgItem(hDlg, 1003));
+
+            return TRUE;
+#endif
+
         case IDOK:
             if (HIWORD(wParam) == BN_CLICKED)
             {
@@ -1079,6 +1178,10 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
                 RwInt32 selection = (RwInt32)SendMessageA(hWndVM, CB_GETCURSEL, 0, 0);
 
                 GcurSelVM = (RwInt32)SendMessageA(hWndVM, CB_GETITEMDATA, selection, 0);
+#if defined(NONMATCHING)
+                WriteRegistryString("Renderer", rendererOptions[selectedRenderer].name);
+                WriteRegistryDword("Adapter", uiAdapter);
+#endif
                 EndDialog(hDlg, TRUE);
             }
 
@@ -1261,6 +1364,44 @@ RwBool psSelectDevice()
 #endif
     }
 
+#if defined(NONMATCHING)
+    // the non-matching builds show the dialog on every start, with the renderer's list (#4686), where PC shows it
+    // only with more than one adapter; its adapter and renderer are the saved ones, its mode the menu's (gta_sa.set),
+    // and the choices are saved again on OK
+    if (!multiMonitor)
+    {
+        DWORD adapter;
+        DWORD type;
+
+        ReadRendererChoice();
+        if (ReadRegistryValue("Adapter", &adapter, &type, sizeof(adapter)) == ERROR_SUCCESS && type == REG_DWORD &&
+            (RwInt32)adapter < monitorCount && (RwInt32)adapter != uiAdapter && RwEngineSetSubSystem(adapter))
+        {
+            uiAdapter = adapter;
+        }
+    }
+
+    if (TRUE)
+    {
+        bMultipleMonitors = monitorCount > 1;
+
+        if (!multiMonitor && !DialogBoxParamA(hInstance, MAKEINTRESOURCE(104), hWnd, DialogFunc, 0))
+            return FALSE;
+
+        if (!RwEngineSetSubSystem(uiAdapter))
+            return FALSE;
+
+        if (!multiMonitor && GcurSelVM >= 0 &&
+            (FrontEndMenuManager.m_PrefsResolution != GcurSelVM || FrontEndMenuManager.m_PrefsResolutionDisp != GcurSelVM))
+        {
+            // the menu's resolution, which gta_sa.set keeps for the next start
+            FrontEndMenuManager.m_PrefsResolution = FrontEndMenuManager.m_PrefsResolutionDisp = GcurSelVM;
+            FrontEndMenuManager.SaveSettings();
+        }
+
+        RwEngineGetVideoModeInfo(&vm, GcurSelVM);
+    }
+#else
     if (monitorCount > 1)
     {
         bMultipleMonitors = TRUE;
@@ -1273,6 +1414,7 @@ RwBool psSelectDevice()
 
         RwEngineGetVideoModeInfo(&vm, GcurSelVM);
     }
+#endif
     else
     {
         bMultipleMonitors = FALSE;

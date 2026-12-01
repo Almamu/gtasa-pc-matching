@@ -4,8 +4,9 @@ What's linked is what link7.py --nonmatching links, with clang's objects in cl's
 
 - **The objects**: the reference link's inputs in link7.py's order (object_order), every file of src/ as clang compiled it
   (modern.py's build/modern/obj/, by build.py's stem), src/'s three .asm files (RenderWare's x86 maths) and what's left
-  in asm/ (HASP4's code and data) as ML writes them, the resources as build.py's rc.exe wrote them (gta_sa.res, which
-  lld-link converts itself, as cvtres would), and EXTRA_UNITS after them: the units only this build has.
+  in asm/ (HASP4's code and data) as ML writes them, the resources as build.py's rc.exe writes them with NONMATCHING
+  defined (build/rsrc-nonmatching/gta_sa.res: the device selection dialog with the renderer's list, #4686; lld-link
+  converts it itself, as cvtres would), and EXTRA_UNITS after them: the units only this build has.
 - **libjpeg, libpng and zlib** compiled by clang from thirdparty/ (their original releases, #2745) with the game's
   patches applied as libsource.py applies them, and their config/libraries.csv flags as clang's (thirdparty_objects):
   the members the reference link linked, given as objects.
@@ -173,7 +174,9 @@ def inputs(objects_folder, output, compile_flags):
                     archives.append(archive)
             continue
         if path == resource:
-            objects.append(os.path.join(build.RESOURCE_FOLDER, "gta_sa.res"))
+            # the non-matching builds' resources: the device selection dialog with the renderer's choice (#4686)
+            build.compile_resources(nonmatching=True)
+            objects.append(os.path.join(build.RESOURCE_NONMATCHING_FOLDER, "gta_sa.res"))
             continue
         if not path.startswith("build/src/"):
             # asm/'s: HASP4's code and data, as ML wrote them for build.py

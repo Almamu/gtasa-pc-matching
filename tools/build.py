@@ -477,6 +477,9 @@ RESOURCE_ICON = os.path.join(ROOT, "src", "Game", "win", "gta_sa.ico")
 RESOURCE_FILE = "rsrc/00cb0000.asm"
 RESOURCE_FOLDER = os.path.join(BUILD, "rsrc")
 RESOURCE_OBJECT = os.path.join(OBJ, "gta_sa.res.obj")
+# modernlink.py's (#4686): the script with NONMATCHING defined, whose device selection dialog has the renderer
+RESOURCE_NONMATCHING_FOLDER = os.path.join(BUILD, "rsrc-nonmatching")
+RESOURCE_NONMATCHING_OBJECT = os.path.join(OBJ, "gta_sa_nonmatching.res.obj")
 ALIGN_16 = 0x00500000
 IMPORT_SECTIONS = ".idata$2 .idata$3 .idata$4 .idata$5 .idata$6 .idata$7".split()
 DISCARDED = [".debug$S", ".debug$F", ".drectve", coff.UNUSED]
@@ -657,43 +660,49 @@ def data_section_name(address):
 COMMON_ROWS = set()
 
 
-def compile_resources():
+def compile_resources(nonmatching=False):
     """The resources' object: the script compiled by rc.exe, with the icon copied next to it first, and made an
-    object of by cvtres.exe. Done again only when the script or the icon changed."""
-    os.makedirs(RESOURCE_FOLDER, exist_ok=True)
+    object of by cvtres.exe. Done again only when the script or the icon changed. nonmatching: modernlink.py's
+    (NONMATCHING defined for rc.exe: the device selection dialog with the renderer's list, #4686), in a folder and
+    object of its own; its gta_sa.res is RESOURCE_NONMATCHING_FOLDER's. build.py --nonmatching keeps PC's, as its
+    osw.cpp is compiled as the matching build's (every function of it matches, so NONMATCHING isn't defined there)."""
+    folder = RESOURCE_NONMATCHING_FOLDER if nonmatching else RESOURCE_FOLDER
+    resource_object = RESOURCE_NONMATCHING_OBJECT if nonmatching else RESOURCE_OBJECT
+    os.makedirs(folder, exist_ok=True)
     with open(RESOURCE_SCRIPT, "rb") as f:
         script = f.read()
     with open(RESOURCE_ICON, "rb") as f:
         icon = f.read()
     digest = hashlib.sha256(script + b"\0" + icon).hexdigest()
-    stamp = RESOURCE_OBJECT + ".sha256"
-    if os.path.exists(RESOURCE_OBJECT) and os.path.exists(stamp) and open(stamp).read() == digest:
-        return RESOURCE_OBJECT
+    stamp = resource_object + ".sha256"
+    if os.path.exists(resource_object) and os.path.exists(stamp) and open(stamp).read() == digest:
+        return resource_object
     for name, data in (("gta_sa.rc", script), ("gta_sa.ico", icon)):
-        with open(os.path.join(RESOURCE_FOLDER, name), "wb") as f:
+        with open(os.path.join(folder, name), "wb") as f:
             f.write(data)
-    for path in (RESOURCE_OBJECT, stamp, os.path.join(RESOURCE_FOLDER, "gta_sa.res")):
+    for path in (resource_object, stamp, os.path.join(folder, "gta_sa.res")):
         if os.path.exists(path):
             os.remove(path)
-    result = vc7.run("RC.EXE", ["/fo", "gta_sa.res", "gta_sa.rc"], RESOURCE_FOLDER)
-    if result.returncode or not os.path.exists(os.path.join(RESOURCE_FOLDER, "gta_sa.res")):
+    defines = ["/d", "NONMATCHING"] if nonmatching else []
+    result = vc7.run("RC.EXE", [*defines, "/fo", "gta_sa.res", "gta_sa.rc"], folder)
+    if result.returncode or not os.path.exists(os.path.join(folder, "gta_sa.res")):
         sys.exit(f"rc.exe failed on {os.path.relpath(RESOURCE_SCRIPT, ROOT)}: {result.stdout[-1500:]}")
     os.makedirs(OBJ, exist_ok=True)
-    result = vc7.run("CVTRES.EXE", ["/NOLOGO", "/MACHINE:X86", f"/OUT:{vc7.winpath(RESOURCE_OBJECT)}", "gta_sa.res"],
-                     RESOURCE_FOLDER)
-    if result.returncode or not os.path.exists(RESOURCE_OBJECT):
+    result = vc7.run("CVTRES.EXE", ["/NOLOGO", "/MACHINE:X86", f"/OUT:{vc7.winpath(resource_object)}", "gta_sa.res"],
+                     folder)
+    if result.returncode or not os.path.exists(resource_object):
         sys.exit(f"cvtres.exe failed: {result.stdout[-1500:]}")
     # cvtres.exe gives its sections no alignment, which Microsoft's linker takes for 16 bytes and ld for 1: the
     # resources' data starts at cb00f0, after the 0xe8 bytes of the directory
-    obj = coff.Object(RESOURCE_OBJECT)
+    obj = coff.Object(resource_object)
     for section in obj.sections:
         flags = struct.unpack_from("<I", obj.data, section["header"] + 36)[0]
         if not flags & coff.ALIGNMENT:
             struct.pack_into("<I", obj.data, section["header"] + 36, flags | ALIGN_16)
-    obj.save(RESOURCE_OBJECT)
+    obj.save(resource_object)
     with open(stamp, "w") as f:
         f.write(digest)
-    return RESOURCE_OBJECT
+    return resource_object
 
 
 def asm_files(files, placed):
