@@ -139,10 +139,10 @@ private:
     static void LoadBoundingBox(uint8 *p, CBoundingBox &boundingBox);
     static int32 LoadObject(const char *pLine);
     static int32 LoadTimeObject(const char *pLine);
-    // libGTASA's DWARF declares this (FileLoader.h:174), after LoadTimeObject as Android's header has it (its :133); no
-    // libGTASA unit defines it, nor does PC, whose LoadObjectTypes has no mlo section: a payment (#3499) for Stats.cpp's
-    // count window (ConstructStatLine, 55a780), with StatsDisplayList.h's include and TheCamera's reference
-    static int32 LoadMLO(const char *pLine);
+    // libGTASA's DWARF declares LoadMLO(const char *) here (FileLoader.h:174, Android's :133): left out, as no libGTASA
+    // unit defines it and PC, whose LoadObjectTypes has no mlo section, has none either. It was #3499's payment for
+    // Stats.cpp's ConstructStatLine (55a780); Timer.h's cast in GetTimeElapsedInMilliseconds (#4475) now takes that
+    // symbol
     // libGTASA's DWARF declares LoadMLOInstance(int32, const char *) here (FileLoader.h:175 private): left out, as
     // no libGTASA unit defines it and PC has no copy (a count payment, wid)
     static int32 LoadWeaponObject(const char *pLine);
