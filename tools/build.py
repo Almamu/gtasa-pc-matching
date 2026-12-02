@@ -288,6 +288,11 @@ EMPTY_PCH_UNITS = [
 # one, on d488e073d. Journals: docs/journal/2026-11-29-0140-wp6-*, 2026-11-29-*-cpo6-maths-*
 MATHS_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_maths.h")
 MATHS_PCH_UNITS = [
+    # PLACEABLE_PCH_UNITS' (2 to 0 here): with Pad.h read after IplStore.h for its IL (FAKEMATCH #4829), the unit parses
+    # Placeable.h itself past CVector2D(CVector)'s .pch offset, so CSimpleTransform::GetTranslate, CMatrix::GetTranslate,
+    # CPlaceable::GetPosition and GetLodDistanceUnscaled come out as the original's (404380-4043b0); under the placeable
+    # header CMatrix's always comes first (lk1, #4475)
+    "src/Game/Buildings/IplStore.cpp",
     # NO_PCH_UNITS' (copies 9 to 3 without the .pch, pcho): 1 to 0, InitSlerp
     "src/Game/Animation/AnimBlendNode.cpp",
     # precompiled.h's (2 to 2 under it, 1 under the empty header or none, with ReturnFloat after TimeCycle.h): 2 to 0,
@@ -324,15 +329,12 @@ TLATE_PCH_UNITS = [
     "src/Game/Control/record.cpp",  # 1 to 0
 ]
 # the units compiled with /FI and /Yu of PLACEABLE_PCH_HEADER, a fifth precompiled header that holds the maths headers
-# and Placeable.h, made and used as EMPTY_PCH_HEADER is (#3751, draft for the user's ruling). The original's copies of
-# CSimpleTransform::GetTranslate and CPlaceable::GetPosition (404380, 4043a0) come where only a precompiled Placeable.h
-# puts them, but Collision.cpp and TimeCycle.cpp get worse with it in MATHS_PCH_HEADER (copies 1 to 4 and 0 to 1), so it
-# can't be the maths header's. The numbers are LINK 7 image bytes against the patched exe, on 3a84264a8. Journal:
-# docs/journal/2026-11-29-*-pcl-placeable-*
+# and Placeable.h, made and used as EMPTY_PCH_HEADER is (#3751, draft for the user's ruling). It was made for IplStore.cpp
+# (404380, 4043a0), which is back on MATHS_PCH_HEADER since #4829's Pad.h line; Collision.cpp and TimeCycle.cpp get
+# worse with Placeable.h in MATHS_PCH_HEADER (copies 1 to 4 and 0 to 1), so it can't be the maths header's.
+# Journals: docs/journal/2026-11-29-*-pcl-placeable-*, docs/journal/*-lk1-iplstore-*
 PLACEABLE_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_placeable.h")
 PLACEABLE_PCH_UNITS = [
-    # MATHS_PCH_UNITS' (EMPTY_PCH_UNITS' before them): IplStore.obj's bytes 2,074 to 36, the run 404190-4043c0 in place
-    "src/Game/Buildings/IplStore.cpp",
     # SHORT_PCH_UNITS' (precompiled.h's 2 to 1 under it): 1 to 0, Weapon.h's WeaponGroupSharesAmmo, with Weapon.h
     # included first: CPickup::IsPickUpCloseEnoughForObjects then waits for CPlaceable::GetPosition unless Placeable.h is
     # precompiled. Camera.h, and what needs it, can't be: pickups.obj has its unread MIN_HORIZONTAL_ACCEL's _$E (rule E1)
