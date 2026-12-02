@@ -1,6 +1,5 @@
 @echo off
-rem What the IDE projects run, see ide\README.md: ide.cmd build, rebuild or clean, then Compact, NormalMatching,
-rem NormalX32, Modern or ModernOpt.
+rem What the IDE projects' Matching configuration runs, see ide\README.md: ide.cmd build, rebuild or clean Matching.
 rem It runs tools\ide.py with GTASA_PYTHON if that is set, else with the py launcher, else with python from the PATH.
 rem Written by tools\gen-ide.py.
 setlocal

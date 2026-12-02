@@ -120,9 +120,10 @@ python3 tools/build.py --nonmatching            # everything in src/, drafts inc
 ```
 
 On Windows that's `py -3 tools\build.py`, or open `ide/vs2025/gtasa.sln` (Visual Studio 2012 to 2026; `ide/vs2010/` and
-`ide/vs2005/` for those) and Build: its NormalMatching configuration runs `tools/build.py` and ends in `matches` (Compact makes the compact exe
-alone), with
-anything that differs in the error list ([ide/README.md](ide/README.md)). The first build compiles and assembles
+`ide/vs2005/` for those): its **Matching** configuration runs the matching build with LINK 7.0 (`tools/build.py
+--link7`, which ends in `doesn't match` until the function order is done, #3750), with anything that differs in the
+error list, and its **Normal** configuration (Win32 or x64) is the game built by Visual Studio's own compiler, as an
+ordinary project, with no Python ([ide/README.md](ide/README.md)). The first build compiles and assembles
 everything: about 4 minutes on 24 cores under wine, from a fresh clone; after that, a cache in `build/compiled`
 keeps it to what changed. Of `tools/`, the build runs only the tools in [tools/README.md](tools/README.md)'s first group;
 the rest are for decompiling and checking.
@@ -132,8 +133,7 @@ the rest are for decompiling and checking.
 Vulkan renderers (`--opt` for `-O2`, into `build/modern-opt/`). It needs a matching build first, and LLVM: on Windows
 llvm.org's installer is enough (no Visual Studio, found in its own folder): the Khronos GL ES, EGL and Vulkan
 headers are committed in `thirdparty/`, and Vulkan's shaders want the Vulkan SDK's glslc (or a SPIR-V table made
-elsewhere); the IDE projects' **Modern** and **ModernOpt** configurations run it
-([ide/README.md](ide/README.md#on-windows-with-llvms-installer-4713)). On Linux, the devenv's clang with `lld-link`.
+elsewhere) ([ide/README.md](ide/README.md#on-windows-with-llvms-installer-4713)). On Linux, the devenv's clang with `lld-link`.
 
 `tools/check-relocation.py` proves the game can move, and `tools/playtest.py` plays a build with scripted keys. Check what
 it shows: a byte match can't tell whether moved code still works, and a build can look fine with no faults.
@@ -221,8 +221,8 @@ version of one) says where its own functions and data are: for a modding framewo
 
 | Build | Exe | Symbols file | Read from |
 |---|---|---|---|
-| matching, compact and normal (`build.py`, the IDE's Compact and NormalMatching) | `build/gta_sa.exe`, `build/gta_sa_normal.exe` | `build/gta_sa.symbols.txt`, `build/gta_sa_normal.symbols.txt` | what the build places by (`config/`), checked against ld's map, and every other name the map has |
-| NormalX32 (`link7.py --nonmatching`, the IDE's NormalX32) | `build/link7/gta_sa_nonmatching.exe` | `build/link7/gta_sa_nonmatching.symbols.txt` | LINK 7.0's map |
+| matching, compact and normal (`build.py`, the IDE's Matching) | `build/gta_sa.exe`, `build/gta_sa_normal.exe` | `build/gta_sa.symbols.txt`, `build/gta_sa_normal.symbols.txt` | what the build places by (`config/`), checked against ld's map, and every other name the map has |
+| non-matching, LINK 7.0 (`link7.py --nonmatching`) | `build/link7/gta_sa_nonmatching.exe` | `build/link7/gta_sa_nonmatching.symbols.txt` | LINK 7.0's map |
 | clang (`modern.py --link`) | `build/modern/gta_sa.exe` (`build/modern-fixes/` with `--fixes`) | `build/modern/gta_sa.symbols.txt` | lld-link's map |
 | Linux port, i386 and x86-64 (CMake) | `build/linux/gta_sa`, `build/linux64/gta_sa` | `gta_sa.symbols.txt` next to it | the ELF's symbol table |
 
@@ -237,7 +237,7 @@ naming the build:
 008cd800 ?ms_lodDistScale@CRenderer@@1MA	protected: static float CRenderer::ms_lodDistScale
 ```
 
-Addresses are where the link put each symbol at the base on that line. `fixed` (the matching exes and NormalX32: no
+Addresses are where the link put each symbol at the base on that line. `fixed` (the matching exes and `link7.py --nonmatching`'s: no
 relocations) means the exe is always loaded there, so the address is the address. A `relocatable` exe (the clang one,
 /DYNAMICBASE) or a `PIE` one (the Linux port, base 0) can be loaded elsewhere: at run time a symbol is at
 `the module's real base + (address - base)`. Names are the linker's, so they differ between compilers: cl's and

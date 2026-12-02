@@ -1,68 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
-    <ProjectConfiguration Include="Compact|Win32">
-      <Configuration>Compact</Configuration>
+    <ProjectConfiguration Include="Matching|Win32">
+      <Configuration>Matching</Configuration>
       <Platform>Win32</Platform>
     </ProjectConfiguration>
-    <ProjectConfiguration Include="NormalMatching|Win32">
-      <Configuration>NormalMatching</Configuration>
+    <ProjectConfiguration Include="Normal|Win32">
+      <Configuration>Normal</Configuration>
       <Platform>Win32</Platform>
     </ProjectConfiguration>
-    <ProjectConfiguration Include="NormalX32|Win32">
-      <Configuration>NormalX32</Configuration>
-      <Platform>Win32</Platform>
-    </ProjectConfiguration>
-    <ProjectConfiguration Include="Modern|Win32">
-      <Configuration>Modern</Configuration>
-      <Platform>Win32</Platform>
-    </ProjectConfiguration>
-    <ProjectConfiguration Include="ModernOpt|Win32">
-      <Configuration>ModernOpt</Configuration>
-      <Platform>Win32</Platform>
+    <ProjectConfiguration Include="Normal|x64">
+      <Configuration>Normal</Configuration>
+      <Platform>x64</Platform>
     </ProjectConfiguration>
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <ProjectGuid>{10DFD513-722C-5526-8BE0-30FE99D88990}</ProjectGuid>
     <RootNamespace>gtasa</RootNamespace>
-    <Keyword>MakeFileProj</Keyword>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Compact|Win32'" Label="Configuration">
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'" Label="Configuration">
     <ConfigurationType>Makefile</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='NormalMatching|Win32'" Label="Configuration">
-    <ConfigurationType>Makefile</ConfigurationType>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Normal|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
+    <CharacterSet>NotSet</CharacterSet>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='NormalX32|Win32'" Label="Configuration">
-    <ConfigurationType>Makefile</ConfigurationType>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Normal|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
     <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Modern|Win32'" Label="Configuration">
-    <ConfigurationType>Makefile</ConfigurationType>
-    <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ModernOpt|Win32'" Label="Configuration">
-    <ConfigurationType>Makefile</ConfigurationType>
-    <UseDebugLibraries>false</UseDebugLibraries>
-    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
+    <CharacterSet>NotSet</CharacterSet>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="ExtensionSettings">
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Compact|Win32'">
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">
     <OutDir>$(MSBuildProjectDirectory)\..\..\build\</OutDir>
     <IntDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2025\$(Configuration)\</IntDir>
-    <NMakeBuildCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" build Compact</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" rebuild Compact</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" clean Compact</NMakeCleanCommandLine>
+    <NMakeBuildCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" build Matching</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" rebuild Matching</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" clean Matching</NMakeCleanCommandLine>
     <NMakeOutput>$(MSBuildProjectDirectory)\..\..\build\gta_sa.exe</NMakeOutput>
     <NMakePreprocessorDefinitions>WIN32;_WINDOWS;_MT</NMakePreprocessorDefinitions>
     <NMakeIncludeSearchPath>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(MSBuildProjectDirectory)\..\..\deps\vc7\INCLUDE;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include;$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include</NMakeIncludeSearchPath>
@@ -72,66 +56,77 @@
     <LocalDebuggerWorkingDirectory>$(MSBuildProjectDirectory)\..\..\deps\game</LocalDebuggerWorkingDirectory>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='NormalMatching|Win32'">
-    <OutDir>$(MSBuildProjectDirectory)\..\..\build\</OutDir>
-    <IntDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2025\$(Configuration)\</IntDir>
-    <NMakeBuildCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" build NormalMatching</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" rebuild NormalMatching</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" clean NormalMatching</NMakeCleanCommandLine>
-    <NMakeOutput>$(MSBuildProjectDirectory)\..\..\build\gta_sa_normal.exe</NMakeOutput>
-    <NMakePreprocessorDefinitions>WIN32;_WINDOWS;_MT</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(MSBuildProjectDirectory)\..\..\deps\vc7\INCLUDE;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include;$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include</NMakeIncludeSearchPath>
-    <NMakeForcedIncludes>$(MSBuildProjectDirectory)\..\..\src\Game\precompiled.h</NMakeForcedIncludes>
-    <IncludePath>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(MSBuildProjectDirectory)\..\..\deps\vc7\INCLUDE;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include;$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include</IncludePath>
-    <LocalDebuggerCommand>$(MSBuildProjectDirectory)\..\..\build\gta_sa_normal.exe</LocalDebuggerCommand>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Normal|Win32'">
+    <OutDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2025\$(Platform)\</OutDir>
+    <IntDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2025\$(Platform)\gtasa\</IntDir>
+    <IncludePath>$(IncludePath);$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include</IncludePath>
+    <TargetName>gta_sa</TargetName>
+    <LinkIncremental>false</LinkIncremental>
     <LocalDebuggerWorkingDirectory>$(MSBuildProjectDirectory)\..\..\deps\game</LocalDebuggerWorkingDirectory>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='NormalX32|Win32'">
-    <OutDir>$(MSBuildProjectDirectory)\..\..\build\</OutDir>
-    <IntDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2025\$(Configuration)\</IntDir>
-    <NMakeBuildCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" build NormalX32</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" rebuild NormalX32</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" clean NormalX32</NMakeCleanCommandLine>
-    <NMakeOutput>$(MSBuildProjectDirectory)\..\..\build\link7\gta_sa_nonmatching.exe</NMakeOutput>
-    <NMakePreprocessorDefinitions>WIN32;_WINDOWS;_MT;NONMATCHING</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(MSBuildProjectDirectory)\..\..\deps\vc7\INCLUDE;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include;$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include</NMakeIncludeSearchPath>
-    <NMakeForcedIncludes>$(MSBuildProjectDirectory)\..\..\src\Game\precompiled.h</NMakeForcedIncludes>
-    <IncludePath>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(MSBuildProjectDirectory)\..\..\deps\vc7\INCLUDE;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include;$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include</IncludePath>
-    <LocalDebuggerCommand>$(MSBuildProjectDirectory)\..\..\build\link7\gta_sa_nonmatching.exe</LocalDebuggerCommand>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Normal|x64'">
+    <OutDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2025\$(Platform)\</OutDir>
+    <IntDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2025\$(Platform)\gtasa\</IntDir>
+    <IncludePath>$(IncludePath);$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include</IncludePath>
+    <TargetName>gta_sa</TargetName>
+    <LinkIncremental>false</LinkIncremental>
     <LocalDebuggerWorkingDirectory>$(MSBuildProjectDirectory)\..\..\deps\game</LocalDebuggerWorkingDirectory>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Modern|Win32'">
-    <OutDir>$(MSBuildProjectDirectory)\..\..\build\</OutDir>
-    <IntDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2025\$(Configuration)\</IntDir>
-    <NMakeBuildCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" build Modern</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" rebuild Modern</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" clean Modern</NMakeCleanCommandLine>
-    <NMakeOutput>$(MSBuildProjectDirectory)\..\..\build\modern\gta_sa.exe</NMakeOutput>
-    <NMakePreprocessorDefinitions>WIN32;_WINDOWS;_MT;NONMATCHING;GTASA_RENDER_SETS</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(MSBuildProjectDirectory)\..\..\deps\vc7\INCLUDE;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include;$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include</NMakeIncludeSearchPath>
-    <NMakeForcedIncludes>$(MSBuildProjectDirectory)\..\..\src\Game\precompiled.h</NMakeForcedIncludes>
-    <IncludePath>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(MSBuildProjectDirectory)\..\..\deps\vc7\INCLUDE;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include;$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include</IncludePath>
-    <LocalDebuggerCommand>$(MSBuildProjectDirectory)\..\..\build\modern\gta_sa.exe</LocalDebuggerCommand>
-    <LocalDebuggerWorkingDirectory>$(MSBuildProjectDirectory)\..\..\deps\game</LocalDebuggerWorkingDirectory>
-    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ModernOpt|Win32'">
-    <OutDir>$(MSBuildProjectDirectory)\..\..\build\</OutDir>
-    <IntDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2025\$(Configuration)\</IntDir>
-    <NMakeBuildCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" build ModernOpt</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" rebuild ModernOpt</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" clean ModernOpt</NMakeCleanCommandLine>
-    <NMakeOutput>$(MSBuildProjectDirectory)\..\..\build\modern-opt\gta_sa.exe</NMakeOutput>
-    <NMakePreprocessorDefinitions>WIN32;_WINDOWS;_MT;NONMATCHING;GTASA_RENDER_SETS</NMakePreprocessorDefinitions>
-    <NMakeIncludeSearchPath>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(MSBuildProjectDirectory)\..\..\deps\vc7\INCLUDE;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include;$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include</NMakeIncludeSearchPath>
-    <NMakeForcedIncludes>$(MSBuildProjectDirectory)\..\..\src\Game\precompiled.h</NMakeForcedIncludes>
-    <IncludePath>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(MSBuildProjectDirectory)\..\..\deps\vc7\INCLUDE;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include;$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include</IncludePath>
-    <LocalDebuggerCommand>$(MSBuildProjectDirectory)\..\..\build\modern-opt\gta_sa.exe</LocalDebuggerCommand>
-    <LocalDebuggerWorkingDirectory>$(MSBuildProjectDirectory)\..\..\deps\game</LocalDebuggerWorkingDirectory>
-    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
-  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Normal|Win32'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(MSBuildProjectDirectory)\..\..\ide\jpeg-6b;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;_WINDOWS;NONMATCHING;GTA_PORT;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;GTASA_PORT_IJG_JPEGLIB;XMD_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Optimization>MaxSpeed</Optimization>
+      <WarningLevel>Level1</WarningLevel>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ConformanceMode>false</ConformanceMode>
+      <SDLCheck>false</SDLCheck>
+      <ForcedIncludeFiles>$(MSBuildProjectDirectory)\..\..\src\Game\precompiled.h</ForcedIncludeFiles>
+      <AdditionalOptions>/J %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>d3d9.lib;dinput8.lib;dsound.lib;ddraw.lib;dxguid.lib;strmiids.lib;winmm.lib;ws2_32.lib;d3dx9.lib;vorbisfile.lib;eax.lib;qtmlClient.lib;legacy_stdio_definitions.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Lib;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\lib;$(MSBuildProjectDirectory)\..\..\deps\eax-unified\lib;$(MSBuildProjectDirectory)\..\..\deps\qt6sdk\QT6 SDK (Win)\Interfaces &amp; Libraries\QTDevWin\Libraries;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <DelayLoadDLLs>d3d9.dll;dinput8.dll;dsound.dll;ddraw.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
+      <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
+    </Link>
+    <ResourceCompile>
+      <PreprocessorDefinitions>NONMATCHING;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Normal|x64'">
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(MSBuildProjectDirectory)\..\..\ide\jpeg-6b;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_WINDOWS;NOASM;RWINT32FROMFLOAT;NONMATCHING;GTA_PORT;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;GTASA_PORT_IJG_JPEGLIB;XMD_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Optimization>MaxSpeed</Optimization>
+      <WarningLevel>Level1</WarningLevel>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <ConformanceMode>false</ConformanceMode>
+      <SDLCheck>false</SDLCheck>
+      <ForcedIncludeFiles>$(MSBuildProjectDirectory)\..\..\src\Game\precompiled.h</ForcedIncludeFiles>
+      <AdditionalOptions>/J %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>d3d9.lib;dinput8.lib;dsound.lib;ddraw.lib;dxguid.lib;strmiids.lib;winmm.lib;ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <DelayLoadDLLs>d3d9.dll;dinput8.dll;dsound.dll;ddraw.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
+    </Link>
+    <ResourceCompile>
+      <PreprocessorDefinitions>NONMATCHING;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
+  </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="..\..\src\Game\Animation\AnimBlendAssocGroup.cpp" />
     <ClCompile Include="..\..\src\Game\Animation\AnimBlendAssociation.cpp" />
@@ -428,8 +423,12 @@
     <ClCompile Include="..\..\src\Game\Renderer\worldscan.cpp" />
     <ClCompile Include="..\..\src\Game\Renderer\zonecull.cpp" />
     <ClCompile Include="..\..\src\Game\RwStuff\ClumpLoad.cpp" />
-    <ClCompile Include="..\..\src\Game\RwStuff\d3d9raster.c" />
-    <ClCompile Include="..\..\src\Game\RwStuff\d3d9texdic.c" />
+    <ClCompile Include="..\..\src\Game\RwStuff\d3d9raster.c">
+      <ForcedIncludeFiles></ForcedIncludeFiles>
+    </ClCompile>
+    <ClCompile Include="..\..\src\Game\RwStuff\d3d9texdic.c">
+      <ForcedIncludeFiles></ForcedIncludeFiles>
+    </ClCompile>
     <ClCompile Include="..\..\src\Game\RwStuff\handy.cpp" />
     <ClCompile Include="..\..\src\Game\RwStuff\lights.cpp" />
     <ClCompile Include="..\..\src\Game\RwStuff\MemoryMgr.cpp" />
@@ -507,102 +506,9 @@
     <ClCompile Include="..\..\src\Game\win\event.cpp" />
     <ClCompile Include="..\..\src\Game\win\osw.cpp" />
     <ClCompile Include="..\..\src\Game\win\protCheck.cpp" />
-    <ClCompile Include="..\..\src\RenderWare\driver\common\cpuext.c" />
-    <ClCompile Include="..\..\src\RenderWare\driver\common\palquant.c" />
-    <ClCompile Include="..\..\src\RenderWare\driver\common\ssematml.c" />
-    <ClCompile Include="..\..\src\RenderWare\driver\d3d9\d3d92drend.c" />
-    <ClCompile Include="..\..\src\RenderWare\driver\d3d9\d3d9convrt.c" />
-    <ClCompile Include="..\..\src\RenderWare\driver\d3d9\d3d9device.c" />
-    <ClCompile Include="..\..\src\RenderWare\driver\d3d9\d3d9dxttex.c" />
-    <ClCompile Include="..\..\src\RenderWare\driver\d3d9\D3D9lights.c" />
-    <ClCompile Include="..\..\src\RenderWare\driver\d3d9\D3D9pipe.c" />
-    <ClCompile Include="..\..\src\RenderWare\driver\d3d9\d3d9rendst.c" />
-    <ClCompile Include="..\..\src\RenderWare\driver\d3d9\d3d9usage.c" />
-    <ClCompile Include="..\..\src\RenderWare\driver\d3d9\d3d9vertexbuffer.c" />
-    <ClCompile Include="..\..\src\RenderWare\driver\d3d9\d3d9vertexdeclaration.c" />
-    <ClCompile Include="..\..\src\RenderWare\driver\d3d9\d3d9vertexshader.c" />
-    <ClCompile Include="..\..\src\RenderWare\driver\d3d9\d3d9vertexshaderutils.c" />
-    <ClCompile Include="..\..\src\RenderWare\driver\d3d9\nodeD3D9AtomicAllInOne.c" />
-    <ClCompile Include="..\..\src\RenderWare\driver\d3d9\nodeD3D9SubmitNoLight.c" />
-    <ClCompile Include="..\..\src\RenderWare\driver\d3d9\nodeD3D9WorldSectorAllInOne.c" />
-    <ClCompile Include="..\..\src\RenderWare\plugin\anisot\rpanisot.c" />
-    <ClCompile Include="..\..\src\RenderWare\plugin\hanim\rphanim.c" />
-    <ClCompile Include="..\..\src\RenderWare\plugin\hanim\stdkey.c" />
-    <ClCompile Include="..\..\src\RenderWare\plugin\matfx\d3d9\effectPipesD3D9.c" />
-    <ClCompile Include="..\..\src\RenderWare\plugin\matfx\rpmatfx.c" />
-    <ClCompile Include="..\..\src\RenderWare\plugin\skin2\bsplit.c" />
-    <ClCompile Include="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9.c" />
-    <ClCompile Include="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9generic.c" />
-    <ClCompile Include="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9instance.c" />
-    <ClCompile Include="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9pipesshared.c" />
-    <ClCompile Include="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9plain.c" />
-    <ClCompile Include="..\..\src\RenderWare\plugin\skin2\d3d9\ssematbl.c" />
-    <ClCompile Include="..\..\src\RenderWare\plugin\skin2\d3d9\x86matbl.c" />
-    <ClCompile Include="..\..\src\RenderWare\plugin\skin2\rpskin.c" />
-    <ClCompile Include="..\..\src\RenderWare\plugin\uvanim\linear.c" />
-    <ClCompile Include="..\..\src\RenderWare\plugin\uvanim\param.c" />
-    <ClCompile Include="..\..\src\RenderWare\plugin\uvanim\rpuvanim.c" />
-    <ClCompile Include="..\..\src\RenderWare\plugin\uvanim\stdkey.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\babbox.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\babincam.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\babinfrm.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\babintex.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\bacamera.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\badevice.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\baframe.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\baimage.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\baimras.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\baraster.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\baresamp.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\basync.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\batextur.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\batypehf.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\os\win\osintf.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\pipe\p2\baim3d.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\pipe\p2\bapipe.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\pipe\p2\d3d9\im3dpipe.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\pipe\p2\p2altmdl.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\pipe\p2\p2core.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\pipe\p2\p2define.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\pipe\p2\p2dep.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\pipe\p2\p2heap.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\pipe\p2\p2renderstate.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\pipe\p2\p2resort.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\plcore\babinary.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\plcore\bacolor.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\plcore\baerr.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\plcore\bafsys.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\plcore\balist.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\plcore\bamatrix.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\plcore\bamemory.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\plcore\baresour.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\plcore\bastream.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\plcore\batkbin.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\plcore\batkreg.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\plcore\bavector.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\plcore\resmem.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\plcore\rwgrp.c" />
-    <ClCompile Include="..\..\src\RenderWare\src\plcore\rwstring.c" />
-    <ClCompile Include="..\..\src\RenderWare\tool\anim\rtanim.c" />
-    <ClCompile Include="..\..\src\RenderWare\tool\bmp\rtbmp.c" />
-    <ClCompile Include="..\..\src\RenderWare\tool\dict\rtdict.c" />
-    <ClCompile Include="..\..\src\RenderWare\tool\png\rtpng.c" />
-    <ClCompile Include="..\..\src\RenderWare\tool\quat\rtquat.c" />
-    <ClCompile Include="..\..\src\RenderWare\tool\slerp\rtslerp.c" />
-    <ClCompile Include="..\..\src\RenderWare\world\babinwor.c" />
-    <ClCompile Include="..\..\src\RenderWare\world\baclump.c" />
-    <ClCompile Include="..\..\src\RenderWare\world\bageomet.c" />
-    <ClCompile Include="..\..\src\RenderWare\world\balight.c" />
-    <ClCompile Include="..\..\src\RenderWare\world\bamateri.c" />
-    <ClCompile Include="..\..\src\RenderWare\world\bamatlst.c" />
-    <ClCompile Include="..\..\src\RenderWare\world\bamesh.c" />
-    <ClCompile Include="..\..\src\RenderWare\world\bameshop.c" />
-    <ClCompile Include="..\..\src\RenderWare\world\basector.c" />
-    <ClCompile Include="..\..\src\RenderWare\world\baworld.c" />
-    <ClCompile Include="..\..\src\RenderWare\world\baworobj.c" />
-    <ClCompile Include="..\..\src\RenderWare\world\pipe\p2\bapipew.c" />
-    <ClCompile Include="..\..\src\RenderWare\world\pipe\p2\mbr\native.c" />
-    <ClCompile Include="..\..\src\RenderWare\world\pipe\p2\mbr\wrldpipe.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="..\..\src\Game\win\gta_sa.rc" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\src\Game\Animation\AnimBlendAssocGroup.h" />
@@ -1009,90 +915,20 @@
     <ClInclude Include="..\..\src\Game\win\osw.h" />
     <ClInclude Include="..\..\src\Game\win\protCheck.h" />
     <ClInclude Include="..\..\src\Game\win\win.h" />
-    <ClInclude Include="..\..\src\RenderWare\driver\common\baprocfp.h" />
-    <ClInclude Include="..\..\src\RenderWare\driver\common\barwtyp.h" />
-    <ClInclude Include="..\..\src\RenderWare\driver\common\cpuext.h" />
-    <ClInclude Include="..\..\src\RenderWare\driver\common\portcpu.h" />
-    <ClInclude Include="..\..\src\RenderWare\driver\common\ssematml.h" />
-    <ClInclude Include="..\..\src\RenderWare\driver\common\x86matml.h" />
-    <ClInclude Include="..\..\src\RenderWare\driver\common\x86matvc.h" />
-    <ClInclude Include="..\..\src\RenderWare\driver\d3d9\d3d92drend.h" />
-    <ClInclude Include="..\..\src\RenderWare\driver\d3d9\d3d9convrt.h" />
-    <ClInclude Include="..\..\src\RenderWare\driver\d3d9\d3d9device.h" />
-    <ClInclude Include="..\..\src\RenderWare\driver\d3d9\D3D9lights.h" />
-    <ClInclude Include="..\..\src\RenderWare\driver\d3d9\D3D9pipe.h" />
-    <ClInclude Include="..\..\src\RenderWare\driver\d3d9\d3d9raster.h" />
-    <ClInclude Include="..\..\src\RenderWare\driver\d3d9\d3d9rendst.h" />
-    <ClInclude Include="..\..\src\RenderWare\driver\d3d9\d3d9texdic.h" />
-    <ClInclude Include="..\..\src\RenderWare\driver\d3d9\d3d9usage.h" />
-    <ClInclude Include="..\..\src\RenderWare\driver\d3d9\d3d9vertexbuffer.h" />
-    <ClInclude Include="..\..\src\RenderWare\driver\d3d9\d3d9vertexshader.h" />
-    <ClInclude Include="..\..\src\RenderWare\driver\d3d9\nodeD3D9AtomicAllInOne.h" />
-    <ClInclude Include="..\..\src\RenderWare\driver\d3d9\nodeD3D9SubmitNoLight.h" />
-    <ClInclude Include="..\..\src\RenderWare\plugin\matfx\d3d9\effectPipesD3D9.h" />
-    <ClInclude Include="..\..\src\RenderWare\plugin\matfx\effectPipes.h" />
-    <ClInclude Include="..\..\src\RenderWare\plugin\matfx\matfx.h" />
-    <ClInclude Include="..\..\src\RenderWare\plugin\skin2\bsplit.h" />
-    <ClInclude Include="..\..\src\RenderWare\plugin\skin2\d3d9\rpplugin.h" />
-    <ClInclude Include="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9.h" />
-    <ClInclude Include="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9generic.h" />
-    <ClInclude Include="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9instance.h" />
-    <ClInclude Include="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9pipesshared.h" />
-    <ClInclude Include="..\..\src\RenderWare\plugin\skin2\d3d9\skind3d9plain.h" />
-    <ClInclude Include="..\..\src\RenderWare\plugin\skin2\d3d9\ssematbl.h" />
-    <ClInclude Include="..\..\src\RenderWare\plugin\skin2\d3d9\x86matbl.h" />
-    <ClInclude Include="..\..\src\RenderWare\plugin\skin2\skin.h" />
-    <ClInclude Include="..\..\src\RenderWare\src\bacamera.h" />
-    <ClInclude Include="..\..\src\RenderWare\src\baframe.h" />
-    <ClInclude Include="..\..\src\RenderWare\src\baimage.h" />
-    <ClInclude Include="..\..\src\RenderWare\src\baraster.h" />
-    <ClInclude Include="..\..\src\RenderWare\src\batextur.h" />
-    <ClInclude Include="..\..\src\RenderWare\src\os\win\osintf.h" />
-    <ClInclude Include="..\..\src\RenderWare\src\pipe\p2\baim3d.h" />
-    <ClInclude Include="..\..\src\RenderWare\src\pipe\p2\bapipe.h" />
-    <ClInclude Include="..\..\src\RenderWare\src\pipe\p2\d3d9\im3dpipe.h" />
-    <ClInclude Include="..\..\src\RenderWare\src\pipe\p2\p2core.h" />
-    <ClInclude Include="..\..\src\RenderWare\src\pipe\p2\p2define.h" />
-    <ClInclude Include="..\..\src\RenderWare\src\pipe\p2\p2resort.h" />
-    <ClInclude Include="..\..\src\RenderWare\src\plcore\babinary.h" />
-    <ClInclude Include="..\..\src\RenderWare\src\plcore\bacolor.h" />
-    <ClInclude Include="..\..\src\RenderWare\src\plcore\badevice.h" />
-    <ClInclude Include="..\..\src\RenderWare\src\plcore\baerr.h" />
-    <ClInclude Include="..\..\src\RenderWare\src\plcore\bafsys.h" />
-    <ClInclude Include="..\..\src\RenderWare\src\plcore\bamatrix.h" />
-    <ClInclude Include="..\..\src\RenderWare\src\plcore\bamemory.h" />
-    <ClInclude Include="..\..\src\RenderWare\src\plcore\baresour.h" />
-    <ClInclude Include="..\..\src\RenderWare\src\plcore\bastream.h" />
-    <ClInclude Include="..\..\src\RenderWare\src\plcore\batkreg.h" />
-    <ClInclude Include="..\..\src\RenderWare\src\plcore\bavector.h" />
-    <ClInclude Include="..\..\src\RenderWare\src\plcore\resmem.h" />
-    <ClInclude Include="..\..\src\RenderWare\src\plcore\rwgrp.h" />
-    <ClInclude Include="..\..\src\RenderWare\tool\anim\rpplugin.h" />
-    <ClInclude Include="..\..\src\RenderWare\tool\anim\rtanim.h" />
-    <ClInclude Include="..\..\src\RenderWare\tool\bmp\rpplugin.h" />
-    <ClInclude Include="..\..\src\RenderWare\tool\dict\rpplugin.h" />
-    <ClInclude Include="..\..\src\RenderWare\tool\png\rpplugin.h" />
-    <ClInclude Include="..\..\src\RenderWare\tool\quat\rpplugin.h" />
-    <ClInclude Include="..\..\src\RenderWare\tool\slerp\rpplugin.h" />
-    <ClInclude Include="..\..\src\RenderWare\world\babinwor.h" />
-    <ClInclude Include="..\..\src\RenderWare\world\baclump.h" />
-    <ClInclude Include="..\..\src\RenderWare\world\bageomet.h" />
-    <ClInclude Include="..\..\src\RenderWare\world\balight.h" />
-    <ClInclude Include="..\..\src\RenderWare\world\bamateri.h" />
-    <ClInclude Include="..\..\src\RenderWare\world\basector.h" />
-    <ClInclude Include="..\..\src\RenderWare\world\baworobj.h" />
-    <ClInclude Include="..\..\src\RenderWare\world\pipe\p2\bapipew.h" />
-    <ClInclude Include="..\..\src\RenderWare\world\pipe\p2\mbr\native.h" />
-    <ClInclude Include="..\..\src\RenderWare\world\pipe\p2\mbr\rpplugin.h" />
-    <ClInclude Include="..\..\src\RenderWare\world\pipe\p2\mbr\wrldpipe.h" />
-    <ClInclude Include="..\..\src\RenderWare\world\rpplugin.h" />
   </ItemGroup>
-  <ItemGroup>
-    <None Include="..\..\src\Game\win\gta_sa.ico" />
-    <None Include="..\..\src\Game\win\gta_sa.rc" />
-    <None Include="..\..\src\RenderWare\driver\common\baprocfp.asm" />
-    <None Include="..\..\src\RenderWare\driver\common\x86matml.asm" />
-    <None Include="..\..\src\RenderWare\driver\common\x86matvc.asm" />
+  <ItemGroup Condition="'$(Configuration)'=='Normal'">
+    <ProjectReference Include="renderware.vcxproj">
+      <Project>{F6F3FFE6-FFC1-5CF2-ABA2-1ECA19CE9108}</Project>
+    </ProjectReference>
+    <ProjectReference Include="zlib.vcxproj">
+      <Project>{711C4ACF-2BE4-58F1-A996-365C6963D2E4}</Project>
+    </ProjectReference>
+    <ProjectReference Include="libpng.vcxproj">
+      <Project>{5168EB05-31C1-5424-B423-E844CE228361}</Project>
+    </ProjectReference>
+    <ProjectReference Include="libjpeg.vcxproj">
+      <Project>{EA783AD6-D4F1-5636-8CF7-5270540A6600}</Project>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

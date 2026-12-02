@@ -1,117 +1,158 @@
 # IDE projects
 
-Visual Studio projects for building the game from the IDE (ROADMAP.md, Phase 3; #3740, #3739). VS.NET 2002's
-(`vs2002/`, below) is a native solution that compiles the game itself. The others are NMake (Makefile) projects:
-Visual Studio doesn't compile anything itself. Build, Rebuild and Clean run the repository's build with the
-compilers in `deps/` (cl 13 for the game, VC6 SP5 for RenderWare, ML 7), so no old Visual Studio has to be installed,
-and its errors show in the IDE's error list.
+Visual Studio solutions for building the game from the IDE (ROADMAP.md, Phase 3; #3740, #3739, #4839). Each has two
+configurations (the user's, 2026-12-02):
 
-| Folder | Open | For |
-|---|---|---|
-| `vs2005/` | `gtasa.sln` (`gtasa.vcproj`) | Visual Studio 2005 (and 2008, which converts it) |
-| `vs2010/` | `gtasa.sln` (`gtasa.vcxproj`) | Visual Studio 2010 |
-| `vs2025/` | `gtasa.sln` (`gtasa.vcxproj`) | Visual Studio 2012 and later: 2017, 2019, 2022, 2026. It takes whatever toolset the installed one has, as an NMake project uses none of it |
-| `vs2002/` | `gtasa.sln` (`gtasa.vcproj`, `game.vcproj`, `renderware.vcproj`) | VS.NET 2002, native: see [below](#vsnet-2002-vs2002-3739) |
+- **Matching** (Win32 only: there's no 64-bit original): the original's tools from `deps\` (cl 13 for the game, VC6
+  SP5 for RenderWare, ML 7 and VS.NET 2002's LINK 7.0) make the compact and normal exes the repository is held to.
+  It runs the repository's Python build (`ide\ide.cmd` → `tools\ide.py`), for now.
+- **Normal** (**Win32** and **x64**): the game built by the IDE's own compiler, as any Visual Studio project is: the
+  source files, include folders, defines and libraries are in the project files, and Visual Studio compiles and links
+  them itself. No Python, no build events, no custom build steps, nothing generated at build time. Build, get
+  `gta_sa.exe`, debug it with its PDB.
 
+| Folder | Open | For | Matching | Normal |
+|---|---|---|---|---|
+| `vs2025/` | `gtasa.sln` (`.vcxproj` projects) | Visual Studio 2012 and later: 2017, 2019, 2022, 2026 | NMake project | the installed Visual Studio's own toolset and newest Windows 10/11 SDK |
+| `vs2010/` | `gtasa.sln` (`.vcxproj`, ToolsVersion 4.0) | Visual Studio 2010 | NMake project | VC10 (`v100`) |
+| `vs2005/` | `gtasa.sln` (`.vcproj` 8.00) | Visual Studio 2005 (and 2008, which converts it) | NMake project | VC8 |
+| `vs2002/` | `gtasa.sln` (`.vcproj` 7.00) | VS.NET 2002 | native: VS.NET 2002's own cl 13 compiles the game ([below](#vsnet-2002-vs2002-3739)) | none ([why](#vsnet-2002-vs2002-3739)) |
 
-## Configurations
+The clang build of `tools/modern.py` (with its OpenGL and Vulkan renderers) is a command-line tool, not an IDE
+configuration: [A modern compiler](#a-modern-compiler-3741).
 
-The user's configurations (2026-11-30): **Compact**, the SecuROM-matching build, which has only that one, and
-**Normal**, the game with no SecuROM pass, in a matching and a 32-bit non-matching configuration.
+## Matching
 
-| Configuration | Build runs | Gives (what the debugger starts) |
-|---|---|---|
-| **Compact** | `tools/build.py --compact` | `build\gta_sa.exe`, the compact exe (and the same file as `build\gta_sa_original.exe`): byte for byte `config/gta_sa.sha256`, the SecuROM pass over every dual and equivalent function. Ends in `matches`, or an error for each function that differs, on its source file |
-| **NormalMatching** | `tools/build.py` | `build\gta_sa_normal.exe`, the normal exe: the same link with no SecuROM pass, each dual and equivalent function cl's code in its slot. Held to `config/gta_sa_normal.sha256`, and to the compact exe outside the pass's slots, so it makes the compact exe too. Ends in `matches` if both are |
-| **NormalX32** | `tools/link7.py --nonmatching` | `build\link7\gta_sa_nonmatching.exe`: everything in `src/`, drafts included, linked by VS.NET 2002's LINK 7.0 with nothing at a fixed place, so code can grow, shrink or change. Nothing is compared, and it isn't tested at run time. It was NonMatching |
-| **Modern** (NMake projects only) | `tools/modern.py --link` | `build\modern\gta_sa.exe` and its PDB: everything in `src/` compiled by clang at `-O0` and linked by lld-link, with the D3D9, OpenGL and Vulkan renderers, for the IDE's debugger ([the link](#the-link---link-4684), [on Windows](#on-windows-with-llvms-installer-4713)) |
-| **ModernOpt** (NMake projects only) | `tools/modern.py --link --opt` | `build\modern-opt\gta_sa.exe` and its PDB: the same at clang's `-O2` |
+`ide\ide.cmd build Matching` (Build in the IDE; Rebuild and Clean too) is `tools\ide.py build Matching`, which is
+`tools\build.py --link7`: the matching build, every file of `src\` compiled by `deps\`'s cl 13 and VC6 and linked
+by LINK 7.0 (#3736), then postlink.py's passes. It gives `build\gta_sa.exe`, the compact exe (`config/gta_sa.sha256`,
+the SecuROM pass over every dual and equivalent function), and `build\gta_sa_normal.exe` (`config/gta_sa_normal.sha256`),
+and the debugger starts `build\gta_sa.exe`. Once `build.py` links with LINK 7.0 itself (`LINK7_BY_DEFAULT = True` in
+`tools/build.py`), it's `tools\build.py` alone. GNU ld (MSYS2) isn't needed.
 
-**Normal x64**, a 64-bit build with a modern compiler, is for later: there's no configuration or code for it yet
-(#4421, and [a modern compiler](#a-modern-compiler-3741) for the first step).
+Until LINK 7.0's link matches, which is the function order (#3750), the build ends in `doesn't match`, with an
+error on each function's source file that isn't in its place: that's the link, not the projects. `tools/build.py`
+from a command line, with GNU ld, is still the build the repository's gates use until then.
 
-Modern and ModernOpt build the same game as NormalX32 with LLVM's clang and lld-link instead of VS.NET 2002's cl and
-LINK, so they need LLVM installed (not an old Visual Studio), and like NormalX32 a matching build first, for the
-objects' order and the resources. VS.NET 2002's solution hasn't them.
-
-NormalX32 takes the objects' order from a matching build's map, so build **Compact once first** in a fresh checkout
-(it says so if you haven't).
-
-### Changing the code in NormalX32
-
-NormalX32 needs no change to `config/`: change a function, add functions, static functions and globals to a file,
-or add a file, and it links. What config/ has (`matched/`, `data/`, `labels/`, `aliases/`, `functions.csv`,
-`link.txt`) is the matching build's, where each function and variable has the original's address; LINK lays out
-NormalX32 by itself, in the matching build's object order, and keeps all of each object (`/OPT:NOREF`). A file of
-`src\` the matching build has nothing of (a new one) is compiled with `NONMATCHING` and linked after every other
-object of the game's. For a new file:
-
-- **NMake projects**: nothing to do, link7.py finds it in `src\`. To see it in the IDE's file list, `git add` it and
-  run `python tools\gen-ide.py` (it lists the files git tracks).
-- **vs2002**: the game project has to compile it: `git add` it and run `python tools\gen-ide.py`, then reload the
-  solution (or add it to `game` by hand). The link says `no object in ... for src/...` if it wasn't compiled.
-
-build.py's own non-matching link (`build.py --nonmatching`, GNU ld) isn't NormalX32's. It places every section by
-`config/` and so refuses what isn't there: a new function or static function another unit or a call needs
-(`undefined reference to`), a new global (`...'s section in ... is N bytes, and config/data/ has M for it`), a new
-file. No CSV edit fixes that, as a row is an address of the original's. It stays one of the gates for the tree's own
-code (with `link7.py --nonmatching --check`, which compares the two).
-
-### Which linker, today and after the switch
-
-build.py links with GNU ld until LINK 7.0's link matches; then `LINK7_BY_DEFAULT = True` in `tools/build.py` makes
-LINK 7.0 its link (`--ld` gives ld's again) (ROADMAP.md, Phase 2, #3736). The projects follow that one constant:
-`tools/ide.py` reads it for the NMake projects, and `tools/gen-ide.py` for VS.NET 2002's solution, which is written
-again (and committed) in the change that flips it.
-
-| Project, configuration | Today (`LINK7_BY_DEFAULT = False`) | After the switch (`True`) |
-|---|---|---|
-| NMake (vs2005, vs2010, vs2025), **Compact**, **NormalMatching** | `build.py --compact`, `build.py`: cl 13 and VC6 from `deps\`, GNU ld, postlink.py's passes, the exes checked | the same but LINK 7.0 links (`build.py --link7` today): from the script build.py writes, `/DEBUG` and `/PDBALTPATH`, the LIBCMT copy, then postlink.py's passes |
-| NMake, **NormalX32** | `link7.py --nonmatching` (LINK's link, `build\link7\gta_sa_nonmatching.exe`) | `build.py --nonmatching` alone, which is LINK's link then (`build.py --nonmatching --link7` today) |
-| vs2002, **Compact**, **NormalMatching** | gtasa runs `build.py --compact` or `build.py`, as the NMake projects do; game and renderware aren't built | VS.NET 2002's own build: what **CompactLink7** and **NormalMatchingLink7** are today |
-| vs2002, **CompactLink7**, **NormalMatchingLink7** | game and renderware compiled by VS.NET 2002 (cl 13) and VC6 without `NONMATCHING` (their Matching configuration, the same for both), then gtasa's link step, LINK 7.0 as `link7.py --matching` links (`link7.py --matching --compiled`), and its post-build step, postlink.py's passes and the checks (`--compact` for CompactLink7): see [below](#vsnet-2002-vs2002-3739) | gone: they're Compact and NormalMatching |
-| vs2002, **NormalX32** | game and renderware compiled with `NONMATCHING` (their NonMatching configuration), then `link7.py --nonmatching --compiled` | the same |
-
-GNU ld is needed today by Compact and NormalMatching (build.py); after the switch by nothing the projects run. Until `link7.py --matching` matches (the function order, #3750), the Link7
-configurations and `build.py --link7` end in `doesn't match`, as `link7.py --matching` does: that's the link, not
-the projects.
-
-All of it is `ide\ide.cmd <build|rebuild|clean> <Compact|NormalMatching|NormalX32|Modern|ModernOpt>`, which runs
-`tools\ide.py`. That
-works from any `cmd.exe` too.
-
-- **Errors.** cl's, ML's and LINK's messages are passed through whole (`GTASA_FULL_OUTPUT`), and they're already in the
-  `file(line) : error C2065: ...` form the error list reads. What the build itself reports is put in that form:
+- **Errors.** cl's, ML's and LINK's messages are passed through whole (`GTASA_FULL_OUTPUT`), and they're already in
+  the `file(line) : error C2065: ...` form the error list reads. What the build itself reports is put in that form:
   `GTASA0001` an executable that doesn't match, `GTASA0002` a function whose bytes differ (double-click goes to its
-  file), `GTASA0003` ld's errors, `GTASA0004` any other failure, `GTASA0005`-`0009` a missing prerequisite (`0009`: no clang or lld-link for
-  Modern). clang's own messages (Modern, ModernOpt) are `file(line,col): error: ...`, which the error list reads too:
-  `modern.py` runs with `--verbose` there, so a file that doesn't compile has its diagnostics in it.
-- **Clean** removes what the configuration's build wrote (executables, maps, objects, LINK's output), but not the
-  compile cache in `build\compiled`, which is keyed by content and can't be stale, so **Rebuild** only recompiles what
-  changed. Delete `build\` for a build from nothing. Compact's and NormalMatching's Clean also remove `build\obj`,
-  which NormalX32, Modern and ModernOpt need, so build Compact again after it. Modern's and ModernOpt's Clean remove
-  `build\modern` and `build\modern-opt`; `modern.py` has no cache, so each of their builds compiles everything.
-- **Debugging** starts the configuration's exe with `deps\game` as its working directory (VS2010 and later; in
-  VS2005 and VS.NET 2002 set it in the project's Debugging properties). There are no symbols, only the maps (`build\obj\*.map`,
-  `build\link7\gta_sa_nonmatching.map`), except in Modern and ModernOpt: lld-link's PDB is next to the exe, with
-  clang's CodeView of every file of `src/` (types, locals, lines), for breakpoints and stepping in the source (not yet
-  tried in Visual Studio).
-- **IntelliSense** gets `src\`, the SDKs' headers in `deps\` and `src\Game\precompiled.h` as a forced include, with
-  `NONMATCHING` defined in NormalX32.
+  file), `GTASA0004` any other failure, `GTASA0005`, `0006` and `0008` a missing prerequisite (a matching build's
+  map, `deps\`, `capstone`).
+- **Clean** removes what the build wrote (the executables, maps, objects, LINK's output), but not the compile cache in
+  `build\compiled`, which is keyed by content and can't be stale, so **Rebuild** only recompiles what changed. Delete
+  `build\` for a build from nothing.
+- **Debugging** starts `build\gta_sa.exe` with `deps\game` as its working directory (VS2010 and later; in VS2005 and
+  VS.NET 2002 set it in the project's Debugging properties). There are no symbols, only the map.
+- **IntelliSense** gets `src\`, the SDKs' headers in `deps\` and `src\Game\precompiled.h` as a forced include.
+
+## Normal
+
+The game as an ordinary Visual Studio solution of five projects. `gtasa` is the game, an application; the others
+are static libraries it links:
+
+| Project | Files | Settings of its own |
+|---|---|---|
+| `gtasa` | every `.cpp` and `.c` of `src\Game\`, and `src\Game\win\gta_sa.rc` | `/J` (char unsigned, as the original's), `src\Game\precompiled.h` as a forced include of the `.cpp` files (no precompiled header: each file compiles by itself), libjpeg's own `jpeglib.h` (`GTASA_PORT_IJG_JPEGLIB`, with `XMD_H` so that `INT32` is the Windows SDK's) |
+| `renderware` | every `.c` of `src\RenderWare\` (the two `stdkey.c` get objects of their own names) | |
+| `libjpeg` | `ide\jpeg-6b\`: libjpeg 6b as the game compiles it | C++ and `/J`, as the game's (config/libraries.csv) |
+| `libpng` | `thirdparty\libpng-1.0.12\`, the release's own files | config/libraries.csv's defines (`PNG_USER_MEM_SUPPORTED`, `PNG_NO_STDIO`, `PNG_NO_PROGRESSIVE_READ`, `PNG_NO_WRITE_tIME`) |
+| `zlib` | `thirdparty\zlib-1.1.3\` | |
+
+Every file gets `NONMATCHING` (every function's draft) and `GTA_PORT`, the switch `src\` uses for what a port changes
+and no matching build defines: RenderWare's C matrix and vector maths in place of its three `.asm` files (so nothing
+needs MASM), the processor queries (cpuid, rdtsc, MXCSR) as the compiler's intrinsics (`portcpu.h`), the 64-bit
+fixes the Linux port made, and the ports' small forms for what a modern compiler builds differently. x64 adds
+`NOASM` and `RWINT32FROMFLOAT` (RenderWare's headers' own switches for their x87 assembly). `_CRT_SECURE_NO_WARNINGS`,
+`_CRT_NONSTDC_NO_WARNINGS` and `_WINSOCK_DEPRECATED_NO_WARNINGS` keep the C runtime's and Winsock's old names quiet.
+It's compiled at `/O2` with `/MT` (the static C runtime: the exe needs no redistributable) and a PDB (`/Zi`, `/DEBUG`),
+warning level 1, `/permissive` (cl 13's C++), no `/sdl`. The exe goes to `build\ide\<folder>\<platform>\gta_sa.exe`
+(`build\ide\vs2025\Win32\gta_sa.exe`), with its PDB, the libraries and the objects beside it; the debugger starts it in
+`deps\game`.
+
+What the matching build has that Normal leaves out, and why it doesn't need it:
+
+- **`asm\`**: HASP4's code and data (`asm\text`, `asm\text_ha`) are copy protection nothing in `src\` calls; the
+  leaves of `asm\data` and `asm\rdata` are padding with no names; `asm\securom` is the SecuROM pass's (the compact
+  exe's). None of it is linked.
+- **`config\`**: Normal is laid out by its linker, so nothing of the original's addresses, aliases or imports
+  tables is used. The names `config\aliases\` joins (a declaration that disagrees with its definition) have to agree in
+  `src\` for Normal to link, as they do for LINK 7.0's link (#4819, #4834).
+- **postlink.py's passes** (the IAT, SecuROM, the header): the original's bytes, which Normal isn't.
+- **Precompiled headers**: the matching build's twenty are for the original's symbol order; Normal compiles each file
+  with `precompiled.h` forced in front of it, as `tools/modern.py` does.
+- **The renderers**: Normal has PC's D3D9 renderer only. OpenGL and Vulkan (`modern.py --link`, #4688) define the same
+  names as RenderWare's D3D9 driver, and their copies are told apart by renaming every symbol of a set with
+  `llvm-objcopy` (`tools/modernrender.py`), which a plain project can't do; a renderer selection in plain C++ would
+  mean prefixing the drivers' names in `src\` and `port\` themselves.
+
+libjpeg is the one library compiled from a copy: the game's libjpeg 6b isn't the release's, as it hands libjpeg four
+bytes a pixel (`jmorecfg.h`'s `RGB_PIXELSIZE` 4) and has only the members the game links (`thirdparty\jpeg-6b\` has no
+others, so the release's options would ask for ones that aren't there). `tools/libsource.py` applies those changes
+(`thirdparty\patches\jpeg-6b\`) in memory for the matching build; `ide\jpeg-6b\` is what it gives, written by
+`tools/gen-ide.py` and committed, so that the IDE runs nothing to make it (`gen-ide.py --check` keeps it current; a
+`jmorecfg.h` of its own beside `thirdparty\jpeg-6b\`'s files wouldn't do, as `jpeglib.h` includes the one in its own
+folder first). libpng's changes (`thirdparty\patches\libpng-1.0.12\`) are RenderWare's x87 float-to-int conversions,
+which give what the release's casts give, so Normal compiles the release's files.
+
+The headers and libraries:
+
+| What | Win32 | x64 |
+|---|---|---|
+| C runtime, C++ library, Windows | the IDE's own and its Windows SDK's | the same |
+| RenderWare's SDK headers, Ogg Vorbis's headers | `deps\` (ahead of the SDK's) | the same |
+| DirectX 9 (`d3d9.h`, `dinput.h`, `dsound.h`, `ddraw.h`, `d3dx9*.h`) | the Windows SDK's where it has them; DirectX 9.0b's (`deps\dx90bsdk`) after the SDK's for `d3dx9*.h` and what an older SDK lacks; its `d3dx9.lib`, a static library no newer SDK has. Ahead of the SDK's, 9.0b's `basetsd.h` would hide the one the SDK's `winnt.h` needs | headers the same; **no `d3dx9.lib`** |
+| `<prerelease/dsound.h>`, `dinput.h`, `ddraw.h`, `evcode.h` (the DirectX 8 headers the game's files name) | VS.NET 2002's Platform SDK (`deps\vc7\PLATFORMSDK\Include`), after the SDK's | the same |
+| Ogg Vorbis (`vorbisfile.lib`) | the 1.0.1 SDK's in `deps\` | **none** |
+| EAX (`eax.lib`, `deps\eax40`'s `eax.h`) | `deps\eax-unified` | **none** |
+| QuickTime (`qtmlClient.lib`), user tracks' AAC/MP4 decoder | the QuickTime 6 SDK's in `deps\` | **none** (QuickTime never had a 64-bit library) |
+| Windows Media (`wmvcore.dll`) | loaded at run time by `LoadLibrary`; `deps\wmfsdk9`'s headers | the same |
+| `legacy_stdio_definitions.lib` | vs2025 only: MSVC 2015 and later keep the old `sprintf` family there, which `d3dx9.lib` and `qtmlClient.lib` call | |
+
+`d3d9.dll`, `dinput8.dll`, `dsound.dll` and `ddraw.dll` are loaded when first called (`/DELAYLOAD`), as in the original.
+Visual Studio 2017 and later need the C++ workload with its MSVC build tools and a Windows 10 or 11 SDK.
+
+### What builds where (2026-12-02, #4839)
+
+| Solution, platform | Built with | Result |
+|---|---|---|
+| vs2025, Normal Win32 | Visual Studio 2026 (18.12, MSVC 14.52, Windows SDK 10.0.26100) | **builds and plays** with #4834 (open, #4819) merged, which makes five declarations agree with their definitions (until it lands, the link misses those five names): 0 errors, about 550 warnings (C4838 narrowing in braces, C5287 enums compared across types, ...); the exe, with the scene hook, reached the world (Grove Street at noon, 106 fps on the HD 630) |
+| vs2025, Normal x64 | the same | every file **compiles**; the link stops at the four libraries x64 hasn't got (`d3dx9.lib`, `vorbisfile.lib`, `eax.lib`, `qtmlClient.lib`): [x64](#x64-4835) |
+| vs2010, Normal Win32 | Visual Studio 2026 with `/p:PlatformToolset=v145` (VS2010 itself isn't available) | compiles; the link wants `legacy_stdio_definitions.lib`, which VC10's own C runtime doesn't need, so the projects are right for VS2010 but untried with VC10 |
+| vs2010, Normal Win32 | VC10 itself (`deps\vc10`'s cl 16 and LINK under wine, VS.NET 2002's Platform SDK standing in for VS2010's Windows SDK 7.0A) | all 531 files compile; the link misses only `EncodePointer` and `DecodePointer`, which VC10's LIBCMT takes from SDK 7.0A's `kernel32.lib` (the 2002 stand-in's is older) |
+| vs2005 | not tried (Visual Studio 2005 isn't available; Visual Studio 2026 doesn't load `.vcproj` files) | |
+| Matching (all) | `ide.py build Matching` | `build.py --link7`: `doesn't match` until #3750, as `build.py --link7` itself |
+
+### x64 (#4835)
+
+Normal x64 compiles every file of the solution with Visual Studio 2026. What's left before it links and runs:
+
+- **D3DX9 for x64**: RenderWare's D3D9 driver calls `D3DXAssembleShader` (its vertex shaders are assembled from text
+  at run time) and six of D3DX's matrix and vector functions. DirectX 9.0b has no x64 library. The DirectX SDK
+  (June 2010) or Microsoft's `Microsoft.DXSDK.D3DX` package has x64 `d3dx9.lib` with `d3dx9_43.dll` (a download,
+  and a DLL that isn't part of Windows), or the six maths functions could be written in C and the assembler taken
+  from elsewhere.
+- **Ogg Vorbis for x64**: the 1.0.1 SDK's `vorbisfile.lib` is 32-bit. libogg and libvorbis from their original
+  releases, compiled as projects of the solution as zlib and libpng are, would do (a download into `thirdparty\`).
+- **EAX** has no 64-bit library: x64 would make its DirectSound device with `DirectSoundCreate8` instead of
+  `EAXDirectSoundCreate8` (under `GTA_PORT` and `_WIN64`), and the EAX property sets would be unsupported.
+- **QuickTime** has no 64-bit library: x64 would leave `AudioFileQT.cpp` out and have no QuickTime user tracks.
+- **64-bit pointers in the Windows-only code**: at warning level 1, x64 has 13 truncations of a pointer to 32 bits
+  (C4311: `AEStreamingChannel.cpp`'s buffer offsets, `CustomBuildingDNPipeline.cpp`, RenderWare's `d3d9rendst.c`,
+  `skind3d9.c`, `stdkey.c` and `world\pipe\p2\mbr\native.c`'s materials) and 67 widenings of a 32-bit value to a pointer
+  (C4312, nearly all `RwRenderStateSet`'s value argument, which is fine). The Linux port's x86-64 build fixed the
+  shared code's; these are to look at one by one.
 
 ## VS.NET 2002: `vs2002/` (#3739)
 
 The native solution: VS.NET 2002 compiles the game itself, with its own cl 13.00.9466, as the original was built.
-It assumes VS.NET 2002 is installed. Open `vs2002\gtasa.sln`. Its three projects, in the solution's five
-configurations (three after the switch: CompactLink7 and NormalMatchingLink7 are Compact and NormalMatching then,
-and build.py's go). game and renderware have two configurations of their own, NonMatching (for NormalX32) and
-Matching (for the other four), as Compact and NormalMatching compile `src/` the same way:
+It assumes VS.NET 2002 is installed. Open `vs2002\gtasa.sln`. It has **Matching** only, in three projects:
 
-| Project | Type | NormalX32 | CompactLink7, NormalMatchingLink7 | Compact, NormalMatching (today) |
-|---|---|---|---|---|
-| `game` | Static library (`ConfigurationType="4"`) | Every game file of `src\Game\`, compiled by VS.NET 2002's cl with build.py's flags (`/O2 /Gy /GX /MT /J`, `/DNONMATCHING`), and the precompiled header as build.py makes it: `src\Game\win\event.cpp` is the "Create Precompiled Header" file (build.py's `PCH_CREATOR`) and `precompiled_c.c` the C files' (build.py's `PCH_UNIT`), `/Yc` with no name, through their `#pragma hdrstop` right after the forced include `Game/precompiled.h`, every other file `/FI` and `/Yu` of it, but for build.py's `NO_PCH_UNITS` (#3750), each "Not Using Precompiled Headers" with `ForcedIncludeFiles="$(NoInherit)"`, so neither. `/X` and the include path give cl `deps\`'s headers in build.py's order, not the installed Visual Studio's directories. Objects in `build\ide\vs2002\NonMatching\game` | Its `Matching` configuration: the same without `NONMATCHING`, as build.py's matching build compiles every file, into `build\ide\vs2002\Matching\game` | Not built |
-| `renderware` | Utility (`ConfigurationType="10"`) | Every `.c` of `src\RenderWare\` compiled by VC6 SP5's cl from `deps\vc6`, a custom build step per file with build.py's flags (`/O2 /Gy /GX /MT /G5 /Ob2`). VS.NET 2002 can't use another compiler as its own, and a custom build step keeps a file's own compile, its errors and its rebuild-when-changed in the IDE, which a Makefile project wouldn't | Its `Matching` configuration: the same without `/DNONMATCHING`, into `build\ide\vs2002\Matching\renderware` | Not built |
-| `gtasa` | NormalX32, Compact and NormalMatching: Makefile (`ConfigurationType="0"`); the Link7 ones: Utility (`"10"`) | Links: `ide.cmd build NormalX32 --compiled build\ide\vs2002\NonMatching`, which is `link7.py --nonmatching --compiled ...`: LINK 7.0 links the two projects' objects (in the matching build's object order, with asm/'s, the resources, RenderWare's archives and the import libraries) into `build\link7\gta_sa_nonmatching.exe` | **The link**, the project's custom build step: `ide.cmd link Compact --compiled build\ide\vs2002\Matching` (or `NormalMatching`), which is `link7.py --matching --compiled ... --only-link`: LINK 7.0 links the two projects' objects exactly as `link7.py --matching` links build.py's (the same order, asm/'s objects and weak externals, the same flags, `/DEBUG` with `/PDBALTPATH`, the LIBCMT copy) into `build\link7\gta_sa.exe` and its map. **The post-build step**: `ide.cmd postlink Compact --compiled ...`, `--only-passes --compact`: postlink.py's passes, for `build\link7\gta_sa_original.exe` (held to `config/gta_sa.sha256`), the SecuROM pass sizing cl's code from the projects' objects; NormalMatchingLink7's, without `--compact`, also gives `build\link7\gta_sa_normal.exe` (held to `config/gta_sa_normal.sha256` and to the compact one outside the pass's slots); a function that differs is an error on its source file | `ide.cmd build Compact` or `NormalMatching`, the matching build (`tools/build.py --compact` or `tools/build.py`, GNU ld), as the NMake projects do. **Temporary**, until build.py links with LINK 7.0 (#3736) |
+| Project | Type | Matching |
+|---|---|---|
+| `game` | Static library (`ConfigurationType="4"`) | Every game file of `src\Game\`, compiled by VS.NET 2002's cl with build.py's flags (`/O2 /Gy /GX /MT /J`), and the precompiled headers as build.py makes them: `src\Game\win\event.cpp` is the "Create Precompiled Header" file (build.py's `PCH_CREATOR`) and `precompiled_c.c` the C files' (build.py's `PCH_UNIT`), `/Yc` with no name, through their `#pragma hdrstop` right after the forced include `Game/precompiled.h`, every other file `/FI` and `/Yu` of it, but for build.py's other headers' units (each made from a unit gen-ide.py writes, `precompiled_*.cpp`) and `NO_PCH_UNITS` (#3750), each "Not Using Precompiled Headers" with `ForcedIncludeFiles="$(NoInherit)"`. `/X` and the include path give cl `deps\`'s headers in build.py's order, not the installed Visual Studio's directories. Objects in `build\ide\vs2002\Matching\game` |
+| `renderware` | Utility (`ConfigurationType="10"`) | Every `.c` of `src\RenderWare\` compiled by VC6 SP5's cl from `deps\vc6`, a custom build step per file with build.py's flags (`/O2 /Gy /GX /MT /G5 /Ob2`). VS.NET 2002 can't use another compiler as its own, and a custom build step keeps a file's own compile, its errors and its rebuild-when-changed in the IDE, which a Makefile project wouldn't. Objects in `build\ide\vs2002\Matching\renderware` |
+| `gtasa` | Utility (`"10"`) | **The link**, the project's custom build step: `ide.cmd link Matching --compiled build\ide\vs2002\Matching`, which is `link7.py --matching --compiled ... --only-link`: LINK 7.0 links the two projects' objects exactly as `link7.py --matching` links build.py's (the same order, asm/'s objects and weak externals, the same flags, `/DEBUG` with `/PDBALTPATH`, the LIBCMT copy) into `build\link7\gta_sa.exe` and its map. **The post-build step**: `ide.cmd postlink Matching --compiled ...`, `--only-passes`: postlink.py's passes, for `build\link7\gta_sa_original.exe` (held to `config/gta_sa.sha256`, the SecuROM pass sizing cl's code from the projects' objects) and `build\link7\gta_sa_normal.exe` (held to `config/gta_sa_normal.sha256` and to the compact one outside the pass's slots); a function that differs is an error on its source file |
 
 **Why the link isn't VS.NET 2002's own linker tool (a `VCLinkerTool`).** What LINK is given (the objects in the
 original's order, asm/'s objects among them, the weak externals of `config/aliases/` each after the object that asks
@@ -122,43 +163,35 @@ own, and neither works: VS.NET 2002 gives LINK its options in a response file it
 LINK 7.0 doesn't read a response file named inside another (`@inputs.rsp` there is `LNK1181: cannot open input
 file '@...'`, tried under wine). A wildcard (`objs\*.obj`) LINK expands in the folder's order, which is the file
 system's (not sorted under wine). So the link stays link7.py's, run by the project as a custom build step, until
-Phase 2 makes those inputs build products the project can name. Its output is a file nothing writes
-(`$(IntDir)\links-every-build`), so VS.NET 2002 runs it at every build: LINK's inputs are more than the two
-projects' objects (asm/, config/, the libraries), and VS.NET 2002 can't see when those change. Linking takes about
-10 seconds. The LINK.EXE it runs is `deps\vc7\BIN`'s (VS.NET 2002's, with its MSPDB70.DLL and MSOBJ10.DLL), as for
-every link of link7.py's, not the installed one's.
+Phase 2 makes those inputs build products the project can name (#4816's checked-in response file is the start). Its
+output is a file nothing writes (`$(IntDir)\links-every-build`), so VS.NET 2002 runs it at every build: LINK's inputs
+are more than the two projects' objects (asm/, config/, the libraries), and VS.NET 2002 can't see when those change.
+Linking takes about 10 seconds. The LINK.EXE it runs is `deps\vc7\BIN`'s (VS.NET 2002's, with its MSPDB70.DLL and
+MSOBJ10.DLL), as for every link of link7.py's, not the installed one's.
 
-The Link7 configurations need a matching build's map first, as NormalX32 does: **build Compact once** (it says so
-if you haven't; until the switch that's build.py with GNU ld; after it, Compact is this build itself, so run
-`ide\ide.cmd build Compact` once from a command prompt, which is build.py with LINK 7.0). Until `link7.py --matching` matches,
-its post-build step ends in `doesn't match`, with an error on each function's file, as `link7.py --matching` does.
-Played under wine (journal 2026-11-25, ide2), the two projects' Matching objects linked this way give the same
-exes, byte for byte, as `link7.py --matching` on build.py's objects.
+The link needs a matching build's map first: run `ide\ide.cmd build Matching` (or `tools\build.py`) once from a
+command prompt. Until `link7.py --matching` matches, its post-build step ends in `doesn't match`, with an error on each
+function's file, as `link7.py --matching` does. Played under wine (journal 2026-11-25, ide2), the two projects'
+Matching objects linked this way give the same exes, byte for byte, as `link7.py --matching` on build.py's objects.
 
-NormalX32 defines `NONMATCHING` in every file, where build.py --nonmatching defines it only in files with something
-not matching: the project doesn't change as functions get matched. Only two headers test it (Camera.h, d3d9raster.h),
-and neither changes a layout. Played under wine with the flags the projects give, 462 of the 467 objects are
-link7.py --nonmatching's own but for the paths cl writes in them and its label numbers; the other 5 (Camera.cpp,
-Stats.cpp, Events.cpp, PedGroup.cpp, d3d9convrt.c) are count-fragile files whose functions all match, which build.py
-compiles without `NONMATCHING`: Camera.h's and d3d9raster.h's extra declarations move their
-symbol numbers. That's still a non-matching build that links.
-
-Build **Compact once first**, as for the NMake projects: link7.py takes the objects' order from its map. The
-NormalX32 and Link7 links themselves need no GNU ld; today's Compact and NormalMatching builds still do.
+**No Normal in VS.NET 2002.** Normal needs no tool but the IDE's compiler and linker, and VS.NET 2002's cl 13 can't
+compile `GTA_PORT`'s forms (`portcpu.h`'s intrinsics are `<intrin.h>`'s, which VC8 added); without `GTA_PORT`,
+RenderWare's three `.asm` files need ML as a custom build step, as VS.NET 2002 has no MASM rule of its own. The
+command-line non-matching build with VS.NET 2002's tools is `tools/link7.py --nonmatching`.
 
 What's left for the maintainer on Windows, as none of it could be tried here (VS.NET 2002 is in `deps\vsnet2002` only
 as its installer, and nothing was installed): loading the solution and the three projects in VS.NET 2002; whether
 `ConfigurationType="4"` is a static library and `"10"` a Utility project in 7.00 (the samples confirm 0, 1, 2 and 10,
 the wizards name typeStaticLibrary; 4 is VCProjectEngine's value for it); the /Yc units being built before the
 files that use them; the custom build steps running from the project's folder; the IDE's command lines being the
-ones the journal entries (2026-11-23, vs02; 2026-11-25, ide2) played under wine; and in the Link7 ones, gtasa's
-project-level custom build step running at every build (its output is never written) before its post-build step.
+ones the journal entries (2026-11-23, vs02; 2026-11-25, ide2) played under wine; and gtasa's project-level custom
+build step running at every build (its output is never written) before its post-build step.
 
 ## The post-build step
 
 What no linker gives the game's exe is `tools/postlink.py`, which runs on any linked exe and its map, ld's or LINK
 7.0's (#3737). `build.py` runs it on each of its links, `link7.py --matching` on LINK's, and VS.NET 2002's
-Link7 configurations (Compact and NormalMatching after the switch) as gtasa's post-build step, through `link7.py
+Matching as gtasa's post-build step, through `link7.py
 --matching --compiled ... --only-passes`, which runs it on the link the step before made. By hand, that's:
 
 ```bat
@@ -187,10 +220,10 @@ the link and runs the rest, for measuring a link that doesn't match yet. Today's
 
 ## Modding: the symbols file
 
-Every configuration's link writes a symbols file next to its exe, from that link's own output (`tools/linksymbols.py`,
-#4750): Compact and NormalMatching `build/gta_sa.symbols.txt` and `build/gta_sa_normal.symbols.txt` (also
-`build/link7/gta_sa_original.symbols.txt` and `gta_sa_normal.symbols.txt` for the Link7 configurations' exes, the
-same addresses), NormalX32 `build/link7/gta_sa_nonmatching.symbols.txt` from LINK 7.0's map, and `modern.py --link`
+The command-line builds' links write a symbols file next to their exe, from that link's own output
+(`tools/linksymbols.py`, #4750): Matching's `build/gta_sa.symbols.txt` and `build/gta_sa_normal.symbols.txt` (and
+`build/link7/gta_sa_original.symbols.txt` and `gta_sa_normal.symbols.txt` for VS.NET 2002's, the same addresses),
+`link7.py --nonmatching`'s `build/link7/gta_sa_nonmatching.symbols.txt` from LINK 7.0's map, and `modern.py --link`'s
 `build/modern/gta_sa.symbols.txt` from lld-link's. Each is `address name` lines (a readable name after a tab where the
 name is decorated) under a first comment line naming the exe, its base, whether it can move and its sha256:
 
@@ -199,15 +232,17 @@ name is decorated) under a first comment line naming the exe, its base, whether 
 0053bc80 ?Initialise@CGame@@SA_NPBD@Z	public: static bool __cdecl CGame::Initialise(char const *)
 ```
 
-A mod made with NormalX32 or the clang exe reads its own exe's file, as the addresses move whenever code does: the
-matching exes' and NormalX32's are `fixed` (loaded at 0x400000), the clang exe's `relocatable` (/DYNAMICBASE: at run
-time `GetModuleHandleA(NULL) + (address - 0x400000)`). [README.md](../README.md#modding-the-symbols-file) has the
+A mod made with a non-matching build reads its own exe's file, as the addresses move whenever code does: the matching
+exes' and `link7.py --nonmatching`'s are `fixed` (loaded at 0x400000), the clang exe's `relocatable` (/DYNAMICBASE: at
+run time `GetModuleHandleA(NULL) + (address - 0x400000)`). [README.md](../README.md#modding-the-symbols-file) has the
 format, what's left out and an example of a mod resolving a name from it. If a link can't write its file, the build
-says why and fails.
+says why and fails. Normal runs no tool after its link, so it has no symbols file: its PDB has every name, for the
+debugger and for tools that read PDBs (`dumpbin`, DIA, `llvm-pdbutil`), and the linker writes a map with `/MAP` if one
+is wanted (Linker, Debugging, Generate Map File).
 
 ## A modern compiler (#3741)
 
-For debugging and modding, the game and RenderWare also compile with a modern compiler. It never matches; `--link`
+A command-line build (the IDE projects don't run it: their Normal is Visual Studio's own compiler). For debugging and modding, the game and RenderWare also compile with a modern compiler. It never matches; `--link`
 makes a running exe of it ([below](#the-link---link-4684)). `tools/modern.py` compiles every `.cpp` and `.c` of
 `src/` with clang as a Windows x86 compiler, against the same headers the matching build gives cl (`src\`,
 RenderWare's SDK headers, VC7's, the Platform SDK's and DirectX 9.0b's in `deps\`), never an installed Visual Studio's
@@ -234,7 +269,7 @@ narrowing in braces (3), and a few of other kinds. What `modern.py` gives clang,
 | `--target=i686-pc-windows-msvc -fms-extensions -fms-compatibility -fms-compatibility-version=19.40` | Microsoft's ABI, name decoration and extensions (`__asm` blocks included), with Visual Studio 2022's language rules |
 | `-std=c++14` | MSVC 2022's default |
 | `-funsigned-char`, `-include src/Game/precompiled.h` (game files only) | build.py's `/J` and the precompiled header's text, as a forced include |
-| `-DNONMATCHING` | every file's drafts, as VS.NET 2002's NormalX32 does |
+| `-DNONMATCHING` | every file's drafts, as the IDE projects' Normal does |
 | `-DNOASM` | RenderWare's headers' own switch for `RwFastRealToUInt32Inline`, whose `__asm FLD DWord Ptr[x]` clang can't read: its C form instead |
 | `-nostdlibinc`, then `-I src`, then `-isystem` for the rest in cl's order | deps/'s headers, not a Visual Studio clang would look for; deps/'s warnings aren't counted |
 | `-fno-threadsafe-statics -fno-sized-deallocation -fno-exceptions` | so the objects need nothing VC7's LIBCMT lacks: `_Init_thread_header`, sized `operator delete`, `__CxxFrameHandler3`. The game throws and catches nothing, and VC7's STL leaves out its `try` blocks without `_CPPUNWIND` |
@@ -366,7 +401,7 @@ are `deps\`'s (VC7's, its Platform SDK's, DirectX 9's), the C runtime is VC7's L
 natively. Windows matches header names without case itself, so there's no VFS overlay. It needs:
 
 - **Python for Windows** and **`deps\`**, as the other configurations do, and **a matching build once** (`py -3
-  tools\build.py`, or the Compact configuration), whose map gives the objects' order and whose `build\rsrc\gta_sa.res`
+  tools\build.py`, or the IDE projects' Matching), whose map gives the objects' order and whose `build\rsrc\gta_sa.res`
   the resources. Until `build.py` links with LINK 7.0, that build needs MSYS2's GNU ld
   ([what it needs](#what-it-needs)), and it always needs `capstone` (`py -3 -m pip install capstone`), which it
   checks for before it starts.
@@ -401,10 +436,10 @@ py -3 tools\modern.py --link             & rem build\modern\gta_sa.exe, -O0, and
 py -3 tools\modern.py --link --opt       & rem build\modern-opt\gta_sa.exe, -O2
 ```
 
-In Visual Studio, pick the **Modern** or **ModernOpt** configuration of `ide\vs2025\gtasa.sln` (or `vs2010`'s,
-`vs2005`'s) and Build; Debug starts the exe in `deps\game` with its PDB. Visual Studio passes its own environment
-on, so set any of the variables above (`GTASA_VULKAN_SPIRV_TABLE`, `GTASA_RENDER_INCLUDE`...) before starting it. The first lines `modern.py` prints say
-which renderers the exe got and why one is missing.
+Visual Studio's own debugger reads lld-link's PDB: open the exe as a project of its own (File, Open, Project/Solution,
+`build\modern\gta_sa.exe`), set its working directory to `deps\game` and start it (#4713's win4 debugged it that way
+through the IDE projects' former Modern configuration). The first lines `modern.py` prints say which renderers the exe
+got and why one is missing.
 
 ### For x86-64: `--x64` (#4421)
 
@@ -458,71 +493,50 @@ rwplcore.h's `int32fromreal` (an x87 `fistp`): its C cast instead.
 
 ## What it needs
 
-- **Python 3** (3.8 or later). `ide.cmd` runs it with `GTASA_PYTHON` if that's set (a full path to `python.exe`),
-  else the `py` launcher, else `python` from the `PATH`. Microsoft Store's `python` stub doesn't count. Compact and
-  NormalMatching need `capstone` for the SecuROM pass: `py -3 -m pip install capstone`.
-- **`deps\`**, one of the three ways in the README's [Getting started](../README.md#getting-started): the prepared
-  zip unzipped in the repository's root, `tools\fetch-deps.py` and `tools/extract-deps.sh`, or your own copies. A
-  piece that's missing is a `GTASA0006` error naming it. No game files are needed to build.
-- **LLVM** for Modern and ModernOpt only: llvm.org's Windows installer, found in its own folder
-  ([on Windows](#on-windows-with-llvms-installer-4713)), and for their Vulkan renderer the Vulkan SDK's glslc (the
-  Khronos headers are committed in `thirdparty/`). A missing clang or lld-link is a `GTASA0009` error.
-- **GNU ld**, `i686-w64-mingw32-ld`, until build.py links with LINK 7.0 (`LINK7_BY_DEFAULT`, above): Compact and
-  NormalMatching link with it, and the NMake projects' NormalX32 too. MSYS2's `pacman -S mingw-w64-cross-mingw32-binutils` puts it in
-  `C:\msys64\opt\bin`. `ide.py` finds it there by itself (with `C:\msys64\usr\bin` for its `msys-2.0.dll`), or
-  anywhere on the `PATH`. VS.NET 2002's NormalX32 and Link7 links don't ask for it, and nothing does after
-  the switch.
+- **Normal**: Visual Studio (the C++ workload with its MSVC build tools, and a Windows 10 or 11 SDK for vs2025) and
+  **`deps\`** for the SDKs' headers and Win32's libraries (RenderWare's SDK headers, DirectX 9.0b, VS.NET 2002's
+  Platform SDK headers, EAX, Ogg Vorbis, QuickTime 6, the Windows Media Format 9 SDK's headers). Nothing else: no
+  Python, no LLVM, no game files.
+- **Matching**: **`deps\`**, one of the three ways in the README's [Getting started](../README.md#getting-started): the
+  prepared zip unzipped in the repository's root, `tools\fetch-deps.py` and `tools/extract-deps.sh`, or your own
+  copies (a piece that's missing is a `GTASA0006` error naming it), and **Python 3** (3.8 or later) with `capstone`
+  for the SecuROM pass (`py -3 -m pip install capstone`). `ide.cmd` runs Python with `GTASA_PYTHON` if that's set (a
+  full path to `python.exe`), else the `py` launcher, else `python` from the `PATH`; Microsoft Store's `python` stub
+  doesn't count. No GNU ld, no MSYS2: LINK 7.0 is `deps\vc7\BIN`'s. No game files are needed to build.
 
-Of `tools/`, the projects run only the build's tools, the first group of [tools/README.md](../tools/README.md).
-Nothing else: no compiler is installed, and the project files have no paths of anyone's machine in them.
+Of `tools/`, Matching runs only the build's tools, the first group of [tools/README.md](../tools/README.md). Nothing
+else: no compiler is installed, and the project files have no paths of anyone's machine in them.
 
 ## Keeping them current
 
-The projects list every file of `src/` that git tracks, in filters by folder, to browse and search them. They're
-written by `tools/gen-ide.py`, so after adding, removing or renaming a file of `src/` run
+The projects list every file of `src/` that git tracks, in filters by folder, to browse and search them, and Normal
+compiles them. They're written by `tools/gen-ide.py`, so after adding, removing or renaming a file of `src/` run
 
 ```sh
 python3 tools/gen-ide.py          # writes ide/
 python3 tools/gen-ide.py --check  # exits 1 if ide/ isn't what it would write
 ```
 
-and commit what changed: VS.NET 2002's NormalX32 link stops at a file of src/ its projects didn't compile. The
-output only depends on the file list and build.py's `LINK7_BY_DEFAULT` (the GUIDs come from fixed names), and it's
-CRLF, as Visual Studio writes it (`.gitattributes` keeps it as it is). Don't edit the project files by hand: change
-`tools/gen-ide.py` instead. Settings you change in the IDE that it keeps in the project file go when it's next
-written; the ones in `.user`/`.suo` files stay.
+and commit what changed: Normal doesn't compile a file its projects don't list, and VS.NET 2002's Matching link stops
+at a file of src/ its projects didn't compile. It writes `ide\jpeg-6b\` too, from `thirdparty/jpeg-6b` and
+`thirdparty/patches/jpeg-6b`, so a change there is followed by `gen-ide.py` as well. The output only depends on the
+file list, `thirdparty/` and build.py's `LINK7_BY_DEFAULT` (the GUIDs come from fixed names), and it's CRLF, as Visual
+Studio writes it (`.gitattributes` keeps it as it is), but for `ide\jpeg-6b\`'s files, which are libjpeg's own bytes.
+Don't edit the project files by hand: change `tools/gen-ide.py` instead. Settings you change in the IDE that it keeps
+in the project file go when it's next written; the ones in `.user`/`.suo` files and `.vs\` stay.
 
-## Not tried yet
+## Tried, and not tried yet
 
-These projects were written and checked on Linux (#3740's journal entry has how): the files are well-formed XML in
-their formats, `ide.cmd`'s branches ran under wine's `cmd.exe` from a path with spaces and brackets, and the
-commands it runs built both configurations. Opening them in each Visual Studio, the error list and the debugger haven't
-been tried on Windows yet.
+On the user's Windows 11 laptop (2026-12-02, #4839), Visual Studio 2026 (18.12.1, MSVC 14.52, Windows SDK 10.0.26100)
+built vs2025's Normal Win32 with `msbuild gtasa.sln /p:Configuration=Normal /p:Platform=Win32` (0 errors) and its exe
+played (the scene hook's Grove Street at noon, on the HD 630); vs2025's Normal x64 compiled every file and stopped at
+the link ([x64](#x64-4835)); vs2010's projects built in it with Visual Studio 2026's toolset given
+(`/p:PlatformToolset=v145`) up to the link's `legacy_stdio_definitions.lib`, which VC10 doesn't need. VC10 (`deps\vc10`, under wine) compiled every file
+of vs2010's Normal with its flags. `ide.py build Matching` ran `build.py --link7` on Linux. `tools\build.py --link7` itself (Matching's command) ran natively on Windows 11 (win3, 2026-12-02: python.org's
+Python 3.10 with `capstone`, no MSYS2, no wine, about 90 s, from a folder with a space and brackets too), its exes
+the Linux `--link7` build's bytes. The previous configurations' runs (win4, 2026-12-02: the NMake projects in Visual
+Studio 2026, F5 into the clang exe) are in the journal.
 
-Modern and ModernOpt (#4713) were checked on Linux too: `ide.py build`, `rebuild` and `clean` of both built and
-removed `build\modern` and `build\modern-opt`, `ide.cmd` under wine's `cmd.exe` passed `build Modern` on, the
-response file's quoted paths were read by lld-link with both its Windows and its POSIX quoting from a folder with
-spaces and brackets, LLVM's installer's folder was found as `vc7.llvm_tool` looks for it, and `vkspirv.py`'s host
-program built against VC7 (run under wine) wrote the same table as a native one.
-
-On Windows (2026-12-02, #4713, a Windows 11 laptop with a GTX 1050 and an HD 630, no Visual Studio and no Windows
-SDK): LLVM 23.1.7's `.msi` and the Vulkan SDK 1.4.363.1 installed silently into folders of their own, with nothing
-of either on the `PATH`, and Python 3.10. `modern.py --link` and `--link --opt`, and `ide.cmd build ModernOpt`, built
-the exe with D3D9, OpenGL (`thirdparty\khronos`, no `GTASA_RENDER_INCLUDE`) and Vulkan from the repository's folder
-and from one with spaces and parentheses in its path (`C:\...\with space (x)\repo`); clang, lld-link and llvm-objcopy
-were found in the `.msi`'s folder, glslc in `%VULKAN_SDK%\Bin`, and `vkspirv.py`'s `spirv-sources.exe` ran natively.
-That took four fixes, none of them reached on Linux: the `.msi`'s folder (above), C's incompatible pointer types,
-an error from clang 23 (`modern.py`'s `C_FLAGS`), clang 23's vector deleting destructors (weak externals, renamed with
-their backend set by `modernrender.py`), and VC7's `LIBCMT.PDB` beside `LIBCMT.LIB` (`modernlink.py`). The exe
-(`-O2`, with `port/linux/tools/scene-hook.patch` to drive it) reached the main menu and the world on all three
-renderers, on the GTX 1050 and on the HD 630, chosen by the registry's `Renderer` value. Not tried on Windows yet: `build.py` itself (the matching build came from Linux:
-`capstone` wasn't installed), Visual Studio (the error list, the debugger with lld-link's PDB), and the `.exe`
-installer of LLVM 22 and before.
-
-`tools\build.py` (Compact and NormalMatching's command) was tried on Windows 11 (#4713, win3's journal entry of
-2026-12-02), with python.org's Python 3.10 and `capstone` 5.0.9 from PyPI in a venv, no MSYS2 and no wine: with
-`--link7`, as GNU ld wasn't installed, it compiled, assembled and linked natively in about 90 s, and both exes, and
-`--nonmatching --link7`'s, were the Linux `--link7` build's bytes (LINK's matching link doesn't match yet, on either
-side), from a CRLF checkout in a folder with a space and brackets too. What hasn't been tried there: the default link
-with MSYS2's GNU ld, so a matching exe and the gates that read one (`try-func.py`, `check-relocation.py`,
-`count-windows.py`, which also need `pefile`, and `link7.py --check`, which needs the matching build).
+Not tried: VS2005's projects (no Visual Studio 2005; Visual Studio 2026 doesn't load `.vcproj`), VS2010's IDE,
+VS.NET 2002's solution ([above](#vsnet-2002-vs2002-3739)), and Matching from the IDE on Windows (it's `build.py
+--link7`, which win3 and win4 ran there).

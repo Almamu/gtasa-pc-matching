@@ -1,33 +1,38 @@
 #!/usr/bin/env python3
-"""Writes the IDE projects in ide/ from the repository's file list (ide/README.md, #3740).
+"""Writes the IDE projects in ide/ from the repository's file list (ide/README.md, #3740, #4839).
 
 usage: gen-ide.py [--check]
 
-Every file of src/ git tracks goes in the projects, in filters that follow its folders, so that the IDE can browse and
-search them. Only VS.NET 2002's solution compiles anything itself; the others are NMake (Makefile) projects whose
-Build, Rebuild and Clean run ide/ide.cmd, which runs tools/ide.py. All have the configurations the user chose on
-2026-11-30, Compact, NormalMatching and NormalX32 (tools/ide.py says what each builds). The NMake projects have
-Modern and ModernOpt too (#4713): the clang-built exe of tools/modern.py --link (and --link --opt), with LLVM's
-installer in place of an old Visual Studio, and its PDB for the IDE's debugger. VS.NET 2002's solution hasn't them:
-it's the original's toolchain, and whether its debugger reads lld-link's PDB (a newer format's) is untried.
+Every solution has two configurations (the user's, 2026-12-02):
 
-- ide/vs2005/: gtasa.sln and gtasa.vcproj, Visual Studio 2005's formats (solution 9.00, project 8.00);
-- ide/vs2010/: gtasa.sln, gtasa.vcxproj and its .filters, Visual Studio 2010's (solution 11.00, ToolsVersion 4.0);
+- **Matching** (Win32): the original's tools from deps/ (cl 13, VC6, ML 7, LINK 7.0), run by tools/ide.py through
+  ide/ide.cmd: build.py's matching build linked by LINK 7.0 (build.py --link7 until build.LINK7_BY_DEFAULT is True,
+  #3736). In VS2005, VS2010 and VS2025 gtasa is a Makefile (NMake) project in it; VS.NET 2002 compiles the game and
+  RenderWare itself (#3739).
+- **Normal** (Win32 and x64): a native project of the IDE's own compiler (VS2005's VC8, VS2010's VC10, the installed
+  Visual Studio's in vs2025): the game's files, RenderWare's, libpng's, zlib's and libjpeg's, compiled and linked by
+  Visual Studio itself with nothing else run, no build events and no custom build steps (NORMAL_*). It defines
+  NONMATCHING (every file's drafts) and GTA_PORT (the ports' forms: no .asm files, the processor queries as
+  intrinsics, the 64-bit fixes), and has the D3D9 renderer only. libjpeg is compiled from ide/jpeg-6b/, which this
+  writes: thirdparty/jpeg-6b with the game's changes applied (libsource.prepared), as the game passes libjpeg four
+  bytes a pixel and the folder has only the members the game links.
+
+The projects:
+- ide/vs2005/: gtasa.sln and the .vcproj projects, Visual Studio 2005's formats (solution 9.00, project 8.00);
+- ide/vs2010/: gtasa.sln, the .vcxproj projects and their .filters, Visual Studio 2010's (solution 11.00, ToolsVersion
+  4.0, its own toolset, v100);
 - ide/vs2025/: the same for Visual Studio 2012 and later, 2022 and 2026 among them (solution 12.00, no ToolsVersion,
-  the installed Visual Studio's own platform toolset, which an NMake project only needs to load);
+  the installed Visual Studio's own platform toolset and the newest Windows SDK it has);
 - ide/vs2002/: VS.NET 2002's native solution (#3739), formats 7.00 as its installer's samples and wizards have them:
-  gtasa.sln, game.vcproj (a static library VS.NET 2002's cl 13 compiles with build.py's flags and precompiled
-  header, made by event.cpp for C++ and by precompiled_c.c, which it writes too, for C), renderware.vcproj (a Utility project, VC6
-  from deps/ as a custom build step per file) and gtasa.vcproj, which links their objects with LINK 7.0 by link7.py:
-  NormalX32's, and in CompactLink7 and NormalMatchingLink7 the matching link and postlink.py's passes as its custom
-  build and post-build steps. Compact and NormalMatching are build.py's builds until build.LINK7_BY_DEFAULT is True,
-  and CompactLink7 and NormalMatchingLink7 are Compact and NormalMatching then (#3736): the solution's configurations
-  follow that constant, and it's written again when it changes.
+  Matching only (gtasa.sln, game.vcproj, renderware.vcproj, gtasa.vcproj: see VS2002 below).
+gtasa is the game (Matching's Makefile, Normal's exe); renderware, zlib, libpng and libjpeg are Normal's static
+libraries, which the solution's Matching doesn't build.
 
 Run it again whenever a file of src/ is added, removed or renamed, and commit what changes. --check writes nothing and
-exits 1 if any of them isn't what it would write. The output only depends on the file list and
+exits 1 if any of them isn't what it would write. The output only depends on the file list, thirdparty/ and
 build.LINK7_BY_DEFAULT, as the GUIDs are made from fixed names, so it's the same on any machine.
 """
+import collections
 import os
 import subprocess
 import sys
@@ -36,27 +41,24 @@ from xml.sax.saxutils import escape
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build  # noqa: E402
+import libraries  # noqa: E402
+import libsource  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IDE = os.path.join(ROOT, "ide")
 NAME = "gtasa"
-# Compact: the SecuROM-matching build, its only configuration. NormalMatching: the build with no SecuROM pass, held to
-# its own sha256. NormalX32: the non-matching build (everything in src/, free layout, 32-bit), which was NonMatching.
-# Normal's x64, a 64-bit build with a modern compiler, is for later and has no configuration yet (#4421)
-# Modern and ModernOpt: the clang-built exe (modern.py --link, -O0 and -O2; #4713), in the NMake projects only
-CONFIGURATIONS = ["Compact", "NormalMatching", "NormalX32", "Modern", "ModernOpt"]
-# what each configuration's build gives, to debug, relative to the repository
-OUTPUTS = {"Compact": r"build\gta_sa.exe", "NormalMatching": r"build\gta_sa_normal.exe",
-           "NormalX32": r"build\link7\gta_sa_nonmatching.exe", "Modern": r"build\modern\gta_sa.exe",
-           "ModernOpt": r"build\modern-opt\gta_sa.exe"}
+MATCHING, NORMAL = "Matching", "Normal"
+# each configuration's platforms: there's no 64-bit original
+PLATFORMS = {MATCHING: ["Win32"], NORMAL: ["Win32", "x64"]}
+CONFIGURATIONS = [(c, p) for c in (MATCHING, NORMAL) for p in PLATFORMS[c]]
+# what Matching's build gives, to debug, relative to the repository: the compact exe (build.py writes
+# build\gta_sa_normal.exe too)
+MATCHING_OUTPUT = r"build\gta_sa.exe"
 # for IntelliSense only: where build.py's cl finds headers (build.INCLUDES and vc7.env), and its forced include
 INCLUDES = [r"src", r"deps\rw36\RW36\Graphics\rwsdk\include\d3d9", r"deps\oggvorbis-win32sdk-1.0.1\include",
             r"deps\vc7\INCLUDE", r"deps\vc7\PLATFORMSDK\Include", r"deps\dx90bsdk\sdk\Include"]
 FORCED_INCLUDE = r"src\Game\precompiled.h"
-DEFINES = {"Compact": ["WIN32", "_WINDOWS", "_MT"], "NormalMatching": ["WIN32", "_WINDOWS", "_MT"],
-           "NormalX32": ["WIN32", "_WINDOWS", "_MT", "NONMATCHING"],
-           "Modern": ["WIN32", "_WINDOWS", "_MT", "NONMATCHING", "GTASA_RENDER_SETS"],
-           "ModernOpt": ["WIN32", "_WINDOWS", "_MT", "NONMATCHING", "GTASA_RENDER_SETS"]}
+MATCHING_DEFINES = ["WIN32", "_WINDOWS", "_MT"]
 # where the debugger starts the game: the game's files, as tools/playtest.py has them
 GAME = r"deps\game"
 # a path of the repository from a project's file, two folders below the root (kept out of f-strings' braces, which
@@ -68,8 +70,7 @@ SOURCE = (".c", ".cpp")
 HEADER = (".h", ".inl")
 # the shim the projects call, which finds a Python on Windows
 SHIM = """@echo off
-rem What the IDE projects run, see ide\\README.md: ide.cmd build, rebuild or clean, then Compact, NormalMatching,
-rem NormalX32, Modern or ModernOpt.
+rem What the IDE projects' Matching configuration runs, see ide\\README.md: ide.cmd build, rebuild or clean Matching.
 rem It runs tools\\ide.py with GTASA_PYTHON if that is set, else with the py launcher, else with python from the PATH.
 rem Written by tools\\gen-ide.py.
 setlocal
@@ -87,20 +88,128 @@ call "%GTASA_PYTHON%" "%GTASA_IDE_SCRIPT%" %*
 exit /b %ERRORLEVEL%
 """
 
+# Normal (#4839): the projects Visual Studio compiles and links itself
+# libjpeg's files as the game's build compiles them (libsource.prepared: upstream's, the game's jconfig.h and its
+# diffs, among them jmorecfg.h's RGB_PIXELSIZE 4 and the options that leave out the members thirdparty/ hasn't got),
+# written here so that no tool runs at build time
+JPEG_FOLDER = r"ide\jpeg-6b"
+JPEG_README = ("libjpeg 6b as the game compiles it, for the IDE projects' Normal configuration (ide/README.md):\r\n"
+               "thirdparty/jpeg-6b with thirdparty/patches/jpeg-6b applied, written by tools/gen-ide.py from\r\n"
+               "tools/libsource.py's prepared(). Don't edit these: change the patches and run gen-ide.py.\r\n")
+# every Normal file's defines: the drafts (NONMATCHING), the ports' forms (GTA_PORT: RenderWare's C maths for its
+# three .asm files, cpuid/rdtsc/MXCSR as intrinsics, the 64-bit fixes), no deprecation warnings for the C runtime's
+# and Winsock's old names
+NORMAL_DEFINES = ["NONMATCHING", "GTA_PORT", "_CRT_SECURE_NO_WARNINGS", "_CRT_NONSTDC_NO_WARNINGS",
+                  "_WINSOCK_DEPRECATED_NO_WARNINGS"]
+# x64's: no x87 inline assembly (RenderWare's headers' NOASM, rwplcore.h's int32fromreal by a C cast)
+X64_DEFINES = ["NOASM", "RWINT32FROMFLOAT"]
+PLATFORM_DEFINES = {"Win32": ["WIN32", "_WINDOWS"], "x64": ["_WINDOWS"] + X64_DEFINES}
+# the SDKs' headers deps/ has: RenderWare's and Ogg Vorbis's ahead of the system's (a project's own folders)
+NORMAL_INCLUDES = [r"deps\rw36\RW36\Graphics\rwsdk\include\d3d9", r"deps\oggvorbis-win32sdk-1.0.1\include"]
+# and these after them (the IDE's IncludePath, or VS2005's own folders named first): DirectX 9.0b's (d3dx9, and what an
+# IDE's Windows SDK doesn't have) and VS.NET 2002's Platform SDK's (its prerelease/ DirectX 8 headers, which the game
+# includes as <prerelease/dsound.h>). Ahead of the IDE's, DirectX 9.0b's basetsd.h hides the newer one winnt.h needs
+NORMAL_AFTER = [r"deps\dx90bsdk\sdk\Include", r"deps\vc7\PLATFORMSDK\Include"]
+# the game's: char unsigned (build.py's /J), precompiled.h's text as a forced include (C++ files only: no precompiled
+# header, each file compiles alone), libjpeg's own jpeglib.h (jpeg/jpeglib.h's i386 layout is the original's, x64's
+# differs), with INT32 from the Windows SDK's basetsd.h, which jmorecfg.h leaves alone with XMD_H
+GAME_DEFINES = ["GTASA_PORT_IJG_JPEGLIB", "XMD_H"]
+# the libraries the game links. Win32's: DirectX 9.0b's d3dx9.lib (a static library: no newer SDK has one), Ogg
+# Vorbis's, EAX's and QuickTime's from deps/, the rest the Windows SDK's (or DirectX 9.0b's, found first); MSVC 2015
+# and later's C runtime keeps the old printf family in legacy_stdio_definitions.lib, which d3dx9.lib and
+# qtmlClient.lib call
+NORMAL_LIBRARIES = ["d3d9.lib", "dinput8.lib", "dsound.lib", "ddraw.lib", "dxguid.lib", "strmiids.lib", "winmm.lib",
+                    "ws2_32.lib"]
+WIN32_LIBRARIES = ["d3dx9.lib", "vorbisfile.lib", "eax.lib", "qtmlClient.lib"]
+LEGACY_STDIO = "legacy_stdio_definitions.lib"
+WIN32_LIBRARY_FOLDERS = [r"deps\dx90bsdk\sdk\Lib", r"deps\oggvorbis-win32sdk-1.0.1\lib", r"deps\eax-unified\lib",
+                         r"deps\qt6sdk\QT6 SDK (Win)\Interfaces & Libraries\QTDevWin\Libraries"]
+# x64's files left out: QuickTime has no 64-bit library (no QuickTime user tracks there)
+X64_EXCLUDED = []
+# loaded when first called, as the original has them (link7.py's /DELAYLOAD)
+DELAY_LOADED = ["d3d9.dll", "dinput8.dll", "dsound.dll", "ddraw.dll"]
+
 
 def guid(name):
     return "{" + str(uuid.uuid5(uuid.NAMESPACE_URL, f"https://github.com/Almamu/gtasa-pc-matching/{name}")).upper() + "}"
 
 
-def files():
-    """src/'s files as git has them, else as they are on disk, with backslashes."""
+def tracked(prefix):
+    """A folder's files as git has them, else as they are on disk, with backslashes, sorted."""
     try:
-        listed = subprocess.run(["git", "ls-files", "-z", "src"], cwd=ROOT, capture_output=True, check=True).stdout
+        listed = subprocess.run(["git", "ls-files", "-z", prefix], cwd=ROOT, capture_output=True, check=True).stdout
         paths = [path.decode() for path in listed.split(b"\0") if path]
     except (OSError, subprocess.CalledProcessError):
         paths = [os.path.relpath(os.path.join(folder, name), ROOT).replace(os.sep, "/")
-                 for folder, _, names in os.walk(os.path.join(ROOT, "src")) for name in names]
+                 for folder, _, names in os.walk(os.path.join(ROOT, *prefix.split("/"))) for name in names]
     return sorted((path.replace("/", "\\") for path in paths), key=lambda path: (path.lower(), path))
+
+
+def files():
+    """src/'s files."""
+    return tracked("src")
+
+
+def jpeg_files():
+    """{name: bytes}: libjpeg's prepared files, JPEG_FOLDER's."""
+    return libsource.prepared(libraries.libraries()["libjpeg"])
+
+
+class Project:
+    """A Normal project: kind (Application or StaticLibrary), its compiled files and headers (paths of the
+    repository), its include folders and defines, per-file settings ({path: {setting: value}}), compiler settings of
+    its own and the projects it links."""
+
+    def __init__(self, name, kind, sources, headers, includes, defines, per_file=None, settings=None, references=()):
+        self.name, self.kind, self.sources, self.headers = name, kind, sources, headers
+        self.includes, self.defines, self.per_file = includes, defines, per_file or {}
+        self.settings, self.references = settings or {}, references
+
+
+def object_names(sources):
+    """Object file names for the files whose name another file of the project shares (RenderWare's two stdkey.c):
+    their folder's name and theirs, as a project gives every object its file's name in one folder."""
+    stems = collections.Counter(path.rsplit(BACKSLASH, 1)[1].rsplit(".", 1)[0].lower() for path in sources)
+    names = {}
+    for path in sources:
+        stem = path.rsplit(BACKSLASH, 1)[1].rsplit(".", 1)[0]
+        if stems[stem.lower()] > 1:
+            names[path] = path.split(BACKSLASH)[-2] + "_" + stem + ".obj"
+    return names
+
+
+def normal_projects(paths):
+    """Normal's projects, gtasa last."""
+    rw_sources = [p for p in paths if p.startswith("src\\RenderWare\\") and p.lower().endswith(".c")]
+    rw_headers = [p for p in paths if p.startswith("src\\RenderWare\\") and p.lower().endswith(HEADER)]
+    game_sources = [p for p in paths if p.startswith("src\\Game\\") and p.lower().endswith(SOURCE + (".rc",))]
+    game_headers = [p for p in paths if p.startswith("src\\Game\\") and p.lower().endswith(HEADER)]
+    projects = [Project("renderware", "StaticLibrary", rw_sources, rw_headers, ["src"] + NORMAL_INCLUDES, [],
+                        per_file={p: {"ObjectFileName": name} for p, name in object_names(rw_sources).items()})]
+    rows = libraries.libraries()
+    for library, folder, includes in [("zlib", r"thirdparty\zlib-1.1.3", [r"thirdparty\zlib-1.1.3"]),
+                                      ("libpng", r"thirdparty\libpng-1.0.12",
+                                       [r"thirdparty\libpng-1.0.12", r"thirdparty\zlib-1.1.3"])]:
+        listed = tracked(folder.replace(BACKSLASH, "/"))
+        # config/libraries.csv's defines (libpng's options); the rest of its flags are cl 13's or VC6's code
+        # generation. libpng's game changes (thirdparty/patches/libpng-1.0.12) are RenderWare's float to int
+        # conversions, x87 assembly the same as the release's casts, so Normal has upstream's
+        defines = [flag[2:] for flag in rows[library]["flags"].split() if flag.startswith("/D")]
+        projects.append(Project(library, "StaticLibrary", [p for p in listed if p.endswith(".c")],
+                                [p for p in listed if p.endswith(".h")], includes, defines))
+    jpeg = sorted(jpeg_files())
+    # libjpeg is C++ in the game (config/libraries.csv's /TP, its names decorated) with char unsigned (/J)
+    projects.append(Project("libjpeg", "StaticLibrary", [JPEG_FOLDER + BACKSLASH + n for n in jpeg if n.endswith(".c")],
+                            [JPEG_FOLDER + BACKSLASH + n for n in jpeg if n.endswith(".h")], [JPEG_FOLDER], [],
+                            settings={"CompileAs": "CompileAsCpp", "DefaultCharIsUnsigned": True}))
+    game_per_file = {p: {"ForcedIncludeFiles": ""} for p in game_sources if p.lower().endswith(".c")}
+    for p in X64_EXCLUDED:
+        game_per_file.setdefault(p, {})["ExcludedFromBuild|x64"] = "true"
+    projects.append(Project(NAME, "Application", game_sources, game_headers, ["src"] + NORMAL_INCLUDES + [JPEG_FOLDER],
+                            GAME_DEFINES, per_file=game_per_file,
+                            settings={"DefaultCharIsUnsigned": True, "ForcedIncludeFiles": FORCED_INCLUDE},
+                            references=[p.name for p in projects]))
+    return projects
 
 
 def attr(value):
@@ -119,73 +228,15 @@ def from_project(path):
     return PROJECT_DIR + UP + path
 
 
-def command(action, configuration):
-    """What Build, Rebuild and Clean run: Visual Studio runs it with cmd.exe, in a batch file of its own."""
-    return f'call "{PROJECT_DIR}..\\ide.cmd" {action} {configuration}'
+def command(action):
+    """What Matching's Build, Rebuild and Clean run: Visual Studio runs it with cmd.exe, in a batch file of its own."""
+    return f'call "{PROJECT_DIR}..\\ide.cmd" {action} {MATCHING}'
 
 
-def solution(version, project, project_guid):
-    """A solution of the one project. version: (format, the comment line, and the lines after it)."""
-    form, comment, extra = version
-    lines = ["", f"Microsoft Visual Studio Solution File, Format Version {form}", comment, *extra,
-             f'Project("{VC_PROJECT}") = "{NAME}", "{project}", "{project_guid}"', "EndProject", "Global",
-             "\tGlobalSection(SolutionConfigurationPlatforms) = preSolution"]
-    lines += [f"\t\t{c}|Win32 = {c}|Win32" for c in CONFIGURATIONS]
-    lines += ["\tEndGlobalSection", "\tGlobalSection(ProjectConfigurationPlatforms) = postSolution"]
-    for c in CONFIGURATIONS:
-        lines += [f"\t\t{project_guid}.{c}|Win32.ActiveCfg = {c}|Win32", f"\t\t{project_guid}.{c}|Win32.Build.0 = {c}|Win32"]
-    lines += ["\tEndGlobalSection", "\tGlobalSection(SolutionProperties) = preSolution", "\t\tHideSolutionNode = FALSE",
-              "\tEndGlobalSection", "EndGlobal", ""]
-    return "﻿" + "\r\n".join(lines)
-
-
-def vcproj(paths):
-    """Visual Studio 2005's project (format 8.00): a Makefile project is ConfigurationType 0 with a VCNMakeTool."""
-    project_guid = guid("ide/vs2005/gtasa.vcproj")
-    out = ['<?xml version="1.0" encoding="Windows-1252"?>', "<VisualStudioProject", '\tProjectType="Visual C++"',
-           '\tVersion="8.00"', f'\tName="{NAME}"', f'\tProjectGUID="{project_guid}"', f'\tRootNamespace="{NAME}"',
-           '\tKeyword="MakeFileProj"', "\t>", "\t<Platforms>", "\t\t<Platform", '\t\t\tName="Win32"', "\t\t/>",
-           "\t</Platforms>", "\t<ToolFiles>", "\t</ToolFiles>", "\t<Configurations>"]
-    for c in CONFIGURATIONS:
-        tool = {
-            "Name": "VCNMakeTool",
-            "BuildCommandLine": command("build", c),
-            "ReBuildCommandLine": command("rebuild", c),
-            "CleanCommandLine": command("clean", c),
-            "Output": from_project(OUTPUTS[c]),
-            "PreprocessorDefinitions": ";".join(DEFINES[c]),
-            "IncludeSearchPath": ";".join(from_project(path) for path in INCLUDES),
-            "ForcedIncludes": from_project(FORCED_INCLUDE),
-            "AssemblySearchPath": "",
-            "ForcedUsingAssemblies": "",
-            "CompileAsManaged": "",
-        }
-        out += ["\t\t<Configuration", f'\t\t\tName="{c}|Win32"', f"\t\t\tOutputDirectory={attr(from_project('build'))}",
-                "\t\t\tIntermediateDirectory=" + attr(from_project("build\\ide\\vs2005\\$(ConfigurationName)")),
-                '\t\t\tConfigurationType="0"', "\t\t\t>", "\t\t\t<Tool"]
-        out += [f"\t\t\t\t{key}={attr(value)}" for key, value in tool.items()]
-        out += ["\t\t\t/>", "\t\t</Configuration>"]
-    out += ["\t</Configurations>", "\t<References>", "\t</References>", "\t<Files>"]
-
-    def folder(prefix, depth, items):
-        # items: paths below prefix, as lists of their parts
-        here = [parts for parts in items if len(parts) == 1]
-        below = {}
-        for parts in items:
-            if len(parts) > 1:
-                below.setdefault(parts[0], []).append(parts[1:])
-        tabs = "\t" * depth
-        for name in sorted(below, key=lambda name: (name.lower(), name)):
-            out.extend([f"{tabs}<Filter", f"{tabs}\tName={attr(name)}", f"{tabs}\t>"])
-            folder(prefix + name + "\\", depth + 1, below[name])
-            out.append(f"{tabs}</Filter>")
-        for parts in here:
-            out.extend([f"{tabs}<File", f"{tabs}\tRelativePath={attr(UP + prefix + parts[0])}",
-                        f"{tabs}\t>", f"{tabs}</File>"])
-
-    folder("", 2, [path.split("\\") for path in paths])
-    out += ["\t</Files>", "\t<Globals>", "\t</Globals>", "</VisualStudioProject>", ""]
-    return "\r\n".join(out), project_guid
+def normal_output(folder_name):
+    """Where a Normal build goes, by platform: build\\ide\\<the IDE's folder>\\<platform>\\, so that the IDEs' builds
+    don't mix."""
+    return f"build\\ide\\{folder_name}\\$(Platform)\\"
 
 
 def item_kind(path):
@@ -194,68 +245,162 @@ def item_kind(path):
         return "ClCompile"
     if lower.endswith(HEADER):
         return "ClInclude"
+    if lower.endswith(".rc"):
+        return "ResourceCompile"
     return "None"
 
 
-def vcxproj(paths, folder_name, tools_version):
-    """Visual Studio 2010's and later's project: ConfigurationType Makefile, with its NMake properties."""
-    project_guid = guid(f"ide/{folder_name}/gtasa.vcxproj")
-    version = f' ToolsVersion="{tools_version}"' if tools_version else ""
+def condition(configuration, platform):
+    return f"Condition=\"'$(Configuration)|$(Platform)'=='{configuration}|{platform}'\""
+
+
+def vcxproj(project, folder_name, modern):
+    """Visual Studio 2010's and later's project (modern: vs2025's, the installed Visual Studio's toolset and Windows
+    SDK). gtasa has Matching too, a Makefile configuration with its NMake properties."""
+    project_guid = guid(f"ide/{folder_name}/{project.name}.vcxproj")
+    version = "" if modern else ' ToolsVersion="4.0"'
+    configurations = CONFIGURATIONS if project.name == NAME else [(NORMAL, p) for p in PLATFORMS[NORMAL]]
     out = ['<?xml version="1.0" encoding="utf-8"?>',
            f'<Project DefaultTargets="Build"{version} xmlns="http://schemas.microsoft.com/developer/msbuild/2003">',
            '  <ItemGroup Label="ProjectConfigurations">']
-    for c in CONFIGURATIONS:
-        out += [f'    <ProjectConfiguration Include="{c}|Win32">', f"      <Configuration>{c}</Configuration>",
-                "      <Platform>Win32</Platform>", "    </ProjectConfiguration>"]
+    for c, p in configurations:
+        out += [f'    <ProjectConfiguration Include="{c}|{p}">', f"      <Configuration>{c}</Configuration>",
+                f"      <Platform>{p}</Platform>", "    </ProjectConfiguration>"]
     out += ["  </ItemGroup>", '  <PropertyGroup Label="Globals">', f"    <ProjectGuid>{project_guid}</ProjectGuid>",
-            f"    <RootNamespace>{NAME}</RootNamespace>", "    <Keyword>MakeFileProj</Keyword>", "  </PropertyGroup>",
-            '  <Import Project="$(VCTargetsPath)\\Microsoft.Cpp.Default.props" />']
-    for c in CONFIGURATIONS:
-        out += [f"  <PropertyGroup Condition=\"'$(Configuration)|$(Platform)'=='{c}|Win32'\" Label=\"Configuration\">",
-                "    <ConfigurationType>Makefile</ConfigurationType>", "    <UseDebugLibraries>false</UseDebugLibraries>"]
-        if not tools_version:
-            # whatever Visual Studio opens it: an NMake project uses none of the toolset's compilers
+            f"    <RootNamespace>{project.name}</RootNamespace>"]
+    if modern:
+        # the newest Windows 10 or 11 SDK installed
+        out.append("    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>")
+    out += ["  </PropertyGroup>", '  <Import Project="$(VCTargetsPath)\\Microsoft.Cpp.Default.props" />']
+    for c, p in configurations:
+        kind = "Makefile" if c == MATCHING else project.kind
+        out += [f"  <PropertyGroup {condition(c, p)} Label=\"Configuration\">",
+                f"    <ConfigurationType>{kind}</ConfigurationType>", "    <UseDebugLibraries>false</UseDebugLibraries>"]
+        if modern:
+            # whatever Visual Studio opens it: its own toolset
             out.append("    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>")
+        if c == NORMAL:
+            out.append("    <CharacterSet>NotSet</CharacterSet>")
         out.append("  </PropertyGroup>")
     out += ['  <Import Project="$(VCTargetsPath)\\Microsoft.Cpp.props" />', '  <ImportGroup Label="ExtensionSettings">',
             "  </ImportGroup>", '  <PropertyGroup Label="UserMacros" />']
-    includes = ";".join(from_project(path) for path in INCLUDES)
-    for c in CONFIGURATIONS:
-        properties = [
-            ("OutDir", from_project("build\\")),
-            ("IntDir", from_project(f"build\\ide\\{folder_name}\\$(Configuration)\\")),
-            ("NMakeBuildCommandLine", command("build", c)),
-            ("NMakeReBuildCommandLine", command("rebuild", c)),
-            ("NMakeCleanCommandLine", command("clean", c)),
-            ("NMakeOutput", from_project(OUTPUTS[c])),
-            ("NMakePreprocessorDefinitions", ";".join(DEFINES[c])),
-            ("NMakeIncludeSearchPath", includes),
-            ("NMakeForcedIncludes", from_project(FORCED_INCLUDE)),
-            # IntelliSense's system headers: VS.NET 2002's and the SDKs' from deps/, not the installed Visual Studio's
-            ("IncludePath", includes),
-            ("LocalDebuggerCommand", from_project(OUTPUTS[c])),
-            ("LocalDebuggerWorkingDirectory", from_project(GAME)),
-            ("DebuggerFlavor", "WindowsLocalDebugger"),
-        ]
-        out.append(f"  <PropertyGroup Condition=\"'$(Configuration)|$(Platform)'=='{c}|Win32'\">")
+    for c, p in configurations:
+        out.append(f"  <PropertyGroup {condition(c, p)}>")
+        if c == MATCHING:
+            includes = ";".join(from_project(path) for path in INCLUDES)
+            properties = [
+                ("OutDir", from_project("build\\")),
+                ("IntDir", from_project(f"build\\ide\\{folder_name}\\$(Configuration)\\")),
+                ("NMakeBuildCommandLine", command("build")),
+                ("NMakeReBuildCommandLine", command("rebuild")),
+                ("NMakeCleanCommandLine", command("clean")),
+                ("NMakeOutput", from_project(MATCHING_OUTPUT)),
+                ("NMakePreprocessorDefinitions", ";".join(MATCHING_DEFINES)),
+                ("NMakeIncludeSearchPath", includes),
+                ("NMakeForcedIncludes", from_project(FORCED_INCLUDE)),
+                # IntelliSense's system headers: VS.NET 2002's and the SDKs' from deps/, not the installed Visual
+                # Studio's
+                ("IncludePath", includes),
+                ("LocalDebuggerCommand", from_project(MATCHING_OUTPUT)),
+            ]
+        else:
+            output = normal_output(folder_name)
+            properties = [
+                ("OutDir", from_project(output)),
+                ("IntDir", from_project(output + project.name + "\\")),
+                # after the IDE's own: NORMAL_AFTER
+                ("IncludePath", "$(IncludePath);" + ";".join(from_project(path) for path in NORMAL_AFTER)),
+            ]
+            if project.kind == "Application":
+                properties += [("TargetName", "gta_sa"), ("LinkIncremental", "false")]
+        if project.kind == "Application":
+            properties += [("LocalDebuggerWorkingDirectory", from_project(GAME)),
+                           ("DebuggerFlavor", "WindowsLocalDebugger")]
         out += [f"    <{key}>{escape(value)}</{key}>" for key, value in properties]
         out.append("  </PropertyGroup>")
-    by_kind = {}
-    for path in paths:
+    for p in PLATFORMS[NORMAL]:
+        out += [f"  <ItemDefinitionGroup {condition(NORMAL, p)}>", "    <ClCompile>"]
+        options = ["/J"] if project.settings.get("DefaultCharIsUnsigned") else []
+        settings = [
+            ("AdditionalIncludeDirectories",
+             ";".join(from_project(path) for path in project.includes) + ";%(AdditionalIncludeDirectories)"),
+            ("PreprocessorDefinitions",
+             ";".join(PLATFORM_DEFINES[p] + NORMAL_DEFINES + project.defines) + ";%(PreprocessorDefinitions)"),
+            ("Optimization", "MaxSpeed"),
+            ("WarningLevel", "Level1"),
+            ("RuntimeLibrary", "MultiThreaded"),
+            ("DebugInformationFormat", "ProgramDatabase"),
+            ("MultiProcessorCompilation", "true"),
+            ("PrecompiledHeader", "NotUsing"),
+        ]
+        if modern:
+            # cl 13's C++ (no /permissive-), and no /sdl
+            settings += [("ConformanceMode", "false"), ("SDLCheck", "false")]
+        if project.settings.get("CompileAs"):
+            settings.append(("CompileAs", project.settings["CompileAs"]))
+        if project.settings.get("ForcedIncludeFiles"):
+            settings.append(("ForcedIncludeFiles", from_project(project.settings["ForcedIncludeFiles"])))
+        if options:
+            settings.append(("AdditionalOptions", " ".join(options) + " %(AdditionalOptions)"))
+        out += [f"      <{key}>{escape(value)}</{key}>" for key, value in settings]
+        out.append("    </ClCompile>")
+        if project.kind == "Application":
+            libs = NORMAL_LIBRARIES + (WIN32_LIBRARIES + ([LEGACY_STDIO] if modern else []) if p == "Win32" else [])
+            folders = WIN32_LIBRARY_FOLDERS if p == "Win32" else []
+            link = [("SubSystem", "Windows"), ("GenerateDebugInformation", "true"),
+                    ("AdditionalDependencies", ";".join(libs) + ";%(AdditionalDependencies)"),
+                    ("AdditionalLibraryDirectories",
+                     ";".join(from_project(path) for path in folders) + ";%(AdditionalLibraryDirectories)"),
+                    ("DelayLoadDLLs", ";".join(DELAY_LOADED) + ";%(DelayLoadDLLs)")]
+            if p == "Win32":
+                # DirectX 9.0b's, EAX's and QuickTime's libraries have no safe exception handler tables
+                link.append(("ImageHasSafeExceptionHandlers", "false"))
+            out += ["    <Link>"] + [f"      <{key}>{escape(value)}</{key}>" for key, value in link] + ["    </Link>",
+                    "    <ResourceCompile>",
+                    # the device selection dialog of the non-matching builds (#4686)
+                    "      <PreprocessorDefinitions>NONMATCHING;%(PreprocessorDefinitions)</PreprocessorDefinitions>",
+                    "    </ResourceCompile>"]
+        out.append("  </ItemDefinitionGroup>")
+    by_kind = collections.OrderedDict()
+    for path in project.sources + project.headers:
         by_kind.setdefault(item_kind(path), []).append(path)
-    for kind in ("ClCompile", "ClInclude", "None"):
-        if kind in by_kind:
-            out.append("  <ItemGroup>")
-            out += [f"    <{kind} Include={attr(UP + path)} />" for path in by_kind[kind]]
-            out.append("  </ItemGroup>")
+    for kind in ("ClCompile", "ResourceCompile", "ClInclude", "None"):
+        if kind not in by_kind:
+            continue
+        out.append("  <ItemGroup>")
+        for path in by_kind[kind]:
+            settings = project.per_file.get(path)
+            if not settings:
+                out.append(f"    <{kind} Include={attr(UP + path)} />")
+                continue
+            out.append(f"    <{kind} Include={attr(UP + path)}>")
+            for key, value in settings.items():
+                if key == "ObjectFileName":
+                    out.append(f"      <{key}>$(IntDir){escape(value)}</{key}>")
+                elif "|" in key:
+                    key, platform = key.split("|")
+                    out.append(f"      <{key} Condition=\"'$(Platform)'=='{platform}'\">{escape(value)}</{key}>")
+                else:
+                    out.append(f"      <{key}>{escape(value)}</{key}>")
+            out.append(f"    </{kind}>")
+        out.append("  </ItemGroup>")
+    if project.references:
+        # Normal only: Matching's Makefile builds nothing of theirs
+        out.append(f"  <ItemGroup Condition=\"'$(Configuration)'=='{NORMAL}'\">")
+        for name in project.references:
+            out += [f"    <ProjectReference Include=\"{name}.vcxproj\">",
+                    f"      <Project>{guid(f'ide/{folder_name}/{name}.vcxproj')}</Project>",
+                    "    </ProjectReference>"]
+        out.append("  </ItemGroup>")
     out += ['  <Import Project="$(VCTargetsPath)\\Microsoft.Cpp.targets" />', '  <ImportGroup Label="ExtensionTargets">',
             "  </ImportGroup>", "</Project>", ""]
     # MSBuild always has its reserved property, where $(ProjectDir) is one of the C++ targets'
     return "\r\n".join(out).replace(PROJECT_DIR, MSBUILD_PROJECT_DIR), project_guid
 
 
-def filters(paths, folder_name):
+def filters(project, folder_name):
     """The .vcxproj.filters: a filter per folder, each file in its folder's."""
+    paths = project.sources + project.headers
     folders = set()
     for path in paths:
         parts = path.split("\\")[:-1]
@@ -267,10 +412,10 @@ def filters(paths, folder_name):
         out += [f"    <Filter Include={attr(name)}>",
                 f"      <UniqueIdentifier>{guid(f'ide/{folder_name}/filter/{name}')}</UniqueIdentifier>", "    </Filter>"]
     out.append("  </ItemGroup>")
-    by_kind = {}
+    by_kind = collections.OrderedDict()
     for path in paths:
         by_kind.setdefault(item_kind(path), []).append(path)
-    for kind in ("ClCompile", "ClInclude", "None"):
+    for kind in ("ClCompile", "ResourceCompile", "ClInclude", "None"):
         if kind in by_kind:
             out.append("  <ItemGroup>")
             for path in by_kind[kind]:
@@ -280,34 +425,194 @@ def filters(paths, folder_name):
     out += ["</Project>", ""]
     return "\r\n".join(out)
 
+
+def solution(version, projects, extension):
+    """A solution of the projects (gtasa first). version: (format, the comment line, and the lines after it).
+    Matching builds gtasa alone; the libraries are in it in their Normal|Win32, not built."""
+    form, comment, extra = version
+    lines = ["", f"Microsoft Visual Studio Solution File, Format Version {form}", comment, *extra]
+    guids = {name: project_guid for name, project_guid, _ in projects}
+    for name, project_guid, dependencies in projects:
+        lines.append(f'Project("{VC_PROJECT}") = "{name}", "{name}.{extension}", "{project_guid}"')
+        if dependencies:
+            lines.append("\tProjectSection(ProjectDependencies) = postProject")
+            lines += [f"\t\t{guids[dependency]} = {guids[dependency]}" for dependency in dependencies]
+            lines.append("\tEndProjectSection")
+        lines.append("EndProject")
+    lines += ["Global", "\tGlobalSection(SolutionConfigurationPlatforms) = preSolution"]
+    lines += [f"\t\t{c}|{p} = {c}|{p}" for c, p in CONFIGURATIONS]
+    lines += ["\tEndGlobalSection", "\tGlobalSection(ProjectConfigurationPlatforms) = postSolution"]
+    for name, project_guid, _ in projects:
+        for c, p in CONFIGURATIONS:
+            if name == NAME or c == NORMAL:
+                lines += [f"\t\t{project_guid}.{c}|{p}.ActiveCfg = {c}|{p}", f"\t\t{project_guid}.{c}|{p}.Build.0 = {c}|{p}"]
+            else:
+                lines.append(f"\t\t{project_guid}.{c}|{p}.ActiveCfg = {NORMAL}|{p}")
+    lines += ["\tEndGlobalSection", "\tGlobalSection(SolutionProperties) = preSolution", "\t\tHideSolutionNode = FALSE",
+              "\tEndGlobalSection", "EndGlobal", ""]
+    return "﻿" + "\r\n".join(lines)
+
+
+def ordered(projects):
+    """gtasa first in a solution, the libraries after it: Visual Studio starts the first project."""
+    return [projects[-1]] + projects[:-1]
+
+
+# Visual Studio 2005's tool settings' values: VCConfigurationType, the machine, cl's /Zi
+VS2005_KINDS = {"Makefile": "0", "Application": "1", "StaticLibrary": "4"}
+VS2005_MACHINES = {"Win32": "1", "x64": "17"}
+# VS2005's own headers: with /X (IgnoreStandardIncludePath) the folders are all named, so that NORMAL_AFTER's come after
+# them as an IncludePath puts them in the .vcxproj projects
+VS2005_SYSTEM_INCLUDES = [r"$(VCInstallDir)include", r"$(VCInstallDir)PlatformSDK\include"]
+
+
+def vcproj(project, folder_name="vs2005"):
+    """Visual Studio 2005's project (format 8.00): gtasa's Matching is a Makefile project (ConfigurationType 0 with a
+    VCNMakeTool); Normal's are native, an application or a static library, Win32 and x64."""
+    project_guid = guid(f"ide/{folder_name}/{project.name}.vcproj")
+    configurations = CONFIGURATIONS if project.name == NAME else [(NORMAL, p) for p in PLATFORMS[NORMAL]]
+    keyword = "MakeFileProj" if project.name == NAME else "Win32Proj"
+    out = ['<?xml version="1.0" encoding="Windows-1252"?>', "<VisualStudioProject", '\tProjectType="Visual C++"',
+           '\tVersion="8.00"', f'\tName="{project.name}"', f'\tProjectGUID="{project_guid}"',
+           f'\tRootNamespace="{project.name}"', f'\tKeyword="{keyword}"', "\t>", "\t<Platforms>"]
+    for p in PLATFORMS[NORMAL]:
+        out += ["\t\t<Platform", f'\t\t\tName="{p}"', "\t\t/>"]
+    out += ["\t</Platforms>", "\t<ToolFiles>", "\t</ToolFiles>", "\t<Configurations>"]
+
+    def tool(name, settings, depth=3):
+        tabs = "\t" * depth
+        lines = [f"{tabs}<Tool", f'{tabs}\tName="{name}"']
+        lines += [f"{tabs}\t{key}={attr(value)}" for key, value in settings]
+        return lines + [f"{tabs}/>"]
+
+    for c, p in configurations:
+        if c == MATCHING:
+            folder = [("OutputDirectory", from_project("build")),
+                      ("IntermediateDirectory", from_project(f"build\\ide\\{folder_name}\\$(ConfigurationName)")),
+                      ("ConfigurationType", "0")]
+            tools = tool("VCNMakeTool", [
+                ("BuildCommandLine", command("build")),
+                ("ReBuildCommandLine", command("rebuild")),
+                ("CleanCommandLine", command("clean")),
+                ("Output", from_project(MATCHING_OUTPUT)),
+                ("PreprocessorDefinitions", ";".join(MATCHING_DEFINES)),
+                ("IncludeSearchPath", ";".join(from_project(path) for path in INCLUDES)),
+                ("ForcedIncludes", from_project(FORCED_INCLUDE)),
+                ("AssemblySearchPath", ""),
+                ("ForcedUsingAssemblies", ""),
+                ("CompileAsManaged", ""),
+            ])
+        else:
+            output = from_project(normal_output(folder_name).replace("$(Platform)", "$(PlatformName)"))
+            folder = [("OutputDirectory", output.rstrip(BACKSLASH)),
+                      ("IntermediateDirectory", output + project.name),
+                      ("ConfigurationType", VS2005_KINDS[project.kind]), ("CharacterSet", "0")]
+            includes = ([from_project(path) for path in project.includes] + VS2005_SYSTEM_INCLUDES
+                        + [from_project(path) for path in NORMAL_AFTER])
+            compiler = [
+                ("Optimization", "2"),
+                ("AdditionalIncludeDirectories", ";".join(includes)),
+                ("IgnoreStandardIncludePath", "true"),
+                ("PreprocessorDefinitions", ";".join(PLATFORM_DEFINES[p] + NORMAL_DEFINES + project.defines)),
+                ("RuntimeLibrary", "0"),
+                ("UsePrecompiledHeader", "0"),
+                ("WarningLevel", "1"),
+                ("DebugInformationFormat", "3"),
+            ]
+            if project.settings.get("DefaultCharIsUnsigned"):
+                compiler.append(("DefaultCharIsUnsigned", "true"))
+            if project.settings.get("CompileAs"):
+                compiler.append(("CompileAs", "2"))
+            if project.settings.get("ForcedIncludeFiles"):
+                compiler.append(("ForcedIncludeFiles", from_project(project.settings["ForcedIncludeFiles"])))
+            tools = tool("VCCLCompilerTool", compiler)
+            if project.kind == "Application":
+                libs = NORMAL_LIBRARIES + (WIN32_LIBRARIES if p == "Win32" else [])
+                folders = WIN32_LIBRARY_FOLDERS if p == "Win32" else []
+                tools += tool("VCResourceCompilerTool", [("PreprocessorDefinitions", "NONMATCHING")])
+                tools += tool("VCLinkerTool", [
+                    ("AdditionalDependencies", " ".join(libs)),
+                    ("OutputFile", "$(OutDir)\\gta_sa.exe"),
+                    ("LinkIncremental", "1"),
+                    ("AdditionalLibraryDirectories", ";".join(from_project(path) for path in folders)),
+                    ("DelayLoadDLLs", ";".join(DELAY_LOADED)),
+                    ("GenerateDebugInformation", "true"),
+                    ("SubSystem", "2"),
+                    ("TargetMachine", VS2005_MACHINES[p]),
+                ])
+                tools += tool("VCDebuggerTool", [])
+            else:
+                tools += tool("VCLibrarianTool", [])
+        out += ["\t\t<Configuration", f'\t\t\tName="{c}|{p}"'] + [f"\t\t\t{key}={attr(value)}" for key, value in folder]
+        out += ["\t\t\t>"] + tools + ["\t\t</Configuration>"]
+    out += ["\t</Configurations>", "\t<References>", "\t</References>", "\t<Files>"]
+
+    def file_settings(path, tabs):
+        settings = project.per_file.get(path)
+        if not settings:
+            return []
+        lines = []
+        for p in PLATFORMS[NORMAL]:
+            here, excluded = [], False
+            for key, value in settings.items():
+                if key == "ObjectFileName":
+                    here.append(("ObjectFile", "$(IntDir)\\" + value))
+                elif key == "ForcedIncludeFiles":
+                    # a file's list setting adds to the project's unless it's $(NoInherit)
+                    here.append(("ForcedIncludeFiles", "$(NoInherit)"))
+                elif key == "ExcludedFromBuild|" + p:
+                    excluded = True
+            if here or excluded:
+                lines += [f"{tabs}<FileConfiguration", f'{tabs}\tName="{NORMAL}|{p}"']
+                if excluded:
+                    lines.append(f'{tabs}\tExcludedFromBuild="true"')
+                lines.append(f"{tabs}\t>")
+                lines += tool("VCCLCompilerTool", here, len(tabs) + 1)
+                lines.append(f"{tabs}</FileConfiguration>")
+        return lines
+
+    def folder_of(prefix, depth, items):
+        # items: paths below prefix, as lists of their parts
+        here = [parts for parts in items if len(parts) == 1]
+        below = {}
+        for parts in items:
+            if len(parts) > 1:
+                below.setdefault(parts[0], []).append(parts[1:])
+        tabs = "\t" * depth
+        for name in sorted(below, key=lambda name: (name.lower(), name)):
+            out.extend([f"{tabs}<Filter", f"{tabs}\tName={attr(name)}", f"{tabs}\t>"])
+            folder_of(prefix + name + "\\", depth + 1, below[name])
+            out.append(f"{tabs}</Filter>")
+        for parts in here:
+            path = prefix + parts[0]
+            out.extend([f"{tabs}<File", f"{tabs}\tRelativePath={attr(UP + path)}", f"{tabs}\t>"])
+            out.extend(file_settings(path, tabs + "\t"))
+            out.append(f"{tabs}</File>")
+
+    folder_of("", 2, [path.split("\\") for path in sorted(project.sources + project.headers,
+                                                          key=lambda path: (path.lower(), path))])
+    out += ["\t</Files>", "\t<Globals>", "\t</Globals>", "</VisualStudioProject>", ""]
+    return "\r\n".join(out), project_guid
+
 # VS.NET 2002's native solution (ide/vs2002/, #3739): formats 7.00, as its own samples and wizards in deps/vsnet2002's
 # installer write them (no byte-order mark, `encoding = "Windows-1252"`, an element's `>` or `/>` on its last
 # attribute's line, ConfigName.N and ProjectDependencies in the solution)
 VS2002 = "vs2002"
 # where VS.NET 2002's compiles go, below build/: an object per file, by the file's name in game/ (cl's default,
-# $(IntDir)/$(InputName).obj: no two game files share a name) and by build.py's stem in renderware/ (two stdkey.c).
-# game's and renderware's configurations are these two: Compact and NormalMatching compile src/ the same way, as
-# Matching
-VS2002_OUTPUTS = {"Matching": r"build\ide\vs2002\Matching", "NonMatching": r"build\ide\vs2002\NonMatching"}
-# the solution's configurations that are VS.NET 2002's matching builds (#3739), by the configuration they build:
-# game and renderware compiled without NONMATCHING, as build.py's matching build compiles them, LINK 7.0's link of
-# their objects as link7.py --matching links build.py's (ide.py link: link7.py --matching --compiled), and
-# postlink.py's passes as the post-build step (ide.py postlink: link7.py --matching --compiled --only-passes, with
-# --compact for Compact). They're Compact and NormalMatching once build.py links with LINK 7.0 (build.LINK7_BY_DEFAULT,
-# #3736); until then Compact and NormalMatching are build.py's builds with GNU ld, as in the NMake projects, and these
-# are configurations of their own. The link isn't a VCLinkerTool: VS.NET 2002 gives LINK its options in a
-# response file of its own, LINK 7.0 reads no response file named in another (LNK1181), and what LINK is given
-# (asm/'s objects, the weak externals, in the original's order) changes as functions match, which a project file
-# that only follows the file list can't have
-NATIVE = {c: c if build.LINK7_BY_DEFAULT else c + "Link7" for c in ("Compact", "NormalMatching")}
-NATIVE_BUILDS = {native: c for c, native in NATIVE.items()}
-VS2002_CONFIGURATIONS = ["Compact", "NormalMatching", *(n for n in NATIVE.values() if n not in CONFIGURATIONS),
-                         "NormalX32"]
+# $(IntDir)/$(InputName).obj: no two game files share a name) and by build.py's stem in renderware/ (two stdkey.c)
+VS2002_OUTPUTS = {MATCHING: r"build\ide\vs2002\Matching"}
+# the solution's one configuration (#3739, #4839): game and renderware compiled without NONMATCHING, as build.py's
+# matching build compiles them, LINK 7.0's link of their objects as link7.py --matching links build.py's (ide.py link:
+# link7.py --matching --compiled), and postlink.py's passes as the post-build step (ide.py postlink: link7.py --matching
+# --compiled --only-passes). The link isn't a VCLinkerTool: VS.NET 2002 gives LINK its options in a response file of
+# its own, LINK 7.0 reads no response file named in another (LNK1181), and what LINK is given (asm/'s objects, the
+# weak externals, in the original's order) changes as functions match, which a project file that only follows the
+# file list can't have. VS.NET 2002 has no Normal: its cl 13 can't compile the ports' forms (no <intrin.h>), and
+# without them RenderWare's three .asm files want ML as a custom build step
+VS2002_CONFIGURATIONS = [MATCHING]
 # what the native post-build step says it makes
 NATIVE_PASSES = {
-    "Compact": r"postlink.py's passes: build\link7\gta_sa_original.exe, held to its sha256",
-    "NormalMatching": r"postlink.py's passes: build\link7\gta_sa_original.exe and gta_sa_normal.exe, each held to its "
-                      "sha256",
+    MATCHING: r"postlink.py's passes: build\link7\gta_sa_original.exe and gta_sa_normal.exe, each held to its sha256",
 }
 # what the native matching link's custom build step names as its output: nothing writes it, so that VS.NET 2002 runs
 # the step at every build (LINK's inputs are more than the projects' objects: asm/, config/, the libraries)
@@ -548,7 +853,6 @@ def vs2002(paths):
             ("Optimization", "2"),  # /O2
             ("AdditionalIncludeDirectories", includes),
             ("IgnoreStandardIncludePath", "TRUE"),  # /X: deps/'s headers, in build.py's order
-            *([("PreprocessorDefinitions", "NONMATCHING")] if configuration == "NonMatching" else []),
             ("ExceptionHandling", "TRUE"),  # /GX
             ("RuntimeLibrary", "0"),  # /MT
             ("DefaultCharIsUnsigned", "TRUE"),  # /J
@@ -621,7 +925,7 @@ def vs2002(paths):
     # resgen steps), with build.py's flags; link7.py makes the archives
     def vc6(configuration):
         return (f'"{FROM_VS2002}{VC6_CL}" /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 '
-                + ("/DNONMATCHING " if configuration == "NonMatching" else "") + "/X "
+                + "/X "
                 + " ".join(f'/I"{FROM_VS2002}{p}"' for p in VS2002_INCLUDES))
 
     def rw_file(path, configuration):
@@ -639,39 +943,23 @@ def vs2002(paths):
         "renderware", guids["renderware"], "Win32Proj", rw_configurations,
         filtered(rw_paths, "src\\RenderWare\\", rw_file, compiles))
 
-    # gtasa: what links game's and renderware's objects with LINK 7.0. NormalX32 is a Makefile project of link7.py
-    # --nonmatching --compiled. NATIVE's are Utility projects: the link as the custom build step, postlink.py's passes
-    # and the comparison as the post-build step. Compact and NormalMatching, until they're NATIVE's, are build.py
-    # (#3736)
-    def compiled(configuration):
-        return f" --compiled {VS2002_OUTPUTS['NonMatching' if configuration == 'NormalX32' else 'Matching']}"
-
-    def nmake(configuration, extra=""):
-        return [("VCNMakeTool", [("BuildCommandLine", command("build", configuration) + extra),
-                                 ("ReBuildCommandLine", command("rebuild", configuration) + extra),
-                                 ("CleanCommandLine", command("clean", configuration) + extra),
-                                 ("Output", from_project(OUTPUTS[configuration]))])]
+    # gtasa: what links game's and renderware's objects with LINK 7.0, a Utility project: the link as the custom build
+    # step, postlink.py's passes and the comparison as the post-build step
+    compiled = f" --compiled {VS2002_OUTPUTS[MATCHING]}"
 
     def gtasa(configuration):
         folder = [("OutputDirectory", from_project("build")),
                   ("IntermediateDirectory", from_project(f"build\\ide\\vs2002\\{configuration}\\gtasa"))]
-        if configuration == "NormalX32":
-            return configuration, folder + [("ConfigurationType", "0")], nmake(configuration, compiled(configuration))
-        if configuration not in NATIVE_BUILDS:
-            return configuration, folder + [("ConfigurationType", "0")], nmake(configuration)
-        builds = NATIVE_BUILDS[configuration]
         link = [("Description", r"LINK 7.0 links build\link7\gta_sa.exe (tools\link7.py --matching --compiled)"),
-                ("CommandLine", command("link", builds) + compiled(builds)), ("Outputs", ALWAYS_LINKS)]
-        passes = [("Description", NATIVE_PASSES[builds]),
-                  ("CommandLine", command("postlink", builds) + compiled(builds))]
+                ("CommandLine", command("link") + compiled), ("Outputs", ALWAYS_LINKS)]
+        passes = [("Description", NATIVE_PASSES[configuration]), ("CommandLine", command("postlink") + compiled)]
         return configuration, folder + [("ConfigurationType", "10")], [
             ("VCCustomBuildTool", link), ("VCPostBuildEventTool", passes), ("VCPreBuildEventTool", [])]
 
     written["vs2002/gtasa.vcproj"] = vs2002_project("gtasa", guids["gtasa"], "MakeFileProj",
                                                     [gtasa(c) for c in VS2002_CONFIGURATIONS], lambda out, depth: None)
 
-    # the solution: NormalX32 and NATIVE's build game and renderware first, in their configurations; Compact and
-    # NormalMatching, while they're build.py, build gtasa alone
+    # the solution: game and renderware first, then gtasa's link
     lines = ["Microsoft Visual Studio Solution File, Format Version 7.00"]
     for name in ("gtasa", "game", "renderware"):
         lines += [f'Project("{VC_PROJECT}") = "{name}", "{name}.vcproj", "{guids[name]}"', "EndProject"]
@@ -681,12 +969,8 @@ def vs2002(paths):
               f"\t\t{guids['gtasa']}.0 = {guids['game']}", f"\t\t{guids['gtasa']}.1 = {guids['renderware']}",
               "\tEndGlobalSection", "\tGlobalSection(ProjectConfiguration) = postSolution"]
     for c in VS2002_CONFIGURATIONS:
-        lines += [f"\t\t{guids['gtasa']}.{c}.ActiveCfg = {c}|Win32", f"\t\t{guids['gtasa']}.{c}.Build.0 = {c}|Win32"]
-        compile_as = "NonMatching" if c == "NormalX32" else "Matching"
-        for name in ("game", "renderware"):
-            lines.append(f"\t\t{guids[name]}.{c}.ActiveCfg = {compile_as}|Win32")
-            if c == "NormalX32" or c in NATIVE_BUILDS:
-                lines.append(f"\t\t{guids[name]}.{c}.Build.0 = {compile_as}|Win32")
+        for name in ("gtasa", "game", "renderware"):
+            lines += [f"\t\t{guids[name]}.{c}.ActiveCfg = {c}|Win32", f"\t\t{guids[name]}.{c}.Build.0 = {c}|Win32"]
     lines += ["\tEndGlobalSection", "\tGlobalSection(ExtensibilityGlobals) = postSolution", "\tEndGlobalSection",
               "\tGlobalSection(ExtensibilityAddIns) = postSolution", "\tEndGlobalSection", "EndGlobal", ""]
     written["vs2002/gtasa.sln"] = "\r\n".join(lines)
@@ -696,18 +980,29 @@ def vs2002(paths):
 def outputs():
     paths = files()
     written = {"ide.cmd": SHIM.replace("\n", "\r\n")}
-    project, project_guid = vcproj(paths)
-    written["vs2005/gtasa.vcproj"] = project
-    written["vs2005/gtasa.sln"] = solution(("9.00", "# Visual Studio 2005", []), "gtasa.vcproj", project_guid)
-    for folder_name, tools_version, version in [
-        ("vs2010", "4.0", ("11.00", "# Visual Studio 2010", [])),
-        ("vs2025", None, ("12.00", "# Visual Studio Version 17", ["VisualStudioVersion = 17.0.31903.59",
+    projects = normal_projects(paths)
+    for name, data in jpeg_files().items():
+        written[f"jpeg-6b/{name}"] = data
+    written["jpeg-6b/README.txt"] = JPEG_README
+    made = []
+    for project in ordered(projects):
+        text, project_guid = vcproj(project)
+        written[f"vs2005/{project.name}.vcproj"] = text
+        made.append((project.name, project_guid, project.references))
+    written["vs2005/gtasa.sln"] = solution(("9.00", "# Visual Studio 2005", []), made, "vcproj")
+    for folder_name, modern, version in [
+        ("vs2010", False, ("11.00", "# Visual Studio 2010", [])),
+        ("vs2025", True, ("12.00", "# Visual Studio Version 17", ["VisualStudioVersion = 17.0.31903.59",
                                                                   "MinimumVisualStudioVersion = 10.0.40219.1"])),
     ]:
-        project, project_guid = vcxproj(paths, folder_name, tools_version)
-        written[f"{folder_name}/gtasa.vcxproj"] = project
-        written[f"{folder_name}/gtasa.vcxproj.filters"] = filters(paths, folder_name)
-        written[f"{folder_name}/gtasa.sln"] = solution(version, "gtasa.vcxproj", project_guid)
+        made = []
+        for project in ordered(projects):
+            text, project_guid = vcxproj(project, folder_name, modern)
+            written[f"{folder_name}/{project.name}.vcxproj"] = text
+            written[f"{folder_name}/{project.name}.vcxproj.filters"] = filters(project, folder_name)
+            # the .vcxproj projects' ProjectReference items are their dependencies
+            made.append((project.name, project_guid, []))
+        written[f"{folder_name}/gtasa.sln"] = solution(version, made, "vcxproj")
     written.update(vs2002(paths))
     return written
 
@@ -715,9 +1010,14 @@ def outputs():
 def main():
     check = "--check" in sys.argv
     stale = []
+    expected = set()
     for name, text in outputs().items():
         path = os.path.join(IDE, *name.split("/"))
-        data = text.encode("cp1252" if name.endswith(".vcproj") else "utf-8")
+        expected.add(os.path.normcase(os.path.normpath(path)))
+        if isinstance(text, bytes):
+            data = text
+        else:
+            data = text.encode("cp1252" if name.endswith(".vcproj") else "utf-8")
         if os.path.exists(path) and open(path, "rb").read() == data:
             continue
         stale.append(name)
@@ -725,6 +1025,16 @@ def main():
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "wb") as f:
                 f.write(data)
+    # what git has of an earlier layout (a project or a file of ide/jpeg-6b/ that isn't written any more); files of
+    # the user's own (.user, .suo, .vs/) aren't git's
+    for tracked_path in tracked("ide"):
+        path = os.path.join(ROOT, *tracked_path.split(BACKSLASH))
+        if tracked_path == "ide\\README.md" or not os.path.exists(path):
+            continue
+        if os.path.normcase(os.path.normpath(path)) not in expected:
+            stale.append(tracked_path[len("ide\\"):].replace(BACKSLASH, "/") + " (not written any more)")
+            if not check:
+                os.remove(path)
     if check:
         for name in stale:
             print(f"ide/{name} isn't what tools/gen-ide.py writes: run it again")

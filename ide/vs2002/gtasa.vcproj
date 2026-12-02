@@ -11,74 +11,21 @@
 	</Platforms>
 	<Configurations>
 		<Configuration
-			Name="Compact|Win32"
+			Name="Matching|Win32"
 			OutputDirectory="$(ProjectDir)..\..\build"
-			IntermediateDirectory="$(ProjectDir)..\..\build\ide\vs2002\Compact\gtasa"
-			ConfigurationType="0">
-			<Tool
-				Name="VCNMakeTool"
-				BuildCommandLine="call &quot;$(ProjectDir)..\ide.cmd&quot; build Compact"
-				ReBuildCommandLine="call &quot;$(ProjectDir)..\ide.cmd&quot; rebuild Compact"
-				CleanCommandLine="call &quot;$(ProjectDir)..\ide.cmd&quot; clean Compact"
-				Output="$(ProjectDir)..\..\build\gta_sa.exe"/>
-		</Configuration>
-		<Configuration
-			Name="NormalMatching|Win32"
-			OutputDirectory="$(ProjectDir)..\..\build"
-			IntermediateDirectory="$(ProjectDir)..\..\build\ide\vs2002\NormalMatching\gtasa"
-			ConfigurationType="0">
-			<Tool
-				Name="VCNMakeTool"
-				BuildCommandLine="call &quot;$(ProjectDir)..\ide.cmd&quot; build NormalMatching"
-				ReBuildCommandLine="call &quot;$(ProjectDir)..\ide.cmd&quot; rebuild NormalMatching"
-				CleanCommandLine="call &quot;$(ProjectDir)..\ide.cmd&quot; clean NormalMatching"
-				Output="$(ProjectDir)..\..\build\gta_sa_normal.exe"/>
-		</Configuration>
-		<Configuration
-			Name="CompactLink7|Win32"
-			OutputDirectory="$(ProjectDir)..\..\build"
-			IntermediateDirectory="$(ProjectDir)..\..\build\ide\vs2002\CompactLink7\gtasa"
+			IntermediateDirectory="$(ProjectDir)..\..\build\ide\vs2002\Matching\gtasa"
 			ConfigurationType="10">
 			<Tool
 				Name="VCCustomBuildTool"
 				Description="LINK 7.0 links build\link7\gta_sa.exe (tools\link7.py --matching --compiled)"
-				CommandLine="call &quot;$(ProjectDir)..\ide.cmd&quot; link Compact --compiled build\ide\vs2002\Matching"
-				Outputs="$(IntDir)\links-every-build"/>
-			<Tool
-				Name="VCPostBuildEventTool"
-				Description="postlink.py's passes: build\link7\gta_sa_original.exe, held to its sha256"
-				CommandLine="call &quot;$(ProjectDir)..\ide.cmd&quot; postlink Compact --compiled build\ide\vs2002\Matching"/>
-			<Tool
-				Name="VCPreBuildEventTool"/>
-		</Configuration>
-		<Configuration
-			Name="NormalMatchingLink7|Win32"
-			OutputDirectory="$(ProjectDir)..\..\build"
-			IntermediateDirectory="$(ProjectDir)..\..\build\ide\vs2002\NormalMatchingLink7\gtasa"
-			ConfigurationType="10">
-			<Tool
-				Name="VCCustomBuildTool"
-				Description="LINK 7.0 links build\link7\gta_sa.exe (tools\link7.py --matching --compiled)"
-				CommandLine="call &quot;$(ProjectDir)..\ide.cmd&quot; link NormalMatching --compiled build\ide\vs2002\Matching"
+				CommandLine="call &quot;$(ProjectDir)..\ide.cmd&quot; link Matching --compiled build\ide\vs2002\Matching"
 				Outputs="$(IntDir)\links-every-build"/>
 			<Tool
 				Name="VCPostBuildEventTool"
 				Description="postlink.py's passes: build\link7\gta_sa_original.exe and gta_sa_normal.exe, each held to its sha256"
-				CommandLine="call &quot;$(ProjectDir)..\ide.cmd&quot; postlink NormalMatching --compiled build\ide\vs2002\Matching"/>
+				CommandLine="call &quot;$(ProjectDir)..\ide.cmd&quot; postlink Matching --compiled build\ide\vs2002\Matching"/>
 			<Tool
 				Name="VCPreBuildEventTool"/>
-		</Configuration>
-		<Configuration
-			Name="NormalX32|Win32"
-			OutputDirectory="$(ProjectDir)..\..\build"
-			IntermediateDirectory="$(ProjectDir)..\..\build\ide\vs2002\NormalX32\gtasa"
-			ConfigurationType="0">
-			<Tool
-				Name="VCNMakeTool"
-				BuildCommandLine="call &quot;$(ProjectDir)..\ide.cmd&quot; build NormalX32 --compiled build\ide\vs2002\NonMatching"
-				ReBuildCommandLine="call &quot;$(ProjectDir)..\ide.cmd&quot; rebuild NormalX32 --compiled build\ide\vs2002\NonMatching"
-				CleanCommandLine="call &quot;$(ProjectDir)..\ide.cmd&quot; clean NormalX32 --compiled build\ide\vs2002\NonMatching"
-				Output="$(ProjectDir)..\..\build\link7\gta_sa_nonmatching.exe"/>
 		</Configuration>
 	</Configurations>
 	<Files>

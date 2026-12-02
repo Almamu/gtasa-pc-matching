@@ -100,8 +100,8 @@ What each says:
   point to. It exits 1 on anything else in the game's, RenderWare's or asm/'s objects
   ([linking with LINK 7.0](decompiling.md#linking-with-link-70)).
 - `gen-ide.py --check` says whether the IDE projects in `ide/` list `src/`'s files as they are now
-  ([ide/README.md](../ide/README.md)). A file missing from them can't be browsed in the IDE, and VS.NET 2002's
-  NormalX32 link (`ide/vs2002/`, which compiles them) stops at it; tools/build.py doesn't read them.
+  ([ide/README.md](../ide/README.md)). A file missing from them isn't compiled by their Normal configuration, and VS.NET
+  2002's Matching link (`ide/vs2002/`, which compiles them) stops at it; tools/build.py doesn't read them.
 - `check-build-tools.py` says whether every file of `tools/` is in one group of [tools/README.md](../tools/README.md),
   and whether the build's tools (its first group) still import and run only each other.
 

@@ -7,43 +7,19 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "renderware", "renderware.vc
 EndProject
 Global
 	GlobalSection(SolutionConfiguration) = preSolution
-		ConfigName.0 = Compact
-		ConfigName.1 = NormalMatching
-		ConfigName.2 = CompactLink7
-		ConfigName.3 = NormalMatchingLink7
-		ConfigName.4 = NormalX32
+		ConfigName.0 = Matching
 	EndGlobalSection
 	GlobalSection(ProjectDependencies) = postSolution
 		{C513C995-6990-5A84-BD28-BF5968AF8A5B}.0 = {24080AED-AE6E-54AB-A8EB-3BEFDBEFA16F}
 		{C513C995-6990-5A84-BD28-BF5968AF8A5B}.1 = {7815E9D0-B8B1-51A1-BA3E-B46D0F3FD90C}
 	EndGlobalSection
 	GlobalSection(ProjectConfiguration) = postSolution
-		{C513C995-6990-5A84-BD28-BF5968AF8A5B}.Compact.ActiveCfg = Compact|Win32
-		{C513C995-6990-5A84-BD28-BF5968AF8A5B}.Compact.Build.0 = Compact|Win32
-		{24080AED-AE6E-54AB-A8EB-3BEFDBEFA16F}.Compact.ActiveCfg = Matching|Win32
-		{7815E9D0-B8B1-51A1-BA3E-B46D0F3FD90C}.Compact.ActiveCfg = Matching|Win32
-		{C513C995-6990-5A84-BD28-BF5968AF8A5B}.NormalMatching.ActiveCfg = NormalMatching|Win32
-		{C513C995-6990-5A84-BD28-BF5968AF8A5B}.NormalMatching.Build.0 = NormalMatching|Win32
-		{24080AED-AE6E-54AB-A8EB-3BEFDBEFA16F}.NormalMatching.ActiveCfg = Matching|Win32
-		{7815E9D0-B8B1-51A1-BA3E-B46D0F3FD90C}.NormalMatching.ActiveCfg = Matching|Win32
-		{C513C995-6990-5A84-BD28-BF5968AF8A5B}.CompactLink7.ActiveCfg = CompactLink7|Win32
-		{C513C995-6990-5A84-BD28-BF5968AF8A5B}.CompactLink7.Build.0 = CompactLink7|Win32
-		{24080AED-AE6E-54AB-A8EB-3BEFDBEFA16F}.CompactLink7.ActiveCfg = Matching|Win32
-		{24080AED-AE6E-54AB-A8EB-3BEFDBEFA16F}.CompactLink7.Build.0 = Matching|Win32
-		{7815E9D0-B8B1-51A1-BA3E-B46D0F3FD90C}.CompactLink7.ActiveCfg = Matching|Win32
-		{7815E9D0-B8B1-51A1-BA3E-B46D0F3FD90C}.CompactLink7.Build.0 = Matching|Win32
-		{C513C995-6990-5A84-BD28-BF5968AF8A5B}.NormalMatchingLink7.ActiveCfg = NormalMatchingLink7|Win32
-		{C513C995-6990-5A84-BD28-BF5968AF8A5B}.NormalMatchingLink7.Build.0 = NormalMatchingLink7|Win32
-		{24080AED-AE6E-54AB-A8EB-3BEFDBEFA16F}.NormalMatchingLink7.ActiveCfg = Matching|Win32
-		{24080AED-AE6E-54AB-A8EB-3BEFDBEFA16F}.NormalMatchingLink7.Build.0 = Matching|Win32
-		{7815E9D0-B8B1-51A1-BA3E-B46D0F3FD90C}.NormalMatchingLink7.ActiveCfg = Matching|Win32
-		{7815E9D0-B8B1-51A1-BA3E-B46D0F3FD90C}.NormalMatchingLink7.Build.0 = Matching|Win32
-		{C513C995-6990-5A84-BD28-BF5968AF8A5B}.NormalX32.ActiveCfg = NormalX32|Win32
-		{C513C995-6990-5A84-BD28-BF5968AF8A5B}.NormalX32.Build.0 = NormalX32|Win32
-		{24080AED-AE6E-54AB-A8EB-3BEFDBEFA16F}.NormalX32.ActiveCfg = NonMatching|Win32
-		{24080AED-AE6E-54AB-A8EB-3BEFDBEFA16F}.NormalX32.Build.0 = NonMatching|Win32
-		{7815E9D0-B8B1-51A1-BA3E-B46D0F3FD90C}.NormalX32.ActiveCfg = NonMatching|Win32
-		{7815E9D0-B8B1-51A1-BA3E-B46D0F3FD90C}.NormalX32.Build.0 = NonMatching|Win32
+		{C513C995-6990-5A84-BD28-BF5968AF8A5B}.Matching.ActiveCfg = Matching|Win32
+		{C513C995-6990-5A84-BD28-BF5968AF8A5B}.Matching.Build.0 = Matching|Win32
+		{24080AED-AE6E-54AB-A8EB-3BEFDBEFA16F}.Matching.ActiveCfg = Matching|Win32
+		{24080AED-AE6E-54AB-A8EB-3BEFDBEFA16F}.Matching.Build.0 = Matching|Win32
+		{7815E9D0-B8B1-51A1-BA3E-B46D0F3FD90C}.Matching.ActiveCfg = Matching|Win32
+		{7815E9D0-B8B1-51A1-BA3E-B46D0F3FD90C}.Matching.Build.0 = Matching|Win32
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 	EndGlobalSection

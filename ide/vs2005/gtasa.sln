@@ -2,26 +2,54 @@
 Microsoft Visual Studio Solution File, Format Version 9.00
 # Visual Studio 2005
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "gtasa", "gtasa.vcproj", "{36AC5813-72CF-5834-835E-4C3CE70A60EB}"
+	ProjectSection(ProjectDependencies) = postProject
+		{25ECF772-CDB3-5ED1-B12C-C1AEC7334608} = {25ECF772-CDB3-5ED1-B12C-C1AEC7334608}
+		{A3995955-4BFB-5A33-AA78-A5A6B2856798} = {A3995955-4BFB-5A33-AA78-A5A6B2856798}
+		{7E2836EC-7798-5094-9D4C-7F110EAA6216} = {7E2836EC-7798-5094-9D4C-7F110EAA6216}
+		{2E58E99B-67BC-565B-8F85-389C09482634} = {2E58E99B-67BC-565B-8F85-389C09482634}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "renderware", "renderware.vcproj", "{25ECF772-CDB3-5ED1-B12C-C1AEC7334608}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "zlib", "zlib.vcproj", "{A3995955-4BFB-5A33-AA78-A5A6B2856798}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "libpng", "libpng.vcproj", "{7E2836EC-7798-5094-9D4C-7F110EAA6216}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "libjpeg", "libjpeg.vcproj", "{2E58E99B-67BC-565B-8F85-389C09482634}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
-		Compact|Win32 = Compact|Win32
-		NormalMatching|Win32 = NormalMatching|Win32
-		NormalX32|Win32 = NormalX32|Win32
-		Modern|Win32 = Modern|Win32
-		ModernOpt|Win32 = ModernOpt|Win32
+		Matching|Win32 = Matching|Win32
+		Normal|Win32 = Normal|Win32
+		Normal|x64 = Normal|x64
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{36AC5813-72CF-5834-835E-4C3CE70A60EB}.Compact|Win32.ActiveCfg = Compact|Win32
-		{36AC5813-72CF-5834-835E-4C3CE70A60EB}.Compact|Win32.Build.0 = Compact|Win32
-		{36AC5813-72CF-5834-835E-4C3CE70A60EB}.NormalMatching|Win32.ActiveCfg = NormalMatching|Win32
-		{36AC5813-72CF-5834-835E-4C3CE70A60EB}.NormalMatching|Win32.Build.0 = NormalMatching|Win32
-		{36AC5813-72CF-5834-835E-4C3CE70A60EB}.NormalX32|Win32.ActiveCfg = NormalX32|Win32
-		{36AC5813-72CF-5834-835E-4C3CE70A60EB}.NormalX32|Win32.Build.0 = NormalX32|Win32
-		{36AC5813-72CF-5834-835E-4C3CE70A60EB}.Modern|Win32.ActiveCfg = Modern|Win32
-		{36AC5813-72CF-5834-835E-4C3CE70A60EB}.Modern|Win32.Build.0 = Modern|Win32
-		{36AC5813-72CF-5834-835E-4C3CE70A60EB}.ModernOpt|Win32.ActiveCfg = ModernOpt|Win32
-		{36AC5813-72CF-5834-835E-4C3CE70A60EB}.ModernOpt|Win32.Build.0 = ModernOpt|Win32
+		{36AC5813-72CF-5834-835E-4C3CE70A60EB}.Matching|Win32.ActiveCfg = Matching|Win32
+		{36AC5813-72CF-5834-835E-4C3CE70A60EB}.Matching|Win32.Build.0 = Matching|Win32
+		{36AC5813-72CF-5834-835E-4C3CE70A60EB}.Normal|Win32.ActiveCfg = Normal|Win32
+		{36AC5813-72CF-5834-835E-4C3CE70A60EB}.Normal|Win32.Build.0 = Normal|Win32
+		{36AC5813-72CF-5834-835E-4C3CE70A60EB}.Normal|x64.ActiveCfg = Normal|x64
+		{36AC5813-72CF-5834-835E-4C3CE70A60EB}.Normal|x64.Build.0 = Normal|x64
+		{25ECF772-CDB3-5ED1-B12C-C1AEC7334608}.Matching|Win32.ActiveCfg = Normal|Win32
+		{25ECF772-CDB3-5ED1-B12C-C1AEC7334608}.Normal|Win32.ActiveCfg = Normal|Win32
+		{25ECF772-CDB3-5ED1-B12C-C1AEC7334608}.Normal|Win32.Build.0 = Normal|Win32
+		{25ECF772-CDB3-5ED1-B12C-C1AEC7334608}.Normal|x64.ActiveCfg = Normal|x64
+		{25ECF772-CDB3-5ED1-B12C-C1AEC7334608}.Normal|x64.Build.0 = Normal|x64
+		{A3995955-4BFB-5A33-AA78-A5A6B2856798}.Matching|Win32.ActiveCfg = Normal|Win32
+		{A3995955-4BFB-5A33-AA78-A5A6B2856798}.Normal|Win32.ActiveCfg = Normal|Win32
+		{A3995955-4BFB-5A33-AA78-A5A6B2856798}.Normal|Win32.Build.0 = Normal|Win32
+		{A3995955-4BFB-5A33-AA78-A5A6B2856798}.Normal|x64.ActiveCfg = Normal|x64
+		{A3995955-4BFB-5A33-AA78-A5A6B2856798}.Normal|x64.Build.0 = Normal|x64
+		{7E2836EC-7798-5094-9D4C-7F110EAA6216}.Matching|Win32.ActiveCfg = Normal|Win32
+		{7E2836EC-7798-5094-9D4C-7F110EAA6216}.Normal|Win32.ActiveCfg = Normal|Win32
+		{7E2836EC-7798-5094-9D4C-7F110EAA6216}.Normal|Win32.Build.0 = Normal|Win32
+		{7E2836EC-7798-5094-9D4C-7F110EAA6216}.Normal|x64.ActiveCfg = Normal|x64
+		{7E2836EC-7798-5094-9D4C-7F110EAA6216}.Normal|x64.Build.0 = Normal|x64
+		{2E58E99B-67BC-565B-8F85-389C09482634}.Matching|Win32.ActiveCfg = Normal|Win32
+		{2E58E99B-67BC-565B-8F85-389C09482634}.Normal|Win32.ActiveCfg = Normal|Win32
+		{2E58E99B-67BC-565B-8F85-389C09482634}.Normal|Win32.Build.0 = Normal|Win32
+		{2E58E99B-67BC-565B-8F85-389C09482634}.Normal|x64.ActiveCfg = Normal|x64
+		{2E58E99B-67BC-565B-8F85-389C09482634}.Normal|x64.Build.0 = Normal|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
