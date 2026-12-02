@@ -766,7 +766,13 @@ Bool8 CAEAudioHardware::Initialise()
 
     CoInitialize(NULL);
 
+#if defined(GTASA_PORT_NO_EAX)
+    // a build without Creative's EAX.DLL (the IDE projects' Normal|x64: it has no 64-bit build, #4835): DirectSound
+    // itself, as on a card without EAX. InitialiseEAX's property sets then fail and leave m_nDA8 2, as they do there
+    HRESULT hr = DirectSoundCreate8(NULL, &field_DA0, NULL);
+#else
     HRESULT hr = EAXDirectSoundCreate8(NULL, &field_DA0, NULL);
+#endif
     if (FAILED(hr))
         return false;
 

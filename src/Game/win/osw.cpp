@@ -657,6 +657,11 @@ DWORD GetDirectXVersion()
 
     ddraw->Release();
 
+#if defined(GTA_PORT) && defined(_WIN64)
+    // the ports' (#4835): Direct3D 8 never had a 64-bit DLL (64-bit Windows has D3D8.DLL in SysWOW64 only), so a
+    // 64-bit process can't load it on any Windows: the test is left out, and D3D9.DLL's below decides
+    d3d8Dll = NULL;
+#else
     d3d8Dll = LoadLibraryA("D3D8.DLL");
 
     if (!d3d8Dll)
@@ -665,6 +670,7 @@ DWORD GetDirectXVersion()
         OutputDebugStringA("Please check you have installed Direct X 9 correctly : Couldn't LoadLibrary D3D8.DLL\r\n");
         return 0x700;
     }
+#endif
 
     dpnhpastDll = LoadLibraryA("dpnhpast.dll");
 

@@ -76,7 +76,7 @@
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Normal|Win32'">
     <ClCompile>
-      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(MSBuildProjectDirectory)\..\..\ide\jpeg-6b;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\thirdparty\libogg-1.3.6\include;$(MSBuildProjectDirectory)\..\..\thirdparty\libvorbis-1.3.7\include;$(MSBuildProjectDirectory)\..\..\ide\jpeg-6b;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>WIN32;_WINDOWS;NONMATCHING;GTA_PORT;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;GTASA_PORT_IJG_JPEGLIB;XMD_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <Optimization>MaxSpeed</Optimization>
       <WarningLevel>Level1</WarningLevel>
@@ -92,8 +92,8 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>d3d9.lib;dinput8.lib;dsound.lib;ddraw.lib;dxguid.lib;strmiids.lib;winmm.lib;ws2_32.lib;d3dx9.lib;vorbisfile.lib;eax.lib;qtmlClient.lib;legacy_stdio_definitions.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalLibraryDirectories>$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Lib;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\lib;$(MSBuildProjectDirectory)\..\..\deps\eax-unified\lib;$(MSBuildProjectDirectory)\..\..\deps\qt6sdk\QT6 SDK (Win)\Interfaces &amp; Libraries\QTDevWin\Libraries;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>d3d9.lib;dinput8.lib;dsound.lib;ddraw.lib;dxguid.lib;strmiids.lib;winmm.lib;ws2_32.lib;d3dx9.lib;eax.lib;qtmlClient.lib;legacy_stdio_definitions.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Lib;$(MSBuildProjectDirectory)\..\..\deps\eax-unified\lib;$(MSBuildProjectDirectory)\..\..\deps\qt6sdk\QT6 SDK (Win)\Interfaces &amp; Libraries\QTDevWin\Libraries;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <DelayLoadDLLs>d3d9.dll;dinput8.dll;dsound.dll;ddraw.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
       <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
     </Link>
@@ -103,8 +103,8 @@
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Normal|x64'">
     <ClCompile>
-      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(MSBuildProjectDirectory)\..\..\ide\jpeg-6b;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-      <PreprocessorDefinitions>_WINDOWS;NOASM;RWINT32FROMFLOAT;NONMATCHING;GTA_PORT;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;GTASA_PORT_IJG_JPEGLIB;XMD_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\thirdparty\libogg-1.3.6\include;$(MSBuildProjectDirectory)\..\..\thirdparty\libvorbis-1.3.7\include;$(MSBuildProjectDirectory)\..\..\ide\jpeg-6b;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>_WINDOWS;NOASM;RWINT32FROMFLOAT;GTASA_PORT_NO_EAX;GTASA_PORT_NO_QUICKTIME;NONMATCHING;GTA_PORT;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;GTASA_PORT_IJG_JPEGLIB;XMD_H;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <Optimization>MaxSpeed</Optimization>
       <WarningLevel>Level1</WarningLevel>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
@@ -119,8 +119,8 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>d3d9.lib;dinput8.lib;dsound.lib;ddraw.lib;dxguid.lib;strmiids.lib;winmm.lib;ws2_32.lib;%(AdditionalDependencies)</AdditionalDependencies>
-      <AdditionalLibraryDirectories>;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>d3d9.lib;dinput8.lib;dsound.lib;ddraw.lib;dxguid.lib;strmiids.lib;winmm.lib;ws2_32.lib;d3dx9.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(MSBuildProjectDirectory)\..\..\deps\dxsdk-d3dx\build\native\release\lib\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <DelayLoadDLLs>d3d9.dll;dinput8.dll;dsound.dll;ddraw.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
     </Link>
     <ResourceCompile>
@@ -916,6 +916,9 @@
     <ClInclude Include="..\..\src\Game\win\protCheck.h" />
     <ClInclude Include="..\..\src\Game\win\win.h" />
   </ItemGroup>
+  <ItemGroup Condition="'$(Configuration)|$(Platform)'=='Normal|x64'">
+    <CopyFileToFolders Include="..\..\deps\dxsdk-d3dx\build\native\release\bin\x64\D3DX9_43.dll" />
+  </ItemGroup>
   <ItemGroup Condition="'$(Configuration)'=='Normal'">
     <ProjectReference Include="renderware.vcxproj">
       <Project>{F6F3FFE6-FFC1-5CF2-ABA2-1ECA19CE9108}</Project>
@@ -925,6 +928,12 @@
     </ProjectReference>
     <ProjectReference Include="libpng.vcxproj">
       <Project>{5168EB05-31C1-5424-B423-E844CE228361}</Project>
+    </ProjectReference>
+    <ProjectReference Include="libogg.vcxproj">
+      <Project>{2582C929-CF38-5D2B-AC60-0D38B9F52FC0}</Project>
+    </ProjectReference>
+    <ProjectReference Include="libvorbis.vcxproj">
+      <Project>{F4FF70D5-D206-5DBB-A115-80AC4C97309B}</Project>
     </ProjectReference>
     <ProjectReference Include="libjpeg.vcxproj">
       <Project>{EA783AD6-D4F1-5636-8CF7-5270540A6600}</Project>

@@ -56,7 +56,13 @@ FILES = [
     ("eax-unified/lib", "eax.lib",
      "https://raw.githubusercontent.com/Dark-Basic-Software-Limited/Dark-Basic-Pro/Initial-Files/SDK/EAX2/Libs/eax.lib",
      "0c18782e18790cef8ff1b74226248211ab9eba95744b56e30eb0d54ad1522fa8"),
-    # zlib, libpng and libjpeg aren't downloaded: their releases' files are committed in thirdparty/ (docs/third-party.md)
+    # the IDE projects' Normal x64 only (#4835): Microsoft's D3DX9 package from nuget.org (the June 2010 DirectX SDK's
+    # D3DX, its x64 d3dx9.lib and d3dx9_43.dll), signed by Microsoft; DirectX 9.0b's d3dx9.lib is 32-bit only
+    ("dxsdk-d3dx", "microsoft.dxsdk.d3dx.9.29.952.8.nupkg",
+     "https://api.nuget.org/v3-flatcontainer/microsoft.dxsdk.d3dx/9.29.952.8/microsoft.dxsdk.d3dx.9.29.952.8.nupkg",
+     "ead0906ae8a26c18a7525da7490127a2110f7c58f18293738283e30e97c6ea4b"),
+    # zlib, libpng, libjpeg, libogg and libvorbis aren't downloaded: their releases' files are committed in thirdparty/
+    # (docs/third-party.md)
 ]
 TRIES = 5
 

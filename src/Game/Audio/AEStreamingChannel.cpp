@@ -3,6 +3,9 @@
 #include "AEAudioUtility.h"
 #include "AESmoothFadeThread.h"
 #include <string.h>
+#if defined(GTA_PORT)
+#include <stdint.h>
+#endif
 
 // real name unknown: named as Android's AEStreamingChannel.h:25, which marks it its own, from its use in
 // CAEStreamingChannel::Play and PrepareStream, the only bit of the track flags this code tests (was 1)
@@ -384,7 +387,12 @@ unsigned long CAEStreamingChannel::FillBuffer(void *pBuf, unsigned long dwSize)
             while (read < dwSize)
             {
                 m_pCurrentStream->SetCursor(1);
+#if !defined(GTA_PORT)
                 read += m_pCurrentStream->FillBuffer((void *)((unsigned long)pBuf + read), dwSize - read);
+#else
+                // the ports' (#4835): the address in a pointer-sized integer (Windows' 64-bit unsigned long is 32 bits)
+                read += m_pCurrentStream->FillBuffer((void *)((uintptr_t)pBuf + read), dwSize - read);
+#endif
             }
         }
         else if (m_pNextStream)
@@ -395,11 +403,21 @@ unsigned long CAEStreamingChannel::FillBuffer(void *pBuf, unsigned long dwSize)
                     delete m_pCurrentStream;
                 m_pCurrentStream = m_pNextStream;
                 m_pNextStream = NULL;
+#if !defined(GTA_PORT)
                 read += m_pCurrentStream->FillBuffer((void *)((unsigned long)pBuf + read), dwSize - read);
+#else
+                // the ports' (#4835): the address in a pointer-sized integer (Windows' 64-bit unsigned long is 32 bits)
+                read += m_pCurrentStream->FillBuffer((void *)((uintptr_t)pBuf + read), dwSize - read);
+#endif
             }
             else
             {
+#if !defined(GTA_PORT)
                 memset((void *)((unsigned long)pBuf + read), 0, dwSize - read);
+#else
+                // the ports' (#4835): the address in a pointer-sized integer (Windows' 64-bit unsigned long is 32 bits)
+                memset((void *)((uintptr_t)pBuf + read), 0, dwSize - read);
+#endif
                 read = dwSize;
                 m_bSilenced = true;
             }

@@ -28,7 +28,7 @@
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="2"
-				AdditionalIncludeDirectories="$(ProjectDir)..\..\src;$(ProjectDir)..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(ProjectDir)..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(VCInstallDir)include;$(VCInstallDir)PlatformSDK\include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include"
+				AdditionalIncludeDirectories="$(ProjectDir)..\..\src;$(ProjectDir)..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(ProjectDir)..\..\thirdparty\libogg-1.3.6\include;$(ProjectDir)..\..\thirdparty\libvorbis-1.3.7\include;$(VCInstallDir)include;$(VCInstallDir)PlatformSDK\include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include"
 				IgnoreStandardIncludePath="true"
 				PreprocessorDefinitions="WIN32;_WINDOWS;NONMATCHING;GTA_PORT;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS"
 				RuntimeLibrary="0"
@@ -50,9 +50,9 @@
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="2"
-				AdditionalIncludeDirectories="$(ProjectDir)..\..\src;$(ProjectDir)..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(ProjectDir)..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(VCInstallDir)include;$(VCInstallDir)PlatformSDK\include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include"
+				AdditionalIncludeDirectories="$(ProjectDir)..\..\src;$(ProjectDir)..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(ProjectDir)..\..\thirdparty\libogg-1.3.6\include;$(ProjectDir)..\..\thirdparty\libvorbis-1.3.7\include;$(VCInstallDir)include;$(VCInstallDir)PlatformSDK\include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include"
 				IgnoreStandardIncludePath="true"
-				PreprocessorDefinitions="_WINDOWS;NOASM;RWINT32FROMFLOAT;NONMATCHING;GTA_PORT;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS"
+				PreprocessorDefinitions="_WINDOWS;NOASM;RWINT32FROMFLOAT;GTASA_PORT_NO_EAX;GTASA_PORT_NO_QUICKTIME;NONMATCHING;GTA_PORT;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS"
 				RuntimeLibrary="0"
 				UsePrecompiledHeader="0"
 				WarningLevel="1"

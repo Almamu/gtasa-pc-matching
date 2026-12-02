@@ -52,7 +52,7 @@
 				Optimization="2"
 				AdditionalIncludeDirectories="$(ProjectDir)..\..\thirdparty\libpng-1.0.12;$(ProjectDir)..\..\thirdparty\zlib-1.1.3;$(VCInstallDir)include;$(VCInstallDir)PlatformSDK\include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include"
 				IgnoreStandardIncludePath="true"
-				PreprocessorDefinitions="_WINDOWS;NOASM;RWINT32FROMFLOAT;NONMATCHING;GTA_PORT;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;PNG_USER_MEM_SUPPORTED;PNG_NO_STDIO;PNG_NO_PROGRESSIVE_READ;PNG_NO_WRITE_tIME"
+				PreprocessorDefinitions="_WINDOWS;NOASM;RWINT32FROMFLOAT;GTASA_PORT_NO_EAX;GTASA_PORT_NO_QUICKTIME;NONMATCHING;GTA_PORT;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;PNG_USER_MEM_SUPPORTED;PNG_NO_STDIO;PNG_NO_PROGRESSIVE_READ;PNG_NO_WRITE_tIME"
 				RuntimeLibrary="0"
 				UsePrecompiledHeader="0"
 				WarningLevel="1"

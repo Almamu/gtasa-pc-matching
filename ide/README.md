@@ -48,7 +48,7 @@ from a command line, with GNU ld, is still the build the repository's gates use 
 
 ## Normal
 
-The game as an ordinary Visual Studio solution of five projects. `gtasa` is the game, an application; the others
+The game as an ordinary Visual Studio solution of seven projects. `gtasa` is the game, an application; the others
 are static libraries it links:
 
 | Project | Files | Settings of its own |
@@ -58,13 +58,17 @@ are static libraries it links:
 | `libjpeg` | `ide\jpeg-6b\`: libjpeg 6b as the game compiles it | C++ and `/J`, as the game's (config/libraries.csv) |
 | `libpng` | `thirdparty\libpng-1.0.12\`, the release's own files | config/libraries.csv's defines (`PNG_USER_MEM_SUPPORTED`, `PNG_NO_STDIO`, `PNG_NO_PROGRESSIVE_READ`, `PNG_NO_WRITE_tIME`) |
 | `zlib` | `thirdparty\zlib-1.1.3\` | |
+| `libogg` | `thirdparty\libogg-1.3.6\`, Xiph's release (#4835) | |
+| `libvorbis` | `thirdparty\libvorbis-1.3.7\`: the decoder and `vorbisfile` (#4835) | |
 
 Every file gets `NONMATCHING` (every function's draft) and `GTA_PORT`, the switch `src\` uses for what a port changes
 and no matching build defines: RenderWare's C matrix and vector maths in place of its three `.asm` files (so nothing
 needs MASM), the processor queries (cpuid, rdtsc, MXCSR) as the compiler's intrinsics (`portcpu.h`), the 64-bit
 fixes the Linux port made, and the ports' small forms for what a modern compiler builds differently. x64 adds
-`NOASM` and `RWINT32FROMFLOAT` (RenderWare's headers' own switches for their x87 assembly). `_CRT_SECURE_NO_WARNINGS`,
-`_CRT_NONSTDC_NO_WARNINGS` and `_WINSOCK_DEPRECATED_NO_WARNINGS` keep the C runtime's and Winsock's old names quiet.
+`NOASM` and `RWINT32FROMFLOAT` (RenderWare's headers' own switches for their x87 assembly), and `GTASA_PORT_NO_EAX`
+and `GTASA_PORT_NO_QUICKTIME` for the two SDKs that have no 64-bit library ([x64](#x64-4835)).
+`_CRT_SECURE_NO_WARNINGS`, `_CRT_NONSTDC_NO_WARNINGS` and `_WINSOCK_DEPRECATED_NO_WARNINGS` keep the C runtime's and
+Winsock's old names quiet.
 It's compiled at `/O2` with `/MT` (the static C runtime: the exe needs no redistributable) and a PDB (`/Zi`, `/DEBUG`),
 warning level 1, `/permissive` (cl 13's C++), no `/sdl`. The exe goes to `build\ide\<folder>\<platform>\gta_sa.exe`
 (`build\ide\vs2025\Win32\gta_sa.exe`), with its PDB, the libraries and the objects beside it; the debugger starts it in
@@ -100,12 +104,12 @@ The headers and libraries:
 | What | Win32 | x64 |
 |---|---|---|
 | C runtime, C++ library, Windows | the IDE's own and its Windows SDK's | the same |
-| RenderWare's SDK headers, Ogg Vorbis's headers | `deps\` (ahead of the SDK's) | the same |
-| DirectX 9 (`d3d9.h`, `dinput.h`, `dsound.h`, `ddraw.h`, `d3dx9*.h`) | the Windows SDK's where it has them; DirectX 9.0b's (`deps\dx90bsdk`) after the SDK's for `d3dx9*.h` and what an older SDK lacks; its `d3dx9.lib`, a static library no newer SDK has. Ahead of the SDK's, 9.0b's `basetsd.h` would hide the one the SDK's `winnt.h` needs | headers the same; **no `d3dx9.lib`** |
+| RenderWare's SDK headers | `deps\` (ahead of the SDK's) | the same |
+| DirectX 9 (`d3d9.h`, `dinput.h`, `dsound.h`, `ddraw.h`, `d3dx9*.h`) | the Windows SDK's where it has them; DirectX 9.0b's (`deps\dx90bsdk`) after the SDK's for `d3dx9*.h` and what an older SDK lacks; its `d3dx9.lib`, a static library no newer SDK has. Ahead of the SDK's, 9.0b's `basetsd.h` would hide the one the SDK's `winnt.h` needs | headers the same; `d3dx9.lib` from Microsoft's `Microsoft.DXSDK.D3DX` package (`deps\dxsdk-d3dx`, the June 2010 SDK's D3DX9), the import library of `d3dx9_43.dll`, which vs2025 copies next to the exe (a Copy file item: elsewhere put it there or in the game's folder by hand) |
 | `<prerelease/dsound.h>`, `dinput.h`, `ddraw.h`, `evcode.h` (the DirectX 8 headers the game's files name) | VS.NET 2002's Platform SDK (`deps\vc7\PLATFORMSDK\Include`), after the SDK's | the same |
-| Ogg Vorbis (`vorbisfile.lib`) | the 1.0.1 SDK's in `deps\` | **none** |
-| EAX (`eax.lib`, `deps\eax40`'s `eax.h`) | `deps\eax-unified` | **none** |
-| QuickTime (`qtmlClient.lib`), user tracks' AAC/MP4 decoder | the QuickTime 6 SDK's in `deps\` | **none** (QuickTime never had a 64-bit library) |
+| Ogg Vorbis | the solution's `libogg` and `libvorbis` (`thirdparty\`), static | the same |
+| EAX (`eax.lib`, `deps\eax40`'s `eax.h`) | `deps\eax-unified` | **none**: `DirectSoundCreate8`, as a card without EAX (`GTASA_PORT_NO_EAX`) |
+| QuickTime (`qtmlClient.lib`), user tracks' AAC/MP4 decoder | the QuickTime 6 SDK's in `deps\` | **none**: as a PC without QuickTime (`GTASA_PORT_NO_QUICKTIME`); QuickTime never had a 64-bit library |
 | Windows Media (`wmvcore.dll`) | loaded at run time by `LoadLibrary`; `deps\wmfsdk9`'s headers | the same |
 | `legacy_stdio_definitions.lib` | vs2025 only: MSVC 2015 and later keep the old `sprintf` family there, which `d3dx9.lib` and `qtmlClient.lib` call | |
 
@@ -117,7 +121,7 @@ Visual Studio 2017 and later need the C++ workload with its MSVC build tools and
 | Solution, platform | Built with | Result |
 |---|---|---|
 | vs2025, Normal Win32 | Visual Studio 2026 (18.12, MSVC 14.52, Windows SDK 10.0.26100) | **builds and plays** with #4834 (open, #4819) merged, which makes five declarations agree with their definitions (until it lands, the link misses those five names): 0 errors, about 550 warnings (C4838 narrowing in braces, C5287 enums compared across types, ...); the exe, with the scene hook, reached the world (Grove Street at noon, 106 fps on the HD 630) |
-| vs2025, Normal x64 | the same | every file **compiles**; the link stops at the four libraries x64 hasn't got (`d3dx9.lib`, `vorbisfile.lib`, `eax.lib`, `qtmlClient.lib`): [x64](#x64-4835) |
+| vs2025, Normal x64 | the same | **builds and plays** (#4835, with #4834 merged): 0 errors, no pointer truncation (C4311); the exe, with the scene hook, reached the main menu (through the intro's movies too, which ran their length as Win32's did) and Grove Street on the GTX 1050 (108 fps) and the HD 630 (103 fps), and its saves and the Win32 exe's load in each other: [x64](#x64-4835) |
 | vs2010, Normal Win32 | Visual Studio 2026 with `/p:PlatformToolset=v145` (VS2010 itself isn't available) | compiles; the link wants `legacy_stdio_definitions.lib`, which VC10's own C runtime doesn't need, so the projects are right for VS2010 but untried with VC10 |
 | vs2010, Normal Win32 | VC10 itself (`deps\vc10`'s cl 16 and LINK under wine, VS.NET 2002's Platform SDK standing in for VS2010's Windows SDK 7.0A) | all 531 files compile; the link misses only `EncodePointer` and `DecodePointer`, which VC10's LIBCMT takes from SDK 7.0A's `kernel32.lib` (the 2002 stand-in's is older) |
 | vs2005 | not tried (Visual Studio 2005 isn't available; Visual Studio 2026 doesn't load `.vcproj` files) | |
@@ -125,23 +129,42 @@ Visual Studio 2017 and later need the C++ workload with its MSVC build tools and
 
 ### x64 (#4835)
 
-Normal x64 compiles every file of the solution with Visual Studio 2026. What's left before it links and runs:
+Normal x64 builds and plays (Visual Studio 2026, the user's laptop, 2026-12-02, with #4834 merged). What it takes in
+place of the 32-bit libraries:
 
-- **D3DX9 for x64**: RenderWare's D3D9 driver calls `D3DXAssembleShader` (its vertex shaders are assembled from text
-  at run time) and six of D3DX's matrix and vector functions. DirectX 9.0b has no x64 library. The DirectX SDK
-  (June 2010) or Microsoft's `Microsoft.DXSDK.D3DX` package has x64 `d3dx9.lib` with `d3dx9_43.dll` (a download,
-  and a DLL that isn't part of Windows), or the six maths functions could be written in C and the assembler taken
-  from elsewhere.
-- **Ogg Vorbis for x64**: the 1.0.1 SDK's `vorbisfile.lib` is 32-bit. libogg and libvorbis from their original
-  releases, compiled as projects of the solution as zlib and libpng are, would do (a download into `thirdparty\`).
-- **EAX** has no 64-bit library: x64 would make its DirectSound device with `DirectSoundCreate8` instead of
-  `EAXDirectSoundCreate8` (under `GTA_PORT` and `_WIN64`), and the EAX property sets would be unsupported.
-- **QuickTime** has no 64-bit library: x64 would leave `AudioFileQT.cpp` out and have no QuickTime user tracks.
-- **64-bit pointers in the Windows-only code**: at warning level 1, x64 has 13 truncations of a pointer to 32 bits
-  (C4311: `AEStreamingChannel.cpp`'s buffer offsets, `CustomBuildingDNPipeline.cpp`, RenderWare's `d3d9rendst.c`,
-  `skind3d9.c`, `stdkey.c` and `world\pipe\p2\mbr\native.c`'s materials) and 67 widenings of a 32-bit value to a pointer
-  (C4312, nearly all `RwRenderStateSet`'s value argument, which is fine). The Linux port's x86-64 build fixed the
-  shared code's; these are to look at one by one.
+- **D3DX9**: RenderWare's D3D9 driver calls `D3DXAssembleShader` (its vertex shaders are assembled from text at run
+  time) and six of D3DX's matrix and vector functions. x64 links `d3dx9.lib` from Microsoft's `Microsoft.DXSDK.D3DX`
+  package (`deps\dxsdk-d3dx`, fetched from nuget.org by `tools/fetch-deps.py`), the import library of
+  `d3dx9_43.dll`. The game's files include DirectX 9.0b's D3DX headers by their path, and what they call is declared
+  the same in both. `d3dx9_43.dll` isn't part of Windows: vs2025 copies it next to `gta_sa.exe`; for vs2010 and
+  vs2005, or to run the exe from the game's folder, copy `deps\dxsdk-d3dx\build\native\release\bin\x64\D3DX9_43.dll`
+  there.
+- **Ogg Vorbis**: `libogg` 1.3.6 and `libvorbis` 1.3.7 from Xiph's releases, projects of the solution, static, for
+  both platforms (Win32 too, which no longer needs `vorbisFile.dll`).
+- **EAX**: Creative's `EAX.DLL` has no 64-bit build. With `GTASA_PORT_NO_EAX` (`AEAudioHardwarePC.cpp`) the device
+  is DirectSound's own (`DirectSoundCreate8`), as on a sound card without EAX: `InitialiseEAX`'s property sets fail
+  and the game plays without its reverb, as PC does there (on Windows Vista and later, without Creative's ALchemy,
+  that's every card).
+- **QuickTime**: no 64-bit library either. With `GTASA_PORT_NO_QUICKTIME` (`AudioFileQT.cpp`) `loadQuickTime` is
+  false, as on a PC without QuickTime: the user track player plays `.mp3` and `.wma` through Windows Media
+  (`wmvcore.dll`, which 64-bit Windows has) and `.ogg` and `.wav` with its own decoders; `.aac`, `.m4a` and `.mov`
+  aren't played. The movies are DirectShow's (`osw.cpp`), which 64-bit Windows has, so they play.
+- **Direct3D 8's DLL**: `GetDirectXVersion` (`osw.cpp`) tests for DirectX 8 by loading `D3D8.DLL`, which has no
+  64-bit build on any Windows (64-bit Windows has it in `SysWOW64` only), so x64 would stop with "DirectX 9 is
+  required": under `GTA_PORT` and `_WIN64` that test is left out and `D3D9.DLL`'s decides.
+- **64-bit pointers**: the 13 truncations of a pointer to 32 bits that MSVC reports (C4311: `AEStreamingChannel.cpp`'s
+  buffer offsets, `CustomBuildingDNPipeline.cpp`'s atomic spread, RenderWare's `d3d9rendst.c` render-state value,
+  `skind3d9.c`'s constant count, `stdkey.c`'s frame offset and `world\pipe\p2\mbr\native.c`'s material indices) go
+  through `uintptr_t` under `GTA_PORT`, as the Linux port's x86-64 fixes do; x64 reports none now. The 64 widenings
+  of a 32-bit value to a pointer left (C4312) are values passed through a `void *` (render states, callbacks' data)
+  and RenderWare's `0xffffffff` sentinels, which are fine. The car env map plugin's DFF data
+  (`CustomCarEnvMapPipeline.cpp`) is PC's 24 bytes with a 32-bit pointer in them: under `GTA_PORT` and `_WIN64` it's
+  read with the pointer left NULL and written with PC's size, as the Linux port's x86-64 build does (#4668); without
+  that, the first car crashed in `RwD3D9SetTexture`.
+
+The Linux port's replacements for EAX (DirectSound on OpenAL Soft with EFX, `port/linux/audio/dsound_openal.cpp`)
+and QuickTime (FFmpeg, `port/linux/audio/usertracks_ffmpeg.cpp`) would bring the reverb and the AAC tracks back on
+x64; they need OpenAL Soft and a decoder library, which are for the user to decide (#4835).
 
 ## VS.NET 2002: `vs2002/` (#3739)
 
@@ -529,8 +552,9 @@ in the project file go when it's next written; the ones in `.user`/`.suo` files 
 
 On the user's Windows 11 laptop (2026-12-02, #4839), Visual Studio 2026 (18.12.1, MSVC 14.52, Windows SDK 10.0.26100)
 built vs2025's Normal Win32 with `msbuild gtasa.sln /p:Configuration=Normal /p:Platform=Win32` (0 errors) and its exe
-played (the scene hook's Grove Street at noon, on the HD 630); vs2025's Normal x64 compiled every file and stopped at
-the link ([x64](#x64-4835)); vs2010's projects built in it with Visual Studio 2026's toolset given
+played (the scene hook's Grove Street at noon, on the HD 630); vs2025's Normal x64 (#4835, ide2) built and played
+as Win32 does, on both GPUs, its saves and Win32's loading in each other ([x64](#x64-4835)); vs2010's projects built
+in it with Visual Studio 2026's toolset given
 (`/p:PlatformToolset=v145`) up to the link's `legacy_stdio_definitions.lib`, which VC10 doesn't need. VC10 (`deps\vc10`, under wine) compiled every file
 of vs2010's Normal with its flags. `ide.py build Matching` ran `build.py --link7` on Linux. `tools\build.py --link7` itself (Matching's command) ran natively on Windows 11 (win3, 2026-12-02: python.org's
 Python 3.10 with `capstone`, no MSYS2, no wine, about 90 s, from a folder with a space and brackets too), its exes

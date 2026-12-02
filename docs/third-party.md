@@ -48,6 +48,19 @@ sha256; the files are byte for byte upstream's, with their licence headers. `GTA
 | GL ES 2, EGL, KHR | `thirdparty/khronos` | OpenGL-Registry `6af574a1`, EGL-Registry `aa39a347` | MIT (`gl2.h`, `gl2ext.h`, `khrplatform.h`), Apache-2.0 (`gl2platform.h`, `egl.h`, `eglplatform.h`) |
 | Vulkan 1.4.357 | `thirdparty/vulkan-headers-1.4.357` | Vulkan-Headers `v1.4.357` (`e3b1eec0`) | Apache-2.0 OR MIT |
 
+## Libraries for the IDE projects' Normal configuration
+
+Not linked into any matching build: the libraries the IDE projects' Normal configuration (`ide/README.md`, #4835)
+compiles as static-library projects of its solutions, for Win32 and x64, in place of the Ogg Vorbis 1.0.1 SDK's
+32-bit `vorbisfile.lib` (the game's `vorbisFile.dll`). Each folder's `VENDOR.md` gives the release's URL, sha256 and
+what was taken; the files are byte for byte upstream's, and `tools/vendor-thirdparty.py` checks them against the
+release's tarball. The Linux port takes its system's libogg and libvorbis instead.
+
+| Library | Folder | Upstream | Licence |
+|---|---|---|---|
+| libogg 1.3.6 | `thirdparty/libogg-1.3.6` | Xiph's `libogg-1.3.6.tar.gz` (16 June 2025) | BSD-3-Clause |
+| libvorbis 1.3.7 | `thirdparty/libvorbis-1.3.7` | Xiph's `libvorbis-1.3.7.tar.gz` (4 July 2020): the decoder and `vorbisfile`, no encoder | BSD-3-Clause |
+
 ## Proprietary: kept in deps/
 
 These are SDK binaries whose licences don't allow committing them. `tools/fetch-deps.sh` downloads them,
@@ -58,6 +71,12 @@ file `config/libraries.csv` names against its sha256 before taking its members.
   MSOBJ10.DLL that LINK's /DEBUG loads (from the image's COMMON7/IDE, as MSPDB70.DLL is).
 - **The DirectX 9.0b SDK's `d3dx9.lib`** (`deps/dx90bsdk`): D3DX.
 - **The QuickTime 6 SDK's `qtmlClient.lib`** (`deps/qt6sdk`): QuickTime for Windows' glue.
+- **Microsoft's `Microsoft.DXSDK.D3DX` package 9.29.952.8** (`deps/dxsdk-d3dx`, nuget.org's
+  `microsoft.dxsdk.d3dx.9.29.952.8.nupkg`, sha256 `ead0906a...`, signed by Microsoft Corporation and countersigned by
+  nuget.org): the June 2010 DirectX SDK's D3DX9 for the IDE projects' Normal x64 only, which links its x64
+  `d3dx9.lib` (`d3dx9_43.dll`'s import library) and copies `d3dx9_43.dll` next to the exe. DirectX 9.0b has no 64-bit
+  `d3dx9.lib`. Its licence (`build/LICENSE.txt`) lets the DLL be distributed with an application, not the package
+  itself, so it's fetched from nuget.org, not committed.
 - **The DirectX 9.0b SDK's `dinput8.lib`** (`deps/dx90bsdk`): its `c_rgodfDIMouse2` and `c_rgodfDIJoy2` object
   formats (`dilib5.obj`, `dilib4.obj`), which the linker put in `.text` after `DirectInput8Create`'s thunk, and
   their `c_dfDIMouse2` and `c_dfDIJoystick2` data formats in `.rdata` (885660-885a6c).

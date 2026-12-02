@@ -10,12 +10,13 @@ Every solution has two configurations (the user's, 2026-12-02):
   #3736). In VS2005, VS2010 and VS2025 gtasa is a Makefile (NMake) project in it; VS.NET 2002 compiles the game and
   RenderWare itself (#3739).
 - **Normal** (Win32 and x64): a native project of the IDE's own compiler (VS2005's VC8, VS2010's VC10, the installed
-  Visual Studio's in vs2025): the game's files, RenderWare's, libpng's, zlib's and libjpeg's, compiled and linked by
-  Visual Studio itself with nothing else run, no build events and no custom build steps (NORMAL_*). It defines
-  NONMATCHING (every file's drafts) and GTA_PORT (the ports' forms: no .asm files, the processor queries as
-  intrinsics, the 64-bit fixes), and has the D3D9 renderer only. libjpeg is compiled from ide/jpeg-6b/, which this
-  writes: thirdparty/jpeg-6b with the game's changes applied (libsource.prepared), as the game passes libjpeg four
-  bytes a pixel and the folder has only the members the game links.
+  Visual Studio's in vs2025): the game's files, RenderWare's, libpng's, zlib's, libjpeg's and Ogg Vorbis's (libogg and
+  libvorbis from thirdparty/, #4835), compiled and linked by Visual Studio itself with nothing else run, no build
+  events and no custom build steps (NORMAL_*). It defines NONMATCHING (every file's drafts) and GTA_PORT (the ports'
+  forms: no .asm files, the processor queries as intrinsics, the 64-bit fixes), and has the D3D9 renderer only.
+  libjpeg is compiled from ide/jpeg-6b/, which this writes: thirdparty/jpeg-6b with the game's changes applied
+  (libsource.prepared), as the game passes libjpeg four bytes a pixel and the folder has only the members the game
+  links.
 
 The projects:
 - ide/vs2005/: gtasa.sln and the .vcproj projects, Visual Studio 2005's formats (solution 9.00, project 8.00);
@@ -25,8 +26,8 @@ The projects:
   the installed Visual Studio's own platform toolset and the newest Windows SDK it has);
 - ide/vs2002/: VS.NET 2002's native solution (#3739), formats 7.00 as its installer's samples and wizards have them:
   Matching only (gtasa.sln, game.vcproj, renderware.vcproj, gtasa.vcproj: see VS2002 below).
-gtasa is the game (Matching's Makefile, Normal's exe); renderware, zlib, libpng and libjpeg are Normal's static
-libraries, which the solution's Matching doesn't build.
+gtasa is the game (Matching's Makefile, Normal's exe); renderware, zlib, libpng, libogg, libvorbis and libjpeg are
+Normal's static libraries, which the solution's Matching doesn't build.
 
 Run it again whenever a file of src/ is added, removed or renamed, and commit what changes. --check writes nothing and
 exits 1 if any of them isn't what it would write. The output only depends on the file list, thirdparty/ and
@@ -101,30 +102,48 @@ JPEG_README = ("libjpeg 6b as the game compiles it, for the IDE projects' Normal
 # and Winsock's old names
 NORMAL_DEFINES = ["NONMATCHING", "GTA_PORT", "_CRT_SECURE_NO_WARNINGS", "_CRT_NONSTDC_NO_WARNINGS",
                   "_WINSOCK_DEPRECATED_NO_WARNINGS"]
-# x64's: no x87 inline assembly (RenderWare's headers' NOASM, rwplcore.h's int32fromreal by a C cast)
-X64_DEFINES = ["NOASM", "RWINT32FROMFLOAT"]
+# x64's: no x87 inline assembly (RenderWare's headers' NOASM, rwplcore.h's int32fromreal by a C cast), and no 32-bit
+# only SDK (#4835): Creative's EAX.DLL and QuickTime for Windows have no 64-bit build, so DirectSound is created
+# without EAX, as on a card that hasn't got it (AEAudioHardwarePC.cpp), and QuickTime's user tracks are unavailable,
+# as on a PC without QuickTime (AudioFileQT.cpp): Windows Media still plays .wma and .mp3, AEVorbisDecoder .ogg
+X64_DEFINES = ["NOASM", "RWINT32FROMFLOAT", "GTASA_PORT_NO_EAX", "GTASA_PORT_NO_QUICKTIME"]
 PLATFORM_DEFINES = {"Win32": ["WIN32", "_WINDOWS"], "x64": ["_WINDOWS"] + X64_DEFINES}
-# the SDKs' headers deps/ has: RenderWare's and Ogg Vorbis's ahead of the system's (a project's own folders)
-NORMAL_INCLUDES = [r"deps\rw36\RW36\Graphics\rwsdk\include\d3d9", r"deps\oggvorbis-win32sdk-1.0.1\include"]
+# libogg's and libvorbis's, thirdparty/'s (#4835): Normal's static libraries of Ogg Vorbis, for Win32 and x64
+OGG = r"thirdparty\libogg-1.3.6"
+VORBIS = r"thirdparty\libvorbis-1.3.7"
+OGG_VORBIS_INCLUDES = [OGG + r"\include", VORBIS + r"\include"]
+# the SDKs' headers: RenderWare's from deps/ and Ogg Vorbis's from thirdparty/, ahead of the system's (a project's own
+# folders)
+NORMAL_INCLUDES = [r"deps\rw36\RW36\Graphics\rwsdk\include\d3d9"] + OGG_VORBIS_INCLUDES
 # and these after them (the IDE's IncludePath, or VS2005's own folders named first): DirectX 9.0b's (d3dx9, and what an
 # IDE's Windows SDK doesn't have) and VS.NET 2002's Platform SDK's (its prerelease/ DirectX 8 headers, which the game
 # includes as <prerelease/dsound.h>). Ahead of the IDE's, DirectX 9.0b's basetsd.h hides the newer one winnt.h needs
 NORMAL_AFTER = [r"deps\dx90bsdk\sdk\Include", r"deps\vc7\PLATFORMSDK\Include"]
+# x64's D3DX (#4835): DirectX 9.0b's d3dx9.lib is 32-bit only, so x64 links the import library of d3dx9_43.dll from
+# Microsoft's Microsoft.DXSDK.D3DX package (deps/dxsdk-d3dx, the June 2010 SDK's D3DX9). The game's files include
+# DirectX 9.0b's d3dx9 headers by their path, and what they call (D3DXAssembleShader and the maths) is declared the same
+# in both. d3dx9_43.dll has to be next to the exe or in the game's folder (ide/README.md)
+D3DX43 = r"deps\dxsdk-d3dx\build\native"
+# which vs2025 copies next to x64's exe with Visual Studio's own Copy file item (CopyFileToFolders, Visual Studio 2019
+# and later): nothing run but MSBuild's copy
+D3DX43_DLL = D3DX43 + r"\release\bin\x64\D3DX9_43.dll"
 # the game's: char unsigned (build.py's /J), precompiled.h's text as a forced include (C++ files only: no precompiled
 # header, each file compiles alone), libjpeg's own jpeglib.h (jpeg/jpeglib.h's i386 layout is the original's, x64's
 # differs), with INT32 from the Windows SDK's basetsd.h, which jmorecfg.h leaves alone with XMD_H
 GAME_DEFINES = ["GTASA_PORT_IJG_JPEGLIB", "XMD_H"]
-# the libraries the game links. Win32's: DirectX 9.0b's d3dx9.lib (a static library: no newer SDK has one), Ogg
-# Vorbis's, EAX's and QuickTime's from deps/, the rest the Windows SDK's (or DirectX 9.0b's, found first); MSVC 2015
-# and later's C runtime keeps the old printf family in legacy_stdio_definitions.lib, which d3dx9.lib and
-# qtmlClient.lib call
+# the libraries the game links, besides the solution's (Ogg Vorbis among them). Win32's: DirectX 9.0b's d3dx9.lib (a
+# static library: no newer SDK has one), EAX's and QuickTime's from deps/, the rest the Windows SDK's (or DirectX
+# 9.0b's, found first); MSVC 2015 and later's C runtime keeps the old printf family in legacy_stdio_definitions.lib,
+# which d3dx9.lib and qtmlClient.lib call. x64's: the D3DX package's d3dx9.lib
 NORMAL_LIBRARIES = ["d3d9.lib", "dinput8.lib", "dsound.lib", "ddraw.lib", "dxguid.lib", "strmiids.lib", "winmm.lib",
                     "ws2_32.lib"]
-WIN32_LIBRARIES = ["d3dx9.lib", "vorbisfile.lib", "eax.lib", "qtmlClient.lib"]
+WIN32_LIBRARIES = ["d3dx9.lib", "eax.lib", "qtmlClient.lib"]
 LEGACY_STDIO = "legacy_stdio_definitions.lib"
-WIN32_LIBRARY_FOLDERS = [r"deps\dx90bsdk\sdk\Lib", r"deps\oggvorbis-win32sdk-1.0.1\lib", r"deps\eax-unified\lib",
+WIN32_LIBRARY_FOLDERS = [r"deps\dx90bsdk\sdk\Lib", r"deps\eax-unified\lib",
                          r"deps\qt6sdk\QT6 SDK (Win)\Interfaces & Libraries\QTDevWin\Libraries"]
-# x64's files left out: QuickTime has no 64-bit library (no QuickTime user tracks there)
+PLATFORM_LIBRARIES = {"Win32": WIN32_LIBRARIES, "x64": ["d3dx9.lib"]}
+PLATFORM_LIBRARY_FOLDERS = {"Win32": WIN32_LIBRARY_FOLDERS, "x64": [D3DX43 + r"\release\lib\x64"]}
+# x64's files left out
 X64_EXCLUDED = []
 # loaded when first called, as the original has them (link7.py's /DELAYLOAD)
 DELAY_LOADED = ["d3d9.dll", "dinput8.dll", "dsound.dll", "ddraw.dll"]
@@ -197,6 +216,13 @@ def normal_projects(paths):
         defines = [flag[2:] for flag in rows[library]["flags"].split() if flag.startswith("/D")]
         projects.append(Project(library, "StaticLibrary", [p for p in listed if p.endswith(".c")],
                                 [p for p in listed if p.endswith(".h")], includes, defines))
+    # Ogg Vorbis (#4835): upstream's sources as its own Visual Studio projects compile them (libogg's, and libvorbis's
+    # decoder with vorbisfile), static libraries in place of the 1.0.1 SDK's 32-bit DLLs
+    for library, folder, includes in [("libogg", OGG, [OGG + r"\include"]),
+                                      ("libvorbis", VORBIS, [VORBIS + r"\include", VORBIS + r"\lib", OGG + r"\include"])]:
+        listed = tracked(folder.replace(BACKSLASH, "/"))
+        projects.append(Project(library, "StaticLibrary", [p for p in listed if p.endswith(".c")],
+                                [p for p in listed if p.endswith(".h")], includes, []))
     jpeg = sorted(jpeg_files())
     # libjpeg is C++ in the game (config/libraries.csv's /TP, its names decorated) with char unsigned (/J)
     projects.append(Project("libjpeg", "StaticLibrary", [JPEG_FOLDER + BACKSLASH + n for n in jpeg if n.endswith(".c")],
@@ -345,8 +371,8 @@ def vcxproj(project, folder_name, modern):
         out += [f"      <{key}>{escape(value)}</{key}>" for key, value in settings]
         out.append("    </ClCompile>")
         if project.kind == "Application":
-            libs = NORMAL_LIBRARIES + (WIN32_LIBRARIES + ([LEGACY_STDIO] if modern else []) if p == "Win32" else [])
-            folders = WIN32_LIBRARY_FOLDERS if p == "Win32" else []
+            libs = NORMAL_LIBRARIES + PLATFORM_LIBRARIES[p] + ([LEGACY_STDIO] if modern and p == "Win32" else [])
+            folders = PLATFORM_LIBRARY_FOLDERS[p]
             link = [("SubSystem", "Windows"), ("GenerateDebugInformation", "true"),
                     ("AdditionalDependencies", ";".join(libs) + ";%(AdditionalDependencies)"),
                     ("AdditionalLibraryDirectories",
@@ -384,6 +410,9 @@ def vcxproj(project, folder_name, modern):
                     out.append(f"      <{key}>{escape(value)}</{key}>")
             out.append(f"    </{kind}>")
         out.append("  </ItemGroup>")
+    if modern and project.kind == "Application":
+        out += [f"  <ItemGroup {condition(NORMAL, 'x64')}>",
+                f"    <CopyFileToFolders Include={attr(UP + D3DX43_DLL)} />", "  </ItemGroup>"]
     if project.references:
         # Normal only: Matching's Makefile builds nothing of theirs
         out.append(f"  <ItemGroup Condition=\"'$(Configuration)'=='{NORMAL}'\">")
@@ -527,8 +556,8 @@ def vcproj(project, folder_name="vs2005"):
                 compiler.append(("ForcedIncludeFiles", from_project(project.settings["ForcedIncludeFiles"])))
             tools = tool("VCCLCompilerTool", compiler)
             if project.kind == "Application":
-                libs = NORMAL_LIBRARIES + (WIN32_LIBRARIES if p == "Win32" else [])
-                folders = WIN32_LIBRARY_FOLDERS if p == "Win32" else []
+                libs = NORMAL_LIBRARIES + PLATFORM_LIBRARIES[p]
+                folders = PLATFORM_LIBRARY_FOLDERS[p]
                 tools += tool("VCResourceCompilerTool", [("PreprocessorDefinitions", "NONMATCHING")])
                 tools += tool("VCLinkerTool", [
                     ("AdditionalDependencies", " ".join(libs)),

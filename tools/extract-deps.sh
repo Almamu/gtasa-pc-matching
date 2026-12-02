@@ -49,6 +49,12 @@ mv -f -T "deps/vsnet2002/image/$vs/VC7" deps/vc7
 7zz x -y -bso0 -bsp0 -odeps/dx90bsdk/sdk deps/dx90bsdk/x/dx9bsdk.exe "Include/*" "Lib/*"
 
 unzip -q -o deps/qt6sdk/QT6SDK_Win.zip -d deps/qt6sdk
+# the IDE projects' Normal x64 (#4835): the D3DX package (a NuGet package is a zip), only x64's d3dx9.lib and
+# d3dx9_43.dll, with the package's licence and notice beside them in build/
+rm -rf deps/dxsdk-d3dx/build
+unzip -q -o deps/dxsdk-d3dx/microsoft.dxsdk.d3dx.9.29.952.8.nupkg build/native/release/lib/x64/d3dx9.lib \
+  build/native/release/bin/x64/D3DX9_43.dll LICENSE.txt NOTICE.md -d deps/dxsdk-d3dx
+mv -f deps/dxsdk-d3dx/LICENSE.txt deps/dxsdk-d3dx/NOTICE.md deps/dxsdk-d3dx/build/
 # its one folder is oggvorbis-win32sdk-1.0.1/
 unzip -q -o deps/oggvorbis-win32sdk-1.0.1/OggVorbis-win32sdk-1.0.1.zip -d deps
 

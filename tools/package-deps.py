@@ -33,6 +33,8 @@ PATHS = [
     "deps/oggvorbis-win32sdk-1.0.1/lib",
     "deps/eax40/include",
     "deps/eax-unified/lib",
+    # the IDE projects' Normal x64 (#4835): Microsoft's D3DX9 package's x64 d3dx9.lib and d3dx9_43.dll
+    "deps/dxsdk-d3dx/build",
     # Visual C++ 2010 SP1, for comparing against the Steam exe (tools/dual.py)
     "deps/vc10/bin",
     "deps/vc10/include",

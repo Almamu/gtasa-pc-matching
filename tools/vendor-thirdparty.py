@@ -40,6 +40,20 @@ RELEASES = {
         "jdcoefct.c jdcolor.c jddctmgr.c jdhuff.c jdinput.c jdmainct.c jdmarker.c jdmaster.c jdpostct.c jdsample.c "
         "jdtrans.c jerror.c jfdctflt.c jidctflt.c jmemmgr.c jmemnobs.c jutils.c jchuff.h jdct.h jdhuff.h jerror.h "
         "jinclude.h jmemsys.h jmorecfg.h jpegint.h jpeglib.h jversion.h"),
+    # the IDE projects' Normal configuration (#4835): Ogg Vorbis as static libraries, for Win32 and x64 (the game's
+    # own 1.0.1 SDK is 32-bit DLLs). Decoding only: libvorbis's encoder (vorbisenc.c, its modes/ and books/) is left
+    # out, as is everything that isn't the library
+    "83e6704730683d004d20e21b8f7f55dcb3383cdf84c0daedf30bde175f774638": (
+        "libogg-1.3.6", "https://downloads.xiph.org/releases/ogg/libogg-1.3.6.tar.gz",
+        "COPYING src/bitwise.c src/framing.c src/crctable.h include/ogg/ogg.h include/ogg/os_types.h"),
+    "0e982409a9c3fc82ee06e08205b1355e5c6aa4c36bca58146ef399621b0ce5ab": (
+        "libvorbis-1.3.7", "https://downloads.xiph.org/releases/vorbis/libvorbis-1.3.7.tar.gz",
+        "COPYING lib/analysis.c lib/bitrate.c lib/block.c lib/codebook.c lib/envelope.c lib/floor0.c lib/floor1.c "
+        "lib/info.c lib/lookup.c lib/lpc.c lib/lsp.c lib/mapping0.c lib/mdct.c lib/psy.c lib/registry.c lib/res0.c "
+        "lib/sharedbook.c lib/smallft.c lib/synthesis.c lib/vorbisfile.c lib/window.c lib/backends.h lib/bitrate.h "
+        "lib/codebook.h lib/codec_internal.h lib/envelope.h lib/highlevel.h lib/lookup.h lib/lookup_data.h lib/lpc.h "
+        "lib/lsp.h lib/masking.h lib/mdct.h lib/misc.h lib/os.h lib/psy.h lib/registry.h lib/scales.h lib/smallft.h "
+        "lib/window.h include/vorbis/codec.h include/vorbis/vorbisfile.h"),
 }
 
 

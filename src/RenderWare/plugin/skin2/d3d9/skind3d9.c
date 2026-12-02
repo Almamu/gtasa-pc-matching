@@ -1,5 +1,8 @@
 #include <stdlib.h>
 #include <string.h>
+#if defined(GTA_PORT)
+#include <stdint.h>
+#endif
 
 /* Direct3D 9 first, so that rwcore.h gives the driver's macros */
 #include "../../../../../deps/dx90bsdk/sdk/Include/d3d9.h"
@@ -581,9 +584,17 @@ _rpD3D9SkinVertexShaderAtomicRender(_rxD3D9SkinVertexShaderNodeData *vertexShade
     shaderConstantPtr = vertexShaderNode->lightingCallback(
         atomic, rpATOMIC, _rpD3D9SkinVertexShaderConstants + RWD3D9VSCONST_AMBIENT_OFFSET, &desc);
 
+#if !defined(GTA_PORT)
     RwD3D9SetVertexShaderConstant(0, _rpD3D9SkinVertexShaderConstants,
                                   ((RwUInt32)shaderConstantPtr - (RwUInt32)_rpD3D9SkinVertexShaderConstants) /
                                       sizeof(RwV4d));
+#else
+    /* the ports' (#4835): the addresses in pointer-sized integers, the constants' count in RwUInt32 */
+    RwD3D9SetVertexShaderConstant(0, _rpD3D9SkinVertexShaderConstants,
+                                  (RwUInt32)(((uintptr_t)shaderConstantPtr -
+                                              (uintptr_t)_rpD3D9SkinVertexShaderConstants) /
+                                             sizeof(RwV4d)));
+#endif
 
     _rpD3D9SkinVertexShaderMatrixUpdate((RwV4d *)_rpSkinGlobals.matrixCache.aligned, atomic, skin);
 

@@ -96,9 +96,10 @@ doesn't match.
 | Ogg Vorbis SDK 1.0.1 for Windows (Nov 2003) | `oggvorbis-win32sdk-1.0.1/include`, `oggvorbis-win32sdk-1.0.1/lib` | its `include` and `lib` |
 | Creative's EAX 4.0 SDK: `eax.h` | `eax40/include/eax.h` | the SDK's `eax.h` (rev 1.6.3) |
 | Creative's EAX Unified: `eax.lib` | `eax-unified/lib/eax.lib` | the EAX 2.0 or Unified SDK's `eax.lib` |
+| Microsoft's `Microsoft.DXSDK.D3DX` package 9.29.952.8, optional: only for the IDE projects' Normal x64 | `dxsdk-d3dx/build/native/release/lib/x64/d3dx9.lib`, `dxsdk-d3dx/build/native/release/bin/x64/D3DX9_43.dll` | the June 2010 DirectX SDK's `Lib\x64\d3dx9.lib` and `Redist`'s x64 `d3dx9_43.dll` |
 | Visual C++ 2010 SP1, optional: only for `tools/dual.py` | `vc10/bin`, `vc10/include`, `vc10/lib` | [docs/steam.md](docs/steam.md) |
 
-zlib, libpng and libjpeg aren't in `deps/`: their releases' files are committed in `thirdparty/`
+zlib, libpng, libjpeg, libogg and libvorbis aren't in `deps/`: their releases' files are committed in `thirdparty/`
 ([docs/third-party.md](docs/third-party.md)).
 
 ### 3. Game files: yours, optional, never committed
