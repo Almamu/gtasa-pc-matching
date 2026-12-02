@@ -18,10 +18,10 @@ index ddd8b9a3c..31c138d4e 100644
          CPad::GetPad(0)->GetReturnJustDown() || CPad::GetPad(0)->GetKeyJustDown(' ') || !isForegroundWindow())
          return true;
 diff --git a/src/Game/Core/Game.cpp b/src/Game/Core/Game.cpp
-index aeb780944..e98ee9d75 100644
+index aeb780944..bb3de6c62 100644
 --- a/src/Game/Core/Game.cpp
 +++ b/src/Game/Core/Game.cpp
-@@ -489,6 +489,23 @@ void CGame::InitialiseWhenRestarting()
+@@ -489,6 +489,26 @@ void CGame::InitialiseWhenRestarting()
      D3DPoolsSetEnabled(1);
  }
  
@@ -35,8 +35,11 @@ index aeb780944..e98ee9d75 100644
 +// carZ carHeading colour1 colour2 [area [hud]]" (area: an interior's, 0 when left out; hud 1: the HUD stays). Once the intro's cutscenes are skipped and none has run for 30 frames: the scene is
 +// loaded around the camera, the player put at ped*, the car (carModel 0: none) made there with its colours, and from
 +// then on every frame the clock, the weather, the camera, no peds or cars, no HUD. $GTASA_SCENE_READY names a file
-+// written with "applied <frame>" then, and "ready <frame> <fps>" once $GTASA_SCENE_FRAMES (default 200) frames have gone
-+// since: fps is the real frame rate (GetTickCount) over the second half of those frames, the frame limiter off from applied.
++// written with "applied <frame>" then, and "ready <frame> <fps>" once $GTASA_SCENE_FRAMES (default 200) frames and
++// $GTASA_SCENE_SETTLE_MS (default 15000) ms of game time have gone since: fps is the real frame rate (GetTickCount) over
++// the second half of those frames, the frame limiter off from applied. The game time lets CPostEffects::Render's
++// extraMultiplierLocal settle (#4792): it follows the player's lighting at 0.0005 a time step, so its whole range
++// (0-0.35, the colour filter's extra brightness 2x-1x) takes 14 s of game time, and 200 frames at a GPU's 110 fps are 2 s.
 +// The player's money is 4464 from then on. $GTASA_SAVE_SLOT (0-7): after ready, the mission scripts are ended, and 20
 +// frames later the game is saved there (as the save menu's C_PcSave::SaveSlot); the file says "saved <error code>". $GTASA_LOAD_SLOT (CMenuManager::Process):
 +// the main menu loads that slot at once, as its load screen does; 100 frames into the game the file says "loaded" with
@@ -45,7 +48,7 @@ index aeb780944..e98ee9d75 100644
  void CGame::Process()
  {
      uint32 millisecondTimer;
-@@ -659,6 +676,195 @@ void CGame::Process()
+@@ -659,6 +679,209 @@ void CGame::Process()
      }
  
      CWaterLevel::PreRenderWater();
@@ -78,7 +81,8 @@ index aeb780944..e98ee9d75 100644
 +    {
 +        static int parsed = 0;
 +        static float v[22];  // v[20]: the area (0, the main map, when not given); v[21]: 1 keeps the HUD
-+        static int quiet = 0, applied = -1;
++        static int quiet = 0, applied = -1, readyAt = -1;
++        static uint32 appliedTime;
 +        static CVehicle *car = NULL;
 +        if (parsed == 0)
 +        {
@@ -120,6 +124,7 @@ index aeb780944..e98ee9d75 100644
 +            }
 +            CStreaming::LoadScene(cam);
 +            applied = (int)CTimer::m_FrameCounter;
++            appliedTime = CTimer::m_snTimeInMilliseconds;
 +            fprintf(stderr, "scene: applied at frame %d\n", applied);
 +            const char *ready = getenv("GTASA_SCENE_READY");
 +            FILE *file = ready ? fopen(ready, "w") : NULL;
@@ -173,8 +178,14 @@ index aeb780944..e98ee9d75 100644
 +            const char *f = getenv("GTASA_SCENE_FRAMES");
 +            frames = f ? atoi(f) : 200;
 +        }
++        static int settle = -1;
++        if (settle < 0)
++        {
++            const char *f = getenv("GTASA_SCENE_SETTLE_MS");
++            settle = f ? atoi(f) : 15000;
++        }
 +        static int saveWait = 0;
-+        if (applied >= 0 && (int)CTimer::m_FrameCounter - applied > frames && saveWait >= 0 && getenv("GTASA_SAVE_SLOT"))
++        if (readyAt >= 0 && (int)CTimer::m_FrameCounter > readyAt && saveWait >= 0 && getenv("GTASA_SAVE_SLOT"))
 +        {
 +            // a save can only be made off a mission (the savehouses' rule: one made in one crashes the game that loads
 +            // it): the new game's mission scripts are ended as their TERMINATE_THIS_SCRIPT does, their mission cleaned
@@ -217,12 +228,18 @@ index aeb780944..e98ee9d75 100644
 +            fprintf(stderr, "scene: saved in slot %s: %d\n", getenv("GTASA_SAVE_SLOT"), code);
 +        }
 +        static DWORD rateStart;
++        static float fps;
 +        if (applied >= 0 && (int)CTimer::m_FrameCounter - applied == frames - frames / 2)
 +            rateStart = GetTickCount();
 +        if (applied >= 0 && (int)CTimer::m_FrameCounter - applied == frames)
 +        {
 +            float ms = (float)(GetTickCount() - rateStart);
-+            float fps = ms > 0.0f ? (float)(frames / 2) * 1000.0f / ms : 0.0f;
++            fps = ms > 0.0f ? (float)(frames / 2) * 1000.0f / ms : 0.0f;
++        }
++        if (applied >= 0 && readyAt < 0 && (int)CTimer::m_FrameCounter - applied >= frames &&
++            CTimer::m_snTimeInMilliseconds - appliedTime >= (uint32)settle)
++        {
++            readyAt = (int)CTimer::m_FrameCounter;
 +            const char *ready = getenv("GTASA_SCENE_READY");
 +            FILE *file = ready ? fopen(ready, "w") : NULL;
 +            if (file)
@@ -230,7 +247,7 @@ index aeb780944..e98ee9d75 100644
 +                fprintf(file, "ready %d %.2f\n", (int)CTimer::m_FrameCounter, fps);
 +                fclose(file);
 +            }
-+            fprintf(stderr, "scene: %.2f fps over the last %d frames\n", fps, frames / 2);
++            fprintf(stderr, "scene: %.2f fps over frames %d-%d after applied\n", fps, frames - frames / 2, frames);
 +            if (getenv("GTASA_SCENE_SHOT"))  // Windows runs: the frame as D3D9 presented it (GetFrontBufferData)
 +                fprintf(stderr, "scene: shot %d\n", (int)RwGrabScreen(Scene.camera, (RwChar *)getenv("GTASA_SCENE_SHOT")));
 +            fprintf(stderr, "scene: ready at frame %d, area %d, player %.1f %.1f %.1f, camera %.1f %.1f %.1f\n",

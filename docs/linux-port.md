@@ -995,7 +995,7 @@ The port's runs skip the start-up selection window (`GTASA_PORT_SELECT=skip`, #4
   starts in an interior's area, 14), the player put down and a car of fixed colours made next to him
   (`CCheat::VehicleCheat`); from then on, every frame, the clock, the weather (`ForceWeatherNow`), the fixed camera
   (`SetCamPositionForFixedMode` and `TakeControlNoEntity`, as the script's commands), no new peds or cars, no HUD, no
-  fade, no messages. `$GTASA_SCENE_READY` names a file it writes "applied", then "ready" 200 frames later.
+  fade, no messages. `$GTASA_SCENE_READY` names a file it writes "applied", then "ready" 200 frames and 15 s of game time later (#4792).
   `$GTASA_SAVE_SLOT` saves after that (the new game's mission failed first: a save made on a mission crashes the game
   that loads it, below), `$GTASA_LOAD_SLOT` loads a slot from the main menu as its load screen does, and reports the
   player's position and area, the clock and the money 100 frames into the game.
@@ -1365,7 +1365,8 @@ D3D9 under wine (`cl13-d3d9`: wined3d on llvmpipe, the same reference as above).
   sandbox binds only `/dev/dri`, and Vulkan uses `$GTASA_GPU_VK_DRIVER_FILES` (here the i686 RADV ICD).
 
 The hook's "ready" line now carries the real frame rate (`GetTickCount`) over the second half of the 200 settling
-frames, with the frame limiter off from "applied" on. The matrix keeps it beside each frame (`<scene>-<label>.fps`) and
+frames, with the frame limiter off from "applied" on. Since #4792 "ready" also waits for 15 s of game time after
+"applied" (`$GTASA_SCENE_SETTLE_MS`), so a fast run is as settled as a slow one (below). The matrix keeps it beside each frame (`<scene>-<label>.fps`) and
 writes `matrix.md`. Vulkan runs write their shader flag sets (`-shaders.txt`, for `vkspirv.py --merge`). A frame
 already in `--out` is kept: `--again` retakes it, `--only` picks labels and `--table-only` only builds the table. The
 clang exe's GL and Vulkan frames carry PC's gamma ramp: RWMBR applies it at the swap, and the root window grab sees
@@ -1414,9 +1415,29 @@ commits touches the D3D9 or GL ES paths. Each cell is |A-B| of 8x8 means / PSNR 
 - **The radar is missing** in grove-hud from the -O0 clang exe's Vulkan and the port's Vulkan on lavapipe (2.1-2.2).
   The -O2 clang exe on lavapipe, RADV and GL ES 2 all draw it. It looks like an undefined value in RWMBR's Vulkan
   Im2D depth state (#4791).
-- **The GPU runs are about 2 levels brighter** than the same build on llvmpipe, across the whole frame (1.3-3.4
-  against D3D9), on GL ES 2 and Vulkan alike (#4792). Real D3D9 agreed with the llvmpipe port to 0.2-1.4 ([Real
-  Windows results](#real-windows-results-4735)).
+- **The GPU runs were about 2 levels brighter** than the same build on llvmpipe, across the whole frame (1.3-3.4
+  against D3D9), on GL ES 2 and Vulkan alike (#4792). That came from the hook, not the GPU. The colour filter's extra
+  multiplier (`CPostEffects::Render`'s `extraMultiplierLocal`) follows the player's lighting at 0.0005 per time step.
+  The intro leaves it at 0.27 and noon wants the cap, 0.35, which takes 3.2 s of game time. With the frame limiter off,
+  the 200 settling frames were 2 s at the GPU's 110 fps and 6 s at llvmpipe's 30-35. So the GPU frames were taken with
+  the multiplier at 1.06 instead of 1.00. With the colour filter off, or a shot taken 1.5 s later, the GPU and llvmpipe
+  agreed to 0.2. The hook now also waits for 15 s of game time (the multiplier's whole range takes 14 s). After the
+  fix, against win1's GTX 1050 frames (8x8 means / mean shift of the whole frame), on the GPU and on llvmpipe:
+
+  | scene | GL ES 2 GPU | GL ES 2 llvmpipe | Vulkan GPU | Vulkan lavapipe |
+  |---|---|---|---|---|
+  | grove-noon (before the fix) | 2.07 / +1.5 | 1.36 / -0.2 | | |
+  | grove-noon | 1.17 / 0.0 | 1.27 / 0.0 | 1.41 / +0.3 | 1.22 / 0.0 |
+  | car-close | 0.99 / 0.0 | 0.84 / -0.1 | 0.91 / +0.1 | 0.92 / +0.2 |
+  | grove-evening | 1.38 / +0.6 | 1.07 / 0.0 | | |
+  | shadow-noon | 1.76 / +0.4 | 1.56 / -0.2 | | |
+
+  **What remains** is smaller and depends on the scene. shadow-noon is +1.2 red on the GPU (+0.6 before the colour
+  filter, which nearly doubles it) and grove-evening +0.5-0.7 in every channel. grove-noon and car-close have nothing.
+  The difference picture is per-pixel noise on the textured ground with a slight lean, not a change of shade. GL ES 2
+  and Vulkan on the GPU give the same frame to 0.02. It isn't the anisotropy (RWMBR's 2x off: no change), the DXT
+  decoder (the port's CPU decoder on both drivers: still +1.0 red), or radeonsi's 16-bit `mediump` (`AMD_DEBUG=nofp16`:
+  no change). Real D3D9 on the GTX 1050 sides with llvmpipe here.
 - **Not renderer differences**: grove-rain (6.7-28: the rain streaks are random, and a lightning flash whitens a
   frame), underwater and fx-water (0.2-5.4: the ripple's phase), fx-night, infrared and grain (2.3-3.2: random grain)
   and fourdragons-env (0.1-2.1: the signs' lights blink). In each, the frames' channel means agree, and the difference

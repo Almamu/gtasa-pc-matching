@@ -16,7 +16,8 @@ worktree (`git apply port/linux/tools/scene-hook.patch`) and build there, the Wi
 function or data the original hasn't, and the hook has both) and the port with CMake. With $GTASA_SCENE set, the hook
 skips every cutscene, and 100 frames after the new game's intro cutscene has been skipped loads the scene around a fixed camera, puts the player and
 a car of fixed colours in it, and from then on holds the clock, the weather and the camera every frame, with no peds,
-no traffic and no HUD; it writes "applied" then "ready" (some frames later) into $GTASA_SCENE_READY. A scene may name
+no traffic and no HUD; it writes "applied" then "ready" (200 frames and 15 s of game time later, so the colour filter's
+extra brightness has settled whatever the frame rate: #4792) into $GTASA_SCENE_READY. A scene may name
 an area (an interior's: the restaurant's 1, the Four Dragons' 10) and keep the HUD (grove-hud); the fx-* scenes are
 grove-noon with one post effect forced ($GTASA_SCENE_FX, at the start of CPostEffects::Render). The "menu" scene sets
 $GTASA_SCENE_MENU instead: no game is started, and the main menu is grabbed 300 frames after it first shows (the mouse
@@ -595,7 +596,7 @@ def matrix(args):
         rates.append(f"| {scene} | " + " | ".join(fps) + " |")
     text = ("|A-B| of 8x8 means / PSNR (dB) of the whole frame against cl13-d3d9 (clang-*-opengl and -vulkan: against "
             "cl13-d3d9 through PC's gamma ramp)\n\n" + "\n".join(lines) +
-            "\n\nframes a second over the last %d frames before ready\n\n" % (SETTLE_FRAMES // 2) +
+            "\n\nframes a second over frames %d-%d after applied\n\n" % (SETTLE_FRAMES // 2, SETTLE_FRAMES) +
             "\n".join(rates) + "\n")
     with open(os.path.join(out, "matrix.md"), "w") as f:
         f.write(text)
