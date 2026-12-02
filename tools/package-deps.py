@@ -43,6 +43,11 @@ SKIPPED = (".pdb", ".obj.txt")
 
 
 def main():
+    # deps/vc7/LIB/crt/LIBCMT.LIB, LINK's LIBCMT, is in the zip (deps/vc7/LIB): it has to be crt-library.py's (#4818)
+    import subprocess
+    check = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "crt-library.py"), "--check"])
+    if check.returncode:
+        sys.exit("run tools/crt-library.py first")
     os.makedirs(os.path.dirname(OUTPUT), exist_ok=True)
     count = 0
     with zipfile.ZipFile(OUTPUT, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:

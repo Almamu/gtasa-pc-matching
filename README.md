@@ -47,7 +47,7 @@ cd gtasa-pc-matching
 `deps/` is gitignored: nothing of it is ever committed. Whichever way you take, the build checks each piece before it
 starts and names what's missing.
 
-**(a) The prepared zip.** [gtasa-buildtools.zip](https://gtasa.alma.mu/gtasa-buildtools.zip) (81,456,063 bytes)
+**(a) The prepared zip.** [gtasa-buildtools.zip](https://gtasa.alma.mu/gtasa-buildtools.zip) (82,188,325 bytes)
 holds everything the build needs, already unpacked, as `tools/package-deps.py` makes it, with VC10 for
 `tools/dual.py` as well. It's the third-party compilers and SDKs, for building only, and no game files. Its sha256 is
 in [config/deps-zip.sha256](config/deps-zip.sha256), which changes whenever the zip is updated, so check against the
@@ -82,7 +82,8 @@ shell with `pacman -S unzip mingw-w64-x86_64-7zip mingw-w64-x86_64-msitools` (it
 **(c) Your own copies.** If you own these products, put their files where the table says (names as written: Linux is
 case-sensitive). The library files the build takes code from (LIBCMT, D3DX, `qtmlClient.lib` and the rest) are held to
 `config/libraries.csv`'s sha256s, so a different version of those is caught rather than built with; VC6's five files
-should have the sha256s at the end of `tools/extract-deps.sh`'s VC6 step. Any other difference shows as a build that
+should have the sha256s at the end of `tools/extract-deps.sh`'s VC6 step. Then run `python3 tools/crt-library.py` once:
+it writes `deps/vc7/LIB/crt/LIBCMT.LIB`, the LIBCMT LINK 7.0 links with (the zip and `extract-deps.sh` have it made). Any other difference shows as a build that
 doesn't match.
 
 | Piece | Where it goes in `deps/` | From an install of it |
