@@ -156,6 +156,19 @@ HEADER_FIXES = [
     # takes it, and its declaration three lines up has the typename commented out)
     (os.path.join(vc7.VC7, "INCLUDE", "XSTRING"), "\t\t\t(basic_string<_Elem, _Traits, _Alloc>::size_type)(-1);",
      "\t\t\t(typename basic_string<_Elem, _Traits, _Alloc>::size_type)(-1);"),
+    # VC7's x86 va_start is the address of the last named parameter plus its size, which only works where the
+    # arguments stay in their stack slots. At -O2 (--opt, #4714) clang inlines a variadic function using it (the
+    # Windows renderers' port_snprintf, win32_compat.h) and the address points at whatever is next on the caller's
+    # stack: BuildVertexSource's `VTX("Out_Tex0 = %s;", texSrcBuffer)` gave _output the buffer's text as the %s
+    # pointer, a fault on OpenGL's and Vulkan's first shader. clang's builtins instead (its va_list on this target is
+    # a char *, as VC7's, so a va_list still goes to LIBCMT's _vsnprintf as it is)
+    (os.path.join(vc7.VC7, "INCLUDE", "STDARG.H"),
+     "#define va_start(ap,v)  ( ap = (va_list)_ADDRESSOF(v) + _INTSIZEOF(v) )\r\n"
+     "#define va_arg(ap,t)    ( *(t *)((ap += _INTSIZEOF(t)) - _INTSIZEOF(t)) )\r\n"
+     "#define va_end(ap)      ( ap = (va_list)0 )\r\n",
+     "#define va_start(ap,v)  __builtin_va_start(ap, v)\r\n"
+     "#define va_arg(ap,t)    __builtin_va_arg(ap, t)\r\n"
+     "#define va_end(ap)      __builtin_va_end(ap)\r\n"),
 ]
 
 
