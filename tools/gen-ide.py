@@ -99,9 +99,10 @@ JPEG_README = ("libjpeg 6b as the game compiles it, for the IDE projects' Normal
                "thirdparty/jpeg-6b with thirdparty/patches/jpeg-6b applied, written by tools/gen-ide.py from\r\n"
                "tools/libsource.py's prepared(). Don't edit these: change the patches and run gen-ide.py.\r\n")
 # every Normal file's defines: the drafts (NONMATCHING), the ports' forms (GTA_PORT: RenderWare's C maths for its
-# three .asm files, cpuid/rdtsc/MXCSR as intrinsics, the 64-bit fixes), no deprecation warnings for the C runtime's
-# and Winsock's old names
-NORMAL_DEFINES = ["NONMATCHING", "GTA_PORT", "_CRT_SECURE_NO_WARNINGS", "_CRT_NONSTDC_NO_WARNINGS",
+# three .asm files, cpuid/rdtsc/MXCSR as intrinsics, the 64-bit fixes), the fixes of PC's own bugs (GTA_FIXES, as the
+# Linux and macOS ports have them by default: docs/decompiling.md, "Fixes (GTA_FIXES)"; user, 2026-12-02), no
+# deprecation warnings for the C runtime's and Winsock's old names
+NORMAL_DEFINES = ["NONMATCHING", "GTA_PORT", "GTA_FIXES", "_CRT_SECURE_NO_WARNINGS", "_CRT_NONSTDC_NO_WARNINGS",
                   "_WINSOCK_DEPRECATED_NO_WARNINGS"]
 # x64's: no x87 inline assembly (RenderWare's headers' NOASM, rwplcore.h's int32fromreal by a C cast), and no 32-bit
 # only SDK (#4835): Creative's EAX.DLL and QuickTime for Windows have no 64-bit build, so DirectSound is created

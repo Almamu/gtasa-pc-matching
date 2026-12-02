@@ -64,7 +64,11 @@ are static libraries it links:
 Every file gets `NONMATCHING` (every function's draft) and `GTA_PORT`, the switch `src\` uses for what a port changes
 and no matching build defines: RenderWare's C matrix and vector maths in place of its three `.asm` files (so nothing
 needs MASM), the processor queries (cpuid, rdtsc, MXCSR) as the compiler's intrinsics (`portcpu.h`), the 64-bit
-fixes the Linux port made, and the ports' small forms for what a modern compiler builds differently. x64 adds
+fixes the Linux port made, and the ports' small forms for what a modern compiler builds differently. It also gets
+`GTA_FIXES` (user, 2026-12-02), the fixes of PC's own bugs that the Linux and macOS ports have by default
+([docs/decompiling.md](../docs/decompiling.md#fixes-gta_fixes): the MP3 player's stalls, the audio bank loader's
+race, the loading screen's splashes, the rain's frame rate, a line of sight to NaN...), with PC's code in each `#else`
+for whoever wants PC's behaviour, bugs included (take `GTA_FIXES` out of the projects' defines). x64 adds
 `NOASM` and `RWINT32FROMFLOAT` (RenderWare's headers' own switches for their x87 assembly), and `GTASA_PORT_NO_EAX`
 and `GTASA_PORT_NO_QUICKTIME` for the two SDKs that have no 64-bit library ([x64](#x64-4835)).
 `_CRT_SECURE_NO_WARNINGS`, `_CRT_NONSTDC_NO_WARNINGS` and `_WINSOCK_DEPRECATED_NO_WARNINGS` keep the C runtime's and
@@ -125,7 +129,8 @@ Visual Studio 2017 and later need the C++ workload with its MSVC build tools and
 | vs2025, Normal x64 | the same | **builds and plays** (#4835, with #4834 merged): 0 errors, no pointer truncation (C4311); the exe, with the scene hook, reached the main menu (through the intro's movies too, which ran their length as Win32's did) and Grove Street on the GTX 1050 (108 fps) and the HD 630 (103 fps), and its saves and the Win32 exe's load in each other: [x64](#x64-4835) |
 | vs2010, Normal Win32 | Visual Studio 2026 with `/p:PlatformToolset=v145` (VS2010 itself isn't available) | compiles; the link wants `legacy_stdio_definitions.lib`, which VC10's own C runtime doesn't need, so the projects are right for VS2010 but untried with VC10 |
 | vs2010, Normal Win32 | VC10 itself (`deps\vc10`'s cl 16 and LINK under wine, VS.NET 2002's Platform SDK standing in for VS2010's Windows SDK 7.0A) | all 531 files compile; the link misses only `EncodePointer` and `DecodePointer`, which VC10's LIBCMT takes from SDK 7.0A's `kernel32.lib` (the 2002 stand-in's is older) |
-| vs2005 | not tried (Visual Studio 2005 isn't available; Visual Studio 2026 doesn't load `.vcproj` files) | |
+| vs2010, Normal Win32, `GTA_FIXES` | VC10 under wine, as above (ide4, #4835) | all 554 files compile with `GTA_FIXES` defined |
+| vs2005 | not tried (Visual Studio 2005 isn't available, nor VC8 in `deps\`; Visual Studio 2026 doesn't load `.vcproj` files) | |
 | Matching (all) | `ide.py build Matching` | `build.py --link7`: `doesn't match` until #3750, as `build.py --link7` itself |
 | vs2025, Matching's command | Visual Studio 2026 (`msbuild` and `devenv /build`, win4, #4838: the former Compact and NormalMatching with `GTASA_LINK7=1`, which were `build.py --link7` as Matching is) | LINK 7.0's link, `doesn't match` (#3750) as an error per function out of place, double-click to its file; Clean removed the configuration's files |
 
@@ -198,7 +203,12 @@ reverb goes to EAX's living room at -1200 mB (environment 4) as PC's interiors d
 (AAC) tracks; OpenAL Soft's wave writer recorded each track's tone at -26 dB for its 12 s: on the GTX 1050 the two
 in turn for the run's 40 s, on the HD 630 the first, after which the second was opened and stayed silent (one of the
 MP3 player's stalls in PC's own code that the Linux port found, #4696 and #4697, fixed under `GTA_FIXES`, which
-Normal doesn't define). Win32 scanned the same tracks as QuickTime's, which the laptop doesn't have, so it didn't play them, as PC
+Normal didn't define then). With `GTA_FIXES` in Normal (ide4, the same day) the stall is gone: x64 played the `.m4a`
+and the `.aac` in turn for the whole run on both GPUs (six tracks in 65 s), and Win32 a 48 kHz `.wma` and a 44.1 kHz
+`.ogg` in turn on both GPUs (and the `.wma` with a 44.1 kHz `.wma` on the HD 630), where the build without
+`GTA_FIXES` went silent after its first track on the HD 630. Win32's `.mp3` goes to Windows Media without QuickTime
+(`AEUserRadioTrackManager.cpp`), and there it didn't play, with `GTA_FIXES` or without: the player skipped it or went
+silent on it (a separate matter, not looked into). Win32 scanned the same tracks as QuickTime's, which the laptop doesn't have, so it didn't play them, as PC
 doesn't there.
 
 Licences: OpenAL Soft is LGPL-2.1-or-later and BtbN's FFmpeg build LGPL-3.0-or-later; both are used as DLLs, and

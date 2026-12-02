@@ -116,8 +116,9 @@ A bug that is PC's own, not something a port changes to run elsewhere, is fixed 
 text in the `#else` (the user's ruling, 2026-12-01). `GTA_PORT` stays for port adaptations (architecture, platform). No
 matching build defines `GTA_FIXES`, so the bytes don't change. A non-matching build turns it on: `build.py
 --nonmatching --fixes` (and `link7.py --nonmatching --fixes`; `--fixes` without `--nonmatching` is refused),
-`modern.py --fixes`, and the ports' CMake option `GTASA_FIXES` (on by default; `-DGTASA_FIXES=OFF` gives PC's
-behaviour, bugs included).
+`modern.py --fixes`, the ports' CMake option `GTASA_FIXES` (on by default; `-DGTASA_FIXES=OFF` gives PC's
+behaviour, bugs included), and the IDE projects' Normal configuration, which always defines it (ide/README.md, user,
+2026-12-02). A fix has to compile with every IDE's compiler (VC8, VC10 and current MSVC), not only clang and gcc.
 
 | Fix | Where | Issue |
 | --- | --- | --- |
