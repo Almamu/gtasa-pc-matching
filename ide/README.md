@@ -66,7 +66,7 @@ again (and committed) in the change that flips it.
 
 | Project, configuration | Today (`LINK7_BY_DEFAULT = False`) | After the switch (`True`) |
 |---|---|---|
-| NMake (vs2005, vs2010, vs2025), **Compact**, **NormalMatching** | `build.py --compact`, `build.py`: cl 13 and VC6 from `deps\`, GNU ld, postlink.py's passes, the exes checked | the same but LINK 7.0 links (`build.py --link7` today): from the script build.py writes, `/DEBUG` and `/PDBALTPATH`, the LIBCMT copy, then postlink.py's passes |
+| NMake (vs2005, vs2010, vs2025), **Compact**, **NormalMatching** | `build.py --compact`, `build.py`: cl 13 and VC6 from `deps\`, GNU ld, postlink.py's passes, the exes checked | the same but LINK 7.0 links (`build.py --link7` today): from the checked-in response file `link/gta_sa.rsp` (#4816), `/DEBUG` and `/PDBALTPATH`, the LIBCMT copy, then postlink.py's passes |
 | NMake, **NormalX32** | `link7.py --nonmatching` (LINK's link, `build\link7\gta_sa_nonmatching.exe`) | `build.py --nonmatching` alone, which is LINK's link then (`build.py --nonmatching --link7` today) |
 | vs2002, **Compact**, **NormalMatching** | gtasa runs `build.py --compact` or `build.py`, as the NMake projects do; game and renderware aren't built | VS.NET 2002's own build: what **CompactLink7** and **NormalMatchingLink7** are today |
 | vs2002, **CompactLink7**, **NormalMatchingLink7** | game and renderware compiled by VS.NET 2002 (cl 13) and VC6 without `NONMATCHING` (their Matching configuration, the same for both), then gtasa's link step, LINK 7.0 as `link7.py --matching` links (`link7.py --matching --compiled`), and its post-build step, postlink.py's passes and the checks (`--compact` for CompactLink7): see [below](#vsnet-2002-vs2002-3739) | gone: they're Compact and NormalMatching |
@@ -367,12 +367,18 @@ natively. Windows matches header names without case itself, so there's no VFS ov
 
 - **Python for Windows** and **`deps\`**, as the other configurations do, and **a matching build once** (`py -3
   tools\build.py`, or the Compact configuration), whose map gives the objects' order and whose `build\rsrc\gta_sa.res`
-  the resources. Until `build.py` links with LINK 7.0, that build needs MSYS2's GNU ld ([what it needs](#what-it-needs)).
-- **LLVM**, from llvm.org's Windows installer (`LLVM-<version>-win64.exe`, any recent version; clang 21 is what's
-  used here): `clang.exe`, `lld-link.exe` and `llvm-objcopy.exe`. They're taken from the `PATH`, else from the
-  installer's folder (the one its registry key `HKLM\SOFTWARE\LLVM\LLVM` names, or `%ProgramFiles%\LLVM\bin`), so the
-  installer's "add LLVM to the PATH" isn't needed. `GTASA_CLANG`, `GTASA_LLD_LINK` and `GTASA_LLVM_OBJCOPY` name
-  others.
+  the resources. Until `build.py` links with LINK 7.0, that build needs MSYS2's GNU ld
+  ([what it needs](#what-it-needs)), and it always needs `capstone` (`py -3 -m pip install capstone`), which it
+  checks for before it starts.
+- **LLVM**, from llvm.org's Windows installer (any recent version; clang 21 is what's used on Linux, 23.1.7 was tried
+  on Windows): `LLVM-<version>-win64.exe` up to LLVM 22, `LLVM-<version>-win64.msi` from LLVM 23. It has
+  `clang.exe`, `lld-link.exe` and `llvm-objcopy.exe`. They're taken from the `PATH`, else from the installer's
+  folder: the one the `.exe`'s registry key `HKLM\SOFTWARE\LLVM\LLVM` names, the `.msi`'s install location (it
+  writes no key of its own: its entry in Windows' installed programs, which an install into a folder of your own,
+  `msiexec /i LLVM-23.1.7-win64.msi INSTALL_ROOT=D:\llvm\`, keeps), or `%ProgramFiles%\LLVM\bin`, both installers'
+  default. So the `.exe`'s "add LLVM to the PATH" isn't needed (the `.msi` doesn't offer it). `GTASA_CLANG`,
+  `GTASA_LLD_LINK` and `GTASA_LLVM_OBJCOPY` name others. Neither installer has `llvm-undname`, so the exe's
+  `gta_sa.symbols.txt` has no readable third column on Windows (`llvm-cxxfilt` reads no MSVC names).
 - **For OpenGL**, nothing more: the Khronos headers it compiles against (`GLES2\gl2.h`, `gl2platform.h` and
   `gl2ext.h`, `EGL\egl.h` and `eglplatform.h`, `KHR\khrplatform.h`), which neither LLVM nor the Vulkan SDK has, are
   the Khronos registries' committed in `thirdparty\khronos` (pinned commits in its `VENDOR.md`).
@@ -381,7 +387,10 @@ natively. Windows matches header names without case itself, so there's no VFS ov
   shaders' SPIR-V wants glslc, LunarG's Vulkan SDK's: its installer sets `VULKAN_SDK`, whose `Bin` has `glslc.exe`
   (found there when it isn't on the `PATH`). `vkspirv.py`'s host program, which writes the
   shaders' sources for glslc, is built as the exe's own code is, by clang against VC7's headers and LIBCMT and linked
-  by lld-link, so it needs nothing more. Without glslc, `GTASA_VULKAN_SPIRV_TABLE` can name a table made on another
+  by lld-link, so it needs nothing more. The SDK's installer also puts its `Bin` first on the system `PATH`, sets
+  `VK_SDK_PATH`, registers its layers under `HKLM\SOFTWARE\Khronos\Vulkan\ExplicitLayers` and updates the Vulkan
+  loader in `System32` (`VulkanRT`); of those the build only uses `VULKAN_SDK`, so taking its `Bin` off the `PATH`
+  again changes nothing here. Without glslc, `GTASA_VULKAN_SPIRV_TABLE` can name a table made on another
   machine from the same commit (`python3 tools/vkspirv.py --out vk_spirv_table.cpp` there): it's taken once every
   shader of this tree is in it, and refused as another revision's otherwise, so a machine without the SDK
   still gets Vulkan that way. Without glslc or a table the exe has D3D9 and OpenGL only.
@@ -494,5 +503,26 @@ Modern and ModernOpt (#4713) were checked on Linux too: `ide.py build`, `rebuild
 removed `build\modern` and `build\modern-opt`, `ide.cmd` under wine's `cmd.exe` passed `build Modern` on, the
 response file's quoted paths were read by lld-link with both its Windows and its POSIX quoting from a folder with
 spaces and brackets, LLVM's installer's folder was found as `vc7.llvm_tool` looks for it, and `vkspirv.py`'s host
-program built against VC7 (run under wine) wrote the same table as a native one. LLVM's installer, the Vulkan SDK,
-Python for Windows and the debugger with lld-link's PDB haven't been tried on Windows yet.
+program built against VC7 (run under wine) wrote the same table as a native one.
+
+On Windows (2026-12-02, #4713, a Windows 11 laptop with a GTX 1050 and an HD 630, no Visual Studio and no Windows
+SDK): LLVM 23.1.7's `.msi` and the Vulkan SDK 1.4.363.1 installed silently into folders of their own, with nothing
+of either on the `PATH`, and Python 3.10. `modern.py --link` and `--link --opt`, and `ide.cmd build ModernOpt`, built
+the exe with D3D9, OpenGL (`thirdparty\khronos`, no `GTASA_RENDER_INCLUDE`) and Vulkan from the repository's folder
+and from one with spaces and parentheses in its path (`C:\...\with space (x)\repo`); clang, lld-link and llvm-objcopy
+were found in the `.msi`'s folder, glslc in `%VULKAN_SDK%\Bin`, and `vkspirv.py`'s `spirv-sources.exe` ran natively.
+That took four fixes, none of them reached on Linux: the `.msi`'s folder (above), C's incompatible pointer types,
+an error from clang 23 (`modern.py`'s `C_FLAGS`), clang 23's vector deleting destructors (weak externals, renamed with
+their backend set by `modernrender.py`), and VC7's `LIBCMT.PDB` beside `LIBCMT.LIB` (`modernlink.py`). The exe
+(`-O2`, with `port/linux/tools/scene-hook.patch` to drive it) reached the main menu and the world on all three
+renderers, on the GTX 1050 and on the HD 630, chosen by the registry's `Renderer` value. Not tried on Windows yet: `build.py` itself (the matching build came from Linux:
+`capstone` wasn't installed), Visual Studio (the error list, the debugger with lld-link's PDB), and the `.exe`
+installer of LLVM 22 and before.
+
+`tools\build.py` (Compact and NormalMatching's command) was tried on Windows 11 (#4713, win3's journal entry of
+2026-12-02), with python.org's Python 3.10 and `capstone` 5.0.9 from PyPI in a venv, no MSYS2 and no wine: with
+`--link7`, as GNU ld wasn't installed, it compiled, assembled and linked natively in about 90 s, and both exes, and
+`--nonmatching --link7`'s, were the Linux `--link7` build's bytes (LINK's matching link doesn't match yet, on either
+side), from a CRLF checkout in a folder with a space and brackets too. What hasn't been tried there: the default link
+with MSYS2's GNU ld, so a matching exe and the gates that read one (`try-func.py`, `check-relocation.py`,
+`count-windows.py`, which also need `pefile`, and `link7.py --check`, which needs the matching build).

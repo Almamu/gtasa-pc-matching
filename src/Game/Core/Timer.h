@@ -42,15 +42,13 @@ public:
     static uint32 GetPPPreviousTimeInMilliseconds() { return m_snPPPreviousTimeInMilliseconds; }
     static uint32 GetPPPPreviousTimeInMilliseconds() { return m_snPPPPreviousTimeInMilliseconds; }
     static uint32 GetPreviousTimeInMillisecondsNonClipped() { return m_snPreviousTimeInMillisecondsNonClipped; }
-    // ahead of GetTimeElapsedInMilliseconds, which calls it: cl 13 compiles an inline that calls one whose body comes
-    // later at the end of the unit, and its callers wait for it, where the original has CIdleCam::ProcessIdleCamTicker,
-    // CTaskSimplePlayerOnFoot::PlayerControlFighter and CTaskSimpleChoking::ProcessPed in place (#3750, ord6)
-    static float GetTimeStep() { return ms_fTimeStep; }
-    // through GetTimeStep: carai.cpp's run has this copy (41bd30) and GetTimeStep's (41bd50) but no
-    // GetTimeStepInSeconds (the first is carctrl.cpp's, 420b00). Android's `ms_fTimeStep / 50.0f * 1000.0f` folds the
-    // constants another way (gangwars.cpp), and with the member in brackets CTaskSimpleGunControl::ProcessPed's later
-    // MagnitudeSqr keeps other operands: the inline call is part of what it spends (#3751)
-    static uint32 GetTimeElapsedInMilliseconds() { return (GetTimeStep() / TIMER_STEPS_PER_SECOND) * 1000.0f; }
+    // the member, ahead of GetTimeStep as libGTASA's DWARF has them (Timer.h:83, GetTimeStep :90; none of its 90
+    // inlined instances nests GetTimeStep): carai.cpp's run has this copy (41bd30) ahead of GetTimeStep's (41bd50),
+    // which a call to GetTimeStep turns round (#4475).
+    // FAKEMATCH (#4823): the explicit cast is invented. It's one compiler temporary, which
+    // CTaskSimpleGunControl::ProcessPed (625270) needs for its MagnitudeSqr's z,x,y operand order (op's T512 on #4475).
+    // Without the cast that order is x,y,z.
+    static uint32 GetTimeElapsedInMilliseconds() { return (uint32)((ms_fTimeStep / TIMER_STEPS_PER_SECOND) * 1000.0f); }
     static float GetTimeElapsedInSeconds() { return GetTimeElapsedInMilliseconds() / 1000.0f; }
     // the member, as Android's: script.cpp's run has this copy (4633b0) and no GetTimeStepInSecondsNonClipped (the
     // first is 5328a0), and the original has no GetTimeStepNonClipped at all. Without the brackets 4633b0 differs
@@ -65,6 +63,8 @@ public:
     // the two swap places in the class instead (#3750, phi)
     static float GetTimeScale() { return ms_fTimeScale; }
     static void SetTimeScale(float fTimeScale) { ms_fTimeScale = fTimeScale; }
+    // libGTASA's place (Timer.h:90), after GetTimeScale and ahead of SetTimeStep (#4475)
+    static float GetTimeStep() { return ms_fTimeStep; }
     // PC's: Android's `timeStep > 0.00001f ? timeStep : 0.00001f` stores either arm with an integer mov, where
     // CPhysical::ApplySpeed and ProcessCollision pick the value on the x87 stack and store it once (#6)
     static void SetTimeStep(float timeStep)

@@ -249,7 +249,8 @@ def build_configuration(configuration, compiled=None, action="build"):
         problems.append(error("modern.py", 5, "build/obj/gta_sa.map or build/rsrc/gta_sa.res is missing: build the "
                                               "Compact configuration once first (ide.cmd build Compact), as "
                                               "modern.py takes the objects' order and the resources from it"))
-    if (configuration == "NormalX32" or compiled) and not os.path.exists(REFERENCE_MAP):
+    # NormalX32 takes its order from the matching build's map; the Link7 configurations link from link/gta_sa.rsp
+    if configuration == "NormalX32" and not os.path.exists(REFERENCE_MAP):
         problems.append(error("link7.py", 5, "build/obj/gta_sa.map is missing: build the Compact configuration once "
                                              "first (ide.cmd build Compact, which is tools/build.py --compact), as "
                                              "link7.py takes the objects' order from its map"))
