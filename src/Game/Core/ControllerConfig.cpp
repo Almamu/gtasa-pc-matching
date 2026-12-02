@@ -1,7 +1,7 @@
 // The functions are defined in the order of their decl_lines in Android's DWARF, the original's (the exe's order is the
 // compiler's, callees first). GetControllerSettingTextKeyBoard (52fe10) keeps its symbol numbers mod 64 in this order
 // (its literals move by 256): it matched while they moved between 8 fewer and 10 more
-// (docs/symptoms/2026-11-14-1955-*); its room is -4..+7 after font.h's two payments (wid: crX's cwprobe --full; its
+// (docs/symptoms/2026-11-14-1955-*); its room is -6..+12 on its own .pch (#4405, count-windows; its
 // TheText key and its literals move apart only with text.h's place or this file's own text)
 #include "controllerconfig.h"
 #include "Pad.h"
@@ -25,57 +25,6 @@
 #include "../SaveLoad/pcsave.h"
 // AllValidWinJoys (win.h) and gtaTranslateShiftKey
 #include "../win/osw.h"
-
-// FAKEMATCH (#4405): count payment. Ped.h no longer brings AnimBlendAssociation.h (Android's and the DWARF's Ped.h
-// don't), which takes 299 symbols from ahead of GetControllerSettingTextKeyBoard's (52fe10) keys, +21 mod 64 where its
-// room is -0..+2. Nothing PC has makes up for it, so this enum, which nothing reads, is invented: its tag and 43
-// enumerators make 44, the middle of that room
-enum eControllerConfigCountPayment
-{
-    CONTROLLERCONFIG_COUNT_PAYMENT_0,
-    CONTROLLERCONFIG_COUNT_PAYMENT_1,
-    CONTROLLERCONFIG_COUNT_PAYMENT_2,
-    CONTROLLERCONFIG_COUNT_PAYMENT_3,
-    CONTROLLERCONFIG_COUNT_PAYMENT_4,
-    CONTROLLERCONFIG_COUNT_PAYMENT_5,
-    CONTROLLERCONFIG_COUNT_PAYMENT_6,
-    CONTROLLERCONFIG_COUNT_PAYMENT_7,
-    CONTROLLERCONFIG_COUNT_PAYMENT_8,
-    CONTROLLERCONFIG_COUNT_PAYMENT_9,
-    CONTROLLERCONFIG_COUNT_PAYMENT_10,
-    CONTROLLERCONFIG_COUNT_PAYMENT_11,
-    CONTROLLERCONFIG_COUNT_PAYMENT_12,
-    CONTROLLERCONFIG_COUNT_PAYMENT_13,
-    CONTROLLERCONFIG_COUNT_PAYMENT_14,
-    CONTROLLERCONFIG_COUNT_PAYMENT_15,
-    CONTROLLERCONFIG_COUNT_PAYMENT_16,
-    CONTROLLERCONFIG_COUNT_PAYMENT_17,
-    CONTROLLERCONFIG_COUNT_PAYMENT_18,
-    CONTROLLERCONFIG_COUNT_PAYMENT_19,
-    CONTROLLERCONFIG_COUNT_PAYMENT_20,
-    CONTROLLERCONFIG_COUNT_PAYMENT_21,
-    CONTROLLERCONFIG_COUNT_PAYMENT_22,
-    CONTROLLERCONFIG_COUNT_PAYMENT_23,
-    CONTROLLERCONFIG_COUNT_PAYMENT_24,
-    CONTROLLERCONFIG_COUNT_PAYMENT_25,
-    CONTROLLERCONFIG_COUNT_PAYMENT_26,
-    CONTROLLERCONFIG_COUNT_PAYMENT_27,
-    CONTROLLERCONFIG_COUNT_PAYMENT_28,
-    CONTROLLERCONFIG_COUNT_PAYMENT_29,
-    CONTROLLERCONFIG_COUNT_PAYMENT_30,
-    CONTROLLERCONFIG_COUNT_PAYMENT_31,
-    CONTROLLERCONFIG_COUNT_PAYMENT_32,
-    CONTROLLERCONFIG_COUNT_PAYMENT_33,
-    CONTROLLERCONFIG_COUNT_PAYMENT_34,
-    CONTROLLERCONFIG_COUNT_PAYMENT_35,
-    CONTROLLERCONFIG_COUNT_PAYMENT_36,
-    CONTROLLERCONFIG_COUNT_PAYMENT_37,
-    CONTROLLERCONFIG_COUNT_PAYMENT_38,
-    CONTROLLERCONFIG_COUNT_PAYMENT_39,
-    CONTROLLERCONFIG_COUNT_PAYMENT_40,
-    CONTROLLERCONFIG_COUNT_PAYMENT_41,
-    CONTROLLERCONFIG_COUNT_PAYMENT_42,
-};
 
 // nothing in the original refers to b70178-b7017b, ahead of the header constants: a placeholder for what's there
 // real name unknown: nothing refers to it: a placeholder for what the original has there (was unk_b70178)

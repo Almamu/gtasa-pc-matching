@@ -83,8 +83,10 @@ one of its own, precompiled.h's with CustomPipelinesCommon.h before CustomCarEnv
 #4475), entryexits.cpp (ENTRYEXITS_PCH_UNITS) with one of its own, precompiled.h's without entryexits.h,
 ColStore.h and loadingscreen.h and with Vector2D.h ahead of matrix.h (src/Game/precompiled_entryexits.h, #4475),
 2dEffect.cpp (EFFECT2D_PCH_UNITS) with one of its own, precompiled.h's and handy.h (src/Game/precompiled_2deffect.h,
-#4399), and those of HANDY_PCH_UNITS with one that holds precompiled.h's headers up to TxdStore.h without matrix.h,
-then handy.h (src/Game/precompiled_handy.h, #4397).
+#4399), ControllerConfig.cpp (CONTROLLERCONFIG_PCH_UNITS) with one of its own, precompiled.h's and
+AnimBlendAssociation.h (src/Game/precompiled_controllerconfig.h, #4405), and those of HANDY_PCH_UNITS with one
+that holds precompiled.h's headers up to TxdStore.h without matrix.h, then handy.h (src/Game/precompiled_handy.h,
+#4397).
 --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py) compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled
 header that file's text instead, for experiments only (2026-11-20, pchbss): its `#include "..."` lines are found from
 src/, and what they reach of src/ is in the cache keys (pch_digest).
@@ -301,6 +303,11 @@ MATHS_PCH_UNITS = [
     # AnimBlendAssociation.h, the run order of CAnimBlendAssocGroup's, CAnimBlendAssociation's and CAnimManager's copies
     # (rw2, pay40)
     "src/Game/Control/replay.cpp",
+    # precompiled.h's, with Route.h read for its IL (FAKEMATCH #4415): 0 to 0 without it. CRect is then parsed by
+    # the unit (QuadTree.h's Rect.h) instead of coming precompiled through entryexits.h and ColStore.h, so
+    # DoesIntersect's copy leads the object (5524e0) and InSector isn't held on it (incB; the empty header gives
+    # the same)
+    "src/Game/Core/QuadTree.cpp",
 ]
 # the units compiled with /FI and /Yu of TLATE_PCH_HEADER, a fourth precompiled header that holds precompiled.h's
 # headers with Timer.h after tag.h, made and used as EMPTY_PCH_HEADER is (user, 2026-11-29, #3751: standing approval for
@@ -340,6 +347,12 @@ SHORT_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_short.h")
 SHORT_PCH_UNITS = [
     # precompiled.h's: 1 to 0, ClearEntryExitStack, with entryexits.h after PostEffects.h
     "src/Game/Control/gamelogic.cpp",
+    # precompiled.h's, with Ped.h read for its IL (FAKEMATCH #4331): 0 to 0 without it. Streaming.h is then parsed
+    # by the unit (Gangs.cpp's fifth line, Android's), ahead of ChooseGangPedModel, which no longer waits for
+    # CStreaming::HasModelLoaded (5de5a0 ahead of Initialise 5de680), and ahead of ClothesBuilder.cpp's OctTree.h,
+    # whose copies (5a4130 on) then follow GetStreamingBuffer and GetStreamingBufferSize (5a4110, 5a4120) (incB)
+    "src/Game/Peds/Gangs.cpp",
+    "src/Game/Clothes/ClothesBuilder.cpp",
     # precompiled.h's: 1 to 0, SetProcessingCutscene, with CutsceneMgr.h ahead of credits.h
     "src/Game/Control/script6.cpp",
     # precompiled.h's: 1 to 0, SetUsesCollisionRecords, with CutsceneMgr.h next to Streaming.h, after Ped.h
@@ -520,6 +533,16 @@ EFFECT2D_PCH_UNITS = [
     # precompiled.h's: own functions 2 out to 0 (RpGeometry2dEffectDestructor, PluginAttach) with the unit in
     # libGTASA's order, so CEffectUserList()'s definition in 2dEffect.cpp (FAKEMATCH #4399) can go
     "src/Game/Renderer/2dEffect.cpp",
+]
+# the units compiled with /FI and /Yu of CONTROLLERCONFIG_PCH_HEADER, a precompiled header of ControllerConfig.cpp's
+# own that holds precompiled.h's headers and then AnimBlendAssociation.h, made and used as EMPTY_PCH_HEADER is (#4405,
+# the user's go-ahead for measured .pch-list changes, 2026-12-01): its symbols put GetControllerSettingTextKeyBoard's
+# (52fe10) key symbols back where Ped.h's include of the header had them, so FAKEMATCH #4405's invented count payment
+# goes. .bss the same
+CONTROLLERCONFIG_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_controllerconfig.h")
+CONTROLLERCONFIG_PCH_UNITS = [
+    # precompiled.h's, with FAKEMATCH #4405's 44-symbol enum: 52fe10's room -7..+1; here, without it: -6..+12
+    "src/Game/Core/ControllerConfig.cpp",
 ]
 # the units compiled with /FI and /Yu of HANDY_PCH_HEADER, a precompiled header that holds precompiled.h's headers up to
 # TxdStore.h without matrix.h (the only one of them that brings Vector.h), then handy.h, made and used as
@@ -1108,8 +1131,8 @@ def second_pch_header(source):
     COLLISION_PCH_HEADER for COLLISION_PCH_UNITS, BUILDING_PCH_HEADER for
     BUILDING_PCH_UNITS, SCRIPT_PCH_HEADER for SCRIPT_PCH_UNITS,
     PIPES_PCH_HEADER for PIPES_PCH_UNITS, ENTRYEXITS_PCH_HEADER for ENTRYEXITS_PCH_UNITS, EFFECT2D_PCH_HEADER for
-    EFFECT2D_PCH_UNITS, HANDY_PCH_HEADER for HANDY_PCH_UNITS, else None (source: a path, or one relative to the
-    root)."""
+    EFFECT2D_PCH_UNITS, CONTROLLERCONFIG_PCH_HEADER for CONTROLLERCONFIG_PCH_UNITS, HANDY_PCH_HEADER for
+    HANDY_PCH_UNITS, else None (source: a path, or one relative to the root)."""
     if uses_empty_pch(source):
         return EMPTY_PCH_HEADER
     relative = os.path.relpath(os.path.join(ROOT, source), ROOT).replace(os.sep, "/")
@@ -1145,6 +1168,8 @@ def second_pch_header(source):
         return ENTRYEXITS_PCH_HEADER
     if relative.lower() in {unit.lower() for unit in EFFECT2D_PCH_UNITS}:
         return EFFECT2D_PCH_HEADER
+    if relative.lower() in {unit.lower() for unit in CONTROLLERCONFIG_PCH_UNITS}:
+        return CONTROLLERCONFIG_PCH_HEADER
     if relative.lower() in {unit.lower() for unit in HANDY_PCH_UNITS}:
         return HANDY_PCH_HEADER
     return None
