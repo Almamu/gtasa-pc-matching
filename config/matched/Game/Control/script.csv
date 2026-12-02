@@ -18,7 +18,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 4634b0,src/Game/Control/script.cpp,?SetMaxSeparation@CPedGroupMembership@@QAEXM@Z,matching,16,90,,,,
 4634c0,src/Game/Control/script.cpp,??1CDecisionMaker@@QAE@XZ,matching,16,90,,,,
 4634d0,src/Game/Control/script.cpp,?SetDefault@CDecisionMaker@@QAEXXZ,matching,32,90,,,,
-4634f0,src/Game/Control/script.cpp,?EmptyScriptFunction1@@YAXXZ,matching,16,90,,,,
+4634f0,src/Game/Control/script.cpp,?Flush@CDecisionMakerTypes@@QAEXXZ,matching,16,90,,,,
 463520,src/Game/Control/script.cpp,?EnableStreaming@CStreaming@@SAXXZ,matching,16,90,,,,
 463530,src/Game/Control/script.cpp,?EmptyScriptFunction2@@YAXXZ,matching,16,90,,,,
 463540,src/Game/Control/script.cpp,??0CTaskSimpleNone@@QAE@XZ,matching,32,90,,,,
@@ -91,7 +91,7 @@ address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funcle
 465000,src/Game/Control/script.cpp,?DoFadeScrewUpCheck@CMissionCleanup@@QAEXXZ,matching,64,90,,,,
 465040,src/Game/Control/script.cpp,?GetAt@?$CPool@VCObject@@VCCutsceneObject@@@@QAEPAVCObject@@H@Z,matching,48,90,,,,
 4650a0,src/Game/Control/script.cpp,??0CDecisionMaker@@QAE@XZ,dual,64,90,,,,
-4650e0,src/Game/Control/script.cpp,?EmptyScriptFunction3@@YAXXZ,matching,16,90,,,,
+4650e0,src/Game/Control/script.cpp,?Init@CDecisionMakerTypes@@QAEXXZ,matching,16,90,,,,
 4650f0,src/Game/Control/script.cpp,??0CDecisionMakerTypes@@AAE@XZ,dual,432,90,837cc0,48,cc,837cc0
 4652a0,src/Game/Control/script.cpp,??0CStuckCarCheck@@QAE@XZ,matching,16,90,,,,
 4652b0,src/Game/Control/script.cpp,??0CMissionCleanup@@QAE@XZ,matching,32,90,,,,

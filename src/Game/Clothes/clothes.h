@@ -1,7 +1,7 @@
 // Partial: declarations are added as decompiled units need them.
 #pragma once
 
-#include "../Animation/AnimManager.h"
+#include "../Animation/AnimManagerData.h"
 #include "../Core/dma.h"
 
 class CPedClothesDesc;

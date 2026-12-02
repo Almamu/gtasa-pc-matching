@@ -34,6 +34,8 @@ these it needs Python 3.8 or later with `capstone`, `deps/`, and GNU ld.
 | `modernlink.py` | `modern.py --link`'s link: the non-matching objects in link7.py's order, the libraries and resources, linked by lld-link (#4684) |
 | `modernrender.py` | `modernlink.py`'s renderers: RWMBR's OpenGL and Vulkan sets compiled for i686 Windows beside PC's D3D9 driver, their shared names prefixed per set and dispatched through a generated table (#4688, #4724) |
 | `vkspirv.py` | `modernrender.py`'s SPIR-V table for the Vulkan renderer, compiled on the host with glslc for the shader flag sets `port/windows/renderer/vulkan-shaders.txt` lists (`--merge`, `--check` with the port's shader logs, #4724) |
+| `linksymbols.py` | Each build's symbols file next to its exe, `address name` lines from its own map or ELF (`build/gta_sa.symbols.txt`, `build/link7/gta_sa_nonmatching.symbols.txt`, `build/modern/gta_sa.symbols.txt`, the Linux port's `gta_sa.symbols.txt`), run by `build.py`, `link7.py --nonmatching`, `modern.py --link` and the port's CMake (#4750) |
+| `export-symbols.py` | Writes the functions' and data's names, by address, for IDA, Ghidra or x64dbg, without a build (`build/gta_sa.symbols.config.txt`; `--format`, `--demangle`); `linksymbols.py` uses its names and its check for the matching build |
 
 ## Getting the toolchain
 
@@ -79,7 +81,6 @@ these it needs Python 3.8 or later with `capstone`, `deps/`, and GNU ld.
 | `find-rewritten.py` | Lists the functions the crack rewrote, into `config/rewritten.csv` |
 | `gen-asm.py` | Disassembles the game into `asm/` and writes `config/link.txt` |
 | `idb-dump.py` | Dumps an IDA database's names and cross references without IDA |
-| `export-symbols.py` | Writes the functions' and data's names, by address, for IDA, Ghidra or x64dbg (`build/gta_sa.symbols.txt`; `--format`, `--demangle`) |
 | `cheat-keys.py` | Writes `src/Game/Control/CheatKeys.h` |
 | `model-ids.py` | Writes `src/Game/Core/ModelIds.h` from the game's data files |
 | `vendor-thirdparty.py` | Re-creates a library of `thirdparty/` from its release, or diffs it |

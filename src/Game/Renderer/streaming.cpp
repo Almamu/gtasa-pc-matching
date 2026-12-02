@@ -19,8 +19,8 @@
 // put them here.
 // 406cd0: the original has the first stub after math.h's sqrtf copy (406cc0) and ahead of CMaths::Floor's (406ce0),
 // ahead of every own header's copies. The unit is compiled with its own precompiled header
-// (build.STREAMING_PCH_UNITS), whose order puts the maths headers' copies, and CTimer's, CAnimManager's, CFileMgr's,
-// Streaming.h's, CRenderer's and CCutsceneMgr's, among the ones of the headers below; with it, any place ahead of
+// (build.STREAMING_PCH_UNITS), whose order puts the maths headers' copies, and CTimer's, CAnimManager's, CFileMgr's
+// and Streaming.h's, among the ones of the headers below; with it, any place ahead of
 // Camera.h's line puts CMaths', CVector's, CCamera::GetMatrix's and CBaseModelInfo's copies (406ce0-406e30) in the
 // original's order. math.h's three (406c90-406cc0) and CBoundingBox::GetBoundRadius's (406d40) still come after the
 // stub: no place gives the unit enough IL of its own ahead of it without copies (lc3, #4475)
@@ -32,6 +32,11 @@ void EmptyStreamingFunction0() // real name unknown: an empty function nothing c
 #include "../ModelInfo/ModelInfo.h"  // 406dd0-406e30 CBaseModelInfo's (BaseModelInfo.h)
 #include "../Peds/PopCycle.h"  // 406e60 CPopCycle::ShouldDealerBeStreamedIn
 #include "../Peds/population.h"  // 406e80-406f50 CPopulation's
+// carctrl.h ahead of Entity.h, as Android's streaming.cpp has it (:40, :44): its IL takes the unit past
+// CAnimManager::GetAnimationBlock's offset in the .pch (precompiled_streaming.h has AnimManager.h right after Timer.h),
+// so that copy (406f90) comes after CPopulation's and ahead of CEntity's, as the original's run has it (include order
+// fitted to the original's layout, cen13, #4475)
+#include "../Control/carctrl.h"
 #include "../Core/Entity.h"  // 406fa0-407020 CEntity's
 #include "../Control/script.h"  // 407060 CStreamedScripts::GetNumUsersOfStreamedScript
 // Streaming.h declares it (see there). Its body is the unit's own text, here: an (RV) form (was FAKEMATCH #4199;
@@ -54,7 +59,14 @@ inline void CStreaming::RequestTxd(int32 index, int32 flags) { RequestModel(inde
 void EmptyStreamingFunction1() // real name unknown: an empty function nothing calls (was sub_407140)
 {
 }
+// zones.h is precompiled (precompiled_streaming.h), so this line is a repeat. CTheZones::GetLevelPlayerIsIn's copy
+// (407150) comes once the unit's own IL passes its offset in the .pch, and these two lines move it there. They are
+// Android's relative order (zones.h, Radar.h, CutsceneObject.h, Object.h, ..., General.h): their IL puts it after
+// EmptyStreamingFunction1 and ahead of CGeneral's copies, as the original's run has it. This include order is
+// fitted to the original's layout (cen13, #4475)
 #include "../Core/zones.h"  // 407150 CTheZones::GetLevelPlayerIsIn
+#include "../Objects/CutsceneObject.h"
+#include "../Objects/Object.h"
 #include "../Core/General.h"  // 407160-407180 CGeneral's
 #include "../ModelInfo/ClumpModelInfo.h"  // 4071c0 CClumpModelInfo::SetHasComplexHierarchy
 #include "../Vehicles/Vehicle.h"  // 4071e0 CVehicle::GetVehicleType
@@ -71,16 +83,16 @@ void EmptyStreamingFunction2() // real name unknown: an empty function nothing c
 void EmptyStreamingFunction3() // real name unknown: an empty function nothing calls (was sub_407350)
 {
 }
+#include "../Core/Renderer.h"  // 407360-407380 CRenderer's
+#include "../Animation/CutsceneMgr.h"  // 407390 CCutsceneMgr::IsCutsceneProcessing
 #include "../ModelInfo/VehicleModelInfo.h"  // 4073a0-4073d0 CVehicleModelInfo's
 #include "../Control/replay.h"  // 4073e0 CReplay::IsPlayingBack
 #include "../Core/LoadMonitor.h"  // 4073f0 CLoadMonitor::SetTimeForThisFrame
 #include "../Control/cheat.h"  // 407400-407410 CCheat's
 #include "../Animation/AnimManager.h"
-#include "../Animation/CutsceneMgr.h"
 #include "../Buildings/Building.h"
 #include "../Buildings/IplStore.h"
 #include "../Collision/ColStore.h"
-#include "../Control/carctrl.h"
 #include "../Control/gangwars.h"
 #include "../Control/pathfind.h"
 #include "../Control/record.h"
@@ -94,15 +106,12 @@ void EmptyStreamingFunction3() // real name unknown: an empty function nothing c
 #include "../Core/KeyGen.h"
 #include "../Core/ModelIndices.h"
 #include "../Core/Pad.h"
-#include "../Core/Renderer.h"
 #include "../Core/Timer.h"
 #include "../Core/player.h"
 #include "../FrontEnd/Radar.h"
 #include "../FrontEnd/loadingscreen.h"
 #include "../Maths/Maths.h"
 #include "../ModelInfo/AtomicModelInfo.h"
-#include "../Objects/CutsceneObject.h"
-#include "../Objects/Object.h"
 #include "../Peds/Ped.h"
 #include "../Peds/PlayerPed.h"
 #include "../Peds/copped.h"

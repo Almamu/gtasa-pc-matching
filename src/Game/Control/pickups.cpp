@@ -1,3 +1,8 @@
+// Weapon.h ahead of TaskJumpFall.h (which brings in Physical.h through Ped.h): the original has Weapon.h's
+// WeaponGroupSharesAmmo copy (454920) ahead of Physical.h's SetIgnoresExplosions (454940), and its object has Camera.h's
+// _$E initialiser that nothing here reads, so it parsed Camera.h, and the Weapon.h and Physical.h that need it, itself
+// (rule E1, #4475). Include order fitted to the original's layout
+#include "../Weapons/Weapon.h"
 #include "../Task/TaskJumpFall.h"
 #include "../Core/Pad.h"
 // ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
@@ -39,7 +44,6 @@
 #include "../Renderer/font.h"
 #include "../skeleton/skeleton.h"
 #include "../Core/Debug.h"
-#include "../Weapons/Weapon.h"
 #include "../Weapons/WeaponInfo.h"
 #include "../Renderer/Streaming.h"
 #include "../FrontEnd/hud.h"

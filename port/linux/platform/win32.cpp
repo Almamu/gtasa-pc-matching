@@ -12,6 +12,7 @@
 #include <fcntl.h>
 #include <fnmatch.h>
 #include <pthread.h>
+#include <set>
 #include <stdio.h>
 #include <string>
 #include <sys/stat.h>
@@ -47,10 +48,30 @@ namespace {
 
 enum HandleKind { HANDLE_FILE, HANDLE_THREAD, HANDLE_SEMAPHORE, HANDLE_FIND };
 
+// The handles not yet closed. Windows fails a call given a handle that isn't one (INVALID_HANDLE_VALUE, NULL, a closed
+// one) with ERROR_INVALID_HANDLE; a pointer can't tell, so each handle is listed while it lives. Made on first use: a
+// static constructor elsewhere may make a handle before this unit's own have run
+pthread_mutex_t liveLock = PTHREAD_MUTEX_INITIALIZER;
+std::set<const void *> &LiveHandles()
+{
+    static std::set<const void *> *live = new std::set<const void *>;
+    return *live;
+}
+
 struct Handle {
     HandleKind kind;
-    explicit Handle(HandleKind kind) : kind(kind) {}
-    virtual ~Handle() {}
+    explicit Handle(HandleKind kind) : kind(kind)
+    {
+        pthread_mutex_lock(&liveLock);
+        LiveHandles().insert(this);
+        pthread_mutex_unlock(&liveLock);
+    }
+    virtual ~Handle()
+    {
+        pthread_mutex_lock(&liveLock);
+        LiveHandles().erase(this);
+        pthread_mutex_unlock(&liveLock);
+    }
 };
 
 struct FileHandle : Handle {
@@ -140,6 +161,31 @@ std::string MatchComponent(const std::string &folder, const std::string &name)
     closedir(dir);
     return found;
 }
+
+// Win32's ERROR_INVALID_HANDLE
+const DWORD ERROR_INVALID_HANDLE_CODE = 6;
+
+// A call's handle as a live one of its kind (any kind for HANDLE_ANY), or NULL with ERROR_INVALID_HANDLE, as Windows
+// fails a call given INVALID_HANDLE_VALUE, NULL, a closed handle or another kind of object. PC's callers don't always
+// test CreateFileA's result (CAETrackLoader::ReadTrackHeader reads from a stream whose open failed): Windows lets
+// them off, and so does this (#4758)
+const int HANDLE_ANY = -1;
+Handle *LiveHandle(HANDLE object, int kind)
+{
+    bool live = false;
+    if (object && object != INVALID_HANDLE_VALUE) {
+        pthread_mutex_lock(&liveLock);
+        live = LiveHandles().count(object) != 0;
+        pthread_mutex_unlock(&liveLock);
+    }
+    if (!live || (kind != HANDLE_ANY && static_cast<Handle *>(object)->kind != kind)) {
+        lastError = ERROR_INVALID_HANDLE_CODE;
+        return NULL;
+    }
+    return static_cast<Handle *>(object);
+}
+
+FileHandle *AsFile(HANDLE object) { return static_cast<FileHandle *>(LiveHandle(object, HANDLE_FILE)); }
 
 }  // namespace
 
@@ -242,7 +288,11 @@ HANDLE WINAPI CreateFileA(LPCSTR name, DWORD access, DWORD, LPSECURITY_ATTRIBUTE
         flags |= O_CREAT | O_TRUNC;
     int fd = open(ResolvePath(name).c_str(), flags, 0644);
     if (fd < 0) {
-        lastError = FromErrno(errno);
+        int error = errno;
+        if (getenv("GTASA_PORT_TRACE"))
+            fprintf(stderr, "CreateFileA: no %s (%s): %s\n", name ? name : "(null)", ResolvePath(name).c_str(),
+                    strerror(error));
+        lastError = FromErrno(error);
         return INVALID_HANDLE_VALUE;
     }
     return new FileHandle(fd);
@@ -250,7 +300,15 @@ HANDLE WINAPI CreateFileA(LPCSTR name, DWORD access, DWORD, LPSECURITY_ATTRIBUTE
 
 BOOL WINAPI ReadFile(HANDLE file, LPVOID buffer, DWORD size, LPDWORD read, LPOVERLAPPED)
 {
-    ssize_t done = ::read(static_cast<FileHandle *>(file)->fd, buffer, size);
+    FileHandle *handle = AsFile(file);
+    if (!handle) {
+        if (read)
+            *read = 0;
+        return FALSE;
+    }
+    ssize_t done = ::read(handle->fd, buffer, size);
+    if (done < 0)
+        lastError = FromErrno(errno);
     if (read)
         *read = done < 0 ? 0 : (DWORD)done;
     return done >= 0;
@@ -258,7 +316,15 @@ BOOL WINAPI ReadFile(HANDLE file, LPVOID buffer, DWORD size, LPDWORD read, LPOVE
 
 BOOL WINAPI WriteFile(HANDLE file, LPCVOID buffer, DWORD size, LPDWORD written, LPOVERLAPPED)
 {
-    ssize_t done = ::write(static_cast<FileHandle *>(file)->fd, buffer, size);
+    FileHandle *handle = AsFile(file);
+    if (!handle) {
+        if (written)
+            *written = 0;
+        return FALSE;
+    }
+    ssize_t done = ::write(handle->fd, buffer, size);
+    if (done < 0)
+        lastError = FromErrno(errno);
     if (written)
         *written = done < 0 ? 0 : (DWORD)done;
     return done >= 0;
@@ -266,19 +332,31 @@ BOOL WINAPI WriteFile(HANDLE file, LPCVOID buffer, DWORD size, LPDWORD written, 
 
 DWORD WINAPI SetFilePointer(HANDLE file, LONG distance, LONG *distanceHigh, DWORD method)
 {
+    FileHandle *handle = AsFile(file);
+    if (!handle)
+        return INVALID_FILE_SIZE;  // INVALID_SET_FILE_POINTER
     off_t offset = distanceHigh ? (off_t)(((long long)*distanceHigh << 32) | (DWORD)distance) : distance;
     int whence = method == FILE_CURRENT ? SEEK_CUR : method == FILE_END ? SEEK_END : SEEK_SET;
-    off_t result = lseek(static_cast<FileHandle *>(file)->fd, offset, whence);
+    off_t result = lseek(handle->fd, offset, whence);
+    if (result < 0) {
+        lastError = errno == EINVAL ? 131 : FromErrno(errno);  // ERROR_NEGATIVE_SEEK
+        return INVALID_FILE_SIZE;
+    }
     if (distanceHigh)
         *distanceHigh = 0;
-    return result < 0 ? INVALID_FILE_SIZE : (DWORD)result;
+    return (DWORD)result;
 }
 
 DWORD WINAPI GetFileSize(HANDLE file, LPDWORD sizeHigh)
 {
-    struct stat info;
-    if (fstat(static_cast<FileHandle *>(file)->fd, &info) != 0)
+    FileHandle *handle = AsFile(file);
+    if (!handle)
         return INVALID_FILE_SIZE;
+    struct stat info;
+    if (fstat(handle->fd, &info) != 0) {
+        lastError = FromErrno(errno);
+        return INVALID_FILE_SIZE;
+    }
     if (sizeHigh)
         *sizeHigh = 0;
     return (DWORD)info.st_size;
@@ -348,6 +426,8 @@ HANDLE WINAPI FindFirstFileA(LPCSTR pattern, LPWIN32_FIND_DATAA data)
 
 BOOL WINAPI FindNextFileA(HANDLE object, LPWIN32_FIND_DATAA data)
 {
+    if (!LiveHandle(object, HANDLE_FIND))
+        return FALSE;
     FindHandle *find = static_cast<FindHandle *>(object);
     if (find->next >= find->names.size()) {
         lastError = 18;  // ERROR_NO_MORE_FILES
@@ -359,7 +439,7 @@ BOOL WINAPI FindNextFileA(HANDLE object, LPWIN32_FIND_DATAA data)
 
 BOOL WINAPI FindClose(HANDLE object)
 {
-    if (!object || object == INVALID_HANDLE_VALUE)
+    if (!LiveHandle(object, HANDLE_FIND))
         return FALSE;
     delete static_cast<FindHandle *>(object);
     return TRUE;
@@ -367,9 +447,9 @@ BOOL WINAPI FindClose(HANDLE object)
 
 BOOL WINAPI CloseHandle(HANDLE object)
 {
-    if (!object || object == INVALID_HANDLE_VALUE)
+    Handle *handle = LiveHandle(object, HANDLE_ANY);
+    if (!handle)
         return FALSE;
-    Handle *handle = static_cast<Handle *>(object);
     if (handle->kind == HANDLE_THREAD) {
         ThreadHandle *thread = static_cast<ThreadHandle *>(handle);
         if (thread->started)

@@ -257,6 +257,10 @@ set_source_files_properties(${JPEG_SOURCES} PROPERTIES LANGUAGE CXX COMPILE_OPTI
 add_library(gtasa_thirdparty OBJECT ${JPEG_SOURCES} ${ZLIB_SOURCES} ${PNG_SOURCES})
 target_link_libraries(gtasa_thirdparty PRIVATE gtasa_port_flags)
 target_include_directories(gtasa_thirdparty PRIVATE ${THIRDPARTY_OUT}/zlib-1.1.3)
+# the game's jpeg.cpp against libjpeg's own jpeglib.h: src/Game/jpeg/jpeglib.h is i386's layout, written from the exe
+# (a 0x168-byte jpeg_compress_struct, a 0x84-byte jpeg_error_mgr), which libjpeg refuses on x86-64 and arm64
+target_compile_definitions(gtasa_game PRIVATE GTASA_PORT_IJG_JPEGLIB)
+target_include_directories(gtasa_game SYSTEM PRIVATE ${THIRDPARTY_OUT}/jpeg-6b)
 target_compile_definitions(gtasa_thirdparty PRIVATE PNG_USER_MEM_SUPPORTED PNG_NO_STDIO PNG_NO_PROGRESSIVE_READ
                            PNG_NO_WRITE_tIME)
 target_compile_options(gtasa_thirdparty PRIVATE -w)
@@ -349,17 +353,6 @@ if(GLESV2_FOUND)
                               ${RQ_VULKAN_SOURCES} PROPERTIES COMPILE_OPTIONS "-std=gnu++11;-w")
   set(RQ_BACKEND_LIST "")
   set(RQ_BACKEND_OBJECTS)
-  # the backends' relocatable link (tools/prefix-backend.py): the compiler with the target's options, and in a cross
-  # build (cmake/aarch64-linux-gnu.cmake) its target and the executable's linker (lld), or the build machine's ld
-  # takes the aarch64 objects as its own (#4719)
-  set(RQ_LINK "${CMAKE_CXX_COMPILER} ${GTASA_ARCH_OPTIONS}")
-  if(CMAKE_CXX_COMPILER_TARGET)
-    string(APPEND RQ_LINK " --target=${CMAKE_CXX_COMPILER_TARGET}")
-    string(REGEX MATCH "-fuse-ld=[^ ]+" rq_linker "${CMAKE_EXE_LINKER_FLAGS}")
-    if(rq_linker)
-      string(APPEND RQ_LINK " ${rq_linker}")
-    endif()
-  endif()
   foreach(backend ${RQ_BACKENDS})
     string(REPLACE "|" ";" fields "${backend}")
     list(GET fields 0 name)
@@ -376,16 +369,22 @@ if(GLESV2_FOUND)
     target_include_directories(gtasa_rq_${name} PRIVATE ${RENDERER_DIR} ${ROOT}/src/Game ${ROOT}/src/RenderWare)
     target_compile_definitions(gtasa_rq_${name} PRIVATE "RQ_BACKEND_DESCRIPTION=\"${description}\""
                                RQ_BACKEND_VULKAN_WINDOW=${vulkan_window})
-    set(out ${CMAKE_CURRENT_BINARY_DIR}/rq/rq_${name}.o)
-    add_custom_command(OUTPUT ${out}
+    # the set's objects renamed one by one into rq/<name>/ (tools/prefix-backend.py), under their own file names
+    set(out_dir ${CMAKE_CURRENT_BINARY_DIR}/rq/${name})
+    set(outs)
+    foreach(source ${${sources}} ${RQ_DIR}/RQBackendTable.cpp)
+      get_filename_component(source_name ${source} NAME)
+      list(APPEND outs ${out_dir}/${source_name}${CMAKE_CXX_OUTPUT_EXTENSION})
+    endforeach()
+    add_custom_command(OUTPUT ${outs}
       COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/prefix-backend.py --prefix ${prefix}
-              --out ${out} --link "${RQ_LINK}" --nm ${CMAKE_NM}
+              --out-dir ${out_dir} --nm ${CMAKE_NM}
               --objcopy ${CMAKE_OBJCOPY} --dispatchers $<TARGET_OBJECTS:gtasa_rq_dispatch>
               $<TARGET_OBJECTS:gtasa_rq_${name}>
       DEPENDS gtasa_rq_${name} gtasa_rq_dispatch $<TARGET_OBJECTS:gtasa_rq_${name}>
               $<TARGET_OBJECTS:gtasa_rq_dispatch> ${CMAKE_CURRENT_SOURCE_DIR}/tools/prefix-backend.py
       COMMAND_EXPAND_LISTS VERBATIM)
-    list(APPEND RQ_BACKEND_OBJECTS ${out})
+    list(APPEND RQ_BACKEND_OBJECTS ${outs})
   endforeach()
   file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/rq)
   file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/rq/rq_backends.h.new
@@ -447,7 +446,7 @@ endif()
 set(PLATFORM_GAME_SOURCES platform/osw_linux.cpp platform/cdstream_linux.cpp platform/aliases.cpp ${WINDOW_SOURCE}
     ${RENDER_SOURCE})
 set(PLATFORM_SOURCES platform/win32.cpp platform/crt.c platform/paths.cpp platform/settings.cpp platform/dinput_port.cpp
-    ${MOVIE_SOURCE}
+    platform/diagnostics.cpp ${MOVIE_SOURCE}
     ${PLATFORM_GAME_SOURCES})
 if(USERTRACKS_FFMPEG)
   list(APPEND PLATFORM_SOURCES ${USERTRACKS_SOURCE})
@@ -473,6 +472,8 @@ foreach(source ${PLATFORM_GAME_SOURCES})
 endforeach()
 if(SDL2_FOUND)
   target_link_libraries(gtasa_platform PRIVATE PkgConfig::SDL2)
+  # the start-up diagnostics line and --diagnose (#4745): SDL's video drivers and GL paths
+  set_property(SOURCE platform/diagnostics.cpp APPEND PROPERTY COMPILE_DEFINITIONS GTASA_PORT_SDL2)
 endif()
 if(VULKAN_FOUND)
   # the window made for Vulkan, and its surface (platform/window_sdl2.cpp)
@@ -495,9 +496,17 @@ endif()
 add_executable(gta_sa $<TARGET_OBJECTS:gtasa_game> $<TARGET_OBJECTS:gtasa_renderware>
                $<TARGET_OBJECTS:gtasa_thirdparty> $<TARGET_OBJECTS:gtasa_platform> ${RENDERER_OBJECTS})
 set_target_properties(gta_sa PROPERTIES LINKER_LANGUAGE CXX)
-target_link_libraries(gta_sa PRIVATE gtasa_port_flags pthread m)
+# dl: diagnostics.cpp opens the GL, EGL and Vulkan libraries it reports on (#4745)
+target_link_libraries(gta_sa PRIVATE gtasa_port_flags pthread m ${CMAKE_DL_LIBS})
 if(APPLE)
   include(${ROOT}/port/macos/bundle.cmake)
+endif()
+# the exe's symbols file next to it, gta_sa.symbols.txt, from its own symbol table (#4750): `address name` lines at
+# the link's base, for a modding framework or a debugger. A failure fails the build, saying why
+if(NOT APPLE)
+  add_custom_command(TARGET gta_sa POST_BUILD
+    COMMAND ${Python3_EXECUTABLE} ${ROOT}/tools/linksymbols.py $<TARGET_FILE:gta_sa>
+    VERBATIM)
 endif()
 if(SDL2_FOUND)
   target_link_libraries(gta_sa PRIVATE PkgConfig::SDL2)
@@ -521,3 +530,10 @@ endif()
 # the platform units, compiled as they are: not built by default, there for compile-report.py's count
 add_library(gtasa_survey OBJECT EXCLUDE_FROM_ALL ${SURVEY_SOURCES})
 target_link_libraries(gtasa_survey PRIVATE gtasa_port_flags)
+
+# The Win32 shim's own test (ctest --test-dir build/linux): its file calls on a handle that isn't an open file fail
+# as on Windows (#4758)
+enable_testing()
+add_executable(win32_handles_test tests/win32_handles.cpp platform/win32.cpp)
+target_link_libraries(win32_handles_test PRIVATE gtasa_port_flags pthread)
+add_test(NAME win32_handles COMMAND win32_handles_test)

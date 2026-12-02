@@ -18,6 +18,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <string>
+#include <vector>
+
 #include "dialog_font.h"
 
 namespace {
@@ -26,7 +29,11 @@ namespace {
 const Uint32 FACE = 0xd4d0c8, LIGHT = 0xffffff, SHADOW = 0x808080, DARK = 0x404040, BLACK = 0x000000,
              WHITE = 0xffffff, HIGHLIGHT = 0x0a246a, GREYTEXT = 0x808080;
 
-const int WIDTH = 384, HEIGHT = 200;
+// the window's height grows by the note's lines (#4745): what the last start's renderer said, under the lists
+const int WIDTH = 384, BASE_HEIGHT = 200, NOTE_LINES = 3, NOTE_COLUMNS = (WIDTH - 24) / 8,
+          MAX_HEIGHT = BASE_HEIGHT + NOTE_LINES * 16 + 8;
+int HEIGHT = BASE_HEIGHT;
+const Uint32 NOTE = 0x800000;  // a dark red
 const int GLYPH_W = 8, GLYPH_H = 16, ROW_H = 18;
 
 struct Rect
@@ -37,20 +44,64 @@ struct Rect
 
 enum Control { COMBO_DISPLAY, COMBO_MODE, COMBO_RENDERER, BUTTON_OK, BUTTON_EXIT, NUM_CONTROLS };
 
-const Rect controls[NUM_CONTROLS] = {
+Rect controls[NUM_CONTROLS] = {
     {12, 34, 360, 22}, {12, 62, 360, 22}, {12, 114, 360, 22}, {64, 160, 88, 26}, {232, 160, 88, 26},
 };
+const int BUTTON_Y = 160;
+
+// the note, wrapped at spaces into at most NOTE_LINES lines (the last cut short with "...")
+std::vector<std::string> noteLines;
+
+void WrapNote(const char *note)
+{
+    noteLines.clear();
+    std::string rest = note;
+    while (!rest.empty() && (int)noteLines.size() < NOTE_LINES) {
+        size_t cut = rest.size();
+        if ((int)cut > NOTE_COLUMNS) {
+            cut = rest.rfind(' ', NOTE_COLUMNS);
+            if (cut == std::string::npos || cut == 0)
+                cut = NOTE_COLUMNS;
+        }
+        std::string line = rest.substr(0, cut);
+        rest.erase(0, cut);
+        while (!rest.empty() && rest[0] == ' ')
+            rest.erase(0, 1);
+        if (!rest.empty() && (int)noteLines.size() == NOTE_LINES - 1)
+            line = line.substr(0, NOTE_COLUMNS - 3) + "...";
+        noteLines.push_back(line);
+    }
+    int extra = noteLines.empty() ? 0 : (int)noteLines.size() * 16 + 8;
+    HEIGHT = BASE_HEIGHT + extra;
+    controls[BUTTON_OK].y = controls[BUTTON_EXIT].y = BUTTON_Y + extra;
+}
 
 struct State
 {
     PortSelectionDialog *dialog;
-    Uint32 pixels[WIDTH * HEIGHT];
+    Uint32 pixels[WIDTH * MAX_HEIGHT];
     int focus;
     int open;    // the combo whose list is open, or -1
     int hot;     // the open list's item under the mouse (or chosen by the keys)
     int scroll;  // the open list's first item shown
     int pressed; // the button held down, or -1
+    // keys already down when the window opened or gained the focus: not presses in it until released (below)
+    bool held[SDL_NUM_SCANCODES];
 };
+
+// A key that is down when the window opens or gains the focus wasn't pressed in it: one still held from what started
+// the game (the Enter that ran it), or one the X server keeps down (a test's XTEST press whose release went nowhere once
+// the window it closed was gone). SDL sends a KEYDOWN for each such key when the window gains the focus, which was
+// taken as OK or EXIT at once, so the window closed before it was seen (rv9's second start). A Win32 dialog gets no
+// WM_KEYDOWN for a key pressed before it had the focus. Such a key counts again once it's released.
+void MarkHeldKeys(State &s)
+{
+    int count = 0;
+    const Uint8 *keys = SDL_GetKeyboardState(&count);
+    for (int i = 0; i < count && i < SDL_NUM_SCANCODES; i++)
+        if (keys[i])
+            s.held[i] = true;
+}
 
 void Fill(State &s, int x, int y, int w, int h, Uint32 colour)
 {
@@ -205,6 +256,8 @@ void Draw(State &s)
     DrawCombo(s, COMBO_DISPLAY);
     DrawCombo(s, COMBO_MODE);
     DrawCombo(s, COMBO_RENDERER);
+    for (size_t i = 0; i < noteLines.size(); i++)
+        Text(s, 12, 144 + (int)i * 16, noteLines[i].c_str(), NOTE);
     DrawButton(s, BUTTON_OK, "OK");
     DrawButton(s, BUTTON_EXIT, "EXIT");
     DrawOpenList(s);
@@ -300,9 +353,13 @@ bool PortWindowSelectionDialog(PortSelectionDialog *dialog)
     s.focus = COMBO_DISPLAY;
     s.open = -1;
     s.pressed = -1;
+    memset(s.held, 0, sizeof(s.held));
     const char *automatic = getenv("GTASA_PORT_SELECT");
     const char *shot = getenv("GTASA_PORT_SELECT_SHOT");
     const char *openList = getenv("GTASA_PORT_SELECT_OPEN");
+    WrapNote(dialog->note);
+    if (dialog->note[0])
+        fprintf(stderr, "selection: %s\n", dialog->note);
 
     SDL_Window *window = SDL_CreateWindow("Device Selection", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, WIDTH,
                                           HEIGHT, SDL_WINDOW_HIDDEN);
@@ -323,6 +380,8 @@ bool PortWindowSelectionDialog(PortSelectionDialog *dialog)
     }
     SDL_ShowWindow(window);
     SDL_RaiseWindow(window);
+    SDL_PumpEvents();
+    MarkHeldKeys(s);
 
     if (openList && atoi(openList) >= 0 && atoi(openList) < 3)
         Open(s, atoi(openList));
@@ -355,6 +414,8 @@ bool PortWindowSelectionDialog(PortSelectionDialog *dialog)
         case SDL_WINDOWEVENT:
             if (event.window.event == SDL_WINDOWEVENT_CLOSE)
                 result = 0;
+            else if (event.window.event == SDL_WINDOWEVENT_FOCUS_GAINED)
+                MarkHeldKeys(s);
             break;
         case SDL_MOUSEMOTION:
             if (s.open >= 0) {
@@ -407,8 +468,14 @@ bool PortWindowSelectionDialog(PortSelectionDialog *dialog)
                 s.pressed = -1;
             }
             break;
+        case SDL_KEYUP:
+            if (event.key.keysym.scancode < SDL_NUM_SCANCODES)
+                s.held[event.key.keysym.scancode] = false;
+            break;
         case SDL_KEYDOWN: {
             SDL_Keycode key = event.key.keysym.sym;
+            if (event.key.keysym.scancode < SDL_NUM_SCANCODES && s.held[event.key.keysym.scancode])
+                break;  // down since before the window had it (MarkHeldKeys)
             // a held key repeats only in the lists (as a combo box's Up and Down do)
             if (event.key.repeat && key != SDLK_UP && key != SDLK_DOWN)
                 break;
@@ -457,5 +524,7 @@ bool PortWindowSelectionDialog(PortSelectionDialog *dialog)
     SDL_DestroyTexture(texture);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
+    // the game's start from here: the trace's gaps between event pumps count from the window's close (#4742)
+    PortWindowKeepAlive("the selection window's close");
     return result != 0;
 }

@@ -34,18 +34,31 @@ public:
     // libGTASA's DWARF declares this (AEDataStream.h:43); no libGTASA unit defines it
     void SetStartOffset(unsigned long);
 
+    // The eight E_NOTIMPL methods are written in the class: the original has their copies right after the
+    // destructor and ahead of ??_G (4dc4d0-4dc540), the place cl 13 gives the inline virtuals of the vtable the
+    // destructor stores, where out-of-line definitions would come at their own place, ahead of ISequentialStream()
+    // (fitted from the original's copy run, as this is PC-only)
     HRESULT STDMETHODCALLTYPE QueryInterface(REFIID riid, void **ppvObject);
     ULONG STDMETHODCALLTYPE AddRef();
     ULONG STDMETHODCALLTYPE Release();
     HRESULT STDMETHODCALLTYPE Read(void *pv, ULONG cb, ULONG *pcbRead);
-    HRESULT STDMETHODCALLTYPE Write(const void *pv, ULONG cb, ULONG *pcbWritten);
+    HRESULT STDMETHODCALLTYPE Write(const void *pv, ULONG cb, ULONG *pcbWritten) { return E_NOTIMPL; }
     HRESULT STDMETHODCALLTYPE Seek(LARGE_INTEGER dlibMove, DWORD dwOrigin, ULARGE_INTEGER *plibNewPosition);
-    HRESULT STDMETHODCALLTYPE SetSize(ULARGE_INTEGER libNewSize);
-    HRESULT STDMETHODCALLTYPE CopyTo(IStream *pstm, ULARGE_INTEGER cb, ULARGE_INTEGER *pcbRead, ULARGE_INTEGER *pcbWritten);
-    HRESULT STDMETHODCALLTYPE Commit(DWORD grfCommitFlags);
-    HRESULT STDMETHODCALLTYPE Revert();
-    HRESULT STDMETHODCALLTYPE LockRegion(ULARGE_INTEGER libOffset, ULARGE_INTEGER cb, DWORD dwLockType);
-    HRESULT STDMETHODCALLTYPE UnlockRegion(ULARGE_INTEGER libOffset, ULARGE_INTEGER cb, DWORD dwLockType);
+    HRESULT STDMETHODCALLTYPE SetSize(ULARGE_INTEGER libNewSize) { return E_NOTIMPL; }
+    HRESULT STDMETHODCALLTYPE CopyTo(IStream *pstm, ULARGE_INTEGER cb, ULARGE_INTEGER *pcbRead, ULARGE_INTEGER *pcbWritten)
+    {
+        return E_NOTIMPL;
+    }
+    HRESULT STDMETHODCALLTYPE Commit(DWORD grfCommitFlags) { return E_NOTIMPL; }
+    HRESULT STDMETHODCALLTYPE Revert() { return E_NOTIMPL; }
+    HRESULT STDMETHODCALLTYPE LockRegion(ULARGE_INTEGER libOffset, ULARGE_INTEGER cb, DWORD dwLockType)
+    {
+        return E_NOTIMPL;
+    }
+    HRESULT STDMETHODCALLTYPE UnlockRegion(ULARGE_INTEGER libOffset, ULARGE_INTEGER cb, DWORD dwLockType)
+    {
+        return E_NOTIMPL;
+    }
     HRESULT STDMETHODCALLTYPE Stat(STATSTG *pstatstg, DWORD grfStatFlag);
-    HRESULT STDMETHODCALLTYPE Clone(IStream **ppstm);
+    HRESULT STDMETHODCALLTYPE Clone(IStream **ppstm) { return E_NOTIMPL; }
 };

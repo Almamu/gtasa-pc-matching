@@ -286,6 +286,11 @@ RwBool _rwOpenGLCameraBeginUpdate(void *out, void *cam, RwInt32 in)
         EMU_QUEUE1(rqSetWindingOrder, unsigned int, WO_CW);
     }
 
+    // PC: D3D9's pixel centres, at whole coordinates where GL's are half way: the view half a pixel right and down
+    // (in clip space, ahead of the camera texture's turn), as Im2D's (baim2dgl.cpp), so what a camera texture holds is
+    // where PC's had it for the 2D passes over it (CShadowCamera's) and the texture coordinates that project it (#4744)
+    emu_glTranslatef(1.0f / frameBuffer->width, -1.0f / frameBuffer->height, 0.0f);
+
     vw = &camera->viewWindow;
     voffset = &camera->viewOffset;
 

@@ -15,6 +15,13 @@ void PortRendererSetBackBufferSize(int width, int height);
 // making it current on the calling thread or none (GL's; Vulkan's device has no current thread)
 bool PortRendererCreateContext();
 void PortRendererMakeCurrent(bool current);
+// rwmbr_os.cpp, for the backends (#4745): why the backend's context didn't start (printf's format; the backend prints
+// it, this keeps it for main's message, the start-up diagnostics line and the selection window's note), and
+// what the started one runs on (the diagnostics line's: Vulkan's device and driver)
+void PortRendererFailed(const char *format, ...) __attribute__((format(printf, 1, 2)));
+const char *PortRendererFailure();
+void PortRendererSetDescription(const char *format, ...) __attribute__((format(printf, 1, 2)));
+const char *PortRendererDescription();
 // shared by the backends (rwmbr_os.cpp): the name of this frame's screenshot if one is wanted ($GTASA_PORT_SCREENSHOT,
 // a test pad's "screenshot" line), and a screenshot written from RGBA pixels whose first row is the bottom one (GL's)
 bool PortRendererScreenshotName(int frame, char *name, unsigned size);

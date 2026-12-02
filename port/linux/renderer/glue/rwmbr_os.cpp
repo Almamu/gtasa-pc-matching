@@ -5,6 +5,7 @@
 // part, the context, the back buffer and the swap, is in rwmbr_gl.cpp (GL ES 2) or rq/vulkan/RQVKDevice.cpp (Vulkan).
 #include <rwcore.h>
 
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -83,7 +84,33 @@ void OS_MutexRelease(OSMutex fromMutex) { LeaveCriticalSection((CRITICAL_SECTION
 OSSemaphore OS_SemaphoreCreate() { return CreateSemaphoreA(NULL, 0, 0x7fffffff, NULL); }
 void OS_SemaphoreDelete(OSSemaphore toDelete) { CloseHandle((HANDLE)toDelete); }
 void OS_SemaphorePost(OSSemaphore onSem) { ReleaseSemaphore((HANDLE)onSem, 1, NULL); }
-void OS_SemaphoreWait(OSSemaphore forSem) { WaitForSingleObject((HANDLE)forSem, INFINITE); }
+
+// The main thread's waits on the render queue's thread (rq/RenderQueue.cpp's Flush and Finish, its end) answer the
+// messages other threads send to the window while they wait (#4763). The window is osw.cpp's, made on the main thread,
+// but the queue's thread presents to it: a driver whose present (SwapBuffers, a Vulkan swapchain's) sends the window a
+// message and waits for the answer would wait on the main thread, which waits on it in a plain WaitForSingleObject.
+// Only sent messages are dispatched here (PM_QS_SENDMESSAGE): posted input stays for osw.cpp's message loop, as on
+// Linux (#4742, where the wait reads the window system's events into SDL's queue)
+namespace {
+
+void WaitAnsweringWindow(HANDLE handle)
+{
+    for (;;) {
+        DWORD result = MsgWaitForMultipleObjects(1, &handle, FALSE, INFINITE, QS_SENDMESSAGE);
+        if (result == WAIT_OBJECT_0 + 1) {
+            MSG message;
+            PeekMessageA(&message, NULL, 0, 0, PM_NOREMOVE | PM_QS_SENDMESSAGE);
+            continue;
+        }
+        if (result != WAIT_OBJECT_0)
+            WaitForSingleObject(handle, INFINITE);
+        return;
+    }
+}
+
+}  // namespace
+
+void OS_SemaphoreWait(OSSemaphore forSem) { WaitAnsweringWindow((HANDLE)forSem); }
 
 // The queue's sleep (#4654, as the pthreads form below): an auto-reset event in place of the condition, which keeps a
 // signal given between the thread's last look for work and its wait, so none is lost
@@ -143,7 +170,8 @@ OSThreadHandle OS_ThreadLaunch(OSThreadFunction function, void *functionData, un
 }
 
 void OS_ThreadClose(OSThreadHandle thread) { CloseHandle((HANDLE)thread); }
-void OS_ThreadWait(OSThreadHandle untilFinished) { WaitForSingleObject((HANDLE)untilFinished, INFINITE); }
+// the queue's thread's end (RenderQueue::Kill, PortRendererClose), which may present a last frame
+void OS_ThreadWait(OSThreadHandle untilFinished) { WaitAnsweringWindow((HANDLE)untilFinished); }
 void OS_ThreadSetValue(void *value) { threadValue = value; }
 void OS_ThreadSleep(int uS) { Sleep(uS / 1000); }
 
@@ -177,7 +205,15 @@ void OS_SemaphoreDelete(OSSemaphore toDelete)
 }
 
 void OS_SemaphorePost(OSSemaphore onSem) { ((PortSemaphore *)onSem)->Post(); }
-void OS_SemaphoreWait(OSSemaphore forSem) { ((PortSemaphore *)forSem)->Wait(); }
+// PC: the main thread's waits are on the render queue's thread (rq/RenderQueue.cpp's Flush and Finish): a frame's
+// draw and swap, or longer when the backend makes its pipelines or the swapchain. The window system's events are read
+// every 100 ms of one, as osw.cpp's thread is never blocked on D3D9 for long, so the window keeps answering the
+// compositor's pings (#4742)
+void OS_SemaphoreWait(OSSemaphore forSem)
+{
+    while (!((PortSemaphore *)forSem)->WaitFor(100))
+        PortWindowKeepAlive("a wait on the render queue");
+}
 
 // PC: the render queue's thread sleeps until the main thread has work for it (#4654). Android's polls its queue with a
 // 30 us sleep (rq/RenderQueue.cpp's GraphicsThread): a wake-up each 30-80 us whether or not there is work, and up to
@@ -368,8 +404,8 @@ void LockGamma() { EnterCriticalSection(&gammaMutex.section); }
 void UnlockGamma() { LeaveCriticalSection(&gammaMutex.section); }
 #else
 pthread_mutex_t gammaMutex = PTHREAD_MUTEX_INITIALIZER;
-void LockGamma() { LockGamma(); }
-void UnlockGamma() { UnlockGamma(); }
+void LockGamma() { pthread_mutex_lock(&gammaMutex); }
+void UnlockGamma() { pthread_mutex_unlock(&gammaMutex); }
 #endif
 unsigned char gammaTable[256 * 3];  // red, green and blue of each entry, 8 bits as they're scanned out
 unsigned gammaVersion;
@@ -414,6 +450,33 @@ void OS_DebugOut(const char *str) { fputs(str, stderr); }
 
 // ---- start-up ----
 
+// ---- why a backend didn't start, and what the started one runs on (#4745) ----
+
+namespace {
+char rendererFailure[1024];
+char rendererDescription[512];
+}  // namespace
+
+void PortRendererFailed(const char *format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    vsnprintf(rendererFailure, sizeof(rendererFailure), format, args);
+    va_end(args);
+}
+
+const char *PortRendererFailure() { return rendererFailure; }
+
+void PortRendererSetDescription(const char *format, ...)
+{
+    va_list args;
+    va_start(args, format);
+    vsnprintf(rendererDescription, sizeof(rendererDescription), format, args);
+    va_end(args);
+}
+
+const char *PortRendererDescription() { return rendererDescription; }
+
 // Android's OS_ApplicationStartup does this before rsRWINITIALIZE; PC's RenderWare opens its device in RwEngineOpen,
 // which comes here (_rwOpenGLOpen)
 bool PortRendererOpen()
@@ -421,6 +484,7 @@ bool PortRendererOpen()
     // opened again after a close: the queue already runs on this thread (PortRendererClose)
     if (renderQueue)
         return true;
+    // a backend that couldn't start keeps its reason (PortRendererFailed), which main reports (#4745)
     if (!PortRendererCreateContext())
         return false;
     OS_ThreadMakeCurrent();

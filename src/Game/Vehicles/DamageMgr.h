@@ -41,11 +41,14 @@ enum
     DT_LIGHT_SMASHED,
 };
 
-// aeroplane component status (anonymous in the DWARF, DamageMgr.h:82); defines, as one more anonymous enum here
-// can renumber the count-fragile units that include this header
-#define DT_PLANE_INTACT 0
-#define DT_PLANE_BASHED 1
-#define DT_PLANE_MISSING 2
+// aeroplane component status: the DWARF's anonymous enum (DamageMgr.h:82), as Android's text has it. Its 4 symbols are
+// part of AnimManagerData.h's count payment (#4475): with them Camera's 51a740 and PedGroup's 5f8180 keep their bytes
+enum
+{
+    DT_PLANE_INTACT,
+    DT_PLANE_BASHED,
+    DT_PLANE_MISSING,
+};
 
 // panel status (anonymous in the DWARF, DamageMgr.h:73)
 enum

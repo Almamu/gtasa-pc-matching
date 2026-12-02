@@ -4,8 +4,6 @@
 #include <string.h>
 #include "../Core/Camera.h"
 #include "replay.h"
-#include "../Animation/AnimManager.h"
-#include "../Animation/AnimBlendAssocGroup.h"
 #include "../Animation/RpAnimBlend.h"
 #include "../Animation/CutsceneMgr.h"
 #include "../Audio/AERadioTrackManager.h"
@@ -28,10 +26,15 @@
 #include "../Clothes/clothes.h"
 #include "../Core/World.h"
 #include "../Core/player.h"
+// AnimBlendAssocGroup.h here and AnimManager.h after AnimBlendAssociation.h: the original's layout places them, as
+// replay.obj's run has CAnimBlendAssocGroup's, CAnimBlendAssociation's and CAnimManager's copies in that order, which is
+// AnimManager.obj's own run order
+#include "../Animation/AnimBlendAssocGroup.h"
 // it calls CAnimBlendAssociation's members, and Ped.h no longer brings the header: here, where it reached it through
 // CivilianPed.h's Ped.h before
 #include "../Animation/AnimBlendAssociation.h"
-// entryexits.h isn't in the unit's precompiled header (precompiled_short.h): its line is where the original's run has
+#include "../Animation/AnimManager.h"
+// entryexits.h isn't in the unit's precompiled header (precompiled_maths.h): its line is where the original's run has
 // CEntryExitManager::GetEnterState's copy (45b100), after CAnimBlendAssociation's
 #include "../Control/entryexits.h"
 #include "../Peds/CivilianPed.h"
