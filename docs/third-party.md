@@ -36,6 +36,18 @@ The three open-source libraries are compiled from their upstream release's files
   rpworld.lib and d3d9.lib's in rwcore.lib, as the RW 3.6 SDK's libraries have them; `tools/link7.py` links with
   them. ld's link takes the objects as before.
 
+## Headers for the clang-built exe's renderers
+
+Not linked into any matching build: the headers `tools/modern.py --link`'s OpenGL and Vulkan renderers compile
+against (`tools/modernrender.py`, #4713), committed so that a Windows machine with only LLVM's installer has them.
+Each folder's `VENDOR.md` gives the upstream commit, the files taken (only the ones the build includes) and their
+sha256; the files are byte for byte upstream's, with their licence headers. `GTASA_RENDER_INCLUDE` overrides them.
+
+| Headers | Folder | Upstream | Licence |
+|---|---|---|---|
+| GL ES 2, EGL, KHR | `thirdparty/khronos` | OpenGL-Registry `6af574a1`, EGL-Registry `aa39a347` | MIT (`gl2.h`, `gl2ext.h`, `khrplatform.h`), Apache-2.0 (`gl2platform.h`, `egl.h`, `eglplatform.h`) |
+| Vulkan 1.4.357 | `thirdparty/vulkan-headers-1.4.357` | Vulkan-Headers `v1.4.357` (`e3b1eec0`) | Apache-2.0 OR MIT |
+
 ## Proprietary: kept in deps/
 
 These are SDK binaries whose licences don't allow committing them. `tools/fetch-deps.sh` downloads them,

@@ -25,12 +25,13 @@ Data both sets define and other units use can't be dispatched: RWMBR's units lea
 GTASA_RENDER_SET (_rpSkinGlobals, the custom pipelines' two parameters the game sets: each the same type in both),
 and anything more is an error. The data only each set uses (the custom pipelines' ObjPipeline...) is its own.
 
-The GL ES and Khronos headers (GLES2/gl2.h, EGL/egl.h, KHR/khrplatform.h: libglvnd's or the Khronos registry's) are
-looked for in GTASA_RENDER_INCLUDE (folders separated by os.pathsep), the devenv's profile and pkg-config's glesv2.
-Without them the exe is linked with D3D9 only, as before.
+The GL ES and Khronos headers (GLES2/gl2.h, EGL/egl.h, KHR/khrplatform.h) are the Khronos registry's, committed in
+thirdparty/khronos (#4713); GTASA_RENDER_INCLUDE (folders separated by os.pathsep) is looked in first, then them, the
+devenv's profile and pkg-config's glesv2. Without any, the exe is linked with D3D9 only, as before.
 
 Vulkan (#4724) is a second render queue backend in RWMBR's set, rq/vulkan with the prefix vk_ (as on Linux), when the
-Vulkan headers (vulkan/vulkan.h: the same places, pkg-config's vulkan) and tools/vkspirv.py's SPIR-V table (the host's
+Vulkan headers (vulkan/vulkan.h: the same places, Vulkan-Headers' committed in thirdparty/vulkan-headers-1.4.357,
+pkg-config's vulkan) and tools/vkspirv.py's SPIR-V table (the host's
 glslc and C++ compiler) are there. Its shaders' SPIR-V is the table's: there's no shaderc for Windows. Nothing of
 vulkan-1.dll is imported: vk_win32.cpp (written here, in RWMBR's set) gives each Vulkan function the backend and the
 window layer call, looked up in the loader (window_win32.cpp's PortVulkanProcAddress) on its first call, so a start
@@ -50,6 +51,9 @@ import vc7  # noqa: E402
 import vkspirv  # noqa: E402
 
 ROOT = vc7.ROOT
+# the render headers committed in thirdparty/ (#4713): the Khronos registry's GL ES 2, EGL and KHR ones, Vulkan-Headers'
+KHRONOS_INCLUDE = os.path.join(ROOT, "thirdparty", "khronos")
+VULKAN_INCLUDE = os.path.join(ROOT, "thirdparty", "vulkan-headers-1.4.357")
 RENDERER = "port/linux/renderer"
 WINDOWS = "port/windows/renderer"
 RQ = RENDERER + "/RWMBR/SDK/rq"
@@ -127,9 +131,11 @@ def find_tool(name, clang):
 
 
 def header_folders():
-    """Where the render headers are looked for: GTASA_RENDER_INCLUDE's folders, the devenv's profile, and on Windows
-    the Vulkan SDK's Include (its installer sets VULKAN_SDK); then pkg-config's (gl_headers, vulkan_headers)."""
+    """Where the render headers are looked for: GTASA_RENDER_INCLUDE's folders (an override), thirdparty/'s (the
+    default), the devenv's profile, and on Windows the Vulkan SDK's Include (its installer sets VULKAN_SDK); then
+    pkg-config's (gl_headers, vulkan_headers)."""
     folders = [path for path in os.environ.get("GTASA_RENDER_INCLUDE", "").split(os.pathsep) if path]
+    folders += [KHRONOS_INCLUDE, VULKAN_INCLUDE]
     folders.append(os.path.join(ROOT, ".devenv", "profile", "include"))
     if os.environ.get("VULKAN_SDK"):
         folders.append(os.path.join(os.environ["VULKAN_SDK"], "Include"))
@@ -405,17 +411,16 @@ def objects(clang, compile_flags, objects_folder, output, d3d9_objects, others):
     os.makedirs(obj, exist_ok=True)
     headers = gl_headers()
     if not headers:
-        print("no GL ES headers (GLES2/gl2.h, EGL/egl.h, KHR/khrplatform.h: GTASA_RENDER_INCLUDE, the devenv's "
-              "profile, pkg-config's glesv2; on Windows the Khronos registry's, in GTASA_RENDER_INCLUDE): the exe has "
-              "D3D9 only")
+        print("no GL ES headers (GLES2/gl2.h, EGL/egl.h, KHR/khrplatform.h: GTASA_RENDER_INCLUDE, thirdparty/khronos, "
+              "the devenv's profile, pkg-config's glesv2): the exe has D3D9 only")
         return d3d9_objects + write_dispatcher(compile_flags, folder, obj, [], SETS[:1], {})
     objcopy = find_tool("llvm-objcopy", clang)
     # Vulkan (#4724): its headers, and the SPIR-V table tools/vkspirv.py compiles on this host
     vulkan = vulkan_headers()
     spirv = None
     if not vulkan:
-        print("no Vulkan headers (vulkan/vulkan.h: GTASA_RENDER_INCLUDE, the devenv's profile, pkg-config's vulkan): "
-              "the exe has no Vulkan")
+        print("no Vulkan headers (vulkan/vulkan.h: GTASA_RENDER_INCLUDE, thirdparty/vulkan-headers-1.4.357, the "
+              "devenv's profile, pkg-config's vulkan): the exe has no Vulkan")
     else:
         spirv, summary = vkspirv.table(os.path.join(folder, "vk_spirv_table.cpp"), headers, quiet=True, clang=clang)
         if not spirv:

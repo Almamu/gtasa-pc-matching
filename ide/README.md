@@ -343,9 +343,9 @@ render queue on a desktop GL context, and **Vulkan**, the same driver with its V
   the shared names (146 functions) jump through a table the selection fills (`build\modern\render\render_sets.s`).
   `osw.cpp` (NONMATCHING) selects the saved renderer before RenderWare starts, as a driver registers its plugins in
   `RwEngineInit`; choosing another one in the dialog saves it and starts the game again with it, in the mode chosen.
-- It needs the GL ES headers (`GLES2/gl2.h`, `EGL/egl.h`, `KHR/khrplatform.h`: libglvnd's in the devenv, or the
-  Khronos registry's), found in `GTASA_RENDER_INCLUDE`, the devenv's profile or pkg-config's `glesv2`, and
-  `llvm-objcopy`. Without the headers the exe is D3D9 only, as before. `GTASA_PORT_LOG=<file>` writes the
+- It needs the GL ES headers (`GLES2/gl2.h`, `EGL/egl.h`, `KHR/khrplatform.h`), the Khronos registry's committed in
+  `thirdparty/khronos` (`GTASA_RENDER_INCLUDE` names others ahead of them, then the devenv's profile or pkg-config's
+  `glesv2` are looked in), and `llvm-objcopy`. `GTASA_PORT_LOG=<file>` writes the
   renderers' traces there (`GTASA_PORT_TRACE=1` for more), as a Windows program's stderr goes nowhere.
 - Vulkan is a second render queue backend in RWMBR's set (prefixed `vk_`), on a `VK_KHR_win32_surface` surface on the
   game's window. Nothing of `vulkan-1.dll` is imported (`vk_win32.cpp`, written at each build, looks each function up
@@ -355,9 +355,9 @@ render queue on a desktop GL context, and **Vulkan**, the same driver with its V
   `port/windows/renderer/vulkan-shaders.txt` lists (sets recorded from the Linux port, widened over the fog, the alpha
   test and the number of lights), into a table the backend looks its shaders up in. A set that isn't there is said in
   the log (`GTASA_PORT_LOG`) and its draws are skipped; `vkspirv.py --merge` adds the cache folder's
-  `vulkan\missing-shaders.txt` to the list. It needs the Vulkan headers (`vulkan/vulkan.h`: the devenv's,
-  `GTASA_RENDER_INCLUDE` or pkg-config's `vulkan`), glslc and a C++ compiler for the host; without one of them the exe
-  has D3D9 and OpenGL only.
+  `vulkan\missing-shaders.txt` to the list. It needs the Vulkan headers (`vulkan/vulkan.h`: Vulkan-Headers 1.4.357's,
+  committed in `thirdparty/vulkan-headers-1.4.357`, or `GTASA_RENDER_INCLUDE`'s), glslc (or a table made elsewhere,
+  `GTASA_VULKAN_SPIRV_TABLE`) and a C++ compiler for the host; without them the exe has D3D9 and OpenGL only.
 
 #### On Windows, with LLVM's installer (#4713)
 
@@ -373,28 +373,28 @@ natively. Windows matches header names without case itself, so there's no VFS ov
   installer's folder (the one its registry key `HKLM\SOFTWARE\LLVM\LLVM` names, or `%ProgramFiles%\LLVM\bin`), so the
   installer's "add LLVM to the PATH" isn't needed. `GTASA_CLANG`, `GTASA_LLD_LINK` and `GTASA_LLVM_OBJCOPY` name
   others.
-- **For OpenGL**, the Khronos headers `GLES2\gl2.h`, `gl2platform.h` and `gl2ext.h`, `EGL\egl.h` and `eglplatform.h`,
-  and `KHR\khrplatform.h`, which neither LLVM nor the Vulkan SDK has: the Khronos registry's (OpenGL-Registry's
-  `api\GLES2`, EGL-Registry's `api\EGL` and `api\KHR`) in one folder, named by `GTASA_RENDER_INCLUDE` (folders
-  separated by `;`). Without them the exe has D3D9 only.
-- **For Vulkan**, LunarG's Vulkan SDK: its installer sets `VULKAN_SDK`, whose `Include` has `vulkan\vulkan.h` and whose
-  `Bin` has `glslc.exe` (found there when it isn't on the `PATH`). `vkspirv.py`'s host program, which writes the
+- **For OpenGL**, nothing more: the Khronos headers it compiles against (`GLES2\gl2.h`, `gl2platform.h` and
+  `gl2ext.h`, `EGL\egl.h` and `eglplatform.h`, `KHR\khrplatform.h`), which neither LLVM nor the Vulkan SDK has, are
+  the Khronos registries' committed in `thirdparty\khronos` (pinned commits in its `VENDOR.md`).
+  `GTASA_RENDER_INCLUDE` (folders separated by `;`) names other headers to take ahead of them.
+- **For Vulkan**, its headers are Vulkan-Headers 1.4.357's, committed in `thirdparty\vulkan-headers-1.4.357`; the
+  shaders' SPIR-V wants glslc, LunarG's Vulkan SDK's: its installer sets `VULKAN_SDK`, whose `Bin` has `glslc.exe`
+  (found there when it isn't on the `PATH`). `vkspirv.py`'s host program, which writes the
   shaders' sources for glslc, is built as the exe's own code is, by clang against VC7's headers and LIBCMT and linked
   by lld-link, so it needs nothing more. Without glslc, `GTASA_VULKAN_SPIRV_TABLE` can name a table made on another
   machine from the same commit (`python3 tools/vkspirv.py --out vk_spirv_table.cpp` there): it's taken once every
-  shader of this tree is in it, and refused as another revision's otherwise. Without the Vulkan headers the exe has
-  D3D9 and OpenGL only.
+  shader of this tree is in it, and refused as another revision's otherwise, so a machine without the SDK
+  still gets Vulkan that way. Without glslc or a table the exe has D3D9 and OpenGL only.
 
 ```bat
 py -3 tools\build.py
-set GTASA_RENDER_INCLUDE=C:\khronos\include
 py -3 tools\modern.py --link             & rem build\modern\gta_sa.exe, -O0, and its PDB
 py -3 tools\modern.py --link --opt       & rem build\modern-opt\gta_sa.exe, -O2
 ```
 
 In Visual Studio, pick the **Modern** or **ModernOpt** configuration of `ide\vs2025\gtasa.sln` (or `vs2010`'s,
 `vs2005`'s) and Build; Debug starts the exe in `deps\game` with its PDB. Visual Studio passes its own environment
-on, so set `GTASA_RENDER_INCLUDE` (and any of the others) before starting it. The first lines `modern.py` prints say
+on, so set any of the variables above (`GTASA_VULKAN_SPIRV_TABLE`, `GTASA_RENDER_INCLUDE`...) before starting it. The first lines `modern.py` prints say
 which renderers the exe got and why one is missing.
 
 ### For x86-64: `--x64` (#4421)
@@ -456,8 +456,8 @@ rwplcore.h's `int32fromreal` (an x87 `fistp`): its C cast instead.
   zip unzipped in the repository's root, `tools\fetch-deps.py` and `tools/extract-deps.sh`, or your own copies. A
   piece that's missing is a `GTASA0006` error naming it. No game files are needed to build.
 - **LLVM** for Modern and ModernOpt only: llvm.org's Windows installer, found in its own folder
-  ([on Windows](#on-windows-with-llvms-installer-4713)), and for their OpenGL and Vulkan renderers the Khronos headers
-  and the Vulkan SDK. A missing clang or lld-link is a `GTASA0009` error.
+  ([on Windows](#on-windows-with-llvms-installer-4713)), and for their Vulkan renderer the Vulkan SDK's glslc (the
+  Khronos headers are committed in `thirdparty/`). A missing clang or lld-link is a `GTASA0009` error.
 - **GNU ld**, `i686-w64-mingw32-ld`, until build.py links with LINK 7.0 (`LINK7_BY_DEFAULT`, above): Compact and
   NormalMatching link with it, and the NMake projects' NormalX32 too. MSYS2's `pacman -S mingw-w64-cross-mingw32-binutils` puts it in
   `C:\msys64\opt\bin`. `ide.py` finds it there by itself (with `C:\msys64\usr\bin` for its `msys-2.0.dll`), or

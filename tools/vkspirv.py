@@ -517,7 +517,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", help="the table's C++ file (default build/vkspirv/vk_spirv_table.cpp)")
-    parser.add_argument("--gl-include", help="a folder with GLES2/gl2.h (RQES2.h's), if the host compiler lacks it")
+    parser.add_argument("--gl-include", default=os.path.join(ROOT, "thirdparty", "khronos"),
+                        help="a folder with GLES2/gl2.h (RQES2.h's); default thirdparty/khronos, the Khronos registry's")
     parser.add_argument("--merge", nargs="+", metavar="LOG", help="add the logs' flag sets to the list")
     parser.add_argument("--check", nargs="+", metavar="LOG", help="whether the table covers the logs' flag sets")
     args = parser.parse_args()
