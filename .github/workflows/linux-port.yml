@@ -128,10 +128,9 @@ jobs:
             echo "PORT_RUN=bash -c" >> "$GITHUB_ENV"
             if [ "${{ matrix.apt-arch }}" = i386 ]; then
               echo "PKG_CONFIG_LIBDIR=/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig" >> "$GITHUB_ENV"
-              echo "VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.i686.json" >> "$GITHUB_ENV"
-            else
-              echo "VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.x86_64.json" >> "$GITHUB_ENV"
             fi
+            # Ubuntu's ICD files name no architecture: the loader finds each arch's libvulkan_lvp.so on its own
+            echo "VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json" >> "$GITHUB_ENV"
             echo "CC=clang" >> "$GITHUB_ENV"
             echo "CXX=clang++" >> "$GITHUB_ENV"
           fi
