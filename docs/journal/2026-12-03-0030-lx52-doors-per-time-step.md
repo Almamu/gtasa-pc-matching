@@ -48,7 +48,7 @@ With the fix (port, `GTASA_FIXES` on), the same cases at 25 / 30 / 60 / 100 fps:
 | 2.0 rad/s | 0.280 s | 0.267 s | 0.283 s | 0.280 s |
 | 3.0 rad/s | 0.240 s | 0.233 s | 0.233 s | 0.230 s |
 
-0.5 rad/s doesn't latch at either 25 or 100 fps. A bonnet half open at 25 m/s straight ahead flies open and off in
+The Windows build compiled by cl 13 with the fix gives the same logs (2240 angles, to 1e-6). That build needed a `#define GTA_FIXES` at the top of both files: `build.py --nonmatching --link7 --fixes` and `link7.py --nonmatching --fixes` compile a fully matching unit as the matching build does, without the define (#4851). 0.5 rad/s doesn't latch at either 25 or 100 fps. A bonnet half open at 25 m/s straight ahead flies open and off in
 0.4 s at both 25 and 100 fps.
 
 Left as it was: `CDoor::ProcessImpact` (a door popping open) compares each frame's change in velocity with a fixed
