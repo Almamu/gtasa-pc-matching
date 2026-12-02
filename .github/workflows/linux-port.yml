@@ -2,13 +2,14 @@
 # GL ES 2 renderer (RWMBR), OpenAL and FFmpeg, the same for x86-64, and the headless i386 build, each from
 # nix/linux-port-shell.nix (the shell every local build uses, pinned to devenv.lock's nixpkgs, all from
 # cache.nixos.org); and the i386 and x86-64 builds once more from Ubuntu's own packages (multilib for i386), the ones
-# the README and docs/linux-port.md#dependencies list, with the Vulkan backend (#4719). Each is started with no game files: it must get to the data-folder check and
-# exit with its message (port/linux/tools/start-check.sh). The SDL2 builds then make their window and GL ES 2.0 context
-# on SDL's offscreen driver, through EGL on Mesa's llvmpipe, and clear and show a frame (GTASA_PORT_RENDER_CHECK,
-# port/linux/tools/render-check.sh). The nix builds have the Vulkan backend too (GTASA_PORT_VULKAN=on, #4687): they
-# run the check once more with it (GTASA_RENDERER=vulkan, #4718), a Vulkan device and swapchain on the offscreen
-# driver's headless surface, on Mesa's lavapipe (the nix shell's VK_DRIVER_FILES, or Ubuntu's mesa-vulkan-drivers). The aarch64 cross build (#4719) is
-# built and its machine checked only.
+# the README and docs/linux-port.md#dependencies list. Each is started with no game files: it must get to the
+# data-folder check and exit with its message (port/linux/tools/start-check.sh). The SDL2 builds then make their window
+# and GL ES 2.0 context on SDL's offscreen driver, through EGL on Mesa's llvmpipe, and clear and show a frame
+# (GTASA_PORT_RENDER_CHECK, port/linux/tools/render-check.sh). The i386 and x86-64 SDL2 builds have the Vulkan backend
+# too (GTASA_PORT_VULKAN=on, #4687, #4719): they run the check once more with it (GTASA_RENDERER=vulkan, #4718), a
+# Vulkan device and swapchain on Mesa's lavapipe (the nix shell's VK_DRIVER_FILES, or Ubuntu's mesa-vulkan-drivers),
+# on the offscreen driver's headless surface (Ubuntu's SDL 2.30 has none: an Xvfb there). The aarch64 cross build
+# (#4719) is built and its machine checked only.
 #
 # Separate from verify.yml, whose `gates` stays the one required check: this runs on pull requests that touch the port
 # or src/ (which the port compiles), and by hand. It needs no secrets, and no game files: the SDK headers the port
