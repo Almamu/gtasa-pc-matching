@@ -4502,6 +4502,21 @@ matches (the function order, #3750):
   they keep ld; binutils stay for them. report.yml runs `build.py --nonmatching --link7` and `build.py --link-only
   --link7` after the report on main, allowed to fail, until the switch, when they go.
 
+**The checked-in response file (lk3, 2026-12-02, #4816).** LINK's matching link (`link7.py --matching`, its
+`--compiled` link for VS.NET 2002 and `build.py --link7`) reads `link/gta_sa.rsp`, LINK's command line as the original's
+project had it: the flags (`/DEBUG` with the 80-character `/PDBALTPATH`, `/LIBPATH:crt` for the LIBCMT copy), the
+objects in the original's order, RenderWare's archives and the other libraries in `LIBRARY_ORDER`'s order with
+`rwcore.lib` twice, each path from build/link7/, where LINK runs. It no longer derives the order from config/matched
+through build.py's script or ld's map: `build.py --link7` still writes the script, but only for the layout map the
+tools read. The 9 weak externals still needed (#4819, #4820) are `link/weak/<stem>.asm`, ML's `ALIAS` (a weak external
+searched as an alias, what `write_weak` wrote), each given right after `<stem>.obj`, the first object that asks for
+its names; the HASP4 one declares the three imports' decorated names in KERNEL32's IAT order. What tools still make
+before LINK runs is RenderWare's archives and libjpeg's objects (#4817) and the LIBCMT copy (#4818). The compact and
+normal exes of `link7.py --matching` are the same files as before, byte for byte (f266d2df... and 1f6afc80...), also
+with config/matched, labels, data, aliases, functions.csv, link.txt and the ld map moved away. While ld's link exists,
+`link7.py --check-response` (also run by `--nonmatching --check`) derives the file and link/weak/ the old way and
+fails if they differ; `--write-response` writes them after an object or a weak external moves on purpose.
+
 ## What can't be checked yet
 
 - **The end of a vtable.** Entries are followed as far as the class declares them, so a class with fewer virtuals than

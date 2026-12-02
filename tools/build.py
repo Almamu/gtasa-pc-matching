@@ -41,9 +41,9 @@ build/gta_sa_normal.symbols.txt (linksymbols.py, #4750).
 the compact one, the game's headers, the file's end) is tools/postlink.py's run(), which is also the post-build step
 for a link by LINK 7.0.
 
---link7 links with VS.NET 2002's LINK.EXE 7.0 instead of ld, as the original was (#3736): the script is written as
-ever, but tools/link7.py links the objects from it (link7.script_reference), and postlink.py's passes run on LINK's exe
-and map. It's off by default, as LINK's link doesn't match yet (the function order, #3750). In place of ld's map it
+--link7 links with VS.NET 2002's LINK.EXE 7.0 instead of ld, as the original was (#3736): tools/link7.py links the
+objects from the checked-in response file, link/gta_sa.rsp (link7.link_response, #4816), and the script is written as
+ever only for its layout's map (below). postlink.py's passes run on LINK's exe and map. It's off by default, as LINK's link doesn't match yet (the function order, #3750). In place of ld's map it
 writes the script's layout as ld's map has it (link7.write_layout) where that map would be, build/obj/gta_sa.map,
 which try-func.py, check-relocation.py, bss-order.py, data-coverage.py, link7.py and ide.py read, so they work after
 either link. With --nonmatching, it's link7.py --nonmatching's link of the non-matching build by LINK, in
@@ -1933,17 +1933,17 @@ def link(files, placed, linked, output, name="", rewritten=None, compact=None):
 
 
 def link_with_link7(files, placed):
-    """--link7: the matching link by LINK 7.0 (link7.py) instead of ld, from the script and the objects ld would have
-    been given. Returns LINK's exe and its map."""
+    """--link7: the matching link by LINK 7.0 (link7.py) instead of ld, from the checked-in response file
+    (link/gta_sa.rsp, link7.link_response, #4816). Returns LINK's exe and its map."""
     import link7
 
+    # not for the link: the script's layout where ld's map would be, for the tools that read it (try-func.py,
+    # check-relocation.py ...), written before the link so that a failed link leaves no ld map of an earlier build
     script = link_with_ld(files, None, placed, True, True, run=False)
-    # where ld's map would be, for the tools that read it: before the link, which reads build/obj/gta_sa.map's name
-    # for nothing (it's given script_reference), so that a failed link leaves no ld map of an earlier build behind
     left = link7.write_layout(script, REFERENCE_LINK[:-4] + ".map")
     if left:
         sys.exit(f"link7.write_layout couldn't work out {left} of the script's names")
-    link7.link(reference=link7.script_reference(script))
+    link7.link_response()
     return link7.OUTPUT, link7.OUTPUT[:-4] + ".map"
 
 
