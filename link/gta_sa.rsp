@@ -16,7 +16,7 @@
 /DEBUG
 /PDB:gta_sa__________________________________________________________.pdb
 /PDBALTPATH:build\link7\gta_sa__________________________________________________________.pdb
-/LIBPATH:crt
+/LIBPATH:..\..\deps\vc7\LIB\crt
 "..\obj\00c9e000_unk_c9e000.obj"
 "..\rsrc\gta_sa.res"
 "..\obj\00401000_MD5Init.obj"
