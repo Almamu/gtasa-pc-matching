@@ -6,7 +6,10 @@ usage: gen-ide.py [--check]
 Every file of src/ git tracks goes in the projects, in filters that follow its folders, so that the IDE can browse and
 search them. Only VS.NET 2002's solution compiles anything itself; the others are NMake (Makefile) projects whose
 Build, Rebuild and Clean run ide/ide.cmd, which runs tools/ide.py. All have the configurations the user chose on
-2026-11-30, Compact, NormalMatching and NormalX32 (tools/ide.py says what each builds):
+2026-11-30, Compact, NormalMatching and NormalX32 (tools/ide.py says what each builds). The NMake projects have
+Modern and ModernOpt too (#4713): the clang-built exe of tools/modern.py --link (and --link --opt), with LLVM's
+installer in place of an old Visual Studio, and its PDB for the IDE's debugger. VS.NET 2002's solution hasn't them:
+it's the original's toolchain, and whether its debugger reads lld-link's PDB (a newer format's) is untried.
 
 - ide/vs2005/: gtasa.sln and gtasa.vcproj, Visual Studio 2005's formats (solution 9.00, project 8.00);
 - ide/vs2010/: gtasa.sln, gtasa.vcxproj and its .filters, Visual Studio 2010's (solution 11.00, ToolsVersion 4.0);
@@ -40,16 +43,20 @@ NAME = "gtasa"
 # Compact: the SecuROM-matching build, its only configuration. NormalMatching: the build with no SecuROM pass, held to
 # its own sha256. NormalX32: the non-matching build (everything in src/, free layout, 32-bit), which was NonMatching.
 # Normal's x64, a 64-bit build with a modern compiler, is for later and has no configuration yet (#4421)
-CONFIGURATIONS = ["Compact", "NormalMatching", "NormalX32"]
+# Modern and ModernOpt: the clang-built exe (modern.py --link, -O0 and -O2; #4713), in the NMake projects only
+CONFIGURATIONS = ["Compact", "NormalMatching", "NormalX32", "Modern", "ModernOpt"]
 # what each configuration's build gives, to debug, relative to the repository
 OUTPUTS = {"Compact": r"build\gta_sa.exe", "NormalMatching": r"build\gta_sa_normal.exe",
-           "NormalX32": r"build\link7\gta_sa_nonmatching.exe"}
+           "NormalX32": r"build\link7\gta_sa_nonmatching.exe", "Modern": r"build\modern\gta_sa.exe",
+           "ModernOpt": r"build\modern-opt\gta_sa.exe"}
 # for IntelliSense only: where build.py's cl finds headers (build.INCLUDES and vc7.env), and its forced include
 INCLUDES = [r"src", r"deps\rw36\RW36\Graphics\rwsdk\include\d3d9", r"deps\oggvorbis-win32sdk-1.0.1\include",
             r"deps\vc7\INCLUDE", r"deps\vc7\PLATFORMSDK\Include", r"deps\dx90bsdk\sdk\Include"]
 FORCED_INCLUDE = r"src\Game\precompiled.h"
 DEFINES = {"Compact": ["WIN32", "_WINDOWS", "_MT"], "NormalMatching": ["WIN32", "_WINDOWS", "_MT"],
-           "NormalX32": ["WIN32", "_WINDOWS", "_MT", "NONMATCHING"]}
+           "NormalX32": ["WIN32", "_WINDOWS", "_MT", "NONMATCHING"],
+           "Modern": ["WIN32", "_WINDOWS", "_MT", "NONMATCHING", "GTASA_RENDER_SETS"],
+           "ModernOpt": ["WIN32", "_WINDOWS", "_MT", "NONMATCHING", "GTASA_RENDER_SETS"]}
 # where the debugger starts the game: the game's files, as tools/playtest.py has them
 GAME = r"deps\game"
 # a path of the repository from a project's file, two folders below the root (kept out of f-strings' braces, which
@@ -61,8 +68,8 @@ SOURCE = (".c", ".cpp")
 HEADER = (".h", ".inl")
 # the shim the projects call, which finds a Python on Windows
 SHIM = """@echo off
-rem What the IDE projects run, see ide\\README.md: ide.cmd build, rebuild or clean, then Compact, NormalMatching
-rem or NormalX32.
+rem What the IDE projects run, see ide\\README.md: ide.cmd build, rebuild or clean, then Compact, NormalMatching,
+rem NormalX32, Modern or ModernOpt.
 rem It runs tools\\ide.py with GTASA_PYTHON if that is set, else with the py launcher, else with python from the PATH.
 rem Written by tools\\gen-ide.py.
 setlocal

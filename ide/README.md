@@ -24,9 +24,15 @@ The user's configurations (2026-11-30): **Compact**, the SecuROM-matching build,
 | **Compact** | `tools/build.py --compact` | `build\gta_sa.exe`, the compact exe (and the same file as `build\gta_sa_original.exe`): byte for byte `config/gta_sa.sha256`, the SecuROM pass over every dual and equivalent function. Ends in `matches`, or an error for each function that differs, on its source file |
 | **NormalMatching** | `tools/build.py` | `build\gta_sa_normal.exe`, the normal exe: the same link with no SecuROM pass, each dual and equivalent function cl's code in its slot. Held to `config/gta_sa_normal.sha256`, and to the compact exe outside the pass's slots, so it makes the compact exe too. Ends in `matches` if both are |
 | **NormalX32** | `tools/link7.py --nonmatching` | `build\link7\gta_sa_nonmatching.exe`: everything in `src/`, drafts included, linked by VS.NET 2002's LINK 7.0 with nothing at a fixed place, so code can grow, shrink or change. Nothing is compared, and it isn't tested at run time. It was NonMatching |
+| **Modern** (NMake projects only) | `tools/modern.py --link` | `build\modern\gta_sa.exe` and its PDB: everything in `src/` compiled by clang at `-O0` and linked by lld-link, with the D3D9, OpenGL and Vulkan renderers, for the IDE's debugger ([the link](#the-link---link-4684), [on Windows](#on-windows-with-llvms-installer-4713)) |
+| **ModernOpt** (NMake projects only) | `tools/modern.py --link --opt` | `build\modern-opt\gta_sa.exe` and its PDB: the same at clang's `-O2` |
 
 **Normal x64**, a 64-bit build with a modern compiler, is for later: there's no configuration or code for it yet
 (#4421, and [a modern compiler](#a-modern-compiler-3741) for the first step).
+
+Modern and ModernOpt build the same game as NormalX32 with LLVM's clang and lld-link instead of VS.NET 2002's cl and
+LINK, so they need LLVM installed (not an old Visual Studio), and like NormalX32 a matching build first, for the
+objects' order and the resources. VS.NET 2002's solution hasn't them.
 
 NormalX32 takes the objects' order from a matching build's map, so build **Compact once first** in a fresh checkout
 (it says so if you haven't).
@@ -70,20 +76,26 @@ GNU ld is needed today by Compact and NormalMatching (build.py); after the switc
 configurations and `build.py --link7` end in `doesn't match`, as `link7.py --matching` does: that's the link, not
 the projects.
 
-All of it is `ide\ide.cmd <build|rebuild|clean> <Compact|NormalMatching|NormalX32>`, which runs `tools\ide.py`. That
+All of it is `ide\ide.cmd <build|rebuild|clean> <Compact|NormalMatching|NormalX32|Modern|ModernOpt>`, which runs
+`tools\ide.py`. That
 works from any `cmd.exe` too.
 
 - **Errors.** cl's, ML's and LINK's messages are passed through whole (`GTASA_FULL_OUTPUT`), and they're already in the
   `file(line) : error C2065: ...` form the error list reads. What the build itself reports is put in that form:
   `GTASA0001` an executable that doesn't match, `GTASA0002` a function whose bytes differ (double-click goes to its
-  file), `GTASA0003` ld's errors, `GTASA0004` any other failure, `GTASA0005`-`0008` a missing prerequisite.
+  file), `GTASA0003` ld's errors, `GTASA0004` any other failure, `GTASA0005`-`0009` a missing prerequisite (`0009`: no clang or lld-link for
+  Modern). clang's own messages (Modern, ModernOpt) are `file(line,col): error: ...`, which the error list reads too:
+  `modern.py` runs with `--verbose` there, so a file that doesn't compile has its diagnostics in it.
 - **Clean** removes what the configuration's build wrote (executables, maps, objects, LINK's output), but not the
   compile cache in `build\compiled`, which is keyed by content and can't be stale, so **Rebuild** only recompiles what
   changed. Delete `build\` for a build from nothing. Compact's and NormalMatching's Clean also remove `build\obj`,
-  which NormalX32 needs, so build Compact again after it.
+  which NormalX32, Modern and ModernOpt need, so build Compact again after it. Modern's and ModernOpt's Clean remove
+  `build\modern` and `build\modern-opt`; `modern.py` has no cache, so each of their builds compiles everything.
 - **Debugging** starts the configuration's exe with `deps\game` as its working directory (VS2010 and later; in
   VS2005 and VS.NET 2002 set it in the project's Debugging properties). There are no symbols, only the maps (`build\obj\*.map`,
-  `build\link7\gta_sa_nonmatching.map`).
+  `build\link7\gta_sa_nonmatching.map`), except in Modern and ModernOpt: lld-link's PDB is next to the exe, with
+  clang's CodeView of every file of `src/` (types, locals, lines), for breakpoints and stepping in the source (not yet
+  tried in Visual Studio).
 - **IntelliSense** gets `src\`, the SDKs' headers in `deps\` and `src\Game\precompiled.h` as a forced include, with
   `NONMATCHING` defined in NormalX32.
 
@@ -347,6 +359,44 @@ render queue on a desktop GL context, and **Vulkan**, the same driver with its V
   `GTASA_RENDER_INCLUDE` or pkg-config's `vulkan`), glslc and a C++ compiler for the host; without one of them the exe
   has D3D9 and OpenGL only.
 
+#### On Windows, with LLVM's installer (#4713)
+
+`modern.py --link` (and `--opt`) runs on Windows with no Visual Studio and no Windows SDK: the headers and libraries
+are `deps\`'s (VC7's, its Platform SDK's, DirectX 9's), the C runtime is VC7's LIBCMT, and `deps\`'s ML and RC run
+natively. Windows matches header names without case itself, so there's no VFS overlay. It needs:
+
+- **Python for Windows** and **`deps\`**, as the other configurations do, and **a matching build once** (`py -3
+  tools\build.py`, or the Compact configuration), whose map gives the objects' order and whose `build\rsrc\gta_sa.res`
+  the resources. Until `build.py` links with LINK 7.0, that build needs MSYS2's GNU ld ([what it needs](#what-it-needs)).
+- **LLVM**, from llvm.org's Windows installer (`LLVM-<version>-win64.exe`, any recent version; clang 21 is what's
+  used here): `clang.exe`, `lld-link.exe` and `llvm-objcopy.exe`. They're taken from the `PATH`, else from the
+  installer's folder (the one its registry key `HKLM\SOFTWARE\LLVM\LLVM` names, or `%ProgramFiles%\LLVM\bin`), so the
+  installer's "add LLVM to the PATH" isn't needed. `GTASA_CLANG`, `GTASA_LLD_LINK` and `GTASA_LLVM_OBJCOPY` name
+  others.
+- **For OpenGL**, the Khronos headers `GLES2\gl2.h`, `gl2platform.h` and `gl2ext.h`, `EGL\egl.h` and `eglplatform.h`,
+  and `KHR\khrplatform.h`, which neither LLVM nor the Vulkan SDK has: the Khronos registry's (OpenGL-Registry's
+  `api\GLES2`, EGL-Registry's `api\EGL` and `api\KHR`) in one folder, named by `GTASA_RENDER_INCLUDE` (folders
+  separated by `;`). Without them the exe has D3D9 only.
+- **For Vulkan**, LunarG's Vulkan SDK: its installer sets `VULKAN_SDK`, whose `Include` has `vulkan\vulkan.h` and whose
+  `Bin` has `glslc.exe` (found there when it isn't on the `PATH`). `vkspirv.py`'s host program, which writes the
+  shaders' sources for glslc, is built as the exe's own code is, by clang against VC7's headers and LIBCMT and linked
+  by lld-link, so it needs nothing more. Without glslc, `GTASA_VULKAN_SPIRV_TABLE` can name a table made on another
+  machine from the same commit (`python3 tools/vkspirv.py --out vk_spirv_table.cpp` there): it's taken once every
+  shader of this tree is in it, and refused as another revision's otherwise. Without the Vulkan headers the exe has
+  D3D9 and OpenGL only.
+
+```bat
+py -3 tools\build.py
+set GTASA_RENDER_INCLUDE=C:\khronos\include
+py -3 tools\modern.py --link             & rem build\modern\gta_sa.exe, -O0, and its PDB
+py -3 tools\modern.py --link --opt       & rem build\modern-opt\gta_sa.exe, -O2
+```
+
+In Visual Studio, pick the **Modern** or **ModernOpt** configuration of `ide\vs2025\gtasa.sln` (or `vs2010`'s,
+`vs2005`'s) and Build; Debug starts the exe in `deps\game` with its PDB. Visual Studio passes its own environment
+on, so set `GTASA_RENDER_INCLUDE` (and any of the others) before starting it. The first lines `modern.py` prints say
+which renderers the exe got and why one is missing.
+
 ### For x86-64: `--x64` (#4421)
 
 `python3 tools/modern.py --x64` compiles the same files for 64-bit Windows (`--target=x86_64-pc-windows-msvc`) into
@@ -405,6 +455,9 @@ rwplcore.h's `int32fromreal` (an x87 `fistp`): its C cast instead.
 - **`deps\`**, one of the three ways in the README's [Getting started](../README.md#getting-started): the prepared
   zip unzipped in the repository's root, `tools\fetch-deps.py` and `tools/extract-deps.sh`, or your own copies. A
   piece that's missing is a `GTASA0006` error naming it. No game files are needed to build.
+- **LLVM** for Modern and ModernOpt only: llvm.org's Windows installer, found in its own folder
+  ([on Windows](#on-windows-with-llvms-installer-4713)), and for their OpenGL and Vulkan renderers the Khronos headers
+  and the Vulkan SDK. A missing clang or lld-link is a `GTASA0009` error.
 - **GNU ld**, `i686-w64-mingw32-ld`, until build.py links with LINK 7.0 (`LINK7_BY_DEFAULT`, above): Compact and
   NormalMatching link with it, and the NMake projects' NormalX32 too. MSYS2's `pacman -S mingw-w64-cross-mingw32-binutils` puts it in
   `C:\msys64\opt\bin`. `ide.py` finds it there by itself (with `C:\msys64\usr\bin` for its `msys-2.0.dll`), or
@@ -436,3 +489,10 @@ These projects were written and checked on Linux (#3740's journal entry has how)
 their formats, `ide.cmd`'s branches ran under wine's `cmd.exe` from a path with spaces and brackets, and the
 commands it runs built both configurations. Opening them in each Visual Studio, the error list and the debugger haven't
 been tried on Windows yet.
+
+Modern and ModernOpt (#4713) were checked on Linux too: `ide.py build`, `rebuild` and `clean` of both built and
+removed `build\modern` and `build\modern-opt`, `ide.cmd` under wine's `cmd.exe` passed `build Modern` on, the
+response file's quoted paths were read by lld-link with both its Windows and its POSIX quoting from a folder with
+spaces and brackets, LLVM's installer's folder was found as `vc7.llvm_tool` looks for it, and `vkspirv.py`'s host
+program built against VC7 (run under wine) wrote the same table as a native one. LLVM's installer, the Vulkan SDK,
+Python for Windows and the debugger with lld-link's PDB haven't been tried on Windows yet.

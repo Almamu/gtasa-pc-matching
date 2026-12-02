@@ -22,6 +22,47 @@ def winpath(path):
     return "Z:" + os.path.abspath(path).replace("/", "\\")
 
 
+def llvm_folders():
+    """Where LLVM's Windows installer puts its tools (clang.exe, lld-link.exe, llvm-objcopy.exe), for the modern
+    builds (modern.py, #4713): the folder its registry key names (HKLM\\SOFTWARE\\LLVM\\LLVM, the installer's), then
+    %ProgramFiles%\\LLVM\\bin, its default. The installer leaves the PATH alone unless asked. None elsewhere."""
+    if not WINDOWS:
+        return []
+    folders = []
+    try:
+        import winreg
+        for view in (winreg.KEY_WOW64_64KEY, winreg.KEY_WOW64_32KEY):
+            try:
+                with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\LLVM\LLVM", 0,
+                                    winreg.KEY_READ | view) as key:
+                    folders.append(os.path.join(winreg.QueryValueEx(key, "")[0], "bin"))
+            except OSError:
+                pass
+    except ImportError:
+        pass
+    for variable in ("ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"):
+        if os.environ.get(variable):
+            folders.append(os.path.join(os.environ[variable], "LLVM", "bin"))
+    return [folder for i, folder in enumerate(folders) if folder not in folders[:i]]
+
+
+def llvm_tool(name, near=None):
+    """An LLVM tool (clang, lld-link, llvm-objcopy): the PATH's, else the one in near's folder (clang's), else LLVM's
+    Windows installer's (llvm_folders). None when there's none."""
+    import shutil
+
+    found = shutil.which(name)
+    if found:
+        return found
+    folders = ([os.path.dirname(near)] if near else []) + llvm_folders()
+    for folder in folders:
+        for candidate in (name + ".exe", name):
+            path = os.path.join(folder, candidate)
+            if os.path.isfile(path):
+                return path
+    return None
+
+
 # the compilers' system headers, in cl's INCLUDE order (env); tools/modern.py gives clang the same. The DirectX 9.0b
 # SDK's last, for what its headers include of each other with <>: strmif.h's <ddraw.h> (osw.cpp, dat13). Last, so that
 # a name the Platform SDK has too (basetsd.h) is still the Platform SDK's, as it was before

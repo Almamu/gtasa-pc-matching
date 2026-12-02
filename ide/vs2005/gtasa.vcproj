@@ -75,6 +75,46 @@
 				CompileAsManaged=""
 			/>
 		</Configuration>
+		<Configuration
+			Name="Modern|Win32"
+			OutputDirectory="$(ProjectDir)..\..\build"
+			IntermediateDirectory="$(ProjectDir)..\..\build\ide\vs2005\$(ConfigurationName)"
+			ConfigurationType="0"
+			>
+			<Tool
+				Name="VCNMakeTool"
+				BuildCommandLine="call &quot;$(ProjectDir)..\ide.cmd&quot; build Modern"
+				ReBuildCommandLine="call &quot;$(ProjectDir)..\ide.cmd&quot; rebuild Modern"
+				CleanCommandLine="call &quot;$(ProjectDir)..\ide.cmd&quot; clean Modern"
+				Output="$(ProjectDir)..\..\build\modern\gta_sa.exe"
+				PreprocessorDefinitions="WIN32;_WINDOWS;_MT;NONMATCHING;GTASA_RENDER_SETS"
+				IncludeSearchPath="$(ProjectDir)..\..\src;$(ProjectDir)..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(ProjectDir)..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include"
+				ForcedIncludes="$(ProjectDir)..\..\src\Game\precompiled.h"
+				AssemblySearchPath=""
+				ForcedUsingAssemblies=""
+				CompileAsManaged=""
+			/>
+		</Configuration>
+		<Configuration
+			Name="ModernOpt|Win32"
+			OutputDirectory="$(ProjectDir)..\..\build"
+			IntermediateDirectory="$(ProjectDir)..\..\build\ide\vs2005\$(ConfigurationName)"
+			ConfigurationType="0"
+			>
+			<Tool
+				Name="VCNMakeTool"
+				BuildCommandLine="call &quot;$(ProjectDir)..\ide.cmd&quot; build ModernOpt"
+				ReBuildCommandLine="call &quot;$(ProjectDir)..\ide.cmd&quot; rebuild ModernOpt"
+				CleanCommandLine="call &quot;$(ProjectDir)..\ide.cmd&quot; clean ModernOpt"
+				Output="$(ProjectDir)..\..\build\modern-opt\gta_sa.exe"
+				PreprocessorDefinitions="WIN32;_WINDOWS;_MT;NONMATCHING;GTASA_RENDER_SETS"
+				IncludeSearchPath="$(ProjectDir)..\..\src;$(ProjectDir)..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(ProjectDir)..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include"
+				ForcedIncludes="$(ProjectDir)..\..\src\Game\precompiled.h"
+				AssemblySearchPath=""
+				ForcedUsingAssemblies=""
+				CompileAsManaged=""
+			/>
+		</Configuration>
 	</Configurations>
 	<References>
 	</References>

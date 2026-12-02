@@ -47,6 +47,12 @@ everywhere.
 
 On Linux and macOS the headers' file names are matched without case, as cl matches them on Windows (VC7's are upper
 case: `<assert.h>` is ASSERT.H): clang is given a VFS overlay of the include folders that's case-insensitive.
+
+On Windows (#4713) it runs with Python for Windows and LLVM's own installer: clang.exe, lld-link.exe and
+llvm-objcopy.exe are taken from the PATH, else from the installer's folder (its registry key's, or
+%ProgramFiles%\LLVM\bin), and no overlay is needed. deps/'s VC7 tools (ML, RC) run directly, and nothing else of
+Visual Studio's is needed. The IDE projects' Modern and ModernOpt configurations run --link and --link --opt
+(tools/ide.py, ide/README.md).
 """
 import argparse
 import collections
@@ -172,15 +178,18 @@ HEADER_FIXES = [
 ]
 
 
-def fixed_headers():
-    """Writes HEADER_FIXES' copies into FIXED, under the names they have in deps/."""
-    os.makedirs(FIXED, exist_ok=True)
+def fixed_headers(folder=None):
+    """Writes HEADER_FIXES' copies into folder (FIXED), under the names they have in deps/. vkspirv.py's VC7 build of
+    its host program takes them too."""
+    folder = folder or FIXED
+    os.makedirs(folder, exist_ok=True)
     for path, old, new in HEADER_FIXES:
-        with open(path, newline="") as f:
+        # latin-1 both ways: the bytes as they are, whatever the host's own encoding (Windows' is a code page)
+        with open(path, newline="", encoding="latin-1") as f:
             text = f.read()
         if old not in text:
             sys.exit(f"{os.path.relpath(path, ROOT)} isn't the one modern.py knows: {old.strip()!r} isn't in it")
-        with open(os.path.join(FIXED, os.path.basename(path)), "w", newline="") as f:
+        with open(os.path.join(folder, os.path.basename(path)), "w", newline="", encoding="latin-1") as f:
             f.write(text.replace(old, new))
 
 
@@ -334,9 +343,11 @@ def main():
                         help="compile everything and link it with lld-link into build/modern/gta_sa.exe (#4684)")
     parser.add_argument("--opt", action="store_true",
                         help="--link: compile at -O2 into build/modern-opt/ (default -O0, for debugging; #4714)")
-    parser.add_argument("--lld-link", help="--link: the lld-link to run (default: GTASA_LLD_LINK, else the PATH's)")
-    parser.add_argument("--clang", default=os.environ.get("GTASA_CLANG", "clang"),
-                        help="the clang to run (default: GTASA_CLANG, else clang on the PATH)")
+    parser.add_argument("--lld-link", help="--link: the lld-link to run (default: GTASA_LLD_LINK, else the PATH's, else "
+                                           "the one next to clang)")
+    parser.add_argument("--clang", default=os.environ.get("GTASA_CLANG"),
+                        help="the clang to run (default: GTASA_CLANG, else clang on the PATH, else LLVM's Windows "
+                             "installer's: its registry key's folder or %%ProgramFiles%%\\LLVM\\bin)")
     parser.add_argument("--jobs", type=int, default=os.cpu_count() or 4)
     parser.add_argument("--syntax-only", action="store_true", help="check the files, without writing objects")
     parser.add_argument("--errors", type=int, default=15, help="how many of the most common errors to print")
@@ -348,7 +359,6 @@ def main():
     if args.link:
         if args.x64 or args.files or args.syntax_only or args.show:
             sys.exit("--link compiles and links every file for x86: no --x64, files, --syntax-only or --show")
-        linker = modernlink.lld_link(args.lld_link)
         DEBUG_INFO = ["-g", "-gcodeview"]
         # osw.cpp's renderer choice calls the renderers' dispatcher, which only this link has (modernrender.py, #4688)
         FLAGS = FLAGS + ["-DGTASA_RENDER_SETS"]
@@ -373,9 +383,13 @@ def main():
         sys.exit("--crt is for --x64: the x86 build's CRT is VC7's LIBCMT")
     if args.fixes:
         FLAGS = FLAGS + ["-DGTA_FIXES"]
-    if not shutil.which(args.clang):
-        sys.exit(f"{args.clang} isn't there: install clang (any recent one) or give --clang")
-    clang = real_clang(args.clang)
+    given = args.clang or vc7.llvm_tool("clang")
+    if not given or not shutil.which(given):
+        sys.exit(f"{given or 'clang'} isn't there: install clang (any recent one; on Windows LLVM's installer, which "
+                 "this finds in its own folder) or give --clang or GTASA_CLANG")
+    clang = real_clang(given)
+    if args.link:
+        linker = modernlink.lld_link(args.lld_link, clang)
     files = [os.path.abspath(path) for path in args.files] or sources(args.link)
     os.makedirs(os.path.join(OUTPUT, "obj"), exist_ok=True)
     fixed_headers()

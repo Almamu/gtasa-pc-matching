@@ -30,11 +30,20 @@ vulkan/missing-shaders.txt, a log --merge reads.
 --check: whether every set in the logs is in the table's sets (NEUTRAL's flags aside); exits 1 naming the missing ones.
 
 modernrender.py calls table() for modern.py --link; without glslc or a host compiler the exe is linked without Vulkan.
+
+On Windows (#4713) glslc is the Vulkan SDK's (the PATH's, or %VULKAN_SDK%\\Bin), and spirv-sources is built as the
+exe's own code is, by vc7_generator: LLVM's installer's clang for i686-pc-windows-msvc against deps/'s VC7 headers and
+LIBCMT, linked by its lld-link, so no Visual Studio is needed (a host clang++ would want its headers and libraries).
+GTASA_HOST_CXX=vc7 takes that way on any host (the program then runs under wine). A host without glslc can be given
+the table another host made (vkspirv.py --out FILE there) in $GTASA_VULKAN_SPIRV_TABLE: it's taken once every shader
+of this tree is in it (spirv-sources' keys), else refused as another revision's.
 """
 import argparse
 import concurrent.futures
 import hashlib
+import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -150,19 +159,29 @@ def wanted():
 
 
 def find_glslc():
+    """$GTASA_GLSLC, the PATH's glslc, or the Vulkan SDK's (its Windows installer sets VULKAN_SDK, and puts its Bin on
+    the PATH, glslc.exe among it)."""
     given = os.environ.get("GTASA_GLSLC")
     if given:
         return given if os.path.isfile(given) else None
-    return shutil.which("glslc")
+    found = shutil.which("glslc")
+    if not found and os.environ.get("VULKAN_SDK"):
+        for name in ("glslc.exe", "glslc"):
+            for folder in ("Bin", "bin"):
+                path = os.path.join(os.environ["VULKAN_SDK"], folder, name)
+                if os.path.isfile(path):
+                    return path
+    return found
 
 
 def host_compilers():
     """The host's C++ compiler command lines to try, in order: $GTASA_HOST_CXX; clang++ linking with lld and its own
     C++ runtime inside the program (in the devenv, whose unprefixed ld and as are mingw's binutils for the matching
-    link, a host link needs lld); then clang++, c++ and g++ as they are."""
+    link, a host link needs lld); then clang++, c++ and g++ as they are. On Windows, VC7 (vc7_generator) comes before
+    those."""
     given = os.environ.get("GTASA_HOST_CXX")
     if given:
-        return [[given]]
+        return [] if given == VC7_HOST else [[given]]
     out = []
     clang = shutil.which("clang++")
     lld = shutil.which("ld.lld")
@@ -177,6 +196,59 @@ def host_compilers():
     return out
 
 
+# $GTASA_HOST_CXX's value for vc7_generator alone, on any host (elsewhere than Windows the program runs under wine)
+VC7_HOST = "vc7"
+
+
+def vc7_generator(gl_include, exe, clang=None):
+    """spirv-sources built as the exe's own code is (#4713): clang for i686-pc-windows-msvc against deps/'s VC7 headers
+    (with modern.py's fixed copies) and LIBCMT, linked by lld-link. On Windows it needs only LLVM's installer, where a
+    host clang++ would want Visual Studio's headers and libraries. Gives the exe, or None with no clang or lld-link."""
+    import modern
+    import vc7
+    clang = clang or os.environ.get("GTASA_CLANG") or vc7.llvm_tool("clang")
+    clang = clang and modern.real_clang(clang)
+    linker = os.environ.get("GTASA_LLD_LINK") or vc7.llvm_tool("lld-link", clang)
+    if not clang or not linker:
+        return None
+    folder = os.path.dirname(exe)
+    fixed = os.path.join(folder, "include")
+    modern.fixed_headers(fixed)
+    flags = [clang, "--target=i686-pc-windows-msvc", "-fms-extensions", "-fms-compatibility",
+             f"-fms-compatibility-version={modern.MSVC_VERSION}", "-nostdlibinc", *modern.CPP_FLAGS, "-O1", "-w",
+             f"-I{RENDERER}", "-include", os.path.join(ROOT, "port", "windows", "renderer", "win32_compat.h")]
+    if not vc7.WINDOWS:
+        # header names without case, as modern.py gives them
+        overlay = os.path.join(folder, "headers.yaml")
+        with open(overlay, "w") as f:
+            json.dump({"version": 0, "case-sensitive": "false", "roots": [
+                {"type": "directory", "name": path, "contents": [
+                    {"type": "file", "name": name, "external-contents": os.path.join(path, name)}
+                    for name in sorted(os.listdir(path)) if os.path.isfile(os.path.join(path, name))]}
+                for path in [fixed] + vc7.SYSTEM_INCLUDES[:2]]}, f)
+        flags += ["-ivfsoverlay", overlay]
+    for path in ([gl_include] if gl_include else []) + [fixed] + vc7.SYSTEM_INCLUDES[:2]:
+        flags += ["-isystem", path]
+    objects = []
+    for unit in GENERATOR_UNITS:
+        target = os.path.join(folder, "vc7-" + os.path.splitext(os.path.basename(unit))[0] + ".obj")
+        if subprocess.run(flags + ["-c", "-o", target, unit], capture_output=True).returncode:
+            return None
+        objects.append(target)
+    libraries = [os.path.join(vc7.VC7, "LIB", name) for name in ("LIBCMT.LIB", "LIBCPMT.LIB", "OLDNAMES.LIB",
+                                                                 "KERNEL32.LIB")]
+    linked = subprocess.run([linker, "/NOLOGO", "/MACHINE:X86", "/SUBSYSTEM:CONSOLE", "/SAFESEH:NO", "/NODEFAULTLIB",
+                             f"/OUT:{exe}", *objects, *libraries], capture_output=True)
+    return exe if linked.returncode == 0 else None
+
+
+def host_command(exe):
+    """How to run a program generator() built: itself, or a Windows one (vc7_generator's) under wine elsewhere."""
+    if exe.endswith(".exe") and os.name != "nt":
+        return ["wine", exe]
+    return [exe]
+
+
 def run(command, what):
     result = subprocess.run(command, capture_output=True, text=True, errors="replace")
     if result.returncode:
@@ -184,7 +256,7 @@ def run(command, what):
     return result.stdout
 
 
-def generator(gl_include, folder):
+def generator(gl_include, folder, clang=None):
     """spirv-sources, built for the host (again only when its sources changed), or None with no host compiler that
     builds it."""
     digest = hashlib.sha256()
@@ -192,17 +264,29 @@ def generator(gl_include, folder):
     for path in GENERATOR_UNITS + headers:
         with open(path, "rb") as f:
             digest.update(f.read())
-    exe = os.path.join(folder, "spirv-sources" + (".exe" if os.name == "nt" else ""))
+    vc7_host = os.name == "nt" or os.environ.get("GTASA_HOST_CXX") == VC7_HOST
+    exe = os.path.join(folder, "spirv-sources" + (".exe" if vc7_host else ""))
     stamp = exe + ".sha256"
     if os.path.isfile(exe) and os.path.isfile(stamp) and open(stamp).read() == digest.hexdigest():
         return exe
-    flags = ["-std=c++14", "-O1", "-w", f"-I{RENDERER}"] + ([f"-I{gl_include}"] if gl_include else [])
-    for compiler in host_compilers():
-        built = subprocess.run(compiler + flags + GENERATOR_UNITS + ["-o", exe], capture_output=True)
+
+    def runs():
         # a program that runs: it prints its usage and exits 2 without arguments
-        if built.returncode == 0 and subprocess.run([exe], capture_output=True).returncode == 2:
+        if subprocess.run(host_command(exe), capture_output=True).returncode == 2:
             with open(stamp, "w") as f:
                 f.write(digest.hexdigest())
+            return True
+        return False
+
+    if vc7_host and vc7_generator(gl_include, exe, clang) and runs():
+        return exe
+    flags = ["-std=c++14", "-O1", "-w", f"-I{RENDERER}"] + ([f"-I{gl_include}"] if gl_include else [])
+    for compiler in host_compilers():
+        try:
+            built = subprocess.run(compiler + flags + GENERATOR_UNITS + ["-o", exe], capture_output=True)
+        except OSError:
+            continue  # a $GTASA_HOST_CXX that isn't there
+        if built.returncode == 0 and runs():
             return exe
     return None
 
@@ -340,16 +424,63 @@ def write_table(path, spirv):
     return len(packed)
 
 
-def table(out=None, gl_include=None, quiet=False):
+TABLE_ENTRY = re.compile(r"^\s*\{0x([0-9a-f]+)ull, \d+, \d+\},$", re.M)
+
+
+def shown(path):
+    """A path as it's printed: from the repository, or whole on another drive (Windows' relpath can't cross one)."""
+    try:
+        return os.path.relpath(path, ROOT)
+    except ValueError:
+        return path
+
+
+def given_table(path, out, sources, quiet):
+    """$GTASA_VULKAN_SPIRV_TABLE's table, made on another host by vkspirv.py (--out), for a host without glslc (#4713):
+    copied to out once it holds every key sources/manifest.tsv names (this tree's shaders), or taken unchecked when
+    there's no manifest (no host program). (out, summary) or (None, why not)."""
+    with open(path) as f:
+        text = f.read()
+    keys = set(TABLE_ENTRY.findall(text))
+    if not keys or "spirvPacked" not in text:
+        return None, f"$GTASA_VULKAN_SPIRV_TABLE ({path}) isn't a table vkspirv.py wrote"
+    checked = "not checked: no host program to make this tree's shaders"
+    if sources:
+        with open(os.path.join(sources, "manifest.tsv")) as f:
+            needed = {line.split()[2].lstrip("0") or "0" for line in f if line.strip()}
+        missing = needed - {key.lstrip("0") or "0" for key in keys}
+        if missing:
+            return None, (f"$GTASA_VULKAN_SPIRV_TABLE ({path}) hasn't {len(missing)} of this tree's {len(needed)} "
+                          "shaders: it was made from another revision; make it again (vkspirv.py --out) from this one")
+        checked = f"every one of this tree's {len(needed)} shaders in it"
+    if os.path.abspath(path) != os.path.abspath(out):
+        shutil.copyfile(path, out)
+        # write_table's stamp is of the modules it wrote, not of this copy
+        if os.path.isfile(out + ".sha256"):
+            os.remove(out + ".sha256")
+    summary = f"$GTASA_VULKAN_SPIRV_TABLE's {len(keys)} SPIR-V modules ({checked})"
+    if not quiet:
+        print(f"vkspirv.py: {summary} in {shown(out)}")
+    return out, summary
+
+
+def table(out=None, gl_include=None, quiet=False, clang=None):
     """Writes the table (out, else build/vkspirv/vk_spirv_table.cpp): (its path, a line saying what's in it), or
-    (None, why there's none) when the host has no glslc or C++ compiler."""
+    (None, why there's none) when the host has no glslc or C++ compiler. Without glslc, $GTASA_VULKAN_SPIRV_TABLE
+    names a table made elsewhere (given_table). clang: modern.py's, for the host program on Windows."""
     glslc = find_glslc()
-    if not glslc:
-        return None, "no glslc (shaderc's: $GTASA_GLSLC, or nix-shell nix/linux-port-shell.nix)"
+    precompiled = os.environ.get("GTASA_VULKAN_SPIRV_TABLE")
+    if not glslc and not precompiled:
+        return None, ("no glslc (shaderc's: $GTASA_GLSLC, the Vulkan SDK's, or nix-shell nix/linux-port-shell.nix), "
+                      "nor a table made elsewhere ($GTASA_VULKAN_SPIRV_TABLE)")
+    if precompiled and not os.path.isfile(precompiled):
+        return None, f"$GTASA_VULKAN_SPIRV_TABLE ({precompiled}) isn't a file"
     os.makedirs(OUTPUT, exist_ok=True)
     out = out or os.path.join(OUTPUT, "vk_spirv_table.cpp")
-    exe = generator(gl_include, OUTPUT)
+    exe = generator(gl_include, OUTPUT, clang)
     if not exe:
+        if not glslc:
+            return given_table(precompiled, out, None, quiet)
         return None, "no C++ compiler for the host that builds port/windows/tools/spirv-sources.cpp ($GTASA_HOST_CXX)"
     sources = os.path.join(OUTPUT, "src")
     shutil.rmtree(sources, ignore_errors=True)
@@ -358,7 +489,9 @@ def table(out=None, gl_include=None, quiet=False):
     flags_file = os.path.join(OUTPUT, "flags.txt")
     with open(flags_file, "w") as f:
         f.write("".join(f"{flags:08x}\n" for flags in sets))
-    run([exe, flags_file, sources], "spirv-sources")
+    run(host_command(exe) + [flags_file, sources], "spirv-sources")
+    if not glslc:
+        return given_table(precompiled, out, sources, quiet)
     spirv, failures = compile_sources(glslc, sources, os.path.join(OUTPUT, "spv"))
     if failures:
         by_key = {}
@@ -376,7 +509,7 @@ def table(out=None, gl_include=None, quiet=False):
     summary = (f"{len(sets)} flag sets ({len(reachable())} reachable, {len(listed())} listed), {len(spirv)} SPIR-V "
                f"modules ({size / 1024:.0f} KiB, {packed * 4 / 1024:.0f} KiB packed)")
     if not quiet:
-        print(f"vkspirv.py: {summary} in {os.path.relpath(out, ROOT)}")
+        print(f"vkspirv.py: {summary} in {shown(out)}")
     return out, summary
 
 

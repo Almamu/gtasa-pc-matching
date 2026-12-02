@@ -114,20 +114,31 @@ def rwmbr_sources():
 
 
 def find_tool(name, clang):
-    """An LLVM tool: GTASA_LLVM_<NAME>, the PATH's, or the one next to clang."""
+    """An LLVM tool: GTASA_<NAME>, the PATH's, or the one next to clang or in LLVM's Windows installer's folder
+    (vc7.llvm_tool: llvm-objcopy.exe is in the installer's bin)."""
     given = os.environ.get("GTASA_" + name.upper().replace("-", "_"))
     if given:
         return given
-    for candidate in (shutil.which(name), os.path.join(os.path.dirname(clang), name)):
-        if candidate and os.path.isfile(candidate):
-            return candidate
-    sys.exit(f"no {name}: the devenv's llvmPackages.llvm has it (or give GTASA_{name.upper().replace('-', '_')})")
+    found = vc7.llvm_tool(name, clang)
+    if found:
+        return found
+    sys.exit(f"no {name}: the devenv's llvmPackages.llvm has it, LLVM's Windows installer too (or give "
+             f"GTASA_{name.upper().replace('-', '_')})")
+
+
+def header_folders():
+    """Where the render headers are looked for: GTASA_RENDER_INCLUDE's folders, the devenv's profile, and on Windows
+    the Vulkan SDK's Include (its installer sets VULKAN_SDK); then pkg-config's (gl_headers, vulkan_headers)."""
+    folders = [path for path in os.environ.get("GTASA_RENDER_INCLUDE", "").split(os.pathsep) if path]
+    folders.append(os.path.join(ROOT, ".devenv", "profile", "include"))
+    if os.environ.get("VULKAN_SDK"):
+        folders.append(os.path.join(os.environ["VULKAN_SDK"], "Include"))
+    return folders
 
 
 def gl_headers():
     """The folder with GLES2/gl2.h, EGL/egl.h and KHR/khrplatform.h, or None."""
-    folders = [path for path in os.environ.get("GTASA_RENDER_INCLUDE", "").split(os.pathsep) if path]
-    folders.append(os.path.join(ROOT, ".devenv", "profile", "include"))
+    folders = header_folders()
     if shutil.which("pkg-config"):
         result = subprocess.run(["pkg-config", "--cflags-only-I", "glesv2", "egl"], capture_output=True, text=True)
         folders += [flag[2:] for flag in result.stdout.split() if flag.startswith("-I")]
@@ -140,8 +151,7 @@ def gl_headers():
 
 def vulkan_headers():
     """The folder with vulkan/vulkan.h and vulkan/vulkan_core.h, or None."""
-    folders = [path for path in os.environ.get("GTASA_RENDER_INCLUDE", "").split(os.pathsep) if path]
-    folders.append(os.path.join(ROOT, ".devenv", "profile", "include"))
+    folders = header_folders()
     if shutil.which("pkg-config"):
         result = subprocess.run(["pkg-config", "--cflags-only-I", "vulkan"], capture_output=True, text=True)
         folders += [flag[2:] for flag in result.stdout.split() if flag.startswith("-I")]
@@ -205,7 +215,7 @@ def rename(objcopy, objects, names, prefix, folder):
     """Copies of the objects into folder with every one of names renamed with prefix."""
     os.makedirs(folder, exist_ok=True)
     table = os.path.join(folder, "renames.txt")
-    with open(table, "w") as f:
+    with open(table, "w", newline="\n") as f:
         for name in sorted(names):
             f.write(f"{name} {renamed(name, prefix)}\n")
     out = []
@@ -249,7 +259,7 @@ def gl_stubs(header):
     """gl_win32.cpp: each function of GLES2/gl2.h, looked up in the current WGL context on its first call
     (window_win32.cpp's PortWindowGLGetProcAddress). glShaderSource gives a GL ES shader without #version a
     "#version 100" line, which a desktop GL context needs to read GLSL ES 1.00 (GL 4.1's ES2_compatibility)."""
-    with open(header) as f:
+    with open(header, encoding="utf-8", errors="replace") as f:
         text = f.read()
     lines = ["// written by tools/modernrender.py from GLES2/gl2.h (#4688): GL ES 2's functions on a desktop GL context",
              "#include <GLES2/gl2.h>", "#include <stdlib.h>", "#include <string.h>", "",
@@ -289,7 +299,7 @@ def vk_stubs(folder, wanted):
     prototypes."""
     text = ""
     for name in ("vulkan_core.h", "vulkan_win32.h"):
-        with open(os.path.join(folder, "vulkan", name)) as f:
+        with open(os.path.join(folder, "vulkan", name), encoding="utf-8", errors="replace") as f:
             text += f.read()
     lines = ["// written by tools/modernrender.py from vulkan_core.h (#4724): the Vulkan functions RWMBR's set",
              "// calls, looked up in the Vulkan loader on their first call: nothing of vulkan-1.dll is imported",
@@ -390,7 +400,8 @@ def objects(clang, compile_flags, objects_folder, output, d3d9_objects, others):
     headers = gl_headers()
     if not headers:
         print("no GL ES headers (GLES2/gl2.h, EGL/egl.h, KHR/khrplatform.h: GTASA_RENDER_INCLUDE, the devenv's "
-              "profile, pkg-config's glesv2): the exe has D3D9 only")
+              "profile, pkg-config's glesv2; on Windows the Khronos registry's, in GTASA_RENDER_INCLUDE): the exe has "
+              "D3D9 only")
         return d3d9_objects + write_dispatcher(compile_flags, folder, obj, [], SETS[:1], {})
     objcopy = find_tool("llvm-objcopy", clang)
     # Vulkan (#4724): its headers, and the SPIR-V table tools/vkspirv.py compiles on this host
@@ -400,7 +411,7 @@ def objects(clang, compile_flags, objects_folder, output, d3d9_objects, others):
         print("no Vulkan headers (vulkan/vulkan.h: GTASA_RENDER_INCLUDE, the devenv's profile, pkg-config's vulkan): "
               "the exe has no Vulkan")
     else:
-        spirv, summary = vkspirv.table(os.path.join(folder, "vk_spirv_table.cpp"), headers, quiet=True)
+        spirv, summary = vkspirv.table(os.path.join(folder, "vk_spirv_table.cpp"), headers, quiet=True, clang=clang)
         if not spirv:
             print(f"{summary}: the exe has no Vulkan")
             vulkan = None

@@ -26,8 +26,8 @@ What's linked is what link7.py --nonmatching links, with clang's objects in cl's
   sent it to, and lld-link's /ALTERNATENAME joins them, as link7.py's weak externals do for LINK. A name with no
   defined name at its address (an absolute symbol for LINK) is an error: it needs defining in src/.
 
-The linker is LLVM's lld-link (--lld-link, GTASA_LLD_LINK, else lld-link on the PATH: the devenv has it, LLVM's Windows
-installer has lld-link.exe), which reads cl's, VC6's, ML's and clang's objects and VC7's libraries. The flags are
+The linker is LLVM's lld-link (--lld-link, GTASA_LLD_LINK, else lld-link on the PATH: the devenv has it; else the one
+next to clang or in LLVM's Windows installer's folder, which has lld-link.exe, #4713), which reads cl's, VC6's, ML's and clang's objects and VC7's libraries. The flags are
 link7.py's but for the original's layout (no /FIXED or /FILEALIGN: the image is relocatable, as a debugger or a mod
 loader may want) and with /DEBUG's PDB next to the exe, for native debugging. /SAFESEH:NO, as ML's and VC7's objects
 have no safe exception handler tables.
@@ -70,15 +70,19 @@ FLAGS = ["/NOLOGO", "/MACHINE:X86", "/SUBSYSTEM:WINDOWS", "/ENTRY:WinMainCRTStar
          "/STACK:0x200000,0x1000", "/HEAP:0x200000,0x1000", "/OPT:NOREF", "/INCREMENTAL:NO", "/SAFESEH:NO", "/NODEFAULTLIB", "/ERRORLIMIT:0",
          "/DEMANGLE:NO",
          "/DELAYLOAD:d3d9.dll", "/DELAYLOAD:DINPUT8.dll", "/DELAYLOAD:DSOUND.dll", "/DELAYLOAD:DDRAW.dll"]
+# the flags whose value is a path, quoted in the response file (run)
+PATH_FLAGS = ("/OUT:", "/MAP:", "/PDB:")
 # lld-link's undefined symbol error, with /DEMANGLE:NO: "undefined symbol: name"
 UNDEFINED = re.compile(r"undefined symbol: (\S+)$", re.M)
 
 
-def lld_link(given):
-    """The lld-link to run: given, GTASA_LLD_LINK, or the PATH's."""
-    path = given or os.environ.get("GTASA_LLD_LINK") or shutil.which("lld-link")
+def lld_link(given, clang=None):
+    """The lld-link to run: given, GTASA_LLD_LINK, the PATH's, or the one next to clang or in LLVM's Windows
+    installer's folder (vc7.llvm_tool)."""
+    path = given or os.environ.get("GTASA_LLD_LINK") or vc7.llvm_tool("lld-link", clang)
     if not path or not shutil.which(path):
-        sys.exit("no lld-link: install LLVM's lld (the devenv has it), or give --lld-link or GTASA_LLD_LINK")
+        sys.exit("no lld-link: install LLVM's lld (the devenv has it; LLVM's Windows installer has lld-link.exe), or "
+                 "give --lld-link or GTASA_LLD_LINK")
     return path
 
 
@@ -230,8 +234,12 @@ def import_libraries():
 
 def run(linker, objects, libraries_, flags, output, alternates=()):
     rsp = os.path.join(output, "link.rsp")
-    with open(rsp, "w") as f:
-        f.write("\n".join(flags + [f"/ALTERNATENAME:{name}={target}" for name, target in alternates] +
+    # every path in quotes, a flag's too (/OUT:"C:\Users\A Name\..."): a folder may have spaces. UTF-8, which lld-link
+    # reads a response file as, whatever the host's code page
+    quoted = [f'{flag.split(":", 1)[0]}:"{flag.split(":", 1)[1]}"' if flag.startswith(PATH_FLAGS) else flag
+              for flag in flags]
+    with open(rsp, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(quoted + [f"/ALTERNATENAME:{name}={target}" for name, target in alternates] +
                           [f'"{path}"' for path in objects + libraries_]) + "\n")
     result = subprocess.run([linker, "@" + rsp], capture_output=True, text=True, errors="replace")
     return result.returncode, result.stdout + result.stderr

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What the IDE projects in ide/ run for Build, Rebuild and Clean (ide/README.md, #3740).
 
-usage: ide.py build|rebuild|clean Compact|NormalMatching|NormalX32 [--compiled DIR]
+usage: ide.py build|rebuild|clean Compact|NormalMatching|NormalX32|Modern|ModernOpt [--compiled DIR]
        ide.py link|postlink Compact|NormalMatching --compiled DIR
 
 - **Compact** is tools/build.py --compact: the compact exe, build/gta_sa.exe, the SecuROM-matching build, which has to
@@ -16,6 +16,14 @@ usage: ide.py build|rebuild|clean Compact|NormalMatching|NormalX32 [--compiled D
   Compact or NormalMatching has to have been built once in the tree. It isn't build.py --nonmatching's ld link first:
   that one places each section by config/, so it refuses what isn't there (a new function, global or file), which
   LINK takes (nx1, 2026-12-01). build.py --nonmatching stays a gate (with link7.py --nonmatching --check).
+- **Modern** and **ModernOpt** (#4713, the NMake projects only) are tools/modern.py --link and --link --opt: every
+  file of src/ compiled by clang and linked by lld-link into build/modern/gta_sa.exe (-O0, for the debugger) or
+  build/modern-opt/gta_sa.exe (-O2), each with its PDB, with D3D9, OpenGL and Vulkan where their headers are found
+  (ide/README.md). clang and lld-link are LLVM's (its Windows installer's, found in its folder when they aren't on the
+  PATH; or GTASA_CLANG and GTASA_LLD_LINK). They take the objects' order and the resources from a matching build, so
+  Compact or NormalMatching has to have been built once. modern.py runs with --verbose, so that a file that doesn't
+  compile has its diagnostics in the error list (clang's in cl's form, `file(line,col): error: ...`). Clean removes
+  build/modern or build/modern-opt: modern.py has no compile cache, each build compiles everything.
 - With build.LINK7_BY_DEFAULT True (#3736), build.py links with LINK 7.0, so Compact and NormalMatching do too, and
   NormalX32 is build.py --nonmatching alone, which is LINK's link then; none needs GNU ld.
 - **NormalX32 --compiled DIR** is VS.NET 2002's (ide/vs2002/, #3739): its game and renderware projects have
@@ -54,6 +62,7 @@ BUILD = os.path.join(ROOT, "build")
 TOOLS = os.path.join(ROOT, "tools")
 MATCHED = os.path.join(ROOT, "config", "matched")
 REFERENCE_MAP = os.path.join(BUILD, "obj", "gta_sa.map")
+REFERENCE_RESOURCES = os.path.join(BUILD, "rsrc", "gta_sa.res")
 sys.path.insert(0, TOOLS)
 import build  # noqa: E402
 
@@ -62,7 +71,12 @@ CONFIGURATIONS = {
     "NormalMatching": [["build.py"]],
     # LINK's link alone: build.py --nonmatching's ld link places by config/, and refuses code config/ hasn't got
     "NormalX32": [["link7.py", "--nonmatching"]],
+    # the clang-built exe (#4713)
+    "Modern": [["modern.py", "--link", "--verbose"]],
+    "ModernOpt": [["modern.py", "--link", "--opt", "--verbose"]],
 }
+# the configurations of the clang-built exe, which need LLVM, and a matching build's map and resources
+MODERN = {"Modern": "build/modern/gta_sa.exe", "ModernOpt": "build/modern-opt/gta_sa.exe"}
 # the configurations of the matching build, which compile src/ as build.py's matching build does
 MATCHING = ("Compact", "NormalMatching")
 if build.LINK7_BY_DEFAULT:
@@ -75,6 +89,8 @@ CLEANED = {
                "link-failed"],
     "NormalX32": ["gta_sa_nonmatching.exe", "gta_sa_nonmatching.map", "src-nonmatching", "src-od-nonmatching",
                     "link7/gta_sa_nonmatching.exe", "link7/gta_sa_nonmatching.map", "link7/nonmatching"],
+    "Modern": ["modern"],
+    "ModernOpt": ["modern-opt"],
 }
 if build.LINK7_BY_DEFAULT:
     # LINK's link of the matching build, which postlink.py's passes make the two exes from
@@ -100,6 +116,8 @@ DIFFERS = re.compile(r"^  ([0-9a-f]{6,8}) (.+): (\d+) bytes$")
 PLACE_DIFFERS = re.compile(r"^  (.+): (\d+) bytes$")
 # messages already in the form an error list reads: cl's, ML's, LINK's, rc's
 CANONICAL = re.compile(r"^(.+?)(\(\d+(,\d+)?\))? ?: (fatal )?(error|warning) [A-Z]+\d+")
+# clang's with -fdiagnostics-format=msvc (modern.py's): `file(line,col): error: text`, which the error list reads too
+CLANG_ERROR = re.compile(r"^.+?\(\d+(,\d+)?\) ?: (fatal )?error: ")
 LD_ERROR = re.compile(r"(undefined reference to|multiple definition of|cannot find|section .* overlaps)")
 LINKER = "i686-w64-mingw32-ld"
 # where MSYS2's mingw-w64-cross-mingw32-binutils puts the linker, and the folder of the msys-2.0.dll it needs
@@ -136,6 +154,15 @@ def missing(configuration, env, compiled=None, action="build"):
             and not shutil.which(LINKER, path=env.get("PATH")):
         problems.append(error("ld", 7, f"{LINKER} isn't on the PATH: on Windows, MSYS2's "
                                        "`pacman -S mingw-w64-cross-mingw32-binutils` (ide/README.md)"))
+    if configuration in MODERN:
+        import vc7
+        clang = os.environ.get("GTASA_CLANG") or vc7.llvm_tool("clang")
+        lld = os.environ.get("GTASA_LLD_LINK") or vc7.llvm_tool("lld-link", clang)
+        for tool, found in (("clang", clang), ("lld-link", lld)):
+            if not found:
+                problems.append(error(tool, 9, f"no {tool}: install LLVM (llvm.org's Windows installer, which this "
+                                               f"finds in its own folder), or put it on the PATH, or give "
+                                               f"GTASA_{tool.upper().replace('-', '_')} (ide/README.md)"))
     if configuration in MATCHING and action != "link":
         check = subprocess.run([sys.executable, "-c", "import capstone"], capture_output=True)
         if check.returncode:
@@ -193,7 +220,7 @@ def run(script, args, env):
         line = line.rstrip("\r\n")
         shown = translate(line, state)
         print(shown, flush=True)
-        if " : error " in shown or " : fatal error " in shown:
+        if " : error " in shown or " : fatal error " in shown or CLANG_ERROR.match(shown):
             errors += 1
         if line.strip():
             last = shown
@@ -218,6 +245,10 @@ def clean(configuration, compiled=None):
 def build_configuration(configuration, compiled=None, action="build"):
     env = environment()
     problems = missing(configuration, env, compiled, action)
+    if configuration in MODERN and not (os.path.exists(REFERENCE_MAP) and os.path.exists(REFERENCE_RESOURCES)):
+        problems.append(error("modern.py", 5, "build/obj/gta_sa.map or build/rsrc/gta_sa.res is missing: build the "
+                                              "Compact configuration once first (ide.cmd build Compact), as "
+                                              "modern.py takes the objects' order and the resources from it"))
     if (configuration == "NormalX32" or compiled) and not os.path.exists(REFERENCE_MAP):
         problems.append(error("link7.py", 5, "build/obj/gta_sa.map is missing: build the Compact configuration once "
                                              "first (ide.cmd build Compact, which is tools/build.py --compact), as "
@@ -236,6 +267,8 @@ def build_configuration(configuration, compiled=None, action="build"):
             return code
     if configuration == "NormalX32":
         print(f"built {os.path.join('build', 'link7', 'gta_sa_nonmatching.exe')}")
+    if configuration in MODERN:
+        print(f"built {os.path.join(*MODERN[configuration].split('/'))}")
     return 0
 
 

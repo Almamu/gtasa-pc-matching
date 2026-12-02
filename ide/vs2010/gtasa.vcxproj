@@ -13,6 +13,14 @@
       <Configuration>NormalX32</Configuration>
       <Platform>Win32</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Modern|Win32">
+      <Configuration>Modern</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ModernOpt|Win32">
+      <Configuration>ModernOpt</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <ProjectGuid>{7720DF1F-96C7-52EE-95F7-9F21E43EFEB6}</ProjectGuid>
@@ -29,6 +37,14 @@
     <UseDebugLibraries>false</UseDebugLibraries>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='NormalX32|Win32'" Label="Configuration">
+    <ConfigurationType>Makefile</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Modern|Win32'" Label="Configuration">
+    <ConfigurationType>Makefile</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ModernOpt|Win32'" Label="Configuration">
     <ConfigurationType>Makefile</ConfigurationType>
     <UseDebugLibraries>false</UseDebugLibraries>
   </PropertyGroup>
@@ -78,6 +94,36 @@
     <NMakeForcedIncludes>$(MSBuildProjectDirectory)\..\..\src\Game\precompiled.h</NMakeForcedIncludes>
     <IncludePath>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(MSBuildProjectDirectory)\..\..\deps\vc7\INCLUDE;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include;$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include</IncludePath>
     <LocalDebuggerCommand>$(MSBuildProjectDirectory)\..\..\build\link7\gta_sa_nonmatching.exe</LocalDebuggerCommand>
+    <LocalDebuggerWorkingDirectory>$(MSBuildProjectDirectory)\..\..\deps\game</LocalDebuggerWorkingDirectory>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Modern|Win32'">
+    <OutDir>$(MSBuildProjectDirectory)\..\..\build\</OutDir>
+    <IntDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2010\$(Configuration)\</IntDir>
+    <NMakeBuildCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" build Modern</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" rebuild Modern</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" clean Modern</NMakeCleanCommandLine>
+    <NMakeOutput>$(MSBuildProjectDirectory)\..\..\build\modern\gta_sa.exe</NMakeOutput>
+    <NMakePreprocessorDefinitions>WIN32;_WINDOWS;_MT;NONMATCHING;GTASA_RENDER_SETS</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(MSBuildProjectDirectory)\..\..\deps\vc7\INCLUDE;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include;$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include</NMakeIncludeSearchPath>
+    <NMakeForcedIncludes>$(MSBuildProjectDirectory)\..\..\src\Game\precompiled.h</NMakeForcedIncludes>
+    <IncludePath>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(MSBuildProjectDirectory)\..\..\deps\vc7\INCLUDE;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include;$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include</IncludePath>
+    <LocalDebuggerCommand>$(MSBuildProjectDirectory)\..\..\build\modern\gta_sa.exe</LocalDebuggerCommand>
+    <LocalDebuggerWorkingDirectory>$(MSBuildProjectDirectory)\..\..\deps\game</LocalDebuggerWorkingDirectory>
+    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='ModernOpt|Win32'">
+    <OutDir>$(MSBuildProjectDirectory)\..\..\build\</OutDir>
+    <IntDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2010\$(Configuration)\</IntDir>
+    <NMakeBuildCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" build ModernOpt</NMakeBuildCommandLine>
+    <NMakeReBuildCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" rebuild ModernOpt</NMakeReBuildCommandLine>
+    <NMakeCleanCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" clean ModernOpt</NMakeCleanCommandLine>
+    <NMakeOutput>$(MSBuildProjectDirectory)\..\..\build\modern-opt\gta_sa.exe</NMakeOutput>
+    <NMakePreprocessorDefinitions>WIN32;_WINDOWS;_MT;NONMATCHING;GTASA_RENDER_SETS</NMakePreprocessorDefinitions>
+    <NMakeIncludeSearchPath>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(MSBuildProjectDirectory)\..\..\deps\vc7\INCLUDE;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include;$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include</NMakeIncludeSearchPath>
+    <NMakeForcedIncludes>$(MSBuildProjectDirectory)\..\..\src\Game\precompiled.h</NMakeForcedIncludes>
+    <IncludePath>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(MSBuildProjectDirectory)\..\..\deps\vc7\INCLUDE;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include;$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include</IncludePath>
+    <LocalDebuggerCommand>$(MSBuildProjectDirectory)\..\..\build\modern-opt\gta_sa.exe</LocalDebuggerCommand>
     <LocalDebuggerWorkingDirectory>$(MSBuildProjectDirectory)\..\..\deps\game</LocalDebuggerWorkingDirectory>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
   </PropertyGroup>
