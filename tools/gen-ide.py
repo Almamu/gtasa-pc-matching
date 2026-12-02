@@ -389,6 +389,10 @@ PIPES_PCH_UNIT = ("precompiled_pipes.cpp", "gtasa_pipes.pch")
 # ahead of matrix.h, for build.ENTRYEXITS_PCH_UNITS (#4475), made and used as the second is
 ENTRYEXITS_PCH_THROUGH = "Game/precompiled_entryexits.h"
 ENTRYEXITS_PCH_UNIT = ("precompiled_entryexits.cpp", "gtasa_entryexits.pch")
+# 2dEffect.cpp's own, precompiled.h's headers and handy.h, for build.EFFECT2D_PCH_UNITS (#4399), made and used as the
+# second is
+EFFECT2D_PCH_THROUGH = "Game/precompiled_2deffect.h"
+EFFECT2D_PCH_UNIT = ("precompiled_2deffect.cpp", "gtasa_2deffect.pch")
 # precompiled.h's headers up to TxdStore.h without matrix.h, then handy.h, for build.HANDY_PCH_UNITS (#4397), made and
 # used as the second is
 HANDY_PCH_THROUGH = "Game/precompiled_handy.h"
@@ -410,6 +414,7 @@ SECOND_PCHS = {os.path.basename(build.EMPTY_PCH_HEADER): (EMPTY_PCH_THROUGH, EMP
                os.path.basename(build.SCRIPT_PCH_HEADER): (SCRIPT_PCH_THROUGH, SCRIPT_PCH_UNIT),
                os.path.basename(build.PIPES_PCH_HEADER): (PIPES_PCH_THROUGH, PIPES_PCH_UNIT),
                os.path.basename(build.ENTRYEXITS_PCH_HEADER): (ENTRYEXITS_PCH_THROUGH, ENTRYEXITS_PCH_UNIT),
+               os.path.basename(build.EFFECT2D_PCH_HEADER): (EFFECT2D_PCH_THROUGH, EFFECT2D_PCH_UNIT),
                os.path.basename(build.HANDY_PCH_HEADER): (HANDY_PCH_THROUGH, HANDY_PCH_UNIT)}
 PCH_UNIT_TEXT = ("// What VS.NET 2002 makes the game's precompiled header from (/Yc of the forced include {through}, through"
                  " the\n// pragma), as tools/build.py does (pch_flags). Written by tools/gen-ide.py.\n#pragma hdrstop\n")
