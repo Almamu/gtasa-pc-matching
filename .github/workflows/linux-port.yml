@@ -151,7 +151,7 @@ jobs:
             compiler="g++"
           fi
           apt-get update -q
-          apt-get install -y -q curl ca-certificates unzip file
+          apt-get install -y -q curl ca-certificates unzip file xvfb
           apt-get install -y -q $compiler clang cmake pkg-config libsdl2-dev$a libgles-dev$a \
             libegl-dev$a libgl1-mesa-dri$a libopenal-dev$a libvorbis-dev$a libogg-dev$a \
             libavcodec-dev$a libavformat-dev$a libswscale-dev$a \
@@ -239,7 +239,15 @@ jobs:
         run: |
           driver=$($PORT_RUN 'echo $VK_DRIVER_FILES')
           [ -f "$driver" ] || { echo "::error::no lavapipe ICD file ($driver)"; exit 1; }
-          GTASA_START_ENV="GTASA_RENDERER=vulkan VK_DRIVER_FILES=$driver" GTASA_RENDER_EXPECT=llvmpipe \
+          display=
+          if [ "${{ matrix.packages }}" = apt ]; then
+            # Ubuntu 24.04's SDL 2.30 has no Vulkan on its offscreen driver (the nix shell's 2.32 has): the window
+            # goes to an X server of its own instead, on SDL's X11 driver
+            Xvfb :99 -screen 0 1024x768x24 -nolisten tcp &
+            sleep 2
+            display="SDL_VIDEODRIVER=x11 DISPLAY=:99"
+          fi
+          GTASA_START_ENV="GTASA_RENDERER=vulkan VK_DRIVER_FILES=$driver $display" GTASA_RENDER_EXPECT=llvmpipe \
             bash port/linux/tools/render-check.sh build/linux/gta_sa
 
       - name: Upload the executable
