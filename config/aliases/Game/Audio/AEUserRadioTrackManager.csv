@@ -1,7 +1,7 @@
 name,label
 ??0CAEVorbisDecoder@@QAE@PAVCAEDataStream@@_N@Z,_ZN16CAEVorbisDecoderC2EP13CAEDataStreamb
+??0CAEWMADecoder@@QAE@PAVCAEDataStream@@@Z,_CAudioFileWindowsMedia__constructor
 ??0CAudioFileQT@@QAE@PADH@Z,_CAudioFileQT__constructor
-??0CAudioFileWindowsMedia@@QAE@PAVCAEDataStream@@@Z,_CAudioFileWindowsMedia__constructor
 ??0exception@@QAE@XZ,sub_822d97
 ??1?$vector@PAUtUserTrackInfo@@V?$allocator@PAUtUserTrackInfo@@@std@@@std@@QAE@XZ,sub_4f4030
 ??1exception@@UAE@XZ,sub_822e2f
@@ -50,6 +50,7 @@ name,label
 ??_C@_1O@LKOFKKHD@?$AAB?$AAa?$AAc?$AAk?$AAu?$AAp?$AA?$AA@,aBackup
 ??_U@YAPAXI@Z,_Znaj
 ??_V@YAXPAX@Z,_ZdaPv
+?CreateDecoder@CUserTracksStuff@@QAEPAVCAEStreamingDecoder@@H@Z,sub_4f35f0
 ?FrontEndMenuManager@@3VCMenuManager@@A,FrontEndMenuManager
 ?GetTrackPath@CUserTracksStuff@@QAEPADH@Z,sub_4f3050
 ?InitializeUtrax@CUserTracksStuff@@QAE_NXZ,_ZN16CUserTracksStuff15InitializeUtraxEv
@@ -61,7 +62,6 @@ name,label
 ?ms_dirName@CFileMgr@@0PADA,_ZN8CFileMgr10ms_dirNameE
 ?push_back@?$vector@PAUtUserTrackInfo@@V?$allocator@PAUtUserTrackInfo@@@std@@@std@@QAEXABQAUtUserTrackInfo@@@Z,sub_4f4620
 ?readSaUtraxDat@CUserTracksStuff@@QAE_NXZ,_readSaUtraxDat
-?CreateDecoder@CUserTracksStuff@@QAEPAVCAEStreamingDecoder@@H@Z,sub_4f35f0
 ?unloadQuickTime@@YAXXZ,_unloadQuickTime
 ?unloadWmvcore@@YAXXZ,_unloadWmvcore
 ?writeSaUtraxDat@CUserTracksStuff@@QAEHPADPAV?$vector@PAUtUserTrackInfo@@V?$allocator@PAUtUserTrackInfo@@@std@@@std@@HPAHH@Z,_writeSaUtraxDat

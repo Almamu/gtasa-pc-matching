@@ -127,6 +127,7 @@ behaviour, bugs included).
 | The radio's track queue after a change of user track play mode keeps the next track: when the play mode block and a track concatenation run in one frame, PC queues from `TrackIDs[2]`, leaving no next track, so the stream thread prepares the playing track again and the radio (in `RADIO_PLAYING`) never plays it: the MP3 player goes silent | `CAERadioTrackManager::CheckForTrackConcatenation` (AERadioTrackManager.cpp) | #4697 |
 | A seek into a WAV user track lands on a whole stereo frame: PC rounds to a whole sample, so half the seeks swap the track's channels, and a track concatenated after it in the same read comes up 2 bytes short, which `PrepareStream` takes for the stream's end (the track stops after one buffer slot) | `CAEWaveDecoder::SetCursor` (AEWaveDecoder.cpp) | #4702 |
 | The new game screen's mission pack scan sets the working directory back to the game's folder: PC leaves it in the user's documents, so the game's relative opens fail until something sets it again; with the menu over a game playing a stream track, the frame loop's `IsBeatInfoPresent` then reads a track header from a failed open (Windows fails the `ReadFile`, the header is garbage) | `CMenuManager::ProcessMissionPackNewGame` (Frontend_PC.cpp) | #4758 |
+| The rain's splashes and haze are added per unit of game time, not per frame: PC adds one `prt_sand2` haze sprite and `Rain * 5` drops of 15 + `Rain * 2` `prt_splash` particles every frame, and they age by the time step, so the rain gets hazier with the frame rate (90 fps far more than 30). Fixed, they're added once per 2.0 of time step (1/25 s, PC's default frame limiter's rate), the fraction carried over, so the limiter's look is kept at every frame rate | `CWeather::AddRain` (weather.cpp) | #4799 |
 
 ## Hand-written assembly
 
@@ -4428,7 +4429,8 @@ event.cpp's `.bss` from source (docs/data-left.md; the original's section starts
    before lnk5's). A DLL's IAT is in the order LINK pulls its import members, which is the order it met their names,
    each object's in its symbol table's order: HASP4's three thunks came late while their weak externals were all after
    every object, and come in the original's order with each weak external right after the first object that asks for its
-   name, HASP4's 77 objects as one (`placed_aliases`). An object's names are in the order cl emits its functions, each
+   name, HASP4's 77 objects as one (`placed_aliases`; since #4820 HASP4 is one ML object declaring
+   `_GetModuleHandleA@4`, `_GetProcAddress@8` and `_LoadLibraryA@4` in that order, with no weak externals). An object's names are in the order cl emits its functions, each
    function's new externals after it, last used first
    ([symptom](symptoms/2026-11-23-0537-cl-lists-a-functions-new-externals-after-it-last-used-first-so-the-iat-follows-function-order.md)):
    osw.cpp's `GetWindowRect` came late as psGrabScreen was defined after psSelectDevice, not after psTimer as the
@@ -4501,6 +4503,28 @@ matches (the function order, #3750):
   (securom.py, check-relocation.py's moved link) call `link_with_ld` or `link()` without `main()`, so
   they keep ld; binutils stay for them. report.yml runs `build.py --nonmatching --link7` and `build.py --link-only
   --link7` after the report on main, allowed to fail, until the switch, when they go.
+
+**The checked-in response file (lk3, 2026-12-02, #4816).** LINK's matching link (`link7.py --matching`, its
+`--compiled` link for VS.NET 2002 and `build.py --link7`) reads `link/gta_sa.rsp`, LINK's command line as the original's
+project had it: the flags (`/DEBUG` with the 80-character `/PDBALTPATH`, `/LIBPATH:crt` for the LIBCMT copy), the
+objects in the original's order, RenderWare's archives and the other libraries in `LIBRARY_ORDER`'s order with
+`rwcore.lib` twice, each path from build/link7/, where LINK runs. It no longer derives the order from config/matched
+through build.py's script or ld's map: `build.py --link7` still writes the script, but only for the layout map the
+tools read. The 9 weak externals still needed (#4819, #4820) are `link/weak/<stem>.asm`, ML's `ALIAS` (a weak external
+searched as an alias, what `write_weak` wrote), each given right after `<stem>.obj`, the first object that asks for
+its names; the HASP4 one declares the three imports' decorated names in KERNEL32's IAT order. What tools still make
+before LINK runs is RenderWare's archives and libjpeg's objects (#4817). The LIBCMT with mbtoupr.obj's `.text`
+4-aligned is deps/vc7/LIB/crt/LIBCMT.LIB since #4818, written once by `tools/crt-library.py` when deps/ is made (the zip
+has it), and the response file's `/LIBPATH` names it. The compact and
+normal exes of `link7.py --matching` are the same files as before, byte for byte (f266d2df... and 1f6afc80...), also
+with config/matched, labels, data, aliases, functions.csv, link.txt and the ld map moved away. While ld's link exists,
+`link7.py --check-response` (also run by `--nonmatching --check`) derives the file and link/weak/ the old way and
+fails if they differ; `--write-response` writes them after an object or a weak external moves on purpose.
+RenderWare's 13 archives (and rwcore.lib's second copy) are LIB.EXE's from `link/lib/<archive>.rsp` since #4817, in
+config/archives.csv's member order (last first, as LIB writes its objects reversed; d3dx9.lib and d3d9.lib given whole
+ahead of them). Each member is named by its path (`..\src\src_RenderWare_..._baclump.obj`, `zlib\crc32.obj`), not
+archives.py's bare `baclump.obj`: LINK's exes are the same bytes either way. `--check-response` derives link/lib/
+too. libjpeg's, libpng's and zlib's objects are still libsource.py's.
 
 ## What can't be checked yet
 

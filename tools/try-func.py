@@ -72,7 +72,6 @@ import csv
 import glob
 import os
 import re
-import shlex
 import shutil
 import struct
 import subprocess
@@ -84,6 +83,7 @@ from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_OP_REG, X86_REG_ESP
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
+import vc7
 import coff
 import dual
 import securom
@@ -973,7 +973,7 @@ def main():
     parser.add_argument("--diff", action="store_true", help="show the whole function side by side, not just where it first differs")
     parser.add_argument("--keep", help="also copy the objects it compiled, and --frame's listing, to this folder")
     options = parser.parse_args()
-    extra = shlex.split(options.flags)
+    extra = vc7.split_flags(options.flags)
     global FULL_DIFF
     FULL_DIFF = options.diff
     if extra and (options.accept or options.draft or options.equivalent or options.dual):

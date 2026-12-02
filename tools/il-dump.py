@@ -28,7 +28,6 @@ that isn't there once is printed with "?".
 import argparse
 import os
 import re
-import shlex
 import shutil
 import struct
 import subprocess
@@ -201,7 +200,7 @@ def main():
     options = parser.parse_args()
     # a folder of this run's own under build/tmp, removed when it ends, so that runs at once don't empty each other's
     work = build.private_folder("il")
-    files, listing = compile_il(options.source, options.nonmatching, shlex.split(options.flags), work)
+    files, listing = compile_il(options.source, options.nonmatching, vc7.split_flags(options.flags), work)
     if options.keep:
         os.makedirs(options.keep, exist_ok=True)
         for kind in files:
