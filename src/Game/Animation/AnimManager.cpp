@@ -1,7 +1,3 @@
-// FAKEMATCH (#4435): AtomicModelInfo.h first, not Android's order, is only its IL: under precompiled_anim.h
-// (build.ANIM_PCH_UNITS) the file's own functions then start after the .pch's copies (4d3780-4d38b0), as the original's
-// run has them
-#include "../ModelInfo/AtomicModelInfo.h"
 #include "AnimManager.h"
 #include "AnimBlendAssocGroup.h"
 #include "AnimBlendAssociation.h"

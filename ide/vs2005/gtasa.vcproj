@@ -3374,11 +3374,19 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\src\Game\precompiled_stats.h"
+					>
+				</File>
+				<File
 					RelativePath="..\..\src\Game\precompiled_streaming.h"
 					>
 				</File>
 				<File
 					RelativePath="..\..\src\Game\precompiled_taskattack.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\src\Game\precompiled_taskgoto.h"
 					>
 				</File>
 				<File

@@ -397,6 +397,14 @@ EFFECT2D_PCH_UNIT = ("precompiled_2deffect.cpp", "gtasa_2deffect.pch")
 # (#4405), made and used as the second is
 CONTROLLERCONFIG_PCH_THROUGH = "Game/precompiled_controllerconfig.h"
 CONTROLLERCONFIG_PCH_UNIT = ("precompiled_controllerconfig.cpp", "gtasa_controllerconfig.pch")
+# TaskGoTo.cpp's own, precompiled.h's headers and pathfind.h, for build.TASKGOTO_PCH_UNITS (#4416), made and used as the
+# second is
+TASKGOTO_PCH_THROUGH = "Game/precompiled_taskgoto.h"
+TASKGOTO_PCH_UNIT = ("precompiled_taskgoto.cpp", "gtasa_taskgoto.pch")
+# Stats.cpp's own, precompiled.h's headers with menusystem.h after tag.h, for build.STATS_PCH_UNITS (#4425), made and
+# used as the second is
+STATS_PCH_THROUGH = "Game/precompiled_stats.h"
+STATS_PCH_UNIT = ("precompiled_stats.cpp", "gtasa_stats.pch")
 # precompiled.h's headers up to TxdStore.h without matrix.h, then handy.h, for build.HANDY_PCH_UNITS (#4397), made and
 # used as the second is
 HANDY_PCH_THROUGH = "Game/precompiled_handy.h"
@@ -420,6 +428,8 @@ SECOND_PCHS = {os.path.basename(build.EMPTY_PCH_HEADER): (EMPTY_PCH_THROUGH, EMP
                os.path.basename(build.ENTRYEXITS_PCH_HEADER): (ENTRYEXITS_PCH_THROUGH, ENTRYEXITS_PCH_UNIT),
                os.path.basename(build.EFFECT2D_PCH_HEADER): (EFFECT2D_PCH_THROUGH, EFFECT2D_PCH_UNIT),
                os.path.basename(build.CONTROLLERCONFIG_PCH_HEADER): (CONTROLLERCONFIG_PCH_THROUGH, CONTROLLERCONFIG_PCH_UNIT),
+               os.path.basename(build.TASKGOTO_PCH_HEADER): (TASKGOTO_PCH_THROUGH, TASKGOTO_PCH_UNIT),
+               os.path.basename(build.STATS_PCH_HEADER): (STATS_PCH_THROUGH, STATS_PCH_UNIT),
                os.path.basename(build.HANDY_PCH_HEADER): (HANDY_PCH_THROUGH, HANDY_PCH_UNIT)}
 PCH_UNIT_TEXT = ("// What VS.NET 2002 makes the game's precompiled header from (/Yc of the forced include {through}, through"
                  " the\n// pragma), as tools/build.py does (pch_flags). Written by tools/gen-ide.py.\n#pragma hdrstop\n")

@@ -426,7 +426,13 @@ public:
     virtual void Fix() {}  // vtable 50
     virtual void SetupDamageAfterLoad() {}  // vtable 51
     virtual void DoBurstAndSoftGroundRatios() {}  // vtable 52
-    virtual float GetHeightAboveRoad() const;  // vtable 53: defined after the class, FAKEMATCH (#4408)
+    // libGTASA's text (Vehicle.h:565, whose line table has `return`, `*`, m_nModelIndex and `z` at columns 45, 58, 84
+    // and 116). It inlines CModelInfo::GetColModel(int), which waits on GetModelInfo (defined after CModelInfo's
+    // class), so Vehicle.obj's copy waits too and comes at the end of the vtable group (6d63f0, after VehicleDamage)
+    virtual float GetHeightAboveRoad() const  // vtable 53
+    {
+        return -1.0f * CModelInfo::GetColModel(m_nModelIndex).GetBoundBoxMin().z;
+    }
     virtual void PlayCarHorn() {}  // vtable 54
     virtual int GetNumContactWheels() { return 4; }  // vtable 55
     virtual void VehicleDamage(float fWeaponHitImpulse, uint16 nWeaponHitPieceType, CEntity *pDamageEntity,
@@ -485,6 +491,7 @@ public:
     void SetIsHandbrakeOn(bool bNewIsHandbrakeOn) { m_nVehicleFlags.bIsHandbrakeOn = bNewIsHandbrakeOn; }
     bool GetIsHandbrakeOn() const { return m_nVehicleFlags.bIsHandbrakeOn; }
     uint8 GetCurrentGear() const { return m_nCurrentGear; }
+    bool ClutchDisengaged() const;
     void SetSteerAngle(float fAngle) { m_fSteerAngle = fAngle; }
     float GetSteerAngle() const { return m_fSteerAngle; }
     void Set2ndSteerAngle(float fAngle) { m_f2ndSteerAngle = fAngle; }
@@ -667,15 +674,6 @@ public:
     void PickUpEntityWithWinch(CEntity *pToBePickedUp);
     bool BladeColSectorList(class CPtrList &list, CColModel &TestColModel, CMatrix &mat, int16 nAxis, float fImpactMult);
 };
-
-// FAKEMATCH (#4408): libGTASA has this body in class (Vehicle.h:565, decl_line and rows alike; inline in Android,
-// which needs CModelInfo). Defined after the class, Vehicle.obj writes its copy where the original has it (6d63f0,
-// after VehicleDamage at the end of CVehicle's vtable group; vtx, #3750 7250794051); in class it goes with the group.
-// Its one symbol more is paid by taking out ClutchDisengaged's declaration, a function PC doesn't have.
-inline float CVehicle::GetHeightAboveRoad() const
-{
-    return -1.0f * CModelInfo::GetModelInfo(GetModelIndex())->GetColModel().GetBoundBoxMin().z;
-}
 
 #include "../Core/Stats.h"
 

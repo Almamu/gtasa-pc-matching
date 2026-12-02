@@ -69,11 +69,11 @@ without the six headers they parse themselves (src/Game/precompiled_short.h, #37
 seventh, the sixth's without Renderer.h and with the maths headers first (src/Game/precompiled_mfirst.h, #3751),
 those of VTIMER_PCH_UNITS with an eighth, the sixth's without five more and with Vector2D.h and Timer.h after Vector.h
 (src/Game/precompiled_vtimer.h, #3751), those of ANIM_PCH_UNITS with a ninth, the sixth's with the animation headers
-ahead of AnimManager.h (src/Game/precompiled_anim.h, #3751), those of STREAMING_PCH_UNITS with a tenth,
-precompiled.h's in streaming.obj's copy order (src/Game/precompiled_streaming.h, #4475), those of MTIMER_PCH_UNITS with
-an eleventh, the fourth's with Timer.h after matrix.h and shopping.h ahead of Streaming.h
-(src/Game/precompiled_mtimer.h, #4475), TaskAttack.cpp (TASKATTACK_PCH_UNITS) with one of its own, precompiled.h's and
-ColModel.h, Placeable.h and <vector> (src/Game/precompiled_taskattack.h, #4475), Collision.cpp
+ahead of AnimManager.h and without Draw.h and matrix.h (src/Game/precompiled_anim.h, #3751, #4435), those of
+STREAMING_PCH_UNITS with a tenth, precompiled.h's in streaming.obj's copy order (src/Game/precompiled_streaming.h,
+#4475), those of MTIMER_PCH_UNITS with an eleventh, the fourth's with Timer.h after matrix.h and shopping.h ahead of
+Streaming.h (src/Game/precompiled_mtimer.h, #4475), TaskAttack.cpp (TASKATTACK_PCH_UNITS) with one of its own,
+precompiled.h's and ColModel.h, Placeable.h and <vector> (src/Game/precompiled_taskattack.h, #4475), Collision.cpp
 (COLLISION_PCH_UNITS) with one of its own, the maths headers with Draw.h and Timer.h first
 (src/Game/precompiled_collision.h, #4475), Building.cpp (BUILDING_PCH_UNITS)
 with one of its own, precompiled.h's and Placeable.h and Pools.h (src/Game/precompiled_building.h, #4475),
@@ -84,8 +84,10 @@ one of its own, precompiled.h's with CustomPipelinesCommon.h before CustomCarEnv
 ColStore.h and loadingscreen.h and with Vector2D.h ahead of matrix.h (src/Game/precompiled_entryexits.h, #4475),
 2dEffect.cpp (EFFECT2D_PCH_UNITS) with one of its own, precompiled.h's and handy.h (src/Game/precompiled_2deffect.h,
 #4399), ControllerConfig.cpp (CONTROLLERCONFIG_PCH_UNITS) with one of its own, precompiled.h's and
-AnimBlendAssociation.h (src/Game/precompiled_controllerconfig.h, #4405), and those of HANDY_PCH_UNITS with one
-that holds precompiled.h's headers up to TxdStore.h without matrix.h, then handy.h (src/Game/precompiled_handy.h,
+AnimBlendAssociation.h (src/Game/precompiled_controllerconfig.h, #4405), TaskGoTo.cpp
+(TASKGOTO_PCH_UNITS) with one of its own, precompiled.h's and pathfind.h (src/Game/precompiled_taskgoto.h, #4416), Stats.cpp
+(STATS_PCH_UNITS) with one of its own, precompiled.h's with menusystem.h after tag.h (src/Game/precompiled_stats.h, #4425), and those of HANDY_PCH_UNITS
+with one that holds precompiled.h's headers up to TxdStore.h without matrix.h, then handy.h (src/Game/precompiled_handy.h,
 #4397).
 --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py) compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled
 header that file's text instead, for experiments only (2026-11-20, pchbss): its `#include "..."` lines are found from
@@ -407,15 +409,16 @@ VTIMER_PCH_UNITS = [
     "src/Game/Renderer/PostEffects.cpp",
 ]
 # the units compiled with /FI and /Yu of ANIM_PCH_HEADER, a ninth precompiled header that holds SHORT_PCH_HEADER's
-# headers with AnimBlendAssocGroup.h, List.h, Quaternion.h, AnimBlendHierarchy.h and AnimBlendAssociation.h ahead of
-# AnimManager.h, made and used as EMPTY_PCH_HEADER is (#3751, standing approval (2)): AnimManager.obj's copy run is
-# those headers' records in that order. .bss the same. Numbers as SHORT_PCH_UNITS', on 94947346d. Journal:
-# docs/journal/2026-11-30-*-fpc-*
+# headers without Draw.h and matrix.h, with AnimBlendAssocGroup.h, List.h, Quaternion.h, AnimBlendHierarchy.h and
+# AnimBlendAssociation.h ahead of AnimManager.h, made and used as EMPTY_PCH_HEADER is (#3751, standing approval (2)):
+# AnimManager.obj's copy run is those headers' records in that order, and without Draw.h and matrix.h the unit's own
+# functions come after all of them (#4435). .bss the same. Numbers as SHORT_PCH_UNITS', on 94947346d. Journal:
+# docs/journal/2026-11-30-*-fpc-*, docs/journal/2026-12-02-*-incA-*
 ANIM_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_anim.h")
 ANIM_PCH_UNITS = [
     # SHORT_PCH_UNITS' (TLATE's 14 to 8, short's 9 to 5): 5 to 0, AddListLink, CQuaternion::Invert,
-    # CAnimBlendStaticAssociation::SetFlag, CAnimBlendAssociation's SetFlags and GetList, with AtomicModelInfo.h first
-    # (FAKEMATCH #4435)
+    # CAnimBlendStaticAssociation::SetFlag, CAnimBlendAssociation's SetFlags and GetList; Draw.h and matrix.h out of
+    # the list in place of an IL-only AtomicModelInfo.h line (#4435)
     "src/Game/Animation/AnimManager.cpp",
 ]
 # the units compiled with /FI and /Yu of STREAMING_PCH_HEADER, a tenth precompiled header that holds precompiled.h's
@@ -543,6 +546,25 @@ CONTROLLERCONFIG_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_con
 CONTROLLERCONFIG_PCH_UNITS = [
     # precompiled.h's, with FAKEMATCH #4405's 44-symbol enum: 52fe10's room -7..+1; here, without it: -6..+12
     "src/Game/Core/ControllerConfig.cpp",
+]
+# the units compiled with /FI and /Yu of TASKGOTO_PCH_HEADER, a precompiled header of TaskGoTo.cpp's own that holds
+# precompiled.h's headers and then pathfind.h, made and used as EMPTY_PCH_HEADER is (#4416, the user's go-ahead for
+# measured .pch-list changes, 2026-12-01): CPathNode::GetCoors' copy then comes between CVector2D's operator= and Ped.h's
+# copies, as the original's (667310), without FAKEMATCH #4416's four leading include lines. .bss the same
+TASKGOTO_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_taskgoto.h")
+TASKGOTO_PCH_UNITS = [
+    # precompiled.h's: 1 to 0 without the four leading include lines (GetCoors, 667310)
+    "src/Game/Task/TaskGoTo.cpp",
+]
+# the units compiled with /FI and /Yu of STATS_PCH_HEADER, a precompiled header of Stats.cpp's own that holds
+# precompiled.h's headers with menusystem.h after tag.h, made and used as EMPTY_PCH_HEADER is (FAKEMATCH #4425, the
+# user's go-ahead for measured .pch-list changes, 2026-12-01): CMenuSystem::NumMenusInUse's copy then comes between
+# CTagManager::GetNumTags's and CStuntJumpManager::GetNumStuntJumps's, as the original's (558dc0), with the unit's
+# includes as before #4425's lines. .bss the same. Journal: docs/journal/2026-12-02-*-incA-*
+STATS_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_stats.h")
+STATS_PCH_UNITS = [
+    # precompiled.h's: 0 to 0, without the IL-only Physical.h and menusystem.h lines ahead of PlayerPed.h
+    "src/Game/Core/Stats.cpp",
 ]
 # the units compiled with /FI and /Yu of HANDY_PCH_HEADER, a precompiled header that holds precompiled.h's headers up to
 # TxdStore.h without matrix.h (the only one of them that brings Vector.h), then handy.h, made and used as
@@ -1131,8 +1153,10 @@ def second_pch_header(source):
     COLLISION_PCH_HEADER for COLLISION_PCH_UNITS, BUILDING_PCH_HEADER for
     BUILDING_PCH_UNITS, SCRIPT_PCH_HEADER for SCRIPT_PCH_UNITS,
     PIPES_PCH_HEADER for PIPES_PCH_UNITS, ENTRYEXITS_PCH_HEADER for ENTRYEXITS_PCH_UNITS, EFFECT2D_PCH_HEADER for
-    EFFECT2D_PCH_UNITS, CONTROLLERCONFIG_PCH_HEADER for CONTROLLERCONFIG_PCH_UNITS, HANDY_PCH_HEADER for
-    HANDY_PCH_UNITS, else None (source: a path, or one relative to the root)."""
+    EFFECT2D_PCH_UNITS, CONTROLLERCONFIG_PCH_HEADER for CONTROLLERCONFIG_PCH_UNITS,
+    TASKGOTO_PCH_HEADER for TASKGOTO_PCH_UNITS, STATS_PCH_HEADER for STATS_PCH_UNITS, HANDY_PCH_HEADER for HANDY_PCH_UNITS,
+    else None (source: a path, or one
+    relative to the root)."""
     if uses_empty_pch(source):
         return EMPTY_PCH_HEADER
     relative = os.path.relpath(os.path.join(ROOT, source), ROOT).replace(os.sep, "/")
@@ -1170,6 +1194,10 @@ def second_pch_header(source):
         return EFFECT2D_PCH_HEADER
     if relative.lower() in {unit.lower() for unit in CONTROLLERCONFIG_PCH_UNITS}:
         return CONTROLLERCONFIG_PCH_HEADER
+    if relative.lower() in {unit.lower() for unit in TASKGOTO_PCH_UNITS}:
+        return TASKGOTO_PCH_HEADER
+    if relative.lower() in {unit.lower() for unit in STATS_PCH_UNITS}:
+        return STATS_PCH_HEADER
     if relative.lower() in {unit.lower() for unit in HANDY_PCH_UNITS}:
         return HANDY_PCH_HEADER
     return None
