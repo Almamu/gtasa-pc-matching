@@ -31,8 +31,8 @@ its link's results. What LINK is given is what the original's linker was given, 
   and a name defined there by the inputs, and a COFF object of weak externals (each the name, defaulting to that one:
   what ML's ALIAS writes) joins them. LINK 7.0 has no /ALTERNATENAME. Each weak external goes in an object of its
   own right after the first object that asks for its name (placed_aliases), as the original's asked for the real
-  name there, and LINK pulls an import's member (so its IAT slot and thunk) in the order it met the names; HASP4's
-  77 objects of asm/ count as the one object they were (#3736). A name sent into the middle of another
+  name there, and LINK pulls an import's member (so its IAT slot and thunk) in the order it met the names (HASP4's
+  one object declares its imports in KERNEL32's IAT order, #4820). A name sent into the middle of another
   object's data has no defined name at its address: it gets an absolute symbol at its address, which only a link at
   the original's addresses can use, so each of those is a source fix still to make.
 
@@ -249,8 +249,6 @@ RENDERWARE = "RENDERWARE"
 SKIPPED = ("build/obj/import-thunks.obj", "build/obj/008a5a4c.obj", "build/obj/00884c39_aC_1.obj",
            "build/obj/00858380.obj", "build/obj/0088df44.obj")
 WEAK_EXTERNAL, SEARCH_ALIAS, ABSOLUTE = 105, 3, -1
-# HASP4's functions, asm/'s objects of 401000-403d60 (placed_aliases)
-HASP4 = re.compile(r"build/obj/0040[1-3][0-9a-f]{3}_")
 # what section_drift reads as a pointer: an address from the image's first section to past its last
 IMAGE_BASE, IMAGE_END = 0x400000, 0xcb1000
 LNK_REMOVE = 0x800
@@ -908,8 +906,6 @@ def aliases_for(names, inputs, symbols, by_address):
     contested = collections.defaultdict(list)
     for row in build.read_rows(build.ALIASES):
         contested[row["name"]].append(row["label"])
-    # what asm/ calls an import's thunk (GetProcAddress), which LINK names by the import library (_GetProcAddress@8)
-    thunk = {address: row["import"][len("__imp_"):] for address, row in build.thunks.read().items() if row["kind"] == "jmp"}
     weak, absolute = [], []
     for name in names:
         address = symbols.get(name)
@@ -921,8 +917,7 @@ def aliases_for(names, inputs, symbols, by_address):
         here = by_address[address]
         target = (next((n for n in here if n in defined and n != name), None)
                   or next(("_" + n for n in here if "_" + n in defined and "_" + n != name), None)
-                  or next((n for n in here if n != name and n.startswith(build.CONSTANTS)), None)
-                  or thunk.get(address))
+                  or next((n for n in here if n != name and n.startswith(build.CONSTANTS)), None))
         if target:
             weak.append((name, target))
         else:
@@ -947,23 +942,14 @@ def placed_aliases(inputs, weak):
     """The inputs with each weak external in an object of its own right after the first input that asks for its name:
     the original's object asked for the name the weak external defaults to itself, so LINK met that name there, and
     a library member's or an import's place in its pull (and so in a DLL's IAT) follows where it was first asked for.
-    A name only library members ask for stays in aliases.obj, after every object.
-
-    LINK takes an object's names in its symbol table's order (an object with them reversed reverses their IAT
-    slots). HASP4 was one object, which asm/ has as 77 (401000-403d60), and its thunks' names go after the last of
-    them, sorted. Asked for in the 77's order (GetProcAddress first, at 401fbb), KERNEL32's IAT has GetProcAddress,
-    LoadLibraryA, GetModuleHandleA; the original's has GetModuleHandleA, GetProcAddress, LoadLibraryA, which is
-    their sorted order. That order is the IAT's evidence only: what wrote HASP4's object isn't known, and ML 7 writes
-    its externals in the order they're declared."""
+    A name only library members ask for stays in aliases.obj, after every object. LINK takes an object's names in
+    its symbol table's order (an object with them reversed reverses their IAT slots), so HASP4's one object
+    (asm/text/00401000_MD5Init.asm) declares its KERNEL32 imports in the IAT's order and needs none of these (#4820)."""
     after = collections.defaultdict(list)
     for name, target in weak:
         i = first_asker(inputs, name)
         if i is not None:
             after[i].append((name, target))
-    hasp = [i for i, path in enumerate(inputs) if HASP4.search(path.replace(os.sep, "/"))]
-    moved = sorted(w for i in list(after) if i in hasp for w in after.pop(i))
-    if moved:
-        after[max(hasp)] = moved
     result = []
     folder = os.path.join(OUT, "aliases")
     shutil.rmtree(folder, ignore_errors=True)
