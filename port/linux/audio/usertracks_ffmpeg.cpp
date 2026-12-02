@@ -5,7 +5,7 @@
 //
 // - CAudioFileQT (AudioFileQT.cpp, QuickTime: .mp3, .aac, .m4a, .mov) opens the track by its path, as QuickTime's
 //   NewMovieFromFile does, and gives 16-bit stereo at 44100 Hz, the sound converter's output format there;
-// - CAudioFileWindowsMedia (AEWMADecoder.cpp's CAEWMADecoder, through wmvcore: .wma, .wmv, and .mp3 without QuickTime)
+// - CAEWMADecoder (AEWMADecoder.cpp's, through wmvcore: .wma, .wmv, and .mp3 without QuickTime)
 //   reads the track's CAEDataStream, as wmvcore's sync reader reads it through OpenStream, and gives 16-bit stereo at
 //   the track's own rate;
 // - loadQuickTime and loadWmvcore (InitializeUtrax's) say whether each is there: true, as FFmpeg is linked in.
@@ -34,24 +34,6 @@ extern "C" {
 #include <string.h>
 #include <string>
 #include <vector>
-
-// AEUserRadioTrackManager.cpp's declaration of the Windows Media decoder, as the Linux port has it there
-class CAudioFileWindowsMedia : public CAEStreamingDecoder
-{
-    bool m_bInitialised;
-    struct tPortAudioFile *m_pFile;
-
-public:
-    CAudioFileWindowsMedia(CAEDataStream *dataStream);
-    virtual bool Initialise();
-    virtual long FillBuffer(void *, unsigned long);
-    virtual long GetStreamLengthMs();
-    virtual long GetStreamPlayTimeMs();
-    virtual void SetCursor(unsigned long);
-    virtual long GetSampleRate();
-    virtual ~CAudioFileWindowsMedia();
-    virtual int GetStreamID();
-};
 
 namespace {
 
@@ -426,24 +408,24 @@ bool loadWmvcore()
 
 void unloadWmvcore() {}
 
-CAudioFileWindowsMedia::CAudioFileWindowsMedia(CAEDataStream *dataStream) : CAEStreamingDecoder(dataStream)
+CAEWMADecoder::CAEWMADecoder(CAEDataStream *dataStream) : CAEStreamingDecoder(dataStream)
 {
     m_bInitialised = false;
     m_pFile = NULL;
 }
 
-int CAudioFileWindowsMedia::GetStreamID()
+int CAEWMADecoder::GetStreamID()
 {
     return m_pStream->m_ID;
 }
 
 // CAEStreamingDecoder's destructor deletes the data stream
-CAudioFileWindowsMedia::~CAudioFileWindowsMedia()
+CAEWMADecoder::~CAEWMADecoder()
 {
     delete m_pFile;
 }
 
-bool CAudioFileWindowsMedia::Initialise()
+bool CAEWMADecoder::Initialise()
 {
     m_pFile = new tPortAudioFile;
     if (!m_pFile->Open(NULL, m_pStream, 0)) {
@@ -455,35 +437,35 @@ bool CAudioFileWindowsMedia::Initialise()
     return m_bInitialised;
 }
 
-long CAudioFileWindowsMedia::FillBuffer(void *pBuffer, unsigned long size)
+long CAEWMADecoder::FillBuffer(void *pBuffer, unsigned long size)
 {
     if (!m_bInitialised)
         return 0;
     return m_pFile->Fill(pBuffer, size);
 }
 
-long CAudioFileWindowsMedia::GetSampleRate()
+long CAEWMADecoder::GetSampleRate()
 {
     if (m_bInitialised)
         return m_pFile->sampleRate;
     return -1;
 }
 
-long CAudioFileWindowsMedia::GetStreamLengthMs()
+long CAEWMADecoder::GetStreamLengthMs()
 {
     if (m_bInitialised)
         return m_pFile->lengthMs;
     return -1;
 }
 
-long CAudioFileWindowsMedia::GetStreamPlayTimeMs()
+long CAEWMADecoder::GetStreamPlayTimeMs()
 {
     if (m_bInitialised)
         return m_pFile->PlayTimeMs();
     return -1;
 }
 
-void CAudioFileWindowsMedia::SetCursor(unsigned long ms)
+void CAEWMADecoder::SetCursor(unsigned long ms)
 {
     if (m_bInitialised)
         m_pFile->Seek(ms);

@@ -3,7 +3,7 @@ name,label
 ?AddBigMessage@CMessages@@SAXPADIG@Z,_ZN9CMessages13AddBigMessageEPtjt
 ?FindPlayerPed@@YAPAVCPlayerPed@@H@Z,_Z13FindPlayerPedi
 ?Get@CText@@QAEPADPBD@Z,_ZN5CText3GetEPKc
-?GetWantedLevel@CPed@@QAEHXZ,CPed__GetWantedLevel
+?GetWantedLevel@CPlayerPed@@QAEHXZ,CPed__GetWantedLevel
 ?IsPedPointerValid@@YA_NPAVCPed@@@Z,_Z17IsPedPointerValidP4CPed
 ?PlayerInFocus@CWorld@@2EA,_ZN6CWorld13PlayerInFocusE
 ?Players@CWorld@@2PAVCPlayerInfo@@A,_ZN6CWorld7PlayersE

@@ -1287,7 +1287,7 @@ int16 CTaskSimpleFight::ChooseAttackAI(CPed *pPed)
             // form gives other bytes: cl reloads m_pTargetEntity after the out-of-line GetWantedLevel (spl, 2026-11-21)
             CPed *pTargetPed = (CPed *)m_pTargetEntity;
             if (pTargetPed && pTargetPed->GetIsTypePed() && pTargetPed->GetPlayerData() &&
-                pTargetPed->GetWantedLevel() > 0 && pTargetPed->m_nHealth > FIGHT_KNOCKDOWN_MIN_TARGET_HEALTH)
+                ((CPlayerPed *)pTargetPed)->GetWantedLevel() > 0 && pTargetPed->m_nHealth > FIGHT_KNOCKDOWN_MIN_TARGET_HEALTH)
             {
                 if (fRandAttack > 0.5f && (nCurrentComboFlags & MCOMBO_FLAG_ATTACK_2))
                     return MATTACK_2;

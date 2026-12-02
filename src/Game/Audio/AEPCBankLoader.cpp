@@ -14,13 +14,13 @@
 #include "../RwStuff/MemoryMgr.h"
 #include "../IOP/cdstream/CdStream.h"
 
-CAEBankLoader::CAEBankLoader()
+CAEMP3BankLoader::CAEMP3BankLoader()
 {
     m_bInitialised = false;
     field_66a = 4;
 }
 
-CAEBankLoader::~CAEBankLoader()
+CAEMP3BankLoader::~CAEMP3BankLoader()
 {
     if (m_bInitialised)
     {
