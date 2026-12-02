@@ -336,6 +336,12 @@ SHORT_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_short.h")
 SHORT_PCH_UNITS = [
     # precompiled.h's: 1 to 0, ClearEntryExitStack, with entryexits.h after PostEffects.h
     "src/Game/Control/gamelogic.cpp",
+    # precompiled.h's, with Ped.h read for its IL (FAKEMATCH #4331): 0 to 0 without it. Streaming.h is then parsed
+    # by the unit (Gangs.cpp's fifth line, Android's), ahead of ChooseGangPedModel, which no longer waits for
+    # CStreaming::HasModelLoaded (5de5a0 ahead of Initialise 5de680), and ahead of ClothesBuilder.cpp's OctTree.h,
+    # whose copies (5a4130 on) then follow GetStreamingBuffer and GetStreamingBufferSize (5a4110, 5a4120) (incB)
+    "src/Game/Peds/Gangs.cpp",
+    "src/Game/Clothes/ClothesBuilder.cpp",
     # precompiled.h's: 1 to 0, SetProcessingCutscene, with CutsceneMgr.h ahead of credits.h
     "src/Game/Control/script6.cpp",
     # precompiled.h's: 1 to 0, SetUsesCollisionRecords, with CutsceneMgr.h next to Streaming.h, after Ped.h
