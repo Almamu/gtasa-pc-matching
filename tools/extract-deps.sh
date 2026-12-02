@@ -55,6 +55,27 @@ rm -rf deps/dxsdk-d3dx/build
 unzip -q -o deps/dxsdk-d3dx/microsoft.dxsdk.d3dx.9.29.952.8.nupkg build/native/release/lib/x64/d3dx9.lib \
   build/native/release/bin/x64/D3DX9_43.dll LICENSE.txt NOTICE.md -d deps/dxsdk-d3dx
 mv -f deps/dxsdk-d3dx/LICENSE.txt deps/dxsdk-d3dx/NOTICE.md deps/dxsdk-d3dx/build/
+# the IDE projects' Normal (vs2025, #4835): OpenAL Soft's headers, import libraries and DLLs, Win32's and x64's, with its
+# licences, in build/; soft_oal.dll goes next to the exe as OpenAL32.dll (its readme.txt), so it's renamed here
+rm -rf deps/openal-soft/build deps/openal-soft/x
+unzip -q -o deps/openal-soft/openal-soft-1.25.2-bin.zip "openal-soft-1.25.2-bin/include/AL/*" \
+  "openal-soft-1.25.2-bin/libs/*/OpenAL32.lib" "openal-soft-1.25.2-bin/bin/*/soft_oal.dll" \
+  openal-soft-1.25.2-bin/COPYING openal-soft-1.25.2-bin/LICENSE-pffft openal-soft-1.25.2-bin/readme.txt -d deps/openal-soft/x
+mv -f -T deps/openal-soft/x/openal-soft-1.25.2-bin deps/openal-soft/build
+rmdir deps/openal-soft/x
+for platform in Win32 Win64; do
+  mv -f "deps/openal-soft/build/bin/$platform/soft_oal.dll" "deps/openal-soft/build/bin/$platform/OpenAL32.dll"
+done
+# and Normal|x64's FFmpeg: the four libraries the user tracks' decoder calls (avformat, avcodec, avutil, swresample),
+# their headers, import libraries and DLLs, with the build's licence, in build/
+rm -rf deps/ffmpeg-win64/build deps/ffmpeg-win64/x
+ffmpeg=ffmpeg-n8.1.4-win64-lgpl-shared-8.1
+unzip -q -o "deps/ffmpeg-win64/$ffmpeg.zip" "$ffmpeg/include/libavformat/*" "$ffmpeg/include/libavcodec/*" \
+  "$ffmpeg/include/libavutil/*" "$ffmpeg/include/libswresample/*" "$ffmpeg/lib/avformat.lib" "$ffmpeg/lib/avcodec.lib" \
+  "$ffmpeg/lib/avutil.lib" "$ffmpeg/lib/swresample.lib" "$ffmpeg/bin/avformat-62.dll" "$ffmpeg/bin/avcodec-62.dll" \
+  "$ffmpeg/bin/avutil-60.dll" "$ffmpeg/bin/swresample-6.dll" "$ffmpeg/LICENSE.txt" -d deps/ffmpeg-win64/x
+mv -f -T "deps/ffmpeg-win64/x/$ffmpeg" deps/ffmpeg-win64/build
+rmdir deps/ffmpeg-win64/x
 # its one folder is oggvorbis-win32sdk-1.0.1/
 unzip -q -o deps/oggvorbis-win32sdk-1.0.1/OggVorbis-win32sdk-1.0.1.zip -d deps
 

@@ -64,9 +64,9 @@ class CAudioFileQT : public CAEStreamingDecoder
 {
     char *m_pPath;  // 0x08
     bool m_bInitialised;  // 0x0c
-#if defined(PLATFORM_LINUX)
-    // the Linux port's: FFmpeg in place of QuickTime's movie, media and sound converter
-    // (port/linux/audio/usertracks_ffmpeg.cpp)
+#if defined(PLATFORM_LINUX) || defined(GTASA_PORT_USERTRACKS_FFMPEG)
+    // the Linux port's, and the IDE projects' Normal|x64's (#4835): FFmpeg in place of QuickTime's movie, media and
+    // sound converter (port/linux/audio/usertracks_ffmpeg.cpp)
     struct tPortAudioFile *m_pFile;
 #else
     Movie m_Movie;  // 0x10

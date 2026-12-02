@@ -47,7 +47,7 @@ cd gtasa-pc-matching
 `deps/` is gitignored: nothing of it is ever committed. Whichever way you take, the build checks each piece before it
 starts and names what's missing.
 
-**(a) The prepared zip.** [gtasa-buildtools.zip](https://gtasa.alma.mu/gtasa-buildtools.zip) (81,456,063 bytes)
+**(a) The prepared zip.** [gtasa-buildtools.zip](https://gtasa.alma.mu/gtasa-buildtools.zip) (136,589,353 bytes)
 holds everything the build needs, already unpacked, as `tools/package-deps.py` makes it, with VC10 for
 `tools/dual.py` as well. It's the third-party compilers and SDKs, for building only, and no game files. Its sha256 is
 in [config/deps-zip.sha256](config/deps-zip.sha256), which changes whenever the zip is updated, so check against the
@@ -97,6 +97,8 @@ doesn't match.
 | Creative's EAX 4.0 SDK: `eax.h` | `eax40/include/eax.h` | the SDK's `eax.h` (rev 1.6.3) |
 | Creative's EAX Unified: `eax.lib` | `eax-unified/lib/eax.lib` | the EAX 2.0 or Unified SDK's `eax.lib` |
 | Microsoft's `Microsoft.DXSDK.D3DX` package 9.29.952.8, optional: only for the IDE projects' Normal x64 | `dxsdk-d3dx/build/native/release/lib/x64/d3dx9.lib`, `dxsdk-d3dx/build/native/release/bin/x64/D3DX9_43.dll` | the June 2010 DirectX SDK's `Lib\x64\d3dx9.lib` and `Redist`'s x64 `d3dx9_43.dll` |
+| OpenAL Soft 1.25.2's Windows binaries, optional: only for the IDE projects' Normal (vs2025) | `openal-soft/build/include/AL`, `openal-soft/build/libs/Win32` and `Win64` (`OpenAL32.lib`), `openal-soft/build/bin/Win32` and `Win64` (`OpenAL32.dll`) | `openal-soft-1.25.2-bin.zip`'s `include`, `libs` and `bin` (`soft_oal.dll` renamed `OpenAL32.dll`) |
+| FFmpeg 8.1.4's LGPL shared build for win64 (BtbN's), optional: only for the IDE projects' Normal x64 (vs2025) | `ffmpeg-win64/build/include`, `lib` (`avformat.lib`, `avcodec.lib`, `avutil.lib`, `swresample.lib`), `bin` (their DLLs) | the zip's `include`, `lib` and `bin` |
 | Visual C++ 2010 SP1, optional: only for `tools/dual.py` | `vc10/bin`, `vc10/include`, `vc10/lib` | [docs/steam.md](docs/steam.md) |
 
 zlib, libpng, libjpeg, libogg and libvorbis aren't in `deps/`: their releases' files are committed in `thirdparty/`

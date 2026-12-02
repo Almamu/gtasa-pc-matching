@@ -13,14 +13,22 @@
 // Both keep PC's rules: a track shorter than 7 seconds is refused (Initialise is false), lengths and play times are in
 // milliseconds, SetCursor seeks. FFmpeg decodes whatever the file holds, so PC's limits on WMA (stereo 16-bit output
 // only) don't apply: a mono track is played as stereo. Without FFmpeg the port keeps stubs/usertracks_null.cpp.
+//
+// Windows (#4835): the IDE projects' Normal|x64 (vs2025, GTASA_PORT_USERTRACKS_FFMPEG) compiles the QuickTime half in
+// place of AudioFileQT.cpp, on the prebuilt FFmpeg DLLs of deps/ffmpeg-win64, as QuickTime for Windows has no 64-bit
+// build; Windows Media stays wmvcore's own (AEWMADecoder.cpp), so the Windows Media half isn't compiled there.
+#if !defined(_WIN32)
 #include "../platform/platform.h"
+#endif
 
 #include <windows.h>
 
 #include "Audio/AEDataStream.h"
 #include "Audio/AEStreamingDecoder.h"
 #include "Audio/AudioFileQT.h"
+#if !defined(_WIN32)
 #include "Audio/AEWMADecoder.h"
+#endif
 
 extern "C" {
 #include <libavcodec/avcodec.h>
@@ -35,6 +43,7 @@ extern "C" {
 #include <string>
 #include <vector>
 
+#if !defined(_WIN32)
 // AEUserRadioTrackManager.cpp's declaration of the Windows Media decoder, as the Linux port has it there
 class CAudioFileWindowsMedia : public CAEStreamingDecoder
 {
@@ -52,6 +61,7 @@ public:
     virtual ~CAudioFileWindowsMedia();
     virtual int GetStreamID();
 };
+#endif
 
 namespace {
 
@@ -60,6 +70,26 @@ namespace {
 const long MIN_TRACK_LENGTH_MS = 7000;
 const int IO_BUFFER_SIZE = 0x8000;
 const int BYTES_PER_FRAME = 4;  // 16-bit stereo
+
+#if defined(_WIN32)
+// the game's paths are in the ANSI code page, FFmpeg's file names in UTF-8
+std::string ResolvePath(const char *path)
+{
+    std::string name;
+    int wide = MultiByteToWideChar(CP_ACP, 0, path, -1, NULL, 0);
+    if (wide <= 0)
+        return path;
+    std::vector<wchar_t> buffer(wide);
+    MultiByteToWideChar(CP_ACP, 0, path, -1, &buffer[0], wide);
+    int bytes = WideCharToMultiByte(CP_UTF8, 0, &buffer[0], -1, NULL, 0, NULL, NULL);
+    if (bytes <= 0)
+        return path;
+    name.resize(bytes);
+    WideCharToMultiByte(CP_UTF8, 0, &buffer[0], -1, &name[0], bytes, NULL, NULL);
+    name.resize(bytes - 1);
+    return name;
+}
+#endif
 
 bool Trace()
 {
@@ -417,6 +447,7 @@ long CAudioFileQT::GetStreamPlayTimeMs()
     return -1;
 }
 
+#if !defined(_WIN32)
 // ---- Windows Media's (AEWMADecoder.cpp) ----
 
 bool loadWmvcore()
@@ -488,3 +519,4 @@ void CAudioFileWindowsMedia::SetCursor(unsigned long ms)
     if (m_bInitialised)
         m_pFile->Seek(ms);
 }
+#endif

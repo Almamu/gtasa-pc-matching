@@ -61,6 +61,25 @@ release's tarball. The Linux port takes its system's libogg and libvorbis instea
 | libogg 1.3.6 | `thirdparty/libogg-1.3.6` | Xiph's `libogg-1.3.6.tar.gz` (16 June 2025) | BSD-3-Clause |
 | libvorbis 1.3.7 | `thirdparty/libvorbis-1.3.7` | Xiph's `libvorbis-1.3.7.tar.gz` (4 July 2020): the decoder and `vorbisfile`, no encoder | BSD-3-Clause |
 
+## Open source, prebuilt: kept in deps/
+
+The IDE projects' Normal configuration in vs2025 (#4835, the user's choice of 2026-12-02) links two LGPL libraries
+dynamically, from their publishers' Windows builds: `tools/fetch-deps.py` downloads them (each checked against its
+sha256), `extract-deps.sh` keeps what the build needs in `build/` and `package-deps.py` packs that into the deps zip.
+Their DLLs go next to `gta_sa.exe` with their licences. They're not committed: they're binaries, and large.
+
+- **OpenAL Soft 1.25.2** (`deps/openal-soft`, `openal-soft-1.25.2-bin.zip` from openal-soft.org, 18,574,944 bytes,
+  sha256 `67a0c4b8...`, the same file as the GitHub release's, whose sha256 GitHub lists; no signature is published):
+  its `AL/` headers, Win32's and Win64's `OpenAL32.lib` and `soft_oal.dll` (kept as `OpenAL32.dll`), `COPYING`
+  (LGPL-2.1-or-later) and `LICENSE-pffft`. The Linux port's DirectSound on OpenAL (`port/linux/audio/dsound_openal.cpp`)
+  runs on it, with EAX's reverb on EFX, in place of DirectSound and Creative's `EAX.DLL`.
+- **FFmpeg 8.1.4, LGPL shared build for 64-bit Windows** (`deps/ffmpeg-win64`, BtbN's FFmpeg-Builds
+  `ffmpeg-n8.1.4-win64-lgpl-shared-8.1.zip` of the 2026-12-02 autobuild, 81,589,117 bytes, sha256 `0bb240b7...` as the
+  GitHub release lists it): the `libavformat`, `libavcodec`, `libavutil` and `libswresample` headers, import
+  libraries and DLLs, and the build's `LICENSE.txt` (LGPL-3.0-or-later: the build enables version 3). x64's user
+  tracks decoder (`port/linux/audio/usertracks_ffmpeg.cpp`) in place of QuickTime. BtbN keeps an autobuild for a
+  limited time, so the URL may go: the deps zip carries the files.
+
 ## Proprietary: kept in deps/
 
 These are SDK binaries whose licences don't allow committing them. `tools/fetch-deps.sh` downloads them,

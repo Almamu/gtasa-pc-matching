@@ -108,12 +108,13 @@ The headers and libraries:
 | DirectX 9 (`d3d9.h`, `dinput.h`, `dsound.h`, `ddraw.h`, `d3dx9*.h`) | the Windows SDK's where it has them; DirectX 9.0b's (`deps\dx90bsdk`) after the SDK's for `d3dx9*.h` and what an older SDK lacks; its `d3dx9.lib`, a static library no newer SDK has. Ahead of the SDK's, 9.0b's `basetsd.h` would hide the one the SDK's `winnt.h` needs | headers the same; `d3dx9.lib` from Microsoft's `Microsoft.DXSDK.D3DX` package (`deps\dxsdk-d3dx`, the June 2010 SDK's D3DX9), the import library of `d3dx9_43.dll`, which vs2025 copies next to the exe (a Copy file item: elsewhere put it there or in the game's folder by hand) |
 | `<prerelease/dsound.h>`, `dinput.h`, `ddraw.h`, `evcode.h` (the DirectX 8 headers the game's files name) | VS.NET 2002's Platform SDK (`deps\vc7\PLATFORMSDK\Include`), after the SDK's | the same |
 | Ogg Vorbis | the solution's `libogg` and `libvorbis` (`thirdparty\`), static | the same |
-| EAX (`eax.lib`, `deps\eax40`'s `eax.h`) | `deps\eax-unified` | **none**: `DirectSoundCreate8`, as a card without EAX (`GTASA_PORT_NO_EAX`) |
-| QuickTime (`qtmlClient.lib`), user tracks' AAC/MP4 decoder | the QuickTime 6 SDK's in `deps\` | **none**: as a PC without QuickTime (`GTASA_PORT_NO_QUICKTIME`); QuickTime never had a 64-bit library |
+| EAX (`eax.lib`, `deps\eax40`'s `eax.h`) | vs2025: **OpenAL Soft** (`deps\openal-soft`), [below](#eax-and-quicktime-on-openal-soft-and-ffmpeg-vs2025-4835); vs2010, vs2005: `deps\eax-unified` | vs2025: **OpenAL Soft**, the same; vs2010, vs2005: **none**: `DirectSoundCreate8`, as a card without EAX (`GTASA_PORT_NO_EAX`) |
+| QuickTime (`qtmlClient.lib`), user tracks' AAC/MP4 decoder | the QuickTime 6 SDK's in `deps\` (QuickTime for Windows has to be installed to play them) | vs2025: **FFmpeg** (`deps\ffmpeg-win64`), [below](#eax-and-quicktime-on-openal-soft-and-ffmpeg-vs2025-4835); vs2010, vs2005: **none**: as a PC without QuickTime (`GTASA_PORT_NO_QUICKTIME`); QuickTime never had a 64-bit library |
 | Windows Media (`wmvcore.dll`) | loaded at run time by `LoadLibrary`; `deps\wmfsdk9`'s headers | the same |
 | `legacy_stdio_definitions.lib` | vs2025 only: MSVC 2015 and later keep the old `sprintf` family there, which `d3dx9.lib` and `qtmlClient.lib` call | |
 
-`d3d9.dll`, `dinput8.dll`, `dsound.dll` and `ddraw.dll` are loaded when first called (`/DELAYLOAD`), as in the original.
+`d3d9.dll`, `dinput8.dll`, `dsound.dll` and `ddraw.dll` are loaded when first called (`/DELAYLOAD`), as in the original
+(vs2025 doesn't link `dsound.dll`: its DirectSound is OpenAL Soft's).
 Visual Studio 2017 and later need the C++ workload with its MSVC build tools and a Windows 10 or 11 SDK.
 
 ### What builds where (2026-12-02, #4839)
@@ -141,11 +142,12 @@ place of the 32-bit libraries:
   there.
 - **Ogg Vorbis**: `libogg` 1.3.6 and `libvorbis` 1.3.7 from Xiph's releases, projects of the solution, static, for
   both platforms (Win32 too, which no longer needs `vorbisFile.dll`).
-- **EAX**: Creative's `EAX.DLL` has no 64-bit build. With `GTASA_PORT_NO_EAX` (`AEAudioHardwarePC.cpp`) the device
+- **EAX** (vs2010, vs2005; vs2025's is OpenAL Soft's, [below](#eax-and-quicktime-on-openal-soft-and-ffmpeg-vs2025-4835)):
+  Creative's `EAX.DLL` has no 64-bit build. With `GTASA_PORT_NO_EAX` (`AEAudioHardwarePC.cpp`) the device
   is DirectSound's own (`DirectSoundCreate8`), as on a sound card without EAX: `InitialiseEAX`'s property sets fail
   and the game plays without its reverb, as PC does there (on Windows Vista and later, without Creative's ALchemy,
   that's every card).
-- **QuickTime**: no 64-bit library either. With `GTASA_PORT_NO_QUICKTIME` (`AudioFileQT.cpp`) `loadQuickTime` is
+- **QuickTime** (vs2010, vs2005; vs2025's is FFmpeg's): no 64-bit library either. With `GTASA_PORT_NO_QUICKTIME` (`AudioFileQT.cpp`) `loadQuickTime` is
   false, as on a PC without QuickTime: the user track player plays `.mp3` and `.wma` through Windows Media
   (`wmvcore.dll`, which 64-bit Windows has) and `.ogg` and `.wav` with its own decoders; `.aac`, `.m4a` and `.mov`
   aren't played. The movies are DirectShow's (`osw.cpp`), which 64-bit Windows has, so they play.
@@ -162,9 +164,45 @@ place of the 32-bit libraries:
   read with the pointer left NULL and written with PC's size, as the Linux port's x86-64 build does (#4668); without
   that, the first car crashed in `RwD3D9SetTexture`.
 
-The Linux port's replacements for EAX (DirectSound on OpenAL Soft with EFX, `port/linux/audio/dsound_openal.cpp`)
-and QuickTime (FFmpeg, `port/linux/audio/usertracks_ffmpeg.cpp`) would bring the reverb and the AAC tracks back on
-x64; they need OpenAL Soft and a decoder library, which are for the user to decide (#4835).
+### EAX and QuickTime on OpenAL Soft and FFmpeg (vs2025, #4835)
+
+vs2025's Normal takes the Linux port's replacements for them (the user's choice, 2026-12-02), on prebuilt libraries
+in `deps\` (`tools/fetch-deps.py` and `extract-deps.sh`, or the deps zip), linked dynamically: their DLLs are copied
+next to `gta_sa.exe` by Copy file items (`CopyFileToFolders`), nothing run at build time. Only Visual Studio 2019 and
+later read their headers (C99's and C++11's), so vs2010 and vs2005 keep what's above.
+
+- **EAX**, Win32 and x64 (`GTASA_PORT_AUDIO_OPENAL`): `port\linux\audio\dsound_openal.cpp`, the DirectSound 8 the
+  game's audio units call written on OpenAL Soft, is compiled into the game in place of DirectSound's `dsound.lib`
+  and Creative's `eax.lib`: `AEAudioHardwarePC.cpp`'s `EAXDirectSoundCreate8` and `osw.cpp`'s `DirectSoundCreate8`
+  are its. EAX 4.0's FXSlot0 reverb is an EFX EAX-reverb effect loaded with Creative's preset for each environment
+  (OpenAL Soft's `efx-presets.h`), each source's Room its send to it, so `InitialiseEAX` succeeds and PC's zone and
+  interior reverbs play, on any sound card (Creative's `EAX.DLL` gives none on Windows Vista and later without
+  ALchemy) and on x64. On Windows the file is compiled against the SDK's `dsound.h`, as the game is, with the
+  interfaces' methods PC never calls refused. OpenAL Soft 1.25.2's `soft_oal.dll` is copied as `OpenAL32.dll` (its
+  readme's name for it), Win32's or Win64's. `GTASA_PORT_TRACE` (any value) prints the device and each EAX change to
+  stderr, `GTASA_PORT_EAX=0` turns the reverb off, and OpenAL Soft's own settings apply (`%APPDATA%\alsoft.ini`,
+  `ALSOFT_CONF`, `ALSOFT_DRIVERS`). The link warns that `EAXDirectSoundCreate8`, which `eax.h` declares
+  `__declspec(dllimport)`, is defined in the exe (LNK4217): that's expected.
+- **QuickTime**, x64 (`GTASA_PORT_USERTRACKS_FFMPEG`): `port\linux\audio\usertracks_ffmpeg.cpp`'s `CAudioFileQT`
+  (FFmpeg 8.1.4's `avformat`, `avcodec`, `avutil` and `swresample`, BtbN's LGPL shared build) stands for
+  `AudioFileQT.cpp`, which x64 leaves out: `.aac`, `.m4a`, `.mov` and `.mp3` user tracks are decoded to 16-bit stereo
+  at 44100 Hz, as QuickTime's sound converter gave them. Windows Media stays `wmvcore.dll`'s (`AEWMADecoder.cpp`).
+  Win32 keeps QuickTime 6's `qtmlClient.lib` (there's no official 32-bit LGPL FFmpeg build), so it plays those
+  tracks where QuickTime for Windows is installed, as PC does.
+
+Tried on the user's laptop (Visual Studio 2026, 2026-12-02, #4834 merged, the scene hook and a scratch switch that
+scans the user tracks and retunes the player's car to the MP3 player): Win32 and x64 build with 0 errors; on the GTX
+1050 and the HD 630 both open OpenAL Soft on the laptop's speakers with "EAX on EFX", and in CJ's house (area 3) the
+reverb goes to EAX's living room at -1200 mB (environment 4) as PC's interiors do. x64 decoded `.m4a` and ADTS `.aac`
+(AAC) tracks; OpenAL Soft's wave writer recorded each track's tone at -26 dB for its 12 s: on the GTX 1050 the two
+in turn for the run's 40 s, on the HD 630 the first, after which the second was opened and stayed silent (one of the
+MP3 player's stalls in PC's own code that the Linux port found, #4696 and #4697, fixed under `GTA_FIXES`, which
+Normal doesn't define). Win32 scanned the same tracks as QuickTime's, which the laptop doesn't have, so it didn't play them, as PC
+doesn't there.
+
+Licences: OpenAL Soft is LGPL-2.1-or-later and BtbN's FFmpeg build LGPL-3.0-or-later; both are used as DLLs, and
+their licence files are in `deps\openal-soft\build` (`COPYING`, `LICENSE-pffft`) and `deps\ffmpeg-win64\build`
+(`LICENSE.txt`), to ship with them.
 
 ## VS.NET 2002: `vs2002/` (#3739)
 

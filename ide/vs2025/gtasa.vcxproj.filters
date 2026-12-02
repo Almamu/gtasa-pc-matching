@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="port">
+      <UniqueIdentifier>{0D9E457F-29A6-57DD-B9DC-F3B26EAC7A34}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="port\linux">
+      <UniqueIdentifier>{4EB5B348-1B8D-5511-B8C9-5E3906B7CDDA}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="port\linux\audio">
+      <UniqueIdentifier>{E5FFD27A-3DE8-5893-98E1-559D8BE2B24A}</UniqueIdentifier>
+    </Filter>
     <Filter Include="src">
       <UniqueIdentifier>{134B454A-608E-566F-B307-20FB1934C620}</UniqueIdentifier>
     </Filter>
@@ -123,6 +132,12 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\..\port\linux\audio\dsound_openal.cpp">
+      <Filter>port\linux\audio</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\port\linux\audio\usertracks_ffmpeg.cpp">
+      <Filter>port\linux\audio</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\src\Game\Animation\AnimBlendAssocGroup.cpp">
       <Filter>src\Game\Animation</Filter>
     </ClCompile>

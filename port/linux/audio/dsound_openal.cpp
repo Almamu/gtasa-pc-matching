@@ -25,6 +25,15 @@
 // peaking biquads run on the buffer's samples as the source reads them, as DirectSound runs its effect DMOs on a
 // buffer's data before mixing it. EFX has no peaking band below 200 Hz (its equalizer's low band is a shelf), so the
 // EQ is done here and the sound stays on the source's dry path.
+//
+// Windows (#4835): the IDE projects' Normal configuration (vs2025, Win32 and x64) compiles this file into the game in
+// place of DirectSound's dsound.lib and Creative's eax.lib, on OpenAL Soft's prebuilt OpenAL32.dll (deps/openal-soft),
+// so that EAX's reverb plays on any card and on 64-bit Windows, where there is no EAX.DLL. There it's compiled against
+// the SDK's own dsound.h, as the game is, so each interface has every one of its methods: those PC never calls are
+// refused (DSERR_UNSUPPORTED), and the few POSIX calls here are on Win32's (the shims below).
+#if defined(_WIN32)
+#include <windows.h>
+#endif
 #include <prerelease/dsound.h>
 
 #include <AL/al.h>
@@ -33,12 +42,60 @@
 #include <AL/efx-presets.h>
 
 #include <math.h>
+#if !defined(_WIN32)
 #include <pthread.h>
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
 
+#if defined(_WIN32)
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
+// the POSIX calls this file makes, on Win32's: a mutex as a slim reader/writer lock (none is taken recursively), the
+// monotonic clock as the performance counter, and the reference counts' atomics as interlocked adds
+typedef SRWLOCK pthread_mutex_t;
+#define PTHREAD_MUTEX_INITIALIZER SRWLOCK_INIT
+static inline int pthread_mutex_init(pthread_mutex_t *mutex, void *)
+{
+    InitializeSRWLock(mutex);
+    return 0;
+}
+static inline int pthread_mutex_destroy(pthread_mutex_t *) { return 0; }
+static inline int pthread_mutex_lock(pthread_mutex_t *mutex)
+{
+    AcquireSRWLockExclusive(mutex);
+    return 0;
+}
+static inline int pthread_mutex_unlock(pthread_mutex_t *mutex)
+{
+    ReleaseSRWLockExclusive(mutex);
+    return 0;
+}
+#define CLOCK_MONOTONIC 1
+static inline int clock_gettime(int, struct timespec *now)
+{
+    LARGE_INTEGER counter, frequency;
+    QueryPerformanceCounter(&counter);
+    QueryPerformanceFrequency(&frequency);
+    now->tv_sec = (time_t)(counter.QuadPart / frequency.QuadPart);
+    now->tv_nsec = (long)(counter.QuadPart % frequency.QuadPart * 1000000000 / frequency.QuadPart);
+    return 0;
+}
+#define __ATOMIC_ACQ_REL 4
+static inline LONG __atomic_add_fetch(volatile LONG *value, LONG add, int) { return InterlockedExchangeAdd(value, add) + add; }
+static inline LONG __atomic_sub_fetch(volatile LONG *value, LONG sub, int) { return InterlockedExchangeAdd(value, -sub) - sub; }
+
+// the GUIDs: the game defines them (dsound.h's in conversations.cpp, eax.h's in AEAudioChannel.cpp, each under
+// initguid.h), and the SDK's dsound.h declares its own; eax.h's are declared here
+extern "C" {
+extern const GUID EAXPROPERTYID_EAX40_Context;
+extern const GUID EAXPROPERTYID_EAX40_FXSlot0;
+extern const GUID EAXPROPERTYID_EAX40_Source;
+}
+#else
 // the GUIDs the units name (the SDK's values: dsound.h, and eax.h's for EAX 4.0)
 extern "C" {
 extern const GUID GUID_NULL = {0, 0, 0, {0, 0, 0, 0, 0, 0, 0, 0}};
@@ -52,6 +109,7 @@ extern const GUID EAXPROPERTYID_EAX40_Context = {0x1d4870ad, 0x0def, 0x43c0, {0x
 extern const GUID EAXPROPERTYID_EAX40_FXSlot0 = {0xc4d79f1e, 0xf1ac, 0x436b, {0xa8, 0x1d, 0xa7, 0x38, 0xe7, 0x04, 0x54, 0x69}};
 extern const GUID EAXPROPERTYID_EAX40_Source = {0x1b86b823, 0x22df, 0x4eae, {0x8b, 0x3c, 0x12, 0x78, 0xce, 0x54, 0x42, 0x27}};
 }
+#endif
 
 namespace {
 
@@ -385,6 +443,19 @@ public:
     }
     // the settings were applied as they came: deferring them would only hold back a frame's positions
     HRESULT STDMETHODCALLTYPE CommitDeferredSettings() { return DS_OK; }
+#if defined(_WIN32)
+    // the SDK's interface's others, which PC doesn't call
+    HRESULT STDMETHODCALLTYPE GetAllParameters(LPDS3DLISTENER) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE GetDistanceFactor(D3DVALUE *) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE GetDopplerFactor(D3DVALUE *) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE GetOrientation(D3DVECTOR *, D3DVECTOR *) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE GetPosition(D3DVECTOR *) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE GetRolloffFactor(D3DVALUE *) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE GetVelocity(D3DVECTOR *) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE SetAllParameters(LPCDS3DLISTENER, DWORD) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE SetDistanceFactor(D3DVALUE, DWORD) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE SetVelocity(D3DVALUE, D3DVALUE, D3DVALUE, DWORD) { return DSERR_UNSUPPORTED; }
+#endif
 };
 
 class Buffer;
@@ -398,6 +469,26 @@ public:
     ULONG STDMETHODCALLTYPE AddRef();
     ULONG STDMETHODCALLTYPE Release();
     HRESULT STDMETHODCALLTYPE SetPosition(D3DVALUE x, D3DVALUE y, D3DVALUE z, DWORD apply);
+#if defined(_WIN32)
+    // the SDK's interface's others, which PC doesn't call
+    HRESULT STDMETHODCALLTYPE GetAllParameters(LPDS3DBUFFER) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE GetConeAngles(LPDWORD, LPDWORD) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE GetConeOrientation(D3DVECTOR *) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE GetConeOutsideVolume(LPLONG) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE GetMaxDistance(D3DVALUE *) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE GetMinDistance(D3DVALUE *) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE GetMode(LPDWORD) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE GetPosition(D3DVECTOR *) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE GetVelocity(D3DVECTOR *) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE SetAllParameters(LPCDS3DBUFFER, DWORD) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE SetConeAngles(DWORD, DWORD, DWORD) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE SetConeOrientation(D3DVALUE, D3DVALUE, D3DVALUE, DWORD) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE SetConeOutsideVolume(LONG, DWORD) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE SetMaxDistance(D3DVALUE, DWORD) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE SetMinDistance(D3DVALUE, DWORD) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE SetMode(DWORD, DWORD) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE SetVelocity(D3DVALUE, D3DVALUE, D3DVALUE, DWORD) { return DSERR_UNSUPPORTED; }
+#endif
 };
 
 class Buffer : public IDirectSoundBuffer8
@@ -762,6 +853,16 @@ public:
         return DS_OK;
     }
     HRESULT STDMETHODCALLTYPE GetObjectInPath(REFGUID object, DWORD index, REFGUID iid, LPVOID *out);
+#if defined(_WIN32)
+    // the SDK's interface's others, which PC doesn't call
+    HRESULT STDMETHODCALLTYPE GetCaps(LPDSBCAPS) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE GetFormat(LPWAVEFORMATEX, DWORD, LPDWORD) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE GetPan(LPLONG) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE GetFrequency(LPDWORD) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE Initialize(LPDIRECTSOUND, LPCDSBUFFERDESC) { return DSERR_ALREADYINITIALIZED; }
+    HRESULT STDMETHODCALLTYPE SetPan(LONG) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE AcquireResources(DWORD, DWORD, LPDWORD) { return DSERR_UNSUPPORTED; }
+#endif
 
     // IDirectSoundFXParamEq::SetAllParameters on band `index`: out of the DMO's ranges (80 Hz to 16 kHz and below a
     // third of the rate, 1 to 36 semitones, -15 to +15 dB) is refused and the band kept, as the DMO does
@@ -819,6 +920,9 @@ public:
         return left;
     }
     HRESULT STDMETHODCALLTYPE SetAllParameters(LPCDSFXParamEq params) { return owner->SetEq(index, params); }
+#if defined(_WIN32)
+    HRESULT STDMETHODCALLTYPE GetAllParameters(LPDSFXParamEq) { return DSERR_UNSUPPORTED; }
+#endif
 };
 
 HRESULT STDMETHODCALLTYPE Buffer::GetObjectInPath(REFGUID object, DWORD index, REFGUID iid, LPVOID *out)
@@ -899,6 +1003,10 @@ public:
         }
         return E_NOTIMPL;
     }
+#if defined(_WIN32)
+    HRESULT STDMETHODCALLTYPE Get(REFGUID, ULONG, LPVOID, ULONG, LPVOID, ULONG, PULONG) { return E_NOTIMPL; }
+    HRESULT STDMETHODCALLTYPE QuerySupport(REFGUID, ULONG, PULONG) { return E_NOTIMPL; }
+#endif
 };
 
 // a 3D buffer's IKsPropertySet: EAX, when there is EFX to put it on
@@ -1038,6 +1146,14 @@ public:
         *config = 4;  // DSSPEAKER_STEREO
         return DS_OK;
     }
+#if defined(_WIN32)
+    // the SDK's interface's others, which PC doesn't call
+    HRESULT STDMETHODCALLTYPE DuplicateSoundBuffer(LPDIRECTSOUNDBUFFER, LPDIRECTSOUNDBUFFER *) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE Compact() { return DS_OK; }
+    HRESULT STDMETHODCALLTYPE SetSpeakerConfig(DWORD) { return DSERR_UNSUPPORTED; }
+    HRESULT STDMETHODCALLTYPE Initialize(LPCGUID) { return DSERR_ALREADYINITIALIZED; }
+    HRESULT STDMETHODCALLTYPE VerifyCertification(LPDWORD) { return DSERR_UNSUPPORTED; }
+#endif
 };
 
 // a missing OpenAL device fails it, as a missing sound card fails DirectSound's

@@ -12,7 +12,8 @@ Every solution has two configurations (the user's, 2026-12-02):
 - **Normal** (Win32 and x64): a native project of the IDE's own compiler (VS2005's VC8, VS2010's VC10, the installed
   Visual Studio's in vs2025): the game's files, RenderWare's, libpng's, zlib's, libjpeg's and Ogg Vorbis's (libogg and
   libvorbis from thirdparty/, #4835), compiled and linked by Visual Studio itself with nothing else run, no build
-  events and no custom build steps (NORMAL_*). It defines NONMATCHING (every file's drafts) and GTA_PORT (the ports'
+  events and no custom build steps (NORMAL_*). vs2025's has the Linux port's OpenAL Soft and FFmpeg audio in place of
+  EAX and (x64) QuickTime, on prebuilt DLLs in deps/ that Copy file items put next to the exe (OPENAL, FFMPEG). It defines NONMATCHING (every file's drafts) and GTA_PORT (the ports'
   forms: no .asm files, the processor queries as intrinsics, the 64-bit fixes), and has the D3D9 renderer only.
   libjpeg is compiled from ide/jpeg-6b/, which this writes: thirdparty/jpeg-6b with the game's changes applied
   (libsource.prepared), as the game passes libjpeg four bytes a pixel and the folder has only the members the game
@@ -145,8 +146,66 @@ PLATFORM_LIBRARIES = {"Win32": WIN32_LIBRARIES, "x64": ["d3dx9.lib"]}
 PLATFORM_LIBRARY_FOLDERS = {"Win32": WIN32_LIBRARY_FOLDERS, "x64": [D3DX43 + r"\release\lib\x64"]}
 # x64's files left out
 X64_EXCLUDED = []
+# vs2025's Normal (#4835): the Linux port's replacements for EAX and QuickTime, on prebuilt libraries in deps/ (user,
+# 2026-12-02). Its compiler (Visual Studio 2019 and later) is the only one that reads OpenAL Soft's and FFmpeg's
+# headers (C99 and C++11), so VS2005's and VS2010's Normal keep EAX.DLL and QuickTime on Win32 and neither on x64.
+# - EAX: DirectSound on OpenAL Soft with EAX 4.0's FXSlot0 reverb on EFX (port/linux/audio/dsound_openal.cpp), for Win32
+#   and x64, in place of DirectSound's dsound.lib and Creative's eax.lib: AEAudioHardwarePC.cpp's EAXDirectSoundCreate8
+#   and osw.cpp's DirectSoundCreate8 are its, so EAX's reverb plays on any card (EAX.DLL has none on Windows Vista and
+#   later without Creative's ALchemy) and on x64. OpenAL Soft 1.25.2's prebuilt OpenAL32.dll (LGPL-2.1-or-later, linked
+#   dynamically) goes next to the exe
+OPENAL = r"deps\openal-soft\build"
+OPENAL_SOURCE = r"port\linux\audio\dsound_openal.cpp"
+OPENAL_PLATFORM = {"Win32": "Win32", "x64": "Win64"}
+# - QuickTime, x64's only (QuickTime for Windows has no 64-bit build; Win32 keeps it): the user tracks' .mp3, .aac,
+#   .m4a and .mov through the port's FFmpeg decoder (port/linux/audio/usertracks_ffmpeg.cpp's QuickTime half) in
+#   place of AudioFileQT.cpp, on FFmpeg 8.1.4's LGPL shared build (avformat, avcodec, avutil, swresample DLLs next to
+#   the exe). Windows Media stays wmvcore's (AEWMADecoder.cpp)
+FFMPEG = r"deps\ffmpeg-win64\build"
+FFMPEG_SOURCE = r"port\linux\audio\usertracks_ffmpeg.cpp"
+QUICKTIME_SOURCE = r"src\Game\Audio\AudioFileQT.cpp"
+FFMPEG_LIBRARIES = ["avformat.lib", "avcodec.lib", "avutil.lib", "swresample.lib"]
+FFMPEG_DLLS = ["avformat-62.dll", "avcodec-62.dll", "avutil-60.dll", "swresample-6.dll"]
+MODERN_X64_DEFINES = [d for d in X64_DEFINES if d not in ("GTASA_PORT_NO_EAX", "GTASA_PORT_NO_QUICKTIME")]
+MODERN_PLATFORM_DEFINES = {"Win32": ["WIN32", "_WINDOWS", "GTASA_PORT_AUDIO_OPENAL"],
+                           "x64": ["_WINDOWS"] + MODERN_X64_DEFINES + ["GTASA_PORT_AUDIO_OPENAL",
+                                                                      "GTASA_PORT_USERTRACKS_FFMPEG"]}
 # loaded when first called, as the original has them (link7.py's /DELAYLOAD)
 DELAY_LOADED = ["d3d9.dll", "dinput8.dll", "dsound.dll", "ddraw.dll"]
+
+
+def platform_defines(platform, modern):
+    return (MODERN_PLATFORM_DEFINES if modern else PLATFORM_DEFINES)[platform]
+
+
+def libraries_of(platform, modern):
+    """The game's libraries: vs2025's without dsound.lib and eax.lib (OPENAL) and, on x64, with FFmpeg's."""
+    libs = NORMAL_LIBRARIES + PLATFORM_LIBRARIES[platform]
+    if not modern:
+        return libs
+    libs = [lib for lib in libs if lib not in ("dsound.lib", "eax.lib")] + ["OpenAL32.lib"]
+    return libs + (FFMPEG_LIBRARIES if platform == "x64" else [])
+
+
+def library_folders_of(platform, modern):
+    folders = PLATFORM_LIBRARY_FOLDERS[platform]
+    if not modern:
+        return folders
+    folders = [f for f in folders if f != r"deps\eax-unified\lib"]
+    folders = folders + [OPENAL + r"\libs" + BACKSLASH + OPENAL_PLATFORM[platform]]
+    return folders + ([FFMPEG + r"\lib"] if platform == "x64" else [])
+
+
+def delay_loaded(modern):
+    return [dll for dll in DELAY_LOADED if not (modern and dll == "dsound.dll")]
+
+
+def copied_dlls(platform):
+    """What vs2025 copies next to its exe, by platform (CopyFileToFolders)."""
+    dlls = [OPENAL + r"\bin" + BACKSLASH + OPENAL_PLATFORM[platform] + r"\OpenAL32.dll"]
+    if platform == "x64":
+        dlls = [D3DX43_DLL] + dlls + [FFMPEG + r"\bin" + BACKSLASH + dll for dll in FFMPEG_DLLS]
+    return dlls
 
 
 def guid(name):
@@ -197,8 +256,8 @@ def object_names(sources):
     return names
 
 
-def normal_projects(paths):
-    """Normal's projects, gtasa last."""
+def normal_projects(paths, modern=False):
+    """Normal's projects, gtasa last (modern: vs2025's, with the port's OpenAL and FFmpeg files)."""
     rw_sources = [p for p in paths if p.startswith("src\\RenderWare\\") and p.lower().endswith(".c")]
     rw_headers = [p for p in paths if p.startswith("src\\RenderWare\\") and p.lower().endswith(HEADER)]
     game_sources = [p for p in paths if p.startswith("src\\Game\\") and p.lower().endswith(SOURCE + (".rc",))]
@@ -231,6 +290,18 @@ def normal_projects(paths):
     game_per_file = {p: {"ForcedIncludeFiles": ""} for p in game_sources if p.lower().endswith(".c")}
     for p in X64_EXCLUDED:
         game_per_file.setdefault(p, {})["ExcludedFromBuild|x64"] = "true"
+    if modern:
+        # dsound_openal.cpp reads no game header; usertracks_ffmpeg.cpp reads the game's (from src\Game, with the
+        # precompiled header's text) and FFmpeg's, on x64 only, where it stands for AudioFileQT.cpp
+        game_sources = sorted(game_sources + [OPENAL_SOURCE, FFMPEG_SOURCE],
+                              key=lambda path: (path.lower(), path))
+        game_per_file[OPENAL_SOURCE] = {"ForcedIncludeFiles": "",
+                                        "AdditionalIncludeDirectories": from_project(OPENAL + r"\include")
+                                        + ";%(AdditionalIncludeDirectories)"}
+        game_per_file[FFMPEG_SOURCE] = {"ExcludedFromBuild|Win32": "true",
+                                        "AdditionalIncludeDirectories": from_project(r"src\Game") + ";"
+                                        + from_project(FFMPEG + r"\include") + ";%(AdditionalIncludeDirectories)"}
+        game_per_file.setdefault(QUICKTIME_SOURCE, {})["ExcludedFromBuild|x64"] = "true"
     projects.append(Project(NAME, "Application", game_sources, game_headers, ["src"] + NORMAL_INCLUDES + [JPEG_FOLDER],
                             GAME_DEFINES, per_file=game_per_file,
                             settings={"DefaultCharIsUnsigned": True, "ForcedIncludeFiles": FORCED_INCLUDE},
@@ -351,7 +422,7 @@ def vcxproj(project, folder_name, modern):
             ("AdditionalIncludeDirectories",
              ";".join(from_project(path) for path in project.includes) + ";%(AdditionalIncludeDirectories)"),
             ("PreprocessorDefinitions",
-             ";".join(PLATFORM_DEFINES[p] + NORMAL_DEFINES + project.defines) + ";%(PreprocessorDefinitions)"),
+             ";".join(platform_defines(p, modern) + NORMAL_DEFINES + project.defines) + ";%(PreprocessorDefinitions)"),
             ("Optimization", "MaxSpeed"),
             ("WarningLevel", "Level1"),
             ("RuntimeLibrary", "MultiThreaded"),
@@ -371,13 +442,13 @@ def vcxproj(project, folder_name, modern):
         out += [f"      <{key}>{escape(value)}</{key}>" for key, value in settings]
         out.append("    </ClCompile>")
         if project.kind == "Application":
-            libs = NORMAL_LIBRARIES + PLATFORM_LIBRARIES[p] + ([LEGACY_STDIO] if modern and p == "Win32" else [])
-            folders = PLATFORM_LIBRARY_FOLDERS[p]
+            libs = libraries_of(p, modern) + ([LEGACY_STDIO] if modern and p == "Win32" else [])
+            folders = library_folders_of(p, modern)
             link = [("SubSystem", "Windows"), ("GenerateDebugInformation", "true"),
                     ("AdditionalDependencies", ";".join(libs) + ";%(AdditionalDependencies)"),
                     ("AdditionalLibraryDirectories",
                      ";".join(from_project(path) for path in folders) + ";%(AdditionalLibraryDirectories)"),
-                    ("DelayLoadDLLs", ";".join(DELAY_LOADED) + ";%(DelayLoadDLLs)")]
+                    ("DelayLoadDLLs", ";".join(delay_loaded(modern)) + ";%(DelayLoadDLLs)")]
             if p == "Win32":
                 # DirectX 9.0b's, EAX's and QuickTime's libraries have no safe exception handler tables
                 link.append(("ImageHasSafeExceptionHandlers", "false"))
@@ -411,8 +482,10 @@ def vcxproj(project, folder_name, modern):
             out.append(f"    </{kind}>")
         out.append("  </ItemGroup>")
     if modern and project.kind == "Application":
-        out += [f"  <ItemGroup {condition(NORMAL, 'x64')}>",
-                f"    <CopyFileToFolders Include={attr(UP + D3DX43_DLL)} />", "  </ItemGroup>"]
+        for p in PLATFORMS[NORMAL]:
+            out.append(f"  <ItemGroup {condition(NORMAL, p)}>")
+            out += [f"    <CopyFileToFolders Include={attr(UP + dll)} />" for dll in copied_dlls(p)]
+            out.append("  </ItemGroup>")
     if project.references:
         # Normal only: Matching's Makefile builds nothing of theirs
         out.append(f"  <ItemGroup Condition=\"'$(Configuration)'=='{NORMAL}'\">")
@@ -1025,7 +1098,7 @@ def outputs():
                                                                   "MinimumVisualStudioVersion = 10.0.40219.1"])),
     ]:
         made = []
-        for project in ordered(projects):
+        for project in ordered(normal_projects(paths, modern)):
             text, project_guid = vcxproj(project, folder_name, modern)
             written[f"{folder_name}/{project.name}.vcxproj"] = text
             written[f"{folder_name}/{project.name}.vcxproj.filters"] = filters(project, folder_name)

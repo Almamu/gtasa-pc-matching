@@ -61,6 +61,19 @@ FILES = [
     ("dxsdk-d3dx", "microsoft.dxsdk.d3dx.9.29.952.8.nupkg",
      "https://api.nuget.org/v3-flatcontainer/microsoft.dxsdk.d3dx/9.29.952.8/microsoft.dxsdk.d3dx.9.29.952.8.nupkg",
      "ead0906ae8a26c18a7525da7490127a2110f7c58f18293738283e30e97c6ea4b"),
+    # the IDE projects' Normal (Win32 and x64, vs2025, #4835): OpenAL Soft 1.25.2's Windows binaries from openal-soft.org
+    # (LGPL-2.1-or-later; the same file as the GitHub release's, whose sha256 GitHub lists), for the Linux port's
+    # DirectSound on OpenAL with EFX's reverb in place of Creative's EAX.DLL: its headers, import libraries and
+    # soft_oal.dll, which the game loads as OpenAL32.dll
+    ("openal-soft", "openal-soft-1.25.2-bin.zip", "https://openal-soft.org/openal-binaries/openal-soft-1.25.2-bin.zip",
+     "67a0c4b800bd860c93c04f38caf8cbe4875f9c84700ac430efc451f70e265434"),
+    # and Normal|x64's user tracks: FFmpeg 8.1.4's LGPL shared build for 64-bit Windows from BtbN's FFmpeg-Builds (the
+    # GitHub release's sha256), for the Linux port's FFmpeg decoder in place of QuickTime (.aac, .m4a, .mov, .mp3):
+    # avformat, avcodec, avutil and swresample's headers, import libraries and DLLs
+    ("ffmpeg-win64", "ffmpeg-n8.1.4-win64-lgpl-shared-8.1.zip",
+     "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-02-15-56/"
+     "ffmpeg-n8.1.4-win64-lgpl-shared-8.1.zip",
+     "0bb240b7edbdc115c647ae84164180412c0efa47fadffd2ba4ab70119f7d8bbd"),
     # zlib, libpng, libjpeg, libogg and libvorbis aren't downloaded: their releases' files are committed in thirdparty/
     # (docs/third-party.md)
 ]
