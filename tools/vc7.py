@@ -16,6 +16,16 @@ _server = threading.Lock()
 _serving = False
 
 
+def split_flags(text):
+    """--flags' text as compiler arguments, split as a shell would but for backslashes, which are kept: on Windows they
+    are the paths' own (shlex.split turned /FIC:\\a\\b.h into /FIC:ab.h). Quotes group a path with spaces."""
+    import shlex
+    lexer = shlex.shlex(text, posix=True)
+    lexer.whitespace_split = True
+    lexer.escape = ""
+    return list(lexer)
+
+
 def winpath(path):
     if WINDOWS:
         return path

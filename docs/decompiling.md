@@ -4429,7 +4429,8 @@ event.cpp's `.bss` from source (docs/data-left.md; the original's section starts
    before lnk5's). A DLL's IAT is in the order LINK pulls its import members, which is the order it met their names,
    each object's in its symbol table's order: HASP4's three thunks came late while their weak externals were all after
    every object, and come in the original's order with each weak external right after the first object that asks for its
-   name, HASP4's 77 objects as one (`placed_aliases`). An object's names are in the order cl emits its functions, each
+   name, HASP4's 77 objects as one (`placed_aliases`; since #4820 HASP4 is one ML object declaring
+   `_GetModuleHandleA@4`, `_GetProcAddress@8` and `_LoadLibraryA@4` in that order, with no weak externals). An object's names are in the order cl emits its functions, each
    function's new externals after it, last used first
    ([symptom](symptoms/2026-11-23-0537-cl-lists-a-functions-new-externals-after-it-last-used-first-so-the-iat-follows-function-order.md)):
    osw.cpp's `GetWindowRect` came late as psGrabScreen was defined after psSelectDevice, not after psTimer as the

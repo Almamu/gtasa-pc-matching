@@ -103,9 +103,14 @@ def run(source, shift, folder):
     pad = pad_file(folder, shift)
     command = [sys.executable, os.path.join(ROOT, "tools", "try-func.py"), source]
     if pad:
-        command += ["--flags", f"/FI{pad}"]
+        # quoted for try-func's split of --flags (vc7.split_flags), as the path may have spaces
+        command += ["--flags", f'"/FI{pad}"']
     result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, errors="replace")
     verdicts = {int(m[1], 16): m[2] == "matches" for m in map(VERDICT.match, result.stdout.splitlines()) if m}
+    if not verdicts and result.returncode:
+        # try-func stopped before comparing (its pad didn't compile...): say why, else it reads as a narrow window
+        said = (result.stdout + result.stderr).strip().splitlines()
+        print(f"{source} at {shift:+d}: try-func failed: {said[-1] if said else result.returncode}", file=sys.stderr)
     return source, shift, verdicts
 
 
@@ -125,7 +130,13 @@ def main():
     parser.add_argument("--reads")
     parser.add_argument("--check", metavar="FILE")
     parser.add_argument("--write", metavar="FILE")
-    options = parser.parse_args()
+    argv = sys.argv[1:]
+    # `--shifts -2:2`: an older Python's argparse (3.10, as on the Windows laptop, #4713) takes -2:2 for an option
+    for i, arg in enumerate(argv[:-1]):
+        if arg == "--shifts" and argv[i + 1].startswith("-"):
+            argv[i:i + 2] = [f"--shifts={argv[i + 1]}"]
+            break
+    options = parser.parse_args(argv)
     if options.reads:
         wanted = os.path.normpath(options.reads).lower()
         for source in sorted(fragile_rows()):

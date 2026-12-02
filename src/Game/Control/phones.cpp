@@ -158,8 +158,8 @@ Int32 CPhoneInfo::GrabPhone(float CoorX, float CoorY)
     return nNumScriptPhones - 1;
 }
 
-void CPhoneInfo::SetPhoneMessage_Repeatedly(Int32 Index, GxtChar *pMessage1, GxtChar *pMessage2, GxtChar *pMessage3,
-                                            GxtChar *pMessage4, GxtChar *pMessage5, GxtChar *pMessage6)
+void CPhoneInfo::SetPhoneMessage_Repeatedly(Int32 Index, char *pMessage1, char *pMessage2, char *pMessage3,
+                                            char *pMessage4, char *pMessage5, char *pMessage6)
 {
     if (pMessage1)
     {
@@ -177,8 +177,8 @@ void CPhoneInfo::SetPhoneMessage_Repeatedly(Int32 Index, GxtChar *pMessage1, Gxt
     }
 }
 
-void CPhoneInfo::SetPhoneMessage_JustOnce(Int32 Index, GxtChar *pMessage1, GxtChar *pMessage2, GxtChar *pMessage3,
-                                          GxtChar *pMessage4, GxtChar *pMessage5, GxtChar *pMessage6)
+void CPhoneInfo::SetPhoneMessage_JustOnce(Int32 Index, char *pMessage1, char *pMessage2, char *pMessage3,
+                                          char *pMessage4, char *pMessage5, char *pMessage6)
 {
     if (pMessage1)
     {

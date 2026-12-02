@@ -1995,7 +1995,7 @@ gcc and clang take.
 | `__asm` | 6 | 43 | RW cpuext.c, ssematml.c, skin2's ssematbl/x86matbl, d3d9device.c, osw.cpp: none left under `GTA_PORT` (#4472) |
 | SEH (`__try`) | 0 | 0 | |
 | MSVC-isms (`__declspec`, `__int64`, CRT `_` names, pragmas) | 40 | 129 | spread out; the compat header covers them |
-| SecuROM/HASP | 1 | 1 | Main.cpp. HASP4's 77 functions are in asm/ and the SecuROM pass is post-link: neither is in the port |
+| SecuROM/HASP | 1 | 1 | Main.cpp. HASP4's 77 functions are in asm/ (one file since #4820) and the SecuROM pass is post-link: neither is in the port |
 | other Win32 (COM, GDI, system info) | 23 | 332 | osw.cpp, RW d3d9, Audio |
 
 Also outside the compiled C:

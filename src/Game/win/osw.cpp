@@ -136,7 +136,9 @@ RwInt32 nVideoModeListSubSystem = -1; // real name unknown: named from its use i
 #define PSDINPUT ((LPDIRECTINPUT8A)PSGLOBAL(m_field18))
 #define PSMOUSE ((LPDIRECTINPUTDEVICE8A)PSGLOBAL(m_field1c))
 
-extern "C" bool8 anisotropySupported;
+// TxdLoad.cpp's, which the texture loader reads (#4819: under the name it's defined by, as the original's object asked
+// for it)
+extern bool AnisoAvailable;
 
 CGamma gamma;
 
@@ -2106,7 +2108,7 @@ RwBool isAlreadyRunning()
 
 void isAnisotropySupported()
 {
-    anisotropySupported = (((D3DCAPS9 *)RwD3D9GetCaps())->RasterCaps >> 17) & 1;
+    AnisoAvailable = (((D3DCAPS9 *)RwD3D9GetCaps())->RasterCaps >> 17) & 1;
 }
 
 HRESULT unused_DiCreate8()

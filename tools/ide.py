@@ -25,7 +25,10 @@ usage: ide.py build|rebuild|clean Compact|NormalMatching|NormalX32|Modern|Modern
   compile has its diagnostics in the error list (clang's in cl's form, `file(line,col): error: ...`). Clean removes
   build/modern or build/modern-opt: modern.py has no compile cache, each build compiles everything.
 - With build.LINK7_BY_DEFAULT True (#3736), build.py links with LINK 7.0, so Compact and NormalMatching do too, and
-  NormalX32 is build.py --nonmatching alone, which is LINK's link then; none needs GNU ld.
+  NormalX32 is build.py --nonmatching alone, which is LINK's link then; none needs GNU ld. Before that, GTASA_LINK7=1
+  in the environment makes Compact and NormalMatching build.py --link7 (for a machine without GNU ld): they end in
+  `doesn't match` until LINK's function order is the original's (#3750), but write the map and resources the other
+  configurations need.
 - **NormalX32 --compiled DIR** is VS.NET 2002's (ide/vs2002/, #3739): its game and renderware projects have
   compiled src/ into DIR themselves, so it's only tools/link7.py --nonmatching --compiled DIR, LINK 7.0 linking those
   objects. GNU ld isn't needed for it, only a matching build's map (Compact's or NormalMatching's). Clean removes
@@ -65,6 +68,7 @@ REFERENCE_MAP = os.path.join(BUILD, "obj", "gta_sa.map")
 REFERENCE_RESOURCES = os.path.join(BUILD, "rsrc", "gta_sa.res")
 sys.path.insert(0, TOOLS)
 import build  # noqa: E402
+from link7 import pdb_flags as link7_pdb_flags  # noqa: E402
 
 CONFIGURATIONS = {
     "Compact": [["build.py", "--compact"]],
@@ -79,28 +83,41 @@ CONFIGURATIONS = {
 MODERN = {"Modern": "build/modern/gta_sa.exe", "ModernOpt": "build/modern-opt/gta_sa.exe"}
 # the configurations of the matching build, which compile src/ as build.py's matching build does
 MATCHING = ("Compact", "NormalMatching")
+# GTASA_LINK7=1 links Compact and NormalMatching with LINK 7.0 before the switch (build.py --link7), for a machine
+# without GNU ld: they end in `doesn't match` until LINK's function order is the original's (#3750), but they write
+# the map and resources NormalX32, Modern and ModernOpt need (#4713)
+LINK7 = build.LINK7_BY_DEFAULT or os.environ.get("GTASA_LINK7", "") not in ("", "0")
+if LINK7 and not build.LINK7_BY_DEFAULT:
+    for configuration in ("Compact", "NormalMatching"):
+        CONFIGURATIONS[configuration] = [CONFIGURATIONS[configuration][0] + ["--link7"]]
 if build.LINK7_BY_DEFAULT:
     # build.py --nonmatching is LINK's link then (#3736), and there's no ld link to follow it with
     CONFIGURATIONS["NormalX32"] = [["build.py", "--nonmatching"]]
 # what each configuration's build writes, relative to build/
+# LINK's PDB, named so that its path from the repository is 80 characters (link7.pdb_flags)
+PDB = {stem: "link7/" + link7_pdb_flags(stem)[1][len("/PDB:"):] for stem in ("gta_sa", "gta_sa_nonmatching")}
 CLEANED = {
-    "Compact": ["gta_sa.exe", "gta_sa_original.exe", "obj", "src", "src-od", "doesnt-match", "link-failed"],
-    "NormalMatching": ["gta_sa.exe", "gta_sa_original.exe", "gta_sa_normal.exe", "obj", "src", "src-od", "doesnt-match",
-               "link-failed"],
+    "Compact": ["gta_sa.exe", "gta_sa_original.exe", "gta_sa.symbols.txt", "obj", "src", "src-od", "doesnt-match",
+                "link-failed"],
+    "NormalMatching": ["gta_sa.exe", "gta_sa_original.exe", "gta_sa_normal.exe", "gta_sa.symbols.txt",
+                       "gta_sa_normal.symbols.txt", "obj", "src", "src-od", "doesnt-match", "link-failed"],
     "NormalX32": ["gta_sa_nonmatching.exe", "gta_sa_nonmatching.map", "src-nonmatching", "src-od-nonmatching",
-                    "link7/gta_sa_nonmatching.exe", "link7/gta_sa_nonmatching.map", "link7/nonmatching"],
+                  "link7/gta_sa_nonmatching.exe", "link7/gta_sa_nonmatching.map",
+                  "link7/gta_sa_nonmatching.symbols.txt", PDB["gta_sa_nonmatching"], "link7/nonmatching"],
     "Modern": ["modern"],
     "ModernOpt": ["modern-opt"],
 }
-if build.LINK7_BY_DEFAULT:
+if LINK7:
     # LINK's link of the matching build, which postlink.py's passes make the two exes from
     for configuration in MATCHING:
-        CLEANED[configuration] += ["link7/gta_sa.exe", "link7/gta_sa.map"]
+        CLEANED[configuration] += ["link7/gta_sa.exe", "link7/gta_sa.map", PDB["gta_sa"]]
 # what a link of an IDE's objects writes (--compiled)
 CLEANED_COMPILED = {
-    "Compact": ["link7/gta_sa.exe", "link7/gta_sa.map", "link7/gta_sa_original.exe"],
-    "NormalMatching": ["link7/gta_sa.exe", "link7/gta_sa.map", "link7/gta_sa_original.exe", "link7/gta_sa_normal.exe"],
-    "NormalX32": ["link7/gta_sa_nonmatching.exe", "link7/gta_sa_nonmatching.map"],
+    "Compact": ["link7/gta_sa.exe", "link7/gta_sa.map", PDB["gta_sa"], "link7/gta_sa_original.exe"],
+    "NormalMatching": ["link7/gta_sa.exe", "link7/gta_sa.map", PDB["gta_sa"], "link7/gta_sa_original.exe",
+                       "link7/gta_sa_normal.exe"],
+    "NormalX32": ["link7/gta_sa_nonmatching.exe", "link7/gta_sa_nonmatching.map", "link7/gta_sa_nonmatching.symbols.txt",
+                  PDB["gta_sa_nonmatching"]],
 }
 # a link of an IDE's objects (--compiled), by action: link7.py's arguments, each a step, with --compiled DIR after them
 COMPILED_STEPS = {
@@ -150,10 +167,11 @@ def missing(configuration, env, compiled=None, action="build"):
         if not os.path.exists(os.path.join(ROOT, *path.split("/"))):
             problems.append(error("deps", 6, f"{path} is missing ({what}): README.md's \"Getting started\" "
                                              "says where it comes from (the deps zip, tools/fetch-deps.py, or your own)"))
-    if not compiled and configuration in MATCHING and not build.LINK7_BY_DEFAULT \
+    if not compiled and configuration in MATCHING and not LINK7 \
             and not shutil.which(LINKER, path=env.get("PATH")):
         problems.append(error("ld", 7, f"{LINKER} isn't on the PATH: on Windows, MSYS2's "
-                                       "`pacman -S mingw-w64-cross-mingw32-binutils` (ide/README.md)"))
+                                       "`pacman -S mingw-w64-cross-mingw32-binutils`, or set GTASA_LINK7=1 for "
+                                       "LINK 7.0's link, which doesn't match yet (ide/README.md)"))
     if configuration in MODERN:
         import vc7
         clang = os.environ.get("GTASA_CLANG") or vc7.llvm_tool("clang")
