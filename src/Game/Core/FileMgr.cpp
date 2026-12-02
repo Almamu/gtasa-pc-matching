@@ -7,6 +7,20 @@
 // InitUserDirectories, the PC's own, which isn't on Android
 #include "../win/osw.h"
 
+#if defined(GTA_PORT)
+// The ports' handles (#4849): the FILE pointer shifted right a bit. The original's callers test a handle for failure
+// with `<= 0` (LoadDecisionMaker, text.cpp, fxLoad, the bank loader...) or for success with `> 0`, which holds for any
+// pointer below 2 GB, where PC's heap is. On 32-bit Linux a FILE can be above it (one from a thread's malloc arena),
+// so the bare pointer is a negative s_native and a file that opened is taken as missing: every decision maker came
+// out empty, so the player's group never answered the leader getting into a car. A FILE is at least 4-byte aligned,
+// so the shift loses nothing, and any pointer becomes a positive number (NULL stays 0)
+#define FILE_HANDLE(fp) ((s_native)((u_native)(fp) >> 1))
+#define HANDLE_FILE(id) ((FILE *)((u_native)(id) << 1))
+#else
+#define FILE_HANDLE(fp) ((s_native)(fp))
+#define HANDLE_FILE(id) ((FILE *)(id))
+#endif
+
 // Android defines ms_dualLayer and ms_layerStart after the two names: the .bss has them after the names, which with the
 // precompiled header means defined ahead of them (b71b60, b71b64)
 uint32 CFileMgr::ms_layerStart;
@@ -80,7 +94,7 @@ int32 CFileMgr::LoadFile(const char *pFilename, uint8 *pBuffer, int32 bufferSize
 
 s_native CFileMgr::OpenFile(const char *pFilename, const char *pReadString)
 {
-    return (s_native)fopen(pFilename, pReadString);
+    return FILE_HANDLE(fopen(pFilename, pReadString));
 }
 
 s_native CFileMgr::OpenFileForWriting(const char *pFilename)
@@ -95,41 +109,41 @@ s_native CFileMgr::OpenFileForAppending(const char *pFilename)
 
 int32 CFileMgr::Read(s_native id, char *pData, int32 size)
 {
-    return (int32)fread(pData, 1, size, (FILE *)id);
+    return (int32)fread(pData, 1, size, HANDLE_FILE(id));
 }
 
 int32 CFileMgr::Write(s_native id, char *pData, int32 size)
 {
-    return (int32)fwrite(pData, 1, size, (FILE *)id);
+    return (int32)fwrite(pData, 1, size, HANDLE_FILE(id));
 }
 
 bool CFileMgr::Seek(s_native id, int32 offset, int32 origin)
 {
-    return fseek((FILE *)id, offset, origin);
+    return fseek(HANDLE_FILE(id), offset, origin);
 }
 
 bool CFileMgr::ReadLine(s_native id, char *pLine, int32 maxLen)
 {
-    return fgets(pLine, maxLen, (FILE *)id);
+    return fgets(pLine, maxLen, HANDLE_FILE(id));
 }
 
 int32 CFileMgr::CloseFile(s_native id)
 {
-    return fclose((FILE *)id);
+    return fclose(HANDLE_FILE(id));
 }
 
 int32 CFileMgr::GetTotalSize(s_native id)
 {
-    int32 pos = RwOsGetFileInterface()->rwftell((void *)id);
-    RwOsGetFileInterface()->rwfseek((void *)id, 0, SEEK_END);
-    int32 size = RwOsGetFileInterface()->rwftell((void *)id);
-    RwOsGetFileInterface()->rwfseek((void *)id, pos, SEEK_SET);
+    int32 pos = RwOsGetFileInterface()->rwftell(HANDLE_FILE(id));
+    RwOsGetFileInterface()->rwfseek(HANDLE_FILE(id), 0, SEEK_END);
+    int32 size = RwOsGetFileInterface()->rwftell(HANDLE_FILE(id));
+    RwOsGetFileInterface()->rwfseek(HANDLE_FILE(id), pos, SEEK_SET);
     return size;
 }
 
 int32 CFileMgr::Tell(s_native id)
 {
-    return RwOsGetFileInterface()->rwftell((void *)id);
+    return RwOsGetFileInterface()->rwftell(HANDLE_FILE(id));
 }
 
 void CFileMgr::InitCdSystem()
@@ -142,7 +156,7 @@ void CFileMgr::InitCd()
 
 int CFileMgr::GetErrorReadWrite(s_native FileHandle)
 {
-    return ferror((FILE *)FileHandle);
+    return ferror(HANDLE_FILE(FileHandle));
 }
 
 int32 CFileMgr::GetCdError()

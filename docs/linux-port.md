@@ -809,7 +809,11 @@ other extensions PC's table (`audioFileTypes`) doesn't list are left out of the 
 
 One fix in PC's code for the ports (`GTA_PORT`): `readSaUtraxDat` and `GetTrackPath` test the `FILE *` CFileMgr
 gives as an `s_native` for `<= 0`/`< 0`. On 32-bit Linux a FILE from the stream thread's malloc arena is above 2 GB, so
-the test took it for a failure and every track failed to open; the ports test it for NULL.
+the test took it for a failure and every track failed to open; the ports test it for NULL. Since #4849 the ports'
+CFileMgr hands out every file as its `FILE *` shifted right one bit (FileMgr.cpp's `FILE_HANDLE`/`HANDLE_FILE`), always a
+positive number, so PC's `<= 0` and `> 0` tests on CFileMgr handles hold everywhere (the NULL tests here still do). The
+same test in `CDecisionMakerTypesFileLoader::LoadDecisionMaker` had left every decision maker empty whenever the game's
+FILEs came from above 2 GB: the player's group ignored the leader getting into a car and stood at his door.
 
 Seen on PC's own code paths, not the decoders' (they happen with PC's WAV and Vorbis decoders too), and left for
 follow-ups: a track at another sample rate than the one before it (a 22050 Hz one after 44100) goes silent, as
