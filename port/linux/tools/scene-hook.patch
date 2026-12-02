@@ -18,7 +18,7 @@ index ddd8b9a3c..31c138d4e 100644
          CPad::GetPad(0)->GetReturnJustDown() || CPad::GetPad(0)->GetKeyJustDown(' ') || !isForegroundWindow())
          return true;
 diff --git a/src/Game/Core/Game.cpp b/src/Game/Core/Game.cpp
-index aeb780944..fd4e794a5 100644
+index aeb780944..e1e724924 100644
 --- a/src/Game/Core/Game.cpp
 +++ b/src/Game/Core/Game.cpp
 @@ -489,6 +489,21 @@ void CGame::InitialiseWhenRestarting()
@@ -43,7 +43,7 @@ index aeb780944..fd4e794a5 100644
  void CGame::Process()
  {
      uint32 millisecondTimer;
-@@ -659,6 +674,177 @@ void CGame::Process()
+@@ -659,6 +674,188 @@ void CGame::Process()
      }
  
      CWaterLevel::PreRenderWater();
@@ -89,8 +89,16 @@ index aeb780944..fd4e794a5 100644
 +            break;
 +        if (applied < 0)
 +        {
-+            quiet = CCutsceneMgr::IsCutsceneRunning() ? 0 : quiet + 1;
-+            if (quiet < 100)
++            // the new game's intro cutscene starts some 110 frames in: the scene waits for it to be skipped and
++            // cleaned up (a cutscene started under the hook's fixed camera can't be skipped: SkipCutscene wants the
++            // flyby camera, so it ran on behind every scene, CPostEffects' m_bInCutscene set: no night or infrared
++            // vision, #4735), or for 1000 quiet frames if none comes
++            static int cutsceneSeen = 0;
++            if (CCutsceneMgr::IsCutsceneRunning() || CCutsceneMgr::IsCutsceneProcessing())
++                cutsceneSeen = 1, quiet = 0;
++            else
++                quiet++;
++            if (quiet < (cutsceneSeen ? 100 : 1000))
 +                break;
 +            CVector cam(v[0], v[1], v[2]);
 +            CStreaming::LoadScene(cam);
@@ -139,7 +147,8 @@ index aeb780944..fd4e794a5 100644
 +            CTimeCycle::StopExtraColour(false);
 +            CStreaming::LoadScene(CVector(v[0], v[1], v[2]));
 +        }
-+        // $GTASA_SCENE_FX: one post effect forced every frame (night, infrared, heathaze, speed, darkness; night and infrared have grain)
++        // $GTASA_SCENE_FX: here for the world's pass (night and infrared vision's lights and colours); every effect is
++        // forced again at the start of CPostEffects::Render
 +        if (const char *fx = getenv("GTASA_SCENE_FX"))
 +        {
 +            CPostEffects::m_bNightVision = strcmp(fx, "night") == 0;
@@ -151,6 +160,8 @@ index aeb780944..fd4e794a5 100644
 +        TheCamera.SetWideScreenOff();
 +        TheCamera.Fade(0.0f, CCamera::FADE_IN);
 +        CMessages::ClearMessages(false);
++        CHud::GetRidOfAllHudMessages(false);  // the intro mission's help text and the zone's name, now it plays on
++        CHud::bScriptDontDisplayAreaName = true;
 +        TheCamera.SetCamPositionForFixedMode(CVector(v[0], v[1], v[2]), CVector(0.0f, 0.0f, 0.0f));
 +        TheCamera.TakeControlNoEntity(CVector(v[3], v[4], v[5]), CCamera::TRANS_JUMP_CUT, 1);
 +        static int frames = -1;
@@ -222,10 +233,12 @@ index aeb780944..fd4e794a5 100644
  
  void CGame::GenerateTempPedAtStartOfNetworkGame()
 diff --git a/src/Game/FrontEnd/Frontend.cpp b/src/Game/FrontEnd/Frontend.cpp
-index cea1986af..76e42cb8f 100644
+index 37d2bf7ef..c6db77d55 100644
 --- a/src/Game/FrontEnd/Frontend.cpp
 +++ b/src/Game/FrontEnd/Frontend.cpp
-@@ -1,4 +1,7 @@
+@@ -5,6 +5,9 @@
+ #include "../Text/text.h"
+ #include "../Core/Pad.h"
  #include "Frontend.h"
 +#include <stdlib.h>
 +#include "../RwStuff/setup.h"
@@ -233,7 +246,7 @@ index cea1986af..76e42cb8f 100644
  // ahead of what brings in handlingMgr.h, as the original's .bss has Camera.h's MIN_HORIZONTAL_ACCEL first
  #include "../Core/Camera.h"
  #include "Menus.h"
-@@ -1980,6 +1983,41 @@ void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *Headin
+@@ -1983,6 +1986,41 @@ void CMenuManager::JumpToGenericMessageScreen(int8 NewScreen, const char *Headin
  
  void CMenuManager::Process()
  {
@@ -275,6 +288,40 @@ index cea1986af..76e42cb8f 100644
      if (m_field5c)
      {
          ProcessStreaming(m_field5b);
+diff --git a/src/Game/Renderer/PostEffects.cpp b/src/Game/Renderer/PostEffects.cpp
+index 050cfebab..6fff915c3 100644
+--- a/src/Game/Renderer/PostEffects.cpp
++++ b/src/Game/Renderer/PostEffects.cpp
+@@ -21,6 +21,7 @@
+ #include "../Effects/fx.h"
+ #include "../Maths/Maths.h"
+ #include <stdlib.h>
++#include <string.h>
+ #include <time.h>
+ #include <math.h>
+ #include <stdio.h>
+@@ -569,6 +570,21 @@ void CPostEffects::ScriptCCTVSwitch(bool n)
+ 
+ void CPostEffects::Render()
+ {
++    // side-by-side scene hook (port/linux/tools/scene-hook.patch): $GTASA_SCENE_FX, every effect forced again at the
++    // start of the effects' own pass (CGame::Process's hook sets the visions for the world's pass): night, infrared,
++    // heathaze, speed, darkness, grain, water (the ripple above water), radiosity, cctv, fog. rand is seeded alike
++    // every frame, so the heat haze's random shifts are the same sequence in both builds (the grain reseeds itself
++    // from the clock). Written as expressions, with no block and no static: a block or a static here renumbers
++    // Render's own statics' names (?HK@...), and the matching link keys .data on them
++    const char *sceneFx = getenv("GTASA_SCENE_FX");
++    sceneFx && (m_bNightVision = strcmp(sceneFx, "night") == 0, m_bInfraredVision = strcmp(sceneFx, "infrared") == 0,
++                m_bHeatHazeFX = strcmp(sceneFx, "heathaze") == 0, m_bSpeedFXTestMode = strcmp(sceneFx, "speed") == 0,
++                m_bSpeedFXUserFlag = m_bSpeedFXUserFlag || m_bSpeedFXTestMode,
++                m_bSpeedFXUserFlagCurrentFrame = m_bSpeedFXUserFlagCurrentFrame || m_bSpeedFXTestMode,
++                m_bDarknessFilter = strcmp(sceneFx, "darkness") == 0, m_DarknessFilterAlpha = m_DarknessFilterAlphaDefault,
++                m_bGrainEnable = strcmp(sceneFx, "grain") == 0, m_waterEnable = strcmp(sceneFx, "water") == 0,
++                m_bRadiosity = strcmp(sceneFx, "radiosity") == 0, m_bCCTV = strcmp(sceneFx, "cctv") == 0,
++                m_bFog = strcmp(sceneFx, "fog") == 0, srand(4464), 0);
+     if (m_bDisableAllPostEffect)
+         return;
+ 
 diff --git a/src/Game/Renderer/clouds.cpp b/src/Game/Renderer/clouds.cpp
 index b69f40164..1977b9f0f 100644
 --- a/src/Game/Renderer/clouds.cpp
@@ -297,10 +344,10 @@ index b69f40164..1977b9f0f 100644
          return;
  
 diff --git a/src/Game/win/osw.cpp b/src/Game/win/osw.cpp
-index 0dc017d6e..02fc2ae7a 100644
+index 0f623c477..404167775 100644
 --- a/src/Game/win/osw.cpp
 +++ b/src/Game/win/osw.cpp
-@@ -1032,7 +1032,12 @@ static void ReadRendererChoice()
+@@ -1064,7 +1064,12 @@ static void ReadRendererChoice()
      DWORD type;
  
      selectedRenderer = 0;
@@ -314,7 +361,7 @@ index 0dc017d6e..02fc2ae7a 100644
          return;
      name[sizeof(name) - 1] = '\0';
      for (RwInt32 i = 0; i < (RwInt32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])); i++)
-@@ -1246,6 +1251,8 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
+@@ -1278,6 +1283,8 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
      {
      case WM_INITDIALOG:
          DialogInitDialog(hDlg, message, wParam, lParam);
@@ -323,7 +370,7 @@ index 0dc017d6e..02fc2ae7a 100644
          return FALSE;
  
      case WM_COMMAND:
-@@ -3709,6 +3716,11 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
+@@ -3741,6 +3748,11 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                  switch (gGameState)
                  {
                  case GS_START_UP:
@@ -335,7 +382,7 @@ index 0dc017d6e..02fc2ae7a 100644
                      CLoadingScreen::LoadSplashes(true, false);
                      CLoadingScreen::Init(true, true);
                      CLoadingScreen::DoPCTitleFadeIn();
-@@ -3830,6 +3842,16 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
+@@ -3862,6 +3874,16 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                          RsEventHandler(rsFRONTENDIDLE, NULL);
                      }
  

@@ -979,7 +979,8 @@ The port's runs skip the start-up selection window (`GTASA_PORT_SELECT=skip`, #4
 `renderers` choose the backend with `GTASA_RENDERER` (the Vulkan runs need `VK_DRIVER_FILES`, as the nix shell sets).
 
 - **The hook** (`$GTASA_SCENE`): every cutscene is skipped (`IsCutsceneSkipButtonBeingPressed`); 100 frames after the
-  last one, the scene is loaded around a fixed camera (`CStreaming::LoadScene`), the main map's area set (a new game
+  new game's intro cutscene has been skipped and cleaned up (before #4735 the scene came first, so the intro cutscene,
+  started under the fixed camera, couldn't be skipped and ran on behind every scene), the scene is loaded around a fixed camera (`CStreaming::LoadScene`), the main map's area set (a new game
   starts in an interior's area, 14), the player put down and a car of fixed colours made next to him
   (`CCheat::VehicleCheat`); from then on, every frame, the clock, the weather (`ForceWeatherNow`), the fixed camera
   (`SetCamPositionForFixedMode` and `TakeControlNoEntity`, as the script's commands), no new peds or cars, no HUD, no
@@ -1143,7 +1144,7 @@ wine on the same commit, for three scenes (8x8 means): grove-noon wine/port 1.0,
 - **The two GPUs agree with each other** to 0.1-0.6 (peds aside), and each agrees with the port as well as the other
   does. The pass-through runs found nothing that depends on the driver.
 - **Fog** (#4580, #4464): with the moving fog off, grove-fog is the same in every region, at 1.3 on NVIDIA and 1.2 on
-  Intel. A real driver's table fog over w agrees with the port's, as wined3d's did. Underwater wasn't framed.
+  Intel. A real driver's table fog over w agrees with the port's, as wined3d's did. Underwater: below, under wine.
 - **Texture filtering and mips** (#4464, lx36's grainier ground under wine): neither GPU's ground is grainier or
   sharper than the port's. Close crops of the forecourt look the same. The detail measure differs by under 6% in
   each direction (D3D9 a little more on the far ground at noon and in fog, the port a little more in the close
@@ -1159,9 +1160,9 @@ wine on the same commit, for three scenes (8x8 means): grove-noon wine/port 1.0,
   read whether the panel applies it. It has to be seen by eye: move the menu's brightness slider in full screen on
   the laptop. The port's ramp is still checked only against PC's formula.
 - **Post effects** (#4453): the colour filter is in every frame above and matches. The darkness filter, forced, is
-  0.5 apart. Night vision, infrared, heat haze and the speed blur set in the hook's frame are reset before
-  `CPostEffects::Render` in both builds, so these frames show the scene without them (both agree, 1.0-1.8). Forcing
-  them needs a later hook point (lx25's was inside `Render`). Not compared here.
+  0.5 apart. Night vision, infrared, heat haze and the speed blur set in the hook's frame didn't show in either build
+  (both agree, 1.0-1.8). The cause was the intro cutscene left running behind the scene, not a reset; see "Post
+  effects and underwater" below.
 - **A stall**: one Intel run (shadow-noon) stopped for good after the scene was applied, at 8 s of CPU. A second run
   passed. This is the original's loading-screen stall (CdStreamSync's lost wakeup, as under wine), not the port's.
   The runs now give up 90 s after the expected marker.
@@ -1212,6 +1213,56 @@ OpenGL/Vulkan runs' saved 800x600, index 1 of RWMBR's old list, read by D3D9 as 
 The HD 630's white boxes on black (#4766) now show with **Vulkan too**, at the menu and in grove-noon. So they come
 from how GDI captures the Intel's presented window, or from the Intel present path, not from GL. The game reaches its
 markers and the Intel's 3D engine is busy (22-32%). Whether the panel shows the frame has to be checked by eye.
+
+**Post effects and underwater** (2026-12-02, lx43; item 8 and item 1's underwater scene). `scene-hook.patch` now
+forces each effect at the start of `CPostEffects::Render` (`$GTASA_SCENE_FX`, the `fx-*` scenes: grove-noon with one
+effect). Another fix was needed first, and that one was in the hook itself. A new game's intro cutscene starts about
+110 frames in, which was after the hook had placed the scene. The hook's fixed camera then made the cutscene
+impossible to skip: `Update_overlay` calls `SkipCutscene` only under the flyby camera. So the cutscene ran on behind
+every scene, `IsCutsceneRunning()` stayed set and `Render`'s `m_bInCutscene` with it. That flag turns off night and
+infrared vision (and `IsVisionFXActive`'s lights), so win1's frames had no vision effect in either build. The flags
+weren't being reset. The hook now waits for the intro cutscene to be skipped and cleaned up and places the scene 100
+frames later. It also clears the intro mission's help text and the zone name every frame. The moving fog's random
+sprites are off in grove-fog and grove-rain (`movingfog=False`, which sets lx33's `GTASA_NO_MOVINGFOG`). `rand` is
+seeded alike at the start of `Render`, so the heat haze's random shifts are the same sequence in both builds. The grain
+reseeds itself from the clock, and the water ripple and the sea's surface move with the clock, so those still differ
+a little between builds.
+
+The Windows exe under wine (A) against the port (B), with GL ES 2 and with Vulkan (lavapipe); the columns as above,
+and "worst region" is the largest difference of a 4x3 region's channel mean:
+
+| scene | what it shows | \|A-B\| | >24 | PSNR | \|A-B\| of 8x8 means | worst region | Vulkan: 8x8 / worst region |
+|---|---|---|---|---|---|---|---|
+| grove-noon | the reference, colour filter only | 1.9 | 1% | 31.8 | 0.6 | 0.9 | 0.7 / 0.9 |
+| fx-night | night vision: green, the switch-on flash spent, grain 48 | 8.6 | 8% | 26.6 | 2.5 | 1.0 | 2.3 / 0.6 |
+| fx-infrared | infrared: the heat objects' lights, purple, grain 64 | 9.0 | 16% | 25.6 | 2.6 | 1.4 | 2.7 / 1.4 |
+| fx-heathaze | `HeatHazeFX(1.0)`, the shifted tiles | 2.5 | 2% | 30.9 | 0.9 | 1.0 | 0.9 / 0.9 |
+| fx-speed | `SpeedFX(1.0)`: the blur and darkening | 1.7 | 1% | 36.9 | 0.6 | 1.4 | 0.5 / 0.9 |
+| fx-darkness | the darkness filter and its radiosity | 0.8 | 1% | 38.7 | 0.3 | 0.3 | 0.2 / 0.3 |
+| fx-grain | `Grain(64)` alone | 9.2 | 10% | 25.8 | 2.7 | 0.7 | 2.6 / 0.8 |
+| fx-water | the underwater ripple and tint above water (`m_waterEnable`) | 4.0 | 5% | 28.1 | 1.1 | 0.8 | 1.4 / 0.9 |
+| fx-radiosity | `Radiosity` ("trails"): nearly nothing, as lx25 found (#4453) | 1.7 | 1% | 32.5 | 0.5 | 0.9 | 0.7 / 1.2 |
+| fx-cctv | the CCTV lines (**fixed**: 52.8 / 47% / PSNR 9.0 before) | 0.9 | 0% | 36.2 | 0.4 | 0.4 | 0.3 / 0.4 |
+| fx-fog | `CPostEffects::Fog` | 2.1 | 1% | 32.9 | 0.8 | 0.9 | 1.4 / 0.7 |
+| underwater | the sea off Santa Maria Beach, 3 m down, CJ swimming above: the camera's underwaterness turns on the ripple, its tint, the heat haze pass and the water fog | 1.8 | 0% | 39.3 | 0.9 | 0.7 | 0.5 / 0.5 |
+| grove-rain | the rain's grain and streaks (RAINY_LA) | 10.5 | 10% | 25.1 | 8.5 | 19.0 | |
+
+- **Every effect matches** in its colours and placement. The grain (night, infrared, grain alone) is noise: per
+  pixel it is 8-9 levels apart, but a region's mean agrees to 1.4 or less. GL against Vulkan is the same distance
+  apart (8x8 2.4-2.5), so that much is just the noise.
+- **Underwater** matches: the fog colour, the depth darkening, the ripple and the seabed. The difference picture shows
+  only the moving surface and CJ's pose.
+- **grove-rain** can't be compared frame to frame. Two runs of the same build differ as much as the two builds do
+  (8x8 11.5 for Windows against Windows, 11.7 for the port against the port), because the rain draws large random soft
+  patches. Not a renderer difference.
+- **The CCTV lines were a row low in the port, now fixed.** `CCTV()` draws 2-pixel quads at whole coordinates every
+  4 rows. D3D9 covers rows 0-1, 4-5 and so on, and the port covered rows 1-2, 5-6. RWMBR's Im2D projection
+  (`baim2dgl.cpp`) shifts every vertex half a pixel, D3D9's pixel centres onto GL's (#4744). That puts a quad's edges
+  exactly on GL's pixel centres, and GL resolves those ties the other way in a flipped target. The shift is now a 128th
+  of a pixel less than half, so no edge falls on a centre and both rules give D3D9's rows. Texture coordinates move by
+  under 1% of a texel. shadow-noon (8x8 0.9) and grove-hud (0.7) stayed as they were with the change.
+- Real D3D9 on the laptop: not yet run. The runs were paused because the user was at the laptop: a scheduled task's
+  window doesn't get the foreground while someone uses the desktop, and the game doesn't advance without it.
 
 **DirectSound's levels and panning** (#4651; `port/linux/tools/dslevels.cpp`, the same program on both sides).
 On Windows it runs on real DirectSound and measures the output by WASAPI loopback inside the program (no recorder,
@@ -1286,8 +1337,8 @@ listener's top, -z in the game's coordinates):
   on the dry path only, so the send to FXSlot0 keeps the level the mono source's send had. The port's column is
   `dslevels.py` on OpenAL Soft's wave writer: every case within 0.2 dB of Windows.
 
-Also still open: the gamma ramp by eye, the post effects other than the colour and darkness filters, and an underwater
-scene.
+Also still open: the gamma ramp by eye, and the post effects and the underwater scene on real D3D9 (matched under wine,
+above).
 
 ## Modding: the symbols file
 

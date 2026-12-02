@@ -78,9 +78,10 @@ ColModel.h, Placeable.h and <vector> (src/Game/precompiled_taskattack.h, #4475),
 (src/Game/precompiled_collision.h, #4475), Building.cpp (BUILDING_PCH_UNITS)
 with one of its own, precompiled.h's and Placeable.h and Pools.h (src/Game/precompiled_building.h, #4475),
 script.cpp (SCRIPT_PCH_UNITS) with one of its own, the sixth's with Pad.h and Timer.h after color.h
-(src/Game/precompiled_script.h, #4475), and CustomBuildingDNPipeline.cpp (PIPES_PCH_UNITS) with
+(src/Game/precompiled_script.h, #4475), CustomBuildingDNPipeline.cpp (PIPES_PCH_UNITS) with
 one of its own, precompiled.h's with CustomPipelinesCommon.h before CustomCarEnvMapPipeline.h (src/Game/precompiled_pipes.h,
-#4475).
+#4475), and entryexits.cpp (ENTRYEXITS_PCH_UNITS) with one of its own, precompiled.h's without entryexits.h,
+ColStore.h and loadingscreen.h and with Vector2D.h ahead of matrix.h (src/Game/precompiled_entryexits.h, #4475).
 --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py) compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled
 header that file's text instead, for experiments only (2026-11-20, pchbss): its `#include "..."` lines are found from
 src/, and what they reach of src/ is in the cache keys (pch_digest).
@@ -317,6 +318,10 @@ PLACEABLE_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_placeable.
 PLACEABLE_PCH_UNITS = [
     # MATHS_PCH_UNITS' (EMPTY_PCH_UNITS' before them): IplStore.obj's bytes 2,074 to 36, the run 404190-4043c0 in place
     "src/Game/Buildings/IplStore.cpp",
+    # SHORT_PCH_UNITS' (precompiled.h's 2 to 1 under it): 1 to 0, Weapon.h's WeaponGroupSharesAmmo, with Weapon.h
+    # included first: CPickup::IsPickUpCloseEnoughForObjects then waits for CPlaceable::GetPosition unless Placeable.h is
+    # precompiled. Camera.h, and what needs it, can't be: pickups.obj has its unread MIN_HORIZONTAL_ACCEL's _$E (rule E1)
+    "src/Game/Control/pickups.cpp",
 ]
 # the units compiled with /FI and /Yu of SHORT_PCH_HEADER, a sixth precompiled header that holds TLATE_PCH_HEADER's
 # headers without CutsceneMgr.h, weather.h, tag.h, entryexits.h, Streaming.h and shopping.h, made and used as
@@ -329,8 +334,6 @@ SHORT_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_short.h")
 SHORT_PCH_UNITS = [
     # precompiled.h's: 1 to 0, ClearEntryExitStack, with entryexits.h after PostEffects.h
     "src/Game/Control/gamelogic.cpp",
-    # precompiled.h's: 2 to 1, IsCutsceneLoaded, with CutsceneMgr.h last
-    "src/Game/Control/pickups.cpp",
     # precompiled.h's: 1 to 0, SetProcessingCutscene, with CutsceneMgr.h ahead of credits.h
     "src/Game/Control/script6.cpp",
     # precompiled.h's: 1 to 0, SetUsesCollisionRecords, with CutsceneMgr.h next to Streaming.h, after Ped.h
@@ -486,6 +489,18 @@ PIPES_PCH_UNITS = [
     # precompiled.h's: 2 to 0, CBMATFX_GET_PASS_CFG and CBMATFX_SET_PASS_CFG (5d5e20, 5d5e30), with no change to the
     # unit (moving its include of CustomPipelinesCommon.h to any later line gives 2, rw3)
     "src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp",
+]
+# the units compiled with /FI and /Yu of ENTRYEXITS_PCH_HEADER, a precompiled header of entryexits.cpp's own that holds
+# precompiled.h's headers without entryexits.h, ColStore.h and loadingscreen.h, with Vector2D.h ahead of matrix.h, made
+# and used as EMPTY_PCH_HEADER is (#4475, the user's go-ahead for measured .pch-list changes, 2026-12-01): the unit
+# parses Rect.h and entryexits.h itself, so their copies come ahead of Vector2D.h's, as the original's run has them
+# (43e020-43e110). .bss the same, with entryexits.cpp's definitions in libGTASA's order and five of them initialised
+# (rule BSS-Z there). The numbers are copies out of order (seq2), precompiled.h's to this one. Journal:
+# docs/journal/2026-12-01-*-ee-*
+ENTRYEXITS_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_entryexits.h")
+ENTRYEXITS_PCH_UNITS = [
+    # precompiled.h's: 7 to 1, CPlaceable::SetHeading (43e0c0) left
+    "src/Game/Control/entryexits.cpp",
 ]
 # what every compile that makes a precompiled header holds, in every process of the worktree (pch_lock)
 PCH_LOCK = "pch.lock"
@@ -1054,7 +1069,8 @@ def second_pch_header(source):
     STREAMING_PCH_UNITS, MTIMER_PCH_HEADER for MTIMER_PCH_UNITS, TASKATTACK_PCH_HEADER for TASKATTACK_PCH_UNITS,
     COLLISION_PCH_HEADER for COLLISION_PCH_UNITS, BUILDING_PCH_HEADER for
     BUILDING_PCH_UNITS, SCRIPT_PCH_HEADER for SCRIPT_PCH_UNITS,
-    PIPES_PCH_HEADER for PIPES_PCH_UNITS, else None (source: a path, or one relative to the root)."""
+    PIPES_PCH_HEADER for PIPES_PCH_UNITS, ENTRYEXITS_PCH_HEADER for ENTRYEXITS_PCH_UNITS, else None (source: a path, or
+    one relative to the root)."""
     if uses_empty_pch(source):
         return EMPTY_PCH_HEADER
     relative = os.path.relpath(os.path.join(ROOT, source), ROOT).replace(os.sep, "/")
@@ -1086,6 +1102,8 @@ def second_pch_header(source):
         return SCRIPT_PCH_HEADER
     if relative.lower() in {unit.lower() for unit in PIPES_PCH_UNITS}:
         return PIPES_PCH_HEADER
+    if relative.lower() in {unit.lower() for unit in ENTRYEXITS_PCH_UNITS}:
+        return ENTRYEXITS_PCH_HEADER
     return None
 
 
