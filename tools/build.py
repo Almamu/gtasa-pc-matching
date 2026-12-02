@@ -1073,9 +1073,18 @@ def inputs_digest(source, extra=()):
 FIXES = False
 
 
-def nonmatching_defines():
-    """What a NONMATCHING compile defines: NONMATCHING, and GTA_FIXES when --fixes asked for it."""
-    return ["/DNONMATCHING"] + (["/DGTA_FIXES"] if FIXES else [])
+# a function's static's scope in its decorated name: ?name@?<scope>??function..., the scope a digit or letters ending
+# in @ (?1??, ?CO@??)
+STATIC_SCOPE = re.compile(r"@\?(?:[0-9]|[A-P]+@)(?=\?\?)")
+
+
+def compile_defines(nonmatching):
+    """What a compile of src/ defines: NONMATCHING for a NONMATCHING compile (a draft's file), and GTA_FIXES in every
+    compile when --fixes asked for it, a file whose functions all match too, as its fixes are part of the build (#4851:
+    they were left out of such files when only NONMATCHING compiles had it). Those files stay without NONMATCHING, as in
+    the build without --fixes: its own code there (osw.cpp's selection dialog, its static helpers) isn't in a link
+    that places only the functions config/ has."""
+    return (["/DNONMATCHING"] if nonmatching else []) + (["/DGTA_FIXES"] if FIXES else [])
 
 
 def fixes_requested(argv):
@@ -1099,7 +1108,7 @@ def compile_key(source, nonmatching=False, extra=()):
     stem = os.path.relpath(os.path.abspath(source), ROOT).replace(os.sep, "_").replace("/", "_").rsplit(".", 1)[0]
     extra = resolve_flags(extra)
     toolchain, flags = compiler(source)
-    flags = flags + (nonmatching_defines() if nonmatching else []) + extra
+    flags = flags + compile_defines(nonmatching) + extra
     pch = pch_flags(toolchain, flags, source)
     # the precompiled header by what it is, not where it is, so that a shared cache serves every checkout
     digest = empty_pch_digest(source) if second_pch_header(source) else pch_digest(pch_language(source))
@@ -1372,12 +1381,11 @@ def make_pch(flags, language, header, pch):
     """Makes the precompiled header for these flags: C++'s by compiling PCH_CREATOR with them (compile_creator, which
     keeps the object in the compile cache, so that the build's object is that compile's), C's by /Yc of PCH_UNIT."""
     if language == ".cpp":
-        # the flags are compiler()'s, NONMATCHING's and the extra ones, in that order (compile_key)
+        # the flags are compiler()'s, compile_defines' and the extra ones, in that order (compile_key)
         base = compiler(PCH_CREATOR)[1]
         rest = list(flags[len(base):])
-        defines = nonmatching_defines()
-        nonmatching = rest[:len(defines)] == defines
-        extra = rest[len(defines):] if nonmatching else rest
+        nonmatching = rest[:len(compile_defines(True))] == compile_defines(True)
+        extra = rest[len(compile_defines(nonmatching)):]
         _, creator_flags, stem, cached = compile_key(PCH_CREATOR, nonmatching, extra)
         work = tempfile.mkdtemp(prefix="pch.", dir=PCH_FOLDER)
         try:
@@ -1449,7 +1457,9 @@ def compile_creator(flags, stem, cached, output, cache, pch):
 
 def compile_folder(kind):
     """Where a compile of this kind goes: build/<kind> for build.py's own link, a folder of this process's own for
-    anything else (private_folder)."""
+    anything else (private_folder). With --fixes, build/<kind>-fixes: its objects of a matching file aren't the
+    matching build's, which LINK and the SecuROM pass take from build/src (#4851)."""
+    kind += "-fixes" if FIXES else ""
     return os.path.join(BUILD, kind) if SHARED else private_folder(kind)
 
 
@@ -1465,7 +1475,7 @@ def compile_source(source, nonmatching=False, extra=(), output=None, cache=True)
     toolchain, flags, stem, cached = compile_key(source, nonmatching, extra)
     if f"/Fp{PCH_MADE}" in flags:
         # PCH_CREATOR, which makes the precompiled header (pch_flags)
-        base = compiler(source)[1] + (nonmatching_defines() if nonmatching else []) + resolve_flags(extra)
+        base = compiler(source)[1] + compile_defines(nonmatching) + resolve_flags(extra)
         return compile_creator(flags, stem, cached, output, cache, pch_path(base, ".cpp"))
     includes = [f"/I{vc7.winpath(path)}" for path in INCLUDES]
     path = os.path.join(output, stem + ".obj")
@@ -1494,7 +1504,7 @@ def compile_source(source, nonmatching=False, extra=(), output=None, cache=True)
 def assemble_source(source, stem, output, nonmatching=False, extra=()):
     """Hand-written asm of src/, for a function whose original was assembly: assembled by ML as asm/ is, and then each
     function given a section of its own (coff.split_functions), so that it's placed and compared as cl's code is."""
-    flags = vc7.ML_FLAGS + (nonmatching_defines() if nonmatching else []) + list(extra)
+    flags = vc7.ML_FLAGS + compile_defines(nonmatching) + list(extra)
     path = os.path.join(output, stem + ".obj")
     assembled = os.path.join(output, stem + ".ml.obj")
     for old in (path, assembled):
@@ -1519,7 +1529,9 @@ def keyed_object(source, path, nonmatching=False, extra=()):
     (coff.Object.keyless), from the file compiled again at /Od."""
     obj = coff.Object(path)
     if obj.keyless():
-        output = UNOPTIMISED_OBJ if SHARED else private_folder("src-od-nonmatching" if nonmatching else "src-od")
+        # --fixes' in folders of its own (compile_folder), as its objects aren't the matching build's
+        kind = "src-od-nonmatching" if nonmatching else "src-od"
+        output = compile_folder(kind) if FIXES else UNOPTIMISED_OBJ if SHARED else private_folder(kind)
         unoptimised = compile_source(source, nonmatching, list(extra) + ["/Od"], output)
         if unoptimised:
             obj.borrow_keys(coff.Object(unoptimised))
@@ -1532,7 +1544,7 @@ def frame_table(source, symbol, nonmatching=False, extra=(), output=None):
     output = output or private_folder("frame")
     os.makedirs(output, exist_ok=True)
     toolchain, flags = compiler(source)
-    flags = flags + (nonmatching_defines() if nonmatching else []) + resolve_flags(extra)
+    flags = flags + compile_defines(nonmatching) + resolve_flags(extra)
     flags = flags + pch_flags(toolchain, flags, source)
     includes = [f"/I{vc7.winpath(path)}" for path in INCLUDES]
     listing = os.path.join(output, "frame.asm")
@@ -1608,6 +1620,12 @@ def ready_object(path, rows, suffix="", aliases=None, nonmatching=False, data=()
                      and s["parent"] == functions[row["symbol"]]]
         else:
             found = [s["section"] - 1 for s in obj.symbols.values() if s["name"] == row["symbol"] and s["section"] > 0]
+            if not found and FIXES:
+                # a fix's own static in a function (GTA_FIXES, #4851) renumbers the scopes cl names the function's other
+                # statics by (?rainAlphaMult@?CO@??AddRain... becomes ?CP@), so they're taken by name and function
+                found = [s["section"] - 1 for s in obj.symbols.values() if s["section"] > 0
+                         and STATIC_SCOPE.sub("@?@", s["name"]) == STATIC_SCOPE.sub("@?@", row["symbol"])]
+                found = found if len(found) == 1 else []
             # a C global with no value is a common, which has no section: the script gives it its room where its row
             # says, and the symbol goes there as an alias (config/aliases) sends it to the row's label
             common = [s for s in obj.symbols.values() if s["name"] == row["symbol"] and s["section"] == 0
@@ -1620,8 +1638,8 @@ def ready_object(path, rows, suffix="", aliases=None, nonmatching=False, data=()
                 continue
         if len(found) != 1 or obj.sections[found[0]]["flags"] & coff.EXECUTE:
             sys.exit(f"{row['symbol']} isn't in a data section of {row['source']}")
-        # a draft can add to a file's own section, which only has to link then
-        if len(obj.sections[found[0]]["data"]) > int(row["size"]) and not nonmatching:
+        # a draft can add to a file's own section, which only has to link then, as can a fix (GTA_FIXES)
+        if len(obj.sections[found[0]]["data"]) > int(row["size"]) and not nonmatching and not FIXES:
             sys.exit(f"{row['symbol']}'s section in {row['source']} is {len(obj.sections[found[0]]['data'])} bytes, "
                      f"and config/data/ has {row['size']} for it")
         placed_data[found[0]] = data_section_name(int(row["address"], 16))
@@ -1642,12 +1660,18 @@ def ready_object(path, rows, suffix="", aliases=None, nonmatching=False, data=()
                 if symbol["section"] > 0 and obj.sections[symbol["section"] - 1]["name"] == coff.TABLE \
                         and symbol["section"] - 1 not in placed_data:
                     obj.externalise(index, f"_eh_funcinfo_{address:x}")
-    # a static variable is local to the object, and the asm's copy of it is the one that's used
+    # a static variable is local to the object, and the asm's copy of it is the one that's used. A fix's own static
+    # (GTA_FIXES, #4851: weather.cpp's rainFramesDue) has no row and no copy: its section stays the object's, where ld
+    # puts what the script doesn't name
+    kept = set()
     for section in placed:
         for _, index, _ in obj.sections[section]["relocations"]:
             symbol = obj.symbols[index]
             if symbol["storage"] == coff.STATIC and symbol["section"] > 0:
                 home = symbol["section"] - 1
+                if FIXES and home not in placed and obj.sections[home]["name"] in (".data", ".bss"):
+                    kept.add(home)
+                    continue
                 if home not in placed and obj.sections[home]["name"] not in (coff.TABLE, coff.FUNCLETS):
                     obj.externalise(index, obj.local_name(symbol["name"]))
                     symbol["storage"] = coff.EXTERNAL
@@ -1675,7 +1699,7 @@ def ready_object(path, rows, suffix="", aliases=None, nonmatching=False, data=()
                 # where it goes is its row's address, whatever cl aligns it to
                 obj.align(i, coff.ALIGN_1)
             obj.rename(i, placed[i])
-        elif section["name"] in coff.UNPLACED:
+        elif section["name"] in coff.UNPLACED and i not in kept:
             obj.rename(i, coff.UNUSED)
     ready = path[:-4] + suffix + ".ready.obj"
     obj.save(ready)

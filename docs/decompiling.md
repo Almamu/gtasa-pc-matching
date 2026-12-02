@@ -118,7 +118,16 @@ matching build defines `GTA_FIXES`, so the bytes don't change. A non-matching bu
 --nonmatching --fixes` (and `link7.py --nonmatching --fixes`; `--fixes` without `--nonmatching` is refused),
 `modern.py --fixes`, the ports' CMake option `GTASA_FIXES` (on by default; `-DGTASA_FIXES=OFF` gives PC's
 behaviour, bugs included), and the IDE projects' Normal configuration, which always defines it (ide/README.md, user,
-2026-12-02). A fix has to compile with every IDE's compiler (VC8, VC10 and current MSVC), not only clang and gcc.
+2026-12-02). `build.py --nonmatching --fixes` (ld or `--link7`) and `link7.py --nonmatching --fixes` compile every file of `src/`
+with `GTA_FIXES`, whether or not its functions all match (#4851: before, only the files with a draft had it, so the
+fixes in fully matching files, weather.cpp's and World.cpp's among them, were left out of those exes). `NONMATCHING`
+stays where it is without `--fixes`, in the files with something not matching yet: a matching file's `NONMATCHING`
+code (osw.cpp's selection dialog and its static helpers) has no rows in `config/`, which ld's link places by. Their
+objects go to `build/src-fixes` and `build/src-nonmatching-fixes`, never `build/src`, where LINK and the SecuROM pass
+take the matching build's. In ld's link, a static a fix adds to a function (weather.cpp's `rainFramesDue`) stays the
+object's own, and the function's other statics, which cl then numbers anew (`?CO@` becomes `?CP@`), are placed by
+name. A fix still can't add a function to a fully matching file for ld's link, as it places only the functions
+`config/` has; LINK's link takes it. A fix has to compile with every IDE's compiler (VC8, VC10 and current MSVC), not only clang and gcc.
 
 | Fix | Where | Issue |
 | --- | --- | --- |
