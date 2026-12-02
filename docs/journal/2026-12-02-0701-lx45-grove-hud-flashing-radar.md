@@ -28,4 +28,4 @@ infos are zero-initialised, and every depth/stencil value is dynamic state set f
 the radar there too), and the comparison needs a frame that doesn't depend on timing.
 
 **Next.** PR #4732 (rv14's matrix) changes the same patch file. Whichever lands second has a conflict to take,
-plus the one added line.
+plus the one added line. (It landed first, while this was open: the patch was made again on top of it.)
