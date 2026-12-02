@@ -157,6 +157,11 @@ void *PortWindowGLGetProcAddress(const char *name);
 // window's surface needs (names NULL: their count), and the surface (a VkSurfaceKHR) on a VkInstance
 bool PortWindowVulkanInstanceExtensions(unsigned *count, const char **names);
 bool PortWindowCreateVulkanSurface(void *instance, void *surface);
+// a device extension the window's swapchain wants when the device has it (NULL: none), and, when it was enabled, what
+// the swapchain's create info chains (pNext; NULL: nothing). The clang Windows exe's: VK_EXT_full_screen_exclusive,
+// its exclusive mode disallowed, so a full-screen window stays composed by DWM and screen capture sees it (#4766)
+const char *PortWindowVulkanDeviceExtension();
+const void *PortWindowVulkanSwapchainNext();
 // $GTASA_PORT_RENDER_CHECK: makes the window and its GL context, clears and shows one frame, and returns the exit
 // status (0: the context works); the headless layer fails it
 int PortWindowRenderCheck();

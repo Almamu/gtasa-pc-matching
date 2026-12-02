@@ -62,6 +62,7 @@ struct Frame
 };
 
 bool trace;
+bool windowExtension;  // the device was opened with the window's extension (PortWindowVulkanDeviceExtension)
 uint32_t queueFamily;
 VkSurfaceKHR surface;
 VkSwapchainKHR swapchain;
@@ -337,6 +338,8 @@ bool MakeSwapchain()
     info.presentMode = mode;
     info.clipped = VK_TRUE;
     info.oldSwapchain = swapchain;
+    if (windowExtension)
+        info.pNext = PortWindowVulkanSwapchainNext();
     VkSwapchainKHR newSwapchain;
     if (!Check(vkCreateSwapchainKHR(device, &info, NULL, &newSwapchain), "vkCreateSwapchainKHR"))
         return false;
@@ -1395,12 +1398,19 @@ bool Open()
     enabled.textureCompressionBC = features.textureCompressionBC;
     VkPhysicalDeviceVulkan13Features features13 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES};
     features13.dynamicRendering = VK_TRUE;
-    const char *deviceExtensions[] = {VK_KHR_SWAPCHAIN_EXTENSION_NAME, VK_KHR_PUSH_DESCRIPTOR_EXTENSION_NAME};
+    const char *deviceExtensions[3] = {VK_KHR_SWAPCHAIN_EXTENSION_NAME, VK_KHR_PUSH_DESCRIPTOR_EXTENSION_NAME};
+    // the window's own, when the device has it (the Windows exe's VK_EXT_full_screen_exclusive, #4766)
+    const char *windowExtensionName = PortWindowVulkanDeviceExtension();
+    windowExtension = windowExtensionName && HasDeviceExtension(physicalDevice, windowExtensionName);
+    if (windowExtension)
+        deviceExtensions[2] = windowExtensionName;
+    if (trace && windowExtensionName)
+        fprintf(stderr, "renderer: Vulkan %s %s\n", windowExtensionName, windowExtension ? "enabled" : "not there");
     VkDeviceCreateInfo deviceInfo = {VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO};
     deviceInfo.pNext = &features13;
     deviceInfo.queueCreateInfoCount = 1;
     deviceInfo.pQueueCreateInfos = &queueInfo;
-    deviceInfo.enabledExtensionCount = 2;
+    deviceInfo.enabledExtensionCount = windowExtension ? 3 : 2;
     deviceInfo.ppEnabledExtensionNames = deviceExtensions;
     deviceInfo.pEnabledFeatures = &enabled;
     result = vkCreateDevice(physicalDevice, &deviceInfo, NULL, &device);

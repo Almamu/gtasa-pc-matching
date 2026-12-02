@@ -1190,6 +1190,9 @@ bool PortWindowCreateVulkanSurface(void *instance, void *surface)
     fprintf(stderr, "SDL_Vulkan_CreateSurface: %s\n", SDL_GetError());
     return false;
 }
+
+const char *PortWindowVulkanDeviceExtension() { return NULL; }
+const void *PortWindowVulkanSwapchainNext() { return NULL; }
 #endif
 
 void *PortWindowGLGetProcAddress(const char *name) { return SDL_GL_GetProcAddress(name); }

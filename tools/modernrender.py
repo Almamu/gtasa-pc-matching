@@ -333,7 +333,8 @@ def dispatcher(functions, sets, renderers):
            f"enum {{ SLOTS = {max(len(names), 1)} }};",
            'extern "C" void *PortRenderSetSlots[SLOTS];']
     cpp += [f'extern "C" void *const PortRenderSet_{set_name}[SLOTS];' for set_name, _ in sets]
-    cpp += ["bool RQSelectBackend(const char *name);" if renderers else ""]
+    cpp += ["bool RQSelectBackend(const char *name);\nbool RQBackendWantsVulkanWindow();\n"
+            "void PortWindowUseVulkan(bool vulkan);" if renderers else ""]
     cpp += ["", "namespace {", "struct Renderer", "{",
             "    const char *name;  // osw.cpp's (its rendererOptions)", "    void *const *row;",
             "    const char *backend;  // the render queue's, for RWMBR's", "};", "const Renderer renderers[] = {",
@@ -352,7 +353,10 @@ def dispatcher(functions, sets, renderers):
             '        freopen(getenv("GTASA_PORT_LOG"), "a", stderr);', "        setvbuf(stderr, NULL, _IONBF, 0);",
             "    }",
             "    const Renderer *renderer = Find(name);", "    if (!renderer)", "        return 0;",
-            ("    if (renderer->backend && !RQSelectBackend(renderer->backend))\n        return 0;" if renderers else ""),
+            ("    if (renderer->backend && !RQSelectBackend(renderer->backend))\n        return 0;\n"
+             "    // the window layer's full-screen window is Vulkan's or GL's (window_win32.cpp's CoverMonitor, #4766)\n"
+             "    if (renderer->backend)\n        PortWindowUseVulkan(RQBackendWantsVulkanWindow());"
+             if renderers else ""),
             "    memcpy(PortRenderSetSlots, renderer->row, sizeof(PortRenderSetSlots));",
             "    selected = renderer;", '    if (getenv("GTASA_PORT_TRACE"))',
             f'        fprintf(stderr, "renderer: %s ({len(names)} functions dispatched)\\n", name);',
