@@ -43,7 +43,7 @@ class CPhone
 {
 public:
     CVector vecPosition;
-    GxtChar *apMessages[NUM_PHONE_MESSAGES];
+    char *apMessages[NUM_PHONE_MESSAGES];
     UInt32 TimeStuffHappened;
     CEntity *pEntity;
     ePhoneState nState;
@@ -66,10 +66,10 @@ public:
     bool PhoneAtThisPosition(CVector vecPos);
     void Update();
     Int32 GrabPhone(float CoorX, float CoorY);
-    void SetPhoneMessage_Repeatedly(Int32 Index, GxtChar *pMessage1, GxtChar *pMessage2, GxtChar *pMessage3,
-                                    GxtChar *pMessage4, GxtChar *pMessage5, GxtChar *pMessage6);
-    void SetPhoneMessage_JustOnce(Int32 Index, GxtChar *pMessage1, GxtChar *pMessage2, GxtChar *pMessage3,
-                                  GxtChar *pMessage4, GxtChar *pMessage5, GxtChar *pMessage6);
+    void SetPhoneMessage_Repeatedly(Int32 Index, char *pMessage1, char *pMessage2, char *pMessage3,
+                                    char *pMessage4, char *pMessage5, char *pMessage6);
+    void SetPhoneMessage_JustOnce(Int32 Index, char *pMessage1, char *pMessage2, char *pMessage3,
+                                  char *pMessage4, char *pMessage5, char *pMessage6);
     bool HasMessageBeenDisplayed(Int32 Index);
     bool8 IsMessageBeingDisplayed(Int32 Index);
     // libGTASA's DWARF declares these (phones.h:74, :75); no libGTASA unit defines them

@@ -37,8 +37,8 @@ from a command line, with GNU ld, is still the build the repository's gates use 
 - **Errors.** cl's, ML's and LINK's messages are passed through whole (`GTASA_FULL_OUTPUT`), and they're already in
   the `file(line) : error C2065: ...` form the error list reads. What the build itself reports is put in that form:
   `GTASA0001` an executable that doesn't match, `GTASA0002` a function whose bytes differ (double-click goes to its
-  file), `GTASA0004` any other failure, `GTASA0005`, `0006` and `0008` a missing prerequisite (a matching build's
-  map, `deps\`, `capstone`).
+  file), `GTASA0004` any other failure, `GTASA0005`, `0006` and `0008` a missing prerequisite (build.py's
+  objects for a link of an IDE's, `deps\`, `capstone`).
 - **Clean** removes what the build wrote (the executables, maps, objects, LINK's output), but not the compile cache in
   `build\compiled`, which is keyed by content and can't be stale, so **Rebuild** only recompiles what changed. Delete
   `build\` for a build from nothing.
@@ -122,6 +122,7 @@ Visual Studio 2017 and later need the C++ workload with its MSVC build tools and
 | vs2010, Normal Win32 | VC10 itself (`deps\vc10`'s cl 16 and LINK under wine, VS.NET 2002's Platform SDK standing in for VS2010's Windows SDK 7.0A) | all 531 files compile; the link misses only `EncodePointer` and `DecodePointer`, which VC10's LIBCMT takes from SDK 7.0A's `kernel32.lib` (the 2002 stand-in's is older) |
 | vs2005 | not tried (Visual Studio 2005 isn't available; Visual Studio 2026 doesn't load `.vcproj` files) | |
 | Matching (all) | `ide.py build Matching` | `build.py --link7`: `doesn't match` until #3750, as `build.py --link7` itself |
+| vs2025, Matching's command | Visual Studio 2026 (`msbuild` and `devenv /build`, win4, #4838: the former Compact and NormalMatching with `GTASA_LINK7=1`, which were `build.py --link7` as Matching is) | LINK 7.0's link, `doesn't match` (#3750) as an error per function out of place, double-click to its file; Clean removed the configuration's files |
 
 ### x64 (#4835)
 
@@ -169,8 +170,8 @@ are more than the two projects' objects (asm/, config/, the libraries), and VS.N
 Linking takes about 10 seconds. The LINK.EXE it runs is `deps\vc7\BIN`'s (VS.NET 2002's, with its MSPDB70.DLL and
 MSOBJ10.DLL), as for every link of link7.py's, not the installed one's.
 
-The link needs a matching build's map first: run `ide\ide.cmd build Matching` (or `tools\build.py`) once from a
-command prompt. Until `link7.py --matching` matches, its post-build step ends in `doesn't match`, with an error on each
+The link needs build.py's objects of asm/ first (it links `link/gta_sa.rsp`, #4816, with them): run
+`ide\ide.cmd build Matching` (or `tools\build.py`) once from a command prompt. Until `link7.py --matching` matches, its post-build step ends in `doesn't match`, with an error on each
 function's file, as `link7.py --matching` does. Played under wine (journal 2026-11-25, ide2), the two projects'
 Matching objects linked this way give the same exes, byte for byte, as `link7.py --matching` on build.py's objects.
 
@@ -497,7 +498,10 @@ rwplcore.h's `int32fromreal` (an x87 `fistp`): its C cast instead.
   **`deps\`** for the SDKs' headers and Win32's libraries (RenderWare's SDK headers, DirectX 9.0b, VS.NET 2002's
   Platform SDK headers, EAX, Ogg Vorbis, QuickTime 6, the Windows Media Format 9 SDK's headers). Nothing else: no
   Python, no LLVM, no game files.
-- **Matching**: **`deps\`**, one of the three ways in the README's [Getting started](../README.md#getting-started): the
+- **Matching**: Visual Studio 2017 or later (vs2025) with the C++ workload **with its MSVC build tools** (the
+  workload's default): Matching compiles nothing with them, but a Makefile project still loads the toolset's props,
+  and with the workload's required components alone (no MSVC) it stops at `MSB4019: ...
+  Microsoft.VCToolsVersion.VC.14.52.props` not found (win4, #4838); no Windows SDK is needed for it. **`deps\`**, one of the three ways in the README's [Getting started](../README.md#getting-started): the
   prepared zip unzipped in the repository's root, `tools\fetch-deps.py` and `tools/extract-deps.sh`, or your own
   copies (a piece that's missing is a `GTASA0006` error naming it), and **Python 3** (3.8 or later) with `capstone`
   for the SecuROM pass (`py -3 -m pip install capstone`). `ide.cmd` runs Python with `GTASA_PYTHON` if that's set (a
@@ -534,9 +538,20 @@ the link ([x64](#x64-4835)); vs2010's projects built in it with Visual Studio 20
 (`/p:PlatformToolset=v145`) up to the link's `legacy_stdio_definitions.lib`, which VC10 doesn't need. VC10 (`deps\vc10`, under wine) compiled every file
 of vs2010's Normal with its flags. `ide.py build Matching` ran `build.py --link7` on Linux. `tools\build.py --link7` itself (Matching's command) ran natively on Windows 11 (win3, 2026-12-02: python.org's
 Python 3.10 with `capstone`, no MSYS2, no wine, about 90 s, from a folder with a space and brackets too), its exes
-the Linux `--link7` build's bytes. The previous configurations' runs (win4, 2026-12-02: the NMake projects in Visual
-Studio 2026, F5 into the clang exe) are in the journal.
+the Linux `--link7` build's bytes. The previous configurations' runs in Visual Studio 2026 (win4, #4838, 2026-12-02:
+Visual Studio Community 2026 18.12 with the C++ workload and its MSVC build tools, no MSYS2, `GTASA_PYTHON` naming a
+venv with `capstone` and `pefile`) are in the journal; what of them still applies:
+
+- Matching's command, `build.py --link7` (then Compact and NormalMatching with `GTASA_LINK7=1`), built from vs2025's
+  NMake project with `msbuild` and `devenv /build`, ending in `doesn't match` (#3750) with an error per function out of
+  place; Clean removed what the configuration wrote.
+- The error list: cl's `file(line): error C2065` (a deliberate error in a scratch copy) is an MSBuild error on the file
+  and line, and so are `GTASA0001`, `GTASA0002` and the missing prerequisites' codes.
+- F5 in the former Modern configuration started the clang exe in `deps\game` and stopped at a breakpoint in `osw.cpp`'s
+  WinMain with lld-link's PDB's source, call stack and locals ([On Windows](#on-windows-with-llvms-installer-4713) has
+  how to do that without the IDE projects). Without the game's folder as the working directory the exe doesn't start
+  (`vorbisfile.dll` not found), which is why the projects set it.
 
 Not tried: VS2005's projects (no Visual Studio 2005; Visual Studio 2026 doesn't load `.vcproj`), VS2010's IDE,
-VS.NET 2002's solution ([above](#vsnet-2002-vs2002-3739)), and Matching from the IDE on Windows (it's `build.py
---link7`, which win3 and win4 ran there).
+VS.NET 2002's solution ([above](#vsnet-2002-vs2002-3739)), and Matching under its own name from the IDE on Windows
+(its command, `build.py --link7`, is what win4 ran there from the former configurations).

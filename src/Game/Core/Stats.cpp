@@ -53,9 +53,10 @@ UInt32 CStats::DebugStatValue;
 // by crX's cwprobe on main 65ee6d95f after cheat.h's +5, blk2, where 2 more keep and 1 or 3 more break it; -5..+3 after
 // wid's FileLoader.h and font.h payments), so any symbol ahead of it needs a payment: measure it with cwprobe. Its
 // keys are StatsDisplayList.h's eight lists and its literals: what comes between them moves only the literals.
-// StatsDisplayList.h's include and TheCamera, which the stat messages' checks read, are paid by FileLoader.h's LoadMLO
-// and LoadXtraCompsObject, libGTASA declarations no unit defines (#3667); the TweakFloats below are the DWARF's file
-// statics, defined at their users, so they cost nothing here.
+// StatsDisplayList.h's include and TheCamera, which the stat messages' checks read, are paid by FileLoader.h's
+// LoadXtraCompsObject, a libGTASA declaration no unit defines (#3667), and Timer.h's GetTimeElapsedInMilliseconds cast
+// (#4823) by leaving out LoadMLO, another (#4475); the TweakFloats below are the DWARF's file statics, defined at their
+// users, so they cost nothing here.
 float CStats::StatTypesFloat[MAX_FLOAT_STATS];
 Int32 CStats::StatTypesInt[MAX_INT_STATS];
 float CStats::StatReactionValue[59];
