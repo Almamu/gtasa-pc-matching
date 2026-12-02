@@ -127,6 +127,7 @@ behaviour, bugs included).
 | The radio's track queue after a change of user track play mode keeps the next track: when the play mode block and a track concatenation run in one frame, PC queues from `TrackIDs[2]`, leaving no next track, so the stream thread prepares the playing track again and the radio (in `RADIO_PLAYING`) never plays it: the MP3 player goes silent | `CAERadioTrackManager::CheckForTrackConcatenation` (AERadioTrackManager.cpp) | #4697 |
 | A seek into a WAV user track lands on a whole stereo frame: PC rounds to a whole sample, so half the seeks swap the track's channels, and a track concatenated after it in the same read comes up 2 bytes short, which `PrepareStream` takes for the stream's end (the track stops after one buffer slot) | `CAEWaveDecoder::SetCursor` (AEWaveDecoder.cpp) | #4702 |
 | The new game screen's mission pack scan sets the working directory back to the game's folder: PC leaves it in the user's documents, so the game's relative opens fail until something sets it again; with the menu over a game playing a stream track, the frame loop's `IsBeatInfoPresent` then reads a track header from a failed open (Windows fails the `ReadFile`, the header is garbage) | `CMenuManager::ProcessMissionPackNewGame` (Frontend_PC.cpp) | #4758 |
+| The rain's splashes and haze are added per unit of game time, not per frame: PC adds one `prt_sand2` haze sprite and `Rain * 5` drops of 15 + `Rain * 2` `prt_splash` particles every frame, and they age by the time step, so the rain gets hazier with the frame rate (90 fps far more than 30). Fixed, they're added once per 2.0 of time step (1/25 s, PC's default frame limiter's rate), the fraction carried over, so the limiter's look is kept at every frame rate | `CWeather::AddRain` (weather.cpp) | #4799 |
 
 ## Hand-written assembly
 
@@ -4501,6 +4502,21 @@ matches (the function order, #3750):
   (securom.py, check-relocation.py's moved link) call `link_with_ld` or `link()` without `main()`, so
   they keep ld; binutils stay for them. report.yml runs `build.py --nonmatching --link7` and `build.py --link-only
   --link7` after the report on main, allowed to fail, until the switch, when they go.
+
+**The checked-in response file (lk3, 2026-12-02, #4816).** LINK's matching link (`link7.py --matching`, its
+`--compiled` link for VS.NET 2002 and `build.py --link7`) reads `link/gta_sa.rsp`, LINK's command line as the original's
+project had it: the flags (`/DEBUG` with the 80-character `/PDBALTPATH`, `/LIBPATH:crt` for the LIBCMT copy), the
+objects in the original's order, RenderWare's archives and the other libraries in `LIBRARY_ORDER`'s order with
+`rwcore.lib` twice, each path from build/link7/, where LINK runs. It no longer derives the order from config/matched
+through build.py's script or ld's map: `build.py --link7` still writes the script, but only for the layout map the
+tools read. The 9 weak externals still needed (#4819, #4820) are `link/weak/<stem>.asm`, ML's `ALIAS` (a weak external
+searched as an alias, what `write_weak` wrote), each given right after `<stem>.obj`, the first object that asks for
+its names; the HASP4 one declares the three imports' decorated names in KERNEL32's IAT order. What tools still make
+before LINK runs is RenderWare's archives and libjpeg's objects (#4817) and the LIBCMT copy (#4818). The compact and
+normal exes of `link7.py --matching` are the same files as before, byte for byte (f266d2df... and 1f6afc80...), also
+with config/matched, labels, data, aliases, functions.csv, link.txt and the ld map moved away. While ld's link exists,
+`link7.py --check-response` (also run by `--nonmatching --check`) derives the file and link/weak/ the old way and
+fails if they differ; `--write-response` writes them after an object or a weak external moves on purpose.
 
 ## What can't be checked yet
 

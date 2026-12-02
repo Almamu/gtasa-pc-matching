@@ -171,6 +171,11 @@ def vulkan_headers():
 
 IMAGE_SCN_LNK_COMDAT = 0x1000
 CLASS_EXTERNAL = 2
+# a weak external: a name that's another's unless something defines it. Clang 23 (LLVM's Windows installer 23.1.7,
+# #4713) makes a class's vector deleting destructor (??_E) one, its default the scalar one (??_G, in a COMDAT), where
+# clang 21 made none: a backend set's copy has to be renamed with the set's ??_G, or the two sets' ??_E, each with its
+# own set's default, are a duplicate symbol to lld-link
+CLASS_WEAK_EXTERNAL = 105
 
 
 def coff_symbols(path):
@@ -203,6 +208,9 @@ def coff_symbols(path):
         if storage == CLASS_EXTERNAL:
             defined = section > 0 or (section == 0 and value != 0)
             found[name] = (defined, section in comdat, (kind >> 4) == 2)
+        elif storage == CLASS_WEAK_EXTERNAL:
+            # defined as its default is, and as a COMDAT copy is: a set's own, not a strong name to dispatch
+            found[name] = (True, True, (kind >> 4) == 2)
         i += 1 + aux
     return found
 

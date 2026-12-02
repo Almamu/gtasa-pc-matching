@@ -38,6 +38,9 @@ cd gtasa-pc-matching
   puts `i686-w64-mingw32-ld` in `C:\msys64\opt\bin`. It needs `C:\msys64\usr\bin` too, for `msys-2.0.dll`: the IDE
   projects add both folders by themselves, and for `tools\build.py` from a prompt put both on the `PATH`. The compilers
   run natively, with no wine. GNU ld goes once the build links with LINK 7.0 ([ide/README.md](ide/README.md)).
+  Clone with `git clone -c core.longpaths=true ...`: some of `docs/`'s file names are over 200 characters, which Git
+  for Windows can't check out under a folder of more than 28 characters without it ("Filename too long"). The
+  build reads none of them.
 
 ### 2. The toolchain in `deps/`, one of three ways
 
