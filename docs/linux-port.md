@@ -1414,7 +1414,7 @@ the port's back buffer. The columns are as above, plus "NV/Intel", the 8x8 diffe
   in soft bright patches, which are the rain's own particles, not a post effect: the moving fog is off, and
   `CPostEffects::Render`'s rain grain is small. It grows with the frame rate (NVIDIA 90 fps, Intel 81, wine and the
   port on llvmpipe much lower), so it looks like the game's own frame-rate dependence and not a renderer
-  difference. Not followed here. It would need the port on a real GPU at D3D9's frame rate.
+  difference. It is: the port at the laptop's frame rates is as hazy (lx48, #4799, below).
 - **How the runs were made safe on a machine someone plays on.** The user plays the clang exe on the laptop, so their
   own user folder (and `gta_sa.set`) is there. The hook's new `$GTASA_SCENE_USERDIR` gives each run a user folder of
   its own, so the user's settings are neither read nor written. The harness records the user folder's and the
@@ -1495,6 +1495,32 @@ listener's top, -z in the game's coordinates):
   (so the mono 2D row matches too). The gains ramp from one mixer block to the next. With EAX, the -4.8 dB is a filter
   on the dry path only, so the send to FXSlot0 keeps the level the mono source's send had. The port's column is
   `dslevels.py` on OpenAL Soft's wave writer: every case within 0.2 dB of Windows.
+
+**grove-rain's haze goes with the frame rate, on PC as in the port** (#4799, lx48). On the laptop grove-rain was much
+hazier than the port and wine (#4798): frame means 137 (GTX 1050, 90 fps) and 125 (HD 630, 81 fps) against 96 and 103
+at 25-38 fps. It is PC's own code. `CWeather::AddRain` (`CWeather::Update`, once a frame) adds a `prt_sand2` haze
+sprite (alpha up to `Rain * 0.2`, life 5 s in effects.fxp) and `Rain * 5` drops of 15 + `Rain * 2` `prt_splash`
+splashes each, all once a frame, not by the time step. The particles live by the time step, so at 90 fps three times
+as many are alive as at 30. (`rainAlpha`'s ramp, 0.0025 a frame, only changes how fast the haze sets in.)
+`RenderRainStreaks` draws its fixed number of streaks every frame, so they don't add up. The port on the RX 5700 XT
+(GL ES 2, radeonsi), frame rate held by a test-only wait in the scene hook, 3 runs of 6 frames 1.5 s apart, a
+lightning flash left out:
+
+| port's frame rate | frame mean: median (range) | 8x8 means against GTX 1050 / HD 630 |
+|---|---|---|
+| 30 | 103.5 (93.5-120.9) | 33.7 / 22.9 |
+| 78-81 | 130.9 (109.3-139.3) | 14.7 / 12.9 |
+| 90 | 134.7 (114.5-156.8) | 14.9 / 15.1 |
+| 107-112 (no limit) | 131.4 (114.0-144.9) | 15.1 / 13.4 |
+| 90, `AddRain` on one frame in 3 (test only) | 102.8 (95.2-123.2) | 34.5 / 22.7 |
+
+At the laptop's frame rates the port is as hazy as real D3D9 (laptop 137 and 125), and its frames are as far from the
+laptop's (8x8 13-15) as the laptop's two GPUs are from each other (15.1). The rain is random from frame to frame, so
+that is the floor. At 30 fps it is 23-34, as far off as lx43's port and wine frames were. With `AddRain` run on one frame in three at 90 fps, the haze is back
+to the 30 fps one, so the extra haze is all `AddRain`'s particles. Above about 90 fps it stops growing. Not a renderer
+difference, and nothing changed: compare grove-rain only at the same frame rate. A fix (adding the particles by the
+time step) would change how PC's rain looks at every frame rate but one, so it isn't a `GTA_FIXES` entry unless
+asked for.
 
 Also still open: the gamma ramp by eye.
 
