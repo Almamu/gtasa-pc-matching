@@ -11,6 +11,8 @@ every link, so that `__mbctoupper` lands at 8370d0 as in the original.
 - link/gta_sa.rsp's `/LIBPATH:..\..\deps\vc7\LIB\crt`, and link7.py's non-matching link names it too: the link reads
   it and stops with a clear message where it isn't there (a deps zip from before #4818).
 - **The zip**: rebuilt (82,188,325 bytes, sha256 cfa30304...), config/deps-zip.sha256 and README's size updated. The
-  upload is the maintainer's.
+  upload is the maintainer's (done). Cloudflare caches the plain URL for a year, so every download (README.md,
+  .github/actions/toolchain, linux-port.yml, macos-port.yml) adds `?v=` and the first 16 characters of
+  config/deps-zip.sha256; the sha256 check stays.
 
 **Measured:** LINK's compact and normal exes are the same bytes as before (f266d2df..., 1f6afc80...).

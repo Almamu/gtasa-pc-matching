@@ -47,19 +47,21 @@ cd gtasa-pc-matching
 `deps/` is gitignored: nothing of it is ever committed. Whichever way you take, the build checks each piece before it
 starts and names what's missing.
 
-**(a) The prepared zip.** [gtasa-buildtools.zip](https://gtasa.alma.mu/gtasa-buildtools.zip) (82,188,325 bytes)
+**(a) The prepared zip.** [gtasa-buildtools.zip](https://gtasa.alma.mu/gtasa-buildtools.zip?v=cfa303049dc28799) (82,188,325 bytes)
 holds everything the build needs, already unpacked, as `tools/package-deps.py` makes it, with VC10 for
 `tools/dual.py` as well. It's the third-party compilers and SDKs, for building only, and no game files. Its sha256 is
 in [config/deps-zip.sha256](config/deps-zip.sha256), which changes whenever the zip is updated, so check against the
-one in your checkout:
+one in your checkout. The download names the zip by the start of that sha256 (`?v=`), as the server's cache keeps the
+plain URL's old copy for a long time:
 
 ```sh
-curl -fL -o gtasa-buildtools.zip https://gtasa.alma.mu/gtasa-buildtools.zip
+curl -fL -o gtasa-buildtools.zip "https://gtasa.alma.mu/gtasa-buildtools.zip?v=$(cut -c1-16 config/deps-zip.sha256)"
 echo "$(cat config/deps-zip.sha256)  gtasa-buildtools.zip" | sha256sum -c
 unzip gtasa-buildtools.zip        # in the repository's root: its paths start with deps/
 ```
 
-On Windows, download it into the repository's root, then in PowerShell compare `(Get-FileHash
+On Windows, download it into the repository's root (the link above, or the URL with `?v=` and the first 16
+characters of `config\deps-zip.sha256`), then in PowerShell compare `(Get-FileHash
 gtasa-buildtools.zip).Hash` with `config\deps-zip.sha256` (case aside) and `Expand-Archive gtasa-buildtools.zip
 -DestinationPath .`.
 

@@ -5,7 +5,8 @@ usage: package-deps.py
 
 Unzip it in the repository's root. Windows needs nothing else; anything else also needs wine. Its sha256 is written
 to config/deps-zip.sha256, what README.md's "Getting started" checks the public copy against: commit it with the
-upload of a new zip.
+upload of a new zip, with README.md's link's `?v=` (the sha256's first 16 characters; the downloads in README.md and
+.github/ take theirs from config/deps-zip.sha256), which gets past the server's cache of the plain URL.
 """
 import hashlib
 import os
