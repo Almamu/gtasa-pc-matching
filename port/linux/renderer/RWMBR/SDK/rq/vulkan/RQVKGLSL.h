@@ -41,14 +41,20 @@ extern const char presentPixel[];
 // precompiled table's key)
 uint64_t SPIRVKey(const std::string &source, bool vertex);
 
-// the precompiled SPIR-V (GTASA_VULKAN_SPIRV_TABLE: written by tools/vkspirv.py), sorted by key
+// the precompiled SPIR-V (GTASA_VULKAN_SPIRV_TABLE: written by tools/vkspirv.py), sorted by key: each module is
+// `words` words at `offset` in the modules' stream, which spirvPacked holds compressed (#4728): tokens of a word each,
+// a literal run (the token's bit 0 clear: token >> 1 words follow as they are) or a copy (bit 0 set: token >> 1 words
+// from the next word's distance back in the stream)
 struct SPIRVEntry
 {
     uint64_t key;
-    const uint32_t *code;
+    unsigned offset;
     unsigned words;
 };
 extern const SPIRVEntry spirvTable[];
 extern const unsigned spirvTableSize;
+extern const uint32_t spirvPacked[];
+extern const unsigned spirvPackedWords;
+extern const unsigned spirvStreamWords;
 
 }  // namespace vk

@@ -1,6 +1,10 @@
 #include <new>
 #include <string.h>
 #include "entryexits.h"
+// copies-only: the original's run has CPlaceable::SetHeading's copy (43e0c0) right after entryexits.h's (CEntryExit::
+// GetCentre, 43e090) and ahead of Vector2D.h's precompiled ones (CVector2D(), 43e0e0), so this unit read Placeable.h
+// here, not later through Camera.h (#4475, op)
+#include "../Core/Placeable.h"
 #include "gamelogic.h"
 #include "garages.h"
 #include "script.h"

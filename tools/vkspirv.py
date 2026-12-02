@@ -10,23 +10,24 @@ RWMBR's emulation asks for (RQES2ShaderBuilder.cpp, then RQVKGLSL.cpp) and, on L
 time. The Windows exe has no shaderc (the user's choice, 2026-12-01: nothing of glslang is built for Windows): its
 backend looks each source's SPIR-V up in a table compiled here, keyed by the same hash of the source (SPIRVKey).
 
-The flag sets are port/windows/renderer/vulkan-shaders.txt's: the sets the game asked for over recorded runs of the
-Linux port ($GTASA_PORT_VULKAN_SHADER_LOG, which every Vulkan build writes; --merge adds a log's to the list), widened
-by expand() along the flags that change with the scene rather than the mesh (the fog, the alpha test, the number of
-directional lights). Every flag combination isn't an option: about 26 of the 32 bits change the source, and the
-reachable sets alone are far too many to compile. The post effects' four custom shaders and the swap's pass are
-always in.
+The flag sets are reachable()'s (#4728): every set the port's renderer can ask for, derived from what sets each flag
+(which flags nothing on PC sets, which a pipeline sets, which follow the scene's state), about 2,300 sets; and
+port/windows/renderer/vulkan-shaders.txt's, sets met outside that model (empty while none is), widened by expand()
+along the flags that change with the scene (--merge adds a log's: $GTASA_PORT_VULKAN_SHADER_LOG, which every Vulkan
+build writes, or the Windows exe's vulkan/missing-shaders.txt). The post effects' four custom shaders and the swap's
+pass are always in. The 2,857 modules (16 MiB) are packed by pack(), an LZ77 over whole words that RQVKDevice.cpp
+unpacks at the first lookup, into about 0.75 MiB.
 
 How: port/windows/tools/spirv-sources.cpp, built with the host's C++ compiler ($GTASA_HOST_CXX, else host_compilers()'s)
 together with RQES2ShaderBuilder.cpp and RQVKGLSL.cpp, writes each set's sources; the host's glslc (shaderc's:
 $GTASA_GLSLC, else the PATH's; `nix-shell nix/linux-port-shell.nix` has it) compiles each source once, into a cache
 (build/vkspirv/spv/, by key and glslc's version); the table, a C++ file, is written to --out (default
 build/vkspirv/vk_spirv_table.cpp). The build fails if any listed set's source doesn't compile, so the table always
-holds every set of the list: that, and --check, are the completeness checks. A set the exe meets that isn't in it gets
+holds every set: that, and --check, are the completeness checks. A set the exe meets that isn't in it gets
 no shader (its draws are skipped), said in the renderer's log with its flags and kept in the cache folder's
 vulkan/missing-shaders.txt, a log --merge reads.
 
---check: whether every set in the logs is in the table's sets (the list, expanded); exits 1 naming the missing ones.
+--check: whether every set in the logs is in the table's sets (NEUTRAL's flags aside); exits 1 naming the missing ones.
 
 modernrender.py calls table() for modern.py --link; without glslc or a host compiler the exe is linked without Vulkan.
 """
@@ -47,21 +48,73 @@ GENERATOR_UNITS = [GENERATOR, os.path.join(RQ, "es2", "RQES2ShaderBuilder.cpp"),
                    os.path.join(RQ, "vulkan", "RQVKGLSL.cpp")]
 OUTPUT = os.path.join(ROOT, "build", "vkspirv")
 
-# rq/RQShader.h's flags that expand() varies
+# rq/RQShader.h's SHADERFLAG_* that the port can set (reachable()'s, expand()'s)
 ALPHATEST = 0x1
 LIGHTING = 0x2
+COLORMATERIAL = 0x8
+VERTEXCOLOR = 0x10
+TEXTURE = 0x20
+SKIN3WEIGHTS = 0x80
+SKIN4WEIGHTS = 0x100
 FOG = 0x400
 DIRLIGHTS = 0xE000
 DIRLIGHTSHIFT = 13
 DIRLIGHTMAX = 7
+GLOBALCOLOR = 0x200000
+BYTENORMALS = 0x400000
+TEXMATRIX = 0x2000000
+PCENVMAP = 0x8000000
+PCENVMAP2 = 0x10000000
+PCSPECULAR = 0x20000000
+PCMATERIALCOLOR = 0x40000000
+COLORMATERIALAMBIENT = 0x80000000
+# flags no source reads (RQES2ShaderBuilder.cpp tests neither): they only say how the vertices come, so a set and the
+# set without them have the same two shaders
+NEUTRAL = GLOBALCOLOR | BYTENORMALS
+
+# reachable()'s pipelines: the flags a draw's pipeline sets, whatever the scene's state
+PIPELINES = [
+    0, SKIN3WEIGHTS, SKIN4WEIGHTS,  # the default atomic, world sector, im2d and im3d ones; skin2's (skinmbr.cpp)
+    PCENVMAP, PCENVMAP2, TEXMATRIX, TEXMATRIX | PCENVMAP, TEXMATRIX | PCENVMAP2,  # matfx's (effectPipesMBR.cpp)
+    PCSPECULAR, PCSPECULAR | PCENVMAP, PCSPECULAR | PCENVMAP2,  # the cars' (pipes/CustomCarEnvMapPipeline.cpp)
+]
+
+
+def reachable():
+    """Every flag set the port's renderer can ask for (EmuShader::AssignShader's, after EvaluateRenderFlags), from what
+    sets each flag (#4728):
+     - never set on PC: ALPHAMODULATE, ENVMAP, REFLECTION, RENDERSPHERE, COLOR2 (nothing calls their emu_ setters),
+       BACKLIGHT (GetMobileEffectSetting() is 0), CAMERANORMALS (rwRASTERCAMERANORMALS is 0), ENHANCEDDETAIL,
+       DETAILTEXTURE, WATER and GAMMA (no setter), TEXCOORDFIXED (RwHackNoCompressedTexCoords stays 1: every texture
+       coordinate is a float) and TEXCOORDPROJECTED (every one has two components);
+     - the pipeline's (PIPELINES): the bone weights, matfx's env maps and UV transform, the cars' specular light and env
+       maps, the buildings' env map (PCENVMAP);
+     - the scene's, with any pipeline: the texture (or none), the alpha test, the fog, the lighting: unlit (with
+       PCMATERIALCOLOR or not: _rxOpenGLRenderMeshPC sets it only unlit), or lit with the vertex colour, or with it as
+       the emissive or the ambient term (COLORMATERIAL, COLORMATERIALAMBIENT), under 0 to 7 directional lights
+       (ReevaluateLightingFlags; the game has pDirect and pExtraDirectionals[6]);
+     - NEUTRAL's flags left out (no source reads them)."""
+    out = set()
+    for pipeline in PIPELINES:
+        for texture in (0, TEXTURE):
+            for alpha in (0, ALPHATEST):
+                for fog in (0, FOG):
+                    base = pipeline | texture | alpha | fog
+                    out.add(base | VERTEXCOLOR)
+                    out.add(base | VERTEXCOLOR | PCMATERIALCOLOR)
+                    for colour in (VERTEXCOLOR, COLORMATERIAL, COLORMATERIAL | COLORMATERIALAMBIENT):
+                        for lights in range(DIRLIGHTMAX + 1):
+                            out.add(base | LIGHTING | colour | (lights << DIRLIGHTSHIFT))
+    return out
 
 
 def expand(flags):
-    """The sets a recorded set stands for: the same mesh and material drawn under another scene's state. With and
+    """The sets a listed set stands for: the same mesh and material drawn under another scene's state. With and
     without fog (interiors, the front end), with and without the alpha test (its reference is a render state), and, lit,
     under every number of directional lights from none to seven (EmuShader::ReevaluateLightingFlags: the lights that
     are on)."""
     out = set()
+    flags &= ~NEUTRAL
     for fog in (0, FOG):
         for alpha in (0, ALPHATEST):
             base = (flags & ~(FOG | ALPHATEST)) | fog | alpha
@@ -89,8 +142,8 @@ def listed():
 
 
 def wanted():
-    """Every set the table is made for: the list's, expanded."""
-    out = set()
+    """Every set the table is made for: reachable()'s, and the list's (sets met outside it), expanded."""
+    out = reachable()
     for flags in listed():
         out |= expand(flags)
     return sorted(out)
@@ -188,24 +241,103 @@ def compile_sources(glslc, sources, cache):
     return out, failures
 
 
+def pack(words):
+    """RQVKGLSL.h's tokens for the words: an LZ77 over whole words with the whole stream as its window. The modules
+    repeat each other's declarations and functions at any distance, which zlib's 32 KiB window misses: 2,857 modules,
+    16.4 MiB, pack into 0.75 MiB (#4728)."""
+    minimum, candidates = 4, 16
+    seen = {}
+    out, literals = [], []
+    count = len(words)
+
+    def note(at):
+        if at + minimum <= count:
+            chain = seen.setdefault(tuple(words[at:at + minimum]), [])
+            chain.append(at)
+            if len(chain) > candidates:
+                del chain[0]
+
+    at = 0
+    while at < count:
+        best, source = 0, 0
+        for start in reversed(seen.get(tuple(words[at:at + minimum]), ())):
+            length = 0
+            while at + length < count and words[start + length] == words[at + length]:
+                length += 1
+            if length > best:
+                best, source = length, start
+        if best >= minimum:
+            if literals:
+                out += [len(literals) << 1] + literals
+                literals = []
+            out += [(best << 1) | 1, at - source]
+            for i in range(at, at + best):
+                note(i)
+            at += best
+        else:
+            literals.append(words[at])
+            note(at)
+            at += 1
+    if literals:
+        out += [len(literals) << 1] + literals
+    return out
+
+
+def unpack(tokens):
+    """RQVKDevice.cpp's SPIRVStream, for pack()'s check."""
+    stream, at = [], 0
+    while at < len(tokens):
+        token = tokens[at]
+        at += 1
+        if token & 1:
+            start = len(stream) - tokens[at]
+            at += 1
+            for i in range(token >> 1):
+                stream.append(stream[start + i])
+        else:
+            stream += tokens[at:at + (token >> 1)]
+            at += token >> 1
+    return stream
+
+
 def write_table(path, spirv):
-    lines = ["// written by tools/vkspirv.py (#4724): the Vulkan backend's precompiled SPIR-V, by its SPIRVKey",
-             '#include "RWMBR/SDK/rq/vulkan/RQVKGLSL.h"', "", "namespace vk {", "", "namespace {"]
+    """The table's C++ file: the entries by key, and the modules' stream packed. Written again only when the modules
+    change (the file's .sha256). Returns the packed stream's words."""
     keys = sorted(spirv, key=lambda key: int(key, 16))
-    for i, key in enumerate(keys):
+    digest = hashlib.sha256()
+    for key in keys:
+        digest.update(bytes.fromhex(key) + spirv[key])
+    stamp = path + ".sha256"
+    if os.path.isfile(path) and os.path.isfile(stamp):
+        with open(stamp) as f:
+            saved = f.read().split()
+        if len(saved) == 2 and saved[0] == digest.hexdigest():
+            return int(saved[1])
+    stream, entries = [], []
+    for key in keys:
         data = spirv[key]
-        words = [int.from_bytes(data[at:at + 4], "little") for at in range(0, len(data), 4)]
-        lines.append(f"const uint32_t s{i}[] = {{")
-        for at in range(0, len(words), 8):
-            lines.append("    " + ", ".join(f"0x{word:08x}" for word in words[at:at + 8]) + ",")
-        lines.append("};")
-    lines += ["}  // namespace", "", "extern const SPIRVEntry spirvTable[] = {"]
-    lines += [f"    {{0x{key}ull, s{i}, {len(spirv[key]) // 4}}}," for i, key in enumerate(keys)]
-    lines += ["};", f"extern const unsigned spirvTableSize = {len(keys)};", "", "}  // namespace vk", ""]
+        entries.append((key, len(stream), len(data) // 4))
+        stream += [int.from_bytes(data[at:at + 4], "little") for at in range(0, len(data), 4)]
+    packed = pack(stream)
+    if unpack(packed) != stream:
+        sys.exit("vkspirv.py: the packed SPIR-V doesn't unpack to the modules")
+    lines = ["// written by tools/vkspirv.py (#4724, #4728): the Vulkan backend's precompiled SPIR-V, by its SPIRVKey",
+             '#include "RWMBR/SDK/rq/vulkan/RQVKGLSL.h"', "", "namespace vk {", "",
+             "extern const SPIRVEntry spirvTable[] = {"]
+    lines += [f"    {{0x{key}ull, {offset}, {words}}}," for key, offset, words in entries]
+    lines += ["};", f"extern const unsigned spirvTableSize = {len(entries)};", "",
+              "extern const uint32_t spirvPacked[] = {"]
+    for at in range(0, len(packed), 8):
+        lines.append("    " + ", ".join(f"0x{word:x}" for word in packed[at:at + 8]) + ",")
+    lines += ["};", f"extern const unsigned spirvPackedWords = {len(packed)};",
+              f"extern const unsigned spirvStreamWords = {len(stream)};", "", "}  // namespace vk", ""]
     partial = path + ".tmp"
     with open(partial, "w") as f:
         f.write("\n".join(lines))
     os.replace(partial, path)
+    with open(stamp, "w") as f:
+        f.write(f"{digest.hexdigest()} {len(packed)}\n")
+    return len(packed)
 
 
 def table(out=None, gl_include=None, quiet=False):
@@ -239,10 +371,10 @@ def table(out=None, gl_include=None, quiet=False):
             name = failure.split(":", 1)[0]
             report.append(f"shader flags {', '.join(sorted(set(by_key.get(name, ['?']))))}: {failure}")
         sys.exit("vkspirv.py: shaders that don't compile:\n" + "\n".join(report))
-    write_table(out, spirv)
+    packed = write_table(out, spirv)
     size = sum(len(data) for data in spirv.values())
-    summary = (f"{len(listed())} listed flag sets, {len(sets)} with expand()'s, {len(spirv)} SPIR-V modules "
-               f"({size / 1024:.0f} KiB)")
+    summary = (f"{len(sets)} flag sets ({len(reachable())} reachable, {len(listed())} listed), {len(spirv)} SPIR-V "
+               f"modules ({size / 1024:.0f} KiB, {packed * 4 / 1024:.0f} KiB packed)")
     if not quiet:
         print(f"vkspirv.py: {summary} in {os.path.relpath(out, ROOT)}")
     return out, summary
@@ -261,7 +393,7 @@ def main():
         logged = set()
         for log in args.merge or args.check:
             logged |= set(read_flags(log))
-        missing = sorted(flags for flags in logged if flags not in covered and flags != 0xFFFFFFFF)
+        missing = sorted(flags for flags in logged if flags & ~NEUTRAL not in covered and flags != 0xFFFFFFFF)
         if args.check:
             for flags in missing:
                 print(f"{flags:08x} not in the table")
