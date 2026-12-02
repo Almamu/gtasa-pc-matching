@@ -47,6 +47,8 @@ unsigned portRateQueueFlushes, portRateQueueFinishes;
 
 bool PortTakeScreenshotRequest(char *, unsigned) { return false; }
 bool PortWindowIsHeadless() { return false; }
+// the Linux hang watchdog's notes (platform/hang_watchdog.cpp, #4843): no watchdog here
+void PortWaitNote(const char *, const void *) {}
 
 namespace {
 

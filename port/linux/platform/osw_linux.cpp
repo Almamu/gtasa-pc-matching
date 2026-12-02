@@ -225,6 +225,7 @@ void psCameraShowRaster(RwCamera *camera)
     // a Wayland compositor calls a window that doesn't answer its pings for a few seconds not responding (#4742);
     // what was read waits in SDL's queue for MessageLoop, as Windows' messages wait for PeekMessage
     PortWindowKeepAlive("a frame's present");
+    PortHangBeat();
     if (FrontEndMenuManager.m_PrefsFrameLimiter || CLoadingScreen::IsActive())
         RwCameraShowRaster(camera, PSGLOBAL(m_field0), rwRASTERFLIPWAITVSYNC);
     else
@@ -1467,6 +1468,7 @@ static void HandleEvent(const PortEvent &event)
 void MessageLoop()
 {
     PortEvent event;
+    PortHangBeat();
     while (PortWindowPollEvent(&event))
         HandleEvent(event);
 
@@ -1593,6 +1595,14 @@ static void TraceGameRate()
     frames = CTimer::m_FrameCounter;
 }
 
+// the hang watchdog's line on the game (hang_watchdog.cpp, #4843)
+static void DescribeGameForHang(char *text, unsigned size)
+{
+    snprintf(text, size, "game state %u, frame %u, game time %u ms%s%s", (unsigned)gGameState,
+             (unsigned)CTimer::m_FrameCounter, (unsigned)CTimer::m_snTimeInMilliseconds,
+             FrontEndMenuManager.m_field5c ? ", in the menu" : "", CLoadingScreen::IsActive() ? ", loading" : "");
+}
+
 // A crash prints the game state and a backtrace to stderr (no Windows crash dialog to fall back on)
 static void CrashHandler(int signal)
 {
@@ -1657,6 +1667,7 @@ int main(int argc, char **argv)
         sigaction(SIGFPE, &action, NULL);
         sigaction(SIGABRT, &action, NULL);
     }
+    PortHangWatchdogStart(DescribeGameForHang);
 
     if (!PortWindowInitialise())
         return 1;

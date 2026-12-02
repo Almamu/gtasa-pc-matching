@@ -191,7 +191,15 @@ void OS_MutexDelete(OSMutex toDelete)
     delete (pthread_mutex_t *)toDelete;
 }
 
-void OS_MutexObtain(OSMutex onMutex) { pthread_mutex_lock((pthread_mutex_t *)onMutex); }
+void OS_MutexObtain(OSMutex onMutex)
+{
+    // the hang watchdog's note (#4843), only when it must wait
+    if (pthread_mutex_trylock((pthread_mutex_t *)onMutex) == 0)
+        return;
+    PortWaitNote("a render queue mutex (OS_MutexObtain)", onMutex);
+    pthread_mutex_lock((pthread_mutex_t *)onMutex);
+    PortWaitNote(NULL);
+}
 void OS_MutexRelease(OSMutex fromMutex) { pthread_mutex_unlock((pthread_mutex_t *)fromMutex); }
 
 OSSemaphore OS_SemaphoreCreate()
@@ -211,8 +219,10 @@ void OS_SemaphorePost(OSSemaphore onSem) { ((PortSemaphore *)onSem)->Post(); }
 // compositor's pings (#4742)
 void OS_SemaphoreWait(OSSemaphore forSem)
 {
+    PortWaitNote("the render queue's thread: a flush or finish (OS_SemaphoreWait)", forSem);
     while (!((PortSemaphore *)forSem)->WaitFor(100))
         PortWindowKeepAlive("a wait on the render queue");
+    PortWaitNote(NULL);
 }
 
 // PC: the render queue's thread sleeps until the main thread has work for it (#4654). Android's polls its queue with a
@@ -230,12 +240,14 @@ int queueSleeping;
 
 void PortRenderQueueSleep(bool (*hasWork)())
 {
+    PortWaitNote("work from the main thread (the render queue's sleep)");
     pthread_mutex_lock(&queueWakeMutex);
     __atomic_store_n(&queueSleeping, 1, __ATOMIC_SEQ_CST);
     while (!hasWork())
         pthread_cond_wait(&queueWakeCondition, &queueWakeMutex);
     __atomic_store_n(&queueSleeping, 0, __ATOMIC_SEQ_CST);
     pthread_mutex_unlock(&queueWakeMutex);
+    PortWaitNote(NULL);
 }
 
 void PortRenderQueueWake()

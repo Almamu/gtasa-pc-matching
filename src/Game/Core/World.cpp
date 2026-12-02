@@ -332,11 +332,40 @@ void CWorld::Remove(CEntity *pEntity)
 // Walks the sectors under the line until one blocks it. A line within a row or a column of sectors is a plain loop;
 // otherwise DiCo, the line's slope, gives the Y at which it leaves each column, and that column's run of Y tiles is
 // tested. ProcessLineOfSight walks the same way.
+#if defined(GTA_FIXES) && defined(PLATFORM_LINUX)
+void PortDescribeAddress(const void *address, char *text, unsigned size);  // port/linux/platform/hang_watchdog.cpp
+#endif
+
 bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEnd, bool bCheckBuildings,
                                    bool bCheckVehicles, bool bCheckPeds, bool bCheckObjects, bool bCheckDummies,
                                    bool bSeeThroughStuff, bool bIgnoreSomeObjectsForCamera)
 {
     AdvanceCurrentScanCode();
+#if defined(GTA_FIXES)
+    // PC's own (#4843): the walk below takes the ends to sector numbers with an int conversion, 0x80000000 for a
+    // coordinate that's not a number or beyond the int's range, and then walks some 2^31 sectors from it to the other
+    // end, testing each one's lists: minutes to hours at 100% CPU (the Linux port's hangs after 11 and 13 minutes of
+    // play). A line with an end beyond 100000 units (the map is +-3000) or not a number is taken to hit nothing; the
+    // tests are written so that a NaN fails them. The port says so, the first times, with the caller
+    if (!(vecStart.x > -100000.0f && vecStart.x < 100000.0f && vecStart.y > -100000.0f && vecStart.y < 100000.0f &&
+          vecEnd.x > -100000.0f && vecEnd.x < 100000.0f && vecEnd.y > -100000.0f && vecEnd.y < 100000.0f))
+    {
+#if defined(PLATFORM_LINUX)
+        static int said;
+        if (said < 10)
+        {
+            char caller[256];
+            said++;
+            PortDescribeAddress(__builtin_return_address(0), caller, sizeof(caller));
+            fprintf(stderr,
+                    "CWorld::GetIsLineOfSightClear: a line from (%g, %g, %g) to (%g, %g, %g), outside the world or "
+                    "not a number, taken as hitting nothing; called from %s\n",
+                    vecStart.x, vecStart.y, vecStart.z, vecEnd.x, vecEnd.y, vecEnd.z, caller);
+        }
+#endif
+        return true;
+    }
+#endif
 
     int32 nStartX = SECTOR_FROM_COORD(vecStart.x);
     int32 nStartY = SECTOR_FROM_COORD(vecStart.y);
@@ -620,6 +649,31 @@ bool CWorld::ProcessLineOfSight(const CVector &vecStart, const CVector &vecEnd, 
 
     ms_iProcessLineNumCrossings = 0;
     refEntityPtr = NULL;
+#if defined(GTA_FIXES)
+    // PC's own (#4843): the walk below takes the ends to sector numbers with an int conversion, 0x80000000 for a
+    // coordinate that's not a number or beyond the int's range, and then walks some 2^31 sectors from it to the other
+    // end, testing each one's lists: minutes to hours at 100% CPU (the Linux port's hangs after 11 and 13 minutes of
+    // play). A line with an end beyond 100000 units (the map is +-3000) or not a number is taken to hit nothing; the
+    // tests are written so that a NaN fails them. The port says so, the first times, with the caller
+    if (!(vecStart.x > -100000.0f && vecStart.x < 100000.0f && vecStart.y > -100000.0f && vecStart.y < 100000.0f &&
+          vecEnd.x > -100000.0f && vecEnd.x < 100000.0f && vecEnd.y > -100000.0f && vecEnd.y < 100000.0f))
+    {
+#if defined(PLATFORM_LINUX)
+        static int said;
+        if (said < 10)
+        {
+            char caller[256];
+            said++;
+            PortDescribeAddress(__builtin_return_address(0), caller, sizeof(caller));
+            fprintf(stderr,
+                    "CWorld::ProcessLineOfSight: a line from (%g, %g, %g) to (%g, %g, %g), outside the world or "
+                    "not a number, taken as hitting nothing; called from %s\n",
+                    vecStart.x, vecStart.y, vecStart.z, vecEnd.x, vecEnd.y, vecEnd.z, caller);
+        }
+#endif
+        return false;
+    }
+#endif
 
     int32 nStartX = SECTOR_FROM_COORD(vecStart.x);
     int32 nStartY = SECTOR_FROM_COORD(vecStart.y);

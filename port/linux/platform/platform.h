@@ -38,6 +38,21 @@ extern unsigned long long portRateCdWait, portRateCdBytes;
 extern unsigned portRateCdReads;
 unsigned long long PortNanoseconds();
 
+// ---- the hang watchdog (hang_watchdog.cpp, #4843; docs/linux-port.md, "If the game hangs") ----
+
+// Started by main once the folders are known: a report of every thread when the main thread has made no progress for
+// $GTASA_PORT_HANG_SECONDS (10 by default, 0 only on demand), and on SIGQUIT or SIGUSR1. `describe` writes the game's
+// state for it (game state, frame)
+void PortHangWatchdogStart(void (*describe)(char *text, unsigned size));
+// The main thread's progress: a turn of its loop (MessageLoop) or a frame shown (psCameraShowRaster)
+void PortHangBeat();
+// What the calling thread is about to wait on, for the report (a constant string; `object` the semaphore, mutex or
+// channel), and NULL once the wait is over
+void PortWaitNote(const char *what, const void *object = 0);
+// A code address as "<address> <function>+<offset>", named from the exe's symbols file or the library's (for a trace's
+// caller)
+void PortDescribeAddress(const void *address, char *text, unsigned size);
+
 // A test pad file's "screenshot <file>" (window_sdl2.cpp): the next swapped frame's back buffer as a PPM. The
 // renderer takes the request on its thread: true with the file's name if there is one (#4681)
 bool PortTakeScreenshotRequest(char *path, unsigned size);
