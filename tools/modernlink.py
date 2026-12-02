@@ -245,6 +245,27 @@ def run(linker, objects, libraries_, flags, output, alternates=()):
     return result.returncode, result.stdout + result.stderr
 
 
+def without_type_servers(libraries_, output):
+    """libraries_, each that has a PDB of its name beside it given as a copy in output's lib folder instead. VC7's
+    LIBCMT.LIB and LIBCPMT.LIB were compiled with /Zi, their objects' types in a PDB of the library's name
+    (f:\\vs70builds\\...\\libcmt.pdb), which lld-link also looks for beside the library: on Windows, which matches file
+    names without case, it finds deps\\vc7\\LIB\\LIBCMT.PDB (deps/ made from the original downloads or an install
+    keeps it; the prepared zip leaves .pdb files out), a VS.NET 2002 PDB it can't read, and stops ("Type server does not
+    have TPI stream", #4713, tried on Windows). Elsewhere the name's case keeps it from being found, and the debug
+    information is left out with a warning, as it is from the copy."""
+    folder = os.path.join(output, "lib")
+    given = []
+    for path in libraries_:
+        if os.path.exists(os.path.splitext(path)[0] + ".pdb"):
+            os.makedirs(folder, exist_ok=True)
+            copy = os.path.join(folder, os.path.basename(path))
+            if not os.path.exists(copy) or os.path.getmtime(copy) < os.path.getmtime(path):
+                shutil.copy2(path, copy)
+            path = copy
+        given.append(path)
+    return given
+
+
 def link(linker, objects_folder, output, compile_flags):
     """Links build/modern's objects into output/gta_sa.exe."""
     if not os.path.exists(link7.MAP):
@@ -254,7 +275,8 @@ def link(linker, objects_folder, output, compile_flags):
         sys.exit("no build/rsrc/gta_sa.res: run tools/build.py first")
     objects, archives, symbols, by_address = inputs(objects_folder, output, compile_flags)
     objects.insert(0, startup(output))
-    libs = link7.library_order([], archives + import_libraries(), True) + [DELAYIMP] + CRT_LIBRARIES
+    libs = without_type_servers(link7.library_order([], archives + import_libraries(), True) + [DELAYIMP] +
+                                CRT_LIBRARIES, output)
     exe = os.path.join(output, "gta_sa.exe")
     flags = FLAGS + [f"/OUT:{exe}", f"/MAP:{exe[:-4]}.map", "/DEBUG", f"/PDB:{exe[:-4]}.pdb"]
     code, log = run(linker, objects, libs, flags, output)
