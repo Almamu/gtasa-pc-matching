@@ -24,8 +24,11 @@ def winpath(path):
 
 def llvm_folders():
     """Where LLVM's Windows installer puts its tools (clang.exe, lld-link.exe, llvm-objcopy.exe), for the modern
-    builds (modern.py, #4713): the folder its registry key names (HKLM\\SOFTWARE\\LLVM\\LLVM, the installer's), then
-    %ProgramFiles%\\LLVM\\bin, its default. The installer leaves the PATH alone unless asked. None elsewhere."""
+    builds (modern.py, #4713): the folder its registry key names (HKLM\\SOFTWARE\\LLVM\\LLVM, the NSIS installer's,
+    LLVM-<version>-win64.exe up to LLVM 22), then the install location of an "LLVM" in Windows' list of installed
+    programs (the MSI's, LLVM-<version>-win64.msi since LLVM 23, which writes no key of its own: its uninstall entry's
+    InstallLocation, #4713 tried on Windows with 23.1.7 in a folder of its own), then %ProgramFiles%\\LLVM\\bin, both
+    installers' default. Neither installer changes the PATH unless asked. None elsewhere."""
     if not WINDOWS:
         return []
     folders = []
@@ -36,6 +39,21 @@ def llvm_folders():
                 with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\LLVM\LLVM", 0,
                                     winreg.KEY_READ | view) as key:
                     folders.append(os.path.join(winreg.QueryValueEx(key, "")[0], "bin"))
+            except OSError:
+                pass
+        uninstall = r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"
+        for root, view in ((winreg.HKEY_LOCAL_MACHINE, winreg.KEY_WOW64_64KEY),
+                           (winreg.HKEY_LOCAL_MACHINE, winreg.KEY_WOW64_32KEY), (winreg.HKEY_CURRENT_USER, 0)):
+            try:
+                with winreg.OpenKey(root, uninstall, 0, winreg.KEY_READ | view) as programs:
+                    for i in range(winreg.QueryInfoKey(programs)[0]):
+                        try:
+                            with winreg.OpenKey(programs, winreg.EnumKey(programs, i)) as program:
+                                if winreg.QueryValueEx(program, "DisplayName")[0] == "LLVM":
+                                    folders.append(os.path.join(winreg.QueryValueEx(program, "InstallLocation")[0],
+                                                                "bin"))
+                        except OSError:
+                            pass
             except OSError:
                 pass
     except ImportError:

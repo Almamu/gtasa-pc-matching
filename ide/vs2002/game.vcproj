@@ -1223,17 +1223,17 @@
 					Name="Matching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						PrecompiledHeaderThrough="Game/precompiled_placeable.h"
-						PrecompiledHeaderFile="$(IntDir)/gtasa_placeable.pch"
-						ForcedIncludeFiles="Game/precompiled_placeable.h;$(NoInherit)"/>
+						PrecompiledHeaderThrough="Game/precompiled_maths.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_maths.pch"
+						ForcedIncludeFiles="Game/precompiled_maths.h;$(NoInherit)"/>
 				</FileConfiguration>
 				<FileConfiguration
 					Name="NonMatching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						PrecompiledHeaderThrough="Game/precompiled_placeable.h"
-						PrecompiledHeaderFile="$(IntDir)/gtasa_placeable.pch"
-						ForcedIncludeFiles="Game/precompiled_placeable.h;$(NoInherit)"/>
+						PrecompiledHeaderThrough="Game/precompiled_maths.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_maths.pch"
+						ForcedIncludeFiles="Game/precompiled_maths.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
 			<File
