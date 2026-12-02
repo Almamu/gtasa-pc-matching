@@ -318,6 +318,10 @@ PLACEABLE_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_placeable.
 PLACEABLE_PCH_UNITS = [
     # MATHS_PCH_UNITS' (EMPTY_PCH_UNITS' before them): IplStore.obj's bytes 2,074 to 36, the run 404190-4043c0 in place
     "src/Game/Buildings/IplStore.cpp",
+    # SHORT_PCH_UNITS' (precompiled.h's 2 to 1 under it): 1 to 0, Weapon.h's WeaponGroupSharesAmmo, with Weapon.h
+    # included first: CPickup::IsPickUpCloseEnoughForObjects then waits for CPlaceable::GetPosition unless Placeable.h is
+    # precompiled. Camera.h, and what needs it, can't be: pickups.obj has its unread MIN_HORIZONTAL_ACCEL's _$E (rule E1)
+    "src/Game/Control/pickups.cpp",
 ]
 # the units compiled with /FI and /Yu of SHORT_PCH_HEADER, a sixth precompiled header that holds TLATE_PCH_HEADER's
 # headers without CutsceneMgr.h, weather.h, tag.h, entryexits.h, Streaming.h and shopping.h, made and used as
@@ -330,8 +334,6 @@ SHORT_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_short.h")
 SHORT_PCH_UNITS = [
     # precompiled.h's: 1 to 0, ClearEntryExitStack, with entryexits.h after PostEffects.h
     "src/Game/Control/gamelogic.cpp",
-    # precompiled.h's: 2 to 1, IsCutsceneLoaded, with CutsceneMgr.h last
-    "src/Game/Control/pickups.cpp",
     # precompiled.h's: 1 to 0, SetProcessingCutscene, with CutsceneMgr.h ahead of credits.h
     "src/Game/Control/script6.cpp",
     # precompiled.h's: 1 to 0, SetUsesCollisionRecords, with CutsceneMgr.h next to Streaming.h, after Ped.h

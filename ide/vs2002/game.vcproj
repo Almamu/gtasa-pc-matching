@@ -1472,17 +1472,17 @@
 					Name="Matching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						PrecompiledHeaderThrough="Game/precompiled_short.h"
-						PrecompiledHeaderFile="$(IntDir)/gtasa_short.pch"
-						ForcedIncludeFiles="Game/precompiled_short.h;$(NoInherit)"/>
+						PrecompiledHeaderThrough="Game/precompiled_placeable.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_placeable.pch"
+						ForcedIncludeFiles="Game/precompiled_placeable.h;$(NoInherit)"/>
 				</FileConfiguration>
 				<FileConfiguration
 					Name="NonMatching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
-						PrecompiledHeaderThrough="Game/precompiled_short.h"
-						PrecompiledHeaderFile="$(IntDir)/gtasa_short.pch"
-						ForcedIncludeFiles="Game/precompiled_short.h;$(NoInherit)"/>
+						PrecompiledHeaderThrough="Game/precompiled_placeable.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_placeable.pch"
+						ForcedIncludeFiles="Game/precompiled_placeable.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
 			<File
