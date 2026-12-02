@@ -114,7 +114,11 @@ on a copy (build/link7/gta_sa_passes.exe), how much of each of the original's se
 original's address, and the first input section that isn't (section_drift, #3736); every place where LINK's address
 for a name, commons too, minus the original's changes (drift_points); and the whole file after every pass, the
 header's too (build/link7/gta_sa_full.exe), against the compact exe: its length, headers, LINK's own data
-directories where they aren't the game's, and each section's bytes that differ (whole_file). It all goes to
+directories where they aren't the game's, and each section's bytes that differ (whole_file); then, from LINK's map,
+every function LINK lays out in another order than the original's within its object, inline copies and own functions
+alike, which source_order's counts don't see (copy_order), and how many of the code's differing bytes are in those
+functions or in pointers to them that moved with them, and how many are left, which nothing out of order explains
+(residue, #4476). It all goes to
 build/link7/:
 link.rsp (the command line), objects.txt (the order), archives/ (RenderWare's), members.txt (what each of their
 members is), aliases.obj and aliases/ (the weak externals), gta_sa.exe and its map, and data-layout.txt.
@@ -1587,6 +1591,122 @@ def source_order():
           f"{wrong} of {total_copies}")
 
 
+def link_functions(path_map):
+    """LINK's map's functions of .text proper as [(LINK's address, the original's address, name, object)], one per
+    address of LINK's: the original's address by the reference link's name for it (a static one's as
+    link_symbols names it, a C one without its first underscore). A function the reference link has no address for
+    is left out."""
+    line = re.compile(r"^ 0001:[0-9a-f]{8}\s+(\S+)\s+([0-9a-f]{8}) f (?:i )?\s*(\S+)$")
+    _, names, _ = reference_map()
+    stems = {}
+    if os.path.exists(MEMBERS):
+        with open(MEMBERS) as f:
+            for text in f:
+                key, source = text.rstrip("\n").split("\t")
+                if source.startswith("src/"):
+                    stems[key.lower()] = archives_.stem(source) + ".obj"
+    found, static = {}, False
+    with open(path_map, errors="replace") as f:
+        for text in f:
+            if text.startswith(" Static symbols"):
+                static = True
+            m = line.match(text.rstrip())
+            if not m:
+                continue
+            name, address, obj = m[1], int(m[2], 16), stems.get(m[3].lower(), m[3])
+            key = f"__local_{obj[:-4]}_{name}" if static else name
+            original = names.get(key, names.get(key[1:]) if key.startswith("_") else None)
+            # cl's objects only: a library member's names can be another member's in the reference link
+            if original is None or not 0x401000 <= original < FUNCLETS or address in found or not obj.startswith("src_"):
+                continue
+            found[address] = (address, original, name, obj)
+    return sorted(found.values())
+
+
+def copy_order(path_map):
+    """#4476/#4475: the functions LINK lays out in another order than the original's within their object, inline
+    copies and own functions alike, from LINK's map: for each object, the original's addresses of the functions LINK
+    took from it in LINK's order, and those outside their longest increasing run. source_order's counts can't see
+    these (it orders an object's own functions alone, and only asks whether a copy is in its object's span), and they
+    are what's left of the image's difference in .text (residue). Returns {original address: LINK's address} of every
+    function of .text proper LINK puts elsewhere than the original."""
+    functions = link_functions(path_map)
+    by_object = collections.defaultdict(list)
+    for address, original, name, obj in functions:
+        by_object[obj].append((address, original, name))
+    out = []
+    for obj, items in by_object.items():
+        sequence = [original for _, original, _ in items]
+        # the longest strictly increasing run, with each element's predecessor, to name those outside it
+        tails, tail_index, previous = [], [], [None] * len(sequence)
+        for i, value in enumerate(sequence):
+            k = bisect.bisect_left(tails, value)
+            previous[i] = tail_index[k - 1] if k else None
+            tails[k:k + 1], tail_index[k:k + 1] = [value], [i]
+        keep, i = set(), tail_index[-1] if tail_index else None
+        while i is not None:
+            keep.add(i)
+            i = previous[i]
+        out += [(obj, *items[i]) for i in range(len(items)) if i not in keep]
+    objects = sorted({obj for obj, *_ in out})
+    print(f"functions LINK lays out in another order than the original's within their object (copies and own): "
+          f"{len(out)} in {len(objects)} objects")
+    for obj, address, original, name in sorted(out, key=lambda o: o[2]):
+        print(f"  {obj}: {name} at {address:x}, the original's {original:x}")
+    return {original: address for address, original, _, _ in functions if address != original}
+
+
+def residue(whole, moved):
+    """#4476: the bytes of code (.text, _rwcseg) where LINK's whole file (after every pass) differs from the compact
+    exe, split into those of a function LINK puts elsewhere (moved, copy_order's: the original's range of it), those
+    of a pointer (rel32 or abs32) to such a function that has moved with it, and the rest, which no copy explains."""
+    new, sections = image(whole)
+    old, _ = image(build.REFERENCE)
+    # a function's range runs to the next input section of code, so that it takes its padding with it
+    code = sorted({address for section, address, _, _ in reference_map()[0] if section in CODE})
+    ranges = sorted((original, code[bisect.bisect_right(code, original)] if original < code[-1] else original + 16,
+                     address - original) for original, address in moved.items())
+    starts = [r[0] for r in ranges]
+
+    def delta_at(target):
+        i = bisect.bisect_right(starts, target) - 1
+        return ranges[i][2] if i >= 0 and target < ranges[i][1] else None
+
+    in_moved, pointers, left = 0, 0, []
+    for name, address, _, raw_size, raw in sections:
+        if name not in CODE:
+            continue
+        covered = set()
+        for offset in range(raw_size):
+            if new[raw + offset] == old[raw + offset]:
+                continue
+            if offset in covered:
+                pointers += 1
+                continue
+            here = address + offset
+            if delta_at(here) is not None:
+                in_moved += 1
+                continue
+            for start in range(max(offset - 3, 0), offset + 1):
+                if start + 4 > raw_size:
+                    continue
+                a, b = struct.unpack_from("<i", new, raw + start)[0], struct.unpack_from("<i", old, raw + start)[0]
+                at = address + start + 4
+                if any(d is not None and t + d == u
+                       for t, u, d in ((b, a, delta_at(b)), (at + b, at + a, delta_at(at + b)))):
+                    covered.update(o for o in range(start, start + 4) if new[raw + o] != old[raw + o])
+                    break
+            if offset in covered:
+                pointers += 1
+            else:
+                left.append(raw + offset)
+    print(f"the code's bytes that differ after every pass: {in_moved + pointers + len(left)}, of which {in_moved} in "
+          f"functions LINK puts elsewhere, {pointers} in pointers to them that moved with them, {len(left)} left")
+    for where in build.describe_offsets(new, left, 20):
+        print(f"  left: {where}")
+    return len(left)
+
+
 def link_symbols(path):
     """LINK's map's symbols by name: a public one by its own, a static one of an object of src/ by the name build.py's
     readied object gives it (__local_<stem>_<name>), as ld's map has them."""
@@ -2044,6 +2164,7 @@ def main():
         drift_points(OUTPUT[:-4] + ".map")
         postlink.run(OUTPUT, OUTPUT[:-4] + ".map", WHOLE, rewritten, folders=[build.SRC_OBJ], keep_going=True)
         whole_file(WHOLE)
+        residue(WHOLE, copy_order(OUTPUT[:-4] + ".map"))
 
 
 if __name__ == "__main__":
