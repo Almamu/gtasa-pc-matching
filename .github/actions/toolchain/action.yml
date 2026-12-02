@@ -57,7 +57,7 @@ runs:
         zip=~/gtasa-deps/gtasa-buildtools.zip
         mkdir -p ~/gtasa-deps
         if [ ! -f "$zip" ]; then
-          curl -fsSL --retry 5 --retry-all-errors --retry-max-time 300 -o "$zip" "https://gtasa.alma.mu/gtasa-buildtools.zip?v=$(cut -c1-16 config/deps-zip.sha256)"
+          curl -fsSL --retry 5 --retry-all-errors --retry-max-time 300 -o "$zip" "https://gtasa.alma.mu/gtasa-buildtools.zip?v=$(cut -c1-64 config/deps-zip.sha256)"
         fi
         if ! echo "$(cat config/deps-zip.sha256)  $zip" | sha256sum --check --status; then
           echo "::error::gtasa-buildtools.zip doesn't match config/deps-zip.sha256 (sha256 $(sha256sum "$zip" | cut -d' ' -f1))"

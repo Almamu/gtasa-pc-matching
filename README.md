@@ -47,7 +47,7 @@ cd gtasa-pc-matching
 `deps/` is gitignored: nothing of it is ever committed. Whichever way you take, the build checks each piece before it
 starts and names what's missing.
 
-**(a) The prepared zip.** [gtasa-buildtools.zip](https://gtasa.alma.mu/gtasa-buildtools.zip?v=b0b471995898c6ea) (136,589,353 bytes)
+**(a) The prepared zip.** [gtasa-buildtools.zip](https://gtasa.alma.mu/gtasa-buildtools.zip?v=b0b471995898c6ea75ee4750be2c8bfc3e3439a063eb51770ea87e9ca369638d) (136,589,353 bytes)
 holds everything the build needs, already unpacked, as `tools/package-deps.py` makes it, with VC10 for
 `tools/dual.py` as well. It's the third-party compilers and SDKs, for building only, and no game files. Its sha256 is
 in [config/deps-zip.sha256](config/deps-zip.sha256), which changes whenever the zip is updated, so check against the
@@ -55,7 +55,7 @@ one in your checkout. The download names the zip by the start of that sha256 (`?
 plain URL's old copy for a long time:
 
 ```sh
-curl -fL -o gtasa-buildtools.zip "https://gtasa.alma.mu/gtasa-buildtools.zip?v=$(cut -c1-16 config/deps-zip.sha256)"
+curl -fL -o gtasa-buildtools.zip "https://gtasa.alma.mu/gtasa-buildtools.zip?v=$(cut -c1-64 config/deps-zip.sha256)"
 echo "$(cat config/deps-zip.sha256)  gtasa-buildtools.zip" | sha256sum -c
 unzip gtasa-buildtools.zip        # in the repository's root: its paths start with deps/
 ```
