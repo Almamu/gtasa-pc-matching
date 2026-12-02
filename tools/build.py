@@ -267,6 +267,10 @@ EMPTY_PCH_UNITS = [
     # .rdata: the header-constant block after RadarBlipSpriteFilenames' strings (86695c), with specialfx.h at
     # Android's place; .bss the same, copies 1 to 1, and #4361's Pad.h line goes (rdx)
     "src/Game/FrontEnd/Radar.cpp",
+    # precompiled.h's, with Pad.h ahead of Frontend.h for its IL (FAKEMATCH #4361): 0 to 0 with Pad.h at Android's
+    # place. Timer.h is then parsed here through Frontend.h, ahead of GETTIMEINMILLISECONDS, so neither
+    # DrawContollerScreenExtraText (57d8d0) nor CheckRedefineControlInput waits for it (incB)
+    "src/Game/FrontEnd/Frontend_PC.cpp",
     "src/Game/Renderer/Sprite.cpp",  # 1 to 0, with its two FAKEMATCH (#4358) moves: AddTrilistIndices at its head (spr)
     "src/Game/Renderer/fluff.cpp",  # 1 to 0
     "src/Game/Renderer/font.cpp",  # PrintChar in place (own 1 to 0); .bss proves /Yu (pchm2)

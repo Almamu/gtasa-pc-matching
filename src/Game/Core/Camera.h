@@ -335,6 +335,7 @@ public:
                                           float &, bool, const CVector &);
     float GetPlayerVelocityFor1stPerson();
     void LoadRoutine(UInt8 *, UInt32);
+    void PrintMode();
     void KeepTrackOfTheSpeed(const CVector &TheSource, const CVector &TheTargetToLookAt, const CVector &TheUpVector,
                              const float &TrueAlpha, const float &TrueBeta, const float &TheFOV);
     bool RotCamIfInFrontCar(const CVector &TargetCoors, float TargetOrientation);
@@ -743,44 +744,6 @@ public:
     bool m_bPersistCamPos;  // 0xcee
     bool m_bPersistCamLookAt;  // 0xcef
     bool m_bForceCinemaCam;  // 0xcf0
-    // InitCameraVehicleTweaks' and ApplyVehicleCameraTweaks' settings: one per model, 0x10 bytes
-    class CVehicleCamTweak
-    {
-    public:
-        int32 m_ModelId;
-        float m_LenMod;
-        float m_TargetZMod;
-        float m_PitchMod;
-        CVehicleCamTweak() { Reset(); }
-        ~CVehicleCamTweak();
-        void Reset()
-        {
-            m_ModelId = -1;
-            m_LenMod = 1.0f;
-            m_TargetZMod = 1.0f;
-            m_PitchMod = 0.0f;
-        }
-        void Set(int32 mid, float len, float targetZMod, float pitchMod)
-        {
-            m_ModelId = mid;
-            m_LenMod = len;
-            m_TargetZMod = targetZMod;
-            m_PitchMod = pitchMod;
-        }
-    };
-    CCamera::CVehicleCamTweak m_VehicleTweaks[5];  // 0xcf4
-    bool m_bInitedVehicleCamTweaks;  // 0xd44
-    float m_VehicleTweakLenMod;  // 0xd48
-    float m_VehicleTweakTargetZMod;  // 0xd4c
-    float m_VehicleTweakPitchMod;  // 0xd50
-    int32 m_VehicleTweakLastModelId;  // 0xd54
-    float m_TimeStartFOVLO;  // 0xd58
-    float m_TimeEndFOVLO;  // 0xd5c
-    float m_FOVStartFOVLO;  // 0xd60
-    CVector m_StartPositionFOVLO;  // 0xd64
-    float m_FOVTargetFOVLO;  // 0xd70
-    bool m_bSmoothLerpFOVLO;  // 0xd74
-    bool m_bInitLockOnCam;  // 0xd75 (0xd78 bytes: Init clears them all)
     bool GetLookingLRBFirstPerson();
     bool GetLookingForwardFirstPerson();
     operator RwCamera *() { return m_pRwCamera; }
@@ -959,6 +922,39 @@ public:
     void Enable1rstPersonWeaponsCamera();
     bool GetArrPosForVehicleType(int eTypeOfVehicle, int &ArrPosResult);
     void InitialiseCameraForDebugMode();
+    // InitCameraVehicleTweaks' and ApplyVehicleCameraTweaks' settings: one per model, 0x10 bytes. The class and its
+    // data are here, ahead of InitCameraVehicleTweaks, where libGTASA's DWARF declares them (Camera.h:1034-1052, after
+    // GetGaitSway :758 and GetBlurType :764), so Camera.obj's copy of the destructor comes after theirs (509800)
+    class CVehicleCamTweak
+    {
+    public:
+        int32 m_ModelId;
+        float m_LenMod;
+        float m_TargetZMod;
+        float m_PitchMod;
+        CVehicleCamTweak() { Reset(); }
+        ~CVehicleCamTweak() {}
+        void Reset()
+        {
+            m_ModelId = -1;
+            m_LenMod = 1.0f;
+            m_TargetZMod = 1.0f;
+            m_PitchMod = 0.0f;
+        }
+        void Set(int32 mid, float len, float targetZMod, float pitchMod)
+        {
+            m_ModelId = mid;
+            m_LenMod = len;
+            m_TargetZMod = targetZMod;
+            m_PitchMod = pitchMod;
+        }
+    };
+    CCamera::CVehicleCamTweak m_VehicleTweaks[5];  // 0xcf4
+    bool m_bInitedVehicleCamTweaks;  // 0xd44
+    float m_VehicleTweakLenMod;  // 0xd48
+    float m_VehicleTweakTargetZMod;  // 0xd4c
+    float m_VehicleTweakPitchMod;  // 0xd50
+    int32 m_VehicleTweakLastModelId;  // 0xd54
     void InitCameraVehicleTweaks();
     void ApplyVehicleCameraTweaks(class CVehicle *pVehicle);
     void SetCameraDirectlyBehindForFollowPed_ForAPed_CamOnAString(CPed *pPed);
@@ -1005,15 +1001,18 @@ public:
     bool RayCastForNastyCollisionRightAboveCar(CVector *, CVector *);
     bool IsCamShakeScriptRunning();
     bool IsFOVScriptRunning();
+    // the FOV lock-on's, here as in libGTASA's DWARF (Camera.h:1061-1067)
+    float m_TimeStartFOVLO;  // 0xd58
+    float m_TimeEndFOVLO;  // 0xd5c
+    float m_FOVStartFOVLO;  // 0xd60
+    CVector m_StartPositionFOVLO;  // 0xd64
+    float m_FOVTargetFOVLO;  // 0xd70
+    bool m_bSmoothLerpFOVLO;  // 0xd74
+    bool m_bInitLockOnCam;  // 0xd75 (0xd78 bytes: Init clears them all)
     void CameraRunFOVLockOnLerp(CVector *);
     void CameraSetupFOVLockOn(CVector *, CVector *, float, float, bool);
     void ProcessFOVLockOnCam(CVector *, float, float, bool);
 };
-
-// FAKEMATCH (#4442): in the nested class in Android's header; defined here, after CCamera's, Camera.obj's copy comes
-// after GetGaitSway and GetBlurType (509800), as in the original's run. Only Camera.obj copies it. Its one symbol is
-// paid by CCam::PrintMode's declaration taken out (the DWARF's, Camera.h:297-306; PC has no such function)
-inline CCamera::CVehicleCamTweak::~CVehicleCamTweak() {}
 
 // libGTASA inlines every read, and PC's out-of-line copy 70cdd0 lands among Sprite.cpp's functions. Defined here,
 // after the class, it costs every unit reading Camera.h 3 symbols (in the class, 2: gangwars' 443de0 and Stats'
