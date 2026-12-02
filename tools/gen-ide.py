@@ -389,6 +389,10 @@ PIPES_PCH_UNIT = ("precompiled_pipes.cpp", "gtasa_pipes.pch")
 # ahead of matrix.h, for build.ENTRYEXITS_PCH_UNITS (#4475), made and used as the second is
 ENTRYEXITS_PCH_THROUGH = "Game/precompiled_entryexits.h"
 ENTRYEXITS_PCH_UNIT = ("precompiled_entryexits.cpp", "gtasa_entryexits.pch")
+# 2dEffect.cpp's own, precompiled.h's headers and handy.h, for build.EFFECT2D_PCH_UNITS (#4399), made and used as the
+# second is
+EFFECT2D_PCH_THROUGH = "Game/precompiled_2deffect.h"
+EFFECT2D_PCH_UNIT = ("precompiled_2deffect.cpp", "gtasa_2deffect.pch")
 # build.second_pch_header's file name: the header's through name and its unit
 SECOND_PCHS = {os.path.basename(build.EMPTY_PCH_HEADER): (EMPTY_PCH_THROUGH, EMPTY_PCH_UNIT),
                os.path.basename(build.MATHS_PCH_HEADER): (MATHS_PCH_THROUGH, MATHS_PCH_UNIT),
@@ -405,7 +409,8 @@ SECOND_PCHS = {os.path.basename(build.EMPTY_PCH_HEADER): (EMPTY_PCH_THROUGH, EMP
                os.path.basename(build.BUILDING_PCH_HEADER): (BUILDING_PCH_THROUGH, BUILDING_PCH_UNIT),
                os.path.basename(build.SCRIPT_PCH_HEADER): (SCRIPT_PCH_THROUGH, SCRIPT_PCH_UNIT),
                os.path.basename(build.PIPES_PCH_HEADER): (PIPES_PCH_THROUGH, PIPES_PCH_UNIT),
-               os.path.basename(build.ENTRYEXITS_PCH_HEADER): (ENTRYEXITS_PCH_THROUGH, ENTRYEXITS_PCH_UNIT)}
+               os.path.basename(build.ENTRYEXITS_PCH_HEADER): (ENTRYEXITS_PCH_THROUGH, ENTRYEXITS_PCH_UNIT),
+               os.path.basename(build.EFFECT2D_PCH_HEADER): (EFFECT2D_PCH_THROUGH, EFFECT2D_PCH_UNIT)}
 PCH_UNIT_TEXT = ("// What VS.NET 2002 makes the game's precompiled header from (/Yc of the forced include {through}, through"
                  " the\n// pragma), as tools/build.py does (pch_flags). Written by tools/gen-ide.py.\n#pragma hdrstop\n")
 VC6_CL = r"deps\vc6\BIN\CL.EXE"

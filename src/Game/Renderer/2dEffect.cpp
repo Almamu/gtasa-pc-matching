@@ -97,6 +97,27 @@ struct RoadsignAttrFileStructure
     char textTabPtr[ROADSIGN_TEXT_SIZE];
 };
 
+void CScripted2dEffects::Init()
+{
+    int i;
+
+    for (i = 0; i < MAX_NUM_SCRIPTED_EFFECTS; i++)
+    {
+        ms_activated[i] = false;
+        ScriptReferenceIndex[i] = 1;
+        ms_effectSequenceTaskIDs[i] = -1;
+        ms_userLists[i].Flush();
+        ms_effectPairs[i].Flush();
+        ms_useAgainFlags[i] = false;
+        ms_radii[i] = -1.0f;
+    }
+}
+
+CScriptedEffectPair::CScriptedEffectPair()
+{
+    Flush();
+}
+
 CScriptedEffectPair::~CScriptedEffectPair()
 {
 }
@@ -116,8 +137,36 @@ void CScriptedEffectPair::Flush()
     m_bUsePartnerImmediately = false;
 }
 
+CScriptedEffectPairs::CScriptedEffectPairs()
+{
+    Flush();
+}
+
 CScriptedEffectPairs::~CScriptedEffectPairs()
 {
+}
+
+int32 CScripted2dEffects::AddScripted2DEffect(const float fRadius)
+{
+    int32 i2dEffectID = -1;
+    int32 i;
+
+    for (i = 0; i < MAX_NUM_SCRIPTED_EFFECTS; i++)
+    {
+        if (!ms_activated[i])
+        {
+            i2dEffectID = i;
+            ms_activated[i2dEffectID] = true;
+            ms_effectSequenceTaskIDs[i2dEffectID] = -1;
+            ms_userLists[i2dEffectID].Flush();
+            ms_effectPairs[i2dEffectID].Flush();
+            ms_useAgainFlags[i2dEffectID] = false;
+            ms_radii[i2dEffectID] = fRadius;
+            break;
+        }
+    }
+
+    return i2dEffectID;
 }
 
 void CScripted2dEffects::ReturnScripted2DEffect(int32 id)
@@ -144,6 +193,14 @@ void CScriptedEffectPairs::AddPair(const CScriptedEffectPair &a)
     }
 }
 
+const CScriptedEffectPairs &CScripted2dEffects::GetEffectPairs(const C2dEffect *pEffect)
+{
+    const int index = GetIndex(pEffect);
+
+    const CScriptedEffectPairs &effectPairs = ms_effectPairs[index];
+    return effectPairs;
+}
+
 // ms_effects' index of pEffect, or -1 if it isn't a scripted effect
 int CScripted2dEffects::GetIndex(const C2dEffect *pEffect)
 {
@@ -165,6 +222,17 @@ int CScripted2dEffects::GetIndex(const C2dEffect *pEffect)
 static void *RpGeometry2dEffectConstructor(void *pGeometry, RwInt32 offset, RwInt32 size)
 {
     *RWPLUGINOFFSET(void *, pGeometry, g2dEffectPluginOffset) = NULL;
+    return pGeometry;
+}
+
+static void *RpGeometry2dEffectDestructor(void *pGeometry, RwInt32 offset, RwInt32 size)
+{
+    for (int32 i = 0; i < RpGeometryGetNum2dEffects((RpGeometry *)pGeometry); i++)
+        RpGeometryGet2dEffect((RpGeometry *)pGeometry, i)->Shutdown();
+
+    if (*RWPLUGINOFFSET(void *, pGeometry, g2dEffectPluginOffset))
+        CMemoryMgr::Free(*RWPLUGINOFFSET(void *, pGeometry, g2dEffectPluginOffset));
+
     return pGeometry;
 }
 
@@ -454,6 +522,19 @@ static RwInt32 RpGeometry2dEffectStreamGetSize(const void *pData, RwInt32 offset
     return -1;
 }
 
+bool C2dEffect::PluginAttach()
+{
+    int plugInSize = sizeof(void *);
+
+    g2dEffectPluginOffset = RpGeometryRegisterPlugin(plugInSize, rwID_2DEFFECTPLUGIN, RpGeometry2dEffectConstructor,
+                                                     RpGeometry2dEffectDestructor, RpGeometry2dEffectCopy);
+
+    RpGeometryRegisterPluginStream(rwID_2DEFFECTPLUGIN, RpGeometry2dEffectStreamRead, RpGeometry2dEffectStreamWrite,
+                                   RpGeometry2dEffectStreamGetSize);
+
+    return g2dEffectPluginOffset != -1;
+}
+
 // The roadsign flags' 2-bit fields: lines 1-4 (0 means 4), letters per line 2, 4, 8 or 16 (0 means 16), and the
 // palette
 uint16 C2dEffect::Roadsign_GetNumLinesFromFlags(CRoadsignAttrFlags rsFlags)
@@ -526,92 +607,4 @@ uint16 C2dEffect::Roadsign_GetPaletteIDFromFlags(CRoadsignAttrFlags rsFlags)
     }
 
     return palID;
-}
-
-// FAKEMATCH (#4399): libGTASA has this constructor in class in 2DEffect.h. Defined here, it comes out where the
-// original's 2dEffect.obj has it (6fa6d0, ahead of Init); in class it inlines the later Flush and waits until last.
-inline CEffectUserList::CEffectUserList()
-{
-    Flush();
-}
-
-void CScripted2dEffects::Init()
-{
-    int i;
-
-    for (i = 0; i < MAX_NUM_SCRIPTED_EFFECTS; i++)
-    {
-        ms_activated[i] = false;
-        ScriptReferenceIndex[i] = 1;
-        ms_effectSequenceTaskIDs[i] = -1;
-        ms_userLists[i].Flush();
-        ms_effectPairs[i].Flush();
-        ms_useAgainFlags[i] = false;
-        ms_radii[i] = -1.0f;
-    }
-}
-
-CScriptedEffectPair::CScriptedEffectPair()
-{
-    Flush();
-}
-
-CScriptedEffectPairs::CScriptedEffectPairs()
-{
-    Flush();
-}
-
-int32 CScripted2dEffects::AddScripted2DEffect(const float fRadius)
-{
-    int32 i2dEffectID = -1;
-    int32 i;
-
-    for (i = 0; i < MAX_NUM_SCRIPTED_EFFECTS; i++)
-    {
-        if (!ms_activated[i])
-        {
-            i2dEffectID = i;
-            ms_activated[i2dEffectID] = true;
-            ms_effectSequenceTaskIDs[i2dEffectID] = -1;
-            ms_userLists[i2dEffectID].Flush();
-            ms_effectPairs[i2dEffectID].Flush();
-            ms_useAgainFlags[i2dEffectID] = false;
-            ms_radii[i2dEffectID] = fRadius;
-            break;
-        }
-    }
-
-    return i2dEffectID;
-}
-
-const CScriptedEffectPairs &CScripted2dEffects::GetEffectPairs(const C2dEffect *pEffect)
-{
-    const int index = GetIndex(pEffect);
-
-    const CScriptedEffectPairs &effectPairs = ms_effectPairs[index];
-    return effectPairs;
-}
-
-static void *RpGeometry2dEffectDestructor(void *pGeometry, RwInt32 offset, RwInt32 size)
-{
-    for (int32 i = 0; i < RpGeometryGetNum2dEffects((RpGeometry *)pGeometry); i++)
-        RpGeometryGet2dEffect((RpGeometry *)pGeometry, i)->Shutdown();
-
-    if (*RWPLUGINOFFSET(void *, pGeometry, g2dEffectPluginOffset))
-        CMemoryMgr::Free(*RWPLUGINOFFSET(void *, pGeometry, g2dEffectPluginOffset));
-
-    return pGeometry;
-}
-
-bool C2dEffect::PluginAttach()
-{
-    int plugInSize = sizeof(void *);
-
-    g2dEffectPluginOffset = RpGeometryRegisterPlugin(plugInSize, rwID_2DEFFECTPLUGIN, RpGeometry2dEffectConstructor,
-                                                     RpGeometry2dEffectDestructor, RpGeometry2dEffectCopy);
-
-    RpGeometryRegisterPluginStream(rwID_2DEFFECTPLUGIN, RpGeometry2dEffectStreamRead, RpGeometry2dEffectStreamWrite,
-                                   RpGeometry2dEffectStreamGetSize);
-
-    return g2dEffectPluginOffset != -1;
 }

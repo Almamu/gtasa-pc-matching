@@ -440,6 +440,27 @@
 						ForcedIncludeFiles="Game/precompiled_entryexits.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
+			<File
+				RelativePath="precompiled_2deffect.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_2deffect.pch"
+						ForcedIncludeFiles="Game/precompiled_2deffect.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_2deffect.pch"
+						ForcedIncludeFiles="Game/precompiled_2deffect.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
 		</Filter>
 		<Filter
 			Name="Animation">
@@ -2938,6 +2959,22 @@
 			Name="Renderer">
 			<File
 				RelativePath="..\..\src\Game\Renderer\2dEffect.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_2deffect.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_2deffect.pch"
+						ForcedIncludeFiles="Game/precompiled_2deffect.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_2deffect.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_2deffect.pch"
+						ForcedIncludeFiles="Game/precompiled_2deffect.h;$(NoInherit)"/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Renderer\2DEffect.h">
@@ -3907,6 +3944,9 @@
 		</Filter>
 		<File
 			RelativePath="..\..\src\Game\precompiled.h">
+		</File>
+		<File
+			RelativePath="..\..\src\Game\precompiled_2deffect.h">
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_anim.h">
