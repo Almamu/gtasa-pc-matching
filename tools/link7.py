@@ -1127,7 +1127,8 @@ def derive_response():
     result, weak, previous = [], {}, None
     for line in lines:
         if line.startswith("/LIBPATH:"):
-            result.append("/LIBPATH:" + local(line[len("/LIBPATH:"):]))
+            # crt_library quotes its path (#4837: the folder may have a space); link/gta_sa.rsp has it relative, unquoted
+            result.append("/LIBPATH:" + local(line[len("/LIBPATH:"):].strip('"')))
             continue
         if line.startswith("/"):
             result.append(line)

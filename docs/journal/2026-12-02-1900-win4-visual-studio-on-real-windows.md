@@ -52,3 +52,8 @@ the project and stopped there, with the source, call stack and locals from lld-l
 was stopped. The user's `GTA San Andreas User Files` and registry key weren't touched (the run stops before
 WinMain's first call). Started from the exe alone, its working directory isn't the game's and the loader stops at
 `vorbisfile.dll`.
+
+**After main's #4826:** its `--check-response` (run by `link7.py --nonmatching --check`) derived `/LIBPATH:` from
+the link's response file by dropping the first two characters of a Windows path, which #4837 had since quoted
+(`/LIBPATH:"Z:\...\crt"`), so the derived line came out as `..\..\:\...\crt"` against the checked-in `crt`. main
+itself had the two together without a gates run; derive_response now strips the quotes first.
