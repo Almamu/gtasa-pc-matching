@@ -626,7 +626,12 @@ nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux -DG
   that frame takes 15.6 ms. Mesa's own cache alone gives 2.6 ms for the pipelines but doesn't save shaderc's compiles. Frame rate with the limiter off: Vulkan 112 / GL 114 fps in grove-noon, 120 / 121
   on the skyline: PC's `Idle` timing caps both, as above; the queue's thread works longer a frame on Vulkan (2.1 ms
   against 1.2) and the main thread waits about 0.7 ms a frame more for it at the swap, with no effect on the rate.
-- **Not yet** (#4687's sub-issues): NVIDIA and Intel GPUs; macOS (MoltenVK, on hold): its portability subset has no
+- **Side by side on the real GPU** (#4719, 2026-12-02): all 28 scenes (the fx-* and underwater ones too) on RADV
+  and radeonsi, i386 and x86-64, against each other and wine's D3D9: the two architectures give the same pictures on
+  each renderer (|A-B| 0.0-1.5: peds, fence dots, the neon's blink phase), and Vulkan is no further from D3D9 than
+  GL. Two x86-64-only faults were found and fixed on the way (a pad's stick held down, UV animation's parametric
+  frames: [x86-64](#x86-64)); the journal has the table and a free play (cutscene, photo, driving, save, cross-loads).
+- **Not yet** (#4687's sub-issues): NVIDIA and Intel GPUs; macOS (MoltenVK, on hold; Metal is the plan, #4680): its portability subset has no
   triangle fans, which `rqDraw` uses for `RDM_TriFan` and `RDM_Quads` (`RQVKBuffer.cpp`'s topology), so those must
   become lists there; a list of the pipelines seen to make them all at the start (on RADV only a cold start's first world
   frame pays, once); and `VK_EXT_vertex_input_dynamic_state` to cut the
@@ -794,8 +799,8 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   `m_NewJoyState` and the sticks each frame. DirectInput names its properties by small integers cast to a GUID
   reference (`MAKEDIPROP(4)` is `DIPROP_RANGE`); the stand-in `dinput.h` makes them objects of their own instead,
   since clang took the device's `&property != &DIPROP_RANGE` against a reference to address 4 as always true on
-  x86-64 and arm64 ([x86-64](#x86-64), #4719). A pad SDL knows as a **game controller** is given as the pad PC's defaults
-  and menus are written for, a PlayStation 2 pad on a USB adapter (`UpdateJoyInConfigMenus_ButtonDown` names its
+  x86-64 and arm64 ([x86-64](#x86-64), #4719). A pad SDL knows as a **game controller** is given as the pad PC's
+  defaults and menus are written for, a PlayStation 2 pad on a USB adapter (`UpdateJoyInConfigMenus_ButtonDown` names its
   buttons): button 1 the east face button (circle), 2 south (cross), 3 west (square), 4 north (triangle), 5 and 6 the
   left and right triggers (L2, R2, held past 0.3), 7 and 8 the shoulders (L1, R1), 9 back (select), 10 and 11 the
   stick clicks (L3, R3), 12 start, 13-16 the d-pad's up, right, down and left; the left stick is X and Y, the right
@@ -1461,6 +1466,13 @@ no assembly. What #4659 added:
   scales to 16.4 (more than full travel) on the left stick's both axes. The property ids are real `GUID` objects now
   (`PortDIPropRange` ...), compared by address as before. `guiddef.h`'s `GUID` was 24 bytes under LP64 (`Data1` a
   64-bit `unsigned long`); it is 16 as on Windows, with a `static_assert`.
+- **UV animation's parametric frames** (#4719): the Four Dragons' neon signs (`sign_neondollar&star`, the lights'
+  `ab_optilite`) stayed dark and still on x86-64. `RpUVAnimParamKeyFrameApply` (`plugin/uvanim/param.c`) and the
+  SDK's `RpUVAnimParamKeyFrameToMatrixMacro` (used by `RpMaterialUVAnimApplyUpdate`) read the interpolated frame
+  through `RpUVAnimKeyFrame`, whose data is at the interpolated frame's offset only with 4-byte pointers (8 and 8;
+  12 and 16 with 8-byte ones), so each field came one float early (s0 read theta, the translation the skew). Under
+  `GTA_PORT` they read `RpUVAnimInterpFrame`'s own data (the macro is given the address that puts its data there);
+  the matching builds keep the original text.
 
 Measured (2026-11-30, llvmpipe on Xvfb, in the bwrap sandbox): the x86-64 build compiles every unit with no
 error; windowed, `GTASA_PORT_PLAY` plays both movies with their sound, loads and runs into the game (state 9: the
