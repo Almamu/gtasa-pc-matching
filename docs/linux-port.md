@@ -1519,9 +1519,25 @@ At the laptop's frame rates the port is as hazy as real D3D9 (laptop 137 and 125
 laptop's (8x8 13-15) as the laptop's two GPUs are from each other (15.1). The rain is random from frame to frame, so
 that is the floor. At 30 fps it is 23-34, as far off as lx43's port and wine frames were. With `AddRain` run on one frame in three at 90 fps, the haze is back
 to the 30 fps one, so the extra haze is all `AddRain`'s particles. Above about 90 fps it stops growing. Not a renderer
-difference, and nothing changed: compare grove-rain only at the same frame rate. A fix (adding the particles by the
-time step) would change how PC's rain looks at every frame rate but one, so it isn't a `GTA_FIXES` entry unless
-asked for.
+difference: compare grove-rain only at the same frame rate, and with `GTA_FIXES` off.
+
+**The rain's frame-rate fix** (#4799, lx49; asked for by the user). Under `GTA_FIXES` (the ports' default),
+`CWeather::AddRain` adds its haze sprite and drops once per 2.0 of time step (1/25 s, the rate PC's default frame
+limiter gives: its 1000/30 ms wait plus the vsync flip land on 25 fps, as the port with the limiter on does) instead of
+once a frame, the fraction carried to the next frame, so the limiter's look is kept at every frame rate. The streaks
+and the sand storm's particles are as they were. Same rig as above (x64 port, RX 5700 XT, GL ES 2), 2 runs of 6 frames
+at each rate, lightning flashes (mean over 170) left out:
+
+| frame rate | `GTA_FIXES` on: median (range) | `GTA_FIXES` off |
+|---|---|---|
+| 25 | 96.9 (92.7-111.9) | 101.0 (92.1-112.8) |
+| 30 | 96.0 (92.5-103.6) | 99.1 (94.1-110.0) |
+| 60 | 96.5 (89.7-123.5) | 121.4 (103.9-126.5) |
+| 90 | 98.1 (90.9-116.6) | 132.3 (117.5-158.9) |
+| 103-108 (no limit) | 95.5 (90.0-120.3) | 131.5 (113.1-144.9) |
+
+With the fix the haze is the same from 25 fps to no limit (medians 95.5-98.1); without it, it grows with the frame
+rate as before. The laptop's D3D9 frames (#4798, 81 and 90 fps) were with PC's exe, so they keep the hazy look.
 
 Also still open: the gamma ramp by eye.
 

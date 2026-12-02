@@ -41,9 +41,9 @@ build/gta_sa_normal.symbols.txt (linksymbols.py, #4750).
 the compact one, the game's headers, the file's end) is tools/postlink.py's run(), which is also the post-build step
 for a link by LINK 7.0.
 
---link7 links with VS.NET 2002's LINK.EXE 7.0 instead of ld, as the original was (#3736): the script is written as
-ever, but tools/link7.py links the objects from it (link7.script_reference), and postlink.py's passes run on LINK's exe
-and map. It's off by default, as LINK's link doesn't match yet (the function order, #3750). In place of ld's map it
+--link7 links with VS.NET 2002's LINK.EXE 7.0 instead of ld, as the original was (#3736): tools/link7.py links the
+objects from the checked-in response file, link/gta_sa.rsp (link7.link_response, #4816), and the script is written as
+ever only for its layout's map (below). postlink.py's passes run on LINK's exe and map. It's off by default, as LINK's link doesn't match yet (the function order, #3750). In place of ld's map it
 writes the script's layout as ld's map has it (link7.write_layout) where that map would be, build/obj/gta_sa.map,
 which try-func.py, check-relocation.py, bss-order.py, data-coverage.py, link7.py and ide.py read, so they work after
 either link. With --nonmatching, it's link7.py --nonmatching's link of the non-matching build by LINK, in
@@ -288,6 +288,11 @@ EMPTY_PCH_UNITS = [
 # one, on d488e073d. Journals: docs/journal/2026-11-29-0140-wp6-*, 2026-11-29-*-cpo6-maths-*
 MATHS_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_maths.h")
 MATHS_PCH_UNITS = [
+    # PLACEABLE_PCH_UNITS' (2 to 0 here): with Pad.h read after IplStore.h for its IL (FAKEMATCH #4829), the unit parses
+    # Placeable.h itself past CVector2D(CVector)'s .pch offset, so CSimpleTransform::GetTranslate, CMatrix::GetTranslate,
+    # CPlaceable::GetPosition and GetLodDistanceUnscaled come out as the original's (404380-4043b0); under the placeable
+    # header CMatrix's always comes first (lk1, #4475)
+    "src/Game/Buildings/IplStore.cpp",
     # NO_PCH_UNITS' (copies 9 to 3 without the .pch, pcho): 1 to 0, InitSlerp
     "src/Game/Animation/AnimBlendNode.cpp",
     # precompiled.h's (2 to 2 under it, 1 under the empty header or none, with ReturnFloat after TimeCycle.h): 2 to 0,
@@ -324,15 +329,12 @@ TLATE_PCH_UNITS = [
     "src/Game/Control/record.cpp",  # 1 to 0
 ]
 # the units compiled with /FI and /Yu of PLACEABLE_PCH_HEADER, a fifth precompiled header that holds the maths headers
-# and Placeable.h, made and used as EMPTY_PCH_HEADER is (#3751, draft for the user's ruling). The original's copies of
-# CSimpleTransform::GetTranslate and CPlaceable::GetPosition (404380, 4043a0) come where only a precompiled Placeable.h
-# puts them, but Collision.cpp and TimeCycle.cpp get worse with it in MATHS_PCH_HEADER (copies 1 to 4 and 0 to 1), so it
-# can't be the maths header's. The numbers are LINK 7 image bytes against the patched exe, on 3a84264a8. Journal:
-# docs/journal/2026-11-29-*-pcl-placeable-*
+# and Placeable.h, made and used as EMPTY_PCH_HEADER is (#3751, draft for the user's ruling). It was made for IplStore.cpp
+# (404380, 4043a0), which is back on MATHS_PCH_HEADER since #4829's Pad.h line; Collision.cpp and TimeCycle.cpp get
+# worse with Placeable.h in MATHS_PCH_HEADER (copies 1 to 4 and 0 to 1), so it can't be the maths header's.
+# Journals: docs/journal/2026-11-29-*-pcl-placeable-*, docs/journal/*-lk1-iplstore-*
 PLACEABLE_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_placeable.h")
 PLACEABLE_PCH_UNITS = [
-    # MATHS_PCH_UNITS' (EMPTY_PCH_UNITS' before them): IplStore.obj's bytes 2,074 to 36, the run 404190-4043c0 in place
-    "src/Game/Buildings/IplStore.cpp",
     # SHORT_PCH_UNITS' (precompiled.h's 2 to 1 under it): 1 to 0, Weapon.h's WeaponGroupSharesAmmo, with Weapon.h
     # included first: CPickup::IsPickUpCloseEnoughForObjects then waits for CPlaceable::GetPosition unless Placeable.h is
     # precompiled. Camera.h, and what needs it, can't be: pickups.obj has its unread MIN_HORIZONTAL_ACCEL's _$E (rule E1)
@@ -1933,17 +1935,17 @@ def link(files, placed, linked, output, name="", rewritten=None, compact=None):
 
 
 def link_with_link7(files, placed):
-    """--link7: the matching link by LINK 7.0 (link7.py) instead of ld, from the script and the objects ld would have
-    been given. Returns LINK's exe and its map."""
+    """--link7: the matching link by LINK 7.0 (link7.py) instead of ld, from the checked-in response file
+    (link/gta_sa.rsp, link7.link_response, #4816). Returns LINK's exe and its map."""
     import link7
 
+    # not for the link: the script's layout where ld's map would be, for the tools that read it (try-func.py,
+    # check-relocation.py ...), written before the link so that a failed link leaves no ld map of an earlier build
     script = link_with_ld(files, None, placed, True, True, run=False)
-    # where ld's map would be, for the tools that read it: before the link, which reads build/obj/gta_sa.map's name
-    # for nothing (it's given script_reference), so that a failed link leaves no ld map of an earlier build behind
     left = link7.write_layout(script, REFERENCE_LINK[:-4] + ".map")
     if left:
         sys.exit(f"link7.write_layout couldn't work out {left} of the script's names")
-    link7.link(reference=link7.script_reference(script))
+    link7.link_response()
     return link7.OUTPUT, link7.OUTPUT[:-4] + ".map"
 
 

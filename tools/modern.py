@@ -105,7 +105,10 @@ FLAGS = ["--target=i686-pc-windows-msvc", "-fms-extensions", "-fms-compatibility
 # the Linux port found (port/linux/CMakeLists.txt)
 CPP_FLAGS = ["-xc++", "-std=c++14", "-fno-threadsafe-statics", "-fno-sized-deallocation", "-fno-exceptions",
              "-fno-rtti", "-fno-strict-return"]
-C_FLAGS = ["-xc"]
+# a C pointer passed as another type's (d3d9device.c's RwUInt32 * as a DWORD *, effectPipesD3D9.c's DWORD tables as
+# RwUInt32 *: the same 32 bits to cl) is a warning to cl and to clang 21 (the devenv's), an error to clang 23 (LLVM's
+# Windows installer 23.1.7, #4713): made a warning again
+C_FLAGS = ["-xc", "-Wno-error=incompatible-pointer-types"]
 # --x64 (#4421): a port build (GTA_PORT: what src/ changes for the ports, never defined by a matching build), and what
 # isn't 64-bit clean in it: a pointer held in or made from a 32-bit integer, and a 64-bit value (size_t, a pointer
 # difference) stored in a 32-bit one
@@ -347,7 +350,8 @@ def main():
                                            "the one next to clang)")
     parser.add_argument("--clang", default=os.environ.get("GTASA_CLANG"),
                         help="the clang to run (default: GTASA_CLANG, else clang on the PATH, else LLVM's Windows "
-                             "installer's: its registry key's folder or %%ProgramFiles%%\\LLVM\\bin)")
+                             "installer's: its registry key's or install location's folder, or "
+                             "%%ProgramFiles%%\\LLVM\\bin)")
     parser.add_argument("--jobs", type=int, default=os.cpu_count() or 4)
     parser.add_argument("--syntax-only", action="store_true", help="check the files, without writing objects")
     parser.add_argument("--errors", type=int, default=15, help="how many of the most common errors to print")
