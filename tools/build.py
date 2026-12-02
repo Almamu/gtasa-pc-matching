@@ -69,11 +69,11 @@ without the six headers they parse themselves (src/Game/precompiled_short.h, #37
 seventh, the sixth's without Renderer.h and with the maths headers first (src/Game/precompiled_mfirst.h, #3751),
 those of VTIMER_PCH_UNITS with an eighth, the sixth's without five more and with Vector2D.h and Timer.h after Vector.h
 (src/Game/precompiled_vtimer.h, #3751), those of ANIM_PCH_UNITS with a ninth, the sixth's with the animation headers
-ahead of AnimManager.h (src/Game/precompiled_anim.h, #3751), those of STREAMING_PCH_UNITS with a tenth,
-precompiled.h's in streaming.obj's copy order (src/Game/precompiled_streaming.h, #4475), those of MTIMER_PCH_UNITS with
-an eleventh, the fourth's with Timer.h after matrix.h and shopping.h ahead of Streaming.h
-(src/Game/precompiled_mtimer.h, #4475), TaskAttack.cpp (TASKATTACK_PCH_UNITS) with one of its own, precompiled.h's and
-ColModel.h, Placeable.h and <vector> (src/Game/precompiled_taskattack.h, #4475), Collision.cpp
+ahead of AnimManager.h and without Draw.h and matrix.h (src/Game/precompiled_anim.h, #3751, #4435), those of
+STREAMING_PCH_UNITS with a tenth, precompiled.h's in streaming.obj's copy order (src/Game/precompiled_streaming.h,
+#4475), those of MTIMER_PCH_UNITS with an eleventh, the fourth's with Timer.h after matrix.h and shopping.h ahead of
+Streaming.h (src/Game/precompiled_mtimer.h, #4475), TaskAttack.cpp (TASKATTACK_PCH_UNITS) with one of its own,
+precompiled.h's and ColModel.h, Placeable.h and <vector> (src/Game/precompiled_taskattack.h, #4475), Collision.cpp
 (COLLISION_PCH_UNITS) with one of its own, the maths headers with Draw.h and Timer.h first
 (src/Game/precompiled_collision.h, #4475), Building.cpp (BUILDING_PCH_UNITS)
 with one of its own, precompiled.h's and Placeable.h and Pools.h (src/Game/precompiled_building.h, #4475),
@@ -390,15 +390,16 @@ VTIMER_PCH_UNITS = [
     "src/Game/Renderer/PostEffects.cpp",
 ]
 # the units compiled with /FI and /Yu of ANIM_PCH_HEADER, a ninth precompiled header that holds SHORT_PCH_HEADER's
-# headers with AnimBlendAssocGroup.h, List.h, Quaternion.h, AnimBlendHierarchy.h and AnimBlendAssociation.h ahead of
-# AnimManager.h, made and used as EMPTY_PCH_HEADER is (#3751, standing approval (2)): AnimManager.obj's copy run is
-# those headers' records in that order. .bss the same. Numbers as SHORT_PCH_UNITS', on 94947346d. Journal:
-# docs/journal/2026-11-30-*-fpc-*
+# headers without Draw.h and matrix.h, with AnimBlendAssocGroup.h, List.h, Quaternion.h, AnimBlendHierarchy.h and
+# AnimBlendAssociation.h ahead of AnimManager.h, made and used as EMPTY_PCH_HEADER is (#3751, standing approval (2)):
+# AnimManager.obj's copy run is those headers' records in that order, and without Draw.h and matrix.h the unit's own
+# functions come after all of them (#4435). .bss the same. Numbers as SHORT_PCH_UNITS', on 94947346d. Journal:
+# docs/journal/2026-11-30-*-fpc-*, docs/journal/2026-12-02-*-incA-*
 ANIM_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_anim.h")
 ANIM_PCH_UNITS = [
     # SHORT_PCH_UNITS' (TLATE's 14 to 8, short's 9 to 5): 5 to 0, AddListLink, CQuaternion::Invert,
-    # CAnimBlendStaticAssociation::SetFlag, CAnimBlendAssociation's SetFlags and GetList, with AtomicModelInfo.h first
-    # (FAKEMATCH #4435)
+    # CAnimBlendStaticAssociation::SetFlag, CAnimBlendAssociation's SetFlags and GetList; Draw.h and matrix.h out of
+    # the list in place of an IL-only AtomicModelInfo.h line (#4435)
     "src/Game/Animation/AnimManager.cpp",
 ]
 # the units compiled with /FI and /Yu of STREAMING_PCH_HEADER, a tenth precompiled header that holds precompiled.h's
