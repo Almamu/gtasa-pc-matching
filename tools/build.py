@@ -81,9 +81,10 @@ script.cpp (SCRIPT_PCH_UNITS) with one of its own, the sixth's with Pad.h and Ti
 (src/Game/precompiled_script.h, #4475), CustomBuildingDNPipeline.cpp (PIPES_PCH_UNITS) with
 one of its own, precompiled.h's with CustomPipelinesCommon.h before CustomCarEnvMapPipeline.h (src/Game/precompiled_pipes.h,
 #4475), entryexits.cpp (ENTRYEXITS_PCH_UNITS) with one of its own, precompiled.h's without entryexits.h,
-ColStore.h and loadingscreen.h and with Vector2D.h ahead of matrix.h (src/Game/precompiled_entryexits.h, #4475), and
+ColStore.h and loadingscreen.h and with Vector2D.h ahead of matrix.h (src/Game/precompiled_entryexits.h, #4475),
 2dEffect.cpp (EFFECT2D_PCH_UNITS) with one of its own, precompiled.h's and handy.h (src/Game/precompiled_2deffect.h,
-#4399).
+#4399), and ControllerConfig.cpp (CONTROLLERCONFIG_PCH_UNITS) with one of its own, precompiled.h's and
+AnimBlendAssociation.h (src/Game/precompiled_controllerconfig.h, #4405).
 --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py) compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled
 header that file's text instead, for experiments only (2026-11-20, pchbss): its `#include "..."` lines are found from
 src/, and what they reach of src/ is in the cache keys (pch_digest).
@@ -516,6 +517,16 @@ EFFECT2D_PCH_UNITS = [
     # precompiled.h's: own functions 2 out to 0 (RpGeometry2dEffectDestructor, PluginAttach) with the unit in
     # libGTASA's order, so CEffectUserList()'s definition in 2dEffect.cpp (FAKEMATCH #4399) can go
     "src/Game/Renderer/2dEffect.cpp",
+]
+# the units compiled with /FI and /Yu of CONTROLLERCONFIG_PCH_HEADER, a precompiled header of ControllerConfig.cpp's
+# own that holds precompiled.h's headers and then AnimBlendAssociation.h, made and used as EMPTY_PCH_HEADER is (#4405,
+# the user's go-ahead for measured .pch-list changes, 2026-12-01): its symbols put GetControllerSettingTextKeyBoard's
+# (52fe10) key symbols back where Ped.h's include of the header had them, so FAKEMATCH #4405's invented count payment
+# goes. .bss the same
+CONTROLLERCONFIG_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_controllerconfig.h")
+CONTROLLERCONFIG_PCH_UNITS = [
+    # precompiled.h's, with FAKEMATCH #4405's 44-symbol enum: 52fe10's room -7..+1; here, without it: -6..+12
+    "src/Game/Core/ControllerConfig.cpp",
 ]
 # what every compile that makes a precompiled header holds, in every process of the worktree (pch_lock)
 PCH_LOCK = "pch.lock"
@@ -1085,7 +1096,8 @@ def second_pch_header(source):
     COLLISION_PCH_HEADER for COLLISION_PCH_UNITS, BUILDING_PCH_HEADER for
     BUILDING_PCH_UNITS, SCRIPT_PCH_HEADER for SCRIPT_PCH_UNITS,
     PIPES_PCH_HEADER for PIPES_PCH_UNITS, ENTRYEXITS_PCH_HEADER for ENTRYEXITS_PCH_UNITS, EFFECT2D_PCH_HEADER for
-    EFFECT2D_PCH_UNITS, else None (source: a path, or one relative to the root)."""
+    EFFECT2D_PCH_UNITS, CONTROLLERCONFIG_PCH_HEADER for CONTROLLERCONFIG_PCH_UNITS, else None (source: a path, or one
+    relative to the root)."""
     if uses_empty_pch(source):
         return EMPTY_PCH_HEADER
     relative = os.path.relpath(os.path.join(ROOT, source), ROOT).replace(os.sep, "/")
@@ -1121,6 +1133,8 @@ def second_pch_header(source):
         return ENTRYEXITS_PCH_HEADER
     if relative.lower() in {unit.lower() for unit in EFFECT2D_PCH_UNITS}:
         return EFFECT2D_PCH_HEADER
+    if relative.lower() in {unit.lower() for unit in CONTROLLERCONFIG_PCH_UNITS}:
+        return CONTROLLERCONFIG_PCH_HEADER
     return None
 
 
