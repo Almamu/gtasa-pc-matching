@@ -214,7 +214,8 @@ def run_windows_once(exe, scene, out, work, save=False, load=None, renderer=None
     saved after that and copied to <out>/<scene>-windows.b. load: that file is slot 0, the hook loads it from the
     main menu, and what it reports 100 frames into the game is returned instead of a frame. renderer: the clang exe's
     (d3d9, opengl, vulkan: $GTASA_SCENE_RENDERER, its dialog OK'd at once, no intro); the frame is
-    <out>/<scene>-<label>.ppm, the hook's frame rate (.fps) and the renderer's log beside it."""
+    <out>/<scene>-<label>.ppm, the hook's frame rate (.fps), the renderer's log and Vulkan's shader flag sets
+    (-shaders.txt, for vkspirv.py --merge) beside it."""
     os.makedirs(out, exist_ok=True)
     os.makedirs(work, exist_ok=True)
     template = os.path.join(work, "wine-template")
@@ -229,8 +230,9 @@ def run_windows_once(exe, scene, out, work, save=False, load=None, renderer=None
     env["GTASA_SCENE_READY"] = "Z:" + ready.replace("/", "\\")
     if renderer:
         env.update(GTASA_SCENE_RENDERER=renderer, GTASA_SCENE_NODIALOG="1", GTASA_SCENE_NOINTRO="1")
-        log = os.path.abspath(os.path.join(out, f"{scene}-{label}-renderer.log"))
-        env["GTASA_PORT_LOG"] = "Z:" + log.replace("/", "\\")
+        for name, suffix in (("GTASA_PORT_LOG", "renderer.log"), ("GTASA_PORT_VULKAN_SHADER_LOG", "shaders.txt")):
+            path = os.path.abspath(os.path.join(out, f"{scene}-{label}-{suffix}"))
+            env[name] = "Z:" + path.replace("/", "\\")
     # wine's Vulkan on lavapipe, never one of the machine's GPUs; its GL is llvmpipe already (Xvfb)
     lavapipe = os.environ.get("GTASA_WINE_VK_DRIVER_FILES", LAVAPIPE_X64)
     if os.path.exists(lavapipe):
@@ -303,7 +305,7 @@ def run_linux(game_path, scene, out, save=False, load=None, renderer=None, gpu=F
     ($GTASA_RENDERER), named in the frames' files (<out>/<scene>-linux-<renderer>.ppm); the selection window is skipped
     either way ($GTASA_PORT_SELECT=skip). gpu: on the machine's GPU (#4689): SDL's offscreen driver, no Xvfb and no
     window shot, /dev/dri alone in the sandbox's /dev, Vulkan on $GTASA_GPU_VK_DRIVER_FILES if set (the frames
-    <out>/<scene>-linux-<renderer>-gpu.ppm)."""
+    <out>/<scene>-linux-<renderer>-gpu.ppm). Vulkan's shader flag sets go to <out>/<scene>-<kind>-shaders.txt."""
     os.makedirs(out, exist_ok=True)
     run = tempfile.mkdtemp(prefix=f"lx-{scene}-")
     ready = os.path.join(run, "ready")
@@ -324,7 +326,8 @@ def run_linux(game_path, scene, out, save=False, load=None, renderer=None, gpu=F
     xvfb, display = (None, None) if gpu else playtest.start_xvfb(run, "1024x768x24")
     env = dict(os.environ, SDL_VIDEODRIVER="offscreen" if gpu else "x11", ALSOFT_DRIVERS="null", GTASA_PORT_TRACE="1",
                GTASA_PORT_WINDOWED="1", GTASA_USER_DIR=user, GTASA_PORT_TEST_PAD=pad, GTASA_SCENE_READY=ready,
-               GTASA_PORT_SELECT="skip")
+               GTASA_PORT_SELECT="skip",
+               GTASA_PORT_VULKAN_SHADER_LOG=os.path.abspath(os.path.join(out, f"{scene}-{kind}-shaders.txt")))
     if display:
         env["DISPLAY"] = display
     else:

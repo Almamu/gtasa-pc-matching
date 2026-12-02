@@ -982,6 +982,8 @@ cmake --build build/linux                        # the port with the hook
 python3 port/linux/tools/side-by-side.py all build/link7/gta_sa_nonmatching.exe build/linux/gta_sa --out <dir> --work <dir>
 python3 port/linux/tools/side-by-side.py saves build/link7/gta_sa_nonmatching.exe build/linux/gta_sa --out <dir> --work <dir>
 python3 port/linux/tools/side-by-side.py renderers build/linux/gta_sa --out <dir>   # GL ES 2 against Vulkan (#4718)
+python3 port/linux/tools/side-by-side.py matrix build/link7/gta_sa_nonmatching.exe --clang build/modern/gta_sa.exe \
+  --linux build/linux/gta_sa [--gpu] --out <dir> --work <dir>   # every build and renderer against D3D9 (#4689)
 ```
 
 The port's runs skip the start-up selection window (`GTASA_PORT_SELECT=skip`, #4686); `linux --renderer` and
@@ -1348,6 +1350,127 @@ listener's top, -z in the game's coordinates):
 
 Also still open: the gamma ramp by eye, and the post effects and the underwater scene on real D3D9 (matched under wine,
 above).
+
+### Every build and renderer against D3D9 (#4689)
+
+`side-by-side.py matrix` runs every scene with every build and renderer and compares each frame with the cl 13 exe's
+D3D9 under wine (`cl13-d3d9`: wined3d on llvmpipe, the same reference as above). The labels:
+
+- `clang-d3d9`, `clang-opengl`, `clang-vulkan`: the clang exe (`modern.py --link`, -O0) under wine. The hook's
+  `$GTASA_SCENE_RENDERER` picks the renderer, `$GTASA_SCENE_NODIALOG` OKs the dialog and `$GTASA_SCENE_NOINTRO` skips
+  the intro. Wine's Vulkan runs on lavapipe (`$GTASA_WINE_VK_DRIVER_FILES`, by default NixOS's x86-64 lvp ICD);
+- `clang-o2-*`: the same with `modern.py --link --opt`'s -O2 exe (#4714);
+- `linux-gles2`, `linux-vulkan`: the port on Xvfb (llvmpipe, lavapipe; the sandbox hides `/dev/dri`);
+- `linux-gles2-gpu`, `linux-vulkan-gpu` (`--gpu`): the port on the machine's GPU with SDL's offscreen driver. The
+  sandbox binds only `/dev/dri`, and Vulkan uses `$GTASA_GPU_VK_DRIVER_FILES` (here the i686 RADV ICD).
+
+The hook's "ready" line now carries the real frame rate (`GetTickCount`) over the second half of the 200 settling
+frames, with the frame limiter off from "applied" on. The matrix keeps it beside each frame (`<scene>-<label>.fps`) and
+writes `matrix.md`. Vulkan runs write their shader flag sets (`-shaders.txt`, for `vkspirv.py --merge`). A frame
+already in `--out` is kept: `--again` retakes it, `--only` picks labels and `--table-only` only builds the table. The
+clang exe's GL and Vulkan frames carry PC's gamma ramp: RWMBR applies it at the swap, and the root window grab sees
+it, while wined3d sends its ramp to the X screen, which Xvfb ignores. So they are compared with the ramp put on the
+reference.
+
+**Results** (2026-12-02, rv14; 800x600, the 28 scenes; RX 5700 XT for the GPU runs). The cl 13 exe and `linux-gles2`
+were built at b5e3b39e5 and the rest at be6a2e7a2 (#4787's full SPIR-V table, #4714's -O2). Nothing between the two
+commits touches the D3D9 or GL ES paths. Each cell is |A-B| of 8x8 means / PSNR (dB) of the whole frame against `cl13-d3d9`:
+
+| scene | cl13-d3d9 | clang-d3d9 | clang-opengl | clang-vulkan | clang-o2-d3d9 | clang-o2-opengl | clang-o2-vulkan | linux-gles2 | linux-gles2-gpu | linux-vulkan | linux-vulkan-gpu |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| grove-noon | — | 0.3 / 35.6 | 0.6 / 31.3 | 0.8 / 30.7 | 0.4 / 32.8 | 0.8 / 30.6 | 0.8 / 30.6 | 0.8 / 30.2 | 2.1 / 26.9 | 0.8 / 29.0 | 2.0 / 27.3 |
+| grove-evening | — | 0.2 / 33.4 | 0.7 / 31.1 | 0.7 / 30.6 | 0.9 / 34.0 | 0.7 / 31.6 | 0.7 / 31.0 | 0.6 / 31.4 | 3.1 / 27.5 | 0.6 / 30.7 | 3.0 / 27.5 |
+| grove-night | — | 0.7 / 43.6 | 1.1 / 32.1 | 1.0 / 33.2 | 0.5 / 43.5 | 1.1 / 33.2 | 1.1 / 33.3 | 1.1 / 34.3 | 0.9 / 31.9 | 1.0 / 34.8 | 0.8 / 31.0 |
+| grove-fog | — | 0.7 / 44.5 | 0.6 / 35.0 | 0.6 / 35.1 | 1.2 / 43.4 | 0.6 / 35.0 | 0.7 / 35.1 | 0.5 / 34.3 | 3.0 / 30.0 | 0.5 / 34.4 | 3.4 / 30.0 |
+| car-close | — | 0.3 / 39.3 | 0.4 / 33.8 | 0.6 / 33.5 | 0.1 / 39.0 | 0.5 / 33.3 | 0.5 / 30.0 | 0.7 / 28.6 | 2.6 / 29.3 | 0.5 / 31.9 | 2.1 / 30.0 |
+| skyline | — | 0.2 / 32.7 | 0.3 / 39.9 | 0.4 / 34.5 | 0.2 / 43.6 | 0.3 / 37.5 | 0.6 / 30.8 | 0.6 / 32.6 | 1.7 / 32.1 | 0.4 / 33.0 | 1.3 / 29.9 |
+| shadow-morning | — | 0.3 / 30.3 | 0.6 / 29.5 | 0.6 / 29.4 | 0.3 / 29.6 | 0.7 / 28.9 | 0.4 / 32.9 | 0.5 / 30.2 | 2.5 / 27.7 | 0.5 / 29.9 | 2.2 / 28.4 |
+| shadow-noon | — | 0.3 / 33.3 | 0.6 / 31.9 | 0.6 / 30.7 | 0.3 / 32.8 | 0.6 / 31.4 | 0.6 / 31.0 | 0.5 / 33.3 | 2.8 / 29.8 | 0.5 / 32.2 | 2.6 / 29.9 |
+| shadow-evening | — | 0.2 / 31.8 | 0.4 / 32.4 | 0.4 / 32.5 | 0.1 / 34.5 | 0.5 / 32.1 | 0.4 / 31.6 | 0.5 / 30.3 | 2.3 / 30.4 | 0.4 / 31.5 | 2.0 / 30.5 |
+| menu | — | 0.0 / 106.7 | 0.0 / 52.2 | 0.0 / 52.2 | 0.0 / 106.7 | 0.0 / 52.2 | 0.0 / 52.2 | 0.0 / 53.3 | 0.0 / 61.6 | 0.0 / 53.4 | 0.0 / 52.0 |
+| grove-hud | — | 0.3 / 43.4 | 0.7 / 29.4 | 2.1 / 23.8 | 0.3 / 42.0 | 0.8 / 30.4 | 0.7 / 30.7 | 0.8 / 29.9 | 1.6 / 27.4 | 2.2 / 23.6 | 1.9 / 27.8 |
+| copcar-envmap | — | 0.3 / 31.4 | 0.5 / 31.9 | 0.6 / 31.4 | 0.2 / 33.6 | 0.4 / 34.0 | 0.7 / 31.9 | 0.6 / 30.3 | 2.3 / 26.8 | 0.6 / 29.1 | 2.2 / 26.2 |
+| casino-envmap | — | 0.0 / 66.0 | 0.3 / 49.6 | 0.3 / 50.0 | 0.1 / 55.3 | 0.3 / 50.4 | 0.3 / 50.1 | 0.1 / 52.3 | 0.8 / 44.8 | 0.2 / 51.1 | 0.8 / 43.8 |
+| flamingo-envmap | — | 0.9 / 46.0 | 0.8 / 44.0 | 0.4 / 45.7 | 0.9 / 46.0 | 0.5 / 45.3 | 0.8 / 44.2 | 0.7 / 44.3 | 2.0 / 35.3 | 0.4 / 45.7 | 2.6 / 32.4 |
+| restaurant-dual | — | 0.0 / 54.5 | 0.5 / 33.6 | 0.4 / 34.2 | 0.4 / 37.8 | 0.5 / 33.7 | 0.8 / 32.2 | 0.3 / 33.6 | 0.5 / 29.6 | 0.3 / 33.7 | 0.5 / 28.1 |
+| fourdragons-env | — | 0.3 / 37.1 | 0.5 / 37.1 | 0.5 / 37.1 | 0.1 / 37.2 | 2.1 / 23.6 | 0.5 / 37.1 | 1.8 / 23.3 | 1.9 / 23.2 | 0.4 / 36.7 | 1.9 / 23.2 |
+| underwater | — | 1.0 / 37.4 | 2.9 / 31.9 | 2.9 / 32.0 | 0.2 / 45.6 | 2.9 / 32.0 | 2.0 / 34.0 | 2.9 / 32.4 | 3.6 / 30.2 | 2.5 / 32.9 | 3.0 / 31.7 |
+| grove-rain | — | 8.2 / 25.9 | 8.9 / 24.5 | 6.7 / 25.4 | 8.7 / 25.3 | 7.5 / 25.9 | 10.9 / 23.9 | 6.8 / 25.5 | 15.3 / 20.7 | 7.6 / 24.8 | 28.1 / 18.1 |
+| fx-night | — | 2.3 / 27.3 | 2.9 / 25.1 | 3.0 / 25.0 | 2.3 / 27.2 | 2.9 / 25.3 | 2.9 / 25.3 | 2.4 / 26.9 | 2.8 / 25.7 | 2.3 / 27.1 | 2.8 / 25.9 |
+| fx-infrared | — | 2.3 / 26.2 | 2.8 / 24.9 | 2.9 / 24.8 | 2.4 / 26.3 | 2.9 / 24.5 | 2.8 / 24.8 | 2.6 / 25.5 | 2.9 / 24.6 | 2.5 / 25.8 | 2.8 / 24.8 |
+| fx-heathaze | — | 0.7 / 30.6 | 0.9 / 30.1 | 1.0 / 30.5 | 0.6 / 35.0 | 0.9 / 29.8 | 0.9 / 29.7 | 0.9 / 29.2 | 2.2 / 27.4 | 0.8 / 30.1 | 2.1 / 27.6 |
+| fx-speed | — | 0.0 / 47.8 | 0.5 / 37.9 | 0.7 / 34.3 | 0.3 / 35.5 | 0.6 / 36.7 | 0.6 / 34.2 | 0.7 / 34.3 | 1.3 / 31.8 | 0.7 / 34.2 | 1.2 / 32.7 |
+| fx-darkness | — | 0.1 / 44.1 | 0.4 / 38.3 | 0.4 / 38.3 | 0.1 / 44.6 | 0.3 / 41.0 | 0.4 / 38.4 | 0.3 / 39.2 | 0.7 / 36.7 | 0.3 / 38.1 | 0.7 / 37.1 |
+| fx-grain | — | 2.5 / 26.2 | 2.8 / 25.2 | 2.9 / 25.1 | 2.5 / 26.1 | 2.7 / 25.5 | 2.7 / 25.2 | 2.6 / 25.5 | 3.2 / 24.3 | 2.8 / 25.2 | 3.1 / 24.8 |
+| fx-water | — | 2.3 / 23.4 | 3.0 / 23.2 | 5.4 / 21.5 | 2.1 / 23.6 | 1.7 / 25.8 | 4.9 / 21.8 | 2.5 / 23.9 | 3.3 / 22.8 | 1.5 / 26.3 | 3.1 / 23.1 |
+| fx-radiosity | — | 0.4 / 32.8 | 0.7 / 31.5 | 0.8 / 30.6 | 0.4 / 32.9 | 0.6 / 33.3 | 0.8 / 30.4 | 0.7 / 30.7 | 2.5 / 26.8 | 0.7 / 29.0 | 2.2 / 27.5 |
+| fx-cctv | — | 0.1 / 37.7 | 0.4 / 33.0 | 0.4 / 33.1 | 0.1 / 37.7 | 0.4 / 32.9 | 0.4 / 34.0 | 0.5 / 33.2 | 0.9 / 30.0 | 0.4 / 33.6 | 1.0 / 31.0 |
+| fx-fog | — | 1.2 / 30.4 | 1.6 / 31.3 | 1.7 / 30.5 | 1.4 / 32.5 | 0.9 / 33.7 | 1.5 / 31.1 | 1.3 / 32.3 | 2.5 / 27.5 | 1.2 / 29.8 | 2.0 / 28.6 |
+
+- **The clang exe's D3D9 matches cl 13's D3D9**: 0.0-1.2 in every scene except the random ones below, at -O0 and -O2.
+- **Every renderer matches D3D9 on llvmpipe/lavapipe**: 0.3-1.1 for the clang exe's GL and Vulkan and the port's
+  GL ES 2 and Vulkan, in every scene. That covers lighting, fog, env maps, matfx's dual pass, the shadows and the post
+  effects.
+- **The radar is missing** in grove-hud from the -O0 clang exe's Vulkan and the port's Vulkan on lavapipe (2.1-2.2).
+  The -O2 clang exe on lavapipe, RADV and GL ES 2 all draw it. It looks like an undefined value in RWMBR's Vulkan
+  Im2D depth state (#4791).
+- **The GPU runs are about 2 levels brighter** than the same build on llvmpipe, across the whole frame (1.3-3.4
+  against D3D9), on GL ES 2 and Vulkan alike (#4792). Real D3D9 agreed with the llvmpipe port to 0.2-1.4 ([Real
+  Windows results](#real-windows-results-4735)).
+- **Not renderer differences**: grove-rain (6.7-28: the rain streaks are random, and a lightning flash whitens a
+  frame), underwater and fx-water (0.2-5.4: the ripple's phase), fx-night, infrared and grain (2.3-3.2: random grain)
+  and fourdragons-env (0.1-2.1: the signs' lights blink). In each, the frames' channel means agree, and the difference
+  pictures show displacement or noise, not a change of shade.
+- **Before #4787** (the first run, built at b5e3b39e5), the clang exe's Vulkan skipped the draws of 8 flag sets that
+  had no SPIR-V (`0200042a 02000430 02000431 0800042a 08000430 10000430 8200042b 8800042b`). The casino's and the
+  Flamingo's facades, the restaurant's walls and the Four Dragons' room were missing (12-124). With #4787's table no
+  scene has a miss, and all of them match.
+
+Frame rates over the last 100 settling frames. They were taken in the sweep, with two or three runs at once on a shared
+machine (24 threads, load 4-32, other agents' runs too), so they are relative only. The menu scene has none:
+
+| scene | cl13-d3d9 | clang-d3d9 | clang-opengl | clang-vulkan | clang-o2-d3d9 | clang-o2-opengl | clang-o2-vulkan | linux-gles2 | linux-gles2-gpu | linux-vulkan | linux-vulkan-gpu |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| grove-noon | 39.92 | 44.13 | 36.43 | 26.56 | 41.00 | 35.09 | 32.04 | 33.10 | 105.37 | 22.17 | 118.34 |
+| grove-evening | 39.46 | 34.92 | 36.10 | 30.08 | 43.59 | 35.83 | 31.42 | 28.42 | 108.70 | 22.14 | 103.73 |
+| grove-night | 41.51 | 44.09 | 35.64 | 29.74 | 44.21 | 36.59 | 27.61 | 13.27 | 103.84 | 24.05 | 119.76 |
+| grove-fog | 42.18 | 47.89 | 39.15 | 26.73 | 39.23 | 36.43 | 26.65 | 36.89 | 106.95 | 23.22 | 115.47 |
+| car-close | 54.44 | 53.48 | 43.05 | 40.82 | 52.08 | 41.34 | 35.60 | 24.34 | 120.34 | 30.95 | 122.10 |
+| skyline | 40.82 | 54.91 | 44.94 | 33.04 | 51.89 | 43.25 | 30.53 | 15.95 | 120.05 | 31.67 | 117.65 |
+| shadow-morning | 10.55 | 36.54 | 31.29 | 23.45 | 29.67 | 28.38 | 18.93 | 21.85 | 112.99 | 25.91 | 110.86 |
+| shadow-noon | 11.91 | 36.94 | 31.39 | 22.14 | 37.71 | 33.01 | 27.02 | 10.17 | 111.73 | 25.61 | 111.11 |
+| shadow-evening | 13.61 | 32.45 | 30.47 | 24.84 | 36.54 | 31.73 | 26.75 | 16.31 | 110.38 | 25.89 | 112.49 |
+| menu | - | - | - | - | - | - | - | - | - | - | - |
+| grove-hud | 41.82 | 42.72 | 35.45 | 25.71 | 43.74 | 36.89 | 29.66 | 34.72 | 103.84 | 21.39 | 121.07 |
+| copcar-envmap | 50.71 | 52.14 | 42.39 | 36.05 | 51.79 | 44.70 | 41.15 | 40.47 | 117.51 | 34.51 | 123.00 |
+| casino-envmap | 73.21 | 66.71 | 52.74 | 59.45 | 72.89 | 53.94 | 58.89 | 53.42 | 129.53 | 57.97 | 128.87 |
+| flamingo-envmap | 78.80 | 81.90 | 53.16 | 69.01 | 83.40 | 56.12 | 50.61 | 55.99 | 143.68 | 65.40 | 161.81 |
+| restaurant-dual | 82.78 | 85.03 | 57.67 | 85.03 | 57.84 | 54.67 | 77.10 | 56.43 | 141.04 | 55.37 | 139.66 |
+| fourdragons-env | 86.06 | 89.29 | 61.46 | 78.00 | 84.10 | 60.50 | 82.51 | 61.27 | 152.91 | 77.88 | 142.25 |
+| underwater | 115.21 | 107.18 | 68.45 | 90.33 | 118.62 | 70.47 | 98.23 | 72.10 | 166.11 | 90.66 | 155.52 |
+| grove-rain | 37.62 | 37.82 | 29.99 | 25.99 | 36.90 | 31.26 | 26.66 | 28.91 | 95.06 | 19.56 | 106.61 |
+| fx-night | 40.95 | 41.68 | 35.44 | 27.34 | 42.41 | 36.85 | 30.31 | 30.64 | 101.63 | 22.01 | 106.84 |
+| fx-infrared | 40.40 | 35.19 | 28.77 | 23.60 | 40.68 | 34.66 | 27.85 | 25.97 | 107.18 | 20.98 | 111.23 |
+| fx-heathaze | 41.61 | 37.62 | 31.98 | 25.90 | 36.62 | 35.88 | 29.90 | 29.24 | 112.36 | 18.08 | 119.90 |
+| fx-speed | 35.74 | 35.79 | 34.53 | 26.82 | 42.63 | 35.56 | 29.11 | 29.36 | 106.84 | 20.58 | 117.51 |
+| fx-darkness | 41.00 | 44.76 | 36.56 | 30.08 | 42.66 | 37.68 | 31.58 | 33.56 | 109.65 | 21.68 | 114.42 |
+| fx-grain | 38.90 | 42.44 | 35.79 | 29.74 | 42.88 | 36.42 | 30.37 | 33.83 | 108.34 | 23.35 | 110.38 |
+| fx-water | 38.12 | 44.35 | 35.88 | 30.08 | 44.80 | 37.24 | 31.41 | 35.09 | 108.70 | 20.44 | 122.10 |
+| fx-radiosity | 38.18 | 45.23 | 36.00 | 30.99 | 46.23 | 37.61 | 31.25 | 34.81 | 110.86 | 21.39 | 110.62 |
+| fx-cctv | 37.11 | 42.11 | 33.81 | 25.93 | 40.52 | 36.00 | 28.11 | 32.39 | 113.64 | 18.12 | 112.49 |
+| fx-fog | 31.24 | 34.70 | 25.45 | 23.63 | 37.89 | 32.09 | 27.27 | 29.61 | 110.86 | 19.30 | 113.38 |
+
+A quiet pass afterwards (one run at a time, load 2-3), on two scenes:
+
+| scene | cl13-d3d9 | clang-d3d9 | clang-opengl | clang-vulkan | clang-o2-d3d9 | clang-o2-opengl | clang-o2-vulkan | linux-gles2 | linux-gles2-gpu | linux-vulkan | linux-vulkan-gpu |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| grove-noon | 43.80 | 42.52 | 35.36 | 30.14 | 39.67 | 37.29 | 31.31 | 35.20 | 105.04 | 21.99 | 112.61 |
+| casino-envmap | 74.79 | 70.92 | 52.41 | 59.95 | 71.74 | 53.02 | 57.90 | 53.42 | 133.69 | 59.07 | 127.55 |
+
+In software every renderer is bound by the rasteriser. D3D9 (wined3d's GL on llvmpipe) is the fastest, RWMBR's GL
+is 15-30% behind it, and Vulkan on lavapipe is 30-50% behind in the open city but level with GL indoors. -O0 and -O2
+land within the run-to-run spread, as #4714 found. On the RX 5700 XT both of the port's renderers run at 105-134 fps
+(800x600, the hook's frame limiter off), and neither is ahead of the other.
 
 ## Modding: the symbols file
 
