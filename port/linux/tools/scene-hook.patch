@@ -441,7 +441,7 @@ index b69f40164..1977b9f0f 100644
          return;
  
 diff --git a/src/Game/win/osw.cpp b/src/Game/win/osw.cpp
-index 0f623c477..a0ebc3df5 100644
+index dbe6807f4..c7398261f 100644
 --- a/src/Game/win/osw.cpp
 +++ b/src/Game/win/osw.cpp
 @@ -311,6 +311,9 @@ char *InitUserDirectories()
@@ -454,21 +454,22 @@ index 0f623c477..a0ebc3df5 100644
  
              file = CreateFileA(gUserFilesDir, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
                                 FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
-@@ -1064,7 +1067,12 @@ static void ReadRendererChoice()
-     DWORD type;
+@@ -1092,7 +1095,13 @@ static void ReadRendererChoice()
+     char name[32];
  
      selectedRenderer = 0;
--    if (ReadRegistryValue("Renderer", name, &type, sizeof(name) - 1) != ERROR_SUCCESS || type != REG_SZ)
+-    ReadRegistryString("Renderer", name, sizeof(name));
 +    if (getenv("GTASA_SCENE_RENDERER"))  // scene hook: the renderer for this run (d3d9, opengl, vulkan)
 +    {
 +        strncpy(name, getenv("GTASA_SCENE_RENDERER"), sizeof(name) - 1);
-+        type = REG_SZ;
++        name[sizeof(name) - 1] = '\0';
 +    }
-+    else if (ReadRegistryValue("Renderer", name, &type, sizeof(name) - 1) != ERROR_SUCCESS || type != REG_SZ)
-         return;
-     name[sizeof(name) - 1] = '\0';
++    else
++        ReadRegistryString("Renderer", name, sizeof(name));
      for (RwInt32 i = 0; i < (RwInt32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])); i++)
-@@ -1278,6 +1286,8 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
+     {
+         if (RENDERER_AVAILABLE(i) && strcmp(rendererOptions[i].name, name) == 0)
+@@ -1386,6 +1395,8 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
      {
      case WM_INITDIALOG:
          DialogInitDialog(hDlg, message, wParam, lParam);
@@ -477,7 +478,7 @@ index 0f623c477..a0ebc3df5 100644
          return FALSE;
  
      case WM_COMMAND:
-@@ -3741,6 +3751,11 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
+@@ -3854,6 +3865,11 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                  switch (gGameState)
                  {
                  case GS_START_UP:
@@ -489,7 +490,7 @@ index 0f623c477..a0ebc3df5 100644
                      CLoadingScreen::LoadSplashes(true, false);
                      CLoadingScreen::Init(true, true);
                      CLoadingScreen::DoPCTitleFadeIn();
-@@ -3862,6 +3877,16 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
+@@ -3975,6 +3991,16 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                          RsEventHandler(rsFRONTENDIDLE, NULL);
                      }
  
