@@ -80,8 +80,10 @@ with one of its own, precompiled.h's and Placeable.h and Pools.h (src/Game/preco
 script.cpp (SCRIPT_PCH_UNITS) with one of its own, the sixth's with Pad.h and Timer.h after color.h
 (src/Game/precompiled_script.h, #4475), CustomBuildingDNPipeline.cpp (PIPES_PCH_UNITS) with
 one of its own, precompiled.h's with CustomPipelinesCommon.h before CustomCarEnvMapPipeline.h (src/Game/precompiled_pipes.h,
-#4475), and entryexits.cpp (ENTRYEXITS_PCH_UNITS) with one of its own, precompiled.h's without entryexits.h,
-ColStore.h and loadingscreen.h and with Vector2D.h ahead of matrix.h (src/Game/precompiled_entryexits.h, #4475).
+#4475), entryexits.cpp (ENTRYEXITS_PCH_UNITS) with one of its own, precompiled.h's without entryexits.h,
+ColStore.h and loadingscreen.h and with Vector2D.h ahead of matrix.h (src/Game/precompiled_entryexits.h, #4475), and
+those of HANDY_PCH_UNITS with one that holds precompiled.h's headers up to TxdStore.h without matrix.h, then handy.h
+(src/Game/precompiled_handy.h, #4397).
 --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py) compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled
 header that file's text instead, for experiments only (2026-11-20, pchbss): its `#include "..."` lines are found from
 src/, and what they reach of src/ is in the cache keys (pch_digest).
@@ -241,7 +243,6 @@ NO_PCH_UNITS = [
     "src/Game/Pipes/CarFXRenderer.cpp",  # 2 to 0; held on CCustomCarEnvMapPipeline's accessors (pch6)
     "src/Game/Pipes/MBR/CustomBuildingPipeline.cpp",  # 2 to 0; held on CustomEnvMapPipeMaterialData's accessors (pch6)
     "src/Game/Pipes/PC_PlantsMgr_overlay.cpp",  # 2 to 0; held on CRGBA::~CRGBA (pch6)
-    "src/Game/RwStuff/handy.cpp",  # 1 to 0; held on CVector::operator+= (pch5)
     "src/Game/Vehicles/VehicleAnimGroupData.cpp",  # 1 to 0; held on CMaths::Pow, GetAnimSequence (pch5)
 ]
 # the units compiled with /FI and /Yu of EMPTY_PCH_HEADER, a second precompiled header that holds no header, instead of
@@ -501,6 +502,25 @@ ENTRYEXITS_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_entryexit
 ENTRYEXITS_PCH_UNITS = [
     # precompiled.h's: 7 to 1, CPlaceable::SetHeading (43e0c0) left
     "src/Game/Control/entryexits.cpp",
+]
+# the units compiled with /FI and /Yu of HANDY_PCH_HEADER, a precompiled header that holds precompiled.h's headers up to
+# TxdStore.h without matrix.h (the only one of them that brings Vector.h), then handy.h, made and used as
+# EMPTY_PCH_HEADER is (#4397, #4373, the user's go-ahead for measured .pch-list changes, 2026-12-01): a precompiled
+# inline's copy comes out where the unit's own IL passes the inline's offset in the .pch
+# (docs/symptoms/2026-11-25-1428-*), so handy.obj's GETANIMHIERARCHYFROMATOMIC copy, with its body in handy.h at
+# libGTASA's place, comes between cbsCalcMeanBSphereCenterCB and GetSkinHierarchy (734a10), and Timer.obj's
+# CTimer::UpdateVariables, which calls CMaths::Min as libGTASA's DWARF has it, comes out in place (5618d0), as the
+# original's do. .bss the same. The numbers are copies out of order (seq2), the list each came from to this one.
+# Journal: docs/journal/2026-12-02-*-tagA-*
+HANDY_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_handy.h")
+HANDY_PCH_UNITS = [
+    # NO_PCH_UNITS': 0 to 0 with GETANIMHIERARCHYFROMATOMIC's body back in handy.h, which gives 1 without a .pch
+    # (GETANIMHIERARCHYFROMATOMIC itself) and under any header with Vector.h in it (frm's rule H1)
+    "src/Game/RwStuff/handy.cpp",
+    # precompiled.h's: own functions out of place 0 to 0 with UpdateVariables calling CMaths::Min, which gives 1 under
+    # precompiled.h (UpdateVariables waits to the end of the unit) and under every other header that precompiles
+    # Timer.h (frm's rule T1)
+    "src/Game/Core/Timer.cpp",
 ]
 # what every compile that makes a precompiled header holds, in every process of the worktree (pch_lock)
 PCH_LOCK = "pch.lock"
@@ -1069,8 +1089,8 @@ def second_pch_header(source):
     STREAMING_PCH_UNITS, MTIMER_PCH_HEADER for MTIMER_PCH_UNITS, TASKATTACK_PCH_HEADER for TASKATTACK_PCH_UNITS,
     COLLISION_PCH_HEADER for COLLISION_PCH_UNITS, BUILDING_PCH_HEADER for
     BUILDING_PCH_UNITS, SCRIPT_PCH_HEADER for SCRIPT_PCH_UNITS,
-    PIPES_PCH_HEADER for PIPES_PCH_UNITS, ENTRYEXITS_PCH_HEADER for ENTRYEXITS_PCH_UNITS, else None (source: a path, or
-    one relative to the root)."""
+    PIPES_PCH_HEADER for PIPES_PCH_UNITS, ENTRYEXITS_PCH_HEADER for ENTRYEXITS_PCH_UNITS, HANDY_PCH_HEADER for
+    HANDY_PCH_UNITS, else None (source: a path, or one relative to the root)."""
     if uses_empty_pch(source):
         return EMPTY_PCH_HEADER
     relative = os.path.relpath(os.path.join(ROOT, source), ROOT).replace(os.sep, "/")
@@ -1104,6 +1124,8 @@ def second_pch_header(source):
         return PIPES_PCH_HEADER
     if relative.lower() in {unit.lower() for unit in ENTRYEXITS_PCH_UNITS}:
         return ENTRYEXITS_PCH_HEADER
+    if relative.lower() in {unit.lower() for unit in HANDY_PCH_UNITS}:
+        return HANDY_PCH_HEADER
     return None
 
 

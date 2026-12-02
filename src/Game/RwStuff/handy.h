@@ -69,8 +69,10 @@ inline RpSkin *GETSKINFROMATOMIC(RpAtomic *pAtomic)
     return RpSkinGeometryGetSkin(RpAtomicGetGeometry(pAtomic));
 }
 
-// FAKEMATCH (#4397): the body is in handy.cpp, after cbsCalcMeanBSphereCenterCB (libGTASA has it here, handy.h:125)
-inline RpHAnimHierarchy *GETANIMHIERARCHYFROMATOMIC(RpAtomic *pAtomic);
+inline RpHAnimHierarchy *GETANIMHIERARCHYFROMATOMIC(RpAtomic *pAtomic)
+{
+    return RpSkinAtomicGetHAnimHierarchy(pAtomic);
+}
 
 inline RpHAnimHierarchy *GETANIMHIERARCHYFROMSKINCLUMP(RpClump *pClump)
 {

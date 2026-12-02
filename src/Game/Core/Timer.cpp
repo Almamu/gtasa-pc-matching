@@ -151,15 +151,7 @@ void CTimer::UpdateVariables(float timeElapsed)
         ms_fTimeStepNonClipped = 0.01f;
 
     ms_fOldTimeStep = ms_fTimeStep;
-    // FAKEMATCH (#4373): CMaths::Min written out (the DWARF has Min inlined on this line). Min's .pch offset (0x31a4)
-    // is past this function's IL offset (0x153d), so with it UpdateVariables waits to the end of the unit, where the
-    // original has it in place; same bytes
-    float timeStep;
-    if (ms_fTimeStepNonClipped < 3.0f)
-        timeStep = ms_fTimeStepNonClipped;
-    else
-        timeStep = 3.0f;
-    SetTimeStep(timeStep);
+    SetTimeStep(CMaths::Min(ms_fTimeStepNonClipped, 3.0f));
 }
 
 void CTimer::Suspend()

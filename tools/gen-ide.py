@@ -389,6 +389,10 @@ PIPES_PCH_UNIT = ("precompiled_pipes.cpp", "gtasa_pipes.pch")
 # ahead of matrix.h, for build.ENTRYEXITS_PCH_UNITS (#4475), made and used as the second is
 ENTRYEXITS_PCH_THROUGH = "Game/precompiled_entryexits.h"
 ENTRYEXITS_PCH_UNIT = ("precompiled_entryexits.cpp", "gtasa_entryexits.pch")
+# precompiled.h's headers up to TxdStore.h without matrix.h, then handy.h, for build.HANDY_PCH_UNITS (#4397), made and
+# used as the second is
+HANDY_PCH_THROUGH = "Game/precompiled_handy.h"
+HANDY_PCH_UNIT = ("precompiled_handy.cpp", "gtasa_handy.pch")
 # build.second_pch_header's file name: the header's through name and its unit
 SECOND_PCHS = {os.path.basename(build.EMPTY_PCH_HEADER): (EMPTY_PCH_THROUGH, EMPTY_PCH_UNIT),
                os.path.basename(build.MATHS_PCH_HEADER): (MATHS_PCH_THROUGH, MATHS_PCH_UNIT),
@@ -405,7 +409,8 @@ SECOND_PCHS = {os.path.basename(build.EMPTY_PCH_HEADER): (EMPTY_PCH_THROUGH, EMP
                os.path.basename(build.BUILDING_PCH_HEADER): (BUILDING_PCH_THROUGH, BUILDING_PCH_UNIT),
                os.path.basename(build.SCRIPT_PCH_HEADER): (SCRIPT_PCH_THROUGH, SCRIPT_PCH_UNIT),
                os.path.basename(build.PIPES_PCH_HEADER): (PIPES_PCH_THROUGH, PIPES_PCH_UNIT),
-               os.path.basename(build.ENTRYEXITS_PCH_HEADER): (ENTRYEXITS_PCH_THROUGH, ENTRYEXITS_PCH_UNIT)}
+               os.path.basename(build.ENTRYEXITS_PCH_HEADER): (ENTRYEXITS_PCH_THROUGH, ENTRYEXITS_PCH_UNIT),
+               os.path.basename(build.HANDY_PCH_HEADER): (HANDY_PCH_THROUGH, HANDY_PCH_UNIT)}
 PCH_UNIT_TEXT = ("// What VS.NET 2002 makes the game's precompiled header from (/Yc of the forced include {through}, through"
                  " the\n// pragma), as tools/build.py does (pch_flags). Written by tools/gen-ide.py.\n#pragma hdrstop\n")
 VC6_CL = r"deps\vc6\BIN\CL.EXE"

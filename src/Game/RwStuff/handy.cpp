@@ -167,13 +167,6 @@ static RpAtomic *cbsCalcMeanBSphereCenterCB(RpAtomic *pAtomic, void *data)
     return pAtomic;
 }
 
-// FAKEMATCH (#4397): handy.h's inline, defined here so that handy.obj writes its copy where the original has it
-// (734a10, between cbsCalcMeanBSphereCenterCB and GetSkinHierarchy; hdi, #3750 7259109766). Nothing else calls it.
-inline RpHAnimHierarchy *GETANIMHIERARCHYFROMATOMIC(RpAtomic *pAtomic)
-{
-    return RpSkinAtomicGetHAnimHierarchy(pAtomic);
-}
-
 // Definitions in libGTASA's order (its DWARF's decl_lines, as Android's handy.cpp has them). cl holds this function,
 // RpClumpGetBoundingSphere and the three Skin*BonePositions* ones for a later pass, so they come out last, where the
 // original has them.

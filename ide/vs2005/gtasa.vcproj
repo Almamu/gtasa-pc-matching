@@ -3334,6 +3334,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\src\Game\precompiled_handy.h"
+					>
+				</File>
+				<File
 					RelativePath="..\..\src\Game\precompiled_maths.h"
 					>
 				</File>
