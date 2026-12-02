@@ -55,8 +55,8 @@ public:
     virtual int GetType() const = 0;
 };
 
-// FAKEMATCH (#4441): in the class in Android's header; defined here, after it, taskallocator.obj's copy comes after
-// ProcessGroup's (69bb60), as in the original's run. Only taskallocator.obj copies it, and it adds no symbol
+// (RV) After the class, its copy comes after ProcessGroup's (69bb60) as in the original (in the class, first). libGTASA
+// only declares it (:45), with no record of its body anywhere, so mobile can't tell this from Android's in-class body
 inline CTaskAllocator::CTaskAllocator() {}
 
 class CTaskAllocatorKillOnFoot : public CTaskAllocator
