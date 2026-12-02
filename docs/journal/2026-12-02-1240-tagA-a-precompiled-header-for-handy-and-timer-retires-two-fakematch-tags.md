@@ -37,16 +37,17 @@ the same bytes, `.bss` and LINK 7 image:
   both.
 - **handy.h's readers:** the body adds one symbol to every unit that reads handy.h. It renumbers their `$L`/`$T` labels
   (objcmp: 53 objects, `.text$x`/`.xdata$x` names only) and moves Camera.cpp's and Init_overlay.cpp's count windows by
-  +1, with the same width:
-  - Camera: -0..+12 becomes -1..+11.
-  - Init_overlay: -30..+32 becomes -31..+31.
+  +1:
+  - Camera: -0..+12 becomes -1..+11, the same width.
+  - Init_overlay: -31..+30 becomes -31..+29 on main 1b54afb45, and -30..+32 became -31..+31 on 86f655aaa. -31 is
+    cwprobe's limit, so its downward room goes past what it measures.
 
   Nothing narrows below config/count-windows.csv. 51a740 now reaches -1, one wider than the file's -0, and the file is
   left as it is.
 
 ## Measured
 
-On main 86f655aaa, against this change on it:
+On main 1b54afb45 (after #4802), against this change merged with it. The same numbers held on 86f655aaa before #4802:
 
 | | main | this |
 |-|-|-|
@@ -64,11 +65,12 @@ Gates on this tree:
 - strict: 20,215 byte-exact, 0 SUSPECT.
 - newsyms: 12,875 non-`.text` symbols, none moved.
 - objcmp:
-  - handy.obj's 61 functions and Timer.obj's 17 have the same code and relocations.
+  - handy.obj's 61 functions, Timer.obj's 17 and 2dEffect.obj's 42 have the same code and relocations. 2dEffect.cpp's
+    own header (#4802) is precompiled.h's plus handy.h, so it holds the body now too, and its order is unchanged.
   - Timer.obj gains the Min COMDAT.
   - handy.obj's unlinked header copies (sqrtf, CMaths::Sqr, GETSKINFROMATOMIC, GETATOMICFROMCLUMP,
     GETANIMHIERARCHYFROMSKINCLUMP) change places among themselves. LINK takes earlier objects' copies of these.
   - Every other difference is `$L`/`$T` numbering.
-- `cwprobe --full`: every room has the same width as main's.
+- `cwprobe --full`: every room but Camera's and Init_overlay's (above) is the same as main's.
 - `count-windows.py --shifts -2:2 --check config/count-windows.csv` passes.
 - `gen-ide.py --check` and `check-build-tools.py`: exit 0.
