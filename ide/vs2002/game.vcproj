@@ -2376,6 +2376,22 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\FrontEnd\Frontend_PC.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_empty.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_empty.pch"
+						ForcedIncludeFiles="Game/precompiled_empty.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_empty.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_empty.pch"
+						ForcedIncludeFiles="Game/precompiled_empty.h;$(NoInherit)"/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\src\Game\FrontEnd\hud.cpp">
