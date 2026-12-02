@@ -91,6 +91,18 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
         break;
     }
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4850, GTA_FIXES: docs/decompiling.md): PC keeps m_fAngVel in radians
+    // per frame, damps it by a fixed factor each frame, adds it to the angle once a frame and latches the door when it
+    // shuts faster than DOOR_SLAM_SHUT_SPEED radians a frame, while the push it gets (the change in the car's velocity
+    // over the frame) goes with the time step. So the faster the frame rate, the harder the damping and the faster in
+    // radians a second a door has to shut to latch: at 100 fps a door that a turn swings shut and latches at 25 fps
+    // bounces off its frame and stays open. Here m_fAngVel is in radians per 2.0 of time step (1/25 s, PC's default
+    // frame limiter's rate, as #4799's rain), so damping is the factor to the power of the frames' share of that,
+    // the angle moves by that share of it, and the limits stay as they were: at 25 fps (fFrames 1) nothing changes
+    float fFrames = CTimer::GetTimeStep() / 2.0f;
+#endif
+
     if (m_nDirn & DOOR_FLAG_SPRING)
     {
         // Android's test and arms, with each product bracketed (#586): the brackets renumber C2's temporary for
@@ -104,7 +116,11 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
     }
     else
     {
+#if defined(GTA_FIXES)
+        if (CMaths::Abs(fAngVel) > DOOR_SPEED_MIN_LIMIT * fFrames || CMaths::Abs(m_fAngVel) > DOOR_SPEED_MIN_LIMIT)
+#else
         if (CMaths::Abs(fAngVel) > DOOR_SPEED_MIN_LIMIT || CMaths::Abs(m_fAngVel) > DOOR_SPEED_MIN_LIMIT)
+#endif
             m_fAngVel += fAngVel;
     }
 
@@ -117,6 +133,19 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
         m_fAngVel *= CMaths::Pow(fRate, CTimer::GetTimeStep());
         m_fAngVel -= m_fAngle * DOOR_SPRING_RATE_CHASSIS * CTimer::GetTimeStep();
     }
+#if defined(GTA_FIXES)
+    else if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
+        m_fAngVel *= CMaths::Pow(DOOR_DAMP_RATE_BOAT, fFrames);
+    else if (pVehicle->GetModelIndex() == MODEL_FIRELA)
+    {
+        m_fAngVel *= CMaths::Pow(DOOR_DAMP_RATE_FIRETRUCK, fFrames);
+        m_fAngVel -= m_fAngle * DOOR_SPRING_RATE_FIRETRUCK * CTimer::GetTimeStep();
+    }
+    else if (m_nDirn & DOOR_FLAG_BONNET)
+        m_fAngVel *= CMaths::Pow(DOOR_DAMP_RATE_BONNET, fFrames);
+    else
+        m_fAngVel *= CMaths::Pow(DOOR_DAMP_RATE, fFrames);
+#else
     else if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
         m_fAngVel *= DOOR_DAMP_RATE_BOAT;
     else if (pVehicle->GetModelIndex() == MODEL_FIRELA)
@@ -128,6 +157,7 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
         m_fAngVel *= DOOR_DAMP_RATE_BONNET;
     else
         m_fAngVel *= DOOR_DAMP_RATE;
+#endif
 
     float fCapSpeed = DOOR_SPEED_MAX_CAPPED;
     if (m_nDirn & DOOR_FLAG_SPRING)
@@ -143,7 +173,11 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
     // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #2396).
     // fAngle isn't in the DWARF. Android has m_fAngle += m_fAngVel and compares m_fAngle below;
     // the original keeps the new angle on the x87 stack for the comparisons, as cl does only for a named float local
+#if defined(GTA_FIXES)
+    float fAngle = m_fAngle + m_fAngVel * fFrames;
+#else
     float fAngle = m_fAngle + m_fAngVel;
+#endif
     m_fAngle = fAngle;
 
     if (!(m_nDirn & DOOR_FLAG_KEEP_STATE))
