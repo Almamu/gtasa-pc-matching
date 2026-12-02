@@ -23,6 +23,6 @@ frames the 8x8 is 13-15 at 78-112 fps, the same as the laptop's two GPUs against
 So the extra haze is all `AddRain`'s per-frame particles, not the renderer.
 
 **Outcome.** Not a port difference; nothing changed in src/. grove-rain compares only at equal frame rates. The
-frame-rate switch isn't added to `scene-hook.patch` here, since #4798 (open) rewrites that patch; it is 13 lines in
-`CGame::Process`'s hook after `m_PrefsFrameLimiter = false`. A `GTA_FIXES` fix (particles per time step) would change
+frame-rate switch is now in `scene-hook.patch` (`$GTASA_SCENE_FPS`, which `side-by-side.py`'s runs
+pass on from its environment). A `GTA_FIXES` fix (particles per time step) would change
 the rain's look at most frame rates, so it's left for the user to ask for.

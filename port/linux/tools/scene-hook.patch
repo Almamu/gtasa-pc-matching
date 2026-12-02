@@ -18,7 +18,7 @@ index ddd8b9a3c..31c138d4e 100644
          CPad::GetPad(0)->GetReturnJustDown() || CPad::GetPad(0)->GetKeyJustDown(' ') || !isForegroundWindow())
          return true;
 diff --git a/src/Game/Core/Game.cpp b/src/Game/Core/Game.cpp
-index aeb780944..fe717f5d7 100644
+index aeb780944..2fc830e49 100644
 --- a/src/Game/Core/Game.cpp
 +++ b/src/Game/Core/Game.cpp
 @@ -489,6 +489,26 @@ void CGame::InitialiseWhenRestarting()
@@ -48,7 +48,7 @@ index aeb780944..fe717f5d7 100644
  void CGame::Process()
  {
      uint32 millisecondTimer;
-@@ -659,6 +679,280 @@ void CGame::Process()
+@@ -659,6 +679,296 @@ void CGame::Process()
      }
  
      CWaterLevel::PreRenderWater();
@@ -140,6 +140,22 @@ index aeb780944..fe717f5d7 100644
 +        CWorld::Players[0].Score = CWorld::Players[0].DisplayScore = 4464;
 +        CCarCtrl::CarDensityMultiplier = 0.0f;
 +        FrontEndMenuManager.m_PrefsFrameLimiter = false;  // for the frame rate
++        // $GTASA_SCENE_FPS: the real frame rate held at most this from applied, by waiting here (another machine's
++        // rate on a fast one: the rain's haze and splashes are added once a frame, so grove-rain goes with it, #4799)
++        if (const char *capText = getenv("GTASA_SCENE_FPS"))
++        {
++            static double next;  // GetTickCount's milliseconds, with the period's fraction kept
++            const double period = 1000.0 / atof(capText);
++            if (applied >= 0 && period > 0.0)
++            {
++                double now = (double)GetTickCount();
++                if (next < now - period)
++                    next = now;
++                while ((double)GetTickCount() < next)
++                    Sleep(0);
++                next += period;
++            }
++        }
 +        if (v[21] == 0.0f)
 +        {
 +            CHud::m_Wants_To_Draw_Hud = false;

@@ -1503,7 +1503,8 @@ sprite (alpha up to `Rain * 0.2`, life 5 s in effects.fxp) and `Rain * 5` drops 
 splashes each, all once a frame, not by the time step. The particles live by the time step, so at 90 fps three times
 as many are alive as at 30. (`rainAlpha`'s ramp, 0.0025 a frame, only changes how fast the haze sets in.)
 `RenderRainStreaks` draws its fixed number of streaks every frame, so they don't add up. The port on the RX 5700 XT
-(GL ES 2, radeonsi), frame rate held by a test-only wait in the scene hook, 3 runs of 6 frames 1.5 s apart, a
+(GL ES 2, radeonsi), frame rate held by the scene hook's new `$GTASA_SCENE_FPS` (a wait in its frame; `side-by-side.py` passes it on from its
+environment), 3 runs of 6 frames 1.5 s apart, a
 lightning flash left out:
 
 | port's frame rate | frame mean: median (range) | 8x8 means against GTX 1050 / HD 630 |
