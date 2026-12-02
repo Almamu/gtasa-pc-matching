@@ -1141,7 +1141,9 @@ void PortWindowSwap(bool vsync)
         }
         return;
     }
+    PortWaitNote("the swap (SDL_GL_SwapWindow)");
     SDL_GL_SwapWindow(window);
+    PortWaitNote(NULL);
 }
 
 bool PortWindowCreateGLContext()

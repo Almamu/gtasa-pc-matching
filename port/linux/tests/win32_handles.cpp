@@ -9,6 +9,9 @@
 
 static int failures;
 
+// the hang watchdog's notes (platform/hang_watchdog.cpp, not linked here)
+void PortWaitNote(const char *, const void *) {}
+
 #define CHECK(condition)                                                                                               \
     do {                                                                                                               \
         if (!(condition)) {                                                                                            \

@@ -54,8 +54,10 @@ void *ReaderMain(void *)
 {
     pthread_mutex_lock(&lock);
     for (;;) {
+        PortWaitNote("a CD stream request");
         while (queueFirst == queueLast && !readerStopping)
             pthread_cond_wait(&queued, &lock);
+        PortWaitNote(NULL);
         if (readerStopping)
             break;
         Channel &channel = channels[queue[queueFirst]];
@@ -201,8 +203,11 @@ int CdStreamSync(int cid)
     unsigned long long start = portRateTrace ? PortNanoseconds() : 0;
     pthread_mutex_lock(&lock);
     Channel &channel = channels[cid];
+    if (channel.size)
+        PortWaitNote("the CD stream's read of a channel (CdStreamSync)", &channel);
     while (channel.size)
         pthread_cond_wait(&done, &lock);
+    PortWaitNote(NULL);
     channel.loading = false;
     int error = channel.error;
     pthread_mutex_unlock(&lock);

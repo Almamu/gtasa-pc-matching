@@ -221,7 +221,9 @@ void BeginFrame()
     Frame &frame = frames[frameIndex];
     if (frame.submitted)
     {
+        PortWaitNote("the GPU: a frame's fence (vkWaitForFences)");
         Check(vkWaitForFences(device, 1, &frame.fence, VK_TRUE, UINT64_MAX), "vkWaitForFences");
+        PortWaitNote(NULL);
         Check(vkResetFences(device, 1, &frame.fence), "vkResetFences");
         frame.submitted = false;
     }
@@ -591,9 +593,11 @@ void Present()
     }
     Frame &frame = frames[frameIndex];
     uint32_t imageIndex = 0;
+    PortWaitNote("the swapchain's next image (vkAcquireNextImageKHR)");
     VkResult acquired = swapchain ? vkAcquireNextImageKHR(device, swapchain, UINT64_MAX, frame.acquire,
                                                           VK_NULL_HANDLE, &imageIndex)
                                   : VK_ERROR_OUT_OF_DATE_KHR;
+    PortWaitNote(NULL);
     bool present = acquired == VK_SUCCESS || acquired == VK_SUBOPTIMAL_KHR;
     if (acquired == VK_SUBOPTIMAL_KHR || acquired == VK_ERROR_OUT_OF_DATE_KHR)
         swapStale = true;
@@ -728,7 +732,9 @@ void Present()
         info.swapchainCount = 1;
         info.pSwapchains = &swapchain;
         info.pImageIndices = &imageIndex;
+        PortWaitNote("the present (vkQueuePresentKHR)");
         VkResult presented = vkQueuePresentKHR(queue, &info);
+        PortWaitNote(NULL);
         if (presented == VK_SUBOPTIMAL_KHR || presented == VK_ERROR_OUT_OF_DATE_KHR)
             swapStale = true;
         else

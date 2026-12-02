@@ -4,6 +4,7 @@
 // Nothing here is a window, an input or a sound: those are the platform units' replacements (docs/linux-port.md).
 #include <windows.h>
 
+#include "platform.h"
 #include "port_semaphore.h"
 
 #include <dirent.h>
@@ -131,9 +132,12 @@ void WaitWhileSuspended()
     if (!thread)
         return;
     pthread_mutex_lock(&thread->lock);
+    if (thread->suspendCount > 0)
+        PortWaitNote("ResumeThread (suspended by SuspendThread)", thread);
     while (thread->suspendCount > 0)
         pthread_cond_wait(&thread->resumed, &thread->lock);
     pthread_mutex_unlock(&thread->lock);
+    PortWaitNote(NULL);
 }
 
 DWORD FromErrno(int error)
@@ -463,9 +467,15 @@ BOOL WINAPI CloseHandle(HANDLE object)
 // CAESmoothFadeThread::SmoothFadeProc is (AESmoothFadeThread.cpp): Windows' thread start tolerates either, as its frame
 // is never returned to. The stack pointer is kept across the call so both return cleanly; called as stdcall, the cdecl
 // one left its parameter behind and its return went astray.
+//
+// The function keeps a frame pointer (its address taken makes the compiler set up %ebp), so its unwind tables find its
+// caller from %ebp and not from %esp, which the call moves: an unwinder (the hang watchdog's backtraces, #4843; a
+// debugger's) went from the thread's procedure into garbage here and crashed
 static DWORD CallThreadStart(LPTHREAD_START_ROUTINE start, LPVOID parameter)
 {
 #if defined(__i386__)
+    void *volatile frame = __builtin_frame_address(0);
+    (void)frame;
     DWORD result;
     __asm__ volatile("movl %%esp, %%esi\n\t"
                      "andl $-16, %%esp\n\t"
@@ -558,17 +568,22 @@ DWORD WINAPI WaitForSingleObject(HANDLE object, DWORD milliseconds)
     Handle *handle = static_cast<Handle *>(object);
     if (handle->kind == HANDLE_THREAD) {
         ThreadHandle *thread = static_cast<ThreadHandle *>(handle);
+        PortWaitNote("a thread's end (WaitForSingleObject)", thread);
         if (thread->started && pthread_join(thread->thread, NULL) == 0)
             thread->started = false;
+        PortWaitNote(NULL);
         return WAIT_OBJECT_0;
     }
     if (handle->kind == HANDLE_SEMAPHORE) {
         SemaphoreHandle *semaphore = static_cast<SemaphoreHandle *>(handle);
-        if (milliseconds == INFINITE) {
+        PortWaitNote("a semaphore (WaitForSingleObject)", semaphore);
+        bool taken = true;
+        if (milliseconds == INFINITE)
             semaphore->semaphore.Wait();
-            return WAIT_OBJECT_0;
-        }
-        return semaphore->semaphore.WaitFor(milliseconds) ? WAIT_OBJECT_0 : WAIT_TIMEOUT;
+        else
+            taken = semaphore->semaphore.WaitFor(milliseconds);
+        PortWaitNote(NULL);
+        return taken ? WAIT_OBJECT_0 : WAIT_TIMEOUT;
     }
     return WAIT_OBJECT_0;
 }
@@ -586,7 +601,16 @@ void WINAPI InitializeCriticalSection(LPCRITICAL_SECTION section)
     section->DebugInfo = mutex;
 }
 
-void WINAPI EnterCriticalSection(LPCRITICAL_SECTION section) { pthread_mutex_lock((pthread_mutex_t *)section->DebugInfo); }
+void WINAPI EnterCriticalSection(LPCRITICAL_SECTION section)
+{
+    pthread_mutex_t *mutex = (pthread_mutex_t *)section->DebugInfo;
+    // the hang watchdog's note (#4843), only when it must wait
+    if (pthread_mutex_trylock(mutex) == 0)
+        return;
+    PortWaitNote("a critical section (EnterCriticalSection)", section);
+    pthread_mutex_lock(mutex);
+    PortWaitNote(NULL);
+}
 void WINAPI LeaveCriticalSection(LPCRITICAL_SECTION section) { pthread_mutex_unlock((pthread_mutex_t *)section->DebugInfo); }
 
 void WINAPI DeleteCriticalSection(LPCRITICAL_SECTION section)

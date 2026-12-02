@@ -107,6 +107,33 @@ simulated with `VK_DRIVER_FILES=/nonexistent` (no ICD), `__EGL_VENDOR_LIBRARY_FI
 driver) and `SDL_VIDEO_X11_FORCE_EGL=1` with it (X11's EGL fails, GLX is taken). The CI's render check runs
 `--diagnose` after its check ([CI](#ci)).
 
+### If the game hangs
+
+A game that stops (the picture frozen, the desktop saying "gta_sa is not responding") reports where its threads are
+(#4843). A **hang watchdog** thread watches the main thread's progress, a turn of its loop or a frame shown. When there
+is none for `GTASA_PORT_HANG_SECONDS` seconds (10 by default; `0` turns the automatic report off), it writes one report
+to stderr and to `hang-<date>-<time>.txt` in the user folder (`~/.local/share/gtasa-pc`). If the game goes on after
+all, it says `the main thread went on after N s` (a long stall, not a hang). The report has:
+
+- the game's state, its frame and game time, and how long ago the main thread last made progress;
+- for each thread: its name, its state and the CPU it used while the report was made (a thread that spins shows ~100%),
+  the system call it's in (a futex wait on a mutex names the thread holding it), what it waits on in the port's own
+  waits (the render queue's flush or finish and its sleep, the GPU's fence, the swapchain's image and the present, the
+  CD stream, the Win32 layer's semaphores, critical sections and threads), and its backtrace with the game's functions
+  named from `gta_sa.symbols.txt` ([Modding: the symbols file](#modding-the-symbols-file)). The drivers' and OpenAL's
+  own threads may block signals, and then have no backtrace, only their system call.
+
+`kill -QUIT <pid>` (or `kill -USR1 <pid>`) asks for the same report at any time, and the game goes on. If the game
+hangs:
+
+1. Leave it hung. Don't close or kill it yet.
+2. Wait 10 s for the automatic report, or run `kill -QUIT $(pidof gta_sa)`, and attach the `hang-*.txt` file from the
+   user folder (or the end of stderr) to an issue, with the game's log if you ran it with `GTASA_PORT_TRACE=1
+   GTASA_PORT_RATE=1`.
+3. For more, attach a debugger before you kill it: `sudo gdb -p $(pidof gta_sa) -batch -ex "thread apply all bt"`
+   (`sudo`, because most distributions' Yama `ptrace_scope` of 1 only lets a parent attach). A RelWithDebInfo build
+   (`-DCMAKE_BUILD_TYPE=RelWithDebInfo` at the configure) has its line numbers.
+
 ## Where it stands (2026-11-30, phase 1: the platform layer, first link)
 
 `port/linux/CMakeLists.txt` compiles every unit of `src/` except the platform units, which are replaced as a whole and
@@ -200,6 +227,7 @@ the DirectInput 8 subset PC's input code calls, which the platform layer impleme
 | `settings.cpp` | the registry | `settings.ini` in the user folder |
 | `cdstream_linux.cpp` | `IOP/cdstream/eecdstream_osw.cpp` | the CD stream on one pthread reader with `pread`, PC's queue and channels; `CdStreamSync` waits on a condition, so it can't miss a read's end as PC's semaphore can (the loading-screen stall under wine) |
 | `win32.cpp` | kernel32 | the Win32 subset (with `MultiByteToWideChar` for the movies' names): a thread procedure may be WINAPI or cdecl (`CAESmoothFadeThread::SmoothFadeProc` is cast to `LPTHREAD_START_ROUTINE`), `SuspendThread` stops a thread at its next `Sleep` (`CAEStreamThread::Pause`), game paths are resolved without case for `fopen`, `chdir`, `mkdir` and `CreateFileA`, a component's trailing spaces and dots dropped as Win32 drops them, and a text-mode `fopen` drops CR LF's CR as MSVC's CRT does (the game's parsers test lines for `"\n"`); a file call given `INVALID_HANDLE_VALUE`, NULL, a closed handle or another kind of handle fails with `ERROR_INVALID_HANDLE` as Windows does (live handles are listed; #4758: `ReadTrackHeader` reads from a failed open), tested by `ctest --test-dir build/linux` (`tests/win32_handles.cpp`); `GTASA_PORT_TRACE` logs each failed `CreateFileA` |
+| `hang_watchdog.cpp` | (Windows' "not responding" and a debugger) | the [hang watchdog](#if-the-game-hangs): a report of every thread's backtrace and wait when the main thread makes no progress for 10 s, or on SIGQUIT/SIGUSR1 (#4843) |
 | `aliases.cpp` | `config/aliases/` | functions the matching build links to another's code: `CPed::GetWantedLevel` (CPlayerPed's), `CMessages::AddMessage`'s GxtChar overload, and `CAEMP3BankLoader`'s constructor and destructor (CAEBankLoader's) |
 
 What stands for phases 2-5 (`port/linux/stubs/`), each behind the interface its phase replaces:
