@@ -1036,6 +1036,7 @@ static const struct
 // modern.py --link's dispatcher between the renderers (tools/modernrender.py)
 extern "C" int PortRenderSetLinked(const char *name);
 extern "C" int PortRenderSetSelect(const char *name);
+extern "C" const char *PortRenderSetFailure();
 #else
 static int PortRenderSetLinked(const char *name)
 {
@@ -1045,6 +1046,11 @@ static int PortRenderSetLinked(const char *name)
 static int PortRenderSetSelect(const char *name)
 {
     return strcmp(name, "d3d9") == 0;
+}
+
+static const char *PortRenderSetFailure()
+{
+    return "";
 }
 #endif
 
@@ -1056,21 +1062,57 @@ static RwInt32 selectedRenderer;
 static RwInt32 activeRenderer;
 // psSelectDevice was reached: RenderWare's driver opened
 static RwBool rendererOpened;
+// psSelectDevice took the dialog's choices (not EXIT, nor a restart for another renderer): what fails from here on
+// (the subsystem, the mode, RwEngineStart) is the renderer's
+static RwBool deviceSelected;
+
+// What the last start's renderer said, shown under the dialog's lists (control 1007), as the Linux port's selection
+// window shows settings.ini's RendererNote (#4745): why it didn't start, or that it stopped the game while starting.
+// The renderer stays chosen; the player picks another (the user's ruling, 2026-12-01: no renderer is taken in the
+// place of one that can't start). Kept in the registry beside "Renderer"
+#define RENDERER_NOTE "RendererNote"
+// the renderer a start is opening, while RenderWare opens and starts it (not while the dialog is up): still there at
+// the next start, it stopped the game (a crash in its driver, say)
+#define RENDERER_STARTING "RendererStarting"
+static char rendererNote[256];
+
+// the registry's string, or "" (its buffer holds size - 1 characters)
+static void ReadRegistryString(const char *name, char *value, DWORD size)
+{
+    DWORD type;
+
+    if (ReadRegistryValue(name, value, &type, size - 1) != ERROR_SUCCESS || type != REG_SZ)
+        value[0] = '\0';
+    value[size - 1] = '\0';
+}
 
 // the saved renderer, if this build has it, else the first it has
 static void ReadRendererChoice()
 {
     char name[32];
-    DWORD type;
 
     selectedRenderer = 0;
-    if (ReadRegistryValue("Renderer", name, &type, sizeof(name) - 1) != ERROR_SUCCESS || type != REG_SZ)
-        return;
-    name[sizeof(name) - 1] = '\0';
+    ReadRegistryString("Renderer", name, sizeof(name));
     for (RwInt32 i = 0; i < (RwInt32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])); i++)
     {
         if (RENDERER_AVAILABLE(i) && strcmp(rendererOptions[i].name, name) == 0)
             selectedRenderer = i;
+    }
+}
+
+// the last start's note, or that its renderer never finished starting (sprintf: RenderWare's rwsprintf isn't there
+// before RwEngineInit)
+static void ReadRendererNote()
+{
+    char starting[32];
+
+    ReadRegistryString(RENDERER_NOTE, rendererNote, sizeof(rendererNote));
+    ReadRegistryString(RENDERER_STARTING, starting, sizeof(starting));
+    for (RwInt32 i = 0; i < (RwInt32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])); i++)
+    {
+        if (strcmp(rendererOptions[i].name, starting) == 0)
+            sprintf(rendererNote, "%s stopped the game while starting (a crash in its driver?)",
+                    rendererOptions[i].label);
     }
 }
 
@@ -1084,6 +1126,71 @@ static void SelectSavedRenderer()
         PortRenderSetSelect(rendererOptions[0].name);
     }
     activeRenderer = selectedRenderer;
+
+    ReadRendererNote();
+    WriteRegistryString(RENDERER_STARTING, rendererOptions[activeRenderer].name);
+}
+
+// From WinMain: RenderWare started, so the next dialog has nothing to say
+static void RendererStarted()
+{
+    WriteRegistryString(RENDERER_NOTE, "");
+    WriteRegistryString(RENDERER_STARTING, "");
+}
+
+// From WinMain: RenderWare didn't start. If its renderer is why, the reason is said and kept for the next start's
+// dialog, where that renderer stays chosen; the game ends either way, as PC's does
+static void RendererStartFailed()
+{
+    WriteRegistryString(RENDERER_STARTING, "");
+    if (rendererOpened && !deviceSelected)
+        return;  // EXIT, or a restart for another renderer
+
+    const char *label = rendererOptions[activeRenderer].label;
+    const char *why = PortRenderSetFailure();
+    char text[1024];
+
+    if (!why || !why[0])
+        why = "(no reason given)";
+    sprintf(rendererNote, "%s didn't start: %.200s", label, why);
+    WriteRegistryString(RENDERER_NOTE, rendererNote);
+    sprintf(text,
+            "The %s renderer could not start.\n\n%.700s\n\nIt stays chosen: the next start's device selection says "
+            "why, and another renderer can be chosen there.",
+            label, why);
+    // the game's window is gone (WinMain destroyed it, so it can't cover the message), and its WM_DESTROY posted
+    // WM_QUIT, which would end the message box before it showed
+    MSG quit;
+    PeekMessageA(&quit, NULL, WM_QUIT, WM_QUIT, PM_REMOVE);
+    MessageBoxA(NULL, text, "GTA: San Andreas", MB_OK | MB_ICONEXCLAMATION | MB_SETFOREGROUND);
+}
+
+// The dialog's note (control 1007, hidden in the resource): shown when there is one, the buttons and the dialog moved
+// down by its height, as the Linux port's window grows by its note
+static void ShowRendererNote(HWND hDlg)
+{
+    static const int buttons[] = {IDOK, 1002};
+    RECT shift = {0, 0, 0, 36};  // the note's four lines, and a gap
+    RECT rect;
+    HWND note = GetDlgItem(hDlg, 1007);
+
+    if (!rendererNote[0] || !note)
+        return;
+
+    MapDialogRect(hDlg, &shift);
+    SetWindowTextA(note, rendererNote);
+    ShowWindow(note, SW_SHOW);
+    for (RwInt32 i = 0; i < (RwInt32)(sizeof(buttons) / sizeof(buttons[0])); i++)
+    {
+        HWND button = GetDlgItem(hDlg, buttons[i]);
+
+        GetWindowRect(button, &rect);
+        MapWindowPoints(NULL, hDlg, (POINT *)&rect, 2);
+        SetWindowPos(button, NULL, rect.left, rect.top + shift.bottom, 0, 0, SWP_NOSIZE | SWP_NOZORDER);
+    }
+    GetWindowRect(hDlg, &rect);
+    SetWindowPos(hDlg, NULL, rect.left, rect.top - shift.bottom / 2, rect.right - rect.left,
+                 rect.bottom - rect.top + shift.bottom, SWP_NOZORDER);
 }
 
 // The environment a restart for another renderer gives the new process (RestartForRenderer): the old one's id, which
@@ -1244,6 +1351,7 @@ static void DialogInitDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPar
     SendMessageA(hWndVM, CB_SETCURSEL, GcurSelVM, 0);
 #if defined(NONMATCHING)
     RendererList(GetDlgItem(hDlg, 1003));
+    ShowRendererNote(hDlg);
 #endif
     SetFocus(hWndDevice);
 }
@@ -1522,6 +1630,8 @@ RwBool psSelectDevice()
 
         rendererOpened = TRUE;
         bMultipleMonitors = monitorCount > 1;
+        if (!multiMonitor)
+            WriteRegistryString(RENDERER_STARTING, "");  // opened; nothing to say if the game ends in the dialog
 
         if (restartedMode >= 0)
             GcurSelVM = restartedMode;  // chosen in the dialog before the restart
@@ -1534,6 +1644,10 @@ RwBool psSelectDevice()
             RestartForRenderer(GcurSelVM);
             return FALSE;
         }
+
+        deviceSelected = TRUE;
+        if (!multiMonitor)
+            WriteRegistryString(RENDERER_STARTING, rendererOptions[activeRenderer].name);  // RwEngineStart next
 
         if (!RwEngineSetSubSystem(uiAdapter))
             return FALSE;
@@ -3631,19 +3745,18 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 
     if (!RsEventHandler(rsRWINITIALIZE, PSGLOBAL(m_field0)))
     {
-#if defined(NONMATCHING)
-        if (activeRenderer != 0 && !rendererOpened)
-        {
-            // a renderer that didn't start (no OpenGL 4.1, say) isn't kept: the next start is D3D9's, with the dialog
-            WriteRegistryString("Renderer", rendererOptions[0].name);
-            MessageBoxA(NULL, "The renderer chosen could not start. Direct3D 9 is chosen for the next start.",
-                        "GTA: San Andreas", MB_OK | MB_ICONEXCLAMATION);
-        }
-#endif
         DestroyWindow((HWND)PSGLOBAL(m_field0));
+#if defined(NONMATCHING)
+        // a renderer that didn't start (no OpenGL 4.1, say): why, now and in the next start's dialog; after the
+        // window's gone, which would hide the message
+        RendererStartFailed();
+#endif
         RsEventHandler(rsTERMINATE, NULL);
         return FALSE;
     }
+#if defined(NONMATCHING)
+    RendererStarted();
+#endif
 
     if (bMultipleMonitors)
     {

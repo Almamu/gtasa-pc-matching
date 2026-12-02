@@ -358,7 +358,9 @@ RwBool System(RwInt32 request, void *out, void *inOut, RwInt32 in)
         return TRUE;
     case rwDEVICESYSTEMGETSUBSYSTEMINFO:
 #if defined(GTASA_PORT_GLES2) && defined(_WIN32)
-        strcpy(((RwSubSystemInfo *)out)->name, "OpenGL");
+        // the device selection dialog's first list (osw.cpp): the renderer's API, as the third list names it, not
+        // "OpenGL" under Vulkan (#4686)
+        strcpy(((RwSubSystemInfo *)out)->name, strcmp(RQSelectedBackend(), "vulkan") == 0 ? "Vulkan" : "OpenGL");
 #elif defined(GTASA_PORT_GLES2)
         strcpy(((RwSubSystemInfo *)out)->name, "SDL2 GL ES 2");
 #else

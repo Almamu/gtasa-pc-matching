@@ -361,7 +361,13 @@ def dispatcher(functions, sets, renderers):
             "    selected = renderer;", '    if (getenv("GTASA_PORT_TRACE"))',
             f'        fprintf(stderr, "renderer: %s ({len(names)} functions dispatched)\\n", name);',
             "    return 1;", "}", "",
-            'extern "C" const char *PortRenderSetSelected() { return selected ? selected->name : "d3d9"; }', ""]
+            'extern "C" const char *PortRenderSetSelected() { return selected ? selected->name : "d3d9"; }', "",
+            "// why RWMBR's renderer didn't start (glue/rwmbr_os.cpp's, #4745), for osw.cpp's note in the dialog; D3D9 "
+            "says nothing",
+            ("const char *PortRendererFailure();\n" if renderers else "") +
+            'extern "C" const char *PortRenderSetFailure()\n{',
+            ('    return selected && selected->backend ? PortRendererFailure() : "";' if renderers else
+             '    return "";'), "}", ""]
     return "\n".join(asm) + "\n", "\n".join(cpp)
 
 
