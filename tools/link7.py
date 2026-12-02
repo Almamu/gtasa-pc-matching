@@ -56,9 +56,11 @@ different is everything else (#3736).
 in for sources still to fix), given to LINK by the checked-in response file link/gta_sa.rsp (link_response, #4816),
 not by an order worked out from config/: the flags, the objects in the original's order, the libraries in
 LIBRARY_ORDER's (rwcore.lib twice), each path from build/link7/, where LINK runs, and the weak externals still needed
-as ML's objects of link/weak/*.asm (ALIAS), each right after the first object that asks for its names. What tools
-still make of what it names (response_objects: RenderWare's archives, libjpeg's objects, the LIBCMT copy) is made
-first, with no ld script or map. Then postlink.py's passes as build.py runs them on ld's link, for both exes:
+as ML's objects of link/weak/*.asm (ALIAS), each right after the first object that asks for its names. What it names
+is made first, with no ld script or map (response_objects): RenderWare's 13 archives by LIB.EXE, each from its
+checked-in response file, link/lib/<archive>.rsp (#4817: the members in config/archives.csv's order, last first, as
+LIB writes them reversed, d3dx9.lib and d3d9.lib given whole, rwcore.lib a second time by rwcore-again.rsp); what
+tools still make: libjpeg's, libpng's and zlib's objects (libsource.py) and the LIBCMT copy (#4818). Then postlink.py's passes as build.py runs them on ld's link, for both exes:
 build/link7/gta_sa_original.exe, the compact exe (the SecuROM pass over every dual and equivalent function), held to
 config/gta_sa.sha256, and build/link7/gta_sa_normal.exe, the normal exe (no SecuROM pass), held to
 config/gta_sa_normal.sha256 and to the compact one outside the pass's slots (postlink.check_normal). With --compact, only the first. build.py makes both of one link, so
@@ -76,7 +78,7 @@ objects.
 build.py --link7 (off by default) links with this in ld's place, from link/gta_sa.rsp as --matching does; it writes
 its script as ever but runs no ld, only for the layout's map below.
 
---check-response derives the response file and link/weak/ as link() did before #4816, from the reference link's map
+--check-response derives the response file, link/weak/ and link/lib/ (from config/archives.csv) as link() did before #4816, from the reference link's map
 (object_order) and config/aliases (aliases_for, placed_aliases), into build/link7/derived/, and fails if the
 checked-in ones differ: a gate-only check while ld's link exists (`--nonmatching --check` runs it too). After a
 change that moves an object or a weak external on purpose, --write-response writes them. script_reference gives what
@@ -285,6 +287,8 @@ MATCHING_NORMAL = os.path.join(OUT, "gta_sa_normal.exe")
 # what config/ gives while ld's link is there
 RESPONSE = os.path.join(ROOT, "link", "gta_sa.rsp")
 WEAK_SOURCES = os.path.join(ROOT, "link", "weak")
+# RenderWare's archives' LIB response files (response_objects, #4817), each run from build/link7/
+LIB_RESPONSES = os.path.join(ROOT, "link", "lib")
 DERIVED = os.path.join(OUT, "derived")
 WEAK_HEADER = """; Weak externals for the matching link by LINK 7.0 (link/gta_sa.rsp gives this right after {after}): each
 ; ALIAS joins a name an object asks for to the one its definition has, as nothing defines the first. Written by
@@ -1023,68 +1027,114 @@ def assemble_into(source, folder, stem):
     return os.path.join(folder, stem + ".obj")
 
 
-def response_objects(compiled_folder=None):
-    """--matching's inputs that tools still make before LINK runs, where the checked-in response file (RESPONSE) names
-    them, all under build/link7/: RenderWare's archives (archives.py, by config/archives.csv) and rwcore.lib's second
-    copy (archives/again/), libjpeg's objects (libsource.py), the LIBCMT copy (crt_library) and the weak externals'
-    objects (ML's of link/weak/). Gives the response file's lines as LINK takes them: with compiled_folder, cl's
-    objects (..\\src\\<stem>.obj) are that folder's instead (compiled_objects)."""
+def read_response(path):
+    with open(path) as f:
+        return [line.rstrip("\n") for line in f if line.strip()]
+
+
+def lib_responses():
+    """{name: lines} of link/lib/'s LIB response files, in their names' order."""
+    if not os.path.isdir(LIB_RESPONSES):
+        return {}
+    return {name: read_response(os.path.join(LIB_RESPONSES, name))
+            for name in sorted(os.listdir(LIB_RESPONSES)) if name.endswith(".rsp")}
+
+
+def lib_response_lines(archive, rows, out):
+    """An archive's LIB response file as derive_response writes it from config/archives.csv's rows: /OUT, an archive
+    taken whole first (d3dx9.lib, d3d9.lib: LIB puts a library's members first), then the objects last first, as LIB
+    writes them in the reverse of its command line's order (archives.py). A file of src/ is cl's object
+    (..\\src\\<stem>.obj) or ML's (asm\\<stem>.obj), a library's member the object thirdparty_objects compiles
+    (<library>\\<member>); member names are those paths."""
+    def local(path):
+        return os.path.relpath(path, OUT).replace(os.sep, "\\")
+
+    lines = ["/NOLOGO", "/MACHINE:X86", f"/OUT:{out}"]
+    lines += [f'"{local(archives_.whole_path(source))}"' for member, source in rows if not member]
+    objects = []
+    for member, source in rows:
+        if not member:
+            continue
+        if source.startswith("src/"):
+            folder = "asm" if source.endswith(".asm") else "..\\src"
+            objects.append(f'"{folder}\\{archives_.stem(source)}.obj"')
+        else:
+            objects.append(f'"{source}\\{member}"')
+    return lines + objects[::-1]
+
+
+def thirdparty_objects(inputs):
+    """libsource.py's objects of libjpeg, libpng and zlib, wherever the response files name one
+    (<library>\\<member>.obj), into build/link7/<library>/ (until #4817's makefile rules)."""
     import libsource
 
-    with open(RESPONSE) as f:
-        lines = [line.rstrip("\n") for line in f if line.strip()]
-    inputs = response_inputs(lines)
+    found = libraries.libraries()
+    wanted = collections.defaultdict(list)
+    for path in inputs:
+        parts = path.split("\\")
+        if len(parts) == 2 and parts[0] in found and libsource.is_source(found[parts[0]]["path"]):
+            wanted[parts[0]].append(parts[1])
+    for library, members in sorted(wanted.items()):
+        os.makedirs(os.path.join(OUT, library), exist_ok=True)
+        for member, data in libsource.objects(found[library], sorted(set(members))).items():
+            with open(os.path.join(OUT, library, member), "wb") as f:
+                f.write(data)
+
+
+def response_objects(compiled_folder=None):
+    """--matching's inputs that are made before LINK runs, where the checked-in response files name them, all under
+    build/link7/: RenderWare's archives, each by LIB.EXE from its response file of link/lib/ (rwcore.lib a second time
+    into archives/again/, as LINK searches one path once), from cl's objects, ML's of src/'s .asm files (asm\\) and
+    libpng's and zlib's; libjpeg's, libpng's and zlib's objects (thirdparty_objects); the LIBCMT copy (crt_library) and
+    the weak externals' objects (ML's of link/weak/). Gives the response file's lines as LINK takes them: with
+    compiled_folder, cl's objects (..\\src\\<stem>.obj) are that folder's instead (compiled_objects), in the LIB
+    response files too."""
+    lines = read_response(RESPONSE)
+    libs = lib_responses()
+    inputs = response_inputs(lines) + [p for rows in libs.values() for p in response_inputs(rows)]
     stems = source_stems()
     compiled = {}
     if compiled_folder:
         wanted = [stems[p.split("\\")[-1][:-4]] for p in inputs if p.startswith("..\\src\\")]
-        wanted += [source for source in archives_.sources() if not source.endswith(".asm")]
         compiled = compiled_objects(sorted(set(wanted)), compiled_folder)
-    found = libraries.libraries()
 
-    def object_of(key):
-        if isinstance(key, tuple):
-            library, member = key
-            return libsource.objects(found[library], [member])[member]
-        if key.endswith(".asm"):
-            return assemble_into(os.path.join(ROOT, key), os.path.join(OUT, "asm"), archives_.stem(key))
-        stem = archives_.stem(key)
-        if compiled_folder:
-            return compiled[stem]
-        path = os.path.join(build.SRC_OBJ, stem + ".obj")
-        if not os.path.exists(path):
-            sys.exit(f"no object of cl's for {key}: run tools/build.py first")
-        return path
+    def given(rows):
+        if not compiled_folder:
+            return rows
+        result = []
+        for line in rows:
+            path = line.strip('"')
+            if path.startswith("..\\src\\"):
+                stem = path.split("\\")[-1][:-4]
+                line = f'"{vc7.winpath(compiled[stem])}"'
+            result.append(line)
+        return result
 
-    archives_.build(object_of, ARCHIVES)
-    with open(MEMBERS, "w") as f:
-        f.write("".join(f"{archive}:{member}\t{source}\n" for archive, rows in archives_.read().items()
-                        for member, source in rows if member))
-    jpeg = [p.split("\\")[-1] for p in inputs if p.startswith("libjpeg\\")]
-    if jpeg:
-        os.makedirs(os.path.join(OUT, "libjpeg"), exist_ok=True)
-        for member, data in libsource.objects(found["libjpeg"], jpeg).items():
-            with open(os.path.join(OUT, "libjpeg", member), "wb") as f:
-                f.write(data)
+    thirdparty_objects(inputs)
     shutil.rmtree(os.path.join(OUT, "weak"), ignore_errors=True)
+    shutil.rmtree(os.path.join(OUT, "asm"), ignore_errors=True)
     for path in inputs:
-        if path.startswith("archives\\again\\"):
-            os.makedirs(os.path.join(ARCHIVES, "again"), exist_ok=True)
-            shutil.copyfile(os.path.join(ARCHIVES, path.split("\\")[-1]), os.path.join(ARCHIVES, "again", path.split("\\")[-1]))
+        stem = path.split("\\")[-1][:-4]
+        if path.startswith("asm\\") and not os.path.exists(os.path.join(OUT, "asm", stem + ".obj")):
+            assemble_into(os.path.join(ROOT, stems[stem]), os.path.join(OUT, "asm"), stem)
         elif path.startswith("weak\\"):
-            stem = path.split("\\")[-1][:-4]
             assemble_into(os.path.join(WEAK_SOURCES, stem + ".asm"), os.path.join(OUT, "weak"), stem)
+    folder = os.path.join(OUT, "lib")
+    shutil.rmtree(folder, ignore_errors=True)
+    os.makedirs(folder)
+    for name, rows in libs.items():
+        out = next(line[len("/OUT:"):] for line in rows if line.startswith("/OUT:"))
+        target = os.path.join(OUT, *out.split("\\"))
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        if os.path.exists(target):
+            os.remove(target)
+        with open(os.path.join(folder, name), "w") as f:
+            f.write("\n".join(given(rows)) + "\n")
+        result = vc7.run("LIB.EXE", [f"@lib\\{name}"], OUT)
+        if result.returncode or not os.path.exists(target):
+            sys.exit(f"LIB didn't make {out} from link/lib/{name}: {result.stdout[-2000:]}{result.stderr[-500:]}")
     crt_library()
-    if not compiled_folder:
-        return lines
-    given = []
-    for line in lines:
-        path = line.strip('"')
-        if path.startswith("..\\src\\"):
-            stem = path.split("\\")[-1][:-4]
-            line = f'"{vc7.winpath(compiled[stem])}"'
-        given.append(line)
-    return given
+    return given(lines)
 
 
 def link_response(compiled_folder=None):
@@ -1151,51 +1201,72 @@ def derive_response():
             previous = path.split("\\")[-1][:-4]
         result.append(f'"{path}"')
     text = "\n".join(result) + "\n"
+    libs = {}
+    for archive, rows in archives_.read().items():
+        libs[archive + ".rsp"] = lib_response_lines(archive, rows, f"archives\\{archive}.lib")
+        if f'"archives\\again\\{archive}.lib"' in result:
+            libs[archive + "-again.rsp"] = lib_response_lines(archive, rows, f"archives\\again\\{archive}.lib")
+    libs = {name: "\n".join(rows) + "\n" for name, rows in libs.items()}
     shutil.rmtree(DERIVED, ignore_errors=True)
     os.makedirs(os.path.join(DERIVED, "weak"))
+    os.makedirs(os.path.join(DERIVED, "lib"))
+    for name, body in libs.items():
+        with open(os.path.join(DERIVED, "lib", name), "w") as f:
+            f.write(body)
     with open(os.path.join(DERIVED, "gta_sa.rsp"), "w") as f:
         f.write(text)
     for name, body in weak.items():
         with open(os.path.join(DERIVED, "weak", name), "w") as f:
             f.write(body)
-    return text, weak
+    return text, weak, libs
+
+
+def folder_texts(folder):
+    if not os.path.isdir(folder):
+        return {}
+    texts = {}
+    for name in sorted(os.listdir(folder)):
+        with open(os.path.join(folder, name)) as f:
+            texts[name] = f.read()
+    return texts
 
 
 def check_response(write=False):
-    """--check-response: whether link/gta_sa.rsp and link/weak/ are what derive_response gives; with write
+    """--check-response: whether link/gta_sa.rsp, link/weak/ and link/lib/ are what derive_response gives; with write
     (--write-response), they're made so."""
-    text, weak = derive_response()
-    on_disk = {}
-    if os.path.isdir(WEAK_SOURCES):
-        for name in sorted(os.listdir(WEAK_SOURCES)):
-            with open(os.path.join(WEAK_SOURCES, name)) as f:
-                on_disk[name] = f.read()
+    text, weak, libs = derive_response()
+    folders = [(WEAK_SOURCES, weak), (LIB_RESPONSES, libs)]
     current = open(RESPONSE).read() if os.path.exists(RESPONSE) else ""
     if write:
-        os.makedirs(WEAK_SOURCES, exist_ok=True)
         with open(RESPONSE, "w") as f:
             f.write(text)
-        for name in set(on_disk) - set(weak):
-            os.remove(os.path.join(WEAK_SOURCES, name))
-        for name, body in weak.items():
-            with open(os.path.join(WEAK_SOURCES, name), "w") as f:
-                f.write(body)
-        print(f"wrote {os.path.relpath(RESPONSE, ROOT)} and {len(weak)} files of {os.path.relpath(WEAK_SOURCES, ROOT)}")
+        for folder, wanted in folders:
+            os.makedirs(folder, exist_ok=True)
+            for name in set(folder_texts(folder)) - set(wanted):
+                os.remove(os.path.join(folder, name))
+            for name, body in wanted.items():
+                with open(os.path.join(folder, name), "w") as f:
+                    f.write(body)
+        print(f"wrote {os.path.relpath(RESPONSE, ROOT)}, {len(weak)} files of link/weak/ and {len(libs)} of link/lib/")
         return True
     problems = []
     if current != text:
         diff = difflib.unified_diff(current.splitlines(), text.splitlines(), "link/gta_sa.rsp", "derived", lineterm="", n=1)
         problems.append("\n".join(list(diff)[:40]))
-    for name in sorted(set(on_disk) | set(weak)):
-        if on_disk.get(name) != weak.get(name):
-            problems.append(f"link/weak/{name} isn't what the layout gives (build/link7/derived/weak/{name})")
+    for folder, wanted in folders:
+        on_disk = folder_texts(folder)
+        here = os.path.relpath(folder, ROOT).replace(os.sep, "/")
+        for name in sorted(set(on_disk) | set(wanted)):
+            if on_disk.get(name) != wanted.get(name):
+                problems.append(f"{here}/{name} isn't what the layout gives (build/link7/derived/"
+                                f"{os.path.basename(folder)}/{name})")
     for problem in problems:
         print(problem)
     if problems:
-        print(f"{os.path.relpath(RESPONSE, ROOT)} isn't the order build.py's layout gives: if the order changed on "
-              "purpose, tools/link7.py --write-response writes it")
+        print(f"{os.path.relpath(RESPONSE, ROOT)} and link/'s files aren't what build.py's layout and config/archives.csv "
+              "give: if that changed on purpose, tools/link7.py --write-response writes them")
         return False
-    print(f"{os.path.relpath(RESPONSE, ROOT)} and link/weak/ are what build.py's layout gives")
+    print(f"{os.path.relpath(RESPONSE, ROOT)}, link/weak/ and link/lib/ are what build.py's layout gives")
     return True
 
 

@@ -4516,6 +4516,11 @@ normal exes of `link7.py --matching` are the same files as before, byte for byte
 with config/matched, labels, data, aliases, functions.csv, link.txt and the ld map moved away. While ld's link exists,
 `link7.py --check-response` (also run by `--nonmatching --check`) derives the file and link/weak/ the old way and
 fails if they differ; `--write-response` writes them after an object or a weak external moves on purpose.
+RenderWare's 13 archives (and rwcore.lib's second copy) are LIB.EXE's from `link/lib/<archive>.rsp` since #4817, in
+config/archives.csv's member order (last first, as LIB writes its objects reversed; d3dx9.lib and d3d9.lib given whole
+ahead of them). Each member is named by its path (`..\src\src_RenderWare_..._baclump.obj`, `zlib\crc32.obj`), not
+archives.py's bare `baclump.obj`: LINK's exes are the same bytes either way. `--check-response` derives link/lib/
+too. libjpeg's, libpng's and zlib's objects are still libsource.py's.
 
 ## What can't be checked yet
 
