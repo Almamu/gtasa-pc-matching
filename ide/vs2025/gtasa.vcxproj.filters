@@ -2459,6 +2459,9 @@
     <ClInclude Include="..\..\src\Game\precompiled_streaming.h">
       <Filter>src\Game</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\Game\precompiled_taskallocator.h">
+      <Filter>src\Game</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\Game\precompiled_taskattack.h">
       <Filter>src\Game</Filter>
     </ClInclude>

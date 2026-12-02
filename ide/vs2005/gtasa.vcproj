@@ -3378,6 +3378,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\src\Game\precompiled_taskallocator.h"
+					>
+				</File>
+				<File
 					RelativePath="..\..\src\Game\precompiled_taskattack.h"
 					>
 				</File>

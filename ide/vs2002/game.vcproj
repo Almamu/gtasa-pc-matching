@@ -524,6 +524,27 @@
 						ForcedIncludeFiles="Game/precompiled_stats.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
+			<File
+				RelativePath="precompiled_taskallocator.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_taskallocator.pch"
+						ForcedIncludeFiles="Game/precompiled_taskallocator.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_taskallocator.pch"
+						ForcedIncludeFiles="Game/precompiled_taskallocator.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
 		</Filter>
 		<Filter
 			Name="Animation">
@@ -3584,6 +3605,22 @@
 				</File>
 				<File
 					RelativePath="..\..\src\Game\Task\TaskAllocator\taskallocator.cpp">
+					<FileConfiguration
+						Name="Matching|Win32">
+						<Tool
+							Name="VCCLCompilerTool"
+							PrecompiledHeaderThrough="Game/precompiled_taskallocator.h"
+							PrecompiledHeaderFile="$(IntDir)/gtasa_taskallocator.pch"
+							ForcedIncludeFiles="Game/precompiled_taskallocator.h;$(NoInherit)"/>
+					</FileConfiguration>
+					<FileConfiguration
+						Name="NonMatching|Win32">
+						<Tool
+							Name="VCCLCompilerTool"
+							PrecompiledHeaderThrough="Game/precompiled_taskallocator.h"
+							PrecompiledHeaderFile="$(IntDir)/gtasa_taskallocator.pch"
+							ForcedIncludeFiles="Game/precompiled_taskallocator.h;$(NoInherit)"/>
+					</FileConfiguration>
 				</File>
 				<File
 					RelativePath="..\..\src\Game\Task\TaskAllocator\taskallocator.h">
@@ -4167,6 +4204,9 @@
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_streaming.h">
+		</File>
+		<File
+			RelativePath="..\..\src\Game\precompiled_taskallocator.h">
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_taskattack.h">
