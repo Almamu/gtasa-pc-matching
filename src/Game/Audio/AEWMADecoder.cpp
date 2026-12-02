@@ -19,32 +19,7 @@ typedef HRESULT(STDMETHODCALLTYPE *WMCreateSyncReaderFunc)(IUnknown *pUnkCert, D
 WMCreateSyncReaderFunc wmvcoreLoaded;
 HMODULE hWmvcore;
 
-// 0x20038 bytes
-class CAEWMADecoder : public CAEStreamingDecoder
-{
-    bool m_bInitialised;  // 0x08
-    QWORD m_cnsSampleTime;  // 0x10: the last sample's
-    QWORD m_cnsSampleDuration;  // 0x18
-    uint8 m_Buffer[0x20000];  // 0x20: what was left of the last sample
-    unsigned long m_nBufferedBytes;  // 0x20020
-    WORD m_wAudioStreamNum;  // 0x20024
-    long m_nSampleRate;  // 0x20028
-    long m_nLengthMs;  // 0x2002c
-    IWMSyncReader *m_pReader;  // 0x20030
-
-    HRESULT GetAudioStreamNumber(IWMProfile *pProfile);
-
-public:
-    CAEWMADecoder(CAEDataStream *dataStream);
-    virtual bool Initialise();
-    virtual long FillBuffer(void *, unsigned long);
-    virtual long GetStreamLengthMs();
-    virtual long GetStreamPlayTimeMs();
-    virtual void SetCursor(unsigned long);
-    virtual long GetSampleRate();
-    virtual ~CAEWMADecoder();
-    virtual int GetStreamID();
-};
+#include "AEWMADecoder.h"
 
 CAEWMADecoder::CAEWMADecoder(CAEDataStream *dataStream) : CAEStreamingDecoder(dataStream)
 {

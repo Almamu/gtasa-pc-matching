@@ -40,7 +40,7 @@ void CCrime::ReportCrime(eCrimeType CrimeType, CEntity *pVictim, CPed *pCommited
         bPoliceDontCare = CPedType::PoliceDontCareAboutCrimesAgainstPedType(PedType);
     }
     if (CrimeType == CRIME_HIT_PED && pVictim->GetIsTypePed() && IsPedPointerValid((CPed *)pVictim) &&
-        pCommitedby->GetWantedLevel() == 0 && ((CPed *)pVictim)->m_nPedFlags.bBeingChasedByPolice)
+        ((CPlayerPed *)pCommitedby)->GetWantedLevel() == 0 && ((CPed *)pVictim)->m_nPedFlags.bBeingChasedByPolice)
     {
         CPed *pVictimPed = (CPed *)pVictim;
         if (pVictimPed->GetPedState() != PED_DIE && pVictimPed->GetPedState() != PED_DEAD)

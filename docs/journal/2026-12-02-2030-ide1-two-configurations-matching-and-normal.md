@@ -71,3 +71,14 @@ downloads, for the user to approve.
 `build/gta_sa_normal.exe` = config/gta_sa_normal.sha256; try-func `--all` 0 failed; `build.py --nonmatching
 --link-only` built; check-relocation 0 bytes differ with no pointer to explain them; `link7.py --nonmatching --check`
 exit 0; `gen-ide.py --check` 0; check-build-tools 0 problems.
+
+## Main merged in after #4838 (mg1)
+
+#4838 (win4) landed first with GNU-ld-less fixes for the old five configurations. Kept: vc7.split_flags, the
+count-windows fixes, check-relocation's GNU ld message, link7.py --nonmatching from a map that didn't match, and
+Clean's extra files (the symbols files and LINK's PDB, whose name is link7.pdb_flags' 80-character one, not
+`gta_sa.pdb`). Dropped: GTASA_LINK7, as Matching is always build.py --link7. Since #4826, a link of an IDE's objects
+(--compiled) takes link/gta_sa.rsp, not the map, so ide.py checks for build/obj instead. ide/README.md is this PR's
+rewrite with #4838's Windows 11 results folded in where they still apply (the Matching row, the MSVC build tools a
+Makefile project needs, the error list, F5). Gates on the merge all pass; `ide.py build Matching` ends in
+`doesn't match` (8 GTASA0002 errors, #3750) and `ide.py clean Matching` removed the long-named PDB.

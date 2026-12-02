@@ -43,6 +43,8 @@ cp -f deps/vsnet2002/image/runtime/*.DLL "deps/vsnet2002/image/$vs/COMMON7/IDE/M
 # ML can't assemble several files from a path with spaces
 rm -rf deps/vc7
 mv -f -T "deps/vsnet2002/image/$vs/VC7" deps/vc7
+# the LIBCMT LINK links the game with: deps' with mbtoupr.obj's .text 4-aligned, as the original's (#4818)
+"$PYTHON" tools/crt-library.py
 
 # dx90bsdk.exe wraps dx9bsdk.exe, a self-extracting zip
 7zz e -y -bso0 -bsp0 -odeps/dx90bsdk/x deps/dx90bsdk/dx90bsdk.exe

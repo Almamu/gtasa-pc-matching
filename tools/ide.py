@@ -17,8 +17,8 @@ The projects' other configuration, Normal, runs nothing of this: Visual Studio c
   without NONMATCHING, and `link` is tools/link7.py --matching --compiled DIR --only-link, LINK 7.0's link of those
   objects as link7.py --matching links build.py's (the project's custom build step), and `postlink` is
   --only-passes, postlink.py's passes on that link (its post-build step), for both exes, each checked as build.py
-  checks it; build is both. The objects' order is a matching build's map's, so build.py has to have been run once in
-  the tree (link7.py says so otherwise).
+  checks it; build is both. LINK is given the checked-in response file, link/gta_sa.rsp (#4816), with the objects of
+  asm/ build.py assembles, so build.py has to have been run once in the tree (link7.py says so otherwise).
 
 Output is passed through as it comes, with GTASA_FULL_OUTPUT set so that cl's and LINK's messages aren't cut
 (they're already in the `file(line) : error C2065: ...` form an IDE's error list reads), and the build's own failures
@@ -41,20 +41,22 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUILD = os.path.join(ROOT, "build")
 TOOLS = os.path.join(ROOT, "tools")
 MATCHED = os.path.join(ROOT, "config", "matched")
-REFERENCE_MAP = os.path.join(BUILD, "obj", "gta_sa.map")
 sys.path.insert(0, TOOLS)
 import build  # noqa: E402
+from link7 import pdb_flags as link7_pdb_flags  # noqa: E402
 
 MATCHING = "Matching"
 # build.py with LINK 7.0's link (#3736): --link7 until it's build.py's own
 CONFIGURATIONS = {MATCHING: [["build.py"] + ([] if build.LINK7_BY_DEFAULT else ["--link7"])]}
+# LINK's PDB, named so that its path from the repository is 80 characters (link7.pdb_flags)
+PDB = "link7/" + link7_pdb_flags("gta_sa")[1][len("/PDB:"):]
 # what the build writes, relative to build/: build.py's objects, LINK's link of them, postlink.py's two exes and the
 # symbols files (linksymbols.py)
 CLEANED = {MATCHING: ["gta_sa.exe", "gta_sa_original.exe", "gta_sa_normal.exe", "gta_sa.symbols.txt",
                       "gta_sa_normal.symbols.txt", "obj", "src", "src-od", "doesnt-match", "link-failed",
-                      "link7/gta_sa.exe", "link7/gta_sa.map", "link7/gta_sa.pdb"]}
+                      "link7/gta_sa.exe", "link7/gta_sa.map", PDB]}
 # what a link of an IDE's objects writes (--compiled)
-CLEANED_COMPILED = {MATCHING: ["link7/gta_sa.exe", "link7/gta_sa.map", "link7/gta_sa.pdb", "link7/gta_sa_original.exe",
+CLEANED_COMPILED = {MATCHING: ["link7/gta_sa.exe", "link7/gta_sa.map", PDB, "link7/gta_sa_original.exe",
                                "link7/gta_sa_normal.exe", "link7/gta_sa_original.symbols.txt",
                                "link7/gta_sa_normal.symbols.txt"]}
 # a link of an IDE's objects (--compiled), by action: link7.py's arguments, each a step, with --compiled DIR after them
@@ -92,10 +94,11 @@ def missing(configuration, compiled=None, action="build"):
         if check.returncode:
             problems.append(error("python", 8, f"capstone isn't installed for {sys.executable}: "
                                                "`python -m pip install capstone`"))
-    if compiled and not os.path.exists(REFERENCE_MAP):
-        problems.append(error("link7.py", 5, "build/obj/gta_sa.map is missing: run tools/build.py once first (ide.cmd "
-                                             "build Matching from a command prompt), as link7.py takes the objects' "
-                                             "order from its map"))
+    # a link of an IDE's objects is link/gta_sa.rsp's (#4816), with the objects of asm/ build.py assembles
+    if compiled and not os.path.isdir(build.OBJ):
+        problems.append(error("link7.py", 5, "build/obj is missing: run tools/build.py once first (ide.cmd build "
+                                             "Matching from a command prompt), as link7.py links the objects of asm/ "
+                                             "it assembles"))
     return problems
 
 

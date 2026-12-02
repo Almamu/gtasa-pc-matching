@@ -1,7 +1,6 @@
 name,label
 ??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
 ??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
-?AddMessage@CMessages@@SAXPAGIG_N@Z,_ZN9CMessages10AddMessageEPKcPtjtb
 ?BlendAnimation@CAnimManager@@SAPAVCAnimBlendAssociation@@PAURpClump@@W4AssocGroupId@@W4AnimationId@@M@Z,_ZN12CAnimManager14BlendAnimationEP7RpClump12AssocGroupId11AnimationIdf
 ?GetMatrix@CPlaceable@@QAEAAVCMatrix@@XZ,CPlaceable__GetMatrix
 ?GetPad@CPad@@SAPAV1@H@Z,_ZN4CPad6GetPadEi

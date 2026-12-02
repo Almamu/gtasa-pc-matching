@@ -249,7 +249,7 @@ name,label
 ?GetTaskUseGun@CPedIntelligence@@QBEPAVCTaskSimpleUseGun@@XZ,_ZNK16CPedIntelligence13GetTaskUseGunEv
 ?GetTransformedBonePosition@CPed@@QAEXAAURwV3d@@I_N@Z,_ZN4CPed26GetTransformedBonePositionER5RwV3djb
 ?GetUp@CPlaceable@@QBE?AVCVector@@XZ,sub_50e420
-?GetWantedLevel@CPed@@QAEHXZ,CPed__GetWantedLevel
+?GetWantedLevel@CPlayerPed@@QAEHXZ,CPed__GetWantedLevel
 ?GetWeaponSkill@CPed@@QAECXZ,_ZN4CPed14GetWeaponSkillEv
 ?Get_TwoPlayer_AimVector@CCam@@QAEPAVCEntity@@AAVCVector@@@Z,sub_513e40
 ?GiveDelayedWeapon@CPed@@QAEXW4eWeaponType@@I@Z,_ZN4CPed17GiveDelayedWeaponE11eWeaponTypej
