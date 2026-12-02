@@ -2114,6 +2114,22 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Core\QuadTree.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_maths.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_maths.pch"
+						ForcedIncludeFiles="Game/precompiled_maths.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_maths.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_maths.pch"
+						ForcedIncludeFiles="Game/precompiled_maths.h;$(NoInherit)"/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Core\QuadTree.h">

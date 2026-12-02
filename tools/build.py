@@ -297,6 +297,11 @@ MATHS_PCH_UNITS = [
     # AnimBlendAssociation.h, the run order of CAnimBlendAssocGroup's, CAnimBlendAssociation's and CAnimManager's copies
     # (rw2, pay40)
     "src/Game/Control/replay.cpp",
+    # precompiled.h's, with Route.h read for its IL (FAKEMATCH #4415): 0 to 0 without it. CRect is then parsed by
+    # the unit (QuadTree.h's Rect.h) instead of coming precompiled through entryexits.h and ColStore.h, so
+    # DoesIntersect's copy leads the object (5524e0) and InSector isn't held on it (incB; the empty header gives
+    # the same)
+    "src/Game/Core/QuadTree.cpp",
 ]
 # the units compiled with /FI and /Yu of TLATE_PCH_HEADER, a fourth precompiled header that holds precompiled.h's
 # headers with Timer.h after tag.h, made and used as EMPTY_PCH_HEADER is (user, 2026-11-29, #3751: standing approval for
