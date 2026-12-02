@@ -23,8 +23,8 @@ its link's results. What LINK is given is what the original's linker was given, 
   zlib, by config/archives.csv: rpworld.lib has D3DX in it and rwcore.lib d3d9.lib's imports, as the RW 3.6 SDK's
   do), then the rest in LIBRARY_ORDER's order: DirectInput, QuickTime and the GUID libraries from deps/, the import
   libraries (the Platform SDK's, DirectX 9's, the Ogg Vorbis SDK's and Creative's eax.lib), rwcore.lib a second time, DELAYIMP,
-  and the C runtime last (by the objects' /DEFAULTLIB; LIBCMT as crt_library's copy of deps', with mbtoupr.obj's
-  .text 4-aligned, standing in for the original's build of it, CRT_ALIGNED). --objects gives RenderWare's objects and libpng's and zlib's
+  and the C runtime last (by the objects' /DEFAULTLIB; LIBCMT as deps/vc7/LIB/crt's copy, with mbtoupr.obj's
+  .text 4-aligned, standing in for the original's build of it, which tools/crt-library.py writes once, #4818). --objects gives RenderWare's objects and libpng's and zlib's
   on the command line at their place instead, and d3dx9.lib as an archive of its own, as link7.py did before #3752.
 - **No import thunks, import tables or IAT from asm/**: LINK writes them from the import libraries and /DELAYLOAD.
 - **The names only config/aliases/ joins**: where an object asks for a name nothing defines (a C function declared
@@ -60,7 +60,7 @@ as ML's objects of link/weak/*.asm (ALIAS), each right after the first object th
 is made first, with no ld script or map (response_objects): RenderWare's 13 archives by LIB.EXE, each from its
 checked-in response file, link/lib/<archive>.rsp (#4817: the members in config/archives.csv's order, last first, as
 LIB writes them reversed, d3dx9.lib and d3d9.lib given whole, rwcore.lib a second time by rwcore-again.rsp); what
-tools still make: libjpeg's, libpng's and zlib's objects (libsource.py) and the LIBCMT copy (#4818). Then postlink.py's passes as build.py runs them on ld's link, for both exes:
+tools still make: libjpeg's, libpng's and zlib's objects (libsource.py). Then postlink.py's passes as build.py runs them on ld's link, for both exes:
 build/link7/gta_sa_original.exe, the compact exe (the SecuROM pass over every dual and equivalent function), held to
 config/gta_sa.sha256, and build/link7/gta_sa_normal.exe, the normal exe (no SecuROM pass), held to
 config/gta_sa_normal.sha256 and to the compact one outside the pass's slots (postlink.check_normal). With --compact, only the first. build.py makes both of one link, so
@@ -222,19 +222,9 @@ MSOBJ = os.path.join(vc7.VC7, "BIN", "MSOBJ10.DLL")
 LIBRARY_ORDER = ["d3dx9.lib", "WinMM.Lib", "dinput8.lib", "dsound.lib", "ddraw.lib", "vorbisfile.lib", "WS2_32.Lib",
                  "qtmlClient.lib", "eax.lib", "dxguid.lib", "strmiids.lib", "Kernel32.Lib", "User32.Lib", "Gdi32.Lib",
                  "AdvAPI32.Lib", "Ole32.Lib", "Uuid.Lib", "rwcore.lib", "DELAYIMP.LIB"]
-# LIBCMT's member whose .text the original's library aligns otherwise (#3736): the original has 2 `cc` at 8370ce,
-# between strupr.obj's code and mbtoupr.obj's (`__mbctoupper` at 8370d0, which chdir.obj calls), which one search of
-# LIBCMT loads one after the other. deps/vc7's LIBCMT.LIB (VS.NET 2002 RTM, and SP1's is the same) has mbtoupr.obj's
-# .text 1-aligned, so LINK puts it at 8370ce, and everything after it in .text (the KERNEL32 thunks, the funclets, the
-# initialisers) and every pointer to that is 2 or 0x10 early. Nothing in deps/ has a mbtoupr.obj aligned otherwise,
-# so crt_library stands in for the original's build of LIBCMT: a copy of deps' library under build/link7/crt/ with
-# that member's .text alignment field (IMAGE_SCN_ALIGN_*) raised and nothing else changed, which LINK finds through
-# /LIBPATH ahead of LIB's (the objects' /DEFAULTLIB:LIBCMT.LIB still names it, so the libraries' order and LIBCMT's
-# search are deps' library's). 8370d0 is 16-aligned, so 2, 4, 8 and 16 all give the original's image: 4 it is, the
-# alignment of the RTM's own 4-aligned members. If the original's LIBCMT ever turns up, it replaces the copy
-CRT = os.path.join(OUT, "crt")
-CRT_SOURCE = os.path.join(vc7.VC7, "LIB", "LIBCMT.LIB")
-CRT_ALIGNED = {"build\\intel\\mt_obj\\mbtoupr.obj": 4}
+# LIBCMT as the original's build of it had mbtoupr.obj's .text aligned (#3736): deps' copy that tools/crt-library.py
+# writes once when deps/ is made (#4818), found through /LIBPATH ahead of LIB's
+CRT = os.path.join(vc7.VC7, "LIB", "crt")
 # the non-matching link's: its own output, so the matching layout's measurement stays
 NONMATCHING_OUTPUT = os.path.join(OUT, "gta_sa_nonmatching.exe")
 NONMATCHING_FLAGS = {"/OUT:gta_sa.exe": "/OUT:gta_sa_nonmatching.exe", "/MAP:gta_sa.map": "/MAP:gta_sa_nonmatching.map",
@@ -868,42 +858,11 @@ def import_libraries():
 
 
 def crt_library():
-    """Writes CRT/LIBCMT.LIB, deps' LIBCMT.LIB with the .text of CRT_ALIGNED's members aligned as it says, and gives
-    the /LIBPATH that has LINK take it for the objects' /DEFAULTLIB:LIBCMT.LIB."""
-    with open(CRT_SOURCE, "rb") as f:
-        data = bytearray(f.read())
-    if data[:len(libraries.ARCHIVE)] != libraries.ARCHIVE:
-        sys.exit(f"{os.path.relpath(CRT_SOURCE, ROOT)} isn't an archive")
-    position, names, left = len(libraries.ARCHIVE), b"", dict(CRT_ALIGNED)
-    while position + libraries.MEMBER_HEADER <= len(data):
-        header = bytes(data[position:position + libraries.MEMBER_HEADER])
-        name = header[:16].rstrip()
-        size = int(header[48:58])
-        body = position + libraries.MEMBER_HEADER
-        if name == b"//":
-            names = bytes(data[body:body + size])
-        elif name[:1] == b"/" and name[1:].isdigit():
-            start = int(name[1:])
-            member = names[start:names.index(b"\0", start)].decode("latin-1")
-            if member in left:
-                count, optional = struct.unpack_from("<H", data, body + 2)[0], struct.unpack_from("<H", data, body + 16)[0]
-                texts = [body + 20 + optional + 40 * i for i in range(count)
-                         if data[body + 20 + optional + 40 * i:][:8].rstrip(b"\0") == b".text"]
-                if len(texts) != 1:
-                    sys.exit(f"{member} in {os.path.relpath(CRT_SOURCE, ROOT)} has {len(texts)} .text sections, not 1")
-                flags = struct.unpack_from("<I", data, texts[0] + 36)[0]
-                align = left.pop(member)
-                struct.pack_into("<I", data, texts[0] + 36, flags & ~0xf00000 | (align.bit_length() << 20))
-        position = body + size + (size & 1)
-    if left:
-        sys.exit(f"{os.path.relpath(CRT_SOURCE, ROOT)} has no {', '.join(left)}")
-    os.makedirs(CRT, exist_ok=True)
-    with open(os.path.join(CRT, "LIBCMT.LIB"), "wb") as f:
-        f.write(data)
-    # its members' debug information, which /DEBUG looks for next to the library (LNK4099 otherwise). The toolchain zip
-    # leaves .pdb files out (package-deps.py), so the pipelines haven't got it: --check passes without it
-    if os.path.exists(CRT_SOURCE[:-4] + ".PDB"):
-        shutil.copyfile(CRT_SOURCE[:-4] + ".PDB", os.path.join(CRT, "LIBCMT.PDB"))
+    """The /LIBPATH that has LINK take deps/vc7/LIB/crt/LIBCMT.LIB (tools/crt-library.py's) for the objects'
+    /DEFAULTLIB:LIBCMT.LIB, or a clear stop where it isn't there."""
+    if not os.path.exists(os.path.join(CRT, "LIBCMT.LIB")):
+        sys.exit(f"{os.path.relpath(os.path.join(CRT, 'LIBCMT.LIB'), ROOT)} is missing: run tools/crt-library.py once "
+                 "(deps zips from before #4818 haven't got it)")
     # quoted, as it's read from the response file (run_link) and the folder may have a space in its name
     return f'/LIBPATH:"{vc7.winpath(CRT)}"'
 
@@ -1086,8 +1045,7 @@ def response_objects(compiled_folder=None):
     """--matching's inputs that are made before LINK runs, where the checked-in response files name them, all under
     build/link7/: RenderWare's archives, each by LIB.EXE from its response file of link/lib/ (rwcore.lib a second time
     into archives/again/, as LINK searches one path once), from cl's objects, ML's of src/'s .asm files (asm\\) and
-    libpng's and zlib's; libjpeg's, libpng's and zlib's objects (thirdparty_objects); the LIBCMT copy (crt_library) and
-    the weak externals' objects (ML's of link/weak/). Gives the response file's lines as LINK takes them: with
+    libpng's and zlib's; libjpeg's, libpng's and zlib's objects (thirdparty_objects) and the weak externals' objects (ML's of link/weak/). Gives the response file's lines as LINK takes them: with
     compiled_folder, cl's objects (..\\src\\<stem>.obj) are that folder's instead (compiled_objects), in the LIB
     response files too."""
     lines = read_response(RESPONSE)

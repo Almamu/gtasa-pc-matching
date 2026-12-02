@@ -4512,7 +4512,9 @@ through build.py's script or ld's map: `build.py --link7` still writes the scrip
 tools read. The 9 weak externals still needed (#4819, #4820) are `link/weak/<stem>.asm`, ML's `ALIAS` (a weak external
 searched as an alias, what `write_weak` wrote), each given right after `<stem>.obj`, the first object that asks for
 its names; the HASP4 one declares the three imports' decorated names in KERNEL32's IAT order. What tools still make
-before LINK runs is RenderWare's archives and libjpeg's objects (#4817) and the LIBCMT copy (#4818). The compact and
+before LINK runs is RenderWare's archives and libjpeg's objects (#4817). The LIBCMT with mbtoupr.obj's `.text`
+4-aligned is deps/vc7/LIB/crt/LIBCMT.LIB since #4818, written once by `tools/crt-library.py` when deps/ is made (the zip
+has it), and the response file's `/LIBPATH` names it. The compact and
 normal exes of `link7.py --matching` are the same files as before, byte for byte (f266d2df... and 1f6afc80...), also
 with config/matched, labels, data, aliases, functions.csv, link.txt and the ld map moved away. While ld's link exists,
 `link7.py --check-response` (also run by `--nonmatching --check`) derives the file and link/weak/ the old way and
