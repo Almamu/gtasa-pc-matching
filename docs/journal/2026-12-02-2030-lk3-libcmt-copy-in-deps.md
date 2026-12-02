@@ -16,3 +16,7 @@ every link, so that `__mbctoupper` lands at 8370d0 as in the original.
   config/deps-zip.sha256; the sha256 check stays.
 
 **Measured:** LINK's compact and normal exes are the same bytes as before (f266d2df..., 1f6afc80...).
+
+**Rebased onto main by lk4 (after #4826 and #4837):** #4837 quoted the CRT's `/LIBPATH` (a folder with a space), so
+`crt_library` keeps the quotes and `derive_response` strips them before making the path relative: on main, the
+derived line came out as `/LIBPATH:..\..\:\home\...` and `--check-response` (and `--nonmatching --check`) failed.
