@@ -2098,8 +2098,14 @@ def check_matching(folders=(build.SRC_OBJ,), normal=True):
 
 
 def main():
-    if not os.path.exists(MAP) or os.path.exists(build.DOESNT_MATCH):
+    if not os.path.exists(MAP):
         sys.exit("run tools/build.py first: this links its objects, and it has to match")
+    if os.path.exists(build.DOESNT_MATCH):
+        if "--nonmatching" not in sys.argv or "--check" in sys.argv or "--matching" in sys.argv:
+            sys.exit("run tools/build.py first: this links its objects, and it has to match")
+        # the non-matching link takes only the objects' order from the map, which a build that doesn't match has too:
+        # build.py --link7's, the only matching build on a machine without GNU ld until #3736 (#4713)
+        print(f"{os.path.relpath(MAP, ROOT)} is from a build that didn't match: its objects' order is taken all the same")
     # --fixes: GTA_FIXES in the non-matching build's compiles (build.py's FIXES)
     build.fixes_requested(sys.argv)
     compiled = None

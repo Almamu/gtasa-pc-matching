@@ -11,6 +11,7 @@ import bisect
 import collections
 import os
 import re
+import shutil
 import struct
 import sys
 
@@ -177,6 +178,10 @@ def indexed_displacement(md, image, base, at):
 
 
 def main():
+    if not shutil.which(build.LINKER):
+        # the moved link is GNU ld's, by a script with the padding in it: LINK 7.0 has no such link (#3736)
+        sys.exit(f"{build.LINKER} isn't on the PATH: the moved link is GNU ld's (on Windows, MSYS2's "
+                 r"mingw-w64-cross-mingw32-binutils, with C:\msys64\opt\bin and C:\msys64\usr\bin on the PATH)")
     original = pefile.PE(build.ORIGINAL, fast_load=True)
     rewritten = securom.linked(securom.read_table())
     placed = build.read_placed(rewritten=rewritten)

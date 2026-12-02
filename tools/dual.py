@@ -35,7 +35,6 @@ import hashlib
 import importlib.util
 import os
 import re
-import shlex
 import shutil
 import struct
 import sys
@@ -43,6 +42,7 @@ import threading
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
+import vc7
 import coff
 import vc10
 
@@ -424,7 +424,7 @@ def one(options):
     print(f"{address:08x} {name}: cl 13 {verdict}")
     for problem in problems:
         print(f"  {problem}")
-    path, said = compile_source(os.path.join(build.ROOT, source), options.nonmatching, shlex.split(options.flags))
+    path, said = compile_source(os.path.join(build.ROOT, source), options.nonmatching, vc7.split_flags(options.flags))
     if not path:
         print(said[-3000:])
         sys.exit(f"{source} didn't compile with VC10")
