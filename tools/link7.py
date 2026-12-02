@@ -879,7 +879,8 @@ def crt_library():
     # leaves .pdb files out (package-deps.py), so the pipelines haven't got it: --check passes without it
     if os.path.exists(CRT_SOURCE[:-4] + ".PDB"):
         shutil.copyfile(CRT_SOURCE[:-4] + ".PDB", os.path.join(CRT, "LIBCMT.PDB"))
-    return f"/LIBPATH:{vc7.winpath(CRT)}"
+    # quoted, as it's read from the response file (run_link) and the folder may have a space in its name
+    return f'/LIBPATH:"{vc7.winpath(CRT)}"'
 
 
 def run_link(inputs, flags):

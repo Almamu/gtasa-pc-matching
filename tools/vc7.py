@@ -148,6 +148,11 @@ def assemble(sources, output, batch=BATCH, jobs=JOBS):
     import re
 
     os.makedirs(output, exist_ok=True)
+    # ML runs itself again for each file of its command line after the first, with its own path unquoted: from a folder
+    # with a space in its name that path is two arguments, the second a file it can't open ("cannot open file :
+    # only\BIN\ML.EXE", on Windows, #4713), and the rest of the batch isn't assembled. There each file gets an ML of its own
+    if " " in VC7:
+        batch = 1
 
     def one(chunk):
         # an object from an earlier build would otherwise pass for the output of a batch that died

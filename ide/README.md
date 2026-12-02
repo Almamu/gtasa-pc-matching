@@ -496,3 +496,11 @@ response file's quoted paths were read by lld-link with both its Windows and its
 spaces and brackets, LLVM's installer's folder was found as `vc7.llvm_tool` looks for it, and `vkspirv.py`'s host
 program built against VC7 (run under wine) wrote the same table as a native one. LLVM's installer, the Vulkan SDK,
 Python for Windows and the debugger with lld-link's PDB haven't been tried on Windows yet.
+
+`tools\build.py` (Compact and NormalMatching's command) was tried on Windows 11 (#4713, win3's journal entry of
+2026-12-02), with python.org's Python 3.10 and `capstone` 5.0.9 from PyPI in a venv, no MSYS2 and no wine: with
+`--link7`, as GNU ld wasn't installed, it compiled, assembled and linked natively in about 90 s, and both exes, and
+`--nonmatching --link7`'s, were the Linux `--link7` build's bytes (LINK's matching link doesn't match yet, on either
+side), from a CRLF checkout in a folder with a space and brackets too. What hasn't been tried there: the default link
+with MSYS2's GNU ld, so a matching exe and the gates that read one (`try-func.py`, `check-relocation.py`,
+`count-windows.py`, which also need `pefile`, and `link7.py --check`, which needs the matching build).
