@@ -461,6 +461,27 @@
 						ForcedIncludeFiles="Game/precompiled_2deffect.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
+			<File
+				RelativePath="precompiled_taskgoto.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_taskgoto.pch"
+						ForcedIncludeFiles="Game/precompiled_taskgoto.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_taskgoto.pch"
+						ForcedIncludeFiles="Game/precompiled_taskgoto.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
 		</Filter>
 		<Filter
 			Name="Animation">
@@ -3545,6 +3566,22 @@
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Task\TaskGoTo.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_taskgoto.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_taskgoto.pch"
+						ForcedIncludeFiles="Game/precompiled_taskgoto.h;$(NoInherit)"/>
+				</FileConfiguration>
+				<FileConfiguration
+					Name="NonMatching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						PrecompiledHeaderThrough="Game/precompiled_taskgoto.h"
+						PrecompiledHeaderFile="$(IntDir)/gtasa_taskgoto.pch"
+						ForcedIncludeFiles="Game/precompiled_taskgoto.h;$(NoInherit)"/>
+				</FileConfiguration>
 			</File>
 			<File
 				RelativePath="..\..\src\Game\Task\TaskGoTo.h">
