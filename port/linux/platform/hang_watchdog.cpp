@@ -57,6 +57,7 @@ int CurrentTid() { return (int)syscall(SYS_gettid); }
 
 volatile unsigned long long lastBeat;
 volatile unsigned beats;
+volatile int userWaits;  // PortHangWaitForUser's: the main thread waits for the user, which isn't a hang
 int mainTid;
 unsigned long long hangNs;
 void (*describeGame)(char *text, unsigned size);
@@ -490,7 +491,7 @@ void *WatchdogMain(void *)
             demanded = 0;
             Report("asked for (SIGQUIT or SIGUSR1)");
         }
-        if (!hangNs || !__atomic_load_n(&lastBeat, __ATOMIC_ACQUIRE))
+        if (!hangNs || !__atomic_load_n(&lastBeat, __ATOMIC_ACQUIRE) || __atomic_load_n(&userWaits, __ATOMIC_ACQUIRE))
             continue;
         // the beat first: one after the clock is read would be ahead of it
         unsigned long long beat = __atomic_load_n(&lastBeat, __ATOMIC_ACQUIRE);
@@ -565,6 +566,17 @@ void PortHangBeat()
     __atomic_store_n(&lastBeat, PortNanoseconds(), __ATOMIC_RELEASE);
 }
 
+void PortHangWaitForUser(bool waiting)
+{
+    if (waiting) {
+        __atomic_add_fetch(&userWaits, 1, __ATOMIC_ACQ_REL);
+        return;
+    }
+    // the beat before the count goes down: the watchdog that sees no wait sees a beat from after it
+    PortHangBeat();
+    __atomic_sub_fetch(&userWaits, 1, __ATOMIC_ACQ_REL);
+}
+
 void PortWaitNote(const char *what, const void *object)
 {
     WaitRecord *record = ownRecord;
@@ -589,6 +601,7 @@ void PortWaitNote(const char *what, const void *object)
 
 void PortHangWatchdogStart(void (*)(char *, unsigned)) {}
 void PortHangBeat() {}
+void PortHangWaitForUser(bool) {}
 void PortDescribeAddress(const void *address, char *text, unsigned size) { snprintf(text, size, "%p", address); }
 void PortWaitNote(const char *, const void *) {}
 

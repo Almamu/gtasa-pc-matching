@@ -46,6 +46,9 @@ unsigned long long PortNanoseconds();
 void PortHangWatchdogStart(void (*describe)(char *text, unsigned size));
 // The main thread's progress: a turn of its loop (MessageLoop) or a frame shown (psCameraShowRaster)
 void PortHangBeat();
+// A modal wait for the user on the main thread (the selection window, a message box): true before it, false after.
+// The watchdog doesn't count the time between (a window left open isn't a hang); the end counts as progress. Nests
+void PortHangWaitForUser(bool waiting);
 // What the calling thread is about to wait on, for the report (a constant string; `object` the semaphore, mutex or
 // channel), and NULL once the wait is over
 void PortWaitNote(const char *what, const void *object = 0);

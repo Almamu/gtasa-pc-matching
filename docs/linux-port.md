@@ -113,7 +113,9 @@ A game that stops (the picture frozen, the desktop saying "gta_sa is not respond
 (#4843). A **hang watchdog** thread watches the main thread's progress, a turn of its loop or a frame shown. When there
 is none for `GTASA_PORT_HANG_SECONDS` seconds (10 by default; `0` turns the automatic report off), it writes one report
 to stderr and to `hang-<date>-<time>.txt` in the user folder (`~/.local/share/gtasa-pc`). If the game goes on after
-all, it says `the main thread went on after N s` (a long stall, not a hang). The report has:
+all, it says `the main thread went on after N s` (a long stall, not a hang). The time the main thread waits for the
+user in a modal window (the start-up selection window, a message box such as the renderer's failure note) doesn't
+count. The report has:
 
 - the game's state, its frame and game time, and how long ago the main thread last made progress;
 - for each thread: its name, its state and the CPU it used while the report was made (a thread that spins shows ~100%),

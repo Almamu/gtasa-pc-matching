@@ -510,8 +510,14 @@ bool PortSelectDevice()
                      rendererOptions[i].label);
 
     const char *select = getenv("GTASA_PORT_SELECT");
-    if (!(select && strcmp(select, "skip") == 0) && !PortWindowSelectionDialog(&dialog))
-        return false;
+    if (!(select && strcmp(select, "skip") == 0)) {
+        // the window waits for the user, which the hang watchdog doesn't count
+        PortHangWaitForUser(true);
+        bool chosen = PortWindowSelectionDialog(&dialog);
+        PortHangWaitForUser(false);
+        if (!chosen)
+            return false;
+    }
 
     PortSettingsSetInt(SETTINGS_SECTION, "Display", dialog.display);
     PortWindowSetDisplay(dialog.display);

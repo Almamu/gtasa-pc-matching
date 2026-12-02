@@ -1258,7 +1258,10 @@ void PortWindowMessageBox(bool error, const char *title, const char *text)
     // tests on a virtual display: no box to wait on
     if (getenv("GTASA_PORT_NO_MESSAGE_BOX"))
         return;
+    // the box waits for the user, which the hang watchdog doesn't count
+    PortHangWaitForUser(true);
     SDL_ShowSimpleMessageBox(error ? SDL_MESSAGEBOX_ERROR : SDL_MESSAGEBOX_WARNING, title, text, window);
+    PortHangWaitForUser(false);
 }
 
 bool PortWindowIsHeadless() { return false; }
