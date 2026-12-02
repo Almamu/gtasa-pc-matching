@@ -8,6 +8,8 @@ Global
 		Compact|Win32 = Compact|Win32
 		NormalMatching|Win32 = NormalMatching|Win32
 		NormalX32|Win32 = NormalX32|Win32
+		Modern|Win32 = Modern|Win32
+		ModernOpt|Win32 = ModernOpt|Win32
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
 		{7720DF1F-96C7-52EE-95F7-9F21E43EFEB6}.Compact|Win32.ActiveCfg = Compact|Win32
@@ -16,6 +18,10 @@ Global
 		{7720DF1F-96C7-52EE-95F7-9F21E43EFEB6}.NormalMatching|Win32.Build.0 = NormalMatching|Win32
 		{7720DF1F-96C7-52EE-95F7-9F21E43EFEB6}.NormalX32|Win32.ActiveCfg = NormalX32|Win32
 		{7720DF1F-96C7-52EE-95F7-9F21E43EFEB6}.NormalX32|Win32.Build.0 = NormalX32|Win32
+		{7720DF1F-96C7-52EE-95F7-9F21E43EFEB6}.Modern|Win32.ActiveCfg = Modern|Win32
+		{7720DF1F-96C7-52EE-95F7-9F21E43EFEB6}.Modern|Win32.Build.0 = Modern|Win32
+		{7720DF1F-96C7-52EE-95F7-9F21E43EFEB6}.ModernOpt|Win32.ActiveCfg = ModernOpt|Win32
+		{7720DF1F-96C7-52EE-95F7-9F21E43EFEB6}.ModernOpt|Win32.Build.0 = ModernOpt|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

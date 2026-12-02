@@ -498,8 +498,15 @@ bool PortSelectDevice()
             dialog.renderer = i;
     }
 
-    // what the last start's renderer said (#4745)
+    // what the last start's renderer said (#4745), or that it never finished starting: RendererStarting still names
+    // it, so it stopped the game (a crash in its driver, say)
     PortSettingsGetString(SETTINGS_SECTION, "RendererNote", dialog.note, sizeof(dialog.note));
+    char starting[32] = "";
+    PortSettingsGetString(SETTINGS_SECTION, "RendererStarting", starting, sizeof(starting));
+    for (int i = 0; i < dialog.numRenderers; i++)
+        if (strcmp(starting, rendererOptions[i].backend) == 0)
+            snprintf(dialog.note, sizeof(dialog.note), "%s stopped the game while starting (a crash in its driver?)",
+                     rendererOptions[i].label);
 
     const char *select = getenv("GTASA_PORT_SELECT");
     if (!(select && strcmp(select, "skip") == 0) && !PortWindowSelectionDialog(&dialog))
@@ -512,6 +519,8 @@ bool PortSelectDevice()
         PortSettingsSetString(SETTINGS_SECTION, "Renderer", rendererOptions[dialog.renderer].backend);
         PortRenderBackendSelect(rendererOptions[dialog.renderer].backend);
     }
+    // until the renderer started or said why not (PortRendererStarted, PortRendererStartFailed)
+    PortSettingsSetString(SETTINGS_SECTION, "RendererStarting", PortRenderSelected());
     if (getenv("GTASA_PORT_TRACE"))
         fprintf(stderr, "selection: display %d, mode %d, renderer %s\n", dialog.display, dialogMode,
                 dialog.renderer >= 0 ? rendererOptions[dialog.renderer].backend : "none");
@@ -530,6 +539,7 @@ static void PortRendererStartFailed(const char *why)
     char note[256];
     snprintf(note, sizeof(note), "%s didn't start: %s", renderer, why && *why ? why : "(no reason given)");
     PortSettingsSetString(SETTINGS_SECTION, "RendererNote", note);
+    PortSettingsSetString(SETTINGS_SECTION, "RendererStarting", "");
     char text[2048];
     snprintf(text, sizeof(text),
              "The %s renderer could not start.\n\n%s\n\nThe graphics drivers for this %d-bit build may be missing "
@@ -548,6 +558,7 @@ static void PortRendererStarted()
     if (strcmp(PortRenderSelected(), "gles2") == 0 && PortDiagnosticsSoftwareGL())
         snprintf(note, sizeof(note), "OpenGL ran in software (%s): no GPU driver?", PortDiagnosticsSoftwareGL());
     PortSettingsSetString(SETTINGS_SECTION, "RendererNote", note);
+    PortSettingsSetString(SETTINGS_SECTION, "RendererStarting", "");
 }
 
 RwBool psSelectDevice()

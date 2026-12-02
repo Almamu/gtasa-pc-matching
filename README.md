@@ -124,6 +124,13 @@ everything: about 4 minutes on 24 cores under wine, from a fresh clone; after th
 keeps it to what changed. Of `tools/`, the build runs only the tools in [tools/README.md](tools/README.md)'s first group;
 the rest are for decompiling and checking.
 
+**A clang-built exe, for debugging and modding** (non-matching, never compared): `tools/modern.py --link` compiles
+`src/` with clang and links it with lld-link into `build/modern/gta_sa.exe`, with a PDB and the D3D9, OpenGL and
+Vulkan renderers (`--opt` for `-O2`, into `build/modern-opt/`). It needs a matching build first, and LLVM: on Windows
+llvm.org's installer is enough (no Visual Studio, found in its own folder), with the Khronos GL ES headers for OpenGL
+and the Vulkan SDK for Vulkan; the IDE projects' **Modern** and **ModernOpt** configurations run it
+([ide/README.md](ide/README.md#on-windows-with-llvms-installer-4713)). On Linux, the devenv's clang with `lld-link`.
+
 `tools/check-relocation.py` proves the game can move, and `tools/playtest.py` plays a build with scripted keys. Check what
 it shows: a byte match can't tell whether moved code still works, and a build can look fine with no faults.
 

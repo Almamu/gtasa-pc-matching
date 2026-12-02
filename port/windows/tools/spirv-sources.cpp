@@ -35,11 +35,14 @@ std::set<uint64_t> written;
 void Write(unsigned flags, const std::string &source, bool vertex)
 {
     uint64_t key = vk::SPIRVKey(source, vertex);
-    fprintf(manifest, "%08x\t%s\t%016llx\n", flags, vertex ? "vert" : "frag", (unsigned long long)key);
+    // the key as two 32-bit halves: VC7's printf, which tools/vkspirv.py builds this with on a Windows host without
+    // Visual Studio, has no %llx (its 64-bit length is I64)
+    unsigned high = (unsigned)(key >> 32), low = (unsigned)key;
+    fprintf(manifest, "%08x\t%s\t%08x%08x\n", flags, vertex ? "vert" : "frag", high, low);
     if (!written.insert(key).second)
         return;
     char name[64];
-    snprintf(name, sizeof(name), "/%016llx.%s", (unsigned long long)key, vertex ? "vert" : "frag");
+    snprintf(name, sizeof(name), "/%08x%08x.%s", high, low, vertex ? "vert" : "frag");
     FILE *file = fopen((folder + name).c_str(), "wb");
     if (!file || fwrite(source.c_str(), 1, source.size(), file) != source.size() || fclose(file) != 0)
     {

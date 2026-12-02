@@ -672,7 +672,29 @@ no window and takes the saved choices. For tests: `GTASA_PORT_SELECT=ok|exit|ski
 or no window), `GTASA_PORT_SELECT_SHOT=<file.ppm>` (the window's pixels), `GTASA_PORT_SELECT_OPEN=0|1|2` (that list
 open for the picture) and `GTASA_RENDERER=gles2|vulkan` (selected first). Under the lists it shows what the last
 start's renderer said (settings.ini's `RendererNote`, #4745): "Vulkan didn't start: \<reason\>" (the renderer stays
-chosen), or that OpenGL ran in software.
+chosen), or that OpenGL ran in software. A start that ended while its renderer was starting (from OK to the renderer
+running: a crash in the driver, a kill) leaves settings.ini's `RendererStarting` naming it, and the next window says
+"Vulkan stopped the game while starting (a crash in its driver?)", with Vulkan still chosen.
+
+**The flow across starts, the same in the clang Windows exe** (#4686, rv16). osw.cpp's dialog (NONMATCHING) keeps
+its choices in the registry beside PC's values, as the port keeps them in settings.ini: `Renderer`, `Adapter` (the
+port's `Display`), and the mode as the menu's resolution (gta_sa.set). A renderer that fails is said and kept, as on
+Linux (the user's ruling, 2026-12-01: no other renderer is taken in its place): a message box with the reason
+(RWMBR's `PortRendererFailure`, through the dispatcher's `PortRenderSetFailure`), then `RendererNote` in the registry
+and a hidden note under the dialog's lists (control 1007) shown at the next start, growing the dialog by it. Before
+this, the exe switched the saved renderer to D3D9 and said so, and only for a failure in RwEngineOpen: a failure in
+RwEngineSetVideoMode or RwEngineStart said nothing. `RendererStarting` is the registry's too: written from WinMain
+until the dialog opens and again from OK until RwEngineStart has returned, so a game ended in the dialog isn't taken
+for a crash. Two differences stay: the exe chooses its renderer before RenderWare starts, so a different choice in
+the dialog restarts the process (the mode chosen carried over, the dialog not shown again), where the port makes its
+window after the dialog; and only the port's note says that OpenGL ran in software. The dialog's first list in the
+exe names RWMBR's subsystem by its API ("OpenGL", "Vulkan"; it said "OpenGL" under Vulkan). Checked under wine
+(the clang exe, lavapipe/llvmpipe) and in the port (Xvfb, bwrap), five starts each in one prefix / user folder:
+a first start (D3D9 or OpenGL, 800x600x32 offered), 1024x768 and Vulkan chosen with the keys and run; the next start
+offering both again; Vulkan with no driver (`VK_DRIVER_FILES` to a missing file): the message, the note, Vulkan still
+chosen at the next start; OpenGL chosen from there, run, the note gone; and a start ended while its renderer started
+(the port killed by SIGKILL the moment settings.ini named it; the exe's registry value set by hand), whose next
+dialog said so.
 
 ### Audio (`port/linux/audio/`)
 
