@@ -1225,6 +1225,56 @@ The HD 630's white boxes on black (#4766) now show with **Vulkan too**, at the m
 from how GDI captures the Intel's presented window, or from the Intel present path, not from GL. The game reaches its
 markers and the Intel's 3D engine is busy (22-32%). Whether the panel shows the frame has to be checked by eye.
 
+**Screen capture of the GL and Vulkan full screen** (#4766, rv15, 2026-12-02; under wine only, to re-check on the
+laptop). The user's own Win+PrtScn, in play with Vulkan, saved the intro's "Rockstar Games Presents" frame, and GDI's
+capture showed white boxes or a stale frame. The panel showed the game, so the capture was reading something the
+panel wasn't. The likely cause is the GPU drivers' full-screen heuristic. A GL or Vulkan window of exactly the
+monitor's size (the borderless full-screen window, #4725/#4768) is taken by NVIDIA's and Intel's drivers for one they
+flip straight to the display, past DWM. DWM's copy of the window keeps the last thing drawn through it: the intro
+movie's frame, which DirectShow draws, or the white of a window never painted. Win+PrtScn, the Snipping Tool and GDI
+all read that copy. PC's D3D9 doesn't have this problem because Windows 10 and 11 run a D3D9 exclusive device on
+DWM's own flip model ("full-screen optimizations"), and DWM knows that frame. The fix, in `window_win32.cpp`'s
+`CoverMonitor`:
+
+- **Vulkan** asks for presentation through DWM: `VK_EXT_full_screen_exclusive` with
+  `VK_FULL_SCREEN_EXCLUSIVE_DISALLOWED_EXT` on the swapchain, plus its instance extension
+  `VK_KHR_get_surface_capabilities2`, each only when the loader and device list it. The window stays the monitor's
+  size. A driver without the extension behaves as before, and the trace (`$GTASA_PORT_TRACE`) says
+  `VK_EXT_full_screen_exclusive enabled` or `not there`. The present mode is unchanged: FIFO (or FIFO_RELAXED) with the
+  frame limiter's vsync, IMMEDIATE or MAILBOX without it. DWM's own independent flip can still take a composed
+  swapchain, and capture sees that.
+- **OpenGL** has no such request, so its window isn't the monitor's size. It starts one row above the monitor's top
+  edge, a row that is off the screen. The drawable (`PortWindowGetDrawableSize`) is the rest of the window, the
+  monitor's size, and GL's origin is the bottom left, so the swap's blit lands on the monitor 1:1 with nothing scaled.
+  The window still covers the monitor, so the shell hides the taskbar. With a second monitor directly above, that row
+  would show there as a black line.
+- In full screen the game's `WM_SIZE` carries the mode's size whatever the window's size, so the camera stays the
+  mode's size. Before, an Alt+Tab back into a borderless window of another size resized the camera to the monitor.
+- `$GTASA_PORT_EXCLUSIVE` restores the old behaviour: a window of exactly the monitor's size and the driver's choice
+  of exclusive mode. That may give a frame less latency, and the capture goes stale again.
+- The trade-off: presentation through DWM can cost the drivers' direct flip, and with it perhaps a frame of latency
+  when DWM composes rather than independently flips. D3D9 (PC's own path in this exe) is unchanged.
+
+Under wine (no DWM, so this checks only that nothing broke): the trace shows `full-screen window 0,-1 800x601 on a
+800x600 monitor (GL: a row above it, for DWM)` for OpenGL and `(Vulkan: exclusive disallowed)` for Vulkan. Wine's
+Vulkan on lavapipe has no `VK_EXT_full_screen_exclusive`, so it's `not there`. The OpenGL menu frame is identical to
+the unchanged exe's (99 dB), so the image is placed 1:1. Against the unchanged exe at the same commit, grove-noon is
+within run-to-run noise (8x8 means 0.1 on OpenGL, 0.2 on Vulkan), and so is the frame rate. The Vulkan
+menu frame is identical too.
+
+**To re-check on the laptop** (both GPUs: `gta_sa.exe` runs on the GTX 1050, any other name on the HD 630), with
+OpenGL and Vulkan, at the desktop's 1920x1080 and at a changed mode (800x600):
+1. Win+PrtScn in play, and the Snipping Tool. Each should save the frame on the panel, not the intro or white boxes.
+   The harness's GDI capture should match too.
+2. With `GTASA_PORT_TRACE=1` and `GTASA_PORT_LOG`: Vulkan's `VK_EXT_full_screen_exclusive enabled` on each GPU, and the
+   `full-screen window` line (`0,-1 1920x1081` for GL).
+3. The taskbar stays hidden in play, there's no line at the top or bottom edge, and Alt+Tab out and back works.
+4. PresentMon, if it's installed, should show the present mode as `Composed: Flip` or `Hardware Composed: Independent
+   Flip`, not `Hardware: Legacy Flip`. Running again with `GTASA_PORT_EXCLUSIVE=1` should bring back the stale capture,
+   which confirms the cause.
+5. If GL on either GPU still captures stale: the driver also treats a window that covers the monitor with a hidden row
+   as full screen. In that case, try NVIDIA's "Vulkan/OpenGL present method: Prefer layered on DXGI swapchain".
+
 **Post effects and underwater** (2026-12-02, lx43; item 8 and item 1's underwater scene). `scene-hook.patch` now
 forces each effect at the start of `CPostEffects::Render` (`$GTASA_SCENE_FX`, the `fx-*` scenes: grove-noon with one
 effect). Another fix was needed first, and that one was in the hook itself. A new game's intro cutscene starts about

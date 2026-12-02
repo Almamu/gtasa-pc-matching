@@ -19,7 +19,8 @@
 // comes back when the game loses the focus (WM_ACTIVATEAPP: the window is minimised) and at the end, and the game's
 // mode when it's active again. A mode of the desktop's own size and rate needs no change, and is that borderless window
 // over the desktop; so is every mode when the change fails or $GTASA_PORT_BORDERLESS is set, the back buffer scaled to
-// the monitor (the renderer's swap: rwmbr_gl.cpp's for GL).
+// the monitor (the renderer's swap: rwmbr_gl.cpp's for GL). Vulkan's swapchain disallows exclusive mode and GL's window
+// has a hidden row above the monitor, so that DWM presents it and screen capture sees it (#4766: CoverMonitor).
 #include <windows.h>
 
 #include <stdio.h>
@@ -46,7 +47,6 @@ unsigned portRateQueueFlushes, portRateQueueFinishes;
 
 bool PortTakeScreenshotRequest(char *, unsigned) { return false; }
 bool PortWindowIsHeadless() { return false; }
-void PortWindowUseVulkan(bool) {}
 
 namespace {
 
@@ -80,6 +80,8 @@ PortVideoMode shownMode;  // PortWindowSetVideoMode's last
 bool fullScreen;          // that mode is a full-screen one
 bool displayChanged;      // the display is in that mode's (ChangeDisplaySettingsEx), not the desktop's
 int refreshRate;          // RwD3D9EngineSetRefreshRate's (0: the display's choice)
+bool vulkanWindow;        // the selected backend is Vulkan's (PortWindowUseVulkan), not GL's
+int hiddenRows;           // the full-screen GL window's rows above the monitor's top edge (CoverMonitor)
 
 // the display device of the window's monitor (NULL, the primary display's, without a window)
 const char *MonitorDevice(MONITORINFOEXA &monitor)
@@ -166,16 +168,52 @@ void ChangeDisplay()
     }
 }
 
-// the window over the whole monitor the window is on, at the display's mode now
+// $GTASA_PORT_EXCLUSIVE: the full-screen window exactly the monitor's size, and Vulkan's exclusive mode left to the
+// driver (#4766)
+bool Exclusive()
+{
+    static const bool exclusive = getenv("GTASA_PORT_EXCLUSIVE") != NULL;
+    return exclusive;
+}
+
+// The window over the whole monitor the window is on, at the display's mode now (#4766). A GL or Vulkan window of
+// exactly the monitor's size is taken by the GPU drivers (NVIDIA's and Intel's) for a full-screen one that they flip
+// straight to the display, past DWM. DWM's copy of the window then keeps the last frame drawn through it (the intro
+// movie's, which DirectShow draws, or the white of an unpainted window), and that copy is what Win+PrtScn, the
+// Snipping Tool and GDI's screen capture show, while the panel shows the game. PC's D3D9 is capturable because Windows
+// 10 and 11 run a D3D9 exclusive device on DWM's own flip model ("full-screen optimizations"), which DWM knows about.
+//
+// So that the drivers present through DWM (composed, or DWM's own independent flip, both of which capture sees):
+// - Vulkan asks for it: VK_EXT_full_screen_exclusive, its exclusive mode disallowed (PortWindowVulkanSwapchainNext).
+//   The window is the monitor's size.
+// - GL can't ask, so its window isn't the monitor's size: it starts one row above the monitor's top edge. The row is
+//   off the screen and the drawable is the rest (PortWindowGetDrawableSize), the monitor's size: GL's origin is the
+//   bottom left, so the swap's blit lands on the monitor's rows 1:1, nothing scaled. The window still covers the
+//   monitor, so the shell hides the taskbar as for any full-screen window.
+// $GTASA_PORT_EXCLUSIVE: the window exactly the monitor's size and Vulkan's exclusive mode the driver's choice, as
+// before: the drivers' direct flip (perhaps a frame less latency), and a stale screen capture.
 void CoverMonitor()
 {
     MONITORINFO monitor;
     monitor.cbSize = sizeof(monitor);
     GetMonitorInfoA(MonitorFromWindow(window, MONITOR_DEFAULTTOPRIMARY), &monitor);
     SetWindowLongA(window, GWL_STYLE, WS_POPUP | WS_VISIBLE);
-    SetWindowPos(window, HWND_TOP, monitor.rcMonitor.left, monitor.rcMonitor.top,
-                 monitor.rcMonitor.right - monitor.rcMonitor.left, monitor.rcMonitor.bottom - monitor.rcMonitor.top,
-                 SWP_FRAMECHANGED | SWP_SHOWWINDOW);
+    hiddenRows = Exclusive() || vulkanWindow ? 0 : 1;
+    SetWindowPos(window, HWND_TOP, monitor.rcMonitor.left, monitor.rcMonitor.top - hiddenRows,
+                 monitor.rcMonitor.right - monitor.rcMonitor.left,
+                 monitor.rcMonitor.bottom - monitor.rcMonitor.top + hiddenRows, SWP_FRAMECHANGED | SWP_SHOWWINDOW);
+    if (getenv("GTASA_PORT_TRACE")) {
+        RECT rect;
+        GetWindowRect(window, &rect);
+        const char *how = "exclusive";
+        if (hiddenRows)
+            how = "GL: a row above it, for DWM";
+        else if (vulkanWindow && !Exclusive())
+            how = "Vulkan: exclusive disallowed";
+        fprintf(stderr, "renderer: full-screen window %ld,%ld %ldx%ld on a %ldx%ld monitor (%s)\n", rect.left, rect.top,
+                rect.right - rect.left, rect.bottom - rect.top, monitor.rcMonitor.right - monitor.rcMonitor.left,
+                monitor.rcMonitor.bottom - monitor.rcMonitor.top, how);
+    }
 }
 
 // ahead of osw.cpp's MainWndProc: what D3D9 does for a full-screen device's focus window
@@ -196,6 +234,12 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPara
             }
         }
         break;
+    case WM_SIZE:
+        // a full-screen window's own size (the monitor's, or a row taller: CoverMonitor) isn't the game's: its camera
+        // is the mode's size, as D3D9's back buffer is, whatever the window's
+        if (fullScreen && wParam != SIZE_MINIMIZED)
+            lParam = MAKELPARAM(shownMode.width, shownMode.height);
+        break;
     case WM_DESTROY:
         RestoreDisplay();
         break;
@@ -214,6 +258,10 @@ void PortWindowSetHandle(void *handle)
     if (window)
         gameProc = (WNDPROC)SetWindowLongPtrA(window, GWLP_WNDPROC, (LONG_PTR)WindowProc);
 }
+
+// From render_null.cpp's PortRenderBackendSelect, before the mode is set: the full-screen window of Vulkan or of GL
+// (CoverMonitor)
+void PortWindowUseVulkan(bool vulkan) { vulkanWindow = vulkan; }
 
 // From render_null.cpp's RwD3D9EngineSetRefreshRate: osw.cpp's GetRefreshRate's for a full-screen mode, after the mode
 // is set (psSelectDevice), as D3D9 takes it at the device's creation
@@ -368,6 +416,7 @@ void PortWindowSetVideoMode(const PortVideoMode &mode)
         CoverMonitor();
     } else {
         RestoreDisplay();
+        hiddenRows = 0;
         RECT rect = {0, 0, mode.width, mode.height};
         DWORD style = WS_OVERLAPPEDWINDOW | WS_VISIBLE;
         AdjustWindowRect(&rect, style, FALSE);
@@ -390,6 +439,7 @@ void PortWindowGetDrawableSize(int *width, int *height)
     RECT rect = {0, 0, 640, 480};
     if (window)
         GetClientRect(window, &rect);
+    rect.top += hiddenRows;  // the full-screen GL window's row above the monitor (CoverMonitor)
     *width = rect.right - rect.left > 0 ? rect.right - rect.left : 1;
     *height = rect.bottom - rect.top > 0 ? rect.bottom - rect.top : 1;
 }
@@ -533,12 +583,49 @@ bool PortWindowVulkanInstanceExtensions(unsigned *count, const char **names)
         fprintf(stderr, "renderer: no vulkan-1.dll (the Vulkan loader)\n");
         return false;
     }
-    static const char *const extensions[] = {VK_KHR_SURFACE_EXTENSION_NAME, VK_KHR_WIN32_SURFACE_EXTENSION_NAME};
+    // VK_EXT_full_screen_exclusive's instance extension too, when the loader has it (#4766)
+    static const char *const extensions[] = {VK_KHR_SURFACE_EXTENSION_NAME, VK_KHR_WIN32_SURFACE_EXTENSION_NAME,
+                                             VK_KHR_GET_SURFACE_CAPABILITIES_2_EXTENSION_NAME};
+    static unsigned numExtensions;
+    if (!numExtensions) {
+        numExtensions = 2;
+        PFN_vkEnumerateInstanceExtensionProperties enumerate =
+            (PFN_vkEnumerateInstanceExtensionProperties)PortVulkanProcAddress("vkEnumerateInstanceExtensionProperties");
+        uint32_t listed = 0;
+        if (!Exclusive() && enumerate && enumerate(NULL, &listed, NULL) == VK_SUCCESS && listed) {
+            VkExtensionProperties *properties = new VkExtensionProperties[listed];
+            if (enumerate(NULL, &listed, properties) >= 0)
+                for (uint32_t i = 0; i < listed; i++)
+                    if (strcmp(properties[i].extensionName, extensions[2]) == 0)
+                        numExtensions = 3;
+            delete[] properties;
+        }
+    }
     if (names)
-        for (unsigned i = 0; i < *count && i < 2; i++)
+        for (unsigned i = 0; i < *count && i < numExtensions; i++)
             names[i] = extensions[i];
-    *count = 2;
+    *count = numExtensions;
     return true;
+}
+
+// VK_EXT_full_screen_exclusive, with its exclusive mode disallowed: the driver doesn't take the full-screen window
+// for one it flips straight to the display, past DWM, so screen capture sees the game (#4766; CoverMonitor). Not
+// without the instance extension it needs, nor with $GTASA_PORT_EXCLUSIVE (the driver's own choice).
+const char *PortWindowVulkanDeviceExtension()
+{
+    unsigned count = 0;
+    if (Exclusive() || !PortWindowVulkanInstanceExtensions(&count, NULL) || count < 3)
+        return NULL;
+    return VK_EXT_FULL_SCREEN_EXCLUSIVE_EXTENSION_NAME;
+}
+
+const void *PortWindowVulkanSwapchainNext()
+{
+    static VkSurfaceFullScreenExclusiveInfoEXT info;
+    info.sType = VK_STRUCTURE_TYPE_SURFACE_FULL_SCREEN_EXCLUSIVE_INFO_EXT;
+    info.pNext = NULL;
+    info.fullScreenExclusive = VK_FULL_SCREEN_EXCLUSIVE_DISALLOWED_EXT;
+    return &info;
 }
 
 bool PortWindowCreateVulkanSurface(void *instance, void *surface)
