@@ -49,6 +49,9 @@ void PortHangBeat();
 // What the calling thread is about to wait on, for the report (a constant string; `object` the semaphore, mutex or
 // channel), and NULL once the wait is over
 void PortWaitNote(const char *what, const void *object = 0);
+// A code address as "<address> <function>+<offset>", named from the exe's symbols file or the library's (for a trace's
+// caller)
+void PortDescribeAddress(const void *address, char *text, unsigned size);
 
 // A test pad file's "screenshot <file>" (window_sdl2.cpp): the next swapped frame's back buffer as a PPM. The
 // renderer takes the request on its thread: true with the file's name if there is one (#4681)

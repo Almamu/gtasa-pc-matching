@@ -113,7 +113,19 @@ int FindExeBias(struct dl_phdr_info *info, size_t, void *bias)
     return 1;
 }
 
+pthread_mutex_t symbolsLock = PTHREAD_MUTEX_INITIALIZER;
+
+void LoadSymbolsLocked();
+
+// the symbols, read once (the watchdog's and PortDescribeAddress's threads may both ask)
 void LoadSymbols()
+{
+    pthread_mutex_lock(&symbolsLock);
+    LoadSymbolsLocked();
+    pthread_mutex_unlock(&symbolsLock);
+}
+
+void LoadSymbolsLocked()
 {
     if (symbolsLoaded)
         return;
@@ -542,6 +554,12 @@ void PortHangWatchdogStart(void (*describe)(char *text, unsigned size))
     pthread_sigmask(SIG_SETMASK, &previous, NULL);
 }
 
+void PortDescribeAddress(const void *address, char *text, unsigned size)
+{
+    LoadSymbols();
+    snprintf(text, size, "%s", Describe((void *)address).c_str());
+}
+
 void PortHangBeat()
 {
     __atomic_store_n(&lastBeat, PortNanoseconds(), __ATOMIC_RELEASE);
@@ -571,6 +589,7 @@ void PortWaitNote(const char *what, const void *object)
 
 void PortHangWatchdogStart(void (*)(char *, unsigned)) {}
 void PortHangBeat() {}
+void PortDescribeAddress(const void *address, char *text, unsigned size) { snprintf(text, size, "%p", address); }
 void PortWaitNote(const char *, const void *) {}
 
 #endif
