@@ -18,7 +18,7 @@ index ddd8b9a3c..31c138d4e 100644
          CPad::GetPad(0)->GetReturnJustDown() || CPad::GetPad(0)->GetKeyJustDown(' ') || !isForegroundWindow())
          return true;
 diff --git a/src/Game/Core/Game.cpp b/src/Game/Core/Game.cpp
-index aeb780944..afcb8882c 100644
+index aeb780944..fe717f5d7 100644
 --- a/src/Game/Core/Game.cpp
 +++ b/src/Game/Core/Game.cpp
 @@ -489,6 +489,26 @@ void CGame::InitialiseWhenRestarting()
@@ -48,7 +48,7 @@ index aeb780944..afcb8882c 100644
  void CGame::Process()
  {
      uint32 millisecondTimer;
-@@ -659,6 +679,213 @@ void CGame::Process()
+@@ -659,6 +679,280 @@ void CGame::Process()
      }
  
      CWaterLevel::PreRenderWater();
@@ -258,6 +258,73 @@ index aeb780944..afcb8882c 100644
 +                (int)CTimer::m_FrameCounter, (int)CGame::currArea, FindPlayerCoors().x, FindPlayerCoors().y,
 +                FindPlayerCoors().z, TheCamera.GetPosition().x, TheCamera.GetPosition().y, TheCamera.GetPosition().z);
 +        }
++        // $GTASA_SCENE_MODES "WxH,WxH,...": resolution changes in play after ready, each as the menu's resolution entry
++        // makes it (Frontend_PC.cpp: m_PrefsResolution, CSettings__SetCurrentVideoMode,
++        // CPostEffects::DoScreenModeDependentInitializations; the first full-screen 32-bit mode of that size),
++        // $GTASA_SCENE_MODE_FRAMES (default 300) frames apart. 120 frames after each, "mode <n> WxH camera WxH" in
++        // $GTASA_SCENE_READY and the frame (RwGrabScreen) in $GTASA_SCENE_SHOT with "-WxH" before its extension
++        static int modeStep = 0, modeAt = -1;
++        const char *modes = getenv("GTASA_SCENE_MODES");
++        if (modes && readyAt >= 0)
++        {
++            int gap = getenv("GTASA_SCENE_MODE_FRAMES") ? atoi(getenv("GTASA_SCENE_MODE_FRAMES")) : 300;
++            if (modeAt < 0)
++                modeAt = readyAt;
++            const char *entry = modes;
++            for (int i = 0; i < modeStep && entry; i++)
++                entry = strchr(entry, ',') ? strchr(entry, ',') + 1 : NULL;
++            int w = 0, h = 0;
++            if (entry && sscanf(entry, "%dx%d", &w, &h) == 2)
++            {
++                int since = (int)CTimer::m_FrameCounter - modeAt;
++                if (since == gap)
++                {
++                    RwVideoMode vm;
++                    int found = -1;
++                    for (int i = 0; i < RwEngineGetNumVideoModes() && found < 0; i++)
++                    {
++                        RwEngineGetVideoModeInfo(&vm, i);
++                        if (vm.width == w && vm.height == h && vm.depth == 32 && (vm.flags & rwVIDEOMODEEXCLUSIVE))
++                            found = i;
++                    }
++                    fprintf(stderr, "scene: mode %dx%d is %d\n", w, h, found);
++                    if (found >= 0)
++                    {
++                        FrontEndMenuManager.m_PrefsResolution = FrontEndMenuManager.m_PrefsResolutionDisp = found;
++                        CSettings__SetCurrentVideoMode(found);
++                        CPostEffects::DoScreenModeDependentInitializations();
++                    }
++                }
++                else if (since == gap + 120)
++                {
++                    RwRaster *raster = RwCameraGetRaster(Scene.camera);
++                    char line[128];
++                    sprintf(line, "mode %d %dx%d camera %dx%d", modeStep, w, h, (int)RwRasterGetWidth(raster),
++                            (int)RwRasterGetHeight(raster));
++                    fprintf(stderr, "scene: %s\n", line);
++                    const char *ready = getenv("GTASA_SCENE_READY");
++                    FILE *file = ready ? fopen(ready, "w") : NULL;
++                    if (file)
++                    {
++                        fprintf(file, "%s\n", line);
++                        fclose(file);
++                    }
++                    if (const char *shot = getenv("GTASA_SCENE_SHOT"))
++                    {
++                        char path[260];
++                        strncpy(path, shot, sizeof(path) - 16);
++                        path[sizeof(path) - 16] = '\0';
++                        char *dot = strrchr(path, '.');
++                        char ext[16];
++                        strcpy(ext, dot ? dot : "");
++                        sprintf(dot ? dot : path + strlen(path), "-%dx%d%s", w, h, ext);
++                        RwGrabScreen(Scene.camera, path);
++                    }
++                    modeStep++;
++                    modeAt = (int)CTimer::m_FrameCounter;
++                }
++            }
++        }
 +    } while (0);
  }
  
@@ -374,10 +441,20 @@ index b69f40164..1977b9f0f 100644
          return;
  
 diff --git a/src/Game/win/osw.cpp b/src/Game/win/osw.cpp
-index 0f623c477..404167775 100644
+index 0f623c477..a0ebc3df5 100644
 --- a/src/Game/win/osw.cpp
 +++ b/src/Game/win/osw.cpp
-@@ -1064,7 +1064,12 @@ static void ReadRendererChoice()
+@@ -311,6 +311,9 @@ char *InitUserDirectories()
+             RegCloseKey(key);
+ 
+             strcat(gUserFilesDir, "\\GTA San Andreas User Files");
++            // scene hook: $GTASA_SCENE_USERDIR, a user folder of the run's own (gta_sa.set, the saves), so a run on a
++            // machine someone plays on neither reads their settings nor writes their folder
++            getenv("GTASA_SCENE_USERDIR") && strcpy(gUserFilesDir, getenv("GTASA_SCENE_USERDIR"));
+ 
+             file = CreateFileA(gUserFilesDir, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
+                                FILE_FLAG_BACKUP_SEMANTICS | FILE_ATTRIBUTE_NORMAL, NULL);
+@@ -1064,7 +1067,12 @@ static void ReadRendererChoice()
      DWORD type;
  
      selectedRenderer = 0;
@@ -391,7 +468,7 @@ index 0f623c477..404167775 100644
          return;
      name[sizeof(name) - 1] = '\0';
      for (RwInt32 i = 0; i < (RwInt32)(sizeof(rendererOptions) / sizeof(rendererOptions[0])); i++)
-@@ -1278,6 +1283,8 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
+@@ -1278,6 +1286,8 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
      {
      case WM_INITDIALOG:
          DialogInitDialog(hDlg, message, wParam, lParam);
@@ -400,7 +477,7 @@ index 0f623c477..404167775 100644
          return FALSE;
  
      case WM_COMMAND:
-@@ -3741,6 +3748,11 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
+@@ -3741,6 +3751,11 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                  switch (gGameState)
                  {
                  case GS_START_UP:
@@ -412,7 +489,7 @@ index 0f623c477..404167775 100644
                      CLoadingScreen::LoadSplashes(true, false);
                      CLoadingScreen::Init(true, true);
                      CLoadingScreen::DoPCTitleFadeIn();
-@@ -3862,6 +3874,16 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
+@@ -3862,6 +3877,16 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                          RsEventHandler(rsFRONTENDIDLE, NULL);
                      }
  

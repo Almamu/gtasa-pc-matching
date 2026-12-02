@@ -1107,7 +1107,11 @@ window showed. The patch's Windows switches made the runs unattended:
 - `GTASA_SCENE_NOINTRO` skips the logos and the movies (the clang exe, which `playtest.skip_intro` can't patch);
 - `GTASA_SCENE_RENDERER` chooses the clang exe's renderer;
 - `GTASA_NO_MOVINGFOG` turns off lx33's moving fog (#4711);
-- `GTASA_SCENE_FX` forces a post effect.
+- `GTASA_SCENE_FX` forces a post effect;
+- `GTASA_SCENE_USERDIR` gives the run a user folder of its own (lx43): no `gta_sa.set` or save of the machine's
+  user is read or written;
+- `GTASA_SCENE_MODES` (`WxH,...`, `GTASA_SCENE_MODE_FRAMES` apart) changes the resolution in play as the menu does,
+  and writes `mode <n> WxH camera WxH` and a frame for each (lx43, the clang exe's checks below).
 
 A hidden PowerShell script in the same session read the display's mode, the GDI gamma ramp and the foreground window,
 and took a GDI screenshot. The `GPU Engine` performance counters and `nvidia-smi` said which GPU drew. The game
@@ -1275,6 +1279,38 @@ OpenGL and Vulkan, at the desktop's 1920x1080 and at a changed mode (800x600):
 5. If GL on either GPU still captures stale: the driver also treats a window that covers the monitor with a hidden row
    as full screen. In that case, try NVIDIA's "Vulkan/OpenGL present method: Prefer layered on DXGI swapchain".
 
+**Re-checked on the laptop** (2026-12-02, lx43; #4766, #4780). The clang exe is `modern.py --link --opt` (-O2) at
+d9b0d1c11 with `scene-hook.patch`, in a copy of the game folder: `gta_sa.exe` on the GTX 1050 and another name on the
+HD 630. Each run starts in full screen at 800x600 (the default with a fresh `gta_sa.set`) and plays grove-noon. Once
+the scene is ready, the hook changes the resolution in play as the menu's entry does (`GTASA_SCENE_MODES`): to
+1920x1080, 1024x768, 1280x1024, 800x600 and 1920x1080, about 15 s apart. At the start and after each change, GDI's
+`CopyFromScreen` took the whole screen and the game took its own frame (`RwGrabScreen`). Then Alt+Tab out and back.
+The table compares the game's frame, through PC's gamma ramp at the default brightness, with the screen capture
+(8x8-block difference; GDI's capture is taken after the ramp):
+
+| run | 800x600 at the start | 1920x1080 | 1024x768 | 1280x1024 | 800x600 | 1920x1080 again |
+|---|---|---|---|---|---|---|
+| OpenGL, GTX 1050 | 0.4 | 0.3 | 0.4 | 0.3 | 0.3 | 0.3 |
+| OpenGL, HD 630 | 0.3 | 0.5 | 0.5 | 0.4 | 0.2 | 0.5 |
+| Vulkan, GTX 1050 | 0.5 | 0.2 | 0.4 | 0.5 | 0.4 | 0.5 |
+| Vulkan, HD 630 | 0.3 | 0.4 | 0.3 | 0.3 | 0.4 | 0.5 |
+
+- **Screen capture sees the live frame** (#4766, after #4794) with both renderers on both GPUs, in every mode. No
+  intro frame, no stale frame, and no white boxes on the HD 630, where GL and Vulkan both showed them before. Without
+  the ramp the difference is a uniform 11.7, which is the ramp itself. So the panel gets the frame through PC's gamma
+  ramp at the swap.
+- **The trace**: Vulkan says `VK_EXT_full_screen_exclusive enabled` on both GPUs (NVIDIA Vulkan 1.4.312, Intel 1.3.215).
+  Its window is `full-screen window 0,0 WxH on a WxH monitor (Vulkan: exclusive disallowed)` at every mode. OpenGL's
+  is `0,-1 1920x1081 on a 1920x1080 monitor (GL: a row above it, for DWM)`, and likewise `0,-1 800x601`, `1024x769`
+  and `1280x1025` at the others. Every change is a real display mode change (`display mode 1024x768 at 120 Hz:
+  changed (0)`), and back at 1920x1080 the desktop's mode is restored.
+- **Resolution changes in play** (#4780, after #4784): the camera has the new mode's size at every change (`mode 0
+  1920x1080 camera 1920x1080`, ...). Each frame, scaled to 800x600, is 1.2-1.4 from the start frame (8x8; the
+  worst region 1.5), with no lit rectangle, no darker band and no stretch, on all four runs.
+- **Alt+Tab** (all four runs): the game minimises, Explorer takes the foreground, and the display stays at the mode.
+  Back (restored as its taskbar button would), the game has the foreground again and draws: CPU time grows, and the
+  capture shows PC's pause menu, which the game opens when it loses the focus.
+
 **Post effects and underwater** (2026-12-02, lx43; item 8 and item 1's underwater scene). `scene-hook.patch` now
 forces each effect at the start of `CPostEffects::Render` (`$GTASA_SCENE_FX`, the `fx-*` scenes: grove-noon with one
 effect). Another fix was needed first, and that one was in the hook itself. A new game's intro cutscene starts about
@@ -1325,8 +1361,45 @@ and "worst region" is the largest difference of a 4x3 region's channel mean:
   exactly on GL's pixel centres, and GL resolves those ties the other way in a flipped target. The shift is now a 128th
   of a pixel less than half, so no edge falls on a centre and both rules give D3D9's rows. Texture coordinates move by
   under 1% of a texel. shadow-noon (8x8 0.9) and grove-hud (0.7) stayed as they were with the change.
-- Real D3D9 on the laptop: not yet run. The runs were paused because the user was at the laptop: a scheduled task's
-  window doesn't get the foreground while someone uses the desktop, and the game doesn't advance without it.
+
+**The same scenes on real D3D9** (2026-12-02, lx43): the laptop's GTX 1050 (`gta_sa.exe`) and HD 630 (another name).
+The exe is `build.py --nonmatching --link7`'s at d9b0d1c11, with `scene-hook.patch` (#4793's radar hold, #4795's 15 s
+settle). The port is the same commit's i386 GL build on llvmpipe. A is the D3D9 front buffer (`GTASA_SCENE_SHOT`), B
+the port's back buffer. The columns are as above, plus "NV/Intel", the 8x8 difference between the two GPUs:
+
+| scene | \|A-B\| | >24 | PSNR | \|A-B\| of 8x8 means | worst region | Intel: 8x8 / worst region | NV/Intel: 8x8 |
+|---|---|---|---|---|---|---|---|
+| grove-noon | 3.7 | 4% | 27.3 | 1.2 | 2.0 | 1.2 / 1.9 | 0.2 |
+| fx-night | 9.5 | 11% | 25.7 | 2.7 | 0.9 | 2.6 / 0.8 | 2.4 |
+| fx-infrared | 9.9 | 20% | 24.3 | 2.9 | 1.2 | 2.9 / 1.4 | 2.4 |
+| fx-heathaze | 3.5 | 4% | 28.3 | 1.1 | 1.5 | 1.2 / 1.9 | 0.5 |
+| fx-speed | 2.4 | 1% | 34.2 | 1.0 | 2.0 | 1.0 / 2.0 | 0.1 |
+| fx-darkness | 1.1 | 1% | 38.1 | 0.4 | 0.7 | 0.4 / 0.6 | 0.1 |
+| fx-grain | 9.7 | 11% | 25.0 | 2.8 | 1.4 | 2.9 / 1.4 | 2.6 |
+| fx-water | 5.1 | 6% | 26.3 | 1.5 | 2.3 | 1.4 / 1.4 | 1.4 |
+| fx-radiosity | 3.1 | 3% | 28.7 | 1.0 | 1.5 | 1.1 / 1.9 | 0.3 |
+| fx-cctv | 1.7 | 2% | 31.0 | 0.6 | 0.8 | 0.6 / 0.7 | 0.1 |
+| fx-fog | 3.4 | 3% | 28.7 | 1.3 | 1.3 | 1.4 / 1.6 | 0.4 |
+| underwater | 1.9 | 0% | 38.7 | 0.8 | 0.7 | 0.8 / 3.1 | 0.9 |
+| grove-rain | 41.7 | 87% | 14.8 | **41.5** | 72.2 | 29.6 / 50.4 | 15.1 |
+
+- **Every post effect and the underwater scene match real D3D9**, on both GPUs, as closely as the scenes without
+  effects (grove-noon 1.2, as in win1's runs). The grain is random, and the two GPUs differ by the same 2.4-2.6. The
+  worst regions (2.0 at most) are the top row's sky and palms, as in grove-noon. The CCTV lines are on D3D9's rows
+  (0.6). Underwater on the Intel, one region of 3.1 is the moving surface (the two GPUs also differ there, 2.5).
+- **grove-rain** is much hazier on real D3D9: frame means 137 (NVIDIA) and 125 (Intel), against 96 in the port and
+  103 under wine. The two GPUs differ from each other (15.1) by less than either differs from the port. The haze comes
+  in soft bright patches, which are the rain's own particles, not a post effect: the moving fog is off, and
+  `CPostEffects::Render`'s rain grain is small. It grows with the frame rate (NVIDIA 90 fps, Intel 81, wine and the
+  port on llvmpipe much lower), so it looks like the game's own frame-rate dependence and not a renderer
+  difference. Not followed here. It would need the port on a real GPU at D3D9's frame rate.
+- **How the runs were made safe on a machine someone plays on.** The user plays the clang exe on the laptop, so their
+  own user folder (and `gta_sa.set`) is there. The hook's new `$GTASA_SCENE_USERDIR` gives each run a user folder of
+  its own, so the user's settings are neither read nor written. The harness records the user folder's and the
+  registry key's state before each run, backs them up, and afterwards checks the folder is unchanged; it removes the
+  key only if the run created it. All 26 runs left the folder unchanged. `GTASA_SCENE_NOINTRO` skips the logos and
+  movies: before `$GTASA_SCENE_USERDIR`, the first attempts read the user's settings (1280x1024) and stalled on the
+  intro's NVIDIA logo.
 
 **DirectSound's levels and panning** (#4651; `port/linux/tools/dslevels.cpp`, the same program on both sides).
 On Windows it runs on real DirectSound and measures the output by WASAPI loopback inside the program (no recorder,
@@ -1401,8 +1474,7 @@ listener's top, -z in the game's coordinates):
   on the dry path only, so the send to FXSlot0 keeps the level the mono source's send had. The port's column is
   `dslevels.py` on OpenAL Soft's wave writer: every case within 0.2 dB of Windows.
 
-Also still open: the gamma ramp by eye, and the post effects and the underwater scene on real D3D9 (matched under wine,
-above).
+Also still open: the gamma ramp by eye.
 
 ### Every build and renderer against D3D9 (#4689)
 
