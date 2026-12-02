@@ -22,8 +22,13 @@
 // (build.STREAMING_PCH_UNITS), whose order puts the maths headers' copies, and CTimer's, CAnimManager's, CFileMgr's
 // and Streaming.h's, among the ones of the headers below; with it, any place ahead of
 // Camera.h's line puts CMaths', CVector's, CCamera::GetMatrix's and CBaseModelInfo's copies (406ce0-406e30) in the
-// original's order. math.h's three (406c90-406cc0) and CBoundingBox::GetBoundRadius's (406d40) still come after the
-// stub: no place gives the unit enough IL of its own ahead of it without copies (lc3, #4475)
+// original's order. math.h's three (406c90-406cc0) come ahead of the stub only once the unit has parsed enough IL of
+// its own first (its key about 6,080-8,196, where the lines above give 199). No backed text gives it (sh2, #4475).
+// FAKEMATCH (#4825): Placeable.h is read here only for its IL. It's ~6.9 KB with no copy in the run, and it doesn't
+// reach Camera.h, which this unit parses itself (rule E1). Camera.h reads it a few lines later anyway. With it, the
+// stub's key is about 7,115. CBoundingBox::GetBoundRadius's copy (406d40) still comes after the stub: it needs
+// 1.86-2.2 KB more IL between the stub and ColModel.h
+#include "../Core/Placeable.h"
 void EmptyStreamingFunction0() // real name unknown: an empty function nothing calls (was nullsub_212)
 {
 }
