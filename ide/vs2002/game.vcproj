@@ -3995,6 +3995,9 @@
 			RelativePath="..\..\src\Game\precompiled_collision.h">
 		</File>
 		<File
+			RelativePath="..\..\src\Game\precompiled_controllerconfig.h">
+		</File>
+		<File
 			RelativePath="..\..\src\Game\precompiled_empty.h">
 		</File>
 		<File

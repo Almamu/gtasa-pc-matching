@@ -2423,6 +2423,9 @@
     <ClInclude Include="..\..\src\Game\precompiled_collision.h">
       <Filter>src\Game</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\Game\precompiled_controllerconfig.h">
+      <Filter>src\Game</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\Game\precompiled_empty.h">
       <Filter>src\Game</Filter>
     </ClInclude>
