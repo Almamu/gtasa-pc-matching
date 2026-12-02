@@ -65,6 +65,8 @@ RQVertexBuffer *RQVertexBuffer::Create(const void *data, unsigned int size)
     return ret;
 }
 
+extern RQVertexBufferDescription activeDesc;
+
 // A client-side (CPU) buffer points into the render queue; SetSafe copies it to storage of its own (grown to 4/3 of
 // what's needed) so it stays valid for later draws
 void RQVertexBuffer::SetSafe()
@@ -81,6 +83,22 @@ void RQVertexBuffer::SetSafe()
     }
     memcpy(ES2VertexBuffer::safeCPUBuffer, ES2VertexBuffer::curCPUBuffer, ES2VertexBuffer::curCPUSize);
     ES2VertexBuffer::curCPUBuffer = ES2VertexBuffer::safeCPUBuffer;
+    // PC: GL's attributes keep the pointers rqSetVertexDescription gave them, into the queue, which the flush that
+    // called this is about to reuse. A draw queued after the flush (the description before it, the draw after) read
+    // its vertices from there: as they were while the main thread hadn't yet written over them, else whatever commands
+    // it had written since (#4741, seen with a stalled queue thread). They follow the copy, while no GPU buffer is
+    // bound (a buffer's attributes are set again when its draw's description comes: bufferChanged)
+    GLint bound = 0;
+    glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &bound);
+    if (bound != 0)
+        return;
+    for (unsigned int i = 0; i < VAT_MAX; i++)
+    {
+        const RQVertexAttributeDescription &attr = activeDesc.attributes[i];
+        if (attr.enabled)
+            glVertexAttribPointer(i, attr.count, RQVertexAttrFormatToGL(attr.format), attr.normalized, attr.stride,
+                                  (const char *)ES2VertexBuffer::curCPUBuffer + attr.offset);
+    }
 }
 
 void RQ_Command_rqVertexBufferCreate(char *&qData)
