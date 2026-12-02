@@ -4430,7 +4430,8 @@ event.cpp's `.bss` from source (docs/data-left.md; the original's section starts
    before lnk5's). A DLL's IAT is in the order LINK pulls its import members, which is the order it met their names,
    each object's in its symbol table's order: HASP4's three thunks came late while their weak externals were all after
    every object, and come in the original's order with each weak external right after the first object that asks for its
-   name, HASP4's 77 objects as one (`placed_aliases`). An object's names are in the order cl emits its functions, each
+   name, HASP4's 77 objects as one (`placed_aliases`; since #4820 HASP4 is one ML object declaring
+   `_GetModuleHandleA@4`, `_GetProcAddress@8` and `_LoadLibraryA@4` in that order, with no weak externals). An object's names are in the order cl emits its functions, each
    function's new externals after it, last used first
    ([symptom](symptoms/2026-11-23-0537-cl-lists-a-functions-new-externals-after-it-last-used-first-so-the-iat-follows-function-order.md)):
    osw.cpp's `GetWindowRect` came late as psGrabScreen was defined after psSelectDevice, not after psTimer as the
@@ -4513,7 +4514,9 @@ through build.py's script or ld's map: `build.py --link7` still writes the scrip
 tools read. The 9 weak externals still needed (#4819, #4820) are `link/weak/<stem>.asm`, ML's `ALIAS` (a weak external
 searched as an alias, what `write_weak` wrote), each given right after `<stem>.obj`, the first object that asks for
 its names; the HASP4 one declares the three imports' decorated names in KERNEL32's IAT order. What tools still make
-before LINK runs is RenderWare's archives and libjpeg's objects (#4817) and the LIBCMT copy (#4818). The compact and
+before LINK runs is RenderWare's archives and libjpeg's objects (#4817). The LIBCMT with mbtoupr.obj's `.text`
+4-aligned is deps/vc7/LIB/crt/LIBCMT.LIB since #4818, written once by `tools/crt-library.py` when deps/ is made (the zip
+has it), and the response file's `/LIBPATH` names it. The compact and
 normal exes of `link7.py --matching` are the same files as before, byte for byte (f266d2df... and 1f6afc80...), also
 with config/matched, labels, data, aliases, functions.csv, link.txt and the ld map moved away. While ld's link exists,
 `link7.py --check-response` (also run by `--nonmatching --check`) derives the file and link/weak/ the old way and

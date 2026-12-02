@@ -23,8 +23,8 @@ its link's results. What LINK is given is what the original's linker was given, 
   zlib, by config/archives.csv: rpworld.lib has D3DX in it and rwcore.lib d3d9.lib's imports, as the RW 3.6 SDK's
   do), then the rest in LIBRARY_ORDER's order: DirectInput, QuickTime and the GUID libraries from deps/, the import
   libraries (the Platform SDK's, DirectX 9's, the Ogg Vorbis SDK's and Creative's eax.lib), rwcore.lib a second time, DELAYIMP,
-  and the C runtime last (by the objects' /DEFAULTLIB; LIBCMT as crt_library's copy of deps', with mbtoupr.obj's
-  .text 4-aligned, standing in for the original's build of it, CRT_ALIGNED). --objects gives RenderWare's objects and libpng's and zlib's
+  and the C runtime last (by the objects' /DEFAULTLIB; LIBCMT as deps/vc7/LIB/crt's copy, with mbtoupr.obj's
+  .text 4-aligned, standing in for the original's build of it, which tools/crt-library.py writes once, #4818). --objects gives RenderWare's objects and libpng's and zlib's
   on the command line at their place instead, and d3dx9.lib as an archive of its own, as link7.py did before #3752.
 - **No import thunks, import tables or IAT from asm/**: LINK writes them from the import libraries and /DELAYLOAD.
 - **The names only config/aliases/ joins**: where an object asks for a name nothing defines (a C function declared
@@ -32,8 +32,8 @@ its link's results. What LINK is given is what the original's linker was given, 
   and a name defined there by the inputs, and a COFF object of weak externals (each the name, defaulting to that one:
   what ML's ALIAS writes) joins them. LINK 7.0 has no /ALTERNATENAME. Each weak external goes in an object of its
   own right after the first object that asks for its name (placed_aliases), as the original's asked for the real
-  name there, and LINK pulls an import's member (so its IAT slot and thunk) in the order it met the names; HASP4's
-  77 objects of asm/ count as the one object they were (#3736). A name sent into the middle of another
+  name there, and LINK pulls an import's member (so its IAT slot and thunk) in the order it met the names (HASP4's
+  one object declares its imports in KERNEL32's IAT order, #4820). A name sent into the middle of another
   object's data has no defined name at its address: it gets an absolute symbol at its address, which only a link at
   the original's addresses can use, so each of those is a source fix still to make.
 
@@ -57,7 +57,7 @@ in for sources still to fix), given to LINK by the checked-in response file link
 not by an order worked out from config/: the flags, the objects in the original's order, the libraries in
 LIBRARY_ORDER's (rwcore.lib twice), each path from build/link7/, where LINK runs, and the weak externals still needed
 as ML's objects of link/weak/*.asm (ALIAS), each right after the first object that asks for its names. What tools
-still make of what it names (response_objects: RenderWare's archives, libjpeg's objects, the LIBCMT copy) is made
+still make of what it names (response_objects: RenderWare's archives, libjpeg's objects) is made
 first, with no ld script or map. Then postlink.py's passes as build.py runs them on ld's link, for both exes:
 build/link7/gta_sa_original.exe, the compact exe (the SecuROM pass over every dual and equivalent function), held to
 config/gta_sa.sha256, and build/link7/gta_sa_normal.exe, the normal exe (no SecuROM pass), held to
@@ -220,19 +220,9 @@ MSOBJ = os.path.join(vc7.VC7, "BIN", "MSOBJ10.DLL")
 LIBRARY_ORDER = ["d3dx9.lib", "WinMM.Lib", "dinput8.lib", "dsound.lib", "ddraw.lib", "vorbisfile.lib", "WS2_32.Lib",
                  "qtmlClient.lib", "eax.lib", "dxguid.lib", "strmiids.lib", "Kernel32.Lib", "User32.Lib", "Gdi32.Lib",
                  "AdvAPI32.Lib", "Ole32.Lib", "Uuid.Lib", "rwcore.lib", "DELAYIMP.LIB"]
-# LIBCMT's member whose .text the original's library aligns otherwise (#3736): the original has 2 `cc` at 8370ce,
-# between strupr.obj's code and mbtoupr.obj's (`__mbctoupper` at 8370d0, which chdir.obj calls), which one search of
-# LIBCMT loads one after the other. deps/vc7's LIBCMT.LIB (VS.NET 2002 RTM, and SP1's is the same) has mbtoupr.obj's
-# .text 1-aligned, so LINK puts it at 8370ce, and everything after it in .text (the KERNEL32 thunks, the funclets, the
-# initialisers) and every pointer to that is 2 or 0x10 early. Nothing in deps/ has a mbtoupr.obj aligned otherwise,
-# so crt_library stands in for the original's build of LIBCMT: a copy of deps' library under build/link7/crt/ with
-# that member's .text alignment field (IMAGE_SCN_ALIGN_*) raised and nothing else changed, which LINK finds through
-# /LIBPATH ahead of LIB's (the objects' /DEFAULTLIB:LIBCMT.LIB still names it, so the libraries' order and LIBCMT's
-# search are deps' library's). 8370d0 is 16-aligned, so 2, 4, 8 and 16 all give the original's image: 4 it is, the
-# alignment of the RTM's own 4-aligned members. If the original's LIBCMT ever turns up, it replaces the copy
-CRT = os.path.join(OUT, "crt")
-CRT_SOURCE = os.path.join(vc7.VC7, "LIB", "LIBCMT.LIB")
-CRT_ALIGNED = {"build\\intel\\mt_obj\\mbtoupr.obj": 4}
+# LIBCMT as the original's build of it had mbtoupr.obj's .text aligned (#3736): deps' copy that tools/crt-library.py
+# writes once when deps/ is made (#4818), found through /LIBPATH ahead of LIB's
+CRT = os.path.join(vc7.VC7, "LIB", "crt")
 # the non-matching link's: its own output, so the matching layout's measurement stays
 NONMATCHING_OUTPUT = os.path.join(OUT, "gta_sa_nonmatching.exe")
 NONMATCHING_FLAGS = {"/OUT:gta_sa.exe": "/OUT:gta_sa_nonmatching.exe", "/MAP:gta_sa.map": "/MAP:gta_sa_nonmatching.map",
@@ -259,8 +249,6 @@ RENDERWARE = "RENDERWARE"
 SKIPPED = ("build/obj/import-thunks.obj", "build/obj/008a5a4c.obj", "build/obj/00884c39_aC_1.obj",
            "build/obj/00858380.obj", "build/obj/0088df44.obj")
 WEAK_EXTERNAL, SEARCH_ALIAS, ABSOLUTE = 105, 3, -1
-# HASP4's functions, asm/'s objects of 401000-403d60 (placed_aliases)
-HASP4 = re.compile(r"build/obj/0040[1-3][0-9a-f]{3}_")
 # what section_drift reads as a pointer: an address from the image's first section to past its last
 IMAGE_BASE, IMAGE_END = 0x400000, 0xcb1000
 LNK_REMOVE = 0x800
@@ -864,42 +852,11 @@ def import_libraries():
 
 
 def crt_library():
-    """Writes CRT/LIBCMT.LIB, deps' LIBCMT.LIB with the .text of CRT_ALIGNED's members aligned as it says, and gives
-    the /LIBPATH that has LINK take it for the objects' /DEFAULTLIB:LIBCMT.LIB."""
-    with open(CRT_SOURCE, "rb") as f:
-        data = bytearray(f.read())
-    if data[:len(libraries.ARCHIVE)] != libraries.ARCHIVE:
-        sys.exit(f"{os.path.relpath(CRT_SOURCE, ROOT)} isn't an archive")
-    position, names, left = len(libraries.ARCHIVE), b"", dict(CRT_ALIGNED)
-    while position + libraries.MEMBER_HEADER <= len(data):
-        header = bytes(data[position:position + libraries.MEMBER_HEADER])
-        name = header[:16].rstrip()
-        size = int(header[48:58])
-        body = position + libraries.MEMBER_HEADER
-        if name == b"//":
-            names = bytes(data[body:body + size])
-        elif name[:1] == b"/" and name[1:].isdigit():
-            start = int(name[1:])
-            member = names[start:names.index(b"\0", start)].decode("latin-1")
-            if member in left:
-                count, optional = struct.unpack_from("<H", data, body + 2)[0], struct.unpack_from("<H", data, body + 16)[0]
-                texts = [body + 20 + optional + 40 * i for i in range(count)
-                         if data[body + 20 + optional + 40 * i:][:8].rstrip(b"\0") == b".text"]
-                if len(texts) != 1:
-                    sys.exit(f"{member} in {os.path.relpath(CRT_SOURCE, ROOT)} has {len(texts)} .text sections, not 1")
-                flags = struct.unpack_from("<I", data, texts[0] + 36)[0]
-                align = left.pop(member)
-                struct.pack_into("<I", data, texts[0] + 36, flags & ~0xf00000 | (align.bit_length() << 20))
-        position = body + size + (size & 1)
-    if left:
-        sys.exit(f"{os.path.relpath(CRT_SOURCE, ROOT)} has no {', '.join(left)}")
-    os.makedirs(CRT, exist_ok=True)
-    with open(os.path.join(CRT, "LIBCMT.LIB"), "wb") as f:
-        f.write(data)
-    # its members' debug information, which /DEBUG looks for next to the library (LNK4099 otherwise). The toolchain zip
-    # leaves .pdb files out (package-deps.py), so the pipelines haven't got it: --check passes without it
-    if os.path.exists(CRT_SOURCE[:-4] + ".PDB"):
-        shutil.copyfile(CRT_SOURCE[:-4] + ".PDB", os.path.join(CRT, "LIBCMT.PDB"))
+    """The /LIBPATH that has LINK take deps/vc7/LIB/crt/LIBCMT.LIB (tools/crt-library.py's) for the objects'
+    /DEFAULTLIB:LIBCMT.LIB, or a clear stop where it isn't there."""
+    if not os.path.exists(os.path.join(CRT, "LIBCMT.LIB")):
+        sys.exit(f"{os.path.relpath(os.path.join(CRT, 'LIBCMT.LIB'), ROOT)} is missing: run tools/crt-library.py once "
+                 "(deps zips from before #4818 haven't got it)")
     # quoted, as it's read from the response file (run_link) and the folder may have a space in its name
     return f'/LIBPATH:"{vc7.winpath(CRT)}"'
 
@@ -930,8 +887,6 @@ def aliases_for(names, inputs, symbols, by_address):
     contested = collections.defaultdict(list)
     for row in build.read_rows(build.ALIASES):
         contested[row["name"]].append(row["label"])
-    # what asm/ calls an import's thunk (GetProcAddress), which LINK names by the import library (_GetProcAddress@8)
-    thunk = {address: row["import"][len("__imp_"):] for address, row in build.thunks.read().items() if row["kind"] == "jmp"}
     weak, absolute = [], []
     for name in names:
         address = symbols.get(name)
@@ -943,8 +898,7 @@ def aliases_for(names, inputs, symbols, by_address):
         here = by_address[address]
         target = (next((n for n in here if n in defined and n != name), None)
                   or next(("_" + n for n in here if "_" + n in defined and "_" + n != name), None)
-                  or next((n for n in here if n != name and n.startswith(build.CONSTANTS)), None)
-                  or thunk.get(address))
+                  or next((n for n in here if n != name and n.startswith(build.CONSTANTS)), None))
         if target:
             weak.append((name, target))
         else:
@@ -969,23 +923,14 @@ def placed_aliases(inputs, weak):
     """The inputs with each weak external in an object of its own right after the first input that asks for its name:
     the original's object asked for the name the weak external defaults to itself, so LINK met that name there, and
     a library member's or an import's place in its pull (and so in a DLL's IAT) follows where it was first asked for.
-    A name only library members ask for stays in aliases.obj, after every object.
-
-    LINK takes an object's names in its symbol table's order (an object with them reversed reverses their IAT
-    slots). HASP4 was one object, which asm/ has as 77 (401000-403d60), and its thunks' names go after the last of
-    them, sorted. Asked for in the 77's order (GetProcAddress first, at 401fbb), KERNEL32's IAT has GetProcAddress,
-    LoadLibraryA, GetModuleHandleA; the original's has GetModuleHandleA, GetProcAddress, LoadLibraryA, which is
-    their sorted order. That order is the IAT's evidence only: what wrote HASP4's object isn't known, and ML 7 writes
-    its externals in the order they're declared."""
+    A name only library members ask for stays in aliases.obj, after every object. LINK takes an object's names in
+    its symbol table's order (an object with them reversed reverses their IAT slots), so HASP4's one object
+    (asm/text/00401000_MD5Init.asm) declares its KERNEL32 imports in the IAT's order and needs none of these (#4820)."""
     after = collections.defaultdict(list)
     for name, target in weak:
         i = first_asker(inputs, name)
         if i is not None:
             after[i].append((name, target))
-    hasp = [i for i, path in enumerate(inputs) if HASP4.search(path.replace(os.sep, "/"))]
-    moved = sorted(w for i in list(after) if i in hasp for w in after.pop(i))
-    if moved:
-        after[max(hasp)] = moved
     result = []
     folder = os.path.join(OUT, "aliases")
     shutil.rmtree(folder, ignore_errors=True)
@@ -1027,7 +972,7 @@ def assemble_into(source, folder, stem):
 def response_objects(compiled_folder=None):
     """--matching's inputs that tools still make before LINK runs, where the checked-in response file (RESPONSE) names
     them, all under build/link7/: RenderWare's archives (archives.py, by config/archives.csv) and rwcore.lib's second
-    copy (archives/again/), libjpeg's objects (libsource.py), the LIBCMT copy (crt_library) and the weak externals'
+    copy (archives/again/), libjpeg's objects (libsource.py) and the weak externals'
     objects (ML's of link/weak/). Gives the response file's lines as LINK takes them: with compiled_folder, cl's
     objects (..\\src\\<stem>.obj) are that folder's instead (compiled_objects)."""
     import libsource
@@ -1127,7 +1072,7 @@ def derive_response():
     result, weak, previous = [], {}, None
     for line in lines:
         if line.startswith("/LIBPATH:"):
-            result.append("/LIBPATH:" + local(line[len("/LIBPATH:"):]))
+            result.append("/LIBPATH:" + local(line[len("/LIBPATH:"):].strip('"')))
             continue
         if line.startswith("/"):
             result.append(line)
@@ -2325,8 +2270,14 @@ def main():
         # the IDE's link step: the checked-in response file and the objects of asm/ build.py assembled, no map
         if not os.path.isdir(build.OBJ):
             sys.exit("run tools/build.py first: this links the objects of asm/ it assembles")
-    elif not os.path.exists(MAP) or os.path.exists(build.DOESNT_MATCH):
+    elif not os.path.exists(MAP):
         sys.exit("run tools/build.py first: this links its objects, and it has to match")
+    elif os.path.exists(build.DOESNT_MATCH):
+        if "--nonmatching" not in sys.argv or "--check" in sys.argv or "--matching" in sys.argv:
+            sys.exit("run tools/build.py first: this links its objects, and it has to match")
+        # the non-matching link takes only the objects' order from the map, which a build that doesn't match has too:
+        # build.py --link7's, the only matching build on a machine without GNU ld until #3736 (#4713)
+        print(f"{os.path.relpath(MAP, ROOT)} is from a build that didn't match: its objects' order is taken all the same")
     if "--check-response" in sys.argv or "--write-response" in sys.argv:
         if not check_response(write="--write-response" in sys.argv):
             sys.exit(1)

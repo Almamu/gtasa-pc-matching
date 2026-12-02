@@ -1893,7 +1893,7 @@ def link_with_ld(files, output, placed, fixed, padded, extra=(), name="", as_mat
     with open(script, "w") as f:
         f.write("\n".join(script_lines(files, placed, readies, fixed, padded, aliases, library_objects)) + "\n")
     objects = [os.path.relpath(object_path(path), ROOT).replace(os.sep, "/") for path in asm_files(files, placed)]
-    objects.append(os.path.relpath(thunks.write(THUNK_OBJECT), ROOT).replace(os.sep, "/"))
+    objects.append(os.path.relpath(thunks.write(THUNK_OBJECT, decorated=fixed), ROOT).replace(os.sep, "/"))
     if RESOURCE_FILE in files:
         objects.append(os.path.relpath(compile_resources(), ROOT).replace(os.sep, "/"))
     objects += sorted({os.path.relpath(path, ROOT).replace(os.sep, "/") for path in library_objects.values()})

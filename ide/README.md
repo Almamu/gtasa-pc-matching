@@ -94,8 +94,8 @@ works from any `cmd.exe` too.
 - **Debugging** starts the configuration's exe with `deps\game` as its working directory (VS2010 and later; in
   VS2005 and VS.NET 2002 set it in the project's Debugging properties). There are no symbols, only the maps (`build\obj\*.map`,
   `build\link7\gta_sa_nonmatching.map`), except in Modern and ModernOpt: lld-link's PDB is next to the exe, with
-  clang's CodeView of every file of `src/` (types, locals, lines), for breakpoints and stepping in the source (not yet
-  tried in Visual Studio).
+  clang's CodeView of every file of `src/` (types, locals, lines), for breakpoints and stepping in the source (tried in
+  Visual Studio 2026: [not tried yet](#not-tried-yet) has what was).
 - **IntelliSense** gets `src\`, the SDKs' headers in `deps\` and `src\Game\precompiled.h` as a forced include, with
   `NONMATCHING` defined in NormalX32.
 
@@ -468,10 +468,17 @@ rwplcore.h's `int32fromreal` (an x87 `fistp`): its C cast instead.
   ([on Windows](#on-windows-with-llvms-installer-4713)), and for their Vulkan renderer the Vulkan SDK's glslc (the
   Khronos headers are committed in `thirdparty/`). A missing clang or lld-link is a `GTASA0009` error.
 - **GNU ld**, `i686-w64-mingw32-ld`, until build.py links with LINK 7.0 (`LINK7_BY_DEFAULT`, above): Compact and
-  NormalMatching link with it, and the NMake projects' NormalX32 too. MSYS2's `pacman -S mingw-w64-cross-mingw32-binutils` puts it in
+  NormalMatching link with it. MSYS2's `pacman -S mingw-w64-cross-mingw32-binutils` puts it in
   `C:\msys64\opt\bin`. `ide.py` finds it there by itself (with `C:\msys64\usr\bin` for its `msys-2.0.dll`), or
-  anywhere on the `PATH`. VS.NET 2002's NormalX32 and Link7 links don't ask for it, and nothing does after
-  the switch.
+  anywhere on the `PATH`. NormalX32 (LINK 7.0's link) and VS.NET 2002's links don't ask for it, and nothing does after
+  the switch. Without it, set **`GTASA_LINK7=1`** before starting Visual Studio: Compact and NormalMatching are then
+  `build.py --link7`, LINK 7.0's link, which ends in `doesn't match` (an error per function out of place, #3750) until
+  the switch, but writes the map and resources NormalX32, Modern and ModernOpt need, so a machine with no MSYS2 builds
+  those (#4713, tried on Windows 11).
+- **Visual Studio 2017 or later** (vs2025): the "Desktop development with C++" workload **with its MSVC build tools**
+  (the workload's default). The projects compile nothing with them, but a Makefile project still loads the toolset's
+  props: with the workload's required components alone (no MSVC), every configuration stops at `MSB4019: ...
+  Microsoft.VCToolsVersion.VC.14.52.props` not found. No Windows SDK is needed.
 
 Of `tools/`, the projects run only the build's tools, the first group of [tools/README.md](../tools/README.md).
 Nothing else: no compiler is installed, and the project files have no paths of anyone's machine in them.
@@ -496,8 +503,7 @@ written; the ones in `.user`/`.suo` files stay.
 
 These projects were written and checked on Linux (#3740's journal entry has how): the files are well-formed XML in
 their formats, `ide.cmd`'s branches ran under wine's `cmd.exe` from a path with spaces and brackets, and the
-commands it runs built both configurations. Opening them in each Visual Studio, the error list and the debugger haven't
-been tried on Windows yet.
+commands it runs built both configurations.
 
 Modern and ModernOpt (#4713) were checked on Linux too: `ide.py build`, `rebuild` and `clean` of both built and
 removed `build\modern` and `build\modern-opt`, `ide.cmd` under wine's `cmd.exe` passed `build Modern` on, the
@@ -526,3 +532,26 @@ installer of LLVM 22 and before.
 side), from a CRLF checkout in a folder with a space and brackets too. What hasn't been tried there: the default link
 with MSYS2's GNU ld, so a matching exe and the gates that read one (`try-func.py`, `check-relocation.py`,
 `count-windows.py`, which also need `pefile`, and `link7.py --check`, which needs the matching build).
+
+**Tried on Windows 11** (#4713, win4, journal 2026-12-02): Visual Studio Community 2026 (18.12) with the "Desktop
+development with C++" workload and its MSVC build tools, no MSYS2, `GTASA_PYTHON` naming a venv with `capstone` and
+`pefile`, LLVM 23's installer and the Vulkan SDK:
+
+| | vs2025 (`msbuild`, `devenv /build`) | vs2010 (in VS 2026) |
+|---|---|---|
+| **Compact**, **NormalMatching** | with no GNU ld: `GTASA0007`; with `GTASA_LINK7=1`: LINK 7.0's link, `doesn't match` (#3750) as an error per function, double-click to its file | not tried |
+| **NormalX32** | built, after a matching build's map or `GTASA_LINK7=1`'s | built |
+| **Modern**, **ModernOpt** | built (with #4830's clang 23 fixes) | Modern built |
+| **Clean** | each configuration's | not tried |
+
+- The error list: cl's `file(line): error C2065` and clang's `file(line,col): error : ...` (a deliberate error in a
+  scratch copy) are MSBuild errors on the file and line; `GTASA0001`/`GTASA0002`/`GTASA0007`/`GTASA0009` too.
+- **F5** in Modern (Visual Studio 2026 by automation, in the user's session): Visual Studio built the project, started
+  `build\modern\gta_sa.exe` in `deps\game` and stopped at a breakpoint on WinMain's first statement in `osw.cpp`,
+  with lld-link's PDB's source, call stack and locals. Without the game's folder as the working directory the exe
+  doesn't start (`vorbisfile.dll` not found).
+- The user's Visual Studio 2022 (17.11) `msbuild` built vs2025's NormalX32 too.
+
+Not tried: vs2005's `.vcproj` (Visual Studio 2026 doesn't load it: VS 2005 or 2008, or an upgrade, are needed, and
+neither is downloadable from Microsoft without a subscription), VS 2010 itself, VS.NET 2002's native solution, and
+Compact or NormalMatching ending in `matches` on Windows (GNU ld, until #3736).

@@ -1,6 +1,6 @@
 address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-4dfb10,src/Game/Audio/AEPCBankLoader.cpp,??0CAEBankLoader@@QAE@XZ,matching,16,90,,,,
-4dfb20,src/Game/Audio/AEPCBankLoader.cpp,??1CAEBankLoader@@QAE@XZ,matching,64,90,,,,
+4dfb10,src/Game/Audio/AEPCBankLoader.cpp,??0CAEMP3BankLoader@@QAE@XZ,matching,16,90,,,,
+4dfb20,src/Game/Audio/AEPCBankLoader.cpp,??1CAEMP3BankLoader@@QAE@XZ,matching,64,90,,,,
 4dfb60,src/Game/Audio/AEPCBankLoader.cpp,?InitialiseBankRequests@CAEBankLoader@@IAEXXZ,matching,64,90,,,,
 4dfba0,src/Game/Audio/AEPCBankLoader.cpp,?CalculateBankSlotAddresses@CAEBankLoader@@IAEXXZ,matching,48,90,,,,
 4dfbd0,src/Game/Audio/AEPCBankLoader.cpp,?LoadBankLookupFile@CAEBankLoader@@IAEEXZ,matching,160,90,,,,

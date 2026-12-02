@@ -46,6 +46,7 @@ these it needs Python 3.8 or later with `capstone`, `deps/`, and GNU ld.
 | `extract-deps.sh` | Unpacks it in place (bash: on Windows, from MSYS2) |
 | `extract-psdk.py` | Rebuilds VC7's PlatformSDK from VS_SETUP.MSI (`extract-deps.sh`) |
 | `mdf-to-iso.py` | Turns VC6's CD image into an ISO (`extract-deps.sh`) |
+| `crt-library.py` | Writes `deps/vc7/LIB/crt/LIBCMT.LIB`, VC7's LIBCMT with mbtoupr.obj's `.text` 4-aligned as the original's, which LINK 7.0 links with (`extract-deps.sh` runs it; the zip has it; `--check`, #4818) |
 | `package-deps.py` | Packs `deps/`'s toolchain into the public zip (README.md, way (a)), which the pipelines download too |
 
 ## Decompiling and checking

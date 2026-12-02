@@ -42,29 +42,6 @@
 
 #include "AEWMADecoder.h"
 
-// PC only: the decoder that goes through Windows Media (0x20038 bytes)
-class CAudioFileWindowsMedia : public CAEStreamingDecoder
-{
-#if defined(PLATFORM_LINUX)
-    // the Linux port's: FFmpeg reading the track's data stream, as wmvcore's sync reader reads it on PC
-    // (port/linux/audio/usertracks_ffmpeg.cpp, which declares the class the same way)
-    bool m_bInitialised;
-    struct tPortAudioFile *m_pFile;
-#else
-    uint8 _pad8[0x20038 - 8];  // not declared yet
-#endif
-public:
-    CAudioFileWindowsMedia(CAEDataStream *dataStream);
-    virtual bool Initialise();
-    virtual long FillBuffer(void *, unsigned long);
-    virtual long GetStreamLengthMs();
-    virtual long GetStreamPlayTimeMs();
-    virtual void SetCursor(unsigned long);
-    virtual long GetSampleRate();
-    virtual ~CAudioFileWindowsMedia();
-    virtual int GetStreamID();
-};
-
 struct tUserTrackFileType
 {
     char m_Extension[8];
@@ -333,7 +310,7 @@ CAEStreamingDecoder *CUserTracksStuff::CreateDecoder(Int32 TrackID)
             pDecoder = new CAEWaveDecoder(pStream);
             break;
         case USER_TRACK_WMA:
-            pDecoder = new CAudioFileWindowsMedia(pStream);
+            pDecoder = new CAEWMADecoder(pStream);
             break;
         }
         if (!pDecoder)

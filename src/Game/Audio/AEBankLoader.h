@@ -83,8 +83,6 @@ protected:
     Int16 field_66c[60];  // a bank slot's: 60 from the 0x6e4 bytes CAEAudioHardware::Initialise allocates
 
 public:
-    CAEBankLoader();
-    ~CAEBankLoader();
     Bool8 Initialise();
     void readAudioStreams();
     // real name unknown: named from what it does: a bank slot's buffer and size (was sub_4DFDE0)
