@@ -3,8 +3,14 @@
 #ifndef GTASA_LINUX_GUIDDEF_H
 #define GTASA_LINUX_GUIDDEF_H
 
+/* 16 bytes, as on every Windows ABI: Data1 is Windows' 32-bit `unsigned long`, so `unsigned int` where Linux's long is
+   64-bit (as windows.h's DWORD, #4719) */
 typedef struct _GUID {
+#if defined(__LP64__)
+    unsigned int Data1;
+#else
     unsigned long Data1;
+#endif
     unsigned short Data2, Data3;
     unsigned char Data4[8];
 } GUID, IID, CLSID;
@@ -20,6 +26,10 @@ typedef const GUID *LPCGUID;
 #define REFIID const IID *
 #define REFCLSID const CLSID *
 #define GTASA_EXTERN_C extern
+#endif
+
+#ifdef __cplusplus
+static_assert(sizeof(GUID) == 16, "GUID is 16 bytes");
 #endif
 
 #undef DEFINE_GUID

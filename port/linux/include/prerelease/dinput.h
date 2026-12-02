@@ -42,11 +42,15 @@
 #define DIPH_BYOFFSET 1
 #define DIPH_BYID 2
 
-/* DirectInput's properties are small integers cast to a GUID reference */
-#define MAKEDIPROP(prop) (*(const GUID *)(prop))
-#define DIPROP_RANGE MAKEDIPROP(4)
-#define DIPROP_DEADZONE MAKEDIPROP(5)
-#define DIPROP_VIDPID MAKEDIPROP(24)
+/* DirectInput's properties are small integers cast to a GUID reference (MAKEDIPROP(4) for DIPROP_RANGE, ...). In C++
+   a reference to address 4 is undefined, and clang takes it at its word: on x86-64 it folded dinput_port.cpp's
+   `&property != &DIPROP_RANGE` to true, so SetProperty refused every range, the pads' axes stayed 0 to 65535 and their
+   centre read as the left stick held right down (CJ ran on his own, the movies were skipped: #4719). The port's ids
+   are real objects (dinput_port.cpp), compared by address as before. */
+extern const GUID PortDIPropRange, PortDIPropDeadZone, PortDIPropVidPid;
+#define DIPROP_RANGE PortDIPropRange
+#define DIPROP_DEADZONE PortDIPropDeadZone
+#define DIPROP_VIDPID PortDIPropVidPid
 
 typedef struct DIJOYSTATE2 {
     LONG lX, lY, lZ, lRx, lRy, lRz, rglSlider[2];

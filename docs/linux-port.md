@@ -594,9 +594,10 @@ nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux -DG
   SPIR-V with shaderc. Each source is compiled once; shaders of the same flags share their modules and pipelines. A
   constant of another type than its uniform's is dropped, as `glUniform*` drops it. The translation is
   `RQVKGLSL.cpp`'s, which includes nothing of Vulkan, so `tools/vkspirv.py` builds it for the host and compiles the
-  Windows exe's SPIR-V at build time (#4724: the Windows exe has no shaderc). `$GTASA_PORT_VULKAN_SHADER_LOG=<file>`
-  appends every shader flag set built to the file, for `vkspirv.py --merge` (the list the table is made for,
-  `port/windows/renderer/vulkan-shaders.txt`) and `--check`.
+  Windows exe's SPIR-V at build time (#4724: the Windows exe has no shaderc) for every flag set the port can ask for
+  (`vkspirv.py`'s `reachable()`, derived from what sets each flag, #4728: 2,288 sets, 2,857 modules, packed into
+  0.75 MiB). `$GTASA_PORT_VULKAN_SHADER_LOG=<file>` appends every shader flag set built to the file, for
+  `vkspirv.py --check` (and `--merge`, into `port/windows/renderer/vulkan-shaders.txt`, for a set outside the model).
 - **State** (`RQVKState.cpp`): pipelines are made on first use and cached, keyed by the shader's modules, the vertex
   layout (each attribute its own binding; a disabled one the shader reads gets GL's current value through a binding of
   stride 0, `VAT_Color`'s `glVertexAttrib4fv` colour), the topology, the blend and whether the target has depth; depth,
@@ -626,7 +627,12 @@ nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux -DG
   that frame takes 15.6 ms. Mesa's own cache alone gives 2.6 ms for the pipelines but doesn't save shaderc's compiles. Frame rate with the limiter off: Vulkan 112 / GL 114 fps in grove-noon, 120 / 121
   on the skyline: PC's `Idle` timing caps both, as above; the queue's thread works longer a frame on Vulkan (2.1 ms
   against 1.2) and the main thread waits about 0.7 ms a frame more for it at the swap, with no effect on the rate.
-- **Not yet** (#4687's sub-issues): NVIDIA and Intel GPUs; macOS (MoltenVK, on hold): its portability subset has no
+- **Side by side on the real GPU** (#4719, 2026-12-02): all 28 scenes (the fx-* and underwater ones too) on RADV
+  and radeonsi, i386 and x86-64, against each other and wine's D3D9: the two architectures give the same pictures on
+  each renderer (|A-B| 0.0-1.5: peds, fence dots, the neon's blink phase), and Vulkan is no further from D3D9 than
+  GL. Two x86-64-only faults were found and fixed on the way (a pad's stick held down, UV animation's parametric
+  frames: [x86-64](#x86-64)); the journal has the table and a free play (cutscene, photo, driving, save, cross-loads).
+- **Not yet** (#4687's sub-issues): NVIDIA and Intel GPUs; macOS (MoltenVK, on hold; Metal is the plan, #4680): its portability subset has no
   triangle fans, which `rqDraw` uses for `RDM_TriFan` and `RDM_Quads` (`RQVKBuffer.cpp`'s topology), so those must
   become lists there; a list of the pipelines seen to make them all at the start (on RADV only a cold start's first world
   frame pays, once); and `VK_EXT_vertex_input_dynamic_state` to cut the
@@ -791,8 +797,11 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
 - **Pads:** osw.cpp's `diPadInit`, `initPads`, `diPadEnum`, `diPadSetRanges` and `CapturePad` are kept as they are:
   DirectInput's enumeration gives SDL's pads (two at most, as PC takes), with their ranges (-2000 to 2000), POV,
   `DIPROP_VIDPID` and capabilities, `InitDefaultControlConfigJoyPad` binds the defaults, and `CapturePad` feeds
-  `m_NewJoyState` and the sticks each frame. A pad SDL knows as a **game controller** is given as the pad PC's defaults
-  and menus are written for, a PlayStation 2 pad on a USB adapter (`UpdateJoyInConfigMenus_ButtonDown` names its
+  `m_NewJoyState` and the sticks each frame. DirectInput names its properties by small integers cast to a GUID
+  reference (`MAKEDIPROP(4)` is `DIPROP_RANGE`); the stand-in `dinput.h` makes them objects of their own instead,
+  since clang took the device's `&property != &DIPROP_RANGE` against a reference to address 4 as always true on
+  x86-64 and arm64 ([x86-64](#x86-64), #4719). A pad SDL knows as a **game controller** is given as the pad PC's
+  defaults and menus are written for, a PlayStation 2 pad on a USB adapter (`UpdateJoyInConfigMenus_ButtonDown` names its
   buttons): button 1 the east face button (circle), 2 south (cross), 3 west (square), 4 north (triangle), 5 and 6 the
   left and right triggers (L2, R2, held past 0.3), 7 and 8 the shoulders (L1, R1), 9 back (select), 10 and 11 the
   stick clicks (L3, R3), 12 start, 13-16 the d-pad's up, right, down and left; the left stick is X and Y, the right
@@ -1449,6 +1458,22 @@ no assembly. What #4659 added:
   the i386 build's, all 136 of a police car's.
 - **The platform layer**: `osw_linux.cpp` kept gta_sa.set's file id in an `int` (it's a `FILE *` since #4433) and
   declared two `long` functions as `HRESULT`.
+- **A pad's stick held down on its own** (#4719): with any pad attached (a real one, or the tests' virtual pad), CJ ran
+  off by himself the moment play started, the movies were skipped, and a teleported player didn't stay put. The
+  stand-in `dinput.h` spelled `DIPROP_RANGE` as DirectInput does, `*(const GUID *)4`, and `dinput_port.cpp`'s
+  `SetProperty` compared the reference's address with it. Binding a reference to address 4 is undefined, and clang
+  on x86-64 and arm64 (not i386) compiled `&property != &DIPROP_RANGE` to `true`: `SetProperty` refused every
+  range, the axes stayed at DirectInput's default 0 to 65535, and a centred stick read 32768, which `CapturePad`
+  scales to 16.4 (more than full travel) on the left stick's both axes. The property ids are real `GUID` objects now
+  (`PortDIPropRange` ...), compared by address as before. `guiddef.h`'s `GUID` was 24 bytes under LP64 (`Data1` a
+  64-bit `unsigned long`); it is 16 as on Windows, with a `static_assert`.
+- **UV animation's parametric frames** (#4719): the Four Dragons' neon signs (`sign_neondollar&star`, the lights'
+  `ab_optilite`) stayed dark and still on x86-64. `RpUVAnimParamKeyFrameApply` (`plugin/uvanim/param.c`) and the
+  SDK's `RpUVAnimParamKeyFrameToMatrixMacro` (used by `RpMaterialUVAnimApplyUpdate`) read the interpolated frame
+  through `RpUVAnimKeyFrame`, whose data is at the interpolated frame's offset only with 4-byte pointers (8 and 8;
+  12 and 16 with 8-byte ones), so each field came one float early (s0 read theta, the translation the skew). Under
+  `GTA_PORT` they read `RpUVAnimInterpFrame`'s own data (the macro is given the address that puts its data there);
+  the matching builds keep the original text.
 
 Measured (2026-11-30, llvmpipe on Xvfb, in the bwrap sandbox): the x86-64 build compiles every unit with no
 error; windowed, `GTASA_PORT_PLAY` plays both movies with their sound, loads and runs into the game (state 9: the
@@ -1580,7 +1605,9 @@ EAX 4.0, DirectX) come from the public toolchain zip, checked against `config/de
   layer, and `-DGTASA_PORT_VULKAN=on` (the Vulkan backend, #4687); `build (i386 headless)`: `-DGTASA_PORT_WINDOW=headless`; `build (i386, Ubuntu's packages)`: a clean
   `ubuntu:24.04` container with the [Dependencies](#dependencies) Debian/Ubuntu line, `CC=clang CXX=clang++` and
   `PKG_CONFIG_LIBDIR=/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig`, the way the README gives for a
-  distribution. A container, because the runner image's own amd64 `-dev` packages keep the i386 ones from installing
+  distribution; `build (x86-64, Ubuntu's packages)` (#4719): the same line's ordinary amd64 packages (no `:i386`, no
+  multilib, no `PKG_CONFIG_LIBDIR`) and `-DGTASA_PORT_ARCH=x86_64`. Both Ubuntu builds have the Vulkan backend
+  (`libvulkan-dev libshaderc-dev mesa-vulkan-drivers`, `:i386` for i386; Ubuntu has shaderc in both). A container, because the runner image's own amd64 `-dev` packages keep the i386 ones from installing
   (`libglib2.0-dev:i386` needs an i386 `libglib2.0-dev-bin`, which isn't Multi-Arch: same). The line lacked
   `libswscale-dev:i386`, which the movies need (found by this job, added).
 - Each checks the executable's machine (`readelf`) and prints its libraries (`ldd`), then a **start with no game
@@ -1596,7 +1623,9 @@ EAX 4.0, DirectX) come from the public toolchain zip, checked against `config/de
   (`__EGL_VENDOR_LIBRARY_FILENAMES`, from the shell's `$buildInputs`); Ubuntu's is found as it is. The nix builds
   run it again with `GTASA_RENDERER=vulkan` (#4718): the window's Vulkan instance, the device the backend would take,
   a swapchain on the offscreen driver's headless surface and one cleared, presented frame, on the nix shell's lavapipe
-  (its `VK_DRIVER_FILES`, given in `GTASA_START_ENV`; lavapipe's device is named llvmpipe too). After each check it
+  (its `VK_DRIVER_FILES`, given in `GTASA_START_ENV`; lavapipe's device is named llvmpipe too). The Ubuntu builds run
+  it on Ubuntu's lavapipe (`/usr/share/vulkan/icd.d/lvp_icd.json`: Ubuntu's ICD files name no architecture) and on an
+  Xvfb with SDL's X11 driver, since Ubuntu 24.04's SDL 2.30 has no Vulkan on its offscreen driver (2.32 has). After each check it
   runs `gta_sa --diagnose` in the same environment, which must end in its summary with status 0 (#4745).
 - Each job uploads `gta_sa` as an artifact, kept 7 days.
 
@@ -1838,7 +1867,7 @@ shell's binary cache, none of them in the tree.
 | zlib, libpng, libjpeg | already in the tree from their original releases (#2745) | yes | zlib / libpng / IJG | none (built from `thirdparty/`) |
 | RenderWare 3.6 SDK headers (`deps/rw36`) | rwcore.h, rpworld.h ... | its own RWMBR headers | proprietary, the user's copy | none: `deps/` |
 | CMake ≥ 3.16, Python 3 | the build and its reports | — | BSD-3 / PSF | everywhere |
-| Vulkan loader and Vulkan-Headers, shaderc (glslang); Mesa's lavapipe for tests | the Vulkan renderer (`GTASA_PORT_VULKAN`, #4687) | no | Apache-2.0 / MIT | `libvulkan-dev:i386 libshaderc-dev` + `mesa-vulkan-drivers:i386`; Arch `lib32-vulkan-icd-loader vulkan-headers shaderc lib32-vulkan-swrast`; Nix `pkgsi686Linux.vulkan-loader vulkan-headers shaderc` (the user's OK, 2026-12-01, #4683; not the validation layers) |
+| Vulkan loader and Vulkan-Headers, shaderc (glslang); Mesa's lavapipe for tests | the Vulkan renderer (`GTASA_PORT_VULKAN`, #4687) | no | Apache-2.0 / MIT | `libvulkan-dev:i386 libshaderc-dev:i386` + `mesa-vulkan-drivers:i386`; Arch `lib32-vulkan-icd-loader vulkan-headers shaderc lib32-vulkan-swrast`; Nix `pkgsi686Linux.vulkan-loader vulkan-headers shaderc` (the user's OK, 2026-12-01, #4683; not the validation layers) |
 | (testing only) Xvfb, xdotool, xwininfo, xprop | `port/linux/tools/xvfb-check.py`: the SDL2 build on a virtual display | — | MIT | `xvfb xdotool x11-utils`; Nix: the shell's `--arg withXvfb true` |
 
 The user approved SDL2, GLES2/EGL (Mesa, libglvnd), OpenAL Soft, libogg/libvorbis and FFmpeg as **system packages**
@@ -1852,7 +1881,10 @@ sudo dpkg --add-architecture i386 && sudo apt update
 sudo apt install gcc-multilib g++-multilib clang cmake pkg-config libsdl2-dev:i386 libgles-dev:i386 libegl-dev:i386 \
   libgl1-mesa-dri:i386 libopenal-dev:i386 libvorbis-dev:i386 libogg-dev:i386 libavcodec-dev:i386 libavformat-dev:i386 \
   libswscale-dev:i386
+sudo apt install libvulkan-dev:i386 libshaderc-dev:i386 mesa-vulkan-drivers:i386   # the Vulkan renderer (optional)
 export CC=clang CXX=clang++ PKG_CONFIG_LIBDIR=/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig   # then cmake
+# Debian / Ubuntu, x86-64 (-DGTASA_PORT_ARCH=x86_64): the same packages without :i386, g++ for gcc-multilib and
+# g++-multilib, and no PKG_CONFIG_LIBDIR
 # Fedora
 sudo dnf install glibc-devel.i686 libstdc++-devel.i686 clang cmake SDL2-devel.i686 mesa-libGLES-devel.i686 \
   mesa-libEGL-devel.i686 openal-soft-devel.i686 libvorbis-devel.i686 libogg-devel.i686

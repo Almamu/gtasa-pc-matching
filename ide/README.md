@@ -232,10 +232,15 @@ narrowing in braces (3), and a few of other kinds. What `modern.py` gives clang,
 | `-fno-strict-aliasing` | the game reads one type through a pointer to another all over, which cl never took advantage of. The Linux port's switch too |
 | `-ivfsoverlay build/modern/headers.yaml` (not on Windows) | header names matched without case, as on Windows: VC7's headers are `ASSERT.H` and the code says `<assert.h>`, its folders too (`<sys/types.h>` is `SYS\TYPES.H`) |
 | `-g -gcodeview` (`--link` only) | CodeView debug information, for the PDB lld-link writes |
+| `-O2 -fno-builtin-exp2` (`--link --opt` only, #4714) | the optimised exe; the optimiser would make `pow(2, x)` a call of C99's `exp2`, which VC7's LIBCMT hasn't got |
 
-One of deps/'s headers needs a fix that modern compilers insist on: VC7's `XSTRING` casts to a dependent type with
-no `typename` in `npos`'s initialiser. `modern.py` writes a copy with the `typename` into `build\modern\include\`,
-ahead of VC7's, at each run (`HEADER_FIXES`); deps/ itself is never changed.
+Two of deps/'s headers need a fix for clang: VC7's `XSTRING` casts to a dependent type with no `typename` in
+`npos`'s initialiser, which modern compilers refuse; and VC7's x86 `va_start` in `STDARG.H` is the address of the last
+named parameter plus its size, which clang's optimiser breaks once it inlines a variadic function (at `-O2` the
+renderers' `port_snprintf` read the caller's stack as its arguments and faulted on OpenGL's and Vulkan's first shader,
+#4714): the copy has clang's `__builtin_va_start`, `__builtin_va_arg` and `__builtin_va_end` (a `va_list` is a `char *`
+to both). `modern.py` writes the fixed copies into `build\modern\include\`, ahead of VC7's, at each run
+(`HEADER_FIXES`); deps/ itself is never changed.
 
 **What was fixed in `src/`** (#3741), none of it changing a byte of the matching build (its gates are each PR's):
 declarations modern C++ doesn't find (a function declared only as a `friend`, `nvc` in Entity.cpp and
@@ -273,8 +278,9 @@ headers may need more of `HEADER_FIXES` for it.
 `python3 tools/modern.py --link` compiles every file and links them with LLVM's `lld-link` into
 `build\modern\gta_sa.exe`: a non-matching game for 32-bit Windows, built by clang, that runs with PC's own D3D9
 renderer, DirectSound and DirectInput (tried under wine into a game, 2026-12-01). `--link --fixes` defines `GTA_FIXES`
-too, into `build\modern-fixes\`. It needs `tools/build.py` run once first (the reference link's map gives the objects'
-order and the names `config/aliases/` joins; its `rc.exe` gives the resources, `build\rsrc-nonmatching\gta_sa.res` with NONMATCHING defined: the device selection
+too, into `build\modern-fixes\`. `--link --opt` compiles at clang's `-O2` (the default is `-O0`, for a debugger) into
+`build\modern-opt\` (`build\modern-opt-fixes\` with `--fixes`; #4714: played into the world on D3D9, OpenGL and Vulkan). It
+needs `tools/build.py` run once first (the reference link's map gives the objects' order and the names `config/aliases/` joins; its `rc.exe` gives the resources, `build\rsrc-nonmatching\gta_sa.res` with NONMATCHING defined: the device selection
 dialog with the renderer's list, #4686). `lld-link` is the devenv's,
 or LLVM's Windows installer's `lld-link.exe`, or `--lld-link PATH` / `GTASA_LLD_LINK`. `tools/modernlink.py` has the
 details:

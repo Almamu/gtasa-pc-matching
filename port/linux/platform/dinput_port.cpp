@@ -29,6 +29,11 @@ const GUID GUID_SysMouse = {0x6F1D2B60, 0xD5A0, 0x11CF, {0xBF, 0xC7, 0x44, 0x45,
 const DIDATAFORMAT c_dfDIMouse2 = {sizeof(DIDATAFORMAT), 16, 2, sizeof(DIMOUSESTATE2), 0, NULL};
 const DIDATAFORMAT c_dfDIJoystick2 = {sizeof(DIDATAFORMAT), 16, 1, sizeof(DIJOYSTATE2), 0, NULL};
 }
+// the property ids (prerelease/dinput.h: objects of their own, where DirectInput casts 4, 5 and 24 to a GUID reference;
+// only their addresses are compared)
+const GUID PortDIPropRange = {4, 0, 0, {0}};
+const GUID PortDIPropDeadZone = {5, 0, 0, {0}};
+const GUID PortDIPropVidPid = {24, 0, 0, {0}};
 
 namespace {
 

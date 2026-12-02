@@ -2,7 +2,7 @@
 r"""Compiles the game and RenderWare with a modern compiler, for debugging and modding (#3741). Nothing is linked.
 
 usage: modern.py [--x64 [--crt DIR ...]] [--fixes] [--clang PATH] [--jobs N] [--syntax-only] [--errors N] [--verbose] [--show] [FILE ...]
-       modern.py --link [--fixes] [--lld-link PATH] [--clang PATH] [--jobs N]
+       modern.py --link [--opt] [--fixes] [--lld-link PATH] [--clang PATH] [--jobs N]
 
 Every .cpp and .c of src/ (or the files given) is compiled by clang as a Windows x86 compiler, `--target
 i686-pc-windows-msvc` with Microsoft's extensions and a modern MSVC's language rules (-fms-compatibility-version), against
@@ -31,6 +31,10 @@ linked and how (VC7's LIBCMT is its C runtime). It has OpenGL too, the Linux por
 device selection dialog (#4688): tools/modernrender.py builds it. It needs tools/build.py run first, whose link gives the objects' order
 and the names config/aliases/ joins, and whose rc.exe gives the resources. With --fixes, the objects and the exe go to
 build/modern-fixes/ instead, so both builds can be kept.
+
+--link compiles at clang's -O0, for native debugging. --opt (#4714) compiles at -O2 instead (with the same debug
+information), into build/modern-opt/ (build/modern-opt-fixes/ with --fixes): the optimised exe, checked at run time.
+OPT_FLAGS has what clang's optimiser may not take advantage of in the game's code, each with its evidence.
 
 An x64 build compiles against a modern C runtime's headers (#4473): VC7's LIBCMT has no x64 build, so a 64-bit link
 takes a modern CRT, and VC7's headers fall short for x64 (SETJMP.H has no x64 jmp_buf, which rtpng.c's png_struct
@@ -113,6 +117,11 @@ GAME_FLAGS = ["-funsigned-char"]
 CRT = []
 CRT_AFTER = []
 CRT_CPP = False
+# --link --opt (#4714): clang's -O2. -fno-strict-aliasing and -fno-strict-return (FLAGS, CPP_FLAGS) keep the two kinds
+# of undefined behaviour cl never took advantage of out of its reach, as the Linux port does
+# (port/linux/CMakeLists.txt); add others here only with a run's evidence. -fno-builtin-exp2: the optimiser makes
+# pow(2, x) a call of C99's exp2, which VC7's LIBCMT hasn't got (the link's _exp2)
+OPT_FLAGS = ["-O2", "-fno-builtin-exp2"]
 # --link: CodeView debug information, for the PDB lld-link writes (a debugger on Windows, winedbg)
 DEBUG_INFO = []
 DIAGNOSTIC = re.compile(r"^(.*?)\((\d+)(?:,\d+)?\)\s*: (warning|error|fatal error): (.*)$")
@@ -147,6 +156,19 @@ HEADER_FIXES = [
     # takes it, and its declaration three lines up has the typename commented out)
     (os.path.join(vc7.VC7, "INCLUDE", "XSTRING"), "\t\t\t(basic_string<_Elem, _Traits, _Alloc>::size_type)(-1);",
      "\t\t\t(typename basic_string<_Elem, _Traits, _Alloc>::size_type)(-1);"),
+    # VC7's x86 va_start is the address of the last named parameter plus its size, which only works where the
+    # arguments stay in their stack slots. At -O2 (--opt, #4714) clang inlines a variadic function using it (the
+    # Windows renderers' port_snprintf, win32_compat.h) and the address points at whatever is next on the caller's
+    # stack: BuildVertexSource's `VTX("Out_Tex0 = %s;", texSrcBuffer)` gave _output the buffer's text as the %s
+    # pointer, a fault on OpenGL's and Vulkan's first shader. clang's builtins instead (its va_list on this target is
+    # a char *, as VC7's, so a va_list still goes to LIBCMT's _vsnprintf as it is)
+    (os.path.join(vc7.VC7, "INCLUDE", "STDARG.H"),
+     "#define va_start(ap,v)  ( ap = (va_list)_ADDRESSOF(v) + _INTSIZEOF(v) )\r\n"
+     "#define va_arg(ap,t)    ( *(t *)((ap += _INTSIZEOF(t)) - _INTSIZEOF(t)) )\r\n"
+     "#define va_end(ap)      ( ap = (va_list)0 )\r\n",
+     "#define va_start(ap,v)  __builtin_va_start(ap, v)\r\n"
+     "#define va_arg(ap,t)    __builtin_va_arg(ap, t)\r\n"
+     "#define va_end(ap)      __builtin_va_end(ap)\r\n"),
 ]
 
 
@@ -310,6 +332,8 @@ def main():
                              "none: VC7's)")
     parser.add_argument("--link", action="store_true",
                         help="compile everything and link it with lld-link into build/modern/gta_sa.exe (#4684)")
+    parser.add_argument("--opt", action="store_true",
+                        help="--link: compile at -O2 into build/modern-opt/ (default -O0, for debugging; #4714)")
     parser.add_argument("--lld-link", help="--link: the lld-link to run (default: GTASA_LLD_LINK, else the PATH's)")
     parser.add_argument("--clang", default=os.environ.get("GTASA_CLANG", "clang"),
                         help="the clang to run (default: GTASA_CLANG, else clang on the PATH)")
@@ -328,13 +352,16 @@ def main():
         DEBUG_INFO = ["-g", "-gcodeview"]
         # osw.cpp's renderer choice calls the renderers' dispatcher, which only this link has (modernrender.py, #4688)
         FLAGS = FLAGS + ["-DGTASA_RENDER_SETS"]
-        if args.fixes:
-            OUTPUT = os.path.join(ROOT, "build", "modern-fixes")
+        if args.opt:
+            FLAGS = FLAGS + OPT_FLAGS
+        if args.fixes or args.opt:
+            suffix = ("-opt" if args.opt else "") + ("-fixes" if args.fixes else "")
+            OUTPUT = os.path.join(ROOT, "build", "modern" + suffix)
             REPORT = os.path.join(OUTPUT, "report.tsv")
             OVERLAY = os.path.join(OUTPUT, "headers.yaml")
             FIXED = os.path.join(OUTPUT, "include")
-    elif args.lld_link:
-        sys.exit("--lld-link is for --link")
+    elif args.lld_link or args.opt:
+        sys.exit("--lld-link and --opt are for --link")
     if args.x64:
         OUTPUT = os.path.join(ROOT, "build", "modern-x64")
         REPORT = os.path.join(OUTPUT, "report.tsv")

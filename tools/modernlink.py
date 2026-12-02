@@ -32,8 +32,8 @@ link7.py's but for the original's layout (no /FIXED or /FILEALIGN: the image is 
 loader may want) and with /DEBUG's PDB next to the exe, for native debugging. /SAFESEH:NO, as ML's and VC7's objects
 have no safe exception handler tables.
 
-It writes build/modern/gta_sa.exe (build/modern-fixes/ with --fixes), its map and PDB, and link.rsp, the command line,
-and the exe's symbols file from that map, gta_sa.symbols.txt (linksymbols.py, #4750).
+It writes build/modern/gta_sa.exe (build/modern-fixes/ with --fixes, build/modern-opt/ with --opt), its map and PDB,
+and link.rsp, the command line, and the exe's symbols file from that map, gta_sa.symbols.txt (linksymbols.py, #4750).
 """
 import collections
 import os

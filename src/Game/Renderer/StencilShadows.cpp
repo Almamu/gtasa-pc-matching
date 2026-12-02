@@ -181,9 +181,9 @@ inline bool AreStencilShadowsEnabled()
         bEnabled = true;
     return bEnabled;
 }
-#if defined(GTA_PORT) && defined(__GNUC__)
+#if (defined(GTA_PORT) && defined(__GNUC__)) || defined(__clang__)
 // the other units' calls (Shadows.cpp, specialfx.cpp) take cl's out-of-line copy of the inline (70f9b0); clang and gcc
-// emit one only where a use isn't inlined, so the port takes its address
+// emit one only where a use isn't inlined, so the port (and modern.py's clang link at -O2, #4714) takes its address
 static bool (*const portAreStencilShadowsEnabled)() __attribute__((used)) = AreStencilShadowsEnabled;
 #endif
 
