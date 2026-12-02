@@ -1113,7 +1113,7 @@ def derive_response():
     result, weak, previous = [], {}, None
     for line in lines:
         if line.startswith("/LIBPATH:"):
-            result.append("/LIBPATH:" + local(line[len("/LIBPATH:"):]))
+            result.append("/LIBPATH:" + local(line[len("/LIBPATH:"):].strip('"')))
             continue
         if line.startswith("/"):
             result.append(line)
