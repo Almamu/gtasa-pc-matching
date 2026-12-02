@@ -1233,7 +1233,10 @@ impossible to skip: `Update_overlay` calls `SkipCutscene` only under the flyby c
 every scene, `IsCutsceneRunning()` stayed set and `Render`'s `m_bInCutscene` with it. That flag turns off night and
 infrared vision (and `IsVisionFXActive`'s lights), so win1's frames had no vision effect in either build. The flags
 weren't being reset. The hook now waits for the intro cutscene to be skipped and cleaned up and places the scene 100
-frames later. It also clears the intro mission's help text and the zone name every frame. The moving fog's random
+frames later. It also clears the intro mission's help text and the zone name every frame, and stops its flashing radar
+(`CHud::m_ItemToFlash`, #4791): `CHud::DrawRadar` draws a flashing radar on 8 frames of 16 only, so grove-hud's frame
+had a radar or not by the frame it was grabbed at, which went with the build's speed (missing in the -O0 clang exe and
+the port's lavapipe runs, drawn in the faster ones). The moving fog's random
 sprites are off in grove-fog and grove-rain (`movingfog=False`, which sets lx33's `GTASA_NO_MOVINGFOG`). `rand` is
 seeded alike at the start of `Render`, so the heat haze's random shifts are the same sequence in both builds. The grain
 reseeds itself from the clock, and the water ripple and the sea's surface move with the clock, so those still differ

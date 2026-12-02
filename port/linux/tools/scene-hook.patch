@@ -18,7 +18,7 @@ index ddd8b9a3c..31c138d4e 100644
          CPad::GetPad(0)->GetReturnJustDown() || CPad::GetPad(0)->GetKeyJustDown(' ') || !isForegroundWindow())
          return true;
 diff --git a/src/Game/Core/Game.cpp b/src/Game/Core/Game.cpp
-index aeb780944..e98ee9d75 100644
+index aeb780944..b872c5132 100644
 --- a/src/Game/Core/Game.cpp
 +++ b/src/Game/Core/Game.cpp
 @@ -489,6 +489,23 @@ void CGame::InitialiseWhenRestarting()
@@ -45,7 +45,7 @@ index aeb780944..e98ee9d75 100644
  void CGame::Process()
  {
      uint32 millisecondTimer;
-@@ -659,6 +676,195 @@ void CGame::Process()
+@@ -659,6 +676,199 @@ void CGame::Process()
      }
  
      CWaterLevel::PreRenderWater();
@@ -165,6 +165,10 @@ index aeb780944..e98ee9d75 100644
 +        CMessages::ClearMessages(false);
 +        CHud::GetRidOfAllHudMessages(false);  // the intro mission's help text and the zone's name, now it plays on
 +        CHud::bScriptDontDisplayAreaName = true;
++        // the intro mission flashes the radar (FLASH_HUD_OBJECT 8): CHud::DrawRadar draws it on 8 frames of 16 only, so
++        // whether a grabbed frame had it was down to the frame it was grabbed at (#4791: grove-hud's radar was missing
++        // in the slower builds and drawn in the faster ones)
++        CHud::m_ItemToFlash = -1;
 +        TheCamera.SetCamPositionForFixedMode(CVector(v[0], v[1], v[2]), CVector(0.0f, 0.0f, 0.0f));
 +        TheCamera.TakeControlNoEntity(CVector(v[3], v[4], v[5]), CCamera::TRANS_JUMP_CUT, 1);
 +        static int frames = -1;
