@@ -12,7 +12,7 @@ Every solution has two configurations (the user's, 2026-12-02):
   built there too: no Python). VS2005's
   VCBuild has no MSBuild targets: there the same steps are custom build steps, every compile a file's (VS2005 has no
   cl 13 of its own), and LIB and LINK steps on link/'s response files (vs2005_matching). VS.NET 2002
-  builds it itself (#3739, #4821): its own cl 13 for the game and libjpeg, custom build steps for VC6, ML and RC, LIB
+  builds it itself (#3739, #4821): custom build steps for deps' cl 13 (the game, libjpeg: #4839), VC6, ML and RC, LIB
   and LINK on link/'s response files, then the patcher and the SecuROM pass, all from matching_steps as the targets.
 - **Normal** (Win32 and x64): a native project of the IDE's own compiler (VS2005's VC8, VS2010's VC10, the installed
   Visual Studio's in vs2025): the game's files, RenderWare's, libpng's, zlib's, libjpeg's and Ogg Vorbis's (libogg and
@@ -638,14 +638,12 @@ def vcproj(project, folder_name="vs2005"):
 # deps/vsnet2002's installer write them (no byte-order mark, `encoding = "Windows-1252"`, an element's `>` or `/>` on
 # its last attribute's line, ConfigName.N and ProjectDependencies in the solution)
 VS2002 = "vs2002"
-# where VS.NET 2002's own intermediates go, below build/: the precompiled headers and their units' objects, the static
-# libraries nothing links (game.lib, libjpeg.lib), the patcher, capstone.lib and the SecuROM pass. The objects LINK and
-# LIB take go where link/'s response
-# files name them (build\src, build\obj, build\rsrc, build\link7\...), each file's ObjectFile or custom build step's
-# output, as matching.targets writes them
+# where VS.NET 2002's own intermediates go, below build/: the patcher, capstone.lib and the SecuROM pass. The objects
+# LINK and LIB take go where link/'s response files name them (build\src, build\obj, build\rsrc, build\link7\...),
+# and the precompiled headers to build\pch, each a custom build step's output, as matching.targets writes them
 VS2002_OUTPUTS = {MATCHING: r"build\ide\vs2002\Matching"}
-# the solution's one configuration (#3739, #4839, #4821): the original's IDE building the matching exe. VS.NET 2002's
-# own cl 13 compiles the game and libjpeg (the compiler tool, each file's settings build.py's), custom build steps run
+# the solution's one configuration (#3739, #4839, #4821): the original's IDE building the matching exe. Custom build
+# steps run deps\vc7's cl 13 on the game and libjpeg (build.py's command lines, not the compiler tool's: #4839) and
 # what VS.NET 2002 can't take as its compiler (VC6 for RenderWare, libpng and zlib; ML; RC), LIB makes RenderWare's
 # archives from link/lib/'s response files and LINK 7.0 links link/gta_sa.rsp, each a custom build step on its response
 # file (response_steps), run in build\link7, where the response files' paths are from; then the patcher (the postlink
@@ -676,9 +674,8 @@ RESOURCES = (".rc", ".ico")
 # the projects' folder from the root and back, for the settings VS.NET 2002 gives cl, which it runs in the project's
 # folder
 FROM_VS2002 = UP
-# build.py's flags (CL_FLAGS, GAME_FLAGS, RENDERWARE_FLAGS) as the compiler tool's settings, and the headers build.py's
-# cl reads, in its order: build.INCLUDES by /I, then vc7.env()'s INCLUDE, which /X (IgnoreStandardIncludePath) puts
-# on the command line instead of the installed Visual Studio's directories, so the DirectX 9 SDK's stay last
+# the headers build.py's cl reads, in its order: build.INCLUDES by /I, then vc7.env()'s INCLUDE (the steps' INCLUDE, or
+# /X and /I for renderware's VC6), so the DirectX 9 SDK's stay last
 VS2002_INCLUDES = [r"src", r"deps\rw36\RW36\Graphics\rwsdk\include\d3d9", r"deps\oggvorbis-win32sdk-1.0.1\include",
                    r"deps\vc7\INCLUDE", r"deps\vc7\PLATFORMSDK\Include", r"deps\dx90bsdk\sdk\Include"]
 # the precompiled header as build.py makes it (pch_flags): /Yc with no name of a unit that stops at #pragma hdrstop
@@ -763,20 +760,23 @@ def filtered(paths, prefix, per_file, configurations):
             element(out, depth, "Filter", [("Name", name)],
                     lambda d, name=name: folder(out, d, here_prefix + name + "\\", below[name]))
         for parts in here:
-            path = here_prefix + parts[0]
-
-            def file_configurations(d, path=path):
-                for configuration in configurations:
-                    for attributes, tools in per_file(path, configuration):
-                        def these(dd, tools=tools):
-                            for tool, settings in tools:
-                                element(out, dd, "Tool", [("Name", tool)] + settings)
-
-                        element(out, d, "FileConfiguration", [("Name", f"{configuration}|Win32")] + attributes, these)
-
-            element(out, depth, "File", [("RelativePath", relative_vs2002(path))], file_configurations, close=True)
+            file_element(out, depth, here_prefix + parts[0], per_file, configurations)
 
     return lambda out, depth: folder(out, depth, prefix, [path[len(prefix):].split("\\") for path in paths])
+
+
+def file_element(out, depth, path, per_file, configurations):
+    """A File element of a 7.00 .vcproj, with what per_file(path, configuration) gives it in each configuration."""
+    def file_configurations(d):
+        for configuration in configurations:
+            for attributes, tools in per_file(path, configuration):
+                def these(dd, tools=tools):
+                    for tool, settings in tools:
+                        element(out, dd, "Tool", [("Name", tool)] + settings)
+
+                element(out, d, "FileConfiguration", [("Name", f"{configuration}|Win32")] + attributes, these)
+
+    element(out, depth, "File", [("RelativePath", relative_vs2002(path))], file_configurations, close=True)
 
 
 def relative_vs2002(path):
@@ -789,12 +789,6 @@ def relative_vs2002(path):
 def stem(path):
     """build.py's name for a file's object: its path from the root with underscores (compile_key)."""
     return path.replace("\\", "_").rsplit(".", 1)[0]
-
-
-# cl's switches as VS.NET 2002's compiler tool settings, for libjpeg's flags (config/libraries.csv)
-VS2002_CL_SETTINGS = {"/O2": ("Optimization", "2"), "/Gy": ("EnableFunctionLevelLinking", "TRUE"),
-                      "/GX": ("ExceptionHandling", "TRUE"), "/MT": ("RuntimeLibrary", "0"),
-                      "/J": ("DefaultCharIsUnsigned", "TRUE"), "/TP": ("CompileAs", "2")}
 
 
 def library_flags(name):
@@ -880,7 +874,7 @@ def compact_passes(patcher, securom):
 
 def vs2002(paths):
     """ide/vs2002/: the solution and its seven projects, the matching build as VS.NET 2002 builds it (VS2002_CONFIGURATIONS):
-    game and libjpeg compiled by VS.NET 2002's own cl 13, RenderWare's, libpng's and zlib's files by VC6 and the .asm
+    game and libjpeg compiled by deps\vc7's cl 13, RenderWare's, libpng's and zlib's files by VC6 and the .asm
     files by ML as custom build steps, LIB's archives, LINK's link, the patcher and the SecuROM pass (capstone's library
     and the securom exe, VS.NET 2002's own cl 13 and LINK). What each step
     runs and where its output goes is matching_steps', so it's matching.targets' build too."""
@@ -895,10 +889,8 @@ def vs2002(paths):
                   and not p.lower().endswith(RESOURCES)]
     stray = sorted(p for p in game_paths if p in vc6_units or p.lower().endswith(".asm"))
     if stray:
-        sys.exit(f"ide/vs2002's game project compiles with VS.NET 2002's cl only: {', '.join(stray)}")
+        sys.exit(f"ide/vs2002's game project compiles with deps\\vc7's cl 13 only: {', '.join(stray)}")
     rw_paths = [p for p in paths if p.startswith("src\\RenderWare\\")]
-    includes = ";".join(FROM_VS2002 + p for p in VS2002_INCLUDES)
-    system_includes = ";".join(FROM_VS2002 + p for p in VS2002_INCLUDES[3:])
     guids = {name: guid(f"ide/vs2002/{name}.vcproj") for name in VS2002_PROJECTS}
     compiles = list(VS2002_OUTPUTS)
     include_path = 'set "INCLUDE=' + ";".join(from_project(p) for p in VS2002_INCLUDES[3:]) + '"'
@@ -930,107 +922,76 @@ def vs2002(paths):
         return custom(f"{tool} {path.rsplit(BACKSLASH, 1)[1]}", lines, [from_project(o) for o in outs],
                       [from_project(i) for i in inputs])
 
-    # the game: cl 13 of VS.NET 2002 itself, every game file with build.py's flags and precompiled header (a static
-    # library, as a project of the compiler tool has to make something), each object where link/gta_sa.rsp names it
+    # the game and libjpeg: deps\vc7's cl 13 (VS.NET 2002's own 13.00.9466, by its path) as a custom build step per
+    # file in a Utility project, as renderware runs VC6, each line matching_steps' (build.py's command: the canonical
+    # projects' flags, defines and include folders, the unit's precompiled header made or used, /Fo where link\'s
+    # response files name the object), run from the root with deps/'s system headers as INCLUDE, so that no setting
+    # of the installed VS.NET 2002's compiler tool reaches an object LINK takes (#4839: the user's VS.NET 2002 on
+    # Windows XP compiled the game with options of its own, and the link's import table wasn't the dump's). The
+    # precompiled headers' units come first in the project's files, each user naming its .pch as a dependency
+    # (VCBuild 8 orders file steps by their outputs and dependencies, lk13/lk14; VS.NET 2002's order is unconfirmed)
+    root = f'cd /d "{PROJECT_DIR}{UP[:-1]}"'
+
+    def cl_step(source, command, outputs, dependencies=()):
+        return custom(f"cl 13 {source.rsplit(BACKSLASH, 1)[1]}", [root, include_path, expanded(command)],
+                      [from_project(o) for o in outputs], [from_project(d) for d in dependencies])
+
+    game_steps = {}
+    for pch, (source, obj, command) in sorted(steps["pchs"].items()):
+        game_steps[source] = cl_step(source, command, [pch, obj])
+    for source, obj, command, pch in steps["units"]:
+        if not source.startswith("src\\RenderWare\\"):
+            game_steps[source] = cl_step(source, command, [obj], [pch] if pch else [])
+    creators = [source for source, _, _ in steps["pchs"].values()]
     pch_units = [f"{PCH_FOLDER}\\{unit}" for unit, _ in PCH_UNITS.values()]
-    second_units = {f"{PCH_FOLDER}\\{unit[0]}": (through, unit) for through, unit in SECOND_PCHS.values()}
-    pch_units += sorted(second_units)
-
-    def compiler(configuration):
-        return [
-            ("Optimization", "2"),  # /O2
-            ("AdditionalIncludeDirectories", includes),
-            ("IgnoreStandardIncludePath", "TRUE"),  # /X: deps/'s headers, in build.py's order
-            ("ExceptionHandling", "TRUE"),  # /GX
-            ("RuntimeLibrary", "0"),  # /MT
-            ("DefaultCharIsUnsigned", "TRUE"),  # /J
-            ("EnableFunctionLevelLinking", "TRUE"),  # /Gy
-            ("UsePrecompiledHeader", "3"),  # /Yu
-            ("PrecompiledHeaderThrough", PCH_THROUGH),
-            ("PrecompiledHeaderFile", "$(IntDir)/" + PCH_CREATOR[1]),
-            ("ForcedIncludeFiles", PCH_THROUGH),  # /FI
-            ("SuppressStartupBanner", "TRUE"),  # /nologo
-            ("DebugInformationFormat", "0"),
-        ]
-
-    def game_tools(configuration):
-        return [("VCCLCompilerTool", compiler(configuration)), ("VCCustomBuildTool", []),
-                ("VCLibrarianTool", [("OutputFile", "$(OutDir)/game.lib"), ("SuppressStartupBanner", "TRUE")]),
-                ("VCPostBuildEventTool", []),
-                ("VCPreBuildEventTool", [("Description", r"build\src, where link\gta_sa.rsp has the game's objects"),
-                                         ("CommandLine", vs2002_folders([r"build\src"]))]),
-                ("VCPreLinkEventTool", []), ("VCResourceCompilerTool", [])]
-
-    def pch_settings(path):
-        """The compiler tool's settings of a game file's own, for its precompiled header."""
-        creators = [(PCH_CREATOR[0], PCH_CREATOR[1])] + [(f"{PCH_FOLDER}\\{unit}", pch) for unit, pch in PCH_UNITS.values()]
-        for unit, pch in creators:
-            if path == unit:
-                # /Yc with no name (through the unit's #pragma hdrstop), into the C++ or the C precompiled header
-                return [("UsePrecompiledHeader", "1"), ("PrecompiledHeaderThrough", ""),
-                        ("PrecompiledHeaderFile", "$(IntDir)/" + pch)]
-        if path in second_units:
-            # /Yc with no name of another header, force-included in place of PCH_THROUGH
-            through, unit = second_units[path]
-            return [("UsePrecompiledHeader", "1"), ("PrecompiledHeaderThrough", ""),
-                    ("PrecompiledHeaderFile", "$(IntDir)/" + unit[1]), ("ForcedIncludeFiles", through + ";$(NoInherit)")]
-        second = build.second_pch_header(path.replace(BACKSLASH, "/"))
-        if second:
-            # build.py's other headers' units: /FI and /Yu of their header in place of the project's
-            through, unit = SECOND_PCHS[os.path.basename(second)]
-            return [("PrecompiledHeaderThrough", through), ("PrecompiledHeaderFile", "$(IntDir)/" + unit[1]),
-                    ("ForcedIncludeFiles", through + ";$(NoInherit)")]
-        if not build.uses_pch(path.replace(BACKSLASH, "/")):
-            # a unit the canonical project gives PrecompiledHeader NotUsing: "Not Using Precompiled Headers" (0) and no forced include either, as build.py compiles
-            # them; a file's list setting adds to the project's unless it's $(NoInherit) (VCProjectEngine.dll has it)
-            return [("UsePrecompiledHeader", "0"), ("ForcedIncludeFiles", "$(NoInherit)")]
-        if path.lower().endswith(".c"):
-            return [("PrecompiledHeaderFile", "$(IntDir)/" + PCH_UNITS[".c"][1])]
-        return []
+    pch_units += sorted(f"{PCH_FOLDER}\\{unit[0]}" for _, unit in SECOND_PCHS.values())
+    # the creators first: event.cpp (the C++ header's, src\Game\win's) with ide\pch's units, in the first filter
+    first = [PCH_CREATOR[0]] + pch_units
+    if sorted(creators) != sorted(c for c in first if c in creators):
+        sys.exit(f"ide/vs2002's game project: a precompiled header's unit isn't one it knows: {sorted(creators)}")
 
     def game_file(path, configuration):
-        if not path.lower().endswith(SOURCE):
-            return []
-        settings = pch_settings(path)
-        if path in objects:
-            # where link/gta_sa.rsp names it (..\src\<stem>.obj from build\link7), by build.py's stem
-            settings.append(("ObjectFile", FROM_VS2002 + objects[path]))
-        return [([], [("VCCLCompilerTool", settings)])] if settings else []
+        return game_steps.get(path, [])
 
-    game_files = filtered(game_paths, "src\\Game\\", game_file, compiles)
-    pch_files = filtered(pch_units, PCH_FOLDER + "\\", game_file, compiles)
+    game_files = filtered([p for p in game_paths if p != PCH_CREATOR[0]], "src\\Game\\", game_file, compiles)
 
     def both(out, depth):
-        element(out, depth, "Filter", [("Name", "Precompiled header")], lambda d: pch_files(out, d))
+        def creators_first(d):
+            for path in first:
+                file_element(out, d, path, game_file, compiles)
+
+        element(out, depth, "Filter", [("Name", "Precompiled header")], creators_first)
         game_files(out, depth)
 
+    def utility_tools(description, folders):
+        return [("VCCustomBuildTool", []), ("VCPostBuildEventTool", []),
+                ("VCPreBuildEventTool", [("Description", description), ("CommandLine", vs2002_folders(folders))])]
+
+    game_folders = {pch.rsplit(BACKSLASH, 1)[0] for pch in steps["pchs"]}
+    game_folders |= {obj.rsplit(BACKSLASH, 1)[0] for source, obj, _, _ in steps["units"] if source in game_steps}
+    game_tools = utility_tools(r"the folders of the game's objects and precompiled headers", sorted(game_folders))
     game_configurations = [(c, [("OutputDirectory", output(c)), ("IntermediateDirectory", output(c) + "\\game"),
-                                ("ConfigurationType", "4")], game_tools(c)) for c in compiles]
+                                ("ConfigurationType", "10")], game_tools) for c in compiles]
     written["vs2002/game.vcproj"] = vs2002_project("game", guids["game"], "Win32Proj", game_configurations, both)
 
-    # libjpeg: the game's (link/gta_sa.rsp has its objects among the game's), its members of thirdparty\prepared\jpeg-6b compiled by
-    # VS.NET 2002's cl 13 with its ide/vs2025 project's flags into build\link7\libjpeg
-    name, folder, jpeg_out, _, members = next(row for row in steps["libraries"] if row[0] == "libjpeg")
-    jpeg = [("AdditionalIncludeDirectories", system_includes), ("IgnoreStandardIncludePath", "TRUE")]
-    for flag in library_flags(name):
-        if flag not in VS2002_CL_SETTINGS:
-            sys.exit(f"ide/vs2025/libjpeg.vcxproj's Matching flag {flag} has no VS.NET 2002 setting here (VS2002_CL_SETTINGS)")
-        jpeg.append(VS2002_CL_SETTINGS[flag])
-    jpeg += [("UsePrecompiledHeader", "0"), ("ObjectFile", FROM_VS2002 + jpeg_out + "/"),
-             ("SuppressStartupBanner", "TRUE"), ("DebugInformationFormat", "0")]
-    jpeg_tools = [("VCCLCompilerTool", jpeg), ("VCCustomBuildTool", []),
-                  ("VCLibrarianTool", [("OutputFile", "$(OutDir)/libjpeg.lib"), ("SuppressStartupBanner", "TRUE")]),
-                  ("VCPostBuildEventTool", []),
-                  ("VCPreBuildEventTool", [("Description", jpeg_out + ", where link\\gta_sa.rsp has libjpeg's objects"),
-                                           ("CommandLine", vs2002_folders([jpeg_out]))]),
-                  ("VCPreLinkEventTool", []), ("VCResourceCompilerTool", [])]
-    jpeg_paths = [f"{folder}\\{member[:-4]}.c" for member in members]
-    jpeg_paths += sorted(f"{folder}\\{n}" for n in jpeg_files() if n.endswith(HEADER))
+    # libjpeg: the game's (link/gta_sa.rsp has its objects among the game's), its members of thirdparty\prepared\jpeg-6b
+    # compiled the same way, by deps\vc7's cl 13 with its ide/vs2025 project's flags (matching_steps' libraries) into
+    # build\link7\libjpeg
+    name, folder, jpeg_out, jpeg_command, members = next(row for row in steps["libraries"] if row[0] == "libjpeg")
+    jpeg_steps = {f"{folder}\\{member[:-4]}.c": f"{jpeg_out}\\{member}" for member in members}
+
+    def jpeg_file(path, configuration):
+        if path not in jpeg_steps:
+            return []
+        return cl_step(path, f"{jpeg_command} {path}", [jpeg_steps[path]])
+
+    jpeg_paths = list(jpeg_steps) + sorted(f"{folder}\\{n}" for n in jpeg_files() if n.endswith(HEADER))
+    jpeg_tools = utility_tools(jpeg_out + ", where link\\gta_sa.rsp has libjpeg's objects", [jpeg_out])
     jpeg_configurations = [(c, [("OutputDirectory", output(c)), ("IntermediateDirectory", output(c) + "\\libjpeg"),
-                                ("ConfigurationType", "4")], jpeg_tools) for c in compiles]
+                                ("ConfigurationType", "10")], jpeg_tools) for c in compiles]
     written["vs2002/libjpeg.vcproj"] = vs2002_project(
         "libjpeg", guids["libjpeg"], "Win32Proj", jpeg_configurations,
-        filtered(jpeg_paths, folder + "\\", lambda path, configuration: [], compiles))
+        filtered(jpeg_paths, folder + "\\", jpeg_file, compiles))
 
     # RenderWare: VC6 SP5's cl from deps/, which VS.NET 2002 can't use as its own compiler, a custom build step a file
     # in a Utility project (ConfigurationType 10, as the installer's LocalizedHelloWorld/Resources sample has its
