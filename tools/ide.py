@@ -8,7 +8,7 @@ usage: ide.py build|rebuild|clean Matching [--compiled DIR]
 The projects' other configuration, Normal, runs nothing of this: Visual Studio compiles and links it itself.
 
 - **Matching** is tools/build.py's matching build linked by VS.NET 2002's LINK 7.0, the objective of #3736:
-  build.py, whose link is LINK 7.0's since build.LINK7_BY_DEFAULT went True (#4477; --link7 before). Its tools are
+  build.py, whose link is LINK 7.0's since #4477 (--link7 before; GNU ld's went in #4478). Its tools are
   deps/'s: cl 13 for the game, VC6 SP5 for RenderWare, ML 7, LINK 7.0, so no GNU ld (MSYS2) is needed. It makes the
   compact exe, build/gta_sa.exe (config/gta_sa.sha256), and the normal one, build/gta_sa_normal.exe (LINK's own link,
   unchecked, #4822), and ends in `matches`, or names the functions that differ, each as an error on its source
@@ -46,8 +46,8 @@ import build  # noqa: E402
 from link7 import pdb_flags as link7_pdb_flags  # noqa: E402
 
 MATCHING = "Matching"
-# build.py with LINK 7.0's link (#3736): --link7 until it's build.py's own
-CONFIGURATIONS = {MATCHING: [["build.py"] + ([] if build.LINK7_BY_DEFAULT else ["--link7"])]}
+# build.py, whose link is LINK 7.0's (#3736, #4477)
+CONFIGURATIONS = {MATCHING: [["build.py"]]}
 # LINK's PDB, named so that its path from the repository is 80 characters (link7.pdb_flags)
 PDB = "link7/" + link7_pdb_flags("gta_sa")[1][len("/PDB:"):]
 # what the build writes, relative to build/: build.py's objects, LINK's link of them, postlink.py's two exes and the

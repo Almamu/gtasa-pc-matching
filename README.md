@@ -28,17 +28,14 @@ cd gtasa-pc-matching
 
 - **Linux, with Nix** (what the project is built with every day): install [Nix](https://nixos.org/download/) and
   [devenv](https://devenv.sh/getting-started/), then `direnv allow` (with direnv) or `devenv shell`. That shell has
-  everything below: wine, GNU ld, Python with `pefile` and `capstone`, and what `tools/extract-deps.sh` unpacks with.
+  everything below: wine, Python with `pefile` and `capstone`, and what `tools/extract-deps.sh` unpacks with.
 - **Linux, without Nix**: Python 3.8 or later with `pip install pefile capstone`; wine that runs 32-bit Windows programs
-  (a WoW64 build, or `wine32` alongside `wine64`); `i686-w64-mingw32-ld` from binutils for mingw-w64 (Debian and
-  Ubuntu `binutils-mingw-w64-i686`, Fedora `mingw32-binutils`, Arch `mingw-w64-binutils`); and for way (b) below
+  (a WoW64 build, or `wine32` alongside `wine64`); and for way (b) below
   `unzip`, `7zz` (the `7zip` package, 7-Zip 21 or later), `msitools` and `unar`. Only the Nix shell is tried here.
   The compilers run in a wine prefix of the build's own, `deps/wine`, made at the first build.
 - **Windows**: Python 3.8 or later from python.org (not the Microsoft Store's stub), with `py -3 -m pip install pefile
-  capstone`; and GNU ld from [MSYS2](https://www.msys2.org/), `pacman -S mingw-w64-cross-mingw32-binutils`, which
-  puts `i686-w64-mingw32-ld` in `C:\msys64\opt\bin`. It needs `C:\msys64\usr\bin` too, for `msys-2.0.dll`: the IDE
-  projects add both folders by themselves, and for `tools\build.py` from a prompt put both on the `PATH`. The compilers
-  run natively, with no wine. GNU ld goes once the build links with LINK 7.0 ([ide/README.md](ide/README.md)).
+  capstone`. The compilers and LINK 7.0 run natively, with no wine, and nothing of MSYS2 is needed to build (GNU ld
+  was, until #4478).
   Clone with `git clone -c core.longpaths=true ...`: some of `docs/`'s file names are over 200 characters, which Git
   for Windows can't check out under a folder of more than 28 characters without it ("Filename too long"). The
   build reads none of them.

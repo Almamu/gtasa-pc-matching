@@ -75,10 +75,6 @@ MOVED = "moved"
 PATCHED = "patched"
 JCC_SHORT = range(0x70, 0x80)
 SHORT_ONLY = range(0xE0, 0xE4)
-# a function placed from src/, in a link's map
-PLACED = re.compile(r"^ \.f[0-9a-f]{6}\s+0x([0-9a-f]+)\s+0x([0-9a-f]+) ")
-# a symbol and its address, in a link's map
-MAP_SYMBOL = re.compile(r"^\s+0x([0-9a-f]+)\s+([^\s=]+)(\s+=\s+(?:([^\s()+]+)$)?)?")
 # ML's batch: asm/'s header, and where its objects are kept, by the text's hash, as asm/'s are by theirs
 ML_HEADER = [
     ".686p", ".xmm", "option dotname", "option casemap:none",
@@ -520,27 +516,6 @@ def format_sequences(sequences):
     )
 
 
-def read_map(path_map, names):
-    """How much of each placed function is cl's code, by its address, and the addresses of those names, from a link's
-    map."""
-    sizes, symbols = {}, {}
-    with open(path_map, errors="replace") as f:
-        for line in f:
-            m = PLACED.match(line)
-            if m:
-                sizes[int(m[1], 16)] = int(m[2], 16)
-                continue
-            m = MAP_SYMBOL.match(line)
-            if m:
-                # the script's assignments are as the objects name them, and of one name to another give the other's
-                # address too; ld shows an object's symbol without its leading underscore, if it has one
-                for name in ((m[2], m[4]) if m[3] else ("_" + m[2], m[2])):
-                    if name in names:
-                        symbols.setdefault(name, set()).add(int(m[1], 16))
-    # a name that could be two things is none
-    return sizes, {name: found.pop() for name, found in symbols.items() if len(found) == 1}
-
-
 def is_pad(i, starts, address):
     """One of cl's pads: padding, or the short jmp over padding kept with nops after it."""
     if is_padding(i):
@@ -668,7 +643,7 @@ def compact_slot(compact, address, slot):
     return compact[offset : offset + slot]
 
 
-def apply(path, path_map, table, functions, compact=None, found=None, moves=None, sizes=None):
+def apply(path, table, functions, sizes, compact=None, found=None, moves=None):
     """Rewrites the functions the table has in a linked exe, in place, with one ML run. functions has their
     config/functions.csv size by address. Returns why it couldn't for those it couldn't. Where the compact exe is
     given, each slot is compared with its, so a slot that's wrong is named; without it, only the build's sha256 says.
@@ -676,13 +651,11 @@ def apply(path, path_map, table, functions, compact=None, found=None, moves=None
     function's original address is in an exe linked elsewhere (check-relocation.py's): the pass works there, with its
     patched ranges moved along, its branches out going where the link put their targets, and its absolute operands as
     the link moved them, and the failures are still by original address. sizes gives how much of each function is cl's
-    code, by the address it's linked at, for a link whose map doesn't say (LINK's: postlink.py reads it from the
-    objects); path_map isn't read then."""
+    code, by the address it's linked at, as LINK's map doesn't say (postlink.link_layout reads it from the objects;
+    ld's map had it until #4478)."""
     with open(path, "rb") as f:
         data = bytearray(f.read())
     ranges = build.file_ranges(data)
-    if sizes is None:
-        sizes, _ = read_map(path_map, set())
     rewritten = read_rewritten()
     failed, jobs, pieces, original = {}, {}, {}, {}
     for address, row in sorted(table.items()):
@@ -754,13 +727,13 @@ def generate(write):
     placed = build.read_placed(rewritten=trial)
     build.assemble(build.asm_files(files, placed))
     # the trial is the matching link, LINK's from link/gta_sa.rsp (#4478), of the sources as they are: compiled into
-    # this process's own folder (build.compile_folder), as build.py's link's are its own, and linked as
-    # build/link7/gta_sa_securom.exe. It links every dual and equivalent function from src/ whatever the table says,
-    # and its layout doesn't depend on it. postlink.py's passes but the SecuROM one give it the game's headers
+    # this process's own folder (build.compile_folder, by build.write_script), as build.py's link's are its own, and
+    # linked as build/link7/gta_sa_securom.exe. It links every dual and equivalent function from src/ whatever the
+    # table says, and its layout doesn't depend on it. postlink.py's passes but the SecuROM one give it the headers
     import link7
     import postlink
 
-    build.link_with_ld(files, None, placed, True, True, name="securom", run=False)
+    build.write_script(files, placed, name="securom")
     compiled = build.compile_folder("src")
     image = link7.link_response(compiled, name="securom")
     image_map = image[:-4] + ".map"
@@ -837,7 +810,7 @@ def generate(write):
         if securom_bytes.parse(securom_bytes.text(address, "", pieces, piece_notes(table[address], pieces))) != pieces:
             sys.exit(f"{address:x}'s bytes don't read back from asm/securom/ as written")
     done = {address: row for address, row in table.items() if not row["refused"]}
-    failed = apply(output, None, done, functions, compact, found, sizes=sizes)
+    failed = apply(output, done, functions, sizes, compact, found)
     if failed:
         sys.exit("the pass doesn't make what it was checked to: " + "; ".join(f"{a:x} {why}" for a, why in failed.items()))
     if compact is not None:

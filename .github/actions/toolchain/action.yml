@@ -1,5 +1,5 @@
 # What verify.yml and report.yml both start with, on a GitHub-hosted runner: Nix and nix/ci-shell.nix's packages (wine,
-# GNU ld for mingw, Python with pefile and capstone, unzip), the public toolchain zip checked against
+# Python with pefile and capstone, unzip), the public toolchain zip checked against
 # config/deps-zip.sha256 and unpacked into deps/, and the build's object cache restored. Saving the cache is left to the
 # workflow, as only the report on main saves it (actions/cache/save at its end).
 name: toolchain
@@ -21,13 +21,13 @@ outputs:
 runs:
   using: composite
   steps:
-    # Nix rather than Ubuntu's packages: nix/ci-shell.nix is pinned to devenv.lock's nixpkgs, so the wine and binutils
+    # Nix rather than Ubuntu's packages: nix/ci-shell.nix is pinned to devenv.lock's nixpkgs, so the wine and Python
     # here are the ones every local build uses, and all of it comes prebuilt from cache.nixos.org
     - uses: cachix/install-nix-action@v31
 
     - name: Nix shell
       shell: bash
-      run: nix-shell nix/ci-shell.nix --run 'wine --version && i686-w64-mingw32-ld --version | head -1 && python3 --version'
+      run: nix-shell nix/ci-shell.nix --run 'wine --version && python3 --version'
 
     - name: Cache keys
       id: keys

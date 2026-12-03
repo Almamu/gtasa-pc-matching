@@ -76,9 +76,9 @@ NMake makefile gave the same objects and the compact exe too.
 function), and `build\gta_sa_normal.exe`, LINK's own link with no pass, unchecked (#4822), and the debugger starts
 `build\gta_sa.exe`. GNU ld (MSYS2) isn't needed.
 
-Until LINK 7.0's link matches, which is the function order (#3750), the build ends in `doesn't match`, with an
-error on each function's source file that isn't in its place: that's the link, not the projects. `tools/build.py`
-from a command line, with GNU ld, is still the build the repository's gates use until then.
+If LINK 7.0's link doesn't match (a function out of its place, #3750), the build ends in `doesn't match`, with an
+error on each function's source file that isn't in its place. `tools/build.py` from a command line is the build the
+repository's gates use, the same link.
 
 - **Errors.** cl's, ML's and LINK's messages are passed through whole (`GTASA_FULL_OUTPUT`), and they're already in
   the `file(line) : error C2065: ...` form the error list reads. What the build itself reports is put in that form:
@@ -307,8 +307,8 @@ build step running at every build (its output is never written) before its post-
 
 ## The post-build step
 
-What no linker gives the game's exe is `tools/postlink.py`, which runs on any linked exe and its map, ld's or LINK
-7.0's (#3737). `build.py` runs it on each of its links, `link7.py --matching` on LINK's, and VS.NET 2002's
+What no linker gives the game's exe is `tools/postlink.py`, which runs on LINK 7.0's linked exe and its map
+(#3737; ld's too until #4478). `build.py` runs it on each of its links, `link7.py --matching` on LINK's, and VS.NET 2002's
 Matching as gtasa's post-build step, through `link7.py
 --matching --compiled ... --only-passes`, which runs it on the link the step before made. By hand, that's:
 
@@ -326,10 +326,10 @@ order, it runs:
 |---|---|---|---|
 | iat | `tools/iat.py` | writes the dump's IAT (`config/import-tables.csv`'s `dumped` values) over the linker's, after checking that each slot is the same import | the linker's IAT with the original's imports in the original's order |
 | delay names | `postlink.py` | writes the delay-load hint/name table's two padding bytes the dump has (`config/libraries/imports-padding.csv`) over the linker's | the linker's table with the original's names in the original's order |
-| debug records | `postlink.py` | zeroes LINK 7.0's /DEBUG records, the debug directory and the CodeView record, as the original's are (ld's link has none) | nothing |
-| securom | `tools/securom.py` | SecuROM's re-encoding of the dual and equivalent functions, for the compact exe only (not with `--normal`) | each function's address from the map; for LINK's map, the size of its code from its object, which is why it takes `--objects` |
+| debug records | `postlink.py` | zeroes LINK 7.0's /DEBUG records, the debug directory and the CodeView record, as the original's are | nothing |
+| securom | `tools/securom.py` | SecuROM's re-encoding of the dual and equivalent functions, for the compact exe only | each function's address from LINK's map, and the size of its code from its object, which is why it takes `--objects` |
 | header | `tools/fix-pe-header.py` | the game's headers, `config/pe-header.bin` | the original's section layout; it warns if the link's is different |
-| truncate | `postlink.py` | ends the file where those headers say it ends, dropping the uninitialised data ld writes | nothing |
+| truncate | `postlink.py` | ends the file where those headers say it ends | nothing |
 
 A library member's object is found by its member name (`game:File.obj` is `File.obj` in the folder). Both of
 build.py's naming (`src_Game_..._File.obj`) and an IDE's (`File.obj`) work. `--keep-going` skips a pass that refuses
@@ -520,9 +520,8 @@ natively. Windows matches header names without case itself, so there's no VFS ov
 
 - **Python for Windows** and **`deps\`**, as the other configurations do, and **a matching build once** (`py -3
   tools\build.py`, or the IDE projects' Matching), whose map gives the objects' order and whose `build\rsrc\gta_sa.res`
-  the resources. Until `build.py` links with LINK 7.0, that build needs MSYS2's GNU ld
-  ([what it needs](#what-it-needs)), and it always needs `capstone` (`py -3 -m pip install capstone`), which it
-  checks for before it starts.
+  the resources. That build needs `capstone` (`py -3 -m pip install capstone`), which it checks for before it starts;
+  no GNU ld since #4478.
 - **LLVM**, from llvm.org's Windows installer (any recent version; clang 21 is what's used on Linux, 23.1.7 was tried
   on Windows): `LLVM-<version>-win64.exe` up to LLVM 22, `LLVM-<version>-win64.msi` from LLVM 23. It has
   `clang.exe`, `lld-link.exe` and `llvm-objcopy.exe`. They're taken from the `PATH`, else from the installer's
@@ -642,8 +641,8 @@ and commit what changed: Normal doesn't compile a file its projects don't list, 
 at a file of src/ its projects didn't compile. It writes `ide\jpeg-6b\` and `ide\libpng-1.0.12\` too, from
 `thirdparty/` and `thirdparty/patches/`, so a change there is followed by `gen-ide.py` as well, and
 `vs2025\matching.targets`, so a change of `link/`'s response files, of build.py's precompiled-header lists or flags, or
-of `config/libraries.csv` is too. The output only depends on the file list, `thirdparty/`, those and build.py's
-`LINK7_BY_DEFAULT` (the GUIDs come from fixed names), and it's CRLF, as Visual Studio writes it (`.gitattributes` keeps
+of `config/libraries.csv` is too. The output only depends on the file list, `thirdparty/` and
+those (the GUIDs come from fixed names), and it's CRLF, as Visual Studio writes it (`.gitattributes` keeps
 it as it is), but for `ide\jpeg-6b\`'s and `ide\libpng-1.0.12\`'s files, which are the libraries' own bytes.
 Don't edit the project files by hand: change `tools/gen-ide.py` instead. Settings you change in the IDE that it keeps
 in the project file go when it's next written; the ones in `.user`/`.suo` files and `.vs\` stay.

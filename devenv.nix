@@ -12,9 +12,6 @@
     xdotool
     imagemagick
 
-    # the linker: a script can place functions and name things, which Microsoft's can't, and ld reads its objects
-    pkgsCross.mingw32.buildPackages.binutils
-
     # archive / file inspection
     unzip
     unar # compact.rar

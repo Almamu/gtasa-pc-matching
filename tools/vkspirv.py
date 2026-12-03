@@ -176,8 +176,8 @@ def find_glslc():
 
 def host_compilers():
     """The host's C++ compiler command lines to try, in order: $GTASA_HOST_CXX; clang++ linking with lld and its own
-    C++ runtime inside the program (in the devenv, whose unprefixed ld and as are mingw's binutils for the matching
-    link, a host link needs lld); then clang++, c++ and g++ as they are. On Windows, VC7 (vc7_generator) comes before
+    C++ runtime inside the program (the devenv's unprefixed ld was mingw's binutils until #4478, which a host link
+    couldn't use); then clang++, c++ and g++ as they are. On Windows, VC7 (vc7_generator) comes before
     those."""
     given = os.environ.get("GTASA_HOST_CXX")
     if given:

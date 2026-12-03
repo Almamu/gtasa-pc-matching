@@ -10,12 +10,12 @@ tool, or an import or a run between tools.
 ## The build
 
 What `build.py`, `link7.py` and the IDE projects in `ide/` run, and everything those import or run in turn. Besides
-these it needs Python 3.8 or later with `capstone`, `deps/`, and GNU ld.
+these it needs Python 3.8 or later with `capstone`, and `deps/` (and wine off Windows).
 
 | Tool | What it does |
 |---|---|
-| `build.py` | The build: compiles `src/`, assembles `asm/`, links with LINK 7.0 (GNU ld with `--ld`, until #4478), checks the compact exe and writes the normal one, LINK's own link (`--nonmatching`, `--link-only`, `--compact`, `--ld`) |
-| `link7.py` | Links the same objects with VS.NET 2002's LINK 7.0 (`--nonmatching`, and `--check` against ld's; `--compare` measures the matching attempt against the original) |
+| `build.py` | The build: compiles `src/`, assembles `asm/`, links with LINK 7.0, checks the compact exe and writes the normal one, LINK's own link (`--nonmatching`, `--link-only`, `--compact`, `--ld`) |
+| `link7.py` | Links the same objects with VS.NET 2002's LINK 7.0 (`--nonmatching`; `--check-response` checks link/'s response files against config/; `--compare` measures the matching attempt against the original) |
 | `ide.py` | What `ide/ide.cmd` runs for the IDE projects' Build, Rebuild and Clean, and VS.NET 2002's matching link and post-build steps |
 | `gen-ide.py` | Writes the IDE projects in `ide/` from `src/`'s file list (`--check`) |
 | `postlink.py` | The passes on the linked exe: the IAT, the delay-load names' padding, the SecuROM pass, the game's headers, the file's end |
@@ -23,8 +23,8 @@ these it needs Python 3.8 or later with `capstone`, `deps/`, and GNU ld.
 | `securom.py` | SecuROM's re-encoding of the functions it rewrote, applied to cl's code; writes `config/securom.csv` |
 | `securom_bytes.py` | SecuROM's own bytes in those functions' slots, from `asm/securom/` |
 | `fix-pe-header.py` | Gives a linked exe the game's headers |
-| `imports.py` | The import tables, written from the import libraries as Microsoft's linker writes them |
-| `thunks.py` | The import thunks, from `config/import-thunks.csv`, as Microsoft's linker makes them |
+| `imports.py` | The import tables, written from the import libraries as Microsoft's linker writes them (for the script's layout map; the IAT pass's and delay names' data) |
+| `thunks.py` | The import thunks, from `config/import-thunks.csv`, as Microsoft's linker makes them (for the script's layout map) |
 | `libraries.py` | Library code linked from the library files in `deps/`, or compiled from `thirdparty/` |
 | `libsource.py` | zlib, libpng and libjpeg compiled from their releases in `thirdparty/` |
 | `archives.py` | RenderWare's libraries as LIB.EXE archives, for LINK 7.0 |
