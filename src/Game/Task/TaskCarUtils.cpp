@@ -1675,7 +1675,7 @@ CTaskUtilityLineUpPedWithCar::~CTaskUtilityLineUpPedWithCar()
 // [esp+0x1c]. Tried: the declarations in other orders, unused locals ahead of it and 64 declarations ahead of the
 // function and of the file (no change), Android's unused bBlend flags, more uses of the members and fewer of pAnim. A
 // condition put ahead of the GETIN branch's test gives the original's registers, so that's where the next try lies. It's
-// in config/rewritten.csv (651888-65188d), so it's --equivalent once the rest matches. The bike branch's fBlendDelta
+// in tools/securom/rewritten.csv (651888-65188d), so it's --equivalent once the rest matches. The bike branch's fBlendDelta
 // is set to 0 in a last else, as the original stores it after the failed GETIN tests.
 // (free3, 2026-11-13) The allocator log has pAnim (prio 30, order 132) coloured while only ebx is free and `this`
 // (prio -20) left with ebp; the original has them the other way round. Splitting the RF/RR door test into two arms

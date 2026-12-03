@@ -186,7 +186,7 @@ uint32 nUnused97F668;
 // 0x146 (`movzx ecx, byte ptr [edi + 0x146]; mov [esi + 0x146], cl`) that 1.0's CPlayerInfo hasn't, so Steam's class
 // differs, and VC10 from this source is 0x316 bytes against Steam's 0x326. CPlayerPedData's is dual: its bit field copies at 0x34 read an esi that's never set and skip bits
 // 0 to 8 in the compact exe, as the crack nopped the SecuROM check that stood for them (10 nops at 1561d4c in the
-// cracked exe) and our base's maker dropped the nops (config/crack-nops.csv). The rest is cl's, and (steam2) the
+// cracked exe) and our base's maker dropped the nops (tools/securom/crack-nops.csv). The rest is cl's, and (steam2) the
 // source compiles with VC10 to Steam's 460b10 (certain) byte for byte, which vouches for the bit copies too (tl1).
 // try-func.py --dual leaves out cl's code the nops stood for, and compares the rest as an equivalent function's.
 // (tri2, 2026-11-13) Triage: CPlayerPedData's first copied bit is bit 0 here (`and edx, 1`) and bit 9 in the original

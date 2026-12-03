@@ -23,7 +23,7 @@ checked in, config/postlink/ (iat.txt, delay-names.txt) and config/pe-header.bin
 5. **truncate**: the file ends where the game's headers say its last section does (ld wrote the uninitialised data
    into the file until #4478; LINK doesn't).
 
-Then **securom** (securom.py): SecuROM's re-encoding of the dual and equivalent functions config/securom.csv passes,
+Then **securom** (securom.py): SecuROM's re-encoding of the dual and equivalent functions tools/securom/securom.csv passes,
 for the compact exe only. It needs each one's address and how much of its slot is cl's code. LINK's map only has its
 symbol and object, so the size is its COMDAT's code (coff.code_size) in
 that object, found in the --objects folders by the map's name for it: build.py's stem (src_Game_..._File.obj), the

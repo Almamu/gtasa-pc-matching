@@ -2,7 +2,7 @@
 """SecuROM's re-encoding of the functions it rewrote, applied to cl 13's code, so the matching build can link them from
 src/ and still be the compact exe byte for byte, with no game exe there.
 
-usage: securom.py            writes config/securom.csv: which dual and equivalent functions the pass links from src/,
+usage: securom.py            writes tools/securom/securom.csv: which dual and equivalent functions the pass links from src/,
                              with the offsets of SecuROM's sequences and tails, and why any can't be, and asm/securom/,
                              the bytes of those sequences and tails, from the compact exe
        securom.py --check    says the same without writing anything
@@ -20,7 +20,7 @@ but an ebp base's, encodes cmp r8, r8 as 38 /r and test r, r with its operands t
 that fits in a byte as 66 83 /x ib, and sizes the branches, short where they fit. Two things are SecuROM's own, not
 ML's, and stay here: the padding a short jmp skips is nops, and so is padding in a patched range.
 
-That's the whole function in a moved one. In a patched one, only the instructions config/rewritten.csv's ranges touch
+That's the whole function in a moved one. In a patched one, only the instructions tools/securom/rewritten.csv's ranges touch
 are re-assembled, each on its own: an instruction that gets shorter starts where the range does (where the crack's jmp
 to SecuROM's stub was), or ends where cl's did if it doesn't fit from there, with nops round it.
 
@@ -34,7 +34,7 @@ their offsets in the slot; these functions have no other asm. Nothing comes from
   bytes between two offsets of its code replaced by SecuROM's between two offsets of the slot (put in as db; a pad
   dropped has an empty range of SecuROM's, one put in an empty cl range). The function's own code is still cl's, and
   ML lays it out round them. The one longer run is 45c4b0's, where the crack nopped a SecuROM check
-  (config/crack-nops.csv) and the maker dropped the nops: there cl's instructions for the check are left out, for
+  (tools/securom/crack-nops.csv) and the maker dropped the nops: there cl's instructions for the check are left out, for
   nothing.
 - the bytes after a moved function's code where SecuROM's code doesn't fill its slot: SecuROM's own (its stubs), which
   go exactly as far as cl's code does (as the original's did), with nops after them. The tail column has their offsets.
@@ -63,9 +63,9 @@ import coff
 import securom_bytes
 import vc7
 
-TABLE = os.path.join(build.ROOT, "config", "securom.csv")
+TABLE = os.path.join(build.ROOT, "tools", "securom", "securom.csv")
 FIELDS = ["address", "tail", "sequences", "funclet_fill", "refused"]
-REWRITTEN = os.path.join(build.ROOT, "config", "rewritten.csv")
+REWRITTEN = os.path.join(build.ROOT, "tools", "securom", "rewritten.csv")
 NEAR = "near"
 SPLICE = "splice"
 SEQUENCE = re.compile(r"^(?:near@([0-9a-f]+)|([0-9a-f]+)-([0-9a-f]+)=([0-9a-f]+)-([0-9a-f]+))$")
@@ -450,7 +450,7 @@ def rewrite(functions):
 
 
 def read_rewritten():
-    """config/rewritten.csv by address: (kind, [(start, end)])."""
+    """tools/securom/rewritten.csv by address: (kind, [(start, end)])."""
     found = {}
     with open(REWRITTEN) as f:
         for row in csv.DictReader(f):
@@ -476,11 +476,11 @@ def candidates():
 
 
 def stale(table):
-    """What doesn't agree between config/securom.csv and config/matched/, which securom.py puts right."""
+    """What doesn't agree between tools/securom/securom.csv and config/matched/, which securom.py puts right."""
     rows = candidates()
-    problems = [f"{address:x} is {rows[address]['status']} and config/securom.csv has no row for it"
+    problems = [f"{address:x} is {rows[address]['status']} and tools/securom/securom.csv has no row for it"
                 for address in sorted(set(rows) - set(table))]
-    problems += [f"config/securom.csv has {address:x}, which isn't dual or equivalent" for address in sorted(set(table) - set(rows))]
+    problems += [f"tools/securom/securom.csv has {address:x}, which isn't dual or equivalent" for address in sorted(set(table) - set(rows))]
     return problems
 
 
@@ -506,7 +506,7 @@ def parse_sequences(text):
     for part in text.split():
         m = SEQUENCE.match(part)
         if not m:
-            raise Unpredictable(f"config/securom.csv's sequence {part!r} isn't one")
+            raise Unpredictable(f"tools/securom/securom.csv's sequence {part!r} isn't one")
         if m[1]:
             found.append((NEAR, int(m[1], 16)))
         else:
@@ -537,7 +537,7 @@ def find_sequences(address, asm, ours, items, nopped=None):
     """Where SecuROM's code, the compact exe's slot (asm), differs from ML's re-assembly of cl's (ours and its items,
     with no sequences): its sequences, as parse_sequences has them. The two are aligned instruction by instruction;
     each place they differ has to be one sequence of a known kind, or the function is refused. nopped is the offset
-    where config/crack-nops.csv has the crack's nopped check, which our base's maker dropped: there, any run of cl's
+    where tools/securom/crack-nops.csv has the crack's nopped check, which our base's maker dropped: there, any run of cl's
     instructions without a branch may be left out, for nothing of SecuROM's."""
     mine = decode(ours, address)
     theirs = list(_md.disasm(asm[: len(asm.rstrip(bytes([NOP])))], address))
@@ -631,7 +631,7 @@ def slot_bytes(code, address, kind, pieces, row, slot, out, items):
         used.add(low)
     unused = sorted(set(pieces) - used)
     if unused:
-        raise Unpredictable(f"asm/securom/ has bytes at +{unused[0]:x}, which config/securom.csv doesn't use")
+        raise Unpredictable(f"asm/securom/ has bytes at +{unused[0]:x}, which tools/securom/securom.csv doesn't use")
     return out + bytes([NOP]) * (slot - len(out))
 
 
@@ -722,7 +722,7 @@ def generate(write):
         out = {"address": row["address"], "tail": "", "sequences": "", "funclet_fill": row["funclet_fill"] if row["funclets"] else "",
                "refused": ""}
         if address not in rewritten:
-            out["refused"] = "it isn't in config/rewritten.csv"
+            out["refused"] = "it isn't in tools/securom/rewritten.csv"
         elif compact is None and address in old:
             out.update(tail=old[address]["tail"], sequences=old[address]["sequences"])
         table[address] = out
@@ -862,9 +862,9 @@ def piece_notes(row, pieces):
 
 
 def crack_nops():
-    """The functions where the crack nopped one of SecuROM's checks (config/crack-nops.csv), by address: the offset
+    """The functions where the crack nopped one of SecuROM's checks (tools/securom/crack-nops.csv), by address: the offset
     of the instruction the nops stood before in the compact exe."""
-    with open(os.path.join(build.ROOT, "config", "crack-nops.csv")) as f:
+    with open(os.path.join(build.ROOT, "tools", "securom", "crack-nops.csv")) as f:
         return {int(row["address"], 16): int(row["at"], 16) - int(row["address"], 16) for row in csv.DictReader(f)}
 
 

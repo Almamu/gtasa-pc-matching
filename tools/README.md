@@ -19,7 +19,7 @@ these it needs Python 3.8 or later with `capstone`, and `deps/` (and wine off Wi
 | `gen-ide.py` | Writes the IDE projects in `ide/` from `src/`'s file list (`--check`) |
 | `postlink.py` | The post-build step on the linked exe: builds and runs the patcher (`tools/postlink/postlink.c`, cl 13: the IAT, the delay-load names' padding, the debug records, the game's headers, the file's end, from `config/postlink/`), then the SecuROM pass; `--regenerate` writes `config/postlink/`, `--check` holds the patcher to its Python passes byte for byte |
 | `iat.py` | Writes the dump's import address table over the linker's (the patcher's reference, for `postlink.py --check`) |
-| `securom.py` | SecuROM's re-encoding of the functions it rewrote, applied to cl's code; writes `config/securom.csv`; `--apply` is the pass alone over the patcher's output, the IDEs' Matching post-build step |
+| `securom.py` | SecuROM's re-encoding of the functions it rewrote, applied to cl's code; writes `tools/securom/securom.csv`; `--apply` is the pass alone over the patcher's output, the IDEs' Matching post-build step |
 | `securom_bytes.py` | SecuROM's own bytes in those functions' slots, from `asm/securom/` |
 | `fix-pe-header.py` | Gives a linked exe the game's headers (the patcher's reference, for `postlink.py --check`) |
 | `imports.py` | The import tables, written from the import libraries as Microsoft's linker writes them (config/postlink/'s data: the dump's IAT and the delay-load names' padding) |
@@ -72,7 +72,7 @@ these it needs Python 3.8 or later with `capstone`, and `deps/` (and wine off Wi
 | `line-diff-prelude.h` | `line-diff-fixup.py`'s prelude |
 | `reorder.py` | Moves a file's function definitions into the original's order, for LINK 7.0 (`--hoist`: its declarations among them ahead of them first) |
 | `bss-order.py` | Why a game file's `.bss` comes out in its order |
-| `find-rewritten.py` | Lists the functions the crack rewrote, into `config/rewritten.csv` |
+| `find-rewritten.py` | Lists the functions the crack rewrote, into `tools/securom/rewritten.csv` |
 | `idb-dump.py` | Dumps an IDA database's names and cross references without IDA |
 | `cheat-keys.py` | Writes `src/Game/Control/CheatKeys.h` |
 | `model-ids.py` | Writes `src/Game/Core/ModelIds.h` from the game's data files |

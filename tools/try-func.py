@@ -45,19 +45,19 @@ way, as an empty destructor's bare ret, by the file compiled at /Od, build.keyed
 global or its class (_ZN8CIdleCamD2Ev for gIdleCam's), which the name check takes, and one recorded under a name already
 is that function, whatever its label.
 
-An equivalent function is one config/rewritten.csv says the crack rewrote (find-rewritten.py), whose bytes are cl's
+An equivalent function is one tools/securom/rewritten.csv says the crack rewrote (find-rewritten.py), whose bytes are cl's
 but for the forms the crack's assembler chose. It's compared instruction by instruction, only where the crack rewrote
 it, and everything else is held to the bytes as before. There, a push r1; mov r1, imm; cmp r2, r1; pop r1 with nothing
 but padding between is taken for cl's cmp r2, imm, as SecuROM put one for the other (fold_compares). Its row says
 equivalent, and the build still links its asm.
 
 A dual function is an equivalent one whose source VC10 also compiles to the Steam re-release's bytes (tools/dual.py says
-how that's compared). Where the crack nopped one of SecuROM's checks (config/crack-nops.csv, find-rewritten.py), a dual
+how that's compared). Where the crack nopped one of SecuROM's checks (tools/securom/crack-nops.csv, find-rewritten.py), a dual
 function's cl 13 side leaves out the code the check stood for, which the compact exe has nothing of, and its Steam pair
 has to be certain, as VC10's side is then all that vouches for that code (cut_nopped). --all compares its VC10 side only where deps/vc10 and the Steam exe are, and says if it didn't.
 The matching build links dual and equivalent functions from src/, through the SecuROM pass in the compact exe and as
 cl's code in the normal one (build.py): recording a dual one, or anything that changes which functions are dual or
-equivalent, runs securom.py, which writes config/securom.csv and asm/securom/ again.
+equivalent, runs securom.py, which writes tools/securom/securom.csv and asm/securom/ again.
 A function in the table has no asm/text/ file any more: once one is recorded and securom.py takes it, its asm can go.
 """
 import argparse
@@ -100,9 +100,9 @@ MATCHING = "matching"
 NONMATCHING = "nonmatching"
 # right but for bytes the crack reassembled, so the asm is what's linked (find-rewritten.py)
 EQUIVALENT = "equivalent"
-REWRITTEN = os.path.join(build.ROOT, "config", "rewritten.csv")
+REWRITTEN = os.path.join(build.ROOT, "tools", "securom", "rewritten.csv")
 # where the crack nopped one of SecuROM's checks, which only a dual function may differ by (find-rewritten.py)
-NOPPED = os.path.join(build.ROOT, "config", "crack-nops.csv")
+NOPPED = os.path.join(build.ROOT, "tools", "securom", "crack-nops.csv")
 # equivalent, and VC10's code for it is the Steam exe's byte for byte (dual.py)
 DUAL = "dual"
 FUNCLET = re.compile(r"eh_(?:unwind|handler)_([0-9a-f]+)")
@@ -879,7 +879,7 @@ def main():
             gap = None
             if status in (EQUIVALENT, DUAL):
                 if address not in rewritten:
-                    problems = ["the crack didn't rewrite it (config/rewritten.csv), so it has to match"]
+                    problems = ["the crack didn't rewrite it (tools/securom/rewritten.csv), so it has to match"]
                 elif (options.equivalent or options.dual) and not compare(obj, symbol, address, original, {}):
                     problems = ["it matches byte for byte: --accept it instead"]
                 else:
@@ -951,7 +951,7 @@ def main():
         sys.stdout.flush()
         result = subprocess.run([sys.executable, os.path.join(build.ROOT, "tools", "securom.py")])
         if result.returncode:
-            print("config/securom.csv wasn't made again: build.py fails until tools/securom.py is run")
+            print("tools/securom/securom.csv wasn't made again: build.py fails until tools/securom.py is run")
             failed += 1
     print(f"{failed} failed")
     sys.exit(1 if failed and not options.draft else 0)

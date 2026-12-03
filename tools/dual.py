@@ -2,17 +2,17 @@
 """Compares a function SecuROM rewrote against the Steam re-release as well, which is how it gets to be dual.
 
 usage: dual.py SOURCE ADDRESS [--symbol DECORATED]   both sides of one function, recording nothing
-       dual.py --mapped [--out FILE]                 both sides of every function config/steam.csv maps
+       dual.py --mapped [--out FILE]                 both sides of every function tools/securom/steam.csv maps
        try-func.py SOURCE ADDRESS --symbol DECORATED --dual   record one that passes both
 
        --diff          show the whole of VC10's function against Steam's, not just around where it differs
        --nonmatching   compile with NONMATCHING defined, for a draft
        --flags '...'   extra VC10 flags to try
 
-A dual function is one config/rewritten.csv says SecuROM rewrote whose source compiles to the Steam re-release's bytes
+A dual function is one tools/securom/rewritten.csv says SecuROM rewrote whose source compiles to the Steam re-release's bytes
 with VC10 (tools/vc10.py), and to the compact exe's with cl 13 but for what SecuROM replaced, as try-func.py
 --equivalent checks. Steam's exe (deps/steam/gta-sa.exe) is a 2014 rebuild of the same source with VC10, so its bytes
-are what the rewritten functions' source compiles to, which the compact exe no longer has. config/steam.csv says where
+are what the rewritten functions' source compiles to, which the compact exe no longer has. tools/securom/steam.csv says where
 each function is there.
 
 VC10's side is held to Steam's bytes but for what the linker fills in, which has to be right too:
@@ -22,7 +22,7 @@ VC10's side is held to Steam's bytes but for what the linker fills in, which has
 - a constant, string or table defined in the object has to be Steam's bytes where it's referred to, its references
   followed in turn;
 - an import has to be Steam's import of that name;
-- a function or global defined elsewhere has to go to one address everywhere, and to config/steam.csv's Steam address for
+- a function or global defined elsewhere has to go to one address everywhere, and to tools/securom/steam.csv's Steam address for
   where cl 13's reference goes in the compact exe. One it doesn't map is listed as unchecked, and that's all.
 """
 import argparse
@@ -49,7 +49,7 @@ import vc10
 # a game file, so it's never in the deps zip: copy it here from the Steam install, or point GTASA_STEAM_EXE at it
 STEAM = os.environ.get("GTASA_STEAM_EXE") or os.path.join(build.ROOT, "deps", "steam", "gta-sa.exe")
 STEAM_SHA256 = "15e3cfedba9a841df67d8194e7249afb493b0e10d6138fb8ebab2c136e543efb"
-STEAM_MAP = os.path.join(build.ROOT, "config", "steam.csv")
+STEAM_MAP = os.path.join(build.ROOT, "tools", "securom", "steam.csv")
 # a row only for checking references by: the whole-exe matcher's pair, which a dual function's reference agreed with
 LIGHT = "light"
 CERTAIN = "certain"
@@ -112,7 +112,7 @@ def missing():
 
 
 def read_map():
-    """config/steam.csv, as {1.0 address: (Steam address, Steam size, confidence)}."""
+    """tools/securom/steam.csv, as {1.0 address: (Steam address, Steam size, confidence)}."""
     with open(STEAM_MAP) as f:
         return {int(r["address"], 16): (int(r["steam_address"], 16), int(r["steam_size"]) if r["steam_size"] else None,
                                          r["confidence"]) for r in csv.DictReader(f)}
@@ -232,7 +232,7 @@ class Comparison:
         if original is None or original not in self.steam_map:
             self.unchecked[name] = (original, target)
         elif self.steam_map[original][0] != target:
-            self.problems.append(f"{where}: {name} goes to {target:x}, and config/steam.csv has "
+            self.problems.append(f"{where}: {name} goes to {target:x}, and tools/securom/steam.csv has "
                                  f"{self.steam_map[original][0]:x} for {original:x}")
 
     def compare_data(self, index, value, address):
@@ -293,7 +293,7 @@ class Comparison:
             if after and after[0] not in PADDING and (address + len(code)) % ALIGNMENT:
                 self.problems.append(f"Steam's goes on after ours ends at +{len(code):x}: {after.hex()}")
             if size is not None and size > len(code):
-                self.problems.append(f"{len(code):#x} bytes against the {size:#x} config/steam.csv has")
+                self.problems.append(f"{len(code):#x} bytes against the {size:#x} tools/securom/steam.csv has")
         if different:
             return
         for at in sorted(absolute - relocated):
@@ -351,9 +351,9 @@ class Checker:
         """What's wrong with a function's VC10 side, given where cl 13's references go. certain asks for a certain Steam
         pair, as a function whose cl 13 side has code the crack nopped has only this side to vouch for it."""
         if self.steam_map.get(address, (0, 0, LIGHT))[2] == LIGHT:
-            return [f"config/steam.csv has no Steam address for {address:x}, other than for references"]
+            return [f"tools/securom/steam.csv has no Steam address for {address:x}, other than for references"]
         if certain and self.steam_map[address][2] != CERTAIN:
-            return [f"config/steam.csv's pair for {address:x} is {self.steam_map[address][2]}, and the crack's nops need a "
+            return [f"tools/securom/steam.csv's pair for {address:x} is {self.steam_map[address][2]}, and the crack's nops need a "
                     f"{CERTAIN} one"]
         if source not in self.objects:
             self.objects[source] = compile_source(os.path.join(build.ROOT, source))[0]
@@ -411,7 +411,7 @@ def one(options):
         sys.exit(why)
     steam_map = read_map()
     if steam_map.get(address, (0, 0, LIGHT))[2] == LIGHT:
-        sys.exit(f"config/steam.csv has no Steam address for {address:x}, other than for references")
+        sys.exit(f"tools/securom/steam.csv has no Steam address for {address:x}, other than for references")
     steam_address, size, confidence = steam_map[address]
     path = build.compile_source(os.path.join(build.ROOT, source), options.nonmatching,
                                 output=scratch("cl13-nonmatching" if options.nonmatching else "cl13"))
@@ -447,7 +447,7 @@ def one(options):
 
 
 def mapped(options):
-    """Both sides of every function config/steam.csv maps, as they're recorded now: a table of results."""
+    """Both sides of every function tools/securom/steam.csv maps, as they're recorded now: a table of results."""
     tf = try_func()
     why = missing()
     if why:
@@ -513,7 +513,7 @@ def main():
     parser.add_argument("source", nargs="?")
     parser.add_argument("address", nargs="?")
     parser.add_argument("--symbol")
-    parser.add_argument("--mapped", action="store_true", help="both sides of every function config/steam.csv maps")
+    parser.add_argument("--mapped", action="store_true", help="both sides of every function tools/securom/steam.csv maps")
     parser.add_argument("--out", help="also write --mapped's table to a file")
     parser.add_argument("--diff", action="store_true", help="show the whole function side by side")
     parser.add_argument("--nonmatching", action="store_true", help="compile with NONMATCHING defined, for a draft")

@@ -277,7 +277,7 @@ def main():
         for address, row in library_rows.items()
         if (row["library"], row["member"]) == (imports.LIBRARY, imports.TABLES)
     ]
-    # and SecuROM's tails (config/securom.csv's tail column, offsets from the function's start), the bytes the pass
+    # and SecuROM's tails (tools/securom/securom.csv's tail column, offsets from the function's start), the bytes the pass
     # copies from asm/securom/ after a function's code: the compact exe's own, a jump into the original's layout that
     # nothing relocates, as the compact exe isn't meant to move (the normal and non-matching exes have no pass). The
     # check decodes each function on its own since #4869 and sees them (it decoded .text as one run from 401000 once
