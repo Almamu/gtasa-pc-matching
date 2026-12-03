@@ -16,8 +16,7 @@ Every solution has two configurations (the user's, 2026-12-02):
 - **Normal** (Win32 and x64): a native project of the IDE's own compiler (VS2005's VC8, VS2010's VC10, the installed
   Visual Studio's in vs2025): the game's files, RenderWare's, libpng's, zlib's, libjpeg's and Ogg Vorbis's (libogg and
   libvorbis from thirdparty/, #4835), compiled and linked by Visual Studio itself with nothing else run, no build
-  events and no custom build steps (NORMAL_*). vs2025's has the Linux port's OpenAL Soft and FFmpeg audio in place of
-  EAX and (x64) QuickTime, on prebuilt DLLs in deps/ that Copy file items put next to the exe (OPENAL, FFMPEG). It defines NONMATCHING (every file's drafts) and GTA_PORT (the ports'
+  events and no custom build steps (NORMAL_*). It defines NONMATCHING (every file's drafts) and GTA_PORT (the ports'
   forms: no .asm files, the processor queries as intrinsics, the 64-bit fixes), and has the D3D9 renderer only.
   libjpeg is compiled from thirdparty/prepared/jpeg-6b/ (and Matching's libpng from thirdparty/prepared/libpng-1.0.12/,
   PNG_FOLDER), tools/libsource.py's checked-in copies of thirdparty/jpeg-6b with the game's changes applied (#4817),
@@ -28,8 +27,9 @@ The projects:
 - ide/vs2005/: gtasa.sln and the .vcproj projects, Visual Studio 2005's formats (solution 9.00, project 8.00);
 - ide/vs2010/: gtasa.sln, the .vcxproj projects and their .filters, Visual Studio 2010's (solution 11.00, ToolsVersion
   4.0, its own toolset, v100);
-- ide/vs2025/: the same for Visual Studio 2012 and later, 2022 and 2026 among them (solution 12.00, no ToolsVersion,
-  the installed Visual Studio's own platform toolset and the newest Windows SDK it has);
+- ide/vs2025/: not written here. It's the canonical projects (#4817), kept by hand, for Visual Studio 2012 and later
+  (solution 12.00, no ToolsVersion, the installed Visual Studio's own toolset; its Normal has the Linux port's OpenAL
+  Soft and FFmpeg audio), which tools/project.py reads and the rest is derived from; --check holds them to src/;
 - ide/vs2002/: VS.NET 2002's native solution (#3739), formats 7.00 as its installer's samples and wizards have them:
   Matching only (gtasa.sln, game.vcproj, libjpeg.vcproj, renderware.vcproj, postlink.vcproj, gtasa.vcproj: see VS2002
   below).
@@ -112,9 +112,6 @@ NORMAL_AFTER = [r"deps\dx90bsdk\sdk\Include", r"deps\vc7\PLATFORMSDK\Include"]
 # DirectX 9.0b's d3dx9 headers by their path, and what they call (D3DXAssembleShader and the maths) is declared the same
 # in both. d3dx9_43.dll has to be next to the exe or in the game's folder (ide/README.md)
 D3DX43 = r"deps\dxsdk-d3dx\build\native"
-# which vs2025 copies next to x64's exe with Visual Studio's own Copy file item (CopyFileToFolders, Visual Studio 2019
-# and later): nothing run but MSBuild's copy
-D3DX43_DLL = D3DX43 + r"\release\bin\x64\D3DX9_43.dll"
 # the game's: char unsigned (build.py's /J), precompiled.h's text as a forced include (C++ files only: no precompiled
 # header, each file compiles alone), libjpeg's own jpeglib.h (jpeg/jpeglib.h's i386 layout is the original's, x64's
 # differs), with INT32 from the Windows SDK's basetsd.h, which jmorecfg.h leaves alone with XMD_H
@@ -126,73 +123,18 @@ GAME_DEFINES = ["GTASA_PORT_IJG_JPEGLIB", "XMD_H"]
 NORMAL_LIBRARIES = ["d3d9.lib", "dinput8.lib", "dsound.lib", "ddraw.lib", "dxguid.lib", "strmiids.lib", "winmm.lib",
                     "ws2_32.lib"]
 WIN32_LIBRARIES = ["d3dx9.lib", "eax.lib", "qtmlClient.lib"]
-LEGACY_STDIO = "legacy_stdio_definitions.lib"
 WIN32_LIBRARY_FOLDERS = [r"deps\dx90bsdk\sdk\Lib", r"deps\eax-unified\lib",
                          r"deps\qt6sdk\QT6 SDK (Win)\Interfaces & Libraries\QTDevWin\Libraries"]
 PLATFORM_LIBRARIES = {"Win32": WIN32_LIBRARIES, "x64": ["d3dx9.lib"]}
 PLATFORM_LIBRARY_FOLDERS = {"Win32": WIN32_LIBRARY_FOLDERS, "x64": [D3DX43 + r"\release\lib\x64"]}
 # x64's files left out
 X64_EXCLUDED = []
-# vs2025's Normal (#4835): the Linux port's replacements for EAX and QuickTime, on prebuilt libraries in deps/ (user,
-# 2026-12-02). Its compiler (Visual Studio 2019 and later) is the only one that reads OpenAL Soft's and FFmpeg's
-# headers (C99 and C++11), so VS2005's and VS2010's Normal keep EAX.DLL and QuickTime on Win32 and neither on x64.
-# - EAX: DirectSound on OpenAL Soft with EAX 4.0's FXSlot0 reverb on EFX (port/linux/audio/dsound_openal.cpp), for Win32
-#   and x64, in place of DirectSound's dsound.lib and Creative's eax.lib: AEAudioHardwarePC.cpp's EAXDirectSoundCreate8
-#   and osw.cpp's DirectSoundCreate8 are its, so EAX's reverb plays on any card (EAX.DLL has none on Windows Vista and
-#   later without Creative's ALchemy) and on x64. OpenAL Soft 1.25.2's prebuilt OpenAL32.dll (LGPL-2.1-or-later, linked
-#   dynamically) goes next to the exe
-OPENAL = r"deps\openal-soft\build"
-OPENAL_SOURCE = r"port\linux\audio\dsound_openal.cpp"
-OPENAL_PLATFORM = {"Win32": "Win32", "x64": "Win64"}
-# - QuickTime, x64's only (QuickTime for Windows has no 64-bit build; Win32 keeps it): the user tracks' .mp3, .aac,
-#   .m4a and .mov through the port's FFmpeg decoder (port/linux/audio/usertracks_ffmpeg.cpp's QuickTime half) in
-#   place of AudioFileQT.cpp, on FFmpeg 8.1.4's LGPL shared build (avformat, avcodec, avutil, swresample DLLs next to
-#   the exe). Windows Media stays wmvcore's (AEWMADecoder.cpp)
-FFMPEG = r"deps\ffmpeg-win64\build"
-FFMPEG_SOURCE = r"port\linux\audio\usertracks_ffmpeg.cpp"
-QUICKTIME_SOURCE = r"src\Game\Audio\AudioFileQT.cpp"
-FFMPEG_LIBRARIES = ["avformat.lib", "avcodec.lib", "avutil.lib", "swresample.lib"]
-FFMPEG_DLLS = ["avformat-62.dll", "avcodec-62.dll", "avutil-60.dll", "swresample-6.dll"]
-MODERN_X64_DEFINES = [d for d in X64_DEFINES if d not in ("GTASA_PORT_NO_EAX", "GTASA_PORT_NO_QUICKTIME")]
-MODERN_PLATFORM_DEFINES = {"Win32": ["WIN32", "_WINDOWS", "GTASA_PORT_AUDIO_OPENAL"],
-                           "x64": ["_WINDOWS"] + MODERN_X64_DEFINES + ["GTASA_PORT_AUDIO_OPENAL",
-                                                                      "GTASA_PORT_USERTRACKS_FFMPEG"]}
 # loaded when first called, as the original has them (link7.py's /DELAYLOAD)
 DELAY_LOADED = ["d3d9.dll", "dinput8.dll", "dsound.dll", "ddraw.dll"]
 
 
-def platform_defines(platform, modern):
-    return (MODERN_PLATFORM_DEFINES if modern else PLATFORM_DEFINES)[platform]
-
-
-def libraries_of(platform, modern):
-    """The game's libraries: vs2025's without dsound.lib and eax.lib (OPENAL) and, on x64, with FFmpeg's."""
-    libs = NORMAL_LIBRARIES + PLATFORM_LIBRARIES[platform]
-    if not modern:
-        return libs
-    libs = [lib for lib in libs if lib not in ("dsound.lib", "eax.lib")] + ["OpenAL32.lib"]
-    return libs + (FFMPEG_LIBRARIES if platform == "x64" else [])
-
-
-def library_folders_of(platform, modern):
-    folders = PLATFORM_LIBRARY_FOLDERS[platform]
-    if not modern:
-        return folders
-    folders = [f for f in folders if f != r"deps\eax-unified\lib"]
-    folders = folders + [OPENAL + r"\libs" + BACKSLASH + OPENAL_PLATFORM[platform]]
-    return folders + ([FFMPEG + r"\lib"] if platform == "x64" else [])
-
-
-def delay_loaded(modern):
-    return [dll for dll in DELAY_LOADED if not (modern and dll == "dsound.dll")]
-
-
-def copied_dlls(platform):
-    """What vs2025 copies next to its exe, by platform (CopyFileToFolders)."""
-    dlls = [OPENAL + r"\bin" + BACKSLASH + OPENAL_PLATFORM[platform] + r"\OpenAL32.dll"]
-    if platform == "x64":
-        dlls = [D3DX43_DLL] + dlls + [FFMPEG + r"\bin" + BACKSLASH + dll for dll in FFMPEG_DLLS]
-    return dlls
+def libraries_of(platform):
+    return NORMAL_LIBRARIES + PLATFORM_LIBRARIES[platform]
 
 
 def guid(name):
@@ -264,7 +206,7 @@ def normal_files(name):
 
 
 def normal_projects(paths):
-    """Normal's projects, gtasa last: the canonical projects' files (vs2025's own port files left out: OPENAL, FFMPEG)."""
+    """Normal's projects, gtasa last: the canonical projects' files (vs2025's port audio files aren't theirs)."""
     rw_sources = [p for p in paths if p.startswith("src\\RenderWare\\") and p.lower().endswith(".c")]
     rw_headers = [p for p in paths if p.startswith("src\\RenderWare\\") and p.lower().endswith(HEADER)]
     game_sources = [p for p in paths if p.startswith("src\\Game\\") and p.lower().endswith(SOURCE + (".rc",))]
@@ -333,11 +275,10 @@ def condition(configuration, platform):
     return f"Condition=\"'$(Configuration)|$(Platform)'=='{configuration}|{platform}'\""
 
 
-def vcxproj(project, folder_name, modern):
-    """Visual Studio 2010's and later's project (modern: vs2025's, the installed Visual Studio's toolset and Windows
-    SDK). gtasa has Matching too, a Makefile configuration with its NMake properties."""
+def vcxproj(project, folder_name):
+    """Visual Studio 2010's project. gtasa has Matching too, a Makefile configuration with its NMake properties."""
     project_guid = guid(f"ide/{folder_name}/{project.name}.vcxproj")
-    version = "" if modern else ' ToolsVersion="4.0"'
+    version = ' ToolsVersion="4.0"'
     configurations = CONFIGURATIONS if project.name == NAME else [(NORMAL, p) for p in PLATFORMS[NORMAL]]
     out = ['<?xml version="1.0" encoding="utf-8"?>',
            f'<Project DefaultTargets="Build"{version} xmlns="http://schemas.microsoft.com/developer/msbuild/2003">',
@@ -347,17 +288,11 @@ def vcxproj(project, folder_name, modern):
                 f"      <Platform>{p}</Platform>", "    </ProjectConfiguration>"]
     out += ["  </ItemGroup>", '  <PropertyGroup Label="Globals">', f"    <ProjectGuid>{project_guid}</ProjectGuid>",
             f"    <RootNamespace>{project.name}</RootNamespace>"]
-    if modern:
-        # the newest Windows 10 or 11 SDK installed
-        out.append("    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>")
     out += ["  </PropertyGroup>", '  <Import Project="$(VCTargetsPath)\\Microsoft.Cpp.Default.props" />']
     for c, p in configurations:
         kind = "Makefile" if c == MATCHING else project.kind
         out += [f"  <PropertyGroup {condition(c, p)} Label=\"Configuration\">",
                 f"    <ConfigurationType>{kind}</ConfigurationType>", "    <UseDebugLibraries>false</UseDebugLibraries>"]
-        if modern:
-            # whatever Visual Studio opens it: its own toolset
-            out.append("    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>")
         if c == NORMAL:
             out.append("    <CharacterSet>NotSet</CharacterSet>")
         out.append("  </PropertyGroup>")
@@ -404,7 +339,7 @@ def vcxproj(project, folder_name, modern):
             ("AdditionalIncludeDirectories",
              ";".join(from_project(path) for path in project.includes) + ";%(AdditionalIncludeDirectories)"),
             ("PreprocessorDefinitions",
-             ";".join(platform_defines(p, modern) + NORMAL_DEFINES + project.defines) + ";%(PreprocessorDefinitions)"),
+             ";".join(PLATFORM_DEFINES[p] + NORMAL_DEFINES + project.defines) + ";%(PreprocessorDefinitions)"),
             ("Optimization", "MaxSpeed"),
             ("WarningLevel", "Level1"),
             ("RuntimeLibrary", "MultiThreaded"),
@@ -412,9 +347,6 @@ def vcxproj(project, folder_name, modern):
             ("MultiProcessorCompilation", "true"),
             ("PrecompiledHeader", "NotUsing"),
         ]
-        if modern:
-            # cl 13's C++ (no /permissive-), and no /sdl
-            settings += [("ConformanceMode", "false"), ("SDLCheck", "false")]
         if project.settings.get("CompileAs"):
             settings.append(("CompileAs", project.settings["CompileAs"]))
         if project.settings.get("ForcedIncludeFiles"):
@@ -424,13 +356,13 @@ def vcxproj(project, folder_name, modern):
         out += [f"      <{key}>{escape(value)}</{key}>" for key, value in settings]
         out.append("    </ClCompile>")
         if project.kind == "Application":
-            libs = libraries_of(p, modern) + ([LEGACY_STDIO] if modern and p == "Win32" else [])
-            folders = library_folders_of(p, modern)
+            libs = libraries_of(p)
+            folders = PLATFORM_LIBRARY_FOLDERS[p]
             link = [("SubSystem", "Windows"), ("GenerateDebugInformation", "true"),
                     ("AdditionalDependencies", ";".join(libs) + ";%(AdditionalDependencies)"),
                     ("AdditionalLibraryDirectories",
                      ";".join(from_project(path) for path in folders) + ";%(AdditionalLibraryDirectories)"),
-                    ("DelayLoadDLLs", ";".join(delay_loaded(modern)) + ";%(DelayLoadDLLs)")]
+                    ("DelayLoadDLLs", ";".join(DELAY_LOADED) + ";%(DelayLoadDLLs)")]
             if p == "Win32":
                 # DirectX 9.0b's, EAX's and QuickTime's libraries have no safe exception handler tables
                 link.append(("ImageHasSafeExceptionHandlers", "false"))
@@ -463,11 +395,6 @@ def vcxproj(project, folder_name, modern):
                     out.append(f"      <{key}>{escape(value)}</{key}>")
             out.append(f"    </{kind}>")
         out.append("  </ItemGroup>")
-    if modern and project.kind == "Application":
-        for p in PLATFORMS[NORMAL]:
-            out.append(f"  <ItemGroup {condition(NORMAL, p)}>")
-            out += [f"    <CopyFileToFolders Include={attr(UP + dll)} />" for dll in copied_dlls(p)]
-            out.append("  </ItemGroup>")
     if project.references:
         # Normal only: Matching's Makefile builds nothing of theirs
         out.append(f"  <ItemGroup Condition=\"'$(Configuration)'=='{NORMAL}'\">")
@@ -1701,12 +1628,10 @@ def outputs():
     written["vs2005/gtasa.sln"] = solution(("9.00", "# Visual Studio 2005", []), made, "vcproj",
                                            [project.name for project in projects if project.matching])
     # vs2025's are the canonical projects (CANONICAL, #4817), kept by hand: only VS2010's are written
-    for folder_name, modern, version in [
-        ("vs2010", False, ("11.00", "# Visual Studio 2010", [])),
-    ]:
+    for folder_name, version in [("vs2010", ("11.00", "# Visual Studio 2010", []))]:
         made = []
         for project in ordered(normal_projects(paths)):
-            text, project_guid = vcxproj(project, folder_name, modern)
+            text, project_guid = vcxproj(project, folder_name)
             written[f"{folder_name}/{project.name}.vcxproj"] = text
             written[f"{folder_name}/{project.name}.vcxproj.filters"] = filters(project, folder_name)
             # the .vcxproj projects' ProjectReference items are their dependencies
