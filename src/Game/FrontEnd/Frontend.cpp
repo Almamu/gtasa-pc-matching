@@ -1008,15 +1008,18 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
             case MENUOPT_ONOFF_FRAME:
 #if defined(GTA_FIXES)
             {
-                // the frame limit (#4932, Frontend_PC.cpp)
+                // the frame limit (#4932, Frontend_PC.cpp): its number, or uncapped as PC's limiter off, FEM_OFF (no
+                // new text, so every language has it)
                 int32 GetFrameLimit();
-                char limitText[16];
                 if (GetFrameLimit())
-                    sprintf(limitText, "%d FPS", (int)GetFrameLimit());
+                {
+                    char limitText[16];
+                    sprintf(limitText, "%d", (int)GetFrameLimit());
+                    AsciiToGxtChar(limitText, PrintString);
+                    pExtraString = PrintString;
+                }
                 else
-                    strcpy(limitText, "Uncapped");
-                AsciiToGxtChar(limitText, PrintString);
-                pExtraString = PrintString;
+                    pExtraString = TheText.Get("FEM_OFF");
                 break;
             }
 #else

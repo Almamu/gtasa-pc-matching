@@ -32,6 +32,17 @@ static RwIm2DVertex *ToGLVertices(const RwIm2DVertex *vertices, RwInt32 numVerti
         RwUInt32 colour = vertices[i].emissiveColor;
         glVertices[i] = vertices[i];
         glVertices[i].emissiveColor = (colour & 0xff00ff00) | ((colour >> 16) & 0xff) | ((colour & 0xff) << 16);
+        // PC: D3D9 doesn't clip pretransformed vertices (D3DFVF_XYZRHW, the Im2D ones) at the near and far planes, where
+        // GL clips every primitive at its clip space's -w and w, so screen z is held to the depth range, 0 to 1, as
+        // D3D9's depth test sees it. CHud::DrawWeaponIcon draws the weapon's icon with CSprite::RenderOneXLUSprite at a
+        // distance of 1, whose screen z goes below 0 when the camera's near clip is further than that (2 for a flying
+        // ped, CCamera::ImproveNearClip's gFlyingPedNearClip, up to 5 in a plane or helicopter): GL cut the icon, so it
+        // went away on the jet pack, in the air and wherever the camera's collision pushed the near clip out (#4938).
+        // Real D3D9 (the HD 630) and wined3d draw it at a near clip of 2
+        if (glVertices[i].z < 0.0f)
+            glVertices[i].z = 0.0f;
+        else if (glVertices[i].z > 1.0f)
+            glVertices[i].z = 1.0f;
     }
     return glVertices;
 }
