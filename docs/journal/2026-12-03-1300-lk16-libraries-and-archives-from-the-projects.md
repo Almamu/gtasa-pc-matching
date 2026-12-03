@@ -26,8 +26,7 @@
 **Kept, on purpose.** ide/matching.targets stays derived (gen-ide.py writes it from the projects, `--check` holds it)
 rather than a hand-kept generic file. A new unit needs `link7.py --write-response` anyway before the matching link
 has it, so a derived targets file costs nothing more, and MSBuild 4.0 (vs2010) can't share one generic file without
-a per-unit project instance for parallel compiles. `config/link.txt` isn't build order any more (gen-asm.py's list
-of the original's functions, which report.py and gen-units.py read), so it's cfg1's.
+a per-unit project instance for parallel compiles. (`config/link.txt`, gen-asm.py's old list of the original's functions, went with cfg1's #4887.)
 
 **Checked.** The libraries' 61 objects are the same as main's section for section and symbol for symbol, the
 compact exe is 23343eaa..., and every gate passes. VS 2026's MSBuild builds the solution's Matching on the Windows
