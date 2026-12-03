@@ -29,9 +29,10 @@ match the Windows build under wine ([Side by side](#side-by-side-with-the-window
 
 **Checked on real Windows** (#4735, [Real Windows results](#real-windows-results-4735)): the 16 scenes on real D3D9
 on a GTX 1050 and an HD 630 agree with the port to 0.2-1.4 levels (8x8 means), closer than wine did. Fog and texture
-filtering match, PC's full-screen exclusive mode and Alt+Tab work, and saves move both ways. **What remains** on
-#4735: the gamma ramp seen by eye, the post effects that the hook can't force yet, and an underwater scene. Every other sub-issue
-of #4427 is done.
+filtering match, PC's full-screen exclusive mode and Alt+Tab work, the post effects and underwater match, and saves
+move both ways. The 3D sounds pan with DirectSound's software-3D law (#4771), within 0.2 dB of real DirectSound in all
+28 cases, and the gamma ramp was judged fine by eye by the user on the laptop (2026-12-03). #4735 is closed; every
+other sub-issue of #4427 is done.
 
 ## Troubleshooting
 
@@ -1318,7 +1319,8 @@ wine on the same commit, for three scenes (8x8 means): grove-noon wine/port 1.0,
   before the ramp, so it doesn't show it. GDI's `GetDeviceGammaRamp` of the display reads identity in every run,
   even at 0 and 384. D3D9's `SetGammaRamp` in full screen doesn't reach GDI's ramp on Windows 11, so a program can't
   read whether the panel applies it. It has to be seen by eye: move the menu's brightness slider in full screen on
-  the laptop. The port's ramp is still checked only against PC's formula.
+  the laptop. The port's ramp is still checked only against PC's formula. **Seen by eye** by the user on the laptop
+  (2026-12-03): it looks fine.
 - **Post effects** (#4453): the colour filter is in every frame above and matches. The darkness filter, forced, is
   0.5 apart. Night vision, infrared, heat haze and the speed blur set in the hook's frame didn't show in either build
   (both agree, 1.0-1.8). The cause was the intro cutscene left running behind the scene, not a reset; see "Post
@@ -1618,6 +1620,25 @@ listener's top, -z in the game's coordinates):
   (so the mono 2D row matches too). The gains ramp from one mixer block to the next. With EAX, the -4.8 dB is a filter
   on the dry path only, so the send to FXSlot0 keeps the level the mono source's send had. The port's column is
   `dslevels.py` on OpenAL Soft's wave writer: every case within 0.2 dB of Windows.
+- **Measured again on main** (2026-12-03, snd1, at 1c264e669, after #4846's changes to `dsound_openal.cpp`):
+  `dslevels.py` gives the "since #4771" column again to 0.1 dB (2D 0.0 / 0.0; ahead -7.8 / -7.8; 90° right 10 m
+  silent / -4.8; 90° left 10 m -4.8 / silent; behind -7.8 / -7.8; 90° right 1 m -10.0 / -6.4; 45° right -10.1 / -6.3).
+- **A sound that seems to swap speakers** (user, 2026-12-03: now and then, with different sounds). Not reproduced
+  in the layer: on the wave writer, 40 short 3D sounds back to back on new buffers (as `CAEStaticChannel` makes one
+  per sound: created at the origin, positioned, then played at `Service`) alternating 5 m left and right, a looped
+  sound at the listener with 5 cm of jitter a frame, one orbiting at 3 m and one still at 0.36 m each come out
+  steady in every 5 ms block: each new sound starts at its own side, the jittered and near ones stay centred, the
+  orbit pans smoothly. The game's own positions (`SetPosition` traced through a 150 s `GTASA_PORT_PLAY` run) show
+  no sound within 60 m whose pan jumps by more than 0.8 between frames. The game positions its sounds once a frame
+  (`CAESoundManager::Service`, then `CommitDeferredSettings`) and sets the listener once
+  (`InitialisePrimaryBuffer`), so applying DirectSound's deferred settings at once changes nothing it hears. One
+  difference from PC's software path remains: **EAX's reverb**, which PC gave only with an EAX card. Its tail
+  reaches both speakers, alternating by a few dB from one 20 ms block to the next, and at a Room of 0 mB it's as loud
+  as the dry sound (a 50 ms burst at 90° right: GENERIC's tail -31 / -32 dB against the direct -30 dB in the right
+  channel; SEWERPIPE's -25 / -27), so a sound panned to one side is heard again from the other. In the 150 s run the
+  game set Rooms of -1000 and -1200 mB (environments 2 and 4: a tail about 10 dB lower) and -10000 (none) for the
+  rest. `GTASA_PORT_EAX=0` plays as PC
+  without an EAX card; if the swapping goes with it, the reverb is the cause.
 
 **grove-rain's haze goes with the frame rate, on PC as in the port** (#4799, lx48). On the laptop grove-rain was much
 hazier than the port and wine (#4798): frame means 137 (GTX 1050, 90 fps) and 125 (HD 630, 81 fps) against 96 and 103
@@ -1662,7 +1683,7 @@ at each rate, lightning flashes (mean over 170) left out:
 With the fix the haze is the same from 25 fps to no limit (medians 95.5-98.1); without it, it grows with the frame
 rate as before. The laptop's D3D9 frames (#4798, 81 and 90 fps) were with PC's exe, so they keep the hazy look.
 
-Also still open: the gamma ramp by eye.
+The gamma ramp, the last item, was judged fine by eye by the user (2026-12-03).
 
 ### Every build and renderer against D3D9 (#4689)
 
