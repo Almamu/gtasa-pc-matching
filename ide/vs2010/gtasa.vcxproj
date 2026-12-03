@@ -771,7 +771,6 @@
     <ClInclude Include="..\..\src\Game\precompiled_maths.h" />
     <ClInclude Include="..\..\src\Game\precompiled_mfirst.h" />
     <ClInclude Include="..\..\src\Game\precompiled_mtimer.h" />
-    <ClInclude Include="..\..\src\Game\precompiled_pipes.h" />
     <ClInclude Include="..\..\src\Game\precompiled_placeable.h" />
     <ClInclude Include="..\..\src\Game\precompiled_script.h" />
     <ClInclude Include="..\..\src\Game\precompiled_short.h" />

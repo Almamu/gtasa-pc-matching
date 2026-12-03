@@ -3951,7 +3951,10 @@ and AEFrontendAudioEntity.cpp (AddAudioEvent, which waited for CAESound(), in pl
 that comes out closer, trades 5 copies for 2 own functions and isn't on it. No other file is to be added without the
 same measurements, and it isn't a per-file flag mechanism: a file that matches only under other flags is still a clue
 to its source. AEWaterCannonAudioEntity.cpp has left the list (pch1, #4885, 2026-12-03): on today's precompiled.h its
-CAESound::SetEnvironment caller is in place, with the same bytes and `.bss`.
+CAESound::SetEnvironment caller is in place, with the same bytes and `.bss`. Nine more have left it with a large header
+read first for its IL (FAKEMATCH #4918): AnimBlendHierarchy, AnimBlendSequence, RpAnimBlendClump, AEFrontendAudioEntity,
+AETwinLoopSoundManager, Matrix, Quaternion, CustomBuildingPipeline and VehicleAnimGroupData. Five are left:
+AnimBlendAssocGroup, AnimBlendAssociation, cutscenecamera, CarFXRenderer and PC_PlantsMgr_overlay.
 
 **One precompiled header** (user, 2026-12-03, #4885). A VS.NET 2002 project has one `.pch`, so the extra headers
 (`src/Game/precompiled_*.h`, each with its creator in ide/pch/ and its units' `PrecompiledHeaderFile`) are being folded
@@ -3964,7 +3967,9 @@ symbols (tagged FAKEMATCH under the end game's standing approval). A header the 
 precompiled.h's list gives the same symbol numbers when the unit includes it first. Folded so far: taskgoto,
 controllerconfig, stats, 2deffect and building (Building.cpp reads Pools.h after `<ios>`, the original's layout), and
 QuadTree, Frontend_PC, Gangs and ClothesBuilder have left the maths, empty and short headers. fluff and WeaponInfo have
-left the empty header with Entity.h read earlier (pch1, journals 2026-12-03-*-pch1-*).
+left the empty header with Entity.h read earlier, and ColModel, font, Timer and CustomBuildingDNPipeline (with
+precompiled_pipes.h) are on precompiled.h with an IL-only include (FAKEMATCH #4918) (pch1, journals
+2026-12-03-*-pch1-*).
 
 ## Inline copies and function order
 

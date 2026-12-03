@@ -2092,9 +2092,6 @@
     <ClInclude Include="..\..\src\Game\precompiled_mtimer.h">
       <Filter>src\Game</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\Game\precompiled_pipes.h">
-      <Filter>src\Game</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\src\Game\precompiled_placeable.h">
       <Filter>src\Game</Filter>
     </ClInclude>
@@ -2506,9 +2503,6 @@
       <Filter>ide\pch</Filter>
     </ClCompile>
     <ClCompile Include="..\pch\precompiled_mtimer.cpp">
-      <Filter>ide\pch</Filter>
-    </ClCompile>
-    <ClCompile Include="..\pch\precompiled_pipes.cpp">
       <Filter>ide\pch</Filter>
     </ClCompile>
     <ClCompile Include="..\pch\precompiled_placeable.cpp">

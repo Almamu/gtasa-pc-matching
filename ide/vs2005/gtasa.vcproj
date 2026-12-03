@@ -474,36 +474,6 @@
 					</FileConfiguration>
 				</File>
 				<File
-					RelativePath="..\..\ide\pch\precompiled_pipes.cpp"
-					>
-					<FileConfiguration
-						Name="Matching|Win32"
-						>
-						<Tool
-							Name="VCCustomBuildTool"
-							Description="cl 13 precompiled_pipes.cpp"
-							CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled_pipes.h /Yc /Fpbuild\pch\gtasa_pipes.pch /Fobuild\pch\gtasa_pipes.obj ide\pch\precompiled_pipes.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
-							Outputs="$(ProjectDir)..\..\build\pch\gtasa_pipes.pch;$(ProjectDir)..\..\build\pch\gtasa_pipes.obj"
-						/>
-					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|Win32"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
-				</File>
-				<File
 					RelativePath="..\..\ide\pch\precompiled_placeable.cpp"
 					>
 					<FileConfiguration
@@ -1261,7 +1231,8 @@
 							<Tool
 								Name="VCCustomBuildTool"
 								Description="cl 13 AnimBlendHierarchy.cpp"
-								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /Fobuild\src\src_Game_Animation_AnimBlendHierarchy.obj src\Game\Animation\AnimBlendHierarchy.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Animation_AnimBlendHierarchy.obj src\Game\Animation\AnimBlendHierarchy.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa.pch"
 								Outputs="$(ProjectDir)..\..\build\src\src_Game_Animation_AnimBlendHierarchy.obj"
 							/>
 						</FileConfiguration>
@@ -1302,7 +1273,8 @@
 							<Tool
 								Name="VCCustomBuildTool"
 								Description="cl 13 AnimBlendSequence.cpp"
-								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /Fobuild\src\src_Game_Animation_AnimBlendSequence.obj src\Game\Animation\AnimBlendSequence.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Animation_AnimBlendSequence.obj src\Game\Animation\AnimBlendSequence.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa.pch"
 								Outputs="$(ProjectDir)..\..\build\src\src_Game_Animation_AnimBlendSequence.obj"
 							/>
 						</FileConfiguration>
@@ -1464,7 +1436,8 @@
 							<Tool
 								Name="VCCustomBuildTool"
 								Description="cl 13 RpAnimBlendClump.cpp"
-								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /Fobuild\src\src_Game_Animation_RpAnimBlendClump.obj src\Game\Animation\RpAnimBlendClump.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Animation_RpAnimBlendClump.obj src\Game\Animation\RpAnimBlendClump.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa.pch"
 								Outputs="$(ProjectDir)..\..\build\src\src_Game_Animation_RpAnimBlendClump.obj"
 							/>
 						</FileConfiguration>
@@ -1774,7 +1747,8 @@
 							<Tool
 								Name="VCCustomBuildTool"
 								Description="cl 13 AEFrontendAudioEntity.cpp"
-								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /Fobuild\src\src_Game_Audio_AEFrontendAudioEntity.obj src\Game\Audio\AEFrontendAudioEntity.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Audio_AEFrontendAudioEntity.obj src\Game\Audio\AEFrontendAudioEntity.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa.pch"
 								Outputs="$(ProjectDir)..\..\build\src\src_Game_Audio_AEFrontendAudioEntity.obj"
 							/>
 						</FileConfiguration>
@@ -2100,7 +2074,8 @@
 							<Tool
 								Name="VCCustomBuildTool"
 								Description="cl 13 AETwinLoopSoundManager.cpp"
-								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /Fobuild\src\src_Game_Audio_AETwinLoopSoundManager.obj src\Game\Audio\AETwinLoopSoundManager.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Audio_AETwinLoopSoundManager.obj src\Game\Audio\AETwinLoopSoundManager.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa.pch"
 								Outputs="$(ProjectDir)..\..\build\src\src_Game_Audio_AETwinLoopSoundManager.obj"
 							/>
 						</FileConfiguration>
@@ -2614,8 +2589,8 @@
 							<Tool
 								Name="VCCustomBuildTool"
 								Description="cl 13 ColModel.cpp"
-								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled_empty.h /YuGame/precompiled_empty.h /Fpbuild\pch\gtasa_empty.pch /Fobuild\src\src_Game_Collision_ColModel.obj src\Game\Collision\ColModel.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
-								AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa_empty.pch"
+								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Collision_ColModel.obj src\Game\Collision\ColModel.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa.pch"
 								Outputs="$(ProjectDir)..\..\build\src\src_Game_Collision_ColModel.obj"
 							/>
 						</FileConfiguration>
@@ -4364,8 +4339,8 @@
 							<Tool
 								Name="VCCustomBuildTool"
 								Description="cl 13 Timer.cpp"
-								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled_handy.h /YuGame/precompiled_handy.h /Fpbuild\pch\gtasa_handy.pch /Fobuild\src\src_Game_Core_Timer.obj src\Game\Core\Timer.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
-								AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa_handy.pch"
+								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Core_Timer.obj src\Game\Core\Timer.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa.pch"
 								Outputs="$(ProjectDir)..\..\build\src\src_Game_Core_Timer.obj"
 							/>
 						</FileConfiguration>
@@ -5170,7 +5145,8 @@
 							<Tool
 								Name="VCCustomBuildTool"
 								Description="cl 13 Matrix.cpp"
-								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /Fobuild\src\src_Game_Maths_Matrix.obj src\Game\Maths\Matrix.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Maths_Matrix.obj src\Game\Maths\Matrix.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa.pch"
 								Outputs="$(ProjectDir)..\..\build\src\src_Game_Maths_Matrix.obj"
 							/>
 						</FileConfiguration>
@@ -5188,7 +5164,8 @@
 							<Tool
 								Name="VCCustomBuildTool"
 								Description="cl 13 Quaternion.cpp"
-								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /Fobuild\src\src_Game_Maths_Quaternion.obj src\Game\Maths\Quaternion.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Maths_Quaternion.obj src\Game\Maths\Quaternion.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa.pch"
 								Outputs="$(ProjectDir)..\..\build\src\src_Game_Maths_Quaternion.obj"
 							/>
 						</FileConfiguration>
@@ -6019,8 +5996,8 @@
 								<Tool
 									Name="VCCustomBuildTool"
 									Description="cl 13 CustomBuildingDNPipeline.cpp"
-									CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled_pipes.h /YuGame/precompiled_pipes.h /Fpbuild\pch\gtasa_pipes.pch /Fobuild\src\src_Game_Pipes_MBR_CustomBuildingDNPipeline.obj src\Game\Pipes\MBR\CustomBuildingDNPipeline.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
-									AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa_pipes.pch"
+									CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Pipes_MBR_CustomBuildingDNPipeline.obj src\Game\Pipes\MBR\CustomBuildingDNPipeline.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+									AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa.pch"
 									Outputs="$(ProjectDir)..\..\build\src\src_Game_Pipes_MBR_CustomBuildingDNPipeline.obj"
 								/>
 							</FileConfiguration>
@@ -6038,7 +6015,8 @@
 								<Tool
 									Name="VCCustomBuildTool"
 									Description="cl 13 CustomBuildingPipeline.cpp"
-									CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /Fobuild\src\src_Game_Pipes_MBR_CustomBuildingPipeline.obj src\Game\Pipes\MBR\CustomBuildingPipeline.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+									CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Pipes_MBR_CustomBuildingPipeline.obj src\Game\Pipes\MBR\CustomBuildingPipeline.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+									AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa.pch"
 									Outputs="$(ProjectDir)..\..\build\src\src_Game_Pipes_MBR_CustomBuildingPipeline.obj"
 								/>
 							</FileConfiguration>
@@ -6435,8 +6413,8 @@
 							<Tool
 								Name="VCCustomBuildTool"
 								Description="cl 13 font.cpp"
-								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled_empty.h /YuGame/precompiled_empty.h /Fpbuild\pch\gtasa_empty.pch /Fobuild\src\src_Game_Renderer_font.obj src\Game\Renderer\font.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
-								AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa_empty.pch"
+								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Renderer_font.obj src\Game\Renderer\font.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa.pch"
 								Outputs="$(ProjectDir)..\..\build\src\src_Game_Renderer_font.obj"
 							/>
 						</FileConfiguration>
@@ -8221,7 +8199,8 @@
 							<Tool
 								Name="VCCustomBuildTool"
 								Description="cl 13 VehicleAnimGroupData.cpp"
-								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /Fobuild\src\src_Game_Vehicles_VehicleAnimGroupData.obj src\Game\Vehicles\VehicleAnimGroupData.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Vehicles_VehicleAnimGroupData.obj src\Game\Vehicles\VehicleAnimGroupData.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa.pch"
 								Outputs="$(ProjectDir)..\..\build\src\src_Game_Vehicles_VehicleAnimGroupData.obj"
 							/>
 						</FileConfiguration>
@@ -8550,10 +8529,6 @@
 				</File>
 				<File
 					RelativePath="..\..\src\Game\precompiled_mtimer.h"
-					>
-				</File>
-				<File
-					RelativePath="..\..\src\Game\precompiled_pipes.h"
 					>
 				</File>
 				<File

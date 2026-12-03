@@ -173,21 +173,13 @@
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="..\..\src\Game\Animation\AnimBlendClumpData.cpp" />
-    <!-- 4 to 0; FindSequence (ex 0x123) can't pass any .pch (pch6) -->
-    <ClCompile Include="..\..\src\Game\Animation\AnimBlendHierarchy.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Animation\AnimBlendHierarchy.cpp" />
     <!-- NO_PCH_UNITS' (copies 9 to 3 without the .pch, pcho): 1 to 0, InitSlerp -->
     <ClCompile Include="..\..\src\Game\Animation\AnimBlendNode.cpp">
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_maths.h</PrecompiledHeaderFile>
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_maths.h</ForcedIncludeFiles>
     </ClCompile>
-    <!-- 1 to 0; held on its own header's accessors (pch5) -->
-    <ClCompile Include="..\..\src\Game\Animation\AnimBlendSequence.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Animation\AnimBlendSequence.cpp" />
     <!-- 4 to 1 -->
     <ClCompile Include="..\..\src\Game\Animation\AnimBlendUpdate.cpp">
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_empty.h</PrecompiledHeaderFile>
@@ -206,11 +198,7 @@
     <ClCompile Include="..\..\src\Game\Animation\CutsceneMgr_overlay.cpp" />
     <ClCompile Include="..\..\src\Game\Animation\MemoryHeap.cpp" />
     <ClCompile Include="..\..\src\Game\Animation\RpAnimBlend.cpp" />
-    <!-- 1 to 0; held on GetHashKey (pch5) -->
-    <ClCompile Include="..\..\src\Game\Animation\RpAnimBlendClump.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Animation\RpAnimBlendClump.cpp" />
     <ClCompile Include="..\..\src\Game\Audio\AEAmbienceTrackManager.cpp" />
     <ClCompile Include="..\..\src\Game\Audio\AEAudioChannel.cpp" />
     <ClCompile Include="..\..\src\Game\Audio\AEAudioEntity.cpp" />
@@ -223,11 +211,7 @@
     <ClCompile Include="..\..\src\Game\Audio\AEDoorAudioEntity.cpp" />
     <ClCompile Include="..\..\src\Game\Audio\AEExplosionAudioEntity.cpp" />
     <ClCompile Include="..\..\src\Game\Audio\AEFireAudioEntity.cpp" />
-    <!-- 1 to 0; AddAudioEvent held on CAESound(), no .bss (pcho) -->
-    <ClCompile Include="..\..\src\Game\Audio\AEFrontendAudioEntity.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Audio\AEFrontendAudioEntity.cpp" />
     <ClCompile Include="..\..\src\Game\Audio\AEGlobalWeaponAudioEntity.cpp" />
     <ClCompile Include="..\..\src\Game\Audio\AEPCBankLoader.cpp" />
     <ClCompile Include="..\..\src\Game\Audio\AEPCTrackLoader.cpp" />
@@ -256,11 +240,7 @@
     <ClCompile Include="..\..\src\Game\Audio\AEStreamingDecoder.cpp" />
     <ClCompile Include="..\..\src\Game\Audio\AEStreamThread.cpp" />
     <ClCompile Include="..\..\src\Game\Audio\AEStreamTransformer.cpp" />
-    <!-- 2 to 0; held on CAESound's setters (pch5) -->
-    <ClCompile Include="..\..\src\Game\Audio\AETwinLoopSoundManager.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Audio\AETwinLoopSoundManager.cpp" />
     <!-- precompiled.h's: 1 to 0, CFileMgr::GetCurrentDirectory, with FileMgr.h after CUserTracksStuff::SetScanState -->
     <ClCompile Include="..\..\src\Game\Audio\AEUserRadioTrackManager.cpp">
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_vtimer.h</PrecompiledHeaderFile>
@@ -303,11 +283,7 @@
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_collision.h</ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="..\..\src\Game\Collision\CollisionPlugin.cpp" />
-    <!-- 1 to 0 -->
-    <ClCompile Include="..\..\src\Game\Collision\ColModel.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_empty.h</PrecompiledHeaderFile>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_empty.h</ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Collision\ColModel.cpp" />
     <ClCompile Include="..\..\src\Game\Collision\ColPoint.cpp" />
     <ClCompile Include="..\..\src\Game\Collision\ColSphere.cpp" />
     <!-- precompiled.h's: 1 to 0, CColStore::GetSize after CColModel::GetLevel, with no change to the unit (ColStore.h
@@ -515,13 +491,7 @@
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_maths.h</PrecompiledHeaderFile>
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_maths.h</ForcedIncludeFiles>
     </ClCompile>
-    <!-- precompiled.h's: own functions out of place 0 to 0 with UpdateVariables calling CMaths::Min, which gives 1 under
-         precompiled.h (UpdateVariables waits to the end of the unit) and under every other header that precompiles
-         Timer.h (frm's rule T1) -->
-    <ClCompile Include="..\..\src\Game\Core\Timer.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_handy.h</PrecompiledHeaderFile>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_handy.h</ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Core\Timer.cpp" />
     <ClCompile Include="..\..\src\Game\Core\user.cpp" />
     <ClCompile Include="..\..\src\Game\Core\Wanted.cpp" />
     <!-- precompiled.h's: 1 to 0, GetCutsceneObject, with CutsceneMgr.h after TaskAttack.h -->
@@ -581,16 +551,8 @@
     <ClCompile Include="..\..\src\Game\jpeg\jpeg.cpp" />
     <ClCompile Include="..\..\src\Game\Maths\EulerAng.cpp" />
     <ClCompile Include="..\..\src\Game\Maths\Maths.cpp" />
-    <!-- 9 to 2; held on CMaths::Cos, CMatrix() (pch5, pch6) -->
-    <ClCompile Include="..\..\src\Game\Maths\Matrix.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></ForcedIncludeFiles>
-    </ClCompile>
-    <!-- 1 to 0; held on CMaths' and CQuaternion's inlines (pch5) -->
-    <ClCompile Include="..\..\src\Game\Maths\Quaternion.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Maths\Matrix.cpp" />
+    <ClCompile Include="..\..\src\Game\Maths\Quaternion.cpp" />
     <ClCompile Include="..\..\src\Game\Maths\Vector.cpp" />
     <ClCompile Include="..\..\src\Game\ModelInfo\AtomicModelInfo.cpp" />
     <ClCompile Include="..\..\src\Game\ModelInfo\BaseModelInfo.cpp" />
@@ -644,17 +606,8 @@
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="..\..\src\Game\Pipes\CustomBuildingRenderer.cpp" />
-    <!-- precompiled.h's: 2 to 0, CBMATFX_GET_PASS_CFG and CBMATFX_SET_PASS_CFG (5d5e20, 5d5e30), with no change to the
-         unit (moving its include of CustomPipelinesCommon.h to any later line gives 2, rw3) -->
-    <ClCompile Include="..\..\src\Game\Pipes\MBR\CustomBuildingDNPipeline.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_pipes.h</PrecompiledHeaderFile>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_pipes.h</ForcedIncludeFiles>
-    </ClCompile>
-    <!-- 2 to 0; held on CustomEnvMapPipeMaterialData's accessors (pch6) -->
-    <ClCompile Include="..\..\src\Game\Pipes\MBR\CustomBuildingPipeline.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Pipes\MBR\CustomBuildingDNPipeline.cpp" />
+    <ClCompile Include="..\..\src\Game\Pipes\MBR\CustomBuildingPipeline.cpp" />
     <ClCompile Include="..\..\src\Game\Pipes\MBR\CustomCarEnvMapPipeline.cpp" />
     <ClCompile Include="..\..\src\Game\Pipes\MBR\CustomPipelinesCommon.cpp" />
     <ClCompile Include="..\..\src\Game\Pipes\PC_GrassRenderer.cpp" />
@@ -677,11 +630,7 @@
     <ClCompile Include="..\..\src\Game\Renderer\CustomRoadsignMgr.cpp" />
     <ClCompile Include="..\..\src\Game\Renderer\Draw.cpp" />
     <ClCompile Include="..\..\src\Game\Renderer\fluff.cpp" />
-    <!-- PrintChar in place (own 1 to 0); .bss proves /Yu (pchm2) -->
-    <ClCompile Include="..\..\src\Game\Renderer\font.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_empty.h</PrecompiledHeaderFile>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_empty.h</ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Renderer\font.cpp" />
     <ClCompile Include="..\..\src\Game\Renderer\glass.cpp" />
     <ClCompile Include="..\..\src\Game\Renderer\gridref.cpp" />
     <ClCompile Include="..\..\src\Game\Renderer\lightning.cpp" />
@@ -810,11 +759,7 @@
     <ClCompile Include="..\..\src\Game\Vehicles\train.cpp" />
     <ClCompile Include="..\..\src\Game\Vehicles\Transmission.cpp" />
     <ClCompile Include="..\..\src\Game\Vehicles\Vehicle.cpp" />
-    <!-- 1 to 0; held on CMaths::Pow, GetAnimSequence (pch5) -->
-    <ClCompile Include="..\..\src\Game\Vehicles\VehicleAnimGroupData.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Vehicles\VehicleAnimGroupData.cpp" />
     <ClCompile Include="..\..\src\Game\Vehicles\WaterCreatures.cpp" />
     <ClCompile Include="..\..\src\Game\Vehicles\WaterLevel.cpp" />
     <ClCompile Include="..\..\src\Game\VU\CustomGrassPipe\PlantSurfPropMgr.cpp" />
@@ -954,20 +899,6 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></PrecompiledHeaderFile>
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_mtimer.h</ForcedIncludeFiles>
-    </ClCompile>
-    <!-- Matching: Game/precompiled_pipes.h's precompiled header (/Yc through the pragma), for the units that name it.
-         the units compiled with /FI and /Yu of PIPES_PCH_HEADER, a precompiled header that holds PCH_HEADER's headers with
-         CustomPipelinesCommon.h right before CustomCarEnvMapPipeline.h, made and used as EMPTY_PCH_HEADER is (#4475): a
-         precompiled inline's copy comes out where the unit's own IL passes the inline's offset in the .pch
-         (docs/symptoms/2026-11-25-1428-*), so CustomPipelinesCommon.h's records between CompressedFloat.h's and
-         CustomCarEnvMapPipeline.h's put CustomBuildingDNPipeline.obj's CBMATFX_GET/SET_PASS_CFG copies between theirs, as
-         the original's run has them. .bss the same. The numbers are copies out of order (seq2), the list each came from to
-         this one, on 295622c10. Journal: docs/journal/2026-12-01-*-cen13-* -->
-    <ClCompile Include="..\pch\precompiled_pipes.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)'=='Normal'">true</ExcludedFromBuild>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Create</PrecompiledHeader>
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></PrecompiledHeaderFile>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_pipes.h</ForcedIncludeFiles>
     </ClCompile>
     <!-- Matching: Game/precompiled_placeable.h's precompiled header (/Yc through the pragma), for the units that name it.
          the units compiled with /FI and /Yu of PLACEABLE_PCH_HEADER, a fifth precompiled header that holds the maths headers
@@ -1337,7 +1268,6 @@
     <ClInclude Include="..\..\src\Game\precompiled_maths.h" />
     <ClInclude Include="..\..\src\Game\precompiled_mfirst.h" />
     <ClInclude Include="..\..\src\Game\precompiled_mtimer.h" />
-    <ClInclude Include="..\..\src\Game\precompiled_pipes.h" />
     <ClInclude Include="..\..\src\Game\precompiled_placeable.h" />
     <ClInclude Include="..\..\src\Game\precompiled_script.h" />
     <ClInclude Include="..\..\src\Game\precompiled_short.h" />
