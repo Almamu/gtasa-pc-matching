@@ -3734,6 +3734,25 @@ void CCam::ProcessPedsDeadBaby()
     if (TheCamera.pTargetEntity->GetIsTypePed())
     {
         ((CPed *)TheCamera.pTargetEntity)->GetBonePosition(PlayerPosition, BONETAG_SPINE1, true);
+#if defined(GTA_FIXES)
+        // A fix of PC's own bug (#4741, GTA_FIXES: docs/decompiling.md): a dead ped's spine bone can end up level with
+        // or a few millimetres under the ground's collision (on the steps of County General's walkway: spine at 12.893,
+        // collision at 12.900). AvoidTheGeometry's line from the spine to the camera, 2 m up, then hits the ground at
+        // its start (the triangle test is two-sided), so the camera goes to the ground, and from there its rise and
+        // waft tests, spheres that touch the ground, never let it go: the whole WASTED sequence is drawn from the
+        // ground plane, looking down at what's under the world, a flat screen of the fog colour. A surface over the
+        // spine, up to 0.25 m, now lifts it 0.1 m over that surface (where a lying ped's spine is, 0.1 m over the
+        // ground), so the line starts above it
+        {
+            CColPoint colPoint;
+            CEntity *pHitEntity = NULL;
+            CWorld::pIgnoreEntity = TheCamera.pTargetEntity;
+            if (CWorld::ProcessLineOfSight(PlayerPosition + CVector(0.0f, 0.0f, 0.25f), PlayerPosition, colPoint,
+                                           pHitEntity, true, false, false, true, false, false, true, false))
+                PlayerPosition.z = colPoint.GetPosition().z + 0.1f;
+            CWorld::pIgnoreEntity = NULL;
+        }
+#endif
     }
     else if (TheCamera.pTargetEntity->GetIsTypeVehicle())
     {
