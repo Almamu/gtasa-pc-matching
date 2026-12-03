@@ -123,12 +123,12 @@ void CDarkel::DrawMessages()
             sprintf(gString, "%d:%02d", TimeLeft / 60000, TimeLeft % 60000 / 1000);
             AsciiToGxtChar(gString, gGxtString);
             if (TimeLeft > DARKEL_TIMER_FLASH_TIME || FLASH_EVERY_N_FRAME(1))
-                CFont::PrintString(HUD_RIGHT_X(HUD_RIGHT_MARGIN), fTimeY, gGxtString);
+                CFont::PrintString(HUD_RIGHT_X(HUD_PLAYERINFO_RIGHT_MARGIN), fTimeY, gGxtString);
         }
 
         sprintf(gString, "%d", KillsNeeded >= 0 ? KillsNeeded : 0);
         AsciiToGxtChar(gString, gGxtString);
-        CFont::PrintString(HUD_RIGHT_X(HUD_RIGHT_MARGIN), fKillsY, gGxtString);
+        CFont::PrintString(HUD_RIGHT_X(HUD_PLAYERINFO_RIGHT_MARGIN), fKillsY, gGxtString);
         break;
     }
     case DARKSTAT_FRENZYPASSED:

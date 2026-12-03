@@ -44,40 +44,8 @@ typedef enum
 #define HUD_FLASH_RADAR 8
 #define HUD_FLASH_BREATH 10
 
-// The HUD items' places and sizes on the 640 x 448 screen that SCALE_HUD_X and SCALE_HUD_Y scale from, the x's
-// measured from the screen's right edge. Real names unknown: Android's HUD is the touch widgets', and PC's literals
-// have no names in libGTASA's DWARF
-#define HUD_RIGHT_MARGIN 32.0f  // real name unknown: the clock's, the money's and the weapon icon's right edge
-#define HUD_CLOCK_Y 22.0f  // real name unknown
-#define HUD_MONEY_Y 89.0f  // real name unknown
-#define HUD_NUMBERS_SCALE_X 0.55f  // real name unknown: the clock's and the money's font scale
-#define HUD_NUMBERS_SCALE_Y 1.1f  // real name unknown
-#define HUD_HEALTH_X 141.0f  // real name unknown
-#define HUD_HEALTH_Y 77.0f  // real name unknown
-#define HUD_ARMOUR_X 94.0f  // real name unknown
-#define HUD_ARMOUR_Y 48.0f  // real name unknown
-#define HUD_BREATH_X 94.0f  // real name unknown
-#define HUD_BREATH_Y 62.0f  // real name unknown
-#define HUD_HEALTH_BAR_WIDTH 109.0f  // real name unknown: at the default maximum health
-#define HUD_ARMOUR_BAR_WIDTH 62.0f  // real name unknown
-#define HUD_BREATH_BAR_WIDTH 62.0f  // real name unknown
-#define HUD_BAR_HEIGHT 9.0f  // real name unknown: the health, armour and breath bars'
-#define HUD_WEAPON_Y 20.0f  // real name unknown: the weapon icon's top
-#define HUD_WEAPON_ICON_WIDTH 47.0f  // real name unknown
-#define HUD_WEAPON_ICON_HEIGHT 58.0f  // real name unknown
-#define HUD_AMMO_Y_OFFSET 43.0f  // real name unknown: the ammo count, below the weapon icon's top
-// the second player's (a co-op game's), below the first's
-#define HUD_PLAYER2_HEALTH_Y 194.0f  // real name unknown
-#define HUD_PLAYER2_ARMOUR_Y 164.0f  // real name unknown
-#define HUD_PLAYER2_BREATH_Y 179.0f  // real name unknown
-#define HUD_PLAYER2_WEAPON_Y 138.0f  // real name unknown
-#define HUD_PLAYER2_WEAPON_X_OFFSET 111.0f  // real name unknown: in pixels, unscaled
-// the wanted stars, right to left from HUD_WANTED_X
-#define HUD_WANTED_X 29.0f  // real name unknown
-#define HUD_WANTED_Y 114.0f  // real name unknown
-#define HUD_WANTED_STAR_SPACING 18.0f  // real name unknown
-#define HUD_WANTED_SCALE_X 0.605f  // real name unknown
-#define HUD_WANTED_SCALE_Y 1.21f  // real name unknown
+// The player info's places and sizes (HUD_PLAYERINFO_*) are in Core/dma.h's shared helpers. The wanted stars:
+// how many, and how long they flash after the level changes
 #define HUD_NUM_WANTED_STARS 6  // real name unknown
 #define HUD_WANTED_FLASH_TIME 2000  // real name unknown: the stars flash this long (ms) after the level changes
 
