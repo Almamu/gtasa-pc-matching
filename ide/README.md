@@ -5,9 +5,9 @@ configurations (the user's, 2026-12-02):
 
 - **Matching** (Win32 only: there's no 64-bit original): the original's tools from `deps\` (cl 13 for the game, VC6
   SP5 for RenderWare, ML 7 and VS.NET 2002's LINK 7.0) make the compact and normal exes the repository is held to.
-  In vs2025 MSBuild runs those tools itself ([below](#vs2025-msbuild-runs-the-original-tools-4821)), with Python only
-  for the compact exe's post-link step; vs2010 and vs2005 run the repository's Python build (`ide\ide.cmd` →
-  `tools\ide.py`), for now.
+  In vs2025 and vs2010 MSBuild runs those tools itself, in parallel
+  ([below](#vs2025-and-vs2010-msbuild-runs-the-original-tools-4821)), with Python only for the SecuROM pass; vs2005
+  runs the repository's Python build (`ide\ide.cmd` → `tools\ide.py`), as VCBuild has no MSBuild targets.
 - **Normal** (**Win32** and **x64**): the game built by the IDE's own compiler, as any Visual Studio project is: the
   source files, include folders, defines and libraries are in the project files, and Visual Studio compiles and links
   them itself. No Python, no build events, no custom build steps, nothing generated at build time. Build, get
@@ -15,8 +15,8 @@ configurations (the user's, 2026-12-02):
 
 | Folder | Open | For | Matching | Normal |
 |---|---|---|---|---|
-| `vs2025/` | `gtasa.sln` (`.vcxproj` projects) | Visual Studio 2012 and later: 2017, 2019, 2022, 2026 | MSBuild targets running deps\'s tools (`matching.targets`) | the installed Visual Studio's own toolset and newest Windows 10/11 SDK |
-| `vs2010/` | `gtasa.sln` (`.vcxproj`, ToolsVersion 4.0) | Visual Studio 2010 | NMake project | VC10 (`v100`) |
+| `vs2025/` | `gtasa.sln` (`.vcxproj` projects) | Visual Studio 2012 and later: 2017, 2019, 2022, 2026 | MSBuild targets running deps\'s tools (`ide\matching.targets`) | the installed Visual Studio's own toolset and newest Windows 10/11 SDK |
+| `vs2010/` | `gtasa.sln` (`.vcxproj`, ToolsVersion 4.0) | Visual Studio 2010 | the same `ide\matching.targets` | VC10 (`v100`) |
 | `vs2005/` | `gtasa.sln` (`.vcproj` 8.00) | Visual Studio 2005 (and 2008, which converts it) | NMake project | VC8 |
 | `vs2002/` | `gtasa.sln` (`.vcproj` 7.00) | VS.NET 2002 | native: VS.NET 2002's own cl 13 compiles the game ([below](#vsnet-2002-vs2002-3739)) | none ([why](#vsnet-2002-vs2002-3739)) |
 
@@ -25,34 +25,46 @@ configuration: [A modern compiler](#a-modern-compiler-3741).
 
 ## Matching
 
-### vs2025: MSBuild runs the original tools (#4821)
+### vs2025 and vs2010: MSBuild runs the original tools (#4821)
 
-vs2025's Matching (Win32) is MSBuild's own build of the original tools, no NMake and no build.py:
-`gtasa.vcxproj` imports `vs2025\matching.targets` in Matching only, after the C++ targets, so its `Build`, `Rebuild`
-and `Clean` take the place of the Makefile project's. `tools/gen-ide.py` writes it, from the checked-in response files
+vs2025's and vs2010's Matching (Win32) is MSBuild's own build of the original tools, no NMake and no build.py: both
+`gtasa.vcxproj` import `ide\matching.targets` in Matching only, after the C++ targets, so its `Build`, `Rebuild` and
+`Clean` take the place of the Makefile project's. It's one file for both, as it uses nothing MSBuild 4.0 (VS2010's)
+doesn't have (property functions, `[MSBuild]::Modulo`, `$(MSBuildNodeCount)`, Exec's `EnvironmentVariables`, item
+groups in targets), and it builds on its own too: `msbuild -m ide\matching.targets`. `tools/gen-ide.py` writes it, from the checked-in response files
 (`link\gta_sa.rsp`, #4816, and `link\lib\*.rsp`, #4817), build.py's lists and `config\libraries.csv`, so the three
 can't disagree (`gen-ide.py --check` fails when it's stale, as when a response file or a precompiled-header list
 changes). Each step is a target with inputs and outputs, so a build redoes only what's out of date:
 
 | Target | Runs | Into |
 |---|---|---|
-| `GtasaPch` | cl 13 `/Yc` of each precompiled header's unit: `src\Game\win\event.cpp` for `precompiled.h` (its object too), `vs2002\precompiled_*.cpp` for C's and for the other headers | `build\pch\gtasa*.pch` |
-| `GtasaUnits` | every unit of the response files with build.py's command: cl 13 with `/O2 /Gy /GX /MT /J` and its precompiled header (`/FI` and `/Yu` of `precompiled.h` or of its list's header, none for `NO_PCH_UNITS`), VC6 with `/O2 /Gy /GX /MT /G5 /Ob2` for RenderWare | `build\src\<stem>.obj`, build.py's names |
-| `GtasaAsm` | ML 7 (`/c /coff /Cp`) of asm\'s two files (HASP4's code and data) and RenderWare's three `.asm` | `build\obj\`, `build\link7\asm\` |
+| `GtasaPchJob` (`GtasaPch` items) | cl 13 `/Yc` of each precompiled header's unit: `src\Game\win\event.cpp` for `precompiled.h` (its object too), `vs2002\precompiled_*.cpp` for C's and for the other headers | `build\pch\gtasa*.pch` |
+| `GtasaPlainJob` (`GtasaPlain` items) | ML 7 (`/c /coff /Cp`) of asm\'s two files (HASP4's code and data) and RenderWare's three `.asm`; libjpeg (cl 13, from `ide\jpeg-6b`), libpng and zlib (VC6, from `ide\libpng-1.0.12` and `thirdparty\zlib-1.1.3`) a file at a time with `config\libraries.csv`'s flags, as `tools/libsource.py` compiles them | `build\obj\`, `build\link7\asm\`, `build\link7\libjpeg\` ... |
+| `GtasaUnitJob` (`GtasaUnit` items) | every unit of the response files with build.py's command: cl 13 with `/O2 /Gy /GX /MT /J` and its precompiled header (`/FI` and `/Yu` of `precompiled.h` or of its list's header, none for `NO_PCH_UNITS`), VC6 with `/O2 /Gy /GX /MT /G5 /Ob2` for RenderWare | `build\src\<stem>.obj`, build.py's names |
 | `GtasaResources` | RC of `src\Game\win\gta_sa.rc` | `build\rsrc\gta_sa.res` |
-| `GtasaLibrary_*` | libjpeg (cl 13, from `ide\jpeg-6b`), libpng and zlib (VC6, from `ide\libpng-1.0.12` and `thirdparty\zlib-1.1.3`) with `config\libraries.csv`'s flags, as `tools/libsource.py` compiles them | `build\link7\libjpeg\` ... |
 | `GtasaArchives` | LIB of each `link\lib\*.rsp`, in `build\link7` | RenderWare's 14 archives |
 | `GtasaLink` | LINK 7.0 of `link\gta_sa.rsp`, in `build\link7`; copied as `build\gta_sa_normal.exe`, the normal exe (LINK's own, #4822) | `build\link7\gta_sa.exe` and its map |
-| `GtasaCompact` | the post-link step, `tools\postlink.py` (the dump's IAT and headers, the SecuROM pass), the build's one Python step: `GTASA_PYTHON` if set, else the `py` launcher, else `python` | `build\gta_sa.exe`, held to `config\gta_sa.sha256` |
+| `GtasaPatcher` | cl 13 and LINK 7.0 of `tools\postlink\postlink.c` (#4822) with `tools/postlink.py`'s flags (`PATCHER_CL_FLAGS`, `PATCHER_LINK_FLAGS`) | `build\postlink\postlink.exe` |
+| `GtasaCompact` | the patcher over LINK's exe (the dump's IAT, the delay-load names' padding, the debug records, the game's headers, the file's end, from `config\postlink\` and `config\pe-header.bin`), then the SecuROM pass, `tools\securom.py --apply` (the build's one Python step: `GTASA_PYTHON` if set, else the `py` launcher, else `python`), which sizes cl's code from `build\src`'s objects | `build\gta_sa.exe`, held to `config\gta_sa.sha256` |
 
+**Parallel compiles.** cl 13 has no `/MP`, and one `Exec` waits for its command, so the three compile targets run as
+jobs: `GtasaCompiles` builds `ide\matching.targets` again with MSBuild's task, `BuildInParallel`, once per job (a
+project instance each, its job number a global property), and each job compiles every `GtasaJobs`-th item by the
+item's `Index`, each item with its own inputs and outputs as before. There are two waves, each one MSBuild task: the
+precompiled headers, asm/ and the libraries first, then the units, so no unit starts before the header it uses
+(`/Yu` of a `.pch` that's being written fails). `GtasaJobs` is MSBuild's node count, `$(MSBuildNodeCount)`, at most
+64: `msbuild -m` (or `-m:N`) on the command line, and in Visual Studio its "maximum number of parallel project
+builds" (Tools > Options > Projects and Solutions > Build And Run), the processor count by default; without `-m` it's
+1 and the build runs as one job, as before. `/p:GtasaJobs=N` sets it outright (16 on the 8-thread laptop below was no
+faster than 8).
 The system headers and libraries are `deps\`'s (`INCLUDE` and `LIB` as `tools/vc7.py` sets them), never the installed
 Visual Studio's. Every header of `src\` is an input of every compile, as nothing says which unit includes which: a
-header change recompiles the game (about two minutes on the laptop below), a source change only its unit, the
-archive it's in and the link (11 s), and a build with nothing changed takes 5 s. MSBuild's own CL task isn't used:
+header change recompiles the game (37 s at 8 jobs on the laptop below), a source change only its unit, the archive
+it's in, the link and the passes (6 s), and a build with nothing changed takes 2 to 4 s. MSBuild's own CL task isn't used:
 it gives cl options cl 13 doesn't have (`/FS`, `/Zc:inline`, `/diagnostics`, `/errorReport`) in a UTF-16 response
-file. Clean removes `build\src`, `build\pch`, `build\rsrc`, `build\link7`, asm/'s two objects and the two exes.
-cl's, ML's, LIB's and LINK's messages reach the error list as MSBuild errors and warnings; a compact exe that isn't
-`config\gta_sa.sha256`'s fails the build with postlink.py's message.
+file. Clean removes `build\src`, `build\pch`, `build\rsrc`, `build\postlink`, `build\link7`, asm/'s two objects
+and the two exes. cl's, ML's, LIB's and LINK's messages reach the error list as MSBuild errors and warnings; a compact
+exe that isn't `config\gta_sa.sha256`'s fails the build with securom.py's message.
 
 `ide\libpng-1.0.12\` is libpng as RenderWare compiles it (`thirdparty\libpng-1.0.12` with
 `thirdparty\patches\libpng-1.0.12` applied, `libsource.prepared`), written by gen-ide.py as `ide\jpeg-6b\` is: its
@@ -67,9 +79,27 @@ the same machine but for what cl writes about the compile (the time stamp, the o
 only in LINK's time stamps and PDB GUID (18 bytes). The same command lines run under wine on Linux by a prototype
 NMake makefile gave the same objects and the compact exe too.
 
-### vs2010, vs2005
+Tried in parallel (lk9, 2026-12-03, same laptop, i7 with 8 threads, Visual Studio 2026's MSBuild 18.12), every run
+ending in `build\gta_sa.exe` `23343eaa...`:
 
-`ide\ide.cmd build Matching` (Build in the IDE; Rebuild and Clean too) is `tools\ide.py build Matching`, which is
+| Run | Time |
+|---|---|
+| from nothing, one job (`msbuild ide\matching.targets -m:1`) | 122.5 s |
+| from nothing, 8 jobs (`-m`): `ide\matching.targets`, `vs2025\gtasa.vcxproj`, `/p:GtasaJobs=16` | 45.8 s, 39.2 s, 40.8 s |
+| from nothing, `devenv ide\vs2010\gtasa.sln /build "Matching\|Win32"` (the IDE's own parallel builds) | 45.6 s |
+| from nothing, .NET Framework 4's MSBuild (`C:\Windows\Microsoft.NET\Framework\v4.0.30319`, VS2010's engine) `/m` | 42.5 s |
+| nothing changed (`-m`; vs2025, vs2010 projects; Framework MSBuild) | 2.3 s; 4.2 s, 4.2 s; 4.7 s |
+| one `.cpp` touched (`Timer.cpp`): its unit, `GtasaArchives`' check, the link, the patcher, the SecuROM pass | 6.0 s |
+| one header touched (`Timer.h`): every unit again | 37.2 s |
+
+About 2.7 times faster from nothing; the objects of the parallel build (470 units, asm\'s 2, RenderWare's 3 `.asm`,
+libjpeg's 36, libpng's 14, zlib's 11) are `tools\build.py`'s on the same machine but for the time stamp, `.debug$S`
+and the `.file` record (and so the symbol indexes in relocations and weak externals), and a compile error stops the
+build with cl's message, as one job did. `tools\build.py` itself took 78 s there.
+### vs2005
+
+VS2005's projects are VCBuild's `.vcproj`, which can't import MSBuild targets, so its Matching stays the Makefile
+project that runs the Python build: `ide\ide.cmd build Matching` (Build in the IDE; Rebuild and Clean too) is `tools\ide.py build Matching`, which is
 `tools\build.py`: the matching build, every file of `src\` compiled by `deps\`'s cl 13 and VC6 and linked by LINK
 7.0 (#3736; build.py's own link since #4477, `--link7` before), then the post-build step for the compact exe (the patcher and the SecuROM pass, [below](#the-post-build-step)). It gives
 `build\gta_sa.exe`, the compact exe (`config/gta_sa.sha256`, the SecuROM pass over every dual and equivalent
@@ -177,8 +207,8 @@ Visual Studio 2017 and later need the C++ workload with its MSVC build tools and
 | vs2010, Normal Win32 | VC10 itself (`deps\vc10`'s cl 16 and LINK under wine, VS.NET 2002's Platform SDK standing in for VS2010's Windows SDK 7.0A) | all 531 files compile; the link misses only `EncodePointer` and `DecodePointer`, which VC10's LIBCMT takes from SDK 7.0A's `kernel32.lib` (the 2002 stand-in's is older) |
 | vs2010, Normal Win32, `GTA_FIXES` | VC10 under wine, as above (ide4, #4835) | all 554 files compile with `GTA_FIXES` defined |
 | vs2005 | not tried (Visual Studio 2005 isn't available, nor VC8 in `deps\`; Visual Studio 2026 doesn't load `.vcproj` files) | |
-| vs2025, Matching | Visual Studio 2026's MSBuild (18.12, lk7, #4821) | `matching.targets`: **matches** (`build\gta_sa.exe` is `config/gta_sa.sha256`'s), its objects build.py's, [above](#vs2025-msbuild-runs-the-original-tools-4821); before it (win4, #4838) the Makefile project ran `build.py --link7` from `msbuild` and `devenv /build` |
-| vs2010, vs2005, Matching | `ide.py build Matching` | `build.py`, which matches since #4477 |
+| vs2025, vs2010, Matching | Visual Studio 2026's MSBuild (18.12, lk7 and lk9, #4821), `devenv /build`, and .NET Framework 4's MSBuild on `ide\matching.targets` | `matching.targets`: **matches** (`build\gta_sa.exe` is `config/gta_sa.sha256`'s), its objects build.py's, in parallel, [above](#vs2025-and-vs2010-msbuild-runs-the-original-tools-4821); VS2010 itself isn't available; before it (win4, #4838) the Makefile project ran `build.py --link7` from `msbuild` and `devenv /build` |
+| vs2005, Matching | `ide.py build Matching` | `build.py`, which matches since #4477 |
 
 ### x64 (#4835)
 
@@ -625,13 +655,14 @@ rwplcore.h's `int32fromreal` (an x87 `fistp`): its C cast instead.
   **`deps\`** for the SDKs' headers and Win32's libraries (RenderWare's SDK headers, DirectX 9.0b, VS.NET 2002's
   Platform SDK headers, EAX, Ogg Vorbis, QuickTime 6, the Windows Media Format 9 SDK's headers). Nothing else: no
   Python, no LLVM, no game files.
-- **Matching**: Visual Studio 2017 or later (vs2025) with the C++ workload **with its MSVC build tools** (the
-  workload's default): Matching compiles nothing with them, but a Makefile project still loads the toolset's props,
+- **Matching**: Visual Studio 2010 (vs2010) or 2017 or later (vs2025) with the C++ workload **with its MSVC build
+  tools** (the workload's default): Matching compiles nothing with them, but a Makefile project still loads the toolset's props,
   and with the workload's required components alone (no MSVC) it stops at `MSB4019: ...
   Microsoft.VCToolsVersion.VC.14.52.props` not found (win4, #4838); no Windows SDK is needed for it. **`deps\`**, one of the three ways in the README's [Getting started](../README.md#getting-started): the
   prepared zip unzipped in the repository's root, `tools\fetch-deps.py` and `tools/extract-deps.sh`, or your own
   copies (a piece that's missing is a `GTASA0006` error naming it), and **Python 3** (3.8 or later) with `capstone`
-  for the SecuROM pass (`py -3 -m pip install capstone`). `ide.cmd` runs Python with `GTASA_PYTHON` if that's set (a
+  for the SecuROM pass (`py -3 -m pip install capstone`), the one Python step of vs2025's and vs2010's Matching.
+  `ide\matching.targets` and `ide.cmd` run Python with `GTASA_PYTHON` if that's set (a
   full path to `python.exe`), else the `py` launcher, else `python` from the `PATH`; Microsoft Store's `python` stub
   doesn't count. No GNU ld, no MSYS2: LINK 7.0 is `deps\vc7\BIN`'s. No game files are needed to build.
 
@@ -651,7 +682,7 @@ python3 tools/gen-ide.py --check  # exits 1 if ide/ isn't what it would write
 and commit what changed: Normal doesn't compile a file its projects don't list, and VS.NET 2002's Matching link stops
 at a file of src/ its projects didn't compile. It writes `ide\jpeg-6b\` and `ide\libpng-1.0.12\` too, from
 `thirdparty/` and `thirdparty/patches/`, so a change there is followed by `gen-ide.py` as well, and
-`vs2025\matching.targets`, so a change of `link/`'s response files, of build.py's precompiled-header lists or flags, or
+`ide\matching.targets`, so a change of `link/`'s response files, of build.py's precompiled-header lists or flags, or
 of `config/libraries.csv` is too. The output only depends on the file list, `thirdparty/`, those and build.py's
 `LINK7_BY_DEFAULT` (the GUIDs come from fixed names), and it's CRLF, as Visual Studio writes it (`.gitattributes` keeps
 it as it is), but for `ide\jpeg-6b\`'s and `ide\libpng-1.0.12\`'s files, which are the libraries' own bytes.

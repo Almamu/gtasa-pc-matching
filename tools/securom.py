@@ -6,6 +6,10 @@ usage: securom.py            writes config/securom.csv: which dual and equivalen
                              with the offsets of SecuROM's sequences and tails, and why any can't be, and asm/securom/,
                              the bytes of those sequences and tails, from the compact exe
        securom.py --check    says the same without writing anything
+       securom.py --apply EXE MAP [--objects DIR]...
+                             the pass over EXE in place: the patcher's output (tools/postlink/postlink.c) of LINK's
+                             link, whose map is MAP and whose objects are in the DIRs (postlink.securom_pass), then
+                             says whether EXE is config/gta_sa.sha256's; the IDEs' post-build step (ide/README.md)
 
 SecuROM moved 500 functions into its own section and patched single instructions of 707 more, and our base's maker put
 them back. The moved code is a disassembly of cl's re-assembled by an ML 6/7-era MASM (docs/decompiling.md#securoms-re-
@@ -907,10 +911,33 @@ def address_of(at, done, functions, rows):
     return None
 
 
+def apply_to(exe, path_map, folders):
+    """--apply: the pass over exe in place, as postlink.run runs it after the patcher, and exe held to
+    config/gta_sa.sha256 (build.TARGET). Whether both went right."""
+    import postlink
+
+    rewritten = linked(read_table())
+    failed = postlink.securom_pass(exe, path_map, rewritten, None, folders, print)
+    for address, why in sorted(failed.items()):
+        print(f"the SecuROM pass can't rewrite {address:x}: {why}")
+    print(f"the SecuROM pass rewrote {len(rewritten) - len(failed)} of {len(rewritten)} functions")
+    with open(exe, "rb") as f:
+        digest = hashlib.sha256(f.read()).hexdigest()
+    if digest != build.wanted(build.TARGET):
+        print(f"{exe} isn't {os.path.relpath(build.TARGET, build.ROOT)}'s: sha256 {digest}")
+        return False
+    print(f"{exe} matches {os.path.relpath(build.TARGET, build.ROOT)}")
+    return not failed
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--apply", nargs=2, metavar=("EXE", "MAP"))
+    parser.add_argument("--objects", action="append", default=[])
     options = parser.parse_args()
+    if options.apply:
+        sys.exit(0 if apply_to(*options.apply, options.objects) else 1)
     generate(not options.check)
 
 

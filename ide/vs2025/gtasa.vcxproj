@@ -956,7 +956,7 @@
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
-  <Import Project="matching.targets" Condition="'$(Configuration)'=='Matching'" />
+  <Import Project="..\matching.targets" Condition="'$(Configuration)'=='Matching'" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
 </Project>
