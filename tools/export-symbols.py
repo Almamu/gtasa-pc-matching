@@ -4,7 +4,7 @@
 usage: export-symbols.py [--format plain|ghidra|x64dbg] [--literals] [--demangle] [-o <file>]
 
 The matching build is the compact exe byte for byte (build/gta_sa.exe and build/gta_sa_original.exe;
-build/gta_sa_normal.exe differs only inside the SecuROM pass's slots), so every function and datum it places is at the compact exe's address: the list is one
+build/gta_sa_normal.exe, LINK's own link, has the same layout), so every function and datum it places is at the compact exe's address: the list is one
 for the compact gta_sa.exe 1.0, the project's base, whose image base is 0x400000 (it has no relocations). Nothing has
 to be built for it, but the check below needs a build. The names come from what the build places by: config/matched/ (the functions compiled from src/, by cl's
 name for them), config/data/ (the data compiled from src/), config/libraries/ (library code and data, by the library's

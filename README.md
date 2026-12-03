@@ -14,9 +14,10 @@ decompiled: libraries are imported where they can be found.
 ## Getting started
 
 A matching build needs no game files: only this repository, a toolchain of 2002-2003 compilers and SDKs in `deps/`, and
-a few modern tools to run them. It links two exes: the compact exe (`build/gta_sa.exe`), the original's byte for byte,
-and the normal exe (`build/gta_sa_normal.exe`), the same with no SecuROM pass, held to its own sha256. It ends in
-`matches` when both are.
+a few modern tools to run them. VS.NET 2002's LINK 7.0 links it, as the original was, and it makes two exes: the
+compact exe (`build/gta_sa.exe`), the original's byte for byte, and the normal exe (`build/gta_sa_normal.exe`), LINK's
+own link with no SecuROM pass and no other pass after it, which isn't checked. It ends in `matches` when the compact exe
+is the original's.
 
 ### 1. Clone, and the tools that run the build
 
@@ -126,8 +127,8 @@ python3 tools/build.py --nonmatching            # everything in src/, drafts inc
 ```
 
 On Windows that's `py -3 tools\build.py`, or open `ide/vs2025/gtasa.sln` (Visual Studio 2012 to 2026; `ide/vs2010/` and
-`ide/vs2005/` for those): its **Matching** configuration runs the matching build with LINK 7.0 (`tools/build.py
---link7`, which ends in `doesn't match` until the function order is done, #3750), with anything that differs in the
+`ide/vs2005/` for those): its **Matching** configuration runs the matching build with LINK 7.0 (`tools/build.py`),
+with anything that differs in the
 error list, and its **Normal** configuration (Win32 or x64) is the game built by Visual Studio's own compiler, as an
 ordinary project, with no Python ([ide/README.md](ide/README.md)). The first build compiles and assembles
 everything: about 4 minutes on 24 cores under wine, from a fresh clone; after that, a cache in `build/compiled`

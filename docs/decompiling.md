@@ -424,20 +424,23 @@ link (the user's decision of 2026-11-30, which replaced the patched exe and `too
   compact exe's bytes for all of them. Their asm is gone (2026-11-18): only SecuROM's own bytes in their slots are
   kept, in `asm/securom/`. The same file is `build/gta_sa_original.exe`, which `try-func.py` and the other tools take
   the original's bytes and labels from. `build.py --compact` makes only this one.
-- **Normal**, `build/gta_sa_normal.exe`: no SecuROM pass anywhere. Each of those functions is cl 13's code as the link
-  has it, in its slot (its address and size in `config/functions.csv`), padded to the slot's end as the linker pads it
+- **Normal**, `build/gta_sa_normal.exe`: no SecuROM pass anywhere. Since LINK 7.0 is build.py's link (#4477) it's
+  LINK's own link as it is, with none of `postlink.py`'s passes, and nothing checks it (the user's ruling of
+  2026-12-02, #4822: the Normal exe "just builds and links everything and doesn't care about matching"). What follows
+  in this item is how it was until then, and what `build.py --ld` still does: each of those functions is cl 13's code
+  as the link has it, in its slot (its address and size in `config/functions.csv`), padded to the slot's end as the linker pads it
   (ld: nops, the fill the script gives these slots), with none of `asm/securom/`'s sequences or tails, so every other
-  byte is where the compact exe has it. It's held to `config/gta_sa_normal.sha256`, our own, and to the compact exe:
-  outside the 204 slots the pass writes, every byte has to be the compact exe's (`postlink.check_normal`), and any
+  byte is where the compact exe has it. It was held to `config/gta_sa_normal.sha256`, our own (removed at #4477), and
+  to the compact exe: outside the 204 slots the pass writes, every byte has to be the compact exe's (`postlink.check_normal`), and any
   other difference fails the build. Measured on 00c24c5bc: 13,834 bytes differ, in all 204 slots, and nothing else.
 
-What Normal's check proves is that the build places our compiled code for these functions and that everything around
+What Normal's check (with `--ld`) proves is that the build places our compiled code for these functions and that everything around
 them is still the compact exe byte for byte. It doesn't prove their bytes are the original's: the sha256 is defined by
 our own cl 13 output. The evidence for those bytes is the dual check, VC10 giving the Steam exe's bytes from the same
 source, `--equivalent`'s instruction by instruction comparison with the compact exe, which `try-func.py --all` makes
 for each of them every time, against `build/gta_sa_original.exe`, and the compact exe itself. A change to a dual or
-equivalent function's code (or a header it reads) changes Normal's sha256: `build.py` then says it doesn't match, and
-once Normal's check passes `build.py --normal-sha256` writes it again, to commit with the change.
+equivalent function's code (or a header it reads) changed Normal's sha256, which had to be written again with it,
+until #4477 dropped the sha256.
 
 Nothing outside the slots refers to an address strictly inside one (no asm file names any of their labels), so Normal's
 cl code isn't entered in the middle, and the pass refuses a function with a jump table or another absolute reference
@@ -4512,11 +4515,14 @@ matches (the function order, #3750):
 - *The non-matching build.* `build.py --nonmatching --link7` is `link7.py --nonmatching`'s link
   (build/link7/gta_sa_nonmatching.exe), which takes its object order from the matching build's layout map, so a
   matching build (either link's) has to have been made first; the non-matching link doesn't touch that map.
-- *The switch* is `LINK7_BY_DEFAULT = True` in build.py; `--ld` links with ld then. ide.py follows it: its NonMatching
+- *The switch* is `LINK7_BY_DEFAULT = True` in build.py (done, lk5, 2026-12-03, #4477, once `link7.py --matching`
+  matched with no order but the sources', #4475); `--ld` links with ld then. ide.py follows it: its NonMatching
   is `build.py --nonmatching` alone and needs no GNU ld. Tools that link through build.py for their own trials
   (securom.py, check-relocation.py's moved link) call `link_with_ld` or `link()` without `main()`, so
-  they keep ld; binutils stay for them. report.yml runs `build.py --nonmatching --link7` and `build.py --link-only
-  --link7` after the report on main, allowed to fail, until the switch, when they go.
+  they keep ld; binutils stay for them. report.yml ran `build.py --nonmatching --link7` and `build.py --link-only
+  --link7` after the report on main, allowed to fail, until the switch, when they went. The gate `link7.py
+  --nonmatching --check` compares with ld's non-matching link, which `build.py --nonmatching --ld --link-only` makes
+  since, until #4478.
 
 **The checked-in response file (lk3, 2026-12-02, #4816).** LINK's matching link (`link7.py --matching`, its
 `--compiled` link for VS.NET 2002 and `build.py --link7`) reads `link/gta_sa.rsp`, LINK's command line as the original's

@@ -22,7 +22,7 @@
 				Outputs="$(IntDir)\links-every-build"/>
 			<Tool
 				Name="VCPostBuildEventTool"
-				Description="postlink.py's passes: build\link7\gta_sa_original.exe and gta_sa_normal.exe, each held to its sha256"
+				Description="postlink.py's passes: build\link7\gta_sa_original.exe, held to its sha256, and gta_sa_normal.exe, LINK's own link"
 				CommandLine="call &quot;$(ProjectDir)..\ide.cmd&quot; postlink Matching --compiled build\ide\vs2002\Matching"/>
 			<Tool
 				Name="VCPreBuildEventTool"/>

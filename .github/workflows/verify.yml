@@ -65,14 +65,14 @@ jobs:
           nix-shell nix/ci-shell.nix --run 'python3 tools/build.py' | tee "$RUNNER_TEMP/build.log"
           grep -qx matches "$RUNNER_TEMP/build.log"
 
-      - name: The compact and normal exes' sha256s
+      # the normal exe is LINK's own link and isn't checked (the user's ruling of 2026-12-02, #4822)
+      - name: The compact exe's sha256
         if: steps.changes.outputs.build == 'true'
         run: |
           compact=$(cat config/gta_sa.sha256)
           case "$compact" in 23343eaae1b8ec10*) ;; *) echo "::error::config/gta_sa.sha256 isn't the compact exe's"; exit 1;; esac
           echo "$compact  build/gta_sa.exe" | sha256sum -c
           echo "$compact  build/gta_sa_original.exe" | sha256sum -c
-          echo "$(cat config/gta_sa_normal.sha256)  build/gta_sa_normal.exe" | sha256sum -c
 
       - name: Check the matched functions
         if: steps.changes.outputs.build == 'true'
@@ -94,10 +94,13 @@ jobs:
           [ -f deps/compact/gta_sa_compact.exe ] || cp build/gta_sa_original.exe deps/compact/gta_sa_compact.exe
           nix-shell nix/ci-shell.nix --run 'python3 tools/check-relocation.py'
 
+      # LINK's non-matching link (the step above, build.py's own since #4477) against ld's, until #4478 retires ld
       - name: Check LINK 7.0's non-matching link
         if: steps.changes.outputs.build == 'true'
-        timeout-minutes: 30
-        run: nix-shell nix/ci-shell.nix --run 'python3 tools/link7.py --nonmatching --check'
+        timeout-minutes: 45
+        run: |
+          nix-shell nix/ci-shell.nix --run 'python3 tools/build.py --nonmatching --ld --link-only' | tail -3
+          nix-shell nix/ci-shell.nix --run 'python3 tools/link7.py --nonmatching --check'
 
       - name: The IDE projects are up to date
         if: steps.changes.outputs.build == 'true'

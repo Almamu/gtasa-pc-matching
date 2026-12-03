@@ -60,13 +60,12 @@ as ML's objects of link/weak/*.asm (ALIAS), each right after the first object th
 is made first, with no ld script or map (response_objects): RenderWare's 13 archives by LIB.EXE, each from its
 checked-in response file, link/lib/<archive>.rsp (#4817: the members in config/archives.csv's order, last first, as
 LIB writes them reversed, d3dx9.lib and d3d9.lib given whole, rwcore.lib a second time by rwcore-again.rsp); what
-tools still make: libjpeg's, libpng's and zlib's objects (libsource.py). Then postlink.py's passes as build.py runs them on ld's link, for both exes:
-build/link7/gta_sa_original.exe, the compact exe (the SecuROM pass over every dual and equivalent function), held to
-config/gta_sa.sha256, and build/link7/gta_sa_normal.exe, the normal exe (no SecuROM pass), held to
-config/gta_sa_normal.sha256 and to the compact one outside the pass's slots (postlink.check_normal). With --compact, only the first. build.py makes both of one link, so
-LINK's one link serves both too. It prints `matches` and exits 0 only if both pass; otherwise it says where each
-differs (build.py's compare, check_normal) or which pass refused the link, and exits 1. Until the function order
-(#3750) and the rest of #3736 are in the sources, it doesn't match.
+tools still make: libjpeg's, libpng's and zlib's objects (libsource.py). Then postlink.py's passes as build.py runs
+them, for build/link7/gta_sa_original.exe, the compact exe (the SecuROM pass over every dual and equivalent function),
+held to config/gta_sa.sha256; and build/link7/gta_sa_normal.exe, the normal exe, is LINK's own link as it is, with no
+pass and no check (the user's ruling of 2026-12-02, #4822). With --compact, only the first. It prints `matches` and
+exits 0 only if the compact exe matches; otherwise it says where it differs (build.py's compare) or which pass refused
+the link, and exits 1. It's build.py's own link (build.LINK7_BY_DEFAULT, #4477).
 
 --matching --compiled DIR is VS.NET 2002's matching link (ide/vs2002/, #3739): its game and renderware projects have
 compiled src/ into DIR without NONMATCHING, as build.py's matching build compiles it, and this links those objects in
@@ -75,15 +74,16 @@ the place of build.py's (found as for --nonmatching --compiled, below), with eve
 and the comparison on the link that's there (its post-build step), the SecuROM pass sizing cl's code from DIR's
 objects.
 
-build.py --link7 (off by default) links with this in ld's place, from link/gta_sa.rsp as --matching does; it writes
-its script as ever but runs no ld, only for the layout's map below.
+build.py links with this (build.LINK7_BY_DEFAULT; --ld links with ld instead until #4478), from link/gta_sa.rsp as
+--matching does; it writes its script as ever but runs no ld, only for the layout's map below.
 
 --check-response derives the response file, link/weak/ and link/lib/ (from config/archives.csv) as link() did before #4816, from the reference link's map
 (object_order) and config/aliases (aliases_for, placed_aliases), into build/link7/derived/, and fails if the
 checked-in ones differ: a gate-only check while ld's link exists (`--nonmatching --check` runs it too). After a
 change that moves an object or a weak external on purpose, --write-response writes them. script_reference gives what
 the map gives from the script alone, the same command line, weak externals and image but for its time stamps
-(#3736). build.py then runs postlink.py's passes on LINK's exe and checks both exes, as --matching does. In place of
+(#3736). build.py then runs postlink.py's passes on LINK's exe for the compact exe and checks it, and copies LINK's
+exe as the normal one, as --matching does. In place of
 ld's map, it writes the script's layout as ld's map has it (write_layout) to build/obj/gta_sa.map, which this reads
 as ever, as do try-func.py and the other tools; build.py --nonmatching --link7 is this --nonmatching's link.
 
@@ -265,8 +265,8 @@ DIRECTORIES = ("export", "import", "resource", "exception", "security", "base re
 SECTION_RELOCATION = 0xa  # IMAGE_REL_I386_SECTION, the only 2-byte one
 # LINK's link after postlink.py's passes but the header (and truncate), for section_drift
 PASSED = os.path.join(OUT, "gta_sa_passes.exe")
-# --matching's two exes, the compact one held to config/gta_sa.sha256 and the normal one to config/gta_sa_normal.sha256
-# and to the compact one outside the SecuROM pass's slots, as build.py's are
+# --matching's two exes, the compact one held to config/gta_sa.sha256, and the normal one LINK's own link, as build.py's
+# are
 MATCHING_ORIGINAL = os.path.join(OUT, "gta_sa_original.exe")
 MATCHING_NORMAL = os.path.join(OUT, "gta_sa_normal.exe")
 # the matching link's command line, checked in (link_response, #4816): LINK's flags and inputs, each from
@@ -2294,10 +2294,10 @@ def check_nonmatching():
 
 
 def check_matching(folders=(build.SRC_OBJ,), normal=True):
-    """--matching: postlink.py's passes over LINK's link of the real objects, as build.py's main runs them over ld's:
-    the compact exe, held to its sha256, and unless normal is False the normal exe, held to its sha256 and to the
-    compact one outside the SecuROM pass's slots. Whether they pass. folders: where the SecuROM pass finds the objects LINK linked, to size
-    their code (build.py's, or an IDE's with --compiled)."""
+    """--matching: postlink.py's passes over LINK's link of the real objects, as build.py's main runs them: the compact
+    exe, held to its sha256, and unless normal is False the normal exe, LINK's link as it is (#4822). Whether the
+    compact exe passes. folders: where the SecuROM pass finds the objects LINK linked, to size their code (build.py's,
+    or an IDE's with --compiled)."""
     import postlink
     import securom
 
@@ -2318,22 +2318,9 @@ def check_matching(folders=(build.SRC_OBJ,), normal=True):
         matches = False
     if not normal:
         return matches
-    postlink.run(OUTPUT, OUTPUT[:-4] + ".map", MATCHING_NORMAL, None)
-    problems, inside, touched = postlink.check_normal(
-        MATCHING_NORMAL, MATCHING_ORIGINAL, postlink.securom_slots(OUTPUT[:-4] + ".map", rewritten, list(folders)))
-    for problem in problems:
-        print(problem)
-    if problems:
-        print(f"{os.path.relpath(MATCHING_NORMAL, ROOT)} isn't {os.path.relpath(MATCHING_ORIGINAL, ROOT)}'s bytes "
-              "outside the SecuROM pass's slots")
-        return False
-    print(f"{os.path.relpath(MATCHING_NORMAL, ROOT)} is {os.path.relpath(MATCHING_ORIGINAL, ROOT)}'s bytes but in "
-          f"{touched} of the SecuROM pass's {len(rewritten)} slots ({inside} bytes)")
-    if build.compare(MATCHING_NORMAL, build.NORMAL_TARGET, lambda: None):
-        print(f"{os.path.relpath(MATCHING_NORMAL, ROOT)} matches {os.path.relpath(build.NORMAL_TARGET, ROOT)}")
-        return matches
-    return False
-
+    shutil.copyfile(OUTPUT, MATCHING_NORMAL)
+    print(f"{os.path.relpath(MATCHING_NORMAL, ROOT)} is LINK's own link, with none of postlink.py's passes")
+    return matches
 
 def main():
     if "--matching" in sys.argv and "--only-link" in sys.argv:

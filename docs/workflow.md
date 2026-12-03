@@ -72,7 +72,8 @@ python3 tools/issues.py build/issues --update   # rewrites the ones it has, whic
 python3 tools/build.py                 # must end in "matches"
 python3 tools/try-func.py --all        # everything accepted still compares clean
 python3 tools/build.py --nonmatching   # the drafts link
-python3 tools/link7.py --nonmatching --check   # LINK 7.0 links the same objects to the same code and data
+python3 tools/build.py --nonmatching --ld --link-only   # ld's non-matching link, for the check below (until #4478)
+python3 tools/link7.py --nonmatching --check   # LINK 7.0 links the same objects to the same code and data as ld
 python3 tools/check-relocation.py      # if you added drafts: the game still moves
 python3 tools/report.py --summary
 python3 tools/gen-ide.py --check       # if you added, removed or renamed a file of src/: run it without --check
@@ -84,19 +85,20 @@ python3 tools/count-windows.py --shifts -2:2 --check config/count-windows.csv   
 
 What each says:
 
-- `build.py` makes two exes of one link (`build/obj/gta_sa.exe`), by `tools/postlink.py`'s passes
+- `build.py` makes two exes of one link, LINK 7.0's (`build/link7/gta_sa.exe`)
   ([the compact and normal exes](decompiling.md#the-compact-and-normal-exes)). **Compact**, `build/gta_sa.exe` (and
-  the same file as `build/gta_sa_original.exe`, which the tools read), has every dual and equivalent function from
-  `src/` through the SecuROM pass and has to be the compact exe (`config/gta_sa.sha256`). **Normal**,
-  `build/gta_sa_normal.exe`, has no SecuROM pass: those functions are cl's code in their slots. It has to be
-  `config/gta_sa_normal.sha256`, and the compact exe's bytes outside the pass's slots. It only ends in `matches` if
-  both are. `build.py --compact` makes only the compact exe.
+  the same file as `build/gta_sa_original.exe`, which the tools read), is that link after `tools/postlink.py`'s passes,
+  with every dual and equivalent function from `src/` through the SecuROM pass, and has to be the compact exe
+  (`config/gta_sa.sha256`): it only ends in `matches` if it is. **Normal**, `build/gta_sa_normal.exe`, is LINK's link
+  as it is, with no pass, and isn't checked. `build.py --compact` makes only the compact exe. `build.py --ld` links
+  with GNU ld's script instead, as the build did until #4477 (until #4478 retires it).
 - `try-func.py --all` compares every recorded function against `build/gta_sa_original.exe`: matching ones byte for
   byte, equivalent and dual ones instruction by instruction where SecuROM rewrote them, and dual ones' VC10 side
   against the Steam exe where it and `deps/vc10` are.
-- `build.py --nonmatching` links everything in `src/`, drafts included, wherever it lands; there's nothing to compare.
-- `link7.py --nonmatching --check` links the same objects with VS.NET 2002's LINK (what the IDE projects use) and
-  compares the two: each input section has to have ld's bytes in LINK's exe but for pointers that moved with what they
+- `build.py --nonmatching` links everything in `src/`, drafts included, wherever it lands, with LINK; there's nothing
+  to compare.
+- `link7.py --nonmatching --check` compares LINK's non-matching link with ld's (`build.py --nonmatching --ld`, run
+  first): each input section has to have ld's bytes in LINK's exe but for pointers that moved with what they
   point to. It exits 1 on anything else in the game's, RenderWare's or asm/'s objects
   ([linking with LINK 7.0](decompiling.md#linking-with-link-70)).
 - `gen-ide.py --check` says whether the IDE projects in `ide/` list `src/`'s files as they are now
@@ -105,10 +107,6 @@ What each says:
 - `check-build-tools.py` says whether every file of `tools/` is in one group of [tools/README.md](../tools/README.md),
   and whether the build's tools (its first group) still import and run only each other.
 
-If you recorded a dual or equivalent function, or changed one's code, the normal exe changes: `build.py` then says it
-doesn't match `config/gta_sa_normal.sha256`. Once it says the normal exe is the compact exe's bytes outside the
-SecuROM pass's slots, `build.py --normal-sha256` writes the new sha256: commit it with the change. Two pull requests
-that each change it conflict in the sha256: run `build.py --normal-sha256` on the merge.
 
 Two pull requests can each pass and still break `main` together, so check `main` after a burst of merges.
 
@@ -136,7 +134,7 @@ merge.
 ## Pipelines
 
 `.github/workflows/report.yml` runs on every push to `main`, on a GitHub-hosted runner (`ubuntu-24.04`): it builds the game, checks that
-the compact exe is byte-identical to the original and the normal exe to its sha256,
+the compact exe is byte-identical to the original,
 runs `try-func.py --all`, links the non-matching build and uploads the progress report. The site's fuzzy figure counts a
 draft by how much of its code is the original's, compared instruction by instruction with addresses left out, so a draft
 a few bytes off counts nearly in full and one far off counts little. A build that

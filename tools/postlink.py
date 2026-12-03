@@ -35,12 +35,12 @@ measuring a link that doesn't match yet.
 
 The normal exe (--normal COMPACT_EXE) is the same link with every pass but the SecuROM one: each dual and equivalent
 function is cl's code as the link has it, padded to its slot as the linker pads it, with none of SecuROM's sequences or
-tails from asm/securom/. No exe of the game's is that: it's held to config/gta_sa_normal.sha256, our own, and its
-check (check_normal), which vouches for that sha256, is that it's COMPACT_EXE's bytes everywhere outside the slots the
-SecuROM pass writes in the compact exe (each function's config/functions.csv size, where the link has it). The exit
-status is 1 on any other byte that differs, or if its sha256 isn't that.
+tails from asm/securom/. It's only for ld's link (build.py --ld), which isn't an exe without the passes: LINK's link
+is the normal exe as it is, with no pass (the user's ruling of 2026-12-02, #4822). Its check (check_normal) is that
+it's COMPACT_EXE's bytes everywhere outside the slots the SecuROM pass writes in the compact exe (each function's
+config/functions.csv size, where the link has it). The exit status is 1 on any other byte that differs.
 
-tools/build.py runs the same passes through run() twice on its one link, once for each exe. Python only, so it runs as a
+tools/build.py runs the passes through run() on its link for the compact exe, and with --ld for the normal one too. Python only, so it runs as a
 Visual Studio post-build step on Windows as it does here (ide/README.md).
 """
 import argparse
@@ -324,11 +324,6 @@ def main():
             sys.exit(f"{options.output} isn't {options.normal}'s bytes outside the SecuROM pass's slots")
         print(f"{options.output} is {options.normal}'s bytes but in {touched} of the SecuROM pass's {len(rewritten)} "
               f"slots ({inside} bytes)")
-        with open(options.output, "rb") as f:
-            digest = hashlib.sha256(f.read()).hexdigest()
-        if digest != build.wanted(build.NORMAL_TARGET):
-            sys.exit(f"{options.output} isn't {os.path.relpath(build.NORMAL_TARGET, ROOT)}'s: sha256 {digest}")
-        print(f"{options.output} matches {os.path.relpath(build.NORMAL_TARGET, ROOT)}")
         return
     failed = run(options.linked, options.map, options.output, rewritten,
                  build.read_original() if options.compact else None, options.objects, keep_going=options.keep_going)

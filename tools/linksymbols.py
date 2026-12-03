@@ -21,8 +21,8 @@ link placed it at, so at run time each address moves by (actual base - that base
 Where the addresses come from, the exe's kind deciding:
 
 - **a PE exe with ld's map** (the matching build, build/obj/gta_sa.map; tools/build.py runs this for
-  build/gta_sa.exe and build/gta_sa_normal.exe, which have every symbol at the same address: the normal exe only
-  differs inside the SecuROM pass's slots, which are inside the functions);
+  build/gta_sa.exe and build/gta_sa_normal.exe, which have every symbol at the same address: the normal exe is LINK's
+  own link, which is the compact exe's layout, without postlink.py's passes);
 - **a PE exe with an MSVC-style map**, LINK 7.0's (link7.py --nonmatching, build/link7/gta_sa_nonmatching.map) or
   lld-link's (modern.py --link, build/modern*/gta_sa.map): its public and static symbols, Rva+Base;
 - **an ELF executable** (the Linux port's, i386 or x86-64): its own symbol table, every FUNC and OBJECT symbol

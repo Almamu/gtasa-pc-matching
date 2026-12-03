@@ -14,7 +14,7 @@ these it needs Python 3.8 or later with `capstone`, `deps/`, and GNU ld.
 
 | Tool | What it does |
 |---|---|
-| `build.py` | The build: compiles `src/`, assembles `asm/`, links with GNU ld and checks both exes, compact and normal (`--nonmatching`, `--link-only`, `--compact`, `--normal-sha256`) |
+| `build.py` | The build: compiles `src/`, assembles `asm/`, links with LINK 7.0 (GNU ld with `--ld`, until #4478), checks the compact exe and writes the normal one, LINK's own link (`--nonmatching`, `--link-only`, `--compact`, `--ld`) |
 | `link7.py` | Links the same objects with VS.NET 2002's LINK 7.0 (`--nonmatching`, and `--check` against ld's; `--compare` measures the matching attempt against the original) |
 | `ide.py` | What `ide/ide.cmd` runs for the IDE projects' Build, Rebuild and Clean, and VS.NET 2002's matching link and post-build steps |
 | `gen-ide.py` | Writes the IDE projects in `ide/` from `src/`'s file list (`--check`) |

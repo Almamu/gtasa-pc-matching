@@ -6,8 +6,7 @@ usage: gen-ide.py [--check]
 Every solution has two configurations (the user's, 2026-12-02):
 
 - **Matching** (Win32): the original's tools from deps/ (cl 13, VC6, ML 7, LINK 7.0), run by tools/ide.py through
-  ide/ide.cmd: build.py's matching build linked by LINK 7.0 (build.py --link7 until build.LINK7_BY_DEFAULT is True,
-  #3736). In VS2005, VS2010 and VS2025 gtasa is a Makefile (NMake) project in it; VS.NET 2002 compiles the game and
+  ide/ide.cmd: build.py's matching build, linked by LINK 7.0 (build.LINK7_BY_DEFAULT, #3736, #4477). In VS2005, VS2010 and VS2025 gtasa is a Makefile (NMake) project in it; VS.NET 2002 compiles the game and
   RenderWare itself (#3739).
 - **Normal** (Win32 and x64): a native project of the IDE's own compiler (VS2005's VC8, VS2010's VC10, the installed
   Visual Studio's in vs2025): the game's files, RenderWare's, libpng's, zlib's, libjpeg's and Ogg Vorbis's (libogg and
@@ -715,7 +714,7 @@ VS2002_OUTPUTS = {MATCHING: r"build\ide\vs2002\Matching"}
 VS2002_CONFIGURATIONS = [MATCHING]
 # what the native post-build step says it makes
 NATIVE_PASSES = {
-    MATCHING: r"postlink.py's passes: build\link7\gta_sa_original.exe and gta_sa_normal.exe, each held to its sha256",
+    MATCHING: r"postlink.py's passes: build\link7\gta_sa_original.exe, held to its sha256, and gta_sa_normal.exe, LINK's own link",
 }
 # what the native matching link's custom build step names as its output: nothing writes it, so that VS.NET 2002 runs
 # the step at every build (LINK's inputs are more than the projects' objects: asm/, config/, the libraries)

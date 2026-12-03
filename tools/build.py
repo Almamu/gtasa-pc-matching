@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Builds the game and compares it against the original.
 
-usage: build.py [--link-only] [--compact | --normal-sha256] [--nonmatching [--fixes]] [--no-pch] [--link7 | --ld]
+usage: build.py [--link-only] [--compact] [--nonmatching [--fixes]] [--no-pch] [--ld]
 
-asm/ is what's linked until a function is in config/matched/, and then it's what cl makes of src/. GNU ld does the
-linking, as a linker script can put a function anywhere and give it any name, which Microsoft's linker can't, and what
-it's given is the same either way: the code generation is all ML's and cl's. A .asm file of src/ is hand-written asm, for
+asm/ is what's linked until a function is in config/matched/, and then it's what cl makes of src/. VS.NET 2002's
+LINK.EXE 7.0 does the linking, as the original's was (#3736, #4477; below); --ld links with GNU ld's script instead, as
+the build did until then, where a linker script put each function at the original's address and gave it any name. A .asm file of src/ is hand-written asm, for
 the few functions that were assembly in the original: ML assembles it as it does asm/, and each of its functions gets a
 section of its own (coff.split_functions), after which it's placed as cl's code is. The import thunks aren't in asm/
 either: thunks.py writes them from config/import-thunks.csv, as Microsoft's linker writes them from import libraries,
@@ -26,29 +26,29 @@ that one link (#3736, the user's decision of 2026-11-30):
   its bytes after a moved function's code, the pass takes from asm/securom/, data at the offsets the table has
   (securom_bytes.py). build/gta_sa_original.exe is the same file, kept by that name for the tools that read the
   original's bytes from it (try-func.py, data-coverage.py, link7.py --compare, report.py).
-- **the normal exe**, build/gta_sa_normal.exe: no SecuROM pass at all. Each of those functions is cl's code as the
-  link has it, in the same slot, padded to the slot's end as the linker pads it, so everything is at the compact exe's
-  addresses. No game exe is that, so it's held to a sha256 of our own, config/gta_sa_normal.sha256, so that nothing
-  changes it unseen, and it has to be the compact exe's bytes outside the slots the pass writes there: any other byte
-  that differs fails the build (postlink.check_normal), which is what vouches for a new sha256. When a dual or
-  equivalent function's code changes, the normal exe does, and --normal-sha256 writes its sha256 again, only if that
-  check passes (commit it with the change).
+- **the normal exe**, build/gta_sa_normal.exe: no SecuROM pass at all. It's LINK's own output, with none of
+  postlink.py's passes, and nothing checks it (the user's ruling of 2026-12-02, #4822: the Normal exe "just builds
+  and links everything and doesn't care about matching"). Each of those functions is cl's code as LINK placed it, so
+  it's the compact exe's layout. With --ld it's ld's link with every pass but the SecuROM one, which has to be the
+  compact exe's bytes outside the slots the pass writes (postlink.check_normal), as ld's raw link isn't an exe.
 No game exe is read to build: deps/compact/gta_sa_compact.exe only says where a build differs, when it's there, down
 to the slot for what the pass writes.
-When both match, each gets its symbols file from the link's map and what it placed, build/gta_sa.symbols.txt and
+When the compact exe matches, each gets its symbols file from the link's map and what it placed, build/gta_sa.symbols.txt and
 build/gta_sa_normal.symbols.txt (linksymbols.py, #4750).
---compact makes only the compact exe. What's done to each linked exe after ld (the dump's IAT, the SecuROM pass for
-the compact one, the game's headers, the file's end) is tools/postlink.py's run(), which is also the post-build step
-for a link by LINK 7.0.
+--compact makes only the compact exe. What's done to the compact exe after the link (the dump's IAT, the SecuROM
+pass, the game's headers, the file's end) is tools/postlink.py's run().
 
---link7 links with VS.NET 2002's LINK.EXE 7.0 instead of ld, as the original was (#3736): tools/link7.py links the
+The link is LINK 7.0's (LINK7_BY_DEFAULT; --link7 is still accepted and is the same): tools/link7.py links the
 objects from the checked-in response file, link/gta_sa.rsp (link7.link_response, #4816), and the script is written as
-ever only for its layout's map (below). postlink.py's passes run on LINK's exe and map. It's off by default, as LINK's link doesn't match yet (the function order, #3750). In place of ld's map it
+ever only for its layout's map (below). postlink.py's passes run on LINK's exe and map for the compact exe. LINK's
+own link is the original's layout, with no order taken from anything but the sources (#3750, #4475). In place of ld's map it
 writes the script's layout as ld's map has it (link7.write_layout) where that map would be, build/obj/gta_sa.map,
 which try-func.py, check-relocation.py, bss-order.py, data-coverage.py, link7.py and ide.py read, so they work after
 either link. With --nonmatching, it's link7.py --nonmatching's link of the non-matching build by LINK, in
 build/link7/gta_sa_nonmatching.exe, in the object order of the matching build's layout, so a matching build (of
-either linker) has to have been made first. LINK7_BY_DEFAULT makes --link7 the default, and --ld then links with ld.
+either linker) has to have been made first. --ld links with GNU ld instead (until #4478 retires it), and
+--nonmatching --ld is ld's non-matching link, build/gta_sa_nonmatching.exe, which link7.py --nonmatching --check
+compares LINK's with.
 
 --nonmatching links everything in src/, matching or not, with NONMATCHING defined, wherever it ends up, so what moves
 things around has to work: the import tables come from import libraries instead of imports.py's, the header is the linker's own, and there's nothing
@@ -125,12 +125,11 @@ OBJ = os.path.join(BUILD, "obj")
 OUTPUT = os.path.join(BUILD, "gta_sa.exe")
 # the same file, which try-func.py and the other tools take the original's bytes and labels from
 REFERENCE = os.path.join(BUILD, "gta_sa_original.exe")
-# the normal exe: the same link with no SecuROM pass, held to its own sha256 and to the compact exe outside the
-# pass's slots
+# the normal exe: LINK's own link, with no SecuROM pass nor any other of postlink.py's (with --ld, ld's link with
+# every pass but the SecuROM one, held to the compact exe outside the pass's slots)
 NORMAL_OUTPUT = os.path.join(BUILD, "gta_sa_normal.exe")
 REFERENCE_LINK = os.path.join(BUILD, "obj", "gta_sa.exe")
 TARGET = os.path.join(ROOT, "config", "gta_sa.sha256")
-NORMAL_TARGET = os.path.join(ROOT, "config", "gta_sa_normal.sha256")
 MATCHING = "matching"
 DUAL = "dual"
 EQUIVALENT = "equivalent"
@@ -600,9 +599,9 @@ LINKER = "i686-w64-mingw32-ld"
 # --link7: LINK 7.0 links instead of LINKER (link_with_link7, link_nonmatching_with_link7). main() sets it, so the
 # tools that link through build.py for their own trials (securom.py, check-relocation.py) keep ld's link and its map
 LINK7 = False
-# the switch-over (#3736, ROADMAP.md Phase 2): True makes LINK 7.0 build.py's link, and --ld ld's again for a while;
-# ide.py follows it. It goes True once build.py --link7 matches (the function order, #3750)
-LINK7_BY_DEFAULT = False
+# the switch-over (#3736, #4477, ROADMAP.md Phase 2): True makes LINK 7.0 build.py's link, and --ld ld's again until
+# #4478 retires it; ide.py follows it. True since LINK's link matches with no order but the sources' (#4475)
+LINK7_BY_DEFAULT = True
 # what deps/ has to hold, one file of each piece the build can't do without, and what that piece is: README.md's
 # "Getting started" says where each comes from. main() checks them before it starts, as ide.py does
 DEPS = [("deps/vc7/BIN/CL.EXE", "VS.NET 2002's cl 13"), ("deps/vc7/BIN/ML.EXE", "VS.NET 2002's ML 7"),
@@ -2123,7 +2122,7 @@ def main():
     if not matches and rewritten:
         print("if a dual or equivalent function's code changed, tools/securom.py says again which the pass can link")
     shutil.copyfile(REFERENCE, OUTPUT)
-    if not compact_only and not normal(rewritten, "--normal-sha256" in sys.argv):
+    if not compact_only and not normal(rewritten):
         matches = False
     # try-func.py takes the original's bytes from build/gta_sa_original.exe, which says nothing unless both pass
     if not matches:
@@ -2140,25 +2139,26 @@ def main():
     print(f"{os.path.relpath(OUTPUT, ROOT)} matches {os.path.relpath(TARGET, ROOT)} with {len(rewritten)} of "
           f"{len(table)} dual and equivalent functions from src/ through the SecuROM pass "
           f"({sum(bool(row['sequences']) for row in rewritten.values())} with SecuROM's sequences from asm/securom/)"
-          + ("" if compact_only else
-             f", and {os.path.relpath(NORMAL_OUTPUT, ROOT)} matches {os.path.relpath(NORMAL_TARGET, ROOT)}"))
+          + ("" if compact_only else f", and made {os.path.relpath(NORMAL_OUTPUT, ROOT)}"))
     print("matches")
     if OBJECT_CACHE:
         store_objects(common)
 
 
-def normal(rewritten, write=False):
-    """The normal exe, from the link the compact exe was made of (ld's or LINK's), with every pass of postlink.py's but
-    the SecuROM one, its check against the compact exe (postlink.check_normal) and its sha256. Whether both pass; with
-    write, a check that passes writes config/gta_sa_normal.sha256."""
+def normal(rewritten):
+    """The normal exe, from the link the compact exe was made of. LINK's is the normal exe as it is, with none of
+    postlink.py's passes and no check (the user's ruling of 2026-12-02, #4822). ld's (--ld) gets every pass of
+    postlink.py's but the SecuROM one, and has to be the compact exe's bytes outside the pass's slots
+    (postlink.check_normal). Whether it's made."""
     import postlink
 
     if LINK7:
         import link7
 
-        image, image_map = link7.OUTPUT, link7.OUTPUT[:-4] + ".map"
-    else:
-        image, image_map = REFERENCE_LINK, REFERENCE_LINK[:-4] + ".map"
+        shutil.copyfile(link7.OUTPUT, NORMAL_OUTPUT)
+        print(f"{os.path.relpath(NORMAL_OUTPUT, ROOT)} is LINK's own link, with none of postlink.py's passes")
+        return True
+    image, image_map = REFERENCE_LINK, REFERENCE_LINK[:-4] + ".map"
     postlink.run(image, image_map, NORMAL_OUTPUT, None)
     problems, inside, touched = postlink.check_normal(NORMAL_OUTPUT, REFERENCE,
                                                       postlink.securom_slots(image_map, rewritten, [SRC_OBJ]))
@@ -2170,18 +2170,7 @@ def normal(rewritten, write=False):
         return False
     print(f"{os.path.relpath(NORMAL_OUTPUT, ROOT)} is {os.path.relpath(REFERENCE, ROOT)}'s bytes but in {touched} of "
           f"the SecuROM pass's {len(rewritten)} slots ({inside} bytes), with none of the pass")
-    if write:
-        with open(NORMAL_OUTPUT, "rb") as f:
-            digest = hashlib.sha256(f.read()).hexdigest()
-        with open(NORMAL_TARGET, "w") as f:
-            f.write(digest + "\n")
-        print(f"wrote {os.path.relpath(NORMAL_TARGET, ROOT)}: {digest}")
-    if compare(NORMAL_OUTPUT, NORMAL_TARGET, lambda: None):
-        return True
-    print("the check above passed, so if a dual or equivalent function's code changed, build.py --normal-sha256 writes "
-          f"{os.path.relpath(NORMAL_TARGET, ROOT)} again")
-    return False
-
+    return True
 
 if __name__ == "__main__":
     main()

@@ -8,16 +8,16 @@ usage: ide.py build|rebuild|clean Matching [--compiled DIR]
 The projects' other configuration, Normal, runs nothing of this: Visual Studio compiles and links it itself.
 
 - **Matching** is tools/build.py's matching build linked by VS.NET 2002's LINK 7.0, the objective of #3736:
-  build.py --link7 until build.LINK7_BY_DEFAULT is True, build.py then. Its tools are deps/'s: cl 13 for the game, VC6
-  SP5 for RenderWare, ML 7, LINK 7.0, so no GNU ld (MSYS2) is needed. It makes the compact exe, build/gta_sa.exe
-  (config/gta_sa.sha256), and the normal one, build/gta_sa_normal.exe (config/gta_sa_normal.sha256), and ends in
-  `matches`, or names the functions that differ, each as an error on its source file. Until LINK 7.0's link matches
-  (the function order, #3750) it ends in `doesn't match`: that's the link, not the projects.
+  build.py, whose link is LINK 7.0's since build.LINK7_BY_DEFAULT went True (#4477; --link7 before). Its tools are
+  deps/'s: cl 13 for the game, VC6 SP5 for RenderWare, ML 7, LINK 7.0, so no GNU ld (MSYS2) is needed. It makes the
+  compact exe, build/gta_sa.exe (config/gta_sa.sha256), and the normal one, build/gta_sa_normal.exe (LINK's own link,
+  unchecked, #4822), and ends in `matches`, or names the functions that differ, each as an error on its source
+  file.
 - **Matching --compiled DIR** is VS.NET 2002's (ide/vs2002/, #3739): its projects have compiled src/ into DIR
   without NONMATCHING, and `link` is tools/link7.py --matching --compiled DIR --only-link, LINK 7.0's link of those
   objects as link7.py --matching links build.py's (the project's custom build step), and `postlink` is
-  --only-passes, postlink.py's passes on that link (its post-build step), for both exes, each checked as build.py
-  checks it; build is both. LINK is given the checked-in response file, link/gta_sa.rsp (#4816), with the objects of
+  --only-passes, postlink.py's passes on that link (its post-build step) for the compact exe, checked as build.py
+  checks it, and LINK's link copied as the normal one; build is both. LINK is given the checked-in response file, link/gta_sa.rsp (#4816), with the objects of
   asm/ build.py assembles, so build.py has to have been run once in the tree (link7.py says so otherwise).
 
 Output is passed through as it comes, with GTASA_FULL_OUTPUT set so that cl's and LINK's messages aren't cut

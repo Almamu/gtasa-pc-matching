@@ -94,7 +94,9 @@ generated linker script, and several post-link passes. The goal is a build that 
        `link7.link()` instead of ld and runs postlink.py's passes on LINK's exe and map (with build/src for the
        SecuROM pass's objects), for both exes, as `link7.py --matching` does, and compares them with their sha256.
        Switching is making it the default: `LINK7_BY_DEFAULT = True` in build.py (sw), which ide.py follows;
-       `--ld` links with ld then.
+       `--ld` links with ld then. **Done (lk5, 2026-12-03, #4477)**, once `link7.py --matching` matched with no
+       order but the sources' (#4475). The normal exe is LINK's own link since, with no pass and no sha256
+       (the user's ruling of 2026-12-02, #4822).
     4. ~~*The tools that read ld's map*~~ (sw): `build.py --link7` writes build/obj/gta_sa.map itself, the
        script's layout as ld's map has it (`link7.write_layout`, from the script and its objects), so try-func.py,
        check-relocation.py, bss-order.py, data-coverage.py, link7.py and ide.py read the same file after either

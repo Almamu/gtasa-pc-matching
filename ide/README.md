@@ -24,11 +24,11 @@ configuration: [A modern compiler](#a-modern-compiler-3741).
 ## Matching
 
 `ide\ide.cmd build Matching` (Build in the IDE; Rebuild and Clean too) is `tools\ide.py build Matching`, which is
-`tools\build.py --link7`: the matching build, every file of `src\` compiled by `deps\`'s cl 13 and VC6 and linked
-by LINK 7.0 (#3736), then postlink.py's passes. It gives `build\gta_sa.exe`, the compact exe (`config/gta_sa.sha256`,
-the SecuROM pass over every dual and equivalent function), and `build\gta_sa_normal.exe` (`config/gta_sa_normal.sha256`),
-and the debugger starts `build\gta_sa.exe`. Once `build.py` links with LINK 7.0 itself (`LINK7_BY_DEFAULT = True` in
-`tools/build.py`), it's `tools\build.py` alone. GNU ld (MSYS2) isn't needed.
+`tools\build.py`: the matching build, every file of `src\` compiled by `deps\`'s cl 13 and VC6 and linked by LINK
+7.0 (#3736; build.py's own link since #4477, `--link7` before), then postlink.py's passes for the compact exe. It gives
+`build\gta_sa.exe`, the compact exe (`config/gta_sa.sha256`, the SecuROM pass over every dual and equivalent
+function), and `build\gta_sa_normal.exe`, LINK's own link with no pass, unchecked (#4822), and the debugger starts
+`build\gta_sa.exe`. GNU ld (MSYS2) isn't needed.
 
 Until LINK 7.0's link matches, which is the function order (#3750), the build ends in `doesn't match`, with an
 error on each function's source file that isn't in its place: that's the link, not the projects. `tools/build.py`
@@ -131,7 +131,7 @@ Visual Studio 2017 and later need the C++ workload with its MSVC build tools and
 | vs2010, Normal Win32 | VC10 itself (`deps\vc10`'s cl 16 and LINK under wine, VS.NET 2002's Platform SDK standing in for VS2010's Windows SDK 7.0A) | all 531 files compile; the link misses only `EncodePointer` and `DecodePointer`, which VC10's LIBCMT takes from SDK 7.0A's `kernel32.lib` (the 2002 stand-in's is older) |
 | vs2010, Normal Win32, `GTA_FIXES` | VC10 under wine, as above (ide4, #4835) | all 554 files compile with `GTA_FIXES` defined |
 | vs2005 | not tried (Visual Studio 2005 isn't available, nor VC8 in `deps\`; Visual Studio 2026 doesn't load `.vcproj` files) | |
-| Matching (all) | `ide.py build Matching` | `build.py --link7`: `doesn't match` until #3750, as `build.py --link7` itself |
+| Matching (all) | `ide.py build Matching` | `build.py --link7`: `doesn't match` until #3750, as `build.py --link7` itself (before #4477; `build.py` matches since) |
 | vs2025, Matching's command | Visual Studio 2026 (`msbuild` and `devenv /build`, win4, #4838: the former Compact and NormalMatching with `GTASA_LINK7=1`, which were `build.py --link7` as Matching is) | LINK 7.0's link, `doesn't match` (#3750) as an error per function out of place, double-click to its file; Clean removed the configuration's files |
 
 ### x64 (#4835)
@@ -268,12 +268,12 @@ Matching as gtasa's post-build step, through `link7.py
 
 ```bat
 python tools\postlink.py <LINK's exe> <its /MAP> build\gta_sa.exe --objects <the game's object folder>
-python tools\postlink.py <LINK's exe> <its /MAP> build\gta_sa_normal.exe --normal build\gta_sa.exe --objects <the game's object folder>
+copy <LINK's exe> build\gta_sa_normal.exe
 ```
 
-One link gives both exes. The first is the compact exe, held to `config/gta_sa.sha256`; the second, with `--normal`,
-is the normal one, with every pass but the SecuROM one, held to `config/gta_sa_normal.sha256` and to the compact exe
-it names outside the pass's slots. Each step exits 1 if its exe isn't that, so the IDE reports a failed build. In
+One link gives both exes. The first is the compact exe, held to `config/gta_sa.sha256`, and exits 1 if it isn't
+that, so the IDE reports a failed build; the second is the normal one, LINK's link as it is, with no pass and no check
+(the user's ruling of 2026-12-02, #4822). In
 order, it runs:
 
 | Pass | Tool | What it does | Needs |
