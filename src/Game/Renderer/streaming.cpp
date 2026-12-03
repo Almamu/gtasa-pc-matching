@@ -2015,10 +2015,10 @@ void CStreaming::MakeSpaceFor(int32 bytes)
 #include "fluff.h"
 
 // An escalator's owner deletes the escalator's step objects with its RwObject (CEntity::DeleteRwObject ->
-// RemoveEscalatorsForEntity -> CEscalator::SwitchOff). AddEntity's eviction runs inside CreateRwObject, so when it picks
-// an owner while one of that owner's steps is the entity being created (CRenderer::SetupMapEntityVisibility re-creating
-// a step's RwObject near the escalator), the step is deleted under its own CreateRwObject, which then reads its NULL
-// m_pRwObject (#4860)
+// RemoveEscalatorsForEntity -> CEscalator::SwitchOff). AddEntity's eviction runs inside CreateRwObject, mostly in the
+// middle of CRenderer's world scan, so evicting an owner deletes steps the scan is still using: the step being created
+// (its CreateRwObject then reads its NULL m_pRwObject: the crash at 1716,-1618, Commerce), or steps already on this
+// frame's render lists (CRenderer::PreRender then calls into freed objects) (#4860)
 static bool EntityOwnsActiveEscalator(CEntity *pEntity)
 {
     for (Int32 C = 0; C < NUM_ESCALATORS; C++)
