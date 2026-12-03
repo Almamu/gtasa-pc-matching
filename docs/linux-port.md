@@ -398,7 +398,7 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   `m_snTimeInMilliseconds` (and the unclipped one) as whole milliseconds, so the clock loses the fraction of each:
   4-5% slow at 130 fps, up to 1% at 25. Both are PC's, on Windows as here. The clock is not changed; the pacing is,
   under `GTA_FIXES` (the ports' default, #4932, the user's choice on 2026-12-03): Display Setup's "Frame Limiter"
-  picks a frame limit (25, 30, 60, 90, 120, 140, 300 fps or uncapped), and the main loop starts each frame 1000 /
+  picks a frame limit (25, 30, 60, 90, 120, 140, 300 fps or uncapped) (the entry shows the number, or `FEM_OFF`), and the main loop starts each frame 1000 /
   limit ms after the one before on `CLOCK_MONOTONIC` (a sleep, then a spin through the last millisecond or two);
   uncapped doesn't wait, nor does `Idle`. gta_sa.set keeps PC's on/off byte (on is 30, off any other limit), and the
   limit itself is settings.ini's `FrameLimit`. The limiter no longer turns vsync on (only the loading screens do, as
