@@ -62,6 +62,9 @@ typedef intptr_t s_native;
         (ent)->CleanUpOldReference(ref); \
     }
 #define REGREF(ent, ref) ((ent)->RegisterReference(ref))
+// TIDYREF_NOTINWORLD: the same cleanup, named for a reference whose entity may have left the world (the report's
+// definition: TIDYREF itself)
+#define TIDYREF_NOTINWORLD(ent, ref) TIDYREF(ent, ref)
 
 // Screen and HUD scaling. SCREEN_WIDTH/HEIGHT: the screen's size, as floats. DEFAULT_SCREEN_WIDTH/HEIGHT: the window
 // RsInitialize opens before the video mode is chosen. DEFAULT_HUD_WIDTH/HEIGHT: the 640 x 448 screen the HUD, the front
@@ -99,6 +102,8 @@ typedef intptr_t s_native;
 #define EVERY_N_FRAMES(n) ((CTimer::m_FrameCounter % (n)) == 0)
 #define FLASH_EVERY_N_FRAME(n) (CTimer::m_FrameCounter & (n))
 #define SHOULD_FLASH(on, off) (CTimer::GetTimeInMilliseconds() % ((on) + (off)) > (off))
+// EACH_FRAME: a per-frame amount times 16, the report's definition (the flight-time stats add GetTimeStep() * 16)
+#define EACH_FRAME(value) ((value) * 16)
 
 // The PC HUD's player info (CHud::DrawPlayerInfo and the bars it draws): places and sizes on the 640 x 448 screen, the
 // x's measured from the screen's right edge. Android's HUD is the touch widgets', which lay out on their own, so it has
