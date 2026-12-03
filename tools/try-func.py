@@ -34,7 +34,7 @@ followed like those in code, so each entry of a vtable has to go to the right fu
 Accepting records where it goes in config/matched/, one file per source file, as Game/Core/KeyGen.csv for
 src/Game/Core/KeyGen.cpp, and takes its asm away. LINK links cl's objects by their own names, so nothing else is
 written: the rows of config/aliases/ and config/labels/ it wrote for build.py's linker script went with the script
-(#4869). A draft config/matched/ has already is only compared by --draft, and nothing is written: its row stays as it
+(#4869), and the folders with #4873. A draft config/matched/ has already is only compared by --draft, and nothing is written: its row stays as it
 is, the fill too. Comparing, --diff included, writes nothing either; config/ only changes for what's recorded.
 
 cl names a dynamic initialiser and what it hands atexit _$E<n>, counting through the file, headers included, so

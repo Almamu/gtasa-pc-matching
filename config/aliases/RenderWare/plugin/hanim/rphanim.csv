@@ -1,6 +1,0 @@
-name,label
-_RpHAnimAtomicGlobals,unk_c9b8c8
-_RwFrameForAllChildren,_Z21RwFrameForAllChildrenP7RwFramePFS0_S0_PvES1_
-_RwFrameRegisterPlugin,_Z21RwFrameRegisterPluginijPFPvS_iiES1_PFS_S_PKviiE
-_RwFrameUpdateObjects,_Z20RwFrameUpdateObjectsP7RwFrame
-__real@3f800000,fOne

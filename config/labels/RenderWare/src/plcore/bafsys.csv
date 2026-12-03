@@ -1,8 +1,0 @@
-label,base,offset
-_RwOsGetFileInterface,__placed_f804130,0
-_Z17_rwFileSystemOpenv,__placed_f804140,0
-_Z18_rwFileSystemClosev,__placed_f804240,0
-__RwCheckFileReadable,__placed_f804200,0
-loc_804236,__placed_f804200,54
-aRb_0,__placed_d8e2220,0
-a@@IdRenderwareRw36activeRwsdkSrcPlcoreBafsys_c1,__placed_d884ab0,0

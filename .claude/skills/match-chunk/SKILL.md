@@ -68,7 +68,7 @@ If it won't match after real effort but you understand it, wrap it in `#ifdef NO
 with a comment saying what differs,
 and move on. It stays in `src/` next to the code that matches, as there's no separate folder for drafts. The asm stays too,
 and only `--nonmatching` builds use it, as nothing else defines that, so check it still links:
-`python3 tools/build.py --nonmatching --link-only` (LINK links it from `link/gta_sa.rsp`: a name it says is missing has to be defined in `src/`, as `config/aliases/` joins nothing since #4869). If
+`python3 tools/build.py --nonmatching --link-only` (LINK links it from `link/gta_sa.rsp`: a name it says is missing has to be defined in `src/`: there are no alias rows since #4869, #4873). If
 you don't understand what it does, leave it alone and say so.
 
 If what differs is only in bytes the crack rewrote (`config/rewritten.csv`: swapped base and index, a long `push` of a

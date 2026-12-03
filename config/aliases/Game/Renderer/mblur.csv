@@ -1,7 +1,0 @@
-name,label
-?Drunkness@CMBlur@@2MA,_ZN6CMBlur9DrunknessE
-?ms_fTimeScale@CTimer@@2MA,_ZN6CTimer13ms_fTimeScaleE
-?pFrontBuffer@CMBlur@@2PAURwRaster@@A,_ZN6CMBlur12pFrontBufferEv
-__real@00000000,fZero
-__real@3d800000,unk_858620
-__real@3f800000,fOne

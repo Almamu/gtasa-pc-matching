@@ -28,8 +28,8 @@ build/modern-x64/diagnostics.txt: the port's inventory of what isn't 64-bit clea
 --link (#4684) compiles every file and links them with lld-link into build/modern/gta_sa.exe, a non-matching exe for
 32-bit Windows that runs with PC's own D3D9 renderer, DirectSound and DirectInput: tools/modernlink.py says what's
 linked and how (VC7's LIBCMT is its C runtime). It has OpenGL too, the Linux port's RWMBR renderer, chosen in the
-device selection dialog (#4688): tools/modernrender.py builds it. It needs tools/build.py run first, whose link gives the objects' order
-and the names config/aliases/ joins, and whose rc.exe gives the resources. With --fixes, the objects and the exe go to
+device selection dialog (#4688): tools/modernrender.py builds it. It needs tools/build.py run first, whose rc.exe gives the
+resources (the objects' order is link/gta_sa.rsp's). With --fixes, the objects and the exe go to
 build/modern-fixes/ instead, so both builds can be kept.
 
 --link compiles at clang's -O0, for native debugging. --opt (#4714) compiles at -O2 instead (with the same debug

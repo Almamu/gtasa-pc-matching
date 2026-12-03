@@ -1,9 +1,0 @@
-name,label
-??1CAEAudioEntity@@QAE@XZ,sub_447000
-??_7CAEAudioEntity@@6B@,_ZTV14CAEAudioEntity
-??_7CAETwinLoopSoundEntity@@6B@,_ZTV22CAETwinLoopSoundEntity
-?AESoundManager@@3VCAESoundManager@@A,AESoundManager
-?RequestNewSound@CAESoundManager@@QAEPAVCAESound@@PAV2@@Z,_ZN15CAESoundManager15RequestNewSoundEP8CAESound
-?UpdateParameters@CAETwinLoopSoundEntity@@UAEXPAVCAESound@@F@Z,_ZN22CAETwinLoopSoundEntity16UpdateParametersEP8CAESounds
-?m_snTimeInMillisecondsPauseMode@CTimer@@2IA,_ZN6CTimer31m_snTimeInMillisecondsPauseModeE
-__real@c2c80000,unk_859014

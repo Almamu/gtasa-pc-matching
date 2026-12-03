@@ -1,9 +1,0 @@
-name,label
-??2@YAPAXI@Z,_Znwj
-??3@YAXPAX@Z,_ZdlPv
-?gIndexBufferPools@@3PAVD3DIndexBufferPool@@A,unk_c87e48
-?gLargeIndexBufferPool@@3VD3DIndexBufferPool@@A,unk_c87fc8
-?gNumTexturePools@@3HA,unk_c87c60
-?gTexturePools@@3PAVD3DTexturePool@@A,unk_c87c68
-?gbD3DPoolsEnabled@@3EA,unk_8d6084
-__real@4f800000,unk_858c54

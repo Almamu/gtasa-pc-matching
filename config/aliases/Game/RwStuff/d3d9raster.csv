@@ -1,9 +1,0 @@
-name,label
-_RwImageAllocatePixels,_Z21RwImageAllocatePixelsP7RwImage
-__RwD3D9AdapterInformation,unk_c9bce0
-__RwD3D9DepthStencilSurface,unk_c97c2c
-__RwD3D9DeviceCaps,unk_c9bf00
-__RwD3D9RenderSurface,unk_c97c30
-__RwD3D9ZBufferDepth,unk_c9befc
-_gtaD3D9TextureDestroy,sub_730b70
-_gtaD3D9IndexBufferDestroy,sub_730d30

@@ -24,7 +24,7 @@ Where the addresses come from, the exe's kind deciding:
   and link7.py --matching's two): LINK's map of that link, build/link7/gta_sa.map, which both have every symbol at
   the same address of (the normal exe is LINK's own link, the compact exe that link after postlink.py's passes):
   config/'s names first, checked against the map as export-symbols.py checks them, then the map's other public
-  names, but those build.py's linker script used to set (#4869);
+  names but LINK's own (#4869, #4873);
 - **a PE exe with an MSVC-style map**, LINK 7.0's (link7.py --nonmatching, build/link7/gta_sa_nonmatching.map) or
   lld-link's (modern.py --link, build/modern*/gta_sa.map): its public and static symbols, Rva+Base;
 - **an ELF executable** (the Linux port's, i386 or x86-64): its own symbol table, every FUNC and OBJECT symbol
@@ -42,7 +42,6 @@ names with a `$`, cl's string and float constants (`??_C@`, `__real@`), and the 
 Anything wrong (no map, an exe or map it can't read, nothing found) ends it with an error, and the build that ran
 it says the symbols file wasn't written.
 """
-import collections
 import hashlib
 import importlib.util
 import os
@@ -64,8 +63,6 @@ LINKER = re.compile(r"^(_?_imp_|_?__IMPORT_DESCRIPTOR_|_?__NULL_IMPORT_DESCRIPTO
 # what LINK writes for /DELAYLOAD besides the import tables LINKER has: its helper's tail merges, the DLLs' names, the
 # descriptors' end and the delay-load tables' ends (\177 as LINK's map spells the byte)
 LINK_OWN = re.compile(r"^(__tailMerge_|__sz_|__NULL_DELAY_IMPORT_DESCRIPTOR$|\\177)|_NULL_THUNK_DATA_DL[ABN]$")
-# libraries.labels' lines: the name a line sets
-SCRIPT_NAME = re.compile(r'^"([^"]+)" = ')
 # LINK's and lld-link's: section:offset, name, Rva+Base, flags, object
 MSVC_LINE = re.compile(r"^ ([0-9a-f]{4}):([0-9a-f]{8})\s+(\S+)\s+([0-9a-f]{8,16})(?: f)?(?: i)?\s+(\S.*)$")
 
@@ -117,29 +114,13 @@ def pe_identity(data):
     return arch, base, moves
 
 
-def script_names():
-    """The names build.py's linker script set rather than an object defined: config/aliases/'s names with one label
-    (one with two is contested, which the script left to each object's references), config/labels/'s labels and the
-    libraries' labels (libraries.labels). The layout map it wrote until #4869 listed those only as the script's
-    assignments, so the symbols file had none of them; they're left out of LINK's map's names as well, which keeps
-    the file what it was. #4869's follow-up gives back those that are the sources' own definitions."""
-    import build
-    import libraries
-
-    labels = collections.defaultdict(set)
-    for row in build.read_rows(build.ALIASES):
-        labels[row["name"]].add(row["label"])
-    names = {name for name, found in labels.items() if len(found) == 1}
-    names.update(row["label"] for row in build.read_rows(build.LABELS))
-    names.update(m[1] for m in (SCRIPT_NAME.match(line) for line in libraries.labels()) if m)
-    return names
-
-
 def matching_map_symbols(path):
     """{address: [name]} for the matching link (build/link7/gta_sa.map, LINK's map, which the compact and normal exes
     share): what the build places by first (export-symbols.py's names, from config/), which have to be where LINK's map
     says they are, then every other public name the map has, one an address, at an address none of those names,
-    leaving out the names the script set (script_names) and LINK's own (the delay-load helper's and tables')."""
+    leaving out LINK's own (the delay-load helper's and tables'). Until #4873 it also left out the names build.py's
+    linker script used to set (config/aliases/'s and config/labels/'s, the libraries' labels), which the ld-format layout
+    map listed only as the script's assignments: about 2,400 data names the sources define."""
     import linkmap
 
     placed = export_symbols.collect(False)
@@ -147,9 +128,8 @@ def matching_map_symbols(path):
     wrong = export_symbols.check_map(placed, path)
     if wrong:
         raise Failure("\n".join(wrong[:20]) + f"\n{len(wrong)} names aren't where the build puts them")
-    skipped = script_names()
     for symbol in linkmap.read(path):
-        if not linkmap.is_file(symbol) or symbol.name in skipped or LINK_OWN.search(symbol.name):
+        if not linkmap.is_file(symbol) or LINK_OWN.search(symbol.name):
             continue
         name = coff_name(symbol.name)
         if name:

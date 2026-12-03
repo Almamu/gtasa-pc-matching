@@ -1,8 +1,0 @@
-name,label
-?ThePaths@@3VCPathFind@@A,ThePaths
-?m_snTimeInMilliseconds@CTimer@@2IA,_ZN6CTimer22m_snTimeInMillisecondsE
-__real@3c23d70a,unk_858c58
-__real@3e000000,unk_858c48
-__real@40accccd,unk_858c50
-__real@447a0000,unk_858c4c
-__real@4f800000,unk_858c54

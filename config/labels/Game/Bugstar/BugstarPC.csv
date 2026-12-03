@@ -1,7 +1,0 @@
-label,base,offset
-_ZN10CBugstarPC14ReadConfigDataEv,__placed_f509650,0
-_ZN10CBugstarPC4InitEv,__placed_f509640,0
-loc_509680,__placed_f509650,48
-loc_509682,__placed_f509650,50
-loc_5096b6,__placed_f509650,102
-aBugstar_cnf,__placed_d862ef8,0

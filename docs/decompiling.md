@@ -26,17 +26,11 @@ The few functions that were assembly in the original are `.asm` files ([hand-wri
 - **Anything else** in a file isn't linked at all, so a half-written function can sit there as long as the file
   compiles. Put it under `#ifdef NONMATCHING` too, or the file has to compile with it.
 
-`config/matched/` says which is which. `config/aliases/` has what compiled code calls what's still in asm, and
-`config/labels/` what asm calls what's now compiled. `try-func.py` writes all three, with one file per source file
-(`Game/Core/KeyGen.csv` for `src/Game/Core/KeyGen.cpp`), so that work on different ones can't conflict.
-
-It only adds rows to `config/aliases/` and `config/labels/`, where they sort, and prints each one it adds: a row that's
-there already is left as it is, wherever it is in the file. A new alias takes the label the other files' rows give the
-name, if it's at the same address, as a name with two labels is contested and then every file that uses it needs a row
-of its own; failing that, of the labels at the address, one with the name in it. When a function's reference goes
-somewhere else than its file's row says, it records nothing and says `REFUSED`, as the file's other functions link with
-that row: most likely one of the two is declared wrong (an array `new` without `#include <new>` is `??2@YAPAXI@Z` too).
-It warns when other files have the name at another address, or the file's row is a second label of the same address.
+`config/matched/` says which is which, one file per source file (`Game/Core/KeyGen.csv` for
+`src/Game/Core/KeyGen.cpp`), so that work on different ones can't conflict; `try-func.py` writes it. LINK links cl's
+objects by their own names, so nothing else is needed: `config/aliases/` (what compiled code called what was still in
+asm) and `config/labels/` (what asm called what was compiled) were build.py's linker script's, and went after it
+(#4869, #4873).
 
 ## The loop
 
@@ -106,13 +100,8 @@ symbol it's in or of one within 0x100 bytes of it, or 0x2000 bytes for an indexe
 (gScriptBanksLookup's is 0x1c20 before it).
 
 Sections go wherever they fit here, so drafts can be any size. `--draft` can't tell what a function's references are
-from bytes that don't match, so the link stops at what's missing: add those to the source's file in `config/aliases/` by
-hand, as `name,label`. A draft's strings and floats don't stop it, though: with no row they read address 0 at run time.
-`--draft` gives each `??_C@` and `__real@` of the draft its row, with the label of the one address its asm reads that
-holds the same bytes, unless another file has a row for it already. One it can't place it prints as `has no row`, with
-why: write that row by hand, or if the asm reads no such bytes, the draft is off. (Before `--draft` did this, 313 such
-references in 45 files read address 0, and 5dd220's `sprintf` faulted on New Game;
-[11-07-0838](symptoms/2026-11-07-0838-a-drafts-constant-with-no-alias-is-zero.md).)
+from bytes that don't match, so the non-matching link stops at what's missing: a name it says nothing defines has to be
+defined in `src/` (rows of `config/aliases/` joined such names until #4869; the folder went with #4873).
 
 Moving code has broken things that a byte comparison can't see, so play a draft and look at what it does. A false
 pointer moves just like a real one, and CJ once disappeared with no fault at all. `tools/gen-asm.py` lists the values it
@@ -4605,14 +4594,27 @@ ahead of cl's objects), as `--check-response` derives it from their addresses (`
 measurement mode went with the map it measured against (`--emulate-order`, `--emulate-copies`, `--order-file`,
 `--objects`, `--compare` and their helpers; its numbers are above); a build that doesn't match gets `build.moved_rows`
 instead. try-func.py's `--accept` writes only config/matched/: config/aliases/ and config/labels/ rows were the
-script's, and nothing writes them now; they're read only for the names linksymbols.py leaves out of the symbols files
-(#4873) and modernlink.py's `/ALTERNATENAME`s. Retired with the script, as they placed asm/'s data into config/ for it
+script's, and nothing writes them now; they were read only for the names linksymbols.py left out of the symbols files
+and modernlink.py's `/ALTERNATENAME`s, until #4873 (below). Retired with the script, as they placed asm/'s data into config/ for it
 and read the readied objects through its map: data-coverage.py, data-map.py, data-rows.py, library-rows.py,
 library-data.py (docs/data-map.md and docs/data-left.md are their last reports). check-relocation.py found its import
 tables' ends and its code ranges from asm/'s files, which had been down to HASP4's two since the data left asm/: that
 skipped everything from .rdata's IAT to `_TEXT_HA` and decoded .text as one run. It takes them from config/ now (the
 next function, datum or library row; each function of config/functions.csv decoded on its own) and leaves out
 SecuROM's tails (config/securom.csv), the compact exe's own jumps into the original's layout, which that showed.
+
+**The symbols files get the sources' data names, and config/aliases/ and config/labels/ go (lk11, 2026-12-03, #4873).**
+linksymbols.py no longer leaves out the names build.py's linker script used to set: the compact and normal exes'
+symbols files list every public name LINK's map has (still one name per address, config/'s names first, LINK's own
+delay-load names left out), 2,427 lines more than the 24,926 they had, all additions (`c8cfb0 ?padX2@@3MA`,
+`c97b24 RwEngineInstance`, `baa7a0 ?m_HelpMessage@CHud@@2PADA`, `c97c28 _RwD3DDevice`...). That was the last reader of
+config/aliases/ and config/labels/ in the build but modernlink.py's `/ALTERNATENAME`s (`link7.aliases_for`,
+`link7.reference_names`), and those had nothing left to join: `modern.py --link` on main's sources linked with no
+undefined name at its first link (0 names joined). So both folders went (936 files each), with
+config/libraries/'s `-references.csv` (read only by `libraries.labels()`, the script's lines for the libraries'
+labels), `libraries.labels`/`label_name`/`section_name`, `build.ALIASES`/`LABELS`, `link7.aliases_for`/
+`reference_names`, and modernlink.py's map check and alternate names: a name lld-link says nothing defines is an error
+that needs defining in src/, as for LINK.
 
 ## What can't be checked yet
 

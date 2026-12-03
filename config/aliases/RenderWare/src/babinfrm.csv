@@ -1,7 +1,0 @@
-name,label
-_RwFrameAddChild,_Z15RwFrameAddChildP7RwFrameS0_
-_RwFrameCount,_Z12RwFrameCountP7RwFrame
-_RwFrameCreate,_Z13RwFrameCreatev
-_RwStreamFindChunk,_Z17RwStreamFindChunkP8RwStreamjPjS1_
-__real@3c23d70a,unk_858c58
-__real@3f7d70a4,unk_862cd0

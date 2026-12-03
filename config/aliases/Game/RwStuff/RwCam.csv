@@ -1,5 +1,0 @@
-name,label
-?RsGlobal@@3URsGlobalType@@A,RsGlobal
-_RwEngineGetVideoModeInfo,_Z24RwEngineGetVideoModeInfoP11RwVideoModei
-_RwFrameDestroy,_Z14RwFrameDestroyP7RwFrame
-__real@3faaaaab,unk_85f09c

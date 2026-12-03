@@ -1,9 +1,0 @@
-label,base,offset
-_ZN19CAEStreamingDecoderC2EP13CAEDataStream,__placed_f4f2810,0
-_ZN19CAEStreamingDecoderD0Ev,__placed_f4f2860,0
-_ZN19CAEStreamingDecoderD2Ev,__placed_f4f2830,0
-loc_4f2829,__placed_f4f2810,25
-loc_4f2858,__placed_f4f2830,40
-loc_4f2888,__placed_f4f2860,40
-loc_4f2898,__placed_f4f2860,56
-_ZTV19CAEStreamingDecoder,__placed_d85f418,0

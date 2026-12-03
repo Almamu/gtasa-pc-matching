@@ -1,8 +1,0 @@
-name,label
-?ExtraBlocksX@@3PAHA,ExtraBlocksX
-?ExtraBlocksY@@3PAHA,ExtraBlocksY
-?GetATanOfXY@CGeneral@@SAMMM@Z,_ZN8CGeneral11GetATanOfXYEff
-?NumExtraBlocks@@3HA,NumExtraBlocks
-__real@00000000,fZero
-__real@3d800000,unk_858620
-__real@40c90fdb,_twoPi

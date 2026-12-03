@@ -12,7 +12,7 @@ if anything. Nothing here pushes: that, and closing what landed, are the maintai
 """
 import json, os, re, subprocess, sys
 STATE = os.path.join("build", "batch.json")
-ALLOWED = ("src/", "asm/", "docs/", "config/matched/", "config/aliases/", "config/labels/")
+ALLOWED = ("src/", "asm/", "docs/", "config/matched/")
 TRAILER = os.environ.get("BATCH_TRAILER", "")
 def sh(*a, check=True):
     r = subprocess.run(a, capture_output=True, text=True)

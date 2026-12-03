@@ -78,7 +78,7 @@ the checks before a pull request. The response file's flags and libraries are it
 the build's match does), and link/weak/'s weak externals are kept as they are, each after the object it was after
 (which names need one is LINK's to say, by failing). After a change that moves an object on purpose (a new file of
 src/, with its rows), --write-response writes them. Until #4869 it derived them from build.py's layout map with a
-trial link (object_order, aliases_for).
+trial link.
 
 The tools read LINK's own map of the matching link (build/link7/gta_sa.map, linkmap.py) for names and addresses:
 try-func.py, linksymbols.py, export-symbols.py, bss-order.py, build.py's mismatch report, modernlink.py. Until #4869,
@@ -231,39 +231,6 @@ def crt_library():
 
 def unresolved(log):
     return sorted({m[1] or m[2] for m in re.finditer(r"unresolved external symbol (?:\"[^\"]*\" \((\S+)\)|(\S+))", log)})
-
-
-def aliases_for(names, inputs, symbols, by_address):
-    """For each name nothing defines: the name the inputs define at the address the reference link sent it to, or
-    that address."""
-    defined = set()
-    for path in inputs:
-        if path.lower().endswith((".lib", ".res")):
-            continue
-        obj = coff.Object(path)
-        for s in obj.symbols.values():
-            if s["storage"] == coff.EXTERNAL and (s["section"] > 0 or s["value"]):
-                defined.add(s["name"])
-    contested = collections.defaultdict(list)
-    for row in build.read_rows(build.ALIASES):
-        contested[row["name"]].append(row["label"])
-    weak, absolute = [], []
-    for name in names:
-        address = symbols.get(name)
-        if address is None:
-            address = next((symbols[label] for label in contested.get(name, ()) if label in symbols), None)
-        if address is None:
-            print(f"{name}: the reference link has no address for it")
-            continue
-        here = by_address[address]
-        target = (next((n for n in here if n in defined and n != name), None)
-                  or next(("_" + n for n in here if "_" + n in defined and "_" + n != name), None)
-                  or next((n for n in here if n != name and n.startswith(build.CONSTANTS)), None))
-        if target:
-            weak.append((name, target))
-        else:
-            absolute.append((name, address))
-    return weak, absolute
 
 
 def response_inputs(lines):
@@ -773,31 +740,6 @@ def response_layout():
         else:
             objects.append(("file", local(path)))
     return objects, list(dict.fromkeys(libs))
-
-
-def reference_names(path=None):
-    """({name: address}, {address: [names]}) of the matching link, from LINK's map (linkmap.py), for aliases_for: each
-    name an object defines there, and the names build.py's linker script set (config/labels/'s labels, at their slot's
-    address and offset; config/aliases/'s names, at their label's address)."""
-    import linkmap
-
-    path = path or linkmap.MATCHING
-    symbols = linkmap.addresses(path)
-    by_address = linkmap.by_address(path)
-
-    def define(name, address):
-        if name not in symbols:
-            symbols[name] = address
-            by_address[address].append(name)
-
-    for row in build.read_rows(build.LABELS):
-        m = re.match(r"^__placed_[fdx]([0-9a-f]+)$", row["base"])
-        if m:
-            define(row["label"], int(m[1], 16) + int(row["offset"]))
-    for row in build.read_rows(build.ALIASES):
-        if row["label"] in symbols:
-            define(row["name"], symbols[row["label"]])
-    return symbols, by_address
 
 
 def link_nonmatching(compiled_folder=None):

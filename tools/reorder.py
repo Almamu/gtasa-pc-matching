@@ -775,7 +775,7 @@ def android_source(source):
 def config_names(source):
     """{path: [names]} of the source's rows in config/'s lists (the third column, a symbol)."""
     found = {}
-    for directory in (build.MATCHED, build.ALIASES, build.LABELS, build.DATA):
+    for directory in (build.MATCHED, build.DATA):
         path = build.list_file(directory, source)
         for row in build.read_file(path):
             name = row.get("symbol")

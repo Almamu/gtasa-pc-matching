@@ -1,6 +1,0 @@
-name,label
-_RwErrorSet,_Z10RwErrorSetP7RwError
-_RxLockedPipeUnlock,_Z18RxLockedPipeUnlockP10RxPipeline
-_RxPipelineLock,_Z14RxPipelineLockP10RxPipeline
-__rwerror,_Z8_rwerroriz
-__rxPipelineGlobalsOffset,unk_c9bc60

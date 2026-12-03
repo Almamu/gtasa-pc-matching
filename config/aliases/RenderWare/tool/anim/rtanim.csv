@@ -1,8 +1,0 @@
-name,label
-_RtAnimAnimationFreeList,unk_c9bc20
-_RtAnimAnimationFreeListSpace,unk_c9b8e0
-_RtAnimInterpolatorInfoBlock,unk_c9b920
-_RtAnimInterpolatorInfoBlockNumEntries,unk_c97900
-_RwEngineRegisterPlugin,_Z22RwEngineRegisterPluginijPFPvS_iiES1_
-_RwStreamOpen,_Z12RwStreamOpen12RwStreamType18RwStreamAccessTypePKv
-__real@00000000,fZero

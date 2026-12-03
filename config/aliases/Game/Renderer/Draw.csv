@@ -1,9 +1,0 @@
-name,label
-?FrontEndMenuManager@@3VCMenuManager@@A,FrontEndMenuManager
-?TheCamera@@3VCCamera@@A,TheCamera
-?ms_fAspectRatio@CDraw@@1MA,_ZN5CDraw15ms_fAspectRatioE
-?ms_fFOV@CDraw@@1MA,_ZN5CDraw7ms_fFOVE
-__real@3d800000,unk_858620
-__real@3fa00000,unk_8595f0
-__real@3faaaaab,unk_85f09c
-__real@3fe38e39,unk_862ce4

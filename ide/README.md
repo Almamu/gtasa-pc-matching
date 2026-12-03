@@ -159,9 +159,9 @@ What the matching build has that Normal leaves out, and why it doesn't need it:
 - **`asm\`**: HASP4's code and data (`asm\text`, `asm\text_ha`) are copy protection nothing in `src\` calls; the
   leaves of `asm\data` and `asm\rdata` are padding with no names; `asm\securom` is the SecuROM pass's (the compact
   exe's). None of it is linked.
-- **`config\`**: Normal is laid out by its linker, so nothing of the original's addresses, aliases or imports
-  tables is used. The names `config\aliases\` joins (a declaration that disagrees with its definition) have to agree in
-  `src\` for Normal to link, as they do for LINK 7.0's link (#4819, #4834).
+- **`config\`**: Normal is laid out by its linker, so nothing of the original's addresses or imports tables is
+  used. Every name is defined in `src\` under the name its users ask for, as LINK 7.0's link needs (#4819, #4834;
+  `config\aliases\` went with #4873).
 - **The post-build step** (the patcher's IAT, debug records and header, the SecuROM pass): the original's bytes, which Normal isn't.
 - **Precompiled headers**: the matching build's twenty are for the original's symbol order; Normal compiles each file
   with `precompiled.h` forced in front of it, as `tools/modern.py` does.
@@ -485,8 +485,8 @@ headers may need more of `HEADER_FIXES` for it.
 renderer, DirectSound and DirectInput (tried under wine into a game, 2026-12-01). `--link --fixes` defines `GTA_FIXES`
 too, into `build\modern-fixes\`. `--link --opt` compiles at clang's `-O2` (the default is `-O0`, for a debugger) into
 `build\modern-opt\` (`build\modern-opt-fixes\` with `--fixes`; #4714: played into the world on D3D9, OpenGL and Vulkan). It
-needs `tools/build.py` run once first (the reference link's map gives the objects' order and the names `config/aliases/` joins; its `rc.exe` gives the resources, `build\rsrc-nonmatching\gta_sa.res` with NONMATCHING defined: the device selection
-dialog with the renderer's list, #4686). `lld-link` is the devenv's,
+needs `tools/build.py` run once first (its `rc.exe` gives the resources, `build\rsrc-nonmatching\gta_sa.res` with NONMATCHING defined: the device selection
+dialog with the renderer's list, #4686; the objects' order is `link/gta_sa.rsp`'s). `lld-link` is the devenv's,
 or LLVM's Windows installer's `lld-link.exe`, or `--lld-link PATH` / `GTASA_LLD_LINK`. `tools/modernlink.py` has the
 details:
 
@@ -504,8 +504,8 @@ details:
 - **Libraries.** The Platform SDK's, DirectX 9's, Ogg Vorbis's and EAX's import libraries of `imports.LIBRARIES`,
   `d3dx9.lib`, `dinput8.lib`, QuickTime's, the GUID libraries, and VC7's `DELAYIMP.LIB` for `/DELAYLOAD` of d3d9,
   DINPUT8, DSOUND and DDRAW, all from `deps\`. lld-link writes the import tables itself, as LINK does.
-- **Names.** The nine names only `config/aliases/` joins (a function declared under another class or type, the HASP4
-  code's undecorated KERNEL32 names) are given as `/ALTERNATENAME`, found as link7.py finds its weak externals.
+- **Names.** Every name an object asks for is defined in `src/`, as for LINK's links: one nothing defines is an error
+  (`/ALTERNATENAME`s from `config/aliases/` joined the last nine until they were defined; the folder went with #4873).
 - **Flags.** link7.py's, without the original's layout: no `/FIXED` or `/FILEALIGN`, so the image can be relocated;
   `/DEBUG` with `build\modern\gta_sa.pdb` from clang's CodeView (`-g -gcodeview`), for a native debugger;
   `/SAFESEH:NO`, as ML's and VC7's objects have no safe-handler tables. The code is clang's `-O0`.

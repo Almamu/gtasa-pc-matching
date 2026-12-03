@@ -1,9 +1,0 @@
-name,label
-??2@YAPAXI@Z,_Znwj
-??3@YAXPAX@Z,_ZdlPv
-??_L@YGXPAXIHP6EX0@Z1@Z,__vector_constructor
-??_M@YGXPAXIHP6EX0@Z@Z,__vector_destructor
-?ms_aAnimations@CAnimManager@@2PAVCAnimBlendHierarchy@@A,_ZN12CAnimManager14ms_aAnimationsE
-?ms_lastPositionSearched@CModelInfo@@0HA,unk_aae948
-_RpClumpDestroy,_Z14RpClumpDestroyP7RpClump
-_RpClumpForAllAtomics,_Z20RpClumpForAllAtomicsP7RpClumpPFP8RpAtomicS2_PvES3_

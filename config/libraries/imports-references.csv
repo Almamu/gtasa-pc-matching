@@ -1,5 +1,0 @@
-member,symbol,label
-,__imp_load__Direct3DCreate9@4,_sub_807C10
-,__imp_load__DirectDrawCreateEx@16,sub_818041
-,__imp_load__DirectInput8Create@20,sub_817508
-,__imp_load__DirectSoundCreate8@12,sub_818020

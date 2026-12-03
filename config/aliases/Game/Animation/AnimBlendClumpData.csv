@@ -1,3 +1,0 @@
-name,label
-?FreeAlign@CMemoryMgr@@SAXPAX@Z,_ZN10CMemoryMgr9FreeAlignEPv
-?MallocAlign@CMemoryMgr@@SAPAXIII@Z,_ZN10CMemoryMgr11MallocAlignEjj

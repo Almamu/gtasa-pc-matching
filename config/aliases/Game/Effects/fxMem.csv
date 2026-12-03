@@ -1,4 +1,0 @@
-name,label
-?Free@CMemoryMgr@@SAXPAX@Z,_ZN10CMemoryMgr4FreeEPv
-?Malloc@CMemoryMgr@@SAPAXII@Z,_ZN10CMemoryMgr6MallocEj
-?Realloc@CMemoryMgr@@SAPAXPAXII@Z,_ZN10CMemoryMgr7ReallocEPvj

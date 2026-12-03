@@ -1,5 +1,0 @@
-name,label
-_RwImageCreate,_Z13RwImageCreateiii
-_RwImageDestroy,_Z14RwImageDestroyP7RwImage
-_RwRasterCreate,_Z14RwRasterCreateiiii
-_RwRasterDestroy,_Z15RwRasterDestroyP8RwRaster

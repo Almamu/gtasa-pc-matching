@@ -1,6 +1,0 @@
-label,base,offset
-_ZN11CPCKeyboard10GetKeyDownEthPc,__placed_f571980,0
-_ZN11CPCKeyboard10KeyToAsciiEhii,__placed_f5719a0,0
-_ZN11CPCKeyboard14GetKeyJustDownEthPc,__placed_f571970,0
-_ZN11CPCKeyboard20GetCurrentKeyPressedEh,__placed_f571990,0
-PS2Keyboard,__placed_db9b9a4,0

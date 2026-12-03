@@ -12,7 +12,7 @@ src/Game/win/gta_sa.rc compiled by rc.exe into the .res LINK links (compile_reso
 hand-written asm, for the few functions that were assembly in the original (RenderWare's x86 maths): link7.py
 assembles it with ML into its archive. Until #4478 GNU ld linked, by a linker script that put each function at the
 original's address and gave it any name, and until #4869 the script was still written for its layout's map
-(config/aliases/, config/labels/, readied objects, thunks.py's and imports.py's objects).
+(config/aliases/ and config/labels/, gone since #4873, readied objects, thunks.py's and imports.py's objects).
 
 Dual functions (try-func.py --dual) are cl 13's code but where SecuROM re-encoded the original's, so no compiler gives
 the compact exe's bytes for them, and equivalent ones are the same where VC10 isn't compared. The build links all of
@@ -162,8 +162,6 @@ INCLUDE_FOLDER = ("/I", "-I")
 FRAME_SLOT = re.compile(r"^(\S+\$\S*|\$T\d+|tv\d+)\s+= (-?\d+)")
 INCLUDE_LINE = re.compile(rb'^\s*#\s*include\s*["<]([^">]+)[">]', re.M)
 MATCHED = os.path.join(ROOT, "config", "matched")
-ALIASES = os.path.join(ROOT, "config", "aliases")
-LABELS = os.path.join(ROOT, "config", "labels")
 # data placed from src/, a section at a time, as config/matched/ places functions (#2746)
 DATA = os.path.join(ROOT, "config", "data")
 INCLUDES = [os.path.join(ROOT, "src"), os.path.join(ROOT, "deps", "rw36", "RW36", "Graphics", "rwsdk", "include", "d3d9"),

@@ -1,8 +1,0 @@
-name,label
-?ms_pPtrNodeDoubleLinkPool@CPools@@2PAV?$CPool@VCPtrNodeDoubleLink@@V1@@@A,_ZN6CPools25ms_pPtrNodeDoubleLinkPoolE
-?ms_pPtrNodeSingleLinkPool@CPools@@2PAV?$CPool@VCPtrNodeSingleLink@@V1@@@A,_ZN6CPools25ms_pPtrNodeSingleLinkPoolE
-__real@3d800000,unk_858620
-__real@3e8e38eb,unk_858630
-__real@3f800000,fOne
-__real@41200000,unk_85862c
-__real@42c80000,unk_858628

@@ -1,7 +1,0 @@
-name,label
-?SetCentreOfMass@CPhysical@@QAEXMMM@Z,_ZN9CPhysical15SetCentreOfMassEfff
-?ms_aObjectInfo@CObjectData@@2PAVCObjectInfo@@A,_ZN11CObjectData14ms_aObjectInfoE
-?ms_modelInfoPtrs@CModelInfo@@0PAPAVCBaseModelInfo@@A,_ZN10CModelInfo16ms_modelInfoPtrsE
-__real@3d800000,unk_858620
-__real@3f4ccccd,unk_858c98
-__real@47c34f00,unk_863c08

@@ -22,10 +22,10 @@ What's linked is what link7.py --nonmatching links, with clang's objects in cl's
   them on a file system that has case.
 - **The renderers** (modernrender.py, #4688): the D3D9 units' objects are renamed copies, and RWMBR's OpenGL renderer
   and the dispatcher between them come after EXTRA_UNITS.
-- **The names only config/aliases/ joins**: where an object asks for a name nothing defines (a C function declared as
-  C++, a global under another name), link7.py's aliases_for gives the name defined at the address the matching link
-  has it at (link7.reference_names: LINK's map, config/labels/ and config/aliases/), and lld-link's /ALTERNATENAME joins them, as link7.py's weak externals do for LINK. A name with no
-  defined name at its address (an absolute symbol for LINK) is an error: it needs defining in src/.
+- **Every name is defined in src/**, as for LINK's links: a name an object asks for that nothing defines is an error
+  for lld-link too, and it needs defining in src/. (Until #4873 such names were joined by /ALTERNATENAME to what the
+  matching link had at their config/aliases/ label's address, as link7.py's weak externals did for LINK; none was
+  left to join.)
 
 The linker is LLVM's lld-link (--lld-link, GTASA_LLD_LINK, else lld-link on the PATH: the devenv has it; else the one
 next to clang or in LLVM's Windows installer's folder, which has lld-link.exe, #4713), which reads cl's, VC6's, ML's and clang's objects and VC7's libraries. The flags are
@@ -155,7 +155,6 @@ def inputs(objects_folder, output, compile_flags):
     """(objects, archives): what lld-link is given, in the checked-in response file's order (link7.response_layout,
     #4869), and the archives of deps/ it searches."""
     order, given_libraries = link7.response_layout()
-    symbols, by_address = link7.reference_names()
     compiled = {}
     for name in os.listdir(objects_folder):
         if name.endswith(".obj"):
@@ -203,7 +202,7 @@ def inputs(objects_folder, output, compile_flags):
     if left:
         print(f"{len(left)} objects of clang's not linked, as the reference link has nothing of theirs: "
               f"{', '.join(left[:5])}{', ...' if len(left) > 5 else ''}")
-    return objects, archives, symbols, by_address
+    return objects, archives
 
 
 def startup(output):
@@ -221,15 +220,14 @@ def import_libraries():
     return [os.path.join(ROOT, "deps", folder, name) for folder, names in imports.LIBRARIES for name in names]
 
 
-def run(linker, objects, libraries_, flags, output, alternates=()):
+def run(linker, objects, libraries_, flags, output):
     rsp = os.path.join(output, "link.rsp")
     # every path in quotes, a flag's too (/OUT:"C:\Users\A Name\..."): a folder may have spaces. UTF-8, which lld-link
     # reads a response file as, whatever the host's code page
     quoted = [f'{flag.split(":", 1)[0]}:"{flag.split(":", 1)[1]}"' if flag.startswith(PATH_FLAGS) else flag
               for flag in flags]
     with open(rsp, "w", encoding="utf-8", newline="\n") as f:
-        f.write("\n".join(quoted + [f"/ALTERNATENAME:{name}={target}" for name, target in alternates] +
-                          [f'"{path}"' for path in objects + libraries_]) + "\n")
+        f.write("\n".join(quoted + [f'"{path}"' for path in objects + libraries_]) + "\n")
     result = subprocess.run([linker, "@" + rsp], capture_output=True, text=True, errors="replace")
     return result.returncode, result.stdout + result.stderr
 
@@ -257,36 +255,22 @@ def without_type_servers(libraries_, output):
 
 def link(linker, objects_folder, output, compile_flags):
     """Links build/modern's objects into output/gta_sa.exe."""
-    import linkmap
-
-    if not os.path.exists(linkmap.MATCHING):
-        sys.exit(f"no {os.path.relpath(linkmap.MATCHING, ROOT)}: run tools/build.py first, as its link's map gives the "
-                 "names config/aliases/ joins")
     if not os.path.exists(os.path.join(build.RESOURCE_FOLDER, "gta_sa.res")):
         sys.exit("no build/rsrc/gta_sa.res: run tools/build.py first")
-    objects, archives, symbols, by_address = inputs(objects_folder, output, compile_flags)
+    objects, archives = inputs(objects_folder, output, compile_flags)
     objects.insert(0, startup(output))
     libs = without_type_servers(link7.library_order([], archives + import_libraries(), True) + [DELAYIMP] +
                                 CRT_LIBRARIES, output)
     exe = os.path.join(output, "gta_sa.exe")
     flags = FLAGS + [f"/OUT:{exe}", f"/MAP:{exe[:-4]}.map", "/DEBUG", f"/PDB:{exe[:-4]}.pdb"]
     code, log = run(linker, objects, libs, flags, output)
-    names = sorted(set(UNDEFINED.findall(log)))
-    alternates = []
-    if names:
-        weak, absolute = link7.aliases_for(names, objects, symbols, by_address)
-        if absolute:
-            for name, address in absolute:
-                print(f"  {name} {address:x}")
-            sys.exit(f"{len(absolute)} names have nothing defined where the reference link sent them: they need "
-                     "defining in src/")
-        alternates = weak
-        print(f"{len(weak)} names joined by /ALTERNATENAME")
-        code, log = run(linker, objects, libs, flags, output, alternates)
     with open(os.path.join(output, "link.log"), "w") as f:
         f.write(log)
     if code:
         print(build.tail(log, 3000), end="")
+        names = sorted(set(UNDEFINED.findall(log)))
+        if names:
+            sys.exit(f"lld-link failed: {len(names)} names nothing defines, which need defining in src/")
         sys.exit("lld-link failed")
     warnings = [line for line in log.splitlines() if "warning" in line]
     print(f"linked {os.path.relpath(exe, ROOT)} ({len(objects)} objects, {len(warnings)} warnings in link.log)")

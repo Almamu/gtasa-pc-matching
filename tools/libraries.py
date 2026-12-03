@@ -11,14 +11,14 @@ member it's in (numbered from 1, as dumpbin numbers them), the library's own nam
 after it. A member built with /Gy has a section per function; one built without it has one .text for several of
 them, and then that section takes its first function's slot and the ones after it, their rows naming the same
 section. config/libraries/<library>-data.csv has the library's data sections the same way, a common symbol (an
-uninitialised C global, which has no section) as a row of section 0. config/libraries/<library>-references.csv gives
-the labels the asm called what the library's code referred to outside its slots.
+uninitialised C global, which has no section) as a row of section 0. (config/libraries/<library>-references.csv, the
+labels the asm called what the library's code referred to outside its slots, went with #4873, as nothing read them.)
 
 LINK links the libraries themselves (link/gta_sa.rsp: the archives of deps/, libjpeg's objects, libpng's and zlib's in
 RenderWare's archives), so nothing here is linked: the rows are what tools read of where library code is (try-func.py,
 report.py, export-symbols.py's names, check-relocation.py's import tables, link7.py --check-response's place for
-libjpeg's objects), and labels() the names build.py's linker script gave them, which linksymbols.py leaves out of the
-symbols files as the script's layout map did (#4873). Until #4869, write() took each member a row names out of its
+libjpeg's objects). Until #4873 labels() gave the names build.py's linker script set for them, which linksymbols.py
+left out of the symbols files as the script's layout map did. Until #4869, write() took each member a row names out of its
 library and readied it for the script, which placed it at its slot.
 """
 import csv
@@ -61,10 +61,6 @@ def read():
             for row in read_file(os.path.join(FOLDER, library + suffix)):
                 rows[int(row["address"], 16)] = dict(row, library=library, kind=kind)
     return rows
-
-
-def section_name(address):
-    return f".f{address & 0xffffff:06x}"
 
 
 def slots(rows=None):
@@ -127,28 +123,3 @@ def library_file(row):
     if digest != row["sha256"]:
         sys.exit(f"{os.path.relpath(path, ROOT)} isn't the library config/libraries.csv is for: its sha256 is {digest}")
     return path
-
-
-def label_name(label):
-    """The name a reference's label goes by: itself, or for one with an offset, both run together."""
-    return label.replace(" ", "")
-
-
-def labels(rows=None):
-    """What the rest of the build calls each function: the base the script places its section at, and where in it.
-    Then where each label with an offset of the references is."""
-    rows = read() if rows is None else rows
-    lines = []
-    offsets = set()
-    for library in libraries():
-        for row in read_file(os.path.join(FOLDER, library + "-references.csv")):
-            if " " in row["label"]:
-                offsets.add(row["label"])
-    for label in sorted(offsets):
-        base, sign, offset = label.split(" ")
-        lines.append(f'"{label_name(label)}" = "{base}" {sign} {int(offset)};')
-    for start, (_, _, _, _, _, addresses) in sorted(slots(rows).items()):
-        for address in addresses:
-            if rows[address]["label"]:
-                lines.append(f'"{rows[address]["label"]}" = __placed_{section_name(start)[1:]} + {address - start};')
-    return lines
