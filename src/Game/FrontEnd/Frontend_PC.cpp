@@ -375,6 +375,59 @@ void CMenuManager::ResetHelperText()
     DefaultsFadeCounter = HELPER_FADE_START;
 }
 
+#if defined(GTA_FIXES)
+// The frame limit (#4932, GTA_FIXES; the user's choice, 2026-12-03): Display Setup's "Frame Limiter" cycles through
+// these, 0 uncapped. gta_sa.set keeps PC's on/off byte, m_PrefsFrameLimiter: on is 30 (PC's RsGlobal.maxFPS, what
+// PC's limiter gives), off any other; the other limits are kept beside the settings PC keeps in the registry
+// ("FrameLimit": the Windows builds' registry, the ports' settings.ini). A .set PC saved with the limiter on gives
+// 30, with it off the registry's limit (uncapped if none)
+static const int32 FrameLimits[] = {25, 30, 60, 90, 120, 140, 300, 0};
+static int32 ChosenFrameLimit = -1;  // the registry's, read once
+
+LONG ReadRegistryValue(const char *name, void *data, DWORD *type, DWORD size);  // osw.cpp's (osw_linux.cpp's)
+LONG WriteRegistryString(const char *name, const char *value);
+
+int32 GetFrameLimit()
+{
+    if (ChosenFrameLimit < 0)
+    {
+        char value[16];
+        DWORD type;
+        memset(value, 0, sizeof(value));
+        ChosenFrameLimit = 0;
+        if (ReadRegistryValue("FrameLimit", value, &type, sizeof(value) - 1) == 0)
+            ChosenFrameLimit = atoi(value);
+    }
+    if (FrontEndMenuManager.m_PrefsFrameLimiter)
+        return 30;
+    for (int32 i = 0; i < (int32)(sizeof(FrameLimits) / sizeof(FrameLimits[0])); i++)
+    {
+        if (FrameLimits[i] == ChosenFrameLimit && ChosenFrameLimit != 30)
+            return ChosenFrameLimit;
+    }
+    return 0;
+}
+
+// the next limit (step 1) or the one before (-1), wrapping
+static void ChangeFrameLimit(int32 step)
+{
+    const int32 count = (int32)(sizeof(FrameLimits) / sizeof(FrameLimits[0]));
+    int32 limit = GetFrameLimit();
+    int32 index = 0;
+    for (int32 i = 0; i < count; i++)
+    {
+        if (FrameLimits[i] == limit)
+            index = i;
+    }
+    index = (index + step + count) % count;
+    ChosenFrameLimit = FrameLimits[index];
+    FrontEndMenuManager.m_PrefsFrameLimiter = ChosenFrameLimit == 30;
+    char value[16];
+    sprintf(value, "%d", (int)ChosenFrameLimit);
+    WriteRegistryString("FrameLimit", value);
+}
+#endif
+
 bool8 CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption)
 {
     bool8 action_done = true;
@@ -424,7 +477,11 @@ bool8 CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption)
         }
         break;
     case MENUOPT_ONOFF_FRAME:
+#if defined(GTA_FIXES)
+        ChangeFrameLimit(LeftRight < 0 ? -1 : 1);  // the frame limit (#4932): Enter steps on as the right arrow does
+#else
         m_PrefsFrameLimiter = !m_PrefsFrameLimiter;
+#endif
         SaveSettings();
         break;
     case MENUOPT_ONOFF_MIPMAP:

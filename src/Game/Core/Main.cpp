@@ -914,9 +914,8 @@ void Idle(void *param)
     // after a long frame it passes at once (the unsigned difference wraps), after a short one it waits that frame's
     // length and MIN_FRAME_TIME more. The frames alternate, 1 ms and 15 ms with the frame limiter off (the follow
     // camera then jumps 6 cm back and forth each frame, as its time step goes 0.05 and 0.75), 33 and 47 ms with it
-    // on (25 fps, not 30). Here every frame is at least MIN_FRAME_TIME long, as the wait means
-    while (CTimer::GetCurrentTimeInMilleseconds() < MIN_FRAME_TIME)
-        ;
+    // on (25 fps, not 30). Here there's no wait: the main loop (osw.cpp's, osw_linux.cpp's WaitForFrameLimit) starts
+    // the frames at the menu's frame limit on a real clock, or at once when it's uncapped
 #else
     static uint32 lastTickTime;
     uint32 timeNow = CTimer::GetCurrentTimeInMilleseconds();

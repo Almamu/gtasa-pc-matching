@@ -394,9 +394,61 @@ RwBool psCameraBeginUpdate(RwCamera *pCamera)
     return TRUE;
 }
 
+#if defined(GTA_FIXES)
+int32 GetFrameLimit();  // Frontend_PC.cpp's: the menu's frame limit, 0 uncapped (#4932)
+
+// The frame limit's wait (#4932, GTA_FIXES; PC's is the main loop's test of CTimer's time since its last update and
+// Idle's MIN_FRAME_TIME, which together make frames of 33 and 47 ms, or 1 and 15 ms with the limiter off): each frame
+// starts 1000 / limit ms after the one before, on QueryPerformanceCounter, sleeping to the last millisecond or two
+// and spinning through those. A frame later than that by more than a frame starts the count again, so a long frame
+// isn't followed by a burst of short ones. Uncapped: no wait. A replay's playback and a dance's or lowrider's beat
+// keep PC's 30 at most, as PC's limiter does with the limiter off
+static void WaitForFrameLimit()
+{
+    static LARGE_INTEGER frequency;
+    static LONGLONG next;
+    LARGE_INTEGER now;
+    int32 limit = GetFrameLimit();
+
+    if ((limit == 0 || limit > RsGlobal.maxFPS) &&
+        (CReplay::Mode == REPLAY_MODE_PLAYBACK || AudioEngine.IsBeatInfoPresent()))
+        limit = RsGlobal.maxFPS;
+    QueryPerformanceCounter(&now);
+    if (limit <= 0)
+    {
+        next = 0;
+        return;
+    }
+    if (frequency.QuadPart == 0)
+    {
+        QueryPerformanceFrequency(&frequency);
+        timeBeginPeriod(1);  // Sleep to the millisecond, not the scheduler's 15.6 ms
+    }
+    LONGLONG period = frequency.QuadPart / limit;
+    if (next == 0 || now.QuadPart - next > period)
+        next = now.QuadPart;
+    for (;;)
+    {
+        QueryPerformanceCounter(&now);
+        LONGLONG left = next - now.QuadPart;
+        if (left <= 0)
+            break;
+        LONGLONG ms = left * 1000 / frequency.QuadPart;
+        if (ms >= 2)
+            Sleep((DWORD)(ms - 1));
+    }
+    next += period;
+}
+#endif
+
 void psCameraShowRaster(RwCamera *camera)
 {
+#if defined(GTA_FIXES)
+    // the limit is kept by WaitForFrameLimit (#4932): vsync only for the loading screens, as with PC's limiter off
+    if (CLoadingScreen::IsActive())
+#else
     if (FrontEndMenuManager.m_PrefsFrameLimiter || CLoadingScreen::IsActive())
+#endif
     {
         RwCameraShowRaster(camera, PSGLOBAL(m_field0), rwRASTERFLIPWAITVSYNC);
     }
@@ -4067,6 +4119,13 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
 
                 case GS_PLAYING_GAME:
                 {
+#if defined(GTA_FIXES)
+                    if (bRWInitialised)  // the frame limit (#4932)
+                    {
+                        WaitForFrameLimit();
+                        RsEventHandler(rsIDLE, (void *)TRUE);
+                    }
+#else
                     float cycles = (float)CTimer::GetCurrentTimeInCycles();
                     float ms = cycles / (float)CTimer::GetCyclesPerMillisecond();
 
@@ -4079,6 +4138,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
                             RsEventHandler(rsIDLE, (void *)TRUE);
                         }
                     }
+#endif
 
                     break;
                 }

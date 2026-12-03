@@ -1006,11 +1006,26 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
                 }
                 break;
             case MENUOPT_ONOFF_FRAME:
+#if defined(GTA_FIXES)
+            {
+                // the frame limit (#4932, Frontend_PC.cpp)
+                int32 GetFrameLimit();
+                char limitText[16];
+                if (GetFrameLimit())
+                    sprintf(limitText, "%d FPS", (int)GetFrameLimit());
+                else
+                    strcpy(limitText, "Uncapped");
+                AsciiToGxtChar(limitText, PrintString);
+                pExtraString = PrintString;
+                break;
+            }
+#else
                 if (m_PrefsFrameLimiter)
                     pExtraString = TheText.Get("FEM_ON");
                 else
                     pExtraString = TheText.Get("FEM_OFF");
                 break;
+#endif
             case MENUOPT_ONOFF_MIPMAP:
                 if (m_PrefsMipMap)
                     pExtraString = TheText.Get("FEM_ON");

@@ -181,7 +181,7 @@ char *InitUserDirectories()
     return gUserFilesDir;
 }
 
-// osw.cpp's registry helpers, on settings.ini's [GTA:San Andreas] (nothing in the game calls them today)
+// osw.cpp's registry helpers, on settings.ini's [GTA:San Andreas] (the frame limit's FrameLimit under GTA_FIXES, #4932)
 LONG ReadRegistryValue(const char *name, void *data, DWORD *type, DWORD size)
 {
     if (!PortSettingsGetString("GTA:San Andreas", name, (char *)data, size))
@@ -218,6 +218,40 @@ RwBool psCameraBeginUpdate(RwCamera *pCamera)
     return TRUE;
 }
 
+#if defined(GTA_FIXES)
+int32 GetFrameLimit();  // Frontend_PC.cpp's: the menu's frame limit, 0 uncapped (#4932)
+
+// osw.cpp's WaitForFrameLimit (#4932, GTA_FIXES), on CLOCK_MONOTONIC: each frame starts 1000 / limit ms after the one
+// before, sleeping to the last millisecond or two and spinning through those; a frame late by more than a frame
+// starts the count again; uncapped, no wait; a replay's playback or a beat keeps PC's 30 at most
+static void WaitForFrameLimit()
+{
+    static unsigned long long next;
+    int32 limit = GetFrameLimit();
+
+    if ((limit == 0 || limit > RsGlobal.maxFPS) &&
+        (CReplay::Mode == REPLAY_MODE_PLAYBACK || AudioEngine.IsBeatInfoPresent()))
+        limit = RsGlobal.maxFPS;
+    if (limit <= 0) {
+        next = 0;
+        return;
+    }
+    unsigned long long period = 1000000000ull / limit;
+    unsigned long long now = PortNanoseconds();
+    if (next == 0 || (long long)(now - next) > (long long)period)
+        next = now;
+    for (;;) {
+        now = PortNanoseconds();
+        long long left = (long long)(next - now);
+        if (left <= 0)
+            break;
+        if (left >= 2000000)
+            usleep((useconds_t)((left - 1000000) / 1000));
+    }
+    next += period;
+}
+#endif
+
 void psCameraShowRaster(RwCamera *camera)
 {
     // the port's: the window system's events read at a frame's present if none were for 100 ms. PC's title fades and
@@ -226,7 +260,12 @@ void psCameraShowRaster(RwCamera *camera)
     // what was read waits in SDL's queue for MessageLoop, as Windows' messages wait for PeekMessage
     PortWindowKeepAlive("a frame's present");
     PortHangBeat();
+#if defined(GTA_FIXES)
+    // the limit is kept by WaitForFrameLimit (#4932): vsync only for the loading screens, as with PC's limiter off
+    if (CLoadingScreen::IsActive())
+#else
     if (FrontEndMenuManager.m_PrefsFrameLimiter || CLoadingScreen::IsActive())
+#endif
         RwCameraShowRaster(camera, PSGLOBAL(m_field0), rwRASTERFLIPWAITVSYNC);
     else
         RwCameraShowRaster(camera, PSGLOBAL(m_field0), 0);
@@ -1894,6 +1933,12 @@ int main(int argc, char **argv)
                     FrontEndMenuManager.m_PrefsFrameLimiter = atoi(limiter) != 0;
                 break;
             case GS_PLAYING_GAME: {
+#if defined(GTA_FIXES)
+                if (bRWInitialised) {  // the frame limit (#4932)
+                    WaitForFrameLimit();
+                    RsEventHandler(rsIDLE, (void *)TRUE);
+                }
+#else
                 float cycles = (float)CTimer::GetCurrentTimeInCycles();
                 float ms = cycles / (float)CTimer::GetCyclesPerMillisecond();
                 if (bRWInitialised &&
@@ -1906,6 +1951,7 @@ int main(int argc, char **argv)
                 // did (#4654)
                 else if (bRWInitialised && 1000.0f / RsGlobal.maxFPS - ms > 2.0f)
                     usleep((useconds_t)((1000.0f / RsGlobal.maxFPS - ms - 1.0f) * 1000.0f));
+#endif
                 if (rateTrace)
                     TraceGameRate();
                 // a test pad file's "mode <n>": the menu's resolution change (Frontend_PC.cpp's), for tests of the
