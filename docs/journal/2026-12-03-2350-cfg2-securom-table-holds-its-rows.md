@@ -20,3 +20,7 @@
 
 `rewritten.csv` stays as find-rewritten.py's list of all 1,207 functions the crack rewrote, which try-func.py and
 dual.py compare with.
+
+**After #4908** (the SecuROM pass in C, which landed first): `tools/securom/securom.c` reads the new table alone (its
+header, each row's size, kind and ranges) instead of the old table plus `rewritten.csv` and `config/functions.csv`,
+so the Compact build reads one SecuROM file. `securom.py --check-tool` holds it to securom.py's pass as before.

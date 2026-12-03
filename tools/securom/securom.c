@@ -8,9 +8,9 @@
  *
  * <exe> is the patcher's output of LINK's link, rewritten in place; <map> LINK's map of it; <root> the repository,
  * whose files it reads:
- * - SECUROM_TABLE: which functions the pass rewrites (those not refused), each one's SecuROM sequences and tail;
- * - REWRITTEN: whether SecuROM moved each one or patched single instructions of it, and the patched ranges;
- * - FUNCTIONS: each function's slot size;
+ * - SECUROM_TABLE: which functions the pass rewrites (those not refused), each one's slot size, whether SecuROM moved
+ *   it or patched single instructions of it and the patched ranges, its SecuROM sequences and tail (the slot sizes
+ *   were config/functions.csv's and the kinds rewritten.csv's until #4886);
  * - asm/securom/<address>.asm: SecuROM's own bytes in a slot (tools/securom_bytes.py's grammar);
  * - link/gta_sa.sha256: the compact exe's sha256, which the result is held to.
  * Each function's code size is its COMDAT's code in the object LINK's map has it from (coff.code_size), the object
@@ -39,8 +39,6 @@
 #include <capstone/capstone.h>
 
 #define SECUROM_TABLE "tools\\securom\\securom.csv"
-#define REWRITTEN "tools\\securom\\rewritten.csv"
-#define FUNCTIONS "config\\functions.csv"
 #define PIECES "asm\\securom"
 #define TARGET "link\\gta_sa.sha256"
 #define DEFAULT_ML "deps\\vc7\\BIN\\ML.EXE"
@@ -582,7 +580,7 @@ static int linked_size(u32 address, u32 *size)
 }
 
 /* ---------------------------------------------------------------------------------------------------------------- */
-/* the data: the table, rewritten.csv, the slot sizes, asm/securom/ */
+/* the data: the table, asm/securom/ */
 
 #define NEAR 1
 #define SPLICE 2
@@ -604,7 +602,7 @@ typedef struct {
     u32 address;
     char *tail, *sequences;
     int refused;
-    /* rewritten.csv's */
+    /* its kind and patched ranges */
     int moved, has_kind;
     u32 *patched; /* low, high pairs */
     int patched_count;
@@ -652,65 +650,48 @@ static char **read_csv(const char *root, const char *name, int *count, const cha
 
 static void read_data(const char *root)
 {
-    char **lines, *fields[8];
+    /* the table alone (#4886): which function each row is (status, source, symbol), its slot's size, kind and
+     * patched ranges (rewritten.csv's and config/functions.csv's until then), its funclets, then what securom.py
+     * found: the tail, the sequences, the funclets' fill and why it's refused */
+    char **lines, *fields[12], *p;
     int count, i, n;
-    lines = read_csv(root, SECUROM_TABLE, &count, "address,tail,sequences,funclet_fill,refused");
+    lines = read_csv(root, SECUROM_TABLE, &count,
+                     "address,status,source,symbol,size,kind,ranges,funclets,tail,sequences,funclet_fill,refused");
     rows = (Row *)xmalloc(count * sizeof(Row));
     for (i = 1; i < count; i++) {
         Row *r = &rows[row_count];
         if (!lines[i][0] || lines[i][0] == '\r')
             continue;
         memset(r, 0, sizeof *r);
-        n = csv_fields(lines[i], fields, 8);
-        if (n < 5 || !parse_hex(fields[0], &r->address))
+        n = csv_fields(lines[i], fields, 12);
+        if (n < 12 || !parse_hex(fields[0], &r->address))
             die("%s line %d isn't a row", SECUROM_TABLE, i + 1);
-        r->tail = fields[1];
-        r->sequences = fields[2];
-        r->refused = fields[4][0] != 0;
+        r->tail = fields[8];
+        r->sequences = fields[9];
+        r->refused = fields[11][0] != 0 && fields[11][0] != '\r';
+        if (fields[4][0]) {
+            if (!parse_hex(fields[4], &r->slot))
+                die("%s line %d: its size isn't hexadecimal", SECUROM_TABLE, i + 1);
+            r->has_slot = 1;
+        }
+        if (fields[5][0]) {
+            r->has_kind = 1;
+            r->moved = !strcmp(fields[5], "moved");
+            r->patched = (u32 *)xmalloc((strlen(fields[6]) / 2 + 2) * sizeof(u32));
+            for (p = strtok(fields[6], " "); p; p = strtok(NULL, " ")) {
+                char *dash = strchr(p, '-');
+                if (!dash)
+                    die("%s line %d: a range isn't low-high", SECUROM_TABLE, i + 1);
+                *dash = 0;
+                if (!parse_hex(p, &r->patched[r->patched_count])
+                    || !parse_hex(dash + 1, &r->patched[r->patched_count + 1]))
+                    die("%s line %d: a range isn't low-high", SECUROM_TABLE, i + 1);
+                r->patched_count += 2;
+            }
+        }
         row_count++;
     }
     qsort(rows, row_count, sizeof(Row), compare_rows);
-    lines = read_csv(root, REWRITTEN, &count, "address,kind,ranges");
-    for (i = 1; i < count; i++) {
-        u32 address = 0;
-        Row *r;
-        char *p;
-        if (!lines[i][0] || lines[i][0] == '\r')
-            continue;
-        n = csv_fields(lines[i], fields, 8);
-        if (n < 3 || !parse_hex(fields[0], &address))
-            die("%s line %d isn't a row", REWRITTEN, i + 1);
-        r = row_of(address);
-        if (!r)
-            continue;
-        r->has_kind = 1;
-        r->moved = !strcmp(fields[1], "moved");
-        r->patched = (u32 *)xmalloc((strlen(fields[2]) / 2 + 2) * sizeof(u32));
-        for (p = strtok(fields[2], " "); p; p = strtok(NULL, " ")) {
-            char *dash = strchr(p, '-');
-            if (!dash)
-                die("%s line %d: a range isn't low-high", REWRITTEN, i + 1);
-            *dash = 0;
-            if (!parse_hex(p, &r->patched[r->patched_count]) || !parse_hex(dash + 1, &r->patched[r->patched_count + 1]))
-                die("%s line %d: a range isn't low-high", REWRITTEN, i + 1);
-            r->patched_count += 2;
-        }
-    }
-    lines = read_csv(root, FUNCTIONS, &count, "address,size");
-    for (i = 1; i < count; i++) {
-        u32 address = 0;
-        Row *r;
-        if (!lines[i][0] || lines[i][0] == '\r')
-            continue;
-        n = csv_fields(lines[i], fields, 3);
-        if (n < 2 || !parse_hex(fields[0], &address))
-            die("%s line %d isn't a row", FUNCTIONS, i + 1);
-        r = row_of(address);
-        if (r) {
-            r->slot = (u32)strtoul(fields[1], NULL, 10);
-            r->has_slot = 1;
-        }
-    }
 }
 
 /* asm/securom/<address>.asm, securom_bytes.parse's grammar: comments, org 0<hex>h, db 0<xx>h(, 0<xx>h)*, end. Returns
@@ -1825,11 +1806,11 @@ int main(int argc, char **argv)
         j->original = j->at = r->address;
         j->row = r;
         if (!r->has_kind) {
-            fail_job(j, "it isn't in rewritten.csv");
+            fail_job(j, "its row has no kind");
             continue;
         }
         if (!r->has_slot) {
-            fail_job(j, "functions.csv hasn't its size");
+            fail_job(j, "its row has no size");
             continue;
         }
         if (!linked_size(j->at, &j->size)) {

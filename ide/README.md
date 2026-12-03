@@ -391,8 +391,8 @@ build\securom\securom.exe build\link7\gta_sa_compact.exe build\link7\gta_sa.map 
 copy build\link7\gta_sa.exe build\gta_sa_normal.exe
 ```
 
-The SecuROM pass reads `tools\securom\securom.csv`, `tools\securom\rewritten.csv`, `config\functions.csv` (the slots' sizes),
-`asm\securom\` and `link\gta_sa.sha256` from the root it's given, runs `deps\vc7\BIN\ML.EXE` (`--ml` names another)
+The SecuROM pass reads `tools\securom\securom.csv` (each function's slot size, kind and patched ranges with what
+securom.py found; `rewritten.csv` and `config\functions.csv` had the first until #4886), `asm\securom\` and `link\gta_sa.sha256` from the root it's given, runs `deps\vc7\BIN\ML.EXE` (`--ml` names another)
 on its batch in the exe's folder (`--work` another), and `--compact <the compact exe>` names a slot that differs.
 
 One link gives both exes. The first is the compact exe, held to `link/gta_sa.sha256`, and exits 1 if it isn't
