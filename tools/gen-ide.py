@@ -9,8 +9,8 @@ Every solution has two configurations (the user's, 2026-12-02):
   runs them itself: ide/matching.targets (TARGETS, #4821), written here from link/'s response files, build.py's lists
   and config/libraries.csv, an item and command per unit, compiled in parallel, then LIB, LINK, the patcher
   (tools/postlink/postlink.c, built there too) and the SecuROM pass (securom.py, the one Python step). VS2005's
-  VCBuild has no MSBuild targets: there gtasa is a Makefile (NMake) project that runs tools/ide.py through
-  ide/ide.cmd: build.py's matching build, linked by LINK 7.0 (#3736, #4477). VS.NET 2002
+  VCBuild has no MSBuild targets: there the same steps are custom build steps, every compile a file's (VS2005 has no
+  cl 13 of its own), and LIB and LINK steps on link/'s response files (vs2005_matching). VS.NET 2002
   builds it itself (#3739, #4821): its own cl 13 for the game and libjpeg, custom build steps for VC6, ML and RC, LIB
   and LINK on link/'s response files, then the patcher and the SecuROM pass, all from matching_steps as the targets.
 - **Normal** (Win32 and x64): a native project of the IDE's own compiler (VS2005's VC8, VS2010's VC10, the installed
@@ -32,8 +32,9 @@ The projects:
 - ide/vs2002/: VS.NET 2002's native solution (#3739), formats 7.00 as its installer's samples and wizards have them:
   Matching only (gtasa.sln, game.vcproj, libjpeg.vcproj, renderware.vcproj, postlink.vcproj, gtasa.vcproj: see VS2002
   below).
-gtasa is the game (Matching's Makefile, Normal's exe); renderware, zlib, libpng, libogg, libvorbis and libjpeg are
-Normal's static libraries, which the solution's Matching doesn't build.
+gtasa is the game; renderware, zlib, libpng, libogg, libvorbis and libjpeg are Normal's static libraries. The
+solution's Matching builds gtasa alone in vs2010 and vs2025 (matching.targets); in vs2005 renderware, zlib, libpng and
+libjpeg compile their files too.
 
 Run it again whenever a file of src/ is added, removed or renamed, and commit what changes. --check writes nothing and
 exits 1 if any of them isn't what it would write. The output only depends on the file list and thirdparty/, as the GUIDs are made from fixed names, so it's the same on any machine.
@@ -75,26 +76,6 @@ UP = "..\\..\\"
 VC_PROJECT = "{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}"
 SOURCE = (".c", ".cpp")
 HEADER = (".h", ".inl")
-# the shim the projects call, which finds a Python on Windows
-SHIM = """@echo off
-rem What the IDE projects' Matching configuration runs, see ide\\README.md: ide.cmd build, rebuild or clean Matching.
-rem It runs tools\\ide.py with GTASA_PYTHON if that is set, else with the py launcher, else with python from the PATH.
-rem Written by tools\\gen-ide.py.
-setlocal
-set "GTASA_IDE_SCRIPT=%~dp0..\\tools\\ide.py"
-if defined GTASA_PYTHON goto given
-where py >nul 2>nul
-if errorlevel 1 goto path
-call py -3 "%GTASA_IDE_SCRIPT%" %*
-exit /b %ERRORLEVEL%
-:path
-call python "%GTASA_IDE_SCRIPT%" %*
-exit /b %ERRORLEVEL%
-:given
-call "%GTASA_PYTHON%" "%GTASA_IDE_SCRIPT%" %*
-exit /b %ERRORLEVEL%
-"""
-
 # Normal (#4839): the projects Visual Studio compiles and links itself
 # libjpeg's files as the game's build compiles them (libsource.prepared: upstream's, the game's jconfig.h and its
 # diffs, among them jmorecfg.h's RGB_PIXELSIZE 4 and the options that leave out the members thirdparty/ hasn't got),
@@ -242,12 +223,13 @@ def jpeg_files():
 class Project:
     """A Normal project: kind (Application or StaticLibrary), its compiled files and headers (paths of the
     repository), its include folders and defines, per-file settings ({path: {setting: value}}), compiler settings of
-    its own and the projects it links."""
+    its own and the projects it links. vs2005's projects also get matching, their part of Matching (vs2005_matching)."""
 
     def __init__(self, name, kind, sources, headers, includes, defines, per_file=None, settings=None, references=()):
         self.name, self.kind, self.sources, self.headers = name, kind, sources, headers
         self.includes, self.defines, self.per_file = includes, defines, per_file or {}
         self.settings, self.references = settings or {}, references
+        self.matching = None
 
 
 def object_names(sources):
@@ -329,11 +311,6 @@ MSBUILD_PROJECT_DIR = "$(MSBuildProjectDirectory)\\"
 def from_project(path):
     """A path of the repository as the projects give it: from their folder, two below the root."""
     return PROJECT_DIR + UP + path
-
-
-def command(action):
-    """What Matching's Build, Rebuild and Clean run: Visual Studio runs it with cmd.exe, in a batch file of its own."""
-    return f'call "{PROJECT_DIR}..\\ide.cmd" {action} {MATCHING}'
 
 
 def normal_output(folder_name):
@@ -538,9 +515,10 @@ def filters(project, folder_name):
     return "\r\n".join(out)
 
 
-def solution(version, projects, extension):
+def solution(version, projects, extension, matching=(NAME,)):
     """A solution of the projects (gtasa first). version: (format, the comment line, and the lines after it).
-    Matching builds gtasa alone; the libraries are in it in their Normal|Win32, not built."""
+    Matching builds the projects named in matching (gtasa alone but in vs2005); the others are in it in their
+    Normal|Win32, not built."""
     form, comment, extra = version
     lines = ["", f"Microsoft Visual Studio Solution File, Format Version {form}", comment, *extra]
     guids = {name: project_guid for name, project_guid, _ in projects}
@@ -556,7 +534,7 @@ def solution(version, projects, extension):
     lines += ["\tEndGlobalSection", "\tGlobalSection(ProjectConfigurationPlatforms) = postSolution"]
     for name, project_guid, _ in projects:
         for c, p in CONFIGURATIONS:
-            if name == NAME or c == NORMAL:
+            if name in matching or c == NORMAL:
                 lines += [f"\t\t{project_guid}.{c}|{p}.ActiveCfg = {c}|{p}", f"\t\t{project_guid}.{c}|{p}.Build.0 = {c}|{p}"]
             else:
                 lines.append(f"\t\t{project_guid}.{c}|{p}.ActiveCfg = {NORMAL}|{p}")
@@ -571,7 +549,7 @@ def ordered(projects):
 
 
 # Visual Studio 2005's tool settings' values: VCConfigurationType, the machine, cl's /Zi
-VS2005_KINDS = {"Makefile": "0", "Application": "1", "StaticLibrary": "4"}
+VS2005_KINDS = {"Application": "1", "StaticLibrary": "4", "Utility": "10"}
 VS2005_MACHINES = {"Win32": "1", "x64": "17"}
 # VS2005's own headers: with /X (IgnoreStandardIncludePath) the folders are all named, so that NORMAL_AFTER's come after
 # them as an IncludePath puts them in the .vcxproj projects
@@ -579,11 +557,12 @@ VS2005_SYSTEM_INCLUDES = [r"$(VCInstallDir)include", r"$(VCInstallDir)PlatformSD
 
 
 def vcproj(project, folder_name="vs2005"):
-    """Visual Studio 2005's project (format 8.00): gtasa's Matching is a Makefile project (ConfigurationType 0 with a
-    VCNMakeTool); Normal's are native, an application or a static library, Win32 and x64."""
+    """Visual Studio 2005's project (format 8.00): Normal's are native, an application or a static library, Win32 and
+    x64; a project with a part of Matching (project.matching, vs2005_matching) has it as a Utility configuration
+    (ConfigurationType 10): its files' custom build steps, the project's and its build events."""
     project_guid = guid(f"ide/{folder_name}/{project.name}.vcproj")
-    configurations = CONFIGURATIONS if project.name == NAME else [(NORMAL, p) for p in PLATFORMS[NORMAL]]
-    keyword = "MakeFileProj" if project.name == NAME else "Win32Proj"
+    configurations = CONFIGURATIONS if project.matching else [(NORMAL, p) for p in PLATFORMS[NORMAL]]
+    keyword = "Win32Proj"
     out = ['<?xml version="1.0" encoding="Windows-1252"?>', "<VisualStudioProject", '\tProjectType="Visual C++"',
            '\tVersion="8.00"', f'\tName="{project.name}"', f'\tProjectGUID="{project_guid}"',
            f'\tRootNamespace="{project.name}"', f'\tKeyword="{keyword}"', "\t>", "\t<Platforms>"]
@@ -599,21 +578,20 @@ def vcproj(project, folder_name="vs2005"):
 
     for c, p in configurations:
         if c == MATCHING:
+            matching = project.matching
             folder = [("OutputDirectory", from_project("build")),
-                      ("IntermediateDirectory", from_project(f"build\\ide\\{folder_name}\\$(ConfigurationName)")),
-                      ("ConfigurationType", "0")]
-            tools = tool("VCNMakeTool", [
-                ("BuildCommandLine", command("build")),
-                ("ReBuildCommandLine", command("rebuild")),
-                ("CleanCommandLine", command("clean")),
-                ("Output", from_project(MATCHING_OUTPUT)),
-                ("PreprocessorDefinitions", ";".join(MATCHING_DEFINES)),
-                ("IncludeSearchPath", ";".join(from_project(path) for path in INCLUDES)),
-                ("ForcedIncludes", from_project(FORCED_INCLUDE)),
-                ("AssemblySearchPath", ""),
-                ("ForcedUsingAssemblies", ""),
-                ("CompileAsManaged", ""),
-            ])
+                      ("IntermediateDirectory",
+                       from_project(f"build\\ide\\{folder_name}\\$(ConfigurationName)\\{project.name}")),
+                      ("ConfigurationType", VS2005_KINDS["Utility"])]
+            description, folders = matching["pre"]
+            tools = tool("VCPreBuildEventTool", [("Description", description),
+                                                 ("CommandLine", vs2002_folders(folders))])
+            tools += tool("VCCustomBuildTool", []) + tool("VCMIDLTool", [])
+            post = []
+            if matching.get("post"):
+                description, lines = matching["post"]
+                post = [("Description", description), ("CommandLine", vs2002_steps(lines))]
+            tools += tool("VCPostBuildEventTool", post)
         else:
             output = from_project(normal_output(folder_name).replace("$(Platform)", "$(PlatformName)"))
             folder = [("OutputDirectory", output.rstrip(BACKSLASH)),
@@ -660,10 +638,18 @@ def vcproj(project, folder_name="vs2005"):
     out += ["\t</Configurations>", "\t<References>", "\t</References>", "\t<Files>"]
 
     def file_settings(path, tabs):
+        lines = []
+        if project.matching and path in project.matching["steps"]:
+            description, commands, outputs, dependencies = project.matching["steps"][path]
+            step = [("Description", description), ("CommandLine", vs2002_steps(commands))]
+            if dependencies:
+                step.append(("AdditionalDependencies", ";".join(dependencies)))
+            lines += [f"{tabs}<FileConfiguration", f'{tabs}\tName="{MATCHING}|Win32"', f"{tabs}\t>"]
+            lines += tool("VCCustomBuildTool", step + [("Outputs", ";".join(outputs))], len(tabs) + 1)
+            lines.append(f"{tabs}</FileConfiguration>")
         settings = project.per_file.get(path)
         if not settings:
-            return []
-        lines = []
+            return lines
         for p in PLATFORMS[NORMAL]:
             here, excluded = [], False
             for key, value in settings.items():
@@ -701,7 +687,8 @@ def vcproj(project, folder_name="vs2005"):
             out.extend(file_settings(path, tabs + "\t"))
             out.append(f"{tabs}</File>")
 
-    folder_of("", 2, [path.split("\\") for path in sorted(project.sources + project.headers,
+    extra = project.matching["extra"] if project.matching else []
+    folder_of("", 2, [path.split("\\") for path in sorted(project.sources + project.headers + extra,
                                                           key=lambda path: (path.lower(), path))])
     out += ["\t</Files>", "\t<Globals>", "\t</Globals>", "</VisualStudioProject>", ""]
     return "\r\n".join(out), project_guid
@@ -977,6 +964,55 @@ def vs2002_folders(folders):
     return vs2002_steps(f'if not exist "{from_project(f)}" mkdir "{from_project(f)}"' for f in folders)
 
 
+def lib_path_line():
+    """The line of a step setting LIB to deps/'s import libraries' folders (vc7.env()'s LIB), for LIB and LINK."""
+    return f'set "LIB={from_project(VC7_LIB_PATH[0])};{from_project(VC7_LIB_PATH[1])}"'
+
+
+def archive_commands(response, out):
+    """LIB's lines for one archive (out) of its response file, in build\\link7: the archive deleted first (LIB would
+    add to it)."""
+    here = out[len(LINK_FOLDER) + 1:]
+    return [f'if exist "{here}" del "{here}"', f'"{from_project(VC7_LIB)}" @"{from_project(response)}"']
+
+
+def archive_step(steps):
+    """RenderWare's archives as one custom build step's (lines, dependencies, outputs): LIB of each link/lib/*.rsp in
+    build\\link7, each archive deleted first (LIB would add to it). vs2002's renderware project and vs2005's gtasa
+    run it."""
+    lines = [f'cd /d "{from_project(LINK_FOLDER)}"', lib_path_line()]
+    dependencies, outputs = [], []
+    for response, out, inputs in steps["archives"]:
+        lines += archive_commands(response, out)
+        outputs.append(from_project(out))
+        dependencies += [from_project(response)] + [from_project(p) for p in inputs]
+    return lines, list(dict.fromkeys(dependencies)), outputs
+
+
+def link_step(steps):
+    """LINK 7.0's link of link/gta_sa.rsp in build\\link7 as a custom build step's (lines, dependencies, outputs)."""
+    lines = [f'cd /d "{from_project(LINK_FOLDER)}"', lib_path_line(),
+             f'"{from_project(VC7_LINK)}" @"{from_project(r"link\gta_sa.rsp")}"']
+    dependencies = [from_project(p) for p in [r"link\gta_sa.rsp"] + steps["link"]]
+    return lines, dependencies, [from_project(f"{LINK_FOLDER}\\gta_sa{ext}") for ext in (".exe", ".map")]
+
+
+def compact_passes(patcher):
+    """The post-build event's lines, in the root: LINK's exe copied as the normal exe, the patcher's passes (patcher:
+    its exe, from the root) and the SecuROM pass, the compact exe copied as build\\gta_sa.exe."""
+    return [f'cd /d "{PROJECT_DIR}{UP[:-1]}"',
+            f"copy /y {LINK_FOLDER}\\gta_sa.exe build\\gta_sa_normal.exe",
+            f"{patcher} {LINK_FOLDER}\\gta_sa.exe {LINK_FOLDER}\\gta_sa_compact.exe config",
+            # the SecuROM pass's Python, as matching.targets finds one: GTASA_PYTHON, else the py launcher, else python
+            "set GTASA_PY=python",
+            "where py >nul 2>nul",
+            "if not errorlevel 1 set GTASA_PY=py -3",
+            'if defined GTASA_PYTHON set GTASA_PY="%GTASA_PYTHON%"',
+            f"%GTASA_PY% tools\\securom.py --apply {LINK_FOLDER}\\gta_sa_compact.exe {LINK_FOLDER}\\gta_sa.map "
+            r"--objects build\src",
+            f"copy /y {LINK_FOLDER}\\gta_sa_compact.exe build\\gta_sa.exe"]
+
+
 def vs2002(paths):
     """ide/vs2002/: the solution and its five projects, the matching build as VS.NET 2002 builds it (VS2002_CONFIGURATIONS):
     game and libjpeg compiled by VS.NET 2002's own cl 13, RenderWare's, libpng's and zlib's files by VC6 and the .asm
@@ -999,7 +1035,6 @@ def vs2002(paths):
     system_includes = ";".join(FROM_VS2002 + p for p in VS2002_INCLUDES[3:])
     guids = {name: guid(f"ide/vs2002/{name}.vcproj") for name in VS2002_PROJECTS}
     compiles = list(VS2002_OUTPUTS)
-    lib_path = f'set "LIB={from_project(VC7_LIB_PATH[0])};{from_project(VC7_LIB_PATH[1])}"'
     include_path = 'set "INCLUDE=' + ";".join(from_project(p) for p in VS2002_INCLUDES[3:]) + '"'
 
     def output(configuration):
@@ -1160,20 +1195,14 @@ def vs2002(paths):
                           [f'{vc6_system(flags)} /Fo"{obj}" "$(InputPath)"'], [obj])
         return []
 
-    archive_lines = [f'cd /d "{from_project(LINK_FOLDER)}"', lib_path]
-    archive_dependencies, archive_outputs = [], []
-    for response, out, inputs in steps["archives"]:
-        here = out[len(LINK_FOLDER) + 1:]
-        archive_lines += [f'if exist "{here}" del "{here}"', f'"{from_project(VC7_LIB)}" @"{from_project(response)}"']
-        archive_outputs.append(from_project(out))
-        archive_dependencies += [from_project(response)] + [from_project(p) for p in inputs]
+    archive_lines, archive_dependencies, archive_outputs = archive_step(steps)
     archive_folders = sorted({out.rsplit(BACKSLASH, 1)[0] for _, out, _ in steps["archives"]}
                              | {obj.rsplit(BACKSLASH, 1)[0] for source, obj in objects.items()
                                 if source.startswith("src\\RenderWare\\")}
                              | {library_rows[n][2] for n in ("libpng", "zlib")})
     rw_tools = [("VCCustomBuildTool", [("Description", r"LIB.EXE makes RenderWare's archives in build\link7 from link\lib\*.rsp"),
                                        ("CommandLine", vs2002_steps(archive_lines)),
-                                       ("AdditionalDependencies", ";".join(dict.fromkeys(archive_dependencies))),
+                                       ("AdditionalDependencies", ";".join(archive_dependencies)),
                                        ("Outputs", ";".join(archive_outputs))]),
                 ("VCPostBuildEventTool", []),
                 ("VCPreBuildEventTool", [("Description", "the folders link\\lib\\*.rsp has RenderWare's objects and archives in"),
@@ -1237,27 +1266,15 @@ def vs2002(paths):
         return []
 
     link_folders = sorted({objects[p].rsplit(BACKSLASH, 1)[0] for p in linked_asm} | {res.rsplit(BACKSLASH, 1)[0]})
-    link_lines = [f'cd /d "{from_project(LINK_FOLDER)}"', lib_path, f'"{from_project(VC7_LINK)}" @"{from_project(r"link\gta_sa.rsp")}"']
-    patcher = f"{VS2002_OUTPUTS[MATCHING]}\\postlink.exe"
-    passes = [f'cd /d "{PROJECT_DIR}{UP[:-1]}"',
-              f"copy /y {LINK_FOLDER}\\gta_sa.exe build\\gta_sa_normal.exe",
-              f"{patcher} {LINK_FOLDER}\\gta_sa.exe {LINK_FOLDER}\\gta_sa_compact.exe config",
-              # the SecuROM pass's Python, as ide.cmd finds one: GTASA_PYTHON, else the py launcher, else python
-              "set GTASA_PY=python",
-              "where py >nul 2>nul",
-              "if not errorlevel 1 set GTASA_PY=py -3",
-              'if defined GTASA_PYTHON set GTASA_PY="%GTASA_PYTHON%"',
-              f"%GTASA_PY% tools\\securom.py --apply {LINK_FOLDER}\\gta_sa_compact.exe {LINK_FOLDER}\\gta_sa.map "
-              r"--objects build\src",
-              f"copy /y {LINK_FOLDER}\\gta_sa_compact.exe build\\gta_sa.exe"]
+    link_lines, link_dependencies, link_outputs = link_step(steps)
+    passes = compact_passes(f"{VS2002_OUTPUTS[MATCHING]}\\postlink.exe")
 
     def gtasa(configuration):
         folder = [("OutputDirectory", from_project("build")),
                   ("IntermediateDirectory", from_project(f"build\\ide\\vs2002\\{configuration}\\gtasa"))]
         link = [("Description", r"LINK 7.0 links build\link7\gta_sa.exe from link\gta_sa.rsp"),
                 ("CommandLine", vs2002_steps(link_lines)),
-                ("AdditionalDependencies", ";".join(from_project(p) for p in [r"link\gta_sa.rsp"] + steps["link"])),
-                ("Outputs", ";".join(from_project(f"{LINK_FOLDER}\\gta_sa{ext}") for ext in (".exe", ".map")))]
+                ("AdditionalDependencies", ";".join(link_dependencies)), ("Outputs", ";".join(link_outputs))]
         post = [("Description", r"the patcher's passes and the SecuROM pass: build\gta_sa.exe, the compact exe; "
                                 r"build\gta_sa_normal.exe, LINK's own link"),
                 ("CommandLine", vs2002_steps(passes))]
@@ -1341,6 +1358,31 @@ def from_link_folder(path):
         else:
             parts.append(part)
     return BACKSLASH.join(parts)
+
+
+# the tools matching_steps' commands name, as $(name), by their path from the root
+MATCHING_TOOLS = {"GtasaCl7": r"deps\vc7\BIN\CL.EXE", "GtasaCl6": VC6_CL, "GtasaMl": VC7_ML, "GtasaRc": VC7_RC,
+                  "GtasaLib": VC7_LIB, "GtasaLink": VC7_LINK}
+
+
+def matching_flags():
+    """The flags matching_steps' commands name, as $(name): build.py's CL_FLAGS with GAME_FLAGS, and with
+    RENDERWARE_FLAGS, each with build.INCLUDES (GtasaIncludes, from the root); ML's."""
+    return {"GtasaIncludes": " ".join("/I" + p for p in INCLUDES[:3]),
+            "GtasaGameFlags": f"{' '.join(build.CL_FLAGS + build.GAME_FLAGS)} $(GtasaIncludes)",
+            "GtasaRenderWareFlags": f"{' '.join(build.CL_FLAGS + build.RENDERWARE_FLAGS)} $(GtasaIncludes)",
+            "GtasaMlFlags": " ".join(build.vc7.ML_FLAGS)}
+
+
+def expanded(command):
+    """A command of matching_steps with its $(Gtasa...) names replaced by what they stand for, run from the root."""
+    names = dict(MATCHING_TOOLS, **matching_flags())
+    while "$(Gtasa" in command:
+        name = command.split("$(", 1)[1].split(")", 1)[0]
+        if name not in names:
+            sys.exit(f"matching_steps' command names $({name}), which gen-ide.py doesn't define: {command}")
+        command = command.replace(f"$({name})", names[name])
+    return command
 
 
 def matching_steps(paths):
@@ -1453,6 +1495,90 @@ def matching_steps(paths):
     return steps
 
 
+def vs2005_matching(projects, paths):
+    """vs2005's Matching (#4821): matching_steps as VCBuild's custom build steps, each command matching.targets' (cl 13
+    and VC6 for each unit with build.py's flags and precompiled header, ML, RC, the libraries' compiles), run from the
+    root with deps/'s system headers. VS2005 has no cl 13 of its own, so every compile is a file's custom build step,
+    in the project that has the file in Normal: renderware (VC6 and ML), libpng and zlib (VC6), libjpeg (cl 13) and
+    gtasa (the precompiled headers' units first, then the game's units, asm/'s two files, the resources, the patcher).
+    gtasa's own custom build step makes RenderWare's archives with LIB (from link/lib/*.rsp: rtpng.lib has libpng's
+    and zlib's objects, so it can't be renderware's) and links link/gta_sa.rsp with LINK 7.0, both in build\\link7;
+    its post-build event runs the patcher and the SecuROM pass (securom.py, the one Python step). Files only Matching
+    compiles are added to their project and left out of Normal. Each project's Matching is a Utility configuration
+    (vcproj), and gtasa waits for the four libraries (the solution's dependencies)."""
+    steps = matching_steps(paths)
+    by_name = {project.name: project for project in projects}
+    for name in ("gtasa", "renderware", "libpng", "zlib", "libjpeg"):
+        by_name[name].matching = {"steps": {}, "extra": [], "post": None}
+    root = f'cd /d "{PROJECT_DIR}{UP[:-1]}"'
+    include = 'set "INCLUDE=' + ";".join(from_project(p) for p in INCLUDES[3:]) + '"'
+
+    def add(project_name, source, description, lines, outputs, dependencies=()):
+        project = by_name[project_name]
+        if source in project.matching["steps"]:
+            sys.exit(f"ide/vs2005: two Matching steps for {source}")
+        if source not in project.sources and source not in project.headers:
+            project.matching["extra"].append(source)
+            for p in PLATFORMS[NORMAL]:
+                project.per_file.setdefault(source, {})["ExcludedFromBuild|" + p] = "true"
+        project.matching["steps"][source] = (f"{description} {source.rsplit(BACKSLASH, 1)[1]}", lines,
+                                             [from_project(o) for o in outputs],
+                                             [from_project(d) for d in dependencies])
+
+    def compile_(project_name, source, command, outputs, dependencies=()):
+        tool = {"$(GtasaCl7)": "cl 13", "$(GtasaCl6)": "VC6", "$(GtasaMl)": "ML"}[command.split(" ", 1)[0]]
+        add(project_name, source, tool, [root, include, expanded(command)], outputs, dependencies)
+
+    def owner(source):
+        return "renderware" if source.startswith("src\\RenderWare\\") else NAME
+
+    # the precompiled headers' units first in gtasa's steps (/Yu of a .pch that isn't there yet fails), then the units
+    # with the .pch each waits for as a dependency
+    for pch, (source, obj, command) in sorted(steps["pchs"].items()):
+        compile_(NAME, source, command, [pch, obj])
+    for source, obj, command, pch in steps["units"]:
+        compile_(owner(source), source, command, [obj], [pch] if pch else [])
+    for source, obj, command in steps["asm"]:
+        compile_(owner(source), source, command, [obj])
+    for name, folder, out, command, members in steps["libraries"]:
+        for member in members:
+            source = f"{folder}\\{member[:-4]}.c"
+            compile_(name, source, f"{command} {source}", [f"{out}\\{member}"])
+    resources = [p for p in paths if p.startswith("src\\") and p.lower().endswith(RESOURCES)]
+    rc = next(p for p in resources if p.lower().endswith(".rc"))
+    res = r"build\rsrc\gta_sa.res"
+    add(NAME, rc, "RC", [root, include, expanded(f"$(GtasaRc) /fo {res} {rc}")], [res],
+        [p for p in resources if p != rc])
+    # the compact exe's patcher, as matching.targets' GtasaPatcher builds it (tools/postlink.py's build_patcher)
+    patcher_folder = r"build\postlink"
+    patcher = f"{patcher_folder}\\postlink.exe"
+    add(NAME, PATCHER_SOURCE, "cl 13 and LINK 7.0", [
+        root, include, lib_path_line(),
+        expanded(f"$(GtasaCl7) {' '.join(postlink.PATCHER_CL_FLAGS)} /Fo{patcher_folder}\\postlink.obj {PATCHER_SOURCE}"),
+        expanded(f"$(GtasaLink) {' '.join(postlink.PATCHER_LINK_FLAGS)} /OUT:{patcher} {patcher_folder}\\postlink.obj")],
+        [patcher, f"{patcher_folder}\\postlink.obj"])
+
+    # LIB and LINK: a custom build step on each response file, after the steps whose outputs it reads (VCBuild orders a
+    # project's file steps by their outputs and dependencies). Not the project's custom build step: VCBuild 8 doesn't
+    # run that in a Utility configuration
+    for response, out, inputs in steps["archives"]:
+        add(NAME, response, "LIB", [f'cd /d "{from_project(LINK_FOLDER)}"', lib_path_line()]
+            + archive_commands(response, out), [out], inputs)
+    link_lines, _, _ = link_step(steps)
+    add(NAME, r"link\gta_sa.rsp", "LINK 7.0", link_lines, [f"{LINK_FOLDER}\\gta_sa{ext}" for ext in (".exe", ".map")],
+        steps["link"])
+    gtasa = by_name[NAME].matching
+    gtasa["post"] = (r"the patcher's passes and the SecuROM pass: build\gta_sa.exe, the compact exe; "
+                     r"build\gta_sa_normal.exe, LINK's own link", compact_passes(patcher))
+    # each project's pre-build event makes the folders its outputs go to (cl, ML, RC and LIB don't)
+    for project in by_name.values():
+        if not project.matching:
+            continue
+        outputs = [o for _, _, outs, _ in project.matching["steps"].values() for o in outs]
+        folders = sorted({o[len(PROJECT_DIR + UP):].rsplit(BACKSLASH, 1)[0] for o in outputs})
+        project.matching["pre"] = ("the folders of its outputs", folders)
+
+
 def matching_targets(paths):
     """ide/matching.targets (TARGETS): matching_steps as MSBuild items and targets."""
     steps = matching_steps(paths)
@@ -1478,20 +1604,14 @@ def matching_targets(paths):
         '<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">',
         "  <PropertyGroup>",
         "    <GtasaRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\\'))</GtasaRoot>",
-        f'    <GtasaCl7>&quot;{root}deps\\vc7\\BIN\\CL.EXE&quot;</GtasaCl7>',
-        f'    <GtasaCl6>&quot;{root}deps\\vc6\\BIN\\CL.EXE&quot;</GtasaCl6>',
-        f'    <GtasaMl>&quot;{root}deps\\vc7\\BIN\\ML.EXE&quot;</GtasaMl>',
-        f'    <GtasaRc>&quot;{root}deps\\vc7\\BIN\\RC.EXE&quot;</GtasaRc>',
-        f'    <GtasaLib>&quot;{root}deps\\vc7\\BIN\\LIB.EXE&quot;</GtasaLib>',
-        f'    <GtasaLink>&quot;{root}deps\\vc7\\BIN\\LINK.EXE&quot;</GtasaLink>',
-        "    <!-- build.py's CL_FLAGS with GAME_FLAGS, and with RENDERWARE_FLAGS; build.INCLUDES -->",
-        f"    <GtasaIncludes>{' '.join('/I' + p for p in INCLUDES[:3])}</GtasaIncludes>",
-        f"    <GtasaGameFlags>{' '.join(build.CL_FLAGS + build.GAME_FLAGS)} $(GtasaIncludes)</GtasaGameFlags>",
-        f"    <GtasaRenderWareFlags>{' '.join(build.CL_FLAGS + build.RENDERWARE_FLAGS)} $(GtasaIncludes)</GtasaRenderWareFlags>",
-        f"    <GtasaMlFlags>{' '.join(build.vc7.ML_FLAGS)}</GtasaMlFlags>",
+    ]
+    out += [f"    <{name}>&quot;{root}{tool}&quot;</{name}>" for name, tool in MATCHING_TOOLS.items()]
+    out.append("    <!-- build.py's CL_FLAGS with GAME_FLAGS, and with RENDERWARE_FLAGS; build.INCLUDES -->")
+    out += [f"    <{name}>{flags}</{name}>" for name, flags in matching_flags().items()]
+    out += [
         "    <!-- cl's and rc's system headers and LINK's libraries, as tools/vc7.py's env() gives them -->",
         f"    <GtasaEnvironment>INCLUDE={system};LIB={lib_path}</GtasaEnvironment>",
-        "    <!-- the SecuROM pass's Python: GTASA_PYTHON, else the py launcher, else python from the PATH, as ide.cmd -->",
+        "    <!-- the SecuROM pass's Python: GTASA_PYTHON, else the py launcher, else python from the PATH -->",
         "    <GtasaPython Condition=\"'$(GTASA_PYTHON)' != ''\">&quot;$(GTASA_PYTHON)&quot;</GtasaPython>",
         "    <GtasaPython Condition=\"'$(GtasaPython)' == '' and (Exists('$(WINDIR)\\py.exe') or "
         "Exists('$(LOCALAPPDATA)\\Programs\\Python\\Launcher\\py.exe'))\">py -3</GtasaPython>",
@@ -1655,7 +1775,7 @@ def matching_targets(paths):
 
 def outputs():
     paths = files()
-    written = {"ide.cmd": SHIM.replace("\n", "\r\n")}
+    written = {}
     projects = normal_projects(paths)
     for name, data in jpeg_files().items():
         written[f"jpeg-6b/{name}"] = data
@@ -1665,11 +1785,13 @@ def outputs():
     written["libpng-1.0.12/README.txt"] = PNG_README
     written[TARGETS] = matching_targets(paths)
     made = []
+    vs2005_matching(projects, paths)
     for project in ordered(projects):
         text, project_guid = vcproj(project)
         written[f"vs2005/{project.name}.vcproj"] = text
         made.append((project.name, project_guid, project.references))
-    written["vs2005/gtasa.sln"] = solution(("9.00", "# Visual Studio 2005", []), made, "vcproj")
+    written["vs2005/gtasa.sln"] = solution(("9.00", "# Visual Studio 2005", []), made, "vcproj",
+                                           [project.name for project in projects if project.matching])
     for folder_name, modern, version in [
         ("vs2010", False, ("11.00", "# Visual Studio 2010", [])),
         ("vs2025", True, ("12.00", "# Visual Studio Version 17", ["VisualStudioVersion = 17.0.31903.59",

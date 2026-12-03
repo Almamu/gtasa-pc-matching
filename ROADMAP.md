@@ -195,6 +195,11 @@ Anyone should be able to build a matching executable from their IDE (decided 202
   not yet tried on Windows:** `ide/vs2005/`, `ide/vs2010/` and `ide/vs2025/` (2012 and later), written by
   `tools/gen-ide.py` from the file list, running `ide/ide.cmd` → `tools/ide.py`. They still need GNU ld (MSYS2's)
   besides Python and `deps/`, and NonMatching needs a Matching build's map first, until LINK 7.0 links on its own.
+  **VS2005's Matching runs the original tools itself (2026-12-03, lk13, #4821;
+  [ide/README.md](ide/README.md#vs2005-vcbuild-runs-the-same-steps-as-custom-build-steps-4821)):** matching.targets'
+  commands as custom build steps (every compile a file's, LIB and LINK steps on link/'s response files), then the
+  patcher and `securom.py --apply` as gtasa's post-build event; no ide.cmd, ide.py or build.py (both retired). Built
+  with VS2005's VCBuild 8 on Windows 11 from an empty `build\`: the compact exe.
 - **A non-matching build in every IDE from the start**, so modders can use the code right away. Every project has a
   `Matching` and a `NonMatching` configuration. `NonMatching` builds the same source without requiring the bytes to
   match: the game is relocatable (`tools/check-relocation.py` proves it), so code can grow, shrink or change and the

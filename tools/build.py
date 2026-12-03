@@ -143,8 +143,8 @@ _private_lock = threading.Lock()
 OBJECT_CACHE = os.environ.get("GTASA_OBJ_CACHE") or ("/tmp/gtasa-obj-cache" if "GITHUB_ACTIONS" in os.environ else None)
 CONSTANTS = ("__real@", "??_C@")
 LINK_FAILED = os.path.join(BUILD, "link-failed")
-# a tool's output is printed from its end, the last 2,000 characters or so, unless GTASA_FULL_OUTPUT is set: tools/ide.py
-# sets it, so that an IDE's error list gets every one of cl's errors, the first included (ide/README.md)
+# a tool's output is printed from its end, the last 2,000 characters or so, unless GTASA_FULL_OUTPUT is set, for every
+# one of cl's errors, the first included
 FULL_OUTPUT = bool(os.environ.get("GTASA_FULL_OUTPUT"))
 
 
@@ -573,7 +573,7 @@ _pch_lock = threading.RLock()
 # hand-written asm in src/, for the few functions that were assembly in the original, assembled as asm/ is
 ASM = ".asm"
 # what deps/ has to hold, one file of each piece the build can't do without, and what that piece is: README.md's
-# "Getting started" says where each comes from. main() checks them before it starts, as ide.py does
+# "Getting started" says where each comes from. main() checks them before it starts
 DEPS = [("deps/vc7/BIN/CL.EXE", "VS.NET 2002's cl 13"), ("deps/vc7/BIN/ML.EXE", "VS.NET 2002's ML 7"),
         ("deps/vc7/BIN/LINK.EXE", "VS.NET 2002's LINK 7.0"),
         ("deps/vc7/PLATFORMSDK/Include/Windows.h", "VS.NET 2002's Platform SDK"),

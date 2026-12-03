@@ -25,7 +25,7 @@
     <GtasaMlFlags>/nologo /c /coff /Cp</GtasaMlFlags>
     <!-- cl's and rc's system headers and LINK's libraries, as tools/vc7.py's env() gives them -->
     <GtasaEnvironment>INCLUDE=$(GtasaRoot)deps\vc7\INCLUDE%3B$(GtasaRoot)deps\vc7\PLATFORMSDK\Include%3B$(GtasaRoot)deps\dx90bsdk\sdk\Include;LIB=$(GtasaRoot)deps\vc7\LIB%3B$(GtasaRoot)deps\vc7\PLATFORMSDK\lib</GtasaEnvironment>
-    <!-- the SecuROM pass's Python: GTASA_PYTHON, else the py launcher, else python from the PATH, as ide.cmd -->
+    <!-- the SecuROM pass's Python: GTASA_PYTHON, else the py launcher, else python from the PATH -->
     <GtasaPython Condition="'$(GTASA_PYTHON)' != ''">&quot;$(GTASA_PYTHON)&quot;</GtasaPython>
     <GtasaPython Condition="'$(GtasaPython)' == '' and (Exists('$(WINDIR)\py.exe') or Exists('$(LOCALAPPDATA)\Programs\Python\Launcher\py.exe'))">py -3</GtasaPython>
     <GtasaPython Condition="'$(GtasaPython)' == ''">python</GtasaPython>
