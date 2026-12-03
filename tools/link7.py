@@ -2293,11 +2293,12 @@ def check_nonmatching():
     return not ours and not conflicting and not orphans
 
 
-def check_matching(folders=(build.SRC_OBJ,), normal=True):
+def check_matching(folders=(build.SRC_OBJ,), normal=True, patcher=None):
     """--matching: postlink.py's passes over LINK's link of the real objects, as build.py's main runs them: the compact
     exe, held to its sha256, and unless normal is False the normal exe, LINK's link as it is (#4822). Whether the
     compact exe passes. folders: where the SecuROM pass finds the objects LINK linked, to size their code (build.py's,
-    or an IDE's with --compiled)."""
+    or an IDE's with --compiled). patcher: the IDE's build of tools/postlink/postlink.c (VS.NET 2002's postlink
+    project), else postlink.py builds its own."""
     import postlink
     import securom
 
@@ -2306,7 +2307,8 @@ def check_matching(folders=(build.SRC_OBJ,), normal=True):
     matches = True
     try:
         # folders: where link_layout finds the objects of the functions the SecuROM pass rewrites, as --compare
-        failed = postlink.run(OUTPUT, OUTPUT[:-4] + ".map", MATCHING_ORIGINAL, rewritten, compact, folders=list(folders))
+        failed = postlink.run(OUTPUT, OUTPUT[:-4] + ".map", MATCHING_ORIGINAL, rewritten, compact, folders=list(folders),
+                              patcher=patcher)
     except SystemExit as e:
         print(f"postlink.py refused LINK's link for {os.path.relpath(MATCHING_ORIGINAL, ROOT)}: {e.code}")
         return False
@@ -2382,7 +2384,10 @@ def main():
         # an IDE's objects are in a folder per project below DIR
         folders = [build.SRC_OBJ] if not compiled else sorted(
             {here for here, _, names in os.walk(compiled) if any(name.lower().endswith(".obj") for name in names)})
-        if not check_matching(folders, normal="--compact" not in sys.argv):
+        # VS.NET 2002's postlink project builds the patcher into the compiled folder (gen-ide.py's vs2002)
+        patcher = os.path.join(compiled, "postlink.exe") if compiled else None
+        if not check_matching(folders, normal="--compact" not in sys.argv,
+                              patcher=patcher if patcher and os.path.exists(patcher) else None):
             print("doesn't match")
             sys.exit(1)
         # their symbols files: the matching build's, from build/obj/gta_sa.map and what it placed (#4750)

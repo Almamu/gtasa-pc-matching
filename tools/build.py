@@ -35,8 +35,9 @@ No game exe is read to build: deps/compact/gta_sa_compact.exe only says where a 
 to the slot for what the pass writes.
 When the compact exe matches, each gets its symbols file from the link's map and what it placed, build/gta_sa.symbols.txt and
 build/gta_sa_normal.symbols.txt (linksymbols.py, #4750).
---compact makes only the compact exe. What's done to the compact exe after the link (the dump's IAT, the SecuROM
-pass, the game's headers, the file's end) is tools/postlink.py's run().
+--compact makes only the compact exe. What's done to the compact exe after the link is tools/postlink.py's run(): the
+cl-built patcher tools/postlink/postlink.c (the dump's IAT, the delay-load names' padding, the debug records, the game's
+headers, the file's end, from config/postlink/; #4822), then the SecuROM pass.
 
 The link is LINK 7.0's (LINK7_BY_DEFAULT; --link7 is still accepted and is the same): tools/link7.py links the
 objects from the checked-in response file, link/gta_sa.rsp (link7.link_response, #4816), and the script is written as
