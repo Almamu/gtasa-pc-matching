@@ -94,9 +94,10 @@ What each says:
 - `check-relocation.py` links the matching build again by LINK with a padding object after each object, and every
   byte of the moved exe has to be the original's or a pointer that moved with what it points to: the game can move,
   which the non-matching build and a mod need ([decompiling.md](decompiling.md#non-matching-builds)).
-- `link7.py --check-response` derives the objects' order of `link/gta_sa.rsp` and `link/lib/` from `config/` alone
-  (the placed functions and data, `config/libraries/`, `config/archives.csv`: no link and no map, #4869) and exits 1
-  if the checked-in ones differ, or if `config/` places nothing of a file of `src/`. The response file is what LINK
+- `link7.py --check-response` derives the objects' order of `link/gta_sa.rsp` from `config/` alone (the placed
+  functions and data and `config/libraries/`: no link and no map, #4869) and exits 1 if the checked-in one differs, if
+  `config/` places nothing of a file of `src/`, or if `link/lib/`'s archives (their own source since #4817) and the
+  Matching units of `ide/vs2025/`'s renderware, zlib and libpng projects don't agree. The response file is what LINK
   links by, the order's source of truth, and `config/` the independent account it's held to; `--write-response`
   writes them after a change that moves an object on purpose ([linking with LINK 7.0](decompiling.md#linking-with-link-70)).
   It replaced `link7.py --nonmatching --check`, which compared LINK's non-matching link with GNU ld's, in #4478.

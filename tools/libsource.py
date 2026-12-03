@@ -4,10 +4,10 @@ byte under thirdparty/<folder>/ (docs/third-party.md; tools/vendor-thirdparty.py
 
 usage: libsource.py [--check]
 
-A row of config/libraries.csv whose path is a folder of thirdparty/ is one of these. Its toolchain is the cl that
-compiles it (vc7, the game's, or vc6, RenderWare's) and its flags are that cl's for it. A flag {other} names another
-library of config/libraries.csv instead: that one's folder is an include folder of this one's compile (/I, libpng's
-{zlib}), as the IDE projects' Matching has it.
+A row of config/libraries.csv whose path is a folder of thirdparty/ is one of these. How it's compiled is its
+canonical project's (ide/vs2025/<library>.vcxproj, #4817; matching): the Matching units are the files compiled, its
+MatchingToolchain the cl (vc7, the game's, or vc6, RenderWare's), and its AdditionalOptions, PreprocessorDefinitions
+and AdditionalIncludeDirectories that cl's switches (libpng's include zlib's folder), as every IDE's Matching has them.
 
 thirdparty/patches/<folder>/ has what's ours or the game's: headers that go next to the library's files (jconfig.h,
 which the library leaves to its configure) and diffs (*.patch), the game's changes and its configuration, so that
@@ -18,10 +18,11 @@ script, this writes the copies (with a README.txt each) and removes what's left 
 exits 1 if any isn't what it would write (tools/gen-ide.py runs both, so its --check gate covers them). A library
 with no patches (zlib) is compiled from its folder of thirdparty/ as it is.
 
-Each .c a row of config/libraries/<library>.csv names as its member is compiled with its row's cl, from that folder
-in place, and libraries.py then takes the object for that member as it would take an archive's. The objects are kept
+Each member link/'s response files name (jutils.obj) is its project's Matching unit of that name (jutils.c), compiled
+from its folder in place. The objects are kept
 under a key of everything that makes them, so that a link only compiles them the first time.
 """
+import collections
 import glob
 import hashlib
 import os
@@ -38,7 +39,6 @@ PATCHES = os.path.join(ROOT, "thirdparty", "patches")
 PREPARED = os.path.join(ROOT, "thirdparty", "prepared")
 README = "README.txt"
 OBJ = os.path.join(ROOT, "build", "obj", "libraries")
-TOOLCHAINS = {"vc7": vc7.VC7, "vc6": vc7.VC6}
 # what's read of the folder: the sources and their headers, nothing else
 TAKEN = (".c", ".h")
 HUNK = re.compile(r"^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@")
@@ -63,14 +63,37 @@ def patched(row):
     return os.path.isdir(os.path.join(PATCHES, os.path.basename(row["path"])))
 
 
+Matching = collections.namedtuple("Matching", "toolchain flags includes folder sources")
+
+
+def matching(library):
+    """How the matching build compiles a library: its canonical project's Matching units (ide/vs2025/<library>.vcxproj,
+    tools/project.py), as (the toolchain, cl's switches with /I of each include folder, the include folders, the one
+    folder its units are in, their file names). Every unit of it has the same settings, as they're compiled at once."""
+    import build
+
+    units = [u for u in build.matching_units().values() if u.project == library and u.toolchain]
+    if not units:
+        sys.exit(f"ide/vs2025/{library}.vcxproj has no Matching units: the matching build compiles a library's from there")
+    first = units[0]
+    differing = [u.path for u in units if (u.toolchain, u.flags, u.includes) != (first.toolchain, first.flags, first.includes)]
+    if differing:
+        sys.exit(f"ide/vs2025/{library}.vcxproj's {differing[0]} has settings of its own, which libsource.py doesn't do")
+    folders = sorted({os.path.dirname(u.path) for u in units})
+    if len(folders) != 1:
+        sys.exit(f"ide/vs2025/{library}.vcxproj's Matching units are in more than one folder: {', '.join(folders)}")
+    flags = first.flags[len(build.BASE_FLAGS):] + ["/I" + vc7.winpath(folder) for folder in first.includes]
+    return Matching(first.toolchain, flags, first.includes, os.path.join(ROOT, *folders[0].split("/")),
+                    sorted(os.path.basename(u.path) for u in units))
+
+
 def compiled_folder(row):
-    """The folder a library's files are compiled from: its prepared copy if it has patches, else its own."""
-    if patched(row):
-        path = os.path.join(PREPARED, os.path.basename(row["path"]))
-        if not os.path.isdir(path):
-            sys.exit(f"{os.path.relpath(path, ROOT)} isn't there: run tools/libsource.py to write it")
-        return path
-    return source_folder(row)
+    """The folder a library's files are compiled from, its canonical project's (matching): its prepared copy if it has
+    patches, else its own."""
+    path = matching(row["library"]).folder
+    if not os.path.isdir(path):
+        sys.exit(f"{os.path.relpath(path, ROOT)} isn't there: run tools/libsource.py to write it")
+    return path
 
 
 def files(row):
@@ -150,30 +173,25 @@ def prepared(row):
 
 
 def objects(row, wanted):
-    """Compiles the objects wanted names (jutils.obj from jutils.c) from compiled_folder, gives {member: object's
-    bytes}."""
-    import libraries
-
-    folder = compiled_folder(row)
+    """Compiles the objects wanted names (jutils.obj from jutils.c) as the library's canonical project has them
+    (matching), gives {member: object's bytes}."""
+    settings = matching(row["library"])
+    folder = settings.folder
     found_files = read_folder(folder)
-    flags, keyed = [], dict(found_files)
-    for flag in row["flags"].split():
-        if flag.startswith("{") and flag.endswith("}"):
-            others = libraries.libraries()
-            if flag[1:-1] not in others:
-                sys.exit(f"{row['library']}'s flags name {flag}, which config/libraries.csv hasn't")
-            other = compiled_folder(others[flag[1:-1]])
-            flags.append("/I" + vc7.winpath(other))
-            for name, data in read_folder(other).items():
-                if name.endswith(".h"):
-                    keyed[f"{flag}/{name}"] = data
-        else:
-            flags.append(flag)
-    toolchain = TOOLCHAINS[row.get("toolchain") or "vc7"]
+    keyed = dict(found_files)
+    for include in settings.includes:
+        for name, data in read_folder(include).items():
+            if name.endswith(".h"):
+                keyed[f"{os.path.relpath(include, ROOT)}/{name}"] = data
+    flags, toolchain = settings.flags, settings.toolchain
     sources = sorted(source_name(member) for member in wanted)
     missing = [name for name in sources if name not in found_files]
     if missing:
         sys.exit(f"{row['library']} has no source {missing[0]} in {os.path.relpath(folder, ROOT)}")
+    unlisted = [name for name in sources if name not in settings.sources]
+    if unlisted:
+        sys.exit(f"link/'s response files name {row['library']}'s {obj_name(unlisted[0])}, but "
+                 f"ide/vs2025/{row['library']}.vcxproj has no Matching unit {unlisted[0]}")
     key = hashlib.sha256()
     key.update(os.path.basename(toolchain).encode() + b"\0" + " ".join(flags).encode() + b"\0" + " ".join(sources).encode()
                + b"\0" + folder.encode() + b"\0")
