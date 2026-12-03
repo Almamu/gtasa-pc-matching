@@ -150,7 +150,7 @@ bool CControllerConfigManager::LoadSettings(s_native FileHandle)
 
 // Equivalent: Seven nops of loop padding in the original, where cl has lea esp, [esp + 0]. The cracked exe has a jmp inside this function,
 // so it's the rewritten code. The rest is the same.
-// Not dual (hd19, 2026-11-18): config/steam.csv has no row for it, as Steam's counterparts of its callers don't call it
+// Not dual (hd19, 2026-11-18): tools/securom/steam.csv has no row for it, as Steam's counterparts of its callers don't call it
 // (inlined or changed, docs/steam.md), so there's no Steam function to hold VC10's side to.
 void CControllerConfigManager::ReinitControls()
 {
@@ -2601,7 +2601,7 @@ Int32 CControllerConfigManager::GetMouseButtonAssociatedWithAction(e_ControllerA
 
 // Equivalent: One byte: the original has [ecx + eax + 0xb70] where this gives [eax + ecx + 0xb70]. The cracked exe has a jmp inside this
 // function, so it's the rewritten code, and no source reaches it (docs/symptoms/2026-11-07-0433-...).
-// Not dual (hd19, 2026-11-18): config/steam.csv has no row for it. The only Steam candidate, 53d870, has no callers and
+// Not dual (hd19, 2026-11-18): tools/securom/steam.csv has no row for it. The only Steam candidate, 53d870, has no callers and
 // CControllerConfigManager's members 8 bytes on: it tests +0xb78, +0xb80, +0xb88 and +0xb90 and stores at +0xb88 and
 // +0xb8c, where 1.0 tests +0xb70 to +0xb88 and stores at +0xb80 and +0xb84 (docs/steam.md), so Steam's class differs.
 void CControllerConfigManager::SetMouseButtonAssociatedWithAction(e_ControllerAction Action, Int32 MouseAction)

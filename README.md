@@ -303,7 +303,7 @@ with `LD_PRELOAD`: [docs/linux-port.md](docs/linux-port.md#modding-the-symbols-f
 - **x64dbg**: `tools/export-symbols.py --format x64dbg` writes a script of `lbl` commands,
   `build/gta_sa.symbols.x64dbg.txt`, for its Script tab (load, then run) with gta_sa.exe loaded.
 
-`tools/export-symbols.py` writes the matching build's names without a build (to `build/gta_sa.symbols.config.txt`;
+`tools/export-symbols.py` writes the matching build's names from its link, after `tools/build.py` (to `build/gta_sa.symbols.config.txt`;
 `--demangle` adds the readable column, `--literals` the string and float constants). The clang exe has a PDB too
 (`build/modern/gta_sa.pdb`), with types, statics and line numbers.
 

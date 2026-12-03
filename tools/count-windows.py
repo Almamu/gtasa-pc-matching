@@ -36,7 +36,6 @@ Run build.py first: try-func compares against its output.
 import argparse
 import concurrent.futures
 import csv
-import glob
 import os
 import re
 import subprocess
@@ -77,13 +76,14 @@ def includes(unit):
 
 
 def fragile_rows():
-    """{source: [(address, symbol)]} from config/matched/."""
+    """{source: [(address, symbol)]} of the count-fragile functions, from LINK's map of the matching link
+    (tools/placed.py; config/matched/ until #4886)."""
+    import placed
+
     units = {}
-    for path in glob.glob(os.path.join(ROOT, "config", "matched", "**", "*.csv"), recursive=True):
-        with open(path, newline="") as f:
-            for row in csv.reader(f):
-                if row and re.fullmatch(r"[0-9a-f]+", row[0]) and int(row[0], 16) in FRAGILE:
-                    units.setdefault(row[1], []).append((int(row[0], 16), row[2]))
+    for address, function in sorted(placed.by_address().items()):
+        if address in FRAGILE:
+            units.setdefault(function.source, []).append((address, function.name))
     return units
 
 

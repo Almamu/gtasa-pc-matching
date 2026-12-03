@@ -17,7 +17,7 @@ and config/link.txt went in #4886).
 
 Dual functions (try-func.py --dual) are cl 13's code but where SecuROM re-encoded the original's, so no compiler gives
 the compact exe's bytes for them, and equivalent ones are the same where VC10 isn't compared. The build links all of
-them config/securom.csv says the SecuROM pass handles from src/, placed as matching ones are, and makes two exes of
+them tools/securom/securom.csv says the SecuROM pass handles from src/, placed as matching ones are, and makes two exes of
 that one link (#3736, the user's decision of 2026-11-30):
 - **the compact exe**, build/gta_sa.exe, the default and what the project delivers: held to link/gta_sa.sha256, the
   game's compact exe byte for byte. The SecuROM pass rewrites those functions' slots with SecuROM's re-encoding of
@@ -1383,7 +1383,7 @@ def main():
         print(problem)
     if problems:
         open(DOESNT_MATCH, "w").close()
-        sys.exit("config/securom.csv isn't up to date with config/matched/: run tools/securom.py")
+        sys.exit("tools/securom/securom.csv isn't up to date with config/matched/: run tools/securom.py")
     # SecuROM's sequences and the bytes after a moved function's code come from asm/securom/, not from a game exe
     rewritten = securom.linked(table)
     common = asm_files()

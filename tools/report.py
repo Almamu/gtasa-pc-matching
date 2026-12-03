@@ -108,7 +108,7 @@ def draft_scores(rows, sizes):
 def read_units(fuzzy=True):
     """Each unit's totals: code and matched bytes, and functions and matched ones. A function is complete when the
     matching build, the one held to the compact exe, links it from src/: a matching one, and a dual or equivalent one
-    the SecuROM pass gives the compact exe's bytes for (securom.py, config/securom.csv). A dual or equivalent
+    the SecuROM pass gives the compact exe's bytes for (securom.py, tools/securom/securom.csv). A dual or equivalent
     function (try-func.py --dual, --equivalent) is matched either way, as its source is cl's code but for how SecuROM
     encoded it, and one the pass leaves to asm/ is matched but not complete. One whose code is cl's with only
     SecuROM's inline sequences spliced in from asm/securom/ is complete, and --summary counts those apart. An

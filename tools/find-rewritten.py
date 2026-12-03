@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lists the functions whose bytes the copy protection's crack rewrote, into config/rewritten.csv.
+"""Lists the functions whose bytes the copy protection's crack rewrote, into tools/securom/rewritten.csv.
 
 usage: find-rewritten.py
 
@@ -12,7 +12,7 @@ forms, and only where this file says the bytes were rewritten: all of a moved fu
 
 The file only changes if deps/ does, so it's kept in config/ for whoever doesn't have the cracked exe.
 
-It also writes config/crack-nops.csv: where, in a moved function's .HOODLUM copy, the crack nopped one of SecuROM's
+It also writes tools/securom/crack-nops.csv: where, in a moved function's .HOODLUM copy, the crack nopped one of SecuROM's
 checks. SecuROM pads with one nop or three, never more (500 moved copies, 2026-11-14), so a run of more is the
 crack's, and the docs have it nopping one check, in CPlayerPedData::operator=. The run is only listed if our base's
 copy is the .HOODLUM copy with those nops dropped and nothing else changed: each instruction the same bytes, and a
@@ -34,8 +34,8 @@ import build
 BASE = os.path.join(build.ROOT, "deps", "compact", "gta_sa_compact.exe")
 CRACKED = os.path.join(build.ROOT, "deps", "game", "gta_sa.exe")
 FUNCTIONS = os.path.join(build.ROOT, "config", "functions.csv")
-OUTPUT = os.path.join(build.ROOT, "config", "rewritten.csv")
-NOPPED = os.path.join(build.ROOT, "config", "crack-nops.csv")
+OUTPUT = os.path.join(build.ROOT, "tools", "securom", "rewritten.csv")
+NOPPED = os.path.join(build.ROOT, "tools", "securom", "crack-nops.csv")
 MOVED_TO = b".HOODLUM"
 # SecuROM's own padding is one nop or three in a row; a longer run is the crack's
 SECUROM_NOPS = 3

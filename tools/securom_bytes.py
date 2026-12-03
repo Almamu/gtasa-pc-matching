@@ -6,7 +6,7 @@ rewrite_patched), but for what no rule gives:
   cracked exe's there (SecuROM's stubs, decoys and junk in the moved function's old slot) and not nops;
 - SecuROM's inline sequences, which our base's maker collapsed or left in: a long push, a pad put in.
 Those are the only bytes of these slots that aren't made from src/, and they're kept here, one file per function that
-has any, asm/securom/<address>.asm, with the offsets from the slot's start that config/securom.csv's tail and sequences
+has any, asm/securom/<address>.asm, with the offsets from the slot's start that tools/securom/securom.csv's tail and sequences
 columns give. They're data only, `org` and `db` lines: SecuROM's stubs and its forms of single instructions (a long
 push, 470510's folded cmp), never a function's code. securom.py reads them as text (parse takes no other line), and
 nothing assembles or links them. securom.py writes them from the compact exe, the one place they're read from, and
@@ -83,7 +83,7 @@ def read(address):
 
 
 def text(address, symbol, pieces, notes):
-    """A file's text: notes has a comment for each offset, what config/securom.csv's row calls it."""
+    """A file's text: notes has a comment for each offset, what tools/securom/securom.csv's row calls it."""
     lines = [f"; SecuROM's bytes in the slot of {symbol} ({address:x}), by offset from its start (tools/securom_bytes.py)",
              "; data only: the SecuROM pass writes them over the slot, next to cl's code re-encoded"]
     for at in sorted(pieces):

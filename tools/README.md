@@ -19,7 +19,7 @@ these it needs Python 3.8 or later with `capstone`, and `deps/` (and wine off Wi
 | `gen-ide.py` | Writes the other IDE projects in `ide/` from the canonical ones, `ide/vs2025/` (`--check`, which also checks those against `src/`) |
 | `project.py` | Reads the canonical projects, `ide/vs2025/*.vcxproj`: every unit, its compiler, flags and precompiled header (`--units`) |
 | `postlink.py` | The post-build step on the linked exe: builds and runs the patcher (`tools/postlink/postlink.c`, cl 13: the IAT, the delay-load names' padding, the debug records, the game's headers, the file's end, from `tools/postlink/`'s hand-kept data), then the SecuROM pass |
-| `securom.py` | SecuROM's re-encoding of the functions it rewrote, applied to cl's code; writes `config/securom.csv`; `--apply` is the pass alone over the patcher's output, the IDEs' Matching post-build step |
+| `securom.py` | SecuROM's re-encoding of the functions it rewrote, applied to cl's code; writes `tools/securom/securom.csv`; `--apply` is the pass alone over the patcher's output, the IDEs' Matching post-build step |
 | `securom_bytes.py` | SecuROM's own bytes in those functions' slots, from `asm/securom/` |
 | `libraries.py` | Where the original has each library's code and data (`config/libraries/`), and the library files in `deps/` |
 | `libsource.py` | zlib, libpng and libjpeg compiled from their releases in `thirdparty/`; writes the patched copies in `thirdparty/prepared/` (`--check`) |
@@ -31,8 +31,9 @@ these it needs Python 3.8 or later with `capstone`, and `deps/` (and wine off Wi
 | `modernrender.py` | `modernlink.py`'s renderers: RWMBR's OpenGL and Vulkan sets compiled for i686 Windows beside PC's D3D9 driver, their shared names prefixed per set and dispatched through a generated table (#4688, #4724) |
 | `vkspirv.py` | `modernrender.py`'s SPIR-V table for the Vulkan renderer, compiled on the host with glslc for every shader flag set the port can ask for (`reachable()`, #4728) and those `port/windows/renderer/vulkan-shaders.txt` adds (`--merge`, `--check` with the port's shader logs, #4724), packed |
 | `linkmap.py` | Reads LINK 7.0's own map of a link (`build/link7/gta_sa.map`), whose names and addresses the tools read (#4869) |
+| `placed.py` | What the matching link placed from `src/`'s objects: each function's address and slot, each data section's address, from LINK's map, its PDB's section contributions and build.py's objects (#4886: it replaced `config/matched/` and `config/data/`) |
 | `linksymbols.py` | Each build's symbols file next to its exe, `address name` lines from its own map or ELF (`build/gta_sa.symbols.txt`, `build/link7/gta_sa_nonmatching.symbols.txt`, `build/modern/gta_sa.symbols.txt`, the Linux port's `gta_sa.symbols.txt`), run by `build.py`, `link7.py --nonmatching`, `modern.py --link` and the port's CMake (#4750) |
-| `export-symbols.py` | Writes the functions' and data's names, by address, for IDA, Ghidra or x64dbg, without a build (`build/gta_sa.symbols.config.txt`; `--format`, `--demangle`); `linksymbols.py` uses its names and its check for the matching build |
+| `export-symbols.py` | Writes the functions' and data's names, by address, for IDA, Ghidra or x64dbg, from the matching build's link (`build/gta_sa.symbols.config.txt`; `--format`, `--demangle`); `linksymbols.py` uses its names and its check for the matching build |
 
 ## Getting the toolchain
 
@@ -72,7 +73,7 @@ these it needs Python 3.8 or later with `capstone`, and `deps/` (and wine off Wi
 | `line-diff-prelude.h` | `line-diff-fixup.py`'s prelude |
 | `reorder.py` | Moves a file's function definitions into the original's order, for LINK 7.0 (`--hoist`: its declarations among them ahead of them first) |
 | `bss-order.py` | Why a game file's `.bss` comes out in its order |
-| `find-rewritten.py` | Lists the functions the crack rewrote, into `config/rewritten.csv` |
+| `find-rewritten.py` | Lists the functions the crack rewrote, into `tools/securom/rewritten.csv` |
 | `idb-dump.py` | Dumps an IDA database's names and cross references without IDA |
 | `cheat-keys.py` | Writes `src/Game/Control/CheatKeys.h` |
 | `model-ids.py` | Writes `src/Game/Core/ModelIds.h` from the game's data files |

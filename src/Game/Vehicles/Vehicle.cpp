@@ -4400,7 +4400,7 @@ void CVehicle::AddExhaustParticles()
 //   adds nothing either way.
 // - `fSusRatio >= 1.0f` reads its 1.0f from 871d94, a constant of this file between HEADER_CONST_50 and
 //   PLANE_STALL_ANGLE, where the function's other 1.0f come from the shared literal: VEHICLE_BILLS_EXTENSION_LIMIT above.
-// SecuROM patched its first six bytes (config/rewritten.csv), and cl's bytes are the compact exe's there too.
+// SecuROM patched its first six bytes (tools/securom/rewritten.csv), and cl's bytes are the compact exe's there too.
 // PC differs from Android in: the distance test is `distSqr > 64.0f || !pPlayerVehicle`; the spark test is
 // `fSpeed > 0.1f || nWheelState == WS_SPINNING`; 2.5f is added to the spark velocity's z in each arm and sparkDir is a
 // plain copy of it; the slow spark velocity is GetForward() * GetGasPedal() * -12.0f (the out-of-line vector-by-float

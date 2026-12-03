@@ -71,10 +71,10 @@ and only `--nonmatching` builds use it, as nothing else defines that, so check i
 `python3 tools/build.py --nonmatching --link-only` (LINK links it from `link/gta_sa.rsp`: a name it says is missing has to be defined in `src/`: there are no alias rows since #4869, #4873). If
 you don't understand what it does, leave it alone and say so.
 
-If what differs is only in bytes the crack rewrote (`config/rewritten.csv`: swapped base and index, a long `push` of a
+If what differs is only in bytes the crack rewrote (`tools/securom/rewritten.csv`: swapped base and index, a long `push` of a
 small value, other padding, a short `je`, junk after a `ret`), take the `#ifdef` away and record it with `--equivalent`
 instead of `--draft`. It's checked instruction by instruction there, and the asm stays what's linked
-([docs/decompiling.md](../../../docs/decompiling.md#equivalent-functions)). If `config/steam.csv` has a row for it and
+([docs/decompiling.md](../../../docs/decompiling.md#equivalent-functions)). If `tools/securom/steam.csv` has a row for it and
 `tools/dual.py src/<unit> <address>` says `dual`, record it with `--dual` instead
 ([dual matches](../../../docs/decompiling.md#dual-matches)).
 

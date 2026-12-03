@@ -3876,7 +3876,7 @@
     <GtasaLinkInput Include="$(GtasaRoot)build\link7\archives\rpmatfx.lib" />
     <GtasaLinkInput Include="$(GtasaRoot)build\link7\archives\again\rwcore.lib" />
     <!-- what the patcher and the SecuROM pass read, but the link -->
-    <GtasaPostlinkData Include="$(GtasaRoot)tools\postlink\*.txt;$(GtasaRoot)tools\postlink\pe-header.bin;$(GtasaRoot)config\securom.csv;$(GtasaRoot)asm\securom\*.asm;$(GtasaRoot)tools\securom.py" />
+    <GtasaPostlinkData Include="$(GtasaRoot)tools\postlink\*.txt;$(GtasaRoot)tools\postlink\pe-header.bin;$(GtasaRoot)tools\securom\*.csv;$(GtasaRoot)asm\securom\*.asm;$(GtasaRoot)tools\securom.py" />
   </ItemGroup>
 
   <Target Name="GtasaFolders">

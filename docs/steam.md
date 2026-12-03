@@ -1,20 +1,20 @@
 # The Steam re-release
 
-What [dual matches](decompiling.md#dual-matches) compare against, and how `config/steam.csv` and `deps/vc10` were made.
+What [dual matches](decompiling.md#dual-matches) compare against, and how `tools/securom/steam.csv` and `deps/vc10` were made.
 
 The Steam exe (`gta-sa.exe`, 5,971,456 bytes, sha256 `15e3cfedba9a841df67d8194e7249afb493b0e10d6138fb8ebab2c136e543efb`)
 is a 2014 rebuild of the game with Visual Studio 2010 SP1. It's a game file, so it goes in `deps/steam/gta-sa.exe` by
 hand, from `steamapps/common/Grand Theft Auto San Andreas/` of a Steam install, and never in the deps zip.
 
-## config/steam.csv
+## tools/securom/steam.csv
 
 `address,steam_address,steam_size,confidence`: a 1.0 (compact) function and where it is in the Steam exe.
 
-- **242 function rows**, `certain`, `likely` or `uncertain`: every function `config/rewritten.csv` has as moved that
+- **242 function rows**, `certain`, `likely` or `uncertain`: every function `tools/securom/rewritten.csv` has as moved that
   wasn't matching on 2026-11-10, but for `470070`, a flag setter VC10 inlined everywhere. `steam_size` is the bytes of
   the instructions reachable from Steam's entry point. 147 are `certain`, 94 `likely` and 1 `uncertain`
   (`40bda0 CStreaming::StreamPedsIntoRandomSlots`, which VC10 inlined so much it's 187 bytes against 413).
-- **90 more function rows** for the patched kind, every function `config/rewritten.csv` has as patched that was a draft
+- **90 more function rows** for the patched kind, every function `tools/securom/rewritten.csv` has as patched that was a draft
   or still asm on 2026-11-12: 63 `certain`, 27 `likely`. Two of them (`42f5a0`, `6af420`) were `light` rows before, at
   the same Steam address. [The patched rows](#the-patched-rows) has how they were made.
 - **263 `light` rows**, without a size: pairs only for checking references by, functions and globals that dual
@@ -52,7 +52,7 @@ their references differing beyond what the compiler change explains: 406460, 407
 
 ### The patched rows
 
-`config/rewritten.csv` has 707 `patched` functions, where SecuROM replaced single instructions by a `jmp` to a stub. On
+`tools/securom/rewritten.csv` has 707 `patched` functions, where SecuROM replaced single instructions by a `jmp` to a stub. On
 2026-11-12, 78 were drafts and 12 still asm (the rest were 10 `equivalent` and 607 `matching`); those 90 have rows, made
 with the same recursive descent, features, whole-exe matcher and confidence rules as the moved ones above. The matcher
 was run again over the `config/functions.csv` of that day (14,579 functions paired, 8,780 data addresses; every one of

@@ -2,7 +2,7 @@
 """Moves a source file's function definitions so that cl emits more of them in the original's order, which LINK 7.0
 needs (docs/decompiling.md#linking-with-link-70, kind 1) and ld doesn't: no byte of the build changes.
 
-usage: reorder.py SOURCE...              find an order, check it, and write it (with config/'s renamed guards)
+usage: reorder.py SOURCE...              find an order, check it, and write it
        reorder.py SOURCE --dry-run        the same, but only report the counts: nothing is written
        reorder.py SOURCE --quick          only the neighbour search, not the full one or the address order
        reorder.py SOURCE --time 600       how long each search may take, in seconds (default 600)
@@ -24,7 +24,8 @@ compile decides:
 
 1. The file is split into top-level items (functions with the comments right above them, and everything else:
    declarations, directives, classes, `extern "C" {` blocks). Only the functions move; everything else keeps its
-   place (but see 5.), and a function with no row in config/matched/ moves with the function above it. A function
+   place (but see 5.), and a function the matching link doesn't place from the file (LINK's map of it,
+   tools/placed.py) moves with the function above it. A function
    isn't moved above a non-function item declaring a name it uses (a mid-file `#include`, `#define`, constant or
    prototype), nor a prototype-less free function above its definition. A free function the unit's headers declare
    (at the start of a line, in any header its quoted includes reach or the precompiled header) has a prototype, and
@@ -44,12 +45,10 @@ compile decides:
    kept if it has fewer than before, and otherwise the file is put back. `--rounds` refits the model on the kept
    order's object and searches again.
 4. Moving definitions renumbers a file's function-static guards (`?$S16@?4??DrawBustedWastedMessage@CHud@@SAXXZ@4IA`
-   comes out as `?$S17@...`): config/ has the names of HEAD's text, so that is compiled as the build does and its
-   object compared with the new one. Every config/ name HEAD's object defines is looked for in the new object, a
-   guard by the part after its first `@` (its scope, which doesn't change): a scope's guards are paired in their
-   numbers' order, so a chain of renumberings comes out whole. The rows are renamed; a name that isn't a guard and
-   isn't in the new object, or a scope with another number of guards, puts the file back. Whatever happens, the file
-   is left as it was or with the order found (never with `--dry-run`), and reorder.py checks that it is.
+   comes out as `?$S17@...`), which nothing has to follow: the names are the objects' own, and the tools read them
+   from the next build's map (tools/placed.py). (config/matched/ and config/data/ had them, renamed here, until
+   #4886.) Whatever happens, the file is left as it was or with the order found (never with `--dry-run`), and
+   reorder.py checks that it is.
 5. `--hoist` lifts the placement rule of 1. where the file's own declarations hold it: before the search, every
    non-function item between the first function and the first count-fragile one (or the last function, in a unit with
    none) goes to just before the first function, in its order, with its comments
@@ -89,12 +88,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build  # noqa: E402
 import coff  # noqa: E402
 import link7  # noqa: E402
+import placed  # noqa: E402
 
 FRAGILE = set(importlib.import_module("count-windows").FRAGILE)
 
 ROOT = build.ROOT
-CONFIG = os.path.join(ROOT, "config")
-GUARD = re.compile(rb"\?\$S\d+@[\x21-\x7e]*?@4IA")
 IDENTIFIER = re.compile(r"[A-Za-z_]\w*")
 DECLARED = re.compile(r"([A-Za-z_]\w*)\s*(?=[\[=;(,{}])")
 KEYWORDS = set("""if else for while do switch case return sizeof static const extern int float char void unsigned
@@ -770,104 +768,6 @@ def android_source(source):
         return f.read()
 
 
-# --- config/'s names --------------------------------------------------------------------------------------------------
-
-def config_names(source):
-    """{path: [names]} of the source's rows in config/'s lists (the third column, a symbol)."""
-    found = {}
-    for directory in (build.MATCHED, build.DATA):
-        path = build.list_file(directory, source)
-        for row in build.read_file(path):
-            name = row.get("symbol")
-            if name:
-                found.setdefault(path, []).append(name)
-    return found
-
-
-def defined_names(path):
-    """The names an object defines (a symbol in one of its sections)."""
-    return {s["name"] for s in coff.Object(path).symbols.values() if s["section"] > 0}
-
-
-def guard_scope(name):
-    """A static guard's scope (the part after its first @, which renumbering doesn't change), or None."""
-    return name.split("@", 1)[1] if GUARD.fullmatch(name.encode("latin-1")) else None
-
-
-def renames(source, old_object, new_object):
-    """{old: new} for the config/ names the old object (HEAD's text) defines and the new one doesn't, and for the guards
-    of a scope renumbered among themselves: a scope's guards in the old object are paired with the new one's in their
-    numbers' order, so a chain (?$S16 to ?$S17, ?$S17 to ?$S18) comes out whole. Raises for a name that isn't a guard,
-    or a scope whose guards the two objects don't have as many of."""
-    old, new = defined_names(old_object), defined_names(new_object)
-
-    def by_scope(names):
-        out = {}
-        for name in names:
-            scope = guard_scope(name)
-            if scope is not None:
-                out.setdefault(scope, []).append(name)
-        for guards in out.values():
-            guards.sort(key=lambda g: int(re.match(r"\?\$S(\d+)@", g)[1]))
-        return out
-
-    old_guards, new_guards = by_scope(old), by_scope(new)
-    out = {}
-    for names in config_names(source).values():
-        for name in names:
-            if name in out or name not in old:
-                continue
-            scope = guard_scope(name)
-            if scope is None:
-                if name not in new:
-                    raise ValueError(f"{name} isn't in the new object, and isn't a static guard")
-                continue
-            before, after = old_guards[scope], new_guards.get(scope, [])
-            if len(before) != len(after):
-                raise ValueError(f"{name}: the old object has {len(before)} guards of its scope, the new one "
-                                 f"{len(after)}")
-            renamed = after[before.index(name)]
-            if renamed != name:
-                out[name] = renamed
-    return out
-
-
-def rename_rows(source, names):
-    """Renames config/'s rows of the source, through placeholders so that a chain of renames can't clash."""
-    placeholders = {old: f"\0reorder{i}\0" for i, old in enumerate(names)}
-    for path in config_names(source):
-        with open(path, encoding="latin-1", newline="") as f:
-            text = f.read()
-        changed = text
-        for old, placeholder in placeholders.items():
-            changed = changed.replace("," + old + ",", "," + placeholder + ",")
-        for old, placeholder in placeholders.items():
-            changed = changed.replace("," + placeholder + ",", "," + names[old] + ",")
-        if changed != text:
-            with open(path, "w", encoding="latin-1", newline="") as f:
-                f.write(changed)
-
-
-def head_object(source, original, folder):
-    """The object of HEAD's text of the source (the on-disk text when git has none), compiled as the build does: the
-    names config/ has are that object's, and a file already changed (a hoisted text) may have renumbered its guards."""
-    result = subprocess.run(["git", "show", "HEAD:" + source], cwd=ROOT, capture_output=True)
-    head = result.stdout.decode("latin-1") if result.returncode == 0 else original
-    path = os.path.join(ROOT, source)
-    # always written: the search leaves its last candidate on disk (the address order's, say), not the original, and
-    # that candidate's object may have the new numbering already (WaterLevel.cpp's HandleBeachToysStuff guard, ord5)
-    with open(path, encoding="latin-1", newline="") as f:
-        on_disk = f.read()
-    write_file(path, head)
-    try:
-        line, obj, _ = compile_source(source, os.path.join(folder, "head"))
-    finally:
-        write_file(path, on_disk)
-    if not obj:
-        raise ValueError(f"HEAD's text didn't compile: {line}")
-    return shutil.copy(obj, os.path.join(folder, "head.obj"))
-
-
 # --- one file ---------------------------------------------------------------------------------------------------------
 
 def gather(source, original, zd_object, rows, folder, log):
@@ -904,7 +804,7 @@ def write_file(path, text):
 
 
 def reorder(source, options, log):
-    """Returns (before, after, total, renamed) and leaves the file (and config/) as written, or raises. Whatever
+    """Returns (before, after, total) and leaves the file as written, or raises. Whatever
     happens, the file ends up as it was or with the order found (never with --dry-run), and that is checked."""
     path = os.path.join(ROOT, source)
     with open(path, encoding="latin-1", newline="") as f:
@@ -921,11 +821,11 @@ def reorder(source, options, log):
 
 
 def search_orders(source, path, original, options, log):
-    """reorder()'s work: ((before, after, total, renamed), the text the file is to be left with). It may leave any
+    """reorder()'s work: ((before, after, total), the text the file is to be left with). It may leave any
     text in the file: reorder() writes the one returned, and original when it raises."""
     global PROTOTYPED
     PROTOTYPED = header_prototypes(source)
-    rows = {r["symbol"]: int(r["address"], 16) for r in build.read_rows(build.MATCHED) if r["source"] == source}
+    rows = {f.name: f.address for f in placed.functions() if f.source == source}
     folder = build.private_folder("reorder")
     line, zd_object, _ = compile_source(source, os.path.join(folder, "zd"), "/Zd")
     if not zd_object:
@@ -933,7 +833,7 @@ def search_orders(source, path, original, options, log):
     before, total = measure(zd_object, rows)
     log(f"{source}: {before} of {total} functions out of place")
     if not before:
-        return (before, before, total, {}), original
+        return (before, before, total), original
     text, best, best_object = original, before, None
     if options.hoist:
         text, zd_object = gather(source, original, zd_object, rows, folder, log)
@@ -984,15 +884,9 @@ def search_orders(source, path, original, options, log):
             _, zd_object, _ = compile_source(source, os.path.join(folder, "zd"), "/Zd")
             if not zd_object:
                 break
-    if best_object is None:
-        return (before, before, total, {}), original
-    # config/ has HEAD's names: compare HEAD's object, compiled as the build does, with the order's
-    names = renames(source, head_object(source, original, folder), best_object)
-    if options.dry_run:
-        return (before, best, total, names), original
-    if names:
-        rename_rows(source, names)
-    return (before, best, total, names), text
+    if best_object is None or options.dry_run:
+        return (before, best if best_object is not None else before, total), original
+    return (before, best, total), text
 
 
 def main():
@@ -1021,17 +915,14 @@ def main():
     for given in options.sources:
         source = os.path.relpath(os.path.abspath(given), ROOT).replace(os.sep, "/")
         try:
-            before, after, total, names = reorder(source, options, log)
+            before, after, total = reorder(source, options, log)
         except ValueError as error:
             print(f"{source}: left as it was: {error}", flush=True)
             status = 1
             continue
         verb = "would go" if options.dry_run else "goes"
         if after < before:
-            print(f"{source}: {verb} from {before} of {total} functions out of place to {after}"
-                  + (f", {len(names)} guards renamed" if names else ""), flush=True)
-            for old, new in sorted(names.items()):
-                print(f"  {old} -> {new}")
+            print(f"{source}: {verb} from {before} of {total} functions out of place to {after}", flush=True)
         else:
             print(f"{source}: {before} of {total} functions out of place, no better order found", flush=True)
     sys.exit(status)

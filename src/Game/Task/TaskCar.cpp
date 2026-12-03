@@ -521,7 +521,7 @@ CTask *CTaskComplexEnterCar::CreateSubTask(const int iSubTaskType, CPed *pPed)
 }
 
 // SecuROM patched one instruction here, `push 516h` at 63f8a8 (a `jmp` to its stub in the cracked exe,
-// config/rewritten.csv 63f8a8-63f8ad); this gives our base's restored bytes for it, and the rest is cl's (#2526).
+// tools/securom/rewritten.csv 63f8a8-63f8ad); this gives our base's restored bytes for it, and the rest is cl's (#2526).
 // (dC, 2026-11-16) Matched with two invented parts (was FAKEMATCH #2862, accepted as class U by the maintainer on
 // #3296, 2026-11-20; one since (cols) below untagged the if/else, so
 // only the eight cases' tag is left, at the switch), both scratch-register (round-robin) turns whose

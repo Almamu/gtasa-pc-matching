@@ -125,7 +125,7 @@ tree that was checked.
   the one that was checked, so the merge brings exactly that. A branch stacked on one that has already landed is applied from its
   own commits only.
 - **What's checked by hand:** pull requests that change more than `src/`, `asm/`, `docs/` and `config/matched/`,
-  and any with equivalents outside `config/rewritten.csv` or FAKEMATCHes without a
+  and any with equivalents outside `tools/securom/rewritten.csv` or FAKEMATCHes without a
   `cleanup` issue.
 - **Pads tuned by the maintainer:** some functions only keep their registers with a pad of declarations ahead of them (PedGroup.cpp's
   #1602, Camera.cpp's #2103, #2205 and #2482), and a header change elsewhere can flip them. A pull request that does is still welcome: say so in its

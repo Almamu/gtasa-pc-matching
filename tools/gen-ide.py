@@ -1514,7 +1514,7 @@ def matching_targets(paths):
     out.append("    <!-- what LINK links, but deps\\'s libraries -->")
     out += [f'    <GtasaLinkInput Include="{root}{i}" />' for i in steps["link"]]
     out.append("    <!-- what the patcher and the SecuROM pass read, but the link -->")
-    out.append(f'    <GtasaPostlinkData Include="{root}tools\\postlink\\*.txt;{root}tools\\postlink\\pe-header.bin;{root}config\\securom.csv;'
+    out.append(f'    <GtasaPostlinkData Include="{root}tools\\postlink\\*.txt;{root}tools\\postlink\\pe-header.bin;{root}tools\\securom\\*.csv;'
                f'{root}asm\\securom\\*.asm;{root}tools\\securom.py" />')
     out += ["  </ItemGroup>", ""]
 

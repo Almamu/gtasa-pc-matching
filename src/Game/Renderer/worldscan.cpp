@@ -20,7 +20,7 @@ float CalcNewDeltaVal(RwV2d *pStartPoint, RwV2d *pEndPoint)
 // bracket's pseudo-instruction stops that arm's sunk match at its fsub, so the outer else's two arms merge first and
 // this copy keeps its own fld/fsub, sharing only from `sub esp, 8` on, as near4 below found the original does.
 // (asm12, 2026-11-16) SecuROM patched one instruction here, `mov byte ptr [esp+38h], 0` at 72caf4 (a `jmp` to its stub
-// in the cracked exe, config/rewritten.csv 72caf4-72caf9), and this draft already gives our base's restored bytes for
+// in the cracked exe, tools/securom/rewritten.csv 72caf4-72caf9), and this draft already gives our base's restored bytes for
 // it; a patched function is cl's everywhere else (#2526), so the sunk-merge order below is the source's (no
 // --equivalent).
 // (asm5, 2026-11-15) Gotos don't delay the i == iHighestY arm's sunk: its copy ending in `goto` a label after the

@@ -4,14 +4,15 @@
 usage: export-symbols.py [--format plain|ghidra|x64dbg] [--literals] [--demangle] [-o <file>]
 
 The matching build is the compact exe byte for byte (build/gta_sa.exe and build/gta_sa_original.exe;
-build/gta_sa_normal.exe, LINK's own link, has the same layout), so every function and datum it places is at the compact exe's address: the list is one
-for the compact gta_sa.exe 1.0, the project's base, whose image base is 0x400000 (it has no relocations). Nothing has
-to be built for it, but the check below needs a build. The names come from what the build places by: config/matched/ (the functions compiled from src/, by cl's
-name for them), config/data/ (the data compiled from src/), config/libraries/ (library code and data, by the library's
-own symbol) and config/functions.csv (the rest, by the name asm/ has for it). Where two say something of one address,
-that order is the order they win in. When build/link7/gta_sa.map, LINK's map of the matching link, is there (build.py
-has run), each name it has has to be where it says, or nothing is written: the list can't drift from the
-exe.
+build/gta_sa_normal.exe, LINK's own link, has the same layout), so every function and datum it places is at the compact
+exe's address: the list is one for the compact gta_sa.exe 1.0, the project's base, whose image base is 0x400000 (it
+has no relocations). The names come from what the build places: the link's functions from src/ (by cl's name for them,
+from LINK's map, build/link7/gta_sa.map) and its data sections from src/ (by the symbol each starts with, from the
+map, the link's PDB and build.py's objects: tools/placed.py), config/libraries/ (library code and data, by the
+library's own symbol) and config/functions.csv (the rest, by the name asm/ has for it). Where two say something of one
+address, the opposite order is the order they win in: src/'s data, src/'s functions, the libraries, functions.csv. So
+it needs a build (tools/build.py) first. Each name LINK's map has has to be where it says, or nothing is written: the
+list can't drift from the exe. (config/matched/ and config/data/ listed src/'s functions and data until #4886.)
 
 Names are the linker's: cl's decorated C++ names (`?Init@CGame@@SA_NPBD@Z`), as a PDB would have them, which IDA,
 Ghidra and x64dbg all demangle themselves; a C name loses the underscore cl adds (`_RwEngineInit` is `RwEngineInit`).
@@ -99,14 +100,18 @@ def collect(literals):
             for row in csv.DictReader(f):
                 if wanted(row["symbol"], literals):
                     found[int(row["address"], 16)] = (linker_name(row["symbol"]), map_name(row["symbol"]), kind != "data")
-    functions = set()
-    for row in rows("matched/**/*.csv"):
-        functions.add(row["symbol"])
-        if wanted(row["symbol"], True):
-            found[int(row["address"], 16)] = (linker_name(row["symbol"]), map_name(row["symbol"]), True)
-    for row in rows("data/**/*.csv"):
-        if row["symbol"] not in functions and wanted(row["symbol"], literals):
-            found[int(row["address"], 16)] = (linker_name(row["symbol"]), map_name(row["symbol"]), False)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import placed
+
+    # src/'s functions, one name an address (placed.by_address), and its data sections but those named after a
+    # function (an exception table)
+    functions = {function.name for function in placed.functions(MAP)}
+    for address, function in placed.by_address(MAP).items():
+        if wanted(function.name, True):
+            found[address] = (linker_name(function.name), map_name(function.name), True)
+    for datum in placed.Link(MAP).data():
+        if datum.name not in functions and wanted(datum.name, literals):
+            found[datum.address] = (linker_name(datum.name), map_name(datum.name), False)
     return found
 
 
