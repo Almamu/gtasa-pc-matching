@@ -13,7 +13,7 @@ What's linked is what link7.py --nonmatching links, with clang's objects in cl's
   and libpng, #4817), and their config/libraries.csv flags as clang's (thirdparty_objects):
   the members the response file and RenderWare's archives name, given as objects.
 - **The libraries** as archives, searched as LINK searches them: d3dx9.lib, DirectInput's, QuickTime's and the GUID
-  libraries from deps/, the import libraries of imports.LIBRARIES (the Platform SDK's, DirectX 9's, Ogg Vorbis's and
+  libraries from deps/, the import libraries of IMPORT_LIBRARIES (the Platform SDK's, DirectX 9's, Ogg Vorbis's and
   EAX's), DELAYIMP for /DELAYLOAD, and the C runtime last.
 - **The C runtime is VC7's** LIBCMT and LIBCPMT, with OLDNAMES, as the cl 13 link has (CRT_LIBRARIES): modern.py's C++
   flags keep clang's objects to what VC7's runtime has (no thread-safe statics, no sized delete, no exceptions or
@@ -46,7 +46,6 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build  # noqa: E402
-import imports  # noqa: E402
 import libraries  # noqa: E402
 import libsource  # noqa: E402
 import link7  # noqa: E402
@@ -217,8 +216,18 @@ def startup(output):
     sys.exit(f"{os.path.relpath(CRT_LIBRARIES[0], ROOT)} has no {STARTUP}")
 
 
+# the import libraries LINK takes the game's imports from, by folder of deps/ (imports.py's until #4886)
+IMPORT_LIBRARIES = [
+    ("vc7/PLATFORMSDK/lib", ["AdvAPI32.Lib", "Gdi32.Lib", "Kernel32.Lib", "Ole32.Lib", "User32.Lib", "WinMM.Lib",
+                             "WS2_32.Lib"]),
+    ("dx90bsdk/sdk/Lib", ["d3d9.lib", "ddraw.lib", "dinput8.lib", "dsound.lib"]),
+    ("oggvorbis-win32sdk-1.0.1/lib", ["vorbisfile.lib"]),
+    ("eax-unified/lib", ["eax.lib"]),
+]
+
+
 def import_libraries():
-    return [os.path.join(ROOT, "deps", folder, name) for folder, names in imports.LIBRARIES for name in names]
+    return [os.path.join(ROOT, "deps", folder, name) for folder, names in IMPORT_LIBRARIES for name in names]
 
 
 def run(linker, objects, libraries_, flags, output):

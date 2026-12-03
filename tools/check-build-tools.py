@@ -9,7 +9,7 @@ tools/build.py, tools/link7.py and the IDE projects run, and everything they imp
 - every file of tools/ (other than README.md) is in exactly one group, and every file a group names exists;
 - no build tool imports or runs a tool outside the build group. A tool reaches another by `import x` or `from x
   import ...` (at any depth, so the imports inside functions count), `importlib.import_module("x-y")`, a path to it
-  given to `importlib.util.spec_from_file_location`, or a string that is the other's file name (`"fix-pe-header.py"`,
+  given to `importlib.util.spec_from_file_location`, or a string that is the other's file name (`"linksymbols.py"`,
   `"tools/postlink.py"`), as a subprocess's arguments are; a shell or batch file by naming it outright. Comments and
   docstrings don't count, and nor do names inside longer messages ("run tools/securom.py").
 

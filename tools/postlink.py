@@ -1,20 +1,16 @@
 #!/usr/bin/env python3
 """The passes that make LINK 7.0's link of the game (build.py, #3737) the compact exe, in order.
 
-usage: postlink.py IN_EXE MAP OUT_EXE [--objects DIR]... [--compact] [--keep-going]
-       postlink.py --regenerate
-       postlink.py --check [LINKED_EXE]
+usage: postlink.py IN_EXE MAP OUT_EXE [--objects DIR]... [--compact]
 
 What no linker gives, as two programs (#4822, form B, the user's of 2026-12-03): the patcher, tools/postlink/postlink.c,
 a small C program cl 13 builds from deps/ (build_patcher, into build/postlink/; VS.NET 2002's postlink project builds
 it with its own cl 13), and the SecuROM pass, securom.py, the one Python post-build step. The patcher reads only what's
 checked in beside it in tools/postlink/ (iat.txt, delay-names.txt, pe-header.bin), and runs:
 
-1. **iat**: the dump's IAT, config/import-tables.csv's `dumped` values, over the linker's, each slot checked to be the
-   same import (iat.py's check).
+1. **iat**: the dump's IAT, iat.txt's values, over the linker's, each slot checked to be the same import.
 2. **delay names**: the padding of the delay-load hint/name table, the two bytes after the odd-length names, which
-   are what was in the original's linker's buffer (LINK 7.0 writes `R` or `*`), as
-   config/libraries/imports-padding.csv has them.
+   are what was in the original's linker's buffer (LINK 7.0 writes `R` or `*`), as delay-names.txt has them.
 3. **debug records**: LINK 7.0's /DEBUG records, the debug directory and the CodeView record, zeroed as the original's
    are.
 4. **header**: the game's headers, tools/postlink/pe-header.bin, which the dump has and no linker writes. They describe
@@ -32,17 +28,16 @@ whichever object LINK kept its COMDAT from, another file's inline copy too. Wher
 its original address, the pass rewrites it there, as for check-relocation.py's moved link. It runs on the patcher's
 output, whose game headers map the file as the link's own did, the layout being the original's.
 
-The patcher's passes are also here in Python (iat.py, delay_names, debug_records, fix-pe-header.py, truncate):
---regenerate writes tools/postlink/ from import-tables.csv, imports-padding.csv and the import libraries
-(data_files), --check says whether those files are up to date and whether the patcher's output of LINKED_EXE (LINK's
-link, build/link7/gta_sa.exe by default) is the Python passes' byte for byte (check_patcher), and --keep-going (or
-run(header=False), check-relocation.py's moved link's) runs the Python passes, with the SecuROM pass before the header, for
-measuring a link that doesn't match yet.
+The patcher's data is hand-kept, each file saying how it was made. Until #4886 the patcher's passes were also here in
+Python (iat.py, fix-pe-header.py and postlink.py's own), --regenerate wrote the data from config/import-tables.csv,
+config/libraries/imports-padding.csv and the import libraries (imports.py), and --check held the patcher to the Python
+passes byte for byte; the build's sha256 is the check now. run(header=False), check-relocation.py's moved link's, runs
+the patcher with /noheader: the link keeps its own headers, and the SecuROM pass reads its section table.
 
 --compact compares each rewritten slot with deps/compact/gta_sa_compact.exe's, when it's there, so a wrong one is
 named (build.py does this; it means nothing where functions moved). The result is compared with link/gta_sa.sha256,
 and the exit status is 1 if it isn't that or a pass failed. A pass that refuses the link (the iat, where its IAT isn't
-the original's imports in their order) stops it, or with --keep-going is left out, said so, and the rest run.
+the original's imports in their order) stops it.
 
 The normal exe is LINK's link as it is, with no pass (the user's ruling of 2026-12-02, #4822). ld's link wasn't an
 exe without the passes, so until #4478 its normal exe had every pass but the SecuROM one and a check (--normal).
@@ -56,15 +51,12 @@ import hashlib
 import os
 import re
 import shutil
-import struct
 import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build  # noqa: E402
 import coff  # noqa: E402
-import iat  # noqa: E402
-import imports  # noqa: E402
 import vc7  # noqa: E402
 
 ROOT = build.ROOT
@@ -73,10 +65,8 @@ ROOT = build.ROOT
 PATCHER_SOURCE = os.path.join(ROOT, "tools", "postlink", "postlink.c")
 PATCHER_FOLDER = os.path.join(ROOT, "build", "postlink")
 PATCHER = os.path.join(PATCHER_FOLDER, "postlink.exe")
-# its data files, written by --regenerate from import-tables.csv and the import libraries, as imports.py reads them
+# its data files, hand-kept (each says how it was made)
 DATA = os.path.join(ROOT, "tools", "postlink")
-IAT_DATA = os.path.join(DATA, "iat.txt")
-DELAY_DATA = os.path.join(DATA, "delay-names.txt")
 # cl 13's flags for it: plain C, its C runtime (LIBC) as cl's default, nothing else
 PATCHER_CL_FLAGS = ["/nologo", "/O2", "/W4", "/c"]
 PATCHER_LINK_FLAGS = ["/NOLOGO", "/SUBSYSTEM:CONSOLE"]
@@ -133,144 +123,6 @@ def link_layout(path_map, table, folders):
     return at, sizes
 
 
-def sections(data):
-    """{name: virtual address} of an executable's section table."""
-    pe = struct.unpack_from("<I", data, 0x3c)[0]
-    count = struct.unpack_from("<H", data, pe + 6)[0]
-    table = pe + 24 + struct.unpack_from("<H", data, pe + 20)[0]
-    return {data[table + i * 40 : table + i * 40 + 8].rstrip(b"\0").decode("latin-1"):
-            struct.unpack_from("<I", data, table + i * 40 + 12)[0] for i in range(count)}
-
-
-def layout_differences(linked):
-    """The game's sections the link has elsewhere, or not at all. A section of the link's that the game's headers
-    haven't would be one the game hasn't got."""
-    with open(linked, "rb") as f:
-        ours = sections(f.read(0x1000))
-    with open(build.HEADER, "rb") as f:
-        theirs = sections(f.read())
-    return [f"{name} at {ours[name]:x}, the game's at {address:x}" if name in ours else f"no {name}"
-            for name, address in theirs.items() if ours.get(name) != address]
-
-
-def truncate(output):
-    """Ends the file where the game's headers say its last section does."""
-    pe = struct.unpack_from("<I", open(build.HEADER, "rb").read(), 0x3c)[0]
-    with open(output, "rb+") as f:
-        header = f.read(0x1000)
-        count = struct.unpack_from("<H", header, pe + 6)[0]
-        table = pe + 24 + struct.unpack_from("<H", header, pe + 20)[0]
-        ends = []
-        for i in range(count):
-            size, raw = struct.unpack_from("<II", header, table + i * 40 + 16)
-            ends.append(raw + size)
-        f.truncate(max(ends))
-
-
-def delay_names(output):
-    """Writes the delay-load hint/name table's padding over the link's (#3736). The table (d3d9's, DINPUT8's and
-    DDRAW's names; DSOUND's are by ordinal) pads each odd-length entry to an even length with one byte the linker
-    doesn't set: the original has `d` and `l` there, LINK 7.0 `R` in one link and `*` in another, so it's what was in
-    the linker's buffer, not anything an input says, and config/libraries/imports-padding.csv has it.
-    Returns what it did; exits if the link's table isn't imports.py's but for those bytes, or isn't there once."""
-    data, pads = imports.delay_names()
-    with open(output, "rb") as f:
-        image = bytearray(f.read())
-    pattern = re.compile(b"".join(b"." if i in pads else re.escape(data[i:i + 1]) for i in range(len(data))), re.S)
-    found = [m.start() for m in pattern.finditer(image)]
-    if len(found) != 1:
-        sys.exit(f"delay names: the delay-load hint/name table is in the link {len(found)} times, not once")
-    at = found[0]
-    if image[at:at + len(data)] == data:
-        return "the delay-load names' padding is the dump's already"
-    image[at:at + len(data)] = data
-    with open(output, "wb") as f:
-        f.write(image)
-    return f"wrote the dump's padding of the delay-load names at file offset {at:#x} ({len(pads)} bytes)"
-
-
-def debug_records(output):
-    """Zeroes the link's /DEBUG records, as the original's are (#3736): the debug directory, which LINK 7.0 puts first
-    in the .rdata group (858380, 0x1c bytes), and what its entries point to, the CodeView record (RSDS, the GUID, the
-    age and the PDB's path, 88df44, 0x6c with its padding). The header pass gives the game's data directory, which has
-    no debug directory. Returns what it did."""
-    with open(output, "rb") as f:
-        image = bytearray(f.read())
-    pe = struct.unpack_from("<I", image, 0x3c)[0]
-    count = struct.unpack_from("<H", image, pe + 6)[0]
-    optional = pe + 24
-    table = optional + struct.unpack_from("<H", image, pe + 20)[0]
-    rva, size = struct.unpack_from("<II", image, optional + 96 + 8 * 6)
-    if not size:
-        return "no debug directory"
-
-    def offset(address):
-        for i in range(count):
-            virtual_size, virtual, raw_size, raw = struct.unpack_from("<IIII", image, table + i * 40 + 8)
-            if virtual <= address < virtual + max(virtual_size, raw_size):
-                return address - virtual + raw
-        sys.exit(f"debug records: {address:#x} isn't in any section")
-
-    at = offset(rva)
-    records = 0
-    for entry in range(at, at + size, 28):
-        length, _, pointer = struct.unpack_from("<III", image, entry + 16)
-        image[pointer : pointer + length] = bytes(length)
-        records += length
-    image[at : at + size] = bytes(size)
-    with open(output, "wb") as f:
-        f.write(image)
-    return f"zeroed the debug directory ({size:#x} bytes) and its records ({records:#x} bytes)"
-
-
-def data_files():
-    """{path: text} of the patcher's data files as --regenerate writes them: the dump's IAT, a slot a line with the
-    import the dump has there (its name as the import library gives it, #ordinal, or - for a DLL's end), which the
-    patcher checks a slot that isn't the dump's value against (iat.py's check), and the delay-load hint/name table with
-    its padding bytes (imports.py's, delay_names)."""
-    data, labels = imports.iat()
-    known = imports.library_imports()
-    lines = ["# the dump's IAT, which tools/postlink/postlink.c writes over the linker's (#4822): offset, the dump's value",
-             "# and the import the slot is (its name, #ordinal or - for a DLL's end). Written by tools/postlink.py",
-             "# --regenerate from config/import-tables.csv and the import libraries (imports.iat)"]
-    for offset in range(0, len(data), 4):
-        label = labels.get(offset)
-        wanted = known.get(label[len("__imp_"):]) if label else None
-        if label and wanted is None:
-            sys.exit(f"the IAT's +{offset:x} is {label}, which no import library has")
-        name = "-" if not label else f"#{wanted.hint}" if wanted.name is None else wanted.name
-        lines.append(f"{offset:03x} {struct.unpack_from('<I', data, offset)[0]:08x} {name}")
-    names, pads = imports.delay_names()
-    delay = ["# the delay-load hint/name table as the dump has it, which tools/postlink/postlink.c writes over the",
-             "# linker's (#4822): the padding bytes (pad <offset>) are what was in the original's linker's buffer, the",
-             "# rest is found in the link as it is. Written by tools/postlink.py --regenerate (imports.delay_names)"]
-    delay += [f"pad {pad:x}" for pad in pads]
-    delay += [names[i:i + 16].hex(" ") for i in range(0, len(names), 16)]
-    return {IAT_DATA: "\n".join(lines) + "\n", DELAY_DATA: "\n".join(delay) + "\n"}
-
-
-def regenerate(write):
-    """Writes the patcher's data files (write), or says which aren't what they'd be written as. Whether they are."""
-    current = True
-    for path, text in data_files().items():
-        try:
-            with open(path, newline="") as f:
-                same = f.read() == text
-        except FileNotFoundError:
-            same = False
-        if same:
-            continue
-        current = False
-        if write:
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            with open(path, "w", newline="") as f:
-                f.write(text)
-            print(f"wrote {os.path.relpath(path, ROOT)}")
-        else:
-            print(f"{os.path.relpath(path, ROOT)} isn't up to date: run tools/postlink.py --regenerate")
-    return current or write
-
-
 def build_patcher():
     """Builds the patcher with cl 13 and LINK 7.0 from deps/ (through wine on Linux) into build/postlink/, unless it's
     there from the same source already. Returns its path."""
@@ -299,12 +151,13 @@ def build_patcher():
     return PATCHER
 
 
-def run_patcher(linked, output, patcher=None, log=print):
-    """The patcher's passes, from linked to output: the iat, delay names, debug records, header and truncate.
-    patcher: an exe built elsewhere (the IDE's project), else build_patcher's. Exits if it refuses the link."""
+def run_patcher(linked, output, patcher=None, log=print, header=True):
+    """The patcher's passes, from linked to output: the iat, delay names, debug records, header and truncate (without
+    header, the last two left out: /noheader). patcher: an exe built elsewhere (the IDE's project), else
+    build_patcher's. Exits if it refuses the link."""
     patcher = patcher or build_patcher()
     vc7.keep_server()
-    command = [patcher, vc7.winpath(linked), vc7.winpath(output), vc7.winpath(DATA)]
+    command = [patcher, vc7.winpath(linked), vc7.winpath(output), vc7.winpath(DATA)] + ([] if header else ["/noheader"])
     if not vc7.WINDOWS:
         command.insert(0, "wine")
     result = subprocess.run(command, env=vc7.env(), capture_output=True, text=True, errors="replace")
@@ -312,35 +165,6 @@ def run_patcher(linked, output, patcher=None, log=print):
         log(line)
     if result.returncode:
         sys.exit(result.stderr.strip() or f"the patcher failed ({result.returncode})")
-
-
-def python_passes(linked, output, log=print, keep_going=False):
-    """The patcher's passes before the header in Python (iat.py, delay_names, debug_records), for --check and the
-    measurements of links that don't match yet (check-relocation.py's moved link), which want --keep-going or the link's own
-    headers."""
-    try:
-        iat.apply(linked, output)
-    except SystemExit as e:
-        if not keep_going:
-            raise
-        log(f"iat: {e.code}")
-        shutil.copyfile(linked, output)
-    result = delay_names(output)
-    if not result.endswith("already"):
-        log(result)
-    result = debug_records(output)
-    if not result.startswith("no "):
-        log(result)
-
-
-def python_header(output, log=print):
-    """The patcher's header and truncate passes in Python (fix-pe-header.py, truncate), in place."""
-    differences = layout_differences(output)
-    if differences:
-        log("the game's headers don't describe this link's layout: " + "; ".join(differences))
-    subprocess.run([sys.executable, os.path.join(ROOT, "tools", "fix-pe-header.py"), output, build.HEADER, output],
-                   check=True)
-    truncate(output)
 
 
 def securom_pass(output, path_map, rewritten, compact, folders, log):
@@ -357,80 +181,33 @@ def securom_pass(output, path_map, rewritten, compact, folders, log):
     return securom.apply(output, rewritten, securom.function_sizes(), sizes, compact, moves=at.get)
 
 
-def run(linked, path_map, output, rewritten, compact=None, folders=(), log=print, keep_going=False, header=True,
-        patcher=None):
+def run(linked, path_map, output, rewritten, compact=None, folders=(), log=print, header=True, patcher=None):
     """The passes, from linked (with its map) to output. rewritten has the SecuROM pass's rows by address (empty, or
     None, for none). Returns why the pass couldn't rewrite a function, for those it couldn't.
 
     The build's: the patcher (tools/postlink/postlink.c, cl-built: the iat, delay names, debug records, header and
     truncate), then the SecuROM pass on its output, which the game's headers describe as they do the link when it
-    has the original's layout. patcher: the IDE's build of it, else build_patcher's.
-
-    With keep_going (a pass that refuses the link is left out and said so) or without header (the link keeps its own
-    headers and length, so a link with another layout can be compared by address: check-relocation.py's moved link), the Python
-    passes run instead, the SecuROM pass before the header as it reads the linker's own section table."""
-    if keep_going or not header:
-        python_passes(linked, output, log, keep_going)
-        failed = securom_pass(output, path_map, rewritten, compact, folders, log)
-        if header:
-            python_header(output, log)
-        return failed
-    run_patcher(linked, output, patcher, log)
+    has the original's layout. patcher: the IDE's build of it, else build_patcher's. Without header, the patcher
+    leaves the link's own headers and length (/noheader), so a link with another layout can be compared by address
+    (check-relocation.py's moved link). (Until #4886 the patcher's passes were also here in Python, for that and for
+    postlink.py --check.)"""
+    run_patcher(linked, output, patcher, log, header)
     return securom_pass(output, path_map, rewritten, compact, folders, log)
 
 
-def check_patcher(linked):
-    """--check: the patcher's output equals the Python passes' byte for byte on linked (LINK's link, before any pass).
-    Whether it does."""
-    work = os.path.join(PATCHER_FOLDER, f"check-{os.getpid()}")
-    os.makedirs(work, exist_ok=True)
-    try:
-        ours, theirs = os.path.join(work, "patcher.exe"), os.path.join(work, "python.exe")
-        run_patcher(linked, ours)
-        python_passes(linked, theirs, log=lambda line: None)
-        python_header(theirs, log=lambda line: None)
-        with open(ours, "rb") as f:
-            a = f.read()
-        with open(theirs, "rb") as f:
-            b = f.read()
-    finally:
-        shutil.rmtree(work, ignore_errors=True)
-    if a == b:
-        print(f"the patcher's output of {os.path.relpath(linked, ROOT)} is the Python passes' byte for byte "
-              f"({len(a)} bytes, sha256 {hashlib.sha256(a).hexdigest()[:16]})")
-        return True
-    differ = [i for i in range(min(len(a), len(b))) if a[i] != b[i]]
-    print(f"the patcher's output of {os.path.relpath(linked, ROOT)} isn't the Python passes': {len(a)} and {len(b)} "
-          f"bytes, {len(differ)} differ, the first at {[hex(i) for i in differ[:8]]}")
-    return False
-
-
 def main():
-    if "--regenerate" in sys.argv[1:2]:
-        regenerate(True)
-        return
-    if "--check" in sys.argv[1:2]:
-        # the data files as --regenerate writes them, and the patcher as the Python passes on LINK's link
-        linked = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "build", "link7", "gta_sa.exe")
-        current = regenerate(False)
-        if not os.path.exists(linked):
-            sys.exit(f"{os.path.relpath(linked, ROOT)} is missing: run tools/build.py first")
-        if not check_patcher(linked) or not current:
-            sys.exit(1)
-        return
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("linked")
     parser.add_argument("map")
     parser.add_argument("output")
     parser.add_argument("--objects", action="append", default=[])
     parser.add_argument("--compact", action="store_true")
-    parser.add_argument("--keep-going", action="store_true")
     options = parser.parse_args()
     import securom
 
     rewritten = securom.linked(securom.read_table())
     failed = run(options.linked, options.map, options.output, rewritten,
-                 build.read_original() if options.compact else None, options.objects, keep_going=options.keep_going)
+                 build.read_original() if options.compact else None, options.objects)
     for address, why in sorted(failed.items()):
         print(f"the SecuROM pass can't rewrite {address:x}: {why}")
     print(f"the SecuROM pass rewrote {len(rewritten) - len(failed)} of {len(rewritten)} functions")

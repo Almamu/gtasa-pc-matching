@@ -4471,8 +4471,10 @@ IAT, delay names, debug records, header and truncate passes are a small C progra
 `tools/postlink/postlink.c`, from data files checked in under `tools/postlink/` (`postlink.py --regenerate` writes
 them; `--check` holds the program's output to the Python passes' byte for byte), and the SecuROM pass is the one
 Python step after it: it runs on the patched file, whose game headers describe the link as LINK's do once the layout is
-the original's. The Python passes stay for measuring links that don't match yet (`--keep-going`, `link7.py
---compare`), where the SecuROM pass still runs before the header.
+the original's. Since #4886 the data files are hand-kept (each
+says how it was made) and the Python passes, `--regenerate`, `--check`, `--keep-going`, iat.py, fix-pe-header.py,
+imports.py and `config/import-tables.csv` are gone: the compact exe's sha256 is the check, and check-relocation.py's
+moved link runs the patcher with `/noheader`, the SecuROM pass reading the link's own section table.
 
 **A non-matching link with LINK** is `link7.py --nonmatching` (#3749): build.py --nonmatching's objects (NONMATCHING
 defined in every file with anything not matching) in the plain object order, no `/ORDER`, no placing, nothing of

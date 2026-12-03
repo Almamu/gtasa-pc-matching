@@ -396,14 +396,14 @@ that, so the IDE reports a failed build; the second is the normal one, LINK's li
 | truncate | patcher | ends the file where those headers say it ends | the game's headers |
 | securom | `tools/securom.py` | SecuROM's re-encoding of the dual and equivalent functions, for the compact exe only | each function's address from LINK's map, and the size of its code from its object, which is why it takes `--objects` |
 
-`tools/postlink/`'s files are written once by `tools/postlink.py --regenerate` from `config/import-tables.csv`,
-`config/libraries/imports-padding.csv` and the import libraries (imports.py), and checked in. `tools/postlink.py
---check [LINK's exe]` says whether they're up to date and whether the patcher's output is the Python passes' (iat.py,
-fix-pe-header.py and postlink.py's own, which stay for that and for measurements) byte for byte.
+`tools/postlink/`'s files are hand-kept, each saying how it was made: they were written once (#4822) from the dump's
+IAT and delay-load names and the import libraries, and the generator (`postlink.py --regenerate`, imports.py,
+`config/import-tables.csv`) and the patcher's Python twin (`postlink.py --check`, iat.py, fix-pe-header.py) went in
+#4886: the compact exe's sha256 is the check. The patcher's `/noheader` (a fourth argument) leaves the link's own
+headers, for a link with another layout compared by address (check-relocation.py's moved link).
 
 A library member's object is found by its member name (`game:File.obj` is `File.obj` in the folder). Both of
-build.py's naming (`src_Game_..._File.obj`) and an IDE's (`File.obj`) work. `--keep-going` skips a pass that refuses
-the link and runs the rest, in Python, for measuring a link that doesn't match yet (`link7.py --compare`).
+build.py's naming (`src_Game_..._File.obj`) and an IDE's (`File.obj`) work.
 
 ## Modding: the symbols file
 

@@ -1,15 +1,16 @@
 /* The compact exe's post-link passes but the SecuROM one (#4822, form B): what no linker gives the game's exe, from
- * the data files beside it in tools/postlink/ (iat.txt and delay-names.txt, which tools/postlink.py --regenerate
- * writes once, and pe-header.bin), applied to LINK 7.0's link. The data folder is tools/postlink.
+ * the data files beside it in tools/postlink/ (iat.txt, delay-names.txt and pe-header.bin, hand-kept: each says how
+ * it was made), applied to LINK 7.0's link. The data folder is tools/postlink.
  *
- * usage: postlink.exe <linked.exe> <output.exe> <data folder>
+ * usage: postlink.exe <linked.exe> <output.exe> <data folder> [/noheader]
  *
- * In order, as postlink.py's Python passes (kept as postlink.py --check, which compares the two byte for byte):
+ * In order (/noheader leaves out the fourth, for a link with another layout that is compared by address:
+ * check-relocation.py's moved link):
  *
  * 1. iat: the dump's IAT, tools/postlink/iat.txt's values, over the linker's. It's found from the link's own data
  *    directory (LINK always writes one; GNU ld's link, retired in #4478, didn't). Each slot that isn't the dump's
  *    value already has to be what the linker writes for the import the dump has there: its hint/name entry with the
- *    import's name, or its ordinal (iat.py's check), so an IAT with other imports or another order is refused.
+ *    import's name, or its ordinal, so an IAT with other imports or another order is refused.
  * 2. delay names: the delay-load hint/name table's padding bytes after the odd-length names (what was in the
  *    original's linker's buffer), tools/postlink/delay-names.txt: the table is found once in the link, its padding
  *    bytes aside, and written as the dump has it.
@@ -124,7 +125,7 @@ static u32 section_count(const struct image *image)
     return get16(image->data + pe_offset(image) + 6);
 }
 
-/* the file offset of an RVA the file has bytes for (iat.py's file_ranges), and how many bytes from there are in its
+/* the file offset of an RVA the file has bytes for, and how many bytes from there are in its
  * section; 0 bytes where none has it */
 static u32 file_offset(const struct image *image, u32 rva, u32 *left)
 {
@@ -226,7 +227,7 @@ static void read_delay_names(const char *path)
         fail("tools/postlink/delay-names.txt has no table", NULL);
 }
 
-/* 1. the dump's IAT over the linker's, each slot checked (iat.py's apply and mismatches) */
+/* 1. the dump's IAT over the linker's, each slot checked */
 static void iat(struct image *image, const struct image *header)
 {
     u32 optional = optional_header(image), rva, size, at, left, i, problems = 0;
@@ -319,7 +320,7 @@ static void debug_records(struct image *image)
 }
 
 /* 4. the game's headers, where the link's have their room; a section of the game's headers that the link has
- * elsewhere, or not at all, is said (postlink.py's layout_differences), as the result can't be the game's */
+ * elsewhere, or not at all, is said, as the result can't be the game's */
 static void header(struct image *image, const struct image *game)
 {
     u32 size = get32(image->data + optional_header(image) + 60);
@@ -360,8 +361,9 @@ int main(int argc, char **argv)
 {
     struct image image, game;
     char *folder;
-    if (argc != 4) {
-        fprintf(stderr, "usage: postlink.exe <linked.exe> <output.exe> <data folder>\n");
+    int keep_header = argc == 5 && !strcmp(argv[4], "/noheader");
+    if (argc != 4 && !keep_header) {
+        fprintf(stderr, "usage: postlink.exe <linked.exe> <output.exe> <data folder> [/noheader]\n");
         return 2;
     }
     folder = argv[3];
@@ -373,7 +375,8 @@ int main(int argc, char **argv)
     iat(&image, &game);
     delay_names(&image);
     debug_records(&image);
-    header(&image, &game);
+    if (!keep_header)
+        header(&image, &game);
     write_file(argv[2], &image);
     return 0;
 }

@@ -28,7 +28,6 @@ from capstone import CS_ARCH_X86, CS_MODE_32, CS_OP_IMM, CS_OP_MEM, Cs
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
-import imports
 import libraries
 import link7
 import postlink
@@ -46,6 +45,9 @@ PADDING_SIZE = 0x40
 # a padding object's sections, byte-aligned so that each starts where the object before it ends, and what follows
 # moves by its size exactly (an aligned one would take the room up to its alignment too: ModelInfo.obj's .bss is
 # 8-aligned):
+# config/libraries/imports-data.csv's rows of the import tables LINK writes (the IAT, the import directory, the lookup
+# tables and the names)
+IMPORT_TABLES = ("imports", "imports.obj")
 # ML names _DATA and _BSS's COFF sections .data and .bss
 SEGMENTS = [
     ("text", ".text", "byte public use32 'CODE'", "0CCh"),
@@ -266,7 +268,7 @@ def main():
     symbol_addresses = set(symbols.values())
     first, last = base + 0x1000, base + original.OPTIONAL_HEADER.SizeOfImage
 
-    # the import tables (imports.py's rows of them), each to the next thing config/ places (a function, a datum of
+    # the import tables (config/libraries/imports-data.csv's rows of them), each to the next thing config/ places (a function, a datum of
     # src/ or of a library), as the section's zeros after them are the linker's too: LINK writes them from the import
     # libraries, its hint/name RVAs and all, wherever it puts them. (To the next file of asm/ until #4869, which was
     # .rdata's, .data's and .bss's end once asm/ had none of their files left.)
@@ -275,7 +277,7 @@ def main():
     tables = [
         (address, next((a for a in starts if a > address), address + int(row["size"])))
         for address, row in library_rows.items()
-        if (row["library"], row["member"]) == (imports.LIBRARY, imports.TABLES)
+        if (row["library"], row["member"]) == IMPORT_TABLES
     ]
     # and SecuROM's tails (config/securom.csv's tail column, offsets from the function's start), the bytes the pass
     # copies from asm/securom/ after a function's code: the compact exe's own, a jump into the original's layout that

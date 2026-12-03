@@ -1,6 +1,9 @@
 # the dump's IAT, which tools/postlink/postlink.c writes over the linker's (#4822): offset, the dump's value
-# and the import the slot is (its name, #ordinal or - for a DLL's end). Written by tools/postlink.py
-# --regenerate from config/import-tables.csv and the import libraries (imports.iat)
+# and the import the slot is (its name, #ordinal or - for a DLL's end). Hand-kept: it was written once
+# (#4822) from the compact exe's IAT, slot by slot, with each slot's import named from the import libraries
+# in deps/ (the order LINK writes them in, ASCII order of the DLLs, each DLL's imports by slot, a zero after
+# each); the generator (postlink.py --regenerate, imports.py, config/import-tables.csv) went in #4886, as the
+# dump's values never change. The patcher refuses a link whose IAT isn't these imports in this order
 000 77dd6bf0 RegCloseKey
 004 77ddeaf4 RegCreateKeyExA
 008 77dd761b RegOpenKeyExA
