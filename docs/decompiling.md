@@ -4517,9 +4517,10 @@ matches (the function order, #3750):
   matching build (either link's) has to have been made first; the non-matching link doesn't touch that map.
 - *The switch* is `LINK7_BY_DEFAULT = True` in build.py (done, lk5, 2026-12-03, #4477, once `link7.py --matching`
   matched with no order but the sources', #4475); `--ld` links with ld then. ide.py follows it: its NonMatching
-  is `build.py --nonmatching` alone and needs no GNU ld. Tools that link through build.py for their own trials
-  (securom.py, check-relocation.py's moved link) call `link_with_ld` or `link()` without `main()`, so
-  they keep ld; binutils stay for them. report.yml ran `build.py --nonmatching --link7` and `build.py --link-only
+  is `build.py --nonmatching` alone and needs no GNU ld. check-relocation.py's moved link calls `link_with_ld` without `main()`, so
+  it keeps ld; binutils stay for it. securom.py's trial is LINK's since #4478: `link7.link_response(compiled, name="securom")`
+  links the sources compiled into its own folder from `link/gta_sa.rsp` as `build/link7/gta_sa_securom.exe`, and
+  postlink.py's `link_layout` sizes each function's code from its map and those objects, as the pass in build.py does. report.yml ran `build.py --nonmatching --link7` and `build.py --link-only
   --link7` after the report on main, allowed to fail, until the switch, when they went. The gate `link7.py
   --nonmatching --check` compares with ld's non-matching link, which `build.py --nonmatching --ld --link-only` makes
   since, until #4478.

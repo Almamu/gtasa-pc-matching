@@ -596,8 +596,9 @@ _pch_lock = threading.RLock()
 # hand-written asm in src/, for the few functions that were assembly in the original, assembled as asm/ is
 ASM = ".asm"
 LINKER = "i686-w64-mingw32-ld"
-# --link7: LINK 7.0 links instead of LINKER (link_with_link7, link_nonmatching_with_link7). main() sets it, so the
-# tools that link through build.py for their own trials (securom.py, check-relocation.py) keep ld's link and its map
+# --link7: LINK 7.0 links instead of LINKER (link_with_link7, link_nonmatching_with_link7). main() sets it, so
+# check-relocation.py, which links through build.py for its moved link, keeps ld's link and its map; securom.py's
+# trial is LINK's (link7.link_response's name, #4478)
 LINK7 = False
 # the switch-over (#3736, #4477, ROADMAP.md Phase 2): True makes LINK 7.0 build.py's link, and --ld ld's again until
 # #4478 retires it; ide.py follows it. True since LINK's link matches with no order but the sources' (#4475)
