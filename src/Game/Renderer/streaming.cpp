@@ -26,8 +26,8 @@
 // its own first (its key about 6,080-8,196, where the lines above give 199). No backed text gives it (sh2, #4475).
 // FAKEMATCH (#4825): Placeable.h is read here only for its IL. It's ~6.9 KB with no copy in the run, and it doesn't
 // reach Camera.h, which this unit parses itself (rule E1). Camera.h reads it a few lines later anyway. With it, the
-// stub's key is about 7,115. CBoundingBox::GetBoundRadius's copy (406d40) still comes after the stub: it needs
-// 1.86-2.2 KB more IL between the stub and ColModel.h
+// stub's key is about 7,115. CBoundingBox::GetBoundRadius's copy (406d40) comes after CVector's (406d20) because
+// ColModel.h defines it after CColModel (FAKEMATCH #4863)
 #include "../Core/Placeable.h"
 void EmptyStreamingFunction0() // real name unknown: an empty function nothing calls (was nullsub_212)
 {
