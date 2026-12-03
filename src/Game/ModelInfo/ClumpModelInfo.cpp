@@ -186,6 +186,26 @@ RwObject *CClumpModelInfo::CreateInstance()
         RpHAnimAnimation *pAnim = RpAnimBlendCreateAnimationForHierarchy(pHierarchy);
 
         RtAnimInterpolatorSetCurrentAnim(pHierarchy->currentAnim, pAnim);
+#if defined(GTA_PORT)
+        // The ports' (#4843): SetCurrentAnim links each interpolated frame to its two key frames, RenderWare's header
+        // of two pointers at the frame's start, but the animation blending's frames (RpHAnimBlendInterpFrame) have no
+        // header, so the pointers land on q's x and y (and z and w with 8-byte pointers). On PC they're low heap
+        // addresses, 1e-30 or so as floats: the rotation stays the identity the dummy animation gives. On the i386
+        // ports they're 0x5d000000 and up, 1e18 to 1e24 as floats, and the ped's first hierarchy matrices
+        // (CPed::SetModelIndex's UpdateRpHAnim) come out NaN; until the ped is first drawn, CPedIK::PointGunInDirection reads its spine's (a
+        // cop aiming without the arm IK) and its torso, head and hands go NaN (the NaN lines of sight from
+        // CTaskComplexKillPedOnFootArmed::LineOfSightClearForAttack and CWeapon::FireInstantHit). The rotations are
+        // set back to the identity PC has
+        for (int32 i = 0; i < pHierarchy->numNodes; i++)
+        {
+            RpHAnimBlendInterpFrame *pFrame =
+                (RpHAnimBlendInterpFrame *)rtANIMGETINTERPFRAME(pHierarchy->currentAnim, i);
+            pFrame->q.imag.x = 0.0f;
+            pFrame->q.imag.y = 0.0f;
+            pFrame->q.imag.z = 0.0f;
+            pFrame->q.real = 1.0f;
+        }
+#endif
 
         pHierarchy->flags = rpHANIMHIERARCHYUPDATEMODELLINGMATRICES | rpHANIMHIERARCHYUPDATELTMS;
     }

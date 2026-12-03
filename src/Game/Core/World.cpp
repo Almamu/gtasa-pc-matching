@@ -345,8 +345,10 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
     // PC's own (#4843): the walk below takes the ends to sector numbers with an int conversion, 0x80000000 for a
     // coordinate that's not a number or beyond the int's range, and then walks some 2^31 sectors from it to the other
     // end, testing each one's lists: minutes to hours at 100% CPU (the Linux port's hangs after 11 and 13 minutes of
-    // play). A line with an end beyond 100000 units (the map is +-3000) or not a number is taken to hit nothing; the
-    // tests are written so that a NaN fails them. The port says so, the first times, with the caller
+    // play). A line with an end beyond 100000 units (the map is +-3000) or not a number is taken as blocked, not clear:
+    // the callers act on a clear line (CTaskComplexKillPedOnFootArmed sends a ped running to a cover point's garbage
+    // coordinates when the line to them is clear), so a line that can't be tested approves nothing. The tests are
+    // written so that a NaN fails them. The port says so, the first times, with the caller
     if (!(vecStart.x > -100000.0f && vecStart.x < 100000.0f && vecStart.y > -100000.0f && vecStart.y < 100000.0f &&
           vecEnd.x > -100000.0f && vecEnd.x < 100000.0f && vecEnd.y > -100000.0f && vecEnd.y < 100000.0f))
     {
@@ -359,11 +361,11 @@ bool CWorld::GetIsLineOfSightClear(const CVector &vecStart, const CVector &vecEn
             PortDescribeAddress(__builtin_return_address(0), caller, sizeof(caller));
             fprintf(stderr,
                     "CWorld::GetIsLineOfSightClear: a line from (%g, %g, %g) to (%g, %g, %g), outside the world or "
-                    "not a number, taken as hitting nothing; called from %s\n",
+                    "not a number, taken as blocked; called from %s\n",
                     vecStart.x, vecStart.y, vecStart.z, vecEnd.x, vecEnd.y, vecEnd.z, caller);
         }
 #endif
-        return true;
+        return false;
     }
 #endif
 

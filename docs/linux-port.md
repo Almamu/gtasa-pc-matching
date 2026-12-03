@@ -213,6 +213,12 @@ leaves out its shell and Windows Media headers and its shortcut reader under `PL
 `CAudioFileWindowsMedia`'s members for the port's decoder there, and tests its tracks files' `FILE *` for NULL under
 `GTA_PORT` ([User tracks](#user-tracks)); `Audio/AudioFileQT.h` gives `CAudioFileQT` the port decoder's pointer in
 place of QuickTime's members.
+`ModelInfo/ClumpModelInfo.cpp` (#4843) sets a skinned clump's blend frames' rotations back to the identity under
+`GTA_PORT` after `RtAnimInterpolatorSetCurrentAnim`: that writes RenderWare's two key frame pointers at each
+interpolated frame's start, which is `q`'s x and y in the animation blending's header-less frames. PC's low heap
+addresses are tiny floats there; the i386 heap's (0x5d000000 and up, 1e18 to 1e24 as floats) made a new ped's first
+hierarchy matrices NaN, `CPedIK::PointGunInDirection` reads a not yet drawn cop's spine matrix, and its torso, head and
+hands went NaN.
 
 Pad.cpp, ControllerConfig.cpp and Frontend_PC.cpp compile with no change: the port's `prerelease/dinput.h` declares
 the DirectInput 8 subset PC's input code calls, which the platform layer implements ([Input](#input)), and its

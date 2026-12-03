@@ -4875,8 +4875,20 @@ CTask *CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed *pPed)
             bool isCover =
                 CCover::FindCoordinatesCoverPoint(pPed->m_pCoverPoint, pPed, m_pTargetPed->GetPosition(), CoverCoors);
             CoverCoors.z += 1.0f;
+#if defined(GTA_FIXES)
+            // A fix of PC's own bug (#4843): FindCoordinatesCoverPoint fails for a vehicle without two points behind
+            // it (or an object or vehicle that's gone) and leaves CoverCoors as it was, uninitialised: PC then tests a
+            // line to whatever the stack held (7e13 in the Linux port: a sector walk of minutes before the line
+            // guard above, see CWorld::GetIsLineOfSightClear) and, when it passes,
+            // sends the ped running there, which takes its position, matrix and bones to infinity and NaN (the NaN
+            // lines of sight from CTaskComplexKillPedOnFootArmed::LineOfSightClearForAttack and FireInstantHit).
+            // The result is tested, as Android does
+            if (isCover && CWorld::GetIsLineOfSightClear(CoverCoors, pPed->GetPosition(), true, true, false, false,
+                                                         false, false, false))
+#else
             if (CWorld::GetIsLineOfSightClear(CoverCoors, pPed->GetPosition(), true, true, false, false, false, false,
                                               false))
+#endif
             {
                 pPed->GetPedIntelligence()->SetTaskDuckSecondary(KILL_PED_ARMED_DUCK_TIME);
                 pFirstSubTask = new CTaskSimpleGoToPoint(PEDMOVE_RUN, CoverCoors, 0.5f, true, false);
@@ -5017,10 +5029,19 @@ CTask *CTaskComplexKillPedOnFootArmed::CreateNextSubTask(CPed *pPed)
                             bool isCover = CCover::FindCoordinatesCoverPoint(pPed->m_pCoverPoint, pPed,
                                                                              m_pTargetPed->GetPosition(), CoverCoors);
                             CoverCoors.z += 1.0f;
+#if defined(GTA_FIXES)
+                            // as in CreateFirstSubTask (#4843): CoverCoors is uninitialised when isCover is false
+                            if (isCover &&
+                                (CoverCoors - m_pTargetPed->GetPosition()).Magnitude2D() < WeaponRange *
+                                KILL_PED_ARMED_COVER_RANGE_FRAC &&
+                                CWorld::GetIsLineOfSightClear(CoverCoors, pPed->GetPosition(), true, true, false, false,
+                                                              false, false, false))
+#else
                             if ((CoverCoors - m_pTargetPed->GetPosition()).Magnitude2D() < WeaponRange *
                                 KILL_PED_ARMED_COVER_RANGE_FRAC &&
                                 CWorld::GetIsLineOfSightClear(CoverCoors, pPed->GetPosition(), true, true, false, false,
                                                               false, false, false))
+#endif
                             {
                                 if (CPedGroups::GetPedsGroup(pPed))
                                     pPed->Say(CONTEXT_GLOBAL_COVER_ME, 0, 1.0f, false, false, false);
