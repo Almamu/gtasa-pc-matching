@@ -50,6 +50,7 @@ from xml.sax.saxutils import escape
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build  # noqa: E402
+import project as canonical  # noqa: E402
 import libraries  # noqa: E402
 import libsource  # noqa: E402
 import postlink  # noqa: E402
@@ -739,112 +740,17 @@ VS2002_INCLUDES = [r"src", r"deps\rw36\RW36\Graphics\rwsdk\include\d3d9", r"deps
 PCH_THROUGH = "Game/precompiled.h"
 PCH_CREATOR = ("src\\Game\\win\\event.cpp", "gtasa.pch")
 PCH_UNITS = {".c": ("precompiled_c.c", "gtasa_c.pch")}
-# the second precompiled header, which holds no header, for build.EMPTY_PCH_UNITS (#3751): made from a unit this writes
-# (build.PCH_UNIT's) with it force-included, and used by those files in place of PCH_THROUGH
-EMPTY_PCH_THROUGH = "Game/precompiled_empty.h"
-EMPTY_PCH_UNIT = ("precompiled_empty.cpp", "gtasa_empty.pch")
-# the third, which holds only the maths headers, for build.MATHS_PCH_UNITS (#3751), made and used as the second is
-MATHS_PCH_THROUGH = "Game/precompiled_maths.h"
-MATHS_PCH_UNIT = ("precompiled_maths.cpp", "gtasa_maths.pch")
-# the fourth, precompiled.h's headers with Timer.h after tag.h, for build.TLATE_PCH_UNITS (#3751), made and used as the
-# second is
-TLATE_PCH_THROUGH = "Game/precompiled_tlate.h"
-TLATE_PCH_UNIT = ("precompiled_tlate.cpp", "gtasa_tlate.pch")
-# the fifth, the maths headers and Placeable.h, for build.PLACEABLE_PCH_UNITS (#3751), made and used as the second is
-PLACEABLE_PCH_THROUGH = "Game/precompiled_placeable.h"
-PLACEABLE_PCH_UNIT = ("precompiled_placeable.cpp", "gtasa_placeable.pch")
-# the sixth, the fourth's headers without the six its units parse themselves, for build.SHORT_PCH_UNITS (#3751), made
-# and used as the second is
-SHORT_PCH_THROUGH = "Game/precompiled_short.h"
-SHORT_PCH_UNIT = ("precompiled_short.cpp", "gtasa_short.pch")
-# the seventh, the sixth's headers without Renderer.h and with the maths headers first, for build.MFIRST_PCH_UNITS
-# (#3751), made and used as the second is
-MFIRST_PCH_THROUGH = "Game/precompiled_mfirst.h"
-MFIRST_PCH_UNIT = ("precompiled_mfirst.cpp", "gtasa_mfirst.pch")
-# the eighth, the sixth's headers without five more and with Vector2D.h and Timer.h after Vector.h, for
-# build.VTIMER_PCH_UNITS (#3751), made and used as the second is
-VTIMER_PCH_THROUGH = "Game/precompiled_vtimer.h"
-VTIMER_PCH_UNIT = ("precompiled_vtimer.cpp", "gtasa_vtimer.pch")
-# the ninth, the sixth's headers with the animation headers ahead of AnimManager.h, for build.ANIM_PCH_UNITS (#3751),
-# made and used as the second is
-ANIM_PCH_THROUGH = "Game/precompiled_anim.h"
-ANIM_PCH_UNIT = ("precompiled_anim.cpp", "gtasa_anim.pch")
-# the tenth, precompiled.h's headers with zones.h and the maths headers in streaming.obj's copy order, for
-# build.STREAMING_PCH_UNITS (#4475), made and used as the second is
-STREAMING_PCH_THROUGH = "Game/precompiled_streaming.h"
-STREAMING_PCH_UNIT = ("precompiled_streaming.cpp", "gtasa_streaming.pch")
-# the eleventh, the fourth's headers with Timer.h after matrix.h and shopping.h ahead of Streaming.h, for
-# build.MTIMER_PCH_UNITS (#4475), made and used as the second is
-MTIMER_PCH_THROUGH = "Game/precompiled_mtimer.h"
-MTIMER_PCH_UNIT = ("precompiled_mtimer.cpp", "gtasa_mtimer.pch")
-# TaskAttack.cpp's own, precompiled.h's headers and ColModel.h, Placeable.h and <vector>, for
-# build.TASKATTACK_PCH_UNITS (#4475), made and used as the second is
-TASKATTACK_PCH_THROUGH = "Game/precompiled_taskattack.h"
-TASKATTACK_PCH_UNIT = ("precompiled_taskattack.cpp", "gtasa_taskattack.pch")
-# Collision.cpp's own, the maths headers with Draw.h and Timer.h first and Vector2D.h last, then <new>, for
-# build.COLLISION_PCH_UNITS (#4475), made and used as the second is
-COLLISION_PCH_THROUGH = "Game/precompiled_collision.h"
-COLLISION_PCH_UNIT = ("precompiled_collision.cpp", "gtasa_collision.pch")
-# Building.cpp's own, precompiled.h's headers and Placeable.h and Pools.h, for build.BUILDING_PCH_UNITS (#4475), made
-# and used as the second is
-BUILDING_PCH_THROUGH = "Game/precompiled_building.h"
-BUILDING_PCH_UNIT = ("precompiled_building.cpp", "gtasa_building.pch")
-# script.cpp's own, the sixth's headers with Pad.h and Timer.h right after color.h, for build.SCRIPT_PCH_UNITS (#4475),
-# made and used as the second is
-SCRIPT_PCH_THROUGH = "Game/precompiled_script.h"
-SCRIPT_PCH_UNIT = ("precompiled_script.cpp", "gtasa_script.pch")
-# precompiled.h's headers with CustomPipelinesCommon.h before CustomCarEnvMapPipeline.h, for build.PIPES_PCH_UNITS
-# (#4475), made and used as the second is
-PIPES_PCH_THROUGH = "Game/precompiled_pipes.h"
-PIPES_PCH_UNIT = ("precompiled_pipes.cpp", "gtasa_pipes.pch")
-# entryexits.cpp's own, precompiled.h's headers without entryexits.h, ColStore.h and loadingscreen.h and with Vector2D.h
-# ahead of matrix.h, for build.ENTRYEXITS_PCH_UNITS (#4475), made and used as the second is
-ENTRYEXITS_PCH_THROUGH = "Game/precompiled_entryexits.h"
-ENTRYEXITS_PCH_UNIT = ("precompiled_entryexits.cpp", "gtasa_entryexits.pch")
-# 2dEffect.cpp's own, precompiled.h's headers and handy.h, for build.EFFECT2D_PCH_UNITS (#4399), made and used as the
-# second is
-EFFECT2D_PCH_THROUGH = "Game/precompiled_2deffect.h"
-EFFECT2D_PCH_UNIT = ("precompiled_2deffect.cpp", "gtasa_2deffect.pch")
-# ControllerConfig.cpp's own, precompiled.h's headers and AnimBlendAssociation.h, for build.CONTROLLERCONFIG_PCH_UNITS
-# (#4405), made and used as the second is
-CONTROLLERCONFIG_PCH_THROUGH = "Game/precompiled_controllerconfig.h"
-CONTROLLERCONFIG_PCH_UNIT = ("precompiled_controllerconfig.cpp", "gtasa_controllerconfig.pch")
-# TaskGoTo.cpp's own, precompiled.h's headers and pathfind.h, for build.TASKGOTO_PCH_UNITS (#4416), made and used as the
-# second is
-TASKGOTO_PCH_THROUGH = "Game/precompiled_taskgoto.h"
-TASKGOTO_PCH_UNIT = ("precompiled_taskgoto.cpp", "gtasa_taskgoto.pch")
-# Stats.cpp's own, precompiled.h's headers with menusystem.h after tag.h, for build.STATS_PCH_UNITS (#4425), made and
-# used as the second is
-STATS_PCH_THROUGH = "Game/precompiled_stats.h"
-STATS_PCH_UNIT = ("precompiled_stats.cpp", "gtasa_stats.pch")
-# precompiled.h's headers up to TxdStore.h without matrix.h, then handy.h, for build.HANDY_PCH_UNITS (#4397), made and
-# used as the second is
-HANDY_PCH_THROUGH = "Game/precompiled_handy.h"
-HANDY_PCH_UNIT = ("precompiled_handy.cpp", "gtasa_handy.pch")
-# build.second_pch_header's file name: the header's through name and its unit
-SECOND_PCHS = {os.path.basename(build.EMPTY_PCH_HEADER): (EMPTY_PCH_THROUGH, EMPTY_PCH_UNIT),
-               os.path.basename(build.MATHS_PCH_HEADER): (MATHS_PCH_THROUGH, MATHS_PCH_UNIT),
-               os.path.basename(build.TLATE_PCH_HEADER): (TLATE_PCH_THROUGH, TLATE_PCH_UNIT),
-               os.path.basename(build.PLACEABLE_PCH_HEADER): (PLACEABLE_PCH_THROUGH, PLACEABLE_PCH_UNIT),
-               os.path.basename(build.SHORT_PCH_HEADER): (SHORT_PCH_THROUGH, SHORT_PCH_UNIT),
-               os.path.basename(build.MFIRST_PCH_HEADER): (MFIRST_PCH_THROUGH, MFIRST_PCH_UNIT),
-               os.path.basename(build.VTIMER_PCH_HEADER): (VTIMER_PCH_THROUGH, VTIMER_PCH_UNIT),
-               os.path.basename(build.ANIM_PCH_HEADER): (ANIM_PCH_THROUGH, ANIM_PCH_UNIT),
-               os.path.basename(build.STREAMING_PCH_HEADER): (STREAMING_PCH_THROUGH, STREAMING_PCH_UNIT),
-               os.path.basename(build.MTIMER_PCH_HEADER): (MTIMER_PCH_THROUGH, MTIMER_PCH_UNIT),
-               os.path.basename(build.TASKATTACK_PCH_HEADER): (TASKATTACK_PCH_THROUGH, TASKATTACK_PCH_UNIT),
-               os.path.basename(build.COLLISION_PCH_HEADER): (COLLISION_PCH_THROUGH, COLLISION_PCH_UNIT),
-               os.path.basename(build.BUILDING_PCH_HEADER): (BUILDING_PCH_THROUGH, BUILDING_PCH_UNIT),
-               os.path.basename(build.SCRIPT_PCH_HEADER): (SCRIPT_PCH_THROUGH, SCRIPT_PCH_UNIT),
-               os.path.basename(build.PIPES_PCH_HEADER): (PIPES_PCH_THROUGH, PIPES_PCH_UNIT),
-               os.path.basename(build.ENTRYEXITS_PCH_HEADER): (ENTRYEXITS_PCH_THROUGH, ENTRYEXITS_PCH_UNIT),
-               os.path.basename(build.EFFECT2D_PCH_HEADER): (EFFECT2D_PCH_THROUGH, EFFECT2D_PCH_UNIT),
-               os.path.basename(build.CONTROLLERCONFIG_PCH_HEADER): (CONTROLLERCONFIG_PCH_THROUGH, CONTROLLERCONFIG_PCH_UNIT),
-               os.path.basename(build.TASKGOTO_PCH_HEADER): (TASKGOTO_PCH_THROUGH, TASKGOTO_PCH_UNIT),
-               os.path.basename(build.STATS_PCH_HEADER): (STATS_PCH_THROUGH, STATS_PCH_UNIT),
-               os.path.basename(build.HANDY_PCH_HEADER): (HANDY_PCH_THROUGH, HANDY_PCH_UNIT)}
-PCH_UNIT_TEXT = ("// What VS.NET 2002 makes the game's precompiled header from (/Yc of the forced include {through}, through"
-                 " the\n// pragma), as tools/build.py does (pch_flags). Written by tools/gen-ide.py.\n#pragma hdrstop\n")
+# the other precompiled headers (#3751, #4475...), each made by a unit of ide/pch/ the canonical project has
+# (PrecompiledHeader Create, forcing its header in), and used by the units whose PrecompiledHeaderFile names it:
+# {header's name: (its through name, (its unit's name, its .pch))}, from tools/project.py
+SECOND_PCHS = {}
+for _creator in build._creators().values():
+    if _creator.path.startswith("ide/pch/") and _creator.path.endswith(".cpp"):
+        SECOND_PCHS[os.path.basename(_creator.forced)] = (
+            _creator.forced, (os.path.basename(_creator.path),
+                              "gtasa" + os.path.basename(_creator.forced)[len("precompiled"):-2] + ".pch"))
+# where the creators are: checked in, kept by hand with the canonical projects (#4817)
+PCH_FOLDER = "ide\\pch"
 VC6_CL = r"deps\vc6\BIN\CL.EXE"
 
 
@@ -926,8 +832,10 @@ def filtered(paths, prefix, per_file, configurations):
 
 
 def relative_vs2002(path):
-    """A path of the repository from ide/vs2002/; the precompiled header's units are in that folder."""
-    return path[len("ide\\vs2002\\"):] if path.startswith("ide\\vs2002\\") else FROM_VS2002 + path
+    """A path of the repository from ide/vs2002/ (ide/pch/'s units by ..\\pch\\)."""
+    if path.startswith("ide\\"):
+        return os.path.relpath(path.replace(BACKSLASH, "/"), "ide/vs2002").replace("/", BACKSLASH)
+    return FROM_VS2002 + path
 
 
 def stem(path):
@@ -1069,13 +977,9 @@ def vs2002(paths):
 
     # the game: cl 13 of VS.NET 2002 itself, every game file with build.py's flags and precompiled header (a static
     # library, as a project of the compiler tool has to make something), each object where link/gta_sa.rsp names it
-    pch_units = [f"ide\\vs2002\\{unit}" for unit, _ in PCH_UNITS.values()]
-    for unit in pch_units:
-        written[f"vs2002/{unit.rsplit(BACKSLASH, 1)[1]}"] = PCH_UNIT_TEXT.format(through=PCH_THROUGH).replace("\n", "\r\n")
-    second_units = {f"ide\\vs2002\\{unit[0]}": (through, unit) for through, unit in SECOND_PCHS.values()}
-    for path, (through, unit) in second_units.items():
-        pch_units.append(path)
-        written[f"vs2002/{unit[0]}"] = PCH_UNIT_TEXT.format(through=through).replace("\n", "\r\n")
+    pch_units = [f"{PCH_FOLDER}\\{unit}" for unit, _ in PCH_UNITS.values()]
+    second_units = {f"{PCH_FOLDER}\\{unit[0]}": (through, unit) for through, unit in SECOND_PCHS.values()}
+    pch_units += sorted(second_units)
 
     def compiler(configuration):
         return [
@@ -1104,7 +1008,7 @@ def vs2002(paths):
 
     def pch_settings(path):
         """The compiler tool's settings of a game file's own, for its precompiled header."""
-        creators = [(PCH_CREATOR[0], PCH_CREATOR[1])] + [(f"ide\\vs2002\\{unit}", pch) for unit, pch in PCH_UNITS.values()]
+        creators = [(PCH_CREATOR[0], PCH_CREATOR[1])] + [(f"{PCH_FOLDER}\\{unit}", pch) for unit, pch in PCH_UNITS.values()]
         for unit, pch in creators:
             if path == unit:
                 # /Yc with no name (through the unit's #pragma hdrstop), into the C++ or the C precompiled header
@@ -1139,7 +1043,7 @@ def vs2002(paths):
         return [([], [("VCCLCompilerTool", settings)])] if settings else []
 
     game_files = filtered(game_paths, "src\\Game\\", game_file, compiles)
-    pch_files = filtered(pch_units, "ide\\vs2002\\", game_file, compiles)
+    pch_files = filtered(pch_units, PCH_FOLDER + "\\", game_file, compiles)
 
     def both(out, depth):
         element(out, depth, "Filter", [("Name", "Precompiled header")], lambda d: pch_files(out, d))
@@ -1376,12 +1280,16 @@ MATCHING_TOOLS = {"GtasaCl7": r"deps\vc7\BIN\CL.EXE", "GtasaCl6": VC6_CL, "Gtasa
 
 
 def matching_flags():
-    """The flags matching_steps' commands name, as $(name): build.py's CL_FLAGS with GAME_FLAGS, and with
-    RENDERWARE_FLAGS, each with build.INCLUDES (GtasaIncludes, from the root); ML's."""
-    return {"GtasaIncludes": " ".join("/I" + p for p in INCLUDES[:3]),
-            "GtasaGameFlags": f"{' '.join(build.CL_FLAGS + build.GAME_FLAGS)} $(GtasaIncludes)",
-            "GtasaRenderWareFlags": f"{' '.join(build.CL_FLAGS + build.RENDERWARE_FLAGS)} $(GtasaIncludes)",
+    """The flags matching_steps' commands name, as $(name): the canonical projects' (tools/project.py), gtasa's and
+    renderware's Matching definitions (cl's switches and their include folders, GtasaIncludes, from the root); ML's."""
+    game, renderware = (build.project_settings(name) for name in ("gtasa", "renderware"))
+    if game.includes != renderware.includes:
+        sys.exit("gtasa's and renderware's Matching include folders differ, which matching.targets' GtasaIncludes can't have")
+    return {"GtasaIncludes": " ".join("/I" + os.path.relpath(p, ROOT).replace(os.sep, BACKSLASH) for p in game.includes),
+            "GtasaGameFlags": f"{' '.join(game.flags)} $(GtasaIncludes)",
+            "GtasaRenderWareFlags": f"{' '.join(renderware.flags)} $(GtasaIncludes)",
             "GtasaMlFlags": " ".join(build.vc7.ML_FLAGS)}
+
 
 
 def expanded(command):
@@ -1417,10 +1325,10 @@ def matching_steps(paths):
         second = build.second_pch_header(relative)
         if second:
             through, (unit, pch) = SECOND_PCHS[os.path.basename(second)]
-            creator = f"ide\\vs2002\\{unit}"
+            creator = f"{PCH_FOLDER}\\{unit}"
         elif source.lower().endswith(".c"):
             through, (unit, pch) = PCH_THROUGH, PCH_UNITS[".c"]
-            creator = f"ide\\vs2002\\{unit}"
+            creator = f"{PCH_FOLDER}\\{unit}"
         else:
             through, pch, creator = PCH_THROUGH, PCH_CREATOR[1], None
         target = f"build\\pch\\{pch}"
@@ -1612,7 +1520,7 @@ def matching_targets(paths):
         "    <GtasaRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\\'))</GtasaRoot>",
     ]
     out += [f"    <{name}>&quot;{root}{tool}&quot;</{name}>" for name, tool in MATCHING_TOOLS.items()]
-    out.append("    <!-- build.py's CL_FLAGS with GAME_FLAGS, and with RENDERWARE_FLAGS; build.INCLUDES -->")
+    out.append("    <!-- ide\\vs2025\\gtasa.vcxproj's and renderware.vcxproj's Matching definitions (AdditionalOptions, AdditionalIncludeDirectories) -->")
     out += [f"    <{name}>{flags}</{name}>" for name, flags in matching_flags().items()]
     out += [
         "    <!-- cl's and rc's system headers and LINK's libraries, as tools/vc7.py's env() gives them -->",
@@ -1792,10 +1700,9 @@ def outputs():
         made.append((project.name, project_guid, project.references))
     written["vs2005/gtasa.sln"] = solution(("9.00", "# Visual Studio 2005", []), made, "vcproj",
                                            [project.name for project in projects if project.matching])
+    # vs2025's are the canonical projects (CANONICAL, #4817), kept by hand: only VS2010's are written
     for folder_name, modern, version in [
         ("vs2010", False, ("11.00", "# Visual Studio 2010", [])),
-        ("vs2025", True, ("12.00", "# Visual Studio Version 17", ["VisualStudioVersion = 17.0.31903.59",
-                                                                  "MinimumVisualStudioVersion = 10.0.40219.1"])),
     ]:
         made = []
         for project in ordered(normal_projects(paths, modern)):
@@ -1807,6 +1714,28 @@ def outputs():
         written[f"{folder_name}/gtasa.sln"] = solution(version, made, "vcxproj")
     written.update(vs2002(paths))
     return written
+
+
+# what's kept by hand, not written here: the canonical projects (ide/vs2025/, tools/project.py) and the precompiled
+# headers' units they name (ide/pch/), #4817
+CANONICAL = ("ide\\vs2025\\", "ide\\pch\\")
+
+
+def canonical_problems():
+    """What the canonical projects are missing or have that isn't there: every file of src/ is an item of gtasa's or
+    renderware's (a new file is added to the project in Visual Studio, which this then copies into the other IDEs'),
+    and every item is a file. Each problem a line."""
+    items = {unit.path.lower(): unit for unit in canonical.items() if unit.project in ("gtasa", "renderware")
+             and unit.kind in ("ClCompile", "ClInclude", "ResourceCompile", "MASM", "None")}
+    problems = []
+    for path in tracked("src"):
+        relative = path.replace(BACKSLASH, "/")
+        if relative.lower().endswith((".c", ".cpp", ".h", ".inl", ".rc", ".asm")) and relative.lower() not in items:
+            problems.append(f"{relative} isn't in ide/vs2025/gtasa.vcxproj or renderware.vcxproj: add it to the project")
+    for key, unit in sorted(items.items()):
+        if not os.path.exists(os.path.join(ROOT, *unit.path.split("/"))):
+            problems.append(f"ide/vs2025/{unit.project}.vcxproj has {unit.path}, which isn't there")
+    return problems
 
 
 def main():
@@ -1831,19 +1760,26 @@ def main():
     # the user's own (.user, .suo, .vs/) aren't git's
     for tracked_path in tracked("ide"):
         path = os.path.join(ROOT, *tracked_path.split(BACKSLASH))
-        if tracked_path == "ide\\README.md" or not os.path.exists(path):
+        if tracked_path == "ide\\README.md" or tracked_path.startswith(CANONICAL) or not os.path.exists(path):
             continue
         if os.path.normcase(os.path.normpath(path)) not in expected:
             stale.append(tracked_path[len("ide\\"):].replace(BACKSLASH, "/") + " (not written any more)")
             if not check:
                 os.remove(path)
     stale = [f"ide/{name}" for name in stale]
+    problems = canonical_problems()
     # the libraries' prepared copies the IDE projects and build.py compile (thirdparty/prepared/, #4817)
     stale += libsource.write_copies(check)
     if check:
         for name in stale:
             print(f"{name} isn't what tools/gen-ide.py writes: run it again")
-        sys.exit(1 if stale else 0)
+        for problem in problems:
+            print(problem)
+        sys.exit(1 if stale or problems else 0)
+    for problem in problems:
+        print(problem)
+    if problems:
+        sys.exit(1)
     print(f"wrote {len(stale)} files" if stale else "ide/ and thirdparty/prepared/ are up to date")
 
 

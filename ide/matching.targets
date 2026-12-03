@@ -18,7 +18,7 @@
     <GtasaRc>&quot;$(GtasaRoot)deps\vc7\BIN\RC.EXE&quot;</GtasaRc>
     <GtasaLib>&quot;$(GtasaRoot)deps\vc7\BIN\LIB.EXE&quot;</GtasaLib>
     <GtasaLink>&quot;$(GtasaRoot)deps\vc7\BIN\LINK.EXE&quot;</GtasaLink>
-    <!-- build.py's CL_FLAGS with GAME_FLAGS, and with RENDERWARE_FLAGS; build.INCLUDES -->
+    <!-- ide\vs2025\gtasa.vcxproj's and renderware.vcxproj's Matching definitions (AdditionalOptions, AdditionalIncludeDirectories) -->
     <GtasaIncludes>/Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include</GtasaIncludes>
     <GtasaGameFlags>/nologo /c /O2 /Gy /GX /MT /J $(GtasaIncludes)</GtasaGameFlags>
     <GtasaRenderWareFlags>/nologo /c /O2 /Gy /GX /MT /G5 /Ob2 $(GtasaIncludes)</GtasaRenderWareFlags>
@@ -111,137 +111,137 @@
       <Object>$(GtasaRoot)build\src\src_Game_win_event.obj</Object>
       <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled.h /Yc /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_win_event.obj src\Game\win\event.cpp</Command>
     </GtasaPch>
-    <GtasaPch Include="$(GtasaRoot)ide\vs2002\precompiled_2deffect.cpp">
+    <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_2deffect.cpp">
       <Index>1</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_2deffect.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_2deffect.obj</Object>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_2deffect.h /Yc /Fpbuild\pch\gtasa_2deffect.pch /Fobuild\pch\gtasa_2deffect.obj ide\vs2002\precompiled_2deffect.cpp</Command>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_2deffect.h /Yc /Fpbuild\pch\gtasa_2deffect.pch /Fobuild\pch\gtasa_2deffect.obj ide\pch\precompiled_2deffect.cpp</Command>
     </GtasaPch>
-    <GtasaPch Include="$(GtasaRoot)ide\vs2002\precompiled_anim.cpp">
+    <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_anim.cpp">
       <Index>2</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_anim.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_anim.obj</Object>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_anim.h /Yc /Fpbuild\pch\gtasa_anim.pch /Fobuild\pch\gtasa_anim.obj ide\vs2002\precompiled_anim.cpp</Command>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_anim.h /Yc /Fpbuild\pch\gtasa_anim.pch /Fobuild\pch\gtasa_anim.obj ide\pch\precompiled_anim.cpp</Command>
     </GtasaPch>
-    <GtasaPch Include="$(GtasaRoot)ide\vs2002\precompiled_building.cpp">
+    <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_building.cpp">
       <Index>3</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_building.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_building.obj</Object>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_building.h /Yc /Fpbuild\pch\gtasa_building.pch /Fobuild\pch\gtasa_building.obj ide\vs2002\precompiled_building.cpp</Command>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_building.h /Yc /Fpbuild\pch\gtasa_building.pch /Fobuild\pch\gtasa_building.obj ide\pch\precompiled_building.cpp</Command>
     </GtasaPch>
-    <GtasaPch Include="$(GtasaRoot)ide\vs2002\precompiled_c.c">
+    <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_c.c">
       <Index>4</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_c.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_c.obj</Object>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled.h /Yc /Fpbuild\pch\gtasa_c.pch /Fobuild\pch\gtasa_c.obj ide\vs2002\precompiled_c.c</Command>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled.h /Yc /Fpbuild\pch\gtasa_c.pch /Fobuild\pch\gtasa_c.obj ide\pch\precompiled_c.c</Command>
     </GtasaPch>
-    <GtasaPch Include="$(GtasaRoot)ide\vs2002\precompiled_collision.cpp">
+    <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_collision.cpp">
       <Index>5</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_collision.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_collision.obj</Object>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_collision.h /Yc /Fpbuild\pch\gtasa_collision.pch /Fobuild\pch\gtasa_collision.obj ide\vs2002\precompiled_collision.cpp</Command>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_collision.h /Yc /Fpbuild\pch\gtasa_collision.pch /Fobuild\pch\gtasa_collision.obj ide\pch\precompiled_collision.cpp</Command>
     </GtasaPch>
-    <GtasaPch Include="$(GtasaRoot)ide\vs2002\precompiled_controllerconfig.cpp">
+    <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_controllerconfig.cpp">
       <Index>6</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_controllerconfig.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_controllerconfig.obj</Object>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_controllerconfig.h /Yc /Fpbuild\pch\gtasa_controllerconfig.pch /Fobuild\pch\gtasa_controllerconfig.obj ide\vs2002\precompiled_controllerconfig.cpp</Command>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_controllerconfig.h /Yc /Fpbuild\pch\gtasa_controllerconfig.pch /Fobuild\pch\gtasa_controllerconfig.obj ide\pch\precompiled_controllerconfig.cpp</Command>
     </GtasaPch>
-    <GtasaPch Include="$(GtasaRoot)ide\vs2002\precompiled_empty.cpp">
+    <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_empty.cpp">
       <Index>7</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_empty.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_empty.obj</Object>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_empty.h /Yc /Fpbuild\pch\gtasa_empty.pch /Fobuild\pch\gtasa_empty.obj ide\vs2002\precompiled_empty.cpp</Command>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_empty.h /Yc /Fpbuild\pch\gtasa_empty.pch /Fobuild\pch\gtasa_empty.obj ide\pch\precompiled_empty.cpp</Command>
     </GtasaPch>
-    <GtasaPch Include="$(GtasaRoot)ide\vs2002\precompiled_entryexits.cpp">
+    <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_entryexits.cpp">
       <Index>8</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_entryexits.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_entryexits.obj</Object>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_entryexits.h /Yc /Fpbuild\pch\gtasa_entryexits.pch /Fobuild\pch\gtasa_entryexits.obj ide\vs2002\precompiled_entryexits.cpp</Command>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_entryexits.h /Yc /Fpbuild\pch\gtasa_entryexits.pch /Fobuild\pch\gtasa_entryexits.obj ide\pch\precompiled_entryexits.cpp</Command>
     </GtasaPch>
-    <GtasaPch Include="$(GtasaRoot)ide\vs2002\precompiled_handy.cpp">
+    <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_handy.cpp">
       <Index>9</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_handy.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_handy.obj</Object>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_handy.h /Yc /Fpbuild\pch\gtasa_handy.pch /Fobuild\pch\gtasa_handy.obj ide\vs2002\precompiled_handy.cpp</Command>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_handy.h /Yc /Fpbuild\pch\gtasa_handy.pch /Fobuild\pch\gtasa_handy.obj ide\pch\precompiled_handy.cpp</Command>
     </GtasaPch>
-    <GtasaPch Include="$(GtasaRoot)ide\vs2002\precompiled_maths.cpp">
+    <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_maths.cpp">
       <Index>10</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_maths.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_maths.obj</Object>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_maths.h /Yc /Fpbuild\pch\gtasa_maths.pch /Fobuild\pch\gtasa_maths.obj ide\vs2002\precompiled_maths.cpp</Command>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_maths.h /Yc /Fpbuild\pch\gtasa_maths.pch /Fobuild\pch\gtasa_maths.obj ide\pch\precompiled_maths.cpp</Command>
     </GtasaPch>
-    <GtasaPch Include="$(GtasaRoot)ide\vs2002\precompiled_mfirst.cpp">
+    <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_mfirst.cpp">
       <Index>11</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_mfirst.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_mfirst.obj</Object>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_mfirst.h /Yc /Fpbuild\pch\gtasa_mfirst.pch /Fobuild\pch\gtasa_mfirst.obj ide\vs2002\precompiled_mfirst.cpp</Command>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_mfirst.h /Yc /Fpbuild\pch\gtasa_mfirst.pch /Fobuild\pch\gtasa_mfirst.obj ide\pch\precompiled_mfirst.cpp</Command>
     </GtasaPch>
-    <GtasaPch Include="$(GtasaRoot)ide\vs2002\precompiled_mtimer.cpp">
+    <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_mtimer.cpp">
       <Index>12</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_mtimer.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_mtimer.obj</Object>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_mtimer.h /Yc /Fpbuild\pch\gtasa_mtimer.pch /Fobuild\pch\gtasa_mtimer.obj ide\vs2002\precompiled_mtimer.cpp</Command>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_mtimer.h /Yc /Fpbuild\pch\gtasa_mtimer.pch /Fobuild\pch\gtasa_mtimer.obj ide\pch\precompiled_mtimer.cpp</Command>
     </GtasaPch>
-    <GtasaPch Include="$(GtasaRoot)ide\vs2002\precompiled_pipes.cpp">
+    <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_pipes.cpp">
       <Index>13</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_pipes.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_pipes.obj</Object>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_pipes.h /Yc /Fpbuild\pch\gtasa_pipes.pch /Fobuild\pch\gtasa_pipes.obj ide\vs2002\precompiled_pipes.cpp</Command>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_pipes.h /Yc /Fpbuild\pch\gtasa_pipes.pch /Fobuild\pch\gtasa_pipes.obj ide\pch\precompiled_pipes.cpp</Command>
     </GtasaPch>
-    <GtasaPch Include="$(GtasaRoot)ide\vs2002\precompiled_placeable.cpp">
+    <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_placeable.cpp">
       <Index>14</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_placeable.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_placeable.obj</Object>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_placeable.h /Yc /Fpbuild\pch\gtasa_placeable.pch /Fobuild\pch\gtasa_placeable.obj ide\vs2002\precompiled_placeable.cpp</Command>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_placeable.h /Yc /Fpbuild\pch\gtasa_placeable.pch /Fobuild\pch\gtasa_placeable.obj ide\pch\precompiled_placeable.cpp</Command>
     </GtasaPch>
-    <GtasaPch Include="$(GtasaRoot)ide\vs2002\precompiled_script.cpp">
+    <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_script.cpp">
       <Index>15</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_script.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_script.obj</Object>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_script.h /Yc /Fpbuild\pch\gtasa_script.pch /Fobuild\pch\gtasa_script.obj ide\vs2002\precompiled_script.cpp</Command>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_script.h /Yc /Fpbuild\pch\gtasa_script.pch /Fobuild\pch\gtasa_script.obj ide\pch\precompiled_script.cpp</Command>
     </GtasaPch>
-    <GtasaPch Include="$(GtasaRoot)ide\vs2002\precompiled_short.cpp">
+    <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_short.cpp">
       <Index>16</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_short.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_short.obj</Object>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_short.h /Yc /Fpbuild\pch\gtasa_short.pch /Fobuild\pch\gtasa_short.obj ide\vs2002\precompiled_short.cpp</Command>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_short.h /Yc /Fpbuild\pch\gtasa_short.pch /Fobuild\pch\gtasa_short.obj ide\pch\precompiled_short.cpp</Command>
     </GtasaPch>
-    <GtasaPch Include="$(GtasaRoot)ide\vs2002\precompiled_stats.cpp">
+    <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_stats.cpp">
       <Index>17</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_stats.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_stats.obj</Object>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_stats.h /Yc /Fpbuild\pch\gtasa_stats.pch /Fobuild\pch\gtasa_stats.obj ide\vs2002\precompiled_stats.cpp</Command>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_stats.h /Yc /Fpbuild\pch\gtasa_stats.pch /Fobuild\pch\gtasa_stats.obj ide\pch\precompiled_stats.cpp</Command>
     </GtasaPch>
-    <GtasaPch Include="$(GtasaRoot)ide\vs2002\precompiled_streaming.cpp">
+    <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_streaming.cpp">
       <Index>18</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_streaming.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_streaming.obj</Object>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_streaming.h /Yc /Fpbuild\pch\gtasa_streaming.pch /Fobuild\pch\gtasa_streaming.obj ide\vs2002\precompiled_streaming.cpp</Command>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_streaming.h /Yc /Fpbuild\pch\gtasa_streaming.pch /Fobuild\pch\gtasa_streaming.obj ide\pch\precompiled_streaming.cpp</Command>
     </GtasaPch>
-    <GtasaPch Include="$(GtasaRoot)ide\vs2002\precompiled_taskattack.cpp">
+    <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_taskattack.cpp">
       <Index>19</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_taskattack.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_taskattack.obj</Object>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_taskattack.h /Yc /Fpbuild\pch\gtasa_taskattack.pch /Fobuild\pch\gtasa_taskattack.obj ide\vs2002\precompiled_taskattack.cpp</Command>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_taskattack.h /Yc /Fpbuild\pch\gtasa_taskattack.pch /Fobuild\pch\gtasa_taskattack.obj ide\pch\precompiled_taskattack.cpp</Command>
     </GtasaPch>
-    <GtasaPch Include="$(GtasaRoot)ide\vs2002\precompiled_taskgoto.cpp">
+    <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_taskgoto.cpp">
       <Index>20</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_taskgoto.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_taskgoto.obj</Object>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_taskgoto.h /Yc /Fpbuild\pch\gtasa_taskgoto.pch /Fobuild\pch\gtasa_taskgoto.obj ide\vs2002\precompiled_taskgoto.cpp</Command>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_taskgoto.h /Yc /Fpbuild\pch\gtasa_taskgoto.pch /Fobuild\pch\gtasa_taskgoto.obj ide\pch\precompiled_taskgoto.cpp</Command>
     </GtasaPch>
-    <GtasaPch Include="$(GtasaRoot)ide\vs2002\precompiled_tlate.cpp">
+    <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_tlate.cpp">
       <Index>21</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_tlate.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_tlate.obj</Object>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_tlate.h /Yc /Fpbuild\pch\gtasa_tlate.pch /Fobuild\pch\gtasa_tlate.obj ide\vs2002\precompiled_tlate.cpp</Command>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_tlate.h /Yc /Fpbuild\pch\gtasa_tlate.pch /Fobuild\pch\gtasa_tlate.obj ide\pch\precompiled_tlate.cpp</Command>
     </GtasaPch>
-    <GtasaPch Include="$(GtasaRoot)ide\vs2002\precompiled_vtimer.cpp">
+    <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_vtimer.cpp">
       <Index>22</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_vtimer.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_vtimer.obj</Object>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_vtimer.h /Yc /Fpbuild\pch\gtasa_vtimer.pch /Fobuild\pch\gtasa_vtimer.obj ide\vs2002\precompiled_vtimer.cpp</Command>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_vtimer.h /Yc /Fpbuild\pch\gtasa_vtimer.pch /Fobuild\pch\gtasa_vtimer.obj ide\pch\precompiled_vtimer.cpp</Command>
     </GtasaPch>
     <!-- asm/'s files and src/'s, assembled as build.py and link7.py assemble them, and libjpeg's, libpng's and
          zlib's members, each compiled as tools/libsource.py compiles them: none reads src/'s headers -->
