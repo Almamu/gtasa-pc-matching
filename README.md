@@ -197,8 +197,10 @@ Windows.
 
 - The video modes are PC's list, each a full-screen window at the desktop's resolution with the game scaled to it;
   `GTASA_PORT_WINDOWED=1` gives a window of the mode's size instead (PC has no windowed mode).
-- The menu's frame limiter is PC's: on, the game runs at PC's 25 fps with vsync; off, at about 130 fps, PC's own
-  ceiling (`Idle`'s 14 ms wait). Both are PC's behaviour, not the port's.
+- The menu's frame limiter (Display Setup, Advanced) picks a limit: 25, 30, 60, 90, 120, 140 or 300 fps, or off
+  (uncapped), with every frame evenly spaced. PC's own limiter alternated short and long frames, which made the camera
+  and positional sound jitter (`GTA_FIXES`, #4933, #4939; see the wiki's
+  [Fixes](https://github.com/Almamu/gtasa-pc-matching/wiki/Fixes) page).
 - Keyboard and mouse are PC's controls. Pads go through PC's DirectInput code: up to two, any SDL game controller laid
   out as the PlayStation 2 pad PC's defaults are written for, plugged in or out while the game runs.
 
