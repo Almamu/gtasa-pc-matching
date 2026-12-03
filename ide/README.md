@@ -123,8 +123,8 @@ How VCBuild 8 runs them (tried, below):
   Projects run in the solution's dependency order.
 - **Not the project's custom build step.** VCBuild 8 doesn't run a Utility configuration's project-level custom
   build step at all (tried with three one-line projects: the post-build event runs, the project step never does), so
-  LIB and LINK are file steps on the response files. (vs2002's renderware and gtasa use the project step for LIB and
-  LINK; whether VS.NET 2002's engine runs it there is untried.)
+  LIB and LINK are file steps on the response files. vs2002's renderware and gtasa are the same shape for the same
+  reason (#4821, lk14).
 - **Parallel.** A project's file steps run one at a time; `vcbuild /M<n>` (and the IDE's parallel project builds)
   runs projects at once, here the four libraries, while `gtasa` waits for them. The commands have no `/FD` or `/Zi`,
   so no `vc70.idb` or `.pdb` is shared between them. From nothing: 2 min 58 s one project at a time, 1 min 55 s to
@@ -249,9 +249,9 @@ assumes VS.NET 2002 is installed. Open `vs2002\gtasa.sln`. It has **Matching** o
 |---|---|---|
 | `game` | Static library (`ConfigurationType="4"`) | Every game file of `src\Game\`, compiled by VS.NET 2002's cl with build.py's flags (`/O2 /Gy /GX /MT /J`), and the precompiled headers as build.py makes them: `src\Game\win\event.cpp` is the "Create Precompiled Header" file (build.py's `PCH_CREATOR`) and `precompiled_c.c` the C files' (build.py's `PCH_UNIT`), `/Yc` with no name, through their `#pragma hdrstop` right after the forced include `Game/precompiled.h`, every other file `/FI` and `/Yu` of it, but for build.py's other headers' units (each made from a unit gen-ide.py writes, `precompiled_*.cpp`) and `NO_PCH_UNITS` (#3750), each "Not Using Precompiled Headers" with `ForcedIncludeFiles="$(NoInherit)"`. `/X` and the include path give cl `deps\`'s headers in build.py's order, not the installed Visual Studio's directories. Each file's **Object File** is where `link\gta_sa.rsp` names it, `build\src\<build.py's stem>.obj` (a pre-build event makes the folder); the precompiled headers and the library itself (`game.lib`, which nothing links) go to `build\ide\vs2002\Matching` |
 | `libjpeg` | Static library (`"4"`) | The game's libjpeg (`link\gta_sa.rsp` has its objects among the game's): the members of `ide\jpeg-6b\` the game links, compiled by VS.NET 2002's cl with `config/libraries.csv`'s flags (`/O2 /Gy /GX /MT /J /TP`, Compile As C++) into `build\link7\libjpeg\` |
-| `renderware` | Utility (`"10"`) | What VS.NET 2002 can't take as its own compiler, a custom build step per file: every `.c` of `src\RenderWare\` that the archives have, by VC6 SP5's cl from `deps\vc6` with build.py's flags (`/O2 /Gy /GX /MT /G5 /Ob2`) into `build\src\`; its three `.asm` files by ML (`/c /coff /Cp`) into `build\link7\asm\`; libpng's and zlib's members (`rtpng.lib`'s) by VC6 with `config/libraries.csv`'s flags into `build\link7\libpng\` and `zlib\`. Then the project's custom build step, which VS.NET 2002 runs after its files' steps: `LIB.EXE @link\lib\<archive>.rsp` in `build\link7` for each of the 14 archives (`build\link7\archives\`, `rwcore.lib` a second time in `again\`), redone when a response file or an input is newer |
+| `renderware` | Utility (`"10"`) | What VS.NET 2002 can't take as its own compiler, a custom build step per file: every `.c` of `src\RenderWare\` that the archives have, by VC6 SP5's cl from `deps\vc6` with build.py's flags (`/O2 /Gy /GX /MT /G5 /Ob2`) into `build\src\`; its three `.asm` files by ML (`/c /coff /Cp`) into `build\link7\asm\`; libpng's and zlib's members (`rtpng.lib`'s) by VC6 with `config/libraries.csv`'s flags into `build\link7\libpng\` and `zlib\`. Then **LIB**, a custom build step on each of the 14 `link\lib\*.rsp` (in the project's `link\lib` filter, last): `LIB.EXE @link\lib\<archive>.rsp` in `build\link7`, its objects the step's dependencies and its archive the output (`build\link7\archives\`, `rwcore.lib` a second time in `again\`), redone when the response file or an object is newer |
 | `postlink` | Application (`"1"`) | `tools\postlink\postlink.c`, the compact exe's patcher (#4822), compiled by VS.NET 2002's cl 13 (`/O2 /W4 /ML`, deps' headers) and linked as a console program into `build\ide\vs2002\Matching\postlink.exe` |
-| `gtasa` | Utility (`"10"`) | The exe. Its files' custom build steps: asm/'s two files (HASP4's code and the data at c9e000) by ML into `build\obj\`, and `src\Game\win\gta_sa.rc` by RC into `build\rsrc\gta_sa.res`. **The link**, the project's custom build step: `LINK.EXE @link\gta_sa.rsp` in `build\link7`, with deps' `LIB` folders, into `build\link7\gta_sa.exe` and its map, redone when the response file or any of its inputs is newer. **The post-build event**: LINK's exe copied as `build\gta_sa_normal.exe` (the normal exe, unchecked), the `postlink` project's patcher over it into `build\link7\gta_sa_compact.exe`, then `securom.py --apply` on that (Python: `GTASA_PYTHON`, else the `py` launcher, else `python`), copied as `build\gta_sa.exe`, the compact exe ([below](#the-post-build-step)) |
+| `gtasa` | Utility (`"10"`) | The exe. Its files' custom build steps: asm/'s two files (HASP4's code and the data at c9e000) by ML into `build\obj\`, and `src\Game\win\gta_sa.rc` by RC into `build\rsrc\gta_sa.res`. **The link**, a custom build step on `link\gta_sa.rsp` (in the `link` filter, last): `LINK.EXE @link\gta_sa.rsp` in `build\link7`, with deps' `LIB` folders, its inputs (the objects and archives) the step's dependencies, `build\link7\gta_sa.exe`, its map and its PDB the outputs, redone when the response file or any input is newer. **The post-build event**: LINK's exe copied as `build\gta_sa_normal.exe` (the normal exe, unchecked), the `postlink` project's patcher over it into `build\link7\gta_sa_compact.exe`, then `securom.py --apply` on that (Python: `GTASA_PYTHON`, else the `py` launcher, else `python`), copied as `build\gta_sa.exe`, the compact exe ([below](#the-post-build-step)) |
 
 The solution builds `gtasa` after the other four. Every command a step runs is the one `ide\matching.targets` runs for
 vs2010 and vs2025, from the same `matching_steps` of `tools/gen-ide.py`, so the two write the same files to the same
@@ -276,14 +276,32 @@ exception was the SecuROM pass's line, run by Linux's Python, as wine can't star
 came out as the compact exe (sha256 `23343eaae1b8ec10...`), and `build\gta_sa_normal.exe` as build.py's but for LINK's
 stamps (the timestamps and the PDB's GUID).
 
-What's left for the maintainer on Windows with VS.NET 2002: loading the solution and the five projects (whether
-`ConfigurationType="4"` is a static library and `"10"` a Utility project in 7.00: the samples confirm 0, 1, 2 and 10,
-the wizards name typeStaticLibrary, 4 is VCProjectEngine's value for it); a file's Object File outside the
-intermediate folder; the project-level custom build step running after the files' steps (MSDN's build order for
-VS.NET 2002: pre-build event, files' custom build steps, compiler, librarian or linker, project's custom build step,
-post-build event); multi-line custom build steps (`&#x0D;&#x0A;` between commands, as VS.NET 2002 writes them);
-and the out-of-date checks (a custom build step on a file reruns when that file changes, not when a header it
-includes does: Rebuild after changing a header of RenderWare's).
+What's left for the maintainer on Windows with VS.NET 2002, with what the installer's 442 sample and wizard
+`.vcproj` files (7-Zip reads them from `deps\vsnet2002`) say about each:
+- **Loading the solution and the five projects**: whether `ConfigurationType="4"` is a static library and `"10"` a
+  Utility project in 7.00. The samples have 0, 1, 2 and 10; the wizards name `typeStaticLibrary`, 4 being
+  VCProjectEngine's value for it.
+- **No project-level custom build step.** LIB and LINK are custom build steps on the response files themselves
+  (renderware's 14 `link\lib\*.rsp`, gtasa's `link\gta_sa.rsp`), not the projects' own step, since VCBuild 8, VS.NET
+  2002's engine's successor, never runs a Utility configuration's project-level custom build step (lk13, three
+  one-line projects, [vs2005](#vs2005-vcbuild-runs-the-same-steps-as-custom-build-steps-4821)). The samples hint that
+  VS.NET 2002 is the same: the two Utility samples with a project-level step (`RUNCREATEWORDASSEMBLY.VCPROJ`,
+  `REGISTERCSHARPSERVERANDEXPORTTLB.VCPROJ`, both in Debug) repeat its commands in a build event, while the latter's
+  Release, an exe, has the project step alone.
+  File steps in a Utility configuration, a file of any kind with `Outputs` (and `AdditionalDependencies`, as
+  `PRIMESSTEP4.VCPROJ`'s ML steps have), are the samples' own pattern (`RESOURCES.VCPROJ`'s resgen and
+  `SATELLITEASSEMBLIES.VCPROJ`'s al steps).
+- **Step order.** LIB's steps need the project's VC6, ML and libpng/zlib steps first, and LINK's the ML and RC steps.
+  VCBuild 8 orders file steps by their outputs and dependencies; whether VS.NET 2002 does is untried, so the response
+  files are last in their project's files too (a `link` filter after the others), which is the right order if it
+  runs them in the files' order instead.
+- **A file's Object File outside the intermediate folder** (the game's and libjpeg's objects go where
+  `link\gta_sa.rsp` names them).
+- **Multi-line steps.** The samples write a step's lines with raw line breaks in the attribute; gen-ide.py writes
+  `&#x0D;&#x0A;`, XML's character references for the same characters (as VS2005 writes them), which an XML parser
+  keeps where it would turn a raw line break into a space. Untried in VS.NET 2002's reader.
+- **Out-of-date checks**: a custom build step on a file reruns when the file or its dependencies change, not when a
+  header it includes does: Rebuild after changing a header of RenderWare's.
 
 **No Normal in VS.NET 2002.** Normal needs no tool but the IDE's compiler and linker, and VS.NET 2002's cl 13 can't
 compile `GTA_PORT`'s forms (`portcpu.h`'s intrinsics are `<intrin.h>`'s, which VC8 added); without `GTA_PORT`,

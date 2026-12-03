@@ -16,11 +16,7 @@
 			IntermediateDirectory="..\..\build\ide\vs2002\Matching\renderware"
 			ConfigurationType="10">
 			<Tool
-				Name="VCCustomBuildTool"
-				Description="LIB.EXE makes RenderWare's archives in build\link7 from link\lib\*.rsp"
-				CommandLine="cd /d &quot;$(ProjectDir)..\..\build\link7&quot;&#x0D;&#x0A;set &quot;LIB=$(ProjectDir)..\..\deps\vc7\LIB;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\lib&quot;&#x0D;&#x0A;if exist &quot;archives\rpanisot.lib&quot; del &quot;archives\rpanisot.lib&quot;&#x0D;&#x0A;&quot;$(ProjectDir)..\..\deps\vc7\BIN\LIB.EXE&quot; @&quot;$(ProjectDir)..\..\link\lib\rpanisot.rsp&quot;&#x0D;&#x0A;if errorlevel 1 exit 1&#x0D;&#x0A;if exist &quot;archives\rphanim.lib&quot; del &quot;archives\rphanim.lib&quot;&#x0D;&#x0A;&quot;$(ProjectDir)..\..\deps\vc7\BIN\LIB.EXE&quot; @&quot;$(ProjectDir)..\..\link\lib\rphanim.rsp&quot;&#x0D;&#x0A;if errorlevel 1 exit 1&#x0D;&#x0A;if exist &quot;archives\rpmatfx.lib&quot; del &quot;archives\rpmatfx.lib&quot;&#x0D;&#x0A;&quot;$(ProjectDir)..\..\deps\vc7\BIN\LIB.EXE&quot; @&quot;$(ProjectDir)..\..\link\lib\rpmatfx.rsp&quot;&#x0D;&#x0A;if errorlevel 1 exit 1&#x0D;&#x0A;if exist &quot;archives\rpskin.lib&quot; del &quot;archives\rpskin.lib&quot;&#x0D;&#x0A;&quot;$(ProjectDir)..\..\deps\vc7\BIN\LIB.EXE&quot; @&quot;$(ProjectDir)..\..\link\lib\rpskin.rsp&quot;&#x0D;&#x0A;if errorlevel 1 exit 1&#x0D;&#x0A;if exist &quot;archives\rpuvanim.lib&quot; del &quot;archives\rpuvanim.lib&quot;&#x0D;&#x0A;&quot;$(ProjectDir)..\..\deps\vc7\BIN\LIB.EXE&quot; @&quot;$(ProjectDir)..\..\link\lib\rpuvanim.rsp&quot;&#x0D;&#x0A;if errorlevel 1 exit 1&#x0D;&#x0A;if exist &quot;archives\rpworld.lib&quot; del &quot;archives\rpworld.lib&quot;&#x0D;&#x0A;&quot;$(ProjectDir)..\..\deps\vc7\BIN\LIB.EXE&quot; @&quot;$(ProjectDir)..\..\link\lib\rpworld.rsp&quot;&#x0D;&#x0A;if errorlevel 1 exit 1&#x0D;&#x0A;if exist &quot;archives\rtanim.lib&quot; del &quot;archives\rtanim.lib&quot;&#x0D;&#x0A;&quot;$(ProjectDir)..\..\deps\vc7\BIN\LIB.EXE&quot; @&quot;$(ProjectDir)..\..\link\lib\rtanim.rsp&quot;&#x0D;&#x0A;if errorlevel 1 exit 1&#x0D;&#x0A;if exist &quot;archives\rtbmp.lib&quot; del &quot;archives\rtbmp.lib&quot;&#x0D;&#x0A;&quot;$(ProjectDir)..\..\deps\vc7\BIN\LIB.EXE&quot; @&quot;$(ProjectDir)..\..\link\lib\rtbmp.rsp&quot;&#x0D;&#x0A;if errorlevel 1 exit 1&#x0D;&#x0A;if exist &quot;archives\rtdict.lib&quot; del &quot;archives\rtdict.lib&quot;&#x0D;&#x0A;&quot;$(ProjectDir)..\..\deps\vc7\BIN\LIB.EXE&quot; @&quot;$(ProjectDir)..\..\link\lib\rtdict.rsp&quot;&#x0D;&#x0A;if errorlevel 1 exit 1&#x0D;&#x0A;if exist &quot;archives\rtpng.lib&quot; del &quot;archives\rtpng.lib&quot;&#x0D;&#x0A;&quot;$(ProjectDir)..\..\deps\vc7\BIN\LIB.EXE&quot; @&quot;$(ProjectDir)..\..\link\lib\rtpng.rsp&quot;&#x0D;&#x0A;if errorlevel 1 exit 1&#x0D;&#x0A;if exist &quot;archives\rtquat.lib&quot; del &quot;archives\rtquat.lib&quot;&#x0D;&#x0A;&quot;$(ProjectDir)..\..\deps\vc7\BIN\LIB.EXE&quot; @&quot;$(ProjectDir)..\..\link\lib\rtquat.rsp&quot;&#x0D;&#x0A;if errorlevel 1 exit 1&#x0D;&#x0A;if exist &quot;archives\rtslerp.lib&quot; del &quot;archives\rtslerp.lib&quot;&#x0D;&#x0A;&quot;$(ProjectDir)..\..\deps\vc7\BIN\LIB.EXE&quot; @&quot;$(ProjectDir)..\..\link\lib\rtslerp.rsp&quot;&#x0D;&#x0A;if errorlevel 1 exit 1&#x0D;&#x0A;if exist &quot;archives\again\rwcore.lib&quot; del &quot;archives\again\rwcore.lib&quot;&#x0D;&#x0A;&quot;$(ProjectDir)..\..\deps\vc7\BIN\LIB.EXE&quot; @&quot;$(ProjectDir)..\..\link\lib\rwcore-again.rsp&quot;&#x0D;&#x0A;if errorlevel 1 exit 1&#x0D;&#x0A;if exist &quot;archives\rwcore.lib&quot; del &quot;archives\rwcore.lib&quot;&#x0D;&#x0A;&quot;$(ProjectDir)..\..\deps\vc7\BIN\LIB.EXE&quot; @&quot;$(ProjectDir)..\..\link\lib\rwcore.rsp&quot;&#x0D;&#x0A;if errorlevel 1 exit 1"
-				AdditionalDependencies="$(ProjectDir)..\..\link\lib\rpanisot.rsp;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_anisot_rpanisot.obj;$(ProjectDir)..\..\link\lib\rphanim.rsp;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_hanim_stdkey.obj;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_hanim_rphanim.obj;$(ProjectDir)..\..\link\lib\rpmatfx.rsp;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_matfx_rpmatfx.obj;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_matfx_d3d9_effectPipesD3D9.obj;$(ProjectDir)..\..\link\lib\rpskin.rsp;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_skin2_bsplit.obj;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_skin2_rpskin.obj;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_skin2_d3d9_skind3d9.obj;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_skin2_d3d9_skind3d9generic.obj;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_skin2_d3d9_skind3d9instance.obj;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_skin2_d3d9_skind3d9pipesshared.obj;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_skin2_d3d9_ssematbl.obj;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_skin2_d3d9_x86matbl.obj;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_skin2_d3d9_skind3d9plain.obj;$(ProjectDir)..\..\link\lib\rpuvanim.rsp;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_uvanim_stdkey.obj;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_uvanim_linear.obj;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_uvanim_param.obj;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_uvanim_rpuvanim.obj;$(ProjectDir)..\..\link\lib\rpworld.rsp;$(ProjectDir)..\..\build\src\src_RenderWare_world_babinwor.obj;$(ProjectDir)..\..\build\src\src_RenderWare_world_baclump.obj;$(ProjectDir)..\..\build\src\src_RenderWare_world_bageomet.obj;$(ProjectDir)..\..\build\src\src_RenderWare_world_balight.obj;$(ProjectDir)..\..\build\src\src_RenderWare_world_bamateri.obj;$(ProjectDir)..\..\build\src\src_RenderWare_world_bamatlst.obj;$(ProjectDir)..\..\build\src\src_RenderWare_world_bamesh.obj;$(ProjectDir)..\..\build\src\src_RenderWare_world_bameshop.obj;$(ProjectDir)..\..\build\src\src_RenderWare_world_basector.obj;$(ProjectDir)..\..\build\src\src_RenderWare_world_baworld.obj;$(ProjectDir)..\..\build\src\src_RenderWare_world_baworobj.obj;$(ProjectDir)..\..\build\src\src_RenderWare_world_pipe_p2_bapipew.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_D3D9lights.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_D3D9pipe.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_nodeD3D9AtomicAllInOne.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_nodeD3D9WorldSectorAllInOne.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_d3d9vertexdeclaration.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_d3d9vertexshader.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_d3d9vertexshaderutils.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_d3d9usage.obj;$(ProjectDir)..\..\build\src\src_RenderWare_world_pipe_p2_mbr_wrldpipe.obj;$(ProjectDir)..\..\build\src\src_RenderWare_world_pipe_p2_mbr_native.obj;$(ProjectDir)..\..\link\lib\rtanim.rsp;$(ProjectDir)..\..\build\src\src_RenderWare_tool_anim_rtanim.obj;$(ProjectDir)..\..\link\lib\rtbmp.rsp;$(ProjectDir)..\..\build\src\src_RenderWare_tool_bmp_rtbmp.obj;$(ProjectDir)..\..\link\lib\rtdict.rsp;$(ProjectDir)..\..\build\src\src_RenderWare_tool_dict_rtdict.obj;$(ProjectDir)..\..\link\lib\rtpng.rsp;$(ProjectDir)..\..\build\link7\zlib\adler32.obj;$(ProjectDir)..\..\build\link7\zlib\deflate.obj;$(ProjectDir)..\..\build\link7\zlib\trees.obj;$(ProjectDir)..\..\build\link7\zlib\zutil.obj;$(ProjectDir)..\..\build\link7\zlib\inflate.obj;$(ProjectDir)..\..\build\link7\zlib\infblock.obj;$(ProjectDir)..\..\build\link7\zlib\inftrees.obj;$(ProjectDir)..\..\build\link7\zlib\infcodes.obj;$(ProjectDir)..\..\build\link7\zlib\infutil.obj;$(ProjectDir)..\..\build\link7\zlib\inffast.obj;$(ProjectDir)..\..\build\link7\zlib\crc32.obj;$(ProjectDir)..\..\build\link7\libpng\png.obj;$(ProjectDir)..\..\build\link7\libpng\pngerror.obj;$(ProjectDir)..\..\build\link7\libpng\pngget.obj;$(ProjectDir)..\..\build\link7\libpng\pngmem.obj;$(ProjectDir)..\..\build\link7\libpng\pngread.obj;$(ProjectDir)..\..\build\link7\libpng\pngrio.obj;$(ProjectDir)..\..\build\link7\libpng\pngrtran.obj;$(ProjectDir)..\..\build\link7\libpng\pngrutil.obj;$(ProjectDir)..\..\build\link7\libpng\pngset.obj;$(ProjectDir)..\..\build\link7\libpng\pngtrans.obj;$(ProjectDir)..\..\build\link7\libpng\pngwio.obj;$(ProjectDir)..\..\build\link7\libpng\pngwrite.obj;$(ProjectDir)..\..\build\link7\libpng\pngwtran.obj;$(ProjectDir)..\..\build\link7\libpng\pngwutil.obj;$(ProjectDir)..\..\build\src\src_RenderWare_tool_png_rtpng.obj;$(ProjectDir)..\..\link\lib\rtquat.rsp;$(ProjectDir)..\..\build\src\src_RenderWare_tool_quat_rtquat.obj;$(ProjectDir)..\..\link\lib\rtslerp.rsp;$(ProjectDir)..\..\build\src\src_RenderWare_tool_slerp_rtslerp.obj;$(ProjectDir)..\..\link\lib\rwcore-again.rsp;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_babinary.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_bacolor.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_baerr.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_bafsys.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_balist.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_bamatrix.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_bamemory.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_baresour.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_bastream.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_batkbin.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_batkreg.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_bavector.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_resmem.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_rwgrp.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_rwstring.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_os_win_osintf.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_babbox.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_babincam.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_babinfrm.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_babintex.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_bacamera.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_badevice.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_baframe.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_baimage.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_baimras.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_baraster.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_baresamp.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_basync.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_batextur.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_batypehf.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_common_palquant.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_common_cpuext.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_common_ssematml.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_d3d9device.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_d3d92drend.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_d3d9convrt.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_d3d9dxttex.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_d3d9rendst.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_d3d9vertexbuffer.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_baim3d.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_bapipe.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_p2altmdl.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_p2core.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_p2define.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_p2dep.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_p2heap.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_p2renderstate.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_p2resort.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_d3d9_im3dpipe.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_nodeD3D9SubmitNoLight.obj;$(ProjectDir)..\..\build\link7\asm\src_RenderWare_driver_common_baprocfp.obj;$(ProjectDir)..\..\build\link7\asm\src_RenderWare_driver_common_x86matml.obj;$(ProjectDir)..\..\build\link7\asm\src_RenderWare_driver_common_x86matvc.obj;$(ProjectDir)..\..\link\lib\rwcore.rsp"
-				Outputs="$(ProjectDir)..\..\build\link7\archives\rpanisot.lib;$(ProjectDir)..\..\build\link7\archives\rphanim.lib;$(ProjectDir)..\..\build\link7\archives\rpmatfx.lib;$(ProjectDir)..\..\build\link7\archives\rpskin.lib;$(ProjectDir)..\..\build\link7\archives\rpuvanim.lib;$(ProjectDir)..\..\build\link7\archives\rpworld.lib;$(ProjectDir)..\..\build\link7\archives\rtanim.lib;$(ProjectDir)..\..\build\link7\archives\rtbmp.lib;$(ProjectDir)..\..\build\link7\archives\rtdict.lib;$(ProjectDir)..\..\build\link7\archives\rtpng.lib;$(ProjectDir)..\..\build\link7\archives\rtquat.lib;$(ProjectDir)..\..\build\link7\archives\rtslerp.lib;$(ProjectDir)..\..\build\link7\archives\again\rwcore.lib;$(ProjectDir)..\..\build\link7\archives\rwcore.lib"/>
+				Name="VCCustomBuildTool"/>
 			<Tool
 				Name="VCPostBuildEventTool"/>
 			<Tool
@@ -1726,6 +1722,180 @@
 						Outputs="..\..\build\link7\zlib\zutil.obj"/>
 				</FileConfiguration>
 			</File>
+		</Filter>
+		<Filter
+			Name="link">
+			<Filter
+				Name="lib">
+				<File
+					RelativePath="..\..\link\lib\rpanisot.rsp">
+					<FileConfiguration
+						Name="Matching|Win32">
+						<Tool
+							Name="VCCustomBuildTool"
+							Description="LIB rpanisot.rsp"
+							CommandLine="cd /d &quot;$(ProjectDir)..\..\build\link7&quot;&#x0D;&#x0A;set &quot;LIB=$(ProjectDir)..\..\deps\vc7\LIB;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\lib&quot;&#x0D;&#x0A;if exist &quot;archives\rpanisot.lib&quot; del &quot;archives\rpanisot.lib&quot;&#x0D;&#x0A;&quot;$(ProjectDir)..\..\deps\vc7\BIN\LIB.EXE&quot; @&quot;$(ProjectDir)..\..\link\lib\rpanisot.rsp&quot;&#x0D;&#x0A;if errorlevel 1 exit 1"
+							AdditionalDependencies="$(ProjectDir)..\..\build\src\src_RenderWare_plugin_anisot_rpanisot.obj"
+							Outputs="$(ProjectDir)..\..\build\link7\archives\rpanisot.lib"/>
+					</FileConfiguration>
+				</File>
+				<File
+					RelativePath="..\..\link\lib\rphanim.rsp">
+					<FileConfiguration
+						Name="Matching|Win32">
+						<Tool
+							Name="VCCustomBuildTool"
+							Description="LIB rphanim.rsp"
+							CommandLine="cd /d &quot;$(ProjectDir)..\..\build\link7&quot;&#x0D;&#x0A;set &quot;LIB=$(ProjectDir)..\..\deps\vc7\LIB;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\lib&quot;&#x0D;&#x0A;if exist &quot;archives\rphanim.lib&quot; del &quot;archives\rphanim.lib&quot;&#x0D;&#x0A;&quot;$(ProjectDir)..\..\deps\vc7\BIN\LIB.EXE&quot; @&quot;$(ProjectDir)..\..\link\lib\rphanim.rsp&quot;&#x0D;&#x0A;if errorlevel 1 exit 1"
+							AdditionalDependencies="$(ProjectDir)..\..\build\src\src_RenderWare_plugin_hanim_stdkey.obj;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_hanim_rphanim.obj"
+							Outputs="$(ProjectDir)..\..\build\link7\archives\rphanim.lib"/>
+					</FileConfiguration>
+				</File>
+				<File
+					RelativePath="..\..\link\lib\rpmatfx.rsp">
+					<FileConfiguration
+						Name="Matching|Win32">
+						<Tool
+							Name="VCCustomBuildTool"
+							Description="LIB rpmatfx.rsp"
+							CommandLine="cd /d &quot;$(ProjectDir)..\..\build\link7&quot;&#x0D;&#x0A;set &quot;LIB=$(ProjectDir)..\..\deps\vc7\LIB;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\lib&quot;&#x0D;&#x0A;if exist &quot;archives\rpmatfx.lib&quot; del &quot;archives\rpmatfx.lib&quot;&#x0D;&#x0A;&quot;$(ProjectDir)..\..\deps\vc7\BIN\LIB.EXE&quot; @&quot;$(ProjectDir)..\..\link\lib\rpmatfx.rsp&quot;&#x0D;&#x0A;if errorlevel 1 exit 1"
+							AdditionalDependencies="$(ProjectDir)..\..\build\src\src_RenderWare_plugin_matfx_rpmatfx.obj;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_matfx_d3d9_effectPipesD3D9.obj"
+							Outputs="$(ProjectDir)..\..\build\link7\archives\rpmatfx.lib"/>
+					</FileConfiguration>
+				</File>
+				<File
+					RelativePath="..\..\link\lib\rpskin.rsp">
+					<FileConfiguration
+						Name="Matching|Win32">
+						<Tool
+							Name="VCCustomBuildTool"
+							Description="LIB rpskin.rsp"
+							CommandLine="cd /d &quot;$(ProjectDir)..\..\build\link7&quot;&#x0D;&#x0A;set &quot;LIB=$(ProjectDir)..\..\deps\vc7\LIB;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\lib&quot;&#x0D;&#x0A;if exist &quot;archives\rpskin.lib&quot; del &quot;archives\rpskin.lib&quot;&#x0D;&#x0A;&quot;$(ProjectDir)..\..\deps\vc7\BIN\LIB.EXE&quot; @&quot;$(ProjectDir)..\..\link\lib\rpskin.rsp&quot;&#x0D;&#x0A;if errorlevel 1 exit 1"
+							AdditionalDependencies="$(ProjectDir)..\..\build\src\src_RenderWare_plugin_skin2_bsplit.obj;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_skin2_rpskin.obj;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_skin2_d3d9_skind3d9.obj;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_skin2_d3d9_skind3d9generic.obj;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_skin2_d3d9_skind3d9instance.obj;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_skin2_d3d9_skind3d9pipesshared.obj;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_skin2_d3d9_ssematbl.obj;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_skin2_d3d9_x86matbl.obj;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_skin2_d3d9_skind3d9plain.obj"
+							Outputs="$(ProjectDir)..\..\build\link7\archives\rpskin.lib"/>
+					</FileConfiguration>
+				</File>
+				<File
+					RelativePath="..\..\link\lib\rpuvanim.rsp">
+					<FileConfiguration
+						Name="Matching|Win32">
+						<Tool
+							Name="VCCustomBuildTool"
+							Description="LIB rpuvanim.rsp"
+							CommandLine="cd /d &quot;$(ProjectDir)..\..\build\link7&quot;&#x0D;&#x0A;set &quot;LIB=$(ProjectDir)..\..\deps\vc7\LIB;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\lib&quot;&#x0D;&#x0A;if exist &quot;archives\rpuvanim.lib&quot; del &quot;archives\rpuvanim.lib&quot;&#x0D;&#x0A;&quot;$(ProjectDir)..\..\deps\vc7\BIN\LIB.EXE&quot; @&quot;$(ProjectDir)..\..\link\lib\rpuvanim.rsp&quot;&#x0D;&#x0A;if errorlevel 1 exit 1"
+							AdditionalDependencies="$(ProjectDir)..\..\build\src\src_RenderWare_plugin_uvanim_stdkey.obj;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_uvanim_linear.obj;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_uvanim_param.obj;$(ProjectDir)..\..\build\src\src_RenderWare_plugin_uvanim_rpuvanim.obj"
+							Outputs="$(ProjectDir)..\..\build\link7\archives\rpuvanim.lib"/>
+					</FileConfiguration>
+				</File>
+				<File
+					RelativePath="..\..\link\lib\rpworld.rsp">
+					<FileConfiguration
+						Name="Matching|Win32">
+						<Tool
+							Name="VCCustomBuildTool"
+							Description="LIB rpworld.rsp"
+							CommandLine="cd /d &quot;$(ProjectDir)..\..\build\link7&quot;&#x0D;&#x0A;set &quot;LIB=$(ProjectDir)..\..\deps\vc7\LIB;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\lib&quot;&#x0D;&#x0A;if exist &quot;archives\rpworld.lib&quot; del &quot;archives\rpworld.lib&quot;&#x0D;&#x0A;&quot;$(ProjectDir)..\..\deps\vc7\BIN\LIB.EXE&quot; @&quot;$(ProjectDir)..\..\link\lib\rpworld.rsp&quot;&#x0D;&#x0A;if errorlevel 1 exit 1"
+							AdditionalDependencies="$(ProjectDir)..\..\build\src\src_RenderWare_world_babinwor.obj;$(ProjectDir)..\..\build\src\src_RenderWare_world_baclump.obj;$(ProjectDir)..\..\build\src\src_RenderWare_world_bageomet.obj;$(ProjectDir)..\..\build\src\src_RenderWare_world_balight.obj;$(ProjectDir)..\..\build\src\src_RenderWare_world_bamateri.obj;$(ProjectDir)..\..\build\src\src_RenderWare_world_bamatlst.obj;$(ProjectDir)..\..\build\src\src_RenderWare_world_bamesh.obj;$(ProjectDir)..\..\build\src\src_RenderWare_world_bameshop.obj;$(ProjectDir)..\..\build\src\src_RenderWare_world_basector.obj;$(ProjectDir)..\..\build\src\src_RenderWare_world_baworld.obj;$(ProjectDir)..\..\build\src\src_RenderWare_world_baworobj.obj;$(ProjectDir)..\..\build\src\src_RenderWare_world_pipe_p2_bapipew.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_D3D9lights.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_D3D9pipe.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_nodeD3D9AtomicAllInOne.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_nodeD3D9WorldSectorAllInOne.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_d3d9vertexdeclaration.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_d3d9vertexshader.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_d3d9vertexshaderutils.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_d3d9usage.obj;$(ProjectDir)..\..\build\src\src_RenderWare_world_pipe_p2_mbr_wrldpipe.obj;$(ProjectDir)..\..\build\src\src_RenderWare_world_pipe_p2_mbr_native.obj"
+							Outputs="$(ProjectDir)..\..\build\link7\archives\rpworld.lib"/>
+					</FileConfiguration>
+				</File>
+				<File
+					RelativePath="..\..\link\lib\rtanim.rsp">
+					<FileConfiguration
+						Name="Matching|Win32">
+						<Tool
+							Name="VCCustomBuildTool"
+							Description="LIB rtanim.rsp"
+							CommandLine="cd /d &quot;$(ProjectDir)..\..\build\link7&quot;&#x0D;&#x0A;set &quot;LIB=$(ProjectDir)..\..\deps\vc7\LIB;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\lib&quot;&#x0D;&#x0A;if exist &quot;archives\rtanim.lib&quot; del &quot;archives\rtanim.lib&quot;&#x0D;&#x0A;&quot;$(ProjectDir)..\..\deps\vc7\BIN\LIB.EXE&quot; @&quot;$(ProjectDir)..\..\link\lib\rtanim.rsp&quot;&#x0D;&#x0A;if errorlevel 1 exit 1"
+							AdditionalDependencies="$(ProjectDir)..\..\build\src\src_RenderWare_tool_anim_rtanim.obj"
+							Outputs="$(ProjectDir)..\..\build\link7\archives\rtanim.lib"/>
+					</FileConfiguration>
+				</File>
+				<File
+					RelativePath="..\..\link\lib\rtbmp.rsp">
+					<FileConfiguration
+						Name="Matching|Win32">
+						<Tool
+							Name="VCCustomBuildTool"
+							Description="LIB rtbmp.rsp"
+							CommandLine="cd /d &quot;$(ProjectDir)..\..\build\link7&quot;&#x0D;&#x0A;set &quot;LIB=$(ProjectDir)..\..\deps\vc7\LIB;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\lib&quot;&#x0D;&#x0A;if exist &quot;archives\rtbmp.lib&quot; del &quot;archives\rtbmp.lib&quot;&#x0D;&#x0A;&quot;$(ProjectDir)..\..\deps\vc7\BIN\LIB.EXE&quot; @&quot;$(ProjectDir)..\..\link\lib\rtbmp.rsp&quot;&#x0D;&#x0A;if errorlevel 1 exit 1"
+							AdditionalDependencies="$(ProjectDir)..\..\build\src\src_RenderWare_tool_bmp_rtbmp.obj"
+							Outputs="$(ProjectDir)..\..\build\link7\archives\rtbmp.lib"/>
+					</FileConfiguration>
+				</File>
+				<File
+					RelativePath="..\..\link\lib\rtdict.rsp">
+					<FileConfiguration
+						Name="Matching|Win32">
+						<Tool
+							Name="VCCustomBuildTool"
+							Description="LIB rtdict.rsp"
+							CommandLine="cd /d &quot;$(ProjectDir)..\..\build\link7&quot;&#x0D;&#x0A;set &quot;LIB=$(ProjectDir)..\..\deps\vc7\LIB;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\lib&quot;&#x0D;&#x0A;if exist &quot;archives\rtdict.lib&quot; del &quot;archives\rtdict.lib&quot;&#x0D;&#x0A;&quot;$(ProjectDir)..\..\deps\vc7\BIN\LIB.EXE&quot; @&quot;$(ProjectDir)..\..\link\lib\rtdict.rsp&quot;&#x0D;&#x0A;if errorlevel 1 exit 1"
+							AdditionalDependencies="$(ProjectDir)..\..\build\src\src_RenderWare_tool_dict_rtdict.obj"
+							Outputs="$(ProjectDir)..\..\build\link7\archives\rtdict.lib"/>
+					</FileConfiguration>
+				</File>
+				<File
+					RelativePath="..\..\link\lib\rtpng.rsp">
+					<FileConfiguration
+						Name="Matching|Win32">
+						<Tool
+							Name="VCCustomBuildTool"
+							Description="LIB rtpng.rsp"
+							CommandLine="cd /d &quot;$(ProjectDir)..\..\build\link7&quot;&#x0D;&#x0A;set &quot;LIB=$(ProjectDir)..\..\deps\vc7\LIB;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\lib&quot;&#x0D;&#x0A;if exist &quot;archives\rtpng.lib&quot; del &quot;archives\rtpng.lib&quot;&#x0D;&#x0A;&quot;$(ProjectDir)..\..\deps\vc7\BIN\LIB.EXE&quot; @&quot;$(ProjectDir)..\..\link\lib\rtpng.rsp&quot;&#x0D;&#x0A;if errorlevel 1 exit 1"
+							AdditionalDependencies="$(ProjectDir)..\..\build\link7\zlib\adler32.obj;$(ProjectDir)..\..\build\link7\zlib\deflate.obj;$(ProjectDir)..\..\build\link7\zlib\trees.obj;$(ProjectDir)..\..\build\link7\zlib\zutil.obj;$(ProjectDir)..\..\build\link7\zlib\inflate.obj;$(ProjectDir)..\..\build\link7\zlib\infblock.obj;$(ProjectDir)..\..\build\link7\zlib\inftrees.obj;$(ProjectDir)..\..\build\link7\zlib\infcodes.obj;$(ProjectDir)..\..\build\link7\zlib\infutil.obj;$(ProjectDir)..\..\build\link7\zlib\inffast.obj;$(ProjectDir)..\..\build\link7\zlib\crc32.obj;$(ProjectDir)..\..\build\link7\libpng\png.obj;$(ProjectDir)..\..\build\link7\libpng\pngerror.obj;$(ProjectDir)..\..\build\link7\libpng\pngget.obj;$(ProjectDir)..\..\build\link7\libpng\pngmem.obj;$(ProjectDir)..\..\build\link7\libpng\pngread.obj;$(ProjectDir)..\..\build\link7\libpng\pngrio.obj;$(ProjectDir)..\..\build\link7\libpng\pngrtran.obj;$(ProjectDir)..\..\build\link7\libpng\pngrutil.obj;$(ProjectDir)..\..\build\link7\libpng\pngset.obj;$(ProjectDir)..\..\build\link7\libpng\pngtrans.obj;$(ProjectDir)..\..\build\link7\libpng\pngwio.obj;$(ProjectDir)..\..\build\link7\libpng\pngwrite.obj;$(ProjectDir)..\..\build\link7\libpng\pngwtran.obj;$(ProjectDir)..\..\build\link7\libpng\pngwutil.obj;$(ProjectDir)..\..\build\src\src_RenderWare_tool_png_rtpng.obj"
+							Outputs="$(ProjectDir)..\..\build\link7\archives\rtpng.lib"/>
+					</FileConfiguration>
+				</File>
+				<File
+					RelativePath="..\..\link\lib\rtquat.rsp">
+					<FileConfiguration
+						Name="Matching|Win32">
+						<Tool
+							Name="VCCustomBuildTool"
+							Description="LIB rtquat.rsp"
+							CommandLine="cd /d &quot;$(ProjectDir)..\..\build\link7&quot;&#x0D;&#x0A;set &quot;LIB=$(ProjectDir)..\..\deps\vc7\LIB;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\lib&quot;&#x0D;&#x0A;if exist &quot;archives\rtquat.lib&quot; del &quot;archives\rtquat.lib&quot;&#x0D;&#x0A;&quot;$(ProjectDir)..\..\deps\vc7\BIN\LIB.EXE&quot; @&quot;$(ProjectDir)..\..\link\lib\rtquat.rsp&quot;&#x0D;&#x0A;if errorlevel 1 exit 1"
+							AdditionalDependencies="$(ProjectDir)..\..\build\src\src_RenderWare_tool_quat_rtquat.obj"
+							Outputs="$(ProjectDir)..\..\build\link7\archives\rtquat.lib"/>
+					</FileConfiguration>
+				</File>
+				<File
+					RelativePath="..\..\link\lib\rtslerp.rsp">
+					<FileConfiguration
+						Name="Matching|Win32">
+						<Tool
+							Name="VCCustomBuildTool"
+							Description="LIB rtslerp.rsp"
+							CommandLine="cd /d &quot;$(ProjectDir)..\..\build\link7&quot;&#x0D;&#x0A;set &quot;LIB=$(ProjectDir)..\..\deps\vc7\LIB;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\lib&quot;&#x0D;&#x0A;if exist &quot;archives\rtslerp.lib&quot; del &quot;archives\rtslerp.lib&quot;&#x0D;&#x0A;&quot;$(ProjectDir)..\..\deps\vc7\BIN\LIB.EXE&quot; @&quot;$(ProjectDir)..\..\link\lib\rtslerp.rsp&quot;&#x0D;&#x0A;if errorlevel 1 exit 1"
+							AdditionalDependencies="$(ProjectDir)..\..\build\src\src_RenderWare_tool_slerp_rtslerp.obj"
+							Outputs="$(ProjectDir)..\..\build\link7\archives\rtslerp.lib"/>
+					</FileConfiguration>
+				</File>
+				<File
+					RelativePath="..\..\link\lib\rwcore-again.rsp">
+					<FileConfiguration
+						Name="Matching|Win32">
+						<Tool
+							Name="VCCustomBuildTool"
+							Description="LIB rwcore-again.rsp"
+							CommandLine="cd /d &quot;$(ProjectDir)..\..\build\link7&quot;&#x0D;&#x0A;set &quot;LIB=$(ProjectDir)..\..\deps\vc7\LIB;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\lib&quot;&#x0D;&#x0A;if exist &quot;archives\again\rwcore.lib&quot; del &quot;archives\again\rwcore.lib&quot;&#x0D;&#x0A;&quot;$(ProjectDir)..\..\deps\vc7\BIN\LIB.EXE&quot; @&quot;$(ProjectDir)..\..\link\lib\rwcore-again.rsp&quot;&#x0D;&#x0A;if errorlevel 1 exit 1"
+							AdditionalDependencies="$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_babinary.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_bacolor.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_baerr.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_bafsys.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_balist.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_bamatrix.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_bamemory.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_baresour.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_bastream.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_batkbin.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_batkreg.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_bavector.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_resmem.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_rwgrp.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_rwstring.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_os_win_osintf.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_babbox.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_babincam.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_babinfrm.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_babintex.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_bacamera.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_badevice.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_baframe.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_baimage.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_baimras.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_baraster.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_baresamp.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_basync.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_batextur.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_batypehf.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_common_palquant.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_common_cpuext.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_common_ssematml.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_d3d9device.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_d3d92drend.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_d3d9convrt.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_d3d9dxttex.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_d3d9rendst.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_d3d9vertexbuffer.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_baim3d.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_bapipe.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_p2altmdl.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_p2core.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_p2define.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_p2dep.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_p2heap.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_p2renderstate.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_p2resort.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_d3d9_im3dpipe.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_nodeD3D9SubmitNoLight.obj;$(ProjectDir)..\..\build\link7\asm\src_RenderWare_driver_common_baprocfp.obj;$(ProjectDir)..\..\build\link7\asm\src_RenderWare_driver_common_x86matml.obj;$(ProjectDir)..\..\build\link7\asm\src_RenderWare_driver_common_x86matvc.obj"
+							Outputs="$(ProjectDir)..\..\build\link7\archives\again\rwcore.lib"/>
+					</FileConfiguration>
+				</File>
+				<File
+					RelativePath="..\..\link\lib\rwcore.rsp">
+					<FileConfiguration
+						Name="Matching|Win32">
+						<Tool
+							Name="VCCustomBuildTool"
+							Description="LIB rwcore.rsp"
+							CommandLine="cd /d &quot;$(ProjectDir)..\..\build\link7&quot;&#x0D;&#x0A;set &quot;LIB=$(ProjectDir)..\..\deps\vc7\LIB;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\lib&quot;&#x0D;&#x0A;if exist &quot;archives\rwcore.lib&quot; del &quot;archives\rwcore.lib&quot;&#x0D;&#x0A;&quot;$(ProjectDir)..\..\deps\vc7\BIN\LIB.EXE&quot; @&quot;$(ProjectDir)..\..\link\lib\rwcore.rsp&quot;&#x0D;&#x0A;if errorlevel 1 exit 1"
+							AdditionalDependencies="$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_babinary.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_bacolor.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_baerr.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_bafsys.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_balist.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_bamatrix.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_bamemory.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_baresour.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_bastream.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_batkbin.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_batkreg.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_bavector.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_resmem.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_rwgrp.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_plcore_rwstring.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_os_win_osintf.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_babbox.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_babincam.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_babinfrm.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_babintex.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_bacamera.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_badevice.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_baframe.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_baimage.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_baimras.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_baraster.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_baresamp.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_basync.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_batextur.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_batypehf.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_common_palquant.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_common_cpuext.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_common_ssematml.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_d3d9device.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_d3d92drend.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_d3d9convrt.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_d3d9dxttex.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_d3d9rendst.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_d3d9vertexbuffer.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_baim3d.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_bapipe.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_p2altmdl.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_p2core.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_p2define.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_p2dep.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_p2heap.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_p2renderstate.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_p2resort.obj;$(ProjectDir)..\..\build\src\src_RenderWare_src_pipe_p2_d3d9_im3dpipe.obj;$(ProjectDir)..\..\build\src\src_RenderWare_driver_d3d9_nodeD3D9SubmitNoLight.obj;$(ProjectDir)..\..\build\link7\asm\src_RenderWare_driver_common_baprocfp.obj;$(ProjectDir)..\..\build\link7\asm\src_RenderWare_driver_common_x86matml.obj;$(ProjectDir)..\..\build\link7\asm\src_RenderWare_driver_common_x86matvc.obj"
+							Outputs="$(ProjectDir)..\..\build\link7\archives\rwcore.lib"/>
+					</FileConfiguration>
+				</File>
+			</Filter>
 		</Filter>
 	</Files>
 	<Globals>

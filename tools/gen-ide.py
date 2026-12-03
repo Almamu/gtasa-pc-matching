@@ -705,9 +705,9 @@ VS2002_OUTPUTS = {MATCHING: r"build\ide\vs2002\Matching"}
 # the solution's one configuration (#3739, #4839, #4821): the original's IDE building the matching exe. VS.NET 2002's
 # own cl 13 compiles the game and libjpeg (the compiler tool, each file's settings build.py's), custom build steps run
 # what VS.NET 2002 can't take as its compiler (VC6 for RenderWare, libpng and zlib; ML; RC), LIB makes RenderWare's
-# archives from link/lib/'s response files and LINK 7.0 links link/gta_sa.rsp, each as a project's custom build step
-# in build\link7, where the response files' paths are from; then the patcher (the postlink project) and the SecuROM pass
-# (securom.py, the build's one Python step) as gtasa's post-build event. No link7.py, ide.py or build.py. The link isn't
+# archives from link/lib/'s response files and LINK 7.0 links link/gta_sa.rsp, each a custom build step on its response
+# file (response_steps), run in build\link7, where the response files' paths are from; then the patcher (the postlink
+# project) and the SecuROM pass (securom.py, the build's one Python step) as gtasa's post-build event. No link7.py, ide.py or build.py. The link isn't
 # a VCLinkerTool: VS.NET 2002 gives LINK its options in a response file of its own, LINK 7.0 reads no response file
 # named in another (LNK1181), and the paths of link/gta_sa.rsp are from build\link7, not the project's folder. VS.NET
 # 2002 has no Normal: its cl 13 can't compile the ports' forms (no <intrin.h>), and without them RenderWare's three .asm
@@ -976,25 +976,29 @@ def archive_commands(response, out):
     return [f'if exist "{here}" del "{here}"', f'"{from_project(VC7_LIB)}" @"{from_project(response)}"']
 
 
-def archive_step(steps):
-    """RenderWare's archives as one custom build step's (lines, dependencies, outputs): LIB of each link/lib/*.rsp in
-    build\\link7, each archive deleted first (LIB would add to it). vs2002's renderware project and vs2005's gtasa
-    run it."""
-    lines = [f'cd /d "{from_project(LINK_FOLDER)}"', lib_path_line()]
-    dependencies, outputs = [], []
-    for response, out, inputs in steps["archives"]:
-        lines += archive_commands(response, out)
-        outputs.append(from_project(out))
-        dependencies += [from_project(response)] + [from_project(p) for p in inputs]
-    return lines, list(dict.fromkeys(dependencies)), outputs
-
-
-def link_step(steps):
-    """LINK 7.0's link of link/gta_sa.rsp in build\\link7 as a custom build step's (lines, dependencies, outputs)."""
-    lines = [f'cd /d "{from_project(LINK_FOLDER)}"', lib_path_line(),
-             f'"{from_project(VC7_LINK)}" @"{from_project(r"link\gta_sa.rsp")}"']
-    dependencies = [from_project(p) for p in [r"link\gta_sa.rsp"] + steps["link"]]
-    return lines, dependencies, [from_project(f"{LINK_FOLDER}\\gta_sa{ext}") for ext in (".exe", ".map")]
+def response_steps(steps):
+    """LIB and LINK as custom build steps on link/'s response files, vs2002's and vs2005's (#4821): a step on each
+    link/lib/*.rsp making its archive and one on link/gta_sa.rsp linking build\\link7\\gta_sa.exe, each run in
+    build\\link7 (the response files' paths are from there) with deps/'s LIB folders: [(response, tool, lines, outputs,
+    inputs)], paths from the root. A file's step and not the project's: VCBuild 8 never runs a Utility configuration's
+    project-level custom build step (lk13, #4880), and VS.NET 2002's build engine, its ancestor, most likely doesn't
+    either."""
+    here = [f'cd /d "{from_project(LINK_FOLDER)}"', lib_path_line()]
+    out = [(response, "LIB", here + archive_commands(response, archive), [archive], inputs)
+           for response, archive, inputs in steps["archives"]]
+    response = r"link\gta_sa.rsp"
+    # LINK's outputs: the exe, its map and the PDB the response file names (/OUT, /MAP and /PDB, from build\link7)
+    named = {}
+    with open(os.path.join(ROOT, *response.split(BACKSLASH)), encoding="ascii") as f:
+        for line in f:
+            for switch in ("/OUT:", "/MAP:", "/PDB:"):
+                if line.upper().startswith(switch):
+                    named[switch] = line.strip()[len(switch):].strip('"')
+    if len(named) != 3:
+        sys.exit(f"{response} doesn't name LINK's /OUT, /MAP and /PDB, which its custom build step has as outputs")
+    out.append((response, "LINK 7.0", here + [f'"{from_project(VC7_LINK)}" @"{from_project(response)}"'],
+                [f"{LINK_FOLDER}\\{named[s]}" for s in ("/OUT:", "/MAP:", "/PDB:")], steps["link"]))
+    return out
 
 
 def compact_passes(patcher):
@@ -1054,6 +1058,15 @@ def vs2002(paths):
         obj = FROM_VS2002 + objects[path]
         return custom(f"ML {path.rsplit(BACKSLASH, 1)[1]}",
                       [f'"{FROM_VS2002}{VC7_ML}" /nologo /c /coff /Cp /Fo"{obj}" "$(InputPath)"'], [obj])
+
+    # LIB and LINK, a custom build step on each of link/'s response files (response_steps): VS.NET 2002's build engine,
+    # as VCBuild 8 after it, most likely never runs a Utility configuration's project-level custom build step (#4880)
+    responses = {response: rest for response, *rest in response_steps(steps)}
+
+    def response_file(path, configuration):
+        tool, lines, outs, inputs = responses[path]
+        return custom(f"{tool} {path.rsplit(BACKSLASH, 1)[1]}", lines, [from_project(o) for o in outs],
+                      [from_project(i) for i in inputs])
 
     # the game: cl 13 of VS.NET 2002 itself, every game file with build.py's flags and precompiled header (a static
     # library, as a project of the compiler tool has to make something), each object where link/gta_sa.rsp names it
@@ -1164,8 +1177,8 @@ def vs2002(paths):
     # RenderWare: VC6 SP5's cl from deps/, which VS.NET 2002 can't use as its own compiler, a custom build step a file
     # in a Utility project (ConfigurationType 10, as the installer's LocalizedHelloWorld/Resources sample has its
     # resgen steps), with build.py's flags; ML for its .asm files; libpng's and zlib's members (rtpng.lib's), VC6 with
-    # config/libraries.csv's flags; then LIB's archives from link/lib/'s response files, the project's custom build
-    # step, which VS.NET 2002 runs after the files' (as for a project of the linker or librarian)
+    # config/libraries.csv's flags; then LIB's archives, a custom build step on each of link/lib/'s response files
+    # (response_steps), last in the project's files, with the objects it takes as its dependencies
     def vc6(flags):
         return f'"{FROM_VS2002}{VC6_CL}" /nologo /c {flags} /X ' + " ".join(
             f'/I"{FROM_VS2002}{p}"' for p in VS2002_INCLUDES)
@@ -1195,16 +1208,11 @@ def vs2002(paths):
                           [f'{vc6_system(flags)} /Fo"{obj}" "$(InputPath)"'], [obj])
         return []
 
-    archive_lines, archive_dependencies, archive_outputs = archive_step(steps)
     archive_folders = sorted({out.rsplit(BACKSLASH, 1)[0] for _, out, _ in steps["archives"]}
                              | {obj.rsplit(BACKSLASH, 1)[0] for source, obj in objects.items()
                                 if source.startswith("src\\RenderWare\\")}
                              | {library_rows[n][2] for n in ("libpng", "zlib")})
-    rw_tools = [("VCCustomBuildTool", [("Description", r"LIB.EXE makes RenderWare's archives in build\link7 from link\lib\*.rsp"),
-                                       ("CommandLine", vs2002_steps(archive_lines)),
-                                       ("AdditionalDependencies", ";".join(archive_dependencies)),
-                                       ("Outputs", ";".join(archive_outputs))]),
-                ("VCPostBuildEventTool", []),
+    rw_tools = [("VCCustomBuildTool", []), ("VCPostBuildEventTool", []),
                 ("VCPreBuildEventTool", [("Description", "the folders link\\lib\\*.rsp has RenderWare's objects and archives in"),
                                          ("CommandLine", vs2002_folders(archive_folders))])]
     rw_configurations = [(c, [("OutputDirectory", output(c)), ("IntermediateDirectory", output(c) + "\\renderware"),
@@ -1218,10 +1226,13 @@ def vs2002(paths):
     png_files_ = filtered(png_paths, png[1] + "\\", rw_file, compiles)
     zlib_files = filtered(zlib_paths, zlib[1] + "\\", rw_file, compiles)
 
+    archive_files = filtered([response for response, _, _ in steps["archives"]], "link\\", response_file, compiles)
+
     def rw_all(out, depth):
         rw_files(out, depth)
         element(out, depth, "Filter", [("Name", "libpng")], lambda d: png_files_(out, d))
         element(out, depth, "Filter", [("Name", "zlib")], lambda d: zlib_files(out, d))
+        element(out, depth, "Filter", [("Name", "link")], lambda d: archive_files(out, d))
 
     written["vs2002/renderware.vcproj"] = vs2002_project(
         "renderware", guids["renderware"], "Win32Proj", rw_configurations, rw_all)
@@ -1249,7 +1260,7 @@ def vs2002(paths):
         filtered([PATCHER_SOURCE], "tools\\", lambda path, configuration: [], compiles))
 
     # gtasa: the exe, a Utility project: asm/'s objects (ML) and the resources (RC) as its files' custom build steps,
-    # LINK 7.0's link of link/gta_sa.rsp in build\link7 as the project's, then the post-build event: LINK's exe copied as
+    # LINK 7.0's link of link/gta_sa.rsp in build\link7 as that file's, last, then the post-build event: LINK's exe copied as
     # the normal exe, the patcher's passes and the SecuROM pass for the compact exe, build\gta_sa.exe
     linked_asm = [source for source, obj, _ in steps["asm"] if not source.startswith("src\\")]
     resources = [p for p in paths if p.startswith("src\\") and p.lower().endswith(RESOURCES)]
@@ -1266,27 +1277,29 @@ def vs2002(paths):
         return []
 
     link_folders = sorted({objects[p].rsplit(BACKSLASH, 1)[0] for p in linked_asm} | {res.rsplit(BACKSLASH, 1)[0]})
-    link_lines, link_dependencies, link_outputs = link_step(steps)
     passes = compact_passes(f"{VS2002_OUTPUTS[MATCHING]}\\postlink.exe")
 
     def gtasa(configuration):
         folder = [("OutputDirectory", from_project("build")),
                   ("IntermediateDirectory", from_project(f"build\\ide\\vs2002\\{configuration}\\gtasa"))]
-        link = [("Description", r"LINK 7.0 links build\link7\gta_sa.exe from link\gta_sa.rsp"),
-                ("CommandLine", vs2002_steps(link_lines)),
-                ("AdditionalDependencies", ";".join(link_dependencies)), ("Outputs", ";".join(link_outputs))]
         post = [("Description", r"the patcher's passes and the SecuROM pass: build\gta_sa.exe, the compact exe; "
                                 r"build\gta_sa_normal.exe, LINK's own link"),
                 ("CommandLine", vs2002_steps(passes))]
         pre = [("Description", "the folders link\\gta_sa.rsp has asm\\'s objects and the resources in"),
                ("CommandLine", vs2002_folders(link_folders))]
         return configuration, folder + [("ConfigurationType", "10")], [
-            ("VCCustomBuildTool", link), ("VCPostBuildEventTool", post), ("VCPreBuildEventTool", pre)]
+            ("VCCustomBuildTool", []), ("VCPostBuildEventTool", post), ("VCPreBuildEventTool", pre)]
 
     gtasa_paths = sorted(linked_asm + resources, key=lambda p: (p.lower(), p))
+    gtasa_files = filtered(gtasa_paths, "", gtasa_file, compiles)
+    link_files = filtered([r"link\gta_sa.rsp"], "link\\", response_file, compiles)
+
+    def gtasa_all(out, depth):
+        gtasa_files(out, depth)
+        element(out, depth, "Filter", [("Name", "link")], lambda d: link_files(out, d))
+
     written["vs2002/gtasa.vcproj"] = vs2002_project("gtasa", guids["gtasa"], "Win32Proj",
-                                                    [gtasa(c) for c in VS2002_CONFIGURATIONS],
-                                                    filtered(gtasa_paths, "", gtasa_file, compiles))
+                                                    [gtasa(c) for c in VS2002_CONFIGURATIONS], gtasa_all)
 
     # the solution: gtasa's link after the other four
     lines = ["Microsoft Visual Studio Solution File, Format Version 7.00"]
@@ -1561,12 +1574,8 @@ def vs2005_matching(projects, paths):
     # LIB and LINK: a custom build step on each response file, after the steps whose outputs it reads (VCBuild orders a
     # project's file steps by their outputs and dependencies). Not the project's custom build step: VCBuild 8 doesn't
     # run that in a Utility configuration
-    for response, out, inputs in steps["archives"]:
-        add(NAME, response, "LIB", [f'cd /d "{from_project(LINK_FOLDER)}"', lib_path_line()]
-            + archive_commands(response, out), [out], inputs)
-    link_lines, _, _ = link_step(steps)
-    add(NAME, r"link\gta_sa.rsp", "LINK 7.0", link_lines, [f"{LINK_FOLDER}\\gta_sa{ext}" for ext in (".exe", ".map")],
-        steps["link"])
+    for response, tool, lines, outs, inputs in response_steps(steps):
+        add(NAME, response, tool, lines, outs, inputs)
     gtasa = by_name[NAME].matching
     gtasa["post"] = (r"the patcher's passes and the SecuROM pass: build\gta_sa.exe, the compact exe; "
                      r"build\gta_sa_normal.exe, LINK's own link", compact_passes(patcher))
