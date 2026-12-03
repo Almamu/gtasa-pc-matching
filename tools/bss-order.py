@@ -23,7 +23,7 @@ the .bss comes out nearly in reverse definition order, and the original's is tha
 Android's definitions reversed, and every file's header constants are in the order /Yu gives them), so the original was
 built with a precompiled header (2026-11-18, hd47). As build.py does (pch_flags), this compiles SOURCE that way, /FI and
 /Yu of an empty header made with /Yc first, and the buckets then don't decide the order; --no-pch (or GTASA_PCH=0)
-compiles it without one, where they do, as build.py compiles its NO_PCH_UNITS. --pch is the default, kept for older
+compiles it without one, where they do, as build.py compiles the units ide/vs2025's project gives PrecompiledHeader NotUsing. --pch is the default, kept for older
 command lines.
 
 This compiles SOURCE with the build's flags and a copy of C1XX.DLL (build/bss-order) whose scope table insert (10401f3f)
@@ -467,7 +467,7 @@ def main():
     parser.add_argument("--pch", action="store_true")
     parser.add_argument("--no-pch", action="store_true")
     options = parser.parse_args()
-    # the precompiled header as the build has it (none for build.NO_PCH_UNITS), unless --no-pch
+    # the precompiled header as the build has it (none for a unit whose PrecompiledHeader is NotUsing), unless --no-pch
     listed = options.source and not build.uses_pch(options.source)
     options.pch = not options.no_pch and (options.pch or (build.pch_enabled() and not listed))
     if options.hash:

@@ -124,13 +124,14 @@ python3 tools/build.py --nonmatching            # everything in src/, drafts inc
 ```
 
 On Windows that's `py -3 tools\build.py`, or open `ide/vs2025/gtasa.sln` (Visual Studio 2012 to 2026; `ide/vs2010/` and
-`ide/vs2005/` for those): its **Matching** configuration runs the matching build with LINK 7.0 (`tools/build.py`),
-with anything that differs in the
+`ide/vs2005/` for those): its **Matching** configuration runs the original's tools from `deps/` (cl 13, VC6, ML, LIB
+and LINK 7.0) itself, with anything that differs in the
 error list, and its **Normal** configuration (Win32 or x64) is the game built by Visual Studio's own compiler, as an
 ordinary project, with no Python ([ide/README.md](ide/README.md)). The first build compiles and assembles
 everything: about 4 minutes on 24 cores under wine, from a fresh clone; after that, a cache in `build/compiled`
 keeps it to what changed. Of `tools/`, the build runs only the tools in [tools/README.md](tools/README.md)'s first group;
-the rest are for decompiling and checking.
+the rest are for decompiling and checking. What every build compiles, and how, is `ide/vs2025/`'s projects'
+(#4817): a new file is added to its project there ([CONTRIBUTING.md](CONTRIBUTING.md#adding-moving-or-removing-a-file)).
 
 **A clang-built exe, for debugging and modding** (non-matching, never compared): `tools/modern.py --link` compiles
 `src/` with clang and links it with lld-link into `build/modern/gta_sa.exe`, with a PDB and the D3D9, OpenGL and

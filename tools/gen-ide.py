@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Writes the IDE projects in ide/ from the repository's file list (ide/README.md, #3740, #4839).
+"""Writes the other IDE projects in ide/ from the canonical ones, ide/vs2025/ (ide/README.md, #3740, #4839, #4817).
 
 usage: gen-ide.py [--check]
 
 Every solution has two configurations (the user's, 2026-12-02):
 
 - **Matching** (Win32): the original's tools from deps/ (cl 13, VC6, ML 7, LINK 7.0). In VS2010 and VS2025 MSBuild
-  runs them itself: ide/matching.targets (TARGETS, #4821), written here from link/'s response files, build.py's lists
-  and config/libraries.csv, an item and command per unit, compiled in parallel, then LIB, LINK, the patcher
+  runs them itself: ide/matching.targets (TARGETS, #4821), written here from link/'s response files and the canonical
+  projects' Matching settings (tools/project.py, through build.py and libsource.py), an item and command per unit, compiled in parallel, then LIB, LINK, the patcher
   (tools/postlink/postlink.c, built there too) and the SecuROM pass (securom.py, the one Python step). VS2005's
   VCBuild has no MSBuild targets: there the same steps are custom build steps, every compile a file's (VS2005 has no
   cl 13 of its own), and LIB and LINK steps on link/'s response files (vs2005_matching). VS.NET 2002
@@ -1026,7 +1026,7 @@ def vs2002(paths):
             return [("PrecompiledHeaderThrough", through), ("PrecompiledHeaderFile", "$(IntDir)/" + unit[1]),
                     ("ForcedIncludeFiles", through + ";$(NoInherit)")]
         if not build.uses_pch(path.replace(BACKSLASH, "/")):
-            # build.NO_PCH_UNITS: "Not Using Precompiled Headers" (0) and no forced include either, as build.py compiles
+            # a unit the canonical project gives PrecompiledHeader NotUsing: "Not Using Precompiled Headers" (0) and no forced include either, as build.py compiles
             # them; a file's list setting adds to the project's unless it's $(NoInherit) (VCProjectEngine.dll has it)
             return [("UsePrecompiledHeader", "0"), ("ForcedIncludeFiles", "$(NoInherit)")]
         if path.lower().endswith(".c"):
@@ -1304,7 +1304,7 @@ def expanded(command):
 
 
 def matching_steps(paths):
-    """What the matching build runs, from link/'s response files, build.py's lists and config/libraries.csv: a dict of
+    """What the matching build runs, from link/'s response files and the canonical projects' settings: a dict of
     pchs and units [(source, object, command, waits)], asm [(source, object, command)], libraries [(name, folder,
     objects folder, command start, members)], archives [(response, output, inputs)], link [inputs], all paths from the
     root, commands run there (but LIB's and LINK's, in build\\link7)."""
@@ -1513,7 +1513,7 @@ def matching_targets(paths):
         "     build\\gta_sa_normal.exe; build\\gta_sa.exe, the compact exe (link\\gta_sa.sha256), is the patcher's",
         "     (tools\\postlink\\postlink.c, built here with cl 13 and LINK 7.0) and then the SecuROM pass's (tools\\securom.py,",
         "     the build's one Python step). It builds on its own too: msbuild -m ide\\matching.targets. Written by",
-        "     tools/gen-ide.py from link\\gta_sa.rsp, link\\lib\\*.rsp, build.py's lists and config\\libraries.csv: don't",
+        "     tools/gen-ide.py from link\\gta_sa.rsp, link\\lib\\*.rsp and ide\\vs2025's projects' Matching settings: don't",
         "     edit it. -->",
         '<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">',
         "  <PropertyGroup>",

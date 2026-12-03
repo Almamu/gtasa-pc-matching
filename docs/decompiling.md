@@ -3921,7 +3921,9 @@ and `/FI` all give bucket order.
 pchm's units come out in the original's function order only with nothing precompiled, and pch5 and pch6 found nothing
 backed (includes, header bodies, Android's definition order) that gives them the IL to wait less. They weren't another
 project (pchm2: their objects are interleaved with the header's users in the one project's order), so the maintainer
-allowed them a short list: `NO_PCH_UNITS` in build.py, each compiled with no `/FI` and no `/Yu` (`uses_pch`), the file
+allowed them a short list: `NO_PCH_UNITS` in build.py (since #4817's lk16, each unit's `PrecompiledHeader` `NotUsing` in
+ide/vs2025/gtasa.vcxproj, with its evidence as an XML comment; the other headers' lists likewise became each unit's
+`PrecompiledHeaderFile`), each compiled with no `/FI` and no `/Yu` (`uses_pch`), the file
 including what it needs itself. Every tool that compiles through build.py follows it (`pch_flags`: link7.py,
 try-func.py, il-dump.py, frame-model.py), bss-order.py's own compile too, and ide/vs2002's game project gives those
 files "Not Using Precompiled Headers" and `ForcedIncludeFiles="$(NoInherit)"` (gen-ide.py; VCProjectEngine.dll 7.0

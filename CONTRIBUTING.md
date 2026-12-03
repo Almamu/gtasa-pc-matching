@@ -58,6 +58,28 @@ has how it's done, [docs/workflow.md](docs/workflow.md) how the work is organise
   the asm executes exactly (S1, #3514), are the same. Pads, dead blocks kept only for C1/C2 numbering, volatiles, invented helpers and forms the
   evidence contradicts stay tagged.
 
+## Adding, moving or removing a file
+
+`ide/vs2025/`'s Visual Studio projects are the build's source (#4817): every build (tools/build.py, and every IDE's
+Matching and Normal) compiles the units they list, with each project's compiler and flags and each unit's
+precompiled header. To add a file:
+
+1. Add it to its project: `gtasa.vcxproj` for the game, `renderware.vcxproj` for RenderWare. In Visual Studio 2022 or
+   2026 that's Add > Existing Item on the folder's filter. Without it, write the `<ClCompile Include="..\..\src\...">`
+   (or `<ClInclude>`) item into the `.vcxproj` and its `.filters` by hand. A new file gets the project's definitions:
+   for a game `.cpp`, cl 13 with the game's switches and `/Yu` of `Game/precompiled.h`.
+2. Run `python3 tools/gen-ide.py` and commit what it writes (vs2010, vs2005, vs2002 and `ide/matching.targets` are
+   derived from vs2025's projects). `gen-ide.py --check`, a gate, fails when a file of `src/` isn't in a project.
+3. For the matching link, place the file's first function or datum in `config/`, then
+   `python3 tools/link7.py --write-response` gives its object a place in `link/gta_sa.rsp`. A RenderWare unit also
+   goes into its archive's `link/lib/<archive>.rsp`.
+
+Don't give a file per-file settings to make it match: a file that matches only under other flags is a clue to its real
+source. Precompiled headers are the exception the maintainer ruled on (the no-PCH exception, #3750, and the other
+headers, #3751): changing a unit's `PrecompiledHeader` or `PrecompiledHeaderFile` needs the measurement and
+evidence those rulings ask for, written as an XML comment on the item, like the entries already there.
+Removing or renaming a file goes the same way: change the project, run gen-ide.py, and fix the response files.
+
 ## Claiming work
 
 Comment on the issue before you start, saying what you're taking. The whole chunk is preferred, as its functions tend to

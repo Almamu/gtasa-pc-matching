@@ -706,7 +706,7 @@ def compiled_objects(sources, folder):
             missing.append(source)
     if missing:
         sys.exit(f"no object in {os.path.relpath(folder, ROOT)} for {len(missing)} files ({', '.join(missing[:5])}"
-                 f"{', ...' if len(missing) > 5 else ''}): was it compiled? (tools/gen-ide.py lists every file of src/)")
+                 f"{', ...' if len(missing) > 5 else ''}): was it compiled? (every file of src/ is a unit of ide/vs2025's projects: tools/gen-ide.py --check)")
     return found
 
 

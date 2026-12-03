@@ -70,7 +70,7 @@ python3 tools/build.py --nonmatching   # the drafts link
 python3 tools/check-relocation.py      # the game still moves
 python3 tools/link7.py --check-response   # link/'s response files are in the order config/ gives
 python3 tools/report.py --summary
-python3 tools/gen-ide.py --check       # if you added, removed or renamed a file of src/: run it without --check
+python3 tools/gen-ide.py --check       # if you added, removed or renamed a file (in ide/vs2025's projects): run it without --check
 python3 tools/check-build-tools.py     # if you changed tools/
 python3 tools/count-windows.py --shifts -2:2 --check tools/count-windows.csv   # no count window got narrower
 ```
@@ -101,9 +101,11 @@ What each says:
   links by, the order's source of truth, and `config/` the independent account it's held to; `--write-response`
   writes them after a change that moves an object on purpose ([linking with LINK 7.0](decompiling.md#linking-with-link-70)).
   It replaced `link7.py --nonmatching --check`, which compared LINK's non-matching link with GNU ld's, in #4478.
-- `gen-ide.py --check` says whether the IDE projects in `ide/` list `src/`'s files as they are now
-  ([ide/README.md](../ide/README.md)). A file missing from them isn't compiled by their Normal configuration, and VS.NET
-  2002's Matching link (`ide/vs2002/`, which compiles them) stops at it; tools/build.py doesn't read them. It also
+- `gen-ide.py --check` says whether `ide/vs2025/`'s projects, the canonical ones (#4817), have every file of `src/`
+  as an item and nothing that isn't there, and whether the other IDEs' projects and `ide/matching.targets` are what
+  gen-ide.py derives from them ([ide/README.md](../ide/README.md#keeping-them-current)). tools/build.py compiles the
+  units those projects have, with their compilers, flags and precompiled headers (`tools/project.py`), so a file
+  missing from them isn't compiled by any build. It also
   checks libjpeg's and libpng's patched copies, `thirdparty/prepared/`, which build.py and the IDEs' Matching compile
   (upstream's with `thirdparty/patches/` applied, written by `tools/libsource.py`, #4817).
 - `check-build-tools.py` says whether every file of `tools/` is in one group of [tools/README.md](../tools/README.md),

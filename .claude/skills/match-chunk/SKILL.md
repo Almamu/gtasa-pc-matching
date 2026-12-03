@@ -95,13 +95,20 @@ Names: use Android's (or libGTASA's DWARF, or the RenderWare SDK's) where they h
 ## 4. Verify
 
 ```sh
-python3 tools/build.py                    # must end in "matches": the compact exe and the normal one
+python3 tools/build.py                    # must end in "matches": the compact exe
 python3 tools/try-func.py --all           # everything accepted still compares clean
-python3 tools/build.py --nonmatching      # the drafts link
-python3 tools/link7.py --nonmatching --check   # LINK 7.0 gives the same code and data: must exit 0
-python3 tools/check-relocation.py         # if you added drafts: the game still moves
+python3 tools/build.py --nonmatching --link-only   # the drafts link
+python3 tools/check-relocation.py         # the game still moves
+python3 tools/link7.py --check-response   # link/'s response files are what config/ and the projects give
+python3 tools/count-windows.py --shifts -2:2 --check config/count-windows.csv
+python3 tools/gen-ide.py --check          # the IDE projects, if you added, moved or removed a file
 python3 tools/report.py --summary
 ```
+
+`docs/workflow.md` has the full gate list. What's compiled, and how, is `ide/vs2025/`'s projects' (#4817): a new
+file of `src/` is added to `gtasa.vcxproj` or `renderware.vcxproj` (CONTRIBUTING.md, "Adding, moving or removing a
+file"). A unit's compiler flags and precompiled header are its project's settings, not something to change to make a
+function match.
 
 ## 5. Write down what you learned
 

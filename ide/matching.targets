@@ -7,7 +7,7 @@
      build\gta_sa_normal.exe; build\gta_sa.exe, the compact exe (link\gta_sa.sha256), is the patcher's
      (tools\postlink\postlink.c, built here with cl 13 and LINK 7.0) and then the SecuROM pass's (tools\securom.py,
      the build's one Python step). It builds on its own too: msbuild -m ide\matching.targets. Written by
-     tools/gen-ide.py from link\gta_sa.rsp, link\lib\*.rsp, build.py's lists and config\libraries.csv: don't
+     tools/gen-ide.py from link\gta_sa.rsp, link\lib\*.rsp and ide\vs2025's projects' Matching settings: don't
      edit it. -->
 <Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup>
