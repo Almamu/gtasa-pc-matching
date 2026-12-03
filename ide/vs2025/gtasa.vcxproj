@@ -44,9 +44,7 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">
     <OutDir>$(MSBuildProjectDirectory)\..\..\build\</OutDir>
     <IntDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2025\$(Configuration)\</IntDir>
-    <NMakeBuildCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" build Matching</NMakeBuildCommandLine>
-    <NMakeReBuildCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" rebuild Matching</NMakeReBuildCommandLine>
-    <NMakeCleanCommandLine>call "$(MSBuildProjectDirectory)\..\ide.cmd" clean Matching</NMakeCleanCommandLine>
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
     <NMakeOutput>$(MSBuildProjectDirectory)\..\..\build\gta_sa.exe</NMakeOutput>
     <NMakePreprocessorDefinitions>WIN32;_WINDOWS;_MT</NMakePreprocessorDefinitions>
     <NMakeIncludeSearchPath>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include;$(MSBuildProjectDirectory)\..\..\deps\vc7\INCLUDE;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include;$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include</NMakeIncludeSearchPath>
@@ -958,6 +956,7 @@
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <Import Project="matching.targets" Condition="'$(Configuration)'=='Matching'" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
 </Project>

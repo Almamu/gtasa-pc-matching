@@ -5,8 +5,11 @@ usage: gen-ide.py [--check]
 
 Every solution has two configurations (the user's, 2026-12-02):
 
-- **Matching** (Win32): the original's tools from deps/ (cl 13, VC6, ML 7, LINK 7.0), run by tools/ide.py through
-  ide/ide.cmd: build.py's matching build, linked by LINK 7.0 (build.LINK7_BY_DEFAULT, #3736, #4477). In VS2005, VS2010 and VS2025 gtasa is a Makefile (NMake) project in it; VS.NET 2002 compiles the game and
+- **Matching** (Win32): the original's tools from deps/ (cl 13, VC6, ML 7, LINK 7.0). In VS2025 MSBuild runs them
+  itself: ide/vs2025/matching.targets (TARGETS, #4821), written here from link/'s response files, build.py's lists
+  and config/libraries.csv, an item and command per unit, then LIB, LINK and the compact exe's post-link step. In
+  VS2005 and VS2010 gtasa is a Makefile (NMake) project that runs tools/ide.py through ide/ide.cmd: build.py's
+  matching build, linked by LINK 7.0 (build.LINK7_BY_DEFAULT, #3736, #4477). VS.NET 2002 compiles the game and
   RenderWare itself (#3739).
 - **Normal** (Win32 and x64): a native project of the IDE's own compiler (VS2005's VC8, VS2010's VC10, the installed
   Visual Studio's in vs2025): the game's files, RenderWare's, libpng's, zlib's, libjpeg's and Ogg Vorbis's (libogg and
@@ -14,7 +17,7 @@ Every solution has two configurations (the user's, 2026-12-02):
   events and no custom build steps (NORMAL_*). vs2025's has the Linux port's OpenAL Soft and FFmpeg audio in place of
   EAX and (x64) QuickTime, on prebuilt DLLs in deps/ that Copy file items put next to the exe (OPENAL, FFMPEG). It defines NONMATCHING (every file's drafts) and GTA_PORT (the ports'
   forms: no .asm files, the processor queries as intrinsics, the 64-bit fixes), and has the D3D9 renderer only.
-  libjpeg is compiled from ide/jpeg-6b/, which this writes: thirdparty/jpeg-6b with the game's changes applied
+  libjpeg is compiled from ide/jpeg-6b/ (and Matching's libpng from ide/libpng-1.0.12/, PNG_FOLDER), which this writes: thirdparty/jpeg-6b with the game's changes applied
   (libsource.prepared), as the game passes libjpeg four bytes a pixel and the folder has only the members the game
   links.
 
@@ -388,9 +391,14 @@ def vcxproj(project, folder_name, modern):
             properties = [
                 ("OutDir", from_project("build\\")),
                 ("IntDir", from_project(f"build\\ide\\{folder_name}\\$(Configuration)\\")),
+            ] + ([
                 ("NMakeBuildCommandLine", command("build")),
                 ("NMakeReBuildCommandLine", command("rebuild")),
                 ("NMakeCleanCommandLine", command("clean")),
+            ] if not modern else [
+                # matching.targets' Build runs every time: it checks each step's inputs itself
+                ("DisableFastUpToDateCheck", "true"),
+            ]) + [
                 ("NMakeOutput", from_project(MATCHING_OUTPUT)),
                 ("NMakePreprocessorDefinitions", ";".join(MATCHING_DEFINES)),
                 ("NMakeIncludeSearchPath", includes),
@@ -494,8 +502,12 @@ def vcxproj(project, folder_name, modern):
                     f"      <Project>{guid(f'ide/{folder_name}/{name}.vcxproj')}</Project>",
                     "    </ProjectReference>"]
         out.append("  </ItemGroup>")
-    out += ['  <Import Project="$(VCTargetsPath)\\Microsoft.Cpp.targets" />', '  <ImportGroup Label="ExtensionTargets">',
-            "  </ImportGroup>", "</Project>", ""]
+    out.append('  <Import Project="$(VCTargetsPath)\\Microsoft.Cpp.targets" />')
+    if modern and project.name == NAME:
+        # Matching's Build, Rebuild and Clean: the original's tools run by MSBuild itself (TARGETS, #4821), after the C++
+        # targets so that they replace the Makefile project's
+        out.append(f'  <Import Project="{TARGETS}" Condition="\'$(Configuration)\'==\'{MATCHING}\'" />')
+    out += ['  <ImportGroup Label="ExtensionTargets">', "  </ImportGroup>", "</Project>", ""]
     # MSBuild always has its reserved property, where $(ProjectDir) is one of the C++ targets'
     return "\r\n".join(out).replace(PROJECT_DIR, MSBUILD_PROJECT_DIR), project_guid
 
@@ -1079,6 +1091,314 @@ def vs2002(paths):
     return written
 
 
+# The matching build as MSBuild targets of vs2025's gtasa project (#4821, the user's choice of 2026-12-03 over an NMake
+# makefile): ide/vs2025/matching.targets, imported by gtasa.vcxproj in its Matching configuration only, where its
+# Build, Rebuild and Clean replace the Makefile project's. Every unit of the checked-in response files (link/gta_sa.rsp,
+# #4816, and link/lib/*.rsp, #4817) is an item whose command is the compile build.py gives it (build.compiler,
+# pch_flags: cl 13 or VC6, the precompiled header it's made with or uses, the no-PCH exception's units), into the object
+# build.py writes (build\src\<stem>.obj), so that the response files' paths are its outputs; then ML for asm/'s two files
+# and src/'s three, rc for the resources, libsource.py's compiles of libjpeg, libpng and zlib (config/libraries.csv's
+# flags), LIB for each archive and LINK for the exe, each run in build\link7 as the response files' paths are from
+# there. Each step is a target with inputs and outputs, so a build only redoes what's out of date (any header of src/
+# is an input of every compile: nothing says which unit includes which). MSBuild's own CL task isn't used: it gives
+# cl options cl 13 doesn't have (/FS, /Zc:inline, /diagnostics, /errorReport) in a UTF-16 response file
+TARGETS = "matching.targets"
+# libpng as the game compiles it (libsource.prepared: thirdparty/libpng-1.0.12 with thirdparty/patches/libpng-1.0.12),
+# which the targets compile: its .c files have to be next to the changed png.h, as cl looks in a file's own folder first
+PNG_FOLDER = r"ide\libpng-1.0.12"
+PNG_README = ("libpng 1.0.12 as RenderWare's rtpng.lib compiles it, for vs2025's Matching (ide/vs2025/matching.targets):\r\n"
+              "thirdparty/libpng-1.0.12 with thirdparty/patches/libpng-1.0.12 applied, written by tools/gen-ide.py from\r\n"
+              "them (libsource.prepared). Don't edit these files: change the patches and run gen-ide.py again.\r\n")
+# each folder of build\link7 that a library's objects go to (libsource.py's compile of config/libraries.csv's row): the
+# library's files as the targets compile them
+TARGET_LIBRARIES = {"libjpeg": JPEG_FOLDER, "libpng": PNG_FOLDER, "zlib": r"thirdparty\zlib-1.1.3"}
+LINK_FOLDER = r"build\link7"
+ROOT_PROPERTY = "$(GtasaRoot)"
+
+
+def png_files():
+    """{name: bytes}: libpng's prepared files, PNG_FOLDER's."""
+    return libsource.prepared(libraries.libraries()["libpng"])
+
+
+def response_inputs(path):
+    """A checked-in response file's lines: (its flags, its inputs unquoted), as link7.read_response reads them."""
+    with open(path) as f:
+        lines = [line.rstrip("\n") for line in f if line.strip()]
+    return [line for line in lines if line.startswith("/")], [line.strip('"') for line in lines if not line.startswith("/")]
+
+
+def from_link_folder(path):
+    """A path of a response file, which LINK and LIB read in build\\link7, from the repository's root."""
+    parts = LINK_FOLDER.split(BACKSLASH)
+    for part in path.split(BACKSLASH):
+        if part == "..":
+            parts.pop()
+        else:
+            parts.append(part)
+    return BACKSLASH.join(parts)
+
+
+def matching_steps(paths):
+    """What the matching build runs, from link/'s response files, build.py's lists and config/libraries.csv: a dict of
+    pchs and units [(source, object, command, waits)], asm [(source, object, command)], libraries [(name, folder,
+    objects folder, command start, members)], archives [(response, output, inputs)], link [inputs], all paths from the
+    root, commands run there (but LIB's and LINK's, in build\\link7)."""
+    link = os.path.join(ROOT, "link")
+    responses = [(f"lib\\{name}", os.path.join(link, "lib", name))
+                 for name in sorted(os.listdir(os.path.join(link, "lib"))) if name.endswith(".rsp")]
+    by_stem = {stem(p): p for p in paths if p.lower().endswith((".c", ".cpp", ".asm"))}
+    asm_files = {p.rsplit(BACKSLASH, 1)[1][:-4]: p for p in tracked("asm") if p.lower().endswith(".asm")}
+    steps = {"pchs": {}, "units": [], "asm": [], "members": collections.defaultdict(list), "archives": [], "link": []}
+    seen = set()
+
+    def game_pch(source):
+        """(the flags of a game file's precompiled header, the .pch it waits for) as build.pch_flags gives them, with
+        the vs2002 projects' names for the headers and their units (PCH_CREATOR, PCH_UNITS, SECOND_PCHS)."""
+        relative = source.replace(BACKSLASH, "/")
+        if not build.uses_pch(relative):
+            return "", None
+        second = build.second_pch_header(relative)
+        if second:
+            through, (unit, pch) = SECOND_PCHS[os.path.basename(second)]
+            creator = f"ide\\vs2002\\{unit}"
+        elif source.lower().endswith(".c"):
+            through, (unit, pch) = PCH_THROUGH, PCH_UNITS[".c"]
+            creator = f"ide\\vs2002\\{unit}"
+        else:
+            through, pch, creator = PCH_THROUGH, PCH_CREATOR[1], None
+        target = f"build\\pch\\{pch}"
+        if creator and target not in steps["pchs"]:
+            # a header's own unit (/Yc with no name, through its #pragma hdrstop right after the forced include), as
+            # build.py's make_c_pch and empty_pch_flags make them and vs2002's game project does
+            steps["pchs"][target] = (creator, target[:-4] + ".obj",
+                                     f"$(GtasaCl7) $(GtasaGameFlags) /FI{through} /Yc /Fp{target} /Fo{target[:-4]}.obj {creator}")
+        return f" /FI{through} /Yu{through} /Fp{target}", target
+
+    def unit(target, source):
+        if source.lower().endswith(".asm"):
+            steps["asm"].append((source, target, f"$(GtasaMl) $(GtasaMlFlags) /Fo{target} {source}"))
+            return
+        on_disk = os.path.join(ROOT, *source.split(BACKSLASH))
+        toolchain, _ = build.compiler(on_disk)
+        if toolchain != build.vc7.VC7:
+            steps["units"].append((source, target, f"$(GtasaCl6) $(GtasaRenderWareFlags) /Fo{target} {source}", None))
+        elif build.is_pch_creator(on_disk):
+            # the game's "Create Precompiled Header" file (build.PCH_CREATOR): its object and the C++ header at once
+            pch = f"build\\pch\\{PCH_CREATOR[1]}"
+            steps["pchs"][pch] = (source, target,
+                                  f"$(GtasaCl7) $(GtasaGameFlags) /FI{PCH_THROUGH} /Yc /Fp{pch} /Fo{target} {source}")
+        else:
+            flags, pch = game_pch(source)
+            steps["units"].append((source, target, f"$(GtasaCl7) $(GtasaGameFlags){flags} /Fo{target} {source}", pch))
+
+    def needed(path):
+        """Records what makes a response file's input (path from build\\link7), once; gives its path from the root,
+        or None for what deps/ has."""
+        if path.startswith("..\\..\\deps\\"):
+            return None
+        target = from_link_folder(path)
+        if target in seen:
+            return target
+        seen.add(target)
+        folder, name = target.rsplit(BACKSLASH, 1)
+        if folder == "build\\src":
+            if name[:-4] not in by_stem:
+                sys.exit(f"link/'s response files name {path}, which no file of src/ compiles to")
+            unit(target, by_stem[name[:-4]])
+        elif folder == "build\\obj":
+            if name[:-4] not in asm_files:
+                sys.exit(f"link/'s response files name {path}, which no file of asm/ assembles to")
+            unit(target, asm_files[name[:-4]])
+        elif folder == f"{LINK_FOLDER}\\asm":
+            unit(target, by_stem[name[:-4]])
+        elif folder == f"{LINK_FOLDER}\\weak":
+            unit(target, f"link\\weak\\{name[:-4]}.asm")
+        elif target == "build\\rsrc\\gta_sa.res":
+            pass  # the resources' own target
+        elif folder.startswith(LINK_FOLDER + BACKSLASH) and folder.rsplit(BACKSLASH, 1)[-1] in TARGET_LIBRARIES:
+            steps["members"][folder.rsplit(BACKSLASH, 1)[-1]].append(name)
+        elif not path.lower().endswith(".lib"):
+            sys.exit(f"link/'s response files name {path}, which ide/vs2025/{TARGETS} has no step for")
+        return target
+
+    archives = {}
+    for name, path in responses:
+        flags, inputs = response_inputs(path)
+        out = from_link_folder(next(flag[len("/OUT:"):] for flag in flags if flag.startswith("/OUT:")))
+        archives[out] = (name, inputs)
+    for out, (name, inputs) in archives.items():
+        steps["archives"].append((f"link\\{name}", out, [t for t in map(needed, inputs) if t]))
+    _, inputs = response_inputs(os.path.join(link, "gta_sa.rsp"))
+    for path in inputs:
+        target = from_link_folder(path)
+        target = target if target in archives else needed(path)
+        if target:
+            steps["link"].append(target)
+
+    rows = libraries.libraries()
+    steps["libraries"] = []
+    for name, folder in TARGET_LIBRARIES.items():
+        row = rows[name]
+        tool = "$(GtasaCl6)" if row["toolchain"] == "vc6" else "$(GtasaCl7)"
+        # {other}: that library's headers next to this one's (libsource.objects), its folder as an include here
+        flags = [f"/I{TARGET_LIBRARIES[f[1:-1]]}" if f.startswith("{") else f for f in row["flags"].split()]
+        out = f"{LINK_FOLDER}\\{name}"
+        steps["libraries"].append((name, folder, out, f"{tool} /nologo /c {' '.join(flags)} /Fo{out}\\",
+                                   sorted(set(steps["members"][name]))))
+    return steps
+
+
+def matching_targets(paths):
+    """ide/vs2025/matching.targets (TARGETS): matching_steps as MSBuild items and targets."""
+    steps = matching_steps(paths)
+    root = ROOT_PROPERTY
+
+    def x(text):
+        return escape(text, {'"': "&quot;"})
+
+    system = "%3B".join(root + p for p in INCLUDES[3:])
+    lib_path = "%3B".join(root + p for p in [r"deps\vc7\LIB", r"deps\vc7\PLATFORMSDK\lib"])
+    out = [
+        '<?xml version="1.0" encoding="utf-8"?>',
+        "<!-- vs2025's Matching (ide/README.md, #4821): tools/build.py's matching build as MSBuild targets that run the",
+        "     original's tools from deps\\ (cl 13 for the game, VC6 SP5 for RenderWare, libpng and zlib, ML 7, RC, LIB and",
+        "     LINK 7.0), each unit with build.py's flags and precompiled header, in place of the Makefile project's",
+        "     Build, Rebuild and Clean. LINK's exe is build\\gta_sa_normal.exe; build\\gta_sa.exe, the compact exe",
+        "     (config\\gta_sa.sha256), is the post-link step's (GtasaCompact). Written by tools/gen-ide.py from",
+        "     link\\gta_sa.rsp, link\\lib\\*.rsp, build.py's lists and config\\libraries.csv: don't edit it. -->",
+        '<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">',
+        "  <PropertyGroup>",
+        "    <GtasaRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\\..\\'))</GtasaRoot>",
+        f'    <GtasaCl7>&quot;{root}deps\\vc7\\BIN\\CL.EXE&quot;</GtasaCl7>',
+        f'    <GtasaCl6>&quot;{root}deps\\vc6\\BIN\\CL.EXE&quot;</GtasaCl6>',
+        f'    <GtasaMl>&quot;{root}deps\\vc7\\BIN\\ML.EXE&quot;</GtasaMl>',
+        f'    <GtasaRc>&quot;{root}deps\\vc7\\BIN\\RC.EXE&quot;</GtasaRc>',
+        f'    <GtasaLib>&quot;{root}deps\\vc7\\BIN\\LIB.EXE&quot;</GtasaLib>',
+        f'    <GtasaLink>&quot;{root}deps\\vc7\\BIN\\LINK.EXE&quot;</GtasaLink>',
+        "    <!-- build.py's CL_FLAGS with GAME_FLAGS, and with RENDERWARE_FLAGS; build.INCLUDES -->",
+        f"    <GtasaIncludes>{' '.join('/I' + p for p in INCLUDES[:3])}</GtasaIncludes>",
+        f"    <GtasaGameFlags>{' '.join(build.CL_FLAGS + build.GAME_FLAGS)} $(GtasaIncludes)</GtasaGameFlags>",
+        f"    <GtasaRenderWareFlags>{' '.join(build.CL_FLAGS + build.RENDERWARE_FLAGS)} $(GtasaIncludes)</GtasaRenderWareFlags>",
+        f"    <GtasaMlFlags>{' '.join(build.vc7.ML_FLAGS)}</GtasaMlFlags>",
+        "    <!-- cl's and rc's system headers and LINK's libraries, as tools/vc7.py's env() gives them -->",
+        f"    <GtasaEnvironment>INCLUDE={system};LIB={lib_path}</GtasaEnvironment>",
+        "    <!-- the post-link step's Python: GTASA_PYTHON, else the py launcher, else python from the PATH, as ide.cmd -->",
+        "    <GtasaPython Condition=\"'$(GTASA_PYTHON)' != ''\">&quot;$(GTASA_PYTHON)&quot;</GtasaPython>",
+        "    <GtasaPython Condition=\"'$(GtasaPython)' == '' and (Exists('$(WINDIR)\\py.exe') or "
+        "Exists('$(LOCALAPPDATA)\\Programs\\Python\\Launcher\\py.exe'))\">py -3</GtasaPython>",
+        "    <GtasaPython Condition=\"'$(GtasaPython)' == ''\">python</GtasaPython>",
+        "  </PropertyGroup>",
+        "  <ItemGroup>",
+        "    <!-- every compile waits for every header of src/ -->",
+        f"    <GtasaHeader Include=\"{root}src\\**\\*.h;{root}src\\**\\*.inl\" />",
+        "    <!-- the precompiled headers: each made by its unit's /Yc (event.cpp's object too) -->",
+    ]
+    for pch, (source, obj, command) in sorted(steps["pchs"].items()):
+        out += [f'    <GtasaPch Include="{root}{source}">', f"      <Pch>{root}{pch}</Pch>",
+                f"      <Object>{root}{obj}</Object>", f"      <Command>{x(command)}</Command>", "    </GtasaPch>"]
+    out.append("    <!-- the units of the response files, each compiled into build.py's object -->")
+    for source, obj, command, pch in steps["units"]:
+        out += [f'    <GtasaUnit Include="{root}{source}">', f"      <Object>{root}{obj}</Object>",
+                f"      <Pch>{root + pch if pch else ''}</Pch>", f"      <Command>{x(command)}</Command>",
+                "    </GtasaUnit>"]
+    out.append("    <!-- asm/'s files and src/'s, assembled as build.py and link7.py assemble them -->")
+    for source, obj, command in steps["asm"]:
+        out += [f'    <GtasaAsm Include="{root}{source}">', f"      <Object>{root}{obj}</Object>",
+                f"      <Command>{x(command)}</Command>", "    </GtasaAsm>"]
+    out.append("    <!-- libjpeg's, libpng's and zlib's members, as tools/libsource.py compiles them -->")
+    for name, folder, objects, command, members in steps["libraries"]:
+        for member in members:
+            out.append(f'    <GtasaLibrary_{name} Include="{root}{folder}\\{member[:-4]}.c" />')
+    out.append("    <!-- RenderWare's archives, each LIB's of its response file -->")
+    for response, archive, inputs in steps["archives"]:
+        out += [f'    <GtasaArchive Include="{root}{response}">', f"      <Archive>{root}{archive}</Archive>",
+                f"      <Inputs>{';'.join(root + i for i in inputs)}</Inputs>", "    </GtasaArchive>"]
+    out.append("    <!-- what LINK links, but deps\\'s libraries -->")
+    out += [f'    <GtasaLinkInput Include="{root}{i}" />' for i in steps["link"]]
+    out += ["  </ItemGroup>", ""]
+
+    def exec_(command, folder=root, indent="    "):
+        return f'{indent}<Exec Command="{x(command)}" WorkingDirectory="{folder}" EnvironmentVariables="$(GtasaEnvironment)" />'
+
+    folders = sorted({r"build\src", r"build\pch", r"build\obj", r"build\rsrc", LINK_FOLDER + r"\asm",
+                      LINK_FOLDER + r"\archives\again"} | {objects for _, _, objects, _, _ in steps["libraries"]})
+    out += [
+        '  <Target Name="GtasaFolders">',
+        f"    <MakeDir Directories=\"{';'.join(root + f for f in folders)}\" />",
+        "  </Target>",
+        "",
+        '  <Target Name="GtasaPch" DependsOnTargets="GtasaFolders" Inputs="%(GtasaPch.Identity);@(GtasaHeader)"',
+        '          Outputs="%(GtasaPch.Pch);%(GtasaPch.Object)">',
+        exec_("%(GtasaPch.Command)"),
+        "  </Target>",
+        "",
+        '  <Target Name="GtasaUnits" DependsOnTargets="GtasaPch"',
+        '          Inputs="%(GtasaUnit.Identity);%(GtasaUnit.Pch);@(GtasaHeader)" Outputs="%(GtasaUnit.Object)">',
+        exec_("%(GtasaUnit.Command)"),
+        "  </Target>",
+        "",
+        '  <Target Name="GtasaAsm" DependsOnTargets="GtasaFolders" Inputs="%(GtasaAsm.Identity)" Outputs="%(GtasaAsm.Object)">',
+        exec_("%(GtasaAsm.Command)"),
+        "  </Target>",
+        "",
+        '  <Target Name="GtasaResources" DependsOnTargets="GtasaFolders"',
+        f'          Inputs="{root}src\\Game\\win\\gta_sa.rc;{root}src\\Game\\win\\gta_sa.ico" Outputs="{root}build\\rsrc\\gta_sa.res">',
+        exec_(r"$(GtasaRc) /fo build\rsrc\gta_sa.res src\Game\win\gta_sa.rc"),
+        "  </Target>",
+        "",
+    ]
+    library_targets = []
+    for name, folder, objects, command, _ in steps["libraries"]:
+        target = "GtasaLibrary_" + name
+        library_targets.append(target)
+        out += [
+            f'  <Target Name="{target}" DependsOnTargets="GtasaFolders" Inputs="@({target})"',
+            f"          Outputs=\"@({target}->'{root}{objects}\\%(Filename).obj')\">",
+            exec_(command + f" @({target}->'\"%(FullPath)\"', ' ')"),
+            "  </Target>",
+            "",
+        ]
+    out += [
+        f'  <Target Name="GtasaArchives" DependsOnTargets="GtasaUnits;GtasaAsm;{";".join(library_targets)}"',
+        '          Inputs="%(GtasaArchive.Identity);%(GtasaArchive.Inputs)" Outputs="%(GtasaArchive.Archive)">',
+        '    <Delete Files="%(GtasaArchive.Archive)" />',
+        exec_('$(GtasaLib) @"%(GtasaArchive.FullPath)"', root + LINK_FOLDER),
+        "  </Target>",
+        "",
+        "  <!-- LINK 7.0's link of link\\gta_sa.rsp: the normal exe -->",
+        '  <Target Name="GtasaLink" DependsOnTargets="GtasaArchives;GtasaResources"',
+        f'          Inputs="{root}link\\gta_sa.rsp;@(GtasaLinkInput)" Outputs="{root}{LINK_FOLDER}\\gta_sa.exe">',
+        exec_(r'$(GtasaLink) @"$(GtasaRoot)link\gta_sa.rsp"', root + LINK_FOLDER),
+        "  </Target>",
+        "",
+        '  <Target Name="GtasaNormal" DependsOnTargets="GtasaLink">',
+        f'    <Copy SourceFiles="{root}{LINK_FOLDER}\\gta_sa.exe" DestinationFiles="{root}build\\gta_sa_normal.exe" '
+        'SkipUnchangedFiles="true" />',
+        "  </Target>",
+        "",
+        "  <!-- the compact exe: the post-link passes (tools\\postlink.py: the dump's IAT and headers, the SecuROM pass) over",
+        "       LINK's exe, held to config\\gta_sa.sha256; the build's one Python step -->",
+        '  <Target Name="GtasaCompact" DependsOnTargets="GtasaLink"',
+        f'          Inputs="{root}{LINK_FOLDER}\\gta_sa.exe" Outputs="{root}build\\gta_sa.exe">',
+        exec_(r"$(GtasaPython) tools\postlink.py build\link7\gta_sa.exe build\link7\gta_sa.map "
+              r"build\link7\gta_sa_compact.exe --objects build\src"),
+        f'    <Copy SourceFiles="{root}{LINK_FOLDER}\\gta_sa_compact.exe" DestinationFiles="{root}build\\gta_sa.exe" />',
+        "  </Target>",
+        "",
+        "  <!-- the Makefile project's targets, in Matching -->",
+        '  <Target Name="Build" DependsOnTargets="GtasaNormal;GtasaCompact" />',
+        '  <Target Name="Clean">',
+        f"    <RemoveDir Directories=\"{';'.join(root + f for f in [r'build\src', r'build\pch', r'build\rsrc', LINK_FOLDER])}\" />",
+        f"    <Delete Files=\"{';'.join(root + f for f in [r'build\gta_sa.exe', r'build\gta_sa_normal.exe'] + [o for _, o, _ in steps['asm'] if o.startswith('build' + BACKSLASH + 'obj')])}\" />",
+        "  </Target>",
+        '  <Target Name="Rebuild" DependsOnTargets="Clean;Build" />',
+        "</Project>",
+        "",
+    ]
+    return "\r\n".join(out)
+
+
 def outputs():
     paths = files()
     written = {"ide.cmd": SHIM.replace("\n", "\r\n")}
@@ -1086,6 +1406,10 @@ def outputs():
     for name, data in jpeg_files().items():
         written[f"jpeg-6b/{name}"] = data
     written["jpeg-6b/README.txt"] = JPEG_README
+    for name, data in png_files().items():
+        written[f"libpng-1.0.12/{name}"] = data
+    written["libpng-1.0.12/README.txt"] = PNG_README
+    written[f"vs2025/{TARGETS}"] = matching_targets(paths)
     made = []
     for project in ordered(projects):
         text, project_guid = vcproj(project)
