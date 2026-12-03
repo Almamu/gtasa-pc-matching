@@ -49,9 +49,9 @@
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="2"
-				AdditionalIncludeDirectories="$(ProjectDir)..\..\thirdparty\prepared\jpeg-6b;$(VCInstallDir)include;$(VCInstallDir)PlatformSDK\include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include"
+				AdditionalIncludeDirectories="$(ProjectDir)..\..\thirdparty\prepared\jpeg-6b;$(VCInstallDir)include;$(VCInstallDir)PlatformSDK\include;$(ProjectDir)..\..\port\windows\vc8;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include"
 				IgnoreStandardIncludePath="true"
-				PreprocessorDefinitions="WIN32;_WINDOWS;NONMATCHING;GTA_PORT;GTA_FIXES;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS"
+				PreprocessorDefinitions="WIN32;_WINDOWS;NONMATCHING;GTA_PORT;GTA_FIXES;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE"
 				RuntimeLibrary="0"
 				UsePrecompiledHeader="0"
 				WarningLevel="1"
@@ -73,9 +73,9 @@
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="2"
-				AdditionalIncludeDirectories="$(ProjectDir)..\..\thirdparty\prepared\jpeg-6b;$(VCInstallDir)include;$(VCInstallDir)PlatformSDK\include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include"
+				AdditionalIncludeDirectories="$(ProjectDir)..\..\thirdparty\prepared\jpeg-6b;$(VCInstallDir)include;$(VCInstallDir)PlatformSDK\include;$(ProjectDir)..\..\port\windows\vc8;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include"
 				IgnoreStandardIncludePath="true"
-				PreprocessorDefinitions="_WINDOWS;NOASM;RWINT32FROMFLOAT;GTASA_PORT_NO_EAX;GTASA_PORT_NO_QUICKTIME;NONMATCHING;GTA_PORT;GTA_FIXES;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS"
+				PreprocessorDefinitions="_WINDOWS;NOASM;RWINT32FROMFLOAT;GTASA_PORT_NO_EAX;GTASA_PORT_NO_QUICKTIME;NONMATCHING;GTA_PORT;GTA_FIXES;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE"
 				RuntimeLibrary="0"
 				UsePrecompiledHeader="0"
 				WarningLevel="1"

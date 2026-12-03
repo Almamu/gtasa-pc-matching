@@ -480,6 +480,13 @@ VS2005_MACHINES = {"Win32": "1", "x64": "17"}
 # VS2005's own headers: with /X (IgnoreStandardIncludePath) the folders are all named, so that NORMAL_AFTER's come after
 # them as an IncludePath puts them in the .vcxproj projects
 VS2005_SYSTEM_INCLUDES = [r"$(VCInstallDir)include", r"$(VCInstallDir)PlatformSDK\include"]
+# what VC8 hasn't got of the C99 headers the sources include (<stdint.h>), after VC8's own (#4839)
+VS2005_PORT_INCLUDES = [r"port\windows\vc8"]
+# and of the language (C++11's static_assert), forced in ahead of the game's own forced include
+VS2005_PORT_FORCED = [r"port\windows\vc8\vc8.h"]
+# VC8's own spellings of NORMAL_DEFINES' _CRT_SECURE_NO_WARNINGS and _CRT_NONSTDC_NO_WARNINGS, which only VS2005 SP1's
+# headers and later read: without them VC8 warns C4996 at every strcpy, sprintf and stricmp
+VS2005_DEFINES = ["_CRT_SECURE_NO_DEPRECATE", "_CRT_NONSTDC_NO_DEPRECATE"]
 
 
 def vcproj(project, folder_name="vs2005"):
@@ -524,12 +531,13 @@ def vcproj(project, folder_name="vs2005"):
                       ("IntermediateDirectory", output + project.name),
                       ("ConfigurationType", VS2005_KINDS[project.kind]), ("CharacterSet", "0")]
             includes = ([from_project(path) for path in project.includes] + VS2005_SYSTEM_INCLUDES
-                        + [from_project(path) for path in NORMAL_AFTER])
+                        + [from_project(path) for path in VS2005_PORT_INCLUDES + NORMAL_AFTER])
             compiler = [
                 ("Optimization", "2"),
                 ("AdditionalIncludeDirectories", ";".join(includes)),
                 ("IgnoreStandardIncludePath", "true"),
-                ("PreprocessorDefinitions", ";".join(PLATFORM_DEFINES[p] + NORMAL_DEFINES + project.defines)),
+                ("PreprocessorDefinitions",
+                 ";".join(PLATFORM_DEFINES[p] + NORMAL_DEFINES + VS2005_DEFINES + project.defines)),
                 ("RuntimeLibrary", "0"),
                 ("UsePrecompiledHeader", "0"),
                 ("WarningLevel", "1"),
@@ -540,18 +548,24 @@ def vcproj(project, folder_name="vs2005"):
             if project.settings.get("CompileAs"):
                 compiler.append(("CompileAs", "2"))
             if project.settings.get("ForcedIncludeFiles"):
-                compiler.append(("ForcedIncludeFiles", from_project(project.settings["ForcedIncludeFiles"])))
+                forced = VS2005_PORT_FORCED + [project.settings["ForcedIncludeFiles"]]
+                compiler.append(("ForcedIncludeFiles", ";".join(from_project(path) for path in forced)))
             tools = tool("VCCLCompilerTool", compiler)
             if project.kind == "Application":
-                libs = NORMAL_LIBRARIES + PLATFORM_LIBRARIES[p]
+                # the solution's libraries by name from $(OutDir), where they're built: VCBuild 8 doesn't link a
+                # solution dependency's library as the IDE does (#4839), and LINK takes a library once
+                libs = [f"{name}.lib" for name in project.references] + NORMAL_LIBRARIES + PLATFORM_LIBRARIES[p]
                 folders = PLATFORM_LIBRARY_FOLDERS[p]
                 tools += tool("VCResourceCompilerTool", [("PreprocessorDefinitions", "NONMATCHING")])
                 tools += tool("VCLinkerTool", [
                     ("AdditionalDependencies", " ".join(libs)),
                     ("OutputFile", "$(OutDir)\\gta_sa.exe"),
                     ("LinkIncremental", "1"),
-                    ("AdditionalLibraryDirectories", ";".join(from_project(path) for path in folders)),
+                    ("AdditionalLibraryDirectories", ";".join(["$(OutDir)"] + [from_project(path) for path in folders])),
                     ("DelayLoadDLLs", ";".join(DELAY_LOADED)),
+                    # no manifest: the C runtime is static (/MT), so the exe has no side-by-side assembly to name, and
+                    # the extracted Express's mt.exe crashes (#4839)
+                    ("GenerateManifest", "false"),
                     ("GenerateDebugInformation", "true"),
                     ("SubSystem", "2"),
                     ("TargetMachine", VS2005_MACHINES[p]),

@@ -51,15 +51,15 @@
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="2"
-				AdditionalIncludeDirectories="$(ProjectDir)..\..\src;$(ProjectDir)..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(ProjectDir)..\..\thirdparty\libogg-1.3.6\include;$(ProjectDir)..\..\thirdparty\libvorbis-1.3.7\include;$(ProjectDir)..\..\thirdparty\prepared\jpeg-6b;$(VCInstallDir)include;$(VCInstallDir)PlatformSDK\include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include"
+				AdditionalIncludeDirectories="$(ProjectDir)..\..\src;$(ProjectDir)..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(ProjectDir)..\..\thirdparty\libogg-1.3.6\include;$(ProjectDir)..\..\thirdparty\libvorbis-1.3.7\include;$(ProjectDir)..\..\thirdparty\prepared\jpeg-6b;$(VCInstallDir)include;$(VCInstallDir)PlatformSDK\include;$(ProjectDir)..\..\port\windows\vc8;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include"
 				IgnoreStandardIncludePath="true"
-				PreprocessorDefinitions="WIN32;_WINDOWS;NONMATCHING;GTA_PORT;GTA_FIXES;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;GTASA_PORT_IJG_JPEGLIB;XMD_H"
+				PreprocessorDefinitions="WIN32;_WINDOWS;NONMATCHING;GTA_PORT;GTA_FIXES;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;GTASA_PORT_IJG_JPEGLIB;XMD_H"
 				RuntimeLibrary="0"
 				UsePrecompiledHeader="0"
 				WarningLevel="1"
 				DebugInformationFormat="3"
 				DefaultCharIsUnsigned="true"
-				ForcedIncludeFiles="$(ProjectDir)..\..\src\Game\precompiled.h"
+				ForcedIncludeFiles="$(ProjectDir)..\..\port\windows\vc8\vc8.h;$(ProjectDir)..\..\src\Game\precompiled.h"
 			/>
 			<Tool
 				Name="VCResourceCompilerTool"
@@ -67,11 +67,12 @@
 			/>
 			<Tool
 				Name="VCLinkerTool"
-				AdditionalDependencies="d3d9.lib dinput8.lib dsound.lib ddraw.lib dxguid.lib strmiids.lib winmm.lib ws2_32.lib d3dx9.lib eax.lib qtmlClient.lib"
+				AdditionalDependencies="renderware.lib zlib.lib libpng.lib libogg.lib libvorbis.lib libjpeg.lib d3d9.lib dinput8.lib dsound.lib ddraw.lib dxguid.lib strmiids.lib winmm.lib ws2_32.lib d3dx9.lib eax.lib qtmlClient.lib"
 				OutputFile="$(OutDir)\gta_sa.exe"
 				LinkIncremental="1"
-				AdditionalLibraryDirectories="$(ProjectDir)..\..\deps\dx90bsdk\sdk\Lib;$(ProjectDir)..\..\deps\eax-unified\lib;$(ProjectDir)..\..\deps\qt6sdk\QT6 SDK (Win)\Interfaces &amp; Libraries\QTDevWin\Libraries"
+				AdditionalLibraryDirectories="$(OutDir);$(ProjectDir)..\..\deps\dx90bsdk\sdk\Lib;$(ProjectDir)..\..\deps\eax-unified\lib;$(ProjectDir)..\..\deps\qt6sdk\QT6 SDK (Win)\Interfaces &amp; Libraries\QTDevWin\Libraries"
 				DelayLoadDLLs="d3d9.dll;dinput8.dll;dsound.dll;ddraw.dll"
+				GenerateManifest="false"
 				GenerateDebugInformation="true"
 				SubSystem="2"
 				TargetMachine="1"
@@ -90,15 +91,15 @@
 			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="2"
-				AdditionalIncludeDirectories="$(ProjectDir)..\..\src;$(ProjectDir)..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(ProjectDir)..\..\thirdparty\libogg-1.3.6\include;$(ProjectDir)..\..\thirdparty\libvorbis-1.3.7\include;$(ProjectDir)..\..\thirdparty\prepared\jpeg-6b;$(VCInstallDir)include;$(VCInstallDir)PlatformSDK\include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include"
+				AdditionalIncludeDirectories="$(ProjectDir)..\..\src;$(ProjectDir)..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(ProjectDir)..\..\thirdparty\libogg-1.3.6\include;$(ProjectDir)..\..\thirdparty\libvorbis-1.3.7\include;$(ProjectDir)..\..\thirdparty\prepared\jpeg-6b;$(VCInstallDir)include;$(VCInstallDir)PlatformSDK\include;$(ProjectDir)..\..\port\windows\vc8;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include"
 				IgnoreStandardIncludePath="true"
-				PreprocessorDefinitions="_WINDOWS;NOASM;RWINT32FROMFLOAT;GTASA_PORT_NO_EAX;GTASA_PORT_NO_QUICKTIME;NONMATCHING;GTA_PORT;GTA_FIXES;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;GTASA_PORT_IJG_JPEGLIB;XMD_H"
+				PreprocessorDefinitions="_WINDOWS;NOASM;RWINT32FROMFLOAT;GTASA_PORT_NO_EAX;GTASA_PORT_NO_QUICKTIME;NONMATCHING;GTA_PORT;GTA_FIXES;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;GTASA_PORT_IJG_JPEGLIB;XMD_H"
 				RuntimeLibrary="0"
 				UsePrecompiledHeader="0"
 				WarningLevel="1"
 				DebugInformationFormat="3"
 				DefaultCharIsUnsigned="true"
-				ForcedIncludeFiles="$(ProjectDir)..\..\src\Game\precompiled.h"
+				ForcedIncludeFiles="$(ProjectDir)..\..\port\windows\vc8\vc8.h;$(ProjectDir)..\..\src\Game\precompiled.h"
 			/>
 			<Tool
 				Name="VCResourceCompilerTool"
@@ -106,11 +107,12 @@
 			/>
 			<Tool
 				Name="VCLinkerTool"
-				AdditionalDependencies="d3d9.lib dinput8.lib dsound.lib ddraw.lib dxguid.lib strmiids.lib winmm.lib ws2_32.lib d3dx9.lib"
+				AdditionalDependencies="renderware.lib zlib.lib libpng.lib libogg.lib libvorbis.lib libjpeg.lib d3d9.lib dinput8.lib dsound.lib ddraw.lib dxguid.lib strmiids.lib winmm.lib ws2_32.lib d3dx9.lib"
 				OutputFile="$(OutDir)\gta_sa.exe"
 				LinkIncremental="1"
-				AdditionalLibraryDirectories="$(ProjectDir)..\..\deps\dxsdk-d3dx\build\native\release\lib\x64"
+				AdditionalLibraryDirectories="$(OutDir);$(ProjectDir)..\..\deps\dxsdk-d3dx\build\native\release\lib\x64"
 				DelayLoadDLLs="d3d9.dll;dinput8.dll;dsound.dll;ddraw.dll"
+				GenerateManifest="false"
 				GenerateDebugInformation="true"
 				SubSystem="2"
 				TargetMachine="17"
