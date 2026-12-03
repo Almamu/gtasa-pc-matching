@@ -1,4 +1,0 @@
-address,source,symbol,size,fill
-872ea4,src/Game/win/event.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
-8a59d8,src/Game/win/event.cpp,_$S2,24,00
-c8cdb8,src/Game/win/event.cpp,?LastFiveKeyPresses@@3PAHA,48,00

@@ -1,4 +1,0 @@
-address,source,symbol,size,fill
-875298,src/RenderWare/world/basector.c,_rcsid,64,00
-8d736c,src/RenderWare/world/basector.c,_sectorTKList,24,00
-c94c08,src/RenderWare/world/basector.c,_sectorModule,8,00

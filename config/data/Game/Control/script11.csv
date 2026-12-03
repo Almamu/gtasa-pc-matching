@@ -1,9 +1,0 @@
-address,source,symbol,size,fill
-859e74,src/Game/Control/script11.cpp,_MAX_HORIZ_MOUSE_ACCEL,16,00
-859e84,src/Game/Control/script11.cpp,??_C@_06MHCGDOEK@UnKown?$AA@,8,00
-859e8c,src/Game/Control/script11.cpp,??_C@_0BL@MKJDKGI@COMMAND_TASK_GREET_PARTNER?$AA@,28,00
-88f32c,src/Game/Control/script11.cpp,?PlayAnimScriptCommand@CRunningScript@@QAEXH@Z,52,00
-88f360,src/Game/Control/script11.cpp,?ProcessCommands2100To2199@CRunningScript@@QAECH@Z,76,00
-88f3ac,src/Game/Control/script11.cpp,?ProcessCommands2000To2099@CRunningScript@@QAECH@Z,108,00
-8a4330,src/Game/Control/script11.cpp,_$S2,24,00
-a95160,src/Game/Control/script11.cpp,_MIN_HORIZONTAL_ACCEL,24,00

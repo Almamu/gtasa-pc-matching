@@ -1,7 +1,0 @@
-address,source,symbol,size,fill
-894374,src/Game/Interiors/FurnitureManager.cpp,??0FurnitureSubGroup_c@@QAE@XZ,36,00
-894398,src/Game/Interiors/FurnitureManager.cpp,??1FurnitureSubGroup_c@@QAE@XZ,36,00
-8943bc,src/Game/Interiors/FurnitureManager.cpp,??0FurnitureManager_c@@QAE@XZ,44,00
-8943e8,src/Game/Interiors/FurnitureManager.cpp,??1FurnitureManager_c@@QAE@XZ,44,00
-8a4c7c,src/Game/Interiors/FurnitureManager.cpp,_$S3,12,00
-bab378,src/Game/Interiors/FurnitureManager.cpp,?g_currFurnitureId@@3GA,17024,00

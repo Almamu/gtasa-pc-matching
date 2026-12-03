@@ -41,12 +41,13 @@ headers, the file's end, from tools/postlink/; #4822), then the cl-built SecuROM
 compact exe's post-build steps run no Python (the user's option 2 of 2026-12-03).
 
 The link is LINK 7.0's (--link7 is still accepted and is the same): tools/link7.py links the objects from the
-checked-in response file, link/gta_sa.rsp (link7.link_response, #4816), after compile_placed compiles every file of
-src/ config/ places something of. postlink.py's passes run on LINK's exe and map for the compact exe. LINK's own link
+checked-in response file, link/gta_sa.rsp (link7.link_response, #4816), after compile_placed compiles every unit
+of src/ the canonical projects' Matching has. postlink.py's passes run on LINK's exe and map for the compact exe. LINK's own link
 is the original's layout, with no order taken from anything but the sources (#3750, #4475). The tools read LINK's own
 map of it, build/link7/gta_sa.map (linkmap.py: try-func.py's labels, the symbols files, bss-order.py, modernlink.py's
-names, #4869). When the compact exe doesn't match, compare says where the bytes differ and which of config/'s functions
-and data LINK's map has elsewhere (moved_rows). With --nonmatching, it's link7.py --nonmatching's link of the
+names, #4869). When the compact exe doesn't match, compare says where the bytes differ, by the function of
+config/functions.csv each is in (config/matched/'s functions and config/data/'s data LINK's map had elsewhere were
+named too until #4886). With --nonmatching, it's link7.py --nonmatching's link of the
 non-matching build by LINK, in build/link7/gta_sa_nonmatching.exe, from the checked-in response file as the matching
 link is, with the matching build's objects of asm/, so a matching build has to have been made first.
 
@@ -147,9 +148,6 @@ INCLUDE_FOLDER = ("/I", "-I")
 # a listing's frame line: _name$ or _name$<n> for a local, $T<n> for a front end temporary and tv<n> for one of C2's
 FRAME_SLOT = re.compile(r"^(\S+\$\S*|\$T\d+|tv\d+)\s+= (-?\d+)")
 INCLUDE_LINE = re.compile(rb'^\s*#\s*include\s*["<]([^">]+)[">]', re.M)
-MATCHED = os.path.join(ROOT, "config", "matched")
-# data placed from src/, a section at a time, as config/matched/ places functions (#2746)
-DATA = os.path.join(ROOT, "config", "data")
 # what's compiled and how is the canonical projects' (tools/project.py, #4817: the user's decision of 2026-12-03,
 # "projects as the source"): ide/vs2025/*.vcxproj's Matching configuration has every unit, its project's compiler
 # (MatchingToolchain), the flags (AdditionalOptions, PreprocessorDefinitions, AdditionalIncludeDirectories) and the
@@ -434,18 +432,6 @@ def read_file(path):
         return list(csv.DictReader(f))
 
 
-def read_rows(directory):
-    """Everything in one of the lists, from all of its files."""
-    paths = [os.path.join(folder, name) for folder, _, names in os.walk(directory) for name in names]
-    return [row for path in sorted(paths) for row in read_file(path)]
-
-
-def list_file(directory, source):
-    """A source's file in one of the lists: src/Game/Core/KeyGen.cpp has Game/Core/KeyGen.csv."""
-    relative = os.path.relpath(os.path.join(ROOT, source), os.path.join(ROOT, "src"))
-    return os.path.join(directory, os.path.splitext(relative)[0] + ".csv")
-
-
 def library_slot(address, slots, starts=None):
     """The start of the library slot an address is in (libraries.slots), or None. starts is sorted(slots), for a caller
     that asks of many addresses."""
@@ -454,34 +440,6 @@ def library_slot(address, slots, starts=None):
     if i >= 0 and address < starts[i] + slots[starts[i]][3]:
         return starts[i]
     return None
-
-
-def read_data():
-    """The data sections placed from src/, by address: config/data/<unit>.csv has a row for each, with the source, a
-    symbol defined at its start, its size and what fills the rest of its slot. An asm/ file with a row at its start is
-    replaced by the rows from there to the next file."""
-    return {int(row["address"], 16): row for row in read_rows(DATA)}
-
-
-def data_sources():
-    """The sources config/data/ has a file for, which are linked even with no function placed from them: a unit that
-    holds only data (Menus.cpp, AnimManagerData.cpp) has a file there before data-rows.py places anything of it, with
-    only the header, and its source is the .cpp or .c of that name in src/."""
-    found = set()
-    for folder, _, names in os.walk(DATA):
-        for name in names:
-            path = os.path.join(folder, name)
-            rows = read_file(path)
-            if rows:
-                found.update(row["source"] for row in rows)
-                continue
-            stem = os.path.splitext(os.path.relpath(path, DATA))[0]
-            candidates = [f"src/{stem}{ext}".replace(os.sep, "/") for ext in (".cpp", ".c")]
-            source = next((c for c in candidates if os.path.exists(os.path.join(ROOT, c))), None)
-            if source is None:
-                sys.exit(f"{os.path.relpath(path, ROOT)} has no rows and no source of its name")
-            found.add(source)
-    return found
 
 
 def compile_resources(nonmatching=False):
@@ -529,26 +487,6 @@ def asm_files():
             continue
         found += [f"{folder}/{name}" for name in sorted(os.listdir(path)) if name.endswith(ASM)]
     return found
-
-
-def read_placed(nonmatching=False, rewritten=None):
-    """What's linked from src/, by the address of what it replaces. Drafts only are in a non-matching build. rewritten
-    has the dual and equivalent functions the SecuROM pass gives the compact exe's bytes for (securom.linked): they're
-    placed as matching ones are, for the pass to rewrite after the link (the normal exe keeps them as the link has
-    them)."""
-    rows = read_rows(MATCHED)
-    if nonmatching:
-        return {int(row["address"], 16): row for row in rows}
-    placed = {}
-    for row in rows:
-        address = int(row["address"], 16)
-        if row["status"] == MATCHING:
-            placed[address] = row
-        elif row["status"] in (DUAL, EQUIVALENT) and rewritten and address in rewritten:
-            # the pass writes the whole slot in the compact exe, so only the funclets' fill matters there; the normal
-            # exe has cl's code padded with nops to the slot's end
-            placed[address] = dict(row, fill="90", funclet_fill=rewritten[address]["funclet_fill"])
-    return placed
 
 
 def file_ranges(data):
@@ -1182,22 +1120,14 @@ def compile_sources(jobs):
         return dict(zip(jobs, paths))
 
 
-def draft_compile(rows, fixed):
-    """Whether a file is compiled with NONMATCHING defined for a link: for a draft, and in the non-matching build, as
-    before, for anything that isn't matching."""
-    return any(row["status"] == "nonmatching" or (not fixed and row["status"] != MATCHING) for row in rows)
-
-
 def compile_placed():
     """Compiles every unit of src/ the canonical projects' Matching has (unit_sources), as the matching link has them (into build/src
     for build.py's own run, a folder of the process's own for another tool's: compile_folder), for LINK's link from
-    link/gta_sa.rsp, which names their objects by their stem. A file with a draft has NONMATCHING defined. Returns
-    the folder. (It also readied each object and wrote a linker script for the layout map until #4869.)"""
-    rows_of = collections.defaultdict(list)
-    for row in read_placed(True).values():
-        rows_of[row["source"]].append(row)
-    sources = unit_sources()
-    paths = compile_sources([(source, draft_compile(rows_of[source], True)) for source in sources])
+    link/gta_sa.rsp, which names their objects by their stem. Nothing is compiled with NONMATCHING: the build is the
+    record, and what it places is matching (#4886; a file with a draft of config/matched/ had NONMATCHING defined
+    until then). Returns the folder. (It also readied each object and wrote a linker script for the layout map until
+    #4869.)"""
+    paths = compile_sources([(source, False) for source in unit_sources()])
     failed = [source for (source, _), path in paths.items() if not path]
     if failed:
         sys.exit(f"didn't compile: {', '.join(failed)}")
@@ -1266,52 +1196,7 @@ def compare(output, target, expected):
         # in an earlier function (dat14, 2026-11-21); this says where they are
         for where in describe_offsets(got, different):
             print(f"  {where}")
-    for line in moved_rows():
-        print(line)
     return False
-
-
-def moved_rows(limit=8):
-    """Where LINK's link put what config/ places somewhere else, for a build that doesn't match (#4869): each function
-    of config/matched/ and datum of config/data/ by its name in LINK's map (linkmap.py; a static by its object's), the
-    first `limit` of those that aren't at config/'s address, in config/'s order, and the first file of src/ that has
-    one, which is where the link's order or a size went wrong first. Nothing where the map isn't there."""
-    import archives
-    import linkmap
-
-    if not os.path.exists(linkmap.MATCHING):
-        return []
-    public, local = {}, {}
-    for symbol in linkmap.read(linkmap.MATCHING, statics=True):
-        if not linkmap.is_file(symbol):
-            continue
-        if symbol.static:
-            local.setdefault((linkmap.stem(symbol).lower(), symbol.name), symbol)
-        else:
-            public.setdefault(symbol.name, symbol)
-    moved = []
-    functions = read_rows(MATCHED)
-    rows = functions + list(read_data().values())
-    for i, row in enumerate(rows):
-        address = int(row["address"], 16)
-        stem = archives.stem(row["source"]).lower()
-        symbol = local.get((stem, row["symbol"]), public.get(row["symbol"]))
-        # a function's EH table's row in config/data/ has the function's name, which isn't the table's
-        if symbol is None or symbol.function != (i < len(functions)):
-            continue
-        at = symbol.address
-        if at != address:
-            moved.append((address, at, row))
-    if not moved:
-        return [f"everything config/ places is where it says in {os.path.relpath(linkmap.MATCHING, ROOT)}: what differs "
-                "is inside functions or data, or between them"]
-    moved.sort(key=lambda item: item[0])
-    lines = [f"{len(moved)} of config/'s {len(rows)} functions and data aren't at their address in "
-             f"{os.path.relpath(linkmap.MATCHING, ROOT)}, the first:"]
-    for address, at, row in moved[:limit]:
-        lines.append(f"  {address:x} {row['symbol']} ({row['source']}) is at {at:x} ({at - address:+#x})")
-    lines.append(f"the first file of src/ out of place: {moved[0][2]['source']}")
-    return lines
 
 
 def describe_offsets(image, offsets, limit=8):
@@ -1380,12 +1265,6 @@ def main():
     import securom
 
     table = securom.read_table()
-    problems = securom.stale(table)
-    for problem in problems:
-        print(problem)
-    if problems:
-        open(DOESNT_MATCH, "w").close()
-        sys.exit("tools/securom/securom.csv isn't up to date with config/matched/: run tools/securom.py")
     # SecuROM's sequences and the bytes after a moved function's code come from asm/securom/, not from a game exe
     rewritten = securom.linked(table)
     common = asm_files()

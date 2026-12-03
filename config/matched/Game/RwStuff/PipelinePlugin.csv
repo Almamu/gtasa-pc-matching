@@ -1,8 +1,0 @@
-address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-72fb50,src/Game/RwStuff/PipelinePlugin.cpp,?PipelineConstructor@@YAPAXPAXHH@Z,matching,32,90,,,,
-72fb70,src/Game/RwStuff/PipelinePlugin.cpp,?PipelineCopy@@YAPAXPAXPBXHH@Z,matching,32,90,,,,
-72fb90,src/Game/RwStuff/PipelinePlugin.cpp,?PipelineStreamRead@@YAPAURwStream@@PAU1@HPAXHH@Z,matching,48,90,,,,
-72fbc0,src/Game/RwStuff/PipelinePlugin.cpp,?PipelineStreamGetSize@@YAHPBXHH@Z,matching,16,90,,,,
-72fbd0,src/Game/RwStuff/PipelinePlugin.cpp,?PipelinePluginAttach@@YAHXZ,matching,112,90,,,,
-72fc40,src/Game/RwStuff/PipelinePlugin.cpp,?GetPipelineID@@YA?BIPAURpAtomic@@@Z,matching,16,90,,,,
-72fc50,src/Game/RwStuff/PipelinePlugin.cpp,?SetPipelineID@@YAIPAURpAtomic@@I@Z,matching,32,90,,,,

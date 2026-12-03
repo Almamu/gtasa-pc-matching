@@ -4,7 +4,7 @@ of that key's inputs now.
 
 usage: verify-cache.py [--cache DIR] [--source SOURCE ...] [--includes]
 
-For every file of src/ with a row in config/matched/, with NONMATCHING defined and without, and the /Od compile of each
+For every unit of src/ the canonical projects' Matching has (build.unit_sources), with NONMATCHING defined and without, and the /Od compile of each
 (build.keyed_object), the key is worked out as build.compile_source does. Where the cache has an object under it, the
 file is compiled again, past the cache, into a folder of this run's own, and the two are compared: every section's name,
 flags, bytes and relocations, and every symbol. The timestamp, .debug$S (which has the object's path in it) and .comment
@@ -62,14 +62,10 @@ def what_differs(cached, fresh):
 def build_reads():
     """The (source, nonmatching) compiles build.py's links read: the matching one (both exes'), with what the SecuROM
     pass rewrites, and --nonmatching."""
-    pairs = set()
-    rewritten = {address: row for address, row in securom.read_table().items() if not row["refused"]}
-    for placed, fixed in ((build.read_placed(rewritten=rewritten), True), (build.read_placed(True), False)):
-        rows = {}
-        for row in placed.values():
-            rows.setdefault(row["source"], []).append(row)
-        pairs |= {(source, build.draft_compile(found, fixed)) for source, found in rows.items()}
-    return pairs
+    sources = [source for source in build.unit_sources() if not source.endswith(build.ASM)]
+    # the non-matching build defines NONMATCHING in the files of a dual or equivalent function (link7.nonmatching_objects)
+    rewritten = {row["source"] for row in securom.read_table().values()}
+    return {(source, False) for source in sources} | {(source, source in rewritten) for source in sources}
 
 
 def check(job):
@@ -113,7 +109,7 @@ def main():
     if not options.cache:
         sys.exit("no cache: give --cache or set GTASA_OBJ_CACHE")
     build.COMPILE_CACHE = os.path.join(os.path.abspath(options.cache), "compiled")
-    sources = sorted({row["source"] for row in build.read_rows(build.MATCHED) if not row["source"].endswith(build.ASM)})
+    sources = [source for source in build.unit_sources() if not source.endswith(build.ASM)]
     if options.source:
         wanted = {os.path.relpath(os.path.abspath(s), build.ROOT).replace(os.sep, "/") for s in options.source}
         sources = [s for s in sources if s in wanted]

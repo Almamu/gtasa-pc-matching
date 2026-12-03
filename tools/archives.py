@@ -226,6 +226,34 @@ def build_objects():
     return object_of
 
 
+
+def problems():
+    """Whether link/lib/'s LIB response files, which are RenderWare's archives' source (#4817), and the canonical
+    projects agree: every Matching unit of renderware, zlib and libpng is in exactly one archive, and every member of
+    one is such a unit. A problem a line. gen-ide.py --check runs it (link7.py --check-response did until #4886)."""
+    import collections
+
+    import build
+
+    found = []
+    members = collections.Counter(source for rows in read().values() for member, source in rows
+                                  if member and source.startswith("src/"))
+    for library_name, member in library_members():
+        members[f"{library_name}/{member}"] += 1
+    wanted = collections.Counter()
+    for unit in build.matching_units().values():
+        if unit.project == "renderware" and not unit.path.lower().endswith(".rc"):
+            wanted[unit.path] += 1
+        elif unit.project in ("zlib", "libpng") and unit.toolchain:
+            wanted[f"{unit.project}/{os.path.basename(unit.path).rsplit('.', 1)[0]}.obj"] += 1
+    for name in sorted(set(members) | set(wanted)):
+        if members[name] != wanted[name]:
+            where = "in no archive" if not members[name] else f"in {members[name]} archives"
+            found.append(f"{name} is {where} of link/lib/, and {'a' if wanted[name] else 'no'} Matching unit of "
+                         "ide/vs2025's renderware, zlib or libpng")
+    return found
+
+
 def main():
     for path in build(build_objects()):
         print(f"{os.path.relpath(path, ROOT)}: {len(member_names(path))} members")

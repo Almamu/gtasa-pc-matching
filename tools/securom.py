@@ -497,21 +497,6 @@ def candidates():
 
 
 
-def stale(table):
-    """What doesn't agree between tools/securom/securom.csv and config/matched/'s dual and equivalent rows, which
-    try-func.py --dual and --equivalent write both of."""
-    rows = {int(row["address"], 16): row for row in build.read_rows(build.MATCHED)
-            if row["status"] in (build.DUAL, build.EQUIVALENT)}
-    problems = [f"{address:x} is {rows[address]['status']} and tools/securom/securom.csv has no row for it"
-                for address in sorted(set(rows) - set(table))]
-    problems += [f"tools/securom/securom.csv has {address:x}, which isn't dual or equivalent in config/matched/"
-                 for address in sorted(set(table) - set(rows))]
-    problems += [f"tools/securom/securom.csv has {address:x} as {table[address]['status']}, config/matched/ as "
-                 f"{rows[address]['status']}" for address in sorted(set(table) & set(rows))
-                 if table[address]["status"] != rows[address]["status"]]
-    return problems
-
-
 def passed(table):
     """The addresses the pass gives the compact exe's bytes for, which the matching build links from src/."""
     return {address for address, row in table.items() if not row["refused"]}

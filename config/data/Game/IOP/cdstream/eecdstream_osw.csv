@@ -1,9 +1,0 @@
-address,source,symbol,size,fill
-858a50,src/Game/IOP/cdstream/eecdstream_osw.cpp,??_C@_0CH@MKNGBMDI@?$CFs?3?5failed?5to?5create?5streaming?5t@,40,00
-858a78,src/Game/IOP/cdstream/eecdstream_osw.cpp,??_C@_0CF@FDCEDNDK@?$CFs?3?5failed?5to?5create?5sync?5semaph@,40,00
-858aa0,src/Game/IOP/cdstream/eecdstream_osw.cpp,??_C@_0CH@OCKPGKAE@?$CFs?3?5failed?5to?5create?5stream?5sema@,40,00
-858ac8,src/Game/IOP/cdstream/eecdstream_osw.cpp,??_C@_0M@BGKKCDMN@cdvd_stream?$AA@,12,00
-858ad4,src/Game/IOP/cdstream/eecdstream_osw.cpp,??_C@_08DOGKMGEM@CdStream?$AA@,12,00
-858ae0,src/Game/IOP/cdstream/eecdstream_osw.cpp,??_C@_0BD@ICABBAJI@Signal?5Sema?5Error?6?$AA@,20,00
-858af4,src/Game/IOP/cdstream/eecdstream_osw.cpp,??_C@_0BA@HBDDBMJG@MODELS?2GTA3?4IMG?$AA@,16,00
-8e3fe0,src/Game/IOP/cdstream/eecdstream_osw.cpp,?streamCreateFlags@@3KA,2240,00

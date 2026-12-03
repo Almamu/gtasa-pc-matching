@@ -17,29 +17,24 @@ Everything lives in `src/`, matching or not. Files go by their unit in `config/f
 `src/Game/Core/Entity.cpp`, and `RenderWare/src/bacamera.cpp` is `src/RenderWare/src/bacamera.c`, as RenderWare is C.
 The few functions that were assembly in the original are `.asm` files ([hand-written assembly](#hand-written-assembly)).
 
-- **Matching** functions are linked into both builds.
-- **Drafts** are working code that doesn't match yet, inside `#ifdef NONMATCHING`. Only `build.py --nonmatching` and
-  `try-func.py --draft` define it, so the matching build never sees them and keeps their asm. There's no separate folder
-  for them: a draft sits in its file, next to the functions that match.
+- **Matching** functions are linked into both builds: whatever the matching build places from `src/` is matching.
+- **Drafts** are working code that doesn't match yet, inside `#ifdef NONMATCHING`, which no matching build defines
+  (`try-func.py --flags /DNONMATCHING` compares one). There's no separate folder for them: a draft sits in its file,
+  next to the functions that match.
 - **Anything else** in a file isn't linked at all, so a half-written function can sit there as long as the file
   compiles. Put it under `#ifdef NONMATCHING` too, or the file has to compile with it.
 
-`config/matched/` says which is which, one file per source file (`Game/Core/KeyGen.csv` for
-`src/Game/Core/KeyGen.cpp`), so that work on different ones can't conflict; `try-func.py` writes it. LINK links cl's
-objects by their own names, so nothing else is needed: `config/aliases/` (what compiled code called what was still in
-asm) and `config/labels/` (what asm called what was compiled) were build.py's linker script's, and went after it
-(#4869, #4873).
+The build is the record: LINK's map and PDB of the matching link say what's placed from where (`tools/placed.py`), and
+the 204 dual and equivalent functions have their rows in `tools/securom/securom.csv`. `config/matched/` and
+`config/data/` listed the functions and data placed from `src/`, written by `try-func.py --accept`/`--draft`, until
+#4886; `config/aliases/` and `config/labels/` were build.py's linker script's, and went after it (#4869, #4873).
 
 ## The loop
 
 ```sh
 python3 tools/build.py                                     # once, for the original's bytes: must end in "matches"
-python3 tools/try-func.py src/Game/Core/Entity.cpp         # lists what it compiled to, with their decorated names
-python3 tools/try-func.py src/Game/Core/Entity.cpp 403e90 --symbol '?Foo@CEntity@@QAEXXZ'
-python3 tools/try-func.py src/Game/Core/Entity.cpp 403e90 --symbol '?Foo@CEntity@@QAEXXZ' --accept   # takes its asm
-away
-python3 tools/try-func.py src/Game/Core/Entity.cpp 403e90 --symbol '?Foo@CEntity@@QAEXXZ' --draft    # or keeps it as a
-draft
+python3 tools/try-func.py src/Game/Core/Entity.cpp         # compares every function the link places from it
+python3 tools/try-func.py src/Game/Core/Entity.cpp 403e90  # one, by the map's name (or --symbol '?Foo@CEntity@@QAEXXZ')
 python3 tools/build.py                                     # must still end in "matches"
 ```
 
@@ -66,8 +61,9 @@ void CEntity::Foo()
 #endif
 ```
 
-`--draft` compiles with that defined and records the function. Once it matches, take the `#ifdef` away before
-`--accept`, as accepting goes by the matching build: until then it says the function isn't in the file.
+`try-func.py --flags /DNONMATCHING` compiles with that defined and compares it, recording nothing. Once it matches,
+take the `#ifdef` away: the matching build placing it is what makes it done (`--draft` and `--accept` went with
+config/matched/, #4886).
 
 ```sh
 python3 tools/build.py --nonmatching    # build/gta_sa_nonmatching.exe, with the drafts in
@@ -97,7 +93,7 @@ at 96ab2c, `[ecx*2 + b724de]` for `CPad::TempKeyState`). So a pointer is explain
 symbol it's in or of one within 0x100 bytes of it, or 0x2000 bytes for an indexed operand's displacement
 (gScriptBanksLookup's is 0x1c20 before it).
 
-Sections go wherever they fit here, so drafts can be any size. `--draft` can't tell what a function's references are
+Sections go wherever they fit here, so drafts can be any size. Nothing can tell what a draft's references are
 from bytes that don't match, so the non-matching link stops at what's missing: a name it says nothing defines has to be
 defined in `src/` (rows of `config/aliases/` joined such names until #4869; the folder went with #4873).
 
@@ -143,12 +139,11 @@ name. A fix still can't add a function to a fully matching file for ld's link, a
 
 A few functions were assembly in the original, and no compiler gives them: RenderWare's nine in `_rwcseg`
 (857000-857432) are the SDK's `x86matvc.asm`, `x86matml.asm` and `baprocfp.asm`. Those go in `src/` as `.asm` files,
-which `build.py` assembles with ML as it does `asm/`, and they're placed, compared and accepted like compiled code, as
-`matching`:
+which `build.py` assembles with ML as it does `asm/`, and they're placed and compared like compiled code:
 
 ```sh
-python3 tools/try-func.py src/RenderWare/driver/common/baprocfp.asm             # lists its functions
-python3 tools/try-func.py src/RenderWare/driver/common/baprocfp.asm 857404 --symbol __rwProcessorInitialize --accept
+python3 tools/try-func.py src/RenderWare/driver/common/baprocfp.asm             # compares its functions
+python3 tools/try-func.py src/RenderWare/driver/common/baprocfp.asm 857404 --symbol __rwProcessorInitialize
 ```
 
 **Only where the original was assembly, with the evidence.** Writing a function in asm because cl won't give it is a
@@ -224,10 +219,10 @@ It's compared instruction by instruction. Where the crack rewrote the bytes, an 
 with the same registers, values and references, and a branch has to go to the same instruction; padding doesn't count,
 the two registers of a `test` can be either way round, and `push r1; mov r1, imm; cmp r2, r1; pop r1` counts as cl's
 `cmp r2, imm` ([below](#where-the-rewritten-forms-come-from)). Everything else has to be cl's byte for byte, and
-references are followed as `--accept` follows them. It refuses a function the crack didn't touch, and one that matches
-(`--accept` that). Both builds then link it from `src/` through [SecuROM's re-encoding
-pass](#securoms-re-encoding-pass), so the game is still the same bytes, once `securom.py` has taken it into its table,
-and its asm can go; `try-func.py --all` compares the function again each time. `report.py` counts it as matched, and as
+references are followed as everywhere else. It refuses a function the crack didn't touch, and one that matches
+(which needs no row). Recording it writes its row of `tools/securom/securom.csv` (status, source, symbol, slot, kind,
+ranges, funclets) and runs `securom.py`. Both builds then link it from `src/` through [SecuROM's re-encoding
+pass](#securoms-re-encoding-pass), so the game is still the same bytes, and its asm can go; `try-func.py --all` compares the function again each time. `report.py` counts it as matched, and as
 complete where the pass links it.
 
 ### Where the rewritten forms come from

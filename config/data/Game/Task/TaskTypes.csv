@@ -1,4 +1,0 @@
-address,source,symbol,size,fill
-870dfc,src/Game/Task/TaskTypes.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
-8a5418,src/Game/Task/TaskTypes.cpp,_$S2,24,00
-c19784,src/Game/Task/TaskTypes.cpp,_MIN_HORIZONTAL_ACCEL,28,00

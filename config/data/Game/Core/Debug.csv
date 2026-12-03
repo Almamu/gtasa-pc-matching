@@ -1,4 +1,0 @@
-address,source,symbol,size,fill
-863874,src/Game/Core/Debug.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
-8a4960,src/Game/Core/Debug.cpp,_$S2,24,00
-b71508,src/Game/Core/Debug.cpp,?ms_nCurrentTextLine@CDebug@@2FA,740,00

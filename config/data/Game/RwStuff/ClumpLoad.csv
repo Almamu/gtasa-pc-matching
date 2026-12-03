@@ -1,3 +1,0 @@
-address,source,symbol,size,fill
-8d607c,src/Game/RwStuff/ClumpLoad.cpp,_numberGeometrys,4,00
-c87ae8,src/Game/RwStuff/ClumpLoad.cpp,_gClumpInfo,32,00

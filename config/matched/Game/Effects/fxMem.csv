@@ -1,8 +1,0 @@
-address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-4a9c10,src/Game/Effects/fxMem.cpp,??0FxMemoryPool_c@@QAE@XZ,matching,16,90,,,,
-4a9c20,src/Game/Effects/fxMem.cpp,??1FxMemoryPool_c@@QAE@XZ,matching,16,90,,,,
-4a9c30,src/Game/Effects/fxMem.cpp,?Init@FxMemoryPool_c@@QAEEXZ,matching,80,90,,,,
-4a9c80,src/Game/Effects/fxMem.cpp,?Exit@FxMemoryPool_c@@QAEXXZ,matching,16,90,,,,
-4a9c90,src/Game/Effects/fxMem.cpp,?Reset@FxMemoryPool_c@@QAEXXZ,matching,16,90,,,,
-4a9ca0,src/Game/Effects/fxMem.cpp,?GetMem@FxMemoryPool_c@@QAEPAEHH@Z,matching,48,90,,,,
-4a9cd0,src/Game/Effects/fxMem.cpp,?Optimise@FxMemoryPool_c@@QAEXXZ,matching,32,90,,,,

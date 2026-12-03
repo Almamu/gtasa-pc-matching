@@ -1,4 +1,0 @@
-address,source,symbol,size,fill
-86d298,src/Game/Peds/pedplacement.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
-8a5144,src/Game/Peds/pedplacement.cpp,_$S2,24,00
-c10288,src/Game/Peds/pedplacement.cpp,_MIN_HORIZONTAL_ACCEL,1432,00

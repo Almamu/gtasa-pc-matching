@@ -1,4 +1,0 @@
-address,source,symbol,size,fill
-874dac,src/RenderWare/world/baworld.c,_rcsid,60,00
-8d62d0,src/RenderWare/world/baworld.c,_worldTKList,24,00
-c92528,src/RenderWare/world/baworld.c,__rpWorldListFreeList,44,00

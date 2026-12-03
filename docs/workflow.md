@@ -47,13 +47,15 @@ have none, as they aren't decompiled. All of them are closed: `tools/issues.py`,
 
 ## Done
 
-- A function is done once `tools/try-func.py --accept` takes it, and `tools/build.py` still ends in `matches`.
-- **Work in progress is a draft**: it stays in `src/`, in `#ifdef NONMATCHING` with a comment saying what differs. There's no
-  separate folder for drafts. The asm stays too, and only `--nonmatching` builds link it ([decompiling.md](decompiling.md#non-matching-builds)).
+- A function is done when `tools/build.py` ends in `matches` with it: the build is the record. Whatever it places from
+  `src/` counts as matching (`config/matched/` and `config/data/` listed it, and `try-func.py --accept`/`--draft`
+  wrote them, until #4886). `tools/try-func.py SOURCE` compares a file's functions with the original's as you work.
+- **Work in progress** stays in `src/`, in `#ifdef NONMATCHING` with a comment saying what differs, until it matches;
+  only a build that defines NONMATCHING links it ([decompiling.md](decompiling.md#non-matching-builds)).
 - **Bytes the crack rewrote don't stop a function**: if what differs is only the forms the crack reassembled some functions in,
-  `try-func.py --equivalent` records it as equivalent, and the asm stays what's linked ([decompiling.md](decompiling.md#equivalent-functions)).
-  If VC10 also gives the Steam exe's bytes for it, `--dual` records it as dual, which counts as done ([decompiling.md](decompiling.md#dual-matches)),
-  and the build then links it from `src/` ([decompiling.md](decompiling.md#the-compact-and-normal-exes)).
+  `try-func.py --equivalent` records it as equivalent in `tools/securom/securom.csv` ([decompiling.md](decompiling.md#equivalent-functions)).
+  If VC10 also gives the Steam exe's bytes for it, `--dual` records it as dual ([decompiling.md](decompiling.md#dual-matches)).
+  The build links both from `src/` through the SecuROM pass ([decompiling.md](decompiling.md#the-compact-and-normal-exes)).
 - **Workarounds are marked**: code that matches but probably isn't what the original said gets a `// FAKEMATCH (#N): <why>`
   comment and an issue labelled `cleanup` to find the natural form ([decompiling.md](decompiling.md#workarounds)). They're
   fine to merge: the function counts as matching, and the issue keeps the debt visible. Anyone may open a `cleanup` issue
@@ -65,10 +67,9 @@ have none, as they aren't decompiled. All of them are closed: `tools/issues.py`,
 
 ```sh
 python3 tools/build.py                 # must end in "matches"
-python3 tools/try-func.py --all        # everything accepted still compares clean
-python3 tools/build.py --nonmatching   # the drafts link
+python3 tools/try-func.py --all        # everything the link places still compares clean
+python3 tools/build.py --nonmatching --link-only   # the non-matching build links
 python3 tools/check-relocation.py      # the game still moves
-python3 tools/link7.py --check-response   # link/'s response files are in the order config/ gives
 python3 tools/report.py --summary
 python3 tools/gen-ide.py --check       # if you added, removed or renamed a file (in ide/vs2025's projects): run it without --check
 python3 tools/check-build-tools.py     # if you changed tools/
@@ -87,21 +88,19 @@ What each says:
   (`link/gta_sa.sha256`): it only ends in `matches` if it is. **Normal**, `build/gta_sa_normal.exe`, is LINK's link
   as it is, with no pass, and isn't checked. `build.py --compact` makes only the compact exe. GNU ld linked the build
   by a script until #4477, and #4478 retired it.
-- `try-func.py --all` compares every recorded function against `build/gta_sa_original.exe`: matching ones byte for
-  byte, equivalent and dual ones instruction by instruction where SecuROM rewrote them, and dual ones' VC10 side
+- `try-func.py --all` compares every function the matching link places from `src/` (LINK's map, one name an address:
+  `tools/placed.py`) against `build/gta_sa_original.exe`: matching ones byte for byte, equivalent and dual ones
+  (`tools/securom/securom.csv`) instruction by instruction where SecuROM rewrote them, and dual ones' VC10 side
   against the Steam exe where it and `deps/vc10` are.
-- `build.py --nonmatching` links everything in `src/`, drafts included, wherever it lands, with LINK; there's nothing
-  to compare.
+- `build.py --nonmatching` links everything in `src/` with LINK, wherever it lands; there's nothing to compare.
 - `check-relocation.py` links the matching build again by LINK with a padding object after each object, and every
   byte of the moved exe has to be the original's or a pointer that moved with what it points to: the game can move,
   which the non-matching build and a mod need ([decompiling.md](decompiling.md#non-matching-builds)).
-- `link7.py --check-response` derives the objects' order of `link/gta_sa.rsp` from `config/` alone (the placed
-  functions and data and `config/libraries/`: no link and no map, #4869) and exits 1 if the checked-in one differs, if
-  `config/` places nothing of a file of `src/`, or if `link/lib/`'s archives (their own source since #4817) and the
-  Matching units of `ide/vs2025/`'s renderware, zlib and libpng projects don't agree. The response file is what LINK
-  links by, the order's source of truth, and `config/` the independent account it's held to; `--write-response`
-  writes them after a change that moves an object on purpose ([linking with LINK 7.0](decompiling.md#linking-with-link-70)).
-  It replaced `link7.py --nonmatching --check`, which compared LINK's non-matching link with GNU ld's, in #4478.
+- `link/gta_sa.rsp` is what LINK links by, the order's source of truth; the sha256 proves it. `link7.py
+  --check-response`, which held it to an order derived from `config/matched/` and `config/data/`, was gate 6 until
+  #4886.
+- `gen-ide.py --check` also holds `link/lib/`'s archives (their own source since #4817) to the Matching units of
+  `ide/vs2025/`'s renderware, zlib and libpng projects (archives.problems; `link7.py --check-response` did until #4886).
 - `gen-ide.py --check` says whether `ide/vs2025/`'s projects, the canonical ones (#4817), have every file of `src/`
   as an item and nothing that isn't there, and whether the other IDEs' projects and `ide/matching.targets` are what
   gen-ide.py derives from them ([ide/README.md](../ide/README.md#keeping-them-current)). tools/build.py compiles the
@@ -128,7 +127,7 @@ tree that was checked.
 - **Conflicts are the maintainer's.** They're resolved on the pull request's branch, as a merge commit with `main` whose tree is
   the one that was checked, so the merge brings exactly that. A branch stacked on one that has already landed is applied from its
   own commits only.
-- **What's checked by hand:** pull requests that change more than `src/`, `asm/`, `docs/` and `config/matched/`,
+- **What's checked by hand:** pull requests that change more than `src/`, `asm/` and `docs/`,
   and any with equivalents outside `tools/securom/rewritten.csv` or FAKEMATCHes without a
   `cleanup` issue.
 - **Pads tuned by the maintainer:** some functions only keep their registers with a pad of declarations ahead of them (PedGroup.cpp's

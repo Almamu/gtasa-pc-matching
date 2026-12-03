@@ -1,4 +1,0 @@
-address,source,symbol,size,fill
-862e6c,src/Game/Audio/audiozones.cpp,_MAX_HORIZ_MOUSE_ACCEL,4,00
-8a48e0,src/Game/Audio/audiozones.cpp,_$S2,4,00
-b6dc68,src/Game/Audio/audiozones.cpp,?m_bRenderAudioZones@CAudioZones@@2_NA,4000,00

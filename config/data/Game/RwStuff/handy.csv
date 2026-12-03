@@ -1,4 +1,0 @@
-address,source,symbol,size,fill
-8d60bc,src/Game/RwStuff/handy.cpp,_b_cbsUseLTM,4,00
-c88258,src/Game/RwStuff/handy.cpp,_BoneTranslations,1024,00
-c88658,src/Game/RwStuff/handy.cpp,?bBoneTranslationsExtracted@?1??SkinGetBonePositions@@YAXPAURpClump@@@Z@4_NA,4,00

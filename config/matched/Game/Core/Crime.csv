@@ -1,9 +1,0 @@
-address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-531fc0,src/Game/Core/Crime.cpp,?FindImmediateDetectionRange@CCrime@@SAMW4eCrimeType@@@Z,matching,80,90,,,,
-532010,src/Game/Core/Crime.cpp,?ReportCrime@CCrime@@SAXW4eCrimeType@@PAVCEntity@@PAVCPed@@@Z,matching,544,90,,,,
-84d930,src/Game/Core/Crime.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,
-84d950,src/Game/Core/Crime.cpp,_$E[_HEADER_CONST_1_50],matching,32,90,,,,
-84d970,src/Game/Core/Crime.cpp,_$E[_HEADER_CONST_100_3_6],matching,32,90,,,,
-84d990,src/Game/Core/Crime.cpp,_$E[_GAME_ACCELERATION_CONST],matching,32,90,,,,
-84d9b0,src/Game/Core/Crime.cpp,_$E[_G_fGravity],matching,32,90,,,,
-84d9d0,src/Game/Core/Crime.cpp,_$E[_GAME_VELOCITY_CONST],matching,32,90,,,,

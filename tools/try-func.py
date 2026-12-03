@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
-"""Compiles a source file and compares its functions against the original's, which is how a function gets matched.
+"""Compiles a source file and compares its functions against the original's.
 
-usage: try-func.py SOURCE                                  what it compiled to, and how its recorded functions do
-       try-func.py SOURCE ADDRESS --symbol DECORATED       compare one function
-       try-func.py SOURCE ADDRESS --symbol DECORATED --accept   and if it matches, replace its asm with it
-       try-func.py SOURCE ADDRESS --symbol DECORATED --draft    keep it for --nonmatching builds, leaving the asm alone
-       try-func.py SOURCE --draft                          the same as the first, with what's under NONMATCHING
-       try-func.py SOURCE ADDRESS --symbol DECORATED --equivalent   for one the crack rewrote: record it if it's cl's
-                                                           but for how the crack encoded it, leaving the asm alone
-       try-func.py SOURCE ADDRESS --symbol DECORATED --dual   the same, if VC10 also gives the Steam exe's bytes (dual.py)
-       try-func.py --all                                   check everything in config/matched/
+usage: try-func.py SOURCE                                  every function the matching link places from it
+       try-func.py SOURCE ADDRESS [--symbol DECORATED]     one function (by default the map's name at ADDRESS)
+       try-func.py SOURCE ADDRESS [--symbol DECORATED] --equivalent   for one the crack rewrote: record it in
+                                                           tools/securom/securom.csv if it's cl's but for how the
+                                                           crack encoded it
+       try-func.py SOURCE ADDRESS [--symbol DECORATED] --dual   the same, if VC10 also gives the Steam exe's bytes
+                                                           (dual.py)
+       try-func.py --all                                   every function the matching link places from src/
 
        --flags '/d2inlS100'   try extra compiler flags, which records nothing
        --frame                print the function's stack slots from cl's listing, lowest first
@@ -20,48 +19,45 @@ Each run compiles into a folder of its own under build/tmp, removed when it ends
 read each other's objects: build/src is only ever build.py's (docs/symptoms/2026-11-15-0251-*).
 
 SOURCE can be a .asm file, for a function that was assembly in the original (docs/decompiling.md, hand-written
-assembly): it's assembled as the build does, and compared and accepted as cl's code is.
+assembly): it's assembled as the build does, and compared as cl's code is.
 
-Run build.py first, as the original's bytes and labels come from its output: build/gta_sa_original.exe, the compact
-exe byte for byte, and LINK's map of its link, build/link7/gta_sa.map, whose names are the labels (#4869).
+Run build.py first, as everything compared against is its link's: the original's bytes from
+build/gta_sa_original.exe, the compact exe byte for byte; which function is where, under which name, from LINK's map
+of the link, build/link7/gta_sa.map (#4869); each function's slot and funclets from the link's PDB and build.py's
+objects (tools/placed.py, #4886). Since the exe matches, each is the original's. What's compared is what the link
+places: each function of SOURCE's object at its address in the map (an inline function LINK took from another file's
+object is that file's), one name an address. A function the map doesn't have yet (added or renamed since the last
+build) is listed; build to place it. A function is done when tools/build.py matches: the build is the record, and
+`--accept` and `--draft` went with config/matched/ (#4886), as did the drafts' NONMATCHING compile (`--flags
+/DNONMATCHING` compiles one, recording nothing).
 
 Bytes have to be the same other than what the linker fills in, and that has to be right too: each reference is followed
 to where the original's goes, a function has to go to one address everywhere, and a constant has to hold the same data.
-A function with exception handling is compared with its funclets and table too. Globals can be defined in src/: what's
-linked is the asm's, under the same name, and the definition has to have the same initial value. References in data are
-followed like those in code, so each entry of a vtable has to go to the right function.
+A function with exception handling is compared with its funclets and table too. References in data are followed like
+those in code, so each entry of a vtable has to go to the right function.
 
-Accepting records where it goes in config/matched/, one file per source file, as Game/Core/KeyGen.csv for
-src/Game/Core/KeyGen.cpp, and takes its asm away. LINK links cl's objects by their own names, so nothing else is
-written: the rows of config/aliases/ and config/labels/ it wrote for build.py's linker script went with the script
-(#4869), and the folders with #4873. A draft config/matched/ has already is only compared by --draft, and nothing is written: its row stays as it
-is, the fill too. Comparing, --diff included, writes nothing either; config/ only changes for what's recorded.
+cl names a dynamic initialiser and what it hands atexit _$E<n>, counting through the file, headers included; they're
+recorded in tools/securom/securom.csv by the global they're for, which doesn't change: _$E[?g@@3HA] for the initialiser
+whose last reference to data is g, _$Ed[?g@@3HA] for the function it hands atexit (coff.Object.initialiser_keys). Either
+name works for --symbol.
 
-cl names a dynamic initialiser and what it hands atexit _$E<n>, counting through the file, headers included, so
-they're recorded by the global they're for, which doesn't change: _$E[?g@@3HA] for the initialiser whose last reference
-to data is g, _$Ed[?g@@3HA] for the function it hands atexit (coff.Object.initialiser_keys; one with no data either
-way, as an empty destructor's bare ret, by the file compiled at /Od, build.keyed_object). Either name works for
---symbol, and accepting one writes the key. The function an initialiser hands atexit can have a label named after the
-global or its class (_ZN8CIdleCamD2Ev for gIdleCam's), which the name check takes, and one recorded under a name already
-is that function, whatever its label.
-
-An equivalent function is one tools/securom/rewritten.csv says the crack rewrote (find-rewritten.py), whose bytes are cl's
-but for the forms the crack's assembler chose. It's compared instruction by instruction, only where the crack rewrote
-it, and everything else is held to the bytes as before. There, a push r1; mov r1, imm; cmp r2, r1; pop r1 with nothing
-but padding between is taken for cl's cmp r2, imm, as SecuROM put one for the other (fold_compares). Its row says
-equivalent, and the build still links its asm.
+An equivalent function is one tools/securom/rewritten.csv says the crack rewrote (find-rewritten.py), whose bytes are
+cl's but for the forms the crack's assembler chose. It's compared instruction by instruction, only where the crack
+rewrote it, and everything else is held to the bytes as before. There, a push r1; mov r1, imm; cmp r2, r1; pop r1 with
+nothing but padding between is taken for cl's cmp r2, imm, as SecuROM put one for the other (fold_compares).
 
 A dual function is an equivalent one whose source VC10 also compiles to the Steam re-release's bytes (tools/dual.py says
-how that's compared). Where the crack nopped one of SecuROM's checks (tools/securom/crack-nops.csv, find-rewritten.py), a dual
-function's cl 13 side leaves out the code the check stood for, which the compact exe has nothing of, and its Steam pair
-has to be certain, as VC10's side is then all that vouches for that code (cut_nopped). --all compares its VC10 side only where deps/vc10 and the Steam exe are, and says if it didn't.
-The matching build links dual and equivalent functions from src/, through the SecuROM pass in the compact exe and as
-cl's code in the normal one (build.py): recording a dual one, or anything that changes which functions are dual or
-equivalent, runs securom.py, which writes tools/securom/securom.csv and asm/securom/ again.
-A function in the table has no asm/text/ file any more: once one is recorded and securom.py takes it, its asm can go.
+how that's compared). Where the crack nopped one of SecuROM's checks (tools/securom/crack-nops.csv, find-rewritten.py), a
+dual function's cl 13 side leaves out the code the check stood for, which the compact exe has nothing of, and its Steam
+pair has to be certain, as VC10's side is then all that vouches for that code (cut_nopped). --all compares its VC10 side
+only where deps/vc10 and the Steam exe are, and says if it didn't. A function tools/securom/securom.csv has is compared
+the way its status says. The matching build links dual and equivalent functions from src/, through the SecuROM pass in
+the compact exe and as cl's code in the normal one (build.py): recording one writes its row of the table (status,
+source, symbol, slot, kind, ranges, funclets) and runs securom.py, which writes the rest and asm/securom/ again.
 """
 import argparse
 import bisect
+import collections
 import csv
 import os
 import re
@@ -77,15 +73,12 @@ from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_OP_REG, X86_REG_ESP
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
 import linkmap
+import placed
 import vc7
 import coff
 import dual
 import securom
 
-MATCHED_FIELDS = [
-    "address", "source", "symbol", "status", "size", "fill", "funclets", "funclet_size", "funclet_fill", "funclet_files",
-]
-FUNCTIONS = os.path.join(build.ROOT, "config", "functions.csv")
 # LINK's map of the matching link (linkmap.py), the labels' (#4869)
 MAP = linkmap.MATCHING
 DIR32 = 6
@@ -97,7 +90,6 @@ FLOAT_PREFIX = "__real@"
 FULL_DIFF = False
 CONTEXT = 3
 MATCHING = "matching"
-NONMATCHING = "nonmatching"
 # right but for bytes the crack reassembled, so the asm is what's linked (find-rewritten.py)
 EQUIVALENT = "equivalent"
 REWRITTEN = os.path.join(build.ROOT, "tools", "securom", "rewritten.csv")
@@ -105,7 +97,6 @@ REWRITTEN = os.path.join(build.ROOT, "tools", "securom", "rewritten.csv")
 NOPPED = os.path.join(build.ROOT, "tools", "securom", "crack-nops.csv")
 # equivalent, and VC10's code for it is the Steam exe's byte for byte (dual.py)
 DUAL = "dual"
-FUNCLET = re.compile(r"eh_(?:unwind|handler)_([0-9a-f]+)")
 DECORATED = re.compile(r"\?(\w+)@(?:(\w+)@)?@")
 PLACEHOLDER = re.compile(r"(sub|loc|unk|nullsub|unknown_libname|dummy|C(Task|Event)_[0-9A-Fa-f]+_)_")
 # a virtual known by its class and vtable slot, whose class can be checked even if its name can't
@@ -113,6 +104,26 @@ SLOT = re.compile(r"__m[0-9A-Fa-f]+$")
 # an initialiser's key, and the class of the global in it, as ?gIdleCam@@3VCIdleCam@@A has
 INITIALISER_KEY = re.compile(r"_\$Ed?\[(.+)\]$")
 GLOBAL_CLASS = re.compile(r"@@[23][UV](\w+)@@")
+
+
+class Sizes:
+    """The original's slots, as LINK's link of the matching build has them (tools/placed.py: the next contribution or
+    function): original.sizes[address] is (slot, name) for an address a function starts at in LINK's map, the name the
+    map's. (config/functions.csv's sizes and names until #4886.)"""
+
+    def __init__(self, link, labels, starts):
+        self.link, self.labels, self.starts = link, labels, starts
+
+    def __contains__(self, address):
+        return address in self.starts
+
+    def __getitem__(self, address):
+        if address not in self.starts:
+            raise KeyError(address)
+        return self.link.slot(address), self.labels[address][0]
+
+    def get(self, address, default=None):
+        return self[address] if address in self else default
 
 
 class Original:
@@ -124,36 +135,55 @@ class Original:
             (self.base + s.VirtualAddress, self.base + s.VirtualAddress + s.Misc_VirtualSize, bool(s.Characteristics & coff.WRITE))
             for s in pe.sections
         ]
-        with open(FUNCTIONS) as f:
-            rows = list(csv.DictReader(f))
-        self.sizes = {int(row["address"], 16): (int(row["size"]), row["name"]) for row in rows}
-        # their labels come from Android's libraries, which don't always call them what these do
-        self.libraries = {int(row["address"], 16) for row in rows if row["unit"].startswith("Libraries/")}
-        self.funclets = {}
-        for row in rows:
-            m = FUNCLET.match(row["name"])
-            if m:
-                self.funclets.setdefault(int(m[1], 16), []).append(int(row["address"], 16))
         # the labels by address: the names LINK's map of the matching link has (publics, then statics), as the objects
         # name them (#4869)
         self.labels = {}
+        starts = set()
+        # what isn't src/'s (a library's member, HASP4's asm), whose names the check leaves alone
+        self.libraries = set()
         for symbol in linkmap.read(MAP, statics=True):
             if not linkmap.is_file(symbol):
                 continue
             names = self.labels.setdefault(symbol.address, [])
             if symbol.name not in names:
                 names.append(symbol.name)
+            if symbol.function:
+                starts.add(symbol.address)
+            if not placed.is_source(symbol):
+                self.libraries.add(symbol.address)
         self.addresses = sorted(self.labels)
         self.where = {}
         for address, names in self.labels.items():
             for name in names:
                 self.where.setdefault(name, address)
-        # what's compiled, or proven the same as its asm, under which name: a name that went there is that function
-        self.recorded = {
-            # by the stem of its object, which is what a static's name has in it
-            int(row["address"], 16): (row["source"].replace("/", "_").rsplit(".", 1)[0], row["symbol"])
-            for row in build.read_rows(build.MATCHED) if row["status"] in (MATCHING, EQUIVALENT, DUAL)
-        }
+        self.link = placed.Link(MAP)
+        self.sizes = Sizes(self.link, self.labels, starts)
+        # what the link places from src/ under which name, by the stem of its object (what a static's name has in it):
+        # a name that went there is that function
+        self.recorded = collections.defaultdict(set)
+        self.placed = {}
+        for function in placed.functions(MAP):
+            self.recorded[function.address].add((placed.stem_of(function.source), function.name))
+            self.placed.setdefault((function.source, function.name), function.address)
+
+    def funclets(self, address):
+        """(start, slot) of the funclets of the function the link places at an address, or None: its section's
+        funclets section in build/src's object, where the link placed it."""
+        names = [name for stem, name in self.recorded.get(address, ())]
+        stems = {stem for stem, _ in self.recorded.get(address, ())}
+        for stem in stems:
+            try:
+                obj = self.link.object(stem)
+            except FileNotFoundError:
+                continue
+            index = next((obj.functions()[name] for name in names if name in obj.functions()), None)
+            funclets = obj.funclets(index) if index is not None else None
+            if funclets is None:
+                continue
+            start = self.link.object_sections(stem).get(funclets)
+            if start is not None:
+                return start, self.link.slot(start)
+        return None
 
     def writable(self, address):
         return any(start <= address < end and writable for start, end, writable in self.sections)
@@ -200,8 +230,8 @@ def follow(obj, symbol, target, where, original, targets, homes, problems):
         return
     # one recorded under the same name is that function, whatever its asm's label said
     stable = obj.stable.get(name, name)
-    recorded = original.recorded.get(target)
-    if recorded and recorded[1] == stable and (symbol["storage"] != coff.STATIC or recorded[0] == obj.stem):
+    if any(placed_name in (name, stable) and (symbol["storage"] != coff.STATIC or stem == obj.stem)
+           for stem, placed_name in original.recorded.get(target, ())):
         return
     labels = [label.lstrip("_") for label in original.labels.get(target, [])]
     alternatives = name_parts(stable)
@@ -674,11 +704,9 @@ def compare_equivalent(obj, index, address, size, rewritten, original, targets, 
 
 
 def funclet_range(original, address):
-    """The address of a function's funclets and how far they go, with the files they're in, or None."""
-    starts = sorted(original.funclets.get(address, ()))
-    if not starts:
-        return None
-    return starts[0], sum(original.sizes[start][0] for start in starts), starts
+    """The address of a function's funclets and how far they go, with their start in a list, or None."""
+    found = original.funclets(address)
+    return (found[0], found[1], [found[0]]) if found else None
 
 
 def compare(obj, symbol, address, original, targets, rewritten=None, nopped=None):
@@ -705,77 +733,10 @@ def compare(obj, symbol, address, original, targets, rewritten=None, nopped=None
     return problems
 
 
-def fill_after(original, address, used, size):
-    # a draft of another size can land in the middle of the code, where the byte there isn't padding
-    byte = original.bytes_at(address + used, 1)[0] if used < size else 0x90
-    return f"{byte if byte in PADDING else 0x90:02x}"
-
-
-def rewrite(path, fields, rows):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", newline="") as f:
-        writer = csv.DictWriter(f, fields, lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
-
-
-def asm_path(address):
-    prefix = f"{address:08x}_"
-    for directory in ("text", "rwcseg"):
-        for name in names_in(directory):
-            if name.startswith(prefix):
-                return os.path.join(build.ROOT, "asm", directory, name)
-    return None
-
-
-CACHE = {}
-
-
-def names_in(directory):
-    if directory not in CACHE:
-        # git keeps no empty folder, and asm/rwcseg went when the last of its routines matched
-        path = os.path.join(build.ROOT, "asm", directory)
-        CACHE[directory] = sorted(os.listdir(path)) if os.path.isdir(path) else []
-    return CACHE[directory]
-
-
-def record(obj, symbol, address, source, original, status, matched):
-    """Writes down what the build needs to link a function in place of its asm, its row of config/matched/, and takes
-    the asm away if it matches. (Rows of config/aliases/ and config/labels/ went with build.py's linker script, #4869:
-    LINK links cl's objects by their own names.)"""
-    index = obj.functions()[symbol]
-    size = original.sizes[address][0]
-    used = obj.code_size(index)
-    # an initialiser's number changes with what's above it, and its key doesn't
-    row = {
-        "address": f"{address:x}", "source": source, "symbol": obj.stable.get(symbol, symbol), "status": status, "size": size,
-        "fill": fill_after(original, address, used, size),
-        "funclets": "", "funclet_size": "", "funclet_fill": "", "funclet_files": "",
-    }
-    funclets = obj.funclets(index)
-    known = funclet_range(original, address)
-    files = [address]
-    if funclets is not None and known:
-        start, total, starts = known
-        funclet_used = obj.code_size(funclets)
-        row.update({
-            "funclets": f"{start:x}", "funclet_size": total, "funclet_fill": fill_after(original, start, funclet_used, total),
-            "funclet_files": " ".join(f"{a:x}" for a in starts),
-        })
-        files += starts
-    matched[:] = [r for r in matched if r["address"] != row["address"]] + [row]
-    if status == MATCHING:
-        for start in files:
-            path = asm_path(start)
-            if path:
-                os.remove(path)
-    return []
-
-
 def record_table(obj, symbol, address, source, original, status, rewritten):
     """Writes a function's row of tools/securom/securom.csv, the columns that say which function it is (securom.RECORD:
-    its status, source, symbol, slot, kind and ranges, funclets), keeping what securom.py found for it; or takes its
-    row out when it's no longer dual or equivalent. securom.py is run after, for the rest."""
+    its status, source, symbol, slot, kind and ranges, funclets), keeping what securom.py found for it. securom.py is
+    run after, for the rest. (A function that matches byte for byte needs no row: take it out by hand.)"""
     table = securom.read_table()
     if status in (EQUIVALENT, DUAL):
         kind, ranges = rewritten[address]
@@ -785,10 +746,10 @@ def record_table(obj, symbol, address, source, original, status, rewritten):
             "address": f"{address:x}", "status": status, "source": source, "symbol": obj.stable.get(symbol, symbol),
             "size": f"{original.sizes[address][0]:x}", "kind": kind,
             "ranges": " ".join(f"{low:x}-{high:x}" for low, high in ranges),
-            "funclets": " ".join(f"{start:x}+{original.sizes[start][0]:x}" for start in known[2]) if known else "",
+            "funclets": f"{known[0]:x}+{known[1]:x}" if known else "",
         })
         table[address] = row
-    elif table.pop(address, None) is None:
+    else:
         return
     with open(securom.TABLE, "w", newline="") as f:
         writer = csv.DictWriter(f, securom.FIELDS, lineterminator="\n")
@@ -796,23 +757,12 @@ def record_table(obj, symbol, address, source, original, status, rewritten):
         writer.writerows(table[a] for a in sorted(table))
 
 
-def already_draft(matched, address, source, symbol):
-    """Whether config/matched/ has the function as this draft already: --draft then only compares it, as recording it
-    again would only churn its row (the fill goes by how long the draft compiles to) and add aliases nothing asked for."""
-    return any(
-        int(r["address"], 16) == address and r["status"] == NONMATCHING and r["source"] == source and r["symbol"] == symbol
-        for r in matched
-    )
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("source", nargs="?")
     parser.add_argument("address", nargs="?")
     parser.add_argument("--all", action="store_true")
-    parser.add_argument("--symbol")
-    parser.add_argument("--accept", action="store_true")
-    parser.add_argument("--draft", action="store_true")
+    parser.add_argument("--symbol", help="the function's decorated name (by default the map's at ADDRESS from SOURCE)")
     parser.add_argument("--equivalent", action="store_true",
                         help="record a function the crack rewrote as equivalent, if it's cl's but for how the crack encoded it")
     parser.add_argument("--dual", action="store_true", help="record it as dual, if it's equivalent and VC10's is Steam's")
@@ -820,80 +770,89 @@ def main():
     parser.add_argument("--frame", action="store_true", help="also print the function's stack slots from cl's listing")
     parser.add_argument("--diff", action="store_true", help="show the whole function side by side, not just where it first differs")
     parser.add_argument("--keep", help="also copy the objects it compiled, and --frame's listing, to this folder")
-    options = parser.parse_args()
+    options, unknown = parser.parse_known_args()
+    if {"--accept", "--draft"} & set(unknown):
+        sys.exit("--accept and --draft went with config/matched/ (#4886): a function is done when tools/build.py "
+                 "matches, and the build is the record")
+    if unknown:
+        parser.error(f"unrecognized arguments: {' '.join(unknown)}")
     extra = vc7.split_flags(options.flags)
     global FULL_DIFF
     FULL_DIFF = options.diff
-    if extra and (options.accept or options.draft or options.equivalent or options.dual):
+    if extra and (options.equivalent or options.dual):
         sys.exit("--flags is for trying things, and what it compiles isn't what the build compiles")
-    if options.draft and options.source and not options.address:
-        sys.exit("--draft takes an address, or it records every function in the file as a draft")
-    if options.equivalent and (not options.address or options.accept or options.draft):
-        sys.exit("--equivalent takes an address, and isn't --accept or --draft")
-    if options.dual and (not options.address or options.accept or options.draft or options.equivalent):
-        sys.exit("--dual takes an address, and isn't --accept, --draft or --equivalent")
-    if (options.accept or options.equivalent or options.dual) and os.path.exists(build.LINK_FAILED):
+    if options.equivalent and (not options.address or options.dual):
+        sys.exit("--equivalent takes an address, and isn't --dual")
+    if options.dual and not options.address:
+        sys.exit("--dual takes an address")
+    if (options.equivalent or options.dual) and os.path.exists(build.LINK_FAILED):
         sys.exit("the last link failed, so its labels can't be trusted: get build.py to \"matches\" first")
     if os.path.exists(build.DOESNT_MATCH):
-        if options.accept or options.equivalent or options.dual or options.all:
+        if options.equivalent or options.dual or options.all:
             sys.exit("the last build didn't match, and comparing against it says nothing: get build.py to \"matches\" first")
         print("the last build didn't match, so this compares against that, not the original", file=sys.stderr)
     original = Original()
-    matched = build.read_rows(build.MATCHED)
+    table = securom.read_table()
     rewritten = read_rewritten()
     nopped = read_nopped()
     targets = {}
+    # what the link places from src/, one name an address (placed.by_address), by source: the functions compared
+    placed_by_source = collections.defaultdict(list)
+    for address, function in sorted(placed.by_address(MAP).items()):
+        placed_by_source[function.source].append((address, function.name))
     if options.all:
-        sources = sorted({row["source"] for row in matched})
+        sources = sorted(placed_by_source)
     elif options.source:
         sources = [os.path.relpath(os.path.abspath(options.source), build.ROOT).replace(os.sep, "/")]
     else:
         parser.error("a source file or --all")
     failed = 0
     recorded = 0
-    # the sources a row was recorded for, whose config/matched/ file is written again
-    changed = set()
     # the VC10 side of dual functions, where there's VC10 and the Steam exe to compare it with
-    dual_sides = sorted({row["source"] for row in matched if row["status"] == DUAL and row["source"] in sources})
+    dual_sides = sorted({row["source"] for row in table.values() if row["status"] == DUAL and row["source"] in sources})
     checker = None if dual.missing() or not (dual_sides or options.dual) else dual.Checker()
     skipped = 0
     if options.all:
         # compiled at the same time first, so the loop below finds each in the compile cache
-        build.compile_sources(sorted({(row["source"], row["status"] == NONMATCHING) for row in matched}))
+        build.compile_sources([(source, False) for source in sources])
         if checker:
             checker.prepare(dual_sides)
     for source in sources:
-        objects = {}
+        obj = None
 
-        def compiled(nonmatching):
-            if nonmatching not in objects:
-                path = build.compile_source(os.path.join(build.ROOT, source), nonmatching, extra)
-                if not path:
-                    sys.exit(f"{source} didn't compile, so nothing was compared")
-                if options.keep:
-                    os.makedirs(options.keep, exist_ok=True)
-                    name = os.path.basename(path)[:-4] + (".nonmatching" if nonmatching else "") + ".obj"
-                    shutil.copyfile(path, os.path.join(options.keep, name))
-                objects[nonmatching] = build.keyed_object(os.path.join(build.ROOT, source), path, nonmatching, extra)
-            return objects[nonmatching]
+        def compiled():
+            path = build.compile_source(os.path.join(build.ROOT, source), False, extra)
+            if not path:
+                sys.exit(f"{source} didn't compile, so nothing was compared")
+            if options.keep:
+                os.makedirs(options.keep, exist_ok=True)
+                shutil.copyfile(path, os.path.join(options.keep, os.path.basename(path)))
+            return build.keyed_object(os.path.join(build.ROOT, source), path, False, extra)
 
-        jobs = [(int(r["address"], 16), r["symbol"], r["status"]) for r in matched if r["source"] == source]
+        def status_of(address):
+            row = table.get(address)
+            return row["status"] if row and row["status"] in (EQUIVALENT, DUAL) else MATCHING
+
+        jobs = [(address, name, status_of(address)) for address, name in placed_by_source.get(source, ())]
         if options.address:
-            if not options.symbol:
-                sys.exit("--symbol says which function to compare it against")
             address = int(options.address, 16)
-            # one that's equivalent already is compared that way, unless it's to be accepted
-            was = next((r["status"] for r in matched if int(r["address"], 16) == address), None)
-            equivalent = options.equivalent or (was == EQUIVALENT and not options.accept and not options.dual)
-            both = options.dual or (was == DUAL and not options.accept and not options.equivalent)
-            jobs = [(address, options.symbol, DUAL if both else EQUIVALENT if equivalent else MATCHING)]
-        elif not options.all:
-            obj = compiled(options.draft)
-            # initialisers by their keys only
-            print("\n".join(sorted(set(obj.functions()) - set(obj.stable) - {symbol for _, symbol, _ in jobs})))
+            symbol = options.symbol or next((name for a, name, _ in jobs if a == address), None)
+            if not symbol:
+                sys.exit(f"LINK's map has nothing of {source} at {address:x}: give --symbol")
+            was = status_of(address)
+            status = DUAL if options.dual else EQUIVALENT if options.equivalent else was
+            jobs = [(address, symbol, status)]
+        obj = compiled()
+        if not options.address and not options.all:
+            # what the object has that the last build's map doesn't place from anywhere: a function added or renamed
+            # since, which a build places
+            unplaced = sorted(set(obj.functions()) - set(obj.stable.values())
+                              - {name for (_, name) in original.placed})
+            if unplaced:
+                print(f"not in {os.path.relpath(MAP, build.ROOT)} (run tools/build.py to place them): {' '.join(unplaced)}")
+            if not jobs:
+                print(f"LINK's map places nothing from {source}")
         for address, symbol, status in jobs:
-            # accepting one goes by the matching build, which doesn't define NONMATCHING, so it has to have left its #ifdef
-            obj = compiled(options.draft or (status == NONMATCHING and not options.accept))
             if symbol not in obj.functions():
                 why = obj.missing(symbol)
                 print(f"{symbol} isn't in {source}" + (f": {why}" if why else ""))
@@ -905,7 +864,7 @@ def main():
                 if address not in rewritten:
                     problems = ["the crack didn't rewrite it (tools/securom/rewritten.csv), so it has to match"]
                 elif (options.equivalent or options.dual) and not compare(obj, symbol, address, original, {}):
-                    problems = ["it matches byte for byte: --accept it instead"]
+                    problems = ["it matches byte for byte, so it's matching: it needs no row of tools/securom/securom.csv"]
                 else:
                     # what the crack nopped has nothing to compare cl's code with, so only VC10's side vouches for it
                     gap = nopped.get(address) if status == DUAL else None
@@ -920,60 +879,28 @@ def main():
                     problems = [f"its VC10 side can't be compared: {dual.missing()}"]
                 else:
                     side, skipped = f", VC10 side skipped: {dual.missing()}", skipped + 1
-            # a draft's references can't be told from bytes that don't match
-            if status != NONMATCHING or options.accept:
-                for name, target in targets_now.items():
-                    # the original can keep identical constants in different objects at different addresses
-                    if not name.startswith((STRING_PREFIX, FLOAT_PREFIX)) and targets.setdefault(name, target) != target:
-                        problems.append(f"{name} goes to {target:x}, and to {targets[name]:x} from another function")
+            for name, target in targets_now.items():
+                # the original can keep identical constants in different objects at different addresses
+                if not name.startswith((STRING_PREFIX, FLOAT_PREFIX)) and targets.setdefault(name, target) != target:
+                    problems.append(f"{name} goes to {target:x}, and to {targets[name]:x} from another function")
             verdict = "DIFFERS" if problems else status if status in (EQUIVALENT, DUAL) else "matches"
             print(f"{address:08x} {original.sizes.get(address, (0, '?'))[1]}: {verdict}{side}")
-            if status == NONMATCHING and not options.accept:
-                continue
             for problem in problems:
                 print(f"  {problem}")
             failed += bool(problems)
-            refused = []
-            if options.accept and not problems:
-                refused = record(obj, symbol, address, source, original, MATCHING, matched)
-            elif options.equivalent and not problems:
-                # the asm stays what's linked, and what other code calls it by goes to the asm's labels
-                refused = record(obj, symbol, address, source, original, EQUIVALENT, matched)
-            elif options.dual and not problems:
-                refused = record(obj, symbol, address, source, original, DUAL, matched)
-                recorded += not refused
-            elif options.draft and already_draft(matched, address, source, obj.stable.get(symbol, symbol)):
-                # a draft recorded already is only compared: its row, fill and all, and its aliases stay as they are
-                print(f"  {address:x} is recorded as a draft already, so nothing was written; to record it anew, take its "
-                      f"row out of {os.path.relpath(build.list_file(build.MATCHED, source), build.ROOT)} first")
-                continue
-            elif options.draft:
-                refused = record(obj, symbol, address, source, original, NONMATCHING, matched)
-            else:
-                continue
-            for problem in refused:
-                print(f"  {problem}")
-            failed += bool(refused)
-            if not refused:
-                changed.add(source)
-                if options.accept or options.equivalent or options.dual:
-                    record_table(obj, symbol, address, source, original,
-                                 MATCHING if options.accept else EQUIVALENT if options.equivalent else DUAL, rewritten)
-    # only the files of what was recorded, so that a comparison leaves config/ as it was
-    if changed:
-        for source in sorted(changed):
-            rows = sorted((row for row in matched if row["source"] == source), key=lambda row: int(row["address"], 16))
-            rewrite(build.list_file(build.MATCHED, source), MATCHED_FIELDS, rows)
+            if (options.equivalent or options.dual) and not problems:
+                record_table(obj, symbol, address, source, original, status, rewritten)
+                recorded += 1
     if options.frame and options.symbol:
         path = os.path.join(build.ROOT, sources[0])
-        for offset, name in build.frame_table(path, options.symbol, options.draft, extra, options.keep):
+        for offset, name in build.frame_table(path, options.symbol, False, extra, options.keep):
             print(f"  {offset:6} {name}")
     if not options.all:
         for name, target in sorted(targets.items(), key=lambda item: item[1]):
             print(f"  {name} -> {target:x} {original.label(target)}")
     if skipped:
         print(f"the VC10 side of {skipped} dual functions wasn't compared: {dual.missing()}")
-    if (options.dual and recorded) or securom.stale(securom.read_table()):
+    if recorded:
         # the matching build links the dual and equivalent functions the SecuROM pass gives the compact exe's bytes for
         sys.stdout.flush()
         result = subprocess.run([sys.executable, os.path.join(build.ROOT, "tools", "securom.py")])
@@ -981,7 +908,7 @@ def main():
             print("tools/securom/securom.csv wasn't made again: build.py fails until tools/securom.py is run")
             failed += 1
     print(f"{failed} failed")
-    sys.exit(1 if failed and not options.draft else 0)
+    sys.exit(1 if failed else 0)
 
 
 if __name__ == "__main__":

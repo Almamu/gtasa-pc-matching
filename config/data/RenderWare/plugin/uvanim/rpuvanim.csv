@@ -1,6 +1,0 @@
-address,source,symbol,size,fill
-882e90,src/RenderWare/plugin/uvanim/rpuvanim.c,_rcsid,92,00
-8ded48,src/RenderWare/plugin/uvanim/rpuvanim.c,__rpUVAnimCustomDataFreeListBlockSize,156,00
-8dede4,src/RenderWare/plugin/uvanim/rpuvanim.c,??_C@_06IPMF@UVAnim?$AA@,8,00
-c978f4,src/RenderWare/plugin/uvanim/rpuvanim.c,__rpUVAnimCustomDataFreeList,12,00
-c9b8d0,src/RenderWare/plugin/uvanim/rpuvanim.c,_RpUVAnimMaterialGlobals,16,00

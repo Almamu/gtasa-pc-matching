@@ -1,5 +1,0 @@
-address,source,symbol,size,fill
-858b7c,src/Game/Collision/ColModel.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
-858b88,src/Game/Collision/ColModel.cpp,__real@3c000000,4,00
-8a4050,src/Game/Collision/ColModel.cpp,_$S2,24,00
-96553c,src/Game/Collision/ColModel.cpp,_MIN_HORIZONTAL_ACCEL,24,00

@@ -1,9 +1,0 @@
-address,source,symbol,size,fill
-859bc0,src/Game/Control/record.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
-859bcc,src/Game/Control/record.cpp,__real@3c010204,4,00
-859bd0,src/Game/Control/record.cpp,??_C@_08MIHHENMA@CARREC?$CFd?$AA@,12,00
-859bdc,src/Game/Control/record.cpp,??_C@_08BKBCBBKF@carrec?$CFd?$AA@,12,00
-859be8,src/Game/Control/record.cpp,??_C@_0BK@DPGAEMIF@That?8s?5a?5really?5big?5step?6?$AA@,28,00
-88eb04,src/Game/Control/record.cpp,?InterpolateInfoForCar@CVehicleRecording@@SAXPAVCVehicle@@PAVCVehicleStateEachFrame@@M@Z,52,00
-8a4280,src/Game/Control/record.cpp,_$S2,24,00
-97d670,src/Game/Control/record.cpp,?PlayBackStreamingIndex@CVehicleRecording@@2PAHA,8156,00

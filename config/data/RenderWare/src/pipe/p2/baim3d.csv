@@ -1,4 +1,0 @@
-address,source,symbol,size,fill
-884570,src/RenderWare/src/pipe/p2/baim3d.c,_rcsid,68,00
-c97968,src/RenderWare/src/pipe/p2/baim3d.c,__rwIm3DGlobals,4,00
-c9c078,src/RenderWare/src/pipe/p2/baim3d.c,__rwIm3DModule,8,00

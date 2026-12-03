@@ -1,4 +1,0 @@
-address,source,symbol,size,fill
-86b958,src/Game/jpeg/jpeg.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
-8a4ec4,src/Game/jpeg/jpeg.cpp,_$S2,24,00
-bd0160,src/Game/jpeg/jpeg.cpp,?pDst@@3PAIA,207420,00

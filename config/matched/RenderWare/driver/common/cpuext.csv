@@ -1,7 +1,0 @@
-address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-80d680,src/RenderWare/driver/common/cpuext.c,__rwCPUGetCPUName,matching,1376,90,,,,
-80dbe0,src/RenderWare/driver/common/cpuext.c,__rwCPUHaveMMX,matching,96,90,,,,
-80dc40,src/RenderWare/driver/common/cpuext.c,__rwCPUHaveSSE,matching,96,90,,,,
-80dca0,src/RenderWare/driver/common/cpuext.c,__rwCPUHaveSSE2,matching,96,90,,,,
-80dd00,src/RenderWare/driver/common/cpuext.c,__rwCPUHave3DNow,matching,144,90,,,,
-80dd90,src/RenderWare/driver/common/cpuext.c,__rwCPUGetOSName,matching,544,90,,,,

@@ -1,5 +1,0 @@
-address,source,symbol,size,fill
-88469c,src/RenderWare/src/batextur.c,_rcsid,84,00
-8e23cc,src/RenderWare/src/batextur.c,_textureTKList,64,00
-c97904,src/RenderWare/src/batextur.c,??_C@_00A@?$AA@,4,00
-c97b28,src/RenderWare/src/batextur.c,__rwTexDictionaryFreeList,84,00

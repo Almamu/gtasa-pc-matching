@@ -1,5 +1,0 @@
-address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-5da640,src/Game/Pipes/MBR/CustomPipelinesCommon.cpp,?D3D9RenderNotLit@@YAXPAURxD3D9ResEntryHeader@@PAURxD3D9InstanceData@@@Z,matching,96,90,,,,
-5da6a0,src/Game/Pipes/MBR/CustomPipelinesCommon.cpp,?D3D9RenderPreLit@@YAXPAURxD3D9ResEntryHeader@@PAURxD3D9InstanceData@@IPAURwTexture@@@Z,matching,240,90,,,,
-5da790,src/Game/Pipes/MBR/CustomPipelinesCommon.cpp,?SetSurfacePropertiesWithSpecular@@YAHPBURwSurfaceProperties@@PBURwRGBA@@IMM@Z,matching,816,90,,,,
-5daac0,src/Game/Pipes/MBR/CustomPipelinesCommon.cpp,?RestoreSurfaceProperties@@YAXXZ,matching,32,90,,,,

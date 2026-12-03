@@ -398,14 +398,27 @@ def cl13_side(tf, original, rewritten, obj, symbol, address, nopped=None):
     return ("DIFFERS" if problems else "equivalent"), problems, names
 
 
+def placed_rows():
+    """{address: {"source", "symbol", "status"}} of what the matching link places from src/ (tools/placed.py, one name
+    an address), each function's status tools/securom/securom.csv's (dual, equivalent) or matching: config/matched/'s
+    rows until #4886."""
+    import placed
+    import securom
+
+    table = securom.read_table()
+    return {address: {"source": f.source, "symbol": f.name,
+                      "status": table[address]["status"] if address in table else build.MATCHING}
+            for address, f in placed.by_address().items()}
+
+
 def one(options):
     tf = try_func()
     address = int(options.address, 16)
     source = os.path.relpath(os.path.abspath(options.source), build.ROOT).replace(os.sep, "/")
-    rows = {int(r["address"], 16): r for r in build.read_rows(build.MATCHED)}
+    rows = placed_rows()
     symbol = options.symbol or (rows[address]["symbol"] if address in rows else None)
     if not symbol:
-        sys.exit("no config/matched row for it: give --symbol")
+        sys.exit("LINK's map of the matching link has nothing from src/ at it: give --symbol")
     why = missing()
     if why:
         sys.exit(why)
@@ -453,13 +466,13 @@ def mapped(options):
     if why:
         sys.exit(why)
     steam_map = read_map()
-    rows = {int(r["address"], 16): r for r in build.read_rows(build.MATCHED)}
+    rows = placed_rows()
     original = tf.Original()
     rewritten = tf.read_rewritten()
     nopped = tf.read_nopped()
     steam = Steam()
     functions = {a: pair for a, pair in sorted(steam_map.items()) if pair[2] != LIGHT}
-    jobs = sorted({(rows[a]["source"], rows[a]["status"] == tf.NONMATCHING) for a in functions if a in rows})
+    jobs = sorted({(rows[a]["source"], False) for a in functions if a in rows})
     cl13 = build.compile_sources(jobs)
     ours = compile_sources(jobs)
     results = []
@@ -469,7 +482,7 @@ def mapped(options):
         if not row:
             results.append((address, name, "asm only", "", []))
             continue
-        job = (row["source"], row["status"] == tf.NONMATCHING)
+        job = (row["source"], False)
         status = row["status"]
         if not cl13[job]:
             results.append((address, name, "cl 13 didn't compile", status, []))

@@ -1,7 +1,0 @@
-address,source,symbol,size,fill
-859008,src/Game/Audio/AEScriptAudioEntity.cpp,__real@41900000,4,00
-85f3b8,src/Game/Audio/AEScriptAudioEntity.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
-85f3c4,src/Game/Audio/AEScriptAudioEntity.cpp,__real@c3000000,4,00
-8933e0,src/Game/Audio/AEScriptAudioEntity.cpp,?PlayLoadedMissionAudio@CAEScriptAudioEntity@@QAEXE@Z,36,00
-8a47a4,src/Game/Audio/AEScriptAudioEntity.cpp,_$S2,24,00
-b62c8c,src/Game/Audio/AEScriptAudioEntity.cpp,_MIN_HORIZONTAL_ACCEL,28,00

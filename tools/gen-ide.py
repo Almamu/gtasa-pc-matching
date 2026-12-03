@@ -50,6 +50,7 @@ import uuid
 from xml.sax.saxutils import escape
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import archives  # noqa: E402
 import build  # noqa: E402
 import project as canonical  # noqa: E402
 import libraries  # noqa: E402
@@ -1748,7 +1749,8 @@ def main():
             if not check:
                 os.remove(path)
     stale = [f"ide/{name}" for name in stale]
-    problems = canonical_problems()
+    # and link/lib/'s archives against the canonical projects' units (archives.problems)
+    problems = canonical_problems() + archives.problems()
     # the libraries' prepared copies the IDE projects and build.py compile (thirdparty/prepared/, #4817)
     stale += libsource.write_copies(check)
     if check:

@@ -1,3 +1,0 @@
-address,source,symbol,size,fill
-874d60,src/RenderWare/world/pipe/p2/mbr/wrldpipe.c,_rcsid,76,00
-c9251c,src/RenderWare/world/pipe/p2/mbr/wrldpipe.c,_D3D9OldRestoreDeviceCallback,12,00

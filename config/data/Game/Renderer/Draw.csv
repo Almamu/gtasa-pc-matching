@@ -1,5 +1,0 @@
-address,source,symbol,size,fill
-8725b0,src/Game/Renderer/Draw.cpp,_MAX_HORIZ_MOUSE_ACCEL,4,00
-8a56e8,src/Game/Renderer/Draw.cpp,_$S2,4,00
-8d5038,src/Game/Renderer/Draw.cpp,?ms_fFOV@CDraw@@1MA,4,00
-c3ef90,src/Game/Renderer/Draw.cpp,_gnNumMLO,40,00

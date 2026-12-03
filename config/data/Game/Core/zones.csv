@@ -1,9 +1,0 @@
-address,source,symbol,size,fill
-86505c,src/Game/Core/zones.cpp,_MAX_HORIZ_MOUSE_ACCEL,4,00
-865060,src/Game/Core/zones.cpp,__real@3ada740e,4,00
-865064,src/Game/Core/zones.cpp,??_C@_06GEIMIIFO@THEMAP?$AA@,8,00
-86506c,src/Game/Core/zones.cpp,??_C@_07OBKAIMOL@SAN_AND?$AA@,8,00
-8a4bd0,src/Game/Core/zones.cpp,_$S2,4,00
-ba1900,src/Game/Core/zones.cpp,?TotalNumberOfMapZones@CTheZones@@2GA,20000,00
-ba6720,src/Game/Core/zones.cpp,?CountSeconds@?1??Update@CTheZones@@SAXXZ@4IA,4,00
-ba6724,src/Game/Core/zones.cpp,?$S3@?1??Update@CTheZones@@SAXXZ@4IA,4,00

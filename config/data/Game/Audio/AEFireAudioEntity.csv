@@ -1,7 +1,0 @@
-address,source,symbol,size,fill
-859ce4,src/Game/Audio/AEFireAudioEntity.cpp,__real@c1f00000,4,00
-85f100,src/Game/Audio/AEFireAudioEntity.cpp,__real@41880000,4,00
-8931e8,src/Game/Audio/AEFireAudioEntity.cpp,?PlayFireSounds@CAEFireAudioEntity@@AAEXHAAVCVector@@@Z,36,00
-89320c,src/Game/Audio/AEFireAudioEntity.cpp,?PlayWaterSounds@CAEFireAudioEntity@@AAEXHAAVCVector@@@Z,36,00
-8ae598,src/Game/Audio/AEFireAudioEntity.cpp,?gfFireFrequencyVariations@@3PAMA,20,00
-b612ec,src/Game/Audio/AEFireAudioEntity.cpp,?m_snLastFireFrequencyIndex@CAEFireAudioEntity@@0CA,4,00

@@ -1,4 +1,0 @@
-address,source,symbol,size,fill
-874c9c,src/RenderWare/world/bageomet.c,_rcsid,64,00
-8d628c,src/RenderWare/world/bageomet.c,_geometryTKList,24,00
-c924e0,src/RenderWare/world/bageomet.c,_geometryModule,8,00

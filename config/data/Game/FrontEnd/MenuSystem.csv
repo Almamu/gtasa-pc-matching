@@ -1,6 +1,0 @@
-address,source,symbol,size,fill
-8665b0,src/Game/FrontEnd/MenuSystem.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
-8665bc,src/Game/FrontEnd/MenuSystem.cpp,__real@3f051eb8,4,00
-894350,src/Game/FrontEnd/MenuSystem.cpp,?FillGridWithCarColours@CMenuSystem@@CAXE@Z,36,00
-8a4c08,src/Game/FrontEnd/MenuSystem.cpp,_$S2,24,00
-ba82d8,src/Game/FrontEnd/MenuSystem.cpp,?MenuNumber@@3PAPAVCSelectableMenu@@A,40,00

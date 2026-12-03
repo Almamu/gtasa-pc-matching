@@ -1,7 +1,0 @@
-address,source,symbol,size,fill
-872938,src/Game/Renderer/glass.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
-872944,src/Game/Renderer/glass.cpp,__real@436b0000,4,00
-8a57d8,src/Game/Renderer/glass.cpp,_$S2,28,00
-8d5cd8,src/Game/Renderer/glass.cpp,_CoorsWithTriangle,120,00
-c71b18,src/Game/Renderer/glass.cpp,?TempBufferVerticesStoredReflection@@3HA,5264,00
-c72fa8,src/Game/Renderer/glass.cpp,?LastTimeGlassBroken@?1??BreakGlassPhysically@CGlass@@SAXVCVector@@M@Z@4IA,8,00

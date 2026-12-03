@@ -1,4 +1,0 @@
-address,source,symbol,size,fill
-874e28,src/RenderWare/world/balight.c,_rcsid,60,00
-8d62f8,src/RenderWare/world/balight.c,_lightTKList,32,00
-c925b4,src/RenderWare/world/balight.c,__rpLightFreeList,44,00

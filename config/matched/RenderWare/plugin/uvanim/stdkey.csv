@@ -1,5 +1,0 @@
-address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-7cc810,src/RenderWare/plugin/uvanim/stdkey.c,_RpUVAnimKeyFrameInit,matching,96,90,,,,
-7cc870,src/RenderWare/plugin/uvanim/stdkey.c,_RpUVAnimKeyFrameStreamRead,matching,176,90,,,,
-7cc920,src/RenderWare/plugin/uvanim/stdkey.c,_RpUVAnimKeyFrameStreamWrite,matching,176,90,,,,
-7cc9d0,src/RenderWare/plugin/uvanim/stdkey.c,_RpUVAnimKeyFrameStreamGetSize,matching,32,90,,,,

@@ -1,3 +1,0 @@
-address,source,symbol,size,fill
-884840,src/RenderWare/driver/d3d9/d3d92drend.c,_rcsid,104,00
-c980e0,src/RenderWare/driver/d3d9/d3d92drend.c,_UseOwnVertexBuffer,24,00

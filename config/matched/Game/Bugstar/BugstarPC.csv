@@ -1,3 +1,0 @@
-address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-509640,src/Game/Bugstar/BugstarPC.cpp,?Init@CBugstarPC@@UAEXXZ,matching,16,90,,,,
-509650,src/Game/Bugstar/BugstarPC.cpp,?ReadConfigData@CBugstarPC@@UAEXXZ,matching,112,90,,,,

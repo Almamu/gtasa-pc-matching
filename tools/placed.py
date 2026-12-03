@@ -179,7 +179,7 @@ class Link:
                   for parts in self.parts.values() for number, offset, length, _, _ in parts if length}
         self.function_starts = sorted({f.address for f in functions(map_path)})
         self.starts = sorted(starts)
-        self._data = None
+        self._objects, self._placed, self._map_symbols = {}, {}, None
 
     @staticmethod
     def pdb_of(map_path):
@@ -217,35 +217,55 @@ class Link:
 
     def sections(self):
         """{(stem, section index): address} of every section of build/src's objects the link placed."""
-        if self._data is None:
-            self._data = self._place()
-        return self._data[0]
+        found = {}
+        for name in sorted(os.listdir(self.objects_folder)):
+            if name.lower().endswith(".obj"):
+                stem = name[:-4]
+                found.update({(stem, index): address for index, address in self.object_sections(stem).items()})
+        return found
 
     def objects(self):
-        if self._data is None:
-            self._data = self._place()
-        return self._data[1]
+        """{stem: coff.Object} of the objects sections() read."""
+        return self._objects
 
-    def _place(self):
-        publics, statics = {}, {}
-        for symbol in linkmap.read(self.map_path, statics=True):
-            if not linkmap.is_file(symbol):
-                continue
-            if symbol.static:
-                statics.setdefault((linkmap.stem(symbol).lower(), symbol.name), symbol)
-            else:
-                publics.setdefault(symbol.name, symbol)
+    def object(self, stem):
+        """build/src's object of a stem (coff.Object), read once."""
+        if stem not in self._objects:
+            self._objects[stem] = coff.Object(os.path.join(self.objects_folder, stem + ".obj"))
+        return self._objects[stem]
 
-        def target(obj, symbol):
+    def _symbols(self):
+        if self._map_symbols is None:
+            publics, statics = {}, {}
+            for symbol in linkmap.read(self.map_path, statics=True):
+                if not linkmap.is_file(symbol):
+                    continue
+                if symbol.static:
+                    statics.setdefault((linkmap.stem(symbol).lower(), symbol.name), symbol)
+                else:
+                    publics.setdefault(symbol.name, symbol)
+            self._map_symbols = publics, statics
+        return self._map_symbols
+
+    def object_sections(self, stem):
+        """{section index: address} of the sections of build/src's object of a stem the link placed: by its PDB
+        contribution (size, bytes' CRC, kind), anchored by a symbol of the map in it, identical ones told apart by where
+        their relocations go in LINK's exe, then in the object's order."""
+        if stem in self._placed:
+            return self._placed[stem]
+        publics, statics = self._symbols()
+        obj = self.object(stem)
+
+        def target(symbol):
             if symbol["storage"] == EXTERNAL:
                 return publics.get(symbol["name"])
             return statics.get((obj.stem.lower(), symbol["name"]))
 
-        def agrees(obj, index, address):
+        def agrees(index, address):
             # where its relocations go in LINK's exe is where they should, for every target the map has
             section = obj.sections[index]
             for offset, number, kind in section["relocations"]:
-                found = target(obj, obj.symbols[number])
+                found = target(obj.symbols[number])
                 if found is None or kind not in (DIR32, REL32):
                     continue
                 addend = struct.unpack_from("<i", section["data"], offset)[0]
@@ -255,66 +275,60 @@ class Link:
                     return False
             return True
 
-        placed, objects = {}, {}
-        for name in sorted(os.listdir(self.objects_folder)):
-            if not name.lower().endswith(".obj"):
+        placed = {}
+        lower = obj.stem.lower()
+        free = collections.defaultdict(list)
+        for number, offset, length, characteristics, check in sorted(self.parts.get(lower, ())):
+            free[length, check, characteristics & KIND].append(self.pe_sections[number - 1][0] + offset)
+        # a section with a symbol the map has is where the map says, or another object's copy (None)
+        anchors = {}
+        for symbol in obj.symbols.values():
+            if symbol["section"] <= 0 or symbol["storage"] not in (EXTERNAL, STATIC):
                 continue
-            obj = coff.Object(os.path.join(self.objects_folder, name))
-            objects[obj.stem] = obj
-            stem = obj.stem.lower()
-            free = collections.defaultdict(list)
-            for number, offset, length, characteristics, check in sorted(self.parts.get(stem, ())):
-                free[length, check, characteristics & KIND].append(self.pe_sections[number - 1][0] + offset)
-            # a section with a symbol the map has is where the map says, or another object's copy (None)
-            anchors = {}
-            for symbol in obj.symbols.values():
-                if symbol["section"] <= 0 or symbol["storage"] not in (EXTERNAL, STATIC):
+            found = target(symbol)
+            if found is not None:
+                own = linkmap.stem(found).lower() == lower
+                anchors.setdefault(symbol["section"] - 1, found.address - symbol["value"] if own else None)
+        groups = collections.defaultdict(list)
+        for index, section in enumerate(obj.sections):
+            if section["name"] == ".drectve" or section["name"].startswith(".debug") or section["flags"] & REMOVE:
+                continue
+            check = 0 if section["flags"] & UNINITIALIZED else crc(section["data"])
+            groups[len(section["data"]), check, section["flags"] & KIND].append(index)
+        # what's associated with a COMDAT (its funclets, its exception table) is placed only with it, so those last
+        ordered = sorted(groups.items(), key=lambda item: any(obj.sections[i]["parent"] is not None for i in item[1]))
+        for key, indices in ordered:
+            left = list(free.get(key, ()))
+            rest = []
+            for index in indices:
+                parent = obj.sections[index]["parent"]
+                if parent is not None and placed.get(parent) is None:
                     continue
-                found = target(obj, symbol)
-                if found is not None:
-                    index = symbol["section"] - 1
-                    own = linkmap.stem(found).lower() == stem
-                    anchors.setdefault(index, found.address - symbol["value"] if own else None)
-            groups = collections.defaultdict(list)
-            for index, section in enumerate(obj.sections):
-                if section["name"] == ".drectve" or section["name"].startswith(".debug") or section["flags"] & REMOVE:
+                if index in anchors:
+                    if anchors[index] is not None:
+                        placed[index] = anchors[index]
+                        if anchors[index] in left:
+                            left.remove(anchors[index])
                     continue
-                check = 0 if section["flags"] & UNINITIALIZED else crc(section["data"])
-                groups[len(section["data"]), check, section["flags"] & KIND].append(index)
-            # what's associated with a COMDAT (its funclets, its exception table) is placed only with it, so those last
-            ordered = sorted(groups.items(), key=lambda item: any(obj.sections[i]["parent"] is not None for i in item[1]))
-            for key, indices in ordered:
-                left = list(free.get(key, ()))
-                rest = []
-                for index in indices:
-                    parent = obj.sections[index]["parent"]
-                    if parent is not None and placed.get((obj.stem, parent)) is None:
-                        continue
-                    if index in anchors:
-                        if anchors[index] is not None:
-                            placed[obj.stem, index] = anchors[index]
-                            if anchors[index] in left:
-                                left.remove(anchors[index])
-                        continue
-                    rest.append(index)
-                if len(rest) > 1 and len(rest) == len(left):
-                    # identical sections, told apart by where their relocations go
-                    fits = {index: [a for a in left if agrees(obj, index, a)] for index in rest}
-                    progress = True
-                    while progress:
-                        progress = False
-                        for index in list(rest):
-                            candidates = [a for a in fits[index] if a in left]
-                            if len(candidates) == 1:
-                                placed[obj.stem, index] = candidates[0]
-                                left.remove(candidates[0])
-                                rest.remove(index)
-                                progress = True
-                # the rest in order: LINK keeps an object's sections of one kind in its order
-                if len(rest) == len(left):
-                    for index, address in zip(rest, left):
-                        placed[obj.stem, index] = address
-        return placed, objects
+                rest.append(index)
+            if len(rest) > 1 and len(rest) == len(left):
+                # identical sections, told apart by where their relocations go
+                fits = {index: [a for a in left if agrees(index, a)] for index in rest}
+                progress = True
+                while progress:
+                    progress = False
+                    for index in list(rest):
+                        candidates = [a for a in fits[index] if a in left]
+                        if len(candidates) == 1:
+                            placed[index] = candidates[0]
+                            left.remove(candidates[0])
+                            rest.remove(index)
+                            progress = True
+            # the rest in order: LINK keeps an object's sections of one kind in its order
+            if len(rest) == len(left):
+                placed.update(zip(rest, left))
+        self._placed[stem] = placed
+        return placed
 
     def data(self):
         """Every data section of build/src's objects the link placed, as Datums by the symbol at its start (an

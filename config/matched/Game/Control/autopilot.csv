@@ -1,9 +1,0 @@
-address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-41b8b0,src/Game/Control/autopilot.cpp,?GetRegion@CLinkAddress@@QBEIXZ,matching,16,90,,,,
-41b8c0,src/Game/Control/autopilot.cpp,?GetIndex@CLinkAddress@@QBEIXZ,matching,16,90,,,,
-41b8d0,src/Game/Control/autopilot.cpp,?GetCoorsX@CCarPathLink@@QAEMXZ,matching,32,90,,,,
-41b8f0,src/Game/Control/autopilot.cpp,?GetCoorsY@CCarPathLink@@QAEMXZ,matching,32,90,,,,
-41b910,src/Game/Control/autopilot.cpp,?IsRegionLoaded@CPathFind@@QAE_NVCLinkAddress@@@Z,matching,32,90,,,,
-41b930,src/Game/Control/autopilot.cpp,?FindLinkPointer@CPathFind@@QAEPAVCCarPathLink@@VCLinkAddress@@@Z,matching,32,90,,,,
-41b950,src/Game/Control/autopilot.cpp,?RemoveOnePathNode@CAutoPilot@@QAEXXZ,matching,48,90,,,,
-41b980,src/Game/Control/autopilot.cpp,?ModifySpeed@CAutoPilot@@QAEXM@Z,matching,752,90,,,,

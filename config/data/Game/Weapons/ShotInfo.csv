@@ -1,4 +1,0 @@
-address,source,symbol,size,fill
-872c04,src/Game/Weapons/ShotInfo.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
-8a596c,src/Game/Weapons/ShotInfo.cpp,_$S2,24,00
-c89628,src/Game/Weapons/ShotInfo.cpp,?ms_afRandTable@CShotInfo@@0PAMA,4504,00

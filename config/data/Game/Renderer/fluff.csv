@@ -1,9 +1,0 @@
-address,source,symbol,size,fill
-872884,src/Game/Renderer/fluff.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
-872890,src/Game/Renderer/fluff.cpp,__real@c5228000,4,00
-872894,src/Game/Renderer/fluff.cpp,__real@4521e000,4,00
-872898,src/Game/Renderer/fluff.cpp,__real@bea00000,4,00
-8a1aa8,src/Game/Renderer/fluff.cpp,?Update@CEscalator@@QAEXXZ,44,00
-8a57a8,src/Game/Renderer/fluff.cpp,_$S2,28,00
-8d5890,src/Game/Renderer/fluff.cpp,?ScrollCharSet@@3PAEA,840,00
-c6e980,src/Game/Renderer/fluff.cpp,?fluffUnreferencedWords@@3PAHA,11560,00

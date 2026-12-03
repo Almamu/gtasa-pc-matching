@@ -1,8 +1,0 @@
-address,source,symbol,size,fill
-86c854,src/Game/Peds/PedIK.cpp,_MAX_HORIZ_MOUSE_ACCEL,84,00
-895cf4,src/Game/Peds/PedIK.cpp,?PitchForSlope@CPedIK@@QAEXXZ,60,00
-8a507c,src/Game/Peds/PedIK.cpp,_$S2,24,00
-8d22b4,src/Game/Peds/PedIK.cpp,?ms_headInfo@CPedIK@@0ULimbMovementInfo@@A,160,00
-8d2354,src/Game/Peds/PedIK.cpp,?bTestMoveNeck@?BG@??RotateTorsoForArm@CPedIK@@QAEXABVCVector@@@Z@4_NA,4,00
-c0afc0,src/Game/Peds/PedIK.cpp,?TEST_ABS_FOR_HIPS@?CJ@??PitchForSlope@CPedIK@@QAEXXZ@4_NA,4,00
-c0afc4,src/Game/Peds/PedIK.cpp,_MIN_HORIZONTAL_ACCEL,28,00

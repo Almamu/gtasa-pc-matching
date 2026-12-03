@@ -1,7 +1,0 @@
-address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-7cc9f0,src/RenderWare/plugin/uvanim/linear.c,_RpUVAnimLinearKeyFrameApply,matching,80,90,,,,
-7cca40,src/RenderWare/plugin/uvanim/linear.c,_RpUVAnimLinearKeyFrameInterpolate,matching,128,90,,,,
-7ccac0,src/RenderWare/plugin/uvanim/linear.c,_RpUVAnimLinearKeyFrameBlend,matching,112,90,,,,
-7ccb30,src/RenderWare/plugin/uvanim/linear.c,_RpUVAnimLinearKeyFrameMulRecip,matching,176,90,,,,
-7ccbe0,src/RenderWare/plugin/uvanim/linear.c,_RpUVAnimLinearKeyFrameAdd,matching,112,90,,,,
-7ccc50,src/RenderWare/plugin/uvanim/linear.c,_RpUVAnimLinearKeyFrameDataInitFromMatrix,matching,48,90,,,,

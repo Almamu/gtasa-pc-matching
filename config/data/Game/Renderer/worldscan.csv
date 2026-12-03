@@ -1,4 +1,0 @@
-address,source,symbol,size,fill
-872a94,src/Game/Renderer/worldscan.cpp,_MAX_HORIZ_MOUSE_ACCEL,4,00
-8a58b8,src/Game/Renderer/worldscan.cpp,_$S2,4,00
-c81598,src/Game/Renderer/worldscan.cpp,?ExtraBlocksY@@3PAHA,40,00

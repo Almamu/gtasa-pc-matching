@@ -1,4 +1,0 @@
-address,source,symbol,size,fill
-872510,src/Game/VU/CustomGrassPipe/PlantSurfPropMgr.cpp,_MAX_HORIZ_MOUSE_ACCEL,4,00
-8a56ac,src/Game/VU/CustomGrassPipe/PlantSurfPropMgr.cpp,_$S2,4,00
-c38070,src/Game/VU/CustomGrassPipe/PlantSurfPropMgr.cpp,?m_SurfPropPtrTab@CPlantSurfPropMgr@@0PAPAUCPlantSurfProp@@A,7792,00

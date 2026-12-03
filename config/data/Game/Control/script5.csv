@@ -1,9 +1,0 @@
-address,source,symbol,size,fill
-859f44,src/Game/Control/script5.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
-859f50,src/Game/Control/script5.cpp,__real@3ec90fdb,4,00
-88f5f4,src/Game/Control/script5.cpp,?CleanUpThisPed@CTheScripts@@SAXPAVCPed@@@Z,60,00
-8a43c0,src/Game/Control/script5.cpp,_$S2,24,00
-8a61d4,src/Game/Control/script5.cpp,_DbgLineColour,4,00
-a951f8,src/Game/Control/script5.cpp,?aTempColPoints@?1??ClearSpaceForMissionEntity@CTheScripts@@SAXABVCVector@@PAVCEntity@@@Z@4PAVCColPoint@@A,1408,00
-a95778,src/Game/Control/script5.cpp,?$S13@?1??ClearSpaceForMissionEntity@CTheScripts@@SAXABVCVector@@PAVCEntity@@@Z@4IA,4,00
-a9577c,src/Game/Control/script5.cpp,_MIN_HORIZONTAL_ACCEL,24,00

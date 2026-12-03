@@ -1,8 +1,0 @@
-address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-53cb00,src/Game/Core/General.cpp,?LimitAngle@CGeneral@@SAMM@Z,matching,80,90,,,,
-53cb50,src/Game/Core/General.cpp,?LimitRadianAngle@CGeneral@@SAMM@Z,matching,144,90,,,,
-53cbe0,src/Game/Core/General.cpp,?GetRadianAngleBetweenPoints@CGeneral@@SAMMMMM@Z,matching,144,90,,,,
-53cc70,src/Game/Core/General.cpp,?GetATanOfXY@CGeneral@@SAMMM@Z,matching,336,90,,,,
-53cdc0,src/Game/Core/General.cpp,?GetNodeHeadingFromVector@CGeneral@@SAGMM@Z,matching,112,90,,,,
-53ce30,src/Game/Core/General.cpp,?SolveQuadratic@CGeneral@@SA_NMMMAAM0@Z,matching,112,90,,,,
-53cea0,src/Game/Core/General.cpp,?GetAngleBetweenPoints@CGeneral@@SAMMMMM@Z,matching,48,90,,,,

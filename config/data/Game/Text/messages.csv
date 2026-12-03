@@ -1,5 +1,0 @@
-address,source,symbol,size,fill
-870f44,src/Game/Text/messages.cpp,_MAX_HORIZ_MOUSE_ACCEL,4,00
-8a5488,src/Game/Text/messages.cpp,_$S2,4,00
-8d3000,src/Game/Text/messages.cpp,?TextColourTable@@3PAIA,56,00
-c1a570,src/Game/Text/messages.cpp,?PreviousBriefs@CMessages@@2PAVCPreviousMessage@@A,2372,00

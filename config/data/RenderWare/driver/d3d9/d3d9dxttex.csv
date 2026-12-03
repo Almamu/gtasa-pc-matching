@@ -1,4 +1,0 @@
-address,source,symbol,size,fill
-887bd0,src/RenderWare/driver/d3d9/d3d9dxttex.c,_DDSPF_DXT1,392,00
-8e240c,src/RenderWare/driver/d3d9/d3d9dxttex.c,??_C@_06ONKE@?$CInull?$CJ?$AA@,8,00
-8e2b24,src/RenderWare/driver/d3d9/d3d9dxttex.c,??_C@_04FEKP@?4dds?$AA@,8,00

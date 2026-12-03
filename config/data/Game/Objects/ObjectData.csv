@@ -1,4 +1,0 @@
-address,source,symbol,size,fill
-866fd8,src/Game/Objects/ObjectData.cpp,_MAX_HORIZ_MOUSE_ACCEL,4,00
-8a4db4,src/Game/Objects/ObjectData.cpp,_$S2,4,00
-bb4a90,src/Game/Objects/ObjectData.cpp,?ms_aObjectInfo@CObjectData@@2PAVCObjectInfo@@A,12808,00

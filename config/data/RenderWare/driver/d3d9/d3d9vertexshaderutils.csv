@@ -1,4 +1,0 @@
-address,source,symbol,size,fill
-875370,src/RenderWare/driver/d3d9/d3d9vertexshaderutils.c,_rcsid,160,00
-8d7390,src/RenderWare/driver/d3d9/d3d9vertexshaderutils.c,_D3D9Transform,256,00
-c94c30,src/RenderWare/driver/d3d9/d3d9vertexshaderutils.c,_D3D9ViewProjTransform,80,00

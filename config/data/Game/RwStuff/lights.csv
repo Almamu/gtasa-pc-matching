@@ -1,5 +1,0 @@
-address,source,symbol,size,fill
-872b0c,src/Game/RwStuff/lights.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
-8a5908,src/Game/RwStuff/lights.cpp,_$S2,24,00
-8d60c0,src/Game/RwStuff/lights.cpp,?FullLight@@3URwRGBAReal@@A,40,00
-c8865c,src/Game/RwStuff/lights.cpp,_originalDirectionalColour,204,00

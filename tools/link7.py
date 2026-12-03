@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Links the game with VS.NET 2002's LINK.EXE 7.0, as the original was linked (#3736; docs/decompiling.md#linking-with-link-70),
-from the checked-in response file link/gta_sa.rsp, and checks that file against config/.
+from the checked-in response file link/gta_sa.rsp.
 
 usage: link7.py --matching [--compact]
        link7.py --nonmatching [--fixes]
-       link7.py --check-response | --write-response
 
 What LINK is given is what the original's linker was given, as far as the tree has it, all in link/gta_sa.rsp, each
 path from build/link7/, where LINK runs:
@@ -16,7 +15,7 @@ path from build/link7/, where LINK runs:
   (HASP4's code, the data at c9e000) as ML's objects (build.py assembles them), libjpeg's objects (the original has
   them among the game's) and the resources as rc.exe's .res. An object's place is where its first function of its own
   is in the original (an inline copy can be another object's, as LINK keeps a COMDAT from the first object that has
-  it); one with no code goes after the object whose data comes just before its own (config_order). LINK orders the
+  it); one with no code goes after the object whose data comes just before its own. LINK orders the
   output sections by their first object, code first, so HASP4's _TEXT_HA (data) going ahead of RenderWare's
   baprocfp.asm gives the original's .text, _rwcseg, .rdata, .data, _TEXT_HA, _rwdseg, .rsrc.
 - **Libraries as archives**, which LINK pulls members out of as it resolves names, after the objects: RenderWare's 13
@@ -39,13 +38,12 @@ postlink.py's passes as build.py runs them,
 for build/link7/gta_sa_original.exe, the compact exe (the SecuROM pass over every dual and equivalent function), held
 to link/gta_sa.sha256; build/link7/gta_sa_normal.exe, the normal exe, is LINK's own link as it is, with no pass and
 no check (the user's ruling of 2026-12-02, #4822). With --compact, only the first. It prints `matches` and exits 0
-only if the compact exe matches; otherwise it says where it differs (build.py's compare, with the first of config/'s
-functions and data LINK's map has elsewhere) or which pass refused the link, and exits 1. build.py links the same way
+only if the compact exe matches; otherwise it says where it differs (build.py's compare) or which pass refused the link, and exits 1. build.py links the same way
 (link_response, #4477), after compiling src/ (build.compile_placed).
 
 --nonmatching links the non-matching build with LINK (#3749) from the checked-in response file, as the matching link
-is (link_nonmatching, #4869): the objects build.py --nonmatching compiles (NONMATCHING defined in every file with
-something not matching) in place of cl's matching ones, on the command line and in RenderWare's archives, in the
+is (link_nonmatching, #4869): the objects build.py --nonmatching compiles (NONMATCHING defined in the files of a dual or
+equivalent function, tools/securom/securom.csv's) in place of cl's matching ones, on the command line and in RenderWare's archives, in the
 response file's order, and no SecuROM pass, header or IAT patch. It writes build/link7/gta_sa_nonmatching.exe and its
 map, and the exe's symbols file from that map, build/link7/gta_sa_nonmatching.symbols.txt (linksymbols.py, #4750).
 A C or C++ file of src/ nothing is placed from, which the matching build hasn't got (a file someone added: a mod's),
@@ -55,20 +53,11 @@ files need nothing in config/.
 The IDE projects' Matching links without this: matching.targets (vs2010, vs2025) and VS.NET 2002's solution
 (ide/vs2002/) run LIB and LINK on link/'s response files themselves (ide/README.md, #4821).
 
---check-response holds link/'s files, which the link reads, to config/ (#4869). **The response file is the order's
-source of truth**: it's what LINK links by, and the build's match proves it. config/ describes the original
-independently of it, and this derives from config/ alone (no link, no map: config_order) the objects on LINK's command
-line in the original's order, each by its first function of its own in config/matched/ (cl's objects say which are
-inline copies), else after the object whose contributions in config/matched/, config/data/ or config/libraries/ come
-just before its own, as LINK lays out each section group object by object, with what's left in asm/ and libjpeg's
-members among them. link/lib/'s LIB response files are the archives' own source (#4817): it reads them back and
-writes them again (their form), and holds their members to ide/vs2025's projects (archive_problems). It writes them into
-build/link7/derived/ and fails if the checked-in ones differ, or if config/ places nothing of a file of src/: one of
-the checks before a pull request. The response file's flags and libraries are its own (nothing in config/ says them:
-the build's match does), and link/weak/'s weak externals are kept as they are, each after the object it was after
-(which names need one is LINK's to say, by failing). After a change that moves an object on purpose (a new file of
-src/, with its rows), --write-response writes them. Until #4869 it derived them from build.py's layout map with a
-trial link.
+**The response file is the order's source of truth**: it's what LINK links by, and the build's match proves it. A new
+file of src/ goes in it (and in the canonical projects) by hand. Until #4886, `--check-response` (a gate) derived it
+and link/lib/'s LIB response files from config/matched/, config/data/, config/libraries/ and config/archives.csv
+(config_order) and held the checked-in ones to that, and `--write-response` wrote them: the bookkeeping it was derived
+from went, and the sha256 already proves the order.
 
 The tools read LINK's own map of the matching link (build/link7/gta_sa.map, linkmap.py) for names and addresses:
 try-func.py, linksymbols.py, export-symbols.py, bss-order.py, build.py's mismatch report, modernlink.py. Until #4869,
@@ -76,33 +65,22 @@ build.py also wrote a GNU ld script of the layout and its map (build/obj/gta_sa.
 and this had a measurement mode against it (--emulate-order, --emulate-copies, --order-file, --objects, --compare;
 the measurements are in docs/decompiling.md), which went with it once LINK's link matched from the sources' order.
 """
-import bisect
 import collections
-import difflib
 import glob
 import os
 import re
 import shutil
-import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import archives as archives_  # noqa: E402
 import build  # noqa: E402
-import coff  # noqa: E402
 import libraries  # noqa: E402
 import vc7  # noqa: E402
 
 ROOT = build.ROOT
 OUT = os.path.join(build.BUILD, "link7")
 OUTPUT = os.path.join(OUT, "gta_sa.exe")
-CODE = (".text", "_rwcseg")
-# where the game's funclets (.text$x) start, after LIBCMT's last member (mbtoupr.obj's _mbctoupper at 8370d0): an
-# object whose only code is from there is ranked by its data (config_order)
-FUNCLETS = 0x837170
-# the original's output sections and where each starts, for config_order
-OUTPUT_SECTIONS = [(".text", 0x401000), ("_rwcseg", 0x857000), (".rdata", 0x858000), (".data", 0x8a4000),
-                   (".bss", 0x8e3ee0), ("_TEXT_HA", 0xc9e000), ("_rwdseg", 0xcaf000), (".rsrc", 0xcb0000)]
 ASM_SOURCES = sorted(os.path.relpath(p, ROOT).replace(os.sep, "/") for p in glob.glob(os.path.join(ROOT, "src", "**", "*.asm"), recursive=True))
 # /DEBUG, as the original was linked (#3736): LINK writes the debug directory first in the .rdata group (858380, 0x1c
 # bytes) and the CodeView record in .rdata$debug, between the .rdata group and .rdata$r (88df44): RSDS, the GUID, the
@@ -161,34 +139,6 @@ RESPONSE = os.path.join(ROOT, "link", "gta_sa.rsp")
 WEAK_SOURCES = os.path.join(ROOT, "link", "weak")
 # RenderWare's archives' LIB response files (response_objects, #4817), each run from build/link7/
 LIB_RESPONSES = os.path.join(ROOT, "link", "lib")
-DERIVED = os.path.join(OUT, "derived")
-
-
-def section_symbols(data):
-    """Each section's definition (its aux: COMDAT selection, associated section) and the external a COMDAT defines at
-    its start, as ({section: selection}, {section: name})."""
-    count = struct.unpack_from("<H", data, 2)[0]
-    table, symbols = struct.unpack_from("<II", data, 8)
-    strings = table + symbols * coff.SYMBOL_SIZE
-    flags = [struct.unpack_from("<I", data, 20 + i * 40 + 36)[0] for i in range(count)]
-    selection, defines = {}, {}
-    i = 0
-    while i < symbols:
-        offset = table + i * coff.SYMBOL_SIZE
-        value, section = struct.unpack_from("<Ih", data, offset + 8)
-        storage, aux = data[offset + 16], data[offset + 17]
-        if storage == coff.STATIC and aux and section > 0:
-            selection.setdefault(section - 1, data[offset + coff.SYMBOL_SIZE + 14])
-        elif storage == coff.EXTERNAL and section > 0 and not value and flags[section - 1] & coff.LNK_COMDAT:
-            raw = data[offset:offset + 8]
-            if raw[:4] == b"\0\0\0\0":
-                start = strings + struct.unpack_from("<I", raw, 4)[0]
-                name = data[start:data.index(b"\0", start)].decode("latin-1")
-            else:
-                name = raw.rstrip(b"\0").decode("latin-1")
-            defines.setdefault(section - 1, name)
-        i += 1 + aux
-    return selection, defines
 
 
 def library_order(ours, others, loose):
@@ -259,29 +209,6 @@ def lib_responses():
         return {}
     return {name: read_response(os.path.join(LIB_RESPONSES, name))
             for name in sorted(os.listdir(LIB_RESPONSES)) if name.endswith(".rsp")}
-
-
-def lib_response_lines(archive, rows, out):
-    """An archive's LIB response file as derive_response writes it from archives.read()'s rows: /OUT, an archive
-    taken whole first (d3dx9.lib, d3d9.lib: LIB puts a library's members first), then the objects last first, as LIB
-    writes them in the reverse of its command line's order (archives.py). A file of src/ is cl's object
-    (..\\src\\<stem>.obj) or ML's (asm\\<stem>.obj), a library's member the object thirdparty_objects compiles
-    (<library>\\<member>); member names are those paths."""
-    def local(path):
-        return os.path.relpath(path, OUT).replace(os.sep, "\\")
-
-    lines = ["/NOLOGO", "/MACHINE:X86", f"/OUT:{out}"]
-    lines += [f'"{local(archives_.whole_path(source))}"' for member, source in rows if not member]
-    objects = []
-    for member, source in rows:
-        if not member:
-            continue
-        if source.startswith("src/"):
-            folder = "asm" if source.endswith(".asm") else "..\\src"
-            objects.append(f'"{folder}\\{archives_.stem(source)}.obj"')
-        else:
-            objects.append(f'"{source}\\{member}"')
-    return lines + objects[::-1]
 
 
 def thirdparty_objects(inputs):
@@ -399,265 +326,15 @@ def link_response(compiled_folder=None, name="", edit=None, compiled=None):
     return output
 
 
-def output_section(address):
-    """The original's output section an address is in (OUTPUT_SECTIONS)."""
-    return OUTPUT_SECTIONS[bisect.bisect_right([start for _, start in OUTPUT_SECTIONS], address) - 1][0]
-
-
-def inline_names(path):
-    """The externals cl's object defines in a COMDAT of selection 2 (any one): the inline functions, whose copy in an
-    object isn't that object's own."""
-    with open(path, "rb") as f:
-        selection, defines = section_symbols(f.read())
-    return {name for index, name in defines.items() if selection.get(index) == 2}
-
-
-def linked_asm():
-    """What's still linked from asm/ (HASP4's code, the data at c9e000): every file of asm/ but SecuROM's bytes
-    (asm/securom/, which postlink.py's pass writes), by its object's name."""
-    return sorted(os.path.basename(path)[:-4] for path in glob.glob(os.path.join(ROOT, "asm", "*", "*.asm"))
-                  if os.path.basename(os.path.dirname(path)) != "securom")
-
-
-def config_contributions():
-    """What config/ says each object has where, as (output section, address, object) with the object as the response
-    file names it: the functions and funclets config/matched/ places from each file of src/ and the data config/data/
-    places, the files left in asm/ at their addresses, the resources at .rsrc's start, and libjpeg's members where
-    config/libraries/ has their code and data (the libraries LINK takes members of from an archive aren't on its command
-    line: RenderWare's, libpng's and zlib's in RenderWare's archives, deps/' own). Also gives each object of src/'s own
-    functions' addresses (not its inline copies: inline_names), and the files of src/ config/ places nothing of."""
-    found, own = [], collections.defaultdict(list)
-    rows_of = collections.defaultdict(list)
-    for row in build.read_placed(True).values():
-        rows_of[row["source"]].append(row)
-    data_of = collections.defaultdict(list)
-    for row in build.read_data().values():
-        data_of[row["source"]].append(row)
-    empty = []
-    for source in sorted(set(rows_of) | build.data_sources()):
-        stem = archives_.stem(source)
-        if source.endswith(".asm"):
-            name = f"asm\\{stem}.obj"
-            inline = set()
-        else:
-            name = f"..\\src\\{stem}.obj"
-            raw = os.path.join(build.SRC_OBJ, stem + ".obj")
-            if not os.path.exists(raw):
-                sys.exit(f"no {os.path.relpath(raw, ROOT)}: run tools/build.py first, as which of a file's functions are "
-                         "its own and which inline copies is cl's object's to say")
-            inline = inline_names(raw)
-        if not rows_of[source] and not data_of[source]:
-            empty.append(source)
-        for row in rows_of[source]:
-            address = int(row["address"], 16)
-            found.append((output_section(address), address, name))
-            if row["symbol"] not in inline and address < FUNCLETS:
-                own[name].append(address)
-            if row["funclets"]:
-                found.append((".text", int(row["funclets"], 16), name))
-        for row in data_of[source]:
-            address = int(row["address"], 16)
-            found.append((output_section(address), address, name))
-    for stem in linked_asm():
-        address = int(stem[:8], 16)
-        found.append((output_section(address), address, f"..\\obj\\{stem}.obj"))
-    found.append((".rsrc", OUTPUT_SECTIONS[-1][1], "..\\rsrc\\gta_sa.res"))
-    taken = archives_.library_members()
-    for start, (library, member, *_) in libraries.slots().items():
-        row = libraries.libraries()[library]
-        if row["path"].startswith("thirdparty/") and (library, member) not in taken:
-            found.append((output_section(start), start, f"{library}\\{member}"))
-    return found, own, empty
-
-
-def config_order():
-    """The objects on LINK's command line in the original's order, from config/ alone (config_contributions): by their
-    first function of their own in its code, else by their first contribution; one with no code right after the
-    object whose contributions come just before its own in any output section, as LINK lays out each section group
-    object by object. Ties go by the order of the objects' names, as build.py's layout map's objects' did (#4478).
-    RenderWare's objects aren't among them: they're its archives' members, in link/lib/'s response files. Returns the
-    order and the files of src/ config/ places nothing of, which config/ gives no place."""
-    contributions, own, empty = config_contributions()
-    first = {}
-    for section, address, name in contributions:
-        # .text's funclets and initialisers (from FUNCLETS) come after all of the objects' code, in their own group: an
-        # object whose only code is there (an initialiser, as scriptdebug.cpp's) is ranked by its data
-        if section in CODE and not (section == ".text" and address >= FUNCLETS):
-            first[name] = min(first.get(name, 1 << 40), address)
-    for name in first:
-        if own.get(name):
-            first[name] = min(own[name])
-    rank = dict(first)
-    by_section = collections.defaultdict(list)
-    for section, address, name in contributions:
-        by_section[section].append((address, name))
-    for items in by_section.values():
-        last = 0
-        for _, name in sorted(items):
-            if name in first:
-                last = first[name]
-            else:
-                rank[name] = max(rank.get(name, 0), last + 0.5)
-    archived = {f"..\\src\\{archives_.stem(source)}.obj" for source in archives_.sources()}
-    archived |= {f"asm\\{archives_.stem(source)}.obj" for source in archives_.sources()}
-    order = sorted((name for name in rank if name not in archived), key=lambda name: (rank[name], sort_key(name)))
-    return order, empty
-
-
-def sort_key(name):
-    """An object's name as build.py's layout map named it, which config_order's ties went by (#4478): cl's objects
-    under build/src/, asm/'s and the resources' under build/obj/, libjpeg's members as build/obj/libraries/libjpeg/
-    <their index among the library's members>-<member>."""
-    parts = name.split("\\")
-    if parts[:2] == ["..", "src"]:
-        return "build/src/" + parts[2]
-    if parts[:2] == ["..", "obj"]:
-        return "build/obj/" + parts[2]
-    if parts[:2] == ["..", "rsrc"]:
-        return "build/obj/gta_sa.res.obj"
-    library, member = parts
-    members = sorted({m for l, m, *_ in libraries.slots().values() if l == library})
-    return f"build/obj/libraries/{library}/{members.index(member):03d}-{member}"
-
-
 def is_library(line):
     return line.strip('"').lower().endswith(".lib")
 
 
-def derive_response():
-    """The response file and link/lib/'s LIB response files as config/ gives them, written to build/link7/derived/:
-    the gate's check of the checked-in ones (--check-response; --write-response writes them into link/). The response
-    file is the checked-in one's flags and libraries, which nothing in config/ says (the build's match is their check),
-    with its objects in config_order's order, each weak external of link/weak/ still right after the object it was
-    after; link/lib/'s are written again from what archives.read() reads of them (lib_response_lines), which holds
-    their form (archive_problems holds their members to the projects). Returns the response file's text, {weak
-    external file's name: its text} (link/weak/'s, as they are: which names need one is LINK's to say, which it does
-    by failing) and {LIB response file's name: its text}, or exits with the files of src/ config/ gives no place."""
-    current = read_response(RESPONSE)
-    order, empty = config_order()
-    if empty:
-        sys.exit("config/ places nothing of " + ", ".join(empty) + ", so it gives no place on LINK's command line: "
-                 "a file of src/ needs a row in config/matched/ or config/data/")
-    flags = [line for line in current if line.startswith("/")]
-    weak_after, previous = collections.defaultdict(list), None
-    for line in current:
-        if line.startswith('"weak\\'):
-            weak_after[previous].append(line)
-        elif not line.startswith("/") and not is_library(line):
-            previous = line.strip('"')
-    objects = []
-    for name in order:
-        objects.append(f'"{name}"')
-        objects += weak_after.pop(name, [])
-    for left in weak_after.values():
-        objects += left
-    result = flags + objects + [line for line in current if is_library(line)]
-    text = "\n".join(result) + "\n"
-    libs = {}
-    for archive, rows in archives_.read().items():
-        libs[archive + ".rsp"] = lib_response_lines(archive, rows, f"archives\\{archive}.lib")
-        if f'"archives\\again\\{archive}.lib"' in result:
-            libs[archive + "-again.rsp"] = lib_response_lines(archive, rows, f"archives\\again\\{archive}.lib")
-    libs = {name: "\n".join(rows) + "\n" for name, rows in libs.items()}
-    weak = folder_texts(WEAK_SOURCES)
-    shutil.rmtree(DERIVED, ignore_errors=True)
-    os.makedirs(os.path.join(DERIVED, "lib"))
-    for name, body in libs.items():
-        with open(os.path.join(DERIVED, "lib", name), "w") as f:
-            f.write(body)
-    with open(os.path.join(DERIVED, "gta_sa.rsp"), "w") as f:
-        f.write(text)
-    return text, weak, libs
-
-
-def folder_texts(folder):
-    if not os.path.isdir(folder):
-        return {}
-    texts = {}
-    for name in sorted(os.listdir(folder)):
-        with open(os.path.join(folder, name)) as f:
-            texts[name] = f.read()
-    return texts
-
-
-def archive_problems():
-    """Whether link/lib/'s LIB response files, which are RenderWare's archives' source (#4817), and the canonical
-    projects agree: every Matching unit of renderware, zlib and libpng is in exactly one archive, and every member of
-    one is such a unit. A problem a line."""
-    import build
-
-    problems = []
-    members = collections.Counter(source for rows in archives_.read().values() for member, source in rows
-                                  if member and source.startswith("src/"))
-    for library_name, member in archives_.library_members():
-        members[f"{library_name}/{member}"] += 1
-    wanted = collections.Counter()
-    for unit in build.matching_units().values():
-        if unit.project == "renderware" and not unit.path.lower().endswith(".rc"):
-            wanted[unit.path] += 1
-        elif unit.project in ("zlib", "libpng") and unit.toolchain:
-            wanted[f"{unit.project}/{os.path.basename(unit.path).rsplit('.', 1)[0]}.obj"] += 1
-    for name in sorted(set(members) | set(wanted)):
-        if members[name] != wanted[name]:
-            where = "in no archive" if not members[name] else f"in {members[name]} archives"
-            problems.append(f"{name} is {where} of link/lib/, and {'a' if wanted[name] else 'no'} Matching unit of "
-                            "ide/vs2025's renderware, zlib or libpng")
-    return problems
-
-
-def check_response(write=False):
-    """--check-response: whether link/gta_sa.rsp, link/weak/ and link/lib/ are what derive_response gives; with write
-    (--write-response), they're made so."""
-    text, weak, libs = derive_response()
-    folders = [(WEAK_SOURCES, weak), (LIB_RESPONSES, libs)]
-    current = open(RESPONSE).read() if os.path.exists(RESPONSE) else ""
-    if write:
-        with open(RESPONSE, "w") as f:
-            f.write(text)
-        for folder, wanted in folders:
-            os.makedirs(folder, exist_ok=True)
-            for name in set(folder_texts(folder)) - set(wanted):
-                os.remove(os.path.join(folder, name))
-            for name, body in wanted.items():
-                with open(os.path.join(folder, name), "w") as f:
-                    f.write(body)
-        print(f"wrote {os.path.relpath(RESPONSE, ROOT)}, {len(weak)} files of link/weak/ and {len(libs)} of link/lib/")
-        return True
-    problems = []
-    if current != text:
-        diff = difflib.unified_diff(current.splitlines(), text.splitlines(), "link/gta_sa.rsp", "derived", lineterm="", n=1)
-        problems.append("\n".join(list(diff)[:40]))
-    for folder, wanted in folders:
-        on_disk = folder_texts(folder)
-        here = os.path.relpath(folder, ROOT).replace(os.sep, "/")
-        for name in sorted(set(on_disk) | set(wanted)):
-            if on_disk.get(name) != wanted.get(name):
-                problems.append(f"{here}/{name} isn't what config/ gives (build/link7/derived/"
-                                f"{os.path.basename(folder)}/{name})")
-    problems += archive_problems()
-    for problem in problems:
-        print(problem)
-    if problems:
-        print(f"{os.path.relpath(RESPONSE, ROOT)} and link/'s files aren't what config/ (its placed functions and data, "
-              "config/libraries/) and ide/vs2025's projects give: if that changed on purpose, tools/link7.py "
-              "--write-response writes the response file")
-        return False
-    print(f"{os.path.relpath(RESPONSE, ROOT)}'s objects and link/lib/ are what config/ gives")
-    return True
-
-
-def placed_sources():
-    """The files of src/ the non-matching build places a function or data of, with their rows."""
-    rows_of = collections.defaultdict(list)
-    for row in build.read_placed(True).values():
-        rows_of[row["source"]].append(row)
-    return rows_of, set(rows_of) | build.data_sources()
-
-
 def new_sources():
-    """--nonmatching: the C and C++ files of src/ that nothing is placed from, which the reference link hasn't got: a
-    file someone added (a mod's). Every file of src/ is placed from today, so this is empty in the tree itself."""
-    _, known = placed_sources()
+    """--nonmatching: the C and C++ files of src/ the canonical projects' Matching hasn't got (build.unit_sources),
+    which the reference link hasn't either: a file someone added (a mod's). gen-ide.py --check holds every file of src/
+    to the projects, so this is empty in the tree itself."""
+    known = set(build.unit_sources())
     found = []
     for folder, _, names in os.walk(os.path.join(ROOT, "src")):
         for name in names:
@@ -668,12 +345,15 @@ def new_sources():
 
 
 def nonmatching_objects(new=()):
-    """cl's objects as build.py --nonmatching compiles them: every file of src/ with a function or data placed, with
-    NONMATCHING defined where it has anything not matching (build.draft_compile), by the stem the reference link's
-    objects are named by, and new's files (new_sources), with NONMATCHING."""
-    rows_of, known = placed_sources()
-    sources = sorted(source for source in known | set(new) if not source.endswith(".asm"))
-    jobs = [(source, source in new or build.draft_compile(rows_of.get(source, ()), False)) for source in sources]
+    """cl's objects as build.py --nonmatching compiles them: every unit of src/ the projects' Matching has, with
+    NONMATCHING defined in the files of a dual or equivalent function (tools/securom/securom.csv's sources, cl's code
+    as compiled, as config/matched/ had them until #4886), by the stem the reference link's objects are named by, and
+    new's files (new_sources), with NONMATCHING."""
+    import securom
+
+    rewritten = {row["source"] for row in securom.read_table().values()}
+    sources = sorted(source for source in set(build.unit_sources()) | set(new) if not source.endswith(".asm"))
+    jobs = [(source, source in new or source in rewritten) for source in sources]
     paths = build.compile_sources(jobs)
     failed = [source for source, path in paths.items() if not path]
     if failed:
@@ -807,26 +487,21 @@ def check_matching(normal=True):
     return matches
 
 def main():
-    if not any(flag in sys.argv for flag in ("--matching", "--nonmatching", "--check-response", "--write-response")):
-        sys.exit("link7.py takes --matching, --nonmatching, --check-response or --write-response: the measurement "
+    if "--check-response" in sys.argv or "--write-response" in sys.argv:
+        sys.exit("--check-response and --write-response went with config/matched/ and config/data/ (#4886): "
+                 "link/gta_sa.rsp is the order's source of truth, and the build's sha256 proves it")
+    if not any(flag in sys.argv for flag in ("--matching", "--nonmatching")):
+        sys.exit("link7.py takes --matching or --nonmatching: the measurement "
                  "(--emulate-order, --emulate-copies, --order-file, --objects, --compare) read build.py's layout "
                  "map, which went with its linker script in #4869\n" + __doc__.split("\n\n")[1])
-    if "--check-response" in sys.argv or "--write-response" in sys.argv:
-        # cl's objects say which of a file's functions are inline copies (config_contributions)
-        if not os.path.isdir(build.SRC_OBJ):
-            sys.exit("run tools/build.py first: which of a file's functions are its own is cl's objects' to say")
-    elif not os.path.isdir(build.OBJ):
+    if not os.path.isdir(build.OBJ):
         # the checked-in response file names the objects of asm/ build.py assembles, which a build that didn't match
         # has too (#4713)
         sys.exit("run tools/build.py first: this links the objects of asm/ it assembles")
     elif "--matching" in sys.argv and os.path.exists(build.DOESNT_MATCH):
         sys.exit("run tools/build.py first: this links its objects, and it has to match")
     if "--check" in sys.argv:
-        sys.exit("--check went with GNU ld's link (#4478): --check-response is the check of link/'s files")
-    if "--check-response" in sys.argv or "--write-response" in sys.argv:
-        if not check_response(write="--write-response" in sys.argv):
-            sys.exit(1)
-        return
+        sys.exit("--check went with GNU ld's link (#4478)")
     # --fixes: GTA_FIXES in the non-matching build's compiles (build.py's FIXES)
     build.fixes_requested(sys.argv)
     if "--compiled" in sys.argv or "--only-link" in sys.argv or "--only-passes" in sys.argv:
@@ -845,7 +520,7 @@ def main():
         if not check_matching(normal="--compact" not in sys.argv):
             print("doesn't match")
             sys.exit(1)
-        # their symbols files: the matching build's, from LINK's map of it and what config/ places (#4750, #4869)
+        # their symbols files: the matching build's, from LINK's map of it and what it places (#4750, #4869)
         import linksymbols
 
         exes = [MATCHING_ORIGINAL] + ([] if "--compact" in sys.argv else [MATCHING_NORMAL])

@@ -1,8 +1,0 @@
-address,source,symbol,size,fill
-8722dc,src/Game/Vehicles/cargen.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
-8722e8,src/Game/Vehicles/cargen.cpp,__real@3f360b60,4,00
-8a1820,src/Game/Vehicles/cargen.cpp,?DoInternalProcessing@CCarGenerator@@QAEXXZ,124,00
-8a5630,src/Game/Vehicles/cargen.cpp,_$S2,24,00
-c279d0,src/Game/Vehicles/cargen.cpp,?GenerateEvenIfPlayerIsCloseCounter@CTheCarGenerators@@2EA,16280,00
-c2b968,src/Game/Vehicles/cargen.cpp,?vecHotDogPedOffset@?FP@??DoInternalProcessing@CCarGenerator@@QAEXXZ@4VCVector@@A,12,00
-c2b974,src/Game/Vehicles/cargen.cpp,?$S13@?FP@??DoInternalProcessing@CCarGenerator@@QAEXXZ@4IA,4,00

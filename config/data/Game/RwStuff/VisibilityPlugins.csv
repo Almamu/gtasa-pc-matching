@@ -1,8 +1,0 @@
-address,source,symbol,size,fill
-872b00,src/Game/RwStuff/VisibilityPlugins.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
-8a58f0,src/Game/RwStuff/VisibilityPlugins.cpp,_$S2,24,00
-8d608c,src/Game/RwStuff/VisibilityPlugins.cpp,?ms_atomicPluginOffset@CVisibilityPlugins@@0HA,12,00
-8d6098,src/Game/RwStuff/VisibilityPlugins.cpp,?trans@?BC@??RenderWeaponPedsForPC@CVisibilityPlugins@@SAXXZ@4URwV3d@@A,12,00
-8d60a4,src/Game/RwStuff/VisibilityPlugins.cpp,?axis@?BC@??RenderWeaponPedsForPC@CVisibilityPlugins@@SAXXZ@4URwV3d@@A,12,00
-8d60b0,src/Game/RwStuff/VisibilityPlugins.cpp,?parachuteOffset@?P@??RenderWeaponPedsForPC@CVisibilityPlugins@@SAXXZ@4URwV3d@@A,12,00
-c88020,src/Game/RwStuff/VisibilityPlugins.cpp,_gAngleWithHorizontal,568,00

@@ -1,9 +1,0 @@
-address,source,symbol,size,fill
-884fb8,src/RenderWare/driver/common/palquant.c,_rcsid,72,00
-885000,src/RenderWare/driver/common/palquant.c,__real@3e46de6b,4,00
-885004,src/RenderWare/driver/common/palquant.c,__real@3f02660d,4,00
-885008,src/RenderWare/driver/common/palquant.c,__real@437ffd71,4,00
-88500c,src/RenderWare/driver/common/palquant.c,__real@40a4c59d,4,00
-885010,src/RenderWare/driver/common/palquant.c,__real@3ffb4a7d,4,00
-8e26e0,src/RenderWare/driver/common/palquant.c,_QuantDepth,4,00
-c9a730,src/RenderWare/driver/common/palquant.c,_splice,1024,00

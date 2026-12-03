@@ -1,7 +1,0 @@
-address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-43c600,src/Game/Control/curves.cpp,?TestCurves@CCurves@@SAXXZ,matching,16,90,,,,
-43c610,src/Game/Control/curves.cpp,?DistForLineToCrossOtherLine@CCurves@@SAMMMMMMMMM@Z,matching,80,90,,,,
-43c660,src/Game/Control/curves.cpp,?CalcSpeedVariationInBend@CCurves@@SAMABVCVector@@0MMMM@Z,matching,176,90,,,,
-43c710,src/Game/Control/curves.cpp,?CalcSpeedScaleFactor@CCurves@@SAMABVCVector@@0MMMM@Z,matching,368,90,,,,
-43c880,src/Game/Control/curves.cpp,?CalcCorrectedDist@CCurves@@SAMMMMPAM@Z,matching,128,90,,,,
-43c900,src/Game/Control/curves.cpp,?CalcCurvePoint@CCurves@@SAXABVCVector@@000MHAAV2@1@Z,matching,1376,90,,,,

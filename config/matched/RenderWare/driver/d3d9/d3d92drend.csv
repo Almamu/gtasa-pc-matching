@@ -1,8 +1,0 @@
-address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-7fb480,src/RenderWare/driver/d3d9/d3d92drend.c,__rwD3D9Im2DRenderOpen,matching,368,90,,,,
-7fb5f0,src/RenderWare/driver/d3d9/d3d92drend.c,__rwD3D9Im2DRenderClose,matching,96,90,,,,
-7fb650,src/RenderWare/driver/d3d9/d3d92drend.c,__rwD3D9Im2DRenderLine,matching,448,90,,,,
-7fb810,src/RenderWare/driver/d3d9/d3d92drend.c,_rxD3D9Im2DRenderFlush,matching,208,90,,,,
-7fb8e0,src/RenderWare/driver/d3d9/d3d92drend.c,__rwD3D9Im2DRenderTriangle,matching,544,90,,,,
-7fbb00,src/RenderWare/driver/d3d9/d3d92drend.c,__rwD3D9Im2DRenderPrimitive,matching,560,90,,,,
-7fbd30,src/RenderWare/driver/d3d9/d3d92drend.c,__rwD3D9Im2DRenderIndexedPrimitive,matching,1232,90,,,,

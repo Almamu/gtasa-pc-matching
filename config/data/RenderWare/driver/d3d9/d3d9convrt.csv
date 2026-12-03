@@ -1,6 +1,0 @@
-address,source,symbol,size,fill
-8849e8,src/RenderWare/driver/d3d9/d3d9convrt.c,_rcsid,72,00
-8e257c,src/RenderWare/driver/d3d9/d3d9convrt.c,??_C@_0DI@LMOM@Conversion?5from?5rasters?5to?54bit?5@,60,00
-8e25b8,src/RenderWare/driver/d3d9/d3d9convrt.c,??_C@_0EH@PFOI@Conversion?5from?5non?5palettised?5r@,72,00
-8e2600,src/RenderWare/driver/d3d9/d3d9convrt.c,??_C@_0DF@IMEN@Conversion?5from?5compressed?5raste@,56,00
-8e2638,src/RenderWare/driver/d3d9/d3d9convrt.c,??_C@_0DD@HBDL@Conversion?5to?5compressed?5rasters@,52,00

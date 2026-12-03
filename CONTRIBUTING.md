@@ -11,9 +11,10 @@ has how it's done, [docs/workflow.md](docs/workflow.md) how the work is organise
 - **Sources.** Code and data may only be copied from the Android decompilation and its migrated IDA database. Everything
   else comes from reversing this binary. Don't look at other GTA decompilations or reimplementations.
 - **The build has to match.** `tools/build.py` has to end in `matches` on every commit: the compact exe byte for byte
-  the original. The normal exe (no SecuROM pass) is LINK 7.0's own link and isn't checked. A function counts once
-  `tools/try-func.py --accept` takes it. Code that works but doesn't match yet is a `--draft`, in `#ifdef NONMATCHING` with a
-  comment saying what differs: it stays in `src/`, as there's no separate folder, and goes only in the non-matching build.
+  the original. The normal exe (no SecuROM pass) is LINK 7.0's own link and isn't checked. Whatever it places from
+  `src/` counts as matching: the build is the record (`tools/try-func.py SOURCE` compares a file's functions with the
+  original's as you work). Code that works but doesn't match yet goes in `#ifdef NONMATCHING` with a comment saying what
+  differs: it stays in `src/`, as there's no separate folder, and goes only in a build that defines NONMATCHING.
 - **Workarounds are marked.** Code that matches but probably isn't what the original said gets a `// FAKEMATCH (#N): <why>`
   comment and a `cleanup` issue to find the natural form. Pointer arithmetic and `__asm` are the usual suspects, and
   [docs/decompiling.md](docs/decompiling.md#workarounds) has the rest. It's fine to merge: the function counts as matching,

@@ -1,6 +1,0 @@
-address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-8087d0,src/RenderWare/src/plcore/baerr.c,__rwErrorOpen,matching,64,90,,,,
-808810,src/RenderWare/src/plcore/baerr.c,__rwErrorClose,matching,16,90,,,,
-808820,src/RenderWare/src/plcore/baerr.c,_RwErrorSet,matching,96,90,,,,
-808880,src/RenderWare/src/plcore/baerr.c,_RwErrorGet,matching,80,90,,,,
-8088d0,src/RenderWare/src/plcore/baerr.c,__rwerror,matching,16,90,,,,

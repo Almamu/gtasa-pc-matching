@@ -1,4 +1,0 @@
-address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-857404,src/RenderWare/driver/common/baprocfp.asm,__rwProcessorInitialize,matching,39,90,,,,
-85742b,src/RenderWare/driver/common/baprocfp.asm,__rwProcessorRelease,matching,7,90,,,,
-857432,src/RenderWare/driver/common/baprocfp.asm,__rwProcessorForceSinglePrecision,matching,3022,00,,,,

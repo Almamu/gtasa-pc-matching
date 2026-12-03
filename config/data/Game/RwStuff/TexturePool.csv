@@ -1,5 +1,0 @@
-address,source,symbol,size,fill
-8d6084,src/Game/RwStuff/TexturePool.cpp,?gbD3DPoolsEnabled@@3EA,4,00
-c87c60,src/Game/RwStuff/TexturePool.cpp,?gNumTexturePools@@3HA,896,00
-c87fe0,src/Game/RwStuff/TexturePool.cpp,?gTexturePoolToEmpty@?1??D3DPoolsReleaseTextures@@YAXH@Z@4HA,4,00
-c87fe4,src/Game/RwStuff/TexturePool.cpp,?gIndexBufferPoolToEmpty@?1??D3DPoolsReleaseIndexBuffers@@YAXH@Z@4HA,4,00

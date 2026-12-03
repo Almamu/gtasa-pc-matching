@@ -1,5 +1,0 @@
-address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-808f60,src/RenderWare/src/babbox.c,_RwBBoxCalculate,matching,192,90,,,,
-809020,src/RenderWare/src/babbox.c,_RwBBoxInitialize,matching,64,90,,,,
-809060,src/RenderWare/src/babbox.c,_RwBBoxAddPoint,matching,128,90,,,,
-8090e0,src/RenderWare/src/babbox.c,_RwBBoxContainsPoint,matching,128,90,,,,

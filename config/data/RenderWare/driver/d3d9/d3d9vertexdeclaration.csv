@@ -1,6 +1,0 @@
-address,source,symbol,size,fill
-874e98,src/RenderWare/driver/d3d9/d3d9vertexdeclaration.c,_rcsid,164,00
-874f3c,src/RenderWare/driver/d3d9/d3d9vertexdeclaration.c,__real@43ff8000,4,00
-874f40,src/RenderWare/driver/d3d9/d3d9vertexdeclaration.c,__real@3b004020,4,00
-874f44,src/RenderWare/driver/d3d9/d3d9vertexdeclaration.c,__real@2b8cbccc,4,00
-874f48,src/RenderWare/driver/d3d9/d3d9vertexdeclaration.c,__real@37800080,8,00

@@ -1,3 +1,0 @@
-address,source,symbol,size,fill
-8cd060,src/Game/Core/Globals.cpp,?gfLaRiotsLightMult@@3MA,8,00
-b72940,src/Game/Core/Globals.cpp,?gPerfCounter1@@3HA,32,00

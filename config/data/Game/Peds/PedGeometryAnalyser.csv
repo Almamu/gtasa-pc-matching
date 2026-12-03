@@ -1,6 +1,0 @@
-address,source,symbol,size,fill
-86c68c,src/Game/Peds/PedGeometryAnalyser.cpp,_MAX_HORIZ_MOUSE_ACCEL,32,00
-86c6ac,src/Game/Peds/PedGeometryAnalyser.cpp,__real@3e2e147b,4,00
-8a5030,src/Game/Peds/PedGeometryAnalyser.cpp,_$S2,24,00
-8d22b0,src/Game/Peds/PedGeometryAnalyser.cpp,?ms_fPedNominalRadius@CPedGeometryAnalyser@@2MA,4,00
-c098b4,src/Game/Peds/PedGeometryAnalyser.cpp,?gs_iNumWorldProcessLineOfSightUnCached@@3HA,28,00

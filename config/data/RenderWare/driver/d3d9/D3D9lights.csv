@@ -1,3 +1,0 @@
-address,source,symbol,size,fill
-874f50,src/RenderWare/driver/d3d9/D3D9lights.c,_rcsid,80,00
-c925e0,src/RenderWare/driver/d3d9/D3D9lights.c,_PointLight,256,00

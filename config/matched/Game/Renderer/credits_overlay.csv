@@ -1,5 +1,0 @@
-address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-5a8660,src/Game/Renderer/credits_overlay.cpp,?PrintCreditText@CCredits@@CAXMMPADAAIM_N@Z,matching,352,90,,,,
-5a87c0,src/Game/Renderer/credits_overlay.cpp,?PrintCreditSpace@CCredits@@CAXMAAI@Z,matching,48,90,,,,
-5a87f0,src/Game/Renderer/credits_overlay.cpp,?RenderCredits@CCredits@@CAXXZ,matching,28944,90,,,,
-84ff60,src/Game/Renderer/credits_overlay.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

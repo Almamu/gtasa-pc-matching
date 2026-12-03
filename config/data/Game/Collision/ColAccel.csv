@@ -1,8 +1,0 @@
-address,source,symbol,size,fill
-858fd8,src/Game/Collision/ColAccel.cpp,__real@43960000,4,00
-868b14,src/Game/Collision/ColAccel.cpp,??_C@_0BB@POLEMFGE@MODELS?2CINFO?4BIN?$AA@,20,00
-868b28,src/Game/Collision/ColAccel.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
-89499c,src/Game/Collision/ColAccel.cpp,?cacheLoadCol@CColAccel@@SAXXZ,36,00
-8a4e40,src/Game/Collision/ColAccel.cpp,_$S2,24,00
-8d0f84,src/Game/Collision/ColAccel.cpp,?mp_cCacheName@CColAccel@@1PADA,12,00
-bc4090,src/Game/Collision/ColAccel.cpp,?m_colBounds@CColAccel@@1PAUCColDefAccelItem@@A,72,00

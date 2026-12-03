@@ -1,7 +1,0 @@
-address,source,symbol,size,fill
-872ae8,src/Game/RwStuff/TxdStore.cpp,_MAX_HORIZ_MOUSE_ACCEL,4,00
-872aec,src/Game/RwStuff/TxdStore.cpp,??_C@_01NBENCBCI@?$CK?$AA@,4,00
-872af0,src/Game/RwStuff/TxdStore.cpp,??_C@_0O@MMHCKIFH@TexDictionary?$AA@,16,00
-8a1c4c,src/Game/RwStuff/TxdStore.cpp,?Initialise@CTxdStore@@SAXXZ,36,00
-8a58ec,src/Game/RwStuff/TxdStore.cpp,_$S2,4,00
-c88004,src/Game/RwStuff/TxdStore.cpp,_gSpecialSlots,28,00

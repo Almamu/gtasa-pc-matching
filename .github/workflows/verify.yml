@@ -101,13 +101,6 @@ jobs:
           [ -f deps/compact/gta_sa_compact.exe ] || cp build/gta_sa_original.exe deps/compact/gta_sa_compact.exe
           nix-shell nix/ci-shell.nix --run 'python3 tools/check-relocation.py'
 
-      # link/gta_sa.rsp, link/weak/ and link/lib/ are what config/'s layout gives (it compared LINK's non-matching link
-      # with GNU ld's until #4478 retired ld)
-      - name: Check LINK 7.0's response files
-        if: steps.changes.outputs.build == 'true'
-        timeout-minutes: 30
-        run: nix-shell nix/ci-shell.nix --run 'python3 tools/link7.py --check-response' | tail -3
-
       - name: The IDE projects are up to date
         if: steps.changes.outputs.build == 'true'
         run: nix-shell nix/ci-shell.nix --run 'python3 tools/gen-ide.py --check'

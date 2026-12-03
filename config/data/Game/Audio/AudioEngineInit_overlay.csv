@@ -1,8 +1,0 @@
-address,source,symbol,size,fill
-86a410,src/Game/Audio/AudioEngineInit_overlay.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
-86a41c,src/Game/Audio/AudioEngineInit_overlay.cpp,??_C@_0BK@MKMKGOJF@Initialised?5SoundManager?6?$AA@,28,00
-86a438,src/Game/Audio/AudioEngineInit_overlay.cpp,__real@3ff3333340000000,8,00
-86a440,src/Game/Audio/AudioEngineInit_overlay.cpp,??_C@_0BK@EGDPBEG@AUDIO?2CONFIG?2EVENTVOL?4DAT?$AA@,28,00
-894a50,src/Game/Audio/AudioEngineInit_overlay.cpp,?Initialise@CAESoundManager@@QAEEXZ,36,00
-8a4e70,src/Game/Audio/AudioEngineInit_overlay.cpp,_$S2,24,00
-bd00f8,src/Game/Audio/AudioEngineInit_overlay.cpp,?m_pAudioEventVolumes@CAEAudioEntity@@2PACA,28,00

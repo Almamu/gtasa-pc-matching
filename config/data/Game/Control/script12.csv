@@ -1,9 +1,0 @@
-address,source,symbol,size,fill
-859eb0,src/Game/Control/script12.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
-859ebc,src/Game/Control/script12.cpp,??_7CTaskSimpleSetCharIgnoreWeaponRangeFlag@@6B@,36,00
-859ee0,src/Game/Control/script12.cpp,??_C@_05FAECCOPD@DUMMY?$AA@,8,00
-88f418,src/Game/Control/script12.cpp,?Clone@CTaskSimpleSetCharIgnoreWeaponRangeFlag@@UBEPAVCTask@@XZ,36,00
-88f43c,src/Game/Control/script12.cpp,?ProcessCommands2200To2299@CRunningScript@@QAECH@Z,44,00
-88f468,src/Game/Control/script12.cpp,?ProcessCommands2400To2499@CRunningScript@@QAECH@Z,36,00
-8a4348,src/Game/Control/script12.cpp,_$S2,24,00
-a95178,src/Game/Control/script12.cpp,_MIN_HORIZONTAL_ACCEL,24,00

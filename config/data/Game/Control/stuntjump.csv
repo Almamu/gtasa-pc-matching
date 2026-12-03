@@ -1,9 +1,0 @@
-address,source,symbol,size,fill
-85a560,src/Game/Control/stuntjump.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
-85a56c,src/Game/Control/stuntjump.cpp,??_C@_06NLPKBPJM@REWARD?$AA@,8,00
-85a574,src/Game/Control/stuntjump.cpp,??_C@_07IHECBEPL@USJ_ALL?$AA@,8,00
-85a57c,src/Game/Control/stuntjump.cpp,??_C@_03EGAEOIBF@USJ?$AA@,4,00
-85a580,src/Game/Control/stuntjump.cpp,??_C@_0M@OEAMAJAP@Stunt?5Jumps?$AA@,12,00
-88ffa0,src/Game/Control/stuntjump.cpp,?Init@CStuntJumpManager@@SAXXZ,36,00
-8a4474,src/Game/Control/stuntjump.cpp,_$S2,24,00
-a9a888,src/Game/Control/stuntjump.cpp,?mp_poolStuntJumps@CStuntJumpManager@@2PAV?$CPool@VCStuntJump@@V1@@@A,52,00

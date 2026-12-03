@@ -1,5 +1,0 @@
-address,source,symbol,size,fill
-85f118,src/Game/Audio/AEPCBankLoader.cpp,??_C@_0BK@IDIEHKJO@AUDIO?2CONFIG?2BANKLKUP?4DAT?$AA@,28,00
-85f134,src/Game/Audio/AEPCBankLoader.cpp,??_C@_0L@BFENFMEL@AUDIO?2SFX?2?$AA@,12,00
-85f140,src/Game/Audio/AEPCBankLoader.cpp,??_C@_0BK@HCGOOMML@AUDIO?2CONFIG?2PAKFILES?4DAT?$AA@,28,00
-85f15c,src/Game/Audio/AEPCBankLoader.cpp,??_C@_0BK@KCAHHPLB@AUDIO?2CONFIG?2BANKSLOT?4DAT?$AA@,28,00

@@ -1,5 +1,0 @@
-address,source,symbol,size,fill
-86bf04,src/Game/Pipes/PC_GrassRenderer.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
-8a4f18,src/Game/Pipes/PC_GrassRenderer.cpp,_$S2,28,00
-8d132c,src/Game/Pipes/PC_GrassRenderer.cpp,?m_farDist@CGrassRenderer@@0MA,8,00
-c02db8,src/Game/Pipes/PC_GrassRenderer.cpp,?m_windBending@CGrassRenderer@@0MA,3016,00

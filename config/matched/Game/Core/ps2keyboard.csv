@@ -1,5 +1,0 @@
-address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-571970,src/Game/Core/ps2keyboard.cpp,?GetKeyJustDown@CPCKeyboard@@QAEEGEPAD@Z,matching,16,90,,,,
-571980,src/Game/Core/ps2keyboard.cpp,?GetKeyDown@CPCKeyboard@@QAEEGEPAD@Z,matching,16,90,,,,
-571990,src/Game/Core/ps2keyboard.cpp,?GetCurrentKeyPressed@CPCKeyboard@@QAEEE@Z,matching,16,90,,,,
-5719a0,src/Game/Core/ps2keyboard.cpp,?KeyToAscii@CPCKeyboard@@QAEEEHH@Z,matching,16,90,,,,

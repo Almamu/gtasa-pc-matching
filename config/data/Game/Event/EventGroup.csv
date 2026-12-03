@@ -1,7 +1,0 @@
-address,source,symbol,size,fill
-85aaa4,src/Game/Event/EventGroup.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
-85aab0,src/Game/Event/EventGroup.cpp,??_7CEventGroup@@6B@,4,00
-85aab4,src/Game/Event/EventGroup.cpp,??_7CEventGlobalGroup@@6B@,4,00
-8a451c,src/Game/Event/EventGroup.cpp,_$S2,24,00
-a9af6c,src/Game/Event/EventGroup.cpp,?pEventGlobalGroup@?1??GetEventGlobalGroup@@YAPAVCEventGlobalGroup@@XZ@4PAV2@A,4,00
-a9af70,src/Game/Event/EventGroup.cpp,_MIN_HORIZONTAL_ACCEL,24,00

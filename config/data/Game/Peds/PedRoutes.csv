@@ -1,4 +1,0 @@
-address,source,symbol,size,fill
-86cefc,src/Game/Peds/PedRoutes.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
-8a50b0,src/Game/Peds/PedRoutes.cpp,_$S2,24,00
-c0b1b8,src/Game/Peds/PedRoutes.cpp,_MIN_HORIZONTAL_ACCEL,24,00

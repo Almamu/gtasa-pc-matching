@@ -1,7 +1,0 @@
-address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-808c90,src/RenderWare/src/babincam.c,_RwCameraRegisterPluginStream,matching,48,90,,,,
-808cc0,src/RenderWare/src/babincam.c,_RwCameraSetStreamAlwaysCallBack,matching,32,90,,,,
-808ce0,src/RenderWare/src/babincam.c,_RwCameraStreamGetSize,matching,32,90,,,,
-808d00,src/RenderWare/src/babincam.c,_RwCameraStreamWrite,matching,224,90,,,,
-808de0,src/RenderWare/src/babincam.c,_RwCameraStreamRead,matching,272,90,,,,
-808ef0,src/RenderWare/src/babincam.c,_RwCameraChunkInfoRead,matching,112,90,,,,

@@ -1,3 +1,0 @@
-address,source,symbol,size,fill
-893428,src/Game/Audio/AEStreamThread.cpp,?Service@CAEStreamThread@@AAEXXZ,44,00
-893454,src/Game/Audio/AEStreamThread.cpp,?Initialise@CAEStreamThread@@QAE_NPAVCAEStreamingChannel@@@Z,36,00

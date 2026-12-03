@@ -1,4 +1,0 @@
-address,source,symbol,size,fill
-8852f0,src/RenderWare/plugin/matfx/d3d9/effectPipesD3D9.c,_dwBumpMapPixelShader,864,00
-8e29c0,src/RenderWare/plugin/matfx/d3d9/effectPipesD3D9.c,_NeedToValidateModulate2X,72,00
-c9ab8c,src/RenderWare/plugin/matfx/d3d9/effectPipesD3D9.c,_MatFXAtomicPipe,64,00

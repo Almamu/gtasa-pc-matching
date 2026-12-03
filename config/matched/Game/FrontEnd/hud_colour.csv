@@ -1,9 +1,0 @@
-address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-58fd20,src/Game/FrontEnd/hud_colour.cpp,?SetRGBAValue@CHudColours@@AAEXEEEEE@Z,matching,48,90,,,,
-58fd50,src/Game/FrontEnd/hud_colour.cpp,?GetIntColour@CHudColours@@QAEIE@Z,matching,64,90,,,,
-58fd90,src/Game/FrontEnd/hud_colour.cpp,??1CHudColours@@QAE@XZ,matching,16,90,,,,
-58fda0,src/Game/FrontEnd/hud_colour.cpp,??0CHudColours@@QAE@XZ,matching,256,90,,,,
-58fea0,src/Game/FrontEnd/hud_colour.cpp,?GetRGBA@CHudColours@@QAE?AVCRGBA@@E@Z,matching,64,90,,,,
-58fee0,src/Game/FrontEnd/hud_colour.cpp,?GetRGB@CHudColours@@QAE?AVCRGBA@@EE@Z,matching,48,90,,,,
-84f1f0,src/Game/FrontEnd/hud_colour.cpp,_$E[_HudColour],matching,32,90,,,,
-8565d0,src/Game/FrontEnd/hud_colour.cpp,_$Ed[_HudColour],matching,16,90,,,,

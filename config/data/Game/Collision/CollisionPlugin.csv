@@ -1,5 +1,0 @@
-address,source,symbol,size,fill
-858c2c,src/Game/Collision/CollisionPlugin.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
-88e334,src/Game/Collision/CollisionPlugin.cpp,?ClumpCollisionStreamRead@@YAPAURwStream@@PAU1@HPAXHH@Z,36,00
-8a4098,src/Game/Collision/CollisionPlugin.cpp,_$S2,24,00
-9689dc,src/Game/Collision/CollisionPlugin.cpp,_gPluginOffset,32,00

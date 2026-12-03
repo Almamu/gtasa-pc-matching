@@ -1,5 +1,0 @@
-address,source,symbol,size,fill
-884534,src/RenderWare/src/bacamera.c,_rcsid,60,00
-8e222c,src/RenderWare/src/bacamera.c,_cameraTKList,32,00
-8e224c,src/RenderWare/src/bacamera.c,??_C@_0CC@JBNB@Invalid?5projection?5type?5specifie@,36,00
-c9793c,src/RenderWare/src/bacamera.c,__rwCameraFreeList,44,00

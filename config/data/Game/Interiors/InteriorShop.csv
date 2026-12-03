@@ -1,6 +1,0 @@
-address,source,symbol,size,fill
-866d84,src/Game/Interiors/InteriorShop.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
-8a4d1c,src/Game/Interiors/InteriorShop.cpp,_$S2,24,00
-8d0948,src/Game/Interiors/InteriorShop.cpp,?lastPlacement@?1??Shop_AddShelfInfo@Interior_c@@AAEXHHH@Z@4HA,8,00
-bb3de4,src/Game/Interiors/InteriorShop.cpp,?unitId@?BH@??Shop_PlaceEdgeUnits@Interior_c@@AAEHHHHH@Z@4HA,4,00
-bb3de8,src/Game/Interiors/InteriorShop.cpp,_MIN_HORIZONTAL_ACCEL,24,00

@@ -1,7 +1,0 @@
-address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-804250,src/RenderWare/src/baimras.c,_RwImageSetFromRaster,matching,64,90,,,,
-804290,src/RenderWare/src/baimras.c,_RwRasterSetFromImage,matching,48,90,,,,
-8042c0,src/RenderWare/src/baimras.c,_RwImageFindRasterFormat,matching,112,90,,,,
-804330,src/RenderWare/src/baimras.c,_RwRGBAGetRasterPixel,matching,192,90,,,,
-8043f0,src/RenderWare/src/baimras.c,_RwRasterRead,matching,240,90,,,,
-8044e0,src/RenderWare/src/baimras.c,_RwRasterReadMaskedRaster,matching,112,90,,,,

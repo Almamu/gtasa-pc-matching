@@ -1,9 +1,0 @@
-address,source,symbol,size,fill
-8722f8,src/Game/Vehicles/door.cpp,_MAX_HORIZ_MOUSE_ACCEL,72,00
-8a189c,src/Game/Vehicles/door.cpp,?Process@CDoor@@QAE_NPAVCVehicle@@AAVCVector@@11@Z,36,00
-8a18c0,src/Game/Vehicles/door.cpp,?ProcessImpact@CDoor@@QAE_NPAVCVehicle@@AAVCVector@@11@Z,36,00
-8a18e4,src/Game/Vehicles/door.cpp,?ProcessPanel@CBouncingPanel@@QAEXPAVCVehicle@@PAURwFrame@@VCVector@@2MM@Z,36,00
-8a5660,src/Game/Vehicles/door.cpp,_$S2,24,00
-8d3950,src/Game/Vehicles/door.cpp,?DOOR_SPEED_MAX_CAPPED@CDoor@@2MA,24,00
-8d3968,src/Game/Vehicles/door.cpp,?POP_OPEN_DOOR_ACCEL_LIMIT@?5??ProcessImpact@CDoor@@QAE_NPAVCVehicle@@AAVCVector@@11@Z@4MA,8,00
-c2b990,src/Game/Vehicles/door.cpp,_MIN_HORIZONTAL_ACCEL,24,00

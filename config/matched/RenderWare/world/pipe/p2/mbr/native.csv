@@ -1,7 +1,0 @@
-address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-7637f0,src/RenderWare/world/pipe/p2/mbr/native.c,__rpGeometryNativeWrite,matching,656,90,,,,
-763a80,src/RenderWare/world/pipe/p2/mbr/native.c,__rpGeometryNativeRead,matching,1072,90,,,,
-763eb0,src/RenderWare/world/pipe/p2/mbr/native.c,__rpGeometryNativeSize,matching,112,90,,,,
-763f20,src/RenderWare/world/pipe/p2/mbr/native.c,__rpWorldSectorNativeWrite,matching,672,90,,,,
-7641c0,src/RenderWare/world/pipe/p2/mbr/native.c,__rpWorldSectorNativeRead,matching,1024,90,,,,
-7645c0,src/RenderWare/world/pipe/p2/mbr/native.c,__rpWorldSectorNativeSize,matching,144,90,,,,

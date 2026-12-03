@@ -1,4 +1,0 @@
-address,source,symbol,size,fill
-865050,src/Game/Core/user.cpp,_MAX_HORIZ_MOUSE_ACCEL,12,00
-8a4bb8,src/Game/Core/user.cpp,_$S2,24,00
-ba1788,src/Game/Core/user.cpp,?OnscnTimer@CUserDisplay@@2VCOnscreenTimer@@A,376,00

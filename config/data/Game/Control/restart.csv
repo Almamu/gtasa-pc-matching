@@ -1,4 +1,0 @@
-address,source,symbol,size,fill
-859c70,src/Game/Control/restart.cpp,_MAX_HORIZ_MOUSE_ACCEL,4,00
-8a42cc,src/Game/Control/restart.cpp,_$S2,4,00
-a43248,src/Game/Control/restart.cpp,?bOverrideRespawnBasePointForMission@CRestart@@2_NA,496,00

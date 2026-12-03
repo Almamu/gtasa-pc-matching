@@ -1,7 +1,0 @@
-address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-80dfb0,src/RenderWare/driver/d3d9/nodeD3D9SubmitNoLight.c,__rwD3D9Im3DRenderClose,matching,112,90,,,,
-80e020,src/RenderWare/driver/d3d9/nodeD3D9SubmitNoLight.c,__rwD3D9Im3DRenderOpen,matching,592,90,,,,
-80e270,src/RenderWare/driver/d3d9/nodeD3D9SubmitNoLight.c,_rxD3D9SubmitNode,matching,1792,90,,,,
-80e970,src/RenderWare/driver/d3d9/nodeD3D9SubmitNoLight.c,_D3D9ImmInstanceNode,matching,32,90,,,,
-80e990,src/RenderWare/driver/d3d9/nodeD3D9SubmitNoLight.c,_RxNodeDefinitionGetD3D9ImmInstance,matching,16,90,,,,
-80e9a0,src/RenderWare/driver/d3d9/nodeD3D9SubmitNoLight.c,_RxNodeDefinitionGetD3D9SubmitNoLight,matching,16,90,,,,

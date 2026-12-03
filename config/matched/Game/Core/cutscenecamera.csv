@@ -1,7 +1,0 @@
-address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-5b2090,src/Game/Core/cutscenecamera.cpp,?FindSplinePathPositionVector@@YAXPAVCVector@@PAMMAAI@Z,matching,672,90,,,,
-5b2330,src/Game/Core/cutscenecamera.cpp,?FindSplinePathPositionFloat@@YAXPAM0MAAI@Z,matching,368,90,,,,
-5b24a0,src/Game/Core/cutscenecamera.cpp,?DeleteCutSceneCamDataMemory@CCamera@@QAEXXZ,matching,48,90,,,,
-5b24d0,src/Game/Core/cutscenecamera.cpp,?LoadPathSplines@CCamera@@QAEXH@Z,matching,288,90,,,,
-5b25f0,src/Game/Core/cutscenecamera.cpp,?Process_FlyBy@CCam@@QAEXABVCVector@@MMM@Z,matching,1200,90,,,,
-850120,src/Game/Core/cutscenecamera.cpp,_$E[_MIN_HORIZONTAL_ACCEL],matching,32,90,,,,

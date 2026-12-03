@@ -1,5 +1,0 @@
-address,source,symbol,size,fill
-872a10,src/Game/Renderer/sprite2d.cpp,_MAX_HORIZ_MOUSE_ACCEL,4,00
-872a14,src/Game/Renderer/sprite2d.cpp,??_C@_04FCMNJMCO@?$CFd?$CF?$CF?$AA@,8,00
-8a5878,src/Game/Renderer/sprite2d.cpp,_$S2,4,00
-c80458,src/Game/Renderer/sprite2d.cpp,?nextBufferIndex@CSprite2d@@2HA,248,00

@@ -1,8 +1,0 @@
-address,source,symbol,size,fill
-863d90,src/Game/Core/Profile.cpp,??_C@_05KGEAEGFG@Total?$AA@,8,00
-863d98,src/Game/Core/Profile.cpp,??_C@_0P@GENGGNIF@Rendering?5time?$AA@,16,00
-863da8,src/Game/Core/Profile.cpp,??_C@_0BA@LIBNEAPB@Processing?5time?$AA@,16,00
-863db8,src/Game/Core/Profile.cpp,??_C@_06IFBMDKNH@Ped?5AI?$AA@,8,00
-863dcc,src/Game/Core/Profile.cpp,??_C@_07ONFAPAAB@Physics?$AA@,8,00
-863dd4,src/Game/Core/Profile.cpp,??_C@_0L@MNBHPCEE@Frame?5rate?$AA@,12,00
-b744e0,src/Game/Core/Profile.cpp,?ms_afMaxCumulativeTime@CProfile@@0PAMA,196,00

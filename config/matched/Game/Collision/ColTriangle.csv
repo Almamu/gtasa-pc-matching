@@ -1,7 +1,0 @@
-address,source,symbol,status,size,fill,funclets,funclet_size,funclet_fill,funclet_files
-411580,src/Game/Collision/ColTriangle.cpp,?CompressTranslationFloat@@YAFM@Z,matching,16,90,,,,
-411590,src/Game/Collision/ColTriangle.cpp,?DecompressTranslationVector@@YAXAAVCVector@@ABUCompressedVector@@@Z,matching,80,90,,,,
-4115e0,src/Game/Collision/ColTriangle.cpp,?CompressNormalFloat@@YAFM@Z,matching,16,90,,,,
-4115f0,src/Game/Collision/ColTriangle.cpp,?DecompressNormalFloat@@YAMF@Z,matching,32,90,,,,
-411610,src/Game/Collision/ColTriangle.cpp,?GetNormal@CColTrianglePlane@@QBEXAAVCVector@@@Z,matching,80,90,,,,
-411660,src/Game/Collision/ColTriangle.cpp,?Set@CColTrianglePlane@@QAEXPBUCompressedVector@@AAVCColTriangle@@@Z,matching,816,90,,,,

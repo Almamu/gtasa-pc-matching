@@ -1,4 +1,0 @@
-address,source,symbol,size,fill
-874cdc,src/RenderWare/world/bamateri.c,_rcsid,64,00
-8d62a4,src/RenderWare/world/bamateri.c,_materialTKList,44,00
-c924e8,src/RenderWare/world/bamateri.c,_materialRightsValue,52,00
