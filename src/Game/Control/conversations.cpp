@@ -300,7 +300,7 @@ bool CConversationForPed::IsPlayerInPositionForConversation(bool bRandomConversa
 void CConversations::StartSettingUpConversation(CPed *pPed)
 {
     m_pSettingUpConversationPed = pPed;
-    REGISTER_REFERENCE(m_pSettingUpConversationPed, (CEntity **)&m_pSettingUpConversationPed);
+    REGREF(m_pSettingUpConversationPed, (CEntity **)&m_pSettingUpConversationPed);
     m_SettingUpConversationNumNodes = 0;
     m_bSettingUpConversation = true;
 }
@@ -360,7 +360,7 @@ void CConversations::DoneSettingUpConversation(bool bSuppressSubtitles)
     pConv->m_FirstNode = m_aTempNodes[0].m_FinalSlot;
     pConv->m_CurrentNode = pConv->m_FirstNode;
     pConv->m_pPed = m_pSettingUpConversationPed;
-    REGISTER_REFERENCE(pConv->m_pPed, (CEntity **)&pConv->m_pPed);
+    REGREF(pConv->m_pPed, (CEntity **)&pConv->m_pPed);
     pConv->m_LastChange = CTimer::GetTimeInMilliseconds();
     pConv->m_LastTimeWeWereCloseEnough = 0;
     pConv->m_bEnabled = true;
@@ -513,7 +513,7 @@ void CPedToPlayerConversations::Update()
     if (FindPlayerVehicle())
     {
         pLastVehicle = FindPlayerVehicle();
-        REGISTER_REFERENCE(pLastVehicle, (CEntity **)&pLastVehicle);
+        REGREF(pLastVehicle, (CEntity **)&pLastVehicle);
     }
 
     // a random ped opens on a topic (m_Topic: 0 car, 1 clothes, 2 hair, 3 physique, 4 shoes, 5 smell, 6 tattoo,
@@ -786,7 +786,7 @@ void CPedToPlayerConversations::Update()
                             {
                                 m_State = P2PSTATE_PEDHASOPENED;
                                 m_pPed = pPed;
-                                m_pPed->RegisterReference((CEntity **)&m_pPed);
+                                REGREF(m_pPed, (CEntity **)&m_pPed);
                                 m_StartTime = m_TimeOfLastPlayerConversation = CTimer::GetTimeInMilliseconds();
                                 pPed->DisablePedSpeech(false);
                                 g_ikChainMan.LookAt("Ped2Pl_Conversation", pPed, pPlayerPed, P2P_LOOK_AT_TIME,

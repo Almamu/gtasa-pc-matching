@@ -46,7 +46,7 @@ bool8 IKChain_c::Init(char *idString, int32 slotId, CPed *pPed, int32 effectorBo
         frameData[boneId].pStdKeyFrame->t.z == 0.0f)
         return false;
 
-    REGISTER_REFERENCE(m_pPed, (CEntity **)&m_pPed);
+    REGREF(m_pPed, (CEntity **)&m_pPed);
 
     m_ppBoneNodes = NULL;
     SetupBones(effectorBoneTag, effectorVec, pivotBoneTag, frameData);
@@ -58,7 +58,7 @@ bool8 IKChain_c::Init(char *idString, int32 slotId, CPed *pPed, int32 effectorBo
 
     m_pEntity = pEntity;
     if (m_pEntity)
-        REGISTER_REFERENCE(m_pEntity, &m_pEntity);
+        REGREF(m_pEntity, &m_pEntity);
 
     m_offsetBoneTag = offsetBoneTag;
     m_offsetPos = offsetPos;
@@ -310,7 +310,7 @@ void IKChain_c::UpdateEntity(CEntity *pEntity)
 {
     m_pEntity = pEntity;
     if (pEntity)
-        REGISTER_REFERENCE(pEntity, &m_pEntity);
+        REGREF(pEntity, &m_pEntity);
 }
 
 void IKChain_c::UpdateOffset(int32 offsetBoneTag, RwV3d offsetPos)

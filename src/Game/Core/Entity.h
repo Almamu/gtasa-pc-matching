@@ -284,21 +284,10 @@ inline float CEntity::GetBoundRadius() const
     return CModelInfo::GetBoundingBox(m_nModelIndex).GetBoundRadius();
 }
 
-// Clears a reference registered with RegisterReference. libGTASA's line table puts the test and the call on one row
-// at the statement's column (gamelogic.cpp, World.cpp), as a macro does.
-// real name unknown: Android's name for it
-#define CLEAR_REFERENCE(p) \
-    if (p) \
-    { \
-        (p)->CleanUpOldReference((CEntity **)&(p)); \
-    }
-
-// Registers / cleans up a reference through a macro: libGTASA's line table puts the call, and the object's load with
-// it, at the statement's column (carai.cpp:1841:2, Events.cpp:148:3), where an ordinary pointer-member call sits at
-// the method name's column (Collision.cpp:7179:10; the Events destructors' CleanUpOldReference calls). The rows don't
-// show the arguments, so these take the call's own two operands and add no cast.
-// real name unknown: named from what they wrap (was a written-out call)
-#define REGISTER_REFERENCE(p, pp) (p)->RegisterReference(pp)
+// The reference helpers (TIDYREF, REGREF) are in Helpers.h. This one cleans up a reference with no test, where the
+// caller's own block has already tested it: libGTASA's line table puts the call, and the object's load with it, at the
+// statement's column (Events.cpp:148:3), as a macro does. It takes the call's own two operands and adds no cast.
+// real name unknown: named from what it wraps (was a written-out call)
 #define CLEAN_UP_REFERENCE(p, pp) (p)->CleanUpOldReference(pp)
 
 // Entity.cpp's: whether an entity pointer points at a live object in one of the pools, and the wind sway table the

@@ -882,12 +882,12 @@ void CHeli::UpdateHelis()
             if (pHelis[0] == NULL)
             {
                 pHelis[0] = pNewHeli;
-                pHelis[0]->RegisterReference((CEntity **)&pHelis[0]);
+                REGREF(pHelis[0], (CEntity **)&pHelis[0]);
             }
             else if (pHelis[1] == NULL)
             {
                 pHelis[1] = pNewHeli;
-                pHelis[1]->RegisterReference((CEntity **)&pHelis[1]);
+                REGREF(pHelis[1], (CEntity **)&pHelis[1]);
             }
         }
     }

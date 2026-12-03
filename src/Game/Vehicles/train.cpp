@@ -637,7 +637,7 @@ void CTrain::RemoveRandomPassenger()
     pPed->m_nPedFlags.bJustGotOffTrain = true;
     m_NumPassengersOnTrain--;
     m_pRandomPedForTrain = pPed;
-    REGISTER_REFERENCE(pPed, (CEntity **)&m_pRandomPedForTrain);
+    REGREF(pPed, (CEntity **)&m_pRandomPedForTrain);
 
     CTaskComplexLeaveCarAndWander *pTaskLeaveCarAndWander = new CTaskComplexLeaveCarAndWander(this, 0, 0, true);
     CPedIntelligence *pPedAI = pPed->GetPedIntelligence();
@@ -1404,13 +1404,13 @@ void CTrain::CreateMissionTrain(CVector StartCoors, bool bDirection, UInt32 Trai
 
         pNewTrain->pLinkedToForward = pPreviousTrain;
         if (pPreviousTrain)
-            pPreviousTrain->RegisterReference((CEntity **)&pNewTrain->pLinkedToForward);
+            REGREF(pPreviousTrain, (CEntity **)&pNewTrain->pLinkedToForward);
         pNewTrain->pLinkedToBackward = NULL;
 
         if (pPreviousTrain)
         {
             pPreviousTrain->pLinkedToBackward = pNewTrain;
-            REGISTER_REFERENCE(pNewTrain, (CEntity **)&pPreviousTrain->pLinkedToBackward);
+            REGREF(pNewTrain, (CEntity **)&pPreviousTrain->pLinkedToBackward);
         }
 
         pNewTrain->ProcessControl();
@@ -1476,7 +1476,7 @@ void CTrain::AddNearbyPedAsRandomPassenger()
         if (m_pRandomPedForTrain->GetPedIntelligence()->FindTaskByType(CTaskTypes::TASK_COMPLEX_LEAVE_CAR_AND_WANDER))
             return;
 
-        CLEAR_REFERENCE(m_pRandomPedForTrain);
+        TIDYREF(m_pRandomPedForTrain, (CEntity **)&m_pRandomPedForTrain);
         if (!m_pRandomPedForTrain->m_nPedFlags.bJustGotOffTrain && m_pRandomPedForTrain->m_nPedFlags.bInVehicle &&
             m_pRandomPedForTrain->m_pMyVehicle == this)
             CPopulation::RemovePed(m_pRandomPedForTrain);
@@ -1567,7 +1567,7 @@ void CTrain::AddNearbyPedAsRandomPassenger()
 
         m_NumPassengersOnTrain++;
         m_pRandomPedForTrain = pClosestFreePed;
-        REGISTER_REFERENCE(pClosestFreePed, (CEntity **)&m_pRandomPedForTrain);
+        REGREF(pClosestFreePed, (CEntity **)&m_pRandomPedForTrain);
     }
 }
 

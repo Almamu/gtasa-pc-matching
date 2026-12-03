@@ -620,13 +620,13 @@ CTaskComplexGoToPointAiming::CTaskComplexGoToPointAiming(const int iMoveState, c
       m_vecAimPos(vecAimPos)
 {
     if (m_pAimEntity)
-        REGISTER_REFERENCE(m_pAimEntity, &m_pAimEntity);
+        REGREF(m_pAimEntity, &m_pAimEntity);
     SetTarget(vecMovePos, fTargetRadius, fSlowDownDistance, false);
 }
 
 CTaskComplexGoToPointAiming::~CTaskComplexGoToPointAiming()
 {
-    CLEAR_REFERENCE(m_pAimEntity);
+    TIDYREF(m_pAimEntity, (CEntity **)&m_pAimEntity);
 }
 
 CTask *CTaskComplexGoToPointAiming::CreateNextSubTask(CPed *pPed)
@@ -2333,7 +2333,7 @@ CTaskComplexAvoidOtherPedWhileWandering::CTaskComplexAvoidOtherPedWhileWandering
       m_iMoveState(iMoveState)
 {
     if (m_pOtherPed)
-        REGISTER_REFERENCE(m_pOtherPed, (CEntity **)&m_pOtherPed);
+        REGREF(m_pOtherPed, (CEntity **)&m_pOtherPed);
 }
 
 CTaskComplexAvoidOtherPedWhileWandering::~CTaskComplexAvoidOtherPedWhileWandering()
@@ -2653,7 +2653,7 @@ CTaskComplexAvoidEntity::CTaskComplexAvoidEntity(const int iMoveState, CEntity *
       m_bDoingIK(false)
 {
     if (m_pEntity)
-        REGISTER_REFERENCE(m_pEntity, &m_pEntity);
+        REGREF(m_pEntity, &m_pEntity);
 }
 
 CTaskComplexAvoidEntity::~CTaskComplexAvoidEntity()
@@ -3336,7 +3336,7 @@ CTaskComplexGoToPointAnyMeans::CTaskComplexGoToPointAnyMeans(const int iMoveStat
       m_iDesiredCarModel(iDesiredCarModel)
 {
     if (m_pTargetVehicle)
-        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
+        REGREF(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskComplexGoToPointAnyMeans::~CTaskComplexGoToPointAnyMeans()
@@ -3424,7 +3424,7 @@ CTask *CTaskComplexGoToPointAnyMeans::ControlSubTask(CPed *pPed)
                 {
                     m_pTargetVehicle = pNearestVehicle;
                     pReturnTask = CreateSubTask(CTaskTypes::TASK_COMPLEX_ENTER_CAR_AS_DRIVER, pPed);
-                    REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
+                    REGREF(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
                 }
             }
         }
@@ -3474,7 +3474,7 @@ CTaskComplexTurnToFaceEntityOrCoord::CTaskComplexTurnToFaceEntityOrCoord(CEntity
       m_bFacingEntity(true)
 {
     if (m_pEntity)
-        REGISTER_REFERENCE(m_pEntity, &m_pEntity);
+        REGREF(m_pEntity, &m_pEntity);
     m_fHeadingChangeRateFrac = fHeadingChangeRateFrac;
     m_fHeadingTolerance = fHeadingTolerance;
 }
@@ -3826,7 +3826,7 @@ CTaskComplexGotoDoorAndOpen::CTaskComplexGotoDoorAndOpen(CObject *pDoor)
       m_bPlayerControlDisabled(false)
 {
     if (m_pDoor)
-        REGISTER_REFERENCE(m_pDoor, (CEntity **)&m_pDoor);
+        REGREF(m_pDoor, (CEntity **)&m_pDoor);
 }
 
 // the door offsets, in .data rather than folded into literals: static, as no pointer can reach them then, so cl
@@ -3847,8 +3847,7 @@ CTaskComplexGotoDoorAndOpen::CTaskComplexGotoDoorAndOpen(const CVector &target1,
 
 CTaskComplexGotoDoorAndOpen::~CTaskComplexGotoDoorAndOpen()
 {
-    if (m_pDoor)
-        CLEAN_UP_REFERENCE(m_pDoor, (CEntity **)&m_pDoor);
+    TIDYREF(m_pDoor, (CEntity **)&m_pDoor);
     // PC gives the player's controls back here, which Android doesn't
     if (m_bPlayerControlDisabled)
         CPad::GetPad(0)->EnableControlsPedCode();
@@ -4128,12 +4127,12 @@ CTaskComplexInvestigateDisturbance::CTaskComplexInvestigateDisturbance(const CVe
       m_pSourceEntity(pSourceEntity)
 {
     if (m_pSourceEntity)
-        REGISTER_REFERENCE(m_pSourceEntity, &m_pSourceEntity);
+        REGREF(m_pSourceEntity, &m_pSourceEntity);
 }
 
 CTaskComplexInvestigateDisturbance::~CTaskComplexInvestigateDisturbance()
 {
-    CLEAR_REFERENCE(m_pSourceEntity);
+    TIDYREF(m_pSourceEntity, (CEntity **)&m_pSourceEntity);
 }
 
 bool CTaskComplexInvestigateDisturbance::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)

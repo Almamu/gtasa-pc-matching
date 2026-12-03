@@ -394,7 +394,7 @@ void CPedGroupMembership::RemoveMember(const int iSlot)
 void CPedGroupMembership::AddMember(CPed *pPed, const int iSlot)
 {
     m_pMembers[iSlot] = pPed;
-    REGISTER_REFERENCE(pPed, (CEntity **)&m_pMembers[iSlot]);
+    REGREF(pPed, (CEntity **)&m_pMembers[iSlot]);
 
     // the original looks through the player group's followers and does nothing with the result: probably an assert
     if (this != CPedGroups::ms_groups[0].GetGroupMembership())

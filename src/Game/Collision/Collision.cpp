@@ -2909,7 +2909,7 @@ bool CCollision::CheckCameraCollisionPeds(int32 X, int32 Y, CVector *pPos, CVect
                         if (distanceToPed <= 0.0f)
                         {
                             gpMadeInvisibleEntities[gNumEntitiesSetInvisible] = pPed;
-                            pPed->RegisterReference(&gpMadeInvisibleEntities[gNumEntitiesSetInvisible]);
+                            REGREF(pPed, &gpMadeInvisibleEntities[gNumEntitiesSetInvisible]);
                             gNumEntitiesSetInvisible++;
 
                             CTaskSimpleHoldEntity *pTaskHold = pPed->GetPedIntelligence()->GetTaskHold(false);
@@ -2920,7 +2920,7 @@ bool CCollision::CheckCameraCollisionPeds(int32 X, int32 Y, CVector *pPos, CVect
                                 {
                                     pHeld->SetIsVisible(false);
                                     gpMadeInvisibleEntities[gNumEntitiesSetInvisible] = pHeld;
-                                    pHeld->RegisterReference(&gpMadeInvisibleEntities[gNumEntitiesSetInvisible]);
+                                    REGREF(pHeld, &gpMadeInvisibleEntities[gNumEntitiesSetInvisible]);
                                     gNumEntitiesSetInvisible++;
                                 }
                             }
@@ -3061,7 +3061,7 @@ void ResetMadeInvisibleObjects()
         if (gpMadeInvisibleEntities[i])
         {
             gpMadeInvisibleEntities[i]->SetIsVisible(true);
-            CLEAR_REFERENCE(gpMadeInvisibleEntities[i]);
+            TIDYREF(gpMadeInvisibleEntities[i], (CEntity **)&gpMadeInvisibleEntities[i]);
             gpMadeInvisibleEntities[i] = NULL;
         }
     }

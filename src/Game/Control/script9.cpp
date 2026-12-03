@@ -122,21 +122,26 @@ int32 CTheScripts::AddScriptSearchLight(float NewSourceX, float NewSourceY, floa
     ScriptSearchLightArray[Index].SearchLightPoint2.Set(0.0f, 0.0f, 0.0f);
     ScriptSearchLightArray[Index].MoveSpeed = 0.0f;
 
-    CLEAR_REFERENCE(ScriptSearchLightArray[Index].pSearchLightTargetEntity);
+    TIDYREF(ScriptSearchLightArray[Index].pSearchLightTargetEntity,
+        (CEntity **)&ScriptSearchLightArray[Index].pSearchLightTargetEntity);
     ScriptSearchLightArray[Index].pSearchLightTargetEntity = NULL;
 
-    CLEAR_REFERENCE(ScriptSearchLightArray[Index].pSearchLightSourceEntity);
+    TIDYREF(ScriptSearchLightArray[Index].pSearchLightSourceEntity,
+        (CEntity **)&ScriptSearchLightArray[Index].pSearchLightSourceEntity);
     ScriptSearchLightArray[Index].pSearchLightSourceEntity = pSourceEntity;
     if (pSourceEntity)
     {
-        REGISTER_REFERENCE(pSourceEntity, &ScriptSearchLightArray[Index].pSearchLightSourceEntity);
+        REGREF(pSourceEntity, &ScriptSearchLightArray[Index].pSearchLightSourceEntity);
     }
 
-    CLEAR_REFERENCE(ScriptSearchLightArray[Index].pSearchLightBase);
+    TIDYREF(ScriptSearchLightArray[Index].pSearchLightBase,
+        (CEntity **)&ScriptSearchLightArray[Index].pSearchLightBase);
     ScriptSearchLightArray[Index].pSearchLightBase = NULL;
-    CLEAR_REFERENCE(ScriptSearchLightArray[Index].pSearchLightHousing);
+    TIDYREF(ScriptSearchLightArray[Index].pSearchLightHousing,
+        (CEntity **)&ScriptSearchLightArray[Index].pSearchLightHousing);
     ScriptSearchLightArray[Index].pSearchLightHousing = NULL;
-    CLEAR_REFERENCE(ScriptSearchLightArray[Index].pSearchLightBulb);
+    TIDYREF(ScriptSearchLightArray[Index].pSearchLightBulb,
+        (CEntity **)&ScriptSearchLightArray[Index].pSearchLightBulb);
     ScriptSearchLightArray[Index].pSearchLightBulb = NULL;
 
     NumberOfScriptSearchLights++;
@@ -164,15 +169,20 @@ void CTheScripts::RemoveScriptSearchLight(int32 ScriptSearchLightIndex)
         ScriptSearchLightArray[ActualIndex].SearchLightPoint2.Set(0.0f, 0.0f, 0.0f);
         ScriptSearchLightArray[ActualIndex].MoveSpeed = 0.0f;
 
-        CLEAR_REFERENCE(ScriptSearchLightArray[ActualIndex].pSearchLightTargetEntity);
+        TIDYREF(ScriptSearchLightArray[ActualIndex].pSearchLightTargetEntity,
+            (CEntity **)&ScriptSearchLightArray[ActualIndex].pSearchLightTargetEntity);
         ScriptSearchLightArray[ActualIndex].pSearchLightTargetEntity = NULL;
-        CLEAR_REFERENCE(ScriptSearchLightArray[ActualIndex].pSearchLightSourceEntity);
+        TIDYREF(ScriptSearchLightArray[ActualIndex].pSearchLightSourceEntity,
+            (CEntity **)&ScriptSearchLightArray[ActualIndex].pSearchLightSourceEntity);
         ScriptSearchLightArray[ActualIndex].pSearchLightSourceEntity = NULL;
-        CLEAR_REFERENCE(ScriptSearchLightArray[ActualIndex].pSearchLightBase);
+        TIDYREF(ScriptSearchLightArray[ActualIndex].pSearchLightBase,
+            (CEntity **)&ScriptSearchLightArray[ActualIndex].pSearchLightBase);
         ScriptSearchLightArray[ActualIndex].pSearchLightBase = NULL;
-        CLEAR_REFERENCE(ScriptSearchLightArray[ActualIndex].pSearchLightHousing);
+        TIDYREF(ScriptSearchLightArray[ActualIndex].pSearchLightHousing,
+            (CEntity **)&ScriptSearchLightArray[ActualIndex].pSearchLightHousing);
         ScriptSearchLightArray[ActualIndex].pSearchLightHousing = NULL;
-        CLEAR_REFERENCE(ScriptSearchLightArray[ActualIndex].pSearchLightBulb);
+        TIDYREF(ScriptSearchLightArray[ActualIndex].pSearchLightBulb,
+            (CEntity **)&ScriptSearchLightArray[ActualIndex].pSearchLightBulb);
         ScriptSearchLightArray[ActualIndex].pSearchLightBulb = NULL;
 
         NumberOfScriptSearchLights--;
@@ -297,7 +307,7 @@ void CTheScripts::MoveSearchLightBetweenTwoPoints(int32 ScriptSearchLightIndex, 
 
         pSearchLight->MoveSpeed = Speed;
 
-        CLEAR_REFERENCE(pSearchLight->pSearchLightTargetEntity);
+        TIDYREF(pSearchLight->pSearchLightTargetEntity, (CEntity **)&pSearchLight->pSearchLightTargetEntity);
         pSearchLight->pSearchLightTargetEntity = NULL;
     }
 }
@@ -319,9 +329,9 @@ void CTheScripts::MoveSearchLightToEntity(int32 ScriptSearchLightIndex, CEntity 
         pSearchLight->SearchLightPoint2.Set(0.0f, 0.0f, 0.0f);
         pSearchLight->MoveSpeed = Speed;
 
-        CLEAR_REFERENCE(pSearchLight->pSearchLightTargetEntity);
+        TIDYREF(pSearchLight->pSearchLightTargetEntity, (CEntity **)&pSearchLight->pSearchLightTargetEntity);
         pSearchLight->pSearchLightTargetEntity = pNewSearchLightTargetEntity;
-        REGISTER_REFERENCE(pNewSearchLightTargetEntity, &pSearchLight->pSearchLightTargetEntity);
+        REGREF(pNewSearchLightTargetEntity, &pSearchLight->pSearchLightTargetEntity);
     }
 }
 
@@ -341,7 +351,7 @@ void CTheScripts::MoveSearchLightToPointAndStop(int32 ScriptSearchLightIndex, fl
         pSearchLight->SearchLightState = SEARCHLIGHT_STATE_ACTIVE | SEARCHLIGHT_MOVING_TOWARDS_POINT1_TO_STOP;
         pSearchLight->MoveSpeed = Speed;
 
-        CLEAR_REFERENCE(pSearchLight->pSearchLightTargetEntity);
+        TIDYREF(pSearchLight->pSearchLightTargetEntity, (CEntity **)&pSearchLight->pSearchLightTargetEntity);
         pSearchLight->pSearchLightTargetEntity = NULL;
     }
 }
@@ -361,28 +371,28 @@ void CTheScripts::AttachSearchlightToSearchlightObject(int32 ScriptSearchLightIn
 
         pSearchLight->SearchLightSource.Set(OffsetX, OffsetY, OffsetZ);
 
-        CLEAR_REFERENCE(pSearchLight->pSearchLightSourceEntity);
+        TIDYREF(pSearchLight->pSearchLightSourceEntity, (CEntity **)&pSearchLight->pSearchLightSourceEntity);
         pSearchLight->pSearchLightSourceEntity = NULL;
 
-        CLEAR_REFERENCE(pSearchLight->pSearchLightBase);
+        TIDYREF(pSearchLight->pSearchLightBase, (CEntity **)&pSearchLight->pSearchLightBase);
         pSearchLight->pSearchLightBase = pBaseObject;
         if (pBaseObject)
         {
-            REGISTER_REFERENCE(pBaseObject, (CEntity **)&pSearchLight->pSearchLightBase);
+            REGREF(pBaseObject, (CEntity **)&pSearchLight->pSearchLightBase);
         }
 
-        CLEAR_REFERENCE(pSearchLight->pSearchLightHousing);
+        TIDYREF(pSearchLight->pSearchLightHousing, (CEntity **)&pSearchLight->pSearchLightHousing);
         pSearchLight->pSearchLightHousing = pHousingObject;
         if (pHousingObject)
         {
-            REGISTER_REFERENCE(pHousingObject, (CEntity **)&pSearchLight->pSearchLightHousing);
+            REGREF(pHousingObject, (CEntity **)&pSearchLight->pSearchLightHousing);
         }
 
-        CLEAR_REFERENCE(pSearchLight->pSearchLightBulb);
+        TIDYREF(pSearchLight->pSearchLightBulb, (CEntity **)&pSearchLight->pSearchLightBulb);
         pSearchLight->pSearchLightBulb = pBulbObject;
         if (pBulbObject)
         {
-            REGISTER_REFERENCE(pBulbObject, (CEntity **)&pSearchLight->pSearchLightBulb);
+            REGREF(pBulbObject, (CEntity **)&pSearchLight->pSearchLightBulb);
         }
     }
 }

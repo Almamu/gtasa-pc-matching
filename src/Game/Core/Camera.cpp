@@ -1443,11 +1443,10 @@ void CIdleCam::SetTarget(CEntity *pEntity)
 
     if (pEntity)
     {
-        if (pTarget)
-            CLEAN_UP_REFERENCE(pTarget, &pTarget);
+        TIDYREF(pTarget, &pTarget);
 
         pTarget = pEntity;
-        REGISTER_REFERENCE(pTarget, &pTarget);
+        REGREF(pTarget, &pTarget);
     }
     else
     {
@@ -1995,7 +1994,7 @@ void CCam::Process_Editor(const CVector &ThisCamsTarget, float TargetOrientation
     if (ResetStatics)
     {
         Source = CVector(796.0f, -937.0f, 40.0f);
-        CLEAR_REFERENCE(CamTargetEntity);
+        TIDYREF(CamTargetEntity, (CEntity **)&CamTargetEntity);
         CamTargetEntity = NULL;
     }
     ResetStatics = false;
@@ -3570,7 +3569,7 @@ bool CCam::ProcessArrestCamOne()
             if (bGotCameraPos)
             {
                 if (pStoredCopPed)
-                    REGISTER_REFERENCE(pStoredCopPed, (CEntity **)&pStoredCopPed);
+                    REGREF(pStoredCopPed, (CEntity **)&pStoredCopPed);
 
                 nUsingWhichCamera = aTryArrestCamList[nTryCam];
 
@@ -5306,16 +5305,16 @@ void CCamera::Restore()
     if (FindPlayerVehicle() == NULL)
     {
         m_iModeToGoTo = CCam::MODE_FOLLOWPED;
-        CLEAR_REFERENCE(pTargetEntity);
+        TIDYREF(pTargetEntity, (CEntity **)&pTargetEntity);
         pTargetEntity = CWorld::Players[CWorld::PlayerInFocus].pPed;
-        pTargetEntity->RegisterReference(&pTargetEntity);
+        REGREF(pTargetEntity, &pTargetEntity);
     }
     else
     {
         m_iModeToGoTo = CCam::MODE_CAM_ON_A_STRING;
-        CLEAR_REFERENCE(pTargetEntity);
+        TIDYREF(pTargetEntity, (CEntity **)&pTargetEntity);
         pTargetEntity = FindPlayerVehicle();
-        pTargetEntity->RegisterReference(&pTargetEntity);
+        REGREF(pTargetEntity, &pTargetEntity);
     }
 
     if (CWorld::Players[CWorld::PlayerInFocus].pPed->GetPedState() == PED_ENTER_CAR)
@@ -5332,9 +5331,9 @@ void CCamera::Restore()
     if (CWorld::Players[CWorld::PlayerInFocus].pPed->GetPedState() == PED_EXIT_CAR)
     {
         m_iModeToGoTo = CCam::MODE_FOLLOWPED;
-        CLEAR_REFERENCE(pTargetEntity);
+        TIDYREF(pTargetEntity, (CEntity **)&pTargetEntity);
         pTargetEntity = CWorld::Players[CWorld::PlayerInFocus].pPed;
-        REGISTER_REFERENCE(pTargetEntity, &pTargetEntity);
+        REGREF(pTargetEntity, &pTargetEntity);
     }
 
     if (pAttachedEntity)
@@ -5373,16 +5372,16 @@ void CCamera::RestoreWithJumpCut()
     if (FindPlayerVehicle() == NULL)
     {
         m_iModeToGoTo = CCam::MODE_FOLLOWPED;
-        CLEAR_REFERENCE(pTargetEntity);
+        TIDYREF(pTargetEntity, (CEntity **)&pTargetEntity);
         pTargetEntity = CWorld::Players[CWorld::PlayerInFocus].pPed;
-        pTargetEntity->RegisterReference(&pTargetEntity);
+        REGREF(pTargetEntity, &pTargetEntity);
     }
     else
     {
         m_iModeToGoTo = CCam::MODE_CAM_ON_A_STRING;
-        CLEAR_REFERENCE(pTargetEntity);
+        TIDYREF(pTargetEntity, (CEntity **)&pTargetEntity);
         pTargetEntity = FindPlayerVehicle();
-        pTargetEntity->RegisterReference(&pTargetEntity);
+        REGREF(pTargetEntity, &pTargetEntity);
     }
 
     if (CWorld::Players[CWorld::PlayerInFocus].pPed->GetPedState() == PED_ENTER_CAR)
@@ -5399,14 +5398,14 @@ void CCamera::RestoreWithJumpCut()
     if (CWorld::Players[CWorld::PlayerInFocus].pPed->GetPedState() == PED_EXIT_CAR)
     {
         m_iModeToGoTo = CCam::MODE_FOLLOWPED;
-        CLEAR_REFERENCE(pTargetEntity);
+        TIDYREF(pTargetEntity, (CEntity **)&pTargetEntity);
         pTargetEntity = CWorld::Players[CWorld::PlayerInFocus].pPed;
-        REGISTER_REFERENCE(pTargetEntity, &pTargetEntity);
+        REGREF(pTargetEntity, &pTargetEntity);
     }
 
     if (m_bCooperativeCamMode && CWorld::Players[0].pPed && CWorld::Players[1].pPed)
     {
-        CLEAR_REFERENCE(pTargetEntity);
+        TIDYREF(pTargetEntity, (CEntity **)&pTargetEntity);
 
         if (CWorld::Players[0].pPed->m_nPedFlags.bInVehicle && CWorld::Players[1].pPed->m_nPedFlags.bInVehicle &&
             CWorld::Players[0].pPed->m_pMyVehicle && CWorld::Players[1].pPed->m_pMyVehicle)
@@ -5436,7 +5435,7 @@ void CCamera::RestoreWithJumpCut()
             pTargetEntity = CWorld::Players[0].pPed;
         }
 
-        REGISTER_REFERENCE(pTargetEntity, &pTargetEntity);
+        REGREF(pTargetEntity, &pTargetEntity);
     }
 
     m_bUseScriptZoomValuePed = false;
@@ -5482,9 +5481,10 @@ void CCamera::SetCameraDirectlyBehindForFollowPed_ForAPed_CamOnAString(CPed *pPe
         m_bLookingAtPlayer = false;
 
         TheCamera.pTargetEntity = pPed;
-        CLEAR_REFERENCE(TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity);
+        TIDYREF(TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity,
+            (CEntity **)&TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity);
         TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity = pPed;
-        REGISTER_REFERENCE(TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity,
+        REGREF(TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity,
             &TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity);
 
         m_PedOrientForBehindOrInFront =
@@ -5499,9 +5499,10 @@ void CCamera::SetCameraDirectlyInFrontForFollowPed_ForAPed_CamOnAString(CPed *pP
         m_bLookingAtPlayer = false;
 
         TheCamera.pTargetEntity = pPed;
-        CLEAR_REFERENCE(TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity);
+        TIDYREF(TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity,
+            (CEntity **)&TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity);
         TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity = pPed;
-        REGISTER_REFERENCE(TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity,
+        REGREF(TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity,
             &TheCamera.Cams[TheCamera.ActiveCam].CamTargetEntity);
 
         m_bCamDirectlyInFront = true;
@@ -5679,9 +5680,9 @@ void CCamera::StartTransition(Int16 Mode)
     }
 
     Cams[ActiveCam].m_cvecCamFixedModeVector = m_vecFixedModeVector;
-    CLEAR_REFERENCE(Cams[ActiveCam].CamTargetEntity);
+    TIDYREF(Cams[ActiveCam].CamTargetEntity, (CEntity **)&Cams[ActiveCam].CamTargetEntity);
     Cams[ActiveCam].CamTargetEntity = pTargetEntity;
-    REGISTER_REFERENCE(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
+    REGREF(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
     Cams[ActiveCam].m_cvecCamFixedModeSource = m_vecFixedModeSource;
     Cams[ActiveCam].m_cvecCamFixedModeUpOffSet = m_vecFixedModeUpOffSet;
     Cams[ActiveCam].m_bCamLookingAtVector = m_bLookingAtVector;
@@ -5892,9 +5893,9 @@ void CCamera::StartTransition(Int16 Mode)
     Cams[ActiveCam].m_cvecCamFixedModeSource = m_vecFixedModeSource;
     Cams[ActiveCam].m_cvecCamFixedModeUpOffSet = m_vecFixedModeUpOffSet;
     Cams[ActiveCam].Mode = Mode;
-    CLEAR_REFERENCE(Cams[ActiveCam].CamTargetEntity);
+    TIDYREF(Cams[ActiveCam].CamTargetEntity, (CEntity **)&Cams[ActiveCam].CamTargetEntity);
     Cams[ActiveCam].CamTargetEntity = pTargetEntity;
-    REGISTER_REFERENCE(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
+    REGREF(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
     m_uiTransitionState = 1;
     m_uiTimeTransitionStart = CTimer::GetTimeInMilliseconds();
     m_uiTransitionJUSTStarted = 1;
@@ -6037,9 +6038,9 @@ void CCamera::UpdateTargetEntity()
 
             if (FindPlayerVehicle() == NULL)
             {
-                CLEAR_REFERENCE(pTargetEntity);
+                TIDYREF(pTargetEntity, (CEntity **)&pTargetEntity);
                 pTargetEntity = FindPlayerPed();
-                REGISTER_REFERENCE(pTargetEntity, &pTargetEntity);
+                REGREF(pTargetEntity, &pTargetEntity);
             }
         }
     }
@@ -6052,9 +6053,9 @@ void CCamera::UpdateTargetEntity()
              FindPlayerPed()->GetPedIntelligence()->GetTaskActiveSimplest()->GetTaskType() ==
                  CTaskTypes::TASK_SIMPLE_GANG_DRIVEBY))
         {
-            CLEAR_REFERENCE(pTargetEntity);
+            TIDYREF(pTargetEntity, (CEntity **)&pTargetEntity);
             pTargetEntity = FindPlayerPed();
-            REGISTER_REFERENCE(pTargetEntity, &pTargetEntity);
+            REGREF(pTargetEntity, &pTargetEntity);
 
             if (FindPlayerPed()->GetPedState() == PED_ENTER_CAR || FindPlayerPed()->GetPedState() == PED_CARJACK ||
                 FindPlayerPed()->GetPedState() == PED_OPEN_DOOR)
@@ -6063,17 +6064,16 @@ void CCamera::UpdateTargetEntity()
             }
             if (!PedInMidWayGettingIntoCarState && pTargetEntity != Cams[ActiveCam].CamTargetEntity)
             {
-                if (Cams[ActiveCam].CamTargetEntity)
-                    CLEAN_UP_REFERENCE(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
+                TIDYREF(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
                 Cams[ActiveCam].CamTargetEntity = pTargetEntity;
-                REGISTER_REFERENCE(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
+                REGREF(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
             }
         }
         else
         {
-            CLEAR_REFERENCE(pTargetEntity);
+            TIDYREF(pTargetEntity, (CEntity **)&pTargetEntity);
             pTargetEntity = FindPlayerVehicle();
-            REGISTER_REFERENCE(pTargetEntity, &pTargetEntity);
+            REGREF(pTargetEntity, &pTargetEntity);
         }
 
         bool bTargetCarIsLocked = true;
@@ -6089,11 +6089,11 @@ void CCamera::UpdateTargetEntity()
         if (CWorld::Players[CWorld::PlayerInFocus].pPed->GetPedState() == PED_ENTER_CAR &&
             bTargetCarIsLocked == false && !PedInMidWayGettingIntoCarState && m_nCarZoom != ZOOM_ZERO)
         {
-            CLEAR_REFERENCE(pTargetEntity);
+            TIDYREF(pTargetEntity, (CEntity **)&pTargetEntity);
             pTargetEntity = CWorld::Players[CWorld::PlayerInFocus].pPed->m_pMyVehicle;
             if (CWorld::Players[CWorld::PlayerInFocus].pPed->m_pMyVehicle == NULL)
                 pTargetEntity = FindPlayerPed();
-            REGISTER_REFERENCE(pTargetEntity, &pTargetEntity);
+            REGREF(pTargetEntity, &pTargetEntity);
         }
 
         if ((CWorld::Players[CWorld::PlayerInFocus].pPed->GetPedState() == PED_CARJACK ||
@@ -6102,40 +6102,40 @@ void CCamera::UpdateTargetEntity()
         {
             if (!PedInMidWayGettingIntoCarState && m_nCarZoom != ZOOM_ZERO)
             {
-                CLEAR_REFERENCE(pTargetEntity);
+                TIDYREF(pTargetEntity, (CEntity **)&pTargetEntity);
                 pTargetEntity = CWorld::Players[CWorld::PlayerInFocus].pPed->m_pMyVehicle;
-                REGISTER_REFERENCE(pTargetEntity, &pTargetEntity);
+                REGREF(pTargetEntity, &pTargetEntity);
             }
 
             if (CWorld::Players[CWorld::PlayerInFocus].pPed->m_pMyVehicle == NULL)
             {
-                CLEAR_REFERENCE(pTargetEntity);
+                TIDYREF(pTargetEntity, (CEntity **)&pTargetEntity);
                 pTargetEntity = FindPlayerPed();
-                REGISTER_REFERENCE(pTargetEntity, &pTargetEntity);
+                REGREF(pTargetEntity, &pTargetEntity);
             }
         }
 
         if (CWorld::Players[CWorld::PlayerInFocus].pPed->GetPedState() == PED_EXIT_CAR)
         {
-            CLEAR_REFERENCE(pTargetEntity);
+            TIDYREF(pTargetEntity, (CEntity **)&pTargetEntity);
             pTargetEntity = FindPlayerPed();
-            REGISTER_REFERENCE(pTargetEntity, &pTargetEntity);
+            REGREF(pTargetEntity, &pTargetEntity);
         }
 
         if (CWorld::Players[CWorld::PlayerInFocus].pPed->GetPedState() == PED_DRAGGED_FROM_CAR)
         {
-            CLEAR_REFERENCE(pTargetEntity);
+            TIDYREF(pTargetEntity, (CEntity **)&pTargetEntity);
             pTargetEntity = FindPlayerPed();
-            REGISTER_REFERENCE(pTargetEntity, &pTargetEntity);
+            REGREF(pTargetEntity, &pTargetEntity);
         }
 
         if (pTargetEntity->GetIsTypeVehicle())
         {
             if (m_nCarZoom == ZOOM_ZERO && FindPlayerPed()->GetPedState() == PED_ARRESTED)
             {
-                CLEAR_REFERENCE(pTargetEntity);
+                TIDYREF(pTargetEntity, (CEntity **)&pTargetEntity);
                 pTargetEntity = FindPlayerPed();
-                REGISTER_REFERENCE(pTargetEntity, &pTargetEntity);
+                REGREF(pTargetEntity, &pTargetEntity);
             }
         }
     }
@@ -6175,9 +6175,9 @@ void CCamera::TakeControl(CEntity *NewTarget, Int16 CamMode, Int16 CamSwitchStyl
 
     m_bLookingAtVector = false;
 
-    CLEAR_REFERENCE(pTargetEntity);
+    TIDYREF(pTargetEntity, (CEntity **)&pTargetEntity);
     pTargetEntity = NewTarget;
-    REGISTER_REFERENCE(NewTarget, &pTargetEntity);
+    REGREF(NewTarget, &pTargetEntity);
     m_iModeToGoTo = CamMode;
     m_iTypeOfSwitch = CamSwitchStyle;
     m_bLookingAtPlayer = false;
@@ -6234,9 +6234,9 @@ void CCamera::TakeControlAttachToEntity(CEntity *NewTarget, CEntity *AttachEntit
 
         if (NewTarget)
         {
-            CLEAR_REFERENCE(pTargetEntity);
+            TIDYREF(pTargetEntity, (CEntity **)&pTargetEntity);
             pTargetEntity = NewTarget;
-            REGISTER_REFERENCE(NewTarget, &pTargetEntity);
+            REGREF(NewTarget, &pTargetEntity);
             m_bLookingAtVector = false;
         }
         else
@@ -6262,9 +6262,9 @@ void CCamera::TakeControlAttachToEntity(CEntity *NewTarget, CEntity *AttachEntit
         }
 
         m_fAttachedCamAngle = fTilt;
-        CLEAR_REFERENCE(pAttachedEntity);
+        TIDYREF(pAttachedEntity, (CEntity **)&pAttachedEntity);
         pAttachedEntity = AttachEntity;
-        REGISTER_REFERENCE(AttachEntity, &pAttachedEntity);
+        REGREF(AttachEntity, &pAttachedEntity);
         m_iModeToGoTo = CCam::MODE_ATTACHCAM;
         m_iTypeOfSwitch = CamSwitchStyle;
         m_bLookingAtPlayer = false;
@@ -9920,7 +9920,7 @@ void CCam::Process()
     if (CamTargetEntity == NULL)
     {
         CamTargetEntity = TheCamera.pTargetEntity;
-        REGISTER_REFERENCE(CamTargetEntity, &CamTargetEntity);
+        REGREF(CamTargetEntity, &CamTargetEntity);
     }
 
     if (gCrossHair[0].m_type == TARGET_FLIGHT)
@@ -12720,9 +12720,9 @@ void CCamera::CamControl()
 
     if ((Cams[ActiveCam].CamTargetEntity==NULL)&&(pTargetEntity==NULL))
     {
-        if (pTargetEntity) pTargetEntity->CleanUpOldReference(&pTargetEntity);
+        TIDYREF(pTargetEntity, &pTargetEntity);
         pTargetEntity=CWorld::Players[CWorld::PlayerInFocus].pPed;
-        REGISTER_REFERENCE(pTargetEntity, &pTargetEntity);
+        REGREF(pTargetEntity, &pTargetEntity);
     }
 
 
@@ -13841,9 +13841,9 @@ void CCamera::CamControl()
          m_bJust_Switched=TRUE;
          Cams[ActiveCam].ResetStatics=true;
          Cams[ActiveCam].m_cvecCamFixedModeVector=m_vecFixedModeVector;
-         CLEAR_REFERENCE(Cams[ActiveCam].CamTargetEntity);
+         TIDYREF(Cams[ActiveCam].CamTargetEntity, (CEntity **)&Cams[ActiveCam].CamTargetEntity);
          Cams[ActiveCam].CamTargetEntity=pTargetEntity;
-         REGISTER_REFERENCE(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
+         REGREF(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
          Cams[ActiveCam].m_cvecCamFixedModeSource=m_vecFixedModeSource;
          Cams[ActiveCam].m_cvecCamFixedModeUpOffSet=m_vecFixedModeUpOffSet;
          Cams[ActiveCam].m_bCamLookingAtVector=false;
@@ -14244,9 +14244,9 @@ void CCamera::CamControl()
                  Cams[ActiveCam].Mode=ReqMode;
                  m_bJust_Switched=TRUE;
                  Cams[ActiveCam].m_cvecCamFixedModeVector=m_vecFixedModeVector;
-                 CLEAR_REFERENCE(Cams[ActiveCam].CamTargetEntity);
+                 TIDYREF(Cams[ActiveCam].CamTargetEntity, (CEntity **)&Cams[ActiveCam].CamTargetEntity);
                  Cams[ActiveCam].CamTargetEntity=pTargetEntity;
-                 REGISTER_REFERENCE(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
+                 REGREF(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
                  Cams[ActiveCam].m_cvecCamFixedModeSource=m_vecFixedModeSource;
                  Cams[ActiveCam].m_cvecCamFixedModeUpOffSet=m_vecFixedModeUpOffSet;
                  Cams[ActiveCam].m_bCamLookingAtVector=m_bLookingAtVector;
@@ -14385,9 +14385,9 @@ void CCamera::CamControl()
 
              Cams[ActiveCam].ResetStatics=true;
              Cams[ActiveCam].m_cvecCamFixedModeVector=m_vecFixedModeVector;
-             CLEAR_REFERENCE(Cams[ActiveCam].CamTargetEntity);
+             TIDYREF(Cams[ActiveCam].CamTargetEntity, (CEntity **)&Cams[ActiveCam].CamTargetEntity);
              Cams[ActiveCam].CamTargetEntity=pTargetEntity;
-             REGISTER_REFERENCE(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
+             REGREF(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
              Cams[ActiveCam].m_cvecCamFixedModeSource=m_vecFixedModeSource;
              Cams[ActiveCam].m_cvecCamFixedModeUpOffSet=m_vecFixedModeUpOffSet;
              Cams[ActiveCam].m_bCamLookingAtVector=m_bLookingAtVector;
@@ -14403,9 +14403,9 @@ void CCamera::CamControl()
 
     if (Cams[ActiveCam].CamTargetEntity==NULL)
     {
-        if (Cams[ActiveCam].CamTargetEntity) Cams[ActiveCam].CamTargetEntity->CleanUpOldReference(&Cams[ActiveCam].CamTargetEntity);
+        TIDYREF(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
         Cams[ActiveCam].CamTargetEntity=pTargetEntity;
-        REGISTER_REFERENCE(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
+        REGREF(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
     }
 
     if( Cams[ActiveCam].Mode==CCam::MODE_FLYBY || ( pTargetEntity->GetIsTypePed() &&
@@ -14510,17 +14510,17 @@ void CCamera::Process()
     if (pTargetEntity == NULL)
     {
         pTargetEntity = FindPlayerPed();
-        REGISTER_REFERENCE(pTargetEntity, &pTargetEntity);
+        REGREF(pTargetEntity, &pTargetEntity);
     }
     if (Cams[ActiveCam].CamTargetEntity == NULL)
     {
         Cams[ActiveCam].CamTargetEntity = pTargetEntity;
-        REGISTER_REFERENCE(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
+        REGREF(Cams[ActiveCam].CamTargetEntity, &Cams[ActiveCam].CamTargetEntity);
     }
     if (Cams[(ActiveCam + 1) % 2].CamTargetEntity == NULL)
     {
         Cams[(ActiveCam + 1) % 2].CamTargetEntity = pTargetEntity;
-        REGISTER_REFERENCE(Cams[(ActiveCam + 1) % 2].CamTargetEntity, &Cams[(ActiveCam + 1) % 2].CamTargetEntity);
+        REGREF(Cams[(ActiveCam + 1) % 2].CamTargetEntity, &Cams[(ActiveCam + 1) % 2].CamTargetEntity);
     }
 
     CamControl();

@@ -50,16 +50,13 @@ CTaskComplexPartner::CTaskComplexPartner(char *idString, CPed *pPartner, bool8 i
 
     if (m_pPartner)
     {
-        REGISTER_REFERENCE(m_pPartner, (CEntity **)&m_pPartner);
+        REGREF(m_pPartner, (CEntity **)&m_pPartner);
     }
 }
 
 CTaskComplexPartner::~CTaskComplexPartner()
 {
-    if (m_pPartner)
-    {
-        CLEAN_UP_REFERENCE(m_pPartner, (CEntity **)&m_pPartner);
-    }
+    TIDYREF(m_pPartner, (CEntity **)&m_pPartner);
     RemoveStreamedAnims();
 }
 
@@ -727,7 +724,7 @@ CTaskComplexChat::CTaskComplexChat(bool8 isChatter, CPed *pPartner, int32 stage,
 
     if (m_pPartner)
     {
-        REGISTER_REFERENCE(m_pPartner, (CEntity **)&m_pPartner);
+        REGREF(m_pPartner, (CEntity **)&m_pPartner);
     }
 
     m_taskFinished = false;
@@ -736,10 +733,7 @@ CTaskComplexChat::CTaskComplexChat(bool8 isChatter, CPed *pPartner, int32 stage,
 
 CTaskComplexChat::~CTaskComplexChat()
 {
-    if (m_pPartner)
-    {
-        CLEAN_UP_REFERENCE(m_pPartner, (CEntity **)&m_pPartner);
-    }
+    TIDYREF(m_pPartner, (CEntity **)&m_pPartner);
 }
 
 CTask *CTaskComplexChat::Clone() const
@@ -896,17 +890,14 @@ CTaskComplexWalkAlongsidePed::CTaskComplexWalkAlongsidePed(CPed *pPed, float giv
       m_giveUpDist(giveUpDist),
       m_Offset(0.0f, 0.0f, 0.0f)
 {
-    REGISTER_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
+    REGREF(m_pTargetPed, (CEntity **)&m_pTargetPed);
 
     m_giveUpDist = giveUpDist;
 }
 
 CTaskComplexWalkAlongsidePed::~CTaskComplexWalkAlongsidePed()
 {
-    if (m_pTargetPed)
-    {
-        CLEAN_UP_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
-    }
+    TIDYREF(m_pTargetPed, (CEntity **)&m_pTargetPed);
 }
 
 bool CTaskComplexWalkAlongsidePed::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
@@ -1153,15 +1144,12 @@ CTaskComplexWaitForPed::CTaskComplexWaitForPed(CPed *pPed, float targetDist, int
     m_timeout = timeout;
     m_lookAtPed = lookAtPed;
 
-    REGISTER_REFERENCE(m_pPed, (CEntity **)&m_pPed);
+    REGREF(m_pPed, (CEntity **)&m_pPed);
 }
 
 CTaskComplexWaitForPed::~CTaskComplexWaitForPed()
 {
-    if (m_pPed)
-    {
-        CLEAN_UP_REFERENCE(m_pPed, (CEntity **)&m_pPed);
-    }
+    TIDYREF(m_pPed, (CEntity **)&m_pPed);
 }
 
 bool CTaskComplexWaitForPed::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)
@@ -1255,16 +1243,13 @@ CTaskComplexBeInCouple::CTaskComplexBeInCouple(CPed *pPed, bool8 isLeader, bool8
 
     if (m_pPed)
     {
-        REGISTER_REFERENCE(m_pPed, (CEntity **)&m_pPed);
+        REGREF(m_pPed, (CEntity **)&m_pPed);
     }
 }
 
 CTaskComplexBeInCouple::~CTaskComplexBeInCouple()
 {
-    if (m_pPed)
-    {
-        CLEAN_UP_REFERENCE(m_pPed, (CEntity **)&m_pPed);
-    }
+    TIDYREF(m_pPed, (CEntity **)&m_pPed);
 }
 
 bool CTaskComplexBeInCouple::MakeAbortable(CPed *pPed, const int iPriority, const CEvent *pEvent)

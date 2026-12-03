@@ -610,7 +610,7 @@ CStencilShadowObject *CStencilShadowObject::Init(CEntity *pEntity, UInt8 type)
             m_nType = type;
             m_nNumVertices = 0;
             m_pVertices = (CVector *)CMemoryMgr::Malloc(m_nMaxVertices * sizeof(CVector), 0);
-            m_pOwner->RegisterReference(&m_pOwner);
+            REGREF(m_pOwner, &m_pOwner);
             MoveStencilShadowObject(&pFreeStencilShadowObjects, &pStencilShadowObjects, this);
             return this;
         }
@@ -620,8 +620,7 @@ CStencilShadowObject *CStencilShadowObject::Init(CEntity *pEntity, UInt8 type)
 
 void CStencilShadowObject::Shutdown()
 {
-    if (m_pOwner)
-        m_pOwner->CleanUpOldReference(&m_pOwner);
+    TIDYREF(m_pOwner, &m_pOwner);
     m_pOwner = NULL;
     m_nType = 0;
     m_nNumVertices = 0;
