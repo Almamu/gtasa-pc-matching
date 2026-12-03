@@ -549,6 +549,14 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   itself, as glFrustum's 3D depths do. Android's own `GetZVal` gives GL's z instead; PC's code is kept. RQMatrix's
   `Scale3D` multiplies from the left where `Translate3D` (and GL's glScale) multiply from the right: on the identity,
   the scale has to come first.
+- **D3D9 doesn't clip 2D vertices in z** (#4938, hud1). D3D9 draws pretransformed vertices (`D3DFVF_XYZRHW`, every
+  Im2D primitive) whatever their screen z, where GL clips each primitive at its clip space's -w and w, so Im2D holds a
+  vertex's screen z to the depth range, 0 to 1. `CHud::DrawWeaponIcon` draws a weapon's icon through `CSprite` at a
+  distance of 1, whose screen z goes below 0 once the camera's near clip is further than that:
+  `CCamera::ImproveNearClip` takes it to 2 for a ped on the jet pack or a parachute more than 10 m above the ground,
+  up to 5 in a plane or helicopter, and the camera's collision moves it too. The icon went away there (the user's
+  report, 2026-12-03); with the icon's near clip forced to 2 the Windows build draws it on real D3D9 (the laptop's HD
+  630) and under wine.
 - **D3D9's lighting, material colour, blending, alpha test and fog** (#4602, #4580, #4625, lx22), each place marked
   `PC:`/`PC D3D9:`:
   - the shaders light as D3D9's fixed function does with the `D3DMATERIAL9` that `RwD3D9SetSurfaceProperties` sets
