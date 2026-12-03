@@ -126,6 +126,13 @@ SCENES = {
                             ped=(452, -16, 999.7, 0), car=(0, 0, 0, 0, 0, 0, 0), area=1),
     "fourdragons-env": dict(camera=(1956, 1001, 995), look=(1956, 993, 994), clock=(12, 0), weather=1,
                             ped=(1955, 984, 992.5, 0), car=(0, 0, 0, 0, 0, 0, 0), area=10),
+    # a 24/7 (interior 6, gen_int1.ipl's X7_11S): its shelves, products, counter and shopkeeper are the interior
+    # system's (InteriorManager_c, furnitur.dat), placed when the camera or CJ is inside the shop's 2D effect (#4927)
+    "shop-247": dict(camera=(-26.7, -56.6, 1005.2), look=(-22, -47, 1003), clock=(12, 0), weather=1,
+                     ped=(-26.7, -54.5, 1003.55, 0), car=(0, 0, 0, 0, 0, 0, 0), area=6),
+    # shop-247-counter: from inside, back towards the door
+    "shop-247-counter": dict(camera=(-21, -47, 1005.2), look=(-27, -56, 1003), clock=(12, 0), weather=1,
+                             ped=(-23, -50, 1003.55, 180), car=(0, 0, 0, 0, 0, 0, 0), area=6),
     # the sea off Santa Maria Beach from 3 m under the surface, CJ swimming above (#4735): the camera's underwaterness
     # turns on the underwater ripple, its tint and the heat haze pass (CPostEffects::Render), and the water's fog
     "underwater": dict(camera=(835, -2080, -3), look=(835, -2105, -1), clock=(12, 0), weather=1,
