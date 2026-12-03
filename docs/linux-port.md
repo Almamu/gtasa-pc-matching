@@ -732,6 +732,52 @@ chosen at the next start; OpenGL chosen from there, run, the note gone; and a st
 (the port killed by SIGKILL the moment settings.ini named it; the exe's registry value set by hand), whose next
 dialog said so.
 
+**On real Windows, against D3D9** (#4689, rv17, 2026-12-03). The clang exe (`modern.py --link --opt` at 85081fafd,
+with `scene-hook.patch`) on the user's laptop: the GTX 1050 (`gta_sa.exe`) and the HD 630 (another name), each
+renderer chosen by `GTASA_SCENE_RENDERER`, in full screen from a fresh user folder (800x600 at the start). D3D9 here
+is PC's own renderer in the same exe, so the three renderers draw the same scene from the same build. The game's
+frame (`RwGrabScreen`: D3D9's front buffer, RWMBR's back buffer, both before the gamma ramp) is compared with
+D3D9's (8x8-block means of the whole frame / the worst 4x3 region):
+
+| scene, mode | GL, GTX 1050 | Vulkan, GTX 1050 | GL, HD 630 | Vulkan, HD 630 |
+|---|---|---|---|---|
+| grove-noon, 800x600 at the start | 0.7 / 1.2 | 0.5 / 1.0 | 0.6 / 1.1 | 0.6 / 1.0 |
+| grove-noon, changed in play to 1920x1080, then 1024x768 | 0.5 / 1.2 | 0.7 / 1.5 | 0.5 / 1.2 | 0.6 / 1.4 |
+| grove-noon, then 1280x1024 | 0.7 / 1.3 | 0.7 / 1.6 | 0.5 / 1.1 | 0.4 / 1.0 |
+| grove-noon, then 800x600 | 0.7 / 1.2 | 0.6 / 1.1 | 0.7 / 1.5 | 0.6 / 1.2 |
+| grove-noon, then 1920x1080 again | 0.6 / 1.7 | 0.6 / 1.8 | 0.7 / 1.7 | 0.6 / 1.3 |
+| grove-evening, 800x600 / changed to 1920x1080 | 0.5 / 0.4 | 0.5 / 0.4 | | |
+| grove-night, 800x600 / 1920x1080 | 0.5 / 0.8 | 0.9 / 0.8 | | |
+| car-close, 800x600 / 1920x1080 | 0.4 / 0.4 | 0.4 / 0.6 | | |
+| skyline, 800x600 / 1920x1080 | 0.2 / 0.5 | 0.2 / 0.3 | | |
+| shadow-noon, 800x600 / 1920x1080 | 0.7 / 0.4 | 0.7 / 0.4 | | |
+
+(the last five rows give the whole frame's 8x8 difference at each of the two modes; their worst region is 0.5-1.7)
+
+- **The user's report** (Vulkan on the HD 630: a darker frame with only a rectangle lit, changing with the resolution
+  setting, part of it stretched) **doesn't happen on current main.** That was #4780 (the post effects' front buffer
+  left at the old mode's size), fixed by #4784. At every change, with all three renderers on both GPUs, the camera has
+  the new mode's size (`mode 2 1280x1024 camera 1280x1024`), the display's mode changes (1920x1080 is the desktop's:
+  its borderless window), Vulkan's swapchain is remade at the mode's size, and the frame is evenly filtered, with no
+  lit rectangle, dark band or stretch.
+- **No renderer differs from D3D9** in any scene or mode: 0.2-0.9 over the whole frame, which is edges, the peds and
+  the car settling. Five resolutions in play, two scenes' worth of lighting (noon, evening, night), the car's env map
+  and specular, the skyline and the real-time shadows all agree, on both GPUs.
+- **Screen capture** (GDI's, of the panel's frame): GL and Vulkan are a uniform 11.7 levels brighter than D3D9 in every
+  mode on both GPUs. This is PC's gamma ramp at the default brightness, which RWMBR applies at the swap (#4700). D3D9
+  sets it as the display's hardware ramp, which capture doesn't see: D3D9's capture equals its front buffer (0.3), and
+  through the ramp it equals Vulkan's capture (0.7). Whether the panel shows D3D9's ramp on Windows 11 can only be told
+  by eye (the menu's brightness slider in full screen with each renderer), as before.
+- **Frame rates** (the hook's last 100 settling frames, limiter off, 800x600): grove-noon on the GTX 1050 D3D9 112,
+  Vulkan 96, GL 84; on the HD 630 D3D9 98, Vulkan 100, GL 88. In the other scenes on the GTX 1050, D3D9 100-105,
+  Vulkan 96-99, GL 90-99.
+- **The mode list** follows D3D9's on both GPUs (#4767): 1920x1080x32 is index 22 for each renderer. In one HD 630 run,
+  Windows also listed R5G6B5 modes first (1920x1080x32 at index 44), and in the next runs it didn't, with D3D9 or
+  Vulkan. Both renderers build their list from the same enumeration, so a saved index means the same mode in both
+  in each start. The variation comes from Windows, not from a renderer.
+- **Not done**: the run stopped after these scenes because the laptop was needed (#4689 lists the rest: the menu, HUD,
+  env-map, interior, underwater and post-effect scenes on the GTX 1050, and every scene but grove-noon on the HD 630).
+
 ### Audio (`port/linux/audio/`)
 
 PC's five audio device units, `AEAudioHardwarePC`, `AEAudioChannel`, `AEStaticChannel_PC`, `AEStreamingChannel` and
