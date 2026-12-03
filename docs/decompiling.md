@@ -4477,8 +4477,13 @@ event.cpp's `.bss` from source (docs/data-left.md; the original's section starts
    rewrites all 204 functions where LINK put them.
 
 All of these passes run as one post-build step, `tools/postlink.py`, on any linked exe and its map
-([ide/README.md](../ide/README.md#the-post-build-step), #3737). build.py's two ld links come out byte for byte the
-same before the passes, so one link gives both exes: the compact one, and the patched one with `--patched`.
+([ide/README.md](../ide/README.md#the-post-build-step), #3737). Since #4822 (form B, the user's of 2026-12-03) the
+IAT, delay names, debug records, header and truncate passes are a small C program cl 13 builds,
+`tools/postlink/postlink.c`, from data files checked in under `config/postlink/` (`postlink.py --regenerate` writes
+them; `--check` holds the program's output to the Python passes' byte for byte), and the SecuROM pass is the one
+Python step after it: it runs on the patched file, whose game headers describe the link as LINK's do once the layout is
+the original's. The Python passes stay for measuring links that don't match yet (`--keep-going`, `link7.py
+--compare`), where the SecuROM pass still runs before the header.
 
 **A non-matching link with LINK** is `link7.py --nonmatching` (#3749): build.py --nonmatching's objects (NONMATCHING
 defined in every file with anything not matching) in the plain object order, no `/ORDER`, no placing, nothing of

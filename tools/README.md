@@ -18,12 +18,12 @@ these it needs Python 3.8 or later with `capstone`, and `deps/` (and wine off Wi
 | `link7.py` | Links the same objects with VS.NET 2002's LINK 7.0 (`--nonmatching`; `--check-response` checks link/'s response files against config/; `--compare` measures the matching attempt against the original) |
 | `ide.py` | What `ide/ide.cmd` runs for the IDE projects' Build, Rebuild and Clean, and VS.NET 2002's matching link and post-build steps |
 | `gen-ide.py` | Writes the IDE projects in `ide/` from `src/`'s file list (`--check`) |
-| `postlink.py` | The passes on the linked exe: the IAT, the delay-load names' padding, the SecuROM pass, the game's headers, the file's end |
-| `iat.py` | Writes the dump's import address table over the linker's |
+| `postlink.py` | The post-build step on the linked exe: builds and runs the patcher (`tools/postlink/postlink.c`, cl 13: the IAT, the delay-load names' padding, the debug records, the game's headers, the file's end, from `config/postlink/`), then the SecuROM pass; `--regenerate` writes `config/postlink/`, `--check` holds the patcher to its Python passes byte for byte |
+| `iat.py` | Writes the dump's import address table over the linker's (the patcher's reference, for `postlink.py --check`) |
 | `securom.py` | SecuROM's re-encoding of the functions it rewrote, applied to cl's code; writes `config/securom.csv` |
 | `securom_bytes.py` | SecuROM's own bytes in those functions' slots, from `asm/securom/` |
-| `fix-pe-header.py` | Gives a linked exe the game's headers |
-| `imports.py` | The import tables, written from the import libraries as Microsoft's linker writes them (for the script's layout map; the IAT pass's and delay names' data) |
+| `fix-pe-header.py` | Gives a linked exe the game's headers (the patcher's reference, for `postlink.py --check`) |
+| `imports.py` | The import tables, written from the import libraries as Microsoft's linker writes them (for the script's layout map, and config/postlink/'s data) |
 | `thunks.py` | The import thunks, from `config/import-thunks.csv`, as Microsoft's linker makes them (for the script's layout map) |
 | `libraries.py` | Library code linked from the library files in `deps/`, or compiled from `thirdparty/` |
 | `libsource.py` | zlib, libpng and libjpeg compiled from their releases in `thirdparty/` |

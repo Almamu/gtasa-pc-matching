@@ -71,7 +71,7 @@ NMake makefile gave the same objects and the compact exe too.
 
 `ide\ide.cmd build Matching` (Build in the IDE; Rebuild and Clean too) is `tools\ide.py build Matching`, which is
 `tools\build.py`: the matching build, every file of `src\` compiled by `deps\`'s cl 13 and VC6 and linked by LINK
-7.0 (#3736; build.py's own link since #4477, `--link7` before), then postlink.py's passes for the compact exe. It gives
+7.0 (#3736; build.py's own link since #4477, `--link7` before), then the post-build step for the compact exe (the patcher and the SecuROM pass, [below](#the-post-build-step)). It gives
 `build\gta_sa.exe`, the compact exe (`config/gta_sa.sha256`, the SecuROM pass over every dual and equivalent
 function), and `build\gta_sa_normal.exe`, LINK's own link with no pass, unchecked (#4822), and the debugger starts
 `build\gta_sa.exe`. GNU ld (MSYS2) isn't needed.
@@ -132,7 +132,7 @@ What the matching build has that Normal leaves out, and why it doesn't need it:
 - **`config\`**: Normal is laid out by its linker, so nothing of the original's addresses, aliases or imports
   tables is used. The names `config\aliases\` joins (a declaration that disagrees with its definition) have to agree in
   `src\` for Normal to link, as they do for LINK 7.0's link (#4819, #4834).
-- **postlink.py's passes** (the IAT, SecuROM, the header): the original's bytes, which Normal isn't.
+- **The post-build step** (the patcher's IAT, debug records and header, the SecuROM pass): the original's bytes, which Normal isn't.
 - **Precompiled headers**: the matching build's twenty are for the original's symbol order; Normal compiles each file
   with `precompiled.h` forced in front of it, as `tools/modern.py` does.
 - **The renderers**: Normal has PC's D3D9 renderer only. OpenGL and Vulkan (`modern.py --link`, #4688) define the same
@@ -264,13 +264,14 @@ their licence files are in `deps\openal-soft\build` (`COPYING`, `LICENSE-pffft`)
 ## VS.NET 2002: `vs2002/` (#3739)
 
 The native solution: VS.NET 2002 compiles the game itself, with its own cl 13.00.9466, as the original was built.
-It assumes VS.NET 2002 is installed. Open `vs2002\gtasa.sln`. It has **Matching** only, in three projects:
+It assumes VS.NET 2002 is installed. Open `vs2002\gtasa.sln`. It has **Matching** only, in four projects:
 
 | Project | Type | Matching |
 |---|---|---|
 | `game` | Static library (`ConfigurationType="4"`) | Every game file of `src\Game\`, compiled by VS.NET 2002's cl with build.py's flags (`/O2 /Gy /GX /MT /J`), and the precompiled headers as build.py makes them: `src\Game\win\event.cpp` is the "Create Precompiled Header" file (build.py's `PCH_CREATOR`) and `precompiled_c.c` the C files' (build.py's `PCH_UNIT`), `/Yc` with no name, through their `#pragma hdrstop` right after the forced include `Game/precompiled.h`, every other file `/FI` and `/Yu` of it, but for build.py's other headers' units (each made from a unit gen-ide.py writes, `precompiled_*.cpp`) and `NO_PCH_UNITS` (#3750), each "Not Using Precompiled Headers" with `ForcedIncludeFiles="$(NoInherit)"`. `/X` and the include path give cl `deps\`'s headers in build.py's order, not the installed Visual Studio's directories. Objects in `build\ide\vs2002\Matching\game` |
 | `renderware` | Utility (`ConfigurationType="10"`) | Every `.c` of `src\RenderWare\` compiled by VC6 SP5's cl from `deps\vc6`, a custom build step per file with build.py's flags (`/O2 /Gy /GX /MT /G5 /Ob2`). VS.NET 2002 can't use another compiler as its own, and a custom build step keeps a file's own compile, its errors and its rebuild-when-changed in the IDE, which a Makefile project wouldn't. Objects in `build\ide\vs2002\Matching\renderware` |
-| `gtasa` | Utility (`"10"`) | **The link**, the project's custom build step: `ide.cmd link Matching --compiled build\ide\vs2002\Matching`, which is `link7.py --matching --compiled ... --only-link`: LINK 7.0 links the two projects' objects exactly as `link7.py --matching` links build.py's (the same order, asm/'s objects and weak externals, the same flags, `/DEBUG` with `/PDBALTPATH`, the LIBCMT copy) into `build\link7\gta_sa.exe` and its map. **The post-build step**: `ide.cmd postlink Matching --compiled ...`, `--only-passes`: postlink.py's passes, for `build\link7\gta_sa_original.exe` (held to `config/gta_sa.sha256`, the SecuROM pass sizing cl's code from the projects' objects) and `build\link7\gta_sa_normal.exe` (held to `config/gta_sa_normal.sha256` and to the compact one outside the pass's slots); a function that differs is an error on its source file |
+| `postlink` | Application (`ConfigurationType="1"`) | `tools\postlink\postlink.c`, the compact exe's patcher (#4822), compiled by VS.NET 2002's cl 13 (`/O2 /W4 /ML`, deps' headers) and linked as a console program into `build\ide\vs2002\Matching\postlink.exe`, where gtasa's post-build step takes it from |
+| `gtasa` | Utility (`"10"`) | **The link**, the project's custom build step: `ide.cmd link Matching --compiled build\ide\vs2002\Matching`, which is `link7.py --matching --compiled ... --only-link`: LINK 7.0 links the two projects' objects exactly as `link7.py --matching` links build.py's (the same order, asm/'s objects and weak externals, the same flags, `/DEBUG` with `/PDBALTPATH`, the LIBCMT copy) into `build\link7\gta_sa.exe` and its map. **The post-build step**: `ide.cmd postlink Matching --compiled ...`, `--only-passes`: the `postlink` project's patcher and the SecuROM pass ([below](#the-post-build-step)), for `build\link7\gta_sa_original.exe` (held to `config/gta_sa.sha256`, the SecuROM pass sizing cl's code from the projects' objects) and `build\link7\gta_sa_normal.exe` (LINK's own link, unchecked); a function that differs is an error on its source file |
 
 **Why the link isn't VS.NET 2002's own linker tool (a `VCLinkerTool`).** What LINK is given (the objects in the
 original's order, asm/'s objects among them, the weak externals of `config/aliases/` each after the object that asks
@@ -298,7 +299,7 @@ RenderWare's three `.asm` files need ML as a custom build step, as VS.NET 2002 h
 command-line non-matching build with VS.NET 2002's tools is `tools/link7.py --nonmatching`.
 
 What's left for the maintainer on Windows, as none of it could be tried here (VS.NET 2002 is in `deps\vsnet2002` only
-as its installer, and nothing was installed): loading the solution and the three projects in VS.NET 2002; whether
+as its installer, and nothing was installed): loading the solution and the four projects in VS.NET 2002 (the `postlink` project's settings were played as cl 13 and LINK 7.0 command lines under wine, #4822); whether
 `ConfigurationType="4"` is a static library and `"10"` a Utility project in 7.00 (the samples confirm 0, 1, 2 and 10,
 the wizards name typeStaticLibrary; 4 is VCProjectEngine's value for it); the /Yc units being built before the
 files that use them; the custom build steps running from the project's folder; the IDE's command lines being the
@@ -307,34 +308,43 @@ build step running at every build (its output is never written) before its post-
 
 ## The post-build step
 
-What no linker gives the game's exe is `tools/postlink.py`, which runs on LINK 7.0's linked exe and its map
-(#3737; ld's too until #4478). `build.py` runs it on each of its links, `link7.py --matching` on LINK's, and VS.NET 2002's
-Matching as gtasa's post-build step, through `link7.py
---matching --compiled ... --only-passes`, which runs it on the link the step before made. By hand, that's:
+What no linker gives the game's exe is two programs (#4822): **the patcher**, `tools/postlink/postlink.c`, a small C
+program cl 13 builds from `deps\` (`build\postlink\postlink.exe`, which `tools/postlink.py` builds when it's missing or
+its source changed; VS.NET 2002's `postlink` project builds it with its own cl 13), and **the SecuROM pass**,
+`tools/securom.py`, the one Python post-build step (the user's ruling of 2026-12-02). `tools/postlink.py` runs the two in
+turn on LINK 7.0's linked exe and its map (ld's too until #4478): `build.py` on each of its links, `link7.py --matching` on
+LINK's, and VS.NET 2002's Matching as gtasa's post-build step, through `link7.py --matching --compiled ...
+--only-passes`, which runs them on the link the step before made with the `postlink` project's exe. By hand, that's:
 
 ```bat
 python tools\postlink.py <LINK's exe> <its /MAP> build\gta_sa.exe --objects <the game's object folder>
 copy <LINK's exe> build\gta_sa_normal.exe
 ```
 
+or, the first line as its two programs, `build\postlink\postlink.exe <LINK's exe> build\gta_sa.exe config` and then the
+SecuROM pass on `build\gta_sa.exe` (postlink.py's `securom_pass`).
+
 One link gives both exes. The first is the compact exe, held to `config/gta_sa.sha256`, and exits 1 if it isn't
 that, so the IDE reports a failed build; the second is the normal one, LINK's link as it is, with no pass and no check
-(the user's ruling of 2026-12-02, #4822). In
-order, it runs:
+(the user's ruling of 2026-12-02, #4822). In order:
 
-| Pass | Tool | What it does | Needs |
+| Pass | Program | What it does | From |
 |---|---|---|---|
-| iat | `tools/iat.py` | writes the dump's IAT (`config/import-tables.csv`'s `dumped` values) over the linker's, after checking that each slot is the same import | the linker's IAT with the original's imports in the original's order |
-| delay names | `postlink.py` | writes the delay-load hint/name table's two padding bytes the dump has (`config/libraries/imports-padding.csv`) over the linker's | the linker's table with the original's names in the original's order |
-| debug records | `postlink.py` | zeroes LINK 7.0's /DEBUG records, the debug directory and the CodeView record, as the original's are | nothing |
+| iat | patcher | writes the dump's IAT over the linker's, after checking that each slot that isn't the dump's value is what the linker writes for the import the dump has there | `config/postlink/iat.txt` |
+| delay names | patcher | writes the delay-load hint/name table's two padding bytes the dump has over the linker's, the table found once in the link | `config/postlink/delay-names.txt` |
+| debug records | patcher | zeroes LINK 7.0's /DEBUG records, the debug directory and the CodeView record, as the original's are | the link's debug directory |
+| header | patcher | the game's headers; it warns if the link's section layout is different | `config/pe-header.bin` |
+| truncate | patcher | ends the file where those headers say it ends | the game's headers |
 | securom | `tools/securom.py` | SecuROM's re-encoding of the dual and equivalent functions, for the compact exe only | each function's address from LINK's map, and the size of its code from its object, which is why it takes `--objects` |
-| header | `tools/fix-pe-header.py` | the game's headers, `config/pe-header.bin` | the original's section layout; it warns if the link's is different |
-| truncate | `postlink.py` | ends the file where those headers say it ends | nothing |
+
+`config/postlink/`'s files are written once by `tools/postlink.py --regenerate` from `config/import-tables.csv`,
+`config/libraries/imports-padding.csv` and the import libraries (imports.py), and checked in. `tools/postlink.py
+--check [LINK's exe]` says whether they're up to date and whether the patcher's output is the Python passes' (iat.py,
+fix-pe-header.py and postlink.py's own, which stay for that and for measurements) byte for byte.
 
 A library member's object is found by its member name (`game:File.obj` is `File.obj` in the folder). Both of
 build.py's naming (`src_Game_..._File.obj`) and an IDE's (`File.obj`) work. `--keep-going` skips a pass that refuses
-the link and runs the rest, for measuring a link that doesn't match yet. Today's LINK 7.0 output
-(`tools/link7.py`) is like that, as ROADMAP.md's Phase 2 says.
+the link and runs the rest, in Python, for measuring a link that doesn't match yet (`link7.py --compare`).
 
 ## Modding: the symbols file
 

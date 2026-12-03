@@ -28,7 +28,7 @@ The projects:
 - ide/vs2025/: the same for Visual Studio 2012 and later, 2022 and 2026 among them (solution 12.00, no ToolsVersion,
   the installed Visual Studio's own platform toolset and the newest Windows SDK it has);
 - ide/vs2002/: VS.NET 2002's native solution (#3739), formats 7.00 as its installer's samples and wizards have them:
-  Matching only (gtasa.sln, game.vcproj, renderware.vcproj, gtasa.vcproj: see VS2002 below).
+  Matching only (gtasa.sln, game.vcproj, renderware.vcproj, postlink.vcproj, gtasa.vcproj: see VS2002 below).
 gtasa is the game (Matching's Makefile, Normal's exe); renderware, zlib, libpng, libogg, libvorbis and libjpeg are
 Normal's static libraries, which the solution's Matching doesn't build.
 
@@ -725,8 +725,11 @@ VS2002_OUTPUTS = {MATCHING: r"build\ide\vs2002\Matching"}
 VS2002_CONFIGURATIONS = [MATCHING]
 # what the native post-build step says it makes
 NATIVE_PASSES = {
-    MATCHING: r"postlink.py's passes: build\link7\gta_sa_original.exe, held to its sha256, and gta_sa_normal.exe, LINK's own link",
+    MATCHING: r"postlink.exe's passes and SecuROM's: build\link7\gta_sa_original.exe, held to its sha256, and gta_sa_normal.exe, LINK's own link",
 }
+# the compact exe's patcher (tools/postlink/postlink.c, #4822), an exe VS.NET 2002 builds with its own cl 13 into the
+# compiled folder, where link7.py --matching --compiled --only-passes (the post-build step) takes it from
+PATCHER_SOURCE = r"tools\postlink\postlink.c"
 # what the native matching link's custom build step names as its output: nothing writes it, so that VS.NET 2002 runs
 # the step at every build (LINK's inputs are more than the projects' objects: asm/, config/, the libraries)
 ALWAYS_LINKS = r"$(IntDir)\links-every-build"
@@ -948,7 +951,7 @@ def vs2002(paths):
     game_paths = [p for p in paths if p.startswith("src\\") and not p.startswith("src\\RenderWare\\")]
     rw_paths = [p for p in paths if p.startswith("src\\RenderWare\\")]
     includes = ";".join(FROM_VS2002 + p for p in VS2002_INCLUDES)
-    guids = {name: guid(f"ide/vs2002/{name}.vcproj") for name in ("gtasa", "game", "renderware")}
+    guids = {name: guid(f"ide/vs2002/{name}.vcproj") for name in ("gtasa", "game", "renderware", "postlink")}
     # game's and renderware's configurations: the matching build's compiles and the non-matching build's
     compiles = list(VS2002_OUTPUTS)
 
@@ -1056,8 +1059,32 @@ def vs2002(paths):
         "renderware", guids["renderware"], "Win32Proj", rw_configurations,
         filtered(rw_paths, "src\\RenderWare\\", rw_file, compiles))
 
+    # postlink: the compact exe's patcher, a console application of one C file (cl's default C runtime, LIBC), which
+    # the post-build step runs on LINK's link before the SecuROM pass
+    def postlink_tools(configuration):
+        return [("VCCLCompilerTool", [("Optimization", "2"),  # /O2
+                                      ("AdditionalIncludeDirectories", FROM_VS2002 + r"deps\vc7\INCLUDE"),
+                                      ("IgnoreStandardIncludePath", "TRUE"),  # /X
+                                      ("RuntimeLibrary", "4"),  # /ML, as build_patcher's cl has by default
+                                      ("WarningLevel", "4"),  # /W4
+                                      ("SuppressStartupBanner", "TRUE"),  # /nologo
+                                      ("DebugInformationFormat", "0")]),
+                ("VCCustomBuildTool", []),
+                ("VCLinkerTool", [("OutputFile", "$(OutDir)/postlink.exe"),
+                                  ("AdditionalLibraryDirectories", FROM_VS2002 + r"deps\vc7\LIB"),
+                                  ("GenerateDebugInformation", "FALSE"), ("SubSystem", "1"),  # /SUBSYSTEM:CONSOLE
+                                  ("SuppressStartupBanner", "TRUE")]),
+                ("VCPostBuildEventTool", []), ("VCPreBuildEventTool", []), ("VCPreLinkEventTool", []),
+                ("VCResourceCompilerTool", [])]
+
+    postlink_configurations = [(c, [("OutputDirectory", output(c)), ("IntermediateDirectory", output(c) + "\\postlink"),
+                                    ("ConfigurationType", "1")], postlink_tools(c)) for c in compiles]
+    written["vs2002/postlink.vcproj"] = vs2002_project(
+        "postlink", guids["postlink"], "Win32Proj", postlink_configurations,
+        filtered([PATCHER_SOURCE], "tools\\", lambda path, configuration: [], compiles))
+
     # gtasa: what links game's and renderware's objects with LINK 7.0, a Utility project: the link as the custom build
-    # step, postlink.py's passes and the comparison as the post-build step
+    # step, the patcher's and the SecuROM pass (postlink.py) and the comparison as the post-build step
     compiled = f" --compiled {VS2002_OUTPUTS[MATCHING]}"
 
     def gtasa(configuration):
@@ -1072,17 +1099,18 @@ def vs2002(paths):
     written["vs2002/gtasa.vcproj"] = vs2002_project("gtasa", guids["gtasa"], "MakeFileProj",
                                                     [gtasa(c) for c in VS2002_CONFIGURATIONS], lambda out, depth: None)
 
-    # the solution: game and renderware first, then gtasa's link
+    # the solution: game, renderware and postlink first, then gtasa's link
     lines = ["Microsoft Visual Studio Solution File, Format Version 7.00"]
-    for name in ("gtasa", "game", "renderware"):
+    for name in ("gtasa", "game", "renderware", "postlink"):
         lines += [f'Project("{VC_PROJECT}") = "{name}", "{name}.vcproj", "{guids[name]}"', "EndProject"]
     lines += ["Global", "\tGlobalSection(SolutionConfiguration) = preSolution"]
     lines += [f"\t\tConfigName.{i} = {c}" for i, c in enumerate(VS2002_CONFIGURATIONS)]
     lines += ["\tEndGlobalSection", "\tGlobalSection(ProjectDependencies) = postSolution",
               f"\t\t{guids['gtasa']}.0 = {guids['game']}", f"\t\t{guids['gtasa']}.1 = {guids['renderware']}",
+              f"\t\t{guids['gtasa']}.2 = {guids['postlink']}",
               "\tEndGlobalSection", "\tGlobalSection(ProjectConfiguration) = postSolution"]
     for c in VS2002_CONFIGURATIONS:
-        for name in ("gtasa", "game", "renderware"):
+        for name in ("gtasa", "game", "renderware", "postlink"):
             lines += [f"\t\t{guids[name]}.{c}.ActiveCfg = {c}|Win32", f"\t\t{guids[name]}.{c}.Build.0 = {c}|Win32"]
     lines += ["\tEndGlobalSection", "\tGlobalSection(ExtensibilityGlobals) = postSolution", "\tEndGlobalSection",
               "\tGlobalSection(ExtensibilityAddIns) = postSolution", "\tEndGlobalSection", "EndGlobal", ""]

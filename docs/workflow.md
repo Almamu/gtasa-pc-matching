@@ -86,8 +86,8 @@ What each says:
 
 - `build.py` makes two exes of one link, LINK 7.0's (`build/link7/gta_sa.exe`)
   ([the compact and normal exes](decompiling.md#the-compact-and-normal-exes)). **Compact**, `build/gta_sa.exe` (and
-  the same file as `build/gta_sa_original.exe`, which the tools read), is that link after `tools/postlink.py`'s passes,
-  with every dual and equivalent function from `src/` through the SecuROM pass, and has to be the compact exe
+  the same file as `build/gta_sa_original.exe`, which the tools read), is that link after the post-build step (tools/postlink.py: the cl-built
+  patcher `tools/postlink/postlink.c`, then the SecuROM pass), with every dual and equivalent function from `src/` through the SecuROM pass, and has to be the compact exe
   (`config/gta_sa.sha256`): it only ends in `matches` if it is. **Normal**, `build/gta_sa_normal.exe`, is LINK's link
   as it is, with no pass, and isn't checked. `build.py --compact` makes only the compact exe. GNU ld linked the build
   by a script until #4477, and #4478 retired it.
