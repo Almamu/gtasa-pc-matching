@@ -1585,7 +1585,7 @@ def matching_targets(paths):
     out += [f'    <GtasaLinkInput Include="{root}{i}" />' for i in steps["link"]]
     out.append("    <!-- what the patcher and the SecuROM pass read, but the link -->")
     out.append(f'    <GtasaPostlinkData Include="{root}tools\\postlink\\*.txt;{root}tools\\postlink\\pe-header.bin;{root}tools\\securom\\*.csv;'
-               f'{root}config\\functions.csv;{root}asm\\securom\\*.asm;{root}link\\gta_sa.sha256" />')
+               f'{root}asm\\securom\\*.asm;{root}link\\gta_sa.sha256" />')
     out.append("    <!-- what the SecuROM pass's build reads: securom.c and capstone's files -->")
     out.append(f'    <GtasaSecuromSource Include="{";".join(root + p for p in postlink.securom_inputs())}" />')
     out += ["  </ItemGroup>", ""]
