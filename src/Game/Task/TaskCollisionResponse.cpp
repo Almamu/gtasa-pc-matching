@@ -128,7 +128,7 @@ CTaskSimpleEvasiveStep::CTaskSimpleEvasiveStep(CEntity *pTargetEntity)
       m_bIsFinished(false)
 {
     if (m_pTargetEntity)
-        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
+        REGREF(m_pTargetEntity, &m_pTargetEntity);
 }
 
 CTaskSimpleEvasiveStep::~CTaskSimpleEvasiveStep()
@@ -192,7 +192,7 @@ CTaskComplexEvasiveStep::CTaskComplexEvasiveStep(CEntity *pTargetEntity, const C
       m_vMoveDir(vMoveDir)
 {
     if (m_pTargetEntity)
-        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
+        REGREF(m_pTargetEntity, &m_pTargetEntity);
 }
 
 CTaskComplexEvasiveStep::~CTaskComplexEvasiveStep()
@@ -263,13 +263,12 @@ CTaskSimpleEvasiveDive::CTaskSimpleEvasiveDive(CVehicle *pTargetVehicle)
       m_pAnim(NULL)
 {
     if (m_pTargetVehicle)
-        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
+        REGREF(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskSimpleEvasiveDive::~CTaskSimpleEvasiveDive()
 {
-    if (m_pTargetVehicle)
-        CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
+    TIDYREF(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
     if (m_pAnim)
         m_pAnim->SetFinishCallback(CDefaultAnimCallback::DefaultAnimCB, NULL);
 }
@@ -333,7 +332,7 @@ CTaskComplexEvasiveDiveAndGetUp::CTaskComplexEvasiveDiveAndGetUp(CVehicle *pTarg
       m_bAchieveHeadingFirst(bAchieveHeadingFirst)
 {
     if (m_pTargetVehicle)
-        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
+        REGREF(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CTaskComplexEvasiveDiveAndGetUp::~CTaskComplexEvasiveDiveAndGetUp()
@@ -433,7 +432,7 @@ CTaskComplexHitPedWithCar::CTaskComplexHitPedWithCar(CVehicle *pVehicle, const f
       m_iDownTime(ms_iDownTime)
 {
     if (m_pVehicle)
-        REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
+        REGREF(m_pVehicle, (CEntity **)&m_pVehicle);
 }
 
 CTaskComplexHitPedWithCar::~CTaskComplexHitPedWithCar()
@@ -603,7 +602,7 @@ CTaskSimpleKillPedWithCar::CTaskSimpleKillPedWithCar(CVehicle *pVehicle, const f
       m_fImpulseMagnitude(fImpulseMagnitude)
 {
     if (m_pVehicle)
-        REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
+        REGREF(m_pVehicle, (CEntity **)&m_pVehicle);
 }
 
 CTaskSimpleKillPedWithCar::~CTaskSimpleKillPedWithCar()
@@ -804,7 +803,7 @@ CTaskSimpleHurtPedWithCar::CTaskSimpleHurtPedWithCar(CVehicle *pVehicle, const f
       m_bWillKillPed(false)
 {
     if (m_pVehicle)
-        REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
+        REGREF(m_pVehicle, (CEntity **)&m_pVehicle);
 }
 
 CTaskSimpleHurtPedWithCar::~CTaskSimpleHurtPedWithCar()
@@ -851,14 +850,13 @@ CTaskComplexWalkRoundCar::CTaskComplexWalkRoundCar(const int iMoveState, const C
       m_iEnterCarStartTime(-1)
 {
     if (m_pVehicle)
-        REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
+        REGREF(m_pVehicle, (CEntity **)&m_pVehicle);
     m_pPointRoute = new CPointRoute;
 }
 
 CTaskComplexWalkRoundCar::~CTaskComplexWalkRoundCar()
 {
-    if (m_pVehicle)
-        m_pVehicle->CleanUpOldReference((CEntity **)&m_pVehicle);
+    TIDYREF(m_pVehicle, (CEntity **)&m_pVehicle);
     if (m_pPointRoute)
         delete m_pPointRoute;
 }
@@ -881,10 +879,9 @@ CTask *CTaskComplexWalkRoundCar::CreateNextSubTask(CPed *pPed)
 
 void CTaskComplexWalkRoundCar::SetNewVehicle(CVehicle *vehicle, const int iForceThisDirectionRoundCar)
 {
-    if (m_pVehicle)
-        m_pVehicle->CleanUpOldReference((CEntity **)&m_pVehicle);
+    TIDYREF(m_pVehicle, (CEntity **)&m_pVehicle);
     m_pVehicle = vehicle;
-    REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
+    REGREF(m_pVehicle, (CEntity **)&m_pVehicle);
     m_bNewVehicle = true;
     m_iForceThisDirectionRoundCar = iForceThisDirectionRoundCar;
     m_pPointRoute->Clear();
@@ -1161,7 +1158,7 @@ CTaskComplexWalkRoundBuildingAttempt::CTaskComplexWalkRoundBuildingAttempt(const
     m_vNormal.Normalise();
     m_pRoute = new CPointRoute;
     m_pCrapRoute = new CPointRoute;
-    REGISTER_REFERENCE(m_TargetEntity, &m_TargetEntity);
+    REGREF(m_TargetEntity, &m_TargetEntity);
 }
 
 CTaskComplexWalkRoundBuildingAttempt::~CTaskComplexWalkRoundBuildingAttempt()
@@ -1537,14 +1534,13 @@ CTaskComplexWalkRoundObject::CTaskComplexWalkRoundObject(const int iMoveState, c
       m_timer()
 {
     if (m_pObject)
-        REGISTER_REFERENCE(m_pObject, &m_pObject);
+        REGREF(m_pObject, &m_pObject);
     m_pPointRoute = new CPointRoute;
 }
 
 CTaskComplexWalkRoundObject::~CTaskComplexWalkRoundObject()
 {
-    if (m_pObject)
-        CLEAN_UP_REFERENCE(m_pObject, &m_pObject);
+    TIDYREF(m_pObject, &m_pObject);
     if (m_pPointRoute)
         delete m_pPointRoute;
 }
@@ -1775,7 +1771,7 @@ CTaskComplexEvasiveCower::CTaskComplexEvasiveCower(CEntity *pTargetEntity, const
       m_vMoveDir(vMoveDir)
 {
     if (m_pTargetEntity)
-        REGISTER_REFERENCE(m_pTargetEntity, &m_pTargetEntity);
+        REGREF(m_pTargetEntity, &m_pTargetEntity);
 }
 
 CTaskComplexEvasiveCower::~CTaskComplexEvasiveCower()

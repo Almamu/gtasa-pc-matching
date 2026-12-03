@@ -37,7 +37,7 @@ path from build/link7/, where LINK runs:
 libjpeg's, libpng's and zlib's objects, the weak externals' objects, the resources' .res by rc.exe), then
 postlink.py's passes as build.py runs them,
 for build/link7/gta_sa_original.exe, the compact exe (the SecuROM pass over every dual and equivalent function), held
-to config/gta_sa.sha256; build/link7/gta_sa_normal.exe, the normal exe, is LINK's own link as it is, with no pass and
+to link/gta_sa.sha256; build/link7/gta_sa_normal.exe, the normal exe, is LINK's own link as it is, with no pass and
 no check (the user's ruling of 2026-12-02, #4822). With --compact, only the first. It prints `matches` and exits 0
 only if the compact exe matches; otherwise it says where it differs (build.py's compare, with the first of config/'s
 functions and data LINK's map has elsewhere) or which pass refused the link, and exits 1. build.py links the same way
@@ -149,7 +149,7 @@ def named_flags(name):
             **dict(zip(pdb_flags("gta_sa"), pdb_flags(f"gta_sa_{name}")))}
 
 
-# --matching's two exes, the compact one held to config/gta_sa.sha256, and the normal one LINK's own link, as build.py's
+# --matching's two exes, the compact one held to link/gta_sa.sha256, and the normal one LINK's own link, as build.py's
 # are
 MATCHING_ORIGINAL = os.path.join(OUT, "gta_sa_original.exe")
 MATCHING_NORMAL = os.path.join(OUT, "gta_sa_normal.exe")

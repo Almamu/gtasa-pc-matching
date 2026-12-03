@@ -445,11 +445,10 @@ public:
     CEntity *GetMagnetizeTarget();
     void SetWeaponLockOnTarget(CEntity *pEntLockOnTarget)
     {
-        if (m_pEntLockOnTarget)
-            m_pEntLockOnTarget->CleanUpOldReference(&m_pEntLockOnTarget);
+        TIDYREF(m_pEntLockOnTarget, &m_pEntLockOnTarget);
         m_pEntLockOnTarget = pEntLockOnTarget;
         if (m_pEntLockOnTarget)
-            m_pEntLockOnTarget->RegisterReference(&m_pEntLockOnTarget);
+            REGREF(m_pEntLockOnTarget, &m_pEntLockOnTarget);
     }
     CEntity *GetWeaponLockOnTarget() const { return m_pEntLockOnTarget; }
     // whether there's a lock-on target; PC only, and nothing names it, so the name follows #3299's rule (#2977). Its

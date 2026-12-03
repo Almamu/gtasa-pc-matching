@@ -394,7 +394,7 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity *pEntity, const CVector *pV
     if (m_pHoldEntity)
     {
         m_pHoldEntity->m_nFlags.bStreamingDontDelete = true;
-        REGISTER_REFERENCE(m_pHoldEntity, &m_pHoldEntity);
+        REGREF(m_pHoldEntity, &m_pHoldEntity);
     }
 }
 
@@ -419,7 +419,7 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity *pEntity, const CVector *pV
     if (m_pHoldEntity)
     {
         m_pHoldEntity->m_nFlags.bStreamingDontDelete = true;
-        REGISTER_REFERENCE(m_pHoldEntity, &m_pHoldEntity);
+        REGREF(m_pHoldEntity, &m_pHoldEntity);
     }
 
     m_nAnimFlags = nFlags;
@@ -450,7 +450,7 @@ CTaskSimpleHoldEntity::CTaskSimpleHoldEntity(CEntity *pEntity, const CVector *pV
     if (m_pHoldEntity)
     {
         m_pHoldEntity->m_nFlags.bStreamingDontDelete = true;
-        REGISTER_REFERENCE(m_pHoldEntity, &m_pHoldEntity);
+        REGREF(m_pHoldEntity, &m_pHoldEntity);
     }
 
     m_nAnimFlags = nFlags;
@@ -514,7 +514,7 @@ bool CTaskSimpleHoldEntity::ProcessPed(CPed *pPed)
             if (pTaskHold && pTaskHold->m_pHoldEntity && pTaskHold->m_nAnimGroup != ANIM_STD_PED)
             {
                 m_pHoldEntity = pTaskHold->GetEntityBeingHeld();
-                REGISTER_REFERENCE(m_pHoldEntity, &m_pHoldEntity);
+                REGREF(m_pHoldEntity, &m_pHoldEntity);
                 m_vecAttachOffset = pTaskHold->m_vecAttachOffset;
                 m_nAnimId = ANIM_CARRY_PUTDOWN;
                 m_nAnimGroup = pTaskHold->m_nAnimGroup;
@@ -913,15 +913,14 @@ CTaskComplexGoPickUpEntity::CTaskComplexGoPickUpEntity(CEntity *pEntity, AssocGr
       m_nAnimGroup(nAnimGroup)
 {
     if (m_pHoldEntity)
-        REGISTER_REFERENCE(m_pHoldEntity, &m_pHoldEntity);
+        REGREF(m_pHoldEntity, &m_pHoldEntity);
     m_nStartTime = 0;
     m_bAnimsReferenced = false;
 }
 
 CTaskComplexGoPickUpEntity::~CTaskComplexGoPickUpEntity()
 {
-    if (m_pHoldEntity)
-        m_pHoldEntity->CleanUpOldReference(&m_pHoldEntity);
+    TIDYREF(m_pHoldEntity, &m_pHoldEntity);
 
     if (m_bAnimsReferenced)
     {

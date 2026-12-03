@@ -152,11 +152,10 @@ void CPlayerInfo::Clear()
 // PC checks for a door to get in by here, before working out the distance, where Android does it in EvaluateCarPosition
 void CPlayerInfo::SetLastTargetVehicle(CVehicle *pTargetVehicle)
 {
-    if (pLastTargetVehicle)
-        CLEAN_UP_REFERENCE(pLastTargetVehicle, (CEntity **)&pLastTargetVehicle);
+    TIDYREF(pLastTargetVehicle, (CEntity **)&pLastTargetVehicle);
     pLastTargetVehicle = pTargetVehicle;
     if (pTargetVehicle)
-        REGISTER_REFERENCE(pTargetVehicle, (CEntity **)&pLastTargetVehicle);
+        REGREF(pTargetVehicle, (CEntity **)&pLastTargetVehicle);
 }
 
 bool CPlayerInfo::IsPlayerInRemoteMode()

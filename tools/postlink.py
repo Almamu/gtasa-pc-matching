@@ -8,7 +8,7 @@ usage: postlink.py IN_EXE MAP OUT_EXE [--objects DIR]... [--compact] [--keep-goi
 What no linker gives, as two programs (#4822, form B, the user's of 2026-12-03): the patcher, tools/postlink/postlink.c,
 a small C program cl 13 builds from deps/ (build_patcher, into build/postlink/; VS.NET 2002's postlink project builds
 it with its own cl 13), and the SecuROM pass, securom.py, the one Python post-build step. The patcher reads only what's
-checked in, config/postlink/ (iat.txt, delay-names.txt) and config/pe-header.bin, and runs:
+checked in beside it in tools/postlink/ (iat.txt, delay-names.txt, pe-header.bin), and runs:
 
 1. **iat**: the dump's IAT, config/import-tables.csv's `dumped` values, over the linker's, each slot checked to be the
    same import (iat.py's check).
@@ -17,8 +17,8 @@ checked in, config/postlink/ (iat.txt, delay-names.txt) and config/pe-header.bin
    config/libraries/imports-padding.csv has them.
 3. **debug records**: LINK 7.0's /DEBUG records, the debug directory and the CodeView record, zeroed as the original's
    are.
-4. **header**: the game's headers, config/pe-header.bin, which the dump has and no linker writes. They describe the
-   original's layout: where the link's sections aren't at the same addresses, it says so, as the result can't be
+4. **header**: the game's headers, tools/postlink/pe-header.bin, which the dump has and no linker writes. They describe
+   the original's layout: where the link's sections aren't at the same addresses, it says so, as the result can't be
    the game's.
 5. **truncate**: the file ends where the game's headers say its last section does (ld wrote the uninitialised data
    into the file until #4478; LINK doesn't).
@@ -33,14 +33,14 @@ its original address, the pass rewrites it there, as for check-relocation.py's m
 output, whose game headers map the file as the link's own did, the layout being the original's.
 
 The patcher's passes are also here in Python (iat.py, delay_names, debug_records, fix-pe-header.py, truncate):
---regenerate writes config/postlink/ from import-tables.csv, imports-padding.csv and the import libraries
+--regenerate writes tools/postlink/ from import-tables.csv, imports-padding.csv and the import libraries
 (data_files), --check says whether those files are up to date and whether the patcher's output of LINKED_EXE (LINK's
 link, build/link7/gta_sa.exe by default) is the Python passes' byte for byte (check_patcher), and --keep-going (or
 run(header=False), check-relocation.py's moved link's) runs the Python passes, with the SecuROM pass before the header, for
 measuring a link that doesn't match yet.
 
 --compact compares each rewritten slot with deps/compact/gta_sa_compact.exe's, when it's there, so a wrong one is
-named (build.py does this; it means nothing where functions moved). The result is compared with config/gta_sa.sha256,
+named (build.py does this; it means nothing where functions moved). The result is compared with link/gta_sa.sha256,
 and the exit status is 1 if it isn't that or a pass failed. A pass that refuses the link (the iat, where its IAT isn't
 the original's imports in their order) stops it, or with --keep-going is left out, said so, and the rest run.
 
@@ -68,12 +68,13 @@ import imports  # noqa: E402
 import vc7  # noqa: E402
 
 ROOT = build.ROOT
-# the patcher (#4822, form B): the iat, delay names, debug records, header and truncate passes in C, from config/'s data
+# the patcher (#4822, form B): the iat, delay names, debug records, header and truncate passes in C, from the data
+# beside it
 PATCHER_SOURCE = os.path.join(ROOT, "tools", "postlink", "postlink.c")
 PATCHER_FOLDER = os.path.join(ROOT, "build", "postlink")
 PATCHER = os.path.join(PATCHER_FOLDER, "postlink.exe")
 # its data files, written by --regenerate from import-tables.csv and the import libraries, as imports.py reads them
-DATA = os.path.join(ROOT, "config", "postlink")
+DATA = os.path.join(ROOT, "tools", "postlink")
 IAT_DATA = os.path.join(DATA, "iat.txt")
 DELAY_DATA = os.path.join(DATA, "delay-names.txt")
 # cl 13's flags for it: plain C, its C runtime (LIBC) as cl's default, nothing else
@@ -303,7 +304,7 @@ def run_patcher(linked, output, patcher=None, log=print):
     patcher: an exe built elsewhere (the IDE's project), else build_patcher's. Exits if it refuses the link."""
     patcher = patcher or build_patcher()
     vc7.keep_server()
-    command = [patcher, vc7.winpath(linked), vc7.winpath(output), vc7.winpath(os.path.join(ROOT, "config"))]
+    command = [patcher, vc7.winpath(linked), vc7.winpath(output), vc7.winpath(DATA)]
     if not vc7.WINDOWS:
         command.insert(0, "wine")
     result = subprocess.run(command, env=vc7.env(), capture_output=True, text=True, errors="replace")

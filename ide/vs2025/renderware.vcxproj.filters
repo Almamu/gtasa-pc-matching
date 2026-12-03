@@ -618,4 +618,15 @@
       <Filter>src\RenderWare\world</Filter>
     </ClInclude>
   </ItemGroup>
+  <ItemGroup>
+    <MASM Include="..\..\src\RenderWare\driver\common\baprocfp.asm">
+      <Filter>src\RenderWare\driver\common</Filter>
+    </MASM>
+    <MASM Include="..\..\src\RenderWare\driver\common\x86matml.asm">
+      <Filter>src\RenderWare\driver\common</Filter>
+    </MASM>
+    <MASM Include="..\..\src\RenderWare\driver\common\x86matvc.asm">
+      <Filter>src\RenderWare\driver\common</Filter>
+    </MASM>
+  </ItemGroup>
 </Project>

@@ -302,7 +302,7 @@ bool CProjectileInfo::AddProjectile(CEntity *pEntProjOwner, eWeaponType ProjType
 
         gaProjectileInfo[i].m_eProjectileType = ProjType;
         gaProjectileInfo[i].m_pEntProjectileOwner = pEntProjOwner;
-        REGISTER_REFERENCE(pEntProjOwner, &gaProjectileInfo[i].m_pEntProjectileOwner);
+        REGREF(pEntProjOwner, &gaProjectileInfo[i].m_pEntProjectileOwner);
         ms_apProjectile[i]->SetMatrix(mat);
         ms_apProjectile[i]->SetMoveSpeed(vecMoveSpeed);
         ms_apProjectile[i]->m_nPhysicalFlags.bDoGravity = bDoGravity;
@@ -315,11 +315,11 @@ bool CProjectileInfo::AddProjectile(CEntity *pEntProjOwner, eWeaponType ProjType
 
         gaProjectileInfo[i].m_pTargetEntity = pTargetEntity;
         if (pTargetEntity)
-            REGISTER_REFERENCE(pTargetEntity, &gaProjectileInfo[i].m_pTargetEntity);
+            REGREF(pTargetEntity, &gaProjectileInfo[i].m_pTargetEntity);
 
         gaProjectileInfo[i].m_bProjectileActive = true;
         CWorld::Add(ms_apProjectile[i]);
-        REGISTER_REFERENCE(ms_apProjectile[i], (CEntity **)&ms_apProjectile[i]);
+        REGREF(ms_apProjectile[i], (CEntity **)&ms_apProjectile[i]);
         gaProjectileInfo[i].OldCoors = ms_apProjectile[i]->GetPosition();
 
         if (ProjType == WEAPONTYPE_ROCKET || ProjType == WEAPONTYPE_ROCKET_HS)

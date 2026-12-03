@@ -327,7 +327,7 @@ bool CRoadBlocks::GenerateRoadBlockPedsForCar(CVehicle *pVehicle, int nOrientati
         }
 
         pNewPed->m_pMyVehicle = pVehicle;
-        REGISTER_REFERENCE(pVehicle, (CEntity **)&pNewPed->m_pMyVehicle);
+        REGREF(pVehicle, (CEntity **)&pNewPed->m_pMyVehicle);
         pNewPed->m_nPedFlags.bCullExtraFarAway = true;
         CVisibilityPlugins::SetClumpAlpha((RpClump *)pNewPed->GetRwObject(), 0);
 

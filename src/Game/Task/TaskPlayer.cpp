@@ -1400,7 +1400,7 @@ CTaskSimpleSwim::CTaskSimpleSwim(const CVector *pTargetPos, CPed *pTargetPed)
     if (pTargetPos)
         m_vecTargetPos = *pTargetPos;
     if (m_pTargetPed)
-        REGISTER_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
+        REGREF(m_pTargetPed, (CEntity **)&m_pTargetPed);
     m_pFxSys = NULL;
     m_playedDiveSplash = false;
     fDistanceOffset = 0.0f;
@@ -1414,8 +1414,7 @@ CTaskSimpleSwim::~CTaskSimpleSwim()
         int32 blockIndex = (int32)(pAnimBlock - CAnimManager::ms_aAnimBlocks);
         CAnimManager::RemoveAnimBlockRef(blockIndex);
     }
-    if (m_pClimbEnt)
-        m_pClimbEnt->CleanUpOldReference(&m_pClimbEnt);
+    TIDYREF(m_pClimbEnt, &m_pClimbEnt);
     if (m_pTargetPed)
         m_pTargetPed->CleanUpOldReference((CEntity **)&m_pTargetPed);
 }
@@ -2018,7 +2017,7 @@ void CTaskSimpleSwim::ProcessSwimAnims(CPed *pPed)
             pPed->m_vecMoveSpeed.z = SWIM_JUMP_LAUNCH_FORCE / pPed->m_fMass;
             m_pClimbEnt = CTaskSimpleClimb::TestForClimb(pPed, m_vecEdge, m_fEdgeHeading, m_nEdgeSurfaceType, true);
             if (m_pClimbEnt)
-                REGISTER_REFERENCE(m_pClimbEnt, &m_pClimbEnt);
+                REGREF(m_pClimbEnt, &m_pClimbEnt);
         }
         break;
     case SWIM_DIVE:

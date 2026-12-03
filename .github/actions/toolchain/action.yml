@@ -1,6 +1,6 @@
 # What verify.yml and report.yml both start with, on a GitHub-hosted runner: Nix and nix/ci-shell.nix's packages (wine,
 # Python with pefile and capstone, unzip), the public toolchain zip checked against
-# config/deps-zip.sha256 and unpacked into deps/, and the build's object cache restored. Saving the cache is left to the
+# tools/deps-zip.sha256 and unpacked into deps/, and the build's object cache restored. Saving the cache is left to the
 # workflow, as only the report on main saves it (actions/cache/save at its end).
 name: toolchain
 description: Nix shell, deps/ from the public zip, and the object cache restored
@@ -33,7 +33,7 @@ runs:
       id: keys
       shell: bash
       run: |
-        prefix="gtasa-objects-v1-${{ runner.os }}-$(cut -c1-16 config/deps-zip.sha256)-"
+        prefix="gtasa-objects-v1-${{ runner.os }}-$(cut -c1-16 tools/deps-zip.sha256)-"
         key="${prefix}${{ hashFiles('src/**', 'asm/**', 'thirdparty/**', 'config/**', 'tools/*.py') }}"
         echo "prefix=$prefix" >> "$GITHUB_OUTPUT"
         echo "key=$key" >> "$GITHUB_OUTPUT"
@@ -49,7 +49,7 @@ runs:
       uses: actions/cache/restore@v4
       with:
         path: ~/gtasa-deps/gtasa-buildtools.zip
-        key: gtasa-buildtools-${{ hashFiles('config/deps-zip.sha256') }}
+        key: gtasa-buildtools-${{ hashFiles('tools/deps-zip.sha256') }}
 
     - name: Fetch the toolchain
       shell: bash
@@ -57,10 +57,10 @@ runs:
         zip=~/gtasa-deps/gtasa-buildtools.zip
         mkdir -p ~/gtasa-deps
         if [ ! -f "$zip" ]; then
-          curl -fsSL --retry 5 --retry-all-errors --retry-max-time 300 -o "$zip" "https://gtasa.alma.mu/gtasa-buildtools.zip?v=$(cut -c1-64 config/deps-zip.sha256)"
+          curl -fsSL --retry 5 --retry-all-errors --retry-max-time 300 -o "$zip" "https://gtasa.alma.mu/gtasa-buildtools.zip?v=$(cut -c1-64 tools/deps-zip.sha256)"
         fi
-        if ! echo "$(cat config/deps-zip.sha256)  $zip" | sha256sum --check --status; then
-          echo "::error::gtasa-buildtools.zip doesn't match config/deps-zip.sha256 (sha256 $(sha256sum "$zip" | cut -d' ' -f1))"
+        if ! echo "$(cat tools/deps-zip.sha256)  $zip" | sha256sum --check --status; then
+          echo "::error::gtasa-buildtools.zip doesn't match tools/deps-zip.sha256 (sha256 $(sha256sum "$zip" | cut -d' ' -f1))"
           rm -f "$zip"
           exit 1
         fi
@@ -71,7 +71,7 @@ runs:
       uses: actions/cache/save@v4
       with:
         path: ~/gtasa-deps/gtasa-buildtools.zip
-        key: gtasa-buildtools-${{ hashFiles('config/deps-zip.sha256') }}
+        key: gtasa-buildtools-${{ hashFiles('tools/deps-zip.sha256') }}
 
     # what build.py assembles and compiles, by content (build.py's OBJECT_CACHE): the newest one for this toolchain
     - name: Restore the object cache

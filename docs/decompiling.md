@@ -414,7 +414,7 @@ No compiler gives the compact exe's bytes for a dual function, as they're SecuRO
 equivalent function is linked from `src/` and placed as a matching one is, and `build.py` makes two exes of that one
 link (the user's decision of 2026-11-30, which replaced the patched exe and `tools/make-patch.py`):
 
-- **Compact**, `build/gta_sa.exe`, the default: held to `config/gta_sa.sha256`, the compact exe byte for byte. Each
+- **Compact**, `build/gta_sa.exe`, the default: held to `link/gta_sa.sha256`, the compact exe byte for byte. Each
   dual and equivalent function goes through [SecuROM's re-encoding pass](#securoms-re-encoding-pass), which gives the
   compact exe's bytes for all of them. Their asm is gone (2026-11-18): only SecuROM's own bytes in their slots are
   kept, in `asm/securom/`. The same file is `build/gta_sa_original.exe`, which `try-func.py` and the other tools take
@@ -446,7 +446,7 @@ into its own code. The patched exe's checks for this (make-patch.py's) had refus
 The normal exe is defined by our own output, so it can't show that a dual function's source is the compact exe's. The
 pass does that: SecuROM's moved code is a disassembly of cl's assembled again by an ML 6/7-era MASM
 ([below](#the-moved-code-is-an-ml-67-re-assembly)), so `tools/securom.py` disassembles cl 13's linked code and
-assembles it with `deps/vc7/BIN/ML.EXE`, and the matching build, the one held to `config/gta_sa.sha256`, links each
+assembles it with `deps/vc7/BIN/ML.EXE`, and the matching build, the one held to `link/gta_sa.sha256`, links each
 dual and equivalent function it handles from `src/` and still comes out as the compact exe byte for byte. The normal
 exe doesn't use it.
 
@@ -3104,7 +3104,7 @@ What's been learnt about keeping them:
   global setting detaches a unit from its headers. libGTASA's DWARF differs from ours mostly by mobile additions, so
   it can't give the original's totals either. Windows can be hit, not derived. `tools/count-windows.py` maps every
   fragile function's window in one run, and `--reads HEADER` lists the fragile units a header can move. `--check
-  config/count-windows.csv` (verify.yml's gate, with `--shifts -2:2`) fails if a window is narrower than `main`'s;
+  tools/count-windows.csv` (verify.yml's gate, with `--shifts -2:2`) fails if a window is narrower than `main`'s;
   `--write` records new ones.
 - Read the symbol's number with `il-dump.py` before looking for anything else: most flips were a known symbol moved a
   few places, not a new crossing ([11-13-0230](symptoms/2026-11-13-0230-process-dw-helichasecam-follows-ghcms-symbol-number.md)). A function's statics are numbered where its body is, so
@@ -4466,7 +4466,7 @@ event.cpp's `.bss` from source (the original's section starts at c8cdb8, where A
 All of these passes run as one post-build step, `tools/postlink.py`, on any linked exe and its map
 ([ide/README.md](../ide/README.md#the-post-build-step), #3737). Since #4822 (form B, the user's of 2026-12-03) the
 IAT, delay names, debug records, header and truncate passes are a small C program cl 13 builds,
-`tools/postlink/postlink.c`, from data files checked in under `config/postlink/` (`postlink.py --regenerate` writes
+`tools/postlink/postlink.c`, from data files checked in under `tools/postlink/` (`postlink.py --regenerate` writes
 them; `--check` holds the program's output to the Python passes' byte for byte), and the SecuROM pass is the one
 Python step after it: it runs on the patched file, whose game headers describe the link as LINK's do once the layout is
 the original's. The Python passes stay for measuring links that don't match yet (`--keep-going`, `link7.py

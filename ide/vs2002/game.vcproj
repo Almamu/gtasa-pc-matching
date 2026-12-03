@@ -52,7 +52,7 @@
 		<Filter
 			Name="Precompiled header">
 			<File
-				RelativePath="precompiled_c.c">
+				RelativePath="..\pch\precompiled_c.c">
 				<FileConfiguration
 					Name="Matching|Win32">
 					<Tool
@@ -63,199 +63,7 @@
 				</FileConfiguration>
 			</File>
 			<File
-				RelativePath="precompiled_empty.cpp">
-				<FileConfiguration
-					Name="Matching|Win32">
-					<Tool
-						Name="VCCLCompilerTool"
-						UsePrecompiledHeader="1"
-						PrecompiledHeaderThrough=""
-						PrecompiledHeaderFile="$(IntDir)/gtasa_empty.pch"
-						ForcedIncludeFiles="Game/precompiled_empty.h;$(NoInherit)"/>
-				</FileConfiguration>
-			</File>
-			<File
-				RelativePath="precompiled_maths.cpp">
-				<FileConfiguration
-					Name="Matching|Win32">
-					<Tool
-						Name="VCCLCompilerTool"
-						UsePrecompiledHeader="1"
-						PrecompiledHeaderThrough=""
-						PrecompiledHeaderFile="$(IntDir)/gtasa_maths.pch"
-						ForcedIncludeFiles="Game/precompiled_maths.h;$(NoInherit)"/>
-				</FileConfiguration>
-			</File>
-			<File
-				RelativePath="precompiled_tlate.cpp">
-				<FileConfiguration
-					Name="Matching|Win32">
-					<Tool
-						Name="VCCLCompilerTool"
-						UsePrecompiledHeader="1"
-						PrecompiledHeaderThrough=""
-						PrecompiledHeaderFile="$(IntDir)/gtasa_tlate.pch"
-						ForcedIncludeFiles="Game/precompiled_tlate.h;$(NoInherit)"/>
-				</FileConfiguration>
-			</File>
-			<File
-				RelativePath="precompiled_placeable.cpp">
-				<FileConfiguration
-					Name="Matching|Win32">
-					<Tool
-						Name="VCCLCompilerTool"
-						UsePrecompiledHeader="1"
-						PrecompiledHeaderThrough=""
-						PrecompiledHeaderFile="$(IntDir)/gtasa_placeable.pch"
-						ForcedIncludeFiles="Game/precompiled_placeable.h;$(NoInherit)"/>
-				</FileConfiguration>
-			</File>
-			<File
-				RelativePath="precompiled_short.cpp">
-				<FileConfiguration
-					Name="Matching|Win32">
-					<Tool
-						Name="VCCLCompilerTool"
-						UsePrecompiledHeader="1"
-						PrecompiledHeaderThrough=""
-						PrecompiledHeaderFile="$(IntDir)/gtasa_short.pch"
-						ForcedIncludeFiles="Game/precompiled_short.h;$(NoInherit)"/>
-				</FileConfiguration>
-			</File>
-			<File
-				RelativePath="precompiled_mfirst.cpp">
-				<FileConfiguration
-					Name="Matching|Win32">
-					<Tool
-						Name="VCCLCompilerTool"
-						UsePrecompiledHeader="1"
-						PrecompiledHeaderThrough=""
-						PrecompiledHeaderFile="$(IntDir)/gtasa_mfirst.pch"
-						ForcedIncludeFiles="Game/precompiled_mfirst.h;$(NoInherit)"/>
-				</FileConfiguration>
-			</File>
-			<File
-				RelativePath="precompiled_vtimer.cpp">
-				<FileConfiguration
-					Name="Matching|Win32">
-					<Tool
-						Name="VCCLCompilerTool"
-						UsePrecompiledHeader="1"
-						PrecompiledHeaderThrough=""
-						PrecompiledHeaderFile="$(IntDir)/gtasa_vtimer.pch"
-						ForcedIncludeFiles="Game/precompiled_vtimer.h;$(NoInherit)"/>
-				</FileConfiguration>
-			</File>
-			<File
-				RelativePath="precompiled_anim.cpp">
-				<FileConfiguration
-					Name="Matching|Win32">
-					<Tool
-						Name="VCCLCompilerTool"
-						UsePrecompiledHeader="1"
-						PrecompiledHeaderThrough=""
-						PrecompiledHeaderFile="$(IntDir)/gtasa_anim.pch"
-						ForcedIncludeFiles="Game/precompiled_anim.h;$(NoInherit)"/>
-				</FileConfiguration>
-			</File>
-			<File
-				RelativePath="precompiled_streaming.cpp">
-				<FileConfiguration
-					Name="Matching|Win32">
-					<Tool
-						Name="VCCLCompilerTool"
-						UsePrecompiledHeader="1"
-						PrecompiledHeaderThrough=""
-						PrecompiledHeaderFile="$(IntDir)/gtasa_streaming.pch"
-						ForcedIncludeFiles="Game/precompiled_streaming.h;$(NoInherit)"/>
-				</FileConfiguration>
-			</File>
-			<File
-				RelativePath="precompiled_mtimer.cpp">
-				<FileConfiguration
-					Name="Matching|Win32">
-					<Tool
-						Name="VCCLCompilerTool"
-						UsePrecompiledHeader="1"
-						PrecompiledHeaderThrough=""
-						PrecompiledHeaderFile="$(IntDir)/gtasa_mtimer.pch"
-						ForcedIncludeFiles="Game/precompiled_mtimer.h;$(NoInherit)"/>
-				</FileConfiguration>
-			</File>
-			<File
-				RelativePath="precompiled_taskattack.cpp">
-				<FileConfiguration
-					Name="Matching|Win32">
-					<Tool
-						Name="VCCLCompilerTool"
-						UsePrecompiledHeader="1"
-						PrecompiledHeaderThrough=""
-						PrecompiledHeaderFile="$(IntDir)/gtasa_taskattack.pch"
-						ForcedIncludeFiles="Game/precompiled_taskattack.h;$(NoInherit)"/>
-				</FileConfiguration>
-			</File>
-			<File
-				RelativePath="precompiled_collision.cpp">
-				<FileConfiguration
-					Name="Matching|Win32">
-					<Tool
-						Name="VCCLCompilerTool"
-						UsePrecompiledHeader="1"
-						PrecompiledHeaderThrough=""
-						PrecompiledHeaderFile="$(IntDir)/gtasa_collision.pch"
-						ForcedIncludeFiles="Game/precompiled_collision.h;$(NoInherit)"/>
-				</FileConfiguration>
-			</File>
-			<File
-				RelativePath="precompiled_building.cpp">
-				<FileConfiguration
-					Name="Matching|Win32">
-					<Tool
-						Name="VCCLCompilerTool"
-						UsePrecompiledHeader="1"
-						PrecompiledHeaderThrough=""
-						PrecompiledHeaderFile="$(IntDir)/gtasa_building.pch"
-						ForcedIncludeFiles="Game/precompiled_building.h;$(NoInherit)"/>
-				</FileConfiguration>
-			</File>
-			<File
-				RelativePath="precompiled_script.cpp">
-				<FileConfiguration
-					Name="Matching|Win32">
-					<Tool
-						Name="VCCLCompilerTool"
-						UsePrecompiledHeader="1"
-						PrecompiledHeaderThrough=""
-						PrecompiledHeaderFile="$(IntDir)/gtasa_script.pch"
-						ForcedIncludeFiles="Game/precompiled_script.h;$(NoInherit)"/>
-				</FileConfiguration>
-			</File>
-			<File
-				RelativePath="precompiled_pipes.cpp">
-				<FileConfiguration
-					Name="Matching|Win32">
-					<Tool
-						Name="VCCLCompilerTool"
-						UsePrecompiledHeader="1"
-						PrecompiledHeaderThrough=""
-						PrecompiledHeaderFile="$(IntDir)/gtasa_pipes.pch"
-						ForcedIncludeFiles="Game/precompiled_pipes.h;$(NoInherit)"/>
-				</FileConfiguration>
-			</File>
-			<File
-				RelativePath="precompiled_entryexits.cpp">
-				<FileConfiguration
-					Name="Matching|Win32">
-					<Tool
-						Name="VCCLCompilerTool"
-						UsePrecompiledHeader="1"
-						PrecompiledHeaderThrough=""
-						PrecompiledHeaderFile="$(IntDir)/gtasa_entryexits.pch"
-						ForcedIncludeFiles="Game/precompiled_entryexits.h;$(NoInherit)"/>
-				</FileConfiguration>
-			</File>
-			<File
-				RelativePath="precompiled_2deffect.cpp">
+				RelativePath="..\pch\precompiled_2deffect.cpp">
 				<FileConfiguration
 					Name="Matching|Win32">
 					<Tool
@@ -267,7 +75,43 @@
 				</FileConfiguration>
 			</File>
 			<File
-				RelativePath="precompiled_controllerconfig.cpp">
+				RelativePath="..\pch\precompiled_anim.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_anim.pch"
+						ForcedIncludeFiles="Game/precompiled_anim.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="..\pch\precompiled_building.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_building.pch"
+						ForcedIncludeFiles="Game/precompiled_building.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="..\pch\precompiled_collision.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_collision.pch"
+						ForcedIncludeFiles="Game/precompiled_collision.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="..\pch\precompiled_controllerconfig.cpp">
 				<FileConfiguration
 					Name="Matching|Win32">
 					<Tool
@@ -279,19 +123,127 @@
 				</FileConfiguration>
 			</File>
 			<File
-				RelativePath="precompiled_taskgoto.cpp">
+				RelativePath="..\pch\precompiled_empty.cpp">
 				<FileConfiguration
 					Name="Matching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
 						UsePrecompiledHeader="1"
 						PrecompiledHeaderThrough=""
-						PrecompiledHeaderFile="$(IntDir)/gtasa_taskgoto.pch"
-						ForcedIncludeFiles="Game/precompiled_taskgoto.h;$(NoInherit)"/>
+						PrecompiledHeaderFile="$(IntDir)/gtasa_empty.pch"
+						ForcedIncludeFiles="Game/precompiled_empty.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
 			<File
-				RelativePath="precompiled_stats.cpp">
+				RelativePath="..\pch\precompiled_entryexits.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_entryexits.pch"
+						ForcedIncludeFiles="Game/precompiled_entryexits.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="..\pch\precompiled_handy.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_handy.pch"
+						ForcedIncludeFiles="Game/precompiled_handy.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="..\pch\precompiled_maths.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_maths.pch"
+						ForcedIncludeFiles="Game/precompiled_maths.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="..\pch\precompiled_mfirst.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_mfirst.pch"
+						ForcedIncludeFiles="Game/precompiled_mfirst.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="..\pch\precompiled_mtimer.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_mtimer.pch"
+						ForcedIncludeFiles="Game/precompiled_mtimer.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="..\pch\precompiled_pipes.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_pipes.pch"
+						ForcedIncludeFiles="Game/precompiled_pipes.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="..\pch\precompiled_placeable.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_placeable.pch"
+						ForcedIncludeFiles="Game/precompiled_placeable.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="..\pch\precompiled_script.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_script.pch"
+						ForcedIncludeFiles="Game/precompiled_script.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="..\pch\precompiled_short.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_short.pch"
+						ForcedIncludeFiles="Game/precompiled_short.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="..\pch\precompiled_stats.cpp">
 				<FileConfiguration
 					Name="Matching|Win32">
 					<Tool
@@ -303,15 +255,63 @@
 				</FileConfiguration>
 			</File>
 			<File
-				RelativePath="precompiled_handy.cpp">
+				RelativePath="..\pch\precompiled_streaming.cpp">
 				<FileConfiguration
 					Name="Matching|Win32">
 					<Tool
 						Name="VCCLCompilerTool"
 						UsePrecompiledHeader="1"
 						PrecompiledHeaderThrough=""
-						PrecompiledHeaderFile="$(IntDir)/gtasa_handy.pch"
-						ForcedIncludeFiles="Game/precompiled_handy.h;$(NoInherit)"/>
+						PrecompiledHeaderFile="$(IntDir)/gtasa_streaming.pch"
+						ForcedIncludeFiles="Game/precompiled_streaming.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="..\pch\precompiled_taskattack.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_taskattack.pch"
+						ForcedIncludeFiles="Game/precompiled_taskattack.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="..\pch\precompiled_taskgoto.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_taskgoto.pch"
+						ForcedIncludeFiles="Game/precompiled_taskgoto.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="..\pch\precompiled_tlate.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_tlate.pch"
+						ForcedIncludeFiles="Game/precompiled_tlate.h;$(NoInherit)"/>
+				</FileConfiguration>
+			</File>
+			<File
+				RelativePath="..\pch\precompiled_vtimer.cpp">
+				<FileConfiguration
+					Name="Matching|Win32">
+					<Tool
+						Name="VCCLCompilerTool"
+						UsePrecompiledHeader="1"
+						PrecompiledHeaderThrough=""
+						PrecompiledHeaderFile="$(IntDir)/gtasa_vtimer.pch"
+						ForcedIncludeFiles="Game/precompiled_vtimer.h;$(NoInherit)"/>
 				</FileConfiguration>
 			</File>
 		</Filter>

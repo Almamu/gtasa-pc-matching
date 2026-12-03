@@ -72,7 +72,7 @@ python3 tools/link7.py --check-response   # link/'s response files are in the or
 python3 tools/report.py --summary
 python3 tools/gen-ide.py --check       # if you added, removed or renamed a file of src/: run it without --check
 python3 tools/check-build-tools.py     # if you changed tools/
-python3 tools/count-windows.py --shifts -2:2 --check config/count-windows.csv   # no count window got narrower
+python3 tools/count-windows.py --shifts -2:2 --check tools/count-windows.csv   # no count window got narrower
 ```
 
 `verify.yml` runs all of these on a pull request, as its one check, `gates` ([Pipelines](#pipelines)).
@@ -83,7 +83,7 @@ What each says:
   ([the compact and normal exes](decompiling.md#the-compact-and-normal-exes)). **Compact**, `build/gta_sa.exe` (and
   the same file as `build/gta_sa_original.exe`, which the tools read), is that link after the post-build step (tools/postlink.py: the cl-built
   patcher `tools/postlink/postlink.c`, then the SecuROM pass), with every dual and equivalent function from `src/` through the SecuROM pass, and has to be the compact exe
-  (`config/gta_sa.sha256`): it only ends in `matches` if it is. **Normal**, `build/gta_sa_normal.exe`, is LINK's link
+  (`link/gta_sa.sha256`): it only ends in `matches` if it is. **Normal**, `build/gta_sa_normal.exe`, is LINK's link
   as it is, with no pass, and isn't checked. `build.py --compact` makes only the compact exe. GNU ld linked the build
   by a script until #4477, and #4478 retired it.
 - `try-func.py --all` compares every recorded function against `build/gta_sa_original.exe`: matching ones byte for
@@ -149,16 +149,16 @@ that fails if any of them does: that's the check branch protection requires. It 
 from a fork is checked the same as one from a branch here. A pull request that only changes `docs/` skips the build,
 and `gates` still reports a success for it. `check-relocation.py` reads the original's bytes from
 `deps/compact/gta_sa_compact.exe`, which no download has: the job copies the compact exe there once it has matched its
-sha256. The count windows are held to `config/count-windows.csv`, `main`'s room within two symbols either way: a pull
+sha256. The count windows are held to `tools/count-windows.csv`, `main`'s room within two symbols either way: a pull
 request may widen a window, and one that narrows one (by the maintainer's ruling) writes the file again with
-`count-windows.py --shifts -2:2 --write config/count-windows.csv`. The workflow is switched off until the maintainer
+`count-windows.py --shifts -2:2 --write tools/count-windows.csv`. The workflow is switched off until the maintainer
 runs `gh workflow enable verify.yml`.
 
 Both start with `.github/actions/toolchain`: Nix (`cachix/install-nix-action`) and `nix/ci-shell.nix`, which is pinned to
 `devenv.lock`'s nixpkgs and has only what the build runs (wine, Python with `pefile` and `capstone`,
 `unzip`; GNU ld for mingw until #4478), so the pipelines build with the same wine and Python as `devenv shell` does, all from cache.nixos.org; then
 the public [gtasa-buildtools.zip](../README.md#2-the-toolchain-in-deps-one-of-three-ways), checked against
-`config/deps-zip.sha256` and unpacked at the root, as the README's way (a) does. The zip is kept in the Actions cache by
+`tools/deps-zip.sha256` and unpacked at the root, as the README's way (a) does. The zip is kept in the Actions cache by
 its sha256, so a run doesn't download it again.
 
 `build.py` keeps assembled objects by content in `$GTASA_OBJ_CACHE` (`/tmp/gtasa-obj-cache` in the pipelines), so a run only
@@ -168,7 +168,7 @@ or a file its extra flags force in (`/FI`) changes. Only `build.py` compiles int
 folder of its process's own under `build/tmp`, so runs at once can't cache each other's objects, and `tools/verify-cache.py`
 compares what the cache holds for the tree with fresh compiles. The cache
 can be deleted at any time, and is only ever slower without it. In the pipelines it goes in the Actions cache, keyed by
-`config/deps-zip.sha256` and a hash of `src/`, `asm/`, `thirdparty/`, `config/` and `tools/`: `report` restores the newest
+`tools/deps-zip.sha256` and a hash of `src/`, `asm/`, `thirdparty/`, `config/` and `tools/`: `report` restores the newest
 one for the toolchain and saves its own once the build has matched, and `verify` only restores `main`'s, never saving, so
 nothing a pull request builds reaches another run and pull requests' entries don't push `main`'s out of the cache's 10 GB.
 A run with no cache (the first, or after the toolchain zip changes) assembles and compiles everything.
