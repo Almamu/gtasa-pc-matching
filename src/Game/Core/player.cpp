@@ -1198,7 +1198,7 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
     else if (m_bParachuteReferenced)
         StreamParachuteWeapon(false);
 
-    if (!(CTimer::m_FrameCounter & 0xf))
+    if (EVERY_N_FRAMES(16))
     {
         if (pPed->m_nPedFlags.bInVehicle)
         {
@@ -1457,7 +1457,7 @@ void CPlayerInfo::Process(Int32 PlayerNumber)
     }
 
     // cars stuck upside down catch fire
-    if (!(CTimer::m_FrameCounter & 0x1f))
+    if (EVERY_N_FRAMES(32))
     {
         if (FindPlayerVehicle() && pPed->m_nPedFlags.bInVehicle &&
             FindPlayerVehicle()->GetMatrix().GetUp().z < 0.0f &&

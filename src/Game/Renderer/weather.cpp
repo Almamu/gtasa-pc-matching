@@ -524,7 +524,7 @@ void CWeather::Update()
     if ((IsSunny(NewWeatherType) || IsExtraSunny(NewWeatherType)) && CGame::currArea == AREA_MAIN_MAP &&
         !CCutsceneMgr::IsCutsceneRunning())
     {
-        if (!(CTimer::m_FrameCounter & 7) && bPlayerInAir)
+        if (EVERY_N_FRAMES(8) && bPlayerInAir)
             FindPlayerPed();
     }
 

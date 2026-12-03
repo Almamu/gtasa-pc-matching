@@ -471,7 +471,7 @@ void CHud::ResetWastedText()
 // the labels' names (CHud__PrintArmourForPlayer...): Android draws these with its widgets
 void CHud::PrintArmourForPlayer(Int32 player, Int32 x, Int32 y)
 {
-    if (m_ItemToFlash != HUD_FLASH_ARMOUR || CTimer::m_FrameCounter & 8)
+    if (m_ItemToFlash != HUD_FLASH_ARMOUR || FLASH_EVERY_N_FRAME(8))
     {
         if (CWorld::Players[player].pPed->m_nArmour > 1.0f)
         {
@@ -486,7 +486,7 @@ void CHud::PrintArmourForPlayer(Int32 player, Int32 x, Int32 y)
 
 void CHud::PrintBreathForPlayer(Int32 player, Int32 x, Int32 y)
 {
-    if (m_ItemToFlash != HUD_FLASH_BREATH || CTimer::m_FrameCounter & 8)
+    if (m_ItemToFlash != HUD_FLASH_BREATH || FLASH_EVERY_N_FRAME(8))
     {
         float breath = CWorld::Players[player].pPed->GetPlayerData()->m_fBreath /
                        CStats::GetFatAndMuscleModifier(STAT_MODIFIER_BREATH_UNDERWATER);
@@ -506,9 +506,9 @@ void nullsub_344()
 
 void CHud::PrintHealthForPlayer(Int32 player, Int32 x, Int32 y)
 {
-    if (m_ItemToFlash != HUD_FLASH_HEALTH || CTimer::m_FrameCounter & 8)
+    if (m_ItemToFlash != HUD_FLASH_HEALTH || FLASH_EVERY_N_FRAME(8))
     {
-        if ((Int16)CWorld::Players[player].pPed->m_nHealth >= HUD_HEALTH_FLASH_LEVEL || CTimer::m_FrameCounter & 8)
+        if ((Int16)CWorld::Players[player].pPed->m_nHealth >= HUD_HEALTH_FLASH_LEVEL || FLASH_EVERY_N_FRAME(8))
         {
             UInt16 width = CWorld::Players[player].MaxHealth * HUD_MULT_X *
                            HUD_HEALTH_BAR_WIDTH / CStats::GetFatAndMuscleModifier(STAT_MODIFIER_MAX_HEALTH_LIMIT);
@@ -733,7 +733,7 @@ void CHud::DrawRadar()
         return;
 
     // flashing
-    if (m_ItemToFlash == HUD_FLASH_RADAR && !(CTimer::m_FrameCounter & 8))
+    if (m_ItemToFlash == HUD_FLASH_RADAR && !FLASH_EVERY_N_FRAME(8))
         return;
 
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
@@ -1157,7 +1157,7 @@ void CHud::DrawMissionTimers()
 
             CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_WHITE));
 
-            if (CTimer::m_FrameCounter & 4 || TimerFlashTimer == 0)
+            if (FLASH_EVERY_N_FRAME(4) || TimerFlashTimer == 0)
             {
                 AsciiToGxtChar(CUserDisplay::OnscnTimer.TimerEntry[0].ClockString, string);
                 CFont::PrintString(HUD_RIGHT_X(32.0f), TimerY, string);
@@ -1193,7 +1193,7 @@ void CHud::DrawMissionTimers()
                         CounterFlashTimer[i] = 0;
                 }
 
-                if (CTimer::m_FrameCounter & 4 || CounterFlashTimer[i] == 0)
+                if (FLASH_EVERY_N_FRAME(4) || CounterFlashTimer[i] == 0)
                 {
                     CFont::SetColor(HudColour.GetRGBA(entry.GetColourID()));
 
@@ -2076,13 +2076,13 @@ void CHud::DrawWanted()
 
             if (nWantedLevel > ndxStar &&
                 (CTimer::GetTimeInMilliseconds() > FindPlayerWanted()->m_LastTimeWantedLevelChanged + HUD_WANTED_FLASH_TIME ||
-                 CTimer::m_FrameCounter & 4))
+                 FLASH_EVERY_N_FRAME(4)))
             {
                 CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_YELLOW, alpha));
                 CFont::PrintString(fTextX, GetYPosBasedOnHealth(CWorld::PlayerInFocus, SCALE_HUD_Y(HUD_WANTED_Y), 12),
                                    GxtTempString);
             }
-            else if (nWantedParole > ndxStar && CTimer::m_FrameCounter & 4)
+            else if (nWantedParole > ndxStar && FLASH_EVERY_N_FRAME(4))
             {
                 CFont::SetColor(CRGBA(HudColour.value[HUD_COLOUR_YELLOW].red * 0.8f,
                                       HudColour.value[HUD_COLOUR_YELLOW].green * 0.8f,

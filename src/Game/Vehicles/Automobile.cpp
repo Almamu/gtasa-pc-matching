@@ -1515,7 +1515,7 @@ void CAutomobile::ProcessCarOnFireAndExplode(bool8 forceExplode)
                         }
                     }
 
-                    if ((CTimer::m_FrameCounter & 1) == 0)
+                    if (EVERY_N_FRAMES(2))
                     {
                         CVector pos = GetPosition();
                         CVector vel;
@@ -8470,7 +8470,7 @@ void CAutomobile::DoHeliDustEffect(float power, float radiusMult)
         float distToCamSqr = (GetPosition() - TheCamera.GetPosition()).MagnitudeSqr();
         if (distToCamSqr < 50.0f * 50.0f && GetPosition().z - landlevel < fRadius)
         {
-            if (CTimer::m_FrameCounter % 20 == 0)
+            if (EVERY_N_FRAMES(20))
             {
                 float fleeRange = 20.0f;
                 if (GetModelIndex() == MODEL_HYDRA)

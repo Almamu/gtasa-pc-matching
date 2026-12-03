@@ -122,7 +122,7 @@ void CDarkel::DrawMessages()
             UInt32 TimeLeft = TimeLimit - (CTimer::GetTimeInMilliseconds() - TimeOfFrenzyStart);
             sprintf(gString, "%d:%02d", TimeLeft / 60000, TimeLeft % 60000 / 1000);
             AsciiToGxtChar(gString, gGxtString);
-            if (TimeLeft > DARKEL_TIMER_FLASH_TIME || CTimer::m_FrameCounter & 1)
+            if (TimeLeft > DARKEL_TIMER_FLASH_TIME || FLASH_EVERY_N_FRAME(1))
                 CFont::PrintString(HUD_RIGHT_X(HUD_RIGHT_MARGIN), fTimeY, gGxtString);
         }
 

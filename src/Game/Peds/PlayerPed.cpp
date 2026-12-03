@@ -604,7 +604,7 @@ void CPlayerPed::ProcessControl()
     else
         GetPlayerData()->m_waterCoverPerc = 0;
 
-    if ((CTimer::m_FrameCounter & 127) == 0 && FindPlayerVehicle() == NULL &&
+    if (EVERY_N_FRAMES(128) && FindPlayerVehicle() == NULL &&
         CPedGroups::ms_groups[GetPlayerData()->m_PlayerGroup].m_followLeader)
     {
         Int32 NumMembers =
