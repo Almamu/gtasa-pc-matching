@@ -10,7 +10,8 @@ tool, or an import or a run between tools.
 ## The build
 
 What `build.py`, `link7.py` and the IDE projects in `ide/` run, and everything those import or run in turn. Besides
-these it needs Python 3.8 or later with `capstone`, and `deps/` (and wine off Windows).
+these it needs Python 3.8 or later, and `deps/` (and wine off Windows). The IDE projects' Matching runs none of these
+Python tools: only the two C programs below, which it builds itself (#4822).
 
 | Tool | What it does |
 |---|---|
@@ -18,14 +19,14 @@ these it needs Python 3.8 or later with `capstone`, and `deps/` (and wine off Wi
 | `link7.py` | Links from `link/gta_sa.rsp` with VS.NET 2002's LINK 7.0 (`--matching`, `--nonmatching`; `--check-response` checks link/'s response files against the order config/ gives) |
 | `gen-ide.py` | Writes the other IDE projects in `ide/` from the canonical ones, `ide/vs2025/` (`--check`, which also checks those against `src/`) |
 | `project.py` | Reads the canonical projects, `ide/vs2025/*.vcxproj`: every unit, its compiler, flags and precompiled header (`--units`) |
-| `postlink.py` | The post-build step on the linked exe: builds and runs the patcher (`tools/postlink/postlink.c`, cl 13: the IAT, the delay-load names' padding, the debug records, the game's headers, the file's end, from `tools/postlink/`), then the SecuROM pass; `--regenerate` writes `tools/postlink/`, `--check` holds the patcher to its Python passes byte for byte |
+| `postlink.py` | The post-build step on the linked exe: builds and runs the patcher (`tools/postlink/postlink.c`, cl 13: the IAT, the delay-load names' padding, the debug records, the game's headers, the file's end, from `tools/postlink/`), then builds and runs the SecuROM pass (`tools/securom/securom.c`, cl 13, linked with capstone's C library from `thirdparty/capstone-5.0.9`); `--regenerate` writes `tools/postlink/`, `--check` holds the patcher to its Python passes byte for byte |
 | `iat.py` | Writes the dump's import address table over the linker's (the patcher's reference, for `postlink.py --check`) |
-| `securom.py` | SecuROM's re-encoding of the functions it rewrote, applied to cl's code; writes `tools/securom/securom.csv`; `--apply` is the pass alone over the patcher's output, the IDEs' Matching post-build step |
+| `securom.py` | SecuROM's re-encoding of the functions it rewrote, applied to cl's code; writes `tools/securom/securom.csv` and `asm/securom/`, which the build's C pass (`tools/securom/securom.c`) reads; `--check-tool` holds that pass to this one byte for byte; its own pass is check-relocation.py's for a moved link. Needs `capstone` (imported only when it disassembles) |
 | `securom_bytes.py` | SecuROM's own bytes in those functions' slots, from `asm/securom/` |
 | `fix-pe-header.py` | Gives a linked exe the game's headers (the patcher's reference, for `postlink.py --check`) |
 | `imports.py` | The import tables, written from the import libraries as Microsoft's linker writes them (tools/postlink/'s data: the dump's IAT and the delay-load names' padding) |
 | `libraries.py` | Where the original has each library's code and data (`config/libraries/`), and the library files in `deps/` |
-| `libsource.py` | zlib, libpng and libjpeg compiled from their releases in `thirdparty/`; writes the patched copies in `thirdparty/prepared/` (`--check`) |
+| `libsource.py` | zlib, libpng and libjpeg compiled from their releases in `thirdparty/`; writes the patched copies in `thirdparty/prepared/` (`--check`), capstone's for the SecuROM pass too |
 | `archives.py` | RenderWare's libraries as LIB.EXE archives, for LINK 7.0 |
 | `coff.py` | Reads COFF objects |
 | `vc7.py` | Runs the compilers in `deps/` (natively on Windows, through wine elsewhere) |

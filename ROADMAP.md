@@ -187,8 +187,9 @@ Anyone should be able to build a matching executable from their IDE (decided 202
   in VS.NET 2002:** the response files are checked in now, so gtasa's custom build step is `LINK.EXE @link\gta_sa.rsp`
   in `build\link7` and renderware's is LIB of each `link\lib\*.rsp`; game and a new libjpeg project write their
   objects where the response file names them, renderware's and gtasa's files' custom build steps run VC6, ML and RC,
-  and the post-build event runs the `postlink` project's patcher and `securom.py --apply`, the one Python step. No
-  link7.py, ide.py or build.py. Played under wine from an empty `build\`, it gives the compact exe.
+  and the post-build event runs the `postlink` project's patcher and the SecuROM pass (`securom.py --apply` then; the
+  `securom` project's C program, with capstone's C library, since sec1's #4822 work: no Python). No link7.py, ide.py
+  or build.py. Played under wine from an empty `build\`, it gives the compact exe.
 - **VS2005, VS2010 and VS2025: NMake (Makefile) projects.** Build, rebuild and clean call the matching build, and its
   errors show in the IDE. They need no installed old compilers or complex setup: they use the portable copies of cl 13,
   VC6 and ML 7 in `deps/`, as the build does today. **Written (2026-11-23, #3740; [ide/README.md](ide/README.md)),
@@ -198,7 +199,8 @@ Anyone should be able to build a matching executable from their IDE (decided 202
   **VS2005's Matching runs the original tools itself (2026-12-03, lk13, #4821;
   [ide/README.md](ide/README.md#vs2005-vcbuild-runs-the-same-steps-as-custom-build-steps-4821)):** matching.targets'
   commands as custom build steps (every compile a file's, LIB and LINK steps on link/'s response files), then the
-  patcher and `securom.py --apply` as gtasa's post-build event; no ide.cmd, ide.py or build.py (both retired). Built
+  patcher and the SecuROM pass (C since sec1, #4822) as gtasa's post-build event; no ide.cmd, ide.py or build.py
+  (both retired). Built
   with VS2005's VCBuild 8 on Windows 11 from an empty `build\`: the compact exe.
 - **A non-matching build in every IDE from the start**, so modders can use the code right away. Every project has a
   `Matching` and a `NonMatching` configuration. `NonMatching` builds the same source without requiring the bytes to

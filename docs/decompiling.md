@@ -4469,9 +4469,11 @@ All of these passes run as one post-build step, `tools/postlink.py`, on any link
 ([ide/README.md](../ide/README.md#the-post-build-step), #3737). Since #4822 (form B, the user's of 2026-12-03) the
 IAT, delay names, debug records, header and truncate passes are a small C program cl 13 builds,
 `tools/postlink/postlink.c`, from data files checked in under `tools/postlink/` (`postlink.py --regenerate` writes
-them; `--check` holds the program's output to the Python passes' byte for byte), and the SecuROM pass is the one
-Python step after it: it runs on the patched file, whose game headers describe the link as LINK's do once the layout is
-the original's. The Python passes stay for measuring links that don't match yet (`--keep-going`, `link7.py
+them; `--check` holds the program's output to the Python passes' byte for byte), and the SecuROM pass runs after it
+on the patched file, whose game headers describe the link as LINK's do once the layout is the original's. Since the
+user's option 2 of 2026-12-03 that pass is C too, `tools/securom/securom.c`, linked with capstone's C library built
+from its 5.0.9 source by cl 13 (`thirdparty/capstone-5.0.9`): securom.py's `apply()` byte for byte, the same text for
+ML (`securom.py --check-tool`), so the compact exe's post-build steps run no Python. The Python passes stay for measuring links that don't match yet (`--keep-going`, `link7.py
 --compare`), where the SecuROM pass still runs before the header.
 
 **A non-matching link with LINK** is `link7.py --nonmatching` (#3749): build.py --nonmatching's objects (NONMATCHING

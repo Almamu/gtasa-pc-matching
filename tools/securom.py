@@ -6,10 +6,15 @@ usage: securom.py            writes tools/securom/securom.csv: which dual and eq
                              with the offsets of SecuROM's sequences and tails, and why any can't be, and asm/securom/,
                              the bytes of those sequences and tails, from the compact exe
        securom.py --check    says the same without writing anything
-       securom.py --apply EXE MAP [--objects DIR]...
-                             the pass over EXE in place: the patcher's output (tools/postlink/postlink.c) of LINK's
-                             link, whose map is MAP and whose objects are in the DIRs (postlink.securom_pass), then
-                             says whether EXE is link/gta_sa.sha256's; the IDEs' post-build step (ide/README.md)
+       securom.py --check-tool
+                             says whether the build's pass, tools/securom/securom.c (postlink.py's build_securom),
+                             makes what this one does of the patcher's output of the last build's link
+                             (build/link7/gta_sa.exe): the same exe and the same text for ML, byte for byte
+
+The build's pass is the C one (#4822, the user's option 2 of 2026-12-03): tools/securom/securom.c, this file's apply()
+in C with capstone's C library (thirdparty/capstone-5.0.9, the release this file's Python capstone is), so that the
+compact exe's post-build steps run no Python. This file keeps what the C pass reads (tools/securom/securom.csv and
+asm/securom/, written here), its pass for check-relocation.py's moved link (postlink.securom_pass) and --check-tool.
 
 SecuROM moved 500 functions into its own section and patched single instructions of 707 more, and our base's maker put
 them back. The moved code is a disassembly of cl's re-assembled by an ML 6/7-era MASM (docs/decompiling.md#securoms-re-
@@ -55,8 +60,6 @@ import shutil
 import struct
 import sys
 
-from capstone import CS_ARCH_X86, CS_MODE_32, Cs
-
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
 import coff
@@ -94,8 +97,19 @@ ABSOLUTE = re.compile(r"(?<![a-z]s:)\[(0x[0-9a-f]+)\]")
 STRING = re.compile(r"(rep |repne |repe )?(stos|movs|scas|cmps|lods)[bwd]")
 FPU_ARITHMETIC = ("fadd", "fmul", "fsub", "fsubr", "fdiv", "fdivr")
 
-_md = Cs(CS_ARCH_X86, CS_MODE_32)
-_md.detail = True
+_md = None
+
+
+def disassembler():
+    """capstone's x86 disassembler, with details: imported when it's first wanted, as build.py reads the table with
+    no capstone (the build's pass is the C one)."""
+    global _md
+    if _md is None:
+        from capstone import CS_ARCH_X86, CS_MODE_32, Cs
+
+        _md = Cs(CS_ARCH_X86, CS_MODE_32)
+        _md.detail = True
+    return _md
 
 
 class Unpredictable(Exception):
@@ -139,7 +153,7 @@ def db(data):
 
 
 def decode(code, address):
-    found = list(_md.disasm(code, address))
+    found = list(disassembler().disasm(code, address))
     if sum(i.size for i in found) != len(code):
         raise Unpredictable(f"{address:x}: capstone decodes {sum(i.size for i in found)} of {len(code)} bytes")
     return found
@@ -384,7 +398,7 @@ def reassemble(moved, patched):
 def patched_instructions(code, address, ranges):
     """The instructions of a patched function's code that its ranges touch and ML re-assembles: all but padding."""
     # cl puts a function's jump tables after its code, where capstone stops, and the crack only patched code
-    found = list(_md.disasm(code, address))
+    found = list(disassembler().disasm(code, address))
     decoded = address + sum(i.size for i in found)
     if any(high > decoded for low, high in ranges):
         raise Unpredictable(f"{address:x}: a patched range is past what decodes as code, at {decoded:x}")
@@ -540,7 +554,7 @@ def find_sequences(address, asm, ours, items, nopped=None):
     where tools/securom/crack-nops.csv has the crack's nopped check, which our base's maker dropped: there, any run of cl's
     instructions without a branch may be left out, for nothing of SecuROM's."""
     mine = decode(ours, address)
-    theirs = list(_md.disasm(asm[: len(asm.rstrip(bytes([NOP])))], address))
+    theirs = list(disassembler().disasm(asm[: len(asm.rstrip(bytes([NOP])))], address))
     starts = {item.offset: item for item in items}
     ends = {item.offset + len(item.data): item for item in items}
 
@@ -881,33 +895,74 @@ def address_of(at, done, functions, rows):
     return None
 
 
-def apply_to(exe, path_map, folders):
-    """--apply: the pass over exe in place, as postlink.run runs it after the patcher, and exe held to
-    link/gta_sa.sha256 (build.TARGET). Whether both went right."""
+def check_tool():
+    """--check-tool: the C pass (tools/securom/securom.c) and this one over the patcher's output of the last build's
+    link, each on a copy of its own: whether they make the same exe and give ML the same text. Whether they do."""
+    import link7
     import postlink
+    # postlink.securom_pass imports this file as securom, which isn't __main__ when it's run as a script
+    import securom as this
 
-    rewritten = linked(read_table())
-    failed = postlink.securom_pass(exe, path_map, rewritten, None, folders, print)
-    for address, why in sorted(failed.items()):
-        print(f"the SecuROM pass can't rewrite {address:x}: {why}")
-    print(f"the SecuROM pass rewrote {len(rewritten) - len(failed)} of {len(rewritten)} functions")
-    with open(exe, "rb") as f:
-        digest = hashlib.sha256(f.read()).hexdigest()
-    if digest != build.wanted(build.TARGET):
-        print(f"{exe} isn't {os.path.relpath(build.TARGET, build.ROOT)}'s: sha256 {digest}")
-        return False
-    print(f"{exe} matches {os.path.relpath(build.TARGET, build.ROOT)}")
-    return not failed
+    image, image_map = link7.OUTPUT, link7.OUTPUT[:-4] + ".map"
+    if not os.path.exists(image) or not os.path.exists(image_map):
+        sys.exit(f"{os.path.relpath(image, build.ROOT)} or its map is missing: run tools/build.py first")
+    work = os.path.join(build.TEMP, f"securom-check-{os.getpid()}")
+    os.makedirs(work, exist_ok=True)
+    try:
+        patched = os.path.join(work, "patched.exe")
+        postlink.run_patcher(image, patched, log=lambda line: None)
+        ours, theirs = os.path.join(work, "c.exe"), os.path.join(work, "python.exe")
+        shutil.copyfile(patched, ours)
+        shutil.copyfile(patched, theirs)
+        texts = []
+        run = this.run_ml
+
+        def kept(lines):
+            texts.append("\n".join(lines) + "\n")
+            return run(lines)
+
+        this.run_ml = kept
+        try:
+            rewritten = linked(read_table())
+            python_failed = postlink.securom_pass(theirs, image_map, rewritten, None, [build.SRC_OBJ], print)
+        finally:
+            this.run_ml = run
+        dump = os.path.join(work, "c.asm")
+        c_failed = postlink.run_securom(ours, image_map, [build.SRC_OBJ], dump=dump)
+        with open(ours, "rb") as f:
+            a = f.read()
+        with open(theirs, "rb") as f:
+            b = f.read()
+        with open(dump, "rb") as f:
+            c_text = f.read().decode("latin-1")
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    good = True
+    if c_failed != python_failed:
+        print(f"the passes refuse other functions: the C pass {sorted(c_failed)}, securom.py {sorted(python_failed)}")
+        good = False
+    if not texts or texts[-1] != c_text:
+        print("the C pass gives ML other text than securom.py does")
+        good = False
+    if a != b:
+        differ = [i for i in range(min(len(a), len(b))) if a[i] != b[i]]
+        print(f"the passes' exes differ: {len(differ)} bytes, the first at file offsets "
+              f"{', '.join(hex(i) for i in differ[:8])}")
+        good = False
+    if good:
+        print(f"the C pass (tools/securom/securom.c) is securom.py's byte for byte: {len(rewritten) - len(c_failed)} "
+              f"of {len(rewritten)} functions, {texts[-1].count(chr(10))} lines for ML, sha256 "
+              f"{hashlib.sha256(a).hexdigest()[:16]}")
+    return good
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
-    parser.add_argument("--apply", nargs=2, metavar=("EXE", "MAP"))
-    parser.add_argument("--objects", action="append", default=[])
+    parser.add_argument("--check-tool", action="store_true")
     options = parser.parse_args()
-    if options.apply:
-        sys.exit(0 if apply_to(*options.apply, options.objects) else 1)
+    if options.check_tool:
+        sys.exit(0 if check_tool() else 1)
     generate(not options.check)
 
 

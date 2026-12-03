@@ -35,7 +35,12 @@ cd gtasa-pc-matching
   The compilers run in a wine prefix of the build's own, `deps/wine`, made at the first build.
 - **Windows**: Python 3.8 or later from python.org (not the Microsoft Store's stub), with `py -3 -m pip install pefile
   capstone`. The compilers and LINK 7.0 run natively, with no wine, and nothing of MSYS2 is needed to build (GNU ld
-  was, until #4478).
+  was, until #4478). Building from Visual Studio needs no Python at all (below).
+
+What needs Python: `tools/build.py` (Python 3 alone) and the checking and decompiling tools (`pefile` and `capstone`
+for try-func.py, report.py, check-relocation.py, securom.py). The compact exe's own post-build steps don't: the
+post-link patcher and the SecuROM pass are C programs the build compiles with the toolchain's cl 13, the SecuROM
+pass with capstone's C library from `thirdparty/capstone-5.0.9` (#4822).
   Clone with `git clone -c core.longpaths=true ...`: some of `docs/`'s file names are over 200 characters, which Git
   for Windows can't check out under a folder of more than 28 characters without it ("Filename too long"). The
   build reads none of them.
@@ -125,8 +130,8 @@ python3 tools/build.py --nonmatching            # everything in src/, drafts inc
 
 On Windows that's `py -3 tools\build.py`, or open `ide/vs2025/gtasa.sln` (Visual Studio 2012 to 2026; `ide/vs2010/` and
 `ide/vs2005/` for those): its **Matching** configuration runs the original's tools from `deps/` (cl 13, VC6, ML, LIB
-and LINK 7.0) itself, with anything that differs in the
-error list, and its **Normal** configuration (Win32 or x64) is the game built by Visual Studio's own compiler, as an
+and LINK 7.0) itself, with no Python (the patcher and the SecuROM pass are C programs it builds too), with anything
+that differs in the error list, and its **Normal** configuration (Win32 or x64) is the game built by Visual Studio's own compiler, as an
 ordinary project, with no Python ([ide/README.md](ide/README.md)). The first build compiles and assembles
 everything: about 4 minutes on 24 cores under wine, from a fresh clone; after that, a cache in `build/compiled`
 keeps it to what changed. Of `tools/`, the build runs only the tools in [tools/README.md](tools/README.md)'s first group;
