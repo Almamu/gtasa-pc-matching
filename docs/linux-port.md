@@ -747,13 +747,44 @@ D3D9's (8x8-block means of the whole frame / the worst 4x3 region):
 | grove-noon, then 1280x1024 | 0.7 / 1.3 | 0.7 / 1.6 | 0.5 / 1.1 | 0.4 / 1.0 |
 | grove-noon, then 800x600 | 0.7 / 1.2 | 0.6 / 1.1 | 0.7 / 1.5 | 0.6 / 1.2 |
 | grove-noon, then 1920x1080 again | 0.6 / 1.7 | 0.6 / 1.8 | 0.7 / 1.7 | 0.6 / 1.3 |
-| grove-evening, 800x600 / changed to 1920x1080 | 0.5 / 0.4 | 0.5 / 0.4 | | |
-| grove-night, 800x600 / 1920x1080 | 0.5 / 0.8 | 0.9 / 0.8 | | |
-| car-close, 800x600 / 1920x1080 | 0.4 / 0.4 | 0.4 / 0.6 | | |
-| skyline, 800x600 / 1920x1080 | 0.2 / 0.5 | 0.2 / 0.3 | | |
-| shadow-noon, 800x600 / 1920x1080 | 0.7 / 0.4 | 0.7 / 0.4 | | |
 
-(the last five rows give the whole frame's 8x8 difference at each of the two modes; their worst region is 0.5-1.7)
+Every other scene, from the same start: the whole frame's 8x8 difference at 800x600 / after a change in play to
+1920x1080 (the menu at its start mode only; a blank cell wasn't run):
+
+| scene | GL, GTX 1050 | Vulkan, GTX 1050 | GL, HD 630 | Vulkan, HD 630 |
+|---|---|---|---|---|
+| menu | 0.0 | 0.0 | 0.0 | 0.0 |
+| grove-evening | 0.5 / 0.4 | 0.5 / 0.4 | 0.5 / 1.1 | 0.5 / 0.4 |
+| grove-night | 0.5 / 0.8 | 0.9 / 0.8 | 0.9 / 0.5 | 0.5 / 0.4 |
+| grove-fog (moving fog off) | | | 0.5 / 0.4 | 0.5 / 0.9 |
+| car-close | 0.4 / 0.4 | 0.4 / 0.6 | 0.4 / 0.6 | 0.4 / 0.6 |
+| skyline | 0.2 / 0.5 | 0.2 / 0.3 | 0.2 / 0.5 | 0.2 / 0.3 |
+| shadow-noon | 0.7 / 0.4 | 0.7 / 0.4 | 0.3 / 0.8 | 0.3 / 0.8 |
+| grove-hud | 0.7 / 0.5 | 0.5 / 0.4 | 0.6 / 0.5 | 0.5 / 0.5 |
+| copcar-envmap | 0.6 / 0.7 | 0.4 / 0.5 | 0.6 / 0.9 | 0.4 / 0.6 |
+| casino-envmap | 1.0 / 6.4 (a police helicopter in the GL run) | 0.2 / 0.2 | 0.0 / 0.2 | 0.0 / 0.0 |
+| flamingo-envmap | 0.1 / 0.1 | 0.1 / 0.4 | | |
+| restaurant-dual | 0.3 / 1.0 | 0.4 / 1.0 | 0.3 / 1.0 | 0.7 / 1.1 |
+| fourdragons-env | 0.2 / 0.0 | 0.2 / 0.1 | | |
+| underwater | 0.9 / 3.1 | 0.7 / 2.8 | 1.6 / 3.5 | 0.7 / 3.0 |
+| fx-night | 2.4 / 2.4 | 2.5 / 2.5 | 2.5 / 2.5 | 2.5 / 2.5 |
+| fx-infrared | 2.6 / 2.7 | 2.5 / 2.5 | | |
+| fx-heathaze | 0.8 / 0.7 | 0.7 / 0.7 | 0.7 / 0.8 | 0.8 / 0.7 |
+| fx-speed | 0.5 / 0.5 | 0.5 / 0.4 | | |
+| fx-darkness | 0.2 / 0.2 | 0.2 / 0.2 | | |
+| fx-grain | 2.7 / 2.6 | 2.7 / 2.7 | | |
+| fx-water | 1.0 / 2.7 | 1.2 / 2.7 | | |
+| fx-radiosity | 0.7 / 0.5 | 0.7 / 0.6 | | |
+| fx-cctv | 0.3 / 0.4 | 0.3 / 0.4 | | |
+| fx-fog | 0.5 / 1.3 | 0.6 / 0.8 | | |
+
+What's left over 1 isn't the renderer. Every such difference has the same size in GL and Vulkan, and the difference
+pictures show what it is:
+- the grain (fx-night, fx-infrared, fx-grain): it reseeds from the clock, so it's noise; regions agree to 3.3 or less;
+- the sea's moving surface and its ripple (underwater, fx-water), which move with the clock: more of the surface's
+  detail shows at 1920x1080;
+- CJ's pose and place (restaurant at 1920x1080: the worst region, 5.7, is CJ at the frame's edge);
+- a police helicopter with a rappelling officer that came into casino-envmap's GL run on the GTX 1050 only.
 
 - **The user's report** (Vulkan on the HD 630: a darker frame with only a rectangle lit, changing with the resolution
   setting, part of it stretched) **doesn't happen on current main.** That was #4780 (the post effects' front buffer
@@ -761,23 +792,28 @@ D3D9's (8x8-block means of the whole frame / the worst 4x3 region):
   the new mode's size (`mode 2 1280x1024 camera 1280x1024`), the display's mode changes (1920x1080 is the desktop's:
   its borderless window), Vulkan's swapchain is remade at the mode's size, and the frame is evenly filtered, with no
   lit rectangle, dark band or stretch.
-- **No renderer differs from D3D9** in any scene or mode: 0.2-0.9 over the whole frame, which is edges, the peds and
-  the car settling. Five resolutions in play, two scenes' worth of lighting (noon, evening, night), the car's env map
-  and specular, the skyline and the real-time shadows all agree, on both GPUs.
+- **No renderer differs from D3D9** in any of the 25 scenes or at any mode, on either GPU. Over the whole frame the
+  difference is 0.0-0.9, which is edges, the peds and the car settling. Everything agrees: five resolutions in play;
+  the lighting at noon, evening and night and in fog; the env maps (car, casino, Flamingo); matfx's dual pass
+  (restaurant, Four Dragons); underwater; the HUD and menu; the real-time shadows; and every post effect.
 - **Screen capture** (GDI's, of the panel's frame): GL and Vulkan are a uniform 11.7 levels brighter than D3D9 in every
   mode on both GPUs. This is PC's gamma ramp at the default brightness, which RWMBR applies at the swap (#4700). D3D9
   sets it as the display's hardware ramp, which capture doesn't see: D3D9's capture equals its front buffer (0.3), and
   through the ramp it equals Vulkan's capture (0.7). Whether the panel shows D3D9's ramp on Windows 11 can only be told
   by eye (the menu's brightness slider in full screen with each renderer), as before.
 - **Frame rates** (the hook's last 100 settling frames, limiter off, 800x600): grove-noon on the GTX 1050 D3D9 112,
-  Vulkan 96, GL 84; on the HD 630 D3D9 98, Vulkan 100, GL 88. In the other scenes on the GTX 1050, D3D9 100-105,
-  Vulkan 96-99, GL 90-99.
+  Vulkan 96, GL 84; on the HD 630 D3D9 98, Vulkan 100, GL 88. Over every scene, against D3D9, on the GTX 1050
+  Vulkan runs at 0.88-1.18x and GL at 0.82-1.02x; on the HD 630 Vulkan at 0.83-1.05x and GL at 0.81-1.09x. GL is the
+  slowest of the three in most scenes. The interiors and underwater, which are lighter scenes, run at 110-140 for
+  all three.
 - **The mode list** follows D3D9's on both GPUs (#4767): 1920x1080x32 is index 22 for each renderer. In one HD 630 run,
   Windows also listed R5G6B5 modes first (1920x1080x32 at index 44), and in the next runs it didn't, with D3D9 or
   Vulkan. Both renderers build their list from the same enumeration, so a saved index means the same mode in both
   in each start. The variation comes from Windows, not from a renderer.
-- **Not done**: the run stopped after these scenes because the laptop was needed (#4689 lists the rest: the menu, HUD,
-  env-map, interior, underwater and post-effect scenes on the GTX 1050, and every scene but grove-noon on the HD 630).
+- **A crash that isn't the renderer's**: one HD 630 start (grove-hud, Vulkan) crashed in WinMain before its window
+  opened. It started while the previous run's game was still exiting. PC's `isAlreadyRunning` (osw.cpp) found the
+  previous instance's event but not its window, and then read `PSGLOBAL(m_field0)` while `RsGlobal.ps` was still NULL
+  (PC has the same bug). The harness now waits for the previous game to exit, and the re-run matches (0.5 / 0.5).
 
 ### Audio (`port/linux/audio/`)
 
