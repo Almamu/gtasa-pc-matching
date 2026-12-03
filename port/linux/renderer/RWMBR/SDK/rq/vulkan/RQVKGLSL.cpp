@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "RQVKGLSL.h"
+#include "../../../../glue/fxaa_glsl.h"
 #include "../RQEnums.h"
 
 namespace vk {
@@ -308,6 +309,23 @@ extern const char presentPixel[] = "#version 450\n"
                                    "                 texture(table, vec2(c.g, 0.5)).g,\n"
                                    "                 texture(table, vec2(c.b, 0.5)).b, 1.0);\n"
                                    "}\n";
+
+// the same with the port's FXAA first (../../../../glue/fxaa_glsl.h, docs/linux-port.md#antialiasing): the scene
+// sampled bilinear, its texel's size from its own
+extern const char presentFxaaPixel[] = "#version 450\n"
+                                       "layout(set = 0, binding = 1) uniform sampler2D scene;\n"
+                                       "layout(set = 0, binding = 2) uniform sampler2D table;\n"
+                                       "layout(location = 0) in vec2 uv;\n"
+                                       "layout(location = 0) out vec4 color;\n"
+                                       "#define FXAA_TEX(p) texture(scene, p)\n" PORT_FXAA_GLSL
+                                       "void main()\n"
+                                       "{\n"
+                                       "    vec3 c = Fxaa(uv, 1.0 / vec2(textureSize(scene, 0))) * (255.0 / 256.0) +\n"
+                                       "             0.5 / 256.0;\n"
+                                       "    color = vec4(texture(table, vec2(c.r, 0.5)).r,\n"
+                                       "                 texture(table, vec2(c.g, 0.5)).g,\n"
+                                       "                 texture(table, vec2(c.b, 0.5)).b, 1.0);\n"
+                                       "}\n";
 
 uint64_t SPIRVKey(const std::string &source, bool vertex)
 {

@@ -40,6 +40,19 @@ bool PortRendererCanBlit();
 void PortRendererBlitFromBackBuffer(int srcX0, int srcY0, int srcX1, int srcY1, int dstX0, int dstY0, int dstX1,
                                     int dstY1);
 
+// antialiasing (rwmbr_os.cpp, docs/linux-port.md#antialiasing): the sample counts the backend's back buffer can have,
+// a mask of the counts themselves (1, 2, 4, 8, 16, as VkSampleCountFlags' bits), set by the backend once its device is
+// open; the count PC's Antialiasing setting chose (render_null.cpp's RwD3D9EngineSetMultiSamplingLevels), which the
+// back buffer takes from the next swap on ($GTASA_PORT_MSAA overrides it, a test's); and the port's FXAA at the swap
+// (render_null.cpp reads settings.ini's FXAA, the Windows exe's registry value; $GTASA_PORT_FXAA overrides it), off by
+// default
+void PortRendererSetSampleCounts(unsigned counts);
+unsigned PortRendererSampleCounts();
+void PortRendererSetSamples(unsigned samples);
+unsigned PortRendererSamples();
+void PortRendererSetFxaa(bool on);
+bool PortRendererFxaa();
+
 // render_null.cpp's D3D9 device: PC's gamma ramp (CGamma::setGamma's), 256 16-bit entries a channel as D3DGAMMARAMP
 // has them, applied from the next swap on as the back buffer goes to the window (docs/linux-port.md#gamma)
 void PortRendererSetGammaRamp(const unsigned short *red, const unsigned short *green, const unsigned short *blue);

@@ -81,7 +81,16 @@ unsigned uploadBatch;
 // static buffers written in place (the device's memory is the host's) rather than through the upload commands
 bool sharedBuffers;
 VKImage backColor, backDepth;
+// PC's Antialiasing (docs/linux-port.md#antialiasing): with more than one sample the back buffer is drawn in
+// backMultisampled (and backDepth, multisampled too), and backColor is its resolve, made when something reads it (the
+// camera's copies, a read of its pixels, the swap), as D3D9's StretchRect and GetRenderTargetData resolve a
+// multisampled surface
+VKImage backMultisampled;
+VkSampleCountFlagBits backSamples = VK_SAMPLE_COUNT_1_BIT;
+bool backUnresolved;  // backMultisampled drawn to since its last resolve
 VkPipeline presentPipeline;
+VkPipeline presentFxaaPipeline;  // the swap's pass with the port's FXAA, made when FXAA is first on
+bool presentFxaaFailed;
 VKImage gammaImage;
 unsigned gammaSeen = ~0u;
 VkSampler nearestSampler, linearSampler;
@@ -247,23 +256,35 @@ VkSampler MakeSampler(VkFilter filter)
 }
 
 // the back buffer at the game's video mode: colour (sampled by the swap's pass, copied from by the camera's raster
-// copy and read back) and depth with stencil (PC's D24S8)
+// copy and read back) and depth with stencil (PC's D24S8), with the samples PC's Antialiasing chose (the colour drawn
+// in backMultisampled then, backColor its resolve)
 void MakeBackBuffer()
 {
     unsigned width = OS_ScreenGetWidth(), height = OS_ScreenGetHeight();
+    VkSampleCountFlagBits samples = (VkSampleCountFlagBits)PortRendererSamples();
     if (backColor.image)
     {
-        if (backColor.width == width && backColor.height == height)
+        if (backColor.width == width && backColor.height == height && backSamples == samples)
             return;
+        EndRendering();
         DestroyImage(backColor);
         DestroyImage(backDepth);
+        if (backMultisampled.image)
+            DestroyImage(backMultisampled);
     }
+    backSamples = samples;
+    backUnresolved = false;
     CreateImage(backColor, width, height, 1, VK_FORMAT_R8G8B8A8_UNORM,
                 VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT |
                     VK_IMAGE_USAGE_TRANSFER_DST_BIT,
                 VK_IMAGE_ASPECT_COLOR_BIT);
     CreateImage(backDepth, width, height, 1, depthFormat, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
-                VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT);
+                VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT, NULL, samples);
+    if (samples > VK_SAMPLE_COUNT_1_BIT)
+        CreateImage(backMultisampled, width, height, 1, VK_FORMAT_R8G8B8A8_UNORM,
+                    VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT |
+                        VK_IMAGE_USAGE_TRANSFER_DST_BIT,
+                    VK_IMAGE_ASPECT_COLOR_BIT, NULL, samples);
     Cmd();
     EndRendering();
     Transition(backColor, VK_IMAGE_LAYOUT_GENERAL);
@@ -271,13 +292,40 @@ void MakeBackBuffer()
     VkClearColorValue black = {{0.0f, 0.0f, 0.0f, 1.0f}};
     VkImageSubresourceRange range = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
     vkCmdClearColorImage(Cmd(), backColor.image, VK_IMAGE_LAYOUT_GENERAL, &black, 1, &range);
+    if (backMultisampled.image && samples > VK_SAMPLE_COUNT_1_BIT)
+    {
+        Transition(backMultisampled, VK_IMAGE_LAYOUT_GENERAL);
+        vkCmdClearColorImage(Cmd(), backMultisampled.image, VK_IMAGE_LAYOUT_GENERAL, &black, 1, &range);
+    }
     Barrier(VK_PIPELINE_STAGE_TRANSFER_BIT, VK_ACCESS_TRANSFER_WRITE_BIT,
             VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT |
                 VK_PIPELINE_STAGE_TRANSFER_BIT,
             VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_SHADER_READ_BIT |
                 VK_ACCESS_TRANSFER_READ_BIT | VK_ACCESS_TRANSFER_WRITE_BIT);
     if (trace)
-        fprintf(stderr, "renderer: back buffer %ux%u\n", width, height);
+        fprintf(stderr, "renderer: back buffer %ux%u, %u sample%s\n", width, height, (unsigned)samples,
+                samples > VK_SAMPLE_COUNT_1_BIT ? "s" : "");
+}
+
+// the sample counts the back buffer's colour and depth can both have, for the menu (render_null.cpp's
+// RwD3D9EngineGetMaxMultiSamplingLevels)
+void FindSampleCounts()
+{
+    VkSampleCountFlags counts = properties.limits.framebufferColorSampleCounts &
+                                properties.limits.framebufferDepthSampleCounts &
+                                properties.limits.framebufferStencilSampleCounts;
+    VkImageFormatProperties formatProperties;
+    if (vkGetPhysicalDeviceImageFormatProperties(physicalDevice, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_TYPE_2D,
+                                                 VK_IMAGE_TILING_OPTIMAL,
+                                                 VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT |
+                                                     VK_IMAGE_USAGE_TRANSFER_DST_BIT,
+                                                 0, &formatProperties) == VK_SUCCESS)
+        counts &= formatProperties.sampleCounts;
+    if (vkGetPhysicalDeviceImageFormatProperties(physicalDevice, depthFormat, VK_IMAGE_TYPE_2D, VK_IMAGE_TILING_OPTIMAL,
+                                                 VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT, 0,
+                                                 &formatProperties) == VK_SUCCESS)
+        counts &= formatProperties.sampleCounts;
+    PortRendererSetSampleCounts((unsigned)counts & 0x7f);
 }
 
 void DestroySwapchainViews()
@@ -379,17 +427,18 @@ bool MakeSwapchain()
     return true;
 }
 
-bool MakePresentPipeline()
+// the swap's pass with that pixel shader (presentPixel, or presentFxaaPixel: then a failure isn't the start's)
+bool MakePresentPipeline(const char *pixelSource, const char *name, VkPipeline &pipeline)
 {
     VkShaderModule vertex = CompileGLSL(presentVertex, true, "present.vert", 0);
-    VkShaderModule pixel = CompileGLSL(presentPixel, false, "present.frag", 0);
+    VkShaderModule pixel = CompileGLSL(pixelSource, false, name, 0);
     if (!vertex || !pixel)
     {
         if (vertex)
             vkDestroyShaderModule(device, vertex, NULL);
         if (pixel)
             vkDestroyShaderModule(device, pixel, NULL);
-        if (!openFailure[0])
+        if (pixelSource == presentPixel && !openFailure[0])
             snprintf(openFailure, sizeof(openFailure), "the swap's shaders don't compile to SPIR-V");
         return false;
     }
@@ -437,8 +486,7 @@ bool MakePresentPipeline()
     info.pColorBlendState = &blend;
     info.pDynamicState = &dynamic;
     info.layout = pipelineLayout;
-    bool made = Check(vkCreateGraphicsPipelines(device, pipelineCache, 1, &info, NULL, &presentPipeline),
-                      "present pipeline");
+    bool made = Check(vkCreateGraphicsPipelines(device, pipelineCache, 1, &info, NULL, &pipeline), name);
     vkDestroyShaderModule(device, vertex, NULL);
     vkDestroyShaderModule(device, pixel, NULL);
     return made;
@@ -553,6 +601,16 @@ void Present()
 {
     Cmd();
     EndRendering();
+    ResolveBack();
+    // the port's FXAA (docs/linux-port.md#antialiasing): its pass, made the first time it's on
+    bool fxaa = PortRendererFxaa() && !presentFxaaFailed;
+    if (fxaa && !presentFxaaPipeline)
+    {
+        presentFxaaFailed = !MakePresentPipeline(presentFxaaPixel, "present-fxaa.frag", presentFxaaPipeline);
+        fxaa = !presentFxaaFailed;
+        if (presentFxaaFailed)
+            fprintf(stderr, "renderer: Vulkan: the FXAA pass can't be made: no FXAA\n");
+    }
     // $GTASA_PORT_SCREENSHOT's frames: the back buffer as the game drew it, or with $GTASA_PORT_SCREENSHOT_WINDOW the
     // window's image as it's presented, scaled and through the gamma ramp (rwmbr_gl.cpp's OS_ScreenSwapBuffers')
     static const bool windowShots = getenv("GTASA_PORT_SCREENSHOT_WINDOW") != NULL;
@@ -645,9 +703,10 @@ void Present()
         VkRect2D scissor = {{0, 0}, swapExtent};
         vkCmdSetViewport(cmd, 0, 1, &viewport);
         vkCmdSetScissor(cmd, 0, 1, &scissor);
-        vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, presentPipeline);
+        vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, fxaa ? presentFxaaPipeline : presentPipeline);
         VkDescriptorImageInfo images[2] = {};
-        images[0].sampler = (unsigned)width == backColor.width && (unsigned)height == backColor.height
+        // FXAA's taps are bilinear
+        images[0].sampler = !fxaa && (unsigned)width == backColor.width && (unsigned)height == backColor.height
                                 ? nearestSampler
                                 : linearSampler;
         images[0].imageView = backColor.view;
@@ -763,8 +822,10 @@ void Present()
         FreeBufferNow(shotBuffer);
     }
     frameIndex = (frameIndex + 1) % FRAMES;
-    // a new video mode's back buffer, from the next frame on (rwmbr_gl.cpp's SizeBackBuffer after its swap)
-    if (backColor.width != OS_ScreenGetWidth() || backColor.height != OS_ScreenGetHeight())
+    // a new video mode's back buffer, or antialiasing's count, from the next frame on (rwmbr_gl.cpp's SizeBackBuffer
+    // after its swap)
+    if (backColor.width != OS_ScreenGetWidth() || backColor.height != OS_ScreenGetHeight() ||
+        backSamples != (VkSampleCountFlagBits)PortRendererSamples())
         MakeBackBuffer();
 }
 
@@ -863,6 +924,12 @@ void BeginRendering()
         return;
     VKImage *color = TargetColor(currentTarget);
     VKImage *depth = TargetDepth(currentTarget);
+    if (!currentTarget && backSamples > VK_SAMPLE_COUNT_1_BIT)
+    {
+        // the multisampled back buffer: its resolve (backColor) is made when it's read (ResolveBack)
+        color = &backMultisampled;
+        backUnresolved = true;
+    }
     if (color->sampled)
     {
         // drawn to after it was sampled: the draws wait for those reads
@@ -1010,7 +1077,8 @@ void FreeBufferNow(VKBuffer &buffer)
 }
 
 bool CreateImage(VKImage &image, unsigned width, unsigned height, unsigned mips, VkFormat format,
-                 VkImageUsageFlags usage, VkImageAspectFlags aspect, const VkComponentMapping *swizzle)
+                 VkImageUsageFlags usage, VkImageAspectFlags aspect, const VkComponentMapping *swizzle,
+                 VkSampleCountFlagBits samples)
 {
     VkImageCreateInfo info = {VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO};
     info.imageType = VK_IMAGE_TYPE_2D;
@@ -1020,7 +1088,7 @@ bool CreateImage(VKImage &image, unsigned width, unsigned height, unsigned mips,
     info.extent.depth = 1;
     info.mipLevels = mips;
     info.arrayLayers = 1;
-    info.samples = VK_SAMPLE_COUNT_1_BIT;
+    info.samples = samples;
     info.tiling = VK_IMAGE_TILING_OPTIMAL;
     info.usage = usage;
     info.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
@@ -1193,6 +1261,38 @@ VkShaderModule CompileGLSL(const std::string &source, bool vertex, const char *n
 
 VKImage *BackColor() { return &backColor; }
 VKImage *BackDepth() { return &backDepth; }
+VkSampleCountFlagBits BackSamples() { return backSamples; }
+
+void ResolveBack()
+{
+    if (!backUnresolved)
+        return;
+    backUnresolved = false;
+    EndRendering();
+    // the multisampled colour's drawing, and the reads of the last resolve (the swap's pass, copies), before it's
+    // resolved again
+    Barrier(VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT |
+                VK_PIPELINE_STAGE_TRANSFER_BIT,
+            VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT,
+            VK_ACCESS_TRANSFER_READ_BIT | VK_ACCESS_TRANSFER_WRITE_BIT);
+    VkImageResolve region = {};
+    region.srcSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+    region.srcSubresource.layerCount = 1;
+    region.dstSubresource = region.srcSubresource;
+    region.extent.width = backColor.width;
+    region.extent.height = backColor.height;
+    region.extent.depth = 1;
+    vkCmdResolveImage(Cmd(), backMultisampled.image, VK_IMAGE_LAYOUT_GENERAL, backColor.image, VK_IMAGE_LAYOUT_GENERAL,
+                      1, &region);
+    backColor.recorded = backMultisampled.recorded = vkFrameSerial;
+    backColor.sampled = false;
+    // the resolve before it's read (sampled, copied) and the multisampled colour is drawn to again
+    Barrier(VK_PIPELINE_STAGE_TRANSFER_BIT, VK_ACCESS_TRANSFER_WRITE_BIT | VK_ACCESS_TRANSFER_READ_BIT,
+            VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT | VK_PIPELINE_STAGE_TRANSFER_BIT |
+                VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
+            VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_TRANSFER_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_READ_BIT |
+                VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT);
+}
 
 // $GTASA_PORT_VULKAN_TEST_MASK (#4745, tests): a comma-separated list of what the devices are taken not to have, to
 // try the start on a driver that lacks it: device extension names (VK_KHR_push_descriptor ...), "dynamicRendering",
@@ -1534,10 +1634,11 @@ bool Open()
     swapVsync = PortRendererSwapVsync();
     // (none yet if the surface has no size: the first present makes it)
     MakeSwapchain();
-    if (openFailure[0] || !MakePresentPipeline())
+    if (openFailure[0] || !MakePresentPipeline(presentPixel, "present.frag", presentPipeline))
         return Fail("%s", openFailure);
     CreateImage(gammaImage, 256, 1, 1, VK_FORMAT_R8G8B8A8_UNORM,
                 VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT, VK_IMAGE_ASPECT_COLOR_BIT);
+    FindSampleCounts();
     MakeBackBuffer();
     TexturesInit();
     SubmitAndWait();
@@ -1597,6 +1698,8 @@ void RQ_Command_rqReadPixels(char *&qData)
     unsigned int width = RQ_PopFromQueue<unsigned int>(qData);
     unsigned int height = RQ_PopFromQueue<unsigned int>(qData);
     void *dst = RQ_PopFromQueue<void *>(qData);
+    if (!vk::currentTarget)
+        vk::ResolveBack();
     vk::ReadBack(*vk::TargetColor(vk::currentTarget), x, y, width, height, dst);
 }
 

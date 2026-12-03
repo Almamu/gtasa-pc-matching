@@ -7,6 +7,11 @@
 // no mode change: docs/linux-port.md#video-modes), keeping its aspect with black bars, through glBlitFramebuffer
 // (GL ES 3.0, which Mesa and the desktop drivers give an ES 2.0 request). Without it the game draws to the window's
 // own framebuffer at the mode's size, bottom left.
+//
+// PC's Antialiasing (docs/linux-port.md#antialiasing): with GL ES 3.0 the back buffer's renderbuffers are multisampled
+// at the count chosen (glRenderbufferStorageMultisample), on the same framebuffer name. Whatever reads the back buffer
+// (the camera's copies for the post effects, a read of its pixels, the swap and its screenshots) reads it resolved
+// into a single-sampled framebuffer first, as D3D9's StretchRect and GetRenderTargetData read a multisampled surface.
 #include <GLES2/gl2.h>
 
 #include <stdio.h>
@@ -15,6 +20,7 @@
 
 #include "../../platform/platform.h"
 #include "../OSWrapper/OS_BASE/OS/OSSystem.h"
+#include "fxaa_glsl.h"
 #include "renderer_glue.h"
 
 // EGL's, which RQES2State asks for an extension's function: SDL's context gives it
@@ -33,6 +39,12 @@ GLuint backFramebuffer, backColour, backDepth;
 typedef void(GL_APIENTRY *BlitFramebufferFunc)(GLint, GLint, GLint, GLint, GLint, GLint, GLint, GLint, GLbitfield, GLenum);
 BlitFramebufferFunc blitFramebuffer;
 bool checkedBlit;
+// GL ES 3.0's, for the multisampled back buffer: its storage, and the counts a format has
+typedef void(GL_APIENTRY *RenderbufferStorageMultisampleFunc)(GLenum, GLsizei, GLenum, GLsizei, GLsizei);
+typedef void(GL_APIENTRY *GetInternalformativFunc)(GLenum, GLenum, GLenum, GLsizei, GLint *);
+RenderbufferStorageMultisampleFunc renderbufferStorageMultisample;
+int backSamples = 1;
+GLuint resolveFramebuffer, resolveColour;  // the multisampled back buffer resolved, for what reads it
 
 #ifndef GL_READ_FRAMEBUFFER
 #define GL_READ_FRAMEBUFFER 0x8CA8
@@ -44,6 +56,95 @@ bool checkedBlit;
 #ifndef GL_RGBA8_OES
 #define GL_RGBA8_OES 0x8058
 #endif
+#ifndef GL_MAX_SAMPLES
+#define GL_MAX_SAMPLES 0x8D57
+#endif
+#ifndef GL_SAMPLES
+#define GL_SAMPLES 0x80A9
+#endif
+#ifndef GL_NUM_SAMPLE_COUNTS
+#define GL_NUM_SAMPLE_COUNTS 0x9380
+#endif
+#ifndef GL_DRAW_FRAMEBUFFER_BINDING
+#define GL_DRAW_FRAMEBUFFER_BINDING 0x8CA6
+#define GL_READ_FRAMEBUFFER_BINDING 0x8CAA
+#endif
+
+// the sample counts a renderbuffer format has (GL ES 3.0's glGetInternalformativ), as a mask of the counts; GL ES 3.0
+// gives every count up to GL_MAX_SAMPLES for its colour and depth formats, which is taken without the query
+unsigned FormatSampleCounts(GetInternalformativFunc getInternalformativ, GLenum format, GLint maxSamples)
+{
+    unsigned counts = 1;
+    GLint num = 0, list[16];
+    if (getInternalformativ) {
+        getInternalformativ(GL_RENDERBUFFER, format, GL_NUM_SAMPLE_COUNTS, 1, &num);
+        if (num > 16)
+            num = 16;
+        if (num > 0)
+            getInternalformativ(GL_RENDERBUFFER, format, GL_SAMPLES, num, list);
+        while (glGetError() != GL_NO_ERROR)
+            ;
+    }
+    for (GLint i = 0; i < num; i++)
+        if (list[i] > 1 && list[i] <= 64 && (list[i] & (list[i] - 1)) == 0)
+            counts |= (unsigned)list[i];
+    if (num <= 0)
+        for (GLint n = 2; n <= maxSamples && n <= 64; n <<= 1)
+            counts |= (unsigned)n;
+    return counts;
+}
+
+// on the GL thread, once the back buffer's framebuffer is made: the counts its storage can have, for the menu
+void FindSampleCounts()
+{
+    renderbufferStorageMultisample =
+        (RenderbufferStorageMultisampleFunc)PortWindowGLGetProcAddress("glRenderbufferStorageMultisample");
+    GetInternalformativFunc getInternalformativ =
+        (GetInternalformativFunc)PortWindowGLGetProcAddress("glGetInternalformativ");
+    GLint maxSamples = 0;
+    if (renderbufferStorageMultisample) {
+        glGetIntegerv(GL_MAX_SAMPLES, &maxSamples);
+        while (glGetError() != GL_NO_ERROR)
+            ;
+    }
+    unsigned counts = 1;
+    if (maxSamples > 1)
+        counts = FormatSampleCounts(getInternalformativ, GL_RGBA8_OES, maxSamples) &
+                 FormatSampleCounts(getInternalformativ, GL_DEPTH24_STENCIL8_OES, maxSamples);
+    if (counts == 1)
+        renderbufferStorageMultisample = NULL;
+    PortRendererSetSampleCounts(counts);
+}
+
+// the storage of the back buffer's renderbuffers at its size, samples of them (1: not multisampled)
+void BackBufferStorage(int samples)
+{
+    glBindRenderbuffer(GL_RENDERBUFFER, backColour);
+    if (samples > 1)
+        renderbufferStorageMultisample(GL_RENDERBUFFER, samples, GL_RGBA8_OES, backWidth, backHeight);
+    else
+        glRenderbufferStorage(GL_RENDERBUFFER, GL_RGBA8_OES, backWidth, backHeight);
+    glBindRenderbuffer(GL_RENDERBUFFER, backDepth);
+    if (samples > 1)
+        renderbufferStorageMultisample(GL_RENDERBUFFER, samples, GL_DEPTH24_STENCIL8_OES, backWidth, backHeight);
+    else
+        glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8_OES, backWidth, backHeight);
+    backSamples = samples;
+}
+
+// a multisampled back buffer's resolve: a single-sampled colour of its size, false if it can't be made
+bool MakeResolveFramebuffer()
+{
+    if (!resolveFramebuffer) {
+        glGenFramebuffers(1, &resolveFramebuffer);
+        glGenRenderbuffers(1, &resolveColour);
+    }
+    glBindRenderbuffer(GL_RENDERBUFFER, resolveColour);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_RGBA8_OES, backWidth, backHeight);
+    glBindFramebuffer(GL_FRAMEBUFFER, resolveFramebuffer);
+    glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, resolveColour);
+    return glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
+}
 
 // on the GL thread: the back buffer's storage at the wanted size, on the same framebuffer name (the render queue
 // keeps it)
@@ -51,15 +152,25 @@ void SizeBackBuffer()
 {
     backWidth = OS_ScreenGetWidth();
     backHeight = OS_ScreenGetHeight();
-    glBindRenderbuffer(GL_RENDERBUFFER, backColour);
-    glRenderbufferStorage(GL_RENDERBUFFER, GL_RGBA8_OES, backWidth, backHeight);
-    glBindRenderbuffer(GL_RENDERBUFFER, backDepth);
-    glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8_OES, backWidth, backHeight);
+    // the count chosen (PC's Antialiasing), where the context has multisampled renderbuffers
+    int samples = renderbufferStorageMultisample ? (int)PortRendererSamples() : 1;
+    if (samples > 1 && !MakeResolveFramebuffer()) {
+        fprintf(stderr, "renderer: the back buffer's resolve %dx%d is incomplete: no antialiasing\n", backWidth,
+                backHeight);
+        samples = 1;
+    }
+    BackBufferStorage(samples);
     glBindFramebuffer(GL_FRAMEBUFFER, backFramebuffer);
     glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, backColour);
     glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, backDepth);
     glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_STENCIL_ATTACHMENT, GL_RENDERBUFFER, backDepth);
     GLenum status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
+    if (status != GL_FRAMEBUFFER_COMPLETE && samples > 1) {
+        fprintf(stderr, "renderer: the back buffer with %d samples is incomplete (0x%x): no antialiasing\n", samples,
+                status);
+        BackBufferStorage(1);
+        status = glCheckFramebufferStatus(GL_FRAMEBUFFER);
+    }
     if (status != GL_FRAMEBUFFER_COMPLETE) {
         fprintf(stderr, "renderer: back buffer %dx%d incomplete (0x%x), drawing to the window\n", backWidth,
                 backHeight, status);
@@ -68,7 +179,28 @@ void SizeBackBuffer()
         backFramebuffer = 0;
     }
     if (getenv("GTASA_PORT_TRACE"))
-        fprintf(stderr, "renderer: back buffer %dx%d\n", backWidth, backHeight);
+        fprintf(stderr, "renderer: back buffer %dx%d, %d sample%s\n", backWidth, backHeight, backSamples,
+                backSamples > 1 ? "s" : "");
+}
+
+// on the GL thread: the framebuffer that has the back buffer's pixels to read, the back buffer itself or, when it's
+// multisampled, its resolve, resolved now (the blit is outside the scissor; the draw framebuffer's binding is kept)
+GLuint ReadableBackBuffer()
+{
+    if (backSamples <= 1 || !backFramebuffer)
+        return backFramebuffer;
+    GLint draw = 0;
+    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &draw);
+    GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST);
+    if (scissor)
+        glDisable(GL_SCISSOR_TEST);
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, backFramebuffer);
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, resolveFramebuffer);
+    blitFramebuffer(0, 0, backWidth, backHeight, 0, 0, backWidth, backHeight, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, draw);
+    if (scissor)
+        glEnable(GL_SCISSOR_TEST);
+    return resolveFramebuffer;
 }
 
 // the framebuffer bound for reading, width x height, if this frame's wanted (PortRendererScreenshotName)
@@ -99,6 +231,7 @@ void PortRendererBindBackBuffer()
             glGenFramebuffers(1, &backFramebuffer);
             glGenRenderbuffers(1, &backColour);
             glGenRenderbuffers(1, &backDepth);
+            FindSampleCounts();
             SizeBackBuffer();
         }
     }
@@ -113,10 +246,22 @@ void PortRendererBlitFromBackBuffer(int srcX0, int srcY0, int srcX1, int srcY1, 
     GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST);
     if (scissor)
         glDisable(GL_SCISSOR_TEST);
-    glBindFramebuffer(GL_READ_FRAMEBUFFER, backFramebuffer);
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, ReadableBackBuffer());
     blitFramebuffer(srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, GL_COLOR_BUFFER_BIT, GL_NEAREST);
     if (scissor)
         glEnable(GL_SCISSOR_TEST);
+}
+
+void PortRendererReadPixels(int x, int y, int width, int height, void *pixels)
+{
+    GLint framebuffer = 0;
+    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &framebuffer);
+    bool resolve = backSamples > 1 && backFramebuffer && (GLuint)framebuffer == backFramebuffer;
+    if (resolve)
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, ReadableBackBuffer());
+    glReadPixels(x, y, width, height, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+    if (resolve)
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, backFramebuffer);
 }
 // defined in rq/RenderQueue.cpp: $GTASA_PORT_RATE's time in the swap
 extern unsigned long long rqRateSwap;
@@ -141,9 +286,11 @@ void Swap()
 namespace {
 
 GLuint rampProgram, rampBuffer, rampTable, rampScene, rampFramebuffer;
+GLuint fxaaProgram;  // the ramp's with the port's FXAA first (fxaa_glsl.h), made when FXAA is first on
+GLint fxaaTexel;     // its uniform: a texel's size in the scene's coordinates
 int rampSceneWidth, rampSceneHeight;
-unsigned rampVersion;
-bool rampOn;
+unsigned rampTableVersion = ~0u;  // the ramp's version (PortRendererGetGammaRamp's) in the table
+bool rampOn, fxaaOn, fxaaFailed;
 
 const char rampVertexShader[] = "attribute vec2 a_position;\n"
                                 "varying vec2 v_uv;\n"
@@ -168,6 +315,24 @@ const char rampFragmentShader[] = "#ifdef GL_FRAGMENT_PRECISION_HIGH\n"
                                   "                        texture2D(u_table, vec2(c.g, 0.5)).g,\n"
                                   "                        texture2D(u_table, vec2(c.b, 0.5)).b, 1.0);\n"
                                   "}\n";
+// the same, with the scene through the port's FXAA (bilinear taps of the scene's texture)
+const char fxaaFragmentShader[] = "#ifdef GL_FRAGMENT_PRECISION_HIGH\n"
+                                  "precision highp float;\n"
+                                  "#else\n"
+                                  "precision mediump float;\n"
+                                  "#endif\n"
+                                  "uniform sampler2D u_scene;\n"
+                                  "uniform sampler2D u_table;\n"
+                                  "uniform vec2 u_texel;\n"
+                                  "varying vec2 v_uv;\n"
+                                  "#define FXAA_TEX(uv) texture2D(u_scene, uv)\n" PORT_FXAA_GLSL
+                                  "void main()\n"
+                                  "{\n"
+                                  "    vec3 c = Fxaa(v_uv, u_texel) * (255.0 / 256.0) + 0.5 / 256.0;\n"
+                                  "    gl_FragColor = vec4(texture2D(u_table, vec2(c.r, 0.5)).r,\n"
+                                  "                        texture2D(u_table, vec2(c.g, 0.5)).g,\n"
+                                  "                        texture2D(u_table, vec2(c.b, 0.5)).b, 1.0);\n"
+                                  "}\n";
 
 GLuint CompileRampShader(GLenum type, const char *source)
 {
@@ -184,13 +349,11 @@ GLuint CompileRampShader(GLenum type, const char *source)
     return shader;
 }
 
-// on the GL thread, the first time a ramp other than the identity is set: its program, quad and textures
-bool MakeRampResources()
+// the ramp's vertex shader with a fragment shader, linked, its samplers set; 0 if it doesn't link
+GLuint MakeRampProgram(const char *fragmentSource, const char *what)
 {
-    if (rampProgram)
-        return true;
     GLuint vertex = CompileRampShader(GL_VERTEX_SHADER, rampVertexShader);
-    GLuint fragment = CompileRampShader(GL_FRAGMENT_SHADER, rampFragmentShader);
+    GLuint fragment = CompileRampShader(GL_FRAGMENT_SHADER, fragmentSource);
     GLuint program = glCreateProgram();
     glAttachShader(program, vertex);
     glAttachShader(program, fragment);
@@ -201,9 +364,9 @@ bool MakeRampResources()
     GLint linked = 0;
     glGetProgramiv(program, GL_LINK_STATUS, &linked);
     if (!linked) {
-        fprintf(stderr, "renderer: the gamma ramp's program doesn't link: no gamma ramp\n");
+        fprintf(stderr, "renderer: the %s program doesn't link: no %s\n", what, what);
         glDeleteProgram(program);
-        return false;
+        return 0;
     }
     GLint savedProgram;
     glGetIntegerv(GL_CURRENT_PROGRAM, &savedProgram);
@@ -211,7 +374,18 @@ bool MakeRampResources()
     glUniform1i(glGetUniformLocation(program, "u_scene"), 0);
     glUniform1i(glGetUniformLocation(program, "u_table"), 1);
     glUseProgram(savedProgram);
-    rampProgram = program;
+    return program;
+}
+
+// on the GL thread, the first time a ramp other than the identity is set or FXAA is on: the ramp's program, quad and
+// textures
+bool MakeRampResources()
+{
+    if (rampProgram)
+        return true;
+    rampProgram = MakeRampProgram(rampFragmentShader, "gamma ramp");
+    if (!rampProgram)
+        return false;
 
     static const GLfloat quad[] = {-1.0f, -1.0f, 1.0f, -1.0f, -1.0f, 1.0f, 1.0f, 1.0f};
     GLint savedBuffer;
@@ -227,20 +401,32 @@ bool MakeRampResources()
     return true;
 }
 
+// the ramp's table into its texture when it has changed, if the ramp isn't the identity or FXAA's pass runs (the
+// identity's table then)
 void UpdateRampTable()
 {
     unsigned char table[256 * 3];
     bool identity;
     unsigned version = PortRendererGetGammaRamp(table, &identity);
-    bool changed = version != rampVersion;
-    rampVersion = version;
     rampOn = !identity;
-    if (!changed || !rampOn)
+    fxaaOn = PortRendererFxaa() && !fxaaFailed;
+    if (fxaaOn && !fxaaProgram && MakeRampResources()) {
+        fxaaProgram = MakeRampProgram(fxaaFragmentShader, "FXAA");
+        fxaaFailed = !fxaaProgram;
+        fxaaOn = fxaaProgram != 0;
+        if (fxaaProgram)
+            fxaaTexel = glGetUniformLocation(fxaaProgram, "u_texel");
+    }
+    if ((!rampOn && !fxaaOn) || version == rampTableVersion)
         return;
     if (!MakeRampResources()) {
-        rampOn = false;
+        rampOn = fxaaOn = false;
         return;
     }
+    rampTableVersion = version;
+    if (identity)
+        for (int i = 0; i < 256 * 3; i++)
+            table[i] = (unsigned char)(i / 3);
     glBindTexture(GL_TEXTURE_2D, rampTable);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, 256, 1, 0, GL_RGB, GL_UNSIGNED_BYTE, table);  // 768-byte rows: any alignment
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
@@ -249,9 +435,9 @@ void UpdateRampTable()
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 }
 
-// on the GL thread, in place of the swap's blit: the back buffer into the window's rectangle through the ramp, or
-// false if the ramp is the identity (the caller blits)
-bool BlitThroughRamp(int x, int y, int width, int height, GLenum filter)
+// on the GL thread, in place of the swap's blit: the back buffer (source: it or its resolve) into the window's
+// rectangle through the ramp and FXAA, or false if the ramp is the identity and FXAA off (the caller blits)
+bool BlitThroughRamp(GLuint source, int x, int y, int width, int height, GLenum filter)
 {
     GLint savedActive, savedTextures[2], savedProgram, savedBuffer;
     glGetIntegerv(GL_ACTIVE_TEXTURE, &savedActive);
@@ -260,7 +446,7 @@ bool BlitThroughRamp(int x, int y, int width, int height, GLenum filter)
     glActiveTexture(GL_TEXTURE0);
     glGetIntegerv(GL_TEXTURE_BINDING_2D, &savedTextures[0]);
     UpdateRampTable();
-    if (!rampOn) {
+    if (!rampOn && !fxaaOn) {
         glBindTexture(GL_TEXTURE_2D, savedTextures[0]);
         glActiveTexture(savedActive);
         return false;
@@ -279,9 +465,12 @@ bool BlitThroughRamp(int x, int y, int width, int height, GLenum filter)
         glBindFramebuffer(GL_FRAMEBUFFER, rampFramebuffer);
         glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, rampScene, 0);
     }
+    // FXAA's taps are bilinear
+    if (fxaaOn)
+        filter = GL_LINEAR;
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
-    glBindFramebuffer(GL_READ_FRAMEBUFFER, backFramebuffer);
+    glBindFramebuffer(GL_READ_FRAMEBUFFER, source);
     glBindFramebuffer(GL_DRAW_FRAMEBUFFER, rampFramebuffer);
     blitFramebuffer(0, 0, backWidth, backHeight, 0, 0, backWidth, backHeight, GL_COLOR_BUFFER_BIT, GL_NEAREST);
 
@@ -315,7 +504,9 @@ bool BlitThroughRamp(int x, int y, int width, int height, GLenum filter)
 
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glViewport(x, y, width, height);
-    glUseProgram(rampProgram);
+    glUseProgram(fxaaOn ? fxaaProgram : rampProgram);
+    if (fxaaOn)
+        glUniform2f(fxaaTexel, 1.0f / backWidth, 1.0f / backHeight);
     glActiveTexture(GL_TEXTURE1);
     glBindTexture(GL_TEXTURE_2D, rampTable);
     glActiveTexture(GL_TEXTURE0);
@@ -356,6 +547,10 @@ void OS_ScreenSwapBuffers()
 {
     static int frame;
     static const bool windowShots = getenv("GTASA_PORT_SCREENSHOT_WINDOW") != NULL;
+    // what the swap reads: the back buffer, resolved first if it's multisampled
+    GLuint source = ReadableBackBuffer();
+    if (source != backFramebuffer)
+        glBindFramebuffer(GL_READ_FRAMEBUFFER, source);
     if (!windowShots || !backFramebuffer)
         Screenshot(frame, backWidth, backHeight, "back buffer");
     frame++;
@@ -380,8 +575,8 @@ void OS_ScreenSwapBuffers()
             height = (int)((long long)windowWidth * backHeight / backWidth);
         int x = (windowWidth - width) / 2, y = (windowHeight - height) / 2;
         GLenum filter = width == backWidth && height == backHeight ? GL_NEAREST : GL_LINEAR;
-        if (!BlitThroughRamp(x, y, width, height, filter)) {
-            glBindFramebuffer(GL_READ_FRAMEBUFFER, backFramebuffer);
+        if (!BlitThroughRamp(source, x, y, width, height, filter)) {
+            glBindFramebuffer(GL_READ_FRAMEBUFFER, source);
             blitFramebuffer(0, 0, backWidth, backHeight, x, y, x + width, y + height, GL_COLOR_BUFFER_BIT, filter);
         }
         if (windowShots) {
@@ -389,7 +584,9 @@ void OS_ScreenSwapBuffers()
             Screenshot(frame - 1, windowWidth, windowHeight, "window");
         }
         Swap();
-        if (backWidth != (int)OS_ScreenGetWidth() || backHeight != (int)OS_ScreenGetHeight())
+        // a new video mode's size or antialiasing's count, from the next frame on
+        if (backWidth != (int)OS_ScreenGetWidth() || backHeight != (int)OS_ScreenGetHeight() ||
+            (renderbufferStorageMultisample && backSamples != (int)PortRendererSamples()))
             SizeBackBuffer();
         glBindFramebuffer(GL_FRAMEBUFFER, backFramebuffer);
         glViewport(0, 0, backWidth, backHeight);

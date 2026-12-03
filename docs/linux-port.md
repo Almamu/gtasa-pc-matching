@@ -444,6 +444,49 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   desktop (X11 only with a DirectColor visual, never on Wayland) and would change the whole display's. The null
   renderer has no device, as an adapter without gamma caps: `CGamma::init` turns the ramp off. `GTASA_PORT_PLAY`'s
   menu exit sets the ramp as the menu's own exit does.
+- <a id="antialiasing"></a>**PC's Antialiasing, and the port's 8x, 16x and FXAA** (#4941, aa1). PC's Display Setup >
+  Advanced > Antialiasing is the D3D9 device's multisampling (`d3d9device.c`): a level is a sample count
+  (`D3DMULTISAMPLE_2_SAMPLES` to `_16_`), 1 none; the menu (`Frontend_PC.cpp`) cycles 1 to the device's highest, at
+  most 4 (`ANTIALIASING_MAX_LEVEL`), shown as the level less one ("1" to "3", 1 `FEM_OFF`); a level the device lacks
+  steps down to one it has (`RwD3D9EngineSetMultiSamplingLevels`' loop), and `RwD3D9ChangeMultiSamplingLevels` resets
+  the device with the new back buffer. gta_sa.set keeps the level. Until #4941 the port's `render_null.cpp` said 1, so
+  the entry only showed "off". Now:
+  - `render_null.cpp`'s `RwD3D9Engine*MultiSamplingLevels` and `RwD3D9ChangeMultiSamplingLevels` are PC's, on the
+    sample counts the backend's back buffer can have (`rwmbr_os.cpp`'s `PortRendererSetSampleCounts`, set as the
+    device opens): GL ES 3.0's `GL_MAX_SAMPLES` and `glGetInternalformativ` for RGBA8 and D24S8, Vulkan's
+    `framebuffer*SampleCounts` and the formats' `sampleCounts`. Both are powers of two, so PC's level 3 (3 samples,
+    which no D3D9 card of the time had either) steps down to 2 as on PC. The chosen count is taken at the next swap,
+    where the back buffer is made again (as a mode change makes it), not by restarting the context or the window.
+  - **GL ES 2** (`rwmbr_gl.cpp`): the back buffer's two renderbuffers are multisampled
+    (`glRenderbufferStorageMultisample`) on the same framebuffer name RWMBR keeps; a single-sampled resolve framebuffer
+    beside it is what reads it: `PortRendererBlitFromBackBuffer` (the camera's copy for `CPostEffects`, `rqTextureFromBackBuffer`),
+    `rqReadPixels` (a camera raster's lock: the gallery's photos), the swap and its screenshots blit it resolved first,
+    as D3D9's `StretchRect` from a multisampled back buffer resolves. A GL ES 2.0 context (no blit) keeps 1 sample.
+  - **Vulkan** (`RQVKDevice.cpp`): with more than one sample the back buffer is drawn in a multisampled colour image
+    and a multisampled depth/stencil, and the old single-sampled colour is its resolve (`vkCmdResolveImage`), made when
+    something reads it (`vk::ResolveBack`: the camera's copy, `rqReadPixels`, the swap's pass); a frame without reads
+    resolves once. The pipelines' `rasterizationSamples` is the back buffer's count for draws into it (1 for render
+    targets), part of the pipeline's key, so a change makes new pipelines as they're used. Dynamic rendering has no
+    render pass to make again.
+  - **Port-only levels after PC's** (`GTA_PORT`, `Frontend_PC.cpp`'s `GetAntiAliasingLevels`): 8 and 16 samples, where
+    the renderer has them, follow PC's levels in the selector, shown as the next numbers ("4" for 8x, "5" for 16x), so
+    no new text: on lavapipe and llvmpipe (1, 4, 8) the entry cycles off, 1, 2, 3, 4, where "1" and "2" step down to
+    none as PC's do on a card without 2 or 3 samples. PC's own levels, their numbers and the
+    default (off) are unchanged; gta_sa.set keeps 8 or 16, which PC's exe takes as its card's highest.
+  - **FXAA** (port-only, off by default): `settings.ini`'s `FXAA=1` (the Windows exe's registry value `FXAA`),
+    `GTASA_PORT_FXAA=1` or `0` over it. Lottes' FXAA in its compact form with FXAA 3's contrast test
+    (`glue/fxaa_glsl.h`), run in the swap's pass before PC's gamma ramp (GL: the ramp's program with FXAA first, the
+    identity table when the ramp is off; Vulkan: the present pipeline's FXAA variant, in the Windows exe's SPIR-V
+    table), so it is on the whole frame, HUD included, like a driver's FXAA; the back buffer and the post effects'
+    copies never see it. Not in the menu: an entry needs text PC's GXT lacks. It can be on with any MSAA level.
+  - `GTASA_PORT_MSAA=<samples>` sets the count for a test, over the menu's; the trace prints the counts the backend
+    has, each back buffer's (`renderer: back buffer 800x600, 4 samples`) and FXAA's state.
+  - Measured (#4941, car-close at 800x600 with the scene hook, software rendering; the hook's frame rate, two runs
+    at a time): lavapipe and llvmpipe both have 1, 4 and 8 samples (2 steps down to 1). Vulkan 40.4 fps off, 25.9
+    at 4x, 20.4 at 8x, 40.9 with FXAA; GL ES 49.9 off, 25.4 at 4x, 23.9 at 8x, 44.7 with FXAA. The frames' means
+    are unchanged (the colour filter), and the heat haze, radiosity and underwater scenes (back-buffer copies) match
+    off within noise at 4x. PC's exe under wine (wined3d on llvmpipe) at level 4 is antialiased the same way. The
+    journal entry (2026-12-04, aa1) has the crops and the menu's cycle.
 - **The world's, the atomics' and Im3D's pipelines and the lights** (#4578) are Android's
   `RWMBR/SDK/world/pipe/p2/mbr` (`openglpipe`, `nodeOpenGLAtomicAllInOne`, `nodeOpenGLWorldSectorAllInOne`,
   `opengllights`) and `src/pipe/p2/mbr/nodeOpenGLSubmitNoLight`, copied with their layout (new shims: `world/ba*.h`,

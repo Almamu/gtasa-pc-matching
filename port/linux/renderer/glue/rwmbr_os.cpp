@@ -455,6 +455,75 @@ unsigned PortRendererGetGammaRamp(unsigned char *table, bool *identity)
     return version;
 }
 
+// ---- antialiasing (docs/linux-port.md#antialiasing) ----
+//
+// PC's Antialiasing setting is the D3D9 device's multisampling (d3d9device.c): its levels are sample counts, those the
+// device has listed in the menu. The backends give the counts their back buffer can have (set on the render queue's
+// thread as the device opens, read on the main thread by render_null.cpp's RwD3D9Engine*MultiSamplingLevels), and
+// take the count chosen (set on the main thread) at their next swap, when they make the back buffer again.
+
+namespace {
+
+unsigned sampleCounts = 1;
+unsigned samplesChosen = 1;
+int samplesOverride = -1;  // $GTASA_PORT_MSAA, read as the renderer opens
+bool fxaa;                 // render_null.cpp's (settings.ini's FXAA), or $GTASA_PORT_FXAA
+
+void ReadAntialiasingSettings()
+{
+    const char *msaa = getenv("GTASA_PORT_MSAA");
+    if (msaa && *msaa)
+        samplesOverride = atoi(msaa) > 1 ? atoi(msaa) : 1;
+    fxaa = getenv("GTASA_PORT_FXAA") && atoi(getenv("GTASA_PORT_FXAA")) != 0;
+}
+
+}  // namespace
+
+void PortRendererSetSampleCounts(unsigned counts)
+{
+    __atomic_store_n(&sampleCounts, counts | 1, __ATOMIC_SEQ_CST);
+    if (getenv("GTASA_PORT_TRACE")) {
+        char list[64] = "";
+        for (unsigned n = 1; n <= 64; n <<= 1)
+            if (counts & n)
+                snprintf(list + strlen(list), sizeof(list) - strlen(list), "%s%u", list[0] ? "," : "", n);
+        fprintf(stderr, "renderer: antialiasing: the back buffer can have %s samples\n", list[0] ? list : "1");
+    }
+}
+
+unsigned PortRendererSampleCounts() { return __atomic_load_n(&sampleCounts, __ATOMIC_SEQ_CST); }
+
+void PortRendererSetSamples(unsigned samples)
+{
+    if (samples < 1)
+        samples = 1;
+    if (__atomic_exchange_n(&samplesChosen, samples, __ATOMIC_SEQ_CST) != samples && getenv("GTASA_PORT_TRACE"))
+        fprintf(stderr, "renderer: antialiasing: %u samples chosen\n", samples);
+}
+
+// the count the back buffer takes: the chosen one, or $GTASA_PORT_MSAA's, as the largest the backend has that isn't
+// more (PC's RwD3D9EngineSetMultiSamplingLevels steps down to one the device has the same way)
+unsigned PortRendererSamples()
+{
+    unsigned samples =
+        samplesOverride >= 0 ? (unsigned)samplesOverride : __atomic_load_n(&samplesChosen, __ATOMIC_SEQ_CST);
+    unsigned counts = PortRendererSampleCounts();
+    while (samples > 1 && !((samples & (samples - 1)) == 0 && (counts & samples)))
+        samples--;
+    return samples < 1 ? 1 : samples;
+}
+
+void PortRendererSetFxaa(bool on)
+{
+    const char *env = getenv("GTASA_PORT_FXAA");
+    if (env && *env)
+        on = atoi(env) != 0;
+    if (__atomic_exchange_n(&fxaa, on, __ATOMIC_SEQ_CST) != on && getenv("GTASA_PORT_TRACE"))
+        fprintf(stderr, "renderer: antialiasing: FXAA %s\n", on ? "on" : "off");
+}
+
+bool PortRendererFxaa() { return __atomic_load_n(&fxaa, __ATOMIC_SEQ_CST); }
+
 // ---- OS_BASE/OS/OSDebug ----
 
 void OS_DebugBreak() {}
@@ -497,6 +566,7 @@ bool PortRendererOpen()
     if (renderQueue)
         return true;
     // a backend that couldn't start keeps its reason (PortRendererFailed), which main reports (#4745)
+    ReadAntialiasingSettings();
     if (!PortRendererCreateContext())
         return false;
     OS_ThreadMakeCurrent();

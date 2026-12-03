@@ -508,10 +508,85 @@ extern "C" void *RwD3D9GetCurrentD3DDevice(void) { return &d3d9Device; }
 extern "C" void *RwD3D9GetCurrentD3DDevice(void) { return NULL; }
 #endif
 
+// PC's multisampling levels (d3d9device.c's RwD3D9Engine*MultiSamplingLevels and RwD3D9ChangeMultiSamplingLevels, the
+// menu's Antialiasing): a level is a sample count (D3DMULTISAMPLE_TYPE's 2 to 16), 1 none. The highest the device has
+// is the menu's limit (Frontend_PC.cpp), and a level it hasn't steps down to one it has, as PC's
+// CheckDeviceMultiSampleType loops do. The device here is the render queue backend's back buffer: the counts it can
+// have (rwmbr_os.cpp's, powers of two for both backends) and the one chosen, which it takes at its next swap, as
+// PC's device Reset takes it (docs/linux-port.md#antialiasing). D3D9's non-maskable kind isn't one: the counts are
+// all there is. The null renderer has 1 only.
+#if defined(GTASA_PORT_GLES2)
+#include <windows.h>  // LONG, DWORD (the port's compat header on Linux)
+LONG ReadRegistryValue(const char *name, void *data, DWORD *type, DWORD size);  // osw.cpp's (osw_linux.cpp's)
+#endif
+
+namespace {
+
+RwUInt32 selectedMultisamplingLevels = 1;
+
+bool MultisamplingLevelSupported(RwUInt32 levels)
+{
+#if defined(GTASA_PORT_GLES2)
+    return levels == 1 || ((levels & (levels - 1)) == 0 && (PortRendererSampleCounts() & levels));
+#else
+    return levels == 1;
+#endif
+}
+
+#if defined(GTASA_PORT_GLES2)
+// the port's FXAA (settings.ini's FXAA, the Windows exe's registry value: osw.cpp's ReadRegistryValue), read with
+// PC's level the first time the game sets one (its device selection, before RenderWare starts)
+void ReadFxaaSetting()
+{
+    static bool read;
+    if (read)
+        return;
+    read = true;
+    char value[16] = "";
+    DWORD type = 0;
+    bool on = false;
+    if (ReadRegistryValue("FXAA", value, &type, sizeof(value) - 1) == 0)
+        on = type == 4 ? *(DWORD *)value != 0 : atoi(value) != 0;  // REG_DWORD, else REG_SZ
+    PortRendererSetFxaa(on);
+}
+#endif
+
+}  // namespace
+
 extern "C" {
 RwBool RwD3D9ChangeVideoMode(RwInt32 modeIndex) { return UseMode(modeIndex); }
-RwBool RwD3D9ChangeMultiSamplingLevels(RwUInt32) { return TRUE; }
-void RwD3D9EngineSetMultiSamplingLevels(RwUInt32) {}
+
+RwUInt32 RwD3D9EngineGetMaxMultiSamplingLevels(void)
+{
+    RwUInt32 maxLevels = 1;
+    for (RwUInt32 levels = 2; levels <= 16; levels++)
+        if (MultisamplingLevelSupported(levels))
+            maxLevels = levels;
+    return maxLevels;
+}
+
+void RwD3D9EngineSetMultiSamplingLevels(RwUInt32 numLevels)
+{
+    RwUInt32 maxLevels = RwD3D9EngineGetMaxMultiSamplingLevels();
+    if (numLevels > maxLevels)
+        numLevels = maxLevels;
+    selectedMultisamplingLevels = numLevels < 2 ? 1 : numLevels;
+    while (selectedMultisamplingLevels >= 2 && !MultisamplingLevelSupported(selectedMultisamplingLevels))
+        selectedMultisamplingLevels--;
+    if (selectedMultisamplingLevels < 2)
+        selectedMultisamplingLevels = 1;
+#if defined(GTASA_PORT_GLES2)
+    ReadFxaaSetting();
+    PortRendererSetSamples(selectedMultisamplingLevels);
+#endif
+}
+
+// PC's resets the device with the new back buffer; the backend makes its back buffer again at the next swap
+RwBool RwD3D9ChangeMultiSamplingLevels(RwUInt32 numLevels)
+{
+    RwD3D9EngineSetMultiSamplingLevels(numLevels);
+    return TRUE;
+}
 #if defined(GTASA_PORT_GLES2) && defined(_WIN32)
 }
 // the clang-built Windows exe's window layer (port/windows/renderer/window_win32.cpp): the full-screen mode's rate
@@ -522,7 +597,6 @@ void RwD3D9EngineSetRefreshRate(RwUInt32 refreshRate) { PortWindowSetRefreshRate
 #else
 void RwD3D9EngineSetRefreshRate(RwUInt32) {}
 #endif
-RwUInt32 RwD3D9EngineGetMaxMultiSamplingLevels(void) { return 1; }
 
 #ifndef GTASA_PORT_GLES2
 // lights and Im3D's vertex buffer: the GL ES 2 renderer's are RWMBR's (renderer/glue/rwmbr_pipes.cpp)

@@ -428,6 +428,62 @@ static void ChangeFrameLimit(int32 step)
 }
 #endif
 
+#if defined(GTA_PORT)
+// The Antialiasing setting's levels (docs/linux-port.md#antialiasing, GTA_PORT): PC's, 1 (none) to
+// ANTIALIASING_MAX_LEVEL samples as far as the device has them, then the port's 8 and 16 samples where its renderer has
+// them. The menu shows a level above 1 as a number: PC's its samples less one ("1" to "3"), the port's the numbers after
+// them ("4", "5"), so no new text is needed. gta_sa.set keeps the level; PC's exe takes one above the card's highest as
+// that highest
+static const int32 PortAntiAliasingLevels[] = {8, 16};
+
+// the levels the menu cycles through, into levels: how many
+static int32 GetAntiAliasingLevels(int32 *levels)
+{
+    const int32 maxLevels = (int32)RwD3D9EngineGetMaxMultiSamplingLevels();
+    int32 count = 0;
+    for (int32 level = 1; level <= ANTIALIASING_MAX_LEVEL && level <= maxLevels; level++)
+        levels[count++] = level;
+    if (count == 0)
+        levels[count++] = 1;
+    for (int32 i = 0; i < (int32)(sizeof(PortAntiAliasingLevels) / sizeof(PortAntiAliasingLevels[0])); i++)
+    {
+        if (PortAntiAliasingLevels[i] <= maxLevels)
+            levels[count++] = PortAntiAliasingLevels[i];
+    }
+    return count;
+}
+
+// the next level (step 1) or the one before (-1), wrapping; a level that isn't one of them (a .set's) steps from 1
+static void ChangeAntiAliasingLevel(int32 step)
+{
+    int32 levels[ANTIALIASING_MAX_LEVEL + sizeof(PortAntiAliasingLevels) / sizeof(PortAntiAliasingLevels[0])];
+    const int32 count = GetAntiAliasingLevels(levels);
+    int32 index = 0;
+    for (int32 i = 0; i < count; i++)
+    {
+        if (levels[i] == FrontEndMenuManager.m_PrefsAntiAliasingDisp)
+            index = i;
+    }
+    index = (index + step + count) % count;
+    FrontEndMenuManager.m_PrefsAntiAliasingDisp = levels[index];
+}
+
+// the number the menu shows for a level above 1 (Frontend.cpp's DrawStandardMenus)
+int32 GetAntiAliasingNumber(int32 level)
+{
+    if (level <= ANTIALIASING_MAX_LEVEL)
+        return level - 1;
+    int32 number = ANTIALIASING_MAX_LEVEL - 1;
+    for (int32 i = 0; i < (int32)(sizeof(PortAntiAliasingLevels) / sizeof(PortAntiAliasingLevels[0])); i++)
+    {
+        number++;
+        if (PortAntiAliasingLevels[i] >= level)
+            break;
+    }
+    return number;
+}
+#endif
+
 bool8 CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption)
 {
     bool8 action_done = true;
@@ -563,6 +619,9 @@ bool8 CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption)
     case MENUOPT_ANTIALIASING:
         if (!EnterMenuOption)
         {
+#if defined(GTA_PORT)
+            ChangeAntiAliasingLevel(LeftRight > 0 ? 1 : -1);  // with the port's levels after PC's
+#else
             if (LeftRight > 0)
             {
                 m_PrefsAntiAliasingDisp++;
@@ -582,6 +641,7 @@ bool8 CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption)
                         m_PrefsAntiAliasingDisp = RwD3D9EngineGetMaxMultiSamplingLevels();
                 }
             }
+#endif
         }
         else if (m_PrefsAntiAliasingDisp != m_PrefsAntiAliasing)
         {

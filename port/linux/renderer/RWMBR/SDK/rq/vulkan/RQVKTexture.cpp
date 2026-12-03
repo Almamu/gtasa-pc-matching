@@ -724,6 +724,7 @@ void RQ_Command_rqTextureFromBackBuffer(char *&qData)
         rect[i] = RQ_PopFromQueue<int>(qData);
     if (!texture->image.image || !Samples(texture->image.format, VK_FORMAT_FEATURE_BLIT_DST_BIT))
         return;
+    vk::ResolveBack();
     VKImage *back = vk::BackColor();
     VkImageBlit blit = {};
     blit.srcSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;

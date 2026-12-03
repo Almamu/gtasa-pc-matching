@@ -98,6 +98,7 @@ int main(int argc, char **argv)
         Shader(0xffffffff, effects[i], contrastVShader);
     Write(0, vk::presentVertex, true);
     Write(0, vk::presentPixel, false);
+    Write(0, vk::presentFxaaPixel, false);  // the port's FXAA (docs/linux-port.md#antialiasing)
     fclose(manifest);
     return 0;
 }

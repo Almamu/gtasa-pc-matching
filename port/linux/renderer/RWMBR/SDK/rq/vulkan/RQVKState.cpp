@@ -117,7 +117,7 @@ VkStencilOp StencilOpFromRQ(RQStencilOp op)
 }
 
 VkPipeline MakePipeline(VKShader *shader, VkPrimitiveTopology topology, const uint32_t *strides,
-                        const VkFormat *formats, bool hasDepth)
+                        const VkFormat *formats, bool hasDepth, VkSampleCountFlagBits samples)
 {
     VkPipelineShaderStageCreateInfo stages[2] = {{VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO},
                                                  {VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO}};
@@ -159,7 +159,7 @@ VkPipeline MakePipeline(VKShader *shader, VkPrimitiveTopology topology, const ui
     raster.polygonMode = VK_POLYGON_MODE_FILL;
     raster.lineWidth = 1.0f;
     VkPipelineMultisampleStateCreateInfo multisample = {VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO};
-    multisample.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
+    multisample.rasterizationSamples = samples;
     VkPipelineDepthStencilStateCreateInfo depth = {VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO};
     VkPipelineColorBlendAttachmentState attachment = {};
     attachment.blendEnable = state.blend;
@@ -296,11 +296,14 @@ bool PrepareDraw(VKShader *shader, VkPrimitiveTopology topology, const uint32_t 
         return false;
     VkCommandBuffer cmd = Cmd();
     bool hasDepth = TargetDepth(currentTarget) != NULL;
+    // the back buffer's samples (PC's Antialiasing), a render target's one
+    VkSampleCountFlagBits samples = currentTarget ? VK_SAMPLE_COUNT_1_BIT : BackSamples();
     std::string key;
     key.reserve(64);
     key.append((const char *)&shader->id, sizeof(shader->id));
     key.append((const char *)&topology, sizeof(topology));
     key.push_back((char)hasDepth);
+    key.push_back((char)samples);
     key.push_back((char)state.blend);
     if (state.blend)
     {
@@ -317,7 +320,7 @@ bool PrepareDraw(VKShader *shader, VkPrimitiveTopology topology, const uint32_t 
     }
     VkPipeline &pipeline = pipelines[key];
     if (!pipeline)
-        pipeline = MakePipeline(shader, topology, strides, formats, hasDepth);
+        pipeline = MakePipeline(shader, topology, strides, formats, hasDepth, samples);
     if (!pipeline)
         return false;
     if (pipeline != boundPipeline)

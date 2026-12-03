@@ -1124,7 +1124,13 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
                 RwChar *pStr = (RwChar *)CMemoryMgr::Calloc(100, 1, 0);
                 if (m_PrefsAntiAliasingDisp > 1)
                 {
+#if defined(GTA_PORT)
+                    // with the port's levels after PC's (Frontend_PC.cpp): the numbers after PC's
+                    int32 GetAntiAliasingNumber(int32 level);
+                    RWSRCGLOBAL(stringFuncs).vecSprintf(pStr, "%d", GetAntiAliasingNumber(m_PrefsAntiAliasingDisp));
+#else
                     RWSRCGLOBAL(stringFuncs).vecSprintf(pStr, "%d", m_PrefsAntiAliasingDisp - 1);
+#endif
                     AsciiToGxtChar(pStr, PrintString);
                     pExtraString = PrintString;
                 }

@@ -36,6 +36,7 @@ void TranslateGLSL(const char *pCode, const char *vCode, VKGLSL &out);
 // the swap's pass: a triangle over the viewport, the back buffer through the gamma ramp's table
 extern const char presentVertex[];
 extern const char presentPixel[];
+extern const char presentFxaaPixel[];  // with the port's FXAA (docs/linux-port.md#antialiasing)
 
 // a source's SPIR-V's key: a hash of the source, its stage and how it's compiled (the cache on disk's file name, the
 // precompiled table's key)

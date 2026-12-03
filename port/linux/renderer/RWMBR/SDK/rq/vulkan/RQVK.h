@@ -152,7 +152,8 @@ bool CreateStaticBuffer(VKBuffer &buffer, const void *data, VkDeviceSize size, V
 void DestroyBuffer(VKBuffer &buffer);  // deferred
 void FreeBufferNow(VKBuffer &buffer);  // once nothing uses it
 bool CreateImage(VKImage &image, unsigned width, unsigned height, unsigned mips, VkFormat format,
-                 VkImageUsageFlags usage, VkImageAspectFlags aspect, const VkComponentMapping *swizzle = NULL);
+                 VkImageUsageFlags usage, VkImageAspectFlags aspect, const VkComponentMapping *swizzle = NULL,
+                 VkSampleCountFlagBits samples = VK_SAMPLE_COUNT_1_BIT);
 void DestroyImage(VKImage &image);  // deferred
 // a module of a source's SPIR-V: from the cache on disk or shaderc, or the precompiled table (the Windows exe); NULL
 // if it can't be made, named by its shader's flags
@@ -184,9 +185,13 @@ struct Stats
 extern Stats stats;
 extern bool statsEnabled;
 
-// the back buffer's images (RQVKDevice.cpp)
+// the back buffer's images (RQVKDevice.cpp): BackColor is the resolve of a multisampled back buffer (PC's
+// Antialiasing, docs/linux-port.md#antialiasing), up to date after ResolveBack, which whatever reads it calls first;
+// BackSamples is the count the draws into the back buffer rasterize with (its depth's)
 VKImage *BackColor();
 VKImage *BackDepth();
+VkSampleCountFlagBits BackSamples();
+void ResolveBack();
 // the selected render target: NULL for the back buffer
 extern VKRenderTarget *currentTarget;
 // the target's images (the back buffer's for NULL) and its size

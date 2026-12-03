@@ -80,7 +80,9 @@ void RQ_Command_rqReadPixels(char *&qData)
     unsigned int width = RQ_PopFromQueue<unsigned int>(qData);
     unsigned int height = RQ_PopFromQueue<unsigned int>(qData);
     void *dst = RQ_PopFromQueue<void *>(qData);
-    glReadPixels(x, y, width, height, GL_RGBA, GL_UNSIGNED_BYTE, dst);
+    // PC: through the glue (glue/rwmbr_gl.cpp), which reads a multisampled back buffer resolved (PC's Antialiasing)
+    void PortRendererReadPixels(int x, int y, int width, int height, void *pixels);
+    PortRendererReadPixels(x, y, width, height, dst);
 }
 
 void RQ_Command_rqSwapBuffers(char *&qData)
