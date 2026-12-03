@@ -285,11 +285,7 @@
     <ClCompile Include="..\..\src\Game\Audio\audiozones.cpp" />
     <ClCompile Include="..\..\src\Game\Bugstar\BugstarInterface.cpp" />
     <ClCompile Include="..\..\src\Game\Bugstar\BugstarPC.cpp" />
-    <!-- precompiled.h's: 1 to 0, GetBuildingPool, with no change to the unit -->
-    <ClCompile Include="..\..\src\Game\Buildings\Building.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_building.h</PrecompiledHeaderFile>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_building.h</ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Buildings\Building.cpp" />
     <!-- PLACEABLE_PCH_UNITS' (2 to 0 here): with Pad.h read after IplStore.h for its IL (FAKEMATCH #4829), the unit parses
          Placeable.h itself past CVector2D(CVector)'s .pch offset, so CSimpleTransform::GetTranslate, CMatrix::GetTranslate,
          CPlaceable::GetPosition and GetLodDistanceUnscaled come out as the original's (404380-4043b0); under the placeable
@@ -299,10 +295,7 @@
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_maths.h</ForcedIncludeFiles>
     </ClCompile>
     <ClCompile Include="..\..\src\Game\Clothes\clothes.cpp" />
-    <ClCompile Include="..\..\src\Game\Clothes\ClothesBuilder.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_short.h</PrecompiledHeaderFile>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_short.h</ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Clothes\ClothesBuilder.cpp" />
     <ClCompile Include="..\..\src\Game\Clothes\OctTree.cpp" />
     <ClCompile Include="..\..\src\Game\Collision\ColAccel.cpp" />
     <ClCompile Include="..\..\src\Game\Collision\ColBox.cpp" />
@@ -512,14 +505,7 @@
     <ClCompile Include="..\..\src\Game\Core\Profile.cpp" />
     <ClCompile Include="..\..\src\Game\Core\ps2keyboard.cpp" />
     <ClCompile Include="..\..\src\Game\Core\PtrList.cpp" />
-    <!-- precompiled.h's, with Route.h read for its IL (FAKEMATCH #4415): 0 to 0 without it. CRect is then parsed by
-         the unit (QuadTree.h's Rect.h) instead of coming precompiled through entryexits.h and ColStore.h, so
-         DoesIntersect's copy leads the object (5524e0) and InSector isn't held on it (incB; the empty header gives
-         the same) -->
-    <ClCompile Include="..\..\src\Game\Core\QuadTree.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_maths.h</PrecompiledHeaderFile>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_maths.h</ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Core\QuadTree.cpp" />
     <ClCompile Include="..\..\src\Game\Core\Range2D.cpp" />
     <ClCompile Include="..\..\src\Game\Core\Range3D.cpp" />
     <ClCompile Include="..\..\src\Game\Core\references.cpp" />
@@ -573,13 +559,7 @@
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_vtimer.h</PrecompiledHeaderFile>
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_vtimer.h</ForcedIncludeFiles>
     </ClCompile>
-    <!-- precompiled.h's, with Pad.h ahead of Frontend.h for its IL (FAKEMATCH #4361): 0 to 0 with Pad.h at Android's
-         place. Timer.h is then parsed here through Frontend.h, ahead of GETTIMEINMILLISECONDS, so neither
-         DrawContollerScreenExtraText (57d8d0) nor CheckRedefineControlInput waits for it (incB) -->
-    <ClCompile Include="..\..\src\Game\FrontEnd\Frontend_PC.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_empty.h</PrecompiledHeaderFile>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_empty.h</ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\FrontEnd\Frontend_PC.cpp" />
     <ClCompile Include="..\..\src\Game\FrontEnd\hud.cpp" />
     <ClCompile Include="..\..\src\Game\FrontEnd\hud_colour.cpp" />
     <ClCompile Include="..\..\src\Game\FrontEnd\loadingscreen.cpp" />
@@ -640,14 +620,7 @@
     <ClCompile Include="..\..\src\Game\Peds\CopPed.cpp" />
     <ClCompile Include="..\..\src\Game\Peds\DummyPed.cpp" />
     <ClCompile Include="..\..\src\Game\Peds\EmergencyPed.cpp" />
-    <!-- precompiled.h's, with Ped.h read for its IL (FAKEMATCH #4331): 0 to 0 without it. Streaming.h is then parsed
-         by the unit (Gangs.cpp's fifth line, Android's), ahead of ChooseGangPedModel, which no longer waits for
-         CStreaming::HasModelLoaded (5de5a0 ahead of Initialise 5de680), and ahead of ClothesBuilder.cpp's OctTree.h,
-         whose copies (5a4130 on) then follow GetStreamingBuffer and GetStreamingBufferSize (5a4110, 5a4120) (incB) -->
-    <ClCompile Include="..\..\src\Game\Peds\Gangs.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_short.h</PrecompiledHeaderFile>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_short.h</ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Peds\Gangs.cpp" />
     <!-- precompiled.h's: 1 to 0, CVector2D::operator+= (5de710) ahead of ColModel.h's and Entity.h's copies, with no
          change to the unit (the mfirst header gives the same; lc2, #4475) -->
     <ClCompile Include="..\..\src\Game\Peds\Ped.cpp">
@@ -896,18 +869,6 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></PrecompiledHeaderFile>
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_anim.h</ForcedIncludeFiles>
-    </ClCompile>
-    <!-- Matching: Game/precompiled_building.h's precompiled header (/Yc through the pragma), for the units that name it.
-         the units compiled with /FI and /Yu of BUILDING_PCH_HEADER, a precompiled header of Building.cpp's own that holds
-         precompiled.h's headers and then Placeable.h and Pools.h, made and used as EMPTY_PCH_HEADER is (#4475, the user's
-         go-ahead for measured .pch-list changes, 2026-12-01): CPools::GetBuildingPool's copy then comes after LOCALE.H's
-         ___dummy, as the original's (403df0). .bss the same. The numbers are copies out of order (seq2), precompiled.h's to
-         this one. Journal: docs/journal/2026-12-01-*-pchR-* -->
-    <ClCompile Include="..\pch\precompiled_building.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)'=='Normal'">true</ExcludedFromBuild>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Create</PrecompiledHeader>
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></PrecompiledHeaderFile>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_building.h</ForcedIncludeFiles>
     </ClCompile>
     <!-- Matching: Game/precompiled_collision.h's precompiled header (/Yc through the pragma), for the units that name it.
          the units compiled with /FI and /Yu of COLLISION_PCH_HEADER, a precompiled header of Collision.cpp's own that holds
@@ -1381,7 +1342,6 @@
     <ClInclude Include="..\..\src\Game\Pipes\PC_PlantsMgr.h" />
     <ClInclude Include="..\..\src\Game\precompiled.h" />
     <ClInclude Include="..\..\src\Game\precompiled_anim.h" />
-    <ClInclude Include="..\..\src\Game\precompiled_building.h" />
     <ClInclude Include="..\..\src\Game\precompiled_collision.h" />
     <ClInclude Include="..\..\src\Game\precompiled_empty.h" />
     <ClInclude Include="..\..\src\Game\precompiled_entryexits.h" />

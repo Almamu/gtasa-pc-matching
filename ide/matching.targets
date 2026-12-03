@@ -114,104 +114,98 @@
       <Object>$(GtasaRoot)build\pch\gtasa_anim.obj</Object>
       <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_anim.h /Yc /Fpbuild\pch\gtasa_anim.pch /Fobuild\pch\gtasa_anim.obj ide\pch\precompiled_anim.cpp</Command>
     </GtasaPch>
-    <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_building.cpp">
-      <Index>2</Index>
-      <Pch>$(GtasaRoot)build\pch\gtasa_building.pch</Pch>
-      <Object>$(GtasaRoot)build\pch\gtasa_building.obj</Object>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_building.h /Yc /Fpbuild\pch\gtasa_building.pch /Fobuild\pch\gtasa_building.obj ide\pch\precompiled_building.cpp</Command>
-    </GtasaPch>
     <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_c.c">
-      <Index>3</Index>
+      <Index>2</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_c.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_c.obj</Object>
       <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled.h /Yc /Fpbuild\pch\gtasa_c.pch /Fobuild\pch\gtasa_c.obj ide\pch\precompiled_c.c</Command>
     </GtasaPch>
     <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_collision.cpp">
-      <Index>4</Index>
+      <Index>3</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_collision.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_collision.obj</Object>
       <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_collision.h /Yc /Fpbuild\pch\gtasa_collision.pch /Fobuild\pch\gtasa_collision.obj ide\pch\precompiled_collision.cpp</Command>
     </GtasaPch>
     <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_empty.cpp">
-      <Index>5</Index>
+      <Index>4</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_empty.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_empty.obj</Object>
       <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_empty.h /Yc /Fpbuild\pch\gtasa_empty.pch /Fobuild\pch\gtasa_empty.obj ide\pch\precompiled_empty.cpp</Command>
     </GtasaPch>
     <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_entryexits.cpp">
-      <Index>6</Index>
+      <Index>5</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_entryexits.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_entryexits.obj</Object>
       <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_entryexits.h /Yc /Fpbuild\pch\gtasa_entryexits.pch /Fobuild\pch\gtasa_entryexits.obj ide\pch\precompiled_entryexits.cpp</Command>
     </GtasaPch>
     <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_handy.cpp">
-      <Index>7</Index>
+      <Index>6</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_handy.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_handy.obj</Object>
       <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_handy.h /Yc /Fpbuild\pch\gtasa_handy.pch /Fobuild\pch\gtasa_handy.obj ide\pch\precompiled_handy.cpp</Command>
     </GtasaPch>
     <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_maths.cpp">
-      <Index>8</Index>
+      <Index>7</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_maths.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_maths.obj</Object>
       <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_maths.h /Yc /Fpbuild\pch\gtasa_maths.pch /Fobuild\pch\gtasa_maths.obj ide\pch\precompiled_maths.cpp</Command>
     </GtasaPch>
     <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_mfirst.cpp">
-      <Index>9</Index>
+      <Index>8</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_mfirst.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_mfirst.obj</Object>
       <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_mfirst.h /Yc /Fpbuild\pch\gtasa_mfirst.pch /Fobuild\pch\gtasa_mfirst.obj ide\pch\precompiled_mfirst.cpp</Command>
     </GtasaPch>
     <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_mtimer.cpp">
-      <Index>10</Index>
+      <Index>9</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_mtimer.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_mtimer.obj</Object>
       <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_mtimer.h /Yc /Fpbuild\pch\gtasa_mtimer.pch /Fobuild\pch\gtasa_mtimer.obj ide\pch\precompiled_mtimer.cpp</Command>
     </GtasaPch>
     <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_pipes.cpp">
-      <Index>11</Index>
+      <Index>10</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_pipes.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_pipes.obj</Object>
       <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_pipes.h /Yc /Fpbuild\pch\gtasa_pipes.pch /Fobuild\pch\gtasa_pipes.obj ide\pch\precompiled_pipes.cpp</Command>
     </GtasaPch>
     <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_placeable.cpp">
-      <Index>12</Index>
+      <Index>11</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_placeable.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_placeable.obj</Object>
       <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_placeable.h /Yc /Fpbuild\pch\gtasa_placeable.pch /Fobuild\pch\gtasa_placeable.obj ide\pch\precompiled_placeable.cpp</Command>
     </GtasaPch>
     <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_script.cpp">
-      <Index>13</Index>
+      <Index>12</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_script.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_script.obj</Object>
       <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_script.h /Yc /Fpbuild\pch\gtasa_script.pch /Fobuild\pch\gtasa_script.obj ide\pch\precompiled_script.cpp</Command>
     </GtasaPch>
     <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_short.cpp">
-      <Index>14</Index>
+      <Index>13</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_short.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_short.obj</Object>
       <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_short.h /Yc /Fpbuild\pch\gtasa_short.pch /Fobuild\pch\gtasa_short.obj ide\pch\precompiled_short.cpp</Command>
     </GtasaPch>
     <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_streaming.cpp">
-      <Index>15</Index>
+      <Index>14</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_streaming.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_streaming.obj</Object>
       <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_streaming.h /Yc /Fpbuild\pch\gtasa_streaming.pch /Fobuild\pch\gtasa_streaming.obj ide\pch\precompiled_streaming.cpp</Command>
     </GtasaPch>
     <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_taskattack.cpp">
-      <Index>16</Index>
+      <Index>15</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_taskattack.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_taskattack.obj</Object>
       <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_taskattack.h /Yc /Fpbuild\pch\gtasa_taskattack.pch /Fobuild\pch\gtasa_taskattack.obj ide\pch\precompiled_taskattack.cpp</Command>
     </GtasaPch>
     <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_tlate.cpp">
-      <Index>17</Index>
+      <Index>16</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_tlate.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_tlate.obj</Object>
       <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_tlate.h /Yc /Fpbuild\pch\gtasa_tlate.pch /Fobuild\pch\gtasa_tlate.obj ide\pch\precompiled_tlate.cpp</Command>
     </GtasaPch>
     <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_vtimer.cpp">
-      <Index>18</Index>
+      <Index>17</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_vtimer.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_vtimer.obj</Object>
       <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_vtimer.h /Yc /Fpbuild\pch\gtasa_vtimer.pch /Fobuild\pch\gtasa_vtimer.obj ide\pch\precompiled_vtimer.cpp</Command>
@@ -219,332 +213,332 @@
     <!-- asm/'s files and src/'s, assembled as build.py and link7.py assemble them, and libjpeg's, libpng's and
          zlib's members, each compiled as tools/libsource.py compiles them: none reads src/'s headers -->
     <GtasaPlain Include="$(GtasaRoot)src\RenderWare\driver\common\baprocfp.asm">
-      <Index>19</Index>
+      <Index>18</Index>
       <Object>$(GtasaRoot)build\link7\asm\src_RenderWare_driver_common_baprocfp.obj</Object>
       <Command>$(GtasaMl) $(GtasaMlFlags) /Fobuild\link7\asm\src_RenderWare_driver_common_baprocfp.obj src\RenderWare\driver\common\baprocfp.asm</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)src\RenderWare\driver\common\x86matml.asm">
-      <Index>20</Index>
+      <Index>19</Index>
       <Object>$(GtasaRoot)build\link7\asm\src_RenderWare_driver_common_x86matml.obj</Object>
       <Command>$(GtasaMl) $(GtasaMlFlags) /Fobuild\link7\asm\src_RenderWare_driver_common_x86matml.obj src\RenderWare\driver\common\x86matml.asm</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)src\RenderWare\driver\common\x86matvc.asm">
-      <Index>21</Index>
+      <Index>20</Index>
       <Object>$(GtasaRoot)build\link7\asm\src_RenderWare_driver_common_x86matvc.obj</Object>
       <Command>$(GtasaMl) $(GtasaMlFlags) /Fobuild\link7\asm\src_RenderWare_driver_common_x86matvc.obj src\RenderWare\driver\common\x86matvc.asm</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)asm\text_ha\00c9e000_unk_c9e000.asm">
-      <Index>22</Index>
+      <Index>21</Index>
       <Object>$(GtasaRoot)build\obj\00c9e000_unk_c9e000.obj</Object>
       <Command>$(GtasaMl) $(GtasaMlFlags) /Fobuild\obj\00c9e000_unk_c9e000.obj asm\text_ha\00c9e000_unk_c9e000.asm</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)asm\text\00401000_MD5Init.asm">
-      <Index>23</Index>
+      <Index>22</Index>
       <Object>$(GtasaRoot)build\obj\00401000_MD5Init.obj</Object>
       <Command>$(GtasaMl) $(GtasaMlFlags) /Fobuild\obj\00401000_MD5Init.obj asm\text\00401000_MD5Init.asm</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jcapimin.c">
-      <Index>24</Index>
+      <Index>23</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jcapimin.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jcapimin.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jcapistd.c">
-      <Index>25</Index>
+      <Index>24</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jcapistd.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jcapistd.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jccoefct.c">
-      <Index>26</Index>
+      <Index>25</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jccoefct.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jccoefct.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jccolor.c">
-      <Index>27</Index>
+      <Index>26</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jccolor.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jccolor.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jcdctmgr.c">
-      <Index>28</Index>
+      <Index>27</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jcdctmgr.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jcdctmgr.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jchuff.c">
-      <Index>29</Index>
+      <Index>28</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jchuff.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jchuff.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jcinit.c">
-      <Index>30</Index>
+      <Index>29</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jcinit.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jcinit.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jcmainct.c">
-      <Index>31</Index>
+      <Index>30</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jcmainct.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jcmainct.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jcmarker.c">
-      <Index>32</Index>
+      <Index>31</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jcmarker.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jcmarker.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jcmaster.c">
-      <Index>33</Index>
+      <Index>32</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jcmaster.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jcmaster.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jcomapi.c">
-      <Index>34</Index>
+      <Index>33</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jcomapi.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jcomapi.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jcparam.c">
-      <Index>35</Index>
+      <Index>34</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jcparam.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jcparam.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jcprepct.c">
-      <Index>36</Index>
+      <Index>35</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jcprepct.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jcprepct.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jcsample.c">
-      <Index>37</Index>
+      <Index>36</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jcsample.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jcsample.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jctrans.c">
-      <Index>38</Index>
+      <Index>37</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jctrans.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jctrans.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jdapimin.c">
-      <Index>39</Index>
+      <Index>38</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jdapimin.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jdapimin.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jdapistd.c">
-      <Index>40</Index>
+      <Index>39</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jdapistd.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jdapistd.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jdatadst.c">
-      <Index>41</Index>
+      <Index>40</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jdatadst.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jdatadst.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jdatasrc.c">
-      <Index>42</Index>
+      <Index>41</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jdatasrc.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jdatasrc.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jdcoefct.c">
-      <Index>43</Index>
+      <Index>42</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jdcoefct.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jdcoefct.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jdcolor.c">
-      <Index>44</Index>
+      <Index>43</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jdcolor.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jdcolor.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jddctmgr.c">
-      <Index>45</Index>
+      <Index>44</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jddctmgr.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jddctmgr.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jdhuff.c">
-      <Index>46</Index>
+      <Index>45</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jdhuff.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jdhuff.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jdinput.c">
-      <Index>47</Index>
+      <Index>46</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jdinput.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jdinput.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jdmainct.c">
-      <Index>48</Index>
+      <Index>47</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jdmainct.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jdmainct.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jdmarker.c">
-      <Index>49</Index>
+      <Index>48</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jdmarker.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jdmarker.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jdmaster.c">
-      <Index>50</Index>
+      <Index>49</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jdmaster.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jdmaster.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jdpostct.c">
-      <Index>51</Index>
+      <Index>50</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jdpostct.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jdpostct.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jdsample.c">
-      <Index>52</Index>
+      <Index>51</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jdsample.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jdsample.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jdtrans.c">
-      <Index>53</Index>
+      <Index>52</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jdtrans.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jdtrans.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jerror.c">
-      <Index>54</Index>
+      <Index>53</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jerror.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jerror.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jfdctflt.c">
-      <Index>55</Index>
+      <Index>54</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jfdctflt.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jfdctflt.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jidctflt.c">
-      <Index>56</Index>
+      <Index>55</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jidctflt.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jidctflt.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jmemmgr.c">
-      <Index>57</Index>
+      <Index>56</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jmemmgr.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jmemmgr.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jmemnobs.c">
-      <Index>58</Index>
+      <Index>57</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jmemnobs.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jmemnobs.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\jpeg-6b\jutils.c">
-      <Index>59</Index>
+      <Index>58</Index>
       <Object>$(GtasaRoot)build\link7\libjpeg\jutils.obj</Object>
       <Command>$(GtasaCl7) /nologo /c /O2 /Gy /GX /MT /J /TP /Fobuild\link7\libjpeg\ thirdparty\prepared\jpeg-6b\jutils.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\libpng-1.0.12\png.c">
-      <Index>60</Index>
+      <Index>59</Index>
       <Object>$(GtasaRoot)build\link7\libpng\png.obj</Object>
       <Command>$(GtasaCl6) /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 /DPNG_USER_MEM_SUPPORTED /DPNG_NO_STDIO /DPNG_NO_PROGRESSIVE_READ /DPNG_NO_WRITE_tIME /Ithirdparty\zlib-1.1.3 /Fobuild\link7\libpng\ thirdparty\prepared\libpng-1.0.12\png.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\libpng-1.0.12\pngerror.c">
-      <Index>61</Index>
+      <Index>60</Index>
       <Object>$(GtasaRoot)build\link7\libpng\pngerror.obj</Object>
       <Command>$(GtasaCl6) /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 /DPNG_USER_MEM_SUPPORTED /DPNG_NO_STDIO /DPNG_NO_PROGRESSIVE_READ /DPNG_NO_WRITE_tIME /Ithirdparty\zlib-1.1.3 /Fobuild\link7\libpng\ thirdparty\prepared\libpng-1.0.12\pngerror.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\libpng-1.0.12\pngget.c">
-      <Index>62</Index>
+      <Index>61</Index>
       <Object>$(GtasaRoot)build\link7\libpng\pngget.obj</Object>
       <Command>$(GtasaCl6) /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 /DPNG_USER_MEM_SUPPORTED /DPNG_NO_STDIO /DPNG_NO_PROGRESSIVE_READ /DPNG_NO_WRITE_tIME /Ithirdparty\zlib-1.1.3 /Fobuild\link7\libpng\ thirdparty\prepared\libpng-1.0.12\pngget.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\libpng-1.0.12\pngmem.c">
-      <Index>63</Index>
+      <Index>62</Index>
       <Object>$(GtasaRoot)build\link7\libpng\pngmem.obj</Object>
       <Command>$(GtasaCl6) /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 /DPNG_USER_MEM_SUPPORTED /DPNG_NO_STDIO /DPNG_NO_PROGRESSIVE_READ /DPNG_NO_WRITE_tIME /Ithirdparty\zlib-1.1.3 /Fobuild\link7\libpng\ thirdparty\prepared\libpng-1.0.12\pngmem.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\libpng-1.0.12\pngread.c">
-      <Index>64</Index>
+      <Index>63</Index>
       <Object>$(GtasaRoot)build\link7\libpng\pngread.obj</Object>
       <Command>$(GtasaCl6) /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 /DPNG_USER_MEM_SUPPORTED /DPNG_NO_STDIO /DPNG_NO_PROGRESSIVE_READ /DPNG_NO_WRITE_tIME /Ithirdparty\zlib-1.1.3 /Fobuild\link7\libpng\ thirdparty\prepared\libpng-1.0.12\pngread.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\libpng-1.0.12\pngrio.c">
-      <Index>65</Index>
+      <Index>64</Index>
       <Object>$(GtasaRoot)build\link7\libpng\pngrio.obj</Object>
       <Command>$(GtasaCl6) /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 /DPNG_USER_MEM_SUPPORTED /DPNG_NO_STDIO /DPNG_NO_PROGRESSIVE_READ /DPNG_NO_WRITE_tIME /Ithirdparty\zlib-1.1.3 /Fobuild\link7\libpng\ thirdparty\prepared\libpng-1.0.12\pngrio.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\libpng-1.0.12\pngrtran.c">
-      <Index>66</Index>
+      <Index>65</Index>
       <Object>$(GtasaRoot)build\link7\libpng\pngrtran.obj</Object>
       <Command>$(GtasaCl6) /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 /DPNG_USER_MEM_SUPPORTED /DPNG_NO_STDIO /DPNG_NO_PROGRESSIVE_READ /DPNG_NO_WRITE_tIME /Ithirdparty\zlib-1.1.3 /Fobuild\link7\libpng\ thirdparty\prepared\libpng-1.0.12\pngrtran.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\libpng-1.0.12\pngrutil.c">
-      <Index>67</Index>
+      <Index>66</Index>
       <Object>$(GtasaRoot)build\link7\libpng\pngrutil.obj</Object>
       <Command>$(GtasaCl6) /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 /DPNG_USER_MEM_SUPPORTED /DPNG_NO_STDIO /DPNG_NO_PROGRESSIVE_READ /DPNG_NO_WRITE_tIME /Ithirdparty\zlib-1.1.3 /Fobuild\link7\libpng\ thirdparty\prepared\libpng-1.0.12\pngrutil.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\libpng-1.0.12\pngset.c">
-      <Index>68</Index>
+      <Index>67</Index>
       <Object>$(GtasaRoot)build\link7\libpng\pngset.obj</Object>
       <Command>$(GtasaCl6) /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 /DPNG_USER_MEM_SUPPORTED /DPNG_NO_STDIO /DPNG_NO_PROGRESSIVE_READ /DPNG_NO_WRITE_tIME /Ithirdparty\zlib-1.1.3 /Fobuild\link7\libpng\ thirdparty\prepared\libpng-1.0.12\pngset.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\libpng-1.0.12\pngtrans.c">
-      <Index>69</Index>
+      <Index>68</Index>
       <Object>$(GtasaRoot)build\link7\libpng\pngtrans.obj</Object>
       <Command>$(GtasaCl6) /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 /DPNG_USER_MEM_SUPPORTED /DPNG_NO_STDIO /DPNG_NO_PROGRESSIVE_READ /DPNG_NO_WRITE_tIME /Ithirdparty\zlib-1.1.3 /Fobuild\link7\libpng\ thirdparty\prepared\libpng-1.0.12\pngtrans.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\libpng-1.0.12\pngwio.c">
-      <Index>70</Index>
+      <Index>69</Index>
       <Object>$(GtasaRoot)build\link7\libpng\pngwio.obj</Object>
       <Command>$(GtasaCl6) /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 /DPNG_USER_MEM_SUPPORTED /DPNG_NO_STDIO /DPNG_NO_PROGRESSIVE_READ /DPNG_NO_WRITE_tIME /Ithirdparty\zlib-1.1.3 /Fobuild\link7\libpng\ thirdparty\prepared\libpng-1.0.12\pngwio.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\libpng-1.0.12\pngwrite.c">
-      <Index>71</Index>
+      <Index>70</Index>
       <Object>$(GtasaRoot)build\link7\libpng\pngwrite.obj</Object>
       <Command>$(GtasaCl6) /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 /DPNG_USER_MEM_SUPPORTED /DPNG_NO_STDIO /DPNG_NO_PROGRESSIVE_READ /DPNG_NO_WRITE_tIME /Ithirdparty\zlib-1.1.3 /Fobuild\link7\libpng\ thirdparty\prepared\libpng-1.0.12\pngwrite.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\libpng-1.0.12\pngwtran.c">
-      <Index>72</Index>
+      <Index>71</Index>
       <Object>$(GtasaRoot)build\link7\libpng\pngwtran.obj</Object>
       <Command>$(GtasaCl6) /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 /DPNG_USER_MEM_SUPPORTED /DPNG_NO_STDIO /DPNG_NO_PROGRESSIVE_READ /DPNG_NO_WRITE_tIME /Ithirdparty\zlib-1.1.3 /Fobuild\link7\libpng\ thirdparty\prepared\libpng-1.0.12\pngwtran.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\prepared\libpng-1.0.12\pngwutil.c">
-      <Index>73</Index>
+      <Index>72</Index>
       <Object>$(GtasaRoot)build\link7\libpng\pngwutil.obj</Object>
       <Command>$(GtasaCl6) /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 /DPNG_USER_MEM_SUPPORTED /DPNG_NO_STDIO /DPNG_NO_PROGRESSIVE_READ /DPNG_NO_WRITE_tIME /Ithirdparty\zlib-1.1.3 /Fobuild\link7\libpng\ thirdparty\prepared\libpng-1.0.12\pngwutil.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\zlib-1.1.3\adler32.c">
-      <Index>74</Index>
+      <Index>73</Index>
       <Object>$(GtasaRoot)build\link7\zlib\adler32.obj</Object>
       <Command>$(GtasaCl6) /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 /Fobuild\link7\zlib\ thirdparty\zlib-1.1.3\adler32.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\zlib-1.1.3\crc32.c">
-      <Index>75</Index>
+      <Index>74</Index>
       <Object>$(GtasaRoot)build\link7\zlib\crc32.obj</Object>
       <Command>$(GtasaCl6) /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 /Fobuild\link7\zlib\ thirdparty\zlib-1.1.3\crc32.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\zlib-1.1.3\deflate.c">
-      <Index>76</Index>
+      <Index>75</Index>
       <Object>$(GtasaRoot)build\link7\zlib\deflate.obj</Object>
       <Command>$(GtasaCl6) /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 /Fobuild\link7\zlib\ thirdparty\zlib-1.1.3\deflate.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\zlib-1.1.3\infblock.c">
-      <Index>77</Index>
+      <Index>76</Index>
       <Object>$(GtasaRoot)build\link7\zlib\infblock.obj</Object>
       <Command>$(GtasaCl6) /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 /Fobuild\link7\zlib\ thirdparty\zlib-1.1.3\infblock.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\zlib-1.1.3\infcodes.c">
-      <Index>78</Index>
+      <Index>77</Index>
       <Object>$(GtasaRoot)build\link7\zlib\infcodes.obj</Object>
       <Command>$(GtasaCl6) /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 /Fobuild\link7\zlib\ thirdparty\zlib-1.1.3\infcodes.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\zlib-1.1.3\inffast.c">
-      <Index>79</Index>
+      <Index>78</Index>
       <Object>$(GtasaRoot)build\link7\zlib\inffast.obj</Object>
       <Command>$(GtasaCl6) /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 /Fobuild\link7\zlib\ thirdparty\zlib-1.1.3\inffast.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\zlib-1.1.3\inflate.c">
-      <Index>80</Index>
+      <Index>79</Index>
       <Object>$(GtasaRoot)build\link7\zlib\inflate.obj</Object>
       <Command>$(GtasaCl6) /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 /Fobuild\link7\zlib\ thirdparty\zlib-1.1.3\inflate.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\zlib-1.1.3\inftrees.c">
-      <Index>81</Index>
+      <Index>80</Index>
       <Object>$(GtasaRoot)build\link7\zlib\inftrees.obj</Object>
       <Command>$(GtasaCl6) /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 /Fobuild\link7\zlib\ thirdparty\zlib-1.1.3\inftrees.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\zlib-1.1.3\infutil.c">
-      <Index>82</Index>
+      <Index>81</Index>
       <Object>$(GtasaRoot)build\link7\zlib\infutil.obj</Object>
       <Command>$(GtasaCl6) /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 /Fobuild\link7\zlib\ thirdparty\zlib-1.1.3\infutil.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\zlib-1.1.3\trees.c">
-      <Index>83</Index>
+      <Index>82</Index>
       <Object>$(GtasaRoot)build\link7\zlib\trees.obj</Object>
       <Command>$(GtasaCl6) /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 /Fobuild\link7\zlib\ thirdparty\zlib-1.1.3\trees.c</Command>
     </GtasaPlain>
     <GtasaPlain Include="$(GtasaRoot)thirdparty\zlib-1.1.3\zutil.c">
-      <Index>84</Index>
+      <Index>83</Index>
       <Object>$(GtasaRoot)build\link7\zlib\zutil.obj</Object>
       <Command>$(GtasaCl6) /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 /Fobuild\link7\zlib\ thirdparty\zlib-1.1.3\zutil.c</Command>
     </GtasaPlain>
@@ -1128,8 +1122,8 @@
     <GtasaUnit Include="$(GtasaRoot)src\Game\Buildings\Building.cpp">
       <Index>96</Index>
       <Object>$(GtasaRoot)build\src\src_Game_Buildings_Building.obj</Object>
-      <Pch>$(GtasaRoot)build\pch\gtasa_building.pch</Pch>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_building.h /YuGame/precompiled_building.h /Fpbuild\pch\gtasa_building.pch /Fobuild\src\src_Game_Buildings_Building.obj src\Game\Buildings\Building.cpp</Command>
+      <Pch>$(GtasaRoot)build\pch\gtasa.pch</Pch>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Buildings_Building.obj src\Game\Buildings\Building.cpp</Command>
     </GtasaUnit>
     <GtasaUnit Include="$(GtasaRoot)src\Game\Buildings\IplStore.cpp">
       <Index>97</Index>
@@ -2106,8 +2100,8 @@
     <GtasaUnit Include="$(GtasaRoot)src\Game\Core\QuadTree.cpp">
       <Index>259</Index>
       <Object>$(GtasaRoot)build\src\src_Game_Core_QuadTree.obj</Object>
-      <Pch>$(GtasaRoot)build\pch\gtasa_maths.pch</Pch>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_maths.h /YuGame/precompiled_maths.h /Fpbuild\pch\gtasa_maths.pch /Fobuild\src\src_Game_Core_QuadTree.obj src\Game\Core\QuadTree.cpp</Command>
+      <Pch>$(GtasaRoot)build\pch\gtasa.pch</Pch>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Core_QuadTree.obj src\Game\Core\QuadTree.cpp</Command>
     </GtasaUnit>
     <GtasaUnit Include="$(GtasaRoot)src\Game\Core\Range2D.cpp">
       <Index>260</Index>
@@ -2232,8 +2226,8 @@
     <GtasaUnit Include="$(GtasaRoot)src\Game\FrontEnd\Frontend_PC.cpp">
       <Index>280</Index>
       <Object>$(GtasaRoot)build\src\src_Game_FrontEnd_Frontend_PC.obj</Object>
-      <Pch>$(GtasaRoot)build\pch\gtasa_empty.pch</Pch>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_empty.h /YuGame/precompiled_empty.h /Fpbuild\pch\gtasa_empty.pch /Fobuild\src\src_Game_FrontEnd_Frontend_PC.obj src\Game\FrontEnd\Frontend_PC.cpp</Command>
+      <Pch>$(GtasaRoot)build\pch\gtasa.pch</Pch>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_FrontEnd_Frontend_PC.obj src\Game\FrontEnd\Frontend_PC.cpp</Command>
     </GtasaUnit>
     <GtasaUnit Include="$(GtasaRoot)src\Game\FrontEnd\Menus.cpp">
       <Index>281</Index>
@@ -2418,8 +2412,8 @@
     <GtasaUnit Include="$(GtasaRoot)src\Game\Clothes\ClothesBuilder.cpp">
       <Index>311</Index>
       <Object>$(GtasaRoot)build\src\src_Game_Clothes_ClothesBuilder.obj</Object>
-      <Pch>$(GtasaRoot)build\pch\gtasa_short.pch</Pch>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_short.h /YuGame/precompiled_short.h /Fpbuild\pch\gtasa_short.pch /Fobuild\src\src_Game_Clothes_ClothesBuilder.obj src\Game\Clothes\ClothesBuilder.cpp</Command>
+      <Pch>$(GtasaRoot)build\pch\gtasa.pch</Pch>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Clothes_ClothesBuilder.obj src\Game\Clothes\ClothesBuilder.cpp</Command>
     </GtasaUnit>
     <GtasaUnit Include="$(GtasaRoot)src\Game\Clothes\OctTree.cpp">
       <Index>312</Index>
@@ -2598,8 +2592,8 @@
     <GtasaUnit Include="$(GtasaRoot)src\Game\Peds\Gangs.cpp">
       <Index>341</Index>
       <Object>$(GtasaRoot)build\src\src_Game_Peds_Gangs.obj</Object>
-      <Pch>$(GtasaRoot)build\pch\gtasa_short.pch</Pch>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_short.h /YuGame/precompiled_short.h /Fpbuild\pch\gtasa_short.pch /Fobuild\src\src_Game_Peds_Gangs.obj src\Game\Peds\Gangs.cpp</Command>
+      <Pch>$(GtasaRoot)build\pch\gtasa.pch</Pch>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Peds_Gangs.obj src\Game\Peds\Gangs.cpp</Command>
     </GtasaUnit>
     <GtasaUnit Include="$(GtasaRoot)src\Game\Peds\Ped.cpp">
       <Index>342</Index>

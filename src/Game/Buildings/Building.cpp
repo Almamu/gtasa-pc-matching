@@ -1,5 +1,4 @@
 #include "Building.h"
-#include "../Core/Pools.h"
 #include "../ModelInfo/ModelInfo.h"
 #include "../ModelInfo/BaseModelInfo.h"
 #include "../Renderer/Streaming.h"
@@ -26,6 +25,9 @@
 #include "../../../deps/dx90bsdk/sdk/Include/dplay.h"
 #include <ios>
 #endif
+// Pools.h after <ios>, as the original's layout has it: Building.obj's CPools::GetBuildingPool copy (403df0) comes after
+// LOCALE.H's ___dummy (403de0), so the unit read Pools.h after the C++ header (#4885)
+#include "../Core/Pools.h"
 
 CBuilding::CBuilding()
 {

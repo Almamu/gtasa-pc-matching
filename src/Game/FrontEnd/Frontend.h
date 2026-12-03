@@ -10,7 +10,7 @@
 // original's copy (574340) comes out among Frontend.obj's held functions, after SmallMessageScreen, so in Frontend.cpp
 // its body sat below the precompiled CTimer::GetCurrentTimeInPauseMode (`.pch` 0xc02,
 // docs/symptoms/2026-11-25-1428-*). After controllerconfig.h it was at 0x1214, in place. Frontend_PC.cpp, whose
-// GETTIMEINMILLISECONDS callers the original has in place, is built under the empty .pch for that (#4361), as
+// GETTIMEINMILLISECONDS callers the original has in place, reads Pad.h first for that (FAKEMATCH #4361; #3751 fea);
 // Radar.cpp is built under the empty .pch (EMPTY_PCH_UNITS, rdx), where nothing holds them
 inline UInt32 GETTIMEINMILLISECONDS()
 {

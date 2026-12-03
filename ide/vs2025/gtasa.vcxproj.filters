@@ -2071,9 +2071,6 @@
     <ClInclude Include="..\..\src\Game\precompiled_anim.h">
       <Filter>src\Game</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\Game\precompiled_building.h">
-      <Filter>src\Game</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\src\Game\precompiled_collision.h">
       <Filter>src\Game</Filter>
     </ClInclude>
@@ -2485,9 +2482,6 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="..\pch\precompiled_anim.cpp">
-      <Filter>ide\pch</Filter>
-    </ClCompile>
-    <ClCompile Include="..\pch\precompiled_building.cpp">
       <Filter>ide\pch</Filter>
     </ClCompile>
     <ClCompile Include="..\pch\precompiled_c.c">

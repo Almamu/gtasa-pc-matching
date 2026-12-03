@@ -3966,7 +3966,9 @@ and our units are shorter in IL than the original's
 so under the one header the same effect comes from the unit: its include order, or an include read for its IL or its
 symbols (tagged FAKEMATCH under the end game's standing approval). A header the extra one appended at the end of
 precompiled.h's list gives the same symbol numbers when the unit includes it first. Folded so far: taskgoto,
-controllerconfig, stats and 2deffect (pch1, journal 2026-12-03-*-pch1-*).
+controllerconfig, stats, 2deffect and building (Building.cpp reads Pools.h after `<ios>`, the original's layout), and
+QuadTree, Frontend_PC, Gangs and ClothesBuilder have left the maths, empty and short headers (pch1, journals
+2026-12-03-*-pch1-*).
 
 ## Inline copies and function order
 

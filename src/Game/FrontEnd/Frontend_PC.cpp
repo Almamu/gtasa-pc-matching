@@ -1,3 +1,9 @@
+// Pad.h ahead of Frontend.h, against Android's order: with Frontend.h first, GETTIMEINMILLISECONDS's body (Frontend.h)
+// sits below the precompiled CTimer::GetCurrentTimeInPauseMode in the file's own IL, so it waits to the end of the unit
+// (docs/symptoms/2026-11-25-1428-*), and so do DrawContollerScreenExtraText and DisplayHelperText, which inline it. The
+// original has both in place (57d8d0, 57e240). Pad.h's CPad bodies ahead of it are enough, but nothing names the header
+// that gave the original that IL, so Pad.h is chosen for its IL (#3751 fea)
+#include "../Core/Pad.h" // FAKEMATCH (#4361)
 #include "Frontend.h"
 #include "Menus.h"
 // the settings file's version (6), a const with no name. Defined before Camera.h, as the original's .rdata has it right
@@ -16,7 +22,6 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include "../Core/Stats.h"
 #include "../Core/Timer.h"
 #include "../Effects/fx.h"
-#include "../Core/Pad.h"
 #include "../Maths/Maths.h"
 #include "../Renderer/font.h"
 #include "hud_colour.h"

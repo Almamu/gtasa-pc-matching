@@ -5,6 +5,9 @@
 #include "../Renderer/Streaming.h"
 // the original's file works out Camera.h's constants at startup (850cc0, #383)
 #include "../Core/Camera.h"
+// FAKEMATCH (#4331): the original's unit parsed at least about 0x4264 more IL of its own ahead of
+// ChooseGangPedModel (IplStore.obj's and Gangs.obj's copy order); Ped.h is one of several headers that give it
+#include "Ped.h"
 
 // Android's (its Gangs.cpp:7-9), the file's .data (8d1344-8d1368)
 UInt8 gaGangColoursR[NUM_GANGS] = {200, 70, 255, 0, 255, 200, 240, 0, 255, 255};

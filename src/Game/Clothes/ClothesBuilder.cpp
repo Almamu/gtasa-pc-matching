@@ -14,8 +14,10 @@
 // OctTree.h after the model info and handy.h headers (#3751, uil2): the original's ClothesBuilder.obj has
 // COctTreeBase::IncludeAlpha's copy (5a4130) after the precompiled Streaming.h's GetStreamingBuffer and
 // GetStreamingBufferSize (5a4110, 5a4120), so the unit had parsed more of its own IL ahead of OctTree.h than its
-// second place gives. Android's include list is sorted by path, so its order isn't evidence. On the short .pch
-// (SHORT_PCH_UNITS), which leaves Streaming.h to the unit, that's all the IL it needs (#4331)
+// second place gives. Android's include list is sorted by path, so its order isn't evidence
+// FAKEMATCH (#4331): the original's unit parsed about 0x5100 more IL of its own ahead of OctTree.h (its
+// GetStreamingBuffer copies lead the object); Ped.h is one of several headers that give it
+#include "../Peds/Ped.h"
 #include "OctTree.h"
 #include "../RwStuff/setup.h"
 #include <rpskin.h>
