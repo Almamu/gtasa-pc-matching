@@ -1144,7 +1144,7 @@ bool CTaskSimpleInAir::ProcessPed(CPed *pPed)
         {
             m_pClimbEnt = CTaskSimpleClimb::TestForClimb(pPed, m_vecEdge, m_fEdgeHeading, m_nEdgeSurfaceType, false);
             if (m_pClimbEnt)
-                REGISTER_REFERENCE(m_pClimbEnt, &m_pClimbEnt);
+                REGREF(m_pClimbEnt, &m_pClimbEnt);
             else if (m_fEdgeHeading < -CLIMB_NO_ROOM_HEADING_TEST && pParent)
                 pParent->DisableClimb();
         }
@@ -1962,7 +1962,7 @@ CTaskSimpleClimb::CTaskSimpleClimb(CEntity *pClimbEnt, const CVector &vecTarget,
 {
 
     if (m_pClimbEnt)
-        REGISTER_REFERENCE(m_pClimbEnt, &m_pClimbEnt);
+        REGREF(m_pClimbEnt, &m_pClimbEnt);
 
     m_vecHandholdPos = vecTarget;
     m_fHandholdHeading = fHeading;
@@ -1979,8 +1979,7 @@ CTaskSimpleClimb::CTaskSimpleClimb(CEntity *pClimbEnt, const CVector &vecTarget,
 
 CTaskSimpleClimb::~CTaskSimpleClimb()
 {
-    if (m_pClimbEnt)
-        m_pClimbEnt->CleanUpOldReference(&m_pClimbEnt);
+    TIDYREF(m_pClimbEnt, &m_pClimbEnt);
 
     if (m_pAnim)
     {
@@ -2921,7 +2920,7 @@ CTaskSimpleJetPack::CTaskSimpleJetPack(const CVector *pVecTargetPos, float fCrui
     m_fLegTwistSpeed = 0.0f;
 
     if (m_pTargetEnt)
-        REGISTER_REFERENCE(m_pTargetEnt, &m_pTargetEnt);
+        REGREF(m_pTargetEnt, &m_pTargetEnt);
 
     if (pVecTargetPos)
         m_vecTargetPos = *pVecTargetPos;

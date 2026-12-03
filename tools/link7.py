@@ -21,7 +21,7 @@ path from build/link7/, where LINK runs:
   baprocfp.asm gives the original's .text, _rwcseg, .rdata, .data, _TEXT_HA, _rwdseg, .rsrc.
 - **Libraries as archives**, which LINK pulls members out of as it resolves names, after the objects: RenderWare's 13
   archives, which LIB.EXE makes first, each from its checked-in response file, link/lib/<archive>.rsp (#4817: the
-  objects of src/RenderWare, ML's of its .asm files and libsource.py's libpng and zlib, in config/archives.csv's
+  objects of src/RenderWare, ML's of its .asm files and libsource.py's libpng and zlib, in the response file's
   order, last first, as LIB writes them reversed; rpworld.lib has D3DX in it and rwcore.lib d3d9.lib's imports, as
   the RW 3.6 SDK's do), then the rest in LIBRARY_ORDER's order: DirectInput, QuickTime and the GUID libraries from
   deps/, the import libraries (the Platform SDK's, DirectX 9's, the Ogg Vorbis SDK's and Creative's eax.lib),
@@ -61,7 +61,8 @@ independently of it, and this derives from config/ alone (no link, no map: confi
 line in the original's order, each by its first function of its own in config/matched/ (cl's objects say which are
 inline copies), else after the object whose contributions in config/matched/, config/data/ or config/libraries/ come
 just before its own, as LINK lays out each section group object by object, with what's left in asm/ and libjpeg's
-members among them; and link/lib/'s LIB response files from config/archives.csv. It writes them into
+members among them. link/lib/'s LIB response files are the archives' own source (#4817): it reads them back and
+writes them again (their form), and holds their members to ide/vs2025's projects (archive_problems). It writes them into
 build/link7/derived/ and fails if the checked-in ones differ, or if config/ places nothing of a file of src/: one of
 the checks before a pull request. The response file's flags and libraries are its own (nothing in config/ says them:
 the build's match does), and link/weak/'s weak externals are kept as they are, each after the object it was after
@@ -191,7 +192,7 @@ def section_symbols(data):
 
 
 def library_order(ours, others, loose):
-    """The libraries on LINK's command line: RenderWare's archives (config/archives.csv's order), then the others in
+    """The libraries on LINK's command line: RenderWare's archives (link/gta_sa.rsp's order, archives.read), then the others in
     LIBRARY_ORDER's, any it doesn't name last. An archive whose members all went into one of ours (d3dx9.lib into
     rpworld.lib, d3d9.lib into rwcore.lib) isn't given itself, but for --objects."""
     merged = set() if loose else {archives_.whole_path(source) for source in archives_.whole()}
@@ -261,7 +262,7 @@ def lib_responses():
 
 
 def lib_response_lines(archive, rows, out):
-    """An archive's LIB response file as derive_response writes it from config/archives.csv's rows: /OUT, an archive
+    """An archive's LIB response file as derive_response writes it from archives.read()'s rows: /OUT, an archive
     taken whole first (d3dx9.lib, d3d9.lib: LIB puts a library's members first), then the objects last first, as LIB
     writes them in the reverse of its command line's order (archives.py). A file of src/ is cl's object
     (..\\src\\<stem>.obj) or ML's (asm\\<stem>.obj), a library's member the object thirdparty_objects compiles
@@ -528,7 +529,8 @@ def derive_response():
     the gate's check of the checked-in ones (--check-response; --write-response writes them into link/). The response
     file is the checked-in one's flags and libraries, which nothing in config/ says (the build's match is their check),
     with its objects in config_order's order, each weak external of link/weak/ still right after the object it was
-    after; link/lib/'s are config/archives.csv's (lib_response_lines). Returns the response file's text, {weak
+    after; link/lib/'s are written again from what archives.read() reads of them (lib_response_lines), which holds
+    their form (archive_problems holds their members to the projects). Returns the response file's text, {weak
     external file's name: its text} (link/weak/'s, as they are: which names need one is LINK's to say, which it does
     by failing) and {LIB response file's name: its text}, or exits with the files of src/ config/ gives no place."""
     current = read_response(RESPONSE)
@@ -578,6 +580,31 @@ def folder_texts(folder):
     return texts
 
 
+def archive_problems():
+    """Whether link/lib/'s LIB response files, which are RenderWare's archives' source (#4817), and the canonical
+    projects agree: every Matching unit of renderware, zlib and libpng is in exactly one archive, and every member of
+    one is such a unit. A problem a line."""
+    import build
+
+    problems = []
+    members = collections.Counter(source for rows in archives_.read().values() for member, source in rows
+                                  if member and source.startswith("src/"))
+    for library_name, member in archives_.library_members():
+        members[f"{library_name}/{member}"] += 1
+    wanted = collections.Counter()
+    for unit in build.matching_units().values():
+        if unit.project == "renderware" and not unit.path.lower().endswith(".rc"):
+            wanted[unit.path] += 1
+        elif unit.project in ("zlib", "libpng") and unit.toolchain:
+            wanted[f"{unit.project}/{os.path.basename(unit.path).rsplit('.', 1)[0]}.obj"] += 1
+    for name in sorted(set(members) | set(wanted)):
+        if members[name] != wanted[name]:
+            where = "in no archive" if not members[name] else f"in {members[name]} archives"
+            problems.append(f"{name} is {where} of link/lib/, and {'a' if wanted[name] else 'no'} Matching unit of "
+                            "ide/vs2025's renderware, zlib or libpng")
+    return problems
+
+
 def check_response(write=False):
     """--check-response: whether link/gta_sa.rsp, link/weak/ and link/lib/ are what derive_response gives; with write
     (--write-response), they're made so."""
@@ -607,12 +634,13 @@ def check_response(write=False):
             if on_disk.get(name) != wanted.get(name):
                 problems.append(f"{here}/{name} isn't what config/ gives (build/link7/derived/"
                                 f"{os.path.basename(folder)}/{name})")
+    problems += archive_problems()
     for problem in problems:
         print(problem)
     if problems:
         print(f"{os.path.relpath(RESPONSE, ROOT)} and link/'s files aren't what config/ (its placed functions and data, "
-              "config/libraries/, config/archives.csv) gives: if that changed on purpose, tools/link7.py --write-response "
-              "writes them")
+              "config/libraries/) and ide/vs2025's projects give: if that changed on purpose, tools/link7.py "
+              "--write-response writes the response file")
         return False
     print(f"{os.path.relpath(RESPONSE, ROOT)}'s objects and link/lib/ are what config/ gives")
     return True
@@ -685,7 +713,7 @@ def compiled_objects(sources, folder):
 def response_layout():
     """What link/gta_sa.rsp gives LINK, for a link by another linker in its order (modernlink.py's, #4869): the
     objects as (kind, ...) in the response file's order, each of RenderWare's archives' members where the archive
-    first comes, in config/archives.csv's order: ("src", stem) for cl's object of a file of src/, ("asm", stem) for a
+    first comes, in link/lib/'s order (archives.read): ("src", stem) for cl's object of a file of src/, ("asm", stem) for a
     .asm file of src/, ("file", path) for one of build/obj/ (asm/'s), ("res", path) for the resources, ("member",
     library, member) for a library's member compiled from thirdparty/ (libjpeg's on the command line, libpng's and
     zlib's in RenderWare's archives); and the libraries of deps/ as paths, in its order (an archive given whole into one

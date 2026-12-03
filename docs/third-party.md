@@ -33,11 +33,12 @@ The three open-source libraries are compiled from their upstream release's files
   `tools/vendor-thirdparty.py <tarball>`. It tells the release by its sha256, reads the files out of it as data
   (nothing in it is run) and diffs them with the folder; `--update` writes them over it instead, keeping `VENDOR.md`.
 - `config/libraries.csv` names the folder in a library's `path` (a path under `thirdparty/` is the repository's;
-  every other is one of `deps/`), with its `toolchain` and `flags`, and no sha256: the vendor script is the check.
-  zlib's and libpng's flags are RenderWare's whole build setting, `/MT` included, as they're members of its rtpng
+  every other is one of `deps/`), and no sha256: the vendor script is the check. How each is compiled (its files, cl
+  and flags) is its project's, `ide/vs2025/<library>.vcxproj`'s Matching configuration (#4817). zlib's and libpng's
+  flags are RenderWare's whole build setting, `/MT` included, as they're members of its rtpng
   library (#3752): `/MT` changes nothing but the default library their objects ask for, LIBCMT.
-- **As libraries for LINK 7.0:** `tools/archives.py` builds RenderWare's libraries with LIB.EXE 7.0 by
-  `config/archives.csv`, with libpng's and zlib's objects in rtpng.lib after rtpng.obj, d3dx9.lib's members in
+- **As libraries for LINK 7.0:** LIB.EXE 7.0 builds RenderWare's libraries from `link/lib/`'s response files (their source
+  since #4817, `config/archives.csv` until then; `tools/archives.py` reads them), with libpng's and zlib's objects in rtpng.lib after rtpng.obj, d3dx9.lib's members in
   rpworld.lib and d3d9.lib's in rwcore.lib, as the RW 3.6 SDK's libraries have them; `tools/link7.py` links with
   them. ld's link takes the objects as before.
 

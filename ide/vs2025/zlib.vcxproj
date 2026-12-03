@@ -32,6 +32,11 @@
   <ImportGroup Label="ExtensionSettings">
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
+  <!-- Matching: the compiler of this project's units (tools/project.py): vc7 is VS.NET 2002's cl 13,
+       vc6 VC6 SP5 with the Processor Pack, RenderWare's -->
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">
+    <MatchingToolchain>vc6</MatchingToolchain>
+  </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Normal|Win32'">
     <OutDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2025\$(Platform)\</OutDir>
     <IntDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2025\$(Platform)\zlib\</IntDir>
@@ -42,6 +47,13 @@
     <IntDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2025\$(Platform)\zlib\</IntDir>
     <IncludePath>$(IncludePath);$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include</IncludePath>
   </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">
+    <!-- Matching: zlib 1.1.3 as RenderWare's rtpng.lib has it: VC6 SP5 with RenderWare's switches, upstream's files as they are. Its objects are where link/'s response files name them (libsource.py) -->
+    <ClCompile>
+      <AdditionalOptions>/O2 /Gy /GX /MT /G5 /Ob2</AdditionalOptions>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+  </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Normal|Win32'">
     <ClCompile>
       <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)\..\..\thirdparty\zlib-1.1.3;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>

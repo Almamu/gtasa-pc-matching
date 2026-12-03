@@ -32,6 +32,11 @@
   <ImportGroup Label="ExtensionSettings">
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
+  <!-- Matching: the compiler of this project's units (tools/project.py): vc7 is VS.NET 2002's cl 13,
+       vc6 VC6 SP5 with the Processor Pack, RenderWare's -->
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">
+    <MatchingToolchain>vc6</MatchingToolchain>
+  </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Normal|Win32'">
     <OutDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2025\$(Platform)\</OutDir>
     <IntDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2025\$(Platform)\renderware\</IntDir>
@@ -42,6 +47,16 @@
     <IntDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2025\$(Platform)\renderware\</IntDir>
     <IncludePath>$(IncludePath);$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include</IncludePath>
   </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">
+    <!-- Matching: every unit's settings as tools/build.py, ide/matching.targets and the other IDEs' Matching
+         compile it (tools/project.py reads them): the switches the original's cl was given, the headers'
+         folders and the precompiled header, which a unit's own metadata may change -->
+    <ClCompile>
+      <AdditionalOptions>/O2 /Gy /GX /MT /G5 /Ob2</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include</AdditionalIncludeDirectories>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+  </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Normal|Win32'">
     <ClCompile>
       <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\thirdparty\libogg-1.3.6\include;$(MSBuildProjectDirectory)\..\..\thirdparty\libvorbis-1.3.7\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -250,6 +265,18 @@
     <ClInclude Include="..\..\src\RenderWare\world\pipe\p2\mbr\rpplugin.h" />
     <ClInclude Include="..\..\src\RenderWare\world\pipe\p2\mbr\wrldpipe.h" />
     <ClInclude Include="..\..\src\RenderWare\world\rpplugin.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Matching: RenderWare's assembly, as the original's was (ML); Normal has its C forms (GTA_PORT) -->
+    <MASM Include="..\..\src\RenderWare\driver\common\baprocfp.asm">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Normal'">true</ExcludedFromBuild>
+    </MASM>
+    <MASM Include="..\..\src\RenderWare\driver\common\x86matml.asm">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Normal'">true</ExcludedFromBuild>
+    </MASM>
+    <MASM Include="..\..\src\RenderWare\driver\common\x86matvc.asm">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Normal'">true</ExcludedFromBuild>
+    </MASM>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -16,7 +16,8 @@ these it needs Python 3.8 or later with `capstone`, and `deps/` (and wine off Wi
 |---|---|
 | `build.py` | The build: compiles `src/`, assembles what's left of `asm/`, links with LINK 7.0 from `link/gta_sa.rsp`, checks the compact exe and writes the normal one, LINK's own link (`--nonmatching`, `--link-only`, `--compact`) |
 | `link7.py` | Links from `link/gta_sa.rsp` with VS.NET 2002's LINK 7.0 (`--matching`, `--nonmatching`; `--check-response` checks link/'s response files against the order config/ gives) |
-| `gen-ide.py` | Writes the IDE projects in `ide/` from `src/`'s file list (`--check`) |
+| `gen-ide.py` | Writes the other IDE projects in `ide/` from the canonical ones, `ide/vs2025/` (`--check`, which also checks those against `src/`) |
+| `project.py` | Reads the canonical projects, `ide/vs2025/*.vcxproj`: every unit, its compiler, flags and precompiled header (`--units`) |
 | `postlink.py` | The post-build step on the linked exe: builds and runs the patcher (`tools/postlink/postlink.c`, cl 13: the IAT, the delay-load names' padding, the debug records, the game's headers, the file's end, from `tools/postlink/`), then the SecuROM pass; `--regenerate` writes `tools/postlink/`, `--check` holds the patcher to its Python passes byte for byte |
 | `iat.py` | Writes the dump's import address table over the linker's (the patcher's reference, for `postlink.py --check`) |
 | `securom.py` | SecuROM's re-encoding of the functions it rewrote, applied to cl's code; writes `config/securom.csv`; `--apply` is the pass alone over the patcher's output, the IDEs' Matching post-build step |

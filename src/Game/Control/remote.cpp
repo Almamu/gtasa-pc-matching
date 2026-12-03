@@ -55,7 +55,7 @@ void CRemote::GivePlayerRemoteControlledCar(float CoorX, float CoorY, float Coor
     }
 
     CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle = pNewCar;
-    REGISTER_REFERENCE(pNewCar, (CEntity **)&CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle);
+    REGREF(pNewCar, (CEntity **)&CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle);
 
     TheCamera.TakeControl(pNewCar, CCam::MODE_CAM_ON_A_STRING, CCamera::TRANS_INTERPOLATION, 1);
     TheCamera.SetZoomValueCamStringScript(SCRIPT_ZOOM_TWO);
@@ -90,10 +90,11 @@ void CRemote::TakeRemoteControlOfCar(CVehicle *pVehicle)
         FindPlayerVehicle()->SetStatus(STATUS_PLAYER_DISABLED);
     }
 
-    CLEAR_REFERENCE(CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle);
+    TIDYREF(CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle,
+        (CEntity **)&CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle);
 
     CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle = pVehicle;
-    REGISTER_REFERENCE(pVehicle, (CEntity **)&CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle);
+    REGREF(pVehicle, (CEntity **)&CWorld::Players[CWorld::PlayerInFocus].pRemoteVehicle);
 
     if (bJumpFromCarToCar)
         TheCamera.TakeControl(pVehicle, CCam::MODE_CAM_ON_A_STRING, CCamera::TRANS_JUMP_CUT, 1);

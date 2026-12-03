@@ -53,40 +53,22 @@ things around has to work: the import tables are LINK's, the header is the linke
 to compare against. --fixes (only with --nonmatching) also defines GTA_FIXES: the fixes of PC's own bugs, which no
 matching build has (docs/decompiling.md, "Fixes (GTA_FIXES)").
 
+What's compiled, and how, is the canonical projects' (#4817, the user's decision of 2026-12-03: projects as the
+source): ide/vs2025/*.vcxproj, which Visual Studio 2022 and 2026 open, read here by tools/project.py. Their Matching
+configuration has every unit (compile_placed compiles those of src/), each project's compiler (MatchingToolchain: cl 13
+for the game, VC6 for RenderWare), the flags and include folders (AdditionalOptions, PreprocessorDefinitions,
+AdditionalIncludeDirectories), and the precompiled header each unit makes or uses (PrecompiledHeader,
+PrecompiledHeaderFile, ForcedIncludeFiles), with each setting's evidence next to it (compiler, pch_flags). A new file
+is added to the project, in Visual Studio or by hand, and gets the project's definitions.
+
 The game's cl 13 files are compiled with a precompiled header (pch_flags), as the original was built with one (#2746):
 that's what gives a file's .bss the original's order. Its text is src/Game/precompiled.h's, the headers the original's
 .bss says were in it, which come ahead of each file's own includes in its symbol numbers too. It's made by compiling
 src/Game/win/event.cpp /Yc (PCH_CREATOR), the project's "Create Precompiled Header" file as the original's .bss says,
-and that compile is event.obj; C's is made from a unit of build.py's own (PCH_UNIT). The few units of NO_PCH_UNITS are
-compiled without it, the one exception (#3750), those of EMPTY_PCH_UNITS with a second one that holds no header
-(src/Game/precompiled_empty.h, #3751), and those of MATHS_PCH_UNITS with a third that holds only the maths headers
-(src/Game/precompiled_maths.h, #3751), those of TLATE_PCH_UNITS with a fourth, precompiled.h's with Timer.h after
-tag.h (src/Game/precompiled_tlate.h, #3751), those of PLACEABLE_PCH_UNITS with a fifth, the maths headers and
-Placeable.h (src/Game/precompiled_placeable.h, #3751), those of SHORT_PCH_UNITS with a sixth, the fourth's
-without the six headers they parse themselves (src/Game/precompiled_short.h, #3751), those of MFIRST_PCH_UNITS with a
-seventh, the sixth's without Renderer.h and with the maths headers first (src/Game/precompiled_mfirst.h, #3751),
-those of VTIMER_PCH_UNITS with an eighth, the sixth's without five more and with Vector2D.h and Timer.h after Vector.h
-(src/Game/precompiled_vtimer.h, #3751), those of ANIM_PCH_UNITS with a ninth, the sixth's with the animation headers
-ahead of AnimManager.h and without Draw.h and matrix.h (src/Game/precompiled_anim.h, #3751, #4435), those of
-STREAMING_PCH_UNITS with a tenth, precompiled.h's in streaming.obj's copy order (src/Game/precompiled_streaming.h,
-#4475), those of MTIMER_PCH_UNITS with an eleventh, the fourth's with Timer.h after matrix.h and shopping.h ahead of
-Streaming.h (src/Game/precompiled_mtimer.h, #4475), TaskAttack.cpp (TASKATTACK_PCH_UNITS) with one of its own,
-precompiled.h's and ColModel.h, Placeable.h and <vector> (src/Game/precompiled_taskattack.h, #4475), Collision.cpp
-(COLLISION_PCH_UNITS) with one of its own, the maths headers with Draw.h and Timer.h first
-(src/Game/precompiled_collision.h, #4475), Building.cpp (BUILDING_PCH_UNITS)
-with one of its own, precompiled.h's and Placeable.h and Pools.h (src/Game/precompiled_building.h, #4475),
-script.cpp (SCRIPT_PCH_UNITS) with one of its own, the sixth's with Pad.h and Timer.h after color.h
-(src/Game/precompiled_script.h, #4475), CustomBuildingDNPipeline.cpp (PIPES_PCH_UNITS) with
-one of its own, precompiled.h's with CustomPipelinesCommon.h before CustomCarEnvMapPipeline.h (src/Game/precompiled_pipes.h,
-#4475), entryexits.cpp (ENTRYEXITS_PCH_UNITS) with one of its own, precompiled.h's without entryexits.h,
-ColStore.h and loadingscreen.h and with Vector2D.h ahead of matrix.h (src/Game/precompiled_entryexits.h, #4475),
-2dEffect.cpp (EFFECT2D_PCH_UNITS) with one of its own, precompiled.h's and handy.h (src/Game/precompiled_2deffect.h,
-#4399), ControllerConfig.cpp (CONTROLLERCONFIG_PCH_UNITS) with one of its own, precompiled.h's and
-AnimBlendAssociation.h (src/Game/precompiled_controllerconfig.h, #4405), TaskGoTo.cpp
-(TASKGOTO_PCH_UNITS) with one of its own, precompiled.h's and pathfind.h (src/Game/precompiled_taskgoto.h, #4416), Stats.cpp
-(STATS_PCH_UNITS) with one of its own, precompiled.h's with menusystem.h after tag.h (src/Game/precompiled_stats.h, #4425), and those of HANDY_PCH_UNITS
-with one that holds precompiled.h's headers up to TxdStore.h without matrix.h, then handy.h (src/Game/precompiled_handy.h,
-#4397).
+and that compile is event.obj. The no-PCH exception's units (#3750) have PrecompiledHeader NotUsing, and the units that
+use one of the other headers (src/Game/precompiled_*.h, #3751, #4475, each listed with its evidence: the user's
+standing approval (2) of 2026-11-29) name it as their PrecompiledHeaderFile; those headers, and C's, are made by the
+projects' units of ide/pch/ (make_c_pch).
 --no-pch (or GTASA_PCH=0 for any tool that compiles through build.py) compiles them without it, for comparison only: that build doesn't match. GTASA_PCH_FILE=<header> makes the precompiled
 header that file's text instead, for experiments only (2026-11-20, pchbss): its `#include "..."` lines are found from
 src/, and what they reach of src/ is in the cache keys (pch_digest).
@@ -108,6 +90,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import coff
+import project
 import vc7
 
 ROOT = vc7.ROOT
@@ -165,405 +148,133 @@ INCLUDE_LINE = re.compile(rb'^\s*#\s*include\s*["<]([^">]+)[">]', re.M)
 MATCHED = os.path.join(ROOT, "config", "matched")
 # data placed from src/, a section at a time, as config/matched/ places functions (#2746)
 DATA = os.path.join(ROOT, "config", "data")
-INCLUDES = [os.path.join(ROOT, "src"), os.path.join(ROOT, "deps", "rw36", "RW36", "Graphics", "rwsdk", "include", "d3d9"),
-            os.path.join(ROOT, "deps", "oggvorbis-win32sdk-1.0.1", "include")]
-# the game's own flags, and RenderWare's, which schedules for the Pentium
-CL_FLAGS = ["/nologo", "/c", "/O2", "/Gy", "/GX", "/MT"]
-# RenderWare's own compiler, VC6 SP5 with the Processor Pack (its SDK objects are stamped tool 48 build 9044), inlining any
-# function it sees fit as the original does
-RENDERWARE_FLAGS = ["/G5", "/Ob2"]
-# the game's own code is built with char unsigned: its first object has LOCALE.H's __dummy, which only /J defines
-# (docs/symptoms/2026-11-12-2252-*)
-GAME_FLAGS = ["/J"]
+# what's compiled and how is the canonical projects' (tools/project.py, #4817: the user's decision of 2026-12-03,
+# "projects as the source"): ide/vs2025/*.vcxproj's Matching configuration has every unit, its project's compiler
+# (MatchingToolchain), the flags (AdditionalOptions, PreprocessorDefinitions, AdditionalIncludeDirectories) and the
+# precompiled header each unit makes or uses (PrecompiledHeader, PrecompiledHeaderFile, ForcedIncludeFiles), each
+# setting's evidence next to it. A file no project has (a scratch copy, a file not added yet) gets the definitions of
+# the project whose units share the longest folder with it (unit_settings)
+TOOLCHAINS = {"vc7": vc7.VC7, "vc6": vc7.VC6}
+# the folder name tools tell RenderWare's files by (try-func.py, modern.py), not a build setting
 RENDERWARE = "RenderWare"
-# the game's files are compiled with src/Game/precompiled.h's text as a precompiled header (pch_flags) unless it's 0,
-# as build.py --no-pch sets it for the tools it runs too
+# what every cl run is given before a unit's own switches
+BASE_FLAGS = ["/nologo", "/c"]
+PCH_USE, PCH_CREATE, PCH_NONE = "Use", "Create", "NotUsing"
+UnitSettings = collections.namedtuple("UnitSettings", "path project toolchain flags includes pch header forced")
+
+
+def project_path(path):
+    """A path a project names (relative to the root or absolute, \\ or /) as an absolute one of this side."""
+    return os.path.normpath(os.path.join(ROOT, path.replace("\\", os.sep)))
+
+
+def settings_of(unit_project, settings, path):
+    """UnitSettings from a project and the metadata a unit has (or its project's definitions)."""
+    options = settings.get("AdditionalOptions", "").split()
+    defines = [f"/D{d}" for d in project.split_list(settings.get("PreprocessorDefinitions", ""))]
+    includes = [project_path(p) for p in project.split_list(settings.get("AdditionalIncludeDirectories", ""))]
+    pch = settings.get("PrecompiledHeader", PCH_NONE) or PCH_NONE
+    header = settings.get("PrecompiledHeaderFile", "")
+    forced = settings.get("ForcedIncludeFiles", "")
+    if len(project.split_list(forced)) > 1:
+        sys.exit(f"{unit_project.relative()}: {path} forces in more than one file, which build.py doesn't do")
+    return UnitSettings(path, unit_project.name, TOOLCHAINS[unit_project.toolchain()], BASE_FLAGS + options + defines,
+                        includes, pch, header, forced)
+
+
+_units = {}
+
+
+def matching_units():
+    """{path from the root, lowercase: UnitSettings} of every unit of the projects' Matching configuration."""
+    if not _units:
+        for unit in project.units():
+            if unit.kind == "ClCompile":
+                _units[unit.path.lower()] = settings_of(project.projects()[unit.project], unit.settings, unit.path)
+            else:
+                # ML's (MASM) and RC's units: their toolchain is the tool's own
+                _units[unit.path.lower()] = UnitSettings(unit.path, unit.project, None, [], [], PCH_NONE, "", "")
+    return _units
+
+
+def unit_sources(prefix="src/"):
+    """The projects' Matching units of src/ (cl's and ML's), paths from the root: what's compiled."""
+    return sorted(s.path for s in matching_units().values()
+                  if s.path.startswith(prefix) and not s.path.lower().endswith(".rc"))
+
+
+def unit_settings(source):
+    """A file's UnitSettings: its unit's, else the definitions of the project whose units share the longest folder
+    with it (a file of src/RenderWare gets renderware's), the game's where none shares any."""
+    relative = os.path.relpath(os.path.abspath(os.path.join(ROOT, source)), ROOT).replace(os.sep, "/")
+    found = matching_units().get(relative.lower())
+    if found and found.toolchain is not None:
+        return found
+    best, depth = "gtasa", 0
+    for unit in matching_units().values():
+        if unit.toolchain is None:
+            continue
+        common = os.path.commonprefix([unit.path.lower().split("/")[:-1], relative.lower().split("/")[:-1]])
+        if len(common) > depth:
+            best, depth = unit.project, len(common)
+    return project_settings(best, relative)
+
+
+def project_settings(name, path=""):
+    """A project's Matching definitions as UnitSettings: what a unit of it with no metadata of its own is compiled with."""
+    owner = project.projects()[name]
+    return settings_of(owner, owner.definitions.get("ClCompile", {}), path)
+
+
+def _creators():
+    """The projects' units that make a precompiled header (PrecompiledHeader Create), by (forced header, language)."""
+    found = {}
+    for unit in matching_units().values():
+        if unit.pch == PCH_CREATE:
+            found[(unit.forced.replace("\\", "/"), pch_language(unit.path))] = unit
+    return found
+
+
+def creator_of(header, language):
+    """The unit that makes the precompiled header of a forced include (Game/precompiled.h) for a language."""
+    found = _creators().get((header, language))
+    if found is None:
+        sys.exit(f"no unit of ide/vs2025's projects makes {header}'s precompiled header for {language} (a "
+                 "PrecompiledHeader Create item forcing it in)")
+    return found
+
+
+# the game's C++ precompiled header is made by compiling event.cpp /Yc with no name, through the #pragma hdrstop it
+# starts with, right after the forced include, and that compile is event.obj: it's the project's "Create Precompiled
+# Header" file, as a VS.NET 2002 project has one (maintainer, 2026-11-24, #3736). /Yc compiles the rest of the unit
+# without the precompiled header, which is what gives its .bss the original's order (GAME_ACCELERATION_CONST first,
+# c8cdb8 on: docs/decompiling.md#linking-with-link-70). The other precompiled headers, and C's, are made by the
+# projects' other Create units (ide/pch/), whose objects nothing links. A compile that makes one writes it into a
+# folder of its own (PCH_MADE), and it's then moved into build/pch
+PCH_CREATOR = next((project_path(u.path) for u in matching_units().values()
+                    if u.pch == PCH_CREATE and u.path.startswith("src/")), None)
+if PCH_CREATOR is None:
+    sys.exit("no unit of src/ makes the game's precompiled header (PrecompiledHeader Create) in ide/vs2025/gtasa.vcxproj")
+# the header it forces in and precompiles: the game's precompiled header, which a unit uses unless it names another
+MAIN_PCH = unit_settings(PCH_CREATOR).forced.replace("\\", "/")
+INCLUDES = unit_settings(PCH_CREATOR).includes
+PCH_MADE = "created.pch"
+# the game's files are compiled with the precompiled header (pch_flags) unless GTASA_PCH is 0, as build.py --no-pch
+# sets it for the tools it runs too
 PCH_VARIABLE = "GTASA_PCH"
 PCH_FOLDER = os.path.join(BUILD, "pch")
-with open(os.path.join(ROOT, "src", "Game", "precompiled.h")) as f:
+with open(os.path.join(ROOT, "src", *MAIN_PCH.split("/"))) as f:
     PCH_HEADER = f.read()
 # GTASA_PCH_FILE, for experiments only: a header to precompile instead (docs/decompiling.md#a-real-precompiled-header)
 if os.environ.get("GTASA_PCH_FILE"):
     with open(os.environ["GTASA_PCH_FILE"]) as f:
         PCH_HEADER = f.read()
-# the unit /Yc makes it from: /Yc with no name, through #pragma hdrstop, not /Yc of the header's name. Through the name,
-# cl compiles the class templates' members the header's inlines use (CPool<CEntryExit>::GetSlot, for entryexits.h's
-# GetEntryExit) into the .pch, and a unit's later callers stop waiting for them; through the pragma each unit compiles
-# them at its end with its own instances, as the original's objects show (entryexits.cpp's, ColStore.cpp's and
-# streaming.cpp's end-of-pass batches of CPool copies have GetSlot in them). Nothing else changes: the same bytes and
-# .bss (docs/symptoms/2026-11-23-0700-*)
+# what an experiment's precompiled header, which no project has a unit for, is made from (bss-order.py's too): /Yc with
+# no name, through #pragma hdrstop. Through the name, cl compiles the class templates' members the header's inlines use
+# (CPool<CEntryExit>::GetSlot, for entryexits.h's GetEntryExit) into the .pch, and a unit's later callers stop waiting
+# for them; through the pragma each unit compiles them at its end with its own instances, as the original's objects show
+# (docs/symptoms/2026-11-23-0700-*)
 PCH_UNIT = '#include "{name}"\n#pragma hdrstop\n'
-# the game's C++ precompiled header is made by compiling event.cpp /Yc with no name, through the #pragma hdrstop it
-# starts with, right after the forced include, and that compile is event.obj: it's the project's "Create Precompiled
-# Header" file, as a VS.NET 2002 project has one (maintainer, 2026-11-24, #3736). /Yc compiles the rest of the unit
-# without the precompiled header, which is what gives its .bss the original's order (GAME_ACCELERATION_CONST first,
-# c8cdb8 on: docs/decompiling.md#linking-with-link-70). The header it makes is the same as PCH_UNIT's, which still
-# makes the C one (a C file can't use C++'s). The compile writes it into a folder of its own (PCH_MADE), and
-# compile_creator moves it into build/pch
-PCH_CREATOR = os.path.join(ROOT, "src", "Game", "win", "event.cpp")
-PCH_MADE = "created.pch"
-# the units compiled without the precompiled header (no /FI, no /Yu), the one exception to it (maintainer, 2026-11-25,
-# #3750): under /Yu a precompiled inline holds each caller whose IL comes before the inline's in the .pch to the end of
-# its unit (docs/symptoms/2026-11-25-1428-*), and nothing backed gives these units the IL to wait less (pch5, pch6);
-# without it each comes out nearer the original's function order with the same bytes and .bss (npch). It's this
-# list, not a per-file mechanism: font.cpp, TxdLoad.cpp and credits.cpp want the same but their .bss proves /Yu
-# (pchm2).
-# Journals: docs/journal/2026-11-25-1340-pchm2-*, -1530-pch5-*, -1900-pch6-*, -2000-npch-*, 2026-11-26-*-npch2-*,
-# 2026-11-28-*-pcho-*
-NO_PCH_UNITS = [
-    "src/Game/Animation/AnimBlendAssocGroup.cpp",  # 3 to 0 out of place; held on GetAnimation, GetHashKey (pch5)
-    "src/Game/Animation/AnimBlendAssociation.cpp",  # 4 to 0; held on CAnimBlendHierarchy's accessors (pch5)
-    "src/Game/Animation/AnimBlendHierarchy.cpp",  # 4 to 0; FindSequence (ex 0x123) can't pass any .pch (pch6)
-    "src/Game/Animation/AnimBlendSequence.cpp",  # 1 to 0; held on its own header's accessors (pch5)
-    "src/Game/Animation/RpAnimBlendClump.cpp",  # 1 to 0; held on GetHashKey (pch5)
-    "src/Game/Audio/AEFrontendAudioEntity.cpp",  # 1 to 0; AddAudioEvent held on CAESound(), no .bss (pcho)
-    "src/Game/Audio/AETwinLoopSoundManager.cpp",  # 2 to 0; held on CAESound's setters (pch5)
-    "src/Game/Audio/AEWaterCannonAudioEntity.cpp",  # 1 to 0; held on CAESound::SetEnvironment (pch6)
-    "src/Game/Core/cutscenecamera.cpp",  # 1 to 0; held on CVector::operator+=, .bss 7 of 7 in place (npch2)
-    "src/Game/Maths/Matrix.cpp",  # 9 to 2; held on CMaths::Cos, CMatrix() (pch5, pch6)
-    "src/Game/Maths/Quaternion.cpp",  # 1 to 0; held on CMaths' and CQuaternion's inlines (pch5)
-    "src/Game/Pipes/CarFXRenderer.cpp",  # 2 to 0; held on CCustomCarEnvMapPipeline's accessors (pch6)
-    "src/Game/Pipes/MBR/CustomBuildingPipeline.cpp",  # 2 to 0; held on CustomEnvMapPipeMaterialData's accessors (pch6)
-    "src/Game/Pipes/PC_PlantsMgr_overlay.cpp",  # 2 to 0; held on CRGBA::~CRGBA (pch6)
-    "src/Game/Vehicles/VehicleAnimGroupData.cpp",  # 1 to 0; held on CMaths::Pow, GetAnimSequence (pch5)
-]
-# the units compiled with /FI and /Yu of EMPTY_PCH_HEADER, a second precompiled header that holds no header, instead of
-# precompiled.h (user, 2026-11-28, #3751: "Accept, listed with evidence", the no-PCH exception extended). Each one's
-# copies come out nearer the original's order without precompiled.h's inline bodies, as with no /Yu, but its .bss needs
-# /Yu (pchx, pchy): under an empty /Yu it keeps the same bytes and the original's .bss order. The numbers are copies out
-# of order in the unit, main's .pch to the empty one, on d0254d5ce. Journals: docs/journal/2026-11-28-1925-wp1-*,
-# -2000-wp1-*
-EMPTY_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_empty.h")
-EMPTY_PCH_UNITS = [
-    "src/Game/Animation/AnimBlendUpdate.cpp",  # 4 to 1
-    "src/Game/Audio/AEPedSpeechAudioEntity.cpp",  # 1 to 0
-    "src/Game/Collision/ColModel.cpp",  # 1 to 0
-    "src/Game/Control/carctrl.cpp",  # 17 to 13
-    "src/Game/Control/script11.cpp",  # 3 to 2
-    "src/Game/Control/script4.cpp",  # 1 to 0
-    "src/Game/Control/script5.cpp",  # 1 to 0
-    "src/Game/Core/FileLoader.cpp",  # 1 to 0
-    "src/Game/Core/FileLoader_overlay.cpp",  # 2 to 0
-    "src/Game/Core/Physical.cpp",  # 4 to 1
-    # .rdata: the header-constant block after RadarBlipSpriteFilenames' strings (86695c), with specialfx.h at
-    # Android's place; .bss the same, copies 1 to 1, and #4361's Pad.h line goes (rdx)
-    "src/Game/FrontEnd/Radar.cpp",
-    # precompiled.h's, with Pad.h ahead of Frontend.h for its IL (FAKEMATCH #4361): 0 to 0 with Pad.h at Android's
-    # place. Timer.h is then parsed here through Frontend.h, ahead of GETTIMEINMILLISECONDS, so neither
-    # DrawContollerScreenExtraText (57d8d0) nor CheckRedefineControlInput waits for it (incB)
-    "src/Game/FrontEnd/Frontend_PC.cpp",
-    "src/Game/Renderer/Sprite.cpp",  # 1 to 0, with its two FAKEMATCH (#4358) moves: AddTrilistIndices at its head (spr)
-    "src/Game/Renderer/fluff.cpp",  # 1 to 0
-    "src/Game/Renderer/font.cpp",  # PrintChar in place (own 1 to 0); .bss proves /Yu (pchm2)
-    "src/Game/Task/TaskBasic.cpp",  # 2 to 0
-    "src/Game/Weapons/WeaponInfo.cpp",  # 1 to 0
-]
-# the units compiled with /FI and /Yu of MATHS_PCH_HEADER, a third precompiled header that holds only the maths
-# headers, made and used as EMPTY_PCH_HEADER is (user, 2026-11-29, #3751: "Accept, listed with evidence"). The
-# original's copies of Maths.h's, Vector.h's, Vector2D.h's and matrix.h's inlines come where neither the empty header
-# nor precompiled.h puts them (wp6, cpo6). The numbers are copies out of order (seq2), the list each came from to this
-# one, on d488e073d. Journals: docs/journal/2026-11-29-0140-wp6-*, 2026-11-29-*-cpo6-maths-*
-MATHS_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_maths.h")
-MATHS_PCH_UNITS = [
-    # PLACEABLE_PCH_UNITS' (2 to 0 here): with Pad.h read after IplStore.h for its IL (FAKEMATCH #4829), the unit parses
-    # Placeable.h itself past CVector2D(CVector)'s .pch offset, so CSimpleTransform::GetTranslate, CMatrix::GetTranslate,
-    # CPlaceable::GetPosition and GetLodDistanceUnscaled come out as the original's (404380-4043b0); under the placeable
-    # header CMatrix's always comes first (lk1, #4475)
-    "src/Game/Buildings/IplStore.cpp",
-    # NO_PCH_UNITS' (copies 9 to 3 without the .pch, pcho): 1 to 0, InitSlerp
-    "src/Game/Animation/AnimBlendNode.cpp",
-    # precompiled.h's (2 to 2 under it, 1 under the empty header or none, with ReturnFloat after TimeCycle.h): 2 to 0,
-    # CClock::GetGameClockSeconds and GetMinutesSinceMidnight after ReturnFloat (wpi, #3751)
-    "src/Game/Core/TimeCycle.cpp",
-    # SHORT_PCH_UNITS' (precompiled.h's 6 to 2 under it, with Streaming.h and shopping.h after TaskCarAccessories.h):
-    # 1 to 0, CQuaternion(float, float, float, float) ahead of CMatrix::Translate in the late copies (46ade0, 46ae00),
-    # with no change to the unit (lc2, #4475)
-    "src/Game/Control/script10.cpp",
-    # precompiled.h's: 1 to 0, CVector2D::operator+= (5de710) ahead of ColModel.h's and Entity.h's copies, with no
-    # change to the unit (the mfirst header gives the same; lc2, #4475)
-    "src/Game/Peds/Ped.cpp",
-    # SHORT_PCH_UNITS' (precompiled.h's 4 to 3 under it, CEntryExitManager::GetEnterState, fpc): 3 to 0 once
-    # AnimManagerData.h is Android's (#4475), with AnimBlendAssocGroup.h after player.h and AnimManager.h after
-    # AnimBlendAssociation.h, the run order of CAnimBlendAssocGroup's, CAnimBlendAssociation's and CAnimManager's copies
-    # (rw2, pay40)
-    "src/Game/Control/replay.cpp",
-    # precompiled.h's, with Route.h read for its IL (FAKEMATCH #4415): 0 to 0 without it. CRect is then parsed by
-    # the unit (QuadTree.h's Rect.h) instead of coming precompiled through entryexits.h and ColStore.h, so
-    # DoesIntersect's copy leads the object (5524e0) and InSector isn't held on it (incB; the empty header gives
-    # the same)
-    "src/Game/Core/QuadTree.cpp",
-]
-# the units compiled with /FI and /Yu of TLATE_PCH_HEADER, a fourth precompiled header that holds precompiled.h's
-# headers with Timer.h after tag.h, made and used as EMPTY_PCH_HEADER is (user, 2026-11-29, #3751: standing approval for
-# precompiled-header list changes, listed with evidence). Their callers of CTimer's inlines wait on them where the
-# original's do (pcg, #3751 7260702574). The numbers are copies out of order (seq2), precompiled.h's to this one, on
-# 24baa5833. Journal: docs/journal/2026-11-29-*-pcl-*
-TLATE_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_tlate.h")
-TLATE_PCH_UNITS = [
-    "src/Game/Audio/AERadioTrackManager.cpp",  # 1 to 0
-    "src/Game/Audio/AEStaticChannel_PC.cpp",  # 1 to 0, its ??_G
-    "src/Game/Control/cheat.cpp",  # 2 to 0
-    "src/Game/Control/record.cpp",  # 1 to 0
-]
-# the units compiled with /FI and /Yu of PLACEABLE_PCH_HEADER, a fifth precompiled header that holds the maths headers
-# and Placeable.h, made and used as EMPTY_PCH_HEADER is (#3751, draft for the user's ruling). It was made for IplStore.cpp
-# (404380, 4043a0), which is back on MATHS_PCH_HEADER since #4829's Pad.h line; Collision.cpp and TimeCycle.cpp get
-# worse with Placeable.h in MATHS_PCH_HEADER (copies 1 to 4 and 0 to 1), so it can't be the maths header's.
-# Journals: docs/journal/2026-11-29-*-pcl-placeable-*, docs/journal/*-lk1-iplstore-*
-PLACEABLE_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_placeable.h")
-PLACEABLE_PCH_UNITS = [
-    # SHORT_PCH_UNITS' (precompiled.h's 2 to 1 under it): 1 to 0, Weapon.h's WeaponGroupSharesAmmo, with Weapon.h
-    # included first: CPickup::IsPickUpCloseEnoughForObjects then waits for CPlaceable::GetPosition unless Placeable.h is
-    # precompiled. Camera.h, and what needs it, can't be: pickups.obj has its unread MIN_HORIZONTAL_ACCEL's _$E (rule E1)
-    "src/Game/Control/pickups.cpp",
-]
-# the units compiled with /FI and /Yu of SHORT_PCH_HEADER, a sixth precompiled header that holds TLATE_PCH_HEADER's
-# headers without CutsceneMgr.h, weather.h, tag.h, entryexits.h, Streaming.h and shopping.h, made and used as
-# EMPTY_PCH_HEADER is (#3751, draft for the user's ruling). Their copies of those headers' inlines come where the
-# original's do only once the unit parses the headers itself, at the include lines its copy run places; .bss the same.
-# shopping.cpp's .bss isn't (CShopping's statics reorder), so it stays on precompiled.h, and changing the tlate header
-# itself breaks carai.cpp's 41da30 (its count), so the tlate header stays. The numbers are copies out of order (seq2),
-# the list each came from to this one, on 00c24c5bc. Journal: docs/journal/2026-11-30-*-fpa-*
-SHORT_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_short.h")
-SHORT_PCH_UNITS = [
-    # precompiled.h's: 1 to 0, ClearEntryExitStack, with entryexits.h after PostEffects.h
-    "src/Game/Control/gamelogic.cpp",
-    # precompiled.h's, with Ped.h read for its IL (FAKEMATCH #4331): 0 to 0 without it. Streaming.h is then parsed
-    # by the unit (Gangs.cpp's fifth line, Android's), ahead of ChooseGangPedModel, which no longer waits for
-    # CStreaming::HasModelLoaded (5de5a0 ahead of Initialise 5de680), and ahead of ClothesBuilder.cpp's OctTree.h,
-    # whose copies (5a4130 on) then follow GetStreamingBuffer and GetStreamingBufferSize (5a4110, 5a4120) (incB)
-    "src/Game/Peds/Gangs.cpp",
-    "src/Game/Clothes/ClothesBuilder.cpp",
-    # precompiled.h's: 1 to 0, SetProcessingCutscene, with CutsceneMgr.h ahead of credits.h
-    "src/Game/Control/script6.cpp",
-    # precompiled.h's: 1 to 0, SetUsesCollisionRecords, with CutsceneMgr.h next to Streaming.h, after Ped.h
-    "src/Game/Control/script7.cpp",
-    # precompiled.h's: 1 to 0, GetCutsceneObject, with CutsceneMgr.h after TaskAttack.h
-    "src/Game/Core/World.cpp",
-    # precompiled.h's: 1 to 0, IsRaining, with weather.h after TaskCollisionResponse.h
-    "src/Game/Event/Events.cpp",
-    # precompiled.h's: 1 to 0, CVehicle::SetMatrixForOrientation ahead of weather.h's IsSandStorm, with no change to
-    # the unit (fpc, on 484baca04)
-    "src/Game/Vehicles/Heli.cpp",
-]
-# the units compiled with /FI and /Yu of MFIRST_PCH_HEADER, a seventh precompiled header that holds SHORT_PCH_HEADER's
-# headers without Renderer.h, with math.h, Draw.h, Maths.h, Vector.h and ColStore.h first, made and used as
-# EMPTY_PCH_HEADER is (#3751, standing approval (2)). Camera.obj's run has math.h's, CDraw's, CMaths' and CVector's
-# copies ahead of Camera.h's own inlines, which only these headers first give; Renderer.h's and CutsceneMgr.h's copies
-# come at the include lines its copy run places. The eighth header's order (VTIMER_PCH_HEADER) costs Camera.cpp's
-# count-fragile Process_DW_* functions their bytes, and ColStore.cpp needs ColStore.h ahead of Timer.h, where the
-# eighth needs Timer.h right after Vector.h. .bss the same. Numbers as SHORT_PCH_UNITS', on 484baca04. Journal:
-# docs/journal/2026-11-30-*-fpc-*
-MFIRST_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_mfirst.h")
-MFIRST_PCH_UNITS = [
-    # precompiled.h's: 8 to 1 (~CVehicleCamTweak left, Camera.h's own order), with World.h and Entity.h ahead of
-    # Camera.h (FAKEMATCH #4424), Renderer.h after PedIntelligence.h and CutsceneMgr.h after PostEffects.h
-    "src/Game/Core/Camera.cpp",
-    # precompiled.h's: 1 to 0, CColStore::GetSize after CColModel::GetLevel, with no change to the unit (ColStore.h
-    # parsed by the unit puts it there too but changes its .bss: CColStore's statics reorder)
-    "src/Game/Collision/ColStore.cpp",
-    # SHORT_PCH_UNITS' (TLATE_PCH_UNITS' 5 to 3, then 3 to 1 with CutsceneMgr.h and tag.h after gangwars.h): 1 to 0,
-    # DotProduct(CVector2D) ahead of Camera.h's copies (474540), with no change to the unit (lc2, #4475)
-    "src/Game/Control/script12.cpp",
-]
-# the units compiled with /FI and /Yu of VTIMER_PCH_HEADER, an eighth precompiled header that holds SHORT_PCH_HEADER's
-# headers without FileMgr.h, Renderer.h, specialfx.h, ColStore.h and loadingscreen.h, with math.h, Draw.h, Maths.h and
-# Vector.h after Clock.h and then Vector2D.h and Timer.h, made and used as EMPTY_PCH_HEADER is (#3751, standing approval
-# (2)). Their copies of those five headers' inlines come where the original's do once the unit parses the header
-# itself, at the include line its copy run places (loadingscreen.h brought sprite2d.h and so Rect.h, whose CRect::Add
-# Entity.obj has between Placeable.h's and ColModel.h's copies), and Entity.obj's CTimer copy wants Timer.h's records
-# after Vector.h's and Vector2D.h's. .bss the same. Numbers as SHORT_PCH_UNITS', on 484baca04 (Entity's on 679c12c5f).
-# Journal: docs/journal/2026-11-30-*-fpc-*, docs/journal/2026-12-01-*-pche-*
-VTIMER_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_vtimer.h")
-VTIMER_PCH_UNITS = [
-    # precompiled.h's: 1 to 0, CFileMgr::GetCurrentDirectory, with FileMgr.h after CUserTracksStuff::SetScanState
-    "src/Game/Audio/AEUserRadioTrackManager.cpp",
-    # precompiled.h's: 2 to 0, CTimer::GetTimeStepInSecondsNonClipped, then CRect::Add with Placeable.h and Rect.h
-    # ahead of Entity.h (rw1 and pchE, #4475)
-    "src/Game/Core/Entity.cpp",
-    # precompiled.h's: 2 to 1, CRenderer::SetLodDistanceScale, with Renderer.h after EmptyFrontendFunction2
-    # (CMousePointerStateHelper() left)
-    "src/Game/FrontEnd/Frontend.cpp",
-    # precompiled.h's: 1 to 0, CSpecialFX::TriggerCameraFlash, with specialfx.h after TimeCycle.h
-    "src/Game/Renderer/PostEffects.cpp",
-]
-# the units compiled with /FI and /Yu of ANIM_PCH_HEADER, a ninth precompiled header that holds SHORT_PCH_HEADER's
-# headers without Draw.h and matrix.h, with AnimBlendAssocGroup.h, List.h, Quaternion.h, AnimBlendHierarchy.h and
-# AnimBlendAssociation.h ahead of AnimManager.h, made and used as EMPTY_PCH_HEADER is (#3751, standing approval (2)):
-# AnimManager.obj's copy run is those headers' records in that order, and without Draw.h and matrix.h the unit's own
-# functions come after all of them (#4435). .bss the same. Numbers as SHORT_PCH_UNITS', on 94947346d. Journal:
-# docs/journal/2026-11-30-*-fpc-*, docs/journal/2026-12-02-*-incA-*
-ANIM_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_anim.h")
-ANIM_PCH_UNITS = [
-    # SHORT_PCH_UNITS' (TLATE's 14 to 8, short's 9 to 5): 5 to 0, AddListLink, CQuaternion::Invert,
-    # CAnimBlendStaticAssociation::SetFlag, CAnimBlendAssociation's SetFlags and GetList; Draw.h and matrix.h out of
-    # the list in place of an IL-only AtomicModelInfo.h line (#4435)
-    "src/Game/Animation/AnimManager.cpp",
-]
-# the units compiled with /FI and /Yu of STREAMING_PCH_HEADER, a tenth precompiled header that holds precompiled.h's
-# headers but Renderer.h and CutsceneMgr.h, with zones.h and the maths headers, in the order of streaming.obj's head run
-# of copies (406c90-407410), made and used as EMPTY_PCH_HEADER is (#4475, standing approval (2)): a precompiled inline's
-# copy comes out where the unit's own IL passes the inline's offset in the .pch (docs/symptoms/2026-11-25-1428-*), so
-# the headers' order and the IL between them interleave the precompiled copies (math.h's, CMaths', CVector's, CTimer's,
-# CAnimManager's, CFileMgr's, CStreamingInfo's, CTheZones') with the ones of the headers the unit parses itself, as the
-# original's run does. Streaming.h stays precompiled, which streaming.cpp's .bss needs (pch2, #3258). .bss the same. The
-# numbers are copies out of order (seq2), precompiled.h's to this one. Journals: docs/journal/2026-11-30-*-lc3-*,
-# 2026-12-01-*-pchS-*, 2026-12-01-*-cen13-*
-STREAMING_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_streaming.h")
-STREAMING_PCH_UNITS = [
-    # precompiled.h's: 36 to 12 (one-unit compiles), with EmptyStreamingFunction0 (was nullsub_212) at the head of the
-    # unit and Pools.h ahead of EmptyStreamingFunction1; without Renderer.h and CutsceneMgr.h, which the unit parses
-    # after EmptyStreamingFunction3: 10 to 6 (CRenderer's three and IsCutsceneProcessing, #4475); with zones.h after
-    # Streaming.h and the unit's CutsceneObject.h and Object.h lines after zones.h's: 6 to 5 (GetLevelPlayerIsIn); with
-    # AnimManager.h, PC_PlantsMgr.h and player.h right after Timer.h and the unit's carctrl.h line ahead of Entity.h's:
-    # 5 to 4 (GetAnimationBlock)
-    "src/Game/Renderer/streaming.cpp",
-]
-# the units compiled with /FI and /Yu of MTIMER_PCH_HEADER, an eleventh precompiled header that holds TLATE_PCH_HEADER's
-# headers with Timer.h right after matrix.h and shopping.h ahead of Streaming.h, made and used as EMPTY_PCH_HEADER is
-# (#4475, standing approval (2)): a precompiled inline's copy comes out where the unit's own IL passes the inline's
-# offset in the .pch (docs/symptoms/2026-11-25-1428-*), so CTimer's records ahead of the other headers' put carai.obj's
-# CEntity::SetStatus copy where the original's is, and shopping.h's ahead of Streaming.h's put shopping.obj's
-# CShopping::GetPriceSectionName copy ahead of CStreaming's, as the original's run has them. Changing the tlate header
-# itself instead costs AERadioTrackManager.obj a copy (0 to 1). .bss the same. The numbers are copies out of order
-# (seq2), the list each came from to this one, on 679c12c5f. Journal: docs/journal/2026-12-01-*-pchC-*
-MTIMER_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_mtimer.h")
-MTIMER_PCH_UNITS = [
-    # TLATE_PCH_UNITS' (precompiled.h's 3 to 2 under it): 2 to 1, CEntity::SetStatus (41bd60), with no change to the
-    # unit (CTimer::GetTimeElapsedInMilliseconds left, Timer.h's own order)
-    "src/Game/Control/carai.cpp",
-    # precompiled.h's: 1 to 0, CShopping::GetPriceSectionName (49aa70), with no change to the unit (precompiled.h with
-    # shopping.h ahead of Streaming.h gives the same; shopping.h parsed by the unit changes its .bss)
-    "src/Game/Control/shopping.cpp",
-]
-# the units compiled with /FI and /Yu of TASKATTACK_PCH_HEADER, a precompiled header of TaskAttack.cpp's own that holds
-# precompiled.h's headers and then ColModel.h, Placeable.h and <vector>, made and used as EMPTY_PCH_HEADER is (#4475,
-# the user's go-ahead for measured .pch-list changes, 2026-12-01): CBoundingBox::SetBoundOffset's copy then comes between
-# WeaponInfo.h's and TaskAttack.h's copies, as the original's (61c1a0). .bss the same. The numbers are copies out of order
-# (seq2), precompiled.h's to this one. Journal: docs/journal/2026-12-01-*-pchR-*
-TASKATTACK_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_taskattack.h")
-TASKATTACK_PCH_UNITS = [
-    # precompiled.h's: 1 to 0, CBoundingBox::SetBoundOffset, with no change to the unit
-    "src/Game/Task/TaskAttack.cpp",
-]
-# the units compiled with /FI and /Yu of COLLISION_PCH_HEADER, a precompiled header of Collision.cpp's own that holds
-# MATHS_PCH_HEADER's headers with Draw.h and Timer.h ahead of them and Vector2D.h after matrix.h, then <new>, made and
-# used as EMPTY_PCH_HEADER is (#4475, the user's go-ahead for measured .pch-list changes, 2026-12-01): CColLine()'s copy
-# then comes between CMaths::Sqr's and CVector's operator/, as the original's (4119c0). .bss the same. The numbers are
-# copies out of order (seq2), MATHS_PCH_UNITS' to this one. Journal: docs/journal/2026-12-01-*-pchR-*
-COLLISION_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_collision.h")
-COLLISION_PCH_UNITS = [
-    # MATHS_PCH_UNITS' (EMPTY_PCH_UNITS' 4 to 3, then 3 to 2 and now 1 under it): 1 to 0, CColLine(), with no change to
-    # the unit
-    "src/Game/Collision/Collision.cpp",
-]
-# the units compiled with /FI and /Yu of BUILDING_PCH_HEADER, a precompiled header of Building.cpp's own that holds
-# precompiled.h's headers and then Placeable.h and Pools.h, made and used as EMPTY_PCH_HEADER is (#4475, the user's
-# go-ahead for measured .pch-list changes, 2026-12-01): CPools::GetBuildingPool's copy then comes after LOCALE.H's
-# ___dummy, as the original's (403df0). .bss the same. The numbers are copies out of order (seq2), precompiled.h's to
-# this one. Journal: docs/journal/2026-12-01-*-pchR-*
-BUILDING_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_building.h")
-BUILDING_PCH_UNITS = [
-    # precompiled.h's: 1 to 0, GetBuildingPool, with no change to the unit
-    "src/Game/Buildings/Building.cpp",
-]
-# the units compiled with /FI and /Yu of SCRIPT_PCH_HEADER, a precompiled header of script.cpp's own that holds
-# SHORT_PCH_HEADER's headers with Pad.h and Timer.h right after color.h, made and used as EMPTY_PCH_HEADER is (#4475, the
-# user's go-ahead for measured .pch-list changes, 2026-12-01): CPad::EnableControlsScript's copy then comes between
-# CCamera::ForceCinemaCam's and CTimer's, as the original's (4633a0). .bss the same. The numbers are copies out of order
-# (seq2), SHORT_PCH_UNITS' to this one. Journal: docs/journal/2026-12-01-*-pchR-*
-SCRIPT_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_script.h")
-SCRIPT_PCH_UNITS = [
-    # SHORT_PCH_UNITS' (TLATE_PCH_UNITS' 10 to 8, then 8 to 5 under it with entryexits.h and shopping.h after
-    # TaskCarAccessories.h): 2 to 1, EnableControlsScript, with no change to the unit (EmptyScriptFunction3's row left)
-    "src/Game/Control/script.cpp",
-]
-# the units compiled with /FI and /Yu of PIPES_PCH_HEADER, a precompiled header that holds PCH_HEADER's headers with
-# CustomPipelinesCommon.h right before CustomCarEnvMapPipeline.h, made and used as EMPTY_PCH_HEADER is (#4475): a
-# precompiled inline's copy comes out where the unit's own IL passes the inline's offset in the .pch
-# (docs/symptoms/2026-11-25-1428-*), so CustomPipelinesCommon.h's records between CompressedFloat.h's and
-# CustomCarEnvMapPipeline.h's put CustomBuildingDNPipeline.obj's CBMATFX_GET/SET_PASS_CFG copies between theirs, as
-# the original's run has them. .bss the same. The numbers are copies out of order (seq2), the list each came from to
-# this one, on 295622c10. Journal: docs/journal/2026-12-01-*-cen13-*
-PIPES_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_pipes.h")
-PIPES_PCH_UNITS = [
-    # precompiled.h's: 2 to 0, CBMATFX_GET_PASS_CFG and CBMATFX_SET_PASS_CFG (5d5e20, 5d5e30), with no change to the
-    # unit (moving its include of CustomPipelinesCommon.h to any later line gives 2, rw3)
-    "src/Game/Pipes/MBR/CustomBuildingDNPipeline.cpp",
-]
-# the units compiled with /FI and /Yu of ENTRYEXITS_PCH_HEADER, a precompiled header of entryexits.cpp's own that holds
-# precompiled.h's headers without entryexits.h, ColStore.h and loadingscreen.h, with Vector2D.h ahead of matrix.h, made
-# and used as EMPTY_PCH_HEADER is (#4475, the user's go-ahead for measured .pch-list changes, 2026-12-01): the unit
-# parses Rect.h and entryexits.h itself, so their copies come ahead of Vector2D.h's, as the original's run has them
-# (43e020-43e110). .bss the same, with entryexits.cpp's definitions in libGTASA's order and five of them initialised
-# (rule BSS-Z there). The numbers are copies out of order (seq2), precompiled.h's to this one. Journal:
-# docs/journal/2026-12-01-*-ee-*
-ENTRYEXITS_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_entryexits.h")
-ENTRYEXITS_PCH_UNITS = [
-    # precompiled.h's: 7 to 1, CPlaceable::SetHeading (43e0c0) left
-    "src/Game/Control/entryexits.cpp",
-]
-# the units compiled with /FI and /Yu of EFFECT2D_PCH_HEADER, a precompiled header of 2dEffect.cpp's own that holds
-# precompiled.h's headers and then handy.h, made and used as EMPTY_PCH_HEADER is (#4399, the user's go-ahead for
-# measured .pch-list changes, 2026-12-01): with 2dEffect.cpp in libGTASA's definition order and CEffectUserList() in
-# class, RpGeometry2dEffectDestructor waits on C2dEffect::Shutdown's precompiled DESTROYATOMIC and PluginAttach on it,
-# so both come at the end of the object (6fa880, 6fa970), after CEffectUserList() and the other bodies that wait, as
-# the original's. handy.h in precompiled.h itself moves Stats.cpp's and PedGroup.cpp's code. .bss the same. Journal:
-# docs/journal/2026-12-02-*-tagb-*
-EFFECT2D_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_2deffect.h")
-EFFECT2D_PCH_UNITS = [
-    # precompiled.h's: own functions 2 out to 0 (RpGeometry2dEffectDestructor, PluginAttach) with the unit in
-    # libGTASA's order, so CEffectUserList()'s definition in 2dEffect.cpp (FAKEMATCH #4399) can go
-    "src/Game/Renderer/2dEffect.cpp",
-]
-# the units compiled with /FI and /Yu of CONTROLLERCONFIG_PCH_HEADER, a precompiled header of ControllerConfig.cpp's
-# own that holds precompiled.h's headers and then AnimBlendAssociation.h, made and used as EMPTY_PCH_HEADER is (#4405,
-# the user's go-ahead for measured .pch-list changes, 2026-12-01): its symbols put GetControllerSettingTextKeyBoard's
-# (52fe10) key symbols back where Ped.h's include of the header had them, so FAKEMATCH #4405's invented count payment
-# goes. .bss the same
-CONTROLLERCONFIG_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_controllerconfig.h")
-CONTROLLERCONFIG_PCH_UNITS = [
-    # precompiled.h's, with FAKEMATCH #4405's 44-symbol enum: 52fe10's room -7..+1; here, without it: -6..+12
-    "src/Game/Core/ControllerConfig.cpp",
-]
-# the units compiled with /FI and /Yu of TASKGOTO_PCH_HEADER, a precompiled header of TaskGoTo.cpp's own that holds
-# precompiled.h's headers and then pathfind.h, made and used as EMPTY_PCH_HEADER is (#4416, the user's go-ahead for
-# measured .pch-list changes, 2026-12-01): CPathNode::GetCoors' copy then comes between CVector2D's operator= and Ped.h's
-# copies, as the original's (667310), without FAKEMATCH #4416's four leading include lines. .bss the same
-TASKGOTO_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_taskgoto.h")
-TASKGOTO_PCH_UNITS = [
-    # precompiled.h's: 1 to 0 without the four leading include lines (GetCoors, 667310)
-    "src/Game/Task/TaskGoTo.cpp",
-]
-# the units compiled with /FI and /Yu of STATS_PCH_HEADER, a precompiled header of Stats.cpp's own that holds
-# precompiled.h's headers with menusystem.h after tag.h, made and used as EMPTY_PCH_HEADER is (FAKEMATCH #4425, the
-# user's go-ahead for measured .pch-list changes, 2026-12-01): CMenuSystem::NumMenusInUse's copy then comes between
-# CTagManager::GetNumTags's and CStuntJumpManager::GetNumStuntJumps's, as the original's (558dc0), with the unit's
-# includes as before #4425's lines. .bss the same. Journal: docs/journal/2026-12-02-*-incA-*
-STATS_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_stats.h")
-STATS_PCH_UNITS = [
-    # precompiled.h's: 0 to 0, without the IL-only Physical.h and menusystem.h lines ahead of PlayerPed.h
-    "src/Game/Core/Stats.cpp",
-]
-# the units compiled with /FI and /Yu of HANDY_PCH_HEADER, a precompiled header that holds precompiled.h's headers up to
-# TxdStore.h without matrix.h (the only one of them that brings Vector.h), then handy.h, made and used as
-# EMPTY_PCH_HEADER is (#4397, #4373, the user's go-ahead for measured .pch-list changes, 2026-12-01): a precompiled
-# inline's copy comes out where the unit's own IL passes the inline's offset in the .pch
-# (docs/symptoms/2026-11-25-1428-*), so handy.obj's GETANIMHIERARCHYFROMATOMIC copy, with its body in handy.h at
-# libGTASA's place, comes between cbsCalcMeanBSphereCenterCB and GetSkinHierarchy (734a10), and Timer.obj's
-# CTimer::UpdateVariables, which calls CMaths::Min as libGTASA's DWARF has it, comes out in place (5618d0), as the
-# original's do. .bss the same. The numbers are copies out of order (seq2), the list each came from to this one.
-# Journal: docs/journal/2026-12-02-*-tagA-*
-HANDY_PCH_HEADER = os.path.join(ROOT, "src", "Game", "precompiled_handy.h")
-HANDY_PCH_UNITS = [
-    # NO_PCH_UNITS': 0 to 0 with GETANIMHIERARCHYFROMATOMIC's body back in handy.h, which gives 1 without a .pch
-    # (GETANIMHIERARCHYFROMATOMIC itself) and under any header with Vector.h in it (frm's rule H1)
-    "src/Game/RwStuff/handy.cpp",
-    # precompiled.h's: own functions out of place 0 to 0 with UpdateVariables calling CMaths::Min, which gives 1 under
-    # precompiled.h (UpdateVariables waits to the end of the unit) and under every other header that precompiles
-    # Timer.h (frm's rule T1)
-    "src/Game/Core/Timer.cpp",
-]
 # what every compile that makes a precompiled header holds, in every process of the worktree (pch_lock)
 PCH_LOCK = "pch.lock"
 _pch_making = threading.Lock()
@@ -1031,11 +742,10 @@ def cached_path(key):
 
 
 def compiler(source):
-    """The toolchain a file of src/ is built with and its flags."""
-    relative = os.path.relpath(os.path.abspath(source), ROOT).replace(os.sep, "/")
-    if RENDERWARE not in relative.split("/"):
-        return vc7.VC7, CL_FLAGS + GAME_FLAGS
-    return vc7.VC6, CL_FLAGS + RENDERWARE_FLAGS
+    """The toolchain a file is built with and its flags: its project's MatchingToolchain and its unit's
+    AdditionalOptions and PreprocessorDefinitions (unit_settings)."""
+    settings = unit_settings(source)
+    return settings.toolchain, list(settings.flags)
 
 
 def pch_enabled():
@@ -1051,76 +761,25 @@ def pch_language(source):
 
 
 def uses_pch(source):
-    """Whether a game cl 13 file is compiled with the precompiled header: unless it's one of NO_PCH_UNITS (source: a
-    path, or one relative to the root)."""
-    relative = os.path.relpath(os.path.join(ROOT, source), ROOT).replace(os.sep, "/")
-    return relative.lower() not in {unit.lower() for unit in NO_PCH_UNITS}
+    """Whether a game cl 13 file is compiled with a precompiled header: its unit's PrecompiledHeader isn't NotUsing
+    (the no-PCH exception's units are; source: a path, or one relative to the root)."""
+    return unit_settings(source).pch != PCH_NONE
 
 
-def uses_empty_pch(source):
-    """Whether a game cl 13 file is one of EMPTY_PCH_UNITS, compiled with /Yu of EMPTY_PCH_HEADER instead of
-    precompiled.h (source: a path, or one relative to the root)."""
-    relative = os.path.relpath(os.path.join(ROOT, source), ROOT).replace(os.sep, "/")
-    return relative.lower() in {unit.lower() for unit in EMPTY_PCH_UNITS}
+def pch_forced(source):
+    """The header a unit forces in and uses the precompiled header of (Game/precompiled.h), or "" for none."""
+    return unit_settings(source).forced.replace("\\", "/")
 
 
 def second_pch_header(source):
-    """The header a game cl 13 file is compiled with /Yu of in place of precompiled.h: EMPTY_PCH_HEADER for
-    EMPTY_PCH_UNITS, MATHS_PCH_HEADER for MATHS_PCH_UNITS, TLATE_PCH_HEADER for TLATE_PCH_UNITS, PLACEABLE_PCH_HEADER
-    for PLACEABLE_PCH_UNITS, SHORT_PCH_HEADER for SHORT_PCH_UNITS, MFIRST_PCH_HEADER for MFIRST_PCH_UNITS,
-    VTIMER_PCH_HEADER for VTIMER_PCH_UNITS, ANIM_PCH_HEADER for ANIM_PCH_UNITS, STREAMING_PCH_HEADER for
-    STREAMING_PCH_UNITS, MTIMER_PCH_HEADER for MTIMER_PCH_UNITS, TASKATTACK_PCH_HEADER for TASKATTACK_PCH_UNITS,
-    COLLISION_PCH_HEADER for COLLISION_PCH_UNITS, BUILDING_PCH_HEADER for
-    BUILDING_PCH_UNITS, SCRIPT_PCH_HEADER for SCRIPT_PCH_UNITS,
-    PIPES_PCH_HEADER for PIPES_PCH_UNITS, ENTRYEXITS_PCH_HEADER for ENTRYEXITS_PCH_UNITS, EFFECT2D_PCH_HEADER for
-    EFFECT2D_PCH_UNITS, CONTROLLERCONFIG_PCH_HEADER for CONTROLLERCONFIG_PCH_UNITS,
-    TASKGOTO_PCH_HEADER for TASKGOTO_PCH_UNITS, STATS_PCH_HEADER for STATS_PCH_UNITS, HANDY_PCH_HEADER for HANDY_PCH_UNITS,
-    else None (source: a path, or one
-    relative to the root)."""
-    if uses_empty_pch(source):
-        return EMPTY_PCH_HEADER
-    relative = os.path.relpath(os.path.join(ROOT, source), ROOT).replace(os.sep, "/")
-    if relative.lower() in {unit.lower() for unit in MATHS_PCH_UNITS}:
-        return MATHS_PCH_HEADER
-    if relative.lower() in {unit.lower() for unit in TLATE_PCH_UNITS}:
-        return TLATE_PCH_HEADER
-    if relative.lower() in {unit.lower() for unit in PLACEABLE_PCH_UNITS}:
-        return PLACEABLE_PCH_HEADER
-    if relative.lower() in {unit.lower() for unit in SHORT_PCH_UNITS}:
-        return SHORT_PCH_HEADER
-    if relative.lower() in {unit.lower() for unit in MFIRST_PCH_UNITS}:
-        return MFIRST_PCH_HEADER
-    if relative.lower() in {unit.lower() for unit in VTIMER_PCH_UNITS}:
-        return VTIMER_PCH_HEADER
-    if relative.lower() in {unit.lower() for unit in ANIM_PCH_UNITS}:
-        return ANIM_PCH_HEADER
-    if relative.lower() in {unit.lower() for unit in STREAMING_PCH_UNITS}:
-        return STREAMING_PCH_HEADER
-    if relative.lower() in {unit.lower() for unit in MTIMER_PCH_UNITS}:
-        return MTIMER_PCH_HEADER
-    if relative.lower() in {unit.lower() for unit in TASKATTACK_PCH_UNITS}:
-        return TASKATTACK_PCH_HEADER
-    if relative.lower() in {unit.lower() for unit in COLLISION_PCH_UNITS}:
-        return COLLISION_PCH_HEADER
-    if relative.lower() in {unit.lower() for unit in BUILDING_PCH_UNITS}:
-        return BUILDING_PCH_HEADER
-    if relative.lower() in {unit.lower() for unit in SCRIPT_PCH_UNITS}:
-        return SCRIPT_PCH_HEADER
-    if relative.lower() in {unit.lower() for unit in PIPES_PCH_UNITS}:
-        return PIPES_PCH_HEADER
-    if relative.lower() in {unit.lower() for unit in ENTRYEXITS_PCH_UNITS}:
-        return ENTRYEXITS_PCH_HEADER
-    if relative.lower() in {unit.lower() for unit in EFFECT2D_PCH_UNITS}:
-        return EFFECT2D_PCH_HEADER
-    if relative.lower() in {unit.lower() for unit in CONTROLLERCONFIG_PCH_UNITS}:
-        return CONTROLLERCONFIG_PCH_HEADER
-    if relative.lower() in {unit.lower() for unit in TASKGOTO_PCH_UNITS}:
-        return TASKGOTO_PCH_HEADER
-    if relative.lower() in {unit.lower() for unit in STATS_PCH_UNITS}:
-        return STATS_PCH_HEADER
-    if relative.lower() in {unit.lower() for unit in HANDY_PCH_UNITS}:
-        return HANDY_PCH_HEADER
-    return None
+    """The header of src/ a game cl 13 file is compiled with /Yu of in place of the game's precompiled header
+    (MAIN_PCH): its unit's PrecompiledHeaderFile where it names another one (Game/precompiled_maths.h...), else None
+    (source: a path, or one relative to the root)."""
+    settings = unit_settings(source)
+    header = (settings.header if settings.pch == PCH_USE else settings.forced).replace("\\", "/")
+    if settings.pch == PCH_NONE or not header or header == MAIN_PCH:
+        return None
+    return os.path.join(ROOT, "src", *header.split("/"))
 
 
 def pch_text(source):
@@ -1149,10 +808,10 @@ def creator_prefix():
 
 def pch_digest(language=".cpp"):
     """The precompiled header by what it is: its text, everything of src/ its includes reach, and how it's made: for C,
-    PCH_UNIT; for C++, PCH_CREATOR's text up to its #pragma hdrstop and what that part includes. The rest of
+    its unit of ide/pch/; for C++, PCH_CREATOR's text up to its #pragma hdrstop and what that part includes. The rest of
     PCH_CREATOR isn't in the header (/Yc snapshots the compile at the pragma), so editing it doesn't recompile the game."""
     if language not in _pch_digest:
-        made_from = PCH_UNIT if language == ".c" else creator_prefix()
+        made_from = creator_text(pch_header_name(), ".c") if language == ".c" else creator_prefix()
         digest = hashlib.sha256(PCH_HEADER.encode() + made_from.encode())
         for name in re.findall(r'^\s*#\s*include\s+"([^"]+)"', PCH_HEADER, re.M):
             digest.update(inputs_digest(os.path.join(INCLUDES[0], name)))
@@ -1164,10 +823,24 @@ def pch_digest(language=".cpp"):
     return _pch_digest[language]
 
 
+def pch_header_name():
+    return "precompiled.h" if not os.environ.get("GTASA_PCH_FILE") else f"pch-{hashlib.sha256(PCH_HEADER.encode()).hexdigest()[:16]}.h"
+
+
+def creator_text(name, language):
+    """What a precompiled header (by its name in build/pch) is made from, for the cache keys: its creator unit's text
+    (pch_creator_unit), else PCH_UNIT's."""
+    creator = pch_creator_unit(os.path.join(PCH_FOLDER, name), language)
+    if creator is None:
+        return PCH_UNIT
+    with open(project_path(creator.path), "rb") as f:
+        return f.read().decode("utf-8", "replace")
+
+
 def pch_header():
     """build/pch's copy of PCH_HEADER's text, written if it isn't there or is another's: its path."""
     # the build's header is precompiled.h; an experiment's (GTASA_PCH_FILE) is named by what it is
-    name = "precompiled.h" if not os.environ.get("GTASA_PCH_FILE") else f"pch-{hashlib.sha256(PCH_HEADER.encode()).hexdigest()[:16]}.h"
+    name = pch_header_name()
     header = os.path.join(PCH_FOLDER, name)
     with _pch_lock:
         if not os.path.exists(header) or open(header).read() != PCH_HEADER:
@@ -1181,10 +854,10 @@ def pch_header():
 
 def empty_pch_digest(source):
     """source's second_pch_header by what it is: its text, everything of src/ its includes reach (as pch_digest's) and
-    PCH_UNIT, which it's made from."""
+    its unit's text, which it's made from (creator_text)."""
     text = pch_text(source)
     if text not in _pch_digest:
-        digest = hashlib.sha256(text.encode() + PCH_UNIT.encode())
+        digest = hashlib.sha256(text.encode() + creator_text(os.path.basename(second_pch_header(source)), ".cpp").encode())
         for name in re.findall(r'^\s*#\s*include\s+"([^"]+)"', text, re.M):
             digest.update(inputs_digest(os.path.join(INCLUDES[0], name)))
         _pch_digest[text] = digest.hexdigest()
@@ -1192,8 +865,8 @@ def empty_pch_digest(source):
 
 
 def empty_pch_flags(flags, source):
-    """/FI and /Yu of build/pch's copy of source's second_pch_header (EMPTY_PCH_HEADER or MATHS_PCH_HEADER, pch_flags).
-    The header is made once per set of flags by /Yc of PCH_UNIT, as C's is (make_c_pch), into build/pch."""
+    """/FI and /Yu of build/pch's copy of source's second_pch_header (pch_flags). The header is made once per set of
+    flags by /Yc of its unit of ide/pch/, as C's is (make_c_pch), into build/pch."""
     text = pch_text(source)
     name = os.path.basename(second_pch_header(source))
     header = os.path.join(PCH_FOLDER, name)
@@ -1228,7 +901,7 @@ def pch_path(flags, language):
 
 @contextlib.contextmanager
 def pch_lock():
-    """Held by every compile that makes a precompiled header (PCH_CREATOR's, PCH_UNIT's), by a thread of this process
+    """Held by every compile that makes a precompiled header (PCH_CREATOR's, ide/pch/'s), by a thread of this process
     and by one process of the worktree at a time (a lock on build/pch/pch.lock, which the system drops if the process
     dies). Under it, a header only goes into build/pch if none is there, so that no two compiles write one .pch path and
     none replaces one that another process's cl has open, which fails on Windows. Take it after _pch_lock, never
@@ -1264,10 +937,10 @@ def pch_flags(toolchain, flags, source):
     the precompiled header, as the original was built with one (#2746: it's what gives a file's .bss the original's
     order): /FI and /Yu of PCH_HEADER's text, made by /Yc with the same flags (cl ignores an /Od that the header wasn't
     made with), once per set of flags and language (a C file can't use C++'s), into build/pch. C++'s is made by
-    compiling PCH_CREATOR (compile_source), through its #pragma hdrstop, and C's from PCH_UNIT. PCH_CREATOR itself gets
-    /FI and /Yc, into PCH_MADE in the folder cl runs in. They're in the cache key (compile_key). Nothing for
-    RenderWare's VC6 files, nor for NO_PCH_UNITS. EMPTY_PCH_UNITS get the second, empty one, and MATHS_PCH_UNITS the
-    third (empty_pch_flags)."""
+    compiling PCH_CREATOR (compile_source), through its #pragma hdrstop, and C's by its unit of ide/pch/ (make_c_pch).
+    PCH_CREATOR itself gets /FI and /Yc, into PCH_MADE in the folder cl runs in. They're in the cache key (compile_key).
+    Nothing for RenderWare's VC6 files, nor for a unit whose PrecompiledHeader is NotUsing. A unit that names another
+    header gets that one (empty_pch_flags)."""
     if not pch_enabled() or toolchain != vc7.VC7 or not uses_pch(source):
         return []
     if second_pch_header(source):
@@ -1288,7 +961,8 @@ def pch_flags(toolchain, flags, source):
 
 def make_pch(flags, language, header, pch):
     """Makes the precompiled header for these flags: C++'s by compiling PCH_CREATOR with them (compile_creator, which
-    keeps the object in the compile cache, so that the build's object is that compile's), C's by /Yc of PCH_UNIT."""
+    keeps the object in the compile cache, so that the build's object is that compile's), C's by /Yc of its unit of
+    ide/pch/ (make_c_pch)."""
     if language == ".cpp":
         # the flags are compiler()'s, compile_defines' and the extra ones, in that order (compile_key)
         base = compiler(PCH_CREATOR)[1]
@@ -1315,14 +989,34 @@ def make_pch(flags, language, header, pch):
             shutil.rmtree(work, ignore_errors=True)
 
 
+def pch_creator_unit(header, language):
+    """The projects' unit that makes a precompiled header (header: build/pch's copy, named as the one of src/Game it
+    is), or None for an experiment's (GTASA_PCH_FILE), which no project has."""
+    if os.path.basename(header).startswith("pch-"):
+        return None
+    for (forced, unit_language), unit in _creators().items():
+        if unit_language == language and os.path.basename(forced) == os.path.basename(header):
+            return unit
+    return None
+
+
 def make_c_pch(flags, language, header, pch, work):
-    """C's precompiled header, by /Yc of PCH_UNIT in work, into build/pch (under pch_lock)."""
-    with open(os.path.join(work, "empty" + language), "w") as f:
-        f.write(PCH_UNIT.format(name=os.path.basename(header)))
+    """A precompiled header but the game's C++ one (C's, the projects' other headers'), by /Yc of the projects' unit
+    that makes it (ide/pch/'s, forcing in build/pch's copy of the header), else of PCH_UNIT for an experiment's, in
+    work, into build/pch (under pch_lock)."""
+    creator = pch_creator_unit(header, language)
+    if creator is None:
+        source = "empty" + language
+        with open(os.path.join(work, source), "w") as f:
+            f.write(PCH_UNIT.format(name=os.path.basename(header)))
+        forced = []
+    else:
+        source = vc7.winpath(project_path(creator.path))
+        forced = [f"/FI{vc7.winpath(header)}"]
     made = os.path.join(work, "empty.pch")
     for _ in range(LAUNCH_ATTEMPTS):
         result = vc7.run("CL.EXE", list(flags) + [f"/I{vc7.winpath(PCH_FOLDER)}"] + [f"/I{vc7.winpath(path)}" for path in INCLUDES]
-                         + ["/Yc", f"/Fp{vc7.winpath(made)}", "/Foempty.obj", "empty" + language], work)
+                         + forced + ["/Yc", f"/Fp{vc7.winpath(made)}", "/Foempty.obj", source], work)
         if LAUNCH_FAILURE not in result.stdout + result.stderr:
             break
     if result.returncode or not os.path.exists(made):
@@ -1386,7 +1080,7 @@ def compile_source(source, nonmatching=False, extra=(), output=None, cache=True)
         # PCH_CREATOR, which makes the precompiled header (pch_flags)
         base = compiler(source)[1] + compile_defines(nonmatching) + resolve_flags(extra)
         return compile_creator(flags, stem, cached, output, cache, pch_path(base, ".cpp"))
-    includes = [f"/I{vc7.winpath(path)}" for path in INCLUDES]
+    includes = [f"/I{vc7.winpath(path)}" for path in unit_settings(source).includes]
     path = os.path.join(output, stem + ".obj")
     if cache and os.path.exists(cached):
         shutil.copyfile(cached, path)
@@ -1493,14 +1187,14 @@ def draft_compile(rows, fixed):
 
 
 def compile_placed():
-    """Compiles every file of src/ config/ places a function or data of, as the matching link has them (into build/src
+    """Compiles every unit of src/ the canonical projects' Matching has (unit_sources), as the matching link has them (into build/src
     for build.py's own run, a folder of the process's own for another tool's: compile_folder), for LINK's link from
     link/gta_sa.rsp, which names their objects by their stem. A file with a draft has NONMATCHING defined. Returns
     the folder. (It also readied each object and wrote a linker script for the layout map until #4869.)"""
     rows_of = collections.defaultdict(list)
     for row in read_placed(True).values():
         rows_of[row["source"]].append(row)
-    sources = sorted(set(rows_of) | data_sources())
+    sources = unit_sources()
     paths = compile_sources([(source, draft_compile(rows_of[source], True)) for source in sources])
     failed = [source for (source, _), path in paths.items() if not path]
     if failed:

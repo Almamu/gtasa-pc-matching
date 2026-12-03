@@ -490,7 +490,7 @@ bool CTrailer::SetTowLink(CVehicle *pTractor, bool bWarpPosition)
         SetStatus(STATUS_TRAILER);
 
         m_pTowingVehicle = pTractor;
-        REGISTER_REFERENCE(m_pTowingVehicle, (CEntity **)&m_pTowingVehicle);
+        REGREF(m_pTowingVehicle, (CEntity **)&m_pTowingVehicle);
 
         pTractor->m_pVehicleBeingTowed = this;
         RegisterReference((CEntity **)&pTractor->m_pVehicleBeingTowed);
@@ -699,7 +699,7 @@ int32 CTrailer::ProcessEntityCollision(CEntity *pEntity, CColPoint *aColPoints)
                     if (pEntity->GetIsTypeVehicle() || pEntity->GetIsTypeObject())
                     {
                         m_aGroundPhysicalPtrs[i] = (CPhysical *)pEntity;
-                        REGISTER_REFERENCE(pEntity, (CEntity **)&m_aGroundPhysicalPtrs[i]);
+                        REGREF(pEntity, (CEntity **)&m_aGroundPhysicalPtrs[i]);
 
                         m_aGroundOffsets[i] = m_aWheelColPoints[i].GetPosition() - pEntity->GetPosition();
                     }

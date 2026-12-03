@@ -1325,7 +1325,7 @@ public:
     {
         m_pVehicle = pVehicle;
         if (m_pVehicle)
-            REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
+            REGREF(m_pVehicle, (CEntity **)&m_pVehicle);
     }
     virtual ~CEventLeaderEnteredCarAsDriver()  // vtable 0
     {
@@ -1513,7 +1513,7 @@ public:
     {
         m_pPed = pPed;
         if (m_pPed)
-            m_pPed->RegisterReference((CEntity **)&m_pPed);
+            REGREF(m_pPed, (CEntity **)&m_pPed);
         m_initialPause = initialPause;
         m_playAnimAtEnd = playAnimAtEnd;
     }
@@ -1543,7 +1543,7 @@ public:
         m_pVehicle = pVehicle;
         m_time = time;
         if (m_pVehicle)
-            REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
+            REGREF(m_pVehicle, (CEntity **)&m_pVehicle);
     }
     virtual ~CEventLeanOnVehicle()  // vtable 0
     {
@@ -1567,7 +1567,7 @@ public:
     {
         m_pPed = pPed;
         if (m_pPed)
-            REGISTER_REFERENCE(m_pPed, (CEntity **)&m_pPed);
+            REGREF(m_pPed, (CEntity **)&m_pPed);
         m_isPasser = isPasser;
     }
     virtual ~CEventPassObject()  // vtable 0
@@ -1591,7 +1591,7 @@ public:
         : m_pPed(pPed)
     {
         if (m_pPed)
-            REGISTER_REFERENCE(m_pPed, (CEntity **)&m_pPed);
+            REGREF(m_pPed, (CEntity **)&m_pPed);
     }
     virtual ~CEventNewGangMember()  // vtable 0
     {
@@ -1613,7 +1613,7 @@ public:
         : m_pPed(pPed)
     {
         if (m_pPed)
-            REGISTER_REFERENCE(m_pPed, (CEntity **)&m_pPed);
+            REGREF(m_pPed, (CEntity **)&m_pPed);
     }
     virtual ~CEventDontJoinPlayerGroup()  // vtable 0
     {
@@ -1641,7 +1641,7 @@ public:
         m_isLeader = isLeader;
         m_meetDist = meetDist;
         if (m_pPartner)
-            REGISTER_REFERENCE(m_pPartner, (CEntity **)&m_pPartner);
+            REGREF(m_pPartner, (CEntity **)&m_pPartner);
     }
     virtual ~CEventCreatePartnerTask()  // vtable 0
     {
@@ -1832,7 +1832,7 @@ public:
         m_pEntityMakingSound = &entityMakingSound;
         m_Volume = fVolume;
         if (m_pEntityMakingSound)
-            REGISTER_REFERENCE(m_pEntityMakingSound, &m_pEntityMakingSound);
+            REGREF(m_pEntityMakingSound, &m_pEntityMakingSound);
     }
     virtual ~CEventSoundLoud()  // vtable 0
     {
@@ -1864,7 +1864,7 @@ public:
         m_iTimeHeard = iTimeHeard;
         m_vTargetPosAtHeardTime = vTargetPosAtHeardTime;
         if (m_pEntityMakingSound)
-            REGISTER_REFERENCE(m_pEntityMakingSound, &m_pEntityMakingSound);
+            REGREF(m_pEntityMakingSound, &m_pEntityMakingSound);
         if (m_iTimeHeard == -1)
         {
             m_iTimeHeard = CTimer::GetTimeInMilliseconds();

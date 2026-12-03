@@ -89,10 +89,10 @@ def lld_link(given, clang=None):
 
 
 def clang_flags(row):
-    """config/libraries.csv's cl flags for a library of thirdparty/, as clang's: its defines, /J and /TP. The rest
-    (/O2, /G5, /Gy, /MT...) are cl's code generation, which clang's own flags stand for."""
+    """A library of thirdparty/'s cl flags as its canonical project has them (libsource.matching), as clang's: its
+    defines, /J and /TP. The rest (/O2, /G5, /Gy, /MT...) are cl's code generation, which clang's own flags stand for."""
     flags, cpp = [], False
-    for flag in row["flags"].split():
+    for flag in libsource.matching(row["library"]).flags:
         if flag.startswith("/D"):
             flags.append("-D" + flag[2:])
         elif flag == "/J":
@@ -111,11 +111,11 @@ def thirdparty_objects(compile_flags, folder, wanted):
     for library, members in sorted(wanted.items()):
         row = rows[library]
         files = libsource.files(row)
-        for flag in row["flags"].split():
-            if flag.startswith("{") and flag.endswith("}"):
-                for name, data in libsource.files(rows[flag[1:-1]]).items():
-                    if name.endswith(".h"):
-                        files.setdefault(name, data)
+        # its include folders' headers (libpng's zlib), next to its own files
+        for include in libsource.matching(library).includes:
+            for name, data in libsource.read_folder(include).items():
+                if name.endswith(".h"):
+                    files.setdefault(name, data)
         source = os.path.join(folder, library, "source")
         output = os.path.join(folder, library, "obj")
         shutil.rmtree(source, ignore_errors=True)

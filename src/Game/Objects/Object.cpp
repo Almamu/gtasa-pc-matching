@@ -361,7 +361,7 @@ Bool8 CObject::CanBeDeleted()
 void CObject::SetRelatedDummy(CDummyObject *pDummy)
 {
     m_pRelatedDummy = pDummy;
-    REGISTER_REFERENCE(pDummy, (CEntity **)&m_pRelatedDummy);
+    REGREF(pDummy, (CEntity **)&m_pRelatedDummy);
 }
 
 // Android's, with PC's own test of the car below: a forklift (530) only counts with its word at 0x86c above 0
@@ -1502,7 +1502,7 @@ void CObject::GrabObjectToCarryWithRope(CPhysical *pTarget)
 
     CRopes::aRopes[RopeIndex].ReleasePickedUpObject();
     CRopes::aRopes[RopeIndex].m_pWinchCarriedObject = pTarget;
-    REGISTER_REFERENCE(pTarget, (CEntity **)&CRopes::aRopes[RopeIndex].m_pWinchCarriedObject);
+    REGREF(pTarget, (CEntity **)&CRopes::aRopes[RopeIndex].m_pWinchCarriedObject);
 
     CRopes::aRopes[RopeIndex].m_pWinchHookObject->SetPosition(
         CRopes::aRopes[RopeIndex].m_pWinchCarriedObject->GetMatrix() *

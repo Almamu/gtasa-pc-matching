@@ -383,7 +383,7 @@ void CEscalator::AddThisOne(const CVector &ArgPoint1, const CVector &ArgPoint2, 
     SpriteSize = (Point1 - SpriteCenter).Magnitude();
 
     pOwnerEntity = pOwner;
-    REGISTER_REFERENCE(pOwner, &pOwnerEntity);
+    REGREF(pOwner, &pOwnerEntity);
 }
 
 void CEscalator::Update()

@@ -32,6 +32,11 @@
   <ImportGroup Label="ExtensionSettings">
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
+  <!-- Matching: the compiler of this project's units (tools/project.py): vc7 is VS.NET 2002's cl 13,
+       vc6 VC6 SP5 with the Processor Pack, RenderWare's -->
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">
+    <MatchingToolchain>vc6</MatchingToolchain>
+  </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Normal|Win32'">
     <OutDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2025\$(Platform)\</OutDir>
     <IntDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2025\$(Platform)\libpng\</IntDir>
@@ -42,6 +47,15 @@
     <IntDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2025\$(Platform)\libpng\</IntDir>
     <IncludePath>$(IncludePath);$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include</IncludePath>
   </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">
+    <!-- Matching: libpng 1.0.12 as RenderWare's rtpng.lib has it: VC6 SP5 with RenderWare's switches and the SDK's options, from thirdparty\prepared\ (the game's changes applied), zlib's headers from its folder. Its objects are where link/'s response files name them (libsource.py) -->
+    <ClCompile>
+      <AdditionalOptions>/O2 /Gy /GX /MT /G5 /Ob2</AdditionalOptions>
+      <PreprocessorDefinitions>PNG_USER_MEM_SUPPORTED;PNG_NO_STDIO;PNG_NO_PROGRESSIVE_READ;PNG_NO_WRITE_tIME</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)\..\..\thirdparty\zlib-1.1.3</AdditionalIncludeDirectories>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+  </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Normal|Win32'">
     <ClCompile>
       <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)\..\..\thirdparty\libpng-1.0.12;$(MSBuildProjectDirectory)\..\..\thirdparty\zlib-1.1.3;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -71,24 +85,97 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="..\..\thirdparty\libpng-1.0.12\png.c" />
-    <ClCompile Include="..\..\thirdparty\libpng-1.0.12\pngerror.c" />
-    <ClCompile Include="..\..\thirdparty\libpng-1.0.12\pngget.c" />
-    <ClCompile Include="..\..\thirdparty\libpng-1.0.12\pngmem.c" />
-    <ClCompile Include="..\..\thirdparty\libpng-1.0.12\pngread.c" />
-    <ClCompile Include="..\..\thirdparty\libpng-1.0.12\pngrio.c" />
-    <ClCompile Include="..\..\thirdparty\libpng-1.0.12\pngrtran.c" />
-    <ClCompile Include="..\..\thirdparty\libpng-1.0.12\pngrutil.c" />
-    <ClCompile Include="..\..\thirdparty\libpng-1.0.12\pngset.c" />
-    <ClCompile Include="..\..\thirdparty\libpng-1.0.12\pngtrans.c" />
-    <ClCompile Include="..\..\thirdparty\libpng-1.0.12\pngwio.c" />
-    <ClCompile Include="..\..\thirdparty\libpng-1.0.12\pngwrite.c" />
-    <ClCompile Include="..\..\thirdparty\libpng-1.0.12\pngwtran.c" />
-    <ClCompile Include="..\..\thirdparty\libpng-1.0.12\pngwutil.c" />
+    <ClCompile Include="..\..\thirdparty\libpng-1.0.12\png.c">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Matching'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\thirdparty\libpng-1.0.12\pngerror.c">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Matching'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\thirdparty\libpng-1.0.12\pngget.c">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Matching'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\thirdparty\libpng-1.0.12\pngmem.c">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Matching'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\thirdparty\libpng-1.0.12\pngread.c">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Matching'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\thirdparty\libpng-1.0.12\pngrio.c">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Matching'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\thirdparty\libpng-1.0.12\pngrtran.c">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Matching'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\thirdparty\libpng-1.0.12\pngrutil.c">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Matching'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\thirdparty\libpng-1.0.12\pngset.c">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Matching'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\thirdparty\libpng-1.0.12\pngtrans.c">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Matching'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\thirdparty\libpng-1.0.12\pngwio.c">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Matching'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\thirdparty\libpng-1.0.12\pngwrite.c">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Matching'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\thirdparty\libpng-1.0.12\pngwtran.c">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Matching'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\thirdparty\libpng-1.0.12\pngwutil.c">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Matching'">true</ExcludedFromBuild>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\thirdparty\libpng-1.0.12\png.h" />
     <ClInclude Include="..\..\thirdparty\libpng-1.0.12\pngconf.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Matching: libpng's prepared copy, upstream's with the game's changes (Normal compiles upstream's: the changes are RenderWare's x87 conversions, the same as its casts) -->
+    <ClCompile Include="..\..\thirdparty\prepared\libpng-1.0.12\png.c">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Normal'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\thirdparty\prepared\libpng-1.0.12\pngerror.c">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Normal'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\thirdparty\prepared\libpng-1.0.12\pngget.c">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Normal'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\thirdparty\prepared\libpng-1.0.12\pngmem.c">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Normal'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\thirdparty\prepared\libpng-1.0.12\pngread.c">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Normal'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\thirdparty\prepared\libpng-1.0.12\pngrio.c">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Normal'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\thirdparty\prepared\libpng-1.0.12\pngrtran.c">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Normal'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\thirdparty\prepared\libpng-1.0.12\pngrutil.c">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Normal'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\thirdparty\prepared\libpng-1.0.12\pngset.c">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Normal'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\thirdparty\prepared\libpng-1.0.12\pngtrans.c">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Normal'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\thirdparty\prepared\libpng-1.0.12\pngwio.c">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Normal'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\thirdparty\prepared\libpng-1.0.12\pngwrite.c">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Normal'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\thirdparty\prepared\libpng-1.0.12\pngwtran.c">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Normal'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="..\..\thirdparty\prepared\libpng-1.0.12\pngwutil.c">
+      <ExcludedFromBuild Condition="'$(Configuration)'=='Normal'">true</ExcludedFromBuild>
+    </ClCompile>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -1,6 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <Filter Include="asm">
+      <UniqueIdentifier>{489044B8-373C-5D55-8F49-5C79BEE94EEE}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="asm\text">
+      <UniqueIdentifier>{DE91CF19-A7CB-510B-A308-A83F5105E5A3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="asm\text_ha">
+      <UniqueIdentifier>{CB2C78A3-BC7F-5956-BB15-06C7D7D6215B}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ide">
+      <UniqueIdentifier>{0223F3FA-915E-535F-9222-1804687AF255}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ide\pch">
+      <UniqueIdentifier>{58B7E8A8-EC27-5FCB-8909-4F621A86D006}</UniqueIdentifier>
+    </Filter>
     <Filter Include="port">
       <UniqueIdentifier>{0D9E457F-29A6-57DD-B9DC-F3B26EAC7A34}</UniqueIdentifier>
     </Filter>
@@ -2479,5 +2494,79 @@
     <ClInclude Include="..\..\src\Game\win\win.h">
       <Filter>src\Game\win</Filter>
     </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="..\pch\precompiled_2deffect.cpp">
+      <Filter>ide\pch</Filter>
+    </ClCompile>
+    <ClCompile Include="..\pch\precompiled_anim.cpp">
+      <Filter>ide\pch</Filter>
+    </ClCompile>
+    <ClCompile Include="..\pch\precompiled_building.cpp">
+      <Filter>ide\pch</Filter>
+    </ClCompile>
+    <ClCompile Include="..\pch\precompiled_c.c">
+      <Filter>ide\pch</Filter>
+    </ClCompile>
+    <ClCompile Include="..\pch\precompiled_collision.cpp">
+      <Filter>ide\pch</Filter>
+    </ClCompile>
+    <ClCompile Include="..\pch\precompiled_controllerconfig.cpp">
+      <Filter>ide\pch</Filter>
+    </ClCompile>
+    <ClCompile Include="..\pch\precompiled_empty.cpp">
+      <Filter>ide\pch</Filter>
+    </ClCompile>
+    <ClCompile Include="..\pch\precompiled_entryexits.cpp">
+      <Filter>ide\pch</Filter>
+    </ClCompile>
+    <ClCompile Include="..\pch\precompiled_handy.cpp">
+      <Filter>ide\pch</Filter>
+    </ClCompile>
+    <ClCompile Include="..\pch\precompiled_maths.cpp">
+      <Filter>ide\pch</Filter>
+    </ClCompile>
+    <ClCompile Include="..\pch\precompiled_mfirst.cpp">
+      <Filter>ide\pch</Filter>
+    </ClCompile>
+    <ClCompile Include="..\pch\precompiled_mtimer.cpp">
+      <Filter>ide\pch</Filter>
+    </ClCompile>
+    <ClCompile Include="..\pch\precompiled_pipes.cpp">
+      <Filter>ide\pch</Filter>
+    </ClCompile>
+    <ClCompile Include="..\pch\precompiled_placeable.cpp">
+      <Filter>ide\pch</Filter>
+    </ClCompile>
+    <ClCompile Include="..\pch\precompiled_script.cpp">
+      <Filter>ide\pch</Filter>
+    </ClCompile>
+    <ClCompile Include="..\pch\precompiled_short.cpp">
+      <Filter>ide\pch</Filter>
+    </ClCompile>
+    <ClCompile Include="..\pch\precompiled_stats.cpp">
+      <Filter>ide\pch</Filter>
+    </ClCompile>
+    <ClCompile Include="..\pch\precompiled_streaming.cpp">
+      <Filter>ide\pch</Filter>
+    </ClCompile>
+    <ClCompile Include="..\pch\precompiled_taskattack.cpp">
+      <Filter>ide\pch</Filter>
+    </ClCompile>
+    <ClCompile Include="..\pch\precompiled_taskgoto.cpp">
+      <Filter>ide\pch</Filter>
+    </ClCompile>
+    <ClCompile Include="..\pch\precompiled_tlate.cpp">
+      <Filter>ide\pch</Filter>
+    </ClCompile>
+    <ClCompile Include="..\pch\precompiled_vtimer.cpp">
+      <Filter>ide\pch</Filter>
+    </ClCompile>
+    <MASM Include="..\..\asm\text\00401000_MD5Init.asm">
+      <Filter>asm\text</Filter>
+    </MASM>
+    <MASM Include="..\..\asm\text_ha\00c9e000_unk_c9e000.asm">
+      <Filter>asm\text_ha</Filter>
+    </MASM>
   </ItemGroup>
 </Project>

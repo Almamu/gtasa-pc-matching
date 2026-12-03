@@ -1963,10 +1963,9 @@ void CPlayerPed::Compute3rdPersonMouseTarget(bool bUseCrosshair)
     {
         if (pTarget != m_pMouseLockOnRecruitPed)
         {
-            if (m_pMouseLockOnRecruitPed)
-                CLEAN_UP_REFERENCE(m_pMouseLockOnRecruitPed, (CEntity **)&m_pMouseLockOnRecruitPed);
+            TIDYREF(m_pMouseLockOnRecruitPed, (CEntity **)&m_pMouseLockOnRecruitPed);
             m_pMouseLockOnRecruitPed = pTarget;
-            REGISTER_REFERENCE(pTarget, (CEntity **)&m_pMouseLockOnRecruitPed);
+            REGREF(pTarget, (CEntity **)&m_pMouseLockOnRecruitPed);
         }
         m_iMouseLockOnRecruitTimer = CTimer::GetTimeInMilliseconds() + 1000;
 

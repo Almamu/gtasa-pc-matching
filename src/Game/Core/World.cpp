@@ -3266,7 +3266,7 @@ void CWorld::UseDetonator(CEntity *pUser)
                 // the owner where Android has pUser: the same entity, and the original reads it back from the car
                 pVeh->pDelayedExplosionInflictor = pVeh->pBombOwner;
                 if (pVeh->pDelayedExplosionInflictor)
-                    REGISTER_REFERENCE(pVeh->pDelayedExplosionInflictor, &pVeh->pDelayedExplosionInflictor);
+                    REGREF(pVeh->pDelayedExplosionInflictor, &pVeh->pDelayedExplosionInflictor);
             }
         }
     }
@@ -3745,7 +3745,7 @@ void CWorld::ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Boo
                                 if (pVehicle->pDriver)
                                 {
                                     CPopulation::RemovePed(pVehicle->pDriver);
-                                    CLEAR_REFERENCE(pVehicle->pDriver);
+                                    TIDYREF(pVehicle->pDriver, (CEntity **)&pVehicle->pDriver);
                                     pVehicle->pDriver = NULL;
                                 }
 
@@ -3821,7 +3821,7 @@ void CWorld::ClearCarsFromArea(float MinX, float MinY, float MinZ, float MaxX, f
                         if (pVehicle->pDriver)
                         {
                             CPopulation::RemovePed(pVehicle->pDriver);
-                            CLEAR_REFERENCE(pVehicle->pDriver);
+                            TIDYREF(pVehicle->pDriver, (CEntity **)&pVehicle->pDriver);
                             pVehicle->pDriver = NULL;
                         }
 

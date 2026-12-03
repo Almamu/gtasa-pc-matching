@@ -688,12 +688,11 @@ void CReplay::ProcessPedUpdate(CPed *pPed, float Interpolation, CAddressInReplay
         *pPed->m_pMat = OldMatrix;
         if (pPacket->m_nVehicleIndex)
         {
-            if (pPed->m_pMyVehicle)
-                pPed->m_pMyVehicle->CleanUpOldReference((CEntity **)&pPed->m_pMyVehicle);
+            TIDYREF(pPed->m_pMyVehicle, (CEntity **)&pPed->m_pMyVehicle);
             pPed->m_pMyVehicle = CPools::GetVehiclePool().GetSlot(m_VehiclePoolConversion[pPacket->m_nVehicleIndex - 1]);
             if (pPed->m_pMyVehicle)
             {
-                pPed->m_pMyVehicle->RegisterReference((CEntity **)&pPed->m_pMyVehicle);
+                REGREF(pPed->m_pMyVehicle, (CEntity **)&pPed->m_pMyVehicle);
                 if (pPacket->m_nVehicleIndex)
                     pPed->m_nPedFlags.bInVehicle = true;
                 else
@@ -703,8 +702,7 @@ void CReplay::ProcessPedUpdate(CPed *pPed, float Interpolation, CAddressInReplay
         else
         {
             pPed->m_nPedFlags.bInVehicle = false;
-            if (pPed->m_pMyVehicle)
-                pPed->m_pMyVehicle->CleanUpOldReference((CEntity **)&pPed->m_pMyVehicle);
+            TIDYREF(pPed->m_pMyVehicle, (CEntity **)&pPed->m_pMyVehicle);
             pPed->m_pMyVehicle = NULL;
         }
         if (pPacket->m_nMotionAnimGroup != pPed->m_motionAnimGroup)
@@ -764,21 +762,19 @@ void CPacketTrainUpdate::Extract(CVehicle *pVehicle, float Interpolation)
     pTrain->TrainType = m_nTrainType;
     if (m_nLinkedToForward)
     {
-        if (pTrain->pLinkedToForward)
-            pTrain->pLinkedToForward->CleanUpOldReference((CEntity **)&pTrain->pLinkedToForward);
+        TIDYREF(pTrain->pLinkedToForward, (CEntity **)&pTrain->pLinkedToForward);
         pTrain->pLinkedToForward =
             (CTrain *)CPools::GetVehiclePool().GetSlot(CReplay::m_VehiclePoolConversion[m_nLinkedToForward - 1]);
         if (pTrain->pLinkedToForward)
-            pTrain->pLinkedToForward->RegisterReference((CEntity **)&pTrain->pLinkedToForward);
+            REGREF(pTrain->pLinkedToForward, (CEntity **)&pTrain->pLinkedToForward);
     }
     if (m_nLinkedToBackward)
     {
-        if (pTrain->pLinkedToBackward)
-            pTrain->pLinkedToBackward->CleanUpOldReference((CEntity **)&pTrain->pLinkedToBackward);
+        TIDYREF(pTrain->pLinkedToBackward, (CEntity **)&pTrain->pLinkedToBackward);
         pTrain->pLinkedToBackward =
             (CTrain *)CPools::GetVehiclePool().GetSlot(CReplay::m_VehiclePoolConversion[m_nLinkedToBackward - 1]);
         if (pTrain->pLinkedToBackward)
-            pTrain->pLinkedToBackward->RegisterReference((CEntity **)&pTrain->pLinkedToBackward);
+            REGREF(pTrain->pLinkedToBackward, (CEntity **)&pTrain->pLinkedToBackward);
     }
 }
 

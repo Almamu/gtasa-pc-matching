@@ -201,7 +201,7 @@ void CInformFriendsEvent::Set(CPed *pPed, CEvent *pEvent, const int iTime)
 {
     m_pPedToInform = pPed;
     if (pPed)
-        REGISTER_REFERENCE(pPed, (CEntity **)&m_pPedToInform);
+        REGREF(pPed, (CEntity **)&m_pPedToInform);
     m_pEvent = pEvent;
     m_informTime = CTimer::GetTimeInMilliseconds() + iTime;
 }
@@ -300,7 +300,7 @@ void CInformGroupEvent::Set(CPed *pPed, CPedGroup *pGroup, CEvent *pEvent, const
 {
     m_pPedWhoInformed = pPed;
     if (pPed)
-        REGISTER_REFERENCE(pPed, (CEntity **)&m_pPedWhoInformed);
+        REGREF(pPed, (CEntity **)&m_pPedWhoInformed);
     m_pPedWhoInformedGroup = pGroup;
     m_pEvent = pEvent;
     m_informTime = CTimer::GetTimeInMilliseconds() + iTime;
@@ -624,7 +624,7 @@ CEventGunShot::CEventGunShot(CEntity *pFiringEntity, CVector ShotOrigin, CVector
       m_bSilent(bSilent)
 {
     if (m_pFiringEntity)
-        REGISTER_REFERENCE(m_pFiringEntity, &m_pFiringEntity);
+        REGREF(m_pFiringEntity, &m_pFiringEntity);
 }
 
 CEventGunShot::~CEventGunShot()
@@ -725,7 +725,7 @@ CEventVehicleCollision::CEventVehicleCollision(const uint16 nPieceType, const fl
       m_iDirectionToWalkRoundCar(0)
 {
     if (m_pVehicle)
-        REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
+        REGREF(m_pVehicle, (CEntity **)&m_pVehicle);
 }
 
 CEventVehicleCollision::~CEventVehicleCollision()
@@ -752,7 +752,7 @@ CEventPedCollisionWithPed::CEventPedCollisionWithPed(const uint16 nPieceType, co
       m_iOtherPedMoveState(iOtherPedMoveState)
 {
     if (m_pOtherPed)
-        REGISTER_REFERENCE(m_pOtherPed, (CEntity **)&m_pOtherPed);
+        REGREF(m_pOtherPed, (CEntity **)&m_pOtherPed);
 }
 
 CEventPedCollisionWithPed::~CEventPedCollisionWithPed()
@@ -902,7 +902,7 @@ CEventObjectCollision::CEventObjectCollision(const uint16 nPieceType, const floa
       m_iMoveState(iMoveState)
 {
     if (m_pObject)
-        REGISTER_REFERENCE(m_pObject, (CEntity **)&m_pObject);
+        REGREF(m_pObject, (CEntity **)&m_pObject);
 }
 
 CEventObjectCollision::~CEventObjectCollision()
@@ -950,7 +950,7 @@ CEventBuildingCollision::CEventBuildingCollision(const uint16 nPieceType, const 
       m_iMoveState(iMoveState)
 {
     if (m_pBuilding)
-        REGISTER_REFERENCE(m_pBuilding, (CEntity **)&m_pBuilding);
+        REGREF(m_pBuilding, (CEntity **)&m_pBuilding);
 }
 
 CEventBuildingCollision::~CEventBuildingCollision()
@@ -1046,15 +1046,14 @@ CEventDraggedOutCar::CEventDraggedOutCar(const CVehicle *pVehicle, const CPed *p
       m_bWasDriver(bIsDriver)
 {
     if (m_pVehicle)
-        REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
+        REGREF(m_pVehicle, (CEntity **)&m_pVehicle);
     if (m_pDraggingPed)
-        REGISTER_REFERENCE(m_pDraggingPed, (CEntity **)&m_pDraggingPed);
+        REGREF(m_pDraggingPed, (CEntity **)&m_pDraggingPed);
 }
 
 CEventDraggedOutCar::~CEventDraggedOutCar()
 {
-    if (m_pVehicle)
-        m_pVehicle->CleanUpOldReference((CEntity **)&m_pVehicle);
+    TIDYREF(m_pVehicle, (CEntity **)&m_pVehicle);
     if (m_pDraggingPed)
         m_pDraggingPed->CleanUpOldReference((CEntity **)&m_pDraggingPed);
 }
@@ -1124,7 +1123,7 @@ void CPedDamageResponseCalculator::ComputeDamageResponse(CPed *pVictim, CPedDama
         if (m_pInflictor)
         {
             pVictim->pLastDamageEntity = (CEntity *)m_pInflictor;
-            REGISTER_REFERENCE(pVictim->pLastDamageEntity, &pVictim->pLastDamageEntity);
+            REGREF(pVictim->pLastDamageEntity, &pVictim->pLastDamageEntity);
             pVictim->LastDamagedTime = CTimer::GetTimeInMilliseconds();
             // the original tests whether the victim is in the player's group and ignores the result
             if (m_pInflictor->GetIsTypePed() && ((CPed *)m_pInflictor)->IsPlayer())
@@ -1339,7 +1338,7 @@ CEventDamage::CEventDamage(CEntity *pInflictor, const uint32 nTime, const eWeapo
       m_bStealthMode(false)
 {
     if (m_pInflictor)
-        REGISTER_REFERENCE(m_pInflictor, &m_pInflictor);
+        REGREF(m_pInflictor, &m_pInflictor);
     m_bWitnessedInVehicle = true;
 }
 
@@ -1367,7 +1366,7 @@ void CEventDamage::From(const CEventDamage &src)
 {
     m_pInflictor = src.m_pInflictor;
     if (m_pInflictor)
-        REGISTER_REFERENCE(m_pInflictor, &m_pInflictor);
+        REGREF(m_pInflictor, &m_pInflictor);
     m_nDamageTime = src.m_nDamageTime;
     m_eWeaponUsed = src.m_eWeaponUsed;
     m_eHitZone = src.m_eHitZone;
@@ -2232,7 +2231,7 @@ CEventDeadPed::CEventDeadPed(CPed *pDeadPed, const bool bHasDrowned, const int i
       m_iTimeOfDeath(iTimeOfDeath)
 {
     if (m_pDeadPed)
-        REGISTER_REFERENCE(m_pDeadPed, (CEntity **)&m_pDeadPed);
+        REGREF(m_pDeadPed, (CEntity **)&m_pDeadPed);
 }
 
 CEventDeadPed::~CEventDeadPed()
@@ -2247,13 +2246,12 @@ CEventGroupEvent::CEventGroupEvent(CPed *pDistressedPed, CEvent *pEvent)
       m_pEvent(pEvent)
 {
     if (m_pDistressedPed)
-        REGISTER_REFERENCE(m_pDistressedPed, (CEntity **)&m_pDistressedPed);
+        REGREF(m_pDistressedPed, (CEntity **)&m_pDistressedPed);
 }
 
 CEventGroupEvent::~CEventGroupEvent()
 {
-    if (m_pDistressedPed)
-        m_pDistressedPed->CleanUpOldReference((CEntity **)&m_pDistressedPed);
+    TIDYREF(m_pDistressedPed, (CEntity **)&m_pDistressedPed);
     delete m_pEvent;
 }
 
@@ -2323,7 +2321,7 @@ CEventPotentialGetRunOver::CEventPotentialGetRunOver(CVehicle *pThreatVehicle)
       m_pThreatVehicle(pThreatVehicle)
 {
     if (m_pThreatVehicle)
-        REGISTER_REFERENCE(m_pThreatVehicle, (CEntity **)&m_pThreatVehicle);
+        REGREF(m_pThreatVehicle, (CEntity **)&m_pThreatVehicle);
 }
 
 CEventPotentialGetRunOver::~CEventPotentialGetRunOver()
@@ -2353,7 +2351,7 @@ CEventPotentialWalkIntoVehicle::CEventPotentialWalkIntoVehicle(CVehicle *pThreat
       m_iMoveState(iMoveState)
 {
     if (m_pThreatVehicle)
-        REGISTER_REFERENCE(m_pThreatVehicle, (CEntity **)&m_pThreatVehicle);
+        REGREF(m_pThreatVehicle, (CEntity **)&m_pThreatVehicle);
 }
 
 CEventPotentialWalkIntoVehicle::~CEventPotentialWalkIntoVehicle()
@@ -2438,7 +2436,7 @@ CEventPotentialWalkIntoObject::CEventPotentialWalkIntoObject(CObject *pObject, c
       m_iMoveState(iMoveState)
 {
     if (m_pObject)
-        REGISTER_REFERENCE(m_pObject, (CEntity **)&m_pObject);
+        REGREF(m_pObject, (CEntity **)&m_pObject);
 }
 
 CEventPotentialWalkIntoObject::~CEventPotentialWalkIntoObject()
@@ -2494,7 +2492,7 @@ CEventPotentialWalkIntoPed::CEventPotentialWalkIntoPed(CPed *pOtherPed, const CV
       m_vTarget(vTarget),
       m_iMoveState(iMoveState)
 {
-    REGISTER_REFERENCE(m_pOtherPed, (CEntity **)&m_pOtherPed);
+    REGREF(m_pOtherPed, (CEntity **)&m_pOtherPed);
 }
 
 CEventPotentialWalkIntoPed::~CEventPotentialWalkIntoPed()
@@ -2550,14 +2548,13 @@ CEventVehicleHitAndRun::CEventVehicleHitAndRun(CPed *pKnockedDownPed, CVehicle *
       m_pKnockedDownPed(pKnockedDownPed),
       m_pInflictor(pInflictor)
 {
-    REGISTER_REFERENCE(m_pInflictor, (CEntity **)&m_pInflictor);
-    REGISTER_REFERENCE(m_pKnockedDownPed, (CEntity **)&m_pKnockedDownPed);
+    REGREF(m_pInflictor, (CEntity **)&m_pInflictor);
+    REGREF(m_pKnockedDownPed, (CEntity **)&m_pKnockedDownPed);
 }
 
 CEventVehicleHitAndRun::~CEventVehicleHitAndRun()
 {
-    if (m_pInflictor)
-        m_pInflictor->CleanUpOldReference((CEntity **)&m_pInflictor);
+    TIDYREF(m_pInflictor, (CEntity **)&m_pInflictor);
     if (m_pKnockedDownPed)
         m_pKnockedDownPed->CleanUpOldReference((CEntity **)&m_pKnockedDownPed);
 }
@@ -2569,14 +2566,13 @@ CEventPedEnteredMyVehicle::CEventPedEnteredMyVehicle(const CPed *pPedThatEntered
       m_pVehicle((CVehicle *)pVehicle),
       m_iTargetDoor(iTargetDoor)
 {
-    REGISTER_REFERENCE(m_pPedThatEnteredVehicle, (CEntity **)&m_pPedThatEnteredVehicle);
-    REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
+    REGREF(m_pPedThatEnteredVehicle, (CEntity **)&m_pPedThatEnteredVehicle);
+    REGREF(m_pVehicle, (CEntity **)&m_pVehicle);
 }
 
 CEventPedEnteredMyVehicle::~CEventPedEnteredMyVehicle()
 {
-    if (m_pPedThatEnteredVehicle)
-        m_pPedThatEnteredVehicle->CleanUpOldReference((CEntity **)&m_pPedThatEnteredVehicle);
+    TIDYREF(m_pPedThatEnteredVehicle, (CEntity **)&m_pPedThatEnteredVehicle);
     if (m_pVehicle)
         m_pVehicle->CleanUpOldReference((CEntity **)&m_pVehicle);
 }
@@ -2610,7 +2606,7 @@ CEventChatPartner::CEventChatPartner(const bool bIsLeader, CPed *pOtherPed)
       m_pOtherPed(pOtherPed)
 {
     if (m_pOtherPed)
-        REGISTER_REFERENCE(m_pOtherPed, (CEntity **)&m_pOtherPed);
+        REGREF(m_pOtherPed, (CEntity **)&m_pOtherPed);
 }
 
 CEventChatPartner::~CEventChatPartner()
@@ -2631,7 +2627,7 @@ CEventSexyPed::CEventSexyPed(CPed *pSexyPed)
       m_pSexyPed(pSexyPed)
 {
     if (m_pSexyPed)
-        REGISTER_REFERENCE(m_pSexyPed, (CEntity **)&m_pSexyPed);
+        REGREF(m_pSexyPed, (CEntity **)&m_pSexyPed);
 }
 
 CEventSexyPed::~CEventSexyPed()
@@ -2669,7 +2665,7 @@ CEventSexyVehicle::CEventSexyVehicle(CVehicle *pSexyVehicle)
       m_pSexyVehicle(pSexyVehicle)
 {
     if (m_pSexyVehicle)
-        REGISTER_REFERENCE(m_pSexyVehicle, (CEntity **)&m_pSexyVehicle);
+        REGREF(m_pSexyVehicle, (CEntity **)&m_pSexyVehicle);
 }
 
 CEventSexyVehicle::~CEventSexyVehicle()
@@ -2690,7 +2686,7 @@ CEventPedToChase::CEventPedToChase(CPed *pPedToChase)
       m_pPedToChase(pPedToChase)
 {
     if (m_pPedToChase)
-        REGISTER_REFERENCE(m_pPedToChase, (CEntity **)&m_pPedToChase);
+        REGREF(m_pPedToChase, (CEntity **)&m_pPedToChase);
 }
 
 CEventPedToChase::~CEventPedToChase()
@@ -2711,7 +2707,7 @@ CEventPedToFlee::CEventPedToFlee(CPed *pPedToFlee)
       m_pPedToFlee(pPedToFlee)
 {
     if (m_pPedToFlee)
-        REGISTER_REFERENCE(m_pPedToFlee, (CEntity **)&m_pPedToFlee);
+        REGREF(m_pPedToFlee, (CEntity **)&m_pPedToFlee);
 }
 
 CEventPedToFlee::~CEventPedToFlee()
@@ -2734,7 +2730,7 @@ CEventAttractor::CEventAttractor(C2dEffect *pEffect, CEntity *pEntity, bool8 for
       m_forceUse(forceUse)
 {
     if (m_pEntity)
-        REGISTER_REFERENCE(m_pEntity, &m_pEntity);
+        REGREF(m_pEntity, &m_pEntity);
 }
 
 CEventAttractor::~CEventAttractor()
@@ -2807,7 +2803,7 @@ CEventVehicleToSteal::CEventVehicleToSteal(CVehicle *pVehicle)
       m_pVehicle(pVehicle)
 {
     if (m_pVehicle)
-        REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
+        REGREF(m_pVehicle, (CEntity **)&m_pVehicle);
 }
 
 CEventVehicleToSteal::~CEventVehicleToSteal()
@@ -2849,7 +2845,7 @@ CEventAcquaintancePed::CEventAcquaintancePed(CPed *pAcquaintancePed)
       m_pAcquaintancePed(pAcquaintancePed)
 {
     if (m_pAcquaintancePed)
-        REGISTER_REFERENCE(m_pAcquaintancePed, (CEntity **)&m_pAcquaintancePed);
+        REGREF(m_pAcquaintancePed, (CEntity **)&m_pAcquaintancePed);
 }
 
 CEventAcquaintancePed::~CEventAcquaintancePed()
@@ -2950,7 +2946,7 @@ CEventVehicleThreat::CEventVehicleThreat(CVehicle *pThreatVehicle)
       m_pThreatVehicle(pThreatVehicle)
 {
     if (m_pThreatVehicle)
-        REGISTER_REFERENCE(m_pThreatVehicle, (CEntity **)&m_pThreatVehicle);
+        REGREF(m_pThreatVehicle, (CEntity **)&m_pThreatVehicle);
 }
 
 CEventVehicleThreat::~CEventVehicleThreat()
@@ -2999,9 +2995,9 @@ CEventKnockOffBike::CEventKnockOffBike(CVehicle *pVehicle, const CVector &vecSpe
       m_nExitDoor(0)
 {
     if (m_pVehicle)
-        REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
+        REGREF(m_pVehicle, (CEntity **)&m_pVehicle);
     if (m_pDraggingPed)
-        REGISTER_REFERENCE(m_pDraggingPed, (CEntity **)&m_pDraggingPed);
+        REGREF(m_pDraggingPed, (CEntity **)&m_pDraggingPed);
 }
 
 CEventKnockOffBike::CEventKnockOffBike(const CEventKnockOffBike &src)
@@ -3029,15 +3025,14 @@ void CEventKnockOffBike::From(const CEventKnockOffBike &src)
     m_bWasDriver = src.m_bWasDriver;
     m_nExitDoor = src.m_nExitDoor;
     if (m_pVehicle)
-        REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
+        REGREF(m_pVehicle, (CEntity **)&m_pVehicle);
     if (m_pDraggingPed)
-        REGISTER_REFERENCE(m_pDraggingPed, (CEntity **)&m_pDraggingPed);
+        REGREF(m_pDraggingPed, (CEntity **)&m_pDraggingPed);
 }
 
 CEventKnockOffBike::~CEventKnockOffBike()
 {
-    if (m_pVehicle)
-        m_pVehicle->CleanUpOldReference((CEntity **)&m_pVehicle);
+    TIDYREF(m_pVehicle, (CEntity **)&m_pVehicle);
     if (m_pDraggingPed)
         CLEAN_UP_REFERENCE(m_pDraggingPed, (CEntity **)&m_pDraggingPed);
 }
@@ -3288,7 +3283,7 @@ CEventGunAimedAt::CEventGunAimedAt(CPed *pAggressorPed)
       m_pAggressorPed(pAggressorPed)
 {
     if (m_pAggressorPed)
-        REGISTER_REFERENCE(m_pAggressorPed, (CEntity **)&m_pAggressorPed);
+        REGREF(m_pAggressorPed, (CEntity **)&m_pAggressorPed);
 }
 
 CEventGunAimedAt::~CEventGunAimedAt()
@@ -3487,7 +3482,7 @@ CEventVehicleDied::CEventVehicleDied(CVehicle *pDeadVehicle)
       m_pDeadVehicle(pDeadVehicle),
       m_bLeavingVehicle(false)
 {
-    REGISTER_REFERENCE(m_pDeadVehicle, (CEntity **)&m_pDeadVehicle);
+    REGREF(m_pDeadVehicle, (CEntity **)&m_pDeadVehicle);
 }
 
 CEventVehicleDied::~CEventVehicleDied()
@@ -3645,7 +3640,7 @@ CEventVehicleOnFire::CEventVehicleOnFire(CVehicle *pVehicleOnFire)
       m_pVehicleOnFire(pVehicleOnFire)
 {
     if (m_pVehicleOnFire)
-        REGISTER_REFERENCE(m_pVehicleOnFire, (CEntity **)&m_pVehicleOnFire);
+        REGREF(m_pVehicleOnFire, (CEntity **)&m_pVehicleOnFire);
 }
 
 CEventVehicleOnFire::~CEventVehicleOnFire()
@@ -3755,7 +3750,7 @@ CEventStuckInAir::CEventStuckInAir(CPed *pPed)
       m_pPed(pPed)
 {
     if (m_pPed)
-        REGISTER_REFERENCE(m_pPed, (CEntity **)&m_pPed);
+        REGREF(m_pPed, (CEntity **)&m_pPed);
 }
 
 CEventStuckInAir::~CEventStuckInAir()
@@ -3819,15 +3814,14 @@ CEventCopCarBeingStolen::CEventCopCarBeingStolen(CPed *pCriminal, CVehicle *pTar
       m_pTargetVehicle(pTargetVehicle)
 {
     if (m_pCriminal)
-        REGISTER_REFERENCE(m_pCriminal, (CEntity **)&m_pCriminal);
+        REGREF(m_pCriminal, (CEntity **)&m_pCriminal);
     if (m_pTargetVehicle)
-        REGISTER_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
+        REGREF(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
 
 CEventCopCarBeingStolen::~CEventCopCarBeingStolen()
 {
-    if (m_pCriminal)
-        CLEAN_UP_REFERENCE(m_pCriminal, (CEntity **)&m_pCriminal);
+    TIDYREF(m_pCriminal, (CEntity **)&m_pCriminal);
     if (m_pTargetVehicle)
         CLEAN_UP_REFERENCE(m_pTargetVehicle, (CEntity **)&m_pTargetVehicle);
 }
@@ -3847,15 +3841,14 @@ CEventVehicleDamage::CEventVehicleDamage(CVehicle *pVehicle, CEntity *pInflictor
       m_eWeaponUsed(weaponUsed)
 {
     if (m_pVehicle)
-        REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
+        REGREF(m_pVehicle, (CEntity **)&m_pVehicle);
     if (m_pInflictor)
-        REGISTER_REFERENCE(m_pInflictor, &m_pInflictor);
+        REGREF(m_pInflictor, &m_pInflictor);
 }
 
 CEventVehicleDamage::~CEventVehicleDamage()
 {
-    if (m_pVehicle)
-        CLEAN_UP_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
+    TIDYREF(m_pVehicle, (CEntity **)&m_pVehicle);
     if (m_pInflictor)
         CLEAN_UP_REFERENCE(m_pInflictor, &m_pInflictor);
 }
@@ -3905,7 +3898,7 @@ CEventGotKnockedOverByCar::CEventGotKnockedOverByCar(CVehicle *pVehicle)
       m_pVehicle(pVehicle)
 {
     if (m_pVehicle)
-        REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
+        REGREF(m_pVehicle, (CEntity **)&m_pVehicle);
 }
 
 CEventGotKnockedOverByCar::~CEventGotKnockedOverByCar()
@@ -3944,14 +3937,14 @@ CEventCarUpsideDown::CEventCarUpsideDown(CVehicle *pVehicle)
       m_pVehicle(pVehicle)
 {
     if (m_pVehicle)
-        REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
+        REGREF(m_pVehicle, (CEntity **)&m_pVehicle);
 }
 
 CEventCarUpsideDown::~CEventCarUpsideDown()
 {
     // The original registers the reference again here instead of cleaning it up (a bug in the game).
     if (m_pVehicle)
-        REGISTER_REFERENCE(m_pVehicle, (CEntity **)&m_pVehicle);
+        REGREF(m_pVehicle, (CEntity **)&m_pVehicle);
 }
 
 bool CEventCarUpsideDown::AffectsPed(CPed *pPed) const
@@ -4050,7 +4043,7 @@ CEventSeenPanickedPed::CEventSeenPanickedPed(CPed *pPanickedPed)
       m_pPanickedPed(pPanickedPed)
 {
     if (m_pPanickedPed)
-        REGISTER_REFERENCE(m_pPanickedPed, (CEntity **)&m_pPanickedPed);
+        REGREF(m_pPanickedPed, (CEntity **)&m_pPanickedPed);
 }
 
 CEventSeenPanickedPed::~CEventSeenPanickedPed()
@@ -4064,7 +4057,7 @@ CEventAreaCodes::CEventAreaCodes(CPed *pTargetPed)
       m_pTargetPed(pTargetPed)
 {
     if (m_pTargetPed)
-        REGISTER_REFERENCE(m_pTargetPed, (CEntity **)&m_pTargetPed);
+        REGREF(m_pTargetPed, (CEntity **)&m_pTargetPed);
 }
 
 CEventAreaCodes::~CEventAreaCodes()
@@ -4213,7 +4206,7 @@ CEventPlayerCommandToGroup::CEventPlayerCommandToGroup(const int iType, CPed *pP
       m_pPed(pPed)
 {
     if (m_pPed)
-        REGISTER_REFERENCE(m_pPed, (CEntity **)&m_pPed);
+        REGREF(m_pPed, (CEntity **)&m_pPed);
 }
 
 CEventPlayerCommandToGroup::~CEventPlayerCommandToGroup()
@@ -4282,7 +4275,7 @@ CEventDanger::CEventDanger(CEntity *pDangerousEntity, float dangerRadius)
       m_pDangerousEntity(pDangerousEntity)
 {
     if (m_pDangerousEntity)
-        REGISTER_REFERENCE(m_pDangerousEntity, &m_pDangerousEntity);
+        REGREF(m_pDangerousEntity, &m_pDangerousEntity);
     m_dangerRadius = dangerRadius;
 }
 

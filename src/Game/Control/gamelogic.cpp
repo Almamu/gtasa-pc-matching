@@ -306,7 +306,8 @@ void CGameLogic::Update()
             {
                 if (pPlayerInfo->pPed->m_pMyVehicle->pDriver == pPlayerInfo->pPed)
                 {
-                    CLEAR_REFERENCE(pPlayerInfo->pPed->m_pMyVehicle->pDriver);
+                    TIDYREF(pPlayerInfo->pPed->m_pMyVehicle->pDriver,
+                        (CEntity **)&pPlayerInfo->pPed->m_pMyVehicle->pDriver);
                     pPlayerInfo->pPed->m_pMyVehicle->pDriver = NULL;
 
                     if (pPlayerInfo->pPed->m_pMyVehicle->GetStatus() != STATUS_WRECKED)
@@ -456,7 +457,8 @@ void CGameLogic::Update()
             {
                 if (pPlayerInfo->pPed->m_pMyVehicle->pDriver == pPlayerInfo->pPed)
                 {
-                    CLEAR_REFERENCE(pPlayerInfo->pPed->m_pMyVehicle->pDriver);
+                    TIDYREF(pPlayerInfo->pPed->m_pMyVehicle->pDriver,
+                        (CEntity **)&pPlayerInfo->pPed->m_pMyVehicle->pDriver);
                     pPlayerInfo->pPed->m_pMyVehicle->pDriver = NULL;
 
                     if (pPlayerInfo->pPed->m_pMyVehicle->GetStatus() != STATUS_WRECKED)
@@ -543,7 +545,8 @@ void CGameLogic::Update()
             {
                 if (pPlayerInfo->pPed->m_pMyVehicle->pDriver == pPlayerInfo->pPed)
                 {
-                    CLEAR_REFERENCE(pPlayerInfo->pPed->m_pMyVehicle->pDriver);
+                    TIDYREF(pPlayerInfo->pPed->m_pMyVehicle->pDriver,
+                        (CEntity **)&pPlayerInfo->pPed->m_pMyVehicle->pDriver);
                     pPlayerInfo->pPed->m_pMyVehicle->pDriver = NULL;
 
                     if (pPlayerInfo->pPed->m_pMyVehicle->GetStatus() != STATUS_WRECKED)
@@ -797,7 +800,7 @@ void CGameLogic::RestorePlayerStuffDuringResurrection(CPlayerPed *pPlayerPed, CV
     pPlayerPed->m_PedAudioEntity.TurnOffJetPack();
 
     pPlayerPed->m_nPedFlags.bInVehicle = false;
-    CLEAR_REFERENCE(pPlayerPed->m_pMyVehicle);
+    TIDYREF(pPlayerPed->m_pMyVehicle, (CEntity **)&pPlayerPed->m_pMyVehicle);
     pPlayerPed->m_pMyVehicle = NULL;
 
     pPlayerPed->GetPlayerWanted()->Reset();
@@ -916,7 +919,7 @@ void CGameLogic::SetUpSkip(CVector DestCoors, float DestOrientation, bool bAfter
     SkipTimer = CTimer::GetTimeInMilliseconds();
     SkipVehicle = pSpecificVehicle;
     if (pSpecificVehicle)
-        REGISTER_REFERENCE(pSpecificVehicle, (CEntity **)&SkipVehicle);
+        REGREF(pSpecificVehicle, (CEntity **)&SkipVehicle);
     SkipToBeFinishedByScript = bScriptToFinish;
 }
 

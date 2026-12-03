@@ -1860,7 +1860,7 @@ void CPlane::DoPlaneGenerationAndRemoval()
                         {
                             pHeli->AutoPilot.Mission = CAutoPilot::MISSION_HELI_FOLLOW_ENTITY;
                             pHeli->AutoPilot.pTargetEntity = pVictimCar;
-                            REGISTER_REFERENCE(pVictimCar, &pHeli->AutoPilot.pTargetEntity);
+                            REGREF(pVictimCar, &pHeli->AutoPilot.pTargetEntity);
                             pHeli->m_nHeliFlags.bUseSearchLightOnTarget = true;
                             pHeli->AutoPilot.bWarnTargetEntity = true;
                             pHeli->AutoPilot.bLeaveAfterAWhile = true;
@@ -1874,7 +1874,7 @@ void CPlane::DoPlaneGenerationAndRemoval()
                         {
                             pHeli->AutoPilot.Mission = CAutoPilot::MISSION_HELI_FOLLOW_ENTITY;
                             pHeli->AutoPilot.pTargetEntity = pVictimPed;
-                            REGISTER_REFERENCE(pVictimPed, &pHeli->AutoPilot.pTargetEntity);
+                            REGREF(pVictimPed, &pHeli->AutoPilot.pTargetEntity);
                             pHeli->m_nHeliFlags.bUseSearchLightOnTarget = true;
                             pHeli->AutoPilot.bWarnTargetEntity = true;
                             pHeli->AutoPilot.bLeaveAfterAWhile = true;
