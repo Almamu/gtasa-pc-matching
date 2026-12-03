@@ -41,11 +41,14 @@ headers, the file's end, from config/postlink/; #4822), then the SecuROM pass.
 The link is LINK 7.0's (--link7 is still accepted and is the same): tools/link7.py links the
 objects from the checked-in response file, link/gta_sa.rsp (link7.link_response, #4816), and the script is written as
 ever only for its layout's map (below, write_script). postlink.py's passes run on LINK's exe and map for the compact exe. LINK's
-own link is the original's layout, with no order taken from anything but the sources (#3750, #4475). In place of ld's map it
-writes the script's layout as ld's map has it (link7.write_layout) where that map would be, build/obj/gta_sa.map,
-which try-func.py, bss-order.py, data-coverage.py, link7.py and ide.py read as they read ld's. With --nonmatching,
-it's link7.py --nonmatching's link of the non-matching build by LINK, in build/link7/gta_sa_nonmatching.exe, in the
-object order of the matching build's layout, so a matching build has to have been made first.
+own link is the original's layout, with no order taken from anything but the sources (#3750, #4475). The tools read
+LINK's own map of it, build/link7/gta_sa.map (linkmap.py: try-func.py's labels, the symbols files, bss-order.py,
+modernlink.py's names, #4869); the script's layout as ld's map had it (link7.write_layout, build/obj/gta_sa.map) is
+still written, for data-coverage.py, data-map.py and link7.py's measurement only, until #4869's second step retires
+them. When the compact exe doesn't match, compare says where the bytes differ and which of config/'s functions and
+data LINK's map has elsewhere (moved_rows). With --nonmatching, it's link7.py --nonmatching's link of the
+non-matching build by LINK, in build/link7/gta_sa_nonmatching.exe, from the checked-in response file as the matching
+link is, with the matching build's objects of asm/, so a matching build has to have been made first.
 
 --nonmatching links everything in src/, matching or not, with NONMATCHING defined, wherever it ends up, so what moves
 things around has to work: the import tables are LINK's, the header is the linker's own, and there's nothing
@@ -1924,15 +1927,15 @@ def link_with_link7(files, placed):
 
 
 def link_nonmatching_with_link7():
-    """--nonmatching: the non-matching build linked by LINK 7.0 (link7.py --nonmatching), in the object order of the
-    matching build's layout (build/obj/gta_sa.map, write_layout's). Returns LINK's exe."""
+    """--nonmatching: the non-matching build linked by LINK 7.0 (link7.py --nonmatching), from the checked-in response
+    file as the matching link is, with the non-matching build's objects (#4869). It links the objects of asm/ the
+    matching build assembled, so a matching build has to have been made first. Returns LINK's exe."""
     import link7
 
-    if not os.path.exists(link7.MAP):
-        sys.exit(f"{os.path.relpath(link7.MAP, ROOT)} is missing: the non-matching link by LINK takes its object order "
-                 "from the matching build's, so run tools/build.py once first")
-    link7.link(nonmatching=True)
-    return link7.NONMATCHING_OUTPUT
+    if not os.path.isdir(OBJ):
+        sys.exit(f"{os.path.relpath(OBJ, ROOT)} is missing: the non-matching link by LINK takes the objects of asm/ the "
+                 "matching build assembles, so run tools/build.py once first")
+    return link7.link_nonmatching()
 
 
 def compare(output, target, expected):
@@ -1952,7 +1955,52 @@ def compare(output, target, expected):
         # in an earlier function (dat14, 2026-11-21); this says where they are
         for where in describe_offsets(got, different):
             print(f"  {where}")
+    for line in moved_rows():
+        print(line)
     return False
+
+
+def moved_rows(limit=8):
+    """Where LINK's link put what config/ places somewhere else, for a build that doesn't match (#4869): each function
+    of config/matched/ and datum of config/data/ by its name in LINK's map (linkmap.py; a static by its object's), the
+    first `limit` of those that aren't at config/'s address, in config/'s order, and the first file of src/ that has
+    one, which is where the link's order or a size went wrong first. Nothing where the map isn't there."""
+    import archives
+    import linkmap
+
+    if not os.path.exists(linkmap.MATCHING):
+        return []
+    public, local = {}, {}
+    for symbol in linkmap.read(linkmap.MATCHING, statics=True):
+        if not linkmap.is_file(symbol):
+            continue
+        if symbol.static:
+            local.setdefault((linkmap.stem(symbol).lower(), symbol.name), symbol)
+        else:
+            public.setdefault(symbol.name, symbol)
+    moved = []
+    functions = read_rows(MATCHED)
+    rows = functions + list(read_data().values())
+    for i, row in enumerate(rows):
+        address = int(row["address"], 16)
+        stem = archives.stem(row["source"]).lower()
+        symbol = local.get((stem, row["symbol"]), public.get(row["symbol"]))
+        # a function's EH table's row in config/data/ has the function's name, which isn't the table's
+        if symbol is None or symbol.function != (i < len(functions)):
+            continue
+        at = symbol.address
+        if at != address:
+            moved.append((address, at, row))
+    if not moved:
+        return [f"everything config/ places is where it says in {os.path.relpath(linkmap.MATCHING, ROOT)}: what differs "
+                "is inside functions or data, or between them"]
+    moved.sort(key=lambda item: item[0])
+    lines = [f"{len(moved)} of config/'s {len(rows)} functions and data aren't at their address in "
+             f"{os.path.relpath(linkmap.MATCHING, ROOT)}, the first:"]
+    for address, at, row in moved[:limit]:
+        lines.append(f"  {address:x} {row['symbol']} ({row['source']}) is at {at:x} ({at - address:+#x})")
+    lines.append(f"the first file of src/ out of place: {moved[0][2]['source']}")
+    return lines
 
 
 def describe_offsets(image, offsets, limit=8):
@@ -2059,7 +2107,7 @@ def main():
     import linksymbols
 
     exes = [OUTPUT] + ([] if compact_only else [NORMAL_OUTPUT])
-    if not all([linksymbols.run(exe, linksymbols.LD_MAP) for exe in exes]):
+    if not all([linksymbols.run(exe, linksymbols.MATCHING_MAP) for exe in exes]):
         sys.exit("the exes match, but their symbols files weren't written")
     print(f"{os.path.relpath(OUTPUT, ROOT)} matches {os.path.relpath(TARGET, ROOT)} with {len(rewritten)} of "
           f"{len(table)} dual and equivalent functions from src/ through the SecuROM pass "

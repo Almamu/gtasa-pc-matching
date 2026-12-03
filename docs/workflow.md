@@ -73,7 +73,7 @@ python3 tools/build.py                 # must end in "matches"
 python3 tools/try-func.py --all        # everything accepted still compares clean
 python3 tools/build.py --nonmatching   # the drafts link
 python3 tools/check-relocation.py      # the game still moves
-python3 tools/link7.py --check-response   # link/'s response files are what config/'s layout gives
+python3 tools/link7.py --check-response   # link/'s response files are in the order config/ gives
 python3 tools/report.py --summary
 python3 tools/gen-ide.py --check       # if you added, removed or renamed a file of src/: run it without --check
 python3 tools/check-build-tools.py     # if you changed tools/
@@ -99,9 +99,11 @@ What each says:
 - `check-relocation.py` links the matching build again by LINK with a padding object after each object, and every
   byte of the moved exe has to be the original's or a pointer that moved with what it points to: the game can move,
   which the non-matching build and a mod need ([decompiling.md](decompiling.md#non-matching-builds)).
-- `link7.py --check-response` derives `link/gta_sa.rsp`, `link/weak/` and `link/lib/` from `config/`'s layout (the
-  placed functions and data, `config/aliases/`, `config/archives.csv`) and exits 1 if the checked-in ones differ: the
-  matching link reads only `link/`, so the two must agree ([linking with LINK 7.0](decompiling.md#linking-with-link-70)).
+- `link7.py --check-response` derives the objects' order of `link/gta_sa.rsp` and `link/lib/` from `config/` alone
+  (the placed functions and data, `config/libraries/`, `config/archives.csv`: no link and no map, #4869) and exits 1
+  if the checked-in ones differ, or if `config/` places nothing of a file of `src/`. The response file is what LINK
+  links by, the order's source of truth, and `config/` the independent account it's held to; `--write-response`
+  writes them after a change that moves an object on purpose ([linking with LINK 7.0](decompiling.md#linking-with-link-70)).
   It replaced `link7.py --nonmatching --check`, which compared LINK's non-matching link with GNU ld's, in #4478.
 - `gen-ide.py --check` says whether the IDE projects in `ide/` list `src/`'s files as they are now
   ([ide/README.md](../ide/README.md)). A file missing from them isn't compiled by their Normal configuration, and VS.NET

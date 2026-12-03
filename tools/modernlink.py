@@ -2,14 +2,15 @@
 
 What's linked is what link7.py --nonmatching links, with clang's objects in cl's place:
 
-- **The objects**: the reference link's inputs in link7.py's order (object_order), every file of src/ as clang compiled it
+- **The objects**: the checked-in response file's (link/gta_sa.rsp) in its order, RenderWare's archives' members where
+  the archive comes (link7.response_layout, #4869), every file of src/ as clang compiled it
   (modern.py's build/modern/obj/, by build.py's stem), src/'s three .asm files (RenderWare's x86 maths) and what's left
   in asm/ (HASP4's code and data) as ML writes them, the resources as build.py's rc.exe writes them with NONMATCHING
   defined (build/rsrc-nonmatching/gta_sa.res: the device selection dialog with the renderer's list, #4686; lld-link
   converts it itself, as cvtres would), and EXTRA_UNITS after them: the units only this build has.
 - **libjpeg, libpng and zlib** compiled by clang from thirdparty/ (their original releases, #2745) with the game's
   patches applied as libsource.py applies them, and their config/libraries.csv flags as clang's (thirdparty_objects):
-  the members the reference link linked, given as objects.
+  the members the response file and RenderWare's archives name, given as objects.
 - **The libraries** as archives, searched as LINK searches them: d3dx9.lib, DirectInput's, QuickTime's and the GUID
   libraries from deps/, the import libraries of imports.LIBRARIES (the Platform SDK's, DirectX 9's, Ogg Vorbis's and
   EAX's), DELAYIMP for /DELAYLOAD, and the C runtime last.
@@ -22,8 +23,8 @@ What's linked is what link7.py --nonmatching links, with clang's objects in cl's
 - **The renderers** (modernrender.py, #4688): the D3D9 units' objects are renamed copies, and RWMBR's OpenGL renderer
   and the dispatcher between them come after EXTRA_UNITS.
 - **The names only config/aliases/ joins**: where an object asks for a name nothing defines (a C function declared as
-  C++, a global under another name), link7.py's aliases_for gives the name defined at the address the reference link
-  sent it to, and lld-link's /ALTERNATENAME joins them, as link7.py's weak externals do for LINK. A name with no
+  C++, a global under another name), link7.py's aliases_for gives the name defined at the address the matching link
+  has it at (link7.reference_names: LINK's map, config/labels/ and config/aliases/), and lld-link's /ALTERNATENAME joins them, as link7.py's weak externals do for LINK. A name with no
   defined name at its address (an absolute symbol for LINK) is an error: it needs defining in src/.
 
 The linker is LLVM's lld-link (--lld-link, GTASA_LLD_LINK, else lld-link on the PATH: the devenv has it; else the one
@@ -151,9 +152,10 @@ def assembled(source, folder):
 
 
 def inputs(objects_folder, output, compile_flags):
-    """(objects, archives): what lld-link is given, in link7.py's order, and the archives of deps/ it searches."""
-    contributions, symbols, by_address = link7.reference_map()
-    order = link7.object_order(contributions)
+    """(objects, archives): what lld-link is given, in the checked-in response file's order (link7.response_layout,
+    #4869), and the archives of deps/ it searches."""
+    order, given_libraries = link7.response_layout()
+    symbols, by_address = link7.reference_names()
     compiled = {}
     for name in os.listdir(objects_folder):
         if name.endswith(".obj"):
@@ -161,45 +163,32 @@ def inputs(objects_folder, output, compile_flags):
     asm_sources = {source.replace("/", "_")[:-4]: source for source in link7.ASM_SOURCES}
     rows = libraries.libraries()
     wanted = collections.defaultdict(set)
-    for path in order:
-        if path.startswith("build/obj/libraries/"):
-            library = path.split("/")[3]
-            if libsource.is_source(rows[library]["path"]):
-                wanted[library].add(os.path.basename(path).split("-", 1)[1])
+    for kind, *rest in order:
+        if kind == "member":
+            wanted[rest[0]].add(rest[1])
     thirdparty = thirdparty_objects(compile_flags, os.path.join(output, "thirdparty"), wanted)
-    objects, archives, used = [], [], set()
-    resource = os.path.relpath(build.RESOURCE_OBJECT, ROOT).replace(os.sep, "/")
-    for path in order:
-        if path in link7.SKIPPED or path.startswith("build/obj/libraries/imports/"):
-            # the import tables and thunks, and the linker's own bytes: lld-link writes its own
-            continue
-        if path.startswith("build/obj/libraries/"):
-            library, member = path.split("/")[3], os.path.basename(path).split("-", 1)[1]
-            row = rows[library]
-            if libsource.is_source(row["path"]):
-                objects.append(thirdparty[library, member])
-            elif row["path"] != libraries.GENERATED:
-                archive = os.path.join(ROOT, "deps", *row["path"].split("/"))
-                if archive not in archives and archive not in CRT_LIBRARIES:
-                    archives.append(archive)
-            continue
-        if path == resource:
+    objects, used = [], set()
+    # the libraries of deps/ the response file has but the import libraries (import_libraries), DELAYIMP and the C
+    # runtime, which link() gives
+    plain = {os.path.normcase(os.path.normpath(path)) for path in import_libraries() + [DELAYIMP] + CRT_LIBRARIES}
+    archives = [path for path in given_libraries if os.path.normcase(os.path.normpath(path)) not in plain]
+    for kind, *rest in order:
+        if kind == "member":
+            objects.append(thirdparty[rest[0], rest[1]])
+        elif kind == "res":
             # the non-matching builds' resources: the device selection dialog with the renderer's choice (#4686)
             build.compile_resources(nonmatching=True)
             objects.append(os.path.join(build.RESOURCE_NONMATCHING_FOLDER, "gta_sa.res"))
-            continue
-        if not path.startswith("build/src/"):
+        elif kind == "file":
             # asm/'s: HASP4's code and data, as ML wrote them for build.py
-            objects.append(os.path.join(ROOT, path))
-            continue
-        stem = os.path.basename(path).split(".")[0]
-        if stem in asm_sources:
-            objects.append(assembled(asm_sources[stem], os.path.join(output, "asm")))
-        elif stem in compiled:
-            objects.append(compiled[stem])
-            used.add(stem)
+            objects.append(rest[0])
+        elif kind == "asm":
+            objects.append(assembled(asm_sources[rest[0]], os.path.join(output, "asm")))
+        elif rest[0] in compiled:
+            objects.append(compiled[rest[0]])
+            used.add(rest[0])
         else:
-            sys.exit(f"no object of clang's for {path} in {os.path.relpath(objects_folder, ROOT)}: run modern.py")
+            sys.exit(f"no object of clang's for {rest[0]} in {os.path.relpath(objects_folder, ROOT)}: run modern.py")
     for source in EXTRA_UNITS:
         stem = source.replace("/", "_").rsplit(".", 1)[0]
         objects.append(compiled[stem])
@@ -268,9 +257,11 @@ def without_type_servers(libraries_, output):
 
 def link(linker, objects_folder, output, compile_flags):
     """Links build/modern's objects into output/gta_sa.exe."""
-    if not os.path.exists(link7.MAP):
-        sys.exit(f"no {os.path.relpath(link7.MAP, ROOT)}: run tools/build.py first, as its link gives the objects' "
-                 "order and the names config/aliases/ joins")
+    import linkmap
+
+    if not os.path.exists(linkmap.MATCHING):
+        sys.exit(f"no {os.path.relpath(linkmap.MATCHING, ROOT)}: run tools/build.py first, as its link's map gives the "
+                 "names config/aliases/ joins")
     if not os.path.exists(os.path.join(build.RESOURCE_FOLDER, "gta_sa.res")):
         sys.exit("no build/rsrc/gta_sa.res: run tools/build.py first")
     objects, archives, symbols, by_address = inputs(objects_folder, output, compile_flags)

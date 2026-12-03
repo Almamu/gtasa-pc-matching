@@ -15,7 +15,7 @@ these it needs Python 3.8 or later with `capstone`, and `deps/` (and wine off Wi
 | Tool | What it does |
 |---|---|
 | `build.py` | The build: compiles `src/`, assembles `asm/`, links with LINK 7.0, checks the compact exe and writes the normal one, LINK's own link (`--nonmatching`, `--link-only`, `--compact`, `--ld`) |
-| `link7.py` | Links the same objects with VS.NET 2002's LINK 7.0 (`--nonmatching`; `--check-response` checks link/'s response files against config/; `--compare` measures the matching attempt against the original) |
+| `link7.py` | Links the same objects with VS.NET 2002's LINK 7.0 (`--nonmatching`, from the same response file; `--check-response` checks link/'s response files against the order config/ gives; `--compare` measures the matching attempt against the original) |
 | `ide.py` | What `ide/ide.cmd` runs for the IDE projects' Build, Rebuild and Clean, and VS.NET 2002's matching link and post-build steps |
 | `gen-ide.py` | Writes the IDE projects in `ide/` from `src/`'s file list (`--check`) |
 | `postlink.py` | The post-build step on the linked exe: builds and runs the patcher (`tools/postlink/postlink.c`, cl 13: the IAT, the delay-load names' padding, the debug records, the game's headers, the file's end, from `config/postlink/`), then the SecuROM pass; `--regenerate` writes `config/postlink/`, `--check` holds the patcher to its Python passes byte for byte |
@@ -34,6 +34,7 @@ these it needs Python 3.8 or later with `capstone`, and `deps/` (and wine off Wi
 | `modernlink.py` | `modern.py --link`'s link: the non-matching objects in link7.py's order, the libraries and resources, linked by lld-link (#4684) |
 | `modernrender.py` | `modernlink.py`'s renderers: RWMBR's OpenGL and Vulkan sets compiled for i686 Windows beside PC's D3D9 driver, their shared names prefixed per set and dispatched through a generated table (#4688, #4724) |
 | `vkspirv.py` | `modernrender.py`'s SPIR-V table for the Vulkan renderer, compiled on the host with glslc for every shader flag set the port can ask for (`reachable()`, #4728) and those `port/windows/renderer/vulkan-shaders.txt` adds (`--merge`, `--check` with the port's shader logs, #4724), packed |
+| `linkmap.py` | Reads LINK 7.0's own map of a link (`build/link7/gta_sa.map`), whose names and addresses the tools read (#4869) |
 | `linksymbols.py` | Each build's symbols file next to its exe, `address name` lines from its own map or ELF (`build/gta_sa.symbols.txt`, `build/link7/gta_sa_nonmatching.symbols.txt`, `build/modern/gta_sa.symbols.txt`, the Linux port's `gta_sa.symbols.txt`), run by `build.py`, `link7.py --nonmatching`, `modern.py --link` and the port's CMake (#4750) |
 | `export-symbols.py` | Writes the functions' and data's names, by address, for IDA, Ghidra or x64dbg, without a build (`build/gta_sa.symbols.config.txt`; `--format`, `--demangle`); `linksymbols.py` uses its names and its check for the matching build |
 

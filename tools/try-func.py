@@ -22,8 +22,8 @@ read each other's objects: build/src is only ever build.py's (docs/symptoms/2026
 SOURCE can be a .asm file, for a function that was assembly in the original (docs/decompiling.md, hand-written
 assembly): it's assembled as the build does, and compared and accepted as cl's code is.
 
-Run build.py first, as the original's bytes and labels come from its output: build/gta_sa_original.exe, the build that
-links dual functions from asm/, which is the compact exe byte for byte.
+Run build.py first, as the original's bytes and labels come from its output: build/gta_sa_original.exe, the compact
+exe byte for byte, and LINK's map of its link, build/link7/gta_sa.map, whose names are the labels (#4869).
 
 Bytes have to be the same other than what the linker fills in, and that has to be right too: each reference is followed
 to where the original's goes, a function has to go to one address everywhere, and a constant has to hold the same data.
@@ -83,6 +83,8 @@ from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_OP_REG, X86_REG_ESP
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
+import libraries
+import linkmap
 import vc7
 import coff
 import dual
@@ -92,7 +94,8 @@ MATCHED_FIELDS = [
     "address", "source", "symbol", "status", "size", "fill", "funclets", "funclet_size", "funclet_fill", "funclet_files",
 ]
 FUNCTIONS = os.path.join(build.ROOT, "config", "functions.csv")
-MAP = os.path.join(build.OBJ, "gta_sa.map")
+# LINK's map of the matching link (linkmap.py), the labels' (#4869)
+MAP = linkmap.MATCHING
 DIR32 = 6
 REL32 = 20
 # what pads a function up to the next one
@@ -115,8 +118,10 @@ DECORATED = re.compile(r"\?(\w+)@(?:(\w+)@)?@")
 PLACEHOLDER = re.compile(r"(sub|loc|unk|nullsub|unknown_libname|dummy|C(Task|Event)_[0-9A-Fa-f]+_)_")
 # a virtual known by its class and vtable slot, whose class can be checked even if its name can't
 SLOT = re.compile(r"__m[0-9A-Fa-f]+$")
-MAP_LINE = re.compile(r"\s+0x([0-9a-f]{8,16})\s+(\S+)\s*$")
-MAP_ASSIGNMENT = re.compile(r"\s+0x([0-9a-f]{8,16})\s+(\S+) = ")
+# a label's base in config/labels/ (__placed_f<address>, a function's; d, data's; x, funclets'), and a library
+# label's line (libraries.labels)
+PLACED_BASE = re.compile(r"^__placed_[fdx]([0-9a-f]+)$")
+SCRIPT_LABEL = re.compile(r'^"([^"]+)" = __placed_[fdx]?([0-9a-f]+) \+ (\d+);$')
 # an initialiser's key, and the class of the global in it, as ?gIdleCam@@3VCIdleCam@@A has
 INITIALISER_KEY = re.compile(r"_\$Ed?\[(.+)\]$")
 GLOBAL_CLASS = re.compile(r"@@[23][UV](\w+)@@")
@@ -142,40 +147,37 @@ class Original:
             m = FUNCLET.match(row["name"])
             if m:
                 self.funclets.setdefault(int(m[1], 16), []).append(int(row["address"], 16))
-        # the map leaves out a name's first underscore, and only the asm can tell if it had one. Both can be there, as
-        # _max at 404330 and the float max at 8d322c, so it's the file the address is in that says
+        # the labels by address: the names LINK's map of the matching link has (publics, then statics), as the objects
+        # name them (#4869). What the asm still has, HASP4's code and the data at c9e000, is linked from asm/ as ever,
+        # so its names are in the map as its objects have them
         public = {}
         for path in glob.glob(os.path.join(build.ROOT, "asm", "*", "*.asm")):
-            names = public.setdefault(int(os.path.basename(path)[:8], 16), set())
             with open(path, errors="replace") as f:
                 for line in f:
                     if line.startswith("public "):
-                        names.add(line.split()[1])
-        anywhere = set().union(*public.values())
-        starts = sorted(public)
+                        public.setdefault(line.split()[1], True)
         self.labels = {}
         # those that are the asm's, where the rest are compiled code's own names
         self.asm_labels = set()
-        # what the script set a name to, with the address it came to: an alias, or a label of compiled code
+        for symbol in linkmap.read(MAP, statics=True):
+            if not linkmap.is_file(symbol):
+                continue
+            names = self.labels.setdefault(symbol.address, [])
+            if symbol.name not in names:
+                names.append(symbol.name)
+            if symbol.name in public:
+                self.asm_labels.add(symbol.name)
+        # what build.py's linker script set a name to, with the address it came to (config/labels/ and the libraries'
+        # labels, by the base of the slot they're in), which no object defines: an asm label in compiled code
         self.assigned = {}
-        with open(MAP, errors="replace") as f:
-            for line in f:
-                m = MAP_LINE.match(line)
-                if m and not m[2].startswith(("__placed_", "0x")):
-                    address = int(m[1], 16)
-                    i = bisect.bisect_right(starts, address) - 1
-                    own = public[starts[i]] if i >= 0 else set()
-                    # a name of compiled code is cl's, which only C's start with an underscore
-                    if m[2] in own or ("_" + m[2] not in own and (m[2] in anywhere or m[2].startswith("?"))):
-                        name = m[2]
-                    else:
-                        name = "_" + m[2]
-                    self.labels.setdefault(address, []).append(name)
-                    if name in anywhere:
-                        self.asm_labels.add(name)
-                m = MAP_ASSIGNMENT.match(line)
-                if m:
-                    self.assigned.setdefault(m[2], int(m[1], 16))
+        for row in build.read_rows(build.LABELS):
+            m = PLACED_BASE.match(row["base"])
+            if m:
+                self.assigned.setdefault(row["label"], int(m[1], 16) + int(row["offset"]))
+        for line in libraries.labels():
+            m = SCRIPT_LABEL.match(line)
+            if m:
+                self.assigned.setdefault(m[1], int(m[2], 16) + int(m[3]))
         self.addresses = sorted(self.labels)
         self.where = {}
         for address, names in self.labels.items():

@@ -4572,6 +4572,27 @@ ahead of them). Each member is named by its path (`..\src\src_RenderWare_..._bac
 archives.py's bare `baclump.obj`: LINK's exes are the same bytes either way. `--check-response` derives link/lib/
 too. libjpeg's, libpng's and zlib's objects are still libsource.py's.
 
+**The tools read LINK's own map (lk10, 2026-12-03, #4869, first step).** build/link7/gta_sa.map, LINK's /MAP of the
+matching link, is what the tools read for names and addresses (`tools/linkmap.py`), where they read the script's
+layout map (build/obj/gta_sa.map) before: try-func.py's labels (the publics and statics as the objects name them, with
+config/labels/'s by their slot's base for what the script set), the compact and normal exes' symbols files and
+export-symbols.py's check (linksymbols.py: config/'s names first, then LINK's publics but those the script used to
+set, config/aliases/'s uncontested names, config/labels/'s labels and the libraries' labels, and LINK's own
+delay-load names; byte for byte the file it was, 24,926 lines), bss-order.py, and modernlink.py's names
+(`link7.reference_names`). The non-matching link (`link7.py --nonmatching`, `build.py --nonmatching`) and modernlink.py
+take their objects' order from the checked-in response file (`link7.link_nonmatching`, `link7.response_layout`), with
+the non-matching objects in cl's matching ones' place, RenderWare's archives too. **The response file is the order's
+source of truth**: what LINK links by. `link7.py --check-response` no longer links: it derives the objects' order
+from config/ alone (`config_order`: each object by its first function of its own in config/matched/, cl's objects
+saying which are inline copies, else after the object whose matched, data or library contributions come just before
+its own in an output section, as object_order did with the layout map) and link/lib/ from config/archives.csv, and
+fails where the checked-in files differ, or where config/ places nothing of a file of src/. It gives the same order
+as the layout map's object_order did, all 413 objects on LINK's command line, in about 2 seconds. A compact exe that
+doesn't match now also gets the first functions and data of config/ that LINK's map has elsewhere, and the first
+file of src/ with one (`build.moved_rows`), besides its differing bytes. The script, its layout map, the thunks'
+object and the import tables' are still written, for data-coverage.py, data-map.py and link7.py's measurement only;
+the second step removes them.
+
 ## What can't be checked yet
 
 - **The end of a vtable.** Entries are followed as far as the class declares them, so a class with fewer virtuals than

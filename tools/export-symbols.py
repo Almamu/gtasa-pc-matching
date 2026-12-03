@@ -9,8 +9,9 @@ for the compact gta_sa.exe 1.0, the project's base, whose image base is 0x400000
 to be built for it, but the check below needs a build. The names come from what the build places by: config/matched/ (the functions compiled from src/, by cl's
 name for them), config/data/ (the data compiled from src/), config/libraries/ (library code and data, by the library's
 own symbol) and config/functions.csv (the rest, by the name asm/ has for it). Where two say something of one address,
-that order is the order they win in. When build/obj/gta_sa.map is there (build.py has run), each name the map lists
-has to be where it says, or nothing is written: the list can't drift from the exe.
+that order is the order they win in. When build/link7/gta_sa.map, LINK's map of the matching link, is there (build.py
+has run), each name it has has to be where it says, or nothing is written: the list can't drift from the
+exe.
 
 Names are the linker's: cl's decorated C++ names (`?Init@CGame@@SA_NPBD@Z`), as a PDB would have them, which IDA,
 Ghidra and x64dbg all demangle themselves; a C name loses the underscore cl adds (`_RwEngineInit` is `RwEngineInit`).
@@ -30,7 +31,7 @@ source, so they're left out too unless --literals.
 --format x64dbg writes an x64dbg script of `lbl address, "name"` lines. The default output is
 build/gta_sa.symbols.config.txt (build/gta_sa.symbols.ghidra.txt, build/gta_sa.symbols.x64dbg.txt for the others).
 Nothing the build makes is changed: build/gta_sa.symbols.txt is build.py's, which tools/linksymbols.py writes on every
-build from these names, checked as here, and the other names ld's map has (#4750).
+build from these names, checked as here, and the other names LINK's map has (#4750, #4869).
 """
 import csv
 import glob
@@ -42,7 +43,8 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG = os.path.join(ROOT, "config")
-MAP = os.path.join(ROOT, "build", "obj", "gta_sa.map")
+# LINK's map of the matching link (linkmap.py)
+MAP = os.path.join(ROOT, "build", "link7", "gta_sa.map")
 
 # IDA's names for what it couldn't name, and the asm's for funclets and stubs: an address, not a name
 PLACEHOLDER = re.compile(r"^(sub|nullsub|j_sub|loc|locret|unk|byte|word|dword|qword|off|flt|dbl|stru|asc|algn|"
@@ -66,7 +68,7 @@ def linker_name(symbol):
 
 
 def map_name(symbol):
-    """A COFF symbol as ld's map lists it, without its first underscore."""
+    """A COFF symbol as the map check compares it (check_map), without its first underscore, as ld's map listed it."""
     return symbol[1:] if symbol.startswith("_") else symbol
 
 
@@ -109,17 +111,19 @@ def collect(literals):
 
 
 def check_map(found, path=MAP):
-    """Every name the map lists where the map has it, or the reasons it isn't."""
+    """Every name LINK's map has where the map has it, or the reasons it isn't: at an address the map has it at, as a
+    public or as a static (two objects can each have a static of one name, as Entity.cpp's and Vehicle.cpp's
+    SetCompAlphaCB). A name is compared as map_name gives it, without a COFF name's first underscore."""
     if not os.path.exists(path):
         print(f"no {os.path.relpath(path, ROOT)}: not checked against the link (run tools/build.py first to check)")
         return []
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import linkmap
+
     listed = {}
-    with open(path, errors="replace") as f:
-        for line in f:
-            # a symbol an input section defines (not one of the script's own assignments)
-            m = re.match(r"^ {16}0x([0-9a-f]{8,16}) {16}(\S+)\s*$", line)
-            if m:
-                listed.setdefault(m[2], set()).add(int(m[1], 16))
+    for symbol in linkmap.read(path, statics=True):
+        if linkmap.is_file(symbol):
+            listed.setdefault(map_name(symbol.name), set()).add(symbol.address)
     wrong = [f"{name} is at {address:08x} here and at {', '.join(f'{a:08x}' for a in sorted(listed[listed_as]))} "
              "in the map"
              for address, (name, listed_as, _) in sorted(found.items())

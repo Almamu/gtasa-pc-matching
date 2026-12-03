@@ -272,18 +272,21 @@ def make_copy():
 
 
 def original_addresses(source):
-    """Each symbol's address in the matching build's map, the original's for what's linked where it was: a static's by
-    its __local_ name."""
-    path = os.path.join(build.OBJ, "gta_sa.map")
-    found = {}
-    if os.path.exists(path):
-        for line in open(path, errors="replace"):
-            m = re.match(r"\s+0x([0-9a-f]{8,16})\s+(\S+)", line)
-            if m:
-                found.setdefault(m[2], int(m[1], 16))
-    stem = os.path.relpath(os.path.abspath(source), vc7.ROOT).replace(os.sep, "_").replace("/", "_").rsplit(".", 1)[0]
-    prefix = f"__local_{stem}_"
-    return {**{name[len(prefix):]: a for name, a in found.items() if name.startswith(prefix)}, **found}
+    """Each symbol's address in LINK's map of the matching link (linkmap.py), the original's, as the objects name them:
+    the file's own statics first, then every public name (#4869)."""
+    import linkmap
+
+    found, local = {}, {}
+    if os.path.exists(linkmap.MATCHING):
+        stem = os.path.relpath(os.path.abspath(source), vc7.ROOT).replace(os.sep, "_").replace("/", "_").rsplit(".", 1)[0]
+        for symbol in linkmap.read(linkmap.MATCHING, statics=True):
+            if not linkmap.is_file(symbol):
+                continue
+            if not symbol.static:
+                found.setdefault(symbol.name, symbol.address)
+            elif linkmap.stem(symbol).lower() == stem.lower():
+                local.setdefault(symbol.name, symbol.address)
+    return {**found, **local}
 
 
 def compile_logged(options):

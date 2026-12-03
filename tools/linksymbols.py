@@ -20,15 +20,17 @@ link placed it at, so at run time each address moves by (actual base - that base
 
 Where the addresses come from, the exe's kind deciding:
 
-- **a PE exe with ld's map** (the matching build, build/obj/gta_sa.map; tools/build.py runs this for
-  build/gta_sa.exe and build/gta_sa_normal.exe, which have every symbol at the same address: the normal exe is LINK's
-  own link, which is the compact exe's layout, without postlink.py's passes);
+- **a PE exe of the matching link** (build/gta_sa.exe and build/gta_sa_normal.exe, which tools/build.py runs this for,
+  and link7.py --matching's two): LINK's map of that link, build/link7/gta_sa.map, which both have every symbol at
+  the same address of (the normal exe is LINK's own link, the compact exe that link after postlink.py's passes):
+  config/'s names first, checked against the map as export-symbols.py checks them, then the map's other public
+  names, but those build.py's linker script used to set (#4869);
 - **a PE exe with an MSVC-style map**, LINK 7.0's (link7.py --nonmatching, build/link7/gta_sa_nonmatching.map) or
   lld-link's (modern.py --link, build/modern*/gta_sa.map): its public and static symbols, Rva+Base;
 - **an ELF executable** (the Linux port's, i386 or x86-64): its own symbol table, every FUNC and OBJECT symbol
   defined in a section. No map needed.
 
-The map given is the exe's own: --map defaults to <exe without .exe>.map, and build/obj/gta_sa.map for build/'s two.
+The map given is the exe's own: --map defaults to <exe without .exe>.map, and build/link7/gta_sa.map for build/'s two.
 
 Names are the linker's, as export-symbols.py writes them: cl's and clang's decorated C++ names as they are, a C name
 without the underscore its COFF symbol has (`_RwEngineInit` is `RwEngineInit`, `_Foo@8` is `Foo@8`), the asm's
@@ -40,6 +42,7 @@ names with a `$`, cl's string and float constants (`??_C@`, `__real@`), and the 
 Anything wrong (no map, an exe or map it can't read, nothing found) ends it with an error, and the build that ran
 it says the symbols file wasn't written.
 """
+import collections
 import hashlib
 import importlib.util
 import os
@@ -47,8 +50,10 @@ import re
 import struct
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LD_MAP = os.path.join(ROOT, "build", "obj", "gta_sa.map")
+# LINK's map of the matching link, which the compact and normal exes have as theirs (linkmap.py)
+MATCHING_MAP = os.path.join(ROOT, "build", "link7", "gta_sa.map")
 
 _spec = importlib.util.spec_from_file_location("export_symbols", os.path.join(ROOT, "tools", "export-symbols.py"))
 export_symbols = importlib.util.module_from_spec(_spec)
@@ -56,8 +61,11 @@ _spec.loader.exec_module(export_symbols)
 
 # the linker's own names, not the game's
 LINKER = re.compile(r"^(_?_imp_|_?__IMPORT_DESCRIPTOR_|_?__NULL_IMPORT_DESCRIPTOR|\x7f)|_NULL_THUNK_DATA$")
-# ld's map: a symbol an input section defines (not one of the script's own assignments)
-LD_LINE = re.compile(r"^ {16}0x([0-9a-f]{8,16}) {16}(\S+)\s*$")
+# what LINK writes for /DELAYLOAD besides the import tables LINKER has: its helper's tail merges, the DLLs' names, the
+# descriptors' end and the delay-load tables' ends (\177 as LINK's map spells the byte)
+LINK_OWN = re.compile(r"^(__tailMerge_|__sz_|__NULL_DELAY_IMPORT_DESCRIPTOR$|\\177)|_NULL_THUNK_DATA_DL[ABN]$")
+# libraries.labels' lines: the name a line sets
+SCRIPT_NAME = re.compile(r'^"([^"]+)" = ')
 # LINK's and lld-link's: section:offset, name, Rva+Base, flags, object
 MSVC_LINE = re.compile(r"^ ([0-9a-f]{4}):([0-9a-f]{8})\s+(\S+)\s+([0-9a-f]{8,16})(?: f)?(?: i)?\s+(\S.*)$")
 
@@ -109,26 +117,43 @@ def pe_identity(data):
     return arch, base, moves
 
 
-def ld_map_symbols(path):
-    """{address: [name]} from ld's map. For the matching build's (build/obj/gta_sa.map), what it places by first
-    (export-symbols.py's names, from config/: ld's map hasn't the asm's names, which are local to their objects), which
-    have to be where the map says they are, then every other name the map lists, at an address none of those names.
-    ld's PE map lists a COFF symbol without its first underscore (a C++ name has none to lose)."""
-    found = {}
-    if os.path.abspath(path) == LD_MAP:
-        placed = export_symbols.collect(False)
-        found = {address: [name] for address, (name, _, _) in placed.items()}
-        wrong = export_symbols.check_map(placed, path)
-        if wrong:
-            raise Failure("\n".join(wrong[:20]) + f"\n{len(wrong)} names aren't where the build puts them")
-    with open(path, errors="replace") as f:
-        for line in f:
-            m = LD_LINE.match(line)
-            if m and not m[2].startswith("__local_"):
-                # (build.py's name for a static of src/, __local_<stem>_<name>, isn't one the source has)
-                name = coff_name(m[2] if m[2].startswith("?") else "_" + m[2])
-                if name:
-                    found.setdefault(int(m[1], 16), [name])
+def script_names():
+    """The names build.py's linker script set rather than an object defined: config/aliases/'s names with one label
+    (one with two is contested, which the script left to each object's references), config/labels/'s labels and the
+    libraries' labels (libraries.labels). The layout map it wrote until #4869 listed those only as the script's
+    assignments, so the symbols file had none of them; they're left out of LINK's map's names as well, which keeps
+    the file what it was. #4869's follow-up gives back those that are the sources' own definitions."""
+    import build
+    import libraries
+
+    labels = collections.defaultdict(set)
+    for row in build.read_rows(build.ALIASES):
+        labels[row["name"]].add(row["label"])
+    names = {name for name, found in labels.items() if len(found) == 1}
+    names.update(row["label"] for row in build.read_rows(build.LABELS))
+    names.update(m[1] for m in (SCRIPT_NAME.match(line) for line in libraries.labels()) if m)
+    return names
+
+
+def matching_map_symbols(path):
+    """{address: [name]} for the matching link (build/link7/gta_sa.map, LINK's map, which the compact and normal exes
+    share): what the build places by first (export-symbols.py's names, from config/), which have to be where LINK's map
+    says they are, then every other public name the map has, one an address, at an address none of those names,
+    leaving out the names the script set (script_names) and LINK's own (the delay-load helper's and tables')."""
+    import linkmap
+
+    placed = export_symbols.collect(False)
+    found = {address: [name] for address, (name, _, _) in placed.items()}
+    wrong = export_symbols.check_map(placed, path)
+    if wrong:
+        raise Failure("\n".join(wrong[:20]) + f"\n{len(wrong)} names aren't where the build puts them")
+    skipped = script_names()
+    for symbol in linkmap.read(path):
+        if not linkmap.is_file(symbol) or symbol.name in skipped or LINK_OWN.search(symbol.name):
+            continue
+        name = coff_name(symbol.name)
+        if name:
+            found.setdefault(symbol.address, [name])
     return found
 
 
@@ -212,12 +237,17 @@ def write(exe, map_path=None, output=None, demangle=True, quiet=False):
         kind, placement = "PE", "relocatable" if moves else "fixed"
         if not map_path:
             own = stem + ".map"
-            map_path = own if os.path.exists(own) else LD_MAP
+            map_path = own if os.path.exists(own) else MATCHING_MAP
         if not os.path.exists(map_path):
             raise Failure(f"no {map_path}, the link's map, to read the symbols from")
         with open(map_path, errors="replace") as f:
             head = f.read(4096)
-        found = msvc_map_symbols(map_path) if "Preferred load address" in head else ld_map_symbols(map_path)
+        if "Preferred load address" not in head:
+            raise Failure(f"{map_path} isn't a map of LINK's or lld-link's")
+        if os.path.abspath(map_path) == MATCHING_MAP:
+            found = matching_map_symbols(map_path)
+        else:
+            found = msvc_map_symbols(map_path)
     if not found:
         raise Failure(f"no symbols found for {exe}")
     readable = {}
