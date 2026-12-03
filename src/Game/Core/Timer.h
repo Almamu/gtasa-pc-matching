@@ -45,9 +45,14 @@ public:
     // the member, ahead of GetTimeStep as libGTASA's DWARF has them (Timer.h:83, GetTimeStep :90; none of its 90
     // inlined instances nests GetTimeStep): carai.cpp's run has this copy (41bd30) ahead of GetTimeStep's (41bd50),
     // which a call to GetTimeStep turns round (#4475).
-    // FAKEMATCH (#4823): the explicit cast is invented. It's one compiler temporary, which
-    // CTaskSimpleGunControl::ProcessPed (625270) needs for its MagnitudeSqr's z,x,y operand order (op's T512 on #4475).
-    // Without the cast that order is x,y,z.
+    // The explicit cast is libGTASA's (was FAKEMATCH #4823): in its inlined instances (CGangWars::Update's three, rows
+    // Timer.h:83) the conversion is at column 65, the multiply at 74, ms_fTimeStep at 77 and the divide at 90. clang
+    // puts a conversion at its operand's first column, so the converted value is a bracketed `(1000.0f * (ms_fTimeStep
+    // / 50.0f))` starting 9 columns past where `return ` ends (GetTimeInMilliseconds' member, :76, starts 1 past it),
+    // room for `(uint32) `. GetTimeElapsedInMillisecondsNonClipped's rows (:87, CTheScripts::Process) have the same
+    // shape 10 columns on, its name's extra length. Android's text has no cast. The cast is one compiler temporary,
+    // which CTaskSimpleGunControl::ProcessPed (625270) needs for its MagnitudeSqr's z,x,y operand order (op's T512 on
+    // #4475); without it that order is x,y,z.
     static uint32 GetTimeElapsedInMilliseconds() { return (uint32)((ms_fTimeStep / TIMER_STEPS_PER_SECOND) * 1000.0f); }
     static float GetTimeElapsedInSeconds() { return GetTimeElapsedInMilliseconds() / 1000.0f; }
     // the member, as Android's: script.cpp's run has this copy (4633b0) and no GetTimeStepInSecondsNonClipped (the

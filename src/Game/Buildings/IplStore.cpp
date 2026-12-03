@@ -4,7 +4,8 @@
 // first parses Placeable.h (through CutsceneObject.h) past CVector2D(CVector)'s offset in the maths .pch
 // (build.MATHS_PCH_UNITS), so CSimpleTransform::GetTranslate (404380) comes after it and ahead of CMatrix::GetTranslate
 // (404390), and CPlaceable::GetPosition (4043a0) ahead of GetLodDistanceUnscaled (4043b0), as the original's run has
-// them. None of Android's own include lines does it from here (lk1, #4475)
+// them. None of Android's own include lines does it from here (lk1, #4475), and libGTASA's IplStore.cpp has no
+// Pad.h in its line table's files, so the tag stays: readable, accepted (fm1, 2026-12-03)
 #include "../Core/Pad.h"
 #include "../Objects/CutsceneObject.h"
 #include "Building.h"

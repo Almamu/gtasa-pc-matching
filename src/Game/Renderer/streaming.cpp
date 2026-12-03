@@ -28,6 +28,9 @@
 // reach Camera.h, which this unit parses itself (rule E1). Camera.h reads it a few lines later anyway. With it, the
 // stub's key is about 7,115. CBoundingBox::GetBoundRadius's copy (406d40) comes after CVector's (406d20) because
 // ColModel.h defines it after CColModel (FAKEMATCH #4863)
+// Android's own lines ahead of Camera.h with no copy in the run (IplStore.h, ColStore.h, pathfind.h, record.h, in its
+// order), here instead, still leave the stub ahead of math.h's copies, and libGTASA's streaming.cpp has nothing with a
+// body ahead of its first function, so the tag stays: readable, accepted (fm1, 2026-12-03)
 #include "../Core/Placeable.h"
 void EmptyStreamingFunction0() // real name unknown: an empty function nothing calls (was nullsub_212)
 {
