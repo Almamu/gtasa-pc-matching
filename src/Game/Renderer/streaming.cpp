@@ -2011,6 +2011,26 @@ void CStreaming::MakeSpaceFor(int32 bytes)
     }
 }
 
+#if defined(GTA_FIXES)
+#include "fluff.h"
+
+// An escalator's owner deletes the escalator's step objects with its RwObject (CEntity::DeleteRwObject ->
+// RemoveEscalatorsForEntity -> CEscalator::SwitchOff). AddEntity's eviction runs inside CreateRwObject, so when it picks
+// an owner while one of that owner's steps is the entity being created (CRenderer::SetupMapEntityVisibility re-creating
+// a step's RwObject near the escalator), the step is deleted under its own CreateRwObject, which then reads its NULL
+// m_pRwObject (#4860)
+static bool EntityOwnsActiveEscalator(CEntity *pEntity)
+{
+    for (Int32 C = 0; C < NUM_ESCALATORS; C++)
+    {
+        if (CEscalators::aArray[C].bUsed && CEscalators::aArray[C].bActive &&
+            CEscalators::aArray[C].pOwnerEntity == pEntity)
+            return true;
+    }
+    return false;
+}
+#endif
+
 CLink<CEntity *> *CStreaming::AddEntity(CEntity *pEntity)
 {
     if (pEntity->GetIsTypePed() || pEntity->GetIsTypeVehicle())
@@ -2022,7 +2042,13 @@ CLink<CEntity *> *CStreaming::AddEntity(CEntity *pEntity)
         CLink<CEntity *> *pLastLink = ms_rwObjectInstances.GetLast()->GetPrevious();
         while (pLastLink != ms_rwObjectInstances.GetFirst())
         {
+#if defined(GTA_FIXES)
+            // never an escalator's owner with its steps out: deleting its RwObject deletes them, perhaps pEntity
+            if (!pLastLink->item->m_nFlags.bImBeingRendered && !pLastLink->item->m_nFlags.bStreamingDontDelete &&
+                !EntityOwnsActiveEscalator(pLastLink->item))
+#else
             if (!pLastLink->item->m_nFlags.bImBeingRendered && !pLastLink->item->m_nFlags.bStreamingDontDelete)
+#endif
             {
                 pLastLink->item->DeleteRwObject();
                 break;
