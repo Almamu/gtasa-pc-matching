@@ -7,9 +7,9 @@ usage: count-windows.py                      every count-fragile function, shift
        count-windows.py --only Camera.cpp    the units whose path has this in it
        count-windows.py --jobs 2             how many try-func runs at once (default 2)
        count-windows.py --reads Core/Pad.h   only list the fragile units whose includes reach that header (no compile)
-       count-windows.py --shifts -2:2 --check config/count-windows.csv
+       count-windows.py --shifts -2:2 --check tools/count-windows.csv
                                              exit 1 if a window is narrower than the file's (verify.yml's gate)
-       count-windows.py --shifts -2:2 --write config/count-windows.csv
+       count-windows.py --shifts -2:2 --write tools/count-windows.csv
                                              write the windows measured, for --check
 
 A shift of +N is N - 1 `extern int` declarations force-included ahead of the unit (`try-func.py --flags /FI...`: the
@@ -26,7 +26,7 @@ top-of-file shift is an approximation: check the result with try-func.
 --reads walks each unit's `#include "..."` lines (relative to the including file, then src/, case-insensitive), as only
 the units that read a header can be moved by it (docs/symptoms/2026-11-19-1828-*).
 
---check fails if a function doesn't match at 0, or reaches fewer shifts either way than config/count-windows.csv
+--check fails if a function doesn't match at 0, or reaches fewer shifts either way than tools/count-windows.csv
 (address, down, up) gives it, which is main's room within the same shifts: a pull request may widen a window but not
 narrow one. One that has to (by the maintainer's ruling) writes the file again with --write in the same pull request,
 where review sees it.

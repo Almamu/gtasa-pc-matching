@@ -1005,7 +1005,7 @@ def compact_passes(patcher):
     its exe, from the root) and the SecuROM pass, the compact exe copied as build\\gta_sa.exe."""
     return [f'cd /d "{PROJECT_DIR}{UP[:-1]}"',
             f"copy /y {LINK_FOLDER}\\gta_sa.exe build\\gta_sa_normal.exe",
-            f"{patcher} {LINK_FOLDER}\\gta_sa.exe {LINK_FOLDER}\\gta_sa_compact.exe config",
+            f"{patcher} {LINK_FOLDER}\\gta_sa.exe {LINK_FOLDER}\\gta_sa_compact.exe tools\\postlink",
             # the SecuROM pass's Python, as matching.targets finds one: GTASA_PYTHON, else the py launcher, else python
             "set GTASA_PY=python",
             "where py >nul 2>nul",
@@ -1602,7 +1602,7 @@ def matching_targets(paths):
         "     RC, LIB and LINK 7.0), each unit with build.py's flags and precompiled header, in place of the Makefile",
         "     project's Build, Rebuild and Clean. The compiles run in parallel, GtasaJobs at once (MSBuild's node count:",
         "     msbuild -m, or Visual Studio's maximum number of parallel project builds). LINK's exe is",
-        "     build\\gta_sa_normal.exe; build\\gta_sa.exe, the compact exe (config\\gta_sa.sha256), is the patcher's",
+        "     build\\gta_sa_normal.exe; build\\gta_sa.exe, the compact exe (link\\gta_sa.sha256), is the patcher's",
         "     (tools\\postlink\\postlink.c, built here with cl 13 and LINK 7.0) and then the SecuROM pass's (tools\\securom.py,",
         "     the build's one Python step). It builds on its own too: msbuild -m ide\\matching.targets. Written by",
         "     tools/gen-ide.py from link\\gta_sa.rsp, link\\lib\\*.rsp, build.py's lists and config\\libraries.csv: don't",
@@ -1665,7 +1665,7 @@ def matching_targets(paths):
     out.append("    <!-- what LINK links, but deps\\'s libraries -->")
     out += [f'    <GtasaLinkInput Include="{root}{i}" />' for i in steps["link"]]
     out.append("    <!-- what the patcher and the SecuROM pass read, but the link -->")
-    out.append(f'    <GtasaPostlinkData Include="{root}config\\postlink\\*;{root}config\\pe-header.bin;{root}config\\securom.csv;'
+    out.append(f'    <GtasaPostlinkData Include="{root}tools\\postlink\\*.txt;{root}tools\\postlink\\pe-header.bin;{root}config\\securom.csv;'
                f'{root}asm\\securom\\*.asm;{root}tools\\securom.py" />')
     out += ["  </ItemGroup>", ""]
 
@@ -1757,10 +1757,10 @@ def matching_targets(paths):
         "  </Target>",
         "",
         "  <!-- the compact exe: the patcher's passes (the dump's IAT, the delay-load names' padding, the debug records, the",
-        "       game's headers, the file's end) over LINK's exe, then the SecuROM pass, held to config\\gta_sa.sha256 -->",
+        "       game's headers, the file's end) over LINK's exe, then the SecuROM pass, held to link\\gta_sa.sha256 -->",
         '  <Target Name="GtasaCompact" DependsOnTargets="GtasaLink;GtasaPatcher"',
         f'          Inputs="{root}{LINK_FOLDER}\\gta_sa.exe;{root}{patcher};@(GtasaPostlinkData)" Outputs="{root}build\\gta_sa.exe">',
-        exec_(f"{patcher} {LINK_FOLDER}\\gta_sa.exe {LINK_FOLDER}\\gta_sa_compact.exe config"),
+        exec_(f"{patcher} {LINK_FOLDER}\\gta_sa.exe {LINK_FOLDER}\\gta_sa_compact.exe tools\\postlink"),
         exec_(f"$(GtasaPython) tools\\securom.py --apply {LINK_FOLDER}\\gta_sa_compact.exe {LINK_FOLDER}\\gta_sa.map "
               r"--objects build\src"),
         f'    <Copy SourceFiles="{root}{LINK_FOLDER}\\gta_sa_compact.exe" DestinationFiles="{root}build\\gta_sa.exe" />',

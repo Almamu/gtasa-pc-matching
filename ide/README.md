@@ -46,7 +46,7 @@ changes). Each step is a target with inputs and outputs, so a build redoes only 
 | `GtasaArchives` | LIB of each `link\lib\*.rsp`, in `build\link7` | RenderWare's 14 archives |
 | `GtasaLink` | LINK 7.0 of `link\gta_sa.rsp`, in `build\link7`; copied as `build\gta_sa_normal.exe`, the normal exe (LINK's own, #4822) | `build\link7\gta_sa.exe` and its map |
 | `GtasaPatcher` | cl 13 and LINK 7.0 of `tools\postlink\postlink.c` (#4822) with `tools/postlink.py`'s flags (`PATCHER_CL_FLAGS`, `PATCHER_LINK_FLAGS`) | `build\postlink\postlink.exe` |
-| `GtasaCompact` | the patcher over LINK's exe (the dump's IAT, the delay-load names' padding, the debug records, the game's headers, the file's end, from `config\postlink\` and `config\pe-header.bin`), then the SecuROM pass, `tools\securom.py --apply` (the build's one Python step: `GTASA_PYTHON` if set, else the `py` launcher, else `python`), which sizes cl's code from `build\src`'s objects | `build\gta_sa.exe`, held to `config\gta_sa.sha256` |
+| `GtasaCompact` | the patcher over LINK's exe (the dump's IAT, the delay-load names' padding, the debug records, the game's headers, the file's end, from `tools\postlink\`'s data files), then the SecuROM pass, `tools\securom.py --apply` (the build's one Python step: `GTASA_PYTHON` if set, else the `py` launcher, else `python`), which sizes cl's code from `build\src`'s objects | `build\gta_sa.exe`, held to `link\gta_sa.sha256` |
 
 **Parallel compiles.** cl 13 has no `/MP`, and one `Exec` waits for its command, so the three compile targets run as
 jobs: `GtasaCompiles` builds `ide\matching.targets` again with MSBuild's task, `BuildInParallel`, once per job (a
@@ -65,7 +65,7 @@ it's in, the link and the passes (6 s), and a build with nothing changed takes 2
 it gives cl options cl 13 doesn't have (`/FS`, `/Zc:inline`, `/diagnostics`, `/errorReport`) in a UTF-16 response
 file. Clean removes `build\src`, `build\pch`, `build\rsrc`, `build\postlink`, `build\link7`, asm/'s two objects
 and the two exes. cl's, ML's, LIB's and LINK's messages reach the error list as MSBuild errors and warnings; a compact
-exe that isn't `config\gta_sa.sha256`'s fails the build with securom.py's message.
+exe that isn't `link\gta_sa.sha256`'s fails the build with securom.py's message.
 
 `thirdparty\prepared\libpng-1.0.12\` is libpng as RenderWare compiles it (`thirdparty\libpng-1.0.12` with
 `thirdparty\patches\libpng-1.0.12` applied, `libsource.prepared`), written by libsource.py (through gen-ide.py) as
@@ -155,8 +155,8 @@ in the project's Debugging properties.
 | vs2010, Normal Win32 | VC10 itself (`deps\vc10`'s cl 16 and LINK under wine, VS.NET 2002's Platform SDK standing in for VS2010's Windows SDK 7.0A) | all 531 files compile; the link misses only `EncodePointer` and `DecodePointer`, which VC10's LIBCMT takes from SDK 7.0A's `kernel32.lib` (the 2002 stand-in's is older) |
 | vs2010, Normal Win32, `GTA_FIXES` | VC10 under wine, as above (ide4, #4835) | all 554 files compile with `GTA_FIXES` defined |
 | vs2005, Normal | not tried (VC++ 2005 Express's installer stops without .NET Framework 2.0, which the laptop hasn't got, so its files were only extracted, for VCBuild; Visual Studio 2026 doesn't load `.vcproj` files) | |
-| vs2025, vs2010, Matching | Visual Studio 2026's MSBuild (18.12, lk7 and lk9, #4821), `devenv /build`, and .NET Framework 4's MSBuild on `ide\matching.targets` | `matching.targets`: **matches** (`build\gta_sa.exe` is `config/gta_sa.sha256`'s), its objects build.py's, in parallel, [above](#vs2025-and-vs2010-msbuild-runs-the-original-tools-4821); VS2010 itself isn't available; before it (win4, #4838) the Makefile project ran `build.py --link7` from `msbuild` and `devenv /build` |
-| vs2005, Matching | VCBuild 8.00.50727 (VC++ 2005 Express's, lk13, #4821) on the laptop: `vcbuild ide\vs2005\gtasa.sln "Matching\|Win32"` | **matches** (`build\gta_sa.exe` is `config/gta_sa.sha256`'s), [above](#vs2005-vcbuild-runs-the-same-steps-as-custom-build-steps-4821) and in Tried |
+| vs2025, vs2010, Matching | Visual Studio 2026's MSBuild (18.12, lk7 and lk9, #4821), `devenv /build`, and .NET Framework 4's MSBuild on `ide\matching.targets` | `matching.targets`: **matches** (`build\gta_sa.exe` is `link/gta_sa.sha256`'s), its objects build.py's, in parallel, [above](#vs2025-and-vs2010-msbuild-runs-the-original-tools-4821); VS2010 itself isn't available; before it (win4, #4838) the Makefile project ran `build.py --link7` from `msbuild` and `devenv /build` |
+| vs2005, Matching | VCBuild 8.00.50727 (VC++ 2005 Express's, lk13, #4821) on the laptop: `vcbuild ide\vs2005\gtasa.sln "Matching\|Win32"` | **matches** (`build\gta_sa.exe` is `link/gta_sa.sha256`'s), [above](#vs2005-vcbuild-runs-the-same-steps-as-custom-build-steps-4821) and in Tried |
 
 ### x64 (#4835)
 
@@ -327,20 +327,20 @@ copy <LINK's exe> build\gta_sa_normal.exe
 or, the first line as its two programs, `build\postlink\postlink.exe <LINK's exe> build\gta_sa.exe config` and then the
 SecuROM pass on `build\gta_sa.exe` (postlink.py's `securom_pass`).
 
-One link gives both exes. The first is the compact exe, held to `config/gta_sa.sha256`, and exits 1 if it isn't
+One link gives both exes. The first is the compact exe, held to `link/gta_sa.sha256`, and exits 1 if it isn't
 that, so the IDE reports a failed build; the second is the normal one, LINK's link as it is, with no pass and no check
 (the user's ruling of 2026-12-02, #4822). In order:
 
 | Pass | Program | What it does | From |
 |---|---|---|---|
-| iat | patcher | writes the dump's IAT over the linker's, after checking that each slot that isn't the dump's value is what the linker writes for the import the dump has there | `config/postlink/iat.txt` |
-| delay names | patcher | writes the delay-load hint/name table's two padding bytes the dump has over the linker's, the table found once in the link | `config/postlink/delay-names.txt` |
+| iat | patcher | writes the dump's IAT over the linker's, after checking that each slot that isn't the dump's value is what the linker writes for the import the dump has there | `tools/postlink/iat.txt` |
+| delay names | patcher | writes the delay-load hint/name table's two padding bytes the dump has over the linker's, the table found once in the link | `tools/postlink/delay-names.txt` |
 | debug records | patcher | zeroes LINK 7.0's /DEBUG records, the debug directory and the CodeView record, as the original's are | the link's debug directory |
-| header | patcher | the game's headers; it warns if the link's section layout is different | `config/pe-header.bin` |
+| header | patcher | the game's headers; it warns if the link's section layout is different | `tools/postlink/pe-header.bin` |
 | truncate | patcher | ends the file where those headers say it ends | the game's headers |
 | securom | `tools/securom.py` | SecuROM's re-encoding of the dual and equivalent functions, for the compact exe only | each function's address from LINK's map, and the size of its code from its object, which is why it takes `--objects` |
 
-`config/postlink/`'s files are written once by `tools/postlink.py --regenerate` from `config/import-tables.csv`,
+`tools/postlink/`'s files are written once by `tools/postlink.py --regenerate` from `config/import-tables.csv`,
 `config/libraries/imports-padding.csv` and the import libraries (imports.py), and checked in. `tools/postlink.py
 --check [LINK's exe]` says whether they're up to date and whether the patcher's output is the Python passes' (iat.py,
 fix-pe-header.py and postlink.py's own, which stay for that and for measurements) byte for byte.
@@ -691,7 +691,7 @@ vs2005's Matching (lk13, #4821, 2026-12-03) was built on the same laptop by VS20
 .NET Framework 2.0, so its files were extracted by an administrative install (`msiexec /a vcsetup.msi`) into a test
 folder, and `vcbuild.exe` runs from there with nothing registered. `vcbuild ide\vs2005\gtasa.sln "Matching|Win32"`
 from an empty `build\` (but for the compile cache, which it doesn't use) built the five projects with 0 errors, and
-`build\gta_sa.exe` is the compact exe (`23343eaae1b8ec10...`, securom.py's "matches config\gta_sa.sha256"); the
+`build\gta_sa.exe` is the compact exe (`23343eaae1b8ec10...`, securom.py's "matches link\gta_sa.sha256"); the
 warnings are cl 13's own (C4805, C4291, C4355) and LIB's LNK4221 on `d3dx9.lib`'s resource member. The timings, the order of the steps and what reruns are
 [above](#vs2005-vcbuild-runs-the-same-steps-as-custom-build-steps-4821).
 

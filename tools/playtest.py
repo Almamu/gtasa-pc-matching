@@ -40,7 +40,7 @@ ROOT = vc7.ROOT
 GAME = os.path.join(ROOT, "deps", "game")
 PREFIX = os.path.join(ROOT, "deps", "wine-game")
 OUTPUT = os.path.join(ROOT, "build", "playtest")
-CONFIG = os.path.join(ROOT, "config", "playtest")
+CONFIG = os.path.join(ROOT, "tools", "playtest")
 DEFAULT_SCRIPT = os.path.join(CONFIG, "new-game.txt")
 RUN_PREFIX = "prefix"
 # the states of the loop in WinMain: 0 to 4 are the logos and the movies, and 5 starts loading

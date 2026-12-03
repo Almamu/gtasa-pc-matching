@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gives a linked executable the game's headers, which no linker option can produce.
 
-usage: fix-pe-header.py <linked.exe> <config/pe-header.bin> <output.exe>
+usage: fix-pe-header.py <linked.exe> <tools/postlink/pe-header.bin> <output.exe>
 
 The game was altered after it was linked: it has no Rich header, keeps leftover section headers of the protected
 executable, and its checksum isn't valid for the file. Only for matching builds: these headers describe the game's layout.

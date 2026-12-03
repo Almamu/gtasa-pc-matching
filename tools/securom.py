@@ -9,7 +9,7 @@ usage: securom.py            writes config/securom.csv: which dual and equivalen
        securom.py --apply EXE MAP [--objects DIR]...
                              the pass over EXE in place: the patcher's output (tools/postlink/postlink.c) of LINK's
                              link, whose map is MAP and whose objects are in the DIRs (postlink.securom_pass), then
-                             says whether EXE is config/gta_sa.sha256's; the IDEs' post-build step (ide/README.md)
+                             says whether EXE is link/gta_sa.sha256's; the IDEs' post-build step (ide/README.md)
 
 SecuROM moved 500 functions into its own section and patched single instructions of 707 more, and our base's maker put
 them back. The moved code is a disassembly of cl's re-assembled by an ML 6/7-era MASM (docs/decompiling.md#securoms-re-
@@ -883,7 +883,7 @@ def address_of(at, done, functions, rows):
 
 def apply_to(exe, path_map, folders):
     """--apply: the pass over exe in place, as postlink.run runs it after the patcher, and exe held to
-    config/gta_sa.sha256 (build.TARGET). Whether both went right."""
+    link/gta_sa.sha256 (build.TARGET). Whether both went right."""
     import postlink
 
     rewritten = linked(read_table())

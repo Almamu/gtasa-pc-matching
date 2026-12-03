@@ -38,7 +38,7 @@
 			<Tool
 				Name="VCPostBuildEventTool"
 				Description="the patcher's passes and the SecuROM pass: build\gta_sa.exe, the compact exe; build\gta_sa_normal.exe, LINK's own link"
-				CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;copy /y build\link7\gta_sa.exe build\gta_sa_normal.exe&#x0D;&#x0A;if errorlevel 1 exit 1&#x0D;&#x0A;build\postlink\postlink.exe build\link7\gta_sa.exe build\link7\gta_sa_compact.exe config&#x0D;&#x0A;if errorlevel 1 exit 1&#x0D;&#x0A;set GTASA_PY=python&#x0D;&#x0A;where py &gt;nul 2&gt;nul&#x0D;&#x0A;if not errorlevel 1 set GTASA_PY=py -3&#x0D;&#x0A;if defined GTASA_PYTHON set GTASA_PY=&quot;%GTASA_PYTHON%&quot;&#x0D;&#x0A;%GTASA_PY% tools\securom.py --apply build\link7\gta_sa_compact.exe build\link7\gta_sa.map --objects build\src&#x0D;&#x0A;if errorlevel 1 exit 1&#x0D;&#x0A;copy /y build\link7\gta_sa_compact.exe build\gta_sa.exe&#x0D;&#x0A;if errorlevel 1 exit 1"
+				CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;copy /y build\link7\gta_sa.exe build\gta_sa_normal.exe&#x0D;&#x0A;if errorlevel 1 exit 1&#x0D;&#x0A;build\postlink\postlink.exe build\link7\gta_sa.exe build\link7\gta_sa_compact.exe tools\postlink&#x0D;&#x0A;if errorlevel 1 exit 1&#x0D;&#x0A;set GTASA_PY=python&#x0D;&#x0A;where py &gt;nul 2&gt;nul&#x0D;&#x0A;if not errorlevel 1 set GTASA_PY=py -3&#x0D;&#x0A;if defined GTASA_PYTHON set GTASA_PY=&quot;%GTASA_PYTHON%&quot;&#x0D;&#x0A;%GTASA_PY% tools\securom.py --apply build\link7\gta_sa_compact.exe build\link7\gta_sa.map --objects build\src&#x0D;&#x0A;if errorlevel 1 exit 1&#x0D;&#x0A;copy /y build\link7\gta_sa_compact.exe build\gta_sa.exe&#x0D;&#x0A;if errorlevel 1 exit 1"
 			/>
 		</Configuration>
 		<Configuration

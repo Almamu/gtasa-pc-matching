@@ -17,12 +17,12 @@ these it needs Python 3.8 or later with `capstone`, and `deps/` (and wine off Wi
 | `build.py` | The build: compiles `src/`, assembles what's left of `asm/`, links with LINK 7.0 from `link/gta_sa.rsp`, checks the compact exe and writes the normal one, LINK's own link (`--nonmatching`, `--link-only`, `--compact`) |
 | `link7.py` | Links from `link/gta_sa.rsp` with VS.NET 2002's LINK 7.0 (`--matching`, `--nonmatching`; `--check-response` checks link/'s response files against the order config/ gives) |
 | `gen-ide.py` | Writes the IDE projects in `ide/` from `src/`'s file list (`--check`) |
-| `postlink.py` | The post-build step on the linked exe: builds and runs the patcher (`tools/postlink/postlink.c`, cl 13: the IAT, the delay-load names' padding, the debug records, the game's headers, the file's end, from `config/postlink/`), then the SecuROM pass; `--regenerate` writes `config/postlink/`, `--check` holds the patcher to its Python passes byte for byte |
+| `postlink.py` | The post-build step on the linked exe: builds and runs the patcher (`tools/postlink/postlink.c`, cl 13: the IAT, the delay-load names' padding, the debug records, the game's headers, the file's end, from `tools/postlink/`), then the SecuROM pass; `--regenerate` writes `tools/postlink/`, `--check` holds the patcher to its Python passes byte for byte |
 | `iat.py` | Writes the dump's import address table over the linker's (the patcher's reference, for `postlink.py --check`) |
 | `securom.py` | SecuROM's re-encoding of the functions it rewrote, applied to cl's code; writes `config/securom.csv`; `--apply` is the pass alone over the patcher's output, the IDEs' Matching post-build step |
 | `securom_bytes.py` | SecuROM's own bytes in those functions' slots, from `asm/securom/` |
 | `fix-pe-header.py` | Gives a linked exe the game's headers (the patcher's reference, for `postlink.py --check`) |
-| `imports.py` | The import tables, written from the import libraries as Microsoft's linker writes them (config/postlink/'s data: the dump's IAT and the delay-load names' padding) |
+| `imports.py` | The import tables, written from the import libraries as Microsoft's linker writes them (tools/postlink/'s data: the dump's IAT and the delay-load names' padding) |
 | `libraries.py` | Where the original has each library's code and data (`config/libraries/`), and the library files in `deps/` |
 | `libsource.py` | zlib, libpng and libjpeg compiled from their releases in `thirdparty/`; writes the patched copies in `thirdparty/prepared/` (`--check`) |
 | `archives.py` | RenderWare's libraries as LIB.EXE archives, for LINK 7.0 |
@@ -47,6 +47,7 @@ these it needs Python 3.8 or later with `capstone`, and `deps/` (and wine off Wi
 | `mdf-to-iso.py` | Turns VC6's CD image into an ISO (`extract-deps.sh`) |
 | `crt-library.py` | Writes `deps/vc7/LIB/crt/LIBCMT.LIB`, VC7's LIBCMT with mbtoupr.obj's `.text` 4-aligned as the original's, which LINK 7.0 links with (`extract-deps.sh` runs it; the zip has it; `--check`, #4818) |
 | `package-deps.py` | Packs `deps/`'s toolchain into the public zip (README.md, way (a)), which the pipelines download too |
+| `deps-zip.sha256` | The public zip's sha256, which README.md's "Getting started" and the pipelines check the download against and key it by; `package-deps.py` writes it |
 
 ## Decompiling and checking
 
@@ -59,13 +60,14 @@ these it needs Python 3.8 or later with `capstone`, and `deps/` (and wine off Wi
 | `check-defaults.py` | Lints `src/`'s default arguments against Android's |
 | `check-build-tools.py` | Checks this file's groups (above) |
 | `verify-cache.py` | Checks the compile cache against fresh compiles |
-| `playtest.py` | Plays a build under wine with scripted keys |
+| `playtest.py` | Plays a build under wine with scripted keys (`tools/playtest/`: the default script and the ALSA settings) |
 | `logging-cl.py` | Runs cl with a logging C2.DLL: the inliner's decisions and the block frequencies |
 | `patch-c2.py` | Makes that logging C2.DLL |
 | `vc6-inline.py` | Replays VC6's inliner from a logging compiler's log |
 | `frame-model.py` | How cl 13 packs a function's stack frame, from the logging compiler's log |
 | `il-dump.py` | The symbol numbers cl's front end gives a file's symbols |
 | `count-windows.py` | Maps the count-fragile functions' windows |
+| `count-windows.csv` | The count-fragile functions' windows on `main`, which `count-windows.py --check` holds a change to |
 | `header-pool.py` | The backed declarations count payments can use |
 | `line-diff.py` | Diffs a function's DWARF line table against libGTASA.so's |
 | `line-diff-fixup.py` | Makes our text of a function compile in Android's file, for `line-diff.py` |
