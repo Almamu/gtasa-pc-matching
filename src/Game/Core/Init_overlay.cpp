@@ -718,7 +718,7 @@ void CHud::Initialise()
     CTxdStore::PushCurrentTxd();
     CTxdStore::SetCurrentTxd(hudTxdId);
 
-    for (uint8 Counter = 0; Counter < 6; Counter++)
+    for (uint8 Counter = 0; Counter < HUD_END; Counter++)
     {
         Sprites[Counter].SetTexture(WeaponFilenames[Counter].pBitmapFileName, WeaponFilenames[Counter].pMaskFileName);
     }
