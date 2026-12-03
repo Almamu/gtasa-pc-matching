@@ -14,7 +14,7 @@ Every solution has two configurations (the user's, 2026-12-02):
   cl 13 of its own), and LIB and LINK steps on link/'s response files (vs2005_matching). VS.NET 2002
   builds it itself (#3739, #4821): custom build steps for deps' cl 13 (the game, libjpeg: #4839), VC6, ML and RC, LIB
   and LINK on link/'s response files, then the patcher and the SecuROM pass, all from matching_steps as the targets.
-- **Normal** (Win32 and x64): a native project of the IDE's own compiler (VS2005's VC8, VS2010's VC10, the installed
+- **Normal** (Win32 and x64; vs2005 Win32 only, VS2005_PLATFORMS): a native project of the IDE's own compiler (VS2005's VC8, VS2010's VC10, the installed
   Visual Studio's in vs2025): the game's files, RenderWare's, libpng's, zlib's, libjpeg's and Ogg Vorbis's (libogg and
   libvorbis from thirdparty/, #4835), compiled and linked by Visual Studio itself with nothing else run, no build
   events and no custom build steps (NORMAL_*). It defines NONMATCHING (every file's drafts) and GTA_PORT (the ports'
@@ -461,10 +461,10 @@ def filters(project, folder_name):
     return "\r\n".join(out)
 
 
-def solution(version, projects, extension, matching=(NAME,)):
+def solution(version, projects, extension, matching=(NAME,), configurations=CONFIGURATIONS):
     """A solution of the projects (gtasa first). version: (format, the comment line, and the lines after it).
     Matching builds the projects named in matching (gtasa alone but in vs2005); the others are in it in their
-    Normal|Win32, not built."""
+    Normal|Win32, not built. configurations: the solution's, vs2005's being Win32's alone."""
     form, comment, extra = version
     lines = ["", f"Microsoft Visual Studio Solution File, Format Version {form}", comment, *extra]
     guids = {name: project_guid for name, project_guid, _ in projects}
@@ -476,10 +476,10 @@ def solution(version, projects, extension, matching=(NAME,)):
             lines.append("\tEndProjectSection")
         lines.append("EndProject")
     lines += ["Global", "\tGlobalSection(SolutionConfigurationPlatforms) = preSolution"]
-    lines += [f"\t\t{c}|{p} = {c}|{p}" for c, p in CONFIGURATIONS]
+    lines += [f"\t\t{c}|{p} = {c}|{p}" for c, p in configurations]
     lines += ["\tEndGlobalSection", "\tGlobalSection(ProjectConfigurationPlatforms) = postSolution"]
     for name, project_guid, _ in projects:
-        for c, p in CONFIGURATIONS:
+        for c, p in configurations:
             if name in matching or c == NORMAL:
                 lines += [f"\t\t{project_guid}.{c}|{p}.ActiveCfg = {c}|{p}", f"\t\t{project_guid}.{c}|{p}.Build.0 = {c}|{p}"]
             else:
@@ -496,7 +496,11 @@ def ordered(projects):
 
 # Visual Studio 2005's tool settings' values: VCConfigurationType, the machine, cl's /Zi
 VS2005_KINDS = {"Application": "1", "StaticLibrary": "4", "Utility": "10"}
-VS2005_MACHINES = {"Win32": "1", "x64": "17"}
+VS2005_MACHINE = "1"
+# vs2005's platforms: Win32 alone (the user, 2026-12-03, #4900). VC++ 2005 Express, the edition that can still be had,
+# has no x64 compiler, and the editions that have one (Standard and up) aren't available
+VS2005_PLATFORMS = ["Win32"]
+VS2005_CONFIGURATIONS = [(c, p) for c, p in CONFIGURATIONS if p in VS2005_PLATFORMS]
 # VS2005's own headers: with /X (IgnoreStandardIncludePath) the folders are all named, so that NORMAL_AFTER's come after
 # them as an IncludePath puts them in the .vcxproj projects
 VS2005_SYSTEM_INCLUDES = [r"$(VCInstallDir)include", r"$(VCInstallDir)PlatformSDK\include"]
@@ -510,16 +514,16 @@ VS2005_DEFINES = ["_CRT_SECURE_NO_DEPRECATE", "_CRT_NONSTDC_NO_DEPRECATE"]
 
 
 def vcproj(project, folder_name="vs2005"):
-    """Visual Studio 2005's project (format 8.00): Normal's are native, an application or a static library, Win32 and
-    x64; a project with a part of Matching (project.matching, vs2005_matching) has it as a Utility configuration
+    """Visual Studio 2005's project (format 8.00): Normal's are native, an application or a static library, Win32 only
+    (VS2005_PLATFORMS); a project with a part of Matching (project.matching, vs2005_matching) has it as a Utility configuration
     (ConfigurationType 10): its files' custom build steps, the project's and its build events."""
     project_guid = guid(f"ide/{folder_name}/{project.name}.vcproj")
-    configurations = CONFIGURATIONS if project.matching else [(NORMAL, p) for p in PLATFORMS[NORMAL]]
+    configurations = VS2005_CONFIGURATIONS if project.matching else [(NORMAL, p) for p in VS2005_PLATFORMS]
     keyword = "Win32Proj"
     out = ['<?xml version="1.0" encoding="Windows-1252"?>', "<VisualStudioProject", '\tProjectType="Visual C++"',
            '\tVersion="8.00"', f'\tName="{project.name}"', f'\tProjectGUID="{project_guid}"',
            f'\tRootNamespace="{project.name}"', f'\tKeyword="{keyword}"', "\t>", "\t<Platforms>"]
-    for p in PLATFORMS[NORMAL]:
+    for p in VS2005_PLATFORMS:
         out += ["\t\t<Platform", f'\t\t\tName="{p}"', "\t\t/>"]
     out += ["\t</Platforms>", "\t<ToolFiles>", "\t</ToolFiles>", "\t<Configurations>"]
 
@@ -588,7 +592,7 @@ def vcproj(project, folder_name="vs2005"):
                     ("GenerateManifest", "false"),
                     ("GenerateDebugInformation", "true"),
                     ("SubSystem", "2"),
-                    ("TargetMachine", VS2005_MACHINES[p]),
+                    ("TargetMachine", VS2005_MACHINE),
                 ])
                 tools += tool("VCDebuggerTool", [])
             else:
@@ -610,7 +614,7 @@ def vcproj(project, folder_name="vs2005"):
         settings = project.per_file.get(path)
         if not settings:
             return lines
-        for p in PLATFORMS[NORMAL]:
+        for p in VS2005_PLATFORMS:
             here, excluded = [], False
             for key, value in settings.items():
                 if key == "ObjectFileName":
@@ -1425,7 +1429,7 @@ def vs2005_matching(projects, paths):
             sys.exit(f"ide/vs2005: two Matching steps for {source}")
         if source not in project.sources and source not in project.headers:
             project.matching["extra"].append(source)
-            for p in PLATFORMS[NORMAL]:
+            for p in VS2005_PLATFORMS:
                 project.per_file.setdefault(source, {})["ExcludedFromBuild|" + p] = "true"
         project.matching["steps"][source] = (f"{description} {source.rsplit(BACKSLASH, 1)[1]}", lines,
                                              [from_project(o) for o in outputs],
@@ -1701,7 +1705,8 @@ def outputs():
         written[f"vs2005/{project.name}.vcproj"] = text
         made.append((project.name, project_guid, project.references))
     written["vs2005/gtasa.sln"] = solution(("9.00", "# Visual Studio 2005", []), made, "vcproj",
-                                           [project.name for project in projects if project.matching])
+                                           [project.name for project in projects if project.matching],
+                                           VS2005_CONFIGURATIONS)
     # vs2025's are the canonical projects (CANONICAL, #4817), kept by hand: only VS2010's are written
     for folder_name, version in [("vs2010", ("11.00", "# Visual Studio 2010", []))]:
         made = []

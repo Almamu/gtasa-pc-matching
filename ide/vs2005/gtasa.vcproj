@@ -11,9 +11,6 @@
 		<Platform
 			Name="Win32"
 		/>
-		<Platform
-			Name="x64"
-		/>
 	</Platforms>
 	<ToolFiles>
 	</ToolFiles>
@@ -81,46 +78,6 @@
 				Name="VCDebuggerTool"
 			/>
 		</Configuration>
-		<Configuration
-			Name="Normal|x64"
-			OutputDirectory="$(ProjectDir)..\..\build\ide\vs2005\$(PlatformName)"
-			IntermediateDirectory="$(ProjectDir)..\..\build\ide\vs2005\$(PlatformName)\gtasa"
-			ConfigurationType="1"
-			CharacterSet="0"
-			>
-			<Tool
-				Name="VCCLCompilerTool"
-				Optimization="2"
-				AdditionalIncludeDirectories="$(ProjectDir)..\..\src;$(ProjectDir)..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(ProjectDir)..\..\thirdparty\libogg-1.3.6\include;$(ProjectDir)..\..\thirdparty\libvorbis-1.3.7\include;$(ProjectDir)..\..\thirdparty\prepared\jpeg-6b;$(VCInstallDir)include;$(VCInstallDir)PlatformSDK\include;$(ProjectDir)..\..\port\windows\vc8;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include"
-				IgnoreStandardIncludePath="true"
-				PreprocessorDefinitions="_WINDOWS;NOASM;RWINT32FROMFLOAT;GTASA_PORT_NO_EAX;GTASA_PORT_NO_QUICKTIME;NONMATCHING;GTA_PORT;GTA_FIXES;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;_WINSOCK_DEPRECATED_NO_WARNINGS;_CRT_SECURE_NO_DEPRECATE;_CRT_NONSTDC_NO_DEPRECATE;GTASA_PORT_IJG_JPEGLIB;XMD_H"
-				RuntimeLibrary="0"
-				UsePrecompiledHeader="0"
-				WarningLevel="1"
-				DebugInformationFormat="3"
-				DefaultCharIsUnsigned="true"
-				ForcedIncludeFiles="$(ProjectDir)..\..\port\windows\vc8\vc8.h;$(ProjectDir)..\..\src\Game\precompiled.h"
-			/>
-			<Tool
-				Name="VCResourceCompilerTool"
-				PreprocessorDefinitions="NONMATCHING"
-			/>
-			<Tool
-				Name="VCLinkerTool"
-				AdditionalDependencies="renderware.lib zlib.lib libpng.lib libogg.lib libvorbis.lib libjpeg.lib d3d9.lib dinput8.lib dsound.lib dxguid.lib strmiids.lib winmm.lib ws2_32.lib d3dx9.lib"
-				OutputFile="$(OutDir)\gta_sa.exe"
-				LinkIncremental="1"
-				AdditionalLibraryDirectories="$(OutDir);$(ProjectDir)..\..\deps\dxsdk-d3dx\build\native\release\lib\x64"
-				DelayLoadDLLs="d3d9.dll;dinput8.dll;dsound.dll"
-				GenerateManifest="false"
-				GenerateDebugInformation="true"
-				SubSystem="2"
-				TargetMachine="17"
-			/>
-			<Tool
-				Name="VCDebuggerTool"
-			/>
-		</Configuration>
 	</Configurations>
 	<References>
 	</References>
@@ -152,14 +109,6 @@
 							Name="VCCLCompilerTool"
 						/>
 					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
 				</File>
 			</Filter>
 			<Filter
@@ -180,14 +129,6 @@
 					</FileConfiguration>
 					<FileConfiguration
 						Name="Normal|Win32"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
 						ExcludedFromBuild="true"
 						>
 						<Tool
@@ -224,14 +165,6 @@
 							Name="VCCLCompilerTool"
 						/>
 					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
 				</File>
 				<File
 					RelativePath="..\..\ide\pch\precompiled_c.c"
@@ -248,14 +181,6 @@
 					</FileConfiguration>
 					<FileConfiguration
 						Name="Normal|Win32"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
 						ExcludedFromBuild="true"
 						>
 						<Tool
@@ -284,14 +209,6 @@
 							Name="VCCLCompilerTool"
 						/>
 					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
 				</File>
 				<File
 					RelativePath="..\..\ide\pch\precompiled_empty.cpp"
@@ -308,14 +225,6 @@
 					</FileConfiguration>
 					<FileConfiguration
 						Name="Normal|Win32"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
 						ExcludedFromBuild="true"
 						>
 						<Tool
@@ -344,14 +253,6 @@
 							Name="VCCLCompilerTool"
 						/>
 					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
 				</File>
 				<File
 					RelativePath="..\..\ide\pch\precompiled_handy.cpp"
@@ -368,14 +269,6 @@
 					</FileConfiguration>
 					<FileConfiguration
 						Name="Normal|Win32"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
 						ExcludedFromBuild="true"
 						>
 						<Tool
@@ -404,14 +297,6 @@
 							Name="VCCLCompilerTool"
 						/>
 					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
 				</File>
 				<File
 					RelativePath="..\..\ide\pch\precompiled_mfirst.cpp"
@@ -428,14 +313,6 @@
 					</FileConfiguration>
 					<FileConfiguration
 						Name="Normal|Win32"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
 						ExcludedFromBuild="true"
 						>
 						<Tool
@@ -464,14 +341,6 @@
 							Name="VCCLCompilerTool"
 						/>
 					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
 				</File>
 				<File
 					RelativePath="..\..\ide\pch\precompiled_placeable.cpp"
@@ -488,14 +357,6 @@
 					</FileConfiguration>
 					<FileConfiguration
 						Name="Normal|Win32"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
 						ExcludedFromBuild="true"
 						>
 						<Tool
@@ -524,14 +385,6 @@
 							Name="VCCLCompilerTool"
 						/>
 					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
 				</File>
 				<File
 					RelativePath="..\..\ide\pch\precompiled_short.cpp"
@@ -548,14 +401,6 @@
 					</FileConfiguration>
 					<FileConfiguration
 						Name="Normal|Win32"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
 						ExcludedFromBuild="true"
 						>
 						<Tool
@@ -584,14 +429,6 @@
 							Name="VCCLCompilerTool"
 						/>
 					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
 				</File>
 				<File
 					RelativePath="..\..\ide\pch\precompiled_taskattack.cpp"
@@ -608,14 +445,6 @@
 					</FileConfiguration>
 					<FileConfiguration
 						Name="Normal|Win32"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
 						ExcludedFromBuild="true"
 						>
 						<Tool
@@ -644,14 +473,6 @@
 							Name="VCCLCompilerTool"
 						/>
 					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
 				</File>
 				<File
 					RelativePath="..\..\ide\pch\precompiled_vtimer.cpp"
@@ -668,14 +489,6 @@
 					</FileConfiguration>
 					<FileConfiguration
 						Name="Normal|Win32"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
 						ExcludedFromBuild="true"
 						>
 						<Tool
@@ -713,14 +526,6 @@
 							Name="VCCLCompilerTool"
 						/>
 					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
 				</File>
 				<File
 					RelativePath="..\..\link\lib\rphanim.rsp"
@@ -738,14 +543,6 @@
 					</FileConfiguration>
 					<FileConfiguration
 						Name="Normal|Win32"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
 						ExcludedFromBuild="true"
 						>
 						<Tool
@@ -775,14 +572,6 @@
 							Name="VCCLCompilerTool"
 						/>
 					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
 				</File>
 				<File
 					RelativePath="..\..\link\lib\rpskin.rsp"
@@ -800,14 +589,6 @@
 					</FileConfiguration>
 					<FileConfiguration
 						Name="Normal|Win32"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
 						ExcludedFromBuild="true"
 						>
 						<Tool
@@ -837,14 +618,6 @@
 							Name="VCCLCompilerTool"
 						/>
 					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
 				</File>
 				<File
 					RelativePath="..\..\link\lib\rpworld.rsp"
@@ -862,14 +635,6 @@
 					</FileConfiguration>
 					<FileConfiguration
 						Name="Normal|Win32"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
 						ExcludedFromBuild="true"
 						>
 						<Tool
@@ -899,14 +664,6 @@
 							Name="VCCLCompilerTool"
 						/>
 					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
 				</File>
 				<File
 					RelativePath="..\..\link\lib\rtbmp.rsp"
@@ -924,14 +681,6 @@
 					</FileConfiguration>
 					<FileConfiguration
 						Name="Normal|Win32"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
 						ExcludedFromBuild="true"
 						>
 						<Tool
@@ -961,14 +710,6 @@
 							Name="VCCLCompilerTool"
 						/>
 					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
 				</File>
 				<File
 					RelativePath="..\..\link\lib\rtpng.rsp"
@@ -986,14 +727,6 @@
 					</FileConfiguration>
 					<FileConfiguration
 						Name="Normal|Win32"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
 						ExcludedFromBuild="true"
 						>
 						<Tool
@@ -1023,14 +756,6 @@
 							Name="VCCLCompilerTool"
 						/>
 					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
 				</File>
 				<File
 					RelativePath="..\..\link\lib\rtslerp.rsp"
@@ -1048,14 +773,6 @@
 					</FileConfiguration>
 					<FileConfiguration
 						Name="Normal|Win32"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
 						ExcludedFromBuild="true"
 						>
 						<Tool
@@ -1085,14 +802,6 @@
 							Name="VCCLCompilerTool"
 						/>
 					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
 				</File>
 				<File
 					RelativePath="..\..\link\lib\rwcore.rsp"
@@ -1110,14 +819,6 @@
 					</FileConfiguration>
 					<FileConfiguration
 						Name="Normal|Win32"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
 						ExcludedFromBuild="true"
 						>
 						<Tool
@@ -1142,14 +843,6 @@
 				</FileConfiguration>
 				<FileConfiguration
 					Name="Normal|Win32"
-					ExcludedFromBuild="true"
-					>
-					<Tool
-						Name="VCCLCompilerTool"
-					/>
-				</FileConfiguration>
-				<FileConfiguration
-					Name="Normal|x64"
 					ExcludedFromBuild="true"
 					>
 					<Tool
@@ -6905,14 +6598,6 @@
 								ForcedIncludeFiles="$(NoInherit)"
 							/>
 						</FileConfiguration>
-						<FileConfiguration
-							Name="Normal|x64"
-							>
-							<Tool
-								Name="VCCLCompilerTool"
-								ForcedIncludeFiles="$(NoInherit)"
-							/>
-						</FileConfiguration>
 					</File>
 					<File
 						RelativePath="..\..\src\Game\RwStuff\d3d9texdic.c"
@@ -6930,14 +6615,6 @@
 						</FileConfiguration>
 						<FileConfiguration
 							Name="Normal|Win32"
-							>
-							<Tool
-								Name="VCCLCompilerTool"
-								ForcedIncludeFiles="$(NoInherit)"
-							/>
-						</FileConfiguration>
-						<FileConfiguration
-							Name="Normal|x64"
 							>
 							<Tool
 								Name="VCCLCompilerTool"
@@ -8588,14 +8265,6 @@
 							Name="VCCLCompilerTool"
 						/>
 					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
 				</File>
 			</Filter>
 			<Filter
@@ -8617,14 +8286,6 @@
 					</FileConfiguration>
 					<FileConfiguration
 						Name="Normal|Win32"
-						ExcludedFromBuild="true"
-						>
-						<Tool
-							Name="VCCLCompilerTool"
-						/>
-					</FileConfiguration>
-					<FileConfiguration
-						Name="Normal|x64"
 						ExcludedFromBuild="true"
 						>
 						<Tool

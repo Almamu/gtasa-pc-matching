@@ -11,16 +11,20 @@ configurations (the user's, 2026-12-02):
   VCBuild runs the same steps as custom build steps ([below](#vs2005-vcbuild-runs-the-same-steps-as-custom-build-steps-4821)),
   and VS.NET 2002 runs the same commands as custom build steps too, deps' cl 13 for the game and libjpeg
   ([below](#vsnet-2002-vs2002-3739)).
-- **Normal** (**Win32** and **x64**): the game built by the IDE's own compiler, as any Visual Studio project is: the
-  source files, include folders, defines and libraries are in the project files, and Visual Studio compiles and links
-  them itself. No Python, no build events, no custom build steps, nothing generated at build time. Build, get
-  `gta_sa.exe`, debug it with its PDB.
+- **Normal** (**Win32** and **x64**; vs2005 **Win32 only**): the game built by the IDE's own compiler, as any Visual
+  Studio project is: the source files, include folders, defines and libraries are in the project files, and Visual
+  Studio compiles and links them itself. No Python, no build events, no custom build steps, nothing generated at build
+  time. Build, get `gta_sa.exe`, debug it with its PDB.
+
+**vs2005 has no x64** (the user's decision, 2026-12-03, #4900): Visual C++ 2005 Express, the edition that can still be
+had, has no x64 compiler, and the editions that have one (Standard and up) aren't available, so an x64 configuration
+there could never be built or tested. vs2005's solution and projects have Win32's two configurations alone.
 
 | Folder | Open | For | Matching | Normal |
 |---|---|---|---|---|
 | `vs2025/` | `gtasa.sln` (`.vcxproj` projects) | Visual Studio 2012 and later: 2017, 2019, 2022, 2026 | MSBuild targets running deps\'s tools (`ide\matching.targets`) | the installed Visual Studio's own toolset and newest Windows 10/11 SDK |
 | `vs2010/` | `gtasa.sln` (`.vcxproj`, ToolsVersion 4.0) | Visual Studio 2010 | the same `ide\matching.targets` | VC10 (`v100`) |
-| `vs2005/` | `gtasa.sln` (`.vcproj` 8.00) | Visual Studio 2005 (and 2008, which converts it) | custom build steps running deps\'s tools, the same commands as `ide\matching.targets` | VC8 |
+| `vs2005/` | `gtasa.sln` (`.vcproj` 8.00) | Visual Studio 2005 (and 2008, which converts it) | custom build steps running deps\'s tools, the same commands as `ide\matching.targets` | VC8, Win32 only ([no x64](#ide-projects)) |
 | `vs2002/` | `gtasa.sln` (`.vcproj` 7.00) | VS.NET 2002 | native: custom build steps running deps\'s tools (cl 13, VC6, ML, RC, LIB, LINK 7.0), the same commands as `ide\matching.targets` ([below](#vsnet-2002-vs2002-3739)) | none ([why](#vsnet-2002-vs2002-3739)) |
 
 **`vs2025/`'s projects are the source** (#4817, the user's decision of 2026-12-03): they're kept by hand, in Visual
@@ -166,7 +170,7 @@ at noon (`port/linux/tools/scene-hook.patch`, applied to a scratch copy only), r
 | vs2010, Normal Win32 | VS2010's engine and compiler: .NET Framework 4's MSBuild with VC10 SP1 (16.00.40219) and Windows SDK 7.1, both from Microsoft's downloads, [extracted, not installed](#vc10-and-windows-sdk-71-extracted-4839) (ide7) | **builds and plays**: 0 errors, 26 warnings, 56 s from nothing; the exe reached Grove Street (100 fps on the GTX 1050). VC10 **RTM** (16.00.30319, the SDK's own compiler) miscompiles `resmem.c`'s `_rwResHeapAlloc` (the `firstFreeBlock` walk reads the first block's `next` forever) and the game hangs on the first frame of the world: use SP1, as VS2010 SP1 and `deps\vc10` are |
 | vs2010, Normal x64 | the same, VC10 SP1's x64 compiler (KB2519277), and `dxguid.lib` from the [DirectX SDK (June 2010)](#the-directx-sdk-june-2010-for-x64-4900), extracted, not installed (ide9) | **builds and plays** (#4900): 0 errors, 26 warnings; the exe reached Grove Street (108 fps on the GTX 1050, `D3DX9_43.dll` next to the exe). It links no `ddraw.lib`: `DirectDrawCreateEx` is taken from `DDRAW.DLL` at run time |
 | vs2005, Normal Win32 | VCBuild 8.00.50727 with VC++ 2005 Express's VC8 (cl 14.00.50727) and VS.NET 2002's Platform SDK from `deps\vc7` (Express has no Platform SDK), the Express's files [admin-extracted](#vc8-from-visual-c-2005-express-extracted-4839) (ide7): `vcbuild /useenv ide\vs2005\gtasa.sln "Normal\|Win32"` | **builds and plays**: 0 errors, 26 warnings, 2 min 30 s from nothing with `/M4`; the exe reached Grove Street (97 fps on the GTX 1050). What VC8 needed is [below](#vc8-from-visual-c-2005-express-extracted-4839) |
-| vs2005, Normal x64 | not tried: VC++ 2005 Express has no x64 compiler (VS2005 Standard and up have one) (#4900) | |
+| vs2005, Normal x64 | **dropped** (the user, 2026-12-03, #4900): VC++ 2005 Express has no x64 compiler and the editions that have one aren't available, so vs2005 is Win32 only | |
 | vs2025, Matching | `devenv ide\vs2025\gtasa.sln /build "Matching\|Win32"` (Visual Studio 2026 18.12, the IDE's own build, after #4888 made the vs2025 projects the source, ide7) | **matches**: from an empty `build\` in 43 s, `build\gta_sa.exe` `23343eaa...`; before it MSBuild on the project and on `matching.targets` (lk7, lk9, #4821), [above](#vs2025-and-vs2010-msbuild-runs-the-original-tools-4821) |
 | vs2010, Matching | `devenv ide\vs2010\gtasa.sln /build` (Visual Studio 2026) and .NET Framework 4's MSBuild on `ide\matching.targets` (lk9, #4821) | **matches**, [above](#vs2025-and-vs2010-msbuild-runs-the-original-tools-4821); VS2010's IDE itself not tried |
 | vs2005, Matching | VCBuild 8.00.50727 (lk13, #4821): `vcbuild ide\vs2005\gtasa.sln "Matching\|Win32"` | **matches**, [above](#vs2005-vcbuild-runs-the-same-steps-as-custom-build-steps-4821) |
@@ -241,17 +245,16 @@ place of the 32-bit libraries:
   time) and six of D3DX's matrix and vector functions. x64 links `d3dx9.lib` from Microsoft's `Microsoft.DXSDK.D3DX`
   package (`deps\dxsdk-d3dx`, fetched from nuget.org by `tools/fetch-deps.py`), the import library of
   `d3dx9_43.dll`. The game's files include DirectX 9.0b's D3DX headers by their path, and what they call is declared
-  the same in both. `d3dx9_43.dll` isn't part of Windows: vs2025 copies it next to `gta_sa.exe`; for vs2010 and
-  vs2005, or to run the exe from the game's folder, copy `deps\dxsdk-d3dx\build\native\release\bin\x64\D3DX9_43.dll`
+  the same in both. `d3dx9_43.dll` isn't part of Windows: vs2025 copies it next to `gta_sa.exe`; for vs2010, or to run the exe from the game's folder, copy `deps\dxsdk-d3dx\build\native\release\bin\x64\D3DX9_43.dll`
   there.
 - **Ogg Vorbis**: `libogg` 1.3.6 and `libvorbis` 1.3.7 from Xiph's releases, projects of the solution, static, for
   both platforms (Win32 too, which no longer needs `vorbisFile.dll`).
-- **EAX** (vs2010, vs2005; vs2025's is OpenAL Soft's, [below](#eax-and-quicktime-on-openal-soft-and-ffmpeg-vs2025-4835)):
+- **EAX** (vs2010; vs2025's is OpenAL Soft's, [below](#eax-and-quicktime-on-openal-soft-and-ffmpeg-vs2025-4835)):
   Creative's `EAX.DLL` has no 64-bit build. With `GTASA_PORT_NO_EAX` (`AEAudioHardwarePC.cpp`) the device
   is DirectSound's own (`DirectSoundCreate8`), as on a sound card without EAX: `InitialiseEAX`'s property sets fail
   and the game plays without its reverb, as PC does there (on Windows Vista and later, without Creative's ALchemy,
   that's every card).
-- **QuickTime** (vs2010, vs2005; vs2025's is FFmpeg's): no 64-bit library either. With `GTASA_PORT_NO_QUICKTIME` (`AudioFileQT.cpp`) `loadQuickTime` is
+- **QuickTime** (vs2010; vs2025's is FFmpeg's): no 64-bit library either. With `GTASA_PORT_NO_QUICKTIME` (`AudioFileQT.cpp`) `loadQuickTime` is
   false, as on a PC without QuickTime: the user track player plays `.mp3` and `.wma` through Windows Media
   (`wmvcore.dll`, which 64-bit Windows has) and `.ogg` and `.wav` with its own decoders; `.aac`, `.m4a` and `.mov`
   aren't played. The movies are DirectShow's (`osw.cpp`), which 64-bit Windows has, so they play.
@@ -811,5 +814,6 @@ Everything below ran on the user's Windows 11 laptop, with no MSYS2 and no wine;
   later (in VS2005 it's the `.user` file's: set it in the project's Debugging properties).
 
 Not tried (#4900): VS2005's and VS2010's IDEs themselves (only their build engines ran; VS.NET 2002's IDE was tried by the
-user on Windows XP and works), vs2005's Normal x64 (VC++ 2005 Express has no x64 compiler), and Visual Studio 2026's Build menu (its
-`devenv /build` is the same build).
+user on Windows XP and works): the user is testing those two IDEs; and Visual Studio 2026's Build menu (its
+`devenv /build` is the same build). vs2005's Normal x64 isn't pending: it was dropped (no x64 compiler in VC++ 2005
+Express, [above](#ide-projects)).
