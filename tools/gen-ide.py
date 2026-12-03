@@ -1124,10 +1124,12 @@ def vs2002(paths):
         """postlink.py's cl flags as the compiler tool's settings: /O2, /W<n>, the definitions, the include folders
         (then deps\\vc7\\INCLUDE, with /X), /ML as cl's default."""
         known = {"/nologo": ("SuppressStartupBanner", "TRUE"), "/O2": ("Optimization", "2"),
-                 "/W3": ("WarningLevel", "3"), "/W4": ("WarningLevel", "4"), "/c": None}
-        settings, definitions, folders = [], [], []
+                 "/W1": ("WarningLevel", "1"), "/W4": ("WarningLevel", "4"), "/c": None}
+        settings, definitions, folders, options = [], [], [], []
         for flag in flags:
-            if flag.startswith("/D"):
+            if flag.startswith("/wd"):
+                options.append(flag)
+            elif flag.startswith("/D"):
                 definitions.append(flag[2:])
             elif flag.startswith("/I"):
                 folders.append(FROM_VS2002 + flag[2:])
@@ -1140,6 +1142,8 @@ def vs2002(paths):
                      ("IgnoreStandardIncludePath", "TRUE"), ("RuntimeLibrary", "4"), ("DebugInformationFormat", "0")]
         if definitions:
             settings.append(("PreprocessorDefinitions", ";".join(definitions)))
+        if options:
+            settings.append(("AdditionalOptions", " ".join(options)))
         return settings
 
     capstone_tools = [("VCCLCompilerTool", cl_settings(postlink.CAPSTONE_CL_FLAGS)), ("VCCustomBuildTool", []),

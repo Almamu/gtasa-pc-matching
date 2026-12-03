@@ -19,12 +19,13 @@
 				Name="VCCLCompilerTool"
 				SuppressStartupBanner="TRUE"
 				Optimization="2"
-				WarningLevel="3"
+				WarningLevel="1"
 				AdditionalIncludeDirectories="..\..\thirdparty\prepared\capstone-5.0.9\include;..\..\thirdparty\prepared\capstone-5.0.9;..\..\thirdparty\capstone-5.0.9\arch\X86;..\..\deps\vc7\INCLUDE"
 				IgnoreStandardIncludePath="TRUE"
 				RuntimeLibrary="4"
 				DebugInformationFormat="0"
-				PreprocessorDefinitions="inline=__inline;vsnprintf=_vsnprintf;CAPSTONE_HAS_X86;CAPSTONE_USE_SYS_DYN_MEM;CAPSTONE_X86_ATT_DISABLE"/>
+				PreprocessorDefinitions="inline=__inline;vsnprintf=_vsnprintf;CAPSTONE_HAS_X86;CAPSTONE_USE_SYS_DYN_MEM;CAPSTONE_X86_ATT_DISABLE"
+				AdditionalOptions="/wd4616"/>
 			<Tool
 				Name="VCCustomBuildTool"/>
 			<Tool

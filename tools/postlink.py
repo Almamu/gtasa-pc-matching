@@ -103,9 +103,10 @@ CAPSTONE_SOURCES = [
     r"arch\X86\X86InstPrinterCommon.c", r"arch\X86\X86Mapping.c", r"arch\X86\X86Module.c",
 ]
 # capstone's configuration as its own MSVC project has it (CAPSTONE_HAS_X86 only, the system's malloc, no AT&T syntax),
-# and what cl 13's C hasn't: inline (__inline) and vsnprintf (_vsnprintf). CAPSTONE first: its patched headers and our
+# and what cl 13's C hasn't: inline (__inline) and vsnprintf (_vsnprintf). /W1 and /wd4616 keep its warnings
+# (C4244's conversions, C4616's pragma for a newer compiler's warning) out of the IDEs' error lists. CAPSTONE first: its patched headers and our
 # stdint.h; then upstream's arch\X86, which has the .inc tables the prepared copy leaves out
-CAPSTONE_CL_FLAGS = ["/nologo", "/O2", "/W3", "/c", "/Dinline=__inline", "/Dvsnprintf=_vsnprintf", "/DCAPSTONE_HAS_X86",
+CAPSTONE_CL_FLAGS = ["/nologo", "/O2", "/W1", "/wd4616", "/c", "/Dinline=__inline", "/Dvsnprintf=_vsnprintf", "/DCAPSTONE_HAS_X86",
                      "/DCAPSTONE_USE_SYS_DYN_MEM", "/DCAPSTONE_X86_ATT_DISABLE", rf"/I{CAPSTONE}\include",
                      rf"/I{CAPSTONE}", rf"/I{CAPSTONE_UPSTREAM}\arch\X86"]
 SECUROM_CL_FLAGS = ["/nologo", "/O2", "/W4", "/c", rf"/I{CAPSTONE}\include", rf"/I{CAPSTONE}"]
