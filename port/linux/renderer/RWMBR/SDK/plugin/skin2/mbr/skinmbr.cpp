@@ -411,10 +411,25 @@ static RwBool openglSkinAllInOneAtomicInstanceCB(void *object, RxOpenGLMeshInsta
         RwUInt8 *baseVertexMem;
         RwUInt32 skinOffset = 0;
         bool skin4Weights = false;
+        RwBool rebuild = reinstance == FALSE;
+
+        // PC: a GPU-skinned array is built again from scratch when its geometry was locked (#4848), as the default
+        // instance callback (nodeOpenGLAtomicAllInOne.cpp) deletes its array and instances it again. Android's
+        // reinstance locked the stored array and wrote the skin bytes at vertexStride - 8, the 3-weight layout (three
+        // byte weights and a pad, four byte indices): a 4-weight array (four 16-bit weights, then the indices, 12
+        // bytes) had its w2/w3 overwritten with byte weights. And the array is stored for the GPU
+        // (emu_ArraysStore(GL_FALSE, ...) below), whose CPU copy ImplArrays.cpp frees once it's uploaded (no caller
+        // shares GPU resources here): emu_ArraysLock gave NULL, and an unlock wouldn't have uploaded the new vertices
+        if (reinstance && UseSkinning(geometry))
+        {
+            emu_ArraysDelete(instanceData->emuArrayRef);
+            instanceData->emuArrayRef = 0;
+            rebuild = TRUE;
+        }
 
         // The reinstance path is the else (line 915, after the instancing code); tested against FALSE, not with !,
         // which would reuse the condition above and put the literal pool's entries in another order.
-        if (reinstance == FALSE)
+        if (rebuild)
         {
             emu_ArraysReset();
 
@@ -492,13 +507,11 @@ static RwBool openglSkinAllInOneAtomicInstanceCB(void *object, RxOpenGLMeshInsta
         }
         else
         {
+            // PC: only an array kept on the CPU gets here (no skin bytes: UseSkinning's rebuilt above)
             baseVertexMem = (RwUInt8 *)emu_ArraysLock(instanceData->emuArrayRef);
-
-            if (UseSkinning(geometry))
-                skinOffset = instanceData->vertexStride - 8;
         }
 
-        _rxOpenGLAllInOneAtomicInstanceVertexArray(instanceData, atomic, geometry, geomFlags, numTexCoords, reinstance,
+        _rxOpenGLAllInOneAtomicInstanceVertexArray(instanceData, atomic, geometry, geomFlags, numTexCoords, !rebuild,
                                                    baseVertexMem, NULL, NULL);
 
         if (UseSkinning(geometry))
@@ -564,7 +577,7 @@ static RwBool openglSkinAllInOneAtomicInstanceCB(void *object, RxOpenGLMeshInsta
             }
         }
 
-        if (reinstance)
+        if (!rebuild)
         {
             emu_ArraysUnlock(instanceData->emuArrayRef);
         }

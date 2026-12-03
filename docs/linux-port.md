@@ -2007,7 +2007,7 @@ EAX 4.0, DirectX) come from the public toolchain zip, checked against `config/de
 Locally (with `bwrap` per the sandbox rule; neither needs a display):
 
 ```sh
-ctest --test-dir build/linux --output-on-failure    # the Win32 shim's handle test (#4758)
+ctest --test-dir build/linux --output-on-failure    # the Win32 shim's handle test (#4758), the skin reinstance test (#4848)
 bash port/linux/tools/start-check.sh build/linux/gta_sa
 GTASA_START_ENV=__EGL_VENDOR_LIBRARY_FILENAMES=<Mesa>/share/glvnd/egl_vendor.d/50_mesa.json \
   bash port/linux/tools/render-check.sh build/linux/gta_sa
