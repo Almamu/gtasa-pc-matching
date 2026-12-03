@@ -8,7 +8,7 @@ Python; keep it on Windows XP-era tools.
 **Done:**
 - **`tools/securom/securom.c`**: securom.py's `apply()` in plain C (C89, cl 13's CRT, `_spawnv` for ML, nothing newer):
   `securom.exe <exe> <map> <root> [--objects DIR]... [--ml ML.EXE] [--work DIR] [--compact EXE] [--dump-ml FILE]`.
-  It reads what securom.py reads (config/securom.csv, config/rewritten.csv, config/functions.csv for the slots'
+  It reads what securom.py reads (tools/securom/securom.csv, tools/securom/rewritten.csv, config/functions.csv for the slots'
   sizes, asm/securom/ in securom_bytes.py's grammar, link/gta_sa.sha256), finds each function in LINK's map by its
   address (publics first, then statics, the first whose object in the --objects folders defines it) and sizes its
   code from that COMDAT (coff.code_size), plans the moved functions' items (padding a short jmp skips as nops,
@@ -48,16 +48,23 @@ out wrong. capstone 5.0.9 built by cl 13 gives **0 differences** over the same s
 **Verified:**
 - `securom.py --check-tool`: the C pass is securom.py's byte for byte, 204 of 204 functions, the 32,819 lines of the
   ML batch identical.
-- Linux, cl 13 under wine, `rm -rf build` then `tools/build.py`: `matches` (1 min 40 s); `build/gta_sa.exe` and
+- Linux, cl 13 under wine, `rm -rf build` then `tools/build.py`: `matches` (about 1 min 40 s, before and after rebasing onto #4890's tools/securom/ paths); `build/gta_sa.exe` and
   `build/gta_sa_original.exe` 23343eaae1b8ec10...
 - The laptop (Windows 11, Visual Studio 2026's MSBuild 18.12), vs2025's `gtasa.sln` Matching|Win32 with `/m`, from
   an empty `build\` and with `PATH` cut to `C:\Windows\System32;C:\Windows` (no Python anywhere on it): exit 0 in
-  48 s, `build\gta_sa.exe` 23343eaae1b8ec10..., "the SecuROM pass rewrote 204 of 204 functions".
+  46 s, `build\gta_sa.exe` 23343eaae1b8ec10..., "the SecuROM pass rewrote 204 of 204 functions", and no capstone
+  warning in the log (capstone at `/W1 /wd4616`; at `/W3` its C4244 and C4616 filled the error list). VCBuild 8
+  (VC++ 2005 Express's) on vs2005's `gtasa.sln` Matching|Win32, the same way: exit 0 in 2 min, the securom.c step
+  ran, the compact exe.
 - VS.NET 2002 (not installed anywhere): lk14's replay script, given the linker's AdditionalDependencies, played
-  ide/vs2002 from an empty `build\` under wine: RESULT_VS2002
+  ide/vs2002 from an empty `build\` under wine: game, libjpeg, renderware, postlink, then capstone (13 files by
+  VS.NET 2002's cl, LIB) and securom (cl, LINK with capstone.lib), then gtasa's link and post-build event: "the SecuROM
+  pass rewrote 204 of 204 functions", `build\gta_sa.exe` 23343eaae1b8ec10.... (The script passed a define as one
+  argument `/D "x"`, which cl 13 doesn't split as VS.NET 2002's response file would: changed to `/Dx`, the capstone
+  project replayed again.) The adapted script is in ~/.cache/gtasa-maintainer/sec1/play2002.py.
 - The gates of docs/workflow.md.
 
 **What Python is left:** none in the Compact build's post-build steps or in any IDE's Matching. `tools/build.py` itself
 is Python (with no capstone or pefile now), and so are the tools that write or check the data the C pass reads
-(securom.py writes config/securom.csv and asm/securom/; `--check-tool`), postlink.py's `--regenerate`/`--check`, and
+(securom.py writes tools/securom/securom.csv and asm/securom/; `--check-tool`), postlink.py's `--regenerate`/`--check`, and
 the checking tools (try-func.py, check-relocation.py with securom.py's pass for its moved link, report.py).
