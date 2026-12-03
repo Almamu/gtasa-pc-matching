@@ -66,10 +66,7 @@ import tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
 import coff
-import importlib
 import vc7
-
-library_data = importlib.import_module("library-data")
 
 OUTPUT = os.path.join(vc7.ROOT, "build", "bss-order")
 SHA256 = "30c3affd786752b4a037c4b4f035b7962d1fb5a335366e093bc73d0eb02e5558"
@@ -391,7 +388,10 @@ def explain(source, rows, candidates, value_of=name_value):
     our_run = {name: run for (_, _, name, _), run in zip(rows, ours)}
     start = min(a for a, _, _, _ in known)
     end = max(a + size for a, size, _, _ in known)
-    _, labels_at = library_data.asm_data()
+    # what else LINK's map has there, the other files' globals among ours (asm/'s data labels until it had none left)
+    import linkmap
+
+    labels_at = linkmap.by_address(linkmap.MATCHING, statics=True) if os.path.exists(linkmap.MATCHING) else {}
     defined = {a for a, _, _, _ in known}
     sequence = [(a, size, name, value) for a, size, name, value in known]
     inside = [(a, a + size) for a, size, _, _ in known]

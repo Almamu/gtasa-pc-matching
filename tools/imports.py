@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The import tables, written from the import libraries as Microsoft's linker writes them (#2746).
 
-usage: imports.py [--check]
+usage: imports.py --check
 
 An import library holds no tables: its members are short import entries (a DLL's name, a symbol, a hint or an ordinal,
 and how the name is spelt), and the linker writes the tables from them. So this does: from the import libraries of
@@ -36,13 +36,12 @@ rest follows from that order:
   what was left in the original linker's buffer (LINK 7.0 leaves `R` or `*`), no input's, and
   config/libraries/imports-padding.csv has it, `symbol,byte` (hex), for each entry the dump has a non-zero byte after.
 
-What this writes is an object with a section per table, `imports.obj` (the IAT, import directory, lookup tables and
-names) and `delayimp.obj` (the delay-load ones). libraries.py takes them as the members of the library `imports`
-(config/libraries.csv), and config/libraries/imports-data.csv places them as any library's data is (library-data.py
-found where, given where each run is). Addresses are relocations (an RVA is IMAGE_REL_I386_DIR32NB), so where they
-are is the script's alone. The non-matching build leaves `imports.obj` out, as ld writes its own tables from the import
-libraries there. LINK 7.0's link (link7.py) leaves both out and writes its own tables: postlink.py's passes then write
-the `dumped` values over its IAT (iat.py) and the padding over its delay-load names (delay_names).
+LINK 7.0 writes the import tables itself, from the import libraries and /DELAYLOAD (link/gta_sa.rsp), so nothing
+of this is linked: postlink.py's passes write the `dumped` values over LINK's IAT (iat.py, iat()) and the padding over
+its delay-load names (delay_names()). config/libraries/imports-data.csv says where the original has each table
+(the library `imports` of config/libraries.csv: imports.obj, the IAT, import directory, lookup tables and names, and
+delayimp.obj, the delay-load ones), which check-relocation.py skips as the linker's. Until #4869 it also wrote those
+tables as objects, for build.py's linker script to place.
 
 --check compares what it writes with the compact exe, when it's there, table by table.
 """
@@ -345,53 +344,6 @@ def write_delay(rows, order, by_slot, found):
     return sections
 
 
-def coff(sections):
-    """An object of the sections: a symbol for each label (static ones first), relocations to a section by its first
-    label, to anything else by an undefined external of that name."""
-    strings = bytearray()
-
-    def short(name):
-        if len(name.encode()) <= 8:
-            return name.encode().ljust(8, b"\0")
-        offset = 4 + len(strings)
-        strings.extend(name.encode() + b"\0")
-        return b"\0\0\0\0" + struct.pack("<I", offset)
-
-    symbols = []
-    index = {}
-    first = {}
-    for number, section in enumerate(sections, 1):
-        first[id(section)] = len(symbols)
-        for name, value, storage in section.symbols:
-            index[name] = len(symbols)
-            symbols.append((name, value, number, storage))
-    for section in sections:
-        for offset, symbol, kind in section.relocations:
-            if not isinstance(symbol, Section) and symbol not in index:
-                index[symbol] = len(symbols)
-                symbols.append((symbol, 0, 0, EXTERNAL))
-    headers = bytearray()
-    body = bytearray()
-    start = 20 + 40 * len(sections)
-    for section in sections:
-        raw = 0 if section.size is not None else start + len(body)
-        size = section.size if section.size is not None else len(section.data)
-        if section.size is None:
-            body += section.data
-        relocations = start + len(body) if section.relocations else 0
-        for offset, symbol, kind in section.relocations:
-            target = first[id(symbol)] if isinstance(symbol, Section) else index[symbol]
-            body += struct.pack("<IIH", offset, target, kind)
-        headers += section.name.encode().ljust(8, b"\0")
-        headers += struct.pack("<IIIIIIHHI", 0, 0, size, raw, relocations, 0, len(section.relocations), 0,
-                               section.flags)
-    table = start + len(body)
-    records = b"".join(short(name) + struct.pack("<IhHBB", value, number, 0, storage, 0)
-                       for name, value, number, storage in symbols)
-    header = struct.pack("<HHIIIHH", 0x14C, len(sections), 0, table, len(symbols), 0, 0)
-    return bytes(header + headers + body + records + struct.pack("<I", 4 + len(strings)) + strings)
-
-
 def delay_names():
     """The delay-load hint/name table as this writes it, and where in it each odd-length entry's padding byte is: what
     postlink.py's delay_names writes over LINK's."""
@@ -406,16 +358,30 @@ def iat():
     return bytes(section.data), {value: name for name, value, _ in section.symbols}
 
 
-def members():
-    """[(member, object bytes)] of the library `imports`, as libraries.py takes an archive's."""
-    return [(member, coff(sections)) for member, sections in tables(read(), library_imports()).items()]
+def compact_image():
+    """A reader of the compact exe's bytes by address: read(address, size)."""
+    with open(os.path.join(ROOT, "deps", "compact", "gta_sa_compact.exe"), "rb") as f:
+        exe = f.read()
+    pe = struct.unpack_from("<I", exe, 0x3c)[0]
+    count = struct.unpack_from("<H", exe, pe + 6)[0]
+    optional = struct.unpack_from("<H", exe, pe + 20)[0]
+    base = struct.unpack_from("<I", exe, pe + 52)[0]
+    ranges = []
+    for i in range(count):
+        size, address, raw_size, raw = struct.unpack_from("<IIII", exe, pe + 24 + optional + i * 40 + 8)
+        ranges.append((base + address, base + address + min(size, raw_size), raw))
+
+    def read_at(address, size):
+        for start, end, raw in ranges:
+            if start <= address < end:
+                return exe[raw + address - start:raw + address - start + size]
+        raise ValueError(f"{address:x} isn't in the file")
+    return read_at
 
 
 def check():
     """Each table against the compact exe's, its relocations filled in from where the exe has each table."""
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import importlib
-    image = importlib.import_module("library-rows").image()
+    image = compact_image()
     built = tables(read(), library_imports())
     # where the exe has them, from its data directories: what this checks, not what it's built from
     exe = open(os.path.join(ROOT, "deps", "compact", "gta_sa_compact.exe"), "rb").read()
@@ -469,5 +435,4 @@ def check():
 if __name__ == "__main__":
     if "--check" in sys.argv:
         sys.exit(1 if check() else 0)
-    for member, data in members():
-        print(member, len(data))
+    sys.exit(__doc__)

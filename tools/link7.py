@@ -1,71 +1,46 @@
 #!/usr/bin/env python3
-"""Links the matching build's objects with VS.NET 2002's LINK.EXE 7.0 instead of GNU ld, and says how far that is from
-the original (ROADMAP.md, Phase 2; docs/decompiling.md#linking-with-link-70).
+"""Links the game with VS.NET 2002's LINK.EXE 7.0, as the original was linked (#3736; docs/decompiling.md#linking-with-link-70),
+from the checked-in response file link/gta_sa.rsp, and checks that file against config/.
 
-usage: link7.py [--objects] [--emulate-order [--emulate-copies]] [--order-file] [--compare]
-       link7.py --matching [--compact] [--objects] [--compiled DIR [--only-link | --only-passes]]
-       link7.py --nonmatching [--fixes] [--objects] [--compiled DIR]
+usage: link7.py --matching [--compact] [--compiled DIR [--only-link | --only-passes]]
+       link7.py --nonmatching [--fixes] [--compiled DIR]
        link7.py --check-response | --write-response
 
-Without --matching or --nonmatching, it's a measurement, not a build: run tools/build.py first (it has to end in `matches`), as this takes its objects and
-its link's results. What LINK is given is what the original's linker was given, as far as the tree has it:
+What LINK is given is what the original's linker was given, as far as the tree has it, all in link/gta_sa.rsp, each
+path from build/link7/, where LINK runs:
 
-- **Objects, unchanged**, on the command line in the original's order: cl's objects of src/ as cl wrote them (not
-  build.py's readied copies, whose sections are renamed for the script), the hand-written asm of src/ as ML writes it
-  (not split), what's left of asm/ (HASP4, the data files) as ML's objects, libjpeg's objects (the original has them
-  among the game's), and the resources as rc.exe's .res. An object's place is where its first function of its own is
-  in the original (an inline copy can be another object's, as LINK keeps a COMDAT from the first object that has it);
-  one with no code goes after the object whose data comes just before its own. LINK orders the output sections by
-  their first object, code first, so HASP4's _TEXT_HA (data) going ahead of RenderWare's baprocfp.asm gives the
-  original's .text, _rwcseg, .rdata, .data, _TEXT_HA, _rwdseg, .rsrc.
-- **Libraries as archives**, which LINK pulls members out of as it resolves names, on the command line after the
-  objects: RenderWare's (archives.py builds them from the objects of src/RenderWare and libsource.py's libpng and
-  zlib, by config/archives.csv: rpworld.lib has D3DX in it and rwcore.lib d3d9.lib's imports, as the RW 3.6 SDK's
-  do), then the rest in LIBRARY_ORDER's order: DirectInput, QuickTime and the GUID libraries from deps/, the import
-  libraries (the Platform SDK's, DirectX 9's, the Ogg Vorbis SDK's and Creative's eax.lib), rwcore.lib a second time, DELAYIMP,
-  and the C runtime last (by the objects' /DEFAULTLIB; LIBCMT as deps/vc7/LIB/crt's copy, with mbtoupr.obj's
-  .text 4-aligned, standing in for the original's build of it, which tools/crt-library.py writes once, #4818). --objects gives RenderWare's objects and libpng's and zlib's
-  on the command line at their place instead, and d3dx9.lib as an archive of its own, as link7.py did before #3752.
-- **No import thunks, import tables or IAT from asm/**: LINK writes them from the import libraries and /DELAYLOAD.
-- **The names only config/aliases/ joins**: where an object asks for a name nothing defines (a C function declared
-  as C++, a global declared under another name), the reference link's map gives the address the script sent it to,
-  and a name defined there by the inputs, and a COFF object of weak externals (each the name, defaulting to that one:
-  what ML's ALIAS writes) joins them. LINK 7.0 has no /ALTERNATENAME. Each weak external goes in an object of its
-  own right after the first object that asks for its name (placed_aliases), as the original's asked for the real
-  name there, and LINK pulls an import's member (so its IAT slot and thunk) in the order it met the names (HASP4's
-  one object declares its imports in KERNEL32's IAT order, #4820). A name sent into the middle of another
-  object's data has no defined name at its address: it gets an absolute symbol at its address, which only a link at
-  the original's addresses can use, so each of those is a source fix still to make.
+- **The flags** the original's image says: /FIXED (no .reloc), /OPT:NOREF (it keeps functions nothing calls),
+  /FILEALIGN:0x200, /BASE:0x400000, /SUBSYSTEM:WINDOWS,4.0, /STACK and /HEAP of 0x200000,0x1000, /DELAYLOAD of d3d9,
+  DINPUT8, DSOUND and DDRAW, and /DEBUG with the PDB's 80-character path (pdb_flags).
+- **Objects, unchanged**, in the original's order: cl's objects of src/ as cl wrote them, what's left of asm/
+  (HASP4's code, the data at c9e000) as ML's objects (build.py assembles them), libjpeg's objects (the original has
+  them among the game's) and the resources as rc.exe's .res. An object's place is where its first function of its own
+  is in the original (an inline copy can be another object's, as LINK keeps a COMDAT from the first object that has
+  it); one with no code goes after the object whose data comes just before its own (config_order). LINK orders the
+  output sections by their first object, code first, so HASP4's _TEXT_HA (data) going ahead of RenderWare's
+  baprocfp.asm gives the original's .text, _rwcseg, .rdata, .data, _TEXT_HA, _rwdseg, .rsrc.
+- **Libraries as archives**, which LINK pulls members out of as it resolves names, after the objects: RenderWare's 13
+  archives, which LIB.EXE makes first, each from its checked-in response file, link/lib/<archive>.rsp (#4817: the
+  objects of src/RenderWare, ML's of its .asm files and libsource.py's libpng and zlib, in config/archives.csv's
+  order, last first, as LIB writes them reversed; rpworld.lib has D3DX in it and rwcore.lib d3d9.lib's imports, as
+  the RW 3.6 SDK's do), then the rest in LIBRARY_ORDER's order: DirectInput, QuickTime and the GUID libraries from
+  deps/, the import libraries (the Platform SDK's, DirectX 9's, the Ogg Vorbis SDK's and Creative's eax.lib),
+  rwcore.lib a second time, DELAYIMP, and the C runtime last (by the objects' /DEFAULTLIB; LIBCMT as deps/vc7/LIB/crt's
+  copy, with mbtoupr.obj's .text 4-aligned, standing in for the original's build of it, which tools/crt-library.py
+  writes once, #4818).
+- **No import thunks, import tables or IAT from asm/**: LINK writes them from the import libraries and /DELAYLOAD,
+  and postlink.py's passes write the dump's IAT and the delay-load names' padding over them.
+- **Weak externals** of link/weak/<stem>.asm (ML's ALIAS), each right after <stem>.obj, the first object that asks for
+  its names, where an object asks for a name nothing defines (#4819, #4820). None are left.
 
-The flags are the original's as far as its image says: /FIXED (no .reloc), /OPT:NOREF (it keeps functions nothing
-calls), /FILEALIGN:0x200, /BASE:0x400000, /SUBSYSTEM:WINDOWS,4.0, /STACK and /HEAP of 0x200000,0x1000, and
-/DELAYLOAD of d3d9, DINPUT8, DSOUND and DDRAW.
-
---emulate-order gives every cl object its sections in the original's order first (the order build.py places them in,
-and for a COMDAT the first object has, where the original has another object's copy), which stands in for sources
-that define their functions and data so that cl emits them as the original's did. Nothing's bytes change, only the
-section table's order, so what's left different is what LINK itself does differently and what the sources still emit
-that the original's didn't (inline copies in another object).
-
---emulate-copies (with --emulate-order) also leaves out of cl's objects the copies of inlines the original has
-nowhere (unplaced_copies: a code COMDAT the reference link placed nowhere, none of whose names the original has),
-marking them IMAGE_SCN_LNK_REMOVE: it stands for sources that don't write them out (#3901, #3751), so what's left
-different is everything else (#3736).
-
---matching is the link itself, as build.py would call it in ld's place: the real objects (no --emulate-*, which stand
-in for sources still to fix), given to LINK by the checked-in response file link/gta_sa.rsp (link_response, #4816),
-not by an order worked out from config/: the flags, the objects in the original's order, the libraries in
-LIBRARY_ORDER's (rwcore.lib twice), each path from build/link7/, where LINK runs, and the weak externals still needed
-as ML's objects of link/weak/*.asm (ALIAS), each right after the first object that asks for its names. What it names
-is made first, with no ld script or map (response_objects): RenderWare's 13 archives by LIB.EXE, each from its
-checked-in response file, link/lib/<archive>.rsp (#4817: the members in config/archives.csv's order, last first, as
-LIB writes them reversed, d3dx9.lib and d3d9.lib given whole, rwcore.lib a second time by rwcore-again.rsp); what
-tools still make: libjpeg's, libpng's and zlib's objects (libsource.py). Then postlink.py's passes as build.py runs
-them, for build/link7/gta_sa_original.exe, the compact exe (the SecuROM pass over every dual and equivalent function),
-held to config/gta_sa.sha256; and build/link7/gta_sa_normal.exe, the normal exe, is LINK's own link as it is, with no
-pass and no check (the user's ruling of 2026-12-02, #4822). With --compact, only the first. It prints `matches` and
-exits 0 only if the compact exe matches; otherwise it says where it differs (build.py's compare) or which pass refused
-the link, and exits 1. It's build.py's own link (#4477).
+--matching is the link (response_objects makes what the response files name that tools still make: the archives,
+libjpeg's, libpng's and zlib's objects, the weak externals' objects), then postlink.py's passes as build.py runs them,
+for build/link7/gta_sa_original.exe, the compact exe (the SecuROM pass over every dual and equivalent function), held
+to config/gta_sa.sha256; build/link7/gta_sa_normal.exe, the normal exe, is LINK's own link as it is, with no pass and
+no check (the user's ruling of 2026-12-02, #4822). With --compact, only the first. It prints `matches` and exits 0
+only if the compact exe matches; otherwise it says where it differs (build.py's compare, with the first of config/'s
+functions and data LINK's map has elsewhere) or which pass refused the link, and exits 1. build.py links the same way
+(link_response, #4477), after compiling src/ (build.compile_placed).
 
 --matching --compiled DIR is VS.NET 2002's matching link (ide/vs2002/, #3739): its game and renderware projects have
 compiled src/ into DIR without NONMATCHING, as build.py's matching build compiles it, and this links those objects in
@@ -73,30 +48,6 @@ the place of build.py's (found as for --nonmatching --compiled, below), with eve
 --only-link it stops after the link (the IDE's link step), and with --only-passes it runs only postlink.py's passes
 and the comparison on the link that's there (its post-build step), the SecuROM pass sizing cl's code from DIR's
 objects.
-
-build.py links with this, from link/gta_sa.rsp as --matching does; it writes its script as ever (build.write_script),
-only for the layout's map below. GNU ld linked by that script until #4478.
-
---check-response holds link/'s files, which the link reads, to config/'s layout (#4869): the checked-in response file
-is what LINK links by, the source of truth for the objects' order, and config/ describes the original independently of
-it. From config/ alone (no link, no map: config_order), the objects on LINK's command line in the original's order,
-each by its first function of its own in config/matched/ (cl's objects say which are inline copies), else after the
-object whose contributions in config/matched/, config/data/ or config/libraries/ come just before its own, as LINK lays
-out each section group object by object, with what's left in asm/ and libjpeg's members among them; and link/lib/'s
-LIB response files from config/archives.csv. It writes them into build/link7/derived/ and fails if the checked-in
-ones differ, or if config/ places nothing of a file of src/: one of the checks before a pull request. The response
-file's flags and libraries are its own (nothing in config/ says them: the build's match does), and link/weak/'s weak
-externals are as they are, each after the object it was after (which names need one is LINK's to say, by failing).
-After a change that moves an object on purpose (a new file of src/, with its rows), --write-response writes them.
-Until #4869 it derived them from build.py's layout map with a trial link (object_order, aliases_for). build.py then
-runs postlink.py's passes on LINK's exe for the compact exe and checks it, and copies LINK's exe as the normal one, as
---matching does; a compact exe that doesn't match gets, besides its differing bytes, the first functions and data of
-config/ LINK's map has elsewhere (build.moved_rows). The tools read LINK's own map (build/link7/gta_sa.map,
-linkmap.py) for the names and addresses: try-func.py, linksymbols.py, export-symbols.py, bss-order.py, modernlink.py.
-
---order-file writes build/link7/order.txt, an /ORDER file of every function's COMDAT in the original's order, and
-links with it: LINK puts what it names first, in that order, and everything else after, and it won't take a static
-function (LNK4037), so it can't give the original's order (the measurement is in the docs).
 
 --nonmatching links the non-matching build with LINK (#3749) from the checked-in response file, as the matching link
 is (link_nonmatching, #4869): the objects build.py --nonmatching compiles (NONMATCHING defined in every file with
@@ -111,31 +62,28 @@ is compiled with NONMATCHING and linked after every object of the response file'
 solution (ide/vs2002/, #3739) compiles the game with its own cl 13 and RenderWare with VC6 into DIR, and this is its
 link. Each file's object is looked for in DIR and its folders by build.py's stem (src_RenderWare_..._stdkey.obj) or by
 the file's own name (Camera.obj, cl's default in a project, as no two game files share one); a file with none is an
-error. Everything else (the order, asm/'s and src/'s asm, the resources, the archives, the aliases) is as above. DIR
-is from the repository's root, or an absolute path.
+error. Everything else (the order, asm/'s and src/'s asm, the resources, the archives) is as above. DIR is from the
+repository's root, or an absolute path.
 
---compare prints, against build/gta_sa_original.exe and the reference link's map: each section's share of equal
-bytes, how many objects' symbols are where the original has them relative to each other (by output section, and for
-the data by LINK's input section group, .rdata, .data and .bss, as LINK lays out each group object by object: an
-object's .data and .bss are two runs, so counted together they never agree; data_layout, which writes what's out of
-place and the symbols the original has among another object's to data-layout.txt), the order of the library
-members' code in LINK's and the original's, all together and by library (RenderWare's objects as the members of its
-archives they are, D3DX's, libpng's and zlib's by their library wherever they are; a member whose code has no public
-name, as DirectInput's data-format tables, found by its bytes: unnamed_code), and what the sources would need
-for LINK (source_order): the objects whose own functions cl emits in another order than the original's, and the
-COMDATs LINK would take from another object than the original's; and, after postlink.py's passes but the header
-on a copy (build/link7/gta_sa_passes.exe), how much of each of the original's sections LINK's image has at the
-original's address, and the first input section that isn't (section_drift, #3736); every place where LINK's address
-for a name, commons too, minus the original's changes (drift_points); and the whole file after every pass, the
-header's too (build/link7/gta_sa_full.exe), against the compact exe: its length, headers, LINK's own data
-directories where they aren't the game's, and each section's bytes that differ (whole_file); then, from LINK's map,
-every function LINK lays out in another order than the original's within its object, inline copies and own functions
-alike, which source_order's counts don't see (copy_order), and how many of the code's differing bytes are in those
-functions or in pointers to them that moved with them, and how many are left, which nothing out of order explains
-(residue, #4476). It all goes to
-build/link7/:
-link.rsp (the command line), objects.txt (the order), archives/ (RenderWare's), members.txt (what each of their
-members is), aliases.obj and aliases/ (the weak externals), gta_sa.exe and its map, and data-layout.txt.
+--check-response holds link/'s files, which the link reads, to config/ (#4869). **The response file is the order's
+source of truth**: it's what LINK links by, and the build's match proves it. config/ describes the original
+independently of it, and this derives from config/ alone (no link, no map: config_order) the objects on LINK's command
+line in the original's order, each by its first function of its own in config/matched/ (cl's objects say which are
+inline copies), else after the object whose contributions in config/matched/, config/data/ or config/libraries/ come
+just before its own, as LINK lays out each section group object by object, with what's left in asm/ and libjpeg's
+members among them; and link/lib/'s LIB response files from config/archives.csv. It writes them into
+build/link7/derived/ and fails if the checked-in ones differ, or if config/ places nothing of a file of src/: one of
+the checks before a pull request. The response file's flags and libraries are its own (nothing in config/ says them:
+the build's match does), and link/weak/'s weak externals are kept as they are, each after the object it was after
+(which names need one is LINK's to say, by failing). After a change that moves an object on purpose (a new file of
+src/, with its rows), --write-response writes them. Until #4869 it derived them from build.py's layout map with a
+trial link (object_order, aliases_for).
+
+The tools read LINK's own map of the matching link (build/link7/gta_sa.map, linkmap.py) for names and addresses:
+try-func.py, linksymbols.py, export-symbols.py, bss-order.py, build.py's mismatch report, modernlink.py. Until #4869,
+build.py also wrote a GNU ld script of the layout and its map (build/obj/gta_sa.map, write_layout), which these read,
+and this had a measurement mode against it (--emulate-order, --emulate-copies, --order-file, --objects, --compare;
+the measurements are in docs/decompiling.md), which went with it once LINK's link matched from the sources' order.
 """
 import bisect
 import collections
@@ -151,54 +99,27 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import archives as archives_  # noqa: E402
 import build  # noqa: E402
 import coff  # noqa: E402
-import imports  # noqa: E402
 import libraries  # noqa: E402
 import vc7  # noqa: E402
 
 ROOT = build.ROOT
 OUT = os.path.join(build.BUILD, "link7")
-MAP = build.REFERENCE_LINK[:-4] + ".map"
 OUTPUT = os.path.join(OUT, "gta_sa.exe")
-SECTION = re.compile(r"^(\S+)\s+0x([0-9a-f]+)\s+0x([0-9a-f]+)")
-ONE = re.compile(r"^ (\S+)\s+0x([0-9a-f]+)\s+0x([0-9a-f]+) (\S+\.obj)$")
-NAME = re.compile(r"^ (\S+)$")
-TAIL = re.compile(r"^\s+0x([0-9a-f]+)\s+0x([0-9a-f]+) (\S+\.obj)$")
-SYMBOL = re.compile(r"^\s+0x([0-9a-f]{8})\s+(\S.*)$")
-PLACED = re.compile(r"^\.[fxd]([0-9a-f]{6})$")
-# build.py's script, as script_reference reads it
-SCRIPT_BLOCK = re.compile(r"^  (\S+) 0x([0-9a-f]+) : \{$")
-SCRIPT_PLACED = re.compile(r"^\s+(__placed_[fxd][0-9a-f]+) = \.;$")
-SCRIPT_INPUT = re.compile(r'^\s+"([^"]+)"\(([^)]+)\)$')
-SCRIPT_MOVE = re.compile(r"^\s+(?:FILL\([^)]*\); )?\. = (__placed_[fxd][0-9a-f]+) \+ (\d+);")
-SCRIPT_AT_PLACED = re.compile(r'^"([^"]+)" = (__placed_[fxd][0-9a-f]+) \+ (\d+);$')
-SCRIPT_AT_NAME = re.compile(r'^"([^"]+)" = "([^"]+)"(?: \+ (\d+))?;$')
-# write_layout's: a room's start, its end with the FILL around it, a common's room, a name the script sets, and its value
-SCRIPT_ROOM_START = re.compile(r"^\s+(__placed_\S+) = \.;$")
-SCRIPT_FILL = re.compile(r"^\s+FILL\(([^)]*)\); \. = (__placed_\S+) \+ (\d+); FILL\(([^)]*)\);$")
-SCRIPT_ROOM = re.compile(r"^\s+\. = (__placed_\S+) \+ (\d+);$")
-SCRIPT_ASSIGNMENT = re.compile(r'^"?([^"=\s]+)"? = (.+);$')
-SCRIPT_VALUE = re.compile(r'^"?([^"+\s]+)"?(?: \+ (\d+))?$')
-FILE_ALIGNMENT = 0x200
-ASM_OBJECT = re.compile(r"^build/obj/([0-9a-f]{8})[_.]")
 CODE = (".text", "_rwcseg")
 # where the game's funclets (.text$x) start, after LIBCMT's last member (mbtoupr.obj's _mbctoupper at 8370d0): an
-# inline copy's first owner is looked for in .text proper only, and --compare counts the library members' code there
+# object whose only code is from there is ranked by its data (config_order)
 FUNCLETS = 0x837170
 # the original's output sections and where each starts, for config_order
 OUTPUT_SECTIONS = [(".text", 0x401000), ("_rwcseg", 0x857000), (".rdata", 0x858000), (".data", 0x8a4000),
                    (".bss", 0x8e3ee0), ("_TEXT_HA", 0xc9e000), ("_rwdseg", 0xcaf000), (".rsrc", 0xcb0000)]
 ASM_SOURCES = sorted(os.path.relpath(p, ROOT).replace(os.sep, "/") for p in glob.glob(os.path.join(ROOT, "src", "**", "*.asm"), recursive=True))
-FLAGS = [
-    "/NOLOGO", "/OUT:gta_sa.exe", "/MAP:gta_sa.map", "/FIXED", "/OPT:NOREF", "/INCREMENTAL:NO", "/FILEALIGN:0x200",
-    "/BASE:0x400000", "/SUBSYSTEM:WINDOWS,4.0", "/STACK:0x200000,0x1000", "/HEAP:0x200000,0x1000",
-    "/DELAYLOAD:d3d9.dll", "/DELAYLOAD:DINPUT8.dll", "/DELAYLOAD:DSOUND.dll", "/DELAYLOAD:DDRAW.dll",
-]
 # /DEBUG, as the original was linked (#3736): LINK writes the debug directory first in the .rdata group (858380, 0x1c
 # bytes) and the CodeView record in .rdata$debug, between the .rdata group and .rdata$r (88df44): RSDS, the GUID, the
 # age and the PDB's path, 0x69 bytes in the original (its cracked exe's moved debug directory says so), so a path of
 # 80 characters, 0x6c with its padding. postlink.py zeroes both, as the original's are. The PDB is written next to the
 # exe, and the record names it by its path from the repository, which LINK 7.0's /PDBALTPATH gives as it is, the same
-# on every machine (/PDB's own would be the full path); the name is padded to make that path 80 characters
+# on every machine (/PDB's own would be the full path); the name is padded to make that path 80 characters. The
+# response file has the flags this gives for the matching link (link/gta_sa.rsp's /DEBUG, /PDB, /PDBALTPATH)
 PDB_PATH_LENGTH = 80
 
 
@@ -209,26 +130,25 @@ def pdb_flags(stem):
     return ["/DEBUG", f"/PDB:{name}", f"/PDBALTPATH:{path}"]
 
 
-FLAGS += pdb_flags("gta_sa")
 # what LINK's /DEBUG loads besides MSPDB70.DLL, from VS.NET 2002's COMMON7/IDE (tools/extract-deps.sh)
 MSOBJ = os.path.join(vc7.VC7, "BIN", "MSOBJ10.DLL")
 # the libraries after RenderWare's archives, in the order the original's linker searched them, as its import thunks
-# and library members are in its image (docs/decompiling.md#linking-with-link-70): the project's own (WinMM's
-# timeEndPeriod after rpmatfx's code, then DINPUT8's thunk and members, DSOUND's, DDRAW's, vorbisfile's and WS2_32's
-# thunks, QuickTime's members, EAX's thunk; strmiids' GUIDs, which are data, come after dinput8's), Visual Studio's
-# inherited ones (KERNEL32's, USER32's, GDI32's, ADVAPI32's and ole32's thunks, Uuid's GUIDs after strmiids'), then
-# rwcore.lib again, and DELAYIMP, which the IDE adds for /DELAYLOAD. rwcore.lib is there twice as d3d9dxttex.obj, which
-# only rpmatfx's effectPipesD3D9.obj asks for, comes after all of those and before DELAYIMP's and LIBCMT's members:
-# LINK searches the libraries in turn, each once, the default libraries (LIBCMT, LIBCPMT) after the command line's,
-# and only then starts again from the first. dxguid's GUIDs don't say where it was: it's put with the project's.
-# d3dx9.lib is only given with --objects (it's in rpworld.lib otherwise), where rpworld.lib would be
+# and library members are in its image (docs/decompiling.md#linking-with-link-70), as link/gta_sa.rsp has them:
+# the project's own (WinMM's timeEndPeriod after rpmatfx's code, then DINPUT8's thunk and members, DSOUND's, DDRAW's,
+# vorbisfile's and WS2_32's thunks, QuickTime's members, EAX's thunk; strmiids' GUIDs, which are data, come after
+# dinput8's), Visual Studio's inherited ones (KERNEL32's, USER32's, GDI32's, ADVAPI32's and ole32's thunks, Uuid's GUIDs
+# after strmiids'), then rwcore.lib again, and DELAYIMP, which the IDE adds for /DELAYLOAD. rwcore.lib is there twice
+# as d3d9dxttex.obj, which only rpmatfx's effectPipesD3D9.obj asks for, comes after all of those and before DELAYIMP's
+# and LIBCMT's members: LINK searches the libraries in turn, each once, the default libraries (LIBCMT, LIBCPMT) after
+# the command line's, and only then starts again from the first. dxguid's GUIDs don't say where it was: it's put with
+# the project's. modernlink.py orders its libraries by this (library_order)
 LIBRARY_ORDER = ["d3dx9.lib", "WinMM.Lib", "dinput8.lib", "dsound.lib", "ddraw.lib", "vorbisfile.lib", "WS2_32.Lib",
                  "qtmlClient.lib", "eax.lib", "dxguid.lib", "strmiids.lib", "Kernel32.Lib", "User32.Lib", "Gdi32.Lib",
                  "AdvAPI32.Lib", "Ole32.Lib", "Uuid.Lib", "rwcore.lib", "DELAYIMP.LIB"]
 # LIBCMT as the original's build of it had mbtoupr.obj's .text aligned (#3736): deps' copy that tools/crt-library.py
 # writes once when deps/ is made (#4818), found through /LIBPATH ahead of LIB's
 CRT = os.path.join(vc7.VC7, "LIB", "crt")
-# the non-matching link's: its own output, so the matching layout's measurement stays
+# the non-matching link's: its own output, beside the matching link's
 NONMATCHING_OUTPUT = os.path.join(OUT, "gta_sa_nonmatching.exe")
 
 
@@ -239,314 +159,18 @@ def named_flags(name):
             **dict(zip(pdb_flags("gta_sa"), pdb_flags(f"gta_sa_{name}")))}
 
 
-NONMATCHING_FLAGS = named_flags("nonmatching")
-# what --compare finds of the data's layout, object by object (data_layout)
-DATA_LAYOUT = os.path.join(OUT, "data-layout.txt")
-# RenderWare's archives (archives.py), and which input each member of theirs is (link_symbols)
-ARCHIVES = os.path.join(OUT, "archives")
-MEMBERS = os.path.join(OUT, "members.txt")
-# what --compare calls RenderWare's members
-RENDERWARE = "RENDERWARE"
-# the objects LINK writes itself: what imports.py (the import tables, the dump's IAT among them, left out with the
-# library's members below) and thunks.py write for build.py's script. The original's linker's own bytes in between
-# (build.LINKER_WRITTEN: /DEBUG's records, DELAYIMP's name padding, the zeros before the .data group) were asm/ files
-# skipped here until #4478, and are rooms of the script since
-SKIPPED = ("build/obj/import-thunks.obj",)
-WEAK_EXTERNAL, SEARCH_ALIAS, ABSOLUTE = 105, 3, -1
-# what section_drift reads as a pointer: an address from the image's first section to past its last
-IMAGE_BASE, IMAGE_END = 0x400000, 0xcb1000
-LNK_REMOVE = 0x800
-CODE_FLAG = 0x20  # IMAGE_SCN_CNT_CODE
-# LINK's link after every one of postlink.py's passes, the header's and the file's end too, for whole_file
-WHOLE = os.path.join(OUT, "gta_sa_full.exe")
-# a C common in LINK's map (drift_points)
-COMMON = re.compile(r"^ \S+\s+(\S+)\s+([0-9a-f]{8})\s+<common>")
-DIRECTORIES = ("export", "import", "resource", "exception", "security", "base relocation", "debug", "architecture",
-               "global pointer", "TLS", "load configuration", "bound import", "IAT", "delay-load import", "CLR",
-               "reserved")
-SECTION_RELOCATION = 0xa  # IMAGE_REL_I386_SECTION, the only 2-byte one
-# LINK's link after postlink.py's passes but the header (and truncate), for section_drift
-PASSED = os.path.join(OUT, "gta_sa_passes.exe")
 # --matching's two exes, the compact one held to config/gta_sa.sha256, and the normal one LINK's own link, as build.py's
 # are
 MATCHING_ORIGINAL = os.path.join(OUT, "gta_sa_original.exe")
 MATCHING_NORMAL = os.path.join(OUT, "gta_sa_normal.exe")
 # the matching link's command line, checked in (link_response, #4816): LINK's flags and inputs, each from
 # build/link7/; and the sources of the weak externals it names (weak\<stem>.obj: ML's object of link/weak/<stem>.asm,
-# given right after <stem>.obj, the first object that asks for those names), which derive_response checks against
-# what config/ gives
+# given right after <stem>.obj, the first object that asks for those names; none are left)
 RESPONSE = os.path.join(ROOT, "link", "gta_sa.rsp")
 WEAK_SOURCES = os.path.join(ROOT, "link", "weak")
 # RenderWare's archives' LIB response files (response_objects, #4817), each run from build/link7/
 LIB_RESPONSES = os.path.join(ROOT, "link", "lib")
 DERIVED = os.path.join(OUT, "derived")
-WEAK_HEADER = """; Weak externals for the matching link by LINK 7.0 (link/gta_sa.rsp gives this right after {after}): each
-; ALIAS joins a name an object asks for to the one its definition has, as nothing defines the first. Written by
-; tools/link7.py --write-response from config/aliases; each goes when the sources ask for the defined name (#4819, #4820)
-"""
-
-
-def reference_map(path=MAP):
-    """The reference link's map (or another ld map): its input sections as (output section, address, size, object),
-    and its symbols' and the script's names by address."""
-    found, names, by_address = [], {}, collections.defaultdict(list)
-    out = None
-    with open(path, errors="replace") as f:
-        lines = f.read().split("\n")
-    i = 0
-    while i < len(lines):
-        line = lines[i]
-        m = SECTION.match(line)
-        if m and not line.startswith(" "):
-            out = m[1]
-        m = ONE.match(line)
-        if m:
-            found.append((out, int(m[2], 16), int(m[3], 16), m[4]))
-        elif NAME.match(line) and i + 1 < len(lines) and TAIL.match(lines[i + 1]):
-            t = TAIL.match(lines[i + 1])
-            found.append((out, int(t[1], 16), int(t[2], 16), t[3]))
-            i += 1
-        else:
-            m = SYMBOL.match(line)
-            if m:
-                name = m[2].strip().split(" = ")[0].strip()
-                if " " not in name:
-                    names.setdefault(name, int(m[1], 16))
-                    by_address[int(m[1], 16)].append(name)
-        i += 1
-    # ld's list of discarded input sections (.debug$S, .drectve ...) comes before the memory map, with no output
-    # section: those aren't contributions, and an object with only data would be ordered by them (at 0)
-    return [c for c in found if c[2] and c[0] is not None], names, by_address
-
-
-def script_reference(path=build.SCRIPT):
-    """What reference_map gives, from build.py's script and the objects it names instead of ld's map of the link, so
-    that no ld link is needed: each input section where the script puts it (after a `__placed_` name, at the address
-    `.` has there; an object of asm/ at its file's address; each aligned as its object says, as ld does), the names
-    its objects define there, and the names the script sets. A name is as ld's map gives it, without its first
-    underscore. ld's own names (`__image_base__` ...) and the absolute symbols of library members nothing places
-    aren't in it, and where an object of asm/ or a library member has a COMDAT another object's copy of wins, both
-    are, the first first; neither is a name LINK asks for (fin, #3736)."""
-    objects = {}
-    found, names, by_address = [], {}, collections.defaultdict(list)
-    out, here, placed, later = None, 0, {}, []
-    # by the names the script uses, which are the objects' own: ld's map gives an object's names without their first
-    # underscore, and the script's as the script has them
-    script_names = {}
-
-    def define(name, address, shown=None):
-        script_names.setdefault(name, address)
-        shown = shown or name
-        names.setdefault(shown, address)
-        by_address[address].append(shown)
-
-    with open(path) as f:
-        for line in f:
-            line = line.rstrip("\n")
-            m = SCRIPT_BLOCK.match(line)
-            if m:
-                out, here = m[1], int(m[2], 16)
-                continue
-            m = SCRIPT_PLACED.match(line)
-            if m:
-                # a funclet's name is its function's address, not its own
-                placed[m[1]] = here
-                continue
-            m = SCRIPT_MOVE.match(line)
-            if m:
-                here = placed[m[1]] + int(m[2])
-                continue
-            m = SCRIPT_INPUT.match(line)
-            if m:
-                path_, name = m[1], m[2]
-                asm = ASM_OBJECT.match(path_)
-                if asm and not PLACED.match(name):
-                    here = int(asm[1], 16)
-                if path_ not in objects:
-                    objects[path_] = coff.Object(os.path.join(ROOT, path_))
-                obj = objects[path_]
-                index = {i for i, s in enumerate(obj.sections) if s["name"] == name}
-                if index:
-                    bits = (obj.sections[min(index)]["flags"] >> 20) & 0xf
-                    align = 1 << (bits - 1) if bits else 16
-                    here = (here + align - 1) // align * align
-                size = sum(len(obj.sections[i]["data"]) for i in index)
-                found.append((out, here, size, path_))
-                for s in obj.symbols.values():
-                    if s["storage"] != coff.EXTERNAL:
-                        continue
-                    shown = s["name"][1:] if s["name"].startswith("_") else s["name"]
-                    if s["section"] == -1:
-                        define(s["name"], s["value"], shown)
-                    elif s["section"] - 1 in index:
-                        define(s["name"], here + s["value"], shown)
-                here += size
-                continue
-            m = SCRIPT_AT_PLACED.match(line)
-            if m:
-                define(m[1], placed[m[2]] + int(m[3]))
-                continue
-            m = SCRIPT_AT_NAME.match(line)
-            if m:
-                later.append((m[1], m[2], int(m[3] or 0)))
-    # a name set to another name, which may be set later in the script
-    while later:
-        left = [row for row in later if row[1] not in script_names]
-        for name, other, offset in later:
-            if other in script_names:
-                define(name, script_names[other] + offset)
-        if len(left) == len(later):
-            break
-        later = left
-    return [c for c in found if c[2] and c[0] is not None], names, by_address
-
-
-def fill_text(expression):
-    """What ld's map shows of a script's FILL(): a hex number's bytes as written (0x0 is 00), a decimal one's 4."""
-    if expression.startswith("0x"):
-        digits = expression[2:]
-        return digits.rjust(len(digits) + len(digits) % 2, "0")
-    return f"{int(expression):08x}"
-
-
-def write_layout(script=build.SCRIPT, output=MAP):
-    """The layout of build.py's script as ld's map of its link has it, from the script and the objects it names (and
-    its response file's for the LOAD lines), with no link: build.py --link7 writes it where ld's map would be
-    (build/obj/gta_sa.map), so that every tool that reads that map works after either link (sw, #3736). Each input
-    section is where script_reference puts it, with the names its object defines there but those the script sets,
-    which ld lists with the script's assignments, each where it comes; ld's alignment and FILL padding as *fill*
-    rows, and each output section's size as ld gives it, a multiple of the file alignment but for .bss's. On the same
-    build, every map reader of tools/ gets from it what it gets from ld's map, but for ld's own names (__image_base__
-    and the like, but ___ImageBase, which LINK defines too) and the empty COMMON rows ld adds for the objects with
-    commons. Returns how many of the script's
-    assignments it couldn't work out, which it leaves out."""
-    objects = {}
-    rows = []
-    out, start, here, placed, fill = None, 0, 0, {}, ""
-    names, later, discarded, header = {}, [], [], None
-    # a name the script sets is the script's, not its object's
-    with open(script) as f:
-        assigned = {m[1] for m in map(SCRIPT_ASSIGNMENT.match, f) if m}
-
-    def close():
-        size = here - start if out == ".bss" else (here - start + FILE_ALIGNMENT - 1) // FILE_ALIGNMENT * FILE_ALIGNMENT
-        rows[header] = rows[header].format(size=size)
-
-    def gap(to):
-        nonlocal here
-        if to > here:
-            rows.append(f" *fill*         0x{here:08x} {to - here:#10x} {fill}" if fill else
-                        f" *fill*         0x{here:08x} {to - here:#10x} ")
-        here = to
-
-    def assignment(name, value, text):
-        rows.append(f"                0x{value:08x}                        {name} = {text}")
-
-    with open(script) as f:
-        for line in f:
-            line = line.rstrip("\n")
-            m = SCRIPT_BLOCK.match(line)
-            if m:
-                if out is not None:
-                    close()
-                out, start = m[1], int(m[2], 16)
-                here, fill, header = start, "", len(rows) + 1
-                rows += ["", f"{out:<15} 0x{start:08x} {{size:#10x}}"]
-                continue
-            m = SCRIPT_ROOM_START.match(line)
-            if m:
-                placed[m[1]] = names[m[1]] = here
-                assignment(m[1], here, ".")
-                continue
-            m = SCRIPT_FILL.match(line)
-            if m:
-                fill = fill_text(m[1])
-                rows.append(f" FILL mask 0x{fill}")
-                assignment(".", placed[m[2]] + int(m[3]), f"({m[2]} + {int(m[3]):#x})")
-                gap(placed[m[2]] + int(m[3]))
-                fill = fill_text(m[4])
-                rows.append(f" FILL mask 0x{fill}")
-                continue
-            m = SCRIPT_ROOM.match(line)
-            if m:
-                assignment(".", placed[m[1]] + int(m[2]), f"({m[1]} + {int(m[2]):#x})")
-                gap(placed[m[1]] + int(m[2]))
-                continue
-            m = SCRIPT_INPUT.match(line)
-            if m:
-                path, name = m[1], m[2]
-                rows.append(f" {path}({name})")
-                asm = ASM_OBJECT.match(path)
-                if asm and not PLACED.match(name):
-                    here = int(asm[1], 16)
-                if path not in objects:
-                    objects[path] = coff.Object(os.path.join(ROOT, path))
-                obj = objects[path]
-                for index, section in enumerate(obj.sections):
-                    if section["name"] != name:
-                        continue
-                    bits = (section["flags"] >> 20) & 0xf
-                    align = 1 << (bits - 1) if bits else 16
-                    gap((here + align - 1) // align * align)
-                    rows.append(f" {name:<14} 0x{here:08x} {len(section['data']):#10x} {path}")
-                    found = []
-                    for i, s in obj.symbols.items():
-                        if s["storage"] == coff.EXTERNAL and s["section"] - 1 == index and s["name"] not in assigned:
-                            # ld's map gives an object's name without its first underscore
-                            found.append((here + s["value"], i, s["name"][1:] if s["name"].startswith("_") else s["name"]))
-                            names.setdefault(s["name"], here + s["value"])
-                    rows += [f"                0x{address:08x}                {shown}" for address, _, shown in sorted(found)]
-                    here += len(section["data"])
-                continue
-            if line.startswith("  /DISCARD/"):
-                close()
-                out = None
-                discarded = re.findall(r"\*\([^)]*\)", line)
-                continue
-            m = SCRIPT_ASSIGNMENT.match(line)
-            if m:
-                later.append((m[1], m[2]))
-    rows += ["", "/DISCARD/"] + [f" {pattern}" for pattern in discarded]
-    # the script's names, each assignment where it comes: one set to another may be set later in the script
-    values = [None] * len(later)
-    progress = True
-    while progress:
-        progress = False
-        for i, (name, expression) in enumerate(later):
-            m = SCRIPT_VALUE.match(expression)
-            if values[i] is not None or not m or not (m[1].isdigit() or m[1] in names):
-                continue
-            if m[1].isdigit():
-                values[i] = (int(m[1]), f"{int(m[1]):#x}")
-            else:
-                values[i] = (names[m[1]] + int(m[2] or 0), f"({m[1]} + {int(m[2]):#x})" if m[2] else m[1])
-            names[name] = values[i][0]
-            progress = True
-    for (name, _), value in zip(later, values):
-        if value is not None:
-            assignment(name, *value)
-    with open(script[:-3] + ".rsp") as f:
-        rows += [""] + [f"LOAD {path.strip()}" for path in f if path.strip()]
-    # of ld's own names, the one LINK defines too, as its map lists it (link_symbols, compare)
-    image_base = f"                0x{IMAGE_BASE:08x}                        ___ImageBase = {IMAGE_BASE:#x}"
-    with open(output, "w") as f:
-        f.write("Linker script and memory map\n\n" + image_base + "\n" + "\n".join(rows) + "\n")
-    return values.count(None)
-
-
-def section_names(data):
-    count = struct.unpack_from("<H", data, 2)[0]
-    table, symbols = struct.unpack_from("<II", data, 8)
-    strings = table + symbols * coff.SYMBOL_SIZE
-    names = []
-    for i in range(count):
-        raw = data[20 + i * 40:28 + i * 40]
-        if raw[:1] == b"/":
-            offset = strings + int(raw[1:].rstrip(b"\0"))
-            names.append(data[offset:data.index(b"\0", offset)].decode("latin-1"))
-        else:
-            names.append(raw.rstrip(b"\0").decode("latin-1"))
-    return names
 
 
 def section_symbols(data):
@@ -576,260 +200,6 @@ def section_symbols(data):
     return selection, defines
 
 
-def own_addresses(ready):
-    """Where the reference link put a readied object's functions that are its own, not inline copies (COMDAT
-    selection 2, any one)."""
-    with open(ready, "rb") as f:
-        data = f.read()
-    selection, _ = section_symbols(data)
-    found = []
-    for index, name in enumerate(section_names(data)):
-        m = PLACED.match(name)
-        if m and name.startswith(".f") and selection.get(index) != 2 and int(m[1], 16) < FUNCLETS:
-            found.append(int(m[1], 16))
-    return found
-
-
-def object_order(contributions):
-    """The objects in the original's order: by their first function of their own in its code, else by their first
-    contribution; one with no code right after the object whose data comes just before its own."""
-    first = {}
-    for section, address, _, path in contributions:
-        # .text's funclets and initialisers (from FUNCLETS) come after all of the objects' code, in their own group: an
-        # object whose only code is there (an initialiser, as scriptdebug.cpp's) is ranked by its data
-        if section in CODE and not (section == ".text" and address >= FUNCLETS):
-            first[path] = min(first.get(path, 1 << 40), address)
-    for path in list(first):
-        if path.startswith("build/src/"):
-            own = own_addresses(os.path.join(ROOT, path))
-            if own:
-                first[path] = min(own)
-    rank = dict(first)
-    by_section = collections.defaultdict(list)
-    for section, address, _, path in contributions:
-        by_section[section].append((address, path))
-    # each section group is laid out in the objects' order, so one with no code comes after every object whose
-    # contributions are ahead of its own in any of them
-    for items in by_section.values():
-        last = 0
-        for _, path in sorted(items):
-            if path in first:
-                last = first[path]
-            else:
-                rank[path] = max(rank.get(path, 0), last + 0.5)
-    return sorted(rank, key=lambda path: (rank[path], path))
-
-
-def permute(raw, ready, output, extra, drop=()):
-    """The object with its section table in the order of the addresses the reference link put its sections at (those
-    of ready, build.py's readied copy, whose sections are renamed .f/.x/.d<address>), and for a COMDAT of extra's at
-    the address the original has the copy at. The rest keep their order, after those. Symbols and associative
-    COMDATs are renumbered; no section's bytes change. The sections of drop are marked IMAGE_SCN_LNK_REMOVE, which
-    LINK leaves out of the image."""
-    with open(raw, "rb") as f:
-        data = bytearray(f.read())
-    with open(ready, "rb") as f:
-        names = section_names(f.read())
-    count = struct.unpack_from("<H", data, 2)[0]
-    keys = []
-    for i, name in enumerate(names):
-        m = PLACED.match(name)
-        keys.append((0, int(m[1], 16), i) if m else (0, extra[i], i) if i in extra else (1, 0, i))
-    order = [i for _, _, i in sorted(keys)]
-    position = {old: new for new, old in enumerate(order)}
-    for i in drop:
-        flags = struct.unpack_from("<I", data, 20 + i * 40 + 36)[0]
-        struct.pack_into("<I", data, 20 + i * 40 + 36, flags | LNK_REMOVE)
-    headers = bytes(data[20:20 + count * 40])
-    for new, old in enumerate(order):
-        data[20 + new * 40:60 + new * 40] = headers[old * 40:old * 40 + 40]
-    table, symbols = struct.unpack_from("<II", data, 8)
-    i = 0
-    while i < symbols:
-        offset = table + i * coff.SYMBOL_SIZE
-        section = struct.unpack_from("<h", data, offset + 12)[0]
-        storage, aux = data[offset + 16], data[offset + 17]
-        if section > 0:
-            struct.pack_into("<h", data, offset + 12, position[section - 1] + 1)
-            if storage == coff.STATIC and aux and data[offset + coff.SYMBOL_SIZE + 14] == coff.ASSOCIATIVE:
-                number = struct.unpack_from("<H", data, offset + coff.SYMBOL_SIZE + 12)[0]
-                struct.pack_into("<H", data, offset + coff.SYMBOL_SIZE + 12, position[number - 1] + 1)
-        i += 1 + aux
-    with open(output, "wb") as f:
-        f.write(data)
-
-
-def write_weak(path, aliases, absolutes):
-    """A COFF object with no sections: a weak external per alias (searched as an alias, as ML's ALIAS writes it) and
-    an absolute symbol per (name, address)."""
-    symbols, strings = bytearray(), bytearray(4)
-    count = 0
-
-    def name(text):
-        raw = text.encode("latin-1")
-        if len(raw) <= 8:
-            return raw.ljust(8, b"\0")
-        strings.extend(raw + b"\0")
-        return b"\0\0\0\0" + struct.pack("<I", len(strings) - len(raw) - 1)
-
-    def symbol(text, value, section, storage, aux=0):
-        nonlocal count
-        symbols.extend(name(text) + struct.pack("<IhHBB", value, section, 0, storage, aux))
-        count += 1
-        return count - 1
-
-    for alias, target in aliases:
-        index = symbol(target, 0, 0, coff.EXTERNAL)
-        symbol(alias, 0, 0, WEAK_EXTERNAL, 1)
-        symbols.extend(struct.pack("<II", index, SEARCH_ALIAS) + bytes(10))
-        count += 1
-    for text, value in absolutes:
-        symbol(text, value, ABSOLUTE, coff.EXTERNAL)
-    struct.pack_into("<I", strings, 0, len(strings))
-    with open(path, "wb") as f:
-        f.write(struct.pack("<HHIIIHH", 0x14c, 0, 0, 20, count, 0, 0) + symbols + strings)
-
-
-def unplaced_copies(raw, ready, addresses):
-    """The code sections of cl's object (raw) that the reference link placed nowhere (build.py's readied copy, ready,
-    has them as .unused) and whose every name the original has nowhere either: the copies of inlines the original's
-    units never wrote out (#3901, #3751), which /OPT:NOREF keeps. With their associative sections, for --emulate-copies
-    to mark IMAGE_SCN_LNK_REMOVE."""
-    names = section_names(open(ready, "rb").read())
-    obj = coff.Object(raw)
-    drop = set()
-    for index, section in enumerate(obj.sections):
-        if names[index] != ".unused" or not section["flags"] & CODE_FLAG:
-            continue
-        named = [s["name"] for s in obj.symbols.values() if s["section"] == index + 1
-                 and not s["name"].startswith((".", "$"))]
-        if named and all(addresses.get(n, addresses.get(n[1:]) if n.startswith("_") else None) is None
-                         for n in named):
-            drop.add(index)
-            print(f"--emulate-copies leaves out {named[0]} of {os.path.relpath(raw, ROOT)}")
-    return drop | {i for i, section in enumerate(obj.sections) if section["parent"] in drop}
-
-
-def copy_children(raw, extra, cache={}):
-    """Where the original has the funclets (.text$x) and EH tables (.xdata$x) of the COMDATs extra gives the place of
-    another object's copy (#3736): cl makes them associative to their function, so LINK takes them with the copy it
-    keeps, and they go in its object's order. A funclet is keyed by its function's address, as build.py's readied
-    copies name it (.x<function>); an EH table by the address the reference link put the copy's at (the readied
-    copy's .d<address> that refers to the function's .x or .f<address>). Without this they'd come after the
-    object's others."""
-    if "owners" not in cache:
-        cache["owners"] = {isec: path for _, isec, _, _, path in ld_inputs(MAP) if isec.startswith(".f")}
-        cache["objects"] = {}
-    if not extra:
-        return {}
-    obj = coff.Object(raw)
-    found = {}
-    for index, address in extra.items():
-        owner = cache["owners"].get(f".f{address:06x}")
-        tables = []
-        if owner:
-            if owner not in cache["objects"]:
-                cache["objects"][owner] = coff.Object(os.path.join(ROOT, owner))
-            ready = cache["objects"][owner]
-            # the readied copy's EH table isn't associative any more: it's the .d<address> that refers to the
-            # function's funclets (.x<function>) or to the function
-            own = {i for i, s in enumerate(ready.sections) if s["name"] in (f".f{address:06x}", f".x{address:06x}")}
-            tables = sorted(int(s["name"][2:], 16) for s in ready.sections
-                            if s["name"].startswith(".d") and PLACED.match(s["name"])
-                            and any(ready.symbols[symbol]["section"] - 1 in own for _, symbol, _ in s["relocations"]))
-        for child, section in enumerate(obj.sections):
-            if section["parent"] != index or child in extra:
-                continue
-            if section["name"].startswith(".text$x"):
-                found[child] = address
-            elif section["name"].startswith(".xdata$x") and tables:
-                found[child] = tables.pop(0)
-    return found
-
-
-def raw_object(path, emulate, owned, addresses, compiled=None, copies=False):
-    """What LINK is given for an input of the reference link; compiled has the non-matching build's objects of cl's
-    by stem, when it's that link. With copies (--emulate-copies), the copies unplaced_copies finds are left out."""
-    base = os.path.basename(path)
-    if path == os.path.relpath(build.RESOURCE_OBJECT, ROOT).replace(os.sep, "/"):
-        return os.path.join(build.RESOURCE_FOLDER, "gta_sa.res")
-    if not path.startswith("build/src/"):
-        return os.path.join(ROOT, path)
-    stem = base.split(".")[0]
-    for source in ASM_SOURCES:
-        if source.replace("/", "_")[:-4] == stem:
-            folder = os.path.join(OUT, "asm")
-            os.makedirs(folder, exist_ok=True)
-            result = vc7.run("ML.EXE", vc7.ML_FLAGS + [f"/Fo{stem}.obj", vc7.winpath(os.path.join(ROOT, source))], folder)
-            if result.returncode:
-                sys.exit(result.stdout)
-            return os.path.join(folder, stem + ".obj")
-    if compiled is not None:
-        if stem not in compiled:
-            sys.exit(f"no object of cl's for {path} in the non-matching build")
-        return compiled[stem]
-    raw = next((p for p in (os.path.join(build.SRC_OBJ, stem + ".obj"), os.path.join(build.DRAFT_OBJ, stem + ".obj"))
-                if os.path.exists(p)), None)
-    if raw is None:
-        sys.exit(f"no object of cl's for {path}: run tools/build.py first")
-    if not emulate:
-        return raw
-    with open(raw, "rb") as f:
-        _, defines = section_symbols(f.read())
-    drop = unplaced_copies(raw, os.path.join(ROOT, path), addresses) if copies else set()
-    extra = {}
-    for index, name in defines.items():
-        if index in drop:
-            continue
-        if name not in owned:
-            owned.add(name)
-            # ld's map gives a C name without its first underscore (`powf` for _powf), so a C function's copy, such
-            # as a CRT float inline's, had no place and came at the end of the first object that has it
-            address = addresses.get(name, addresses.get(name[1:]) if name.startswith("_") else None)
-            if address is not None:
-                extra[index] = address
-    extra.update(copy_children(raw, extra))
-    folder = os.path.join(OUT, "emulated")
-    os.makedirs(folder, exist_ok=True)
-    output = os.path.join(folder, stem + ".obj")
-    permute(raw, os.path.join(ROOT, path), output, extra, drop)
-    return output
-
-
-def library_inputs(objects):
-    """The archives of deps/ LINK searches, in the order their members first come in the original, and the objects
-    of the libraries built from thirdparty/ (libsource.py), each where its members are."""
-    found = libraries.libraries()
-    archives, inputs = [], {}
-    wanted = collections.defaultdict(set)
-    for path in objects:
-        if path.startswith("build/obj/libraries/"):
-            wanted[path.split("/")[3]].add(path)
-    for library, paths in wanted.items():
-        row = found[library]
-        if row["path"] == libraries.GENERATED:
-            continue
-        if not row["path"].startswith("thirdparty/"):
-            archive = os.path.join(ROOT, "deps", *row["path"].split("/"))
-            for path in paths:
-                inputs[path] = archive
-            continue
-        rows = libraries.read()
-        members = sorted({member for library_, member, *_ in libraries.slots(rows).values() if library_ == library})
-        folder = os.path.join(OUT, "members", library)
-        os.makedirs(folder, exist_ok=True)
-        for name, data in libraries.library_members(row, {m: {} for m in members}):
-            target = os.path.join(folder, f"{members.index(name):03d}-{name.replace(chr(92), '/').rsplit('/', 1)[-1]}")
-            with open(target, "wb") as f:
-                f.write(data)
-        for path in paths:
-            inputs[path] = os.path.join(folder, os.path.basename(path))
-    for path in objects:
-        if inputs.get(path, "").endswith((".lib", ".LIB", ".Lib")) and inputs[path] not in archives:
-            archives.append(inputs[path])
-    return inputs, archives
-
-
 def library_order(ours, others, loose):
     """The libraries on LINK's command line: RenderWare's archives (config/archives.csv's order), then the others in
     LIBRARY_ORDER's, any it doesn't name last. An archive whose members all went into one of ours (d3dx9.lib into
@@ -848,15 +218,6 @@ def library_order(ours, others, loose):
     return ours + named + [path for path in others if path not in named]
 
 
-def import_libraries():
-    found = [os.path.join(ROOT, "deps", folder, name) for folder, names in imports.LIBRARIES for name in names]
-    for path in sorted(glob.glob(os.path.join(ROOT, "config", "imports", "*.def"))):
-        library = os.path.join(OUT, os.path.basename(path)[:-4] + ".lib")
-        vc7.run("LIB.EXE", ["/NOLOGO", "/MACHINE:X86", f"/DEF:{vc7.winpath(path)}", f"/OUT:{vc7.winpath(library)}"], OUT)
-        found.append(library)
-    return found
-
-
 def crt_library():
     """The /LIBPATH that has LINK take deps/vc7/LIB/crt/LIBCMT.LIB (tools/crt-library.py's) for the objects'
     /DEFAULTLIB:LIBCMT.LIB, or a clear stop where it isn't there."""
@@ -865,14 +226,6 @@ def crt_library():
                  "(deps zips from before #4818 haven't got it)")
     # quoted, as it's read from the response file (run_link) and the folder may have a space in its name
     return f'/LIBPATH:"{vc7.winpath(CRT)}"'
-
-
-def run_link(inputs, flags):
-    rsp = os.path.join(OUT, "link.rsp")
-    with open(rsp, "w") as f:
-        f.write("\n".join(flags + [f'"{vc7.winpath(p)}"' for p in inputs]) + "\n")
-    result = vc7.run("LINK.EXE", ["@" + vc7.winpath(rsp)], OUT)
-    return result.returncode, result.stdout + result.stderr
 
 
 def unresolved(log):
@@ -910,44 +263,6 @@ def aliases_for(names, inputs, symbols, by_address):
         else:
             absolute.append((name, address))
     return weak, absolute
-
-
-def first_asker(inputs, name, cache={}):
-    """The index of the first of the inputs (objects, not libraries) that asks for name, or None."""
-    for i, path in enumerate(inputs):
-        if path.lower().endswith((".lib", ".res")):
-            continue
-        if path not in cache:
-            cache[path] = {s["name"] for s in coff.Object(path).symbols.values()
-                           if s["storage"] == coff.EXTERNAL and s["section"] == 0 and not s["value"]}
-        if name in cache[path]:
-            return i
-    return None
-
-
-def placed_aliases(inputs, weak):
-    """The inputs with each weak external in an object of its own right after the first input that asks for its name:
-    the original's object asked for the name the weak external defaults to itself, so LINK met that name there, and
-    a library member's or an import's place in its pull (and so in a DLL's IAT) follows where it was first asked for.
-    A name only library members ask for stays in aliases.obj, after every object. LINK takes an object's names in
-    its symbol table's order (an object with them reversed reverses their IAT slots), so HASP4's one object
-    (asm/text/00401000_MD5Init.asm) declares its KERNEL32 imports in the IAT's order and needs none of these (#4820)."""
-    after = collections.defaultdict(list)
-    for name, target in weak:
-        i = first_asker(inputs, name)
-        if i is not None:
-            after[i].append((name, target))
-    result = []
-    folder = os.path.join(OUT, "aliases")
-    shutil.rmtree(folder, ignore_errors=True)
-    for i, path in enumerate(inputs):
-        result.append(path)
-        if i in after:
-            extra = os.path.join(folder, f"{i:04d}.obj")
-            os.makedirs(folder, exist_ok=True)
-            write_weak(extra, after[i], [])
-            result.append(extra)
-    return result
 
 
 def response_inputs(lines):
@@ -1501,721 +816,6 @@ def link_nonmatching(compiled_folder=None):
     return link_response(name="nonmatching", edit=after_objects, compiled=compiled)
 
 
-def link(emulate=False, order_file=False, nonmatching=False, loose=False, compiled_folder=None, copies=False,
-         reference=None):
-    if not os.path.exists(MSOBJ):
-        sys.exit(f"{os.path.relpath(MSOBJ, ROOT)} is missing, which LINK's /DEBUG needs: run tools/extract-deps.sh again, "
-                 "or unzip a deps zip that has it")
-    os.makedirs(OUT, exist_ok=True)
-    # a file the matching build hasn't got goes into the non-matching link only, after every object of the reference
-    # link's: a mod's new file, which no matching build's map can give a place
-    new = new_sources() if nonmatching else []
-    compiled = nonmatching_objects(compiled_folder, new) if nonmatching or compiled_folder else None
-    # reference: what reference_map gives, from elsewhere (script_reference, for build.py --link7)
-    contributions, symbols, by_address = reference or reference_map()
-    objects = object_order(contributions)
-    with open(os.path.join(OUT, "objects.txt"), "w") as f:
-        f.write("\n".join(objects) + "\n")
-    library_paths, archives = library_inputs(objects)
-    # what goes in RenderWare's archives instead of on the command line (archives.py), unless --objects
-    archived = {} if loose else {archives_.stem(source): source for source in archives_.sources()}
-    taken = {} if loose else archives_.library_members()
-    members = {}
-    inputs, owned = [], set()
-    for path in objects:
-        if path in SKIPPED or path.startswith("build/obj/libraries/imports/"):
-            continue
-        if path in library_paths:
-            if not library_paths[path].lower().endswith(".lib"):
-                key = (path.split("/")[3], os.path.basename(path).split("-", 1)[1])
-                if key in taken:
-                    members[key] = library_paths[path]
-                else:
-                    inputs.append(library_paths[path])
-            continue
-        found = raw_object(path, emulate, owned, symbols, compiled, copies)
-        stem = os.path.basename(path).split(".")[0]
-        if stem in archived:
-            members[archived[stem]] = found
-        else:
-            inputs.append(found)
-    for source in new:
-        print(f"{source}: not in the matching build, linked after every object of its")
-        inputs.append(compiled[source.replace("/", "_").rsplit(".", 1)[0]])
-    # the C runtime's are the objects' /DEFAULTLIB
-    archives = [a for a in archives if os.path.basename(a).upper() not in ("LIBCMT.LIB", "LIBCPMT.LIB")]
-    ours = []
-    if not loose:
-        def object_of(key):
-            if key not in members:
-                sys.exit(f"config/archives.csv has {key}, which the reference link didn't link")
-            return members[key]
-        ours = archives_.build(object_of, ARCHIVES)
-    with open(MEMBERS, "w") as f:
-        f.write("".join(f"{archive}:{member}\t{source}\n" for archive, rows in ({} if loose else archives_.read()).items()
-                        for member, source in rows if member))
-    flags = list(FLAGS) + [crt_library()]
-    if nonmatching:
-        flags = [NONMATCHING_FLAGS.get(flag, flag) for flag in flags]
-    if order_file:
-        flags.append("/ORDER:@order.txt")
-        # every function placed from src/ by its own name, in the original's order; /ORDER takes a C name without
-        # its underscore. An initialiser's key isn't a name an object has
-        rows = sorted((int(row["address"], 16), row["symbol"]) for row in build.read_rows(build.MATCHED))
-        functions = [name for address, name in rows if address < FUNCLETS and not coff.KEY.match(name)]
-        with open(os.path.join(OUT, "order.txt"), "w") as f:
-            f.write("\n".join(n if n.startswith("?") else n[1:] for n in functions) + "\n")
-    libs = library_order(ours, archives + import_libraries(), loose)
-    aliases = os.path.join(OUT, "aliases.obj")
-    write_weak(aliases, [], [])
-    code, log = run_link(inputs + [aliases] + libs, flags)
-    names = unresolved(log)
-    if names:
-        weak, absolute = aliases_for(names, inputs + list(members.values()), symbols, by_address)
-        early = {name for name, _ in weak if first_asker(inputs, name) is not None}
-        print(f"{len(weak)} names joined by weak externals, {len(absolute)} only by absolute symbols:")
-        for name, address in absolute:
-            print(f"  {name} {address:x}")
-        if nonmatching and absolute:
-            # an absolute symbol is an address of the original's, which nothing at that address in this link backs
-            sys.exit("the non-matching link can't use absolute symbols: these need defining in src/")
-        write_weak(aliases, [w for w in weak if w[0] not in early], absolute)
-        code, log = run_link(placed_aliases(inputs, weak) + [aliases] + libs, flags)
-    with open(os.path.join(OUT, "link.log"), "w") as f:
-        f.write(log)
-    print(build.tail(log, 3000), end="")
-    if code or unresolved(log):
-        sys.exit("LINK failed")
-    print(f"linked {os.path.relpath(NONMATCHING_OUTPUT if nonmatching else OUTPUT, ROOT)}")
-
-
-def image(path):
-    with open(path, "rb") as f:
-        data = f.read()
-    pe = struct.unpack_from("<I", data, 0x3c)[0]
-    count, optional = struct.unpack_from("<H", data, pe + 6)[0], struct.unpack_from("<H", data, pe + 20)[0]
-    base = struct.unpack_from("<I", data, pe + 24 + 28)[0]
-    sections = []
-    for i in range(count):
-        at = pe + 24 + optional + 40 * i
-        name = data[at:at + 8].rstrip(b"\0").decode()
-        size, address, raw_size, raw = struct.unpack_from("<IIII", data, at + 8)
-        sections.append((name, base + address, size, raw_size, raw))
-    return data, sections
-
-
-def read_at(data, sections, address, size):
-    for _, start, virtual, raw_size, raw in sections:
-        if start <= address < start + max(virtual, raw_size):
-            chunk = data[raw + address - start:raw + min(address - start + size, raw_size)]
-            return chunk + bytes(size - len(chunk))
-    return None
-
-
-def compare():
-    new, new_sections = image(OUTPUT)
-    old, old_sections = image(build.REFERENCE)
-    print("sections, LINK's: " + ", ".join(f"{n} {a:x}+{s:x}" for n, a, s, _, _ in new_sections))
-    for name, address, size, _, _ in old_sections:
-        a, b = read_at(new, new_sections, address, size), read_at(old, old_sections, address, size)
-        if a is None:
-            print(f"  {name} {address:x}: nothing of LINK's there")
-            continue
-        equal = sum(x == y for x, y in zip(a, b))
-        print(f"  {name} {address:x}+{size:x}: {equal / size:.2%} of the bytes equal")
-    contributions, theirs, their_names = reference_map()
-    line = re.compile(r"^ (000[0-9a-f]):([0-9a-f]{8})\s+(\S+)\s+([0-9a-f]{8}) f? ?i? *(\S+)$")
-    # where LINK's .text proper ends (its funclets, .text$x, come after it), from its map's section list
-    text = re.compile(r"^ 0001:([0-9a-f]{8}) ([0-9a-f]{8})H \.text\s")
-    # the map's list of what each output section is made of: LINK groups the input sections by name (.rdata,
-    # .rdata$r, .xdata$x ... in .rdata; .CRT$X*, .data and .bss in .data), and lays each group out object by object
-    group_line = re.compile(r"^ (000[0-9a-f]):([0-9a-f]{8}) ([0-9a-f]{8})H (\S+)\s")
-    groups = []
-    text_end = FUNCLETS
-    per = collections.defaultdict(list)
-    members = []
-    # the libraries LINK was given as archives, by their labels
-    archived_labels = set()
-    origin = member_origins()
-    with open(OUTPUT[:-4] + ".map", errors="replace") as f:
-        for text_line in f:
-            m = text.match(text_line)
-            if m:
-                text_end = new_sections[0][1] + int(m[1], 16) + int(m[2], 16)
-            m = group_line.match(text_line)
-            if m:
-                groups.append((m[1], int(m[2], 16), int(m[2], 16) + int(m[3], 16), m[4]))
-                continue
-            m = line.match(text_line.rstrip())
-            if not m:
-                continue
-            number, offset, name, address, obj = m[1], int(m[2], 16), m[3], int(m[4], 16), m[5]
-            original = theirs.get(name, theirs.get(name[1:]) if name.startswith("_") else None)
-            if original is not None:
-                # an object's .data and .bss are two runs of LINK's, as are its .rdata and its EH tables: their
-                # symbols are compared group by group, by the input section group they're in
-                group = next((g for s, a, b, g in groups if s == number and a <= offset < b), None)
-                per[obj, number, group].append((address, original, name))
-            if ":" in obj:
-                archive, member = obj.split(":", 1)
-                archived_labels.add(origin.get((archive.lower(), member.lower()), (archive.upper(),))[0])
-            if ":" in obj and number == "0001" and address < text_end and not obj.lower().endswith(".dll"):
-                # an import library's .dll member is the import tables LINK writes itself, not a member's code
-                members.append((address,) + origin.get((archive.lower(), member.lower()), (archive.upper(), member.lower())))
-    # a name the reference link has only as another's (dat, #3736) says nothing of its object's layout: an absolute
-    # symbol in a section's object (LIBCMT's __fltused, at 0 there), a name its map gives another object's copy in
-    # another output section (RenderWare's VC6 string literals in .data, which config/aliases/ give the names of
-    # LIBCMT's and D3DX9's in .rdata), and one at an address where LINK lays out that name, or another the reference
-    # has there, of another object or symbol: a name LINK's map has twice and the reference once (the statics
-    # SetCompAlphaCB, LIBCMT's _fix_grouping) or a label of the reference's on another's name (IDA's __wctype on
-    # LIBCMT's __ctype)
-    outputs = [(a, a + max(s, r)) for _, a, s, r, _ in old_sections]
-    output_of = lambda address: next((i for i, (a, b) in enumerate(outputs) if a <= address < b), None)
-    # the names LINK lays out at each address
-    placed_at = collections.defaultdict(set)
-    for found in per.values():
-        for a, b, name in found:
-            if a == b:
-                placed_at[a].update((name, name[1:]) if name.startswith("_") else (name,))
-    for key, found in list(per.items()):
-        if key[1] == "0000":
-            continue
-        found[:] = [(a, b, name) for a, b, name in found
-                    if output_of(b) is not None and output_of(a) == output_of(b)
-                    and (a == b or not placed_at[b] & set(their_names.get(b, ())))]
-        if not found:
-            del per[key]
-
-    def laid_out(found):
-        found = sorted(found)
-        return all(a - found[0][0] == b - found[0][1] for a, b, _ in found)
-
-    total, kept, placed = collections.Counter(), collections.Counter(), collections.Counter()
-    by_section = collections.defaultdict(list)
-    for (obj, section, _), found in per.items():
-        by_section[obj, section] += found
-    for (obj, section), found in by_section.items():
-        found.sort()
-        total[section] += 1
-        if laid_out(found):
-            kept[section] += 1
-            placed[section] += found[0][0] == found[0][1]
-    print("objects whose public symbols are laid out as the original's, by section of LINK's: " + ", ".join(
-        f"{s}: {kept[s]} of {total[s]} ({placed[s]} at the original's address)" for s in sorted(total)))
-    data_layout(per, laid_out)
-    # the original's library members' order, from where build.py placed them
-    theirs_members = []
-    rows = libraries.read()
-    for start, (library, member, *_rest) in sorted(libraries.slots(rows).items()):
-        if start < FUNCLETS and rows[start]["kind"] == libraries.CODE:
-            theirs_members.append((start, library.upper(), member.replace(chr(92), "/").rsplit("/", 1)[-1].lower()))
-    # and RenderWare's objects', as the members of its archives they are (config/archives.csv)
-    archived = {archives_.stem(source): f"{archive}/{member}".lower() for source, (archive, member) in archives_.sources().items()}
-    first = {}
-    for section, address, _, path in contributions:
-        stem = os.path.basename(path).split(".")[0]
-        if section == ".text" and address < FUNCLETS and path.startswith("build/src/") and stem in archived:
-            first[stem] = min(first.get(stem, address), address)
-    theirs_members += [(address, RENDERWARE, archived[stem]) for stem, address in first.items()]
-    members += unnamed_code(new, new_sections, rows, {(l, m) for _, l, m in members}, archived_labels, text_end)
-
-    def unique(items):
-        seen, out = set(), []
-        for x in items:
-            if x not in seen:
-                seen.add(x)
-                out.append(x)
-        return out
-
-    def in_order(a, b):
-        return sum(block.size for block in difflib.SequenceMatcher(a=a, b=b, autojunk=False).get_matching_blocks())
-
-    # the libraries both have members of: the import tables' are LINK's own
-    labels = {l for _, l, _ in theirs_members} & {l for _, l, _ in members}
-    a = unique((l, m) for _, l, m in sorted(theirs_members) if l in labels)
-    b = unique((l, m) for _, l, m in sorted(members) if l in labels)
-    print(f"library members' code, in the order LINK pulled them: the original has {len(a)}, LINK pulled {len(b)}, "
-          f"{in_order(a, b)} in the original's order")
-    for library in sorted(labels):
-        a = unique(m for _, l, m in sorted(theirs_members) if l == library)
-        b = unique(m for _, l, m in sorted(members) if l == library)
-        if not b:
-            continue
-        print(f"  {library}: the original has {len(a)} members' code, LINK pulled {len(b)}, {in_order(a, b)} in the original's order")
-
-
-def pointer_or_equal(new, old, address, masked):
-    """Whether a run of LINK's bytes at an address is the original's there, but for pointers: a byte its input's
-    relocations cover, or one of four bytes that read as an address in the image (or a branch to one) in both."""
-    low, high = IMAGE_BASE + 0x1000, IMAGE_END
-    i = 0
-    while i < len(new):
-        if new[i] == old[i] or i in masked:
-            i += 1
-            continue
-        for at in range(i, i - 4, -1):
-            if at < 0 or at + 4 > len(new):
-                continue
-            a, b = struct.unpack_from("<I", new, at)[0], struct.unpack_from("<I", old, at)[0]
-            target_a, target_b = (address + at + 4 + a) & 0xffffffff, (address + at + 4 + b) & 0xffffffff
-            if (low <= a < high and low <= b < high) or (low <= target_a < high and low <= target_b < high):
-                i = at + 4
-                break
-        else:
-            return False
-    return True
-
-
-def section_drift(passed):
-    """How much of each of the original's sections LINK's link has where the original has it (#3736), from the
-    reference link's input sections (which are at the original's addresses): an input is in place when LINK's image
-    (after postlink.py's passes but the header's) has its bytes at that address, pointers aside (pointer_or_equal),
-    and the first one that isn't is where the section stops agreeing. Everything after that is usually the same
-    bytes shifted, which the layout counts above measure instead. .bss and what's past a section's raw data have no
-    bytes to compare, and the IAT is left to iat.py."""
-    new, new_sections = image(passed)
-    old, old_sections = image(build.REFERENCE)
-    objects, seen, inputs = {}, collections.Counter(), collections.defaultdict(list)
-    for section, input_section, address, size, path in ld_inputs(MAP):
-        occurrence = seen[path, input_section]
-        seen[path, input_section] += 1
-        # the IAT's slots are iat.py's to check (postlink.py's iat pass says which aren't the dump's imports)
-        if section is None or path is None or section == ".bss" or "/imports/" in path:
-            continue
-        if path not in objects:
-            try:
-                objects[path] = coff.Object(os.path.join(ROOT, path))
-            except (OSError, struct.error):
-                objects[path] = None
-        masked = set()
-        found = [s for s in objects[path].sections if s["name"] == input_section] if objects[path] else []
-        if occurrence < len(found):
-            for offset, _, kind in found[occurrence]["relocations"]:
-                masked.update(range(offset, offset + (2 if kind == SECTION_RELOCATION else 4)))
-        inputs[section].append((address, size, path, input_section, masked))
-    print("each of the original's sections, as LINK's link has it after postlink.py's passes (iat refused aside), by "
-          "the reference link's input sections at their addresses, pointers aside:")
-    for name, start, size, raw_size, _ in old_sections:
-        same = differ = 0
-        first = None
-        for address, length, path, input_section, masked in sorted(inputs.get(name, ())):
-            if address >= start + raw_size:
-                continue
-            a, b = read_at(new, new_sections, address, length), read_at(old, old_sections, address, length)
-            if a is not None and pointer_or_equal(a, b, address, masked):
-                same += length
-            else:
-                differ += length
-                first = first or (address, input_section, path)
-        where = f"; the first that isn't at {first[0]:x} ({first[1]} of {first[2]})" if first else ""
-        print(f"  {name}: {same:#x} of {same + differ:#x} bytes in place ({same / max(same + differ, 1):.2%}){where}")
-
-
-def whole_file(path):
-    """The whole file LINK's link gives after all of postlink.py's passes, the header's and the file's end too
-    (gta_sa_full.exe), against the compact exe's (#3736): the file's length, the headers, LINK's own data directories
-    against the game's (the header pass writes the game's, so a table LINK put elsewhere is one the game's headers
-    point past), and each section's raw data: the bytes that differ and the first of them."""
-    new, old = open(path, "rb").read(), open(build.REFERENCE, "rb").read()
-    linked = open(OUTPUT, "rb").read()
-    print(f"the whole file after every pass ({os.path.relpath(path, ROOT)}): {len(new):#x} bytes, the original's "
-          f"{len(old):#x}; headers {sum(a != b for a, b in zip(new[:0x1000], old[:0x1000]))} bytes differ")
-    for i, name in enumerate(DIRECTORIES):
-        ours, theirs = directory(linked, i), directory(old, i)
-        if ours != theirs:
-            print(f"  LINK's {name} directory is {ours[0]:x}+{ours[1]:x}, the game's {theirs[0]:x}+{theirs[1]:x}")
-    _, sections = image(build.REFERENCE)
-    for name, address, _, raw_size, raw in sections:
-        a, b = new[raw:raw + raw_size], old[raw:raw + raw_size]
-        differ = [i for i in range(min(len(a), len(b))) if a[i] != b[i]]
-        where = f", the first at {address + differ[0]:x}" if differ else ""
-        print(f"  {name}: {len(differ):#x} of {raw_size:#x} bytes differ{where}")
-
-
-def directory(data, index):
-    pe = struct.unpack_from("<I", data, 0x3c)[0]
-    return struct.unpack_from("<II", data, pe + 24 + 96 + 8 * index)
-
-
-def drift_points(path_map):
-    """Every place where LINK's address for a name minus the original's changes, in the original's order (#3736):
-    each sits right after what LINK lays out differently (a copy the original lacks, a section of another size or
-    alignment). Both maps' names, the reference link's labels and aliases too, and C's commons, which LINK's map
-    lists as <common>; a name the reference link gives one address with another's (an alias) shows as a change and
-    its undoing at one address."""
-    link_names = link_symbols(path_map)
-    with open(path_map, errors="replace") as f:
-        for text in f:
-            m = COMMON.match(text)
-            if m:
-                link_names.setdefault(m[1], int(m[2], 16))
-                link_names.setdefault(m[1][1:], int(m[2], 16))
-    _, names, _ = reference_map()
-    by_address = collections.defaultdict(list)
-    for name, address in names.items():
-        if name in link_names and IMAGE_BASE < address < IMAGE_END:
-            by_address[address].append((link_names[name] - address, name))
-    # a name the reference link gives another's address (an alias, a label) can disagree with the rest there: the
-    # delta at an address is the one before it if any name there has it, else the commonest
-    each, previous = [], None
-    for address in sorted(by_address):
-        found = by_address[address]
-        deltas = collections.Counter(delta for delta, _ in found)
-        delta = previous if previous in deltas else deltas.most_common(1)[0][0]
-        each.append((address, delta, min(name for d, name in found if d == delta)))
-        previous = delta
-    # one address whose names alone disagree with both neighbours is a name the reference link puts elsewhere than
-    # its object does (a label of config/labels/ inside a library member's code), not a change of layout
-    each = [p for i, p in enumerate(each) if not (0 < i < len(each) - 1 and each[i - 1][1] == each[i + 1][1] != p[1])]
-    shown, previous = [], None
-    for address, delta, name in each:
-        if delta != previous:
-            shown.append((address, delta, name))
-            previous = delta
-    print(f"where LINK's address minus the original's changes, by {sum(map(len, by_address.values()))} names both maps have: "
-          f"{len(shown)} places")
-    for address, delta, name in shown:
-        print(f"  {address:x} {delta:+#x} {name}")
-
-
-def data_layout(per, laid_out):
-    """What --compare says of the data (#3736): for LINK's input section groups of .rdata, .data and .bss, how many
-    objects' public symbols are laid out as the original's, and which objects have symbols the original has among
-    another object's (displaced: in the original's address order, the run of an object's symbols that isn't its
-    longest, between other objects' runs). It writes DATA_LAYOUT: each object whose symbols aren't laid out, with
-    the symbols where the shift from the original's address changes (in LINK's order), and the displaced runs."""
-    wanted = ((".rdata", "0003"), (".data", "0004"), (".bss", "0004"))
-    total, kept = collections.Counter(), collections.Counter()
-    lines = []
-    for (obj, number, group), found in sorted(per.items()):
-        if (group, number) not in wanted:
-            continue
-        total[group] += 1
-        if laid_out(found):
-            kept[group] += 1
-            continue
-        lines.append(f"{group} {obj}: {len(found)} symbols")
-        shift = None
-        for a, b, name in sorted(found):
-            if a - b != shift:
-                lines.append(f"  {a:08x} (the original's {b:08x}, shift {a - b:+x}) {name}")
-                shift = a - b
-    displaced = collections.Counter()
-    for group, number in wanted:
-        order = sorted((b, obj, name) for (obj, n, g), found in per.items() if (g, n) == (group, number)
-                       for _, b, name in found)
-        runs = []
-        for b, obj, name in order:
-            if runs and runs[-1][0] == obj:
-                runs[-1][1].append((b, name))
-            else:
-                runs.append((obj, [(b, name)]))
-        of = collections.defaultdict(list)
-        for i, (obj, run) in enumerate(runs):
-            of[obj].append((len(run), -i, i))
-        for obj, found in sorted(of.items()):
-            if len(found) < 2:
-                continue
-            displaced[group] += 1
-            longest = max(found)[2]
-            for size, _, i in sorted(found, key=lambda x: x[2]):
-                if i != longest:
-                    b, name = runs[i][1][0]
-                    lines.append(f"{group} {obj}: {size} displaced from {b:08x} ({name}), between "
-                                 f"{runs[i - 1][0] if i else None} and {runs[i + 1][0] if i + 1 < len(runs) else None}")
-    with open(DATA_LAYOUT, "w") as f:
-        f.write("\n".join(lines) + "\n")
-    print("objects whose public symbols are laid out as the original's, by input section group: " + ", ".join(
-        f"{g} {kept[g]} of {total[g]} ({displaced[g]} with symbols displaced)" for g, _ in wanted)
-          + f"; the rest in {os.path.relpath(DATA_LAYOUT, ROOT)}")
-
-
-def unnamed_code(new, new_sections, rows, seen, linked, text_end):
-    """[(address, library, member)] of the library members' code that LINK's map can't name: a member whose code
-    section holds only static data has no line there (dinput8.lib's dilib5.obj and dilib4.obj, whose .text is the
-    static `c_rgodfDIMouse2` and `c_rgodfDIJoy2` that their `c_dfDIMouse2` and `c_dfDIJoystick2` in .rdata point at).
-    For each code slot of config/libraries/ of a library LINK was given as an archive (linked: libjpeg's objects are
-    the project's own) whose member isn't among those seen, the member's section is looked for in LINK's .text by its
-    bytes, its relocations' four bytes left out; it counts where it's found exactly once."""
-    text = next(s for s in new_sections if s[0] == ".text")
-    body = read_at(new, new_sections, text[1], text_end - text[1])
-    wanted = {}
-    for start, (library, member, section, *_rest) in libraries.slots(rows).items():
-        short = member.replace(chr(92), "/").rsplit("/", 1)[-1].lower()
-        if (start < FUNCLETS and rows[start]["kind"] == libraries.CODE and library.upper() in linked
-                and (library.upper(), short) not in seen):
-            wanted.setdefault(library, {})[member] = (section, short)
-    found = []
-    table = libraries.libraries()
-    for library, by_member in wanted.items():
-        for name, data in libraries.library_members(table[library], set(by_member)):
-            if name not in by_member:
-                continue
-            section, short = by_member[name]
-            # the COFF section header: SizeOfRawData, PointerToRawData, PointerToRelocations, PointerToLinenumbers and
-            # NumberOfRelocations, from its 16th byte
-            header = 20 + (section - 1) * 40
-            size, raw, relocations, _, number = struct.unpack_from("<IIIIH", data, header + 16)
-            chunk = data[raw:raw + size]
-            masked = set()
-            for i in range(number):
-                offset = struct.unpack_from("<I", data, relocations + i * 10)[0]
-                masked.update(range(offset, offset + 4))
-            pattern = re.compile(b"".join(b"." if i in masked else re.escape(chunk[i:i + 1]) for i in range(size)), re.S)
-            hits = [m.start() for m in pattern.finditer(body)]
-            if len(hits) == 1:
-                found.append((text[1] + hits[0], library.upper(), short))
-    return found
-
-
-def member_origins():
-    """{(archive, member) of LINK's map: (library, member)} for the members of RenderWare's archives (config/archives.csv,
-    as the last link wrote them in MEMBERS): an object of src/ as RENDERWARE's <archive>/<member>, libpng's and zlib's by
-    their library, and those of an archive taken whole (d3dx9.lib in rpworld.lib) by that archive."""
-    found = {}
-    if not os.path.exists(MEMBERS) or not os.path.getsize(MEMBERS):
-        return found
-    with open(MEMBERS) as f:
-        for text in f:
-            key, source = text.rstrip("\n").split("\t")
-            archive, member = key.lower().split(":", 1)
-            found[archive, member] = (RENDERWARE, f"{archive}/{member}") if source.startswith("src/") else (source.upper(), member)
-    for source, archive in archives_.whole().items():
-        label = os.path.basename(source)[:-4] if source.lower().endswith(".lib") else source
-        for name in archives_.member_names(archives_.whole_path(source)):
-            short = name.replace("\\", "/").rsplit("/", 1)[-1].lower()
-            found.setdefault((archive.lower(), short), (label.upper(), short))
-    return found
-
-
-def source_order():
-    """What LINK needs of the sources that ld doesn't: for each object of cl's, whether it emits its own functions (not
-    inline copies) in the original's order, and how many would have to move (the count less the longest run already
-    in order); and how many inline copies LINK would take from another object than the one the original has them
-    among (it keeps a COMDAT from the first object that has it)."""
-    contributions, symbols, _ = reference_map()
-    objects = [p for p in object_order(contributions) if p.startswith("build/src/")]
-    rows = collections.defaultdict(list)
-    for row in build.read_rows(build.MATCHED):
-        rows[row["source"]].append(row)
-    out_of_order = moved = total = 0
-    spans, first_owner = {}, {}
-    for path in objects:
-        own = own_addresses(os.path.join(ROOT, path))
-        if own:
-            spans[path] = (min(own), max(own))
-        stem = os.path.basename(path).split(".")[0]
-        raw = os.path.join(build.SRC_OBJ, stem + ".obj")
-        if not os.path.exists(raw):
-            continue
-        with open(raw, "rb") as f:
-            selection, defines = section_symbols(f.read())
-        for name in defines.values():
-            first_owner.setdefault(name, path)
-        obj = coff.Object(raw)
-        functions = obj.functions()
-        source = next((s for s in rows if s.replace("/", "_").rsplit(".", 1)[0] == stem), None)
-        sequence = [address for _, address in sorted(
-            (functions[row["symbol"]], int(row["address"], 16)) for row in rows.get(source, ())
-            if row["symbol"] in functions and selection.get(functions[row["symbol"]]) != 2
-            and obj.sections[functions[row["symbol"]]]["name"] == ".text")]
-        tails = []
-        for address in sequence:
-            i = bisect.bisect_left(tails, address)
-            tails[i:i + 1] = [address]
-        total += len(sequence)
-        moved += len(sequence) - len(tails)
-        out_of_order += len(sequence) != len(tails)
-    print(f"objects of cl's whose own functions come out in another order than the original's: {out_of_order} of "
-          f"{len(objects)}, {moved} of their {total} functions out of place")
-    ordered = [p for p in objects if p in spans]
-    wrong = total_copies = 0
-    for name, owner in first_owner.items():
-        address = symbols.get(name)
-        if address is None or not 0x401000 <= address < FUNCLETS or owner not in spans:
-            continue
-        total_copies += 1
-        k = ordered.index(owner)
-        low = spans[ordered[k - 1]][1] if k else 0
-        high = spans[ordered[k + 1]][0] if k + 1 < len(ordered) else 1 << 32
-        wrong += not low < address < high
-    print(f"COMDATs of .text LINK would take from an object whose run of code isn't where the original has them: "
-          f"{wrong} of {total_copies}")
-
-
-def link_functions(path_map):
-    """LINK's map's functions of .text proper as [(LINK's address, the original's address, name, object)], one per
-    address of LINK's: the original's address by the reference link's name for it (a static one's as
-    link_symbols names it, a C one without its first underscore). A function the reference link has no address for
-    is left out."""
-    line = re.compile(r"^ 0001:[0-9a-f]{8}\s+(\S+)\s+([0-9a-f]{8}) f (?:i )?\s*(\S+)$")
-    _, names, _ = reference_map()
-    stems = {}
-    if os.path.exists(MEMBERS):
-        with open(MEMBERS) as f:
-            for text in f:
-                key, source = text.rstrip("\n").split("\t")
-                if source.startswith("src/"):
-                    stems[key.lower()] = archives_.stem(source) + ".obj"
-    found, static = {}, False
-    with open(path_map, errors="replace") as f:
-        for text in f:
-            if text.startswith(" Static symbols"):
-                static = True
-            m = line.match(text.rstrip())
-            if not m:
-                continue
-            name, address, obj = m[1], int(m[2], 16), stems.get(m[3].lower(), m[3])
-            key = f"__local_{obj[:-4]}_{name}" if static else name
-            original = names.get(key, names.get(key[1:]) if key.startswith("_") else None)
-            # cl's objects only: a library member's names can be another member's in the reference link
-            if original is None or not 0x401000 <= original < FUNCLETS or address in found or not obj.startswith("src_"):
-                continue
-            found[address] = (address, original, name, obj)
-    return sorted(found.values())
-
-
-def copy_order(path_map):
-    """#4476/#4475: the functions LINK lays out in another order than the original's within their object, inline
-    copies and own functions alike, from LINK's map: for each object, the original's addresses of the functions LINK
-    took from it in LINK's order, and those outside their longest increasing run. source_order's counts can't see
-    these (it orders an object's own functions alone, and only asks whether a copy is in its object's span), and they
-    are what's left of the image's difference in .text (residue). Returns {original address: LINK's address} of every
-    function of .text proper LINK puts elsewhere than the original."""
-    functions = link_functions(path_map)
-    by_object = collections.defaultdict(list)
-    for address, original, name, obj in functions:
-        by_object[obj].append((address, original, name))
-    out = []
-    for obj, items in by_object.items():
-        sequence = [original for _, original, _ in items]
-        # the longest strictly increasing run, with each element's predecessor, to name those outside it
-        tails, tail_index, previous = [], [], [None] * len(sequence)
-        for i, value in enumerate(sequence):
-            k = bisect.bisect_left(tails, value)
-            previous[i] = tail_index[k - 1] if k else None
-            tails[k:k + 1], tail_index[k:k + 1] = [value], [i]
-        keep, i = set(), tail_index[-1] if tail_index else None
-        while i is not None:
-            keep.add(i)
-            i = previous[i]
-        out += [(obj, *items[i]) for i in range(len(items)) if i not in keep]
-    objects = sorted({obj for obj, *_ in out})
-    print(f"functions LINK lays out in another order than the original's within their object (copies and own): "
-          f"{len(out)} in {len(objects)} objects")
-    for obj, address, original, name in sorted(out, key=lambda o: o[2]):
-        print(f"  {obj}: {name} at {address:x}, the original's {original:x}")
-    return {original: address for address, original, _, _ in functions if address != original}
-
-
-def residue(whole, moved):
-    """#4476: the bytes of code (.text, _rwcseg) where LINK's whole file (after every pass) differs from the compact
-    exe, split into those of a function LINK puts elsewhere (moved, copy_order's: the original's range of it), those
-    of a pointer (rel32 or abs32) to such a function that has moved with it, and the rest, which no copy explains."""
-    new, sections = image(whole)
-    old, _ = image(build.REFERENCE)
-    # a function's range runs to the next input section of code, so that it takes its padding with it
-    code = sorted({address for section, address, _, _ in reference_map()[0] if section in CODE})
-    ranges = sorted((original, code[bisect.bisect_right(code, original)] if original < code[-1] else original + 16,
-                     address - original) for original, address in moved.items())
-    starts = [r[0] for r in ranges]
-
-    def delta_at(target):
-        i = bisect.bisect_right(starts, target) - 1
-        return ranges[i][2] if i >= 0 and target < ranges[i][1] else None
-
-    in_moved, pointers, left = 0, 0, []
-    for name, address, _, raw_size, raw in sections:
-        if name not in CODE:
-            continue
-        covered = set()
-        for offset in range(raw_size):
-            if new[raw + offset] == old[raw + offset]:
-                continue
-            if offset in covered:
-                pointers += 1
-                continue
-            here = address + offset
-            if delta_at(here) is not None:
-                in_moved += 1
-                continue
-            for start in range(max(offset - 3, 0), offset + 1):
-                if start + 4 > raw_size:
-                    continue
-                a, b = struct.unpack_from("<i", new, raw + start)[0], struct.unpack_from("<i", old, raw + start)[0]
-                at = address + start + 4
-                if any(d is not None and t + d == u
-                       for t, u, d in ((b, a, delta_at(b)), (at + b, at + a, delta_at(at + b)))):
-                    covered.update(o for o in range(start, start + 4) if new[raw + o] != old[raw + o])
-                    break
-            if offset in covered:
-                pointers += 1
-            else:
-                left.append(raw + offset)
-    print(f"the code's bytes that differ after every pass: {in_moved + pointers + len(left)}, of which {in_moved} in "
-          f"functions LINK puts elsewhere, {pointers} in pointers to them that moved with them, {len(left)} left")
-    for where in build.describe_offsets(new, left, 20):
-        print(f"  left: {where}")
-    return len(left)
-
-
-def link_symbols(path):
-    """LINK's map's symbols by name: a public one by its own, a static one of an object of src/ by the name build.py's
-    readied object gives it (__local_<stem>_<name>), as ld's map has them."""
-    line = re.compile(r"^ [0-9a-f]{4}:[0-9a-f]{8}\s+(\S+)\s+([0-9a-f]{8}) (?:f )?(?:i )?\s*(\S+)$")
-    found, static = {}, False
-    # a member of RenderWare's archives is named by its archive and member (rwcore:bastream.obj), and stands for
-    # the object of its file of src/
-    stems = {}
-    if os.path.exists(MEMBERS):
-        with open(MEMBERS) as f:
-            for text in f:
-                key, source = text.rstrip("\n").split("\t")
-                if source.startswith("src/"):
-                    stems[key.lower()] = archives_.stem(source) + ".obj"
-    with open(path, errors="replace") as f:
-        for text in f:
-            if text.startswith(" Static symbols"):
-                static = True
-            m = line.match(text.rstrip())
-            if not m or "<" in m[3]:
-                continue
-            name, address = m[1], int(m[2], 16)
-            if static:
-                obj = stems.get(m[3].lower(), m[3])
-                if not obj.startswith("src_"):
-                    continue
-                name = f"__local_{obj[:-4]}_{name}"
-            found.setdefault(name, address)
-            # ld's map gives a name without its first underscore: a C function's _name as name, an import's IAT entry
-            # __imp__name as _imp__name
-            if name.startswith("_"):
-                found.setdefault(name[1:], address)
-    return found
-
-
-def ld_inputs(path):
-    """An ld map's input sections as (output section, input section, address, size, object)."""
-    found, out = [], None
-    with open(path, errors="replace") as f:
-        lines = f.read().split("\n")
-    i = 0
-    while i < len(lines):
-        line = lines[i]
-        m = SECTION.match(line)
-        if m and not line.startswith(" "):
-            out = m[1]
-        m = ONE.match(line)
-        if m:
-            found.append((out, m[1], int(m[2], 16), int(m[3], 16), m[4]))
-        elif NAME.match(line) and i + 1 < len(lines) and TAIL.match(lines[i + 1]):
-            t = TAIL.match(lines[i + 1])
-            found.append((out, NAME.match(line)[1], int(t[1], 16), int(t[2], 16), t[3]))
-            i += 1
-        i += 1
-    return [row for row in found if row[3]]
-
-
 def check_matching(folders=(build.SRC_OBJ,), normal=True, patcher=None):
     """--matching: postlink.py's passes over LINK's link of the real objects, as build.py's main runs them: the compact
     exe, held to its sha256, and unless normal is False the normal exe, LINK's link as it is (#4822). Whether the
@@ -2229,7 +829,7 @@ def check_matching(folders=(build.SRC_OBJ,), normal=True, patcher=None):
     compact = build.read_original()
     matches = True
     try:
-        # folders: where link_layout finds the objects of the functions the SecuROM pass rewrites, as --compare
+        # folders: where link_layout finds the objects of the functions the SecuROM pass rewrites, as build.py does
         failed = postlink.run(OUTPUT, OUTPUT[:-4] + ".map", MATCHING_ORIGINAL, rewritten, compact, folders=list(folders),
                               patcher=patcher)
     except SystemExit as e:
@@ -2248,20 +848,19 @@ def check_matching(folders=(build.SRC_OBJ,), normal=True, patcher=None):
     return matches
 
 def main():
-    measuring = not any(flag in sys.argv for flag in ("--matching", "--nonmatching", "--check-response",
-                                                      "--write-response"))
-    if "--matching" in sys.argv and "--only-link" in sys.argv or "--nonmatching" in sys.argv:
-        # the IDE's link step, and the non-matching link: the checked-in response file and the objects of asm/
-        # build.py assembled, which a build that didn't match has too (#4713)
-        if not os.path.isdir(build.OBJ):
-            sys.exit("run tools/build.py first: this links the objects of asm/ it assembles")
-    elif "--check-response" in sys.argv or "--write-response" in sys.argv:
+    if not any(flag in sys.argv for flag in ("--matching", "--nonmatching", "--check-response", "--write-response")):
+        sys.exit("link7.py takes --matching, --nonmatching, --check-response or --write-response: the measurement "
+                 "(--emulate-order, --emulate-copies, --order-file, --objects, --compare) read build.py's layout "
+                 "map, which went with its linker script in #4869\n" + __doc__.split("\n\n")[1])
+    if "--check-response" in sys.argv or "--write-response" in sys.argv:
         # cl's objects say which of a file's functions are inline copies (config_contributions)
         if not os.path.isdir(build.SRC_OBJ):
             sys.exit("run tools/build.py first: which of a file's functions are its own is cl's objects' to say")
-    elif measuring and not os.path.exists(MAP):
-        sys.exit("run tools/build.py first: the measurement reads its layout's map")
-    elif os.path.exists(build.DOESNT_MATCH):
+    elif not os.path.isdir(build.OBJ):
+        # the checked-in response file names the objects of asm/ build.py assembles, which a build that didn't match
+        # has too (#4713)
+        sys.exit("run tools/build.py first: this links the objects of asm/ it assembles")
+    elif "--matching" in sys.argv and "--only-link" not in sys.argv and os.path.exists(build.DOESNT_MATCH):
         sys.exit("run tools/build.py first: this links its objects, and it has to match")
     if "--check" in sys.argv:
         sys.exit("--check went with GNU ld's link (#4478): --check-response is the check of link/'s files")
@@ -2282,9 +881,6 @@ def main():
         folder = sys.argv[at].replace("\\", "/")
         compiled = folder if os.path.isabs(folder) else os.path.join(ROOT, *folder.split("/"))
     if "--nonmatching" in sys.argv:
-        if "--objects" in sys.argv:
-            sys.exit("--nonmatching links from link/gta_sa.rsp, which has RenderWare's archives: --objects is the "
-                     "measurement's")
         link_nonmatching(compiled)
         # its symbols file, from its own map (#4750)
         import linksymbols
@@ -2293,14 +889,9 @@ def main():
             sys.exit(1)
         return
     if "--matching" in sys.argv:
-        if any(flag in sys.argv for flag in ("--emulate-order", "--emulate-copies", "--order-file", "--compare")):
-            sys.exit("--matching links the real objects as they are: it takes none of the measurement's flags")
         only_link, only_passes = "--only-link" in sys.argv, "--only-passes" in sys.argv
         if (only_link or only_passes) and not compiled or only_link and only_passes:
             sys.exit("--only-link and --only-passes are --matching --compiled's two steps, one at a time")
-        if "--objects" in sys.argv:
-            sys.exit("--matching links from link/gta_sa.rsp, which has RenderWare's archives: --objects is the "
-                     "measurement's")
         if not only_passes:
             link_response(compiled)
         if only_link:
@@ -2324,24 +915,7 @@ def main():
             sys.exit("the exes match, but their symbols files weren't written")
         print("matches")
         return
-    copies = "--emulate-copies" in sys.argv
-    if copies and "--emulate-order" not in sys.argv:
-        sys.exit("--emulate-copies goes with --emulate-order: it leaves sections out of the objects that reorders")
-    link("--emulate-order" in sys.argv, "--order-file" in sys.argv, loose="--objects" in sys.argv, copies=copies)
-    if "--compare" in sys.argv:
-        compare()
-        source_order()
-        import postlink
-        import securom
-        rewritten = securom.linked(securom.read_table())
-        postlink.run(OUTPUT, OUTPUT[:-4] + ".map", PASSED, rewritten, folders=[build.SRC_OBJ], keep_going=True,
-                     header=False)
-        section_drift(PASSED)
-        drift_points(OUTPUT[:-4] + ".map")
-        postlink.run(OUTPUT, OUTPUT[:-4] + ".map", WHOLE, rewritten, folders=[build.SRC_OBJ], keep_going=True)
-        whole_file(WHOLE)
-        residue(WHOLE, copy_order(OUTPUT[:-4] + ".map"))
-
+    sys.exit(__doc__)
 
 if __name__ == "__main__":
     main()

@@ -12,7 +12,7 @@ usage: reorder.py SOURCE...              find an order, check it, and write it (
        reorder.py SOURCE --keep-sides     keep each function on its side of every count-fragile one (see 6.)
        reorder.py SOURCE --order FILE     try only the definition order FILE lists (see 7.)
 
-A function's place is counted as `link7.py --compare` does: the functions of the file's object (its own, not inline
+A function's place is counted as `link7.py --compare` did (until #4869): the functions of the file's object (its own, not inline
 copies) in section-table order, and how many of them are out of place, the count less the longest run in the
 original's address order.
 
@@ -358,7 +358,7 @@ def function_lines(path):
 
 def own_functions(path, rows):
     """{symbol: section} of the object's own functions with a row (not inline copies, COMDAT selection 2), and its
-    section table, as link7.py --compare counts them."""
+    section table, as link7.py --compare counted them (until #4869)."""
     with open(path, "rb") as f:
         selection, _ = link7.section_symbols(f.read())
     obj = coff.Object(path)

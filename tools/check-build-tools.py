@@ -28,9 +28,7 @@ README = os.path.join(TOOLS, "README.md")
 BUILD_GROUP = "The build"
 
 # (tool, what it reaches): why the build never takes that path
-ALLOWED = {
-    ("imports.py", "library-rows.py"): "only imports.py's own --check compares its tables against library-rows.py's",
-}
+ALLOWED = {}
 
 
 def groups():

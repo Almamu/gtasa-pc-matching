@@ -4593,6 +4593,27 @@ file of src/ with one (`build.moved_rows`), besides its differing bytes. The scr
 object and the import tables' are still written, for data-coverage.py, data-map.py and link7.py's measurement only;
 the second step removes them.
 
+**The script and its writers removed (lk10, 2026-12-03, #4869, second step).** Nothing reads the layout map any more,
+so build.py writes no linker script and no build/obj/gta_sa.map: `write_script`, `script_lines`, `ready_object` (the
+readied `*.ready.obj` copies), `LINKER_WRITTEN`, the section table, `link7.write_layout`/`script_reference`/
+`reference_map`, thunks.py's object (`thunks.write`), imports.py's table objects (`coff`, `members`) and
+`libraries.write`/`ready` (the readied library members) are gone, and the resources are rc.exe's .res alone (cvtres's
+object was the script's). build.py compiles what config/ places (`compile_placed`) and assembles what's left of asm/
+(`asm_files`: every file of asm/ but asm/securom/, HASP4's code and the data at c9e000), and LINK places those two by
+link/gta_sa.rsp's order (`..\obj\00c9e000_unk_c9e000.obj` first, then the .res, then `..\obj\00401000_MD5Init.obj`
+ahead of cl's objects), as `--check-response` derives it from their addresses (`link7.linked_asm`). link7.py's
+measurement mode went with the map it measured against (`--emulate-order`, `--emulate-copies`, `--order-file`,
+`--objects`, `--compare` and their helpers; its numbers are above); a build that doesn't match gets `build.moved_rows`
+instead. try-func.py's `--accept` writes only config/matched/: config/aliases/ and config/labels/ rows were the
+script's, and nothing writes them now; they're read only for the names linksymbols.py leaves out of the symbols files
+(#4873) and modernlink.py's `/ALTERNATENAME`s. Retired with the script, as they placed asm/'s data into config/ for it
+and read the readied objects through its map: data-coverage.py, data-map.py, data-rows.py, library-rows.py,
+library-data.py (docs/data-map.md and docs/data-left.md are their last reports). check-relocation.py found its import
+tables' ends and its code ranges from asm/'s files, which had been down to HASP4's two since the data left asm/: that
+skipped everything from .rdata's IAT to `_TEXT_HA` and decoded .text as one run. It takes them from config/ now (the
+next function, datum or library row; each function of config/functions.csv decoded on its own) and leaves out
+SecuROM's tails (config/securom.csv), the compact exe's own jumps into the original's layout, which that showed.
+
 ## What can't be checked yet
 
 - **The end of a vtable.** Entries are followed as far as the class declares them, so a class with fewer virtuals than

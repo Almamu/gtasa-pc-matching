@@ -14,8 +14,8 @@ these it needs Python 3.8 or later with `capstone`, and `deps/` (and wine off Wi
 
 | Tool | What it does |
 |---|---|
-| `build.py` | The build: compiles `src/`, assembles `asm/`, links with LINK 7.0, checks the compact exe and writes the normal one, LINK's own link (`--nonmatching`, `--link-only`, `--compact`, `--ld`) |
-| `link7.py` | Links the same objects with VS.NET 2002's LINK 7.0 (`--nonmatching`, from the same response file; `--check-response` checks link/'s response files against the order config/ gives; `--compare` measures the matching attempt against the original) |
+| `build.py` | The build: compiles `src/`, assembles what's left of `asm/`, links with LINK 7.0 from `link/gta_sa.rsp`, checks the compact exe and writes the normal one, LINK's own link (`--nonmatching`, `--link-only`, `--compact`) |
+| `link7.py` | Links from `link/gta_sa.rsp` with VS.NET 2002's LINK 7.0 (`--matching`, `--nonmatching`, `--compiled` for the IDE; `--check-response` checks link/'s response files against the order config/ gives) |
 | `ide.py` | What `ide/ide.cmd` runs for the IDE projects' Build, Rebuild and Clean, and VS.NET 2002's matching link and post-build steps |
 | `gen-ide.py` | Writes the IDE projects in `ide/` from `src/`'s file list (`--check`) |
 | `postlink.py` | The post-build step on the linked exe: builds and runs the patcher (`tools/postlink/postlink.c`, cl 13: the IAT, the delay-load names' padding, the debug records, the game's headers, the file's end, from `config/postlink/`), then the SecuROM pass; `--regenerate` writes `config/postlink/`, `--check` holds the patcher to its Python passes byte for byte |
@@ -23,15 +23,14 @@ these it needs Python 3.8 or later with `capstone`, and `deps/` (and wine off Wi
 | `securom.py` | SecuROM's re-encoding of the functions it rewrote, applied to cl's code; writes `config/securom.csv`; `--apply` is the pass alone over the patcher's output, the IDEs' Matching post-build step |
 | `securom_bytes.py` | SecuROM's own bytes in those functions' slots, from `asm/securom/` |
 | `fix-pe-header.py` | Gives a linked exe the game's headers (the patcher's reference, for `postlink.py --check`) |
-| `imports.py` | The import tables, written from the import libraries as Microsoft's linker writes them (for the script's layout map, and config/postlink/'s data) |
-| `thunks.py` | The import thunks, from `config/import-thunks.csv`, as Microsoft's linker makes them (for the script's layout map) |
-| `libraries.py` | Library code linked from the library files in `deps/`, or compiled from `thirdparty/` |
+| `imports.py` | The import tables, written from the import libraries as Microsoft's linker writes them (config/postlink/'s data: the dump's IAT and the delay-load names' padding) |
+| `libraries.py` | Where the original has each library's code and data (`config/libraries/`), and the library files in `deps/` |
 | `libsource.py` | zlib, libpng and libjpeg compiled from their releases in `thirdparty/` |
 | `archives.py` | RenderWare's libraries as LIB.EXE archives, for LINK 7.0 |
-| `coff.py` | Reads COFF objects, and readies cl's for the linker script to place function by function |
+| `coff.py` | Reads COFF objects |
 | `vc7.py` | Runs the compilers in `deps/` (natively on Windows, through wine elsewhere) |
 | `modern.py` | Compiles `src/` with a modern clang for Windows, against `deps/`'s headers, and reports what each file gives; `--link` links the clang-built non-matching exe (#3741, #4684, [ide/README.md](../ide/README.md#a-modern-compiler-3741)) |
-| `modernlink.py` | `modern.py --link`'s link: the non-matching objects in link7.py's order, the libraries and resources, linked by lld-link (#4684) |
+| `modernlink.py` | `modern.py --link`'s link: the non-matching objects in `link/gta_sa.rsp`'s order, the libraries and resources, linked by lld-link (#4684) |
 | `modernrender.py` | `modernlink.py`'s renderers: RWMBR's OpenGL and Vulkan sets compiled for i686 Windows beside PC's D3D9 driver, their shared names prefixed per set and dispatched through a generated table (#4688, #4724) |
 | `vkspirv.py` | `modernrender.py`'s SPIR-V table for the Vulkan renderer, compiled on the host with glslc for every shader flag set the port can ask for (`reachable()`, #4728) and those `port/windows/renderer/vulkan-shaders.txt` adds (`--merge`, `--check` with the port's shader logs, #4724), packed |
 | `linkmap.py` | Reads LINK 7.0's own map of a link (`build/link7/gta_sa.map`), whose names and addresses the tools read (#4869) |
@@ -75,11 +74,6 @@ these it needs Python 3.8 or later with `capstone`, and `deps/` (and wine off Wi
 | `rank-drafts.py` | Ranks the drafts by how far each is from the original |
 | `reorder.py` | Moves a file's function definitions into the original's order, for LINK 7.0 (`--hoist`: its declarations among them ahead of them first) |
 | `bss-order.py` | Why a game file's `.bss` comes out in its order |
-| `data-coverage.py` | How much of the data still in `asm/` our objects define |
-| `data-map.py` | Maps every byte still in `asm/`'s data to its unit |
-| `data-rows.py` | Places data sections with the original's bytes: `config/data/`, and takes them out of `asm/` |
-| `library-rows.py` | Writes `config/libraries/<library>.csv`, a library's code linked from its own objects |
-| `library-data.py` | The same for a library's data |
 | `find-rewritten.py` | Lists the functions the crack rewrote, into `config/rewritten.csv` |
 | `gen-asm.py` | Disassembles the game into `asm/` and writes `config/link.txt` |
 | `idb-dump.py` | Dumps an IDA database's names and cross references without IDA |
@@ -93,6 +87,7 @@ these it needs Python 3.8 or later with `capstone`, and `deps/` (and wine off Wi
 |---|---|
 | `report.py` | The progress report for decompilati.onl (`--summary`) |
 | `gen-units.py` | Which part of the project each function belongs to, for `report.py` |
+| `thunks.py` | The original's import thunks, from `config/import-thunks.csv`, which `report.py` counts as done |
 | `post-report.py` | Sends the report from a maintainer's computer |
 | `issues.py` | The chunk issues, from `config/functions.csv` |
 | `foldsymptoms.py` | Folds `docs/symptoms/` into `docs/decompiling.md` |

@@ -135,6 +135,11 @@ generated linker script, and several post-link passes. The goal is a build that 
     (858380, 884c39, 88df44, 8a5a4c) are rooms of build.py's script (`LINKER_WRITTEN`). The script itself stays, with
     thunks.py's thunks and imports.py's tables in it, for its layout's map (build/obj/gta_sa.map), which try-func.py,
     linksymbols.py and link7.py read: reading LINK's own /MAP instead is the next step (#4869).
+  - **The script gone (lk10, 2026-12-03, #4869).** The tools read LINK's own map (build/link7/gta_sa.map,
+    linkmap.py), the non-matching link and modernlink.py take link/gta_sa.rsp's order, and `link7.py
+    --check-response` derives that order from config/ alone: the response file is the order's source of truth, config/
+    its check. build.py writes no script or layout map, thunks.py and imports.py write no objects, link7.py's
+    measurement mode and the five data tools that placed asm/'s data for the script are gone.
 - Reduce the post-link passes (the SecuROM step, the import table) to what an IDE can run as a post-build step.
   **Done as one step (2026-11-23, #3737; [ide/README.md](ide/README.md#the-post-build-step)):** `tools/postlink.py
   IN_EXE MAP OUT_EXE [--normal COMPACT_EXE]` runs the passes in order on any linked exe and its map, ld's or LINK's:

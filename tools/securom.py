@@ -717,7 +717,6 @@ def generate(write):
     functions = function_sizes()
     rewritten = read_rewritten()
     nopped = crack_nops()
-    files = build.sources()
     table = {}
     for address, row in sorted(rows.items()):
         out = {"address": row["address"], "tail": "", "sequences": "", "funclet_fill": row["funclet_fill"] if row["funclets"] else "",
@@ -728,17 +727,15 @@ def generate(write):
             out.update(tail=old[address]["tail"], sequences=old[address]["sequences"])
         table[address] = out
     trial = {address: row for address, row in table.items() if not row["refused"]}
-    placed = build.read_placed(rewritten=trial)
-    build.assemble(build.asm_files(files, placed))
+    build.assemble(build.asm_files())
     # the trial is the matching link, LINK's from link/gta_sa.rsp (#4478), of the sources as they are: compiled into
-    # this process's own folder (build.compile_folder, by build.write_script), as build.py's link's are its own, and
+    # this process's own folder (build.compile_folder, by build.compile_placed), as build.py's link's are its own, and
     # linked as build/link7/gta_sa_securom.exe. It links every dual and equivalent function from src/ whatever the
     # table says, and its layout doesn't depend on it. postlink.py's passes but the SecuROM one give it the headers
     import link7
     import postlink
 
-    build.write_script(files, placed, name="securom")
-    compiled = build.compile_folder("src")
+    compiled = build.compile_placed()
     image = link7.link_response(compiled, name="securom")
     image_map = image[:-4] + ".map"
     output = os.path.join(build.OBJ, "gta_sa_securom.exe")

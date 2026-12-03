@@ -1,4 +1,5 @@
-"""Reads COFF objects, and readies what cl compiled for a linker script to place function by function."""
+"""Reads COFF objects (and readied what cl compiled for build.py's linker script to place function by function, until
+#4869)."""
 import os
 import re
 import struct

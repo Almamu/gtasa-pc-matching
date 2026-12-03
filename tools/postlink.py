@@ -36,7 +36,7 @@ The patcher's passes are also here in Python (iat.py, delay_names, debug_records
 --regenerate writes config/postlink/ from import-tables.csv, imports-padding.csv and the import libraries
 (data_files), --check says whether those files are up to date and whether the patcher's output of LINKED_EXE (LINK's
 link, build/link7/gta_sa.exe by default) is the Python passes' byte for byte (check_patcher), and --keep-going (or
-run(header=False), link7.py --compare's) runs the Python passes, with the SecuROM pass before the header, for
+run(header=False), check-relocation.py's moved link's) runs the Python passes, with the SecuROM pass before the header, for
 measuring a link that doesn't match yet.
 
 --compact compares each rewritten slot with deps/compact/gta_sa_compact.exe's, when it's there, so a wrong one is
@@ -315,7 +315,7 @@ def run_patcher(linked, output, patcher=None, log=print):
 
 def python_passes(linked, output, log=print, keep_going=False):
     """The patcher's passes before the header in Python (iat.py, delay_names, debug_records), for --check and the
-    measurements of links that don't match yet (link7.py --compare), which want --keep-going or the link's own
+    measurements of links that don't match yet (check-relocation.py's moved link), which want --keep-going or the link's own
     headers."""
     try:
         iat.apply(linked, output)
@@ -366,7 +366,7 @@ def run(linked, path_map, output, rewritten, compact=None, folders=(), log=print
     has the original's layout. patcher: the IDE's build of it, else build_patcher's.
 
     With keep_going (a pass that refuses the link is left out and said so) or without header (the link keeps its own
-    headers and length, so a link with another layout can be compared by address: link7.py --compare), the Python
+    headers and length, so a link with another layout can be compared by address: check-relocation.py's moved link), the Python
     passes run instead, the SecuROM pass before the header as it reads the linker's own section table."""
     if keep_going or not header:
         python_passes(linked, output, log, keep_going)

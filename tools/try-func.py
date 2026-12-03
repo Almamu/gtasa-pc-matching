@@ -31,17 +31,11 @@ A function with exception handling is compared with its funclets and table too. 
 linked is the asm's, under the same name, and the definition has to have the same initial value. References in data are
 followed like those in code, so each entry of a vtable has to go to the right function.
 
-Accepting records where it goes in config/matched/ and what its references are called in config/aliases/. It also keeps
-what other code calls its labels in config/labels/, so the build can link it. Each has one file per source file, as
-Game/Core/KeyGen.csv for src/Game/Core/KeyGen.cpp. Rows are only ever added, where they sort, and printed: one the file
-has already stays as it is, and if the function's reference goes somewhere else than the row says, nothing is recorded,
-as the file's other functions link with the row. A new row takes the label other files use for the name, as a name with
-two labels is contested, and failing that one with the name in it. A draft's references can't be worked out from the
-bytes, so what the link says is missing goes in its config/aliases/ file by hand, but for its strings and floats: each
-gets the label of the one address its asm reads that holds the same bytes, unless another file has it already. A draft
-config/matched/ has already is only compared by --draft, and nothing is written: its row stays as it is, the fill too, and
-so do its aliases, which the non-matching link doesn't need (a constant with no row stays the object's own). Comparing,
---diff included, writes nothing either; config/ only changes for what's recorded.
+Accepting records where it goes in config/matched/, one file per source file, as Game/Core/KeyGen.csv for
+src/Game/Core/KeyGen.cpp, and takes its asm away. LINK links cl's objects by their own names, so nothing else is
+written: the rows of config/aliases/ and config/labels/ it wrote for build.py's linker script went with the script
+(#4869). A draft config/matched/ has already is only compared by --draft, and nothing is written: its row stays as it
+is, the fill too. Comparing, --diff included, writes nothing either; config/ only changes for what's recorded.
 
 cl names a dynamic initialiser and what it hands atexit _$E<n>, counting through the file, headers included, so
 they're recorded by the global they're for, which doesn't change: _$E[?g@@3HA] for the initialiser whose last reference
@@ -69,7 +63,6 @@ A function in the table has no asm/text/ file any more: once one is recorded and
 import argparse
 import bisect
 import csv
-import glob
 import os
 import re
 import shutil
@@ -83,7 +76,6 @@ from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_OP_REG, X86_REG_ESP
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
-import libraries
 import linkmap
 import vc7
 import coff
@@ -118,14 +110,9 @@ DECORATED = re.compile(r"\?(\w+)@(?:(\w+)@)?@")
 PLACEHOLDER = re.compile(r"(sub|loc|unk|nullsub|unknown_libname|dummy|C(Task|Event)_[0-9A-Fa-f]+_)_")
 # a virtual known by its class and vtable slot, whose class can be checked even if its name can't
 SLOT = re.compile(r"__m[0-9A-Fa-f]+$")
-# a label's base in config/labels/ (__placed_f<address>, a function's; d, data's; x, funclets'), and a library
-# label's line (libraries.labels)
-PLACED_BASE = re.compile(r"^__placed_[fdx]([0-9a-f]+)$")
-SCRIPT_LABEL = re.compile(r'^"([^"]+)" = __placed_[fdx]?([0-9a-f]+) \+ (\d+);$')
 # an initialiser's key, and the class of the global in it, as ?gIdleCam@@3VCIdleCam@@A has
 INITIALISER_KEY = re.compile(r"_\$Ed?\[(.+)\]$")
 GLOBAL_CLASS = re.compile(r"@@[23][UV](\w+)@@")
-BUILT_IN = ("__fltused", "__except_list")
 
 
 class Original:
@@ -148,36 +135,14 @@ class Original:
             if m:
                 self.funclets.setdefault(int(m[1], 16), []).append(int(row["address"], 16))
         # the labels by address: the names LINK's map of the matching link has (publics, then statics), as the objects
-        # name them (#4869). What the asm still has, HASP4's code and the data at c9e000, is linked from asm/ as ever,
-        # so its names are in the map as its objects have them
-        public = {}
-        for path in glob.glob(os.path.join(build.ROOT, "asm", "*", "*.asm")):
-            with open(path, errors="replace") as f:
-                for line in f:
-                    if line.startswith("public "):
-                        public.setdefault(line.split()[1], True)
+        # name them (#4869)
         self.labels = {}
-        # those that are the asm's, where the rest are compiled code's own names
-        self.asm_labels = set()
         for symbol in linkmap.read(MAP, statics=True):
             if not linkmap.is_file(symbol):
                 continue
             names = self.labels.setdefault(symbol.address, [])
             if symbol.name not in names:
                 names.append(symbol.name)
-            if symbol.name in public:
-                self.asm_labels.add(symbol.name)
-        # what build.py's linker script set a name to, with the address it came to (config/labels/ and the libraries'
-        # labels, by the base of the slot they're in), which no object defines: an asm label in compiled code
-        self.assigned = {}
-        for row in build.read_rows(build.LABELS):
-            m = PLACED_BASE.match(row["base"])
-            if m:
-                self.assigned.setdefault(row["label"], int(m[1], 16) + int(row["offset"]))
-        for line in libraries.labels():
-            m = SCRIPT_LABEL.match(line)
-            if m:
-                self.assigned.setdefault(m[1], int(m[2], 16) + int(m[3]))
         self.addresses = sorted(self.labels)
         self.where = {}
         for address, names in self.labels.items():
@@ -206,17 +171,6 @@ class Original:
             return f"{address:x}, which isn't anything"
         start = self.addresses[i]
         return f"{self.labels[start][0]} + {address - start}"
-
-    def address_of(self, label):
-        """Where a label of config/aliases/ is, as label() writes it, or None if the last link didn't have it."""
-        name, _, offset = label.partition(" + ")
-        address = self.where.get(name, self.assigned.get(name))
-        return None if address is None else address + int(offset or 0)
-
-    def labels_between(self, start, end):
-        a, b = bisect.bisect_left(self.addresses, start), bisect.bisect_left(self.addresses, end)
-        return [(address, label) for address in self.addresses[a:b] for label in self.labels[address]]
-
 
 def show(code, address):
     md = Cs(CS_ARCH_X86, CS_MODE_32)
@@ -785,96 +739,10 @@ def names_in(directory):
     return CACHE[directory]
 
 
-def alias_label(name, target, original, elsewhere):
-    """The label a new row of config/aliases/ gives a name: of those at its address, the one other files use for it, as a
-    name with two labels is contested and every file then needs its own row, else one that agrees with the name."""
-    here = original.labels.get(target, [])
-    # by where they are, as the script's own labels for compiled code are in the map too, as assignments
-    others = {}
-    for label in elsewhere.get(name, ()):
-        others.setdefault(original.address_of(label), []).append(label)
-    for at, labels in others.items():
-        if at != target and not name.startswith(build.CONSTANTS):
-            there = f"{at:x}" if at is not None else "nowhere the last link had"
-            print(f"  warning: {len(labels)} other files have {name} as {labels[0]}, at {there}, and here it goes to {target:x}. "
-                  "Unless the original has two copies of it, one of them is declared wrong: an array new without "
-                  "#include <new>, or a class's operator new that isn't declared")
-    used = others.get(target)
-    if used:
-        return max(set(used), key=used.count)
-    alternatives = name_parts(name)
-    return next((label for label in here for parts in alternatives if agrees(parts, label.lstrip("_"))), original.label(target))
-
-
-def add_rows(path, fields, rows, new):
-    """Writes a list's file with new rows where they sort, leaving those it had as they were and where they were, so
-    that its diff only adds. Nothing is written if there's nothing new."""
-    if not new:
-        return
-    for row in sorted(new, key=lambda r: r[fields[0]]):
-        rows.insert(bisect.bisect_right([r[fields[0]] for r in rows], row[fields[0]]), row)
-        print(f"  {os.path.relpath(path, build.ROOT)}: + " + ",".join(str(row[f]) for f in fields))
-    rewrite(path, fields, rows)
-
-
-def draft_constants(obj, symbol, address, original):
-    """Where a draft's strings and floats are, as its bytes don't say: the one address its asm reads that holds the same
-    bytes. Without a row they'd read address 0 in the non-matching build."""
-    section = obj.sections[obj.functions()[symbol]]
-    read = set()
-    for i in decode(original.bytes_at(address, original.sizes[address][0]), address):
-        for op in i.operands:
-            if op.type == X86_OP_MEM and not op.mem.base and not op.mem.index:
-                read.add(op.mem.disp & 0xffffffff)
-            elif op.type == X86_OP_IMM:
-                read.add(op.imm & 0xffffffff)
-    found = {}
-    seen = set()
-    for _, index, _ in section["relocations"]:
-        constant = obj.symbols[index]
-        if not constant["name"].startswith(build.CONSTANTS) or constant["section"] <= 0 or constant["name"] in seen:
-            continue
-        seen.add(constant["name"])
-        home = constant["section"] - 1
-        data = obj.sections[home]["data"][constant["value"]:obj.extent(home, constant["value"])]
-        at = sorted(a for a in read if data and original.bytes_at(a, len(data)) == data)
-        # a variable can hold the same bytes, a zero most of all, but constants are read-only but for RenderWare's strings
-        at = [a for a in at if not original.writable(a)] or at
-        at = [a for a in at if any(start <= a < end for start, end, _ in original.sections)]
-        if len(at) == 1:
-            found[constant["name"]] = at[0]
-        elif at:
-            print(f"  {constant['name']} has no row: its asm reads the same bytes at " + ", ".join(f"{a:x}" for a in at))
-        else:
-            # a value the asm doesn't have means the draft's off
-            print(f"  {constant['name']} has no row: its asm reads no such bytes")
-    return found
-
-
-def cause_of_change(name, label, there, wanted, target):
-    """Why a row would have to change: another function of the file reaches something else under the same name."""
-    was = f"{there:x}" if there is not None else "nowhere the last link had"
-    why = (f"REFUSED: the file's row has {name} as {label}, at {was}, and this function's {name} goes to {target:x}, {wanted}. "
-           "One name can't go to two places in a file, and the row is what the file's other functions link with, so nothing "
-           "was recorded. Most likely the two references aren't one function and one of them is declared wrong")
-    array = {"??2@YAPAXI@Z": ("new", "??_U@YAPAXI@Z"), "??3@YAXPAX@Z": ("delete[]", "??_V@YAXPAX@Z")}.get(name)
-    if array:
-        why += f": without #include <new>, cl 13 calls an array {array[0]} {name} too, and {array[1]} with it"
-    return why + ". If the row is what's wrong, fix it by hand and run build.py."
-
-
-def record(obj, symbol, address, source, original, targets, status, matched):
-    """Writes down what the build needs to link a function in place of its asm, and takes the asm away if it matches.
-    Rows of config/aliases/ and config/labels/ are only added: one that would have to change is why it's refused, which
-    is what it returns."""
-    aliases_file = build.list_file(build.ALIASES, source)
-    alias_rows = build.read_file(aliases_file)
-    own = {r["name"]: r["label"] for r in alias_rows}
-    elsewhere = {}
-    for r in build.read_rows(build.ALIASES):
-        elsewhere.setdefault(r["name"], []).append(r["label"])
-    for r in alias_rows:
-        elsewhere[r["name"]].remove(r["label"])
+def record(obj, symbol, address, source, original, status, matched):
+    """Writes down what the build needs to link a function in place of its asm, its row of config/matched/, and takes
+    the asm away if it matches. (Rows of config/aliases/ and config/labels/ went with build.py's linker script, #4869:
+    LINK links cl's objects by their own names.)"""
     index = obj.functions()[symbol]
     size = original.sizes[address][0]
     used = obj.code_size(index)
@@ -884,7 +752,6 @@ def record(obj, symbol, address, source, original, targets, status, matched):
         "fill": fill_after(original, address, used, size),
         "funclets": "", "funclet_size": "", "funclet_fill": "", "funclet_files": "",
     }
-    labels = [(label, f"__placed_{build.section_name(address)[1:]}", at - address) for at, label in original.labels_between(address, address + size)]
     funclets = obj.funclets(index)
     known = funclet_range(original, address)
     files = [address]
@@ -895,53 +762,8 @@ def record(obj, symbol, address, source, original, targets, status, matched):
             "funclets": f"{start:x}", "funclet_size": total, "funclet_fill": fill_after(original, start, funclet_used, total),
             "funclet_files": " ".join(f"{a:x}" for a in starts),
         })
-        labels += [(label, f"__placed_{build.funclet_name(address)[1:]}", at - start) for at, label in original.labels_between(start, start + total)]
         files += starts
-    refused = []
-    new_aliases = []
-    for name, target in targets.items():
-        # a function compiled in another file goes by its own name already, but a draft is still its asm's
-        compiled = any(r["status"] == MATCHING and int(r["address"], 16) <= target < int(r["address"], 16) + int(r["size"]) for r in matched)
-        if compiled or name in BUILT_IN or name in {x for _, x, _ in labels}:
-            continue
-        # a draft's constant that one label has elsewhere is that label's already, and the same bytes; a second would make
-        # it contested, which takes a row in every file that uses it
-        if status == NONMATCHING and name not in own and len(set(elsewhere.get(name, ()))) == 1:
-            continue
-        if name in own:
-            # a row that already goes there stays as it is, under whichever label
-            there = original.address_of(own[name])
-            if there == target:
-                common = [label for label in elsewhere.get(name, ()) if original.address_of(label) == target]
-                if common and own[name] not in common:
-                    print(f"  warning: {name} is {own[name]} here and {common[0]} in other files, so it's contested and every file "
-                          f"referring to it needs a row: make this one {common[0]} by hand")
-            elif status == NONMATCHING:
-                print(f"  {name} keeps its row, {own[name]}, though the draft's asm reads it at {target:x}")
-            else:
-                refused.append(cause_of_change(name, own[name], there, original.label(target), target))
-            continue
-        label = alias_label(name, target, original, elsewhere)
-        if label not in (name, f"_{name}"):
-            new_aliases.append({"name": name, "label": label})
-    labels_file = build.list_file(build.LABELS, source)
-    label_rows = build.read_file(labels_file)
-    known_labels = {r["label"]: r for r in label_rows}
-    new_labels = []
-    for label, base, offset in labels:
-        # a function that's compiled already has its own names in the map, which are no label of the asm's
-        if label not in original.asm_labels:
-            continue
-        if label not in known_labels:
-            new_labels.append({"label": label, "base": base, "offset": offset})
-        elif (known_labels[label]["base"], int(known_labels[label]["offset"])) != (base, offset):
-            refused.append(f"config/labels/ has {label} at {known_labels[label]['base']} + {known_labels[label]['offset']}, "
-                           f"where it's {base} + {offset} here: nothing was recorded")
-    if refused:
-        return refused
     matched[:] = [r for r in matched if r["address"] != row["address"]] + [row]
-    add_rows(aliases_file, ["name", "label"], alias_rows, new_aliases)
-    add_rows(labels_file, ["label", "base", "offset"], label_rows, new_labels)
     if status == MATCHING:
         for start in files:
             path = asm_path(start)
@@ -1089,12 +911,12 @@ def main():
             failed += bool(problems)
             refused = []
             if options.accept and not problems:
-                refused = record(obj, symbol, address, source, original, targets_now, MATCHING, matched)
+                refused = record(obj, symbol, address, source, original, MATCHING, matched)
             elif options.equivalent and not problems:
                 # the asm stays what's linked, and what other code calls it by goes to the asm's labels
-                refused = record(obj, symbol, address, source, original, targets_now, EQUIVALENT, matched)
+                refused = record(obj, symbol, address, source, original, EQUIVALENT, matched)
             elif options.dual and not problems:
-                refused = record(obj, symbol, address, source, original, targets_now, DUAL, matched)
+                refused = record(obj, symbol, address, source, original, DUAL, matched)
                 recorded += not refused
             elif options.draft and already_draft(matched, address, source, obj.stable.get(symbol, symbol)):
                 # a draft recorded already is only compared: its row, fill and all, and its aliases stay as they are
@@ -1102,8 +924,7 @@ def main():
                       f"row out of {os.path.relpath(build.list_file(build.MATCHED, source), build.ROOT)} first")
                 continue
             elif options.draft:
-                constants = draft_constants(obj, symbol, address, original)
-                refused = record(obj, symbol, address, source, original, constants, NONMATCHING, matched)
+                refused = record(obj, symbol, address, source, original, NONMATCHING, matched)
             else:
                 continue
             for problem in refused:

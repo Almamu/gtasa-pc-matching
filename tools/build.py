@@ -3,17 +3,16 @@
 
 usage: build.py [--link-only] [--compact] [--nonmatching [--fixes]] [--no-pch]
 
-asm/ is what's linked until a function is in config/matched/, and then it's what cl makes of src/. VS.NET 2002's
-LINK.EXE 7.0 does the linking, as the original's was (#3736, #4477; below). Until then GNU ld did, by a linker script
-that put each function at the original's address and gave it any name; #4478 retired it. A .asm file of src/ is hand-written asm, for
-the few functions that were assembly in the original: ML assembles it as it does asm/, and each of its functions gets a
-section of its own (coff.split_functions), after which it's placed as cl's code is. The import thunks aren't in asm/
-either: thunks.py writes them from config/import-thunks.csv, as Microsoft's linker writes them from import libraries,
-and they're placed the same way in the script, for its layout's map (LINK writes its own). Nor is the library code config/libraries/ has: libraries.py takes it out of the user's
-own library files in deps/ at each link, or libsource.py compiles it from the library's source in thirdparty/, and it's placed by
-section as well, with its data where config/libraries/<library>-data.csv has it (library-data.py). Nor are the
-resources: src/Game/win/gta_sa.rc is compiled by rc.exe and made an object by cvtres.exe, as Microsoft's linker has them
-do, and that object's .rsrc$01 and .rsrc$02 are .rsrc (compile_resources).
+Every function and datum is cl's code of src/ but HASP4's code and data (asm/text/00401000_MD5Init.asm,
+asm/text_ha/00c9e000_unk_c9e000.asm), which ML assembles (asm_files). VS.NET 2002's LINK.EXE 7.0 links them, as the
+original's was (#3736, #4477; below), from the checked-in response file link/gta_sa.rsp: the objects in the
+original's order, which LINK lays out as they come, then the libraries (RenderWare's archives, the library files of
+deps/, libjpeg's objects compiled from thirdparty/). LINK writes the import thunks and tables itself. The resources are
+src/Game/win/gta_sa.rc compiled by rc.exe into the .res LINK links (compile_resources). A .asm file of src/ is
+hand-written asm, for the few functions that were assembly in the original (RenderWare's x86 maths): link7.py
+assembles it with ML into its archive. Until #4478 GNU ld linked, by a linker script that put each function at the
+original's address and gave it any name, and until #4869 the script was still written for its layout's map
+(config/aliases/, config/labels/, readied objects, thunks.py's and imports.py's objects).
 
 Dual functions (try-func.py --dual) are cl 13's code but where SecuROM re-encoded the original's, so no compiler gives
 the compact exe's bytes for them, and equivalent ones are the same where VC10 isn't compared. The build links all of
@@ -25,7 +24,7 @@ that one link (#3736, the user's decision of 2026-11-30):
   all of it in one run, as SecuROM's was by an ML of the time. What ML doesn't give, SecuROM's inline sequences and
   its bytes after a moved function's code, the pass takes from asm/securom/, data at the offsets the table has
   (securom_bytes.py). build/gta_sa_original.exe is the same file, kept by that name for the tools that read the
-  original's bytes from it (try-func.py, data-coverage.py, link7.py --compare, report.py).
+  original's bytes from it (try-func.py, report.py, check-relocation.py).
 - **the normal exe**, build/gta_sa_normal.exe: no SecuROM pass at all. It's LINK's own output, with none of
   postlink.py's passes, and nothing checks it (the user's ruling of 2026-12-02, #4822: the Normal exe "just builds
   and links everything and doesn't care about matching"). Each of those functions is cl's code as LINK placed it, so
@@ -38,15 +37,13 @@ build/gta_sa_normal.symbols.txt (linksymbols.py, #4750).
 cl-built patcher tools/postlink/postlink.c (the dump's IAT, the delay-load names' padding, the debug records, the game's
 headers, the file's end, from config/postlink/; #4822), then the SecuROM pass.
 
-The link is LINK 7.0's (--link7 is still accepted and is the same): tools/link7.py links the
-objects from the checked-in response file, link/gta_sa.rsp (link7.link_response, #4816), and the script is written as
-ever only for its layout's map (below, write_script). postlink.py's passes run on LINK's exe and map for the compact exe. LINK's
-own link is the original's layout, with no order taken from anything but the sources (#3750, #4475). The tools read
-LINK's own map of it, build/link7/gta_sa.map (linkmap.py: try-func.py's labels, the symbols files, bss-order.py,
-modernlink.py's names, #4869); the script's layout as ld's map had it (link7.write_layout, build/obj/gta_sa.map) is
-still written, for data-coverage.py, data-map.py and link7.py's measurement only, until #4869's second step retires
-them. When the compact exe doesn't match, compare says where the bytes differ and which of config/'s functions and
-data LINK's map has elsewhere (moved_rows). With --nonmatching, it's link7.py --nonmatching's link of the
+The link is LINK 7.0's (--link7 is still accepted and is the same): tools/link7.py links the objects from the
+checked-in response file, link/gta_sa.rsp (link7.link_response, #4816), after compile_placed compiles every file of
+src/ config/ places something of. postlink.py's passes run on LINK's exe and map for the compact exe. LINK's own link
+is the original's layout, with no order taken from anything but the sources (#3750, #4475). The tools read LINK's own
+map of it, build/link7/gta_sa.map (linkmap.py: try-func.py's labels, the symbols files, bss-order.py, modernlink.py's
+names, #4869). When the compact exe doesn't match, compare says where the bytes differ and which of config/'s functions
+and data LINK's map has elsewhere (moved_rows). With --nonmatching, it's link7.py --nonmatching's link of the
 non-matching build by LINK, in build/link7/gta_sa_nonmatching.exe, from the checked-in response file as the matching
 link is, with the matching build's objects of asm/, so a matching build has to have been made first.
 
@@ -110,8 +107,6 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import coff
-import libraries
-import thunks
 import vc7
 
 ROOT = vc7.ROOT
@@ -124,16 +119,11 @@ OUTPUT = os.path.join(BUILD, "gta_sa.exe")
 REFERENCE = os.path.join(BUILD, "gta_sa_original.exe")
 # the normal exe: LINK's own link, with no SecuROM pass nor any other of postlink.py's
 NORMAL_OUTPUT = os.path.join(BUILD, "gta_sa_normal.exe")
-REFERENCE_LINK = os.path.join(BUILD, "obj", "gta_sa.exe")
 TARGET = os.path.join(ROOT, "config", "gta_sa.sha256")
 MATCHING = "matching"
 DUAL = "dual"
 EQUIVALENT = "equivalent"
 HEADER = os.path.join(ROOT, "config", "pe-header.bin")
-SCRIPT = os.path.join(BUILD, "gta_sa.ld")
-# the import thunks, which Microsoft's linker writes for an import library's functions, and thunks.py from
-# config/import-thunks.csv for the script's layout (write_script)
-THUNK_OBJECT = os.path.join(OBJ, "import-thunks.obj")
 SRC_OBJ = os.path.join(BUILD, "src")
 DRAFT_OBJ = os.path.join(BUILD, "src-nonmatching")
 # /Od compiles, only for the keys of initialisers whose /O2 code has none (keyed_object)
@@ -615,40 +605,14 @@ def missing_prerequisites():
     return problems
 
 
-CODE_START = 0x401000
-# what the original's linker wrote itself, and LINK writes too, so that nothing of ours is linked there (#3736): the
-# debug directory and the CodeView record of /DEBUG (858380, 0x1c bytes, and 88df44, 0x6c with its padding, which
-# postlink.py zeroes as the original's are), the padding after DELAYIMP's "d3d9.dll" (884c39, 7 bytes, its 0x96 the
-# linker's buffer) and the zeros between the last .CRT$X* entry and the .data group, which LINK starts at 8a5a80
-# (8a5a4c, 0x34 bytes). asm/ had them for ld until #4478; the script gives each its room, for its layout's map
-LINKER_WRITTEN = {0x858380: 0x1c, 0x884c39: 0x7, 0x88df44: 0x6c, 0x8a5a4c: 0x34}
 LAUNCH_ATTEMPTS = 3
 LAUNCH_FAILURE = "ShellExecuteEx failed"
-SECTIONS = [
-    (".text", 0x401000, ["text/"], [".text"]),
-    ("_rwcseg", 0x857000, ["rwcseg/"], ["_rwcseg"]),
-    (".rdata", 0x858000, ["imports/", "rdata/"], [".rdata"]),
-    (".data", 0x8a4000, ["data/"], [".data"]),
-    # Microsoft's linker puts .bss at the end of .data, from delayimp's data's end, and the file has its first bytes up
-    # to .data's file alignment (IplStore.cpp's, eecdstream_osw.cpp's): the matching build starts it there, unaligned,
-    # which only the headers fix-pe-header.py replaces see
-    (".bss", 0x8e3ee0, ["bss/"], [".bss"]),
-    ("_TEXT_HA", 0xc9e000, ["text_ha/"], ["_TEXT_HA"]),
-    ("_rwdseg", 0xcaf000, ["rwdseg/"], ["_rwdseg"]),
-    (".rsrc", 0xcb0000, ["rsrc/"], [".rsrc$01", ".rsrc$02"]),
-]
-# the resources: a script rc.exe compiles and cvtres.exe makes an object of, as Microsoft's linker has them do, in place
-# of the asm/ file, with its icon
+# the resources: a script rc.exe compiles into the .res LINK links, as Microsoft's linker has it do, with its icon
 RESOURCE_SCRIPT = os.path.join(ROOT, "src", "Game", "win", "gta_sa.rc")
 RESOURCE_ICON = os.path.join(ROOT, "src", "Game", "win", "gta_sa.ico")
-RESOURCE_FILE = "rsrc/00cb0000.asm"
 RESOURCE_FOLDER = os.path.join(BUILD, "rsrc")
-RESOURCE_OBJECT = os.path.join(OBJ, "gta_sa.res.obj")
 # modernlink.py's (#4686): the script with NONMATCHING defined, whose device selection dialog has the renderer
 RESOURCE_NONMATCHING_FOLDER = os.path.join(BUILD, "rsrc-nonmatching")
-RESOURCE_NONMATCHING_OBJECT = os.path.join(OBJ, "gta_sa_nonmatching.res.obj")
-ALIGN_16 = 0x00500000
-DISCARDED = [".debug$S", ".debug$F", ".drectve", coff.UNUSED]
 ASSEMBLE_ATTEMPTS = 3
 
 
@@ -813,75 +777,51 @@ def data_sources():
     return found
 
 
-def data_section_name(address):
-    return f".d{address & 0xffffff:06x}"
-
-
-# (source, symbol) of each row of config/data/ that names a C common: it has no section, and the script gives it its
-# room (ready_object fills it in, script_lines reads it)
-COMMON_ROWS = set()
-
-
 def compile_resources(nonmatching=False):
-    """The resources' object: the script compiled by rc.exe, with the icon copied next to it first, and made an
-    object of by cvtres.exe. Done again only when the script or the icon changed. nonmatching: modernlink.py's
-    (NONMATCHING defined for rc.exe: the device selection dialog with the renderer's list, #4686), in a folder and
-    object of its own; its gta_sa.res is RESOURCE_NONMATCHING_FOLDER's. build.py --nonmatching keeps PC's, as its
-    osw.cpp is compiled as the matching build's (every function of it matches, so NONMATCHING isn't defined there)."""
+    """The resources' .res, which LINK links: the script compiled by rc.exe, with the icon copied next to it first. Done
+    again only when the script or the icon changed. nonmatching: modernlink.py's (NONMATCHING defined for rc.exe: the
+    device selection dialog with the renderer's list, #4686), in a folder of its own, RESOURCE_NONMATCHING_FOLDER.
+    build.py --nonmatching keeps PC's, as its osw.cpp is compiled as the matching build's (every function of it
+    matches, so NONMATCHING isn't defined there). (cvtres.exe made an object of it for build.py's linker script until
+    #4869.)"""
     folder = RESOURCE_NONMATCHING_FOLDER if nonmatching else RESOURCE_FOLDER
-    resource_object = RESOURCE_NONMATCHING_OBJECT if nonmatching else RESOURCE_OBJECT
+    resource = os.path.join(folder, "gta_sa.res")
     os.makedirs(folder, exist_ok=True)
     with open(RESOURCE_SCRIPT, "rb") as f:
         script = f.read()
     with open(RESOURCE_ICON, "rb") as f:
         icon = f.read()
     digest = hashlib.sha256(script + b"\0" + icon).hexdigest()
-    stamp = resource_object + ".sha256"
-    if os.path.exists(resource_object) and os.path.exists(stamp) and open(stamp).read() == digest:
-        return resource_object
+    stamp = resource + ".sha256"
+    if os.path.exists(resource) and os.path.exists(stamp) and open(stamp).read() == digest:
+        return resource
     for name, data in (("gta_sa.rc", script), ("gta_sa.ico", icon)):
         with open(os.path.join(folder, name), "wb") as f:
             f.write(data)
-    for path in (resource_object, stamp, os.path.join(folder, "gta_sa.res")):
+    for path in (stamp, resource):
         if os.path.exists(path):
             os.remove(path)
     defines = ["/d", "NONMATCHING"] if nonmatching else []
     result = vc7.run("RC.EXE", [*defines, "/fo", "gta_sa.res", "gta_sa.rc"], folder)
-    if result.returncode or not os.path.exists(os.path.join(folder, "gta_sa.res")):
+    if result.returncode or not os.path.exists(resource):
         sys.exit(f"rc.exe failed on {os.path.relpath(RESOURCE_SCRIPT, ROOT)}: {result.stdout[-1500:]}")
-    os.makedirs(OBJ, exist_ok=True)
-    result = vc7.run("CVTRES.EXE", ["/NOLOGO", "/MACHINE:X86", f"/OUT:{vc7.winpath(resource_object)}", "gta_sa.res"],
-                     folder)
-    if result.returncode or not os.path.exists(resource_object):
-        sys.exit(f"cvtres.exe failed: {result.stdout[-1500:]}")
-    # cvtres.exe gives its sections no alignment, which Microsoft's linker takes for 16 bytes and ld for 1: the
-    # resources' data starts at cb00f0, after the 0xe8 bytes of the directory
-    obj = coff.Object(resource_object)
-    for section in obj.sections:
-        flags = struct.unpack_from("<I", obj.data, section["header"] + 36)[0]
-        if not flags & coff.ALIGNMENT:
-            struct.pack_into("<I", obj.data, section["header"] + 36, flags | ALIGN_16)
-    obj.save(resource_object)
     with open(stamp, "w") as f:
         f.write(digest)
-    return resource_object
+    return resource
 
 
-def asm_files(files, placed):
-    """What's still linked from asm/: not what's placed from src/, nor the import thunks (thunks.py), nor what's linked
-    from a library (libraries.py), nor the data config/data/ places, nor the resources (compile_resources), nor what
-    the linker writes (LINKER_WRITTEN)."""
-    files = [path for path in files if path != RESOURCE_FILE]
-    replaced = set(placed) | set(thunks.read()) | set(read_data()) | set(LINKER_WRITTEN)
-    for row in placed.values():
-        replaced.update(int(address, 16) for address in row["funclet_files"].split())
-    slots = libraries.slots()
-    starts = sorted(slots)
-    return [
-        path for path in files
-        if int(os.path.basename(path)[:8], 16) not in replaced
-        and library_slot(int(os.path.basename(path)[:8], 16), slots, starts) is None
-    ]
+def asm_files():
+    """What's still linked from asm/, which link/gta_sa.rsp names as ..\\obj\\<file>.obj: every file of asm/ but
+    SecuROM's bytes (asm/securom/, which postlink.py's pass writes), HASP4's code (asm/text/00401000_MD5Init.asm) and
+    the data at c9e000 (asm/text_ha/), as paths from asm/. LINK places them by the response file's order, as it places
+    cl's objects (#4869)."""
+    found = []
+    for folder in sorted(os.listdir(os.path.join(ROOT, "asm"))):
+        path = os.path.join(ROOT, "asm", folder)
+        if folder == "securom" or not os.path.isdir(path):
+            continue
+        found += [f"{folder}/{name}" for name in sorted(os.listdir(path)) if name.endswith(ASM)]
+    return found
 
 
 def read_placed(nonmatching=False, rewritten=None):
@@ -1552,348 +1492,29 @@ def compile_sources(jobs):
         return dict(zip(jobs, paths))
 
 
-def section_name(address):
-    return f".f{address & 0xffffff:06x}"
-
-
-def funclet_name(address):
-    return f".x{address & 0xffffff:06x}"
-
-
-def contested_aliases(rows=None):
-    """Names with more than one label: a string the original has more than once, in the game and in RenderWare, say."""
-    labels = collections.defaultdict(set)
-    for row in read_rows(ALIASES) if rows is None else rows:
-        labels[row["name"]].add(row["label"])
-    return {name for name, found in labels.items() if len(found) > 1}
-
-
-def ready_object(path, rows, suffix="", aliases=None, nonmatching=False, data=(), source=None, contested=None,
-                 aliased=None):
-    """Gives each of a compiled object's functions, and each data section config/data/ has (data, its rows), the
-    section name the script places it by. A link that places other functions of the file than another link does gives
-    its object a suffix of its own. A unit with only data has no rows, and gives its source. Compiles nothing, but for
-    keys (keyed_object). contested (contested_aliases) and aliased (the names aliases has) are worked out from aliases
-    when not given, for a caller that readies many objects to give them once."""
-    aliases = read_rows(ALIASES) if aliases is None else aliases
-    contested = contested_aliases(aliases) if contested is None else contested
-    aliased = {row["name"] for row in aliases} if aliased is None else aliased
-    source = source or rows[0]["source"]
-    obj = keyed_object(os.path.join(ROOT, source), path, nonmatching)
-    functions = obj.functions()
-    # a data section by a symbol of its own, which is then the object's own, as its functions are, or a function's
-    # EH table by its function's, as its $T symbols are numbered through the file
-    placed_data = {}
-    linked = {row["symbol"] for row in rows}
-    for row in data:
-        if row["symbol"] in functions and row["symbol"] not in linked:
-            # a dual or equivalent function's table, in a link that leaves the function out (a trial link's):
-            # the script's padding keeps its room, and the link doesn't match anyway
-            continue
-        if row["symbol"] in functions:
-            found = [i for i, s in enumerate(obj.sections) if s["name"] == coff.TABLE
-                     and s["parent"] == functions[row["symbol"]]]
-        else:
-            found = [s["section"] - 1 for s in obj.symbols.values() if s["name"] == row["symbol"] and s["section"] > 0]
-            if not found and FIXES:
-                # a fix's own static in a function (GTA_FIXES, #4851) renumbers the scopes cl names the function's other
-                # statics by (?rainAlphaMult@?CO@??AddRain... becomes ?CP@), so they're taken by name and function
-                found = [s["section"] - 1 for s in obj.symbols.values() if s["section"] > 0
-                         and STATIC_SCOPE.sub("@?@", s["name"]) == STATIC_SCOPE.sub("@?@", row["symbol"])]
-                found = found if len(found) == 1 else []
-            # a C global with no value is a common, which has no section: the script gives it its room where its row
-            # says, and the symbol goes there as an alias (config/aliases) sends it to the row's label
-            common = [s for s in obj.symbols.values() if s["name"] == row["symbol"] and s["section"] == 0
-                      and s["storage"] == coff.EXTERNAL and s["value"]]
-            if not found and len(common) == 1:
-                if common[0]["value"] > int(row["size"]):
-                    sys.exit(f"{row['symbol']} in {row['source']} is a common of {common[0]['value']} bytes, "
-                             f"and config/data/ has {row['size']} for it")
-                COMMON_ROWS.add((row["source"], row["symbol"]))
-                continue
-        if len(found) != 1 or obj.sections[found[0]]["flags"] & coff.EXECUTE:
-            sys.exit(f"{row['symbol']} isn't in a data section of {row['source']}")
-        # a draft can add to a file's own section, which only has to link then, as can a fix (GTA_FIXES)
-        if len(obj.sections[found[0]]["data"]) > int(row["size"]) and not nonmatching and not FIXES:
-            sys.exit(f"{row['symbol']}'s section in {row['source']} is {len(obj.sections[found[0]]['data'])} bytes, "
-                     f"and config/data/ has {row['size']} for it")
-        placed_data[found[0]] = data_section_name(int(row["address"], 16))
-    placed = dict(placed_data)
-    for row in rows:
-        if row["symbol"] not in functions:
-            why = obj.missing(row["symbol"]) or "cl drops a static function nothing here calls"
-            sys.exit(f"{row['symbol']} isn't in {row['source']}: {why}")
-        section = functions[row["symbol"]]
-        address = int(row["address"], 16)
-        placed[section] = section_name(address)
-        funclets = obj.funclets(section)
-        if funclets is not None:
-            placed[funclets] = funclet_name(address)
-            # the funclets get to the table through a symbol of its section, which the asm's stands in for
-            for _, index, _ in obj.sections[funclets]["relocations"]:
-                symbol = obj.symbols[index]
-                if symbol["section"] > 0 and obj.sections[symbol["section"] - 1]["name"] == coff.TABLE \
-                        and symbol["section"] - 1 not in placed_data:
-                    obj.externalise(index, f"_eh_funcinfo_{address:x}")
-    # a static variable is local to the object, and the asm's copy of it is the one that's used. A fix's own static
-    # (GTA_FIXES, #4851: weather.cpp's rainFramesDue) has no row and no copy: its section stays the object's, where ld
-    # puts what the script doesn't name
-    kept = set()
-    for section in placed:
-        for _, index, _ in obj.sections[section]["relocations"]:
-            symbol = obj.symbols[index]
-            if symbol["storage"] == coff.STATIC and symbol["section"] > 0:
-                home = symbol["section"] - 1
-                if FIXES and home not in placed and obj.sections[home]["name"] in (".data", ".bss"):
-                    kept.add(home)
-                    continue
-                if home not in placed and obj.sections[home]["name"] not in (coff.TABLE, coff.FUNCLETS):
-                    obj.externalise(index, obj.local_name(symbol["name"]))
-                    symbol["storage"] = coff.EXTERNAL
-    # what isn't placed can be in other objects too, as strings and inline functions are, or be in the asm under the same name,
-    # as C's are. What's used is the asm's, but a draft's constants have nothing else to go to and stay the object's own
-    used = {index for section in placed for _, index, _ in obj.sections[section]["relocations"]}
-    for index, symbol in obj.symbols.items():
-        home = symbol["section"] - 1
-        if symbol["storage"] == coff.EXTERNAL and symbol["section"] > 0 and home not in placed:
-            if obj.sections[home]["name"] in coff.UNPLACED:
-                if symbol["name"] in aliased or (index in used and not symbol["name"].startswith(CONSTANTS)):
-                    obj.externalise(index, symbol["name"])
-                else:
-                    obj.localise(index)
-    # which one a contested name means depends on the file, so it can't be left for the script to say
-    own = {row["name"]: row["label"] for row in read_file(list_file(ALIASES, source))}
-    for index, symbol in obj.symbols.items():
-        if symbol["name"] in contested and symbol["name"] in own and symbol["section"] == 0:
-            obj.externalise(index, own[symbol["name"]])
-    for i, section in enumerate(obj.sections):
-        if i in placed:
-            if i not in placed_data:
-                obj.trim(i)
-            else:
-                # where it goes is its row's address, whatever cl aligns it to
-                obj.align(i, coff.ALIGN_1)
-            obj.rename(i, placed[i])
-        elif section["name"] in coff.UNPLACED and i not in kept:
-            obj.rename(i, coff.UNUSED)
-    ready = path[:-4] + suffix + ".ready.obj"
-    obj.save(ready)
-    return ready
-
-
-def placement(ready, name, size, fill):
-    """Lines of the script that put a section here, at its original size when that matters."""
-    base = f"__placed_{name[1:]}"
-    lines = [f"    {base} = .;", f'    "{ready}"({name})']
-    if size:
-        lines.append(f"    FILL({int(fill, 16) * 0x01010101:#x}); . = {base} + {size}; FILL(0);")
-    return lines
-
-
-def quoted(label):
-    """A label for the script, where a bare one can read as a number: aFx is hex af with a suffix, and gets no error."""
-    name, _, offset = label.partition(" + ")
-    return f'"{name}" + {offset}' if offset else f'"{name}"'
-
-
-def slot_ends(starts, free):
-    """For script_lines: a function of an index i of starts (a section's files' addresses, in link order) giving the
-    first later address past starts[i] that free (no library slot covers it) has, else the first later address past
-    it at all, else None."""
-    if all(a < b for a, b in zip(starts, starts[1:])):
-        # in address order, as the files are: the next free file's, else the next file's, worked out back to front
-        next_free = [None] * len(starts)
-        found = None
-        for i in range(len(starts) - 1, -1, -1):
-            next_free[i] = found
-            if free[i]:
-                found = starts[i]
-        return lambda i: next_free[i] if next_free[i] is not None else (starts[i + 1] if i + 1 < len(starts) else None)
-
-    def scan(i):
-        later = [after for after in starts[i + 1:] if after > starts[i]]
-        return next((after for after, ok in zip(starts[i + 1:], free[i + 1:]) if after > starts[i] and ok),
-                    later[0] if later else None)
-    return scan
-
-
-def script_lines(files, placed, readies, aliases, library_objects):
-    """The linker script: output sections with their contents in link order, and the names the two worlds call things.
-    library_objects has the object of each library slot (libraries.write)."""
-    funclet_starts = {int(row["funclets"], 16): row for row in placed.values() if row["funclets"]}
-    funclet_files = {
-        int(address, 16) for row in placed.values() if row["funclet_files"] for address in row["funclet_files"].split()
-    }
-    imported = thunks.read()
-    thunk_object = os.path.relpath(THUNK_OBJECT, ROOT).replace(os.sep, "/")
-    library_rows = libraries.read()
-    slots = libraries.slots(library_rows)
-    slot_starts = sorted(slots)
-    file_starts = sorted(int(os.path.basename(path)[:8], 16) for path in files)
-    data = read_data()
-    data_starts = sorted(data)
-    emitted = set()
-    lines = ["SECTIONS", "{"]
-    for name, address, prefixes, inputs in SECTIONS:
-        at = f" {address:#x}" if address else " ALIGN(0x1000)"
-        lines.append(f"  {name}{at} : {{")
-        here = [path for path in files if path.startswith(tuple(prefixes))]
-        here_starts = [int(os.path.basename(path)[:8], 16) for path in here]
-        free = [library_slot(start, slots, slot_starts) is None for start in here_starts]
-        ends = slot_ends(here_starts, free)
-        for i, path in enumerate(here):
-            start = here_starts[i]
-            if start in slots:
-                # each slot from here to the next file no slot covers, as a library function no file has of its own
-                # (IDA took it for part of the one before) still has a section, a section of a member built without
-                # /Gy covers files, which then have nothing of their own, and a section can start inside one of those
-                # (LIBCMT's exsup3.obj, 8 bytes before __except_handler3, in 87ctran.obj's slot's last file)
-                # (the last file of a section stops at the next section's first, as the slots after it are that
-                # section's: nomemory.obj's _$E2 is .text's last file, LIBCMT's data starts .rdata)
-                end = ends(i)
-                if end is None:
-                    beyond = bisect.bisect_right(file_starts, start)
-                    end = file_starts[beyond] if beyond < len(file_starts) else 1 << 32
-                for slot in slot_starts[bisect.bisect_left(slot_starts, start):bisect.bisect_left(slot_starts, end)]:
-                    if slot in emitted:
-                        continue
-                    emitted.add(slot)
-                    _, _, section, size, fill, _ = slots[slot]
-                    if section == libraries.COMMON:
-                        # a library's common, which has no section: its room, which its label in the references is
-                        # put on (libraries.labels), in either build, as nothing else gives it any
-                        base = f"__placed_{libraries.section_name(slot)[1:]}"
-                        lines += [f"    {base} = .;", f"    . = {base} + {size};"]
-                        continue
-                    obj = os.path.relpath(library_objects[slot], ROOT).replace(os.sep, "/")
-                    lines += placement(obj, libraries.section_name(slot), size, fill)
-                continue
-            if not free[i]:
-                continue
-            if start in data:
-                # the rows from here to the next file, a data section each, the last of a section's padded by the
-                # section's own zeros, as a function's is
-                beyond = file_starts[bisect.bisect_right(file_starts, start):]
-                end = beyond[0] if beyond else 1 << 32
-                rows = [data[a] for a in data_starts[bisect.bisect_left(data_starts, start):bisect.bisect_left(data_starts, end)]]
-                for row in rows:
-                    if (row["source"], row["symbol"]) in COMMON_ROWS:
-                        # a common has no section, so its room is all it has, in either build: the non-matching one
-                        # gave it none once, and its labels (config/labels/) then fell on whatever ld put next (#3757)
-                        base = f"__placed_{data_section_name(int(row['address'], 16))[1:]}"
-                        lines += [f"    {base} = .;", f"    . = {base} + {int(row['size'])};"]
-                        continue
-                    last = path == here[-1] and row is rows[-1] and int(row["fill"], 16) == 0
-                    size = 0 if last else int(row["size"])
-                    lines += placement(readies[row["source"]], data_section_name(int(row["address"], 16)), size,
-                                       row["fill"])
-                continue
-            if start in placed:
-                row = placed[start]
-                # zeros at a section's end are left to the section's own, as the file only has those up to its file
-                # alignment and the rest is virtual (_rwProcessorForceSinglePrecision's slot runs to 858000, the file's
-                # _rwcseg to 857600)
-                size = 0 if path == here[-1] and int(row["fill"], 16) == 0 else int(row["size"])
-                lines += placement(readies[row["source"]], section_name(start), size, row["fill"])
-            elif start in funclet_starts:
-                row = funclet_starts[start]
-                name = funclet_name(int(row["address"], 16))
-                lines += placement(readies[row["source"]], name, int(row["funclet_size"]), row["funclet_fill"])
-            elif start in imported:
-                row = imported[start]
-                lines += placement(thunk_object, thunks.section_name(start), int(row["size"]), row["fill"])
-            elif start in LINKER_WRITTEN:
-                # the linker's own bytes: their room, as nothing is linked there
-                base = f"__placed_{data_section_name(start)[1:]}"
-                lines += [f"    {base} = .;", f"    . = {base} + {LINKER_WRITTEN[start]};"]
-            elif path == RESOURCE_FILE:
-                obj = os.path.relpath(RESOURCE_OBJECT, ROOT).replace(os.sep, "/")
-                # named as a placed function's start is
-                lines.append("    __placed_resources = .;")
-                lines += [f'    "{obj}"({section})' for section in inputs]
-            elif start not in funclet_files:
-                # the same spelling as the response file's, or ld on Windows loads the object a second time
-                obj = os.path.relpath(object_path(path), ROOT).replace(os.sep, "/")
-                lines += [f'    "{obj}"({section})' for section in inputs]
-        lines.append("  }")
-    lines.append("  /DISCARD/ : { " + " ".join(f"*({section})" for section in DISCARDED) + " }")
-    lines.append("}")
-    # two files can both use the same name
-    contested = contested_aliases(aliases)
-    for name, label in sorted({row["name"]: row["label"] for row in aliases}.items()):
-        if name not in contested:
-            lines.append(f'"{name}" = {quoted(label)};')
-    lines.append("__fltused = 0;")
-    lines.append("__except_list = 0;")
-    # labels of a draft are only there in the builds it's in
-    bases = {f"__placed_{section_name(address)[1:]}" for address in placed}
-    bases |= {f"__placed_{funclet_name(address)[1:]}" for address in placed}
-    bases |= {f"__placed_{data_section_name(address)[1:]}" for address in data}
-    for row in read_rows(LABELS):
-        if row["base"] in bases:
-            lines.append(f'"{row["label"]}" = {row["base"]} + {row["offset"]};')
-    lines += libraries.labels(library_rows)
-    return lines
-
-
 def draft_compile(rows, fixed):
     """Whether a file is compiled with NONMATCHING defined for a link: for a draft, and in the non-matching build, as
     before, for anything that isn't matching."""
     return any(row["status"] == "nonmatching" or (not fixed and row["status"] != MATCHING) for row in rows)
 
 
-def write_script(files, placed, name=""):
-    """The linker script of the matching build's layout, which ld linked by until #4478, for link7.write_layout's map
-    (link_with_link7): every file placed from compiled (into build/src for build.py's own run, a folder of the
-    process's own for another tool's: compile_folder) and readied, the script written, and a response file of its
-    objects next to it, whose LOAD lines the map has. A script with a name (securom.py's) has objects of its own, so
-    that it doesn't take another's. Returns the script's path."""
-    readies = {}
-    with_functions = {row["source"] for row in placed.values()}
-    # a unit with only data (data_sources) is linked for its data alone; any other has to have a function placed
-    matched = {row["source"] for row in read_rows(MATCHED)}
-    data_only = {source for source in data_sources() - with_functions if source not in matched}
-    sources = sorted(with_functions | data_only)
-    placed_of = collections.defaultdict(list)
-    for row in placed.values():
-        placed_of[row["source"]].append(row)
-    rows_of = {source: placed_of[source] for source in sources}
-    data_of = collections.defaultdict(list)
-    for row in read_data().values():
-        if row["source"] not in rows_of:
-            sys.exit(f"{row['source']} has data in config/data/ but no function placed from it")
-        data_of[row["source"]].append(row)
+def compile_placed():
+    """Compiles every file of src/ config/ places a function or data of, as the matching link has them (into build/src
+    for build.py's own run, a folder of the process's own for another tool's: compile_folder), for LINK's link from
+    link/gta_sa.rsp, which names their objects by their stem. A file with a draft has NONMATCHING defined. Returns
+    the folder. (It also readied each object and wrote a linker script for the layout map until #4869.)"""
+    rows_of = collections.defaultdict(list)
+    for row in read_placed(True).values():
+        rows_of[row["source"]].append(row)
+    sources = sorted(set(rows_of) | data_sources())
     paths = compile_sources([(source, draft_compile(rows_of[source], True)) for source in sources])
-    # read once, as every object would read all of them again
-    aliases = read_rows(ALIASES)
-    contested = contested_aliases(aliases)
-    aliased = {row["name"] for row in aliases}
-    for source in sources:
-        nonmatching = draft_compile(rows_of[source], True)
-        path = paths[source, nonmatching]
-        if not path:
-            sys.exit(f"{source} didn't compile")
-        suffix = f".{name or 'original'}" if any(row["status"] != MATCHING for row in rows_of[source]) else ""
-        ready = ready_object(path, rows_of[source], suffix, aliases, nonmatching, data_of[source], source, contested,
-                             aliased)
-        readies[source] = os.path.relpath(ready, ROOT).replace(os.sep, "/")
-    os.makedirs(OBJ, exist_ok=True)
-    library_objects = libraries.write(libraries.read())
-    script = SCRIPT[:-3] + (f"_{name}" if name else "") + ".ld"
-    with open(script, "w") as f:
-        f.write("\n".join(script_lines(files, placed, readies, aliases, library_objects)) + "\n")
-    objects = [os.path.relpath(object_path(path), ROOT).replace(os.sep, "/") for path in asm_files(files, placed)]
-    objects.append(os.path.relpath(thunks.write(THUNK_OBJECT), ROOT).replace(os.sep, "/"))
-    if RESOURCE_FILE in files:
-        objects.append(os.path.relpath(compile_resources(), ROOT).replace(os.sep, "/"))
-    objects += sorted({os.path.relpath(path, ROOT).replace(os.sep, "/") for path in library_objects.values()})
-    rsp = script[:-3] + ".rsp"
-    with open(rsp, "w") as f:
-        f.write("\n".join(objects + sorted(readies.values())) + "\n")
-    return script
+    failed = [source for (source, _), path in paths.items() if not path]
+    if failed:
+        sys.exit(f"didn't compile: {', '.join(failed)}")
+    return compile_folder("src")
 
 
-def link(files, placed, output, rewritten=None, compact=None):
+def link(output, rewritten=None, compact=None):
     """A matching build: LINK's link from link/gta_sa.rsp (link_with_link7), given what no linker gives by
     tools/postlink.py's passes (the dump's IAT, the SecuROM pass over rewritten's functions, the game's headers, the
     file's end). Returns why the SecuROM pass couldn't rewrite a function, for those it couldn't. A link that fails
@@ -1901,7 +1522,7 @@ def link(files, placed, output, rewritten=None, compact=None):
     import postlink
 
     try:
-        image, image_map = link_with_link7(files, placed)
+        image, image_map = link_with_link7()
     except SystemExit:
         open(LINK_FAILED, "w").close()
         raise
@@ -1911,17 +1532,17 @@ def link(files, placed, output, rewritten=None, compact=None):
     return postlink.run(image, image_map, output, rewritten, compact, folders=[SRC_OBJ])
 
 
-def link_with_link7(files, placed):
+def link_with_link7():
     """The matching link by LINK 7.0 (link7.py), from the checked-in response file (link/gta_sa.rsp,
-    link7.link_response, #4816). Returns LINK's exe and its map."""
+    link7.link_response, #4816), of the files of src/ compiled first (compile_placed). Returns LINK's exe and its map,
+    which the tools read (linkmap.py, #4869)."""
     import link7
 
-    # not for the link: the script's layout where ld's map was, for the tools that read it (try-func.py,
-    # bss-order.py ...), written before the link so that a failed link leaves no map of an earlier build
-    script = write_script(files, placed)
-    left = link7.write_layout(script, REFERENCE_LINK[:-4] + ".map")
-    if left:
-        sys.exit(f"link7.write_layout couldn't work out {left} of the script's names")
+    # a failed link leaves no map of an earlier build
+    for path in (link7.OUTPUT, link7.OUTPUT[:-4] + ".map"):
+        if os.path.exists(path):
+            os.remove(path)
+    compile_placed()
     link7.link_response()
     return link7.OUTPUT, link7.OUTPUT[:-4] + ".map"
 
@@ -2065,7 +1686,6 @@ def main():
             sys.exit(1)
         print(f"built {os.path.relpath(exe, ROOT)}")
         return
-    files = sources()
     compact_only = "--compact" in sys.argv
     import securom
 
@@ -2078,17 +1698,11 @@ def main():
         sys.exit("config/securom.csv isn't up to date with config/matched/: run tools/securom.py")
     # SecuROM's sequences and the bytes after a moved function's code come from asm/securom/, not from a game exe
     rewritten = securom.linked(table)
-    placed = read_placed(rewritten=rewritten)
-    common = asm_files(files, placed)
-    missing = [path for path in common if not os.path.exists(os.path.join(ROOT, "asm", path))]
-    if missing:
-        open(DOESNT_MATCH, "w").close()
-        sys.exit(f"{len(missing)} functions have no asm/ file and aren't linked from src/, the first {missing[0]}: a dual "
-                 "or equivalent one config/securom.csv refuses needs its source put right, as its asm is gone")
+    common = asm_files()
     if "--link-only" not in sys.argv:
         assemble(common)
     compact = read_original()
-    failed = link(files, placed, REFERENCE, rewritten=rewritten, compact=compact)
+    failed = link(REFERENCE, rewritten=rewritten, compact=compact)
     for address, why in sorted(failed.items()):
         print(f"the SecuROM pass can't rewrite {address:x}: {why}")
     matches = compare(REFERENCE, TARGET, read_original) and not failed

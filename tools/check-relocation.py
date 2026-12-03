@@ -17,6 +17,7 @@ by build.py's script, with padding asm files between asm/'s, until #4478.
 """
 import bisect
 import collections
+import csv
 import os
 import re
 import struct
@@ -119,12 +120,18 @@ def file_address(path):
     return int(os.path.basename(path)[:8], 16)
 
 
-def code_ranges(links, section, base):
-    """Each code file's address range, decoded separately so data between functions can't throw the decoder off."""
+def function_starts():
+    """Where each of the original's functions starts (config/functions.csv: the game's, RenderWare's, the libraries'
+    and the import thunks')."""
+    with open(os.path.join(build.ROOT, "config", "functions.csv"), newline="") as f:
+        return sorted({int(row["address"], 16) for row in csv.DictReader(f)})
+
+
+def code_ranges(functions, section, base):
+    """Each function's address range, decoded separately so data between functions can't throw the decoder off."""
     start = base + section.VirtualAddress
     end = start + section.SizeOfRawData
-    inside = [file_address(path) for path in links if path.startswith(("text/", "rwcseg/"))]
-    inside = [a for a in inside if start <= a < end]
+    inside = [a for a in functions if start <= a < end]
     return list(zip(inside, inside[1:] + [end]))
 
 
@@ -236,7 +243,7 @@ def main():
     pairs = sorted((moved_symbols[s], moved_symbols[s] - symbols[s]) for s in symbols if s in moved_symbols)
     anchors = padding_anchors(pairs, moved_symbols, moved_sections, original_sections, padded.sizes)
     moves = Mapping(symbols, moved_symbols, anchors)
-    links = build.asm_files(build.sources(), placed)
+    functions = function_starts()
     # the shift of each LOOP_ENDS array, for the pointers past its end
     arrays = map_addresses(symbols, LOOP_ENDS)
     moved_arrays = map_addresses(moved_symbols, LOOP_ENDS)
@@ -259,17 +266,26 @@ def main():
     symbol_addresses = set(symbols.values())
     first, last = base + 0x1000, base + original.OPTIONAL_HEADER.SizeOfImage
 
+    # the import tables (imports.py's rows of them), each to the next thing config/ places (a function, a datum of
+    # src/ or of a library), as the section's zeros after them are the linker's too: LINK writes them from the import
+    # libraries, its hint/name RVAs and all, wherever it puts them. (To the next file of asm/ until #4869, which was
+    # .rdata's, .data's and .bss's end once asm/ had none of their files left.)
+    library_rows = libraries.read()
+    starts = sorted(set(functions) | set(build.read_data()) | set(library_rows))
     tables = [
-        (file_address(path), file_address(links[i + 1])) for i, path in enumerate(links) if path.startswith("imports/")
-    ]
-    # and the import tables (imports.py's rows of them), to the next file, as the section's zeros after them are the
-    # linker's too: LINK writes them from the import libraries, its hint/name RVAs and all, wherever it puts them
-    file_starts = sorted(file_address(path) for path in links)
-    tables += [
-        (address, next((a for a in file_starts if a > address), address + int(row["size"])))
-        for address, row in libraries.read().items()
+        (address, next((a for a in starts if a > address), address + int(row["size"])))
+        for address, row in library_rows.items()
         if (row["library"], row["member"]) == (imports.LIBRARY, imports.TABLES)
     ]
+    # and SecuROM's tails (config/securom.csv's tail column, offsets from the function's start), the bytes the pass
+    # copies from asm/securom/ after a function's code: the compact exe's own, a jump into the original's layout that
+    # nothing relocates, as the compact exe isn't meant to move (the normal and non-matching exes have no pass). The
+    # check decodes each function on its own since #4869 and sees them (it decoded .text as one run from 401000 once
+    # asm/text/ had only HASP4's file left, which hid them)
+    for address, row in securom.read_table().items():
+        for tail in filter(None, row["tail"].split()):
+            low, high = (int(x, 16) for x in tail.split("-"))
+            tables.append((address + low, address + high + 1))
     skipped = lambda address: any(a <= address < b for a, b in tables)
 
     unexplained = []
@@ -325,8 +341,10 @@ def main():
 
         # what didn't change but looks like an address
         if code:
-            for function in code_ranges(links, section, base):
+            for function in code_ranges(functions, section, base):
                 for i in md.disasm(before[function[0] - base : function[1] - base], function[0]):
+                    if skipped(i.address):
+                        continue
                     # a relative branch keeps its bytes if it moved along with its target, so comparing can't tell
                     if i.mnemonic in BRANCHES and i.size >= 5 and i.operands[0].type == CS_OP_IMM:
                         at = moves(i.address)
