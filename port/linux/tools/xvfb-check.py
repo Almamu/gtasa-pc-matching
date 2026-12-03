@@ -52,6 +52,28 @@ def free_display(start=FIRST_DISPLAY):
     sys.exit("no free X display number")
 
 
+def owns_display(process, n):
+    """Whether PROCESS is the Xvfb that holds display N: the lock file /tmp/.X<n>-lock has its pid. Another run's Xvfb
+    may have taken N in between, and the socket then exists while ours is still on its way out ("Server is already
+    active for display"), which a load can stretch past any fixed wait: two runs then shared one display (x64a)."""
+    for _ in range(50):
+        if process.poll() is not None:
+            return False
+        try:
+            with open("/tmp/.X%d-lock" % n) as f:
+                pid = int(f.read().strip() or 0)
+        except (OSError, ValueError):
+            pid = 0
+        if pid == process.pid:
+            return True
+        if pid:
+            process.terminate()
+            process.wait()
+            return False
+        time.sleep(0.1)
+    return False
+
+
 def start_xvfb(screen):
     """Xvfb on a free display, in the machine's own namespaces (inside a user namespace Xvfb can't tell a live lock
     file's owner from a dead one, and would take a desktop's display). If another run took the number in between,
@@ -69,8 +91,7 @@ def start_xvfb(screen):
             if os.path.exists(socket) or process.poll() is not None:
                 break
             time.sleep(0.1)
-        time.sleep(0.5)
-        if process.poll() is None:
+        if owns_display(process, n):
             return process, display
         n += 1
     sys.exit("Xvfb didn't start")
