@@ -853,6 +853,17 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   the port maps the few properties itself. On PC the reverb was heard only with an EAX card (the hardware 3D path);
   the port gives it on the software path's 48 channels, as such a card would. `GTASA_PORT_EAX=0` plays as a card
   without EAX: no `IKsPropertySet`, `m_nDA8` 2, no reverb.
+- **EAX's levels and width** (#4923, snd2). The send carries the dry path's -4.8 dB and takes back the +3 dB that a
+  stereo source's two channels add in phase in OpenAL Soft's reverb input, so a Room is the reverb's level against the
+  sound's own direct path, as in EAX (until #4923 the reverb was 7.8 dB too loud for a sound ahead, 5.9 dB at 90°).
+  OpenAL Soft's tails come out decorrelated (L/R correlation 0.5) and a voice's tail swings by up to ±10 dB between
+  speakers in 5 ms blocks, which between syllables and footsteps is heard as the sound hopping from side to side (the
+  user's A/B: gone with `GTASA_PORT_EAX=0`). Both tails' pans (`AL_EAXREVERB_REFLECTIONS_PAN`, `LATE_REVERB_PAN`, zero
+  in every EAX preset) are focused 0.7 towards the front, which on the port's stereo output brings the channels
+  together (correlation 0.98): no 5 ms block of a tail is more than 3 dB off the middle, and the presets' levels,
+  delays and decays are unchanged. `GTASA_PORT_EAX_FOCUS` (0 to 1) sets the focus; 0 is EAX's full width. The game's
+  presets have no echo or modulation depth (only UNDERWATER modulates), so neither causes it, and the per-frame
+  positions don't either: a still source's tail swings as much as one jittered 20 cm a frame.
 - **The radio's bass EQ** (#4631): `SetFX` takes DirectSound's ParamEq effects on a `DSBCAPS_CTRLFX` buffer (the
   stream's, while it isn't playing, as DirectSound requires) and `GetObjectInPath` hands out each band's
   `IDirectSoundFXParamEq`. Each band starts at the DMO's defaults (8000 Hz, 12 semitones, 0 dB: flat) and
@@ -1617,8 +1628,8 @@ listener's top, -z in the game's coordinates):
 - **The port pans as DirectSound since #4771.** `dsound_openal.cpp` gives each mono buffer to OpenAL Soft as stereo
   floats with its own gain per channel (`AL_DIRECT_CHANNELS_SOFT`, so OpenAL Soft pans nothing): a 3D buffer at
   `PanGains`' law from its position and the listener's (kept by the port, not OpenAL's listener), a 2D one at unity
-  (so the mono 2D row matches too). The gains ramp from one mixer block to the next. With EAX, the -4.8 dB is a filter
-  on the dry path only, so the send to FXSlot0 keeps the level the mono source's send had. The port's column is
+  (so the mono 2D row matches too). The gains ramp from one mixer block to the next. With EAX, the send to FXSlot0 takes
+  the same samples, at EAX's level against them (#4923, "EAX's levels and width"). The port's column is
   `dslevels.py` on OpenAL Soft's wave writer: every case within 0.2 dB of Windows.
 - **Measured again on main** (2026-12-03, snd1, at 1c264e669, after #4846's changes to `dsound_openal.cpp`):
   `dslevels.py` gives the "since #4771" column again to 0.1 dB (2D 0.0 / 0.0; ahead -7.8 / -7.8; 90° right 10 m
@@ -1638,7 +1649,13 @@ listener's top, -z in the game's coordinates):
   channel; SEWERPIPE's -25 / -27), so a sound panned to one side is heard again from the other. In the 150 s run the
   game set Rooms of -1000 and -1200 mB (environments 2 and 4: a tail about 10 dB lower) and -10000 (none) for the
   rest. `GTASA_PORT_EAX=0` plays as PC
-  without an EAX card; if the swapping goes with it, the reverb is the cause.
+  without an EAX card; if the swapping goes with it, the reverb is the cause. **It did** (the user's A/B, 2026-12-03),
+  and #4923 fixed it (snd2): the reverb was 7.8 dB too loud against the direct sound, and its decorrelated tail swung
+  from speaker to speaker in the gaps between syllables. The send is now at EAX's level and the tails are narrowed
+  (Audio, "EAX's levels and width"): a voice 3 m ahead in ROOM at -1000 mB had its gaps 11.8 dB under the direct
+  sound with 31 of 89 blocks more than 3 dB to one side and 6 side changes in 1.3 s; now 15.4 dB under, 0 blocks and
+  0 changes. The direct path never moved: with 15-20 cm of jitter a frame at the listener, 1 and 3 m ahead or 1 and
+  2 m behind, EAX on or off, every 5 ms block of the direct sound stays within 0.5 dB of the middle.
 
 **grove-rain's haze goes with the frame rate, on PC as in the port** (#4799, lx48). On the laptop grove-rain was much
 hazier than the port and wine (#4798): frame means 137 (GTX 1050, 90 fps) and 125 (HD 630, 81 fps) against 96 and 103

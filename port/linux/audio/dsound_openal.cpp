@@ -15,7 +15,9 @@
 // UpdateEnvironmentWithSoundType) and puts them on OpenAL Soft's EFX: FXSlot0's reverb is an EAX reverb effect on one
 // auxiliary slot, loaded with the EAX environment's preset (efx-presets.h, Creative's EAX presets in EFX's units) and
 // its Room level, and a source's Room is its send to that slot. So PC's zone and interior reverbs play as on a card
-// with EAX. GTASA_PORT_EAX=0 leaves it out, as a card without EAX: InitialiseEAX then leaves m_nDA8 at 2.
+// with EAX. GTASA_PORT_EAX=0 leaves it out, as a card without EAX: InitialiseEAX then leaves m_nDA8 at 2. The send
+// is at EAX's level against the dry path and the tails are narrowed so that they don't swing between speakers (#4923,
+// at Efx).
 //
 // Panning (#4771): a 3D buffer is panned here with DirectSound's software-3D law on stereo speakers, as measured on
 // real Windows (PanGains), and a mono buffer reaches OpenAL Soft as stereo on direct channels, so its own panning
@@ -153,10 +155,9 @@ pthread_mutex_t listenerLock = PTHREAD_MUTEX_INITIALIZER;
 // denominator (90° right and 45° up: -25.4 / -5.0 dB); and within 2.5 m horizontally the pan narrows in proportion
 // (90° right at 0.5, 1, 1.5, 2 m: 1.8, 3.7, 6.0, 9.5 dB). Each of dslevels' 28 3D cases is within 0.2 dB of
 // Windows. Distance, with a roll-off, is DirectSound's inverse law from its default minimum distance of 1 m.
-// `dry` false leaves the -4.8 dB out, for a source whose dry path has it (Efx::dry) and whose send hasn't.
 const float SOFTWARE_3D_GAIN = 0.5754399f;  // -4.8 dB
 
-void PanGains(const float position[3], float &left, float &right, bool dry)
+void PanGains(const float position[3], float &left, float &right)
 {
     pthread_mutex_lock(&listenerLock);
     ListenerState l = listenerState;
@@ -184,7 +185,7 @@ void PanGains(const float position[3], float &left, float &right, bool dry)
         if (horizontal < 2.5f)
             t *= horizontal / 2.5f;
     }
-    float gain = dry ? SOFTWARE_3D_GAIN : 1.0f;
+    float gain = SOFTWARE_3D_GAIN;
     float distance = sqrtf(horizontal * horizontal + z * z);
     if (l.rolloff > 0.0f && distance > 1.0f)
         gain /= 1.0f + l.rolloff * (distance - 1.0f);
@@ -216,13 +217,32 @@ const EFXEAXREVERBPROPERTIES eaxPresets[EAX_ENVIRONMENT_COUNT] = {
     EFX_REVERB_PRESET_DIZZY,         EFX_REVERB_PRESET_PSYCHOTIC,
 };
 
-// EAX's FXSlot0 on EFX: one auxiliary slot holding an EAX reverb, a filter for the sources' sends, and one for the 3D
-// sources' dry path (DirectSound's software 3D level, PanGains)
+// EAX's FXSlot0 on EFX: one auxiliary slot holding an EAX reverb, and a filter for the sources' sends.
+//
+// The levels (#4923): EAX's Rooms are the reverb's level against the source's direct path, so a 3D source's send
+// carries the same -4.8 dB as its dry path (the samples, PanGains) and counts as one mono source. OpenAL Soft puts a
+// stereo source's two channels into the reverb at +-30 degrees, where for a sound ahead they add up in phase (+3 dB):
+// STEREO_SEND_GAIN takes that back, so a sound ahead sends at its dry level exactly and one at 90 degrees, in one
+// channel only, 1.9 dB below it. Until #4923 the send had neither, and the reverb was 7.8 dB louder against the
+// direct sound than EAX's Rooms say (5.9 dB at 90 degrees).
+//
+// The width (#4923): OpenAL Soft's reverb tails come out of the two speakers decorrelated (a correlation of about
+// 0.5), and in 5 ms blocks a voice's tail swings from one speaker to the other by up to 10 dB, for tens of ms at a
+// time. Between syllables and footsteps, where the tail is all there is, that's heard as the sound hopping from one
+// side to the other (the user's A/B of 2026-12-03: gone with GTASA_PORT_EAX=0). The game's positions don't come into
+// it: the tail swings as much for a still source as for one jittered by 20 cm a frame. Both tails' pans are therefore
+// focused towards the front by DEFAULT_FOCUS, which on stereo speakers (the port's only output, ALC_STEREO_BASIC_SOFT)
+// draws the two channels together (a correlation of 0.98): no 5 ms block of a tail is more than 3 dB off the middle,
+// and the presets' levels, delays and decays are EAX's as they were. GTASA_PORT_EAX_FOCUS sets it from 0 (EAX's
+// presets' zero pans, the full width; 0.5 and 0.6 leave a few swings) to 1 (one sound in the middle).
+const float STEREO_SEND_GAIN = 0.7071068f;  // -3 dB
+const float DEFAULT_FOCUS = 0.7f;
 struct Efx
 {
     bool on;
-    ALuint slot, effect, filter, dry;
+    ALuint slot, effect, filter;
     EFXEAXREVERBPROPERTIES reverb;  // FXSlot0's reverb as EAX last set it
+    float focus;                    // the tails' narrowing (Apply): 0 is EAX's full width, 1 one sound in the middle
     LPALGENEFFECTS GenEffects;
     LPALDELETEEFFECTS DeleteEffects;
     LPALEFFECTI Effecti;
@@ -260,17 +280,19 @@ struct Efx
         GenAuxiliaryEffectSlots(1, &slot);
         GenEffects(1, &effect);
         GenFilters(1, &filter);
-        GenFilters(1, &dry);
         Effecti(effect, AL_EFFECT_TYPE, AL_EFFECT_EAXREVERB);
         Filteri(filter, AL_FILTER_TYPE, AL_FILTER_LOWPASS);
-        Filteri(dry, AL_FILTER_TYPE, AL_FILTER_LOWPASS);
-        Filterf(dry, AL_LOWPASS_GAIN, SOFTWARE_3D_GAIN);
-        Filterf(dry, AL_LOWPASS_GAINHF, 1.0f);
         if (alGetError() != AL_NO_ERROR) {
             Close();
             return false;
         }
         on = true;
+        focus = DEFAULT_FOCUS;
+        const char *focusSetting = getenv("GTASA_PORT_EAX_FOCUS");
+        if (focusSetting && *focusSetting) {
+            focus = (float)atof(focusSetting);
+            focus = focus < 0.0f ? 0.0f : focus > 1.0f ? 1.0f : focus;
+        }
         // EAX's start: FXSlot0 holds the generic environment
         reverb = eaxPresets[0];
         Apply();
@@ -287,16 +309,17 @@ struct Efx
             DeleteEffects(1, &effect);
         if (filter)
             DeleteFilters(1, &filter);
-        if (dry)
-            DeleteFilters(1, &dry);
-        slot = effect = filter = dry = 0;
+        slot = effect = filter = 0;
         on = false;
     }
 
     // the reverb's parameters to the effect, and the effect again to the slot, which copies it
     void Apply()
     {
-        const EFXEAXREVERBPROPERTIES &r = reverb;
+        EFXEAXREVERBPROPERTIES r = reverb;
+        // the port's narrowing (#4923): both tails focused towards the front by `focus`, which on stereo speakers
+        // brings their two channels together; EAX's presets leave the pans at zero
+        r.flReflectionsPan[2] = r.flLateReverbPan[2] = -focus;
         Effectf(effect, AL_EAXREVERB_DENSITY, r.flDensity);
         Effectf(effect, AL_EAXREVERB_DIFFUSION, r.flDiffusion);
         Effectf(effect, AL_EAXREVERB_GAIN, r.flGain);
@@ -323,14 +346,11 @@ struct Efx
         AuxiliaryEffectSloti(slot, AL_EFFECTSLOT_EFFECT, (ALint)effect);
     }
 
-    // a source's EAX Room (its send to FXSlot0, in mB): EAX's default 0 sends it as it is
+    // a source's EAX Room (its send to FXSlot0, in mB): EAX's default 0 sends it at the dry path's level
     void SetSend(ALuint source, LONG room)
     {
-        if (room >= 0) {
-            alSource3i(source, AL_AUXILIARY_SEND_FILTER, (ALint)slot, 0, AL_FILTER_NULL);
-            return;
-        }
-        Filterf(filter, AL_LOWPASS_GAIN, GainFromVolume(room));
+        float gain = (room >= 0 ? 1.0f : GainFromVolume(room)) * STEREO_SEND_GAIN;
+        Filterf(filter, AL_LOWPASS_GAIN, gain);
         Filterf(filter, AL_LOWPASS_GAINHF, 1.0f);
         alSource3i(source, AL_AUXILIARY_SEND_FILTER, (ALint)slot, 0, (ALint)filter);
     }
@@ -516,7 +536,6 @@ class Buffer : public IDirectSoundBuffer8
     // nothing: a 3D buffer at DirectSound's pan (PanGains, from its position, under lock), a 2D one at unity in each
     // channel, as DirectSound plays a mono buffer at pan 0
     bool spread;
-    bool dryFiltered;  // with EAX: the -4.8 dB is on the dry path's filter (Efx::dry), not in the samples
     float position[3];
     float panLeft, panRight;  // the gains the last block ended at (OpenAL's mixer thread)
 
@@ -576,7 +595,7 @@ class Buffer : public IDirectSoundBuffer8
         ALsizei given = Read(from, frames * blockAlign) / blockAlign;
         float left = 1.0f, right = 1.0f;
         if (caps & DSBCAPS_CTRL3D)
-            PanGains(position, left, right, !dryFiltered);
+            PanGains(position, left, right);
         float *out = (float *)to;
         float stepLeft = given ? (left - panLeft) / (float)given : 0.0f;
         float stepRight = given ? (right - panRight) / (float)given : 0.0f;
@@ -606,7 +625,7 @@ public:
     Buffer()
         : refs(1), primary(false), caps(0), source(0), alBuffer(0), data(NULL), size(0), sampleRate(0), blockAlign(1),
           volume(DSBVOLUME_MAX), cursor(0), looping(false), ended(false), channels(1), bits(16), fxCount(0),
-          spread(false), dryFiltered(false), panLeft(0.0f), panRight(0.0f)
+          spread(false), panLeft(0.0f), panRight(0.0f)
     {
         position[0] = position[1] = position[2] = 0.0f;
         pthread_mutex_init(&lock, NULL);
@@ -661,9 +680,8 @@ public:
         spread = channels == 1;
         if (spread) {
             alFormat = AL_FORMAT_STEREO_FLOAT32;
-            dryFiltered = (caps & DSBCAPS_CTRL3D) && efx.on;
             if (caps & DSBCAPS_CTRL3D)
-                PanGains(position, panLeft, panRight, !dryFiltered);
+                PanGains(position, panLeft, panRight);
             else
                 panLeft = panRight = 1.0f;
         }
@@ -678,13 +696,9 @@ public:
         alSourcei(source, AL_SOURCE_RELATIVE, AL_TRUE);
         alSource3f(source, AL_POSITION, 0.0f, 0.0f, 0.0f);
         alSourcei(source, AL_DIRECT_CHANNELS_SOFT, AL_TRUE);
-        if (dryFiltered) {
-            // with EAX, a 3D buffer sends to FXSlot0 at EAX's default Room of 0 (a 2D buffer has no EAX); the send
-            // carries the pan's split at full power, as the mono source's send did, and DirectSound's -4.8 dB is on
-            // the dry path only
+        // with EAX, a 3D buffer sends to FXSlot0 at EAX's default Room of 0 (a 2D buffer has no EAX)
+        if ((caps & DSBCAPS_CTRL3D) && efx.on)
             efx.SetSend(source, 0);
-            alSourcei(source, AL_DIRECT_FILTER, (ALint)efx.dry);
-        }
         alSourcef(source, AL_GAIN, 1.0f);
         return DS_OK;
     }
@@ -777,7 +791,7 @@ public:
             ended = false;
             // a sound starts at its own position's pan, not ramping from the last sound's
             if (spread && (caps & DSBCAPS_CTRL3D))
-                PanGains(position, panLeft, panRight, !dryFiltered);
+                PanGains(position, panLeft, panRight);
         }
         pthread_mutex_unlock(&lock);
         if (state != AL_PLAYING)
