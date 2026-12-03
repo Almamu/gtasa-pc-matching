@@ -5,6 +5,11 @@
 #include "World.h"
 #include "player.h"
 #include "../Maths/Maths.h"
+// FAKEMATCH (#4425): Physical.h and menusystem.h ahead of PlayerPed.h are only their IL: CMenuSystem::NumMenusInUse's
+// copy (558dc0) then comes between tag.h's and stuntjump.h's, as in the original's run (fpb's find, #3751 7264435222).
+// ConstructStatLine (55a780) keeps its keys' numbers with them
+#include "Physical.h"
+#include "../FrontEnd/menusystem.h"
 #include "../Peds/PlayerPed.h"
 #include "../Vehicles/Automobile.h"
 // VehicleModelInfo.h where Automobile.h's Vehicle.h brought it in before: ConstructStatLine (55a780) keeps its numbers
@@ -30,7 +35,6 @@
 #include "../Audio/AudioEngine.h"
 #include "Pad.h"
 #include "../Animation/CutsceneMgr.h"
-#include "../FrontEnd/menusystem.h"
 #include "../Text/text.h"
 #include "../Renderer/font.h"
 #include "Debug.h"

@@ -51,17 +51,6 @@
 				</FileConfiguration>
 			</File>
 			<File
-				RelativePath="..\pch\precompiled_2deffect.cpp">
-				<FileConfiguration
-					Name="Matching|Win32">
-					<Tool
-						Name="VCCustomBuildTool"
-						Description="cl 13 precompiled_2deffect.cpp"
-						CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled_2deffect.h /Yc /Fpbuild\pch\gtasa_2deffect.pch /Fobuild\pch\gtasa_2deffect.obj ide\pch\precompiled_2deffect.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
-						Outputs="$(ProjectDir)..\..\build\pch\gtasa_2deffect.pch;$(ProjectDir)..\..\build\pch\gtasa_2deffect.obj"/>
-				</FileConfiguration>
-			</File>
-			<File
 				RelativePath="..\pch\precompiled_anim.cpp">
 				<FileConfiguration
 					Name="Matching|Win32">
@@ -92,17 +81,6 @@
 						Description="cl 13 precompiled_collision.cpp"
 						CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled_collision.h /Yc /Fpbuild\pch\gtasa_collision.pch /Fobuild\pch\gtasa_collision.obj ide\pch\precompiled_collision.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
 						Outputs="$(ProjectDir)..\..\build\pch\gtasa_collision.pch;$(ProjectDir)..\..\build\pch\gtasa_collision.obj"/>
-				</FileConfiguration>
-			</File>
-			<File
-				RelativePath="..\pch\precompiled_controllerconfig.cpp">
-				<FileConfiguration
-					Name="Matching|Win32">
-					<Tool
-						Name="VCCustomBuildTool"
-						Description="cl 13 precompiled_controllerconfig.cpp"
-						CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled_controllerconfig.h /Yc /Fpbuild\pch\gtasa_controllerconfig.pch /Fobuild\pch\gtasa_controllerconfig.obj ide\pch\precompiled_controllerconfig.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
-						Outputs="$(ProjectDir)..\..\build\pch\gtasa_controllerconfig.pch;$(ProjectDir)..\..\build\pch\gtasa_controllerconfig.obj"/>
 				</FileConfiguration>
 			</File>
 			<File
@@ -216,17 +194,6 @@
 				</FileConfiguration>
 			</File>
 			<File
-				RelativePath="..\pch\precompiled_stats.cpp">
-				<FileConfiguration
-					Name="Matching|Win32">
-					<Tool
-						Name="VCCustomBuildTool"
-						Description="cl 13 precompiled_stats.cpp"
-						CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled_stats.h /Yc /Fpbuild\pch\gtasa_stats.pch /Fobuild\pch\gtasa_stats.obj ide\pch\precompiled_stats.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
-						Outputs="$(ProjectDir)..\..\build\pch\gtasa_stats.pch;$(ProjectDir)..\..\build\pch\gtasa_stats.obj"/>
-				</FileConfiguration>
-			</File>
-			<File
 				RelativePath="..\pch\precompiled_streaming.cpp">
 				<FileConfiguration
 					Name="Matching|Win32">
@@ -246,17 +213,6 @@
 						Description="cl 13 precompiled_taskattack.cpp"
 						CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled_taskattack.h /Yc /Fpbuild\pch\gtasa_taskattack.pch /Fobuild\pch\gtasa_taskattack.obj ide\pch\precompiled_taskattack.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
 						Outputs="$(ProjectDir)..\..\build\pch\gtasa_taskattack.pch;$(ProjectDir)..\..\build\pch\gtasa_taskattack.obj"/>
-				</FileConfiguration>
-			</File>
-			<File
-				RelativePath="..\pch\precompiled_taskgoto.cpp">
-				<FileConfiguration
-					Name="Matching|Win32">
-					<Tool
-						Name="VCCustomBuildTool"
-						Description="cl 13 precompiled_taskgoto.cpp"
-						CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled_taskgoto.h /Yc /Fpbuild\pch\gtasa_taskgoto.pch /Fobuild\pch\gtasa_taskgoto.obj ide\pch\precompiled_taskgoto.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
-						Outputs="$(ProjectDir)..\..\build\pch\gtasa_taskgoto.pch;$(ProjectDir)..\..\build\pch\gtasa_taskgoto.obj"/>
 				</FileConfiguration>
 			</File>
 			<File
@@ -2155,8 +2111,8 @@
 					<Tool
 						Name="VCCustomBuildTool"
 						Description="cl 13 ControllerConfig.cpp"
-						CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled_controllerconfig.h /YuGame/precompiled_controllerconfig.h /Fpbuild\pch\gtasa_controllerconfig.pch /Fobuild\src\src_Game_Core_ControllerConfig.obj src\Game\Core\ControllerConfig.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
-						AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa_controllerconfig.pch"
+						CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Core_ControllerConfig.obj src\Game\Core\ControllerConfig.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+						AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa.pch"
 						Outputs="$(ProjectDir)..\..\build\src\src_Game_Core_ControllerConfig.obj"/>
 				</FileConfiguration>
 			</File>
@@ -2730,8 +2686,8 @@
 					<Tool
 						Name="VCCustomBuildTool"
 						Description="cl 13 Stats.cpp"
-						CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled_stats.h /YuGame/precompiled_stats.h /Fpbuild\pch\gtasa_stats.pch /Fobuild\src\src_Game_Core_Stats.obj src\Game\Core\Stats.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
-						AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa_stats.pch"
+						CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Core_Stats.obj src\Game\Core\Stats.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+						AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa.pch"
 						Outputs="$(ProjectDir)..\..\build\src\src_Game_Core_Stats.obj"/>
 				</FileConfiguration>
 			</File>
@@ -4249,8 +4205,8 @@
 					<Tool
 						Name="VCCustomBuildTool"
 						Description="cl 13 2dEffect.cpp"
-						CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled_2deffect.h /YuGame/precompiled_2deffect.h /Fpbuild\pch\gtasa_2deffect.pch /Fobuild\src\src_Game_Renderer_2dEffect.obj src\Game\Renderer\2dEffect.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
-						AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa_2deffect.pch"
+						CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Renderer_2dEffect.obj src\Game\Renderer\2dEffect.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+						AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa.pch"
 						Outputs="$(ProjectDir)..\..\build\src\src_Game_Renderer_2dEffect.obj"/>
 				</FileConfiguration>
 			</File>
@@ -5290,8 +5246,8 @@
 					<Tool
 						Name="VCCustomBuildTool"
 						Description="cl 13 TaskGoTo.cpp"
-						CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled_taskgoto.h /YuGame/precompiled_taskgoto.h /Fpbuild\pch\gtasa_taskgoto.pch /Fobuild\src\src_Game_Task_TaskGoTo.obj src\Game\Task\TaskGoTo.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
-						AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa_taskgoto.pch"
+						CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Task_TaskGoTo.obj src\Game\Task\TaskGoTo.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+						AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa.pch"
 						Outputs="$(ProjectDir)..\..\build\src\src_Game_Task_TaskGoTo.obj"/>
 				</FileConfiguration>
 			</File>
@@ -6007,9 +5963,6 @@
 			RelativePath="..\..\src\Game\precompiled.h">
 		</File>
 		<File
-			RelativePath="..\..\src\Game\precompiled_2deffect.h">
-		</File>
-		<File
 			RelativePath="..\..\src\Game\precompiled_anim.h">
 		</File>
 		<File
@@ -6017,9 +5970,6 @@
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_collision.h">
-		</File>
-		<File
-			RelativePath="..\..\src\Game\precompiled_controllerconfig.h">
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_empty.h">
@@ -6052,16 +6002,10 @@
 			RelativePath="..\..\src\Game\precompiled_short.h">
 		</File>
 		<File
-			RelativePath="..\..\src\Game\precompiled_stats.h">
-		</File>
-		<File
 			RelativePath="..\..\src\Game\precompiled_streaming.h">
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_taskattack.h">
-		</File>
-		<File
-			RelativePath="..\..\src\Game\precompiled_taskgoto.h">
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_tlate.h">

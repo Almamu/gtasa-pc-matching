@@ -763,11 +763,9 @@
     <ClInclude Include="..\..\src\Game\Pipes\PC_GrassRenderer.h" />
     <ClInclude Include="..\..\src\Game\Pipes\PC_PlantsMgr.h" />
     <ClInclude Include="..\..\src\Game\precompiled.h" />
-    <ClInclude Include="..\..\src\Game\precompiled_2deffect.h" />
     <ClInclude Include="..\..\src\Game\precompiled_anim.h" />
     <ClInclude Include="..\..\src\Game\precompiled_building.h" />
     <ClInclude Include="..\..\src\Game\precompiled_collision.h" />
-    <ClInclude Include="..\..\src\Game\precompiled_controllerconfig.h" />
     <ClInclude Include="..\..\src\Game\precompiled_empty.h" />
     <ClInclude Include="..\..\src\Game\precompiled_entryexits.h" />
     <ClInclude Include="..\..\src\Game\precompiled_handy.h" />
@@ -778,10 +776,8 @@
     <ClInclude Include="..\..\src\Game\precompiled_placeable.h" />
     <ClInclude Include="..\..\src\Game\precompiled_script.h" />
     <ClInclude Include="..\..\src\Game\precompiled_short.h" />
-    <ClInclude Include="..\..\src\Game\precompiled_stats.h" />
     <ClInclude Include="..\..\src\Game\precompiled_streaming.h" />
     <ClInclude Include="..\..\src\Game\precompiled_taskattack.h" />
-    <ClInclude Include="..\..\src\Game\precompiled_taskgoto.h" />
     <ClInclude Include="..\..\src\Game\precompiled_tlate.h" />
     <ClInclude Include="..\..\src\Game\precompiled_vtimer.h" />
     <ClInclude Include="..\..\src\Game\Ragdoll\BoneNode.h" />

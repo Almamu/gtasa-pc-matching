@@ -2068,9 +2068,6 @@
     <ClInclude Include="..\..\src\Game\precompiled.h">
       <Filter>src\Game</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\Game\precompiled_2deffect.h">
-      <Filter>src\Game</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\src\Game\precompiled_anim.h">
       <Filter>src\Game</Filter>
     </ClInclude>
@@ -2078,9 +2075,6 @@
       <Filter>src\Game</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\Game\precompiled_collision.h">
-      <Filter>src\Game</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\Game\precompiled_controllerconfig.h">
       <Filter>src\Game</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\Game\precompiled_empty.h">
@@ -2113,16 +2107,10 @@
     <ClInclude Include="..\..\src\Game\precompiled_short.h">
       <Filter>src\Game</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\Game\precompiled_stats.h">
-      <Filter>src\Game</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\src\Game\precompiled_streaming.h">
       <Filter>src\Game</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\Game\precompiled_taskattack.h">
-      <Filter>src\Game</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\Game\precompiled_taskgoto.h">
       <Filter>src\Game</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\Game\precompiled_tlate.h">
@@ -2496,9 +2484,6 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="..\pch\precompiled_2deffect.cpp">
-      <Filter>ide\pch</Filter>
-    </ClCompile>
     <ClCompile Include="..\pch\precompiled_anim.cpp">
       <Filter>ide\pch</Filter>
     </ClCompile>
@@ -2509,9 +2494,6 @@
       <Filter>ide\pch</Filter>
     </ClCompile>
     <ClCompile Include="..\pch\precompiled_collision.cpp">
-      <Filter>ide\pch</Filter>
-    </ClCompile>
-    <ClCompile Include="..\pch\precompiled_controllerconfig.cpp">
       <Filter>ide\pch</Filter>
     </ClCompile>
     <ClCompile Include="..\pch\precompiled_empty.cpp">
@@ -2544,16 +2526,10 @@
     <ClCompile Include="..\pch\precompiled_short.cpp">
       <Filter>ide\pch</Filter>
     </ClCompile>
-    <ClCompile Include="..\pch\precompiled_stats.cpp">
-      <Filter>ide\pch</Filter>
-    </ClCompile>
     <ClCompile Include="..\pch\precompiled_streaming.cpp">
       <Filter>ide\pch</Filter>
     </ClCompile>
     <ClCompile Include="..\pch\precompiled_taskattack.cpp">
-      <Filter>ide\pch</Filter>
-    </ClCompile>
-    <ClCompile Include="..\pch\precompiled_taskgoto.cpp">
       <Filter>ide\pch</Filter>
     </ClCompile>
     <ClCompile Include="..\pch\precompiled_tlate.cpp">

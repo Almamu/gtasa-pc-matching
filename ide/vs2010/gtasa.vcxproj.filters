@@ -2038,9 +2038,6 @@
     <ClInclude Include="..\..\src\Game\precompiled.h">
       <Filter>src\Game</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\Game\precompiled_2deffect.h">
-      <Filter>src\Game</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\src\Game\precompiled_anim.h">
       <Filter>src\Game</Filter>
     </ClInclude>
@@ -2048,9 +2045,6 @@
       <Filter>src\Game</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\Game\precompiled_collision.h">
-      <Filter>src\Game</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\Game\precompiled_controllerconfig.h">
       <Filter>src\Game</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\Game\precompiled_empty.h">
@@ -2083,16 +2077,10 @@
     <ClInclude Include="..\..\src\Game\precompiled_short.h">
       <Filter>src\Game</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\Game\precompiled_stats.h">
-      <Filter>src\Game</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\src\Game\precompiled_streaming.h">
       <Filter>src\Game</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\Game\precompiled_taskattack.h">
-      <Filter>src\Game</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\Game\precompiled_taskgoto.h">
       <Filter>src\Game</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\Game\precompiled_tlate.h">

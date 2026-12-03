@@ -3953,6 +3953,17 @@ that comes out closer, trades 5 copies for 2 own functions and isn't on it. No o
 same measurements, and it isn't a per-file flag mechanism: a file that matches only under other flags is still a clue
 to its source.
 
+**One precompiled header** (user, 2026-12-03, #4885). A VS.NET 2002 project has one `.pch`, so the extra headers
+(`src/Game/precompiled_*.h`, each with its creator in ide/pch/ and its units' `PrecompiledHeaderFile`) are being folded
+back onto precompiled.h, a group at a time. An extra header's effect is the unit's own IL against the `.pch` records'
+offsets ([11-25-1428](symptoms/2026-11-25-1428-a-precompiled-inline-holds-its-caller-when-its-offset-in-the-creators-il-is-past-the-callers-offset-in-the-units.md)),
+and our units are shorter in IL than the original's
+([11-26-1438](symptoms/2026-11-26-1438-the-originals-precompiled-inline-copies-fit-one-pch-order-but-ours-cant-take-all-of-it-because-our-units-il-is-shorter.md)),
+so under the one header the same effect comes from the unit: its include order, or an include read for its IL or its
+symbols (tagged FAKEMATCH under the end game's standing approval). A header the extra one appended at the end of
+precompiled.h's list gives the same symbol numbers when the unit includes it first. Folded so far: taskgoto,
+controllerconfig, stats and 2deffect (pch1, journal 2026-12-03-*-pch1-*).
+
 ## Inline copies and function order
 
 The out-of-line copies cl emits of inline functions sit ahead of each file's own functions, so they say which file a
