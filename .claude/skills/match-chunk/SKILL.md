@@ -100,7 +100,7 @@ python3 tools/try-func.py --all           # everything accepted still compares c
 python3 tools/build.py --nonmatching --link-only   # the drafts link
 python3 tools/check-relocation.py         # the game still moves
 python3 tools/link7.py --check-response   # link/'s response files are what config/ and the projects give
-python3 tools/count-windows.py --shifts -2:2 --check config/count-windows.csv
+python3 tools/count-windows.py --shifts -2:2 --check tools/count-windows.csv
 python3 tools/gen-ide.py --check          # the IDE projects, if you added, moved or removed a file
 python3 tools/report.py --summary
 ```

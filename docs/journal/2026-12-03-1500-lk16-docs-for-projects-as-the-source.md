@@ -21,5 +21,6 @@
 precompiled-header list. It keeps the tool plumbing: the compile cache, PCH creation from the projects' Create
 units, `PCH_UNIT` for `GTASA_PCH_FILE` experiments, the deps/ prerequisites list and the link and compare steps.
 config/ holds what the projects can't express, which is about the original's addresses, not the build: matched/,
-data/, libraries.csv's paths and sha256s with libraries/'s slots, functions.csv, link.txt (gen-asm.py's list of the
-original's functions), securom/postlink tables and the sha256. cfg1 is emptying that part.
+data/, libraries.csv's paths and sha256s with libraries/'s slots, functions.csv, the SecuROM, crack and Steam tables
+and import-tables.csv. cfg1 (#4886) is emptying that part, and has already moved the patcher's data, the sha256s and
+the count windows beside their tools.
