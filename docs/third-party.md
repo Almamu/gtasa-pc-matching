@@ -20,10 +20,15 @@ The three open-source libraries are compiled from their upstream release's files
   a `VENDOR.md` with the release's URL and sha256 and what was taken and left out. `.gitattributes` keeps git from
   converting their line endings.
 - **Our changes are patches**, in `thirdparty/patches/<folder>/`: headers that go next to the library's files
-  (libjpeg's `jconfig.h`, libpng's `pngrwreal.h`) and unified diffs (`*.patch`). `tools/libsource.py` reads the
-  folder's `.c` and `.h` files, adds the headers and applies the diffs in memory, and compiles the result into
-  `build/obj/libraries/<library>/`. libjpeg's are its configuration and the game's two changes; libpng's are
-  RenderWare's float to int conversion. zlib has none.
+  (libjpeg's `jconfig.h`, libpng's `pngrwreal.h`) and unified diffs (`*.patch`). libjpeg's are its configuration and
+  the game's two changes; libpng's are RenderWare's float to int conversion. zlib has none.
+- **Compiled from checked-in copies** (#4817): `thirdparty/prepared/<folder>/` is the folder's `.c` and `.h` files with
+  the headers added and the diffs applied, written by `tools/libsource.py` (run as a script; `--check` compares). Both
+  `tools/build.py` (libsource.py's compile into `build/obj/libraries/<library>/`) and every IDE's Matching
+  configuration compile these files in place with `config/libraries.csv`'s flags, so no tool prepares anything at
+  build time; zlib is compiled from `thirdparty/zlib-1.1.3` as it is. The diffs stay as the record of what changed:
+  `tools/gen-ide.py` runs libsource.py too, and its `--check` gate fails when a copy isn't upstream's with the diffs
+  applied. Don't edit the copies: change a patch and run `tools/gen-ide.py`.
 - **Checking or updating a folder:** download the release from the URL in its `VENDOR.md` and run
   `tools/vendor-thirdparty.py <tarball>`. It tells the release by its sha256, reads the files out of it as data
   (nothing in it is run) and diffs them with the folder; `--update` writes them over it instead, keeping `VENDOR.md`.

@@ -142,8 +142,9 @@ hangs:
 listed in `port/linux/platform-units.cmake`, and **links them into `gta_sa`**, an i386 ELF executable:
 
 - `gtasa_game` and `gtasa_renderware`, from `src/`;
-- `gtasa_thirdparty`: libjpeg 6b, zlib 1.1.3 and libpng 1.0.12 from `thirdparty/`, with the game's patches applied as
-  `tools/libsource.py` applies them (`port/linux/tools/thirdparty.py` writes them out at configure time);
+- `gtasa_thirdparty`: libjpeg 6b, zlib 1.1.3 and libpng 1.0.12 from `thirdparty/`, with the game's patches applied: the
+  files the matching build compiles (`thirdparty/prepared/`'s copies for libjpeg and libpng, #4817), which
+  `port/linux/tools/thirdparty.py` writes out with the port's `pngrwreal.h` at configure time;
 - `gtasa_platform`, the port's own code: `port/linux/platform/` (phase 1) and `port/linux/stubs/` (phases 2-5).
 
 Built with the headless window layer, it **runs on the game's files**: it starts, shows the start-up splashes, skips

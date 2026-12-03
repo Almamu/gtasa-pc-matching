@@ -238,8 +238,8 @@ target_link_libraries(gtasa_game PRIVATE gtasa_port_flags)
 add_library(gtasa_renderware OBJECT ${RW_SOURCES})
 target_link_libraries(gtasa_renderware PRIVATE gtasa_port_flags)
 
-# The game's third-party libraries from thirdparty/, with the game's patches as tools/libsource.py applies them
-# (tools/thirdparty.py writes them out): libjpeg as C++ (the game's /TP), zlib, and libpng with RenderWare's options
+# The game's third-party libraries from thirdparty/, with the game's patches: the matching build's files
+# (thirdparty/prepared/'s copies, which tools/thirdparty.py writes out): libjpeg as C++ (the game's /TP), zlib, and libpng with RenderWare's options
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 set(THIRDPARTY_OUT ${CMAKE_CURRENT_BINARY_DIR}/thirdparty)
 execute_process(COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/thirdparty.py ${THIRDPARTY_OUT}

@@ -2,15 +2,25 @@
 libjpeg 6b, and RenderWare's libpng 1.0.12 and zlib 1.1.3, each from its upstream release's files, committed byte for
 byte under thirdparty/<folder>/ (docs/third-party.md; tools/vendor-thirdparty.py checks them against the release).
 
+usage: libsource.py [--check]
+
 A row of config/libraries.csv whose path is a folder of thirdparty/ is one of these. Its toolchain is the cl that
 compiles it (vc7, the game's, or vc6, RenderWare's) and its flags are that cl's for it. A flag {other} names another
-library of config/libraries.csv instead: that one's headers are put next to this one's files (libpng's {zlib}).
-The folder's .c and .h files are read as they are, and thirdparty/patches/<folder>/ has what's ours or the game's:
-headers that go next to them (jconfig.h, which the library leaves to its configure) and diffs (*.patch), the game's
-changes and its configuration, applied in memory, so the folder stays upstream's. Each .c a row of
-config/libraries/<library>.csv names as its member is compiled with its row's cl, and libraries.py then takes the
-object for that member as it would take an archive's. The objects are kept under a key of everything that makes them,
-so that a link only compiles them the first time.
+library of config/libraries.csv instead: that one's folder is an include folder of this one's compile (/I, libpng's
+{zlib}), as the IDE projects' Matching has it.
+
+thirdparty/patches/<folder>/ has what's ours or the game's: headers that go next to the library's files (jconfig.h,
+which the library leaves to its configure) and diffs (*.patch), the game's changes and its configuration, so that
+thirdparty/<folder>/ stays upstream's. A library that has them is compiled from its prepared copy,
+thirdparty/prepared/<folder>/ (#4817): upstream's .c and .h files with ours added and the diffs applied (prepared()),
+checked in, so that build.py and every IDE's Matching compile the same files with no tool run first. Run as a
+script, this writes the copies (with a README.txt each) and removes what's left of them; --check writes nothing and
+exits 1 if any isn't what it would write (tools/gen-ide.py runs both, so its --check gate covers them). A library
+with no patches (zlib) is compiled from its folder of thirdparty/ as it is.
+
+Each .c a row of config/libraries/<library>.csv names as its member is compiled with its row's cl, from that folder
+in place, and libraries.py then takes the object for that member as it would take an archive's. The objects are kept
+under a key of everything that makes them, so that a link only compiles them the first time.
 """
 import glob
 import hashlib
@@ -25,6 +35,8 @@ import vc7
 ROOT = vc7.ROOT
 THIRDPARTY = "thirdparty/"
 PATCHES = os.path.join(ROOT, "thirdparty", "patches")
+PREPARED = os.path.join(ROOT, "thirdparty", "prepared")
+README = "README.txt"
 OBJ = os.path.join(ROOT, "build", "obj", "libraries")
 TOOLCHAINS = {"vc7": vc7.VC7, "vc6": vc7.VC6}
 # what's read of the folder: the sources and their headers, nothing else
@@ -44,6 +56,26 @@ def source_folder(row):
     if not os.path.isdir(path):
         sys.exit(f"{row['path']} isn't there: {row['library']}'s code is compiled from it")
     return path
+
+
+def patched(row):
+    """Whether the library has files of ours or diffs (thirdparty/patches/<folder>/)."""
+    return os.path.isdir(os.path.join(PATCHES, os.path.basename(row["path"])))
+
+
+def compiled_folder(row):
+    """The folder a library's files are compiled from: its prepared copy if it has patches, else its own."""
+    if patched(row):
+        path = os.path.join(PREPARED, os.path.basename(row["path"]))
+        if not os.path.isdir(path):
+            sys.exit(f"{os.path.relpath(path, ROOT)} isn't there: run tools/libsource.py to write it")
+        return path
+    return source_folder(row)
+
+
+def files(row):
+    """{name: bytes}: the library's .c and .h files as they're compiled, its compiled_folder's."""
+    return read_folder(compiled_folder(row))
 
 
 def read_folder(path):
@@ -118,36 +150,41 @@ def prepared(row):
 
 
 def objects(row, wanted):
-    """Compiles the objects wanted names (jutils.obj from jutils.c), gives {member: object's bytes}."""
+    """Compiles the objects wanted names (jutils.obj from jutils.c) from compiled_folder, gives {member: object's
+    bytes}."""
     import libraries
 
-    files = prepared(row)
-    flags = []
+    folder = compiled_folder(row)
+    found_files = read_folder(folder)
+    flags, keyed = [], dict(found_files)
     for flag in row["flags"].split():
         if flag.startswith("{") and flag.endswith("}"):
             others = libraries.libraries()
             if flag[1:-1] not in others:
                 sys.exit(f"{row['library']}'s flags name {flag}, which config/libraries.csv hasn't")
-            for name, data in prepared(others[flag[1:-1]]).items():
+            other = compiled_folder(others[flag[1:-1]])
+            flags.append("/I" + vc7.winpath(other))
+            for name, data in read_folder(other).items():
                 if name.endswith(".h"):
-                    files.setdefault(name, data)
+                    keyed[f"{flag}/{name}"] = data
         else:
             flags.append(flag)
     toolchain = TOOLCHAINS[row.get("toolchain") or "vc7"]
     sources = sorted(source_name(member) for member in wanted)
-    missing = [name for name in sources if name not in files]
+    missing = [name for name in sources if name not in found_files]
     if missing:
-        sys.exit(f"{row['library']} has no source {missing[0]}")
+        sys.exit(f"{row['library']} has no source {missing[0]} in {os.path.relpath(folder, ROOT)}")
     key = hashlib.sha256()
-    key.update(os.path.basename(toolchain).encode() + b"\0" + " ".join(flags).encode() + b"\0" + " ".join(sources).encode() + b"\0")
-    for name in sorted(files):
-        key.update(name.encode() + b"\0" + hashlib.sha256(files[name]).digest())
-    folder = os.path.join(OBJ, row["library"], "compiled-" + key.hexdigest()[:16])
-    if not all(os.path.exists(os.path.join(folder, member)) for member in wanted):
-        compile_all(files, sources, flags, folder, toolchain)
+    key.update(os.path.basename(toolchain).encode() + b"\0" + " ".join(flags).encode() + b"\0" + " ".join(sources).encode()
+               + b"\0" + folder.encode() + b"\0")
+    for name in sorted(keyed):
+        key.update(name.encode() + b"\0" + hashlib.sha256(keyed[name]).digest())
+    output = os.path.join(OBJ, row["library"], "compiled-" + key.hexdigest()[:16])
+    if not all(os.path.exists(os.path.join(output, member)) for member in wanted):
+        compile_all(folder, sources, flags, output, toolchain)
     found = {}
     for member in wanted:
-        with open(os.path.join(folder, member), "rb") as f:
+        with open(os.path.join(output, member), "rb") as f:
             found[member] = f.read()
     return found
 
@@ -160,16 +197,12 @@ def obj_name(source):
     return source.rsplit(".", 1)[0] + ".obj"
 
 
-def compile_all(files, wanted, flags, folder, toolchain=vc7.VC7):
-    """Compiles into a folder of its own and only then gives it the final name, as other links may be reading it."""
+def compile_all(source, wanted, flags, folder, toolchain=vc7.VC7):
+    """Compiles source's files wanted names in place, into a folder of its own that only then gets the final name, as
+    other links may be reading it."""
     os.makedirs(os.path.dirname(folder), exist_ok=True)
     work = tempfile.mkdtemp(prefix=os.path.basename(folder) + ".", dir=os.path.dirname(folder))
     try:
-        source = os.path.join(work, "source")
-        os.makedirs(source)
-        for name, data in files.items():
-            with open(os.path.join(source, name), "wb") as f:
-                f.write(data)
         output = os.path.join(work, "objects")
         os.makedirs(output)
         for _ in range(LAUNCH_ATTEMPTS):
@@ -189,3 +222,66 @@ def compile_all(files, wanted, flags, folder, toolchain=vc7.VC7):
                 raise
     finally:
         shutil.rmtree(work, ignore_errors=True)
+
+
+def readme(folder):
+    """A prepared copy's README.txt."""
+    return (f"{folder} as the game's build compiles it (tools/build.py, and every IDE's Matching configuration):\r\n"
+            f"thirdparty/{folder} with thirdparty/patches/{folder} applied, written by tools/libsource.py\r\n"
+            "(prepared()). Don't edit these files: change the patches and run tools/gen-ide.py (or libsource.py).\r\n"
+            ).encode()
+
+
+def copies():
+    """{path from the root, with /: bytes}: every patched library's prepared copy, thirdparty/prepared/<folder>/."""
+    import libraries
+
+    written = {}
+    for row in libraries.libraries().values():
+        if is_source(row["path"]) and patched(row):
+            folder = os.path.basename(row["path"])
+            for name, data in prepared(row).items():
+                written[f"thirdparty/prepared/{folder}/{name}"] = data
+            written[f"thirdparty/prepared/{folder}/{README}"] = readme(folder)
+    return written
+
+
+def write_copies(check):
+    """Writes the prepared copies (check: only compares them), removing files of thirdparty/prepared/ that aren't
+    written any more. Gives the stale ones' paths."""
+    stale = []
+    expected = set()
+    for name, data in copies().items():
+        path = os.path.join(ROOT, *name.split("/"))
+        expected.add(os.path.normcase(os.path.normpath(path)))
+        if os.path.exists(path):
+            with open(path, "rb") as f:
+                if f.read() == data:
+                    continue
+        stale.append(name)
+        if not check:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "wb") as f:
+                f.write(data)
+    for folder, _, names in os.walk(PREPARED):
+        for name in names:
+            path = os.path.join(folder, name)
+            if os.path.normcase(os.path.normpath(path)) not in expected:
+                stale.append(os.path.relpath(path, ROOT).replace(os.sep, "/") + " (not written any more)")
+                if not check:
+                    os.remove(path)
+    return stale
+
+
+def main():
+    check = "--check" in sys.argv[1:]
+    stale = write_copies(check)
+    if check:
+        for name in stale:
+            print(f"{name} isn't what tools/libsource.py writes: run it again")
+        sys.exit(1 if stale else 0)
+    print(f"wrote {len(stale)} files" if stale else "thirdparty/prepared/ is up to date")
+
+
+if __name__ == "__main__":
+    main()

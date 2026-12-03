@@ -9,7 +9,8 @@ What's linked is what link7.py --nonmatching links, with clang's objects in cl's
   defined (build/rsrc-nonmatching/gta_sa.res: the device selection dialog with the renderer's list, #4686; lld-link
   converts it itself, as cvtres would), and EXTRA_UNITS after them: the units only this build has.
 - **libjpeg, libpng and zlib** compiled by clang from thirdparty/ (their original releases, #2745) with the game's
-  patches applied as libsource.py applies them, and their config/libraries.csv flags as clang's (thirdparty_objects):
+  patches applied: the files the matching build compiles (libsource.files, thirdparty/prepared/'s copies for libjpeg
+  and libpng, #4817), and their config/libraries.csv flags as clang's (thirdparty_objects):
   the members the response file and RenderWare's archives name, given as objects.
 - **The libraries** as archives, searched as LINK searches them: d3dx9.lib, DirectInput's, QuickTime's and the GUID
   libraries from deps/, the import libraries of imports.LIBRARIES (the Platform SDK's, DirectX 9's, Ogg Vorbis's and
@@ -103,16 +104,16 @@ def clang_flags(row):
 
 def thirdparty_objects(compile_flags, folder, wanted):
     """Compiles with clang the members wanted names ({library: {member}}) of the libraries of thirdparty/, from the
-    files libsource.prepared gives (upstream's, with the game's patches and headers), into folder/<library>/. Gives
-    {(library, member): object}."""
+    files libsource.files gives (the matching build's: upstream's with the game's patches and headers), into
+    folder/<library>/. Gives {(library, member): object}."""
     rows = libraries.libraries()
     found = {}
     for library, members in sorted(wanted.items()):
         row = rows[library]
-        files = libsource.prepared(row)
+        files = libsource.files(row)
         for flag in row["flags"].split():
             if flag.startswith("{") and flag.endswith("}"):
-                for name, data in libsource.prepared(rows[flag[1:-1]]).items():
+                for name, data in libsource.files(rows[flag[1:-1]]).items():
                     if name.endswith(".h"):
                         files.setdefault(name, data)
         source = os.path.join(folder, library, "source")

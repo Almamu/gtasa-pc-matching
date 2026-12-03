@@ -7,7 +7,8 @@ flags, and `config/libraries/libjpeg.csv` places their sections. See `docs/third
 - **Upstream:** <https://www.ijg.org/files/jpegsrc.v6b.tar.gz>,
   sha256 `75c3ec241e9996504fe02a9ed4d12f16b74ade713972f3db9e65ce95cd27e35d`.
 - **Our changes:** none; the files are byte for byte upstream's. The configuration and the game's changes are
-  `../patches/jpeg-6b/`, which `tools/libsource.py` applies at build time: `jconfig.h` (6b ships none; Android's,
+  `../patches/jpeg-6b/`, which `tools/libsource.py` applies into the checked-in copy `../prepared/jpeg-6b/` that the
+  builds compile: `jconfig.h` (6b ships none; Android's,
   recovered from libGTASA.so), `jmorecfg.h.patch` (the configuration), `jerror.c.patch` (the game's one-message table)
   and `jmemnobs.c.patch` (the game's `CMemoryMgr::Malloc`/`Free`). gtasa-android's `thirdparty/jpeg-6b` is these
   files with the same changes applied.

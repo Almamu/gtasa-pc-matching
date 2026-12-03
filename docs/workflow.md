@@ -107,7 +107,9 @@ What each says:
   It replaced `link7.py --nonmatching --check`, which compared LINK's non-matching link with GNU ld's, in #4478.
 - `gen-ide.py --check` says whether the IDE projects in `ide/` list `src/`'s files as they are now
   ([ide/README.md](../ide/README.md)). A file missing from them isn't compiled by their Normal configuration, and VS.NET
-  2002's Matching link (`ide/vs2002/`, which compiles them) stops at it; tools/build.py doesn't read them.
+  2002's Matching link (`ide/vs2002/`, which compiles them) stops at it; tools/build.py doesn't read them. It also
+  checks libjpeg's and libpng's patched copies, `thirdparty/prepared/`, which build.py and the IDEs' Matching compile
+  (upstream's with `thirdparty/patches/` applied, written by `tools/libsource.py`, #4817).
 - `check-build-tools.py` says whether every file of `tools/` is in one group of [tools/README.md](../tools/README.md),
   and whether the build's tools (its first group) still import and run only each other.
 

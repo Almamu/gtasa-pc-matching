@@ -24,7 +24,7 @@ these it needs Python 3.8 or later with `capstone`, and `deps/` (and wine off Wi
 | `fix-pe-header.py` | Gives a linked exe the game's headers (the patcher's reference, for `postlink.py --check`) |
 | `imports.py` | The import tables, written from the import libraries as Microsoft's linker writes them (config/postlink/'s data: the dump's IAT and the delay-load names' padding) |
 | `libraries.py` | Where the original has each library's code and data (`config/libraries/`), and the library files in `deps/` |
-| `libsource.py` | zlib, libpng and libjpeg compiled from their releases in `thirdparty/` |
+| `libsource.py` | zlib, libpng and libjpeg compiled from their releases in `thirdparty/`; writes the patched copies in `thirdparty/prepared/` (`--check`) |
 | `archives.py` | RenderWare's libraries as LIB.EXE archives, for LINK 7.0 |
 | `coff.py` | Reads COFF objects |
 | `vc7.py` | Runs the compilers in `deps/` (natively on Windows, through wine elsewhere) |

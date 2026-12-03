@@ -285,7 +285,8 @@ def lib_response_lines(archive, rows, out):
 
 def thirdparty_objects(inputs):
     """libsource.py's objects of libjpeg, libpng and zlib, wherever the response files name one
-    (<library>\\<member>.obj), into build/link7/<library>/ (until #4817's makefile rules)."""
+    (<library>\\<member>.obj), into build/link7/<library>/: compiled from thirdparty/prepared/'s copies (zlib from its
+    folder), as the IDE's Matching compiles them (#4817)."""
     import libsource
 
     found = libraries.libraries()

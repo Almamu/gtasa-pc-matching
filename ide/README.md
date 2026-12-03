@@ -40,7 +40,7 @@ changes). Each step is a target with inputs and outputs, so a build redoes only 
 | Target | Runs | Into |
 |---|---|---|
 | `GtasaPchJob` (`GtasaPch` items) | cl 13 `/Yc` of each precompiled header's unit: `src\Game\win\event.cpp` for `precompiled.h` (its object too), `vs2002\precompiled_*.cpp` for C's and for the other headers | `build\pch\gtasa*.pch` |
-| `GtasaPlainJob` (`GtasaPlain` items) | ML 7 (`/c /coff /Cp`) of asm\'s two files (HASP4's code and data) and RenderWare's three `.asm`; libjpeg (cl 13, from `ide\jpeg-6b`), libpng and zlib (VC6, from `ide\libpng-1.0.12` and `thirdparty\zlib-1.1.3`) a file at a time with `config\libraries.csv`'s flags, as `tools/libsource.py` compiles them | `build\obj\`, `build\link7\asm\`, `build\link7\libjpeg\` ... |
+| `GtasaPlainJob` (`GtasaPlain` items) | ML 7 (`/c /coff /Cp`) of asm\'s two files (HASP4's code and data) and RenderWare's three `.asm`; libjpeg (cl 13, from `thirdparty\prepared\jpeg-6b`), libpng and zlib (VC6, from `thirdparty\prepared\libpng-1.0.12` and `thirdparty\zlib-1.1.3`) a file at a time with `config\libraries.csv`'s flags, as `tools/libsource.py` compiles them | `build\obj\`, `build\link7\asm\`, `build\link7\libjpeg\` ... |
 | `GtasaUnitJob` (`GtasaUnit` items) | every unit of the response files with build.py's command: cl 13 with `/O2 /Gy /GX /MT /J` and its precompiled header (`/FI` and `/Yu` of `precompiled.h` or of its list's header, none for `NO_PCH_UNITS`), VC6 with `/O2 /Gy /GX /MT /G5 /Ob2` for RenderWare | `build\src\<stem>.obj`, build.py's names |
 | `GtasaResources` | RC of `src\Game\win\gta_sa.rc` | `build\rsrc\gta_sa.res` |
 | `GtasaArchives` | LIB of each `link\lib\*.rsp`, in `build\link7` | RenderWare's 14 archives |
@@ -67,9 +67,10 @@ file. Clean removes `build\src`, `build\pch`, `build\rsrc`, `build\postlink`, `b
 and the two exes. cl's, ML's, LIB's and LINK's messages reach the error list as MSBuild errors and warnings; a compact
 exe that isn't `config\gta_sa.sha256`'s fails the build with securom.py's message.
 
-`ide\libpng-1.0.12\` is libpng as RenderWare compiles it (`thirdparty\libpng-1.0.12` with
-`thirdparty\patches\libpng-1.0.12` applied, `libsource.prepared`), written by gen-ide.py as `ide\jpeg-6b\` is: its
-`.c` files have to be next to the changed `png.h`, as cl looks in a file's own folder first.
+`thirdparty\prepared\libpng-1.0.12\` is libpng as RenderWare compiles it (`thirdparty\libpng-1.0.12` with
+`thirdparty\patches\libpng-1.0.12` applied, `libsource.prepared`), written by libsource.py (through gen-ide.py) as
+`thirdparty\prepared\jpeg-6b\` is, and compiled from there by `tools\build.py` too (#4817): its `.c` files have to be
+next to the changed `png.h`, as cl looks in a file's own folder first.
 
 Tried (lk7, 2026-12-03) with Visual Studio 2026's MSBuild (18.12) on the user's Windows 11 laptop:
 `MSBuild ide\vs2025\gtasa.vcxproj /p:Configuration=Matching /p:Platform=Win32` from nothing built in 2 min 6 s, 0
@@ -109,9 +110,9 @@ the solution's Matching builds five of them (`libogg` and `libvorbis` aren't in 
 | Project | Its files' custom build steps in Matching |
 |---|---|
 | `renderware` | VC6 (`/O2 /Gy /GX /MT /G5 /Ob2`) of each `.c` of `src\RenderWare\` the archives have, into `build\src\`; ML (`/c /coff /Cp`) of its three `.asm` files, into `build\link7\asm\` |
-| `libpng` | VC6 of the 14 members of `ide\libpng-1.0.12\` (Matching's own files, added to the project and left out of Normal) with `config/libraries.csv`'s flags, into `build\link7\libpng\` |
+| `libpng` | VC6 of the 14 members of `thirdparty\prepared\libpng-1.0.12\` (Matching's own files, added to the project and left out of Normal) with `config/libraries.csv`'s flags, into `build\link7\libpng\` |
 | `zlib` | VC6 of its 11 members, into `build\link7\zlib\` |
-| `libjpeg` | cl 13 (`/O2 /Gy /GX /MT /J /TP`) of the 36 members of `ide\jpeg-6b\`, into `build\link7\libjpeg\` |
+| `libjpeg` | cl 13 (`/O2 /Gy /GX /MT /J /TP`) of the 36 members of `thirdparty\prepared\jpeg-6b\`, into `build\link7\libjpeg\` |
 | `gtasa` | cl 13 of the precompiled headers' units (`src\Game\win\event.cpp` and `ide\vs2002\precompiled_*.cpp`, `/Yc`, into `build\pch\`) and of every game unit with its header (`/FI` and `/Yu`, or none for `NO_PCH_UNITS`), into `build\src\`; ML of asm/'s two files into `build\obj\`; RC of `gta_sa.rc` into `build\rsrc\`; cl 13 and LINK 7.0 of `tools\postlink\postlink.c`, the patcher, into `build\postlink\`; **LIB** of each `link\lib\*.rsp` (a step on the response file, in `build\link7`, the archive deleted first); **LINK 7.0** of `link\gta_sa.rsp` (a step on it, in `build\link7`). Then the **post-build event**: LINK's exe copied as `build\gta_sa_normal.exe`, the patcher over it, `securom.py --apply` (Python: `GTASA_PYTHON`, else the `py` launcher, else `python`), the result copied as `build\gta_sa.exe`, the compact exe |
 
 Each project's pre-build event makes the folders its steps write to. Every unit's step has the `.pch` it uses as an
@@ -248,7 +249,7 @@ assumes VS.NET 2002 is installed. Open `vs2002\gtasa.sln`. It has **Matching** o
 | Project | Type | Matching |
 |---|---|---|
 | `game` | Static library (`ConfigurationType="4"`) | Every game file of `src\Game\`, compiled by VS.NET 2002's cl with build.py's flags (`/O2 /Gy /GX /MT /J`), and the precompiled headers as build.py makes them: `src\Game\win\event.cpp` is the "Create Precompiled Header" file (build.py's `PCH_CREATOR`) and `precompiled_c.c` the C files' (build.py's `PCH_UNIT`), `/Yc` with no name, through their `#pragma hdrstop` right after the forced include `Game/precompiled.h`, every other file `/FI` and `/Yu` of it, but for build.py's other headers' units (each made from a unit gen-ide.py writes, `precompiled_*.cpp`) and `NO_PCH_UNITS` (#3750), each "Not Using Precompiled Headers" with `ForcedIncludeFiles="$(NoInherit)"`. `/X` and the include path give cl `deps\`'s headers in build.py's order, not the installed Visual Studio's directories. Each file's **Object File** is where `link\gta_sa.rsp` names it, `build\src\<build.py's stem>.obj` (a pre-build event makes the folder); the precompiled headers and the library itself (`game.lib`, which nothing links) go to `build\ide\vs2002\Matching` |
-| `libjpeg` | Static library (`"4"`) | The game's libjpeg (`link\gta_sa.rsp` has its objects among the game's): the members of `ide\jpeg-6b\` the game links, compiled by VS.NET 2002's cl with `config/libraries.csv`'s flags (`/O2 /Gy /GX /MT /J /TP`, Compile As C++) into `build\link7\libjpeg\` |
+| `libjpeg` | Static library (`"4"`) | The game's libjpeg (`link\gta_sa.rsp` has its objects among the game's): the members of `thirdparty\prepared\jpeg-6b\` the game links, compiled by VS.NET 2002's cl with `config/libraries.csv`'s flags (`/O2 /Gy /GX /MT /J /TP`, Compile As C++) into `build\link7\libjpeg\` |
 | `renderware` | Utility (`"10"`) | What VS.NET 2002 can't take as its own compiler, a custom build step per file: every `.c` of `src\RenderWare\` that the archives have, by VC6 SP5's cl from `deps\vc6` with build.py's flags (`/O2 /Gy /GX /MT /G5 /Ob2`) into `build\src\`; its three `.asm` files by ML (`/c /coff /Cp`) into `build\link7\asm\`; libpng's and zlib's members (`rtpng.lib`'s) by VC6 with `config/libraries.csv`'s flags into `build\link7\libpng\` and `zlib\`. Then **LIB**, a custom build step on each of the 14 `link\lib\*.rsp` (in the project's `link\lib` filter, last): `LIB.EXE @link\lib\<archive>.rsp` in `build\link7`, its objects the step's dependencies and its archive the output (`build\link7\archives\`, `rwcore.lib` a second time in `again\`), redone when the response file or an object is newer |
 | `postlink` | Application (`"1"`) | `tools\postlink\postlink.c`, the compact exe's patcher (#4822), compiled by VS.NET 2002's cl 13 (`/O2 /W4 /ML`, deps' headers) and linked as a console program into `build\ide\vs2002\Matching\postlink.exe` |
 | `gtasa` | Utility (`"10"`) | The exe. Its files' custom build steps: asm/'s two files (HASP4's code and the data at c9e000) by ML into `build\obj\`, and `src\Game\win\gta_sa.rc` by RC into `build\rsrc\gta_sa.res`. **The link**, a custom build step on `link\gta_sa.rsp` (in the `link` filter, last): `LINK.EXE @link\gta_sa.rsp` in `build\link7`, with deps' `LIB` folders, its inputs (the objects and archives) the step's dependencies, `build\link7\gta_sa.exe`, its map and its PDB the outputs, redone when the response file or any input is newer. **The post-build event**: LINK's exe copied as `build\gta_sa_normal.exe` (the normal exe, unchecked), the `postlink` project's patcher over it into `build\link7\gta_sa_compact.exe`, then `securom.py --apply` on that (Python: `GTASA_PYTHON`, else the `py` launcher, else `python`), copied as `build\gta_sa.exe`, the compact exe ([below](#the-post-build-step)) |
@@ -465,7 +466,7 @@ details:
 - **Objects.** link7.py --nonmatching's list in its order, with clang's objects of `src/` in cl's place. ML still
   assembles `src/`'s three `.asm` files (RenderWare's x86 maths) and what's left in `asm/` (HASP4), as clang can't
   read MASM. libjpeg 6b, libpng 1.0.12 and zlib 1.1.3 are compiled by clang from `thirdparty/` (their original
-  releases, #2745, with `thirdparty/patches/` applied as `libsource.py` applies them), the members the reference link
+  releases, #2745, with `thirdparty/patches/` applied: `thirdparty/prepared/`'s copies), the members the reference link
   linked.
 - **The C runtime is VC7's** `LIBCMT.LIB` and `LIBCPMT.LIB` (with `OLDNAMES.LIB`), as in the cl 13 link: everything
   clang's objects take from a runtime is there, given `modern.py`'s C++ flags (no thread-safe statics, no sized
@@ -651,12 +652,13 @@ python3 tools/gen-ide.py --check  # exits 1 if ide/ isn't what it would write
 ```
 
 and commit what changed: Normal doesn't compile a file its projects don't list, and the Matching builds (matching.targets,
-VS2005's, VS.NET 2002's) don't compile a file their projects don't have, so LINK stops at its object. It writes `ide\jpeg-6b\` and `ide\libpng-1.0.12\` too, from
-`thirdparty/` and `thirdparty/patches/`, so a change there is followed by `gen-ide.py` as well, and
+VS2005's, VS.NET 2002's) don't compile a file their projects don't have, so LINK stops at its object. It writes `thirdparty\prepared\jpeg-6b\` and `thirdparty\prepared\libpng-1.0.12\` too
+(libsource.py's copies, which build.py compiles as well), from `thirdparty/` and `thirdparty/patches/`, so a change
+there is followed by `gen-ide.py` as well, and
 `ide\matching.targets` and `ide\vs2005\`'s and `ide\vs2002\`'s projects, so a change of `link/`'s response files, of build.py's precompiled-header lists or flags, or
 of `config/libraries.csv` is too. The output only depends on the file list, `thirdparty/` and
 those (the GUIDs come from fixed names), and it's CRLF, as Visual Studio writes it (`.gitattributes` keeps
-it as it is), but for `ide\jpeg-6b\`'s and `ide\libpng-1.0.12\`'s files, which are the libraries' own bytes.
+it as it is).
 Don't edit the project files by hand: change `tools/gen-ide.py` instead. Settings you change in the IDE that it keeps
 in the project file go when it's next written; the ones in `.user`/`.suo` files and `.vs\` stay.
 

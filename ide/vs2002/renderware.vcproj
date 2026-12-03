@@ -1436,7 +1436,7 @@
 		<Filter
 			Name="libpng">
 			<File
-				RelativePath="..\..\ide\libpng-1.0.12\png.c">
+				RelativePath="..\..\thirdparty\prepared\libpng-1.0.12\png.c">
 				<FileConfiguration
 					Name="Matching|Win32">
 					<Tool
@@ -1447,7 +1447,7 @@
 				</FileConfiguration>
 			</File>
 			<File
-				RelativePath="..\..\ide\libpng-1.0.12\pngerror.c">
+				RelativePath="..\..\thirdparty\prepared\libpng-1.0.12\pngerror.c">
 				<FileConfiguration
 					Name="Matching|Win32">
 					<Tool
@@ -1458,7 +1458,7 @@
 				</FileConfiguration>
 			</File>
 			<File
-				RelativePath="..\..\ide\libpng-1.0.12\pngget.c">
+				RelativePath="..\..\thirdparty\prepared\libpng-1.0.12\pngget.c">
 				<FileConfiguration
 					Name="Matching|Win32">
 					<Tool
@@ -1469,7 +1469,7 @@
 				</FileConfiguration>
 			</File>
 			<File
-				RelativePath="..\..\ide\libpng-1.0.12\pngmem.c">
+				RelativePath="..\..\thirdparty\prepared\libpng-1.0.12\pngmem.c">
 				<FileConfiguration
 					Name="Matching|Win32">
 					<Tool
@@ -1480,7 +1480,7 @@
 				</FileConfiguration>
 			</File>
 			<File
-				RelativePath="..\..\ide\libpng-1.0.12\pngread.c">
+				RelativePath="..\..\thirdparty\prepared\libpng-1.0.12\pngread.c">
 				<FileConfiguration
 					Name="Matching|Win32">
 					<Tool
@@ -1491,7 +1491,7 @@
 				</FileConfiguration>
 			</File>
 			<File
-				RelativePath="..\..\ide\libpng-1.0.12\pngrio.c">
+				RelativePath="..\..\thirdparty\prepared\libpng-1.0.12\pngrio.c">
 				<FileConfiguration
 					Name="Matching|Win32">
 					<Tool
@@ -1502,7 +1502,7 @@
 				</FileConfiguration>
 			</File>
 			<File
-				RelativePath="..\..\ide\libpng-1.0.12\pngrtran.c">
+				RelativePath="..\..\thirdparty\prepared\libpng-1.0.12\pngrtran.c">
 				<FileConfiguration
 					Name="Matching|Win32">
 					<Tool
@@ -1513,7 +1513,7 @@
 				</FileConfiguration>
 			</File>
 			<File
-				RelativePath="..\..\ide\libpng-1.0.12\pngrutil.c">
+				RelativePath="..\..\thirdparty\prepared\libpng-1.0.12\pngrutil.c">
 				<FileConfiguration
 					Name="Matching|Win32">
 					<Tool
@@ -1524,7 +1524,7 @@
 				</FileConfiguration>
 			</File>
 			<File
-				RelativePath="..\..\ide\libpng-1.0.12\pngset.c">
+				RelativePath="..\..\thirdparty\prepared\libpng-1.0.12\pngset.c">
 				<FileConfiguration
 					Name="Matching|Win32">
 					<Tool
@@ -1535,7 +1535,7 @@
 				</FileConfiguration>
 			</File>
 			<File
-				RelativePath="..\..\ide\libpng-1.0.12\pngtrans.c">
+				RelativePath="..\..\thirdparty\prepared\libpng-1.0.12\pngtrans.c">
 				<FileConfiguration
 					Name="Matching|Win32">
 					<Tool
@@ -1546,7 +1546,7 @@
 				</FileConfiguration>
 			</File>
 			<File
-				RelativePath="..\..\ide\libpng-1.0.12\pngwio.c">
+				RelativePath="..\..\thirdparty\prepared\libpng-1.0.12\pngwio.c">
 				<FileConfiguration
 					Name="Matching|Win32">
 					<Tool
@@ -1557,7 +1557,7 @@
 				</FileConfiguration>
 			</File>
 			<File
-				RelativePath="..\..\ide\libpng-1.0.12\pngwrite.c">
+				RelativePath="..\..\thirdparty\prepared\libpng-1.0.12\pngwrite.c">
 				<FileConfiguration
 					Name="Matching|Win32">
 					<Tool
@@ -1568,7 +1568,7 @@
 				</FileConfiguration>
 			</File>
 			<File
-				RelativePath="..\..\ide\libpng-1.0.12\pngwtran.c">
+				RelativePath="..\..\thirdparty\prepared\libpng-1.0.12\pngwtran.c">
 				<FileConfiguration
 					Name="Matching|Win32">
 					<Tool
@@ -1579,7 +1579,7 @@
 				</FileConfiguration>
 			</File>
 			<File
-				RelativePath="..\..\ide\libpng-1.0.12\pngwutil.c">
+				RelativePath="..\..\thirdparty\prepared\libpng-1.0.12\pngwutil.c">
 				<FileConfiguration
 					Name="Matching|Win32">
 					<Tool
@@ -1590,13 +1590,13 @@
 				</FileConfiguration>
 			</File>
 			<File
-				RelativePath="..\..\ide\libpng-1.0.12\png.h">
+				RelativePath="..\..\thirdparty\prepared\libpng-1.0.12\png.h">
 			</File>
 			<File
-				RelativePath="..\..\ide\libpng-1.0.12\pngconf.h">
+				RelativePath="..\..\thirdparty\prepared\libpng-1.0.12\pngconf.h">
 			</File>
 			<File
-				RelativePath="..\..\ide\libpng-1.0.12\pngrwreal.h">
+				RelativePath="..\..\thirdparty\prepared\libpng-1.0.12\pngrwreal.h">
 			</File>
 		</Filter>
 		<Filter

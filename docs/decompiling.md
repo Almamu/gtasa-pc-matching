@@ -4559,7 +4559,10 @@ RenderWare's 13 archives (and rwcore.lib's second copy) are LIB.EXE's from `link
 config/archives.csv's member order (last first, as LIB writes its objects reversed; d3dx9.lib and d3d9.lib given whole
 ahead of them). Each member is named by its path (`..\src\src_RenderWare_..._baclump.obj`, `zlib\crc32.obj`), not
 archives.py's bare `baclump.obj`: LINK's exes are the same bytes either way. `--check-response` derives link/lib/
-too. libjpeg's, libpng's and zlib's objects are still libsource.py's.
+too. libjpeg's, libpng's and zlib's objects are still libsource.py's. Since #4817's end (lk15, 2026-12-03) it compiles
+them from the checked-in copies the IDE's Matching compiles, `thirdparty/prepared/jpeg-6b` and `libpng-1.0.12`
+(upstream's with `thirdparty/patches/` applied, written and checked by libsource.py through gen-ide.py; zlib from
+`thirdparty/zlib-1.1.3` as it is), in place, libpng with `/I` zlib's folder: nothing is patched at build time.
 
 **The tools read LINK's own map (lk10, 2026-12-03, #4869, first step).** build/link7/gta_sa.map, LINK's /MAP of the
 matching link, is what the tools read for names and addresses (`tools/linkmap.py`), where they read the script's

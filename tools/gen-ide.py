@@ -19,9 +19,10 @@ Every solution has two configurations (the user's, 2026-12-02):
   events and no custom build steps (NORMAL_*). vs2025's has the Linux port's OpenAL Soft and FFmpeg audio in place of
   EAX and (x64) QuickTime, on prebuilt DLLs in deps/ that Copy file items put next to the exe (OPENAL, FFMPEG). It defines NONMATCHING (every file's drafts) and GTA_PORT (the ports'
   forms: no .asm files, the processor queries as intrinsics, the 64-bit fixes), and has the D3D9 renderer only.
-  libjpeg is compiled from ide/jpeg-6b/ (and Matching's libpng from ide/libpng-1.0.12/, PNG_FOLDER), which this writes: thirdparty/jpeg-6b with the game's changes applied
-  (libsource.prepared), as the game passes libjpeg four bytes a pixel and the folder has only the members the game
-  links.
+  libjpeg is compiled from thirdparty/prepared/jpeg-6b/ (and Matching's libpng from thirdparty/prepared/libpng-1.0.12/,
+  PNG_FOLDER), tools/libsource.py's checked-in copies of thirdparty/jpeg-6b with the game's changes applied (#4817),
+  which tools/build.py compiles too, as the game passes libjpeg four bytes a pixel and the folder has only the members
+  the game links. This writes them (libsource.write_copies) along with ide/, and --check checks them.
 
 The projects:
 - ide/vs2005/: gtasa.sln and the .vcproj projects, Visual Studio 2005's formats (solution 9.00, project 8.00);
@@ -37,7 +38,8 @@ solution's Matching builds gtasa alone in vs2010 and vs2025 (matching.targets); 
 libjpeg compile their files too.
 
 Run it again whenever a file of src/ is added, removed or renamed, and commit what changes. --check writes nothing and
-exits 1 if any of them isn't what it would write. The output only depends on the file list and thirdparty/, as the GUIDs are made from fixed names, so it's the same on any machine.
+exits 1 if any of them (or of thirdparty/prepared/) isn't what it would write. The output only depends on the file list
+and thirdparty/, as the GUIDs are made from fixed names, so it's the same on any machine.
 """
 import collections
 import os
@@ -79,11 +81,8 @@ HEADER = (".h", ".inl")
 # Normal (#4839): the projects Visual Studio compiles and links itself
 # libjpeg's files as the game's build compiles them (libsource.prepared: upstream's, the game's jconfig.h and its
 # diffs, among them jmorecfg.h's RGB_PIXELSIZE 4 and the options that leave out the members thirdparty/ hasn't got),
-# written here so that no tool runs at build time
-JPEG_FOLDER = r"ide\jpeg-6b"
-JPEG_README = ("libjpeg 6b as the game compiles it, for the IDE projects' Normal configuration (ide/README.md):\r\n"
-               "thirdparty/jpeg-6b with thirdparty/patches/jpeg-6b applied, written by tools/gen-ide.py from\r\n"
-               "tools/libsource.py's prepared(). Don't edit these: change the patches and run gen-ide.py.\r\n")
+# checked in by libsource.py so that no tool runs at build time; build.py compiles the same files (#4817)
+JPEG_FOLDER = r"thirdparty\prepared\jpeg-6b"
 # every Normal file's defines: the drafts (NONMATCHING), the ports' forms (GTA_PORT: RenderWare's C maths for its
 # three .asm files, cpuid/rdtsc/MXCSR as intrinsics, the 64-bit fixes), the fixes of PC's own bugs (GTA_FIXES, as the
 # Linux and macOS ports have them by default: docs/decompiling.md, "Fixes (GTA_FIXES)"; user, 2026-12-02), no
@@ -1150,7 +1149,7 @@ def vs2002(paths):
                                 ("ConfigurationType", "4")], game_tools(c)) for c in compiles]
     written["vs2002/game.vcproj"] = vs2002_project("game", guids["game"], "Win32Proj", game_configurations, both)
 
-    # libjpeg: the game's (link/gta_sa.rsp has its objects among the game's), its members of ide\jpeg-6b compiled by
+    # libjpeg: the game's (link/gta_sa.rsp has its objects among the game's), its members of thirdparty\prepared\jpeg-6b compiled by
     # VS.NET 2002's cl 13 with config/libraries.csv's flags into build\link7\libjpeg
     name, folder, jpeg_out, _, members = next(row for row in steps["libraries"] if row[0] == "libjpeg")
     jpeg = [("AdditionalIncludeDirectories", system_includes), ("IgnoreStandardIncludePath", "TRUE")]
@@ -1338,11 +1337,9 @@ TARGETS = "matching.targets"
 # the most compiles matching.targets runs at once, each a job of its own (a project instance of MSBuild's)
 MAX_JOBS = 64
 # libpng as the game compiles it (libsource.prepared: thirdparty/libpng-1.0.12 with thirdparty/patches/libpng-1.0.12),
-# which the targets compile: its .c files have to be next to the changed png.h, as cl looks in a file's own folder first
-PNG_FOLDER = r"ide\libpng-1.0.12"
-PNG_README = ("libpng 1.0.12 as RenderWare's rtpng.lib compiles it, for Matching (ide/matching.targets):\r\n"
-              "thirdparty/libpng-1.0.12 with thirdparty/patches/libpng-1.0.12 applied, written by tools/gen-ide.py from\r\n"
-              "them (libsource.prepared). Don't edit these files: change the patches and run gen-ide.py again.\r\n")
+# libsource.py's checked-in copy, which the targets and build.py compile: its .c files have to be next to the changed
+# png.h, as cl looks in a file's own folder first
+PNG_FOLDER = r"thirdparty\prepared\libpng-1.0.12"
 # each folder of build\link7 that a library's objects go to (libsource.py's compile of config/libraries.csv's row): the
 # library's files as the targets compile them
 TARGET_LIBRARIES = {"libjpeg": JPEG_FOLDER, "libpng": PNG_FOLDER, "zlib": r"thirdparty\zlib-1.1.3"}
@@ -1500,7 +1497,7 @@ def matching_steps(paths):
     for name, folder in TARGET_LIBRARIES.items():
         row = rows[name]
         tool = "$(GtasaCl6)" if row["toolchain"] == "vc6" else "$(GtasaCl7)"
-        # {other}: that library's headers next to this one's (libsource.objects), its folder as an include here
+        # {other}: that library's folder as an include, as libsource.objects has it
         flags = [f"/I{TARGET_LIBRARIES[f[1:-1]]}" if f.startswith("{") else f for f in row["flags"].split()]
         out = f"{LINK_FOLDER}\\{name}"
         steps["libraries"].append((name, folder, out, f"{tool} /nologo /c {' '.join(flags)} /Fo{out}\\",
@@ -1786,12 +1783,6 @@ def outputs():
     paths = files()
     written = {}
     projects = normal_projects(paths)
-    for name, data in jpeg_files().items():
-        written[f"jpeg-6b/{name}"] = data
-    written["jpeg-6b/README.txt"] = JPEG_README
-    for name, data in png_files().items():
-        written[f"libpng-1.0.12/{name}"] = data
-    written["libpng-1.0.12/README.txt"] = PNG_README
     written[TARGETS] = matching_targets(paths)
     made = []
     vs2005_matching(projects, paths)
@@ -1836,7 +1827,7 @@ def main():
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "wb") as f:
                 f.write(data)
-    # what git has of an earlier layout (a project or a file of ide/jpeg-6b/ that isn't written any more); files of
+    # what git has of an earlier layout (a project or a file that isn't written any more); files of
     # the user's own (.user, .suo, .vs/) aren't git's
     for tracked_path in tracked("ide"):
         path = os.path.join(ROOT, *tracked_path.split(BACKSLASH))
@@ -1846,11 +1837,14 @@ def main():
             stale.append(tracked_path[len("ide\\"):].replace(BACKSLASH, "/") + " (not written any more)")
             if not check:
                 os.remove(path)
+    stale = [f"ide/{name}" for name in stale]
+    # the libraries' prepared copies the IDE projects and build.py compile (thirdparty/prepared/, #4817)
+    stale += libsource.write_copies(check)
     if check:
         for name in stale:
-            print(f"ide/{name} isn't what tools/gen-ide.py writes: run it again")
+            print(f"{name} isn't what tools/gen-ide.py writes: run it again")
         sys.exit(1 if stale else 0)
-    print(f"wrote {len(stale)} files" if stale else "ide/ is up to date")
+    print(f"wrote {len(stale)} files" if stale else "ide/ and thirdparty/prepared/ are up to date")
 
 
 if __name__ == "__main__":

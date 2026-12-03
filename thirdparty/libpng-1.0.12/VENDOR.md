@@ -10,7 +10,7 @@ their sections. See `docs/third-party.md`.
   `3329b745968e41f6f9e55a4d04a4964c`, the one SourceForge publishes).
 - **Our changes:** none; the files are byte for byte upstream's. RenderWare's change, its float to int conversion
   (`int32fromreal`) in 9 functions, is `../patches/libpng-1.0.12/`: `pngrwreal.h` and five diffs, which
-  `tools/libsource.py` applies at build time. `png.c.patch` takes out `png_mmx_support`, which 1.0.12's png.c defines
+  `tools/libsource.py` applies into the checked-in copy `../prepared/libpng-1.0.12/` that the builds compile. `png.c.patch` takes out `png_mmx_support`, which 1.0.12's png.c defines
   unless an assembler filter is built: RenderWare's png.obj hasn't it (its code ends with `png_access_version_number`
   at 7d34e0, and pngerror.obj's `png_error` follows at 7d34f0), though its `pngrutil.c` keeps the C filters.
 - **Taken:** the 14 sources the exe has code of (`png pngerror pngget pngmem pngread pngrio pngrtran pngrutil pngset

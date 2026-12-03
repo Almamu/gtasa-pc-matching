@@ -9,7 +9,8 @@ told apart by its sha256, so any other file is refused. The files the build uses
 licence are read out of it as data, by name, and compared with thirdparty/<folder>/ (VENDOR.md aside): a file that
 differs, is missing or is there but isn't taken is named, and the exit status is 1. --update writes them over the
 folder instead, keeping its VENDOR.md. Nothing of a tarball is run or unpacked elsewhere, and the folders hold
-upstream's files only: our changes are thirdparty/patches/<folder>/, which tools/libsource.py applies at build time.
+upstream's files only: our changes are thirdparty/patches/<folder>/, which tools/libsource.py applies into the
+checked-in copies the builds compile, thirdparty/prepared/<folder>/.
 """
 import hashlib
 import os
