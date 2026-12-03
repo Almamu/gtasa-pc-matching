@@ -617,7 +617,7 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
         {
             uint16 width = ScriptParams[2];
 
-            width = width * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH);
+            width = width * HUD_MULT_X;
 
             CMenuSystem::SetColumnWidth(ScriptParams[0], ScriptParams[1], width);
         }

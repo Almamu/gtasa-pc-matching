@@ -17,7 +17,7 @@
 #define RADAR_TILE_SIZE 500  // real name unknown
 #define RADAR_MAP_HALF_WIDTH 3000.0f  // real name unknown; same as WORLD_HALF_SIZE (World.h), for Frontend.cpp
 
-// the radar's place on the 640 x 448 screen that SCREEN_SCALE_X and SCREEN_SCALE_Y scale from: its left edge, its top
+// the radar's place on the 640 x 448 screen that SCALE_HUD_X and SCALE_HUD_Y scale from: its left edge, its top
 // as a distance up from the screen's bottom, and its size. Real names unknown: Android's radar is the touch widget's
 #define RADAR_LEFT 40.0f  // real name unknown
 #define RADAR_TOP_FROM_BOTTOM 104.0f  // real name unknown

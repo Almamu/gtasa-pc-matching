@@ -98,7 +98,7 @@ struct RwStream;
 #define INTRO_TEXT_X_SCALE 0.48f  // real name unknown
 #define INTRO_TEXT_Y_SCALE 1.12f  // real name unknown
 #define INTRO_TEXT_WRAP_X 182.0f  // real name unknown
-#define INTRO_TEXT_CENTRE_SIZE DEFAULT_SCREEN_WIDTH  // real name unknown: the whole screen's width
+#define INTRO_TEXT_CENTRE_SIZE DEFAULT_HUD_WIDTH  // real name unknown: the whole screen's width
 
 // the commands' common arguments. Real names unknown: Android has the literals
 #define SCRIPT_STAND_STILL_FOREVER 999999  // real name unknown: a CTaskSimpleStandStill's time that never runs out

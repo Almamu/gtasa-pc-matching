@@ -476,7 +476,7 @@ void CFont::RenderFontBuffer()
     pFontBufferPosn = fontBuffer;
 }
 
-// Every screen-scaled offset is skeleton.h's SCREEN_SCALE_X / SCREEN_SCALE_Y, bracketed whole as the macro expands:
+// Every screen-scaled offset is SCALE_HUD_X / SCALE_HUD_Y, bracketed whole as the macro expands:
 // without the outer brackets the fifth edge call loads RsGlobal.screenWidth after reloading y
 void CFont::RenderString(float x, float y, char *pCharacterStart, char *pCharacterEnd, float PixelsToAdd)
 {
@@ -500,12 +500,12 @@ void CFont::RenderString(float x, float y, char *pCharacterStart, char *pCharact
 
         if (Details.Slope != 0.0f)
         {
-            Details.SlopeRefX += SCREEN_SCALE_X(dropAmount);
-            Details.SlopeRefY += SCREEN_SCALE_Y(dropAmount);
+            Details.SlopeRefX += SCALE_HUD_X(dropAmount);
+            Details.SlopeRefY += SCALE_HUD_Y(dropAmount);
         }
 
-        RenderString(x + SCREEN_SCALE_X(dropAmount),
-                     y + SCREEN_SCALE_Y(dropAmount), pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x + SCALE_HUD_X(dropAmount),
+                     y + SCALE_HUD_Y(dropAmount), pCharacterStart, pCharacterEnd, PixelsToAdd);
 
         Details.Color = colour;
         Details.DropAmount = dropAmount;
@@ -523,26 +523,26 @@ void CFont::RenderString(float x, float y, char *pCharacterStart, char *pCharact
 
         if (Details.Slope != 0.0f)
         {
-            Details.SlopeRefX += SCREEN_SCALE_X(edgeAmount);
-            Details.SlopeRefY += SCREEN_SCALE_Y(edgeAmount);
+            Details.SlopeRefX += SCALE_HUD_X(edgeAmount);
+            Details.SlopeRefY += SCALE_HUD_Y(edgeAmount);
         }
 
-        RenderString(x + SCREEN_SCALE_X(edgeAmount),
-                     y - SCREEN_SCALE_Y(edgeAmount), pCharacterStart, pCharacterEnd, PixelsToAdd);
-        RenderString(x - SCREEN_SCALE_X(edgeAmount),
-                     y - SCREEN_SCALE_Y(edgeAmount), pCharacterStart, pCharacterEnd, PixelsToAdd);
-        RenderString(x + SCREEN_SCALE_X(edgeAmount),
-                     y + SCREEN_SCALE_Y(edgeAmount), pCharacterStart, pCharacterEnd, PixelsToAdd);
-        RenderString(x - SCREEN_SCALE_X(edgeAmount),
-                     y + SCREEN_SCALE_Y(edgeAmount), pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x + SCALE_HUD_X(edgeAmount),
+                     y - SCALE_HUD_Y(edgeAmount), pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x - SCALE_HUD_X(edgeAmount),
+                     y - SCALE_HUD_Y(edgeAmount), pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x + SCALE_HUD_X(edgeAmount),
+                     y + SCALE_HUD_Y(edgeAmount), pCharacterStart, pCharacterEnd, PixelsToAdd);
+        RenderString(x - SCALE_HUD_X(edgeAmount),
+                     y + SCALE_HUD_Y(edgeAmount), pCharacterStart, pCharacterEnd, PixelsToAdd);
 
-        RenderString(x + SCREEN_SCALE_X(edgeAmount), y, pCharacterStart, pCharacterEnd,
+        RenderString(x + SCALE_HUD_X(edgeAmount), y, pCharacterStart, pCharacterEnd,
                      PixelsToAdd);
-        RenderString(x - SCREEN_SCALE_X(edgeAmount), y, pCharacterStart, pCharacterEnd,
+        RenderString(x - SCALE_HUD_X(edgeAmount), y, pCharacterStart, pCharacterEnd,
                      PixelsToAdd);
-        RenderString(x, y + SCREEN_SCALE_Y(edgeAmount), pCharacterStart, pCharacterEnd,
+        RenderString(x, y + SCALE_HUD_Y(edgeAmount), pCharacterStart, pCharacterEnd,
                      PixelsToAdd);
-        RenderString(x, y - SCREEN_SCALE_Y(edgeAmount), pCharacterStart, pCharacterEnd,
+        RenderString(x, y - SCALE_HUD_Y(edgeAmount), pCharacterStart, pCharacterEnd,
                      PixelsToAdd);
 
         Details.Color = colour;

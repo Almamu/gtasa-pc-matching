@@ -85,16 +85,8 @@ struct RsGlobalType
 
 extern RsGlobalType RsGlobal;
 
-// the screen the HUD's, the front end's and the scripts' coordinates are written for (the PS2's 640 x 448), as floats.
-// Real names unknown: Android has the literals
-#define DEFAULT_SCREEN_WIDTH 640.0f  // real name unknown
-#define DEFAULT_SCREEN_HEIGHT 448.0f  // real name unknown
-
-// A size on a 640 x 448 screen scaled to this one, by Android's name (its PostEffects.cpp's; hud.cpp, Radar.cpp,
-// darkel.cpp, Main.cpp, PostEffects.cpp and Frontend.cpp read it), in PC's operand order: the constant first, then the
-// scale, which keeps cl from folding them. Android's RsGlobal.screenWidth / 640.0f * (a) folds the two constants together
-#define SCREEN_SCALE_X(a) ((a) * ((float)RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH))
-#define SCREEN_SCALE_Y(a) ((a) * ((float)RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT))
+// The screen and HUD scaling helpers (SCREEN_WIDTH, HUD_MULT_X, SCALE_HUD_X, HUD_RIGHT_X...) are in Core/dma.h's
+// shared helpers
 
 enum RsKeyCodes
 {

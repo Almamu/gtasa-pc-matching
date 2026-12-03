@@ -1297,13 +1297,13 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptSpriteIndex =
             ScriptParams[0] - 1;
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectMinX =
-            ((CentreX - Width) * (RsGlobal.screenWidth * (1.0f / DEFAULT_SCREEN_WIDTH)));
+            ((CentreX - Width) * (RsGlobal.screenWidth * (1.0f / DEFAULT_HUD_WIDTH)));
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectMinY =
-            (CentreY - Height) * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT));
+            (CentreY - Height) * (RsGlobal.screenHeight * (1.0f / DEFAULT_HUD_HEIGHT));
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectMaxX =
-            ((CentreX + Width) * (RsGlobal.screenWidth * (1.0f / DEFAULT_SCREEN_WIDTH)));
+            ((CentreX + Width) * (RsGlobal.screenWidth * (1.0f / DEFAULT_HUD_WIDTH)));
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectMaxY =
-            (CentreY + Height) * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT));
+            (CentreY + Height) * (RsGlobal.screenHeight * (1.0f / DEFAULT_HUD_HEIGHT));
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectRotation = 0.0f;
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectColour =
             CRGBA(ScriptParams[5], ScriptParams[6], ScriptParams[7], ScriptParams[8]);
@@ -1319,13 +1319,13 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].eWindowType = WINDOW_SOLID_COLOUR;
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptSpriteIndex = -1;
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectMinX =
-            ((CentreX - Width) * (RsGlobal.screenWidth * (1.0f / DEFAULT_SCREEN_WIDTH)));
+            ((CentreX - Width) * (RsGlobal.screenWidth * (1.0f / DEFAULT_HUD_WIDTH)));
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectMinY =
-            (CentreY - Height) * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT));
+            (CentreY - Height) * (RsGlobal.screenHeight * (1.0f / DEFAULT_HUD_HEIGHT));
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectMaxX =
-            ((CentreX + Width) * (RsGlobal.screenWidth * (1.0f / DEFAULT_SCREEN_WIDTH)));
+            ((CentreX + Width) * (RsGlobal.screenWidth * (1.0f / DEFAULT_HUD_WIDTH)));
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectMaxY =
-            (CentreY + Height) * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT));
+            (CentreY + Height) * (RsGlobal.screenHeight * (1.0f / DEFAULT_HUD_HEIGHT));
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectRotation = 0.0f;
         CTheScripts::IntroRectangles[CTheScripts::NumberOfIntroRectanglesThisFrame].ScriptRectColour =
             CRGBA(ScriptParams[4], ScriptParams[5], ScriptParams[6], ScriptParams[7]);

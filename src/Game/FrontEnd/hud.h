@@ -44,7 +44,7 @@ typedef enum
 #define HUD_FLASH_RADAR 8
 #define HUD_FLASH_BREATH 10
 
-// The HUD items' places and sizes on the 640 x 448 screen that SCREEN_SCALE_X and SCREEN_SCALE_Y scale from, the x's
+// The HUD items' places and sizes on the 640 x 448 screen that SCALE_HUD_X and SCALE_HUD_Y scale from, the x's
 // measured from the screen's right edge. Real names unknown: Android's HUD is the touch widgets', and PC's literals
 // have no names in libGTASA's DWARF
 #define HUD_RIGHT_MARGIN 32.0f  // real name unknown: the clock's, the money's and the weapon icon's right edge

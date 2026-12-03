@@ -54,8 +54,6 @@ static RwUInt8 KeysShifted[256] = {
 };
 
 // RsInitialize's window size and frame limit, before psInitialize and the video mode change them
-#define RS_DEFAULT_SCREEN_WIDTH 640  // real name unknown
-#define RS_DEFAULT_SCREEN_HEIGHT 480  // real name unknown
 #define RS_DEFAULT_MAX_FPS 30  // real name unknown
 
 // the resource arena RsRwInitialize asks RwEngineInit for: 4 MB
@@ -256,8 +254,8 @@ RwBool RsInitialize()
     RwBool result;
 
     RsGlobal.appName = "GTA: San Andreas";
-    RsGlobal.screenWidth = RS_DEFAULT_SCREEN_WIDTH;
-    RsGlobal.screenHeight = RS_DEFAULT_SCREEN_HEIGHT;
+    RsGlobal.screenWidth = DEFAULT_SCREEN_WIDTH;
+    RsGlobal.screenHeight = DEFAULT_SCREEN_HEIGHT;
     RsGlobal.maxFPS = RS_DEFAULT_MAX_FPS;
 
     RsGlobal.quit = FALSE;

@@ -3338,9 +3338,9 @@ void CMenuManager::DrawWindowedText(float x, float y, float width, char *Header,
 {
     CRect TextBox;
 
-    CFont::SetWrapx(x + width - SCREEN_SCALE_X(10.0f));
-    CFont::SetRightJustifyWrap(x - width + SCREEN_SCALE_X(10.0f));
-    CFont::SetCentreSize(width - 2.0f * SCREEN_SCALE_X(10.0f));
+    CFont::SetWrapx(x + width - SCALE_HUD_X(10.0f));
+    CFont::SetRightJustifyWrap(x - width + SCALE_HUD_X(10.0f));
+    CFont::SetCentreSize(width - 2.0f * SCALE_HUD_X(10.0f));
     CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
     CFont::SetOrientation(align);
     CFont::SetScale(StretchX(0.7f), StretchY(1.0f));
@@ -3362,9 +3362,9 @@ void CMenuManager::DrawWindowedText(float x, float y, float width, char *Header,
 
     if (Body && Body[0])
     {
-        CFont::SetWrapx(x + width - SCREEN_SCALE_X(10.0f));
-        CFont::SetRightJustifyWrap(x - width + SCREEN_SCALE_X(10.0f));
-        CFont::SetCentreSize(width - 2.0f * SCREEN_SCALE_X(10.0f));
+        CFont::SetWrapx(x + width - SCALE_HUD_X(10.0f));
+        CFont::SetRightJustifyWrap(x - width + SCALE_HUD_X(10.0f));
+        CFont::SetCentreSize(width - 2.0f * SCALE_HUD_X(10.0f));
         CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
         CFont::SetOrientation(align);
         CFont::SetScale(StretchX(0.7f), StretchY(1.0f));
@@ -3396,7 +3396,7 @@ void CMenuManager::MessageScreen(const char *pMsg, bool bClearScreen, bool bLoad
     RenderFontBuffer();
 }
 
-// skeleton.h's SCREEN_SCALE_X: libGTASA has the conversion, divide and multiply of each `10.0f` margin in
+// SCALE_HUD_X: libGTASA has the conversion, divide and multiply of each `10.0f` margin in
 // DrawWindowedText at one column, a macro's
 
 CMenuManager::~CMenuManager()

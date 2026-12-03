@@ -42,7 +42,7 @@ float CDraw::CalculateAspectRatio()
         if (TheCamera.m_WideScreenOn)
             ms_fAspectRatio = 5.0f / 4.0f;
         else
-            ms_fAspectRatio = 4.0f / 3.0f;
+            ms_fAspectRatio = DEFAULT_ASPECTRATIO;
     }
 
     return ms_fAspectRatio;

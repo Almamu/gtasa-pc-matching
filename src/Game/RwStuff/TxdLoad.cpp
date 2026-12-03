@@ -258,36 +258,36 @@ void ConvertingTexturesScreen(uint32 num, uint32 total, const char *pMsg)
 
         CLoadingScreen::RenderSplash();
 
-        CSprite2d::DrawRect(CRect(200.0f * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH),
-                                  240.0f * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT),
-                                  440.0f * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH),
-                                  248.0f * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT)),
+        CSprite2d::DrawRect(CRect(200.0f * HUD_MULT_X,
+                                  240.0f * HUD_MULT_Y,
+                                  440.0f * HUD_MULT_X,
+                                  248.0f * HUD_MULT_Y),
                             CRGBA(64, 64, 64, 255));
 
         float barSize = (float)num / (float)total;
 
-        CSprite2d::DrawRect(CRect(200.0f * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH),
-                                  240.0f * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT),
-                                  (200.0f + barSize * 240.0f) * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH),
-                                  248.0f * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT)),
+        CSprite2d::DrawRect(CRect(200.0f * HUD_MULT_X,
+                                  240.0f * HUD_MULT_Y,
+                                  (200.0f + barSize * 240.0f) * HUD_MULT_X,
+                                  248.0f * HUD_MULT_Y),
                             CRGBA(255, 217, 106, 255));
-        CSprite2d::DrawRect(CRect(120.0f * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH),
-                                  150.0f * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT),
-                                  RsGlobal.screenWidth - 120.0f * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH),
-                                  RsGlobal.screenHeight - 220.0f * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT)),
+        CSprite2d::DrawRect(CRect(120.0f * HUD_MULT_X,
+                                  150.0f * HUD_MULT_Y,
+                                  RsGlobal.screenWidth - 120.0f * HUD_MULT_X,
+                                  RsGlobal.screenHeight - 220.0f * HUD_MULT_Y),
                             CRGBA(50, 50, 50, 210));
 
         CFont::SetBackground(false, false);
         CFont::SetProportional(true);
-        CFont::SetScale(0.45 * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH),
-                        0.7 * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT));
-        CFont::SetWrapx(RsGlobal.screenWidth - 170.0f * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH));
+        CFont::SetScale(0.45 * HUD_MULT_X,
+                        0.7 * HUD_MULT_Y);
+        CFont::SetWrapx(RsGlobal.screenWidth - 170.0f * HUD_MULT_X);
         CFont::SetOrientation(FO_LEFT);
         CFont::SetColor(CRGBA(255, 217, 106, 255));
         CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
 
-        CFont::PrintString(170.0f * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH),
-                           160.0f * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT), TheText.Get(pMsg));
+        CFont::PrintString(170.0f * HUD_MULT_X,
+                           160.0f * HUD_MULT_Y, TheText.Get(pMsg));
 
         RenderFontBuffer();
         DoRWStuffEndOfFrame();

@@ -200,8 +200,8 @@ void CSprite2d::Draw2DPolygon(float x1, float y1, float x2, float y2, float x3, 
 // The bar's end and x + w are written out at each use, not kept in locals: cl keeps the common subexpressions in their own
 // slots and copies the bar's end into CMaths::Min's argument each time, as the original does
 #define BAR_END (x + (value * 0.01f) * w)
-#define BORDER_HEIGHT (2.0f * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT)))
-#define BORDER_WIDTH (2.0f * (RsGlobal.screenWidth * (1.0f / DEFAULT_SCREEN_WIDTH)))
+#define BORDER_HEIGHT (2.0f * (RsGlobal.screenHeight * (1.0f / DEFAULT_HUD_HEIGHT)))
+#define BORDER_WIDTH (2.0f * (RsGlobal.screenWidth * (1.0f / DEFAULT_HUD_WIDTH)))
 
 void CSprite2d::DrawBarChart(float x, float y, uint16 w, uint8 h, float value, int8 increase, bool legend,
                              bool border, CRGBA c, CRGBA c2)

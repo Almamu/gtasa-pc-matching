@@ -4679,9 +4679,9 @@ void CCamera::GetScreenRect(CRect &rect)
     if (m_WideScreenOn)
     {
         rect.top = m_ScreenReductionPercentage / 100.0f * (RsGlobal.screenHeight / 2) -
-                   22.0f * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT));
+                   22.0f * (RsGlobal.screenHeight * (1.0f / DEFAULT_HUD_HEIGHT));
         rect.bottom = RsGlobal.screenHeight - m_ScreenReductionPercentage / 100.0f * (RsGlobal.screenHeight / 2) -
-                      14.0f * (RsGlobal.screenHeight * (1.0f / DEFAULT_SCREEN_HEIGHT));
+                      14.0f * (RsGlobal.screenHeight * (1.0f / DEFAULT_HUD_HEIGHT));
     }
     else
     {

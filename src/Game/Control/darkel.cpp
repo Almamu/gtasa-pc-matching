@@ -56,8 +56,8 @@ void CDarkel::Init()
     Status = DARKSTAT_INITIALLY;
 }
 
-// The y scale is the bare ratio, not SCREEN_SCALE_Y(1.0f): each bracketed float product is a pseudo-instruction that counts
-// towards cl's 80-instruction scheduling regions, and with SCREEN_SCALE_Y's one more the region break before the kills line came
+// The y scale is the bare ratio, not SCALE_HUD_Y(1.0f): each bracketed float product is a pseudo-instruction that counts
+// towards cl's 80-instruction scheduling regions, and with SCALE_HUD_Y's one more the region break before the kills line came
 // one instruction earlier, which put its `push ecx` ahead of the `faddp` (logging compiler, `sched region`).
 void CDarkel::DrawMessages()
 {
@@ -92,29 +92,29 @@ void CDarkel::DrawMessages()
 
         CFont::SetProportional(true);
         CFont::SetBackground(false, false);
-        CFont::SetScale(SCREEN_SCALE_X(DARKEL_TEXT_SCALE_X), (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT));
+        CFont::SetScale(SCALE_HUD_X(DARKEL_TEXT_SCALE_X), HUD_MULT_Y);
         CFont::SetOrientation(FO_RIGHT);
         CFont::SetRightJustifyWrap(0.0f);
         CFont::SetFontStyle(FO_FONT_STYLE_SPACEAGE);
-        CFont::SetWrapx(SCREEN_SCALE_X(DEFAULT_SCREEN_WIDTH));
+        CFont::SetWrapx(SCALE_HUD_X(DEFAULT_HUD_WIDTH));
         CFont::SetEdge(2);
         CFont::SetDropColor(CRGBA(0, 0, 0, 255));
         CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_WHITE));
 
         float fTimeY = CHud::GetYPosBasedOnHealth(
             1,
-            CHud::GetYPosBasedOnHealth(CWorld::PlayerInFocus, SCREEN_SCALE_Y(DARKEL_TIMER_Y), DARKEL_HEALTH_Y_ADJUST),
+            CHud::GetYPosBasedOnHealth(CWorld::PlayerInFocus, SCALE_HUD_Y(DARKEL_TIMER_Y), DARKEL_HEALTH_Y_ADJUST),
             DARKEL_HEALTH_Y_ADJUST);
         float fKillsY = CHud::GetYPosBasedOnHealth(
             1,
             CHud::GetYPosBasedOnHealth(CWorld::PlayerInFocus,
-                                       SCREEN_SCALE_Y(DARKEL_TIMER_Y) + SCREEN_SCALE_Y(DARKEL_KILLS_Y_OFFSET),
+                                       SCALE_HUD_Y(DARKEL_TIMER_Y) + SCALE_HUD_Y(DARKEL_KILLS_Y_OFFSET),
                                        DARKEL_HEALTH_Y_ADJUST),
             DARKEL_HEALTH_Y_ADJUST);
         if (CWorld::Players[1].pPed)
         {
-            fTimeY += SCREEN_SCALE_Y(DARKEL_PLAYER2_Y_OFFSET);
-            fKillsY += SCREEN_SCALE_Y(DARKEL_PLAYER2_Y_OFFSET);
+            fTimeY += SCALE_HUD_Y(DARKEL_PLAYER2_Y_OFFSET);
+            fKillsY += SCALE_HUD_Y(DARKEL_PLAYER2_Y_OFFSET);
         }
 
         if (TimeLimit >= 0)
@@ -123,12 +123,12 @@ void CDarkel::DrawMessages()
             sprintf(gString, "%d:%02d", TimeLeft / 60000, TimeLeft % 60000 / 1000);
             AsciiToGxtChar(gString, gGxtString);
             if (TimeLeft > DARKEL_TIMER_FLASH_TIME || CTimer::m_FrameCounter & 1)
-                CFont::PrintString(RsGlobal.screenWidth - SCREEN_SCALE_X(HUD_RIGHT_MARGIN), fTimeY, gGxtString);
+                CFont::PrintString(HUD_RIGHT_X(HUD_RIGHT_MARGIN), fTimeY, gGxtString);
         }
 
         sprintf(gString, "%d", KillsNeeded >= 0 ? KillsNeeded : 0);
         AsciiToGxtChar(gString, gGxtString);
-        CFont::PrintString(RsGlobal.screenWidth - SCREEN_SCALE_X(HUD_RIGHT_MARGIN), fKillsY, gGxtString);
+        CFont::PrintString(HUD_RIGHT_X(HUD_RIGHT_MARGIN), fKillsY, gGxtString);
         break;
     }
     case DARKSTAT_FRENZYPASSED:

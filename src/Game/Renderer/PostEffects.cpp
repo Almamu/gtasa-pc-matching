@@ -45,10 +45,10 @@
 
 // the globals set at startup (their static initialisers)
 float CPostEffects::m_fNightVisionSwitchOnFXCount = m_fNightVisionSwitchOnFXTime;
-Int32 CPostEffects::m_HeatHazeFXScanSizeX = SCREEN_SCALE_X(24.0f);
-Int32 CPostEffects::m_HeatHazeFXScanSizeY = SCREEN_SCALE_Y(24.0f);
-Int32 CPostEffects::m_HeatHazeFXRenderSizeX = SCREEN_SCALE_X(24.0f);
-Int32 CPostEffects::m_HeatHazeFXRenderSizeY = SCREEN_SCALE_Y(24.0f);
+Int32 CPostEffects::m_HeatHazeFXScanSizeX = SCALE_HUD_X(24.0f);
+Int32 CPostEffects::m_HeatHazeFXScanSizeY = SCALE_HUD_Y(24.0f);
+Int32 CPostEffects::m_HeatHazeFXRenderSizeX = SCALE_HUD_X(24.0f);
+Int32 CPostEffects::m_HeatHazeFXRenderSizeY = SCALE_HUD_Y(24.0f);
 Int32 CPostEffects::m_RadiosityPixelsX = RsGlobal.screenWidth;
 Int32 CPostEffects::m_RadiosityPixelsY = RsGlobal.screenHeight;
 
@@ -822,8 +822,8 @@ void CPostEffects::Render()
 
         fXoffsetFactor = gfWaterGreen / fWaterGreenMax;
 
-        UnderWaterRipple(col, m_xoffset * fXoffsetFactor * (RsGlobal.screenWidth / DEFAULT_SCREEN_WIDTH),
-                         m_yoffset * (RsGlobal.screenHeight / DEFAULT_SCREEN_HEIGHT), m_waterStrength, m_waterSpeed,
+        UnderWaterRipple(col, m_xoffset * fXoffsetFactor * HUD_MULT_X,
+                         m_yoffset * HUD_MULT_Y, m_waterStrength, m_waterSpeed,
                          m_waterFreq);
     }
     else
@@ -1015,50 +1015,50 @@ void CPostEffects::HeatHazeFXInit()
         m_HeatHazeFXRandomShift = 0;
         m_HeatHazeFXSpeedMin = 12;
         m_HeatHazeFXSpeedMax = 18;
-        m_HeatHazeFXScanSizeX = SCREEN_SCALE_X(47.0f);
-        m_HeatHazeFXScanSizeY = SCREEN_SCALE_Y(47.0f);
-        m_HeatHazeFXRenderSizeX = SCREEN_SCALE_X(50.0f);
-        m_HeatHazeFXRenderSizeY = SCREEN_SCALE_Y(50.0f);
+        m_HeatHazeFXScanSizeX = SCALE_HUD_X(47.0f);
+        m_HeatHazeFXScanSizeY = SCALE_HUD_Y(47.0f);
+        m_HeatHazeFXRenderSizeX = SCALE_HUD_X(50.0f);
+        m_HeatHazeFXRenderSizeY = SCALE_HUD_Y(50.0f);
         break;
     case 1:
         m_HeatHazeFXIntensity = 32;
         m_HeatHazeFXRandomShift = 0;
         m_HeatHazeFXSpeedMin = 6;
         m_HeatHazeFXSpeedMax = 10;
-        m_HeatHazeFXScanSizeX = SCREEN_SCALE_X(100.0f);
-        m_HeatHazeFXScanSizeY = SCREEN_SCALE_Y(52.0f);
-        m_HeatHazeFXRenderSizeX = SCREEN_SCALE_X(100.0f);
-        m_HeatHazeFXRenderSizeY = SCREEN_SCALE_Y(60.0f);
+        m_HeatHazeFXScanSizeX = SCALE_HUD_X(100.0f);
+        m_HeatHazeFXScanSizeY = SCALE_HUD_Y(52.0f);
+        m_HeatHazeFXRenderSizeX = SCALE_HUD_X(100.0f);
+        m_HeatHazeFXRenderSizeY = SCALE_HUD_Y(60.0f);
         break;
     case 2:
         m_HeatHazeFXIntensity = 32;
         m_HeatHazeFXRandomShift = 0;
         m_HeatHazeFXSpeedMin = 4;
         m_HeatHazeFXSpeedMax = 8;
-        m_HeatHazeFXScanSizeX = SCREEN_SCALE_X(70.0f);
-        m_HeatHazeFXScanSizeY = SCREEN_SCALE_Y(70.0f);
-        m_HeatHazeFXRenderSizeX = SCREEN_SCALE_X(80.0f);
-        m_HeatHazeFXRenderSizeY = SCREEN_SCALE_Y(80.0f);
+        m_HeatHazeFXScanSizeX = SCALE_HUD_X(70.0f);
+        m_HeatHazeFXScanSizeY = SCALE_HUD_Y(70.0f);
+        m_HeatHazeFXRenderSizeX = SCALE_HUD_X(80.0f);
+        m_HeatHazeFXRenderSizeY = SCALE_HUD_Y(80.0f);
         break;
     case 3:
         m_HeatHazeFXIntensity = 150;
         m_HeatHazeFXRandomShift = 0;
         m_HeatHazeFXSpeedMin = 5;
         m_HeatHazeFXSpeedMax = 8;
-        m_HeatHazeFXScanSizeX = SCREEN_SCALE_X(60.0f);
-        m_HeatHazeFXScanSizeY = SCREEN_SCALE_Y(24.0f);
-        m_HeatHazeFXRenderSizeX = SCREEN_SCALE_X(62.0f);
-        m_HeatHazeFXRenderSizeY = SCREEN_SCALE_Y(24.0f);
+        m_HeatHazeFXScanSizeX = SCALE_HUD_X(60.0f);
+        m_HeatHazeFXScanSizeY = SCALE_HUD_Y(24.0f);
+        m_HeatHazeFXRenderSizeX = SCALE_HUD_X(62.0f);
+        m_HeatHazeFXRenderSizeY = SCALE_HUD_Y(24.0f);
         break;
     case 4:
         m_HeatHazeFXIntensity = 150;
         m_HeatHazeFXRandomShift = 1;
         m_HeatHazeFXSpeedMin = 5;
         m_HeatHazeFXSpeedMax = 8;
-        m_HeatHazeFXScanSizeX = SCREEN_SCALE_X(60.0f);
-        m_HeatHazeFXScanSizeY = SCREEN_SCALE_Y(24.0f);
-        m_HeatHazeFXRenderSizeX = SCREEN_SCALE_X(62.0f);
-        m_HeatHazeFXRenderSizeY = SCREEN_SCALE_Y(24.0f);
+        m_HeatHazeFXScanSizeX = SCALE_HUD_X(60.0f);
+        m_HeatHazeFXScanSizeY = SCALE_HUD_Y(24.0f);
+        m_HeatHazeFXRenderSizeX = SCALE_HUD_X(62.0f);
+        m_HeatHazeFXRenderSizeY = SCALE_HUD_Y(24.0f);
         break;
     }
 
@@ -1544,7 +1544,7 @@ void CPostEffects::CCTV()
     RsCameraBeginUpdate(Scene.camera);
 
     lineY = 0;
-    Int32 lineHeight = SCREEN_SCALE_Y(2.0f);
+    Int32 lineHeight = SCALE_HUD_Y(2.0f);
     Int32 numLines = RsGlobal.screenHeight / (lineHeight * 2);
 
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERNEAREST);
@@ -1853,7 +1853,7 @@ void CPostEffects::Grain(int32 strengthMask, bool update)
 
     float scale = 1.5f;
     if (RsGlobal.screenWidth > 640)
-        scale = SCREEN_SCALE_X(1.5f);
+        scale = SCALE_HUD_X(1.5f);
     float h = RsGlobal.screenHeight;
     float w = RsGlobal.screenWidth;
     float v = h / w * scale;

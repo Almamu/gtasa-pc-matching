@@ -691,7 +691,7 @@ void RenderEffects()
     CPostEffects::Render();
 }
 
-// the scaled sizes go through SCREEN_SCALE_X and SCREEN_SCALE_Y: written out as `h / 2 + 170.0f * (h / 448.0f)`, cl does each sum's fiadd
+// the scaled sizes go through SCALE_HUD_X and SCALE_HUD_Y: written out as `h / 2 + 170.0f * (h / 448.0f)`, cl does each sum's fiadd
 // after the first argument's push, and the macro's brackets round the product put it where the original has it
 void Render2dStuff()
 {
@@ -734,25 +734,25 @@ void Render2dStuff()
         if (weaponType == WEAPONTYPE_ROCKET)
         {
             CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth,
-                                      RsGlobal.screenHeight / 2 - SCREEN_SCALE_Y(ROCKET_SCOPE_CLEAR_TOP)),
+                                      HUD_CENTER_Y(ROCKET_SCOPE_CLEAR_TOP)),
                                 black);
-            CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + SCREEN_SCALE_Y(ROCKET_SCOPE_CLEAR_BOTTOM),
+            CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + SCALE_HUD_Y(ROCKET_SCOPE_CLEAR_BOTTOM),
                                       RsGlobal.screenWidth, RsGlobal.screenHeight),
                                 black);
         }
         else
         {
             CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth,
-                                      RsGlobal.screenHeight / 2 - SCREEN_SCALE_Y(SNIPER_SCOPE_CLEAR_HALF_HEIGHT)),
+                                      HUD_CENTER_Y(SNIPER_SCOPE_CLEAR_HALF_HEIGHT)),
                                 black);
-            CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + SCREEN_SCALE_Y(SNIPER_SCOPE_CLEAR_HALF_HEIGHT),
+            CSprite2d::DrawRect(CRect(0.0f, RsGlobal.screenHeight / 2 + SCALE_HUD_Y(SNIPER_SCOPE_CLEAR_HALF_HEIGHT),
                                       RsGlobal.screenWidth, RsGlobal.screenHeight),
                                 black);
         }
-        CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth / 2 - SCREEN_SCALE_X(SCOPE_CLEAR_HALF_WIDTH),
+        CSprite2d::DrawRect(CRect(0.0f, 0.0f, RsGlobal.screenWidth / 2 - SCALE_HUD_X(SCOPE_CLEAR_HALF_WIDTH),
                                   RsGlobal.screenHeight),
                             black);
-        CSprite2d::DrawRect(CRect(RsGlobal.screenWidth / 2 + SCREEN_SCALE_X(SCOPE_CLEAR_HALF_WIDTH), 0.0f,
+        CSprite2d::DrawRect(CRect(RsGlobal.screenWidth / 2 + SCALE_HUD_X(SCOPE_CLEAR_HALF_WIDTH), 0.0f,
                                   RsGlobal.screenWidth, RsGlobal.screenHeight),
                             black);
     }
@@ -1017,7 +1017,7 @@ RsEventStatus AppEventHandler(RsEvent event, void *param)
     case rsCAMERASIZE:
     {
         float ViewWindow = CMaths::Tan(CDraw::GetFOV() * (PI / 360.0f));
-        CameraSize(Scene.camera, (RwRect *)param, ViewWindow, 4.0f / 3.0f);
+        CameraSize(Scene.camera, (RwRect *)param, ViewWindow, DEFAULT_ASPECTRATIO);
         return rsEVENTPROCESSED;
     }
 
