@@ -12,7 +12,8 @@ src/Game/win/gta_sa.rc compiled by rc.exe into the .res LINK links (compile_reso
 hand-written asm, for the few functions that were assembly in the original (RenderWare's x86 maths): link7.py
 assembles it with ML into its archive. Until #4478 GNU ld linked, by a linker script that put each function at the
 original's address and gave it any name, and until #4869 the script was still written for its layout's map
-(config/aliases/ and config/labels/, gone since #4873, readied objects, thunks.py's and imports.py's objects).
+(config/aliases/ and config/labels/, gone since #4873, readied objects, thunks.py's and imports.py's objects; thunks.py
+and config/link.txt went in #4886).
 
 Dual functions (try-func.py --dual) are cl 13's code but where SecuROM re-encoded the original's, so no compiler gives
 the compact exe's bytes for them, and equivalent ones are the same where VC10 isn't compared. The build links all of
@@ -669,11 +670,6 @@ def store_in_cache(path, cached):
         if os.path.exists(partial):
             os.remove(partial)
         raise
-
-
-def sources():
-    with open(os.path.join(ROOT, "config", "link.txt")) as f:
-        return [line.strip() for line in f if line.strip()]
 
 
 def cached_object(path):

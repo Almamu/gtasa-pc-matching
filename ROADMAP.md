@@ -10,8 +10,8 @@ Where the project is, and what's next, so everyone works towards the same goals.
 - **Libraries: done** (#2745). The C runtime, D3DX, DirectInput, libjpeg, libpng, zlib and QuickTime are linked from the
   real libraries in `deps/` and `thirdparty/`, not their disassembly. The exceptions are in
   [docs/third-party.md](docs/third-party.md).
-- **Data: almost done** (#2746). All but about 27 small files of `.data`, `.rdata` and `.bss` are placed from source;
-  [docs/data-left.md](docs/data-left.md) lists each remaining one and why it's left.
+- **Data: done** (#2746). All of `.data`, `.rdata` and `.bss` is placed from source but HASP4's data at c9e000
+  (`asm/text_ha/`).
 - **Two executables from one tree** (2026-11-30). The build makes the compact executable, byte for byte the
   original's, and the normal one, the same link with no SecuROM step, held to its own sha256 and to the compact exe
   outside SecuROM's slots. All their code is cl 13's: the 204 functions SecuROM re-encoded (`dual` and `equivalent`)
@@ -77,7 +77,7 @@ generated linker script, and several post-link passes. The goal is a build that 
     GNU ld: the function order (#3750), `ScaleAllForced` (#2781) and `rwD3D9RasterGetTopRaster` (#2892), 2 bytes
     between LIBCMT's strupr.obj and mbtoupr.obj (8370ce) that move the funclets and initialisers 0x10 (since pad,
     link7.py links a copy of LIBCMT with mbtoupr.obj's `.text` 4-aligned, which gives them), fluff.cpp's 8
-    unread `.bss` bytes and event.cpp's `.bss` (docs/data-left.md). The link mode is `link7.py --matching` (lnk8: the
+    unread `.bss` bytes and event.cpp's `.bss`. The link mode is `link7.py --matching` (lnk8: the
     real objects, postlink.py's passes, both exes held to their sha256); ld stays build.py's link until it matches.
   - **Switching build.py to LINK 7.0 (fin, 2026-11-24, #3736): the plan.** The default stays GNU ld until the
     maintainer switches it.

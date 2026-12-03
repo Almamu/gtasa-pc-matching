@@ -5,15 +5,13 @@ on this project. New findings go in [symptoms/](symptoms/), and don't add what y
 
 ## How it works
 
-The executable is built from `asm/`, one file per function. A function that matches replaces its asm: `cl` compiles
-`src/`, and GNU `ld` puts the function at its place through a linker script generated from `config/link.txt`, so asm
-leaves one function at a time and the build is the proof. ML and `cl` are the original ones, so the code is what it
-always was, and only the linker isn't. It has to be `ld` while the sources don't emit what the original's did in its
-order: Microsoft's has no way to place one function or to give it another name ([linking with LINK
-7.0](#linking-with-link-70) says what that takes). The resources aren't in `asm/` either: `src/Game/win/gta_sa.rc` (the
-device selection dialog and the icon, kept as text in `gta_sa.ico`) goes through `rc.exe` and `cvtres.exe` of
-`deps/vc7`, which give the original's `.rsrc` byte for byte once their sections are aligned to 16 bytes, as Microsoft's
-linker takes them to be.
+The executable is built from `src/`: `cl` compiles it (VC6 for RenderWare), ML assembles what's left of `asm/`
+(HASP4's code and data), and VS.NET 2002's LINK 7.0 links it from the checked-in response file `link/gta_sa.rsp`, in
+the original's order, as the original was linked ([linking with LINK 7.0](#linking-with-link-70)). Until #4871 the
+executable was built from `asm/`, one file per function, and GNU `ld` put each function that matched at its place
+through a linker script generated from `config/link.txt` (gone in #4886), so asm left one function at a time and the
+build was the proof. The resources: `src/Game/win/gta_sa.rc` (the device selection dialog and the icon, kept as text in
+`gta_sa.ico`) goes through `rc.exe` of `deps/vc7`, which gives the original's `.rsrc` byte for byte.
 
 Everything lives in `src/`, matching or not. Files go by their unit in `config/functions.csv`: `Game/Core/Entity.cpp` is
 `src/Game/Core/Entity.cpp`, and `RenderWare/src/bacamera.cpp` is `src/RenderWare/src/bacamera.c`, as RenderWare is C.
@@ -104,8 +102,8 @@ from bytes that don't match, so the non-matching link stops at what's missing: a
 defined in `src/` (rows of `config/aliases/` joined such names until #4869; the folder went with #4873).
 
 Moving code has broken things that a byte comparison can't see, so play a draft and look at what it does. A false
-pointer moves just like a real one, and CJ once disappeared with no fault at all. `tools/gen-asm.py` lists the values it
-refused to take for pointers in `build/false-pointers.txt`.
+pointer moves just like a real one, and CJ once disappeared with no fault at all. `tools/gen-asm.py`, which wrote
+`asm/` once, listed the values it refused to take for pointers in `build/false-pointers.txt` (it went in #4886).
 
 ## Fixes (GTA_FIXES)
 
@@ -580,13 +578,13 @@ When a call inlines on one side only, [the logging compiler](#the-logging-compil
 limits. `/FAs` is the listing behind `--frame`. `/Bd` and `/Bt` show the compiler's passes and timing, and
 `/d1reportAllClassLayout` doesn't exist in this version.
 
-`rank-drafts.py`'s counts are lower than the old `sd.py`'s, which left relocated displacements unmasked, decoded switch
-tables as code and cut at our length; `--stack` masks slot offsets and with them a product's swapped stack operands,
+`rank-drafts.py` (removed in #4886, when no draft was left) counted lower than the old `sd.py`, which left relocated
+displacements unmasked, decoded switch tables as code and cut at our length; `--stack` masks slot offsets and with them a product's swapped stack operands,
 so it says 0 for drafts that don't match: use it to see what's left once the frame is set aside, not to call a draft
 done ([11-14-0944](symptoms/2026-11-14-0944-rank-drafts-counts-are-lower-than-sd-pys.md)).
 
 Rank drafts, and judge a change, by the masked sequence diff of the two instruction streams, not by bytes:
-`tools/rank-drafts.py` gives it for every draft, closest first, over the whole of both listings (`--stack` masks the
+`tools/rank-drafts.py` gave it for every draft, closest first, over the whole of both listings (`--stack` masks the
 frame's offsets too, `--show N` prints the hunks). The older `rank.py` cut each side after its last `ret`, and as the
 listing ends at the original's size, a draft longer than the original lost the original's last `ret` and was cut at an
 early return's: 6d05e0 counted 220 instead of 12, and drafts that differ after a mid-function `ret` were counted too
@@ -3697,7 +3695,7 @@ together.
 **The build compiles every game file of cl 13 that way** (since 2026-11-18, hd50; `build.py --pch` was hd48's
 measurement): one empty header made by `/Yc` per set of flags and language into `build/pch`, `/FI` and `/Yu` of it for
 each file (`build.pch_flags`), not RenderWare's VC6 files. Every tool that compiles through build.py does the same
-(`try-func.py`, `rank-drafts.py`, `il-dump.py`, `frame-model.py`, `bss-order.py`, `verify-cache.py`, the non-matching
+(`try-func.py`, `il-dump.py`, `frame-model.py`, `bss-order.py`, `verify-cache.py`, the non-matching
 build, `check-relocation.py` and the SecuROM pass), and the header is in each object's cache key by
 what it is, not where it is. `build.py --no-pch`, or `GTASA_PCH=0` for any of the tools, compiles without it, for
 comparison only: that build doesn't match. What it changes:
@@ -4210,7 +4208,7 @@ passes, the header's too (build/link7/gta_sa_full.exe):
 two copies (`ScaleAllForced`, #2781; `rwD3D9RasterGetTopRaster`, #2892); LIBCMT's 2 bytes at 8370ce (`cc cc` between
 strupr.obj's code and mbtoupr.obj's in the original, where deps/vc7's LIBCMT.LIB has both 1-aligned: everything after
 in `.text`, the funclets, the initialisers and the pointers to them follow); fluff.cpp's 8 unread bytes at c6e980 and
-event.cpp's `.bss` from source (docs/data-left.md; the original's section starts at c8cdb8, where Android's 20-byte
+event.cpp's `.bss` from source (the original's section starts at c8cdb8, where Android's 20-byte
 `LastFiveKeyPresses` fits); and a link mode that links the real objects, runs postlink.py and checks the hash.
 
 **Since then (2026-11-24, lnk8):**
@@ -4600,7 +4598,7 @@ instead. try-func.py's `--accept` writes only config/matched/: config/aliases/ a
 script's, and nothing writes them now; they were read only for the names linksymbols.py left out of the symbols files
 and modernlink.py's `/ALTERNATENAME`s, until #4873 (below). Retired with the script, as they placed asm/'s data into config/ for it
 and read the readied objects through its map: data-coverage.py, data-map.py, data-rows.py, library-rows.py,
-library-data.py (docs/data-map.md and docs/data-left.md are their last reports). check-relocation.py found its import
+library-data.py (docs/data-map.md and docs/data-left.md were their last reports, removed in #4886). check-relocation.py found its import
 tables' ends and its code ranges from asm/'s files, which had been down to HASP4's two since the data left asm/: that
 skipped everything from .rdata's IAT to `_TEXT_HA` and decoded .text as one run. It takes them from config/ now (the
 next function, datum or library row; each function of config/functions.csv decoded on its own) and leaves out

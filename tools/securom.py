@@ -117,7 +117,7 @@ def is_padding(i):
 
 def masm(i):
     """An instruction that isn't a relative branch, as a disassembler prints it for MASM: capstone's text, with MASM's
-    numbers, ds: on an absolute memory operand, and what ML spells otherwise (as gen-asm.py has it, but with no *1
+    numbers, ds: on an absolute memory operand, and what ML spells otherwise (as gen-asm.py had it, but with no *1
     to keep cl's base and index, and so no size on a branch: what ML makes of that is SecuROM's)."""
     mnemonic, ops = i.mnemonic, i.op_str
     mnemonic = {"pushal": "pushad", "popal": "popad"}.get(mnemonic, mnemonic)

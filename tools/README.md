@@ -70,11 +70,9 @@ these it needs Python 3.8 or later with `capstone`, and `deps/` (and wine off Wi
 | `line-diff.py` | Diffs a function's DWARF line table against libGTASA.so's |
 | `line-diff-fixup.py` | Makes our text of a function compile in Android's file, for `line-diff.py` |
 | `line-diff-prelude.h` | `line-diff-fixup.py`'s prelude |
-| `rank-drafts.py` | Ranks the drafts by how far each is from the original |
 | `reorder.py` | Moves a file's function definitions into the original's order, for LINK 7.0 (`--hoist`: its declarations among them ahead of them first) |
 | `bss-order.py` | Why a game file's `.bss` comes out in its order |
 | `find-rewritten.py` | Lists the functions the crack rewrote, into `config/rewritten.csv` |
-| `gen-asm.py` | Disassembles the game into `asm/` and writes `config/link.txt` |
 | `idb-dump.py` | Dumps an IDA database's names and cross references without IDA |
 | `cheat-keys.py` | Writes `src/Game/Control/CheatKeys.h` |
 | `model-ids.py` | Writes `src/Game/Core/ModelIds.h` from the game's data files |
@@ -85,10 +83,5 @@ these it needs Python 3.8 or later with `capstone`, and `deps/` (and wine off Wi
 | Tool | What it does |
 |---|---|
 | `report.py` | The progress report for decompilati.onl (`--summary`) |
-| `gen-units.py` | Which part of the project each function belongs to, for `report.py` |
-| `thunks.py` | The original's import thunks, from `config/import-thunks.csv`, which `report.py` counts as done |
 | `post-report.py` | Sends the report from a maintainer's computer |
-| `issues.py` | The chunk issues, from `config/functions.csv` |
 | `foldsymptoms.py` | Folds `docs/symptoms/` into `docs/decompiling.md` |
-| `batch.py` | Lands pull requests as one commit each on a local branch |
-| `batch-publish.py` | Pushes such a batch to main as it lands |

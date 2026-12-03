@@ -6,15 +6,10 @@ The decompilation is split into chunks, one GitHub issue each, for people and ag
 
 ## Chunks
 
-`tools/issues.py` builds the issues from `config/functions.csv`. Each is labelled `decomp-chunk`, plus `game` or
-`renderware`, and covers one source file, or part of one when a file is too big for an issue. The body lists the functions
-with their address and size. There are 384, and libraries have none, as they aren't decompiled.
-
-```sh
-python3 tools/issues.py build/issues            # writes each issue's title and body, to check them first
-python3 tools/issues.py build/issues --create   # opens the ones GitHub doesn't have yet
-python3 tools/issues.py build/issues --update   # rewrites the ones it has, which loses any ticked boxes
-```
+Each issue is labelled `decomp-chunk`, plus `game` or `renderware`, and covers one source file, or part of one when a
+file is too big for an issue. The body lists the functions with their address and size. There were 384, and libraries
+have none, as they aren't decompiled. All of them are closed: `tools/issues.py`, which wrote them from
+`config/functions.csv`, went in #4886.
 
 ## Taking a chunk
 
