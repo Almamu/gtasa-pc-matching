@@ -51,10 +51,10 @@ def section_name(address):
     return f".f{address & 0xffffff:06x}"
 
 
-def write(path, rows=None, decorated=False):
-    """Writes the thunks' object, a section each, and returns its path. With decorated (the matching link's), each jmp
-    thunk also has the name its import library gives it (_GetProcAddress@8 for __imp__GetProcAddress@8), which asm/'s
-    HASP4 calls, as the original's object did (#4820); the non-matching link takes those from the import libraries."""
+def write(path, rows=None):
+    """Writes the thunks' object, a section each, and returns its path. Each jmp thunk also has the name its import
+    library gives it (_GetProcAddress@8 for __imp__GetProcAddress@8), which asm/'s HASP4 calls, as the original's object
+    did (#4820). It's build.py's script's, for its layout's map: LINK writes its own thunks (#4478)."""
     rows = read() if rows is None else rows
     strings = bytearray()
     names = {}
@@ -73,11 +73,10 @@ def write(path, rows=None, decorated=False):
     symbols = [symbol_name(name) + struct.pack("<IhHBB", 0, 0, 0, EXTERNAL, 0) for name in externals]
     for number, (_, _, _, label) in enumerate(sections, 1):
         symbols.append(symbol_name(label) + struct.pack("<IhHBB", 0, number, FUNCTION, EXTERNAL, 0))
-    if decorated:
-        for number, (address, _, _, label) in enumerate(sections, 1):
-            name = rows[address]["import"][len("__imp_"):]
-            if rows[address]["kind"] == "jmp" and name != label:
-                symbols.append(symbol_name(name) + struct.pack("<IhHBB", 0, number, FUNCTION, EXTERNAL, 0))
+    for number, (address, _, _, label) in enumerate(sections, 1):
+        name = rows[address]["import"][len("__imp_"):]
+        if rows[address]["kind"] == "jmp" and name != label:
+            symbols.append(symbol_name(name) + struct.pack("<IhHBB", 0, number, FUNCTION, EXTERNAL, 0))
     headers = bytearray()
     body = bytearray()
     start = 20 + 40 * len(sections)

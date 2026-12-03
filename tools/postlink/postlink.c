@@ -6,7 +6,7 @@
  * In order, as postlink.py's Python passes (kept as postlink.py --check, which compares the two byte for byte):
  *
  * 1. iat: the dump's IAT, config/postlink/iat.txt's values, over the linker's. It's found from the link's own data
- *    directory (or the game's headers', where the link has none, as GNU ld's hasn't). Each slot that isn't the dump's
+ *    directory (LINK always writes one; GNU ld's link, retired in #4478, didn't). Each slot that isn't the dump's
  *    value already has to be what the linker writes for the import the dump has there: its hint/name entry with the
  *    import's name, or its ordinal (iat.py's check), so an IAT with other imports or another order is refused.
  * 2. delay names: the delay-load hint/name table's padding bytes after the odd-length names (what was in the
@@ -232,12 +232,9 @@ static void iat(struct image *image, const struct image *header)
     char detail[600];
     rva = get32(image->data + optional + 96 + 8 * IAT_DIRECTORY);
     size = get32(image->data + optional + 96 + 8 * IAT_DIRECTORY + 4);
-    if (!rva) {
-        /* GNU ld's matching link writes no import directories: the IAT is where the game's headers have it */
-        u32 theirs = optional_header(header);
-        rva = get32(header->data + theirs + 96 + 8 * IAT_DIRECTORY);
-        size = get32(header->data + theirs + 96 + 8 * IAT_DIRECTORY + 4);
-    }
+    (void)header;
+    if (!rva)
+        fail("the link has no IAT directory", NULL);
     /* the dump's header leaves out the last DLL's terminating zero; LINK's takes it in */
     if (size != (u32)iat_slots * 4 && size != (u32)iat_slots * 4 - 4) {
         sprintf(detail, "%#lx bytes at rva %#lx, the dump's %#lx", size, rva, (u32)iat_slots * 4);

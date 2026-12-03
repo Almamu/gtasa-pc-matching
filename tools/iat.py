@@ -5,11 +5,11 @@ usage: iat.py <linked.exe> <output.exe>
 
 The compact exe is a dump of the running game, so its IAT holds what the loader put there, the addresses of the
 dumping machine's DLLs' functions, where a linker writes each import's hint/name RVA. imports.py writes the IAT with
-those values (import-tables.csv's `dumped` column), and ld's matching link takes it as it is, so this changes nothing
-there. LINK writes its own IAT from the import libraries, and this puts the dump's values over it.
+those values (import-tables.csv's `dumped` column) for build.py's script; LINK writes its own IAT from the import
+libraries, and this puts the dump's values over it.
 
 The IAT is found from the linked executable's own data directory, so this runs before fix-pe-header.py replaces the
-headers (or, where the link has none, as ld's hasn't, from the game's headers). Before writing, each slot is checked
+headers. Before writing, each slot is checked
 against the import imports.py's IAT has at its offset: a slot that isn't the dump's value already has to be what the
 linker writes for that import, its hint/name entry with the name the import library gives (imports.py reads them)
 or its ordinal, and a zero where the dump has a DLL's end. So an IAT with its imports in another order than the
@@ -25,7 +25,6 @@ import imports  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ORDINAL_FLAG = 0x80000000
 IAT_DIRECTORY = 12
-HEADER = os.path.join(ROOT, "config", "pe-header.bin")
 
 
 def mismatches(image, base, rva, data, labels):
@@ -85,12 +84,8 @@ def apply(linked, output):
     base = struct.unpack_from("<I", image, pe + 24 + 28)[0]
     rva, size = struct.unpack_from("<II", image, pe + 24 + 96 + 8 * IAT_DIRECTORY)
     if not rva:
-        # ld's matching link writes no import directories (its tables are imports.py's objects): the IAT is where the
-        # game's headers have it
-        with open(HEADER, "rb") as f:
-            header = f.read()
-        at = struct.unpack_from("<I", header, 0x3c)[0] + 24 + 96 + 8 * IAT_DIRECTORY
-        rva, size = struct.unpack_from("<II", header, at)
+        # LINK always writes one; ld's matching link wrote none, until #4478
+        sys.exit(f"{linked} has no IAT directory")
     # the dump's header leaves out the last DLL's terminating zero; LINK's takes it in
     if size not in (len(data) - 4, len(data)):
         sys.exit(f"{linked}'s IAT is {size:#x} bytes at {base + rva:x}, the dump's {len(data):#x}")

@@ -106,9 +106,9 @@ project that runs the Python build: `ide\ide.cmd build Matching` (Build in the I
 function), and `build\gta_sa_normal.exe`, LINK's own link with no pass, unchecked (#4822), and the debugger starts
 `build\gta_sa.exe`. GNU ld (MSYS2) isn't needed.
 
-Until LINK 7.0's link matches, which is the function order (#3750), the build ends in `doesn't match`, with an
-error on each function's source file that isn't in its place: that's the link, not the projects. `tools/build.py`
-from a command line, with GNU ld, is still the build the repository's gates use until then.
+If LINK 7.0's link doesn't match (a function out of its place, #3750), the build ends in `doesn't match`, with an
+error on each function's source file that isn't in its place. `tools/build.py` from a command line is the build the
+repository's gates use, the same link.
 
 - **Errors.** cl's, ML's and LINK's messages are passed through whole (`GTASA_FULL_OUTPUT`), and they're already in
   the `file(line) : error C2065: ...` form the error list reads. What the build itself reports is put in that form:
@@ -342,7 +342,7 @@ What no linker gives the game's exe is two programs (#4822): **the patcher**, `t
 program cl 13 builds from `deps\` (`build\postlink\postlink.exe`, which `tools/postlink.py` builds when it's missing or
 its source changed; VS.NET 2002's `postlink` project builds it with its own cl 13), and **the SecuROM pass**,
 `tools/securom.py`, the one Python post-build step (the user's ruling of 2026-12-02). `tools/postlink.py` runs the two in
-turn on any linked exe and its map, LINK 7.0's or ld's: `build.py` on each of its links, `link7.py --matching` on
+turn on LINK 7.0's linked exe and its map (ld's too until #4478): `build.py` on each of its links, `link7.py --matching` on
 LINK's, and VS.NET 2002's Matching as gtasa's post-build step, through `link7.py --matching --compiled ...
 --only-passes`, which runs them on the link the step before made with the `postlink` project's exe. By hand, that's:
 
@@ -362,10 +362,10 @@ that, so the IDE reports a failed build; the second is the normal one, LINK's li
 |---|---|---|---|
 | iat | patcher | writes the dump's IAT over the linker's, after checking that each slot that isn't the dump's value is what the linker writes for the import the dump has there | `config/postlink/iat.txt` |
 | delay names | patcher | writes the delay-load hint/name table's two padding bytes the dump has over the linker's, the table found once in the link | `config/postlink/delay-names.txt` |
-| debug records | patcher | zeroes LINK 7.0's /DEBUG records, the debug directory and the CodeView record, as the original's are (ld's link has none) | the link's debug directory |
+| debug records | patcher | zeroes LINK 7.0's /DEBUG records, the debug directory and the CodeView record, as the original's are | the link's debug directory |
 | header | patcher | the game's headers; it warns if the link's section layout is different | `config/pe-header.bin` |
-| truncate | patcher | ends the file where those headers say it ends, dropping the uninitialised data ld writes | the game's headers |
-| securom | `tools/securom.py` | SecuROM's re-encoding of the dual and equivalent functions, for the compact exe only | each function's address from the map; for LINK's map, the size of its code from its object, which is why it takes `--objects` |
+| truncate | patcher | ends the file where those headers say it ends | the game's headers |
+| securom | `tools/securom.py` | SecuROM's re-encoding of the dual and equivalent functions, for the compact exe only | each function's address from LINK's map, and the size of its code from its object, which is why it takes `--objects` |
 
 `config/postlink/`'s files are written once by `tools/postlink.py --regenerate` from `config/import-tables.csv`,
 `config/libraries/imports-padding.csv` and the import libraries (imports.py), and checked in. `tools/postlink.py
@@ -560,9 +560,8 @@ natively. Windows matches header names without case itself, so there's no VFS ov
 
 - **Python for Windows** and **`deps\`**, as the other configurations do, and **a matching build once** (`py -3
   tools\build.py`, or the IDE projects' Matching), whose map gives the objects' order and whose `build\rsrc\gta_sa.res`
-  the resources. Until `build.py` links with LINK 7.0, that build needs MSYS2's GNU ld
-  ([what it needs](#what-it-needs)), and it always needs `capstone` (`py -3 -m pip install capstone`), which it
-  checks for before it starts.
+  the resources. That build needs `capstone` (`py -3 -m pip install capstone`), which it checks for before it starts;
+  no GNU ld since #4478.
 - **LLVM**, from llvm.org's Windows installer (any recent version; clang 21 is what's used on Linux, 23.1.7 was tried
   on Windows): `LLVM-<version>-win64.exe` up to LLVM 22, `LLVM-<version>-win64.msi` from LLVM 23. It has
   `clang.exe`, `lld-link.exe` and `llvm-objcopy.exe`. They're taken from the `PATH`, else from the installer's
@@ -683,8 +682,8 @@ and commit what changed: Normal doesn't compile a file its projects don't list, 
 at a file of src/ its projects didn't compile. It writes `ide\jpeg-6b\` and `ide\libpng-1.0.12\` too, from
 `thirdparty/` and `thirdparty/patches/`, so a change there is followed by `gen-ide.py` as well, and
 `ide\matching.targets`, so a change of `link/`'s response files, of build.py's precompiled-header lists or flags, or
-of `config/libraries.csv` is too. The output only depends on the file list, `thirdparty/`, those and build.py's
-`LINK7_BY_DEFAULT` (the GUIDs come from fixed names), and it's CRLF, as Visual Studio writes it (`.gitattributes` keeps
+of `config/libraries.csv` is too. The output only depends on the file list, `thirdparty/` and
+those (the GUIDs come from fixed names), and it's CRLF, as Visual Studio writes it (`.gitattributes` keeps
 it as it is), but for `ide\jpeg-6b\`'s and `ide\libpng-1.0.12\`'s files, which are the libraries' own bytes.
 Don't edit the project files by hand: change `tools/gen-ide.py` instead. Settings you change in the IDE that it keeps
 in the project file go when it's next written; the ones in `.user`/`.suo` files and `.vs\` stay.

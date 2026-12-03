@@ -71,7 +71,7 @@ be imported, so they have no issues.
 
 ## Pull requests
 
-Work on a branch from `main`, with one pull request per chunk or part of one. The `gates` check (`verify.yml`, once it's switched on) runs them on GitHub's machines too, and the build takes a while there, so run [the checks](docs/workflow.md#before-a-pull-request) first, `tools/link7.py --nonmatching --check` among them. The
+Work on a branch from `main`, with one pull request per chunk or part of one. The `gates` check (`verify.yml`, once it's switched on) runs them on GitHub's machines too, and the build takes a while there, so run [the checks](docs/workflow.md#before-a-pull-request) first, `tools/check-relocation.py` and `tools/link7.py --check-response` among them. The
 maintainer takes it from there, including any conflicts with `main`, so once it passes you can move on. Say which functions matched, which you
 left and why. Use `Refs #N` for part of a chunk and `Closes #N` only when every function in it matches.
 

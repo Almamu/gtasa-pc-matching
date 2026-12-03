@@ -72,9 +72,8 @@ python3 tools/issues.py build/issues --update   # rewrites the ones it has, whic
 python3 tools/build.py                 # must end in "matches"
 python3 tools/try-func.py --all        # everything accepted still compares clean
 python3 tools/build.py --nonmatching   # the drafts link
-python3 tools/build.py --nonmatching --ld --link-only   # ld's non-matching link, for the check below (until #4478)
-python3 tools/link7.py --nonmatching --check   # LINK 7.0 links the same objects to the same code and data as ld
-python3 tools/check-relocation.py      # if you added drafts: the game still moves
+python3 tools/check-relocation.py      # the game still moves
+python3 tools/link7.py --check-response   # link/'s response files are what config/'s layout gives
 python3 tools/report.py --summary
 python3 tools/gen-ide.py --check       # if you added, removed or renamed a file of src/: run it without --check
 python3 tools/check-build-tools.py     # if you changed tools/
@@ -90,17 +89,20 @@ What each says:
   the same file as `build/gta_sa_original.exe`, which the tools read), is that link after the post-build step (tools/postlink.py: the cl-built
   patcher `tools/postlink/postlink.c`, then the SecuROM pass), with every dual and equivalent function from `src/` through the SecuROM pass, and has to be the compact exe
   (`config/gta_sa.sha256`): it only ends in `matches` if it is. **Normal**, `build/gta_sa_normal.exe`, is LINK's link
-  as it is, with no pass, and isn't checked. `build.py --compact` makes only the compact exe. `build.py --ld` links
-  with GNU ld's script instead, as the build did until #4477 (until #4478 retires it).
+  as it is, with no pass, and isn't checked. `build.py --compact` makes only the compact exe. GNU ld linked the build
+  by a script until #4477, and #4478 retired it.
 - `try-func.py --all` compares every recorded function against `build/gta_sa_original.exe`: matching ones byte for
   byte, equivalent and dual ones instruction by instruction where SecuROM rewrote them, and dual ones' VC10 side
   against the Steam exe where it and `deps/vc10` are.
 - `build.py --nonmatching` links everything in `src/`, drafts included, wherever it lands, with LINK; there's nothing
   to compare.
-- `link7.py --nonmatching --check` compares LINK's non-matching link with ld's (`build.py --nonmatching --ld`, run
-  first): each input section has to have ld's bytes in LINK's exe but for pointers that moved with what they
-  point to. It exits 1 on anything else in the game's, RenderWare's or asm/'s objects
-  ([linking with LINK 7.0](decompiling.md#linking-with-link-70)).
+- `check-relocation.py` links the matching build again by LINK with a padding object after each object, and every
+  byte of the moved exe has to be the original's or a pointer that moved with what it points to: the game can move,
+  which the non-matching build and a mod need ([decompiling.md](decompiling.md#non-matching-builds)).
+- `link7.py --check-response` derives `link/gta_sa.rsp`, `link/weak/` and `link/lib/` from `config/`'s layout (the
+  placed functions and data, `config/aliases/`, `config/archives.csv`) and exits 1 if the checked-in ones differ: the
+  matching link reads only `link/`, so the two must agree ([linking with LINK 7.0](decompiling.md#linking-with-link-70)).
+  It replaced `link7.py --nonmatching --check`, which compared LINK's non-matching link with GNU ld's, in #4478.
 - `gen-ide.py --check` says whether the IDE projects in `ide/` list `src/`'s files as they are now
   ([ide/README.md](../ide/README.md)). A file missing from them isn't compiled by their Normal configuration, and VS.NET
   2002's Matching link (`ide/vs2002/`, which compiles them) stops at it; tools/build.py doesn't read them.
@@ -154,8 +156,8 @@ request may widen a window, and one that narrows one (by the maintainer's ruling
 runs `gh workflow enable verify.yml`.
 
 Both start with `.github/actions/toolchain`: Nix (`cachix/install-nix-action`) and `nix/ci-shell.nix`, which is pinned to
-`devenv.lock`'s nixpkgs and has only what the build runs (wine, GNU ld for mingw, Python with `pefile` and `capstone`,
-`unzip`), so the pipelines build with the same wine and binutils as `devenv shell` does, all from cache.nixos.org; then
+`devenv.lock`'s nixpkgs and has only what the build runs (wine, Python with `pefile` and `capstone`,
+`unzip`; GNU ld for mingw until #4478), so the pipelines build with the same wine and Python as `devenv shell` does, all from cache.nixos.org; then
 the public [gtasa-buildtools.zip](../README.md#2-the-toolchain-in-deps-one-of-three-ways), checked against
 `config/deps-zip.sha256` and unpacked at the root, as the README's way (a) does. The zip is kept in the Actions cache by
 its sha256, so a run doesn't download it again.

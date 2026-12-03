@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Builds the game and compares it against the original.
 
-usage: build.py [--link-only] [--compact] [--nonmatching [--fixes]] [--no-pch] [--ld]
+usage: build.py [--link-only] [--compact] [--nonmatching [--fixes]] [--no-pch]
 
 asm/ is what's linked until a function is in config/matched/, and then it's what cl makes of src/. VS.NET 2002's
-LINK.EXE 7.0 does the linking, as the original's was (#3736, #4477; below); --ld links with GNU ld's script instead, as
-the build did until then, where a linker script put each function at the original's address and gave it any name. A .asm file of src/ is hand-written asm, for
+LINK.EXE 7.0 does the linking, as the original's was (#3736, #4477; below). Until then GNU ld did, by a linker script
+that put each function at the original's address and gave it any name; #4478 retired it. A .asm file of src/ is hand-written asm, for
 the few functions that were assembly in the original: ML assembles it as it does asm/, and each of its functions gets a
 section of its own (coff.split_functions), after which it's placed as cl's code is. The import thunks aren't in asm/
 either: thunks.py writes them from config/import-thunks.csv, as Microsoft's linker writes them from import libraries,
-and they're placed the same way. Nor is the library code config/libraries/ has: libraries.py takes it out of the user's
+and they're placed the same way in the script, for its layout's map (LINK writes its own). Nor is the library code config/libraries/ has: libraries.py takes it out of the user's
 own library files in deps/ at each link, or libsource.py compiles it from the library's source in thirdparty/, and it's placed by
 section as well, with its data where config/libraries/<library>-data.csv has it (library-data.py). Nor are the
 resources: src/Game/win/gta_sa.rc is compiled by rc.exe and made an object by cvtres.exe, as Microsoft's linker has them
@@ -29,8 +29,7 @@ that one link (#3736, the user's decision of 2026-11-30):
 - **the normal exe**, build/gta_sa_normal.exe: no SecuROM pass at all. It's LINK's own output, with none of
   postlink.py's passes, and nothing checks it (the user's ruling of 2026-12-02, #4822: the Normal exe "just builds
   and links everything and doesn't care about matching"). Each of those functions is cl's code as LINK placed it, so
-  it's the compact exe's layout. With --ld it's ld's link with every pass but the SecuROM one, which has to be the
-  compact exe's bytes outside the slots the pass writes (postlink.check_normal), as ld's raw link isn't an exe.
+  it's the compact exe's layout.
 No game exe is read to build: deps/compact/gta_sa_compact.exe only says where a build differs, when it's there, down
 to the slot for what the pass writes.
 When the compact exe matches, each gets its symbols file from the link's map and what it placed, build/gta_sa.symbols.txt and
@@ -39,20 +38,17 @@ build/gta_sa_normal.symbols.txt (linksymbols.py, #4750).
 cl-built patcher tools/postlink/postlink.c (the dump's IAT, the delay-load names' padding, the debug records, the game's
 headers, the file's end, from config/postlink/; #4822), then the SecuROM pass.
 
-The link is LINK 7.0's (LINK7_BY_DEFAULT; --link7 is still accepted and is the same): tools/link7.py links the
+The link is LINK 7.0's (--link7 is still accepted and is the same): tools/link7.py links the
 objects from the checked-in response file, link/gta_sa.rsp (link7.link_response, #4816), and the script is written as
-ever only for its layout's map (below). postlink.py's passes run on LINK's exe and map for the compact exe. LINK's
+ever only for its layout's map (below, write_script). postlink.py's passes run on LINK's exe and map for the compact exe. LINK's
 own link is the original's layout, with no order taken from anything but the sources (#3750, #4475). In place of ld's map it
 writes the script's layout as ld's map has it (link7.write_layout) where that map would be, build/obj/gta_sa.map,
-which try-func.py, bss-order.py, data-coverage.py, link7.py and ide.py read, so they work after
-either link. With --nonmatching, it's link7.py --nonmatching's link of the non-matching build by LINK, in
-build/link7/gta_sa_nonmatching.exe, in the object order of the matching build's layout, so a matching build (of
-either linker) has to have been made first. --ld links with GNU ld instead (until #4478 retires it), and
---nonmatching --ld is ld's non-matching link, build/gta_sa_nonmatching.exe, which link7.py --nonmatching --check
-compares LINK's with.
+which try-func.py, bss-order.py, data-coverage.py, link7.py and ide.py read as they read ld's. With --nonmatching,
+it's link7.py --nonmatching's link of the non-matching build by LINK, in build/link7/gta_sa_nonmatching.exe, in the
+object order of the matching build's layout, so a matching build has to have been made first.
 
 --nonmatching links everything in src/, matching or not, with NONMATCHING defined, wherever it ends up, so what moves
-things around has to work: the import tables come from import libraries instead of imports.py's, the header is the linker's own, and there's nothing
+things around has to work: the import tables are LINK's, the header is the linker's own, and there's nothing
 to compare against. --fixes (only with --nonmatching) also defines GTA_FIXES: the fixes of PC's own bugs, which no
 matching build has (docs/decompiling.md, "Fixes (GTA_FIXES)").
 
@@ -99,13 +95,11 @@ import bisect
 import collections
 import contextlib
 import csv
-import glob
 import hashlib
 import os
 import re
 import shutil
 import struct
-import subprocess
 import sys
 import tempfile
 import threading
@@ -113,7 +107,6 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import coff
-import imports
 import libraries
 import thunks
 import vc7
@@ -126,25 +119,17 @@ OBJ = os.path.join(BUILD, "obj")
 OUTPUT = os.path.join(BUILD, "gta_sa.exe")
 # the same file, which try-func.py and the other tools take the original's bytes and labels from
 REFERENCE = os.path.join(BUILD, "gta_sa_original.exe")
-# the normal exe: LINK's own link, with no SecuROM pass nor any other of postlink.py's (with --ld, ld's link with
-# every pass but the SecuROM one, held to the compact exe outside the pass's slots)
+# the normal exe: LINK's own link, with no SecuROM pass nor any other of postlink.py's
 NORMAL_OUTPUT = os.path.join(BUILD, "gta_sa_normal.exe")
 REFERENCE_LINK = os.path.join(BUILD, "obj", "gta_sa.exe")
 TARGET = os.path.join(ROOT, "config", "gta_sa.sha256")
 MATCHING = "matching"
 DUAL = "dual"
 EQUIVALENT = "equivalent"
-NONMATCHING_OUTPUT = os.path.join(BUILD, "gta_sa_nonmatching.exe")
 HEADER = os.path.join(ROOT, "config", "pe-header.bin")
-IMPORT_DEFINITIONS = os.path.join(ROOT, "config", "imports")
-# the Ogg Vorbis SDK's import library
-VORBISFILE_LIBRARY = os.path.join(ROOT, "deps", "oggvorbis-win32sdk-1.0.1", "lib", "vorbisfile.lib")
-# Creative's EAX Unified import library: EAX.DLL by ordinal, EAXDirectSoundCreate8 at 6
-EAX_LIBRARY = os.path.join(ROOT, "deps", "eax-unified", "lib", "eax.lib")
-SDK_LIBRARIES = ["advapi32.lib", "gdi32.lib", "kernel32.lib", "ole32.lib", "user32.lib", "winmm.lib", "ws2_32.lib"]
 SCRIPT = os.path.join(BUILD, "gta_sa.ld")
 # the import thunks, which Microsoft's linker writes for an import library's functions, and thunks.py from
-# config/import-thunks.csv
+# config/import-thunks.csv for the script's layout (write_script)
 THUNK_OBJECT = os.path.join(OBJ, "import-thunks.obj")
 SRC_OBJ = os.path.join(BUILD, "src")
 DRAFT_OBJ = os.path.join(BUILD, "src-nonmatching")
@@ -596,13 +581,6 @@ _pch = {}
 _pch_lock = threading.RLock()
 # hand-written asm in src/, for the few functions that were assembly in the original, assembled as asm/ is
 ASM = ".asm"
-LINKER = "i686-w64-mingw32-ld"
-# --link7: LINK 7.0 links instead of LINKER (link_with_link7, link_nonmatching_with_link7). main() sets it; securom.py's
-# trial and check-relocation.py's moved link are LINK's own (link7.link_response's name, #4478)
-LINK7 = False
-# the switch-over (#3736, #4477, ROADMAP.md Phase 2): True makes LINK 7.0 build.py's link, and --ld ld's again until
-# #4478 retires it; ide.py follows it. True since LINK's link matches with no order but the sources' (#4475)
-LINK7_BY_DEFAULT = True
 # what deps/ has to hold, one file of each piece the build can't do without, and what that piece is: README.md's
 # "Getting started" says where each comes from. main() checks them before it starts, as ide.py does
 DEPS = [("deps/vc7/BIN/CL.EXE", "VS.NET 2002's cl 13"), ("deps/vc7/BIN/ML.EXE", "VS.NET 2002's ML 7"),
@@ -620,17 +598,13 @@ DEPS = [("deps/vc7/BIN/CL.EXE", "VS.NET 2002's cl 13"), ("deps/vc7/BIN/ML.EXE", 
         ("deps/eax-unified/lib/eax.lib", "Creative's EAX Unified eax.lib")]
 
 
-def missing_prerequisites(ld):
+def missing_prerequisites():
     """What a build needs and hasn't got, one line each (README.md, "Getting started"): deps/'s pieces, wine where
-    this isn't Windows, GNU ld if it links with ld, and capstone. Checked first, so that nothing is left to fail on
-    after minutes of compiling."""
+    this isn't Windows, and capstone. Checked first, so that nothing is left to fail on after minutes of compiling."""
     problems = [f"{path} is missing ({what})" for path, what in DEPS
                 if not os.path.exists(os.path.join(ROOT, *path.split("/")))]
     if not vc7.WINDOWS and not shutil.which("wine"):
         problems.append("wine isn't on the PATH: the compilers in deps/ are Windows programs")
-    if ld and not shutil.which(LINKER):
-        problems.append(f"{LINKER} isn't on the PATH: binutils for mingw-w64's i686 target (on Windows, MSYS2's "
-                        r"mingw-w64-cross-mingw32-binutils, with C:\msys64\opt\bin and C:\msys64\usr\bin on the PATH)")
     try:
         import capstone  # noqa: F401
     except ImportError:
@@ -639,12 +613,14 @@ def missing_prerequisites(ld):
 
 
 CODE_START = 0x401000
+# what the original's linker wrote itself, and LINK writes too, so that nothing of ours is linked there (#3736): the
+# debug directory and the CodeView record of /DEBUG (858380, 0x1c bytes, and 88df44, 0x6c with its padding, which
+# postlink.py zeroes as the original's are), the padding after DELAYIMP's "d3d9.dll" (884c39, 7 bytes, its 0x96 the
+# linker's buffer) and the zeros between the last .CRT$X* entry and the .data group, which LINK starts at 8a5a80
+# (8a5a4c, 0x34 bytes). asm/ had them for ld until #4478; the script gives each its room, for its layout's map
+LINKER_WRITTEN = {0x858380: 0x1c, 0x884c39: 0x7, 0x88df44: 0x6c, 0x8a5a4c: 0x34}
 LAUNCH_ATTEMPTS = 3
 LAUNCH_FAILURE = "ShellExecuteEx failed"
-LINK_FLAGS = [
-    "-m", "i386pe", "-nostdlib", "-T", SCRIPT, "--image-base=0x400000", "--section-alignment=0x1000",
-    "--file-alignment=0x200", "-e", "_CrtMain", "--subsystem", "windows:4.0", "--stack=0x200000", "--heap=0x200000",
-]
 SECTIONS = [
     (".text", 0x401000, ["text/"], [".text"]),
     ("_rwcseg", 0x857000, ["rwcseg/"], ["_rwcseg"]),
@@ -669,7 +645,6 @@ RESOURCE_OBJECT = os.path.join(OBJ, "gta_sa.res.obj")
 RESOURCE_NONMATCHING_FOLDER = os.path.join(BUILD, "rsrc-nonmatching")
 RESOURCE_NONMATCHING_OBJECT = os.path.join(OBJ, "gta_sa_nonmatching.res.obj")
 ALIGN_16 = 0x00500000
-IMPORT_SECTIONS = ".idata$2 .idata$3 .idata$4 .idata$5 .idata$6 .idata$7".split()
 DISCARDED = [".debug$S", ".debug$F", ".drectve", coff.UNUSED]
 ASSEMBLE_ATTEMPTS = 3
 
@@ -734,10 +709,6 @@ def store_in_cache(path, cached):
 def sources():
     with open(os.path.join(ROOT, "config", "link.txt")) as f:
         return [line.strip() for line in f if line.strip()]
-
-
-def nonmatching_sources():
-    return [path for path in sources() if not path.startswith("imports/")]
 
 
 def cached_object(path):
@@ -895,9 +866,10 @@ def compile_resources(nonmatching=False):
 
 def asm_files(files, placed):
     """What's still linked from asm/: not what's placed from src/, nor the import thunks (thunks.py), nor what's linked
-    from a library (libraries.py), nor the data config/data/ places, nor the resources (compile_resources)."""
+    from a library (libraries.py), nor the data config/data/ places, nor the resources (compile_resources), nor what
+    the linker writes (LINKER_WRITTEN)."""
     files = [path for path in files if path != RESOURCE_FILE]
-    replaced = set(placed) | set(thunks.read()) | set(read_data())
+    replaced = set(placed) | set(thunks.read()) | set(read_data()) | set(LINKER_WRITTEN)
     for row in placed.values():
         replaced.update(int(address, 16) for address in row["funclet_files"].split())
     slots = libraries.slots()
@@ -1742,7 +1714,7 @@ def slot_ends(starts, free):
     return scan
 
 
-def script_lines(files, placed, readies, fixed, padded, aliases, library_objects):
+def script_lines(files, placed, readies, aliases, library_objects):
     """The linker script: output sections with their contents in link order, and the names the two worlds call things.
     library_objects has the object of each library slot (libraries.write)."""
     funclet_starts = {int(row["funclets"], 16): row for row in placed.values() if row["funclets"]}
@@ -1751,7 +1723,7 @@ def script_lines(files, placed, readies, fixed, padded, aliases, library_objects
     }
     imported = thunks.read()
     thunk_object = os.path.relpath(THUNK_OBJECT, ROOT).replace(os.sep, "/")
-    library_rows = linked_library_rows(fixed)
+    library_rows = libraries.read()
     slots = libraries.slots(library_rows)
     slot_starts = sorted(slots)
     file_starts = sorted(int(os.path.basename(path)[:8], 16) for path in files)
@@ -1760,7 +1732,7 @@ def script_lines(files, placed, readies, fixed, padded, aliases, library_objects
     emitted = set()
     lines = ["SECTIONS", "{"]
     for name, address, prefixes, inputs in SECTIONS:
-        at = f" {address:#x}" if address and (fixed or address == CODE_START) else " ALIGN(0x1000)"
+        at = f" {address:#x}" if address else " ALIGN(0x1000)"
         lines.append(f"  {name}{at} : {{")
         here = [path for path in files if path.startswith(tuple(prefixes))]
         here_starts = [int(os.path.basename(path)[:8], 16) for path in here]
@@ -1773,7 +1745,6 @@ def script_lines(files, placed, readies, fixed, padded, aliases, library_objects
                 # (IDA took it for part of the one before) still has a section, a section of a member built without
                 # /Gy covers files, which then have nothing of their own, and a section can start inside one of those
                 # (LIBCMT's exsup3.obj, 8 bytes before __except_handler3, in 87ctran.obj's slot's last file)
-                # (check-relocation.py's paddings are 00000000_pad<n>, and say nothing of where the next file is)
                 # (the last file of a section stops at the next section's first, as the slots after it are that
                 # section's: nomemory.obj's _$E2 is .text's last file, LIBCMT's data starts .rdata)
                 end = ends(i)
@@ -1792,7 +1763,7 @@ def script_lines(files, placed, readies, fixed, padded, aliases, library_objects
                         lines += [f"    {base} = .;", f"    . = {base} + {size};"]
                         continue
                     obj = os.path.relpath(library_objects[slot], ROOT).replace(os.sep, "/")
-                    lines += placement(obj, libraries.section_name(slot), size * padded, fill)
+                    lines += placement(obj, libraries.section_name(slot), size, fill)
                 continue
             if not free[i]:
                 continue
@@ -1810,7 +1781,7 @@ def script_lines(files, placed, readies, fixed, padded, aliases, library_objects
                         lines += [f"    {base} = .;", f"    . = {base} + {int(row['size'])};"]
                         continue
                     last = path == here[-1] and row is rows[-1] and int(row["fill"], 16) == 0
-                    size = 0 if last else int(row["size"]) * padded
+                    size = 0 if last else int(row["size"])
                     lines += placement(readies[row["source"]], data_section_name(int(row["address"], 16)), size,
                                        row["fill"])
                 continue
@@ -1819,28 +1790,28 @@ def script_lines(files, placed, readies, fixed, padded, aliases, library_objects
                 # zeros at a section's end are left to the section's own, as the file only has those up to its file
                 # alignment and the rest is virtual (_rwProcessorForceSinglePrecision's slot runs to 858000, the file's
                 # _rwcseg to 857600)
-                size = 0 if path == here[-1] and int(row["fill"], 16) == 0 else int(row["size"]) * padded
+                size = 0 if path == here[-1] and int(row["fill"], 16) == 0 else int(row["size"])
                 lines += placement(readies[row["source"]], section_name(start), size, row["fill"])
             elif start in funclet_starts:
                 row = funclet_starts[start]
                 name = funclet_name(int(row["address"], 16))
-                lines += placement(readies[row["source"]], name, int(row["funclet_size"]) * padded, row["funclet_fill"])
+                lines += placement(readies[row["source"]], name, int(row["funclet_size"]), row["funclet_fill"])
             elif start in imported:
                 row = imported[start]
-                lines += placement(thunk_object, thunks.section_name(start), int(row["size"]) * padded, row["fill"])
+                lines += placement(thunk_object, thunks.section_name(start), int(row["size"]), row["fill"])
+            elif start in LINKER_WRITTEN:
+                # the linker's own bytes: their room, as nothing is linked there
+                base = f"__placed_{data_section_name(start)[1:]}"
+                lines += [f"    {base} = .;", f"    . = {base} + {LINKER_WRITTEN[start]};"]
             elif path == RESOURCE_FILE:
                 obj = os.path.relpath(RESOURCE_OBJECT, ROOT).replace(os.sep, "/")
-                # named as a placed function's start is, which check-relocation.py maps addresses by
+                # named as a placed function's start is
                 lines.append("    __placed_resources = .;")
                 lines += [f'    "{obj}"({section})' for section in inputs]
             elif start not in funclet_files:
                 # the same spelling as the response file's, or ld on Windows loads the object a second time
                 obj = os.path.relpath(object_path(path), ROOT).replace(os.sep, "/")
                 lines += [f'    "{obj}"({section})' for section in inputs]
-        lines.append("  }")
-    if not fixed:
-        lines.append("  .idata ALIGN(0x1000) : {")
-        lines += [f"    SORT(*)({section})" for section in IMPORT_SECTIONS]
         lines.append("  }")
     lines.append("  /DISCARD/ : { " + " ".join(f"*({section})" for section in DISCARDED) + " }")
     lines.append("}")
@@ -1862,26 +1833,18 @@ def script_lines(files, placed, readies, fixed, padded, aliases, library_objects
     return lines
 
 
-def linked_library_rows(fixed):
-    """The library rows a link places: in the non-matching build, not the import tables imports.py writes, as ld writes
-    its own from the import libraries there (the delay-load ones are still placed, as ld has none)."""
-    rows = libraries.read()
-    if fixed:
-        return rows
-    return {address: row for address, row in rows.items()
-            if (row["library"], row["member"]) != (imports.LIBRARY, imports.TABLES)}
-
-
 def draft_compile(rows, fixed):
     """Whether a file is compiled with NONMATCHING defined for a link: for a draft, and in the non-matching build, as
     before, for anything that isn't matching."""
     return any(row["status"] == "nonmatching" or (not fixed and row["status"] != MATCHING) for row in rows)
 
 
-def link_with_ld(files, output, placed, fixed, padded, extra=(), name="", as_matching=False, run=True):
-    """Links with a script made for this link, keeping a map of it next to the output. A link with a name has a script
-    and objects of its own, so that it doesn't take another link's. as_matching compiles the files as the matching
-    build does, wherever they go. Without run, everything is made but the link, and it returns the script."""
+def write_script(files, placed, name=""):
+    """The linker script of the matching build's layout, which ld linked by until #4478, for link7.write_layout's map
+    (link_with_link7): every file placed from compiled (into build/src for build.py's own run, a folder of the
+    process's own for another tool's: compile_folder) and readied, the script written, and a response file of its
+    objects next to it, whose LOAD lines the map has. A script with a name (securom.py's) has objects of its own, so
+    that it doesn't take another's. Returns the script's path."""
     readies = {}
     with_functions = {row["source"] for row in placed.values()}
     # a unit with only data (data_sources) is linked for its data alone; any other has to have a function placed
@@ -1897,13 +1860,13 @@ def link_with_ld(files, output, placed, fixed, padded, extra=(), name="", as_mat
         if row["source"] not in rows_of:
             sys.exit(f"{row['source']} has data in config/data/ but no function placed from it")
         data_of[row["source"]].append(row)
-    paths = compile_sources([(source, draft_compile(rows_of[source], fixed or as_matching)) for source in sources])
+    paths = compile_sources([(source, draft_compile(rows_of[source], True)) for source in sources])
     # read once, as every object would read all of them again
     aliases = read_rows(ALIASES)
     contested = contested_aliases(aliases)
     aliased = {row["name"] for row in aliases}
     for source in sources:
-        nonmatching = draft_compile(rows_of[source], fixed or as_matching)
+        nonmatching = draft_compile(rows_of[source], True)
         path = paths[source, nonmatching]
         if not path:
             sys.exit(f"{source} didn't compile")
@@ -1912,60 +1875,47 @@ def link_with_ld(files, output, placed, fixed, padded, extra=(), name="", as_mat
                              aliased)
         readies[source] = os.path.relpath(ready, ROOT).replace(os.sep, "/")
     os.makedirs(OBJ, exist_ok=True)
-    library_objects = libraries.write(linked_library_rows(fixed))
+    library_objects = libraries.write(libraries.read())
     script = SCRIPT[:-3] + (f"_{name}" if name else "") + ".ld"
     with open(script, "w") as f:
-        f.write("\n".join(script_lines(files, placed, readies, fixed, padded, aliases, library_objects)) + "\n")
+        f.write("\n".join(script_lines(files, placed, readies, aliases, library_objects)) + "\n")
     objects = [os.path.relpath(object_path(path), ROOT).replace(os.sep, "/") for path in asm_files(files, placed)]
-    objects.append(os.path.relpath(thunks.write(THUNK_OBJECT, decorated=fixed), ROOT).replace(os.sep, "/"))
+    objects.append(os.path.relpath(thunks.write(THUNK_OBJECT), ROOT).replace(os.sep, "/"))
     if RESOURCE_FILE in files:
         objects.append(os.path.relpath(compile_resources(), ROOT).replace(os.sep, "/"))
     objects += sorted({os.path.relpath(path, ROOT).replace(os.sep, "/") for path in library_objects.values()})
     rsp = script[:-3] + ".rsp"
     with open(rsp, "w") as f:
         f.write("\n".join(objects + sorted(readies.values())) + "\n")
-    if not run:
-        return script
-    flags = [script if flag == SCRIPT else flag for flag in LINK_FLAGS]
-    result = subprocess.run(
-        [LINKER, *flags, "-Map", output[:-4] + ".map", "-o", output, f"@{rsp}", *extra],
-        cwd=ROOT, capture_output=True, text=True,
-    )
-    print(tail(result.stdout, 1500) + tail(result.stderr, 1500), end="")
-    if fixed:
-        # the map is left as it was, which --accept can't go by
-        if result.returncode:
-            open(LINK_FAILED, "w").close()
-        elif os.path.exists(LINK_FAILED):
-            os.remove(LINK_FAILED)
-    if result.returncode:
-        sys.exit("link failed")
+    return script
 
 
-def link(files, placed, linked, output, name="", rewritten=None, compact=None):
-    """A matching build: linked, and given what no linker gives by tools/postlink.py's passes (the dump's IAT, the
-    SecuROM pass over rewritten's functions, the game's headers, the file's end). Returns why the SecuROM pass couldn't
-    rewrite a function, for those it couldn't."""
+def link(files, placed, output, rewritten=None, compact=None):
+    """A matching build: LINK's link from link/gta_sa.rsp (link_with_link7), given what no linker gives by
+    tools/postlink.py's passes (the dump's IAT, the SecuROM pass over rewritten's functions, the game's headers, the
+    file's end). Returns why the SecuROM pass couldn't rewrite a function, for those it couldn't. A link that fails
+    leaves LINK_FAILED, so that try-func.py doesn't trust labels from an earlier one."""
     import postlink
 
-    if LINK7:
-        if name:
-            sys.exit(f"--link7 links the matching build only, not {name}'s trial link")
+    try:
         image, image_map = link_with_link7(files, placed)
-        # folders: where the SecuROM pass finds the objects of the functions it rewrites, as LINK's map doesn't name ld's
-        return postlink.run(image, image_map, output, rewritten, compact, folders=[SRC_OBJ])
-    link_with_ld(files, linked, placed, True, True, ["-s"], name)
-    return postlink.run(linked, linked[:-4] + ".map", output, rewritten, compact)
+    except SystemExit:
+        open(LINK_FAILED, "w").close()
+        raise
+    if os.path.exists(LINK_FAILED):
+        os.remove(LINK_FAILED)
+    # folders: where the SecuROM pass finds the objects of the functions it rewrites, to size their code
+    return postlink.run(image, image_map, output, rewritten, compact, folders=[SRC_OBJ])
 
 
 def link_with_link7(files, placed):
-    """--link7: the matching link by LINK 7.0 (link7.py) instead of ld, from the checked-in response file
-    (link/gta_sa.rsp, link7.link_response, #4816). Returns LINK's exe and its map."""
+    """The matching link by LINK 7.0 (link7.py), from the checked-in response file (link/gta_sa.rsp,
+    link7.link_response, #4816). Returns LINK's exe and its map."""
     import link7
 
-    # not for the link: the script's layout where ld's map would be, for the tools that read it (try-func.py,
-    # bss-order.py ...), written before the link so that a failed link leaves no ld map of an earlier build
-    script = link_with_ld(files, None, placed, True, True, run=False)
+    # not for the link: the script's layout where ld's map was, for the tools that read it (try-func.py,
+    # bss-order.py ...), written before the link so that a failed link leaves no map of an earlier build
+    script = write_script(files, placed)
     left = link7.write_layout(script, REFERENCE_LINK[:-4] + ".map")
     if left:
         sys.exit(f"link7.write_layout couldn't work out {left} of the script's names")
@@ -1974,36 +1924,15 @@ def link_with_link7(files, placed):
 
 
 def link_nonmatching_with_link7():
-    """--nonmatching --link7: the non-matching build linked by LINK 7.0 (link7.py --nonmatching), in the object order
-    of the matching build's layout (build/obj/gta_sa.map, ld's map or write_layout's). Returns LINK's exe."""
+    """--nonmatching: the non-matching build linked by LINK 7.0 (link7.py --nonmatching), in the object order of the
+    matching build's layout (build/obj/gta_sa.map, write_layout's). Returns LINK's exe."""
     import link7
 
     if not os.path.exists(link7.MAP):
         sys.exit(f"{os.path.relpath(link7.MAP, ROOT)} is missing: the non-matching link by LINK takes its object order "
-                 "from the matching build's, so run tools/build.py (or build.py --link7) once first")
+                 "from the matching build's, so run tools/build.py once first")
     link7.link(nonmatching=True)
     return link7.NONMATCHING_OUTPUT
-
-
-def import_libraries():
-    """Makes import libraries for the DLLs no SDK has, and returns what to link against."""
-    libraries = []
-    for path in sorted(glob.glob(os.path.join(IMPORT_DEFINITIONS, "*.def"))):
-        library = os.path.basename(path)[:-4] + ".lib"
-        vc7.run("LIB.EXE", ["/NOLOGO", "/MACHINE:X86", f"/DEF:{vc7.winpath(path)}", f"/OUT:{library}"], OBJ)
-        if not os.path.exists(os.path.join(OBJ, library)):
-            sys.exit(f"no import library for {path}")
-        libraries.append(os.path.join(OBJ, library))
-    sdk = os.path.join(vc7.VC7, "PLATFORMSDK", "lib")
-    found = {name.lower(): name for name in os.listdir(sdk)}
-    return libraries + [os.path.join(sdk, found[library]) for library in SDK_LIBRARIES] + [VORBISFILE_LIBRARY, EAX_LIBRARY]
-
-
-def link_nonmatching(files, output, placed=None, padded=False, as_matching=False):
-    placed = read_placed(True) if placed is None else placed
-    link_with_ld(files, output, placed, False, padded, ["--disable-reloc-section", *import_libraries()],
-                 as_matching=as_matching)
-    return output
 
 
 def compare(output, target, expected):
@@ -2064,36 +1993,31 @@ def describe_offsets(image, offsets, limit=8):
 
 
 def main():
-    global SHARED, LINK7
+    global SHARED
     # the link reads build/src and its siblings, which only this compiles into
     SHARED = True
-    LINK7 = "--link7" in sys.argv or (LINK7_BY_DEFAULT and "--ld" not in sys.argv)
+    if "--ld" in sys.argv:
+        sys.exit("--ld is gone: GNU ld's link was retired (#4478), and build.py links with LINK 7.0")
     if "--no-pch" in sys.argv:
         os.environ[PCH_VARIABLE] = "0"
-    problems = missing_prerequisites(ld=not LINK7)
+    problems = missing_prerequisites()
     if problems:
         sys.exit("\n".join(problems + ["the toolchain isn't all there: README.md's \"Getting started\" says where "
                                         "each piece comes from"]))
     nonmatching = "--nonmatching" in sys.argv
     fixes_requested(sys.argv)
-    files = nonmatching_sources() if nonmatching else sources()
     if nonmatching:
-        placed = read_placed(True)
-        if LINK7:
-            # LINK links the matching build's objects of asm/ (its layout's), which that build assembled, and
-            # link7.py compiles src/ for it
-            exe = link_nonmatching_with_link7()
-            # its symbols file, from LINK's map (#4750)
-            import linksymbols
+        # LINK links the matching build's objects of asm/ (its layout's), which that build assembled, and link7.py
+        # compiles src/ for it
+        exe = link_nonmatching_with_link7()
+        # its symbols file, from LINK's map (#4750)
+        import linksymbols
 
-            if not linksymbols.run(exe):
-                sys.exit(1)
-            print(f"built {os.path.relpath(exe, ROOT)}")
-            return
-        if "--link-only" not in sys.argv:
-            assemble(asm_files(files, placed))
-        print(f"built {link_nonmatching(files, NONMATCHING_OUTPUT, placed)}")
+        if not linksymbols.run(exe):
+            sys.exit(1)
+        print(f"built {os.path.relpath(exe, ROOT)}")
         return
+    files = sources()
     compact_only = "--compact" in sys.argv
     import securom
 
@@ -2116,7 +2040,7 @@ def main():
     if "--link-only" not in sys.argv:
         assemble(common)
     compact = read_original()
-    failed = link(files, placed, REFERENCE_LINK, REFERENCE, rewritten=rewritten, compact=compact)
+    failed = link(files, placed, REFERENCE, rewritten=rewritten, compact=compact)
     for address, why in sorted(failed.items()):
         print(f"the SecuROM pass can't rewrite {address:x}: {why}")
     matches = compare(REFERENCE, TARGET, read_original) and not failed
@@ -2147,31 +2071,14 @@ def main():
 
 
 def normal(rewritten):
-    """The normal exe, from the link the compact exe was made of. LINK's is the normal exe as it is, with none of
-    postlink.py's passes and no check (the user's ruling of 2026-12-02, #4822). ld's (--ld) gets every pass of
-    postlink.py's but the SecuROM one, and has to be the compact exe's bytes outside the pass's slots
-    (postlink.check_normal). Whether it's made."""
-    import postlink
+    """The normal exe, from the link the compact exe was made of: LINK's, as it is, with none of postlink.py's passes
+    and no check (the user's ruling of 2026-12-02, #4822). Whether it's made."""
+    import link7
 
-    if LINK7:
-        import link7
-
-        shutil.copyfile(link7.OUTPUT, NORMAL_OUTPUT)
-        print(f"{os.path.relpath(NORMAL_OUTPUT, ROOT)} is LINK's own link, with none of postlink.py's passes")
-        return True
-    image, image_map = REFERENCE_LINK, REFERENCE_LINK[:-4] + ".map"
-    postlink.run(image, image_map, NORMAL_OUTPUT, None)
-    problems, inside, touched = postlink.check_normal(NORMAL_OUTPUT, REFERENCE,
-                                                      postlink.securom_slots(image_map, rewritten, [SRC_OBJ]))
-    for problem in problems:
-        print(problem)
-    if problems:
-        print(f"{os.path.relpath(NORMAL_OUTPUT, ROOT)} isn't {os.path.relpath(REFERENCE, ROOT)}'s bytes outside the "
-              "SecuROM pass's slots")
-        return False
-    print(f"{os.path.relpath(NORMAL_OUTPUT, ROOT)} is {os.path.relpath(REFERENCE, ROOT)}'s bytes but in {touched} of "
-          f"the SecuROM pass's {len(rewritten)} slots ({inside} bytes), with none of the pass")
+    shutil.copyfile(link7.OUTPUT, NORMAL_OUTPUT)
+    print(f"{os.path.relpath(NORMAL_OUTPUT, ROOT)} is LINK's own link, with none of postlink.py's passes")
     return True
+
 
 if __name__ == "__main__":
     main()

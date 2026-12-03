@@ -10,7 +10,7 @@ Every solution has two configurations (the user's, 2026-12-02):
   and config/libraries.csv, an item and command per unit, compiled in parallel, then LIB, LINK, the patcher
   (tools/postlink/postlink.c, built there too) and the SecuROM pass (securom.py, the one Python step). VS2005's
   VCBuild has no MSBuild targets: there gtasa is a Makefile (NMake) project that runs tools/ide.py through
-  ide/ide.cmd: build.py's matching build, linked by LINK 7.0 (build.LINK7_BY_DEFAULT, #3736, #4477). VS.NET 2002
+  ide/ide.cmd: build.py's matching build, linked by LINK 7.0 (#3736, #4477). VS.NET 2002
   compiles the game and RenderWare itself (#3739).
 - **Normal** (Win32 and x64): a native project of the IDE's own compiler (VS2005's VC8, VS2010's VC10, the installed
   Visual Studio's in vs2025): the game's files, RenderWare's, libpng's, zlib's, libjpeg's and Ogg Vorbis's (libogg and
@@ -34,8 +34,7 @@ gtasa is the game (Matching's Makefile, Normal's exe); renderware, zlib, libpng,
 Normal's static libraries, which the solution's Matching doesn't build.
 
 Run it again whenever a file of src/ is added, removed or renamed, and commit what changes. --check writes nothing and
-exits 1 if any of them isn't what it would write. The output only depends on the file list, thirdparty/ and
-build.LINK7_BY_DEFAULT, as the GUIDs are made from fixed names, so it's the same on any machine.
+exits 1 if any of them isn't what it would write. The output only depends on the file list and thirdparty/, as the GUIDs are made from fixed names, so it's the same on any machine.
 """
 import collections
 import os

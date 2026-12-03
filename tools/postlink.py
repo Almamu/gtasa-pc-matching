@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""The passes that make a linked executable the game's, in order, on any link: LINK 7.0's (build.py, #3737) or ld's.
+"""The passes that make LINK 7.0's link of the game (build.py, #3737) the compact exe, in order.
 
-usage: postlink.py IN_EXE MAP OUT_EXE [--normal COMPACT_EXE] [--objects DIR]... [--compact] [--keep-going]
+usage: postlink.py IN_EXE MAP OUT_EXE [--objects DIR]... [--compact] [--keep-going]
        postlink.py --regenerate
        postlink.py --check [LINKED_EXE]
 
@@ -11,21 +11,21 @@ it with its own cl 13), and the SecuROM pass, securom.py, the one Python post-bu
 checked in, config/postlink/ (iat.txt, delay-names.txt) and config/pe-header.bin, and runs:
 
 1. **iat**: the dump's IAT, config/import-tables.csv's `dumped` values, over the linker's, each slot checked to be the
-   same import (iat.py's check). ld's matching link has imports.py's IAT, those values, already.
+   same import (iat.py's check).
 2. **delay names**: the padding of the delay-load hint/name table, the two bytes after the odd-length names, which
    are what was in the original's linker's buffer (LINK 7.0 writes `R` or `*`), as
-   config/libraries/imports-padding.csv has them. ld's link has imports.py's table, with them, already.
+   config/libraries/imports-padding.csv has them.
 3. **debug records**: LINK 7.0's /DEBUG records, the debug directory and the CodeView record, zeroed as the original's
-   are. ld's link has none.
+   are.
 4. **header**: the game's headers, config/pe-header.bin, which the dump has and no linker writes. They describe the
    original's layout: where the link's sections aren't at the same addresses, it says so, as the result can't be
    the game's.
-5. **truncate**: the file ends where the game's headers say its last section does, which drops the uninitialised data
-   ld writes into the file. LINK doesn't write it.
+5. **truncate**: the file ends where the game's headers say its last section does (ld wrote the uninitialised data
+   into the file until #4478; LINK doesn't).
 
 Then **securom** (securom.py): SecuROM's re-encoding of the dual and equivalent functions config/securom.csv passes,
-for the compact exe only. It needs each one's address and how much of its slot is cl's code. ld's map has its
-`.f<address>` section. LINK's map only has its symbol and object, so the size is its COMDAT's code (coff.code_size) in
+for the compact exe only. It needs each one's address and how much of its slot is cl's code. LINK's map only has its
+symbol and object, so the size is its COMDAT's code (coff.code_size) in
 that object, found in the --objects folders by the map's name for it: build.py's stem (src_Game_..._File.obj), the
 file's own (File.obj, as an IDE names it), or a library member's name (game:File.obj). A public function is taken from
 whichever object LINK kept its COMDAT from, another file's inline copy too. Where the map has a function elsewhere than
@@ -44,19 +44,14 @@ named (build.py does this; it means nothing where functions moved). The result i
 and the exit status is 1 if it isn't that or a pass failed. A pass that refuses the link (the iat, where its IAT isn't
 the original's imports in their order) stops it, or with --keep-going is left out, said so, and the rest run.
 
-The normal exe (--normal COMPACT_EXE) is the same link with every pass but the SecuROM one: each dual and equivalent
-function is cl's code as the link has it, padded to its slot as the linker pads it, with none of SecuROM's sequences or
-tails from asm/securom/. It's only for ld's link (build.py --ld), which isn't an exe without the passes: LINK's link
-is the normal exe as it is, with no pass (the user's ruling of 2026-12-02, #4822). Its check (check_normal) is that
-it's COMPACT_EXE's bytes everywhere outside the slots the SecuROM pass writes in the compact exe (each function's
-config/functions.csv size, where the link has it). The exit status is 1 on any other byte that differs.
+The normal exe is LINK's link as it is, with no pass (the user's ruling of 2026-12-02, #4822). ld's link wasn't an
+exe without the passes, so until #4478 its normal exe had every pass but the SecuROM one and a check (--normal).
 
-tools/build.py runs the passes through run() on its link for the compact exe, and with --ld for the normal one too. The
-patcher runs natively on Windows and through wine elsewhere, so this runs as a Visual Studio post-build step on Windows
-as it does here (ide/README.md).
+tools/build.py runs the passes through run() on its link for the compact exe. The patcher runs natively on Windows
+and through wine elsewhere, so this runs as a Visual Studio post-build step on Windows as it does here
+(ide/README.md).
 """
 import argparse
-import bisect
 import hashlib
 import os
 import re
@@ -86,12 +81,6 @@ PATCHER_CL_FLAGS = ["/nologo", "/O2", "/W4", "/c"]
 PATCHER_LINK_FLAGS = ["/NOLOGO", "/SUBSYSTEM:CONSOLE"]
 # a symbol of LINK's map: section:offset, name, address, f for a function, and the object (or lib:member)
 LINK_SYMBOL = re.compile(r"^ [0-9a-f]{4}:[0-9a-f]{8}\s+(\S+)\s+([0-9a-f]{8}) (?:f )?(?:i )?\s*(\S+)$")
-
-
-def is_link_map(path):
-    """Whether a map is LINK's (it starts with the image's name and its timestamp), not ld's."""
-    with open(path, errors="replace") as f:
-        return any(line.startswith(" Timestamp is") for line, _ in zip(f, range(8)))
 
 
 def link_functions(path):
@@ -154,7 +143,7 @@ def sections(data):
 
 def layout_differences(linked):
     """The game's sections the link has elsewhere, or not at all. A section of the link's that the game's headers
-    haven't is ld's .bss and .reloc, which the game's .data takes in and the file doesn't have."""
+    haven't would be one the game hasn't got."""
     with open(linked, "rb") as f:
         ours = sections(f.read(0x1000))
     with open(build.HEADER, "rb") as f:
@@ -181,8 +170,7 @@ def delay_names(output):
     """Writes the delay-load hint/name table's padding over the link's (#3736). The table (d3d9's, DINPUT8's and
     DDRAW's names; DSOUND's are by ordinal) pads each odd-length entry to an even length with one byte the linker
     doesn't set: the original has `d` and `l` there, LINK 7.0 `R` in one link and `*` in another, so it's what was in
-    the linker's buffer, not anything an input says, and config/libraries/imports-padding.csv has it. ld's link has
-    imports.py's table, with those bytes, and is left as it is.
+    the linker's buffer, not anything an input says, and config/libraries/imports-padding.csv has it.
     Returns what it did; exits if the link's table isn't imports.py's but for those bytes, or isn't there once."""
     data, pads = imports.delay_names()
     with open(output, "rb") as f:
@@ -204,7 +192,7 @@ def debug_records(output):
     """Zeroes the link's /DEBUG records, as the original's are (#3736): the debug directory, which LINK 7.0 puts first
     in the .rdata group (858380, 0x1c bytes), and what its entries point to, the CodeView record (RSDS, the GUID, the
     age and the PDB's path, 88df44, 0x6c with its padding). The header pass gives the game's data directory, which has
-    no debug directory. ld's link has none, so it changes nothing there. Returns what it did."""
+    no debug directory. Returns what it did."""
     with open(output, "rb") as f:
         image = bytearray(f.read())
     pe = struct.unpack_from("<I", image, 0x3c)[0]
@@ -360,14 +348,12 @@ def securom_pass(output, path_map, rewritten, compact, folders, log):
 
     if not rewritten:
         return {}
-    if is_link_map(path_map):
-        at, sizes = link_layout(path_map, rewritten, folders)
-        moved = sum(at[address] != address for address in at)
-        if moved:
-            log(f"{moved} of the SecuROM pass's {len(rewritten)} functions are elsewhere than the original's "
-                "address: the pass rewrites them there")
-        return securom.apply(output, None, rewritten, securom.function_sizes(), compact, moves=at.get, sizes=sizes)
-    return securom.apply(output, path_map, rewritten, securom.function_sizes(), compact)
+    at, sizes = link_layout(path_map, rewritten, folders)
+    moved = sum(at[address] != address for address in at)
+    if moved:
+        log(f"{moved} of the SecuROM pass's {len(rewritten)} functions are elsewhere than the original's "
+            "address: the pass rewrites them there")
+    return securom.apply(output, rewritten, securom.function_sizes(), sizes, compact, moves=at.get)
 
 
 def run(linked, path_map, output, rewritten, compact=None, folders=(), log=print, keep_going=False, header=True,
@@ -418,53 +404,6 @@ def check_patcher(linked):
     return False
 
 
-def securom_slots(path_map, rewritten, folders=()):
-    """Where the SecuROM pass writes in the compact exe: each of rewritten's functions' slot, its config/functions.csv
-    size, at the address the link has it (link_layout's for LINK's map, the original's for ld's), as sorted
-    (start, end, original address). A function LINK's map doesn't place has none."""
-    import securom
-
-    sizes = securom.function_sizes()
-    at = link_layout(path_map, rewritten, folders)[0] if is_link_map(path_map) else {a: a for a in rewritten}
-    return sorted((at[a], at[a] + sizes[a], a) for a in rewritten if a in at)
-
-
-def check_normal(normal, compact, slots):
-    """The normal exe's check: it's the compact exe's bytes but inside slots (securom_slots), by design, as nothing
-    else of the two differs. Returns the problems (empty if it passes), the number of bytes that differ inside the slots
-    and how many of the slots they're in."""
-    with open(normal, "rb") as f:
-        ours = f.read()
-    with open(compact, "rb") as f:
-        theirs = f.read()
-    if len(ours) != len(theirs):
-        return [f"it's {len(ours)} bytes, and {os.path.relpath(compact, ROOT)} {len(theirs)}"], 0, 0
-    ranges = build.file_ranges(theirs)
-    starts = [start for start, _, _ in slots]
-    inside, touched, outside = 0, set(), []
-    block = 1 << 12
-    for base in range(0, len(ours), block):
-        if ours[base:base + block] == theirs[base:base + block]:
-            continue
-        for offset in range(base, min(base + block, len(ours))):
-            if ours[offset] == theirs[offset]:
-                continue
-            address = next((start + offset - raw for start, end, raw in ranges if raw <= offset < raw + end - start),
-                           None)
-            i = bisect.bisect_right(starts, address) - 1 if address is not None else -1
-            if i >= 0 and address < slots[i][1]:
-                inside += 1
-                touched.add(slots[i][2])
-            else:
-                outside.append(offset)
-    if not outside:
-        return [], inside, len(touched)
-    problems = [f"{len(outside)} bytes differ from {os.path.relpath(compact, ROOT)} outside the SecuROM pass's "
-                f"{len(slots)} slots, the first at file offsets {[hex(i) for i in outside[:8]]}"]
-    problems += [f"  {where}" for where in build.describe_offsets(ours, outside)]
-    return problems, inside, len(touched)
-
-
 def main():
     if "--regenerate" in sys.argv[1:2]:
         regenerate(True)
@@ -482,7 +421,6 @@ def main():
     parser.add_argument("linked")
     parser.add_argument("map")
     parser.add_argument("output")
-    parser.add_argument("--normal", metavar="COMPACT_EXE")
     parser.add_argument("--objects", action="append", default=[])
     parser.add_argument("--compact", action="store_true")
     parser.add_argument("--keep-going", action="store_true")
@@ -490,17 +428,6 @@ def main():
     import securom
 
     rewritten = securom.linked(securom.read_table())
-    if options.normal:
-        run(options.linked, options.map, options.output, None, keep_going=options.keep_going)
-        problems, inside, touched = check_normal(options.output, options.normal,
-                                                 securom_slots(options.map, rewritten, options.objects))
-        for problem in problems:
-            print(problem)
-        if problems:
-            sys.exit(f"{options.output} isn't {options.normal}'s bytes outside the SecuROM pass's slots")
-        print(f"{options.output} is {options.normal}'s bytes but in {touched} of the SecuROM pass's {len(rewritten)} "
-              f"slots ({inside} bytes)")
-        return
     failed = run(options.linked, options.map, options.output, rewritten,
                  build.read_original() if options.compact else None, options.objects, keep_going=options.keep_going)
     for address, why in sorted(failed.items()):

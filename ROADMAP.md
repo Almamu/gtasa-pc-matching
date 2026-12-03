@@ -127,6 +127,14 @@ generated linker script, and several post-link passes. The goal is a build that 
   - The non-matching configuration links with LINK: `tools/link7.py --nonmatching` (plain object order, nothing
     placed, no SecuROM pass, no unresolved names), and `--check` compares it with ld's non-matching exe (#3749): every
     input section the same but for pointers that moved, which is a check before each pull request (#3757).
+  - **GNU ld retired (lk6, 2026-12-03, #4478).** securom.py's trial and check-relocation.py's moved link are LINK's
+    (`link7.link_response(name=...)`, the moved one with a padding object after each object of the response file);
+    `build.py --ld`, `link7.py --nonmatching --check` (the comparison with ld's non-matching exe), postlink.py's
+    `--normal` check and ld's map readers went, and so did binutils from devenv.nix, nix/ci-shell.nix and README's
+    toolchain. `link7.py --check-response` is the gate in their place. asm/'s four files of the linker's own bytes
+    (858380, 884c39, 88df44, 8a5a4c) are rooms of build.py's script (`LINKER_WRITTEN`). The script itself stays, with
+    thunks.py's thunks and imports.py's tables in it, for its layout's map (build/obj/gta_sa.map), which try-func.py,
+    linksymbols.py and link7.py read: reading LINK's own /MAP instead is the next step (#4869).
 - Reduce the post-link passes (the SecuROM step, the import table) to what an IDE can run as a post-build step.
   **Done as one step (2026-11-23, #3737; [ide/README.md](ide/README.md#the-post-build-step)):** `tools/postlink.py
   IN_EXE MAP OUT_EXE [--normal COMPACT_EXE]` runs the passes in order on any linked exe and its map, ld's or LINK's:
