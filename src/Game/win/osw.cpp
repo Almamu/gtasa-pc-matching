@@ -607,17 +607,42 @@ HRESULT ddrawGetAvailableVidMem(LPDWORD total, LPDWORD available)
     DDSCAPS2 caps;
     HRESULT hr;
 
+#if defined(GTA_PORT) && defined(_WIN64)
+    // the ports' (#4900): DirectDrawCreateEx from DDRAW.DLL at run time, as GetDirectXVersion gets it, so that x64
+    // links no ddraw.lib (Windows SDK 7.0A/7.1, VS2010's, and the DirectX SDK have no x64 one)
+    typedef HRESULT(WINAPI * DirectDrawCreateExFunc)(GUID *, void **, REFIID, IUnknown *);
+    HINSTANCE ddrawDll = LoadLibraryA("DDRAW.DLL");
+    DirectDrawCreateExFunc create;
+
+    if (!ddrawDll)
+    {
+        return E_FAIL;
+    }
+
+    create = (DirectDrawCreateExFunc)GetProcAddress(ddrawDll, "DirectDrawCreateEx");
+    hr = create ? create(NULL, (void **)&ddraw, IID_IDirectDraw7, NULL) : E_FAIL;
+
+    if (FAILED(hr))
+    {
+        FreeLibrary(ddrawDll);
+        return hr;
+    }
+#else
     hr = DirectDrawCreateEx(NULL, (void **)&ddraw, IID_IDirectDraw7, NULL);
 
     if (FAILED(hr))
     {
         return hr;
     }
+#endif
 
     ZeroMemory(&caps, sizeof(caps));
     caps.dwCaps = DDSCAPS_VIDEOMEMORY;
     hr = ddraw->GetAvailableVidMem(&caps, total, available);
     ddraw->Release();
+#if defined(GTA_PORT) && defined(_WIN64)
+    FreeLibrary(ddrawDll);
+#endif
 
     return hr;
 }

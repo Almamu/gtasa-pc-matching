@@ -129,14 +129,27 @@ WIN32_LIBRARY_FOLDERS = [r"deps\dx90bsdk\sdk\Lib", r"deps\eax-unified\lib",
                          r"deps\qt6sdk\QT6 SDK (Win)\Interfaces & Libraries\QTDevWin\Libraries"]
 PLATFORM_LIBRARIES = {"Win32": WIN32_LIBRARIES, "x64": ["d3dx9.lib"]}
 PLATFORM_LIBRARY_FOLDERS = {"Win32": WIN32_LIBRARY_FOLDERS, "x64": [D3DX43 + r"\release\lib\x64"]}
+# vs2010's x64 (#4900): Windows SDK 7.0A and 7.1, VS2010's, have no x64 dxguid.lib, which the DirectX SDK (June 2010)
+# has in its Lib\x64. DXSDK_DIR is the folder its setup names in the environment variable of that name (with a final
+# backslash), here defaulting to where setup puts it; after the IDE's LibraryPath, so that only what the Windows SDK
+# hasn't got comes from it. vs2025's Windows 10/11 SDK has both
+DXSDK_DIR_DEFAULT = "$(ProgramFiles)\\Microsoft DirectX SDK (June 2010)\\"
+VS2010_X64_LIBRARY_PATH = "$(LibraryPath);$(DXSDK_DIR)Lib\\x64"
 # x64's files left out
 X64_EXCLUDED = []
 # loaded when first called, as the original has them (link7.py's /DELAYLOAD)
 DELAY_LOADED = ["d3d9.dll", "dinput8.dll", "dsound.dll", "ddraw.dll"]
+# x64 links no ddraw.lib (#4900): Windows SDK 7.0A/7.1 and the DirectX SDK have no x64 one, and the ports' osw.cpp gets
+# DirectDrawCreateEx from DDRAW.DLL at run time, as GetDirectXVersion does
+X64_LEFT_OUT = ["ddraw.lib", "ddraw.dll"]
 
 
 def libraries_of(platform):
-    return NORMAL_LIBRARIES + PLATFORM_LIBRARIES[platform]
+    return [n for n in NORMAL_LIBRARIES + PLATFORM_LIBRARIES[platform] if platform != "x64" or n not in X64_LEFT_OUT]
+
+
+def delay_loaded(platform):
+    return [n for n in DELAY_LOADED if platform != "x64" or n not in X64_LEFT_OUT]
 
 
 def guid(name):
@@ -300,6 +313,9 @@ def vcxproj(project, folder_name):
         out.append("  </PropertyGroup>")
     out += ['  <Import Project="$(VCTargetsPath)\\Microsoft.Cpp.props" />', '  <ImportGroup Label="ExtensionSettings">',
             "  </ImportGroup>", '  <PropertyGroup Label="UserMacros" />']
+    if project.kind == "Application":
+        out += ["  <PropertyGroup>", f"    <DXSDK_DIR Condition=\"'$(DXSDK_DIR)'==''\">{escape(DXSDK_DIR_DEFAULT)}</DXSDK_DIR>",
+                "  </PropertyGroup>"]
     for c, p in configurations:
         out.append(f"  <PropertyGroup {condition(c, p)}>")
         if c == MATCHING:
@@ -329,6 +345,8 @@ def vcxproj(project, folder_name):
             ]
             if project.kind == "Application":
                 properties += [("TargetName", "gta_sa"), ("LinkIncremental", "false")]
+                if p == "x64":
+                    properties.append(("LibraryPath", VS2010_X64_LIBRARY_PATH))
         if project.kind == "Application":
             properties += [("LocalDebuggerWorkingDirectory", from_project(GAME)),
                            ("DebuggerFlavor", "WindowsLocalDebugger")]
@@ -364,7 +382,7 @@ def vcxproj(project, folder_name):
                     ("AdditionalDependencies", ";".join(libs) + ";%(AdditionalDependencies)"),
                     ("AdditionalLibraryDirectories",
                      ";".join(from_project(path) for path in folders) + ";%(AdditionalLibraryDirectories)"),
-                    ("DelayLoadDLLs", ";".join(DELAY_LOADED) + ";%(DelayLoadDLLs)")]
+                    ("DelayLoadDLLs", ";".join(delay_loaded(p)) + ";%(DelayLoadDLLs)")]
             if p == "Win32":
                 # DirectX 9.0b's, EAX's and QuickTime's libraries have no safe exception handler tables
                 link.append(("ImageHasSafeExceptionHandlers", "false"))
@@ -556,7 +574,7 @@ def vcproj(project, folder_name="vs2005"):
             if project.kind == "Application":
                 # the solution's libraries by name from $(OutDir), where they're built: VCBuild 8 doesn't link a
                 # solution dependency's library as the IDE does (#4839), and LINK takes a library once
-                libs = [f"{name}.lib" for name in project.references] + NORMAL_LIBRARIES + PLATFORM_LIBRARIES[p]
+                libs = [f"{name}.lib" for name in project.references] + libraries_of(p)
                 folders = PLATFORM_LIBRARY_FOLDERS[p]
                 tools += tool("VCResourceCompilerTool", [("PreprocessorDefinitions", "NONMATCHING")])
                 tools += tool("VCLinkerTool", [
@@ -564,7 +582,7 @@ def vcproj(project, folder_name="vs2005"):
                     ("OutputFile", "$(OutDir)\\gta_sa.exe"),
                     ("LinkIncremental", "1"),
                     ("AdditionalLibraryDirectories", ";".join(["$(OutDir)"] + [from_project(path) for path in folders])),
-                    ("DelayLoadDLLs", ";".join(DELAY_LOADED)),
+                    ("DelayLoadDLLs", ";".join(delay_loaded(p))),
                     # no manifest: the C runtime is static (/MT), so the exe has no side-by-side assembly to name, and
                     # the extracted Express's mt.exe crashes (#4839)
                     ("GenerateManifest", "false"),

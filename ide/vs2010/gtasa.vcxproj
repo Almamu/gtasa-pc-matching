@@ -37,6 +37,9 @@
   <ImportGroup Label="ExtensionSettings">
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <DXSDK_DIR Condition="'$(DXSDK_DIR)'==''">$(ProgramFiles)\Microsoft DirectX SDK (June 2010)\</DXSDK_DIR>
+  </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">
     <OutDir>$(MSBuildProjectDirectory)\..\..\build\</OutDir>
     <IntDir>$(MSBuildProjectDirectory)\..\..\build\ide\vs2010\$(Configuration)\</IntDir>
@@ -65,6 +68,7 @@
     <IncludePath>$(IncludePath);$(MSBuildProjectDirectory)\..\..\deps\dx90bsdk\sdk\Include;$(MSBuildProjectDirectory)\..\..\deps\vc7\PLATFORMSDK\Include</IncludePath>
     <TargetName>gta_sa</TargetName>
     <LinkIncremental>false</LinkIncremental>
+    <LibraryPath>$(LibraryPath);$(DXSDK_DIR)Lib\x64</LibraryPath>
     <LocalDebuggerWorkingDirectory>$(MSBuildProjectDirectory)\..\..\deps\game</LocalDebuggerWorkingDirectory>
     <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>
   </PropertyGroup>
@@ -109,9 +113,9 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>d3d9.lib;dinput8.lib;dsound.lib;ddraw.lib;dxguid.lib;strmiids.lib;winmm.lib;ws2_32.lib;d3dx9.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>d3d9.lib;dinput8.lib;dsound.lib;dxguid.lib;strmiids.lib;winmm.lib;ws2_32.lib;d3dx9.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalLibraryDirectories>$(MSBuildProjectDirectory)\..\..\deps\dxsdk-d3dx\build\native\release\lib\x64;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <DelayLoadDLLs>d3d9.dll;dinput8.dll;dsound.dll;ddraw.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
+      <DelayLoadDLLs>d3d9.dll;dinput8.dll;dsound.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
     </Link>
     <ResourceCompile>
       <PreprocessorDefinitions>NONMATCHING;%(PreprocessorDefinitions)</PreprocessorDefinitions>

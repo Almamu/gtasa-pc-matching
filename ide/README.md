@@ -162,9 +162,9 @@ at noon (`port/linux/tools/scene-hook.patch`, applied to a scratch copy only), r
 | Solution, configuration | Built with | Result |
 |---|---|---|
 | vs2025, Normal Win32 | Visual Studio 2026 (18.12, MSVC 14.52, Windows SDK 10.0.26100) | **builds and plays** 0 errors, about 550 warnings (C4838 narrowing in braces, C5287 enums compared across types, ...); the exe, with the scene hook, reached the world (Grove Street at noon, 106 fps on the HD 630) |
-| vs2025, Normal x64 | the same | **builds and plays** (#4835): 0 errors, no pointer truncation (C4311); the exe, with the scene hook, reached the main menu (through the intro's movies too, which ran their length as Win32's did) and Grove Street on the GTX 1050 (108 fps) and the HD 630 (103 fps), and its saves and the Win32 exe's load in each other: [x64](#x64-4835) |
+| vs2025, Normal x64 | the same | **builds and plays** (#4835): 0 errors, no pointer truncation (C4311); the exe, with the scene hook, reached the main menu (through the intro's movies too, which ran their length as Win32's did) and Grove Street on the GTX 1050 (108 fps) and the HD 630 (103 fps), and its saves and the Win32 exe's load in each other: [x64](#x64-4835). Rebuilt without `ddraw.lib` (#4900, ide9): Grove Street again (110 fps, GTX 1050) |
 | vs2010, Normal Win32 | VS2010's engine and compiler: .NET Framework 4's MSBuild with VC10 SP1 (16.00.40219) and Windows SDK 7.1, both from Microsoft's downloads, [extracted, not installed](#vc10-and-windows-sdk-71-extracted-4839) (ide7) | **builds and plays**: 0 errors, 26 warnings, 56 s from nothing; the exe reached Grove Street (100 fps on the GTX 1050). VC10 **RTM** (16.00.30319, the SDK's own compiler) miscompiles `resmem.c`'s `_rwResHeapAlloc` (the `firstFreeBlock` walk reads the first block's `next` forever) and the game hangs on the first frame of the world: use SP1, as VS2010 SP1 and `deps\vc10` are |
-| vs2010, Normal x64 | the same, VC10 SP1's x64 compiler (KB2519277) | **compiles** with 0 errors; the link wants `ddraw.lib` and `dxguid.lib` for x64, which Windows SDK 7.0A and 7.1 haven't got (#4900). With those two from the Windows 10 SDK it **links and plays** (Grove Street, 110 fps on the GTX 1050, `D3DX9_43.dll` next to the exe) |
+| vs2010, Normal x64 | the same, VC10 SP1's x64 compiler (KB2519277), and `dxguid.lib` from the [DirectX SDK (June 2010)](#the-directx-sdk-june-2010-for-x64-4900), extracted, not installed (ide9) | **builds and plays** (#4900): 0 errors, 26 warnings; the exe reached Grove Street (108 fps on the GTX 1050, `D3DX9_43.dll` next to the exe). It links no `ddraw.lib`: `DirectDrawCreateEx` is taken from `DDRAW.DLL` at run time |
 | vs2005, Normal Win32 | VCBuild 8.00.50727 with VC++ 2005 Express's VC8 (cl 14.00.50727) and VS.NET 2002's Platform SDK from `deps\vc7` (Express has no Platform SDK), the Express's files [admin-extracted](#vc8-from-visual-c-2005-express-extracted-4839) (ide7): `vcbuild /useenv ide\vs2005\gtasa.sln "Normal\|Win32"` | **builds and plays**: 0 errors, 26 warnings, 2 min 30 s from nothing with `/M4`; the exe reached Grove Street (97 fps on the GTX 1050). What VC8 needed is [below](#vc8-from-visual-c-2005-express-extracted-4839) |
 | vs2005, Normal x64 | not tried: VC++ 2005 Express has no x64 compiler (VS2005 Standard and up have one) (#4900) | |
 | vs2025, Matching | `devenv ide\vs2025\gtasa.sln /build "Matching\|Win32"` (Visual Studio 2026 18.12, the IDE's own build, after #4888 made the vs2025 projects the source, ide7) | **matches**: from an empty `build\` in 43 s, `build\gta_sa.exe` `23343eaa...`; before it MSBuild on the project and on `matching.targets` (lk7, lk9, #4821), [above](#vs2025-and-vs2010-msbuild-runs-the-original-tools-4821) |
@@ -217,6 +217,21 @@ the file tracker wasn't found without the SDK's registry entries, only turns off
 installed none of that is needed. The SDK 7.1 is what VS2010's 7.0A is plus Windows 7 SP1's additions; its
 `kernel32.lib` has the `EncodePointer` and `DecodePointer` that VC10's LIBCMT imports.
 
+#### The DirectX SDK (June 2010) for x64 (#4900)
+
+Windows SDK 7.0A and 7.1 have no x64 `dxguid.lib` (nor `ddraw.lib`). vs2010's Normal x64 takes `dxguid.lib` from the
+DirectX SDK (June 2010)'s `Lib\x64`: its `LibraryPath` is VC10's own followed by `$(DXSDK_DIR)Lib\x64`, so that only
+what the Windows SDK hasn't got comes from it. `DXSDK_DIR` is the environment variable the DirectX SDK's setup sets
+(its folder, with a final backslash); without it the project uses setup's default folder,
+`$(ProgramFiles)\Microsoft DirectX SDK (June 2010)\` (`C:\Program Files (x86)\...` on 64-bit Windows, where VS2010's
+MSBuild is a 32-bit process). For an extracted copy, pass it to MSBuild, e.g. `/p:DXSDK_DIR=<x>\dxsdk-jun10\` (the
+folder holding `Lib\x64`). Tried with Microsoft's `DXSDK_Jun10.exe` (599,455,936 bytes, sha256
+`705271dc83bfee54d9b94e028426e288d5f070784b7446d164f48ecfbb2a02cb`, Authenticode-signed by Microsoft, re-signed in
+2021) unpacked by 7-Zip, only its `Include` and `Lib` folders copied, nothing installed or run. The DirectX SDK has no
+`ddraw.lib` for any platform (DirectDraw's import library left it for the Windows SDK, whose x64 one starts with
+Windows 8's), so x64 links none: under `GTA_PORT` and `_WIN64`, `osw.cpp`'s `ddrawGetAvailableVidMem` gets
+`DirectDrawCreateEx` from `DDRAW.DLL` with `GetProcAddress`, as `GetDirectXVersion` does, in every IDE's x64.
+
 ### x64 (#4835)
 
 Normal x64 builds and plays (Visual Studio 2026, the user's laptop, 2026-12-02, with #4834 merged). What it takes in
@@ -240,6 +255,9 @@ place of the 32-bit libraries:
   false, as on a PC without QuickTime: the user track player plays `.mp3` and `.wma` through Windows Media
   (`wmvcore.dll`, which 64-bit Windows has) and `.ogg` and `.wav` with its own decoders; `.aac`, `.m4a` and `.mov`
   aren't played. The movies are DirectShow's (`osw.cpp`), which 64-bit Windows has, so they play.
+- **DirectDraw's import library**: x64 links no `ddraw.lib` (#4900; VS2010's SDKs and the DirectX SDK have no x64
+  one): `ddrawGetAvailableVidMem` (`osw.cpp`) gets `DirectDrawCreateEx` from `DDRAW.DLL` at run time under `GTA_PORT`
+  and `_WIN64`, and `ddraw.dll` isn't delay-loaded there.
 - **Direct3D 8's DLL**: `GetDirectXVersion` (`osw.cpp`) tests for DirectX 8 by loading `D3D8.DLL`, which has no
   64-bit build on any Windows (64-bit Windows has it in `SysWOW64` only), so x64 would stop with "DirectX 9 is
   required": under `GTA_PORT` and `_WIN64` that test is left out and `D3D9.DLL`'s decides.
@@ -713,7 +731,8 @@ rwplcore.h's `int32fromreal` (an x87 `fistp`): its C cast instead.
   **`deps\`** for the SDKs' headers and Win32's libraries (RenderWare's SDK headers, DirectX 9.0b, VS.NET 2002's
   Platform SDK headers, EAX, Ogg Vorbis, QuickTime 6, the Windows Media Format 9 SDK's headers). Nothing else: no
   Python, no LLVM, no game files. VS2010 wants SP1 (VC10 RTM miscompiles RenderWare's resource heap, above) and its
-  Windows SDK 7.0A (or 7.1), plus for x64 a `ddraw.lib` and `dxguid.lib` that SDK hasn't got (#4900). VS2005 wants a
+  Windows SDK 7.0A (or 7.1), plus for x64 the DirectX SDK (June 2010) for its `dxguid.lib`, which that SDK hasn't got
+  ([above](#the-directx-sdk-june-2010-for-x64-4900)). VS2005 wants a
   Platform SDK's libraries: Standard and later have one; with the Express, give LINK `deps\vc7\PLATFORMSDK\Lib`
   (Tools > Options > VC++ Directories, Library files).
 - **Matching**: Visual Studio 2010 (vs2010) or 2017 or later (vs2025) with the C++ workload **with its MSVC build
@@ -776,8 +795,8 @@ Everything below ran on the user's Windows 11 laptop, with no MSYS2 and no wine;
 [What builds where](#what-builds-where-2026-12-03-4839).
 
 - **Normal**, all three solutions with Normal: vs2025 in Visual Studio 2026 (`msbuild gtasa.sln /p:Configuration=Normal`,
-  Win32 and x64, ide1 and ide2, #4839 and #4835), vs2010 with VC10 SP1 (Win32 and, with two newer DirectX libraries,
-  x64) and vs2005 with VC8 (Win32), each by its own era's build engine (ide7). Each exe reached Grove Street with the
+  Win32 and x64, ide1 and ide2, #4839 and #4835), vs2010 with VC10 SP1 (Win32 and x64, x64's `dxguid.lib` from the DirectX
+  SDK (June 2010), ide9) and vs2005 with VC8 (Win32), each by its own era's build engine (ide7). Each exe reached Grove Street with the
   scene hook. vs2010's projects also build in Visual Studio 2026 with `/p:PlatformToolset=v145` up to the link's
   `legacy_stdio_definitions.lib`, which VC10's C runtime doesn't need.
 - **Matching**, all four solutions, none through `build.py`: vs2025 by `devenv /build "Matching|Win32"` and MSBuild,
@@ -792,6 +811,5 @@ Everything below ran on the user's Windows 11 laptop, with no MSYS2 and no wine;
   later (in VS2005 it's the `.user` file's: set it in the project's Debugging properties).
 
 Not tried (#4900): VS2005's, VS2010's and VS.NET 2002's IDEs themselves (only their build engines, or VS.NET 2002's
-replayed steps, ran), vs2005's Normal x64 (VC++ 2005 Express has no x64 compiler), vs2010's Normal x64 with only
-Windows SDK 7.0A's libraries (it has no x64 `ddraw.lib` or `dxguid.lib`), and Visual Studio 2026's Build menu (its
+replayed steps, ran), vs2005's Normal x64 (VC++ 2005 Express has no x64 compiler), and Visual Studio 2026's Build menu (its
 `devenv /build` is the same build).

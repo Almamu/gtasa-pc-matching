@@ -107,11 +107,11 @@
 			/>
 			<Tool
 				Name="VCLinkerTool"
-				AdditionalDependencies="renderware.lib zlib.lib libpng.lib libogg.lib libvorbis.lib libjpeg.lib d3d9.lib dinput8.lib dsound.lib ddraw.lib dxguid.lib strmiids.lib winmm.lib ws2_32.lib d3dx9.lib"
+				AdditionalDependencies="renderware.lib zlib.lib libpng.lib libogg.lib libvorbis.lib libjpeg.lib d3d9.lib dinput8.lib dsound.lib dxguid.lib strmiids.lib winmm.lib ws2_32.lib d3dx9.lib"
 				OutputFile="$(OutDir)\gta_sa.exe"
 				LinkIncremental="1"
 				AdditionalLibraryDirectories="$(OutDir);$(ProjectDir)..\..\deps\dxsdk-d3dx\build\native\release\lib\x64"
-				DelayLoadDLLs="d3d9.dll;dinput8.dll;dsound.dll;ddraw.dll"
+				DelayLoadDLLs="d3d9.dll;dinput8.dll;dsound.dll"
 				GenerateManifest="false"
 				GenerateDebugInformation="true"
 				SubSystem="2"
