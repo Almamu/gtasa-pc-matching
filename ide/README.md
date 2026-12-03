@@ -172,8 +172,8 @@ at noon (`port/linux/tools/scene-hook.patch`, applied to a scratch copy only), r
 | vs2005, Normal Win32 | VCBuild 8.00.50727 with VC++ 2005 Express's VC8 (cl 14.00.50727) and VS.NET 2002's Platform SDK from `deps\vc7` (Express has no Platform SDK), the Express's files [admin-extracted](#vc8-from-visual-c-2005-express-extracted-4839) (ide7): `vcbuild /useenv ide\vs2005\gtasa.sln "Normal\|Win32"` | **builds and plays**: 0 errors, 26 warnings, 2 min 30 s from nothing with `/M4`; the exe reached Grove Street (97 fps on the GTX 1050). What VC8 needed is [below](#vc8-from-visual-c-2005-express-extracted-4839) |
 | vs2005, Normal x64 | **dropped** (the user, 2026-12-03, #4900): VC++ 2005 Express has no x64 compiler and the editions that have one aren't available, so vs2005 is Win32 only | |
 | vs2025, Matching | `devenv ide\vs2025\gtasa.sln /build "Matching\|Win32"` (Visual Studio 2026 18.12, the IDE's own build, after #4888 made the vs2025 projects the source, ide7) | **matches**: from an empty `build\` in 43 s, `build\gta_sa.exe` `23343eaa...`; before it MSBuild on the project and on `matching.targets` (lk7, lk9, #4821), [above](#vs2025-and-vs2010-msbuild-runs-the-original-tools-4821) |
-| vs2010, Matching | `devenv ide\vs2010\gtasa.sln /build` (Visual Studio 2026) and .NET Framework 4's MSBuild on `ide\matching.targets` (lk9, #4821) | **matches**, [above](#vs2025-and-vs2010-msbuild-runs-the-original-tools-4821); VS2010's IDE itself not tried |
-| vs2005, Matching | VCBuild 8.00.50727 (lk13, #4821): `vcbuild ide\vs2005\gtasa.sln "Matching\|Win32"` | **matches**, [above](#vs2005-vcbuild-runs-the-same-steps-as-custom-build-steps-4821) |
+| vs2010, Matching | `devenv ide\vs2010\gtasa.sln /build` (Visual Studio 2026) and .NET Framework 4's MSBuild on `ide\matching.targets` (lk9, #4821) | **matches**, [above](#vs2025-and-vs2010-msbuild-runs-the-original-tools-4821); VS2010's IDE itself: the user built Normal and Matching there, and both work (2026-12-03) |
+| vs2005, Matching | VCBuild 8.00.50727 (lk13, #4821): `vcbuild ide\vs2005\gtasa.sln "Matching\|Win32"` | **matches**, [above](#vs2005-vcbuild-runs-the-same-steps-as-custom-build-steps-4821); VS2005's IDE itself: the user built Normal and Matching there, and both work (2026-12-03) |
 | vs2002, Matching | VS.NET 2002 on Windows XP (the user, 2026-12-03), before #4839's change | compiled and linked, but the patcher stopped at the import table: VS.NET 2002's compiler tool had compiled the game with options of its own, so the game and libjpeg are now custom build steps running deps' cl 13 (ide8). **Re-tested by the user in VS.NET 2002 on Windows XP after that change: it builds and works**, [below](#vsnet-2002-vs2002-3739) |
 
 #### VC8 from Visual C++ 2005 Express, extracted (#4839)
@@ -860,7 +860,7 @@ Everything below ran on the user's Windows 11 laptop, with no MSYS2 and no wine;
   Normal's exe needs the game's folder as its working directory, which the projects set for Visual Studio 2010 and
   later (in VS2005 it's the `.user` file's: set it in the project's Debugging properties).
 
-Not tried (#4900): VS2005's and VS2010's IDEs themselves (only their build engines ran; VS.NET 2002's IDE was tried by the
-user on Windows XP and works): the user is testing those two IDEs; and Visual Studio 2026's Build menu (its
+Tried in the IDEs themselves by the user (2026-12-03, #4900): VS.NET 2002 on Windows XP (Matching), VS2005 (Normal and
+Matching) and VS2010 (Normal and Matching) all build and work. Not tried: Visual Studio 2026's Build menu (its
 `devenv /build` is the same build). vs2005's Normal x64 isn't pending: it was dropped (no x64 compiler in VC++ 2005
 Express, [above](#ide-projects)).
