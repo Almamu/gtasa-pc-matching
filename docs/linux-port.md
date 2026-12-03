@@ -538,6 +538,17 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   projection (`baim2dgl.cpp`) now draws a vertex half a pixel right and down, where D3D9 put it, and the 3D view
   (`_rwOpenGLCameraBeginUpdate`) is moved the same half pixel in clip space, so a camera texture holds what PC's
   held where PC's had it. Every 2D and 3D draw moves by that half pixel, as on D3D9.
+- **D3D9's 2D depth** (#4931, lgt1). An Im2D vertex's screen z is D3D9's depth buffer value (0 at the near plane, 1
+  at the far one: the device's `zBufferNear` and `zBufferFar`), and PC's game computes it as such: `CSprite`'s
+  `ZBufferVal` is D3D9's depth of the sprite's distance, for the coronas, the point lights' fog and every other sprite
+  drawn with the depth test on. RWMBR passed it on as GL's clip-space z, which runs from -1 to 1, so a sprite landed in
+  the depth buffer at (z + 1) / 2, about twice its distance, and hid behind nearer surfaces: a bollard's glow cut off
+  by a straight line across the pavement in front of it, or gone, and street lamps' coronas lost behind their own heads
+  under an overpass, as the camera turned (the user's report, 2026-12-03, the parking booth at 1729, -1008). Im2D's
+  projection now takes z to 2z - 1 (a millionth inside, off the near clip plane), so it reaches the depth buffer as
+  itself, as glFrustum's 3D depths do. Android's own `GetZVal` gives GL's z instead; PC's code is kept. RQMatrix's
+  `Scale3D` multiplies from the left where `Translate3D` (and GL's glScale) multiply from the right: on the identity,
+  the scale has to come first.
 - **D3D9's lighting, material colour, blending, alpha test and fog** (#4602, #4580, #4625, lx22), each place marked
   `PC:`/`PC D3D9:`:
   - the shaders light as D3D9's fixed function does with the `D3DMATERIAL9` that `RwD3D9SetSurfaceProperties` sets
@@ -873,6 +884,18 @@ the radio follow. PC's bank and track loaders and its Vorbis decoder are generic
   delays and decays are unchanged. `GTASA_PORT_EAX_FOCUS` (0 to 1) sets the focus; 0 is EAX's full width. The game's
   presets have no echo or modulation depth (only UNDERWATER modulates), so neither causes it, and the per-frame
   positions don't either: a still source's tail swings as much as one jittered 20 cm a frame.
+- **Not EAX outdoors, the Doppler shift** (#4923, snd3). The user still heard peds' voices sound wrong outdoors after
+  #4928. EAX can't be it there: PC sets FXSlot0's Room to -10000 mB (`AE_ENVIRONMENT_NOREVERB`, depth -100) wherever
+  no audio zone is active on the main map, the only other EAX calls are each sound's source Room (0, or -10000 for
+  unpausable front-end sounds), and PC sets no obstruction, occlusion or direct filter. A run's per-frame trace of
+  every DirectSound and EAX call at Grove Street, with CJ walking a loop and looking round, gave Room -10000
+  throughout, and the same calls replayed through `dsound_openal.cpp` with EAX on and off differ no more than two EAX-off
+  replays do (`eaxtail.py` with Room -10000: identical, tail silent). What the trace showed instead is PC's own
+  frame-rate dependence (GTA_FIXES, docs/decompiling.md): with the frame limiter off, `SetFrequency` on a speech
+  line jumped by a median 18 cents (90th percentile 82, up to 2 semitones) from one frame to the next, back and forth
+  on 30% of frames, as `CAESound`'s Doppler speed came from the integer milliseconds between frames 0-2 ms apart.
+  Fixed, the steps are 0.6 cents (90th percentile 3.6) with no back-and-forth; at 30 fps they were under 4 cents
+  before. The camera in those runs moved smoothly (no back-and-forth steps in 14000 frames at 160 fps).
 - **The radio's bass EQ** (#4631): `SetFX` takes DirectSound's ParamEq effects on a `DSBCAPS_CTRLFX` buffer (the
   stream's, while it isn't playing, as DirectSound requires) and `GetObjectInPath` hands out each band's
   `IDirectSoundFXParamEq`. Each band starts at the DMO's defaults (8000 Hz, 12 semitones, 0 dB: flat) and
