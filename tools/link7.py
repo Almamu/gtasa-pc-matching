@@ -34,7 +34,8 @@ path from build/link7/, where LINK runs:
   its names, where an object asks for a name nothing defines (#4819, #4820). None are left.
 
 --matching is the link (response_objects makes what the response files name that tools still make: the archives,
-libjpeg's, libpng's and zlib's objects, the weak externals' objects), then postlink.py's passes as build.py runs them,
+libjpeg's, libpng's and zlib's objects, the weak externals' objects, the resources' .res by rc.exe), then
+postlink.py's passes as build.py runs them,
 for build/link7/gta_sa_original.exe, the compact exe (the SecuROM pass over every dual and equivalent function), held
 to config/gta_sa.sha256; build/link7/gta_sa_normal.exe, the normal exe, is LINK's own link as it is, with no pass and
 no check (the user's ruling of 2026-12-02, #4822). With --compact, only the first. It prints `matches` and exits 0
@@ -375,6 +376,10 @@ def response_objects(compiled_folder=None, compiled=None):
         return result
 
     thirdparty_objects(inputs)
+    # the resources' .res the response file names, rc.exe's (build.compile_resources, done again only when the
+    # script or the icon changed): build.py's script compiled it for its own object until #4869
+    if "..\\rsrc\\gta_sa.res" in inputs:
+        build.compile_resources()
     shutil.rmtree(os.path.join(OUT, "weak"), ignore_errors=True)
     shutil.rmtree(os.path.join(OUT, "asm"), ignore_errors=True)
     for path in inputs:
