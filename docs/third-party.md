@@ -42,6 +42,21 @@ The three open-source libraries are compiled from their upstream release's files
   rpworld.lib and d3d9.lib's in rwcore.lib, as the RW 3.6 SDK's libraries have them; `tools/link7.py` links with
   them. ld's link takes the objects as before.
 
+## The SecuROM pass's disassembler
+
+Not linked into any exe of the game: capstone's C library, which the SecuROM pass (`tools/securom/securom.c`, #4822,
+the user's option 2 of 2026-12-03) links to disassemble cl's code, so that the compact exe's post-build steps run no
+Python. It's capstone 5.0.9, the release `tools/securom.py`'s Python capstone is, its x86 disassembler only, committed
+byte for byte as the libraries above are, with its C89 changes for cl 13 in `thirdparty/patches/capstone-5.0.9/` and
+the prepared copy in `thirdparty/prepared/capstone-5.0.9/` (its `.c` and `.h` files, folders kept; the `.inc` tables
+are compiled from the vendored folder). cl 13 builds it from `deps/` into `capstone.lib` in every Matching build
+(`tools/postlink.py`'s `build_securom`, `ide/matching.targets`, vs2005's and VS.NET 2002's projects). Its `VENDOR.md`
+has the patches, what was taken and the check that it disassembles as Python's capstone does.
+
+| Library | Folder | Upstream | Licence |
+|---|---|---|---|
+| capstone 5.0.9 | `thirdparty/capstone-5.0.9` | capstone's GitHub release `capstone-5.0.9.tar.xz` (28 May 2026): the x86 disassembler | BSD-3-Clause, LLVM's for its LLVM parts |
+
 ## Headers for the clang-built exe's renderers
 
 Not linked into any matching build: the headers `tools/modern.py --link`'s OpenGL and Vulkan renderers compile

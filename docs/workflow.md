@@ -72,6 +72,7 @@ python3 tools/link7.py --check-response   # link/'s response files are in the or
 python3 tools/report.py --summary
 python3 tools/gen-ide.py --check       # if you added, removed or renamed a file (in ide/vs2025's projects): run it without --check
 python3 tools/check-build-tools.py     # if you changed tools/
+python3 tools/securom.py --check-tool  # the build's C SecuROM pass (tools/securom/securom.c) is securom.py's byte for byte
 python3 tools/count-windows.py --shifts -2:2 --check tools/count-windows.csv   # no count window got narrower
 ```
 
@@ -82,7 +83,7 @@ What each says:
 - `build.py` makes two exes of one link, LINK 7.0's (`build/link7/gta_sa.exe`)
   ([the compact and normal exes](decompiling.md#the-compact-and-normal-exes)). **Compact**, `build/gta_sa.exe` (and
   the same file as `build/gta_sa_original.exe`, which the tools read), is that link after the post-build step (tools/postlink.py: the cl-built
-  patcher `tools/postlink/postlink.c`, then the SecuROM pass), with every dual and equivalent function from `src/` through the SecuROM pass, and has to be the compact exe
+  patcher `tools/postlink/postlink.c`, then the cl-built SecuROM pass `tools/securom/securom.c`), with every dual and equivalent function from `src/` through the SecuROM pass, and has to be the compact exe
   (`link/gta_sa.sha256`): it only ends in `matches` if it is. **Normal**, `build/gta_sa_normal.exe`, is LINK's link
   as it is, with no pass, and isn't checked. `build.py --compact` makes only the compact exe. GNU ld linked the build
   by a script until #4477, and #4478 retired it.
@@ -110,6 +111,9 @@ What each says:
   (upstream's with `thirdparty/patches/` applied, written by `tools/libsource.py`, #4817).
 - `check-build-tools.py` says whether every file of `tools/` is in one group of [tools/README.md](../tools/README.md),
   and whether the build's tools (its first group) still import and run only each other.
+- `securom.py --check-tool` runs the build's SecuROM pass, the C program `tools/securom/securom.c` (capstone's C
+  library, `thirdparty/capstone-5.0.9`), and securom.py's own pass over the patcher's output of the last build's link,
+  and exits 1 unless the two give the same exe and the same text to ML, byte for byte (#4822).
 
 
 Two pull requests can each pass and still break `main` together, so check `main` after a burst of merges.

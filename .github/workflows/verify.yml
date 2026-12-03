@@ -74,6 +74,13 @@ jobs:
           echo "$compact  build/gta_sa.exe" | sha256sum -c
           echo "$compact  build/gta_sa_original.exe" | sha256sum -c
 
+      # the build's SecuROM pass is tools/securom/securom.c (C, capstone's C library): it has to be securom.py's byte
+      # for byte, the same exe and the same text for ML (#4822, the user's option 2 of 2026-12-03)
+      - name: The C SecuROM pass is securom.py's
+        if: steps.changes.outputs.build == 'true'
+        timeout-minutes: 10
+        run: nix-shell nix/ci-shell.nix --run 'python3 tools/securom.py --check-tool'
+
       - name: Check the matched functions
         if: steps.changes.outputs.build == 'true'
         timeout-minutes: 20

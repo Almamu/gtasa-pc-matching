@@ -21,7 +21,8 @@ them tools/securom/securom.csv says the SecuROM pass handles from src/, placed a
 that one link (#3736, the user's decision of 2026-11-30):
 - **the compact exe**, build/gta_sa.exe, the default and what the project delivers: held to link/gta_sa.sha256, the
   game's compact exe byte for byte. The SecuROM pass rewrites those functions' slots with SecuROM's re-encoding of
-  cl's code (tools/securom.py), which is the compact exe's bytes: cl's code disassembled and assembled again by ML,
+  cl's code (tools/securom/securom.c, securom.py's pass in C), which is the compact exe's bytes: cl's code
+  disassembled (by capstone's C library, thirdparty/capstone-5.0.9) and assembled again by ML,
   all of it in one run, as SecuROM's was by an ML of the time. What ML doesn't give, SecuROM's inline sequences and
   its bytes after a moved function's code, the pass takes from asm/securom/, data at the offsets the table has
   (securom_bytes.py). build/gta_sa_original.exe is the same file, kept by that name for the tools that read the
@@ -36,7 +37,8 @@ When the compact exe matches, each gets its symbols file from the link's map and
 build/gta_sa_normal.symbols.txt (linksymbols.py, #4750).
 --compact makes only the compact exe. What's done to the compact exe after the link is tools/postlink.py's run(): the
 cl-built patcher tools/postlink/postlink.c (the dump's IAT, the delay-load names' padding, the debug records, the game's
-headers, the file's end, from tools/postlink/; #4822), then the SecuROM pass.
+headers, the file's end, from tools/postlink/; #4822), then the cl-built SecuROM pass, tools/securom/securom.c: the
+compact exe's post-build steps run no Python (the user's option 2 of 2026-12-03).
 
 The link is LINK 7.0's (--link7 is still accepted and is the same): tools/link7.py links the objects from the
 checked-in response file, link/gta_sa.rsp (link7.link_response, #4816), after compile_placed compiles every file of

@@ -8,7 +8,8 @@ Every solution has two configurations (the user's, 2026-12-02):
 - **Matching** (Win32): the original's tools from deps/ (cl 13, VC6, ML 7, LINK 7.0). In VS2010 and VS2025 MSBuild
   runs them itself: ide/matching.targets (TARGETS, #4821), written here from link/'s response files and the canonical
   projects' Matching settings (tools/project.py, through build.py and libsource.py), an item and command per unit, compiled in parallel, then LIB, LINK, the patcher
-  (tools/postlink/postlink.c, built there too) and the SecuROM pass (securom.py, the one Python step). VS2005's
+  (tools/postlink/postlink.c, built there too) and the SecuROM pass (tools/securom/securom.c with capstone's C library,
+  built there too: no Python). VS2005's
   VCBuild has no MSBuild targets: there the same steps are custom build steps, every compile a file's (VS2005 has no
   cl 13 of its own), and LIB and LINK steps on link/'s response files (vs2005_matching). VS.NET 2002
   builds it itself (#3739, #4821): its own cl 13 for the game and libjpeg, custom build steps for VC6, ML and RC, LIB
@@ -31,8 +32,8 @@ The projects:
   (solution 12.00, no ToolsVersion, the installed Visual Studio's own toolset; its Normal has the Linux port's OpenAL
   Soft and FFmpeg audio), which tools/project.py reads and the rest is derived from; --check holds them to src/;
 - ide/vs2002/: VS.NET 2002's native solution (#3739), formats 7.00 as its installer's samples and wizards have them:
-  Matching only (gtasa.sln, game.vcproj, libjpeg.vcproj, renderware.vcproj, postlink.vcproj, gtasa.vcproj: see VS2002
-  below).
+  Matching only (gtasa.sln, game.vcproj, libjpeg.vcproj, renderware.vcproj, postlink.vcproj, capstone.vcproj,
+  securom.vcproj, gtasa.vcproj: see VS2002 below).
 gtasa is the game; renderware, zlib, libpng, libogg, libvorbis and libjpeg are Normal's static libraries. The
 solution's Matching builds gtasa alone in vs2010 and vs2025 (matching.targets); in vs2005 renderware, zlib, libpng and
 libjpeg compile their files too.
@@ -638,7 +639,8 @@ def vcproj(project, folder_name="vs2005"):
 # its last attribute's line, ConfigName.N and ProjectDependencies in the solution)
 VS2002 = "vs2002"
 # where VS.NET 2002's own intermediates go, below build/: the precompiled headers and their units' objects, the static
-# libraries nothing links (game.lib, libjpeg.lib), the patcher. The objects LINK and LIB take go where link/'s response
+# libraries nothing links (game.lib, libjpeg.lib), the patcher, capstone.lib and the SecuROM pass. The objects LINK and
+# LIB take go where link/'s response
 # files name them (build\src, build\obj, build\rsrc, build\link7\...), each file's ObjectFile or custom build step's
 # output, as matching.targets writes them
 VS2002_OUTPUTS = {MATCHING: r"build\ide\vs2002\Matching"}
@@ -647,17 +649,23 @@ VS2002_OUTPUTS = {MATCHING: r"build\ide\vs2002\Matching"}
 # what VS.NET 2002 can't take as its compiler (VC6 for RenderWare, libpng and zlib; ML; RC), LIB makes RenderWare's
 # archives from link/lib/'s response files and LINK 7.0 links link/gta_sa.rsp, each a custom build step on its response
 # file (response_steps), run in build\link7, where the response files' paths are from; then the patcher (the postlink
-# project) and the SecuROM pass (securom.py, the build's one Python step) as gtasa's post-build event. No link7.py, ide.py or build.py. The link isn't
+# project) and the SecuROM pass (the securom project, linking the capstone project's library) as gtasa's post-build
+# event. No Python: no link7.py, ide.py, build.py or securom.py. The link isn't
 # a VCLinkerTool: VS.NET 2002 gives LINK its options in a response file of its own, LINK 7.0 reads no response file
 # named in another (LNK1181), and the paths of link/gta_sa.rsp are from build\link7, not the project's folder. VS.NET
 # 2002 has no Normal: its cl 13 can't compile the ports' forms (no <intrin.h>), and without them RenderWare's three .asm
 # files want ML as a custom build step
 VS2002_CONFIGURATIONS = [MATCHING]
-# its projects, in the solution's order: gtasa (the link) depends on the other four
-VS2002_PROJECTS = ("gtasa", "game", "libjpeg", "renderware", "postlink")
+# its projects, in the solution's order: gtasa (the link) depends on the others, securom on capstone
+VS2002_PROJECTS = ("gtasa", "game", "libjpeg", "renderware", "postlink", "capstone", "securom")
 # the compact exe's patcher (tools/postlink/postlink.c, #4822), an exe VS.NET 2002 builds with its own cl 13 into
 # VS2002_OUTPUTS, where gtasa's post-build event runs it
 PATCHER_SOURCE = r"tools\postlink\postlink.c"
+# the SecuROM pass (tools/securom/securom.c) and capstone's C library it links (postlink.py's SECUROM_* and CAPSTONE_*),
+# built the same way
+SECUROM_SOURCE = postlink.SECUROM_SOURCE
+# postlink.securom_commands' tools as matching_steps names them
+SECUROM_TOOLS = {"CL.EXE": "$(GtasaCl7)", "LIB.EXE": "$(GtasaLib)", "LINK.EXE": "$(GtasaLink)"}
 # deps/'s VS.NET 2002 tools the custom build steps run, VS.NET 2002's own versions (ML 7, RC 5, LIB and LINK 7.0),
 # by their path so that the installed Visual Studio's directories don't decide which
 VC7_ML, VC7_RC, VC7_LIB, VC7_LINK = (rf"deps\vc7\BIN\{tool}.EXE" for tool in ("ML", "RC", "LIB", "LINK"))
@@ -849,26 +857,32 @@ def response_steps(steps):
     return out
 
 
-def compact_passes(patcher):
-    """The post-build event's lines, in the root: LINK's exe copied as the normal exe, the patcher's passes (patcher:
-    its exe, from the root) and the SecuROM pass, the compact exe copied as build\\gta_sa.exe."""
+def securom_pass(securom):
+    """The SecuROM pass's command, in the root (securom: its exe, from the root): over the patcher's output, in place,
+    held to link\\gta_sa.sha256."""
+    return f"{securom} {LINK_FOLDER}\\gta_sa_compact.exe {LINK_FOLDER}\\gta_sa.map . --objects build\\src"
+
+
+def securom_build():
+    """postlink.securom_commands as matching_steps' commands ($(GtasaCl7), $(GtasaLib), $(GtasaLink)), in the root."""
+    return [f"{SECUROM_TOOLS[tool]} {' '.join(args)}" for tool, args in postlink.securom_commands()]
+
+
+def compact_passes(patcher, securom):
+    """The post-build event's lines, in the root: LINK's exe copied as the normal exe, the patcher's passes and the
+    SecuROM pass (patcher and securom: their exes, from the root), the compact exe copied as build\\gta_sa.exe."""
     return [f'cd /d "{PROJECT_DIR}{UP[:-1]}"',
             f"copy /y {LINK_FOLDER}\\gta_sa.exe build\\gta_sa_normal.exe",
             f"{patcher} {LINK_FOLDER}\\gta_sa.exe {LINK_FOLDER}\\gta_sa_compact.exe tools\\postlink",
-            # the SecuROM pass's Python, as matching.targets finds one: GTASA_PYTHON, else the py launcher, else python
-            "set GTASA_PY=python",
-            "where py >nul 2>nul",
-            "if not errorlevel 1 set GTASA_PY=py -3",
-            'if defined GTASA_PYTHON set GTASA_PY="%GTASA_PYTHON%"',
-            f"%GTASA_PY% tools\\securom.py --apply {LINK_FOLDER}\\gta_sa_compact.exe {LINK_FOLDER}\\gta_sa.map "
-            r"--objects build\src",
+            securom_pass(securom),
             f"copy /y {LINK_FOLDER}\\gta_sa_compact.exe build\\gta_sa.exe"]
 
 
 def vs2002(paths):
-    """ide/vs2002/: the solution and its five projects, the matching build as VS.NET 2002 builds it (VS2002_CONFIGURATIONS):
+    """ide/vs2002/: the solution and its seven projects, the matching build as VS.NET 2002 builds it (VS2002_CONFIGURATIONS):
     game and libjpeg compiled by VS.NET 2002's own cl 13, RenderWare's, libpng's and zlib's files by VC6 and the .asm
-    files by ML as custom build steps, LIB's archives, LINK's link, the patcher and the SecuROM pass. What each step
+    files by ML as custom build steps, LIB's archives, LINK's link, the patcher and the SecuROM pass (capstone's library
+    and the securom exe, VS.NET 2002's own cl 13 and LINK). What each step
     runs and where its output goes is matching_steps', so it's matching.targets' build too."""
     written = {}
     steps = matching_steps(paths)
@@ -1103,6 +1117,57 @@ def vs2002(paths):
         "postlink", guids["postlink"], "Win32Proj", postlink_configurations,
         filtered([PATCHER_SOURCE], "tools\\", lambda path, configuration: [], compiles))
 
+    # capstone: capstone's C library, x86 only (thirdparty\prepared\capstone-5.0.9, postlink.CAPSTONE_*), a static
+    # library VS.NET 2002's cl 13 compiles with capstone's configuration; and securom: the SecuROM pass
+    # (tools\securom\securom.c), a console application linking it, which gtasa's post-build event runs after the patcher
+    def cl_settings(flags):
+        """postlink.py's cl flags as the compiler tool's settings: /O2, /W<n>, the definitions, the include folders
+        (then deps\\vc7\\INCLUDE, with /X), /ML as cl's default."""
+        known = {"/nologo": ("SuppressStartupBanner", "TRUE"), "/O2": ("Optimization", "2"),
+                 "/W1": ("WarningLevel", "1"), "/W4": ("WarningLevel", "4"), "/c": None}
+        settings, definitions, folders, options = [], [], [], []
+        for flag in flags:
+            if flag.startswith("/wd"):
+                options.append(flag)
+            elif flag.startswith("/D"):
+                definitions.append(flag[2:])
+            elif flag.startswith("/I"):
+                folders.append(FROM_VS2002 + flag[2:])
+            elif flag in known:
+                if known[flag]:
+                    settings.append(known[flag])
+            else:
+                sys.exit(f"postlink.py's flag {flag} has no VS.NET 2002 setting here (cl_settings)")
+        settings += [("AdditionalIncludeDirectories", ";".join(folders + [FROM_VS2002 + r"deps\vc7\INCLUDE"])),
+                     ("IgnoreStandardIncludePath", "TRUE"), ("RuntimeLibrary", "4"), ("DebugInformationFormat", "0")]
+        if definitions:
+            settings.append(("PreprocessorDefinitions", ";".join(definitions)))
+        if options:
+            settings.append(("AdditionalOptions", " ".join(options)))
+        return settings
+
+    capstone_tools = [("VCCLCompilerTool", cl_settings(postlink.CAPSTONE_CL_FLAGS)), ("VCCustomBuildTool", []),
+                      ("VCLibrarianTool", [("OutputFile", "$(OutDir)/capstone.lib"), ("SuppressStartupBanner", "TRUE")]),
+                      ("VCPostBuildEventTool", []), ("VCPreBuildEventTool", []), ("VCPreLinkEventTool", []),
+                      ("VCResourceCompilerTool", [])]
+    capstone_configurations = [(c, [("OutputDirectory", output(c)), ("IntermediateDirectory", output(c) + "\\capstone"),
+                                    ("ConfigurationType", "4")], capstone_tools) for c in compiles]
+    written["vs2002/capstone.vcproj"] = vs2002_project(
+        "capstone", guids["capstone"], "Win32Proj", capstone_configurations,
+        filtered([f"{postlink.CAPSTONE}\\{s}" for s in postlink.CAPSTONE_SOURCES], postlink.CAPSTONE + "\\",
+                 lambda path, configuration: [], compiles))
+    securom_tools = [("VCCLCompilerTool", cl_settings(postlink.SECUROM_CL_FLAGS)), ("VCCustomBuildTool", []),
+                     ("VCLinkerTool", [("AdditionalDependencies", "capstone.lib"),
+                                       ("OutputFile", "$(OutDir)/securom.exe"),
+                                       ("AdditionalLibraryDirectories", "$(OutDir);" + FROM_VS2002 + r"deps\vc7\LIB"),
+                                       ("GenerateDebugInformation", "FALSE"), ("SubSystem", "1"),  # /SUBSYSTEM:CONSOLE
+                                       ("SuppressStartupBanner", "TRUE")])] + no_tools()
+    securom_configurations = [(c, [("OutputDirectory", output(c)), ("IntermediateDirectory", output(c) + "\\securom"),
+                                   ("ConfigurationType", "1")], securom_tools) for c in compiles]
+    written["vs2002/securom.vcproj"] = vs2002_project(
+        "securom", guids["securom"], "Win32Proj", securom_configurations,
+        filtered([SECUROM_SOURCE], "tools\\", lambda path, configuration: [], compiles))
+
     # gtasa: the exe, a Utility project: asm/'s objects (ML) and the resources (RC) as its files' custom build steps,
     # LINK 7.0's link of link/gta_sa.rsp in build\link7 as that file's, last, then the post-build event: LINK's exe copied as
     # the normal exe, the patcher's passes and the SecuROM pass for the compact exe, build\gta_sa.exe
@@ -1121,7 +1186,7 @@ def vs2002(paths):
         return []
 
     link_folders = sorted({objects[p].rsplit(BACKSLASH, 1)[0] for p in linked_asm} | {res.rsplit(BACKSLASH, 1)[0]})
-    passes = compact_passes(f"{VS2002_OUTPUTS[MATCHING]}\\postlink.exe")
+    passes = compact_passes(f"{VS2002_OUTPUTS[MATCHING]}\\postlink.exe", f"{VS2002_OUTPUTS[MATCHING]}\\securom.exe")
 
     def gtasa(configuration):
         folder = [("OutputDirectory", from_project("build")),
@@ -1145,7 +1210,7 @@ def vs2002(paths):
     written["vs2002/gtasa.vcproj"] = vs2002_project("gtasa", guids["gtasa"], "Win32Proj",
                                                     [gtasa(c) for c in VS2002_CONFIGURATIONS], gtasa_all)
 
-    # the solution: gtasa's link after the other four
+    # the solution: gtasa's link after the others, securom after capstone
     lines = ["Microsoft Visual Studio Solution File, Format Version 7.00"]
     for name in VS2002_PROJECTS:
         lines += [f'Project("{VC_PROJECT}") = "{name}", "{name}.vcproj", "{guids[name]}"', "EndProject"]
@@ -1153,6 +1218,7 @@ def vs2002(paths):
     lines += [f"\t\tConfigName.{i} = {c}" for i, c in enumerate(VS2002_CONFIGURATIONS)]
     lines += ["\tEndGlobalSection", "\tGlobalSection(ProjectDependencies) = postSolution"]
     lines += [f"\t\t{guids['gtasa']}.{i} = {guids[name]}" for i, name in enumerate(VS2002_PROJECTS[1:])]
+    lines.append(f"\t\t{guids['securom']}.0 = {guids['capstone']}")
     lines += ["\tEndGlobalSection", "\tGlobalSection(ProjectConfiguration) = postSolution"]
     for c in VS2002_CONFIGURATIONS:
         for name in VS2002_PROJECTS:
@@ -1362,7 +1428,8 @@ def vs2005_matching(projects, paths):
     gtasa (the precompiled headers' units first, then the game's units, asm/'s two files, the resources, the patcher).
     gtasa's own custom build step makes RenderWare's archives with LIB (from link/lib/*.rsp: rtpng.lib has libpng's
     and zlib's objects, so it can't be renderware's) and links link/gta_sa.rsp with LINK 7.0, both in build\\link7;
-    its post-build event runs the patcher and the SecuROM pass (securom.py, the one Python step). Files only Matching
+    its post-build event runs the patcher and the SecuROM pass (tools/securom/securom.c, built by a file step there
+    with capstone's library: no Python). Files only Matching
     compiles are added to their project and left out of Normal. Each project's Matching is a Utility configuration
     (vcproj), and gtasa waits for the four libraries (the solution's dependencies)."""
     steps = matching_steps(paths)
@@ -1416,6 +1483,13 @@ def vs2005_matching(projects, paths):
         expanded(f"$(GtasaCl7) {' '.join(postlink.PATCHER_CL_FLAGS)} /Fo{patcher_folder}\\postlink.obj {PATCHER_SOURCE}"),
         expanded(f"$(GtasaLink) {' '.join(postlink.PATCHER_LINK_FLAGS)} /OUT:{patcher} {patcher_folder}\\postlink.obj")],
         [patcher, f"{patcher_folder}\\postlink.obj"])
+    # the SecuROM pass, capstone's library and the exe linking it, as matching.targets' GtasaSecurom builds them
+    # (tools/postlink.py's build_securom), a step on securom.c that waits for every file it reads
+    securom = postlink.SECUROM
+    add(NAME, SECUROM_SOURCE, "cl 13, LIB and LINK 7.0", [root, include, lib_path_line()]
+        + [expanded(command) for command in securom_build()],
+        [securom, postlink.CAPSTONE_LIBRARY, postlink.SECUROM_FOLDER + "\\capstone\\cs.obj"],
+        [p for p in postlink.securom_inputs() if p != SECUROM_SOURCE])
 
     # LIB and LINK: a custom build step on each response file, after the steps whose outputs it reads (VCBuild orders a
     # project's file steps by their outputs and dependencies). Not the project's custom build step: VCBuild 8 doesn't
@@ -1424,7 +1498,7 @@ def vs2005_matching(projects, paths):
         add(NAME, response, tool, lines, outs, inputs)
     gtasa = by_name[NAME].matching
     gtasa["post"] = (r"the patcher's passes and the SecuROM pass: build\gta_sa.exe, the compact exe; "
-                     r"build\gta_sa_normal.exe, LINK's own link", compact_passes(patcher))
+                     r"build\gta_sa_normal.exe, LINK's own link", compact_passes(patcher, securom))
     # each project's pre-build event makes the folders its outputs go to (cl, ML, RC and LIB don't)
     for project in by_name.values():
         if not project.matching:
@@ -1452,8 +1526,9 @@ def matching_targets(paths):
         "     project's Build, Rebuild and Clean. The compiles run in parallel, GtasaJobs at once (MSBuild's node count:",
         "     msbuild -m, or Visual Studio's maximum number of parallel project builds). LINK's exe is",
         "     build\\gta_sa_normal.exe; build\\gta_sa.exe, the compact exe (link\\gta_sa.sha256), is the patcher's",
-        "     (tools\\postlink\\postlink.c, built here with cl 13 and LINK 7.0) and then the SecuROM pass's (tools\\securom.py,",
-        "     the build's one Python step). It builds on its own too: msbuild -m ide\\matching.targets. Written by",
+        "     (tools\\postlink\\postlink.c, built here with cl 13 and LINK 7.0) and then the SecuROM pass's",
+        "     (tools\\securom\\securom.c with capstone's C library, built here too): no Python. It builds on its own too:",
+        "     msbuild -m ide\\matching.targets. Written by",
         "     tools/gen-ide.py from link\\gta_sa.rsp, link\\lib\\*.rsp and ide\\vs2025's projects' Matching settings: don't",
         "     edit it. -->",
         '<Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">',
@@ -1466,11 +1541,6 @@ def matching_targets(paths):
     out += [
         "    <!-- cl's and rc's system headers and LINK's libraries, as tools/vc7.py's env() gives them -->",
         f"    <GtasaEnvironment>INCLUDE={system};LIB={lib_path}</GtasaEnvironment>",
-        "    <!-- the SecuROM pass's Python: GTASA_PYTHON, else the py launcher, else python from the PATH -->",
-        "    <GtasaPython Condition=\"'$(GTASA_PYTHON)' != ''\">&quot;$(GTASA_PYTHON)&quot;</GtasaPython>",
-        "    <GtasaPython Condition=\"'$(GtasaPython)' == '' and (Exists('$(WINDIR)\\py.exe') or "
-        "Exists('$(LOCALAPPDATA)\\Programs\\Python\\Launcher\\py.exe'))\">py -3</GtasaPython>",
-        "    <GtasaPython Condition=\"'$(GtasaPython)' == ''\">python</GtasaPython>",
         f"    <!-- how many compiles at once (at most {MAX_JOBS}): MSBuild's nodes, each a job of every GtasaJobs-th compile -->",
         "    <GtasaJobs Condition=\"'$(GtasaJobs)' == ''\">$(MSBuildNodeCount)</GtasaJobs>",
         "    <GtasaJobs Condition=\"'$(GtasaJobs)' == ''\">1</GtasaJobs>",
@@ -1515,7 +1585,9 @@ def matching_targets(paths):
     out += [f'    <GtasaLinkInput Include="{root}{i}" />' for i in steps["link"]]
     out.append("    <!-- what the patcher and the SecuROM pass read, but the link -->")
     out.append(f'    <GtasaPostlinkData Include="{root}tools\\postlink\\*.txt;{root}tools\\postlink\\pe-header.bin;{root}tools\\securom\\*.csv;'
-               f'{root}asm\\securom\\*.asm;{root}tools\\securom.py" />')
+               f'{root}config\\functions.csv;{root}asm\\securom\\*.asm;{root}link\\gta_sa.sha256" />')
+    out.append("    <!-- what the SecuROM pass's build reads: securom.c and capstone's files -->")
+    out.append(f'    <GtasaSecuromSource Include="{";".join(root + p for p in postlink.securom_inputs())}" />')
     out += ["  </ItemGroup>", ""]
 
     def exec_(command, folder=root, indent="    "):
@@ -1528,7 +1600,9 @@ def matching_targets(paths):
 
     patcher_folder = r"build\postlink"
     patcher = f"{patcher_folder}\\postlink.exe"
+    securom = postlink.SECUROM
     folders = sorted({r"build\src", r"build\pch", r"build\obj", r"build\rsrc", patcher_folder, LINK_FOLDER + r"\asm",
+                      postlink.SECUROM_FOLDER, postlink.SECUROM_FOLDER + r"\capstone",
                       LINK_FOLDER + r"\archives\again"} | {objects for _, _, objects, _, _ in steps["libraries"]})
     out += [
         '  <Target Name="GtasaFolders">',
@@ -1605,20 +1679,27 @@ def matching_targets(paths):
         exec_(f"$(GtasaLink) {' '.join(postlink.PATCHER_LINK_FLAGS)} /OUT:{patcher} {patcher_folder}\\postlink.obj"),
         "  </Target>",
         "",
+        "  <!-- the SecuROM pass, tools\\securom\\securom.c linked with capstone's C library, as tools\\postlink.py's",
+        "       build_securom builds them -->",
+        '  <Target Name="GtasaSecurom" DependsOnTargets="GtasaFolders"',
+        f'          Inputs="@(GtasaSecuromSource)" Outputs="{root}{securom}">',
+    ] + [exec_(command) for command in securom_build()] + [
+        "  </Target>",
+        "",
         "  <!-- the compact exe: the patcher's passes (the dump's IAT, the delay-load names' padding, the debug records, the",
         "       game's headers, the file's end) over LINK's exe, then the SecuROM pass, held to link\\gta_sa.sha256 -->",
-        '  <Target Name="GtasaCompact" DependsOnTargets="GtasaLink;GtasaPatcher"',
-        f'          Inputs="{root}{LINK_FOLDER}\\gta_sa.exe;{root}{patcher};@(GtasaPostlinkData)" Outputs="{root}build\\gta_sa.exe">',
+        '  <Target Name="GtasaCompact" DependsOnTargets="GtasaLink;GtasaPatcher;GtasaSecurom"',
+        f'          Inputs="{root}{LINK_FOLDER}\\gta_sa.exe;{root}{patcher};{root}{securom};@(GtasaPostlinkData)" '
+        f'Outputs="{root}build\\gta_sa.exe">',
         exec_(f"{patcher} {LINK_FOLDER}\\gta_sa.exe {LINK_FOLDER}\\gta_sa_compact.exe tools\\postlink"),
-        exec_(f"$(GtasaPython) tools\\securom.py --apply {LINK_FOLDER}\\gta_sa_compact.exe {LINK_FOLDER}\\gta_sa.map "
-              r"--objects build\src"),
+        exec_(securom_pass(securom)),
         f'    <Copy SourceFiles="{root}{LINK_FOLDER}\\gta_sa_compact.exe" DestinationFiles="{root}build\\gta_sa.exe" />',
         "  </Target>",
         "",
         "  <!-- the Makefile project's targets, in Matching -->",
         '  <Target Name="Build" DependsOnTargets="GtasaNormal;GtasaCompact" />',
         '  <Target Name="Clean">',
-        f"    <RemoveDir Directories=\"{';'.join(root + f for f in [r'build\src', r'build\pch', r'build\rsrc', patcher_folder, LINK_FOLDER])}\" />",
+        f"    <RemoveDir Directories=\"{';'.join(root + f for f in [r'build\src', r'build\pch', r'build\rsrc', patcher_folder, postlink.SECUROM_FOLDER, LINK_FOLDER])}\" />",
         f"    <Delete Files=\"{';'.join(root + f for f in [r'build\gta_sa.exe', r'build\gta_sa_normal.exe'] + [o for _, o, _ in steps['asm'] if o.startswith('build' + BACKSLASH + 'obj')])}\" />",
         "  </Target>",
         '  <Target Name="Rebuild" DependsOnTargets="Clean;Build" />',

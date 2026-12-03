@@ -18,6 +18,11 @@ script, this writes the copies (with a README.txt each) and removes what's left 
 exits 1 if any isn't what it would write (tools/gen-ide.py runs both, so its --check gate covers them). A library
 with no patches (zlib) is compiled from its folder of thirdparty/ as it is.
 
+TOOL_LIBRARIES are libraries of thirdparty/ that a build tool links, not the game: capstone, the SecuROM pass's
+disassembler (tools/securom/securom.c, #4822). Their prepared copies are written the same way, keeping the library's
+folders (include/capstone/x86.h), with only its .c and .h files: what else it includes (capstone's .inc tables) is
+compiled from thirdparty/<folder>/ as it is (tools/postlink.py's SECUROM_CL_FLAGS).
+
 Each member link/'s response files name (jutils.obj) is its project's Matching unit of that name (jutils.c), compiled
 from its folder in place. The objects are kept
 under a key of everything that makes them, so that a link only compiles them the first time.
@@ -42,6 +47,8 @@ OBJ = os.path.join(ROOT, "build", "obj", "libraries")
 # what's read of the folder: the sources and their headers, nothing else
 TAKEN = (".c", ".h")
 HUNK = re.compile(r"^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@")
+# folders of thirdparty/ that a tool links (postlink.py's SecuROM pass), prepared with their own folders kept
+TOOL_LIBRARIES = ("capstone-5.0.9",)
 LAUNCH_ATTEMPTS = 3
 LAUNCH_FAILURE = "ShellExecuteEx failed"
 
@@ -111,6 +118,19 @@ def read_folder(path):
     return files
 
 
+def read_tree(path):
+    """The folder's .c and .h files and those of its folders, by path from it with /."""
+    files = {}
+    for folder, directories, names in os.walk(path):
+        directories.sort()
+        for name in sorted(names):
+            if name.endswith(TAKEN):
+                full = os.path.join(folder, name)
+                with open(full, "rb") as f:
+                    files[os.path.relpath(full, path).replace(os.sep, "/")] = f.read()
+    return files
+
+
 def apply_patch(files, patch, name):
     """A unified diff applied to files, in place: each hunk's old lines have to be in the file exactly once."""
     lines = patch.decode().splitlines(keepends=True)
@@ -161,8 +181,21 @@ def apply_patch(files, patch, name):
 def prepared(row):
     """The library's files as they're compiled: upstream's, with ours added and the diffs applied."""
     folder = source_folder(row)
-    files = read_folder(folder)
-    own = os.path.join(PATCHES, os.path.basename(folder))
+    return with_patches(read_folder(folder), os.path.basename(folder))
+
+
+def prepared_tool(folder):
+    """A TOOL_LIBRARIES library's files as they're compiled, by path with its folders: upstream's .c and .h files,
+    with ours added at its top and the diffs applied."""
+    path = os.path.join(ROOT, "thirdparty", folder)
+    if not os.path.isdir(path):
+        sys.exit(f"thirdparty/{folder} isn't there: the SecuROM pass's tool is compiled from it")
+    return with_patches(read_tree(path), folder)
+
+
+def with_patches(files, folder):
+    """files with thirdparty/patches/<folder>/'s headers added and its diffs applied."""
+    own = os.path.join(PATCHES, folder)
     for path in sorted(glob.glob(os.path.join(own, "*.h"))):
         with open(path, "rb") as f:
             files[os.path.basename(path)] = f.read()
@@ -242,9 +275,9 @@ def compile_all(source, wanted, flags, folder, toolchain=vc7.VC7):
         shutil.rmtree(work, ignore_errors=True)
 
 
-def readme(folder):
+def readme(folder, compiled="the game's build compiles it (tools/build.py, and every IDE's Matching configuration)"):
     """A prepared copy's README.txt."""
-    return (f"{folder} as the game's build compiles it (tools/build.py, and every IDE's Matching configuration):\r\n"
+    return (f"{folder} as {compiled}:\r\n"
             f"thirdparty/{folder} with thirdparty/patches/{folder} applied, written by tools/libsource.py\r\n"
             "(prepared()). Don't edit these files: change the patches and run tools/gen-ide.py (or libsource.py).\r\n"
             ).encode()
@@ -261,6 +294,11 @@ def copies():
             for name, data in prepared(row).items():
                 written[f"thirdparty/prepared/{folder}/{name}"] = data
             written[f"thirdparty/prepared/{folder}/{README}"] = readme(folder)
+    for folder in TOOL_LIBRARIES:
+        for name, data in prepared_tool(folder).items():
+            written[f"thirdparty/prepared/{folder}/{name}"] = data
+        written[f"thirdparty/prepared/{folder}/{README}"] = readme(
+            folder, "the SecuROM pass's tool links it (tools/securom/securom.c: build.py and every IDE's Matching)")
     return written
 
 

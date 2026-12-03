@@ -41,6 +41,32 @@ RELEASES = {
         "jdcoefct.c jdcolor.c jddctmgr.c jdhuff.c jdinput.c jdmainct.c jdmarker.c jdmaster.c jdpostct.c jdsample.c "
         "jdtrans.c jerror.c jfdctflt.c jidctflt.c jmemmgr.c jmemnobs.c jutils.c jchuff.h jdct.h jdhuff.h jerror.h "
         "jinclude.h jmemsys.h jmorecfg.h jpegint.h jpeglib.h jversion.h"),
+    # the SecuROM pass's disassembler (tools/securom/securom.c, #4822): capstone's C library, the x86 disassembler only
+    # (CAPSTONE_HAS_X86, Intel syntax), the files its x86 build compiles and includes; cl 13 builds it from
+    # thirdparty/prepared/ with thirdparty/patches/capstone-5.0.9/'s C89 changes
+    "1b70351879f6998998ebcbe09bd5f3c5e27127e985af14722cbe52c11c35178e": (
+        "capstone-5.0.9", "https://github.com/capstone-engine/capstone/releases/download/5.0.9/capstone-5.0.9.tar.xz",
+        "LICENSE.TXT LICENSE_LLVM.TXT MCInst.c MCInst.h MCInstrDesc.c MCInstrDesc.h MCRegisterInfo.c "
+        "MCRegisterInfo.h Mapping.c Mapping.h SStream.c SStream.h arch/AArch64/AArch64Module.h "
+        "arch/ARM/ARMModule.h arch/BPF/BPFModule.h arch/EVM/EVMModule.h arch/M680X/M680XModule.h "
+        "arch/M68K/M68KModule.h arch/MOS65XX/MOS65XXModule.h arch/Mips/MipsModule.h arch/PowerPC/PPCModule.h "
+        "arch/RISCV/RISCVModule.h arch/SH/SHModule.h arch/Sparc/SparcModule.h arch/SystemZ/SystemZModule.h "
+        "arch/TMS320C64x/TMS320C64xModule.h arch/TriCore/TriCoreModule.h arch/WASM/WASMModule.h "
+        "arch/X86/X86BaseInfo.h arch/X86/X86Disassembler.c arch/X86/X86Disassembler.h "
+        "arch/X86/X86DisassemblerDecoder.c arch/X86/X86DisassemblerDecoder.h "
+        "arch/X86/X86DisassemblerDecoderCommon.h arch/X86/X86GenAsmWriter1.inc "
+        "arch/X86/X86GenDisassemblerTables.inc arch/X86/X86GenDisassemblerTables2.inc "
+        "arch/X86/X86GenInstrInfo.inc arch/X86/X86GenRegisterInfo.inc arch/X86/X86GenRegisterName1.inc "
+        "arch/X86/X86ImmSize.inc arch/X86/X86InstPrinter.h arch/X86/X86InstPrinterCommon.c "
+        "arch/X86/X86InstPrinterCommon.h arch/X86/X86IntelInstPrinter.c arch/X86/X86Lookup16.inc "
+        "arch/X86/X86Mapping.c arch/X86/X86Mapping.h arch/X86/X86MappingInsn.inc arch/X86/X86MappingInsnName.inc "
+        "arch/X86/X86MappingInsnOp.inc arch/X86/X86MappingReg.inc arch/X86/X86Module.c arch/X86/X86Module.h "
+        "arch/XCore/XCoreModule.h cs.c cs_priv.h include/capstone/arm.h include/capstone/arm64.h "
+        "include/capstone/bpf.h include/capstone/capstone.h include/capstone/evm.h include/capstone/m680x.h "
+        "include/capstone/m68k.h include/capstone/mips.h include/capstone/mos65xx.h include/capstone/platform.h "
+        "include/capstone/ppc.h include/capstone/riscv.h include/capstone/sh.h include/capstone/sparc.h "
+        "include/capstone/systemz.h include/capstone/tms320c64x.h include/capstone/tricore.h "
+        "include/capstone/wasm.h include/capstone/x86.h include/capstone/xcore.h utils.c utils.h"),
     # the IDE projects' Normal configuration (#4835): Ogg Vorbis as static libraries, for Win32 and x64 (the game's
     # own 1.0.1 SDK is 32-bit DLLs). Decoding only: libvorbis's encoder (vorbisenc.c, its modes/ and books/) is left
     # out, as is everything that isn't the library
@@ -68,7 +94,7 @@ def taken(path):
     folder, _, names = RELEASES[digest]
     wanted = names.split()
     files = {}
-    with tarfile.open(path, "r:gz") as archive:
+    with tarfile.open(path, "r:*") as archive:
         for member in archive.getmembers():
             name = member.name.split("/", 1)[-1] if "/" in member.name else ""
             if member.isfile() and name in wanted:
