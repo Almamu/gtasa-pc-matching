@@ -5,8 +5,9 @@
      project's Build, Rebuild and Clean. The compiles run in parallel, GtasaJobs at once (MSBuild's node count:
      msbuild -m, or Visual Studio's maximum number of parallel project builds). LINK's exe is
      build\gta_sa_normal.exe; build\gta_sa.exe, the compact exe (link\gta_sa.sha256), is the patcher's
-     (tools\postlink\postlink.c, built here with cl 13 and LINK 7.0) and then the SecuROM pass's (tools\securom.py,
-     the build's one Python step). It builds on its own too: msbuild -m ide\matching.targets. Written by
+     (tools\postlink\postlink.c, built here with cl 13 and LINK 7.0) and then the SecuROM pass's
+     (tools\securom\securom.c with capstone's C library, built here too): no Python. It builds on its own too:
+     msbuild -m ide\matching.targets. Written by
      tools/gen-ide.py from link\gta_sa.rsp, link\lib\*.rsp and ide\vs2025's projects' Matching settings: don't
      edit it. -->
 <Project DefaultTargets="Build" ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
@@ -25,10 +26,6 @@
     <GtasaMlFlags>/nologo /c /coff /Cp</GtasaMlFlags>
     <!-- cl's and rc's system headers and LINK's libraries, as tools/vc7.py's env() gives them -->
     <GtasaEnvironment>INCLUDE=$(GtasaRoot)deps\vc7\INCLUDE%3B$(GtasaRoot)deps\vc7\PLATFORMSDK\Include%3B$(GtasaRoot)deps\dx90bsdk\sdk\Include;LIB=$(GtasaRoot)deps\vc7\LIB%3B$(GtasaRoot)deps\vc7\PLATFORMSDK\lib</GtasaEnvironment>
-    <!-- the SecuROM pass's Python: GTASA_PYTHON, else the py launcher, else python from the PATH -->
-    <GtasaPython Condition="'$(GTASA_PYTHON)' != ''">&quot;$(GTASA_PYTHON)&quot;</GtasaPython>
-    <GtasaPython Condition="'$(GtasaPython)' == '' and (Exists('$(WINDIR)\py.exe') or Exists('$(LOCALAPPDATA)\Programs\Python\Launcher\py.exe'))">py -3</GtasaPython>
-    <GtasaPython Condition="'$(GtasaPython)' == ''">python</GtasaPython>
     <!-- how many compiles at once (at most 64): MSBuild's nodes, each a job of every GtasaJobs-th compile -->
     <GtasaJobs Condition="'$(GtasaJobs)' == ''">$(MSBuildNodeCount)</GtasaJobs>
     <GtasaJobs Condition="'$(GtasaJobs)' == ''">1</GtasaJobs>
@@ -3876,11 +3873,13 @@
     <GtasaLinkInput Include="$(GtasaRoot)build\link7\archives\rpmatfx.lib" />
     <GtasaLinkInput Include="$(GtasaRoot)build\link7\archives\again\rwcore.lib" />
     <!-- what the patcher and the SecuROM pass read, but the link -->
-    <GtasaPostlinkData Include="$(GtasaRoot)tools\postlink\*.txt;$(GtasaRoot)tools\postlink\pe-header.bin;$(GtasaRoot)tools\securom\*.csv;$(GtasaRoot)asm\securom\*.asm;$(GtasaRoot)tools\securom.py" />
+    <GtasaPostlinkData Include="$(GtasaRoot)tools\postlink\*.txt;$(GtasaRoot)tools\postlink\pe-header.bin;$(GtasaRoot)tools\securom\*.csv;$(GtasaRoot)config\functions.csv;$(GtasaRoot)asm\securom\*.asm;$(GtasaRoot)link\gta_sa.sha256" />
+    <!-- what the SecuROM pass's build reads: securom.c and capstone's files -->
+    <GtasaSecuromSource Include="$(GtasaRoot)tools\securom\securom.c;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\MCInst.c;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\MCInst.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\MCInstrDesc.c;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\MCInstrDesc.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\MCRegisterInfo.c;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\MCRegisterInfo.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\Mapping.c;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\Mapping.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\SStream.c;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\SStream.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\cs.c;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\cs_priv.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\stdint.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\utils.c;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\utils.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\AArch64\AArch64Module.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\ARM\ARMModule.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\BPF\BPFModule.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\EVM\EVMModule.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\M680X\M680XModule.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\M68K\M68KModule.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\MOS65XX\MOS65XXModule.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\Mips\MipsModule.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\PowerPC\PPCModule.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\RISCV\RISCVModule.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\SH\SHModule.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\Sparc\SparcModule.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\SystemZ\SystemZModule.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\TMS320C64x\TMS320C64xModule.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\TriCore\TriCoreModule.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\WASM\WASMModule.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\X86\X86BaseInfo.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\X86\X86Disassembler.c;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\X86\X86Disassembler.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\X86\X86DisassemblerDecoder.c;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\X86\X86DisassemblerDecoder.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\X86\X86DisassemblerDecoderCommon.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\X86\X86InstPrinter.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\X86\X86InstPrinterCommon.c;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\X86\X86InstPrinterCommon.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\X86\X86IntelInstPrinter.c;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\X86\X86Mapping.c;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\X86\X86Mapping.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\X86\X86Module.c;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\X86\X86Module.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\arch\XCore\XCoreModule.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\include\capstone\arm.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\include\capstone\arm64.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\include\capstone\bpf.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\include\capstone\capstone.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\include\capstone\evm.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\include\capstone\m680x.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\include\capstone\m68k.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\include\capstone\mips.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\include\capstone\mos65xx.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\include\capstone\platform.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\include\capstone\ppc.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\include\capstone\riscv.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\include\capstone\sh.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\include\capstone\sparc.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\include\capstone\systemz.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\include\capstone\tms320c64x.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\include\capstone\tricore.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\include\capstone\wasm.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\include\capstone\x86.h;$(GtasaRoot)thirdparty\prepared\capstone-5.0.9\include\capstone\xcore.h;$(GtasaRoot)thirdparty\capstone-5.0.9\arch\X86\X86GenAsmWriter1.inc;$(GtasaRoot)thirdparty\capstone-5.0.9\arch\X86\X86GenDisassemblerTables.inc;$(GtasaRoot)thirdparty\capstone-5.0.9\arch\X86\X86GenDisassemblerTables2.inc;$(GtasaRoot)thirdparty\capstone-5.0.9\arch\X86\X86GenInstrInfo.inc;$(GtasaRoot)thirdparty\capstone-5.0.9\arch\X86\X86GenRegisterInfo.inc;$(GtasaRoot)thirdparty\capstone-5.0.9\arch\X86\X86GenRegisterName1.inc;$(GtasaRoot)thirdparty\capstone-5.0.9\arch\X86\X86ImmSize.inc;$(GtasaRoot)thirdparty\capstone-5.0.9\arch\X86\X86Lookup16.inc;$(GtasaRoot)thirdparty\capstone-5.0.9\arch\X86\X86MappingInsn.inc;$(GtasaRoot)thirdparty\capstone-5.0.9\arch\X86\X86MappingInsnName.inc;$(GtasaRoot)thirdparty\capstone-5.0.9\arch\X86\X86MappingInsnOp.inc;$(GtasaRoot)thirdparty\capstone-5.0.9\arch\X86\X86MappingReg.inc" />
   </ItemGroup>
 
   <Target Name="GtasaFolders">
-    <MakeDir Directories="$(GtasaRoot)build\link7\archives\again;$(GtasaRoot)build\link7\asm;$(GtasaRoot)build\link7\libjpeg;$(GtasaRoot)build\link7\libpng;$(GtasaRoot)build\link7\zlib;$(GtasaRoot)build\obj;$(GtasaRoot)build\pch;$(GtasaRoot)build\postlink;$(GtasaRoot)build\rsrc;$(GtasaRoot)build\src" />
+    <MakeDir Directories="$(GtasaRoot)build\link7\archives\again;$(GtasaRoot)build\link7\asm;$(GtasaRoot)build\link7\libjpeg;$(GtasaRoot)build\link7\libpng;$(GtasaRoot)build\link7\zlib;$(GtasaRoot)build\obj;$(GtasaRoot)build\pch;$(GtasaRoot)build\postlink;$(GtasaRoot)build\rsrc;$(GtasaRoot)build\securom;$(GtasaRoot)build\securom\capstone;$(GtasaRoot)build\src" />
   </Target>
 
   <!-- the compiles, in two waves of GtasaJobs jobs each: the precompiled headers, asm/ and the libraries, then the
@@ -3952,19 +3951,29 @@
     <Exec Command="$(GtasaLink) /NOLOGO /SUBSYSTEM:CONSOLE /OUT:build\postlink\postlink.exe build\postlink\postlink.obj" WorkingDirectory="$(GtasaRoot)" EnvironmentVariables="$(GtasaEnvironment)" />
   </Target>
 
+  <!-- the SecuROM pass, tools\securom\securom.c linked with capstone's C library, as tools\postlink.py's
+       build_securom builds them -->
+  <Target Name="GtasaSecurom" DependsOnTargets="GtasaFolders"
+          Inputs="@(GtasaSecuromSource)" Outputs="$(GtasaRoot)build\securom\securom.exe">
+    <Exec Command="$(GtasaCl7) /nologo /O2 /W1 /wd4616 /c /Dinline=__inline /Dvsnprintf=_vsnprintf /DCAPSTONE_HAS_X86 /DCAPSTONE_USE_SYS_DYN_MEM /DCAPSTONE_X86_ATT_DISABLE /Ithirdparty\prepared\capstone-5.0.9\include /Ithirdparty\prepared\capstone-5.0.9 /Ithirdparty\capstone-5.0.9\arch\X86 /Fobuild\securom\capstone\ thirdparty\prepared\capstone-5.0.9\cs.c thirdparty\prepared\capstone-5.0.9\MCInst.c thirdparty\prepared\capstone-5.0.9\MCInstrDesc.c thirdparty\prepared\capstone-5.0.9\MCRegisterInfo.c thirdparty\prepared\capstone-5.0.9\Mapping.c thirdparty\prepared\capstone-5.0.9\SStream.c thirdparty\prepared\capstone-5.0.9\utils.c thirdparty\prepared\capstone-5.0.9\arch\X86\X86Disassembler.c thirdparty\prepared\capstone-5.0.9\arch\X86\X86DisassemblerDecoder.c thirdparty\prepared\capstone-5.0.9\arch\X86\X86IntelInstPrinter.c thirdparty\prepared\capstone-5.0.9\arch\X86\X86InstPrinterCommon.c thirdparty\prepared\capstone-5.0.9\arch\X86\X86Mapping.c thirdparty\prepared\capstone-5.0.9\arch\X86\X86Module.c" WorkingDirectory="$(GtasaRoot)" EnvironmentVariables="$(GtasaEnvironment)" />
+    <Exec Command="$(GtasaLib) /NOLOGO /OUT:build\securom\capstone.lib build\securom\capstone\cs.obj build\securom\capstone\MCInst.obj build\securom\capstone\MCInstrDesc.obj build\securom\capstone\MCRegisterInfo.obj build\securom\capstone\Mapping.obj build\securom\capstone\SStream.obj build\securom\capstone\utils.obj build\securom\capstone\X86Disassembler.obj build\securom\capstone\X86DisassemblerDecoder.obj build\securom\capstone\X86IntelInstPrinter.obj build\securom\capstone\X86InstPrinterCommon.obj build\securom\capstone\X86Mapping.obj build\securom\capstone\X86Module.obj" WorkingDirectory="$(GtasaRoot)" EnvironmentVariables="$(GtasaEnvironment)" />
+    <Exec Command="$(GtasaCl7) /nologo /O2 /W4 /c /Ithirdparty\prepared\capstone-5.0.9\include /Ithirdparty\prepared\capstone-5.0.9 /Fobuild\securom\securom.obj tools\securom\securom.c" WorkingDirectory="$(GtasaRoot)" EnvironmentVariables="$(GtasaEnvironment)" />
+    <Exec Command="$(GtasaLink) /NOLOGO /SUBSYSTEM:CONSOLE /OUT:build\securom\securom.exe build\securom\securom.obj build\securom\capstone.lib" WorkingDirectory="$(GtasaRoot)" EnvironmentVariables="$(GtasaEnvironment)" />
+  </Target>
+
   <!-- the compact exe: the patcher's passes (the dump's IAT, the delay-load names' padding, the debug records, the
        game's headers, the file's end) over LINK's exe, then the SecuROM pass, held to link\gta_sa.sha256 -->
-  <Target Name="GtasaCompact" DependsOnTargets="GtasaLink;GtasaPatcher"
-          Inputs="$(GtasaRoot)build\link7\gta_sa.exe;$(GtasaRoot)build\postlink\postlink.exe;@(GtasaPostlinkData)" Outputs="$(GtasaRoot)build\gta_sa.exe">
+  <Target Name="GtasaCompact" DependsOnTargets="GtasaLink;GtasaPatcher;GtasaSecurom"
+          Inputs="$(GtasaRoot)build\link7\gta_sa.exe;$(GtasaRoot)build\postlink\postlink.exe;$(GtasaRoot)build\securom\securom.exe;@(GtasaPostlinkData)" Outputs="$(GtasaRoot)build\gta_sa.exe">
     <Exec Command="build\postlink\postlink.exe build\link7\gta_sa.exe build\link7\gta_sa_compact.exe tools\postlink" WorkingDirectory="$(GtasaRoot)" EnvironmentVariables="$(GtasaEnvironment)" />
-    <Exec Command="$(GtasaPython) tools\securom.py --apply build\link7\gta_sa_compact.exe build\link7\gta_sa.map --objects build\src" WorkingDirectory="$(GtasaRoot)" EnvironmentVariables="$(GtasaEnvironment)" />
+    <Exec Command="build\securom\securom.exe build\link7\gta_sa_compact.exe build\link7\gta_sa.map . --objects build\src" WorkingDirectory="$(GtasaRoot)" EnvironmentVariables="$(GtasaEnvironment)" />
     <Copy SourceFiles="$(GtasaRoot)build\link7\gta_sa_compact.exe" DestinationFiles="$(GtasaRoot)build\gta_sa.exe" />
   </Target>
 
   <!-- the Makefile project's targets, in Matching -->
   <Target Name="Build" DependsOnTargets="GtasaNormal;GtasaCompact" />
   <Target Name="Clean">
-    <RemoveDir Directories="$(GtasaRoot)build\src;$(GtasaRoot)build\pch;$(GtasaRoot)build\rsrc;$(GtasaRoot)build\postlink;$(GtasaRoot)build\link7" />
+    <RemoveDir Directories="$(GtasaRoot)build\src;$(GtasaRoot)build\pch;$(GtasaRoot)build\rsrc;$(GtasaRoot)build\postlink;$(GtasaRoot)build\securom;$(GtasaRoot)build\link7" />
     <Delete Files="$(GtasaRoot)build\gta_sa.exe;$(GtasaRoot)build\gta_sa_normal.exe;$(GtasaRoot)build\obj\00c9e000_unk_c9e000.obj;$(GtasaRoot)build\obj\00401000_MD5Init.obj" />
   </Target>
   <Target Name="Rebuild" DependsOnTargets="Clean;Build" />

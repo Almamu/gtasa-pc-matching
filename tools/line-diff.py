@@ -2,7 +2,7 @@
 """Diff a function's DWARF line table, as our source gives it under libGTASA's compiler, against libGTASA.so's.
 
     tools/line-diff.py SOURCE ADDRESS [-v] [--text FILE] [--prelude FILE] [--line N] [--android]
-    tools/line-diff.py --drafts [--fakematch] [-j 8] [--json OUT]
+    tools/line-diff.py --fakematch [-j 8] [--json OUT]
 
 The Android build's r15c clang reproduces the original's line table (its rows' lines, columns and is_stmt flags), so a
 statement written the original's way gets the original's rows. This compiles OUR text of one function with it, in place
@@ -49,7 +49,6 @@ rewrite (a different sequence of calls, a low similarity on Android's line too),
 import argparse
 import bisect
 import collections
-import csv
 import difflib
 import glob
 import json
@@ -817,12 +816,13 @@ _LIB = None
 
 
 def matched_rows():
-    out = {}
-    for p in glob.glob(os.path.join(PC, "config", "matched", "**", "*.csv"), recursive=True):
-        with open(p) as f:
-            for r in csv.DictReader(f):
-                out[r["address"]] = r
-    return out
+    """{address in hex: {"source", "symbol"}} of every function the matching link places from src/, from LINK's map of
+    it (tools/placed.py; config/matched/ until #4886): run tools/build.py first."""
+    sys.path.insert(0, os.path.join(PC, "tools"))
+    import placed
+
+    return {f"{a:x}": {"address": f"{a:x}", "source": f.source, "symbol": f.name}
+            for a, f in placed.by_address(os.path.join(PC, "build", "link7", "gta_sa.map")).items()}
 
 
 def analyse(source, func, text=None, line=None, tmpdir=None, prelude=None):
@@ -996,12 +996,11 @@ def one(job):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("source", nargs="?")
-    ap.add_argument("function", nargs="?", help="an address from config/matched, or a decorated name")
+    ap.add_argument("function", nargs="?", help="an address the matching link places from src/, or a decorated name")
     ap.add_argument("--text", help="a file with another text of the function to compile instead of SOURCE's")
     ap.add_argument("--prelude", help="declarations to put ahead of our definition, for names Android's file lacks")
     ap.add_argument("--line", type=int, help="the definition containing this line of SOURCE (overloads)")
     ap.add_argument("--android", action="store_true", help="show the diff of Android's own text instead")
-    ap.add_argument("--drafts", action="store_true", help="every game draft (status nonmatching)")
     ap.add_argument("--fakematch", action="store_true", help="every matched game function with a FAKEMATCH tag")
     ap.add_argument("--json", help="write the results here")
     ap.add_argument("--keep", help="a directory to keep the compiled files in")
@@ -1009,20 +1008,13 @@ def main():
     ap.add_argument("-j", type=int, default=4, help="functions compared at once (default 4)")
     args = ap.parse_args()
     jobs = []
-    if args.drafts or args.fakematch:
-        rows = matched_rows()
-        for addr, r in sorted(rows.items()):
-            if not r["source"].startswith("src/Game/") or r["source"].endswith(".c"):
-                continue
-            if args.drafts and r["status"] == "nonmatching":
-                jobs.append((r["source"], addr))
-        if args.fakematch:
-            jobs += fakematch_jobs(rows)
+    if args.fakematch:
+        jobs = fakematch_jobs(matched_rows())
     else:
         if args.source and not args.function and re.fullmatch(r"[0-9a-f]{6}", args.source):
-            args.source, args.function = None, args.source   # an address alone: its source from config/matched
+            args.source, args.function = None, args.source   # an address alone: its source from the link's map
         if not args.function:
-            ap.error("SOURCE and FUNCTION, or --drafts/--fakematch")
+            ap.error("SOURCE and FUNCTION, or --fakematch")
         jobs = [(args.source, args.function)]
     import concurrent.futures
     work = [(src, fn, args.text, args.line, os.path.join(args.keep, fn) if args.keep else None, args.prelude)
@@ -1042,7 +1034,7 @@ def fakematch_jobs(rows):
     """(source, address) for each matched game function whose body has a FAKEMATCH tag."""
     by_src = collections.defaultdict(list)
     for addr, r in rows.items():
-        if r["status"] in ("matching", "dual", "equivalent") and r["source"].startswith("src/Game/"):
+        if r["source"].startswith("src/Game/"):
             by_src[r["source"]].append((addr, r))
     jobs = []
     for src, items in sorted(by_src.items()):

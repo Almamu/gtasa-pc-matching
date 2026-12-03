@@ -600,7 +600,7 @@ def main():
     import argparse
     import tempfile
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("address", nargs="*", help="functions, by their address in config/matched")
+    ap.add_argument("address", nargs="*", help="functions, by their address (the matching link places them from src/)")
     ap.add_argument("--failing", help="a line-diff.py --json output: the functions whose text didn't compile")
     ap.add_argument("--out", help="the directory for the texts, preludes and results (default: a temporary one)")
     ap.add_argument("-j", type=int, default=4, help="functions at once (default 4)")

@@ -2091,6 +2091,42 @@ void MessageLoop()
 
 RwBool isAlreadyRunning()
 {
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#4894): the original (below) brings the other instance's window to the front, or, when
+    // it finds the event but no window, PSGLOBAL(m_field0): this process's own window, which doesn't exist yet, read
+    // through RsGlobal.ps, which is still NULL (RsEventHandler(rsINITIALIZE) sets it after this), so it crashes. That
+    // happens when the game starts while another instance is still exiting: its window is gone, its event not yet.
+    // Here, the old instance has a few seconds to go (its event ends with it, once this process lets go of its own
+    // handle to it), and the game starts after it; an instance whose window can be found is running, as before
+    HANDLE event = CreateEventA(NULL, FALSE, TRUE, AppClassName);
+
+    for (int wait = 0; GetLastError() == ERROR_ALREADY_EXISTS; wait++)
+    {
+        HWND window = FindWindowA(AppClassName, RsGlobal.appName);
+
+        if (window)
+        {
+            SetForegroundWindow(window);
+            return TRUE;
+        }
+
+        // 5 seconds, then it's taken as running, without a window to show
+        if (wait == 50)
+        {
+            return TRUE;
+        }
+
+        if (event)
+        {
+            CloseHandle(event);
+        }
+
+        Sleep(100);
+        event = CreateEventA(NULL, FALSE, TRUE, AppClassName);
+    }
+
+    return FALSE;
+#else
     CreateEventA(NULL, FALSE, TRUE, AppClassName);
 
     if (GetLastError() == ERROR_ALREADY_EXISTS)
@@ -2110,6 +2146,7 @@ RwBool isAlreadyRunning()
     }
 
     return FALSE;
+#endif
 }
 
 void isAnisotropySupported()

@@ -5,10 +5,13 @@ usage: postlink.py IN_EXE MAP OUT_EXE [--objects DIR]... [--compact] [--keep-goi
        postlink.py --regenerate
        postlink.py --check [LINKED_EXE]
 
-What no linker gives, as two programs (#4822, form B, the user's of 2026-12-03): the patcher, tools/postlink/postlink.c,
-a small C program cl 13 builds from deps/ (build_patcher, into build/postlink/; VS.NET 2002's postlink project builds
-it with its own cl 13), and the SecuROM pass, securom.py, the one Python post-build step. The patcher reads only what's
-checked in beside it in tools/postlink/ (iat.txt, delay-names.txt, pe-header.bin), and runs:
+What no linker gives, as two C programs that cl 13 and LINK 7.0 build from deps/ (#4822, form B and the user's option
+2 of 2026-12-03), so that the compact exe's post-build steps run no Python: the patcher, tools/postlink/postlink.c
+(build_patcher, into build/postlink/; VS.NET 2002's postlink project builds it with its own cl 13), and the SecuROM
+pass, tools/securom/securom.c, which links capstone's C library built from its release's source
+(thirdparty/capstone-5.0.9, prepared with its C89 patches; build_securom, into build/securom/; VS.NET 2002's capstone
+and securom projects). The patcher reads only what's checked in beside it in tools/postlink/ (iat.txt,
+delay-names.txt, pe-header.bin), and runs:
 
 1. **iat**: the dump's IAT, config/import-tables.csv's `dumped` values, over the linker's, each slot checked to be the
    same import (iat.py's check).
@@ -23,14 +26,16 @@ checked in beside it in tools/postlink/ (iat.txt, delay-names.txt, pe-header.bin
 5. **truncate**: the file ends where the game's headers say its last section does (ld wrote the uninitialised data
    into the file until #4478; LINK doesn't).
 
-Then **securom** (securom.py): SecuROM's re-encoding of the dual and equivalent functions tools/securom/securom.csv passes,
-for the compact exe only. It needs each one's address and how much of its slot is cl's code. LINK's map only has its
-symbol and object, so the size is its COMDAT's code (coff.code_size) in
-that object, found in the --objects folders by the map's name for it: build.py's stem (src_Game_..._File.obj), the
-file's own (File.obj, as an IDE names it), or a library member's name (game:File.obj). A public function is taken from
-whichever object LINK kept its COMDAT from, another file's inline copy too. Where the map has a function elsewhere than
-its original address, the pass rewrites it there, as for check-relocation.py's moved link. It runs on the patcher's
-output, whose game headers map the file as the link's own did, the layout being the original's.
+Then **securom** (tools/securom/securom.c, securom.py's pass in C, byte for byte: securom.py --check-tool compares
+them): SecuROM's re-encoding of the dual and equivalent functions tools/securom/securom.csv passes, for the compact exe only.
+It needs each one's address and how much of its slot is cl's code. LINK's map only has its symbol and object, so the
+size is its COMDAT's code (coff.code_size) in that object, found in the --objects folders by the map's name for it:
+build.py's stem (src_Game_..._File.obj), the file's own (File.obj, as an IDE names it), or a library member's name
+(game:File.obj). A public function is taken from whichever object LINK kept its COMDAT from, another file's inline copy
+too. The C pass finds each function by its address in the map (the matching link's are at their original ones);
+securom.py's own pass, which check-relocation.py's moved link takes (run(header=False)), finds them by name and
+rewrites them wherever the map has them. It runs on the patcher's output, whose game headers map the file as the
+link's own did, the layout being the original's.
 
 The patcher's passes are also here in Python (iat.py, delay_names, debug_records, fix-pe-header.py, truncate):
 --regenerate writes tools/postlink/ from import-tables.csv, imports-padding.csv and the import libraries
@@ -80,7 +85,36 @@ DELAY_DATA = os.path.join(DATA, "delay-names.txt")
 # cl 13's flags for it: plain C, its C runtime (LIBC) as cl's default, nothing else
 PATCHER_CL_FLAGS = ["/nologo", "/O2", "/W4", "/c"]
 PATCHER_LINK_FLAGS = ["/NOLOGO", "/SUBSYSTEM:CONSOLE"]
+# the SecuROM pass (#4822, the user's option 2 of 2026-12-03): tools/securom/securom.c, linked with capstone's C library
+# (capstone.lib), each built by cl 13 and LINK 7.0 (LIB for the library) from deps/, in the root, into SECUROM_FOLDER.
+# Paths are from the root, with backslashes, as the IDE projects have them (tools/gen-ide.py)
+SECUROM_SOURCE = r"tools\securom\securom.c"
+SECUROM_FOLDER = r"build\securom"
+SECUROM = SECUROM_FOLDER + r"\securom.exe"
+CAPSTONE_LIBRARY = SECUROM_FOLDER + r"\capstone.lib"
+# capstone 5.0.9, the release securom.py's Python capstone is: thirdparty/capstone-5.0.9 as it came (its .inc tables
+# are compiled from there) and its prepared copy with thirdparty/patches/capstone-5.0.9 applied (tools/libsource.py)
+CAPSTONE_UPSTREAM = r"thirdparty\capstone-5.0.9"
+CAPSTONE = r"thirdparty\prepared\capstone-5.0.9"
+# its x86 disassembler's files, from CAPSTONE (capstone's own x86-only build, Intel syntax only)
+CAPSTONE_SOURCES = [
+    "cs.c", "MCInst.c", "MCInstrDesc.c", "MCRegisterInfo.c", "Mapping.c", "SStream.c", "utils.c",
+    r"arch\X86\X86Disassembler.c", r"arch\X86\X86DisassemblerDecoder.c", r"arch\X86\X86IntelInstPrinter.c",
+    r"arch\X86\X86InstPrinterCommon.c", r"arch\X86\X86Mapping.c", r"arch\X86\X86Module.c",
+]
+# capstone's configuration as its own MSVC project has it (CAPSTONE_HAS_X86 only, the system's malloc, no AT&T syntax),
+# and what cl 13's C hasn't: inline (__inline) and vsnprintf (_vsnprintf). /W1 and /wd4616 keep its warnings
+# (C4244's conversions, C4616's pragma for a newer compiler's warning) out of the IDEs' error lists. CAPSTONE first: its patched headers and our
+# stdint.h; then upstream's arch\X86, which has the .inc tables the prepared copy leaves out
+CAPSTONE_CL_FLAGS = ["/nologo", "/O2", "/W1", "/wd4616", "/c", "/Dinline=__inline", "/Dvsnprintf=_vsnprintf", "/DCAPSTONE_HAS_X86",
+                     "/DCAPSTONE_USE_SYS_DYN_MEM", "/DCAPSTONE_X86_ATT_DISABLE", rf"/I{CAPSTONE}\include",
+                     rf"/I{CAPSTONE}", rf"/I{CAPSTONE_UPSTREAM}\arch\X86"]
+SECUROM_CL_FLAGS = ["/nologo", "/O2", "/W4", "/c", rf"/I{CAPSTONE}\include", rf"/I{CAPSTONE}"]
+SECUROM_LINK_FLAGS = ["/NOLOGO", "/SUBSYSTEM:CONSOLE"]
+# what the C pass prints for a function it can't rewrite
+SECUROM_FAILED = re.compile(r"^the SecuROM pass can't rewrite ([0-9a-f]+): (.*)$")
 # a symbol of LINK's map: section:offset, name, address, f for a function, and the object (or lib:member)
+BACKSLASH = "\\"
 LINK_SYMBOL = re.compile(r"^ [0-9a-f]{4}:[0-9a-f]{8}\s+(\S+)\s+([0-9a-f]{8}) (?:f )?(?:i )?\s*(\S+)$")
 
 
@@ -300,6 +334,87 @@ def build_patcher():
     return PATCHER
 
 
+def securom_commands():
+    """The SecuROM pass's build, in the root: [(tool, args)], capstone's objects into SECUROM_FOLDER\\capstone,
+    capstone.lib, securom.obj and securom.exe (the IDEs' too, tools/gen-ide.py)."""
+    objects = SECUROM_FOLDER + "\\capstone"
+    return [
+        ("CL.EXE", CAPSTONE_CL_FLAGS + [f"/Fo{objects}\\"] + [f"{CAPSTONE}\\{s}" for s in CAPSTONE_SOURCES]),
+        ("LIB.EXE", ["/NOLOGO", f"/OUT:{CAPSTONE_LIBRARY}"]
+         + [f"{objects}\\{s.rsplit(BACKSLASH, 1)[-1][:-2]}.obj" for s in CAPSTONE_SOURCES]),
+        ("CL.EXE", SECUROM_CL_FLAGS + [f"/Fo{SECUROM_FOLDER}\\securom.obj", SECUROM_SOURCE]),
+        ("LINK.EXE", SECUROM_LINK_FLAGS + [f"/OUT:{SECUROM}", f"{SECUROM_FOLDER}\\securom.obj", CAPSTONE_LIBRARY]),
+    ]
+
+
+def securom_inputs():
+    """Every file the SecuROM pass's build reads, from the root with backslashes: securom.c, capstone's prepared copy
+    and upstream's .inc tables."""
+    found = [SECUROM_SOURCE]
+    for base, pattern in ((CAPSTONE, None), (CAPSTONE_UPSTREAM + "\\arch\\X86", ".inc")):
+        top = os.path.join(ROOT, *base.split(BACKSLASH))
+        for folder, directories, names in os.walk(top):
+            directories.sort()
+            for name in sorted(names):
+                if (pattern is None and name.endswith((".c", ".h"))) or (pattern and name.endswith(pattern)):
+                    found.append(os.path.relpath(os.path.join(folder, name), ROOT).replace(os.sep, BACKSLASH))
+    return found
+
+
+def build_securom():
+    """Builds the SecuROM pass with cl 13, LIB and LINK 7.0 from deps/ (through wine on Linux) into build/securom/,
+    unless it's there from the same files and flags already. Returns its path."""
+    digest = hashlib.sha256()
+    for tool, args in securom_commands():
+        digest.update(tool.encode() + b"\0" + " ".join(args).encode() + b"\0")
+    for path in securom_inputs():
+        with open(os.path.join(ROOT, *path.split(BACKSLASH)), "rb") as f:
+            digest.update(path.encode() + b"\0" + hashlib.sha256(f.read()).digest())
+    folder = os.path.join(ROOT, *SECUROM_FOLDER.split(BACKSLASH))
+    exe = os.path.join(ROOT, *SECUROM.split(BACKSLASH))
+    stamp = exe + ".sha256"
+    if os.path.exists(exe) and os.path.exists(stamp) and open(stamp).read() == digest.hexdigest():
+        return exe
+    os.makedirs(os.path.join(folder, "capstone"), exist_ok=True)
+    if os.path.exists(stamp):
+        os.remove(stamp)
+    for tool, args in securom_commands():
+        result = vc7.run(tool, args, ROOT)
+        if result.returncode:
+            sys.exit(f"{tool} failed building the SecuROM pass:\n{result.stdout[-3000:]}{result.stderr[-1000:]}")
+    with open(stamp, "w") as f:
+        f.write(digest.hexdigest())
+    return exe
+
+
+def run_securom(output, path_map, folders, compact=False, securom=None, log=print, dump=None):
+    """The C SecuROM pass over output in place (tools/securom/securom.c). securom: an exe built elsewhere (the IDE's),
+    else build_securom's. compact: compare each slot with the compact exe's (build.ORIGINAL). Returns why it couldn't
+    rewrite a function, for those it couldn't."""
+    securom = securom or build_securom()
+    vc7.keep_server()
+    command = [securom, vc7.winpath(output), vc7.winpath(path_map), vc7.winpath(ROOT)]
+    for folder in folders:
+        command += ["--objects", vc7.winpath(folder)]
+    if compact:
+        command += ["--compact", vc7.winpath(build.ORIGINAL)]
+    if dump:
+        command += ["--dump-ml", vc7.winpath(dump)]
+    if not vc7.WINDOWS:
+        command.insert(0, "wine")
+    result = subprocess.run(command, env=vc7.env(), capture_output=True, text=True, errors="replace")
+    failed, rewrote = {}, False
+    for line in result.stdout.splitlines():
+        m = SECUROM_FAILED.match(line.rstrip())
+        if m:
+            failed[int(m[1], 16)] = m[2]
+        elif line.startswith("the SecuROM pass rewrote "):
+            rewrote = True
+    if not rewrote:
+        sys.exit(f"the SecuROM pass failed ({result.returncode}): {result.stdout[-1000:]}{result.stderr[-1000:]}")
+    return failed
+
+
 def run_patcher(linked, output, patcher=None, log=print):
     """The patcher's passes, from linked to output: the iat, delay names, debug records, header and truncate.
     patcher: an exe built elsewhere (the IDE's project), else build_patcher's. Exits if it refuses the link."""
@@ -345,7 +460,8 @@ def python_header(output, log=print):
 
 
 def securom_pass(output, path_map, rewritten, compact, folders, log):
-    """The SecuROM pass over output in place (securom.py). Returns why it couldn't rewrite a function, for those."""
+    """securom.py's SecuROM pass over output in place, for a link that may have moved functions (check-relocation.py's,
+    run(header=False)). Returns why it couldn't rewrite a function, for those."""
     import securom
 
     if not rewritten:
@@ -359,17 +475,18 @@ def securom_pass(output, path_map, rewritten, compact, folders, log):
 
 
 def run(linked, path_map, output, rewritten, compact=None, folders=(), log=print, keep_going=False, header=True,
-        patcher=None):
+        patcher=None, securom=None):
     """The passes, from linked (with its map) to output. rewritten has the SecuROM pass's rows by address (empty, or
     None, for none). Returns why the pass couldn't rewrite a function, for those it couldn't.
 
     The build's: the patcher (tools/postlink/postlink.c, cl-built: the iat, delay names, debug records, header and
-    truncate), then the SecuROM pass on its output, which the game's headers describe as they do the link when it
-    has the original's layout. patcher: the IDE's build of it, else build_patcher's.
+    truncate), then the SecuROM pass on its output (tools/securom/securom.c, cl-built), which the game's headers
+    describe as they do the link when it has the original's layout. patcher and securom: the IDE's builds of them,
+    else build_patcher's and build_securom's.
 
     With keep_going (a pass that refuses the link is left out and said so) or without header (the link keeps its own
     headers and length, so a link with another layout can be compared by address: check-relocation.py's moved link), the Python
-    passes run instead, the SecuROM pass before the header as it reads the linker's own section table."""
+    passes run instead, and securom.py's SecuROM pass before the header as it reads the linker's own section table."""
     if keep_going or not header:
         python_passes(linked, output, log, keep_going)
         failed = securom_pass(output, path_map, rewritten, compact, folders, log)
@@ -377,7 +494,9 @@ def run(linked, path_map, output, rewritten, compact=None, folders=(), log=print
             python_header(output, log)
         return failed
     run_patcher(linked, output, patcher, log)
-    return securom_pass(output, path_map, rewritten, compact, folders, log)
+    if not rewritten:
+        return {}
+    return run_securom(output, path_map, folders, compact is not None, securom, log)
 
 
 def check_patcher(linked):

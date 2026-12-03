@@ -10,7 +10,8 @@ tool, or an import or a run between tools.
 ## The build
 
 What `build.py`, `link7.py` and the IDE projects in `ide/` run, and everything those import or run in turn. Besides
-these it needs Python 3.8 or later with `capstone`, and `deps/` (and wine off Windows).
+these it needs Python 3.8 or later, and `deps/` (and wine off Windows). The IDE projects' Matching runs none of these
+Python tools: only the two C programs below, which it builds itself (#4822).
 
 | Tool | What it does |
 |---|---|
@@ -18,14 +19,14 @@ these it needs Python 3.8 or later with `capstone`, and `deps/` (and wine off Wi
 | `link7.py` | Links from `link/gta_sa.rsp` with VS.NET 2002's LINK 7.0 (`--matching`, `--nonmatching`; `--check-response` checks link/'s response files against the order config/ gives) |
 | `gen-ide.py` | Writes the other IDE projects in `ide/` from the canonical ones, `ide/vs2025/` (`--check`, which also checks those against `src/`) |
 | `project.py` | Reads the canonical projects, `ide/vs2025/*.vcxproj`: every unit, its compiler, flags and precompiled header (`--units`) |
-| `postlink.py` | The post-build step on the linked exe: builds and runs the patcher (`tools/postlink/postlink.c`, cl 13: the IAT, the delay-load names' padding, the debug records, the game's headers, the file's end, from `tools/postlink/`), then the SecuROM pass; `--regenerate` writes `tools/postlink/`, `--check` holds the patcher to its Python passes byte for byte |
+| `postlink.py` | The post-build step on the linked exe: builds and runs the patcher (`tools/postlink/postlink.c`, cl 13: the IAT, the delay-load names' padding, the debug records, the game's headers, the file's end, from `tools/postlink/`), then builds and runs the SecuROM pass (`tools/securom/securom.c`, cl 13, linked with capstone's C library from `thirdparty/capstone-5.0.9`); `--regenerate` writes `tools/postlink/`, `--check` holds the patcher to its Python passes byte for byte |
 | `iat.py` | Writes the dump's import address table over the linker's (the patcher's reference, for `postlink.py --check`) |
-| `securom.py` | SecuROM's re-encoding of the functions it rewrote, applied to cl's code; writes `tools/securom/securom.csv`; `--apply` is the pass alone over the patcher's output, the IDEs' Matching post-build step |
+| `securom.py` | SecuROM's re-encoding of the functions it rewrote, applied to cl's code; writes `tools/securom/securom.csv` and `asm/securom/`, which the build's C pass (`tools/securom/securom.c`) reads; `--check-tool` holds that pass to this one byte for byte; its own pass is check-relocation.py's for a moved link. Needs `capstone` (imported only when it disassembles) |
 | `securom_bytes.py` | SecuROM's own bytes in those functions' slots, from `asm/securom/` |
 | `fix-pe-header.py` | Gives a linked exe the game's headers (the patcher's reference, for `postlink.py --check`) |
 | `imports.py` | The import tables, written from the import libraries as Microsoft's linker writes them (tools/postlink/'s data: the dump's IAT and the delay-load names' padding) |
 | `libraries.py` | Where the original has each library's code and data (`config/libraries/`), and the library files in `deps/` |
-| `libsource.py` | zlib, libpng and libjpeg compiled from their releases in `thirdparty/`; writes the patched copies in `thirdparty/prepared/` (`--check`) |
+| `libsource.py` | zlib, libpng and libjpeg compiled from their releases in `thirdparty/`; writes the patched copies in `thirdparty/prepared/` (`--check`), capstone's for the SecuROM pass too |
 | `archives.py` | RenderWare's libraries as LIB.EXE archives, for LINK 7.0 |
 | `coff.py` | Reads COFF objects |
 | `vc7.py` | Runs the compilers in `deps/` (natively on Windows, through wine elsewhere) |
@@ -34,8 +35,9 @@ these it needs Python 3.8 or later with `capstone`, and `deps/` (and wine off Wi
 | `modernrender.py` | `modernlink.py`'s renderers: RWMBR's OpenGL and Vulkan sets compiled for i686 Windows beside PC's D3D9 driver, their shared names prefixed per set and dispatched through a generated table (#4688, #4724) |
 | `vkspirv.py` | `modernrender.py`'s SPIR-V table for the Vulkan renderer, compiled on the host with glslc for every shader flag set the port can ask for (`reachable()`, #4728) and those `port/windows/renderer/vulkan-shaders.txt` adds (`--merge`, `--check` with the port's shader logs, #4724), packed |
 | `linkmap.py` | Reads LINK 7.0's own map of a link (`build/link7/gta_sa.map`), whose names and addresses the tools read (#4869) |
+| `placed.py` | What the matching link placed from `src/`'s objects: each function's address and slot, each data section's address, from LINK's map, its PDB's section contributions and build.py's objects (#4886: it replaced `config/matched/` and `config/data/`) |
 | `linksymbols.py` | Each build's symbols file next to its exe, `address name` lines from its own map or ELF (`build/gta_sa.symbols.txt`, `build/link7/gta_sa_nonmatching.symbols.txt`, `build/modern/gta_sa.symbols.txt`, the Linux port's `gta_sa.symbols.txt`), run by `build.py`, `link7.py --nonmatching`, `modern.py --link` and the port's CMake (#4750) |
-| `export-symbols.py` | Writes the functions' and data's names, by address, for IDA, Ghidra or x64dbg, without a build (`build/gta_sa.symbols.config.txt`; `--format`, `--demangle`); `linksymbols.py` uses its names and its check for the matching build |
+| `export-symbols.py` | Writes the functions' and data's names, by address, for IDA, Ghidra or x64dbg, from the matching build's link (`build/gta_sa.symbols.config.txt`; `--format`, `--demangle`); `linksymbols.py` uses its names and its check for the matching build |
 
 ## Getting the toolchain
 

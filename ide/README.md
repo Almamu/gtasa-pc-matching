@@ -6,7 +6,8 @@ configurations (the user's, 2026-12-02):
 - **Matching** (Win32 only: there's no 64-bit original): the original's tools from `deps\` (cl 13 for the game, VC6
   SP5 for RenderWare, ML 7 and VS.NET 2002's LINK 7.0) make the compact and normal exes the repository is held to.
   In vs2025 and vs2010 MSBuild runs those tools itself, in parallel
-  ([below](#vs2025-and-vs2010-msbuild-runs-the-original-tools-4821)), with Python only for the SecuROM pass; in vs2005
+  ([below](#vs2025-and-vs2010-msbuild-runs-the-original-tools-4821)), with no Python: the post-link patcher and
+  the SecuROM pass are C programs it builds with the same tools; in vs2005
   VCBuild runs the same steps as custom build steps ([below](#vs2005-vcbuild-runs-the-same-steps-as-custom-build-steps-4821)),
   and VS.NET 2002 compiles the game with its own cl 13.
 - **Normal** (**Win32** and **x64**): the game built by the IDE's own compiler, as any Visual Studio project is: the
@@ -51,7 +52,8 @@ stale, as when a response file or a unit's precompiled header changes). Each ste
 | `GtasaArchives` | LIB of each `link\lib\*.rsp`, in `build\link7` | RenderWare's 14 archives |
 | `GtasaLink` | LINK 7.0 of `link\gta_sa.rsp`, in `build\link7`; copied as `build\gta_sa_normal.exe`, the normal exe (LINK's own, #4822) | `build\link7\gta_sa.exe` and its map |
 | `GtasaPatcher` | cl 13 and LINK 7.0 of `tools\postlink\postlink.c` (#4822) with `tools/postlink.py`'s flags (`PATCHER_CL_FLAGS`, `PATCHER_LINK_FLAGS`) | `build\postlink\postlink.exe` |
-| `GtasaCompact` | the patcher over LINK's exe (the dump's IAT, the delay-load names' padding, the debug records, the game's headers, the file's end, from `tools\postlink\`'s data files), then the SecuROM pass, `tools\securom.py --apply` (the build's one Python step: `GTASA_PYTHON` if set, else the `py` launcher, else `python`), which sizes cl's code from `build\src`'s objects | `build\gta_sa.exe`, held to `link\gta_sa.sha256` |
+| `GtasaSecurom` | the SecuROM pass (the user's option 2 of 2026-12-03): cl 13 of capstone's x86 disassembler from `thirdparty\prepared\capstone-5.0.9` (capstone 5.0.9 with its C89 patches) and LIB of `capstone.lib`, then cl 13 and LINK 7.0 of `tools\securom\securom.c` with it, with `tools/postlink.py`'s flags (`CAPSTONE_CL_FLAGS`, `SECUROM_CL_FLAGS`, `securom_commands`) | `build\securom\securom.exe` |
+| `GtasaCompact` | the patcher over LINK's exe (the dump's IAT, the delay-load names' padding, the debug records, the game's headers, the file's end, from `tools\postlink\`'s data files), then the SecuROM pass over its output (`securom.exe <exe> <map> . --objects build\src`: capstone's text of cl's code assembled again by deps' ML, with `tools\securom\securom.csv`'s sequences and `asm\securom\`'s bytes), which sizes cl's code from `build\src`'s objects | `build\gta_sa.exe`, held to `link\gta_sa.sha256` |
 
 **Parallel compiles.** cl 13 has no `/MP`, and one `Exec` waits for its command, so the three compile targets run as
 jobs: `GtasaCompiles` builds `ide\matching.targets` again with MSBuild's task, `BuildInParallel`, once per job (a
@@ -68,9 +70,9 @@ Visual Studio's. Every header of `src\` is an input of every compile, as nothing
 header change recompiles the game (37 s at 8 jobs on the laptop below), a source change only its unit, the archive
 it's in, the link and the passes (6 s), and a build with nothing changed takes 2 to 4 s. MSBuild's own CL task isn't used:
 it gives cl options cl 13 doesn't have (`/FS`, `/Zc:inline`, `/diagnostics`, `/errorReport`) in a UTF-16 response
-file. Clean removes `build\src`, `build\pch`, `build\rsrc`, `build\postlink`, `build\link7`, asm/'s two objects
-and the two exes. cl's, ML's, LIB's and LINK's messages reach the error list as MSBuild errors and warnings; a compact
-exe that isn't `link\gta_sa.sha256`'s fails the build with securom.py's message.
+file. Clean removes `build\src`, `build\pch`, `build\rsrc`, `build\postlink`, `build\securom`, `build\link7`, asm/'s
+two objects and the two exes. cl's, ML's, LIB's and LINK's messages reach the error list as MSBuild errors and
+warnings; a compact exe that isn't `link\gta_sa.sha256`'s fails the build with the SecuROM pass's message.
 
 `thirdparty\prepared\libpng-1.0.12\` is libpng as RenderWare compiles it (`thirdparty\libpng-1.0.12` with
 `thirdparty\patches\libpng-1.0.12` applied, `libsource.prepared`), written by libsource.py (through gen-ide.py) as
@@ -118,7 +120,7 @@ the solution's Matching builds five of them (`libogg` and `libvorbis` aren't in 
 | `libpng` | VC6 of the 14 members of `thirdparty\prepared\libpng-1.0.12\` (Matching's own files, added to the project and left out of Normal) with its project's Matching flags, into `build\link7\libpng\` |
 | `zlib` | VC6 of its 11 members, into `build\link7\zlib\` |
 | `libjpeg` | cl 13 (`/O2 /Gy /GX /MT /J /TP`) of the 36 members of `thirdparty\prepared\jpeg-6b\`, into `build\link7\libjpeg\` |
-| `gtasa` | cl 13 of the precompiled headers' units (`src\Game\win\event.cpp` and `ide\pch\precompiled_*.cpp`, `/Yc`, into `build\pch\`) and of every game unit with its header (`/FI` and `/Yu`, or none where vs2025's project says `NotUsing`), into `build\src\`; ML of asm/'s two files into `build\obj\`; RC of `gta_sa.rc` into `build\rsrc\`; cl 13 and LINK 7.0 of `tools\postlink\postlink.c`, the patcher, into `build\postlink\`; **LIB** of each `link\lib\*.rsp` (a step on the response file, in `build\link7`, the archive deleted first); **LINK 7.0** of `link\gta_sa.rsp` (a step on it, in `build\link7`). Then the **post-build event**: LINK's exe copied as `build\gta_sa_normal.exe`, the patcher over it, `securom.py --apply` (Python: `GTASA_PYTHON`, else the `py` launcher, else `python`), the result copied as `build\gta_sa.exe`, the compact exe |
+| `gtasa` | cl 13 of the precompiled headers' units (`src\Game\win\event.cpp` and `ide\pch\precompiled_*.cpp`, `/Yc`, into `build\pch\`) and of every game unit with its header (`/FI` and `/Yu`, or none where vs2025's project says `NotUsing`), into `build\src\`; ML of asm/'s two files into `build\obj\`; RC of `gta_sa.rc` into `build\rsrc\`; cl 13 and LINK 7.0 of `tools\postlink\postlink.c`, the patcher, into `build\postlink\`; cl 13, LIB and LINK 7.0 of capstone's library and `tools\securom\securom.c`, the SecuROM pass, into `build\securom\` (a step on `securom.c` with capstone's files as its dependencies); **LIB** of each `link\lib\*.rsp` (a step on the response file, in `build\link7`, the archive deleted first); **LINK 7.0** of `link\gta_sa.rsp` (a step on it, in `build\link7`). Then the **post-build event**: LINK's exe copied as `build\gta_sa_normal.exe`, the patcher over it, the SecuROM pass (`build\securom\securom.exe`) over that, the result copied as `build\gta_sa.exe`, the compact exe |
 
 Each project's pre-build event makes the folders its steps write to. Every unit's step has the `.pch` it uses as an
 additional dependency, LIB's steps their response file's inputs and LINK's step all of `link\gta_sa.rsp`'s inputs.
@@ -299,8 +301,9 @@ their licence files are in `deps\openal-soft\build` (`COPYING`, `LICENSE-pffft`)
 
 The native solution: VS.NET 2002 builds the matching exe itself, as the original's IDE did (#4821): its own cl
 13.00.9466 compiles the game, LINK 7.0 links `link\gta_sa.rsp` and LIB makes RenderWare's archives from
-`link\lib\*.rsp`, and the one Python step is the SecuROM pass. Nothing runs `build.py` or `link7.py`. It
-assumes VS.NET 2002 is installed. Open `vs2002\gtasa.sln`. It has **Matching** only, in five projects:
+`link\lib\*.rsp`, and its own cl 13 and LINK build the patcher and the SecuROM pass. No Python: nothing runs
+`build.py`, `link7.py` or `securom.py`. It assumes VS.NET 2002 is installed. Open `vs2002\gtasa.sln`. It has
+**Matching** only, in seven projects:
 
 | Project | Type | Matching |
 |---|---|---|
@@ -308,9 +311,11 @@ assumes VS.NET 2002 is installed. Open `vs2002\gtasa.sln`. It has **Matching** o
 | `libjpeg` | Static library (`"4"`) | The game's libjpeg (`link\gta_sa.rsp` has its objects among the game's): the members of `thirdparty\prepared\jpeg-6b\` the game links, compiled by VS.NET 2002's cl with its vs2025 project's flags (`/O2 /Gy /GX /MT /J /TP`, Compile As C++) into `build\link7\libjpeg\` |
 | `renderware` | Utility (`"10"`) | What VS.NET 2002 can't take as its own compiler, a custom build step per file: every `.c` of `src\RenderWare\` that the archives have, by VC6 SP5's cl from `deps\vc6` with build.py's flags (`/O2 /Gy /GX /MT /G5 /Ob2`) into `build\src\`; its three `.asm` files by ML (`/c /coff /Cp`) into `build\link7\asm\`; libpng's and zlib's members (`rtpng.lib`'s) by VC6 with their vs2025 projects' flags into `build\link7\libpng\` and `zlib\`. Then **LIB**, a custom build step on each of the 14 `link\lib\*.rsp` (in the project's `link\lib` filter, last): `LIB.EXE @link\lib\<archive>.rsp` in `build\link7`, its objects the step's dependencies and its archive the output (`build\link7\archives\`, `rwcore.lib` a second time in `again\`), redone when the response file or an object is newer |
 | `postlink` | Application (`"1"`) | `tools\postlink\postlink.c`, the compact exe's patcher (#4822), compiled by VS.NET 2002's cl 13 (`/O2 /W4 /ML`, deps' headers) and linked as a console program into `build\ide\vs2002\Matching\postlink.exe` |
-| `gtasa` | Utility (`"10"`) | The exe. Its files' custom build steps: asm/'s two files (HASP4's code and the data at c9e000) by ML into `build\obj\`, and `src\Game\win\gta_sa.rc` by RC into `build\rsrc\gta_sa.res`. **The link**, a custom build step on `link\gta_sa.rsp` (in the `link` filter, last): `LINK.EXE @link\gta_sa.rsp` in `build\link7`, with deps' `LIB` folders, its inputs (the objects and archives) the step's dependencies, `build\link7\gta_sa.exe`, its map and its PDB the outputs, redone when the response file or any input is newer. **The post-build event**: LINK's exe copied as `build\gta_sa_normal.exe` (the normal exe, unchecked), the `postlink` project's patcher over it into `build\link7\gta_sa_compact.exe`, then `securom.py --apply` on that (Python: `GTASA_PYTHON`, else the `py` launcher, else `python`), copied as `build\gta_sa.exe`, the compact exe ([below](#the-post-build-step)) |
+| `capstone` | Static library (`"4"`) | capstone's C library, its x86 disassembler's 13 files of `thirdparty\prepared\capstone-5.0.9\`, compiled by VS.NET 2002's cl 13 with capstone's configuration (`CAPSTONE_HAS_X86`, `CAPSTONE_USE_SYS_DYN_MEM`, `CAPSTONE_X86_ATT_DISABLE`, and `inline=__inline`, `vsnprintf=_vsnprintf` for cl 13's C; `/O2 /W1 /wd4616 /ML`) into `build\ide\vs2002\Matching\capstone.lib` |
+| `securom` | Application (`"1"`) | `tools\securom\securom.c`, the SecuROM pass, compiled by VS.NET 2002's cl 13 (`/O2 /W4 /ML`) and linked with `capstone.lib` as a console program into `build\ide\vs2002\Matching\securom.exe` (the solution builds it after `capstone`) |
+| `gtasa` | Utility (`"10"`) | The exe. Its files' custom build steps: asm/'s two files (HASP4's code and the data at c9e000) by ML into `build\obj\`, and `src\Game\win\gta_sa.rc` by RC into `build\rsrc\gta_sa.res`. **The link**, a custom build step on `link\gta_sa.rsp` (in the `link` filter, last): `LINK.EXE @link\gta_sa.rsp` in `build\link7`, with deps' `LIB` folders, its inputs (the objects and archives) the step's dependencies, `build\link7\gta_sa.exe`, its map and its PDB the outputs, redone when the response file or any input is newer. **The post-build event**: LINK's exe copied as `build\gta_sa_normal.exe` (the normal exe, unchecked), the `postlink` project's patcher over it into `build\link7\gta_sa_compact.exe`, then the `securom` project's SecuROM pass over that, copied as `build\gta_sa.exe`, the compact exe ([below](#the-post-build-step)) |
 
-The solution builds `gtasa` after the other four. Every command a step runs is the one `ide\matching.targets` runs for
+The solution builds `gtasa` after the other six. Every command a step runs is the one `ide\matching.targets` runs for
 vs2010 and vs2025, from the same `matching_steps` of `tools/gen-ide.py`, so the two write the same files to the same
 places; the difference is that VS.NET 2002 runs the game's and libjpeg's compiles itself, through its compiler tool.
 The tools the steps run are `deps\`'s (`deps\vc6\BIN\CL.EXE`, and `deps\vc7\BIN`'s ML, RC, LIB and LINK, VS.NET
@@ -335,7 +340,7 @@ stamps (the timestamps and the PDB's GUID).
 
 What's left for the maintainer on Windows with VS.NET 2002, with what the installer's 442 sample and wizard
 `.vcproj` files (7-Zip reads them from `deps\vsnet2002`) say about each:
-- **Loading the solution and the five projects**: whether `ConfigurationType="4"` is a static library and `"10"` a
+- **Loading the solution and the seven projects**: whether `ConfigurationType="4"` is a static library and `"10"` a
   Utility project in 7.00. The samples have 0, 1, 2 and 10; the wizards name `typeStaticLibrary`, 4 being
   VCProjectEngine's value for it.
 - **No project-level custom build step.** LIB and LINK are custom build steps on the response files themselves
@@ -367,21 +372,28 @@ command-line non-matching build with VS.NET 2002's tools is `tools/link7.py --no
 
 ## The post-build step
 
-What no linker gives the game's exe is two programs (#4822): **the patcher**, `tools/postlink/postlink.c`, a small C
-program cl 13 builds from `deps\` (`build\postlink\postlink.exe`, which `tools/postlink.py` builds when it's missing or
-its source changed; VS.NET 2002's `postlink` project builds it with its own cl 13, matching.targets with deps' cl 13), and **the SecuROM pass**,
-`tools/securom.py`, the one Python post-build step (the user's ruling of 2026-12-02). `tools/postlink.py` runs the two in
-turn on LINK 7.0's linked exe and its map (ld's too until #4478): `build.py` on each of its links, `link7.py --matching` on
-LINK's. The IDEs' Matching runs the two programs without postlink.py: matching.targets' `GtasaCompact` target and
-VS2005's and VS.NET 2002's gtasa post-build event, with the patcher their own build made. By hand, that's:
+What no linker gives the game's exe is two C programs that cl 13 and LINK 7.0 build from `deps\` (#4822), so the
+compact exe's post-build steps run no Python: **the patcher**, `tools/postlink/postlink.c` (`build\postlink\postlink.exe`,
+which `tools/postlink.py` builds when it's missing or its source changed; VS.NET 2002's `postlink` project builds it with
+its own cl 13, matching.targets with deps' cl 13), and **the SecuROM pass**, `tools/securom/securom.c`
+(`build\securom\securom.exe`, the user's option 2 of 2026-12-03), linked with capstone's C library built from
+capstone 5.0.9's source (`thirdparty\capstone-5.0.9`, its prepared copy with `thirdparty\patches\capstone-5.0.9\`'s
+C89 changes; VS.NET 2002's `capstone` and `securom` projects). The SecuROM pass is `tools/securom.py`'s in C, byte for
+byte: `securom.py --check-tool` runs both on the last build's link and compares the exes and the text they give ML.
+`tools/postlink.py` runs the two in turn on LINK 7.0's linked exe and its map: `build.py` on each of its links,
+`link7.py --matching` on LINK's. The IDEs' Matching runs the two programs without postlink.py: matching.targets'
+`GtasaCompact` target and VS2005's and VS.NET 2002's gtasa post-build event, with the programs their own build made.
+By hand, from the root, that's:
 
 ```bat
-python tools\postlink.py <LINK's exe> <its /MAP> build\gta_sa.exe --objects <the game's object folder>
-copy <LINK's exe> build\gta_sa_normal.exe
+build\postlink\postlink.exe build\link7\gta_sa.exe build\link7\gta_sa_compact.exe tools\postlink
+build\securom\securom.exe build\link7\gta_sa_compact.exe build\link7\gta_sa.map . --objects build\src
+copy build\link7\gta_sa.exe build\gta_sa_normal.exe
 ```
 
-or, the first line as its two programs, `build\postlink\postlink.exe <LINK's exe> build\gta_sa.exe config` and then the
-SecuROM pass on `build\gta_sa.exe` (postlink.py's `securom_pass`).
+The SecuROM pass reads `tools\securom\securom.csv`, `tools\securom\rewritten.csv`, `config\functions.csv` (the slots' sizes),
+`asm\securom\` and `link\gta_sa.sha256` from the root it's given, runs `deps\vc7\BIN\ML.EXE` (`--ml` names another)
+on its batch in the exe's folder (`--work` another), and `--compact <the compact exe>` names a slot that differs.
 
 One link gives both exes. The first is the compact exe, held to `link/gta_sa.sha256`, and exits 1 if it isn't
 that, so the IDE reports a failed build; the second is the normal one, LINK's link as it is, with no pass and no check
@@ -394,7 +406,7 @@ that, so the IDE reports a failed build; the second is the normal one, LINK's li
 | debug records | patcher | zeroes LINK 7.0's /DEBUG records, the debug directory and the CodeView record, as the original's are | the link's debug directory |
 | header | patcher | the game's headers; it warns if the link's section layout is different | `tools/postlink/pe-header.bin` |
 | truncate | patcher | ends the file where those headers say it ends | the game's headers |
-| securom | `tools/securom.py` | SecuROM's re-encoding of the dual and equivalent functions, for the compact exe only | each function's address from LINK's map, and the size of its code from its object, which is why it takes `--objects` |
+| securom | `tools/securom/securom.c` | SecuROM's re-encoding of the dual and equivalent functions, for the compact exe only | each function's address from LINK's map, and the size of its code from its object, which is why it takes `--objects` |
 
 `tools/postlink/`'s files are written once by `tools/postlink.py --regenerate` from `config/import-tables.csv`,
 `config/libraries/imports-padding.csv` and the import libraries (imports.py), and checked in. `tools/postlink.py
@@ -691,11 +703,10 @@ rwplcore.h's `int32fromreal` (an x87 `fistp`): its C cast instead.
   and with the workload's required components alone (no MSVC) it stops at `MSB4019: ...
   Microsoft.VCToolsVersion.VC.14.52.props` not found (win4, #4838); no Windows SDK is needed for it. **`deps\`**, one of the three ways in the README's [Getting started](../README.md#getting-started): the
   prepared zip unzipped in the repository's root, `tools\fetch-deps.py` and `tools/extract-deps.sh`, or your own
-  copies (a piece that's missing is a `GTASA0006` error naming it), and **Python 3** (3.8 or later) with `capstone`
-  for the SecuROM pass (`py -3 -m pip install capstone`), the one Python step of vs2025's and vs2010's Matching.
-  `ide\matching.targets` and vs2005's and vs2002's post-build events run Python with `GTASA_PYTHON` if that's set (a
-  full path to `python.exe`), else the `py` launcher, else `python` from the `PATH`; Microsoft Store's `python` stub
-  doesn't count. No GNU ld, no MSYS2: LINK 7.0 is `deps\vc7\BIN`'s. No game files are needed to build.
+  copies (a piece that's missing is a `GTASA0006` error naming it). **No Python**: the post-link patcher and the
+  SecuROM pass are C programs the build itself compiles with deps' cl 13 (capstone's C library from
+  `thirdparty\capstone-5.0.9`, in the repository). No GNU ld, no MSYS2: LINK 7.0 is `deps\vc7\BIN`'s. No game files
+  are needed to build.
 
 Of `tools/`, Matching runs only the build's tools, the first group of [tools/README.md](../tools/README.md). Nothing
 else: no compiler is installed, and the project files have no paths of anyone's machine in them.

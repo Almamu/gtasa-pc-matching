@@ -17,7 +17,6 @@ by build.py's script, with padding asm files between asm/'s, until #4478.
 """
 import bisect
 import collections
-import csv
 import os
 import re
 import struct
@@ -31,6 +30,8 @@ import build
 import imports
 import libraries
 import link7
+import linkmap
+import placed
 import postlink
 import securom
 import vc7
@@ -120,11 +121,11 @@ def file_address(path):
     return int(os.path.basename(path)[:8], 16)
 
 
-def function_starts():
-    """Where each of the original's functions starts (config/functions.csv: the game's, RenderWare's, the libraries'
-    and the import thunks')."""
-    with open(os.path.join(build.ROOT, "config", "functions.csv"), newline="") as f:
-        return sorted({int(row["address"], 16) for row in csv.DictReader(f)})
+def function_starts(link):
+    """Where each function of the matching link starts, which is the original's: every section contribution of its PDB
+    (one a function, funclets apart) and every symbol of its map (HASP4's functions in asm/'s one section), as
+    tools/placed.py reads them. (config/functions.csv's until #4886.)"""
+    return sorted(set(link.starts) | {s.address for s in linkmap.read(link.map_path, statics=True) if linkmap.is_file(s)})
 
 
 def code_ranges(functions, section, base):
@@ -231,7 +232,6 @@ def main():
                  "is its link with padding put in")
     original = pefile.PE(build.ORIGINAL, fast_load=True)
     rewritten = securom.linked(securom.read_table())
-    placed = build.read_placed(rewritten=rewritten)
     # the matching link's objects, build.py's (no drafts, which would be differences it can't explain), with paddings
     link7.link_response(name=NAME, edit=padded)
     symbols = read_map(matching_map)
@@ -243,7 +243,8 @@ def main():
     pairs = sorted((moved_symbols[s], moved_symbols[s] - symbols[s]) for s in symbols if s in moved_symbols)
     anchors = padding_anchors(pairs, moved_symbols, moved_sections, original_sections, padded.sizes)
     moves = Mapping(symbols, moved_symbols, anchors)
-    functions = function_starts()
+    link = placed.Link(matching_map)
+    functions = function_starts(link)
     # the shift of each LOOP_ENDS array, for the pointers past its end
     arrays = map_addresses(symbols, LOOP_ENDS)
     moved_arrays = map_addresses(moved_symbols, LOOP_ENDS)
@@ -266,12 +267,14 @@ def main():
     symbol_addresses = set(symbols.values())
     first, last = base + 0x1000, base + original.OPTIONAL_HEADER.SizeOfImage
 
-    # the import tables (imports.py's rows of them), each to the next thing config/ places (a function, a datum of
-    # src/ or of a library), as the section's zeros after them are the linker's too: LINK writes them from the import
-    # libraries, its hint/name RVAs and all, wherever it puts them. (To the next file of asm/ until #4869, which was
+    # the import tables (imports.py's rows of them), each to the next thing the link places from src/ or a library (a
+    # function or data section of src/, tools/placed.py; a row of config/libraries/), as the section's zeros after
+    # them are the linker's too: LINK writes them from the import libraries, its hint/name RVAs and all, wherever it
+    # puts them. (To the next file of asm/ until #4869, which was
     # .rdata's, .data's and .bss's end once asm/ had none of their files left.)
     library_rows = libraries.read()
-    starts = sorted(set(functions) | set(build.read_data()) | set(library_rows))
+    starts = sorted({f.address for f in placed.functions(matching_map)} | {datum.address for datum in link.data()}
+                    | set(library_rows))
     tables = [
         (address, next((a for a in starts if a > address), address + int(row["size"])))
         for address, row in library_rows.items()
