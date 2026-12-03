@@ -2019,7 +2019,7 @@ Grove Street at 1.8 fps (lavapipe under qemu) for 15 minutes with no crash.
 `.github/workflows/linux-port.yml` (#4708): on pull requests that touch `port/**`, `src/**`, `thirdparty/**`,
 `nix/linux-port-shell.nix` or the workflow, and by hand (`workflow_dispatch`), on `ubuntu-24.04`. It's separate from
 `verify.yml`, whose `gates` stays the one required check. No secrets and no game files: the SDK headers (RenderWare,
-EAX 4.0, DirectX) come from the public toolchain zip, checked against `config/deps-zip.sha256`.
+EAX 4.0, DirectX) come from the public toolchain zip, checked against `tools/deps-zip.sha256`.
 
 - `build (i386)` and `build (x86-64)`: the nix shell (`--arg x64 true` for x86-64), configured with each layer forced
   (`-DGTASA_PORT_WINDOW=sdl2 -DGTASA_PORT_RENDERER=gles2 -DGTASA_PORT_AUDIO=openal -DGTASA_PORT_USERTRACKS=ffmpeg

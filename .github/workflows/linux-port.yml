@@ -14,7 +14,7 @@
 # Separate from verify.yml, whose `gates` stays the one required check: this runs on pull requests that touch the port
 # or src/ (which the port compiles), and by hand. It needs no secrets, and no game files: the SDK headers the port
 # compiles against (RenderWare, EAX, DirectX) come from the public toolchain zip (as in .github/actions/toolchain),
-# checked against config/deps-zip.sha256.
+# checked against tools/deps-zip.sha256.
 name: linux-port
 
 on:
@@ -170,7 +170,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ~/gtasa-deps/gtasa-buildtools.zip
-          key: gtasa-buildtools-${{ hashFiles('config/deps-zip.sha256') }}
+          key: gtasa-buildtools-${{ hashFiles('tools/deps-zip.sha256') }}
 
       # only the SDK headers the port's units include are taken out of it: RenderWare's, EAX 4.0's eax.h (the audio
       # device units) and the DirectX SDK's
@@ -179,10 +179,10 @@ jobs:
           zip=~/gtasa-deps/gtasa-buildtools.zip
           mkdir -p ~/gtasa-deps
           if [ ! -f "$zip" ]; then
-            curl -fsSL --retry 5 --retry-all-errors --retry-max-time 300 -o "$zip" "https://gtasa.alma.mu/gtasa-buildtools.zip?v=$(cut -c1-64 config/deps-zip.sha256)"
+            curl -fsSL --retry 5 --retry-all-errors --retry-max-time 300 -o "$zip" "https://gtasa.alma.mu/gtasa-buildtools.zip?v=$(cut -c1-64 tools/deps-zip.sha256)"
           fi
-          if ! echo "$(cat config/deps-zip.sha256)  $zip" | sha256sum --check --status; then
-            echo "::error::gtasa-buildtools.zip doesn't match config/deps-zip.sha256 (sha256 $(sha256sum "$zip" | cut -d' ' -f1))"
+          if ! echo "$(cat tools/deps-zip.sha256)  $zip" | sha256sum --check --status; then
+            echo "::error::gtasa-buildtools.zip doesn't match tools/deps-zip.sha256 (sha256 $(sha256sum "$zip" | cut -d' ' -f1))"
             exit 1
           fi
           unzip -qo "$zip" 'deps/rw36/RW36/Graphics/rwsdk/*' 'deps/eax40/include/*' 'deps/dx90bsdk/sdk/Include/*'

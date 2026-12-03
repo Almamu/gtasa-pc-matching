@@ -1,21 +1,22 @@
 /* The compact exe's post-link passes but the SecuROM one (#4822, form B): what no linker gives the game's exe, from
- * the data files tools/postlink.py --regenerate writes into config/postlink/ once, applied to LINK 7.0's link.
+ * the data files beside it in tools/postlink/ (iat.txt and delay-names.txt, which tools/postlink.py --regenerate
+ * writes once, and pe-header.bin), applied to LINK 7.0's link. The data folder is tools/postlink.
  *
- * usage: postlink.exe <linked.exe> <output.exe> <config folder>
+ * usage: postlink.exe <linked.exe> <output.exe> <data folder>
  *
  * In order, as postlink.py's Python passes (kept as postlink.py --check, which compares the two byte for byte):
  *
- * 1. iat: the dump's IAT, config/postlink/iat.txt's values, over the linker's. It's found from the link's own data
+ * 1. iat: the dump's IAT, tools/postlink/iat.txt's values, over the linker's. It's found from the link's own data
  *    directory (LINK always writes one; GNU ld's link, retired in #4478, didn't). Each slot that isn't the dump's
  *    value already has to be what the linker writes for the import the dump has there: its hint/name entry with the
  *    import's name, or its ordinal (iat.py's check), so an IAT with other imports or another order is refused.
  * 2. delay names: the delay-load hint/name table's padding bytes after the odd-length names (what was in the
- *    original's linker's buffer), config/postlink/delay-names.txt: the table is found once in the link, its padding
+ *    original's linker's buffer), tools/postlink/delay-names.txt: the table is found once in the link, its padding
  *    bytes aside, and written as the dump has it.
  * 3. debug records: LINK's /DEBUG debug directory and what its entries point to (the CodeView record), zeroed, as
  *    the original's are.
- * 4. header: the game's headers, config/pe-header.bin, over the link's (their SizeOfHeaders has to agree), and the
- *    file ends where those headers say its last section does.
+ * 4. header: the game's headers, tools/postlink/pe-header.bin, over the link's (their SizeOfHeaders has to agree),
+ *    and the file ends where those headers say its last section does.
  *
  * Then tools/securom.py's pass gives the compact exe (build.py, link7.py --matching, the IDE's post-build step).
  * Plain C and the C runtime's stdio: cl 13 builds it from deps/ (postlink.build_patcher, or the IDE's project). */
@@ -155,7 +156,7 @@ static char *join(const char *folder, const char *name)
     return path;
 }
 
-/* config/postlink/iat.txt: "<offset> <value> <import>" per slot, in hex, offsets in order from 0 */
+/* tools/postlink/iat.txt: "<offset> <value> <import>" per slot, in hex, offsets in order from 0 */
 static void read_iat(const char *path)
 {
     FILE *f = fopen(path, "r");
@@ -168,7 +169,7 @@ static void read_iat(const char *path)
             continue;
         if (sscanf(line, "%lx %lx %399s", &offset, &value, name) != 3 || offset != (u32)iat_slots * 4
             || iat_slots == MAX_SLOTS)
-            fail("malformed line in config/postlink/iat.txt: ", line);
+            fail("malformed line in tools/postlink/iat.txt: ", line);
         iat_values[iat_slots] = value;
         iat_imports[iat_slots] = (char *)malloc(strlen(name) + 1);
         strcpy(iat_imports[iat_slots], name);
@@ -176,7 +177,7 @@ static void read_iat(const char *path)
     }
     fclose(f);
     if (!iat_slots)
-        fail("config/postlink/iat.txt has no slots", NULL);
+        fail("tools/postlink/iat.txt has no slots", NULL);
 }
 
 static int hex_digit(int c)
@@ -190,7 +191,7 @@ static int hex_digit(int c)
     return -1;
 }
 
-/* config/postlink/delay-names.txt: "pad <offset>" lines, and the table's bytes in hex on the others */
+/* tools/postlink/delay-names.txt: "pad <offset>" lines, and the table's bytes in hex on the others */
 static void read_delay_names(const char *path)
 {
     FILE *f = fopen(path, "r");
@@ -205,7 +206,7 @@ static void read_delay_names(const char *path)
             continue;
         if (!strncmp(line, "pad ", 4)) {
             if (sscanf(line + 4, "%lx", &offset) != 1 || offset >= MAX_TABLE)
-                fail("malformed line in config/postlink/delay-names.txt: ", line);
+                fail("malformed line in tools/postlink/delay-names.txt: ", line);
             delay_pad[offset] = 1;
             continue;
         }
@@ -215,14 +216,14 @@ static void read_delay_names(const char *path)
                 continue;
             low = hex_digit(line[i + 1]);
             if (low < 0 || delay_size == MAX_TABLE)
-                fail("malformed line in config/postlink/delay-names.txt: ", line);
+                fail("malformed line in tools/postlink/delay-names.txt: ", line);
             delay_table[delay_size++] = (byte)(high << 4 | low);
             i++;
         }
     }
     fclose(f);
     if (!delay_size)
-        fail("config/postlink/delay-names.txt has no table", NULL);
+        fail("tools/postlink/delay-names.txt has no table", NULL);
 }
 
 /* 1. the dump's IAT over the linker's, each slot checked (iat.py's apply and mismatches) */
@@ -360,12 +361,12 @@ int main(int argc, char **argv)
     struct image image, game;
     char *folder;
     if (argc != 4) {
-        fprintf(stderr, "usage: postlink.exe <linked.exe> <output.exe> <config folder>\n");
+        fprintf(stderr, "usage: postlink.exe <linked.exe> <output.exe> <data folder>\n");
         return 2;
     }
     folder = argv[3];
-    read_iat(join(folder, "postlink/iat.txt"));
-    read_delay_names(join(folder, "postlink/delay-names.txt"));
+    read_iat(join(folder, "iat.txt"));
+    read_delay_names(join(folder, "delay-names.txt"));
     read_file(join(folder, "pe-header.bin"), &game);
     pe_offset(&game);
     read_file(argv[1], &image);

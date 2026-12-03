@@ -112,7 +112,7 @@ universal `.app` is two builds joined: `make-universal.py arm64/gtasa-pc.app x86
 `.github/workflows/macos-port.yml` (#4664): on pull requests that touch `port/**` or the workflow, and by hand
 (`workflow_dispatch`). It's separate from `verify.yml`, whose `gates` stays the one required check. No secrets and no
 game files: the SDK headers (RenderWare, EAX 4.0, DirectX) come from the public toolchain zip, checked against
-`config/deps-zip.sha256`.
+`tools/deps-zip.sha256`.
 
 - `build (arm64)` on `macos-15` (GitHub has retired `macos-14`: a job on it is refused as "not supported") and
   `build (x86_64)` on `macos-15-intel`: Homebrew's libraries, configure, build, the `.app`'s layout, load commands and

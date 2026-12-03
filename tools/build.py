@@ -12,13 +12,14 @@ src/Game/win/gta_sa.rc compiled by rc.exe into the .res LINK links (compile_reso
 hand-written asm, for the few functions that were assembly in the original (RenderWare's x86 maths): link7.py
 assembles it with ML into its archive. Until #4478 GNU ld linked, by a linker script that put each function at the
 original's address and gave it any name, and until #4869 the script was still written for its layout's map
-(config/aliases/ and config/labels/, gone since #4873, readied objects, thunks.py's and imports.py's objects).
+(config/aliases/ and config/labels/, gone since #4873, readied objects, thunks.py's and imports.py's objects; thunks.py
+and config/link.txt went in #4886).
 
 Dual functions (try-func.py --dual) are cl 13's code but where SecuROM re-encoded the original's, so no compiler gives
 the compact exe's bytes for them, and equivalent ones are the same where VC10 isn't compared. The build links all of
 them config/securom.csv says the SecuROM pass handles from src/, placed as matching ones are, and makes two exes of
 that one link (#3736, the user's decision of 2026-11-30):
-- **the compact exe**, build/gta_sa.exe, the default and what the project delivers: held to config/gta_sa.sha256, the
+- **the compact exe**, build/gta_sa.exe, the default and what the project delivers: held to link/gta_sa.sha256, the
   game's compact exe byte for byte. The SecuROM pass rewrites those functions' slots with SecuROM's re-encoding of
   cl's code (tools/securom.py), which is the compact exe's bytes: cl's code disassembled and assembled again by ML,
   all of it in one run, as SecuROM's was by an ML of the time. What ML doesn't give, SecuROM's inline sequences and
@@ -35,7 +36,7 @@ When the compact exe matches, each gets its symbols file from the link's map and
 build/gta_sa_normal.symbols.txt (linksymbols.py, #4750).
 --compact makes only the compact exe. What's done to the compact exe after the link is tools/postlink.py's run(): the
 cl-built patcher tools/postlink/postlink.c (the dump's IAT, the delay-load names' padding, the debug records, the game's
-headers, the file's end, from config/postlink/; #4822), then the SecuROM pass.
+headers, the file's end, from tools/postlink/; #4822), then the SecuROM pass.
 
 The link is LINK 7.0's (--link7 is still accepted and is the same): tools/link7.py links the objects from the
 checked-in response file, link/gta_sa.rsp (link7.link_response, #4816), after compile_placed compiles every file of
@@ -102,11 +103,11 @@ OUTPUT = os.path.join(BUILD, "gta_sa.exe")
 REFERENCE = os.path.join(BUILD, "gta_sa_original.exe")
 # the normal exe: LINK's own link, with no SecuROM pass nor any other of postlink.py's
 NORMAL_OUTPUT = os.path.join(BUILD, "gta_sa_normal.exe")
-TARGET = os.path.join(ROOT, "config", "gta_sa.sha256")
+TARGET = os.path.join(ROOT, "link", "gta_sa.sha256")
 MATCHING = "matching"
 DUAL = "dual"
 EQUIVALENT = "equivalent"
-HEADER = os.path.join(ROOT, "config", "pe-header.bin")
+HEADER = os.path.join(ROOT, "tools", "postlink", "pe-header.bin")
 SRC_OBJ = os.path.join(BUILD, "src")
 DRAFT_OBJ = os.path.join(BUILD, "src-nonmatching")
 # /Od compiles, only for the keys of initialisers whose /O2 code has none (keyed_object)
@@ -380,11 +381,6 @@ def store_in_cache(path, cached):
         if os.path.exists(partial):
             os.remove(partial)
         raise
-
-
-def sources():
-    with open(os.path.join(ROOT, "config", "link.txt")) as f:
-        return [line.strip() for line in f if line.strip()]
 
 
 def cached_object(path):

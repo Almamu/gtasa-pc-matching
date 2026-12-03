@@ -69,8 +69,8 @@ jobs:
       - name: The compact exe's sha256
         if: steps.changes.outputs.build == 'true'
         run: |
-          compact=$(cat config/gta_sa.sha256)
-          case "$compact" in 23343eaae1b8ec10*) ;; *) echo "::error::config/gta_sa.sha256 isn't the compact exe's"; exit 1;; esac
+          compact=$(cat link/gta_sa.sha256)
+          case "$compact" in 23343eaae1b8ec10*) ;; *) echo "::error::link/gta_sa.sha256 isn't the compact exe's"; exit 1;; esac
           echo "$compact  build/gta_sa.exe" | sha256sum -c
           echo "$compact  build/gta_sa_original.exe" | sha256sum -c
 
@@ -110,12 +110,12 @@ jobs:
         run: nix-shell nix/ci-shell.nix --run 'python3 tools/check-build-tools.py'
 
       # no count-fragile function's window, within two symbols either way, is narrower than main's
-      # (config/count-windows.csv): a change that costs those units a symbol fails here
+      # (tools/count-windows.csv): a change that costs those units a symbol fails here
       - name: Count windows
         if: steps.changes.outputs.build == 'true'
         timeout-minutes: 45
         run: |
-          nix-shell nix/ci-shell.nix --run 'python3 tools/count-windows.py --shifts -2:2 --check config/count-windows.csv' \
+          nix-shell nix/ci-shell.nix --run 'python3 tools/count-windows.py --shifts -2:2 --check tools/count-windows.csv' \
             | tee "$RUNNER_TEMP/count-windows.txt"
           { echo '```'; cat "$RUNNER_TEMP/count-windows.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 

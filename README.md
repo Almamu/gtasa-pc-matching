@@ -48,19 +48,19 @@ starts and names what's missing.
 **(a) The prepared zip.** [gtasa-buildtools.zip](https://gtasa.alma.mu/gtasa-buildtools.zip?v=b0b471995898c6ea75ee4750be2c8bfc3e3439a063eb51770ea87e9ca369638d) (136,589,353 bytes)
 holds everything the build needs, already unpacked, as `tools/package-deps.py` makes it, with VC10 for
 `tools/dual.py` as well. It's the third-party compilers and SDKs, for building only, and no game files. Its sha256 is
-in [config/deps-zip.sha256](config/deps-zip.sha256), which changes whenever the zip is updated, so check against the
+in [tools/deps-zip.sha256](tools/deps-zip.sha256), which changes whenever the zip is updated, so check against the
 one in your checkout. The download names the zip by the start of that sha256 (`?v=`), as the server's cache keeps the
 plain URL's old copy for a long time:
 
 ```sh
-curl -fL -o gtasa-buildtools.zip "https://gtasa.alma.mu/gtasa-buildtools.zip?v=$(cut -c1-64 config/deps-zip.sha256)"
-echo "$(cat config/deps-zip.sha256)  gtasa-buildtools.zip" | sha256sum -c
+curl -fL -o gtasa-buildtools.zip "https://gtasa.alma.mu/gtasa-buildtools.zip?v=$(cut -c1-64 tools/deps-zip.sha256)"
+echo "$(cat tools/deps-zip.sha256)  gtasa-buildtools.zip" | sha256sum -c
 unzip gtasa-buildtools.zip        # in the repository's root: its paths start with deps/
 ```
 
 On Windows, download it into the repository's root (the link above, or the URL with `?v=` and the first 16
-characters of `config\deps-zip.sha256`), then in PowerShell compare `(Get-FileHash
-gtasa-buildtools.zip).Hash` with `config\deps-zip.sha256` (case aside) and `Expand-Archive gtasa-buildtools.zip
+characters of `tools\deps-zip.sha256`), then in PowerShell compare `(Get-FileHash
+gtasa-buildtools.zip).Hash` with `tools\deps-zip.sha256` (case aside) and `Expand-Archive gtasa-buildtools.zip
 -DestinationPath .`.
 
 **(b) From the original downloads.** `tools/fetch-deps.py` downloads each piece from a public copy of its original
@@ -112,7 +112,7 @@ The build reads no game file. These are for the tools that check or play it, and
 
 | File | What needs it |
 |---|---|
-| `deps/compact/gta_sa_compact.exe`, the compact exe (sha256 `23343eaae1b8ec10...`, [config/gta_sa.sha256](config/gta_sa.sha256)) | `tools/check-relocation.py`; with it, a build that doesn't match says where it differs. Not needed to build, and not downloaded by any of the ways above |
+| `deps/compact/gta_sa_compact.exe`, the compact exe (sha256 `23343eaae1b8ec10...`, [link/gta_sa.sha256](link/gta_sa.sha256)) | `tools/check-relocation.py`; with it, a build that doesn't match says where it differs. Not needed to build, and not downloaded by any of the ways above |
 | `deps/game/`, an installed copy of the game (1.0) | `tools/playtest.py` and `tools/model-ids.py`; its `gta_sa.exe` for `tools/find-rewritten.py` |
 | `deps/steam/gta-sa.exe`, the Steam release | `tools/dual.py` ([docs/steam.md](docs/steam.md)) |
 

@@ -4,7 +4,8 @@
 usage: report.py [-o OUTPUT] [--format objdiff|native] [--summary] [--no-fuzzy]
 
 A function is matching once it's in config/matched/ as such, which the pipeline only reports after the game built
-byte-identical with it. config/functions.csv says what there is and where it belongs (tools/gen-units.py).
+byte-identical with it. config/functions.csv says what there is and where it belongs. It's frozen: tools/gen-units.py
+wrote it once from the asm/ tree and Android's, and both went in #4886.
 
 Only the game and RenderWare get decompiled. Libraries are to be linked in where they can be found, so they're left out
 of the figures and only shown by --summary. Exception funclets go with the function they unwind, in bytes, and aren't functions of their own.
@@ -33,13 +34,13 @@ from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_OP_REG
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
 import coff
-import libraries
 import securom
-import thunks
 
 FUNCTIONS = os.path.join(build.ROOT, "config", "functions.csv")
 REPORT = os.path.join(build.BUILD, "report.json")
 LIBRARIES = "Libraries"
+# the one library still assembled from asm/ (HASP4), which isn't imported
+HASP = "Libraries/HASP"
 FUNCLET = "eh_"
 
 # what a relocated field is set to before a draft's code is read, an address anywhere in the image
@@ -111,8 +112,9 @@ def read_units(fuzzy=True):
     function (try-func.py --dual, --equivalent) is matched either way, as its source is cl's code but for how SecuROM
     encoded it, and one the pass leaves to asm/ is matched but not complete. One whose code is cl's with only
     SecuROM's inline sequences spliced in from asm/securom/ is complete, and --summary counts those apart. An
-    import thunk is imported: made as the linker makes it from the import table (thunks.py), and complete, in a unit of
-    Libraries/, which the figures leave out. So is a function linked from a library's own object (libraries.py)."""
+    import thunk is imported: LINK makes it from the import libraries, and it's complete, in a unit of Libraries/, which
+    the figures leave out. So is a function linked from a library's own object (libraries.py): every function of
+    Libraries/ but HASP4's, which is still asm/ (import thunks counted from config/import-thunks.csv until #4886)."""
     rows = build.read_rows(build.MATCHED)
     table = securom.read_table()
     rewritten = securom.passed(table)
@@ -135,12 +137,14 @@ def read_units(fuzzy=True):
         with open(FUNCTIONS) as f:
             sizes = {int(row["address"], 16): int(row["size"]) for row in csv.DictReader(f)}
         scores = draft_scores(rows, sizes)
-    remaining = {int(os.path.basename(path)[:8], 16) for path in build.sources()}
+    # what's still assembled from asm/, by the address its file starts at (HASP4's code and data)
+    remaining = {int(os.path.basename(path)[:8], 16) for path in build.asm_files()}
     remaining -= {int(row["address"], 16) for row in finished}
     remaining -= {int(a, 16) for row in finished for a in row["funclet_files"].split()}
-    imported = set(thunks.read())
-    slots = libraries.slots()
-    imported |= {address for address in remaining if build.library_slot(address, slots) is not None}
+    with open(FUNCTIONS) as f:
+        imported = {int(row["address"], 16) for row in csv.DictReader(f)
+                    if row["unit"].startswith(LIBRARIES + "/") and row["unit"] != HASP}
+    imported -= {int(row["address"], 16) for row in finished}
     remaining -= imported
     units = collections.defaultdict(collections.Counter)
     with open(FUNCTIONS) as f:

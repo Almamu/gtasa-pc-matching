@@ -31,7 +31,7 @@ rest follows from that order:
   table and the IAT (in .data) in ASCII order, the names in row order with a hint of 0 (the exe has 0 for
   DirectDrawCreateEx, where DirectX 9's ddraw.lib says 9), a bound IAT of zeros per DLL in descriptor order, and the
   DLL's name and module handle each a section of its own, as the linker puts them among the other objects' .rdata and
-  .bss. Each IAT entry starts out at the DLL's thunk, `__imp_load_<symbol>`, which thunks.py writes. The padding of an
+  .bss. Each IAT entry starts out at the DLL's thunk, `__imp_load_<symbol>`, which LINK writes. The padding of an
   odd-length entry in the names isn't zero in the exe (`d` after DirectInput8Create, `l` after DirectDrawCreateEx): it's
   what was left in the original linker's buffer (LINK 7.0 leaves `R` or `*`), no input's, and
   config/libraries/imports-padding.csv has it, `symbol,byte` (hex), for each entry the dump has a non-zero byte after.
@@ -314,7 +314,7 @@ def write_delay(rows, order, by_slot, found):
         iat_at[dll] = len(iat.data)
         for row in by_slot[dll]:
             iat.label("__imp_" + row["symbol"])
-            # the thunk that loads the DLL, thunks.py's, until it has
+            # the thunk that loads the DLL, LINK's, until it has
             iat.dword(target=("__imp_load_" + row["symbol"], 0), kind=DIR32)
         iat.dword()
     bound_at = {}
