@@ -150,18 +150,69 @@ How VCBuild 8 runs them (tried, below):
 The debugger's command and working directory are in the `.user` file in VS2005: set `build\gta_sa.exe` and `deps\game`
 in the project's Debugging properties.
 
-### What builds where (2026-12-02, #4839)
+### What builds where (2026-12-03, #4839)
 
-| Solution, platform | Built with | Result |
+Every solution builds both of its configurations from its own build engine, with no `build.py` or
+`link7.py`. All on the user's Windows 11 laptop (i7, GTX 1050 and HD 630); "plays" is the scene hook's Grove Street
+at noon (`port/linux/tools/scene-hook.patch`, applied to a scratch copy only), reached and held for its 200 frames.
+
+| Solution, configuration | Built with | Result |
 |---|---|---|
-| vs2025, Normal Win32 | Visual Studio 2026 (18.12, MSVC 14.52, Windows SDK 10.0.26100) | **builds and plays** with #4834 (open, #4819) merged, which makes five declarations agree with their definitions (until it lands, the link misses those five names): 0 errors, about 550 warnings (C4838 narrowing in braces, C5287 enums compared across types, ...); the exe, with the scene hook, reached the world (Grove Street at noon, 106 fps on the HD 630) |
-| vs2025, Normal x64 | the same | **builds and plays** (#4835, with #4834 merged): 0 errors, no pointer truncation (C4311); the exe, with the scene hook, reached the main menu (through the intro's movies too, which ran their length as Win32's did) and Grove Street on the GTX 1050 (108 fps) and the HD 630 (103 fps), and its saves and the Win32 exe's load in each other: [x64](#x64-4835) |
-| vs2010, Normal Win32 | Visual Studio 2026 with `/p:PlatformToolset=v145` (VS2010 itself isn't available) | compiles; the link wants `legacy_stdio_definitions.lib`, which VC10's own C runtime doesn't need, so the projects are right for VS2010 but untried with VC10 |
-| vs2010, Normal Win32 | VC10 itself (`deps\vc10`'s cl 16 and LINK under wine, VS.NET 2002's Platform SDK standing in for VS2010's Windows SDK 7.0A) | all 531 files compile; the link misses only `EncodePointer` and `DecodePointer`, which VC10's LIBCMT takes from SDK 7.0A's `kernel32.lib` (the 2002 stand-in's is older) |
-| vs2010, Normal Win32, `GTA_FIXES` | VC10 under wine, as above (ide4, #4835) | all 554 files compile with `GTA_FIXES` defined |
-| vs2005, Normal | not tried (VC++ 2005 Express's installer stops without .NET Framework 2.0, which the laptop hasn't got, so its files were only extracted, for VCBuild; Visual Studio 2026 doesn't load `.vcproj` files) | |
-| vs2025, vs2010, Matching | Visual Studio 2026's MSBuild (18.12, lk7 and lk9, #4821), `devenv /build`, and .NET Framework 4's MSBuild on `ide\matching.targets` | `matching.targets`: **matches** (`build\gta_sa.exe` is `link/gta_sa.sha256`'s), its objects build.py's, in parallel, [above](#vs2025-and-vs2010-msbuild-runs-the-original-tools-4821); VS2010 itself isn't available; before it (win4, #4838) the Makefile project ran `build.py --link7` from `msbuild` and `devenv /build` |
-| vs2005, Matching | VCBuild 8.00.50727 (VC++ 2005 Express's, lk13, #4821) on the laptop: `vcbuild ide\vs2005\gtasa.sln "Matching\|Win32"` | **matches** (`build\gta_sa.exe` is `link/gta_sa.sha256`'s), [above](#vs2005-vcbuild-runs-the-same-steps-as-custom-build-steps-4821) and in Tried |
+| vs2025, Normal Win32 | Visual Studio 2026 (18.12, MSVC 14.52, Windows SDK 10.0.26100) | **builds and plays** 0 errors, about 550 warnings (C4838 narrowing in braces, C5287 enums compared across types, ...); the exe, with the scene hook, reached the world (Grove Street at noon, 106 fps on the HD 630) |
+| vs2025, Normal x64 | the same | **builds and plays** (#4835): 0 errors, no pointer truncation (C4311); the exe, with the scene hook, reached the main menu (through the intro's movies too, which ran their length as Win32's did) and Grove Street on the GTX 1050 (108 fps) and the HD 630 (103 fps), and its saves and the Win32 exe's load in each other: [x64](#x64-4835) |
+| vs2010, Normal Win32 | VS2010's engine and compiler: .NET Framework 4's MSBuild with VC10 SP1 (16.00.40219) and Windows SDK 7.1, both from Microsoft's downloads, [extracted, not installed](#vc10-and-windows-sdk-71-extracted-4839) (ide7) | **builds and plays**: 0 errors, 26 warnings, 56 s from nothing; the exe reached Grove Street (100 fps on the GTX 1050). VC10 **RTM** (16.00.30319, the SDK's own compiler) miscompiles `resmem.c`'s `_rwResHeapAlloc` (the `firstFreeBlock` walk reads the first block's `next` forever) and the game hangs on the first frame of the world: use SP1, as VS2010 SP1 and `deps\vc10` are |
+| vs2010, Normal x64 | the same, VC10 SP1's x64 compiler (KB2519277) | **compiles** with 0 errors; the link wants `ddraw.lib` and `dxguid.lib` for x64, which Windows SDK 7.0A and 7.1 haven't got (#4900). With those two from the Windows 10 SDK it **links and plays** (Grove Street, 110 fps on the GTX 1050, `D3DX9_43.dll` next to the exe) |
+| vs2005, Normal Win32 | VCBuild 8.00.50727 with VC++ 2005 Express's VC8 (cl 14.00.50727) and VS.NET 2002's Platform SDK from `deps\vc7` (Express has no Platform SDK), the Express's files [admin-extracted](#vc8-from-visual-c-2005-express-extracted-4839) (ide7): `vcbuild /useenv ide\vs2005\gtasa.sln "Normal\|Win32"` | **builds and plays**: 0 errors, 26 warnings, 2 min 30 s from nothing with `/M4`; the exe reached Grove Street (97 fps on the GTX 1050). What VC8 needed is [below](#vc8-from-visual-c-2005-express-extracted-4839) |
+| vs2005, Normal x64 | not tried: VC++ 2005 Express has no x64 compiler (VS2005 Standard and up have one) (#4900) | |
+| vs2025, Matching | `devenv ide\vs2025\gtasa.sln /build "Matching\|Win32"` (Visual Studio 2026 18.12, the IDE's own build, after #4888 made the vs2025 projects the source, ide7) | **matches**: from an empty `build\` in 43 s, `build\gta_sa.exe` `23343eaa...`; before it MSBuild on the project and on `matching.targets` (lk7, lk9, #4821), [above](#vs2025-and-vs2010-msbuild-runs-the-original-tools-4821) |
+| vs2010, Matching | `devenv ide\vs2010\gtasa.sln /build` (Visual Studio 2026) and .NET Framework 4's MSBuild on `ide\matching.targets` (lk9, #4821) | **matches**, [above](#vs2025-and-vs2010-msbuild-runs-the-original-tools-4821); VS2010's IDE itself not tried |
+| vs2005, Matching | VCBuild 8.00.50727 (lk13, #4821): `vcbuild ide\vs2005\gtasa.sln "Matching\|Win32"` | **matches**, [above](#vs2005-vcbuild-runs-the-same-steps-as-custom-build-steps-4821) |
+| vs2002, Matching | the five projects' steps replayed under wine (lk12, #4821) | **matches**; VS.NET 2002 itself not tried, [below](#vsnet-2002-vs2002-3739) |
+
+#### VC8 from Visual C++ 2005 Express, extracted (#4839)
+
+The Express's files are an administrative install (`msiexec /a vcsetup.msi`, as for lk13's VCBuild), so nothing is
+registered and `$(VCInstallDir)` is unknown to VCBuild: the build ran `vcbuild /useenv` with `VCInstallDir` and
+`VSInstallDir` set to the extracted `Microsoft Visual Studio 8\Vc7\` and `\` (the admin install's folder names), `PATH`
+to its `bin`, `Common7\IDE` and `vcpackages`, and `LIB` to its `lib` and `deps\vc7\PLATFORMSDK\Lib` (the Express has
+only `kernel32.lib` of the SDK's). The headers are the project's own list (`/X`, `IgnoreStandardIncludePath`). An
+installed VS2005 Standard or later has its Platform SDK under `$(VCInstallDir)PlatformSDK`, which the project names too.
+What VC8 needed of the projects, all for vs2005's Normal only (`tools/gen-ide.py`'s `vcproj`), no source changed:
+
+- **`<stdint.h>`**, which VC8 hasn't got (VC10 added it): `port\windows\vc8\stdint.h`, on the include path after VC8's
+  own folders.
+- **`static_assert`** (C++11), which the port and fix code uses at namespace and block scope: `port\windows\vc8\vc8.h`,
+  forced in ahead of `precompiled.h`, defines it as a typedef of an array of -1 elements when false, for `_MSC_VER`
+  below 1600 only.
+- **The solution's libraries in the link**: VCBuild 8 doesn't link a solution dependency's library as the IDE does (the
+  link missed every RenderWare and Vorbis name), so gtasa's link names them (`renderware.lib zlib.lib ...`) from
+  `$(OutDir)`. LINK takes a library given twice once, so the IDE's own linking of them changes nothing.
+- **No manifest** (`GenerateManifest="false"`): the C runtime is static (`/MT`), so there is no side-by-side assembly to
+  name, and the extracted Express's `mt.exe` crashed (0xC0000005).
+- **`_CRT_SECURE_NO_DEPRECATE` and `_CRT_NONSTDC_NO_DEPRECATE`**, VC8's spellings of the `_CRT_*_NO_WARNINGS` the
+  other IDEs' Normal defines (only VS2005 SP1's headers and later read those): without them VC8 warned C4996 1,667
+  times. The 26 warnings left are the code's own (C4805, C4291, C4355, C4005), the same as VC10's.
+
+#### VC10 and Windows SDK 7.1, extracted (#4839)
+
+VS2010 isn't available, so vs2010's Normal was built by its engine and toolset from Microsoft's own downloads,
+extracted into a test folder, nothing installed: the Windows SDK 7.1 ISO (`GRMSDK_EN_DVD.iso`), whose
+`Setup\vc_stdx86` and `vc_stdamd64` are VS2010's compilers and MSBuild's `Microsoft.Cpp\v4.0` targets (the v100
+toolset) and `WinSDKBuild`, `WinSDKWin32Tools` and `WinSDKTools` the SDK's headers, libraries, RC and MT; and the
+SP1 compiler update for it (`VC-Compiler-KB2519277.exe`), overlaid, with `ammintrin.h` (which the update's
+`intrin.h` includes and leaves out, a known gap) from `deps\vc10`. Built with .NET Framework 4's MSBuild:
+
+```bat
+MSBuild ide\vs2010\gtasa.sln /m /p:Configuration=Normal /p:Platform=Win32 /p:TrackFileAccess=false ^
+  /p:VCTargetsPath=<x>\MSBuild\Microsoft.Cpp\v4.0\ /p:VCInstallDir=<x>\vs10\VC\ /p:VSInstallDir=<x>\vs10\ ^
+  /p:WindowsSdkDir=<x>\sdk\ /p:FrameworkSdkDir=<x>\sdk\
+```
+
+The properties stand for the registry entries VS2010's setup writes, and the targets' `UsingTask`s were pointed at
+their assemblies' files (`Microsoft.Build.CPPTasks.*.dll`), which setup puts in the GAC; `TrackFileAccess=false`, as
+the file tracker wasn't found without the SDK's registry entries, only turns off incremental builds. With VS2010 SP1
+installed none of that is needed. The SDK 7.1 is what VS2010's 7.0A is plus Windows 7 SP1's additions; its
+`kernel32.lib` has the `EncodePointer` and `DecodePointer` that VC10's LIBCMT imports.
 
 ### x64 (#4835)
 
@@ -631,9 +682,12 @@ rwplcore.h's `int32fromreal` (an x87 `fistp`): its C cast instead.
 - **Normal**: Visual Studio (the C++ workload with its MSVC build tools, and a Windows 10 or 11 SDK for vs2025) and
   **`deps\`** for the SDKs' headers and Win32's libraries (RenderWare's SDK headers, DirectX 9.0b, VS.NET 2002's
   Platform SDK headers, EAX, Ogg Vorbis, QuickTime 6, the Windows Media Format 9 SDK's headers). Nothing else: no
-  Python, no LLVM, no game files.
+  Python, no LLVM, no game files. VS2010 wants SP1 (VC10 RTM miscompiles RenderWare's resource heap, above) and its
+  Windows SDK 7.0A (or 7.1), plus for x64 a `ddraw.lib` and `dxguid.lib` that SDK hasn't got (#4900). VS2005 wants a
+  Platform SDK's libraries: Standard and later have one; with the Express, give LINK `deps\vc7\PLATFORMSDK\Lib`
+  (Tools > Options > VC++ Directories, Library files).
 - **Matching**: Visual Studio 2010 (vs2010) or 2017 or later (vs2025) with the C++ workload **with its MSVC build
-  tools** (the workload's default): Matching compiles nothing with them, but a Makefile project still loads the toolset's props,
+  tools** (the workload's default): Matching compiles nothing with them, but a C++ project still loads the toolset's props,
   and with the workload's required components alone (no MSVC) it stops at `MSB4019: ...
   Microsoft.VCToolsVersion.VC.14.52.props` not found (win4, #4838); no Windows SDK is needed for it. **`deps\`**, one of the three ways in the README's [Getting started](../README.md#getting-started): the
   prepared zip unzipped in the repository's root, `tools\fetch-deps.py` and `tools/extract-deps.sh`, or your own
@@ -689,37 +743,26 @@ for what's those formats' own) instead.
 
 ## Tried, and not tried yet
 
-On the user's Windows 11 laptop (2026-12-02, #4839), Visual Studio 2026 (18.12.1, MSVC 14.52, Windows SDK 10.0.26100)
-built vs2025's Normal Win32 with `msbuild gtasa.sln /p:Configuration=Normal /p:Platform=Win32` (0 errors) and its exe
-played (the scene hook's Grove Street at noon, on the HD 630); vs2025's Normal x64 (#4835, ide2) built and played
-as Win32 does, on both GPUs, its saves and Win32's loading in each other ([x64](#x64-4835)); vs2010's projects built
-in it with Visual Studio 2026's toolset given
-(`/p:PlatformToolset=v145`) up to the link's `legacy_stdio_definitions.lib`, which VC10 doesn't need. VC10 (`deps\vc10`, under wine) compiled every file
-of vs2010's Normal with its flags. `tools\build.py --link7` itself (Matching's command) ran natively on Windows 11 (win3, 2026-12-02: python.org's
-Python 3.10 with `capstone`, no MSYS2, no wine, about 90 s, from a folder with a space and brackets too), its exes
-the Linux `--link7` build's bytes. The previous configurations' runs in Visual Studio 2026 (win4, #4838, 2026-12-02:
-Visual Studio Community 2026 18.12 with the C++ workload and its MSVC build tools, no MSYS2, `GTASA_PYTHON` naming a
-venv with `capstone` and `pefile`) are in the journal; what of them still applies:
+Everything below ran on the user's Windows 11 laptop, with no MSYS2 and no wine; the results per solution are in
+[What builds where](#what-builds-where-2026-12-03-4839).
 
-- Matching's command, `build.py --link7` (then Compact and NormalMatching with `GTASA_LINK7=1`), built from vs2025's
-  NMake project with `msbuild` and `devenv /build`, ending in `doesn't match` (#3750) with an error per function out of
-  place; Clean removed what the configuration wrote.
-- The error list: cl's `file(line): error C2065` (a deliberate error in a scratch copy) is an MSBuild error on the file
-  and line, and so are `GTASA0001`, `GTASA0002` and the missing prerequisites' codes.
-- F5 in the former Modern configuration started the clang exe in `deps\game` and stopped at a breakpoint in `osw.cpp`'s
-  WinMain with lld-link's PDB's source, call stack and locals ([On Windows](#on-windows-with-llvms-installer-4713) has
-  how to do that without the IDE projects). Without the game's folder as the working directory the exe doesn't start
-  (`vorbisfile.dll` not found), which is why the projects set it.
+- **Normal**, all three solutions with Normal: vs2025 in Visual Studio 2026 (`msbuild gtasa.sln /p:Configuration=Normal`,
+  Win32 and x64, ide1 and ide2, #4839 and #4835), vs2010 with VC10 SP1 (Win32 and, with two newer DirectX libraries,
+  x64) and vs2005 with VC8 (Win32), each by its own era's build engine (ide7). Each exe reached Grove Street with the
+  scene hook. vs2010's projects also build in Visual Studio 2026 with `/p:PlatformToolset=v145` up to the link's
+  `legacy_stdio_definitions.lib`, which VC10's C runtime doesn't need.
+- **Matching**, all four solutions, none through `build.py`: vs2025 by `devenv /build "Matching|Win32"` and MSBuild,
+  vs2010 by `devenv /build` and .NET Framework 4's MSBuild (`ide\matching.targets`), vs2005 by VCBuild 8, vs2002 by its
+  steps replayed under wine on Linux; each `build\gta_sa.exe` is `link/gta_sa.sha256`'s.
+- **The error list**: cl's `file(line): error C2065` (a deliberate error in a scratch copy) is an MSBuild error on the
+  file and line in Visual Studio 2026 (win4, #4838), and so are matching.targets' `GTASA0006` errors for missing
+  prerequisites.
+- **Debugging**: F5 in a former configuration started a clang exe in `deps\game` and stopped at a breakpoint in
+  `osw.cpp`'s WinMain ([On Windows](#on-windows-with-llvms-installer-4713) has how to do that without the projects).
+  Normal's exe needs the game's folder as its working directory, which the projects set for Visual Studio 2010 and
+  later (in VS2005 it's the `.user` file's: set it in the project's Debugging properties).
 
-vs2005's Matching (lk13, #4821, 2026-12-03) was built on the same laptop by VS2005's own build engine, VCBuild
-8.00.50727, from Microsoft's Visual C++ 2005 Express ISO (`VC.iso`, download.microsoft.com): its installer stops without
-.NET Framework 2.0, so its files were extracted by an administrative install (`msiexec /a vcsetup.msi`) into a test
-folder, and `vcbuild.exe` runs from there with nothing registered. `vcbuild ide\vs2005\gtasa.sln "Matching|Win32"`
-from an empty `build\` (but for the compile cache, which it doesn't use) built the five projects with 0 errors, and
-`build\gta_sa.exe` is the compact exe (`23343eaae1b8ec10...`, securom.py's "matches link\gta_sa.sha256"); the
-warnings are cl 13's own (C4805, C4291, C4355) and LIB's LNK4221 on `d3dx9.lib`'s resource member. The timings, the order of the steps and what reruns are
-[above](#vs2005-vcbuild-runs-the-same-steps-as-custom-build-steps-4821).
-
-Not tried: VS2005's Normal and IDE (only its VCBuild ran, above), VS2010's IDE,
-VS.NET 2002's solution ([above](#vsnet-2002-vs2002-3739)), and Matching under its own name from the IDE on Windows
-(its command, `build.py --link7`, is what win4 ran there from the former configurations).
+Not tried (#4900): VS2005's, VS2010's and VS.NET 2002's IDEs themselves (only their build engines, or VS.NET 2002's
+replayed steps, ran), vs2005's Normal x64 (VC++ 2005 Express has no x64 compiler), vs2010's Normal x64 with only
+Windows SDK 7.0A's libraries (it has no x64 `ddraw.lib` or `dxguid.lib`), and Visual Studio 2026's Build menu (its
+`devenv /build` is the same build).
