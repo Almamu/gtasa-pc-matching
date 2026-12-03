@@ -227,8 +227,16 @@ LIBRARY_ORDER = ["d3dx9.lib", "WinMM.Lib", "dinput8.lib", "dsound.lib", "ddraw.l
 CRT = os.path.join(vc7.VC7, "LIB", "crt")
 # the non-matching link's: its own output, so the matching layout's measurement stays
 NONMATCHING_OUTPUT = os.path.join(OUT, "gta_sa_nonmatching.exe")
-NONMATCHING_FLAGS = {"/OUT:gta_sa.exe": "/OUT:gta_sa_nonmatching.exe", "/MAP:gta_sa.map": "/MAP:gta_sa_nonmatching.map",
-                     **dict(zip(pdb_flags("gta_sa"), pdb_flags("gta_sa_nonmatching")))}
+
+
+def named_flags(name):
+    """The flags that name a link's output, the exe, its map and its PDB, for a link of its own beside the matching
+    one: the non-matching link's, securom.py's trial's (link_response's name), check-relocation.py's moved link's."""
+    return {"/OUT:gta_sa.exe": f"/OUT:gta_sa_{name}.exe", "/MAP:gta_sa.map": f"/MAP:gta_sa_{name}.map",
+            **dict(zip(pdb_flags("gta_sa"), pdb_flags(f"gta_sa_{name}")))}
+
+
+NONMATCHING_FLAGS = named_flags("nonmatching")
 # every byte check_nonmatching can't explain
 UNEXPLAINED = os.path.join(OUT, "unexplained.txt")
 # what --compare finds of the data's layout, object by object (data_layout)
@@ -1082,27 +1090,39 @@ def response_objects(compiled_folder=None):
     return given(lines)
 
 
-def link_response(compiled_folder=None):
-    """--matching's link (and build.py --link7's): LINK given the checked-in response file, link/gta_sa.rsp (RESPONSE,
+def link_response(compiled_folder=None, name="", edit=None):
+    """--matching's link (and build.py's): LINK given the checked-in response file, link/gta_sa.rsp (RESPONSE,
     #4816), which has the original's command line as far as the tree has it: the flags, the objects in the original's
     order, the libraries in LIBRARY_ORDER's (rwcore.lib twice), each path from build/link7/, where LINK runs. Nothing of
-    config/'s placement, no ld script or map: response_objects makes what the file names that tools still make."""
+    config/'s placement, no ld script or map: response_objects makes what the file names that tools still make.
+    A link with a name (securom.py's trial, check-relocation.py's moved link) writes gta_sa_<name>.exe, its map and
+    its PDB (named_flags) and its own response file and log, so the matching link's stay; edit, if given, gets the
+    response file's lines and gives those LINK takes (check-relocation.py puts its padding objects in). Returns the
+    exe's path."""
     if not os.path.exists(MSOBJ):
         sys.exit(f"{os.path.relpath(MSOBJ, ROOT)} is missing, which LINK's /DEBUG needs: run tools/extract-deps.sh again, "
                  "or unzip a deps zip that has it")
     os.makedirs(OUT, exist_ok=True)
     lines = response_objects(compiled_folder)
-    rsp = os.path.join(OUT, "link.rsp")
-    with open(rsp, "w") as f:
+    suffix = f"_{name}" if name else ""
+    if name:
+        renamed = named_flags(name)
+        lines = [renamed.get(line, line) for line in lines]
+    if edit:
+        lines = edit(lines)
+    rsp = f"link{suffix}.rsp"
+    with open(os.path.join(OUT, rsp), "w") as f:
         f.write("\n".join(lines) + "\n")
-    result = vc7.run("LINK.EXE", ["@link.rsp"], OUT)
+    result = vc7.run("LINK.EXE", [f"@{rsp}"], OUT)
     log = result.stdout + result.stderr
-    with open(os.path.join(OUT, "link.log"), "w") as f:
+    with open(os.path.join(OUT, f"link{suffix}.log"), "w") as f:
         f.write(log)
     print(build.tail(log, 3000), end="")
+    output = os.path.join(OUT, f"gta_sa{suffix}.exe")
     if result.returncode or unresolved(log):
         sys.exit("LINK failed")
-    print(f"linked {os.path.relpath(OUTPUT, ROOT)} from {os.path.relpath(RESPONSE, ROOT)}")
+    print(f"linked {os.path.relpath(output, ROOT)} from {os.path.relpath(RESPONSE, ROOT)}")
+    return output
 
 
 def derive_response():

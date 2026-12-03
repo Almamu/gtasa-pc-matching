@@ -729,7 +729,8 @@ def function_sizes():
 
 
 def generate(write):
-    """Links the original build with every dual and equivalent function from src/, finds each one's sequences and tail
+    """Links the original build with every dual and equivalent function from src/ (LINK's matching link of the sources,
+    build/link7/gta_sa_securom.exe, #4478), finds each one's sequences and tail
     against the compact exe's slot, rewrites them, and says which come out as its bytes, then writes the table and
     asm/securom/, SecuROM's bytes the pass takes. Without the compact exe nothing new can be found: the table's
     sequences and tails and asm/securom/'s bytes are kept as they are, and only checked to apply."""
@@ -752,18 +753,34 @@ def generate(write):
     trial = {address: row for address, row in table.items() if not row["refused"]}
     placed = build.read_placed(rewritten=trial)
     build.assemble(build.asm_files(files, placed))
-    linked_exe = os.path.join(build.OBJ, "gta_sa_securom.exe")
-    output = os.path.join(build.OBJ, "gta_sa_securom_headers.exe")
-    build.link(files, placed, linked_exe, output, "securom")
+    # the trial is the matching link, LINK's from link/gta_sa.rsp (#4478), of the sources as they are: compiled into
+    # this process's own folder (build.compile_folder), as build.py's link's are its own, and linked as
+    # build/link7/gta_sa_securom.exe. It links every dual and equivalent function from src/ whatever the table says,
+    # and its layout doesn't depend on it. postlink.py's passes but the SecuROM one give it the game's headers
+    import link7
+    import postlink
+
+    build.link_with_ld(files, None, placed, True, True, name="securom", run=False)
+    compiled = build.compile_folder("src")
+    image = link7.link_response(compiled, name="securom")
+    image_map = image[:-4] + ".map"
+    output = os.path.join(build.OBJ, "gta_sa_securom.exe")
+    postlink.run(image, image_map, output, None)
     with open(output, "rb") as f:
         result = f.read()
     ours = build.file_ranges(result)
     funclets = {address: [int(a, 16) for a in rows[address]["funclet_files"].split()] for address in trial}
-    sizes, _ = read_map(linked_exe[:-4] + ".map", set())
+    # where LINK put each one and how much of it is cl's code, from its map and the objects (as the pass in build.py)
+    at, sizes = postlink.link_layout(image_map, trial, [compiled])
     codes = {}
-    for address in trial:
+    for address, row in trial.items():
+        if at.get(address) != address:
+            row["refused"] = ("LINK's map doesn't have it" if address not in at
+                              else f"LINK linked it at {at[address]:x}, not at its address")
+            continue
         offset = build.file_offset(ours, address)
         codes[address] = result[offset : offset + sizes[address]]
+    trial = {address: row for address, row in trial.items() if not row["refused"]}
     found = {}
     if compact is not None:
         theirs = {address: compact_slot(compact, address, functions[address]) for address in trial}
@@ -820,7 +837,7 @@ def generate(write):
         if securom_bytes.parse(securom_bytes.text(address, "", pieces, piece_notes(table[address], pieces))) != pieces:
             sys.exit(f"{address:x}'s bytes don't read back from asm/securom/ as written")
     done = {address: row for address, row in table.items() if not row["refused"]}
-    failed = apply(output, linked_exe[:-4] + ".map", done, functions, compact, found)
+    failed = apply(output, None, done, functions, compact, found, sizes=sizes)
     if failed:
         sys.exit("the pass doesn't make what it was checked to: " + "; ".join(f"{a:x} {why}" for a, why in failed.items()))
     if compact is not None:
