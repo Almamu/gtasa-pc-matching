@@ -274,6 +274,23 @@ CAEStreamingDecoder *CUserTracksStuff::CreateDecoder(Int32 TrackID)
 {
     if (!m_bTracksLoaded)
         return NULL;
+#if defined(GTA_FIXES)
+    // PC's media scan at startup (AEAudioHardwarePC.cpp's, with the auto scan on) runs before InitializeUtrax, which is
+    // what gives .mp3 to Windows Media when QuickTime isn't there, so that scan types an .mp3 QuickTime's and, without
+    // QuickTime, it's never played (only a scan from the menu, after InitializeUtrax, types it Windows Media's): such a
+    // track's type is taken again from its extension, as the table now has it
+    if (TrackID >= 0 && TrackID < m_nNumTracks && m_pTrackInfo[TrackID].m_nType == USER_TRACK_QUICKTIME &&
+        !m_bDecoderAvailable[USER_TRACK_QUICKTIME])
+    {
+        char *pTypePath = GetTrackPath(TrackID);
+
+        if (pTypePath)
+        {
+            m_pTrackInfo[TrackID].m_nType = getAudioFileTypeByName(pTypePath);
+            delete[] pTypePath;
+        }
+    }
+#endif
     if (TrackID < 0 || TrackID >= m_nNumTracks || !m_bDecoderAvailable[m_pTrackInfo[TrackID].m_nType])
         return NULL;
 
