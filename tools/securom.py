@@ -2,8 +2,9 @@
 """SecuROM's re-encoding of the functions it rewrote, applied to cl 13's code, so the matching build can link them from
 src/ and still be the compact exe byte for byte, with no game exe there.
 
-usage: securom.py            writes tools/securom/securom.csv: which dual and equivalent functions the pass links from src/,
-                             with the offsets of SecuROM's sequences and tails, and why any can't be, and asm/securom/,
+usage: securom.py            writes tools/securom/securom.csv's last columns: which of its dual and equivalent functions
+                             the pass links from src/, with the offsets of SecuROM's sequences and tails, and why any
+                             can't be (its first columns, which function each row is, are try-func.py's), and asm/securom/,
                              the bytes of those sequences and tails, from the compact exe
        securom.py --check    says the same without writing anything
        securom.py --apply EXE MAP [--objects DIR]...
@@ -20,7 +21,7 @@ but an ebp base's, encodes cmp r8, r8 as 38 /r and test r, r with its operands t
 that fits in a byte as 66 83 /x ib, and sizes the branches, short where they fit. Two things are SecuROM's own, not
 ML's, and stay here: the padding a short jmp skips is nops, and so is padding in a patched range.
 
-That's the whole function in a moved one. In a patched one, only the instructions tools/securom/rewritten.csv's ranges touch
+That's the whole function in a moved one. In a patched one, only the instructions the table's ranges touch
 are re-assembled, each on its own: an instruction that gets shorter starts where the range does (where the crack's jmp
 to SecuROM's stub was), or ends where cl's did if it doesn't fit from there, with nops round it.
 
@@ -64,8 +65,15 @@ import securom_bytes
 import vc7
 
 TABLE = os.path.join(build.ROOT, "tools", "securom", "securom.csv")
-FIELDS = ["address", "tail", "sequences", "funclet_fill", "refused"]
-REWRITTEN = os.path.join(build.ROOT, "tools", "securom", "rewritten.csv")
+# a row for each dual and equivalent function (#4886: their status and where they are were config/matched/'s, their kind
+# and ranges rewritten.csv's, their sizes config/functions.csv's): the address, the status (dual or equivalent), the
+# file of src/ and the symbol it's compiled as, the slot's size, kind (moved or patched) and patched ranges, its
+# funclets (start+size each, hexadecimal), then what securom.py finds: the tail, the sequences, the funclets' fill and
+# why the pass refuses it, if it does. try-func.py --dual and --equivalent write the first columns, securom.py the rest
+FIELDS = ["address", "status", "source", "symbol", "size", "kind", "ranges", "funclets", "tail", "sequences",
+          "funclet_fill", "refused"]
+# the columns that say which function a row is, which securom.py keeps as they are
+RECORD = FIELDS[:8]
 NEAR = "near"
 SPLICE = "splice"
 SEQUENCE = re.compile(r"^(?:near@([0-9a-f]+)|([0-9a-f]+)-([0-9a-f]+)=([0-9a-f]+)-([0-9a-f]+))$")
@@ -449,17 +457,19 @@ def rewrite(functions):
     return results
 
 
-def read_rewritten():
-    """tools/securom/rewritten.csv by address: (kind, [(start, end)])."""
+def read_rewritten(table=None):
+    """The table's kind and patched ranges by address: (kind, [(start, end)]), for the rows that have a kind
+    (tools/securom/rewritten.csv's, which find-rewritten.py lists for every function the crack rewrote)."""
     found = {}
-    with open(REWRITTEN) as f:
-        for row in csv.DictReader(f):
-            ranges = []
-            for part in row["ranges"].split():
-                low, _, high = part.partition("-")
-                ranges.append((int(low, 16), int(high, 16)))
-            found[int(row["address"], 16)] = (row["kind"], ranges)
+    for address, row in (read_table() if table is None else table).items():
+        if row["kind"]:
+            found[address] = (row["kind"], [parse_range(part) for part in row["ranges"].split()])
     return found
+
+
+def funclets_of(row):
+    """A row's funclets as [(start, size)]."""
+    return [tuple(int(x, 16) for x in part.split("+")) for part in row["funclets"].split()]
 
 
 def read_table():
@@ -467,20 +477,24 @@ def read_table():
 
 
 def candidates():
-    """The rewritten functions with source that's cl's code but for SecuROM's encodings: dual and equivalent."""
-    return {
-        int(row["address"], 16): row for row in build.read_rows(build.MATCHED)
-        if row["status"] in (build.DUAL, build.EQUIVALENT)
-    }
+    """The rewritten functions with source that's cl's code but for SecuROM's encodings: dual and equivalent, the
+    table's rows."""
+    return {address: row for address, row in read_table().items() if row["status"] in (build.DUAL, build.EQUIVALENT)}
 
 
 
 def stale(table):
-    """What doesn't agree between tools/securom/securom.csv and config/matched/, which securom.py puts right."""
-    rows = candidates()
+    """What doesn't agree between tools/securom/securom.csv and config/matched/'s dual and equivalent rows, which
+    try-func.py --dual and --equivalent write both of."""
+    rows = {int(row["address"], 16): row for row in build.read_rows(build.MATCHED)
+            if row["status"] in (build.DUAL, build.EQUIVALENT)}
     problems = [f"{address:x} is {rows[address]['status']} and tools/securom/securom.csv has no row for it"
                 for address in sorted(set(rows) - set(table))]
-    problems += [f"tools/securom/securom.csv has {address:x}, which isn't dual or equivalent" for address in sorted(set(table) - set(rows))]
+    problems += [f"tools/securom/securom.csv has {address:x}, which isn't dual or equivalent in config/matched/"
+                 for address in sorted(set(table) - set(rows))]
+    problems += [f"tools/securom/securom.csv has {address:x} as {table[address]['status']}, config/matched/ as "
+                 f"{rows[address]['status']}" for address in sorted(set(table) & set(rows))
+                 if table[address]["status"] != rows[address]["status"]]
     return problems
 
 
@@ -648,8 +662,8 @@ def compact_slot(compact, address, slot):
 
 
 def apply(path, table, functions, sizes, compact=None, found=None, moves=None):
-    """Rewrites the functions the table has in a linked exe, in place, with one ML run. functions has their
-    config/functions.csv size by address. Returns why it couldn't for those it couldn't. Where the compact exe is
+    """Rewrites the functions the table has in a linked exe, in place, with one ML run. functions has their slot's
+    size by address (function_sizes). Returns why it couldn't for those it couldn't. Where the compact exe is
     given, each slot is compared with its, so a slot that's wrong is named; without it, only the build's sha256 says.
     found has SecuROM's bytes by address where they aren't asm/securom/'s yet (generate()). moves gives where a
     function's original address is in an exe linked elsewhere (check-relocation.py's): the pass works there, with its
@@ -660,7 +674,7 @@ def apply(path, table, functions, sizes, compact=None, found=None, moves=None):
     with open(path, "rb") as f:
         data = bytearray(f.read())
     ranges = build.file_ranges(data)
-    rewritten = read_rewritten()
+    rewritten = read_rewritten(table)
     failed, jobs, pieces, original = {}, {}, {}, {}
     for address, row in sorted(table.items()):
         at = moves(address) if moves else address
@@ -700,9 +714,14 @@ def apply(path, table, functions, sizes, compact=None, found=None, moves=None):
     return failed
 
 
-def function_sizes():
-    with open(os.path.join(build.ROOT, "config", "functions.csv")) as f:
-        return {int(row["address"], 16): int(row["size"]) for row in csv.DictReader(f)}
+def function_sizes(table=None):
+    """The original's slot sizes of the table's functions and their funclets, by address (its size and funclets
+    columns, config/functions.csv's until #4886)."""
+    sizes = {}
+    for address, row in (read_table() if table is None else table).items():
+        sizes[address] = int(row["size"], 16)
+        sizes.update(funclets_of(row))
+    return sizes
 
 
 def generate(write):
@@ -714,15 +733,15 @@ def generate(write):
     compact = build.read_original()
     old = read_table() if os.path.exists(TABLE) else {}
     rows = candidates()
-    functions = function_sizes()
-    rewritten = read_rewritten()
+    functions = function_sizes(rows)
+    rewritten = read_rewritten(rows)
     nopped = crack_nops()
     table = {}
     for address, row in sorted(rows.items()):
-        out = {"address": row["address"], "tail": "", "sequences": "", "funclet_fill": row["funclet_fill"] if row["funclets"] else "",
-               "refused": ""}
+        out = {**{field: row[field] for field in RECORD}, "tail": "", "sequences": "",
+               "funclet_fill": row["funclet_fill"] if row["funclets"] else "", "refused": ""}
         if address not in rewritten:
-            out["refused"] = "it isn't in tools/securom/rewritten.csv"
+            out["refused"] = "its row has no kind (tools/securom/rewritten.csv has none for it)"
         elif compact is None and address in old:
             out.update(tail=old[address]["tail"], sequences=old[address]["sequences"])
         table[address] = out
@@ -743,7 +762,7 @@ def generate(write):
     with open(output, "rb") as f:
         result = f.read()
     ours = build.file_ranges(result)
-    funclets = {address: [int(a, 16) for a in rows[address]["funclet_files"].split()] for address in trial}
+    funclets = {address: [start for start, _ in funclets_of(rows[address])] for address in trial}
     # where LINK put each one and how much of it is cl's code, from its map and the objects (as the pass in build.py)
     at, sizes = postlink.link_layout(image_map, trial, [compiled])
     codes = {}
@@ -876,7 +895,7 @@ def address_of(at, done, functions, rows):
             continue
         if start <= at < start + functions[start]:
             return start
-        if row["funclets"] and int(row["funclets"], 16) <= at < int(row["funclets"], 16) + int(row["funclet_size"]):
+        if any(low <= at < low + size for low, size in funclets_of(row)):
             return start
     return None
 

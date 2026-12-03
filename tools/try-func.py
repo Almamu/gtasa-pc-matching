@@ -772,6 +772,30 @@ def record(obj, symbol, address, source, original, status, matched):
     return []
 
 
+def record_table(obj, symbol, address, source, original, status, rewritten):
+    """Writes a function's row of tools/securom/securom.csv, the columns that say which function it is (securom.RECORD:
+    its status, source, symbol, slot, kind and ranges, funclets), keeping what securom.py found for it; or takes its
+    row out when it's no longer dual or equivalent. securom.py is run after, for the rest."""
+    table = securom.read_table()
+    if status in (EQUIVALENT, DUAL):
+        kind, ranges = rewritten[address]
+        known = funclet_range(original, address)
+        row = dict(table.get(address, {field: "" for field in securom.FIELDS}))
+        row.update({
+            "address": f"{address:x}", "status": status, "source": source, "symbol": obj.stable.get(symbol, symbol),
+            "size": f"{original.sizes[address][0]:x}", "kind": kind,
+            "ranges": " ".join(f"{low:x}-{high:x}" for low, high in ranges),
+            "funclets": " ".join(f"{start:x}+{original.sizes[start][0]:x}" for start in known[2]) if known else "",
+        })
+        table[address] = row
+    elif table.pop(address, None) is None:
+        return
+    with open(securom.TABLE, "w", newline="") as f:
+        writer = csv.DictWriter(f, securom.FIELDS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(table[a] for a in sorted(table))
+
+
 def already_draft(matched, address, source, symbol):
     """Whether config/matched/ has the function as this draft already: --draft then only compares it, as recording it
     again would only churn its row (the fill goes by how long the draft compiles to) and add aliases nothing asked for."""
@@ -932,6 +956,9 @@ def main():
             failed += bool(refused)
             if not refused:
                 changed.add(source)
+                if options.accept or options.equivalent or options.dual:
+                    record_table(obj, symbol, address, source, original,
+                                 MATCHING if options.accept else EQUIVALENT if options.equivalent else DUAL, rewritten)
     # only the files of what was recorded, so that a comparison leaves config/ as it was
     if changed:
         for source in sorted(changed):

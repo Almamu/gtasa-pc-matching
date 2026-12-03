@@ -109,7 +109,8 @@ def link_layout(path_map, table, folders):
     code, by that address: its COMDAT's code (coff.code_size), from the object the map has it from. A public one can
     be another object's inline copy (LINK keeps the first object's), a static one is its own file's."""
     symbols = link_functions(path_map)
-    rows = {int(row["address"], 16): row for row in build.read_rows(build.MATCHED)}
+    # the table's rows (securom.read_table), which say each function's symbol and source
+    rows = table
     files = {}
     for folder in folders:
         for name in os.listdir(folder):
@@ -354,7 +355,7 @@ def securom_pass(output, path_map, rewritten, compact, folders, log):
     if moved:
         log(f"{moved} of the SecuROM pass's {len(rewritten)} functions are elsewhere than the original's "
             "address: the pass rewrites them there")
-    return securom.apply(output, rewritten, securom.function_sizes(), sizes, compact, moves=at.get)
+    return securom.apply(output, rewritten, securom.function_sizes(rewritten), sizes, compact, moves=at.get)
 
 
 def run(linked, path_map, output, rewritten, compact=None, folders=(), log=print, keep_going=False, header=True,

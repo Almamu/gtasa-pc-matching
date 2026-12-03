@@ -452,7 +452,11 @@ exe doesn't use it.
 
 - **In the build.** `build.py` places the functions `tools/securom/securom.csv` doesn't refuse as matching ones are, links, and
   then rewrites each one's slot in the linked exe: a moved function as a whole, and in a patched one only the
-  instructions `tools/securom/rewritten.csv`'s ranges touch. Each moved function is capstone's text of cl's linked code as MASM
+  instructions its row's ranges touch. The table is all the pass reads: each row has the function's status (dual or
+  equivalent), source, symbol, slot size, kind (moved or patched), patched ranges and funclets, which try-func.py
+  `--dual`/`--equivalent` write, then what securom.py finds (#4886; config/matched/, `rewritten.csv` and
+  `config/functions.csv` held the first part until then, and `rewritten.csv` still lists every function the crack
+  rewrote, for try-func and dual.py). Each moved function is capstone's text of cl's linked code as MASM
   spells it (`masm()`, gen-asm.py's spelling but with no `*1` keeping cl's base and index and no size on a branch), with
   a public label at each instruction, the branches inside it to those labels and those out of it to externs; each
   patched instruction is a piece of its own. All of them go to ML in one batch, with asm/'s header and flags (under wine
