@@ -776,7 +776,7 @@ void CopyCustomEnvMapPipeMaterialDataMemToDisk(CustomEnvMapPipeMaterialData *pMe
     pDiskData->pEnvTexture = pMemData->pEnvTexture;
 }
 
-#if defined(__LP64__)
+#if defined(__LP64__) || defined(_WIN64)
 // The material plugin's DFF data is PC's 24 bytes (#4668): five floats and a 32-bit texture pointer, a value of the
 // writing process that a read never uses as one. With 64-bit pointers CustomEnvMapPipeMaterialDiskData is 32 bytes,
 // its pointer at offset 24, after the 24 the stream holds. So the 64-bit builds write PC's size, with the pointer's low
@@ -803,7 +803,7 @@ RwStream *CCustomCarEnvMapPipeline::pluginEnvMatStreamReadCB(RwStream *stream, R
 {
     CustomEnvMapPipeMaterialDiskData tempDiskData;
 
-#if defined(__LP64__)
+#if defined(__LP64__) || defined(_WIN64)
     tempDiskData.pEnvTexture = NULL;
 #endif
     RwStreamRead(stream, &tempDiskData, binaryLength);
@@ -850,7 +850,7 @@ RwStream *CCustomCarEnvMapPipeline::pluginEnvMatStreamWriteCB(RwStream *stream, 
     {
         CustomEnvMapPipeMaterialData tempData;
         CopyCustomEnvMapPipeMaterialDataMemToDisk(pData, &diskData);
-#if defined(__LP64__)
+#if defined(__LP64__) || defined(_WIN64)
         PutPcEnvTexture(&diskData);
 #endif
         RwStreamWrite(stream, &diskData, binaryLength);
@@ -863,7 +863,7 @@ RwStream *CCustomCarEnvMapPipeline::pluginEnvMatStreamWriteCB(RwStream *stream, 
     // two-copy spelling gives libGTASA's code, but the copies merge, so the arm's block has no code left, and tempData
     // goes with it. libGTASA declares tempData (1225) in a lexical block, which only a single copy keeps
     CopyCustomEnvMapPipeMaterialDataMemToDisk(pData, &diskData);
-#if defined(__LP64__)
+#if defined(__LP64__) || defined(_WIN64)
     PutPcEnvTexture(&diskData);
 #endif
     RwStreamWrite(stream, &diskData, binaryLength);

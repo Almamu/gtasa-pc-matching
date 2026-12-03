@@ -84,9 +84,12 @@ static inline int clock_gettime(int, struct timespec *now)
     now->tv_nsec = (long)(counter.QuadPart % frequency.QuadPart * 1000000000 / frequency.QuadPart);
     return 0;
 }
+#if !defined(__clang__)
+// MSVC's; clang has gcc's atomics as builtins, which can't be redeclared (modern.py --link --x64, #4835)
 #define __ATOMIC_ACQ_REL 4
 static inline LONG __atomic_add_fetch(volatile LONG *value, LONG add, int) { return InterlockedExchangeAdd(value, add) + add; }
 static inline LONG __atomic_sub_fetch(volatile LONG *value, LONG sub, int) { return InterlockedExchangeAdd(value, -sub) - sub; }
+#endif
 
 // the GUIDs: the game defines them (dsound.h's in conversations.cpp, eax.h's in AEAudioChannel.cpp, each under
 // initguid.h), and the SDK's dsound.h declares its own; eax.h's are declared here

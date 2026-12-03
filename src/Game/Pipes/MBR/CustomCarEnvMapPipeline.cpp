@@ -1316,7 +1316,14 @@ void CopyCustomEnvMapPipeMaterialDataMemToDisk(CustomEnvMapPipeMaterialData *pMe
 // where PC's was, and a read leaves the pointer NULL, as the Linux port's x86-64 build does (#4668,
 // port/linux/renderer/pipes/CustomCarEnvMapPipeline.cpp)
 #define ENVMAP_DISK_DATA_SIZE 24
-static_assert(offsetof(CustomEnvMapPipeMaterialDiskData, pEnvTexture) == ENVMAP_DISK_DATA_SIZE,
+#ifdef __clang__
+// VC7's offsetof (modern.py --x64's C++ headers) is a reinterpret_cast, which clang doesn't take as a constant: its
+// builtin, which every modern CRT's offsetof is (#4835)
+#define ENVMAP_OFFSETOF(type, member) __builtin_offsetof(type, member)
+#else
+#define ENVMAP_OFFSETOF(type, member) offsetof(type, member)
+#endif
+static_assert(ENVMAP_OFFSETOF(CustomEnvMapPipeMaterialDiskData, pEnvTexture) == ENVMAP_DISK_DATA_SIZE,
               "the 64-bit layout puts the pointer after PC's 24 bytes");
 
 static void PutPcEnvTexture(CustomEnvMapPipeMaterialDiskData *pDiskData)

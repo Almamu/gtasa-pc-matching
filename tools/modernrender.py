@@ -95,6 +95,14 @@ D3D9_UNITS = [
 RENDERERS = {"opengl": "gles2"}
 VULKAN_RENDERER = {"vulkan": "vulkan"}
 SETS = (("d3d9", "d3d9_"), ("mbr", "mbr_"))
+# the 64-bit clang exe's (modernx64.py, #4835): x86-64 objects, whose C names have no underscore, and a dispatcher of
+# 8-byte slots
+X64 = False
+
+
+def c_symbol(name):
+    """A C name as its COFF symbol: _name on x86, name on x86-64."""
+    return name if X64 else "_" + name
 
 
 def rwmbr_sources():
@@ -186,8 +194,8 @@ def coff_symbols(path):
     machine, sections, _, table, count, optional, _ = struct.unpack_from("<HHIIIHH", data, 0)
     if machine == 0 and sections == 0xFFFF:
         sys.exit(f"{path}: a /bigobj object, which modernrender.py doesn't read")
-    if machine != 0x14C:
-        return {}  # not an x86 object: the resources' .res
+    if machine != (0x8664 if X64 else 0x14C):
+        return {}  # not an object of the target's: the resources' .res
     comdat = set()
     for i in range(sections):
         characteristics = struct.unpack_from("<I", data, 20 + optional + 40 * i + 36)[0]
@@ -217,7 +225,10 @@ def coff_symbols(path):
 
 def renamed(name, prefix):
     """A symbol's name with a prefix, as a C name's would be: after a C name's underscore (so the set's
-    RQBackendFill is gles2_RQBackendFill to C), ahead of a C++ name's question mark."""
+    RQBackendFill is gles2_RQBackendFill to C), ahead of a C++ name's question mark. On x86-64 a C name has no
+    underscore, so the prefix goes ahead of every name."""
+    if X64:
+        return prefix + name
     if name.startswith("_"):
         return "_" + prefix + name[1:]
     if name.startswith("@"):
@@ -344,14 +355,19 @@ def dispatcher(functions, sets, renderers):
     render_sets.cpp's PortRenderSetLinked and PortRenderSetSelect."""
     names = sorted(functions)
     asm = ["# written by tools/modernrender.py (#4688): the functions both renderer sets define, dispatched", "\t.text"]
+    slots = c_symbol("PortRenderSetSlots")
+    # a slot is a pointer: 4 bytes on x86, 8 on x86-64 (#4835), where the jump reads its slot relative to rip
+    size, word, align = (8, ".quad", 3) if X64 else (4, ".long", 2)
     for i, name in enumerate(names):
-        asm += [f'\t.globl\t"{name}"', "\t.p2align\t4, 0x90", f'"{name}":', f"\tjmpl\t*(_PortRenderSetSlots+{4 * i})"]
-    asm += ["\t.data", "\t.globl\t_PortRenderSetSlots", "\t.p2align\t2", "_PortRenderSetSlots:"]
-    asm += [f'\t.long\t"{renamed(name, sets[0][1])}"' for name in names] or ["\t.long\t0"]
+        jump = f"\tjmpq\t*{slots}+{size * i}(%rip)" if X64 else f"\tjmpl\t*({slots}+{size * i})"
+        asm += [f'\t.globl\t"{name}"', "\t.p2align\t4, 0x90", f'"{name}":', jump]
+    asm += ["\t.data", f"\t.globl\t{slots}", f"\t.p2align\t{align}", f"{slots}:"]
+    asm += [f'\t{word}\t"{renamed(name, sets[0][1])}"' for name in names] or [f"\t{word}\t0"]
     asm += ["\t.section\t.rdata,\"dr\""]
     for set_name, prefix in sets:
-        asm += [f"\t.globl\t_PortRenderSet_{set_name}", "\t.p2align\t2", f"_PortRenderSet_{set_name}:"]
-        asm += [f'\t.long\t"{renamed(name, prefix)}"' for name in names] or ["\t.long\t0"]
+        table = c_symbol(f"PortRenderSet_{set_name}")
+        asm += [f"\t.globl\t{table}", f"\t.p2align\t{align}", f"{table}:"]
+        asm += [f'\t{word}\t"{renamed(name, prefix)}"' for name in names] or [f"\t{word}\t0"]
     cpp = ["// written by tools/modernrender.py (#4688): the renderer sets linked in, and their selection",
            "#include <stdio.h>", "#include <stdlib.h>", "#include <string.h>", "",
            f"enum {{ SLOTS = {max(len(names), 1)} }};",
@@ -484,11 +500,12 @@ def objects(clang, compile_flags, objects_folder, output, d3d9_objects, others):
 
     # the render queue's backend sets: everything each defines, prefixed (port/linux/tools/prefix-backend.py's rule)
     gles2_defined = defined_names(gles2_objects, comdat=True)
-    if "_RQBackendFill" not in gles2_defined:
+    if c_symbol("RQBackendFill") not in gles2_defined:
         sys.exit("the GL ES 2 backend's set has no RQBackendFill (rq/RQBackendTable.cpp)")
     if vulkan:
-        # the Vulkan functions RWMBR's set calls (stdcall: _vkName@bytes), looked up in vulkan-1.dll by vk_win32.cpp
-        wanted = {match.group(1) for match in (re.match(r"^_(vk\w+)@\d+$", name)
+        # the Vulkan functions RWMBR's set calls (stdcall: _vkName@bytes; on x86-64 vkName), looked up in vulkan-1.dll
+        # by vk_win32.cpp
+        wanted = {match.group(1) for match in (re.match(r"^(vk[A-Z]\w*)$" if X64 else r"^_(vk\w+)@\d+$", name)
                                                for name in referenced_names(vk_objects + mbr_objects)) if match}
         loader = os.path.join(folder, "vk_win32.cpp")
         with open(loader, "w") as f:
@@ -497,7 +514,7 @@ def objects(clang, compile_flags, objects_folder, output, d3d9_objects, others):
         compile_all([loader_command])
         mbr_objects.append(loader_command[-2])
         vk_defined = defined_names(vk_objects, comdat=True)
-        if "_RQBackendFill" not in vk_defined:
+        if c_symbol("RQBackendFill") not in vk_defined:
             sys.exit("the Vulkan backend's set has no RQBackendFill (rq/RQBackendTable.cpp)")
         mbr_objects += rename(objcopy, vk_objects, vk_defined, "vk_", os.path.join(folder, "vk"))
     mbr_objects += rename(objcopy, gles2_objects, gles2_defined, "gles2_", os.path.join(folder, "gles2"))

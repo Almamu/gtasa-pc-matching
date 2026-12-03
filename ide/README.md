@@ -238,7 +238,8 @@ Windows 8's), so x64 links none: under `GTA_PORT` and `_WIN64`, `osw.cpp`'s `ddr
 
 ### x64 (#4835)
 
-Normal x64 builds and plays (Visual Studio 2026, the user's laptop, 2026-12-02, with #4834 merged). What it takes in
+Normal x64 builds and plays (Visual Studio 2026, the user's laptop, 2026-12-02, with #4834 merged); clang and
+`lld-link` build the same configuration with the renderer choice, [`modern.py --link --x64`](#the-64-bit-exe---link---x64-4835). What it takes in
 place of the 32-bit libraries:
 
 - **D3DX9**: RenderWare's D3D9 driver calls `D3DXAssembleShader` (its vertex shaders are assembled from text at run
@@ -709,15 +710,11 @@ the `.cpp` files keep VC7's. With Visual Studio 2022's folders (its include has 
 The first line `modern.py` prints says which it took. Only wine's has been tried (no Visual Studio here): with it every
 file compiles, rtpng.c included, and the other files' diagnostics are the same as with VC7's headers.
 
-A 64-bit link (not tried: no `lld-link` here) needs the same CRT's libraries: Visual Studio 2022's x64 `vcruntime`,
-`ucrt` and `libcmt`/`msvcrt` with the Windows SDK's import libraries; or, for wine's headers, wine's own x64 import
-libraries (`lib/wine/x86_64-windows/libucrtbase.a`, `libvcruntime140.a`, `libkernel32.a`, `libd3d9.a`,
-`libdinput8.a`, `libdsound.a`, ...), which lld-link should read (untried), though wine has no C++ library or CRT start-up to link
-with them. The game's `.cpp` files then have to be compiled against that CRT too (VC7's `stdio.h` reaches into
-`_iob`, which the UCRT doesn't have), so a full link needs a CRT with its C++ library: Visual Studio 2022's (or
-`xwin`'s copy of it). libpng and zlib come from their original releases in `thirdparty/` (#2745), compiled against the
-same CRT, as port/linux/CMakeLists.txt does: rtpng.c's `png_struct` is libpng 1.0.12's start of it, `jmp_buf` first,
-so both have to see the same `jmp_buf`.
+With VC7's C++ headers (the default for the `.cpp` files) every file compiles too since #4835: the one that didn't,
+`CustomCarEnvMapPipeline.cpp`'s 64-bit `static_assert(offsetof(...))`, takes clang's `__builtin_offsetof` under
+`__clang__` (VC7's `offsetof` is a `reinterpret_cast`, which clang won't take as a constant), so cl 13's input is
+unchanged. These objects are an inventory, not linked: the 64-bit exe is `--link --x64`'s, below, which compiles
+against MSVC's own headers.
 
 A port build has no assembly (#4472): x64 takes no `__asm`, and nothing assembles MASM. Under `GTA_PORT`, cpuext.c's
 and osw.cpp's cpuid and rdtsc, and d3d9device.c's MXCSR, are compiler intrinsics
@@ -727,6 +724,56 @@ d3d9device.c gives RenderWare its own C matrix and vector multiplies (bamatrix.c
 precision control and osw.cpp's code-range check are left out. ssematml.c, ssematbl.c and x86matbl.c's
 `_rpSkinIntelx86MatrixBlend` compile to nothing there. `--x64` also defines `RWINT32FROMFLOAT`, the SDK's switch for
 rwplcore.h's `int32fromreal` (an x87 `fistp`): its C cast instead.
+
+#### The 64-bit exe: `--link --x64` (#4835)
+
+`python3 tools/modern.py --link --x64` builds `build\modern-x64-link\gta_sa.exe`, the game for 64-bit Windows built by
+clang and linked by `lld-link`, with the three renderers of the 32-bit clang exe (D3D9, OpenGL, Vulkan) in the same
+selection dialog. It's the IDE's [Normal x64](#x64-4835) built with LLVM instead of MSVC's compiler: `tools/modernx64.py`
+reads `ide\vs2025`'s `Normal|x64` with `tools/project.py` and compiles each of its units (the game, RenderWare, zlib,
+libpng, libjpeg, libogg, libvorbis, and the Linux port's OpenAL Soft DirectSound and FFmpeg user tracks) with that
+project's defines, include folders, forced include and `/J`, against the configuration's `IncludePath`: clang's own
+headers (its intrinsics'), MSVC's include folder, the Windows SDK's `ucrt`, `um` and `shared`, then `deps\`'s DirectX
+9.0b and Platform SDK headers, as MSBuild orders them. C++ is C++14 with exceptions and RTTI, MSVC's defaults.
+`--opt` compiles at `-O2` into `build\modern-x64-opt\`, `--fixes` keeps the project's `GTA_FIXES` (without it it's
+left out, as for the 32-bit link) and adds `-fixes` to the folder.
+
+- **Link.** MSVC's static x64 C runtime (`libcmt`, `libcpmt`, `libvcruntime`, the UCRT's `libucrt`: the project's
+  `MultiThreaded`), the Windows SDK's x64 import libraries, and the project's own `AdditionalDependencies` from its
+  `AdditionalLibraryDirectories`: `d3dx9.lib` from `Microsoft.DXSDK.D3DX`, OpenAL Soft's and FFmpeg's win64 import
+  libraries (`deps\dxsdk-d3dx`, `deps\openal-soft`, `deps\ffmpeg-win64`), `d3d9`, `dinput8`, `dxguid`, `strmiids`,
+  `winmm`, `ws2_32`, with `/DELAYLOAD` of `d3d9.dll` and `dinput8.dll`. No `ddraw.lib`: x64 takes `DirectDrawCreateEx`
+  from `DDRAW.DLL` at run time (#4900). The resources are the 32-bit clang exe's `.res`. The DLLs the project copies
+  next to its exe (`D3DX9_43.dll`, `OpenAL32.dll`, FFmpeg's four) are copied next to this one. The link warns that
+  `EAXDirectSoundCreate8` is defined in the exe (LNK4217), as Normal's does; from a copy without MSVC's `.pdb` files
+  it also warns of each library object's missing debug information (70 more).
+- **The renderers.** `modernrender.py` builds RWMBR's set and the dispatcher for x86-64 too: C names without the
+  underscore, 8-byte slots, and a `rip`-relative jump through them. The Linux port's pointer-width tests that only
+  knew LP64 (`arch64define.h`'s `u_native`, the car env map plugin's 24-byte DFF data) take `_WIN64` as well.
+- **MSVC and the SDK.** `--msvc` (or `GTASA_MSVC`) names MSVC's toolset folder, `VC\Tools\MSVC\<version>`, and
+  `--winsdk` (or `GTASA_WINSDK`) the Windows SDK's, `Windows Kits\10` (its newest version with x64 libraries, or
+  `--winsdk-version`). On Windows they're found when not given, from a Developer Command Prompt's
+  `VCToolsInstallDir`, `WindowsSdkDir` and `WindowsSDKVersion`, else Visual Studio's `vswhere` and the SDK's registry
+  key. Elsewhere they're given, as a copy of those two folders: only MSVC's `include` and `lib\x64` and the SDK's
+  `Include\<version>\{ucrt,um,shared}` and `Lib\<version>\{ucrt,um}\x64` are read (about 400 MB). Headers are
+  matched without case through `modern.py`'s VFS overlay, libraries through a folder of lower-case links.
+
+```sh
+python3 tools/modern.py --link --x64 --msvc ~/msvc/14.52.37025 --winsdk ~/winsdk     # a copy of the two folders
+```
+
+```bat
+py -3 tools\modern.py --link --x64          & rem Visual Studio 2022 or later and a Windows 10/11 SDK, found by themselves
+```
+
+Built on Windows (the user's laptop, LLVM 23.1.7's installer, Python for Windows, no Developer Command Prompt): MSVC
+14.52.37025 found by `vswhere` (Visual Studio 2026), SDK 10.0.26100.0 by its registry key, glslc from
+`GTASA_GLSLC`; 555 files, all three renderers, linked with 1 warning. Played on the laptop (2026-12-03, the same
+MSVC and SDK copied to Linux and linked there with clang and `lld-link` 21, the scene hook applied in a scratch copy
+only): the main menu and Grove Street at noon on each renderer,
+on the GTX 1050 (D3D9 98.5 fps, OpenGL 85.3, Vulkan 83.1: OpenGL 4.6 and Vulkan 1.4 on the NVIDIA driver) and on the
+HD 630 (renamed, so that NVIDIA's profile leaves it there: D3D9 96.9 fps, OpenGL 81.0, Vulkan 85.3), with OpenAL Soft's "EAX on EFX". Saves load both ways with the 32-bit clang exe: a save of
+the x64 exe loaded in the Win32 one, and the Win32 one's in the x64 one, each at the saved place, clock and money.
 
 ## What it needs
 

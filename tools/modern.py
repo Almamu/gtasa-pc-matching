@@ -3,6 +3,7 @@ r"""Compiles the game and RenderWare with a modern compiler, for debugging and m
 
 usage: modern.py [--x64 [--crt DIR ...]] [--fixes] [--clang PATH] [--jobs N] [--syntax-only] [--errors N] [--verbose] [--show] [FILE ...]
        modern.py --link [--opt] [--fixes] [--lld-link PATH] [--clang PATH] [--jobs N]
+       modern.py --link --x64 [--msvc DIR] [--winsdk DIR [--winsdk-version V]] [--opt] [--fixes] [...]
 
 Every .cpp and .c of src/ (or the files given) is compiled by clang as a Windows x86 compiler, `--target
 i686-pc-windows-msvc` with Microsoft's extensions and a modern MSVC's language rules (-fms-compatibility-version), against
@@ -36,6 +37,12 @@ build/modern-fixes/ instead, so both builds can be kept.
 information), into build/modern-opt/ (build/modern-opt-fixes/ with --fixes): the optimised exe, checked at run time.
 OPT_FLAGS has what clang's optimiser may not take advantage of in the game's code, each with its evidence.
 
+--link --x64 (#4835) builds the 64-bit Windows exe instead: the IDE's Normal x64 (ide/vs2025's Normal|x64 units and
+settings, tools/project.py) compiled by clang and linked by lld-link against MSVC's x64 C runtime and the Windows
+SDK's import libraries, with the same three renderers, into build/modern-x64-link/ (build/modern-x64-opt/ with --opt,
+-fixes added with --fixes). tools/modernx64.py says what's compiled and linked and where MSVC and the SDK are found
+(--msvc, --winsdk; on Windows as MSBuild finds them).
+
 An x64 build compiles against a modern C runtime's headers (#4473): VC7's LIBCMT has no x64 build, so a 64-bit link
 takes a modern CRT, and VC7's headers fall short for x64 (SETJMP.H has no x64 jmp_buf, which rtpng.c's png_struct
 holds). --crt (or GTASA_CRT, folders separated by os.pathsep) gives its include folders, which come ahead of VC7's:
@@ -67,6 +74,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
 import modernlink
+import modernx64
 import vc7
 
 ROOT = vc7.ROOT
@@ -346,6 +354,11 @@ def main():
                         help="compile everything and link it with lld-link into build/modern/gta_sa.exe (#4684)")
     parser.add_argument("--opt", action="store_true",
                         help="--link: compile at -O2 into build/modern-opt/ (default -O0, for debugging; #4714)")
+    parser.add_argument("--msvc", help="--link --x64: MSVC's toolset folder, VC\\Tools\\MSVC\\<version> (default: "
+                                       "GTASA_MSVC, VCToolsInstallDir, else vswhere's on Windows)")
+    parser.add_argument("--winsdk", help="--link --x64: the Windows SDK's folder, Windows Kits\\10 (default: GTASA_WINSDK, "
+                                         "WindowsSdkDir, else its registry key on Windows)")
+    parser.add_argument("--winsdk-version", help="--link --x64: the SDK version (default: the newest with x64 libraries)")
     parser.add_argument("--lld-link", help="--link: the lld-link to run (default: GTASA_LLD_LINK, else the PATH's, else "
                                            "the one next to clang)")
     parser.add_argument("--clang", default=os.environ.get("GTASA_CLANG"),
@@ -360,9 +373,20 @@ def main():
     args = parser.parse_args()
 
     global OUTPUT, REPORT, OVERLAY, FIXED, FLAGS, DEBUG_INFO
+    if (args.msvc or args.winsdk or args.winsdk_version) and not (args.link and args.x64):
+        sys.exit("--msvc, --winsdk and --winsdk-version are for --link --x64")
+    if args.link and args.x64:
+        if args.files or args.syntax_only or args.show or args.crt:
+            sys.exit("--link --x64 compiles and links the Normal|x64 project's units: no files, --syntax-only, --show "
+                     "or --crt (its headers are --msvc's and --winsdk's)")
+        given = args.clang or vc7.llvm_tool("clang")
+        if not given or not shutil.which(given):
+            sys.exit(f"{given or 'clang'} isn't there: install clang or give --clang or GTASA_CLANG")
+        clang = real_clang(given)
+        return modernx64.build_exe(clang, modernlink.lld_link(args.lld_link, clang), args, OPT_FLAGS)
     if args.link:
-        if args.x64 or args.files or args.syntax_only or args.show:
-            sys.exit("--link compiles and links every file for x86: no --x64, files, --syntax-only or --show")
+        if args.files or args.syntax_only or args.show:
+            sys.exit("--link compiles and links every file for x86: no files, --syntax-only or --show")
         DEBUG_INFO = ["-g", "-gcodeview"]
         # osw.cpp's renderer choice calls the renderers' dispatcher, which only this link has (modernrender.py, #4688)
         FLAGS = FLAGS + ["-DGTASA_RENDER_SETS"]
