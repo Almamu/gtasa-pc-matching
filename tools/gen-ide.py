@@ -211,8 +211,16 @@ def tracked(prefix):
 
 
 def files():
-    """src/'s files."""
-    return tracked("src")
+    """src/'s files: the canonical projects' items there (canonical_problems holds them to git's), and what they don't
+    list (the icon)."""
+    listed = {unit.path.replace("/", BACKSLASH) for unit in canonical.items()
+              if unit.project in ("gtasa", "renderware") and unit.path.startswith("src/")}
+    return sorted(listed | {p for p in tracked("src") if not p.lower().endswith(PROJECT_FILES)},
+                  key=lambda path: (path.lower(), path))
+
+
+# what's an item of the canonical projects (the rest of src/, the icon, is the resource script's)
+PROJECT_FILES = (".c", ".cpp", ".h", ".inl", ".rc", ".asm")
 
 
 def jpeg_files():
@@ -244,52 +252,43 @@ def object_names(sources):
     return names
 
 
-def normal_projects(paths, modern=False):
-    """Normal's projects, gtasa last (modern: vs2025's, with the port's OpenAL and FFmpeg files)."""
+def normal_files(name):
+    """(sources, headers) of a canonical project's Normal|Win32 (ide/vs2025/<name>.vcxproj, #4817), paths from the root
+    with backslashes, in its order: the files the other IDEs' Normal projects have."""
+    sources, headers = [], []
+    for unit in canonical.items("Normal", "Win32"):
+        if unit.project != name or unit.kind not in ("ClCompile", "ClInclude") or canonical.excluded(unit.settings):
+            continue
+        (sources if unit.kind == "ClCompile" else headers).append(unit.path.replace("/", BACKSLASH))
+    return sources, headers
+
+
+def normal_projects(paths):
+    """Normal's projects, gtasa last: the canonical projects' files (vs2025's own port files left out: OPENAL, FFMPEG)."""
     rw_sources = [p for p in paths if p.startswith("src\\RenderWare\\") and p.lower().endswith(".c")]
     rw_headers = [p for p in paths if p.startswith("src\\RenderWare\\") and p.lower().endswith(HEADER)]
     game_sources = [p for p in paths if p.startswith("src\\Game\\") and p.lower().endswith(SOURCE + (".rc",))]
     game_headers = [p for p in paths if p.startswith("src\\Game\\") and p.lower().endswith(HEADER)]
     projects = [Project("renderware", "StaticLibrary", rw_sources, rw_headers, ["src"] + NORMAL_INCLUDES, [],
                         per_file={p: {"ObjectFileName": name} for p, name in object_names(rw_sources).items()})]
-    rows = libraries.libraries()
-    for library, folder, includes in [("zlib", r"thirdparty\zlib-1.1.3", [r"thirdparty\zlib-1.1.3"]),
-                                      ("libpng", r"thirdparty\libpng-1.0.12",
-                                       [r"thirdparty\libpng-1.0.12", r"thirdparty\zlib-1.1.3"])]:
-        listed = tracked(folder.replace(BACKSLASH, "/"))
-        # config/libraries.csv's defines (libpng's options); the rest of its flags are cl 13's or VC6's code
+    for library, includes in [("zlib", [r"thirdparty\zlib-1.1.3"]),
+                              ("libpng", [r"thirdparty\libpng-1.0.12", r"thirdparty\zlib-1.1.3"])]:
+        # its canonical project's Matching defines (libpng's options); the rest of its flags are cl 13's or VC6's code
         # generation. libpng's game changes (thirdparty/patches/libpng-1.0.12) are RenderWare's float to int
         # conversions, x87 assembly the same as the release's casts, so Normal has upstream's
-        defines = [flag[2:] for flag in rows[library]["flags"].split() if flag.startswith("/D")]
-        projects.append(Project(library, "StaticLibrary", [p for p in listed if p.endswith(".c")],
-                                [p for p in listed if p.endswith(".h")], includes, defines))
+        defines = [flag[2:] for flag in libsource.matching(library).flags if flag.startswith("/D")]
+        projects.append(Project(library, "StaticLibrary", *normal_files(library), includes, defines))
     # Ogg Vorbis (#4835): upstream's sources as its own Visual Studio projects compile them (libogg's, and libvorbis's
     # decoder with vorbisfile), static libraries in place of the 1.0.1 SDK's 32-bit DLLs
-    for library, folder, includes in [("libogg", OGG, [OGG + r"\include"]),
-                                      ("libvorbis", VORBIS, [VORBIS + r"\include", VORBIS + r"\lib", OGG + r"\include"])]:
-        listed = tracked(folder.replace(BACKSLASH, "/"))
-        projects.append(Project(library, "StaticLibrary", [p for p in listed if p.endswith(".c")],
-                                [p for p in listed if p.endswith(".h")], includes, []))
-    jpeg = sorted(jpeg_files())
-    # libjpeg is C++ in the game (config/libraries.csv's /TP, its names decorated) with char unsigned (/J)
-    projects.append(Project("libjpeg", "StaticLibrary", [JPEG_FOLDER + BACKSLASH + n for n in jpeg if n.endswith(".c")],
-                            [JPEG_FOLDER + BACKSLASH + n for n in jpeg if n.endswith(".h")], [JPEG_FOLDER], [],
+    for library, includes in [("libogg", [OGG + r"\include"]),
+                              ("libvorbis", [VORBIS + r"\include", VORBIS + r"\lib", OGG + r"\include"])]:
+        projects.append(Project(library, "StaticLibrary", *normal_files(library), includes, []))
+    # libjpeg is C++ in the game (its project's /TP, its names decorated) with char unsigned (/J)
+    projects.append(Project("libjpeg", "StaticLibrary", *normal_files("libjpeg"), [JPEG_FOLDER], [],
                             settings={"CompileAs": "CompileAsCpp", "DefaultCharIsUnsigned": True}))
     game_per_file = {p: {"ForcedIncludeFiles": ""} for p in game_sources if p.lower().endswith(".c")}
     for p in X64_EXCLUDED:
         game_per_file.setdefault(p, {})["ExcludedFromBuild|x64"] = "true"
-    if modern:
-        # dsound_openal.cpp reads no game header; usertracks_ffmpeg.cpp reads the game's (from src\Game, with the
-        # precompiled header's text) and FFmpeg's, on x64 only, where it stands for AudioFileQT.cpp
-        game_sources = sorted(game_sources + [OPENAL_SOURCE, FFMPEG_SOURCE],
-                              key=lambda path: (path.lower(), path))
-        game_per_file[OPENAL_SOURCE] = {"ForcedIncludeFiles": "",
-                                        "AdditionalIncludeDirectories": from_project(OPENAL + r"\include")
-                                        + ";%(AdditionalIncludeDirectories)"}
-        game_per_file[FFMPEG_SOURCE] = {"ExcludedFromBuild|Win32": "true",
-                                        "AdditionalIncludeDirectories": from_project(r"src\Game") + ";"
-                                        + from_project(FFMPEG + r"\include") + ";%(AdditionalIncludeDirectories)"}
-        game_per_file.setdefault(QUICKTIME_SOURCE, {})["ExcludedFromBuild|x64"] = "true"
     projects.append(Project(NAME, "Application", game_sources, game_headers, ["src"] + NORMAL_INCLUDES + [JPEG_FOLDER],
                             GAME_DEFINES, per_file=game_per_file,
                             settings={"DefaultCharIsUnsigned": True, "ForcedIncludeFiles": FORCED_INCLUDE},
@@ -850,9 +849,10 @@ VS2002_CL_SETTINGS = {"/O2": ("Optimization", "2"), "/Gy": ("EnableFunctionLevel
 
 
 def library_flags(name):
-    """A library's cl switches (config/libraries.csv, as matching_steps gives them), paths from the root."""
-    return [f"/I{TARGET_LIBRARIES[f[1:-1]]}" if f.startswith("{") else f
-            for f in libraries.libraries()[name]["flags"].split()]
+    """A library's cl switches as its canonical project has them (libsource.matching), include folders from the root."""
+    settings = libsource.matching(name)
+    return ([flag for flag in settings.flags if not flag.startswith("/I")]
+            + ["/I" + os.path.relpath(folder, ROOT).replace(os.sep, BACKSLASH) for folder in settings.includes])
 
 
 def vs2002_steps(lines):
@@ -1054,12 +1054,12 @@ def vs2002(paths):
     written["vs2002/game.vcproj"] = vs2002_project("game", guids["game"], "Win32Proj", game_configurations, both)
 
     # libjpeg: the game's (link/gta_sa.rsp has its objects among the game's), its members of thirdparty\prepared\jpeg-6b compiled by
-    # VS.NET 2002's cl 13 with config/libraries.csv's flags into build\link7\libjpeg
+    # VS.NET 2002's cl 13 with its ide/vs2025 project's flags into build\link7\libjpeg
     name, folder, jpeg_out, _, members = next(row for row in steps["libraries"] if row[0] == "libjpeg")
     jpeg = [("AdditionalIncludeDirectories", system_includes), ("IgnoreStandardIncludePath", "TRUE")]
     for flag in library_flags(name):
         if flag not in VS2002_CL_SETTINGS:
-            sys.exit(f"config/libraries.csv's libjpeg flag {flag} has no VS.NET 2002 setting here (VS2002_CL_SETTINGS)")
+            sys.exit(f"ide/vs2025/libjpeg.vcxproj's Matching flag {flag} has no VS.NET 2002 setting here (VS2002_CL_SETTINGS)")
         jpeg.append(VS2002_CL_SETTINGS[flag])
     jpeg += [("UsePrecompiledHeader", "0"), ("ObjectFile", FROM_VS2002 + jpeg_out + "/"),
              ("SuppressStartupBanner", "TRUE"), ("DebugInformationFormat", "0")]
@@ -1080,7 +1080,7 @@ def vs2002(paths):
     # RenderWare: VC6 SP5's cl from deps/, which VS.NET 2002 can't use as its own compiler, a custom build step a file
     # in a Utility project (ConfigurationType 10, as the installer's LocalizedHelloWorld/Resources sample has its
     # resgen steps), with build.py's flags; ML for its .asm files; libpng's and zlib's members (rtpng.lib's), VC6 with
-    # config/libraries.csv's flags; then LIB's archives, a custom build step on each of link/lib/'s response files
+    # their projects' flags; then LIB's archives, a custom build step on each of link/lib/'s response files
     # (response_steps), last in the project's files, with the objects it takes as its dependencies
     def vc6(flags):
         return f'"{FROM_VS2002}{VC6_CL}" /nologo /c {flags} /X ' + " ".join(
@@ -1228,7 +1228,7 @@ def vs2002(paths):
 # #4816, and link/lib/*.rsp, #4817) is an item whose command is the compile build.py gives it (build.compiler,
 # pch_flags: cl 13 or VC6, the precompiled header it's made with or uses, the no-PCH exception's units), into the object
 # build.py writes (build\src\<stem>.obj), so that the response files' paths are its outputs; then ML for asm/'s two files
-# and src/'s three, rc for the resources, libsource.py's compiles of libjpeg, libpng and zlib (config/libraries.csv's
+# and src/'s three, rc for the resources, libsource.py's compiles of libjpeg, libpng and zlib (their ide/vs2025 projects'
 # flags), LIB for each archive and LINK for the exe, each run in build\link7 as the response files' paths are from
 # there. Each step is a target with inputs and outputs, so a build only redoes what's out of date (any header of src/
 # is an input of every compile: nothing says which unit includes which). MSBuild's own CL task isn't used: it gives
@@ -1244,7 +1244,7 @@ MAX_JOBS = 64
 # libsource.py's checked-in copy, which the targets and build.py compile: its .c files have to be next to the changed
 # png.h, as cl looks in a file's own folder first
 PNG_FOLDER = r"thirdparty\prepared\libpng-1.0.12"
-# each folder of build\link7 that a library's objects go to (libsource.py's compile of config/libraries.csv's row): the
+# each folder of build\link7 that a library's objects go to (libsource.py's compile, as its ide/vs2025 project has it): the
 # library's files as the targets compile them
 TARGET_LIBRARIES = {"libjpeg": JPEG_FOLDER, "libpng": PNG_FOLDER, "zlib": r"thirdparty\zlib-1.1.3"}
 LINK_FOLDER = r"build\link7"
@@ -1400,13 +1400,13 @@ def matching_steps(paths):
         if target:
             steps["link"].append(target)
 
-    rows = libraries.libraries()
     steps["libraries"] = []
     for name, folder in TARGET_LIBRARIES.items():
-        row = rows[name]
-        tool = "$(GtasaCl6)" if row["toolchain"] == "vc6" else "$(GtasaCl7)"
-        # {other}: that library's folder as an include, as libsource.objects has it
-        flags = [f"/I{TARGET_LIBRARIES[f[1:-1]]}" if f.startswith("{") else f for f in row["flags"].split()]
+        settings = libsource.matching(name)
+        if os.path.relpath(settings.folder, ROOT).replace(os.sep, BACKSLASH) != folder:
+            sys.exit(f"ide/vs2025/{name}.vcxproj's Matching units aren't in {folder}")
+        tool = "$(GtasaCl6)" if settings.toolchain == build.vc7.VC6 else "$(GtasaCl7)"
+        flags = library_flags(name)
         out = f"{LINK_FOLDER}\\{name}"
         steps["libraries"].append((name, folder, out, f"{tool} /nologo /c {' '.join(flags)} /Fo{out}\\",
                                    sorted(set(steps["members"][name]))))
@@ -1705,7 +1705,7 @@ def outputs():
         ("vs2010", False, ("11.00", "# Visual Studio 2010", [])),
     ]:
         made = []
-        for project in ordered(normal_projects(paths, modern)):
+        for project in ordered(normal_projects(paths)):
             text, project_guid = vcxproj(project, folder_name, modern)
             written[f"{folder_name}/{project.name}.vcxproj"] = text
             written[f"{folder_name}/{project.name}.vcxproj.filters"] = filters(project, folder_name)
@@ -1730,7 +1730,7 @@ def canonical_problems():
     problems = []
     for path in tracked("src"):
         relative = path.replace(BACKSLASH, "/")
-        if relative.lower().endswith((".c", ".cpp", ".h", ".inl", ".rc", ".asm")) and relative.lower() not in items:
+        if relative.lower().endswith(PROJECT_FILES) and relative.lower() not in items:
             problems.append(f"{relative} isn't in ide/vs2025/gtasa.vcxproj or renderware.vcxproj: add it to the project")
     for key, unit in sorted(items.items()):
         if not os.path.exists(os.path.join(ROOT, *unit.path.split("/"))):

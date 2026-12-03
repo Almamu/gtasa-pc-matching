@@ -4,8 +4,9 @@ linking-with-link-70). It's an extra product for tools/link7.py: build.py's ld l
 
 usage: archives.py
 
-config/archives.csv has a row per member, by archive, each archive's members in its order (the first member first),
-and the archives in the order they go on LINK's command line:
+link/lib/'s LIB response files are the archives' source (#4817; they were derived from config/archives.csv until then):
+read() gives each archive's members in its order (the first member first), the archives in the order link/gta_sa.rsp
+gives them to LINK:
 
 - input `src/...`: the object of that file of src/ (cl's or ML's, unchanged), as member `member`;
 - input a library of config/libraries.csv that's compiled from thirdparty/ (libpng, zlib), with a member: that
@@ -23,8 +24,8 @@ members of a library it's given first, and the objects after them in the reverse
 them (build/src/<stem>.obj), the .asm files of src/ assembled with ML, and libsource.py's objects. link7.py builds
 them in build/link7/archives/ from the objects it links.
 """
-import csv
 import os
+import re
 import shutil
 import sys
 
@@ -32,19 +33,74 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import vc7  # noqa: E402
 
 ROOT = vc7.ROOT
-CONFIG = os.path.join(ROOT, "config", "archives.csv")
+LINK = os.path.join(ROOT, "link")
 FOLDER = os.path.join(ROOT, "build", "lib")
 ARCHIVE = b"!<arch>\n"
 MEMBER_HEADER = 60
+# a response file's /OUT of an archive, and its other lines: a library of deps/ taken whole, cl's object of a file of
+# src/, ML's, a library's member (libsource.py's)
+OUT = re.compile(r"^/OUT:archives\\([^\\]+)\.lib$", re.I)
+
+
+def lines_of(path):
+    with open(path) as f:
+        return [line.strip() for line in f if line.strip()]
 
 
 def read():
-    """config/archives.csv as {archive: [(member, input)]}, in its order."""
+    """RenderWare's archives as link/lib/'s LIB response files have them (#4817: they're the source, as LIB reads
+    them), {archive: [(member, input)]}: the archives in the order link/gta_sa.rsp gives them to LINK, each one's
+    inputs first member first (its response file has them last first, as LIB writes its command line's objects
+    reversed). An input is a library of config/libraries.csv or a path of deps/ taken whole (no member), a file of src/
+    (member: its object's name), or a library compiled from thirdparty/ with the member its response file names."""
+    import build
+
+    by_stem = {stem(source).lower(): source for source in build.unit_sources()}
+    responses = {}
+    for name in sorted(os.listdir(os.path.join(LINK, "lib"))):
+        if not name.endswith(".rsp"):
+            continue
+        lines = lines_of(os.path.join(LINK, "lib", name))
+        out = next((OUT.match(line) for line in lines if OUT.match(line)), None)
+        if out:
+            responses[out[1].lower()] = (name, lines)
+    order = [OUT.match("/OUT:" + line.strip('"'))[1] for line in lines_of(os.path.join(LINK, "gta_sa.rsp"))
+             if OUT.match("/OUT:" + line.strip('"'))]
+    libraries_by_path = library_paths()
     found = {}
-    with open(CONFIG) as f:
-        for row in csv.DictReader(f):
-            found.setdefault(row["archive"], []).append((row["member"], row["input"]))
+    for archive in order:
+        if archive.lower() not in responses:
+            sys.exit(f"link/gta_sa.rsp links archives\\{archive}.lib, which no response file of link/lib/ makes")
+        name, lines = responses[archive.lower()]
+        rows, objects = [], []
+        for line in lines:
+            if line.startswith("/"):
+                continue
+            path = line.strip('"')
+            parts = path.split("\\")
+            if path.lower().endswith(".lib"):
+                deps = os.path.normpath(os.path.join(ROOT, "build", "link7", *parts))
+                relative = os.path.relpath(deps, ROOT).replace(os.sep, "/")
+                rows.append(("", libraries_by_path.get(relative.lower(), relative)))
+            elif parts[0] in ("..", "asm") and len(parts) in (2, 3):
+                source = by_stem.get(parts[-1][:-4].lower())
+                if source is None:
+                    sys.exit(f"link/lib/{name} has {path}, which is no Matching unit of ide/vs2025's projects")
+                objects.append((os.path.basename(source).rsplit(".", 1)[0] + ".obj", source))
+            elif len(parts) == 2:
+                objects.append((parts[1], parts[0]))
+            else:
+                sys.exit(f"link/lib/{name}: can't read {line}")
+        found[archive] = rows + objects[::-1]
     return found
+
+
+def library_paths():
+    """{path of a library file of config/libraries.csv, from the root, lowercase: its name}."""
+    import libraries
+
+    return {f"deps/{row['path']}".lower(): name for name, row in libraries.libraries().items()
+            if row["path"].endswith((".lib", ".LIB", ".Lib"))}
 
 
 def stem(source):
@@ -75,7 +131,7 @@ def whole_path(source):
     if source.startswith("deps/"):
         path = os.path.join(ROOT, *source.split("/"))
         if not os.path.exists(path):
-            sys.exit(f"{source} isn't there: config/archives.csv takes its members")
+            sys.exit(f"{source} isn't there: a response file of link/lib/ takes its members")
         return path
     import libraries
     return libraries.library_file(libraries.libraries()[source])
@@ -104,7 +160,7 @@ def member_names(path):
 
 
 def build(object_of, folder=FOLDER):
-    """Writes each archive of config/archives.csv into folder, its members' objects copied into folder/<archive>/
+    """Writes each archive of link/lib/ (read) into folder, its members' objects copied into folder/<archive>/
     under their member names. object_of gives an input's object, a path or its bytes: a file of src/ by its path, a
     library's member by (library, member). Returns the archives' paths in command-line order."""
     made = []
@@ -140,7 +196,7 @@ def build(object_of, folder=FOLDER):
         if result.returncode or not os.path.exists(output):
             sys.exit(f"LIB didn't make {archive}.lib: {result.stdout[-2000:]}{result.stderr[-500:]}")
         if member_names(output) != expected:
-            sys.exit(f"{archive}.lib's members aren't in config/archives.csv's order")
+            sys.exit(f"{archive}.lib's members aren't in its response file's order")
         made.append(output)
     return made
 

@@ -4416,7 +4416,7 @@ event.cpp's `.bss` from source (the original's section starts at c8cdb8, where A
    `aStdAnimDescs`), and `m_colDiamond` was named in asm/'s data file that held it (specialfx.cpp defines it since dat3,
    as an RwRGBA). link7.py links with 0 absolute symbols.
 4. *Libraries.* RenderWare, libpng and zlib are libraries again (#3752): `tools/archives.py` builds them with LIB.EXE
-   7.0 by `config/archives.csv` (the SDK's split and member order) into build/lib/, or link7.py into
+   7.0 by `config/archives.csv` (the SDK's split and member order; link/lib/'s response files since #4817) into build/lib/, or link7.py into
    build/link7/archives/ from the objects it links, and link7.py gives them and the other libraries in the original's
    search order (`LIBRARY_ORDER`, rwcore.lib a second time from another folder). zlib and libpng are compiled with `/MT`
    as RenderWare is, so `/NODEFAULTLIB:LIBC` is gone. What's left are the references above: the objects' references that
@@ -4554,7 +4554,7 @@ with config/matched, labels, data, aliases, functions.csv, link.txt and the ld m
 (a gate of its own since #4478; `--nonmatching --check` ran it until then) derives the file and link/weak/ the old way
 and fails if they differ; `--write-response` writes them after an object or a weak external moves on purpose.
 RenderWare's 13 archives (and rwcore.lib's second copy) are LIB.EXE's from `link/lib/<archive>.rsp` since #4817, in
-config/archives.csv's member order (last first, as LIB writes its objects reversed; d3dx9.lib and d3d9.lib given whole
+config/archives.csv's member order (the response files are the archives' source since lk16's step (b); last first, as LIB writes its objects reversed; d3dx9.lib and d3d9.lib given whole
 ahead of them). Each member is named by its path (`..\src\src_RenderWare_..._baclump.obj`, `zlib\crc32.obj`), not
 archives.py's bare `baclump.obj`: LINK's exes are the same bytes either way. `--check-response` derives link/lib/
 too. libjpeg's, libpng's and zlib's objects are still libsource.py's. Since #4817's end (lk15, 2026-12-03) it compiles
@@ -4575,7 +4575,7 @@ the non-matching objects in cl's matching ones' place, RenderWare's archives too
 source of truth**: what LINK links by. `link7.py --check-response` no longer links: it derives the objects' order
 from config/ alone (`config_order`: each object by its first function of its own in config/matched/, cl's objects
 saying which are inline copies, else after the object whose matched, data or library contributions come just before
-its own in an output section, as object_order did with the layout map) and link/lib/ from config/archives.csv, and
+its own in an output section, as object_order did with the layout map) and link/lib/ from config/archives.csv (until #4817's lk16, which made link/lib/ the source), and
 fails where the checked-in files differ, or where config/ places nothing of a file of src/. It gives the same order
 as the layout map's object_order did, all 413 objects on LINK's command line, in about 2 seconds. A compact exe that
 doesn't match now also gets the first functions and data of config/ that LINK's map has elsewhere, and the first

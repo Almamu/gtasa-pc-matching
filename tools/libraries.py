@@ -3,8 +3,8 @@ config/libraries/), and the library files themselves.
 
 config/libraries.csv names each library and its path: for a proprietary one, the file of deps/ it's in, with that
 file's sha256; for an open-source one, its folder of thirdparty/ (libjpeg, libpng, zlib; no sha256, as
-tools/vendor-thirdparty.py checks the folder against the release), with the cl that compiles it (toolchain) and its
-flags, its members then being the objects libsource.py makes of it (jutils.obj of jutils.c); for the import tables,
+tools/vendor-thirdparty.py checks the folder against the release), its members then being the objects libsource.py
+makes of it (jutils.obj of jutils.c) as its project of ide/vs2025 compiles them (#4817); for the import tables,
 tools/imports.py (imports.obj, delayimp.obj, as the linker writes them). config/libraries/<library>.csv has a row per
 library function the exe has: its address, the label IDA gave it, the member of the archive and the section of that
 member it's in (numbered from 1, as dumpbin numbers them), the library's own name for it, its slot's size and the fill
