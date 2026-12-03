@@ -2,8 +2,8 @@
 """Links the game with VS.NET 2002's LINK.EXE 7.0, as the original was linked (#3736; docs/decompiling.md#linking-with-link-70),
 from the checked-in response file link/gta_sa.rsp, and checks that file against config/.
 
-usage: link7.py --matching [--compact] [--compiled DIR [--only-link | --only-passes]]
-       link7.py --nonmatching [--fixes] [--compiled DIR]
+usage: link7.py --matching [--compact]
+       link7.py --nonmatching [--fixes]
        link7.py --check-response | --write-response
 
 What LINK is given is what the original's linker was given, as far as the tree has it, all in link/gta_sa.rsp, each
@@ -43,28 +43,17 @@ only if the compact exe matches; otherwise it says where it differs (build.py's 
 functions and data LINK's map has elsewhere) or which pass refused the link, and exits 1. build.py links the same way
 (link_response, #4477), after compiling src/ (build.compile_placed).
 
---matching --compiled DIR is VS.NET 2002's matching link (ide/vs2002/, #3739): its game and renderware projects have
-compiled src/ into DIR without NONMATCHING, as build.py's matching build compiles it, and this links those objects in
-the place of build.py's (found as for --nonmatching --compiled, below), with everything else as --matching. With
---only-link it stops after the link (the IDE's link step), and with --only-passes it runs only postlink.py's passes
-and the comparison on the link that's there (its post-build step), the SecuROM pass sizing cl's code from DIR's
-objects.
-
 --nonmatching links the non-matching build with LINK (#3749) from the checked-in response file, as the matching link
 is (link_nonmatching, #4869): the objects build.py --nonmatching compiles (NONMATCHING defined in every file with
 something not matching) in place of cl's matching ones, on the command line and in RenderWare's archives, in the
 response file's order, and no SecuROM pass, header or IAT patch. It writes build/link7/gta_sa_nonmatching.exe and its
 map, and the exe's symbols file from that map, build/link7/gta_sa_nonmatching.symbols.txt (linksymbols.py, #4750).
 A C or C++ file of src/ nothing is placed from, which the matching build hasn't got (a file someone added: a mod's),
-is compiled with NONMATCHING and linked after every object of the response file's (new_sources); it's NormalX32's link
-(ide/README.md), so changes need nothing in config/.
+is compiled with NONMATCHING and linked after every object of the response file's (new_sources), so a mod's new
+files need nothing in config/.
 
---compiled DIR (with --nonmatching) links objects something else compiled instead of compiling them: VS.NET 2002's
-solution (ide/vs2002/, #3739) compiles the game with its own cl 13 and RenderWare with VC6 into DIR, and this is its
-link. Each file's object is looked for in DIR and its folders by build.py's stem (src_RenderWare_..._stdkey.obj) or by
-the file's own name (Camera.obj, cl's default in a project, as no two game files share one); a file with none is an
-error. Everything else (the order, asm/'s and src/'s asm, the resources, the archives) is as above. DIR is from the
-repository's root, or an absolute path.
+The IDE projects' Matching links without this: matching.targets (vs2010, vs2025) and VS.NET 2002's solution
+(ide/vs2002/) run LIB and LINK on link/'s response files themselves (ide/README.md, #4821).
 
 --check-response holds link/'s files, which the link reads, to config/ (#4869). **The response file is the order's
 source of truth**: it's what LINK links by, and the build's match proves it. config/ describes the original
@@ -649,16 +638,12 @@ def new_sources():
     return sorted(found)
 
 
-def nonmatching_objects(compiled=None, new=()):
+def nonmatching_objects(new=()):
     """cl's objects as build.py --nonmatching compiles them: every file of src/ with a function or data placed, with
     NONMATCHING defined where it has anything not matching (build.draft_compile), by the stem the reference link's
-    objects are named by, and new's files (new_sources), with NONMATCHING. With compiled, a folder's objects instead
-    (compiled_objects), for either link: the files the matching build places are among those the non-matching build
-    places."""
+    objects are named by, and new's files (new_sources), with NONMATCHING."""
     rows_of, known = placed_sources()
     sources = sorted(source for source in known | set(new) if not source.endswith(".asm"))
-    if compiled:
-        return compiled_objects(sources, compiled)
     jobs = [(source, source in new or build.draft_compile(rows_of.get(source, ()), False)) for source in sources]
     paths = build.compile_sources(jobs)
     failed = [source for source, path in paths.items() if not path]
@@ -675,8 +660,8 @@ def nonmatching_objects(compiled=None, new=()):
 
 
 def compiled_objects(sources, folder):
-    """--compiled: each source's object in folder (or below it) by its stem, else by its file's own name, as an IDE's
-    compiles name them."""
+    """Each source's object in folder (or below it), a link's other than build.py's (securom.py's trial compiles into a
+    folder of its own, build.compile_placed): by its stem, else by its file's own name."""
     on_disk = {}
     for here, _, names in os.walk(folder):
         for name in sorted(names):
@@ -742,15 +727,15 @@ def response_layout():
     return objects, list(dict.fromkeys(libs))
 
 
-def link_nonmatching(compiled_folder=None):
+def link_nonmatching():
     """--nonmatching: the non-matching build linked by LINK from the checked-in response file, as the matching link is
     (link_response), with cl's objects of the non-matching build (nonmatching_objects: NONMATCHING defined in every file
-    with something not matching, or compiled_folder's) in place of the matching build's, on the command line and in
+    with something not matching) in place of the matching build's, on the command line and in
     RenderWare's archives alike, and the files of src/ nothing is placed from (new_sources, a mod's) after every
     object. It writes build/link7/gta_sa_nonmatching.exe, its map and PDB (named_flags). The objects' order is the
     response file's, the matching build's, so nothing of the matching build's layout is read (#4869)."""
     new = new_sources()
-    compiled = nonmatching_objects(compiled_folder, new)
+    compiled = nonmatching_objects(new)
     extra = []
     for source in new:
         print(f"{source}: not in the matching build, linked after every object of its")
@@ -763,12 +748,10 @@ def link_nonmatching(compiled_folder=None):
     return link_response(name="nonmatching", edit=after_objects, compiled=compiled)
 
 
-def check_matching(folders=(build.SRC_OBJ,), normal=True, patcher=None):
+def check_matching(normal=True):
     """--matching: postlink.py's passes over LINK's link of the real objects, as build.py's main runs them: the compact
     exe, held to its sha256, and unless normal is False the normal exe, LINK's link as it is (#4822). Whether the
-    compact exe passes. folders: where the SecuROM pass finds the objects LINK linked, to size their code (build.py's,
-    or an IDE's with --compiled). patcher: the IDE's build of tools/postlink/postlink.c (VS.NET 2002's postlink
-    project), else postlink.py builds its own."""
+    compact exe passes."""
     import postlink
     import securom
 
@@ -776,9 +759,9 @@ def check_matching(folders=(build.SRC_OBJ,), normal=True, patcher=None):
     compact = build.read_original()
     matches = True
     try:
-        # folders: where link_layout finds the objects of the functions the SecuROM pass rewrites, as build.py does
-        failed = postlink.run(OUTPUT, OUTPUT[:-4] + ".map", MATCHING_ORIGINAL, rewritten, compact, folders=list(folders),
-                              patcher=patcher)
+        # build.py's objects: where link_layout finds the functions the SecuROM pass rewrites, as build.py does
+        failed = postlink.run(OUTPUT, OUTPUT[:-4] + ".map", MATCHING_ORIGINAL, rewritten, compact,
+                              folders=[build.SRC_OBJ])
     except SystemExit as e:
         print(f"postlink.py refused LINK's link for {os.path.relpath(MATCHING_ORIGINAL, ROOT)}: {e.code}")
         return False
@@ -807,7 +790,7 @@ def main():
         # the checked-in response file names the objects of asm/ build.py assembles, which a build that didn't match
         # has too (#4713)
         sys.exit("run tools/build.py first: this links the objects of asm/ it assembles")
-    elif "--matching" in sys.argv and "--only-link" not in sys.argv and os.path.exists(build.DOESNT_MATCH):
+    elif "--matching" in sys.argv and os.path.exists(build.DOESNT_MATCH):
         sys.exit("run tools/build.py first: this links its objects, and it has to match")
     if "--check" in sys.argv:
         sys.exit("--check went with GNU ld's link (#4478): --check-response is the check of link/'s files")
@@ -817,18 +800,11 @@ def main():
         return
     # --fixes: GTA_FIXES in the non-matching build's compiles (build.py's FIXES)
     build.fixes_requested(sys.argv)
-    compiled = None
-    if "--compiled" in sys.argv:
-        at = sys.argv.index("--compiled") + 1
-        if at == len(sys.argv):
-            sys.exit("--compiled takes a folder")
-        if "--nonmatching" not in sys.argv and "--matching" not in sys.argv:
-            sys.exit("--compiled goes with --nonmatching or --matching")
-        # as an IDE gives it, with backslashes, from the root
-        folder = sys.argv[at].replace("\\", "/")
-        compiled = folder if os.path.isabs(folder) else os.path.join(ROOT, *folder.split("/"))
+    if "--compiled" in sys.argv or "--only-link" in sys.argv or "--only-passes" in sys.argv:
+        sys.exit("--compiled, --only-link and --only-passes went with VS.NET 2002's old link step: ide/vs2002/ runs LIB "
+                 "and LINK on link/'s response files itself (#4821)")
     if "--nonmatching" in sys.argv:
-        link_nonmatching(compiled)
+        link_nonmatching()
         # its symbols file, from its own map (#4750)
         import linksymbols
 
@@ -836,22 +812,8 @@ def main():
             sys.exit(1)
         return
     if "--matching" in sys.argv:
-        only_link, only_passes = "--only-link" in sys.argv, "--only-passes" in sys.argv
-        if (only_link or only_passes) and not compiled or only_link and only_passes:
-            sys.exit("--only-link and --only-passes are --matching --compiled's two steps, one at a time")
-        if not only_passes:
-            link_response(compiled)
-        if only_link:
-            return
-        if not os.path.exists(OUTPUT):
-            sys.exit(f"{os.path.relpath(OUTPUT, ROOT)} is missing: link it first (--only-link)")
-        # an IDE's objects are in a folder per project below DIR
-        folders = [build.SRC_OBJ] if not compiled else sorted(
-            {here for here, _, names in os.walk(compiled) if any(name.lower().endswith(".obj") for name in names)})
-        # VS.NET 2002's postlink project builds the patcher into the compiled folder (gen-ide.py's vs2002)
-        patcher = os.path.join(compiled, "postlink.exe") if compiled else None
-        if not check_matching(folders, normal="--compact" not in sys.argv,
-                              patcher=patcher if patcher and os.path.exists(patcher) else None):
+        link_response()
+        if not check_matching(normal="--compact" not in sys.argv):
             print("doesn't match")
             sys.exit(1)
         # their symbols files: the matching build's, from LINK's map of it and what config/ places (#4750, #4869)

@@ -13,7 +13,7 @@ comment that says which build it is:
 
     # gta_sa.exe i386 PE, base 0x400000, fixed, sha256 23343eaa...
 
-`fixed` means the image is always loaded at that base (no relocations: the matching exes, LINK's NormalX32); a
+`fixed` means the image is always loaded at that base (no relocations: the matching exes, LINK's non-matching link); a
 `relocatable` one (the clang exe, /DYNAMICBASE) or a `PIE` one (the Linux port, its base 0) is listed at the base its
 link placed it at, so at run time each address moves by (actual base - that base): a mod adds the module's real base
 (GetModuleHandle(NULL), dl_iterate_phdr / getauxval(AT_PHDR)) to (address - base).

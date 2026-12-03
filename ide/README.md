@@ -18,7 +18,7 @@ configurations (the user's, 2026-12-02):
 | `vs2025/` | `gtasa.sln` (`.vcxproj` projects) | Visual Studio 2012 and later: 2017, 2019, 2022, 2026 | MSBuild targets running deps\'s tools (`ide\matching.targets`) | the installed Visual Studio's own toolset and newest Windows 10/11 SDK |
 | `vs2010/` | `gtasa.sln` (`.vcxproj`, ToolsVersion 4.0) | Visual Studio 2010 | the same `ide\matching.targets` | VC10 (`v100`) |
 | `vs2005/` | `gtasa.sln` (`.vcproj` 8.00) | Visual Studio 2005 (and 2008, which converts it) | NMake project | VC8 |
-| `vs2002/` | `gtasa.sln` (`.vcproj` 7.00) | VS.NET 2002 | native: VS.NET 2002's own cl 13 compiles the game ([below](#vsnet-2002-vs2002-3739)) | none ([why](#vsnet-2002-vs2002-3739)) |
+| `vs2002/` | `gtasa.sln` (`.vcproj` 7.00) | VS.NET 2002 | native: VS.NET 2002 builds it with its own cl 13 and LINK 7.0 ([below](#vsnet-2002-vs2002-3739)) | none ([why](#vsnet-2002-vs2002-3739)) |
 
 The clang build of `tools/modern.py` (with its OpenGL and Vulkan renderers) is a command-line tool, not an IDE
 configuration: [A modern compiler](#a-modern-compiler-3741).
@@ -113,8 +113,8 @@ repository's gates use, the same link.
 - **Errors.** cl's, ML's and LINK's messages are passed through whole (`GTASA_FULL_OUTPUT`), and they're already in
   the `file(line) : error C2065: ...` form the error list reads. What the build itself reports is put in that form:
   `GTASA0001` an executable that doesn't match, `GTASA0002` a function whose bytes differ (double-click goes to its
-  file), `GTASA0004` any other failure, `GTASA0005`, `0006` and `0008` a missing prerequisite (build.py's
-  objects for a link of an IDE's, `deps\`, `capstone`).
+  file), `GTASA0004` any other failure, `GTASA0006` and `0008` a missing prerequisite (`deps\`, `capstone`).
+  `GTASA0005` (build.py's objects missing for VS.NET 2002's old link step) went with that step (#4821).
 - **Clean** removes what the build wrote (the executables, maps, objects, LINK's output), but not the compile cache in
   `build\compiled`, which is keyed by content and can't be stale, so **Rebuild** only recompiles what changed. Delete
   `build\` for a build from nothing.
@@ -293,58 +293,65 @@ their licence files are in `deps\openal-soft\build` (`COPYING`, `LICENSE-pffft`)
 
 ## VS.NET 2002: `vs2002/` (#3739)
 
-The native solution: VS.NET 2002 compiles the game itself, with its own cl 13.00.9466, as the original was built.
-It assumes VS.NET 2002 is installed. Open `vs2002\gtasa.sln`. It has **Matching** only, in four projects:
+The native solution: VS.NET 2002 builds the matching exe itself, as the original's IDE did (#4821): its own cl
+13.00.9466 compiles the game, LINK 7.0 links `link\gta_sa.rsp` and LIB makes RenderWare's archives from
+`link\lib\*.rsp`, and the one Python step is the SecuROM pass. Nothing runs `build.py`, `link7.py` or `ide.py`. It
+assumes VS.NET 2002 is installed. Open `vs2002\gtasa.sln`. It has **Matching** only, in five projects:
 
 | Project | Type | Matching |
 |---|---|---|
-| `game` | Static library (`ConfigurationType="4"`) | Every game file of `src\Game\`, compiled by VS.NET 2002's cl with build.py's flags (`/O2 /Gy /GX /MT /J`), and the precompiled headers as build.py makes them: `src\Game\win\event.cpp` is the "Create Precompiled Header" file (build.py's `PCH_CREATOR`) and `precompiled_c.c` the C files' (build.py's `PCH_UNIT`), `/Yc` with no name, through their `#pragma hdrstop` right after the forced include `Game/precompiled.h`, every other file `/FI` and `/Yu` of it, but for build.py's other headers' units (each made from a unit gen-ide.py writes, `precompiled_*.cpp`) and `NO_PCH_UNITS` (#3750), each "Not Using Precompiled Headers" with `ForcedIncludeFiles="$(NoInherit)"`. `/X` and the include path give cl `deps\`'s headers in build.py's order, not the installed Visual Studio's directories. Objects in `build\ide\vs2002\Matching\game` |
-| `renderware` | Utility (`ConfigurationType="10"`) | Every `.c` of `src\RenderWare\` compiled by VC6 SP5's cl from `deps\vc6`, a custom build step per file with build.py's flags (`/O2 /Gy /GX /MT /G5 /Ob2`). VS.NET 2002 can't use another compiler as its own, and a custom build step keeps a file's own compile, its errors and its rebuild-when-changed in the IDE, which a Makefile project wouldn't. Objects in `build\ide\vs2002\Matching\renderware` |
-| `postlink` | Application (`ConfigurationType="1"`) | `tools\postlink\postlink.c`, the compact exe's patcher (#4822), compiled by VS.NET 2002's cl 13 (`/O2 /W4 /ML`, deps' headers) and linked as a console program into `build\ide\vs2002\Matching\postlink.exe`, where gtasa's post-build step takes it from |
-| `gtasa` | Utility (`"10"`) | **The link**, the project's custom build step: `ide.cmd link Matching --compiled build\ide\vs2002\Matching`, which is `link7.py --matching --compiled ... --only-link`: LINK 7.0 links the two projects' objects exactly as `link7.py --matching` links build.py's (the same order, asm/'s objects and weak externals, the same flags, `/DEBUG` with `/PDBALTPATH`, the LIBCMT copy) into `build\link7\gta_sa.exe` and its map. **The post-build step**: `ide.cmd postlink Matching --compiled ...`, `--only-passes`: the `postlink` project's patcher and the SecuROM pass ([below](#the-post-build-step)), for `build\link7\gta_sa_original.exe` (held to `config/gta_sa.sha256`, the SecuROM pass sizing cl's code from the projects' objects) and `build\link7\gta_sa_normal.exe` (LINK's own link, unchecked); a function that differs is an error on its source file |
+| `game` | Static library (`ConfigurationType="4"`) | Every game file of `src\Game\`, compiled by VS.NET 2002's cl with build.py's flags (`/O2 /Gy /GX /MT /J`), and the precompiled headers as build.py makes them: `src\Game\win\event.cpp` is the "Create Precompiled Header" file (build.py's `PCH_CREATOR`) and `precompiled_c.c` the C files' (build.py's `PCH_UNIT`), `/Yc` with no name, through their `#pragma hdrstop` right after the forced include `Game/precompiled.h`, every other file `/FI` and `/Yu` of it, but for build.py's other headers' units (each made from a unit gen-ide.py writes, `precompiled_*.cpp`) and `NO_PCH_UNITS` (#3750), each "Not Using Precompiled Headers" with `ForcedIncludeFiles="$(NoInherit)"`. `/X` and the include path give cl `deps\`'s headers in build.py's order, not the installed Visual Studio's directories. Each file's **Object File** is where `link\gta_sa.rsp` names it, `build\src\<build.py's stem>.obj` (a pre-build event makes the folder); the precompiled headers and the library itself (`game.lib`, which nothing links) go to `build\ide\vs2002\Matching` |
+| `libjpeg` | Static library (`"4"`) | The game's libjpeg (`link\gta_sa.rsp` has its objects among the game's): the members of `ide\jpeg-6b\` the game links, compiled by VS.NET 2002's cl with `config/libraries.csv`'s flags (`/O2 /Gy /GX /MT /J /TP`, Compile As C++) into `build\link7\libjpeg\` |
+| `renderware` | Utility (`"10"`) | What VS.NET 2002 can't take as its own compiler, a custom build step per file: every `.c` of `src\RenderWare\` that the archives have, by VC6 SP5's cl from `deps\vc6` with build.py's flags (`/O2 /Gy /GX /MT /G5 /Ob2`) into `build\src\`; its three `.asm` files by ML (`/c /coff /Cp`) into `build\link7\asm\`; libpng's and zlib's members (`rtpng.lib`'s) by VC6 with `config/libraries.csv`'s flags into `build\link7\libpng\` and `zlib\`. Then the project's custom build step, which VS.NET 2002 runs after its files' steps: `LIB.EXE @link\lib\<archive>.rsp` in `build\link7` for each of the 14 archives (`build\link7\archives\`, `rwcore.lib` a second time in `again\`), redone when a response file or an input is newer |
+| `postlink` | Application (`"1"`) | `tools\postlink\postlink.c`, the compact exe's patcher (#4822), compiled by VS.NET 2002's cl 13 (`/O2 /W4 /ML`, deps' headers) and linked as a console program into `build\ide\vs2002\Matching\postlink.exe` |
+| `gtasa` | Utility (`"10"`) | The exe. Its files' custom build steps: asm/'s two files (HASP4's code and the data at c9e000) by ML into `build\obj\`, and `src\Game\win\gta_sa.rc` by RC into `build\rsrc\gta_sa.res`. **The link**, the project's custom build step: `LINK.EXE @link\gta_sa.rsp` in `build\link7`, with deps' `LIB` folders, into `build\link7\gta_sa.exe` and its map, redone when the response file or any of its inputs is newer. **The post-build event**: LINK's exe copied as `build\gta_sa_normal.exe` (the normal exe, unchecked), the `postlink` project's patcher over it into `build\link7\gta_sa_compact.exe`, then `securom.py --apply` on that (Python as `ide.cmd` finds one: `GTASA_PYTHON`, else the `py` launcher, else `python`), copied as `build\gta_sa.exe`, the compact exe ([below](#the-post-build-step)) |
 
-**Why the link isn't VS.NET 2002's own linker tool (a `VCLinkerTool`).** What LINK is given (the objects in the
-original's order, asm/'s objects among them, the weak externals of `config/aliases/` each after the object that asks
-for it, RenderWare's archives, the import libraries made from `config/imports/`, the LIBCMT copy) is worked out by
-link7.py from the matching build's layout, and it changes whenever a function matches (its asm/ object goes). A
-linker tool can only have it in the project file, which follows the file list alone, or in a response file of its
-own, and neither works: VS.NET 2002 gives LINK its options in a response file it writes (`link.exe @RSP...`), and
-LINK 7.0 doesn't read a response file named inside another (`@inputs.rsp` there is `LNK1181: cannot open input
-file '@...'`, tried under wine). A wildcard (`objs\*.obj`) LINK expands in the folder's order, which is the file
-system's (not sorted under wine). So the link stays link7.py's, run by the project as a custom build step, until
-Phase 2 makes those inputs build products the project can name (#4816's checked-in response file is the start). Its
-output is a file nothing writes (`$(IntDir)\links-every-build`), so VS.NET 2002 runs it at every build: LINK's inputs
-are more than the two projects' objects (asm/, config/, the libraries), and VS.NET 2002 can't see when those change.
-Linking takes about 10 seconds. The LINK.EXE it runs is `deps\vc7\BIN`'s (VS.NET 2002's, with its MSPDB70.DLL and
-MSOBJ10.DLL), as for every link of link7.py's, not the installed one's.
+The solution builds `gtasa` after the other four. Every command a step runs is the one `ide\matching.targets` runs for
+vs2010 and vs2025, from the same `matching_steps` of `tools/gen-ide.py`, so the two write the same files to the same
+places; the difference is that VS.NET 2002 runs the game's and libjpeg's compiles itself, through its compiler tool.
+The tools the steps run are `deps\`'s (`deps\vc6\BIN\CL.EXE`, and `deps\vc7\BIN`'s ML, RC, LIB and LINK, VS.NET
+2002's own versions), by their path, so the installed Visual Studio's directories don't decide which; LINK's `LIB`
+and RC's `INCLUDE` are set in the step to `deps\`'s folders.
 
-The link needs build.py's objects of asm/ first (it links `link/gta_sa.rsp`, #4816, with them): run
-`ide\ide.cmd build Matching` (or `tools\build.py`) once from a command prompt. Until `link7.py --matching` matches, its post-build step ends in `doesn't match`, with an error on each
-function's file, as `link7.py --matching` does. Played under wine (journal 2026-11-25, ide2), the two projects'
-Matching objects linked this way give the same exes, byte for byte, as `link7.py --matching` on build.py's objects.
+**Why the link isn't VS.NET 2002's own linker tool (a `VCLinkerTool`).** VS.NET 2002 gives LINK its options in a
+response file it writes (`link.exe @RSP...`), and LINK 7.0 doesn't read a response file named inside another
+(`@gta_sa.rsp` there is `LNK1181: cannot open input file '@...'`, tried under wine); and `link\gta_sa.rsp`'s paths are
+from `build\link7`, not the project's folder. A custom build step that runs `LINK.EXE @link\gta_sa.rsp` from
+`build\link7` is the response file as it's checked in, with nothing derived from it. LIB's archives are the same.
+
+**Verified under wine, not in VS.NET 2002** (journal 2026-12-03, lk12): VS.NET 2002 isn't installed anywhere here
+(`deps\vsnet2002` is its installer; the Windows test laptop has Visual Studio 2015 and 2022, not 2002). A scratch
+script read the five projects and ran what devenv runs, from an empty `build\`: each project's pre-build event, the
+compiler tool's settings as VS.NET 2002's cl command lines (`/FD`, `/Fd`, `/Fo` of each file's Object File, the
+`/Yc` units first, one file at a time) run by `deps\vc7`'s CL.EXE from `ide\vs2002`, the librarian and linker tools,
+and every custom build step and build event as a batch file run by wine's `cmd` from the project's folder. The one
+exception was the SecuROM pass's line, run by Linux's Python, as wine can't start a Linux program. `build\gta_sa.exe`
+came out as the compact exe (sha256 `23343eaae1b8ec10...`), and `build\gta_sa_normal.exe` as build.py's but for LINK's
+stamps (the timestamps and the PDB's GUID).
+
+What's left for the maintainer on Windows with VS.NET 2002: loading the solution and the five projects (whether
+`ConfigurationType="4"` is a static library and `"10"` a Utility project in 7.00: the samples confirm 0, 1, 2 and 10,
+the wizards name typeStaticLibrary, 4 is VCProjectEngine's value for it); a file's Object File outside the
+intermediate folder; the project-level custom build step running after the files' steps (MSDN's build order for
+VS.NET 2002: pre-build event, files' custom build steps, compiler, librarian or linker, project's custom build step,
+post-build event); multi-line custom build steps (`&#x0D;&#x0A;` between commands, as VS.NET 2002 writes them);
+and the out-of-date checks (a custom build step on a file reruns when that file changes, not when a header it
+includes does: Rebuild after changing a header of RenderWare's).
 
 **No Normal in VS.NET 2002.** Normal needs no tool but the IDE's compiler and linker, and VS.NET 2002's cl 13 can't
 compile `GTA_PORT`'s forms (`portcpu.h`'s intrinsics are `<intrin.h>`'s, which VC8 added); without `GTA_PORT`,
 RenderWare's three `.asm` files need ML as a custom build step, as VS.NET 2002 has no MASM rule of its own. The
 command-line non-matching build with VS.NET 2002's tools is `tools/link7.py --nonmatching`.
 
-What's left for the maintainer on Windows, as none of it could be tried here (VS.NET 2002 is in `deps\vsnet2002` only
-as its installer, and nothing was installed): loading the solution and the four projects in VS.NET 2002 (the `postlink` project's settings were played as cl 13 and LINK 7.0 command lines under wine, #4822); whether
-`ConfigurationType="4"` is a static library and `"10"` a Utility project in 7.00 (the samples confirm 0, 1, 2 and 10,
-the wizards name typeStaticLibrary; 4 is VCProjectEngine's value for it); the /Yc units being built before the
-files that use them; the custom build steps running from the project's folder; the IDE's command lines being the
-ones the journal entries (2026-11-23, vs02; 2026-11-25, ide2) played under wine; and gtasa's project-level custom
-build step running at every build (its output is never written) before its post-build step.
-
 ## The post-build step
 
 What no linker gives the game's exe is two programs (#4822): **the patcher**, `tools/postlink/postlink.c`, a small C
 program cl 13 builds from `deps\` (`build\postlink\postlink.exe`, which `tools/postlink.py` builds when it's missing or
-its source changed; VS.NET 2002's `postlink` project builds it with its own cl 13), and **the SecuROM pass**,
+its source changed; VS.NET 2002's `postlink` project builds it with its own cl 13, matching.targets with deps' cl 13), and **the SecuROM pass**,
 `tools/securom.py`, the one Python post-build step (the user's ruling of 2026-12-02). `tools/postlink.py` runs the two in
 turn on LINK 7.0's linked exe and its map (ld's too until #4478): `build.py` on each of its links, `link7.py --matching` on
-LINK's, and VS.NET 2002's Matching as gtasa's post-build step, through `link7.py --matching --compiled ...
---only-passes`, which runs them on the link the step before made with the `postlink` project's exe. By hand, that's:
+LINK's. The IDEs' Matching runs the two programs without postlink.py: matching.targets' `GtasaCompact` target and
+VS.NET 2002's gtasa post-build event, with the patcher their own build made. By hand, that's:
 
 ```bat
 python tools\postlink.py <LINK's exe> <its /MAP> build\gta_sa.exe --objects <the game's object folder>
@@ -379,8 +386,8 @@ the link and runs the rest, in Python, for measuring a link that doesn't match y
 ## Modding: the symbols file
 
 The command-line builds' links write a symbols file next to their exe, from that link's own output
-(`tools/linksymbols.py`, #4750): Matching's `build/gta_sa.symbols.txt` and `build/gta_sa_normal.symbols.txt` (and
-`build/link7/gta_sa_original.symbols.txt` and `gta_sa_normal.symbols.txt` for VS.NET 2002's, the same addresses),
+(`tools/linksymbols.py`, #4750): Matching's `build/gta_sa.symbols.txt` and `build/gta_sa_normal.symbols.txt` (the IDEs' Matching builds, which run no linksymbols.py, write none: their exes
+are the same, so build.py's files are theirs too),
 `link7.py --nonmatching`'s `build/link7/gta_sa_nonmatching.symbols.txt` from LINK 7.0's map, and `modern.py --link`'s
 `build/modern/gta_sa.symbols.txt` from lld-link's. Each is `address name` lines (a readable name after a tab where the
 name is decorated) under a first comment line naming the exe, its base, whether it can move and its sha256:
@@ -678,10 +685,10 @@ python3 tools/gen-ide.py          # writes ide/
 python3 tools/gen-ide.py --check  # exits 1 if ide/ isn't what it would write
 ```
 
-and commit what changed: Normal doesn't compile a file its projects don't list, and VS.NET 2002's Matching link stops
-at a file of src/ its projects didn't compile. It writes `ide\jpeg-6b\` and `ide\libpng-1.0.12\` too, from
+and commit what changed: Normal doesn't compile a file its projects don't list, and the Matching builds (matching.targets,
+VS.NET 2002's) don't compile a file their projects don't have, so LINK stops at its object. It writes `ide\jpeg-6b\` and `ide\libpng-1.0.12\` too, from
 `thirdparty/` and `thirdparty/patches/`, so a change there is followed by `gen-ide.py` as well, and
-`ide\matching.targets`, so a change of `link/`'s response files, of build.py's precompiled-header lists or flags, or
+`ide\matching.targets` and `ide\vs2002\`'s projects, so a change of `link/`'s response files, of build.py's precompiled-header lists or flags, or
 of `config/libraries.csv` is too. The output only depends on the file list, `thirdparty/` and
 those (the GUIDs come from fixed names), and it's CRLF, as Visual Studio writes it (`.gitattributes` keeps
 it as it is), but for `ide\jpeg-6b\`'s and `ide\libpng-1.0.12\`'s files, which are the libraries' own bytes.

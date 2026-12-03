@@ -11,7 +11,8 @@ Every solution has two configurations (the user's, 2026-12-02):
   (tools/postlink/postlink.c, built there too) and the SecuROM pass (securom.py, the one Python step). VS2005's
   VCBuild has no MSBuild targets: there gtasa is a Makefile (NMake) project that runs tools/ide.py through
   ide/ide.cmd: build.py's matching build, linked by LINK 7.0 (#3736, #4477). VS.NET 2002
-  compiles the game and RenderWare itself (#3739).
+  builds it itself (#3739, #4821): its own cl 13 for the game and libjpeg, custom build steps for VC6, ML and RC, LIB
+  and LINK on link/'s response files, then the patcher and the SecuROM pass, all from matching_steps as the targets.
 - **Normal** (Win32 and x64): a native project of the IDE's own compiler (VS2005's VC8, VS2010's VC10, the installed
   Visual Studio's in vs2025): the game's files, RenderWare's, libpng's, zlib's, libjpeg's and Ogg Vorbis's (libogg and
   libvorbis from thirdparty/, #4835), compiled and linked by Visual Studio itself with nothing else run, no build
@@ -29,7 +30,8 @@ The projects:
 - ide/vs2025/: the same for Visual Studio 2012 and later, 2022 and 2026 among them (solution 12.00, no ToolsVersion,
   the installed Visual Studio's own platform toolset and the newest Windows SDK it has);
 - ide/vs2002/: VS.NET 2002's native solution (#3739), formats 7.00 as its installer's samples and wizards have them:
-  Matching only (gtasa.sln, game.vcproj, renderware.vcproj, postlink.vcproj, gtasa.vcproj: see VS2002 below).
+  Matching only (gtasa.sln, game.vcproj, libjpeg.vcproj, renderware.vcproj, postlink.vcproj, gtasa.vcproj: see VS2002
+  below).
 gtasa is the game (Matching's Makefile, Normal's exe); renderware, zlib, libpng, libogg, libvorbis and libjpeg are
 Normal's static libraries, which the solution's Matching doesn't build.
 
@@ -315,7 +317,7 @@ def normal_projects(paths, modern=False):
 
 def attr(value):
     """An attribute's value in double quotes, as Visual Studio writes them."""
-    return '"' + escape(value, {'"': "&quot;"}) + '"'
+    return '"' + escape(value, {'"': "&quot;", "\r\n": "&#x0D;&#x0A;"}) + '"'
 
 
 # the project file's folder, with its backslash: Visual Studio 2005's macro, which the .vcxproj projects have as
@@ -704,32 +706,38 @@ def vcproj(project, folder_name="vs2005"):
     out += ["\t</Files>", "\t<Globals>", "\t</Globals>", "</VisualStudioProject>", ""]
     return "\r\n".join(out), project_guid
 
-# VS.NET 2002's native solution (ide/vs2002/, #3739): formats 7.00, as its own samples and wizards in deps/vsnet2002's
-# installer write them (no byte-order mark, `encoding = "Windows-1252"`, an element's `>` or `/>` on its last
-# attribute's line, ConfigName.N and ProjectDependencies in the solution)
+# VS.NET 2002's native solution (ide/vs2002/, #3739, #4821): formats 7.00, as its own samples and wizards in
+# deps/vsnet2002's installer write them (no byte-order mark, `encoding = "Windows-1252"`, an element's `>` or `/>` on
+# its last attribute's line, ConfigName.N and ProjectDependencies in the solution)
 VS2002 = "vs2002"
-# where VS.NET 2002's compiles go, below build/: an object per file, by the file's name in game/ (cl's default,
-# $(IntDir)/$(InputName).obj: no two game files share a name) and by build.py's stem in renderware/ (two stdkey.c)
+# where VS.NET 2002's own intermediates go, below build/: the precompiled headers and their units' objects, the static
+# libraries nothing links (game.lib, libjpeg.lib), the patcher. The objects LINK and LIB take go where link/'s response
+# files name them (build\src, build\obj, build\rsrc, build\link7\...), each file's ObjectFile or custom build step's
+# output, as matching.targets writes them
 VS2002_OUTPUTS = {MATCHING: r"build\ide\vs2002\Matching"}
-# the solution's one configuration (#3739, #4839): game and renderware compiled without NONMATCHING, as build.py's
-# matching build compiles them, LINK 7.0's link of their objects as link7.py --matching links build.py's (ide.py link:
-# link7.py --matching --compiled), and postlink.py's passes as the post-build step (ide.py postlink: link7.py --matching
-# --compiled --only-passes). The link isn't a VCLinkerTool: VS.NET 2002 gives LINK its options in a response file of
-# its own, LINK 7.0 reads no response file named in another (LNK1181), and what LINK is given (asm/'s objects, the
-# weak externals, in the original's order) changes as functions match, which a project file that only follows the
-# file list can't have. VS.NET 2002 has no Normal: its cl 13 can't compile the ports' forms (no <intrin.h>), and
-# without them RenderWare's three .asm files want ML as a custom build step
+# the solution's one configuration (#3739, #4839, #4821): the original's IDE building the matching exe. VS.NET 2002's
+# own cl 13 compiles the game and libjpeg (the compiler tool, each file's settings build.py's), custom build steps run
+# what VS.NET 2002 can't take as its compiler (VC6 for RenderWare, libpng and zlib; ML; RC), LIB makes RenderWare's
+# archives from link/lib/'s response files and LINK 7.0 links link/gta_sa.rsp, each as a project's custom build step
+# in build\link7, where the response files' paths are from; then the patcher (the postlink project) and the SecuROM pass
+# (securom.py, the build's one Python step) as gtasa's post-build event. No link7.py, ide.py or build.py. The link isn't
+# a VCLinkerTool: VS.NET 2002 gives LINK its options in a response file of its own, LINK 7.0 reads no response file
+# named in another (LNK1181), and the paths of link/gta_sa.rsp are from build\link7, not the project's folder. VS.NET
+# 2002 has no Normal: its cl 13 can't compile the ports' forms (no <intrin.h>), and without them RenderWare's three .asm
+# files want ML as a custom build step
 VS2002_CONFIGURATIONS = [MATCHING]
-# what the native post-build step says it makes
-NATIVE_PASSES = {
-    MATCHING: r"postlink.exe's passes and SecuROM's: build\link7\gta_sa_original.exe, held to its sha256, and gta_sa_normal.exe, LINK's own link",
-}
-# the compact exe's patcher (tools/postlink/postlink.c, #4822), an exe VS.NET 2002 builds with its own cl 13 into the
-# compiled folder, where link7.py --matching --compiled --only-passes (the post-build step) takes it from
+# its projects, in the solution's order: gtasa (the link) depends on the other four
+VS2002_PROJECTS = ("gtasa", "game", "libjpeg", "renderware", "postlink")
+# the compact exe's patcher (tools/postlink/postlink.c, #4822), an exe VS.NET 2002 builds with its own cl 13 into
+# VS2002_OUTPUTS, where gtasa's post-build event runs it
 PATCHER_SOURCE = r"tools\postlink\postlink.c"
-# what the native matching link's custom build step names as its output: nothing writes it, so that VS.NET 2002 runs
-# the step at every build (LINK's inputs are more than the projects' objects: asm/, config/, the libraries)
-ALWAYS_LINKS = r"$(IntDir)\links-every-build"
+# deps/'s VS.NET 2002 tools the custom build steps run, VS.NET 2002's own versions (ML 7, RC 5, LIB and LINK 7.0),
+# by their path so that the installed Visual Studio's directories don't decide which
+VC7_ML, VC7_RC, VC7_LIB, VC7_LINK = (rf"deps\vc7\BIN\{tool}.EXE" for tool in ("ML", "RC", "LIB", "LINK"))
+# the import libraries' folders LINK and LIB look in (vc7.env()'s LIB)
+VC7_LIB_PATH = [r"deps\vc7\LIB", r"deps\vc7\PLATFORMSDK\lib"]
+# what the game's resources are, which gtasa compiles with RC (the exe's, not the game library's)
+RESOURCES = (".rc", ".ico")
 # the projects' folder from the root and back, for the settings VS.NET 2002 gives cl, which it runs in the project's
 # folder
 FROM_VS2002 = UP
@@ -941,18 +949,79 @@ def stem(path):
     return path.replace("\\", "_").rsplit(".", 1)[0]
 
 
+# cl's switches as VS.NET 2002's compiler tool settings, for libjpeg's flags (config/libraries.csv)
+VS2002_CL_SETTINGS = {"/O2": ("Optimization", "2"), "/Gy": ("EnableFunctionLevelLinking", "TRUE"),
+                      "/GX": ("ExceptionHandling", "TRUE"), "/MT": ("RuntimeLibrary", "0"),
+                      "/J": ("DefaultCharIsUnsigned", "TRUE"), "/TP": ("CompileAs", "2")}
+
+
+def library_flags(name):
+    """A library's cl switches (config/libraries.csv, as matching_steps gives them), paths from the root."""
+    return [f"/I{TARGET_LIBRARIES[f[1:-1]]}" if f.startswith("{") else f
+            for f in libraries.libraries()[name]["flags"].split()]
+
+
+def vs2002_steps(lines):
+    """A custom build step's or build event's command lines, as VS.NET 2002 runs them: a batch file of its own, each
+    line a command, stopping at the first that fails."""
+    out = []
+    for line in lines:
+        out.append(line)
+        if not line.startswith(("cd ", "set ", "if ", "where ")):
+            out.append("if errorlevel 1 exit 1")
+    return "\r\n".join(out)
+
+
+def vs2002_folders(folders):
+    """A pre-build event making the folders (from the root) that a project's outputs go to: cl, ML, RC and LIB don't."""
+    return vs2002_steps(f'if not exist "{from_project(f)}" mkdir "{from_project(f)}"' for f in folders)
+
+
 def vs2002(paths):
-    """ide/vs2002/: the solution, the game's static library (cl 13), RenderWare's objects (VC6, a custom build step a
-    file) and gtasa, which links them (ide.py, link7.py) and, until LINK 7.0 is build.py's link, runs build.py."""
+    """ide/vs2002/: the solution and its five projects, the matching build as VS.NET 2002 builds it (VS2002_CONFIGURATIONS):
+    game and libjpeg compiled by VS.NET 2002's own cl 13, RenderWare's, libpng's and zlib's files by VC6 and the .asm
+    files by ML as custom build steps, LIB's archives, LINK's link, the patcher and the SecuROM pass. What each step
+    runs and where its output goes is matching_steps', so it's matching.targets' build too."""
     written = {}
-    game_paths = [p for p in paths if p.startswith("src\\") and not p.startswith("src\\RenderWare\\")]
+    steps = matching_steps(paths)
+    # each source's object, as link/'s response files name it, from the root
+    objects = {source: obj for source, obj, _ in steps["pchs"].values() if obj.startswith("build\\src\\")}
+    objects.update((source, obj) for source, obj, _, _ in steps["units"])
+    objects.update((source, obj) for source, obj, _ in steps["asm"])
+    vc6_units = {source for source, _, command, _ in steps["units"] if command.startswith("$(GtasaCl6)")}
+    game_paths = [p for p in paths if p.startswith("src\\") and not p.startswith("src\\RenderWare\\")
+                  and not p.lower().endswith(RESOURCES)]
+    stray = sorted(p for p in game_paths if p in vc6_units or p.lower().endswith(".asm"))
+    if stray:
+        sys.exit(f"ide/vs2002's game project compiles with VS.NET 2002's cl only: {', '.join(stray)}")
     rw_paths = [p for p in paths if p.startswith("src\\RenderWare\\")]
     includes = ";".join(FROM_VS2002 + p for p in VS2002_INCLUDES)
-    guids = {name: guid(f"ide/vs2002/{name}.vcproj") for name in ("gtasa", "game", "renderware", "postlink")}
-    # game's and renderware's configurations: the matching build's compiles and the non-matching build's
+    system_includes = ";".join(FROM_VS2002 + p for p in VS2002_INCLUDES[3:])
+    guids = {name: guid(f"ide/vs2002/{name}.vcproj") for name in VS2002_PROJECTS}
     compiles = list(VS2002_OUTPUTS)
+    lib_path = f'set "LIB={from_project(VC7_LIB_PATH[0])};{from_project(VC7_LIB_PATH[1])}"'
+    include_path = 'set "INCLUDE=' + ";".join(from_project(p) for p in VS2002_INCLUDES[3:]) + '"'
 
-    # the game: cl 13 of VS.NET 2002 itself, a static library of every game file; link7.py takes the objects
+    def output(configuration):
+        return FROM_VS2002 + VS2002_OUTPUTS[configuration]
+
+    def no_tools():
+        return [("VCPostBuildEventTool", []), ("VCPreBuildEventTool", []), ("VCPreLinkEventTool", []),
+                ("VCResourceCompilerTool", [])]
+
+    def custom(description, lines, outputs, dependencies=()):
+        settings = [("Description", description), ("CommandLine", vs2002_steps(lines))]
+        if dependencies:
+            settings.append(("AdditionalDependencies", ";".join(dependencies)))
+        return [([], [("VCCustomBuildTool", settings + [("Outputs", ";".join(outputs))])])]
+
+    def assembled(path, configuration):
+        obj = FROM_VS2002 + objects[path]
+        return custom(f"ML {path.rsplit(BACKSLASH, 1)[1]}",
+                      [f'"{FROM_VS2002}{VC7_ML}" /nologo /c /coff /Cp /Fo"{obj}" "$(InputPath)"'], [obj])
+
+    # the game: cl 13 of VS.NET 2002 itself, every game file with build.py's flags and precompiled header (a static
+    # library, as a project of the compiler tool has to make something), each object where link/gta_sa.rsp names it
     pch_units = [f"ide\\vs2002\\{unit}" for unit, _ in PCH_UNITS.values()]
     for unit in pch_units:
         written[f"vs2002/{unit.rsplit(BACKSLASH, 1)[1]}"] = PCH_UNIT_TEXT.format(through=PCH_THROUGH).replace("\n", "\r\n")
@@ -978,49 +1047,49 @@ def vs2002(paths):
             ("DebugInformationFormat", "0"),
         ]
 
-    def output(configuration):
-        return FROM_VS2002 + VS2002_OUTPUTS[configuration]
-
     def game_tools(configuration):
         return [("VCCLCompilerTool", compiler(configuration)), ("VCCustomBuildTool", []),
                 ("VCLibrarianTool", [("OutputFile", "$(OutDir)/game.lib"), ("SuppressStartupBanner", "TRUE")]),
-                ("VCPostBuildEventTool", []), ("VCPreBuildEventTool", []), ("VCPreLinkEventTool", []),
-                ("VCResourceCompilerTool", [])]
+                ("VCPostBuildEventTool", []),
+                ("VCPreBuildEventTool", [("Description", r"build\src, where link\gta_sa.rsp has the game's objects"),
+                                         ("CommandLine", vs2002_folders([r"build\src"]))]),
+                ("VCPreLinkEventTool", []), ("VCResourceCompilerTool", [])]
 
-    def game_file(path, configuration):
-        lower = path.lower()
+    def pch_settings(path):
+        """The compiler tool's settings of a game file's own, for its precompiled header."""
         creators = [(PCH_CREATOR[0], PCH_CREATOR[1])] + [(f"ide\\vs2002\\{unit}", pch) for unit, pch in PCH_UNITS.values()]
         for unit, pch in creators:
             if path == unit:
                 # /Yc with no name (through the unit's #pragma hdrstop), into the C++ or the C precompiled header
-                return [([], [("VCCLCompilerTool", [("UsePrecompiledHeader", "1"),
-                                                    ("PrecompiledHeaderThrough", ""),
-                                                    ("PrecompiledHeaderFile", "$(IntDir)/" + pch)])])]
+                return [("UsePrecompiledHeader", "1"), ("PrecompiledHeaderThrough", ""),
+                        ("PrecompiledHeaderFile", "$(IntDir)/" + pch)]
         if path in second_units:
-            # /Yc with no name of the second or third header, force-included in place of PCH_THROUGH
+            # /Yc with no name of another header, force-included in place of PCH_THROUGH
             through, unit = second_units[path]
-            return [([], [("VCCLCompilerTool", [("UsePrecompiledHeader", "1"),
-                                                ("PrecompiledHeaderThrough", ""),
-                                                ("PrecompiledHeaderFile", "$(IntDir)/" + unit[1]),
-                                                ("ForcedIncludeFiles", through + ";$(NoInherit)")])])]
+            return [("UsePrecompiledHeader", "1"), ("PrecompiledHeaderThrough", ""),
+                    ("PrecompiledHeaderFile", "$(IntDir)/" + unit[1]), ("ForcedIncludeFiles", through + ";$(NoInherit)")]
         second = build.second_pch_header(path.replace(BACKSLASH, "/"))
         if second:
-            # build.EMPTY_PCH_UNITS and MATHS_PCH_UNITS: /FI and /Yu of their header in place of the project's
+            # build.py's other headers' units: /FI and /Yu of their header in place of the project's
             through, unit = SECOND_PCHS[os.path.basename(second)]
-            return [([], [("VCCLCompilerTool", [("PrecompiledHeaderThrough", through),
-                                                ("PrecompiledHeaderFile", "$(IntDir)/" + unit[1]),
-                                                ("ForcedIncludeFiles", through + ";$(NoInherit)")])])]
+            return [("PrecompiledHeaderThrough", through), ("PrecompiledHeaderFile", "$(IntDir)/" + unit[1]),
+                    ("ForcedIncludeFiles", through + ";$(NoInherit)")]
         if not build.uses_pch(path.replace(BACKSLASH, "/")):
             # build.NO_PCH_UNITS: "Not Using Precompiled Headers" (0) and no forced include either, as build.py compiles
             # them; a file's list setting adds to the project's unless it's $(NoInherit) (VCProjectEngine.dll has it)
-            return [([], [("VCCLCompilerTool", [("UsePrecompiledHeader", "0"),
-                                                ("ForcedIncludeFiles", "$(NoInherit)")])])]
-        if lower.endswith(".c"):
-            return [([], [("VCCLCompilerTool", [("PrecompiledHeaderFile", "$(IntDir)/" + PCH_UNITS[".c"][1])])])]
-        if lower.endswith(".rc"):
-            # the resources are the matching build's (build/rsrc), which link7.py links
-            return [([("ExcludedFromBuild", "TRUE")], [("VCResourceCompilerTool", [])])]
+            return [("UsePrecompiledHeader", "0"), ("ForcedIncludeFiles", "$(NoInherit)")]
+        if path.lower().endswith(".c"):
+            return [("PrecompiledHeaderFile", "$(IntDir)/" + PCH_UNITS[".c"][1])]
         return []
+
+    def game_file(path, configuration):
+        if not path.lower().endswith(SOURCE):
+            return []
+        settings = pch_settings(path)
+        if path in objects:
+            # where link/gta_sa.rsp names it (..\src\<stem>.obj from build\link7), by build.py's stem
+            settings.append(("ObjectFile", FROM_VS2002 + objects[path]))
+        return [([], [("VCCLCompilerTool", settings)])] if settings else []
 
     game_files = filtered(game_paths, "src\\Game\\", game_file, compiles)
     pch_files = filtered(pch_units, "ide\\vs2002\\", game_file, compiles)
@@ -1033,31 +1102,103 @@ def vs2002(paths):
                                 ("ConfigurationType", "4")], game_tools(c)) for c in compiles]
     written["vs2002/game.vcproj"] = vs2002_project("game", guids["game"], "Win32Proj", game_configurations, both)
 
+    # libjpeg: the game's (link/gta_sa.rsp has its objects among the game's), its members of ide\jpeg-6b compiled by
+    # VS.NET 2002's cl 13 with config/libraries.csv's flags into build\link7\libjpeg
+    name, folder, jpeg_out, _, members = next(row for row in steps["libraries"] if row[0] == "libjpeg")
+    jpeg = [("AdditionalIncludeDirectories", system_includes), ("IgnoreStandardIncludePath", "TRUE")]
+    for flag in library_flags(name):
+        if flag not in VS2002_CL_SETTINGS:
+            sys.exit(f"config/libraries.csv's libjpeg flag {flag} has no VS.NET 2002 setting here (VS2002_CL_SETTINGS)")
+        jpeg.append(VS2002_CL_SETTINGS[flag])
+    jpeg += [("UsePrecompiledHeader", "0"), ("ObjectFile", FROM_VS2002 + jpeg_out + "/"),
+             ("SuppressStartupBanner", "TRUE"), ("DebugInformationFormat", "0")]
+    jpeg_tools = [("VCCLCompilerTool", jpeg), ("VCCustomBuildTool", []),
+                  ("VCLibrarianTool", [("OutputFile", "$(OutDir)/libjpeg.lib"), ("SuppressStartupBanner", "TRUE")]),
+                  ("VCPostBuildEventTool", []),
+                  ("VCPreBuildEventTool", [("Description", jpeg_out + ", where link\\gta_sa.rsp has libjpeg's objects"),
+                                           ("CommandLine", vs2002_folders([jpeg_out]))]),
+                  ("VCPreLinkEventTool", []), ("VCResourceCompilerTool", [])]
+    jpeg_paths = [f"{folder}\\{member[:-4]}.c" for member in members]
+    jpeg_paths += sorted(f"{folder}\\{n}" for n in jpeg_files() if n.endswith(HEADER))
+    jpeg_configurations = [(c, [("OutputDirectory", output(c)), ("IntermediateDirectory", output(c) + "\\libjpeg"),
+                                ("ConfigurationType", "4")], jpeg_tools) for c in compiles]
+    written["vs2002/libjpeg.vcproj"] = vs2002_project(
+        "libjpeg", guids["libjpeg"], "Win32Proj", jpeg_configurations,
+        filtered(jpeg_paths, folder + "\\", lambda path, configuration: [], compiles))
+
     # RenderWare: VC6 SP5's cl from deps/, which VS.NET 2002 can't use as its own compiler, a custom build step a file
     # in a Utility project (ConfigurationType 10, as the installer's LocalizedHelloWorld/Resources sample has its
-    # resgen steps), with build.py's flags; link7.py makes the archives
-    def vc6(configuration):
-        return (f'"{FROM_VS2002}{VC6_CL}" /nologo /c /O2 /Gy /GX /MT /G5 /Ob2 '
-                + "/X "
-                + " ".join(f'/I"{FROM_VS2002}{p}"' for p in VS2002_INCLUDES))
+    # resgen steps), with build.py's flags; ML for its .asm files; libpng's and zlib's members (rtpng.lib's), VC6 with
+    # config/libraries.csv's flags; then LIB's archives from link/lib/'s response files, the project's custom build
+    # step, which VS.NET 2002 runs after the files' (as for a project of the linker or librarian)
+    def vc6(flags):
+        return f'"{FROM_VS2002}{VC6_CL}" /nologo /c {flags} /X ' + " ".join(
+            f'/I"{FROM_VS2002}{p}"' for p in VS2002_INCLUDES)
+
+    def vc6_system(flags):
+        return f'"{FROM_VS2002}{VC6_CL}" /nologo /c {flags} /X ' + " ".join(
+            f'/I"{FROM_VS2002}{p}"' for p in VS2002_INCLUDES[3:])
+
+    library_rows = {row[0]: row for row in steps["libraries"]}
+
+    def library_folder(path):
+        return next((row for row in library_rows.values() if path.startswith(row[1] + BACKSLASH)), None)
 
     def rw_file(path, configuration):
-        if not path.lower().endswith(".c"):
-            return []
-        obj = f"$(IntDir)\\{stem(path)}.obj"
-        return [([], [("VCCustomBuildTool", [("Description", f"VC6 {path.rsplit(BACKSLASH, 1)[1]}"),
-                                              ("CommandLine", f'{vc6(configuration)} /Fo"{obj}" "$(InputPath)"'),
-                                              ("Outputs", obj)])])]
+        lower = path.lower()
+        if lower.endswith(".asm") and path in objects:
+            return assembled(path, configuration)
+        if lower.endswith(".c") and path in objects:
+            obj = FROM_VS2002 + objects[path]
+            return custom(f"VC6 {path.rsplit(BACKSLASH, 1)[1]}",
+                          [f'{vc6("/O2 /Gy /GX /MT /G5 /Ob2")} /Fo"{obj}" "$(InputPath)"'], [obj])
+        row = library_folder(path)
+        if row and lower.endswith(".c"):
+            flags = " ".join(f'/I"{FROM_VS2002}{f[2:]}"' if f.startswith("/I") else f for f in library_flags(row[0]))
+            obj = f"{FROM_VS2002}{row[2]}\\{path.rsplit(BACKSLASH, 1)[1][:-2]}.obj"
+            return custom(f"VC6 {path.rsplit(BACKSLASH, 1)[1]} ({row[0]})",
+                          [f'{vc6_system(flags)} /Fo"{obj}" "$(InputPath)"'], [obj])
+        return []
 
-    rw_tools = [("VCCustomBuildTool", []), ("VCPostBuildEventTool", []), ("VCPreBuildEventTool", [])]
+    archive_lines = [f'cd /d "{from_project(LINK_FOLDER)}"', lib_path]
+    archive_dependencies, archive_outputs = [], []
+    for response, out, inputs in steps["archives"]:
+        here = out[len(LINK_FOLDER) + 1:]
+        archive_lines += [f'if exist "{here}" del "{here}"', f'"{from_project(VC7_LIB)}" @"{from_project(response)}"']
+        archive_outputs.append(from_project(out))
+        archive_dependencies += [from_project(response)] + [from_project(p) for p in inputs]
+    archive_folders = sorted({out.rsplit(BACKSLASH, 1)[0] for _, out, _ in steps["archives"]}
+                             | {obj.rsplit(BACKSLASH, 1)[0] for source, obj in objects.items()
+                                if source.startswith("src\\RenderWare\\")}
+                             | {library_rows[n][2] for n in ("libpng", "zlib")})
+    rw_tools = [("VCCustomBuildTool", [("Description", r"LIB.EXE makes RenderWare's archives in build\link7 from link\lib\*.rsp"),
+                                       ("CommandLine", vs2002_steps(archive_lines)),
+                                       ("AdditionalDependencies", ";".join(dict.fromkeys(archive_dependencies))),
+                                       ("Outputs", ";".join(archive_outputs))]),
+                ("VCPostBuildEventTool", []),
+                ("VCPreBuildEventTool", [("Description", "the folders link\\lib\\*.rsp has RenderWare's objects and archives in"),
+                                         ("CommandLine", vs2002_folders(archive_folders))])]
     rw_configurations = [(c, [("OutputDirectory", output(c)), ("IntermediateDirectory", output(c) + "\\renderware"),
                               ("ConfigurationType", "10")], rw_tools) for c in compiles]
+    png, zlib = library_rows["libpng"], library_rows["zlib"]
+    png_paths = [f"{png[1]}\\{m[:-4]}.c" for m in png[4]] + sorted(
+        f"{png[1]}\\{n}" for n in png_files() if n.endswith(HEADER))
+    zlib_paths = [f"{zlib[1]}\\{m[:-4]}.c" for m in zlib[4]] + sorted(
+        p for p in tracked(zlib[1]) if p.endswith(HEADER) and p.count(BACKSLASH) == zlib[1].count(BACKSLASH) + 1)
+    rw_files = filtered(rw_paths, "src\\RenderWare\\", rw_file, compiles)
+    png_files_ = filtered(png_paths, png[1] + "\\", rw_file, compiles)
+    zlib_files = filtered(zlib_paths, zlib[1] + "\\", rw_file, compiles)
+
+    def rw_all(out, depth):
+        rw_files(out, depth)
+        element(out, depth, "Filter", [("Name", "libpng")], lambda d: png_files_(out, d))
+        element(out, depth, "Filter", [("Name", "zlib")], lambda d: zlib_files(out, d))
+
     written["vs2002/renderware.vcproj"] = vs2002_project(
-        "renderware", guids["renderware"], "Win32Proj", rw_configurations,
-        filtered(rw_paths, "src\\RenderWare\\", rw_file, compiles))
+        "renderware", guids["renderware"], "Win32Proj", rw_configurations, rw_all)
 
     # postlink: the compact exe's patcher, a console application of one C file (cl's default C runtime, LIBC), which
-    # the post-build step runs on LINK's link before the SecuROM pass
+    # gtasa's post-build event runs on LINK's link before the SecuROM pass
     def postlink_tools(configuration):
         return [("VCCLCompilerTool", [("Optimization", "2"),  # /O2
                                       ("AdditionalIncludeDirectories", FROM_VS2002 + r"deps\vc7\INCLUDE"),
@@ -1070,9 +1211,7 @@ def vs2002(paths):
                 ("VCLinkerTool", [("OutputFile", "$(OutDir)/postlink.exe"),
                                   ("AdditionalLibraryDirectories", FROM_VS2002 + r"deps\vc7\LIB"),
                                   ("GenerateDebugInformation", "FALSE"), ("SubSystem", "1"),  # /SUBSYSTEM:CONSOLE
-                                  ("SuppressStartupBanner", "TRUE")]),
-                ("VCPostBuildEventTool", []), ("VCPreBuildEventTool", []), ("VCPreLinkEventTool", []),
-                ("VCResourceCompilerTool", [])]
+                                  ("SuppressStartupBanner", "TRUE")])] + no_tools()
 
     postlink_configurations = [(c, [("OutputDirectory", output(c)), ("IntermediateDirectory", output(c) + "\\postlink"),
                                     ("ConfigurationType", "1")], postlink_tools(c)) for c in compiles]
@@ -1080,34 +1219,69 @@ def vs2002(paths):
         "postlink", guids["postlink"], "Win32Proj", postlink_configurations,
         filtered([PATCHER_SOURCE], "tools\\", lambda path, configuration: [], compiles))
 
-    # gtasa: what links game's and renderware's objects with LINK 7.0, a Utility project: the link as the custom build
-    # step, the patcher's and the SecuROM pass (postlink.py) and the comparison as the post-build step
-    compiled = f" --compiled {VS2002_OUTPUTS[MATCHING]}"
+    # gtasa: the exe, a Utility project: asm/'s objects (ML) and the resources (RC) as its files' custom build steps,
+    # LINK 7.0's link of link/gta_sa.rsp in build\link7 as the project's, then the post-build event: LINK's exe copied as
+    # the normal exe, the patcher's passes and the SecuROM pass for the compact exe, build\gta_sa.exe
+    linked_asm = [source for source, obj, _ in steps["asm"] if not source.startswith("src\\")]
+    resources = [p for p in paths if p.startswith("src\\") and p.lower().endswith(RESOURCES)]
+    res = r"build\rsrc\gta_sa.res"
+
+    def gtasa_file(path, configuration):
+        if path in linked_asm:
+            return assembled(path, configuration)
+        if path.lower().endswith(".rc"):
+            icons = [FROM_VS2002 + p for p in resources if p.lower().endswith(".ico")]
+            return custom(f"RC {path.rsplit(BACKSLASH, 1)[1]}",
+                          [include_path, f'"{FROM_VS2002}{VC7_RC}" /fo "{FROM_VS2002}{res}" "$(InputPath)"'],
+                          [FROM_VS2002 + res], icons)
+        return []
+
+    link_folders = sorted({objects[p].rsplit(BACKSLASH, 1)[0] for p in linked_asm} | {res.rsplit(BACKSLASH, 1)[0]})
+    link_lines = [f'cd /d "{from_project(LINK_FOLDER)}"', lib_path, f'"{from_project(VC7_LINK)}" @"{from_project(r"link\gta_sa.rsp")}"']
+    patcher = f"{VS2002_OUTPUTS[MATCHING]}\\postlink.exe"
+    passes = [f'cd /d "{PROJECT_DIR}{UP[:-1]}"',
+              f"copy /y {LINK_FOLDER}\\gta_sa.exe build\\gta_sa_normal.exe",
+              f"{patcher} {LINK_FOLDER}\\gta_sa.exe {LINK_FOLDER}\\gta_sa_compact.exe config",
+              # the SecuROM pass's Python, as ide.cmd finds one: GTASA_PYTHON, else the py launcher, else python
+              "set GTASA_PY=python",
+              "where py >nul 2>nul",
+              "if not errorlevel 1 set GTASA_PY=py -3",
+              'if defined GTASA_PYTHON set GTASA_PY="%GTASA_PYTHON%"',
+              f"%GTASA_PY% tools\\securom.py --apply {LINK_FOLDER}\\gta_sa_compact.exe {LINK_FOLDER}\\gta_sa.map "
+              r"--objects build\src",
+              f"copy /y {LINK_FOLDER}\\gta_sa_compact.exe build\\gta_sa.exe"]
 
     def gtasa(configuration):
         folder = [("OutputDirectory", from_project("build")),
                   ("IntermediateDirectory", from_project(f"build\\ide\\vs2002\\{configuration}\\gtasa"))]
-        link = [("Description", r"LINK 7.0 links build\link7\gta_sa.exe (tools\link7.py --matching --compiled)"),
-                ("CommandLine", command("link") + compiled), ("Outputs", ALWAYS_LINKS)]
-        passes = [("Description", NATIVE_PASSES[configuration]), ("CommandLine", command("postlink") + compiled)]
+        link = [("Description", r"LINK 7.0 links build\link7\gta_sa.exe from link\gta_sa.rsp"),
+                ("CommandLine", vs2002_steps(link_lines)),
+                ("AdditionalDependencies", ";".join(from_project(p) for p in [r"link\gta_sa.rsp"] + steps["link"])),
+                ("Outputs", ";".join(from_project(f"{LINK_FOLDER}\\gta_sa{ext}") for ext in (".exe", ".map")))]
+        post = [("Description", r"the patcher's passes and the SecuROM pass: build\gta_sa.exe, the compact exe; "
+                                r"build\gta_sa_normal.exe, LINK's own link"),
+                ("CommandLine", vs2002_steps(passes))]
+        pre = [("Description", "the folders link\\gta_sa.rsp has asm\\'s objects and the resources in"),
+               ("CommandLine", vs2002_folders(link_folders))]
         return configuration, folder + [("ConfigurationType", "10")], [
-            ("VCCustomBuildTool", link), ("VCPostBuildEventTool", passes), ("VCPreBuildEventTool", [])]
+            ("VCCustomBuildTool", link), ("VCPostBuildEventTool", post), ("VCPreBuildEventTool", pre)]
 
-    written["vs2002/gtasa.vcproj"] = vs2002_project("gtasa", guids["gtasa"], "MakeFileProj",
-                                                    [gtasa(c) for c in VS2002_CONFIGURATIONS], lambda out, depth: None)
+    gtasa_paths = sorted(linked_asm + resources, key=lambda p: (p.lower(), p))
+    written["vs2002/gtasa.vcproj"] = vs2002_project("gtasa", guids["gtasa"], "Win32Proj",
+                                                    [gtasa(c) for c in VS2002_CONFIGURATIONS],
+                                                    filtered(gtasa_paths, "", gtasa_file, compiles))
 
-    # the solution: game, renderware and postlink first, then gtasa's link
+    # the solution: gtasa's link after the other four
     lines = ["Microsoft Visual Studio Solution File, Format Version 7.00"]
-    for name in ("gtasa", "game", "renderware", "postlink"):
+    for name in VS2002_PROJECTS:
         lines += [f'Project("{VC_PROJECT}") = "{name}", "{name}.vcproj", "{guids[name]}"', "EndProject"]
     lines += ["Global", "\tGlobalSection(SolutionConfiguration) = preSolution"]
     lines += [f"\t\tConfigName.{i} = {c}" for i, c in enumerate(VS2002_CONFIGURATIONS)]
-    lines += ["\tEndGlobalSection", "\tGlobalSection(ProjectDependencies) = postSolution",
-              f"\t\t{guids['gtasa']}.0 = {guids['game']}", f"\t\t{guids['gtasa']}.1 = {guids['renderware']}",
-              f"\t\t{guids['gtasa']}.2 = {guids['postlink']}",
-              "\tEndGlobalSection", "\tGlobalSection(ProjectConfiguration) = postSolution"]
+    lines += ["\tEndGlobalSection", "\tGlobalSection(ProjectDependencies) = postSolution"]
+    lines += [f"\t\t{guids['gtasa']}.{i} = {guids[name]}" for i, name in enumerate(VS2002_PROJECTS[1:])]
+    lines += ["\tEndGlobalSection", "\tGlobalSection(ProjectConfiguration) = postSolution"]
     for c in VS2002_CONFIGURATIONS:
-        for name in ("gtasa", "game", "renderware", "postlink"):
+        for name in VS2002_PROJECTS:
             lines += [f"\t\t{guids[name]}.{c}.ActiveCfg = {c}|Win32", f"\t\t{guids[name]}.{c}.Build.0 = {c}|Win32"]
     lines += ["\tEndGlobalSection", "\tGlobalSection(ExtensibilityGlobals) = postSolution", "\tEndGlobalSection",
               "\tGlobalSection(ExtensibilityAddIns) = postSolution", "\tEndGlobalSection", "EndGlobal", ""]

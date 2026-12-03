@@ -51,8 +51,8 @@ case: `<assert.h>` is ASSERT.H): clang is given a VFS overlay of the include fol
 On Windows (#4713) it runs with Python for Windows and LLVM's own installer: clang.exe, lld-link.exe and
 llvm-objcopy.exe are taken from the PATH, else from the installer's folder (its registry key's, or
 %ProgramFiles%\LLVM\bin), and no overlay is needed. deps/'s VC7 tools (ML, RC) run directly, and nothing else of
-Visual Studio's is needed. The IDE projects' Modern and ModernOpt configurations run --link and --link --opt
-(tools/ide.py, ide/README.md).
+Visual Studio's is needed. No IDE project runs it: their Normal configuration is the IDE's own compiler, with nothing
+else run (ide/README.md).
 """
 import argparse
 import collections

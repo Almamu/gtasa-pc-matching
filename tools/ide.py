@@ -2,10 +2,11 @@
 """What the IDE projects in ide/ run for their Matching configuration's Build, Rebuild and Clean (ide/README.md, #3740,
 #4839).
 
-usage: ide.py build|rebuild|clean Matching [--compiled DIR]
-       ide.py link|postlink Matching --compiled DIR
+usage: ide.py build|rebuild|clean Matching
 
-The projects' other configuration, Normal, runs nothing of this: Visual Studio compiles and links it itself.
+VS2005's Makefile project runs it (through ide.cmd); vs2010's and vs2025's Matching is ide/matching.targets and VS.NET
+2002's its own projects (ide/vs2002/), which run the original's tools themselves and none of this (#4821). The
+projects' other configuration, Normal, runs nothing of this either: Visual Studio compiles and links it itself.
 
 - **Matching** is tools/build.py's matching build linked by VS.NET 2002's LINK 7.0, the objective of #3736:
   build.py, whose link is LINK 7.0's since #4477 (--link7 before; GNU ld's went in #4478). Its tools are
@@ -13,12 +14,6 @@ The projects' other configuration, Normal, runs nothing of this: Visual Studio c
   compact exe, build/gta_sa.exe (config/gta_sa.sha256), and the normal one, build/gta_sa_normal.exe (LINK's own link,
   unchecked, #4822), and ends in `matches`, or names the functions that differ, each as an error on its source
   file.
-- **Matching --compiled DIR** is VS.NET 2002's (ide/vs2002/, #3739): its projects have compiled src/ into DIR
-  without NONMATCHING, and `link` is tools/link7.py --matching --compiled DIR --only-link, LINK 7.0's link of those
-  objects as link7.py --matching links build.py's (the project's custom build step), and `postlink` is
-  --only-passes, postlink.py's passes on that link (its post-build step) for the compact exe, checked as build.py
-  checks it, and LINK's link copied as the normal one; build is both. LINK is given the checked-in response file, link/gta_sa.rsp (#4816), with the objects of
-  asm/ build.py assembles, so build.py has to have been run once in the tree (link7.py says so otherwise).
 
 Output is passed through as it comes, with GTASA_FULL_OUTPUT set so that cl's and LINK's messages aren't cut
 (they're already in the `file(line) : error C2065: ...` form an IDE's error list reads), and the build's own failures
@@ -55,15 +50,6 @@ PDB = "link7/" + link7_pdb_flags("gta_sa")[1][len("/PDB:"):]
 CLEANED = {MATCHING: ["gta_sa.exe", "gta_sa_original.exe", "gta_sa_normal.exe", "gta_sa.symbols.txt",
                       "gta_sa_normal.symbols.txt", "obj", "src", "src-od", "doesnt-match", "link-failed",
                       "link7/gta_sa.exe", "link7/gta_sa.map", PDB]}
-# what a link of an IDE's objects writes (--compiled)
-CLEANED_COMPILED = {MATCHING: ["link7/gta_sa.exe", "link7/gta_sa.map", PDB, "link7/gta_sa_original.exe",
-                               "link7/gta_sa_normal.exe", "link7/gta_sa_original.symbols.txt",
-                               "link7/gta_sa_normal.symbols.txt"]}
-# a link of an IDE's objects (--compiled), by action: link7.py's arguments, each a step, with --compiled DIR after them
-COMPILED_STEPS = {
-    MATCHING: {"build": [["--matching", "--only-link"], ["--matching", "--only-passes"]],
-               "link": [["--matching", "--only-link"]], "postlink": [["--matching", "--only-passes"]]},
-}
 # build.py's compare(): the image that doesn't match, and then each differing function or section (describe_offsets)
 DOESNT_MATCH = re.compile(r"^\S+ doesn't match \S+, sha256 ")
 DIFFERS = re.compile(r"^  ([0-9a-f]{6,8}) (.+): (\d+) bytes$")
@@ -81,24 +67,17 @@ def environment():
     return dict(os.environ, GTASA_FULL_OUTPUT="1", PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8")
 
 
-def missing(configuration, compiled=None, action="build"):
-    """What the build needs and doesn't have, as errors: deps/, capstone for the SecuROM pass, and for a link of an
-    IDE's objects the matching build's map."""
+def missing(configuration):
+    """What the build needs and doesn't have, as errors: deps/, and capstone for the SecuROM pass."""
     problems = []
     for path, what in DEPS:
         if not os.path.exists(os.path.join(ROOT, *path.split("/"))):
             problems.append(error("deps", 6, f"{path} is missing ({what}): README.md's \"Getting started\" "
                                              "says where it comes from (the deps zip, tools/fetch-deps.py, or your own)"))
-    if action != "link":
-        check = subprocess.run([sys.executable, "-c", "import capstone"], capture_output=True)
-        if check.returncode:
-            problems.append(error("python", 8, f"capstone isn't installed for {sys.executable}: "
-                                               "`python -m pip install capstone`"))
-    # a link of an IDE's objects is link/gta_sa.rsp's (#4816), with the objects of asm/ build.py assembles
-    if compiled and not os.path.isdir(build.OBJ):
-        problems.append(error("link7.py", 5, "build/obj is missing: run tools/build.py once first (ide.cmd build "
-                                             "Matching from a command prompt), as link7.py links the objects of asm/ "
-                                             "it assembles"))
+    check = subprocess.run([sys.executable, "-c", "import capstone"], capture_output=True)
+    if check.returncode:
+        problems.append(error("python", 8, f"capstone isn't installed for {sys.executable}: "
+                                           "`python -m pip install capstone`"))
     return problems
 
 
@@ -160,8 +139,8 @@ def run(script, args, env):
     return code
 
 
-def clean(configuration, compiled=None):
-    for path in CLEANED_COMPILED[configuration] if compiled else CLEANED[configuration]:
+def clean(configuration):
+    for path in CLEANED[configuration]:
         full = os.path.join(BUILD, *path.split("/"))
         if os.path.isdir(full):
             shutil.rmtree(full)
@@ -171,18 +150,14 @@ def clean(configuration, compiled=None):
     return 0
 
 
-def build_configuration(configuration, compiled=None, action="build"):
+def build_configuration(configuration):
     env = environment()
-    problems = missing(configuration, compiled, action)
+    problems = missing(configuration)
     for problem in problems:
         print(problem, flush=True)
     if problems:
         return 1
-    if compiled:
-        steps = [["link7.py", *args, "--compiled", compiled] for args in COMPILED_STEPS[configuration][action]]
-    else:
-        steps = CONFIGURATIONS[configuration]
-    for script, *args in steps:
+    for script, *args in CONFIGURATIONS[configuration]:
         code = run(script, args, env)
         if code:
             return code
@@ -191,20 +166,14 @@ def build_configuration(configuration, compiled=None, action="build"):
 
 def main():
     args = sys.argv[1:]
-    compiled = None
-    if len(args) == 4 and args[2] == "--compiled" and args[1] in COMPILED_STEPS:
-        compiled = args[3]
-        args = args[:2]
-    # link and postlink are a link of an IDE's objects' steps, one at a time
-    steps = COMPILED_STEPS[args[1]] if compiled else {}
-    if len(args) != 2 or args[0] not in ("rebuild", "clean", *steps, "build") or args[1] not in CONFIGURATIONS:
+    if len(args) != 2 or args[0] not in ("rebuild", "clean", "build") or args[1] not in CONFIGURATIONS:
         sys.exit(__doc__.split("\n\n")[1])
     action, configuration = args
     code = 0
     if action in ("clean", "rebuild"):
-        code = clean(configuration, compiled)
+        code = clean(configuration)
     if action != "clean":
-        code = build_configuration(configuration, compiled, "build" if action == "rebuild" else action)
+        code = build_configuration(configuration)
     sys.exit(code)
 
 

@@ -183,6 +183,12 @@ Anyone should be able to build a matching executable from their IDE (decided 202
   link7.py's and not a `VCLinkerTool`: VS.NET 2002 passes LINK a response file of its own, LINK 7.0 reads no response
   file named in another, and LINK's inputs (asm/'s objects and the weak externals among cl's, in the original's
   order) change as functions match, so the project file can't list them.
+  **Its own tools only (2026-12-03, lk12, #4821; [ide/README.md](ide/README.md#vsnet-2002-vs2002-3739)), not yet tried
+  in VS.NET 2002:** the response files are checked in now, so gtasa's custom build step is `LINK.EXE @link\gta_sa.rsp`
+  in `build\link7` and renderware's is LIB of each `link\lib\*.rsp`; game and a new libjpeg project write their
+  objects where the response file names them, renderware's and gtasa's files' custom build steps run VC6, ML and RC,
+  and the post-build event runs the `postlink` project's patcher and `securom.py --apply`, the one Python step. No
+  link7.py, ide.py or build.py. Played under wine from an empty `build\`, it gives the compact exe.
 - **VS2005, VS2010 and VS2025: NMake (Makefile) projects.** Build, rebuild and clean call the matching build, and its
   errors show in the IDE. They need no installed old compilers or complex setup: they use the portable copies of cl 13,
   VC6 and ML 7 in `deps/`, as the build does today. **Written (2026-11-23, #3740; [ide/README.md](ide/README.md)),
