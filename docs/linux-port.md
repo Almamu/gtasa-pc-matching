@@ -13,6 +13,9 @@ effort from the IDE solutions (ROADMAP Phase 3) and changes nothing they build (
 
 Tracking issue: #4427. This page is the plan; `port/linux/` is the skeleton.
 
+The fixes that make the ports behave like PC are listed on the wiki's [Port fixes](https://github.com/Almamu/gtasa-pc-matching/wiki/Port-fixes) page, and the fixes of
+PC's own bugs the ports turn on by default (`GTA_FIXES`) on its [Fixes](https://github.com/Almamu/gtasa-pc-matching/wiki/Fixes) page.
+
 ## Status (2026-12-01)
 
 **What works.** The game builds for Linux i386 with clang and CMake (also x86-64 and arm64, and in CI) and plays on

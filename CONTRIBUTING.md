@@ -102,6 +102,10 @@ left and why. Use `Refs #N` for part of a chunk and `Closes #N` only when every 
 `tools/check-build-tools.py` keeps from importing or running the others: run it if you add a tool or change what one
 imports or runs.
 
+A pull request that adds or changes a fix under `GTA_FIXES` (a bug of PC's own) or `GTA_PORT` (a port behaving like PC)
+also updates the wiki's [Fixes](https://github.com/Almamu/gtasa-pc-matching/wiki/Fixes) or [Port fixes](https://github.com/Almamu/gtasa-pc-matching/wiki/Port-fixes) page: the symptom, the cause, the fix,
+where it is, the pull request and issue, and how it was checked.
+
 Anything new you learn goes in a new dated file in [docs/symptoms/](docs/symptoms/README.md), not in `docs/decompiling.md`,
 so that pull requests don't conflict. The files get folded into it from time to time. Each piece of work also adds an entry
 to [docs/journal/](docs/journal/README.md), the log of what was done and decided.

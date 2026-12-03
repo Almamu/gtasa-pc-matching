@@ -120,6 +120,9 @@ object's own, and the function's other statics, which cl then numbers anew (`?CO
 name. A fix still can't add a function to a fully matching file for ld's link, as it places only the functions
 `config/` has; LINK's link takes it. A fix has to compile with every IDE's compiler (VC8, VC10 and current MSVC), not only clang and gcc.
 
+The wiki's [Fixes](https://github.com/Almamu/gtasa-pc-matching/wiki/Fixes) page lists each fix with its symptom, cause, pull request and how it was checked, and
+[Port fixes](https://github.com/Almamu/gtasa-pc-matching/wiki/Port-fixes) lists the ports' own (`GTA_PORT`). A pull request adding a fix updates the wiki too.
+
 | Fix | Where | Issue |
 | --- | --- | --- |
 | The loading screen keeps its last splash until the load ends: PC moves to the next one every 5 s with no end test, so a load over about 35 s draws past `m_aSplashes`' 7 entries (a garbage texture pointer) | `CLoadingScreen::NewChunkLoaded` (loadingscreen.cpp) | #4676 |
