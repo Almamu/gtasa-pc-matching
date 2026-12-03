@@ -997,7 +997,8 @@
 					<Tool
 						Name="VCCustomBuildTool"
 						Description="cl 13 AEWaterCannonAudioEntity.cpp"
-						CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /Fobuild\src\src_Game_Audio_AEWaterCannonAudioEntity.obj src\Game\Audio\AEWaterCannonAudioEntity.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+						CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Audio_AEWaterCannonAudioEntity.obj src\Game\Audio\AEWaterCannonAudioEntity.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+						AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa.pch"
 						Outputs="$(ProjectDir)..\..\build\src\src_Game_Audio_AEWaterCannonAudioEntity.obj"/>
 				</FileConfiguration>
 			</File>
@@ -4341,8 +4342,8 @@
 					<Tool
 						Name="VCCustomBuildTool"
 						Description="cl 13 fluff.cpp"
-						CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled_empty.h /YuGame/precompiled_empty.h /Fpbuild\pch\gtasa_empty.pch /Fobuild\src\src_Game_Renderer_fluff.obj src\Game\Renderer\fluff.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
-						AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa_empty.pch"
+						CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Renderer_fluff.obj src\Game\Renderer\fluff.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+						AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa.pch"
 						Outputs="$(ProjectDir)..\..\build\src\src_Game_Renderer_fluff.obj"/>
 				</FileConfiguration>
 			</File>
@@ -5897,8 +5898,8 @@
 					<Tool
 						Name="VCCustomBuildTool"
 						Description="cl 13 WeaponInfo.cpp"
-						CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled_empty.h /YuGame/precompiled_empty.h /Fpbuild\pch\gtasa_empty.pch /Fobuild\src\src_Game_Weapons_WeaponInfo.obj src\Game\Weapons\WeaponInfo.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
-						AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa_empty.pch"
+						CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Weapons_WeaponInfo.obj src\Game\Weapons\WeaponInfo.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+						AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa.pch"
 						Outputs="$(ProjectDir)..\..\build\src\src_Game_Weapons_WeaponInfo.obj"/>
 				</FileConfiguration>
 			</File>

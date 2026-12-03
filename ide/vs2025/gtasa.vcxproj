@@ -268,11 +268,7 @@
     </ClCompile>
     <ClCompile Include="..\..\src\Game\Audio\AEVehicleAudioEntity.cpp" />
     <ClCompile Include="..\..\src\Game\Audio\AEVorbisDecoder.cpp" />
-    <!-- 1 to 0; held on CAESound::SetEnvironment (pch6) -->
-    <ClCompile Include="..\..\src\Game\Audio\AEWaterCannonAudioEntity.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Audio\AEWaterCannonAudioEntity.cpp" />
     <ClCompile Include="..\..\src\Game\Audio\AEWaveDecoder.cpp" />
     <ClCompile Include="..\..\src\Game\Audio\AEWeaponAudioEntity.cpp" />
     <ClCompile Include="..\..\src\Game\Audio\AEWeatherAudioEntity.cpp" />
@@ -680,11 +676,7 @@
     <ClCompile Include="..\..\src\Game\Renderer\CustomCarPlateMgr.cpp" />
     <ClCompile Include="..\..\src\Game\Renderer\CustomRoadsignMgr.cpp" />
     <ClCompile Include="..\..\src\Game\Renderer\Draw.cpp" />
-    <!-- 1 to 0 -->
-    <ClCompile Include="..\..\src\Game\Renderer\fluff.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_empty.h</PrecompiledHeaderFile>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_empty.h</ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Renderer\fluff.cpp" />
     <!-- PrintChar in place (own 1 to 0); .bss proves /Yu (pchm2) -->
     <ClCompile Include="..\..\src\Game\Renderer\font.cpp">
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_empty.h</PrecompiledHeaderFile>
@@ -832,11 +824,7 @@
     <ClCompile Include="..\..\src\Game\Weapons\ShotInfo.cpp" />
     <ClCompile Include="..\..\src\Game\Weapons\Weapon.cpp" />
     <ClCompile Include="..\..\src\Game\Weapons\WeaponEffects.cpp" />
-    <!-- 1 to 0 -->
-    <ClCompile Include="..\..\src\Game\Weapons\WeaponInfo.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_empty.h</PrecompiledHeaderFile>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_empty.h</ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Weapons\WeaponInfo.cpp" />
     <!-- the game's C++ precompiled header is made by compiling event.cpp /Yc with no name, through the #pragma hdrstop it
          starts with, right after the forced include, and that compile is event.obj: it's the project's "Create Precompiled
          Header" file, as a VS.NET 2002 project has one (maintainer, 2026-11-24, #3736). /Yc compiles the rest of the unit
