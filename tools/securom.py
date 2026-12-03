@@ -69,7 +69,7 @@ import vc7
 
 TABLE = os.path.join(build.ROOT, "tools", "securom", "securom.csv")
 # a row for each dual and equivalent function (#4886: their status and where they are were config/matched/'s, their kind
-# and ranges rewritten.csv's, their sizes config/functions.csv's): the address, the status (dual or equivalent), the
+# and ranges rewritten.csv's, their sizes tools/report/functions.csv's): the address, the status (dual or equivalent), the
 # file of src/ and the symbol it's compiled as, the slot's size, kind (moved or patched) and patched ranges, its
 # funclets (start+size each, hexadecimal), then what securom.py finds: the tail, the sequences, the funclets' fill and
 # why the pass refuses it, if it does. try-func.py --dual and --equivalent write the first columns, securom.py the rest

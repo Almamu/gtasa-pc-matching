@@ -10,7 +10,7 @@ What's linked is what link7.py --nonmatching links, with clang's objects in cl's
   converts it itself, as cvtres would), and EXTRA_UNITS after them: the units only this build has.
 - **libjpeg, libpng and zlib** compiled by clang from thirdparty/ (their original releases, #2745) with the game's
   patches applied: the files the matching build compiles (libsource.files, thirdparty/prepared/'s copies for libjpeg
-  and libpng, #4817), and their config/libraries.csv flags as clang's (thirdparty_objects):
+  and libpng, #4817), and their tools/libraries/libraries.csv flags as clang's (thirdparty_objects):
   the members the response file and RenderWare's archives name, given as objects.
 - **The libraries** as archives, searched as LINK searches them: d3dx9.lib, DirectInput's, QuickTime's and the GUID
   libraries from deps/, the import libraries of IMPORT_LIBRARIES (the Platform SDK's, DirectX 9's, Ogg Vorbis's and

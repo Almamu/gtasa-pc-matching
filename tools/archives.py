@@ -9,9 +9,9 @@ read() gives each archive's members in its order (the first member first), the a
 gives them to LINK:
 
 - input `src/...`: the object of that file of src/ (cl's or ML's, unchanged), as member `member`;
-- input a library of config/libraries.csv that's compiled from thirdparty/ (libpng, zlib), with a member: that
+- input a library of tools/libraries/libraries.csv that's compiled from thirdparty/ (libpng, zlib), with a member: that
   member of libsource.py's objects;
-- input a library of config/libraries.csv with no member (d3dx9), or a .lib of deps/: all of that archive's members.
+- input a library of tools/libraries/libraries.csv with no member (d3dx9), or a .lib of deps/: all of that archive's members.
 
 The split and the member order are the RW 3.6 SDK's (deps/rw36, which is reference only, never linked): each of
 src/RenderWare's files is a member of the SDK library that has a member of its name, and rtpng.lib has libpng's and
@@ -51,7 +51,7 @@ def read():
     """RenderWare's archives as link/lib/'s LIB response files have them (#4817: they're the source, as LIB reads
     them), {archive: [(member, input)]}: the archives in the order link/gta_sa.rsp gives them to LINK, each one's
     inputs first member first (its response file has them last first, as LIB writes its command line's objects
-    reversed). An input is a library of config/libraries.csv or a path of deps/ taken whole (no member), a file of src/
+    reversed). An input is a library of tools/libraries/libraries.csv or a path of deps/ taken whole (no member), a file of src/
     (member: its object's name), or a library compiled from thirdparty/ with the member its response file names."""
     import build
 
@@ -96,7 +96,7 @@ def read():
 
 
 def library_paths():
-    """{path of a library file of config/libraries.csv, from the root, lowercase: its name}."""
+    """{path of a library file of tools/libraries/libraries.csv, from the root, lowercase: its name}."""
     import libraries
 
     return {f"deps/{row['path']}".lower(): name for name, row in libraries.libraries().items()
@@ -115,7 +115,7 @@ def sources():
 
 
 def library_members():
-    """{(library, member): archive} of the members taken from a library of config/libraries.csv."""
+    """{(library, member): archive} of the members taken from a library of tools/libraries/libraries.csv."""
     return {(source, member): archive for archive, rows in read().items() for member, source in rows
             if member and not source.startswith("src/")}
 
@@ -126,7 +126,7 @@ def whole():
 
 
 def whole_path(source):
-    """The .lib of deps/ a row with no member takes: a library of config/libraries.csv (checked by its sha256) or a
+    """The .lib of deps/ a row with no member takes: a library of tools/libraries/libraries.csv (checked by its sha256) or a
     path of deps/."""
     if source.startswith("deps/"):
         path = os.path.join(ROOT, *source.split("/"))

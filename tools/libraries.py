@@ -1,18 +1,18 @@
-"""Where the original has each library's code and data, by the library's own objects (config/libraries.csv and
-config/libraries/), and the library files themselves.
+"""Where the original has each library's code and data, by the library's own objects (tools/libraries/libraries.csv and
+tools/libraries/), and the library files themselves.
 
-config/libraries.csv names each library and its path: for a proprietary one, the file of deps/ it's in, with that
+tools/libraries/libraries.csv names each library and its path: for a proprietary one, the file of deps/ it's in, with that
 file's sha256; for an open-source one, its folder of thirdparty/ (libjpeg, libpng, zlib; no sha256, as
 tools/vendor-thirdparty.py checks the folder against the release), its members then being the objects libsource.py
 makes of it (jutils.obj of jutils.c) as its project of ide/vs2025 compiles them (#4817); for the import tables,
 imports.obj and delayimp.obj, the members tools/imports.py wrote LINK's tables as until #4886.
-config/libraries/<library>.csv has a row per
+tools/libraries/<library>.csv has a row per
 library function the exe has: its address, the label IDA gave it, the member of the archive and the section of that
 member it's in (numbered from 1, as dumpbin numbers them), the library's own name for it, its slot's size and the fill
 after it. A member built with /Gy has a section per function; one built without it has one .text for several of
 them, and then that section takes its first function's slot and the ones after it, their rows naming the same
-section. config/libraries/<library>-data.csv has the library's data sections the same way, a common symbol (an
-uninitialised C global, which has no section) as a row of section 0. (config/libraries/<library>-references.csv, the
+section. tools/libraries/<library>-data.csv has the library's data sections the same way, a common symbol (an
+uninitialised C global, which has no section) as a row of section 0. (tools/libraries/<library>-references.csv, the
 labels the asm called what the library's code referred to outside its slots, went with #4873, as nothing read them.)
 
 LINK links the libraries themselves (link/gta_sa.rsp: the archives of deps/, libjpeg's objects, libpng's and zlib's in
@@ -29,8 +29,8 @@ import sys
 
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-LIBRARIES = os.path.join(ROOT, "config", "libraries.csv")
-FOLDER = os.path.join(ROOT, "config", "libraries")
+LIBRARIES = os.path.join(ROOT, "tools", "libraries", "libraries.csv")
+FOLDER = os.path.join(ROOT, "tools", "libraries")
 ARCHIVE = b"!<arch>\n"
 MEMBER_HEADER = 60
 IMPORT_OBJECT = b"\0\0\xff\xff"
@@ -42,7 +42,7 @@ COMMON = 0
 
 
 def libraries():
-    """config/libraries.csv by library."""
+    """tools/libraries/libraries.csv by library."""
     with open(LIBRARIES) as f:
         return {row["library"]: row for row in csv.DictReader(f)}
 
@@ -122,5 +122,5 @@ def library_file(row):
     with open(path, "rb") as f:
         digest = hashlib.sha256(f.read()).hexdigest()
     if digest != row["sha256"]:
-        sys.exit(f"{os.path.relpath(path, ROOT)} isn't the library config/libraries.csv is for: its sha256 is {digest}")
+        sys.exit(f"{os.path.relpath(path, ROOT)} isn't the library tools/libraries/libraries.csv is for: its sha256 is {digest}")
     return path

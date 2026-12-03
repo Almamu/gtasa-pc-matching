@@ -4,7 +4,7 @@ byte under thirdparty/<folder>/ (docs/third-party.md; tools/vendor-thirdparty.py
 
 usage: libsource.py [--check]
 
-A row of config/libraries.csv whose path is a folder of thirdparty/ is one of these. How it's compiled is its
+A row of tools/libraries/libraries.csv whose path is a folder of thirdparty/ is one of these. How it's compiled is its
 canonical project's (ide/vs2025/<library>.vcxproj, #4817; matching): the Matching units are the files compiled, its
 MatchingToolchain the cl (vc7, the game's, or vc6, RenderWare's), and its AdditionalOptions, PreprocessorDefinitions
 and AdditionalIncludeDirectories that cl's switches (libpng's include zlib's folder), as every IDE's Matching has them.

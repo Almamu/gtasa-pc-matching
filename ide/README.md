@@ -758,8 +758,8 @@ python3 tools/gen-ide.py --check  # exits 1 if they're stale, or if vs2025\'s pr
 
 and commit what changed. `--check` fails when a file of `src/` isn't an item of gtasa's or renderware's project, or an
 item names a file that isn't there. A file the matching link should have also needs its place in `link\gta_sa.rsp`
-(`tools/link7.py --write-response`, after its rows in `config/`), and a RenderWare, zlib or libpng unit its archive's
-response file in `link\lib\` (`link7.py --check-response` holds those to the projects). Changing a unit's precompiled
+(by hand: `link7.py --write-response` went with config/matched/ in #4886), and a RenderWare, zlib or libpng unit its
+archive's response file in `link\lib\` (`gen-ide.py --check` holds those to the projects). Changing a unit's precompiled
 header changes the build: it needs the evidence the precompiled-header rulings ask for (the no-PCH exception, the
 standing approval (2) of 2026-11-29), measured as those lists' entries were.
 

@@ -22,7 +22,7 @@ Python tools: only the two C programs below, which it builds itself (#4822).
 | `postlink.py` | The post-build step on the linked exe: builds and runs the patcher (`tools/postlink/postlink.c`, cl 13: the IAT, the delay-load names' padding, the debug records, the game's headers, the file's end, from `tools/postlink/`'s hand-kept data), then builds and runs the SecuROM pass (`tools/securom/securom.c`, cl 13, linked with capstone's C library from `thirdparty/capstone-5.0.9`) |
 | `securom.py` | SecuROM's re-encoding of the functions it rewrote, applied to cl's code; writes `tools/securom/securom.csv` and `asm/securom/`, which the build's C pass (`tools/securom/securom.c`) reads; `--check-tool` holds that pass to this one byte for byte; its own pass is check-relocation.py's for a moved link. Needs `capstone` (imported only when it disassembles) |
 | `securom_bytes.py` | SecuROM's own bytes in those functions' slots, from `asm/securom/` |
-| `libraries.py` | Where the original has each library's code and data (`config/libraries/`), and the library files in `deps/` |
+| `libraries.py` | Where the original has each library's code and data (`tools/libraries/`: `libraries.csv`, each library's path and sha256, and a csv of each library's functions and data), and the library files in `deps/` |
 | `libsource.py` | zlib, libpng and libjpeg compiled from their releases in `thirdparty/`; writes the patched copies in `thirdparty/prepared/` (`--check`), capstone's for the SecuROM pass too |
 | `archives.py` | RenderWare's libraries as LIB.EXE archives, for LINK 7.0 |
 | `coff.py` | Reads COFF objects |
@@ -84,6 +84,6 @@ Python tools: only the two C programs below, which it builds itself (#4822).
 
 | Tool | What it does |
 |---|---|
-| `report.py` | The progress report for decompilati.onl (`--summary`) |
+| `report.py` | The progress report for decompilati.onl (`--summary`), from `tools/report/functions.csv`: the original's functions, with their sizes and units (config/'s until #4886) |
 | `post-report.py` | Sends the report from a maintainer's computer |
 | `foldsymptoms.py` | Folds `docs/symptoms/` into `docs/decompiling.md` |

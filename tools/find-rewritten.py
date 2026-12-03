@@ -10,7 +10,7 @@ reassembled: an instruction can be encoded in a form cl never emits, as docs/dec
 gives those bytes. try-func.py --equivalent accepts such a function when its instructions are cl's other than in those
 forms, and only where this file says the bytes were rewritten: all of a moved function, and the patched ranges of one.
 
-The file only changes if deps/ does, so it's kept in config/ for whoever doesn't have the cracked exe.
+The file only changes if deps/ does, so it's kept in tools/securom/ for whoever doesn't have the cracked exe.
 
 It also writes tools/securom/crack-nops.csv: where, in a moved function's .HOODLUM copy, the crack nopped one of SecuROM's
 checks. SecuROM pads with one nop or three, never more (500 moved copies, 2026-11-14), so a run of more is the
@@ -33,7 +33,7 @@ import build
 
 BASE = os.path.join(build.ROOT, "deps", "compact", "gta_sa_compact.exe")
 CRACKED = os.path.join(build.ROOT, "deps", "game", "gta_sa.exe")
-FUNCTIONS = os.path.join(build.ROOT, "config", "functions.csv")
+FUNCTIONS = os.path.join(build.ROOT, "tools", "report", "functions.csv")
 OUTPUT = os.path.join(build.ROOT, "tools", "securom", "rewritten.csv")
 NOPPED = os.path.join(build.ROOT, "tools", "securom", "crack-nops.csv")
 MOVED_TO = b".HOODLUM"

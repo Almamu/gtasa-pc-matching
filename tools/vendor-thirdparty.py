@@ -22,7 +22,7 @@ THIRDPARTY = os.path.join(ROOT, "thirdparty")
 KEPT = "VENDOR.md"
 
 # by the release's sha256: its folder of thirdparty/, where it comes from, and the files taken (paths in the release,
-# below its top folder): the sources config/libraries/<library>.csv has members of, the headers they include, the
+# below its top folder): the sources tools/libraries/<library>.csv has members of, the headers they include, the
 # licence
 RELEASES = {
     "cae5847bc0e1cf113d3f70d037400da3e47c2e2b7b1c96b0b08447a5fbb906f4": (

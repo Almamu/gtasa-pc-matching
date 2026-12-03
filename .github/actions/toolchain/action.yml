@@ -34,7 +34,7 @@ runs:
       shell: bash
       run: |
         prefix="gtasa-objects-v1-${{ runner.os }}-$(cut -c1-16 tools/deps-zip.sha256)-"
-        key="${prefix}${{ hashFiles('src/**', 'asm/**', 'thirdparty/**', 'config/**', 'tools/*.py') }}"
+        key="${prefix}${{ hashFiles('src/**', 'asm/**', 'thirdparty/**', 'tools/**') }}"
         echo "prefix=$prefix" >> "$GITHUB_OUTPUT"
         echo "key=$key" >> "$GITHUB_OUTPUT"
         # ${prefix}, braced: the hash starts with letters and digits, so "$prefix<hash>" named another (unset) variable and the

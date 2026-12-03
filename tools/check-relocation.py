@@ -46,7 +46,7 @@ PADDING_SIZE = 0x40
 # a padding object's sections, byte-aligned so that each starts where the object before it ends, and what follows
 # moves by its size exactly (an aligned one would take the room up to its alignment too: ModelInfo.obj's .bss is
 # 8-aligned):
-# config/libraries/imports-data.csv's rows of the import tables LINK writes (the IAT, the import directory, the lookup
+# tools/libraries/imports-data.csv's rows of the import tables LINK writes (the IAT, the import directory, the lookup
 # tables and the names)
 IMPORT_TABLES = ("imports", "imports.obj")
 # ML names _DATA and _BSS's COFF sections .data and .bss
@@ -269,11 +269,11 @@ def main():
     symbol_addresses = set(symbols.values())
     first, last = base + 0x1000, base + original.OPTIONAL_HEADER.SizeOfImage
 
-    # the import tables (config/libraries/imports-data.csv's rows of them), each to the next thing the link places from
-    # src/ or a library (a function or data section of src/, tools/placed.py; a row of config/libraries/), as the section's zeros after
-    # them are the linker's too: LINK writes them from the import libraries, its hint/name RVAs and all, wherever it
-    # puts them. (To the next file of asm/ until #4869, which was
-    # .rdata's, .data's and .bss's end once asm/ had none of their files left.)
+    # the import tables (tools/libraries/imports-data.csv's rows of them), each to the next thing the link places from
+    # src/ or a library (a function or data section of src/, tools/placed.py; a row of tools/libraries/), as the
+    # section's zeros after them are the linker's too: LINK writes them from the import libraries, its hint/name RVAs
+    # and all, wherever it puts them. (To the next file of asm/ until #4869, which was .rdata's, .data's and .bss's end
+    # once asm/ had none of their files left.)
     library_rows = libraries.read()
     starts = sorted({f.address for f in placed.functions(matching_map)} | {datum.address for datum in link.data()}
                     | set(library_rows))

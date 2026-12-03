@@ -24,7 +24,7 @@ Where the addresses come from, the exe's kind deciding:
   and link7.py --matching's two): LINK's map of that link, build/link7/gta_sa.map, which both have every symbol at
   the same address of (the normal exe is LINK's own link, the compact exe that link after postlink.py's passes):
   export-symbols.py's names first (src/'s functions and data sections as the link placed them, tools/placed.py, then
-  config/libraries/'s and config/functions.csv's), checked against the map as export-symbols.py checks them, then the
+  tools/libraries/'s and tools/report/functions.csv's), checked against the map as export-symbols.py checks them, then the
   map's other public names but LINK's own (#4869, #4873, #4886);
 - **a PE exe with an MSVC-style map**, LINK 7.0's (link7.py --nonmatching, build/link7/gta_sa_nonmatching.map) or
   lld-link's (modern.py --link, build/modern*/gta_sa.map): its public and static symbols, Rva+Base;
@@ -117,7 +117,7 @@ def pe_identity(data):
 
 def matching_map_symbols(path):
     """{address: [name]} for the matching link (build/link7/gta_sa.map, LINK's map, which the compact and normal exes
-    share): export-symbols.py's names first (tools/placed.py's and config/'s), which have to be where LINK's map
+    share): export-symbols.py's names first (tools/placed.py's, tools/libraries/'s and tools/report/functions.csv's), which have to be where LINK's map
     says they are, then every other public name the map has, one an address, at an address none of those names,
     leaving out LINK's own (the delay-load helper's and tables'). Until #4873 it also left out the names build.py's
     linker script used to set (config/aliases/'s and config/labels/'s, the libraries' labels), which the ld-format layout

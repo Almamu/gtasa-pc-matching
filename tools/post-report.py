@@ -43,8 +43,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry-run", action="store_true")
     options = parser.parse_args()
-    if git("status", "--porcelain", "--", "asm", "config"):
-        sys.exit("asm/ or config/ have changes, so the report wouldn't be the commit's")
+    if git("status", "--porcelain", "--", "asm", "tools"):
+        sys.exit("asm/ or tools/ have changes, so the report wouldn't be the commit's")
     with open(report.REPORT, "rb") as f:
         body = f.read()
     query = {"version": VERSION, "commit": git("rev-parse", "HEAD"), "message": git("log", "-1", "--format=%s")}

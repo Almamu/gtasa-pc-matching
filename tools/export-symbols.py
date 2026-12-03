@@ -8,8 +8,8 @@ build/gta_sa_normal.exe, LINK's own link, has the same layout), so every functio
 exe's address: the list is one for the compact gta_sa.exe 1.0, the project's base, whose image base is 0x400000 (it
 has no relocations). The names come from what the build places: the link's functions from src/ (by cl's name for them,
 from LINK's map, build/link7/gta_sa.map) and its data sections from src/ (by the symbol each starts with, from the
-map, the link's PDB and build.py's objects: tools/placed.py), config/libraries/ (library code and data, by the
-library's own symbol) and config/functions.csv (the rest, by the name asm/ has for it). Where two say something of one
+map, the link's PDB and build.py's objects: tools/placed.py), tools/libraries/ (library code and data, by the
+library's own symbol) and tools/report/functions.csv (the rest, by the name asm/ has for it). Where two say something of one
 address, the opposite order is the order they win in: src/'s data, src/'s functions, the libraries, functions.csv. So
 it needs a build (tools/build.py) first. Each name LINK's map has has to be where it says, or nothing is written: the
 list can't drift from the exe. (config/matched/ and config/data/ listed src/'s functions and data until #4886.)
@@ -43,7 +43,9 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CONFIG = os.path.join(ROOT, "config")
+# the original's functions (report.py's list) and the libraries' rows (libraries.py's), config/'s until #4886
+FUNCTIONS = os.path.join(ROOT, "tools", "report", "functions.csv")
+LIBRARIES = os.path.join(ROOT, "tools", "libraries")
 # LINK's map of the matching link (linkmap.py)
 MAP = os.path.join(ROOT, "build", "link7", "gta_sa.map")
 
@@ -57,7 +59,7 @@ ITANIUM = re.compile(r"^Z[NL]?\d|^ZN")
 
 
 def rows(pattern):
-    for path in sorted(glob.glob(os.path.join(CONFIG, pattern), recursive=True)):
+    for path in sorted(glob.glob(pattern, recursive=True)):
         with open(path, newline="") as f:
             yield from csv.DictReader(f)
 
@@ -74,7 +76,7 @@ def map_name(symbol):
 
 
 def asm_name(name):
-    """A name of config/functions.csv, or None for a placeholder."""
+    """A name of tools/report/functions.csv, or None for a placeholder."""
     if PLACEHOLDER.match(name):
         return None
     return "_" + name if ITANIUM.match(name) else name
@@ -87,11 +89,11 @@ def wanted(symbol, literals):
 def collect(literals):
     """{address: (name, the name as ld's map lists it, is a function)}."""
     found = {}
-    for row in rows("functions.csv"):
+    for row in rows(FUNCTIONS):
         name = asm_name(row["name"])
         if name:
             found[int(row["address"], 16)] = (name, row["name"], True)
-    libraries = sorted(glob.glob(os.path.join(CONFIG, "libraries", "*.csv")))
+    libraries = sorted(path for path in glob.glob(os.path.join(LIBRARIES, "*.csv")) if os.path.basename(path) != "libraries.csv")
     for path in libraries:
         kind = os.path.basename(path)[:-4].rpartition("-")[2]
         if kind in ("references", "padding"):

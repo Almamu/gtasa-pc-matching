@@ -46,7 +46,7 @@ of src/ the canonical projects' Matching has. postlink.py's passes run on LINK's
 is the original's layout, with no order taken from anything but the sources (#3750, #4475). The tools read LINK's own
 map of it, build/link7/gta_sa.map (linkmap.py: try-func.py's labels, the symbols files, bss-order.py, modernlink.py's
 names, #4869). When the compact exe doesn't match, compare says where the bytes differ, by the function of
-config/functions.csv each is in (config/matched/'s functions and config/data/'s data LINK's map had elsewhere were
+tools/report/functions.csv each is in (config/matched/'s functions and config/data/'s data LINK's map had elsewhere were
 named too until #4886). With --nonmatching, it's link7.py --nonmatching's link of the
 non-matching build by LINK, in build/link7/gta_sa_nonmatching.exe, from the checked-in response file as the matching
 link is, with the matching build's objects of asm/, so a matching build has to have been made first.
@@ -643,7 +643,7 @@ def compile_defines(nonmatching):
     compile when --fixes asked for it, a file whose functions all match too, as its fixes are part of the build (#4851:
     they were left out of such files when only NONMATCHING compiles had it). Those files stay without NONMATCHING, as in
     the build without --fixes: its own code there (osw.cpp's selection dialog, its static helpers) isn't in a link
-    that places only the functions config/ has."""
+    that places only the matching functions."""
     return (["/DNONMATCHING"] if nonmatching else []) + (["/DGTA_FIXES"] if FIXES else [])
 
 
@@ -1201,7 +1201,7 @@ def compare(output, target, expected):
 
 def describe_offsets(image, offsets, limit=8):
     """Each differing function (or section) of a PE image, from its file offsets: its address, its name in
-    config/functions.csv and how many of the bytes are in it, the first `limit` of them."""
+    tools/report/functions.csv and how many of the bytes are in it, the first `limit` of them."""
     pe = struct.unpack_from("<I", image, 0x3c)[0]
     count, optional = struct.unpack_from("<H", image, pe + 6)[0], struct.unpack_from("<H", image, pe + 20)[0]
     base = struct.unpack_from("<I", image, pe + 24 + 28)[0]
@@ -1212,7 +1212,7 @@ def describe_offsets(image, offsets, limit=8):
         address, size, raw = struct.unpack_from("<I", image, at + 12)[0], *struct.unpack_from("<II", image, at + 16)
         sections.append((raw, raw + size, base + address, name))
     functions = []
-    with open(os.path.join(ROOT, "config", "functions.csv"), newline="") as f:
+    with open(os.path.join(ROOT, "tools", "report", "functions.csv"), newline="") as f:
         for row in csv.DictReader(f):
             functions.append((int(row["address"], 16), int(row["size"]), row["name"]))
     functions.sort()

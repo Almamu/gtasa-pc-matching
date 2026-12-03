@@ -5,7 +5,7 @@ usage: report.py [-o OUTPUT] [--format objdiff|native] [--summary] [--no-fuzzy]
 
 Everything the matching build places from src/ is matching: the pipeline only reports after the game built
 byte-identical, and the build is the record (#4886; config/matched/ listed it function by function until then).
-config/functions.csv says what there is and where it belongs. It's frozen: tools/gen-units.py wrote it once from the
+tools/report/functions.csv (config/functions.csv until #4886) says what there is and where it belongs. It's frozen: tools/gen-units.py wrote it once from the
 asm/ tree and Android's, and both went in #4886.
 
 Only the game and RenderWare get decompiled. Libraries are to be linked in where they can be found, so they're left out
@@ -28,7 +28,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build
 import securom
 
-FUNCTIONS = os.path.join(build.ROOT, "config", "functions.csv")
+FUNCTIONS = os.path.join(build.ROOT, "tools", "report", "functions.csv")
 REPORT = os.path.join(build.BUILD, "report.json")
 LIBRARIES = "Libraries"
 # the one library still assembled from asm/ (HASP4), which isn't imported

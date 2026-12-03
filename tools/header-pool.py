@@ -329,29 +329,36 @@ def pick(candidates, ours):
 
 
 def pc_symbols():
-    """{(scope, name)} the PC exe defines: every function and data row's symbol in config/ (CPad__GetHorn and
-    ?GetHorn@CPad@@... forms), so a declaration ours alone has but PC's code or data names isn't removable."""
+    """{(scope, name)} the PC exe defines: every symbol of the matching link's map (build/link7/gta_sa.map, when a build
+    has made it) and of tools/report/functions.csv and tools/libraries/ (CPad__GetHorn and ?GetHorn@CPad@@... forms),
+    so a declaration ours alone has but PC's code or data names isn't removable. (config/'s rows, config/matched/ and
+    config/data/ among them, until #4886.)"""
     found = set()
     mangled = re.compile(r"\?(\?[0-9]?)?(\w+)@(\w+)@@")
     plain = re.compile(r"\b(C\w+?)__(\w+)\b")
-    for base, _, names in os.walk(os.path.join(ROOT, "config")):
-        for name in names:
-            if not name.endswith(".csv"):
-                continue
-            text = open(os.path.join(base, name), errors="replace").read()
-            for m in mangled.finditer(text):
-                special, ident, scope = m.groups()
-                if special == "?0":
-                    ident = scope
-                elif special == "?1":
-                    ident = "~" + scope
-                found.add((scope, ident))
-            for m in re.finditer(r"\?(\w+)@@[0-9A-Z]", text):
-                found.add(("", m[1]))
-            for m in re.finditer(r"(?:^|,)_?([A-Za-z]\w+)(?=,)", text, re.M):
-                found.add(("", m[1]))
-            for m in plain.finditer(text):
-                found.add((m[1], m[2]))
+    texts = []
+    for folder in (os.path.join(ROOT, "tools", "report"), os.path.join(ROOT, "tools", "libraries")):
+        for base, _, names in os.walk(folder):
+            texts += [open(os.path.join(base, name), errors="replace").read() for name in names if name.endswith(".csv")]
+    link_map = os.path.join(ROOT, "build", "link7", "gta_sa.map")
+    if os.path.exists(link_map):
+        # one row a symbol, its name between commas, as the csvs have them
+        texts.append("\n".join(f",{line.split()[1]}," for line in open(link_map, errors="replace")
+                               if line.startswith(" 000") and len(line.split()) > 2))
+    for text in texts:
+        for m in mangled.finditer(text):
+            special, ident, scope = m.groups()
+            if special == "?0":
+                ident = scope
+            elif special == "?1":
+                ident = "~" + scope
+            found.add((scope, ident))
+        for m in re.finditer(r"\?(\w+)@@[0-9A-Z]", text):
+            found.add(("", m[1]))
+        for m in re.finditer(r"(?:^|,)_?([A-Za-z]\w+)(?=,)", text, re.M):
+            found.add(("", m[1]))
+        for m in plain.finditer(text):
+            found.add((m[1], m[2]))
     return found
 
 

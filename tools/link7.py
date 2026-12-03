@@ -48,7 +48,7 @@ response file's order, and no SecuROM pass, header or IAT patch. It writes build
 map, and the exe's symbols file from that map, build/link7/gta_sa_nonmatching.symbols.txt (linksymbols.py, #4750).
 A C or C++ file of src/ nothing is placed from, which the matching build hasn't got (a file someone added: a mod's),
 is compiled with NONMATCHING and linked after every object of the response file's (new_sources), so a mod's new
-files need nothing in config/.
+files need nothing more.
 
 The IDE projects' Matching links without this: matching.targets (vs2010, vs2025) and VS.NET 2002's solution
 (ide/vs2002/) run LIB and LINK on link/'s response files themselves (ide/README.md, #4821).

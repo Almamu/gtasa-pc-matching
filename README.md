@@ -86,7 +86,7 @@ shell with `pacman -S unzip mingw-w64-x86_64-7zip mingw-w64-x86_64-msitools` (it
 
 **(c) Your own copies.** If you own these products, put their files where the table says (names as written: Linux is
 case-sensitive). The library files the build takes code from (LIBCMT, D3DX, `qtmlClient.lib` and the rest) are held to
-`config/libraries.csv`'s sha256s, so a different version of those is caught rather than built with; VC6's five files
+`tools/libraries/libraries.csv`'s sha256s, so a different version of those is caught rather than built with; VC6's five files
 should have the sha256s at the end of `tools/extract-deps.sh`'s VC6 step. Then run `python3 tools/crt-library.py` once:
 it writes `deps/vc7/LIB/crt/LIBCMT.LIB`, the LIBCMT LINK 7.0 links with (the zip and `extract-deps.sh` have it made). Any other difference shows as a build that
 doesn't match.
