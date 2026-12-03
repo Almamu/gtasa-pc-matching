@@ -170,7 +170,7 @@ at noon (`port/linux/tools/scene-hook.patch`, applied to a scratch copy only), r
 | vs2025, Matching | `devenv ide\vs2025\gtasa.sln /build "Matching\|Win32"` (Visual Studio 2026 18.12, the IDE's own build, after #4888 made the vs2025 projects the source, ide7) | **matches**: from an empty `build\` in 43 s, `build\gta_sa.exe` `23343eaa...`; before it MSBuild on the project and on `matching.targets` (lk7, lk9, #4821), [above](#vs2025-and-vs2010-msbuild-runs-the-original-tools-4821) |
 | vs2010, Matching | `devenv ide\vs2010\gtasa.sln /build` (Visual Studio 2026) and .NET Framework 4's MSBuild on `ide\matching.targets` (lk9, #4821) | **matches**, [above](#vs2025-and-vs2010-msbuild-runs-the-original-tools-4821); VS2010's IDE itself not tried |
 | vs2005, Matching | VCBuild 8.00.50727 (lk13, #4821): `vcbuild ide\vs2005\gtasa.sln "Matching\|Win32"` | **matches**, [above](#vs2005-vcbuild-runs-the-same-steps-as-custom-build-steps-4821) |
-| vs2002, Matching | VS.NET 2002 on Windows XP (the user, 2026-12-03), before #4839's change | compiled and linked, but the patcher stopped at the import table: VS.NET 2002's compiler tool had compiled the game with options of its own, so the game and libjpeg are now custom build steps running deps' cl 13; that is replayed under wine (ide8) and **matches**, [below](#vsnet-2002-vs2002-3739). Re-test pending |
+| vs2002, Matching | VS.NET 2002 on Windows XP (the user, 2026-12-03), before #4839's change | compiled and linked, but the patcher stopped at the import table: VS.NET 2002's compiler tool had compiled the game with options of its own, so the game and libjpeg are now custom build steps running deps' cl 13 (ide8). **Re-tested by the user in VS.NET 2002 on Windows XP after that change: it builds and works**, [below](#vsnet-2002-vs2002-3739) |
 
 #### VC8 from Visual C++ 2005 Express, extracted (#4839)
 
@@ -373,7 +373,7 @@ step's dependencies are made by a step before it. The game's cl command lines ar
 values for a `/Yc` creator (`event.cpp`), a `/Yu` user (`AnimManager.cpp`, of `precompiled_anim.h`) and a no-PCH unit
 (`AnimBlendAssocGroup.cpp`); only the paths are spelled otherwise (build.py compiles in a folder of its own, from
 `build\pch\`'s byte-identical copy of the header, into a `.pch` named by its flags' digest), and build.py puts the
-precompiled header's switches before the `/I` folders. The user's re-test in VS.NET 2002 is pending.
+precompiled header's switches before the `/I` folders. **The user's re-test in VS.NET 2002 on Windows XP (2026-12-03, after #4911) works.**
 (The earlier replay, lk12's, ran the compiler tool's settings as guessed command lines; it matched, VS.NET 2002 didn't.)
 
 What's left for the maintainer on Windows with VS.NET 2002, with what the installer's 442 sample and wizard
@@ -810,6 +810,6 @@ Everything below ran on the user's Windows 11 laptop, with no MSYS2 and no wine;
   Normal's exe needs the game's folder as its working directory, which the projects set for Visual Studio 2010 and
   later (in VS2005 it's the `.user` file's: set it in the project's Debugging properties).
 
-Not tried (#4900): VS2005's, VS2010's and VS.NET 2002's IDEs themselves (only their build engines, or VS.NET 2002's
-replayed steps, ran), vs2005's Normal x64 (VC++ 2005 Express has no x64 compiler), and Visual Studio 2026's Build menu (its
+Not tried (#4900): VS2005's and VS2010's IDEs themselves (only their build engines ran; VS.NET 2002's IDE was tried by the
+user on Windows XP and works), vs2005's Normal x64 (VC++ 2005 Express has no x64 compiler), and Visual Studio 2026's Build menu (its
 `devenv /build` is the same build).
