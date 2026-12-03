@@ -43,7 +43,7 @@ objects from the checked-in response file, link/gta_sa.rsp (link7.link_response,
 ever only for its layout's map (below). postlink.py's passes run on LINK's exe and map for the compact exe. LINK's
 own link is the original's layout, with no order taken from anything but the sources (#3750, #4475). In place of ld's map it
 writes the script's layout as ld's map has it (link7.write_layout) where that map would be, build/obj/gta_sa.map,
-which try-func.py, check-relocation.py, bss-order.py, data-coverage.py, link7.py and ide.py read, so they work after
+which try-func.py, bss-order.py, data-coverage.py, link7.py and ide.py read, so they work after
 either link. With --nonmatching, it's link7.py --nonmatching's link of the non-matching build by LINK, in
 build/link7/gta_sa_nonmatching.exe, in the object order of the matching build's layout, so a matching build (of
 either linker) has to have been made first. --ld links with GNU ld instead (until #4478 retires it), and
@@ -596,9 +596,8 @@ _pch_lock = threading.RLock()
 # hand-written asm in src/, for the few functions that were assembly in the original, assembled as asm/ is
 ASM = ".asm"
 LINKER = "i686-w64-mingw32-ld"
-# --link7: LINK 7.0 links instead of LINKER (link_with_link7, link_nonmatching_with_link7). main() sets it, so
-# check-relocation.py, which links through build.py for its moved link, keeps ld's link and its map; securom.py's
-# trial is LINK's (link7.link_response's name, #4478)
+# --link7: LINK 7.0 links instead of LINKER (link_with_link7, link_nonmatching_with_link7). main() sets it; securom.py's
+# trial and check-relocation.py's moved link are LINK's own (link7.link_response's name, #4478)
 LINK7 = False
 # the switch-over (#3736, #4477, ROADMAP.md Phase 2): True makes LINK 7.0 build.py's link, and --ld ld's again until
 # #4478 retires it; ide.py follows it. True since LINK's link matches with no order but the sources' (#4475)
@@ -1964,7 +1963,7 @@ def link_with_link7(files, placed):
     import link7
 
     # not for the link: the script's layout where ld's map would be, for the tools that read it (try-func.py,
-    # check-relocation.py ...), written before the link so that a failed link leaves no ld map of an earlier build
+    # bss-order.py ...), written before the link so that a failed link leaves no ld map of an earlier build
     script = link_with_ld(files, None, placed, True, True, run=False)
     left = link7.write_layout(script, REFERENCE_LINK[:-4] + ".map")
     if left:

@@ -56,7 +56,7 @@ these it needs Python 3.8 or later with `capstone`, `deps/`, and GNU ld.
 | `try-func.py` | Compiles a source file and compares its functions with the original's; `--accept`, `--draft`, `--equivalent`, `--dual`, `--all` |
 | `dual.py` | Compares a function SecuROM rewrote against the Steam exe's, with VC10 |
 | `vc10.py` | Runs VC10, for `dual.py` only |
-| `check-relocation.py` | Proves the game can move: links it with padding everywhere and compares |
+| `check-relocation.py` | Proves the game can move: links it by LINK with padding between its objects and compares |
 | `check-defaults.py` | Lints `src/`'s default arguments against Android's |
 | `check-build-tools.py` | Checks this file's groups (above) |
 | `verify-cache.py` | Checks the compile cache against fresh compiles |

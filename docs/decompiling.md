@@ -83,19 +83,27 @@ python3 tools/check-relocation.py       # proves the game can move, against the 
 python3 tools/playtest.py build/gta_sa_nonmatching.exe
 ```
 
-`check-relocation.py` links what the matching build links, from the same objects, with padding between files, so it
-leaves the drafts out and compiles every file without `NONMATCHING` (a file with a dual or equivalent function would
-otherwise take it, and Camera.h's draft-only members move ControllerConfig.cpp's numbers: 52fe10's arguments swap).
-SecuROM's dual and equivalent functions have no asm, so it runs the SecuROM pass on the moved exe as `build.py` does on
-its own: `securom.apply(..., moves=...)` finds each function where the moved map put it, re-assembles its code there,
-with the patched ranges moved along and the branches out going where their targets moved to, and writes
-`asm/securom/`'s bytes into the slot. It passes, with no byte it can't explain (2026-11-18, #3169). A pointer can run
+`check-relocation.py` links what the matching build links, from the same objects (build.py's, so it leaves the drafts
+out and every file is compiled without `NONMATCHING`: a file with a dual or equivalent function would otherwise take
+it, and Camera.h's draft-only members move ControllerConfig.cpp's numbers, 52fe10's arguments swap), with padding
+between them. Since #4478 it's LINK's link from link/gta_sa.rsp (`link7.link_response(name="moved", edit=...)`), with
+a padding object of ML's after each object from the first of cl's on: byte-aligned .text, .rdata, .data and .bss of
+0x40 to 0x1c0 bytes, multiples of 64 as D3DX's AMD SSE code is 64-aligned, each section's start a public label.
+RenderWare's and the libraries' members come after every object, so each archive's moves as one block. Addresses are
+mapped by the symbols both LINK maps have (public ones by name, static ones by name and object) and past each padding
+by its size (`padding_anchors`). SecuROM's dual and equivalent functions have no asm, so postlink.py's passes but the
+header run on the moved exe, the SecuROM pass among them: `link_layout` finds each function where LINK's map put it
+and sizes its code from build.py's objects, and the pass re-assembles it there, with the patched ranges moved along
+and the branches out going where their targets moved to, and writes `asm/securom/`'s bytes into the slot. It passes,
+with no byte it can't explain (2026-11-18, #3169; LINK's since 2026-12-03, #4478, which found CSkidmarks' loop ends
+and gScriptBanksLookup's indexed table that ld's paddings hadn't separated from their arrays). A pointer can run
 past the section of the symbol it's built from, and then it moves with that symbol, not with what's at the address it
 comes to: a loop's end one past its array (582804's `cmp esi, 8d0920`, the end of `RadarBlipSpriteFilenames`, where
 Radar.cpp's placed section starts), an array indexed from one element before its start (tag.cpp's `[a9a8b8 + eax*8]`),
 or an indexed operand whose index has a constant taken off it (`[edi*4 + 96a60c]` for `CGangWars::GangRatingStrength`
 at 96ab2c, `[ecx*2 + b724de]` for `CPad::TempKeyState`). So a pointer is explained if it moved by the shift of the
-symbol it's in or of one within 0x100 bytes of it, or 0x1000 bytes for an indexed operand's displacement.
+symbol it's in or of one within 0x100 bytes of it, or 0x2000 bytes for an indexed operand's displacement
+(gScriptBanksLookup's is 0x1c20 before it).
 
 Sections go wherever they fit here, so drafts can be any size. `--draft` can't tell what a function's references are
 from bytes that don't match, so the link stops at what's missing: add those to the source's file in `config/aliases/` by
@@ -4517,8 +4525,8 @@ matches (the function order, #3750):
   matching build (either link's) has to have been made first; the non-matching link doesn't touch that map.
 - *The switch* is `LINK7_BY_DEFAULT = True` in build.py (done, lk5, 2026-12-03, #4477, once `link7.py --matching`
   matched with no order but the sources', #4475); `--ld` links with ld then. ide.py follows it: its NonMatching
-  is `build.py --nonmatching` alone and needs no GNU ld. check-relocation.py's moved link calls `link_with_ld` without `main()`, so
-  it keeps ld; binutils stay for it. securom.py's trial is LINK's since #4478: `link7.link_response(compiled, name="securom")`
+  is `build.py --nonmatching` alone and needs no GNU ld. check-relocation.py's moved link is LINK's since #4478 (padding objects
+  in a copy of link/gta_sa.rsp). securom.py's trial is LINK's since #4478: `link7.link_response(compiled, name="securom")`
   links the sources compiled into its own folder from `link/gta_sa.rsp` as `build/link7/gta_sa_securom.exe`, and
   postlink.py's `link_layout` sizes each function's code from its map and those objects, as the pass in build.py does. report.yml ran `build.py --nonmatching --link7` and `build.py --link-only
   --link7` after the report on main, allowed to fail, until the switch, when they went. The gate `link7.py
