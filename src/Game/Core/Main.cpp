@@ -908,12 +908,23 @@ void FrontendIdle()
 
 void Idle(void *param)
 {
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame pacing (#4932, GTA_FIXES: docs/decompiling.md). GetCurrentTimeInMilleseconds is the time
+    // since the last CTimer::Update, not a clock, so PC's test below compares it with the previous frame's length:
+    // after a long frame it passes at once (the unsigned difference wraps), after a short one it waits that frame's
+    // length and MIN_FRAME_TIME more. The frames alternate, 1 ms and 15 ms with the frame limiter off (the follow
+    // camera then jumps 6 cm back and forth each frame, as its time step goes 0.05 and 0.75), 33 and 47 ms with it
+    // on (25 fps, not 30). Here every frame is at least MIN_FRAME_TIME long, as the wait means
+    while (CTimer::GetCurrentTimeInMilleseconds() < MIN_FRAME_TIME)
+        ;
+#else
     static uint32 lastTickTime;
     uint32 timeNow = CTimer::GetCurrentTimeInMilleseconds();
 
     while (CTimer::GetCurrentTimeInMilleseconds() - lastTickTime < MIN_FRAME_TIME)
         ;
     lastTickTime = CTimer::GetCurrentTimeInMilleseconds();
+#endif
 
     CTimer::Update();
 

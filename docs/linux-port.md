@@ -396,7 +396,13 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   (14 ms) that `GTASA_PORT_RATE` often shows. With the limiter on it makes PC's "30 fps" (`RS_DEFAULT_MAX_FPS`) 25:
   frames of 33 and 47 ms. And `CTimer::UpdateVariables` (5618d0) adds each frame's milliseconds to
   `m_snTimeInMilliseconds` (and the unclipped one) as whole milliseconds, so the clock loses the fraction of each:
-  4-5% slow at 130 fps, up to 1% at 25. Both are PC's, on Windows as here; not changed.
+  4-5% slow at 130 fps, up to 1% at 25. Both are PC's, on Windows as here. The clock is not changed; the wait is,
+  under `GTA_FIXES` (the ports' default, #4932, asked for by the user on 2026-12-03): every frame waits until
+  `MIN_FRAME_TIME` ms have gone since the timer's last update, so frames are 14-15 ms with the limiter off (about
+  70 fps, evenly spaced) and 33-34 ms with it on (30 fps). The alternation was what the user saw as the camera
+  flickering and lagging: `CCam::Process_FollowPed_SA`'s camera trails the player by an amount that depends on the
+  time step, so with time steps of 0.05 and 0.75 in turn it was 6 cm nearer and farther every frame.
+  `-DGTASA_FIXES=OFF` gives PC's pacing back.
 - `GTASA_PORT_RATE=1` prints, once a real second in play, the frame rate and how far the game's clock went
   (`CTimer::m_snTimeInMilliseconds`, clipped and unclipped) and the time step: a low frame rate and a slow clock look
   alike in play. Also the frames by length (under 2 ms, 2-14 ms, 14 ms or longer: `Idle`'s wait above) and the render
