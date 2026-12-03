@@ -3942,7 +3942,19 @@ void CTheScripts::Process()
 
     CommandsExecuted = 0;
     ScriptsUpdated = 0;
+#if defined(GTA_FIXES)
+    {
+        // A fix of PC's own frame-rate dependence (#4937, GTA_FIXES: docs/decompiling.md, as CTimer's clocks): the
+        // scripts' TIMERA and TIMERB count the frame's time step in whole milliseconds, so they lost each frame's
+        // fraction and ran slow at high frame rates. The fraction is carried to the next frame
+        static double TimeStepFraction;
+        double Milliseconds = (CTimer::GetTimeStepNonClipped() / TIMER_STEPS_PER_SECOND) * 1000.0 + TimeStepFraction;
+        TimeStep = (UInt32)Milliseconds;
+        TimeStepFraction = Milliseconds - TimeStep;
+    }
+#else
     TimeStep = CTimer::GetTimeElapsedInMillisecondsNonClipped();
+#endif
 
     UpsideDownCars.UpdateTimers();
 

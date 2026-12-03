@@ -38,6 +38,13 @@ static bool gTimerRunning;
 static uint64 oldTimerValue;
 static uint64 suspendTimerValue;
 TimerDefinition timerDef;
+#if defined(GTA_FIXES)
+// The fractions of a millisecond the clocks have still to add (#4937, UpdateVariables): m_snTimeInMilliseconds',
+// m_snTimeInMillisecondsNonClipped's and m_snTimeInMillisecondsPauseMode's
+static double gTimeFraction;
+static double gTimeFractionNonClipped;
+static double gTimeFractionPauseMode;
+#endif
 
 uint64 GetPerformanceTime()
 {
@@ -78,6 +85,9 @@ void CTimer::Initialise()
     gSuspendDepth = 0;
     gTimerRunning = false;
     game_FPS = 0.0f;
+#if defined(GTA_FIXES)
+    gTimeFraction = gTimeFractionNonClipped = gTimeFractionPauseMode = 0.0;
+#endif
 
     if (QueryPerformanceFrequency(&frequency))
     {
@@ -123,7 +133,17 @@ void CTimer::Update()
         timeElapsed *= ms_fTimeScale;
 
     oldTimerValue = time;
+#if defined(GTA_FIXES)
+    {
+        // as UpdateVariables' clocks: the fraction carried to the next frame
+        double pauseModeMilliseconds = timeElapsed / timerDef.millisecondRatio + gTimeFractionPauseMode;
+        uint32 wholeMilliseconds = (uint32)pauseModeMilliseconds;
+        gTimeFractionPauseMode = pauseModeMilliseconds - wholeMilliseconds;
+        m_snTimeInMillisecondsPauseMode += wholeMilliseconds;
+    }
+#else
     m_snTimeInMillisecondsPauseMode += (timeElapsed / timerDef.millisecondRatio);
+#endif
 
     if (m_UserPause || m_CodePause)
         timeElapsed = 0.0f;
@@ -146,10 +166,41 @@ void CTimer::UpdateVariables(float timeElapsed)
 {
     float millisecondsElapsed = (timeElapsed / timerDef.millisecondRatio);
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4937, GTA_FIXES: docs/decompiling.md). PC adds each frame's time to
+    // the clocks as whole milliseconds and drops the fraction: m_snTimeInMilliseconds by the conversion before the
+    // clamp, m_snTimeInMillisecondsNonClipped (and the pause-mode clock in Update) by the float sum's conversion back,
+    // which past 2^24 ms (4.7 hours) also rounds to the float's step. Movement goes by the time step and is right, but
+    // what the clocks drive (the time of day, script waits, timers) ran slow by the dropped fractions: 1% at 30 fps,
+    // 4% at 60, 10% at 300, 30% at 630. Each clock now keeps its fraction for the next frame and adds whole
+    // milliseconds as integers. m_snTimeInMilliseconds keeps PC's 300 ms clamp (a clamped frame's fraction goes with
+    // the rest of it); a pause (timeElapsed 0) adds nothing and keeps the fraction. The time step is unchanged.
+    {
+        double nonClippedMilliseconds = millisecondsElapsed + gTimeFractionNonClipped;
+        uint32 wholeMilliseconds = (uint32)nonClippedMilliseconds;
+        gTimeFractionNonClipped = nonClippedMilliseconds - wholeMilliseconds;
+        m_snTimeInMillisecondsNonClipped += wholeMilliseconds;
+    }
+    ms_fTimeStepNonClipped = millisecondsElapsed / 20.0f;
+
+    {
+        double clippedMilliseconds = millisecondsElapsed + gTimeFraction;
+        uint32 wholeMilliseconds = (uint32)clippedMilliseconds;
+        if (wholeMilliseconds > 300)
+        {
+            wholeMilliseconds = 300;
+            gTimeFraction = 0.0;
+        }
+        else
+            gTimeFraction = clippedMilliseconds - wholeMilliseconds;
+        m_snTimeInMilliseconds += wholeMilliseconds;
+    }
+#else
     m_snTimeInMillisecondsNonClipped += millisecondsElapsed;
     ms_fTimeStepNonClipped = millisecondsElapsed / 20.0f;
 
     m_snTimeInMilliseconds += MIN(300, (uint32)millisecondsElapsed);
+#endif
 
     if (ms_fTimeStepNonClipped < 0.01f && !m_UserPause && !m_CodePause && !CSpecialFX::bSnapShotActive)
         ms_fTimeStepNonClipped = 0.01f;

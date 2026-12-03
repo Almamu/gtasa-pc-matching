@@ -396,8 +396,10 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   (14 ms) that `GTASA_PORT_RATE` often shows. With the limiter on it makes PC's "30 fps" (`RS_DEFAULT_MAX_FPS`) 25:
   frames of 33 and 47 ms. And `CTimer::UpdateVariables` (5618d0) adds each frame's milliseconds to
   `m_snTimeInMilliseconds` (and the unclipped one) as whole milliseconds, so the clock loses the fraction of each:
-  4-5% slow at 130 fps, up to 1% at 25. Both are PC's, on Windows as here. The clock is not changed; the pacing is,
-  under `GTA_FIXES` (the ports' default, #4932, the user's choice on 2026-12-03): Display Setup's "Frame Limiter"
+  4-5% slow at 130 fps, up to 1% at 25. Both are PC's, on Windows as here, and both are fixed under `GTA_FIXES`. The
+  clocks (and the scripts' `TIMERA`/`TIMERB`) keep each frame's fraction for the next (#4937): 1000 ms of game clock a
+  real second at every frame limit, where PC's gave 990 at 30 fps, 960 at 60, 979 at 140, 895 at 300 and 697
+  uncapped (630 fps). The pacing (the ports' default, #4932, the user's choice on 2026-12-03): Display Setup's "Frame Limiter"
   picks a frame limit (25, 30, 60, 90, 120, 140, 300 fps or uncapped), and the main loop starts each frame 1000 /
   limit ms after the one before on `CLOCK_MONOTONIC` (a sleep, then a spin through the last millisecond or two);
   uncapped doesn't wait, nor does `Idle`. gta_sa.set keeps PC's on/off byte (on is 30, off any other limit), and the
