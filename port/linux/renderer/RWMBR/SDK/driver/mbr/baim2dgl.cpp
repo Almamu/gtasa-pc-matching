@@ -68,6 +68,19 @@ inline void SetupScreenSpaceProjection()
     emu_glPushMatrix();
     emu_glLoadIdentity();
 
+    // PC: a 2D vertex's screen z is D3D9's depth buffer value, 0 at the near plane and 1 at the far one (the device's
+    // zBufferNear and zBufferFar), where GL's clip space runs from -1 to 1: z is taken to 2z - 1, so it lands in the
+    // depth buffer as itself, as the 3D view's depths do (glFrustum's (z + 1) / 2). Without it a sprite drawn with the
+    // depth test on landed half way to the far plane from where the game put it (CSprite's ZBufferVal is D3D9's depth
+    // of its distance), so it hid behind nearer surfaces than PC's: the coronas of bollards and street lamps cut off by
+    // a straight line across the ground in front of them, or gone, as the camera turned (#4931). A millionth inside the
+    // range, so the 2D passes at the near screen z (the HUD, the post effects) stay off GL's near clip plane itself.
+    // RQMatrix's Scale3D multiplies from the left and Translate3D from the right (glScale and glTranslate both do from
+    // the right), so on the identity the scale comes first: z * 2i - 0.5 * 2i
+    const double inside = 1.0 - 1.0 / 1048576.0;
+    emu_glScaled(1.0, 1.0, 2.0 * inside);
+    emu_glTranslated(0.0, 0.0, -0.5);
+
     if (dgGGlobals.curCamera)
     {
         RwRaster *frameBuffer = RwCameraGetRaster(dgGGlobals.curCamera);
