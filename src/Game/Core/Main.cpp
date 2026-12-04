@@ -608,8 +608,21 @@ void RenderScene()
         RwCameraBeginUpdate(Scene.camera);
 
         CShadows::UpdateStaticShadows();
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): the static and stored shadows are drawn with the alpha test off. PC
+        // leaves it on, and the shadow functions set its reference to 0, so a pixel needs some alpha: the light patches
+        // the fires and the pickups store (SHAD_TYPE_ADDITIVE) carry their light in the colour, with a brightness, the
+        // vertices' alpha, of 0, so every pixel of them was thrown away and the glow on the ground never showed
+        void *alphaTestFunction;
+        RwRenderStateGet(rwRENDERSTATEALPHATESTFUNCTION, &alphaTestFunction);
+        RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, (void *)rwALPHATESTFUNCTIONALWAYS);
         CShadows::RenderStaticShadows();
         CShadows::RenderStoredShadows();
+        RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, alphaTestFunction);
+#else
+        CShadows::RenderStaticShadows();
+        CShadows::RenderStoredShadows();
+#endif
 
         RwCameraEndUpdate(Scene.camera);
         RwCameraSetNearClipPlane(Scene.camera, clipNearOld);
