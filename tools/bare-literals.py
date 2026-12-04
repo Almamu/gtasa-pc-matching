@@ -9,7 +9,8 @@ Each literal is put in one of #4452's categories by a heuristic on its line: `ar
 buffers, sizeof), `id` (a model, anim, sound, event, slot or index on the line), then `float` (mostly tuning) and `int`.
 
 Left out: comments, strings, preprocessor lines (so a #define's value), enum bodies, inline asm, `NAME = value` and
-`const` declarations (named in place), the scripts' positional `ScriptParams[n]`, shift counts, and the obvious
+`const` declarations (named in place), the scripts' positional `ScriptParams[n]` and their counts
+(`CollectParameters(n)`, `StoreParameters(n)`: a command's argument count), shift counts, and the obvious
 arithmetic (0, 1, 2, -1, 0.0, 0.5, 1.0, 2.0). Literals in brace initialisers are data tables, counted as `data` and
 left out of the totals. A literal on a line with a comment is also counted as `commented`: it may say why it's bare.
 
@@ -160,7 +161,7 @@ def scan(path):
                 continue
             if re.search(r"(^|[=(,?:<>+\-*/!&|])\s*-\s*$", before) and -v in TRIVIAL:
                 continue
-            if re.search(r"(<<|>>)=?\s*$", before) or re.search(r"\bScriptParams\s*\[\s*$", before):
+            if re.search(r"(<<|>>)=?\s*$", before) or re.search(r"\b(ScriptParams\s*\[|(Collect|Store)Parameters\s*\()\s*$", before):
                 continue
             if re.search(r"\b[A-Z][A-Z0-9_]{2,}\s*=\s*-?\s*$", before) or re.match(r"\s*(static\s+)?const\b", line):
                 continue

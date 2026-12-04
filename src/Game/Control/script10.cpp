@@ -106,7 +106,7 @@ void CRunningScript::ScriptTaskPickUpObject(Int32 CurrCommand)
     const uint8 nOrientateFlags = ScriptParams[6];
     const AnimationId nAnimId = ANIM_STD_NUM;
 
-    ReadTextLabelFromScript(AnimName, 24);
+    ReadTextLabelFromScript(AnimName, sizeof(AnimName));
     ReadTextLabelFromScript(AnimGroupName, SCRIPT_TEXT_LABEL16_LENGTH);
 
     bool bUseBlankId = false;
@@ -1529,7 +1529,7 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
         const float y = *(float *)&ScriptParams[1];
         const float z = *(float *)&ScriptParams[2];
         CVector vTarget(x, y, z);
-        ReadTextLabelFromScript(AnimName, 24);
+        ReadTextLabelFromScript(AnimName, sizeof(AnimName));
         ReadTextLabelFromScript(AnimGroupName, SCRIPT_TEXT_LABEL16_LENGTH);
         if (strcmp(AnimName, "NONE") != 0)
         {
@@ -1551,7 +1551,7 @@ Int8 CRunningScript::ProcessCommands1800To1899(Int32 CurrCommand)
     {
         CollectParameters(1);
         pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
-        ReadTextLabelFromScript(AnimName, 24);
+        ReadTextLabelFromScript(AnimName, sizeof(AnimName));
         ReadTextLabelFromScript(AnimGroupName, SCRIPT_TEXT_LABEL16_LENGTH);
         CollectParameters(3);
         float fBlendDelta = *(float *)&ScriptParams[0];
@@ -1791,17 +1791,17 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
         return 0;
     }
     case COMMAND_REQUEST_IPL:
-        ReadTextLabelFromScript(IPLName, 18);
+        ReadTextLabelFromScript(IPLName, sizeof(IPLName));
         IPLSlotIndex = CIplStore::FindIplSlot(IPLName);
         CIplStore::RequestIplAndIgnore(IPLSlotIndex);
         return 0;
     case COMMAND_REMOVE_IPL:
-        ReadTextLabelFromScript(IPLName, 18);
+        ReadTextLabelFromScript(IPLName, sizeof(IPLName));
         IPLSlotIndex = CIplStore::FindIplSlot(IPLName);
         CIplStore::RemoveIplAndIgnore(IPLSlotIndex);
         return 0;
     case COMMAND_REMOVE_IPL_DISCREETLY:
-        ReadTextLabelFromScript(IPLName, 18);
+        ReadTextLabelFromScript(IPLName, sizeof(IPLName));
         IPLSlotIndex = CIplStore::FindIplSlot(IPLName);
         CIplStore::RemoveIplWhenFarAway(IPLSlotIndex);
         return 0;

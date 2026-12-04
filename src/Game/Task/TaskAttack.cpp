@@ -2195,7 +2195,7 @@ bool CTaskSimpleUseGun::ControlGunMove(CVector2D *pMoveVec)
     // the minimum ramps by at least 25 fps's step (a time step of 50/25, 0.14), as at 25 fps; a stick under the
     // minimum still gives no move, and at 25 fps nothing changes
     if (CMaths::Abs(m_vecMoveCommand.x) + CMaths::Abs(m_vecMoveCommand.y) < USE_GUN_MIN_MOVE)
-        maxAccel = CMaths::Max(maxAccel, USE_GUN_MOVE_MAX_ACCEL * (TIMER_STEPS_PER_SECOND / 25.0f));
+        maxAccel = CMaths::Max(maxAccel, SIMULATION_PER_FRAME_AT_REFERENCE(USE_GUN_MOVE_MAX_ACCEL));
 #endif
     float diff = pMoveVec->y - m_vecMoveCommand.y;
     if (diff > maxAccel)

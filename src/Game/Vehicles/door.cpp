@@ -97,10 +97,9 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
     // shuts faster than DOOR_SLAM_SHUT_SPEED radians a frame, while the push it gets (the change in the car's velocity
     // over the frame) goes with the time step. So the faster the frame rate, the harder the damping and the faster in
     // radians a second a door has to shut to latch: at 100 fps a door that a turn swings shut and latches at 25 fps
-    // bounces off its frame and stays open. Here m_fAngVel is in radians per 2.0 of time step (1/25 s, PC's default
-    // frame limiter's rate, as #4799's rain), so damping is the factor to the power of the frames' share of that,
-    // the angle moves by that share of it, and the limits stay as they were: at 25 fps (fFrames 1) nothing changes
-    float fFrames = CTimer::GetTimeStep() / 2.0f;
+    // bounces off its frame and stays open. Here m_fAngVel is in radians per reference frame (SIMULATION_REFERENCE_FPS,
+    // 1/25 s, as #4799's rain), so damping is the factor to the power of the frames' share of that,
+    // the angle moves by that share of it, and the limits stay as they were: at 25 fps nothing changes
 #endif
 
     if (m_nDirn & DOOR_FLAG_SPRING)
@@ -117,7 +116,8 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
     else
     {
 #if defined(GTA_FIXES)
-        if (CMaths::Abs(fAngVel) > DOOR_SPEED_MIN_LIMIT * fFrames || CMaths::Abs(m_fAngVel) > DOOR_SPEED_MIN_LIMIT)
+        if (CMaths::Abs(fAngVel) > SIMULATION_PER_FRAME(DOOR_SPEED_MIN_LIMIT) ||
+            CMaths::Abs(m_fAngVel) > DOOR_SPEED_MIN_LIMIT)
 #else
         if (CMaths::Abs(fAngVel) > DOOR_SPEED_MIN_LIMIT || CMaths::Abs(m_fAngVel) > DOOR_SPEED_MIN_LIMIT)
 #endif
@@ -135,16 +135,16 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
     }
 #if defined(GTA_FIXES)
     else if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
-        m_fAngVel *= CMaths::Pow(DOOR_DAMP_RATE_BOAT, fFrames);
+        m_fAngVel *= SIMULATION_FACTOR_PER_FRAME(DOOR_DAMP_RATE_BOAT);
     else if (pVehicle->GetModelIndex() == MODEL_FIRELA)
     {
-        m_fAngVel *= CMaths::Pow(DOOR_DAMP_RATE_FIRETRUCK, fFrames);
+        m_fAngVel *= SIMULATION_FACTOR_PER_FRAME(DOOR_DAMP_RATE_FIRETRUCK);
         m_fAngVel -= m_fAngle * DOOR_SPRING_RATE_FIRETRUCK * CTimer::GetTimeStep();
     }
     else if (m_nDirn & DOOR_FLAG_BONNET)
-        m_fAngVel *= CMaths::Pow(DOOR_DAMP_RATE_BONNET, fFrames);
+        m_fAngVel *= SIMULATION_FACTOR_PER_FRAME(DOOR_DAMP_RATE_BONNET);
     else
-        m_fAngVel *= CMaths::Pow(DOOR_DAMP_RATE, fFrames);
+        m_fAngVel *= SIMULATION_FACTOR_PER_FRAME(DOOR_DAMP_RATE);
 #else
     else if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BOAT)
         m_fAngVel *= DOOR_DAMP_RATE_BOAT;
@@ -174,7 +174,7 @@ bool CDoor::Process(CVehicle *pVehicle, CVector &vecOldMoveSpeed, CVector &vecOl
     // fAngle isn't in the DWARF. Android has m_fAngle += m_fAngVel and compares m_fAngle below;
     // the original keeps the new angle on the x87 stack for the comparisons, as cl does only for a named float local
 #if defined(GTA_FIXES)
-    float fAngle = m_fAngle + m_fAngVel * fFrames;
+    float fAngle = m_fAngle + SIMULATION_PER_FRAME(m_fAngVel);
 #else
     float fAngle = m_fAngle + m_fAngVel;
 #endif

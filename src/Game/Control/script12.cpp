@@ -2605,7 +2605,7 @@ Int8 CRunningScript::ProcessCommands2400To2499(Int32 CurrCommand)
     {
         char ClothesTextureName[15];
         UInt32 HashKey;
-        ReadTextLabelFromScript(ClothesTextureName, 15);
+        ReadTextLabelFromScript(ClothesTextureName, sizeof(ClothesTextureName));
         HashKey = CKeyGen::GetUppercaseKey(ClothesTextureName);
         ScriptParams[0] = HashKey;
         StoreParameters(1);

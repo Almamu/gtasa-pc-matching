@@ -686,7 +686,7 @@ void CWeather::AddRain()
     // limiter's rate, so the default look is PC's), the fraction carried to the next frame: 0, 1 or more times a frame.
     // The streaks (RenderRainStreaks, a fixed number drawn each frame) are left as they are
     static float rainFramesDue;
-    rainFramesDue += CTimer::GetTimeStep() / 2.0f;
+    rainFramesDue += SIMULATION_PER_FRAME(1.0f);
     int32 rainFrames = (int32)rainFramesDue;
     rainFramesDue -= rainFrames;
     for (; rainFrames > 0; rainFrames--)

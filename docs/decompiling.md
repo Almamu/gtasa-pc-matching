@@ -120,6 +120,20 @@ object's own, and the function's other statics, which cl then numbers anew (`?CO
 name. A fix still can't add a function to a fully matching file for ld's link, as it places only the functions
 `config/` has; LINK's link takes it. A fix has to compile with every IDE's compiler (VC8, VC10 and current MSVC), not only clang and gcc.
 
+**Frame-rate fixes use one reference rate** (user, 2026-12-04). A fix of something PC does once a frame makes every
+frame rate behave as PC does at `SIMULATION_REFERENCE_FPS` (25 fps, PC's limiter's real rate), so at 25 fps nothing
+changes. `src/Game/Core/Timer.h` has it and its macros, under `GTA_FIXES`; never write a fix's own 25, 2.0, 50/25 or 40:
+
+| Macro | What it gives | For |
+|---|---|---|
+| `SIMULATION_PER_FRAME(amount)` | `amount` times this frame's share of a reference frame | an amount PC adds once a frame: a speed, a friction, a count (`rainFramesDue += SIMULATION_PER_FRAME(1.0f)`) |
+| `SIMULATION_FACTOR_PER_FRAME(factor)` | `factor` raised to that share | a factor PC multiplies by once a frame: a damping (`m_vecTurnSpeed *= SIMULATION_FACTOR_PER_FRAME(0.99f)`) |
+| `SIMULATION_PER_FRAME_AT_REFERENCE(amount)` | `amount` per time step times a reference frame's time steps | a floor or threshold that's one reference frame's worth |
+| `SIMULATION_NEW_REFERENCE_FRAME()` | whether this frame starts a new 40 ms of the game clock | something done once a frame, done 25 times a second instead |
+| `SIMULATION_REFERENCE_FRAMES()`, `SIMULATION_REFERENCE_TIME_STEP`, `SIMULATION_REFERENCE_FRAME_MS` | the share itself, a reference frame in time steps (2.0) and in milliseconds (40) | the forms the macros don't cover |
+
+They're macros, not inlines, so the matching builds' inline copies and counts don't move.
+
 The wiki's [Fixes](https://github.com/Almamu/gtasa-pc-matching/wiki/Fixes) page lists each fix with its symptom, cause, pull request and how it was checked, and
 [Port fixes](https://github.com/Almamu/gtasa-pc-matching/wiki/Port-fixes) lists the ports' own (`GTA_PORT`). A pull request adding a fix updates the wiki too.
 
