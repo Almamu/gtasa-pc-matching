@@ -7564,11 +7564,24 @@ bool CAutomobile::GetTowBarPos(CVector &vecResult, bool bGenericPosOk, CVehicle 
                 bUseMiscA = true;
         }
 
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): the Tug's tow bar is its CAR_MISC_B, as its model has no misc_a, so
+        // a vehicle with no CAR_MISC_A tows from its CAR_MISC_B. For the baggage trailers and the stairs PC's Tug had
+        // no tow bar when a trailer looked for one (CTrailer::ScanForTowLink), and the generic one behind its bounding
+        // box once linked
+        RwFrame *pTowBar = m_aCarNodes[CAR_MISC_A] ? m_aCarNodes[CAR_MISC_A] : m_aCarNodes[CAR_MISC_B];
+        if (bUseMiscA && pTowBar)
+        {
+            vecResult = RwFrameGetLTM(pTowBar)->pos;
+            return true;
+        }
+#else
         if (bUseMiscA && m_aCarNodes[CAR_MISC_A])
         {
             vecResult = RwFrameGetLTM(m_aCarNodes[CAR_MISC_A])->pos;
             return true;
         }
+#endif
 
         if (bGenericPosOk)
         {
