@@ -1778,8 +1778,8 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
 
         if (GetMatrix().GetUp().z > 0.0f || speedSqr > 0.3f)
         {
-            // the front bumper's hit spreads to what's behind it, one bit each: 1 the bonnet, 2 the windscreen, 4 the
-            // left wing, 8 the right wing (none set: only the piece hit takes damage)
+            // the front bumper's hit spreads to what's behind it, one DAMAGE_CHOICE_* bit each (none set: only the
+            // piece hit takes damage)
             uint32 nDamageChoices = 0;
             float fSideForce = 0.0f;
             float fSideOffset = 0.0f;
@@ -1796,10 +1796,10 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
 
                 if (fSideOffset > 0.7f ||
                     (fSideOffset > 0.5f && fSideForce < -0.5f && fImpulse > FRONT_DAMAGE_MAG_MIN_WING * m_fMass))
-                    nDamageChoices = 8;
+                    nDamageChoices = DAMAGE_CHOICE_FRONT_RIGHT_WING;
                 else if (fSideOffset < -0.7f ||
                          (fSideOffset < -0.5f && fSideForce > 0.5f && fImpulse > FRONT_DAMAGE_MAG_MIN_WING * m_fMass))
-                    nDamageChoices = 4;
+                    nDamageChoices = DAMAGE_CHOICE_FRONT_LEFT_WING;
 
                 if (Damage.GetPanelStatus(FRONT_BUMPER) >= DT_PANEL_BASHED &&
                     (fImpulse > FRONT_DAMAGE_MAG_MIN_BONNET * m_fMass ||
@@ -1809,16 +1809,16 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
                      // apart. Android's order folds the mask into `test al, 3` (1570 bytes off), and the original masks
                      // the int and tests the byte (`and eax, 3; test al, al`); `!(0 != (...))` gives the same bytes
                      (weaponType < WEAPONTYPE_LAST_WEAPONTYPE && 0 == (CGeneral::GetRandomNumber() & 3))))
-                    nDamageChoices |= 1;
+                    nDamageChoices |= DAMAGE_CHOICE_BONNET;
                 if (Damage.GetPanelStatus(FRONT_BUMPER) >= DT_PANEL_BASHED2 &&
                     fImpulse > FRONT_DAMAGE_MAG_MIN_WSCREEN * m_fMass)
-                    nDamageChoices |= 2;
+                    nDamageChoices |= DAMAGE_CHOICE_WINDSCREEN;
 
                 if (nDamageChoices == 0)
                     break;
 
             case COLPOINT_PIECETYPE_BONNET:
-                if (nDamageChoices == 0 || (nDamageChoices & 1))
+                if (nDamageChoices == 0 || (nDamageChoices & DAMAGE_CHOICE_BONNET))
                 {
                     Damage.ApplyDamage(this, CT_DOOR_BONNET, fImpulse * fPanelDamageMultiplier,
                                        pHandling->fCollisionDamageMultiplier);
@@ -1827,7 +1827,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
                     break;
 
             case COLPOINT_PIECETYPE_FRONTLEFTWING:
-                if (nDamageChoices == 0 || (nDamageChoices & 4))
+                if (nDamageChoices == 0 || (nDamageChoices & DAMAGE_CHOICE_FRONT_LEFT_WING))
                 {
                     Damage.ApplyDamage(this, CT_PANEL_FRONT_LEFT, fImpulse * fPanelDamageMultiplier,
                                        pHandling->fCollisionDamageMultiplier);
@@ -1836,7 +1836,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
                     break;
 
             case COLPOINT_PIECETYPE_FRONTRIGHTWING:
-                if (nDamageChoices == 0 || (nDamageChoices & 8))
+                if (nDamageChoices == 0 || (nDamageChoices & DAMAGE_CHOICE_FRONT_RIGHT_WING))
                 {
                     Damage.ApplyDamage(this, CT_PANEL_FRONT_RIGHT, fImpulse * fPanelDamageMultiplier,
                                        pHandling->fCollisionDamageMultiplier);
@@ -1845,7 +1845,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
                     break;
 
             case COLPOINT_PIECETYPE_WINDSCREEN:
-                if (nDamageChoices == 0 || (nDamageChoices & 2))
+                if (nDamageChoices == 0 || (nDamageChoices & DAMAGE_CHOICE_WINDSCREEN))
                 {
                     Damage.ApplyDamage(this, CT_PANEL_WINDSCREEN, fImpulse * fPanelDamageMultiplier,
                                        pHandling->fCollisionDamageMultiplier);
@@ -1861,21 +1861,21 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
                 fSideOffset = DotProduct(*pVecDamagePos - GetPosition(), GetMatrix().GetRight());
                 fSideOffset /= GetColModel().GetBoundBox().m_vecMax.x;
 
-                // the rear bumper's spread: 0x10 the boot, 0x20 the rear left door, 0x40 the rear right door (vans)
+                // the rear bumper's spread: the boot, and a van's rear doors
                 if (m_nVehicleFlags.bIsVan && fSideOffset > 0.1f && fImpulse > FRONT_DAMAGE_MAG_MIN_WING * m_fMass)
-                    nDamageChoices = 0x40;
+                    nDamageChoices = DAMAGE_CHOICE_REAR_RIGHT_DOOR;
                 else if (m_nVehicleFlags.bIsVan && fSideOffset < -0.1f &&
                          fImpulse > FRONT_DAMAGE_MAG_MIN_WING * m_fMass)
-                    nDamageChoices = 0x20;
+                    nDamageChoices = DAMAGE_CHOICE_REAR_LEFT_DOOR;
 
                 if (Damage.GetPanelStatus(REAR_BUMPER) < DT_PANEL_BASHED2)
-                    nDamageChoices |= 0x10;
+                    nDamageChoices |= DAMAGE_CHOICE_BOOT;
 
                 if (nDamageChoices == 0)
                     break;
 
             case COLPOINT_PIECETYPE_TRUNK:
-                if (nDamageChoices == 0 || (nDamageChoices & 0x10))
+                if (nDamageChoices == 0 || (nDamageChoices & DAMAGE_CHOICE_BOOT))
                 {
                     Damage.ApplyDamage(this, CT_DOOR_BOOT, fImpulse * fPanelDamageMultiplier,
                                        pHandling->fCollisionDamageMultiplier);
@@ -1884,7 +1884,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
                     break;
 
             case COLPOINT_PIECETYPE_REARLEFTDOOR:
-                if (nDamageChoices == 0 || (nDamageChoices & 0x20))
+                if (nDamageChoices == 0 || (nDamageChoices & DAMAGE_CHOICE_REAR_LEFT_DOOR))
                 {
                     Damage.ApplyDamage(this, CT_DOOR_REAR_LEFT, fImpulse * fPanelDamageMultiplier,
                                        pHandling->fCollisionDamageMultiplier);
@@ -1893,7 +1893,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
                     break;
 
             case COLPOINT_PIECETYPE_REARRIGHTDOOR:
-                if (nDamageChoices == 0 || (nDamageChoices & 0x40))
+                if (nDamageChoices == 0 || (nDamageChoices & DAMAGE_CHOICE_REAR_RIGHT_DOOR))
                 {
                     Damage.ApplyDamage(this, CT_DOOR_REAR_RIGHT, fImpulse * fPanelDamageMultiplier,
                                        pHandling->fCollisionDamageMultiplier);
@@ -3223,7 +3223,7 @@ void CAutomobile::ProcessControl()
             {
                 ratio = 1.0f - m_fSuspensionLength[i] / m_fLineLength[i];
                 m_aWheelRatios[i] = (m_aWheelRatios[i] - ratio) / (1.0f - ratio);
-            } while (++i < 4);
+            } while (++i < MAX_WHEELS);
         }
 
         CVector aWheelSpeeds[MAX_WHEELS];
@@ -3961,9 +3961,9 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
         CPhysical::ProcessControl();
         CCarCtrl::UpdateCarOnRails(this);
 
-        nNoOfContactWheels = 4;
+        nNoOfContactWheels = MAX_WHEELS;
         m_nDriveWheelsOnGroundLastFrame = m_nDriveWheelsOnGround;
-        m_nDriveWheelsOnGround = 4;
+        m_nDriveWheelsOnGround = MAX_WHEELS;
 
         pHandling->Transmission.CalculateGearForSimpleCar(AutoPilot.ActualSpeed / 50.0f, m_nCurrentGear);
         float wheelRot = ProcessWheelRotation(WS_ROLLING, GetMatrix().GetForward(), m_vecMoveSpeed, 0.35f);
