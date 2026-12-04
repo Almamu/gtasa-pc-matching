@@ -25,6 +25,11 @@ typedef struct
 // the mission audio slots the scripts load sounds into (m_MissionSlotSettings). Real name unknown: Android has the
 // literal
 #define NUM_MISSION_AUDIO_SLOTS 4  // real name unknown
+// the first two hold a line of dialogue each (PlayLoadedMissionAudio); the other two a sound bank each, in
+// SND_BANK_SLOT_MISSION3 and SND_BANK_SLOT_MISSION4, whose sounds PlayMissionBankSound plays (Android has the literals)
+#define NUM_MISSION_DIALOGUE_SLOTS 2  // real name unknown
+#define MISSION_AUDIO_BANK_SLOT_1 2  // real name unknown
+#define MISSION_AUDIO_BANK_SLOT_2 3  // real name unknown
 
 class CAEScriptAudioEntity : public CAEAudioEntity
 {
