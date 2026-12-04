@@ -633,7 +633,9 @@ void RQ_Command_rqTargetCreate(char *&qData)
                         VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT,
                     VK_IMAGE_ASPECT_COLOR_BIT, &swizzle);
     if (!target->GetSharedDepth() && target->GetDepthType() != TDT_None)
-        vk::CreateImage(target->depth, width, height, 1, vk::depthFormat, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,
+        // cleared below by vkCmdClearDepthStencilImage, a transfer: VK_IMAGE_USAGE_TRANSFER_DST_BIT (#4719)
+        vk::CreateImage(target->depth, width, height, 1, vk::depthFormat,
+                        VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT,
                         VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT);
     vk::EndRendering();
     vk::Transition(texture->image, VK_IMAGE_LAYOUT_GENERAL);

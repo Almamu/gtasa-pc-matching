@@ -832,9 +832,18 @@ void CPostEffects::Render()
 
         fXoffsetFactor = gfWaterGreen / fWaterGreenMax;
 
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): the ripple has as many waves on the screen at every resolution.
+        // UnderWaterRipple's sine runs over the screen's rows in pixels, so at a higher resolution the same frequency
+        // made more, finer waves; the frequency is scaled down by the screen's height against 480
+        UnderWaterRipple(col, m_xoffset * fXoffsetFactor * HUD_MULT_X,
+                         m_yoffset * HUD_MULT_Y, m_waterStrength, m_waterSpeed,
+                         m_waterFreq / (SCREEN_HEIGHT / DEFAULT_SCREEN_HEIGHT));
+#else
         UnderWaterRipple(col, m_xoffset * fXoffsetFactor * HUD_MULT_X,
                          m_yoffset * HUD_MULT_Y, m_waterStrength, m_waterSpeed,
                          m_waterFreq);
+#endif
     }
     else
         gfWaterGreen = 0.0f;

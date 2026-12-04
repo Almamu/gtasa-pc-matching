@@ -435,6 +435,18 @@ void CClouds::RenderHorizon()
     specularLight.Direction.z = dir.z;
 
     // PC D3D9: also Type D3DLIGHT_DIRECTIONAL, Range 1000, Falloff 0, Attenuation0 1, which a directional light doesn't use
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent; this part by aap): no diffuse or ambient from the specular light, as PC's
+    // pipeline under GTA_FIXES (src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp has the cause)
+    specularLight.Diffuse.red = 0.0f;
+    specularLight.Diffuse.green = 0.0f;
+    specularLight.Diffuse.blue = 0.0f;
+    specularLight.Diffuse.alpha = 1.0f;
+    specularLight.Ambient.red = 0.0f;
+    specularLight.Ambient.green = 0.0f;
+    specularLight.Ambient.blue = 0.0f;
+    specularLight.Ambient.alpha = 1.0f;
+#else
     specularLight.Diffuse.red = 0.25f;
     specularLight.Diffuse.green = 0.25f;
     specularLight.Diffuse.blue = 0.25f;
@@ -443,6 +455,7 @@ void CClouds::RenderHorizon()
     specularLight.Ambient.green = 0.75f;
     specularLight.Ambient.blue = 0.75f;
     specularLight.Ambient.alpha = 1.0f;
+#endif
     specularLight.Specular.red = 0.65f;
     specularLight.Specular.green = 0.65f;
     specularLight.Specular.blue = 0.65f;

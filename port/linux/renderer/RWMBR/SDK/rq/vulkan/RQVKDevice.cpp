@@ -940,7 +940,7 @@ void BeginRendering()
     if (depth)
         depth->recorded = vkFrameSerial;
     VkRenderingAttachmentInfo colorAttachment = {VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO};
-    colorAttachment.imageView = color->view;
+    colorAttachment.imageView = color->attachmentView ? color->attachmentView : color->view;
     colorAttachment.imageLayout = VK_IMAGE_LAYOUT_GENERAL;
     colorAttachment.loadOp = VK_ATTACHMENT_LOAD_OP_LOAD;
     colorAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
@@ -1111,6 +1111,16 @@ bool CreateImage(VKImage &image, unsigned width, unsigned height, unsigned mips,
     view.subresourceRange.levelCount = mips;
     view.subresourceRange.layerCount = 1;
     Check(vkCreateImageView(device, &view, NULL, &image.view), "vkCreateImageView");
+    // an attachment's view must have the identity swizzle (VUID-VkRenderingInfo-colorAttachmentCount-09479): a render
+    // target sampled through a swizzle (the 565 target's alpha of 1) is drawn to through a second view without it
+    image.attachmentView = VK_NULL_HANDLE;
+    if (swizzle && (usage & VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT) &&
+        (swizzle->r != VK_COMPONENT_SWIZZLE_IDENTITY || swizzle->g != VK_COMPONENT_SWIZZLE_IDENTITY ||
+         swizzle->b != VK_COMPONENT_SWIZZLE_IDENTITY || swizzle->a != VK_COMPONENT_SWIZZLE_IDENTITY))
+    {
+        view.components = VkComponentMapping();
+        Check(vkCreateImageView(device, &view, NULL, &image.attachmentView), "vkCreateImageView");
+    }
     image.format = format;
     image.aspect = aspect;
     image.layout = VK_IMAGE_LAYOUT_UNDEFINED;
@@ -1127,10 +1137,13 @@ void DestroyImage(VKImage &image)
 {
     VkImage handle = image.image;
     VkImageView view = image.view;
+    VkImageView attachmentView = image.attachmentView;
     VKAllocation memory = image.memory;
     if (handle)
-        Defer([handle, view, memory]() mutable {
+        Defer([handle, view, attachmentView, memory]() mutable {
             vkDestroyImageView(device, view, NULL);
+            if (attachmentView)
+                vkDestroyImageView(device, attachmentView, NULL);
             vkDestroyImage(device, handle, NULL);
             FreeMemory(memory);
         });
@@ -1504,6 +1517,9 @@ bool Open()
     enabled.textureCompressionBC = features.textureCompressionBC;
     VkPhysicalDeviceVulkan13Features features13 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES};
     features13.dynamicRendering = VK_TRUE;
+    // the Windows exe's precompiled SPIR-V (tools/vkspirv.py, glslc --target-env=vulkan1.3) turns GLSL's discard into
+    // OpDemoteToHelperInvocation, which needs this feature on; every Vulkan 1.3 device has it (#4719)
+    features13.shaderDemoteToHelperInvocation = VK_TRUE;
     const char *deviceExtensions[3] = {VK_KHR_SWAPCHAIN_EXTENSION_NAME, VK_KHR_PUSH_DESCRIPTOR_EXTENSION_NAME};
     // the window's own, when the device has it (the Windows exe's VK_EXT_full_screen_exclusive, #4766)
     const char *windowExtensionName = PortWindowVulkanDeviceExtension();

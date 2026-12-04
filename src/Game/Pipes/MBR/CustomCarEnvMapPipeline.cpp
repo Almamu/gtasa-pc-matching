@@ -940,6 +940,21 @@ void CClouds::RenderHorizon()
     specularLight.Direction.z = dir.z;
 
     specularLight.Type = D3DLIGHT_DIRECTIONAL;
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent; this part by aap): the specular pass's light adds only specular, no diffuse
+    // or ambient. CustomPipeRenderCB turns it on for every mesh with a specular map, on top of the world's lights, and
+    // its 0.25 diffuse and 0.75 ambient lit those parts of a vehicle (its paint, mostly) again: the sun's directional
+    // light a second time (once timecyc.dat's directional multiplier is read as 1.0, #5094), and an ambient term far
+    // above the timecycle's at night. 0.0 for both, alpha kept at 1.0.
+    specularLight.Diffuse.r = 0.0f;
+    specularLight.Diffuse.g = 0.0f;
+    specularLight.Diffuse.b = 0.0f;
+    specularLight.Diffuse.a = 1.0f;
+    specularLight.Ambient.r = 0.0f;
+    specularLight.Ambient.g = 0.0f;
+    specularLight.Ambient.b = 0.0f;
+    specularLight.Ambient.a = 1.0f;
+#else
     specularLight.Diffuse.r = 0.25f;
     specularLight.Diffuse.g = 0.25f;
     specularLight.Diffuse.b = 0.25f;
@@ -948,6 +963,7 @@ void CClouds::RenderHorizon()
     specularLight.Ambient.g = 0.75f;
     specularLight.Ambient.b = 0.75f;
     specularLight.Ambient.a = 1.0f;
+#endif
     specularLight.Specular.r = 0.65f;
     specularLight.Specular.g = 0.65f;
     specularLight.Specular.b = 0.65f;
