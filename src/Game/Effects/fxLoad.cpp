@@ -16,7 +16,9 @@
 // effects.fxp's version numbers: each `version >` or `>=` test below is the file version a line was added in (100 to
 // 109), and FxInfoManager_c::Load's `version >= 0.7` the version of the info blocks' own layout; they're the format's
 // numbers and stay as they are. The text buffers are sized for a line's label (32) and a name or path (128, 64 for a
-// texture's mask name)
+// texture's mask name). A primitive's textures are textureInfo[0] to [3] (m_texturePtr to m_texturePtr4, the last three
+// from version 102), and its matrix the FX_NUM_MATRIX_VALUES values read in order into matTemp; both are written by
+// position, as Android's fxLoad.cpp writes them (#4452)
 bool8 FxSystemBP_c::Load(char *filename, s_native fileId, int32 version)
 {
     char lineBuff[FX_LINE_LENGTH];
@@ -803,6 +805,7 @@ bool8 FxManager_c::LoadFxProject(char *filename)
     strcpy(txdFilename, filename);
     int32 len = (int32)strlen(txdFilename);
 
+    // "PC.txd" over the name's ".fxp" (its last 4 characters) and on past it
     txdFilename[len - 4] = 'P';
     txdFilename[len - 3] = 'C';
     txdFilename[len - 2] = '.';
