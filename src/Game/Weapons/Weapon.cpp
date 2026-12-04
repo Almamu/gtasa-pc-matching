@@ -3255,7 +3255,14 @@ float CWeapon::TargetWeaponRangeMultiplier(CEntity *pTarget, CEntity *pOwner)
         if (pTarget->GetType() == ENTITY_TYPE_PED)
         {
             CPed *pPed = (CPed *)pTarget;
+#if defined(GTA_FIXES)
+            // Fix from SilentPatch (MIT, by Silent): enemies became too accurate after the player had been in a car.
+            // m_pMyVehicle stays set after the ped gets out (it's the last car), so a ped on foot still counted as in
+            // a car and the shooter's range was tripled; only a ped who is in the car counts now
+            if (pPed->m_nPedFlags.bInVehicle && pPed->m_pMyVehicle)
+#else
             if (pPed->m_pMyVehicle)
+#endif
             {
                 if (pPed->m_pMyVehicle->GetBaseVehicleType() != VEHICLE_TYPE_BIKE)
                     return 3.0f;
