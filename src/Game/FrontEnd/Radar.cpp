@@ -2579,6 +2579,21 @@ void CRadar::DrawBlips()
                 radarPt, CVector2D(CVector(FrontEndMenuManager.m_field70, FrontEndMenuManager.m_field74, 0.0f)));
             LimitRadarPoint(radarPt);
             TransformRadarPointToScreenSpace(screenPt, radarPt);
+#if defined(GTA_FIXES)
+            // Fix from SilentPatch (MIT, by Silent): the map screen's cursor is clamped to the map and scales to the
+            // resolution. screenPt is on the 640 x 448 screen here, but LimitToMap clamps a point on this one (its
+            // other callers scale theirs first), so at any other resolution the bounds were the wrong size for the
+            // point and moved the cross away from the place picked; its lines were 2 pixels wide at every resolution
+            screenPt.x *= HUD_MULT_X;
+            screenPt.y *= HUD_MULT_Y;
+            LimitToMap(&screenPt.x, &screenPt.y);
+            CSprite2d::DrawRect(
+                CRect(screenPt.x - SCALE_HUD_X(1.0f), 0.0f, screenPt.x + SCALE_HUD_X(1.0f), RsGlobal.screenHeight),
+                HudColour.GetRGBA(HUD_COLOUR_YELLOW));
+            CSprite2d::DrawRect(
+                CRect(0.0f, screenPt.y - SCALE_HUD_Y(1.0f), RsGlobal.screenWidth, screenPt.y + SCALE_HUD_Y(1.0f)),
+                HudColour.GetRGBA(HUD_COLOUR_YELLOW));
+#else
             LimitToMap(&screenPt.x, &screenPt.y);
             CSprite2d::DrawRect(
                 CRect(SCALE_HUD_X(screenPt.x) - 1.0f, 0.0f, SCALE_HUD_X(screenPt.x) + 1.0f, RsGlobal.screenHeight),
@@ -2586,6 +2601,7 @@ void CRadar::DrawBlips()
             CSprite2d::DrawRect(
                 CRect(0.0f, SCALE_HUD_Y(screenPt.y) - 1.0f, RsGlobal.screenWidth, SCALE_HUD_Y(screenPt.y) + 1.0f),
                 HudColour.GetRGBA(HUD_COLOUR_YELLOW));
+#endif
         }
     }
 

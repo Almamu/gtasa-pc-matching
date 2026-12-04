@@ -676,8 +676,16 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
     CFont::SetBackground(false, false);
     CFont::SetProportional(true);
     CFont::SetOrientation(FO_LEFT);
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): the menus' text wraps scale to the resolution. PC keeps a 10-pixel
+    // margin at each side (40 at the right under a subtitle) at every resolution, where the menus are laid out
+    // on the 640-wide screen and scaled (StretchX), so at a higher resolution the lines ran nearer the edges
+    CFont::SetWrapx(RsGlobal.screenWidth - StretchX(10.0f));
+    CFont::SetRightJustifyWrap(StretchX(10.0f));
+#else
     CFont::SetWrapx(RsGlobal.screenWidth - 10);
     CFont::SetRightJustifyWrap(10.0f);
+#endif
     CFont::SetCentreSize(RsGlobal.screenWidth);
 
     switch (CurrentScreen)
@@ -710,7 +718,12 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
 
     if (aScreens[CurrentScreen].m_aEntries[0].m_nAction == MENU_SUBTITLE)
     {
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): the subtitle's wrap scales to the resolution, as above
+        CFont::SetWrapx(RsGlobal.screenWidth - StretchX(40.0f));
+#else
         CFont::SetWrapx(RsGlobal.screenWidth - 40);
+#endif
         CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
         CFont::SetScaleLang(StretchX(0.7f * 0.7f), StretchY(1.2f));
         CFont::SetOrientation(FO_LEFT);
@@ -759,8 +772,14 @@ void CMenuManager::DrawStandardMenus(bool8 DrawingCurrentScreen)
             break;
         }
         CFont::PrintString(StretchX(MENU_SUBTITLE_X), StretchY(MENU_SUBTITLE_Y), pMainString);
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): the wraps scale to the resolution, as above
+        CFont::SetWrapx(RsGlobal.screenWidth - StretchX(10.0f));
+        CFont::SetRightJustifyWrap(StretchX(10.0f));
+#else
         CFont::SetWrapx(RsGlobal.screenWidth - 10);
         CFont::SetRightJustifyWrap(10.0f);
+#endif
     }
 
     if (CurrentScreen == SCR_CONTROLLER_REDEFINE)
@@ -1844,7 +1863,13 @@ void CMenuManager::PrintMap()
                  !CPad::GetPad(CurrentPadInUse)->GetLeftMouseButtonOn()))
             {
                 CFont::SetFontStyle(FO_FONT_STYLE_HEADING);
+#if defined(GTA_FIXES)
+                // Fix from SilentPatch (MIT, by Silent): the area name may run to the screen's right edge.
+                // PC wraps it at x 640 in pixels, the 640-wide screen's edge but not this one's
+                CFont::SetWrapx(RsGlobal.screenWidth);
+#else
                 CFont::SetWrapx(DEFAULT_HUD_WIDTH);
+#endif
                 CFont::SetDropColor(CRGBA(0, 0, 0, 255));
                 CFont::SetScale(StretchX(0.8f), StretchY(0.8f));
                 CFont::SetColor(CRGBA(225, 225, 225, 255));
@@ -1862,8 +1887,15 @@ void CMenuManager::PrintMap()
                 DrawWindow(CRect(StretchX(95.0f), StretchY(100.0f), StretchX(555.0f), y_bottom), "FE_MLG", 0,
                            CRGBA(0, 0, 0, 190), SWIRLS_BOTH, true);
 
+#if defined(GTA_FIXES)
+                // Fix from SilentPatch (MIT, by Silent): the legend's wraps scale to the resolution, as the
+                // legend's window (StretchX) does; PC's were pixels
+                CFont::SetWrapx(RsGlobal.screenWidth - StretchX(40.0f));
+                CFont::SetRightJustifyWrap(StretchX(84.0f));
+#else
                 CFont::SetWrapx(RsGlobal.screenWidth - 40);
                 CFont::SetRightJustifyWrap(84.0f);
+#endif
                 CFont::SetDropShadowPosition(1);
                 CFont::SetDropColor(CRGBA(0, 0, 0, 255));
                 CFont::SetOrientation(FO_LEFT);
@@ -1899,8 +1931,15 @@ void CMenuManager::PrintMap()
     if (status && m_field30 >= 0)
         CMenuSystem::Process(m_field30);
     DisplayingMap = false;
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): the wraps put back for the menus scale to the resolution, as
+    // DrawStandardMenus' do
+    CFont::SetWrapx(RsGlobal.screenWidth - StretchX(10.0f));
+    CFont::SetRightJustifyWrap(StretchX(10.0f));
+#else
     CFont::SetWrapx(RsGlobal.screenWidth - 10);
     CFont::SetRightJustifyWrap(10.0f);
+#endif
     if (InOptionsMenu)
     {
         if (m_field30 >= 0)
