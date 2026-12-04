@@ -996,7 +996,16 @@ VKSlice Allocate(VkDeviceSize size, VkDeviceSize alignment)
     }
 }
 
-void DeferRun(DeferredBase *deferred) { frames[frameIndex].deletes.push_back(deferred); }
+// Between a frame's submission and the next frame's first command (frameIndex already the next frame's: Present's
+// MakeBackBuffer after a mode change, a texture or buffer the game deletes after the swap), what's destroyed may be in
+// the frame just submitted, which is still on the GPU. Its delete waits for that frame's fence, not for the next
+// frame's slot, whose BeginFrame runs its deletes after the fence of the frame before (#4719: the validation layer's
+// "in use by VkCommandBuffer" on vkDestroyImageView and vkDestroyBuffer; the HD 630's VK_ERROR_DEVICE_LOST after the
+// first mode change)
+void DeferRun(DeferredBase *deferred)
+{
+    frames[recording ? frameIndex : (frameIndex + FRAMES - 1) % FRAMES].deletes.push_back(deferred);
+}
 
 void SubmitAndWait()
 {
