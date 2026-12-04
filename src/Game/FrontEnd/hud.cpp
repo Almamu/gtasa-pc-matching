@@ -2323,7 +2323,15 @@ void CHud::DrawCrossHairs()
     if (bOrig1stPersonMode || bExtraCrossHairMode || CTheScripts::bDrawCrossHair != SCRIPT_CROSSHAIR_OFF)
     {
         RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): the crosshairs leave the depth writes as Render2dStuff set them (off).
+        // PC turned them off here and back on at the end, so the HUD drawn after a crosshair had them on, and with
+        // writes on and the test off RenderWare's D3D9 driver turns the depth buffer on (D3DRS_ZENABLE, compare
+        // ALWAYS): the weapon icon, a sprite at the depth of a point 1 unit away, is then clipped once the near clip
+        // is past 1 (the jet pack's 2, an aircraft's up to 5), so it vanished while aiming there
+#else
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+#endif
 
         if (bExtraCrossHairMode && (TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_AIMWEAPON ||
                                     TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_AIMWEAPON_FROMCAR ||
@@ -2474,13 +2482,17 @@ void CHud::DrawCrossHairs()
                                             fSizex * 0.5f, fSizey * 0.5f, 255, 255, 255, 255, 0.01f, 255, true,
                                             true);
 
+#if !defined(GTA_FIXES) // GTA_FIXES: the depth writes stay off (the fix at the top of this block)
                 RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
+#endif
             }
         }
 
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
+#if !defined(GTA_FIXES) // GTA_FIXES: the depth writes stay off (the fix at the top of this block)
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
+#endif
     }
 }
 

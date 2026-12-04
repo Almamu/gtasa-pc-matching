@@ -24,6 +24,12 @@
 
 #include "../RwStuff/NodeNamePlugin.h"
 
+// The numbers left bare in this file (#4452) are Android's literals too: the material name prefixes' lengths for
+// strncmp ("remap", "windscreen", "toprotor", "rearrotor"), name buffers, the four car colours by index (ms_currentCol,
+// m_lastCol, m_possibleColours: primary to quaternary, as VEHICLE_MATCOL_* test them), the four lights and wheels, the
+// passenger seats' counts (a coach or bus's 8, three doors for an unknown model), gStoredMaterials' room, the
+// environment map's 60 degrees and full alpha
+
 int8 CVehicleModelInfo::ms_compsToUse[2] = {-2, -2};
 
 // The original's .bss (b4dbe8-b4e6d8) is the plain definitions reversed, gStoredMaterials to ms_numWheelUpgrades, then
@@ -784,6 +790,14 @@ RwObject *CVehicleModelInfo::CreateInstance()
     {
         ms_compsUsed[0] = -1;
         ms_compsUsed[1] = -1;
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): the extras asked for (SetComponentsToUse: a stored car, a script) are
+        // used up by a model with none too. ChooseComponent and ChooseSecondComponent take the request back only when
+        // they run, so PC kept it for the next vehicle with extras, which got the wrong ones or none: taxis with no
+        // light, bikes with no engine
+        ms_compsToUse[0] = -2;
+        ms_compsToUse[1] = -2;
+#endif
     }
 
     RpClumpForAllAtomics(pClump, SetEnvironmentMapAtomicCB, (void *)0);
@@ -1451,7 +1465,13 @@ int32 ChooseComponent(int32 rule, int32 comps)
             return -1;
         return (comps >> (COMPRULE_COMP_BITS * rnd)) & COMPRULE_COMP_MASK;
     case COMPRULE_ANY:
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): any of the six extras. PC's range, 0 to COMPRULE_ANY_NUM_EXTRAS (5),
+        // is 0 to 4 (the int GetRandomNumberInRange leaves out its max), so extra6 was never picked
+        return CGeneral::GetRandomNumberInRange(0, NUM_VEHICLE_EXTRAS);
+#else
         return CGeneral::GetRandomNumberInRange(0, COMPRULE_ANY_NUM_EXTRAS);
+#endif
     }
 
     return -1;
@@ -1638,8 +1658,49 @@ void CVehicleModelInfo::ResetEditableMaterials(RpClump *pClump)
     }
 }
 
+#if defined(GTA_FIXES)
+// FindEditableMaterialList's list of a model's dirt materials, filled in order
+struct DirtMaterialList
+{
+    RpMaterial **ppMaterials;
+    int32 num;
+    int32 max;
+};
+
+static RpMaterial *FindDirtMaterialCB(RpMaterial *pMaterial, void *pData)
+{
+    DirtMaterialList *pList = (DirtMaterialList *)pData;
+    RwTexture *pTexture = RpMaterialGetTexture(pMaterial);
+
+    if (pTexture && rwstrcmp(RwTextureGetName(pTexture), "vehiclegrunge256") == 0 && pList->num < pList->max)
+        pList->ppMaterials[pList->num++] = pMaterial;
+
+    return pMaterial;
+}
+
+static RpAtomic *FindDirtMaterialsAtomicCB(RpAtomic *pAtomic, void *pData)
+{
+    RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), FindDirtMaterialCB, pData);
+    return pAtomic;
+}
+#endif
+
 void CVehicleModelInfo::FindEditableMaterialList()
 {
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): dirty cars get clean. PC's FindEditableMaterialList never fills
+    // m_aDirtMaterials, so CCarFXRenderer::RemapDirt had nothing to give the vehicle's dirt level to, and every car
+    // kept its model's own dirt texture. The model's and its extras' "vehiclegrunge256" materials go in it here, as
+    // Android's has it (the stock models have 27 at most, of the 32 slots)
+    const int32 maxDirtMaterials = sizeof(m_aDirtMaterials) / sizeof(m_aDirtMaterials[0]);
+    DirtMaterialList dirtList = {m_aDirtMaterials, 0, maxDirtMaterials};
+
+    RpClumpForAllAtomics(GetClump(), FindDirtMaterialsAtomicCB, &dirtList);
+    for (int32 i = 0; i < m_pStructure->m_numXtraAtomics; i++)
+        FindDirtMaterialsAtomicCB(m_pStructure->m_pXtraAtomic[i], &dirtList);
+    for (int32 i = dirtList.num; i < maxDirtMaterials; i++)
+        m_aDirtMaterials[i] = NULL;
+#endif
     m_lastCol[0] = VEHICLE_COLOUR_NONE;
     m_lastCol[1] = VEHICLE_COLOUR_NONE;
     m_lastCol[2] = VEHICLE_COLOUR_NONE;
@@ -1852,6 +1913,10 @@ void CVehicleModelInfo::SetCarCustomPlate()
     SetCustomCarPlateText(NULL);
     SetCustomCarPlateDesign(CARPLATE_DESIGN_DEFAULT);
 
+#if !defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent), off under GTA_FIXES: this gave the model's plate one random text, which
+    // every vehicle of the model without a custom plate showed. Each vehicle makes its own now and puts it on the
+    // model's plates while it renders (CVehicle::SetupRender)
     char plateText[CARPLATE_NUM_CHARS + 1] = "DEFAULT";
     CCustomCarPlateMgr::GeneratePlateText(plateText, CARPLATE_NUM_CHARS);
 
@@ -1859,6 +1924,7 @@ void CVehicleModelInfo::SetCarCustomPlate()
         CCustomCarPlateMgr::SetupClump((RpClump *)m_pRwObject, plateText, GetCustomCarPlateDesign());
     if (pMaterial)
         pCustomPlateMaterial = pMaterial;
+#endif
 }
 
 char *CVehicleModelInfo::GetCustomCarPlateText()
