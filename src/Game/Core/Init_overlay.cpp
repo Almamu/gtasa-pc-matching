@@ -880,7 +880,9 @@ void cHandlingDataMgr::Initialise()
 // PC's tests the first character with an if chain where Android has a switch, and builds the anim group's flags with
 // CMaths::Pow. Which of `this` and the block's handling pointer each block reloads first after its first strtok is a tie
 // that the number of declarations the file sees decides: two more externs in ModelIndices.h flipped both blocks, and
-// Android's dead `veh = 0` initialiser flipped them back (docs/symptoms/*a-header-flips-two-reloads*)
+// Android's dead `veh = 0` initialiser flipped them back (docs/symptoms/*a-header-flips-two-reloads*).
+// Each section's `case`s are the columns of its handling.cfg lines, counted from the line's tag, and stay numbers as
+// Android writes them (#4452): the field each one fills says what it is
 void cHandlingDataMgr::LoadHandlingData()
 {
     s_native fid;
