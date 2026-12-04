@@ -257,7 +257,18 @@ bool cBuoyancy::CalcBuoyancyForce(CPhysical *pPhysical, CVector *pCentreOfBuoyan
         pBuoyancyForce->z = VolumeUnderWater * BuoyancyConstant * CTimer::GetTimeStep();
 
         float fDrag = pPhysical->m_vecMoveSpeed.z * pPhysical->m_fMass;
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC drops the buoyancy
+        // when the thing's rising momentum is over 4 times this frame's buoyancy impulse, which is so much a time
+        // step, so the faster the frame rate, the slower anything may float up (a ped under water: at most 3.5 m/s
+        // at 25 fps, 0.6 at 140, 0.3 at 300, under 0.1 uncapped). CJ rises after a dive at 0.83 m/s at 25 fps, 0.24
+        // at 300 fps and 0.04 uncapped (he stays under for 18 s and more, where 25 fps takes 4.5), and floating cars
+        // and objects hardly bob. Here the impulse it's compared with is a 25 fps frame's (a time step of 50/25),
+        // so the limit is a speed, 25 fps's at every rate; at 25 fps nothing changes
+        if (fDrag > VolumeUnderWater * BuoyancyConstant * (TIMER_STEPS_PER_SECOND / 25.0f) * 4.0f)
+#else
         if (fDrag > pBuoyancyForce->z * 4.0f)
+#endif
         {
             pBuoyancyForce->z = CMaths::Max(0.0f, pBuoyancyForce->z - fDrag);
         }
