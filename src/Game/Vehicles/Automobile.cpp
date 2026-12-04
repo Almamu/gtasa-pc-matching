@@ -5238,10 +5238,20 @@ void CAutomobile::PreRender()
     if (GetModelIndex() == MODEL_BFINJECT)
     {
         float fRotSpeed = 0.0f;
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): the engine's parts turn only with the engine on. PC turned them at
+        // the idle speed with the engine off too
+        const float fEngineTimeStep = m_nVehicleFlags.bEngineOn ? CTimer::GetTimeStep() : 0.0f;
+        if (CMaths::Abs(GetGasPedal()) > 0.0f)
+            fRotSpeed = fEngineTimeStep * 0.5f;
+        else
+            fRotSpeed = fEngineTimeStep * 0.3f;
+#else
         if (CMaths::Abs(GetGasPedal()) > 0.0f)
             fRotSpeed = CTimer::GetTimeStep() * 0.5f;
         else
             fRotSpeed = CTimer::GetTimeStep() * 0.3f;
+#endif
         SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_Y, fRotSpeed, false);
         SetComponentRotation(m_aCarNodes[CAR_MISC_E], ROT_AXIS_Y, fRotSpeed * 1.5f, false);
 
@@ -5408,10 +5418,19 @@ void CAutomobile::PreRender()
         }
 
         float fRotSpeed = 0.0f;
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): the engine's parts turn only with the engine on, as BF Injection's
+        const float fEngineTimeStep = m_nVehicleFlags.bEngineOn ? CTimer::GetTimeStep() : 0.0f;
+        if (CMaths::Abs(GetGasPedal()) > 0.0f)
+            fRotSpeed = fEngineTimeStep * 0.5f;
+        else
+            fRotSpeed = fEngineTimeStep * 0.3f;
+#else
         if (CMaths::Abs(GetGasPedal()) > 0.0f)
             fRotSpeed = CTimer::GetTimeStep() * 0.5f;
         else
             fRotSpeed = CTimer::GetTimeStep() * 0.3f;
+#endif
 
         SetComponentRotation(m_aCarNodes[CAR_MISC_E], ROT_AXIS_Y, fRotSpeed, false);
     }
@@ -5442,6 +5461,49 @@ void CAutomobile::PreRender()
         SetTransmissionRotation(m_aCarNodes[CAR_MISC_B], m_aWheelSuspensionHeights[REAR_LEFT_WHEEL],
                                 m_aWheelSuspensionHeights[REAR_RIGHT_WHEEL], posn, false);
     }
+
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): parts the models have that PC never moved. The Phoenix's hood scoop
+    // (CAR_MISC_A) opens with the throttle and flutters, the Sweeper's brushes (CAR_MISC_A and B, found since the
+    // hierarchy typo fix) turn and the Newsvan's dish (CAR_MISC_A) turns round, the first two only with the engine on
+    if (GetModelIndex() == MODEL_PHOENIX && m_aCarNodes[CAR_MISC_A] && m_nVehicleFlags.bEngineOn)
+    {
+        RwFrame *pModelFrame = CClumpModelInfo::GetFrameFromId((RpClump *)pModelInfo->GetRwObject(), CAR_MISC_A);
+        if (pModelFrame)
+            *RwFrameGetMatrix(m_aCarNodes[CAR_MISC_A]) = *RwFrameGetMatrix(pModelFrame);
+
+        // PropRotate is the scoop's angle: it opens to 1.3 with the throttle and then flutters, and closes without it
+        float fScoopAngle = 0.0f;
+        if (CMaths::Abs(GetGasPedal()) > 0.0f)
+        {
+            if (PropRotate < 1.3f)
+                fScoopAngle = PropRotate = CMaths::Min(PropRotate + 0.1f * CTimer::GetTimeStep(), 1.3f);
+            else
+                fScoopAngle = PropRotate + CMaths::Sin((CTimer::GetTimeInMilliseconds() % 10000) / 70.0f) * 0.13f;
+        }
+        else if (PropRotate > 0.0f)
+        {
+            fScoopAngle = PropRotate = CMaths::Max(PropRotate - 0.05f * CTimer::GetTimeStep(), 0.0f);
+        }
+        SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_X, fScoopAngle, false);
+    }
+    else if (GetModelIndex() == MODEL_SWEEPER && m_nVehicleFlags.bEngineOn &&
+             (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PHYSICS || GetStatus() == STATUS_SIMPLE))
+    {
+        const float fBrushAngle = CTimer::GetTimeStep() * 0.3f;
+        SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_Z, fBrushAngle, false);
+        SetComponentRotation(m_aCarNodes[CAR_MISC_B], ROT_AXIS_Z, -fBrushAngle, false);
+    }
+    else if (GetModelIndex() == MODEL_NEWSVAN &&
+             (GetStatus() == STATUS_PLAYER || GetStatus() == STATUS_PHYSICS || GetStatus() == STATUS_SIMPLE))
+    {
+        // GunOrientation is the dish's heading
+        GunOrientation += CTimer::GetTimeStep() * 0.05f;
+        if (GunOrientation > TWOPI)
+            GunOrientation -= TWOPI;
+        SetComponentRotation(m_aCarNodes[CAR_MISC_A], ROT_AXIS_Z, GunOrientation, true);
+    }
+#endif
 }
 
 void CAutomobile::Render()

@@ -900,6 +900,22 @@ void CPlane::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEn
     }
 }
 
+#if defined(GTA_FIXES)
+// The rotation of frame pFrom given to frame pTo, which keeps its position (for SilentPatch's extra flaps, in PreRender)
+static void CopyFrameRotation(RwFrame *pFrom, RwFrame *pTo)
+{
+    if (pFrom == NULL || pTo == NULL)
+        return;
+
+    RwMatrix *pToMatrix = RwFrameGetMatrix(pTo);
+    const RwMatrix *pFromMatrix = RwFrameGetMatrix(pFrom);
+    pToMatrix->right = pFromMatrix->right;
+    pToMatrix->up = pFromMatrix->up;
+    pToMatrix->at = pFromMatrix->at;
+    RwMatrixUpdate(pToMatrix);
+}
+#endif
+
 // (tvapply, 2026-11-15) The original's text per libGTASA's rows (fAngle on a line of its own at the three quat.Set
 // sites, the propeller as `fRotationDirn * 2.0f * m_fPropellerAngle`) is 2285 bytes off with any count of 0-20 unused
 // ints: the first difference is the frame (a call result at [esp+18h] for 10h), so the fAngle splits are a
@@ -1529,6 +1545,22 @@ void CPlane::PreRender()
 
     if (GetModelIndex() == MODEL_SKIMMER && m_nPhysicalFlags.bIsInWater)
         DoBoatSplashes(GunElevation);
+
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): flaps the models have that PC never moved follow the ones it moves. The
+    // Beagle's other elevator half is the frame its model names gear_l (PLANE_GEAR_L), which turns as elevator_r does;
+    // the Stuntplane's upper wing ailerons are its misc_a and misc_b, which turn as the lower ones do. (The Dodo's
+    // elevator, a frame its model names "elevator", is found by the hierarchy typo fix)
+    if (GetModelIndex() == MODEL_BEAGLE)
+    {
+        CopyFrameRotation(m_aCarNodes[PLANE_ELEVATOR_R], m_aCarNodes[PLANE_GEAR_L]);
+    }
+    else if (GetModelIndex() == MODEL_STUNT)
+    {
+        CopyFrameRotation(m_aCarNodes[PLANE_AILERON_L], m_aCarNodes[PLANE_MISC_A]);
+        CopyFrameRotation(m_aCarNodes[PLANE_AILERON_R], m_aCarNodes[PLANE_MISC_B]);
+    }
+#endif
 }
 
 void CPlane::Render()
