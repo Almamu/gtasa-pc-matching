@@ -2910,11 +2910,22 @@ Int8 CRunningScript::ProcessCommands100To199(Int32 CurrCommand)
         CGeneral::GetRandomNumber();
         CGeneral::GetRandomNumber();
         CGeneral::GetRandomNumber();
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): 16 bits, as the PS2's script gets. PC's rand() has 15, so this float
+        // went only from 0 to 0.5 and GENERATE_RANDOM_INT below only to 32767
+        *(float *)pGlobalVar = (CGeneral::GetRandomNumber31() & 0xffff) / 65536.0f;
+#else
         *(float *)pGlobalVar = CGeneral::GetRandomNumber() / 65536.0f;
+#endif
         return 0;
     case COMMAND_GENERATE_RANDOM_INT:
         pGlobalVar = GetPointerToScriptVariable(SCOPE_GLOBAL);
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): 16 bits, as above
+        *pGlobalVar = CGeneral::GetRandomNumber31() & 0xffff;
+#else
         *pGlobalVar = CGeneral::GetRandomNumber();
+#endif
         return 0;
     case COMMAND_CREATE_CHAR:
         CollectParameters(5);

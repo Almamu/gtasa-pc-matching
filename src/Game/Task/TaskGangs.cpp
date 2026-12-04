@@ -3216,7 +3216,14 @@ CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
             }
 
             bool bPadQuitPressed = Pads[0].GetAccelerate() || Pads[0].GetBrake();
+#if defined(GTA_FIXES)
+            // Fix from SilentPatch (MIT, by Silent): the tests below take iRand to go to 0x7fffffff, as the PS2's
+            // rand() did. PC's stops at 0x7fff, so `iRand > 0x7fffffff / 8` never held and the prostitute's sounds
+            // were never played (and `iRand < 0x7fffffff / 4` always held)
+            uint32 iRand = CGeneral::GetRandomNumber31();
+#else
             uint32 iRand = CGeneral::GetRandomNumber();
+#endif
             bool bInterrupted = false;
 
             if (m_bCopNearby && pWanted && pWanted->GetWantedLevel() < WANTED_LEVEL1)

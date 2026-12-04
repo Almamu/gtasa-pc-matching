@@ -6535,12 +6535,25 @@ bool8 CVehicle::GetVehicleLightsStatus()
     bool8 lightsOn = false;
     // on from between 20:00 and 21:00 to between 6:00 and 7:00 (each car's minute from its RandomSeed), or in fog and
     // rain, each car at its own strength
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): the fog and rain tests were written for the PS2's RandomSeed of 0 to
+    // 65535 against 50000, so some cars stayed dark even in the thickest fog. PC's RandomSeed (rand()) stops at 32767,
+    // under 0.66 of 50000, and every car had its lights on from 0.66 fog or wet roads up. As SilentPatch has it, the
+    // seed is scaled against 25000, the same share of PC's range
+    if (CClock::GetGameClockHours() > 20 ||
+        (CClock::GetGameClockHours() > 19 && CClock::GetGameClockMinutes() > (RandomSeed & 63)) ||
+        CClock::GetGameClockHours() < 6 ||
+        (CClock::GetGameClockHours() < 7 && CClock::GetGameClockMinutes() < (RandomSeed & 63)) || CWeather::Foggyness > RandomSeed / 25000.0f ||
+        CWeather::WetRoads > RandomSeed / 25000.0f)
+        lightsOn = true;
+#else
     if (CClock::GetGameClockHours() > 20 ||
         (CClock::GetGameClockHours() > 19 && CClock::GetGameClockMinutes() > (RandomSeed & 63)) ||
         CClock::GetGameClockHours() < 6 ||
         (CClock::GetGameClockHours() < 7 && CClock::GetGameClockMinutes() < (RandomSeed & 63)) || CWeather::Foggyness > RandomSeed / 50000.0f ||
         CWeather::WetRoads > RandomSeed / 50000.0f)
         lightsOn = true;
+#endif
     if (m_lightingFromCollision < 0.05f && CCullZones::CamNoRain())
         lightsOn = true;
     if (lightsOn && pDriver && CPedType::IsGangType(pDriver->GetPedType()) && (pDriver->RandomSeed & 1) &&

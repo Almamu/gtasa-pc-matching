@@ -887,7 +887,13 @@ UInt8 CPathFind::GeneratePedCreationCoors(float CentreX, float CentreY, float Mi
     {
         if (pNodes[Region] && NumNodesPedNodes[Region])
         {
+#if defined(GTA_FIXES)
+            // Fix from SilentPatch (MIT, by Silent): PC's rand() >> 6 is 0 to 511, so a region's ped nodes past its
+            // 512th were never picked and no peds were made there. The PS2's rand() went to 0x7fffffff
+            Node1 = NumNodesCarNodes[Region] + (CGeneral::GetRandomNumber31() >> 6) % NumNodesPedNodes[Region];
+#else
             Node1 = NumNodesCarNodes[Region] + (CGeneral::GetRandomNumber() >> 6) % NumNodesPedNodes[Region];
+#endif
             pNode1 = &pNodes[Region][Node1];
 
             DistNode1 = (pNode1->GetCoors().x - CentreX) * (pNode1->GetCoors().x - CentreX) +
@@ -994,7 +1000,13 @@ bool CPathFind::GeneratePedCreationCoors_Interior(float CentreX, float CentreY, 
     {
         if (pNodes[Region] && NumNodesPedNodes[Region])
         {
+#if defined(GTA_FIXES)
+            // Fix from SilentPatch (MIT, by Silent): PC's rand() >> 6 is 0 to 511, so a region's ped nodes past its
+            // 512th were never picked and no peds were made there. The PS2's rand() went to 0x7fffffff
+            Node1 = NumNodesCarNodes[Region] + (CGeneral::GetRandomNumber31() >> 6) % NumNodesPedNodes[Region];
+#else
             Node1 = NumNodesCarNodes[Region] + (CGeneral::GetRandomNumber() >> 6) % NumNodesPedNodes[Region];
+#endif
             pNode1 = &pNodes[Region][Node1];
 
             DistNode1 = (pNode1->GetCoors().x - CentreX) * (pNode1->GetCoors().x - CentreX) +
