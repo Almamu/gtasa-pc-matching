@@ -18,6 +18,10 @@ char gGxtString[GXT_STRING_LENGTH];
 char gGxtString2[GXT_STRING_LENGTH];
 char GxtErrorString[GXT_ERROR_STRING_LENGTH];
 
+// The numbers left bare in this file (#4452): the upper-case tables cover the characters 128 to 255 (hence `C - 128`),
+// GxtCharToAscii's runs map the GXT font's accented letters back to Latin-1, and the Filename and CheckName buffers
+// are sized for the GXT file names and a mission's 8-character table name; Android's text.cpp has the same literals
+
 // libGTASA's order (DWARF: UpperCaseTable 521, FrenchUpperCaseTable 531), which the original's .data has too (8d3038,
 // 8d30b8); Android's text has them the other way round
 static unsigned char UpperCaseTable[128] = {
@@ -207,7 +211,7 @@ void CMissionTextOffsets::Load(const UInt32 Bytes, s_native FileId, UInt32 *pNum
         }
 
         pDest = (char *)&check_value;
-        for (loop2 = 0; loop2 < 4; loop2++)
+        for (loop2 = 0; loop2 < 4; loop2++)  // check_value's 4 bytes
         {
             CFileMgr::Read(FileId, pDest, 1);
             (*pNumCharsRead)++;
@@ -278,11 +282,11 @@ char *GxtCharToAscii(char *pInString, UInt8 amount_to_shift)
             else if (*pU >= 0xa9 && *pU <= 0xcc)
                 aStr[I] = *pU + 0x50;
             else if (*pU == 0xcd)
-                aStr[I] = 0xd1;
+                aStr[I] = 0xd1;  // Ñ
             else if (*pU == 0xce)
-                aStr[I] = 0xf1;
+                aStr[I] = 0xf1;  // ñ
             else if (*pU == 0xcf)
-                aStr[I] = 0xbf;
+                aStr[I] = 0xbf;  // ¿
             else
                 aStr[I] = '#';
         }
@@ -305,7 +309,7 @@ char *GxtCharToAsciiForSaveLoad(char *pInString)
 
     while (pU && I <= GXT_ASCII_STRING_LENGTH - 1 && *pU != 0)
     {
-        if (*pU >= 127 || *pU == '/' || *pU == '*' || *pU == '?')
+        if (*pU >= 127 || *pU == '/' || *pU == '*' || *pU == '?')  // DEL and above, and what a file name can't hold
             aStr[I] = ' ';
         else
             aStr[I] = *pU;
