@@ -186,6 +186,9 @@ int PortWindowRenderCheck();
 // the same for the Vulkan backend, with $GTASA_RENDERER=vulkan in a build that has it (render_check_vulkan.cpp, #4718):
 // the window's instance, the device the backend would take, a swapchain and one cleared, presented frame
 int PortWindowVulkanRenderCheck();
+// the same for macOS's Metal backend (render_check_metal.mm, #4680): the window's Metal layer, the system's device, one
+// cleared, presented frame and a cleared texture read back
+int PortWindowMetalRenderCheck();
 void PortWindowMessageBox(bool error, const char *title, const char *text);
 // true for the headless build: no window, no display
 bool PortWindowIsHeadless();

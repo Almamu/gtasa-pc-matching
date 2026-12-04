@@ -17,6 +17,11 @@ class CPhysical;
 // and 1, the rear's 2 and 3). Real names unknown: Android has the literals
 #define NUM_BIKE_WHEELS 2  // real name unknown
 #define NUM_BIKE_WHEEL_LINES 4  // real name unknown
+// ProcessControl's nBikePCFlags, which ProcessAI and DoSoftGroundResistance add to (their nProcContFlags): the bike is
+// ridden or driven (the player, a recording, the AI or someone aboard), so it's held upright, and its wheels are bogged
+// down in sand (they don't spin or skid). Real names unknown: Android has the literals
+#define BIKE_PROCCONT_HELD_UPRIGHT 2  // real name unknown
+#define BIKE_PROCCONT_BOGGED_DOWN 4  // real name unknown
 // the start z CBike's constructor marks lines 0 and 1 with, so SetupSuspensionLines can tell a first set-up and a
 // reset. Real name unknown: Android has the literal
 #define BIKE_LINE_NOT_SET_UP 99999.99f  // real name unknown

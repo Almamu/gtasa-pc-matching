@@ -71,7 +71,7 @@ RwRGBA *RwRGBAGetRasterPixel(RwRGBA *rgbOut, RwRaster *raster, RwInt32 x, RwInt3
         {
             RwImage *ipImage;
 
-            ipImage = RwImageCreate(1, 1, 32);
+            ipImage = RwImageCreate(1, 1, 32); /* one 32-bit pixel */
             if (ipImage)
             {
                 ipImage->cpPixels = (RwUInt8 *)rgbOut;

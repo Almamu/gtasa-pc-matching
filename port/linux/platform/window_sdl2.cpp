@@ -424,6 +424,12 @@ bool PortWindowInitialise()
         fprintf(stderr, "SDL_Init: %s\n", SDL_GetError());
         return false;
     }
+    // SDL drops a pad's button presses while none of the app's windows has keyboard focus, as PC's DISCL_FOREGROUND
+    // pads read nothing in the background, and players keep that. A test pad's run often has no focus (a locked Mac
+    // screen, a display with no window manager), so its presses would be lost while its `key` lines, pushed as
+    // events, still arrive: the test pads get background events
+    if (getenv("GTASA_PORT_TEST_PAD") && *getenv("GTASA_PORT_TEST_PAD"))
+        SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
     if (SDL_InitSubSystem(SDL_INIT_JOYSTICK | SDL_INIT_GAMECONTROLLER) != 0)
         fprintf(stderr, "SDL_InitSubSystem (pads): %s\n", SDL_GetError());
     eventThread = pthread_self();
@@ -1272,6 +1278,10 @@ void *PortWindowGLGetProcAddress(const char *name) { return SDL_GL_GetProcAddres
 // in a build with the Vulkan backend, the Vulkan renderer's (render_check_vulkan.cpp, #4718)
 int PortWindowRenderCheck()
 {
+#if defined(GTASA_PORT_METAL)
+    // macOS: Metal's (render_check_metal.mm), its only renderer
+    return PortWindowMetalRenderCheck();
+#endif
 #if defined(GTASA_PORT_VULKAN)
     const char *renderer = getenv("GTASA_RENDERER");
     if (renderer && strcmp(renderer, "vulkan") == 0) {
