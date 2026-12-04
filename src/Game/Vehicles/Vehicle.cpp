@@ -3509,6 +3509,10 @@ void CVehicle::SetTransmissionRotation(RwFrame *pFrame, float fHeightLeft, float
     matrix.UpdateRW();
 }
 
+#if defined(GTA_FIXES)
+#define AQUAPLANE_TIME_STEP 2.0f  // PC's 25 fps frame in time steps (#4956)
+#endif
+
 // PC differs from Android in: the cosine is of the negated angle; MIN(...) is an if; bDoRudderSteering starts false;
 // the rudder's sign is flipped with *= -1.0f; the wave's DotProduct takes the speed first, and the Skimmer's forward
 // speed the forward (the second argument's terms load first); m_nModelIndex is read directly. The handbrake drag's
@@ -3609,8 +3613,19 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
 
         if (!bBoatGrounded && bBoatInWater && GetMatrix().GetUp().z > 0.0f)
         {
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The lift a planing
+            // hull gets is so much of the buoyancy's impulse, which is already so much a time step, and PC takes half
+            // the time step of it again, so the faster the frame rate, the less a boat or the Skimmer planes and the
+            // more of its hull drags in the water: a Speeder's top speed is 53 m/s at 30 fps, 32 at 140 and 24
+            // uncapped, and the Skimmer, which takes off in 8 s at 30 fps, never does from 60 fps (it crawls at
+            // 5-7 m/s). Here it is half 25 fps's time step (AQUAPLANE_TIME_STEP), so at 25 fps nothing changes
+            float fAquaplaneForce = pBoatHandling->fAquaplaneForce * BuoyancyForce.z * m_vecMoveSpeed.MagnitudeSqr() *
+                                    AQUAPLANE_TIME_STEP * 0.5f;
+#else
             float fAquaplaneForce = pBoatHandling->fAquaplaneForce * BuoyancyForce.z * m_vecMoveSpeed.MagnitudeSqr() *
                                     CTimer::GetTimeStep() * 0.5f;
+#endif
 
             if (GetModelIndex() == MODEL_SKIMMER)
                 fAquaplaneForce *= m_fGasPedal + 1.0f;
