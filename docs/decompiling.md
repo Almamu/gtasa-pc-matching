@@ -3979,7 +3979,8 @@ controllerconfig, stats, 2deffect and building (Building.cpp reads Pools.h after
 QuadTree, Frontend_PC, Gangs and ClothesBuilder have left the maths, empty and short headers. fluff and WeaponInfo have
 left the empty header with Entity.h read earlier, and ColModel, font, Timer and CustomBuildingDNPipeline (with
 precompiled_pipes.h) are on precompiled.h with an IL-only include (FAKEMATCH #4918) (pch1, journals
-2026-12-03-*-pch1-*).
+2026-12-03-*-pch1-*). Collision (with precompiled_collision.h) reads 2DEffect.h for its IL between ColLine.h and ColModel.h
+(FAKEMATCH #4958, pch2, 2026-12-04).
 
 ## Inline copies and function order
 
