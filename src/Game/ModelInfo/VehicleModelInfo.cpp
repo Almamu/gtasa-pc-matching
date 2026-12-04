@@ -24,6 +24,12 @@
 
 #include "../RwStuff/NodeNamePlugin.h"
 
+// The numbers left bare in this file (#4452) are Android's literals too: the material name prefixes' lengths for
+// strncmp ("remap", "windscreen", "toprotor", "rearrotor"), name buffers, the four car colours by index (ms_currentCol,
+// m_lastCol, m_possibleColours: primary to quaternary, as VEHICLE_MATCOL_* test them), the four lights and wheels, the
+// passenger seats' counts (a coach or bus's 8, three doors for an unknown model), gStoredMaterials' room, the
+// environment map's 60 degrees and full alpha
+
 int8 CVehicleModelInfo::ms_compsToUse[2] = {-2, -2};
 
 // The original's .bss (b4dbe8-b4e6d8) is the plain definitions reversed, gStoredMaterials to ms_numWheelUpgrades, then
