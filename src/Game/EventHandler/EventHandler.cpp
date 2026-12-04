@@ -69,6 +69,10 @@
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's EventHandler.cpp has 57 of their 57 values as literals too, and no
 // name is known for them, so they stay numbers (#4452).
+// The bare ints are the responses' task arguments: durations and look-at times in milliseconds (ducks, pauses, hands
+// up, kills, chases), random chances out of 1000 or 1024, blood counts and the havoc caused, each used once and
+// written as literals by Android too. The ducks' 0xe0ff and 0x967f are PC's, where Android has 0xffff (see
+// ComputeDeadPedResponse).
 
 CEventHandlerHistory::~CEventHandlerHistory()
 {

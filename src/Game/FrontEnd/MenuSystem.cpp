@@ -17,6 +17,10 @@
 
 #include <string.h>
 
+// The numbers left bare in this file (#4452): the item and column subscripts go with their own parameters (Item4,
+// active5...), and the colours are CRGBA components (the menus' 225 grey, the windows' black at 190 alpha, full alpha),
+// as Android writes them.
+
 // in the reverse of the original's .bss order, as the precompiled header lays out the last defined first
 int8 CMenuSystem::CurrentMenuInUse;
 bool8 CMenuSystem::MenuInUse[MAX_NUM_MENUS];
