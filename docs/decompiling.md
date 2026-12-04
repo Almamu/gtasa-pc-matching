@@ -4667,6 +4667,51 @@ labels), `libraries.labels`/`label_name`/`section_name`, `build.ALIASES`/`LABELS
 `reference_names`, and modernlink.py's map check and alternate names: a name lld-link says nothing defines is an error
 that needs defining in src/, as for LINK.
 
+### A PDB for the compact exe (`build.py --pdb`)
+
+The matching link already has `/DEBUG`, as the original's had, but its PDB has only publics and section contributions:
+nothing is compiled with debug information. `tools/build.py --pdb` (the user's request of 2026-12-04) builds the same
+exe again with it, to step through `src/` on the original compact exe. It's a build of its own, in `build/pdb/`, never
+the default and not a gate, and it changes nothing of the matching build's objects, caches or link:
+
+- **Compiles.** Every unit of the projects' Matching (cl 13's and VC6's) and the libraries compiled from `thirdparty/`
+  get `/Z7` on top of their flags (`build.DEBUG_INFO`), into `build/pdb/src` with a cache of its own
+  (`build/pdb/compiled`); RenderWare's `.asm` files get ML's `/Zi`. `/Z7` keeps the CodeView in each object, so the
+  parallel compiles share no compile PDB as `/Zi`'s `vc70.pdb` would. The precompiled headers are made with `/Z7` too,
+  into `build/pdb/pch`: a `/Yu` object then names the header's types by the signature its `/Yc` compile gave it, so
+  LINK needs that compile's object among its inputs or it links the unit as if it had no debug information (LNK4206).
+  event.obj is linked anyway; the objects of ide/pch/'s units are kept beside their headers and given to LINK after
+  the response file's objects (they have no code or data, which `build.py` checks), and a cached object is kept for
+  the header file it was compiled with, not just for its text, as each `/Yc` gives a new signature.
+- **Link.** LINK runs on the same `link/gta_sa.rsp`, in `build/pdb/link7`, with the response files' paths out of their
+  folder made absolute (`link7.rebased`), then `postlink.py`'s passes as for the matching link. `build/pdb/gta_sa.exe`
+  is held to `link/gta_sa.sha256`: it matches, so `build/pdb/gta_sa.pdb` describes the compact exe at its own
+  addresses. If it ever stops matching, `build.py --pdb` says which sections differ from `build/gta_sa.exe`'s and stops.
+- **What it holds** (DIA, 2026-12-04): 869 compilands, 20,153 functions (18,734 with line records), 5,623 user-defined
+  types, 871 enums, 1,267 typedefs, 909 source files; every function record is at an address where LINK's map of the
+  matching link has a symbol. Parameters and stack locals are described (`TestString` of
+  `CMessages::AddMessageWithNumber`, 69e360, at the frame's -800); locals `cl` keeps in registers at `/O2` aren't.
+
+**What debug information changes**, measured unit by unit against the matching build's objects (sections other than
+`.debug$*`):
+- *cl 13 at `/Z7` emits 45 game files' sections in another order*, the same sections with the same bytes: in 43 of them
+  2 to 8 header inline copies trade places with a neighbour (up to 0x130 bytes), and in `cover.cpp` (36 of 94
+  functions, up to 0x9e0 bytes) and `messages.cpp` (17 of 31, up to 0xf80: `AddMessageWithNumber` comes out after the
+  file's others) whole runs move. The symbol numbers are the same (Fire.cpp's, `il-dump.py --flags /Z7`), and so is every byte
+  of code: it's when cl emits a function or a copy, the waiting the order model of
+  [#3750](#linking-with-link-70) describes, that full debug information changes. `/Zi` gives the same order as `/Z7`;
+  `/Zd` (line numbers only, no types or locals) gives the matching build's. As every object's size is the same, no
+  other object moves, but the functions in those 45 do. `build.py --pdb` puts each such object's section table in the
+  matching object's order (`build.reorder_sections`): only the section headers and the symbols' section numbers
+  change, so the code is cl's and LINK lays it out as in the matching link.
+- *VC6 at `/Z7` and `/Zi` changes `ssematbl.c`'s code*: `_rpSkinIntelSSEMatrixBlend2Weights` keeps a variable its
+  `__asm` block uses on the stack (`sub esp, 8` for `push ecx`, and a store), 16 bytes more, which moves everything
+  after it. At `/Zd` its code is the matching build's, so `build.py --pdb` compiles it with `/Zd` (`build.pdb_objects`):
+  its lines are in the PDB, its locals aren't. A unit whose code `/Zd` changed too would be linked from the matching
+  build's object, with no debug information.
+
+None of this is a per-file flag of the matching build, which is compiled as it was.
+
 ## What can't be checked yet
 
 - **The end of a vtable.** Entries are followed as far as the class declares them, so a class with fewer virtuals than

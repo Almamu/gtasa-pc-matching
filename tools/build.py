@@ -2,6 +2,7 @@
 """Builds the game and compares it against the original.
 
 usage: build.py [--link-only] [--compact] [--nonmatching [--fixes]] [--no-pch]
+       build.py --pdb       the compact exe again with a PDB of types, line numbers and locals (pdb_build), in build/pdb
 
 Every function and datum is cl's code of src/ but HASP4's code and data (asm/text/00401000_MD5Init.asm,
 asm/text_ha/00c9e000_unk_c9e000.asm), which ML assembles (asm_files). VS.NET 2002's LINK.EXE 7.0 links them, as the
@@ -160,6 +161,17 @@ RENDERWARE = "RenderWare"
 # what every cl run is given before a unit's own switches
 BASE_FLAGS = ["/nologo", "/c"]
 PCH_USE, PCH_CREATE, PCH_NONE = "Use", "Create", "NotUsing"
+# build.py --pdb (pdb_build): a build of its own with every compile's debug information, never the default nor a gate.
+# Its compiles get DEBUG_INFO on top of their units' flags (settings_of), and go into PDB_FOLDER with their own cache
+# and precompiled headers, so that nothing of the matching build's objects or caches changes (pdb_requested)
+PDB_BUILD = False
+PDB_FOLDER = os.path.join(BUILD, "pdb")
+# CodeView in each object (cl 13's and VC6's alike), which LINK's /DEBUG puts into the PDB: no compile PDB (/Zi's
+# vc70.pdb) to share between the parallel compiles
+DEBUG_INFO = ["/Z7"]
+# the objects of the /Yc compiles of ide/pch/ that made the precompiled headers --pdb's units used, which LINK is given
+# too (make_c_pch)
+PCH_OBJECTS = set()
 UnitSettings = collections.namedtuple("UnitSettings", "path project toolchain flags includes pch header forced")
 
 
@@ -178,8 +190,8 @@ def settings_of(unit_project, settings, path):
     forced = settings.get("ForcedIncludeFiles", "")
     if len(project.split_list(forced)) > 1:
         sys.exit(f"{unit_project.relative()}: {path} forces in more than one file, which build.py doesn't do")
-    return UnitSettings(path, unit_project.name, TOOLCHAINS[unit_project.toolchain()], BASE_FLAGS + options + defines,
-                        includes, pch, header, forced)
+    return UnitSettings(path, unit_project.name, TOOLCHAINS[unit_project.toolchain()],
+                        BASE_FLAGS + options + defines + (DEBUG_INFO if PDB_BUILD else []), includes, pch, header, forced)
 
 
 _units = {}
@@ -673,8 +685,25 @@ def compile_key(source, nonmatching=False, extra=()):
     # the precompiled header by what it is, not where it is, so that a shared cache serves every checkout
     digest = empty_pch_digest(source) if second_pch_header(source) else pch_digest(pch_language(source))
     keyed = flags + ([f"{'/Yc' if '/Yc' in pch else '/Yu'}:{digest[:16]}"] if pch else [])
+    if PDB_BUILD and pch and "/Yc" not in pch:
+        # --pdb's objects name the precompiled header's types by the signature its /Yc compile gave it, which is new
+        # each time: an object is kept for the header it was compiled with, not just for its text
+        keyed.append(pch_signature(local_file(next(f[3:] for f in pch if f.startswith("/Fp")))))
     key = b"\0".join([os.path.basename(toolchain).encode(), " ".join(keyed).encode(), stem.encode(), inputs_digest(source, extra)])
     return toolchain, flags + pch, stem, cached_path(hashlib.sha256(key).hexdigest())
+
+
+_pch_signatures = {}
+
+
+def pch_signature(path):
+    """--pdb: a precompiled header file's digest, by its path, size and time (compile_key)."""
+    stat = os.stat(path)
+    key = (path, stat.st_size, stat.st_mtime_ns)
+    if key not in _pch_signatures:
+        with open(path, "rb") as f:
+            _pch_signatures[key] = hashlib.sha256(f.read()).hexdigest()[:16]
+    return _pch_signatures[key]
 
 
 def cached_path(key):
@@ -821,16 +850,27 @@ def empty_pch_flags(flags, source):
                 with os.fdopen(handle, "w") as f:
                     f.write(text)
                 os.replace(partial, header)
-            if not os.path.exists(pch):
+            if not pch_ready(pch):
                 with pch_lock():
-                    if not os.path.exists(pch):
+                    if not pch_ready(pch):
                         work = tempfile.mkdtemp(prefix="pch.", dir=PCH_FOLDER)
                         try:
                             make_c_pch(flags, ".cpp", header, pch, work)
                         finally:
                             shutil.rmtree(work, ignore_errors=True)
             _pch[key] = [f"/FI{vc7.winpath(header)}", f"/Yu{vc7.winpath(header)}", f"/Fp{vc7.winpath(pch)}"]
+            PCH_OBJECTS.add(pch_object(pch))
         return list(_pch[key])
+
+
+def pch_object(pch):
+    """--pdb: where the object of the /Yc compile that made a precompiled header of ide/pch/'s is kept (make_c_pch)."""
+    return pch[:-len(".pch")] + ".obj"
+
+
+def pch_ready(pch):
+    """Whether a precompiled header of make_c_pch's is made: for --pdb, with its object (PCH_OBJECTS)."""
+    return os.path.exists(pch) and (not PDB_BUILD or os.path.exists(pch_object(pch)))
 
 
 def pch_path(flags, language):
@@ -893,9 +933,11 @@ def pch_flags(toolchain, flags, source):
     key = os.path.basename(pch)
     with _pch_lock:
         if key not in _pch:
-            if not os.path.exists(pch):
+            if not (pch_ready(pch) if language == ".c" else os.path.exists(pch)):
                 make_pch(flags, language, header, pch)
             _pch[key] = [f"/FI{vc7.winpath(header)}", f"/Yu{vc7.winpath(header)}", f"/Fp{vc7.winpath(pch)}"]
+            if language == ".c":
+                PCH_OBJECTS.add(pch_object(pch))
         return list(_pch[key])
 
 
@@ -919,7 +961,7 @@ def make_pch(flags, language, header, pch):
             sys.exit(f"the precompiled header didn't compile: {os.path.relpath(PCH_CREATOR, ROOT)} didn't")
         return
     with pch_lock():
-        if os.path.exists(pch):
+        if pch_ready(pch):
             # another process made it while this one waited
             return
         work = tempfile.mkdtemp(prefix="pch.", dir=PCH_FOLDER)
@@ -962,6 +1004,10 @@ def make_c_pch(flags, language, header, pch, work):
     if result.returncode or not os.path.exists(made):
         sys.exit(f"the precompiled header didn't compile: {tail(result.stdout, 2000)}")
     os.replace(made, pch)
+    if PDB_BUILD:
+        # the header's debug information (its types) is in this object, which the units' objects refer to: LINK
+        # needs it among its inputs, or it links them as if they had none (LNK4206)
+        os.replace(os.path.join(work, "empty.obj"), pch_object(pch))
 
 
 def compile_creator(flags, stem, cached, output, cache, pch):
@@ -1003,7 +1049,7 @@ def compile_folder(kind):
     anything else (private_folder). With --fixes, build/<kind>-fixes: its objects of a matching file aren't the
     matching build's, which LINK and the SecuROM pass take from build/src (#4851)."""
     kind += "-fixes" if FIXES else ""
-    return os.path.join(BUILD, kind) if SHARED else private_folder(kind)
+    return os.path.join(PDB_FOLDER if PDB_BUILD else BUILD, kind) if SHARED else private_folder(kind)
 
 
 def compile_source(source, nonmatching=False, extra=(), output=None, cache=True):
@@ -1250,6 +1296,11 @@ def main():
                                         "each piece comes from"]))
     nonmatching = "--nonmatching" in sys.argv
     fixes_requested(sys.argv)
+    if "--pdb" in sys.argv:
+        if nonmatching or "--no-pch" in sys.argv:
+            sys.exit("--pdb is the matching build with debug information: no --nonmatching, no --no-pch")
+        pdb_build()
+        return
     if nonmatching:
         # LINK links the matching build's objects of asm/ (its layout's), which that build assembled, and link7.py
         # compiles src/ for it
@@ -1299,6 +1350,196 @@ def main():
     print("matches")
     if OBJECT_CACHE:
         store_objects(common)
+
+
+def pdb_requested():
+    """--pdb: compiles with DEBUG_INFO into PDB_FOLDER, with its own compile cache, precompiled headers and library
+    objects, and LINK's link in PDB_FOLDER/link7, in this module and in the one tools import as build (they're two when
+    build.py is the script), so that the matching build's objects, caches and link stay as they are."""
+    import build as imported
+    import libsource
+    import link7
+
+    for module in {sys.modules[__name__], imported}:
+        module.PDB_BUILD = True
+        module.COMPILE_CACHE = os.path.join(PDB_FOLDER, "compiled")
+        module.PCH_FOLDER = os.path.join(PDB_FOLDER, "pch")
+        # the units' settings, read once already for PCH_CREATOR, are read again with DEBUG_INFO
+        module._units.clear()
+        module._pch.clear()
+    libsource.OBJ = os.path.join(PDB_FOLDER, "libraries")
+    link7.OUT = os.path.join(PDB_FOLDER, "link7")
+    link7.OUTPUT = os.path.join(link7.OUT, "gta_sa.exe")
+
+
+# --pdb's outputs: the compact exe of the link with debug information (which is the compact exe itself when the layout
+# is the original's), and its PDB
+PDB_EXE = os.path.join(PDB_FOLDER, "gta_sa.exe")
+PDB_FILE = os.path.join(PDB_FOLDER, "gta_sa.pdb")
+
+
+def section_bytes(path):
+    """{name: raw bytes} of a PE image's sections."""
+    with open(path, "rb") as f:
+        image = f.read()
+    pe = struct.unpack_from("<I", image, 0x3c)[0]
+    count, optional = struct.unpack_from("<H", image, pe + 6)[0], struct.unpack_from("<H", image, pe + 20)[0]
+    found = {}
+    for i in range(count):
+        at = pe + 24 + optional + 40 * i
+        name = image[at:at + 8].rstrip(b"\0").decode("latin-1")
+        size, raw = struct.unpack_from("<II", image, at + 16)
+        found[name] = image[raw:raw + size]
+    return found
+
+
+def loaded_sections(obj):
+    """An object's sections but its debug information (.debug$S, .debug$T...), as (name, COMDAT symbol, flags, data,
+    relocations' count) by index: what LINK lays out of it, in its order."""
+    found = {}
+    for i, section in enumerate(obj.sections):
+        if section["name"].startswith(".debug$"):
+            continue
+        symbol = next((s["name"] for s in obj.symbols.values() if s["section"] == i + 1 and s["storage"] == coff.EXTERNAL),
+                      "")
+        found[i] = (section["name"], symbol, section["flags"], section["data"], len(section["relocations"]))
+    return found
+
+
+def reorder_sections(path, reference):
+    """--pdb: puts the sections of an object compiled with debug information in the order of the same unit's object
+    compiled without it (reference, the matching build's), when they're the same sections: cl 13 at /Z7 or /Zi (not
+    /Zd) emits some files' functions and inline copies in another order, the same bytes, and LINK lays out an object's
+    sections in its order. Only the section table and the symbols' section numbers change (each debug section goes after
+    the section it's associated with, or the one it came after); the sections' contents stay where they are. Gives
+    "same" (nothing to do), "reordered", or None where the sections themselves differ."""
+    ours, theirs = coff.Object(path), coff.Object(reference)
+    mine, wanted = loaded_sections(ours), loaded_sections(theirs)
+    if list(mine.values()) == list(wanted.values()):
+        return "same"
+    if sorted(mine.values()) != sorted(wanted.values()):
+        return None
+    by_content = collections.defaultdict(list)
+    for i, key in mine.items():
+        by_content[key].append(i)
+    order = [by_content[key].pop(0) for key in wanted.values()]
+    # each debug section after its parent (an associative COMDAT's) or after the section it followed
+    parents = {i: s["parent"] for i, s in enumerate(ours.sections) if i not in mine}
+    after = collections.defaultdict(list)
+    previous = -1
+    for i in range(len(ours.sections)):
+        if i in mine:
+            previous = i
+        else:
+            after[parents[i] if parents[i] is not None else previous].append(i)
+    new = list(after[-1])
+    for i in order:
+        new += [i] + after[i]
+    assert sorted(new) == list(range(len(ours.sections)))
+    number = {old + 1: index + 1 for index, old in enumerate(new)}
+    data = bytearray(ours.data)
+    table = coff.HEADER_SIZE + struct.unpack_from("<H", data, 16)[0]
+    headers = [bytes(data[table + i * coff.SECTION_SIZE:table + (i + 1) * coff.SECTION_SIZE]) for i in range(len(new))]
+    for index, old in enumerate(new):
+        data[table + index * coff.SECTION_SIZE:table + (index + 1) * coff.SECTION_SIZE] = headers[old]
+    i = 0
+    while i < ours.symbol_count:
+        at = ours.table + i * coff.SYMBOL_SIZE
+        section, storage, aux = struct.unpack_from("<h", data, at + 12)[0], data[at + 16], data[at + 17]
+        if section > 0:
+            struct.pack_into("<h", data, at + 12, number[section])
+            if storage == coff.STATIC and aux and ours.symbols[i]["name"] == ours.sections[section - 1]["name"]:
+                associated, selection = struct.unpack_from("<HB", data, at + coff.SYMBOL_SIZE + 12)
+                if selection == coff.ASSOCIATIVE:
+                    struct.pack_into("<H", data, at + coff.SYMBOL_SIZE + 12, number[associated])
+        i += 1 + aux
+    with open(path, "wb") as f:
+        f.write(data)
+    return "reordered"
+
+
+def pdb_objects(folder):
+    """--pdb: each object of folder held to the matching build's of the same unit (build/src), and put in its order
+    (reorder_sections) where only the order differs. One whose code debug information changed (VC6 keeps a variable an
+    __asm block uses on the stack under /Z7 and /Zi: ssematbl.c) is compiled again with line numbers only (/Zd), and if
+    that differs too, the matching build's object is taken, with no debug information. Prints what it did to which."""
+    done = collections.defaultdict(list)
+    for name in sorted(os.listdir(folder)):
+        path, reference = os.path.join(folder, name), os.path.join(SRC_OBJ, name)
+        if not name.endswith(".obj") or not os.path.exists(reference):
+            continue
+        result = reorder_sections(path, reference)
+        if result is None:
+            source = next(s for s in unit_sources() if compile_key(os.path.join(ROOT, s))[2] + ".obj" == name)
+            lines = compile_source(os.path.join(ROOT, source), extra=["/Zd"], output=os.path.join(PDB_FOLDER, "lines"))
+            if lines and reorder_sections(lines, reference) is not None:
+                shutil.copyfile(lines, path)
+                result = "lines only (/Zd)"
+            else:
+                shutil.copyfile(reference, path)
+                result = "no debug information"
+        done[result].append(name)
+    for result in ("reordered", "lines only (/Zd)", "no debug information"):
+        if done[result]:
+            print(f"{len(done[result])} objects {result}: {', '.join(n[:-4] for n in done[result])}")
+
+
+def pdb_build():
+    """build.py --pdb (the user's request of 2026-12-04): the matching build compiled again with DEBUG_INFO (every unit
+    of src/, cl 13's and VC6's, and the libraries compiled from thirdparty/), with the precompiled headers made with it
+    too, linked by LINK from the same response file (/DEBUG) into PDB_FOLDER/link7, and postlink.py's passes run on
+    it as on the matching link. Debug information doesn't change the code: the exe is held to link/gta_sa.sha256 as
+    the matching build's is, so the PDB (PDB_FILE: types, line numbers, locals) describes the compact exe as it is.
+    Where it doesn't match, each section is compared with the matching build's, which has to have been made first
+    anyway (LINK takes its objects of asm/). It's never the default, nor part of the gates."""
+    import link7
+    import postlink
+    import securom
+
+    pdb_requested()
+    if not os.path.isdir(OBJ):
+        sys.exit("run tools/build.py first: --pdb links the objects of asm/ it assembles")
+    folder = compile_placed()
+    pdb_objects(folder)
+    pdb = os.path.join(link7.OUT, link7.pdb_flags("gta_sa")[1][len("/PDB:"):])
+    # a PDB from an earlier link would be added to (its age counted up), not written anew
+    for path in (link7.OUTPUT, link7.OUTPUT[:-4] + ".map", pdb):
+        if os.path.exists(path):
+            os.remove(path)
+    # the objects that hold the types of the precompiled headers of ide/pch/ (PCH_OBJECTS), after every object of the
+    # response file's: they have no code or data of their own, so nothing moves
+    pch_objects = [f'"{vc7.winpath(path)}"' for path in sorted(PCH_OBJECTS)]
+    for path in sorted(PCH_OBJECTS):
+        laid_out = [s[0] for s in loaded_sections(coff.Object(path)).values() if s[0] != ".drectve"]
+        if laid_out:
+            sys.exit(f"{os.path.relpath(path, ROOT)} has sections LINK would lay out ({', '.join(laid_out)})")
+
+    def with_pch_objects(lines):
+        at = next((i for i, line in enumerate(lines) if link7.is_library(line)), len(lines))
+        return lines[:at] + pch_objects + lines[at:]
+
+    link7.link_response(compiled_folder=folder, edit=with_pch_objects)
+    rewritten = securom.linked(securom.read_table())
+    failed = postlink.run(link7.OUTPUT, link7.OUTPUT[:-4] + ".map", PDB_EXE, rewritten, read_original(),
+                          folders=[folder])
+    for address, why in sorted(failed.items()):
+        print(f"the SecuROM pass can't rewrite {address:x}: {why}")
+    if not os.path.exists(pdb):
+        sys.exit(f"LINK wrote no PDB ({os.path.relpath(pdb, ROOT)})")
+    shutil.copyfile(pdb, PDB_FILE)
+    if compare(PDB_EXE, TARGET, read_original) and not failed:
+        print(f"{os.path.relpath(PDB_EXE, ROOT)} matches {os.path.relpath(TARGET, ROOT)}: "
+              f"{os.path.relpath(PDB_FILE, ROOT)} describes the compact exe")
+        return
+    if os.path.exists(OUTPUT) and not os.path.exists(DOESNT_MATCH):
+        ours, matching = section_bytes(PDB_EXE), section_bytes(OUTPUT)
+        for name in sorted(set(ours) | set(matching)):
+            a, b = ours.get(name, b""), matching.get(name, b"")
+            if a != b:
+                differing = sum(x != y for x, y in zip(a, b)) + abs(len(a) - len(b))
+                print(f"{name}: {differing} bytes differ from {os.path.relpath(OUTPUT, ROOT)}'s")
+    sys.exit(f"{os.path.relpath(PDB_EXE, ROOT)} isn't the compact exe: debug information moved code, so "
+             f"{os.path.relpath(PDB_FILE, ROOT)} doesn't describe it")
 
 
 def normal(rewritten):

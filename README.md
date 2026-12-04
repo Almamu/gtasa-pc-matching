@@ -145,6 +145,27 @@ llvm.org's installer is enough (no Visual Studio, found in its own folder): the 
 headers are committed in `thirdparty/`, and Vulkan's shaders want the Vulkan SDK's glslc (or a SPIR-V table made
 elsewhere) ([ide/README.md](ide/README.md#on-windows-with-llvms-installer-4713)). On Linux, the devenv's clang with `lld-link`.
 
+**A PDB for the original exe, to step through this source on it** (opt-in, never part of the matching build or the
+gates): `tools/build.py --pdb` (after a matching build) compiles every unit again with `/Z7` (the game's, RenderWare's and
+the libraries'), each precompiled header made with it too, into `build/pdb/`, with its own cache, and links them from the
+same response file. It writes `build/pdb/gta_sa.pdb`, with types, line numbers, parameters and stack locals, and
+`build/pdb/gta_sa.exe`, which has to be the compact exe byte for byte (its sha256 is checked), so the PDB describes the
+original compact exe at its own addresses. The compact exe's debug directory is zeroed, as the original's is, so nothing
+names the PDB: load it by hand.
+- **IDA**: File > Load file > PDB file..., pick `gta_sa.pdb`, address 0x400000.
+- **x32dbg**: `symload gta_sa, C:\path\to\gta_sa.pdb, 1` in its command bar (the last argument skips the check
+  against the exe's missing record).
+- **WinDbg**: put it next to the exe as `gta_sa.pdb` (or in a folder on the symbol path), then `.reload /f /i gta_sa.exe`
+  (`/i` takes a PDB that nothing names or that doesn't match), and `lm v m gta_sa` to check what was loaded.
+
+What was checked here, under wine: VS.NET 2002's DIA (`msdia20.dll`) and its debug helper library (`dbghelp.dll`) load it
+at 0x400000 and give each function's lines, parameters and locals at the compact exe's addresses, and Wine's
+`dbghelp` finds it next to the compact exe by name. The three debuggers' steps above are their usual ones, not tried here.
+
+Its source paths are where `build.py` compiled them (`Z:\...` under wine): point the debugger's source path at your
+checkout. Locals that `cl` keeps in registers at `/O2` aren't described; parameters and stack locals are. More on what it
+holds and why some objects are reordered: [docs/decompiling.md](docs/decompiling.md#a-pdb-for-the-compact-exe-buildpy---pdb).
+
 `tools/check-relocation.py` proves the game can move, and `tools/playtest.py` plays a build with scripted keys. Check what
 it shows: a byte match can't tell whether moved code still works, and a build can look fine with no faults.
 

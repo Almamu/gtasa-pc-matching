@@ -80,6 +80,9 @@ import vc7  # noqa: E402
 
 ROOT = build.ROOT
 OUT = os.path.join(build.BUILD, "link7")
+# the folder link/'s response files give their paths from: OUT, but for build.py --pdb's link, which runs in a folder of
+# its own (build.pdb_requested), where a path out of it (..\..\deps, ..\obj) is given as this one's (rebased)
+RESPONSE_FOLDER = OUT
 OUTPUT = os.path.join(OUT, "gta_sa.exe")
 ASM_SOURCES = sorted(os.path.relpath(p, ROOT).replace(os.sep, "/") for p in glob.glob(os.path.join(ROOT, "src", "**", "*.asm"), recursive=True))
 # /DEBUG, as the original was linked (#3736): LINK writes the debug directory first in the .rdata group (858380, 0x1c
@@ -192,7 +195,9 @@ def source_stems():
 def assemble_into(source, folder, stem):
     """ML's object of a .asm file, in folder as stem.obj."""
     os.makedirs(folder, exist_ok=True)
-    result = vc7.run("ML.EXE", vc7.ML_FLAGS + [f"/Fo{stem}.obj", vc7.winpath(source)], folder)
+    # build.py --pdb's with ML's debug information, as cl's objects have theirs
+    flags = vc7.ML_FLAGS + (["/Zi"] if build.PDB_BUILD else [])
+    result = vc7.run("ML.EXE", flags + [f"/Fo{stem}.obj", vc7.winpath(source)], folder)
     if result.returncode:
         sys.exit(result.stdout)
     return os.path.join(folder, stem + ".obj")
@@ -230,6 +235,20 @@ def thirdparty_objects(inputs):
                 f.write(data)
 
 
+def rebased(line):
+    """A response file's line as LINK or LIB take it in OUT: as it is, but where OUT isn't RESPONSE_FOLDER (build.py
+    --pdb's link), a path out of the folder (..\\), an input's or /LIBPATH's, as RESPONSE_FOLDER's, absolute. cl's
+    objects (..\\src\\) are left to response_objects' compiled ones."""
+    if os.path.normpath(OUT) == os.path.normpath(RESPONSE_FOLDER):
+        return line
+    flag = "/LIBPATH:" if line.upper().startswith("/LIBPATH:") else ""
+    path = line[len(flag):].strip('"')
+    if not path.startswith("..\\") or path.startswith("..\\src\\"):
+        return line
+    absolute = os.path.normpath(os.path.join(RESPONSE_FOLDER, *path.split("\\")))
+    return f'{flag}"{vc7.winpath(absolute)}"'
+
+
 def response_objects(compiled_folder=None, compiled=None):
     """--matching's inputs that are made before LINK runs, where the checked-in response files name them, all under
     build/link7/: RenderWare's archives, each by LIB.EXE from its response file of link/lib/ (rwcore.lib a second time
@@ -248,9 +267,9 @@ def response_objects(compiled_folder=None, compiled=None):
 
     def given(rows):
         if not compiled:
-            return rows
+            return [rebased(line) for line in rows]
         result = []
-        for line in rows:
+        for line in map(rebased, rows):
             path = line.strip('"')
             if path.startswith("..\\src\\"):
                 stem = path.split("\\")[-1][:-4]
