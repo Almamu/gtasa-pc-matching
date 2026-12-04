@@ -21,11 +21,12 @@ failed=0
 
 # check NAME EXPECTED-TEXT ARGS...: exit status 1 and the text on stderr; $extra_env, if set, is one more NAME=VALUE
 extra_env=
+start_dir="$scratch/start"
 check() {
   local name=$1 expected=$2
   shift 2
   # at most 60 s (macOS has no timeout(1)): a start that waits on something (a dialog) is a failure too
-  (cd "$scratch/start" && env -i HOME="$scratch/home" PATH=/usr/bin:/bin $extra_env $GTASA_START_ENV \
+  (cd "$start_dir" && env -i HOME="$scratch/home" PATH=/usr/bin:/bin $extra_env $GTASA_START_ENV \
      /usr/bin/perl -e 'alarm 60; exec @ARGV or die' "${launcher[@]}" "$executable" "$@") \
     > "$scratch/out" 2>&1
   local status=$?
@@ -48,6 +49,14 @@ check "--data, an empty folder" "isn't the game's folder" --data "$scratch/empty
 check "--data, a missing folder" "can't open the data folder" --data "$scratch/missing"
 extra_env="GTASA_DATA=$scratch/empty"
 check "GTASA_DATA, an empty folder" "isn't the game's folder"
+# a start in / (the Finder's): the folder chooser (#4673), which a test's GTASA_PORT_DATA_CHOOSE stands for (an empty
+# folder: not the game's) and GTASA_PORT_NO_MESSAGE_BOX leaves out; both end at the message, nothing waits
+start_dir=/
+extra_env="GTASA_PORT_DATA_CHOOSE=$scratch/empty"
+check "from /, an empty folder chosen" "isn't the game's folder"
+extra_env="GTASA_PORT_NO_MESSAGE_BOX=1"
+check "from /, no chooser" "isn't the game's folder"
+start_dir="$scratch/start"
 extra_env=
 if [ ! -d "$scratch/home/Library/Application Support/gtasa-pc" ]; then
   echo "::error::no ~/Library/Application Support/gtasa-pc made"
