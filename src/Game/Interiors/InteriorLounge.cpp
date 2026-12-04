@@ -5,6 +5,10 @@
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
+// The numbers left bare in this file (#4452) are Android's literals too: directions 0 to 3 (`(dir + 2) & 3` the
+// opposite one), percentage rolls out of GetRandomNumberInRange(0, 100), the layout in tiles from the door and the
+// walls, and the furniture's offsets in metres
+
 void Interior_c::FurnishLounge()
 {
     int32 space = (m_box->m_width + m_box->m_depth) * 2;
