@@ -1406,6 +1406,65 @@ void CTheScripts::WipeLocalVariableMemoryForMissionScript()
     }
 }
 
+#if defined(GTA_FIXES)
+// Fixes from SilentPatch (MIT, by Silent) of bugs in main.scm itself rather than in the game's code.
+// LOAD_AND_LAUNCH_MISSION_INTERNAL reads a mission's code into ScriptSpace after the main script's, and
+// FixMissionScript corrects it there before it runs. Each fix looks for the original's commands, in main.scm's form (a
+// 2-byte command number, then each argument's type byte and value), and changes them only when they're in the
+// mission's space exactly once, so another main.scm (a mod's) is left as it is
+
+// main.scm's mission numbers, as LOAD_AND_LAUNCH_MISSION_INTERNAL takes them, by the names their SCRIPT_NAME gives
+enum eMainScmMission
+{
+    MAIN_SCM_MISSION_SYND4 = 61,  // "Ice Cold Killa"
+};
+
+// The one place in the mission's space holding these bytes, or NULL when they're nowhere or in more than one place
+static UInt8 *FindInMissionScript(const UInt8 *pBytes, Int32 NumBytes)
+{
+    UInt8 *pMission = &CTheScripts::ScriptSpace[SIZE_MAIN_SCRIPT];
+    UInt8 *pFound = NULL;
+
+    for (Int32 Offset = 0; Offset <= SIZE_MISSION_SCRIPT - NumBytes; Offset++)
+    {
+        if (memcmp(&pMission[Offset], pBytes, NumBytes) == 0)
+        {
+            if (pFound)
+                return NULL;
+            pFound = &pMission[Offset];
+        }
+    }
+    return pFound;
+}
+
+// The original's bytes, where FindInMissionScript finds them, replaced by as many fixed ones
+static void ReplaceInMissionScript(const UInt8 *pOriginal, const UInt8 *pFixed, Int32 NumBytes)
+{
+    UInt8 *pFound = FindInMissionScript(pOriginal, NumBytes);
+
+    if (pFound)
+        memcpy(pFound, pFixed, NumBytes);
+}
+
+void CTheScripts::FixMissionScript(Int32 MissionIndex)
+{
+    switch (MissionIndex)
+    {
+    case MAIN_SCM_MISSION_SYND4:
+    {
+        // "Ice Cold Killa": the cutscene's birds over the skylight are made by CREATE_BIRDS 2682.42 1420.24 28.0,
+        // flying to -2630.36 1411.7 28.0 in San Fierro, but the first X lost its sign: they're made in Las Venturas,
+        // out of the camera's range, and CBirds::Update removes them. The sign is put back (-2682.42)
+        static const UInt8 Original[] = {0x76, 0x08, 0x06, 0xB9, 0xA6, 0x27, 0x45};  // CREATE_BIRDS 2682.42f
+        static const UInt8 Fixed[] = {0x76, 0x08, 0x06, 0xB9, 0xA6, 0x27, 0xC5};     // CREATE_BIRDS -2682.42f
+
+        ReplaceInMissionScript(Original, Fixed, sizeof(Original));
+        break;
+    }
+    }
+}
+#endif
+
 void CRunningScript::RemoveScriptFromList(CRunningScript **ppList)
 {
     if (pPrevious)
