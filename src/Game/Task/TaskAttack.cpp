@@ -4970,6 +4970,19 @@ CTask *CTaskComplexKillPedOnFootArmed::CreateFirstSubTask(CPed *pPed)
     return pFirstSubTask;
 }
 
+#if defined(GTA_FIXES)
+// Fix from SilentPatch (MIT, by Silent): cops order CJ to give up and ask the others to cover them. The armed
+// attack says COVER_ME and SURROUNDED only for a ped in a group (someone to shout to), and a cop isn't in one, so
+// their COVER_ME and SURROUNDED lines were never heard. A cop has someone to shout to when more than one cop is after
+// the player, as SilentPatch has it
+static bool HasPedsToShoutTo(CPed *pPed)
+{
+    if (pPed->GetPedType() == PEDTYPE_COP)
+        return FindPlayerWanted()->m_nCopsInPursuit > 1;
+    return CPedGroups::GetPedsGroup(pPed) != NULL;
+}
+#endif
+
 // Also the only emitter of CTaskSimpleGunControl::IsLineOfSightBlocked's out-of-line copy (61c270). The final test
 // written as `if (!bNeedToMoveInCloser) ... else if (...)` is what lets cl thread each case's known flag into its own
 // `m_iNeedToMoveInCloserTime = 0` (Android tests the flag the other way round with a nested if). The TASK_FINISHED case
@@ -5098,7 +5111,11 @@ CTask *CTaskComplexKillPedOnFootArmed::CreateNextSubTask(CPed *pPed)
                                                               false, false, false))
 #endif
                             {
+#if defined(GTA_FIXES)
+                                if (HasPedsToShoutTo(pPed))
+#else
                                 if (CPedGroups::GetPedsGroup(pPed))
+#endif
                                     pPed->Say(CONTEXT_GLOBAL_COVER_ME, 0, 1.0f, false, false, false);
                                 pPed->GetPedIntelligence()->SetTaskDuckSecondary(KILL_PED_ARMED_DUCK_TIME);
                                 p = new CTaskSimpleGoToPoint(PEDMOVE_RUN, CoverCoors, 0.5f, true, false);
@@ -5348,7 +5365,11 @@ CTask *CTaskComplexKillPedOnFootArmed::ControlSubTask(CPed *pPed)
                     pNewSubtask = CreateSubTask(CTaskTypes::TASK_SIMPLE_GUN_CTRL, pPed);
                 else if (m_pTargetPed->m_nPhysicalFlags.bIsInWater && LineOfSightClearForAttack(pPed))
                     pNewSubtask = CreateSubTask(CTaskTypes::TASK_SIMPLE_GUN_CTRL, pPed);
+#if defined(GTA_FIXES)
+                else if (HasPedsToShoutTo(pPed))
+#else
                 else if (CPedGroups::GetPedsGroup(pPed))
+#endif
                     pPed->Say(CONTEXT_GLOBAL_COVER_ME, 0, 1.0f, false, false, false);
                 break;
             }
@@ -5366,7 +5387,11 @@ CTask *CTaskComplexKillPedOnFootArmed::ControlSubTask(CPed *pPed)
                 CTaskSimpleUseGun *pGunTask = pPed->GetPedIntelligence()->GetTaskUseGun();
                 if (pGunTask)
                 {
+#if defined(GTA_FIXES)
+                    if (HasPedsToShoutTo(pPed))
+#else
                     if (CPedGroups::GetPedsGroup(pPed))
+#endif
                         pPed->Say(CONTEXT_GLOBAL_SURROUNDED, 0, 1.0f, false, false, false);
                     CVector2D MoveDir(0.0f, 0.0f);
                     if (m_pTargetPed->m_nPhysicalFlags.bIsInWater)
@@ -5459,7 +5484,11 @@ CTask *CTaskComplexKillPedOnFootArmed::CreateSubTask(int iSubTaskType, CPed *pPe
             m_bAimImmediate = false;
             m_nShootTimer = CTimer::GetTimeInMilliseconds() +
                 CGeneral::GetRandomNumberInRange(KILL_PED_ARMED_SHOOT_TIME_MIN, KILL_PED_ARMED_SHOOT_TIME_MAX);
+#if defined(GTA_FIXES)
+            if (HasPedsToShoutTo(pPed))
+#else
             if (CPedGroups::GetPedsGroup(pPed))
+#endif
                 pPed->Say(CONTEXT_GLOBAL_SURROUNDED, 0, 1.0f, false, false, false);
         }
         m_nLastAttackTime = CTimer::GetTimeInMilliseconds();

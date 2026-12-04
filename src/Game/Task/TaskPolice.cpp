@@ -563,7 +563,20 @@ CTask *CTaskComplexArrestPed::ControlSubTask(CPed *pPed)
     if (m_pTargetPed && m_pTargetPed->IsPlayer())
     {
         if (FindPlayerWanted()->m_nCopsInPursuit == 1)
+        {
+#if defined(GTA_FIXES)
+            // Fix from SilentPatch (MIT, by Silent): CJ shouts his chase quotes at 1 star too. His CHASED lines
+            // only answer a cop's SOLO or CHASE_FOOT line in CTaskComplexKillPedOnFootArmed::CreateSubTask, but at 1
+            // star the cop arrests, so this task says SOLO and nobody answered it: the quotes were next to never
+            // heard there. CJ answers here too, on foot only (some lines are about running), and with a lower
+            // probability than the kill task's, since SOLO is said very often
+            if (pPed->Say(CONTEXT_GLOBAL_SOLO, 0, 1.0f, false, false, false) >= 0 &&
+                !m_pTargetPed->m_nPedFlags.bInVehicle)
+                m_pTargetPed->Say(CONTEXT_GLOBAL_CHASED, KILL_PED_ARMED_CHASED_SAY_DELAY, 0.6f, false, false, false);
+#else
             pPed->Say(CONTEXT_GLOBAL_SOLO, 0, 1.0f, false, false, false);
+#endif
+        }
         else if (FindPlayerWanted()->m_nCopsInPursuit > 1)
         {
         }
