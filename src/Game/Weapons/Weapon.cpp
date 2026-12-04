@@ -330,7 +330,18 @@ bool CWeapon::Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, 
 
             ((CPed *)pEntity)->m_PedWeaponAudioEntity.AddAudioEvent(AUDIO_EVENT_WEAPON_FIRE);
 
+#if defined(GTA_FIXES)
+            // Fix from SilentPatch (MIT, by Silent): CJ's shooting lines play on mouse and keyboard too. They need a
+            // ped as the target, and only the gamepad's lock-on gives Fire one: aiming with the mouse is free aim, so
+            // pTargetEnt is NULL and CJ never said them. With no target, the ped under the mouse crosshair
+            // (CPlayerPed::Compute3rdPersonMouseTarget's) is the one shot at
+            CEntity *pShotAt = pTargetEnt;
+            if (bPlayerFired && pShotAt == NULL)
+                pShotAt = ((CPlayerPed *)pEntity)->m_pMouseLockOnRecruitPed;
+            if (bPlayerFired && pShotAt && pShotAt->GetIsTypePed() && m_eWeaponType != WEAPONTYPE_PISTOL_SILENCED)
+#else
             if (bPlayerFired && pTargetEnt && pTargetEnt->GetIsTypePed() && m_eWeaponType != WEAPONTYPE_PISTOL_SILENCED)
+#endif
                 ((CPed *)pEntity)->Say(CONTEXT_GLOBAL_SHOOT, 200, 1.0f, false, false, false);
         }
 
