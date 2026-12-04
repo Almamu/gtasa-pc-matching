@@ -49,6 +49,10 @@ CPad Pads[MAX_PADS];
 // invented extern pMouseDevice)
 #include "../win/osw.h"
 
+// The numbers left bare in this file (#4452): the `case`s of the switches on Mode are the pad's four control
+// configurations, 0 to 3 (no names known: Android has the literals); the sticks' 50 and 100 are dead zones taken off
+// the stick (by half again for the mouse camera), and the DirectInput mouse's buttons are rgbButtons' subscripts.
+
 void CControllerState::Clear()
 {
     RightStickY = 0;
@@ -1700,6 +1704,7 @@ void LittleTest()
 char *CPad::EditString(char *pString, Int32 MaxStringLength)
 {
     Int32 Length = (Int32)strlen(pString);
+    // the letters and digits (26 and 10 from 'A', 'a' and '0')
     for (Int32 C = 0; C < 26; C++)
     {
         if (NewKeyState.kAscii['A' + C] && !OldKeyState.kAscii['A' + C] && Length < MaxStringLength - 1)
@@ -1752,7 +1757,7 @@ RwInt32 *CPad::EditCodesForControls(RwInt32 *pRwKeyCode, Int32 MaxCodeLength)
     }
 
     int FunctionKeyCheck;
-    for (FunctionKeyCheck = 0; FunctionKeyCheck < 12; FunctionKeyCheck++)
+    for (FunctionKeyCheck = 0; FunctionKeyCheck < PAD_NUM_FUNCTION_KEYS; FunctionKeyCheck++)
     {
         // the test written out as the ascii keys' is above, where Android's calls GetPad(0)->GetFunctionKeyJustDown:
         // the original has no copy of that inline (#3901)
