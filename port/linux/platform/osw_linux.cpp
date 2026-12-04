@@ -506,9 +506,9 @@ void ListDialogModes(PortSelectionDialog *dialog)
 
 }  // namespace
 
-// From main, before the game's window: the display, the mode and the renderer, from the window or (headless, or
-// $GTASA_PORT_SELECT=skip) the saved ones. $GTASA_RENDERER names a renderer to select first ("gles2", "vulkan").
-// False for EXIT
+// From main, before the game's window: the display, the mode and the renderer, from the window or (headless, one
+// renderer as on macOS, or $GTASA_PORT_SELECT=skip) the saved ones. $GTASA_RENDERER names a renderer to select first
+// ("gles2", "vulkan"). False for EXIT
 bool PortSelectDevice()
 {
     static PortSelectionDialog dialog;
@@ -553,14 +553,21 @@ bool PortSelectDevice()
             snprintf(dialog.note, sizeof(dialog.note), "%s stopped the game while starting (a crash in its driver?)",
                      rendererOptions[i].label);
 
+    // a build with one renderer has nothing to choose: macOS, whose only one is Metal, starts directly (user,
+    // 2026-12-04, #4682), with the choices the window would have preselected: the saved display, the menu's resolution
+    // (gta_sa.set's) else 800x600, full screen on the desktop as every mode is. The menu's Display Setup still changes
+    // them. Linux and Windows, with several renderers, keep the window
     const char *select = getenv("GTASA_PORT_SELECT");
-    if (!(select && strcmp(select, "skip") == 0)) {
+    bool skip = (select && strcmp(select, "skip") == 0) || dialog.numRenderers <= 1;
+    if (!skip) {
         // the window waits for the user, which the hang watchdog doesn't count
         PortHangWaitForUser(true);
         bool chosen = PortWindowSelectionDialog(&dialog);
         PortHangWaitForUser(false);
         if (!chosen)
             return false;
+    } else if (dialog.numRenderers <= 1 && getenv("GTASA_PORT_TRACE")) {
+        fprintf(stderr, "selection: one renderer, no window\n");
     }
 
     PortSettingsSetInt(SETTINGS_SECTION, "Display", dialog.display);
@@ -1730,8 +1737,8 @@ int main(int argc, char **argv)
     for (int i = 1; i < argc; i++)
         RsEventHandler(rsPREINITCOMMANDLINE, argv[i]);
 
-    // the non-matching builds' selection window, on every start (#4686): EXIT ends the game here, as PC's dialog's
-    // does in psSelectDevice
+    // the non-matching builds' selection window, on every start (#4686; none on macOS, which has one renderer):
+    // EXIT ends the game here, as PC's dialog's does in psSelectDevice
     if (!PortSelectDevice()) {
         RsEventHandler(rsTERMINATE, NULL);
         return 0;

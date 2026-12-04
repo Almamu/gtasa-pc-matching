@@ -155,7 +155,7 @@ the same structure (device, shaders, state, buffers, textures), the same GL stat
 
 - **One backend, nothing renamed.** macOS links Metal's set alone (`RQ_SINGLE_BACKEND`): `RQBackend.cpp` leaves out
   its dispatchers and the set keeps the common names, so `prefix-backend.py` (objcopy, which Xcode lacks for Mach-O)
-  isn't needed. The selection window lists only "Metal". The driver's other units compile against the Khronos headers
+  isn't needed. There's no selection window ([Start-up](#start-up)). The driver's other units compile against the Khronos headers
   in `thirdparty/khronos` with no GL library: the one GL call outside `rq/es2`, `DXTTextureSwizzler.cpp`'s upload
   wrapper, is left out (`GTASA_PORT_NO_GL`).
 - **Shaders:** the ES2 builder's GLSL, turned into Vulkan GLSL by `rq/vulkan/RQVKGLSL.cpp` (compiled into the set as it
@@ -184,6 +184,23 @@ the same structure (device, shaders, state, buffers, textures), the same GL stat
 - **2D depth** (#4934, #4940) is the driver's (`baim2dgl.cpp`), so Metal has it as it is. **MSAA** (#4946): the back
   buffer multisampled (1, 2 and 4 samples on the M4 Pro), resolved as each pass on it ends
   (`StoreAndMultisampleResolve`); FXAA is the swap's pass with `fxaa_glsl.h`.
+
+### Start-up
+
+macOS has one renderer, Metal, so the `.app` starts the game directly, with no start-up selection window (user,
+2026-12-04, #4682). Linux and Windows non-matching builds keep the window on every start: they offer several renderers
+(OpenGL and Vulkan; D3D9 on Windows). `PortSelectDevice` (`platform/osw_linux.cpp`) skips the window in any build
+whose renderer list has one entry, as `$GTASA_PORT_SELECT=skip` does, and takes what the window would have
+preselected:
+
+- the display saved in `settings.ini` (`[GTA:San Andreas] Display`), else the first (the main display);
+- the video mode: the menu's resolution saved in `gta_sa.set`, else 800x600. Every mode is full screen on the
+  desktop, as on Linux: the window takes the display's full screen with no mode change and the renderer scales the
+  back buffer to it (`$GTASA_PORT_WINDOWED` keeps a window of the mode's size);
+- the renderer, Metal.
+
+The in-game Display Setup menu still changes the resolution, and a renderer that fails to start still says why in a
+message box. With `$GTASA_PORT_TRACE` the start prints `selection: one renderer, no window`.
 
 ### Frames against Vulkan
 
