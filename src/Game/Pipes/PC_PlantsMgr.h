@@ -24,6 +24,8 @@
 #define MAX_NUM_PLANT_LOCTRIS 256  // real name unknown
 #define MAX_NUM_PLANT_COLENTRIES 40  // real name unknown
 #define NUM_PLANTS_PER_LOCTRI 3  // real name unknown; same as PLANTSURFPROP_NUM_PLANTS (PlantSurfPropMgr.h)
+// the close list a location triangle that only creates objects goes on (CPlantLocTri::Add and Release): the last slot's
+#define PLANT_SLOT_OBJECTS_ONLY 3  // real name unknown
 // CPlantMgr::Update: the entities within this of the camera get their collision cached, and their triangles within the
 // nearer distance get plants. Real names unknown
 #define PLANTMGR_COLENTITY_RANGE 340.0f  // real name unknown

@@ -1,7 +1,7 @@
 // ModelToVoice's tables (Code/Audio/PC/ModelToVoice.h in the DWARF), from the original's data.
 // Only AEPedSpeechAudioEntity.cpp includes it.
 
-char gSpecialPedVoiceNameLookup[45][20] = {
+char gSpecialPedVoiceNameLookup[NUM_SPECIAL_PED_VOICES][SPECIAL_PED_VOICE_NAME_LENGTH] = {
     // clang-format off
     "GANGRL1",
     "GANGRL2",
@@ -51,7 +51,7 @@ char gSpecialPedVoiceNameLookup[45][20] = {
     // clang-format on
 };
 
-Int16 gSpecialPedVoiceLookup[45][3] = {
+Int16 gSpecialPedVoiceLookup[NUM_SPECIAL_PED_VOICES][3] = {
     // clang-format off
     5, 4, 1,
     5, 4, 1,

@@ -5,6 +5,10 @@
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
+// The numbers left bare in this file (#4452) are Android's literals too: directions 0 to 3, percentage rolls out of
+// GetRandomNumberInRange(0, 100) for the unit types and the shelves' info, and the layout in tiles (the margins from
+// the walls, a 4-tile aisle, units 2 to 4 tiles long, the 6 tiles beside the door the counter needs)
+
 bool8 Interior_c::Shop_Place3PieceUnit(int32 type, int32 x, int32 y, int32 dir, int32 len)
 {
     int32 w, d;
@@ -204,7 +208,7 @@ void Interior_c::Shop_AddShelfInfo(int32 tileX, int32 tileY, int32 dir)
     {
         if (CGeneral::GetRandomNumberInRange(0, 100) > 60)
         {
-            AddInteriorInfo(8, tileX, tileY, dir, NULL);
+            AddInteriorInfo(INTINFO_SHOP_SHELF, tileX, tileY, dir, NULL);
             lastPlacement = 0;
         }
     }

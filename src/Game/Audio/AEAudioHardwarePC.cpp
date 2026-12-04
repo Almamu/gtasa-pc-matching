@@ -21,6 +21,12 @@
 
 #include "AESmoothFadeThread.h"
 
+// The numbers left bare in this file (#4452), with no name in Android's or the SDKs' headers: the wave formats'
+// (16-bit samples, 44100 and 48000 Hz, a 1024-byte probe buffer), the decibel conversions (10 to the dB / 20),
+// the volume compression's scale (16383.0f full scale, 6.4f and 0.8f its headroom, 1.2f dB a frame for the loudest
+// sound's decay), the 50 ms taken off the track's play time for the beats, the hardware channel counts (24 free 3D
+// buffers to mix in hardware, 7 of them kept back, 48 channels mixed in software) and the media scan's 100 ms waits
+
 CAEAudioHardware AEAudioHardware;
 CAESmoothFadeThread AESmoothFadeThread;
 
@@ -53,7 +59,7 @@ CAEAudioHardware::CAEAudioHardware()
     m_bInitialised = false;
 
     m_nReverbEnvironment = -1;
-    m_nReverbDepth = -10000;
+    m_nReverbDepth = EAXREVERB_MINROOM;
 }
 
 // The scheduler (logging compiler) issues the immediate stores to BufferDesc and WaveFormat at one priority, so they
@@ -97,13 +103,15 @@ void CAEAudioHardware::InitialiseEAX()
     {
         if (pDirectSound3DBuffer->QueryInterface(IID_IKsPropertySet, (void **)&pPropertySet) == 0)
         {
-            Environment = 2;
-            Room = -1000;
+            Environment = EAX_ENVIRONMENT_ROOM;
+            Room = EAXREVERB_DEFAULTROOM;
             PropertySet = EAXPROPERTYID_EAX40_FXSlot0;
 
-            if (pPropertySet->Set(EAXPROPERTYID_EAX40_Context, 2, NULL, 0, &PropertySet, sizeof(GUID)) >= 0 &&
-                pPropertySet->Set(EAXPROPERTYID_EAX40_FXSlot0, 2, NULL, 0, &Environment, 4) >= 0 &&
-                pPropertySet->Set(EAXPROPERTYID_EAX40_FXSlot0, 5, NULL, 0, &Room, 4) >= 0)
+            if (pPropertySet->Set(EAXPROPERTYID_EAX40_Context, EAXCONTEXT_PRIMARYFXSLOTID, NULL, 0, &PropertySet,
+                                  sizeof(GUID)) >= 0 &&
+                pPropertySet->Set(EAXPROPERTYID_EAX40_FXSlot0, EAXREVERB_ENVIRONMENT, NULL, 0, &Environment,
+                                  sizeof(Environment)) >= 0 &&
+                pPropertySet->Set(EAXPROPERTYID_EAX40_FXSlot0, EAXREVERB_ROOM, NULL, 0, &Room, sizeof(Room)) >= 0)
                 m_nDA8 = 1;
 
             if (pPropertySet)
@@ -204,7 +212,7 @@ void CAEAudioHardware::PlaySound(Int16 ClientHandle, UInt16 Channel, UInt16 Soun
 
             channel = ClientHandle + Channel;
 
-            if (channel <= 64)
+            if (channel <= AE_NUM_PHYSICAL_CHANNELS)
             {
                 if (((CAEStaticChannel *)m_pPhysicalAudioChannels[channel])
                         ->SetAudioData(buf, numBytes, SoundID, BankSlotID, loopStartOffset, freq))
@@ -607,23 +615,25 @@ void CAEAudioHardware::GetBeatInfo(tBeatInfo *pComplexBeatInfo)
             if (BeatIndex != LastBeatIndex && BeatIndex > 0)
                 gBeatInfo.BeatTypeThisFrame = pTrackBeatInfo[BeatIndex - 1].Type;
 
-            for (BeatIndex2 = 1; BeatIndex2 <= 10; BeatIndex2++)
+            for (BeatIndex2 = 1; BeatIndex2 <= BEAT_WINDOW_HALF; BeatIndex2++)
             {
                 if ((BeatIndex - BeatIndex2) >= 0)
                 {
-                    gBeatInfo.BeatWindow[10 - BeatIndex2].Time =
+                    gBeatInfo.BeatWindow[BEAT_WINDOW_HALF - BeatIndex2].Time =
                         pTrackBeatInfo[BeatIndex - BeatIndex2].Time - PlayTimeMs;
-                    gBeatInfo.BeatWindow[10 - BeatIndex2].Type = pTrackBeatInfo[BeatIndex - BeatIndex2].Type;
+                    gBeatInfo.BeatWindow[BEAT_WINDOW_HALF - BeatIndex2].Type =
+                        pTrackBeatInfo[BeatIndex - BeatIndex2].Type;
                 }
             }
 
-            for (BeatIndex2 = 0; BeatIndex2 < 10; BeatIndex2++)
+            for (BeatIndex2 = 0; BeatIndex2 < BEAT_WINDOW_HALF; BeatIndex2++)
             {
-                if (BeatIndex + BeatIndex2 < 1000 && pTrackBeatInfo[BeatIndex + BeatIndex2].Type > 0)
+                if (BeatIndex + BeatIndex2 < MAX_TRACK_BEATS && pTrackBeatInfo[BeatIndex + BeatIndex2].Type > 0)
                 {
-                    gBeatInfo.BeatWindow[10 + BeatIndex2].Time =
+                    gBeatInfo.BeatWindow[BEAT_WINDOW_HALF + BeatIndex2].Time =
                         pTrackBeatInfo[BeatIndex + BeatIndex2].Time - PlayTimeMs;
-                    gBeatInfo.BeatWindow[10 + BeatIndex2].Type = pTrackBeatInfo[BeatIndex + BeatIndex2].Type;
+                    gBeatInfo.BeatWindow[BEAT_WINDOW_HALF + BeatIndex2].Type =
+                        pTrackBeatInfo[BeatIndex + BeatIndex2].Type;
                 }
             }
 
@@ -633,13 +643,14 @@ void CAEAudioHardware::GetBeatInfo(tBeatInfo *pComplexBeatInfo)
         {
             if (BeatIndex > 0)
             {
-                for (BeatIndex2 = 1; BeatIndex2 <= 10; BeatIndex2++)
+                for (BeatIndex2 = 1; BeatIndex2 <= BEAT_WINDOW_HALF; BeatIndex2++)
                 {
                     if ((BeatIndex - BeatIndex2) >= 0)
                     {
-                        gBeatInfo.BeatWindow[10 - BeatIndex2].Time =
+                        gBeatInfo.BeatWindow[BEAT_WINDOW_HALF - BeatIndex2].Time =
                             pTrackBeatInfo[BeatIndex - BeatIndex2].Time - PlayTimeMs;
-                        gBeatInfo.BeatWindow[10 - BeatIndex2].Type = pTrackBeatInfo[BeatIndex - BeatIndex2].Type;
+                        gBeatInfo.BeatWindow[BEAT_WINDOW_HALF - BeatIndex2].Type =
+                            pTrackBeatInfo[BeatIndex - BeatIndex2].Type;
                     }
                 }
             }
@@ -798,8 +809,8 @@ Bool8 CAEAudioHardware::Initialise()
         // libGTASA's DWARF declares actualNumHardwareChannels an int (line 310; weak, as mobile's is
         // OpenAL's constant 32); an int is 1 byte off (the 64 clamp's jump)
         UInt32 actualNumHardwareChannels = field_DAC.dwFreeHw3DAllBuffers;
-        if (actualNumHardwareChannels >= 64)
-            actualNumHardwareChannels = 64;
+        if (actualNumHardwareChannels >= AE_NUM_PHYSICAL_CHANNELS)
+            actualNumHardwareChannels = AE_NUM_PHYSICAL_CHANNELS;
 
         m_nNumAudioChannels = actualNumHardwareChannels - 7;
         m_bHardwareMixing = true;

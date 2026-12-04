@@ -363,6 +363,9 @@ public:
     void DoNitroEffect(float keyframeTime);
     void TowTruckControl();
     CPhysical *SpawnFlyingComponent(int32 index, uint32 type);
+#if defined(GTA_FIXES)
+    void HideDestroyedWheels(bool bSpawnFlyingComponents);
+#endif
     CPhysical *RemoveBonnetInPedCollision();
     void PopDoor(int32 index, eDoors iDoor, bool bSpawnStuff);
     void PopPanel(int32 index, ePanels iPanel, bool bSpawnStuff);

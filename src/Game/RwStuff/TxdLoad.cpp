@@ -22,6 +22,10 @@
 #include "../Core/Main.h"
 #include "handy.h"
 
+// The numbers left bare in this file (#4452): ConvertingTexturesScreen's layout on the 640 x 448 screen (the bar, the
+// box and the text, scaled by HUD_MULT_X/Y), its CRGBA colours and font scale, and DoRWStuffStartOfFrame's full alpha,
+// written as literals by Android's TxdLoad.cpp too; CreateTxdImageForVideoCard's sizes are explained at its FAKEMATCH
+
 typedef struct _rwStreamTexDictionary rwStreamTexDictionary;
 
 struct _rwStreamTexDictionary
@@ -67,7 +71,7 @@ RwTexture *RwTextureGtaStreamRead(RwStream *stream)
         return NULL;
     }
 
-    if (gGameState == 8)
+    if (gGameState == 8)  // GameState.h's GS_INIT_PLAYING_GAME (a header this unit doesn't include)
     {
         t = CTimer::GetCurrentTimeInCycles() / (float)CTimer::GetCyclesPerMillisecond() - t;
         texLoadTime = (texLoadTime * texNumLoaded + t) / (texNumLoaded + 1);
@@ -221,10 +225,10 @@ void ReadVideoCardCapsFile(uint32 &regRasterType32, uint32 &regRasterType24, uin
     s_native fid = CFileMgr::OpenFile("DATA\\CAPS.DAT", "rb");
     if (fid)
     {
-        CFileMgr::Read(fid, (char *)&regRasterType32, 4);
-        CFileMgr::Read(fid, (char *)&regRasterType24, 4);
-        CFileMgr::Read(fid, (char *)&regRasterType16, 4);
-        CFileMgr::Read(fid, (char *)&regRasterType8, 4);
+        CFileMgr::Read(fid, (char *)&regRasterType32, sizeof(regRasterType32));
+        CFileMgr::Read(fid, (char *)&regRasterType24, sizeof(regRasterType24));
+        CFileMgr::Read(fid, (char *)&regRasterType16, sizeof(regRasterType16));
+        CFileMgr::Read(fid, (char *)&regRasterType8, sizeof(regRasterType8));
         CFileMgr::CloseFile(fid);
     }
 }

@@ -2050,7 +2050,14 @@ void CPlayerPed::DrawTriangleForMouseRecruitPed() const
 
     CVector pos;
     CVector pos0, pos1, pos2;
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): the triangle points down over the peds CJ can recruit. PC turned it over
+    // for PEDTYPE_GANG1 (the Ballas), but the recruitable peds are PEDTYPE_GANG2, CJ's Grove Street Families, as
+    // everywhere else in this file
+    if (m_pMouseLockOnRecruitPed->GetPedType() == PEDTYPE_GANG2)
+#else
     if (m_pMouseLockOnRecruitPed->GetPedType() == PEDTYPE_GANG1)
+#endif
     {
         pos = m_pMouseLockOnRecruitPed->GetPosition() + CVector(0.0f, 0.0f, 1.0f);
         pos0 = pos;
