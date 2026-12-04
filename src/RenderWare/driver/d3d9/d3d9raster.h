@@ -13,7 +13,7 @@ struct _rwD3D9RasterExt
     void *texture; /* the IDirect3DTexture9 */
     struct
     {
-        RwUInt8 entries[0x400];
+        RwUInt8 entries[0x400]; /* 256 palette entries of 4 bytes */
         RwUInt32 globalindex; /* as IDirect3DDevice9_SetCurrentTexturePalette takes it */
     } *palette;
     RwUInt8 alpha; /* the pixels aren't all opaque */

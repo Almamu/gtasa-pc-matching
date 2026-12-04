@@ -181,7 +181,7 @@ bool CBmx::ProcessAI(uint32 &nProcContFlags)
     switch (GetStatus())
     {
     case STATUS_PLAYER:
-        nProcContFlags += 2;
+        nProcContFlags += BIKE_PROCCONT_HELD_UPRIGHT;
         m_nBikeFlags.bGettingPickedUp = false;
 
         if (pDriver && pDriver->IsPlayer())
@@ -278,7 +278,7 @@ bool CBmx::ProcessAI(uint32 &nProcContFlags)
         }
         break;
     case STATUS_PLAYER_PLAYBACKFROMBUFFER:
-        nProcContFlags += 2;
+        nProcContFlags += BIKE_PROCCONT_HELD_UPRIGHT;
         break;
     case STATUS_SIMPLE:
         CCarAI::UpdateCarAI(this);
@@ -307,7 +307,7 @@ bool CBmx::ProcessAI(uint32 &nProcContFlags)
         CCarAI::UpdateCarAI(this);
         CCarCtrl::SteerAICarWithPhysics(this);
         PlayHornIfNecessary();
-        nProcContFlags += 2;
+        nProcContFlags += BIKE_PROCCONT_HELD_UPRIGHT;
         m_nBikeFlags.bWheelieForCamera = false;
 
         if (m_nVehicleFlags.bIsBeingCarJacked)
@@ -343,7 +343,7 @@ bool CBmx::ProcessAI(uint32 &nProcContFlags)
         m_cHorn = 0;
 
         if ((pDriver || pPassengers[0] || m_nVehicleFlags.bIsBeingCarJacked) && !m_nBikeFlags.bOnSideStand)
-            nProcContFlags += 2;
+            nProcContFlags += BIKE_PROCCONT_HELD_UPRIGHT;
 
         RideAnimData.m_fAnimLeanLeft = 0.0f;
         RideAnimData.m_fAnimLeanFwd = 0.0f;
@@ -371,7 +371,7 @@ bool CBmx::ProcessAI(uint32 &nProcContFlags)
         SetSteerAngle(0.0f);
         SetGasPedal(0.0f);
         m_cHorn = 0;
-        nProcContFlags += 2;
+        nProcContFlags += BIKE_PROCCONT_HELD_UPRIGHT;
         m_nBikeFlags.bWheelieForCamera = false;
         m_fControlPedaling = 0.0f;
         break;

@@ -23,7 +23,7 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/dev/rwsdk/plugin/uvanim/rp
 RwModuleInfo rpUVAnimModule = {0, 0};
 RpUVAnimMaterialGlobalVars RpUVAnimMaterialGlobals;
 
-static RwInt32 _rpUVAnimCustomDataFreeListBlockSize = 128;
+static RwInt32 _rpUVAnimCustomDataFreeListBlockSize = 128; /* a free list's default block size */
 static RwInt32 _rpUVAnimCustomDataFreeListPreallocBlocks = 1;
 static RwFreeList *_rpUVAnimCustomDataFreeList;
 
