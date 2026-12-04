@@ -1387,7 +1387,7 @@ Int8 CRunningScript::ProcessCommands900To999(Int32 CurrCommand)
     case COMMAND_SET_CHAR_ANIM_SPEED:
         CollectParameters(1);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        ReadTextLabelFromScript(AnimName, 24);
+        ReadTextLabelFromScript(AnimName, sizeof(AnimName));
         pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, AnimName);
         CollectParameters(1);
         if (pAnim)

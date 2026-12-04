@@ -2797,7 +2797,7 @@ float CPlayerPed::ControlButtonSprint(eSprintType nSprintType)
         GetPlayerData()->m_fSprintControlCounter = CMaths::Min(
             PLAYER_SPRINT_SET[nSprintType].fMaxLimit,
             GetPlayerData()->m_fSprintControlCounter + PLAYER_SPRINT_SET[nSprintType].fTapAdd +
-                PLAYER_SPRINT_SET[nSprintType].fHoldSub * (TIMER_STEPS_PER_SECOND / 25.0f - CTimer::GetTimeStep()));
+                PLAYER_SPRINT_SET[nSprintType].fHoldSub * (SIMULATION_REFERENCE_TIME_STEP - CTimer::GetTimeStep()));
 #else
         GetPlayerData()->m_fSprintControlCounter =
             CMaths::Min(PLAYER_SPRINT_SET[nSprintType].fMaxLimit,
