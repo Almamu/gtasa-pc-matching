@@ -55,11 +55,10 @@ Int16 CAEAudioHardware::AllocateChannels(UInt16 NumChannels)
     if (NumChannels > m_nAvailableChannels || NumChannels < 1)
         return -1;
 
-    // PC has 64 channels, where Android has 30
     // Android tests and steps by the array element itself. The original reads it once (movzx to 32 bits) and tests it
     // signed (jle) before adding the same register: an int local. On the element itself, even cast to int, cl folds
     // the <= 0 into an unsigned 16-bit test and reads the element again for the step
-    for (int Channel = 0; Channel < 64;)
+    for (int Channel = 0; Channel < AE_NUM_PHYSICAL_CHANNELS;)
     {
         ChannelsAllocated = m_ClientChannelAllocationList[Channel];
         if (ChannelsAllocated <= 0)
@@ -87,13 +86,13 @@ Bool8 CAERadioTrackManager::Initialise(int HardwareClientHandle)
 
     for (i = 0; i < NUM_RADIO_STATIONS; i++)
     {
-        for (i2 = 0; i2 < 20; i2++)
+        for (i2 = 0; i2 < RADIO_MUSIC_TRACK_HISTORY_SIZE; i2++)
             m_nMusicTrackIndexHistory[i][i2] = -1;
-        for (i2 = 0; i2 < 8; i2++)
+        for (i2 = 0; i2 < RADIO_IDENT_HISTORY_SIZE; i2++)
             m_nIdentIndexHistory[i][i2] = -1;
-        for (i2 = 0; i2 < 40; i2++)
+        for (i2 = 0; i2 < RADIO_ADVERT_HISTORY_SIZE; i2++)
             m_nAdvertIndexHistory[i][i2] = -1;
-        for (i2 = 0; i2 < 15; i2++)
+        for (i2 = 0; i2 < RADIO_DJ_BANTER_HISTORY_SIZE; i2++)
             m_nDJBanterIndexHistory[i][i2] = -1;
 
         m_StationTrackingList[i].GameTimeWhenStartedMs = -1;
@@ -101,7 +100,7 @@ Bool8 CAERadioTrackManager::Initialise(int HardwareClientHandle)
         m_StationTrackingList[i].GameClockDaysWhenStopped = -1;
         m_StationTrackingList[i].GameClockHoursWhenStopped = -1;
         m_StationTrackingList[i].OldPlayTimeMs = -1;
-        for (i2 = 0; i2 < 3; i2++)
+        for (i2 = 0; i2 < RADIO_NUM_TRACKED_TRACKS; i2++)
         {
             m_StationTrackingList[i].TrackingPeriodsMs[i2] = 0;
             m_StationTrackingList[i].OldTrackIDs[i2] = -1;
@@ -114,7 +113,7 @@ Bool8 CAERadioTrackManager::Initialise(int HardwareClientHandle)
     m_RequestedSettings.StationID = CAEAudioUtility::GetRandomNumberInRange(RS_CLASSIC_HIP_HOP, RS_OFF);
     m_RequestedSettings.BassSetting = BASS_NORMAL;
     m_RequestedSettings.TrackFlags = 2;  // not looped (STREAM_FLAG_LOOP); bit 1 isn't tested by the streaming code
-    for (i2 = 0; i2 < 5; i2++)
+    for (i2 = 0; i2 < RADIO_NUM_LINED_UP_TRACKS; i2++)
     {
         m_RequestedSettings.MusicTrackIndices[i2] = -1;
         m_RequestedSettings.TrackIDs[i2] = -1;
@@ -259,8 +258,9 @@ void CAEAudioUtility::StaticInitialise()
     m_sfLogLookup[1][0] = 0.00001f;
     m_sfLogLookup[1][1] = AE_VOLUME_SILENT;
 
-    for (i = 2; i < 50; i++)
+    for (i = 2; i < AE_LOG_LOOKUP_SIZE; i++)
     {
+        // 10 down by steps of 1.2 from the last row (49, AE_LOG_LOOKUP_SIZE - 1, as Android writes it)
         float fRatio = 10.0f / CMaths::Pow(1.2f, 49 - i);
         m_sfLogLookup[i][0] = fRatio;
         m_sfLogLookup[1][1] = CMaths::Log10(fRatio);
@@ -283,10 +283,10 @@ void CAEPedSpeechAudioEntity::StaticInitialise()
 {
     Int16 i;
 
-    for (i = 0; i < 6; i++)
+    for (i = 0; i < PED_SPEECH_NUM_SLOTS; i++)
         s_PedSpeechSlots[i].Initialise();
 
-    for (i = 0; i < 150; i++)
+    for (i = 0; i < PED_SPEECH_PHRASE_MEMORY_SIZE; i++)
     {
         s_PhraseMemory[i][0] = -1;
         s_PhraseMemory[i][1] = -1;
@@ -306,7 +306,7 @@ void CAEPedSpeechAudioEntity::StaticInitialise()
     s_pPlayerConversationPed = NULL;
     s_bPedConversationHappening = false;
     s_bPlayerConversationHappening = false;
-    for (i = 0; i < 4; i++)
+    for (i = 0; i < PED_CONVERSATION_MAX_LENGTH; i++)
     {
         s_Conversation[i][0] = -1;
         s_Conversation[i][1] = -1;
@@ -326,7 +326,7 @@ void CAEVehicleAudioEntity::StaticInitialise()
 {
     Int16 i;
 
-    for (i = 0; i < 10; i++)
+    for (i = 0; i < NUM_DUMMY_ENGINE_SLOTS; i++)
     {
         s_DummyEngineSlots[i].BankId = -1;
         s_DummyEngineSlots[i].NumberOfUsers = 0;
@@ -392,7 +392,7 @@ void CAEFrontendAudioEntity::Initialise()
 
 void CAEScriptAudioEntity::Initialise()
 {
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < NUM_MISSION_AUDIO_SLOTS; i++)
     {
         m_MissionSlotSettings[i].AudioEvent = -1;
         m_MissionSlotSettings[i].BankID = -1;
@@ -408,7 +408,7 @@ void CAECollisionAudioEntity::Initialise()
     int i;
 
     m_nActiveCollisionSounds = 0;
-    for (i = 0; i < 300; i++)
+    for (i = 0; i < COLLISION_SOUND_LIST_SIZE; i++)
     {
         m_CollisionSoundList[i].pEntityA = NULL;
         m_CollisionSoundList[i].pEntityB = NULL;

@@ -50,8 +50,8 @@ Int32 tempTimeOffset;
 
 UInt32 gGlobalSpeechContextNextPlayTime[CONTEXT_GLOBAL_END];
 
-Int16 CAEPedSpeechAudioEntity::s_PhraseMemory[150][2];
-CAEPedSpeechSlot CAEPedSpeechAudioEntity::s_PedSpeechSlots[6];
+Int16 CAEPedSpeechAudioEntity::s_PhraseMemory[PED_SPEECH_PHRASE_MEMORY_SIZE][2];
+CAEPedSpeechSlot CAEPedSpeechAudioEntity::s_PedSpeechSlots[PED_SPEECH_NUM_SLOTS];
 Int16 CAEPedSpeechAudioEntity::s_NextSpeechSlot;
 CPed *CAEPedSpeechAudioEntity::s_pConversationPed1;
 CPed *CAEPedSpeechAudioEntity::s_pConversationPed2;
@@ -60,7 +60,7 @@ Int16 CAEPedSpeechAudioEntity::s_pConversationPedSlot2;
 CPed *CAEPedSpeechAudioEntity::s_pPlayerConversationPed;
 Bool8 CAEPedSpeechAudioEntity::s_bPedConversationHappening;
 Bool8 CAEPedSpeechAudioEntity::s_bPlayerConversationHappening;
-Int16 CAEPedSpeechAudioEntity::s_Conversation[4][2];
+Int16 CAEPedSpeechAudioEntity::s_Conversation[PED_CONVERSATION_MAX_LENGTH][2];
 Int16 CAEPedSpeechAudioEntity::s_ConversationLength;
 Bool8 CAEPedSpeechAudioEntity::s_bAllSpeechDisabled;
 Bool8 CAEPedSpeechAudioEntity::s_bAPlayerSpeaking;
@@ -196,12 +196,12 @@ Int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalS
         if (CTimer::GetTimeInMilliseconds() < GetNextPlayTime(GlobalSpeechContext))
             return -1;
 
-        FreeSlot = 5;  // the player's own slot, after the peds' five
+        FreeSlot = PED_SPEECH_PLAYER_SLOT;
     }
     else
     {
         FreeSlot = CanWePlayGlobalSpeechContext(GlobalSpeechContext);
-        if (FreeSlot < 0 || FreeSlot >= 5)
+        if (FreeSlot < 0 || FreeSlot >= PED_SPEECH_NUM_PED_SLOTS)
             return -1;
     }
 
@@ -305,7 +305,7 @@ void CAEPedSpeechAudioEntity::Service()
     Int16 i;
     Bool8 bForceAudible = false;
 
-    for (i = 0; i < 6; i++)
+    for (i = 0; i < PED_SPEECH_NUM_SLOTS; i++)
     {
         if (s_PedSpeechSlots[i].GetInUse() == SPEECH_SLOT_LOADING)
         {
@@ -357,7 +357,7 @@ Bool8 CAEPedSpeechAudioEntity::ReservePedConversationSpeechSlots()
     int16 i;
     Int16 FirstFreeSlot = -1, SecondFreeSlot = -1;
 
-    for (i = 0; i < 5; i++)
+    for (i = 0; i < PED_SPEECH_NUM_PED_SLOTS; i++)
     {
         if (s_PedSpeechSlots[i].GetInUse() == SPEECH_SLOT_FREE)
         {
@@ -388,7 +388,7 @@ Bool8 CAEPedSpeechAudioEntity::ReservePlayerConversationSpeechSlot()
     int16 i;
     Int16 FreeSlot = -1;
 
-    for (i = 0; i < 5; i++)
+    for (i = 0; i < PED_SPEECH_NUM_PED_SLOTS; i++)
     {
         if (s_PedSpeechSlots[i].GetInUse() == SPEECH_SLOT_FREE)
         {
@@ -480,7 +480,7 @@ void CAEPedSpeechAudioEntity::SetUpConversation()
     Int16 i;
     Int16 ConversationType;
 
-    for (i = 0; i < 4; i++)
+    for (i = 0; i < PED_CONVERSATION_MAX_LENGTH; i++)
     {
         s_Conversation[i][0] = 0;
         s_Conversation[i][1] = 0;
@@ -1118,7 +1118,7 @@ Int16 CAEPedSpeechAudioEntity::GetRepeatTime(Int16 GlobalSpeechContext)
     if (gSpeechContextLookup[i][0] == -1)
         return 0;
 
-    return gSpeechContextLookup[i][6];
+    return gSpeechContextLookup[i][SPEECH_LOOKUP_REPEAT_TIME];
 }
 
 void CAEPedSpeechAudioEntity::LoadAndPlaySpeech(UInt32 StartTimeDelay)
@@ -1143,17 +1143,17 @@ Int16 CAEPedSpeechAudioEntity::CanWePlayScriptedSpeech()
     Int16 FreeSlot;
     Int16 i;
 
-    for (i = 0; i < 5; i++)
+    for (i = 0; i < PED_SPEECH_NUM_PED_SLOTS; i++)
     {
-        FreeSlot = (s_NextSpeechSlot + i) % 5;
+        FreeSlot = (s_NextSpeechSlot + i) % PED_SPEECH_NUM_PED_SLOTS;
         if (s_PedSpeechSlots[FreeSlot].GetInUse() == SPEECH_SLOT_FREE)
             break;
     }
 
-    if (i == 5)
+    if (i == PED_SPEECH_NUM_PED_SLOTS)
         return -1;
 
-    s_NextSpeechSlot = (FreeSlot + 1) % 5;
+    s_NextSpeechSlot = (FreeSlot + 1) % PED_SPEECH_NUM_PED_SLOTS;
 
     return FreeSlot;
 }
@@ -1163,7 +1163,7 @@ Int16 CAEPedSpeechAudioEntity::GetNumSlotsPlayingContext(Int16 GlobalSpeechConte
     Int16 i;
     Int16 count = 0;
 
-    for (i = 0; i < 5; i++)
+    for (i = 0; i < PED_SPEECH_NUM_PED_SLOTS; i++)
     {
         if (s_PedSpeechSlots[i].GetInUse())
         {
@@ -1213,7 +1213,7 @@ void CAEPedSpeechAudioEntity::SetNextPlayTime(Int16 GlobalSpeechContext)
     if (gSpeechContextLookup[i][0] == -1)
         return;
 
-    TimeGap = gSpeechContextLookup[i][6] + CAEAudioUtility::GetRandomNumberInRange(1, 1000);
+    TimeGap = gSpeechContextLookup[i][SPEECH_LOOKUP_REPEAT_TIME] + CAEAudioUtility::GetRandomNumberInRange(1, 1000);
 
     if (IsGlobalContextPain(GlobalSpeechContext))
     {
@@ -1377,12 +1377,12 @@ void CAEPedSpeechAudioEntity::AddScriptSayEvent(tAudioEvent AudioEvent, tAudioEv
         if (s_bAPlayerSpeaking && !m_bPlayingSpeech)
             return;
 
-        FreeSlot = 5;  // the player's own slot, after the peds' five
+        FreeSlot = PED_SPEECH_PLAYER_SLOT;
     }
     else
     {
         FreeSlot = CanWePlayScriptedSpeech();
-        if (FreeSlot < 0 || FreeSlot >= 5)
+        if (FreeSlot < 0 || FreeSlot >= PED_SPEECH_NUM_PED_SLOTS)
             return;
     }
 
@@ -1915,7 +1915,7 @@ Int16 CAEPedSpeechAudioEntity::GetSoundAndBankIDs(Int16 GlobalSpeechContext, Int
     {
         m_SoundID = FirstID + (Try + nFirstTry) % (LastID + 1 - FirstID);
         RandomSoundID[Try][0] = m_SoundID;
-        for (RepeatedPhrase = 0; RepeatedPhrase < 150; RepeatedPhrase++)
+        for (RepeatedPhrase = 0; RepeatedPhrase < PED_SPEECH_PHRASE_MEMORY_SIZE; RepeatedPhrase++)
         {
             if (m_SoundID == s_PhraseMemory[RepeatedPhrase][0] && m_BankID == s_PhraseMemory[RepeatedPhrase][1])
 
@@ -2052,17 +2052,17 @@ Int16 CAEPedSpeechAudioEntity::CanWePlayGlobalSpeechContext(Int16 GlobalSpeechCo
         }
     }
 
-    for (i = 0; i < 5; i++)
+    for (i = 0; i < PED_SPEECH_NUM_PED_SLOTS; i++)
     {
-        FreeSlot = (s_NextSpeechSlot + i) % 5;
+        FreeSlot = (s_NextSpeechSlot + i) % PED_SPEECH_NUM_PED_SLOTS;
         if (s_PedSpeechSlots[FreeSlot].GetInUse() == SPEECH_SLOT_FREE)
             break;
     }
 
-    if (i == 5)
+    if (i == PED_SPEECH_NUM_PED_SLOTS)
         return -1;
 
-    s_NextSpeechSlot = (FreeSlot + 1) % 5;
+    s_NextSpeechSlot = (FreeSlot + 1) % PED_SPEECH_NUM_PED_SLOTS;
 
     if (CTimer::GetTimeInMilliseconds() < GetNextPlayTime(GlobalSpeechContext))
         return -1;
@@ -2140,7 +2140,7 @@ Int16 CAEPedlessSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, Int16 Glo
         return -1;
 
     FreeSlot = CanWePlayGlobalSpeechContext(GlobalSpeechContext);
-    if (FreeSlot < 0 || FreeSlot >= 5)
+    if (FreeSlot < 0 || FreeSlot >= PED_SPEECH_NUM_PED_SLOTS)
         return -1;
 
     SoundVariation = GetSoundAndBankIDs(GlobalSpeechContext, &PedTypeSpecificSpeechContext);

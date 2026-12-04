@@ -744,7 +744,7 @@ static float AE_MOVING_PART_ANDROM_UP_FREQ = 1.0f;
 static float AE_MOVING_PART_ANDROM_DOWN_FREQ = 0.8f;
 
 // Android's definitions (489-491) and PC's three, which come out last defined first (b6b98c-b6b9c8)
-tDummyEngineSlot CAEVehicleAudioEntity::s_DummyEngineSlots[10];
+tDummyEngineSlot CAEVehicleAudioEntity::s_DummyEngineSlots[NUM_DUMMY_ENGINE_SLOTS];
 tVehicleAudioSettings *CAEVehicleAudioEntity::s_pVehicleAudioSettingsForRadio;
 Int16 CAEVehicleAudioEntity::s_NextDummyEngineSlot;
 Bool8 CAEVehicleAudioEntity::s_HelicoptorsDisabled;
@@ -1329,7 +1329,7 @@ Int16 CAEVehicleAudioEntity::RequestBankSlot(Int16 BankId)
 
     // Is the bank already loaded in one of the dummy engine slots? If not, is there a slot nobody uses?
     FreeSlot = -1;
-    for (i = 0; i < 10; i++)
+    for (i = 0; i < NUM_DUMMY_ENGINE_SLOTS; i++)
     {
         if (s_DummyEngineSlots[i].BankId == BankId)
         {
@@ -1349,9 +1349,9 @@ Int16 CAEVehicleAudioEntity::RequestBankSlot(Int16 BankId)
     }
 
     // Take the unused slots in turn
-    for (i = 0; i < 10; i++)
+    for (i = 0; i < NUM_DUMMY_ENGINE_SLOTS; i++)
     {
-        Slot = (s_NextDummyEngineSlot + i) % 10;
+        Slot = (s_NextDummyEngineSlot + i) % NUM_DUMMY_ENGINE_SLOTS;
         if (s_DummyEngineSlots[Slot].NumberOfUsers <= 0)
         {
             s_DummyEngineSlots[Slot].NumberOfUsers++;
@@ -1413,7 +1413,7 @@ Int16 CAEVehicleAudioEntity::DemandBankSlot(Int16 BankId)
         // No free slot: take the first one with fewer users than the first slot
         MinUsers = s_DummyEngineSlots[0].NumberOfUsers;
         MinUsersSlot = 0;
-        for (i = 1; i < 10; i++)
+        for (i = 1; i < NUM_DUMMY_ENGINE_SLOTS; i++)
         {
             if (s_DummyEngineSlots[i].NumberOfUsers < MinUsers)
             {

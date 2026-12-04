@@ -19,6 +19,15 @@ enum
     SPEECH_SLOT_PLAYING,
 };
 
+// The speech slots (s_PedSpeechSlots): the peds share the first five and the player has the last; the phrases said
+// lately, kept so as not to repeat them (s_PhraseMemory); and the most exchanges a ped conversation has (s_Conversation,
+// each a context per speaker). Real names unknown: Android has the literals
+#define PED_SPEECH_NUM_SLOTS 6  // real name unknown
+#define PED_SPEECH_NUM_PED_SLOTS 5  // real name unknown
+#define PED_SPEECH_PLAYER_SLOT 5  // real name unknown
+#define PED_SPEECH_PHRASE_MEMORY_SIZE 150  // real name unknown
+#define PED_CONVERSATION_MAX_LENGTH 4  // real name unknown
+
 class CAEPedSpeechAudioEntity;
 
 // the speech ped types (CAEPedSpeechAudioEntity::m_PedType, indexing aAudioPedTypeNames): from the DWARF, an
@@ -92,12 +101,12 @@ public:
 class CAEPedSpeechAudioEntity : public CAEAudioEntity
 {
 public:
-    static Int16 s_Conversation[4][2];
+    static Int16 s_Conversation[PED_CONVERSATION_MAX_LENGTH][2];
     static Int16 s_ConversationLength;
     static Bool8 s_bForceAudible;
     CAESound *SoundPtrs[5];
-    static Int16 s_PhraseMemory[150][2];
-    static CAEPedSpeechSlot s_PedSpeechSlots[6];
+    static Int16 s_PhraseMemory[PED_SPEECH_PHRASE_MEMORY_SIZE][2];
+    static CAEPedSpeechSlot s_PedSpeechSlots[PED_SPEECH_NUM_SLOTS];
     static Int16 s_NextSpeechSlot;
     static CPed *s_pConversationPed1;
     static CPed *s_pConversationPed2;

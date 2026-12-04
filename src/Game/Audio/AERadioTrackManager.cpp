@@ -182,10 +182,10 @@ Int8 CAERadioTrackManager::m_nStatsStartedCrash1;
 Int8 CAERadioTrackManager::m_nStatsLastHitGameClockDays;
 Int8 CAERadioTrackManager::m_nStatsLastHitGameClockHours;
 UInt8 CAERadioTrackManager::m_nStatsLastHitTimeOutHours;
-Int8 CAERadioTrackManager::m_nMusicTrackIndexHistory[14][RADIO_MUSIC_TRACK_HISTORY_SIZE];
-Int32 CAERadioTrackManager::m_nIdentIndexHistory[14][RADIO_IDENT_HISTORY_SIZE];
-Int32 CAERadioTrackManager::m_nAdvertIndexHistory[14][RADIO_ADVERT_HISTORY_SIZE];
-Int32 CAERadioTrackManager::m_nDJBanterIndexHistory[14][RADIO_DJ_BANTER_HISTORY_SIZE];
+Int8 CAERadioTrackManager::m_nMusicTrackIndexHistory[NUM_RADIO_STATIONS][RADIO_MUSIC_TRACK_HISTORY_SIZE];
+Int32 CAERadioTrackManager::m_nIdentIndexHistory[NUM_RADIO_STATIONS][RADIO_IDENT_HISTORY_SIZE];
+Int32 CAERadioTrackManager::m_nAdvertIndexHistory[NUM_RADIO_STATIONS][RADIO_ADVERT_HISTORY_SIZE];
+Int32 CAERadioTrackManager::m_nDJBanterIndexHistory[NUM_RADIO_STATIONS][RADIO_DJ_BANTER_HISTORY_SIZE];
 
 void CAERadioTrackManager::Service(int TrackPlayTime)
 {
@@ -382,7 +382,7 @@ void CAERadioTrackManager::Reset()
         m_StationTrackingList[i].GameClockDaysWhenStopped = -1;
         m_StationTrackingList[i].GameClockHoursWhenStopped = -1;
         m_StationTrackingList[i].OldPlayTimeMs = -1;
-        for (i2 = 0; i2 < 3; i2++)
+        for (i2 = 0; i2 < RADIO_NUM_TRACKED_TRACKS; i2++)
         {
             m_StationTrackingList[i].TrackingPeriodsMs[i2] = 0;
             m_StationTrackingList[i].OldTrackIDs[i2] = -1;
@@ -396,7 +396,7 @@ void CAERadioTrackManager::Reset()
     m_RequestedSettings.StationID = CAEAudioUtility::GetRandomNumberInRange(RS_CLASSIC_HIP_HOP, RS_OFF);
     m_RequestedSettings.BassSetting = BASS_NORMAL;
     m_RequestedSettings.TrackFlags = 2;
-    for (i = 0; i < 5; i++)
+    for (i = 0; i < RADIO_NUM_LINED_UP_TRACKS; i++)
     {
         m_RequestedSettings.MusicTrackIndices[i] = -1;
         m_RequestedSettings.TrackIDs[i] = -1;
@@ -525,7 +525,7 @@ void CAERadioTrackManager::StartRadio(Int8 Station, Int8 BassSetting, float Bass
 
     if (Station == RS_OFF)
     {
-        for (int i = 0; i < 5; i++)
+        for (int i = 0; i < RADIO_NUM_LINED_UP_TRACKS; i++)
         {
             m_RequestedSettings.TrackIDs[i] = -1;
             m_RequestedSettings.TrackTypes[i] = RADIO_TRACK_TYPE_NONE;
@@ -605,7 +605,7 @@ void CAERadioTrackManager::StopRadio(tVehicleAudioSettings *pSettings, Bool8 bFo
         // Remember where the station was (time, track and its place in it) so that TrackRadioStation can carry on
         // as if it had played on meanwhile
 
-        for (i = 0; i < 3; i++)
+        for (i = 0; i < RADIO_NUM_TRACKED_TRACKS; i++)
         {
             m_StationTrackingList[m_ActiveSettings.StationID].TrackingPeriodsMs[i] = 0;
             m_StationTrackingList[m_ActiveSettings.StationID].OldPlayTimeMs = -1;
@@ -654,7 +654,7 @@ void CAERadioTrackManager::StopRadio(tVehicleAudioSettings *pSettings, Bool8 bFo
                 m_StationTrackingList[m_ActiveSettings.StationID].OldPlayTimeMs = m_ActiveSettings.PlayTime;
                 if (m_ActiveSettings.TrackIDs[0] == m_ActiveSettings.PlayingTrackID)
                 {
-                    for (i = 0; i < 3; i++)
+                    for (i = 0; i < RADIO_NUM_TRACKED_TRACKS; i++)
                     {
                         m_StationTrackingList[m_ActiveSettings.StationID].OldTrackIDs[i] = m_ActiveSettings.TrackIDs[i];
                         m_StationTrackingList[m_ActiveSettings.StationID].OldTrackTypes[i] =
@@ -666,7 +666,7 @@ void CAERadioTrackManager::StopRadio(tVehicleAudioSettings *pSettings, Bool8 bFo
                     m_StationTrackingList[m_ActiveSettings.StationID].OldTrackIDs[0] = m_ActiveSettings.PlayingTrackID;
                     m_StationTrackingList[m_ActiveSettings.StationID].OldTrackTypes[0] =
                         m_ActiveSettings.PlayingTrackType;
-                    for (i = 1; i < 3; i++)
+                    for (i = 1; i < RADIO_NUM_TRACKED_TRACKS; i++)
                     {
                         m_StationTrackingList[m_ActiveSettings.StationID].OldTrackIDs[i] =
                             m_ActiveSettings.TrackIDs[i - 1];
@@ -1449,14 +1449,14 @@ Bool8 CAERadioTrackManager::TrackRadioStation(Int8 Station, Bool8 bSkipTrack)
     if (bSkipTrack)
         TrackingTimeMs = MAX(TrackingTimeMs, m_StationTrackingList[Station].TrackingPeriodsMs[0] + 1);
 
-    for (i = 0; i < 5; i++)
+    for (i = 0; i < RADIO_NUM_LINED_UP_TRACKS; i++)
     {
         m_RequestedSettings.TrackIDs[i] = -1;
         m_RequestedSettings.TrackTypes[i] = RADIO_TRACK_TYPE_NONE;
         m_RequestedSettings.MusicTrackIndices[i] = -1;
     }
 
-    for (i = 0; i < 3; i++)
+    for (i = 0; i < RADIO_NUM_TRACKED_TRACKS; i++)
     {
         TotalTrackingPeriodMs += m_StationTrackingList[Station].TrackingPeriodsMs[i];
         if (TrackingTimeMs <= TotalTrackingPeriodMs)
@@ -1495,7 +1495,7 @@ Bool8 CAERadioTrackManager::TrackRadioStation(Int8 Station, Bool8 bSkipTrack)
                 }
                 break;
             case RADIO_TRACK_TYPE_INTRO:
-                for (int i2 = 0; i2 < 3; i2++)
+                for (int i2 = 0; i2 < RADIO_NUM_TRACKED_TRACKS; i2++)
                 {
                     m_RequestedSettings.TrackIDs[i2] = m_StationTrackingList[Station].OldTrackIDs[i + i2];
                     m_RequestedSettings.TrackTypes[i2] = m_StationTrackingList[Station].OldTrackTypes[i + i2];
@@ -1583,7 +1583,7 @@ void CAERadioTrackManager::ChooseTracksForStation(Int8 Station)
 {
     Int8 TrackIndex = 0;
 
-    for (int i = 0; i < 5; i++)
+    for (int i = 0; i < RADIO_NUM_LINED_UP_TRACKS; i++)
     {
         m_RequestedSettings.TrackIDs[i] = -1;
         m_RequestedSettings.TrackTypes[i] = RADIO_TRACK_TYPE_NONE;

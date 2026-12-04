@@ -80,6 +80,9 @@ typedef struct
     Int16 NumberOfUsers;
 } tDummyEngineSlot;
 
+// the dummy engine slots (s_DummyEngineSlots). Real name unknown: Android has the literal
+#define NUM_DUMMY_ENGINE_SLOTS 10  // real name unknown
+
 // 0x4c bytes
 class cVehicleParams
 {
@@ -139,7 +142,8 @@ public:
     // Android's is a CPlayerPed *: this keeps main's type, as other files link to the name that goes with it
     static CVehicle *s_pPlayerAttachedForRadio;
     tVehicleAudioSettings m_VehicleAudioSetting;  // 0x80
-    static tDummyEngineSlot s_DummyEngineSlots[10];
+    // the sound bank slots the vehicles' dummy engine banks load into, from SND_BANK_SLOT_DUMMY_ENGINE_0
+    static tDummyEngineSlot s_DummyEngineSlots[NUM_DUMMY_ENGINE_SLOTS];
     static tVehicleAudioSettings *s_pVehicleAudioSettingsForRadio;
     static Int16 s_NextDummyEngineSlot;
 private:

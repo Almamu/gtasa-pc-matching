@@ -26,14 +26,14 @@ CAESmoothFadeThread AESmoothFadeThread;
 
 CAEAudioHardware::CAEAudioHardware()
 {
-    for (int i = 0; i < 64; i++)
+    for (int i = 0; i < AE_NUM_PHYSICAL_CHANNELS; i++)
     {
         m_ClientChannelAllocationList[i] = 0;
         m_fRequestedChannelVolumeList[i] = -1000.0f;
         m_nRequestedChannelSoundFlagsList[i] = 0;
     }
 
-    for (int i = 0; i < 300; i++)
+    for (int i = 0; i < AE_NUM_VIRTUAL_CHANNELS; i++)
     {
         m_VirtualChannelSettings.BankSlotIDs[i] = -1;
         m_VirtualChannelSettings.SoundIDs[i] = -1;
@@ -135,7 +135,7 @@ void CAEAudioHardware::Terminate()
     m_streamThread.WaitForExit();
     AESmoothFadeThread.WaitForExit();
 
-    for (UInt32 i = 0; i < 64; i++)
+    for (UInt32 i = 0; i < AE_NUM_PHYSICAL_CHANNELS; i++)
     {
         if (m_pPhysicalAudioChannels[i])
         {
@@ -487,7 +487,7 @@ void CAEAudioHardware::DisableEffectsLoading()
 
 void CAEAudioHardware::RequestVirtualChannelSoundInfo(UInt16 VirtualChannel, UInt16 SoundID, UInt16 BankSlotID)
 {
-    if (VirtualChannel < 300)
+    if (VirtualChannel < AE_NUM_VIRTUAL_CHANNELS)
     {
         m_VirtualChannelSettings.BankSlotIDs[VirtualChannel] = BankSlotID;
         m_VirtualChannelSettings.SoundIDs[VirtualChannel] = SoundID;

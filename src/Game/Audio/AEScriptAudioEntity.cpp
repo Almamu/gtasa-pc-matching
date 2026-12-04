@@ -87,7 +87,7 @@ void CAEScriptAudioEntity::AttachMissionAudioToPhysical(UInt8 Slot, CPhysical *p
 
 void CAEScriptAudioEntity::Reset()
 {
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < NUM_MISSION_AUDIO_SLOTS; i++)
         ClearMissionAudio(i);
 
     m_bMiniGameOneShotTriggered = false;
@@ -295,7 +295,7 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
     if (!pSound)
         return;
 
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < NUM_MISSION_AUDIO_SLOTS; i++)
     {
         if (pSound == m_MissionSlotSettings[i].pSound)
         {
