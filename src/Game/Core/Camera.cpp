@@ -12174,10 +12174,20 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
     // libGTASA's DWARF declares ModelIndex uint32 (line 4436); with uint32 the function is 1975 bytes
     // off
     int16 ModelIndex = pVehicle->GetModelIndex();
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): the firela's ladder takes the stick's up and down (Automobile.cpp's
+    // ProcessControl), so the camera doesn't, as for the other vehicles with moving parts
+    if (ModelIndex == MODEL_PACKER || ModelIndex == MODEL_DOZER || ModelIndex == MODEL_DUMPER ||
+        ModelIndex == MODEL_CEMENT || ModelIndex == MODEL_ANDROM || ModelIndex == MODEL_HYDRA ||
+        ModelIndex == MODEL_TOWTRUCK || ModelIndex == MODEL_FORKLIFT || ModelIndex == MODEL_TRACTOR ||
+        ModelIndex == MODEL_FIRELA)
+        StickAlphaOffset = 0.0f;
+#else
     if (ModelIndex == MODEL_PACKER || ModelIndex == MODEL_DOZER || ModelIndex == MODEL_DUMPER ||
         ModelIndex == MODEL_CEMENT || ModelIndex == MODEL_ANDROM || ModelIndex == MODEL_HYDRA ||
         ModelIndex == MODEL_TOWTRUCK || ModelIndex == MODEL_FORKLIFT || ModelIndex == MODEL_TRACTOR)
         StickAlphaOffset = 0.0f;
+#endif
     else if (ModelIndex == MODEL_RCTIGER ||
              pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR && (pVehicle->hFlagsLocal & HF_HYDRAULICS_INSTALLED))
     {

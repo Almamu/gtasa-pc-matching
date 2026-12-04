@@ -3171,6 +3171,16 @@ void CAutomobile::ProcessControl()
     {
         TowTruckControl();
     }
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): the firela's ladder can be raised (the right stick down, or Num2).
+    // UpdateMovingCollision and PreRender both handle MODEL_FIRELA's ladder (CAR_MISC_B, by m_nSuspensionHydraulics),
+    // but PC never called UpdateMovingCollision for it
+    else if (GetModelIndex() == MODEL_FIRELA)
+    {
+        if (UpdateMovingCollision(-1.0f))
+            bSkipPhysics = false;
+    }
+#endif
     else if (hFlagsLocal & HF_HYDRAULICS_INSTALLED)
     {
         HydraulicControl();
