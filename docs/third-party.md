@@ -182,3 +182,17 @@ library of `deps/` has them as the original linked them:
   needed), which no library has. It's right before osw.cpp's `MAX_HORIZ_MOUSE_ACCEL` (874748), after the run of
   strmiids.lib's and dxguid.lib's GUIDs that starts after osw.cpp's first string (872ed8): osw.cpp's, once it includes
   the DirectX 9.0b SDK's strmif.h. Nothing reads it.
+
+## Fixes from SilentPatch
+
+Some `GTA_FIXES` fixes come from SilentPatch for GTA San Andreas, by Adrian Zdanowicz (Silent), used with his permission
+(the user, 2026-12-04) and under its MIT licence, kept in `thirdparty/silentpatch/LICENSE` (from
+https://github.com/CookiePLMonster/SilentPatch, `LICENSE` on master). SilentPatch patches the released exe at run time;
+here a fix is rewritten as plain source under `GTA_FIXES`, with no hooks or byte patches, so the matching builds are
+unchanged and only the builds with the fixes on carry it.
+
+- **Each fix is credited where it is:** a `// Fix from SilentPatch (MIT, by Silent): <what>` comment at the code, and
+  "from SilentPatch" in its pull request, its row in `docs/decompiling.md` and its entry on the wiki's
+  [Fixes](https://github.com/Almamu/gtasa-pc-matching/wiki/Fixes) page.
+- **Only SilentPatch, only for fixes.** The matching code comes from the Android decompilation and our own reversing
+  alone, and no other fix or patch project, mod or decompilation is a source.
