@@ -6,6 +6,31 @@
 // has the literals
 #define TIMER_STEPS_PER_SECOND 50.0f  // real name unknown
 
+#if defined(GTA_FIXES)
+// The frame rate GTA_FIXES' frame-rate fixes are tuned to (the user's choice, 2026-12-04): PC's default frame limiter
+// runs the game at 25 fps, so a fix makes every rate behave as PC does at this one, and at this rate nothing changes.
+// Every fix that scales a per-frame amount by the frame's length uses these, never its own 25, 2.0 or 40
+#define SIMULATION_REFERENCE_FPS 25.0f
+// a frame at SIMULATION_REFERENCE_FPS in time steps (2.0) and in milliseconds (40)
+#define SIMULATION_REFERENCE_TIME_STEP (TIMER_STEPS_PER_SECOND / SIMULATION_REFERENCE_FPS)
+#define SIMULATION_REFERENCE_FRAME_MS (1000.0f / SIMULATION_REFERENCE_FPS)
+// how many reference frames this frame is worth (1.0 at SIMULATION_REFERENCE_FPS, 0.5 at twice that): what a fix
+// multiplies a per-frame amount by, or raises a per-frame factor to. A macro, not an inline, so the matching builds'
+// inline copies don't move
+#define SIMULATION_REFERENCE_FRAMES() (CTimer::GetTimeStep() / SIMULATION_REFERENCE_TIME_STEP)
+// an amount PC adds once a frame, as much as this frame's share of a reference frame (a speed, a friction, a count)
+#define SIMULATION_PER_FRAME(amount) ((amount) * SIMULATION_REFERENCE_FRAMES())
+// a factor PC multiplies by once a frame (a damping), raised to this frame's share of a reference frame
+#define SIMULATION_FACTOR_PER_FRAME(factor) CMaths::Pow((factor), SIMULATION_REFERENCE_FRAMES())
+// an amount per time step, as much as a whole reference frame gives (a rate's floor, a threshold one frame's worth)
+#define SIMULATION_PER_FRAME_AT_REFERENCE(amount) ((amount) * SIMULATION_REFERENCE_TIME_STEP)
+// whether this frame starts a new reference frame of the game clock: for something PC does once a frame, done
+// SIMULATION_REFERENCE_FPS times a second instead
+#define SIMULATION_NEW_REFERENCE_FRAME()                                                                               \
+    (CTimer::GetTimeInMilliseconds() / (uint32)SIMULATION_REFERENCE_FRAME_MS !=                                        \
+     CTimer::GetPreviousTimeInMilliseconds() / (uint32)SIMULATION_REFERENCE_FRAME_MS)
+#endif
+
 class CTimer
 {
 public:

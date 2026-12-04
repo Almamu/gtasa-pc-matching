@@ -6,6 +6,9 @@
 
 #include <math.h>
 
+/* The numbers left in this file: a matrix's four rows (right, up, at, pos; row 3 the position), the degrees in a
+   half turn (180), and the free list's 256 is its block size (#4452) */
+
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/plcore/bamatrix.c#1 $";
 

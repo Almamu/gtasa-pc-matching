@@ -53,7 +53,7 @@ Int32 CPostEffects::m_RadiosityPixelsX = RsGlobal.screenWidth;
 Int32 CPostEffects::m_RadiosityPixelsY = RsGlobal.screenHeight;
 
 // The globals with values, Android's (PostEffects.cpp:75-183) in the original's .data order (8d5088-8d5208). The others
-// are .bss, defined further down
+// are .bss, defined further down. Their initial values are tuning, named by the members they set
 bool CPostEffects::m_bSeamRemover = true;
 Int32 CPostEffects::m_SeamRemoverMode = 1;
 Int32 CPostEffects::m_SeamRemoverShiftBottomRight = 1;
@@ -155,11 +155,14 @@ int32 CPostEffects::m_defScreenXPosn;
 int32 CPostEffects::m_defScreenYPosn;
 RwRaster *CPostEffects::pRasterFrontBuffer = NULL;
 
-static RwIm2DVertex pe_vertex[4];
-static RwImVertexIndex pe_index[6] = {0, 1, 2, 0, 2, 3};
+// the filters' screen quad: two triangles. Real names unknown: Android has the literals
+#define PE_QUAD_NUM_VERTICES 4  // real name unknown
+#define PE_QUAD_NUM_INDICES 6  // real name unknown
+static RwIm2DVertex pe_vertex[PE_QUAD_NUM_VERTICES];
+static RwImVertexIndex pe_index[PE_QUAD_NUM_INDICES] = {0, 1, 2, 0, 2, 3};
 // real name unknown: pe_index's six indices once more, right after it (8d5180, inside the asm's unk_8d5174), which
 // nothing reads; only an external definition keeps an unread global in the object
-RwImVertexIndex pe_indexCopy[6] = {0, 1, 2, 0, 2, 3};
+RwImVertexIndex pe_indexCopy[PE_QUAD_NUM_INDICES] = {0, 1, 2, 0, 2, 3};
 
 bool CPostEffects::m_bColorEnable = true;
 
@@ -171,7 +174,8 @@ struct fxSpeedSettings
     int nShake;
 };
 
-fxSpeedSettings FX_SPEED_VARS[7] = {
+#define NUM_FX_SPEED_VARS 7  // real name unknown: FX_SPEED_VARS' speed bands
+fxSpeedSettings FX_SPEED_VARS[NUM_FX_SPEED_VARS] = {
     {0.6f, 1, 4, 0},  {0.7f, 2, 4, 0},  {0.8f, 3, 4, 0}, {0.9f, 3, 4, 0},
     {0.93f, 4, 4, 1}, {0.96f, 4, 4, 2}, {1.0f, 5, 4, 3},
 };
@@ -289,6 +293,7 @@ void CPostEffects::SetupBackBufferVertex()
 void CPostEffects::Initialise()
 {
     SetupBackBufferVertex();
+    // 32 bits a pixel: each of the 4 bytes gets its own random value
     m_pGrainRaster = RwRasterCreate(GRAIN_RASTER_SIZE, GRAIN_RASTER_SIZE, 32, rwRASTERTYPETEXTURE | rwRASTERFORMAT8888);
     if (m_pGrainRaster)
     {
@@ -312,6 +317,7 @@ void CPostEffects::DoScreenModeDependentInitializations()
     HeatHazeFXInit();
 }
 
+// ms_imf.quad's corners are its subscripts (a strip of 4 vertices); the colours are full or grey channels
 void CPostEffects::ImmediateModeFilterStuffInitialize()
 {
     RwUInt8 r, g, b, a;
@@ -1012,6 +1018,7 @@ void CPostEffects::HeatHazeFXInit()
     if (m_HeatHazeFXType == m_HeatHazeFXTypeLast)
         return;
 
+    // each type's intensity and speed range: tuning, as Android writes it
     switch (m_HeatHazeFXType)
     {
     case 0:
@@ -1076,6 +1083,7 @@ void CPostEffects::HeatHazeFXInit()
     }
 }
 
+// each haze particle is one quad in the temp buffers, 4 vertices and 6 indices, its corners the subscripts
 void CPostEffects::HeatHazeFX(float fIntensity, bool bAlphaMaskMode)
 {
     bool bStencil = true;
@@ -1318,6 +1326,7 @@ void CPostEffects::HeatHazeFX(float fIntensity, bool bAlphaMaskMode)
         RwRenderStateSet(rwRENDERSTATESTENCILENABLE, (void *)FALSE);
 }
 
+// the passes' quads are written out vertex by vertex, white and opaque
 void CPostEffects::Radiosity(Int32 intensityLimit, Int32 filterPasses, Int32 renderPasses, Int32 intensity)
 {
     Int32 i = 0;
@@ -1643,7 +1652,7 @@ void CPostEffects::SpeedFX(float speed)
     // PC has no early return when no threshold is reached: the counts stay 0, which returns below
     Int32 fxLoop = 0, shift = 0, speedFXShake = 0;
 
-    for (int i = 6; i >= 0; i--)
+    for (int i = NUM_FX_SPEED_VARS - 1; i >= 0; i--)
     {
         if (speed >= FX_SPEED_VARS[i].fSpeedThreshHold)
         {
@@ -1784,7 +1793,7 @@ void CPostEffects::SetFilterMainColour(RwRaster *pRaster, RwRGBA colour)
 
     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDONE);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDDESTALPHA);
-    RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRILIST, pe_vertex, 4, pe_index, 6);
+    RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRILIST, pe_vertex, PE_QUAD_NUM_VERTICES, pe_index, PE_QUAD_NUM_INDICES);
 
     RwRenderStateSet(rwRENDERSTATEFOGENABLE, (void *)FALSE);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
@@ -1810,13 +1819,13 @@ void CPostEffects::ColourFilter(RwRGBA col1, RwRGBA col2)
     RwIm2DVertexSetIntRGBA(&pe_vertex[1], col1.red, col1.green, col1.blue, col1.alpha);
     RwIm2DVertexSetIntRGBA(&pe_vertex[2], col1.red, col1.green, col1.blue, col1.alpha);
     RwIm2DVertexSetIntRGBA(&pe_vertex[3], col1.red, col1.green, col1.blue, col1.alpha);
-    RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRILIST, pe_vertex, 4, pe_index, 6);
+    RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRILIST, pe_vertex, PE_QUAD_NUM_VERTICES, pe_index, PE_QUAD_NUM_INDICES);
 
     RwIm2DVertexSetIntRGBA(&pe_vertex[0], col2.red, col2.green, col2.blue, col2.alpha);
     RwIm2DVertexSetIntRGBA(&pe_vertex[1], col2.red, col2.green, col2.blue, col2.alpha);
     RwIm2DVertexSetIntRGBA(&pe_vertex[2], col2.red, col2.green, col2.blue, col2.alpha);
     RwIm2DVertexSetIntRGBA(&pe_vertex[3], col2.red, col2.green, col2.blue, col2.alpha);
-    RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRILIST, pe_vertex, 4, pe_index, 6);
+    RwIm2DRenderIndexedPrimitive(rwPRIMTYPETRILIST, pe_vertex, PE_QUAD_NUM_VERTICES, pe_index, PE_QUAD_NUM_INDICES);
 
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
@@ -1856,7 +1865,7 @@ void CPostEffects::Grain(int32 strengthMask, bool update)
     RwRenderStateSet(rwRENDERSTATETEXTUREFILTER, (void *)rwFILTERLINEAR);
 
     float scale = 1.5f;
-    if (RsGlobal.screenWidth > 640)
+    if (RsGlobal.screenWidth > DEFAULT_SCREEN_WIDTH)
         scale = SCALE_HUD_X(1.5f);
     float h = RsGlobal.screenHeight;
     float w = RsGlobal.screenWidth;

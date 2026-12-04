@@ -390,7 +390,7 @@ Int8 CRunningScript::ProcessCommands500To599(Int32 CurrCommand)
                 ModelFilename[CharLoop] += 'a' - 'A';
         }
         CStreaming::RequestSpecialChar(ScriptParams[0], ModelFilename, STRFLAG_MISSION_REQUIRED | STRFLAG_FORCE_LOAD);
-        CTheScripts::ScriptResourceManager.AddToResourceManager(ScriptParams[0] + 290, SCRIPT_RESOURCE_MODEL, this);
+        CTheScripts::ScriptResourceManager.AddToResourceManager(ScriptParams[0] + MODEL_SPECIAL01, SCRIPT_RESOURCE_MODEL, this);
         return 0;
     case COMMAND_HAS_SPECIAL_CHARACTER_LOADED:
         CollectParameters(1);
@@ -538,7 +538,7 @@ Int8 CRunningScript::ProcessCommands600To699(Int32 CurrCommand)
     case COMMAND_UNLOAD_SPECIAL_CHARACTER:
         CollectParameters(1);
         ScriptParams[0]--;
-        if (CTheScripts::ScriptResourceManager.RemoveFromResourceManager(ScriptParams[0] + 290, SCRIPT_RESOURCE_MODEL, this))
+        if (CTheScripts::ScriptResourceManager.RemoveFromResourceManager(ScriptParams[0] + MODEL_SPECIAL01, SCRIPT_RESOURCE_MODEL, this))
             CStreaming::SetMissionDoesntRequireSpecialChar(ScriptParams[0]);
         return 0;
     case COMMAND_RESET_NUM_OF_MODELS_KILLED_BY_PLAYER:
