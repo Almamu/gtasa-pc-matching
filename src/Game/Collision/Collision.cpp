@@ -2,6 +2,10 @@
 #include <new>
 #include "ColBox.h"
 #include "ColLine.h"
+// FAKEMATCH (#4958): 2DEffect.h is read here only for its IL, so that under the one precompiled header (#4885)
+// ColModel.h's copies (CCollisionData's accessors, 411af0 on) come after the precompiled CVector and CMatrix ones
+// (411a00-411a80), as the original's do
+#include "../Renderer/2DEffect.h"
 #include "ColModel.h"
 #include "ColPoint.h"
 #include "Collision.h"

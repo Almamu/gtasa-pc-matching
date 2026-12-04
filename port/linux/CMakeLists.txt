@@ -260,7 +260,9 @@ target_include_directories(gtasa_thirdparty PRIVATE ${THIRDPARTY_OUT}/zlib-1.1.3
 # the game's jpeg.cpp against libjpeg's own jpeglib.h: src/Game/jpeg/jpeglib.h is i386's layout, written from the exe
 # (a 0x168-byte jpeg_compress_struct, a 0x84-byte jpeg_error_mgr), which libjpeg refuses on x86-64 and arm64
 target_compile_definitions(gtasa_game PRIVATE GTASA_PORT_IJG_JPEGLIB)
-target_include_directories(gtasa_game SYSTEM PRIVATE ${THIRDPARTY_OUT}/jpeg-6b)
+# (ahead of every other folder: Intel Homebrew's /usr/local/include, which other packages' flags can name, has
+# libjpeg-turbo's jpeglib.h, whose extern "C" names don't link with this C++ build of libjpeg)
+target_include_directories(gtasa_game BEFORE PRIVATE ${THIRDPARTY_OUT}/jpeg-6b)
 target_compile_definitions(gtasa_thirdparty PRIVATE PNG_USER_MEM_SUPPORTED PNG_NO_STDIO PNG_NO_PROGRESSIVE_READ
                            PNG_NO_WRITE_tIME)
 target_compile_options(gtasa_thirdparty PRIVATE -w)
@@ -414,6 +416,8 @@ if(GLESV2_FOUND)
 else()
   set(RENDERER_OBJECTS)
   set(RENDER_SOURCE stubs/render_null.cpp)
+  # an SDL2 window with no GL context (macOS has no GL ES: its null build's window, docs/macos-port.md)
+  set_property(SOURCE platform/window_sdl2.cpp APPEND PROPERTY COMPILE_DEFINITIONS GTASA_PORT_RENDERER_NULL)
   message(STATUS "Linux port: renderer null")
 endif()
 

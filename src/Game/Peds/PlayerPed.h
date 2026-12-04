@@ -20,6 +20,9 @@ enum eSprintType
 // how long the player holds the group control (back or forward, on foot) to disband the group. Real name unknown:
 // Android has the literal
 #define PLAYER_GROUP_DISBAND_HOLD_TIME 1200  // real name unknown
+// the least GetWeaponRadiusOnScreen gives: the crosshair at its smallest, which CHud::DrawCrossHairs draws as a dot.
+// Real name unknown: Android has the literal
+#define PLAYER_MIN_WEAPON_RADIUS_ON_SCREEN 0.2f  // real name unknown
 
 class CPlayerPed : public CPed
 {

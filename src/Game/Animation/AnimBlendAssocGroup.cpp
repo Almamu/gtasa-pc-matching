@@ -1,3 +1,9 @@
+// FAKEMATCH (#4966): Pad.h, TaskCollisionResponse.h and autopilot.h are read here only for their IL: they put
+// CAnimBlendStaticAssociation's copies (4cddf0-4cde40) between the precompiled CAnimBlendHierarchy::GetHashKey and
+// CAnimManager::GetAnimation, as the original's are under the one precompiled header (#4885)
+#include "../Core/Pad.h"
+#include "../Task/TaskCollisionResponse.h"
+#include "../Control/autopilot.h"
 #include "AnimBlendAssocGroup.h"
 #include "AnimBlendAssociation.h"
 #include "AnimManager.h"

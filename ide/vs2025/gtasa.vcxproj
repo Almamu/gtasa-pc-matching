@@ -81,15 +81,6 @@
     <!-- Matching: every unit's settings as tools/build.py, ide/matching.targets and the other IDEs' Matching
          compile it (tools/project.py reads them): the switches the original's cl was given, the headers'
          folders and the precompiled header, which a unit's own metadata may change -->
-    <!-- Matching: the units with PrecompiledHeader NotUsing are the no-PCH exception's (maintainer, 2026-11-25):
-         the units compiled without the precompiled header (no /FI, no /Yu), the one exception to it (maintainer, 2026-11-25,
-         #3750): under /Yu a precompiled inline holds each caller whose IL comes before the inline's in the .pch to the end of
-         its unit (docs/symptoms/2026-11-25-1428-*), and nothing backed gives these units the IL to wait less (pch5, pch6);
-         without it each comes out nearer the original's function order with the same bytes and .bss (npch). It's this
-         list, not a per-file mechanism: font.cpp, TxdLoad.cpp and credits.cpp want the same but their .bss proves /Yu
-         (pchm2).
-         Journals: docs/journal/2026-11-25-1340-pchm2-*, -1530-pch5-*, -1900-pch6-*, -2000-npch-*, 2026-11-26-*-npch2-*,
-         2026-11-28-*-pcho-* -->
     <ClCompile>
       <AdditionalOptions>/O2 /Gy /GX /MT /J</AdditionalOptions>
       <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include</AdditionalIncludeDirectories>
@@ -162,16 +153,8 @@
       <ExcludedFromBuild Condition="'$(Platform)'=='Win32'">true</ExcludedFromBuild>
       <AdditionalIncludeDirectories Condition="'$(Configuration)'=='Normal'">$(MSBuildProjectDirectory)\..\..\src\Game;$(MSBuildProjectDirectory)\..\..\deps\ffmpeg-win64\build\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
-    <!-- 3 to 0 out of place; held on GetAnimation, GetHashKey (pch5) -->
-    <ClCompile Include="..\..\src\Game\Animation\AnimBlendAssocGroup.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></ForcedIncludeFiles>
-    </ClCompile>
-    <!-- 4 to 0; held on CAnimBlendHierarchy's accessors (pch5) -->
-    <ClCompile Include="..\..\src\Game\Animation\AnimBlendAssociation.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Animation\AnimBlendAssocGroup.cpp" />
+    <ClCompile Include="..\..\src\Game\Animation\AnimBlendAssociation.cpp" />
     <ClCompile Include="..\..\src\Game\Animation\AnimBlendClumpData.cpp" />
     <ClCompile Include="..\..\src\Game\Animation\AnimBlendHierarchy.cpp" />
     <!-- NO_PCH_UNITS' (copies 9 to 3 without the .pch, pcho): 1 to 0, InitSlerp -->
@@ -276,12 +259,7 @@
     <ClCompile Include="..\..\src\Game\Collision\ColAccel.cpp" />
     <ClCompile Include="..\..\src\Game\Collision\ColBox.cpp" />
     <ClCompile Include="..\..\src\Game\Collision\ColLine.cpp" />
-    <!-- MATHS_PCH_UNITS' (EMPTY_PCH_UNITS' 4 to 3, then 3 to 2 and now 1 under it): 1 to 0, CColLine(), with no change to
-         the unit -->
-    <ClCompile Include="..\..\src\Game\Collision\Collision.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_collision.h</PrecompiledHeaderFile>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_collision.h</ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Collision\Collision.cpp" />
     <ClCompile Include="..\..\src\Game\Collision\CollisionPlugin.cpp" />
     <ClCompile Include="..\..\src\Game\Collision\ColModel.cpp" />
     <ClCompile Include="..\..\src\Game\Collision\ColPoint.cpp" />
@@ -427,11 +405,7 @@
     <ClCompile Include="..\..\src\Game\Core\Clock.cpp" />
     <ClCompile Include="..\..\src\Game\Core\ControllerConfig.cpp" />
     <ClCompile Include="..\..\src\Game\Core\Crime.cpp" />
-    <!-- 1 to 0; held on CVector::operator+=, .bss 7 of 7 in place (npch2) -->
-    <ClCompile Include="..\..\src\Game\Core\cutscenecamera.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Core\cutscenecamera.cpp" />
     <ClCompile Include="..\..\src\Game\Core\Debug.cpp" />
     <ClCompile Include="..\..\src\Game\Core\Directory.cpp" />
     <ClCompile Include="..\..\src\Game\Core\Dummy.cpp" />
@@ -601,11 +575,7 @@
     <ClCompile Include="..\..\src\Game\Peds\PlayerPed.cpp" />
     <ClCompile Include="..\..\src\Game\Peds\PopCycle.cpp" />
     <ClCompile Include="..\..\src\Game\Peds\Population.cpp" />
-    <!-- 2 to 0; held on CCustomCarEnvMapPipeline's accessors (pch6) -->
-    <ClCompile Include="..\..\src\Game\Pipes\CarFXRenderer.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Pipes\CarFXRenderer.cpp" />
     <ClCompile Include="..\..\src\Game\Pipes\CustomBuildingRenderer.cpp" />
     <ClCompile Include="..\..\src\Game\Pipes\MBR\CustomBuildingDNPipeline.cpp" />
     <ClCompile Include="..\..\src\Game\Pipes\MBR\CustomBuildingPipeline.cpp" />
@@ -613,11 +583,7 @@
     <ClCompile Include="..\..\src\Game\Pipes\MBR\CustomPipelinesCommon.cpp" />
     <ClCompile Include="..\..\src\Game\Pipes\PC_GrassRenderer.cpp" />
     <ClCompile Include="..\..\src\Game\Pipes\PC_PlantsMgr.cpp" />
-    <!-- 2 to 0; held on CRGBA::~CRGBA (pch6) -->
-    <ClCompile Include="..\..\src\Game\Pipes\PC_PlantsMgr_overlay.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Pipes\PC_PlantsMgr_overlay.cpp" />
     <ClCompile Include="..\..\src\Game\Ragdoll\BoneNode.cpp" />
     <ClCompile Include="..\..\src\Game\Ragdoll\IKChain.cpp" />
     <ClCompile Include="..\..\src\Game\Renderer\2dEffect.cpp" />
@@ -679,12 +645,7 @@
     <ClCompile Include="..\..\src\Game\RwStuff\d3d9texdic.c">
       <ForcedIncludeFiles Condition="'$(Configuration)'=='Normal'"></ForcedIncludeFiles>
     </ClCompile>
-    <!-- NO_PCH_UNITS': 0 to 0 with GETANIMHIERARCHYFROMATOMIC's body back in handy.h, which gives 1 without a .pch
-         (GETANIMHIERARCHYFROMATOMIC itself) and under any header with Vector.h in it (frm's rule H1) -->
-    <ClCompile Include="..\..\src\Game\RwStuff\handy.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_handy.h</PrecompiledHeaderFile>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_handy.h</ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\RwStuff\handy.cpp" />
     <ClCompile Include="..\..\src\Game\RwStuff\lights.cpp" />
     <ClCompile Include="..\..\src\Game\RwStuff\MemoryMgr.cpp" />
     <ClCompile Include="..\..\src\Game\RwStuff\NodeNamePlugin.cpp" />
@@ -800,18 +761,6 @@
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></PrecompiledHeaderFile>
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_anim.h</ForcedIncludeFiles>
     </ClCompile>
-    <!-- Matching: Game/precompiled_collision.h's precompiled header (/Yc through the pragma), for the units that name it.
-         the units compiled with /FI and /Yu of COLLISION_PCH_HEADER, a precompiled header of Collision.cpp's own that holds
-         MATHS_PCH_HEADER's headers with Draw.h and Timer.h ahead of them and Vector2D.h after matrix.h, then <new>, made and
-         used as EMPTY_PCH_HEADER is (#4475, the user's go-ahead for measured .pch-list changes, 2026-12-01): CColLine()'s copy
-         then comes between CMaths::Sqr's and CVector's operator/, as the original's (4119c0). .bss the same. The numbers are
-         copies out of order (seq2), MATHS_PCH_UNITS' to this one. Journal: docs/journal/2026-12-01-*-pchR-* -->
-    <ClCompile Include="..\pch\precompiled_collision.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)'=='Normal'">true</ExcludedFromBuild>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Create</PrecompiledHeader>
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></PrecompiledHeaderFile>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_collision.h</ForcedIncludeFiles>
-    </ClCompile>
     <!-- Matching: Game/precompiled_empty.h's precompiled header (/Yc through the pragma), for the units that name it.
          the units compiled with /FI and /Yu of EMPTY_PCH_HEADER, a second precompiled header that holds no header, instead of
          precompiled.h (user, 2026-11-28, #3751: "Accept, listed with evidence", the no-PCH exception extended). Each one's
@@ -838,22 +787,6 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></PrecompiledHeaderFile>
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_entryexits.h</ForcedIncludeFiles>
-    </ClCompile>
-    <!-- Matching: Game/precompiled_handy.h's precompiled header (/Yc through the pragma), for the units that name it.
-         the units compiled with /FI and /Yu of HANDY_PCH_HEADER, a precompiled header that holds precompiled.h's headers up to
-         TxdStore.h without matrix.h (the only one of them that brings Vector.h), then handy.h, made and used as
-         EMPTY_PCH_HEADER is (#4397, #4373, the user's go-ahead for measured .pch-list changes, 2026-12-01): a precompiled
-         inline's copy comes out where the unit's own IL passes the inline's offset in the .pch
-         (docs/symptoms/2026-11-25-1428-*), so handy.obj's GETANIMHIERARCHYFROMATOMIC copy, with its body in handy.h at
-         libGTASA's place, comes between cbsCalcMeanBSphereCenterCB and GetSkinHierarchy (734a10), and Timer.obj's
-         CTimer::UpdateVariables, which calls CMaths::Min as libGTASA's DWARF has it, comes out in place (5618d0), as the
-         original's do. .bss the same. The numbers are copies out of order (seq2), the list each came from to this one.
-         Journal: docs/journal/2026-12-02-*-tagA-* -->
-    <ClCompile Include="..\pch\precompiled_handy.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)'=='Normal'">true</ExcludedFromBuild>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Create</PrecompiledHeader>
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></PrecompiledHeaderFile>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_handy.h</ForcedIncludeFiles>
     </ClCompile>
     <!-- Matching: Game/precompiled_maths.h's precompiled header (/Yc through the pragma), for the units that name it.
          the units compiled with /FI and /Yu of MATHS_PCH_HEADER, a third precompiled header that holds only the maths
@@ -1246,10 +1179,8 @@
     <ClInclude Include="..\..\src\Game\Pipes\PC_PlantsMgr.h" />
     <ClInclude Include="..\..\src\Game\precompiled.h" />
     <ClInclude Include="..\..\src\Game\precompiled_anim.h" />
-    <ClInclude Include="..\..\src\Game\precompiled_collision.h" />
     <ClInclude Include="..\..\src\Game\precompiled_empty.h" />
     <ClInclude Include="..\..\src\Game\precompiled_entryexits.h" />
-    <ClInclude Include="..\..\src\Game\precompiled_handy.h" />
     <ClInclude Include="..\..\src\Game\precompiled_maths.h" />
     <ClInclude Include="..\..\src\Game\precompiled_mfirst.h" />
     <ClInclude Include="..\..\src\Game\precompiled_mtimer.h" />

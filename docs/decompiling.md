@@ -3967,8 +3967,10 @@ same measurements, and it isn't a per-file flag mechanism: a file that matches o
 to its source. AEWaterCannonAudioEntity.cpp has left the list (pch1, #4885, 2026-12-03): on today's precompiled.h its
 CAESound::SetEnvironment caller is in place, with the same bytes and `.bss`. Nine more have left it with a large header
 read first for its IL (FAKEMATCH #4918): AnimBlendHierarchy, AnimBlendSequence, RpAnimBlendClump, AEFrontendAudioEntity,
-AETwinLoopSoundManager, Matrix, Quaternion, CustomBuildingPipeline and VehicleAnimGroupData. Five are left:
-AnimBlendAssocGroup, AnimBlendAssociation, cutscenecamera, CarFXRenderer and PC_PlantsMgr_overlay.
+AETwinLoopSoundManager, Matrix, Quaternion, CustomBuildingPipeline and VehicleAnimGroupData. The last five,
+AnimBlendAssocGroup, AnimBlendAssociation, cutscenecamera, CarFXRenderer and PC_PlantsMgr_overlay, have left it with
+headers read for their IL where each needs it (FAKEMATCH #4966, pch2, 2026-12-04): no unit builds without the
+precompiled header now.
 
 **One precompiled header** (user, 2026-12-03, #4885). A VS.NET 2002 project has one `.pch`, so the extra headers
 (`src/Game/precompiled_*.h`, each with its creator in ide/pch/ and its units' `PrecompiledHeaderFile`) are being folded
@@ -3985,7 +3987,13 @@ left the empty header with Entity.h read earlier, and ColModel, font, Timer and 
 precompiled_pipes.h) are on precompiled.h with an IL-only include (FAKEMATCH #4918) (pch1, journals
 2026-12-03-*-pch1-*). TaskAttack (with precompiled_taskattack.h) reads AEUserRadioTrackManager.h for its IL and WeaponInfo.h
 ahead of PedGroup.h (FAKEMATCH #4957, pch2, 2026-12-04): a header the unit reads itself puts its inlines' copies where
-it's read. entryexits.cpp keeps precompiled_entryexits.h as an approved exception (user, 2026-12-04): its original
+it's read. handy (with precompiled_handy.h) reads handy.h and 2DEffect.h after RpClumpGetBoundingSphere, writes
+RpGeometryGetNum2dEffects out in its one caller ahead of them and reads autopilot.h for its IL ahead of
+cbsCalcMeanBSphereCenterCB (FAKEMATCH #4955, pch2, 2026-12-04): a header the unit reads itself puts its inlines' copies
+where it's read, and a function between two include lines is held or not by the IL ahead of it.
+Collision (with precompiled_collision.h) reads 2DEffect.h for its IL between ColLine.h and ColModel.h
+(FAKEMATCH #4958, pch2, 2026-12-04).
+entryexits.cpp keeps precompiled_entryexits.h as an approved exception (user, 2026-12-04): its original
 run has CRect's copies ahead of CVector2D()'s, which no shared header holding Rect.h, and so Vector2D.h, can give.
 
 ## Inline copies and function order

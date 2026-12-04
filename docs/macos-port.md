@@ -10,11 +10,12 @@ The PC game on macOS (Apple Silicon and Intel), as a `.app`, next to the Linux p
 
 ## Decisions (#4658, user, 2026-11-30)
 
-- **Renderer: ANGLE.** RWMBR's GL ES 2 driver (the Linux port's, from Android) runs unchanged on ANGLE's GL ES on
-  Metal. The alternative, a desktop GL 4.1 core backend for RWMBR, was not taken: GL is deprecated on macOS and it
-  would mean translating the ES shaders.
+- **Renderer: Metal** (user, 2026-12-01, #4680), replacing the first choice, ANGLE (RWMBR's GL ES 2 driver on ANGLE's
+  GL ES on Metal; #4662 closed as superseded: Homebrew has no ANGLE, and MacPorts' is built on desktop GL, not Metal).
+  A Metal backend for RWMBR's render queue, next to its GL ES 2 and Vulkan ones. The [ANGLE](#angle) notes stay as
+  the record. Work on macOS started again on 2026-12-04 (user), after the Linux port.
 - **Libraries from Homebrew, bundled into the `.app`:** SDL2 (Homebrew's `sdl2`, which is now sdl2-compat on SDL3),
-  OpenAL Soft (EFX), FFmpeg, libvorbis/libogg, and ANGLE's libEGL/libGLESv2. They're copied into
+  OpenAL Soft (EFX), FFmpeg, libvorbis/libogg. They're copied into
   `Contents/Frameworks` at build time, so players install nothing.
 
 ### ANGLE
@@ -107,10 +108,46 @@ Homebrew's bottles are the build machine's architecture only, so one build is on
 universal `.app` is two builds joined: `make-universal.py arm64/gtasa-pc.app x86_64/gtasa-pc.app gtasa-pc.app` runs
 `lipo` on each Mach-O file and signs the result again.
 
+## On a Mac
+
+The user's Mac (2026-12-04): Apple Silicon (arm64), macOS 27.2.1, Xcode, Homebrew. Agents work only in a test folder
+there (a clone of the repo, the builds, a copy of the user's PC game files), with the user folder pointed into it
+(`GTASA_USER_DIR`), so nothing is written to `~/Library`.
+
+### What it needed
+
+Homebrew already had `sdl2` (sdl2-compat 2.32.10 on `sdl3` 3.4.22), `libvorbis` and `libogg`. Installed for the port:
+`cmake`, `ninja`, `pkgconf`, `openal-soft` (1.25.2, keg-only: CMake finds it) and `ffmpeg` (9.1; the Mac's
+`ffmpeg-full` is keg-only and pkg-config doesn't see it), and `spirv-cross` for the Metal backend's shaders (#4680).
+The SDK headers came from the public toolchain zip, as CI takes them. Xcode's `metal` compiler isn't installed
+(`xcodebuild -downloadComponent MetalToolchain` would fetch it): nothing needs it, as Metal compiles MSL source at run
+time.
+
+```sh
+cmake -G Ninja -S port/linux -B build/macos -DCMAKE_BUILD_TYPE=RelWithDebInfo   # 514 steps, 11 s on the Mac's 14 cores
+cmake --build build/macos
+```
+
+### First run (#4674)
+
+With the null renderer (no GL ES on macOS; the Metal backend is #4680), arm64, the game's files from the user's PC copy:
+
+- **Headless** (`-DGTASA_PORT_WINDOW=headless`, `GTASA_HEADLESS_FRAMES=3000 GTASA_PORT_PLAY=1`): it loads, goes into
+  a new game (state 9), plays 1,800 frames and exits 0, as the Linux arm64 build did under qemu (#4660).
+- **SDL2 window** (cocoa): the window failed at first. SDL2's window was always made for a GL ES 2.0 context, which
+  macOS hasn't got ("Could not initialize OpenGL / GLES library"), even in the null renderer's build. That build now
+  makes a window with no GL context (`GTASA_PORT_RENDERER_NULL`, `platform/window_sdl2.cpp`), on Linux too. Then: the
+  selection window draws (its renderer list is empty in a null build), the front end runs (states 0-7), Return on
+  "Start Game" and "New Game" (keys through `GTASA_PORT_TEST_PAD`'s FIFO) load the level (state 8) and the game runs
+  (state 9) for 60 s, and the window's quit ends it with exit 0. The window is black: nothing draws yet.
+- Sound: OpenAL Soft on CoreAudio opened (`ALSOFT_DRIVERS=null` on the headless run); checked properly with #4663.
+- Not tried: the x86_64 `.app` (the Mac's Homebrew is arm64 only; CI builds and starts it), the default user folder in
+  `~/Library/Application Support` and the `/tmp` alias of a long folder path (they'd write outside the test folder).
+
 ## CI
 
-`.github/workflows/macos-port.yml` (#4664): on pull requests that touch `port/**` or the workflow, and by hand
-(`workflow_dispatch`). It's separate from `verify.yml`, whose `gates` stays the one required check. No secrets and no
+`.github/workflows/macos-port.yml` (#4664): on pull requests that touch `port/**`, `src/**`, `thirdparty/**` or the
+workflow, and by hand (`workflow_dispatch`). It was manual only while macOS waited (2026-12-01 to 2026-12-04). It's separate from `verify.yml`, whose `gates` stays the one required check. No secrets and no
 game files: the SDK headers (RenderWare, EAX 4.0, DirectX) come from the public toolchain zip, checked against
 `tools/deps-zip.sha256`.
 
@@ -135,10 +172,10 @@ Sub-issues of #4657:
 
 - #4658: the dependencies and the renderer route. Done (above).
 - #4659, #4660: the x86-64 and arm64 Linux builds, macOS's architectures. Done.
-- #4661: the platform layer and the `.app` (this page). Built in CI; to be tried on a real Mac.
-- #4662: the renderer, RWMBR on ANGLE: how ANGLE is obtained ([ANGLE](#angle)), the SDL window with an EGL context on
-  Metal (`SDL_HINT_OPENGL_ES_DRIVER`, ANGLE's libEGL loaded by SDL), Retina scaling of the back buffer blit, full
-  screen. Then the movies (they draw with the renderer).
+- #4661: the platform layer and the `.app` (this page). Built in CI, and on the user's Mac ([On a Mac](#on-a-mac)).
+- #4674: the first run on a Mac: into a new game with the null renderer ([First run](#first-run-4674)).
+- #4662: the renderer on ANGLE. Closed, superseded by #4680.
+- #4680: the renderer, a Metal backend for RWMBR's render queue. Then the movies (they draw with the renderer).
 - #4663: sound, movies and input on a Mac: OpenAL Soft on CoreAudio, the Game Controller framework through SDL, mouse
   capture and relative mode.
 - #4664: the CI job. Done (above).

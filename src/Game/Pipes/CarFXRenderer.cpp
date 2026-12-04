@@ -8,6 +8,9 @@
 #include "../Renderer/clouds.h"
 #include "../RwStuff/PipelinePlugin.h"
 #include "../RwStuff/TxdStore.h"
+// FAKEMATCH (#4966): fxManager.h is read here only for its IL: the unit's functions then come after the precompiled
+// CCustomCarEnvMapPipeline::SetEnvMapLightingMult and GetEnvMapLightingMult (5d5aa0, 5d5ab0), as the original's do
+#include "../Effects/fxManager.h"
 
 RwTexture *CCarFXRenderer::ms_aDirtTextures[NUM_DIRT_TEXTURES];
 
