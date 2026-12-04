@@ -37,3 +37,13 @@ two pops `CAutomobile` writes into it (0.2 and -2.0), for no change in behaviour
 **Checked.** A standalone C check (not committed) compared every new form with the old macro's arithmetic at time steps
 0.1, 0.5, 1, 2 and 3: all within 4e-7 relative, and the 40 ms clock test is identical. The matching build is
 unchanged (all gates), `build.py --nonmatching --fixes` builds, and the Linux port builds with GTASA_FIXES.
+
+**Measured.** fps2's scratch scene hook (not committed) on two headless i386 port builds with GTASA_FIXES, one from
+main with the macros and one with this change, the same scenes and pads at 25 and 140 fps. The runs aren't
+bit-for-bit repeatable (the port's clock), but every figure agrees between the two builds and with fps2's PRs:
+
+| scene | 25 fps, macros | 25 fps, now | 140 fps, macros | 140 fps, now |
+| --- | --- | --- | --- | --- |
+| Infernus in the sea: 3 m under at | 21.9 s | 21.9 s | 18.6 s | 18.6 s |
+| its bob, first 12 s | -1.06 to +0.33 m | -1.06 to +0.32 m | -1.13 to +0.28 m | -1.14 to +0.28 m |
+| spray can, rounds a second (3-6 s) | 24.3 | 24.3 | 25.0 | 25.0 |
