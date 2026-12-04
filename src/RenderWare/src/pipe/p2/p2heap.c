@@ -174,6 +174,7 @@ static rxHeapBlockHeader *HeapGrow(RxHeap *heap, RwUInt32 toServiceAllocation)
     RwUInt32 superBlockSize;
     rxHeapSuperBlockDescriptor *superBlock;
 
+    /* room for three block headers besides the allocation */
     superBlockSize = toServiceAllocation + 3 * sizeof(rxHeapBlockHeader);
 
     if (superBlockSize < heap->superBlockSize)

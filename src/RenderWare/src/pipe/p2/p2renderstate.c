@@ -27,7 +27,7 @@ RxRenderStateVector *RxRenderStateVectorSetDefaultRenderStateVector(RxRenderStat
         {
             RwRGBA OpaqueWhite;
 
-            OpaqueWhite.red = 255;
+            OpaqueWhite.red = 255; /* full: opaque white */
             OpaqueWhite.green = 255;
             OpaqueWhite.blue = 255;
             OpaqueWhite.alpha = 255;

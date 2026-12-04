@@ -125,6 +125,9 @@ UInt32 CPopulation::m_TranslationArray[NUM_POP_PED_GROUPS][POP_WORLD_ZONES] = {
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's Population.cpp has 59 of their 59 values as literals too, and no name
 // is known for them, so they stay numbers (#4452).
+// The bare ints are of the same kind: random chances and ranges, frame staggers, the hours sunbathers and day peds
+// keep, retry counts, usage limits, cop counts by wanted level and delayed weapons' times, each used once and written
+// as literals by Android too.
 
 void CPopulation::Initialise()
 {
@@ -1586,7 +1589,7 @@ Int32 CPopulation::ChooseCivilianOccupation(bool bMustBeMale, bool bMustBeFemale
 
     for (Usage = 0; Usage < MaxUsage; Usage++)
     {
-        for (i = 0; i < 8; i++)
+        for (i = 0; i < MAX_PEDS_LOADED; i++)
         {
             MI = CStreaming::ms_pedsLoaded[i];
 
@@ -1698,7 +1701,7 @@ Int32 CPopulation::ChooseCivilianOccupationForVehicle(bool bMustBeMale, CVehicle
     {
         for (Usage = 0; Usage <= 4; Usage++)
         {
-            for (i = 0; i < 8; i++)
+            for (i = 0; i < MAX_PEDS_LOADED; i++)
             {
                 MI = CStreaming::ms_pedsLoaded[i];
                 if (MI >= 0 && CStreaming::HasModelLoaded(MI) &&
@@ -2498,7 +2501,7 @@ Int32 CPopulation::GeneratePedsAtAttractors(CVector Coors, float minRad, float m
         return 0;
 
     int16 numNearEntities = -1;
-    CEntity *pNearEntities[512];
+    CEntity *pNearEntities[512];  // the entities in range, at most: Android has the literal
 
     CWorld::FindObjectsInRange(Coors, maxRad, false, &numNearEntities, 512, pNearEntities, true, false, false, true,
                                false);
@@ -2522,7 +2525,7 @@ Int32 CPopulation::GeneratePedsAtAttractors(CVector Coors, float minRad, float m
             if (CGame::currArea != pNearEntities[i]->GetAreaCode())
                 continue;
 
-            C2dEffect *pEffect = pNearEntities[i]->GetRandom2dEffect(3, true);
+            C2dEffect *pEffect = pNearEntities[i]->GetRandom2dEffect(ET_PEDQUEUE, true);
             if (pEffect && IsCorrectTimeOfDayForEffect(pEffect))
             {
                 if (!(pEffect->attr.q.m_flags & 1) ||
