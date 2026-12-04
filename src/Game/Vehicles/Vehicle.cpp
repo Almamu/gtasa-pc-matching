@@ -631,6 +631,7 @@ void CVehicle::SetRemap(int32 index)
     }
 }
 
+// m_storedCollisionLighting holds four lightings, the first two from StoredCollPolys[0] and the last two from [1]
 void CVehicle::SetCollisionLighting(uint8 light)
 {
     for (int32 i = 0; i < 4; i++)
@@ -1025,13 +1026,13 @@ Bool8 CVehicle::CanBeDeleted() const
 
     switch (VehicleCreatedBy)
     {
-    case 1:
+    case RANDOM_VEHICLE:
         return true;
-    case 2:
+    case MISSION_VEHICLE:
         return false;
-    case 3:
+    case PARKED_VEHICLE:
         return true;
-    case 4:
+    case PERMANENT_VEHICLE:
         return false;
     }
     return true;
@@ -1671,6 +1672,7 @@ void CVehicle::InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float 
 
             if (WeaponUsed == WEAPONTYPE_EXPLOSION)
             {
+                // 1 to about 3 seconds
                 DelayedExplosion = 1000 + (CGeneral::GetRandomNumber() & 2047);
                 pDelayedExplosionInflictor = pInflictor;
                 if (pInflictor)
@@ -1921,7 +1923,7 @@ CPed *CVehicle::SetupPassenger(int32 seat_num, Int32 CarRating, bool bMustBeMale
         if (pNewPassenger->GetPedType() != PEDTYPE_MEDIC && pNewPassenger->GetPedType() != PEDTYPE_FIRE &&
             pNewPassenger->GetPedType() != PEDTYPE_COP &&
             !(pNewPassenger->GetPedType() >= PEDTYPE_GANG1 && pNewPassenger->GetPedType() <= PEDTYPE_GANG10) &&
-            !(pNewPassenger->GetPedType() == PEDTYPE_CRIMINAL && CarRating >= 14 && CarRating <= 23))
+            !(pNewPassenger->GetPedType() == PEDTYPE_CRIMINAL && CarRating >= CARRATING_GANG1 && CarRating <= CARRATING_GANG10))
         {
             if (pDriver && pDriver->GetModelIndex() == iModelIndex)
             {
@@ -3891,6 +3893,7 @@ void CVehicle::UpdateClumpAlpha()
 {
     int32 alpha = CVisibilityPlugins::GetClumpAlpha((RpClump *)GetRwObject());
 
+    // fades out by 8 a frame and in by 16, to fully opaque
     if (m_nVehicleFlags.bFadeOut)
     {
         alpha -= 8;
@@ -5817,6 +5820,7 @@ uint32 CVehicle::GetPlaneGunsRateOfFire()
 {
     float fMultiplier = GetFiringRateMultiplier();
     int iMillisecs;
+    // the ms between two shots, per model: tuning, as Android writes it
     switch (GetModelIndex())
     {
     default:
@@ -6181,6 +6185,8 @@ void CVehicle::DoPlaneGunFireFX(CWeapon *weapon, CVector &gunOffset, CVector &ws
                            0.0f, CPointLights::FOGEFF_OFF, false, NULL);
 }
 
+// The pad shakes below last 240 ms at a frequency per gun, and the guns' weapon gets 5000 rounds:
+// tuning, as Android writes it
 void CVehicle::FirePlaneGuns()
 {
     if (GetPlaneNumGuns() != 0 && CTimer::GetTimeInMilliseconds() > TimeOfLastShotFired + GetPlaneGunsRateOfFire())
@@ -6488,7 +6494,8 @@ void CVehicle::ProcessSirenAndHorn(bool bHornAvailable)
         // text); PC reads pad 0's horn history (rvn2, 2026-11-21)
         if (!Pads[0].field_111[Pads[0].field_116])
         {
-            if (Pads[0].field_111[(Pads[0].field_116 + 4) % 5] && !Pads[0].field_111[(Pads[0].field_116 + 1) % 5])
+            if (Pads[0].field_111[(Pads[0].field_116 + PAD_HORN_HISTORY_SIZE - 1) % PAD_HORN_HISTORY_SIZE] &&
+                !Pads[0].field_111[(Pads[0].field_116 + 1) % PAD_HORN_HISTORY_SIZE])
             {
                 m_cHorn = 0;
                 if (m_nVehicleFlags.bSirenOrAlarm)
@@ -6498,7 +6505,8 @@ void CVehicle::ProcessSirenAndHorn(bool bHornAvailable)
                 return;
             }
         }
-        else if (Pads[0].field_111[(Pads[0].field_116 + 4) % 5] && Pads[0].field_111[(Pads[0].field_116 + 3) % 5])
+        else if (Pads[0].field_111[(Pads[0].field_116 + PAD_HORN_HISTORY_SIZE - 1) % PAD_HORN_HISTORY_SIZE] &&
+                 Pads[0].field_111[(Pads[0].field_116 + PAD_HORN_HISTORY_SIZE - 2) % PAD_HORN_HISTORY_SIZE])
         {
             m_cHorn = 1;
             return;
@@ -6517,6 +6525,8 @@ void CVehicle::ProcessSirenAndHorn(bool bHornAvailable)
 bool8 CVehicle::GetVehicleLightsStatus()
 {
     bool8 lightsOn = false;
+    // on from between 20:00 and 21:00 to between 6:00 and 7:00 (each car's minute from its RandomSeed), or in fog and
+    // rain, each car at its own strength
     if (CClock::GetGameClockHours() > 20 ||
         (CClock::GetGameClockHours() > 19 && CClock::GetGameClockMinutes() > (RandomSeed & 63)) ||
         CClock::GetGameClockHours() < 6 ||
@@ -6663,6 +6673,7 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix &matVehicle, bool8 isRight
 
     lightPos -= matVehicle.GetForward() * 0.1f;
 
+    // the beam: four triangles fanned around the fifth vertex, the two far ones fully transparent
     CVector verts[5];
     verts[0] = lightPos - lightUpVec * 0.05f;
     verts[1] = lightPos + lightUpVec * 0.05f;
@@ -7025,7 +7036,7 @@ void CVehicle::DoVehicleLights(CMatrix &matVehicle, uint32 nLightFlags)
 
     if (IsAlarmActivated())
     {
-        if (CTimer::GetTimeInMilliseconds() & 256)
+        if (CTimer::GetTimeInMilliseconds() & 256)  // flashing, 256 ms on and 256 off
             bForcedOn = true;
         else
         {

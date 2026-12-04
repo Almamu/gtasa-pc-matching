@@ -63,11 +63,11 @@ UInt32 CStats::DebugStatValue;
 // users, so they cost nothing here.
 float CStats::StatTypesFloat[MAX_FLOAT_STATS];
 Int32 CStats::StatTypesInt[MAX_INT_STATS];
-float CStats::StatReactionValue[59];
+float CStats::StatReactionValue[MAX_REACTION_STATS];
 uint16 CStats::m_ThisStatIsABarChart = 0;
-UInt32 CStats::PedsKilledOfThisType[32];
-Int32 CStats::FavoriteRadioStationList[14];
-Int32 CStats::TimesMissionAttempted[100];
+UInt32 CStats::PedsKilledOfThisType[PEDTYPE_LAST_PEDTYPE];
+Int32 CStats::FavoriteRadioStationList[NUM_RADIO_STATIONS];
+Int32 CStats::TimesMissionAttempted[NUM_STAT_MISSIONS];
 Int32 CStats::FavouriteVehicle[100];
 Int32 CStats::FavouriteWeapon[57];
 float CStats::MoneySpent[4];
@@ -120,13 +120,13 @@ void CStats::Init()
     SetStatValue(MAX_HEALTH, 569.0f);
     SetStatValue(STAMINA, 100.0f);
 
-    for (i = 0; i < 32; i++)
+    for (i = 0; i < PEDTYPE_LAST_PEDTYPE; i++)
         PedsKilledOfThisType[i] = 0;
 
-    for (i = 0; i < 100; i++)
+    for (i = 0; i < NUM_STAT_MISSIONS; i++)
         TimesMissionAttempted[i] = 0;
 
-    memset(LastMissionPassedName, 0, 8);
+    memset(LastMissionPassedName, 0, sizeof(LastMissionPassedName));
 
     PopulateFavoriteRadioStationList();
 
@@ -379,6 +379,8 @@ char *CStats::FindCriminalRatingString()
 
     CriminalRating = FindCriminalRatingNumber();
 
+    // the ratings' thresholds, one per RATNG text: a table in if-chain form, as Android writes it
+
     if (CriminalRating < 0)
     {
         if (CriminalRating > -500)
@@ -515,6 +517,7 @@ char *CStats::FindCriminalRatingString()
     }
 }
 
+// the rating's weights per stat: tuning, as Android writes it
 Int32 CStats::FindCriminalRatingNumber()
 {
     Int32 CriminalRating = GetStatValue(TOTAL_LEGITIMATE_KILLS) - GetStatValue(TIMES_ARRESTED) * 3 -
@@ -628,6 +631,7 @@ Int32 CStats::ConstructStatLine(Int32 LineID, uint8 CurrentCategory)
         {
             int stat_num = pCurrent_category[co].stat_num;
 
+            // the text key's number, padded to three digits
             if (stat_num < 10)
                 sprintf(gString, "STAT00%d", stat_num);
             else if (stat_num < 100)
@@ -733,6 +737,7 @@ Int32 CStats::ConstructStatLine(Int32 LineID, uint8 CurrentCategory)
                     case PLAYING_TIME:
                     {
                         Int32 Minutes, Hours;
+                        // ms to minutes, and minutes to hours here and in the flight times below
                         Minutes = CTimer::GetTimeInMilliseconds() / 60000;
                         Hours = Minutes / 60;
                         Minutes = Minutes % 60;
@@ -812,6 +817,7 @@ Int32 CStats::ConstructStatLine(Int32 LineID, uint8 CurrentCategory)
                         break;
                     case BEST_STUNT:
                         STAT_HEADING_LINE();
+                        // BEST_STUNT's values: the insane stunts, single to quadruple, each plain or perfect
                         switch ((Int32)GetStatValue(BEST_STUNT))
                         {
                         case 1:
@@ -1499,6 +1505,7 @@ void CStats::LoadActionReactionStats()
     CFileMgr::CloseFile(fid);
 }
 
+// the group's size for each band of respect: a table in if-chain form, as Android writes it
 Int32 CStats::FindMaxNumberOfGroupMembers()
 {
     float StatVal = GetStatValue(RESPECT_TOTAL);
@@ -1566,7 +1573,7 @@ void CStats::UpdateRespectStat(bool8 reset)
         Respect_Total = 0.0f;
 
     if (CCheat::IsCheatActive(CCheat::RESPECT_CHEAT))
-        Respect_Total = 1000.0f;
+        Respect_Total = STAT_CAPPED_MAX;
 
     if ((Int32)oldRespect_Total != (Int32)Respect_Total)
     {
@@ -1894,7 +1901,7 @@ void CStats::UpdateStatsWhenWeaponHit(int32 nWeaponType)
     int32 nWeaponIndex = nStatIndex - WEAPONTYPE_PISTOL_SKILL;
     float fOldSkill = GetStatValue(nStatIndex);
 
-    if (!CGameLogic::IsCoopGameGoingOn() && fOldSkill < 1000.0f)
+    if (!CGameLogic::IsCoopGameGoingOn() && fOldSkill < STAT_CAPPED_MAX)
     {
         // the skill's STAT_INC_*_SKILL and STAT_TIMELIMIT_*_SKILL rows, by weapon index here where Android counts back
         // from nStatIndex (- 57 and - 23), and the miss first
@@ -1981,8 +1988,8 @@ float CStats::GetFatAndMuscleModifier(eStatModAbilities nAbility)
         static float CLIMB_FAT_MULT = -0.4f;
         static float CLIMB_MUSCLE_MULT = 0.2f;
         fModifier = 1.0f + CLIMB_FAT_MULT * CMaths::Max(0.0f, (GetStatValue(FAT) - BASE_FAT_LEVEL) /
-                                                                  (1000.0f - BASE_FAT_LEVEL));
-        fModifier += (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) * CLIMB_MUSCLE_MULT / (1000.0f - BASE_MUSCLE_LEVEL);
+                                                                  (STAT_CAPPED_MAX - BASE_FAT_LEVEL));
+        fModifier += (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) * CLIMB_MUSCLE_MULT / (STAT_CAPPED_MAX - BASE_MUSCLE_LEVEL);
         if (fModifier < 0.7f)
             fModifier = 0.7f;
         break;
@@ -1992,8 +1999,8 @@ float CStats::GetFatAndMuscleModifier(eStatModAbilities nAbility)
         static float JUMP_FAT_MULT = -0.2f;
         static float JUMP_MUSCLE_MULT = -0.1f;
         fModifier = 1.0f + JUMP_FAT_MULT * CMaths::Max(0.0f, (GetStatValue(FAT) - BASE_FAT_LEVEL) /
-                                                                 (1000.0f - BASE_FAT_LEVEL));
-        fModifier += JUMP_MUSCLE_MULT * (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) / (1000.0f - BASE_MUSCLE_LEVEL);
+                                                                 (STAT_CAPPED_MAX - BASE_FAT_LEVEL));
+        fModifier += JUMP_MUSCLE_MULT * (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) / (STAT_CAPPED_MAX - BASE_MUSCLE_LEVEL);
         if (fModifier < 0.8f)
             fModifier = 0.8f;
         break;
@@ -2002,8 +2009,8 @@ float CStats::GetFatAndMuscleModifier(eStatModAbilities nAbility)
     {
         static float FIGHT_FAT_MULT = -0.2f;
         static float FIGHT_MUSCLE_MULT = -0.1f;
-        fModifier = 1.0f + (GetStatValue(FAT) - BASE_FAT_LEVEL) * FIGHT_FAT_MULT / (1000.0f - BASE_FAT_LEVEL);
-        fModifier += (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) * FIGHT_MUSCLE_MULT / (1000.0f - BASE_MUSCLE_LEVEL);
+        fModifier = 1.0f + (GetStatValue(FAT) - BASE_FAT_LEVEL) * FIGHT_FAT_MULT / (STAT_CAPPED_MAX - BASE_FAT_LEVEL);
+        fModifier += (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) * FIGHT_MUSCLE_MULT / (STAT_CAPPED_MAX - BASE_MUSCLE_LEVEL);
         if (fModifier < 0.8f)
             fModifier = 0.8f;
         // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
@@ -2015,9 +2022,9 @@ float CStats::GetFatAndMuscleModifier(eStatModAbilities nAbility)
     {
         static float FIGHTDAM_FAT_MULT = 0.5f;
         static float FIGHTDAM_MUSCLE_MULT = 1.0f;
-        fModifier = 1.0f + (GetStatValue(FAT) - BASE_FAT_LEVEL) * FIGHTDAM_FAT_MULT / (1000.0f - BASE_FAT_LEVEL);
+        fModifier = 1.0f + (GetStatValue(FAT) - BASE_FAT_LEVEL) * FIGHTDAM_FAT_MULT / (STAT_CAPPED_MAX - BASE_FAT_LEVEL);
         fModifier +=
-            (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) * FIGHTDAM_MUSCLE_MULT / (1000.0f - BASE_MUSCLE_LEVEL);
+            (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) * FIGHTDAM_MUSCLE_MULT / (STAT_CAPPED_MAX - BASE_MUSCLE_LEVEL);
         if (fModifier > 2.0f)
             fModifier = 2.0f;
         break;
@@ -2028,11 +2035,11 @@ float CStats::GetFatAndMuscleModifier(eStatModAbilities nAbility)
         static float BMXSPRINT_MUSCLE_MULT = 0.5f;
         static float BMXSPRINT_STAMINA_MULT = 0.5f;
         static float BMXSPRINT_SKILL_MULT = 1.0f;
-        fModifier = 1.0f + (GetStatValue(FAT) - BASE_FAT_LEVEL) * BMXSPRINT_FAT_MULT / (1000.0f - BASE_FAT_LEVEL);
+        fModifier = 1.0f + (GetStatValue(FAT) - BASE_FAT_LEVEL) * BMXSPRINT_FAT_MULT / (STAT_CAPPED_MAX - BASE_FAT_LEVEL);
         fModifier +=
-            (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) * BMXSPRINT_MUSCLE_MULT / (1000.0f - BASE_MUSCLE_LEVEL);
-        fModifier += (GetStatValue(STAMINA) / 1000.0f) * BMXSPRINT_STAMINA_MULT;
-        fModifier += (GetStatValue(CYCLE_SKILL) / 1000.0f) * BMXSPRINT_SKILL_MULT;
+            (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) * BMXSPRINT_MUSCLE_MULT / (STAT_CAPPED_MAX - BASE_MUSCLE_LEVEL);
+        fModifier += (GetStatValue(STAMINA) / STAT_CAPPED_MAX) * BMXSPRINT_STAMINA_MULT;
+        fModifier += (GetStatValue(CYCLE_SKILL) / STAT_CAPPED_MAX) * BMXSPRINT_SKILL_MULT;
         if (fModifier > 2.0f)
             fModifier = 2.0f;
         else if (fModifier < 0.25f)
@@ -2043,8 +2050,8 @@ float CStats::GetFatAndMuscleModifier(eStatModAbilities nAbility)
     {
         static float BMXHOP_FAT_MULT = -0.5f;
         static float BMXHOP_SKILL_MULT = 1.0f;
-        fModifier = 1.0f + (GetStatValue(FAT) - BASE_FAT_LEVEL) * BMXHOP_FAT_MULT / (1000.0f - BASE_FAT_LEVEL);
-        fModifier += (GetStatValue(CYCLE_SKILL) / 1000.0f) * BMXHOP_SKILL_MULT;
+        fModifier = 1.0f + (GetStatValue(FAT) - BASE_FAT_LEVEL) * BMXHOP_FAT_MULT / (STAT_CAPPED_MAX - BASE_FAT_LEVEL);
+        fModifier += (GetStatValue(CYCLE_SKILL) / STAT_CAPPED_MAX) * BMXHOP_SKILL_MULT;
         if (fModifier > 2.0f)
             fModifier = 2.0f;
         else if (fModifier < 0.5f)
@@ -2054,7 +2061,7 @@ float CStats::GetFatAndMuscleModifier(eStatModAbilities nAbility)
     case STAT_MODIFIER_SPRINT_ENERGY:
     {
         static float SPRINT_MAX_TIME = 3000.0f;
-        fModifier = (GetStatValue(STAMINA) / 1000.0f) * SPRINT_MAX_TIME + 150.0f;
+        fModifier = (GetStatValue(STAMINA) / STAT_CAPPED_MAX) * SPRINT_MAX_TIME + 150.0f;
         break;
     }
     case STAT_MODIFIER_BREATH_UNDERWATER:
@@ -2065,7 +2072,7 @@ float CStats::GetFatAndMuscleModifier(eStatModAbilities nAbility)
         break;
     }
     case STAT_MODIFIER_MAX_HEALTH:
-        fModifier = (GetStatValue(MAX_HEALTH) / 1000.0f) * MAX_HEALTH_MULT;
+        fModifier = (GetStatValue(MAX_HEALTH) / STAT_CAPPED_MAX) * MAX_HEALTH_MULT;
         break;
     case STAT_MODIFIER_MAX_HEALTH_LIMIT:
         fModifier = MAX_HEALTH_MULT;
@@ -2073,27 +2080,27 @@ float CStats::GetFatAndMuscleModifier(eStatModAbilities nAbility)
     case STAT_MODIFIER_BIKE_WHEELIE_MULT:
     {
         static float BIKE_WHEELIE_FORCE_MULT = 0.5f;
-        fModifier = 1.0f + CMaths::Min(1.0f, GetStatValue(BIKE_SKILL) / 1000.0f) * BIKE_WHEELIE_FORCE_MULT;
+        fModifier = 1.0f + CMaths::Min(1.0f, GetStatValue(BIKE_SKILL) / STAT_CAPPED_MAX) * BIKE_WHEELIE_FORCE_MULT;
         break;
     }
     case STAT_MODIFIER_BIKE_BALANCE_FORCE:
     {
         static float BIKE_BALANCE_FORCE_MULT = 0.3f;
-        fModifier = 1.0f + CMaths::Min(1.0f, GetStatValue(BIKE_SKILL) / 1000.0f) * BIKE_BALANCE_FORCE_MULT;
+        fModifier = 1.0f + CMaths::Min(1.0f, GetStatValue(BIKE_SKILL) / STAT_CAPPED_MAX) * BIKE_BALANCE_FORCE_MULT;
         break;
     }
     case STAT_MODIFIER_BIKE_BALANCE_DAMPING:
     {
         static float BIKE_BALANCE_DAMP_MULT = 0.25f;
-        fModifier = 1.0f + CMaths::Min(1.0f, GetStatValue(BIKE_SKILL) / 1000.0f) * BIKE_BALANCE_DAMP_MULT;
+        fModifier = 1.0f + CMaths::Min(1.0f, GetStatValue(BIKE_SKILL) / STAT_CAPPED_MAX) * BIKE_BALANCE_DAMP_MULT;
         break;
     }
     case STAT_MODIFIER_CAR_INAIR_BALANCE:
     {
         static float INAIR_DRIVING_SKILL_MULT = 0.5f;
         static float INAIR_FAT_MULT = 0.5f;
-        fModifier = 1.0f + (GetStatValue(DRIVING_SKILL) / 1000.0f) * INAIR_DRIVING_SKILL_MULT;
-        fModifier += (GetStatValue(FAT) - BASE_FAT_LEVEL) * INAIR_FAT_MULT / (1000.0f - BASE_FAT_LEVEL);
+        fModifier = 1.0f + (GetStatValue(DRIVING_SKILL) / STAT_CAPPED_MAX) * INAIR_DRIVING_SKILL_MULT;
+        fModifier += (GetStatValue(FAT) - BASE_FAT_LEVEL) * INAIR_FAT_MULT / (STAT_CAPPED_MAX - BASE_FAT_LEVEL);
         if (fModifier > 1.0f)
             fModifier = 1.0f;
         break;
@@ -2102,9 +2109,9 @@ float CStats::GetFatAndMuscleModifier(eStatModAbilities nAbility)
     {
         static float TAKE_DAMAGE_FAT_MULT = -0.5f;
         static float TAKE_DAMAGE_MUSCLE_MULT = -0.25f;
-        fModifier += TAKE_DAMAGE_FAT_MULT * (GetStatValue(FAT) - BASE_FAT_LEVEL) / (1000.0f - BASE_FAT_LEVEL);
+        fModifier += TAKE_DAMAGE_FAT_MULT * (GetStatValue(FAT) - BASE_FAT_LEVEL) / (STAT_CAPPED_MAX - BASE_FAT_LEVEL);
         fModifier +=
-            TAKE_DAMAGE_MUSCLE_MULT * (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) / (1000.0f - BASE_MUSCLE_LEVEL);
+            TAKE_DAMAGE_MUSCLE_MULT * (GetStatValue(BODY_MUSCLE) - BASE_MUSCLE_LEVEL) / (STAT_CAPPED_MAX - BASE_MUSCLE_LEVEL);
         static float TAKE_DAMAGE_MIN_MOD = 0.5f;
         if (fModifier < TAKE_DAMAGE_MIN_MOD)
             fModifier = TAKE_DAMAGE_MIN_MOD;

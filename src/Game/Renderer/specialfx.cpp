@@ -81,8 +81,11 @@ RpClump *C3dMarkers::m_pRpClumpArray[MARKER3D_NUM];
 int32 C3dMarkers::NumActiveMarkers;
 int32 CCheckpoints::NumActiveCPts;
 int32 CLightFxs::NumActiveLightFxs;
-static RwImVertexIndex StreakIndexList[12];
-static RwIm3DVertex StreakVertices[4];
+// a motion blur streak's quad, drawn as four triangles (both faces). Real names unknown: Android has the literals
+#define STREAK_NUM_VERTICES 4  // real name unknown
+#define STREAK_NUM_INDICES 12  // real name unknown
+static RwImVertexIndex StreakIndexList[STREAK_NUM_INDICES];
+static RwIm3DVertex StreakVertices[STREAK_NUM_VERTICES];
 RwRGBA C3dMarkers::m_user3dMarkerColor;
 float CMirrors::MirrorV;
 UInt32 CMirrors::MirrorFlags;
@@ -145,7 +148,7 @@ Int32 C3dMarkers::User3dMarkerSet(float x, float y, float z, Int32 colID)
 
 void C3dMarkers::User3dMarkerDelete(Int32 n)
 {
-    if (n < 0 || n > 4)
+    if (n < 0 || n > MAX_NUM_USER_3DMARKERS - 1)
         return;
 
     ms_user3dMarkers[n].bActive = false;
@@ -388,6 +391,7 @@ void CSpecialFX::Init()
     C3dMarkers::User3dMarkerDeleteAll();
     C3dMarkers::DirectionArrowsInit();
 
+    // the streak's two triangles, then the same two the other way round; the vertices' corners are the subscripts
     StreakIndexList[0] = 0;
     StreakIndexList[1] = 1;
     StreakIndexList[2] = 2;
@@ -517,6 +521,7 @@ void CSpecialFX::Render2DFXs()
         CFont::SetColor(CRGBA(0, 255, 0, 200));
         CFont::SetFontStyle(FO_FONT_STYLE_STANDARD);
 
+        // the video camera's look: a frame counter, scan lines every 4 pixels and a bar rolling down every 2048 ms
         sprintf(gString, "%d", CTimer::m_FrameCounter & 63);
         AsciiToGxtChar(gString, gGxtString);
         CFont::PrintString(RsGlobal.screenWidth * 8 / 10, RsGlobal.screenHeight * 8 / 10, gGxtString);
@@ -592,6 +597,7 @@ void CSpecialFX::Render2DFXs()
 
         UInt32 Flash;
 
+        // the snapshot freezes time for 20 frames, flashing for the first 10
         if (++SnapShotFrames > 20)
         {
             bSnapShotActive = false;
@@ -841,6 +847,7 @@ void CBulletTraces::AddTrace(CVector *pStart, CVector *pEnd, float SizeArg, UInt
 
 void CBulletTraces::Render()
 {
+    // a trace is two quads crossed along it, six vertices and four triangles, as Android writes it
     RwImVertexIndex traceIndices[12] = {4, 1, 3, 1, 0, 3, 0, 2, 3, 3, 2, 5};
     RwIm3DVertex traceVertices[6];
 
@@ -1048,6 +1055,7 @@ void CRegisteredMotionBlurStreak::Render()
     {
         if (bThisOneUsed[i] && bThisOneUsed[i + 1])
         {
+            // the three stored points fade from a third of A to nothing (85 is a third of 255)
             Intensity = ((3 - i) * 85 / 3) * A / 255.0f;
             IntensityNext = ((2 - i) * 85 / 3) * A / 255.0f;
             RwIm3DVertexSetRGBA(&StreakVertices[0], R, G, B, Intensity);
@@ -1060,9 +1068,9 @@ void CRegisteredMotionBlurStreak::Render()
             RwIm3DVertexSetPos(&StreakVertices[3], SecondPoints[i + 1].x, SecondPoints[i + 1].y, SecondPoints[i + 1].z);
 
             LittleTest();
-            if (RwIm3DTransform(StreakVertices, 4, NULL, rwIM3D_VERTEXUV))
+            if (RwIm3DTransform(StreakVertices, STREAK_NUM_VERTICES, NULL, rwIM3D_VERTEXUV))
             {
-                RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, StreakIndexList, 12);
+                RwIm3DRenderIndexedPrimitive(rwPRIMTYPETRILIST, StreakIndexList, STREAK_NUM_INDICES);
                 RwIm3DEnd();
             }
         }
@@ -1094,6 +1102,8 @@ void CBrightLights::Render()
     TempBufferIndicesStored = 0;
     TempBufferVerticesStored = 0;
 
+    // each light is a fan of 6 or 8 vertices (12 or 18 indices) in the temp buffers, which are flushed before they can
+    // overflow; the colours are full or half channels, as Android writes them
     for (CurrentLight = 0; CurrentLight < NumBrightLights; CurrentLight++)
     {
         if (TempBufferIndicesStored > TEMPBUFFERINDEXSIZE - 40 || TempBufferVerticesStored > TEMPBUFFERVERTSIZE - 40)
@@ -1274,6 +1284,7 @@ void CShinyTexts::Render()
     TempBufferIndicesStored = 0;
     TempBufferVerticesStored = 0;
 
+    // each text is one quad, 4 vertices and 6 indices, its corners the subscripts
     for (CurrentText = 0; CurrentText < NumShinyTexts; CurrentText++)
     {
         if (TempBufferIndicesStored > TEMPBUFFERINDEXSIZE - 64 || TempBufferVerticesStored > TEMPBUFFERVERTSIZE - 64)
@@ -1598,6 +1609,7 @@ void C3dMarkers::Init()
         m_aMarkerArray[i].m_bIsUsed = false;
         m_aMarkerArray[i].m_bIsActive = false;
         m_aMarkerArray[i].m_nIdentifier = 0;
+        // white and opaque; the pulse period (ms) and the rotate rate are tuning, as Android writes them
         m_aMarkerArray[i].rwColour.red = 255;
         m_aMarkerArray[i].rwColour.green = 255;
         m_aMarkerArray[i].rwColour.blue = 255;
@@ -1613,7 +1625,7 @@ void C3dMarkers::Init()
         m_aMarkerArray[i].m_normal.x = 0.0f;
         m_aMarkerArray[i].m_normal.y = 0.0f;
         m_aMarkerArray[i].m_normal.z = 1.0f;
-        m_aMarkerArray[i].m_LastMapReadX = 30000;
+        m_aMarkerArray[i].m_LastMapReadX = MARKER3D_MAP_NOT_READ;
         m_aMarkerArray[i].m_roofHeight = MARKER3D_NO_ROOF_HEIGHT;
         m_aMarkerArray[i].m_lastPosition = CVector(0.0f, 0.0f, 0.0f);
     }
@@ -2003,7 +2015,7 @@ C3dMarker *C3dMarkers::PlaceMarker(u_native nIdentifier, uint16 nType, CVector &
         if (pMarker->m_nIdentifier)
             pMarker->DeleteMarkerObject();
 
-        pMarker->m_LastMapReadX = 30000;
+        pMarker->m_LastMapReadX = MARKER3D_MAP_NOT_READ;
 
         if (nType == MARKER3D_CONE || nType == MARKER3D_CONE_NO_COLLISION)
             vecPosition.z += 0.3f * CMaths::Sin(DEGTORAD(m_angleDiamond));
@@ -2192,6 +2204,7 @@ void CCheckpoints::Init()
         m_aCheckPtArray[i].m_nType = CHECKPOINT_FREE;
         m_aCheckPtArray[i].m_bIsUsed = false;
         m_aCheckPtArray[i].m_nIdentifier = 0;
+        // white and opaque; the pulse period (ms) and the rotate rate are tuning, as Android writes them
         m_aCheckPtArray[i].rwColour.red = 255;
         m_aCheckPtArray[i].rwColour.green = 255;
         m_aCheckPtArray[i].rwColour.blue = 255;
@@ -2226,9 +2239,9 @@ void CCheckpoints::UpdatePos(uint32 nIdentifier, CVector &newPos)
         {
             m_aCheckPtArray[i].m_pos.x = newPos.x;
             m_aCheckPtArray[i].m_pos.y = newPos.y;
-            if (m_aCheckPtArray[i].m_nType == 7)
+            if (m_aCheckPtArray[i].m_nType == CHECKPOINT_TORUS_UPDOWN)
                 m_aCheckPtArray[i].m_pos.z = newPos.z + m_aCheckPtArray[i].m_multiSize;
-            else if (m_aCheckPtArray[i].m_nType != 8)
+            else if (m_aCheckPtArray[i].m_nType != CHECKPOINT_TORUS_DOWN)
                 m_aCheckPtArray[i].m_pos.z = newPos.z;
             return;
         }
@@ -2294,7 +2307,7 @@ void CCheckpoints::Update()
             if (m_aCheckPtArray[i].m_multiSize < 0.0f)
                 m_aCheckPtArray[i].m_nType = CHECKPOINT_FREE;
         }
-        if (m_aCheckPtArray[i].m_nType == 7)
+        if (m_aCheckPtArray[i].m_nType == CHECKPOINT_TORUS_UPDOWN)
         {
             float x = playerPos.x - m_aCheckPtArray[i].m_pos.x;
             float y = playerPos.y - m_aCheckPtArray[i].m_pos.y;
@@ -2304,7 +2317,7 @@ void CCheckpoints::Update()
                 y *= -1.0f;
             if ((x * x + y * y) <= (m_aCheckPtArray[i].m_fSize * m_aCheckPtArray[i].m_fSize))
             {
-                m_aCheckPtArray[i].m_nType = 8;
+                m_aCheckPtArray[i].m_nType = CHECKPOINT_TORUS_DOWN;
                 m_aCheckPtArray[i].m_multiSize = -0.1f;
             }
             else
@@ -2321,7 +2334,7 @@ void CCheckpoints::Update()
                 m_aCheckPtArray[i].m_pos.z += m_aCheckPtArray[i].m_multiSize;
             }
         }
-        if (m_aCheckPtArray[i].m_nType == 8)
+        if (m_aCheckPtArray[i].m_nType == CHECKPOINT_TORUS_DOWN)
         {
             float x = playerPos.x - m_aCheckPtArray[i].m_pos.x;
             float y = playerPos.y - m_aCheckPtArray[i].m_pos.y;
@@ -2331,7 +2344,7 @@ void CCheckpoints::Update()
                 y *= -1.0f;
             if ((x * x + y * y) > (m_aCheckPtArray[i].m_fSize * m_aCheckPtArray[i].m_fSize))
             {
-                m_aCheckPtArray[i].m_nType = 7;
+                m_aCheckPtArray[i].m_nType = CHECKPOINT_TORUS_UPDOWN;
                 m_aCheckPtArray[i].m_rotFlag = true;
                 m_aCheckPtArray[i].m_multiSize = 0.02f;
             }
@@ -2619,6 +2632,12 @@ void CMirrors::BeforeMainRender()
     }
 }
 
+// the mirror's render target at medium effects quality and up, and the smaller one otherwise. Real names unknown:
+// Android has the literals
+#define MIRROR_BUFFER_WIDTH 1024  // real name unknown
+#define MIRROR_BUFFER_HEIGHT 512  // real name unknown
+#define MIRROR_BUFFER_LOW_WIDTH 512  // real name unknown
+#define MIRROR_BUFFER_LOW_HEIGHT 256  // real name unknown
 void CMirrors::CreateBuffer()
 {
     if (pBuffer == NULL)
@@ -2629,10 +2648,10 @@ void CMirrors::CreateBuffer()
 
         if (g_fx.GetFxQuality() >= FX_QUALITY_MEDIUM)
         {
-            pBuffer = RwRasterCreate(1024, 512, depth, rwRASTERTYPECAMERATEXTURE);
+            pBuffer = RwRasterCreate(MIRROR_BUFFER_WIDTH, MIRROR_BUFFER_HEIGHT, depth, rwRASTERTYPECAMERATEXTURE);
             if (pBuffer)
             {
-                pZBuffer = RwRasterCreate(1024, 512, depth, rwRASTERTYPEZBUFFER);
+                pZBuffer = RwRasterCreate(MIRROR_BUFFER_WIDTH, MIRROR_BUFFER_HEIGHT, depth, rwRASTERTYPEZBUFFER);
                 if (pZBuffer)
                 {
                     bBuffersAllocated = true;
@@ -2647,8 +2666,8 @@ void CMirrors::CreateBuffer()
 
         if (!bBuffersAllocated)
         {
-            pBuffer = RwRasterCreate(512, 256, depth, rwRASTERTYPECAMERATEXTURE);
-            pZBuffer = RwRasterCreate(512, 256, depth, rwRASTERTYPEZBUFFER);
+            pBuffer = RwRasterCreate(MIRROR_BUFFER_LOW_WIDTH, MIRROR_BUFFER_LOW_HEIGHT, depth, rwRASTERTYPECAMERATEXTURE);
+            pZBuffer = RwRasterCreate(MIRROR_BUFFER_LOW_WIDTH, MIRROR_BUFFER_LOW_HEIGHT, depth, rwRASTERTYPEZBUFFER);
         }
     }
 }
@@ -2683,6 +2702,7 @@ void CMirrors::RenderMirrorBuffer()
         Int32 NumScreens = 2;
         CScreenDefinition *pScreenDefs = Screens8Track;
 
+        // each screen is one quad, 4 white vertices and 6 indices, its corners the subscripts
         for (Int32 Screen = 0; Screen < NumScreens; Screen++, pScreenDefs++)
         {
             RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[0], pScreenDefs->x1, pScreenDefs->y1, pScreenDefs->z1);
@@ -2717,6 +2737,7 @@ void CMirrors::RenderMirrorBuffer()
     }
     else
     {
+        // the full-screen mirror: one quad, its corners the subscripts, drawn white and opaque
         RwIm2DVertexSetScreenX(&MirrorVertex[0], 0.0f);
         RwIm2DVertexSetScreenY(&MirrorVertex[0], 0.0f);
         RwIm2DVertexSetScreenZ(&MirrorVertex[0], RwIm2DGetNearScreenZ());
@@ -2759,6 +2780,7 @@ void CMirrors::RenderMirrorBuffer()
         RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDZERO);
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDONE);
 
+        // the mirror's quad in the world, written out like the screens'
         RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[0], 216.0f, -45.0f, 1000.0f);
         RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[1], 216.0f, -45.0f, 1006.0f);
         RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[2], 216.0f, -39.0f, 1006.0f);
@@ -2798,6 +2820,7 @@ void CMirrors::RenderMirrorBuffer()
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
 }
 
+// the screens' camera: a 32-second cycle by the second, with three shots (some sliding) and a turning view between
 void CMirrors::BuildCameraMatrixForScreens(CMatrix *pCamMatrix)
 {
     Int32 TimeVal = (CTimer::GetTimeInMilliseconds() / 1000) % 32;

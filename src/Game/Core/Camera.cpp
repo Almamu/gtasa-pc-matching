@@ -120,7 +120,8 @@ extern float gCurDistForCam;
 // header constants, then the constructed ones in definition order: gHandShaker, gTargetCoordsForLookingBehind,
 // TheCamera, gIdleCam, StoreMatrixForMirror, gpCamColVars, the DWCineyCamLast vectors and gHCM
 bool gbFirstPersonRunThisFrame = false;
-CHandShaker gHandShaker[6];
+#define NUM_HAND_SHAKERS 6  // real name unknown: gHandShaker's entries, the 0th the DW cameras' and the rest ProcessShake's
+CHandShaker gHandShaker[NUM_HAND_SHAKERS];
 
 // From here to CheckValidCam: the declarations and data the file had among its functions down to ProcessArrestCamOne
 // (518500), gathered ahead of them in their order, so that the functions can be defined in the order cl 13 then emits
@@ -454,7 +455,9 @@ enum eArrestCam
 };
 
 extern int32 gLastFrameProcessedDWCineyCam;
-extern bool gbExitCam[9];
+// one per DW cinema shot, MOVIECAM20 to MOVIECAMPLANE3 (IsTimeToExitThisDWCineyCamMode's camId - 20)
+#define NUM_DW_CINEY_CAMS 9  // real name unknown
+extern bool gbExitCam[NUM_DW_CINEY_CAMS];
 
 extern CVector DWCineyCamLastPos;
 extern CVector DWCineyCamLastUp;
@@ -605,10 +608,15 @@ static int nCarCamStartMode = -1;  // a mode to start a car's camera in (-1 when
 
 // the cinema camera's shot sequences, one per vehicle kind, cycled through by the ProcessObbeCinemaCamera* functions
 // below; the entry after the cycle is where they end up when no shot can start
-Int32 SequenceOfCarCams[12] = {MOVIECAM20, MOVIECAM22, MOVIECAM7, MOVIECAM3,  MOVIECAM22, MOVIECAM1,
-                               MOVIECAM21, MOVIECAM8,  MOVIECAM2, MOVIECAM22, MOVIECAM5,  MOVIECAM6};
+// the car and train cycles' lengths, after Android's NUM_CAMS_HELI and NUM_CAMS_PLANE (where Android has the literals)
+#define NUM_CAMS_CAR 11  // real name unknown
+#define NUM_CAMS_TRAIN 6  // real name unknown
 
-Int32 SequenceOfTrainCams[7] = {MOVIECAM20, MOVIECAM22, MOVIECAM2, MOVIECAM21, MOVIECAM3, MOVIECAM0, MOVIECAM0};
+Int32 SequenceOfCarCams[NUM_CAMS_CAR + 1] = {MOVIECAM20, MOVIECAM22, MOVIECAM7, MOVIECAM3,  MOVIECAM22, MOVIECAM1,
+                                             MOVIECAM21, MOVIECAM8,  MOVIECAM2, MOVIECAM22, MOVIECAM5,  MOVIECAM6};
+
+Int32 SequenceOfTrainCams[NUM_CAMS_TRAIN + 1] = {MOVIECAM20, MOVIECAM22, MOVIECAM2, MOVIECAM21,
+                                                 MOVIECAM3,  MOVIECAM0,  MOVIECAM0};
 
 static const int NUM_CAMS_HELI = 7;
 
@@ -967,6 +975,7 @@ float FTrunc(float n, int digits)
     return result;
 }
 
+// its callers keep 4 decimal places
 void VecTrunc(CVector *pV, int digits)
 {
     pV->x = FTrunc(pV->x, digits);
@@ -1484,10 +1493,10 @@ void CCamera::InitCameraVehicleTweaks()
 
     if (!m_bInitedVehicleCamTweaks)
     {
-        for (int32 i = 0; i < 5; i++)
+        for (int32 i = 0; i < NUM_VEHICLE_CAM_TWEAKS; i++)
             m_VehicleTweaks[i].Set(-1, 1.0f, 1.0f, 0.0f);
 
-        m_VehicleTweaks[0].Set(501, 1.0f, 1.0f, 0.178997f);
+        m_VehicleTweaks[0].Set(MODEL_RCGOBLIN, 1.0f, 1.0f, 0.178997f);
 
         m_bInitedVehicleCamTweaks = true;
     }
@@ -1501,7 +1510,7 @@ void CCamera::ApplyVehicleCameraTweaks(CVehicle *pVehicle)
 
         CVehicleCamTweak *pTweak = m_VehicleTweaks;
         // the original steps pTweak before i
-        for (int32 i = 0; i < 5; pTweak++, i++)
+        for (int32 i = 0; i < NUM_VEHICLE_CAM_TWEAKS; pTweak++, i++)
         {
             if (pTweak->m_ModelId < 0)
                 continue;
@@ -3221,6 +3230,7 @@ bool CCam::Process_WheelCam(const CVector &ThisCamsTarget, float TargetOrientati
         }
     }
 
+    // one roll cycle every 0x20000 ms (about 131 s)
     Angle = CMaths::Cos((CTimer::GetTimeInMilliseconds() & 0x1FFFF) * (TWOPI / 0x20000)) * 0.4f;
     Up = TempUp * CMaths::Cos(Angle) + TempRight * CMaths::Sin(Angle);
 
@@ -3397,9 +3407,11 @@ bool CCam::ProcessArrestCamOne()
     CEntity *pHitEntity;
     CColPoint colPoint;
     FOV = 45.0f;
-    int32 aTryArrestCamList[6];
+#define MAX_ARREST_CAMS_TO_TRY 6  // real name unknown: aTryArrestCamList's entries
+    int32 aTryArrestCamList[MAX_ARREST_CAMS_TO_TRY];
 
-    for (int32 i = 0; i < 6; i++)
+    // the list is filled in order of preference, so its subscripts are the places in it
+    for (int32 i = 0; i < MAX_ARREST_CAMS_TO_TRY; i++)
         aTryArrestCamList[i] = -1;
 
     if (ResetStatics)
@@ -3470,7 +3482,7 @@ bool CCam::ProcessArrestCamOne()
         }
 
         int32 nTryCam = 0;
-        while (nUsingWhichCamera == ARRESTCAM_NONE && nTryCam < 6 && aTryArrestCamList[nTryCam] > 0)
+        while (nUsingWhichCamera == ARRESTCAM_NONE && nTryCam < MAX_ARREST_CAMS_TO_TRY && aTryArrestCamList[nTryCam] > 0)
         {
             pStoredCopPed = NULL;
 
@@ -5145,14 +5157,14 @@ void CCamera::CalculateFrustumPlanes(bool bMirrored)
 
     if (!bMirrored)
     {
-        TransformVectors(m_vecFrustumWorldNormals, 4, GetMatrix(), m_vecFrustumNormals);
-        for (int32 i = 0; i < 4; i++)
+        TransformVectors(m_vecFrustumWorldNormals, NUM_FRUSTUM_PLANES, GetMatrix(), m_vecFrustumNormals);
+        for (int32 i = 0; i < NUM_FRUSTUM_PLANES; i++)
             m_fFrustumPlaneOffsets[i] = DotProduct(CVector(m_vecFrustumWorldNormals[i]), GetPosition());
     }
     else
     {
-        TransformVectors(m_vecFrustumWorldNormals_Mirror, 4, GetMatrix(), m_vecFrustumNormals);
-        for (int32 i = 0; i < 4; i++)
+        TransformVectors(m_vecFrustumWorldNormals_Mirror, NUM_FRUSTUM_PLANES, GetMatrix(), m_vecFrustumNormals);
+        for (int32 i = 0; i < NUM_FRUSTUM_PLANES; i++)
             m_fFrustumPlaneOffsets_Mirror[i] = DotProduct(CVector(m_vecFrustumWorldNormals_Mirror[i]), GetPosition());
     }
 }
@@ -5817,6 +5829,7 @@ void CCamera::StartTransition(Int16 Mode)
         Cams[ActiveCam].Beta = fTempBeta;
     }
 
+    // the transitions' lengths (ms) below are tuning, one per pair of modes, as Android writes them
     m_uiTransitionDuration = 1350;
 
     bool bGoingFromSyphonToPed = false;
@@ -6383,7 +6396,7 @@ bool CCam::GetLookAlongGroundPos(CEntity *pTargetEntity, CPed *pCopPed, CVector 
 
 bool CCam::GetLookFromLampPostPos(CEntity *pTargetEntity, CPed *pCopPed, CVector &vecTarget, CVector &vecSource)
 {
-    CEntity *ppResults[16];
+    CEntity *ppResults[16];  // FindObjectsInRange is given its size less one, as Android writes it
     CEntity *pFoundEntity = NULL;
     int16 nNum, i;
     float BestDist, Dist;
@@ -6886,7 +6899,7 @@ void CCamera::ProcessShake(float time)
 {
     CCam *pCam = &Cams[ActiveCam];
 
-    // the shakers' settings, set up once
+    // the shakers' settings, set up once, gHandShaker[1] to [5] in turn; the twitch frequencies are tuning
     static bool gInitShakeCams = false;
     if (!gInitShakeCams)
     {
@@ -8869,7 +8882,7 @@ void CCam::Process_Fixed(const CVector &ThisCamsTarget, float TargetOrientation,
 // the zero-initialised ones from Android's 12190-13087, after bAvoidTest1, as the .bss's run of them has it
 float gPedClipDist = 0.0f;
 float gLastRadiusUsedInCollisionPreventionOfCamera = 0.0f;
-bool gbExitCam[9] = {false};
+bool gbExitCam[NUM_DW_CINEY_CAMS] = {false};
 
 
 bool CCamera::IsItTimeForNewcam(Int32 MovieCamMode, Int32 TimeWhenStarted)
@@ -12469,6 +12482,7 @@ void CCam::Process_Cam_TwoPlayer()
 
     float TestBeta = Beta;
 
+    // 21 tries: the angle as it is, then 0.15 rad steps alternately either side, ten each way
     TestCount = 0;
     while (TestCount < 21)
     {
@@ -12677,26 +12691,26 @@ void CCamera::ProcessObbeCinemaCameraCar()
 
     if (!bDidWeProcessAnyCinemaCam || IsItTimeForNewcam(SequenceOfCarCams[OldMode], TimeForNext))
     {
-        OldMode = (OldMode + gCinematicModeSwitchDir) % 11;
+        OldMode = (OldMode + gCinematicModeSwitchDir) % NUM_CAMS_CAR;
         if (OldMode < 0)
-            OldMode = 11 - 1;
-        else if (OldMode > 11 - 1)
+            OldMode = NUM_CAMS_CAR - 1;
+        else if (OldMode > NUM_CAMS_CAR - 1)
             OldMode = 0;
 
-        while (!TryToStartNewCamMode(SequenceOfCarCams[OldMode]) && InfiniteLoopSafetyCounterTwo <= 11)
+        while (!TryToStartNewCamMode(SequenceOfCarCams[OldMode]) && InfiniteLoopSafetyCounterTwo <= NUM_CAMS_CAR)
         {
-            OldMode = (OldMode + gCinematicModeSwitchDir) % 11;
+            OldMode = (OldMode + gCinematicModeSwitchDir) % NUM_CAMS_CAR;
             if (OldMode < 0)
-                OldMode = 11 - 1;
-            else if (OldMode > 11 - 1)
+                OldMode = NUM_CAMS_CAR - 1;
+            else if (OldMode > NUM_CAMS_CAR - 1)
                 OldMode = 0;
             InfiniteLoopSafetyCounterTwo++;
         }
 
         TimeForNext = CTimer::GetTimeInMilliseconds();
-        if (InfiniteLoopSafetyCounterTwo >= 11)
+        if (InfiniteLoopSafetyCounterTwo >= NUM_CAMS_CAR)
         {
-            OldMode = 11;
+            OldMode = NUM_CAMS_CAR;
             TryToStartNewCamMode(SequenceOfCarCams[OldMode]);
         }
     }
@@ -14472,6 +14486,7 @@ void CCamera::CamControl()
     }
     if ((ModeAtStartOfCamControl!=Cams[ActiveCam].Mode)||(JustGoneOutOfObbeCam)||(Cams[ActiveCam].Mode==CCam::MODE_FOLLOWPED)||(Cams[ActiveCam].Mode==CCam::MODE_CAM_ON_A_STRING))
     {
+        // event 32 below is GameAudioEvents.h's AUDIO_EVENT_FRONTEND_DISPLAY_INFO, which this file doesn't include
         if ((CPad::GetPad(0)->CycleCameraModeJustDown())&&(!(CReplay::Mode == REPLAY_MODE_PLAYBACK))&&((m_bLookingAtPlayer==true)||(WhoIsInControlOfTheCamera==OBBE_CAM_CONTROL))&&(m_WideScreenOn==false))
         {
             if (WhoIsInControlOfTheCamera==OBBE_CAM_CONTROL)
@@ -14839,6 +14854,7 @@ void CCamera::Process()
     const float blur_delta = CurrentShakeForce;
     Random = CGeneral::GetRandomNumber();
     CurrentShakeForce *= 0.1f;
+    // three 4-bit fields of the random number, each centred on 7, shake the three axes
     m_cameraMatrix.tx += CurrentShakeForce * ((Random & 0xF) - 7);
     m_cameraMatrix.ty += CurrentShakeForce * (((Random & 0xF0) >> 4) - 7);
     m_cameraMatrix.tz += CurrentShakeForce * (((Random & 0xF00) >> 8) - 7);
@@ -14980,26 +14996,26 @@ void CCamera::ProcessObbeCinemaCameraTrain()
 
     if (!bDidWeProcessAnyCinemaCam || IsItTimeForNewcam(SequenceOfTrainCams[OldMode], TimeForNext))
     {
-        OldMode = (OldMode + gCinematicModeSwitchDir) % 6;
+        OldMode = (OldMode + gCinematicModeSwitchDir) % NUM_CAMS_TRAIN;
         if (OldMode < 0)
-            OldMode = 6 - 1;
-        else if (OldMode > 6 - 1)
+            OldMode = NUM_CAMS_TRAIN - 1;
+        else if (OldMode > NUM_CAMS_TRAIN - 1)
             OldMode = 0;
 
-        while (!TryToStartNewCamMode(SequenceOfTrainCams[OldMode]) && InfiniteLoopSafetyCounterTwo <= 6)
+        while (!TryToStartNewCamMode(SequenceOfTrainCams[OldMode]) && InfiniteLoopSafetyCounterTwo <= NUM_CAMS_TRAIN)
         {
-            OldMode = (OldMode + gCinematicModeSwitchDir) % 6;
+            OldMode = (OldMode + gCinematicModeSwitchDir) % NUM_CAMS_TRAIN;
             if (OldMode < 0)
-                OldMode = 6 - 1;
-            else if (OldMode > 6 - 1)
+                OldMode = NUM_CAMS_TRAIN - 1;
+            else if (OldMode > NUM_CAMS_TRAIN - 1)
                 OldMode = 0;
             InfiniteLoopSafetyCounterTwo++;
         }
 
         TimeForNext = CTimer::GetTimeInMilliseconds();
-        if (InfiniteLoopSafetyCounterTwo >= 6)
+        if (InfiniteLoopSafetyCounterTwo >= NUM_CAMS_TRAIN)
         {
-            OldMode = 6;
+            OldMode = NUM_CAMS_TRAIN;
             TryToStartNewCamMode(SequenceOfTrainCams[OldMode]);
         }
     }
