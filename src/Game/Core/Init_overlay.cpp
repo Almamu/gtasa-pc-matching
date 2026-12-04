@@ -191,9 +191,15 @@ void GameInit()
     Initialise3D(NULL);
     CGeneral::SetRandomSeed(RsTimer());
 }
+// peds.col's hidden version string: one character every VERSION_CHAR_SPACING bytes from that offset, each stored
+// VERSION_CHAR_KEY higher, "grandtheftauto3" then the version name. Real names unknown: Android has the literals
+#define VERSION_MAX_CHARS 128  // real name unknown
+#define VERSION_CHAR_SPACING 100  // real name unknown
+#define VERSION_CHAR_KEY 23  // real name unknown
+#define VERSION_PREFIX_LENGTH 15  // real name unknown: strlen("grandtheftauto3")
 void ValidateVersion()
 {
-    char buffer[128];
+    char buffer[VERSION_MAX_CHARS];
     // the DWARF's local (Init_overlay.cpp:466)
     const char *pGta3 = "grandtheftauto3";
     s_native id = CFileMgr::OpenFile("models\\coll\\peds.col", "rb");
@@ -201,21 +207,21 @@ void ValidateVersion()
 
     if (id != -1)
     {
-        CFileMgr::Seek(id, 100, 0);
+        CFileMgr::Seek(id, VERSION_CHAR_SPACING, 0);
 
-        while (i < 128)
+        while (i < VERSION_MAX_CHARS)
         {
             CFileMgr::Read(id, &buffer[i], 1);
-            buffer[i] -= 23;
+            buffer[i] -= VERSION_CHAR_KEY;
             if (buffer[i] == 0)
                 break;
             i++;
-            CFileMgr::Seek(id, 99, 1);
+            CFileMgr::Seek(id, VERSION_CHAR_SPACING - 1, 1);
         }
 
-        if (strncmp(buffer, pGta3, 15) == 0)
+        if (strncmp(buffer, pGta3, VERSION_PREFIX_LENGTH) == 0)
         {
-            strncpy(version_name, &buffer[15], 64);
+            strncpy(version_name, &buffer[VERSION_PREFIX_LENGTH], sizeof(version_name));
             CFileMgr::CloseFile(id);
             return;
         }
@@ -651,7 +657,7 @@ RpWorld *LightsCreate(RpWorld *world)
         RpWorldAddLight(world, pAmbient);
         RpWorldAddLight(world, pDirect);
 
-        for (ExtraDirNum = 0; ExtraDirNum < 6; ExtraDirNum++)
+        for (ExtraDirNum = 0; ExtraDirNum < NUM_EXTRA_DIRECTIONALS; ExtraDirNum++)
         {
             pExtraDirectionals[ExtraDirNum] = RpLightCreate(rpLIGHTDIRECTIONAL);
             RpLightSetFlags(pExtraDirectionals[ExtraDirNum], 0);
@@ -759,6 +765,7 @@ void CTempColModels::Initialise()
     ms_colModelCutObj[4].GetBoundBox().Set(CVector(-2.0f, -2.0f, -2.0f), CVector(2.0f, 2.0f, 2.0f));
     ms_colModelCutObj[4].m_level = LEVEL_GENERIC;
 
+    // AllocateData's counts are the spheres and lines set just below, and the subscripts walk them in order
     ms_colModelPed1.AllocateData(3, 0, 2, 0, 0, false);
     pColData = ms_colModelPed1.GetCollisionData();
     pColData->m_pSphereArray[0].Set(0.35f, CVector(0.0f, 0.0f, 0.8f - 1.0f), SURFACE_TYPE_PED, PED_COL_SPHERE_LEG,
@@ -1430,6 +1437,7 @@ void CPedStats::Initialise()
         ms_apPedStats[i].m_ePedStatType = PEDSTAT_PLAYER;
         ms_apPedStats[i].m_fFleeDistance = 20.0f;
         ms_apPedStats[i].m_fMaxHeadingChange = 15.0f;
+        // the middle of pedstats.dat's 0-100 scale for each trait, as Android writes it
         ms_apPedStats[i].m_nFear = 50;
         ms_apPedStats[i].m_nTemper = 50;
         ms_apPedStats[i].m_nLawfulness = 50;
@@ -1701,7 +1709,7 @@ void CPopCycle::Initialise()
     {
         for (TimeOfWeek = 0; TimeOfWeek < POPCYCLE_TIMESOFWEEK; TimeOfWeek++)
         {
-            for (Time = 0; Time < 12; Time++)
+            for (Time = 0; Time < POPCYCLE_TIMESLOTS; Time++)
             {
                 for (pLine = CFileLoader::LoadLine(fid); pLine && (pLine[0] == '/' || pLine[0] == '\0');
                      pLine = CFileLoader::LoadLine(fid))
@@ -1726,24 +1734,25 @@ void CPopCycle::Initialise()
                 m_nPercGang[Time][TimeOfWeek][Zone] = nPercGang;
                 m_nPercCops[Time][TimeOfWeek][Zone] = nPercCops;
                 m_nPercOther[Time][TimeOfWeek][Zone] = nPercOther;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][0] = nPercTypeGroup0;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][1] = nPercTypeGroup1;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][2] = nPercTypeGroup2;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][3] = nPercTypeGroup3;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][4] = nPercTypeGroup4;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][5] = nPercTypeGroup5;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][6] = nPercTypeGroup6;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][7] = nPercTypeGroup7;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][8] = nPercTypeGroup8;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][9] = nPercTypeGroup9;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][10] = nPercTypeGroup10;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][11] = nPercTypeGroup11;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][12] = nPercTypeGroup12;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][13] = nPercTypeGroup13;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][14] = nPercTypeGroup14;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][15] = nPercTypeGroup15;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][16] = nPercTypeGroup16;
-                m_nPercTypeGroup[Time][TimeOfWeek][Zone][17] = nPercTypeGroup17;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][POPCYCLE_GROUP_WORKERS] = nPercTypeGroup0;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][POPCYCLE_GROUP_BUSINESS] = nPercTypeGroup1;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][POPCYCLE_GROUP_CLUBBERS] = nPercTypeGroup2;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][POPCYCLE_GROUP_FARMERS] = nPercTypeGroup3;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][POPCYCLE_GROUP_BEACHFOLK] = nPercTypeGroup4;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][POPCYCLE_GROUP_PARKFOLK] = nPercTypeGroup5;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][POPCYCLE_GROUP_CASUAL_RICH] = nPercTypeGroup6;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][POPCYCLE_GROUP_CASUAL_AVERAGE] = nPercTypeGroup7;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][POPCYCLE_GROUP_CASUAL_POOR] = nPercTypeGroup8;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][POPCYCLE_GROUP_PROSTITUTES] = nPercTypeGroup9;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][POPCYCLE_GROUP_CRIMINALS] = nPercTypeGroup10;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][POPCYCLE_GROUP_GOLFERS] = nPercTypeGroup11;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][POPCYCLE_GROUP_SERVANTS] = nPercTypeGroup12;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][POPCYCLE_GROUP_AIRCREW] = nPercTypeGroup13;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][POPCYCLE_GROUP_ENTERTAINERS] = nPercTypeGroup14;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][POPCYCLE_GROUP_OUT_OF_TOWN_FACTORY_WORKERS] = nPercTypeGroup15;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][POPCYCLE_GROUP_DESERT_FOLK] = nPercTypeGroup16;
+                m_nPercTypeGroup[Time][TimeOfWeek][Zone][POPCYCLE_GROUP_AIRCREW_RUNWAY] = nPercTypeGroup17;
+                // the type groups' shares scaled to percentages, the rounding left over going to the largest
                 Int32 TotalVal = 0;
                 for (Int32 C = 0; C < POPCYCLE_TYPEGROUPS; C++)
                 {
@@ -1926,6 +1935,7 @@ void CCamera::Init()
     GetMatrix().SetScale(1.0f);
     m_bTargetJustBeenOnTrain = false;
     m_bInitialNoNodeStaticsSet = false;
+    // the initial timers and frame counts below are one-offs, as Android writes them
     m_uiLongestTimeInMill = 5000;
     m_uiTimeLastChange = 0;
 
@@ -1940,7 +1950,7 @@ void CCamera::Init()
 
     m_motionBlur = 0;
     m_bGarageFixedCamPositionSet = false;
-    SetMotionBlur(255, 255, 255, 0, 0);
+    SetMotionBlur(255, 255, 255, 0, 0);  // white, no blur
 
     m_bCullZoneChecksOn = false;
     m_bFailedCullZoneTestPreviously = false;
@@ -1973,8 +1983,8 @@ void CAnimManager::Initialise()
 {
     ms_numAnimations = 0;
     ms_numAnimBlocks = 0;
-    ms_numAnimAssocDefinitions = 118;
-    ms_animCache.Init(50);
+    ms_numAnimAssocDefinitions = ANIM_NUM_ASSOCGROUPS;
+    ms_animCache.Init(50);  // the cache's 50 links: one use, as Android writes it
     ReadAnimAssociationDefinitions();
     RegisterAnimBlock("ped");
 }
@@ -2001,6 +2011,7 @@ void CAnimManager::ReadAnimAssociationDefinitions()
         if (!loadingAnims)
         {
             sscanf(pLine, "%s %s %s %d", name, file, type, &numAnims);
+            // 7 is ModelIds.h's MODEL_MALE01, the default ped, which this file doesn't include
             pDef = AddAnimAssocDefinition(name, file, 7, numAnims, aStdAnimDescs);
             loadingAnims = true;
         }
@@ -2156,6 +2167,7 @@ void CStreaming::ReadIniFile()
 
         pToken1 = strtok(pLine, " ,\t");
         pToken2 = strtok(NULL, " ,\t");
+        // stream.ini gives the memory in kilobytes
         if (!CGeneral::faststricmp(pToken1, "memory") && !memFound)
         {
             ms_memoryAvailable = atoi(pToken2) * 1024;
@@ -2522,7 +2534,7 @@ void CPopulation::LoadPedGroups()
         line[i] = '\0';
 
         start = 0;
-        for (i = 0; i < 21; i++)
+        for (i = 0; i < MAX_PEDS_IN_PED_GROUP; i++)
         {
             // the blank test before the zero test, where Android tests the zero first (48 and 241 bytes off that way)
             while (line[start] <= ' ' && line[start] != '\0')
@@ -2556,7 +2568,7 @@ void CPopulation::LoadPedGroups()
         if (bIsAGroup)
         {
             SetNumPedsInGroup(pedgrp, pedsingroup);
-            for (; pedsingroup < 21; pedsingroup++)
+            for (; pedsingroup < MAX_PEDS_IN_PED_GROUP; pedsingroup++)
                 SetPedGroupPedIsEmpty(pedgrp, pedsingroup);
             pedgrp++;
         }
@@ -2591,7 +2603,7 @@ void CPopulation::LoadCarGroups()
         line[i] = '\0';
 
         start = 0;
-        for (i = 0; i < 23; i++)
+        for (i = 0; i < MAX_CARS_IN_CAR_GROUP; i++)
         {
             // the blank test before the zero test, where Android tests the zero first (48 and 241 bytes off that way)
             while (line[start] <= ' ' && line[start] != '\0')
@@ -2624,7 +2636,7 @@ void CPopulation::LoadCarGroups()
         if (carsingroup > 0)
         {
             SetNumCarsInGroup(cargrp, carsingroup);
-            for (; carsingroup < 23; carsingroup++)
+            for (; carsingroup < MAX_CARS_IN_CAR_GROUP; carsingroup++)
                 SetCarGroupCarIsEmpty(cargrp, carsingroup);
             cargrp++;
         }
@@ -2639,7 +2651,7 @@ void CTaskSimpleFight::LoadMeleeData()
     {
         m_aComboData[i].nAnimGroup = ANIM_MELEE_UNARMED_1;
         m_aComboData[i].fGroupRange = 1.5f;
-        for (int32 j = 0; j < 5; j++)
+        for (int32 j = 0; j < MELEE_NUM_ATTACKS; j++)
         {
             m_aComboData[i].aFireTime[j] = 100.0f;
             m_aComboData[i].aComboTime[j] = 100.0f;
@@ -2656,7 +2668,7 @@ void CTaskSimpleFight::LoadMeleeData()
         m_aComboData[i].nFlags = 0;
     }
 
-    for (int32 i = 0; i < 7; i++)
+    for (int32 i = 0; i < MHIT_LEVEL_NUM; i++)
     {
         m_aHitOffset[i] = CVector(0.0f, 0.75f, 0.0f);
     }
@@ -2707,6 +2719,8 @@ void CTaskSimpleFight::LoadMeleeData()
             }
             else
             {
+                // a combo's lines in melee.dat's order: the anim group, the range, one per attack, the block loop
+                // and the flags; the anim times are in frames of 30 per second, as Android writes them
                 nCurrentLine++;
                 switch (nCurrentLine)
                 {
@@ -2819,6 +2833,7 @@ uint8 CTaskSimpleFight::GetHitLevel(const char *pString)
     return MHIT_LEVEL_NUM;
 }
 
+// melee.dat's hit sound numbers, 1 to 8, as Android writes them
 Int16 CTaskSimpleFight::GetHitSound(const int32 nHitSound)
 {
     tAudioEvent AudioEvent;

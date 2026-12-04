@@ -70,9 +70,12 @@ the x86-64 and arm64 Linux builds' (#4659, #4660): macOS is LP64 like Linux, and
 
 - **Data folder:** `--data <folder>`, else `$GTASA_DATA`, else the working directory, else the one remembered from the
   last start that found it (`data-folder` in the user folder), else the folder the `.app` is in. A `.app` started from
-  the Finder starts in `/`, so a first start from Terminal with `--data` (or the `.app` put in the game's folder) is
-  what sets it; a folder chooser at first start is for #4662/#4663, with a Mac to try it on. The remembered folder is
-  shared with Linux.
+  the Finder (or `open`) starts in `/` with no arguments: when none of those is the game's, a folder chooser
+  (`platform/data_folder_macos.mm`, AppKit's `NSOpenPanel`, #4673) asks for the game's folder until the player picks
+  one with `models/gta3.img` and `data/gta.dat` (saying why another isn't) or cancels; the folder chosen is remembered,
+  so it's asked once. A start from Terminal in another folder gets the message as before, and so does one with
+  `$GTASA_PORT_NO_MESSAGE_BOX` (tests); `$GTASA_PORT_DATA_CHOOSE` stands for the player's pick in tests. The
+  remembered folder is shared with Linux.
 - **User folder** (saves, `gta_sa.set`, Gallery, User Tracks, `settings.ini`): `$GTASA_USER_DIR`, else
   `~/Library/Application Support/gtasa-pc`.
 - An older macOS gives a Finder start a `-psn_...` argument: it's dropped.
@@ -232,6 +235,54 @@ On the user's Mac (arm64, the [Metal](#metal) build), with no code change needed
   a real controller, full screen on the display. Left for #4666. The front end didn't take the virtual pad's south
   button (cross) as Return in one try; not looked into yet.
 
+### Checks without a person (#4666)
+
+These were run on the user's Mac (M4 Pro, macOS 27.2.1) without opening a window: headless builds, no sound
+(`-DGTASA_PORT_WINDOW=headless -DGTASA_PORT_AUDIO=null`), and the user folder in the test folder.
+
+- **The x86_64 slice under Rosetta.** The Mac's Homebrew has arm64 bottles only, so the x86_64 build here is the
+  headless one, linked to nothing but the system's libraries (`PKG_CONFIG_LIBDIR` empty, Homebrew's libvorbis and
+  libogg headers for the stubs, `-DCMAKE_OSX_ARCHITECTURES=x86_64`). Under `arch -x86_64` it loads, goes into a new
+  game (state 9), plays its 3,000 frames and exits 0, as the arm64 build does. The `.app`'s x86_64 slice with its
+  bundled libraries starts in CI under Rosetta (the `universal` job), and CI's render check draws with Metal from it.
+- **Saves between the Mac, Linux and PC.** The scene hook (`port/linux/tools/scene-hook.patch`, never committed)
+  was applied to three headless builds: the Mac's arm64 and x86_64 builds (Rosetta), and the Linux port's x86-64
+  build here. Each made a new game, put the player at the Grove (grove-noon, money 4464) and saved in slot 1 through
+  `C_PcSave::SaveSlot`. Then each build loaded the others' saves (`GTASA_LOAD_SLOT`, as the menu's load screen does)
+  and reported the player 100 frames later:
+
+  | save made by | loaded by | player | area | clock | money |
+  |---|---|---|---|---|---|
+  | Linux x86-64 | Mac arm64, Mac x86_64 | 2475.00 -1668.00 13.32 | 0 | 18:03 day 2 | 4464 |
+  | Mac arm64 | Linux x86-64, Mac x86_64 | 2475.00 -1668.00 13.32 | 0 | 18:03 day 2 | 4464 |
+  | Mac x86_64 | Linux x86-64, Mac arm64 | 2475.00 -1668.00 13.32 | 0 | 18:03 day 2 | 4464 |
+  | PC's own ("Ryder", the user's PC copy) | Mac arm64, Mac x86_64 | 2495.47 -1710.70 1014.74 | 3 (CJ's house) | 6:38 day 5 | 739878 |
+
+  The three saves are 202,752 bytes each, with the same 34 blocks at the same offsets. The bytes that differ are the
+  runs' own state: timers, random car generators and peds, and uninitialised padding, as between the Linux builds
+  (#4668). They are in 14 of the 34 blocks, at most 643 bytes in a block. The save is 18:03 because PC's save adds
+  six hours to the 12:00 scene. The Linux builds read and write PC's format, and PC's own save loads on the Mac
+  ([x86-64](linux-port.md#x86-64), #4668), so a save goes from a Mac to Windows as a Linux one does. A Mac save in
+  the Windows game is still on the list for the user below.
+- **Full screen and window sizes**: CI's render check (`GTASA_PORT_RENDER_CHECK_MODES`, [CI](#ci)) on the runners'
+  displays: the window goes to full screen and back to an 800x600 window, as the game's mode changes do, and the
+  window's and the Metal drawable's sizes are checked (#5004: full screen at each runner's desktop size, 1024x768 and
+  1920x1080, then 800x600, the drawable the window's pixels each time). It isn't run on the user's Mac, since it
+  takes over the display.
+
+**For the user** (these need hands at the Mac or another machine):
+
+- [ ] Real typing in the game and the menus, Cmd+Q and the window's close button.
+- [ ] The mouse: the menus' cursor, and the camera in play (SDL's relative mode, the cursor hidden and kept in the
+      window).
+- [ ] A real controller (an Xbox, PlayStation or MFi pad over USB or Bluetooth): the menus and play, with the
+      PlayStation 2 layout's buttons.
+- [ ] Full screen on the real display, the menu's resolution changes, and moving between Spaces or displays.
+- [ ] The data folder chooser panel on a Finder start (#4673): choosing the folder, cancelling, a wrong folder.
+- [ ] A save made on the Mac loaded in the Windows game, and a Windows save loaded on the Mac.
+- [ ] The CI's universal `.app` (an artifact of the macos-port run) started from the Finder after `xattr -dr
+      com.apple.quarantine`, played a little in x86_64 under Rosetta (Get Info, "Open using Rosetta").
+
 ## CI
 
 `.github/workflows/macos-port.yml` (#4664): on pull requests that touch `port/**`, `src/**`, `thirdparty/**` or the
@@ -242,8 +293,9 @@ game files: the SDK headers (RenderWare, EAX 4.0, DirectX) come from the public 
 - `build (arm64)` on `macos-15` (GitHub has retired `macos-14`: a job on it is refused as "not supported") and
   `build (x86_64)` on `macos-15-intel`: Homebrew's libraries, configure, build, the `.app`'s layout, load commands and
   signature. Then a **start with no game files**, first with Homebrew there (dyld's list of what it loads printed),
-  then with Homebrew's Cellar moved away, so only bundled libraries can load. `start-check.sh` runs it in a scratch `HOME` four ways (no data folder,
-  `--data` empty, `--data` missing, `$GTASA_DATA` empty): each must exit with status 1 and the data-folder message,
+  then with Homebrew's Cellar moved away, so only bundled libraries can load. `start-check.sh` runs it in a scratch `HOME` six ways (no data folder,
+  `--data` empty, `--data` missing, `$GTASA_DATA` empty, and from `/` with the chooser's test pick an empty folder or
+  with no chooser): each must exit with status 1 and the data-folder message,
   and the user folder must have been made. Each start is limited to 60 s. The first run's start hung with no output until it was cancelled:
   sdl2-compat runs before `main` and, most likely, showed its can't-find-SDL3 alert. It looks for `libSDL3.dylib`,
   and with the bundle's link of that name the next run's starts ended at once.
@@ -267,4 +319,7 @@ Sub-issues of #4657:
   and the game draw, as Vulkan's frames.
 - #4663: sound, movies and input on a Mac ([Sound, movies and input](#sound-movies-and-input-4663)): sound, EAX on
   EFX, the movies and keys checked; the mouse, typing and a real controller wait for someone at the Mac (#4666).
+- #4666: tests on a real Mac ([Checks without a person](#checks-without-a-person-4666)): the x86_64 slice under
+  Rosetta and saves between the Mac, Linux and PC checked; a checklist for the user is left.
+- #4673: the data folder chosen at first start ([Folders](#folders)).
 - #4664: the CI job. Done (above).
