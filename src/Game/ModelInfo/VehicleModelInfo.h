@@ -416,6 +416,10 @@ public:
     uint8 GetCustomCarPlateDesign() { return nCarplateDesign; }
     static RpMaterial *HasAlphaMaterialCB(RpMaterial *pMaterial, void *pData);
     static void SetEditableMaterials(RpClump *pClump);
+#if defined(GTA_FIXES)
+    // a detached part's (CObject::Render): its atomic's materials, as SetEditableMaterials does a clump's
+    static void SetEditableMaterials(RpAtomic *pAtomic);
+#endif
     static RpAtomic *SetEditableMaterialsCB(RpAtomic *pAtomic, void *pData);
     void SetAtomicRenderCallbacks();
     void SetVehicleComponentFlags(RwFrame *pFrame, uint32 flags);

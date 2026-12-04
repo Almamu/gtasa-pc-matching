@@ -678,14 +678,47 @@ void CObject::Render()
     if (m_nObjectFlags.bDoPreRenderButDontRender)
         return;
 
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): a detached vehicle part keeps the vehicle's colours and is drawn from both
+    // sides. The original sets the car's remap texture and colours on the model info here, but nothing applies them to
+    // the part's materials (only CVehicle::SetupRender's SetEditableMaterials does, for a whole vehicle), so the part
+    // was drawn in its model's placeholder colours (which the car pipeline turns black), and with back faces culled,
+    // where a vehicle is drawn with culling off. Now its materials get the colours for the draw and are put back after,
+    // with culling off around it. Its lighting is SpawnFlyingComponent's bLightObject (Automobile.cpp).
+    bool bCarPart = false;
+    void *savedCullMode = NULL;
+#endif
+
     if (m_nParentModelIndex != -1 && ObjectCreatedBy == TEMP_OBJECT && m_nObjectFlags.bParentIsACar)
     {
         CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nParentModelIndex);
         pModelInfo->SetRemapTexture(m_pRemapTexture);
         pModelInfo->SetVehicleColour(m_colour1, m_colour2, m_colour3, m_colour4);
+
+#if defined(GTA_FIXES)
+        if (m_pRwObject)
+        {
+            bCarPart = true;
+            if (RwObjectGetType(m_pRwObject) == rpATOMIC)
+                CVehicleModelInfo::SetEditableMaterials((RpAtomic *)m_pRwObject);
+            else
+                CVehicleModelInfo::SetEditableMaterials((RpClump *)m_pRwObject);
+
+            RwRenderStateGet(rwRENDERSTATECULLMODE, &savedCullMode);
+            RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
+        }
+#endif
     }
 
     CEntity::Render();
+
+#if defined(GTA_FIXES)
+    if (bCarPart)
+    {
+        CVehicleModelInfo::ResetEditableMaterials(NULL);
+        RwRenderStateSet(rwRENDERSTATECULLMODE, savedCullMode);
+    }
+#endif
 }
 
 void CObject::SpecialEntityPreCollisionStuff(CPhysical *pPhysical, bool bDoingShift, bool &bSkipTestEntirely,

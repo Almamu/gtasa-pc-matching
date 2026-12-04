@@ -2642,6 +2642,13 @@ CPhysical *CAutomobile::SpawnFlyingComponent(int32 index, uint32 type)
     if (m_nPhysicalFlags.bRenderScorched)
         pComponent->m_nPhysicalFlags.bRenderScorched = true;
 
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): a detached part is lit like the vehicle it came from. Without
+    // bLightObject, CObject::SetupLighting sets up no lights for it (not the directional, nor the point lights), so it
+    // was drawn with whatever lights the last entity left
+    pComponent->m_nFlags.bLightObject = true;
+#endif
+
     CWorld::Add(pComponent);
 
     return pComponent;

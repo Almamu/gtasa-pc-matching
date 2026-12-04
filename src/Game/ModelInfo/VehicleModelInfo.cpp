@@ -1610,6 +1610,15 @@ void CVehicleModelInfo::SetEditableMaterials(RpClump *pClump)
     *pData = 0;
 }
 
+#if defined(GTA_FIXES)
+void CVehicleModelInfo::SetEditableMaterials(RpAtomic *pAtomic)
+{
+    MATERIAL_WORD *pData = gStoredMaterials;
+    SetEditableMaterialsCB(pAtomic, &pData);
+    *pData = 0;
+}
+#endif
+
 void CVehicleModelInfo::ResetEditableMaterials(RpClump *pClump)
 {
     MATERIAL_WORD *pData = gStoredMaterials;
