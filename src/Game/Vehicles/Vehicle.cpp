@@ -6680,7 +6680,15 @@ void CVehicle::ProcessSirenAndHorn(bool bHornAvailable)
         // text); PC reads pad 0's horn history (rvn2, 2026-11-21)
         if (!Pads[0].field_111[Pads[0].field_116])
         {
+#if defined(GTA_FIXES)
+            // the horn history's slots are 40 ms each (CPad::Update, #4956): the tap is taken on the frame its slot
+            // starts, once
+            if (CTimer::GetTimeInMilliseconds() / PAD_HORN_HISTORY_SLOT_MS !=
+                    CTimer::GetPreviousTimeInMilliseconds() / PAD_HORN_HISTORY_SLOT_MS &&
+                Pads[0].field_111[(Pads[0].field_116 + PAD_HORN_HISTORY_SIZE - 1) % PAD_HORN_HISTORY_SIZE] &&
+#else
             if (Pads[0].field_111[(Pads[0].field_116 + PAD_HORN_HISTORY_SIZE - 1) % PAD_HORN_HISTORY_SIZE] &&
+#endif
                 !Pads[0].field_111[(Pads[0].field_116 + 1) % PAD_HORN_HISTORY_SIZE])
             {
                 m_cHorn = 0;

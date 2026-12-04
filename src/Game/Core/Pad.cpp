@@ -1933,11 +1933,29 @@ void CPad::Update(Int16 PadNum)
     if (NewState.CheckForInput())
         LastTimeTouched = CTimer::GetTimeInMilliseconds();
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The horn history is a frame a
+    // slot, and CVehicle::ProcessSirenAndHorn switches a siren on a tap of 1 to 3 slots, so at PC's 25-30 fps a tap of
+    // up to 100 ms or so switched it, at 140 fps only one of 20 ms, and uncapped none (every tap gave the fast siren
+    // instead). Here a slot is PC's 25 fps frame, 40 ms of the game clock, held if the horn was on in any frame of it
+    if (CTimer::GetTimeInMilliseconds() / PAD_HORN_HISTORY_SLOT_MS !=
+        CTimer::GetPreviousTimeInMilliseconds() / PAD_HORN_HISTORY_SLOT_MS)
+    {
+        field_116++;
+        if (field_116 >= PAD_HORN_HISTORY_SIZE)
+            field_116 = 0;
+
+        field_111[field_116] = GetHorn();
+    }
+    else if (GetHorn())
+        field_111[field_116] = true;
+#else
     field_116++;
     if (field_116 >= PAD_HORN_HISTORY_SIZE)
         field_116 = 0;
 
     field_111[field_116] = GetHorn();
+#endif
 
     for (Int32 C = PAD_DRUNK_BUFFER_SIZE - 1; C > 0; C--)
         SteeringLeftRightBuffer[C] = SteeringLeftRightBuffer[C - 1];

@@ -172,6 +172,11 @@ enum
 // ms), and how long one sounds once set off (CPhysical's collisions, the car-jacking tasks). Real names unknown:
 // Android has the literals
 #define CAR_ALARM_FITTED 0xffff  // real name unknown
+#if defined(GTA_FIXES)
+// what the horn counter (m_cHorn) and the wait between honks count, and how often a cop car's fast siren may start
+// (ReduceHornCounter, PlayCarHorn, CCarAI::UpdateCarAI, #4956): PC's frame at its 25 fps
+#define HORN_COUNT_INTERVAL_MS 40
+#endif
 #define CAR_ALARM_DURATION 15000  // real name unknown
 
 // FlyingControl's yaw, pitch, roll and throttle when the pad's are to be read instead. Real name unknown: Android has

@@ -2725,7 +2725,17 @@ void CAutomobile::HideDestroyedWheels(bool bSpawnFlyingComponents)
 
 void CAutomobile::ReduceHornCounter()
 {
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). An AI car's horn counter
+    // (a honk, or a police car's fast siren while its siren is on) counts frames, and CCarAI::UpdateCarAI starts a cop
+    // car's fast siren on 1 frame in 256, so the faster the frame rate, the shorter and the more often: 1.8 s every
+    // 10 s or so at 25 fps, a flutter between the two sirens uncapped. Here it counts PC's 25 fps frames, 40 ms of
+    // the game clock, as the fast siren's start (CCarAI::UpdateCarAI) and the honks' (PlayCarHorn) do
+    if (m_cHorn > 0 && CTimer::GetTimeInMilliseconds() / HORN_COUNT_INTERVAL_MS !=
+            CTimer::GetPreviousTimeInMilliseconds() / HORN_COUNT_INTERVAL_MS)
+#else
     if (m_cHorn > 0)
+#endif
     {
         m_cHorn--;
     }
@@ -6831,6 +6841,13 @@ void CAutomobile::PlayCarHorn()
     {
         return;
     }
+
+#if defined(GTA_FIXES)
+    // the wait between honks counts PC's 25 fps frames, 40 ms of the game clock (#4956, ReduceHornCounter)
+    if (CTimer::GetTimeInMilliseconds() / HORN_COUNT_INTERVAL_MS ==
+        CTimer::GetPreviousTimeInMilliseconds() / HORN_COUNT_INTERVAL_MS)
+        return;
+#endif
 
     if (m_NoHornCount > 0)
     {

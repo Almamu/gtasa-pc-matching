@@ -100,7 +100,16 @@ typedef intptr_t s_native;
 // EVERY_N_FRAMES spells `% n == 0`, with a 0 that `!(m_FrameCounter & 7)` doesn't have, so PC's count-fragile units
 // keep their written-out tests.
 #define EVERY_N_FRAMES(n) ((CTimer::m_FrameCounter % (n)) == 0)
+#if defined(GTA_FIXES)
+// A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC's flashes count frames, so the
+// faster the frame rate, the faster the HUD flashes: the wanted stars flashed 3 times a second at 25 fps, 17 at
+// 140 fps and hundreds uncapped. Here the frames are PC's 25 fps ones, 40 ms of the pause-mode clock (which runs in
+// the menus too), so every rate flashes as 25 fps does
+#define FLASH_FRAME_MS 40  // a flash's frame: PC's frame at its 25 fps
+#define FLASH_EVERY_N_FRAME(n) ((CTimer::GetCurrentTimeInPauseMode() / FLASH_FRAME_MS) & (n))
+#else
 #define FLASH_EVERY_N_FRAME(n) (CTimer::m_FrameCounter & (n))
+#endif
 #define SHOULD_FLASH(on, off) (CTimer::GetTimeInMilliseconds() % ((on) + (off)) > (off))
 // EACH_FRAME: a per-frame amount times 16, the report's definition (the flight-time stats add GetTimeStep() * 16)
 #define EACH_FRAME(value) ((value) * 16)

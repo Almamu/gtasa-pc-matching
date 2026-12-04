@@ -768,7 +768,13 @@ void CBike::SetRemoveAnimFlags(CPed *pPed)
 
 void CBike::ReduceHornCounter()
 {
+#if defined(GTA_FIXES)
+    // PC's 25 fps frames, 40 ms of the game clock (#4956, CAutomobile::ReduceHornCounter)
+    if (m_cHorn > 0 && CTimer::GetTimeInMilliseconds() / HORN_COUNT_INTERVAL_MS !=
+            CTimer::GetPreviousTimeInMilliseconds() / HORN_COUNT_INTERVAL_MS)
+#else
     if (m_cHorn > 0)
+#endif
         m_cHorn--;
 }
 
@@ -3104,6 +3110,12 @@ void CBike::PlayCarHorn()
         return;
     if (m_cHorn != 0)
         return;
+#if defined(GTA_FIXES)
+    // the wait between honks counts PC's 25 fps frames, 40 ms of the game clock (#4956, CAutomobile::ReduceHornCounter)
+    if (CTimer::GetTimeInMilliseconds() / HORN_COUNT_INTERVAL_MS ==
+        CTimer::GetPreviousTimeInMilliseconds() / HORN_COUNT_INTERVAL_MS)
+        return;
+#endif
     if (m_NoHornCount > 0)
     {
         m_NoHornCount--;

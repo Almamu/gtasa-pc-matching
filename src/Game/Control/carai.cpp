@@ -1561,7 +1561,15 @@ void CCarAI::UpdateCarAI(CVehicle *pVehicle)
 
     if (pVehicle->m_nVehicleFlags.bSirenOrAlarm)
     {
+#if defined(GTA_FIXES)
+        // the fast siren's chance is 1 in 256 of PC's 25 fps frames, 40 ms of the game clock (#4956,
+        // CAutomobile::ReduceHornCounter)
+        if (CTimer::GetTimeInMilliseconds() / HORN_COUNT_INTERVAL_MS !=
+            CTimer::GetPreviousTimeInMilliseconds() / HORN_COUNT_INTERVAL_MS &&
+            ((CGeneral::GetRandomNumber() ^ pVehicle->RandomSeed) & CARAI_SIREN_HORN_MASK) == CARAI_SIREN_HORN_VALUE)
+#else
         if (((CGeneral::GetRandomNumber() ^ pVehicle->RandomSeed) & CARAI_SIREN_HORN_MASK) == CARAI_SIREN_HORN_VALUE)
+#endif
             pVehicle->m_cHorn = CARAI_SIREN_HORN_TIME;
     }
 
