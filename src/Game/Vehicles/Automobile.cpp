@@ -6392,10 +6392,25 @@ void CAutomobile::Fix()
 
     RpClumpForAllAtomics((RpClump *)m_pRwObject, CVehicleModelInfo::HideAllComponentsAtomicCB, (void *)VEHICLE_ATOMIC_DAMAGED);
 
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): the doors, bumpers, panels and misc parts go back to the model's own
+    // frames. PC keeps each one's position and sets its rotation to none, which bends the parts the model has turned
+    // (Rumpo's front bumper, Bandito's moving part)
+    RpClump *pModelClump = ((CClumpModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetClump();
+#endif
     for (int32 i = CAR_DOOR_RF; i < MAX_CAR_NODES; i++)
     {
         if (m_aCarNodes[i])
         {
+#if defined(GTA_FIXES)
+            RwFrame *pModelFrame = pModelClump ? CClumpModelInfo::GetFrameFromId(pModelClump, i) : NULL;
+            if (pModelFrame)
+            {
+                *RwFrameGetMatrix(m_aCarNodes[i]) = *RwFrameGetMatrix(pModelFrame);
+                RwMatrixUpdate(RwFrameGetMatrix(m_aCarNodes[i]));
+                continue;
+            }
+#endif
             CMatrix matrix(RwFrameGetMatrix(m_aCarNodes[i]), false);
             matrix.SetTranslate(matrix.GetTranslate());
             matrix.UpdateRW();
@@ -6407,11 +6422,37 @@ void CAutomobile::Fix()
     Damage.SetWheelStatus(FRONT_RIGHT_WHEEL, DT_WHEEL_INTACT);
     Damage.SetWheelStatus(REAR_RIGHT_WHEEL, DT_WHEEL_INTACT);
 
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): the tow truck's and the tractor's hitch, which the constructor set up as
+    // bouncing panel 0, keeps swinging once the truck is fixed (PC reset it with the damaged panels), and only the
+    // NUM_BOUNCING_PANELS panels there are get reset: PC's fourth write went into ChassisDoor's m_fOpenAngle
+    bool bKeepHitch = (GetModelIndex() == MODEL_TOWTRUCK && m_aCarNodes[CAR_MISC_B]) ||
+                      (GetModelIndex() == MODEL_TRACTOR && m_aCarNodes[CAR_BOOT]);
+    for (int32 i = bKeepHitch ? 1 : 0; i < NUM_BOUNCING_PANELS; i++)
+    {
+        BouncingPanels[i].m_nComponentIndex = -1;
+    }
+
+    // Fix from SilentPatch (MIT, by Silent): the Rhino's middle wheels stay hidden, as the constructor hides them,
+    // and its extra wheels' positions are reset. HideAllComponentsAtomicCB above shows every undamaged atomic, so PC's
+    // Rhino got two more wheels once fixed
+    if (GetModelIndex() == MODEL_RHINO)
+    {
+        Door[REAR_LEFT_DOOR].SetExtraWheelPositions(1.0f, 1.0f, 1.0f, 1.0f);
+        Door[REAR_RIGHT_DOOR].SetExtraWheelPositions(1.0f, 1.0f, 1.0f, 1.0f);
+
+        if (m_aCarNodes[CAR_WHEEL_LM])
+            rwObjectSetFlags(GetFirstObject(m_aCarNodes[CAR_WHEEL_LM]), 0);
+        if (m_aCarNodes[CAR_WHEEL_RM])
+            rwObjectSetFlags(GetFirstObject(m_aCarNodes[CAR_WHEEL_RM]), 0);
+    }
+#else
     // 4, as in FixPanel
     for (int i = 0; i < 4; i++)
     {
         BouncingPanels[i].m_nComponentIndex = -1;
     }
+#endif
 }
 
 void CAutomobile::FixTyre(eWheels tyre)

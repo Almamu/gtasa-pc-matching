@@ -351,7 +351,12 @@ void CDamageManager::FuckCarCompletely(bool bKeepWheels)
     }
 
     m_Lights = 0;
+#if !defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent), off under GTA_FIXES: this set every panel intact again, the bumpers just
+    // damaged above included, so BlowUpCar's SetBumperDamage found them intact and a blown-up car's bumpers never
+    // swung loose or fell off
     m_Panels = 0;
+#endif
     m_Engine = DT_ENGINE_MAX;
 }
 

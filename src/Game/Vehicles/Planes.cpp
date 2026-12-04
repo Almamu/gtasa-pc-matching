@@ -1540,6 +1540,16 @@ void CPlane::Fix()
     }
 
     m_nVehicleFlags.bIsDamaged = false;
+
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): a fixed plane's moving parts stop bouncing. Damage sets its rudder,
+    // elevators and ailerons swinging as bouncing panels (CPlane::VehicleDamage), which PC's Fix left as they were.
+    // The Vortex keeps panel 0, which its constructor set up
+    for (int32 i = GetModelIndex() == MODEL_VORTEX ? 1 : 0; i < NUM_BOUNCING_PANELS; i++)
+    {
+        BouncingPanels[i].m_nComponentIndex = -1;
+    }
+#endif
 }
 
 void CPlane::SetupDamageAfterLoad()
