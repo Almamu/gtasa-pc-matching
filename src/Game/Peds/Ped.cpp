@@ -3998,6 +3998,12 @@ void CPed::Render()
 
         if (m_nGunFlashBlendAmount > 0 || m_nGunFlashBlendAmount2 > 0)
             ResetGunFlashAlpha();
+
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): the weapon is drawn here, with the ped and its lighting, so it shows
+        // through a vehicle's windows; RenderWeaponPedsForPC draws only its muzzle flash later (VisibilityPlugins.cpp)
+        CVisibilityPlugins::RenderWeaponForPed(this, true, false);
+#endif
     }
 
     if (m_pGogglesClump)
