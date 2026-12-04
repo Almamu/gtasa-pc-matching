@@ -1546,10 +1546,21 @@ void CRunningScript::GetCorrectPedModelIndexForEmergencyServiceType(Int32 PedTyp
     case MODEL_LAPD1:
     case MODEL_SFPD1:
     case MODEL_LVPD1:
+#if !defined(GTA_FIXES)
     case MODEL_LAPDM1:
+#endif
         if (PedType == PEDTYPE_COP)
             *pPedModelIndex = COPTYPE_NORMAL;
         break;
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent; contributed there by Wesser): a script asking for the bike cop (lapdm1) as
+    // a PEDTYPE_COP got COPTYPE_NORMAL, the area's foot cop, since lapdm1 shared the city cops' case. It's the bike
+    // cop's own type, which CCopPed gives the lapdm1 model
+    case MODEL_LAPDM1:
+        if (PedType == PEDTYPE_COP)
+            *pPedModelIndex = COPTYPE_MOTORCYCLE;
+        break;
+#endif
     case MODEL_SWAT:
         if (PedType == PEDTYPE_COP)
             *pPedModelIndex = COPTYPE_SWAT;

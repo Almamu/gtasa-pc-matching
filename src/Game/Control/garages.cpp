@@ -56,6 +56,10 @@
 #include "../Core/ModelIds.h"
 #include "replay.h"
 
+// The numbers left bare in this file (#4452) are Android's literals too: FindSafeHouseIndexForGarageType's indices
+// (each hideout garage's place in the safe house list, in order), CarTypesCollected's slots, the drop shadow's full
+// alpha and the garages' tuning
+
 // real name unknown: nothing in the original refers to 96c028-96c02b, between NumGarages and the header constants,
 // so it's defined first, as the precompiled header lays out the last defined first (was unk_96c028)
 int32 garagesUnreferencedWord;

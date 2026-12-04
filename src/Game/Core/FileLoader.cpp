@@ -31,6 +31,11 @@
 #include "../win/osw.h"
 #include "../RwStuff/NodeNamePlugin.h"
 
+// The numbers left bare in this file (#4452) are Android's literals too: the "_dam" and "_L0" name suffixes' lengths,
+// the collision files' sizes (explained where they're used: the 28 bytes before a CColModelFile, the static_asserts'
+// model sizes), name buffers (21 characters for an IDE name and its terminator), the quaternion's 0.05f tolerance for
+// an unrotated object and the crossing barrier's 0.43f of PI; model 508 is explained where it's tested
+
 typedef struct
 {
     char tag[4];
@@ -344,7 +349,7 @@ bool CFileLoader::LoadCollisionFile(uint8 *pBuffer, uint32 size, uint8 level)
     int32 index;
     int32 iCollType;
 
-    while (size > 8)
+    while (size > 8)  // a ColTag (the tag and the record's size)
     {
         memcpy(&tag, pBuffer, sizeof(ColTag));
         pBuffer += sizeof(ColTag);
@@ -352,16 +357,16 @@ bool CFileLoader::LoadCollisionFile(uint8 *pBuffer, uint32 size, uint8 level)
 
         switch (*(uint32 *)tag.tag)
         {
-        case 0x4c4c4f43:  // "COLL"
+        case COL_FILE_TAG_COLL:
             iCollType = COLLTYPE1;
             break;
-        case 0x324c4f43:  // "COL2"
+        case COL_FILE_TAG_COL2:
             iCollType = COLLTYPE2;
             break;
-        case 0x334c4f43:  // "COL3"
+        case COL_FILE_TAG_COL3:
             iCollType = COLLTYPE3;
             break;
-        case 0x344c4f43:  // "COL4"
+        case COL_FILE_TAG_COL4:
             iCollType = COLLTYPE4;
             break;
         default:
@@ -369,15 +374,15 @@ bool CFileLoader::LoadCollisionFile(uint8 *pBuffer, uint32 size, uint8 level)
         }
 
         // after the tag: the model's name (22 bytes) and its index (a uint16), 24 bytes the tag's size counts
-        memcpy(colModelName, pBuffer, 22);
+        memcpy(colModelName, pBuffer, COL_FILE_NAME_LENGTH);
         // libGTASA's DWARF has `uint16 index16` here (line 680, no location; Android's `uint16 index16 = *(uint16
         // *)(pBuffer + 22); pBuffer += 24;`, row 680:20) and leaves `index` (648) unused. PC's bytes rule it out
         // (RV): PC steps pBuffer by 22 and 2 around a movzx into an int and compares signed (jge); index16 gives a
         // 16-bit unsigned compare
-        pBuffer += 22;
+        pBuffer += COL_FILE_NAME_LENGTH;
         index = *(uint16 *)pBuffer;
         pBuffer += 2;
-        size -= 24;
+        size -= COL_FILE_HEADER_SIZE;
 
         if (index < NUM_MODEL_INFOS)
             pModel = CModelInfo::GetModelInfo(index);
@@ -405,13 +410,13 @@ bool CFileLoader::LoadCollisionFile(uint8 *pBuffer, uint32 size, uint8 level)
                     LoadCollisionModel(pBuffer, *pColModel, colModelName);
                     break;
                 case COLLTYPE2:
-                    LoadCollisionModelVer2(pBuffer, tag.size - 24, *pColModel, colModelName);
+                    LoadCollisionModelVer2(pBuffer, tag.size - COL_FILE_HEADER_SIZE, *pColModel, colModelName);
                     break;
                 case COLLTYPE3:
-                    LoadCollisionModelVer3(pBuffer, tag.size - 24, *pColModel, colModelName);
+                    LoadCollisionModelVer3(pBuffer, tag.size - COL_FILE_HEADER_SIZE, *pColModel, colModelName);
                     break;
                 case COLLTYPE4:
-                    LoadCollisionModelVer4(pBuffer, tag.size - 24, *pColModel, colModelName);
+                    LoadCollisionModelVer4(pBuffer, tag.size - COL_FILE_HEADER_SIZE, *pColModel, colModelName);
                     break;
                 }
 
@@ -422,8 +427,8 @@ bool CFileLoader::LoadCollisionFile(uint8 *pBuffer, uint32 size, uint8 level)
             }
         }
 
-        pBuffer += tag.size - 24;
-        size -= tag.size - 24;
+        pBuffer += tag.size - COL_FILE_HEADER_SIZE;
+        size -= tag.size - COL_FILE_HEADER_SIZE;
     }
 
     return true;

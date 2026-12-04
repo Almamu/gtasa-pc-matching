@@ -23,6 +23,10 @@
 
 #include "../../RwStuff/VisibilityPlugins.h"
 
+// The numbers left bare in this file (#4452) are Android's literals too, or PC's own Direct3D values: the specular
+// light's colours and range, the lighting and shininess scales (1.85f, 24.0f, 100.0f, clamped to 255), the texture
+// matrices' 4 x 4 identity, the vertex declaration's 5 elements and the texture factor's full alpha
+
 // defined below, after CreatePipe, its caller
 RwBool IsEnvirinmentMappingSupprted();
 
@@ -784,17 +788,17 @@ void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *ob
                 color.blue = instancedData->material->color.blue;
                 color.alpha = instancedData->material->color.alpha;
 
-                // the colours the car paints stand in for
-                switch (*(RwUInt32 *)&color & 0xFFFFFF)
+                // the colours that mark the car's paint and lights (VehicleModelInfo.h) count as black here
+                switch (*(RwUInt32 *)&color & VEHICLE_MATCOL_MASK)
                 {
-                case 0x3CFF:
-                case 0xAFFF:
-                case 0xFF3C:
-                case 0xFFB9:
-                case 0xAF00FF:
-                case 0xC8FF00:
-                case 0xFF00FF:
-                case 0xFFFF00:
+                case VEHICLE_MATCOL_LIGHT_REAR_RIGHT:
+                case VEHICLE_MATCOL_LIGHT_FRONT_LEFT:
+                case VEHICLE_MATCOL_PRIMARY:
+                case VEHICLE_MATCOL_LIGHT_REAR_LEFT:
+                case VEHICLE_MATCOL_SECONDARY:
+                case VEHICLE_MATCOL_LIGHT_FRONT_RIGHT:
+                case VEHICLE_MATCOL_QUATERNARY:
+                case VEHICLE_MATCOL_TERTIARY:
                     color.red = color.green = color.blue = 0;
                     break;
                 }
