@@ -2641,6 +2641,43 @@ CPhysical *CAutomobile::SpawnFlyingComponent(int32 index, uint32 type)
     return pComponent;
 }
 
+#if defined(GTA_FIXES)
+// Fix from SilentPatch (MIT, by Silent): a blown-up vehicle loses the wheels its damage manager has as missing (the
+// one CDamageManager::FuckCarCompletely picked, which the suspension already drops), not always the front left one.
+// A rear wheel takes its middle wheel with it. A wheel that's already hidden isn't spawned or hidden again
+void CAutomobile::HideDestroyedWheels(bool bSpawnFlyingComponents)
+{
+    static const int32 aWheelNodes[MAX_WHEELS][2] = {
+        {CAR_WHEEL_LF, CAR_NULL},      // FRONT_LEFT_WHEEL
+        {CAR_WHEEL_LM, CAR_WHEEL_LR},  // REAR_LEFT_WHEEL
+        {CAR_WHEEL_RF, CAR_NULL},      // FRONT_RIGHT_WHEEL
+        {CAR_WHEEL_RM, CAR_WHEEL_RR},  // REAR_RIGHT_WHEEL
+    };
+
+    for (int32 i = 0; i < MAX_WHEELS; i++)
+    {
+        if (Damage.GetWheelStatus(i) != DT_WHEEL_MISSING)
+            continue;
+
+        for (int32 j = 0; j < 2; j++)
+        {
+            int32 node = aWheelNodes[i][j];
+            if (node == CAR_NULL || m_aCarNodes[node] == NULL)
+                continue;
+
+            RpAtomic *pCurrentAtomic = NULL;
+            RwFrameForAllObjects(m_aCarNodes[node], GetCurrentAtomicObjectCB, &pCurrentAtomic);
+            if (pCurrentAtomic == NULL)
+                continue;
+
+            if (bSpawnFlyingComponents)
+                SpawnFlyingComponent(node, CG_WHEEL);
+            RpAtomicSetFlags(pCurrentAtomic, 0);
+        }
+    }
+}
+#endif
+
 void CAutomobile::ReduceHornCounter()
 {
     if (m_cHorn > 0)
@@ -6067,6 +6104,11 @@ void CAutomobile::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
         SetDoorDamage(REAR_LEFT_DOOR, false);
         SetDoorDamage(REAR_RIGHT_DOOR, false);
 
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): the wheel that comes off is the one the damage manager dropped, not
+        // always the front left one (CAutomobile::HideDestroyedWheels)
+        HideDestroyedWheels(true);
+#else
         SpawnFlyingComponent(CAR_WHEEL_LF, CG_WHEEL);
 
         RpAtomic *pCurrentAtomic = NULL;
@@ -6077,6 +6119,7 @@ void CAutomobile::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
         {
             RpAtomicSetFlags(pCurrentAtomic, 0);
         }
+#endif
     }
 
     m_nHealth = 0.0f;
@@ -6197,6 +6240,12 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnS
         SetDoorDamage(REAR_LEFT_DOOR, bDontSpawnStuff);
         SetDoorDamage(REAR_RIGHT_DOOR, bDontSpawnStuff);
 
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): the wheel that comes off is the one the damage manager dropped, not
+        // always the front left one (CAutomobile::HideDestroyedWheels). With bNoExplosion it keeps its wheels
+        if (!bNoExplosion)
+            HideDestroyedWheels(!bDontSpawnStuff);
+#else
         if (!bDontSpawnStuff)
         {
             SpawnFlyingComponent(CAR_WHEEL_LF, CG_WHEEL);
@@ -6213,6 +6262,7 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnS
                 RpAtomicSetFlags(pCurrentAtomic, 0);
             }
         }
+#endif
     }
 
     m_nHealth = 0.0f;

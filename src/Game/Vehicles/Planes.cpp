@@ -2063,6 +2063,11 @@ void CPlane::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
         SetDoorDamage(REAR_LEFT_DOOR, false);
         SetDoorDamage(REAR_RIGHT_DOOR, false);
 
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): the wheel that comes off is the one the damage manager dropped, not
+        // always the front left one (CAutomobile::HideDestroyedWheels)
+        HideDestroyedWheels(true);
+#else
         SpawnFlyingComponent(CAR_WHEEL_LF, CG_WHEEL);
 
         if (m_aCarNodes[CAR_WHEEL_LF])
@@ -2074,6 +2079,7 @@ void CPlane::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
             if (pCurrentAtomic)
                 RpAtomicSetFlags(pCurrentAtomic, 0);
         }
+#endif
     }
 
     m_nHealth = 0.0f;
