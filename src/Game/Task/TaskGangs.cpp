@@ -545,6 +545,12 @@ void CTaskComplexGangLeader::DoGangAttackSpeech(CPed *pPed1, CPed *pPed2)
             pPed1->Say(CONTEXT_GLOBAL_ATTACK_GANG_LSV, 0, 1.0f, false, false, false);
         else if (pPed2->GetPedType() == PEDTYPE_GANG8)
             pPed1->Say(CONTEXT_GLOBAL_ATTACK_GANG_VLA, 0, 1.0f, false, false, false);
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): the test above lets the player through, but no case had a line for
+        // him: a gang member attacking CJ now taunts him (CONTEXT_GLOBAL_ATTACK_PLAYER)
+        else if (pPed2->IsPlayer())
+            pPed1->Say(CONTEXT_GLOBAL_ATTACK_PLAYER, 0, 1.0f, false, false, false);
+#endif
     }
 }
 
