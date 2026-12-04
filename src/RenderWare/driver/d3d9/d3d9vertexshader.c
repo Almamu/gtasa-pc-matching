@@ -1251,6 +1251,7 @@ _rpD3D9VertexShaderCacheOpen(void)
 
     vertexShaderVersion = _RwD3D9DeviceCaps.VertexShaderVersion & 0xffff;
 
+    /* The version's low word: major in the high byte, minor in the low one (0x300 is 3.0) */
     if (vertexShaderVersion >= 0x300)
     {
         D3D9UseVersion = D3D9VSVERSION_2_X;

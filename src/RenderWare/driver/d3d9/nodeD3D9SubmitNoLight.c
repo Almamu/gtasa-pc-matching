@@ -93,7 +93,7 @@ void _rwD3D9Im3DRenderClose(void)
 RwBool _rwD3D9Im3DRenderOpen(void)
 {
     RwBool result = FALSE;
-    D3DVERTEXELEMENT9 declaration[5];
+    D3DVERTEXELEMENT9 declaration[5]; /* position, normal, colour, texture coordinates and D3DDECL_END's */
     D3DPOOL pool;
 
     IB3DOffset = 0;
