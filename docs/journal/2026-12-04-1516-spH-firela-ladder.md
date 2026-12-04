@@ -5,7 +5,7 @@ rewritten as plain source under `GTA_FIXES` in `CAutomobile::ProcessControl` and
 
 **Cause, in our source.** The ladder is all there but one call. `CAutomobile::UpdateMovingCollision` handles
 `MODEL_FIRELA` with the cement truck: it moves `m_nSuspensionHydraulics` by the right stick's up/down
-(`GetCarGunUpDown`, Num2/Num8 on the keyboard), or by a script's value. `CAutomobile::PreRender` turns the firela's
+(`GetCarGunUpDown`; SilentPatch: the stick down or Num2 raises it), or by a script's value. `CAutomobile::PreRender` turns the firela's
 swinging `CAR_MISC_B` (the ladder; the constructor sets its `ChassisDoor` swinging) by it. But `ProcessControl` calls
 `UpdateMovingCollision` only for the Packer, Dozer, Dumper, Cement truck, Andromada and Forklift, so the player's
 firela never moved its ladder. The camera's `Process_FollowCar_SA` also lets the stick's up/down move the camera for
