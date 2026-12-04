@@ -82,7 +82,7 @@ void CRunningScript::PlayAnimScriptCommand(Int32 CurrCommand)
 
     CollectParameters(1);
     const int iPedID = ScriptParams[0];
-    ReadTextLabelFromScript(AnimName, 24);
+    ReadTextLabelFromScript(AnimName, sizeof(AnimName));
     ReadTextLabelFromScript(AnimGroupName, SCRIPT_TEXT_LABEL16_LENGTH);
 
     switch (CurrCommand)
@@ -646,7 +646,7 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
     case COMMAND_SET_OBJECT_ANIM_SPEED:
         CollectParameters(1);
         pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
-        ReadTextLabelFromScript(AnimName, 24);
+        ReadTextLabelFromScript(AnimName, sizeof(AnimName));
         pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pObj->m_pRwObject, AnimName);
         CollectParameters(1);
         if (pAnim)
@@ -657,7 +657,7 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
     case COMMAND_IS_OBJECT_PLAYING_ANIM:
         CollectParameters(1);
         pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
-        ReadTextLabelFromScript(AnimName, 24);
+        ReadTextLabelFromScript(AnimName, sizeof(AnimName));
         LatestCmpFlagResult = FALSE;
         if (pObj->m_pRwObject && RwObjectGetType(pObj->m_pRwObject) == rpCLUMP &&
             RpAnimBlendClumpIsInitialized((RpClump *)pObj->m_pRwObject))
@@ -674,7 +674,7 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
     case COMMAND_GET_OBJECT_ANIM_CURRENT_TIME:
         CollectParameters(1);
         pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
-        ReadTextLabelFromScript(AnimName, 24);
+        ReadTextLabelFromScript(AnimName, sizeof(AnimName));
         pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pObj->m_pRwObject, AnimName);
         temp_float = 0.0f;
         if (pAnim)
@@ -688,7 +688,7 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
     case COMMAND_SET_OBJECT_ANIM_CURRENT_TIME:
         CollectParameters(1);
         pObj = CPools::GetObjectPool().GetAt(ScriptParams[0]);
-        ReadTextLabelFromScript(AnimName, 24);
+        ReadTextLabelFromScript(AnimName, sizeof(AnimName));
         pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pObj->m_pRwObject, AnimName);
         CollectParameters(1);
         if (pAnim)
@@ -1750,7 +1750,7 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         }
         else if (iDesiredCarModel == 1)
         {
-            iDesiredCarModel = 415;
+            iDesiredCarModel = 415;  // ModelIds.h's MODEL_CHEETAH, which this file doesn't include
         }
         const int iDrivingStyle = ScriptParams[5];
         CTask *pTask = new CTaskComplexDrivePointRoute(pVehicle, CTaskComplexFollowPointRoute::ms_pointRoute,
@@ -2084,7 +2084,7 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         {
             speed = 0.1f;
         }
-        ReadTextLabelFromScript(AnimName, 24);
+        ReadTextLabelFromScript(AnimName, sizeof(AnimName));
         ReadTextLabelFromScript(AnimGroupName, SCRIPT_TEXT_LABEL16_LENGTH);
         CollectParameters(6);
         const float fBlendDelta = *(float *)&ScriptParams[0];
@@ -2474,7 +2474,7 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
     {
         CollectParameters(1);
         const int iPedID = ScriptParams[0];
-        ReadTextLabelFromScript(AnimName, 24);
+        ReadTextLabelFromScript(AnimName, sizeof(AnimName));
         ReadTextLabelFromScript(AnimGroupName, SCRIPT_TEXT_LABEL16_LENGTH);
         CollectParameters(2);
         const float fBlendDelta = *(float *)&ScriptParams[0];

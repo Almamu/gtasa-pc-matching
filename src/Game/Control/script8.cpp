@@ -1427,7 +1427,7 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
     case COMMAND_IS_CHAR_PLAYING_ANIM:
         CollectParameters(1);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        ReadTextLabelFromScript(AnimName, 24);
+        ReadTextLabelFromScript(AnimName, sizeof(AnimName));
         LatestCmpFlagResult = FALSE;
         pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, AnimName);
         if (pAnim)
@@ -1437,7 +1437,7 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
     case COMMAND_SET_CHAR_ANIM_PLAYING_FLAG:
         CollectParameters(1);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        ReadTextLabelFromScript(AnimName, 24);
+        ReadTextLabelFromScript(AnimName, sizeof(AnimName));
         pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, AnimName);
         CollectParameters(1);
         if (pAnim)
@@ -1451,7 +1451,7 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
     case COMMAND_GET_CHAR_ANIM_CURRENT_TIME:
         CollectParameters(1);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        ReadTextLabelFromScript(AnimName, 24);
+        ReadTextLabelFromScript(AnimName, sizeof(AnimName));
         pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, AnimName);
         temp_float = 0.0f;
         if (pAnim)
@@ -1462,7 +1462,7 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
     case COMMAND_SET_CHAR_ANIM_CURRENT_TIME:
         CollectParameters(1);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        ReadTextLabelFromScript(AnimName, 24);
+        ReadTextLabelFromScript(AnimName, sizeof(AnimName));
         pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, AnimName);
         CollectParameters(1);
         temp_float = *(float *)&ScriptParams[0];
@@ -1527,7 +1527,7 @@ Int8 CRunningScript::ProcessCommands1500To1599(Int32 CurrCommand)
     case COMMAND_GET_CHAR_ANIM_TOTAL_TIME:
         CollectParameters(1);
         pPed = CPools::GetPedPool().GetAt(ScriptParams[0]);
-        ReadTextLabelFromScript(AnimName, 24);
+        ReadTextLabelFromScript(AnimName, sizeof(AnimName));
         pAnim = RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, AnimName);
         temp_float = 0.0f;
         if (pAnim)

@@ -679,7 +679,7 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
         // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3818).
         // libGTASA's DWARF declares CustomPlateString (606) in the inner block, after the
         // CreateCarGenerator call, as Android's text has it; declared there, cl 13's frame is 36 bytes off from +17
-        Char CustomPlateString[9];
+        Char CustomPlateString[9];  // a plate's 8 characters (CustomCarPlateMgr.h's CARPLATE_NUM_CHARS) and a terminator
         CollectParameters(12);
         {
             Int32 CarGeneratorIndex;
@@ -697,7 +697,7 @@ Int8 CRunningScript::ProcessCommands2500To2599(Int32 CurrCommand)
                 NewX, NewY, NewZ, *(float *)&ScriptParams[3], ScriptParams[4], ScriptParams[5], ScriptParams[6],
                 ScriptParams[7], ScriptParams[8], ScriptParams[9], ScriptParams[10], ScriptParams[11], 0, 1);
 
-            ReadTextLabelFromScript(CustomPlateString, 9);
+            ReadTextLabelFromScript(CustomPlateString, sizeof(CustomPlateString));
 
             for (int32 loop = 0; loop < 8; loop++)
             {
