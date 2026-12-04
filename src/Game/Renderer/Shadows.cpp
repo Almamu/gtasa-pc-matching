@@ -1746,6 +1746,15 @@ void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, floa
                                                                       NormOffSet) /
                                                                     normal.z);
 
+#if defined(GTA_FIXES)
+                                                // Fix from SilentPatch (MIT, by Silent): the shadow's points go back
+                                                // to the world through the entity's whole matrix. PC takes only the
+                                                // right and forward vectors' x and y and adds the height unturned, so
+                                                // on an object rotated about X or Y (a ramp, a tilted roof) the shadow
+                                                // or light landed beside the surface or hung in the air
+                                                for (int32 C = 0; C < PointsOnToList; C++)
+                                                    pToList[C] = pEntity->GetMatrix() * pToList[C];
+#else
                                                 for (int32 C = 0; C < PointsOnToList; C++)
                                                 {
                                                     const float TempListX = pToList[C].x;
@@ -1759,6 +1768,7 @@ void CShadows::CastShadowEntityXY(CEntity *pEntity, float XMin, float YMin, floa
                                                     // the `+=` (27), GetPosition().z's member at 53
                                                     pToList[C].z += pEntity->GetPosition().z;
                                                 }
+#endif
 
                                                 *lightingMult = pColData->m_pTriangleArray[Tri].m_nLighting;
 
