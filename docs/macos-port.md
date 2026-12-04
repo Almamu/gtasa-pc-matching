@@ -144,6 +144,27 @@ With the null renderer (no GL ES on macOS; the Metal backend is #4680), arm64, t
 - Not tried: the x86_64 `.app` (the Mac's Homebrew is arm64 only; CI builds and starts it), the default user folder in
   `~/Library/Application Support` and the `/tmp` alias of a long folder path (they'd write outside the test folder).
 
+### Sound, movies and input (#4663)
+
+On the user's Mac (arm64, the Metal build of #4680's PR), with no code change needed for macOS:
+
+- **Sound:** OpenAL Soft 1.25.2 (Homebrew) on CoreAudio, the default output ("Auriculares externos", 48000 Hz,
+  stereo); the game's device opens with EAX on EFX (`EAX environment` lines as the zones change), the movies'
+  without, as on Linux. Rendered to a wave file instead (OpenAL Soft's wave writer, `ALSOFT_DRIVERS=wave`) through the
+  front end, loading and the intro's cutscene: 75 s of sound at -22 to -35 dBFS RMS, peaks to -4 dBFS, quiet only
+  while loading (-54 dBFS).
+- **Movies:** FFmpeg 9.1 (Homebrew's `ffmpeg`) decodes `Logo.mpg` and `GTAtitles.mpg` (mpeg1video, 44100 Hz sound
+  through the port's DirectSound) and the Metal renderer draws them, upright and scaled to the window (window
+  screenshots at frames 900 and 1500).
+- **Keys:** SDL's key events, through the test pad's `key` lines (the Mac's screen was locked, so no real typing):
+  Return through the legal screen, "Start Game" and "New Game" into the game.
+- **Pads:** SDL2 (sdl2-compat on SDL3, which takes the Game Controller framework's pads on macOS) gives the test
+  pad's virtual game controller as pad 0 with PC's PlayStation 2 layout (16 buttons, axes 0x27), and its button lines
+  reach the game. No real controller was plugged into the Mac; one is for #4666.
+- **Not tried** (they need someone at the Mac): real typing and Cmd+Q, the mouse (SDL's relative mode, as on Linux),
+  a real controller, full screen on the display. Left for #4666. The front end didn't take the virtual pad's south
+  button (cross) as Return in one try; not looked into yet.
+
 ## CI
 
 `.github/workflows/macos-port.yml` (#4664): on pull requests that touch `port/**`, `src/**`, `thirdparty/**` or the
@@ -176,6 +197,6 @@ Sub-issues of #4657:
 - #4674: the first run on a Mac: into a new game with the null renderer ([First run](#first-run-4674)).
 - #4662: the renderer on ANGLE. Closed, superseded by #4680.
 - #4680: the renderer, a Metal backend for RWMBR's render queue. Then the movies (they draw with the renderer).
-- #4663: sound, movies and input on a Mac: OpenAL Soft on CoreAudio, the Game Controller framework through SDL, mouse
-  capture and relative mode.
+- #4663: sound, movies and input on a Mac ([Sound, movies and input](#sound-movies-and-input-4663)): sound, EAX on
+  EFX, the movies and keys checked; the mouse, typing and a real controller wait for someone at the Mac (#4666).
 - #4664: the CI job. Done (above).
