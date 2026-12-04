@@ -82,7 +82,7 @@ the x86-64 and arm64 Linux builds' (#4659, #4660): macOS is LP64 like Linux, and
 On a Mac with Xcode's command line tools and Homebrew:
 
 ```sh
-brew install cmake pkgconf sdl2 openal-soft ffmpeg libvorbis libogg
+brew install cmake pkgconf sdl2 openal-soft ffmpeg libvorbis libogg shaderc spirv-cross
 python3 tools/fetch-deps.py   # or from the public toolchain zip: deps/rw36/RW36/Graphics/rwsdk, deps/eax40/include, deps/dx90bsdk/sdk/Include
 cmake -S port/linux -B build/macos -DCMAKE_BUILD_TYPE=RelWithDebInfo
 cmake --build build/macos -j8
@@ -130,7 +130,7 @@ cmake --build build/macos
 
 ### First run (#4674)
 
-With the null renderer (no GL ES on macOS; the Metal backend is #4680), arm64, the game's files from the user's PC copy:
+With the null renderer (no GL ES on macOS; the [Metal](#metal) backend came next, #4680), arm64, the game's files from the user's PC copy:
 
 - **Headless** (`-DGTASA_PORT_WINDOW=headless`, `GTASA_HEADLESS_FRAMES=3000 GTASA_PORT_PLAY=1`): it loads, goes into
   a new game (state 9), plays 1,800 frames and exits 0, as the Linux arm64 build did under qemu (#4660).
@@ -144,9 +144,76 @@ With the null renderer (no GL ES on macOS; the Metal backend is #4680), arm64, t
 - Not tried: the x86_64 `.app` (the Mac's Homebrew is arm64 only; CI builds and starts it), the default user folder in
   `~/Library/Application Support` and the `/tmp` alias of a long folder path (they'd write outside the test folder).
 
+## Metal
+
+The renderer (#4680): RWMBR's driver as on Linux, with a third backend for its render queue, `rq/metal`
+(`port/linux/renderer/RWMBR/SDK/rq/metal/`, Objective-C++ with ARC), written after `rq/vulkan`: the same commands,
+the same structure (device, shaders, state, buffers, textures), the same GL state mappings.
+
+- **One backend, nothing renamed.** macOS links Metal's set alone (`RQ_SINGLE_BACKEND`): `RQBackend.cpp` leaves out
+  its dispatchers and the set keeps the common names, so `prefix-backend.py` (objcopy, which Xcode lacks for Mach-O)
+  isn't needed. The selection window lists only "Metal". The driver's other units compile against the Khronos headers
+  in `thirdparty/khronos` with no GL library: the one GL call outside `rq/es2`, `DXTTextureSwizzler.cpp`'s upload
+  wrapper, is left out (`GTASA_PORT_NO_GL`).
+- **Shaders:** the ES2 builder's GLSL, turned into Vulkan GLSL by `rq/vulkan/RQVKGLSL.cpp` (compiled into the set as it
+  is), compiled to SPIR-V by shaderc and to MSL by SPIRV-Cross (Homebrew's `shaderc`, `spirv-cross`), which Metal
+  compiles at run time. Xcode's offline `metal` compiler isn't needed. SPIRV-Cross's bindings: the uniforms' block at
+  buffer 16 in both stages, the three texture units at texture and sampler 0-2, each attribute its own vertex buffer
+  at its `VAT_` index. A new shader takes 50-60 ms on the M4 Pro the first time (shaderc, SPIRV-Cross and Metal's
+  compiler); Metal's own cache makes the next start's 10 front-end shaders 50 ms in all.
+- **Rows:** as `rq/vulkan`, GL's row order is kept: SPIRV-Cross flips each vertex's y (Metal's clip space has y up and
+  its first framebuffer row at the top), so viewports and scissors have GL's numbers, GL's counter-clockwise front
+  faces are clockwise, and only the swap's pass turns the picture up.
+- **Window:** SDL2's window with `SDL_WINDOW_METAL` and `SDL_WINDOW_ALLOW_HIGHDPI`, a Metal view
+  (`SDL_Metal_CreateView`) whose `CAMetalLayer` the backend draws (`PortWindowUseMetal`, `PortWindowMetalLayer`).
+  The layer's drawable is the window's pixels (1600x1200 for an 800x600 window on the Retina display); the back
+  buffer stays the video mode's and the swap scales it with its aspect, through PC's gamma ramp, as on Linux.
+- **Frames:** three in flight (a semaphore), each a command buffer and a ring of shared buffers for its vertices,
+  indices and uniforms. A buffer's update is a new `MTLBuffer` (the command buffers keep the old alive). A texture's
+  mip is written by the CPU when no unfinished frame uses it, else copied by a blit in the frame's commands, so draws
+  before and after it see the old and new mip, as GL's do.
+- **What Metal lacks:** triangle fans (`RDM_TriFan`, `RDM_Quads` become triangle lists of 16- or 32-bit indices),
+  `vkCmdClearAttachments` (glClear inside a pass is a quad of the clear's colour and depth, with stencil replace), a
+  scaling blit (the camera's copy of the back buffer is a draw), 24-bit depth (32-bit float with 8-bit stencil), GL's
+  packed 16-bit formats in GL's bit order (565, 5551, 4444 are widened to RGBA8), swizzles on render targets (a 565
+  target is sampled through a swizzled view). DXT1, 1A, 3 and 5 are BC1-3 (Apple's GPUs sample them on macOS); DXT1
+  without alpha samples alpha 1 through a swizzle, as GL's RGB DXT1.
+- **2D depth** (#4934, #4940) is the driver's (`baim2dgl.cpp`), so Metal has it as it is. **MSAA** (#4946): the back
+  buffer multisampled (1, 2 and 4 samples on the M4 Pro), resolved as each pass on it ends
+  (`StoreAndMultisampleResolve`); FXAA is the swap's pass with `fxaa_glsl.h`.
+
+### Frames against Vulkan
+
+The scene hook (`port/linux/tools/scene-hook.patch`) on both: the Mac's arm64 Metal build (the window on the Mac's
+screen, its back buffer through the test pad's `screenshot`), and the Linux port's x86-64 Vulkan build on lavapipe
+(`side-by-side.py linux --renderer vulkan`), compared with `side-by-side.py compare` (A Vulkan, B Metal):
+
+| scene | \|A-B\| | PSNR | \|A-B\| of 8x8 means |
+|---|---|---|---|
+| grove-noon | 4.2 | 25.9 | 1.0 |
+| grove-evening | 4.1 | 27.1 | 1.3 |
+| grove-night | 1.7 | 33.4 | 0.7 |
+| car-close | 3.0 | 30.8 | 0.7 |
+| skyline | 1.7 | 30.7 | 0.5 |
+| shadow-noon | 3.9 | 25.4 | 1.5 |
+| copcar-envmap | 8.2 | 19.7 | 5.4 |
+| casino-envmap | 0.3 | 49.6 | 0.2 |
+| restaurant-dual | 1.0 | 30.0 | 0.4 |
+| grove-hud | 4.2 | 25.9 | 1.0 |
+| underwater | 0.6 | 46.3 | 0.4 |
+| fx-night | 9.4 | 25.9 | 2.5 |
+
+Every scene draws as Vulkan's: the world, the sky, the peds and CJ (skinned), the cars' env maps, the stencil
+shadows, the interiors, the water, the HUD and the post effects. What differs is filtering (Apple's anisotropic
+sampling against lavapipe's), a bird that one run has, the night vision's random noise (fx-night), and the cop car's
+place in copcar-envmap: it has settled a little further along (the Mac ran at 120 frames a second, lavapipe at 40), so
+its whole outline shows in the difference. The Mac's scenes ran at 120 frames a second, the display's refresh (the
+layer's vsync with the frame limiter off). The front end, the legal screen, the main menu and a new game (the intro's
+cutscene) draw too.
+
 ### Sound, movies and input (#4663)
 
-On the user's Mac (arm64, the Metal build of #4680's PR), with no code change needed for macOS:
+On the user's Mac (arm64, the [Metal](#metal) build), with no code change needed for macOS:
 
 - **Sound:** OpenAL Soft 1.25.2 (Homebrew) on CoreAudio, the default output ("Auriculares externos", 48000 Hz,
   stereo); the game's device opens with EAX on EFX (`EAX environment` lines as the zones change), the movies'
@@ -196,7 +263,8 @@ Sub-issues of #4657:
 - #4661: the platform layer and the `.app` (this page). Built in CI, and on the user's Mac ([On a Mac](#on-a-mac)).
 - #4674: the first run on a Mac: into a new game with the null renderer ([First run](#first-run-4674)).
 - #4662: the renderer on ANGLE. Closed, superseded by #4680.
-- #4680: the renderer, a Metal backend for RWMBR's render queue. Then the movies (they draw with the renderer).
+- #4680: the renderer, a Metal backend for RWMBR's render queue ([Metal](#metal)). Done: the front end, the movies
+  and the game draw, as Vulkan's frames.
 - #4663: sound, movies and input on a Mac ([Sound, movies and input](#sound-movies-and-input-4663)): sound, EAX on
   EFX, the movies and keys checked; the mouse, typing and a real controller wait for someone at the Mac (#4666).
 - #4664: the CI job. Done (above).

@@ -196,6 +196,10 @@ int PortWindowGetNumDisplays();
 void PortWindowGetDisplayName(int display, char *name, unsigned size);
 // before PortWindowCreate: a window made for Vulkan rather than GL (the selected render queue backend's, #4685)
 void PortWindowUseVulkan(bool vulkan);
+// before PortWindowCreate: a window with a Metal layer (macOS's Metal backend, rq/metal, #4680), and the layer (a
+// CAMetalLayer *, made with the window: SDL_Metal_CreateView), NULL in other windows
+void PortWindowUseMetal(bool metal);
+void *PortWindowMetalLayer();
 // why the last PortWindowCreate failed: each of SDL's GL paths tried and its error, or SDL's
 // error for a Vulkan window; "" if it didn't
 const char *PortWindowLastError();

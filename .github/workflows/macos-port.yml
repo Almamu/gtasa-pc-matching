@@ -55,12 +55,12 @@ jobs:
         with:
           persist-credentials: false
 
-      # the approved libraries (#4658): SDL2, OpenAL Soft, FFmpeg, libvorbis/libogg. ANGLE has no Homebrew formula
-      # (docs/macos-port.md#angle), so this build's renderer is the null one until #4662
+      # the approved libraries (#4658): SDL2, OpenAL Soft, FFmpeg, libvorbis/libogg; and the Metal renderer's shader
+      # tools (#4680): shaderc (GLSL to SPIR-V) and SPIRV-Cross (SPIR-V to MSL)
       - name: Homebrew's libraries
         run: |
-          brew install sdl2 openal-soft ffmpeg libvorbis libogg pkgconf
-          brew list --versions sdl2 sdl2-compat sdl3 openal-soft ffmpeg libvorbis libogg pkgconf || true
+          brew install sdl2 openal-soft ffmpeg libvorbis libogg pkgconf shaderc spirv-cross
+          brew list --versions sdl2 sdl2-compat sdl3 openal-soft ffmpeg libvorbis libogg pkgconf shaderc spirv-cross || true
           sw_vers; uname -m; cmake --version | head -1; clang --version | head -1
 
       - name: Restore the toolchain zip
