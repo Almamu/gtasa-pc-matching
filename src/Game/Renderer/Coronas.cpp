@@ -568,7 +568,16 @@ void CCoronas::RenderReflections()
                                                      CORONA_REFLECTION_MAX_HEIGHT;
 
                                     CSprite::RenderBufferedOneXLUSprite(
-                                        ShinyDudeScreenR.x, ShinyDudeScreenR.y, RwIm2DGetNearScreenZ(),
+                                        ShinyDudeScreenR.x, ShinyDudeScreenR.y,
+#if defined(GTA_FIXES)
+                                        // Fix from SilentPatch (MIT, by Silent): the reflection is drawn at the depth
+                                        // of a point 1 unit away. PC passed D3D9's near screen z, 0, as the sprite's
+                                        // distance, and RenderBufferedOneXLUSprite divides by it: its screen z came
+                                        // out infinite and the wet roads' reflections of lights weren't drawn
+                                        1.0f,
+#else
+                                        RwIm2DGetNearScreenZ(),
+#endif
                                         aCoronas[Index].Size * ScaleRX * 0.75f, aCoronas[Index].Size * 2.0f * ScaleRY,
                                         (aCoronas[Index].Red * ReflBrightness) >> 8,
                                         (aCoronas[Index].Green * ReflBrightness) >> 8,
