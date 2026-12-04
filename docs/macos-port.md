@@ -266,8 +266,9 @@ These were run on the user's Mac (M4 Pro, macOS 27.2.1) without opening a window
   the Windows game is still on the list for the user below.
 - **Full screen and window sizes**: CI's render check (`GTASA_PORT_RENDER_CHECK_MODES`, [CI](#ci)) on the runners'
   displays: the window goes to full screen and back to an 800x600 window, as the game's mode changes do, and the
-  window's and the Metal drawable's sizes are checked. It isn't run on the user's Mac, since it takes over the
-  display.
+  window's and the Metal drawable's sizes are checked (#5004: full screen at each runner's desktop size, 1024x768 and
+  1920x1080, then 800x600, the drawable the window's pixels each time). It isn't run on the user's Mac, since it
+  takes over the display.
 
 **For the user** (these need hands at the Mac or another machine):
 
