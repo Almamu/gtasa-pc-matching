@@ -121,6 +121,9 @@ RpAtomic *CCustomRoadsignMgr::SetAtomicAlpha(RpAtomic *pAtomic, uint8 alpha)
 // bracketed. With them cl 13 gives the original's operand order in the translation's adds, which unbracketed member
 // statements and an inline clean-up don't.
 // real names unknown: DESTROY_ROADSIGN_PARTS, COPY_VERTEX and SCALE_VERTEX
+// Each line of a sign is one quad, ROADSIGN_LINE_VERTICES vertices and two triangles; the vertex, UV and colour
+// subscripts below are its corners, from the bottom left anticlockwise
+#define ROADSIGN_LINE_VERTICES 4  // real name unknown
 // (Before these, a pad of 39 incremented floats stood in for the missing pool of C2 temporaries: #2671 has the history.)
 // (w8g, 2026-11-14) LineHeight's two rows (the divide, then nNumLines' conversion) are 8 columns apart in libGTASA
 // where `fRsHeight / nNumLines` gives 2: `float(nNumLines)` gives libGTASA's spacing, so the original converts with a
@@ -223,7 +226,7 @@ RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
         pMaterials[i] = pMaterial;
     }
 
-    const int32 numVerts = nNumLines * 4;
+    const int32 numVerts = nNumLines * ROADSIGN_LINE_VERTICES;
     const int32 numTris = nNumLines * 2;
     pGeometry =
         RpGeometryCreate(numVerts, numTris,
@@ -240,7 +243,7 @@ RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
     const float SCALE_X = 1.0f;
     const float SCALE_Y = 1.0f;
     const float SCALE_Z = 1.0f;
-    CVector vtab[4] = {CVector(0.0f, 0.0f, 0.0f), CVector(1.0f, 0.0f, 0.0f), CVector(1.0f, 1.0f, 0.0f),
+    CVector vtab[ROADSIGN_LINE_VERTICES] = {CVector(0.0f, 0.0f, 0.0f), CVector(1.0f, 0.0f, 0.0f), CVector(1.0f, 1.0f, 0.0f),
                        CVector(0.0f, 1.0f, 0.0f)};
 
     const float LineHeight = fRsHeight / float(nNumLines);
@@ -248,7 +251,7 @@ RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
 
     for (int32 i = 0; i < nNumLines; i++)
     {
-        RwV3d *currVerts = &verts[i * 4];
+        RwV3d *currVerts = &verts[i * ROADSIGN_LINE_VERTICES];
 
         COPY_VERTEX(&currVerts[0], &vtab[0]);
         COPY_VERTEX(&currVerts[1], &vtab[1]);
@@ -324,7 +327,7 @@ RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
     RwTexCoords *texCoord = RpGeometryGetVertexTexCoords(pGeometry, rwTEXTURECOORDINATEINDEX0);
     for (int32 i = 0; i < nNumLines; i++)
     {
-        RwTexCoords *currTC = &texCoord[i * 4];
+        RwTexCoords *currTC = &texCoord[i * ROADSIGN_LINE_VERTICES];
 
         currTC[0].u = 0.0f;
         currTC[0].v = 1.0f;
@@ -339,7 +342,7 @@ RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
     RwRGBA *prelitColors = RpGeometryGetPreLightColors(pGeometry);
     for (int32 i = 0; i < nNumLines; i++)
     {
-        RwRGBA *currCol = &prelitColors[i * 4];
+        RwRGBA *currCol = &prelitColors[i * ROADSIGN_LINE_VERTICES];
 
         currCol[0].blue = 255;
         currCol[0].green = 255;
@@ -362,10 +365,12 @@ RpAtomic *CCustomRoadsignMgr::CreateRoadsignAtomicA(float fRsWidth, float fRsHei
     RpTriangle *tlist = RpGeometryGetTriangles(pGeometry);
     for (int32 i = 0; i < nNumLines; i++)
     {
-        RpGeometryTriangleSetVertexIndices(pGeometry, &tlist[i * 2], i * 4, i * 4 + 1, i * 4 + 2);
+        RpGeometryTriangleSetVertexIndices(pGeometry, &tlist[i * 2], i * ROADSIGN_LINE_VERTICES,
+                                           i * ROADSIGN_LINE_VERTICES + 1, i * ROADSIGN_LINE_VERTICES + 2);
         RpGeometryTriangleSetMaterial(pGeometry, &tlist[i * 2], pMaterials[i]);
 
-        RpGeometryTriangleSetVertexIndices(pGeometry, &tlist[i * 2 + 1], i * 4, i * 4 + 2, i * 4 + 3);
+        RpGeometryTriangleSetVertexIndices(pGeometry, &tlist[i * 2 + 1], i * ROADSIGN_LINE_VERTICES,
+                                           i * ROADSIGN_LINE_VERTICES + 2, i * ROADSIGN_LINE_VERTICES + 3);
         RpGeometryTriangleSetMaterial(pGeometry, &tlist[i * 2 + 1], pMaterials[i]);
 
         RpMaterialDestroy(pMaterials[i]);
@@ -462,7 +467,8 @@ RpAtomic *CCustomRoadsignMgr::RenderRoadsignAtomic(RpAtomic *pAtomic, const CVec
     return pAtomic;
 }
 
-// PC gives the character's cell, which the caller scales: Android's scales it here
+// PC gives the character's cell, which the caller scales: Android's scales it here. px and py are the cell's column and
+// row in the roadsign font's grid, one per character, as Android writes them
 static void getCharPXPY(uint8 letter, int32 *PX, int32 *PY)
 {
     int32 px, py;
@@ -900,6 +906,7 @@ RwTexture *CCustomRoadsignMgr::CreateRoadsignTexture(char *PlateText, int32 numL
         return NULL;
     }
 
+    // the texture's name: the sign text's first 10 characters and a terminator
     char textName[11] = {0};
     strncpy(textName, PlateText, 10);
 

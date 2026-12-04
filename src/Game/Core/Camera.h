@@ -591,7 +591,9 @@ public:
     float HeightOfNearestWater;  // 0xe8
     float FOVDuringInter;  // 0xec
     float LODDistMultiplier;  // 0xf0
-    // From the DWARF: an anonymous enum in the original's CCamera (Camera.h line 453), m_vecFrustumNormals' planes
+    // From the DWARF: an anonymous enum in the original's CCamera (Camera.h line 453), m_vecFrustumNormals' planes.
+    // Their count is a #define: one more enumerator would be one more symbol in every unit (count-fragile)
+#define NUM_FRUSTUM_PLANES 4  // real name unknown
     enum
     {
         FRUSTUM_LEFT,
@@ -680,11 +682,11 @@ protected:
     CMatrix m_matInverse;  // 0xa4c
     CMatrix m_matMirrorInverse;  // 0xa94
     CMatrix m_matMirror;  // 0xadc: SetCameraUpForMirror
-    CVector m_vecFrustumNormals[4];  // 0xb24
-    CVector m_vecFrustumWorldNormals[4];  // 0xb54
-    CVector m_vecFrustumWorldNormals_Mirror[4];  // 0xb84
-    float m_fFrustumPlaneOffsets[4];  // 0xbb4
-    float m_fFrustumPlaneOffsets_Mirror[4];  // 0xbc4
+    CVector m_vecFrustumNormals[NUM_FRUSTUM_PLANES];  // 0xb24
+    CVector m_vecFrustumWorldNormals[NUM_FRUSTUM_PLANES];  // 0xb54
+    CVector m_vecFrustumWorldNormals_Mirror[NUM_FRUSTUM_PLANES];  // 0xb84
+    float m_fFrustumPlaneOffsets[NUM_FRUSTUM_PLANES];  // 0xbb4
+    float m_fFrustumPlaneOffsets_Mirror[NUM_FRUSTUM_PLANES];  // 0xbc4
     CVector m_vecOldSourceForInter;  // 0xbd4
     CVector m_vecOldFrontForInter;  // 0xbe0
     CVector m_vecOldUpForInter;  // 0xbec
@@ -949,7 +951,8 @@ public:
             m_PitchMod = pitchMod;
         }
     };
-    CCamera::CVehicleCamTweak m_VehicleTweaks[5];  // 0xcf4
+#define NUM_VEHICLE_CAM_TWEAKS 5  // real name unknown: m_VehicleTweaks' entries, one per tweaked model
+    CCamera::CVehicleCamTweak m_VehicleTweaks[NUM_VEHICLE_CAM_TWEAKS];  // 0xcf4
     bool m_bInitedVehicleCamTweaks;  // 0xd44
     float m_VehicleTweakLenMod;  // 0xd48
     float m_VehicleTweakTargetZMod;  // 0xd4c
