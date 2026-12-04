@@ -113,6 +113,10 @@ static const float SWIM_SURFACE_ROT_MULT = 0.002f;
 static const float SWIM_SURFACE_ROT_CAP = 0.05f;
 static const float SWIM_SURFACE_UWATER_HEIGHT = 0.65f;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's TaskPlayer.cpp has 33 of their 33 values as literals too, and no name
+// is known for them, so they stay numbers (#4452).
+
 CTaskSimplePlayerOnFoot::CTaskSimplePlayerOnFoot()
     : CTaskSimple(),
       m_nPlayerIdlesAnimBlock(CAnimManager::GetAnimationBlockIndex("playidles")),

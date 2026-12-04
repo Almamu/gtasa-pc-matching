@@ -75,6 +75,10 @@ const float CTaskSimpleGoTo::ms_fTargetRadius = 0.5f;
 // Its own parentheses are what they need, as written out once cl factors it into (Cos(s * PI) + 1.0f) * 0.5f (#998)
 #define UNK_MACRO_66E710(s) ((CMaths::Cos((s) * PI) * 0.5f) + 0.5f)
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's TaskGoTo.cpp has 23 of their 23 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 CTaskSimpleGoTo::CTaskSimpleGoTo(const int iMoveState, const CVector &vTarget, const float fTargetRadius)
     : CTaskSimple(),
       m_iMoveState(iMoveState),

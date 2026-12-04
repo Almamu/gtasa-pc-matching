@@ -115,6 +115,10 @@ static const float STEALTH_KILL_RANGE_OFFSET = 1.0f;
 static const float STEALTH_KILL_RANGE_ERROR = 0.02f;
 static const float STEALTH_KILL_RANGE_MOVERATE = 0.05f;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's TaskAttack.cpp has 147 of their 147 values as literals too, and no
+// name is known for them, so they stay numbers (#4452).
+
 CTaskSimpleFight::CTaskSimpleFight(CEntity *pTargetEntity, int nCommand, uint32 nIdlePeriod)
     : CTaskSimple(),
       m_bIsFinished(false),

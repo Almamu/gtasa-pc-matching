@@ -116,6 +116,10 @@ static TweakFloat RAMMED_FORCE_Z_MAX_BMX = 6.0f;
 
 float CEventGunShotWhizzedBy::ms_fThresholdDist = 2.0f;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's Events.cpp has 45 of their 45 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 CEvent::CEvent()
     : m_bIsPersistent(false),
       m_iAccumulatedTime(0)

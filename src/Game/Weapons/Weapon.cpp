@@ -77,6 +77,10 @@ float PELLET_COL_SCALE_RATIO_MULT = 1.3f;
 // Android's (Weapon.cpp:99), the original's at 8d612c with these values; nothing on PC reads it
 float fReloadAnimSampleFraction[5] = {0.5f, 0.7f, 0.75f, 0.75f, 0.7f};
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's Weapon.cpp has 188 of their 188 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 CWeapon::CWeapon(eWeaponType WeaponType, int32 nAmmoTotal)
 {
     m_eWeaponType = WeaponType;
