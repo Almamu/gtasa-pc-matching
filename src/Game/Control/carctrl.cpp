@@ -1984,7 +1984,15 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
             pVehicle->AutoPilot.Mission != CAutoPilot::MISSION_PLANE_ATTACK_PLAYER_POLICE)
         {
             TempVec = pVehicle->GetPosition();
+#if defined(GTA_FIXES)
+            // Fix from SilentPatch (MIT, by Silent): an impound garage brings its stored cars back when the player
+            // comes within IMPOUND_OPEN_DISTANCE (60), but only the hideouts kept a car from being removed here, so a
+            // car brought back off screen and past CAR_REMOVAL_DIST_SMALL (45) was removed at once, and with it the
+            // last of the impounded car. No car inside any garage is removed (the same at the two tests below)
+            if (!CGarages::IsPointWithinAnyGarage(TempVec))
+#else
             if (!CGarages::IsPointWithinHideOutGarage(TempVec))
+#endif
             {
                 if (IsThisVehicleInteresting(pVehicle))
                 {
@@ -2044,7 +2052,11 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
             !CTrafficLights::ShouldCarStopForLight(pVehicle, true) && !CTrafficLights::ShouldCarStopForBridge(pVehicle))
         {
             TempVec = pVehicle->GetPosition();
+#if defined(GTA_FIXES)
+            if (!CGarages::IsPointWithinAnyGarage(TempVec))
+#else
             if (!CGarages::IsPointWithinHideOutGarage(TempVec))
+#endif
             {
                 CWorld::Remove(pVehicle);
                 delete pVehicle;
@@ -2059,7 +2071,11 @@ void CCarCtrl::PossiblyRemoveVehicle(CVehicle *pVehicle)
         (pVehicle->GetPosition() - Player).MagnitudeSqr() > WRECK_REMOVAL_MIN_DIST * WRECK_REMOVAL_MIN_DIST)
     {
         TempVec = pVehicle->GetPosition();
+#if defined(GTA_FIXES)
+        if (!CGarages::IsPointWithinAnyGarage(TempVec))
+#else
         if (!CGarages::IsPointWithinHideOutGarage(TempVec))
+#endif
         {
             CWorld::Remove(pVehicle);
             delete pVehicle;
