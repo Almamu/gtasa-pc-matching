@@ -469,6 +469,9 @@ static float AE_WHEELSPIN_FREQ_RANGE = AE_WHEELSPIN_MAX_FREQ - AE_WHEELSPIN_MIN_
 static float AE_MAX_ACC_SLIDE_FREQ = 0.25f;
 static Int16 AE_TIME_BEFORE_END_TO_STOP_ACC = 120;
 static Int16 AE_MIN_FRAMES_BETWEEN_AC_LOOPS = 10;
+#if defined(GTA_FIXES)
+#define AC_LOOP_FRAME_MS 40  // PC's frame at its 25 fps, in ms: the frames above, in time (JustFinishedAccelerationLoop)
+#endif
 // unused: nothing reads it, and Android has nothing there
 // real name unknown: nothing reads it; named after its neighbours in the DWARF's declaration order (was unk_8cbcc4)
 static Int32 AE_AC_LOOP_UNUSED = 1000;
@@ -2881,7 +2884,12 @@ Int16 CAEVehicleAudioEntity::RequestNewPlayerCarEngineSound(Int16 SoundType, flo
 
             if (ACStartPercent > 10.0f)
             {
+#if defined(GTA_FIXES)
+                // in ms under GTA_FIXES (JustFinishedAccelerationLoop, #4956): past the wait at once, as PC's
+                m_FramesAgoACLooped = AE_MIN_FRAMES_BETWEEN_AC_LOOPS * AC_LOOP_FRAME_MS + 1;
+#else
                 m_FramesAgoACLooped = AE_MIN_FRAMES_BETWEEN_AC_LOOPS + 1;
+#endif
             }
         }
         break;
@@ -3840,13 +3848,33 @@ float CAEVehicleAudioEntity::GetVolForPlayerEngineSound(cVehicleParams &vp, Int1
     return Vol;
 }
 
+#if defined(GTA_FIXES)
+// A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The acceleration loop's end (a
+// gear change: the audio's gear goes up and CAutomobile::ProcessControl gives the car its gear-change jolt) is taken
+// while the loop plays its last AE_TIME_BEFORE_END_TO_STOP_ACC (120) ms, at most once every
+// AE_MIN_FRAMES_BETWEEN_AC_LOOPS (10) frames. Ten frames are 400 ms at 25 fps, longer than that window, so a loop's
+// end is one gear change; at 140 fps they are 71 ms, and the same end is taken twice, at 300 fps up to four times and
+// uncapped (~3,000 fps) eight times, each a jolt: an Infernus at full throttle pitched at up to 0.84 rad/s uncapped at
+// its change into 4th, against 0.10 at 30 fps. Here m_FramesAgoACLooped counts the game clock's milliseconds since the
+// loop's end, and the wait is AE_MIN_FRAMES_BETWEEN_AC_LOOPS frames of PC's 25 fps, AC_LOOP_FRAME_MS (40) each, so at
+// 25 fps nothing changes
+#endif
+
 Bool8 CAEVehicleAudioEntity::JustFinishedAccelerationLoop()
 {
+#if defined(GTA_FIXES)
+    if (m_FramesAgoACLooped < AE_MIN_FRAMES_BETWEEN_AC_LOOPS * AC_LOOP_FRAME_MS)
+    {
+        m_FramesAgoACLooped += (Int16)CTimer::GetTimeElapsedInMilliseconds();
+        return false;
+    }
+#else
     if (m_FramesAgoACLooped < AE_MIN_FRAMES_BETWEEN_AC_LOOPS)
     {
         m_FramesAgoACLooped++;
         return false;
     }
+#endif
 
     if (m_ACPlayPositionThisFrame < 0 || m_ACPlayPositionLastFrame < 0)
     {
