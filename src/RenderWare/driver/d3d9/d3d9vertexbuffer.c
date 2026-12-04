@@ -61,7 +61,7 @@ struct _rwD3D9DynamicVertexBuffer
     _rwD3D9DynamicVertexBuffer *next;
 };
 
-static RwUInt32 DefaultVBSize = 128 * 1024;
+static RwUInt32 DefaultVBSize = 128 * 1024; /* 128 KB */
 
 static _rwD3D9StrideEntry *StrideList;
 static RwFreeList *StrideFreeList;
