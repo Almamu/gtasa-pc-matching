@@ -1900,8 +1900,19 @@ void CPlane::DoPlaneGenerationAndRemoval()
                                 eventDanger.SetResponseTaskType(CTaskTypes::TASK_GROUP_FLEE_THREAT);
                                 pPedGroup->GetGroupIntelligence()->AddEvent(eventDanger);
                             }
+#if defined(GTA_FIXES)
+                            // Fix from SilentPatch (MIT, by Silent): in a mission during the riots, the player's
+                            // recruited homies ran off. The riot police Maverick picks a ped near the player to follow,
+                            // and a ped of a mission group, which the player's group is (CPlayerPed's constructor),
+                            // was told to flee it on its own, so the homie left the group. On a mission, a mission
+                            // group's ped (any ped with a group, here) isn't told to flee
+                            else if (!(pPedGroup && CTheScripts::IsPlayerOnAMission()) && !pVictimPed->IsPlayer() &&
+                                     pVictimPed->GetCharCreatedBy() != MISSION_CHAR &&
+                                     pVictimPed->GetPedType() != PEDTYPE_COP)
+#else
                             else if (!pVictimPed->IsPlayer() && pVictimPed->GetCharCreatedBy() != MISSION_CHAR &&
                                      pVictimPed->GetPedType() != PEDTYPE_COP)
+#endif
                             {
                                 CEventDanger eventDanger(pHeli, 200.0f);
                                 eventDanger.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_SMART_FLEE_ENTITY);
