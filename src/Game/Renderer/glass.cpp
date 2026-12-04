@@ -48,6 +48,9 @@ Int32 TempBufferVerticesStoredReflection;
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's glass.cpp has 38 of their 38 values as literals too, and no name is
 // known for them, so they stay numbers (#4452).
+// Its ints are Android's literals too: the shatter patterns' triangles as 6 floats each (CoorsWithTriangle[n * 6 + k]:
+// three x, y pairs) and their centres as 2, the render buffers' 6 indices and 3 vertices a quad half (the "- 7" and
+// "- 4" keep room for one more), alphas (64, 140) and the 500 ms fade in
 // The bare ints: the + 0 to + 5 subscripts are a triangle's corners and indices, aVec and Coors hold a window's
 // collision corners (a quad's 4, two triangles' 6), the random masks are spins and drifts around 0, and the alphas
 // and the fade-in's 500 milliseconds are one-off values.

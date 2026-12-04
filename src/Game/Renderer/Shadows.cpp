@@ -70,6 +70,9 @@ static RwImVertexIndex ShadowIndexList[SHADOW_INDEX_LIST_SIZE];
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's Shadows.cpp has 79 of their 87 values as literals too, and no name is
 // known for them, so they stay numbers (#4452).
+// Its ints are Android's literals too: shadow intensities (128, two thirds of the strength), the render buffers' 6
+// indices and 4 vertices a quad (and 3 indices a triangle of a fan), the four corners of a shadow's quad and the
+// lists' 10 points; vehicle status 4 is explained where it's tested
 
 void CShadows::Init()
 {

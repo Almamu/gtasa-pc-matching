@@ -100,6 +100,9 @@ static WeaponPickupDisplay aWeaponDisplay[54] = {
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's pickups.cpp has 94 of their 94 values as literals too, and no name is
 // known for them, so they stay numbers (#4452).
+// Its ints are Android's literals too: the pickups processed in 32 (or 6) batches a frame, the regeneration times by
+// pickup type (1.5 s to 6 minutes), the help message's and collection buffers' frame counts, the pad shake, a money
+// pickup's 1440000 ms a game day, and the glow's random colour and 8192 ms pulse
 
 void CPickups::Init()
 {

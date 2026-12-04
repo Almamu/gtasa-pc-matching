@@ -190,6 +190,9 @@ Int32 CAERadioTrackManager::m_nDJBanterIndexHistory[NUM_RADIO_STATIONS][RADIO_DJ
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's AERadioTrackManager.cpp has 23 of their 25 values as literals too, and
 // no name is known for them, so they stay numbers (#4452).
+// Its ints are Android's literals too: times in ms (a random start up to 5 minutes, the station name's 2.5 s, the
+// tracking periods), calendar arithmetic (12 months, 24 hours, 168 hours a week for the stats' timeouts) and the
+// station name's scale and place
 
 void CAERadioTrackManager::Service(int TrackPlayTime)
 {

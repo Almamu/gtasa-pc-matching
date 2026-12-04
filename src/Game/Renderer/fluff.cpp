@@ -72,6 +72,8 @@ int32 fluffUnreferencedWords[3];
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's fluff.cpp has 23 of their 23 values as literals too, and no name is
 // known for them, so they stay numbers (#4452).
+// Its ints are Android's literals too: the three distant planes' circuits (0x20000 ms a lap), the hours their lights
+// show, their 0x200 ms blink (offset by 350 and 200), the corona colours with full alpha, and the escalator steps' 8
 
 void CMovingThings::Init()
 {

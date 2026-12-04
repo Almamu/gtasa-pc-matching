@@ -122,6 +122,9 @@ Int8 WeatherTypesListDesert[WEATHER_LIST_LENGTH] = {
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's weather.cpp has 94 of their 94 values as literals too, and no name is
 // known for them, so they stay numbers (#4452).
+// Its ints are Android's literals too: random chances out of 256 or 65536 (lightning's 24 and 200), lightning's 20
+// frames at most and its pad shake, the hours the sun glare shows, the water fog's 95 percent, the twisters' 3, and
+// the wind variation's 1024 and 256 ms steps and table offsets
 
 void CWeather::Init()
 {

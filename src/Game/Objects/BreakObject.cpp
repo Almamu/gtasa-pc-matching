@@ -53,6 +53,8 @@ RwInt32 g_BreakablePlugin;
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's BreakObject.cpp has 39 of their 39 values as literals too, and no name
 // is known for them, so they stay numbers (#4452).
+// Its ints are the breakable plugin's format, as Android writes them: 3 floats a vertex and a material colour, 4 bytes
+// a prelit colour, 3 indices a triangle, and the fragments' random timer (256 to 288)
 
 void *BreakableConstructor(void *geom, RwInt32 offset, RwInt32 size)
 {
