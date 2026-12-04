@@ -26,6 +26,13 @@ of `StaticInitialise`, moves a voice's lines from each misspelt context (and VWM
 one is empty, as SilentPatch does; the special-ped name is "maccer" (a rename where SilentPatch adds an entry: no
 model is called macca).
 
-**Checked** with a headless probe — see the PR. The voices weren't heard: the headless build has no audio output.
+**Checked** with a headless probe (the Linux port with the side-by-side scene hook, built with `GTASA_FIXES` on and
+off), at a scene's start:
+- the models' voices: WMYSGRD (71) -1 without the fix, 203 (`VOICE_GEN_WMYSGRD`) with it; BMYPIMP (249) -1, 33
+  (`VOICE_GEN_BYMPI`); SBFYSTR (256) 93 (SBFYST's), 94; SWFYSTR (257) 125 (SWFYST's), 126; VBFYST2 (244) 141 in both;
+- the table: VBFYST2's `CHAT` 255 and `CHA` 0..4 without, `CHAT` 0..4 and `CHA` empty with; VWMOTR1's `MUGGED` empty
+  and `MUGGING` 118..120 without, the other way round with;
+- the special peds: no "maccer" entry without; with, slot 21, voice 23 (`VOICE_GNG_MACCER`), gang.
+The voices weren't heard: the headless build has no audio output.
 
 **Next.** #5007's list: the weather conversations.
