@@ -4344,7 +4344,7 @@ void CAutomobile::ProcessSwingingDoor(int32 index, eDoors DoorID)
                 // in that fix's units, the share of 2.0 of time step (1/25 s) the frame took
                 float fDrag = DotProduct(
                     m_vecMoveSpeed, BONNET_DRAG_MULT * (0.1f + CMaths::Sin(Door[BONNET].m_fAngle)) * GetMatrix().GetForward());
-                Door[BONNET].m_fAngVel += fDrag * (CTimer::GetTimeStep() / 2.0f);
+                Door[BONNET].m_fAngVel += SIMULATION_PER_FRAME(fDrag);
 #else
                 Door[BONNET].m_fAngVel += DotProduct(
                     m_vecMoveSpeed, BONNET_DRAG_MULT * (0.1f + CMaths::Sin(Door[BONNET].m_fAngle)) * GetMatrix().GetForward());
