@@ -17,9 +17,14 @@ typedef struct
     int Type;
 } tBeatInfoBeat;
 
+// the beats around the current one that GetBeatInfo gives: BEAT_WINDOW_HALF before it (the last at
+// BEAT_WINDOW_HALF - 1) and BEAT_WINDOW_HALF from it on. Real names unknown: Android has the literals
+#define BEAT_WINDOW_HALF 10  // real name unknown
+#define BEAT_WINDOW_SIZE (BEAT_WINDOW_HALF * 2)  // real name unknown
+
 typedef struct
 {
-    tBeatInfoBeat BeatWindow[20];
+    tBeatInfoBeat BeatWindow[BEAT_WINDOW_SIZE];
     int bBeatInfoPresent;
     int BeatTypeThisFrame;
     int BeatNumber;

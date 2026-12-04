@@ -4,11 +4,16 @@
 #include "IOPAudioRPC.h"
 #include "../Core/dma.h"
 
+// Android's (AEMP3TrackLoader.h): a track's most beats and streams, and a stream pack's base name's size
+#define MAX_TRACK_BEATS 1000
+#define MAX_TRACK_STREAMS 8
+#define STREAM_PACK_BASENAME_SIZE 9
+
 class CAEDataStream;
 
 typedef struct
 {
-    char BaseFilename[9];
+    char BaseFilename[STREAM_PACK_BASENAME_SIZE];
     unsigned int FileLSN;
 } tStreamPackFile;
 
@@ -28,8 +33,8 @@ typedef struct
 
 struct tTrackHeader
 {
-    tBeatInfoBeat BeatInfoList[1000];
-    tStream Streams[8];
+    tBeatInfoBeat BeatInfoList[MAX_TRACK_BEATS];
+    tStream Streams[MAX_TRACK_STREAMS];
     short NumStreams;
 };
 
