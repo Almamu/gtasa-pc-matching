@@ -28,136 +28,136 @@ RsEventStatus HandleKeyDown(RsKeyStatus *pKeyStatus)
         switch (c)
         {
         case rsESC:
-            CPad::TempKeyState.kESC = 255;
+            CPad::TempKeyState.kESC = PAD_BUTTON_DOWN;
             break;
         case rsINS:
-            CPad::TempKeyState.kINS = 255;
+            CPad::TempKeyState.kINS = PAD_BUTTON_DOWN;
             break;
         case rsDEL:
-            CPad::TempKeyState.kDEL = 255;
+            CPad::TempKeyState.kDEL = PAD_BUTTON_DOWN;
             break;
         case rsHOME:
-            CPad::TempKeyState.kHOME = 255;
+            CPad::TempKeyState.kHOME = PAD_BUTTON_DOWN;
             break;
         case rsEND:
-            CPad::TempKeyState.kEND = 255;
+            CPad::TempKeyState.kEND = PAD_BUTTON_DOWN;
             break;
         case rsPGUP:
-            CPad::TempKeyState.kPGUP = 255;
+            CPad::TempKeyState.kPGUP = PAD_BUTTON_DOWN;
             break;
         case rsPGDN:
-            CPad::TempKeyState.kPGDN = 255;
+            CPad::TempKeyState.kPGDN = PAD_BUTTON_DOWN;
             break;
         case rsUP:
-            CPad::TempKeyState.kUP = 255;
+            CPad::TempKeyState.kUP = PAD_BUTTON_DOWN;
             break;
         case rsDOWN:
-            CPad::TempKeyState.kDOWN = 255;
+            CPad::TempKeyState.kDOWN = PAD_BUTTON_DOWN;
             break;
         case rsLEFT:
-            CPad::TempKeyState.kLEFT = 255;
+            CPad::TempKeyState.kLEFT = PAD_BUTTON_DOWN;
             break;
         case rsRIGHT:
-            CPad::TempKeyState.kRIGHT = 255;
+            CPad::TempKeyState.kRIGHT = PAD_BUTTON_DOWN;
             break;
         case rsNUMLOCK:
-            CPad::TempKeyState.kNUMPAD_NUMLOCK = 255;
+            CPad::TempKeyState.kNUMPAD_NUMLOCK = PAD_BUTTON_DOWN;
             break;
         case rsNUMPAD_DOT:
-            CPad::TempKeyState.kNUMPAD_DOT = 255;
+            CPad::TempKeyState.kNUMPAD_DOT = PAD_BUTTON_DOWN;
             break;
         case rsNUMPAD_ONE:
-            CPad::TempKeyState.kNUMPAD_ONE = 255;
+            CPad::TempKeyState.kNUMPAD_ONE = PAD_BUTTON_DOWN;
             break;
         case rsNUMPAD_TWO:
-            CPad::TempKeyState.kNUMPAD_TWO = 255;
+            CPad::TempKeyState.kNUMPAD_TWO = PAD_BUTTON_DOWN;
             break;
         case rsNUMPAD_THREE:
-            CPad::TempKeyState.kNUMPAD_THREE = 255;
+            CPad::TempKeyState.kNUMPAD_THREE = PAD_BUTTON_DOWN;
             break;
         case rsNUMPAD_FOUR:
-            CPad::TempKeyState.kNUMPAD_FOUR = 255;
+            CPad::TempKeyState.kNUMPAD_FOUR = PAD_BUTTON_DOWN;
             break;
         case rsNUMPAD_FIVE:
-            CPad::TempKeyState.kNUMPAD_FIVE = 255;
+            CPad::TempKeyState.kNUMPAD_FIVE = PAD_BUTTON_DOWN;
             break;
         case rsNUMPAD_SIX:
-            CPad::TempKeyState.kNUMPAD_SIX = 255;
+            CPad::TempKeyState.kNUMPAD_SIX = PAD_BUTTON_DOWN;
             break;
         case rsNUMPAD_SEVEN:
-            CPad::TempKeyState.kNUMPAD_SEVEN = 255;
+            CPad::TempKeyState.kNUMPAD_SEVEN = PAD_BUTTON_DOWN;
             break;
         case rsNUMPAD_EIGHT:
-            CPad::TempKeyState.kNUMPAD_EIGHT = 255;
+            CPad::TempKeyState.kNUMPAD_EIGHT = PAD_BUTTON_DOWN;
             break;
         case rsNUMPAD_NINE:
-            CPad::TempKeyState.kNUMPAD_NINE = 255;
+            CPad::TempKeyState.kNUMPAD_NINE = PAD_BUTTON_DOWN;
             break;
         case rsNUMPAD_ZERO:
-            CPad::TempKeyState.kNUMPAD_ZERO = 255;
+            CPad::TempKeyState.kNUMPAD_ZERO = PAD_BUTTON_DOWN;
             break;
         case rsNUMPAD_FRW_SLASH:
-            CPad::TempKeyState.kNUMPAD_DIVIDE = 255;
+            CPad::TempKeyState.kNUMPAD_DIVIDE = PAD_BUTTON_DOWN;
             break;
         case rsNUMPAD_STAR:
-            CPad::TempKeyState.kNUMPAD_TIMES = 255;
+            CPad::TempKeyState.kNUMPAD_TIMES = PAD_BUTTON_DOWN;
             break;
         case rsNUMPAD_MINUS:
-            CPad::TempKeyState.kNUMPAD_MINUS = 255;
+            CPad::TempKeyState.kNUMPAD_MINUS = PAD_BUTTON_DOWN;
             break;
         case rsNUMPAD_ENTER:
-            CPad::TempKeyState.kNUMPAD_ENTER = 255;
+            CPad::TempKeyState.kNUMPAD_ENTER = PAD_BUTTON_DOWN;
             break;
         case rsNUMPAD_PLUS_SIGN:
-            CPad::TempKeyState.kNUMPAD_PLUS = 255;
+            CPad::TempKeyState.kNUMPAD_PLUS = PAD_BUTTON_DOWN;
             break;
         case rsENTER:
-            CPad::TempKeyState.kENTER = 255;
+            CPad::TempKeyState.kENTER = PAD_BUTTON_DOWN;
             break;
         case rsSCROLL_LOCK:
-            CPad::TempKeyState.kSCROLL_LOCK = 255;
+            CPad::TempKeyState.kSCROLL_LOCK = PAD_BUTTON_DOWN;
             break;
         case rsPAUSE_BREAK:
-            CPad::TempKeyState.kPAUSE_BREAK = 255;
+            CPad::TempKeyState.kPAUSE_BREAK = PAD_BUTTON_DOWN;
             break;
         case rsBACKSP:
-            CPad::TempKeyState.kBACKSP = 255;
+            CPad::TempKeyState.kBACKSP = PAD_BUTTON_DOWN;
             break;
         case rsTAB:
-            CPad::TempKeyState.kTAB = 255;
+            CPad::TempKeyState.kTAB = PAD_BUTTON_DOWN;
             break;
         case rsCAPSLK:
-            CPad::TempKeyState.kCAPSLK = 255;
+            CPad::TempKeyState.kCAPSLK = PAD_BUTTON_DOWN;
             break;
         case rsLSHIFT:
-            CPad::TempKeyState.kLSHIFT = 255;
+            CPad::TempKeyState.kLSHIFT = PAD_BUTTON_DOWN;
             break;
         case rsSHIFT:
-            CPad::TempKeyState.k98_SHIFT = 255;
+            CPad::TempKeyState.k98_SHIFT = PAD_BUTTON_DOWN;
             break;
         case rsRSHIFT:
-            CPad::TempKeyState.kRSHIFT = 255;
+            CPad::TempKeyState.kRSHIFT = PAD_BUTTON_DOWN;
             break;
         case rsLCTRL:
-            CPad::TempKeyState.kLCTRL = 255;
+            CPad::TempKeyState.kLCTRL = PAD_BUTTON_DOWN;
             break;
         case rsRCTRL:
-            CPad::TempKeyState.kRCTRL = 255;
+            CPad::TempKeyState.kRCTRL = PAD_BUTTON_DOWN;
             break;
         case rsLALT:
-            CPad::TempKeyState.kLALT = 255;
+            CPad::TempKeyState.kLALT = PAD_BUTTON_DOWN;
             break;
         case rsRALT:
-            CPad::TempKeyState.kRALT = 255;
+            CPad::TempKeyState.kRALT = PAD_BUTTON_DOWN;
             break;
         case rsLEFT_WINDOW_KEY:
-            CPad::TempKeyState.kLEFT_WINDOW_KEY = 255;
+            CPad::TempKeyState.kLEFT_WINDOW_KEY = PAD_BUTTON_DOWN;
             break;
         case rsRIGHT_WINDOW_KEY:
-            CPad::TempKeyState.kRIGHT_WINDOW_KEY = 255;
+            CPad::TempKeyState.kRIGHT_WINDOW_KEY = PAD_BUTTON_DOWN;
             break;
         case rsRIGHT_CLICK_MENU:
-            CPad::TempKeyState.kWINDOW_RIGHT_CLICK_KEY = 255;
+            CPad::TempKeyState.kWINDOW_RIGHT_CLICK_KEY = PAD_BUTTON_DOWN;
             break;
         case rsF1:
         case rsF2:
@@ -171,11 +171,11 @@ RsEventStatus HandleKeyDown(RsKeyStatus *pKeyStatus)
         case rsF10:
         case rsF11:
         case rsF12:
-            CPad::TempKeyState.kFunc[c - rsF1] = 255;
+            CPad::TempKeyState.kFunc[c - rsF1] = PAD_BUTTON_DOWN;
             break;
         default:
             if (c < 255)
-                CPad::TempKeyState.kAscii[c] = 255;
+                CPad::TempKeyState.kAscii[c] = PAD_BUTTON_DOWN;
             break;
         }
 
@@ -223,82 +223,82 @@ RsEventStatus HandleKeyDown(RsKeyStatus *pKeyStatus)
             }
             if (c == 'Z')
             {
-                pad1->PCTempKeyState.LeftShoulder1 = 255;
+                pad1->PCTempKeyState.LeftShoulder1 = PAD_BUTTON_DOWN;
                 return rsEVENTPROCESSED;
             }
             if (c == 'X')
             {
-                pad1->PCTempKeyState.LeftShoulder2 = 255;
+                pad1->PCTempKeyState.LeftShoulder2 = PAD_BUTTON_DOWN;
                 return rsEVENTPROCESSED;
             }
             if (c == 'C')
             {
-                pad1->PCTempKeyState.RightShoulder1 = 255;
+                pad1->PCTempKeyState.RightShoulder1 = PAD_BUTTON_DOWN;
                 return rsEVENTPROCESSED;
             }
             if (c == 'V')
             {
-                pad1->PCTempKeyState.RightShoulder2 = 255;
+                pad1->PCTempKeyState.RightShoulder2 = PAD_BUTTON_DOWN;
                 return rsEVENTPROCESSED;
             }
             if (c == 'O')
             {
-                pad1->PCTempKeyState.DPadUp = 255;
+                pad1->PCTempKeyState.DPadUp = PAD_BUTTON_DOWN;
                 return rsEVENTPROCESSED;
             }
             if (c == 'L')
             {
-                pad1->PCTempKeyState.DPadDown = 255;
+                pad1->PCTempKeyState.DPadDown = PAD_BUTTON_DOWN;
                 return rsEVENTPROCESSED;
             }
             if (c == 'K')
             {
-                pad1->PCTempKeyState.DPadLeft = 255;
+                pad1->PCTempKeyState.DPadLeft = PAD_BUTTON_DOWN;
                 return rsEVENTPROCESSED;
             }
             if (c == ';')
             {
-                pad1->PCTempKeyState.DPadRight = 255;
+                pad1->PCTempKeyState.DPadRight = PAD_BUTTON_DOWN;
                 return rsEVENTPROCESSED;
             }
             if (c == 'B')
             {
-                pad1->PCTempKeyState.Start = 255;
+                pad1->PCTempKeyState.Start = PAD_BUTTON_DOWN;
                 return rsEVENTPROCESSED;
             }
             if (c == 'N')
             {
-                pad1->PCTempKeyState.Select = 255;
+                pad1->PCTempKeyState.Select = PAD_BUTTON_DOWN;
                 return rsEVENTPROCESSED;
             }
             if (c == 'M')
             {
-                pad1->PCTempKeyState.ButtonSquare = 255;
+                pad1->PCTempKeyState.ButtonSquare = PAD_BUTTON_DOWN;
                 return rsEVENTPROCESSED;
             }
             if (c == ',')
             {
-                pad1->PCTempKeyState.ButtonTriangle = 255;
+                pad1->PCTempKeyState.ButtonTriangle = PAD_BUTTON_DOWN;
                 return rsEVENTPROCESSED;
             }
             if (c == '.')
             {
-                pad1->PCTempKeyState.ButtonCross = 255;
+                pad1->PCTempKeyState.ButtonCross = PAD_BUTTON_DOWN;
                 return rsEVENTPROCESSED;
             }
             if (c == '/')
             {
-                pad1->PCTempKeyState.ButtonCircle = 255;
+                pad1->PCTempKeyState.ButtonCircle = PAD_BUTTON_DOWN;
                 return rsEVENTPROCESSED;
             }
             if (c == rsRSHIFT)
             {
-                pad1->PCTempKeyState.ShockButtonL = 255;
+                pad1->PCTempKeyState.ShockButtonL = PAD_BUTTON_DOWN;
                 return rsEVENTPROCESSED;
             }
             if (c == rsRCTRL)
             {
-                pad1->PCTempKeyState.ShockButtonR = 255;
+                pad1->PCTempKeyState.ShockButtonR = PAD_BUTTON_DOWN;
                 return rsEVENTPROCESSED;
             }
         }

@@ -478,6 +478,15 @@ CVehicle::~CVehicle()
     UInt16 passenger_loop;
 
     CReplay::RecordVehicleDeleted(this);
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): a deleted vehicle leaves the list of vehicles of interest. The player's
+    // last vehicles stay in CCarCtrl's apCarsToKeep for a while (RegisterVehicleOfInterest, from CPlayerPed), and PC
+    // takes a vehicle out of it only where CWorld::ClearExcitingStuffFromArea and the scripts delete one; deleted any
+    // other way (the streamer, a wreck's clean-up), its pointer stays, a new vehicle made in its pool slot is
+    // "interesting" too, and the next mission's ClearExcitingStuffFromArea stores that random car in an impound garage
+    // over the player's
+    CCarCtrl::RemoveFromInterestingVehicleList(this);
+#endif
 
     CarAlarmState = 0;
 
