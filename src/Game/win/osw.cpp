@@ -561,9 +561,22 @@ RwImage *psGrabScreen(RwCamera *camera)
 
             locked.pBits = (RwUInt8 *)locked.pBits + locked.Pitch;
         }
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): the copy of the front buffer is unlocked and released. PC returns
+        // with the surface still locked and never releases it, so every grab (a photo with the camera, the gallery's
+        // JPegCompressScreen; a screenshot, RwGrabScreen) leaked a system-memory surface of the display mode's size
+        // (8 MB at 1920x1080)
+        surface->UnlockRect();
+        surface->Release();
+#endif
         return image;
     }
 
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): released when there's no image too
+    surface->UnlockRect();
+    surface->Release();
+#endif
     return NULL;
 }
 

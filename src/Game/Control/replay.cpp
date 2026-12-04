@@ -801,6 +801,18 @@ CPed *CReplay::DealWithNewPedPacket(CPacketNewPed *pPacket, bool bPlayer, CPacke
                 pPed = new (PedIndex << POOL_INDEX_SHIFT) CPlayerPed(0, true);
                 RestorePlayerClothes(pPed->GetPlayerData()->m_pClothes, pClothes);
                 CClothes::RebuildPlayer((CPlayerPed *)pPed, true);
+#if defined(GTA_FIXES)
+                // Fix from SilentPatch (MIT, by Silent): a replay of CJ with another body type crashed. The replay's
+                // CJ moves with the motion group it recorded (fat, muscular or normal), but RebuildPlayer streams in
+                // only the one that today's fat and muscle stats ask for, so the recorded group's animations may not
+                // be loaded. Both body types' animation blocks are loaded here; rebuilding the player after the replay
+                // (FinishPlayback) lets the one he doesn't use go again
+                CStreaming::RequestAnimations(CAnimManager::GetAnimationBlockIndex("fat"),
+                                              STRFLAG_DONTDELETE | STRFLAG_PRIORITY_LOAD);
+                CStreaming::RequestAnimations(CAnimManager::GetAnimationBlockIndex("muscular"),
+                                              STRFLAG_DONTDELETE | STRFLAG_PRIORITY_LOAD);
+                CStreaming::LoadAllRequestedModels(true);
+#endif
             }
             else
             {
@@ -1848,6 +1860,14 @@ void CReplay::FinishPlayback()
     if (Mode == REPLAY_MODE_PLAYBACK)
     {
         RestoreStuffFromMem();
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): a cutscene after a replay of CJ in other clothes crashed. The replay's
+        // CJ is rebuilt (DealWithNewPedPacket) into the player model that every player ped shares, with the replay's
+        // clothes and body, and gOldClothesState records that build; RestoreStuffFromMem gives the real CJ back
+        // without rebuilding it, so the model and the record no longer match his clothes. He's rebuilt here from his
+        // own clothes and today's stats, which also lets the motion group animations he doesn't use go
+        CClothes::RebuildPlayer(FindPlayerPed(), false);
+#endif
         Mode = REPLAY_MODE_RECORD;
         if (bLoadSceneAfterPlayback)
         {
