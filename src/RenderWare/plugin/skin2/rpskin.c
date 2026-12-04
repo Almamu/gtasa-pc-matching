@@ -8,6 +8,10 @@
 #include "d3d9/skind3d9.h"
 #include "d3d9/skind3d9plain.h"
 
+/* The numbers left in this file: `+ 15` and `& ~15` align the matrices to 16 bytes (for the SSE skinning), a bone
+   index is a byte of the packed indices (>> j * 8), the stream skips 3 RwInt32s, and the free list's 20 is its block
+   size (#4452) */
+
 /* The file's RCS id, which the exe holds with these bytes */
 static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/plugin/skin2/rpskin.c#1 $";
 
