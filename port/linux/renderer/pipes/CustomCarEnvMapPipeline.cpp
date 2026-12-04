@@ -234,6 +234,12 @@ void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *ob
     const RwUInt32 geometryFlags = RpGeometryGetFlags(RpAtomicGetGeometry(atomic));
     const bool bNoExtraPasses = (CVisibilityPlugins::GetAtomicId(atomic) &
                                  (VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES_LOD | VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES)) != 0;
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): blown-up vehicles get no specular pass, as PC's pipeline under GTA_FIXES
+    // (src/Game/Pipes/MBR/CustomCarEnvMapPipeline.cpp has the cause)
+    const bool bScorched = (CVisibilityPlugins::GetAtomicId(atomic) & VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES) &&
+                           !(RpLightGetFlags(pDirect) & rpLIGHTLIGHTATOMICS);
+#endif
     // PC D3D9: D3DRS_LIGHTING, which the node's lighting callback set. Unlit and not prelit, the meshes drew black
     // (TFACTOR 0xFF000000): RWMBR's mesh draw does the same
     const RwBool lighting = PortPipeLightingEnabled();
@@ -255,6 +261,10 @@ void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *ob
             bSpecMap = (passMask >> 2) & 1;
         else
             bSpecMap = (passMask & CARFX_SPECMAP_PASS_BIT) && !bNoExtraPasses;
+#if defined(GTA_FIXES)
+        if (bScorched)
+            bSpecMap = false;
+#endif
 
         if (bSpecMap && lighting)
         {

@@ -615,6 +615,17 @@ void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *ob
     const RwUInt32 geometryFlags = RpGeometryGetFlags(RpAtomicGetGeometry(atomic));
     const bool bNoExtraPasses = (CVisibilityPlugins::GetAtomicId(atomic) &
                                  (VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES_LOD | VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES)) != 0;
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): blown-up vehicles are coloured right and don't shine. A wreck's atomics
+    // have VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES (BlowUpCar) and RenderOneNonRoad draws it scorched, with the directional
+    // light off (WorldReplaceNormalLightsWithScorched). bNoExtraPasses keeps the environment maps off it, but at
+    // Visual FX quality High and up the specular pass below ignores it, and its light (ambient 0.75, diffuse 0.25:
+    // CClouds::RenderHorizon) lit the wreck's specular materials far above the scorched darkness and made them shine.
+    // A scorched wreck gets no specular pass either. (SilentPatch also skips the two environment map passes there,
+    // which bNoExtraPasses already does in this source.)
+    const bool bScorched = (CVisibilityPlugins::GetAtomicId(atomic) & VEHICLE_ATOMIC_PIPE_NO_EXTRA_PASSES) &&
+                           !(RpLightGetFlags(pDirect) & rpLIGHTLIGHTATOMICS);
+#endif
 
     _rwD3D9EnableClippingIfNeeded(atomic, type);
 
@@ -664,6 +675,10 @@ void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *ob
             bSpecMap = (passMask >> 2) & 1;
         else
             bSpecMap = (passMask & CARFX_SPECMAP_PASS_BIT) && !bNoExtraPasses;
+#if defined(GTA_FIXES)
+        if (bScorched)
+            bSpecMap = false;
+#endif
 
         if (bSpecMap && lighting)
         {
