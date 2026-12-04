@@ -414,6 +414,8 @@ if(GLESV2_FOUND)
 else()
   set(RENDERER_OBJECTS)
   set(RENDER_SOURCE stubs/render_null.cpp)
+  # an SDL2 window with no GL context (macOS has no GL ES: its null build's window, docs/macos-port.md)
+  set_property(SOURCE platform/window_sdl2.cpp APPEND PROPERTY COMPILE_DEFINITIONS GTASA_PORT_RENDERER_NULL)
   message(STATUS "Linux port: renderer null")
 endif()
 

@@ -4,14 +4,21 @@
 # load), it must get to the data-folder check and exit with its message, not crash.
 #
 # Separate from verify.yml, whose `gates` stays the one required check: this runs on pull requests that touch the
-# port, and by hand. It needs no secrets, and no game files: the SDK headers the port compiles against (RenderWare,
+# port or src/, and by hand. It needs no secrets, and no game files: the SDK headers the port compiles against (RenderWare,
 # EAX, DirectX) come from the public toolchain zip (as in .github/actions/toolchain), checked against
 # tools/deps-zip.sha256.
 name: macos-port
 
 on:
-  # manual only while the macOS port is on hold (user, 2026-12-01): the Linux port and the renderer options come
-  # first. Put the pull_request trigger back (paths port/**, this file) when macOS work resumes (#4657)
+  # on pull requests touching the port or the code it compiles, again since macOS work resumed (user, 2026-12-04;
+  # #4664): GitHub's macOS runners are free now the repository is public
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'port/**'
+      - 'src/**'
+      - 'thirdparty/**'
+      - '.github/workflows/macos-port.yml'
   workflow_dispatch:
 
 permissions:

@@ -36,6 +36,13 @@ SDL_Window *window;
 // the selection window's display (#4686), and whether the renderer draws with Vulkan (a window made for it)
 int chosenDisplay;
 bool vulkanWindow;
+// the null renderer's build (no GL ES 2, GTASA_PORT_RENDERER_NULL): a window with no GL context, which draws nothing.
+// macOS has no GL ES at all, so its null build's window can only be this one (docs/macos-port.md)
+#if defined(GTASA_PORT_RENDERER_NULL)
+const bool plainWindow = true;
+#else
+const bool plainWindow = false;
+#endif
 SDL_GLContext context;
 bool windowFullScreen;
 int wheelSinceRead;
@@ -517,7 +524,7 @@ SDL_Window *MakeWindow(const char *title, int width, int height, bool fullScreen
     if (vulkanWindow)
         // the Vulkan backend's (#4685, #4687): its surface on the window, made by the backend
         flags |= SDL_WINDOW_VULKAN;
-    else {
+    else if (!plainWindow) {
         SDL_GL_ResetAttributes();
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 2);
@@ -787,6 +794,14 @@ void *PortWindowCreate(const char *title, int width, int height, bool fullScreen
 {
     lastError.clear();
     windowFullScreen = fullScreen;
+    if (plainWindow) {
+        window = MakeWindow(title, width, height, fullScreen, false);
+        if (!window) {
+            lastError = std::string("SDL_CreateWindow: ") + SDL_GetError();
+            fprintf(stderr, "%s\n", lastError.c_str());
+        }
+        return window;
+    }
     if (vulkanWindow) {
         window = MakeWindow(title, width, height, fullScreen, true);
         if (!window) {
@@ -1175,7 +1190,9 @@ void PortWindowGetDrawableSize(int *width, int *height)
         return;
     }
 #endif
-    if (window)
+    if (window && plainWindow)
+        SDL_GetWindowSizeInPixels(window, width, height);
+    else if (window)
         SDL_GL_GetDrawableSize(window, width, height);
 }
 
