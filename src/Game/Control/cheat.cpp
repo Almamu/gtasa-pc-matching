@@ -46,6 +46,16 @@
 #include <string.h>
 #include "../Core/ModelIds.h"
 
+#if defined(GTA_FIXES)
+// Fix from SilentPatch (MIT, by Silent): the weapon cheats give the knife, the chainsaw, the katana and the parachute 1
+// round, as they give the knuckles and the bat. PC gives them 0, and a weapon slot with no ammo counts as empty to
+// CPickup::Update (unless its group shares ammo), so walking into another melee weapon's pickup swapped the cheat's
+// weapon for it without asking
+#define CHEAT_MELEE_AMMO 1
+#else
+#define CHEAT_MELEE_AMMO 0
+#endif
+
 // Android's definitions (its cheat.cpp:52-55), in its order, for the original's .bss (969110-969194). Under the
 // precompiled header the plain ones come out last touched first: m_CheatString (969110), then m_aCheatsActive (969130),
 // which cheat.h's inlines touch first. The two with a zero initialiser follow in definition order, m_bHasPlayerCheated
@@ -395,7 +405,7 @@ void CCheat::WeaponCheat2()
 
     CStreaming::LoadAllRequestedModels(false);
 
-    FindPlayerPed()->GiveWeapon(WEAPONTYPE_KNIFE, 0, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_KNIFE, CHEAT_MELEE_AMMO, true);
     FindPlayerPed()->GiveWeapon(WEAPONTYPE_GRENADE, CHEAT_GRENADE_AMMO, true);
     FindPlayerPed()->GiveWeapon(WEAPONTYPE_DESERT_EAGLE, CHEAT_DESERT_EAGLE_AMMO, true);
     FindPlayerPed()->GiveWeapon(WEAPONTYPE_SAWNOFF_SHOTGUN, CHEAT_SAWNOFF_SHOTGUN_AMMO, true);
@@ -407,7 +417,7 @@ void CCheat::WeaponCheat2()
 
     if (FindPlayerPed(1))
     {
-        FindPlayerPed(1)->GiveWeapon(WEAPONTYPE_KNIFE, 0, true);
+        FindPlayerPed(1)->GiveWeapon(WEAPONTYPE_KNIFE, CHEAT_MELEE_AMMO, true);
         FindPlayerPed(1)->GiveWeapon(WEAPONTYPE_GRENADE, CHEAT_GRENADE_AMMO, true);
         FindPlayerPed(1)->GiveWeapon(WEAPONTYPE_DESERT_EAGLE, CHEAT_DESERT_EAGLE_AMMO, true);
         FindPlayerPed(1)->GiveWeapon(WEAPONTYPE_SAWNOFF_SHOTGUN, CHEAT_SAWNOFF_SHOTGUN_AMMO, true);
@@ -442,7 +452,7 @@ void CCheat::WeaponCheat3()
 
     CStreaming::LoadAllRequestedModels(false);
 
-    FindPlayerPed()->GiveWeapon(WEAPONTYPE_CHAINSAW, 0, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_CHAINSAW, CHEAT_MELEE_AMMO, true);
     FindPlayerPed()->GiveWeapon(WEAPONTYPE_REMOTE_SATCHEL_CHARGE, CHEAT_SATCHEL_CHARGE_AMMO, true);
     FindPlayerPed()->GiveWeapon(WEAPONTYPE_PISTOL_SILENCED, CHEAT_PISTOL_SILENCED_AMMO, true);
     FindPlayerPed()->GiveWeapon(WEAPONTYPE_SPAS12_SHOTGUN, CHEAT_SPAS12_SHOTGUN_AMMO, true);
@@ -452,7 +462,7 @@ void CCheat::WeaponCheat3()
 
     if (FindPlayerPed(1))
     {
-        FindPlayerPed(1)->GiveWeapon(WEAPONTYPE_CHAINSAW, 0, true);
+        FindPlayerPed(1)->GiveWeapon(WEAPONTYPE_CHAINSAW, CHEAT_MELEE_AMMO, true);
         FindPlayerPed(1)->GiveWeapon(WEAPONTYPE_REMOTE_SATCHEL_CHARGE, CHEAT_SATCHEL_CHARGE_AMMO, true);
         FindPlayerPed(1)->GiveWeapon(WEAPONTYPE_PISTOL_SILENCED, CHEAT_PISTOL_SILENCED_AMMO, true);
         FindPlayerPed(1)->GiveWeapon(WEAPONTYPE_SPAS12_SHOTGUN, CHEAT_SPAS12_SHOTGUN_AMMO, true);
@@ -936,7 +946,7 @@ void CCheat::NinjaCheat()
         CStreaming::RequestModel(MODEL_KATANA, STRFLAG_DONTDELETE);
         CStreaming::LoadAllRequestedModels(false);
 
-        FindPlayerPed()->GiveWeapon(WEAPONTYPE_KATANA, 0, true);
+        FindPlayerPed()->GiveWeapon(WEAPONTYPE_KATANA, CHEAT_MELEE_AMMO, true);
         FindPlayerPed()->SetCurrentWeapon(WEAPONTYPE_KATANA);
     }
     else
@@ -1044,7 +1054,7 @@ void CCheat::ParachuteCheat()
     CStreaming::RequestModel(MODEL_GUN_PARA, STRFLAG_DONTDELETE);
     CStreaming::LoadAllRequestedModels(false);
 
-    FindPlayerPed()->GiveWeapon(WEAPONTYPE_PARACHUTE, 0, true);
+    FindPlayerPed()->GiveWeapon(WEAPONTYPE_PARACHUTE, CHEAT_MELEE_AMMO, true);
     FindPlayerPed()->SetCurrentWeapon(WEAPONTYPE_PARACHUTE);
 }
 
