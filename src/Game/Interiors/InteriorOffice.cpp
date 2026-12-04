@@ -6,6 +6,10 @@
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
+// The numbers left bare in this file (#4452) are Android's literals too: directions 0 to 3 (`(dir + 2) & 3` the
+// opposite one), percentage rolls out of GetRandomNumberInRange(0, 100), and the layout in tiles (a 3-tile margin
+// from the walls, a desk quad's 6 by 6 tiles with its walkway round it, the doorway's 4)
+
 int32 Interior_c::Office_PlaceEdgeFillers(int32 type, int32 x, int32 y, int32 dir, int32 wall)
 {
     static bool8 placedWater = false;
@@ -164,7 +168,7 @@ int32 Interior_c::Office_PlaceDesk(int32 tileX, int32 tileY, int32 dir, int32 pe
             posX += 0.5f;
         }
 
-        AddInteriorInfo(6, posX, posY, (furnDir + 2) & 3, pChairEntity);
+        AddInteriorInfo(INTINFO_DESK, posX, posY, (furnDir + 2) & 3, pChairEntity);
 
         SetTilesStatus(bSideChairX, bSideChairY, 1, 1, TILE_RESERVED, true);
 

@@ -27,6 +27,13 @@ enum
 #define PED_SPEECH_PLAYER_SLOT 5  // real name unknown
 #define PED_SPEECH_PHRASE_MEMORY_SIZE 150  // real name unknown
 #define PED_CONVERSATION_MAX_LENGTH 4  // real name unknown
+// the variations GetSoundAndBankIDs tries against s_PhraseMemory before it takes the one said longest ago
+#define PED_SPEECH_MAX_PHRASE_TRIES 20  // real name unknown
+// the pain contexts, CONTEXT_GLOBAL_PAIN_COUGH up to CONTEXT_GLOBAL_PAIN_END (GlobalSpeechContexts.h, which this
+// header doesn't include): m_NextTimeCanSayPain's size
+#define PED_SPEECH_NUM_PAIN_CONTEXTS 19  // real name unknown
+// how far from the camera (squared, 40 m) a ped still speaks (AddSayEvent) or starts a conversation
+#define PED_SPEECH_MAX_DIST_SQR 1600.0f  // real name unknown
 
 class CAEPedSpeechAudioEntity;
 
@@ -137,7 +144,7 @@ public:
     Int16 m_PedSpeechSlotID;
     float m_fEventVolume;
     Int16 m_LastUsedGlobalSpeechContext;
-    UInt32 m_NextTimeCanSayPain[19];
+    UInt32 m_NextTimeCanSayPain[PED_SPEECH_NUM_PAIN_CONTEXTS];
     CAEPedSpeechAudioEntity();
     ~CAEPedSpeechAudioEntity() {}
     void AddAudioEvent(tAudioEvent);

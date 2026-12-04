@@ -2433,8 +2433,16 @@ void CTaskSimpleUseGun::SetMoveAnim(CPed *pPed)
         if (m_pWeaponInfo->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM))
         {
             pPed->SetMoveState(PEDMOVE_STILL);
+#if defined(GTA_FIXES)
+            // Fix from SilentPatch (MIT, by Silent): cops don't hold a one-handed gun tilted like a gangster (by
+            // iFarbod). PC gave the gang stance to gangs 1 to 9 and the cops; the ten gangs, the dealers and the
+            // criminals get it, as SilentPatch has it (CTaskSimpleGunControl::ProcessPed has the same test)
+            if ((pPed->GetPedType() >= PEDTYPE_GANG1 && pPed->GetPedType() <= PEDTYPE_DEALER) ||
+                pPed->GetPedType() == PEDTYPE_CRIMINAL)
+#else
             if ((pPed->GetPedType() >= PEDTYPE_GANG1 && pPed->GetPedType() <= PEDTYPE_GANG9) ||
                 pPed->GetPedType() == PEDTYPE_COP)
+#endif
                 pAnimStance = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED,
                                                            ANIM_STD_GANG_WEAPON_IDLE, 4.0f);
             else
@@ -2962,8 +2970,16 @@ bool CTaskSimpleGunControl::ProcessPed(CPed *pPed)
         }
     }
     pTaskUseGun = pPed->GetPedIntelligence()->GetTaskUseGun();
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): cops don't hold a one-handed gun tilted like a gangster (by iFarbod).
+    // The gang stance (ANIM_STD_GANG_WEAPON_IDLE) goes to the ten gangs, the dealers and, standing still with a gun
+    // aimed with the arm, the criminals, where PC had gangs 1 to 9 and the cops (as in CTaskSimpleUseGun::SetMoveAnim)
+    if ((pPed->GetPedType() >= PEDTYPE_GANG1 && pPed->GetPedType() <= PEDTYPE_DEALER) ||
+        (pPed->GetPedType() == PEDTYPE_CRIMINAL && pPed->GetMoveState() == PEDMOVE_STILL &&
+#else
     if ((pPed->GetPedType() >= PEDTYPE_GANG1 && pPed->GetPedType() <= PEDTYPE_GANG9) ||
         (pPed->GetPedType() == PEDTYPE_COP && pPed->GetMoveState() == PEDMOVE_STILL &&
+#endif
          pPed->m_eMoveStateAnim == PEDMOVE_STILL && pTaskUseGun && pTaskUseGun->GetWeaponInfo() &&
          pTaskUseGun->GetWeaponInfo()->IsWeaponFlagSet(WEAPONINFO_AIMWITHARM)))
     {
