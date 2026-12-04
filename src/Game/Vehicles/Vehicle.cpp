@@ -1648,7 +1648,7 @@ void CVehicle::InflictDamage(CEntity *pInflictor, eWeaponType WeaponUsed, float 
             {
                 if (GetBaseVehicleType() == VEHICLE_TYPE_CAR)
                 {
-                    ((CAutomobile *)this)->Damage.SetEngineStatus(225);
+                    ((CAutomobile *)this)->Damage.SetEngineStatus(DT_ENGINE_ON_FIRE);
                     ((CAutomobile *)this)->pEntityThatSetUsOnFire = pInflictor;
                     if (pInflictor)
                         REGREF(pInflictor, &((CAutomobile *)this)->pEntityThatSetUsOnFire);
@@ -2356,8 +2356,8 @@ void CVehicle::ExtinguishCarFire()
 
     if (GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {
-        if (((CAutomobile *)this)->Damage.GetEngineStatus() >= 225)
-            ((CAutomobile *)this)->Damage.SetEngineStatus(215);
+        if (((CAutomobile *)this)->Damage.GetEngineStatus() >= DT_ENGINE_ON_FIRE)
+            ((CAutomobile *)this)->Damage.SetEngineStatus(DT_ENGINE_FIRE_OUT);
         ((CAutomobile *)this)->m_BlowUpTimer = 0.0f;
     }
 }
