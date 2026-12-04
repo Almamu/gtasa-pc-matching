@@ -8,10 +8,16 @@ artists and the AmmuNation vendor now say their dialogue lines when CJ spooks th
 lines against Los Santos Vagos, Triads, San Fierro Rifa, and Da Nang Boys", "restored several incorrectly assigned CJ's
 voice lines for stealing cars from women", "FAM3 voice lines reacting to the player attacking him are now properly
 assigned", "LAPDM1 voice lines for arresting criminals are now properly assigned" and "hostile gangsters now play extra
-taunt lines towards CJ when attacking him". They're one PR because all but
+taunt lines towards CJ when attacking him" and "CJ now cheers after taking over certain districts". They're one PR because all but
 three small ones are the same start-up fix-up of the speech tables.
 
 **Cause, in our source and data.**
+- *Turf cheers.* `CGangWars::CheerVictory` has the nearest member of CJ's group say `CONTEXT_GLOBAL_TAKE_TURF_*` for
+  the district just taken, but those contexts are mapped for no ped type (`gSpeechContextLookup`'s row all -1), and
+  the lines are CJ's (`CONTEXT_PLY_TAKE_TURF_*`, recorded in one mood). It also tells the districts apart by the zone's
+  info label (GAN1, LIND1a, ... in info.zon), where the names it tests (GAN, LIND, ...) are the text labels. SilentPatch
+  has CJ say it (444059), compares the text labels (the twelve `stricmp` calls from 44408b) and adds the player
+  mappings.
 - *BMYPIMP, WMYSGRD.* `CFileLoader::LoadPedObject` looks peds.ide's voice names up with
   `CAEPedSpeechAudioEntity::GetVoice`, whose gen table spells two of them otherwise: peds.ide's `VOICE_GEN_BMYPI` is
   `VOICE_GEN_BYMPI` there, `VOICE_GEN_WMYSGRAD` is `VOICE_GEN_WMYSGRD`. The lookups fail (-1): no voice. SilentPatch
@@ -52,7 +58,8 @@ corrects the SBFYSTR/SWFYSTR line before the lookup; the special-ped name is "ma
 adds an entry: no model is called macca); `CAEPedSpeechAudioEntity::FixSpeechLookups`, called at the end of
 `StaticInitialise`, does the moves and mappings above with SilentPatch's conditions (so it's idempotent);
 `DoGangAbuseSpeech` has the Vagos case; `DoGangAttackSpeech` says `CONTEXT_GLOBAL_ATTACK_PLAYER` when the target is
-the player. SilentPatch's `SHOOT_GENERIC` mappings, which it adds only for mods
+the player; `CheerVictory` (duplicated under the switch, the original intact in `#else`) has CJ cheer and compares
+`TextLabel`, with the twelve player mappings added in `FixSpeechLookups`. SilentPatch's `SHOOT_GENERIC` mappings, which it adds only for mods
 ("currently unused"), aren't taken.
 
 **Checked** with a headless probe (the Linux port with the side-by-side scene hook, built with `GTASA_FIXES` on and
@@ -65,6 +72,6 @@ off), at a scene's start:
 - the mappings: the Triad, Rifa and Da Nang taunts' gang entries -1 without, 67, 66 and 109 with; `CONV_IGNORED` and
   `GUN_RUN`'s girlfriend entries -1, 9 and 107;
 - the special peds: no "maccer" entry without; with, slot 21, voice 23 (`VOICE_GNG_MACCER`), gang.
-The Vagos and attack taunts by reading only. Nothing was heard: the headless build has no audio output.
+The Vagos and attack taunts and the turf cheers by reading only (the mappings and labels read with a script). Nothing was heard: the headless build has no audio output.
 
 **Next.** #5007's list: the weather conversations (its own PR).

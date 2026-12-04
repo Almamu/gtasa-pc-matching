@@ -604,7 +604,8 @@ Int16 CAEPedSpeechAudioEntity::GetAudioPedType(char *pString)
 //   JACKING_CAR_FEM. Gangs: FAM3's under ATTACK_PLAYER_LIKE instead of ATTACK_BY_PLAYER_LIKE. Cops: LAPDM1's arrest
 //   lines under ARREST_CRIMINAL instead of ARREST_CRIM.
 // - Global contexts with no line for a ped type though its table has them (gSpeechContextLookup's -1): the girlfriends'
-//   and shopkeepers' conversation lines, and the gangs' taunts at the Triads, the Rifa and the Da Nang Boys
+//   and shopkeepers' conversation lines, CJ's cheers for a district taken in a gang war (CGangWars::CheerVictory), and
+//   the gangs' taunts at the Triads, the Rifa and the Da Nang Boys
 template <typename T, int32 NumVoices>
 static void MoveSpeechContext(T (*pLookup)[NumVoices][2], int32 Voice, int32 From, int32 To, T NoSound)
 {
@@ -671,6 +672,21 @@ void CAEPedSpeechAudioEntity::FixSpeechLookups()
     SetSpecificSpeechContext(CONTEXT_GLOBAL_SHOCKED, PED_TYPE_GIRLFRIEND, CONTEXT_GFD_SHOCKED);
     SetSpecificSpeechContext(CONTEXT_GLOBAL_TRAPPED, PED_TYPE_GIRLFRIEND, CONTEXT_GFD_TRAPPED);
     SetSpecificSpeechContext(CONTEXT_GLOBAL_GUN_RUN, PED_TYPE_GIRLFRIEND, CONTEXT_GFD_GUN_RUN);
+
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_TAKE_TURF_LAS_COLINAS, PED_TYPE_PLAYER, CONTEXT_PLY_TAKE_TURF_LAS_COLINAS);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_TAKE_TURF_LOS_FLORES, PED_TYPE_PLAYER, CONTEXT_PLY_TAKE_TURF_LOS_FLORES);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_TAKE_TURF_EAST_BEACH, PED_TYPE_PLAYER, CONTEXT_PLY_TAKE_TURF_EAST_BEACH);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_TAKE_TURF_EAST_LS, PED_TYPE_PLAYER, CONTEXT_PLY_TAKE_TURF_EAST_LS);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_TAKE_TURF_JEFFERSON, PED_TYPE_PLAYER, CONTEXT_PLY_TAKE_TURF_JEFFERSON);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_TAKE_TURF_GLEN_PARK, PED_TYPE_PLAYER, CONTEXT_PLY_TAKE_TURF_GLEN_PARK);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_TAKE_TURF_IDLEWOOD, PED_TYPE_PLAYER, CONTEXT_PLY_TAKE_TURF_IDLEWOOD);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_TAKE_TURF_GANTON, PED_TYPE_PLAYER, CONTEXT_PLY_TAKE_TURF_GANTON);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_TAKE_TURF_LITTLE_MEXICO, PED_TYPE_PLAYER,
+                             CONTEXT_PLY_TAKE_TURF_LITTLE_MEXICO);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_TAKE_TURF_WILLOWFIELD, PED_TYPE_PLAYER, CONTEXT_PLY_TAKE_TURF_WILLOWFIELD);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_TAKE_TURF_PLAYA_DEL_SEVILLE, PED_TYPE_PLAYER,
+                             CONTEXT_PLY_TAKE_TURF_PLAYA_DEL_SEVILLE);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_TAKE_TURF_TEMPLE, PED_TYPE_PLAYER, CONTEXT_PLY_TAKE_TURF_TEMPLE);
 
     SetSpecificSpeechContext(CONTEXT_GLOBAL_ABUSE_TRIAD, PED_TYPE_GANG, CONTEXT_GNG_ABUSE_GANG_TRIADS);
     SetSpecificSpeechContext(CONTEXT_GLOBAL_ABUSE_RIFA, PED_TYPE_GANG, CONTEXT_GNG_ABUSE_GANG_SFR);

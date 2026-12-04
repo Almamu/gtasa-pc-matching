@@ -1475,6 +1475,46 @@ void CGangWars::SetSpecificZoneToTriggerGangWar(Int32 Zone)
     CTheZones::FillZonesWithGangColours(false);
 }
 
+#if defined(GTA_FIXES)
+void CGangWars::CheerVictory()
+{
+    CPed *pPed = NULL;
+
+    // Fix from SilentPatch (MIT, by Silent): CJ cheers for the district taken, with his own lines
+    // (CONTEXT_PLY_TAKE_TURF_*, mapped in CAEPedSpeechAudioEntity::FixSpeechLookups). PC had the nearest gang member
+    // say them, and the contexts were mapped for no ped type, so nobody said anything. The districts are told apart by
+    // their text labels (GAN, LIND, ...), not their info labels (GAN1, LIND1a, ...), which never matched
+    pPed = FindPlayerPed();
+
+    if (pPed)
+    {
+        if (!strcasecmp((char *)&pZoneToFightOver->TextLabel, "CHC"))
+            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_LAS_COLINAS, 0, 1.0f, false, false, false);
+        else if (!strcasecmp((char *)&pZoneToFightOver->TextLabel, "LFL"))
+            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_LOS_FLORES, 0, 1.0f, false, false, false);
+        else if (!strcasecmp((char *)&pZoneToFightOver->TextLabel, "EBE"))
+            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_EAST_BEACH, 0, 1.0f, false, false, false);
+        else if (!strcasecmp((char *)&pZoneToFightOver->TextLabel, "ELS"))
+            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_EAST_LS, 0, 1.0f, false, false, false);
+        else if (!strcasecmp((char *)&pZoneToFightOver->TextLabel, "JEF"))
+            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_JEFFERSON, 0, 1.0f, false, false, false);
+        else if (!strcasecmp((char *)&pZoneToFightOver->TextLabel, "GLN"))
+            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_GLEN_PARK, 0, 1.0f, false, false, false);
+        else if (!strcasecmp((char *)&pZoneToFightOver->TextLabel, "IWD"))
+            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_IDLEWOOD, 0, 1.0f, false, false, false);
+        else if (!strcasecmp((char *)&pZoneToFightOver->TextLabel, "GAN"))
+            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_GANTON, 0, 1.0f, false, false, false);
+        else if (!strcasecmp((char *)&pZoneToFightOver->TextLabel, "LMEX"))
+            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_LITTLE_MEXICO, 0, 1.0f, false, false, false);
+        else if (!strcasecmp((char *)&pZoneToFightOver->TextLabel, "LIND"))
+            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_WILLOWFIELD, 0, 1.0f, false, false, false);
+        else if (!strcasecmp((char *)&pZoneToFightOver->TextLabel, "PLS"))
+            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_PLAYA_DEL_SEVILLE, 0, 1.0f, false, false, false);
+        else if (!strcasecmp((char *)&pZoneToFightOver->TextLabel, "SUN"))
+            pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_TEMPLE, 0, 1.0f, false, false, false);
+    }
+}
+#else
 void CGangWars::CheerVictory()
 {
     CPed *pPed = NULL;
@@ -1509,3 +1549,4 @@ void CGangWars::CheerVictory()
             pPed->Say(CONTEXT_GLOBAL_TAKE_TURF_TEMPLE, 0, 1.0f, false, false, false);
     }
 }
+#endif
