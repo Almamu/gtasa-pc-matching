@@ -2,6 +2,9 @@
 #include "FurnitureManager.h"
 #include "../Core/General.h"
 
+// The numbers left bare in this file (#4452) are Android's literals too: directions 0 to 3, percentage rolls, the
+// layout in tiles from the door and the walls, and the furniture's offsets in metres
+
 void Interior_c::FurnishBedroom()
 {
     m_style = g_furnitureMan.GetRandomId(IT_BEDROOM, BEDROOM_TABLES, m_box->m_status);

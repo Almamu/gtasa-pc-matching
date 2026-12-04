@@ -6,6 +6,10 @@
 #include "../Core/Camera.h"
 #include "../Vehicles/handlingMgr.h"
 
+// The numbers left bare in this file (#4452) are Android's literals too: directions 0 to 3, percentage rolls, the
+// layout in tiles from the door and the walls, the furniture's offsets in metres, the 32 places a small appliance may
+// stand (unitInfoX/Y/R/Used) and the 30 tries to find a free one
+
 void Interior_c::FurnishKitchen()
 {
     SetTilesStatus(m_box->m_door - 1, 0, 2, 1, TILE_DOORWAY, false);

@@ -45,6 +45,9 @@
 #include "../Vehicles/Planes.h"
 #include "../Vehicles/QuadBike.h"
 #include "../Vehicles/Trailer.h"
+#if defined(GTA_FIXES)
+#include "../Vehicles/train.h"
+#endif
 #include "../Vehicles/Vehicle.h"
 #include "../Weapons/WeaponInfo.h"
 #include "../Audio/AERadioTrackManager.h"
@@ -2171,6 +2174,18 @@ CVehicle *CStoredCar::RestoreCar()
         case VEHICLE_TYPE_BOAT:
             pNewVehicle = new CBoat(ModelIndex, RANDOM_VEHICLE);
             break;
+#if defined(GTA_FIXES)
+        case VEHICLE_TYPE_TRAIN:
+            // Fix from SilentPatch (MIT, by Silent): a train stored in a garage (StoreAndRemoveCarsForThisHideOut
+            // stores whatever vehicle is inside) came back as a CAutomobile, the default below, built from a train's
+            // model, and the game crashed. It's made a CTrain, derailed as CTrain::ProcessControl derails one, so it
+            // stays where it was put off the tracks and collides as a derailed train does
+            pNewVehicle = new CTrain(ModelIndex, RANDOM_VEHICLE);
+            ((CTrain *)pNewVehicle)->m_nTrainFlags.bDerailed = true;
+            pNewVehicle->m_nPhysicalFlags.bInfiniteMass = false;
+            pNewVehicle->m_nPhysicalFlags.bDontProcessCollisionOurSelves = false;
+            break;
+#endif
         default:
             pNewVehicle = new CAutomobile(ModelIndex, RANDOM_VEHICLE, true);
             break;
@@ -2200,8 +2215,21 @@ CVehicle *CStoredCar::RestoreCar()
         pNewVehicle->m_nVehicleFlags.bHasBeenOwnedByPlayer = true;
         pNewVehicle->m_eDoorLockState = CARLOCK_UNLOCKED;
 
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): a stored car's bomb didn't work once the car came back. StoreCar keeps
+        // a car's or a bike's bomb, but this gave it back to cars only, and to nobody: the bomb shop makes the player
+        // its owner (pBombOwner), and CWorld::UseDetonator sets off only the remote bombs its user owns, so the bomb
+        // came back with no owner and the detonator did nothing. Bikes get theirs back too, owned by the player
+        if (pNewVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR || pNewVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+        {
+            pNewVehicle->BombOnBoard = BombOnBoard;
+            if (BombOnBoard != CARBOMB_NONE)
+                pNewVehicle->pBombOwner = FindPlayerPed();
+        }
+#else
         if (pNewVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
             pNewVehicle->BombOnBoard = BombOnBoard;
+#endif
 
         if (Bits & STOREDCAR_BULLETPROOF)
             pNewVehicle->m_nPhysicalFlags.bNotDamagedByBullets = true;

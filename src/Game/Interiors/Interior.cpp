@@ -36,6 +36,9 @@
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's Interior.cpp has 20 of their 20 values as literals too, and no name is
 // known for them, so they stay numbers (#4452).
+// Its ints are Android's literals too: m_exitPts' eight points by index (the door's and inside points' links, set
+// one by one), directions and walls 0 to 3, the placement loops' try limits (100, 20) and a held object's
+// effectively endless life
 
 Interior_c::Interior_c()
 {
@@ -804,7 +807,7 @@ CEntity *Interior_c::PlaceObject(bool8 isStealable, Furniture_c *pFurn, float x,
             pFurnEntity->m_pData->SetMatrix(finalMat);
             pFurnEntity->m_pData->SetAreaCode(m_areaCode);
             pFurnEntity->m_pData->m_nFlags.bDontCastShadowsOn = true;
-            ((CObject *)pFurnEntity->m_pData)->ObjectCreatedBy = 5;
+            ((CObject *)pFurnEntity->m_pData)->ObjectCreatedBy = GAME_OBJECT;
             pFurnEntity->m_pData->SetIsStatic(true);
             CWorld::Add(pFurnEntity->m_pData);
             pFurnEntity->m_tileX = x;
@@ -949,7 +952,7 @@ void Interior_c::SetTilesStatus(int32 x, int32 y, int32 w, int32 d, int32 status
     {
         for (int32 j = 0; j < d; j++)
         {
-            if (m_tiles[x + i][y + j] == 9 && status == 5)
+            if (m_tiles[x + i][y + j] == TILE_WINDOW && status == TILE_FURNITURE)
             {
                 m_tiles[x + i][y + j] = TILE_FURNITURE_ON_WINDOW;
             }
@@ -959,14 +962,14 @@ void Interior_c::SetTilesStatus(int32 x, int32 y, int32 w, int32 d, int32 status
                     m_tiles[x + i][y + j] != TILE_DOOR)
                     m_tiles[x + i][y + j] = status;
             }
-            else if (m_tiles[x + i][y + j] == 3)
+            else if (m_tiles[x + i][y + j] == TILE_ROUTE)
             {
-                if (status == 3)
+                if (status == TILE_ROUTE)
                     return;
-                if (status == 4)
+                if (status == TILE_GOTO_PT)
                     m_tiles[x + i][y + j] = status;
             }
-            else if (m_tiles[x + i][y + j] == 0)
+            else if (m_tiles[x + i][y + j] == TILE_EMPTY)
             {
                 m_tiles[x + i][y + j] = status;
             }
