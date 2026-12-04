@@ -103,6 +103,23 @@ jobs:
           for f in "$app"/Contents/Frameworks/*; do echo "== $f"; otool -L "$f" | tail -n +2; done
           codesign --verify --deep --strict --verbose=2 "$app"
 
+      # the Metal renderer on the runner's GPU (#4680): the window's Metal layer, a cleared and presented frame, a
+      # cleared texture read back (render_check_metal.mm), then full screen and an 800x600 window with their sizes
+      # checked (GTASA_PORT_RENDER_CHECK_MODES); no game files needed. Exit status 2 is a runner with no Metal device:
+      # skipped with a notice, not failed
+      - name: Metal render check
+        timeout-minutes: 5
+        run: |
+          mkdir -p "$RUNNER_TEMP/rc-user"
+          status=0
+          GTASA_USER_DIR="$RUNNER_TEMP/rc-user" GTASA_PORT_RENDER_CHECK=1 GTASA_PORT_RENDER_CHECK_MODES=1 \
+            GTASA_PORT_NO_MESSAGE_BOX=1 build/macos/gtasa-pc.app/Contents/MacOS/gtasa-pc || status=$?
+          if [ "$status" = 2 ]; then
+            echo "::notice::no Metal device on this runner (${{ matrix.runner }}): the Metal render check was skipped"
+            exit 0
+          fi
+          exit "$status"
+
       # with Homebrew's libraries there, and the libraries dyld loads listed: what the next step's start should do
       - name: A start with no game files, Homebrew there
         timeout-minutes: 10
@@ -156,6 +173,27 @@ jobs:
             GTASA_START_ARCH=x86_64 /bin/bash port/macos/tools/start-check.sh "$RUNNER_TEMP/apps/gtasa-pc.app"
           else
             echo "no Rosetta on this runner: the x86_64 slice was started on its own runner"
+          fi
+      # the Metal render check of both slices: arm64, and x86_64 under Rosetta (Metal through Rosetta's translation)
+      - name: Metal render check (arm64, and x86_64 under Rosetta if it's there)
+        timeout-minutes: 5
+        run: |
+          mkdir -p "$RUNNER_TEMP/rc-user"
+          check() {
+            status=0
+            GTASA_USER_DIR="$RUNNER_TEMP/rc-user" GTASA_PORT_RENDER_CHECK=1 GTASA_PORT_NO_MESSAGE_BOX=1 \
+              "$@" "$RUNNER_TEMP/apps/gtasa-pc.app/Contents/MacOS/gtasa-pc" || status=$?
+            if [ "$status" = 2 ]; then
+              echo "::notice::no Metal device on this runner: the Metal render check was skipped"
+              status=0
+            fi
+            return "$status"
+          }
+          check arch -arm64
+          if arch -x86_64 /usr/bin/true 2>/dev/null; then
+            check arch -x86_64
+          else
+            echo "no Rosetta on this runner: the x86_64 slice was checked on its own runner"
           fi
       - name: Upload the universal .app
         run: ditto -c -k --keepParent "$RUNNER_TEMP/apps/gtasa-pc.app" "$RUNNER_TEMP/gtasa-pc-universal.zip"

@@ -188,7 +188,7 @@ RwUInt32 _rwStringStreamGetSize(const RwChar *string)
     }
 
     /* the length with its terminator, padded to a multiple of four */
-    return (RwUInt32)((rwstrlen(string) + 4) & ~3);
+    return (RwUInt32)((rwstrlen(string) + 4) & ~3); /* with its terminator, rounded up to 4 bytes */
 }
 
 const RwChar *_rwStringStreamWrite(const RwChar *string, RwStream *stream)

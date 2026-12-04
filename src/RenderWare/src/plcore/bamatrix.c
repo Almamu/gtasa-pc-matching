@@ -28,7 +28,7 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/plcore/
    with an initialiser (symptom 2026-11-19-2241) */
 static RwModuleInfo matrixModule = {0, 0};
 
-static RwInt32 _rwMatrixFreeListBlockSize = 256;
+static RwInt32 _rwMatrixFreeListBlockSize = 256; /* a free list's default block size */
 static RwInt32 _rwMatrixFreeListPreallocBlocks = 1;
 
 /* _rwMatrixSetMultFn to RwMatrixOptimize (7f12c0-7f189f) are this file's in Android, though config/functions.csv lists them
@@ -45,7 +45,7 @@ static RwInt32 _rwMatrixFreeListPreallocBlocks = 1;
 static void MatrixMultiply(RwMatrix *dstMat, const RwMatrix *matA, const RwMatrix *matB)
 {
     const RwV3d *rowsA[4];
-    RwV3d *rowsDst[4];
+    RwV3d *rowsDst[4]; /* right, up, at and pos */
     RwInt32 i;
 
     rowsA[0] = &matA->right;

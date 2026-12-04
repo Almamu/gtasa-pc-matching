@@ -34,7 +34,7 @@ union _rwvoidptr
 
 static RwModuleInfo streamModule;
 
-static RwInt32 _rwStreamFreeListBlockSize = 16;
+static RwInt32 _rwStreamFreeListBlockSize = 16; /* a free list's default block size */
 static RwInt32 _rwStreamFreeListPreallocBlocks = 1;
 static RwFreeList _rwStreamFreeList;
 
