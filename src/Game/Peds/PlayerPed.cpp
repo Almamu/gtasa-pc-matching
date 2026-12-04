@@ -1421,8 +1421,8 @@ float CPlayerPed::GetWeaponRadiusOnScreen()
             fScopeSizeMult *= 0.5f;
     }
 
-    if (fScopeSizeMult < 0.2f)
-        fScopeSizeMult = 0.2f;
+    if (fScopeSizeMult < PLAYER_MIN_WEAPON_RADIUS_ON_SCREEN)
+        fScopeSizeMult = PLAYER_MIN_WEAPON_RADIUS_ON_SCREEN;
 
     return fScopeSizeMult;
 }
