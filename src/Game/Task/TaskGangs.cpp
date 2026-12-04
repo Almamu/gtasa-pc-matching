@@ -521,6 +521,12 @@ void CTaskComplexGangLeader::DoGangAbuseSpeech(CPed *pPed1, CPed *pPed2)
             pPed1->Say(CONTEXT_GLOBAL_ABUSE_TRIAD, 0, 1.0f, false, false, false);
         else if (pPed2->GetPedType() == PEDTYPE_GANG8)
             pPed1->Say(CONTEXT_GLOBAL_ABUSE_GANG_VLA, 0, 1.0f, false, false, false);
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): the taunt at the Vagos (PEDTYPE_GANG3), which the gangs have lines for
+        // (CONTEXT_GNG_ABUSE_GANG_LSV) and PC left out of this chain
+        else if (pPed2->GetPedType() == PEDTYPE_GANG3)
+            pPed1->Say(CONTEXT_GLOBAL_ABUSE_GANG_LSV, 0, 1.0f, false, false, false);
+#endif
     }
 }
 

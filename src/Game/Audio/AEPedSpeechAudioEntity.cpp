@@ -593,20 +593,41 @@ Int16 CAEPedSpeechAudioEntity::GetAudioPedType(char *pString)
 }
 
 #if defined(GTA_FIXES)
-// Fix from SilentPatch (MIT, by Silent): lines filed under the wrong context in the pedestrians' speech table. VBFYST2's
-// lines are under four misspelt contexts no code asks for (CONTEXT_GEN_CHA, RUN_FROM_FIGH, SAVE, SHOCKE, next to CHAT,
-// RUN_FROM_FIGHT, SAVED, SHOCKED), and VWMOTR1's being-mugged lines under MUGGING (a mugger's) instead of MUGGED. Each
-// is moved where the game looks, for any voice that has lines in the first context and none in the second, as
-// SilentPatch does (idempotent: StaticInitialise may run again)
-static void MoveGenSpeechContext(int32 Voice, int32 From, int32 To)
+// Fix from SilentPatch (MIT, by Silent): the speech tables' misfiled and unlinked lines, fixed once at start-up
+// (idempotent: StaticInitialise may run again).
+// - Lines under the wrong context of a ped type's table: moved where the game looks, for any voice that has lines in
+//   the first context and none in the second, as SilentPatch does. Pedestrians: VBFYST2's lines are under four
+//   misspelt contexts no code asks for (CONTEXT_GEN_CHA, RUN_FROM_FIGH, SAVE, SHOCKE, next to CHAT, RUN_FROM_FIGHT,
+//   SAVED, SHOCKED), VWMOTR1's being-mugged lines under MUGGING (a mugger's) instead of MUGGED. Shopkeepers: the
+//   barbers', tattooists' and AmmuNation's spooked lines under SHOOT_GENERIC instead of SHOP_CLOSED, one voice's under
+//   CAR_ON_FIRE instead of CAR_FIRE. CJ: his lines for jacking a woman's car under JACKING_CAR_FEMALE instead of
+//   JACKING_CAR_FEM. Gangs: FAM3's under ATTACK_PLAYER_LIKE instead of ATTACK_BY_PLAYER_LIKE. Cops: LAPDM1's arrest
+//   lines under ARREST_CRIMINAL instead of ARREST_CRIM.
+// - Global contexts with no line for a ped type though its table has them (gSpeechContextLookup's -1): the girlfriends'
+//   and shopkeepers' conversation lines, and the gangs' taunts at the Triads, the Rifa and the Da Nang Boys
+template <typename T, int32 NumVoices>
+static void MoveSpeechContext(T (*pLookup)[NumVoices][2], int32 Voice, int32 From, int32 To, T NoSound)
 {
-    if (gGenSpeechLookup[From][Voice][0] != 255 && gGenSpeechLookup[From][Voice][1] != 255 &&
-        gGenSpeechLookup[To][Voice][0] == 255 && gGenSpeechLookup[To][Voice][1] == 255)
+    if (pLookup[From][Voice][0] != NoSound && pLookup[From][Voice][1] != NoSound &&
+        pLookup[To][Voice][0] == NoSound && pLookup[To][Voice][1] == NoSound)
     {
-        gGenSpeechLookup[To][Voice][0] = gGenSpeechLookup[From][Voice][0];
-        gGenSpeechLookup[To][Voice][1] = gGenSpeechLookup[From][Voice][1];
-        gGenSpeechLookup[From][Voice][0] = 255;
-        gGenSpeechLookup[From][Voice][1] = 255;
+        pLookup[To][Voice][0] = pLookup[From][Voice][0];
+        pLookup[To][Voice][1] = pLookup[From][Voice][1];
+        pLookup[From][Voice][0] = NoSound;
+        pLookup[From][Voice][1] = NoSound;
+    }
+}
+
+static void SetSpecificSpeechContext(Int16 GlobalSpeechContext, Int16 PedType, Int16 SpecificSpeechContext)
+{
+    for (int32 i = 0; gSpeechContextLookup[i][0] != -1; i++)
+    {
+        if (gSpeechContextLookup[i][0] == GlobalSpeechContext)
+        {
+            if (gSpeechContextLookup[i][PedType + 1] == -1)
+                gSpeechContextLookup[i][PedType + 1] = SpecificSpeechContext;
+            return;
+        }
     }
 }
 
@@ -614,12 +635,46 @@ void CAEPedSpeechAudioEntity::FixSpeechLookups()
 {
     for (int32 i = 0; i < VOICE_GEN_END; i++)
     {
-        MoveGenSpeechContext(i, CONTEXT_GEN_CHA, CONTEXT_GEN_CHAT);
-        MoveGenSpeechContext(i, CONTEXT_GEN_RUN_FROM_FIGH, CONTEXT_GEN_RUN_FROM_FIGHT);
-        MoveGenSpeechContext(i, CONTEXT_GEN_SAVE, CONTEXT_GEN_SAVED);
-        MoveGenSpeechContext(i, CONTEXT_GEN_SHOCKE, CONTEXT_GEN_SHOCKED);
+        MoveSpeechContext(gGenSpeechLookup, i, CONTEXT_GEN_CHA, CONTEXT_GEN_CHAT, (unsigned char)255);
+        MoveSpeechContext(gGenSpeechLookup, i, CONTEXT_GEN_RUN_FROM_FIGH, CONTEXT_GEN_RUN_FROM_FIGHT, (unsigned char)255);
+        MoveSpeechContext(gGenSpeechLookup, i, CONTEXT_GEN_SAVE, CONTEXT_GEN_SAVED, (unsigned char)255);
+        MoveSpeechContext(gGenSpeechLookup, i, CONTEXT_GEN_SHOCKE, CONTEXT_GEN_SHOCKED, (unsigned char)255);
     }
-    MoveGenSpeechContext(VOICE_GEN_VWMOTR1, CONTEXT_GEN_MUGGING, CONTEXT_GEN_MUGGED);
+    MoveSpeechContext(gGenSpeechLookup, VOICE_GEN_VWMOTR1, CONTEXT_GEN_MUGGING, CONTEXT_GEN_MUGGED, (unsigned char)255);
+    for (int32 i = 0; i < VOICE_GFD_END; i++)
+    {
+        MoveSpeechContext(gGfdSpeechLookup, i, CONTEXT_GFD_SHOOT_GENERIC, CONTEXT_GFD_SHOP_CLOSED, (short)-1);
+        MoveSpeechContext(gGfdSpeechLookup, i, CONTEXT_GFD_CAR_ON_FIRE, CONTEXT_GFD_CAR_FIRE, (short)-1);
+    }
+    for (int32 i = 0; i < VOICE_PLY_END; i++)
+        MoveSpeechContext(gPlySpeechLookup, i, CONTEXT_PLY_JACKING_CAR_FEMALE, CONTEXT_PLY_JACKING_CAR_FEM, (short)-1);
+    for (int32 i = 0; i < VOICE_GNG_END; i++)
+        MoveSpeechContext(gGngSpeechLookup, i, CONTEXT_GNG_ATTACK_PLAYER_LIKE, CONTEXT_GNG_ATTACK_BY_PLAYER_LIKE, (short)-1);
+    for (int32 i = 0; i < VOICE_EMG_END; i++)
+        MoveSpeechContext(gEmgSpeechLookup, i, CONTEXT_EMG_ARREST_CRIMINAL, CONTEXT_EMG_ARREST_CRIM, (short)-1);
+
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_CONV_IGNORED, PED_TYPE_GIRLFRIEND, CONTEXT_GFD_CONV_IGNORED);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_GUN_COOL, PED_TYPE_GIRLFRIEND, CONTEXT_GFD_GUN_COOL);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_LIKE_DISMISS_REPLY, PED_TYPE_GIRLFRIEND, CONTEXT_GFD_LIKE_DISMISS_REPLY);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_PCONV_AGREE_BAD, PED_TYPE_GIRLFRIEND, CONTEXT_GFD_PCONV_AGREE_BAD);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_PCONV_AGREE_GOOD, PED_TYPE_GIRLFRIEND, CONTEXT_GFD_PCONV_AGREE_GOOD);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_PCONV_ANS_NO, PED_TYPE_GIRLFRIEND, CONTEXT_GFD_PCONV_ANS_NO);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_PCONV_DISMISS, PED_TYPE_GIRLFRIEND, CONTEXT_GFD_PCONV_DISMISS);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_PCONV_GREET_FEM, PED_TYPE_GIRLFRIEND, CONTEXT_GFD_PCONV_GREET_FEM);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_PCONV_GREET_MALE, PED_TYPE_GIRLFRIEND, CONTEXT_GFD_PCONV_GREET_MALE);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_PCONV_PART_FEM, PED_TYPE_GIRLFRIEND, CONTEXT_GFD_PCONV_PART_FEM);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_PCONV_PART_MALE, PED_TYPE_GIRLFRIEND, CONTEXT_GFD_PCONV_PART_MALE);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_PCONV_QUESTION, PED_TYPE_GIRLFRIEND, CONTEXT_GFD_PCONV_QUESTION);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_PCONV_STATE_BAD, PED_TYPE_GIRLFRIEND, CONTEXT_GFD_PCONV_STATE_BAD);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_PCONV_STATE_GOOD, PED_TYPE_GIRLFRIEND, CONTEXT_GFD_PCONV_STATE_GOOD);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_SAVED, PED_TYPE_GIRLFRIEND, CONTEXT_GFD_SAVED);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_SHOCKED, PED_TYPE_GIRLFRIEND, CONTEXT_GFD_SHOCKED);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_TRAPPED, PED_TYPE_GIRLFRIEND, CONTEXT_GFD_TRAPPED);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_GUN_RUN, PED_TYPE_GIRLFRIEND, CONTEXT_GFD_GUN_RUN);
+
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_ABUSE_TRIAD, PED_TYPE_GANG, CONTEXT_GNG_ABUSE_GANG_TRIADS);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_ABUSE_RIFA, PED_TYPE_GANG, CONTEXT_GNG_ABUSE_GANG_SFR);
+    SetSpecificSpeechContext(CONTEXT_GLOBAL_ABUSE_DA_NANG, PED_TYPE_GANG, CONTEXT_GNG_ABUSE_GANG_DNB);
 }
 #endif
 
