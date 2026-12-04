@@ -678,12 +678,7 @@
     <ClCompile Include="..\..\src\Game\RwStuff\d3d9texdic.c">
       <ForcedIncludeFiles Condition="'$(Configuration)'=='Normal'"></ForcedIncludeFiles>
     </ClCompile>
-    <!-- NO_PCH_UNITS': 0 to 0 with GETANIMHIERARCHYFROMATOMIC's body back in handy.h, which gives 1 without a .pch
-         (GETANIMHIERARCHYFROMATOMIC itself) and under any header with Vector.h in it (frm's rule H1) -->
-    <ClCompile Include="..\..\src\Game\RwStuff\handy.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_handy.h</PrecompiledHeaderFile>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_handy.h</ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\RwStuff\handy.cpp" />
     <ClCompile Include="..\..\src\Game\RwStuff\lights.cpp" />
     <ClCompile Include="..\..\src\Game\RwStuff\MemoryMgr.cpp" />
     <ClCompile Include="..\..\src\Game\RwStuff\NodeNamePlugin.cpp" />
@@ -841,22 +836,6 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></PrecompiledHeaderFile>
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_entryexits.h</ForcedIncludeFiles>
-    </ClCompile>
-    <!-- Matching: Game/precompiled_handy.h's precompiled header (/Yc through the pragma), for the units that name it.
-         the units compiled with /FI and /Yu of HANDY_PCH_HEADER, a precompiled header that holds precompiled.h's headers up to
-         TxdStore.h without matrix.h (the only one of them that brings Vector.h), then handy.h, made and used as
-         EMPTY_PCH_HEADER is (#4397, #4373, the user's go-ahead for measured .pch-list changes, 2026-12-01): a precompiled
-         inline's copy comes out where the unit's own IL passes the inline's offset in the .pch
-         (docs/symptoms/2026-11-25-1428-*), so handy.obj's GETANIMHIERARCHYFROMATOMIC copy, with its body in handy.h at
-         libGTASA's place, comes between cbsCalcMeanBSphereCenterCB and GetSkinHierarchy (734a10), and Timer.obj's
-         CTimer::UpdateVariables, which calls CMaths::Min as libGTASA's DWARF has it, comes out in place (5618d0), as the
-         original's do. .bss the same. The numbers are copies out of order (seq2), the list each came from to this one.
-         Journal: docs/journal/2026-12-02-*-tagA-* -->
-    <ClCompile Include="..\pch\precompiled_handy.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)'=='Normal'">true</ExcludedFromBuild>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Create</PrecompiledHeader>
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></PrecompiledHeaderFile>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_handy.h</ForcedIncludeFiles>
     </ClCompile>
     <!-- Matching: Game/precompiled_maths.h's precompiled header (/Yc through the pragma), for the units that name it.
          the units compiled with /FI and /Yu of MATHS_PCH_HEADER, a third precompiled header that holds only the maths
@@ -1264,7 +1243,6 @@
     <ClInclude Include="..\..\src\Game\precompiled_collision.h" />
     <ClInclude Include="..\..\src\Game\precompiled_empty.h" />
     <ClInclude Include="..\..\src\Game\precompiled_entryexits.h" />
-    <ClInclude Include="..\..\src\Game\precompiled_handy.h" />
     <ClInclude Include="..\..\src\Game\precompiled_maths.h" />
     <ClInclude Include="..\..\src\Game\precompiled_mfirst.h" />
     <ClInclude Include="..\..\src\Game\precompiled_mtimer.h" />

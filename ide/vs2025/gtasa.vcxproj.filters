@@ -2080,9 +2080,6 @@
     <ClInclude Include="..\..\src\Game\precompiled_entryexits.h">
       <Filter>src\Game</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\src\Game\precompiled_handy.h">
-      <Filter>src\Game</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\src\Game\precompiled_maths.h">
       <Filter>src\Game</Filter>
     </ClInclude>
@@ -2491,9 +2488,6 @@
       <Filter>ide\pch</Filter>
     </ClCompile>
     <ClCompile Include="..\pch\precompiled_entryexits.cpp">
-      <Filter>ide\pch</Filter>
-    </ClCompile>
-    <ClCompile Include="..\pch\precompiled_handy.cpp">
       <Filter>ide\pch</Filter>
     </ClCompile>
     <ClCompile Include="..\pch\precompiled_maths.cpp">

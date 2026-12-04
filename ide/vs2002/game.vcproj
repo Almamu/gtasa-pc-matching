@@ -95,17 +95,6 @@
 				</FileConfiguration>
 			</File>
 			<File
-				RelativePath="..\pch\precompiled_handy.cpp">
-				<FileConfiguration
-					Name="Matching|Win32">
-					<Tool
-						Name="VCCustomBuildTool"
-						Description="cl 13 precompiled_handy.cpp"
-						CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled_handy.h /Yc /Fpbuild\pch\gtasa_handy.pch /Fobuild\pch\gtasa_handy.obj ide\pch\precompiled_handy.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
-						Outputs="$(ProjectDir)..\..\build\pch\gtasa_handy.pch;$(ProjectDir)..\..\build\pch\gtasa_handy.obj"/>
-				</FileConfiguration>
-			</File>
-			<File
 				RelativePath="..\pch\precompiled_maths.cpp">
 				<FileConfiguration
 					Name="Matching|Win32">
@@ -4756,8 +4745,8 @@
 					<Tool
 						Name="VCCustomBuildTool"
 						Description="cl 13 handy.cpp"
-						CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled_handy.h /YuGame/precompiled_handy.h /Fpbuild\pch\gtasa_handy.pch /Fobuild\src\src_Game_RwStuff_handy.obj src\Game\RwStuff\handy.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
-						AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa_handy.pch"
+						CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_RwStuff_handy.obj src\Game\RwStuff\handy.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+						AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa.pch"
 						Outputs="$(ProjectDir)..\..\build\src\src_Game_RwStuff_handy.obj"/>
 				</FileConfiguration>
 			</File>
@@ -5961,9 +5950,6 @@
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_entryexits.h">
-		</File>
-		<File
-			RelativePath="..\..\src\Game\precompiled_handy.h">
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_maths.h">
