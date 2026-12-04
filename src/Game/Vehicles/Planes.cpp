@@ -1327,6 +1327,13 @@ void CPlane::PreRender()
             {
                 CVector offset0(0.7f, -0.45f, 0.05f);
                 CMatrix nozzleMat = GetMatrix() * *(CMatrix *)pNozzleMat1;
+#if defined(GTA_FIXES)
+                // Fix from SilentPatch (MIT, by Silent; by B1ack_Wh1te): the product's RwMatrix flags are cleared.
+                // CMatrix's operator* leaves them (the word after the right vector) as the stack had them, and the jet
+                // system copies them with the matrix, so where they held rwMATRIXINTERNALIDENTITY RenderWare took the
+                // nozzle's matrix for the identity and drew the Hydra's thrust at the map's origin (thrusters missing)
+                rwMatrixSetFlags((RwMatrix *)&nozzleMat, 0);
+#endif
                 m_fxSysNozzle[0]->SetMatrix((RwMatrix *)&nozzleMat);
                 m_fxSysNozzle[0]->SetOffsetPos((RwV3d *)&offset0);
                 m_fxSysNozzle[0]->SetConstTime(true, thrust);
@@ -1336,6 +1343,9 @@ void CPlane::PreRender()
             {
                 CVector offset1(-0.82f, -0.45f, 0.05f);
                 CMatrix nozzleMat = GetMatrix() * *(CMatrix *)pNozzleMat1;
+#if defined(GTA_FIXES)
+                rwMatrixSetFlags((RwMatrix *)&nozzleMat, 0);  // Fix from SilentPatch (MIT, by Silent): as nozzle 0's
+#endif
                 m_fxSysNozzle[1]->SetMatrix((RwMatrix *)&nozzleMat);
                 m_fxSysNozzle[1]->SetOffsetPos((RwV3d *)&offset1);
                 m_fxSysNozzle[1]->SetConstTime(true, thrust);
@@ -1345,6 +1355,9 @@ void CPlane::PreRender()
             {
                 CVector offset2(0.63f, -0.45f, 0.07f);
                 CMatrix nozzleMat = GetMatrix() * *(CMatrix *)pNozzleMat2;
+#if defined(GTA_FIXES)
+                rwMatrixSetFlags((RwMatrix *)&nozzleMat, 0);  // Fix from SilentPatch (MIT, by Silent): as nozzle 0's
+#endif
                 m_fxSysNozzle[2]->SetMatrix((RwMatrix *)&nozzleMat);
                 m_fxSysNozzle[2]->SetOffsetPos((RwV3d *)&offset2);
                 m_fxSysNozzle[2]->SetConstTime(true, thrust);
@@ -1354,6 +1367,9 @@ void CPlane::PreRender()
             {
                 CVector offset3(-0.75f, -0.45f, 0.07f);
                 CMatrix nozzleMat = GetMatrix() * *(CMatrix *)pNozzleMat2;
+#if defined(GTA_FIXES)
+                rwMatrixSetFlags((RwMatrix *)&nozzleMat, 0);  // Fix from SilentPatch (MIT, by Silent): as nozzle 0's
+#endif
                 m_fxSysNozzle[3]->SetMatrix((RwMatrix *)&nozzleMat);
                 m_fxSysNozzle[3]->SetOffsetPos((RwV3d *)&offset3);
                 m_fxSysNozzle[3]->SetConstTime(true, thrust);
