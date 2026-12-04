@@ -1504,6 +1504,9 @@ bool Open()
     enabled.textureCompressionBC = features.textureCompressionBC;
     VkPhysicalDeviceVulkan13Features features13 = {VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES};
     features13.dynamicRendering = VK_TRUE;
+    // the Windows exe's precompiled SPIR-V (tools/vkspirv.py, glslc --target-env=vulkan1.3) turns GLSL's discard into
+    // OpDemoteToHelperInvocation, which needs this feature on; every Vulkan 1.3 device has it (#4719)
+    features13.shaderDemoteToHelperInvocation = VK_TRUE;
     const char *deviceExtensions[3] = {VK_KHR_SWAPCHAIN_EXTENSION_NAME, VK_KHR_PUSH_DESCRIPTOR_EXTENSION_NAME};
     // the window's own, when the device has it (the Windows exe's VK_EXT_full_screen_exclusive, #4766)
     const char *windowExtensionName = PortWindowVulkanDeviceExtension();
