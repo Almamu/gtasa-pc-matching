@@ -1918,11 +1918,17 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
 
         fImpulse = fAffectHealthMult * fImpulse;
 
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): Securicars were very fragile against the player. Code left from GTA
+        // III (the #else) made a Securicar lose 7 times the health to a collision with the player's car
+        // (STATUS_PLAYER); it takes the same damage as any other car now
+#else
         if (m_nModelIndex == MODEL_SECURICA)
         {
             if (GetDamageEntity() && GetDamageEntity()->GetStatus() == STATUS_PLAYER)
                 fImpulse *= 7.0f;
         }
+#endif
 
         if (m_nModelIndex == MODEL_RCRAIDER || m_nModelIndex == MODEL_RCGOBLIN || m_nModelIndex == MODEL_RCTIGER)  // rcraider, rcgoblin, rctiger
         {
