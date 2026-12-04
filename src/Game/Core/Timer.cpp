@@ -44,6 +44,13 @@ TimerDefinition timerDef;
 static double gTimeFraction;
 static double gTimeFractionNonClipped;
 static double gTimeFractionPauseMode;
+// the fractions of a millisecond GetTimeElapsedInMilliseconds and its unclipped one have still to give (#4943)
+static double gElapsedFraction;
+static double gElapsedFractionNonClipped;
+uint32 CTimer::ms_nTimeElapsedInMilliseconds;
+uint32 CTimer::ms_nTimeElapsedInMillisecondsNonClipped;
+float CTimer::ms_fTimeStepOfElapsed;
+float CTimer::ms_fTimeStepNonClippedOfElapsed;
 #endif
 
 uint64 GetPerformanceTime()
@@ -87,6 +94,9 @@ void CTimer::Initialise()
     game_FPS = 0.0f;
 #if defined(GTA_FIXES)
     gTimeFraction = gTimeFractionNonClipped = gTimeFractionPauseMode = 0.0;
+    gElapsedFraction = gElapsedFractionNonClipped = 0.0;
+    ms_nTimeElapsedInMilliseconds = ms_nTimeElapsedInMillisecondsNonClipped = 0;
+    ms_fTimeStepOfElapsed = ms_fTimeStepNonClippedOfElapsed = -1.0f;
 #endif
 
     if (QueryPerformanceFrequency(&frequency))
@@ -207,6 +217,22 @@ void CTimer::UpdateVariables(float timeElapsed)
 
     ms_fOldTimeStep = ms_fTimeStep;
     SetTimeStep(CMaths::Min(ms_fTimeStepNonClipped, 3.0f));
+#if defined(GTA_FIXES)
+    // GetTimeElapsedInMilliseconds' whole milliseconds for this frame (#4943): those of the time step (with its 60 ms
+    // clamp, its minimum and the slow motion's scale, as the countdowns have always gone by it) and the fraction left
+    // from the frames before; the new fraction is kept for the next. A pause (SetTimeStep's least step) gives 0
+    {
+        double milliseconds = ((double)ms_fTimeStep / TIMER_STEPS_PER_SECOND) * 1000.0 + gElapsedFraction;
+        ms_nTimeElapsedInMilliseconds = (uint32)milliseconds;
+        gElapsedFraction = milliseconds - ms_nTimeElapsedInMilliseconds;
+        ms_fTimeStepOfElapsed = ms_fTimeStep;
+
+        milliseconds = ((double)ms_fTimeStepNonClipped / TIMER_STEPS_PER_SECOND) * 1000.0 + gElapsedFractionNonClipped;
+        ms_nTimeElapsedInMillisecondsNonClipped = (uint32)milliseconds;
+        gElapsedFractionNonClipped = milliseconds - ms_nTimeElapsedInMillisecondsNonClipped;
+        ms_fTimeStepNonClippedOfElapsed = ms_fTimeStepNonClipped;
+    }
+#endif
 }
 
 void CTimer::Suspend()
