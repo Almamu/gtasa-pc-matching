@@ -1879,7 +1879,15 @@ void CCam::Process_1rstPersonPedOnPC(const CVector &ThisCamsTarget, float Target
             if (bUsingMouse)
             {
                 StickBetaOffset = fStickX * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
+#if defined(GTA_FIXES)
+                // Fix from SilentPatch (MIT, by Silent; contributed to it by ThirteenAG): the mouse's vertical axis
+                // takes the horizontal sensitivity, the one the menu's slider sets and the settings file keeps. PC
+                // multiplied it by m_fMouseAccelVertical, fixed at its 0.0015 default, so the vertical speed never
+                // followed the slider (and at the slider's default 0.0025 it was 60% of the horizontal one)
+                StickAlphaOffset = fStickY * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
+#else
                 StickAlphaOffset = fStickY * (FOV / 80.0f) * CCamera::m_fMouseAccelVertical;
+#endif
             }
             else
             {
@@ -2188,7 +2196,13 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
         if (bUsingMouse)
         {
             StickBetaOffset = fStickX * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
+#if defined(GTA_FIXES)
+            // Fix from SilentPatch (MIT, by Silent; contributed to it by ThirteenAG): the horizontal sensitivity, as in
+            // Process_1rstPersonPedOnPC
+            StickAlphaOffset = fStickY * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
+#else
             StickAlphaOffset = fStickY * (FOV / 80.0f) * CCamera::m_fMouseAccelVertical;
+#endif
         }
         else
         {
@@ -2200,9 +2214,17 @@ void CCam::Process_FollowPedWithMouse(const CVector &ThisCamsTarget, float Targe
         }
     }
 
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): the vertical axis isn't locked while the screen fades in (or is faded
+    // out). PC also pulled the camera's pitch back to its default then, so moving the mouse up or down did nothing
+    // during every fade-in (after a cutscene, entering a building, a respawn); the script's own control lock still
+    // does
+    if (CPad::GetPad(0)->DisablePlayerControls & DISABLE_CONTROLS_SCRIPT)
+#else
     if ((TheCamera.GetFading() && TheCamera.GetFadingDirection() == FADING_IN &&
          CDraw::FadeValue > nFadeControlThreshhold) ||
         CDraw::FadeValue > 200 || CPad::GetPad(0)->DisablePlayerControls & DISABLE_CONTROLS_SCRIPT)
+#endif
     {
         if (Alpha < fDefaultAlphaOrient - 0.05f)
             StickAlphaOffset = 0.05f;
@@ -2614,7 +2636,13 @@ void CCam::Process_M16_1stPerson(const CVector &ThisCamsTarget, float TargetOrie
         if (bUsingMouse)
         {
             float fSensitivityX = (FOV * 0.0125f) * CCamera::m_fMouseAccelHorzntl;
+#if defined(GTA_FIXES)
+            // Fix from SilentPatch (MIT, by Silent; contributed to it by ThirteenAG): the horizontal sensitivity, as in
+            // Process_1rstPersonPedOnPC
+            float fSensitivityY = (FOV * 0.0125f) * CCamera::m_fMouseAccelHorzntl;
+#else
             float fSensitivityY = (FOV * 0.0125f) * CCamera::m_fMouseAccelVertical;
+#endif
             StickBetaOffset = fStickX * fSensitivityX;
             StickAlphaOffset = fSensitivityY * fStickY;
 
@@ -2994,7 +3022,13 @@ void CCam::Process_Rocket(const CVector &ThisCamsTarget, float TargetOrientation
         if (bUsingMouse)
         {
             StickBetaOffset = fStickX * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
+#if defined(GTA_FIXES)
+            // Fix from SilentPatch (MIT, by Silent; contributed to it by ThirteenAG): the horizontal sensitivity, as in
+            // Process_1rstPersonPedOnPC
+            StickAlphaOffset = fStickY * (FOV / 80.0f) * CCamera::m_fMouseAccelHorzntl;
+#else
             StickAlphaOffset = fStickY * (FOV / 80.0f) * CCamera::m_fMouseAccelVertical;
+#endif
         }
         else
         {
@@ -11015,7 +11049,13 @@ void CCam::Process_AimWeapon(const CVector &ThisCamsTarget, float TargetOrientat
     {
         RwV2d vecMouseMovement = CPad::GetPad(0)->GetAmountMouseMoved();
         float fFOVScale = FOV * 0.0125f;
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent; contributed to it by ThirteenAG): the horizontal sensitivity, as in
+        // Process_1rstPersonPedOnPC
+        fStickY = (vecMouseMovement.y * 4.0f) * fFOVScale * CCamera::m_fMouseAccelHorzntl;
+#else
         fStickY = (vecMouseMovement.y * 4.0f) * fFOVScale * CCamera::m_fMouseAccelVertical;
+#endif
         fStickX = (vecMouseMovement.x * -2.5f) * fFOVScale * CCamera::m_fMouseAccelHorzntl;
 
         BetaSpeed = 0.0f;
@@ -12206,7 +12246,14 @@ void CCam::Process_FollowCar_SA(const CVector &ThisCamsTarget, float TargetOrien
         StickAlphaOffset *= 0.5f;
 
     bool bUsingMouse = false;
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): the mouse doesn't turn the car camera while it looks behind, left or
+    // right. The stick's offsets are cleared then (above), but PC's mouse look below set them again, so moving the
+    // mouse while looking back still moved the camera (up and down, as SilentPatch describes it)
+    if (CCamera::m_bUseMouse3rdPerson && DirectionIsLooking == LOOKING_FORWARD && !pPad->DisablePlayerControls)
+#else
     if (CCamera::m_bUseMouse3rdPerson && !pPad->DisablePlayerControls)
+#endif
     {
         float fStickY = pPad->GetAmountMouseMoved().y * 2.0f;
         float fStickX = pPad->GetAmountMouseMoved().x * -2.0f;
