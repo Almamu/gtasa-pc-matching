@@ -14,6 +14,13 @@
 #define STREAM_STATUS_PAUSED (-7)  // Pause, a zero frequency scale, a stream switch
 #define STREAM_STATUS_NO_TRACK (-8)
 
+// PC's DirectSound streaming buffer (Android's OpenAL queue has STREAM_BUFFER_SIZE and MAX_QUEUED_STREAM_BUFFERS in
+// their place): STREAM_NUM_SLOTS halves of STREAM_SLOT_SIZE bytes, each filled from m_ReadBuffer while the other plays;
+// the volume fades take STREAM_FADE_TIME ms. Real names unknown
+#define STREAM_SLOT_SIZE 0x60000  // real name unknown
+#define STREAM_NUM_SLOTS 2  // real name unknown
+#define STREAM_FADE_TIME 35  // real name unknown
+
 // SetBassEQ's setting (the DWARF's, AEStreamingChannel.h:48)
 enum BassEQMode
 {
@@ -35,7 +42,7 @@ class CAEStreamingChannel : public CAEAudioChannel
     UInt8 m_lastSlot;  // 0x66
     char m_lastWrittenSlot;  // 0x67: PC has no numBuffered after it
     void *m_pReadBuffer;  // 0x68
-    char m_ReadBuffer[0x60000];  // 0x6c
+    char m_ReadBuffer[STREAM_SLOT_SIZE];  // 0x6c
     CAEStreamingDecoder *m_pCurrentStream;  // 0x6006c
     CAEStreamingDecoder *m_pNextStream;  // 0x60070
     int m_trackStatus;  // 0x60074
