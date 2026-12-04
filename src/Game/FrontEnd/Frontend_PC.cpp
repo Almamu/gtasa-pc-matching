@@ -49,6 +49,13 @@ static bool8 GetFxaaSetting();  // the port's FXAA setting, for the Antialiasing
 
 #include "../Core/Main.h"
 
+// The numbers left bare in this file (#4452) are the PC menus' layout: places and sizes on the DEFAULT_HUD_WIDTH x
+// DEFAULT_HUD_HEIGHT screen that StretchX/StretchY scale (the redefine screen's box, titles and back button, its mouse
+// areas), font scales, CRGBA components and full alpha, each used once or twice; Android's Frontend_PC.cpp writes
+// them as literals too, so no name is known for them. Frontend.h names the ones the screens share (REDEFINE_*,
+// HELPER_*, MENU_*). The GTA_FIXES and GTA_PORT blocks' numbers (frame limits, antialiasing levels, registry types)
+// are explained where they are.
+
 
 
 // the actions the redefine screens list, in order (CONT_*: rows of the controls list)
@@ -263,7 +270,7 @@ void CMenuManager::SaveSettings()
 
 void CMenuManager::LoadSettings()
 {
-    char FileHeader[50];
+    char FileHeader[50];  // a buffer with room to spare (only 29 bytes are read into it)
     int32 Version;
     int32 FxQuality;
     uint8 Check1;
@@ -282,6 +289,7 @@ void CMenuManager::LoadSettings()
         MousePointerStateHelper.m_bUpAndDownInverted = true;
         Version = 0;
 
+        // 29 bytes, as the original reads them: more than the strncmp below looks at (TopLineEmptyFile's 26)
         CFileMgr::Read(fid, FileHeader, 29);
 
         if (strncmp(FileHeader, TopLineEmptyFile, sizeof(TopLineEmptyFile) - 1) != 0)
@@ -647,7 +655,7 @@ bool8 CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption)
             CSettings__SetCurrentVideoMode(m_PrefsResolution);
             CentreMousePointer();
             DisplayTheMouse = true;
-            CurrentOption = 5;
+            CurrentOption = 5;  // a bare row of SCR_DISPLAY_ADVANCED, as the original writes it
             SaveSettings();
             CPostEffects::DoScreenModeDependentInitializations();
         }
@@ -831,7 +839,7 @@ void CMenuManager::ProcessMissionPackNewGame()
     uint8 c;
     bool8 packFound = false;
     s_native fid;
-    char mpname[256];
+    char mpname[256];  // a path buffer
 
     for (c = 0; c < NUM_MISSION_PACKS; c++)
         MissionPack[c].id = 0;
@@ -904,9 +912,9 @@ void CMenuManager::ProcessMissionPackNewGame()
         SwitchToNewScreen(SCR_NEWGAME);
 
         if (CGame::bMissionPackGame > 0)
-            strncpy(aScreens[CurrentScreen].m_aEntries[0].m_szName, "FESZ_MR", 8);
+            strncpy(aScreens[CurrentScreen].m_aEntries[0].m_szName, "FESZ_MR", MENU_TEXT_KEY_LENGTH);
         else
-            strncpy(aScreens[CurrentScreen].m_aEntries[0].m_szName, "FESZ_QR", 8);
+            strncpy(aScreens[CurrentScreen].m_aEntries[0].m_szName, "FESZ_QR", MENU_TEXT_KEY_LENGTH);
     }
 }
 
@@ -1010,7 +1018,7 @@ void CMenuManager::DrawContollerScreenExtraText(int StartingYPos)
 
     for (OptionToDisplay = 0; OptionToDisplay < NumOptions; OptionToDisplay++)
     {
-        x_pos = StretchX(240.0f);
+        x_pos = StretchX(REDEFINE_EXTRA_BINDINGS_X);
         UInt32 TimeForFlash = 1500;  // unused: libGTASA's DWARF (944, const 1500)
         int8 OptionOrderToDisplay;
 
@@ -1191,7 +1199,7 @@ void CMenuManager::CheckCodesForControls(int WhereInputHasCameFrom)
 void CMenuManager::SaveStatsToFile()
 {
     Char *StatsString;
-    char StatsDate[9];
+    char StatsDate[9];  // _strdate's "mm/dd/yy" and its terminator
     char *MissionName;
     FILE *fid;
 
@@ -1266,6 +1274,8 @@ void CMenuManager::SaveStatsToFile()
                 fid,
                 "<tr align=\"left\" valign=\"top\"><td height=\"30\" bgcolor=\"#000000\"><font color=\"#009900\" size=\"4\" face=\"Arial, Helvetica, sans-serif\"><strong>\n");
 
+            // the stats screen's categories, in SCR_STATS's order (Menus.cpp); Android's Frontend_PC.cpp numbers them
+            // the same, with no names
             switch (CurrentStatOption)
             {
             case 0:
@@ -1326,6 +1336,7 @@ void CMenuManager::SaveStatsToFile()
 
                 if (CStats::m_ThisStatIsABarChart)
                 {
+                    // a bar chart's stat is out of 1000, shown as a percentage capped at 100 (PrintStats' bar too)
                     float perc_value = atoi(StatsString) / 1000.0f;
                     perc_value = CMaths::Min(perc_value * 100.0f, 100.0f);
                     sprintf(StatsString, "%0.0f%%", perc_value);
@@ -1334,7 +1345,7 @@ void CMenuManager::SaveStatsToFile()
                 for (uint32 letter_count = 0; StatsString[letter_count] != '\0'; letter_count++)
                 {
                     if (StatsString[letter_count] == '|')
-                        StatsString[letter_count] = 0xba;
+                        StatsString[letter_count] = 0xba;  // '|' written as Latin-1's 0xba (º) in the HTML page
                 }
 
                 fprintf(fid, "%s", StatsString);
@@ -1599,7 +1610,7 @@ void CMenuManager::DrawControllerBound(uint16 StartingYPos, bool bOppositeScreen
 
     while (OptionProcessing < NumOptions)
     {
-        x_pos = StretchX(270.0f);
+        x_pos = StretchX(REDEFINE_BINDINGS_X);
         char *NoOptionSetText;
         UInt32 TimeForFlash = 1500;  // unused: libGTASA's DWARF (1073, const 1500)
         int OptionOrderToDisplay = FIRST;
@@ -2027,7 +2038,7 @@ void CMenuManager::RedefineScreenUserInput(bool8 *EnterMenuOption, bool8 *GoBack
 
     if (GETTIMEINMILLISECONDS() - LastPressed > MENU_KEY_REPEAT_TIME)
     {
-        for (Int8 counta = 0; counta < 5; counta++)
+        for (Int8 counta = 0; counta < NUM_MENU_KEYS; counta++)
             key_pressed[counta] = false;
 
         LastPressed = GETTIMEINMILLISECONDS();
@@ -2048,9 +2059,9 @@ void CMenuManager::RedefineScreenUserInput(bool8 *EnterMenuOption, bool8 *GoBack
 
     if (CursorMovement)
     {
-        if (!key_pressed[2])
+        if (!key_pressed[MENU_KEY_UP])
         {
-            key_pressed[2] = true;
+            key_pressed[MENU_KEY_UP] = true;
             LastPressed = GETTIMEINMILLISECONDS();
 
             if (ListSelection == 0)
@@ -2060,7 +2071,7 @@ void CMenuManager::RedefineScreenUserInput(bool8 *EnterMenuOption, bool8 *GoBack
         }
     }
     else
-        key_pressed[2] = false;
+        key_pressed[MENU_KEY_UP] = false;
 
     CursorMovement = false;
 
@@ -2078,9 +2089,9 @@ void CMenuManager::RedefineScreenUserInput(bool8 *EnterMenuOption, bool8 *GoBack
 
     if (CursorMovement)
     {
-        if (!key_pressed[3])
+        if (!key_pressed[MENU_KEY_DOWN])
         {
-            key_pressed[3] = true;
+            key_pressed[MENU_KEY_DOWN] = true;
             LastPressed = GETTIMEINMILLISECONDS();
 
             if (ListSelection == max_list_items - 1)
@@ -2090,7 +2101,7 @@ void CMenuManager::RedefineScreenUserInput(bool8 *EnterMenuOption, bool8 *GoBack
         }
     }
     else
-        key_pressed[3] = false;
+        key_pressed[MENU_KEY_DOWN] = false;
 
     if (CPad::GetPad(0)->GetEscapeJustDown() || CPad::GetPad(0)->ButtonTriangleJustDown())
     {
@@ -2133,7 +2144,7 @@ void CMenuManager::RedefineScreenUserInput(bool8 *EnterMenuOption, bool8 *GoBack
 
 void CMenuManager::DrawControllerSetupScreen()
 {
-    char *ControllerList[44];
+    char *ControllerList[NUM_OF_CLASSIC_ACTIONS + 1];  // NULL-terminated
 
     ControllerList[CONT_FIRE] = TheText.Get("FEC_FIR");
     ControllerList[CONT_FIRE_ALT] = TheText.Get("FEC_FIA");
