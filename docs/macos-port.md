@@ -256,7 +256,11 @@ game files: the SDK headers (RenderWare, EAX 4.0, DirectX) come from the public 
   texture (`platform/render_check_metal.mm`), then exits before the data folder is looked for. Exit status 2 means
   the machine has no Metal device: the step passes with a notice saying it was skipped. Both runners have one,
   `Apple Paravirtual device` (unified memory on `macos-15`, discrete on `macos-15-intel`), and draw 640x480 with the
-  cleared texture reading `00ff00`. The `universal` job checks both slices the same way, the x86_64 one under Rosetta.
+  cleared texture reading `00ff00`. With `GTASA_PORT_RENDER_CHECK_MODES` (set in CI) the window then goes to full
+  screen and back to an 800x600 window, as the game's mode changes do (`PortWindowSetVideoMode`), a frame presented in
+  each, with the window's and the drawable's sizes checked: full screen 1024x768 on `macos-15` and 1920x1080 on
+  `macos-15-intel` (each runner's desktop), then 800x600, the drawable each time the window's pixels (scale 1 on the
+  runners). The `universal` job checks both slices the same way, the x86_64 one under Rosetta, without the modes.
   On the user's Mac (M4 Pro, screen locked): `Metal device Apple M4 Pro (unified memory)`, `drawable 1280x960, command
   buffer completed, cleared texture reads 00ff00`, `ok`.
 - `universal`: the two joined, checked with `lipo` and `codesign`, started the same way, the x86_64 slice under

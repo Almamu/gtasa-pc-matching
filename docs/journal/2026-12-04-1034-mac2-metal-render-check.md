@@ -13,3 +13,8 @@ On the user's Mac (M4 Pro, macOS 27.2.1, screen locked): `Metal device Apple M4 
 In CI both runners have a Metal device, `Apple Paravirtual device` (unified memory on `macos-15`, discrete on
 `macos-15-intel`), and pass: drawable 640x480, the cleared texture `00ff00`. The `universal` job now runs the check on
 both slices as well, the x86_64 one under Rosetta.
+
+`GTASA_PORT_RENDER_CHECK_MODES` (CI only, since it takes over the display) adds a mode check: full screen, then an
+800x600 window, as `PortWindowSetVideoMode` makes them, with the window's and the drawable's sizes checked. On the
+runners: full screen 1024x768 (`macos-15`) and 1920x1080 (`macos-15-intel`), each runner's desktop, then 800x600, with
+the drawable equal to the window in pixels each time.
