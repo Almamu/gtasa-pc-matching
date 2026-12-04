@@ -307,6 +307,18 @@ game files: the SDK headers (RenderWare, EAX 4.0, DirectX) come from the public 
   and the user folder must have been made. Each start is limited to 60 s. The first run's start hung with no output until it was cancelled:
   sdl2-compat runs before `main` and, most likely, showed its can't-find-SDL3 alert. It looks for `libSDL3.dylib`,
   and with the bundle's link of that name the next run's starts ended at once.
+- A **Metal render check** after the `.app`'s checks (#4664): `GTASA_PORT_RENDER_CHECK=1` makes the window with its
+  Metal layer as the renderer does, takes the system's device, clears and presents one frame and reads back a cleared
+  texture (`platform/render_check_metal.mm`), then exits before the data folder is looked for. Exit status 2 means
+  the machine has no Metal device: the step passes with a notice saying it was skipped. Both runners have one,
+  `Apple Paravirtual device` (unified memory on `macos-15`, discrete on `macos-15-intel`), and draw 640x480 with the
+  cleared texture reading `00ff00`. With `GTASA_PORT_RENDER_CHECK_MODES` (set in CI) the window then goes to full
+  screen and back to an 800x600 window, as the game's mode changes do (`PortWindowSetVideoMode`), a frame presented in
+  each, with the window's and the drawable's sizes checked: full screen 1024x768 on `macos-15` and 1920x1080 on
+  `macos-15-intel` (each runner's desktop), then 800x600, the drawable each time the window's pixels (scale 1 on the
+  runners). The `universal` job checks both slices the same way, the x86_64 one under Rosetta, without the modes.
+  On the user's Mac (M4 Pro, screen locked): `Metal device Apple M4 Pro (unified memory)`, `drawable 1280x960, command
+  buffer completed, cleared texture reads 00ff00`, `ok`.
 - `universal`: the two joined, checked with `lipo` and `codesign`, started the same way, the x86_64 slice under
   Rosetta (the `macos-15` runner has it).
 - The first green run: https://github.com/Almamu/gtasa-pc-matching/actions/runs/46532031362 (arm64 in 2 min,
