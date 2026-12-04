@@ -99,6 +99,10 @@ void CSprite::InitSpriteBuffer2D()
     InitSpriteBuffer();
 }
 
+// The sprite functions' bare subscripts are a quad's corners: x, y, u, v and the vertices [0] to [3] go round the sprite
+// from its top left (0) down the left side (1), along the bottom (2) and up the right (3), u and v 0 or 1 at the
+// texture's edges; a buffered sprite takes 6 indices for its two triangles (0 1 2 and 3 0 2, AddTrilistIndices), and
+// the rotated ones take the same corners turned
 void CSprite::RenderBufferedOneXLUSprite(float ScreenX, float ScreenY, float ScreenZ, float SizeX, float SizeY, UInt8 R,
                                          UInt8 G, UInt8 B, Int16 Intensity16, float RecipZ, UInt8 Alpha)
 {

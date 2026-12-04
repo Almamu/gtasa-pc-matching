@@ -23,6 +23,15 @@ static const float BILLS_EXTENSION_LIMIT = 1.0f;
 #define RHINO_NUM_SUSPENSION_LINES 12  // real name unknown
 // CAutomobile::BouncingPanels' size. Real name unknown: Android has the literal
 #define NUM_BOUNCING_PANELS 3  // real name unknown
+// VehicleDamage's nDamageChoices: the pieces a bumper's hit spreads to (none set: only the piece hit). Real names
+// unknown: Android has the literals
+#define DAMAGE_CHOICE_BONNET 1  // real name unknown
+#define DAMAGE_CHOICE_WINDSCREEN 2  // real name unknown
+#define DAMAGE_CHOICE_FRONT_LEFT_WING 4  // real name unknown
+#define DAMAGE_CHOICE_FRONT_RIGHT_WING 8  // real name unknown
+#define DAMAGE_CHOICE_BOOT 0x10  // real name unknown
+#define DAMAGE_CHOICE_REAR_LEFT_DOOR 0x20  // real name unknown
+#define DAMAGE_CHOICE_REAR_RIGHT_DOOR 0x40  // real name unknown
 // a car's m_nNitroBoosts at or above this is never used up: what the nitro cheat and the taxi boost give it. Real name
 // unknown: Android has the literal
 #define NITRO_INFINITE_BOOSTS 101  // real name unknown
