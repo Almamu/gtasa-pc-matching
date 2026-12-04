@@ -6663,6 +6663,24 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix &matVehicle, bool8 isRight
 
     float dotProd = DotProduct(lightToCam, matVehicle.GetForward());
 
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): car lights no longer make the windows invisible from inside. The beam is
+    // drawn from CAutomobile::Render (and CBike::Render), before RenderOneNonRoad draws the car's alpha atomics, and
+    // the original ends it by setting fixed states, the cull mode back to rwCULLMODECULLBACK among them: the windows
+    // drawn next lost their back faces. The states the beam changes are kept and put back as they were.
+    void *savedZWrite, *savedZTest, *savedVertexAlpha, *savedSrcBlend, *savedDestBlend, *savedShadeMode, *savedCullMode,
+        *savedAlphaFunction, *savedAlphaRef;
+    RwRenderStateGet(rwRENDERSTATEZWRITEENABLE, &savedZWrite);
+    RwRenderStateGet(rwRENDERSTATEZTESTENABLE, &savedZTest);
+    RwRenderStateGet(rwRENDERSTATEVERTEXALPHAENABLE, &savedVertexAlpha);
+    RwRenderStateGet(rwRENDERSTATESRCBLEND, &savedSrcBlend);
+    RwRenderStateGet(rwRENDERSTATEDESTBLEND, &savedDestBlend);
+    RwRenderStateGet(rwRENDERSTATESHADEMODE, &savedShadeMode);
+    RwRenderStateGet(rwRENDERSTATECULLMODE, &savedCullMode);
+    RwRenderStateGet(rwRENDERSTATEALPHATESTFUNCTION, &savedAlphaFunction);
+    RwRenderStateGet(rwRENDERSTATEALPHATESTFUNCTIONREF, &savedAlphaRef);
+#endif
+
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)FALSE);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
 
@@ -6737,12 +6755,24 @@ void CVehicle::DoHeadLightBeam(int32 lightId, CMatrix &matVehicle, bool8 isRight
     }
 
     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, (void *)NULL);
+#if defined(GTA_FIXES)
+    RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, savedZWrite);
+    RwRenderStateSet(rwRENDERSTATEZTESTENABLE, savedZTest);
+    RwRenderStateSet(rwRENDERSTATESRCBLEND, savedSrcBlend);
+    RwRenderStateSet(rwRENDERSTATEDESTBLEND, savedDestBlend);
+    RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, savedVertexAlpha);
+    RwRenderStateSet(rwRENDERSTATESHADEMODE, savedShadeMode);
+    RwRenderStateSet(rwRENDERSTATECULLMODE, savedCullMode);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTION, savedAlphaFunction);
+    RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, savedAlphaRef);
+#else
     RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)TRUE);
     RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)TRUE);
     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDSRCALPHA);
     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)FALSE);
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
+#endif
 }
 
 void CVehicle::DoHeadLightReflectionSingle(CMatrix &matVehicle, bool8 isRight)
