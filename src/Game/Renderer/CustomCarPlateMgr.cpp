@@ -60,6 +60,7 @@ bool8 CCustomCarPlateMgr::Initialise()
     return pLockedCharsetRaster != NULL;
 }
 
+// a plate's text: two letters and two digits (its first 4 characters), then groups of a space, a digit and two letters
 bool8 CCustomCarPlateMgr::GeneratePlateText(char *pDestBuf, int32 maxNumChars)
 {
     if (maxNumChars < 4)
@@ -124,6 +125,7 @@ uint8 CCustomCarPlateMgr::GetMapRegionPlateDesign()
 }
 
 // PC returns the character's cell in the charset, which the caller scales, where Android returns the byte offsets
+// a letter's column and row in platecharset's grid of characters (Android has the literals)
 static void getCharPXPY(uint8 letter, int32 *PX, int32 *PY)
 {
     int32 px, py;
@@ -314,6 +316,7 @@ static void getCharPXPY(uint8 letter, int32 *PX, int32 *PY)
     *PY = py;
 }
 
+// a palette line needs its 3 components, each clamped to 255; the alpha is always 128 (Android's values)
 bool8 CCustomCarPlateMgr::LoadPlatecharsetDat(const char *pFilename, uint8 *pDstPal, int32 maxNumPalettes,
                                               int32 maxNumPalColors)
 {

@@ -758,10 +758,6 @@ public:
     static void Init();
     static void Shutdown() { RemoveScriptTextureDictionary(); }
     static void WipeLocalVariableMemoryForMissionScript();
-#if defined(GTA_FIXES)
-    // main.scm's own bugs fixed in a mission's code once it's read into ScriptSpace (from SilentPatch, script.cpp)
-    static void FixMissionScript(Int32 MissionIndex);
-#endif
     static void Process();
     static CRunningScript *StartNewScript(UInt8 *pStartPC);
     static CRunningScript *StartNewScript(UInt8 *pStartPC, UInt16 ScriptIndex);

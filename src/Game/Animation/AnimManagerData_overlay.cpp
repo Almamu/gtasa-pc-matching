@@ -2,6 +2,7 @@
 // The unit has no code.
 #include "../Core/dma.h"
 
+// 191: AnimManagerData.h's ANIM_STD_NUM, which this file doesn't include
 extern "C" const char *aStdAnimations[191];
 
 const char *aStdAnimations[191] = {

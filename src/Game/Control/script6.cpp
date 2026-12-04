@@ -319,10 +319,6 @@ Int8 CRunningScript::ProcessCommands1000To1099(Int32 CurrCommand)
             CFileMgr::CloseFile(id);
 
             CTheScripts::WipeLocalVariableMemoryForMissionScript();
-#if defined(GTA_FIXES)
-            // Fix from SilentPatch (MIT, by Silent): main.scm's own bugs, corrected in the mission's code just read
-            CTheScripts::FixMissionScript(ScriptParams[0]);
-#endif
             pNewOne = CTheScripts::StartNewScript(&CTheScripts::ScriptSpace[SIZE_MAIN_SCRIPT]);
 
             pNewOne->IsThisAMissionScript = TRUE;
