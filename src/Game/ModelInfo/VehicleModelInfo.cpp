@@ -705,6 +705,16 @@ void CVehicleModelInfo::ConvertAnimFileIndex()
     m_animFileIndex = (char *)(s_native)index;
 }
 
+#if defined(GTA_FIXES)
+// GTA_FIXES only (SetClump's fix from SilentPatch): an atomic of a door_lf frame no longer culled as a left-side part
+static RpAtomic *ClearLeftFrontDoorLeftFlagCB(RpAtomic *pAtomic, void *pData)
+{
+    if (strncmp(GetFrameNodeName(RpAtomicGetFrame(pAtomic)), "door_lf", 7) == 0)
+        CVisibilityPlugins::ClearAtomicFlag(pAtomic, VEHICLE_ATOMIC_LEFT);
+    return pAtomic;
+}
+#endif
+
 void CVehicleModelInfo::SetClump(RpClump *pClump)
 {
     m_pStructure = new CVehicleStructure;
@@ -715,6 +725,15 @@ void CVehicleModelInfo::SetClump(RpClump *pClump)
     SetRenderPipelines();
 
     PreprocessHierarchy();
+
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): a vehicle with the Rustler's animations has a left front door that
+    // opens upwards. The Hunter's (heliIds) was still marked a left-side part, so seen from the right
+    // CVisibilityPlugins' alpha sort took it for one on the body's far side, and the cabin's interior vanished
+    // through its glass. Only the Hunter is affected: planeIds' door_lf isn't a left-side part
+    if (GetAnimFileIndex() != -1 && GetAnimFileIndex() == CAnimManager::GetAnimationBlockIndex("rustler"))
+        RpClumpForAllAtomics((RpClump *)m_pRwObject, ClearLeftFrontDoorLeftFlagCB, NULL);
+#endif
 
     ReduceMaterialsInVehicle();
 
