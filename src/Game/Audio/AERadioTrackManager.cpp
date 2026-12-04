@@ -871,6 +871,12 @@ void CAERadioTrackManager::DisplayRadioStationName()
                 CFont::SetRightJustifyWrap(0.0f);
                 CFont::SetEdge(1);
                 CFont::SetDropColor(CRGBA(0, 0, 0, 255));
+#if defined(GTA_FIXES)
+                // Fix from SilentPatch (MIT, by Silent): the station's name is centred on the whole screen's width.
+                // PC sets no centre size here, so the name took whatever the last text drawn left, and a script's
+                // text drawing (a narrow centred box) could make it wrap onto two or more lines
+                CFont::SetCentreSize(RsGlobal.screenWidth);
+#endif
                 if (m_nRetunesPending || m_nPreviousRetunesPending)
                     CFont::SetColor(HudColour.GetRGBA(HUD_COLOUR_GREY));
                 else

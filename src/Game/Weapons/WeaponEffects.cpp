@@ -174,15 +174,34 @@ void CWeaponEffects::Render()
                     float faBorderMult[2] = {0.95f, 1.05f};
                     for (i = 0; i < 2; i++)
                     {
+#if defined(GTA_FIXES)
+                        // Fix from SilentPatch (MIT, by Silent): the heat-seeker's crosshair scales to the resolution.
+                        // Its sizes are pixels, at most 28 by 20 times SizeMult, so at a higher resolution PC's was
+                        // small; scaled by the HUD's scale here and in the three draws below
+                        CSprite::RenderOneXLUSprite_Rotate_Aspect(
+                            ScreenCoords.x, ScreenCoords.y, ScreenCoords.z,
+                            SCALE_HUD_X(SizeMult * CMaths::Min(28.0f, ScaleX) * faBorderMult[i]),
+                            SCALE_HUD_Y(SizeMult * CMaths::Min(20.0f, ScaleY) * faBorderMult[i]), 0, 0, 0, 255, 0.01f,
+                            0.0f, 255);
+#else
                         CSprite::RenderOneXLUSprite_Rotate_Aspect(
                             ScreenCoords.x, ScreenCoords.y, ScreenCoords.z,
                             SizeMult * CMaths::Min(28.0f, ScaleX) * faBorderMult[i],
                             SizeMult * CMaths::Min(20.0f, ScaleY) * faBorderMult[i], 0, 0, 0, 255, 0.01f, 0.0f, 255);
+#endif
                     }
+#if defined(GTA_FIXES)
+                    CSprite::RenderOneXLUSprite_Rotate_Aspect(
+                        ScreenCoords.x, ScreenCoords.y, ScreenCoords.z,
+                        SCALE_HUD_X(SizeMult * CMaths::Min(28.0f, ScaleX)),
+                        SCALE_HUD_Y(SizeMult * CMaths::Min(20.0f, ScaleY)), gCrossHair[C].m_red, gCrossHair[C].m_green,
+                        gCrossHair[C].m_blue, 255, 0.01f, 0.0f, gCrossHair[C].m_alpha);
+#else
                     CSprite::RenderOneXLUSprite_Rotate_Aspect(
                         ScreenCoords.x, ScreenCoords.y, ScreenCoords.z, SizeMult * CMaths::Min(28.0f, ScaleX),
                         SizeMult * CMaths::Min(20.0f, ScaleY), gCrossHair[C].m_red, gCrossHair[C].m_green,
                         gCrossHair[C].m_blue, 255, 0.01f, 0.0f, gCrossHair[C].m_alpha);
+#endif
 
                     RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCrossHairTexFlight[1]));
                     static float newx, newy;
@@ -199,16 +218,33 @@ void CWeaponEffects::Render()
                     SizeMult = 0.8f;
                     for (i = 0; i < 2; i++)
                     {
+#if defined(GTA_FIXES)
+                        CSprite::RenderOneXLUSprite_Rotate_Aspect(
+                            ScreenCoords.x - newx, ScreenCoords.y - newy, ScreenCoords.z,
+                            SCALE_HUD_X(SizeMult * CMaths::Min(28.0f, ScaleX) * faBorderMult[i]),
+                            SCALE_HUD_Y(SizeMult * CMaths::Min(20.0f, ScaleY) * faBorderMult[i]), 0, 0, 0, 255, 0.01f,
+                            rotate, 255);
+#else
                         CSprite::RenderOneXLUSprite_Rotate_Aspect(
                             ScreenCoords.x - newx, ScreenCoords.y - newy, ScreenCoords.z,
                             SizeMult * CMaths::Min(28.0f, ScaleX) * faBorderMult[i],
                             SizeMult * CMaths::Min(20.0f, ScaleY) * faBorderMult[i], 0, 0, 0, 255, 0.01f, rotate, 255);
+#endif
                     }
+#if defined(GTA_FIXES)
+                    CSprite::RenderOneXLUSprite_Rotate_Aspect(
+                        ScreenCoords.x - newx, ScreenCoords.y - newy, ScreenCoords.z,
+                        SCALE_HUD_X(SizeMult * CMaths::Min(28.0f, ScaleX)),
+                        SCALE_HUD_Y(SizeMult * CMaths::Min(20.0f, ScaleY)),
+                        gCrossHair[C].m_red, gCrossHair[C].m_green, gCrossHair[C].m_blue, gCrossHair[C].m_alpha, 0.01f,
+                        rotate, 255);
+#else
                     CSprite::RenderOneXLUSprite_Rotate_Aspect(
                         ScreenCoords.x - newx, ScreenCoords.y - newy, ScreenCoords.z,
                         SizeMult * CMaths::Min(28.0f, ScaleX), SizeMult * CMaths::Min(20.0f, ScaleY),
                         gCrossHair[C].m_red, gCrossHair[C].m_green, gCrossHair[C].m_blue, gCrossHair[C].m_alpha, 0.01f,
                         rotate, 255);
+#endif
                 }
                 RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)true);
                 RwRenderStateSet(rwRENDERSTATEZTESTENABLE, (void *)true);
@@ -232,7 +268,13 @@ void CWeaponEffects::Render()
                     if (CGameLogic::IsCoopGameGoingOn())
                     {
                         // PC's: one size, 15 (8d6140), where Android has 15, 7.5 and 1.5
+#if defined(GTA_FIXES)
+                        // Fix from SilentPatch (MIT, by Silent): the arrow to an off-screen target scales to the
+                        // resolution (by its height, as the triangles below), where PC's is 15 pixels at every one
+                        const float TEST_EXTRA_TRI_SIZE = SCALE_HUD_Y(15.0f);
+#else
                         static float TEST_EXTRA_TRI_SIZE = 15.0f;
+#endif
                         CVector vecCamOffset;
                         vecCamOffset = gCrossHair[C].m_vecTargetPos - TheCamera.GetMatrix().GetTranslate();
                         float fOffsetRight = DotProduct(TheCamera.GetMatrix().GetRight(), vecCamOffset);
@@ -286,6 +328,13 @@ void CWeaponEffects::Render()
                         fInnerRadius = fTargetSizeMult * TARGET_AIM_RADIUS_MULT;
                         fOuterRadius = fInnerRadius + gCrossHair[C].m_fScale * 20.0f;
                     }
+#if defined(GTA_FIXES)
+                    // Fix from SilentPatch (MIT, by Silent): the gamepad's aiming crosshair scales to the resolution,
+                    // by its height (the triangles are drawn in pixels, so a width scale would stretch them). PC's
+                    // radii are pixels at every resolution, so at a higher one the crosshair was small
+                    fInnerRadius *= HUD_MULT_Y;
+                    fOuterRadius *= HUD_MULT_Y;
+#endif
                     RwRenderStateSet(rwRENDERSTATESRCBLEND, (void *)rwBLENDZERO);
                     RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDZERO);
                     for (Int32 i = 0; i < 3; i++)
@@ -368,10 +417,20 @@ void CWeaponEffects::Render()
         RwRenderStateSet(rwRENDERSTATEDESTBLEND, (void *)rwBLENDINVSRCALPHA);
         RwRenderStateSet(rwRENDERSTATETEXTURERASTER, RwTextureGetRaster(gpCrossHairTex));
         // PC draws the passenger's crosshair whatever the ammo, at half Android's size
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): the passenger's crosshair and lock-on box scale to the resolution;
+        // PC's sizes are pixels
+        CSprite::RenderOneXLUSprite_Rotate_Aspect(
+            (TheCamera.Cams[TheCamera.ActiveCam].X_Targetting + 1.0f) * RsGlobal.screenWidth * 0.5f,
+            (TheCamera.Cams[TheCamera.ActiveCam].Y_Targetting + 1.0f) * RsGlobal.screenHeight * 0.5f, 100.0f,
+            SCALE_HUD_X(10.0f), SCALE_HUD_Y(10.0f), 255, 128, 0, 128, 0.01f,
+            (CTimer::GetTimeInMilliseconds() % 1024) * (TWOPI / 1024.0f), 255);
+#else
         CSprite::RenderOneXLUSprite_Rotate_Aspect(
             (TheCamera.Cams[TheCamera.ActiveCam].X_Targetting + 1.0f) * RsGlobal.screenWidth * 0.5f,
             (TheCamera.Cams[TheCamera.ActiveCam].Y_Targetting + 1.0f) * RsGlobal.screenHeight * 0.5f, 100.0f, 10.0f,
             10.0f, 255, 128, 0, 128, 0.01f, (CTimer::GetTimeInMilliseconds() % 1024) * (TWOPI / 1024.0f), 255);
+#endif
         CPed *p2ndPed = CWorld::Players[1].pPed;
         if (CWorld::Players[0].pPed->m_pMyVehicle &&
             CWorld::Players[0].pPed->m_pMyVehicle->pDriver != CWorld::Players[0].pPed)
@@ -403,9 +462,16 @@ void CWeaponEffects::Render()
                 Int32 TimeAlreadyTriggered = CTimer::GetTimeInMilliseconds() - TimeEntityFound;
                 float SizeMult = MAX(1.0f, 3.0f - TimeAlreadyTriggered / 512.0f);
                 Int32 Alpha = MIN(255, 70 + TimeAlreadyTriggered / 4);
+#if defined(GTA_FIXES)
+                CSprite::RenderOneXLUSprite_Rotate_Aspect(
+                    ScreenCoords.x, ScreenCoords.y, ScreenCoords.z, SCALE_HUD_X(SizeMult * ScaleX),
+                    SCALE_HUD_Y(SizeMult * ScaleY), Alpha, 0, 0, Alpha, 0.01f,
+                    (CTimer::GetTimeInMilliseconds() % 1024) * (TWOPI / 1024.0f), 255);
+#else
                 CSprite::RenderOneXLUSprite_Rotate_Aspect(
                     ScreenCoords.x, ScreenCoords.y, ScreenCoords.z, SizeMult * ScaleX, SizeMult * ScaleY, Alpha, 0, 0,
                     Alpha, 0.01f, (CTimer::GetTimeInMilliseconds() % 1024) * (TWOPI / 1024.0f), 255);
+#endif
             }
         }
         RwRenderStateSet(rwRENDERSTATEZWRITEENABLE, (void *)true);

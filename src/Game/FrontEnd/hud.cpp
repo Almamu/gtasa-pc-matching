@@ -1635,7 +1635,13 @@ void CHud::DrawSuccessFailedMessage()
             CFont::SetDropColor(CRGBA(0, 0, 0, BigMessageAlpha[BIG_MESSAGE_COMPLETE]));
             CFont::SetColor(HudColour.GetRGB(HUD_COLOUR_YELLOW, BigMessageAlpha[BIG_MESSAGE_COMPLETE]));
 
+#if defined(GTA_FIXES)
+            // Fix from SilentPatch (MIT, by Silent): the Mission Passed text stays on screen as long at every
+            // resolution, as the mission title does (DrawMissionTitle)
+            if (DEFAULT_HUD_WIDTH - HUD_BIG_MESSAGE_END_MARGIN > BigMessageX[BIG_MESSAGE_COMPLETE])
+#else
             if (RsGlobal.screenWidth - HUD_BIG_MESSAGE_END_MARGIN > BigMessageX[BIG_MESSAGE_COMPLETE])
+#endif
             {
                 BigMessageX[BIG_MESSAGE_COMPLETE] += CTimer::GetTimeElapsedInMilliseconds() * HUD_BIG_MESSAGE_SPEED;
                 BigMessageAlpha[BIG_MESSAGE_COMPLETE] += CTimer::GetTimeElapsedInMilliseconds() * HUD_COMPLETE_FADE_RATE;
@@ -1947,7 +1953,15 @@ void CHud::DrawMissionTitle()
 
             CFont::SetScale(HUD_MULT_X, SCALE_HUD_Y(HUD_TITLE_SCALE_Y));
 
+#if defined(GTA_FIXES)
+            // Fix from SilentPatch (MIT, by Silent): the mission title stays on screen as long at every resolution.
+            // BigMessageX is what's left of a cut slide-in: the text is no longer drawn at it, but the message waits
+            // for it to cross the screen before its show time starts, and PC's screen was RsGlobal's, so the wider
+            // the screen the longer the wait (at 1920 wide, 4.3 s more than at 640). Here it crosses the 640-wide one
+            if (DEFAULT_HUD_WIDTH - HUD_BIG_MESSAGE_END_MARGIN > BigMessageX[BIG_MESSAGE_TITLE])
+#else
             if (RsGlobal.screenWidth - HUD_BIG_MESSAGE_END_MARGIN > BigMessageX[BIG_MESSAGE_TITLE])
+#endif
             {
                 BigMessageX[BIG_MESSAGE_TITLE] += HUD_BIG_MESSAGE_SPEED * CTimer::GetTimeElapsedInMilliseconds();
                 BigMessageAlpha[BIG_MESSAGE_TITLE] = 255.0f;

@@ -30,6 +30,9 @@
 
 // LittleTest
 #include "../Core/Pad.h"
+#if defined(GTA_FIXES)
+#include "../skeleton/skeleton.h"
+#endif
 
 // in the reverse of the original's .bss order (c3e000-c3e03b), as the precompiled header lays out the last defined
 // first; Android's text has them the other way round
@@ -405,10 +408,21 @@ void CCoronas::Render()
                                                                 pHitEntity, false, true, true, false, false, false,
                                                                 false, true))
                                 {
+#if defined(GTA_FIXES)
+                                    // Fix from SilentPatch (MIT, by Silent): the lens flares scale to the resolution.
+                                    // Their sizes are pixels on the 640 x 448 screen, so at a higher resolution PC's
+                                    // flares were small; scaled by the HUD's scale here and in the headlights' below
+                                    CSprite::RenderBufferedOneXLUSprite2D(
+                                        pFlareDef->Position * (ShinyDudeScreen.x - HalfScreenWidth) + HalfScreenWidth,
+                                        pFlareDef->Position * (ShinyDudeScreen.y - HalfScreenHeight) + HalfScreenHeight,
+                                        SCALE_HUD_X(pFlareDef->Size * 4.0f), SCALE_HUD_Y(pFlareDef->Size * 4.0f),
+                                        TempCol, 255, 255);
+#else
                                     CSprite::RenderBufferedOneXLUSprite2D(
                                         pFlareDef->Position * (ShinyDudeScreen.x - HalfScreenWidth) + HalfScreenWidth,
                                         pFlareDef->Position * (ShinyDudeScreen.y - HalfScreenHeight) + HalfScreenHeight,
                                         pFlareDef->Size * 4.0f, pFlareDef->Size * 4.0f, TempCol, 255, 255);
+#endif
                                 }
 
                                 pFlareDef++;
@@ -429,6 +443,15 @@ void CCoronas::Render()
                                     TempCol.blue = 0;
                                     TempCol.alpha = 255;
 
+#if defined(GTA_FIXES)
+                                    CSprite::RenderBufferedOneXLUSprite2D(
+                                        (pFlareDef->Position + 0.05f) * (ShinyDudeScreen.x - HalfScreenWidth) +
+                                            HalfScreenWidth,
+                                        (pFlareDef->Position + 0.05f) * (ShinyDudeScreen.y - HalfScreenHeight) +
+                                            HalfScreenHeight,
+                                        SCALE_HUD_X(pFlareDef->Size), SCALE_HUD_Y(pFlareDef->Size), TempCol,
+                                        (pFlareDef->IntensityMult * Intensity16) >> 8, 255);
+#else
                                     CSprite::RenderBufferedOneXLUSprite2D(
                                         (pFlareDef->Position + 0.05f) * (ShinyDudeScreen.x - HalfScreenWidth) +
                                             HalfScreenWidth,
@@ -436,6 +459,7 @@ void CCoronas::Render()
                                             HalfScreenHeight,
                                         pFlareDef->Size, pFlareDef->Size, TempCol,
                                         (pFlareDef->IntensityMult * Intensity16) >> 8, 255);
+#endif
 
                                     TempCol.red = 0;
                                     TempCol.green = 0;
@@ -443,6 +467,15 @@ void CCoronas::Render()
                                                    (aCoronas[Index].Blue * pFlareDef->BlueMult) / 256.0f;
                                     TempCol.alpha = 255;
 
+#if defined(GTA_FIXES)
+                                    CSprite::RenderBufferedOneXLUSprite2D(
+                                        (pFlareDef->Position - 0.05f) * (ShinyDudeScreen.x - HalfScreenWidth) +
+                                            HalfScreenWidth,
+                                        (pFlareDef->Position - 0.05f) * (ShinyDudeScreen.y - HalfScreenHeight) +
+                                            HalfScreenHeight,
+                                        SCALE_HUD_X(pFlareDef->Size), SCALE_HUD_Y(pFlareDef->Size), TempCol,
+                                        (pFlareDef->IntensityMult * Intensity16) >> 8, 255);
+#else
                                     CSprite::RenderBufferedOneXLUSprite2D(
                                         (pFlareDef->Position - 0.05f) * (ShinyDudeScreen.x - HalfScreenWidth) +
                                             HalfScreenWidth,
@@ -450,6 +483,7 @@ void CCoronas::Render()
                                             HalfScreenHeight,
                                         pFlareDef->Size, pFlareDef->Size, TempCol,
                                         (pFlareDef->IntensityMult * Intensity16) >> 8, 255);
+#endif
 
                                     pFlareDef++;
                                 }
