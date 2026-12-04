@@ -232,8 +232,16 @@ On the user's Mac (arm64, the [Metal](#metal) build), with no code change needed
   pad's virtual game controller as pad 0 with PC's PlayStation 2 layout (16 buttons, axes 0x27), and its button lines
   reach the game. No real controller was plugged into the Mac; one is for #4666.
 - **Not tried** (they need someone at the Mac): real typing and Cmd+Q, the mouse (SDL's relative mode, as on Linux),
-  a real controller, full screen on the display. Left for #4666. The front end didn't take the virtual pad's south
-  button (cross) as Return in one try; not looked into yet.
+  a real controller, full screen on the display. Left for #4666.
+- **The test pad's cross in the front end** (#4666): mac1's one try with the virtual pad's south button (cross) didn't
+  get past the menu while Return keys did. The mapping is right: SDL's mapping of the virtual pad on macOS
+  (`a:b0,b:b1,x:b2,...`) is the same as on Linux, its south button is DirectInput's button 2, and
+  `UpdateJoyInConfigMenus_ButtonDown` makes that cross. It was focus: SDL drops a pad's button presses while none of
+  the app's windows has keyboard focus (the hint `SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS` is off by default), and the
+  Mac's screen was locked. A test with a hidden window and no focus read no presses, and read them with the hint on.
+  With the screen unlocked, the game's window took focus and three crosses went from the menu into a new game
+  (state 9). The test pads now turn the hint on, since the test pad's `key` lines are pushed as events and arrive
+  either way. Players keep SDL's default, which is PC's behaviour (`DISCL_FOREGROUND` pads).
 
 ### Checks without a person (#4666)
 
