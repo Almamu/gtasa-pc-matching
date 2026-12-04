@@ -104,15 +104,16 @@ jobs:
           codesign --verify --deep --strict --verbose=2 "$app"
 
       # the Metal renderer on the runner's GPU (#4680): the window's Metal layer, a cleared and presented frame, a
-      # cleared texture read back (render_check_metal.mm); no game files needed. Exit status 2 is a runner with no Metal
-      # device: skipped with a notice, not failed
+      # cleared texture read back (render_check_metal.mm), then full screen and an 800x600 window with their sizes
+      # checked (GTASA_PORT_RENDER_CHECK_MODES); no game files needed. Exit status 2 is a runner with no Metal device:
+      # skipped with a notice, not failed
       - name: Metal render check
         timeout-minutes: 5
         run: |
           mkdir -p "$RUNNER_TEMP/rc-user"
           status=0
-          GTASA_USER_DIR="$RUNNER_TEMP/rc-user" GTASA_PORT_RENDER_CHECK=1 GTASA_PORT_NO_MESSAGE_BOX=1 \
-            build/macos/gtasa-pc.app/Contents/MacOS/gtasa-pc || status=$?
+          GTASA_USER_DIR="$RUNNER_TEMP/rc-user" GTASA_PORT_RENDER_CHECK=1 GTASA_PORT_RENDER_CHECK_MODES=1 \
+            GTASA_PORT_NO_MESSAGE_BOX=1 build/macos/gtasa-pc.app/Contents/MacOS/gtasa-pc || status=$?
           if [ "$status" = 2 ]; then
             echo "::notice::no Metal device on this runner (${{ matrix.runner }}): the Metal render check was skipped"
             exit 0
