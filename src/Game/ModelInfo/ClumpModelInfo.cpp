@@ -290,10 +290,48 @@ RwFrame *CClumpModelInfo::FindFrameFromNameCB(RwFrame *pFrame, void *pData)
     return pFrame;
 }
 
+#if defined(GTA_FIXES)
+// Fix from SilentPatch (MIT, by Silent): frames that the game's own models name differently from the vehicle frame
+// tables (VehicleModelInfo.cpp), so PC never found them: the table's name, then the model's. DFT-30's middle left wheel
+// (wheel_lm: no wheel was put there), Dumper's suspension (transmision_f/_r: it didn't move), Uranus's tail lights
+// (tailights, tailights2: their coronas were left at the car's origin, inside it), Sweeper's brushes (misca, miscb),
+// Predator's and Tropic's radars (boat_moving: not turning) and Dodo's right elevator (elevator)
+static const char *const aFrameNameTypos[][2] = {
+    {"wheel_lm_dummy", "wheel_lm"},
+    {"transmission_f", "transmision_f"},
+    {"transmission_r", "transmision_r"},
+    {"taillights", "tailights"},
+    {"taillights2", "tailights2"},
+    {"misc_a", "misca"},
+    {"misc_b", "miscb"},
+    {"boat_moving_hi", "boat_moving"},
+    {"elevator_r", "elevator"},
+};
+
+static bool FrameNameMatches(const char *pName, const char *pNodeName)
+{
+    if (CGeneral::faststricmp(pName, pNodeName) == 0)
+        return true;
+
+    for (int32 i = 0; i < (int32)(sizeof(aFrameNameTypos) / sizeof(aFrameNameTypos[0])); i++)
+    {
+        if (CGeneral::faststricmp(aFrameNameTypos[i][0], pName) == 0 &&
+            CGeneral::faststricmp(aFrameNameTypos[i][1], pNodeName) == 0)
+            return true;
+    }
+    return false;
+}
+#endif
+
 RwFrame *CClumpModelInfo::FindFrameFromNameWithoutIdCB(RwFrame *pFrame, void *pData)
 {
+#if defined(GTA_FIXES)
+    if (CVisibilityPlugins::GetFrameHierarchyId(pFrame) == 0 &&
+        FrameNameMatches(((RwObjectNameAssoc *)pData)->pName, GetFrameNodeName(pFrame)))
+#else
     if (CVisibilityPlugins::GetFrameHierarchyId(pFrame) == 0 &&
         CGeneral::faststricmp(((RwObjectNameAssoc *)pData)->pName, GetFrameNodeName(pFrame)) == 0)
+#endif
     {
         ((RwObjectNameAssoc *)pData)->pObject = (RwObject *)pFrame;
         return NULL;
