@@ -333,9 +333,18 @@ enum
 #define REDEFINE_FLASH_TIME 150  // real name unknown
 #define REDEFINE_NO_ACTION (-1)  // real name unknown
 #define REDEFINE_COMBO (-2)  // real name unknown
+// where the bindings' first column starts: DrawControllerBound's list, and DrawContollerScreenExtraText's line for the
+// action being bound
+#define REDEFINE_BINDINGS_X 270.0f  // real name unknown
+#define REDEFINE_EXTRA_BINDINGS_X 240.0f  // real name unknown
 
 // the redefine screen's up and down keys and the menus' left and right keys repeat at most every this many ms
 #define MENU_KEY_REPEAT_TIME 200  // real name unknown
+// key_pressed's size, and the slots RedefineScreenUserInput keeps for its up and down keys (the others are only
+// cleared)
+#define NUM_MENU_KEYS 5  // real name unknown
+#define MENU_KEY_UP 2  // real name unknown
+#define MENU_KEY_DOWN 3  // real name unknown
 
 // the height below an entry's y over which the mouse picks it
 #define MENU_OPTION_HOVER_HEIGHT 26  // real name unknown
@@ -505,7 +514,7 @@ private:
     int8 DisplayWarningScreenForUnboundControls;  // 0x1aea
     bool DisplayWarningScreenForUserTrackScanning;  // 0x1aeb
     Int32 DefaultsFadeCounter;  // 0x1aec
-    bool8 key_pressed[5];  // 0x1af0
+    bool8 key_pressed[NUM_MENU_KEYS];  // 0x1af0
     Int32 oldMousePosX;  // 0x1af8
     Int32 oldMousePosY;  // 0x1afc
     Int32 MouseInBounds;  // 0x1b00

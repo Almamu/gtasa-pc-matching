@@ -73,7 +73,7 @@ RwBool RwIm3DRenderIndexedPrimitive(RwPrimitiveType primType, RwImVertexIndex *i
         case rwPRIMTYPETRILIST:
         {
             stash->pipeline = RWIM3DGLOBAL(im3DRenderPipelines).triList;
-            stash->numIndices = numIndices - (numIndices % 3);
+            stash->numIndices = numIndices - (numIndices % 3); /* whole triangles */
             break;
         }
         case rwPRIMTYPETRIFAN:
@@ -190,7 +190,7 @@ RwBool RwIm3DRenderTriangle(RwInt32 vert1, RwInt32 vert2, RwInt32 vert3)
         stash->pipeline = RWIM3DGLOBAL(im3DRenderPipelines).triList;
         stash->primType = rwPRIMTYPETRILIST;
         stash->indices = NULL;
-        stash->numIndices = 3;
+        stash->numIndices = 3; /* one triangle */
 
         stash->indices = (RxVertexIndex *)RxHeapAlloc(heap, 3 * sizeof(RxVertexIndex));
 

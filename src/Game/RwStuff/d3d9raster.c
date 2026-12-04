@@ -16,6 +16,10 @@
 
 #define MAX_PIXEL_FORMATS 128 /* _rwD3D9PixelFormatInfo's entries, one per D3DFORMAT below the FOURCC ones */
 
+/* The bare numbers left (#4452) are what they say: bit depths (8, 16, 24, 32, 64, 128 bits a pixel, a Z buffer's 16
+   or 32), as the SDK writes them; a palette's 256 entries; the 2D quad's 4 vertices (its corners are the subscripts);
+   and the free lists' block sizes and alignments */
+
 /* The file's .bss is the original's (b4e770-b4ea04) only as defined here: the SDK object (rwcore.lib's d3d9raster.obj)
    has _rwD3D9PixelFormatInfo and _RwD3D9RasterExtOffset as commons, which the game's copy has in its own .bss after
    _RwD3D9QuadVerts, so they have a value here, and so does every global after them (cl 13 puts zero-initialised ones
