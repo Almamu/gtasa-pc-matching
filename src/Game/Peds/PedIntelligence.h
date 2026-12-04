@@ -811,7 +811,8 @@ class CPedIntelligence
     int m_iStaticCounter;  // 0x274
     uint32 m_iNumFramesWithoutCollision;  // 0x278
     CVector m_vPedPositionAtFirstCollision;  // 0x27C
-    CEntity *m_pInterestingEntities[3];  // 0x288
+#define NUM_INTERESTING_ENTITIES 3  // real name unknown: m_pInterestingEntities, newest first
+    CEntity *m_pInterestingEntities[NUM_INTERESTING_ENTITIES];  // 0x288
 public:
     CPedIntelligence(CPed *pPed);
     ~CPedIntelligence();

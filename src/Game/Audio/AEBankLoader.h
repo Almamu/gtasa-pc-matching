@@ -8,6 +8,12 @@
 #define SFX_BANK_MAX_SOUNDS 400
 // the bank and sound load requests queued at once, a ring (field_24). Real name unknown: Android has the literal
 #define BANK_MAX_REQUESTS 50  // real name unknown
+// a request's Status: free, waiting for the stream channel, reading the bank (or the sound's header) and reading a lone
+// sound's data. Real names unknown: Android's loader reads its banks another way
+#define BANK_REQUEST_FREE 0  // real name unknown
+#define BANK_REQUEST_WAITING 1  // real name unknown
+#define BANK_REQUEST_READING 2  // real name unknown
+#define BANK_REQUEST_READING_SOUND 3  // real name unknown
 
 typedef struct
 {
