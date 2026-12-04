@@ -535,7 +535,7 @@ void CTheScripts::RenderAllSearchLights()
             if (pLightSource == NULL)
             {
                 CHeli::SearchLightCone(
-                    534 + loop, ScriptSearchLightArray[loop].SearchLightSource,
+                    SCRIPT_SEARCHLIGHT_ID_OFFSET + loop, ScriptSearchLightArray[loop].SearchLightSource,
                     ScriptSearchLightArray[loop].SearchLightPointAt, ScriptSearchLightArray[loop].Radius, 1.0f,
                     ScriptSearchLightArray[loop].bClipIfColliding, ScriptSearchLightArray[loop].bRenderGroundLight,
                     &ScriptSearchLightArray[loop].vecEllipseCentre, &ScriptSearchLightArray[loop].vecEllipseForward,
@@ -549,7 +549,7 @@ void CTheScripts::RenderAllSearchLights()
                 vecSearchLightSource += pLightSource->GetPosition();
 
                 CHeli::SearchLightCone(
-                    534 + loop, vecSearchLightSource, ScriptSearchLightArray[loop].SearchLightPointAt,
+                    SCRIPT_SEARCHLIGHT_ID_OFFSET + loop, vecSearchLightSource, ScriptSearchLightArray[loop].SearchLightPointAt,
                     ScriptSearchLightArray[loop].Radius, 1.0f, ScriptSearchLightArray[loop].bClipIfColliding,
                     ScriptSearchLightArray[loop].bRenderGroundLight, &ScriptSearchLightArray[loop].vecEllipseCentre,
                     &ScriptSearchLightArray[loop].vecEllipseForward, &ScriptSearchLightArray[loop].vecEllipseSide, true,
@@ -583,9 +583,9 @@ int32 CTheScripts::AddScriptCheckpoint(float NewX, float NewY, float NewZ, float
     // COLMISSIONTUBE has an alpha of 100
     switch (CheckpointType)
     {
-    case 0:
-    case 1:
-    case 2:
+    case CHECKPOINT_TUBE:
+    case CHECKPOINT_ENDTUBE:
+    case CHECKPOINT_EMPTYTUBE:
         // FAKEMATCH (#4010): the tube's red, green and blue read from COLMISSIONTORUS (the same 255, 0, 0), where
         // Android reads COLMISSIONTUBE's (its script9.cpp:652-665). cl 13 emits a precompiled header's static const
         // copies after the unit's own, in the reverse of their first IL reads, so this puts the tube's first in this
@@ -599,12 +599,12 @@ int32 CTheScripts::AddScriptCheckpoint(float NewX, float NewY, float NewZ, float
         blue = COLMISSIONTORUS.blue;
         alpha = COLMISSIONTUBE.alpha;
         break;
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
+    case CHECKPOINT_TORUS:
+    case CHECKPOINT_TORUS_NOFADE:
+    case CHECKPOINT_TORUSROT:
+    case CHECKPOINT_TORUSTHROUGH:
+    case CHECKPOINT_TORUS_UPDOWN:
+    case CHECKPOINT_TORUS_DOWN:
         red = COLMISSIONTORUS.red;
         green = COLMISSIONTORUS.green;
         blue = COLMISSIONTORUS.blue;
@@ -612,6 +612,7 @@ int32 CTheScripts::AddScriptCheckpoint(float NewX, float NewY, float NewZ, float
         break;
     }
 
+    // the pulse period (ms) and fraction: tuning, as Android writes it
     CCheckpoint *pNewCheckpoint = CCheckpoints::PlaceMarker(UniqueIndex, CheckpointType, vecSource, vecPointAt, Size,
                                                             red, green, blue, alpha, 1024, 0.075f, 0);
 
@@ -804,7 +805,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         Char FXName[32];
         FxSystem_c *pNewFxSystem;
 
-        ReadTextLabelFromScript(FXName, 32);
+        ReadTextLabelFromScript(FXName, sizeof(FXName));
 
         CollectParameters(4);
 
@@ -1063,32 +1064,32 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         return 0;
     case COMMAND_VIEW_INTEGER_VARIABLE:
         GlobalVarIndex = GetIndexOfGlobalVariable();
-        ReadTextLabelFromScript(ScriptDebugLabel, 40);
+        ReadTextLabelFromScript(ScriptDebugLabel, sizeof(ScriptDebugLabel));
         return 0;
     case COMMAND_VIEW_FLOAT_VARIABLE:
         GlobalVarIndex = GetIndexOfGlobalVariable();
-        ReadTextLabelFromScript(ScriptDebugLabel, 40);
+        ReadTextLabelFromScript(ScriptDebugLabel, sizeof(ScriptDebugLabel));
         return 0;
     case COMMAND_WATCH_INTEGER_VARIABLE:
         GlobalVarIndex = GetIndexOfGlobalVariable();
-        ReadTextLabelFromScript(ScriptDebugLabel, 40);
+        ReadTextLabelFromScript(ScriptDebugLabel, sizeof(ScriptDebugLabel));
         return 0;
     case COMMAND_WATCH_FLOAT_VARIABLE:
         GlobalVarIndex = GetIndexOfGlobalVariable();
-        ReadTextLabelFromScript(ScriptDebugLabel, 40);
+        ReadTextLabelFromScript(ScriptDebugLabel, sizeof(ScriptDebugLabel));
         return 0;
     case COMMAND_BREAKPOINT:
-        ReadTextLabelFromScript(ScriptDebugLabel, 40);
+        ReadTextLabelFromScript(ScriptDebugLabel, sizeof(ScriptDebugLabel));
         return 0;
     case COMMAND_WRITE_DEBUG:
-        ReadTextLabelFromScript(ScriptDebugLabel, 40);
+        ReadTextLabelFromScript(ScriptDebugLabel, sizeof(ScriptDebugLabel));
         return 0;
     case COMMAND_WRITE_DEBUG_WITH_INT:
-        ReadTextLabelFromScript(ScriptDebugLabel, 40);
+        ReadTextLabelFromScript(ScriptDebugLabel, sizeof(ScriptDebugLabel));
         CollectParameters(1);
         return 0;
     case COMMAND_WRITE_DEBUG_WITH_FLOAT:
-        ReadTextLabelFromScript(ScriptDebugLabel, 40);
+        ReadTextLabelFromScript(ScriptDebugLabel, sizeof(ScriptDebugLabel));
         CollectParameters(1);
         return 0;
     case COMMAND_GET_CHAR_MODEL:
@@ -1145,7 +1146,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         Char FXName[32];
         FxSystem_c *pNewFxSystem = NULL;
 
-        ReadTextLabelFromScript(FXName, 32);
+        ReadTextLabelFromScript(FXName, sizeof(FXName));
 
         CollectParameters(5);
 
@@ -1203,7 +1204,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         FxSystem_c *pNewFxSystem = NULL;
         RwMatrix EffectOrientationMatrix;
 
-        ReadTextLabelFromScript(FXName, 32);
+        ReadTextLabelFromScript(FXName, sizeof(FXName));
 
         CollectParameters(8);
 
@@ -1264,7 +1265,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         Char FXName[32];
         FxSystem_c *pNewFxSystem = NULL;
 
-        ReadTextLabelFromScript(FXName, 32);
+        ReadTextLabelFromScript(FXName, sizeof(FXName));
 
         CollectParameters(5);
 
@@ -1322,7 +1323,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         FxSystem_c *pNewFxSystem = NULL;
         RwMatrix EffectOrientationMatrix;
 
-        ReadTextLabelFromScript(FXName, 32);
+        ReadTextLabelFromScript(FXName, sizeof(FXName));
 
         CollectParameters(8);
 
@@ -1383,7 +1384,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         Char FXName[32];
         FxSystem_c *pNewFxSystem = NULL;
 
-        ReadTextLabelFromScript(FXName, 32);
+        ReadTextLabelFromScript(FXName, sizeof(FXName));
 
         CollectParameters(5);
 
@@ -1441,7 +1442,7 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         FxSystem_c *pNewFxSystem = NULL;
         RwMatrix EffectOrientationMatrix;
 
-        ReadTextLabelFromScript(FXName, 32);
+        ReadTextLabelFromScript(FXName, sizeof(FXName));
 
         CollectParameters(8);
 
@@ -1529,13 +1530,13 @@ Int8 CRunningScript::ProcessCommands1600To1699(Int32 CurrCommand)
         return 0;
     case COMMAND_CUSTOM_PLATE_FOR_NEXT_CAR:
     {
-        Char CustomPlateString[9];
+        Char CustomPlateString[9];  // a plate's 8 characters (CustomCarPlateMgr.h's CARPLATE_NUM_CHARS) and a terminator
         CBaseModelInfo *pModelInfo;
         CVehicleModelInfo *pVehicleModelInfo;
 
         CollectParameters(1);
 
-        ReadTextLabelFromScript(CustomPlateString, 9);
+        ReadTextLabelFromScript(CustomPlateString, sizeof(CustomPlateString));
 
         for (loop = 0; loop < 8; loop++)
         {
