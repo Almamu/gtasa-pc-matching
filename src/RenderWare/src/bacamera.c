@@ -102,7 +102,11 @@ static RwCamera *CameraUpdateZShiftScale(RwCamera *camera)
    at 240:9, then recip, scale, i, frustumVerts and frustumPlanes, and target in the loop's block); its names too.
    The corners and planes through locals and the far corner through a pointer give the original's size and loop.
    The rank measurements behind the earlier probes (rwcom, rwsdk3, rwsched, rwnum, rwop, rw6a, rw3b) are in git
-   history. Compiled in the matching build too (see the declarations above) */
+   history. Compiled in the matching build too (see the declarations above).
+   The corners' and planes' indices: frustumCorners 0-3 are the near plane's corners and 4-7 the far plane's, in the
+   same order (0 +right +up, 1 -right +up, 2 -right -up, 3 +right -up, by the view window's signs); frustumPlanes 0 is
+   the far plane, 1 the near one, then the sides through the corners: 2 -right, 3 +up, 4 +right, 5 -up (the same in
+   CameraBuildParallelClipPlanes) */
 static void CameraBuildPerspClipPlanes(RwCamera *camera)
 {
     RwV3d vRight, vUp, vTmp, vCOP, vTmp2;

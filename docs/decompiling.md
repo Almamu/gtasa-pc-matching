@@ -3993,6 +3993,12 @@ cbsCalcMeanBSphereCenterCB (FAKEMATCH #4955, pch2, 2026-12-04): a header the uni
 where it's read, and a function between two include lines is held or not by the IL ahead of it.
 Collision (with precompiled_collision.h) reads 2DEffect.h for its IL between ColLine.h and ColModel.h
 (FAKEMATCH #4958, pch2, 2026-12-04).
+Timer.h comes after tag.h in precompiled.h (user, 2026-12-04): the tlate units
+(AERadioTrackManager, AEStaticChannel_PC, cheat, record) and script5 come into order and precompiled_tlate.h goes; twelve
+units read a header for its IL or move held definitions so their callers of CTimer's inlines don't wait (FAKEMATCH
+#4979). No order of the list fits Camera's, record's and Game's precompiled copies at once (Draw.h ahead of Maths.h,
+matrix.h ahead of Timer.h, Timer.h ahead of Draw.h), so Game.cpp keeps the old order in precompiled_game.h, one of the
+two exceptions the user approved (#4885).
 entryexits.cpp keeps precompiled_entryexits.h as an approved exception (user, 2026-12-04): its original
 run has CRect's copies ahead of CVector2D()'s, which no shared header holding Rect.h, and so Vector2D.h, can give.
 

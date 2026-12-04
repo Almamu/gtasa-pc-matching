@@ -50,7 +50,11 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/driver/d3
 
 /* A DXT block is 4x4 texels; its colours' 2-bit indices are a byte a row (DXTColBlock), DXT5's interpolated alphas
    take 3 bits a texel and DXT3's explicit ones 4. A block is DXT1's 8-byte colour block, or for DXT2-DXT5 an 8-byte
-   alpha block and then a colour block: 16 bytes (the shifts are their log2) */
+   alpha block and then a colour block: 16 bytes (the shifts are their log2).
+   The decoding's bare numbers are DXT's own arithmetic: the 565 end colours widen to bytes by shifting red and blue up
+   3 and green up 2; a four-colour block's two others sit at a third and two thirds between the ends (the `* 2 ... / 3`),
+   a three-colour block's at the midpoint, with index 3 transparent black; DXT5's alphas step by sevenths, or by fifths
+   with 0 and 255 last. A decoded texel is 4 bytes (the `* 4` in the destination addresses) */
 #define DXTBLOCKWIDTH 4 /* real name unknown */
 #define DXTBLOCKHEIGHT 4 /* real name unknown */
 #define DXTBLOCKWIDTHSHIFT 2 /* real name unknown */
@@ -688,6 +692,18 @@ struct DDS_HEADER
 #define DDS_FOURCC 0x00000004
 #define DDS_RGB 0x00000040
 #define DDS_RGBA 0x00000041
+
+/* A DDS file's uncompressed formats, told apart by a channel's bit mask (the DDSPF_* above share the 8888, 1555 and
+   565 ones). Real names unknown: named from the formats each test picks */
+#define DDS_RMASK_8888 0x00ff0000 /* X8R8G8B8, A8R8G8B8 */
+#define DDS_RMASK_565 0x0000f800 /* R5G6B5 */
+#define DDS_RMASK_1555 0x00007c00 /* X1R5G5B5, A1R5G5B5 */
+#define DDS_RMASK_4444 0x00000f00 /* X4R4G4B4, A4R4G4B4 */
+#define DDS_RMASK_332 0x000000e0 /* R3G3B2, A8R3G3B2 */
+#define DDS_MASK_10 0x000003ff /* A2B10G10R10's red, A2R10G10B10's blue */
+#define DDS_RMASK_L16 0x0000ffff /* L16 */
+#define DDS_RMASK_L8 0x000000ff /* L8, A8L8 */
+#define DDS_AMASK_A8L8 0x0000ff00 /* A8L8 */
 #define DDS_ALPHAPIXELS 0x00000001 /* DDPF_ALPHAPIXELS */
 
 #define DDS_HEADER_FLAGS_TEXTURE 0x00001007 /* DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT */
@@ -756,7 +772,14 @@ void _rwD3D9DecompressDXT5(RwInt32 width, RwInt32 height, RwUInt32 *destPixels, 
 
    Where it differs from the SDK's text: the SDK object is a later revision with a different body, so only shared
    hunks could guide the forms (#2897: no byte cast in the three-colour tests, size before stride on the pitch path).
-   The seven parts above and the six returns have no backing in it. */
+   The seven parts above and the six returns have no backing in it.
+
+   Its bare numbers are the formats' own: dwRGBBitCount's 8, 16, 24, 32 and 64 bits a pixel (a row is that many bytes a
+   texel: 1, 2, 3, 4 or 8, the `* 3`, `* 4`, `* 8`), the DDS_*MASK_* channel masks above, and the conversions to the
+   32-bit image: each channel's top bits widened to a byte as in d3d9convrt.c (0xf8 keeps 5 bits, 0xfc 6, 0xf0 4, 0xe0 3;
+   0x8000 is 1555's alpha bit), a 64-bit pixel's channels by the high byte of each 16-bit one (src[1], [3], [5], [7]),
+   a 10-bit channel's top byte (>> 22, >> 12, >> 2) and a 2-bit alpha times 0x55 (0, 0x55, 0xaa, 0xff); index 3 of a
+   texel is its alpha */
 RwRaster *
 RwD3D9RasterStreamReadDDS(RwStream *stream)
 {
@@ -899,11 +922,11 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
             {
                 D3D9CUBEFORMATSET(D3DFMT_R8G8B8, rwRASTERFORMAT888);
             }
-            else if (ddsh.ddspf.dwRBitMask == 0x00ff0000)
+            else if (ddsh.ddspf.dwRBitMask == DDS_RMASK_8888)
             {
                 D3D9CUBEFORMATSET(D3DFMT_X8R8G8B8, rwRASTERFORMAT888);
             }
-            else if (ddsh.ddspf.dwRBitMask == 0x0000f800)
+            else if (ddsh.ddspf.dwRBitMask == DDS_RMASK_565)
             {
                 D3D9CUBEFORMATSET(D3DFMT_R5G6B5, rwRASTERFORMAT565);
             }
@@ -968,7 +991,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                     convert = TRUE;
                 }
             }
-            else if (ddsh.ddspf.dwRBitMask == 0x00ff0000)
+            else if (ddsh.ddspf.dwRBitMask == DDS_RMASK_8888)
             {
                 if (_rwD3D9CheckValidTextureFormat(D3DFMT_X8R8G8B8))
                 {
@@ -979,11 +1002,11 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                     convert = TRUE;
                 }
             }
-            else if (ddsh.ddspf.dwRBitMask == 0x0000f800)
+            else if (ddsh.ddspf.dwRBitMask == DDS_RMASK_565)
             {
                 format = D3DFMT_R5G6B5;
             }
-            else if (ddsh.ddspf.dwRBitMask == 0x000000e0)
+            else if (ddsh.ddspf.dwRBitMask == DDS_RMASK_332)
             {
                 if (_rwD3D9CheckValidTextureFormat(D3DFMT_R3G3B2))
                 {
@@ -1028,15 +1051,15 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
             RwInt32 width, height;
             RwUInt32 levels;
 
-            if (ddsh.ddspf.dwRBitMask == 0x00ff0000)
+            if (ddsh.ddspf.dwRBitMask == DDS_RMASK_8888)
             {
                 D3D9CUBEFORMATSET(D3DFMT_X8R8G8B8, rwRASTERFORMAT888);
             }
-            else if (ddsh.ddspf.dwRBitMask == 0x00007c00)
+            else if (ddsh.ddspf.dwRBitMask == DDS_RMASK_1555)
             {
                 D3D9CUBEFORMATSET(D3DFMT_A1R5G5B5, rwRASTERFORMAT1555);
             }
-            else if (ddsh.ddspf.dwRBitMask == 0x00000f00)
+            else if (ddsh.ddspf.dwRBitMask == DDS_RMASK_4444)
             {
                 D3D9CUBEFORMATSET(D3DFMT_A4R4G4B4, rwRASTERFORMAT4444);
             }
@@ -1089,7 +1112,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
         {
             convert = FALSE;
 
-            if (ddsh.ddspf.dwRBitMask == 0x00ff0000)
+            if (ddsh.ddspf.dwRBitMask == DDS_RMASK_8888)
             {
                 if (_rwD3D9CheckValidTextureFormat(D3DFMT_A8R8G8B8))
                 {
@@ -1100,11 +1123,11 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                     convert = TRUE;
                 }
             }
-            else if (ddsh.ddspf.dwRBitMask == 0x00007c00)
+            else if (ddsh.ddspf.dwRBitMask == DDS_RMASK_1555)
             {
                 format = D3DFMT_A1R5G5B5;
             }
-            else if (ddsh.ddspf.dwRBitMask == 0x00000f00)
+            else if (ddsh.ddspf.dwRBitMask == DDS_RMASK_4444)
             {
                 if (_rwD3D9CheckValidTextureFormat(D3DFMT_A4R4G4B4))
                 {
@@ -1115,7 +1138,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                     convert = TRUE;
                 }
             }
-            else if (ddsh.ddspf.dwRBitMask == 0x000003ff)
+            else if (ddsh.ddspf.dwRBitMask == DDS_MASK_10)
             {
                 if (_rwD3D9CheckValidTextureFormat(D3DFMT_A2R10G10B10))
                 {
@@ -1126,7 +1149,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                     convert = TRUE;
                 }
             }
-            else if (ddsh.ddspf.dwBBitMask == 0x000003ff)
+            else if (ddsh.ddspf.dwBBitMask == DDS_MASK_10)
             {
                 if (_rwD3D9CheckValidTextureFormat(D3DFMT_A2B10G10R10))
                 {
@@ -1137,7 +1160,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                     convert = TRUE;
                 }
             }
-            else if (ddsh.ddspf.dwRBitMask == 0x000000e0)
+            else if (ddsh.ddspf.dwRBitMask == DDS_RMASK_332)
             {
                 if (_rwD3D9CheckValidTextureFormat(D3DFMT_A8R3G3B2))
                 {
@@ -1186,7 +1209,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
 
         if (ddsh.ddspf.dwRGBBitCount == 16)
         {
-            if (ddsh.ddspf.dwRBitMask == 0x0000ffff)
+            if (ddsh.ddspf.dwRBitMask == DDS_RMASK_L16)
             {
                 if (!_rwD3D9CheckValidTextureFormat(D3DFMT_L16))
                 {
@@ -1194,7 +1217,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                 }
                 format = D3DFMT_L16;
             }
-            else if (ddsh.ddspf.dwRBitMask == 0x000000ff && ddsh.ddspf.dwABitMask == 0x0000ff00)
+            else if (ddsh.ddspf.dwRBitMask == DDS_RMASK_L8 && ddsh.ddspf.dwABitMask == DDS_AMASK_A8L8)
             {
                 if (!_rwD3D9CheckValidTextureFormat(D3DFMT_A8L8))
                 {
@@ -1209,7 +1232,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
         }
         else if (ddsh.ddspf.dwRGBBitCount == 8)
         {
-            if (ddsh.ddspf.dwRBitMask == 0x000000ff)
+            if (ddsh.ddspf.dwRBitMask == DDS_RMASK_L8)
             {
                 if (!_rwD3D9CheckValidTextureFormat(D3DFMT_L8))
                 {
@@ -1632,7 +1655,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
         {
             stride = ddsh.dwWidth * 8;
         }
-        else if (ddsh.ddspf.dwRBitMask == 0x00ff0000)
+        else if (ddsh.ddspf.dwRBitMask == DDS_RMASK_8888)
         {
             stride = ddsh.dwWidth * 4;
         }
@@ -1665,7 +1688,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
             {
                 ddsh.dwPitchOrLinearSize = ddsh.dwWidth * 8;
             }
-            else if (ddsh.ddspf.dwRBitMask == 0x00ff0000)
+            else if (ddsh.ddspf.dwRBitMask == DDS_RMASK_8888)
             {
                 ddsh.dwPitchOrLinearSize = ddsh.dwWidth * 4;
             }
@@ -1774,7 +1797,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                 }
             }
         }
-        else if (ddsh.ddspf.dwRBitMask == 0x00ff0000)
+        else if (ddsh.ddspf.dwRBitMask == DDS_RMASK_8888)
         {
             pixelFormat = _rwD3D9CheckValidTextureFormat(D3DFMT_X8R8G8B8) ? rwRASTERFORMAT888 : rwRASTERFORMAT565;
 
@@ -1795,7 +1818,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                 }
             }
         }
-        else if (ddsh.ddspf.dwRBitMask == 0x0000f800)
+        else if (ddsh.ddspf.dwRBitMask == DDS_RMASK_565)
         {
             pixelFormat = rwRASTERFORMAT565;
 
@@ -1816,7 +1839,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                 }
             }
         }
-        else if (ddsh.ddspf.dwRBitMask == 0x000000e0)
+        else if (ddsh.ddspf.dwRBitMask == DDS_RMASK_332)
         {
             pixelFormat = rwRASTERFORMAT565;
 
@@ -1840,7 +1863,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
     }
     else if (ddsh.ddspf.dwFlags == DDS_RGBA)
     {
-        if (ddsh.ddspf.dwRBitMask == 0x00ff0000)
+        if (ddsh.ddspf.dwRBitMask == DDS_RMASK_8888)
         {
             if (_rwD3D9CheckValidTextureFormat(D3DFMT_A8R8G8B8))
             {
@@ -1868,7 +1891,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                 }
             }
         }
-        else if (ddsh.ddspf.dwRBitMask == 0x00007c00)
+        else if (ddsh.ddspf.dwRBitMask == DDS_RMASK_1555)
         {
             pixelFormat = rwRASTERFORMAT1555;
 
@@ -1897,7 +1920,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                 }
             }
         }
-        else if (ddsh.ddspf.dwRBitMask == 0x00000f00)
+        else if (ddsh.ddspf.dwRBitMask == DDS_RMASK_4444)
         {
             pixelFormat = _rwD3D9CheckValidTextureFormat(D3DFMT_A4R4G4B4) ? rwRASTERFORMAT4444 : rwRASTERFORMAT1555;
 
@@ -1918,7 +1941,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                 }
             }
         }
-        else if (ddsh.ddspf.dwRBitMask == 0x000003ff)
+        else if (ddsh.ddspf.dwRBitMask == DDS_MASK_10)
         {
             if (_rwD3D9CheckValidTextureFormat(D3DFMT_A8R8G8B8))
             {
@@ -1946,7 +1969,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                 }
             }
         }
-        else if (ddsh.ddspf.dwRBitMask == 0x000000e0)
+        else if (ddsh.ddspf.dwRBitMask == DDS_RMASK_332)
         {
             pixelFormat = rwRASTERFORMAT4444;
 
@@ -1967,7 +1990,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
                 }
             }
         }
-        else if (ddsh.ddspf.dwBBitMask == 0x000003ff)
+        else if (ddsh.ddspf.dwBBitMask == DDS_MASK_10)
         {
             if (_rwD3D9CheckValidTextureFormat(D3DFMT_A8R8G8B8))
             {
@@ -2029,7 +2052,7 @@ RwD3D9RasterStreamReadDDS(RwStream *stream)
 
 RwTexture *RwD3D9DDSTextureRead(const RwChar *name, const RwChar *maskname)
 {
-    RwChar fullPathName[256];
+    RwChar fullPathName[256]; /* room for the image path and the file name */
     const RwChar *path = RwImageGetPath();
     RwStream *stream;
     RwRaster *raster;

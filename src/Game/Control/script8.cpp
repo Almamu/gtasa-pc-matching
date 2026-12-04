@@ -1,3 +1,9 @@
+// FAKEMATCH (#4979): Pad.h, fxEmitter.h and ModelIds.h are read here only for their IL: with Timer.h after tag.h in
+// the one precompiled header (#4885), CTaskTimer::IsOutOfTime would otherwise wait on CTimer::GetTimeInMilliseconds and
+// hold CTaskSimpleSay's and CTaskSimplePause's ProcessPed (48e440, 48e830) to the end of the unit
+#include "../Core/Pad.h"
+#include "../Effects/fxEmitter.h"
+#include "../Core/ModelIds.h"
 #include "script.h"
 #include "commands.h"
 #include "Route.h"

@@ -15,6 +15,15 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/driver/comm
    as the game). Android's cpuext.cpp has the names and signatures, with no x86 to ask; the bodies are inline cpuid from
    the asm */
 
+/* cpuid's own numbers: leaf 0 gives the vendor (12 characters in ebx, edx, ecx), leaf 1 the family and model (eax's
+   bits 8-11 and 4-7) and the feature bits in edx, the extended leaves 0x80000002-4 the 48-character brand string and
+   0x80000001 AMD's extended features (bit 31 3DNow!). The family and model cases are Intel's and AMD's numbers for the
+   processors their strings name, and the Windows versions (5.2, 5.1, 5.0, 4.x; 4.0, 4.10, 4.90) are those of the
+   names printed beside them. 0x00200000 is EFLAGS' ID bit, which can be toggled where cpuid exists */
+#define CPUIDFEATUREMMX 0x00800000 /* real name unknown: cpuid 1's edx bit 23 */
+#define CPUIDFEATURESSEORSSE2 0x06000000 /* real name unknown: cpuid 1's edx bits 25 (SSE) and 26 (SSE2) */
+#define CPUIDFEATURESSE2 0x04000000 /* real name unknown: cpuid 1's edx bit 26 */
+
 /* The processor's name, as text: the brand string where cpuid has one, or else a name from the vendor, family and
    model. Android's cpuext.cpp has the signature, with no x86 to ask; the body is from the asm. AMD's family 6 model 4
    has a case of its own with the same strcpy as the default (the SDK object's labels share one block for them, but the
@@ -408,7 +417,7 @@ RwBool _rwCPUHaveMMX(void)
         }
 #endif
 
-        result = (features & 0x00800000) != 0;
+        result = (features & CPUIDFEATUREMMX) != 0;
     }
 
     return result;
@@ -470,7 +479,7 @@ RwBool _rwCPUHaveSSE(void)
         }
 #endif
 
-        result = (features & 0x06000000) != 0;
+        result = (features & CPUIDFEATURESSEORSSE2) != 0;
     }
 
     return result;
@@ -532,7 +541,7 @@ RwBool _rwCPUHaveSSE2(void)
         }
 #endif
 
-        result = (features & 0x04000000) != 0;
+        result = (features & CPUIDFEATURESSE2) != 0;
     }
 
     return result;

@@ -506,7 +506,7 @@ static RwChar CalculateIndexCharacter(RwUInt8 mipLevel)
 
 static RwBool TextureDefaultMipmapName(RwChar *name, RwChar *maskName, RwUInt8 mipLevel, RwInt32 format)
 {
-    RwChar mipCharacterString[3];
+    RwChar mipCharacterString[3]; /* "m", the level's character and the terminator */
 
     mipCharacterString[0] = 'm';
     mipCharacterString[1] = CalculateIndexCharacter(mipLevel);

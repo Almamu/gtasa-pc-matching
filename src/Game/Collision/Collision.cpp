@@ -1,7 +1,9 @@
 #include "../Core/Camera.h"
+// FAKEMATCH (#4958): ColLine.h ahead of <new> and ColBox.h, so that with Timer.h after tag.h in the one precompiled
+// header CColLine()'s copy (4119c0) still comes between the precompiled CVector() and operator/(const CVector &, float)
+#include "ColLine.h"
 #include <new>
 #include "ColBox.h"
-#include "ColLine.h"
 // FAKEMATCH (#4958): 2DEffect.h is read here only for its IL, so that under the one precompiled header (#4885)
 // ColModel.h's copies (CCollisionData's accessors, 411af0 on) come after the precompiled CVector and CMatrix ones
 // (411a00-411a80), as the original's do
