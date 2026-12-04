@@ -8,6 +8,13 @@ class FxSystemBP_c;
 
 // CObjectData::ms_aObjectInfo's size: the five built-in entries, then object.dat's
 #define NUM_OBJECT_INFOS 160  // real name unknown
+// the built-in entries CObjectData::Initialise sets up ahead of object.dat's (Android has the literals)
+#define OBJECT_INFO_DEFAULT 0  // real name unknown: the default object, the camera collides with it
+#define OBJECT_INFO_NO_CAMERA_COLLISION 1  // real name unknown: the default, CAMERA_DISALLOW_COLLISION
+#define OBJECT_INFO_FENCE 2  // real name unknown: the default, OB_COL_FENCE
+#define OBJECT_INFO_FENCE_NO_CAMERA_COLLISION 3  // real name unknown: OB_COL_FENCE and CAMERA_DISALLOW_COLLISION
+#define OBJECT_INFO_GRENADE 4  // real name unknown: the default, OB_COL_GRENADE
+#define NUM_BUILTIN_OBJECT_INFOS 5  // real name unknown: object.dat's entries start here
 // CObjectInfo::m_fxMode, object.dat's effect column: when the object's effect plays
 #define OBJECT_FX_NONE 0  // real name unknown
 #define OBJECT_FX_ON_HIT 1  // real name unknown
