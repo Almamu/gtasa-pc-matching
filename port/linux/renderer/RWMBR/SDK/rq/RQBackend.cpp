@@ -71,12 +71,28 @@ bool RQBackendWantsVulkanWindow()
     return rqBackend.vulkanWindow;
 }
 
+bool RQBackendWantsMetalWindow()
+{
+    Need();
+    return rqBackend.metalWindow;
+}
+
 const char *RQSelectedBackend()
 {
     Need();
     return selected->name;
 }
 
+#if defined(RQ_SINGLE_BACKEND)
+// one backend linked as it is (RQBackend.h): the set's own functions are the entries, and its commands are in the
+// table from the start (no dispatcher's call selects it first)
+namespace {
+struct SelectTheOne
+{
+    SelectTheOne() { Need(); }
+} selectTheOne;
+}  // namespace
+#else
 #define RQBACKEND_ENTRY(field, ret, function, params, args) \
     ret function params \
     { \
@@ -85,3 +101,4 @@ const char *RQSelectedBackend()
     }
 RQBACKEND_ENTRIES
 #undef RQBACKEND_ENTRY
+#endif
