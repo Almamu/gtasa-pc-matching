@@ -1750,7 +1750,7 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         }
         else if (iDesiredCarModel == 1)
         {
-            iDesiredCarModel = MODEL_CHEETAH;
+            iDesiredCarModel = 415;  // ModelIds.h's MODEL_CHEETAH, which this file doesn't include
         }
         const int iDrivingStyle = ScriptParams[5];
         CTask *pTask = new CTaskComplexDrivePointRoute(pVehicle, CTaskComplexFollowPointRoute::ms_pointRoute,

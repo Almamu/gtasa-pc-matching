@@ -11,8 +11,9 @@ The script*.cpp files' counted literals were mostly the commands' argument count
   FX, anim, IPL, clothes and debug labels and the plates), in script4, 8, 9, 10, 11, 12 and 13. script4's FileName
   (50 bytes, read as 15) keeps its number.
 - `script.h`: `SCRIPT_SEARCHLIGHT_ID_OFFSET` (the searchlights' cone ids, 534 + the entry), invented.
-- Existing names: specialfx.h's `CHECKPOINT_*` types (AddScriptCheckpoint's colour switch), `MODEL_SPECIAL01` (the special
-  characters' models, 290 + the slot) and `MODEL_CHEETAH` (TASK_DRIVE_POINT_ROUTE_ADVANCED's car model 1).
+- Existing names: specialfx.h's `CHECKPOINT_*` types (AddScriptCheckpoint's colour switch) and `MODEL_SPECIAL01` (the special
+  characters' models, 290 + the slot). TASK_DRIVE_POINT_ROUTE_ADVANCED's car model 1 keeps its 415 with a comment naming
+  `MODEL_CHEETAH`: script11.cpp doesn't include ModelIds.h.
 
 ## Decided
 
