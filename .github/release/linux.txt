@@ -14,12 +14,14 @@ PC's saves load as they are. The renderer (OpenGL ES 2 or Vulkan) is chosen in t
 at every start. GTA_FIXES (the fixes of PC's own bugs) is on.
 
 Libraries: built on Ubuntu 24.04 against its packages, which it loads from the system (nothing is
-bundled): SDL2, EGL and GL ES 2 (Mesa or your GPU's driver), the Vulkan loader, OpenAL Soft,
-libvorbis and FFmpeg 6 (libavformat60, libavcodec60, libswscale7). On Ubuntu 24.04 / Debian 13 or
-later (x86-64 and aarch64 without the ":i386"):
+bundled): SDL2, EGL and GL ES 2 (Mesa or your GPU's driver), the Vulkan loader and shaderc, OpenAL
+Soft, libogg/libvorbisfile and FFmpeg 6 (libavformat60, libavcodec60, libavutil58, libswscale7,
+libswresample4). On Ubuntu 24.04 (for the i386 build, each package with ":i386" after
+`sudo dpkg --add-architecture i386`):
 
     sudo apt install libsdl2-2.0-0 libegl1 libgles2 libgl1-mesa-dri libvulkan1 mesa-vulkan-drivers \
-      libopenal1 libvorbisfile3 libavformat60 libavcodec60 libswscale7
+      libshaderc1 libopenal1 libogg0 libvorbisfile3 libavformat60 libavcodec60 libavutil58 \
+      libswscale7 libswresample4
 
 The i386 build needs the 32-bit (:i386) packages and your GPU's 32-bit driver: a black window or a
 "renderer could not start" message is almost always a missing 32-bit driver. Another distribution

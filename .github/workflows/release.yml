@@ -262,7 +262,8 @@ jobs:
             dpkg --add-architecture i386
             a=:i386
             compiler="gcc-multilib g++-multilib"
-            echo "PKG_CONFIG_LIBDIR=/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig" >> "$GITHUB_ENV"
+            export PKG_CONFIG_LIBDIR=/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig
+            echo "PKG_CONFIG_LIBDIR=$PKG_CONFIG_LIBDIR" >> "$GITHUB_ENV"
           else
             a=
             compiler="g++"
