@@ -299,7 +299,7 @@ void CPhysical::SetDamagedPieceRecord(float fImpulseMagnitude, CEntity *pEntity,
         // Fix from SilentPatch (MIT, by Silent): colliding cars both got damaged the same way. The collision's point
         // has piece A for the entity processing it and piece B for the other one, which gets its record with
         // fReverseNormal -1, but both records took piece A, so the car that was hit was damaged where the other was
-        // (CAutomobile::VehicleDamage picks the panel, door or bumper by it). The other entity takes piece B now
+        // (CAutomobile::VehicleDamage picks the bumper, door, wing or panel by it). The other entity takes piece B now
         m_nDamagedPieceType = fReverseNormal < 0.0f ? colPoint.GetPieceTypeB() : colPoint.GetPieceTypeA();
 #else
         m_nDamagedPieceType = colPoint.GetPieceTypeA();

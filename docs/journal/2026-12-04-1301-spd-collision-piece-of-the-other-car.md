@@ -11,8 +11,8 @@ type in that function (0x5428C0); #5007's list had it under `CAutomobile::Vehicl
 `SetDamagedPieceRecord(fImpulseMagnitudeA, pEntity, aColPoints[i], 1.0f)` for itself and
 `pPhysical->SetDamagedPieceRecord(fImpulseMagnitudeB, this, aColPoints[i], -1.0f)` for the other one, the -1 turning
 the normal round. The piece type was `colPoint.GetPieceTypeA()` in both, so the other entity got the first one's piece.
-`CAutomobile::VehicleDamage` (its `fImpulse == 0` call, the collision's) damages by that piece: the bumper, bonnet,
-boot, a door, a wing panel, a light or a wheel. So in a car-on-car crash both cars were damaged on the same part,
+`CAutomobile::VehicleDamage` (its `fImpulse == 0` call, the collision's) damages by that piece: a bumper, the bonnet,
+the boot, a door, a wing or the windscreen. So in a car-on-car crash both cars were damaged on the same part,
 whichever part of the second one was hit.
 
 **The change.** Under `#if defined(GTA_FIXES)`: a record with a negative `fReverseNormal` (the other entity's) takes
