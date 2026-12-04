@@ -1551,6 +1551,14 @@ RpMaterial *CVehicleModelInfo::SetEditableMaterialsCB(RpMaterial *pMat, void *pD
         {
             STORE_MATERIAL_VALUE(ppData, &pMat->texture);
             STORE_MATERIAL_VALUE(ppData, &pMat->surfaceProps);
+#if defined(GTA_FIXES)
+            // Fix from SilentPatch (MIT, by Silent): vehicle lights no longer get dark after they were first lit. The
+            // save above keeps only the surface properties' first word (ambient), but the next line replaces all
+            // three with gLightSurfProps' (specular and diffuse 0), so ResetEditableMaterials left the light's
+            // material with the lit diffuse and specular for good. The other two words are saved as well.
+            STORE_MATERIAL_VALUE(ppData, &pMat->surfaceProps.specular);
+            STORE_MATERIAL_VALUE(ppData, &pMat->surfaceProps.diffuse);
+#endif
             pMat->texture = ms_pLightsOnTexture;
             pMat->surfaceProps = gLightSurfProps;
         }
