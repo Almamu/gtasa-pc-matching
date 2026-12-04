@@ -29,6 +29,7 @@ UInt32 CGlass::NumGlassEntities;
 CEntity *CGlass::apEntitiesToBeRendered[NUM_GLASS_ENTITIES];
 CFallingGlassPane CGlass::aGlassPanes[NUM_GLASS_PANES];
 
+// each triangle's three corners, x and y, on the unit pane (so a triangle's are at * 6, its centre's at * 2)
 static float CoorsWithTriangle[NUM_GLASS_PANE_TRIANGLES * 6] = {
     0.0f, 0.0f, 0.0f, 1.0f, 0.4f, 0.5f, 0.0f, 1.0f, 1.0f, 1.0f, 0.4f, 0.5f, 0.0f, 0.0f, 0.4f,
     0.5f, 0.7f, 0.0f, 0.7f, 0.0f, 0.4f, 0.5f, 1.0f, 1.0f, 0.7f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f,
@@ -47,6 +48,9 @@ Int32 TempBufferVerticesStoredReflection;
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's glass.cpp has 38 of their 38 values as literals too, and no name is
 // known for them, so they stay numbers (#4452).
+// The bare ints: the + 0 to + 5 subscripts are a triangle's corners and indices, aVec and Coors hold a window's
+// collision corners (a quad's 4, two triangles' 6), the random masks are spins and drifts around 0, and the alphas
+// and the fade-in's 500 milliseconds are one-off values.
 
 void CGlass::Init()
 {
@@ -330,7 +334,10 @@ void CFallingGlassPane::Render()
 
     Alpha = AlphaMult * Alpha;
 
-    if (TempBufferIndicesStoredHiLight >= 2041 || TempBufferVerticesStoredHiLight >= 1020)
+    // a pane's triangle is drawn twice (6 indices) on 3 vertices: the buffers are flushed before the next one leaves no
+    // room for it and a spare
+    if (TempBufferIndicesStoredHiLight >= GLASS_SHATTERED_FIRST_INDEX - 7 ||
+        TempBufferVerticesStoredHiLight >= GLASS_SHATTERED_FIRST_VERTEX - 4)
     {
         CGlass::RenderHiLightPolys();
     }
@@ -373,7 +380,8 @@ void CFallingGlassPane::Render()
 
     if (bShattered)
     {
-        if (TempBufferIndicesStoredShattered >= 3065 || TempBufferVerticesStoredShattered >= 1532)
+        if (TempBufferIndicesStoredShattered >= GLASS_REFLECTION_FIRST_INDEX - 7 ||
+            TempBufferVerticesStoredShattered >= GLASS_REFLECTION_FIRST_VERTEX - 4)
         {
             CGlass::RenderShatteredPolys();
         }

@@ -154,6 +154,9 @@ enum
 // the sea bed is drawn this far below 0 (water above World.h's WORLD_INTERIOR_MIN_Z is an interior's). Real name
 // unknown: Android has the literal
 #define WATER_SEABED_DEPTH 70.0f  // real name unknown
+// with bSplitBigPolys, a flat water polygon wider or longer than this is drawn as two halves. Real name unknown:
+// Android has the literal
+#define WATER_MAX_POLY_SIZE 168  // real name unknown
 // CreateBeachToy's toys are temporary objects that last this long (in milliseconds, 12 hours). Real name unknown:
 // Android has the literal
 #define BEACH_TOY_LIFETIME 43200000  // real name unknown

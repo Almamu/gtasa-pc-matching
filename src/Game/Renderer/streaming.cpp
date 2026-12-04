@@ -150,8 +150,8 @@ int32 CStreaming::ms_memoryUsed;
 char *CStreaming::ms_pStreamingBuffer[NUM_STREAMING_CHANNELS];
 int32 CStreaming::ms_streamingBufferSize;
 bool CStreaming::ms_bEnableRequestListPurge;
-uint32 CStreaming::ms_imageOffsets[6];
-uint32 CStreaming::ms_imageSizes[6];
+uint32 CStreaming::ms_imageOffsets[NUM_STREAMING_IMAGES];
+uint32 CStreaming::ms_imageSizes[NUM_STREAMING_IMAGES];
 uint32 CStreaming::ms_interiorImageOffsets[2];
 uint32 CStreaming::ms_imageSize;
 uint32 CStreaming::ms_lastImageRead;
@@ -1382,7 +1382,7 @@ int32 CStreaming::GetCdImageOffset(int32 cdPosn)
 
     if (CFileMgr::IsDVDDualLayer())
     {
-        for (i = 0; i < 6; i++)
+        for (i = 0; i < NUM_STREAMING_IMAGES; i++)
         {
             if (ms_imageOffsets[i] != -1)
             {
@@ -1406,7 +1406,7 @@ int32 CStreaming::GetCdImageOffset(int32 cdPosn)
 
     if (nearestImg == -1)
     {
-        for (i = 0; i < 6; i++)
+        for (i = 0; i < NUM_STREAMING_IMAGES; i++)
         {
             if (ms_imageOffsets[i] != -1)
             {
