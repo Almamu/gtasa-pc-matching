@@ -1165,12 +1165,24 @@ Int8 CRunningScript::ProcessCommands2100To2199(Int32 CurrCommand)
         return 0;
     case COMMAND_CREATE_BIRDS:
         CollectParameters(8);
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): the six coordinates are floats in the script, as every other
+        // command's, but PC converted their bits as integers (fild), so the birds were made millions of units away
+        // and never seen (no birds in "Ice Cold Killa", main.scm's only user)
+        NewX = *(float *)&ScriptParams[0];
+        NewY = *(float *)&ScriptParams[1];
+        NewZ = *(float *)&ScriptParams[2];
+        XComponent = *(float *)&ScriptParams[3];
+        YComponent = *(float *)&ScriptParams[4];
+        ZComponent = *(float *)&ScriptParams[5];
+#else
         NewX = ScriptParams[0];
         NewY = ScriptParams[1];
         NewZ = ScriptParams[2];
         XComponent = ScriptParams[3];
         YComponent = ScriptParams[4];
         ZComponent = ScriptParams[5];
+#endif
         TempVec = CVector(NewX, NewY, NewZ);
         vecTarget = CVector(XComponent, YComponent, ZComponent);
         CBirds::CreateNumberOfBirds(TempVec, vecTarget, ScriptParams[6], ScriptParams[7], false);
