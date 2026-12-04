@@ -2842,7 +2842,8 @@ bool CBike::SetUpWheelColModel(CColModel *pColModel)
     }
     // 0.5f first through GetWheelScale: libGTASA's multiply is at the `*` four columns into the argument (4901:38,
     // 4915:38), with no row of the member's own for the scale's load
-    pColData->m_pSphereArray[0].Set(0.5f*pModelInfo->GetWheelScale(true), tempNodeMatrx.pos, SURFACE_TYPE_RUBBER, COLPOINT_PIECETYPE_FRONTLEFTWHEEL, 255);
+    pColData->m_pSphereArray[0].Set(0.5f*pModelInfo->GetWheelScale(true), tempNodeMatrx.pos, SURFACE_TYPE_RUBBER,
+                                    COLPOINT_PIECETYPE_FRONTLEFTWHEEL, COL_LIGHTING_FULL);
 
     pFrame = m_aBikeNodes[BIKE_WHEEL_R];
 
@@ -2855,7 +2856,8 @@ bool CBike::SetUpWheelColModel(CColModel *pColModel)
         if (pFrame == pParentFrame)
             pFrame = NULL;
     }
-    pColData->m_pSphereArray[1].Set(0.5f*pModelInfo->GetWheelScale(false), tempNodeMatrx.pos, SURFACE_TYPE_RUBBER, COLPOINT_PIECETYPE_REARLEFTWHEEL, 255);
+    pColData->m_pSphereArray[1].Set(0.5f*pModelInfo->GetWheelScale(false), tempNodeMatrx.pos, SURFACE_TYPE_RUBBER,
+                                    COLPOINT_PIECETYPE_REARLEFTWHEEL, COL_LIGHTING_FULL);
     pColData->m_nNoOfSpheres = 2;
     return true;
 }

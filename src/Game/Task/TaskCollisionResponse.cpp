@@ -1930,7 +1930,7 @@ CTask *CTaskComplexWalkRoundFire::ControlSubTask(CPed *pPed)
 void CTaskComplexWalkRoundFire::ComputeDetourTarget(const CPed &ped, CVector &vDetourTarget)
 {
     CColSphere sphere;
-    sphere.Set(m_fFireRadius, m_vFirePos, 0, 0, 255);
+    sphere.Set(m_fFireRadius, m_vFirePos, 0, 0, COL_LIGHTING_FULL);
     CVector vNewTarget;
     CPedGeometryAnalyser::ComputeRouteRoundSphere(ped, sphere, m_vStartPos, m_vTarget, vNewTarget, vDetourTarget);
 }

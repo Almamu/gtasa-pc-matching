@@ -6471,10 +6471,10 @@ bool CCamera::ConeCastCollisionResolve(CVector *pPos, CVector *pLookAt, CVector 
         return false;
 
     CColSphere lookAt;
-    lookAt.Set(rad, *pLookAt, 0, 0, 255);
+    lookAt.Set(rad, *pLookAt, 0, 0, COL_LIGHTING_FULL);
 
     CColSphere cam;
-    cam.Set(rad, *pPos, 0, 0, 255);
+    cam.Set(rad, *pPos, 0, 0, COL_LIGHTING_FULL);
 
     bool bCollided = CCollision::CameraConeCastVsWorldCollision(&lookAt, &cam, pDist, minDist);
 
@@ -7180,7 +7180,7 @@ void CCam::GetCoreDataForDWCineyCamMode(CEntity **pEntity, CVehicle **pVehicle, 
     *targetAngMotion = (*pVehicle)->m_vecTurnSpeed;
     *targetAngVel = targetAngMotion->Magnitude();
 
-    sph->Set((*pVehicle)->GetBoundRadius(), (*pVehicle)->GetBoundCentre(), 0, 0, 255);
+    sph->Set((*pVehicle)->GetBoundRadius(), (*pVehicle)->GetBoundCentre(), 0, 0, COL_LIGHTING_FULL);
 }
 
 void CCam::CacheLastSettingsDWCineyCam()

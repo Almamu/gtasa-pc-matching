@@ -1976,7 +1976,7 @@ void CShadows::CastShadowEntityXYZ(CEntity *pEntity, CVector *pShadowPos, float 
     }
 
     CColSphere collSphereObj2;
-    collSphereObj2.Set(collSphereObj.radius, CVector(collSphereObj.center), 0, 0, 255);
+    collSphereObj2.Set(collSphereObj.radius, CVector(collSphereObj.center), 0, 0, COL_LIGHTING_FULL);
 
     for (int32 Tri = 0; Tri < pColData->m_nNoOfTriangles; Tri++)
     {

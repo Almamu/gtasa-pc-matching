@@ -1169,7 +1169,7 @@ void CTaskSimpleFight::FightSetUpCol(float fRadius)
         m_sStrikeColData.m_pSphereArray = m_sStrikeSpheres;
         m_sStrikeColData.m_nNoOfSpheres = 1;
     }
-    m_sStrikeColData.m_pSphereArray[0].Set(fRadius, CVector(0.0f, 0.0f, 0.0f), 0, 0, 255);
+    m_sStrikeColData.m_pSphereArray[0].Set(fRadius, CVector(0.0f, 0.0f, 0.0f), 0, 0, COL_LIGHTING_FULL);
     m_sStrikeColModel.SetBoundRadius(fRadius);
     m_sStrikeColModel.SetBoundOffset(CVector(0.0f, 0.0f, 0.0f));
     m_sStrikeColModel.SetBoundBoxMin(CVector(-fRadius, -fRadius, -fRadius));

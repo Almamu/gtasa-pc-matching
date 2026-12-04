@@ -3046,7 +3046,7 @@ bool CVehicle::DoBladeCollision(CVector vecPos, CMatrix &mat, int16 nAxisDirn, f
     TestBladeCol.GetBoundSphere().Set(fRadius, vecPos);
     TestBladeCol.m_pColData = &TestBladeColData;
 
-    TestBladeColSphere.Set(fRadius, vecPos, 0, 0, 255);
+    TestBladeColSphere.Set(fRadius, vecPos, 0, 0, COL_LIGHTING_FULL);
     TestBladeColData.m_pSphereArray = &TestBladeColSphere;
     TestBladeColData.m_nNoOfSpheres = 1;
 
