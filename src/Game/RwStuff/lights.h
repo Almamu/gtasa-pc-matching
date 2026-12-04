@@ -8,7 +8,10 @@
 
 extern RpLight *pAmbient;
 extern RpLight *pDirect;
-extern RpLight *pExtraDirectionals[6];
+// real name unknown: pExtraDirectionals' size, the extra directional lights AddAnExtraDirectionalLight fills
+#define NUM_EXTRA_DIRECTIONALS 6  // real name unknown
+
+extern RpLight *pExtraDirectionals[NUM_EXTRA_DIRECTIONALS];
 extern RwRGBAReal AmbientLightColourForFrame;
 extern RwRGBAReal AmbientLightColourForFrame_PedsCarsAndObjects;
 extern RwRGBAReal DirectionalLightColourForFrame;
