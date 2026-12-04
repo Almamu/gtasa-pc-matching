@@ -6,6 +6,8 @@
 /* The file's RCS id, which the exe holds with these bytes: hanim's stdkey.c's, which the uvanim files were made from */
 static const char rcsid[] = "@@@@(#)$Id: //RenderWare/dev/rwsdk/plugin/hanim/stdkey.c#27 $";
 
+/* A linear key frame's uv[6] is a 2D affine transform: uv[0] and uv[1] the right vector's x and y, uv[2] and uv[3]
+   the up vector's, uv[4] and uv[5] the position's */
 void RpUVAnimLinearKeyFrameApply(void *pMatrix, void *pVoidIFrame)
 {
     RwMatrix *matrix = (RwMatrix *)pMatrix;

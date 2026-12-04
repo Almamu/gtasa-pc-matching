@@ -1073,12 +1073,14 @@ void CFireManager::Update()
 
                 CCoronas::RegisterCorona(
                     (u_native)&m_Fires[BiggestFire], NULL, R2 * Random, G2 * Random, B2 * Random, 255, CoronaCoors,
-                    Size * 0.5f, 70.0f, CCoronas::CORONATYPE_HEADLIGHT, CCoronas::FLARETYPE_HEADLIGHTS, 0, 0, 0, 0.0f,
-                    false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
+                    Size * 0.5f, 70.0f, CCoronas::CORONATYPE_HEADLIGHT, CCoronas::FLARETYPE_HEADLIGHTS,
+                    CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false,
+                    CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
                 CoronaCoors.z += 2.0f;
                 CCoronas::RegisterCorona(
                     (u_native)&m_Fires[BiggestFire] + 1, NULL, R2 * Random, G2 * Random, B2 * Random, 255, CoronaCoors,
-                    Size * 0.5f, 70.0f, CCoronas::CORONATYPE_HEADLIGHT, CCoronas::FLARETYPE_NONE, 0, 0, 0, 0.0f, false,
+                    Size * 0.5f, 70.0f, CCoronas::CORONATYPE_HEADLIGHT, CCoronas::FLARETYPE_NONE,
+                    CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false,
                     CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
                 CoronaCoors.z -= 2.0f;
 
@@ -1088,12 +1090,14 @@ void CFireManager::Update()
                 CoronaCoors += Right * 2.0f;
                 CCoronas::RegisterCorona(
                     (u_native)&m_Fires[BiggestFire] + 2, NULL, R2 * Random, G2 * Random, B2 * Random, 255, CoronaCoors,
-                    Size * 0.5f, 70.0f, CCoronas::CORONATYPE_HEADLIGHT, CCoronas::FLARETYPE_NONE, 0, 0, 0, 0.0f, false,
+                    Size * 0.5f, 70.0f, CCoronas::CORONATYPE_HEADLIGHT, CCoronas::FLARETYPE_NONE,
+                    CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false,
                     CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
                 CoronaCoors -= Right * 4.0f;
                 CCoronas::RegisterCorona(
                     (u_native)&m_Fires[BiggestFire] + 3, NULL, R2 * Random, G2 * Random, B2 * Random, 255, CoronaCoors,
-                    Size * 0.5f, 70.0f, CCoronas::CORONATYPE_HEADLIGHT, CCoronas::FLARETYPE_NONE, 0, 0, 0, 0.0f, false,
+                    Size * 0.5f, 70.0f, CCoronas::CORONATYPE_HEADLIGHT, CCoronas::FLARETYPE_NONE,
+                    CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false,
                     CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
             }
         }

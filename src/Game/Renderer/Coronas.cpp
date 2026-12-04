@@ -1309,7 +1309,8 @@ void CEntity::ProcessLightsForEntity()
                     UInt8 ColourG = DotP * (510 + CTimeCycle::GetSunCoreGreen()) / 3.0f;
                     UInt8 ColourB = DotP * (510 + CTimeCycle::GetSunCoreBlue()) / 3.0f;
 
-                    CCoronas::RegisterCorona((u_native)this + C + 33, NULL, ColourR, ColourG, ColourB, 255, Pos,
+                    CCoronas::RegisterCorona((u_native)this + C + ENTITY_LIGHT_SUN_GLARE_CORONA_ID_OFFSET, NULL,
+                                             ColourR, ColourG, ColourB, 255, Pos,
                                              CWeather::SunGlare * 0.5f * CMaths::Sqrt(DistToPoint), 120.0f,
                                              CCoronas::CORONATYPE_SHINYSTAR, CCoronas::FLARETYPE_NONE,
                                              CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f,

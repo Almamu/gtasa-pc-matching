@@ -246,7 +246,9 @@ place of the 32-bit libraries:
   time) and six of D3DX's matrix and vector functions. x64 links `d3dx9.lib` from Microsoft's `Microsoft.DXSDK.D3DX`
   package (`deps\dxsdk-d3dx`, fetched from nuget.org by `tools/fetch-deps.py`), the import library of
   `d3dx9_43.dll`. The game's files include DirectX 9.0b's D3DX headers by their path, and what they call is declared
-  the same in both. `d3dx9_43.dll` isn't part of Windows: vs2025 copies it next to `gta_sa.exe`; for vs2010, or to run the exe from the game's folder, copy `deps\dxsdk-d3dx\build\native\release\bin\x64\D3DX9_43.dll`
+  the same in both, but one flag isn't: 9.0b's `D3DXSHADER_SKIPVALIDATION` is `1 << 2`, which is
+  `D3DXSHADER_SKIPOPTIMIZATION` to `d3dx9_43.dll`, and its assembler refuses it. `d3d9vertexshader.c` passes the DLL's
+  `1 << 1` on `_WIN64` (x64c): until then no vertex shader assembled, and the peds and CJ weren't drawn. `d3dx9_43.dll` isn't part of Windows: vs2025 copies it next to `gta_sa.exe`; for vs2010, or to run the exe from the game's folder, copy `deps\dxsdk-d3dx\build\native\release\bin\x64\D3DX9_43.dll`
   there.
 - **Ogg Vorbis**: `libogg` 1.3.6 and `libvorbis` 1.3.7 from Xiph's releases, projects of the solution, static, for
   both platforms (Win32 too, which no longer needs `vorbisFile.dll`).

@@ -13,7 +13,12 @@
 
 /* The skin plugin's D3D9 instancing (the SDK's plugin/skin2/d3d9/skind3d9instance.obj in rpskin.lib, which has the
    game's bytes). Android's driver is OpenGL, so only the names come from it and the SDK object, and the bodies come from
-   the asm */
+   the asm.
+
+   Its bare numbers are D3D9's: a stride grows by the chosen type's size (8 bytes for USHORT4N and SHORT4N, 4 for
+   UBYTE4N, D3DCOLOR and DEC3N), three weights fit DEC3N's three fields, a triangle list has 3 indices a triangle, the
+   declarations have room for 18 elements and indexRemap one byte-sized entry for each of the 255 bone indices a byte
+   holds */
 
 /* d3d9raster.c's (the game's copy) and D3D9pipe.c's */
 #include "../../../driver/d3d9/d3d9raster.h"

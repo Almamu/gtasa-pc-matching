@@ -543,7 +543,7 @@ CVehicle::~CVehicle()
 
     CustomCarPlate_TextureDestroy();
 
-    Int32 RopeIndex = CRopes::FindRope((uintptr_t)this + 29);
+    Int32 RopeIndex = CRopes::FindRope((uintptr_t)this + VEHICLE_ROPE_ID_OFFSET);
     if (RopeIndex >= 0)
     {
         CRopes::aRopes[RopeIndex].Remove();
@@ -4050,7 +4050,8 @@ void CVehicle::DoSunGlare()
                                                                      Length * ToSunVector.z));
                         Coors += ToCamVector;
                         CCoronas::RegisterCorona(
-                            (u_native)this + 27 + TranglesDone, NULL, ColourR, ColourG, ColourB, 255, Coors,
+                            (u_native)this + VEHICLE_SUN_GLARE_CORONA_ID_OFFSET + TranglesDone, NULL, ColourR, ColourG,
+                            ColourB, 255, Coors,
                             CWeather::SunGlare * 0.9f, 90.0f, CCoronas::CORONATYPE_SHINYSTAR, CCoronas::FLARETYPE_NONE,
                             CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false,
                             CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
@@ -5426,7 +5427,7 @@ void CVehicle::UpdateWinch()
     if (WinchType == WINCHTYPE_NONE)
         return;
 
-    u_native RopeID = (u_native)this + 29;
+    u_native RopeID = (u_native)this + VEHICLE_ROPE_ID_OFFSET;
     UInt32 FixedAtNode = 0;
 
     float RopeZOffset;
@@ -5450,7 +5451,7 @@ void CVehicle::UpdateWinch()
 void CVehicle::RemoveWinch()
 {
     // the original passes this + 29 vehicles, not the winch's rope ID
-    Int32 RopeIndex = CRopes::FindRope((u_native)(this + 29));
+    Int32 RopeIndex = CRopes::FindRope((u_native)(this + VEHICLE_ROPE_ID_OFFSET));
     if (RopeIndex >= 0)
         CRopes::aRopes[RopeIndex].Remove();
     WinchType = WINCHTYPE_NONE;
@@ -5458,7 +5459,7 @@ void CVehicle::RemoveWinch()
 
 void CVehicle::ReleasePickedUpEntityWithWinch()
 {
-    Int32 RopeIndex = CRopes::FindRope((u_native)this + 29);
+    Int32 RopeIndex = CRopes::FindRope((u_native)this + VEHICLE_ROPE_ID_OFFSET);
     CRopes::aRopes[RopeIndex].ReleasePickedUpObject();
 }
 
@@ -5466,25 +5467,25 @@ void CVehicle::ReleasePickedUpEntityWithWinch()
 // jumps to CRope::PickUpObject with the caller's argument left in place
 void CVehicle::PickUpEntityWithWinch(CEntity *pToBePickedUp)
 {
-    Int32 RopeIndex = CRopes::FindRope((u_native)this + 29);
+    Int32 RopeIndex = CRopes::FindRope((u_native)this + VEHICLE_ROPE_ID_OFFSET);
     CRopes::aRopes[RopeIndex].PickUpObject(pToBePickedUp);
 }
 
 CPhysical *CVehicle::QueryPickedUpEntityWithWinch()
 {
-    Int32 RopeIndex = CRopes::FindRope((u_native)this + 29);
+    Int32 RopeIndex = CRopes::FindRope((u_native)this + VEHICLE_ROPE_ID_OFFSET);
     return CRopes::aRopes[RopeIndex].m_pWinchCarriedObject;
 }
 
 float CVehicle::GetRopeHeightForHeli()
 {
-    Int32 RopeIndex = CRopes::FindRope((u_native)this + 29);
+    Int32 RopeIndex = CRopes::FindRope((u_native)this + VEHICLE_ROPE_ID_OFFSET);
     return CRopes::aRopes[RopeIndex].m_fWinchHeight;
 }
 
 void CVehicle::SetRopeHeightForHeli(float RopeHeight)
 {
-    Int32 RopeIndex = CRopes::FindRope((u_native)this + 29);
+    Int32 RopeIndex = CRopes::FindRope((u_native)this + VEHICLE_ROPE_ID_OFFSET);
     CRopes::aRopes[RopeIndex].m_fWinchHeight = RopeHeight;
 }
 
@@ -6546,7 +6547,7 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
 
     float dotProd = DotProduct(lightToCam, matVehicle.GetForward());
 
-    uintptr_t lightFxId1 = (uintptr_t)this + lightId * 2 + isRight + 4;
+    uintptr_t lightFxId1 = (uintptr_t)this + lightId * 2 + isRight + VEHICLE_HEADLIGHT_FLARE_ID_OFFSET;
     uintptr_t lightFxId2 = (uintptr_t)this + lightId * 2 + isRight;
 
     if (!forcedOff && dotProd > 0.0f &&
@@ -6578,7 +6579,9 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
             if (GetVehicleType() == VEHICLE_TYPE_TRAIN && GetModelIndex() != MODEL_TRAM)
                 lightSize = 0.3f;
             CCoronas::RegisterCorona(lightFxId1, this, colR, colG, colB, 255, lightPos, lightSize,
-                                     150.0f * TheCamera.LODDistMultiplier, 4, 0, 0, 0, 0, dotProd, false, 0.3f, false,
+                                     150.0f * TheCamera.LODDistMultiplier, CCoronas::CORONATYPE_HEADLIGHTLINE,
+                                     CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF,
+                                     CCoronas::TRAIL_OFF, dotProd, false, 0.3f, false,
                                      CORONA_DEFAULT_FADE_SPEED, false, false);
         }
 
@@ -6609,7 +6612,9 @@ bool8 CVehicle::DoHeadLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
             colB = lightIntensity * 195.0f;
         }
         CCoronas::RegisterCorona(lightFxId2, this, colR, colG, colB, 128, lightPos, lightSize,
-                                 150.0f * TheCamera.LODDistMultiplier, 1, 0, 1, 0, 0, dotProd, false, 0.5f, false,
+                                 150.0f * TheCamera.LODDistMultiplier, CCoronas::CORONATYPE_HEADLIGHT,
+                                 CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF,
+                                 CCoronas::TRAIL_OFF, dotProd, false, 0.5f, false,
                                  CORONA_DEFAULT_FADE_SPEED, false, false);
     }
     return !forcedOff;
@@ -6750,7 +6755,8 @@ void CVehicle::DoHeadLightReflectionSingle(CMatrix &matVehicle, bool8 isRight)
     groundPos.x += lightPos.x * rightX;
     groundPos.y += lightPos.x * rightY;
 
-    CShadows::StoreCarLightShadow(this, (uintptr_t)this + 22, pTexture, &groundPos, frontX * lightDepth,
+    CShadows::StoreCarLightShadow(this, (uintptr_t)this + VEHICLE_HEADLIGHT_SHADOW_ID_OFFSET, pTexture, &groundPos,
+                                  frontX * lightDepth,
                                   frontY * lightDepth, frontY * lightWidth, -lightWidth * frontX, 45, 45, 45, 7.0f);
 }
 
@@ -6774,7 +6780,8 @@ void CVehicle::DoHeadLightReflectionTwin(CMatrix &matVehicle)
     groundPos.y += (lightPosFront.y + lightShift) * frontY;
     groundPos.z += 2.0f;
 
-    CShadows::StoreCarLightShadow(this, (uintptr_t)this + 22, pTexture, &groundPos, frontX * lightDepth,
+    CShadows::StoreCarLightShadow(this, (uintptr_t)this + VEHICLE_HEADLIGHT_SHADOW_ID_OFFSET, pTexture, &groundPos,
+                                  frontX * lightDepth,
                                   frontY * lightDepth, lightWidth * frontY, -lightWidth * frontX, 45, 45, 45, 7.0f);
 }
 
@@ -6821,7 +6828,7 @@ bool8 CVehicle::DoTailLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
     CVector lightToCam = TheCamera.GetPosition() - matVehicle * lightPos;
     float lightToCamDist = lightToCam.NormaliseAndMag();
     float dotProd = DotProduct(lightToCam, -matVehicle.GetForward());
-    uintptr_t lightFxId = (uintptr_t)this + lightId * 2 + isRight + 8;
+    uintptr_t lightFxId = (uintptr_t)this + lightId * 2 + isRight + VEHICLE_TAILLIGHT_CORONA_ID_OFFSET;
     if (!forcedOff && dotProd > 0.0f &&
         !(TheCamera.Cams[TheCamera.ActiveCam].Mode == CCam::MODE_1STPERSON && this == FindPlayerVehicle()))
     {
@@ -6857,7 +6864,9 @@ bool8 CVehicle::DoTailLightEffect(int32 lightId, CMatrix &matVehicle, bool8 isRi
             isLightOn = true;
         }
         CCoronas::RegisterCorona(lightFxId, this, colR, colG, colB, 128, lightPos, lightSize,
-                                 150.0f * TheCamera.LODDistMultiplier, 1, 0, 1, 0, 0, dotProd, false, 0.5f, false,
+                                 150.0f * TheCamera.LODDistMultiplier, CCoronas::CORONATYPE_HEADLIGHT,
+                                 CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_SIMPLE, CCoronas::LOSCHECK_OFF,
+                                 CCoronas::TRAIL_OFF, dotProd, false, 0.5f, false,
                                  CORONA_DEFAULT_FADE_SPEED, false, false);
     }
     return isLightOn && !forcedOff;

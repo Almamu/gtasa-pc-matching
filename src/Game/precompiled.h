@@ -34,8 +34,12 @@
 // loadingscreen.h's bLoadingScene (+1) and CutsceneMgr.h's IntroTextIsActiveHack left out (-2). That leaves the units
 // 4 below their old numbers, where all 19 count-fragile functions match, and PlayLoadedDialogue (4e6f60), whose keys
 // are in AESoundManager.h and so now come after the whole precompiled header, needs to be
+// Timer.h comes after tag.h (pch2, user 2026-12-04, #4885): record.cpp has CMatrix::Scale ahead of
+// CTimer::GetPPPPreviousTimeInMilliseconds (459350, 459380), cheat.cpp, AERadioTrackManager.cpp and AEStaticChannel_PC.cpp
+// their CTimer copies after the other headers' as well. Twelve units then wait on CTimer's inlines unless they read more
+// IL of their own (FAKEMATCH #4979), and Game.cpp, whose CTimer copy comes ahead of CDraw's (53bad0, 53baf0), keeps the
+// old order in precompiled_game.h (the cycle there).
 #ifdef __cplusplus
-#include "Game/Core/Timer.h"
 #include "Game/Core/Clock.h"
 #include "Game/Core/FileMgr.h"
 #include "Game/Renderer/Draw.h"
@@ -52,6 +56,7 @@
 #include "Game/Pipes/PC_PlantsMgr.h"
 #include "Game/Pipes/MBR/CustomCarEnvMapPipeline.h"
 #include "Game/Control/tag.h"
+#include "Game/Core/Timer.h"
 #include "Game/Control/entryexits.h"
 #include "Game/Renderer/Streaming.h"
 #include "Game/Control/shopping.h"

@@ -253,6 +253,14 @@ enum
 
 // the map's legend groups (m_field45), which the legend's menu on the map switches on and off
 #define NUM_MAP_LEGEND_GROUPS 5  // real name unknown
+// the groups, by what Radar.cpp reads them for: the places' sprite blips (shops, services), the people's and gangs'
+// sprite blips, the arrow blips, the other sprite blips, and the gang areas. Real names unknown: Android has the
+// literals
+#define MAP_LEGEND_GROUP_PLACES 0  // real name unknown
+#define MAP_LEGEND_GROUP_PEOPLE 1  // real name unknown
+#define MAP_LEGEND_GROUP_ARROWS 2  // real name unknown
+#define MAP_LEGEND_GROUP_OTHERS 3  // real name unknown
+#define MAP_LEGEND_GROUP_GANG_AREAS 4  // real name unknown
 
 // the frontend map (NEW_MAP_SCALE is half its size, MAP_OFFSET_X and MAP_OFFSET_Y its centre). Its default centre is
 // the screen's; zooming takes the scale from MAP_MIN_SCALE to MAP_MAX_SCALE in steps of MAP_ZOOM_STEP (MAP_ZOOM_STEP

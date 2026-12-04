@@ -647,7 +647,7 @@ void CHeli::PreRender()
         {
             CVector offsetVec(0.0f, 3.5f, -0.3f);
             AddHeliSearchLight(GetMatrix() * offsetVec, CVector(m_SearchLightX, m_SearchLightY, m_SearchLightZ), 20.0f,
-                               m_LightBrightness, (u_native)this + 11, true, true);
+                               m_LightBrightness, (u_native)this + HELI_SEARCHLIGHT_ID_OFFSET, true, true);
         }
     }
 

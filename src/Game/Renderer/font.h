@@ -42,6 +42,19 @@ enum
 // draws the two main fonts' characters below 192 in. Real names unknown: Android has the literals
 #define FONT_GLYPH_SIZE 32.0f  // real name unknown
 #define FONT_TALL_GLYPH_HEIGHT 40.0f  // real name unknown
+// from this glyph on, the two main fonts' cells are FONT_GLYPH_SIZE high. Real name unknown: Android has the literal
+#define FONT_FIRST_SHORT_GLYPH 192  // real name unknown
+// The font textures' grid, in texture coordinates: 16 glyphs a row, 16 rows (12.8 in the two main fonts, whose cells
+// are FONT_TALL_GLYPH_HEIGHT high), so a glyph is FONT_GLYPH_U wide and FONT_GLYPH_V high (FONT_TALL_GLYPH_V in a main
+// font). Real names unknown: Android has the literals
+#define FONT_TEXTURE_COLUMNS 16.0f  // real name unknown
+#define FONT_TEXTURE_ROWS 16.0f  // real name unknown
+#define FONT_TALL_TEXTURE_ROWS 12.8  // real name unknown: a double, as the original divides
+#define FONT_GLYPH_U 0.0625f  // real name unknown: 1 / FONT_TEXTURE_COLUMNS
+#define FONT_GLYPH_V 0.0625f  // real name unknown: 1 / FONT_TEXTURE_ROWS
+#define FONT_TALL_GLYPH_V 0.078125f  // real name unknown: 1 / FONT_TALL_TEXTURE_ROWS
+// fonts.dat's [PROP] section lists this many characters' widths a line. Real name unknown: Android has the literal
+#define FONT_PROP_WIDTHS_PER_LINE 8  // real name unknown
 // The gap under each line, at scale 1 (GetHeight, PrintStringFromBottom, ProcessCurrentString, GetTextRect). Real name
 // unknown
 #define FONT_LINE_SPACING 2.0f  // real name unknown

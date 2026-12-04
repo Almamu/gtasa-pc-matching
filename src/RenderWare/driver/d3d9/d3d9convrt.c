@@ -15,7 +15,16 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/driver/d3
    The drafts aren't in #ifdef NONMATCHING: the matching build only keeps a static that something compiled refers to,
    so they stay compiled for the static D3D9SelectConvertFn and D3D9Image32GetFromD3D9Raster, which only they call, and
    the draft converters, which those refer to. What's compiled but not accepted isn't linked: the asm's copy is still the
-   one that's used */
+   one that's used.
+
+   The conversions' bare numbers are the pixel formats' own layouts, which each function's or case's name spells out
+   (A1R5G5B5: alpha in bit 15, then 5 bits each of red, green and blue): a mask keeps a channel's top bits (0xf8 five,
+   0xfc six, 0xf0 four, 0xe0 three, 0x1c green's three in 332, 0x80 alpha's one) and the shift moves them between the
+   pixel's field and a byte; 0x8000 is 1555's alpha bit, a 2-bit alpha times 0x55 widens to 0, 0x55, 0xaa or 0xff, and
+   0xff is full alpha, 24, 16 and 8 the bytes of a 32-bit pixel. `/ 255` scales by a colour's alpha; L16's converter
+   uses D3D9LUMINANCE's weights with one division by 25500 (its 100 times 255), then scales to 16 bits. Image
+   and raster depths (4, 8, 16, 24, 32, and 64 and 128 bits a pixel) and the adapter's colour depth are counts, not
+   codes */
 
 /* A palettised image's or raster's palette entries: 16 at a depth of 4, 256 at a depth of 8 */
 #define D3D9PAL4ENTRIES 16 /* real name unknown */

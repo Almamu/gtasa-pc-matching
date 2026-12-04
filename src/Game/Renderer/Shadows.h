@@ -45,6 +45,10 @@ enum
 #define SHADOWTEX_HEADLIGHTS 5  // real name unknown
 #define SHADOWTEX_BLOODPOOL 6  // real name unknown
 
+// what StoreShadowForPole adds to the pole's address (with the pole's number) for its shadow's id. Real name unknown:
+// Android has the literal
+#define POLE_SHADOW_ID_OFFSET 51  // real name unknown
+
 // The usual shadow depth (how far down a shadow is cast) and StoreStaticShadow's usual distance it's drawn up to. Real
 // names unknown
 #define SHADOW_DEFAULT_DEPTH 15.0f  // real name unknown

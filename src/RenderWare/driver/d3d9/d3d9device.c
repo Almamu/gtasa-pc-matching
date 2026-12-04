@@ -137,7 +137,9 @@ void *_rwD3D9LastIndexBufferUsed = (void *)0xffffffff;
 D3DMATRIX _RwD3D9D3D9ProjTransform = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
                                       0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 
-static const D3DFORMAT BackBufferFormats[3] = {D3DFMT_R5G6B5, D3DFMT_X8R8G8B8, D3DFMT_A2R10G10B10};
+/* The back buffer formats the adapter's modes are counted and listed for */
+#define D3D9NUMBACKBUFFERFORMATS 3 /* real name unknown */
+static const D3DFORMAT BackBufferFormats[D3D9NUMBACKBUFFERFORMATS] = {D3DFMT_R5G6B5, D3DFMT_X8R8G8B8, D3DFMT_A2R10G10B10};
 
 /* 16-byte aligned, as at 8847a0 (a D3DXMATRIXA16 in the SDK, probably): cl gives the functions that use it an ebp frame,
    as the original has */
@@ -274,7 +276,7 @@ D3D9DeviceSystemOpen(void *out __RWUNUSED__, void *inOut __RWUNUSED__, RwInt32 i
 
     _RwD3D9AdapterInformation.modeCount = 0;
 
-    for (format = 0; format < 3; format++)
+    for (format = 0; format < D3D9NUMBACKBUFFERFORMATS; format++)
     {
         _RwD3D9AdapterInformation.modeCount +=
             IDirect3D9_GetAdapterModeCount(_RwDirect3DObject, _RwD3DAdapterIndex, BackBufferFormats[format]);
@@ -531,7 +533,7 @@ D3D9System(RwInt32 request, void *out, void *inOut, RwInt32 in)
 
         _RwD3D9AdapterInformation.modeCount = 0;
 
-        for (format = 0; format < 3; format++)
+        for (format = 0; format < D3D9NUMBACKBUFFERFORMATS; format++)
         {
             _RwD3D9AdapterInformation.modeCount +=
                 IDirect3D9_GetAdapterModeCount(_RwDirect3DObject, _RwD3DAdapterIndex, BackBufferFormats[format]);
@@ -606,7 +608,7 @@ D3D9System(RwInt32 request, void *out, void *inOut, RwInt32 in)
         /* the ports' (#4472): no x87 control word to set (their floats are SSE's), no assembler for baprocfp.asm,
            x86matml.asm and x86matvc.asm, and no inline asm for ssematml.c: flush to zero by the MXCSR intrinsics, and
            bamatrix.c's and bavector.c's own C multiplies (NULL picks them) */
-        _rwPortSetMXCSR(_rwPortGetMXCSR() | 0x8000);
+        _rwPortSetMXCSR(_rwPortGetMXCSR() | 0x8000); /* MXCSR's flush-to-zero bit */
         _rwMatrixSetMultFn(NULL);
         _rwVectorSetMultFn(NULL, NULL, NULL, NULL);
 #endif
@@ -952,7 +954,7 @@ D3D9DeviceSystemStop(void *out __RWUNUSED__, void *inOut __RWUNUSED__, RwInt32 i
     }
 #else
     /* the ports' (#4472): flush to zero off, by the MXCSR intrinsics (no x87 control word to put back) */
-    _rwPortSetMXCSR(_rwPortGetMXCSR() & ~0x8000u);
+    _rwPortSetMXCSR(_rwPortGetMXCSR() & ~0x8000u); /* MXCSR's flush-to-zero bit */
 #endif
 
     for (n = 0; n < MAX_TRANSFORMS; n++)
@@ -1197,7 +1199,7 @@ D3D9CreateDisplayModesList(void)
     }
 
     /* Then the full screen ones, one per size and format, at its highest refresh rate */
-    for (format = 0; format < 3; format++)
+    for (format = 0; format < D3D9NUMBACKBUFFERFORMATS; format++)
     {
         const RwInt32 numAdapterModes = IDirect3D9_GetAdapterModeCount(_RwDirect3DObject, _RwD3DAdapterIndex,
                                                                        BackBufferFormats[format]);
@@ -1762,7 +1764,7 @@ RwD3D9EngineSetRefreshRate(RwUInt32 refreshRate)
         RwUInt32 maxRefreshRate = 0;
         RwInt32 format;
 
-        for (format = 0; format < 3; format++)
+        for (format = 0; format < D3D9NUMBACKBUFFERFORMATS; format++)
         {
             RwUInt32 numModes = IDirect3D9_GetAdapterModeCount(_RwDirect3DObject, _RwD3DAdapterIndex,
                                                                BackBufferFormats[format]);

@@ -132,6 +132,13 @@ struct _rpTriStripEdge
 #define TRISTRIPTAKENINDEX 0xFFFF  /* real name unknown */
 #define TRISTRIPMESHFILL 0xCD  /* real name unknown */
 
+/* The bare numbers left are a triangle's: its 3 vertices, indices and edges (`% 3`, `numIndices / 3`, `* 3`), and
+   RpTriStripMeshQuick's 6 directions, each edge both ways (j < 3 the first vertex, else the second), with its adjList
+   by neighbour count as the bins are; TriStripMeshGenerate's vertex tags are a bitset of 32-bit words (`>> 5`, `& 31`,
+   `+ 31) / 8` bytes); joining strips reserves 6 more indices a strip for the stitching; the free lists' sizes are
+   tuning (a tenth of the triangles plus 5, blocks of 4); RpTriStripDefaultCost's 40000 base and 10000 a fan are its
+   weights, and the tunneller's 0.001f its quality's base (minCoeff = 0.001 to the quality) */
+
 /* The drafts are compiled in the matching build too, though not linked: the static helpers here are only kept, out of
  * line as in the original, while their callers are compiled. All are static, as in Android and in the SDK's
  * bameshop.obj (#850): _rpTriStripTunnelEdges, _rpTriStripPolygonNumStripEdges and _rpTriStripTunnelCheckStrips match

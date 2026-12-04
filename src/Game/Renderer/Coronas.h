@@ -117,6 +117,10 @@ public:
 #define CORONA_DEFAULT_PULL_TOWARDS_CAM 1.5f  // real name unknown
 #define CORONA_DEFAULT_FADE_SPEED 15.0f  // real name unknown
 
+// what CEntity::ProcessLightsForEntity adds to the entity's address (with the light's number) for the corona of the
+// sun's glare on a light. Real name unknown: Android has the literal
+#define ENTITY_LIGHT_SUN_GLARE_CORONA_ID_OFFSET 33  // real name unknown
+
 class CCoronas
 {
 public:

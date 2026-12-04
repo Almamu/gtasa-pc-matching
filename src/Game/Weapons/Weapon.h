@@ -41,6 +41,8 @@ enum eWeaponState
 // the entities the doom, tank and drive-by aimings look through, per FindObjectsInRange (the doom aimings ask it for
 // one fewer than their arrays hold)
 #define MAX_AUTO_AIM_TARGETS 16  // real name unknown
+// what LaserScopeDot adds to the weapon's address for the dot's corona id. Real name unknown: Android has the literal
+#define LASER_SCOPE_DOT_CORONA_ID_OFFSET 7  // real name unknown
 // a ped's rocket launcher holds its fire at a target closer than this (the player's doesn't)
 #define WEAPON_ROCKET_MIN_TARGET_DIST 8.0f  // real name unknown
 // the heat-seeking rocket launcher: the aiming tolerance its target picks use, and how long (milliseconds) the player
