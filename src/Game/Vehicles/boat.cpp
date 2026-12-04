@@ -62,6 +62,9 @@ static RxObjSpace3DVertex KeepWaterOutVertices[4];
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's boat.cpp has 161 of their 163 values as literals too, and no name is
 // known for them, so they stay numbers (#4452).
+// Its ints are Android's literals too: the police chatter's 4.5 s plus a random 4 s, the keep-water-out quad's 6
+// indices and 4 white vertices, the rotor alpha's 150, the gun's 20 rounds, a part's 20 s life, the 3 s at a smaller
+// removal range and the wake's skip count
 
 RwObject *GetBoatAtomicObjectCB(RwObject *pObject, void *data)
 {

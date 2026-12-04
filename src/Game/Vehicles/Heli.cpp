@@ -66,6 +66,9 @@ bool CHeli::bPoliceHelisAllowed = true;
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's Heli.cpp has 69 of their 69 values as literals too, and no name is
 // known for them, so they stay numbers (#4452).
+// Its ints are Android's literals too: the police chatter's 4.5 s plus a random 4 s, the speech cases, the firing
+// rate and target distances, random jitters (& 255 - 128), the 3 s at a smaller removal range and the rotor blur's 82
+// vertex alphas
 
 CHeli::CHeli(int nModelIndex, UInt8 CreatedBy) : CAutomobile(nModelIndex, CreatedBy, true)
 {

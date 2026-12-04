@@ -110,6 +110,9 @@ static UInt32 MIs[NUM_VEHICLES];  // one per vehicle pool slot
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's World.cpp has 59 of their 59 values as literals too, and no name is
 // known for them, so they stay numbers (#4452).
+// Its ints are Android's literals too: the line test's sanity bounds and its warning count, the sector scan's
+// offsets, the entity lists' buffers (6 spheres, 16 results), frame staggers (every 64th, & 7), a fire's 7 s, an
+// explosion's 500 ms delay and an action's 2 s
 
 void CWorld::ResetLineTestOptions()
 {
