@@ -62,6 +62,8 @@ struct RwStream;
 #define NUM_CARDS_IN_STACK 312  // real name unknown: CTheScripts::CardStack, six decks of 52
 #define NUM_SCRIPT_EFFECT_SYSTEMS 32  // real name unknown: CTheScripts::ScriptEffectSystemArray
 #define NUM_SCRIPT_SEARCHLIGHTS 8  // real name unknown: CTheScripts::ScriptSearchLightArray
+// the searchlights' cone ids (CHeli::SearchLightCone's UniqueID), one per ScriptSearchLightArray entry
+#define SCRIPT_SEARCHLIGHT_ID_OFFSET 534  // real name unknown
 #define NUM_SCRIPT_CHECKPOINTS 20  // real name unknown: CTheScripts::ScriptCheckpointArray
 // real name unknown: CTheScripts::ScriptSequenceTaskArray, one for each of CTaskSequences::MAX_NUM_SEQUENCE_TASKS
 #define NUM_SCRIPT_SEQUENCE_TASKS 64

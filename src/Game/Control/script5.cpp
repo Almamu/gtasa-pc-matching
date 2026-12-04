@@ -115,6 +115,7 @@ Int16 CRunningScript::GetPadState(UInt16 PadNumber, UInt16 ButtonNumber)
 
     pPad = CPad::GetPad(PadNumber);
 
+    // the scripts' button numbers, one per control, as Android writes them
     switch (ButtonNumber)
     {
     case 0:
