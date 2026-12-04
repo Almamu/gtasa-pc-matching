@@ -7,8 +7,8 @@ simultaneously".
 
 **Cause, in our source.**
 - *Airborne cars.* `CAutomobile::ProcessAI` and `CQuadBike::ProcessAI` let the mouse rotate a car (and a quad) in the
-  air when the sticks are idle, but test `CCamera::m_bUseMouse3rdPerson`, the mouse camera, which is on for every
-  mouse player. With Steer with Mouse off, moving the mouse to look around during a jump rotated the car. On the
+  air when the sticks are idle, but test `CCamera::m_bUseMouse3rdPerson`, the mouse camera's setting, not the
+  steering option. With Steer with Mouse off, moving the mouse to look around during a jump rotated the car. On the
   ground, `CAutomobile::ProcessControlInputs` tests `CVehicle::m_bEnableMouseSteering` for the same thing. SilentPatch
   points the two tests' loads (6b4ec0, 6ce827) at `m_bEnableMouseSteering`.
 - *Jetpack hover.* `CTaskSimpleJetPack::ProcessControlInput` hovers (`m_nThrustStop = 1`) when the pad's look behind
