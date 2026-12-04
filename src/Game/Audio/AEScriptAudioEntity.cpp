@@ -21,6 +21,10 @@
 
 #include "AEAmbienceTrackManager.h"
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's AEScriptAudioEntity.cpp has 48 of their 49 values as literals too, and
+// no name is known for them, so they stay numbers (#4452).
+
 void CAEScriptAudioEntity::AddAudioEvent(tAudioEvent AudioEvent)
 {
 }
@@ -87,7 +91,7 @@ void CAEScriptAudioEntity::AttachMissionAudioToPhysical(UInt8 Slot, CPhysical *p
 
 void CAEScriptAudioEntity::Reset()
 {
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < NUM_MISSION_AUDIO_SLOTS; i++)
         ClearMissionAudio(i);
 
     m_bMiniGameOneShotTriggered = false;
@@ -295,7 +299,7 @@ void CAEScriptAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
     if (!pSound)
         return;
 
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < NUM_MISSION_AUDIO_SLOTS; i++)
     {
         if (pSound == m_MissionSlotSettings[i].pSound)
         {

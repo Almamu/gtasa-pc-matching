@@ -50,6 +50,10 @@ uint32 CTaskComplexGoPickUpEntity::MAX_PICKUP_TIME = 8000;
 const uint16 CTaskSimpleDuck::ms_nLengthOfDuck = 20000;
 
 static const float DUCK_MIN_MOVE_SPEED = 0.6f;
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's TaskSecondary.cpp has 30 of their 30 values as literals too, and no
+// name is known for them, so they stay numbers (#4452).
+
 CTaskSimpleShakeFist::CTaskSimpleShakeFist()
     : CTaskSimple(),
       m_bIsFinished(false),

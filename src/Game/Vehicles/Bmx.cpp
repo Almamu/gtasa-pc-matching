@@ -23,6 +23,10 @@
 // PreRender's steer-angle conversion is Maths.h's DEGTORAD: libGTASA's row 1089:40 puts the multiply and the divide in
 // one column (was written out, `x * PI / 180.0f`)
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's Bmx.cpp has 42 of their 44 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 CBmx::CBmx(int nModelIndex, UInt8 CreatedBy)
     : CBike(nModelIndex, CreatedBy)
 {

@@ -3,6 +3,10 @@
 // HasFullTransform)
 #include "../Pipes/MBR/CustomBuildingDNPipeline.h"
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's Entity.cpp has 88 of their 88 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 // PC-only, with no name anywhere: this file's first two copies (5327c0, 5327d0) are bare jumps to nvc and nvcClump,
 // so the original called those through inlines taking the same arguments
 // The inlines are written from their copies; their real names, owner, header and which calls went through them

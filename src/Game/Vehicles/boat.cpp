@@ -59,6 +59,10 @@ CBoat *CBoat::apFrameWakeGeneratingBoats[MAX_WAKE_GENERATING_BOATS];
 static RwImVertexIndex KeepWaterOutIndices[6];
 static RxObjSpace3DVertex KeepWaterOutVertices[4];
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's boat.cpp has 161 of their 163 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 RwObject *GetBoatAtomicObjectCB(RwObject *pObject, void *data)
 {
     if (RpAtomicGetFlags(pObject) & rpATOMICRENDER)

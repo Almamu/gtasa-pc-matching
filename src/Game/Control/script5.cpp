@@ -43,6 +43,10 @@ extern "C"
     UInt16 DbgLineColour = 0xFFFF;
 }
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's script5.cpp has 30 of their 30 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 // AndOrState: 0 for a single condition; 1-8 while an AND of conditions runs (counting down the ones left),
 // 21-28 while an OR does (the last one, 21, ends it)
 void CRunningScript::UpdateCompareFlag(Bool8 LatestResult)

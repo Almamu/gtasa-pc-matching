@@ -64,6 +64,10 @@ enum
 static float aDealerIncreaseOdds[POPCYCLE_MAX_DEALER_STRENGTH] = {0.05f, 0.2f, 0.3f, 0.35f, 0.4f, 0.5f, 0.55f, 0.6f,
                                               0.65f, 0.7f, 0.7f, 0.7f,  0.7f, 0.7f, 0.7f};
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's PopCycle.cpp has 30 of their 30 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 void CPopCycle::Update()
 {
     switch (CClock::CurrentDay)

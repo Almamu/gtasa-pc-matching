@@ -58,6 +58,10 @@
 // (RADTODEG) put the multiply and the divide in one column (was `x * (PI / 180.0f)`, `x * PI / 180.0f`,
 // `x * 180.0f / PI` and Maths.h's old constant, `temp_float * RADTODEG`)
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's script8.cpp has 25 of their 25 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 // Android's, with PC's changes: 1472, 1476 and 1481 turn a time of -2 into 0x7fffffff, 1497 passes the seek task's
 // ms_fSlowDownDistance and ms_fFollowNodeThresholdHeightChange, 1456 compares with double zeros, sets its two
 // denominators with if/else and works out its determinants through a and b, and the compare-flag cases go through

@@ -33,7 +33,7 @@ CAEMP3BankLoader::~CAEMP3BankLoader()
 
 void CAEBankLoader::InitialiseBankRequests()
 {
-    for (int i = 0; i < 50; i++)
+    for (int i = 0; i < BANK_MAX_REQUESTS; i++)
     {
         field_24[i].Bank = -1;
         field_24[i].BankSlot = -1;
@@ -167,12 +167,12 @@ void CAEBankLoader::readAudioStreams()
     // order they were made.
     int ChannelStatus = CdStreamGetStatus(field_66a);
 
-    for (int Age = 0; Age < 50; Age++)
+    for (int Age = 0; Age < BANK_MAX_REQUESTS; Age++)
     {
-        int i = (field_668 + Age) % 50;
+        int i = (field_668 + Age) % BANK_MAX_REQUESTS;
         tBankRequest *pRequest = &field_24[i];
 #else
-    for (int i = 0; i < 50; i++)
+    for (int i = 0; i < BANK_MAX_REQUESTS; i++)
     {
         tBankRequest *pRequest = &field_24[i];
 #endif
@@ -490,7 +490,7 @@ void CAEBankLoader::UpdateVirtualChannels(tVirtualChannelSettings *pSettings, In
         pSoundLengths[100] = 1;
     }
 
-    for (int VirtualChannel = 0; VirtualChannel < 300; VirtualChannel++)
+    for (int VirtualChannel = 0; VirtualChannel < AE_NUM_VIRTUAL_CHANNELS; VirtualChannel++)
     {
         short curBankSlot = pSettings->BankSlotIDs[VirtualChannel];
 
@@ -621,7 +621,7 @@ void CAEMP3BankLoader::LoadSoundBank(UInt16 BankID, Int16 BankSlotID)
     // and a `do`/`while` both keep the call and give the original's bytes. LoadSound's loop is written the same way,
     // and there a `for` gives the same bytes too.
     int i = 0;
-    while (i < 50)
+    while (i < BANK_MAX_REQUESTS)
     {
         if (field_24[i].Bank == BankID && field_24[i].BankSlot == BankSlotID)
             return;
@@ -639,7 +639,7 @@ void CAEMP3BankLoader::LoadSoundBank(UInt16 BankID, Int16 BankSlotID)
     field_24[field_668].NumBytes = pLookup->NumBytes;
     field_24[field_668].Status = 1;
     field_666++;
-    field_668 = (field_668 + 1) % 50;
+    field_668 = (field_668 + 1) % BANK_MAX_REQUESTS;
 }
 
 void CAEMP3BankLoader::LoadSound(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID)
@@ -654,7 +654,7 @@ void CAEMP3BankLoader::LoadSound(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID
         return;
 
     int i = 0;
-    while (i < 50)
+    while (i < BANK_MAX_REQUESTS)
     {
         if (field_24[i].Sound == SoundID && field_24[i].Bank == BankID && field_24[i].BankSlot == BankSlotID)
             return;
@@ -671,7 +671,7 @@ void CAEMP3BankLoader::LoadSound(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID
     field_24[field_668].Offset = pLookup->FileOffset;
     field_24[field_668].Status = 1;
     field_666++;
-    field_668 = (field_668 + 1) % 50;
+    field_668 = (field_668 + 1) % BANK_MAX_REQUESTS;
 }
 
 Bool8 CAEBankLoader::Initialise()

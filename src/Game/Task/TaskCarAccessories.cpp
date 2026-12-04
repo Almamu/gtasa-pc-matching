@@ -58,6 +58,10 @@ const float CTaskComplexGoToCarDoorAndStandStill::ms_fMaxSeekDistance = 50.0f;
 const int CTaskComplexGoToCarDoorAndStandStill::ms_iMaxSeekTime = 30000;
 const float CTaskComplexGoToCarDoorAndStandStill::ms_fSmallDistSq = 0.1f * 0.1f;  // 0x3c23d70b, one ulp above 0.01f
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's TaskCarAccessories.cpp has 41 of their 41 values as literals too, and
+// no name is known for them, so they stay numbers (#4452).
+
 CTaskComplexGoToCarDoorAndStandStill::CTaskComplexGoToCarDoorAndStandStill(
     CVehicle *pTargetVehicle, const int iMoveState, const bool bIsDriver, const int iTargetSeat,
     const float fTargetRadius, const float fSlowDownDistance, const float fMaxSeekDistance, const int iMaxSeekTime)

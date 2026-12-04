@@ -76,6 +76,10 @@ CFlareDefinition HeadLightsFlareDef[MAX_NUM_FLARE_DEFINITIONS] = {
     {-6.0f, 24.0f, 70, 70, 70, 200, 4},  {-9.0f, 14.0f, 70, 50, 70, 200, 4},  {0.0f, 0.0f, 255, 255, 255, 255, 0},
 };
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's Coronas.cpp has 65 of their 65 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 void CCoronas::RenderOutGeometryBufferForReflections()
 {
     if (TempBufferIndicesStored)

@@ -110,6 +110,10 @@ static float AUDIO_FLAP_SPEED_RANGE_ON_FOOT = 1.0f - MIN_AUDIO_FLAP_SPEED_ON_FOO
 static float AE_WIND_SHIRT_MIN_SMOOTHED_VOLUME = -20.0f;
 static float AE_MAX_PED_SPEED = 0.7f;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's AEPedAudioEntity.cpp has 27 of their 27 values as literals too, and no
+// name is known for them, so they stay numbers (#4452).
+
 void CAEPedAudioEntity::Initialise(CEntity *pPed)
 {
     m_pParentPed = (CPed *)pPed;

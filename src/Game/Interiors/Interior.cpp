@@ -33,6 +33,10 @@
 // PlaceObject's and PlaceFurniture's with their `*`s aligned (1124-1126, 810-818: two spaces after m_width and
 // m_depth). Without the bracket cl makes x - width * 0.5f of it (#759)
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's Interior.cpp has 20 of their 20 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 Interior_c::Interior_c()
 {
 }

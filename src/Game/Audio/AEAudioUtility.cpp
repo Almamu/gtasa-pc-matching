@@ -29,7 +29,7 @@ int gScriptBanksLookup[30] = {
     SND_BANK_SCRIPT_RESTAURANT,    SND_BANK_SCRIPT_TEMPEST,
 };
 
-float CAEAudioUtility::m_sfLogLookup[50][2];
+float CAEAudioUtility::m_sfLogLookup[AE_LOG_LOOKUP_SIZE][2];
 
 // Invented names: Android asks its OS layer for the time. Defined in the reverse of the original's .bss order, as the
 // precompiled header lays out the last defined first

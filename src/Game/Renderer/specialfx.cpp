@@ -110,6 +110,10 @@ CScreenDefinition Screens8Track[2] = {{-1333.453f, -221.898f, 1079.141f, -1333.4
 
 static RwImVertexIndex MirrorIndex[6] = {0, 1, 2, 0, 2, 3};
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's specialfx.cpp has 125 of their 126 values as literals too, and no name
+// is known for them, so they stay numbers (#4452).
+
 Int32 C3dMarkers::User3dMarkerFindFirstFreeSlot()
 {
     for (Int32 i = 0; i < MAX_NUM_USER_3DMARKERS; i++)

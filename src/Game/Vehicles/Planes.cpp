@@ -86,6 +86,10 @@ static const float HARRIER_UNDERCARRIGE_ANGLE_F2 = 130.0f * PI / 180.0f;
 static const float ANDROM_UNDERCARRIGE_ANGLE = 130.0f * PI / 180.0f;
 static const float NEVADA_UNDERCARRIGE_ANGLE = 75.0f * PI / 180.0f;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's Planes.cpp has 97 of their 97 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 CPlane::CPlane(int nModelIndex, UInt8 CreatedBy) : CAutomobile(nModelIndex, CreatedBy, true)
 {
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(nModelIndex);

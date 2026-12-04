@@ -196,6 +196,10 @@ CVector TIGER_GUN_POS(0.0f, 0.5f, 0.2f);
 // in the original's DWARF (Android's handlingMgr.h)
 static const uint8 nNumWheels = 4;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's Automobile.cpp has 458 of their 460 values as literals too, and no
+// name is known for them, so they stay numbers (#4452).
+
 RwObject *GetCurrentAtomicObjectCB(RwObject *pObject, void *data)
 {
     if (RpAtomicGetFlags(pObject) & rpATOMICRENDER)

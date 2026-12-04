@@ -21,6 +21,10 @@ float gfRocketFrequencyVariations[3] = {1.08f, 1.0f, 0.92f};
 CAESound *pFogHorn;
 CAESound *pWaterfall[3];
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's AEGlobalWeaponAudioEntity.cpp has 27 of their 27 values as literals
+// too, and no name is known for them, so they stay numbers (#4452).
+
 void CAEGlobalWeaponAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
 {
     if (PlayTime == -1)

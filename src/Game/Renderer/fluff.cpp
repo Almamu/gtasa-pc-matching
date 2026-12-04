@@ -69,6 +69,10 @@ bool deletingEscalator;
 // last defined first (was unk_c6e988; c6e980-c6e987 had no placeholder)
 int32 fluffUnreferencedWords[3];
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's fluff.cpp has 23 of their 23 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 void CMovingThings::Init()
 {
     CPlaneTrails::Init();

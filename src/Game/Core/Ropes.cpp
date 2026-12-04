@@ -34,6 +34,10 @@ RwImVertexIndex RopeIndices[64] = {
     22, 23, 23, 24, 24, 25, 25, 26, 26, 27, 27, 28, 28, 29, 29, 30, 30, 31, 31, 32,
 };
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's Ropes.cpp has 62 of their 62 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 void CRopes::Init()
 {
     Int32 C;

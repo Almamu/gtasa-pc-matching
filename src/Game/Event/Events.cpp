@@ -116,6 +116,10 @@ static TweakFloat RAMMED_FORCE_Z_MAX_BMX = 6.0f;
 
 float CEventGunShotWhizzedBy::ms_fThresholdDist = 2.0f;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's Events.cpp has 45 of their 45 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 CEvent::CEvent()
     : m_bIsPersistent(false),
       m_iAccumulatedTime(0)
@@ -607,10 +611,10 @@ bool CEventEditableResponse::TriggerLookAt(CPed *pPed) const
     if (pSourceEntity)
     {
         if (pSourceEntity->GetIsTypePed())
-            g_ikChainMan.LookAt("CEventEditableResponse", pPed, pSourceEntity, 2000, BONETAG_HEAD, NULL, true,
+            g_ikChainMan.LookAt("CEventEditableResponse", pPed, pSourceEntity, LOOK_AT_DEFAULT_TIME, BONETAG_HEAD, NULL, true,
                                 LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
         else
-            g_ikChainMan.LookAt("CEventEditableResponse", pPed, pSourceEntity, 2000, -1, NULL, true,
+            g_ikChainMan.LookAt("CEventEditableResponse", pPed, pSourceEntity, LOOK_AT_DEFAULT_TIME, -1, NULL, true,
                                 LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
     }
     return true;

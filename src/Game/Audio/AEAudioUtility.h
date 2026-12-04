@@ -11,9 +11,12 @@ class CVehicle;
 extern union _LARGE_INTEGER Frequency;
 extern uint64 StartTimeInMilliseconds;
 
+// m_sfLogLookup's rows: ratios from 0 up to 10 and their logarithms. Real name unknown: Android has the literal
+#define AE_LOG_LOOKUP_SIZE 50  // real name unknown
+
 class CAEAudioUtility
 {
-    static float m_sfLogLookup[50][2];
+    static float m_sfLogLookup[AE_LOG_LOOKUP_SIZE][2];
 public:
     CAEAudioUtility();
     ~CAEAudioUtility();

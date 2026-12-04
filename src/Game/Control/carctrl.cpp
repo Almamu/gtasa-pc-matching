@@ -151,6 +151,10 @@ template int32 CPool<CVehicle, CHeli>::GetIndex(CVehicle *pT);
 // the player's horn makes peds this close (squared) think they might get run over
 static const float PED_HORN_DISTANCE_SQR = 49.0f;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's carctrl.cpp has 240 of their 247 values as literals too, and no name
+// is known for them, so they stay numbers (#4452).
+
 void CCarCtrl::Init()
 {
     Int32 C;

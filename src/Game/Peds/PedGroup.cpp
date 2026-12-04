@@ -70,6 +70,10 @@
 const float CPedGroupMembership::ms_fMaxSeparation = 60.0f;
 const float CPedGroupMembership::ms_fPlayerGroupMaxSeparation = 120.0f;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's PedGroup.cpp has 22 of their 22 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 CPedGroupMembership::CPedGroupMembership()
 {
     for (int i = 0; i < MAX_NUM_MEMBERS; i++)

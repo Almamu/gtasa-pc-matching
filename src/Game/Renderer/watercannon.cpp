@@ -31,6 +31,10 @@ CWaterCannon CWaterCannons::aCannons[NUM_WATERCANNONS];
 static RwImVertexIndex WaterCannonIndexList[NUM_WATERCANNON_QUADS * 6];
 static RwIm3DVertex WaterCannonVertices[NUM_WATERCANNON_QUADS * 4];
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's watercannon.cpp has 40 of their 40 values as literals too, and no name
+// is known for them, so they stay numbers (#4452).
+
 void CWaterCannon::Init()
 {
     ID = 0;

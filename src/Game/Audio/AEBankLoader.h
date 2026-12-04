@@ -6,6 +6,8 @@
 
 // Android's AEBankLoader.h (its name, unconfirmed): the most sounds a bank holds
 #define SFX_BANK_MAX_SOUNDS 400
+// the bank and sound load requests queued at once, a ring (field_24). Real name unknown: Android has the literal
+#define BANK_MAX_REQUESTS 50  // real name unknown
 
 typedef struct
 {
@@ -75,7 +77,7 @@ protected:
     UInt32 field_18;
     char *field_1c;
     int32 *field_20;
-    tBankRequest field_24[50];
+    tBankRequest field_24[BANK_MAX_REQUESTS];
     Int16 field_664;
     Int16 field_666;
     Int16 field_668;
