@@ -5102,8 +5102,16 @@ void CAutomobile::PreRender()
     }
 
     // the original compares the model index with -2 (no model has that index; why is unknown)
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent, contributed by rx): the Rhino has lights. PC leaves it out here and in
+    // Render (a III and Vice City leftover, as SilentPatch has it), though SA's Rhino model has its headlights and
+    // taillights positions: it got no lights, coronas or beams
+    if (GetModelIndex() != MODEL_RCBANDIT && GetModelIndex() != -2 && !m_nVehicleFlags.bIsRCVehicle &&
+        GetVehicleAppearance() != APR_HELI)
+#else
     if (GetModelIndex() != MODEL_RCBANDIT && GetModelIndex() != -2 && GetModelIndex() != MODEL_RHINO && !m_nVehicleFlags.bIsRCVehicle &&
         GetVehicleAppearance() != APR_HELI)
+#endif
     {
         if (GetModelIndex() == MODEL_COMBINE || GetModelIndex() == MODEL_QUAD)
             DoVehicleLights(GetMatrix(), 0);
@@ -5516,8 +5524,14 @@ void CAutomobile::Render()
 
     RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)alphaTestRef);
 
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent, contributed by rx): the Rhino's headlight beams, as in PreRender
+    if (GetModelIndex() != MODEL_RCBANDIT && GetModelIndex() != -2 && !m_nVehicleFlags.bIsRCVehicle &&
+        GetVehicleAppearance() != APR_HELI)
+#else
     if (GetModelIndex() != MODEL_RCBANDIT && GetModelIndex() != -2 && GetModelIndex() != MODEL_RHINO && !m_nVehicleFlags.bIsRCVehicle &&
         GetVehicleAppearance() != APR_HELI)
+#endif
     {
         if (m_bLightOnFR)
         {
