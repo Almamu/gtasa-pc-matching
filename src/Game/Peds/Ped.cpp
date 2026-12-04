@@ -160,6 +160,13 @@ static CColPoint aTempPedColPts[MAX_COLLISION_POINTS];
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's Ped.cpp has 208 of their 209 values as literals too, and no name is
 // known for them, so they stay numbers (#4452).
+// The bare ints are of the same kind: CGeneral::GetRandomNumber()'s masks and ranges are chances and spreads, the
+// m_FrameCounter tests stagger work over frames, and the money, accuracy, shoot rate, alphas, shadow colours and
+// lifetimes, footstep volumes and delayed weapons' times are one-off values Android writes as literals too.
+
+// the ammo AttachPedToEntity gives with the weapon a ped holds while attached: as good as unlimited. Real name
+// unknown: Android has the literal
+#define ATTACHED_PED_WEAPON_AMMO 30000  // real name unknown
 
 // PC has no m_pEntMagnetizeTarget, and gives the fist with GenerateOldWeaponPickup set
 CPed::CPed(uint32 pedType)
@@ -4512,7 +4519,7 @@ CEntity *CPed::AttachPedToEntity(CEntity *pEnt, CVector vecPos, uint16 nHeading,
     if (IsPlayer())
     {
         if (nWeaponType != WEAPONTYPE_UNARMED)
-            GiveWeapon(nWeaponType, 30000, true);
+            GiveWeapon(nWeaponType, ATTACHED_PED_WEAPON_AMMO, true);
         GetPlayerData()->m_nChosenWeapon = nWeaponType;
         ((CPlayerPed *)this)->MakeChangesForNewWeapon(nWeaponType);
 
@@ -4536,7 +4543,7 @@ CEntity *CPed::AttachPedToEntity(CEntity *pEnt, CVector vecPos, uint16 nHeading,
     }
     else
     {
-        GiveWeapon(nWeaponType, 30000, true);
+        GiveWeapon(nWeaponType, ATTACHED_PED_WEAPON_AMMO, true);
         SetCurrentWeapon(nWeaponType);
     }
 
@@ -4847,9 +4854,29 @@ void CPed::DropEntityThatThisPedIsHolding(bool8 deleteObj)
             if (!(pEntityBeingHeld->GetIsTypeObject() &&
                   ((CObject *)pEntityBeingHeld)->ObjectCreatedBy == MISSION_OBJECT))
             {
+#if defined(GTA_FIXES)
+                // Fix from SilentPatch (MIT, by Silent): a dropped object in the moving list is flagged for CWorld::Process
+                // to remove, not deleted here. This runs from inside CWorld::Process's walk of that list (a homie the
+                // player recruits drops his cigarette or bottle from CPlayerPed::ProcessControl), which has already
+                // read the next node: when that's the object's, deleting it frees the node, and the walk goes on through
+                // freed memory (the crash mashing the replay button near gang members holding things). The walk
+                // removes a flagged entity in its place (RemoveEntityInsteadOfProcessingIt). An object that isn't in
+                // the list can't be the next node, so it's deleted at once as before
+                if (pEntityBeingHeld->GetIsPhysical() && ((CPhysical *)pEntityBeingHeld)->m_pMovingListNode)
+                {
+                    pEntityBeingHeld->m_nFlags.bRemoveFromWorld = true;
+                }
+                else
+                {
+                    pEntityBeingHeld->DeleteRwObject();
+                    CWorld::Remove(pEntityBeingHeld);
+                    delete pEntityBeingHeld;
+                }
+#else
                 pEntityBeingHeld->DeleteRwObject();
                 CWorld::Remove(pEntityBeingHeld);
                 delete pEntityBeingHeld;
+#endif
             }
         }
     }

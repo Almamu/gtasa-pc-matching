@@ -170,6 +170,9 @@ CVector vecTweakHandleBarPos2(-0.075f, -0.03f, 0.0f);
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's Bike.cpp has 178 of their 182 values as literals too, and no name is
 // known for them, so they stay numbers (#4452).
+// The bare ints: the wheel line subscripts are Bike.h's layout (the front wheel's lines 0 and 1, the rear's 2 and 3),
+// the siren's colours cycle over 512 milliseconds, and the rest (collision retries, wheel particle bits, timer
+// masks) are one-off values Android writes as literals too.
 
 RwObject *GetBikeAtomicObjectCB(RwObject *pObject, void *data)
 {
@@ -963,7 +966,7 @@ void CBike::ProcessControl()
         (CMaths::Abs(GetMatrix().GetRight().z) > 0.35f || CMaths::Abs(GetMatrix().GetForward().z) > 0.5f))
         m_nBikeFlags.bOnSideStand = false;
 
-    if ((nBikePCFlags & 2) || m_nBikeFlags.bGettingPickedUp || m_nBikeFlags.bOnSideStand)
+    if ((nBikePCFlags & BIKE_PROCCONT_HELD_UPRIGHT) || m_nBikeFlags.bGettingPickedUp || m_nBikeFlags.bOnSideStand)
     {
         float fBalanceSpeedMult = fDAxisX;
         CVector TurnResistance = vecTestResistance;
@@ -1135,7 +1138,8 @@ void CBike::ProcessControl()
         if (!m_nVehicleFlags.bVehicleColProcessed)
             ProcessControlCollisionCheck(true);
 
-        if (!(nBikePCFlags & 2) && !m_nBikeFlags.bGettingPickedUp && !m_nBikeFlags.bOnSideStand)
+        if (!(nBikePCFlags & BIKE_PROCCONT_HELD_UPRIGHT) && !m_nBikeFlags.bGettingPickedUp &&
+            !m_nBikeFlags.bOnSideStand)
         {
             if (GetMatrix().GetRight().z < 0.0f)
             {
@@ -1503,7 +1507,8 @@ void CBike::ProcessControl()
                 ProcessBikeWheel(vecForward, vecRight, vecWheelSpeed, vecResolvedWheelOffset[0], 2, fThrust,
                                  fFriction * FRONT_BIAS, fAdhesiveLimit * FRONT_TRAC_BIAS, fBrakingAdhesiveSideLimit, 0,
                                  &m_aWheelAngularVelocity[0], &WheelState[0], nWheelSpecial, m_nWheelStatus[0]);
-                if ((nBikePCFlags & 4) && (WheelState[0] == WS_SPINNING || WheelState[0] == WS_SKIDDING))
+                if ((nBikePCFlags & BIKE_PROCCONT_BOGGED_DOWN) &&
+                    (WheelState[0] == WS_SPINNING || WheelState[0] == WS_SKIDDING))
                     WheelState[0] = WS_ROLLING;
             }
             else
@@ -1586,7 +1591,8 @@ void CBike::ProcessControl()
             ProcessBikeWheel(vecForward, vecRight, vecWheelSpeed, vecResolvedWheelOffset[1], 2, fThrust,
                              fRearFriction * REAR_BIAS, fAdhesiveLimit * REAR_TRAC_BIAS, fBrakingAdhesiveSideLimit, 1,
                              &m_aWheelAngularVelocity[1], &WheelState[1], nWheelSpecial, m_nWheelStatus[1]);
-            if ((nBikePCFlags & 4) && (WheelState[1] == WS_SPINNING || WheelState[1] == WS_SKIDDING))
+            if ((nBikePCFlags & BIKE_PROCCONT_BOGGED_DOWN) &&
+                (WheelState[1] == WS_SPINNING || WheelState[1] == WS_SKIDDING))
                 WheelState[1] = WS_ROLLING;
         }
         else
@@ -1670,7 +1676,8 @@ void CBike::ProcessControl()
                 ProcessBikeWheel(vecForward, vecRight, vecWheelSpeed, vecResolvedWheelOffset[0], 2, fThrust,
                                  fFriction * FRONT_BIAS, fAdhesiveLimit * FRONT_TRAC_BIAS, fBrakingAdhesiveSideLimit, 0,
                                  &m_aWheelAngularVelocity[0], &WheelState[0], nWheelSpecial, m_nWheelStatus[0]);
-                if ((nBikePCFlags & 4) && (WheelState[0] == WS_SPINNING || WheelState[0] == WS_SKIDDING))
+                if ((nBikePCFlags & BIKE_PROCCONT_BOGGED_DOWN) &&
+                    (WheelState[0] == WS_SPINNING || WheelState[0] == WS_SKIDDING))
                     WheelState[0] = WS_ROLLING;
             }
             else
@@ -1702,7 +1709,7 @@ void CBike::ProcessControl()
         }
 
         float fTimeStepCorrectedLeanReturn;
-        if ((nBikePCFlags & 2) || m_nBikeFlags.bGettingPickedUp)
+        if ((nBikePCFlags & BIKE_PROCCONT_HELD_UPRIGHT) || m_nBikeFlags.bGettingPickedUp)
         {
             float fSideForce = 0.0f;
 
@@ -1890,7 +1897,7 @@ void CBike::ProcessControl()
         m_vecTurnSpeed.z = 0.0f;
     }
 
-    if ((nBikePCFlags & 2) || m_nBikeFlags.bGettingPickedUp || m_nBikeFlags.bOnSideStand)
+    if ((nBikePCFlags & BIKE_PROCCONT_HELD_UPRIGHT) || m_nBikeFlags.bGettingPickedUp || m_nBikeFlags.bOnSideStand)
     {
         float fDotProd = DotProduct(GetMatrix().GetRight(), m_vecAveGroundNormal);
         if (fDotProd > 1.0f)
@@ -1899,7 +1906,7 @@ void CBike::ProcessControl()
             fDotProd = -1.0f;
 
         CVector vecCOM = Multiply3x3(GetMatrix(), m_vecCOM);
-        if (nBikePCFlags & 2)
+        if (nBikePCFlags & BIKE_PROCCONT_HELD_UPRIGHT)
         {
             ApplyTurnForce(fDotProd * fRiderStabiliseForce * m_fTurnMass * GetMatrix().GetUp() * CTimer::GetTimeStep(),
                            vecCOM + GetMatrix().GetRight());
@@ -1981,14 +1988,14 @@ bool CBike::ProcessAI(uint32 &nProcContFlags)
 
     if (AutoPilot.RecordingNumber >= 0 && !CVehicleRecording::bUseCarAI[AutoPilot.RecordingNumber])
     {
-        nProcContFlags += 2;
+        nProcContFlags += BIKE_PROCCONT_HELD_UPRIGHT;
         return false;
     }
 
     switch (GetStatus())
     {
     case STATUS_PLAYER:
-        nProcContFlags += 2;
+        nProcContFlags += BIKE_PROCCONT_HELD_UPRIGHT;
         m_nBikeFlags.bGettingPickedUp = false;
 
         if (FindPlayerPed()->GetPedState() != PED_EXIT_CAR &&
@@ -2048,7 +2055,7 @@ bool CBike::ProcessAI(uint32 &nProcContFlags)
             ActivateBomb();
         break;
     case STATUS_PLAYER_PLAYBACKFROMBUFFER:
-        nProcContFlags += 2;
+        nProcContFlags += BIKE_PROCCONT_HELD_UPRIGHT;
         break;
     case STATUS_SIMPLE:
         CCarAI::UpdateCarAI(this);
@@ -2081,7 +2088,7 @@ bool CBike::ProcessAI(uint32 &nProcContFlags)
         CCarCtrl::SteerAICarWithPhysics(this);
         PlayHornIfNecessary();
 
-        nProcContFlags += 2;
+        nProcContFlags += BIKE_PROCCONT_HELD_UPRIGHT;
         m_nBikeFlags.bWheelieForCamera = false;
 
         if (m_nVehicleFlags.bIsBeingCarJacked)
@@ -2104,7 +2111,7 @@ bool CBike::ProcessAI(uint32 &nProcContFlags)
         m_cHorn = 0;
 
         if ((pDriver || pPassengers[0] || m_nVehicleFlags.bIsBeingCarJacked) && !m_nBikeFlags.bOnSideStand)
-            nProcContFlags += 2;
+            nProcContFlags += BIKE_PROCCONT_HELD_UPRIGHT;
 
         RideAnimData.m_fAnimLeanLeft = 0.0f;
         RideAnimData.m_fAnimLeanFwd = 0.0f;
@@ -2131,7 +2138,7 @@ bool CBike::ProcessAI(uint32 &nProcContFlags)
         SetSteerAngle(0.0f);
         SetGasPedal(0.0f);
         m_cHorn = 0;
-        nProcContFlags += 2;
+        nProcContFlags += BIKE_PROCCONT_HELD_UPRIGHT;
         m_nBikeFlags.bWheelieForCamera = false;
         break;
     case STATUS_WRECKED:
@@ -2361,7 +2368,7 @@ void CBike::PreRender()
                                CVector(0.0f, 0.0f, 0.0f), 10.0f, Red / 1024.0f, 0.0f, Blue / 1024.0f, CPointLights::FOGEFF_OFF, true, NULL);
     }
 
-    DoVehicleLights(m_LeanMatrix, 4);
+    DoVehicleLights(m_LeanMatrix, VEHICLE_LIGHTS_IGNORE_DAMAGE);
 
     CShadows::StoreShadowForVehicle(this, VEHICLE_SHADOW_BIKE);
 
@@ -3044,7 +3051,7 @@ void CBike::DoSoftGroundResistance(uint32 &nProcContFlags)
         if (GetGasPedal() > 0.3f)
         {
             if (vecThisSpeed.MagnitudeSqr() < BIKE_RATIO_SAND_BOGDOWN_LIMIT * BIKE_RATIO_SAND_BOGDOWN_LIMIT)
-                nProcContFlags += 4;
+                nProcContFlags += BIKE_PROCCONT_BOGGED_DOWN;
 
             vecThisSpeed -= DotProduct(vecThisSpeed, GetMatrix().GetForward()) * GetMatrix().GetForward();
         }
