@@ -751,6 +751,10 @@ Bool8 CAEVehicleAudioEntity::s_HelicoptorsDisabled;
 CPlayerPed *CAEVehicleAudioEntity::s_pPlayerDriver;
 CVehicle *CAEVehicleAudioEntity::s_pPlayerAttachedForRadio;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's AEVehicleAudioEntity.cpp has 421 of their 421 values as literals too,
+// and no name is known for them, so they stay numbers (#4452).
+
 CAEVehicleAudioEntity::CAEVehicleAudioEntity()
 {
     m_bInitialised = FALSE;

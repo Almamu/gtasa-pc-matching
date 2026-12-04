@@ -31,6 +31,10 @@ Fx_c g_fx;
 RwV3d g_windDir = {1.0f, 0.0f, 0.0f};
 float g_windStrength = 1.0f;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's fx.cpp has 160 of their 160 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 Fx_c::Fx_c()
 {
 }

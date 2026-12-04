@@ -266,6 +266,10 @@ static CColSphere TestBladeColSphere;
 // FxRandomRange's are there
 #define UNK_MACRO_6DE880(lo, hi) (((rand() % 10000) * 0.0001f) * ((hi) - (lo)) + (lo))
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's Vehicle.cpp has 422 of their 422 values as literals too, and no name
+// is known for them, so they stay numbers (#4452).
+
 CRideAnimData::CRideAnimData()
 {
     m_animGroup = ANIM_STD_PED;

@@ -212,6 +212,10 @@ extern "C"
     CVector VecForWaterNormalCalculation;
 }
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's WaterLevel.cpp has 150 of their 153 values as literals too, and no
+// name is known for them, so they stay numbers (#4452).
+
 // unlike Android's, PC's retries opening the file until it succeeds, and keeps each texture's raster
 void CWaterLevel::WaterLevelInitialise()
 {
