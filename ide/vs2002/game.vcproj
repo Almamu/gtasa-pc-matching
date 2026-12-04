@@ -183,17 +183,6 @@
 				</FileConfiguration>
 			</File>
 			<File
-				RelativePath="..\pch\precompiled_taskattack.cpp">
-				<FileConfiguration
-					Name="Matching|Win32">
-					<Tool
-						Name="VCCustomBuildTool"
-						Description="cl 13 precompiled_taskattack.cpp"
-						CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled_taskattack.h /Yc /Fpbuild\pch\gtasa_taskattack.pch /Fobuild\pch\gtasa_taskattack.obj ide\pch\precompiled_taskattack.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
-						Outputs="$(ProjectDir)..\..\build\pch\gtasa_taskattack.pch;$(ProjectDir)..\..\build\pch\gtasa_taskattack.obj"/>
-				</FileConfiguration>
-			</File>
-			<File
 				RelativePath="..\pch\precompiled_tlate.cpp">
 				<FileConfiguration
 					Name="Matching|Win32">
@@ -5086,8 +5075,8 @@
 					<Tool
 						Name="VCCustomBuildTool"
 						Description="cl 13 TaskAttack.cpp"
-						CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled_taskattack.h /YuGame/precompiled_taskattack.h /Fpbuild\pch\gtasa_taskattack.pch /Fobuild\src\src_Game_Task_TaskAttack.obj src\Game\Task\TaskAttack.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
-						AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa_taskattack.pch"
+						CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Task_TaskAttack.obj src\Game\Task\TaskAttack.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+						AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa.pch"
 						Outputs="$(ProjectDir)..\..\build\src\src_Game_Task_TaskAttack.obj"/>
 				</FileConfiguration>
 			</File>
@@ -5985,9 +5974,6 @@
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_streaming.h">
-		</File>
-		<File
-			RelativePath="..\..\src\Game\precompiled_taskattack.h">
 		</File>
 		<File
 			RelativePath="..\..\src\Game\precompiled_tlate.h">
