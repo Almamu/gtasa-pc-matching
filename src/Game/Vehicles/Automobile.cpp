@@ -1987,10 +1987,18 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
                     CPed *pPassenger = PickRandomPassenger();
                     if (pPassenger)
                     {
+#if defined(GTA_FIXES)
+                        // Fix from SilentPatch (MIT, by Silent): the passengers' comment on hitting a ped is said
+                        // when the player knocks a ped down (CPed::KillPedWithCar), not here, where a ped only
+                        // gently pushed against a wall made it as soon as the car took damage
+                        if (!pEnt->GetIsTypePed())
+                            pPassenger->Say(CONTEXT_GLOBAL_CAR_CRASH, 0, 1.0f, false, false, false);
+#else
                         if (pEnt->GetIsTypePed())
                             pPassenger->Say(CONTEXT_GLOBAL_CAR_HIT_PED, 0, 1.0f, false, false, false);
                         else
                             pPassenger->Say(CONTEXT_GLOBAL_CAR_CRASH, 0, 1.0f, false, false, false);
+#endif
                     }
                 }
 
