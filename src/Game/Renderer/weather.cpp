@@ -119,6 +119,10 @@ Int8 WeatherTypesListDesert[WEATHER_LIST_LENGTH] = {
     17, 17, 17, 17, 17, 17, 18, 18, 18, 17, 17, 17, 17, 17, 17, 17, 19, 19, 19, 17,
 };
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's weather.cpp has 94 of their 94 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 void CWeather::Init()
 {
     NewWeatherType = 0;

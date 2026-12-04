@@ -196,6 +196,10 @@ static float gfFogRadius = 0.0f;
 // Maths.h's DEGTORAD: libGTASA's row 5839:28 puts the multiply and the divide in one column (and 5854:28 the divide of
 // Fog's negated angle) (was written out, `(...) * 3.1415927f / 180.0f`)
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's PostEffects.cpp has 64 of their 64 values as literals too, and no name
+// is known for them, so they stay numbers (#4452).
+
 // inlined into SetupBackBufferVertex, its one caller; its own copy (700c90) sits among the file's inline copies, so the
 // original probably defined it in the class
 RwRaster *CPostEffects::RasterCreatePostEffects(RwRect rect)

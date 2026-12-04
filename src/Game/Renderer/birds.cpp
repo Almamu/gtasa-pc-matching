@@ -27,6 +27,10 @@ static float BirdOffsetInFlockX[MAX_NUM_BIRDS] = {0.0f, -1.0f, 2.0f, -3.0f, 1.0f
 static float BirdOffsetInFlockY[MAX_NUM_BIRDS] = {0.0f, -1.0f, -2.0f, 1.0f, 1.0f, -2.0f};
 static float BirdOffsetInFlockZ[MAX_NUM_BIRDS] = {0.0f, 0.5f, 1.0f, 0.7f, 2.0f, 1.2f};
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's birds.cpp has 30 of their 30 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 void CBirds::Init()
 {
     Int32 C;

@@ -25,6 +25,10 @@ float CPointLights::aCachedMapReadResults[NUM_CACHED_MAP_READS];
 // .data (8d5068)
 float FogSizes[8] = {1.3f, 2.0f, 1.7f, 2.0f, 1.4f, 2.1f, 1.5f, 2.3f};
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's PointLights.cpp has 27 of their 27 values as literals too, and no name
+// is known for them, so they stay numbers (#4452).
+
 void CPointLights::Init()
 {
     Int32 C;
