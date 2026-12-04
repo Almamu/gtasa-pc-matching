@@ -2415,7 +2415,7 @@ bool CTaskComplexAvoidOtherPedWhileWandering::NearbyPedsInSphere(const CPed &ped
         if (pPed)
         {
             CColSphere otherSphere;
-            otherSphere.Set(ms_fPedAvoidRadius, pPed->GetPosition(), 0, 0, 255);
+            otherSphere.Set(ms_fPedAvoidRadius, pPed->GetPosition(), 0, 0, COL_LIGHTING_FULL);
             if (sphere.IntersectSphere(otherSphere))
             {
                 for (int j = 0; j < CEntityScanner::MAX_NUM_ENTITIES; j++)
@@ -2463,7 +2463,7 @@ void CTaskComplexAvoidOtherPedWhileWandering::ComputeSphere(CColSphere &sphere, 
         }
     }
     float fMaxRadius = CMaths::Sqrt(fMaxRadius2);
-    sphere.Set(fMaxRadius + ms_fPedAvoidRadius, vCentre, 0, 0, 255);
+    sphere.Set(fMaxRadius + ms_fPedAvoidRadius, vCentre, 0, 0, COL_LIGHTING_FULL);
 }
 
 // The loop as the original's DWARF and line table have it: pPed is read from the slot first (3773, its load at the
@@ -2475,7 +2475,7 @@ void CTaskComplexAvoidOtherPedWhileWandering::ComputeAvoidSphere(const CPed &ped
     CEntity **ppNearbyPeds = ped.GetPedIntelligence()->GetNearbyPeds();
     CPed *nearbyPeds[CEntityScanner::MAX_NUM_ENTITIES];
     CPed *accountedPeds[CEntityScanner::MAX_NUM_ENTITIES];
-    sphere.Set(ms_fPedAvoidRadius, m_pOtherPed->GetPosition(), 0, 0, 255);
+    sphere.Set(ms_fPedAvoidRadius, m_pOtherPed->GetPosition(), 0, 0, COL_LIGHTING_FULL);
     int i;
     for (i = 0; i < CEntityScanner::MAX_NUM_ENTITIES; i++)
     {
@@ -2780,7 +2780,7 @@ void CTaskComplexAvoidEntity::ComputeSphere(CColSphere &sphere, CEntity **accoun
         }
     }
     float fMaxRadius = CMaths::Sqrt(fMaxRadius2);
-    sphere.Set(fMaxRadius + ms_fEntityAvoidRadius, vCentre, 0, 0, 255);
+    sphere.Set(fMaxRadius + ms_fEntityAvoidRadius, vCentre, 0, 0, COL_LIGHTING_FULL);
 }
 
 void CTaskComplexAvoidEntity::ComputeAvoidSphere(const CPed &ped, CColSphere &sphere)

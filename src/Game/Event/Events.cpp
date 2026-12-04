@@ -4004,7 +4004,7 @@ bool CEventPotentialWalkIntoFire::AffectsPed(CPed *pPed) const
     CTaskSimpleGoToPoint *pTaskGoTo = (CTaskSimpleGoToPoint *)pTask;
     const CVector &vTarget = pTaskGoTo->GetTarget();
     CColSphere sphere;
-    sphere.Set(m_fFireRadius, m_vFirePos, 0, 0, 255);
+    sphere.Set(m_fFireRadius, m_vFirePos, 0, 0, COL_LIGHTING_FULL);
     CVector v1;
     CVector v2;
     return sphere.IntersectEdge(pPed->GetPosition(), vTarget, v1, v2) ? true : false;

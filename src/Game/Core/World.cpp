@@ -1469,10 +1469,11 @@ void CWorld::TriggerExplosionSectorList(CPtrList &list, const CVector &vecPositi
                             // The force acts where a sphere around the explosion, reaching the car's origin, meets
                             // the car's box (both in the car's axes), not at the car's centre
                             CColSphere sphere;
-                            sphere.Set(fDistance, Multiply3x3(-vecDistance, pVehicle->GetMatrix()), 0, 0, 255);
+                            sphere.Set(fDistance, Multiply3x3(-vecDistance, pVehicle->GetMatrix()), 0, 0,
+                                       COL_LIGHTING_FULL);
                             CColBox box;
                             box.Set(pVehicle->GetColModel().GetBoundBoxMin(), pVehicle->GetColModel().GetBoundBoxMax(),
-                                    0, 0, 255);
+                                    0, 0, COL_LIGHTING_FULL);
                             float fDistanceSqr = 100000.0f;
                             CColPoint colPoint;
 

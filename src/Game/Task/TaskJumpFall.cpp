@@ -2815,75 +2815,98 @@ bool CTaskSimpleClimb::CreateColModel()
 {
     ms_ClimbColModel.AllocateData(CLIMB_COL_NUM_SPHERES, 0, 0, 0, 0, false);
     CCollisionData *pColData = ms_ClimbColModel.GetCollisionData();
-    pColData->m_pSphereArray[0].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, -0.06f, 1.2f), 0, 0, 255);
-    pColData->m_pSphereArray[1].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, -0.06f, 1.7f), 1, 1, 255);
-    pColData->m_pSphereArray[2].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, -0.06f, 2.2f), 2, 2, 255);
-    pColData->m_pSphereArray[3].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, -0.06f, 2.5f), 3, 3, 255);
-    pColData->m_pSphereArray[4].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 0.5f, 2.9f), 4, 4, 255);
-    pColData->m_pSphereArray[5].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 0.5f, 2.4f), 5, 5, 255);
-    pColData->m_pSphereArray[6].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 0.5f, 1.9f), 6, 6, 255);
-    pColData->m_pSphereArray[7].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 0.5f, 1.4f), 7, 7, 255);
-    pColData->m_pSphereArray[8].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 0.5f, 0.9f), 8, 8, 255);
-    pColData->m_pSphereArray[9].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 0.5f, 0.4f), 9, 9, 255);
-    pColData->m_pSphereArray[10].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 1.0f, 2.9f), 10, 10, 255);
-    pColData->m_pSphereArray[11].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 1.0f, 2.4f), 11, 11, 255);
-    pColData->m_pSphereArray[12].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 1.0f, 1.9f), 12, 12, 255);
-    pColData->m_pSphereArray[13].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 1.0f, 1.4f), 13, 13, 255);
-    pColData->m_pSphereArray[14].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 1.0f, 0.9f), 14, 14, 255);
-    pColData->m_pSphereArray[15].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 1.0f, 0.4f), 15, 15, 255);
-    pColData->m_pSphereArray[16].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 1.5f, 2.9f), 16, 16, 255);
-    pColData->m_pSphereArray[17].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 1.5f, 2.4f), 17, 17, 255);
-    pColData->m_pSphereArray[18].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 1.5f, 1.9f), 18, 18, 255);
-    pColData->m_pSphereArray[19].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 1.5f, 1.4f), 19, 19, 255);
-    pColData->m_pSphereArray[20].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 1.5f, 0.9f), 20, 20, 255);
-    pColData->m_pSphereArray[21].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 1.5f, 0.4f), 21, 21, 255);
+    pColData->m_pSphereArray[0].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, -0.06f, 1.2f), 0, 0, COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[1].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, -0.06f, 1.7f), 1, 1, COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[2].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, -0.06f, 2.2f), 2, 2, COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[3].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, -0.06f, 2.5f), 3, 3, COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[4].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 0.5f, 2.9f), 4, 4, COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[5].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 0.5f, 2.4f), 5, 5, COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[6].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 0.5f, 1.9f), 6, 6, COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[7].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 0.5f, 1.4f), 7, 7, COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[8].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 0.5f, 0.9f), 8, 8, COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[9].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 0.5f, 0.4f), 9, 9, COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[10].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 1.0f, 2.9f), 10, 10, COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[11].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 1.0f, 2.4f), 11, 11, COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[12].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 1.0f, 1.9f), 12, 12, COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[13].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 1.0f, 1.4f), 13, 13, COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[14].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 1.0f, 0.9f), 14, 14, COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[15].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 1.0f, 0.4f), 15, 15, COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[16].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 1.5f, 2.9f), 16, 16, COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[17].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 1.5f, 2.4f), 17, 17, COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[18].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 1.5f, 1.9f), 18, 18, COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[19].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 1.5f, 1.4f), 19, 19, COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[20].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 1.5f, 0.9f), 20, 20, COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[21].Set(CLIMB_COL_SPHERE_RADIUS, CVector(0.0f, 1.5f, 0.4f), 21, 21, COL_LIGHTING_FULL);
     ms_ClimbColModel.GetBoundSphere().Set(2.02f, CVector(0.0f, 0.75f, 1.65f));
     ms_ClimbColModel.GetBoundBox().Set(CVector(-0.4f, -0.46f, 0.0f), CVector(0.4f, 1.9f, 3.3f));
     ms_ClimbColModel.m_level = 0;
 
     ms_StandupColModel.AllocateData(CLIMB_STANDUP_COL_NUM_SPHERES, 0, 0, 0, 0, false);
     pColData = ms_StandupColModel.GetCollisionData();
-    pColData->m_pSphereArray[0].Set(CLIMB_STANDUP_COL_SPHERE_RADIUS, CVector(0.0f, 0.6f, 1.75f), 0, 0, 255);
-    pColData->m_pSphereArray[1].Set(CLIMB_STANDUP_COL_SPHERE_RADIUS, CVector(0.0f, 0.6f, 1.3f), 1, 1, 255);
-    pColData->m_pSphereArray[2].Set(CLIMB_STANDUP_COL_SPHERE_RADIUS, CVector(0.0f, 0.6f, 0.85f), 2, 2, 255);
-    pColData->m_pSphereArray[3].Set(CLIMB_STANDUP_COL_SPHERE_RADIUS, CVector(0.0f, 0.3f, 0.65f), 3, 3, 255);
-    pColData->m_pSphereArray[4].Set(CLIMB_STANDUP_COL_SPHERE_RADIUS, CVector(0.0f, 0.0f, 0.5f), 4, 4, 255);
-    pColData->m_pSphereArray[5].Set(CLIMB_STANDUP_COL_SPHERE_RADIUS, CVector(0.0f, 0.0f, 0.1f), 5, 5, 255);
-    pColData->m_pSphereArray[6].Set(CLIMB_STANDUP_COL_SPHERE_RADIUS, CVector(0.0f, 0.0f, -0.3f), 6, 6, 255);
+    pColData->m_pSphereArray[0].Set(CLIMB_STANDUP_COL_SPHERE_RADIUS, CVector(0.0f, 0.6f, 1.75f), 0, 0,
+                                    COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[1].Set(CLIMB_STANDUP_COL_SPHERE_RADIUS, CVector(0.0f, 0.6f, 1.3f), 1, 1,
+                                    COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[2].Set(CLIMB_STANDUP_COL_SPHERE_RADIUS, CVector(0.0f, 0.6f, 0.85f), 2, 2,
+                                    COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[3].Set(CLIMB_STANDUP_COL_SPHERE_RADIUS, CVector(0.0f, 0.3f, 0.65f), 3, 3,
+                                    COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[4].Set(CLIMB_STANDUP_COL_SPHERE_RADIUS, CVector(0.0f, 0.0f, 0.5f), 4, 4,
+                                    COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[5].Set(CLIMB_STANDUP_COL_SPHERE_RADIUS, CVector(0.0f, 0.0f, 0.1f), 5, 5,
+                                    COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[6].Set(CLIMB_STANDUP_COL_SPHERE_RADIUS, CVector(0.0f, 0.0f, -0.3f), 6, 6,
+                                    COL_LIGHTING_FULL);
     ms_StandupColModel.GetBoundSphere().Set(1.5f, CVector(0.0f, 0.3f, 0.7f));
     ms_StandupColModel.GetBoundBox().Set(CVector(-0.35f, -0.35f, -0.65f), CVector(0.35f, 0.95f, 2.1f));
     ms_StandupColModel.m_level = 0;
 
     ms_VaultColModel.AllocateData(CLIMB_VAULT_COL_NUM_SPHERES, 0, 0, 0, 0, false);
     pColData = ms_VaultColModel.GetCollisionData();
-    pColData->m_pSphereArray[0].Set(CLIMB_VAULT_COL_SPHERE_RADIUS, CVector(0.0f, 1.1f, -0.2f), 0, 0, 255);
-    pColData->m_pSphereArray[1].Set(CLIMB_VAULT_COL_SPHERE_RADIUS, CVector(0.0f, 1.1f, 0.2f), 1, 1, 255);
-    pColData->m_pSphereArray[2].Set(CLIMB_VAULT_COL_SPHERE_RADIUS, CVector(0.0f, 1.1f, 0.6f), 2, 2, 255);
-    pColData->m_pSphereArray[3].Set(CLIMB_VAULT_COL_SPHERE_RADIUS, CVector(0.0f, 0.7f, 0.6f), 3, 3, 255);
-    pColData->m_pSphereArray[4].Set(CLIMB_VAULT_COL_SPHERE_RADIUS, CVector(0.0f, 0.35f, 0.6f), 4, 4, 255);
-    pColData->m_pSphereArray[5].Set(CLIMB_VAULT_COL_SPHERE_RADIUS, CVector(0.0f, 0.0f, 0.6f), 5, 5, 255);
+    pColData->m_pSphereArray[0].Set(CLIMB_VAULT_COL_SPHERE_RADIUS, CVector(0.0f, 1.1f, -0.2f), 0, 0, COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[1].Set(CLIMB_VAULT_COL_SPHERE_RADIUS, CVector(0.0f, 1.1f, 0.2f), 1, 1, COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[2].Set(CLIMB_VAULT_COL_SPHERE_RADIUS, CVector(0.0f, 1.1f, 0.6f), 2, 2, COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[3].Set(CLIMB_VAULT_COL_SPHERE_RADIUS, CVector(0.0f, 0.7f, 0.6f), 3, 3, COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[4].Set(CLIMB_VAULT_COL_SPHERE_RADIUS, CVector(0.0f, 0.35f, 0.6f), 4, 4, COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[5].Set(CLIMB_VAULT_COL_SPHERE_RADIUS, CVector(0.0f, 0.0f, 0.6f), 5, 5, COL_LIGHTING_FULL);
     ms_VaultColModel.GetBoundSphere().Set(1.15f, CVector(0.0f, 0.5f, 0.1f));
     ms_VaultColModel.GetBoundBox().Set(CVector(-0.35f, -0.35f, -0.6f), CVector(0.35f, 1.3f, 0.85f));
     ms_VaultColModel.m_level = 0;
 
     ms_FindEdgeColModel.AllocateData(CLIMB_FIND_EDGE_COL_NUM_SPHERES, 0, 0, 0, 0, false);
     pColData = ms_FindEdgeColModel.GetCollisionData();
-    pColData->m_pSphereArray[0].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, -0.5f, 0.5f), 0, 0, 255);
-    pColData->m_pSphereArray[1].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, -0.5f, 0.3f), 1, 1, 255);
-    pColData->m_pSphereArray[2].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, -0.5f, 0.1f), 2, 2, 255);
-    pColData->m_pSphereArray[3].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, -0.5f, -0.1f), 3, 3, 255);
-    pColData->m_pSphereArray[4].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, -0.3f, 0.5f), 4, 4, 255);
-    pColData->m_pSphereArray[5].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, -0.3f, 0.3f), 5, 5, 255);
-    pColData->m_pSphereArray[6].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, -0.3f, 0.1f), 6, 6, 255);
-    pColData->m_pSphereArray[7].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, -0.3f, -0.1f), 7, 7, 255);
-    pColData->m_pSphereArray[8].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, -0.1f, 0.5f), 8, 8, 255);
-    pColData->m_pSphereArray[9].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, -0.1f, 0.3f), 9, 9, 255);
-    pColData->m_pSphereArray[10].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, -0.1f, 0.1f), 10, 10, 255);
-    pColData->m_pSphereArray[11].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, -0.1f, -0.1f), 11, 11, 255);
-    pColData->m_pSphereArray[12].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, 0.1f, 0.5f), 12, 12, 255);
-    pColData->m_pSphereArray[13].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, 0.1f, 0.3f), 13, 13, 255);
-    pColData->m_pSphereArray[14].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, 0.1f, 0.1f), 14, 14, 255);
-    pColData->m_pSphereArray[15].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, 0.1f, -0.1f), 15, 15, 255);
+    pColData->m_pSphereArray[0].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, -0.5f, 0.5f), 0, 0,
+                                    COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[1].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, -0.5f, 0.3f), 1, 1,
+                                    COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[2].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, -0.5f, 0.1f), 2, 2,
+                                    COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[3].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, -0.5f, -0.1f), 3, 3,
+                                    COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[4].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, -0.3f, 0.5f), 4, 4,
+                                    COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[5].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, -0.3f, 0.3f), 5, 5,
+                                    COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[6].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, -0.3f, 0.1f), 6, 6,
+                                    COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[7].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, -0.3f, -0.1f), 7, 7,
+                                    COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[8].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, -0.1f, 0.5f), 8, 8,
+                                    COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[9].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, -0.1f, 0.3f), 9, 9,
+                                    COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[10].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, -0.1f, 0.1f), 10, 10,
+                                     COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[11].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, -0.1f, -0.1f), 11, 11,
+                                     COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[12].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, 0.1f, 0.5f), 12, 12,
+                                     COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[13].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, 0.1f, 0.3f), 13, 13,
+                                     COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[14].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, 0.1f, 0.1f), 14, 14,
+                                     COL_LIGHTING_FULL);
+    pColData->m_pSphereArray[15].Set(CLIMB_FIND_EDGE_COL_SPHERE_RADIUS, CVector(0.0f, 0.1f, -0.1f), 15, 15,
+                                     COL_LIGHTING_FULL);
     ms_FindEdgeColModel.GetBoundSphere().Set(0.9f, CVector(0.0f, -0.2f, 0.2f));
     ms_FindEdgeColModel.GetBoundBox().Set(CVector(-0.3f, -0.8f, -0.4f), CVector(0.3f, 0.4f, 0.8f));
     ms_FindEdgeColModel.m_level = 0;

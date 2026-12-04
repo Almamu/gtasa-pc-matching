@@ -14,6 +14,7 @@ class CAutomobile;
 #define DT_ENGINE_SMOKING 100  // real name unknown
 #define DT_ENGINE_HEAVY_SMOKE 200  // real name unknown
 #define DT_ENGINE_ON_FIRE 225  // real name unknown
+#define DT_ENGINE_FIRE_OUT 215  // real name unknown: a burning engine's status once its fire is put out
 #define DT_ENGINE_MAX 250  // real name unknown
 
 // wheel status (anonymous in the DWARF)

@@ -436,6 +436,8 @@ bool CFireManager::ExtinguishPointWithWater(CVector Coors, float Radius, float f
                 m_Fires[FireIndex].m_Strength -= (fStrength / FIRE_WATER_EXTINGUISH_STEPS) * CTimer::GetTimeStep();
 
                 {
+                    // the steam's position: up to 1.28 either way across the fire, up to 1.28 above it (a random byte
+                    // scaled)
                     RwV3d pos = m_Fires[FireIndex].m_vLocation;
                     pos.x += ((CGeneral::GetRandomNumber() & 255) - 128) * 0.01f;
                     pos.y += ((CGeneral::GetRandomNumber() & 255) - 128) * 0.01f;
@@ -639,7 +641,7 @@ Int32 CFireManager::StartScriptFire(const CVector &Coors, CEntity *pEntity, floa
             if (pBurningVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
             {
                 if (((CAutomobile *)pBurningVehicle)->Damage.GetEngineStatus() >= DT_ENGINE_ON_FIRE)
-                    ((CAutomobile *)pBurningVehicle)->Damage.SetEngineStatus(215);
+                    ((CAutomobile *)pBurningVehicle)->Damage.SetEngineStatus(DT_ENGINE_FIRE_OUT);
             }
         }
     }
@@ -1051,6 +1053,7 @@ void CFireManager::Update()
 
         if (TotalStrength > FIRE_GROUP_GLOW_STRENGTH && TotalWeight != 0)
         {
+            // the fires' glow (the shadow and four coronas): a dim orange, flickering by Random
             static UInt8 R2 = 64;
             static UInt8 G2 = 50;
             static UInt8 B2 = 32;
