@@ -17,7 +17,7 @@
 
 // the other way round from the original's .bss (c886e4-c8870c): the precompiled header lays out the last defined first
 int32 NumExtraDirLightsInWorld;
-RpLight *pExtraDirectionals[6];
+RpLight *pExtraDirectionals[NUM_EXTRA_DIRECTIONALS];
 RpLight *pDirect;
 RpLight *pAmbient;
 RwBool Lighting;
@@ -113,7 +113,7 @@ RpWorld *LightsDestroy(RpWorld *world)
             pDirect = NULL;
         }
 
-        for (ExtraDirNum = 0; ExtraDirNum < 6; ExtraDirNum++)
+        for (ExtraDirNum = 0; ExtraDirNum < NUM_EXTRA_DIRECTIONALS; ExtraDirNum++)
         {
             if (pExtraDirectionals[ExtraDirNum])
             {
