@@ -186,7 +186,28 @@ RwObject *CClumpModelInfo::CreateInstance()
         RpHAnimAnimation *pAnim = RpAnimBlendCreateAnimationForHierarchy(pHierarchy);
 
         RtAnimInterpolatorSetCurrentAnim(pHierarchy->currentAnim, pAnim);
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): the "streaming memory bug", ped animation artefacts once the game uses
+        // a lot of memory. SetCurrentAnim interpolates every frame (the identity, from RpAnimBlendKeyFrameInterpolate)
+        // and then links each to its two key frames, writing RenderWare's header of two pointers at the frame's start.
+        // The animation blending's frames (RpHAnimBlendInterpFrame) have no such header, so the key frames' addresses
+        // land on the rotation's q.imag.x and y. Low heap addresses are tiny floats (1e-30 or so) and the identity
+        // survives; the higher the heap reaches (a larger streaming memory, a long session), the larger those floats,
+        // until a new ped's or object's first hierarchy matrices are skewed. SilentPatch calls a SetCurrentAnim without
+        // the links; here each frame is interpolated again after it, which leaves the same frames
+        {
+            RtAnimInterpolator *pInterp = pHierarchy->currentAnim;
+            for (int32 i = 0; i < pInterp->numNodes; i++)
+            {
+                pInterp->keyFrameInterpolateCB(
+                    rtANIMGETINTERPFRAME(pInterp, i), (RwUInt8 *)pAnim->pFrames + i * pInterp->currentAnimKeyFrameSize,
+                    (RwUInt8 *)pAnim->pFrames + (i + pInterp->numNodes) * pInterp->currentAnimKeyFrameSize, 0.0f,
+                    pAnim->customData);
+            }
+        }
+#endif
 #if defined(GTA_PORT)
+        // (With GTA_FIXES the frames are the identity already, interpolated again above)
         // The ports' (#4843): SetCurrentAnim links each interpolated frame to its two key frames, RenderWare's header
         // of two pointers at the frame's start, but the animation blending's frames (RpHAnimBlendInterpFrame) have no
         // header, so the pointers land on q's x and y (and z and w with 8-byte pointers). On PC they're low heap
