@@ -1602,14 +1602,14 @@
     <GtasaUnit Include="$(GtasaRoot)src\Game\Animation\AnimBlendAssocGroup.cpp">
       <Index>178</Index>
       <Object>$(GtasaRoot)build\src\src_Game_Animation_AnimBlendAssocGroup.obj</Object>
-      <Pch></Pch>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /Fobuild\src\src_Game_Animation_AnimBlendAssocGroup.obj src\Game\Animation\AnimBlendAssocGroup.cpp</Command>
+      <Pch>$(GtasaRoot)build\pch\gtasa.pch</Pch>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Animation_AnimBlendAssocGroup.obj src\Game\Animation\AnimBlendAssocGroup.cpp</Command>
     </GtasaUnit>
     <GtasaUnit Include="$(GtasaRoot)src\Game\Animation\AnimBlendAssociation.cpp">
       <Index>179</Index>
       <Object>$(GtasaRoot)build\src\src_Game_Animation_AnimBlendAssociation.obj</Object>
-      <Pch></Pch>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /Fobuild\src\src_Game_Animation_AnimBlendAssociation.obj src\Game\Animation\AnimBlendAssociation.cpp</Command>
+      <Pch>$(GtasaRoot)build\pch\gtasa.pch</Pch>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Animation_AnimBlendAssociation.obj src\Game\Animation\AnimBlendAssociation.cpp</Command>
     </GtasaUnit>
     <GtasaUnit Include="$(GtasaRoot)src\Game\Animation\AnimBlendClumpData.cpp">
       <Index>180</Index>
@@ -2436,8 +2436,8 @@
     <GtasaUnit Include="$(GtasaRoot)src\Game\Core\cutscenecamera.cpp">
       <Index>317</Index>
       <Object>$(GtasaRoot)build\src\src_Game_Core_cutscenecamera.obj</Object>
-      <Pch></Pch>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /Fobuild\src\src_Game_Core_cutscenecamera.obj src\Game\Core\cutscenecamera.cpp</Command>
+      <Pch>$(GtasaRoot)build\pch\gtasa.pch</Pch>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Core_cutscenecamera.obj src\Game\Core\cutscenecamera.cpp</Command>
     </GtasaUnit>
     <GtasaUnit Include="$(GtasaRoot)src\Game\Collision\ColAccel.cpp">
       <Index>318</Index>
@@ -2502,8 +2502,8 @@
     <GtasaUnit Include="$(GtasaRoot)src\Game\Pipes\CarFXRenderer.cpp">
       <Index>328</Index>
       <Object>$(GtasaRoot)build\src\src_Game_Pipes_CarFXRenderer.obj</Object>
-      <Pch></Pch>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /Fobuild\src\src_Game_Pipes_CarFXRenderer.obj src\Game\Pipes\CarFXRenderer.cpp</Command>
+      <Pch>$(GtasaRoot)build\pch\gtasa.pch</Pch>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Pipes_CarFXRenderer.obj src\Game\Pipes\CarFXRenderer.cpp</Command>
     </GtasaUnit>
     <GtasaUnit Include="$(GtasaRoot)src\Game\Pipes\MBR\CustomBuildingDNPipeline.cpp">
       <Index>329</Index>
@@ -2550,8 +2550,8 @@
     <GtasaUnit Include="$(GtasaRoot)src\Game\Pipes\PC_PlantsMgr_overlay.cpp">
       <Index>336</Index>
       <Object>$(GtasaRoot)build\src\src_Game_Pipes_PC_PlantsMgr_overlay.obj</Object>
-      <Pch></Pch>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /Fobuild\src\src_Game_Pipes_PC_PlantsMgr_overlay.obj src\Game\Pipes\PC_PlantsMgr_overlay.cpp</Command>
+      <Pch>$(GtasaRoot)build\pch\gtasa.pch</Pch>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Pipes_PC_PlantsMgr_overlay.obj src\Game\Pipes\PC_PlantsMgr_overlay.cpp</Command>
     </GtasaUnit>
     <GtasaUnit Include="$(GtasaRoot)src\Game\Peds\CivilianPed.cpp">
       <Index>337</Index>

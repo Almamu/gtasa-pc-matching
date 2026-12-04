@@ -847,7 +847,8 @@
 							<Tool
 								Name="VCCustomBuildTool"
 								Description="cl 13 AnimBlendAssocGroup.cpp"
-								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /Fobuild\src\src_Game_Animation_AnimBlendAssocGroup.obj src\Game\Animation\AnimBlendAssocGroup.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Animation_AnimBlendAssocGroup.obj src\Game\Animation\AnimBlendAssocGroup.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa.pch"
 								Outputs="$(ProjectDir)..\..\build\src\src_Game_Animation_AnimBlendAssocGroup.obj"
 							/>
 						</FileConfiguration>
@@ -865,7 +866,8 @@
 							<Tool
 								Name="VCCustomBuildTool"
 								Description="cl 13 AnimBlendAssociation.cpp"
-								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /Fobuild\src\src_Game_Animation_AnimBlendAssociation.obj src\Game\Animation\AnimBlendAssociation.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Animation_AnimBlendAssociation.obj src\Game\Animation\AnimBlendAssociation.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa.pch"
 								Outputs="$(ProjectDir)..\..\build\src\src_Game_Animation_AnimBlendAssociation.obj"
 							/>
 						</FileConfiguration>
@@ -3258,7 +3260,8 @@
 							<Tool
 								Name="VCCustomBuildTool"
 								Description="cl 13 cutscenecamera.cpp"
-								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /Fobuild\src\src_Game_Core_cutscenecamera.obj src\Game\Core\cutscenecamera.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Core_cutscenecamera.obj src\Game\Core\cutscenecamera.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa.pch"
 								Outputs="$(ProjectDir)..\..\build\src\src_Game_Core_cutscenecamera.obj"
 							/>
 						</FileConfiguration>
@@ -5744,7 +5747,8 @@
 							<Tool
 								Name="VCCustomBuildTool"
 								Description="cl 13 CarFXRenderer.cpp"
-								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /Fobuild\src\src_Game_Pipes_CarFXRenderer.obj src\Game\Pipes\CarFXRenderer.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Pipes_CarFXRenderer.obj src\Game\Pipes\CarFXRenderer.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa.pch"
 								Outputs="$(ProjectDir)..\..\build\src\src_Game_Pipes_CarFXRenderer.obj"
 							/>
 						</FileConfiguration>
@@ -5819,7 +5823,8 @@
 							<Tool
 								Name="VCCustomBuildTool"
 								Description="cl 13 PC_PlantsMgr_overlay.cpp"
-								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /Fobuild\src\src_Game_Pipes_PC_PlantsMgr_overlay.obj src\Game\Pipes\PC_PlantsMgr_overlay.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								CommandLine="cd /d &quot;$(ProjectDir)..\..&quot;&#x0D;&#x0A;set &quot;INCLUDE=$(ProjectDir)..\..\deps\vc7\INCLUDE;$(ProjectDir)..\..\deps\vc7\PLATFORMSDK\Include;$(ProjectDir)..\..\deps\dx90bsdk\sdk\Include&quot;&#x0D;&#x0A;deps\vc7\BIN\CL.EXE /nologo /c /O2 /Gy /GX /MT /J /Isrc /Ideps\rw36\RW36\Graphics\rwsdk\include\d3d9 /Ideps\oggvorbis-win32sdk-1.0.1\include /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Pipes_PC_PlantsMgr_overlay.obj src\Game\Pipes\PC_PlantsMgr_overlay.cpp&#x0D;&#x0A;if errorlevel 1 exit 1"
+								AdditionalDependencies="$(ProjectDir)..\..\build\pch\gtasa.pch"
 								Outputs="$(ProjectDir)..\..\build\src\src_Game_Pipes_PC_PlantsMgr_overlay.obj"
 							/>
 						</FileConfiguration>

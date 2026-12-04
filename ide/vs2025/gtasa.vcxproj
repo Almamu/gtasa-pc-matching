@@ -81,15 +81,6 @@
     <!-- Matching: every unit's settings as tools/build.py, ide/matching.targets and the other IDEs' Matching
          compile it (tools/project.py reads them): the switches the original's cl was given, the headers'
          folders and the precompiled header, which a unit's own metadata may change -->
-    <!-- Matching: the units with PrecompiledHeader NotUsing are the no-PCH exception's (maintainer, 2026-11-25):
-         the units compiled without the precompiled header (no /FI, no /Yu), the one exception to it (maintainer, 2026-11-25,
-         #3750): under /Yu a precompiled inline holds each caller whose IL comes before the inline's in the .pch to the end of
-         its unit (docs/symptoms/2026-11-25-1428-*), and nothing backed gives these units the IL to wait less (pch5, pch6);
-         without it each comes out nearer the original's function order with the same bytes and .bss (npch). It's this
-         list, not a per-file mechanism: font.cpp, TxdLoad.cpp and credits.cpp want the same but their .bss proves /Yu
-         (pchm2).
-         Journals: docs/journal/2026-11-25-1340-pchm2-*, -1530-pch5-*, -1900-pch6-*, -2000-npch-*, 2026-11-26-*-npch2-*,
-         2026-11-28-*-pcho-* -->
     <ClCompile>
       <AdditionalOptions>/O2 /Gy /GX /MT /J</AdditionalOptions>
       <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)\..\..\src;$(MSBuildProjectDirectory)\..\..\deps\rw36\RW36\Graphics\rwsdk\include\d3d9;$(MSBuildProjectDirectory)\..\..\deps\oggvorbis-win32sdk-1.0.1\include</AdditionalIncludeDirectories>
@@ -162,16 +153,8 @@
       <ExcludedFromBuild Condition="'$(Platform)'=='Win32'">true</ExcludedFromBuild>
       <AdditionalIncludeDirectories Condition="'$(Configuration)'=='Normal'">$(MSBuildProjectDirectory)\..\..\src\Game;$(MSBuildProjectDirectory)\..\..\deps\ffmpeg-win64\build\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
-    <!-- 3 to 0 out of place; held on GetAnimation, GetHashKey (pch5) -->
-    <ClCompile Include="..\..\src\Game\Animation\AnimBlendAssocGroup.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></ForcedIncludeFiles>
-    </ClCompile>
-    <!-- 4 to 0; held on CAnimBlendHierarchy's accessors (pch5) -->
-    <ClCompile Include="..\..\src\Game\Animation\AnimBlendAssociation.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Animation\AnimBlendAssocGroup.cpp" />
+    <ClCompile Include="..\..\src\Game\Animation\AnimBlendAssociation.cpp" />
     <ClCompile Include="..\..\src\Game\Animation\AnimBlendClumpData.cpp" />
     <ClCompile Include="..\..\src\Game\Animation\AnimBlendHierarchy.cpp" />
     <!-- NO_PCH_UNITS' (copies 9 to 3 without the .pch, pcho): 1 to 0, InitSlerp -->
@@ -426,11 +409,7 @@
     <ClCompile Include="..\..\src\Game\Core\Clock.cpp" />
     <ClCompile Include="..\..\src\Game\Core\ControllerConfig.cpp" />
     <ClCompile Include="..\..\src\Game\Core\Crime.cpp" />
-    <!-- 1 to 0; held on CVector::operator+=, .bss 7 of 7 in place (npch2) -->
-    <ClCompile Include="..\..\src\Game\Core\cutscenecamera.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Core\cutscenecamera.cpp" />
     <ClCompile Include="..\..\src\Game\Core\Debug.cpp" />
     <ClCompile Include="..\..\src\Game\Core\Directory.cpp" />
     <ClCompile Include="..\..\src\Game\Core\Dummy.cpp" />
@@ -600,11 +579,7 @@
     <ClCompile Include="..\..\src\Game\Peds\PlayerPed.cpp" />
     <ClCompile Include="..\..\src\Game\Peds\PopCycle.cpp" />
     <ClCompile Include="..\..\src\Game\Peds\Population.cpp" />
-    <!-- 2 to 0; held on CCustomCarEnvMapPipeline's accessors (pch6) -->
-    <ClCompile Include="..\..\src\Game\Pipes\CarFXRenderer.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Pipes\CarFXRenderer.cpp" />
     <ClCompile Include="..\..\src\Game\Pipes\CustomBuildingRenderer.cpp" />
     <ClCompile Include="..\..\src\Game\Pipes\MBR\CustomBuildingDNPipeline.cpp" />
     <ClCompile Include="..\..\src\Game\Pipes\MBR\CustomBuildingPipeline.cpp" />
@@ -612,11 +587,7 @@
     <ClCompile Include="..\..\src\Game\Pipes\MBR\CustomPipelinesCommon.cpp" />
     <ClCompile Include="..\..\src\Game\Pipes\PC_GrassRenderer.cpp" />
     <ClCompile Include="..\..\src\Game\Pipes\PC_PlantsMgr.cpp" />
-    <!-- 2 to 0; held on CRGBA::~CRGBA (pch6) -->
-    <ClCompile Include="..\..\src\Game\Pipes\PC_PlantsMgr_overlay.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">NotUsing</PrecompiledHeader>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Pipes\PC_PlantsMgr_overlay.cpp" />
     <ClCompile Include="..\..\src\Game\Ragdoll\BoneNode.cpp" />
     <ClCompile Include="..\..\src\Game\Ragdoll\IKChain.cpp" />
     <ClCompile Include="..\..\src\Game\Renderer\2dEffect.cpp" />

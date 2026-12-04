@@ -3966,8 +3966,10 @@ same measurements, and it isn't a per-file flag mechanism: a file that matches o
 to its source. AEWaterCannonAudioEntity.cpp has left the list (pch1, #4885, 2026-12-03): on today's precompiled.h its
 CAESound::SetEnvironment caller is in place, with the same bytes and `.bss`. Nine more have left it with a large header
 read first for its IL (FAKEMATCH #4918): AnimBlendHierarchy, AnimBlendSequence, RpAnimBlendClump, AEFrontendAudioEntity,
-AETwinLoopSoundManager, Matrix, Quaternion, CustomBuildingPipeline and VehicleAnimGroupData. Five are left:
-AnimBlendAssocGroup, AnimBlendAssociation, cutscenecamera, CarFXRenderer and PC_PlantsMgr_overlay.
+AETwinLoopSoundManager, Matrix, Quaternion, CustomBuildingPipeline and VehicleAnimGroupData. The last five,
+AnimBlendAssocGroup, AnimBlendAssociation, cutscenecamera, CarFXRenderer and PC_PlantsMgr_overlay, have left it with
+headers read for their IL where each needs it (FAKEMATCH #4966, pch2, 2026-12-04): no unit builds without the
+precompiled header now.
 
 **One precompiled header** (user, 2026-12-03, #4885). A VS.NET 2002 project has one `.pch`, so the extra headers
 (`src/Game/precompiled_*.h`, each with its creator in ide/pch/ and its units' `PrecompiledHeaderFile`) are being folded
