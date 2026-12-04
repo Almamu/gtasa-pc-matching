@@ -239,8 +239,21 @@ bool CTaskSimpleFight::ProcessPed(CPed *pPed)
 
     if (m_pAnim == NULL)
     {
+#if defined(GTA_FIXES)
+        // A fix of PC's own bug (strip1). The player's fight stance only ends here, after PLAYER_FIGHT_IDLE_PERIOD
+        // (2 s) of idle, or from the player's own controls. Meanwhile CTaskSimplePlayerOnFoot::MakeAbortable refuses
+        // a script command's event while a secondary attack task runs, so a script that takes the controls away and
+        // gives the player a task (the strip club's tip: SET_PLAYER_CONTROL off, TASK_TURN_CHAR_TO_FACE_CHAR, then
+        // the PUN_CASH anim) leaves CJ frozen in the stance until the idle period runs out. At high frame rates PC's
+        // idle counter, whole milliseconds a frame, runs slower still, and above 1000 fps it never moves (#4950
+        // fixes the count). The stance now also ends at once when the player's controls are disabled
+        CPad *pPad = pPed->IsPlayer() ? ((CPlayerPed *)pPed)->GetPadFromPlayer() : NULL;
+        if (pPed->IsPlayer() && (m_nIdleCounter > m_nIdlePeriod || (pPad && pPad->IsDisabled())) &&
+            m_nNextCommand == MCOMMAND_IDLE && m_nComboSet == MCOMBO_IDLE)
+#else
         if (pPed->IsPlayer() && m_nIdleCounter > m_nIdlePeriod && m_nNextCommand == MCOMMAND_IDLE &&
             m_nComboSet == MCOMBO_IDLE)
+#endif
             m_nNextCommand = MCOMMAND_END_SLOW;
 
         if ((m_nNextCommand != MCOMMAND_IDLE || m_nComboSet != MCOMBO_IDLE) && m_nLastCommand != MCOMMAND_END_RUNAWAY)

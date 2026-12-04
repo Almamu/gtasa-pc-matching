@@ -2315,6 +2315,29 @@ void CPhysical::ProcessControl()
 // `z * -1.0f < 0.7f`. The infinite-mass test sets bPhysicalMovingInfiniteMass before clearing
 // bThisStandingOnPhysical, as the original stores them.
 // ProcessCollisionSectorList only matches with this compiled above it.
+#if defined(GTA_FIXES)
+// A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). A ped standing and walking into
+// a car or an object (ApplyCollision's and ApplySoftCollision's branch for a ped against anything but a ped) gets its
+// walking speed back from its animation every frame (CPed::UpdatePosition), so it hits the thing again every frame,
+// and each hit gives the thing the speed of an inelastic collision. At PC's 30 fps a parked car's tyres
+// (CVehicle::ProcessWheel) take that speed off again by the next frame, their grip being a speed change of so much a
+// time step, and the car creeps along at about 0.27 m/s while CJ runs into it. At high frame rates the hits come more
+// often while the grip a frame gets smaller, so what's left of each hit adds up and the car is shoved along at nearly
+// CJ's running speed: 1-2 m/s at 140 fps, 3.5 at 300, 4.8 uncapped (1400 fps). Here, above PC's frame rate (a time
+// step under 1.5, about 33 fps), a standing ped's hit gives the thing no more speed along the normal than it would
+// get from rest, which is what each 30 fps hit gives it, so it moves as at 30 fps; a hit on something already moving
+// away that fast gives nothing. Impacts (a ped falling or thrown, not standing) and the ped's own response are PC's
+static float PedPushSpeed(CPhysical *pPed, CPhysical *pPhysical, float Va, float Vb, float Ma, float Mb, float E,
+                          float Vb2)
+{
+    if (!pPed->GetIsTypePed() || !((CPed *)pPed)->GetIsStanding() || CTimer::GetTimeStep() >= 1.5f)
+        return Vb2;
+    float VcogFromRest = Ma * Va / (Ma + Mb);
+    float Vb2FromRest = pPhysical->GetHasHitWall() ? VcogFromRest : VcogFromRest - E * (0.0f - VcogFromRest);
+    return MAX(Vb2, MIN(Vb, Vb2FromRest));
+}
+#endif
+
 bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float &fImpulseMagnitudeA,
                                float &fImpulseMagnitudeB)
 {
@@ -2666,6 +2689,10 @@ bool CPhysical::ApplyCollision(CPhysical *pPhysical, CColPoint &colPoint, float 
                 Vb2 = Vcog;
             else
                 Vb2 = Vcog - E * (Vb - Vcog);
+#if defined(GTA_FIXES)
+            if (!bPhysicalMovingInfiniteMass)
+                Vb2 = PedPushSpeed(this, pPhysical, Va, Vb, Ma, Mb, E, Vb2);
+#endif
 
             fImpulseMagnitudeA = (Va2 - Va) * Ma;
             fImpulseMagnitudeB = -(Vb2 - Vb) * Mb;
@@ -3177,6 +3204,10 @@ bool CPhysical::ApplySoftCollision(CPhysical *pPhysical, CColPoint &colPoint, fl
                 Vb2 = Vcog;
             else
                 Vb2 = Vcog - E * (Vb - Vcog);
+#if defined(GTA_FIXES)
+            if (!bPhysicalMovingInfiniteMass)
+                Vb2 = PedPushSpeed(this, pPhysical, Va, Vb, Ma, Mb, E, Vb2);
+#endif
 
             fImpulseMagnitudeA = (Va2 - Va) * Ma;
             fImpulseMagnitudeB = -(Vb2 - Vb) * Mb;
