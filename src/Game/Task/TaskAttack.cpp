@@ -2683,6 +2683,19 @@ void CTaskSimpleUseGun::FireGun(CPed *pPed, bool bLHand)
         }
     }
 
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): the muzzle flash shows on a clip's last bullet too. PC asked for the
+    // weapon's state after the shot, and a clip's last bullet leaves it RELOADING, not FIRING, so that shot had no
+    // flash; whether Fire fired is what counts
+    bool bFired;
+    if (m_vecCoords.x != 0.0f && m_vecCoords.y != 0.0f)
+        bFired = pPed->GetWeapon()->Fire(pPed, &vecShotPos, &vecBarrelPos, m_pTargetEntity, &m_vecCoords, NULL);
+    else
+        bFired = pPed->GetWeapon()->Fire(pPed, &vecShotPos, &vecBarrelPos, m_pTargetEntity, NULL, NULL);
+
+    if (!bFired)
+        return;
+#else
     if (m_vecCoords.x != 0.0f && m_vecCoords.y != 0.0f)
         pPed->GetWeapon()->Fire(pPed, &vecShotPos, &vecBarrelPos, m_pTargetEntity, &m_vecCoords, NULL);
     else
@@ -2690,6 +2703,7 @@ void CTaskSimpleUseGun::FireGun(CPed *pPed, bool bLHand)
 
     if (pPed->GetWeapon()->GetWeaponState() != WEAPONSTATE_FIRING)
         return;
+#endif
     // in .data here (8d2e88)
     static uint16 nDuration = 250;
     pPed->DoGunFlash(nDuration, bLHand);
