@@ -343,6 +343,12 @@ void CClouds::Render()
             RwIm3DVertexSetRGBA(&TempVertexBuffer.m_3d[1], 255, 255, 255, 0);
             RwIm3DVertexSetPos(&TempVertexBuffer.m_3d[1], Coors2.x, Coors2.y, Coors2.z);
 
+#if defined(GTA_FIXES)
+            // Fix from SilentPatch (MIT, by Silent): the star's line is drawn with no texture. PC leaves whatever raster
+            // the sprites before it set (the rainbow's or the coronas'), and with no UVs on the line's vertices the
+            // texture's corner came out black, so the shooting star was a black streak
+            RwRenderStateSet(rwRENDERSTATETEXTURERASTER, NULL);
+#endif
             if (RwIm3DTransform(TempVertexBuffer.m_3d, 2, NULL, rwIM3D_VERTEXXYZ | rwIM3D_VERTEXRGBA))
             {
                 RwIm3DRenderIndexedPrimitive(rwPRIMTYPEPOLYLINE, LTrailIndices, 2);
