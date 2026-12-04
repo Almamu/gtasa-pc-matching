@@ -2771,8 +2771,7 @@ void CAutomobile::ProcessBuoyancy()
                 // frame rate, the sooner it goes down: an Infernus dropped in the sea floats about 20 s at 25 fps,
                 // 2.6 s at 140 fps and sinks at once at 300 fps and uncapped. Here the loss is 25 fps's a frame (a
                 // time step of 50/25), to the time step's share of it; at 25 fps nothing changes
-                m_fBuoyancyConstant -=
-                    m_fMass * 0.001f * PHYSICAL_GRAVITY * (CTimer::GetTimeStep() / (TIMER_STEPS_PER_SECOND / 25.0f));
+                m_fBuoyancyConstant -= SIMULATION_PER_FRAME(m_fMass * 0.001f * PHYSICAL_GRAVITY);
 #else
                 m_fBuoyancyConstant -= m_fMass * 0.001f * PHYSICAL_GRAVITY;
 #endif

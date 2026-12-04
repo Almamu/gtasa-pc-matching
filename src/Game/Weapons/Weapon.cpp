@@ -386,7 +386,7 @@ bool CWeapon::Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, 
         if (!CCheat::IsCheatActive(CCheat::AMMO_CHEAT) &&
             ((m_eWeaponType != WEAPONTYPE_FLAMETHROWER && m_eWeaponType != WEAPONTYPE_SPRAYCAN &&
               m_eWeaponType != WEAPONTYPE_EXTINGUISHER) ||
-             CTimer::GetTimeInMilliseconds() / 40 != CTimer::GetPreviousTimeInMilliseconds() / 40))
+             SIMULATION_NEW_REFERENCE_FRAME()))
 #else
         if (!CCheat::IsCheatActive(CCheat::AMMO_CHEAT))
 #endif
@@ -1636,7 +1636,7 @@ bool CWeapon::FireAreaEffect(CEntity *pEntity, CVector *pPosn, CEntity *pTargetE
     // uncapped, emptying in a second or two. Here a shot (and in Fire, the round) is only made on a frame that starts
     // a new 40 ms (25 fps's frame), so every rate fires 25 a second, as 25 fps does; the effect still follows the
     // aim every frame
-    bool bShotThisFrame = CTimer::GetTimeInMilliseconds() / 40 != CTimer::GetPreviousTimeInMilliseconds() / 40;
+    bool bShotThisFrame = SIMULATION_NEW_REFERENCE_FRAME();
     if (bShotThisFrame)
         CShotInfo::AddShot(pEntity, m_eWeaponType, vecShotOrigin, vecShotDestination);
 

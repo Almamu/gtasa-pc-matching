@@ -22,6 +22,13 @@
 #define SIMULATION_PER_FRAME(amount) ((amount) * SIMULATION_REFERENCE_FRAMES())
 // a factor PC multiplies by once a frame (a damping), raised to this frame's share of a reference frame
 #define SIMULATION_FACTOR_PER_FRAME(factor) CMaths::Pow((factor), SIMULATION_REFERENCE_FRAMES())
+// an amount per time step, as much as a whole reference frame gives (a rate's floor, a threshold one frame's worth)
+#define SIMULATION_PER_FRAME_AT_REFERENCE(amount) ((amount) * SIMULATION_REFERENCE_TIME_STEP)
+// whether this frame starts a new reference frame of the game clock: for something PC does once a frame, done
+// SIMULATION_REFERENCE_FPS times a second instead
+#define SIMULATION_NEW_REFERENCE_FRAME()                                                                               \
+    (CTimer::GetTimeInMilliseconds() / (uint32)SIMULATION_REFERENCE_FRAME_MS !=                                        \
+     CTimer::GetPreviousTimeInMilliseconds() / (uint32)SIMULATION_REFERENCE_FRAME_MS)
 #endif
 
 class CTimer

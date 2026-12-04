@@ -265,7 +265,7 @@ bool cBuoyancy::CalcBuoyancyForce(CPhysical *pPhysical, CVector *pCentreOfBuoyan
         // at 300 fps and 0.04 uncapped (he stays under for 18 s and more, where 25 fps takes 4.5), and floating cars
         // and objects hardly bob. Here the impulse it's compared with is a 25 fps frame's (a time step of 50/25),
         // so the limit is a speed, 25 fps's at every rate; at 25 fps nothing changes
-        if (fDrag > VolumeUnderWater * BuoyancyConstant * (TIMER_STEPS_PER_SECOND / 25.0f) * 4.0f)
+        if (fDrag > SIMULATION_PER_FRAME_AT_REFERENCE(VolumeUnderWater * BuoyancyConstant) * 4.0f)
 #else
         if (fDrag > pBuoyancyForce->z * 4.0f)
 #endif
