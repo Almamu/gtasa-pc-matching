@@ -1382,6 +1382,32 @@ void CObject::Teleport(CVector NewCoors, Bool8 bClearOrientation)
 
 void CObject::TryToFreeUpTempObjects(int32 num)
 {
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): the vending machine crash after long use. PC frees only temporary objects
+    // that aren't on screen, so when the object pool is full and the temporary objects are in view (such as the objects
+    // a script leaves behind, which its clean-up makes temporary objects for five and a half hours) it frees none,
+    // CObject::Create's second try fails too and returns NULL, and its callers, the scripts' object creation among
+    // them, use it without a test. When the first pass (PC's) frees fewer than asked, a second one frees temporary
+    // objects in view too
+    CObjectPool &pObjPool = CPools::GetObjectPool();
+
+    for (int32 pass = 0; pass < 2 && num > 0; pass++)
+    {
+        int32 i = pObjPool.GetSize();
+
+        while (i && num > 0)
+        {
+            i--;
+            CObject *pObj = pObjPool.GetSlot(i);
+            if (pObj && pObj->ObjectCreatedBy == TEMP_OBJECT && (pass > 0 || !pObj->IsVisible()))
+            {
+                CWorld::Remove(pObj);
+                delete pObj;
+                num--;
+            }
+        }
+    }
+#else
     CObject *pObj;
     CObjectPool &pObjPool = CPools::GetObjectPool();
     int32 i = pObjPool.GetSize();
@@ -1403,6 +1429,7 @@ void CObject::TryToFreeUpTempObjects(int32 num)
             }
         }
     }
+#endif
 }
 
 void CObject::DeleteAllTempObjects()
