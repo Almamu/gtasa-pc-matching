@@ -2844,9 +2844,10 @@ void CAutomobile::ProcessBuoyancy()
                 // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). A car in the
                 // water loses its buoyancy by so much a frame, not a time step, until it sinks, so the faster the
                 // frame rate, the sooner it goes down: an Infernus dropped in the sea floats about 20 s at 25 fps,
-                // 2.6 s at 140 fps and sinks at once at 300 fps and uncapped. Here the loss is 25 fps's a frame (a
-                // time step of 50/25), to the time step's share of it; at 25 fps nothing changes
-                m_fBuoyancyConstant -= SIMULATION_PER_FRAME(m_fMass * 0.001f * PHYSICAL_GRAVITY);
+                // 2.6 s at 140 fps and sinks at once at 300 fps and uncapped. Here the loss is per time step: PC's
+                // m_fMass * 0.001 * PHYSICAL_GRAVITY a frame at its 25 fps (a frame of 2.0 of time step) is half that,
+                // 0.0005, a time step; at 25 fps nothing changes
+                m_fBuoyancyConstant -= m_fMass * 0.0005f * PHYSICAL_GRAVITY * CTimer::GetTimeStep();
 #else
                 m_fBuoyancyConstant -= m_fMass * 0.001f * PHYSICAL_GRAVITY;
 #endif
@@ -4389,6 +4390,11 @@ void CAutomobile::Teleport(CVector NewCoors, Bool8 bClearOrientation)
     CWorld::Add(this);
 }
 
+#if defined(GTA_FIXES)
+// the bonnet's drag a time step (#4956): added once a frame at PC's 25 fps, a frame of 2.0 of time step
+#define BONNET_DRAG_PER_TIME_STEP 0.5f
+#endif
+
 void CAutomobile::ProcessSwingingDoor(int32 index, eDoors DoorID)
 {
     // this function's static: the original has it among the functions' statics (8d31cc, between VehicleDamage's and
@@ -4431,11 +4437,12 @@ void CAutomobile::ProcessSwingingDoor(int32 index, eDoors DoorID)
                 // libGTASA's 6816: the multiply at :74 ahead of the add at :80 (`BONNET_DRAG_MULT*(0.1f+...)`), and
                 // DotProduct's v1 loads (Vector.h:33:77) are m_vecMoveSpeed's
 #if defined(GTA_FIXES)
-                // the air's push once a frame, so it goes with the frame rate as CDoor::Process's swing did (#4850): here
-                // in that fix's units, the share of 2.0 of time step (1/25 s) the frame took
+                // the air's push once a frame, so it goes with the frame rate as CDoor::Process's swing did (#4850):
+                // here it's added per time step (half of PC's a frame at its 25 fps) into m_fAngVel, which that fix
+                // keeps in radians per 25 fps frame
                 float fDrag = DotProduct(
                     m_vecMoveSpeed, BONNET_DRAG_MULT * (0.1f + CMaths::Sin(Door[BONNET].m_fAngle)) * GetMatrix().GetForward());
-                Door[BONNET].m_fAngVel += SIMULATION_PER_FRAME(fDrag);
+                Door[BONNET].m_fAngVel += fDrag * BONNET_DRAG_PER_TIME_STEP * CTimer::GetTimeStep();
 #else
                 Door[BONNET].m_fAngVel += DotProduct(
                     m_vecMoveSpeed, BONNET_DRAG_MULT * (0.1f + CMaths::Sin(Door[BONNET].m_fAngle)) * GetMatrix().GetForward());

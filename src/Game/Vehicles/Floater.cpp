@@ -246,6 +246,10 @@ void cBuoyancy::PreCalcSetup(CPhysical *pPhysical, float fBouyConst)
     fWaterLevel += fWaveOffset;
 }
 
+#if defined(GTA_FIXES)
+#define BUOYANCY_SURFACING_TIME_STEP 2.0f  // PC's 25 fps frame in time steps (#4956)
+#endif
+
 bool cBuoyancy::CalcBuoyancyForce(CPhysical *pPhysical, CVector *pCentreOfBuoyancy, CVector *pBuoyancyForce)
 {
     if (bBuoyancyCalcValid)
@@ -263,9 +267,10 @@ bool cBuoyancy::CalcBuoyancyForce(CPhysical *pPhysical, CVector *pCentreOfBuoyan
         // step, so the faster the frame rate, the slower anything may float up (a ped under water: at most 3.5 m/s
         // at 25 fps, 0.6 at 140, 0.3 at 300, under 0.1 uncapped). CJ rises after a dive at 0.83 m/s at 25 fps, 0.24
         // at 300 fps and 0.04 uncapped (he stays under for 18 s and more, where 25 fps takes 4.5), and floating cars
-        // and objects hardly bob. Here the impulse it's compared with is a 25 fps frame's (a time step of 50/25),
-        // so the limit is a speed, 25 fps's at every rate; at 25 fps nothing changes
-        if (fDrag > SIMULATION_PER_FRAME_AT_REFERENCE(VolumeUnderWater * BuoyancyConstant) * 4.0f)
+        // and objects hardly bob. Here the impulse it's compared with is a 25 fps frame's (the buoyancy a time step
+        // times BUOYANCY_SURFACING_TIME_STEP), so the limit is a speed, 25 fps's at every rate; at 25 fps nothing
+        // changes
+        if (fDrag > VolumeUnderWater * BuoyancyConstant * BUOYANCY_SURFACING_TIME_STEP * 4.0f)
 #else
         if (fDrag > pBuoyancyForce->z * 4.0f)
 #endif

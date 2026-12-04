@@ -2785,6 +2785,10 @@ bool CPlayerPed::HandleSprintEnergy(bool bSprint, float fRate)
     return false;
 }
 
+#if defined(GTA_FIXES)
+#define SPRINT_TAP_TIME_STEP 2.0f  // PC's 25 fps frame in time steps (#4956)
+#endif
+
 float CPlayerPed::ControlButtonSprint(eSprintType nSprintType)
 {
     if (GetPlayerData() == NULL)
@@ -2805,12 +2809,12 @@ float CPlayerPed::ControlButtonSprint(eSprintType nSprintType)
         // tap is worth a frame's subtraction more than the button held: 1.4 at 25 fps, 1.2 at 30, 0.1 at 300. Tapped
         // 5 times a second, the counter sits at 6.9 at 25 fps and 1.4 at 140 fps and above, and CJ's crawl swims
         // 5.2 m/s against 4.6 (sprinting on foot and pedalling go through here too). Here the tap also gets the
-        // difference from a 25 fps frame's subtraction (a time step of 50/25), so every rate's tap is worth what
-        // 25 fps's is
+        // difference between a 25 fps frame's subtraction (SPRINT_TAP_TIME_STEP of time step) and this frame's, so
+        // every rate's tap is worth what 25 fps's is
         GetPlayerData()->m_fSprintControlCounter = CMaths::Min(
             PLAYER_SPRINT_SET[nSprintType].fMaxLimit,
             GetPlayerData()->m_fSprintControlCounter + PLAYER_SPRINT_SET[nSprintType].fTapAdd +
-                PLAYER_SPRINT_SET[nSprintType].fHoldSub * (SIMULATION_REFERENCE_TIME_STEP - CTimer::GetTimeStep()));
+                PLAYER_SPRINT_SET[nSprintType].fHoldSub * (SPRINT_TAP_TIME_STEP - CTimer::GetTimeStep()));
 #else
         GetPlayerData()->m_fSprintControlCounter =
             CMaths::Min(PLAYER_SPRINT_SET[nSprintType].fMaxLimit,

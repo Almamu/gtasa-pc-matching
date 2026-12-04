@@ -1186,8 +1186,9 @@ float CVehicle::ProcessWheelRotation(tWheelState WheelState, const CVector &vecF
 // faster the frame rate, the harder a coasting vehicle slows: an NRG-500's rolling friction alone takes 2.25 m/s off
 // it each second at 25 fps, 5.4 at 60 and 27 at 300. A frame shorter than some 1.2 ms (860 fps) on tarmac makes the
 // per-frame friction more than the time step's grip: the wheel is taken as locked and slows the bike by all the grip
-// it has. Here the friction is taken per reference frame (SIMULATION_PER_FRAME, as #4799's rain and #4850's
-// doors), so at 25 fps nothing changes
+// it has. Here the friction is per time step, PC's a frame at its 25 fps (a frame of 2.0 of time step) times
+// ROLLING_FRICTION_PER_TIME_STEP, then times the time step, so at 25 fps nothing changes
+#define ROLLING_FRICTION_PER_TIME_STEP 0.5f  // PC's rolling friction is a frame's at 25 fps: half of it a time step
 #endif
 
 void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
@@ -1265,7 +1266,7 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
             else
                 fDriveDeceleration = mod_HandlingManager.m_fWheelFriction / pHandling->fMass;
 #if defined(GTA_FIXES)
-            fDriveDeceleration = SIMULATION_PER_FRAME(fDriveDeceleration);
+            fDriveDeceleration *= CTimer::GetTimeStep() * ROLLING_FRICTION_PER_TIME_STEP;
 #endif
         }
 
@@ -1464,7 +1465,7 @@ void CVehicle::ProcessBikeWheel(CVector &vecForward, CVector &vecRight, CVector 
             else
                 fDriveDeceleration = mod_HandlingManager.m_fWheelFriction / pHandling->fMass;
 #if defined(GTA_FIXES)
-            fDriveDeceleration = SIMULATION_PER_FRAME(fDriveDeceleration);
+            fDriveDeceleration *= CTimer::GetTimeStep() * ROLLING_FRICTION_PER_TIME_STEP;
 #endif
         }
 

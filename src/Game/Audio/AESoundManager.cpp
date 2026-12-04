@@ -9,8 +9,8 @@
 
 static float AE_SLOW_MO_FREQ_SCALING_FACTOR = 0.5f;
 #if defined(GTA_FIXES)
-// the Doppler shift's shortest interval (CAESound::SetPosition, #4923): a frame at the fixes' reference rate
-static const UInt32 AE_DOPPLER_MIN_INTERVAL_MS = (UInt32)SIMULATION_REFERENCE_FRAME_MS;
+// the Doppler shift's shortest interval (CAESound::SetPosition, #4923): PC's 25 fps frame, 40 ms
+static const UInt32 AE_DOPPLER_MIN_INTERVAL_MS = 40;
 #endif
 
 CAESoundManager AESoundManager;

@@ -171,6 +171,12 @@ void CWeapon::Shutdown()
     m_nTimer = 0;
 }
 
+#if defined(GTA_FIXES)
+// the flamethrower's, spray can's and extinguisher's shortest interval between shots (Fire and FireAreaEffect, #4956):
+// PC fires them once a frame, and at PC's 25 fps a frame is 40 ms
+#define AREA_WEAPON_SHOT_INTERVAL_MS 40
+#endif
+
 // PC's differs from Android's where the asm shows it: no haptics, a test for a weapon that's reloading, bUseTimer set
 // again after the shotgun and FireM16_1stPerson, and bWeaponFired set by the detonator and not before the switch (the
 // default case returns whatever its stack slot holds)
@@ -393,11 +399,13 @@ bool CWeapon::Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, 
         }
 
 #if defined(GTA_FIXES)
-        // the flamethrower's, spray can's and extinguisher's round only with their shot, 25 a second (FireAreaEffect)
+        // the flamethrower's, spray can's and extinguisher's round only with their shot, on a frame that starts a new
+        // AREA_WEAPON_SHOT_INTERVAL_MS of the game clock: 25 a second (FireAreaEffect)
         if (!CCheat::IsCheatActive(CCheat::AMMO_CHEAT) &&
             ((m_eWeaponType != WEAPONTYPE_FLAMETHROWER && m_eWeaponType != WEAPONTYPE_SPRAYCAN &&
               m_eWeaponType != WEAPONTYPE_EXTINGUISHER) ||
-             SIMULATION_NEW_REFERENCE_FRAME()))
+             CTimer::GetTimeInMilliseconds() / AREA_WEAPON_SHOT_INTERVAL_MS !=
+                 CTimer::GetPreviousTimeInMilliseconds() / AREA_WEAPON_SHOT_INTERVAL_MS))
 #else
         if (!CCheat::IsCheatActive(CCheat::AMMO_CHEAT))
 #endif
@@ -1645,9 +1653,10 @@ bool CWeapon::FireAreaEffect(CEntity *pEntity, CVector *pPosn, CEntity *pTargetE
     // shot (its damage to peds, a tag's paint, a fire put out) and a round of ammo, so the faster the frame rate, the
     // more of all of it a second: the spray can went through 24 rounds a second at 25 fps, 120 at 140 fps and 500
     // uncapped, emptying in a second or two. Here a shot (and in Fire, the round) is only made on a frame that starts
-    // a new 40 ms (25 fps's frame), so every rate fires 25 a second, as 25 fps does; the effect still follows the
-    // aim every frame
-    bool bShotThisFrame = SIMULATION_NEW_REFERENCE_FRAME();
+    // a new AREA_WEAPON_SHOT_INTERVAL_MS (40 ms, PC's 25 fps frame) of the game clock, so every rate fires 25 a
+    // second, as 25 fps does; the effect still follows the aim every frame
+    bool bShotThisFrame = CTimer::GetTimeInMilliseconds() / AREA_WEAPON_SHOT_INTERVAL_MS !=
+                          CTimer::GetPreviousTimeInMilliseconds() / AREA_WEAPON_SHOT_INTERVAL_MS;
     if (bShotThisFrame)
         CShotInfo::AddShot(pEntity, m_eWeaponType, vecShotOrigin, vecShotDestination);
 

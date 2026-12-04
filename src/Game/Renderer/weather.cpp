@@ -637,6 +637,10 @@ void CWeather::AddSandStormParticles()
     }
 }
 
+#if defined(GTA_FIXES)
+// AddRain's particle block a time step (#4799): once a frame at PC's 25 fps, a frame being 2.0 of time step
+#define RAIN_FRAMES_PER_TIME_STEP 0.5f
+#endif
 
 void CWeather::AddRain()
 {
@@ -682,11 +686,12 @@ void CWeather::AddRain()
     // A fix of PC's own frame-rate dependence (#4799, GTA_FIXES: docs/decompiling.md): PC runs the block below once a
     // frame, adding one prt_sand2 haze sprite (5 s life) and Rain * 5 drops of 15 + Rain * 2 prt_splash particles
     // (3.5 s life) each time, and the particles age by the time step, so the number alive, and the haze, go with the
-    // frame rate (90 fps is far hazier than 30). Here it runs once per 2.0 of time step (1/25 s: PC's default frame
-    // limiter's rate, so the default look is PC's), the fraction carried to the next frame: 0, 1 or more times a frame.
-    // The streaks (RenderRainStreaks, a fixed number drawn each frame) are left as they are
+    // frame rate (90 fps is far hazier than 30). Here it runs RAIN_FRAMES_PER_TIME_STEP times a time step: once a
+    // frame at PC's default frame limiter's 25 fps (a frame of 2.0 of time step), so the default look is PC's, the
+    // fraction carried to the next frame: 0, 1 or more times a frame. The streaks (RenderRainStreaks, a fixed number
+    // drawn each frame) are left as they are
     static float rainFramesDue;
-    rainFramesDue += SIMULATION_PER_FRAME(1.0f);
+    rainFramesDue += RAIN_FRAMES_PER_TIME_STEP * CTimer::GetTimeStep();
     int32 rainFrames = (int32)rainFramesDue;
     rainFramesDue -= rainFrames;
     for (; rainFrames > 0; rainFrames--)

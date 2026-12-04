@@ -2184,6 +2184,12 @@ bool CTaskSimpleUseGun::PlayerPassiveControlGun()
     return false;
 }
 
+#if defined(GTA_FIXES)
+// the smallest ramp a frame while the move command is under USE_GUN_MIN_MOVE (#4956): PC's ramp in a 25 fps frame,
+// USE_GUN_MOVE_MAX_ACCEL (0.07) a time step over a frame of 2.0 of time step
+#define USE_GUN_MOVE_MIN_RAMP 0.14f
+#endif
+
 bool CTaskSimpleUseGun::ControlGunMove(CVector2D *pMoveVec)
 {
     float maxAccel = USE_GUN_MOVE_MAX_ACCEL * CTimer::GetTimeStep();
@@ -2192,10 +2198,10 @@ bool CTaskSimpleUseGun::ControlGunMove(CVector2D *pMoveVec)
     // by USE_GUN_MOVE_MAX_ACCEL a time step, but SetMoveAnim zeroes it again while it's under USE_GUN_MIN_MOVE, so
     // unless a frame's first step reaches that, the ped never moves: aiming, CJ can't walk forward above 35 fps
     // (0.07 a time step: 0.1 needs a time step of 1.43) nor diagonally above about 70. Here a command still under
-    // the minimum ramps by at least 25 fps's step (a time step of 50/25, 0.14), as at 25 fps; a stick under the
-    // minimum still gives no move, and at 25 fps nothing changes
+    // the minimum ramps by at least a 25 fps frame's ramp (USE_GUN_MOVE_MIN_RAMP, 0.14), as at 25 fps; a stick
+    // under the minimum still gives no move, and at 25 fps nothing changes
     if (CMaths::Abs(m_vecMoveCommand.x) + CMaths::Abs(m_vecMoveCommand.y) < USE_GUN_MIN_MOVE)
-        maxAccel = CMaths::Max(maxAccel, SIMULATION_PER_FRAME_AT_REFERENCE(USE_GUN_MOVE_MAX_ACCEL));
+        maxAccel = CMaths::Max(maxAccel, USE_GUN_MOVE_MIN_RAMP);
 #endif
     float diff = pMoveVec->y - m_vecMoveCommand.y;
     if (diff > maxAccel)
