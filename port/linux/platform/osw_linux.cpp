@@ -466,8 +466,13 @@ const struct
     const char *backend;
     const char *label;
 } rendererOptions[] = {
+#if defined(__APPLE__)
+    // macOS: Metal's (#4680); it has no GL ES, and Vulkan only through MoltenVK
+    {"metal", "Metal"},
+#else
     {"gles2", "OpenGL"},
     {"vulkan", "Vulkan"},
+#endif
 };
 
 const char SETTINGS_SECTION[] = "GTA:San Andreas";
@@ -581,7 +586,9 @@ bool PortSelectDevice()
 static void PortRendererStartFailed(const char *why)
 {
     PortDiagnosticsPrintLine();
-    const char *renderer = strcmp(PortRenderSelected(), "vulkan") == 0 ? "Vulkan" : "OpenGL";
+    const char *renderer = strcmp(PortRenderSelected(), "vulkan") == 0  ? "Vulkan"
+                           : strcmp(PortRenderSelected(), "metal") == 0 ? "Metal"
+                                                                        : "OpenGL";
     char note[256];
     snprintf(note, sizeof(note), "%s didn't start: %s", renderer, why && *why ? why : "(no reason given)");
     PortSettingsSetString(SETTINGS_SECTION, "RendererNote", note);

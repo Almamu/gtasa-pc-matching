@@ -53,6 +53,7 @@ RwDevice *_rwDeviceGetHandle(void);
 bool RQHasBackend(const char *name);
 bool RQSelectBackend(const char *name);
 bool RQBackendWantsVulkanWindow();
+bool RQBackendWantsMetalWindow();
 const char *RQSelectedBackend();
 #endif
 
@@ -71,6 +72,7 @@ bool PortRenderBackendSelect(const char *name)
     if (!RQSelectBackend(name))
         return false;
     PortWindowUseVulkan(RQBackendWantsVulkanWindow());
+    PortWindowUseMetal(RQBackendWantsMetalWindow());
     return true;
 #else
     return false;

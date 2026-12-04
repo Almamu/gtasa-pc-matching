@@ -8,6 +8,9 @@
 // also compiles RQBackendTable.cpp, which fills an RQBackend with the set's own functions; the common code calls the
 // entries below through the dispatchers of RQBackend.cpp, which forward to the selected backend's.
 //
+// A build that links one backend only (RQ_SINGLE_BACKEND: the macOS port's Metal one, #4680) renames nothing: the set
+// keeps the common names, RQBackend.cpp leaves out its dispatchers, and the set's own functions are the ones called.
+//
 // A backend to add: its units in a set of their own (port/linux/CMakeLists.txt's GTASA_RQ_BACKENDS), defining every
 // entry below and every command but rqFree and rqCopy (RenderQueue.cpp's), and filling RQCaps and RQMaxBones (shared,
 // defined in RenderQueue.cpp) in its rqInit.
@@ -67,6 +70,7 @@ struct RQBackend
 {
     const char *description;  // for the trace: what the set is (RQBackendTable.cpp's RQ_BACKEND_DESCRIPTION)
     bool vulkanWindow;        // a window made for Vulkan (RQ_BACKEND_VULKAN_WINDOW), else for GL
+    bool metalWindow;         // a window with a Metal layer (RQ_BACKEND_METAL_WINDOW: macOS's, rq/metal, #4680)
     RQCommandFunction commands[RQC_MAX];
 #define RQBACKEND_ENTRY(field, ret, function, params, args) ret(*field) params;
     RQBACKEND_ENTRIES
@@ -85,3 +89,5 @@ bool RQSelectBackend(const char *name);
 const char *RQSelectedBackend();
 // whether the selected backend draws on a window made for Vulkan (SDL_WINDOW_VULKAN) rather than for GL
 bool RQBackendWantsVulkanWindow();
+// whether it draws on a window with a Metal layer (SDL_WINDOW_METAL, SDL_Metal_CreateView: the macOS port's)
+bool RQBackendWantsMetalWindow();
