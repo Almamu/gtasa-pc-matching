@@ -2173,9 +2173,9 @@ void CTaskSimpleSwim::ProcessSwimmingResistance(CPed *pPed)
     // dividing by the time step as CPed::CalculateNewVelocity does on land, so the faster the frame rate, the shorter
     // each frame's move and the slower CJ swims: half as fast at 60 fps as at 30, a fifth at 150. Underwater
     // SWIM_UWATER_FLOAT_UP, a speed, then outweighs the stroke, and CJ can't dive. Here the move is turned into the
-    // speed PC gives it at its 30 fps (a time step of 50/30): times (50/30) / the time step, so at 30 fps nothing
-    // changes (below 0.01 of a time step it is taken as 0.01, as on land)
-    const float fExtractedMult = (TIMER_STEPS_PER_SECOND / 30.0f) / CMaths::Max(0.01f, CTimer::GetTimeStep());
+    // speed PC gives it at the fixes' reference rate (SIMULATION_REFERENCE_FPS, 25 fps): times that frame's time step
+    // over this one's, so at 25 fps nothing changes (below 0.01 of a time step it is taken as 0.01, as on land)
+    const float fExtractedMult = SIMULATION_REFERENCE_TIME_STEP / CMaths::Max(0.01f, CTimer::GetTimeStep());
 #endif
     switch (m_nSwimState)
     {

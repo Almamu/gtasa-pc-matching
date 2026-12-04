@@ -990,7 +990,7 @@ void CFileLoader::LoadAudioZone(const char *pLine)
 
 void CFileLoader::LoadCollisionFile(const char *pFilename, uint8 level)
 {
-    static uint8 tempBuffer[32768];
+    static uint8 tempBuffer[32768];  // the largest collision model a .col file holds (Android has the literal)
     ColTag tag;
     s_native fileId;
     CBaseModelInfo *pModel;
@@ -1053,9 +1053,10 @@ void CFileLoader::LoadCollisionFile(const char *pFilename, uint8 level)
     CFileMgr::CloseFile(fileId);
 }
 
+#define MAX_LOADED_BUILDINGS 4096  // real name unknown: an IPL file's instances (and its streamed IPLs') at most
 // the other way round from Android's: the precompiled header lays out the last defined first, and the original has
 // the count first (bcc0d8)
-static CEntity *gpLoadedBuildings[4096];
+static CEntity *gpLoadedBuildings[MAX_LOADED_BUILDINGS];
 static int32 gNumLoadedBuildings;
 
 bool CFileLoader::LoadCollisionFileFirstTime(uint8 *pBuffer, uint32 size, uint8 level)
@@ -1210,29 +1211,31 @@ void CObjectData::Initialise(char *pFilename, bool bReload)
     UInt32 loop;
     Bool8 bFound;
 
-    ms_aObjectInfo[0].m_fMass = 99999.0f;
-    ms_aObjectInfo[0].m_fTurnMass = 99999.0f;
-    ms_aObjectInfo[0].m_fAirResistance = 0.99f;
-    ms_aObjectInfo[0].m_fElasticity = 0.1f;
-    ms_aObjectInfo[0].m_fBuoyancyConstant = 99999.0f * PHYSICAL_GRAVITY * (100.0f / 50.0f);
-    ms_aObjectInfo[0].m_fUprootLimit = 0.0f;
-    ms_aObjectInfo[0].m_fCollisionDamageMultiplier = 1.0f;
-    ms_aObjectInfo[0].m_nCollisionDamageEffect = 0;
-    ms_aObjectInfo[0].m_nCollisionSpecial = OB_COL_DEFAULT;
-    ms_aObjectInfo[0].m_CamAvoidThis = CAMERA_ALLOW_COLLISION;
+    ms_aObjectInfo[OBJECT_INFO_DEFAULT].m_fMass = OBJECT_INFINITE_MASS;
+    ms_aObjectInfo[OBJECT_INFO_DEFAULT].m_fTurnMass = OBJECT_INFINITE_MASS;
+    ms_aObjectInfo[OBJECT_INFO_DEFAULT].m_fAirResistance = 0.99f;
+    ms_aObjectInfo[OBJECT_INFO_DEFAULT].m_fElasticity = 0.1f;
+    // floats with half of it under water, as object.dat's percentage column works it out below
+    ms_aObjectInfo[OBJECT_INFO_DEFAULT].m_fBuoyancyConstant =
+        OBJECT_INFINITE_MASS * PHYSICAL_GRAVITY * (100.0f / 50.0f);
+    ms_aObjectInfo[OBJECT_INFO_DEFAULT].m_fUprootLimit = 0.0f;
+    ms_aObjectInfo[OBJECT_INFO_DEFAULT].m_fCollisionDamageMultiplier = 1.0f;
+    ms_aObjectInfo[OBJECT_INFO_DEFAULT].m_nCollisionDamageEffect = 0;
+    ms_aObjectInfo[OBJECT_INFO_DEFAULT].m_nCollisionSpecial = OB_COL_DEFAULT;
+    ms_aObjectInfo[OBJECT_INFO_DEFAULT].m_CamAvoidThis = CAMERA_ALLOW_COLLISION;
 
-    ms_aObjectInfo[1] = ms_aObjectInfo[0];
-    ms_aObjectInfo[1].m_CamAvoidThis = CAMERA_DISALLOW_COLLISION;
+    ms_aObjectInfo[OBJECT_INFO_NO_CAMERA_COLLISION] = ms_aObjectInfo[OBJECT_INFO_DEFAULT];
+    ms_aObjectInfo[OBJECT_INFO_NO_CAMERA_COLLISION].m_CamAvoidThis = CAMERA_DISALLOW_COLLISION;
 
-    ms_aObjectInfo[2] = ms_aObjectInfo[0];
-    ms_aObjectInfo[2].m_nCollisionSpecial = OB_COL_FENCE;
+    ms_aObjectInfo[OBJECT_INFO_FENCE] = ms_aObjectInfo[OBJECT_INFO_DEFAULT];
+    ms_aObjectInfo[OBJECT_INFO_FENCE].m_nCollisionSpecial = OB_COL_FENCE;
 
-    ms_aObjectInfo[3] = ms_aObjectInfo[0];
-    ms_aObjectInfo[3].m_nCollisionSpecial = OB_COL_FENCE;
-    ms_aObjectInfo[3].m_CamAvoidThis = CAMERA_DISALLOW_COLLISION;
+    ms_aObjectInfo[OBJECT_INFO_FENCE_NO_CAMERA_COLLISION] = ms_aObjectInfo[OBJECT_INFO_DEFAULT];
+    ms_aObjectInfo[OBJECT_INFO_FENCE_NO_CAMERA_COLLISION].m_nCollisionSpecial = OB_COL_FENCE;
+    ms_aObjectInfo[OBJECT_INFO_FENCE_NO_CAMERA_COLLISION].m_CamAvoidThis = CAMERA_DISALLOW_COLLISION;
 
-    ms_aObjectInfo[4] = ms_aObjectInfo[0];
-    ms_aObjectInfo[4].m_nCollisionSpecial = OB_COL_GRENADE;
+    ms_aObjectInfo[OBJECT_INFO_GRENADE] = ms_aObjectInfo[OBJECT_INFO_DEFAULT];
+    ms_aObjectInfo[OBJECT_INFO_GRENADE].m_nCollisionSpecial = OB_COL_GRENADE;
 
     s_native fid;
     char *pLine;
@@ -1240,7 +1243,7 @@ void CObjectData::Initialise(char *pFilename, bool bReload)
     CFileMgr::SetDir("");
     fid = CFileMgr::OpenFile(pFilename, "rb");
 
-    int32 nObjectIndex = 5;
+    int32 nObjectIndex = NUM_BUILTIN_OBJECT_INFOS;
 
     for (pLine = CFileLoader::LoadLine(fid); pLine; pLine = CFileLoader::LoadLine(fid))
     {
@@ -1284,26 +1287,30 @@ void CObjectData::Initialise(char *pFilename, bool bReload)
         CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(name, NULL);
         if (pModelInfo)
         {
-            if (ms_aObjectInfo[nObjectIndex].m_fMass == ms_aObjectInfo[0].m_fMass &&
+            if (ms_aObjectInfo[nObjectIndex].m_fMass == ms_aObjectInfo[OBJECT_INFO_DEFAULT].m_fMass &&
                 ms_aObjectInfo[nObjectIndex].m_fCollisionDamageMultiplier ==
-                    ms_aObjectInfo[0].m_fCollisionDamageMultiplier &&
-                ms_aObjectInfo[nObjectIndex].m_nCollisionDamageEffect == ms_aObjectInfo[0].m_nCollisionDamageEffect &&
-                (ms_aObjectInfo[nObjectIndex].m_nCollisionSpecial == ms_aObjectInfo[0].m_nCollisionSpecial ||
-                 ms_aObjectInfo[nObjectIndex].m_nCollisionSpecial == ms_aObjectInfo[2].m_nCollisionSpecial))
+                    ms_aObjectInfo[OBJECT_INFO_DEFAULT].m_fCollisionDamageMultiplier &&
+                ms_aObjectInfo[nObjectIndex].m_nCollisionDamageEffect ==
+                    ms_aObjectInfo[OBJECT_INFO_DEFAULT].m_nCollisionDamageEffect &&
+                (ms_aObjectInfo[nObjectIndex].m_nCollisionSpecial ==
+                     ms_aObjectInfo[OBJECT_INFO_DEFAULT].m_nCollisionSpecial ||
+                 ms_aObjectInfo[nObjectIndex].m_nCollisionSpecial ==
+                     ms_aObjectInfo[OBJECT_INFO_FENCE].m_nCollisionSpecial))
             {
-                if (ms_aObjectInfo[nObjectIndex].m_nCollisionSpecial == ms_aObjectInfo[0].m_nCollisionSpecial)
+                if (ms_aObjectInfo[nObjectIndex].m_nCollisionSpecial ==
+                    ms_aObjectInfo[OBJECT_INFO_DEFAULT].m_nCollisionSpecial)
                 {
                     if (ms_aObjectInfo[nObjectIndex].m_CamAvoidThis == CAMERA_DISALLOW_COLLISION)
-                        pModelInfo->SetDynamicIndex(1);
+                        pModelInfo->SetDynamicIndex(OBJECT_INFO_NO_CAMERA_COLLISION);
                     else
-                        pModelInfo->SetDynamicIndex(0);
+                        pModelInfo->SetDynamicIndex(OBJECT_INFO_DEFAULT);
                 }
                 else
                 {
                     if (ms_aObjectInfo[nObjectIndex].m_CamAvoidThis == CAMERA_DISALLOW_COLLISION)
-                        pModelInfo->SetDynamicIndex(3);
+                        pModelInfo->SetDynamicIndex(OBJECT_INFO_FENCE_NO_CAMERA_COLLISION);
                     else
-                        pModelInfo->SetDynamicIndex(2);
+                        pModelInfo->SetDynamicIndex(OBJECT_INFO_FENCE);
                 }
             }
             else
@@ -1772,6 +1779,7 @@ void CFileLoader::Load2dEffect(const char *pLine)
     {
         float rsWidth, rsHeight, rsRotX, rsRotY, rsRotZ;
         uint32 flags32;
+        // sscanf's buffers, a line of up to 32 characters each (Android has the literal)
         char text1[33] = {' '};
         char text2[33] = {' '};
         char text3[33] = {' '};
@@ -1787,17 +1795,17 @@ void CFileLoader::Load2dEffect(const char *pLine)
         pEffect->attr.rs.rotZ = rsRotZ;
         pEffect->attr.rs.flags = flags32;
 
-        // the sign's four lines, 16 characters each, in one table
-        char *textTabPtr = (char *)CMemoryMgr::Malloc(64, 0);
+        // the sign's four lines in one table
+        char *textTabPtr = (char *)CMemoryMgr::Malloc(ROADSIGN_TEXT_SIZE, 0);
         pEffect->attr.rs.textTabPtr = textTabPtr;
         char *dstText1 = textTabPtr;
-        char *dstText2 = textTabPtr + 16;
-        char *dstText3 = textTabPtr + 32;
-        char *dstText4 = textTabPtr + 48;
-        memcpy(dstText1, text1, 16);
-        memcpy(dstText2, text2, 16);
-        memcpy(dstText3, text3, 16);
-        memcpy(dstText4, text4, 16);
+        char *dstText2 = textTabPtr + ROADSIGN_LINE_LENGTH;
+        char *dstText3 = textTabPtr + 2 * ROADSIGN_LINE_LENGTH;
+        char *dstText4 = textTabPtr + 3 * ROADSIGN_LINE_LENGTH;
+        memcpy(dstText1, text1, ROADSIGN_LINE_LENGTH);
+        memcpy(dstText2, text2, ROADSIGN_LINE_LENGTH);
+        memcpy(dstText3, text3, ROADSIGN_LINE_LENGTH);
+        memcpy(dstText4, text4, ROADSIGN_LINE_LENGTH);
 
         pEffect->attr.rs.m_rsAtomic = NULL;
         break;
@@ -1960,7 +1968,7 @@ void CFileLoader::Load2dEffect(const char *pLine)
         pEffect->attr.e.areacode = areacode;
         pEffect->attr.e.flags = flags;
         pEffect->attr.e.extracol = extracol;
-        strncpy(pEffect->attr.e.cTitle, name, 8);
+        strncpy(pEffect->attr.e.cTitle, name, ENTRYEXIT_TITLE_LENGTH);
         break;
     }
     case ET_SUNGLARE:
@@ -2249,7 +2257,7 @@ void CStreaming::LoadCdDirectory()
     int32 i;
 
     ms_imageOffsets[0] = 0;
-    for (i = 1; i < 6; i++)
+    for (i = 1; i < NUM_STREAMING_IMAGES; i++)
         ms_imageOffsets[i] = -1;
 
     ms_imageSize = GetGTA3ImgSize();
@@ -2257,7 +2265,7 @@ void CStreaming::LoadCdDirectory()
     // original bug: the name is read before the bound is tested, so with all eight images in use it reads past
     // ms_files
     i = 0;
-    while (ms_files[i].m_name[0] != '\0' && i < 8)
+    while (ms_files[i].m_name[0] != '\0' && i < NUM_STREAMING_FILES)
     {
         if (ms_files[i].m_bRegister)
             LoadCdDirectory(ms_files[i].m_name, i);
@@ -2289,8 +2297,8 @@ void CStreaming::LoadCdDirectory(const char *pDirName, int32 imgIndex)
         int32 numEntries;
         CDirectory::DirectoryInfo info;
 
-        CFileMgr::Read(fid, tag, 4);
-        CFileMgr::Read(fid, (char *)&numEntries, 4);
+        CFileMgr::Read(fid, tag, 4);  // the image's version tag, "VER2"
+        CFileMgr::Read(fid, (char *)&numEntries, sizeof(numEntries));
 
         while (numEntries--)
         {
@@ -2299,12 +2307,13 @@ void CStreaming::LoadCdDirectory(const char *pDirName, int32 imgIndex)
             if (info.size > ms_streamingBufferSize)
                 ms_streamingBufferSize = info.size;
 
-            info.name[23] = '\0';
+            info.name[sizeof(info.name) - 1] = '\0';
             pDot = strchr(info.name, '.');
 
+            // a model's name is 20 characters at most (the 21-character buffers the IDE loaders read into)
             if (pDot == NULL || pDot - info.name > 20)
             {
-                info.name[23] = '\0';
+                info.name[sizeof(info.name) - 1] = '\0';
                 prevModel = -1;
                 continue;
             }
@@ -2390,6 +2399,7 @@ void CStreaming::LoadCdDirectory(const char *pDirName, int32 imgIndex)
 
 RwTexture *CreateCarColourTexture(uint8 r, uint8 g, uint8 b)
 {
+    // a 2 x 2 image of 32-bit pixels (four bytes each, eight a row), all of them the colour, opaque
     RwImage *pImage = RwImageCreate(2, 2, 32);
     int32 w, h, d, f;
     uint8 *pPixels = (uint8 *)CMemoryMgr::Malloc(16, 0);
@@ -2541,7 +2551,7 @@ void CVehicleModelInfo::LoadVehicleColours()
     int32 colNum = 0;
     int32 r, g, b;
     char carName[64];
-    int32 index[8][4];
+    int32 index[MAX_POSSIBLE_VEHICLE_COLOURS][NUM_VEHICLE_COLOUR_SLOTS];
     CVehicleModelInfo *pModelInfo;
     int32 num;
     int32 i;
@@ -2549,7 +2559,7 @@ void CVehicleModelInfo::LoadVehicleColours()
 
     fd = CFileMgr::OpenFile("DATA\\CARCOLS.DAT", "r");
 
-    while (CFileMgr::ReadLine(fd, line, 1024))
+    while (CFileMgr::ReadLine(fd, line, sizeof(line)))
     {
         for (lineStart = 0; line[lineStart] <= ' ' && line[lineStart] != '\0' && line[lineStart] != '\n';
              lineStart++)
@@ -2628,7 +2638,7 @@ void CVehicleModelInfo::LoadVehicleColours()
             pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(carName, NULL);
 
             num = num - 1;  // the values after the name, four colours per variation
-            pModelInfo->m_numPossibleColours = num / 4;
+            pModelInfo->m_numPossibleColours = num / NUM_VEHICLE_COLOUR_SLOTS;
 
             for (i = 0; i < pModelInfo->m_numPossibleColours; i++)
             {
@@ -2679,6 +2689,7 @@ void CStreaming::Init2()
 
     CStreamingInfo::SetArrayBase(ms_aInfoForModel);
 
+    // the two lists' ends, the four entries after the resources
     ms_pStartLoadedList = &ms_aInfoForModel[RESOURCE_ID_LISTS + 0];
     ms_pEndLoadedList = &ms_aInfoForModel[RESOURCE_ID_LISTS + 1];
     ms_pStartRequestedList = &ms_aInfoForModel[RESOURCE_ID_LISTS + 2];
@@ -2698,14 +2709,14 @@ void CStreaming::Init2()
     ms_oldSectorY = 0;
 
     // the models CModelInfo::Initialise adds itself (MODELID_CAR_DOOR to MODELID_BODYPART_2) are always loaded
-    ms_aInfoForModel[374].SetStatus(STRINFO_LOADED);
-    ms_aInfoForModel[375].SetStatus(STRINFO_LOADED);
-    ms_aInfoForModel[376].SetStatus(STRINFO_LOADED);
-    ms_aInfoForModel[377].SetStatus(STRINFO_LOADED);
-    ms_aInfoForModel[378].SetStatus(STRINFO_LOADED);
-    ms_aInfoForModel[379].SetStatus(STRINFO_LOADED);
-    ms_aInfoForModel[380].SetStatus(STRINFO_LOADED);
-    ms_aInfoForModel[381].SetStatus(STRINFO_LOADED);
+    ms_aInfoForModel[MODELID_CAR_DOOR].SetStatus(STRINFO_LOADED);
+    ms_aInfoForModel[MODELID_CAR_BUMPER].SetStatus(STRINFO_LOADED);
+    ms_aInfoForModel[MODELID_CAR_PANEL].SetStatus(STRINFO_LOADED);
+    ms_aInfoForModel[MODELID_CAR_BONNET].SetStatus(STRINFO_LOADED);
+    ms_aInfoForModel[MODELID_CAR_BOOT].SetStatus(STRINFO_LOADED);
+    ms_aInfoForModel[MODELID_CAR_WHEEL].SetStatus(STRINFO_LOADED);
+    ms_aInfoForModel[MODELID_BODYPART_1].SetStatus(STRINFO_LOADED);
+    ms_aInfoForModel[MODELID_BODYPART_2].SetStatus(STRINFO_LOADED);
 
     ms_streamingBufferSize = 0;
     ms_disableStreaming = false;
@@ -2719,7 +2730,7 @@ void CStreaming::Init2()
     ms_channel[0].status = STATUS_IDLE;
     ms_channel[1].status = STATUS_IDLE;
 
-    for (i = 0; i < 16; i++)
+    for (i = 0; i < NUM_STREAMING_CHANNEL_MODELS; i++)
     {
         ms_channel[0].currentLoading[i] = -1;
         ms_channel[1].currentLoading[i] = -1;
@@ -2736,7 +2747,7 @@ void CStreaming::Init2()
             ms_aInfoForModel[i].SetFlag(STRFLAG_DONTDELETE);
             ms_aInfoForModel[i].SetStatus(STRINFO_LOADED);
             if (pAtomicModelInfo)
-                pAtomicModelInfo->SetAlpha(255);
+                pAtomicModelInfo->SetAlpha(MI_ALPHA_OPAQUE);
         }
     }
 
@@ -2749,13 +2760,13 @@ void CStreaming::Init2()
     ms_vehiclesLoaded.Clear();
     ms_numPedsLoaded = 0;
 
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < MAX_PEDS_LOADED; i++)
         ms_pedsLoaded[i] = -1;
 
     for (i = 0; i < POPCYCLE_TYPEGROUPS; i++)
         ms_NextPedToLoadFromGroup[i] = 0;
 
-    ms_pExtraObjectsDir = new CDirectory(550);
+    ms_pExtraObjectsDir = new CDirectory(EXTRA_OBJECTS_DIR_SIZE);
     ms_currentZoneType = -1;
     ms_loadedGangs = 0;
     ms_lastCullZone = -1;
@@ -2773,10 +2784,10 @@ void CStreaming::Init2()
     ms_streamingBufferSize /= 2;
     ms_pStreamingBuffer[1] = ms_pStreamingBuffer[0] + ms_streamingBufferSize * CDSTREAM_SECTOR_SIZE;
 
-    ms_memoryAvailable = 50 * 1024 * 1024;
-    desiredNumVehiclesLoaded = 22;
+    ms_memoryAvailable = STREAMING_DEFAULT_MEMORY;
+    desiredNumVehiclesLoaded = STREAMING_DEFAULT_VEHICLES_LOADED;
 
-    ms_rwObjectInstances.Init(1000);
+    ms_rwObjectInstances.Init(NUM_RW_OBJECT_INSTANCES);
 
     ms_bIsInitialised = true;
 }

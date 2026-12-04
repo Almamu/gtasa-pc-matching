@@ -314,9 +314,8 @@ bool CProjectileInfo::AddProjectile(CEntity *pEntProjOwner, eWeaponType ProjType
         gaProjectileInfo[i].m_fTimeExpires = TimeExpires;
         ms_apProjectile[i]->m_fElasticity = Elasticity;
 
-        // object info 4 is the built-in grenade entry (collision special OB_COL_GRENADE)
         if (CollisionSpecial == OB_COL_GRENADE)
-            ms_apProjectile[i]->m_pObjectInfo = &CObjectData::ms_aObjectInfo[4];
+            ms_apProjectile[i]->m_pObjectInfo = &CObjectData::ms_aObjectInfo[OBJECT_INFO_GRENADE];
 
         gaProjectileInfo[i].m_pTargetEntity = pTargetEntity;
         if (pTargetEntity)
