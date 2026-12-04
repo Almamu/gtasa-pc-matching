@@ -276,14 +276,15 @@ bool CProjectileInfo::AddProjectile(CEntity *pEntProjOwner, eWeaponType ProjType
                     colModel.AllocateData(1, 0, 0, 0, 0, false);
                     colModel.GetCollisionData()->m_pSphereArray[0].Set(colModel.GetBoundSphere().m_fRadius * 0.75f,
                                                                        colModel.GetBoundSphere().m_vecCentre,
-                                                                       SURFACE_TYPE_GIRDER, 0, 255);
+                                                                       SURFACE_TYPE_GIRDER, 0, COL_LIGHTING_FULL);
                 }
                 else if (pColData->m_nNoOfSpheres == 0 && pColData->m_pSphereArray == NULL)
                 {
                     pColData->m_nNoOfSpheres = 1;
                     pColData->m_pSphereArray = (CColSphere *)CMemoryMgr::Malloc(sizeof(CColSphere), 0);
                     pColData->m_pSphereArray[0].Set(colModel.GetBoundSphere().m_fRadius * 0.75f,
-                                                    colModel.GetBoundSphere().m_vecCentre, SURFACE_TYPE_GIRDER, 0, 255);
+                                                    colModel.GetBoundSphere().m_vecCentre, SURFACE_TYPE_GIRDER, 0,
+                                                    COL_LIGHTING_FULL);
                 }
             }
             break;

@@ -84,7 +84,7 @@ void CMonsterTruck::SetupSuspensionLines()
             vecDiskDepth.x = 1.0f;
 
         pColData->m_pDiskArray[i].Set(m_fWheelRadius, posn, vecDiskDepth, m_fWheelRadius * 0.6f, SURFACE_TYPE_WHEELBASE,
-                                      COLPOINT_PIECETYPE_FRONTLEFTWHEEL, 255);
+                                      COLPOINT_PIECETYPE_FRONTLEFTWHEEL, COL_LIGHTING_FULL);
 
         switch (i)
         {

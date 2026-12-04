@@ -18,6 +18,9 @@
 #if defined(GTASA_PORT_VULKAN)
 #include <SDL_vulkan.h>
 #endif
+#if defined(__APPLE__)
+#include <SDL_metal.h>
+#endif
 #include <pthread.h>
 
 #include <errno.h>
@@ -42,6 +45,11 @@ bool vulkanWindow;
 const bool plainWindow = true;
 #else
 const bool plainWindow = false;
+#endif
+// macOS's Metal backend (#4680): the window's Metal view and its CAMetalLayer
+bool metalWindow;
+#if defined(__APPLE__)
+SDL_MetalView metalView;
 #endif
 SDL_GLContext context;
 bool windowFullScreen;
@@ -524,6 +532,11 @@ SDL_Window *MakeWindow(const char *title, int width, int height, bool fullScreen
     if (vulkanWindow)
         // the Vulkan backend's (#4685, #4687): its surface on the window, made by the backend
         flags |= SDL_WINDOW_VULKAN;
+#if defined(__APPLE__)
+    else if (metalWindow)
+        // the Metal backend's (#4680): a Metal view, its layer drawn by the backend; at the display's pixels
+        flags |= SDL_WINDOW_METAL | SDL_WINDOW_ALLOW_HIGHDPI;
+#endif
     else if (!plainWindow) {
         SDL_GL_ResetAttributes();
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
@@ -794,6 +807,21 @@ void *PortWindowCreate(const char *title, int width, int height, bool fullScreen
 {
     lastError.clear();
     windowFullScreen = fullScreen;
+#if defined(__APPLE__)
+    if (metalWindow) {
+        window = MakeWindow(title, width, height, fullScreen, false);
+        if (window)
+            metalView = SDL_Metal_CreateView(window);
+        if (!window || !metalView) {
+            lastError = std::string(window ? "SDL_Metal_CreateView: " : "SDL_CreateWindow: ") + SDL_GetError();
+            fprintf(stderr, "%s\n", lastError.c_str());
+            if (window)
+                SDL_DestroyWindow(window);
+            window = NULL;
+        }
+        return window;
+    }
+#endif
     if (plainWindow) {
         window = MakeWindow(title, width, height, fullScreen, false);
         if (!window) {
@@ -847,6 +875,17 @@ void PortWindowGetDisplayName(int display, char *name, unsigned size)
 
 void PortWindowUseVulkan(bool vulkan) { vulkanWindow = vulkan; }
 
+void PortWindowUseMetal(bool metal) { metalWindow = metal; }
+
+void *PortWindowMetalLayer()
+{
+#if defined(__APPLE__)
+    return metalView ? SDL_Metal_GetLayer(metalView) : NULL;
+#else
+    return NULL;
+#endif
+}
+
 void PortWindowSetVideoMode(const PortVideoMode &mode)
 {
     if (!window)
@@ -878,6 +917,11 @@ void PortWindowDestroy()
     if (context)
         SDL_GL_DeleteContext(context);
     context = NULL;
+#if defined(__APPLE__)
+    if (metalView)
+        SDL_Metal_DestroyView(metalView);
+    metalView = NULL;
+#endif
     if (window)
         SDL_DestroyWindow(window);
     window = NULL;
@@ -1187,6 +1231,12 @@ void PortWindowGetDrawableSize(int *width, int *height)
 #if defined(GTASA_PORT_VULKAN)
     if (window && vulkanWindow) {
         SDL_Vulkan_GetDrawableSize(window, width, height);
+        return;
+    }
+#endif
+#if defined(__APPLE__)
+    if (window && metalWindow) {
+        SDL_Metal_GetDrawableSize(window, width, height);
         return;
     }
 #endif

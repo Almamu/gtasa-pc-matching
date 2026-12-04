@@ -258,7 +258,7 @@ void CPedGeometryAnalyser::ComputeEntityBoundingSphere(const CPed &ped, CEntity 
             fRadius = fRadiusSquared;
     }
     fRadius = CMaths::Sqrt(fRadius) * 1.1f;
-    sphere.Set(fRadius, vCentre, 0, 0, 255);
+    sphere.Set(fRadius, vCentre, 0, 0, COL_LIGHTING_FULL);
 }
 
 // Where PC's code differs from Android's source, read off the asm: the tolerance loop's last two arms test the int
