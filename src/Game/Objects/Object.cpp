@@ -211,7 +211,7 @@ CObject *CObject::Create(CDummyObject *pDummy)
 void CObject::Init()
 {
     SetTypeObject();
-    m_pObjectInfo = &CObjectData::ms_aObjectInfo[0];
+    m_pObjectInfo = &CObjectData::ms_aObjectInfo[OBJECT_INFO_DEFAULT];
     m_nCollisionDamageEffect = D_EFFECT_NONE;
     m_nStoredCollisionDamageEffect = D_EFFECT_NONE;
 
