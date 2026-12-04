@@ -315,7 +315,8 @@
     <ClCompile Include="..\..\src\Game\Control\conversations.cpp" />
     <ClCompile Include="..\..\src\Game\Control\curves.cpp" />
     <ClCompile Include="..\..\src\Game\Control\darkel.cpp" />
-    <!-- precompiled.h's: 7 to 1, CPlaceable::SetHeading (43e0c0) left -->
+    <!-- the one precompiled header's second approved exception (user, 2026-12-04, #4885), the evidence in
+         src/Game/precompiled_entryexits.h; precompiled.h's: 7 to 1, CPlaceable::SetHeading (43e0c0) left -->
     <ClCompile Include="..\..\src\Game\Control\entryexits.cpp">
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_entryexits.h</PrecompiledHeaderFile>
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_entryexits.h</ForcedIncludeFiles>
