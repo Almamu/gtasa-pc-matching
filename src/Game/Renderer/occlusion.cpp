@@ -11,6 +11,10 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (855010-8550b0, #383)
 #include "../Vehicles/handlingMgr.h"
 
+// The numbers left bare in this file (#4452) are a box occluder's geometry: its 8 corners and 6 faces, the corners and
+// faces each edge joins as ProcessLineSegment's and bFaceFacingCamera's subscripts, a flat occluder's 4 corners, and
+// the angles' degrees (360, 180), as Android has them.
+
 typedef CVector COccVector;
 
 // real name unknown: nothing in the original refers to c785f0-c785f3, between aOccluders and the header constants, so

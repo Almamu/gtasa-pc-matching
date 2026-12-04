@@ -347,7 +347,7 @@ void *_rpLightClose(void *instance, RwInt32 offset, RwInt32 size)
     return instance;
 }
 
-static RwInt32 _rpLightFreeListBlockSize = 32;
+static RwInt32 _rpLightFreeListBlockSize = 32; /* a free list's default block size */
 static RwInt32 _rpLightFreeListPreallocBlocks = 1;
 static RwFreeList _rpLightFreeList;
 
