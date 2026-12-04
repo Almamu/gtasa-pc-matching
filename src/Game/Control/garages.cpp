@@ -503,7 +503,13 @@ void CGarage::Update(Int32 MyIndex)
                         {
                             SetState(GSTATE_CLOSING);
                             CPad::GetPad(0)->DisableControlsGarages();
+#if defined(GTA_FIXES)
+                            // Fix from SilentPatch (MIT, by Silent): PC cleaned the car here, as the doors start to
+                            // close, so it came out clean in front of the player. GSTATE_CLOSED's respray cleans it
+                            // again anyway, behind the closed doors, so this one is dropped
+#else
                             FindPlayerVehicle()->SetBodyDirtLevel(0.0f);
+#endif
                         }
                         else
                         {

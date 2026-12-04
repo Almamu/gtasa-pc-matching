@@ -604,11 +604,29 @@ int32 CVehicle::GetRemapIndex()
 {
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
 
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): SetRemap only asks for the paint job's texture dictionary
+    // (m_newRemapTxdIndex); m_remapTxdIndex takes it once the car is drawn. A car stored in a garage before it was
+    // ever drawn with its paint job (put in with the camera away from it) had -1 there, so CStoredCar::StoreCar saved
+    // no paint job and it came out plain. As SilentPatch has it, the requested one counts when none is set yet
+    int32 remapTxdIndex = m_remapTxdIndex;
+    if (remapTxdIndex == -1)
+        remapTxdIndex = m_newRemapTxdIndex;
+    if (remapTxdIndex == -1)
+        return -1;
+
+    for (int32 i = 0; i < pModelInfo->GetNumRemaps(); i++)
+    {
+        if (pModelInfo->GetRemapTxdIndex(i) == remapTxdIndex)
+            return i;
+    }
+#else
     for (int32 i = 0; i < pModelInfo->GetNumRemaps(); i++)
     {
         if (pModelInfo->GetRemapTxdIndex(i) == m_remapTxdIndex)
             return i;
     }
+#endif
 
     return -1;
 }
