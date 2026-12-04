@@ -25,4 +25,4 @@ CStreaming::Init's sizes and defaults, the roadsign text table and carcols.dat's
   version tag and the 2 x 2 car colour texture.
 - `#define`s, existing names and sizeof only, no new includes. Same bytes.
 
-`tools/bare-literals.py`: FileLoader_overlay.cpp 296 → about 250, streaming.cpp 90 → 86.
+`tools/bare-literals.py`: FileLoader_overlay.cpp 296 → 252, streaming.cpp 90 → 86.
