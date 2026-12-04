@@ -4847,9 +4847,29 @@ void CPed::DropEntityThatThisPedIsHolding(bool8 deleteObj)
             if (!(pEntityBeingHeld->GetIsTypeObject() &&
                   ((CObject *)pEntityBeingHeld)->ObjectCreatedBy == MISSION_OBJECT))
             {
+#if defined(GTA_FIXES)
+                // Fix from SilentPatch (MIT, by Silent): a dropped object in the moving list is flagged for CWorld::Process
+                // to remove, not deleted here. This runs from inside CWorld::Process's walk of that list (a homie the
+                // player recruits drops his cigarette or bottle from CPlayerPed::ProcessControl), which has already
+                // read the next node: when that's the object's, deleting it frees the node, and the walk goes on through
+                // freed memory (the crash mashing the replay button near gang members holding things). The walk
+                // removes a flagged entity in its place (RemoveEntityInsteadOfProcessingIt). An object that isn't in
+                // the list can't be the next node, so it's deleted at once as before
+                if (pEntityBeingHeld->GetIsPhysical() && ((CPhysical *)pEntityBeingHeld)->m_pMovingListNode)
+                {
+                    pEntityBeingHeld->m_nFlags.bRemoveFromWorld = true;
+                }
+                else
+                {
+                    pEntityBeingHeld->DeleteRwObject();
+                    CWorld::Remove(pEntityBeingHeld);
+                    delete pEntityBeingHeld;
+                }
+#else
                 pEntityBeingHeld->DeleteRwObject();
                 CWorld::Remove(pEntityBeingHeld);
                 delete pEntityBeingHeld;
+#endif
             }
         }
     }
