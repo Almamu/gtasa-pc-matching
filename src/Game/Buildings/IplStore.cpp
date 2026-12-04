@@ -49,6 +49,10 @@
 #include <string.h>
 
 #if defined(GTA_PORT)
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's IplStore.cpp has 16 of their 16 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 // the ports' (#4421): a binary IPL's header has PC's 32-bit offsets where CIPLFileBinaryHeader has pointers, so it's
 // read into one field by field, as Android's arm64 build does (its CIPLFileBinaryHeaderSerialize)
 static void ReadBinaryIplHeader(CIPLFileBinaryHeader *pTo, const UInt8 *pFile)

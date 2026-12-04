@@ -187,6 +187,10 @@ Int32 CAERadioTrackManager::m_nIdentIndexHistory[NUM_RADIO_STATIONS][RADIO_IDENT
 Int32 CAERadioTrackManager::m_nAdvertIndexHistory[NUM_RADIO_STATIONS][RADIO_ADVERT_HISTORY_SIZE];
 Int32 CAERadioTrackManager::m_nDJBanterIndexHistory[NUM_RADIO_STATIONS][RADIO_DJ_BANTER_HISTORY_SIZE];
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's AERadioTrackManager.cpp has 23 of their 25 values as literals too, and
+// no name is known for them, so they stay numbers (#4452).
+
 void CAERadioTrackManager::Service(int TrackPlayTime)
 {
     Int8 TrackIndex;

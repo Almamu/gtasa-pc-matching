@@ -118,6 +118,10 @@ uint32 CGameLogic::nPrintFocusHelpTimer = 0;
 uint32 CGameLogic::nPrintFocusHelpCounter = 0;
 CWeapon CGameLogic::SavedWeaponSlots[NUM_WEAPON_SLOTS];
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's gamelogic.cpp has 17 of their 17 values as literals too, and no name
+// is known for them, so they stay numbers (#4452).
+
 // The functions are in libGTASA's definition order (its decl_lines, which Android's file follows). Those that call a
 // function defined further down wait for it: IsPlayerAllowedToGoInThisDirection and IsPlayerUse2PlayerControls on
 // IsCoopGameGoingOn, SetUpSkip and RestorePlayerStuffDuringResurrection on ClearSkip (and CAcquaintance's operator=),

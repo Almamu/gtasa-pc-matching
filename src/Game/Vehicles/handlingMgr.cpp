@@ -42,6 +42,10 @@ char VehicleNames[VT_MAX][MAX_KEYWORD_LENGTH] = {
     "SPARROW",  "SEASPAR",  "MAVERICK", "COASTMAV",  "POLMAV",    "HUNTER",    "LEVIATHN",  "CARGOBOB", "RAINDANC",
     "RCBARON",  "RCGOBLIN", "RCRAIDER"};
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's handlingMgr.cpp has 16 of their 16 values as literals too, and no name
+// is known for them, so they stay numbers (#4452).
+
 // The last test is `!bfound`: with `if (bfound) return index;` cl gives nWidth edx instead of ecx
 // `strncmp(...) == 0`: libGTASA's compare is at the `==` (:39) and the call at :7, one column left of a `!` form's
 int cHandlingDataMgr::FindExactWord(char *szLine, char *szArray, int nWidth, int nMaxCount)

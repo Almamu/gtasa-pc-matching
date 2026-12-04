@@ -43,6 +43,10 @@ UInt8 aTrafficLightColoursR[3] = {0, 255, 255};
 UInt8 aTrafficLightColoursG[3] = {255, 128, 0};
 UInt8 aTrafficLightColoursB[3] = {0, 0, 0};
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's trafficlights.cpp has 21 of their 21 values as literals too, and no
+// name is known for them, so they stay numbers (#4452).
+
 bool DoesLineSegmentIntersect(float A1X, float A1Y, float A2X, float A2Y, float B1X, float B1Y, float B2X, float B2Y)
 {
     if (((A2X - A1X) * (B1Y - A1Y) - (A2Y - A1Y) * (B1X - A1X)) *
