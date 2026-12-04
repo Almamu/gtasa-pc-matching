@@ -1918,11 +1918,17 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
 
         fImpulse = fAffectHealthMult * fImpulse;
 
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): Securicars were very fragile against the player. Code left from GTA
+        // III (the #else) made a Securicar lose 7 times the health to a collision with the player's car
+        // (STATUS_PLAYER); it takes the same damage as any other car now
+#else
         if (m_nModelIndex == MODEL_SECURICA)
         {
             if (GetDamageEntity() && GetDamageEntity()->GetStatus() == STATUS_PLAYER)
                 fImpulse *= 7.0f;
         }
+#endif
 
         if (m_nModelIndex == MODEL_RCRAIDER || m_nModelIndex == MODEL_RCGOBLIN || m_nModelIndex == MODEL_RCTIGER)  // rcraider, rcgoblin, rctiger
         {
@@ -2640,6 +2646,43 @@ CPhysical *CAutomobile::SpawnFlyingComponent(int32 index, uint32 type)
 
     return pComponent;
 }
+
+#if defined(GTA_FIXES)
+// Fix from SilentPatch (MIT, by Silent): a blown-up vehicle loses the wheels its damage manager has as missing (the
+// one CDamageManager::FuckCarCompletely picked, which the suspension already drops), not always the front left one.
+// A rear wheel takes its middle wheel with it. A wheel that's already hidden isn't spawned or hidden again
+void CAutomobile::HideDestroyedWheels(bool bSpawnFlyingComponents)
+{
+    static const int32 aWheelNodes[MAX_WHEELS][2] = {
+        {CAR_WHEEL_LF, CAR_NULL},      // FRONT_LEFT_WHEEL
+        {CAR_WHEEL_LM, CAR_WHEEL_LR},  // REAR_LEFT_WHEEL
+        {CAR_WHEEL_RF, CAR_NULL},      // FRONT_RIGHT_WHEEL
+        {CAR_WHEEL_RM, CAR_WHEEL_RR},  // REAR_RIGHT_WHEEL
+    };
+
+    for (int32 i = 0; i < MAX_WHEELS; i++)
+    {
+        if (Damage.GetWheelStatus(i) != DT_WHEEL_MISSING)
+            continue;
+
+        for (int32 j = 0; j < 2; j++)
+        {
+            int32 node = aWheelNodes[i][j];
+            if (node == CAR_NULL || m_aCarNodes[node] == NULL)
+                continue;
+
+            RpAtomic *pCurrentAtomic = NULL;
+            RwFrameForAllObjects(m_aCarNodes[node], GetCurrentAtomicObjectCB, &pCurrentAtomic);
+            if (pCurrentAtomic == NULL)
+                continue;
+
+            if (bSpawnFlyingComponents)
+                SpawnFlyingComponent(node, CG_WHEEL);
+            RpAtomicSetFlags(pCurrentAtomic, 0);
+        }
+    }
+}
+#endif
 
 void CAutomobile::ReduceHornCounter()
 {
@@ -6067,6 +6110,11 @@ void CAutomobile::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
         SetDoorDamage(REAR_LEFT_DOOR, false);
         SetDoorDamage(REAR_RIGHT_DOOR, false);
 
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): the wheel that comes off is the one the damage manager dropped, not
+        // always the front left one (CAutomobile::HideDestroyedWheels)
+        HideDestroyedWheels(true);
+#else
         SpawnFlyingComponent(CAR_WHEEL_LF, CG_WHEEL);
 
         RpAtomic *pCurrentAtomic = NULL;
@@ -6077,6 +6125,7 @@ void CAutomobile::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
         {
             RpAtomicSetFlags(pCurrentAtomic, 0);
         }
+#endif
     }
 
     m_nHealth = 0.0f;
@@ -6197,6 +6246,12 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnS
         SetDoorDamage(REAR_LEFT_DOOR, bDontSpawnStuff);
         SetDoorDamage(REAR_RIGHT_DOOR, bDontSpawnStuff);
 
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): the wheel that comes off is the one the damage manager dropped, not
+        // always the front left one (CAutomobile::HideDestroyedWheels). With bNoExplosion it keeps its wheels
+        if (!bNoExplosion)
+            HideDestroyedWheels(!bDontSpawnStuff);
+#else
         if (!bDontSpawnStuff)
         {
             SpawnFlyingComponent(CAR_WHEEL_LF, CG_WHEEL);
@@ -6213,6 +6268,7 @@ void CAutomobile::BlowUpCarCutSceneNoExtras(bool bDontShakeCam, bool bDontSpawnS
                 RpAtomicSetFlags(pCurrentAtomic, 0);
             }
         }
+#endif
     }
 
     m_nHealth = 0.0f;
@@ -6392,10 +6448,25 @@ void CAutomobile::Fix()
 
     RpClumpForAllAtomics((RpClump *)m_pRwObject, CVehicleModelInfo::HideAllComponentsAtomicCB, (void *)VEHICLE_ATOMIC_DAMAGED);
 
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): the doors, bumpers, panels and misc parts go back to the model's own
+    // frames. PC keeps each one's position and sets its rotation to none, which bends the parts the model has turned
+    // (Rumpo's front bumper, Bandito's moving part)
+    RpClump *pModelClump = ((CClumpModelInfo *)CModelInfo::GetModelInfo(GetModelIndex()))->GetClump();
+#endif
     for (int32 i = CAR_DOOR_RF; i < MAX_CAR_NODES; i++)
     {
         if (m_aCarNodes[i])
         {
+#if defined(GTA_FIXES)
+            RwFrame *pModelFrame = pModelClump ? CClumpModelInfo::GetFrameFromId(pModelClump, i) : NULL;
+            if (pModelFrame)
+            {
+                *RwFrameGetMatrix(m_aCarNodes[i]) = *RwFrameGetMatrix(pModelFrame);
+                RwMatrixUpdate(RwFrameGetMatrix(m_aCarNodes[i]));
+                continue;
+            }
+#endif
             CMatrix matrix(RwFrameGetMatrix(m_aCarNodes[i]), false);
             matrix.SetTranslate(matrix.GetTranslate());
             matrix.UpdateRW();
@@ -6407,11 +6478,37 @@ void CAutomobile::Fix()
     Damage.SetWheelStatus(FRONT_RIGHT_WHEEL, DT_WHEEL_INTACT);
     Damage.SetWheelStatus(REAR_RIGHT_WHEEL, DT_WHEEL_INTACT);
 
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): the tow truck's and the tractor's hitch, which the constructor set up as
+    // bouncing panel 0, keeps swinging once the truck is fixed (PC reset it with the damaged panels), and only the
+    // NUM_BOUNCING_PANELS panels there are get reset: PC's fourth write went into ChassisDoor's m_fOpenAngle
+    bool bKeepHitch = (GetModelIndex() == MODEL_TOWTRUCK && m_aCarNodes[CAR_MISC_B]) ||
+                      (GetModelIndex() == MODEL_TRACTOR && m_aCarNodes[CAR_BOOT]);
+    for (int32 i = bKeepHitch ? 1 : 0; i < NUM_BOUNCING_PANELS; i++)
+    {
+        BouncingPanels[i].m_nComponentIndex = -1;
+    }
+
+    // Fix from SilentPatch (MIT, by Silent): the Rhino's middle wheels stay hidden, as the constructor hides them,
+    // and its extra wheels' positions are reset. HideAllComponentsAtomicCB above shows every undamaged atomic, so PC's
+    // Rhino got two more wheels once fixed
+    if (GetModelIndex() == MODEL_RHINO)
+    {
+        Door[REAR_LEFT_DOOR].SetExtraWheelPositions(1.0f, 1.0f, 1.0f, 1.0f);
+        Door[REAR_RIGHT_DOOR].SetExtraWheelPositions(1.0f, 1.0f, 1.0f, 1.0f);
+
+        if (m_aCarNodes[CAR_WHEEL_LM])
+            rwObjectSetFlags(GetFirstObject(m_aCarNodes[CAR_WHEEL_LM]), 0);
+        if (m_aCarNodes[CAR_WHEEL_RM])
+            rwObjectSetFlags(GetFirstObject(m_aCarNodes[CAR_WHEEL_RM]), 0);
+    }
+#else
     // 4, as in FixPanel
     for (int i = 0; i < 4; i++)
     {
         BouncingPanels[i].m_nComponentIndex = -1;
     }
+#endif
 }
 
 void CAutomobile::FixTyre(eWheels tyre)
@@ -7344,7 +7441,13 @@ void CAutomobile::NitrousControl(int8 nGiveBoosts)
     }
     else
     {
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent; by Wesser): reversing counts as no throttle. The gas pedal is negative
+        // in reverse, so PC's 1 - m_fGasPedal went up to 2 and the nitrous recharged up to twice as fast backwards
+        float fCooling = CMaths::Max(0.25f, 1.0f - CMaths::Max(0.0f, m_fGasPedal));
+#else
         float fCooling = CMaths::Max(0.25f, 1.0f - m_fGasPedal);
+#endif
         m_fTyreTemp += CTimer::GetTimeStep() * NOS_COOL_RATE * fCooling;
         if (m_fTyreTemp > 1.0f)
             m_fTyreTemp = 1.0f;

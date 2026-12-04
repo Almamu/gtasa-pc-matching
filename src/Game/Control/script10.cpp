@@ -2252,12 +2252,14 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
         return 0;
     }
     case COMMAND_GET_BEAT_PROXIMITY:
+        // a negative index counts back from the last beat (BeatWindow[BEAT_WINDOW_HALF - 1]), a positive one on from
+        // the next (BeatWindow[BEAT_WINDOW_HALF]), and 0 takes the nearer of the two
         CollectParameters(1);
         ActualIndex = ScriptParams[0];
 
         if (ActualIndex < 0)
         {
-            ActualIndex = ScriptParams[0] + 10;
+            ActualIndex = ScriptParams[0] + BEAT_WINDOW_HALF;
             pBeatInfo = AudioEngine.GetBeatInfo();
 
             if (pBeatInfo->bBeatInfoPresent)
@@ -2271,7 +2273,7 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
         }
         else if (ActualIndex > 0)
         {
-            ActualIndex = ScriptParams[0] + 9;
+            ActualIndex = ScriptParams[0] + (BEAT_WINDOW_HALF - 1);
             pBeatInfo = AudioEngine.GetBeatInfo();
 
             if (pBeatInfo->bBeatInfoPresent)
@@ -2289,8 +2291,8 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
 
             if (pBeatInfo->bBeatInfoPresent)
             {
-                TimeTillNextBeat = pBeatInfo->BeatWindow[10].Time;
-                TimeSinceLastBeat = pBeatInfo->BeatWindow[9].Time;
+                TimeTillNextBeat = pBeatInfo->BeatWindow[BEAT_WINDOW_HALF].Time;
+                TimeSinceLastBeat = pBeatInfo->BeatWindow[BEAT_WINDOW_HALF - 1].Time;
 
                 // (solo43, 2026-11-14) The original's two tests (libGTASA's columns at 5795 and 5803), the
                 // TimeTillNextBeat stores written in both arms; cl joins them, the same bytes as one if with three
@@ -2299,7 +2301,7 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
                 if (TimeTillNextBeat == 0 || pBeatInfo->BeatNumber == 0)
                 {
                     ScriptParams[0] = TimeTillNextBeat;
-                    ScriptParams[1] = pBeatInfo->BeatWindow[10].Type;
+                    ScriptParams[1] = pBeatInfo->BeatWindow[BEAT_WINDOW_HALF].Type;
                     ScriptParams[2] = pBeatInfo->BeatNumber;
                 }
                 else
@@ -2307,13 +2309,13 @@ Int8 CRunningScript::ProcessCommands1900To1999(Int32 CurrCommand)
                     if (abs(TimeTillNextBeat) > abs(TimeSinceLastBeat))
                     {
                         ScriptParams[0] = TimeSinceLastBeat;
-                        ScriptParams[1] = pBeatInfo->BeatWindow[9].Type;
+                        ScriptParams[1] = pBeatInfo->BeatWindow[BEAT_WINDOW_HALF - 1].Type;
                         ScriptParams[2] = pBeatInfo->BeatNumber - 1;
                     }
                     else
                     {
                         ScriptParams[0] = TimeTillNextBeat;
-                        ScriptParams[1] = pBeatInfo->BeatWindow[10].Type;
+                        ScriptParams[1] = pBeatInfo->BeatWindow[BEAT_WINDOW_HALF].Type;
                         ScriptParams[2] = pBeatInfo->BeatNumber;
                     }
                 }

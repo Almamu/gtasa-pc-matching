@@ -62,7 +62,7 @@ bool8 InteriorManager_c::GetBoundingBox(CEntity *pEntity, CVector *pCorners)
 
     while (pInteriorGroup)
     {
-        for (int32 i = 0; i < 8; i++)
+        for (int32 i = 0; i < MAX_GROUP_INTERIORS; i++)
         {
             if (pInteriorGroup->m_pInteriors[i])
             {
@@ -206,7 +206,7 @@ Interior_c *InteriorManager_c::GetVectorsInterior(CVector *pVector)
 
     while (pInteriorGroup)
     {
-        for (int32 i = 0; i < 8; i++)
+        for (int32 i = 0; i < MAX_GROUP_INTERIORS; i++)
         {
             if (pInteriorGroup->m_pInteriors[i])
             {
@@ -264,7 +264,7 @@ Interior_c *InteriorManager_c::GetPedsInterior(CPed *pPed)
 
     if (pInteriorGroup)
     {
-        for (int32 i = 0; i < 8; i++)
+        for (int32 i = 0; i < MAX_GROUP_INTERIORS; i++)
         {
             if (pInteriorGroup->m_pInteriors[i])
             {
@@ -282,7 +282,7 @@ bool8 InteriorManager_c::IsInteriorEffectVisible(C2dEffect *pEffect, CEntity *pE
     CVector bbMinLcl = CModelInfo::GetBoundingBox(pEntity->GetModelIndex()).GetBoundBoxMin();
     CVector bbMaxLcl = CModelInfo::GetBoundingBox(pEntity->GetModelIndex()).GetBoundBoxMax();
 
-    CVector corners[8];
+    CVector corners[8];  // the bounding box's corners
     corners[0].x = corners[1].x = corners[4].x = corners[5].x = bbMinLcl.x;
     corners[2].x = corners[3].x = corners[6].x = corners[7].x = bbMaxLcl.x;
     corners[0].y = corners[3].y = corners[4].y = corners[7].y = bbMinLcl.y;
@@ -386,7 +386,7 @@ void InteriorManager_c::PruneVisibleEffects(InteriorEffectInfo_t *pInteriorEffec
 int32 InteriorManager_c::GetVisibleEffects(InteriorEffectInfo_t *pInteriorEffectInfos, int32 maxSize)
 {
     int16 numNearEntities = -1;
-    CEntity *pNearEntities[2048];
+    CEntity *pNearEntities[2048];  // a buffer with room for every object near the camera
     int32 numInteriorEffects = 0;
 
     CWorld::FindObjectsInRange(TheCamera.GetPosition(), 100.0f, false, &numNearEntities, 2048, pNearEntities, true,

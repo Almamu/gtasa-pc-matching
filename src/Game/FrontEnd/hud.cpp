@@ -2415,8 +2415,18 @@ void CHud::DrawCrossHairs()
                     fOffsetx = fOffsety = 0.0f;
                 }
 
+#if defined(GTA_FIXES)
+                // Fix from SilentPatch (MIT, by Silent; by Wesser): the script's camera crosshair (a gang member's
+                // photo, SET_PHOTO_CAMERA_EFFECT) takes its scope from the camera's info. PC takes the player's weapon's,
+                // so with the sniper rifle out the camera's frame was drawn with the sniper scope's texture
+                CWeaponInfo *pWeaponInfo = CWeaponInfo::GetWeaponInfo(
+                    CTheScripts::bDrawCrossHair == SCRIPT_CROSSHAIR_CAMERA ? WEAPONTYPE_CAMERA
+                                                                           : pPlayerPed->GetWeapon()->GetWeaponType(),
+                    WEAPONSKILL_STD);
+#else
                 CWeaponInfo *pWeaponInfo =
                     CWeaponInfo::GetWeaponInfo(pPlayerPed->GetWeapon()->GetWeaponType(), WEAPONSKILL_STD);
+#endif
 
                 if (pWeaponInfo->m_modelId > 0)
                 {

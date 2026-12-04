@@ -1548,8 +1548,18 @@ int32 CFileLoader::LoadVehicleObject(const char *pLine)
     // RV (#3296): libGTASA's location lists start wheelId at a constant 0 (+0x12) and wheelScale/wheelScaleRear at 1.0f
     // (+0x2a/+0x2e), which Android's `int32 wheelId = 0; float wheelScale = 1.0f, wheelScaleRear = 1.0f;` reproduces under
     // r15c. Their addresses go to sscanf, so cl 13 keeps those stores (1064 bytes off from +0x15), and PC has none (cro)
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): a vehicles.ide line without the wheel values (Skimmer's, the boats') gets
+    // these, as SilentPatch has them. PC leaves the three uninitialised, so sscanf stops before them and the plane
+    // branch hands Skimmer what the stack holds: the line before's -1, 0.7, 0.7 (topfun's) as long as nothing between
+    // the two calls uses that stack, and something else where fgets does (Windows 11 24H2), when Skimmer doesn't spawn
+    // or shoots up into the sky
+    int32 wheelId = -1;
+    float wheelScale = 0.7f, wheelScaleRear = 0.7f;
+#else
     int32 wheelId;
     float wheelScale, wheelScaleRear;
+#endif
     int32 wheelClass = -1;
     char rating[16];
     int32 freq;

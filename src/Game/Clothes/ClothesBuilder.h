@@ -16,6 +16,8 @@ class CPedClothesDesc;
 #define CLOTHES_MAX_BONES 64  // real name unknown
 // the palette colours BlendTextures reduces the player's blended textures to
 #define CLOTHES_BLEND_NUM_COLOURS 108  // real name unknown
+// an 8-bit raster's palette entries, which ReducePaletteRaster's octree and temporary palette work on
+#define CLOTHES_PALETTE_SIZE 256  // real name unknown
 // PreprocessClothesDesc's ignore list, and its empty entry
 #define CLOTHES_IGNORE_LIST_SIZE 8  // real name unknown
 #define CLOTHES_IGNORE_NONE 0xffffffff  // real name unknown

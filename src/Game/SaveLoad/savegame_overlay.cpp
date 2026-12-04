@@ -1034,7 +1034,7 @@ bool CPools::LoadPedPool()
         if (PedType == PEDTYPE_PLAYER1)
         {
             pNewPed = new (IndexNo) CPlayerPed(0, false);
-            pNewPed->SetShootingAccuracy(100);
+            pNewPed->SetShootingAccuracy(100);  // a percentage: the player's is full
             CWorld::Players[0].pPed = (CPlayerPed *)pNewPed;
         }
 
@@ -1243,6 +1243,8 @@ void CTheScripts::Save()
     UInt16 number_of_scripts_written = 0;  // unused: libGTASA's DWARF (2510, const 0)
     Int32 ScriptSpaceIndex, BytesToSave;
 
+    // main.scm opens with a jump over the global variables: its target, after the 2-byte command and the 1-byte
+    // argument type, is their size
     pTempProgramCounter = &ScriptSpace[3];
     NumberOfBytesForGlobalVariables = ReadInt32FromScript(pTempProgramCounter);
     CGenericGameStorage::SaveDataToWorkBuffer(&NumberOfBytesForGlobalVariables,
@@ -1957,7 +1959,7 @@ bool CStats::Save()
     PopulateFavoriteRadioStationList();
     CGenericGameStorage::SaveDataToWorkBuffer(FavoriteRadioStationList, sizeof(FavoriteRadioStationList));
     CGenericGameStorage::SaveDataToWorkBuffer(TimesMissionAttempted, sizeof(TimesMissionAttempted));
-    for (uint32 c = 0; c < 128; c++)
+    for (uint32 c = 0; c < MAX_STAT_MESSAGES; c++)
         CGenericGameStorage::SaveDataToWorkBuffer(&StatMessage[c].processed, sizeof(StatMessage[c].processed));
     return true;
 }
@@ -1970,7 +1972,7 @@ bool CStats::Load()
     CGenericGameStorage::LoadDataFromWorkBuffer(LastMissionPassedName, sizeof(LastMissionPassedName));
     CGenericGameStorage::LoadDataFromWorkBuffer(FavoriteRadioStationList, sizeof(FavoriteRadioStationList));
     CGenericGameStorage::LoadDataFromWorkBuffer(TimesMissionAttempted, sizeof(TimesMissionAttempted));
-    for (uint32 c = 0; c < 128; c++)
+    for (uint32 c = 0; c < MAX_STAT_MESSAGES; c++)
         CGenericGameStorage::LoadDataFromWorkBuffer(&StatMessage[c].processed, sizeof(StatMessage[c].processed));
     return true;
 }
@@ -2035,8 +2037,16 @@ bool CTagManager::Load()
 {
     UInt32 loop;
 
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): the tags' count is loaded from the save. PC saves it here instead, writing
+    // the count the game has now (the tags its IPLs added) over the save's in the work buffer, and then loads that many
+    // alphas. With the original data both counts are the same, but a save made with another number of tags (tags added
+    // by a mod) loaded the wrong number of alphas and missed the next block's header, so the load failed
+    CGenericGameStorage::LoadDataFromWorkBuffer(&ms_numTags, sizeof(ms_numTags));
+#else
     // PC saves the count here, where Android loads it, and then loads the tags' alphas
     CGenericGameStorage::SaveDataToWorkBuffer(&ms_numTags, sizeof(ms_numTags));
+#endif
     for (loop = 0; loop < ms_numTags; loop++)
         CGenericGameStorage::LoadDataFromWorkBuffer(&ms_tagDesc[loop].m_alpha, sizeof(ms_tagDesc[loop].m_alpha));
     return true;
@@ -2232,25 +2242,25 @@ bool CAERadioTrackManager::Save()
 
     for (i = 0; i < NUM_RADIO_STATIONS; i++)
     {
-        for (i2 = 0; i2 < 20; i2++)
+        for (i2 = 0; i2 < RADIO_MUSIC_TRACK_HISTORY_SIZE; i2++)
         {
             CGenericGameStorage::SaveDataToWorkBuffer(&m_nMusicTrackIndexHistory[i][i2],
                                                       sizeof(m_nMusicTrackIndexHistory[i][i2]));
         }
 
-        for (i2 = 0; i2 < 8; i2++)
+        for (i2 = 0; i2 < RADIO_IDENT_HISTORY_SIZE; i2++)
         {
             CGenericGameStorage::SaveDataToWorkBuffer(&m_nIdentIndexHistory[i][i2],
                                                       sizeof(m_nIdentIndexHistory[i][i2]));
         }
 
-        for (i2 = 0; i2 < 40; i2++)
+        for (i2 = 0; i2 < RADIO_ADVERT_HISTORY_SIZE; i2++)
         {
             CGenericGameStorage::SaveDataToWorkBuffer(&m_nAdvertIndexHistory[i][i2],
                                                       sizeof(m_nAdvertIndexHistory[i][i2]));
         }
 
-        for (i2 = 0; i2 < 15; i2++)
+        for (i2 = 0; i2 < RADIO_DJ_BANTER_HISTORY_SIZE; i2++)
         {
             CGenericGameStorage::SaveDataToWorkBuffer(&m_nDJBanterIndexHistory[i][i2],
                                                       sizeof(m_nDJBanterIndexHistory[i][i2]));
@@ -2294,25 +2304,25 @@ bool CAERadioTrackManager::Load()
 
     for (i = 0; i < NUM_RADIO_STATIONS; i++)
     {
-        for (i2 = 0; i2 < 20; i2++)
+        for (i2 = 0; i2 < RADIO_MUSIC_TRACK_HISTORY_SIZE; i2++)
         {
             CGenericGameStorage::LoadDataFromWorkBuffer(&m_nMusicTrackIndexHistory[i][i2],
                                                         sizeof(m_nMusicTrackIndexHistory[i][i2]));
         }
 
-        for (i2 = 0; i2 < 8; i2++)
+        for (i2 = 0; i2 < RADIO_IDENT_HISTORY_SIZE; i2++)
         {
             CGenericGameStorage::LoadDataFromWorkBuffer(&m_nIdentIndexHistory[i][i2],
                                                         sizeof(m_nIdentIndexHistory[i][i2]));
         }
 
-        for (i2 = 0; i2 < 40; i2++)
+        for (i2 = 0; i2 < RADIO_ADVERT_HISTORY_SIZE; i2++)
         {
             CGenericGameStorage::LoadDataFromWorkBuffer(&m_nAdvertIndexHistory[i][i2],
                                                         sizeof(m_nAdvertIndexHistory[i][i2]));
         }
 
-        for (i2 = 0; i2 < 15; i2++)
+        for (i2 = 0; i2 < RADIO_DJ_BANTER_HISTORY_SIZE; i2++)
         {
             CGenericGameStorage::LoadDataFromWorkBuffer(&m_nDJBanterIndexHistory[i][i2],
                                                         sizeof(m_nDJBanterIndexHistory[i][i2]));
@@ -2352,14 +2362,14 @@ bool CAERadioTrackManager::Load()
 
 bool C3dMarkers::LoadUser3dMarkers()
 {
-    for (int32 i = 0; i < 5; i++)
+    for (int32 i = 0; i < MAX_NUM_USER_3DMARKERS; i++)
         CGenericGameStorage::LoadDataFromWorkBuffer(&ms_user3dMarkers[i], sizeof(user3dMarkers));
     return true;
 }
 
 bool C3dMarkers::SaveUser3dMarkers()
 {
-    for (int32 i = 0; i < 5; i++)
+    for (int32 i = 0; i < MAX_NUM_USER_3DMARKERS; i++)
         CGenericGameStorage::SaveDataToWorkBuffer(&ms_user3dMarkers[i], sizeof(user3dMarkers));
     return true;
 }
