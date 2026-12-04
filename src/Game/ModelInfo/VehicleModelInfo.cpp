@@ -784,6 +784,14 @@ RwObject *CVehicleModelInfo::CreateInstance()
     {
         ms_compsUsed[0] = -1;
         ms_compsUsed[1] = -1;
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): the extras asked for (SetComponentsToUse: a stored car, a script) are
+        // used up by a model with none too. ChooseComponent and ChooseSecondComponent take the request back only when
+        // they run, so PC kept it for the next vehicle with extras, which got the wrong ones or none: taxis with no
+        // light, bikes with no engine
+        ms_compsToUse[0] = -2;
+        ms_compsToUse[1] = -2;
+#endif
     }
 
     RpClumpForAllAtomics(pClump, SetEnvironmentMapAtomicCB, (void *)0);
@@ -1451,7 +1459,13 @@ int32 ChooseComponent(int32 rule, int32 comps)
             return -1;
         return (comps >> (COMPRULE_COMP_BITS * rnd)) & COMPRULE_COMP_MASK;
     case COMPRULE_ANY:
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): any of the six extras. PC's range, 0 to COMPRULE_ANY_NUM_EXTRAS (5),
+        // is 0 to 4 (the int GetRandomNumberInRange leaves out its max), so extra6 was never picked
+        return CGeneral::GetRandomNumberInRange(0, NUM_VEHICLE_EXTRAS);
+#else
         return CGeneral::GetRandomNumberInRange(0, COMPRULE_ANY_NUM_EXTRAS);
+#endif
     }
 
     return -1;
