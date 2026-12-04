@@ -1159,9 +1159,9 @@ void CPhysical::ApplyAirResistance()
         // every vehicle (and of anything with little air resistance) by 0.99 a frame, not a time step, so the faster
         // the frame rate, the faster a spin dies: a car thrown up spinning turns 219 degrees in its first 2 s at
         // 30 fps, 97 at 140, 48 at 300 and 11 uncapped (cars float round slowly in the air, flips and the driving
-        // school's 360 can't be done). Here it is 0.99 a frame of PC's 30 fps (a time step of 50/30), to the power
-        // of the time step's share of that, so at 30 fps nothing changes
-        m_vecTurnSpeed *= CMaths::Pow(0.99f, CTimer::GetTimeStep() / (TIMER_STEPS_PER_SECOND / 30.0f));
+        // school's 360 can't be done). Here it is 0.99 a frame at the fixes' reference rate (SIMULATION_REFERENCE_FPS,
+        // 25 fps), to the power of the time step's share of that frame, so at 25 fps nothing changes
+        m_vecTurnSpeed *= SIMULATION_FACTOR_PER_FRAME(0.99f);
 #else
         m_vecTurnSpeed *= 0.99f;
 #endif
@@ -2337,14 +2337,16 @@ void CPhysical::ProcessControl()
 // (CVehicle::ProcessWheel) take that speed off again by the next frame, their grip being a speed change of so much a
 // time step, and the car creeps along at about 0.27 m/s while CJ runs into it. At high frame rates the hits come more
 // often while the grip a frame gets smaller, so what's left of each hit adds up and the car is shoved along at nearly
-// CJ's running speed: 1-2 m/s at 140 fps, 3.5 at 300, 4.8 uncapped (1400 fps). Here, above PC's frame rate (a time
-// step under 1.5, about 33 fps), a standing ped's hit gives the thing no more speed along the normal than it would
-// get from rest, which is what each 30 fps hit gives it, so it moves as at 30 fps; a hit on something already moving
+// CJ's running speed: 1-2 m/s at 140 fps, 3.5 at 300, 4.8 uncapped (1400 fps). Here, above the fixes' reference rate
+// (SIMULATION_REFERENCE_FPS, 25 fps: a time step under 2.0), a standing ped's hit gives the thing no more speed along
+// the normal than it would get from rest, which is what each low-rate hit gives it, so it moves as at PC's frame
+// rates; a hit on something already moving
 // away that fast gives nothing. Impacts (a ped falling or thrown, not standing) and the ped's own response are PC's
 static float PedPushSpeed(CPhysical *pPed, CPhysical *pPhysical, float Va, float Vb, float Ma, float Mb, float E,
                           float Vb2)
 {
-    if (!pPed->GetIsTypePed() || !((CPed *)pPed)->GetIsStanding() || CTimer::GetTimeStep() >= 1.5f)
+    if (!pPed->GetIsTypePed() || !((CPed *)pPed)->GetIsStanding() ||
+        CTimer::GetTimeStep() >= SIMULATION_REFERENCE_TIME_STEP)
         return Vb2;
     float VcogFromRest = Ma * Va / (Ma + Mb);
     float Vb2FromRest = pPhysical->GetHasHitWall() ? VcogFromRest : VcogFromRest - E * (0.0f - VcogFromRest);

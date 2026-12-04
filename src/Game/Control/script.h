@@ -43,7 +43,6 @@ struct RwStream;
 #define NUM_USED_OBJECTS 395  // real name unknown: CTheScripts::UsedObjectArray, the script's object models
 #define USED_OBJECT_NAME_LENGTH 24  // real name unknown: UsedObjects::Name
 #define NUM_SCRIPT_RESOURCES 75  // real name unknown: CScriptResourceManager::ScriptResources
-#define NUM_STREAMED_SCRIPTS 82  // real name unknown: CStreamedScripts::ScriptStructures
 #define STREAMED_SCRIPT_NAME_LENGTH 20  // real name unknown: streamed_script_struct::Filename
 #define NUM_ENTITIES_WAITING_FOR_SCRIPT_BRAIN 150  // real name unknown: CTheScripts::EntitiesWaitingForScriptBrain
 #define NUM_SCRIPT_SPHERES 16  // real name unknown: CTheScripts::ScriptSphereArray
@@ -616,7 +615,7 @@ struct streamed_script_struct
 
 class CStreamedScripts
 {
-    streamed_script_struct ScriptStructures[NUM_STREAMED_SCRIPTS];
+    streamed_script_struct ScriptStructures[82];  // NUM_STREAMED_SCRIPTS (Streaming.h, as Android has it), not included here; Android writes 82 too
     UInt32 SizeOfLargestStreamedScript;
     UInt16 NumberOfStreamedScripts;
 public:
