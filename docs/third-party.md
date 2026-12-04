@@ -192,7 +192,7 @@ here a fix is rewritten as plain source under `GTA_FIXES`, with no hooks or byte
 unchanged and only the builds with the fixes on carry it.
 
 - **Each fix is credited where it is:** a `// Fix from SilentPatch (MIT, by Silent): <what>` comment at the code, and
-  "from SilentPatch" in its pull request, its row in `docs/decompiling.md` and its entry on the wiki's
+  "from SilentPatch" in its pull request and in its entry on the wiki's
   [Fixes](https://github.com/Almamu/gtasa-pc-matching/wiki/Fixes) page.
 - **Only SilentPatch, only for fixes.** The matching code comes from the Android decompilation and our own reversing
   alone, and no other fix or patch project, mod or decompilation is a source.
