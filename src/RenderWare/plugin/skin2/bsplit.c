@@ -131,7 +131,7 @@ RwInt32 _rpSkinSplitDataStreamGetSize(const RpSkin *skin)
 {
     RwUInt32 streamSize;
 
-    streamSize = sizeof(RwInt32) * 3;
+    streamSize = sizeof(RwInt32) * 3; /* the split data's three ints */
 
     if (skin->skinSplitData.numMeshes > 0)
         streamSize += skin->boneData.numBones + (skin->skinSplitData.numMeshes + skin->skinSplitData.numRLE) * 2;

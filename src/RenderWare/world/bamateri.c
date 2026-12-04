@@ -15,7 +15,7 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/world/bamat
 /* Android's, static there too, with its values, which are the original's: the file's .data (8d62a4-8d62d0) */
 static RwPluginRegistry materialTKList = {sizeof(RpMaterial), sizeof(RpMaterial), 0, 0, NULL, NULL};
 static RwSurfaceProperties defaultSurfaceProperties = {1.0f, 1.0f, 1.0f};
-static RwInt32 _rpMaterialFreeListBlockSize = 256;
+static RwInt32 _rpMaterialFreeListBlockSize = 256; /* a free list's default block size */
 static RwInt32 _rpMaterialFreeListPreallocBlocks = 1;
 static RwFreeList _rpMaterialFreeList;
 
@@ -134,7 +134,7 @@ RpMaterial *RpMaterialCreate(void)
 
     material->refCount = 1;
 
-    color.red = 255;
+    color.red = 255; /* a new material is opaque white */
     color.green = 255;
     color.blue = 255;
     color.alpha = 255;
