@@ -3406,6 +3406,15 @@ void CBike::ProcessRiderAnims(CPed *pPed, CVehicle *pVehicle, CRideAnimData *pRi
     else if (fReqLeanLeft < -1.0f)
         fReqLeanLeft = -1.0f;
 
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent, contributed by Wesser): no steering lean while the rider walks the bike
+    // back, does a drive-by or nearly stands (under the foot-down speed): those animations blend the steering ones
+    // out (fBlendMult), so the rider doesn't steer, but PC still eased m_fAnimLeanLeft towards the full lean, and the
+    // Quadbike's handlebars (CQuadBike::PreRender) turn by it, left turned while the rider's hands weren't
+    if (pAnimWalkBack || pAnimDriveBy || CMaths::Abs(fForwardSpeed) < PED_BIKE_FOOTDOWN_SPEED)
+        fReqLeanLeft = 0.0f;
+#endif
+
     float fLeanLeftRate_Timed = CMaths::Pow(PED_BIKE_LEANLEFT_RATE, CTimer::GetTimeStep());
 
     pRideData->m_fAnimLeanLeft =

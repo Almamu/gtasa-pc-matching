@@ -3668,10 +3668,21 @@ void CPed::PreRenderAfterTest()
         !CCullZones::PlayerNoRain())
         bWindyDay = true;
 
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent, contributed by Wesser): the wind moves the player's clothes on a Quadbike
+    // too, as on a bike or in an open-top car. The Quadbike is a car (CQuadBike is a CAutomobile) with no roof to
+    // open, which IsOpenTopCar doesn't count
+    if (m_nPedState == PED_DRIVING && m_pMyVehicle &&
+        (m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE ||
+         (m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR &&
+          (m_pMyVehicle->IsOpenTopCar() || m_pMyVehicle->GetVehicleType() == VEHICLE_TYPE_QUADBIKE))))
+        bOnBike = true;
+#else
     if (m_nPedState == PED_DRIVING && m_pMyVehicle &&
         (m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE ||
          (m_pMyVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR && m_pMyVehicle->IsOpenTopCar())))
         bOnBike = true;
+#endif
 
     // a vest or bare torso doesn't flap in the wind
     if (GetPlayerData() && (GetPlayerData()->m_pClothes->GetModel(CLOTHES_SHIRT) == CKeyGen::GetUppercaseKey("vest") ||
