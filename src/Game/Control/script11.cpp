@@ -70,6 +70,11 @@
 // file need them; libGTASA's rows 3794:10, 4333:54, 4334:58, 5548:37 and 2207:24 put the multiply and the divide in one
 // column (was `x * (PI / 180.0f)` in 2000To2099's heading)
 
+#if defined(GTA_FIXES)
+// PC's 25 fps frame in time steps: what SET_CAR_ROTATION_VELOCITY scales its one-off speed by, where PC takes the
+// frame's time step (#4956; script8.cpp's object commands have the same, #5138)
+#define SCRIPT_ONE_OFF_TIME_STEP 2.0f
+#endif
 
 // From Android's source. PC's TASK_PLAY_ANIM and TASK_PLAY_ANIM_SECONDARY only collect their parameters,
 // NON_INTERRUPTABLE clears its flag first, and the sequence test is >= 0. SecuROM moved it, hence equivalent.
@@ -1593,9 +1598,20 @@ Int8 CRunningScript::ProcessCommands2000To2099(Int32 CurrCommand)
         XComponent = *(float *)&ScriptParams[1];
         YComponent = *(float *)&ScriptParams[2];
         ZComponent = *(float *)&ScriptParams[3];
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC scales the rotation
+        // speed it sets by the frame's time step, so the faster the frame rate, the slower the car spins: 2.0 times
+        // the asked speed at 25 fps, 1.7 at 30, 0.35 at 140, 0.15 at 300. Every use in main.scm sets it once, as a
+        // car is let go of its recorded path (DRUGS1, DRUGS4, DESERT9, FINALEC; CAT2 stops one with 0). Here it is
+        // 25 fps's at every rate
+        XComponent *= SCRIPT_ONE_OFF_TIME_STEP;
+        YComponent *= SCRIPT_ONE_OFF_TIME_STEP;
+        ZComponent *= SCRIPT_ONE_OFF_TIME_STEP;
+#else
         XComponent *= CTimer::GetTimeStep();
         YComponent *= CTimer::GetTimeStep();
         ZComponent *= CTimer::GetTimeStep();
+#endif
         VelocityVector = CVector(XComponent, YComponent, ZComponent);
         VelocityVector = Multiply3x3(pVehicle->GetMatrix(), VelocityVector);
         if (pVehicle->m_nFlags.bIsStatic)
