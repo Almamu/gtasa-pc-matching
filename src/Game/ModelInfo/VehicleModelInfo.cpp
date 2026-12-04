@@ -1247,6 +1247,7 @@ void CVehicleModelInfo::PreprocessHierarchy()
 
                         CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderWheelAtomicCB);
 
+#if !defined(GTA_FIXES)
                         if (pVehicle->pAssocArray[i].hierId != CAR_WHEEL_RF &&
                             pVehicle->pAssocArray[i].hierId != CAR_WHEEL_LF &&
                             (pHandling->mFlags & MF_DOUBLE_REAR_WHEELS))
@@ -1265,6 +1266,7 @@ void CVehicleModelInfo::PreprocessHierarchy()
                             CVisibilityPlugins::SetAtomicRenderCallback(pAtomic,
                                                                         CVisibilityPlugins::RenderWheelAtomicCB);
                         }
+#endif
                     }
                     else
                     {
@@ -1273,6 +1275,32 @@ void CVehicleModelInfo::PreprocessHierarchy()
                         CVisibilityPlugins::SetAtomicRenderCallback(pParentWheelAtomic,
                                                                     CVisibilityPlugins::RenderWheelAtomicCB);
                     }
+
+#if defined(GTA_FIXES)
+                    // Fix from SilentPatch (MIT, by Silent): dual rear wheels (MF_DOUBLE_REAR_WHEELS: the Yosemite, the
+                    // Tanker and others) show. PC set the extra wheel's matrix to the identity and then moved it, but
+                    // left it marked as the identity (rwMATRIXINTERNALIDENTITY), so RenderWare skipped the move and
+                    // drew the extra wheel inside the other; RwMatrixUpdate clears the mark. A trailer's front wheels
+                    // are doubled too, the parent wheel (wheel_rf_dummy) with them, as SilentPatch does
+                    if ((m_vehicleType == VEHICLE_TYPE_TRAILER || (pVehicle->pAssocArray[i].hierId != CAR_WHEEL_RF &&
+                                                                    pVehicle->pAssocArray[i].hierId != CAR_WHEEL_LF)) &&
+                        (pHandling->mFlags & MF_DOUBLE_REAR_WHEELS))
+                    {
+                        pAtomic = RpAtomicClone(pParentWheelAtomic);
+                        RwFrame *pExtraFrame = RwFrameCreate();
+                        RpAtomicSetFrame(pAtomic, pExtraFrame);
+                        RwFrameAddChild((RwFrame *)assoc.pObject, pExtraFrame);
+                        RwMatrix *pExtraMatrix = RwFrameGetMatrix(pExtraFrame);
+                        RwMatrixSetIdentityMacro(pExtraMatrix);
+                        static float DOUBLE_WHEEL_POS_MULT = 1.15f;
+                        pExtraMatrix->pos.x = -0.25f * DOUBLE_WHEEL_POS_MULT;
+                        RwMatrixUpdate(pExtraMatrix);
+
+                        RpClumpAddAtomic((RpClump *)m_pRwObject, pAtomic);
+
+                        CVisibilityPlugins::SetAtomicRenderCallback(pAtomic, CVisibilityPlugins::RenderWheelAtomicCB);
+                    }
+#endif
                 }
             }
             else if ((pVehicle->pAssocArray[i].flags & VEHCOMP_CLONE) && pParentCloneAtomic)
