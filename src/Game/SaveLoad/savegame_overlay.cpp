@@ -2037,8 +2037,16 @@ bool CTagManager::Load()
 {
     UInt32 loop;
 
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): the tags' count is loaded from the save. PC saves it here instead, writing
+    // the count the game has now (the tags its IPLs added) over the save's in the work buffer, and then loads that many
+    // alphas. With the original data both counts are the same, but a save made with another number of tags (tags added
+    // by a mod) loaded the wrong number of alphas and missed the next block's header, so the load failed
+    CGenericGameStorage::LoadDataFromWorkBuffer(&ms_numTags, sizeof(ms_numTags));
+#else
     // PC saves the count here, where Android loads it, and then loads the tags' alphas
     CGenericGameStorage::SaveDataToWorkBuffer(&ms_numTags, sizeof(ms_numTags));
+#endif
     for (loop = 0; loop < ms_numTags; loop++)
         CGenericGameStorage::LoadDataFromWorkBuffer(&ms_tagDesc[loop].m_alpha, sizeof(ms_tagDesc[loop].m_alpha));
     return true;
