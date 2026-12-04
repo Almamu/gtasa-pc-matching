@@ -349,6 +349,11 @@ void CGame::ReInitGameObjectVariables()
 
     if (!FrontEndMenuManager.WantsToLoad)
     {
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): a New Game gets the text IPLs' pickups, car generators and stunt
+        // jumps back (a load has them in the save, and its stunt jumps would be added twice)
+        CFileLoader::ReloadSceneEntriesForNewGame();
+#endif
         CCranes::InitCranes();
 
         CTheScripts::StartTestScript();

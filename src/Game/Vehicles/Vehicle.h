@@ -376,6 +376,10 @@ public:
     uint8 m_bLightOnFL : 1;
     uint8 m_bLightOnRR : 1;
     uint8 m_bLightOnRL : 1;
+#if defined(GTA_FIXES)
+    // the vehicle's own plate design (GTA_FIXES: CVehicle::CustomCarPlate_TextureCreate), in the padding before 0x588
+    uint8 m_nCustomPlateDesign;
+#endif
 protected:
     RwTexture *pCustomPlateTexture;  // 0x588
     float fSteer;  // 0x58c
@@ -553,6 +557,9 @@ public:
     uint32 GetPlaneOrdnanceRateOfFire(eOrdnanceType iType);
     CVector GetPlaneOrdnancePosition(eOrdnanceType iType);
     bool8 CustomCarPlate_TextureCreate(class CVehicleModelInfo *pModelInfo);
+#if defined(GTA_FIXES)
+    RwTexture *GetCustomPlateTexture() { return pCustomPlateTexture; }
+#endif
     bool IsPassenger(const CPed *pPed) const;
     bool CanPedLeanOut(CPed *pPed) const;
     bool IsPassenger(int iModelIndex) const;
