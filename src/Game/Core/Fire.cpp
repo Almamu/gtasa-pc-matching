@@ -829,9 +829,19 @@ void CFire::ProcessFire()
                 {
                     if (pVehicle->GetVehicleType() == VEHICLE_TYPE_BMX)
                     {
-                        FindPlayerPed()->DoStuffToGoOnFire();
-                        gFireManager.StartFire(FindPlayerPed(), m_pEntityStartedFire, FIRE_DEFAULT_SIZE, true,
-                                               FIRE_ENTITY_BURN_TIME, FIRE_DEFAULT_GENERATIONS);
+#if defined(GTA_FIXES)
+                        // A fix of PC's own bug (GTA_FIXES: docs/decompiling.md). A BMX takes no fire of its own:
+                        // its rider is meant to burn instead, but PC sets the player on fire whoever rides the
+                        // BMX, even when nobody does, and wherever the player is, so a parked or NPC's BMX within
+                        // 2 m of any fire sets CJ alight across the map. Only the player riding it burns now;
+                        // the tyre bursts as before.
+                        if (pVehicle->pDriver && pVehicle->pDriver == FindPlayerPed())
+#endif
+                        {
+                            FindPlayerPed()->DoStuffToGoOnFire();
+                            gFireManager.StartFire(FindPlayerPed(), m_pEntityStartedFire, FIRE_DEFAULT_SIZE, true,
+                                                   FIRE_ENTITY_BURN_TIME, FIRE_DEFAULT_GENERATIONS);
+                        }
                         pVehicle->BurstTyre(COLPOINT_PIECETYPE_FRONTLEFTWHEEL +
                                                 pVehicle->FindTyreNearestPoint(m_vLocation.x, m_vLocation.y),
                                             false);
