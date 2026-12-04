@@ -71,6 +71,10 @@ static float OldTargetX[2][5];
 static float OldTargetY[2][5];
 static UInt32 OldTime[2][5];
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's player.cpp has 61 of their 64 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 CPlayerInfo::CPlayerInfo()
 {
     m_pSkinTexture = NULL;

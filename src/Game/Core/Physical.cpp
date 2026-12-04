@@ -75,6 +75,10 @@ static const float POOL_BALL_POCKET_WIDTH = 0.06f;
 static const float POOL_BALL_VERTICAL_SPIN_RES = 0.98f;
 static const float POOL_BALL_MAX_POT_SPEED = 0.03f;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's Physical.cpp has 87 of their 90 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 CPhysical::CPhysical()
 {
     UInt32 loop;

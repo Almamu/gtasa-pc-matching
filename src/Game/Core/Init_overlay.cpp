@@ -173,6 +173,10 @@ void InitModelIndices();
 // defined in Camera.cpp
 extern bool gPlayerPedVisible;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's Init_overlay.cpp has 238 of their 251 values as literals too, and no
+// name is known for them, so they stay numbers (#4452).
+
 RwBool Initialise3D(void *param)
 {
     if (RsRwInitialize(param))

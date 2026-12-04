@@ -97,6 +97,10 @@ static WeaponPickupDisplay aWeaponDisplay[54] = {
     {69, 69, 69, 1.0f},    {69, 69, 69, 1.0f},    {255, 100, 100, 1.0f}, {128, 255, 128, 1.0f}, {100, 100, 255, 1.0f},
     {255, 255, 100, 1.0f}, {255, 100, 100, 1.0f}, {54, 104, 44, 1.0f},   {54, 104, 44, 1.0f}};
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's pickups.cpp has 94 of their 94 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 void CPickups::Init()
 {
     Int32 C;
