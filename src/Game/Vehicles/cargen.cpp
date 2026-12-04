@@ -403,8 +403,8 @@ void CCarGenerator::DoInternalProcessing()
 #if defined(GTA_FIXES)
     // Fix from SilentPatch (MIT, by Silent; the fix contributed to it by spaceeinstein): GenerateCount is unsigned, so
     // PC's `GenerateCount < -1` compares 0..65535 with -1 and never holds, and a generator told to make a fixed number
-    // of cars (SWITCH_CAR_GENERATOR with a count of 1 to 100) never counts down and makes them forever. The intent is to
-    // count down every generator but the endless one
+    // of cars (SWITCH_CAR_GENERATOR with a count of 1 to 100) never counts down and makes them forever. The intent is
+    // to count down every generator but the endless one
     if (GenerateCount != CARGEN_GENERATE_FOREVER)
         GenerateCount--;
 #else
