@@ -3511,6 +3511,7 @@ void CVehicle::SetTransmissionRotation(RwFrame *pFrame, float fHeightLeft, float
 
 #if defined(GTA_FIXES)
 #define AQUAPLANE_TIME_STEP 2.0f  // PC's 25 fps frame in time steps (#4956)
+#define WAVE_HIT_TIME_STEP 2.0f   // PC's 25 fps frame in time steps (#4956)
 #endif
 
 // PC differs from Android in: the cosine is of the negated angle; MIN(...) is an if; bDoRudderSteering starts false;
@@ -3846,7 +3847,18 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
             ApplyTurnForce(TurnResistance, TurnOffset);
         }
 
+        // A wave hit (a slam) is the volume under water rising by over 0.02 since fPrevVolume
         int16 nWaveHit = (fVolumeUnderWater - fPrevVolume) * 10000.0f;
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC compares the volume
+        // with the last frame's, and each frame of a slam pushes the hull up and brakes it. Over a short frame the
+        // volume rises less, so the faster the frame rate, the fewer slams: a Speeder dropped 3 m onto calm water
+        // slams on 12 frames at 25 fps and on none uncapped, where it goes 0.36 m deeper and bounces back 0.19 m
+        // higher, and in waves it no longer slams at all. Here fPrevVolume follows the volume as 25 fps's frames
+        // would (below: WAVE_HIT_TIME_STEP's share of the way a time step), so the rise is about a 25 fps frame's at
+        // any rate, and the push and the braking are this time step's share of a frame's; at 25 fps nothing changes
+        float fWaveHitShare = CTimer::GetTimeStep() / WAVE_HIT_TIME_STEP;
+#endif
 
         if (!bBoatGrounded && bBoatInWater && GetMatrix().GetUp().z > 0.0f)
         {
@@ -3855,13 +3867,22 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
 
             if (nWaveHit > 200)
             {
+#if defined(GTA_FIXES)
+                CVector vecTemp(0.0f, 0.0f, nWaveHit * 0.001f * m_vecMoveSpeed.MagnitudeSqr() * fWaveHitShare);
+#else
                 CVector vecTemp(0.0f, 0.0f, nWaveHit * 0.001f * m_vecMoveSpeed.MagnitudeSqr());
+#endif
                 if (m_vecMoveSpeed.z + vecTemp.z > pHandling->fBrakeDeceleration)
                     vecTemp.z = pHandling->fBrakeDeceleration - m_vecMoveSpeed.z;
                 if (vecTemp.z < 0.0f)
                     vecTemp.z = 0.0f;
+#if defined(GTA_FIXES)
+                vecTemp += nWaveHit * -0.01f * fWaveHitShare * pHandling->fBrakeBias * GetMatrix().GetForward() *
+                           DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
+#else
                 vecTemp += nWaveHit * -0.01f * pHandling->fBrakeBias * GetMatrix().GetForward() *
                            DotProduct(m_vecMoveSpeed, GetMatrix().GetForward());
+#endif
                 vecTemp *= m_fMass;
 
                 ApplyMoveForce(vecTemp);
@@ -3874,7 +3895,11 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
         else if (GetBaseVehicleType() == VEHICLE_TYPE_CAR)
             ((CAutomobile *)this)->GunElevation = BuoyancyForce.Magnitude();  // the Vortex keeps it in GunElevation
 
+#if defined(GTA_FIXES)
+        fPrevVolume += (fVolumeUnderWater - fPrevVolume) * CMaths::Min(1.0f, fWaveHitShare);
+#else
         fPrevVolume = fVolumeUnderWater;
+#endif
     }
     else
     {
