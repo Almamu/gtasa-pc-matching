@@ -11,8 +11,8 @@ the top of the file already covers. This PR takes the integers: table sizes, cyc
 - Camera.cpp, invented: `NUM_HAND_SHAKERS` (gHandShaker), `NUM_DW_CINEY_CAMS` (gbExitCam, one per shot from MOVIECAM20
   to MOVIECAMPLANE3), `NUM_CAMS_CAR` and `NUM_CAMS_TRAIN` (the cinema cycles' lengths, after Android's `NUM_CAMS_HELI`
   and `NUM_CAMS_PLANE` beside them) and `MAX_ARREST_CAMS_TO_TRY` (aTryArrestCamList).
-- Existing names: `MODEL_RCGOBLIN` (the one vehicle camera tweak) and `AUDIO_EVENT_FRONTEND_DISPLAY_INFO` (event 32,
-  the camera mode change's sound).
+- Existing names: `MODEL_RCGOBLIN` (the one vehicle camera tweak). Event 32, the camera mode change's sound, keeps its
+  number with a comment naming `AUDIO_EVENT_FRONTEND_DISPLAY_INFO`: GameAudioEvents.h isn't included.
 
 ## Decided
 

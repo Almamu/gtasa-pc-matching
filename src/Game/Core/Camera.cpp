@@ -14486,6 +14486,7 @@ void CCamera::CamControl()
     }
     if ((ModeAtStartOfCamControl!=Cams[ActiveCam].Mode)||(JustGoneOutOfObbeCam)||(Cams[ActiveCam].Mode==CCam::MODE_FOLLOWPED)||(Cams[ActiveCam].Mode==CCam::MODE_CAM_ON_A_STRING))
     {
+        // event 32 below is GameAudioEvents.h's AUDIO_EVENT_FRONTEND_DISPLAY_INFO, which this file doesn't include
         if ((CPad::GetPad(0)->CycleCameraModeJustDown())&&(!(CReplay::Mode == REPLAY_MODE_PLAYBACK))&&((m_bLookingAtPlayer==true)||(WhoIsInControlOfTheCamera==OBBE_CAM_CONTROL))&&(m_WideScreenOn==false))
         {
             if (WhoIsInControlOfTheCamera==OBBE_CAM_CONTROL)
@@ -14494,13 +14495,13 @@ void CCamera::CamControl()
                 {
                     if (!CPad::GetPad(0)->IsDisabled())
                     {
-                        AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_DISPLAY_INFO, 0.0f, 1.0f);
+                        AudioEngine.ReportFrontendAudioEvent(32, 0.0f, 1.0f);
                     }
                 }
             }
             else //always play the sound
             {
-                AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_DISPLAY_INFO, 0.0f, 1.0f);
+                AudioEngine.ReportFrontendAudioEvent(32, 0.0f, 1.0f);
             }
         }
     }
