@@ -45,6 +45,7 @@ struct VKImage
     VkImage image = VK_NULL_HANDLE;
     VKAllocation memory;
     VkImageView view = VK_NULL_HANDLE;
+    VkImageView attachmentView = VK_NULL_HANDLE;  // view's twin without its swizzle, when it has one: what's drawn to
     VkFormat format = VK_FORMAT_UNDEFINED;
     VkImageAspectFlags aspect = VK_IMAGE_ASPECT_COLOR_BIT;
     VkImageLayout layout = VK_IMAGE_LAYOUT_UNDEFINED;
