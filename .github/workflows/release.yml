@@ -343,18 +343,18 @@ jobs:
             GTASA_RENDER_EXPECT=llvmpipe bash port/linux/tools/render-check.sh "$RUNNER_TEMP/$NAME/gta_sa"
 
       # gdb finds the debug file by the debuglink: the two tarballs unpacked into the same folder
+      # into the workspace: in a container job ${{ runner.temp }} is the host's path, not the container's $RUNNER_TEMP
       - name: The tarballs
         run: |
-          cd "$RUNNER_TEMP"
-          tar -cJf "$NAME.tar.xz" "$NAME"
-          tar -C debug -cJf "$NAME-debug.tar.xz" "$NAME"
-          ls -l "$NAME.tar.xz" "$NAME-debug.tar.xz"
+          mkdir -p dist
+          tar -C "$RUNNER_TEMP" -cJf "dist/$NAME.tar.xz" "$NAME"
+          tar -C "$RUNNER_TEMP/debug" -cJf "dist/$NAME-debug.tar.xz" "$NAME"
+          ls -l dist
       - uses: actions/upload-artifact@v4
         with:
           name: release-linux-${{ matrix.arch }}
-          path: |
-            ${{ runner.temp }}/${{ env.NAME }}.tar.xz
-            ${{ runner.temp }}/${{ env.NAME }}-debug.tar.xz
+          path: dist/*.tar.xz
+          if-no-files-found: error
           retention-days: 7
 
   macos:
