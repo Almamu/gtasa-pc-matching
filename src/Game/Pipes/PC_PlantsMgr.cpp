@@ -33,6 +33,11 @@
 #include "../VU/CustomGrassPipe/PlantSurfPropMgr.h"
 #include <stdio.h>
 
+// The numbers left bare in this file (#4452) are Android's literals too: the wind's bending (its amounts, the 4096 ms
+// sine period and WindTabel's 16 steps through a 65536 cycle), the ambient colour's scale and floor (2.5f, + 64,
+// clamped to 255), the lighting's 4-bit day and night halves over 30.0f, a triangle's 3 corners and its sphere's
+// 1.75f, the entity cache's update every 32 frames, the four model sets' cases and a plant count rounded up to 8
+
 // Android's definitions in Android's order. The original's .bss (c03980-c09168) has the plain ones in that order, not
 // reversed, from m_scanCode to PC_PlantModelSlotTab, then the header constants and the constructed ones. The zero
 // initialisers stand for that: under /Yu, a zero-initialised global comes after the plain ones, in definition order
@@ -852,7 +857,8 @@ CPlantLocTri *CPlantLocTri::Add(const RwV3d &v1, const RwV3d &v2, const RwV3d &v
 
     if (m_createsObjects && !m_createsPlants)
     {
-        CPlantMgr::MoveLocTriToList(&CPlantMgr::m_UnusedLocTriListHead, &CPlantMgr::m_CloseLocTriListHead[3], this);
+        CPlantMgr::MoveLocTriToList(&CPlantMgr::m_UnusedLocTriListHead,
+                                    &CPlantMgr::m_CloseLocTriListHead[PLANT_SLOT_OBJECTS_ONLY], this);
         return this;
     }
     else
@@ -883,7 +889,8 @@ CPlantLocTri *CPlantLocTri::Add(const RwV3d &v1, const RwV3d &v2, const RwV3d &v
         if (m_createsObjects)
         {
             m_createsPlants = false;
-            CPlantMgr::MoveLocTriToList(&CPlantMgr::m_UnusedLocTriListHead, &CPlantMgr::m_CloseLocTriListHead[3], this);
+            CPlantMgr::MoveLocTriToList(&CPlantMgr::m_UnusedLocTriListHead,
+                                    &CPlantMgr::m_CloseLocTriListHead[PLANT_SLOT_OBJECTS_ONLY], this);
             return this;
         }
 
@@ -901,7 +908,8 @@ void CPlantLocTri::Release()
 
     if (m_createsObjects && !m_createsPlants)
     {
-        CPlantMgr::MoveLocTriToList(&CPlantMgr::m_CloseLocTriListHead[3], &CPlantMgr::m_UnusedLocTriListHead, this);
+        CPlantMgr::MoveLocTriToList(&CPlantMgr::m_CloseLocTriListHead[PLANT_SLOT_OBJECTS_ONLY],
+                                    &CPlantMgr::m_UnusedLocTriListHead, this);
         m_nSurfaceType = 0xFE;
     }
     else
