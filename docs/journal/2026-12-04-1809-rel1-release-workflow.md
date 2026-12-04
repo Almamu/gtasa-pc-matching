@@ -20,6 +20,21 @@
 - `nix/ci-shell.nix --arg modern true`: clang, lld, LLVM and shaderc on top of the CI shell (default unchanged).
 - README: a Releases section (assets, cutting one, the dry run, the debug files in VS/x64dbg/IDA, gdb, lldb).
 
+**Tested** (dry run, run 47396284382 on this branch through a temporary branch trigger, removed before review): every
+job passed and the draft had all 11 assets; then the draft was deleted (no tag was made). The x86-64 tarball's binary,
+in a clean `ubuntu:24.04` container with the README's packages, ran headless (SDL offscreen, llvmpipe,
+`GTASA_PORT_SELECT=ok`) with deps/game to game state 7, the front end; gdb read `CGame::Process`'s lines and locals
+from the debug tarball through the debuglink. The universal .app passed macos-port.yml's starts and Metal render
+check, and its dSYM's UUIDs are the .app's. The two Windows zips weren't run (no Windows machine in CI).
+
+**Learned**
+
+- Windows runners have Strawberry Perl's `pkg-config.bat` on the PATH: `shutil.which` finds it, `subprocess.run`
+  by the bare name doesn't (FileNotFoundError in `modernrender.gl_headers`): now run by its path, failures ignored.
+- In a container job `${{ runner.temp }}` is the host's path; files for upload-artifact go in the workspace.
+- `windows-2025` has Visual Studio 18 (MSVC 14.52.37025), Windows SDK 10.0.26100.0 and LLVM 20.1.8:
+  `modern.py --link --x64` finds them all by itself.
+
 **Decided**
 
 - Linux debug info as a separate tarball (`--only-keep-debug` + `--strip-debug` keeping `.symtab`, so backtraces have

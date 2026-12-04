@@ -34,6 +34,9 @@ Unpack both tarballs into the same folder and gdb finds it through the binary's 
 
     gdb --args ./gta_sa --data /path/to/the/game
 
+For the source lines, check out the release's tag and tell gdb where it is:
+`set substitute-path /__w/gtasa-pc-matching/gtasa-pc-matching /path/to/the/checkout`.
+
 gta_sa.symbols.txt lists every function's and variable's address, for a modding framework.
 
 This build is the project's own work under the GNU GPL, version 3 or later (LICENSE.txt). The game,

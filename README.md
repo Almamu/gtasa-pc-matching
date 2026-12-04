@@ -263,8 +263,8 @@ until a draft is published) with the run's artifacts: check it, then delete it (
   themselves; IDA asks for it when the exe is opened (or File, Load file, PDB file). It has types, statics and line
   numbers; the sources are this repository at the tag.
 - **Linux, gdb:** unpack the `-debug` tarball over the main one, so `gta_sa.debug` is beside `gta_sa`; gdb follows the
-  binary's `.gnu_debuglink` to it (`gdb --args ./gta_sa --data <the game's folder>`, then `directory <a checkout at the
-  tag>` for the sources). The binary keeps its symbol table, so a backtrace has function names without it.
+  binary's `.gnu_debuglink` to it (`gdb --args ./gta_sa --data <the game's folder>`; for the sources, `set
+  substitute-path /__w/gtasa-pc-matching/gtasa-pc-matching <a checkout at the tag>`, the CI container's folder). The binary keeps its symbol table, so a backtrace has function names without it.
 - **macOS, lldb:** unzip the dSYM next to the `.app` (Spotlight indexes it, and lldb finds it by UUID), or `lldb
   gtasa-pc.app/Contents/MacOS/gtasa-pc` then `add-dsym gtasa-pc.app.dSYM`. Crash reports symbolicate against it
   (`atos -o gtasa-pc.app.dSYM/Contents/Resources/DWARF/gtasa-pc -arch arm64 -l <load address> <address>`).
