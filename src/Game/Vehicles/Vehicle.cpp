@@ -1064,12 +1064,12 @@ float CVehicle::ProcessWheelRotation(tWheelState WheelState, const CVector &vecF
 // A fix of PC's own frame-rate dependence (#4952, GTA_FIXES: docs/decompiling.md). Off the gas and off the brake,
 // ProcessWheel and ProcessBikeWheel slow each wheel by a rolling friction (m_fWheelFriction over the mass) that PC
 // takes once a frame, not once a time step as the brakes' fBrakeDeceleration and the tyres' fAdhesiveLimit are. So the
-// faster the frame rate, the harder a coasting vehicle slows: an NRG-500's rolling friction alone takes 2.7 m/s off it
-// each second at 30 fps, 5.4 at 60 and 27 at 300. A frame shorter than some 1.2 ms (860 fps) on
-// tarmac makes the per-frame friction more than the time step's grip: the wheel is taken as locked and slows the bike
-// by all the grip it has. Here the friction goes with the time step, as it is at 30 fps (PC's frame limiter,
-// RsGlobal.maxFPS: a time step of 50/30), so at 30 fps nothing changes
-static const float ROLLING_FRICTION_PER_TIME_STEP = 30.0f / 50.0f;
+// faster the frame rate, the harder a coasting vehicle slows: an NRG-500's rolling friction alone takes 2.25 m/s off
+// it each second at 25 fps, 5.4 at 60 and 27 at 300. A frame shorter than some 1.2 ms (860 fps) on tarmac makes the
+// per-frame friction more than the time step's grip: the wheel is taken as locked and slows the bike by all the grip
+// it has. Here the friction goes with the time step, as it is at 25 fps (2.0 of time step, PC's frame limiter's real
+// rate, as #4799's rain and #4850's doors), so at 25 fps nothing changes
+static const float ROLLING_FRICTION_PER_TIME_STEP = 25.0f / 50.0f;
 #endif
 
 void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
