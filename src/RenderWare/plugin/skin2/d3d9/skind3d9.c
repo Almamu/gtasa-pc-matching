@@ -542,7 +542,7 @@ _rwSkinD3D9AtomicAllInOneNode(RxPipelineNode *self, const RxPipelineNodeParam *p
     while (0)
 
 /* The constants the skinning vertex shader takes: the transform, the lights, then the bone matrices */
-static RwV4d _rpD3D9SkinVertexShaderConstants[128];
+static RwV4d _rpD3D9SkinVertexShaderConstants[128]; /* the skin shader's constant registers */
 
 /* (rwcol2, 2026-11-15) Matches skind3d9.obj. The gap was an interference, not a priority: with `rle` set once ahead
    of a do/while over a copy of numRLE, rle's range (prio 120, eax) began in the loop's preheader ahead of the hoisted
