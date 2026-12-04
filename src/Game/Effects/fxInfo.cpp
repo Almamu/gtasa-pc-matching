@@ -7,6 +7,11 @@
 // the original's file works out Camera.h's constants at startup (84b610, #383)
 #include "../Core/Camera.h"
 
+// The numbers left bare in this file (#4452): each info's m_numAttribs is how many keyed values it has, and values[]'s
+// subscripts are those values in order (as the info's fields are set from them); 105 is an effects.fxp version, like
+// fxLoad.cpp's (the format's own numbers); the defaults (white, 0.1 sizes) and the per-step scales are one-off values
+// Android writes as literals too.
+
 // The dot product works each difference out again (cl reuses ab's x from its stored copy, as the original does).
 void FindClosestPtOnLine(RwV3d *res, RwV3d *lineA, RwV3d *lineB, RwV3d *pt)
 {

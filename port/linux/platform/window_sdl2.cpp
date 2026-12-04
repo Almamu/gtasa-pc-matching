@@ -1278,6 +1278,10 @@ void *PortWindowGLGetProcAddress(const char *name) { return SDL_GL_GetProcAddres
 // in a build with the Vulkan backend, the Vulkan renderer's (render_check_vulkan.cpp, #4718)
 int PortWindowRenderCheck()
 {
+#if defined(GTASA_PORT_METAL)
+    // macOS: Metal's (render_check_metal.mm), its only renderer
+    return PortWindowMetalRenderCheck();
+#endif
 #if defined(GTASA_PORT_VULKAN)
     const char *renderer = getenv("GTASA_RENDERER");
     if (renderer && strcmp(renderer, "vulkan") == 0) {

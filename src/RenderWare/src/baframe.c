@@ -12,7 +12,7 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/baframe
 /* Android's (sizeof(RwFrame) is the original's 0xa4): the first of the file's .data (8e2270) */
 RwPluginRegistry frameTKList = {sizeof(RwFrame), sizeof(RwFrame), 0, 0, NULL, NULL};
 
-static RwInt32 _rwFrameFreeListBlockSize = 50;
+static RwInt32 _rwFrameFreeListBlockSize = 50; /* a free list's default block size */
 static RwInt32 _rwFrameFreeListPreallocBlocks = 1;
 
 static RwModuleInfo frameModule;
@@ -504,7 +504,7 @@ RwFrame *RwFrameForAllObjects(RwFrame *frame, RwObjectCallBack callBack, void *d
 
 RwInt32 _rwFrameSetStaticPluginsSize(RwInt32 size)
 {
-    size = (size + 3) & ~3;
+    size = (size + 3) & ~3; /* rounded up to 4 bytes */
 
     return _rwPluginRegistrySetStaticPluginsSize(&frameTKList, size);
 }

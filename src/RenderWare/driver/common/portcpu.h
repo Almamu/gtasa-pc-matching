@@ -25,7 +25,7 @@
 static __inline int _rwPortCPUID(unsigned int leaf, unsigned int regs[4])
 {
 #if defined(RWPORTCPU_MSVC)
-    int info[4];
+    int info[4]; /* EAX, EBX, ECX and EDX */
 
     __cpuid(info, (int)(leaf & 0x80000000));
     if ((unsigned int)info[0] >= leaf)
