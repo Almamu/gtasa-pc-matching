@@ -613,7 +613,7 @@ _rwD3D9RenderStateOpen(void)
         _RwD3D9StateCache.stage[stage].texAddressU = rwTEXTUREADDRESSWRAP;
         _RwD3D9StateCache.stage[stage].texAddressV = rwTEXTUREADDRESSWRAP;
 
-        RwD3D9SetSamplerState(stage, D3DSAMP_BORDERCOLOR, 0xff000000);
+        RwD3D9SetSamplerState(stage, D3DSAMP_BORDERCOLOR, 0xff000000); /* opaque black */
         _RwD3D9StateCache.stage[stage].borderColor = 0xff000000;
 
         _RwD3D9StateCache.stage[stage].maxAnisotropy = 1;

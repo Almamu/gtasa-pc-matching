@@ -73,6 +73,9 @@ const float CPedGroupMembership::ms_fPlayerGroupMaxSeparation = 120.0f;
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's PedGroup.cpp has 22 of their 22 values as literals too, and no name is
 // known for them, so they stay numbers (#4452).
+// The bare ints: the member subscripts in CPedGroupIntelligence::Process are the members 0 to 7 written out one by
+// one, and the rest are task arguments (durations in milliseconds, wander directions out of 8, the passenger wait's
+// count) and random chances, each used once and written as literals by Android too.
 
 CPedGroupMembership::CPedGroupMembership()
 {
@@ -2306,12 +2309,12 @@ CTaskAllocator *CGroupEventHandler::ComputeHassleThreatResponse(CPedGroup *pPedG
             {
                 if (bBeAggressive)
                 {
-                    CTaskGangHasslePed task(pThreatPed, 2, 12000, 20000);
+                    CTaskGangHasslePed task(pThreatPed, GANG_HASSLE_ATTACK, 12000, 20000);
                     pIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
                 }
                 else
                 {
-                    CTaskGangHasslePed task(pThreatPed, 1, 12000, 20000);
+                    CTaskGangHasslePed task(pThreatPed, GANG_HASSLE_ABUSE, 12000, 20000);
                     pIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
                 }
             }
@@ -2337,7 +2340,7 @@ CTaskAllocator *CGroupEventHandler::ComputeHassleSexyPedResponse(CPedGroup *pPed
             CPed *pMember = membership.GetMember(i);
             if (pMember)
             {
-                CTaskGangHasslePed task(pSexyPed, 0, 8000, 12000);
+                CTaskGangHasslePed task(pSexyPed, GANG_HASSLE_EYE_UP, 8000, 12000);
                 pIntelligence->SetEventResponseTask(pMember, true, task, false, CTaskSimpleNone(), -1);
             }
         }

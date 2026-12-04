@@ -6,7 +6,7 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/plugin/ma
 
 /* The rest of rpmatfx.c is still in asm (#382) */
 
-static RwInt32 _rpMatFXMaterialDataFreeListBlockSize = 128;
+static RwInt32 _rpMatFXMaterialDataFreeListBlockSize = 128; /* a free list's default block size */
 static RwInt32 _rpMatFXMaterialDataFreeListPreallocBlocks = 1;
 
 void RpMatFXMaterialDataSetFreeListCreateParams(RwInt32 blockSize, RwInt32 numBlocksToPrealloc)

@@ -15,7 +15,7 @@ static const char rcsid[] = "@@@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/baras
 /* Android's (sizeof(RwRaster) is the original's 0x34): the first of the file's .data (8e2518) */
 RwPluginRegistry rasterTKList = {sizeof(RwRaster), sizeof(RwRaster), 0, 0, NULL, NULL};
 
-static RwInt32 _rwRasterFreeListBlockSize = 128;
+static RwInt32 _rwRasterFreeListBlockSize = 128; /* a free list's default block size */
 static RwInt32 _rwRasterFreeListPreallocBlocks = 1;
 static RwFreeList _rwRasterFreeList;
 

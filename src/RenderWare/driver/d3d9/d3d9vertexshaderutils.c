@@ -503,7 +503,7 @@ _rwD3D9VSGetRadiusInLocalSpace(RwReal radiusWorldSpace, RwReal *radiusLocalSpace
         }
 
         /* 1/sqrt(3) each, a unit vector */
-        vector.x = 0.577350259f;
+        vector.x = 0.577350259f; /* 1 / sqrt(3): a unit diagonal */
         vector.y = 0.577350259f;
         vector.z = 0.577350259f;
 
