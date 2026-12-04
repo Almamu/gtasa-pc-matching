@@ -3604,6 +3604,12 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
             gtaTranslateShiftKey(&ck, TRUE);
         }
 
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): the system keys go on to DefWindowProcA too, so Alt+F4 closes the
+        // game. PC kept every key message from Windows, so Alt+F4 never became WM_CLOSE
+        if (message == WM_SYSKEYDOWN)
+            break;
+#endif
         return 0;
     }
 
@@ -3622,6 +3628,11 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
             gtaTranslateShiftKey(&ck, FALSE);
         }
 
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): to DefWindowProcA, as WM_SYSKEYDOWN above
+        if (message == WM_SYSKEYUP)
+            break;
+#endif
         return 0;
     }
 

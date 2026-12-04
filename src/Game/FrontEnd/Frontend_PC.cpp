@@ -1106,9 +1106,17 @@ void CMenuManager::CheckCodesForControls(int WhereInputHasCameFrom)
             AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_ERROR, 0.0f, 1.0f);
             EscapeKeyPressed = true;
         }
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): Num5 can be bound, as the 1.01 patch allows. The 1.0 exe refused it
+        // here, though the key is read and named like the other numpad keys (CControllerConfigManager, gtaTranslateKey)
+        else if (*pControlEdit == 0 || *pControlEdit == rsF1 || *pControlEdit == rsF2 || *pControlEdit == rsF3 ||
+                 *pControlEdit == rsF9 || *pControlEdit == rsLEFT_WINDOW_KEY || *pControlEdit == rsRIGHT_WINDOW_KEY ||
+                 *pControlEdit == rsRALT)
+#else
         else if (*pControlEdit == 0 || *pControlEdit == rsF1 || *pControlEdit == rsF2 || *pControlEdit == rsF3 ||
                  *pControlEdit == rsF9 || *pControlEdit == rsLEFT_WINDOW_KEY || *pControlEdit == rsNUMPAD_FIVE ||
                  *pControlEdit == rsRIGHT_WINDOW_KEY || *pControlEdit == rsRALT)
+#endif
         {
             AudioEngine.ReportFrontendAudioEvent(AUDIO_EVENT_FRONTEND_ERROR, 0.0f, 1.0f);
             RestrictedKeyPressed = true;

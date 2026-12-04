@@ -1975,6 +1975,14 @@ void CPad::UpdatePads()
     Pads[0].UpdateMouse();
     CapturePad(0);
 
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): the keyboard's new state is taken before the pads read it. PC took it
+    // after them (#else below), so AffectPadFromKeyBoard saw the keys of the frame before and every key press reached
+    // the game one frame late
+    OldKeyState = NewKeyState;
+    NewKeyState = TempKeyState;
+#endif
+
     ControlsManager.ClearSimButtonPressCheckers();
     ControlsManager.AffectPadFromKeyBoard();
     ControlsManager.AffectPadFromMouse();
@@ -1982,8 +1990,10 @@ void CPad::UpdatePads()
     Pads[0].Update(0);
     Pads[1].Update(1);
 
+#if !defined(GTA_FIXES)
     OldKeyState = NewKeyState;
     NewKeyState = TempKeyState;
+#endif
 }
 
 void CPad::FixPadsAfterSave()
