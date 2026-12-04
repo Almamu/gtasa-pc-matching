@@ -290,7 +290,12 @@ bool CQuadBike::ProcessAI(uint32 &nProcContFlags)
             {
                 float fStickX = pPad->GetSteeringLeftRight() * (1.0f / PAD_STICK_RANGE);
 
+#if defined(GTA_FIXES)
+                // Fix from SilentPatch (MIT, by Silent): only with Steer with Mouse on, as in CAutomobile::ProcessAI
+                if (CVehicle::m_bEnableMouseSteering && CMaths::Abs(fStickX) < 0.05f)
+#else
                 if (CCamera::m_bUseMouse3rdPerson && CMaths::Abs(fStickX) < 0.05f)
+#endif
                 {
                     fStickX =
                         CMaths::Min(1.5f, CMaths::Max(-1.5f, pPad->GetAmountMouseMoved().x * QUAD_INAIR_MOUSE_MULT));

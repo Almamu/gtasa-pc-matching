@@ -3183,7 +3183,15 @@ void CTaskSimpleJetPack::ProcessControlInput(CPlayerPed *pPlayerPed)
         }
     }
 
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): hovering on the keyboard and mouse. The pad hovers with look behind (both
+    // look buttons) in the branch below, but with the mouse camera this branch was always taken in the air, so the
+    // keyboard had no way to hover. Holding look behind (next and previous weapon, Q and E by default) now hovers there
+    // too
+    if (CCamera::m_bUseMouse3rdPerson && !pPlayerPed->GetIsStanding() && !pPad->GetLookBehindForCar())
+#else
     if (CCamera::m_bUseMouse3rdPerson && !pPlayerPed->GetIsStanding())
+#endif
     {
         m_nThrustStop = 0;
         if (pPad->GetBrake())

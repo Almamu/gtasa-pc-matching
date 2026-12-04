@@ -3958,8 +3958,15 @@ bool CAutomobile::ProcessAI(uint32 &nProcContFlags)
             float fStickY = pPad->GetSteeringUpDown() / PAD_STICK_RANGE;
 
             // PC's: the mouse when it's on for the camera, where Android asks CHID for a keyboard
+#if defined(GTA_FIXES)
+            // Fix from SilentPatch (MIT, by Silent): the mouse turns the car in the air only with Steer with Mouse on.
+            // PC tested the mouse camera instead, so with the option off a mouse moved to look around in a jump
+            // rotated the car
+            if (CVehicle::m_bEnableMouseSteering && CMaths::Abs(fStickX) < 0.05f && CMaths::Abs(fStickY) < 0.05f)
+#else
             if (CCamera::m_bUseMouse3rdPerson && CMaths::Abs(fStickX) < 0.05f &&
                 CMaths::Abs(fStickY) < 0.05f)
+#endif
             {
                 fStickX = CMaths::Min(1.5f, CMaths::Max(-1.5f, pPad->GetAmountMouseMoved().x * CAR_INAIR_MOUSE_MULT));
                 fStickY = CMaths::Min(1.5f, CMaths::Max(-1.5f, pPad->GetAmountMouseMoved().y * CAR_INAIR_MOUSE_MULT));
