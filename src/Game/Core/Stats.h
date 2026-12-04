@@ -14,6 +14,8 @@ class CVehicle;
 #define STAT_CAPPED_MAX 1000.0f  // real name unknown
 // the stat messages stat_msg.dat can hold (StatMessage)
 #define MAX_STAT_MESSAGES 128  // real name unknown
+// TimesMissionAttempted's entries, by mission number
+#define NUM_STAT_MISSIONS 100  // real name unknown
 
 // The float stats' indices, from the DWARF: an anonymous enum in the original's Stats.h (line 62)
 enum
@@ -487,9 +489,12 @@ public:
     static float StatTypesFloat[MAX_FLOAT_STATS];
     static Int32 StatTypesInt[MAX_INT_STATS];
     static float StatReactionValue[MAX_REACTION_STATS];
+    // [32] is PEDTYPE_LAST_PEDTYPE and [14] NUM_RADIO_STATIONS, from headers this one doesn't include (Stats.cpp's
+    // definitions use the names)
     static UInt32 PedsKilledOfThisType[32];
     static Int32 FavoriteRadioStationList[14];
-    static Int32 TimesMissionAttempted[100];
+    static Int32 TimesMissionAttempted[NUM_STAT_MISSIONS];
+    // the next six have no users in PC's code: their sizes are the original's, with no meaning known
     static Int32 FavouriteVehicle[100];
     static Int32 FavouriteWeapon[57];
     static float MoneySpent[4];
