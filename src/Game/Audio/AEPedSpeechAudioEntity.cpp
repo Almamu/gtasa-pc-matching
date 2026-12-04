@@ -592,6 +592,37 @@ Int16 CAEPedSpeechAudioEntity::GetAudioPedType(char *pString)
     return -1;
 }
 
+#if defined(GTA_FIXES)
+// Fix from SilentPatch (MIT, by Silent): lines filed under the wrong context in the pedestrians' speech table. VBFYST2's
+// lines are under four misspelt contexts no code asks for (CONTEXT_GEN_CHA, RUN_FROM_FIGH, SAVE, SHOCKE, next to CHAT,
+// RUN_FROM_FIGHT, SAVED, SHOCKED), and VWMOTR1's being-mugged lines under MUGGING (a mugger's) instead of MUGGED. Each
+// is moved where the game looks, for any voice that has lines in the first context and none in the second, as
+// SilentPatch does (idempotent: StaticInitialise may run again)
+static void MoveGenSpeechContext(int32 Voice, int32 From, int32 To)
+{
+    if (gGenSpeechLookup[From][Voice][0] != 255 && gGenSpeechLookup[From][Voice][1] != 255 &&
+        gGenSpeechLookup[To][Voice][0] == 255 && gGenSpeechLookup[To][Voice][1] == 255)
+    {
+        gGenSpeechLookup[To][Voice][0] = gGenSpeechLookup[From][Voice][0];
+        gGenSpeechLookup[To][Voice][1] = gGenSpeechLookup[From][Voice][1];
+        gGenSpeechLookup[From][Voice][0] = 255;
+        gGenSpeechLookup[From][Voice][1] = 255;
+    }
+}
+
+void CAEPedSpeechAudioEntity::FixSpeechLookups()
+{
+    for (int32 i = 0; i < VOICE_GEN_END; i++)
+    {
+        MoveGenSpeechContext(i, CONTEXT_GEN_CHA, CONTEXT_GEN_CHAT);
+        MoveGenSpeechContext(i, CONTEXT_GEN_RUN_FROM_FIGH, CONTEXT_GEN_RUN_FROM_FIGHT);
+        MoveGenSpeechContext(i, CONTEXT_GEN_SAVE, CONTEXT_GEN_SAVED);
+        MoveGenSpeechContext(i, CONTEXT_GEN_SHOCKE, CONTEXT_GEN_SHOCKED);
+    }
+    MoveGenSpeechContext(VOICE_GEN_VWMOTR1, CONTEXT_GEN_MUGGING, CONTEXT_GEN_MUGGED);
+}
+#endif
+
 Int16 CAEPedSpeechAudioEntity::GetVoice(char *pString, Int16 AudioPedType)
 {
     switch (AudioPedType)
@@ -602,6 +633,16 @@ Int16 CAEPedSpeechAudioEntity::GetVoice(char *pString, Int16 AudioPedType)
             if (!strcmp(pString, gGenSpeechVoiceLookup[i]))
                 return i;
         }
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): peds.ide and this table spell two voices differently, so the models
+        // had none and never spoke: BMYPIMP's VOICE_GEN_BMYPI is VOICE_GEN_BYMPI here (the model's name has BMY), and
+        // WMYSGRD's VOICE_GEN_WMYSGRAD is VOICE_GEN_WMYSGRD here (as its sound bank, SPC_GA_WMYSGRD). Either spelling
+        // finds the voice
+        if (!strcmp(pString, "VOICE_GEN_BMYPI"))
+            return VOICE_GEN_BYMPI;
+        if (!strcmp(pString, "VOICE_GEN_WMYSGRAD"))
+            return VOICE_GEN_WMYSGRD;
+#endif
         return -1;
     case PED_TYPE_EMG:
         for (int i = 0; i < VOICE_EMG_END; i++)
