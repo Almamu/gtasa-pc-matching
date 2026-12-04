@@ -2610,7 +2610,20 @@ void CMirrors::BeforeMainRender()
             RwCameraClear(Scene.camera, &ClearColor, rwCAMERACLEARIMAGE | rwCAMERACLEARZ);
 
         if (!RsCameraBeginUpdate(Scene.camera))
+        {
+#if defined(GTA_FIXES)
+            // Fix from SilentPatch (MIT, by Silent): the camera gets its own rasters and position back when its update
+            // can't begin (the game minimised next to a mirror, or a mirror raster that couldn't be made). PC returns
+            // with the mirror's rasters still on Scene.camera and the camera set up for the mirror, so the frame is
+            // drawn into the mirror's buffer and, once the device is restored, CMirrors::Init destroys the rasters the
+            // camera still holds (the crash)
+            RwCameraSetRaster(Scene.camera, OldRaster);
+            RwCameraSetZRaster(Scene.camera, OldZRaster);
+
+            TheCamera.RestoreCameraAfterMirror();
+#endif
             return;
+        }
         {
             bRenderingReflection = true;
             DefinedState();
