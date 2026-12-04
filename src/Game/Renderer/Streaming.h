@@ -44,6 +44,15 @@ enum
 // it keeps streamed in for the zone (ms_pedsLoaded). Real names unknown: Android has the literals
 #define NUM_STREAMING_FILES 8  // real name unknown
 #define MAX_PEDS_LOADED 8  // real name unknown
+// the image start offsets and sizes CStreaming keeps (ms_imageOffsets, ms_imageSizes)
+#define NUM_STREAMING_IMAGES 6  // real name unknown
+// what CStreaming::Init sets up (Android has the literals): ms_pExtraObjectsDir's entries, the memory streaming may use
+// and the vehicles it keeps loaded (stream.ini's memory and vehicles lines set them after), and ms_rwObjectInstances'
+// links
+#define EXTRA_OBJECTS_DIR_SIZE 550  // real name unknown
+#define STREAMING_DEFAULT_MEMORY (50 * 1024 * 1024)  // real name unknown
+#define STREAMING_DEFAULT_VEHICLES_LOADED 22  // real name unknown
+#define NUM_RW_OBJECT_INSTANCES 1000  // real name unknown
 
 // CStreamingInfo::m_status: the DWARF's anonymous enum of Streaming.h
 enum
@@ -301,8 +310,8 @@ private:
 public:
     static CStreamingInfo ms_aInfoForModel[NUM_RESOURCE_IDS];
 private:
-    static uint32 ms_imageOffsets[6];
-    static uint32 ms_imageSizes[6];
+    static uint32 ms_imageOffsets[NUM_STREAMING_IMAGES];
+    static uint32 ms_imageSizes[NUM_STREAMING_IMAGES];
     static uint32 ms_interiorImageOffsets[2];
     static uint32 ms_imageSize;
     static uint32 ms_lastImageRead;

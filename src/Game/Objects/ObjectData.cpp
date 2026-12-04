@@ -58,7 +58,7 @@ void CObjectData::SetObjectData(int32 nModelIndex, CObject &obj)
     }
     else
     {
-        obj.m_pObjectInfo = &ms_aObjectInfo[0];
+        obj.m_pObjectInfo = &ms_aObjectInfo[OBJECT_INFO_DEFAULT];
         obj.m_fMass = OBJECT_INFINITE_MASS;  // not SetMass: the original inlines no SetMass here (its DWARF)
         obj.SetTurnMass(OBJECT_INFINITE_MASS);
         obj.m_nPhysicalFlags.bInfiniteMass = true;
