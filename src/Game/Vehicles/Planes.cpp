@@ -1629,8 +1629,19 @@ void CPlane::FindPlaneCreationCoors(CVector *pCoors, CVector *pTargetCoors, floa
         CColBox NotUsed;
         CColSphere Sphere;
         Sphere.Set(15.0f, *pCoors, 0, 0, COL_LIGHTING_FULL);
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): CheckCameraCollisionBuildings takes a sector's numbers, as
+        // CCollision::BuildCacheOfCameraCollision gives them, and PC passes the plane's position, which
+        // CWorld::GetSector clamps to the map's edge sectors: the 15 m sphere was never tested against the buildings
+        // around the plane, so it could be made inside one and crash at once
+        if (CWorld::GetIsLineOfSightClear(*pCoors, VecEnd, true, false, false, false, false, false, false) &&
+            !CCollision::CheckCameraCollisionBuildings((int32)SECTOR_FROM_COORD(pCoors->x),
+                                                       (int32)SECTOR_FROM_COORD(pCoors->y), &NotUsed, &Sphere, &Sphere,
+                                                       &Sphere))
+#else
         if (CWorld::GetIsLineOfSightClear(*pCoors, VecEnd, true, false, false, false, false, false, false) &&
             !CCollision::CheckCameraCollisionBuildings(pCoors->x, pCoors->y, &NotUsed, &Sphere, &Sphere, &Sphere))
+#endif
             bClearRun = true;
         else
             IncreasedHeight += PLANE_CREATE_HEIGHT_STEP;

@@ -60,6 +60,17 @@ struct EntityInfo
 // (unconfirmed).
 #define LOD_SECTOR_TO_WORLD(n) (((n) - 15) * 200.0f)
 // WORLD_TO_SECTOR and WORLD_TO_LOD_SECTOR, the frustum triangles' conversions, are in World.h.
+// The frustum scans' points (Android has the literals): 0 is the camera, 1 to 4 the far plane's corners (top left, top
+// right, bottom right, bottom left), 5, 6, 9 and 10 the same corners at SECTOR_SCAN_DIST, and 7, 8, 11 and 12 those
+// at a fifth of the width and height (ScanWorld works them out, nothing reads them). frustumTri is the polygon
+// CWorldScan::ScanWorld fills, given with its number of points: the camera and two or four corners.
+#define NUM_FRUSTUM_POINTS 13  // real name unknown
+// how far the sector scans reach: ScanWorld's near scan (its LOD sector scan covers the whole far plane), and the far
+// clip RequestObjectsInFrustum and GetObjectsInFrustum set
+#define SECTOR_SCAN_DIST 300.0f  // real name unknown
+// ConstructPtrList's lists in PC_Scratch: the sector's buildings, the repeat sector's objects, vehicles and peds, and
+// the sector's dummies
+#define NUM_SCAN_LISTS 5  // real name unknown
 // RequestObjectsInDirection's heading conversion is Maths.h's RADTODEG: libGTASA's row 2467:34 puts the multiply and
 // the divide in one column, and the + 180.0f at a column of its own (was `heading * 180.0f / PI`)
 
@@ -245,6 +256,7 @@ void CRenderer::RenderEverythingBarRoads()
     RwRenderStateSet(rwRENDERSTATEVERTEXALPHAENABLE, (void *)TRUE);
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLBACK);
 
+    // a stricter alpha test outdoors, and a looser one below with the micro uzi (one-off references, no names known)
     if (CGame::currArea == AREA_MAIN_MAP)
         RwRenderStateSet(rwRENDERSTATEALPHATESTFUNCTIONREF, (void *)140);
 
@@ -604,7 +616,7 @@ void CRenderer::ScanWorld()
     static CVector oldCameraView;
     const RwV2d *pVw = RwCameraGetViewWindow(TheCamera.m_pRwCamera);
     float farPlane = RwCameraGetFarClipPlane((RwCamera *)TheCamera);
-    RwV3d frustumPoints[13] = {
+    RwV3d frustumPoints[NUM_FRUSTUM_POINTS] = {
         {0.0f, 0.0f, 0.0f},
         {-pVw->x * farPlane, pVw->y * farPlane, farPlane},
         {pVw->x * farPlane, pVw->y * farPlane, farPlane},
@@ -635,16 +647,16 @@ void CRenderer::ScanWorld()
     oldCameraPosn = TheCamera.GetPosition();
     oldCameraView = TheCamera.m_cameraMatrix.GetForward();
 
-    frustumPoints[5] = CVector(frustumPoints[1]) * 300.0f / farPlane;
-    frustumPoints[6] = CVector(frustumPoints[2]) * 300.0f / farPlane;
+    frustumPoints[5] = CVector(frustumPoints[1]) * SECTOR_SCAN_DIST / farPlane;
+    frustumPoints[6] = CVector(frustumPoints[2]) * SECTOR_SCAN_DIST / farPlane;
     frustumPoints[7] = frustumPoints[5];
     frustumPoints[8] = frustumPoints[6];
     frustumPoints[7].x *= 0.2f;
     frustumPoints[8].x *= 0.2f;
     frustumPoints[7].y *= 0.2f;
     frustumPoints[8].y *= 0.2f;
-    frustumPoints[9] = CVector(frustumPoints[3]) * 300.0f / farPlane;
-    frustumPoints[10] = CVector(frustumPoints[4]) * 300.0f / farPlane;
+    frustumPoints[9] = CVector(frustumPoints[3]) * SECTOR_SCAN_DIST / farPlane;
+    frustumPoints[10] = CVector(frustumPoints[4]) * SECTOR_SCAN_DIST / farPlane;
     frustumPoints[11] = frustumPoints[9];
     frustumPoints[12] = frustumPoints[10];
     frustumPoints[11].x *= 0.2f;
@@ -652,7 +664,7 @@ void CRenderer::ScanWorld()
     frustumPoints[11].y *= 0.2f;
     frustumPoints[12].y *= 0.2f;
 
-    RwV3dTransformPoints(frustumPoints, frustumPoints, 13, pMatrix);
+    RwV3dTransformPoints(frustumPoints, frustumPoints, NUM_FRUSTUM_POINTS, pMatrix);
 
     m_loadingPriority = false;
 
@@ -760,13 +772,13 @@ CRenderer::VisibilityState CRenderer::SetupMapEntityVisibility(CEntity *pEntity,
             return ENTITY_INVISIBLE;
         if (pEntity->GetIsOnScreen() && !pEntity->IsEntityOccluded())
         {
-            if (pModelInfo->GetAlpha() != 255)
+            if (pModelInfo->GetAlpha() != MI_ALPHA_OPAQUE)
                 pEntity->m_nFlags.bDistanceFade = true;
             else
                 pEntity->m_nFlags.bDistanceFade = false;
             if (pLod)
             {
-                if (pModelInfo->GetAlpha() == 255)
+                if (pModelInfo->GetAlpha() == MI_ALPHA_OPAQUE)
                     pLod->AddLodChildRendered();
                 if (pLod->GetNumLodChildren() > 1)
                 {
@@ -779,7 +791,7 @@ CRenderer::VisibilityState CRenderer::SetupMapEntityVisibility(CEntity *pEntity,
         else
         {
             if (!pModelInfo->GetHasBeenPreRendered())
-                pModelInfo->SetAlpha(255);
+                pModelInfo->SetAlpha(MI_ALPHA_OPAQUE);
             pModelInfo->SetHasBeenPreRendered(false);
             return ENTITY_OFFSCREEN;
         }
@@ -812,7 +824,7 @@ CRenderer::VisibilityState CRenderer::SetupMapEntityVisibility(CEntity *pEntity,
         else
         {
             if (!pModelInfo->GetHasBeenPreRendered())
-                pModelInfo->SetAlpha(255);
+                pModelInfo->SetAlpha(MI_ALPHA_OPAQUE);
             pModelInfo->SetHasBeenPreRendered(false);
             return ENTITY_INVISIBLE;
         }
@@ -908,7 +920,7 @@ CRenderer::VisibilityState CRenderer::SetupEntityVisibility(CEntity *pEntity, fl
         else
         {
             if (otherModel != -1 && CModelInfo::GetModelInfo(otherModel)->GetRwObject())
-                pModelInfo->SetAlpha(255);
+                pModelInfo->SetAlpha(MI_ALPHA_OPAQUE);
         }
     }
     else if (pEntity->m_nFlags.bDontStream)
@@ -977,7 +989,7 @@ CRenderer::VisibilityState CRenderer::SetupBigBuildingVisibility(CEntity *pEntit
         else
         {
             if (otherModel != -1 && CModelInfo::GetModelInfo(otherModel)->GetRwObject())
-                pModelInfo->SetAlpha(255);
+                pModelInfo->SetAlpha(MI_ALPHA_OPAQUE);
         }
     }
     else if (pModelInfo->GetModelType() == MI_TYPE_VEHICLE)
@@ -1012,7 +1024,7 @@ CRenderer::VisibilityState CRenderer::SetupBigBuildingVisibility(CEntity *pEntit
     VisibilityState rt = SetupMapEntityVisibility(pEntity, pModelInfo, dist, doStream);
     if (rt == ENTITY_VISIBLE && pEntity->GetNumLodChildren() > 1)
     {
-        if (pLod && pModelInfo->GetAlpha() == 255)
+        if (pLod && pModelInfo->GetAlpha() == MI_ALPHA_OPAQUE)
             pLod->AddLodChildRendered();
         AddToLodRenderList(pEntity, dist);
         return ENTITY_INVISIBLE;
@@ -1054,13 +1066,14 @@ void CRenderer::ConstructPtrList(Int32 BlockX, Int32 BlockY)
 
 void CRenderer::ScanSectorList(Int32 BlockX, Int32 BlockY)
 {
-    int32 i = 5;
+    int32 i = NUM_SCAN_LISTS;
     float DiffX, DiffY;
     VisibilityState visState;
     CPtrNode *pNode;
     float distance;
     bool bPrioritySector = false;
 
+    // WORLD_TO_SECTOR backwards, and half a sector on: the sector's centre
     float sectorCentreX = (BlockX - 60) * 50.0f + 25.0f;
     float sectorCentreY = (BlockY - 60) * 50.0f + 25.0f;
     float diffX = sectorCentreX - ms_vecCameraPosition.x;
@@ -1253,7 +1266,7 @@ void CRenderer::RequestObjectsInFrustum(RwMatrix *pMatrix, int32 flags)
 {
     const RwV2d *pVw = &TheCamera.m_pRwCamera->viewWindow;
     float farPlane = RwCameraGetFarClipPlane((RwCamera *)TheCamera);
-    RwV3d frustumPoints[13] = {
+    RwV3d frustumPoints[NUM_FRUSTUM_POINTS] = {
         {0.0f, 0.0f, 0.0f},
         {-pVw->x * farPlane, pVw->y * farPlane, farPlane},
         {pVw->x * farPlane, pVw->y * farPlane, farPlane},
@@ -1271,21 +1284,21 @@ void CRenderer::RequestObjectsInFrustum(RwMatrix *pMatrix, int32 flags)
     }
 
     ms_vecCameraPosition = *(CVector *)&pMatrix->pos;
-    ms_fFarClipPlane = 300.0f;
+    ms_fFarClipPlane = SECTOR_SCAN_DIST;
     gStreamingFlags = flags;
 
     if (pMatrix->at.z <= 0.0f)
     {
-        *(CVector *)&frustumPoints[5] = CVector(frustumPoints[1]) * 300.0f / farPlane;
-        *(CVector *)&frustumPoints[6] = CVector(frustumPoints[2]) * 300.0f / farPlane;
+        *(CVector *)&frustumPoints[5] = CVector(frustumPoints[1]) * SECTOR_SCAN_DIST / farPlane;
+        *(CVector *)&frustumPoints[6] = CVector(frustumPoints[2]) * SECTOR_SCAN_DIST / farPlane;
     }
     else
     {
-        *(CVector *)&frustumPoints[5] = CVector(frustumPoints[4]) * 300.0f / farPlane;
-        *(CVector *)&frustumPoints[6] = CVector(frustumPoints[3]) * 300.0f / farPlane;
+        *(CVector *)&frustumPoints[5] = CVector(frustumPoints[4]) * SECTOR_SCAN_DIST / farPlane;
+        *(CVector *)&frustumPoints[6] = CVector(frustumPoints[3]) * SECTOR_SCAN_DIST / farPlane;
     }
 
-    RwV3dTransformPoints(frustumPoints, frustumPoints, 13, pMatrix);
+    RwV3dTransformPoints(frustumPoints, frustumPoints, NUM_FRUSTUM_POINTS, pMatrix);
 
     uint32 camMode; // unused: libGTASA's DWARF declares it here (2513) with no location
 
@@ -1301,7 +1314,7 @@ void CRenderer::RequestObjectsInFrustum(RwMatrix *pMatrix, int32 flags)
 
 void CRenderer::ScanSectorList_ListModels(Int32 BlockX, Int32 BlockY)
 {
-    int32 i = 5;
+    int32 i = NUM_SCAN_LISTS;
     CPtrNode *pNode;
 
     ConstructPtrList(BlockX, BlockY);
@@ -1333,7 +1346,7 @@ void CRenderer::ScanSectorList_ListModels(Int32 BlockX, Int32 BlockY)
 
 void CRenderer::ScanSectorList_ListModelsVisible(Int32 BlockX, Int32 BlockY)
 {
-    int32 i = 5;
+    int32 i = NUM_SCAN_LISTS;
     CPtrNode *pNode;
 
     ConstructPtrList(BlockX, BlockY);
@@ -1369,7 +1382,7 @@ void CRenderer::ScanSectorList_ListModelsVisible(Int32 BlockX, Int32 BlockY)
 int32 CRenderer::GetObjectsInFrustum(CEntity **pEntityList, float farPlane, RwMatrix *pMatrix)
 {
     const RwV2d *pVw = &TheCamera.m_pRwCamera->viewWindow;
-    RwV3d frustumPoints[13] = {
+    RwV3d frustumPoints[NUM_FRUSTUM_POINTS] = {
         {0.0f, 0.0f, 0.0f},
         {-pVw->x * farPlane, pVw->y * farPlane, farPlane},
         {pVw->x * farPlane, pVw->y * farPlane, farPlane},
@@ -1393,7 +1406,7 @@ int32 CRenderer::GetObjectsInFrustum(CEntity **pEntityList, float farPlane, RwMa
         pMatrix2 = pMatrix;
 
     ms_vecCameraPosition = TheCamera.GetPosition();
-    ms_fFarClipPlane = 300.0f;
+    ms_fFarClipPlane = SECTOR_SCAN_DIST;
 
     if (pMatrix2->at.z > 0.0f)
     {
@@ -1401,7 +1414,7 @@ int32 CRenderer::GetObjectsInFrustum(CEntity **pEntityList, float farPlane, RwMa
         frustumPoints[2] = frustumPoints[3];
     }
 
-    RwV3dTransformPoints(frustumPoints, frustumPoints, 13, pMatrix2);
+    RwV3dTransformPoints(frustumPoints, frustumPoints, NUM_FRUSTUM_POINTS, pMatrix2);
 
     frustumTri[0].x = WORLD_TO_SECTOR(frustumPoints[0].x);
     frustumTri[0].y = WORLD_TO_SECTOR(frustumPoints[0].y);
@@ -1517,7 +1530,7 @@ void CRenderer::ProcessLodRenderLists()
                 if (pLod)
                 {
                     CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
-                    if (pModelInfo->GetAlpha() < 255 && pLod->CanLodChildRender() &&
+                    if (pModelInfo->GetAlpha() < MI_ALPHA_OPAQUE && pLod->CanLodChildRender() &&
                         pLod->m_nFlags.bDisplayedSuperLowLOD)
                         pLod->ResetLodRenderedCounter();
                     if (pEntity->GetRwObject() == NULL)
@@ -1560,7 +1573,7 @@ void CRenderer::ProcessLodRenderLists()
             {
                 CBaseModelInfo *pModelInfo = CModelInfo::GetModelInfo(pEntity->GetModelIndex());
                 pEntity->m_nFlags.bDisplayedSuperLowLOD = true;
-                if (pModelInfo->GetAlpha() != 255)
+                if (pModelInfo->GetAlpha() != MI_ALPHA_OPAQUE)
                     pEntity->m_nFlags.bDistanceFade = true;
                 AddEntityToRenderList(pEntity, pDoRenderList->dist);
             }

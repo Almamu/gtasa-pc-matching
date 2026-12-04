@@ -13,6 +13,10 @@
 /* The D3D9 driver's rasters and textures (d3d9raster.c, which reads d3d9rendst.h's render state cache) */
 #include "../../../driver/d3d9/d3d9raster.h"
 
+/* The numbers left in this file are the formats': an environment map's 0-1 coefficient scaled to a byte (* 255),
+   a vertex shader constant's four floats (shaderConstant[0..3]), a triangle's three corners (% 3), the vertex
+   declaration's most elements (declaration[18]) and the texture factor's opaque black (0xff000000) (#4452) */
+
 /* The pixel shaders' byte code */
 const DWORD dwBumpMapPixelShader[] = {
     0xffff0101, 0x00000042, 0xb00f0000, 0x00000042, 0xb00f0001, 0x00000005,
