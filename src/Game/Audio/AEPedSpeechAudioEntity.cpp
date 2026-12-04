@@ -41,6 +41,11 @@
 // ModelToVoice's tables, from the original's data
 #include "AEPedSpeechAudioEntityData.inl"
 
+#if defined(GTA_FIXES)
+// AddSayEvent's fallback for CJ's weather replies (SilentPatch's): GetSoundAndBankIDs takes the CD mood while it's set
+static bool s_bForceCJMoodCD = false;
+#endif
+
 // The numbers left bare in this file (#4452) are Android's literals too, with no name known: random ranges (the
 // conversation types 1-10, of which 1-4 have three exchanges, 5-8 two and 9-10 one; the first next-play times, 3 to
 // 7 s), the busy tests (every 64th frame for chat, more than 15 models requested), the moods' wanted level and the
@@ -213,6 +218,19 @@ Int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalS
     }
 
     SoundVariation = GetSoundAndBankIDs(GlobalSpeechContext, &PedTypeSpecificSpeechContext);
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): CJ's weather replies are recorded only in his CD and CF moods, and the
+    // moods' fallbacks (GetNextMoodToUse) lead to CR, never to CD, so in any other mood he said nothing. Those two
+    // replies fall back to the CD mood
+    if (SoundVariation < 0 && m_PedType == PED_TYPE_PLAYER &&
+        (GlobalSpeechContext == CONTEXT_GLOBAL_WEATHER_DISL_REPLY ||
+         GlobalSpeechContext == CONTEXT_GLOBAL_WEATHER_LIKE_REPLY))
+    {
+        s_bForceCJMoodCD = true;
+        SoundVariation = GetSoundAndBankIDs(GlobalSpeechContext, &PedTypeSpecificSpeechContext);
+        s_bForceCJMoodCD = false;
+    }
+#endif
     if (SoundVariation < 0)
         return -1;
 
@@ -1871,7 +1889,11 @@ Int16 CAEPedSpeechAudioEntity::GetSoundAndBankIDs(Int16 GlobalSpeechContext, Int
         case PED_TYPE_PLAYER:
             if (PedTypeSpecificSpeechContext > CONTEXT_PLY_END)
                 return -1;
+#if defined(GTA_FIXES)
+            MoodToUse = s_bForceCJMoodCD ? (Int16)MOOD_CD : GetCurrentCJMood();  // AddSayEvent's weather fallback
+#else
             MoodToUse = GetCurrentCJMood();
+#endif
             while (true)
             {
                 VoiceToUse = GetVoiceForMood(MoodToUse);

@@ -547,7 +547,13 @@ void CPedToPlayerConversations::Update()
                             (pPed->GetPedType() >= PEDTYPE_GANG3 && pPed->GetPedType() <= PEDTYPE_GANG10))
                             m_Topic = CGeneral::GetRandomNumberInRange(P2P_TOPIC_WHERE_YOU_FROM, NUM_P2P_TOPICS);
                         else
+#if defined(GTA_FIXES)
+                            // Fix from SilentPatch (MIT, by Silent): the range's top is exclusive, so PC's
+                            // (CAR, WEATHER) never picked the weather, and its lines were never heard
+                            m_Topic = CGeneral::GetRandomNumberInRange(P2P_TOPIC_CAR, P2P_TOPIC_WEATHER + 1);
+#else
                             m_Topic = CGeneral::GetRandomNumberInRange(P2P_TOPIC_CAR, P2P_TOPIC_WEATHER);
+#endif
 
                         if (pPed->m_PedSpeechAudioEntity.WillPedChatAboutTopic(m_Topic))
                         {
@@ -893,6 +899,13 @@ void CPedToPlayerConversations::Update()
             }
             else
             {
+#if defined(GTA_FIXES)
+                // Fix from SilentPatch (MIT, by Silent): agreeing that the weather is bad has its own reply. PC
+                // answered with the dismissal lines meant for the other topics' negative openings
+                if (m_Topic == P2P_TOPIC_WEATHER)
+                    pPlayerPed->Say(CONTEXT_GLOBAL_WEATHER_DISL_REPLY, 0, 1.0f, true, false, false);
+                else
+#endif
                 if (CPedType::IsFemaleType(m_pPed->GetPedType()))
                     pPlayerPed->Say(CONTEXT_GLOBAL_LIKE_DISMISS_FEMALE, 0, 1.0f, true, false, false);
                 else
