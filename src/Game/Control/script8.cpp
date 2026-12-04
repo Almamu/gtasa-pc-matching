@@ -64,12 +64,6 @@
 // (RADTODEG) put the multiply and the divide in one column (was `x * (PI / 180.0f)`, `x * PI / 180.0f`,
 // `x * 180.0f / PI` and Maths.h's old constant, `temp_float * RADTODEG`)
 
-#if defined(GTA_FIXES)
-// PC's 25 fps frame in time steps: what SET_OBJECT_ROTATION_VELOCITY and ADD_VELOCITY_RELATIVE_TO_OBJECT_VELOCITY scale
-// their one-off speeds by, where PC takes the frame's time step (#4956)
-#define SCRIPT_ONE_OFF_TIME_STEP 2.0f
-#endif
-
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's script8.cpp has 25 of their 25 values as literals too, and no name is
 // known for them, so they stay numbers (#4452).

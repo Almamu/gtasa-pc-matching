@@ -70,12 +70,6 @@
 // file need them; libGTASA's rows 3794:10, 4333:54, 4334:58, 5548:37 and 2207:24 put the multiply and the divide in one
 // column (was `x * (PI / 180.0f)` in 2000To2099's heading)
 
-#if defined(GTA_FIXES)
-// PC's 25 fps frame in time steps: what SET_CAR_ROTATION_VELOCITY scales its one-off speed by, where PC takes the
-// frame's time step (#4956; script8.cpp's object commands have the same, #5138)
-#define SCRIPT_ONE_OFF_TIME_STEP 2.0f
-#endif
-
 // From Android's source. PC's TASK_PLAY_ANIM and TASK_PLAY_ANIM_SECONDARY only collect their parameters,
 // NON_INTERRUPTABLE clears its flag first, and the sequence test is >= 0. SecuROM moved it, hence equivalent.
 void CRunningScript::PlayAnimScriptCommand(Int32 CurrCommand)
