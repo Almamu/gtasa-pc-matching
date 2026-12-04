@@ -23,9 +23,13 @@
 #include "../Vehicles/handlingMgr.h"
 #include <stddef.h>
 
+// The bare ints left (#4452): SetupPaths' m_exitPts subscripts are an interior's exit points in turn, written out one
+// by one as Android has them; the hours are when the office's desks are busy; the random ranges, percentages and ped
+// counts are one-off values; and the local lists' sizes (64 infos, 16 path nodes) are Android's literals too.
+
 void InteriorGroup_c::Init(CEntity *pEntity, int32 groupId)
 {
-    for (int32 i = 0; i < 8; i++)
+    for (int32 i = 0; i < MAX_GROUP_INTERIORS; i++)
     {
         m_pInteriors[i] = NULL;
     }
@@ -49,7 +53,7 @@ void InteriorGroup_c::Init(CEntity *pEntity, int32 groupId)
 
 void InteriorGroup_c::Exit()
 {
-    for (int32 i = 0; i < 8; i++)
+    for (int32 i = 0; i < MAX_GROUP_INTERIORS; i++)
     {
         if (m_pInteriors[i])
         {
@@ -100,7 +104,7 @@ void InteriorGroup_c::Update()
 
 void InteriorGroup_c::AddInterior(Interior_c *pInterior)
 {
-    for (int32 i = 0; i < 8; i++)
+    for (int32 i = 0; i < MAX_GROUP_INTERIORS; i++)
     {
         if (m_pInteriors[i] == NULL)
         {
@@ -114,7 +118,7 @@ void InteriorGroup_c::AddInterior(Interior_c *pInterior)
 bool8 InteriorGroup_c::RemoveInterior(Interior_c *pInterior)
 {
     int32 i;
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < MAX_GROUP_INTERIORS; i++)
     {
         if (m_pInteriors[i] == pInterior)
         {
@@ -125,7 +129,7 @@ bool8 InteriorGroup_c::RemoveInterior(Interior_c *pInterior)
     }
 
     bool8 isEmpty = true;
-    for (int32 i = 0; i < 8; i++)
+    for (int32 i = 0; i < MAX_GROUP_INTERIORS; i++)
     {
         if (m_pInteriors[i])
         {
@@ -142,7 +146,7 @@ Interior_c *InteriorGroup_c::GetRandomInterior()
     int32 randNum = CGeneral::GetRandomNumberInRange(0, m_numInteriors);
 
     int32 numInteriors = 0;
-    for (int32 i = 0; i < 8; i++)
+    for (int32 i = 0; i < MAX_GROUP_INTERIORS; i++)
     {
         if (m_pInteriors[i])
         {
@@ -160,7 +164,7 @@ int32 InteriorGroup_c::GetNumInteriorInfos(int32 infoType)
 {
     int32 numInfos = 0;
 
-    for (int32 j = 0; j < 8; j++)
+    for (int32 j = 0; j < MAX_GROUP_INTERIORS; j++)
     {
         if (m_pInteriors[j])
         {
@@ -181,7 +185,7 @@ bool8 InteriorGroup_c::FindInteriorInfo(int32 infoType, InteriorInfo_t **ppInter
     InteriorInfo_t *pInteriorInfos[64];
     Interior_c *pInteriors[64];
 
-    for (int32 j = 0; j < 8; j++)
+    for (int32 j = 0; j < MAX_GROUP_INTERIORS; j++)
     {
         if (m_pInteriors[j])
         {
@@ -219,7 +223,7 @@ bool8 InteriorGroup_c::FindClosestInteriorInfo(int32 infoType, CVector pos, floa
     float minDistSq = 999999.0f;
     float rangeSq = range * range;
 
-    for (int32 j = 0; j < 8; j++)
+    for (int32 j = 0; j < MAX_GROUP_INTERIORS; j++)
     {
         if (m_pInteriors[j])
         {
@@ -304,7 +308,7 @@ bool8 InteriorGroup_c::ArePathsLoaded()
     CVector bbMinLcl = CModelInfo::GetBoundingBox(m_pEntity->GetModelIndex()).GetBoundBoxMin();
     CVector bbMaxLcl = CModelInfo::GetBoundingBox(m_pEntity->GetModelIndex()).GetBoundBoxMax();
 
-    CVector corners[8];
+    CVector corners[8];  // the bounding box's corners: the bottom four, then the top four
     corners[0].x = corners[1].x = corners[4].x = corners[5].x = bbMinLcl.x;
     corners[2].x = corners[3].x = corners[6].x = corners[7].x = bbMaxLcl.x;
     corners[0].y = corners[3].y = corners[4].y = corners[7].y = bbMinLcl.y;
@@ -346,12 +350,12 @@ void InteriorGroup_c::SetupPaths()
     else
     {
         int32 nodeOffset = 0;
-        int32 nodeOffsets[8];
+        int32 nodeOffsets[MAX_GROUP_INTERIORS];
         int32 currNode = 0;
 
         ThePaths.StartNewInterior(m_id);
 
-        for (int32 i = 0; i < 8; i++)
+        for (int32 i = 0; i < MAX_GROUP_INTERIORS; i++)
         {
             if (m_pInteriors[i])
             {
@@ -395,7 +399,7 @@ void InteriorGroup_c::SetupPaths()
         bool8 nodeJoined[16];
         CNodeAddress nodeAddr;
 
-        for (int32 i = 0; i < 8; i++)
+        for (int32 i = 0; i < MAX_GROUP_INTERIORS; i++)
         {
             if (m_pInteriors[i])
             {
@@ -807,7 +811,8 @@ void InteriorGroup_c::SetupHousePeds()
 
             CTheScripts::ScriptsForBrains.StartOrRequestNewStreamedScriptBrainWithThisName("house", m_pPeds[pedId], 3);
             m_pPeds[pedId]->SetCharCreatedBy(MISSION_CHAR);
-            m_pPeds[pedId]->GetPedIntelligence()->SetPedDecisionMakerType(7);
+            m_pPeds[pedId]->GetPedIntelligence()->SetPedDecisionMakerType(
+                CDecisionMakerTypes::DECISION_MAKER_PED_INDOORS);
             m_pPeds[pedId]->GetPedIntelligence()->AddTaskDefault(new CTaskInteriorBeInHouse(this), false);
         }
 
@@ -863,7 +868,8 @@ void InteriorGroup_c::SetupShopPeds()
             m_numPeds++;
 
             m_pPeds[pedId]->SetCharCreatedBy(MISSION_CHAR);
-            m_pPeds[pedId]->GetPedIntelligence()->SetPedDecisionMakerType(7);
+            m_pPeds[pedId]->GetPedIntelligence()->SetPedDecisionMakerType(
+                CDecisionMakerTypes::DECISION_MAKER_PED_INDOORS);
             if (i == 0)
                 m_pPeds[pedId]->GetPedIntelligence()->AddTaskDefault(new CTaskInteriorShopKeeper(this, false), false);
             else
@@ -953,7 +959,8 @@ void InteriorGroup_c::UpdateOfficePeds()
                 m_numPeds++;
 
                 m_pPeds[pedId]->SetCharCreatedBy(MISSION_CHAR);
-                m_pPeds[pedId]->GetPedIntelligence()->SetPedDecisionMakerType(7);
+                m_pPeds[pedId]->GetPedIntelligence()->SetPedDecisionMakerType(
+                    CDecisionMakerTypes::DECISION_MAKER_PED_INDOORS);
                 m_pPeds[pedId]->GetPedIntelligence()->AddTaskDefault(new CTaskInteriorBeInOffice(this), false);
             }
         }
@@ -1046,7 +1053,7 @@ void InteriorGroup_c::CalcIsVisible()
 // only such padding in this file, and __asm _emit in front of the loop costs the function its register allocation.
 bool8 InteriorGroup_c::ContainsInteriorType(int32 interiorType)
 {
-    for (int32 i = 0; i < 8; i++)
+    for (int32 i = 0; i < MAX_GROUP_INTERIORS; i++)
     {
         if (m_pInteriors[i])
         {
