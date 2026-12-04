@@ -103,6 +103,22 @@ jobs:
           for f in "$app"/Contents/Frameworks/*; do echo "== $f"; otool -L "$f" | tail -n +2; done
           codesign --verify --deep --strict --verbose=2 "$app"
 
+      # the Metal renderer on the runner's GPU (#4680): the window's Metal layer, a cleared and presented frame, a
+      # cleared texture read back (render_check_metal.mm); no game files needed. Exit status 2 is a runner with no Metal
+      # device: skipped with a notice, not failed
+      - name: Metal render check
+        timeout-minutes: 5
+        run: |
+          mkdir -p "$RUNNER_TEMP/rc-user"
+          status=0
+          GTASA_USER_DIR="$RUNNER_TEMP/rc-user" GTASA_PORT_RENDER_CHECK=1 GTASA_PORT_NO_MESSAGE_BOX=1 \
+            build/macos/gtasa-pc.app/Contents/MacOS/gtasa-pc || status=$?
+          if [ "$status" = 2 ]; then
+            echo "::notice::no Metal device on this runner (${{ matrix.runner }}): the Metal render check was skipped"
+            exit 0
+          fi
+          exit "$status"
+
       # with Homebrew's libraries there, and the libraries dyld loads listed: what the next step's start should do
       - name: A start with no game files, Homebrew there
         timeout-minutes: 10
