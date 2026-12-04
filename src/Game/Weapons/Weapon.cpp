@@ -2914,7 +2914,7 @@ void CWeapon::CheckForShootingVehicleOccupant(CEntity **ppHitEntity, CColPoint *
 
         RwV3dTransformPoints(&vec, &vec, 1, pMatrix);
 
-        HeadSphere.Set(0.2f, CVector(vec.x, vec.y, vec.z + 0.1f), 0, PED_SPHERE_HEAD, 255);
+        HeadSphere.Set(0.2f, CVector(vec.x, vec.y, vec.z + 0.1f), 0, PED_SPHERE_HEAD, COL_LIGHTING_FULL);
 
         if (CCollision::ProcessLineSphere(BulletLine, HeadSphere, *pColPoint, CollisionRatio))
         {
@@ -2938,7 +2938,7 @@ void CWeapon::CheckForShootingVehicleOccupant(CEntity **ppHitEntity, CColPoint *
 
             RwV3dTransformPoints(&vec, &vec, 1, pMatrix);
 
-            HeadSphere.Set(0.2f, CVector(vec.x, vec.y, vec.z + 0.1f), 0, PED_SPHERE_HEAD, 255);
+            HeadSphere.Set(0.2f, CVector(vec.x, vec.y, vec.z + 0.1f), 0, PED_SPHERE_HEAD, COL_LIGHTING_FULL);
 
             if (CCollision::ProcessLineSphere(BulletLine, HeadSphere, *pColPoint, CollisionRatio))
             {

@@ -2786,9 +2786,23 @@ float CPlayerPed::ControlButtonSprint(eSprintType nSprintType)
 
     if (pPad->SprintJustDown() && bCanSprint)
     {
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The frame the sprint
+        // button goes down adds the tap and skips that frame's hold subtraction (fHoldSub a time step, below), so a
+        // tap is worth a frame's subtraction more than the button held: 1.4 at 25 fps, 1.2 at 30, 0.1 at 300. Tapped
+        // 5 times a second, the counter sits at 6.9 at 25 fps and 1.4 at 140 fps and above, and CJ's crawl swims
+        // 5.2 m/s against 4.6 (sprinting on foot and pedalling go through here too). Here the tap also gets the
+        // difference from a 25 fps frame's subtraction (a time step of 50/25), so every rate's tap is worth what
+        // 25 fps's is
+        GetPlayerData()->m_fSprintControlCounter = CMaths::Min(
+            PLAYER_SPRINT_SET[nSprintType].fMaxLimit,
+            GetPlayerData()->m_fSprintControlCounter + PLAYER_SPRINT_SET[nSprintType].fTapAdd +
+                PLAYER_SPRINT_SET[nSprintType].fHoldSub * (TIMER_STEPS_PER_SECOND / 25.0f - CTimer::GetTimeStep()));
+#else
         GetPlayerData()->m_fSprintControlCounter =
             CMaths::Min(PLAYER_SPRINT_SET[nSprintType].fMaxLimit,
                         GetPlayerData()->m_fSprintControlCounter + PLAYER_SPRINT_SET[nSprintType].fTapAdd);
+#endif
     }
     else if (pPad->GetSprint() && bCanSprint)
     {

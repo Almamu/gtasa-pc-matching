@@ -11,9 +11,8 @@
 #define COL_LIGHTING_DAY_MASK 0xf  // real name unknown
 #define COL_LIGHTING_NIGHT_SHIFT 4  // real name unknown
 #define COL_LIGHTING_MAX_LEVEL 15.0f  // real name unknown
-// the lighting of a volume made in code (full day and night), and of an object or vehicle until it reads the ground's
-// (day 8, night 4)
-#define COL_LIGHTING_FULL 0xff  // real name unknown
+// the lighting of an object or vehicle until it reads the ground's (day 8, night 4); a volume made in code has ColData.h's
+// COL_LIGHTING_FULL
 #define COL_LIGHTING_DEFAULT 0x48  // real name unknown
 
 // 8 bytes here (CCollisionData::Copy's stride): Android's has int32 indices, and this build's is its CSerializedColTriangle

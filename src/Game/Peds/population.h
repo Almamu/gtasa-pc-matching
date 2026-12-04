@@ -41,6 +41,19 @@ enum
 #define NUM_CAR_GROUPS 34  // real name unknown
 #define MAX_CARS_IN_CAR_GROUP 23  // real name unknown
 #define POP_GROUP_EMPTY_SLOT 2000  // real name unknown
+// the special ped groups after the gangs': the drug dealers, the shopkeepers, the office workers, and the husbands and
+// wives of StreamPedsForInterior's homes; the special car groups: the boats and the car cheats' (all cars cheap, all
+// cars great, the ninja theme, the funhouse theme). Real names unknown: Android has the literals
+#define POP_PED_GROUP_DEALERS 28  // real name unknown
+#define POP_PED_GROUP_SHOPKEEPERS 29  // real name unknown
+#define POP_PED_GROUP_OFFICE_WORKERS 30  // real name unknown
+#define POP_PED_GROUP_HUSBANDS 31  // real name unknown
+#define POP_PED_GROUP_WIVES 32  // real name unknown
+#define POP_CAR_GROUP_BOATS 29  // real name unknown
+#define POP_CAR_GROUP_CHEAP_CARS 30  // real name unknown
+#define POP_CAR_GROUP_GREAT_CARS 31  // real name unknown
+#define POP_CAR_GROUP_NINJA 32  // real name unknown
+#define POP_CAR_GROUP_FUNHOUSE 33  // real name unknown
 // the most models a CLoadedCarGroup holds, and m_LoadedGangCars' groups (one more than the gangs). Real names
 // unknown: Android has the literals
 #define MAX_LOADED_CAR_GROUP_MEMBERS 23  // real name unknown

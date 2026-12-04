@@ -34,11 +34,16 @@ enum
 #define RESOURCE_ID_SCM 26230
 #define RESOURCE_ID_LISTS 26312
 #define NUM_RESOURCE_IDS 26316
+#define NUM_STREAMED_SCRIPTS (RESOURCE_ID_LISTS - RESOURCE_ID_SCM)  // Android's
 
 // the streaming channels (CdStream's first two) and the models one channel's read can hold. Real names unknown:
 // Android has the literals
 #define NUM_STREAMING_CHANNELS 2  // real name unknown
 #define NUM_STREAMING_CHANNEL_MODELS 16  // real name unknown
+// the image files CStreaming can read (ms_files: gta3.img, gta_int.img and the ones the data files add), and the peds
+// it keeps streamed in for the zone (ms_pedsLoaded). Real names unknown: Android has the literals
+#define NUM_STREAMING_FILES 8  // real name unknown
+#define MAX_PEDS_LOADED 8  // real name unknown
 
 // CStreamingInfo::m_status: the DWARF's anonymous enum of Streaming.h
 enum
@@ -325,12 +330,12 @@ private:
     static bool ms_bLoadingBigModel;
     static CDirectory *ms_pExtraObjectsDir;
     static CLinkList<CEntity *> ms_rwObjectInstances;
-    static CStreamingFile ms_files[8];
+    static CStreamingFile ms_files[NUM_STREAMING_FILES];
     static bool m_bBoatsNeeded;
 public:
     static int32 ms_numPedsLoaded;
-    static Int32 ms_NextPedToLoadFromGroup[18];
-    static Int32 ms_pedsLoaded[8];
+    static Int32 ms_NextPedToLoadFromGroup[18];  // one per POPCYCLE_TYPEGROUPS (PopCycle.h isn't included here)
+    static Int32 ms_pedsLoaded[MAX_PEDS_LOADED];
     static bool m_bStreamHarvesterModelsThisFrame;
     static CLoadedCarGroup ms_vehiclesLoaded;
 };

@@ -2270,7 +2270,7 @@ int32 CCollision::ProcessColModels(const CMatrix &matA, CColModel &colModelA, co
     {
         bCollided = false;
         pSphere = &pColDataA->m_pSphereArray[aSphereIndicesA[j]];
-        float fDistanceSqr = 1.0e24f;
+        float fDistanceSqr = 1.0e24f;  // farther than any hit (as the other passes' 1.0e24f)
 
         for (i = 0; i < nNoOfSphereIndicesB; i++)
         {
@@ -2747,7 +2747,7 @@ bool CCollision::IsThisVehicleSittingOnMe(CVehicle *pVehicleMe, CVehicle *pVehic
         if (pVehicleTest->GetBaseVehicleType() == VEHICLE_TYPE_CAR)
         {
             CAutomobile *pAuto = (CAutomobile *)pVehicleTest;
-            for (int32 i = 0; i < 4; i++)
+            for (int32 i = 0; i < MAX_WHEELS; i++)
             {
                 if (pAuto->m_aGroundPhysicalPtrs[i] == pVehicleMe)
                     return true;
@@ -2756,7 +2756,7 @@ bool CCollision::IsThisVehicleSittingOnMe(CVehicle *pVehicleMe, CVehicle *pVehic
         else if (pVehicleTest->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
         {
             CBike *pBike = (CBike *)pVehicleTest;
-            for (int32 i = 0; i < 4; i++)
+            for (int32 i = 0; i < NUM_BIKE_WHEEL_LINES; i++)
             {
                 if (pBike->m_aGroundPhysicalPtrs[i] == pVehicleMe)
                     return true;
@@ -2953,17 +2953,17 @@ bool CCollision::BuildCacheOfCameraCollision(CColSphere *pA, CColSphere *pB)
     float rad = d.Magnitude() * 0.5f;
     bSph.Set(rad, c, 0, 0, COL_LIGHTING_FULL);
 
-    const int32 nLeft = (int32)CMaths::Floor(bBox.m_vecMin.x / 50.0f + 60.0f) > 0
-                            ? (int32)CMaths::Floor(bBox.m_vecMin.x / 50.0f + 60.0f)
+    const int32 nLeft = (int32)SECTOR_FROM_COORD(bBox.m_vecMin.x) > 0
+                            ? (int32)SECTOR_FROM_COORD(bBox.m_vecMin.x)
                             : 0;
-    const int32 nBottom = (int32)CMaths::Floor(bBox.m_vecMin.y / 50.0f + 60.0f) > 0
-                              ? (int32)CMaths::Floor(bBox.m_vecMin.y / 50.0f + 60.0f)
+    const int32 nBottom = (int32)SECTOR_FROM_COORD(bBox.m_vecMin.y) > 0
+                              ? (int32)SECTOR_FROM_COORD(bBox.m_vecMin.y)
                               : 0;
-    const int32 nRight = (int32)CMaths::Floor(bBox.m_vecMax.x / 50.0f + 60.0f) < NUM_SECTORS_X - 1
-                             ? (int32)CMaths::Floor(bBox.m_vecMax.x / 50.0f + 60.0f)
+    const int32 nRight = (int32)SECTOR_FROM_COORD(bBox.m_vecMax.x) < NUM_SECTORS_X - 1
+                             ? (int32)SECTOR_FROM_COORD(bBox.m_vecMax.x)
                              : NUM_SECTORS_X - 1;
-    const int32 nTop = (int32)CMaths::Floor(bBox.m_vecMax.y / 50.0f + 60.0f) < NUM_SECTORS_Y - 1
-                           ? (int32)CMaths::Floor(bBox.m_vecMax.y / 50.0f + 60.0f)
+    const int32 nTop = (int32)SECTOR_FROM_COORD(bBox.m_vecMax.y) < NUM_SECTORS_Y - 1
+                           ? (int32)SECTOR_FROM_COORD(bBox.m_vecMax.y)
                            : NUM_SECTORS_Y - 1;
 
     gnLeft = nLeft;
