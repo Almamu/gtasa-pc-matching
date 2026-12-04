@@ -3985,7 +3985,11 @@ left the empty header with Entity.h read earlier, and ColModel, font, Timer and 
 precompiled_pipes.h) are on precompiled.h with an IL-only include (FAKEMATCH #4918) (pch1, journals
 2026-12-03-*-pch1-*). TaskAttack (with precompiled_taskattack.h) reads AEUserRadioTrackManager.h for its IL and WeaponInfo.h
 ahead of PedGroup.h (FAKEMATCH #4957, pch2, 2026-12-04): a header the unit reads itself puts its inlines' copies where
-it's read. Collision (with precompiled_collision.h) reads 2DEffect.h for its IL between ColLine.h and ColModel.h
+it's read. handy (with precompiled_handy.h) reads handy.h and 2DEffect.h after RpClumpGetBoundingSphere, writes
+RpGeometryGetNum2dEffects out in its one caller ahead of them and reads autopilot.h for its IL ahead of
+cbsCalcMeanBSphereCenterCB (FAKEMATCH #4955, pch2, 2026-12-04): a header the unit reads itself puts its inlines' copies
+where it's read, and a function between two include lines is held or not by the IL ahead of it.
+Collision (with precompiled_collision.h) reads 2DEffect.h for its IL between ColLine.h and ColModel.h
 (FAKEMATCH #4958, pch2, 2026-12-04).
 
 ## Inline copies and function order
