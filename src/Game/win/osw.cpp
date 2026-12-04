@@ -1106,9 +1106,20 @@ extern "C" char **GetVideoModeStringArray_()
 extern "C" void CSettings__SetCurrentVideoMode(RwInt32 Mode)
 {
     RwD3D9ChangeVideoMode(Mode);
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): the heat haze is set up again for the new resolution. PC sets up the post
+    // effects before the screen's new size is in RsGlobal, and HeatHazeFXInit, which sizes the haze's scan and render
+    // squares by the HUD scale, does nothing while the haze's type is the one it last set up, so after a change of
+    // resolution the haze kept the old one's sizes. Here the size comes first and the type is forgotten
+    RsGlobal.screenWidth = RwRasterGetWidth(RwCameraGetRaster(Scene.camera));
+    RsGlobal.screenHeight = RwRasterGetHeight(RwCameraGetRaster(Scene.camera));
+    CPostEffects::m_HeatHazeFXTypeLast = -1;
+    CPostEffects::SetupBackBufferVertex();
+#else
     CPostEffects::SetupBackBufferVertex();
     RsGlobal.screenWidth = RwRasterGetWidth(RwCameraGetRaster(Scene.camera));
     RsGlobal.screenHeight = RwRasterGetHeight(RwCameraGetRaster(Scene.camera));
+#endif
 }
 
 RwUInt8 isCurrentModeFullscreen()
