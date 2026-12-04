@@ -1101,10 +1101,11 @@ void CPickups::DoPickUpEffects(CEntity *pEntity)
                 Int32 Colour = CGeneral::GetRandomNumberInRange(100, 150);
                 float Size = (CMaths::Sin((CTimer::GetTimeInMilliseconds() & 8191) * (6.28f / 8192.0f)) + 1.7f) * 3.7f;
                 // original bug: the corona's ID is the address of the local pPickUp, not of the pickup
-                CCoronas::RegisterCorona((u_native)&pPickUp + 29, NULL, Colour, Colour * 0.7f, Colour * 0.7f, 255,
-                                         pEntity->GetPosition(), Size, 100.0f, CCoronas::CORONATYPE_HEADLIGHT,
-                                         CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, 0,
-                                         0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED,
+                CCoronas::RegisterCorona((u_native)&pPickUp + PICKUP_CORONA_ID_OFFSET, NULL, Colour, Colour * 0.7f,
+                                         Colour * 0.7f, 255, pEntity->GetPosition(), Size, 100.0f,
+                                         CCoronas::CORONATYPE_HEADLIGHT, CCoronas::FLARETYPE_NONE,
+                                         CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f,
+                                         false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED,
                                          false, false);
             }
         }
@@ -1273,9 +1274,9 @@ void CPickups::DoCollectableEffects(CEntity *pEntity)
                                     0.0f);
         CCoronas::RegisterCorona((u_native)pEntity, NULL, (UInt8)(ColourMult * 255.0f), (UInt8)(ColourMult * 255.0f),
                                  (UInt8)(ColourMult * 255.0f), 255, Coors, 0.6f, 40.0f, CCoronas::CORONATYPE_TORUS,
-                                 CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF, 0, 0.0f,
-                                 false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false,
-                                 false);
+                                 CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF,
+                                 CCoronas::TRAIL_OFF, 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false,
+                                 CORONA_DEFAULT_FADE_SPEED, false, false);
     }
 
     a = (CTimer::GetTimeInMilliseconds() & 4095) * (6.26f / 4096.0f);
@@ -1332,8 +1333,8 @@ void CPickups::DoMineEffects(CEntity *pEntity)
                                     STATIC_SHADOW_DEFAULT_DRAW_DIST, false, 0.0f);
         CCoronas::RegisterCorona((u_native)pEntity, NULL, (UInt8)(ColourMult * 64.0f), 0, 0, 255, Coors, 0.6f, 60.0f,
                                  CCoronas::CORONATYPE_TORUS, CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE,
-                                 CCoronas::LOSCHECK_OFF, 0, 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false,
-                                 CORONA_DEFAULT_FADE_SPEED, false, false);
+                                 CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false,
+                                 CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
     }
 
     a = (CTimer::GetTimeInMilliseconds() & 1023) * (6.26f / 1024.0f);

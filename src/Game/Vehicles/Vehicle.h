@@ -178,6 +178,18 @@ enum
 // the literal
 #define FLYING_CONTROL_FROM_PAD (-9999.99f)  // real name unknown
 
+// What a vehicle adds to its own address for the ids of the coronas, shadows and ropes it registers, so that each is
+// told apart from the others it has: the headlights' close-up flare (DoHeadLightEffect's other corona is at the address
+// plus lightId * 2 + isRight, with no offset), the tail lights' coronas, the sirens' (plus the siren's number), the
+// headlights' ground shadow, DoSunGlare's coronas (plus the triangle's number) and the winch's rope. Real names
+// unknown: Android has the literals
+#define VEHICLE_HEADLIGHT_FLARE_ID_OFFSET 4  // real name unknown
+#define VEHICLE_TAILLIGHT_CORONA_ID_OFFSET 8  // real name unknown
+#define VEHICLE_SIREN_CORONA_ID_OFFSET 21  // real name unknown
+#define VEHICLE_HEADLIGHT_SHADOW_ID_OFFSET 22  // real name unknown
+#define VEHICLE_SUN_GLARE_CORONA_ID_OFFSET 27  // real name unknown
+#define VEHICLE_ROPE_ID_OFFSET 29  // real name unknown
+
 typedef struct
 {
     float fStdUpper;

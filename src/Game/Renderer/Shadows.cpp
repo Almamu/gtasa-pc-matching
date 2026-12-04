@@ -776,7 +776,8 @@ void CShadows::StoreShadowForPole(CEntity *pPole, float OffsetX, float OffsetY, 
         ShadowPos.x += DisplacementX;
         ShadowPos.y += DisplacementY;
 
-        StoreStaticShadow((u_native)pPole + Number + 51, SHAD_TYPE_DARK, gpPostShadowTex, &ShadowPos, DisplacementX,
+        StoreStaticShadow((u_native)pPole + Number + POLE_SHADOW_ID_OFFSET, SHAD_TYPE_DARK, gpPostShadowTex, &ShadowPos,
+                          DisplacementX,
                           DisplacementY, CTimeCycle::m_fShadowSideX[CTimeCycle::m_CurrentStoredValue] * Width,
                           CTimeCycle::m_fShadowSideY[CTimeCycle::m_CurrentStoredValue] * Width,
                           (Int16)(2 * ShadowStrength / 3), 0, 0, 0, 9.0f, 1.0f, STATIC_SHADOW_DEFAULT_DRAW_DIST, false,

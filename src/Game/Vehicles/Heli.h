@@ -45,6 +45,9 @@ struct HeliSearchLight
 #define HELI_SEARCHLIGHT_ON_HOUR 19  // real name unknown
 #define HELI_SEARCHLIGHT_OFF_HOUR 6  // real name unknown
 #define HELI_SEARCHLIGHT_SHOOT_RANGE 7.0f  // real name unknown
+// what CHeli::PreRender adds to the heli's address for its own searchlight's id. Real name unknown: Android has the
+// literal
+#define HELI_SEARCHLIGHT_ID_OFFSET 11  // real name unknown
 #define HELI_FIRE_WAIT_NEVER 999999  // real name unknown: wanted levels 0 to 2
 #define HELI_FIRE_WAIT_WANTED_3 10000  // real name unknown
 #define HELI_FIRE_WAIT_WANTED_4 5000  // real name unknown
