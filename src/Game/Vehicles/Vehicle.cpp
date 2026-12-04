@@ -123,6 +123,11 @@ static const float SEAPLANE_H_SPEED_LIMIT = -0.15f;
 static const float SEAPLANE_H_TURN_MULT = -0.00017f;
 static const float SEAPLANE_H_FWD_MULT = -0.5f;
 static const float SEAPLANE_ENDO_TIME = 300.0f;
+#if defined(GTA_FIXES)
+#define SEAPLANE_ENDO_TIME_STEP 2.0f  // PC's 25 fps frame in time steps (#4956)
+// the forward speed the nose-over keeps a time step: PC's 1 + SEAPLANE_H_FWD_MULT (0.5) a 25 fps frame, its root
+#define SEAPLANE_H_FWD_KEEP_PER_TIME_STEP 0.7071068f
+#endif
 static const float BOAT_COLLISION_TURFORCEMULT = 0.4f;
 static const float fSeaPlaneWaterResistance = 30.0f;
 static const float BOAT_SPLASH_FORCE_MULT = 0.075f;
@@ -3593,16 +3598,35 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData *pBoatHandling, float &fPrev
               BuoyancyForce.z > m_fMass * 0.01f * PHYSICAL_GRAVITY * CTimer::GetTimeStep() &&
               BuoyancyForce.z < m_fMass * SEAPLANE_H_BUOY_LIMIT * PHYSICAL_GRAVITY * CTimer::GetTimeStep())))
         {
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The Skimmer diving
+            // into the water noses over: a turn of the buoyancy's impulse, which is already so much a time step, times
+            // the time step again, and the forward speed halved every frame. So the faster the frame rate, the smaller
+            // the turn and the sooner the speed is gone: dived in at 50 degrees and 25 m/s, it goes over onto its nose
+            // (86 degrees) in 0.3 s at 25 fps, and from 60 fps it stops dead at 50 degrees. Here the turn takes 25 fps's
+            // time step (SEAPLANE_ENDO_TIME_STEP) and the speed keeps SEAPLANE_H_FWD_KEEP_PER_TIME_STEP a time step;
+            // at 25 fps nothing changes
+            ApplyTurnForce(GetMatrix().GetForward() * (GetMatrix().GetForward().z * SEAPLANE_H_TURN_MULT *
+                                                       BuoyancyForce.z * m_fTurnMass * SEAPLANE_ENDO_TIME_STEP),
+                           GetMatrix().GetUp());
+#else
             ApplyTurnForce(GetMatrix().GetForward() * (GetMatrix().GetForward().z * SEAPLANE_H_TURN_MULT *
                                                        BuoyancyForce.z * m_fTurnMass * CTimer::GetTimeStep()),
                            GetMatrix().GetUp());
+#endif
             bBoatInWater = false;
             // Accepted as readable (maintainer, 2026-11-24; was FAKEMATCH #3487).
             // libGTASA's DWARF has DotProduct's v1 = m_vecMoveSpeed (this + 0x48, inlined at 4732)
             // and v2 the forward vector, as Android's text has it; that order puts the x term's loads the other way
             // round under cl (25 bytes at +43e)
             float fHitForwardSpeed = DotProduct(GetMatrix().GetForward(), m_vecMoveSpeed);
+#if defined(GTA_FIXES)
+            ApplyMoveForce(m_fMass *
+                           (fHitForwardSpeed * -(1.0f - CMaths::Pow(SEAPLANE_H_FWD_KEEP_PER_TIME_STEP, CTimer::GetTimeStep()))) *
+                           GetMatrix().GetForward());
+#else
             ApplyMoveForce(m_fMass * (fHitForwardSpeed * SEAPLANE_H_FWD_MULT) * GetMatrix().GetForward());
+#endif
 
             // the Skimmer keeps the time its nose-over ends in m_f2ndSteerAngle
             if (m_f2ndSteerAngle == 0.0f)
