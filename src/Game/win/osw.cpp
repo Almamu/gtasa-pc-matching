@@ -55,6 +55,12 @@
 
 #include "../Renderer/PostEffects.h"
 
+// The file's constants are win.h's (the dialog, the video modes, DirectX and Windows versions, key bits) and
+// WinUser.h's. Left bare on purpose (#4452): CPUID's registers and leaves; the local text and path buffers; Windows'
+// own version numbers; the waits in milliseconds, each used once (the single-instance check's 50 tries 100 ms apart,
+// the restart's 30 s, the media control's 10 ms); the pads' axis scale (0.0005f, 1 / JOYSTICK_AXIS_RANGE) and dead
+// zone; CGamma's ramp; the 32-bit images and pixels written; and 1000 ms a second.
+
 // The file's .bss (c8cf68-c92164). Under the precompiled header its plain globals come out in the reverse of the order
 // they're first touched, so they're defined here, ahead of the code, from the original's last (c92118) to its first
 // (c8cf68); the header constants, gamma and AllValidWinJoys follow them
@@ -94,7 +100,7 @@ D3DGAMMARAMP gammaTable;
 D3DGAMMARAMP savedGamma;
 }
 uint32 gGameState;
-RwSubSystemInfo subsystemInfo[16];
+RwSubSystemInfo subsystemInfo[MAX_SUBSYSTEMS];
 float padY1;
 float padX1;
 float padY2;
@@ -747,7 +753,7 @@ DWORD GetDirectXVersion()
     {
         FreeLibrary(ddrawDll);
         OutputDebugStringA("Please check you have installed Direct X 9 correctly : Couldn't LoadLibrary D3D8.DLL\r\n");
-        return 0x700;
+        return DIRECTX_VERSION_7;
     }
 #endif
 
@@ -759,7 +765,7 @@ DWORD GetDirectXVersion()
         FreeLibrary(ddrawDll);
         FreeLibrary(d3d8Dll);
         OutputDebugStringA("Please check you have installed Direct X 9 correctly : Couldn't LoadLibrary dpnhpast.dll\r\n");
-        return 0x800;
+        return DIRECTX_VERSION_8;
     }
 
     d3d9Dll = LoadLibraryA("D3D9.DLL");
@@ -771,12 +777,12 @@ DWORD GetDirectXVersion()
     if (!d3d9Dll)
     {
         OutputDebugStringA("Please check you have installed Direct X 9 correctly : Couldn't LoadLibrary D3D9.DLL\r\n");
-        return 0x801;
+        return DIRECTX_VERSION_8_1;
     }
 
     FreeLibrary(d3d9Dll);
 
-    return 0x900;
+    return DIRECTX_VERSION_9;
 }
 
 char *GetCPUVendor() // real name unknown: named from what it does (PC only) (was sub_745780)
@@ -981,14 +987,14 @@ static void Resolutions(HWND wnd)
         RwEngineGetVideoModeInfo(&vm, i);
 
         // constant-first: the other order narrows the test (see above)
-        if (0 != (vm.flags & rwVIDEOMODEEXCLUSIVE) && vm.width >= 640 && vm.height >= 480)
+        if (0 != (vm.flags & rwVIDEOMODEEXCLUSIVE) && vm.width >= MIN_VIDEO_MODE_WIDTH && vm.height >= MIN_VIDEO_MODE_HEIGHT)
         {
             aspect = (float)vm.height / vm.width;
             printf("%f\n", aspect);
 
-            if (aspect != 0.75f && aspect != 0.8f)
+            if (aspect != ASPECT_RATIO_4_3 && aspect != ASPECT_RATIO_5_4)
             {
-                if (aspect != 0.6f && aspect != 0.625f)
+                if (aspect != ASPECT_RATIO_5_3 && aspect != ASPECT_RATIO_16_10)
                 {
                     continue;
                 }
@@ -1059,10 +1065,11 @@ extern "C" char **GetVideoModeStringArray_()
         {
             aspect = (float)vm.height / vm.width;
 
-            if (vm.width >= 640 && vm.height >= 480 &&
-                (aspect == 0.8f || aspect == 0.75f || aspect == 0.6f || aspect == 0.625f) &&
-                ((vm.width == 640 && vm.height == 480) ||
-                 dwTotalVideoMemory - vm.depth * vm.width * vm.height / 8 > 0x2d00000))
+            if (vm.width >= MIN_VIDEO_MODE_WIDTH && vm.height >= MIN_VIDEO_MODE_HEIGHT &&
+                (aspect == ASPECT_RATIO_5_4 || aspect == ASPECT_RATIO_4_3 || aspect == ASPECT_RATIO_5_3 ||
+                 aspect == ASPECT_RATIO_16_10) &&
+                ((vm.width == MIN_VIDEO_MODE_WIDTH && vm.height == MIN_VIDEO_MODE_HEIGHT) ||
+                 dwTotalVideoMemory - vm.depth * vm.width * vm.height / 8 > MIN_SPARE_VIDEO_MEMORY))
             {
                 char *text = (char *)CMemoryMgr::Calloc(100, 1, 0);
 
@@ -1257,7 +1264,7 @@ static void ShowRendererNote(HWND hDlg)
     static const int buttons[] = {IDOK, 1002};
     RECT shift = {0, 0, 0, 36};  // the note's four lines, and a gap
     RECT rect;
-    HWND note = GetDlgItem(hDlg, 1007);
+    HWND note = GetDlgItem(hDlg, IDC_RENDERER_NOTE);
 
     if (!rendererNote[0] || !note)
         return;
@@ -1381,8 +1388,8 @@ static void RendererChanged(HWND hWndRenderer)
 
 static void DialogInitDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
 {
-    HWND hWndDevice = GetDlgItem(hDlg, 1000);
-    HWND hWndVM = GetDlgItem(hDlg, 1001);
+    HWND hWndDevice = GetDlgItem(hDlg, IDC_DEVICE_LIST);
+    HWND hWndVM = GetDlgItem(hDlg, IDC_VIDEO_MODE_LIST);
 
     for (RwInt32 i = 0; i < monitorCount; i++)
     {
@@ -1424,7 +1431,8 @@ static void DialogInitDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPar
             RwVideoMode vm;
 
             RwEngineGetVideoModeInfo(&vm, (RwInt32)SendMessageA(hWndVM, CB_GETITEMDATA, i, 0));
-            if (vm.width == 800 && vm.height == 600 && vm.depth == 32)
+            if (vm.width == DEFAULT_VIDEO_MODE_WIDTH && vm.height == DEFAULT_VIDEO_MODE_HEIGHT &&
+                vm.depth == DEFAULT_VIDEO_MODE_DEPTH)
             {
                 GcurSelVM = i;
                 break;
@@ -1435,7 +1443,7 @@ static void DialogInitDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPar
 
     SendMessageA(hWndVM, CB_SETCURSEL, GcurSelVM, 0);
 #if defined(NONMATCHING)
-    RendererList(GetDlgItem(hDlg, 1003));
+    RendererList(GetDlgItem(hDlg, IDC_RENDERER_LIST));
     ShowRendererNote(hDlg);
 #endif
     SetFocus(hWndDevice);
@@ -1444,8 +1452,8 @@ static void DialogInitDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPar
 // real name unknown: named from its use: DialogFunc's command 1000 (was sub_745dc0)
 static void DialogCommandOk(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam)
 {
-    HWND hWndDevice = GetDlgItem(hDlg, 1000);
-    HWND hWndVM = GetDlgItem(hDlg, 1001);
+    HWND hWndDevice = GetDlgItem(hDlg, IDC_DEVICE_LIST);
+    HWND hWndVM = GetDlgItem(hDlg, IDC_VIDEO_MODE_LIST);
     RwInt32 selection = (RwInt32)SendMessageA(hWndDevice, CB_GETCURSEL, 0, 0);
 
     if (selection != uiAdapter)
@@ -1453,7 +1461,7 @@ static void DialogCommandOk(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
         uiAdapter = (RwInt32)SendMessageA(hWndDevice, CB_GETITEMDATA, selection, 0);
         RwEngineSetSubSystem(uiAdapter);
 
-        hWndVM = GetDlgItem(hDlg, 1001);
+        hWndVM = GetDlgItem(hDlg, IDC_VIDEO_MODE_LIST);
 
         SendMessageA(hWndVM, CB_RESETCONTENT, 0, 0);
 
@@ -1476,14 +1484,14 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
     case WM_COMMAND:
         switch (LOWORD(wParam))
         {
-        case 1000:
+        case IDC_DEVICE_LIST:
             DialogCommandOk(hDlg, message, wParam, lParam);
             return TRUE;
 
-        case 1001:
+        case IDC_VIDEO_MODE_LIST:
             if (HIWORD(wParam) == CBN_SELCHANGE)
             {
-                HWND hWndVM = GetDlgItem(hDlg, 1001);
+                HWND hWndVM = GetDlgItem(hDlg, IDC_VIDEO_MODE_LIST);
                 RwInt32 selection = (RwInt32)SendMessageA(hWndVM, CB_GETCURSEL, 0, 0);
 
                 GcurSelVM = (RwInt32)SendMessageA(hWndVM, CB_GETITEMDATA, selection, 0);
@@ -1492,9 +1500,9 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
             return TRUE;
 
 #if defined(NONMATCHING)
-        case 1003:
+        case IDC_RENDERER_LIST:
             if (HIWORD(wParam) == CBN_SELCHANGE)
-                RendererChanged(GetDlgItem(hDlg, 1003));
+                RendererChanged(GetDlgItem(hDlg, IDC_RENDERER_LIST));
 
             return TRUE;
 #endif
@@ -1502,7 +1510,7 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
         case IDOK:
             if (HIWORD(wParam) == BN_CLICKED)
             {
-                HWND hWndVM = GetDlgItem(hDlg, 1001);
+                HWND hWndVM = GetDlgItem(hDlg, IDC_VIDEO_MODE_LIST);
                 RwInt32 selection = (RwInt32)SendMessageA(hWndVM, CB_GETCURSEL, 0, 0);
 
                 GcurSelVM = (RwInt32)SendMessageA(hWndVM, CB_GETITEMDATA, selection, 0);
@@ -1515,7 +1523,7 @@ INT_PTR CALLBACK DialogFunc(HWND hDlg, UINT message, WPARAM wParam, LPARAM lPara
 
             return TRUE;
 
-        case 1002:
+        case IDC_EXIT:
             if (HIWORD(wParam) == BN_CLICKED)
             {
                 EndDialog(hDlg, FALSE);
@@ -1593,7 +1601,7 @@ RwBool IsForegroundAndInactive() // real name unknown: named from what it does (
 RwInt32 GetRefreshRate(RwUInt32 width, RwUInt32 height, RwUInt32 depth)
 {
     IDirect3D9 *d3d = Direct3DCreate9(D3D_SDK_VERSION);
-    RwUInt32 refreshRate = 0x7fffffff;
+    RwUInt32 refreshRate = NO_REFRESH_RATE;
     D3DFORMAT format;
     D3DDISPLAYMODE mode;
 
@@ -1620,7 +1628,7 @@ RwInt32 GetRefreshRate(RwUInt32 width, RwUInt32 height, RwUInt32 depth)
                 return 0;
             }
 
-            if (mode.RefreshRate < refreshRate && mode.RefreshRate >= 60)
+            if (mode.RefreshRate < refreshRate && mode.RefreshRate >= MIN_REFRESH_RATE)
             {
                 refreshRate = mode.RefreshRate;
             }
@@ -1629,7 +1637,7 @@ RwInt32 GetRefreshRate(RwUInt32 width, RwUInt32 height, RwUInt32 depth)
 
     d3d->Release();
 
-    if (refreshRate == 0x7fffffff)
+    if (refreshRate == NO_REFRESH_RATE)
     {
         return -1;
     }
@@ -1664,8 +1672,8 @@ RwBool psSelectDevice()
         if (!monitorCount)
             return FALSE;
 
-        if (monitorCount > 16)
-            monitorCount = 16;
+        if (monitorCount > MAX_SUBSYSTEMS)
+            monitorCount = MAX_SUBSYSTEMS;
 
         for (subSysNum = 0; subSysNum < monitorCount; subSysNum++)
             RwEngineGetSubSystemInfo(&subsystemInfo[subSysNum], subSysNum);
@@ -1720,7 +1728,7 @@ RwBool psSelectDevice()
 
         if (restartedMode >= 0)
             GcurSelVM = restartedMode;  // chosen in the dialog before the restart
-        else if (!multiMonitor && !DialogBoxParamA(hInstance, MAKEINTRESOURCE(104), hWnd, DialogFunc, 0))
+        else if (!multiMonitor && !DialogBoxParamA(hInstance, MAKEINTRESOURCE(IDD_DEVICE_SELECTION), hWnd, DialogFunc, 0))
             return FALSE;
 
         if (selectedRenderer != activeRenderer)
@@ -1752,7 +1760,7 @@ RwBool psSelectDevice()
     {
         bMultipleMonitors = TRUE;
 
-        if (!multiMonitor && !DialogBoxParamA(hInstance, MAKEINTRESOURCE(104), hWnd, DialogFunc, 0))
+        if (!multiMonitor && !DialogBoxParamA(hInstance, MAKEINTRESOURCE(IDD_DEVICE_SELECTION), hWnd, DialogFunc, 0))
             return FALSE;
 
         if (!RwEngineSetSubSystem(uiAdapter))
@@ -1791,7 +1799,8 @@ RwBool psSelectDevice()
 
                     if (!videoModeNotSelected)
                         bFound = TRUE;
-                    else if (vm.width == 800 && vm.height == 600 && vm.depth == 32 && (vm.flags & rwVIDEOMODEEXCLUSIVE))
+                    else if (vm.width == DEFAULT_VIDEO_MODE_WIDTH && vm.height == DEFAULT_VIDEO_MODE_HEIGHT &&
+                vm.depth == DEFAULT_VIDEO_MODE_DEPTH && (vm.flags & rwVIDEOMODEEXCLUSIVE))
                         bFound = TRUE;
                     else
                         GcurSelVM++;
@@ -2466,8 +2475,8 @@ HRESULT diPadSetRanges(LPDIRECTINPUTDEVICE8A pad, DWORD padNum)
     range.diph.dwHeaderSize = sizeof(DIPROPHEADER);
     range.diph.dwHow = DIPH_BYOFFSET;
     range.diph.dwObj = DIJOFS_X;
-    range.lMin = -2000;
-    range.lMax = 2000;
+    range.lMin = -JOYSTICK_AXIS_RANGE;
+    range.lMax = JOYSTICK_AXIS_RANGE;
 
     if (pad && SUCCEEDED(pad->GetObjectInfo(&instance, DIJOFS_X, DIPH_BYOFFSET)))
     {
@@ -2523,9 +2532,9 @@ HRESULT DInput8_GetMouseState(DIMOUSESTATE2 *state)
         return 1;
     }
 
-    ZeroMemory(state, 20);
+    ZeroMemory(state, MOUSE_STATE_SIZE);
 
-    hr = PSMOUSE->GetDeviceState(20, state);
+    hr = PSMOUSE->GetDeviceState(MOUSE_STATE_SIZE, state);
 
     if (FAILED(hr))
     {
@@ -2536,9 +2545,9 @@ HRESULT DInput8_GetMouseState(DIMOUSESTATE2 *state)
             hr = PSMOUSE->Acquire();
         }
 
-        ZeroMemory(state, 20);
+        ZeroMemory(state, MOUSE_STATE_SIZE);
 
-        return PSMOUSE->GetDeviceState(20, state);
+        return PSMOUSE->GetDeviceState(MOUSE_STATE_SIZE, state);
     }
 
     return S_OK;
@@ -2659,7 +2668,7 @@ bool TranslateShiftKey(RsKeyCodes *ck, WPARAM vk, bool down)
 // original's `and al, 1`: `(n >> 24) & 1` and `(n & 0x1000000) != 0` give `and eax, 1`.
 bool IsExtendedKey(UInt32 n) // real name unknown: named from what it does (PC only); nothing calls it (was sub_747130)
 {
-    return n & 0x1000000 ? true : false;
+    return n & KEY_LPARAM_EXTENDED ? true : false;
 }
 
 // PC-only function with no name or use in any source (was FAKEMATCH #2929; closed as unimprovable, maintainer
@@ -2682,7 +2691,7 @@ UInt32 GetKeyScanCode(const Int8 *p)
 // real name unknown: named from what it does (PC only); nothing calls it (was sub_747150)
 UInt32 ClearKeyContextBit(const UInt32 *p)
 {
-    return *p & ~0x20000000;
+    return *p & ~KEY_LPARAM_CONTEXT;
 }
 
 // Defined here, ahead of init: the original has them at 747160 and 747170, among osw.cpp's own functions right ahead of
@@ -2887,32 +2896,32 @@ RwBool psInitialize()
     version.dwOSVersionInfoSize = sizeof(version);
     GetVersionExA(&version);
 
-    windowsVersion = 0;
+    windowsVersion = WINDOWS_VERSION_95;
 
     if (version.dwPlatformId == VER_PLATFORM_WIN32_NT)
     {
         if (version.dwMajorVersion == 4)
         {
-            windowsVersion = 2;
+            windowsVersion = WINDOWS_VERSION_NT4;
         }
         else if (version.dwMajorVersion == 5)
         {
-            windowsVersion = 3;
+            windowsVersion = WINDOWS_VERSION_2000;
         }
         else if (version.dwMajorVersion > 5)
         {
-            windowsVersion = 4;
+            windowsVersion = WINDOWS_VERSION_LATER;
         }
     }
     else if (version.dwPlatformId == VER_PLATFORM_WIN32_WINDOWS)
     {
         if (version.dwMajorVersion > 4 || (version.dwMajorVersion == 4 && version.dwMinorVersion > 0))
         {
-            windowsVersion = 1;
+            windowsVersion = WINDOWS_VERSION_98;
         }
         else
         {
-            windowsVersion = 0;
+            windowsVersion = WINDOWS_VERSION_95;
         }
     }
 
@@ -2920,13 +2929,13 @@ RwBool psInitialize()
 
     DXVersion = GetDirectXVersion();
 
-    if (windowsVersion == 0)
+    if (windowsVersion == WINDOWS_VERSION_95)
     {
         MessageBoxA(NULL, TheText.Get("WIN_95"), TheText.Get("WIN_TTL"), MB_OK);
         return FALSE;
     }
 
-    if (DXVersion < 0x900)
+    if (DXVersion < DIRECTX_VERSION_9)
     {
         MessageBoxA(NULL, TheText.Get("WIN_DX"), TheText.Get("WIN_TTL"), MB_OK);
         return FALSE;
@@ -3086,15 +3095,15 @@ bool gtaTranslateKey(RsKeyCodes *ck, LPARAM lParam, UINT vk)
         break;
 
     case VK_RETURN:
-        *ck = lParam & 0x1000000 ? rsNUMPAD_ENTER : rsENTER;
+        *ck = lParam & KEY_LPARAM_EXTENDED ? rsNUMPAD_ENTER : rsENTER;
         return true;
 
     case VK_CONTROL:
-        *ck = lParam & 0x1000000 ? rsRCTRL : rsLCTRL;
+        *ck = lParam & KEY_LPARAM_EXTENDED ? rsRCTRL : rsLCTRL;
         return true;
 
     case VK_MENU:
-        *ck = lParam & 0x1000000 ? rsRALT : rsLALT;
+        *ck = lParam & KEY_LPARAM_EXTENDED ? rsRALT : rsLALT;
         return true;
 
     case VK_APPS:
@@ -3114,43 +3123,43 @@ bool gtaTranslateKey(RsKeyCodes *ck, LPARAM lParam, UINT vk)
         return true;
 
     case VK_PRIOR:
-        *ck = lParam & 0x1000000 ? rsPGUP : rsNUMPAD_NINE;
+        *ck = lParam & KEY_LPARAM_EXTENDED ? rsPGUP : rsNUMPAD_NINE;
         return true;
 
     case VK_NEXT:
-        *ck = lParam & 0x1000000 ? rsPGDN : rsNUMPAD_THREE;
+        *ck = lParam & KEY_LPARAM_EXTENDED ? rsPGDN : rsNUMPAD_THREE;
         return true;
 
     case VK_END:
-        *ck = lParam & 0x1000000 ? rsEND : rsNUMPAD_ONE;
+        *ck = lParam & KEY_LPARAM_EXTENDED ? rsEND : rsNUMPAD_ONE;
         return true;
 
     case VK_HOME:
-        *ck = lParam & 0x1000000 ? rsHOME : rsNUMPAD_SEVEN;
+        *ck = lParam & KEY_LPARAM_EXTENDED ? rsHOME : rsNUMPAD_SEVEN;
         return true;
 
     case VK_LEFT:
-        *ck = lParam & 0x1000000 ? rsLEFT : rsNUMPAD_FOUR;
+        *ck = lParam & KEY_LPARAM_EXTENDED ? rsLEFT : rsNUMPAD_FOUR;
         return true;
 
     case VK_UP:
-        *ck = lParam & 0x1000000 ? rsUP : rsNUMPAD_EIGHT;
+        *ck = lParam & KEY_LPARAM_EXTENDED ? rsUP : rsNUMPAD_EIGHT;
         return true;
 
     case VK_RIGHT:
-        *ck = lParam & 0x1000000 ? rsRIGHT : rsNUMPAD_SIX;
+        *ck = lParam & KEY_LPARAM_EXTENDED ? rsRIGHT : rsNUMPAD_SIX;
         return true;
 
     case VK_DOWN:
-        *ck = lParam & 0x1000000 ? rsDOWN : rsNUMPAD_TWO;
+        *ck = lParam & KEY_LPARAM_EXTENDED ? rsDOWN : rsNUMPAD_TWO;
         return true;
 
     case VK_INSERT:
-        *ck = lParam & 0x1000000 ? rsINS : rsNUMPAD_ZERO;
+        *ck = lParam & KEY_LPARAM_EXTENDED ? rsINS : rsNUMPAD_ZERO;
         return true;
 
     case VK_DELETE:
-        *ck = lParam & 0x1000000 ? rsDEL : rsNUMPAD_DOT;
+        *ck = lParam & KEY_LPARAM_EXTENDED ? rsDEL : rsNUMPAD_DOT;
         return true;
 
     case VK_LWIN:
@@ -3313,7 +3322,7 @@ extern "C" void gtaTranslateShiftKey(RsKeyCodes *ck, int down)
 
     *ck = rsNULL;
 
-    if (GetKeyState(VK_LSHIFT) & 0x8000)
+    if (GetKeyState(VK_LSHIFT) & KEY_STATE_DOWN)
     {
         *ck = rsLSHIFT;
     }
@@ -3325,7 +3334,7 @@ extern "C" void gtaTranslateShiftKey(RsKeyCodes *ck, int down)
 
     *ck = rsNULL;
 
-    if (GetKeyState(VK_RSHIFT) & 0x8000)
+    if (GetKeyState(VK_RSHIFT) & KEY_STATE_DOWN)
     {
         *ck = rsRSHIFT;
     }
@@ -3337,7 +3346,7 @@ extern "C" void gtaTranslateShiftKey(RsKeyCodes *ck, int down)
 
     *ck = rsNULL;
 
-    if (!(GetKeyState(VK_LSHIFT) & 0x8000))
+    if (!(GetKeyState(VK_LSHIFT) & KEY_STATE_DOWN))
     {
         *ck = rsLSHIFT;
     }
@@ -3349,7 +3358,7 @@ extern "C" void gtaTranslateShiftKey(RsKeyCodes *ck, int down)
 
     *ck = rsNULL;
 
-    if (!(GetKeyState(VK_RSHIFT) & 0x8000))
+    if (!(GetKeyState(VK_RSHIFT) & KEY_STATE_DOWN))
     {
         *ck = rsRSHIFT;
     }
@@ -3638,10 +3647,12 @@ LRESULT CALLBACK MainWndProc(HWND window, UINT message, WPARAM wParam, LPARAM lP
         return 0;
 
     case WM_TIMER:
-    case 0x20a:
+    case 0x20a:  // WM_MOUSEWHEEL, which WinUser.h defines only for a later Windows than this file builds for
         return 0;
 
     case WM_DEVICECHANGE:
+        // dbt.h's DBT_DEVICEREMOVECOMPLETE (0x8004) for a DBT_DEVTYP_VOLUME (2) with DBTF_MEDIA (1) in its flags at 0x10,
+        // and the drives' bits in its unit mask ([3]): numbers, as this file doesn't include dbt.h
         if (wParam == 0x8004 && ((DWORD *)lParam)[1] == 2 && AEAudioHardware.m_bInitialised &&
             AEAudioHardware.IsStreamingFromDVD() && (*(BYTE *)((char *)lParam + 0x10) & 1))
         {
@@ -3808,7 +3819,7 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
     bool8 firstRun = true;
     int i;
 
-    SystemParametersInfoA(0x2001, 0, 0, SPIF_SENDCHANGE);
+    SystemParametersInfoA(SPI_SETFOREGROUNDLOCKTIMEOUT, 0, 0, SPIF_SENDCHANGE);
 
 #if defined(NONMATCHING)
     // a restart for another renderer (#4688): the old process gone first
@@ -3912,16 +3923,16 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
         RsEventHandler(rsCAMERASIZE, &rect);
     }
 
-    SystemParametersInfoA(0x11, 0, 0, SPIF_SENDCHANGE);
-    SystemParametersInfoA(0x56, 0, 0, SPIF_SENDCHANGE);
-    SystemParametersInfoA(0x55, 0, 0, SPIF_SENDCHANGE);
+    SystemParametersInfoA(SPI_SETSCREENSAVEACTIVE, 0, 0, SPIF_SENDCHANGE);
+    SystemParametersInfoA(SPI_SETPOWEROFFACTIVE, 0, 0, SPIF_SENDCHANGE);
+    SystemParametersInfoA(SPI_SETLOWPOWERACTIVE, 0, 0, SPIF_SENDCHANGE);
 
     savedStickyKeys.cbSize = sizeof(STICKYKEYS);
     stickyKeys.cbSize = sizeof(STICKYKEYS);
 
     SystemParametersInfoA(SPI_GETSTICKYKEYS, sizeof(STICKYKEYS), &savedStickyKeys, SPIF_SENDCHANGE);
 
-    stickyKeys.dwFlags = 0x100;
+    stickyKeys.dwFlags = SKF_TWOKEYSOFF;
 
     SystemParametersInfoA(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &stickyKeys, SPIF_SENDCHANGE);
 
@@ -4210,9 +4221,9 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE prevInstance, LPSTR cmdLine, in
     free(argv);
     ShowCursor(TRUE);
     SystemParametersInfoA(SPI_SETSTICKYKEYS, sizeof(STICKYKEYS), &savedStickyKeys, SPIF_SENDCHANGE);
-    SystemParametersInfoA(0x56, 1, 0, SPIF_SENDCHANGE);
-    SystemParametersInfoA(0x55, 1, 0, SPIF_SENDCHANGE);
-    SystemParametersInfoA(0x11, 1, 0, SPIF_SENDCHANGE);
+    SystemParametersInfoA(SPI_SETPOWEROFFACTIVE, 1, 0, SPIF_SENDCHANGE);
+    SystemParametersInfoA(SPI_SETLOWPOWERACTIVE, 1, 0, SPIF_SENDCHANGE);
+    SystemParametersInfoA(SPI_SETSCREENSAVEACTIVE, 1, 0, SPIF_SENDCHANGE);
     CMemoryMgr::Shutdown();
     SetErrorMode(0);
 
