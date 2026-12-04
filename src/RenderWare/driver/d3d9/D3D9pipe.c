@@ -25,6 +25,9 @@ static const D3DPRIMITIVETYPE _RwD3D9PrimConvTable[] = {
 /* d3d9raster.c's: the game's own copy (_rwD3D9ResourceEntryInstanceDataDestroy is game code, at 4c9990) */
 #include "d3d9raster.h"
 
+/* The numbers left in this file are a triangle list's 3 indices a triangle and the texture factor's opaque black
+   (0xff000000) (#4452) */
+
 /* index is an RxVertexIndex: its zero extension at each use is the original's mov ax / and eax, 0FFFFh in the loop */
 void
 _rwD3D9MeshGetNumVerticesMinIndex(const RxVertexIndex *indices, RwUInt32 numIndices, RwUInt32 *numVertices,

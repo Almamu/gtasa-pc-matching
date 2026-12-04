@@ -17,6 +17,7 @@
 #define PEDQUEUE_SCRIPT_NAME_LENGTH 8  // real name unknown
 #define ENTRYEXIT_TITLE_LENGTH 8  // real name unknown; Control/entryexits.h defines it too, identically
 #define ROADSIGN_TEXT_SIZE 64  // real name unknown
+#define ROADSIGN_LINE_LENGTH 16  // real name unknown: one of the text's four lines
 // The older light format's direction, which has none: straight up (CLightAttr::m_lightDirZ is in hundredths). Real
 // name unknown
 #define EFFECT_LIGHT_DEFAULT_DIR_Z 100  // real name unknown

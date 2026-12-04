@@ -17,7 +17,7 @@
 CAEMP3BankLoader::CAEMP3BankLoader()
 {
     m_bInitialised = false;
-    field_66a = 4;
+    field_66a = 4;  // the CdStream channel the banks are read on
 }
 
 CAEMP3BankLoader::~CAEMP3BankLoader()
@@ -39,7 +39,7 @@ void CAEBankLoader::InitialiseBankRequests()
         field_24[i].BankSlot = -1;
         field_24[i].Sound = -1;
         field_24[i].pBankSlot = NULL;
-        field_24[i].Status = 0;
+        field_24[i].Status = BANK_REQUEST_FREE;
     }
 
     field_664 = 0;
@@ -179,7 +179,7 @@ void CAEBankLoader::readAudioStreams()
 
         switch (pRequest->Status)
         {
-        case 3:
+        case BANK_REQUEST_READING_SOUND:
 #if defined(GTA_FIXES)
             if (ChannelStatus == 0 && pRequest->Sound != -1)
 #else
@@ -197,13 +197,13 @@ void CAEBankLoader::readAudioStreams()
                 pRequest->BankSlot = -1;
                 pRequest->Sound = -1;
                 pRequest->pBuffer = NULL;
-                pRequest->Status = 0;
+                pRequest->Status = BANK_REQUEST_FREE;
                 field_666--;
                 if (field_664 == i)
-                    field_664 = (field_664 + 1) % 50;
+                    field_664 = (field_664 + 1) % BANK_MAX_REQUESTS;
             }
             break;
-        case 2:
+        case BANK_REQUEST_READING:
 #if defined(GTA_FIXES)
             if (ChannelStatus == 0)
 #else
@@ -224,7 +224,7 @@ void CAEBankLoader::readAudioStreams()
                     pRequest->BankSlot = -1;
                     pRequest->Sound = -1;
                     pRequest->pBuffer = NULL;
-                    pRequest->Status = 0;
+                    pRequest->Status = BANK_REQUEST_FREE;
                     field_666--;
                 }
                 else
@@ -258,14 +258,14 @@ void CAEBankLoader::readAudioStreams()
                     pRequest->pData = (char *)pRequest->pBuffer + (pRequest->Offset - (Sector << 11));
                     CdStreamRead(field_66a, pRequest->pBuffer, field_20[pRequest->PackFile] | (Sector & 0xffffff),
                                  NumSectors);
-                    pRequest->Status = 3;
+                    pRequest->Status = BANK_REQUEST_READING_SOUND;
 #if defined(GTA_FIXES)
                     ChannelStatus = CDSTREAM_STATUS_READING;
 #endif
                 }
             }
             break;
-        case 1:
+        case BANK_REQUEST_WAITING:
 #if defined(GTA_FIXES)
             if (ChannelStatus == 0)
 #else
@@ -277,7 +277,7 @@ void CAEBankLoader::readAudioStreams()
                 if (pRequest->Sound == -1)
                     NumSectors = ((pRequest->NumBytes + sizeof(tBankHeader)) >> 11) + 2;
                 else
-                    NumSectors = 4;
+                    NumSectors = 4;  // a lone sound's header and its first sectors
 
                 UInt32 Sector = pRequest->Offset >> 11;
 
@@ -285,7 +285,7 @@ void CAEBankLoader::readAudioStreams()
                 pRequest->pData = (char *)pRequest->pBuffer + (pRequest->Offset - (Sector << 11));
                 CdStreamRead(field_66a, pRequest->pBuffer, field_20[pRequest->PackFile] | (Sector & 0xffffff),
                              NumSectors);
-                pRequest->Status = 2;
+                pRequest->Status = BANK_REQUEST_READING;
 #if defined(GTA_FIXES)
                 ChannelStatus = CDSTREAM_STATUS_READING;
 #endif
@@ -311,7 +311,7 @@ float CAEBankLoader::GetSoundHeadroom(UInt16 SoundID, Int16 BankSlotID)
     if (!m_bInitialised)
         return 0.0f;
 
-    return m_pBankSlotData[BankSlotID].Sounds[SoundID].Headroom / 100.0f;
+    return m_pBankSlotData[BankSlotID].Sounds[SoundID].Headroom / 100.0f;  // stored in hundredths of a dB
 }
 
 Bool8 CAEMP3BankLoader::IsSoundBankLoaded(UInt16 BankID, Int16 BankSlotID)
@@ -436,6 +436,7 @@ void CAEBankLoader::UpdateVirtualChannels(tVirtualChannelSettings *pSettings, In
     // FAKEMATCH (#2740): a dead debug block, folded away with no code. Its flag survives to value numbering, so its 49
     // statements move C2's late temporaries by +721 and the slot offset's and bank-slot base's straddle the 1024 wrap:
     // the address is summed as the original's. Without it, 15 bytes at +5b; pointer locals 202+ (pal, 7208039294).
+    // The block's subscripts are the virtual channels, 0 to 47, written out one statement each.
     bool bDebug = false;
     if (bDebug)
     {
@@ -637,7 +638,7 @@ void CAEMP3BankLoader::LoadSoundBank(UInt16 BankID, Int16 BankSlotID)
     field_24[field_668].PackFile = pLookup->PackFile;
     field_24[field_668].Offset = pLookup->FileOffset;
     field_24[field_668].NumBytes = pLookup->NumBytes;
-    field_24[field_668].Status = 1;
+    field_24[field_668].Status = BANK_REQUEST_WAITING;
     field_666++;
     field_668 = (field_668 + 1) % BANK_MAX_REQUESTS;
 }
@@ -669,7 +670,7 @@ void CAEMP3BankLoader::LoadSound(UInt16 BankID, UInt16 SoundID, Int16 BankSlotID
     field_24[field_668].pBankSlot = &m_pBankSlotData[BankSlotID];
     field_24[field_668].PackFile = pLookup->PackFile;
     field_24[field_668].Offset = pLookup->FileOffset;
-    field_24[field_668].Status = 1;
+    field_24[field_668].Status = BANK_REQUEST_WAITING;
     field_666++;
     field_668 = (field_668 + 1) % BANK_MAX_REQUESTS;
 }

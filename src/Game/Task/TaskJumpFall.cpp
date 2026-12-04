@@ -619,6 +619,7 @@ CTaskComplexFallAndGetUp::CTaskComplexFallAndGetUp(const int iDir, const int iDo
     : CTaskComplex(),
       m_iDownTime(iDownTime)
 {
+    // iDir is the side the ped was hit from: 0 front, 1 left, 2 back, 3 right
     switch (iDir)
     {
     case 0:
@@ -1473,6 +1474,7 @@ bool CTaskComplexFallToDeath::CalcFall(CPed *pPed, int &iFallDir, bool &bOverRai
     CVector vFallNudgeVec;
 
     int iNumChecks = 2;
+    // the four fall directions (0 forward, 1 left, 2 back, 3 right), shuffled by eight random swaps
     int iFallDirections[4] = {0, 1, 2, 3};
     int iNumShuffles = 8;
     for (int r = 0; r < iNumShuffles; r++)
@@ -1773,6 +1775,7 @@ void CTaskSimpleJump::Launch(CPed *pPed)
         RwMatrix *pMatrix = &RpHAnimHierarchyGetMatrixArray(pHierarchy)[bone];
         RwV3dTransformPoints(&vec, &vec, 1, pMatrix);
 
+        // a blood footprint under each foot: a full-brightness red shadow kept 3000 ms, as Android writes it
         const CVector vecFwd = pPed->GetMatrix().GetForward();
         const CVector vecRgt = pPed->GetMatrix().GetRight();
         vec.z += -0.1f;
@@ -2811,6 +2814,9 @@ CEntity *CTaskSimpleClimb::ScanToGrabSectorList(CPtrList &list, CPed *pPed, CVec
     return pFoundEntity;
 }
 
+// Each sphere's subscript is also its surface and piece number, which ScanToGrabSectorList reads back as
+// GetPieceTypeA(); in the climb model, 0 to 3 are straight up above the ped, then columns of six top to bottom further
+// forward
 bool CTaskSimpleClimb::CreateColModel()
 {
     ms_ClimbColModel.AllocateData(CLIMB_COL_NUM_SPHERES, 0, 0, 0, 0, false);
