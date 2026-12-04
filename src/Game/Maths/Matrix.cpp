@@ -290,7 +290,7 @@ void CMatrix::RotateX(float a)
     float ca = CMaths::Cos(a);
     float sa = CMaths::Sin(a);
     // The original wrote two statements per line (402-405); the second one's products sit at columns 42 (sa) and 52 (ca)
-    float tmp[8];
+    float tmp[8];  // the four rows' two members the rotation changes, in order
     tmp[0] = ca * yx - sa * zx;
     tmp[1] = sa * yx + ca * zx;
     tmp[2] = ca * yy - sa * zy;
@@ -317,7 +317,7 @@ void CMatrix::RotateY(float a)
 
     // The original wrote two statements per line (424-427); the columns put a unary minus before the second one's
     // sa (its operators sit one column further right than RotateX's), which gives Reassociate the xx * sa order
-    float tmp[8];
+    float tmp[8];  // the four rows' two members the rotation changes, in order
     tmp[0] = ca * xx + sa * zx;
     tmp[1] = -sa * xx + ca * zx;
     tmp[2] = ca * xy + sa * zy;
@@ -342,7 +342,7 @@ void CMatrix::RotateZ(float a)
     float ca = CMaths::Cos(a);
     float sa = CMaths::Sin(a);
     // The original wrote two statements per line (446-449); the second one's products sit at columns 42 (sa) and 52 (ca)
-    float tmp[8];
+    float tmp[8];  // the four rows' two members the rotation changes, in order
     tmp[0] = ca * xx - sa * yx;
     tmp[1] = sa * xx + ca * yx;
     tmp[2] = ca * xy - sa * yy;
@@ -375,7 +375,7 @@ void CMatrix::Rotate(float ax, float ay, float az)
     float saz_x_sax = saz * sax;
     float caz_x_sax = caz * sax;
 
-    float mat[9];
+    float mat[9];  // the rotation's 3 x 3, row by row; tmp below is the product's four rows of three
     mat[0] = cay * caz - saz_x_sax * say;
     mat[1] = cay * saz + caz_x_sax * say;
     mat[2] = -say * cax;

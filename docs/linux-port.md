@@ -1100,8 +1100,11 @@ sensitivity and inversion, the pad's axes and its default buttons, and the menu'
   `detach` unplugs it and `attach` plugs it in again; `attach <type>`
   plugs in another virtual joystick of an SDL type (`unknown`, `gamecontroller`, `wheel`, `arcadestick`,
   `flightstick`, `dancepad`, `guitar`, `drumkit`, `arcadepad`, `throttle`) with 19 buttons, an axis and a hat, as the
-  keyboard interface above has, and `$GTASA_PORT_TEST_PAD_EXTRA=unknown,...` attaches such joysticks at start. Tests
-  run the game in a `bwrap` sandbox with its own `/dev` (no `/dev/input`, no hidraw) and no udev database, so a test
+  keyboard interface above has, and `$GTASA_PORT_TEST_PAD_EXTRA=unknown,...` attaches such joysticks at start. The
+  test pads get SDL's background joystick events (`SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS`): SDL drops a pad's
+  presses while no window of the game's has keyboard focus (as PC's `DISCL_FOREGROUND` pads read nothing in the
+  background, which players keep), and a test often has no focus, on a locked Mac screen or a display with no window
+  manager (#4666). Tests run the game in a `bwrap` sandbox with its own `/dev` (no `/dev/input`, no hidraw) and no udev database, so a test
   never sees or opens a real device (`xvfb-check.py` does by default).
 
 ### Movies (`port/linux/movie/`)
