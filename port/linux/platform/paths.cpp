@@ -12,7 +12,8 @@
 //   ~/Library/Application Support/gtasa-pc (docs/macos-port.md#folders).
 // - A data folder that was given and checked is remembered (data-folder in the user folder), and taken when none is
 //   given and the working directory isn't the game's: a .app started from the Finder starts in /. On macOS the folder
-//   the .app is in is tried after it, for a .app put in the game's folder.
+//   the .app is in is tried after it, for a .app put in the game's folder; then, for a start in / (the Finder's,
+//   `open`'s), a folder chooser asks for it (data_folder_macos.mm, #4673), and the folder chosen is remembered.
 //
 // The game keeps these paths in fixed buffers: CFileMgr's root and current folder are 128 bytes with a folder name
 // appended, and a save's name, the user folder's with "\GTASAsf8.b", is copied into 100 bytes
@@ -149,6 +150,13 @@ void Remember(const std::string &folder)
     fclose(file);
 }
 
+#if defined(__APPLE__) && defined(GTASA_PORT_SDL2)
+}  // namespace
+// data_folder_macos.mm's: the folder the player chose, or "" if they cancelled
+std::string PortChooseDataFolder();
+namespace {
+#endif
+
 // The folder the .app is in (macOS), or empty
 std::string BundleFolder()
 {
@@ -283,6 +291,14 @@ bool PortSelectDataDirectory(int *argc, char **argv)
         }
         if (!IsGameFolder() && chdir(start.c_str()) != 0) {
         }
+#if defined(__APPLE__) && defined(GTASA_PORT_SDL2)
+        // a start from the Finder (in /, none of those the game's): the player chooses it (#4673)
+        if (!IsGameFolder() && start == "/") {
+            std::string chosen = PortChooseDataFolder();
+            if (!chosen.empty() && chdir(chosen.c_str()) != 0)
+                fprintf(stderr, "gta_sa: can't open the data folder %s: %s\n", chosen.c_str(), strerror(errno));
+        }
+#endif
     }
     if (!IsGameFolder()) {
         fprintf(stderr,

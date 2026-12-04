@@ -1628,7 +1628,7 @@ void CPlane::FindPlaneCreationCoors(CVector *pCoors, CVector *pTargetCoors, floa
         CWorld::AdvanceCurrentScanCode();
         CColBox NotUsed;
         CColSphere Sphere;
-        Sphere.Set(15.0f, *pCoors, 0, 0, 255);
+        Sphere.Set(15.0f, *pCoors, 0, 0, COL_LIGHTING_FULL);
         if (CWorld::GetIsLineOfSightClear(*pCoors, VecEnd, true, false, false, false, false, false, false) &&
             !CCollision::CheckCameraCollisionBuildings(pCoors->x, pCoors->y, &NotUsed, &Sphere, &Sphere, &Sphere))
             bClearRun = true;

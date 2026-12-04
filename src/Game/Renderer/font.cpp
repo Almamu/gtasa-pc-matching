@@ -114,7 +114,7 @@ char *GxtCharMakeUpperCase(char *Dest, const char *Src)
     while (*src)
     {
         if (*src >= 'a' && *src <= 'z')
-            *dest = *src - 32;
+            *dest = *src - ('a' - 'A');
         else
             *dest = *src;
         dest++;
@@ -217,9 +217,9 @@ float CFont::GetCharacterSize(uint8 Character)
 
 void CFont::LoadFontValues()
 {
-    char title[32];
+    char title[32];  // a section's name, "[REPLACEMENT_SPACE_CHAR]" the longest
     uint8 font_number_in_use = 0;
-    int32 num[8];
+    int32 num[FONT_PROP_WIDTHS_PER_LINE];
     char *pLine;
 
     CFileMgr::SetDir("");
@@ -251,12 +251,12 @@ void CFont::LoadFontValues()
         }
         else if (!strcmp(title, "[PROP]"))
         {
-            for (uint16 char_num = 0; char_num < FONT_NUM_PROP_CHARACTERS; char_num += 8)
+            for (uint16 char_num = 0; char_num < FONT_NUM_PROP_CHARACTERS; char_num += FONT_PROP_WIDTHS_PER_LINE)
             {
                 pLine = CFileLoader::LoadLine(fid);
                 sscanf(pLine, "%d  %d  %d  %d  %d  %d  %d  %d", &num[0], &num[1], &num[2], &num[3], &num[4], &num[5],
                        &num[6], &num[7]);
-                for (uint8 c = 0; c < 8; c++)
+                for (uint8 c = 0; c < FONT_PROP_WIDTHS_PER_LINE; c++)
                     Size[font_number_in_use].x[char_num + c] = num[c];
             }
         }
@@ -282,7 +282,7 @@ void CFont::Shutdown()
 
     CTxdStore::RemoveTxdSlot(fontTxdId);
 
-    for (uint8 c = 1; c < 5; c++)
+    for (uint8 c = FO_PS2_DPAD_UP; c < FO_PS2_CROSS; c++)  // the d-pad's four, the only ones Initialise loads
         PS2Sprite[c].Delete();
 
     fontTxdId = CTxdStore::FindTxdSlot("ps2btns");
@@ -336,48 +336,53 @@ void CFont::PrintChar(float x, float y, uint8 Character)
 
         Texy = Character >> 4;
         Texx = Character & 0xF;
-        Texx = Texx / 16.0f;
+        Texx = Texx / FONT_TEXTURE_COLUMNS;
 
         if (RenderState.Style == FO_FONT_STYLE_BANK || RenderState.Style == FO_FONT_STYLE_STANDARD)
         {
-            Texy = Texy / 12.8;
+            // The insets below (0.0021f, 0.001f, 0.015f...) keep the cell's edges, and the neighbouring glyphs, out of
+            // the quad; a sloped glyph's cell is shifted down a little (0.015f, 0.01f)
+            Texy = Texy / FONT_TALL_TEXTURE_ROWS;
             if (!CharacterIsSpace && RenderState.Slope == 0.0f)
             {
-                if (Character >= 192)
+                if (Character >= FONT_FIRST_SHORT_GLYPH)
                 {
                     CRect rect(x, y, x + RenderState.ScaleX * FONT_GLYPH_SIZE,
                                y + HALF_GLYPH_HEIGHT(RenderState.ScaleY, FONT_GLYPH_SIZE));
-                    CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy + 0.0021f, Texx + 0.0625f - 0.001f,
-                                           Texy + 0.0021f, Texx, Texy + 0.078125f - 0.016f, Texx + 0.0625f - 0.001f,
-                                           Texy + 0.078125f - 0.015f);
+                    CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy + 0.0021f,
+                                           Texx + FONT_GLYPH_U - 0.001f, Texy + 0.0021f, Texx,
+                                           Texy + FONT_TALL_GLYPH_V - 0.016f, Texx + FONT_GLYPH_U - 0.001f,
+                                           Texy + FONT_TALL_GLYPH_V - 0.015f);
                 }
                 else
                 {
                     CRect rect(x, y, x + RenderState.ScaleX * FONT_GLYPH_SIZE,
                                y + HALF_GLYPH_HEIGHT(RenderState.ScaleY, FONT_TALL_GLYPH_HEIGHT));
-                    CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy + 0.0021f, Texx + 0.0625f - 0.001f,
-                                           Texy + 0.0021f, Texx, Texy + 0.078125f - 0.0021f, Texx + 0.0625f - 0.001f,
-                                           Texy + 0.078125f - 0.0021f);
+                    CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy + 0.0021f,
+                                           Texx + FONT_GLYPH_U - 0.001f, Texy + 0.0021f, Texx,
+                                           Texy + FONT_TALL_GLYPH_V - 0.0021f, Texx + FONT_GLYPH_U - 0.001f,
+                                           Texy + FONT_TALL_GLYPH_V - 0.0021f);
                 }
             }
             else if (!CharacterIsSpace)
             {
                 CRect rect(x, y + 0.015f, x + RenderState.ScaleX * FONT_GLYPH_SIZE,
                            y + 0.015f + HALF_GLYPH_HEIGHT(RenderState.ScaleY, FONT_TALL_GLYPH_HEIGHT));
-                CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy + 0.00055f, Texx + 0.0625f - 0.001f,
-                                       Texy + 0.0021f + 0.01f, Texx, Texy + 0.078125f - 0.009f, Texx + 0.0625f - 0.001f,
-                                       Texy + 0.078125f - 0.0021f + 0.01f);
+                CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy + 0.00055f, Texx + FONT_GLYPH_U - 0.001f,
+                                       Texy + 0.0021f + 0.01f, Texx, Texy + FONT_TALL_GLYPH_V - 0.009f,
+                                       Texx + FONT_GLYPH_U - 0.001f, Texy + FONT_TALL_GLYPH_V - 0.0021f + 0.01f);
             }
         }
         else
         {
-            Texy = Texy / 16.0f;
+            Texy = Texy / FONT_TEXTURE_ROWS;
             if (!CharacterIsSpace)
             {
                 CRect rect(x, y, x + Width * (RenderState.ScaleX * FONT_GLYPH_SIZE),
                            y + HALF_GLYPH_HEIGHT(RenderState.ScaleY, FONT_GLYPH_SIZE));
-                CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy, Texx + Width / 16.0f, Texy, Texx,
-                                       Texy + 0.0625f, Texx + Width / 16.0f - 0.0001f, Texy + 0.0625f - 0.0001f);
+                CSprite2d::AddToBuffer(rect, RenderState.Colour, Texx, Texy, Texx + Width / FONT_TEXTURE_COLUMNS, Texy,
+                                       Texx, Texy + FONT_GLYPH_V, Texx + Width / FONT_TEXTURE_COLUMNS - 0.0001f,
+                                       Texy + FONT_GLYPH_V - 0.0001f);
             }
         }
     }
@@ -691,7 +696,7 @@ void CFont::ProcessStringToDisplay(float x, float y, char *pCharacters)
 Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *NewStringChars)
 {
     char *pNewStringChars = NewStringChars;
-    char NewTempChars[256];
+    char NewTempChars[256];  // a line's rest after a colour token is put back at its start
     bool8 FirstWord;
     Int16 NumberSpaces = 0;
     float LastWordEndx;
@@ -746,6 +751,7 @@ Int16 CFont::ProcessCurrentString(bool8 PrintTheString, float x, float y, char *
             float PixelsToAdd = 0.0f;
             char *LastCharOfLine;
 
+            // a token is 3 characters, `~x~`: the button's, or the `~n~` that ended the line
             if (PS2Symbol)
                 pNewStringChars -= 3;
 
@@ -1093,7 +1099,7 @@ char *CFont::ParseToken(char *pCharacters, CRGBA &color, bool8 shadow, char *lat
 
 void CFont::FilterOutTokensFromString(char *String)
 {
-    char buf[256];
+    char buf[256];  // the string's copy, with its tokens
     GxtCharStrcpy(buf, String);
 
     char *pCharacters = buf;
@@ -1117,6 +1123,8 @@ void CFont::FilterOutTokensFromString(char *String)
     String[i] = 0;
 }
 
+// The text's character codes to the sub-font's glyphs: the single codes and the ranges' offsets are where the
+// sub-font texture has the same characters
 uint8 CFont::FindSubFontCharacter(uint8 Character, uint8 subfont_type)
 {
     if (subfont_type == SUBFONT_STANDARD)
@@ -1182,7 +1190,7 @@ uint8 CFont::FindSubFontCharacter(uint8 Character, uint8 subfont_type)
 
 uint8 CFont::character_code(UInt8 a)
 {
-    if (a >= 128)
+    if (a >= 128)  // foreign_table maps codes 128 to 255
         return foreign_table[a - 128];
     return a;
 }
@@ -1347,6 +1355,7 @@ void CFont::SetOrientation(uint8 orientation)
     }
 }
 
+// the glyphs the font textures don't have: 145 shows as 64, and anything past 155 as a space
 uint8 CFont::RemapCharacterWithoutGraphic(uint8 Character)
 {
     if (Character == 145)

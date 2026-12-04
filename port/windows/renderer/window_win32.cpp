@@ -264,6 +264,9 @@ void PortWindowSetHandle(void *handle)
 // From render_null.cpp's PortRenderBackendSelect, before the mode is set: the full-screen window of Vulkan or of GL
 // (CoverMonitor)
 void PortWindowUseVulkan(bool vulkan) { vulkanWindow = vulkan; }
+// macOS's Metal window (#4680): none here
+void PortWindowUseMetal(bool) {}
+void *PortWindowMetalLayer() { return NULL; }
 
 // From render_null.cpp's RwD3D9EngineSetRefreshRate: osw.cpp's GetRefreshRate's for a full-screen mode, after the mode
 // is set (psSelectDevice), as D3D9 takes it at the device's creation

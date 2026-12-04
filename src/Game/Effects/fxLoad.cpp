@@ -13,6 +13,10 @@
 
 #include "fxUtils.h"
 
+// effects.fxp's version numbers: each `version >` or `>=` test below is the file version a line was added in (100 to
+// 109), and FxInfoManager_c::Load's `version >= 0.7` the version of the info blocks' own layout; they're the format's
+// numbers and stay as they are. The text buffers are sized for a line's label (32) and a name or path (128, 64 for a
+// texture's mask name)
 bool8 FxSystemBP_c::Load(char *filename, s_native fileId, int32 version)
 {
     char lineBuff[FX_LINE_LENGTH];
