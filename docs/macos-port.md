@@ -235,6 +235,54 @@ On the user's Mac (arm64, the [Metal](#metal) build), with no code change needed
   a real controller, full screen on the display. Left for #4666. The front end didn't take the virtual pad's south
   button (cross) as Return in one try; not looked into yet.
 
+### Checks without a person (#4666)
+
+These were run on the user's Mac (M4 Pro, macOS 27.2.1) without opening a window: headless builds, no sound
+(`-DGTASA_PORT_WINDOW=headless -DGTASA_PORT_AUDIO=null`), and the user folder in the test folder.
+
+- **The x86_64 slice under Rosetta.** The Mac's Homebrew has arm64 bottles only, so the x86_64 build here is the
+  headless one, linked to nothing but the system's libraries (`PKG_CONFIG_LIBDIR` empty, Homebrew's libvorbis and
+  libogg headers for the stubs, `-DCMAKE_OSX_ARCHITECTURES=x86_64`). Under `arch -x86_64` it loads, goes into a new
+  game (state 9), plays its 3,000 frames and exits 0, as the arm64 build does. The `.app`'s x86_64 slice with its
+  bundled libraries starts in CI under Rosetta (the `universal` job), and CI's render check draws with Metal from it.
+- **Saves between the Mac, Linux and PC.** The scene hook (`port/linux/tools/scene-hook.patch`, never committed)
+  was applied to three headless builds: the Mac's arm64 and x86_64 builds (Rosetta), and the Linux port's x86-64
+  build here. Each made a new game, put the player at the Grove (grove-noon, money 4464) and saved in slot 1 through
+  `C_PcSave::SaveSlot`. Then each build loaded the others' saves (`GTASA_LOAD_SLOT`, as the menu's load screen does)
+  and reported the player 100 frames later:
+
+  | save made by | loaded by | player | area | clock | money |
+  |---|---|---|---|---|---|
+  | Linux x86-64 | Mac arm64, Mac x86_64 | 2475.00 -1668.00 13.32 | 0 | 18:03 day 2 | 4464 |
+  | Mac arm64 | Linux x86-64, Mac x86_64 | 2475.00 -1668.00 13.32 | 0 | 18:03 day 2 | 4464 |
+  | Mac x86_64 | Linux x86-64, Mac arm64 | 2475.00 -1668.00 13.32 | 0 | 18:03 day 2 | 4464 |
+  | PC's own ("Ryder", the user's PC copy) | Mac arm64, Mac x86_64 | 2495.47 -1710.70 1014.74 | 3 (CJ's house) | 6:38 day 5 | 739878 |
+
+  The three saves are 202,752 bytes each, with the same 34 blocks at the same offsets. The bytes that differ are the
+  runs' own state: timers, random car generators and peds, and uninitialised padding, as between the Linux builds
+  (#4668). They are in 14 of the 34 blocks, at most 643 bytes in a block. The save is 18:03 because PC's save adds
+  six hours to the 12:00 scene. The Linux builds read and write PC's format, and PC's own save loads on the Mac
+  ([x86-64](linux-port.md#x86-64), #4668), so a save goes from a Mac to Windows as a Linux one does. A Mac save in
+  the Windows game is still on the list for the user below.
+- **Full screen and window sizes**: CI's render check (`GTASA_PORT_RENDER_CHECK_MODES`, [CI](#ci)) on the runners'
+  displays: the window goes to full screen and back to an 800x600 window, as the game's mode changes do, and the
+  window's and the Metal drawable's sizes are checked (#5004: full screen at each runner's desktop size, 1024x768 and
+  1920x1080, then 800x600, the drawable the window's pixels each time). It isn't run on the user's Mac, since it
+  takes over the display.
+
+**For the user** (these need hands at the Mac or another machine):
+
+- [ ] Real typing in the game and the menus, Cmd+Q and the window's close button.
+- [ ] The mouse: the menus' cursor, and the camera in play (SDL's relative mode, the cursor hidden and kept in the
+      window).
+- [ ] A real controller (an Xbox, PlayStation or MFi pad over USB or Bluetooth): the menus and play, with the
+      PlayStation 2 layout's buttons.
+- [ ] Full screen on the real display, the menu's resolution changes, and moving between Spaces or displays.
+- [ ] The data folder chooser panel on a Finder start (#4673): choosing the folder, cancelling, a wrong folder.
+- [ ] A save made on the Mac loaded in the Windows game, and a Windows save loaded on the Mac.
+- [ ] The CI's universal `.app` (an artifact of the macos-port run) started from the Finder after `xattr -dr
+      com.apple.quarantine`, played a little in x86_64 under Rosetta (Get Info, "Open using Rosetta").
+
 ## CI
 
 `.github/workflows/macos-port.yml` (#4664): on pull requests that touch `port/**`, `src/**`, `thirdparty/**` or the
@@ -271,5 +319,7 @@ Sub-issues of #4657:
   and the game draw, as Vulkan's frames.
 - #4663: sound, movies and input on a Mac ([Sound, movies and input](#sound-movies-and-input-4663)): sound, EAX on
   EFX, the movies and keys checked; the mouse, typing and a real controller wait for someone at the Mac (#4666).
+- #4666: tests on a real Mac ([Checks without a person](#checks-without-a-person-4666)): the x86_64 slice under
+  Rosetta and saves between the Mac, Linux and PC checked; a checklist for the user is left.
 - #4673: the data folder chosen at first start ([Folders](#folders)).
 - #4664: the CI job. Done (above).
