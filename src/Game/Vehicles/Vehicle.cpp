@@ -90,6 +90,11 @@
 #include "../Core/TimeCycle.h"
 #include "../ModelInfo/VehicleModelInfo.h"
 #include "Trailer.h"
+#if defined(GTA_FIXES)
+#include "../Animation/AnimBlendClumpData.h"
+#include "../Animation/AnimBlendNode.h"
+#include "../Animation/AnimBlendSequence.h"
+#endif
 
 // The file's own .rdata (871d88-871e30): its constants in the order the original defines them, after the header
 // constants (MAX_HORIZ_MOUSE_ACCEL, HEADER_CONST_3_6, HEADER_CONST_50). cl writes them in definition order; that
@@ -4715,6 +4720,42 @@ bool CVehicle::GetSpecialColModel()
     return false;
 }
 
+#if defined(GTA_FIXES)
+// Fix from SilentPatch (MIT, by Silent, contributed by Wesser, improved by B1ack_Wh1te), for ProcessDrivingAnims's
+// radio animation: it keeps only the head and the right arm and hand, so the rest of the driver stays in his driving
+// animation (low cars, trucks, the pro driving animations), and on a boat that's driven standing it isn't partial
+// (added to the standing animation), so the hand doesn't reach as far for the knob
+static void KeepRadioAnimRightHandOnly(RpClump *pClump, CAnimBlendAssociation *pAnimRadio, bool bNotPartial)
+{
+    for (int32 i = 0; i < RPANIMBLENDCLUMPDATAPTR(pClump)->GetNumberOfBones(); i++)
+    {
+        CAnimBlendNode *pNode = pAnimRadio->GetNode(i);
+        CAnimBlendSequence *pSequence = pNode->GetSequence();
+        if (pSequence == NULL || !pSequence->HasBoneTag())
+            continue;
+
+        switch (pSequence->GetBoneTag())
+        {
+        case BONETAG_HEAD:
+        case BONETAG_R_CLAVICLE:
+        case BONETAG_R_UPPERARM:
+        case BONETAG_R_FOREARM:
+        case BONETAG_R_HAND:
+        case BONETAG_R_FINGERS:
+        case BONETAG_R_FINGER01:
+        case BONETAG_R_BREAST:
+            break;
+        default:
+            pNode->SetSequence(NULL);
+            break;
+        }
+    }
+
+    if (bNotPartial)
+        pAnimRadio->ClearFlag(ABA_FLAG_ISPARTIAL);
+}
+#endif
+
 // PC's has three driving skill levels (bad below 50, standard below 100, pro), where Android's has two
 void CVehicle::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
 {
@@ -4726,8 +4767,30 @@ void CVehicle::ProcessDrivingAnims(CPed *pPed, bool8 playRadioAnim)
 
     CAnimBlendAssociation *pAnimRadio =
         RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_CAR_RADIO);
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent, contributed by Wesser, improved by B1ack_Wh1te): no radio animation in the
+    // Kart, where the driver has no radio to reach for, and elsewhere it moves only the right arm and the head
+    // (KeepRadioAnimRightHandOnly). PC played the whole body's animation, made for an ordinary car's seat, in any
+    if (playRadioAnim)
+    {
+        if (RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_CAR_SIT_KART))
+        {
+            pAnimRadio = NULL;
+        }
+        else
+        {
+            pAnimRadio =
+                CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CAR_RADIO, 4.0f);
+            if (pAnimRadio)
+                KeepRadioAnimRightHandOnly(
+                    (RpClump *)pPed->m_pRwObject, pAnimRadio,
+                    RpAnimBlendClumpGetAssociation((RpClump *)pPed->m_pRwObject, ANIM_STD_BOAT_DRIVE) != NULL);
+        }
+    }
+#else
     if (playRadioAnim)
         pAnimRadio = CAnimManager::BlendAnimation((RpClump *)pPed->m_pRwObject, ANIM_STD_PED, ANIM_STD_CAR_RADIO, 4.0f);
+#endif
 
     if (pAnimRadio)
         return;
