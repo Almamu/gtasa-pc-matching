@@ -2747,7 +2747,7 @@ void CStreaming::Init2()
             ms_aInfoForModel[i].SetFlag(STRFLAG_DONTDELETE);
             ms_aInfoForModel[i].SetStatus(STRINFO_LOADED);
             if (pAtomicModelInfo)
-                pAtomicModelInfo->SetAlpha(255);
+                pAtomicModelInfo->SetAlpha(MI_ALPHA_OPAQUE);
         }
     }
 

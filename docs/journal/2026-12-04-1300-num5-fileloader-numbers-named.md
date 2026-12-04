@@ -11,8 +11,8 @@ CStreaming::Init's sizes and defaults, the roadsign text table and carcols.dat's
   ProjectileInfo.cpp (the grenade's). The default's mass is the existing `OBJECT_INFINITE_MASS`.
 - `Streaming.h`, invented: `NUM_STREAMING_IMAGES` (ms_imageOffsets/ms_imageSizes), `EXTRA_OBJECTS_DIR_SIZE`,
   `STREAMING_DEFAULT_MEMORY`, `STREAMING_DEFAULT_VEHICLES_LOADED`, `NUM_RW_OBJECT_INSTANCES`.
-- Existing names: ModelInfo.h's `MODELID_CAR_DOOR`..`MODELID_BODYPART_2` for the always-loaded models 374-381;
-  `NUM_STREAMING_CHANNEL_MODELS`, `MAX_PEDS_LOADED`, `NUM_STREAMING_FILES`; 2DEffect.h's `ROADSIGN_TEXT_SIZE` and
+- Existing names: BaseModelInfo.h's `MI_ALPHA_OPAQUE`; ModelInfo.h's `MODELID_CAR_DOOR`..`MODELID_BODYPART_2` for
+  the always-loaded models 374-381; `NUM_STREAMING_CHANNEL_MODELS`, `MAX_PEDS_LOADED`, `NUM_STREAMING_FILES`; 2DEffect.h's `ROADSIGN_TEXT_SIZE` and
   `ENTRYEXIT_TITLE_LENGTH`; VehicleModelInfo.h's `MAX_POSSIBLE_VEHICLE_COLOURS` and `NUM_VEHICLE_COLOUR_SLOTS`.
 - `2DEffect.h`, invented: `ROADSIGN_LINE_LENGTH` (one of the sign's four 16-character lines).
 - `MAX_LOADED_BUILDINGS` (gpLoadedBuildings), invented, in the file next to its array.
