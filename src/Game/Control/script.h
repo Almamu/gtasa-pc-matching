@@ -26,6 +26,11 @@ struct RwStream;
 
 // the script machine's sizes, as the original's .bss lays out its arrays. Real names unknown: Android has the literals
 #define NUM_SCRIPTS 96  // real name unknown: CTheScripts::ScriptsArray, the scripts that can run at once
+#if defined(GTA_FIXES)
+// ADD_TO_CAR_ROTATION_VELOCITY's spin added per time step: PC adds it once a frame, and its one caller in main.scm,
+// LA1FIN2's Ballas van, calls it every frame for 800 ms, tuned at PC's 25 fps (a frame of 2.0 time steps) (#4956)
+#define SCRIPT_CAR_SPIN_PER_TIME_STEP 0.5f
+#endif
 #define SIZE_MAIN_SCRIPT 200000  // real name unknown: main.scm's part of ScriptSpace, read whole at Init
 #define SIZE_MISSION_SCRIPT 69000  // real name unknown: the mission's part, after the main script's
 #define SIZE_SCRIPT_SPACE (SIZE_MAIN_SCRIPT + SIZE_MISSION_SCRIPT)  // real name unknown
