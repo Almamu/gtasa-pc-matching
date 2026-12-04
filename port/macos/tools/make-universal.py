@@ -3,8 +3,10 @@
 Homebrew's libraries are the build machine's architecture only, so each architecture is built on its own machine
 (macos-15 for arm64, macos-15-intel for x86_64) and the two .apps are put together here. Every Mach-O file of the
 arm64 .app (the executable, Contents/Frameworks' libraries) is joined with the x86_64 .app's file of the same path by
-lipo; a library only one of them has is an error, as the other architecture would fail to load. The rest (Info.plist,
-the icon) is the arm64 .app's. The result is signed ad hoc again.
+lipo. A library only one of them has (the runners' Homebrew bottles can be of different versions: FFmpeg's OpenSSL 4
+on arm64 and 3 on x86_64, 2026-12-04) is copied as it is: its architecture's slice of the executable names it, the
+other's names its own. The executable itself must be in both. The rest (Info.plist, the icon) is the arm64 .app's.
+The result is signed ad hoc again.
 
 usage: make-universal.py ARM64.app X86_64.app OUT.app
 Needs macOS's lipo, file and codesign.
@@ -36,22 +38,28 @@ def main():
         sys.exit(__doc__)
     arm64, x86_64, out = (os.path.abspath(p) for p in sys.argv[1:])
     arm64_files, x86_64_files = macho_files(arm64), macho_files(x86_64)
-    if arm64_files != x86_64_files:
-        sys.exit("make-universal: the two .apps' Mach-O files differ:\n  only arm64: "
-                 + ", ".join(sorted(arm64_files - x86_64_files)) + "\n  only x86_64: "
-                 + ", ".join(sorted(x86_64_files - arm64_files)))
+    unpaired = arm64_files ^ x86_64_files
+    outside = sorted(path for path in unpaired if not path.startswith("Contents/Frameworks/"))
+    if outside:
+        sys.exit("make-universal: only one .app has " + ", ".join(outside))
+    if unpaired:
+        print("make-universal: one architecture's only (its own versions of a library): "
+              + ", ".join(sorted(unpaired)))
     if os.path.exists(out):
         shutil.rmtree(out)
     shutil.copytree(arm64, out, symlinks=True)
-    for relative in sorted(arm64_files):
+    for relative in sorted(arm64_files & x86_64_files):
         subprocess.run(["lipo", "-create", os.path.join(arm64, relative), os.path.join(x86_64, relative),
                         "-output", os.path.join(out, relative)], check=True)
-    for relative in sorted(arm64_files):
+    for relative in sorted(x86_64_files - arm64_files):
+        shutil.copy2(os.path.join(x86_64, relative), os.path.join(out, relative))
+    for relative in sorted(arm64_files | x86_64_files):
         if "/Frameworks/" in relative:
             subprocess.run(["codesign", "--force", "--sign", "-", "--timestamp=none", os.path.join(out, relative)],
                            check=True)
     subprocess.run(["codesign", "--force", "--sign", "-", "--timestamp=none", out], check=True)
-    print(f"make-universal: {out}, {len(arm64_files)} Mach-O files arm64 + x86_64")
+    print(f"make-universal: {out}, {len(arm64_files & x86_64_files)} Mach-O files arm64 + x86_64, "
+          f"{len(unpaired)} of one")
 
 
 if __name__ == "__main__":
