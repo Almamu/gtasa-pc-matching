@@ -70,9 +70,12 @@ the x86-64 and arm64 Linux builds' (#4659, #4660): macOS is LP64 like Linux, and
 
 - **Data folder:** `--data <folder>`, else `$GTASA_DATA`, else the working directory, else the one remembered from the
   last start that found it (`data-folder` in the user folder), else the folder the `.app` is in. A `.app` started from
-  the Finder starts in `/`, so a first start from Terminal with `--data` (or the `.app` put in the game's folder) is
-  what sets it; a folder chooser at first start is for #4662/#4663, with a Mac to try it on. The remembered folder is
-  shared with Linux.
+  the Finder (or `open`) starts in `/` with no arguments: when none of those is the game's, a folder chooser
+  (`platform/data_folder_macos.mm`, AppKit's `NSOpenPanel`, #4673) asks for the game's folder until the player picks
+  one with `models/gta3.img` and `data/gta.dat` (saying why another isn't) or cancels; the folder chosen is remembered,
+  so it's asked once. A start from Terminal in another folder gets the message as before, and so does one with
+  `$GTASA_PORT_NO_MESSAGE_BOX` (tests); `$GTASA_PORT_DATA_CHOOSE` stands for the player's pick in tests. The
+  remembered folder is shared with Linux.
 - **User folder** (saves, `gta_sa.set`, Gallery, User Tracks, `settings.ini`): `$GTASA_USER_DIR`, else
   `~/Library/Application Support/gtasa-pc`.
 - An older macOS gives a Finder start a `-psn_...` argument: it's dropped.
@@ -242,8 +245,9 @@ game files: the SDK headers (RenderWare, EAX 4.0, DirectX) come from the public 
 - `build (arm64)` on `macos-15` (GitHub has retired `macos-14`: a job on it is refused as "not supported") and
   `build (x86_64)` on `macos-15-intel`: Homebrew's libraries, configure, build, the `.app`'s layout, load commands and
   signature. Then a **start with no game files**, first with Homebrew there (dyld's list of what it loads printed),
-  then with Homebrew's Cellar moved away, so only bundled libraries can load. `start-check.sh` runs it in a scratch `HOME` four ways (no data folder,
-  `--data` empty, `--data` missing, `$GTASA_DATA` empty): each must exit with status 1 and the data-folder message,
+  then with Homebrew's Cellar moved away, so only bundled libraries can load. `start-check.sh` runs it in a scratch `HOME` six ways (no data folder,
+  `--data` empty, `--data` missing, `$GTASA_DATA` empty, and from `/` with the chooser's test pick an empty folder or
+  with no chooser): each must exit with status 1 and the data-folder message,
   and the user folder must have been made. Each start is limited to 60 s. The first run's start hung with no output until it was cancelled:
   sdl2-compat runs before `main` and, most likely, showed its can't-find-SDL3 alert. It looks for `libSDL3.dylib`,
   and with the bundle's link of that name the next run's starts ended at once.
@@ -267,4 +271,5 @@ Sub-issues of #4657:
   and the game draw, as Vulkan's frames.
 - #4663: sound, movies and input on a Mac ([Sound, movies and input](#sound-movies-and-input-4663)): sound, EAX on
   EFX, the movies and keys checked; the mouse, typing and a real controller wait for someone at the Mac (#4666).
+- #4673: the data folder chosen at first start ([Folders](#folders)).
 - #4664: the CI job. Done (above).

@@ -30,6 +30,8 @@ void EndSnapShot();
 #define CHECKPOINT_FREE 257  // real name unknown
 // C3dMarker::m_roofHeight when there's no roof over the marker. Real name unknown: Android has the literal
 #define MARKER3D_NO_ROOF_HEIGHT 65535.0f  // real name unknown
+// C3dMarker::m_LastMapReadX until the marker first reads the ground under it: no map coordinate is that far out
+#define MARKER3D_MAP_NOT_READ 30000  // real name unknown
 // The usual pulse fraction of a new 3D marker or checkpoint. Real name unknown
 #define MARKER3D_DEFAULT_PULSE_FRACTION 0.25f  // real name unknown
 // C3dMarkers::Render: a marker's greatest camera range to be drawn (a torus's always is). PlaceMarker: an arrow or cone
