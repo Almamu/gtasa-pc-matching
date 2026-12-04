@@ -1158,7 +1158,13 @@ Int32 CGangWars::ReleasePedsInAttackWave(bool bKillAllBlips, const bool bMakePed
             }
 
             // bKillAllBlips first, where Android tests pPed first
+#if defined(GTA_FIXES)
+            // Fix from SilentPatch (MIT, by Silent): the player's own group keeps its blips when a gang war ends. PC
+            // clears the blip of every ped flagged to lose it on death, and recruited gang members are flagged so too
+            if (bKillAllBlips && pPed && pPed->m_nPedFlags.bClearRadarBlipOnDeath && !CPedGroups::IsInPlayersGroup(pPed))
+#else
             if (bKillAllBlips && pPed && pPed->m_nPedFlags.bClearRadarBlipOnDeath)
+#endif
             {
                 CRadar::ClearBlipForEntity(BLIPTYPE_CHAR, CPools::GetPedPool().GetIndex(pPed));
                 pPed->m_nPedFlags.bClearRadarBlipOnDeath = false;
