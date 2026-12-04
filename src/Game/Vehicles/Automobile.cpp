@@ -1965,6 +1965,29 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
                         {
                             if (((CVehicle *)pEnt)->pDriver)
                             {
+#if defined(GTA_FIXES)
+                                // Fix from SilentPatch (MIT, by Silent): the generic crash lines when the driver has
+                                // none for the vehicle's kind. Not every voice has CRASH_CAR and CRASH_BIKE lines (CJ
+                                // has no CRASH_BIKE ones), and those drivers said nothing
+                                Int16 nCrashSound;
+                                switch (m_VehicleAudioEntity.GetVehicleTypeForAudio())
+                                {
+                                case AE_VEHICLE_AUDIO_TYPE_CAR:
+                                    nCrashSound =
+                                        pDriver->Say(CONTEXT_GLOBAL_CRASH_CAR, 0, 0.66f, false, false, false);
+                                    break;
+                                case AE_VEHICLE_AUDIO_TYPE_BIKE:
+                                    nCrashSound =
+                                        pDriver->Say(CONTEXT_GLOBAL_CRASH_BIKE, 0, 0.66f, false, false, false);
+                                    break;
+                                default:
+                                    pDriver->Say(CONTEXT_GLOBAL_CRASH_GENERIC, 0, 0.66f, false, false, false);
+                                    nCrashSound = 0;  // the generic lines already: no fallback
+                                    break;
+                                }
+                                if (nCrashSound < 0)
+                                    pDriver->Say(CONTEXT_GLOBAL_CRASH_GENERIC, 0, 0.66f, false, false, false);
+#else
                                 switch (m_VehicleAudioEntity.GetVehicleTypeForAudio())
                                 {
                                 case AE_VEHICLE_AUDIO_TYPE_CAR:
@@ -1977,6 +2000,7 @@ void CAutomobile::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDam
                                     pDriver->Say(CONTEXT_GLOBAL_CRASH_GENERIC, 0, 0.66f, false, false, false);
                                     break;
                                 }
+#endif
                             }
                         }
                     }

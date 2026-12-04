@@ -3114,9 +3114,17 @@ void CEventHandler::ComputePedToFleeResponse(CEvent *pEvent, CTask *pTaskActive,
     if (pPedToFlee)
     {
         m_pPed->Say(CONTEXT_GLOBAL_CRIMINAL_PLEAD, 0, 1.0f, false, false, false);
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent; contributed to it by iFarbod): the criminal flees without screaming, so
+        // his plea above is heard. PC's flee screamed (bScream true), and the scream took the ped's speech instead
+        m_pTaskEventResponse = new CTaskComplexSmartFleeEntity(
+            pPedToFlee, false, 100.0f, -1, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
+            CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
+#else
         m_pTaskEventResponse = new CTaskComplexSmartFleeEntity(
             pPedToFlee, true, 100.0f, -1, CTaskComplexSmartFleeEntity::ms_iEntityPosCheckPeriod,
             CTaskComplexSmartFleeEntity::ms_fEntityPosChangeThreshold);
+#endif
     }
 }
 

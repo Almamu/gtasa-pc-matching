@@ -3084,9 +3084,17 @@ CTask *CTaskComplexProstituteSolicit::ControlSubTask(CPed *pPed)
             if (m_iShagTimeLeft > 0)
                 return m_pSubTask;
 
+#if defined(GTA_FIXES)
+            // Fix from SilentPatch (MIT, by Silent): CJ's comment after sex is picked in his own mood, then the
+            // wisecracking (WR) one is set. PC set WR first, so the comment always came from the WR lines only
+            m_pPunterPed->Say(CONTEXT_GLOBAL_AFTER_SEX, 0, 1.0f, false, false, false);
+
+            CAEPedSpeechAudioEntity::SetCJMood(MOOD_WR, PROSTITUTE_CJ_MOOD_TIME, -1, -1, -1);
+#else
             CAEPedSpeechAudioEntity::SetCJMood(MOOD_WR, PROSTITUTE_CJ_MOOD_TIME, -1, -1, -1);
 
             m_pPunterPed->Say(CONTEXT_GLOBAL_AFTER_SEX, 0, 1.0f, false, false, false);
+#endif
 
             m_iShagTimeLeft = 0;
         }

@@ -562,7 +562,17 @@ void CBike::VehicleDamage(float fImpulse, uint16 nPieceType, CEntity *pDamageEnt
                                   ((CVehicle *)pEnt)->GetVehicleCreatedBy() == MISSION_VEHICLE))
                             {
                                 if (((CVehicle *)pEnt)->pDriver)
+                                {
+#if defined(GTA_FIXES)
+                                    // Fix from SilentPatch (MIT, by Silent): the generic crash lines when the rider
+                                    // has none for a bike (CJ has no CRASH_BIKE lines, so he never commented on a bike
+                                    // crash)
+                                    if (pDriver->Say(CONTEXT_GLOBAL_CRASH_BIKE, 0, 1.0f, false, false, false) < 0)
+                                        pDriver->Say(CONTEXT_GLOBAL_CRASH_GENERIC, 0, 1.0f, false, false, false);
+#else
                                     pDriver->Say(CONTEXT_GLOBAL_CRASH_BIKE, 0, 1.0f, false, false, false);
+#endif
+                                }
                             }
                         }
                     }

@@ -2519,7 +2519,13 @@ void CPlayerPed::MakeThisPedJoinOurGroup(CPed *pCandidate)
 {
     if (pCandidate->m_nPedFlags.bDruggedUp)
     {
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): the drugged-up gang member refuses, not CJ. PC had CJ say it, and CJ
+        // has no DRUGGED_IGNORE lines (only the gangs' table has them), so nothing was said
+        pCandidate->Say(CONTEXT_GLOBAL_DRUGGED_IGNORE, 0, 1.0f, false, false, false);
+#else
         Say(CONTEXT_GLOBAL_DRUGGED_IGNORE, 0, 1.0f, false, false, false);
+#endif
         return;
     }
 
