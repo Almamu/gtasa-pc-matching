@@ -2765,7 +2765,17 @@ void CAutomobile::ProcessBuoyancy()
                 m_vecMoveSpeed.z = -0.1f;
 
             if (m_fBuoyancyConstant > m_fMass * PHYSICAL_GRAVITY * 100.0f / 125.0f)
+#if defined(GTA_FIXES)
+                // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). A car in the
+                // water loses its buoyancy by so much a frame, not a time step, until it sinks, so the faster the
+                // frame rate, the sooner it goes down: an Infernus dropped in the sea floats about 20 s at 25 fps,
+                // 2.6 s at 140 fps and sinks at once at 300 fps and uncapped. Here the loss is 25 fps's a frame (a
+                // time step of 50/25), to the time step's share of it; at 25 fps nothing changes
+                m_fBuoyancyConstant -=
+                    m_fMass * 0.001f * PHYSICAL_GRAVITY * (CTimer::GetTimeStep() / (TIMER_STEPS_PER_SECOND / 25.0f));
+#else
                 m_fBuoyancyConstant -= m_fMass * 0.001f * PHYSICAL_GRAVITY;
+#endif
 
             if (m_fBuoyancyConstant < m_fMass * PHYSICAL_GRAVITY)
                 m_nVehicleFlags.bEngineOn = false;
