@@ -381,7 +381,15 @@ bool CWeapon::Fire(CEntity *pEntity, CVector *pStartPosn, CVector *pBarrelPosn, 
             }
         }
 
+#if defined(GTA_FIXES)
+        // the flamethrower's, spray can's and extinguisher's round only with their shot, 25 a second (FireAreaEffect)
+        if (!CCheat::IsCheatActive(CCheat::AMMO_CHEAT) &&
+            ((m_eWeaponType != WEAPONTYPE_FLAMETHROWER && m_eWeaponType != WEAPONTYPE_SPRAYCAN &&
+              m_eWeaponType != WEAPONTYPE_EXTINGUISHER) ||
+             CTimer::GetTimeInMilliseconds() / 40 != CTimer::GetPreviousTimeInMilliseconds() / 40))
+#else
         if (!CCheat::IsCheatActive(CCheat::AMMO_CHEAT))
+#endif
         {
             if (m_nAmmoInClip > 0)
                 m_nAmmoInClip--;
@@ -1620,11 +1628,28 @@ bool CWeapon::FireAreaEffect(CEntity *pEntity, CVector *pPosn, CEntity *pTargetE
         vecShotDestination = vecShotOrigin + vecShotVector;
     }
 
+#if defined(GTA_FIXES)
+    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The flamethrower, the spray
+    // can and the extinguisher fire every frame they're held (CWeapon::Fire sets no timer for them), each frame a
+    // shot (its damage to peds, a tag's paint, a fire put out) and a round of ammo, so the faster the frame rate, the
+    // more of all of it a second: the spray can went through 24 rounds a second at 25 fps, 120 at 140 fps and 500
+    // uncapped, emptying in a second or two. Here a shot (and in Fire, the round) is only made on a frame that starts
+    // a new 40 ms (25 fps's frame), so every rate fires 25 a second, as 25 fps does; the effect still follows the
+    // aim every frame
+    bool bShotThisFrame = CTimer::GetTimeInMilliseconds() / 40 != CTimer::GetPreviousTimeInMilliseconds() / 40;
+    if (bShotThisFrame)
+        CShotInfo::AddShot(pEntity, m_eWeaponType, vecShotOrigin, vecShotDestination);
+
+    DoWeaponEffect(vecShotOrigin, vecShotVector);
+
+    if (bShotThisFrame && m_eWeaponType == WEAPONTYPE_FLAMETHROWER && (CGeneral::GetRandomNumber() & 3) == 2)
+#else
     CShotInfo::AddShot(pEntity, m_eWeaponType, vecShotOrigin, vecShotDestination);
 
     DoWeaponEffect(vecShotOrigin, vecShotVector);
 
     if (m_eWeaponType == WEAPONTYPE_FLAMETHROWER && (CGeneral::GetRandomNumber() & 3) == 2)
+#endif
     {
         if (CCreepingFire::TryToStartFireAtCoors(vecShotVector * CGeneral::GetRandomNumberInRange(3.5f, 6.0f) +
                                                      vecShotOrigin + CVector(0.0f, 0.0f, 0.5f),
