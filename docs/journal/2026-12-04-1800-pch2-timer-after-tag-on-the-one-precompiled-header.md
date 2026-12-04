@@ -28,3 +28,10 @@ in the unit, tagged FAKEMATCH #4979:
   `CMatrix(float)` again (Timer.h's bodies no longer push matrix.h's later in the `.pch`).
 
 **Gates:** in the PR.
+
+**After #4960, #4962 and #4968 merged** (main merged in): with Timer.h's bodies gone from the head of the `.pch`, every
+offset after them is about 0x800 lower, and two of those units' windows move.
+- Collision.cpp: `CColLine()`'s record (0x3ce7) is now past `operator/(const CVector &, float)` (0x39ca), so ColLine.h
+  is read ahead of `<new>` and ColBox.h (0x36b3, in the 0x2bda-0x39ca window). Tagged under #4958.
+- AnimBlendAssocGroup.cpp: the window for CAnimBlendStaticAssociation's records is now 0x703e-0x752f, so World.h takes
+  autopilot.h's place among its three pads (0x72e3). Tagged under #4966.
