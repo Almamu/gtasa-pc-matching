@@ -915,7 +915,7 @@ void CClouds::RenderHorizon()
     // Fix from SilentPatch (MIT, by Silent; this part by aap): the specular pass's light adds only specular, no diffuse
     // or ambient. CustomPipeRenderCB turns it on for every mesh with a specular map, on top of the world's lights, and
     // its 0.25 diffuse and 0.75 ambient lit those parts of a vehicle (its paint, mostly) again: the sun's directional
-    // light a second time, with timecyc.dat's directional multiplier now read as 1.0 (#5094), and an ambient term far
+    // light a second time (once timecyc.dat's directional multiplier is read as 1.0, #5094), and an ambient term far
     // above the timecycle's at night. 0.0 for both, alpha kept at 1.0.
     specularLight.Diffuse.r = 0.0f;
     specularLight.Diffuse.g = 0.0f;
