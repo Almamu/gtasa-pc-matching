@@ -28,6 +28,12 @@
 // PC_Scratch
 #include "../win/osw.h"
 #include "../RwStuff/NodeNamePlugin.h"
+
+// The numbers left bare in this file (#4452) are Android's literals too: the three shapes BlendGeometry blends (normal,
+// fat, muscular: the arrays of 3), a vertex's 4 bone weights (the arrays of 9 hold the 8 AddBoneWeight may collect
+// and the 0 after them; a fifth one means the four kept are renormalised), RGBA's 4 bytes a pixel and alpha at [3], the
+// fat and muscle stats' scales (200.0f, 800.0f, 1000.0f) and 255.0f for an alpha blend
+
 // MODEL_CLOTHES01, the first of the slots the player's clothes models are built in
 #include "../Core/ModelIds.h"
 
@@ -305,7 +311,7 @@ int32 CClothesBuilder::RequestTexture(uint32 key)
         return -1;
 
     n++;
-    if (n > 3)
+    if (n > 3)  // the four special txd slots (TxdStore.cpp's gSpecialSlots)
         n = 0;
 
     uint32 fullKey = CKeyGen::AppendStringToKey(key, ".TXD");
@@ -1229,13 +1235,13 @@ void CClothesBuilder::ReducePaletteSize(RwTexture *pTex, int32 size)
     uint8 *pPixels2 = pPixels;
     RwRGBA *pPalette = (RwRGBA *)RwRasterLockPalette(pRaster, rwRASTERLOCKREAD);
 
-    InitPaletteOctTree(256);
+    InitPaletteOctTree(CLOTHES_PALETTE_SIZE);
     for (i = 0; i < RwRasterGetHeight(pRaster) * RwRasterGetStride(pRaster); i++)
     {
         AddColour(&pPalette[*pPixels]);
         pPixels++;
     }
-    ReducePaletteOctTree(256 - size);
+    ReducePaletteOctTree(CLOTHES_PALETTE_SIZE - size);
 
     RwRGBA *pTempPalette = (RwRGBA *)PC_Scratch;
     FillPalette(pTempPalette);
@@ -1244,7 +1250,7 @@ void CClothesBuilder::ReducePaletteSize(RwTexture *pTex, int32 size)
         *pPixels2 = FindNearestColour(&pPalette[*pPixels2]);
         pPixels2++;
     }
-    for (i = 0; i < 256; i++)
+    for (i = 0; i < CLOTHES_PALETTE_SIZE; i++)
         pPalette[i] = pTempPalette[i];
 
     RwRasterUnlock(pRaster);
@@ -1416,7 +1422,9 @@ void CClothesBuilder::BlendTextures(RwTexture *pDest, RwTexture *pSrc, RwTexture
 
 void CClothesBuilder::InitPaletteOctTree(int32 size)
 {
-    COctTree::InitPool(&PC_Scratch[256], 0x3c00);
+    // the scratch pad after the temporary palette (CLOTHES_PALETTE_SIZE colours of 4 bytes): the rest of its 16384
+    // bytes, 0x3c00
+    COctTree::InitPool(&PC_Scratch[CLOTHES_PALETTE_SIZE], 0x3c00);
     gOctTree.Init(size);
 }
 

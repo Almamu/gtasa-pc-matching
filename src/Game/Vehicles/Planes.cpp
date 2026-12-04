@@ -1327,6 +1327,13 @@ void CPlane::PreRender()
             {
                 CVector offset0(0.7f, -0.45f, 0.05f);
                 CMatrix nozzleMat = GetMatrix() * *(CMatrix *)pNozzleMat1;
+#if defined(GTA_FIXES)
+                // Fix from SilentPatch (MIT, by Silent; by B1ack_Wh1te): the product's RwMatrix flags are cleared.
+                // CMatrix's operator* leaves them (the word after the right vector) as the stack had them, and the jet
+                // system copies them with the matrix, so where they held rwMATRIXINTERNALIDENTITY RenderWare took the
+                // nozzle's matrix for the identity and drew the Hydra's thrust at the map's origin (thrusters missing)
+                rwMatrixSetFlags((RwMatrix *)&nozzleMat, 0);
+#endif
                 m_fxSysNozzle[0]->SetMatrix((RwMatrix *)&nozzleMat);
                 m_fxSysNozzle[0]->SetOffsetPos((RwV3d *)&offset0);
                 m_fxSysNozzle[0]->SetConstTime(true, thrust);
@@ -1336,6 +1343,9 @@ void CPlane::PreRender()
             {
                 CVector offset1(-0.82f, -0.45f, 0.05f);
                 CMatrix nozzleMat = GetMatrix() * *(CMatrix *)pNozzleMat1;
+#if defined(GTA_FIXES)
+                rwMatrixSetFlags((RwMatrix *)&nozzleMat, 0);  // Fix from SilentPatch (MIT, by Silent): as nozzle 0's
+#endif
                 m_fxSysNozzle[1]->SetMatrix((RwMatrix *)&nozzleMat);
                 m_fxSysNozzle[1]->SetOffsetPos((RwV3d *)&offset1);
                 m_fxSysNozzle[1]->SetConstTime(true, thrust);
@@ -1345,6 +1355,9 @@ void CPlane::PreRender()
             {
                 CVector offset2(0.63f, -0.45f, 0.07f);
                 CMatrix nozzleMat = GetMatrix() * *(CMatrix *)pNozzleMat2;
+#if defined(GTA_FIXES)
+                rwMatrixSetFlags((RwMatrix *)&nozzleMat, 0);  // Fix from SilentPatch (MIT, by Silent): as nozzle 0's
+#endif
                 m_fxSysNozzle[2]->SetMatrix((RwMatrix *)&nozzleMat);
                 m_fxSysNozzle[2]->SetOffsetPos((RwV3d *)&offset2);
                 m_fxSysNozzle[2]->SetConstTime(true, thrust);
@@ -1354,6 +1367,9 @@ void CPlane::PreRender()
             {
                 CVector offset3(-0.75f, -0.45f, 0.07f);
                 CMatrix nozzleMat = GetMatrix() * *(CMatrix *)pNozzleMat2;
+#if defined(GTA_FIXES)
+                rwMatrixSetFlags((RwMatrix *)&nozzleMat, 0);  // Fix from SilentPatch (MIT, by Silent): as nozzle 0's
+#endif
                 m_fxSysNozzle[3]->SetMatrix((RwMatrix *)&nozzleMat);
                 m_fxSysNozzle[3]->SetOffsetPos((RwV3d *)&offset3);
                 m_fxSysNozzle[3]->SetConstTime(true, thrust);
@@ -1540,6 +1556,16 @@ void CPlane::Fix()
     }
 
     m_nVehicleFlags.bIsDamaged = false;
+
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): a fixed plane's moving parts stop bouncing. Damage sets its rudder,
+    // elevators and ailerons swinging as bouncing panels (CPlane::VehicleDamage), which PC's Fix left as they were.
+    // The Vortex keeps panel 0, which its constructor set up
+    for (int32 i = GetModelIndex() == MODEL_VORTEX ? 1 : 0; i < NUM_BOUNCING_PANELS; i++)
+    {
+        BouncingPanels[i].m_nComponentIndex = -1;
+    }
+#endif
 }
 
 void CPlane::SetupDamageAfterLoad()
@@ -1900,8 +1926,19 @@ void CPlane::DoPlaneGenerationAndRemoval()
                                 eventDanger.SetResponseTaskType(CTaskTypes::TASK_GROUP_FLEE_THREAT);
                                 pPedGroup->GetGroupIntelligence()->AddEvent(eventDanger);
                             }
+#if defined(GTA_FIXES)
+                            // Fix from SilentPatch (MIT, by Silent): in a mission during the riots, the player's
+                            // recruited homies ran off. The riot police Maverick picks a ped near the player to follow,
+                            // and a ped of a mission group, which the player's group is (CPlayerPed's constructor),
+                            // was told to flee it on its own, so the homie left the group. On a mission, a mission
+                            // group's ped (any ped with a group, here) isn't told to flee
+                            else if (!(pPedGroup && CTheScripts::IsPlayerOnAMission()) && !pVictimPed->IsPlayer() &&
+                                     pVictimPed->GetCharCreatedBy() != MISSION_CHAR &&
+                                     pVictimPed->GetPedType() != PEDTYPE_COP)
+#else
                             else if (!pVictimPed->IsPlayer() && pVictimPed->GetCharCreatedBy() != MISSION_CHAR &&
                                      pVictimPed->GetPedType() != PEDTYPE_COP)
+#endif
                             {
                                 CEventDanger eventDanger(pHeli, 200.0f);
                                 eventDanger.SetResponseTaskType(CTaskTypes::TASK_COMPLEX_SMART_FLEE_ENTITY);
@@ -2063,6 +2100,11 @@ void CPlane::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
         SetDoorDamage(REAR_LEFT_DOOR, false);
         SetDoorDamage(REAR_RIGHT_DOOR, false);
 
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent): the wheel that comes off is the one the damage manager dropped, not
+        // always the front left one (CAutomobile::HideDestroyedWheels)
+        HideDestroyedWheels(true);
+#else
         SpawnFlyingComponent(CAR_WHEEL_LF, CG_WHEEL);
 
         if (m_aCarNodes[CAR_WHEEL_LF])
@@ -2074,6 +2116,7 @@ void CPlane::BlowUpCar(CEntity *pCulprit, Bool8 bInACutscene)
             if (pCurrentAtomic)
                 RpAtomicSetFlags(pCurrentAtomic, 0);
         }
+#endif
     }
 
     m_nHealth = 0.0f;
