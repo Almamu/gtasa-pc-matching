@@ -250,9 +250,11 @@ game files: the SDK headers (RenderWare, EAX 4.0, DirectX) come from the public 
 - A **Metal render check** after the `.app`'s checks (#4664): `GTASA_PORT_RENDER_CHECK=1` makes the window with its
   Metal layer as the renderer does, takes the system's device, clears and presents one frame and reads back a cleared
   texture (`platform/render_check_metal.mm`), then exits before the data folder is looked for. Exit status 2 means
-  the machine has no Metal device: the step passes with a notice saying it was skipped. On the user's Mac (M4 Pro,
-  screen locked): `Metal device Apple M4 Pro (unified memory)`, `drawable 1280x960, command buffer completed, cleared
-  texture reads 00ff00`, `ok`.
+  the machine has no Metal device: the step passes with a notice saying it was skipped. Both runners have one,
+  `Apple Paravirtual device` (unified memory on `macos-15`, discrete on `macos-15-intel`), and draw 640x480 with the
+  cleared texture reading `00ff00`. The `universal` job checks both slices the same way, the x86_64 one under Rosetta.
+  On the user's Mac (M4 Pro, screen locked): `Metal device Apple M4 Pro (unified memory)`, `drawable 1280x960, command
+  buffer completed, cleared texture reads 00ff00`, `ok`.
 - `universal`: the two joined, checked with `lipo` and `codesign`, started the same way, the x86_64 slice under
   Rosetta (the `macos-15` runner has it).
 - The first green run: https://github.com/Almamu/gtasa-pc-matching/actions/runs/46532031362 (arm64 in 2 min,

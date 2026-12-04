@@ -173,6 +173,27 @@ jobs:
           else
             echo "no Rosetta on this runner: the x86_64 slice was started on its own runner"
           fi
+      # the Metal render check of both slices: arm64, and x86_64 under Rosetta (Metal through Rosetta's translation)
+      - name: Metal render check (arm64, and x86_64 under Rosetta if it's there)
+        timeout-minutes: 5
+        run: |
+          mkdir -p "$RUNNER_TEMP/rc-user"
+          check() {
+            status=0
+            GTASA_USER_DIR="$RUNNER_TEMP/rc-user" GTASA_PORT_RENDER_CHECK=1 GTASA_PORT_NO_MESSAGE_BOX=1 \
+              "$@" "$RUNNER_TEMP/apps/gtasa-pc.app/Contents/MacOS/gtasa-pc" || status=$?
+            if [ "$status" = 2 ]; then
+              echo "::notice::no Metal device on this runner: the Metal render check was skipped"
+              status=0
+            fi
+            return "$status"
+          }
+          check arch -arm64
+          if arch -x86_64 /usr/bin/true 2>/dev/null; then
+            check arch -x86_64
+          else
+            echo "no Rosetta on this runner: the x86_64 slice was checked on its own runner"
+          fi
       - name: Upload the universal .app
         run: ditto -c -k --keepParent "$RUNNER_TEMP/apps/gtasa-pc.app" "$RUNNER_TEMP/gtasa-pc-universal.zip"
       - uses: actions/upload-artifact@v4

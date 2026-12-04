@@ -9,3 +9,7 @@ fail.
 
 On the user's Mac (M4 Pro, macOS 27.2.1, screen locked): `Metal device Apple M4 Pro (unified memory)`, `drawable
 1280x960, command buffer completed, cleared texture reads 00ff00`, `ok`, exit 0.
+
+In CI both runners have a Metal device, `Apple Paravirtual device` (unified memory on `macos-15`, discrete on
+`macos-15-intel`), and pass: drawable 640x480, the cleared texture `00ff00`. The `universal` job now runs the check on
+both slices as well, the x86_64 one under Rosetta.
