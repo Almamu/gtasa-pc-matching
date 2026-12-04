@@ -2668,8 +2668,14 @@ void CRadar::DrawBlips()
                     FindPlayerVehicle(Player)->GetVehicleType() != VEHICLE_TYPE_PLANE ||
                     FindPlayerVehicle(Player)->GetModelIndex() == MODEL_VORTEX)
                 {
+#if defined(GTA_FIXES)
+                    // Fix from SilentPatch (MIT, by Silent): PC drew every player's arrow at player 0's position (0
+                    // here, not Player), so in two player mode both arrows sat on the first player
+                    CVector PlayerCoors = FindPlayerCentreOfWorldForMap(Player);
+#else
                     // original bug: every player's arrow is drawn at player 0's position (0 here, not Player)
                     CVector PlayerCoors = FindPlayerCentreOfWorldForMap(0);
+#endif
                     TransformRealWorldPointToRadarSpace(radarPt, CVector2D(PlayerCoors));
                     LimitRadarPoint(radarPt);
                     TransformRadarPointToScreenSpace(screenPt, radarPt);

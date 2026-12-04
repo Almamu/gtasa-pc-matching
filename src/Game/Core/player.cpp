@@ -432,8 +432,16 @@ const CVector &FindPlayerCentreOfWorld(Int32 Player)
         return TheCamera.GetPosition();
     if (CWorld::Players[Player].pRemoteVehicle)
         return CWorld::Players[Player].pRemoteVehicle->GetPosition();
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): PC asks for the player in focus's vehicle here, not Player's, so in two
+    // player mode the second player in a car was centred on the first player's car (the radar's arrows below,
+    // CRadar::DrawBlips)
+    if (FindPlayerVehicle(Player))
+        return FindPlayerVehicle(Player)->GetPosition();
+#else
     if (FindPlayerVehicle())
         return FindPlayerVehicle()->GetPosition();
+#endif
     return CWorld::Players[Player].pPed->GetPosition();
 }
 
