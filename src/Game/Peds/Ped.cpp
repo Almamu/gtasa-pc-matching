@@ -160,6 +160,13 @@ static CColPoint aTempPedColPts[MAX_COLLISION_POINTS];
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's Ped.cpp has 208 of their 209 values as literals too, and no name is
 // known for them, so they stay numbers (#4452).
+// The bare ints are of the same kind: CGeneral::GetRandomNumber()'s masks and ranges are chances and spreads, the
+// m_FrameCounter tests stagger work over frames, and the money, accuracy, shoot rate, alphas, shadow colours and
+// lifetimes, footstep volumes and delayed weapons' times are one-off values Android writes as literals too.
+
+// the ammo AttachPedToEntity gives with the weapon a ped holds while attached: as good as unlimited. Real name
+// unknown: Android has the literal
+#define ATTACHED_PED_WEAPON_AMMO 30000  // real name unknown
 
 // PC has no m_pEntMagnetizeTarget, and gives the fist with GenerateOldWeaponPickup set
 CPed::CPed(uint32 pedType)
@@ -4512,7 +4519,7 @@ CEntity *CPed::AttachPedToEntity(CEntity *pEnt, CVector vecPos, uint16 nHeading,
     if (IsPlayer())
     {
         if (nWeaponType != WEAPONTYPE_UNARMED)
-            GiveWeapon(nWeaponType, 30000, true);
+            GiveWeapon(nWeaponType, ATTACHED_PED_WEAPON_AMMO, true);
         GetPlayerData()->m_nChosenWeapon = nWeaponType;
         ((CPlayerPed *)this)->MakeChangesForNewWeapon(nWeaponType);
 
@@ -4536,7 +4543,7 @@ CEntity *CPed::AttachPedToEntity(CEntity *pEnt, CVector vecPos, uint16 nHeading,
     }
     else
     {
-        GiveWeapon(nWeaponType, 30000, true);
+        GiveWeapon(nWeaponType, ATTACHED_PED_WEAPON_AMMO, true);
         SetCurrentWeapon(nWeaponType);
     }
 
