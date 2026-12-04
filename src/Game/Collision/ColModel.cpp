@@ -402,6 +402,18 @@ void CColModel::AllocateData(int32 numSpheres, int32 numBoxes, int32 numLines, i
     size += sizeof(CColTriangle) * numTriangles;
 
     m_pColData = (CCollisionData *)CMemoryMgr::Malloc(size, 0);
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): the data is CMemoryMgr::Malloc's, not CCollisionData's constructor's, and PC
+    // sets every field below but the flags and the shadow triangles, which keep whatever the heap had. The temporary
+    // models made here (CTempColModels' peds' and the detached car parts': doors, bumpers, panels, bonnets) could then
+    // have colmodel sections or shadow triangles they haven't, and the collision and stencil shadow code read sections
+    // or triangles from garbage pointers (the crash on car explosions). Cleared as the constructor clears them
+    m_pColData->m_flags = 0;
+    m_pColData->m_nNoOfShadTriangles = 0;
+    m_pColData->m_nNoOfShadTriangleVerts = 0;
+    m_pColData->m_pTriCompressedShadVectorArray = NULL;
+    m_pColData->m_pShadTriangleArray = NULL;
+#endif
     m_pColData->m_nNoOfSpheres = numSpheres;
     m_pColData->m_nNoOfLines = numLines;
     m_pColData->m_nNoOfBoxes = numBoxes;
