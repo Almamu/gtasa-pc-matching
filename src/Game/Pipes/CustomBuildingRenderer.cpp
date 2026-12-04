@@ -2,6 +2,9 @@
 #include "MBR/CustomBuildingPipeline.h"
 #include "../Core/Clock.h"
 #include "../RwStuff/PipelinePlugin.h"
+#if defined(GTA_FIXES)
+#include <rpskin.h>
+#endif
 
 CCustomBuildingRenderer::CCustomBuildingRenderer()
 {
@@ -39,6 +42,17 @@ RwBool CCustomBuildingRenderer::PluginAttach()
 RpAtomic *CCustomBuildingRenderer::AtomicSetup(RpAtomic *pAtomic)
 {
     RpGeometry *pGeom = RpAtomicGetGeometry(pAtomic);
+
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): a skinned atomic keeps its skin pipeline. A clump model whose geometry has
+    // night vertex colours, as the parachute's has, was given the day-night building pipeline below in place of the
+    // skin one, which draws the mesh unskinned, so the parachute never showed its animations
+    RxPipeline *pPipeline;
+    RpAtomicGetPipeline(pAtomic, &pPipeline);
+    if (pPipeline && pPipeline->pluginId == rwID_SKINPLUGIN && CCustomBuildingDNPipeline::GetExtraVertColourPtr(pGeom) &&
+        pGeom->preLitLum)
+        return pAtomic;
+#endif
 
     // PC has no test of the geometry's prelit flags here, only the extra vertex colours
     if (CCustomBuildingDNPipeline::GetExtraVertColourPtr(pGeom) && pGeom->preLitLum)
