@@ -842,7 +842,15 @@ CTask *CTaskComplexEnterCar::CreateNextSubTask(CPed *pPed)
                     {
                         CEventDraggedOutCar event(m_pTargetVehicle, pPed, true);
                         m_pTargetVehicle->pDriver->GetPedIntelligence()->AddEvent(event, true);
+#if defined(GTA_FIXES)
+                        // Fix from SilentPatch (MIT, by Silent): the leave-and-die task is for a dead driver, as the
+                        // door-closing case below has it. PC's test is the wrong way round, so a ped entering from the
+                        // front passenger side with the door left open (the player holding throttle or brake) made a
+                        // live driver get out and die, and a dead one get out and walk off
+                        if (!m_pTargetVehicle->pDriver->IsAlive())
+#else
                         if (m_pTargetVehicle->pDriver->IsAlive())
+#endif
                             m_pTargetVehicle->pDriver->GetPedIntelligence()->AddTaskPrimaryMaybeInGroup(
                                 new CTaskComplexLeaveCarAndDie(m_pTargetVehicle,
                                                                CCarEnterExit::ComputeTargetDoorToExit(

@@ -57,12 +57,25 @@ struct RwBmpHeader
 #define BMPRLEENDOFBITMAP 1 /* real name unknown */
 #define BMPRLEDELTA 2 /* real name unknown */
 
-/* The bare numbers below are the format's own: the headers' field offsets (in the buffer, which holds the file header
-   from its byte 2 and then the info header from its size on: nOffset at 8 and nHeadSize at 12, width, height and bits
-   a pixel at 0, 4 (2) and 10 (6), compression at 12, colours used at 28), palette entries of 3 or 4 bytes stored blue,
-   green, red, rows padded to 4 bytes (`+ 3) & ~3`, `+ 31) & ~31`), bits and image depths (1, 4, 8, 15, 16, 24, 32) and
-   the shifts that take pixels out of a byte (7 for 1-bit, 4 and the 15 mask for 4-bit). BMPImageSetSpan's cases key on
-   the file's depth times 256 plus the image's */
+/* the headers' fields, as offsets in caClutBuffer: first the file header, read into it from its byte 2 (bfOffBits and
+   the info header's biSize), then the info header from after its 4-byte size (a BITMAPINFOHEADER's biWidth, biHeight,
+   biBitCount, biCompression and biClrUsed, or an OS/2 BITMAPCOREHEADER's 16-bit bcWidth, bcHeight and bcBitCount) */
+#define BMPFILEOFFBITSOFFSET 8 /* real name unknown */
+#define BMPFILEHEADSIZEOFFSET 12 /* real name unknown */
+#define BMPHEADSIZEFIELDSIZE 4 /* real name unknown */
+#define BMPINFOWIDTHOFFSET 0 /* real name unknown */
+#define BMPINFOHEIGHTOFFSET 4 /* real name unknown */
+#define BMPINFOBITSPIXELOFFSET 10 /* real name unknown */
+#define BMPINFOCOMPRESSOFFSET 12 /* real name unknown */
+#define BMPINFOCOLSUSEDOFFSET 28 /* real name unknown */
+#define BMPCOREWIDTHOFFSET 0 /* real name unknown */
+#define BMPCOREHEIGHTOFFSET 2 /* real name unknown */
+#define BMPCOREBITSPIXELOFFSET 6 /* real name unknown */
+
+/* The bare numbers below (#4452) are the format's own: palette entries of 3 or 4 bytes stored blue, green, red, rows
+   padded to 4 bytes (`+ 3) & ~3`, `+ 31) & ~31`), bits and image depths (1, 4, 8, 15, 16, 24, 32) and the shifts that
+   take pixels out of a byte (7 for 1-bit, 4 and the 15 mask for 4-bit). BMPImageSetSpan's cases key on the file's
+   depth times 256 plus the image's */
 static RwBool BMPImageSetSpan(RwImage *image, RwInt32 y, RwUInt8 *cpSpan, RwInt32 depth, RwBool bRGB);
 static RwInt32 BMPWriteRow(RwStream *stream, RwImage *image, RwInt32 y, RwInt32 depth, RwUInt8 *buffer);
 
@@ -111,11 +124,11 @@ RwImage *RtBMPImageRead(const RwChar *imageName)
             return NULL;
         }
 
-        bhHeader.nOffset = *(RwInt32 *)&caClutBuffer[8];
-        bhHeader.nHeadSize = *(RwInt32 *)&caClutBuffer[12];
+        bhHeader.nOffset = *(RwInt32 *)&caClutBuffer[BMPFILEOFFBITSOFFSET];
+        bhHeader.nHeadSize = *(RwInt32 *)&caClutBuffer[BMPFILEHEADSIZEOFFSET];
         position = sizeof(marker) + BMPHEADERREADSIZE;
 
-        size = bhHeader.nHeadSize - 4;
+        size = bhHeader.nHeadSize - BMPHEADSIZEFIELDSIZE;
         if (RwStreamRead(stream, caClutBuffer, size) != size)
         {
             RwStreamClose(stream, NULL);
@@ -126,19 +139,19 @@ RwImage *RtBMPImageRead(const RwChar *imageName)
 
         if (bhHeader.nHeadSize == BMPCOREHEADERSIZE)
         {
-            bhHeader.width = *(RwInt16 *)&caClutBuffer[0];
-            bhHeader.height = *(RwInt16 *)&caClutBuffer[2];
-            bhHeader.nBitsPixel = *(RwInt16 *)&caClutBuffer[6];
+            bhHeader.width = *(RwInt16 *)&caClutBuffer[BMPCOREWIDTHOFFSET];
+            bhHeader.height = *(RwInt16 *)&caClutBuffer[BMPCOREHEIGHTOFFSET];
+            bhHeader.nBitsPixel = *(RwInt16 *)&caClutBuffer[BMPCOREBITSPIXELOFFSET];
             bhHeader.nCompress = 0;
             bhHeader.nColsUsed = 0;
         }
         else
         {
-            bhHeader.width = *(RwInt32 *)&caClutBuffer[0];
-            bhHeader.height = *(RwInt32 *)&caClutBuffer[4];
-            bhHeader.nBitsPixel = *(RwInt16 *)&caClutBuffer[10];
-            bhHeader.nCompress = *(RwInt32 *)&caClutBuffer[12];
-            bhHeader.nColsUsed = *(RwInt32 *)&caClutBuffer[28];
+            bhHeader.width = *(RwInt32 *)&caClutBuffer[BMPINFOWIDTHOFFSET];
+            bhHeader.height = *(RwInt32 *)&caClutBuffer[BMPINFOHEIGHTOFFSET];
+            bhHeader.nBitsPixel = *(RwInt16 *)&caClutBuffer[BMPINFOBITSPIXELOFFSET];
+            bhHeader.nCompress = *(RwInt32 *)&caClutBuffer[BMPINFOCOMPRESSOFFSET];
+            bhHeader.nColsUsed = *(RwInt32 *)&caClutBuffer[BMPINFOCOLSUSEDOFFSET];
 
             if (bhHeader.nCompress == BMPCOMPRESSRLE4)
             {
