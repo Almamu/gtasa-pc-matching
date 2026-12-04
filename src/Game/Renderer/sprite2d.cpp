@@ -15,7 +15,7 @@
 
 // The numbers left bare in this file (#4452) are the immediate-mode quads' and triangles' geometry: 4 vertices (6
 // indices) a quad, the corners as subscripts, 0.0009765625f and 1.0009765625f texture coordinates (1/1024 past the
-// edges, Android's too), full alpha, and the bar chart's and polygon helpers' local sizes.
+// edges, Android's too), full alpha, and the bar chart's text buffers.
 
 RwIm2DVertex CSprite2d::maVertices[8];
 float CSprite2d::RecipNearClip;
