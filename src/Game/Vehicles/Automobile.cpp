@@ -7344,7 +7344,13 @@ void CAutomobile::NitrousControl(int8 nGiveBoosts)
     }
     else
     {
+#if defined(GTA_FIXES)
+        // Fix from SilentPatch (MIT, by Silent; by Wesser): reversing counts as no throttle. The gas pedal is negative
+        // in reverse, so PC's 1 - m_fGasPedal went up to 2 and the nitrous recharged up to twice as fast backwards
+        float fCooling = CMaths::Max(0.25f, 1.0f - CMaths::Max(0.0f, m_fGasPedal));
+#else
         float fCooling = CMaths::Max(0.25f, 1.0f - m_fGasPedal);
+#endif
         m_fTyreTemp += CTimer::GetTimeStep() * NOS_COOL_RATE * fCooling;
         if (m_fTyreTemp > 1.0f)
             m_fTyreTemp = 1.0f;
