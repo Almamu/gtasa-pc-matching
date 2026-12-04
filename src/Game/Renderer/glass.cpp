@@ -44,6 +44,10 @@ Int32 TempBufferVerticesStoredShattered;
 Int32 TempBufferIndicesStoredReflection;
 Int32 TempBufferVerticesStoredReflection;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's glass.cpp has 38 of their 38 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 void CGlass::Init()
 {
     Int32 C;

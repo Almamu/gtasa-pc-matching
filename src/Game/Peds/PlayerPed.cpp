@@ -98,6 +98,10 @@ static const float CHAINGUN_SPINUP_RATE = 0.025f;
 static const float CHAINGUN_SPINDOWN_RATE = 0.003f;
 static const float CHAINGUN_SPIN_MAXSPEED = 0.45f;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's PlayerPed.cpp has 91 of their 91 values as literals too, and no name
+// is known for them, so they stay numbers (#4452).
+
 CPlayerPed::CPlayerPed(int32 nPlayerInfoIndex, bool bForReplay)
     : CPed(PEDTYPE_PLAYER1)
 {

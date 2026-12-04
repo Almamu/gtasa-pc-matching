@@ -95,6 +95,10 @@ const int CTaskComplexProstituteSolicit::ms_iShagFreqFast = 120;
 ///////////////////////////////////////////////////////////////////////////////
 // CTaskComplexGangLeader
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's TaskGangs.cpp has 55 of their 55 values as literals too, and no name
+// is known for them, so they stay numbers (#4452).
+
 CTaskComplexGangLeader::CTaskComplexGangLeader(CPedGroup *pPedGroup)
     : CTaskComplex()
 {

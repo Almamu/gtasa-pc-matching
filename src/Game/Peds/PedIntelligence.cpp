@@ -128,6 +128,10 @@ float LIGHT_AI_SCALE_MIN_SEEN = 2.0f;
 float LIGHT_AI_SCALE_THRESHOLD_DIST = 1.0f;
 float STEALTH_KILL_RANGE = 2.5f;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's PedIntelligence.cpp has 54 of their 55 values as literals too, and no
+// name is known for them, so they stay numbers (#4452).
+
 // libGTASA defines this here (PedIntelligence.cpp:71, ahead of TestPedStuck), as Android does (:78), as a strong
 // symbol, so a plain definition; the original's copy is 5ff980, ahead of CEntityScanner's constructor
 CPedStuckChecker::CPedStuckChecker()

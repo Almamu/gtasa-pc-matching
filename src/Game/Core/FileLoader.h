@@ -11,6 +11,34 @@
 // real name unknown: named from what it tests
 #define LINE_IS_EMPTY_OR_COMMENT(pLine) (*(pLine) == '\0' || *(pLine) == '#')
 
+// An IDE file's object flags (objs, tobj and anim lines; a door's in a clump's), as the Set*ModelInfoFlags functions
+// read them into the model infos. Real names unknown: Android has the literals
+#define IDE_FLAG_WET_ROAD_REFLECTION 0x1  // real name unknown
+#define IDE_FLAG_DRAW_LAST 0x4  // real name unknown
+#define IDE_FLAG_ADDITIVE 0x8  // real name unknown: drawn additive, and last too
+#define IDE_FLAG_DOOR 0x20  // real name unknown
+#define IDE_FLAG_DONT_WRITE_ZBUFFER 0x40  // real name unknown
+#define IDE_FLAG_DONT_RECEIVE_SHADOWS 0x80  // real name unknown
+#define IDE_FLAG_CODE_GLASS 0x200  // real name unknown
+#define IDE_FLAG_ARTIST_GLASS 0x400  // real name unknown
+#define IDE_FLAG_GARAGE_DOOR 0x800  // real name unknown
+#define IDE_FLAG_DAMAGEABLE 0x1000  // real name unknown: a second atomic for its damaged state
+#define IDE_FLAG_TREE 0x2000  // real name unknown
+#define IDE_FLAG_PALM_TREE 0x4000  // real name unknown
+#define IDE_FLAG_DONT_COLLIDE_WITH_FLYER 0x8000  // real name unknown
+#define IDE_FLAG_WET_ONLY 0x80000  // real name unknown: drawn only when it's wet
+#define IDE_FLAG_TAG 0x100000  // real name unknown
+#define IDE_FLAG_NO_BACKFACE_CULLING 0x200000  // real name unknown
+#define IDE_FLAG_DOES_NOT_PROVIDE_COVER 0x400000  // real name unknown
+
+// An IDE file's path section: a path is a header line and this many node lines, and a node line's flags. Real names
+// unknown: Android has the literals
+#define PATH_FILE_NODES_PER_PATH 12  // real name unknown
+#define PATH_FILE_FLAG_SWITCHED_OFF 0x1  // real name unknown
+#define PATH_FILE_FLAG_ROAD_BLOCK 0x2  // real name unknown
+#define PATH_FILE_FLAG_BETWEEN_LEVELS 0x4  // real name unknown
+#define PATH_FILE_FLAG_DONT_WANDER 0x800  // real name unknown
+
 class CEntity;
 
 class CFileObjectInstance

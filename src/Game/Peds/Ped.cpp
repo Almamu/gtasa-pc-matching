@@ -157,6 +157,10 @@ const float BIKE_RIDING_SKILL_LIMIT = 1000.0f;
 
 static CColPoint aTempPedColPts[MAX_COLLISION_POINTS];
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's Ped.cpp has 208 of their 209 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 // PC has no m_pEntMagnetizeTarget, and gives the fist with GenerateOldWeaponPickup set
 CPed::CPed(uint32 pedType)
     : m_nPedType(pedType),

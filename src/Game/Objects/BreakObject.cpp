@@ -50,6 +50,10 @@ static_assert(sizeof(BreakInfo_tSerialize) == 0x34, "the breakable plugin's head
 BreakManager_c g_breakMan;
 RwInt32 g_BreakablePlugin;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's BreakObject.cpp has 39 of their 39 values as literals too, and no name
+// is known for them, so they stay numbers (#4452).
+
 void *BreakableConstructor(void *geom, RwInt32 offset, RwInt32 size)
 {
     if (g_BreakablePlugin > 0)

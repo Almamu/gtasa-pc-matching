@@ -92,6 +92,10 @@ const float CTaskComplexOnFire::ms_fHealthRate = 500.0f;
 
 const int CTaskSimplePlayerOnFire::ms_iOnFireTime = 5000;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's TaskBasic.cpp has 49 of their 49 values as literals too, and no name
+// is known for them, so they stay numbers (#4452).
+
 CTaskSimpleStandStill::CTaskSimpleStandStill(const int iDuration, const bool bForever, const bool bTillStopped,
                                              float fIdleBlendDelta)
     : m_iDuration(iDuration),

@@ -44,9 +44,15 @@ enum eBassSetting
     BASS_CUT,
 };
 
+// A station's settings line up this many tracks (TrackIDs, TrackTypes, MusicTrackIndices: the next to play first), and
+// its tracking keeps this many of them (OldTrackIDs, OldTrackTypes, TrackingPeriodsMs), so that TrackRadioStation can
+// pick up where it would be after playing on meanwhile. Real names unknown: Android has the literals
+#define RADIO_NUM_LINED_UP_TRACKS 5  // real name unknown
+#define RADIO_NUM_TRACKED_TRACKS 3  // real name unknown
+
 typedef struct
 {
-    Int32 TrackIDs[5];
+    Int32 TrackIDs[RADIO_NUM_LINED_UP_TRACKS];
     Int32 PlayingTrackID;
     Int32 PreviousTrackID;
     int PlayTime;
@@ -55,22 +61,22 @@ typedef struct
     Int8 StationID;
     Int8 BassSetting;
     float BassFactor;
-    Int8 TrackTypes[5];
+    Int8 TrackTypes[RADIO_NUM_LINED_UP_TRACKS];
     Int8 PlayingTrackType;
     Int8 PreviousTrackType;
-    Int8 MusicTrackIndices[5];
+    Int8 MusicTrackIndices[RADIO_NUM_LINED_UP_TRACKS];
     Int8 PlayingTrackMusicTrackIndex;
     Int8 PreviousMusicTrackIndex;
 } tRadioSettings;
 
 typedef struct
 {
-    Int32 TrackingPeriodsMs[3];
+    Int32 TrackingPeriodsMs[RADIO_NUM_TRACKED_TRACKS];
     Int32 GameTimeWhenStartedMs;
     Int32 GameTimeWhenStoppedMs;
     Int32 OldPlayTimeMs;
-    Int32 OldTrackIDs[3];
-    Int8 OldTrackTypes[3];
+    Int32 OldTrackIDs[RADIO_NUM_TRACKED_TRACKS];
+    Int8 OldTrackTypes[RADIO_NUM_TRACKED_TRACKS];
     Int8 GameClockDaysWhenStopped;
     Int8 GameClockHoursWhenStopped;
 } tRadioStationTracking;
@@ -121,6 +127,7 @@ class CAERadioTrackManager
     static Int8 m_nStatsStartedBadlands;
     static Int8 m_nStatsStartedCat2;
     static Int8 m_nStatsStartedCrash1;
+    // each [14] is NUM_RADIO_STATIONS (RadioStations.h, which this header doesn't include)
     static Int8 m_nMusicTrackIndexHistory[14][RADIO_MUSIC_TRACK_HISTORY_SIZE];
     Int8 m_nTracksSinceLastAdvertOrDJList[14];
     Int8 m_nLastVehicleExitGameClockDays;

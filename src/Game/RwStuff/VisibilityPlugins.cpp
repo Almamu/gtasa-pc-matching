@@ -86,6 +86,10 @@ CLinkList<CPed *> CVisibilityPlugins::ms_weaponPedsForPC;
 float gVehicleDistanceFromCamera;
 static float gAngleWithHorizontal;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's VisibilityPlugins.cpp has 33 of their 33 values as literals too, and
+// no name is known for them, so they stay numbers (#4452).
+
 inline void CVisibilityPlugins::RenderVehicleCB_ControlRenderMultiPassLOD(RpAtomic *pAtomic,
                                                                           float vehicleDistanceFromCamera)
 {

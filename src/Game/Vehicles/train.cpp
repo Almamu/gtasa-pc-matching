@@ -112,6 +112,10 @@ static Int32 TrainConfigs[NUM_TRAIN_CONFIGS][MAX_TRAIN_CARRIAGES] = {
     {MODEL_STREAK},
 };
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's train.cpp has 78 of their 78 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 CTrain::CTrain(int nModelIndex, UInt8 CreatedBy)
     : CVehicle(CreatedBy)
 {

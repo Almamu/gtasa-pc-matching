@@ -65,6 +65,10 @@
 // file need them; libGTASA's rows 4018:16, 5369:19 and 5370:20 put the multiply and the divide in one column (was
 // written out, `x * PI / 180.0f`)
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's script9.cpp has 20 of their 20 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 // Equivalent: the original pads the loop with the 3-byte lea esp, [esp] (8d 24 24) where cl writes the 4-byte form (8d 64 24 00),
 // one of the copy protection's rewrites, so every later byte is one off. The rest is the same
 int32 CTheScripts::AddScriptEffectSystem(FxSystem_c *pNewFXSystem)

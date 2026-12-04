@@ -29,12 +29,15 @@ typedef struct
     UInt8 SurfaceB;
 } tCollisionSound;
 
+// the collision sounds playing at once (m_CollisionSoundList). Real name unknown: Android has the literal
+#define COLLISION_SOUND_LIST_SIZE 300  // real name unknown
+
 class CAECollisionAudioEntity : public CAEAudioEntity
 {
     short m_CollisionSoundIDHistory[AE_SURFACE_TYPE_LAST];
     short m_nLastBulletHitSoundID;
     int m_nActiveCollisionSounds;
-    tCollisionSound m_CollisionSoundList[300];
+    tCollisionSound m_CollisionSoundList[COLLISION_SOUND_LIST_SIZE];
 public:
     CAECollisionAudioEntity() {}
     ~CAECollisionAudioEntity() {}

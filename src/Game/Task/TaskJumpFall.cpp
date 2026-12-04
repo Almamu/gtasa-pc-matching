@@ -193,6 +193,10 @@ RwV3d JETPACK_ROT_AXIS = {0.0f, 1.0f, 0.0f};
 static TweakFloat JETPACK_HEIGHT_LIMIT_ABOVE_GROUND = 100.0f;
 static TweakFloat JETPACK_LIMIT_Z_VEC = 0.75f;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's TaskJumpFall.cpp has 187 of their 187 values as literals too, and no
+// name is known for them, so they stay numbers (#4452).
+
 CTaskSimpleGetUp::CTaskSimpleGetUp()
     : CTaskSimple(),
       m_bHasPedGotUp(false),

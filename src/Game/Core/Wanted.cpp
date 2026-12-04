@@ -28,6 +28,10 @@ eWantedLevel CWanted::MaximumWantedLevel = WANTED_LEVEL6;
 int32 CWanted::nMaximumWantedLevel = WANTED_POINTS_MAX;
 bool CWanted::bUseNewsHeliInAdditionToPolice;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's Wanted.cpp has 16 of their 16 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 void CWanted::InitialiseStaticVariables()
 {
     MaximumWantedLevel = WANTED_LEVEL6;

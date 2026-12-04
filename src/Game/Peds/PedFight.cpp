@@ -55,6 +55,10 @@ int32 gaUnusedFightAnims[2][17] = {
      ANIM_STD_WEAPON_CROUCH_LEFT, ANIM_STD_WEAPON_CROUCH_BACK, ANIM_STD_WEAPON_CROUCH_RIGHT},
 };
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's PedFight.cpp has 39 of their 39 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 // PC-only stub with no name or use in any source (was FAKEMATCH #2921; closed as unimprovable, maintainer 2026-11-19)
 // nullsub_388 is written as a free function with its placeholder name: nothing in the
 // exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.

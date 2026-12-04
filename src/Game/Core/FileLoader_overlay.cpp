@@ -7,6 +7,7 @@
 #include "Directory.h"
 #include "KeyGen.h"
 #include "ModelIndices.h"
+#include "ModelIds.h"
 #include "World.h"
 #include "zones.h"
 #include "../Animation/AnimManager.h"
@@ -55,6 +56,11 @@
 // the original's file works out Camera.h and handlingMgr.h's constants at startup (850200-8502a0, #383)
 #include "../Vehicles/handlingMgr.h"
 
+// The data files' constants are FileLoader.h's IDE_FLAG_* and PATH_FILE_*, ColModel.h's COL_FILE_*, ModelIds.h's model
+// ids. Left bare on purpose (#4452): sscanf's results, tested against the number of fields in their own format strings;
+// the four letters of a section's or a tag's name, read one by one; the local buffers a line's names are read into,
+// sized for these files' names (each function's own, as Android writes them); and LoadOcclusionVolume's test for
+// "int" seven characters from the file name's end
 typedef struct
 {
     char tag[4];
@@ -335,8 +341,7 @@ void CFileLoader::LoadObjectTypes(const char *pFilename)
                     else if (pathType == LOADING_WATER_PATH)
                         LoadCarPathNode(pLine, pathId, pathNode, true);
                     pathNode++;
-                    // a path is its header line and 12 node lines
-                    if (pathNode == 12)
+                    if (pathNode == PATH_FILE_NODES_PER_PATH)
                         pathNode = -1;
                 }
                 break;
@@ -426,7 +431,7 @@ void CFileLoader::ReloadPaths(const char *pFilename)
                         else if (pathType == LOADING_WATER_PATH)
                             LoadCarPathNode(pLine, pathId, pathNode, true);
                         pathNode++;
-                        if (pathNode == 12)
+                        if (pathNode == PATH_FILE_NODES_PER_PATH)
                             pathNode = -1;
                     }
                     break;
@@ -440,32 +445,32 @@ void CFileLoader::ReloadPaths(const char *pFilename)
 
 void SetBaseModelInfoFlags(CBaseModelInfo *pModelInfo, uint32 flags)
 {
-    pModelInfo->SetDrawLast(flags & 0xc);  // 4 draws last; 8, additive, draws last too
-    pModelInfo->SetDrawAdditive(flags & 8);
-    pModelInfo->SetDontWriteZBuffer(flags & 0x40);
-    pModelInfo->SetDontCastShadowsOn(flags & 0x80);
-    pModelInfo->SetIsBackFaceCulled(!(flags & 0x200000));
+    pModelInfo->SetDrawLast(flags & (IDE_FLAG_DRAW_LAST | IDE_FLAG_ADDITIVE));
+    pModelInfo->SetDrawAdditive(flags & IDE_FLAG_ADDITIVE);
+    pModelInfo->SetDontWriteZBuffer(flags & IDE_FLAG_DONT_WRITE_ZBUFFER);
+    pModelInfo->SetDontCastShadowsOn(flags & IDE_FLAG_DONT_RECEIVE_SHADOWS);
+    pModelInfo->SetIsBackFaceCulled(!(flags & IDE_FLAG_NO_BACKFACE_CULLING));
 }
 
 void SetAtomicModelInfoFlags(CAtomicModelInfo *pModelInfo, uint32 flags)
 {
     SetBaseModelInfoFlags(pModelInfo, flags);
-    pModelInfo->SetWetRoadReflection(flags & 1);
-    pModelInfo->SetIsCodeGlass(flags & 0x200);
-    pModelInfo->SetIsArtistGlass(flags & 0x400);
-    pModelInfo->SetIsGarageDoor(flags & 0x800);
-    pModelInfo->SetIsTree(flags & 0x2000);
-    pModelInfo->SetIsPalmTree(flags & 0x4000);
-    pModelInfo->SetDontCollideWithFlyer(flags & 0x8000);
-    pModelInfo->SetIsTag(flags & 0x100000);
-    pModelInfo->SetDoesNotProvideCover(flags & 0x400000);
-    pModelInfo->SetIsDisplayInWetOnly(flags & 0x80000);
+    pModelInfo->SetWetRoadReflection(flags & IDE_FLAG_WET_ROAD_REFLECTION);
+    pModelInfo->SetIsCodeGlass(flags & IDE_FLAG_CODE_GLASS);
+    pModelInfo->SetIsArtistGlass(flags & IDE_FLAG_ARTIST_GLASS);
+    pModelInfo->SetIsGarageDoor(flags & IDE_FLAG_GARAGE_DOOR);
+    pModelInfo->SetIsTree(flags & IDE_FLAG_TREE);
+    pModelInfo->SetIsPalmTree(flags & IDE_FLAG_PALM_TREE);
+    pModelInfo->SetDontCollideWithFlyer(flags & IDE_FLAG_DONT_COLLIDE_WITH_FLYER);
+    pModelInfo->SetIsTag(flags & IDE_FLAG_TAG);
+    pModelInfo->SetDoesNotProvideCover(flags & IDE_FLAG_DOES_NOT_PROVIDE_COVER);
+    pModelInfo->SetIsDisplayInWetOnly(flags & IDE_FLAG_WET_ONLY);
 }
 
 void SetClumpModelInfoFlags(CClumpModelInfo *pModelInfo, uint32 flags)
 {
     SetBaseModelInfoFlags(pModelInfo, flags);
-    pModelInfo->SetIsDoor(flags & 0x20);
+    pModelInfo->SetIsDoor(flags & IDE_FLAG_DOOR);
 }
 
 int32 CFileLoader::LoadObject(const char *pLine)
@@ -501,7 +506,7 @@ int32 CFileLoader::LoadObject(const char *pLine)
     }
 
     CAtomicModelInfo *pModelInfo;
-    if (flags & 0x1000)  // a damageable object: a second atomic for its damaged state
+    if (flags & IDE_FLAG_DAMAGEABLE)
         pModelInfo = CModelInfo::AddDamageAtomicModel(modelIndex);
     else
         pModelInfo = CModelInfo::AddAtomicModel(modelIndex);
@@ -572,7 +577,7 @@ int32 CFileLoader::LoadWeaponObject(const char *pLine)
     int32 index;
     char name[21];
     char txdName[21];
-    char animFileName[16];
+    char animFileName[ANIM_BLOCK_NAME_LENGTH];
     int32 numLods;
     float lodDist;
 
@@ -611,7 +616,7 @@ int32 CFileLoader::LoadAnimatedClumpObject(const char *pLine)
     int32 id = -1;
     char name[24];
     char txdname[24];
-    char animFileName[16] = "null";
+    char animFileName[ANIM_BLOCK_NAME_LENGTH] = "null";
     CClumpModelInfo *pModel;
     float lodDistance = 2000.0f;
     int flags;
@@ -655,9 +660,10 @@ void CFileLoader::LoadPedPathNode(const char *pLine, int32 pathId, int32 nodeId)
 
     if (pathId == -1)
         ThePaths.StoreDetachedNodeInfoPed(nodeId, type, linkedTo, (Int16)x, (Int16)y, (Int16)z, width, linkType,
-                                          flags & 1, flags & 4, density * 15.0f, flags & 0x800, special, false);
+                                          flags & PATH_FILE_FLAG_SWITCHED_OFF, flags & PATH_FILE_FLAG_BETWEEN_LEVELS, density * PF_MAX_DENSITY,
+                                          flags & PATH_FILE_FLAG_DONT_WANDER, special, false);
     else
-        ThePaths.StoreNodeInfoPed(pathId, nodeId, type, linkedTo, x, y, z, width, linkType, density * 15.0f, special,
+        ThePaths.StoreNodeInfoPed(pathId, nodeId, type, linkedTo, x, y, z, width, linkType, density * PF_MAX_DENSITY, special,
                                   0);
 }
 
@@ -675,11 +681,13 @@ void CFileLoader::LoadCarPathNode(const char *pLine, int32 pathId, int32 nodeId,
 
     if (pathId == -1)
         ThePaths.StoreDetachedNodeInfoCar(nodeId, type, linkedTo, (Int16)x, (Int16)y, (Int16)z, islandWidth, lanesIn,
-                                          lanesOut, flags & 1, flags & 4, speed, flags & 2, bOnWater, density * 15.0f,
+                                          lanesOut, flags & PATH_FILE_FLAG_SWITCHED_OFF, flags & PATH_FILE_FLAG_BETWEEN_LEVELS,
+                                          speed, flags & PATH_FILE_FLAG_ROAD_BLOCK, bOnWater, density * PF_MAX_DENSITY,
                                           false, special);
     else
-        ThePaths.StoreNodeInfoCar(pathId, nodeId, type, linkedTo, x, y, z, islandWidth, lanesIn, lanesOut, flags & 1,
-                                  flags & 4, speed, flags & 2, bOnWater, density * 15.0f, special);
+        ThePaths.StoreNodeInfoCar(pathId, nodeId, type, linkedTo, x, y, z, islandWidth, lanesIn, lanesOut,
+                                  flags & PATH_FILE_FLAG_SWITCHED_OFF, flags & PATH_FILE_FLAG_BETWEEN_LEVELS, speed,
+                                  flags & PATH_FILE_FLAG_ROAD_BLOCK, bOnWater, density * PF_MAX_DENSITY, special);
 }
 
 void CFileLoader::LoadGarage(const char *pLine)
@@ -738,153 +746,155 @@ void CFileLoader::LoadPickup(const char *pLine)
     CVector vecSetPos(x, y, z);
     int32 iModeID = -1;
 
+    // the pick section's pickup types, as the IPL files number them (no names known: Android has the literals), each
+    // to its weapon's model
     switch (type)
     {
     case 0:
         break;
     case 4:
-        iModeID = 331;
+        iModeID = MODEL_BRASSKNUCKLE;
         break;
     case 5:
-        iModeID = 334;
+        iModeID = MODEL_NITESTICK;
         break;
     case 6:
-        iModeID = 335;
+        iModeID = MODEL_KNIFECUR;
         break;
     case 9:
-        iModeID = 333;
+        iModeID = MODEL_GOLFCLUB;
         break;
     case 10:
-        iModeID = 336;
+        iModeID = MODEL_BAT;
         break;
     case 11:
-        iModeID = 337;
+        iModeID = MODEL_SHOVEL;
         break;
     case 12:
-        iModeID = 338;
+        iModeID = MODEL_POOLCUE;
         break;
     case 13:
-        iModeID = 339;
+        iModeID = MODEL_KATANA;
         break;
     case 14:
-        iModeID = 341;
+        iModeID = MODEL_CHNSAW;
         break;
     case 15:
-        iModeID = 344;
+        iModeID = MODEL_MOLOTOV;
         break;
     case 16:
-        iModeID = 342;
+        iModeID = MODEL_GRENADE;
         break;
     case 17:
-        iModeID = 363;
+        iModeID = MODEL_SATCHEL;
         break;
     case 18:
-        iModeID = 346;
+        iModeID = MODEL_COLT45;
         break;
     case 19:
-        iModeID = 347;
+        iModeID = MODEL_SILENCED;
         break;
     case 20:
-        iModeID = 348;
+        iModeID = MODEL_DESERT_EAGLE;
         break;
     case 21:
-        iModeID = 349;
+        iModeID = MODEL_CHROMEGUN;
         break;
     case 22:
-        iModeID = 351;
+        iModeID = MODEL_SHOTGSPA;
         break;
     case 23:
-        iModeID = 372;
+        iModeID = MODEL_TEC9;
         break;
     case 24:
-        iModeID = 352;
+        iModeID = MODEL_MICRO_UZI;
         break;
     case 25:
-        iModeID = 353;
+        iModeID = MODEL_MP5LNG;
         break;
     case 26:
-        iModeID = 355;
+        iModeID = MODEL_AK47;
         break;
     case 27:
-        iModeID = 356;
+        iModeID = MODEL_M4;
         break;
     case 28:
-        iModeID = 357;
+        iModeID = MODEL_CUNTGUN;
         break;
     case 29:
-        iModeID = 358;
+        iModeID = MODEL_SNIPER;
         break;
     case 31:
-        iModeID = 361;
+        iModeID = MODEL_FLAME;
         break;
     case 32:
-        iModeID = 362;
+        iModeID = MODEL_MINIGUN;
         break;
     case 33:
-        iModeID = 321;
+        iModeID = MODEL_GUN_DILDO1;
         break;
     case 34:
-        iModeID = 322;
+        iModeID = MODEL_GUN_DILDO2;
         break;
     case 35:
-        iModeID = 323;
+        iModeID = MODEL_GUN_VIBE1;
         break;
     case 36:
-        iModeID = 324;
+        iModeID = MODEL_GUN_VIBE2;
         break;
     case 37:
-        iModeID = 325;
+        iModeID = MODEL_FLOWERA;
         break;
     case 38:
-        iModeID = 326;
+        iModeID = MODEL_GUN_CANE;
         break;
     case 39:
-        iModeID = 327;
+        iModeID = MODEL_GUN_BOXWEE;
         break;
     case 40:
-        iModeID = 328;
+        iModeID = MODEL_GUN_BOXBIG;
         break;
     case 41:
-        iModeID = 330;
+        iModeID = MODEL_CELLPHONE;
         break;
     case 43:
-        iModeID = 343;
+        iModeID = MODEL_TEARGAS;
         break;
     case 44:
-        iModeID = 362;
+        iModeID = MODEL_MINIGUN;
         break;
     case 45:
-        iModeID = 351;
+        iModeID = MODEL_SHOTGSPA;
         break;
     case 46:
-        iModeID = 359;
+        iModeID = MODEL_ROCKETLA;
         break;
     case 47:
-        iModeID = 360;
+        iModeID = MODEL_HEATSEEK;
         break;
     case 48:
-        iModeID = 364;
+        iModeID = MODEL_BOMB;
         break;
     case 49:
-        iModeID = 365;
+        iModeID = MODEL_SPRAYCAN;
         break;
     case 50:
-        iModeID = 366;
+        iModeID = MODEL_FIRE_EX;
         break;
     case 51:
-        iModeID = 367;
+        iModeID = MODEL_CAMERA;
         break;
     case 52:
-        iModeID = 368;
+        iModeID = MODEL_NVGOGGLES;
         break;
     case 53:
-        iModeID = 369;
+        iModeID = MODEL_IRGOGGLES;
         break;
     case 54:
-        iModeID = 370;
+        iModeID = MODEL_JETPACK;
         break;
     case 55:
-        iModeID = 371;
+        iModeID = MODEL_GUN_PARA;
         break;
     }
 
@@ -984,7 +994,7 @@ void CFileLoader::LoadCollisionFile(const char *pFilename, uint8 level)
     ColTag tag;
     s_native fileId;
     CBaseModelInfo *pModel;
-    char colModelName[24];
+    char colModelName[COL_FILE_HEADER_SIZE];
     int32 iCollType;
     CColModel *pColModel;
 
@@ -994,19 +1004,19 @@ void CFileLoader::LoadCollisionFile(const char *pFilename, uint8 level)
     {
         switch (*(uint32 *)tag.tag)
         {
-        case 0x4c4c4f43:  // "COLL"
+        case COL_FILE_TAG_COLL:
             iCollType = COLLTYPE1;
             break;
-        case 0x324c4f43:  // "COL2"
+        case COL_FILE_TAG_COL2:
             iCollType = COLLTYPE2;
             break;
-        case 0x334c4f43:  // "COL3"
+        case COL_FILE_TAG_COL3:
             iCollType = COLLTYPE3;
             break;
         }
 
-        CFileMgr::Read(fileId, colModelName, 24);
-        CFileMgr::Read(fileId, (char *)tempBuffer, tag.size - 24);
+        CFileMgr::Read(fileId, colModelName, COL_FILE_HEADER_SIZE);
+        CFileMgr::Read(fileId, (char *)tempBuffer, tag.size - COL_FILE_HEADER_SIZE);
 
         pModel = CModelInfo::GetModelInfo(colModelName, NULL);
         if (pModel)
@@ -1028,10 +1038,10 @@ void CFileLoader::LoadCollisionFile(const char *pFilename, uint8 level)
                     LoadCollisionModel(tempBuffer, *pColModel, colModelName);
                     break;
                 case COLLTYPE2:
-                    LoadCollisionModelVer2(tempBuffer, tag.size - 24, *pColModel, colModelName);
+                    LoadCollisionModelVer2(tempBuffer, tag.size - COL_FILE_HEADER_SIZE, *pColModel, colModelName);
                     break;
                 case COLLTYPE3:
-                    LoadCollisionModelVer3(tempBuffer, tag.size - 24, *pColModel, colModelName);
+                    LoadCollisionModelVer3(tempBuffer, tag.size - COL_FILE_HEADER_SIZE, *pColModel, colModelName);
                     break;
                 }
 
@@ -1052,11 +1062,11 @@ bool CFileLoader::LoadCollisionFileFirstTime(uint8 *pBuffer, uint32 size, uint8 
 {
     ColTag tag;
     CBaseModelInfo *pModel = NULL;
-    char colModelName[24];
+    char colModelName[COL_FILE_HEADER_SIZE];
     int32 index;
     int32 iCollType;
 
-    while (size > 8)
+    while (size > 8)  // a tag and its size (ColTag) or more left
     {
         tag = *(ColTag *)pBuffer;
         pBuffer += sizeof(ColTag);
@@ -1064,24 +1074,24 @@ bool CFileLoader::LoadCollisionFileFirstTime(uint8 *pBuffer, uint32 size, uint8 
 
         switch (*(uint32 *)tag.tag)
         {
-        case 0x4c4c4f43:  // "COLL"
+        case COL_FILE_TAG_COLL:
             iCollType = COLLTYPE1;
             break;
-        case 0x324c4f43:  // "COL2"
+        case COL_FILE_TAG_COL2:
             iCollType = COLLTYPE2;
             break;
-        case 0x334c4f43:  // "COL3"
+        case COL_FILE_TAG_COL3:
             iCollType = COLLTYPE3;
             break;
         default:
             return true;
         }
 
-        memcpy(colModelName, pBuffer, 22);
-        pBuffer += 22;
+        memcpy(colModelName, pBuffer, COL_FILE_NAME_LENGTH);
+        pBuffer += COL_FILE_NAME_LENGTH;
         index = *(uint16 *)pBuffer;
         pBuffer += 2;
-        size -= 24;
+        size -= COL_FILE_HEADER_SIZE;
 
         if (index < NUM_MODEL_INFOS)
             pModel = CModelInfo::GetModelInfo(index);
@@ -1103,10 +1113,10 @@ bool CFileLoader::LoadCollisionFileFirstTime(uint8 *pBuffer, uint32 size, uint8 
                     LoadCollisionModel(pBuffer, *pColModel, colModelName);
                     break;
                 case COLLTYPE2:
-                    LoadCollisionModelVer2(pBuffer, tag.size - 24, *pColModel, colModelName);
+                    LoadCollisionModelVer2(pBuffer, tag.size - COL_FILE_HEADER_SIZE, *pColModel, colModelName);
                     break;
                 case COLLTYPE3:
-                    LoadCollisionModelVer3(pBuffer, tag.size - 24, *pColModel, colModelName);
+                    LoadCollisionModelVer3(pBuffer, tag.size - COL_FILE_HEADER_SIZE, *pColModel, colModelName);
                     break;
                 }
 
@@ -1116,8 +1126,8 @@ bool CFileLoader::LoadCollisionFileFirstTime(uint8 *pBuffer, uint32 size, uint8 
             }
         }
 
-        pBuffer += tag.size - 24;
-        size -= tag.size - 24;
+        pBuffer += tag.size - COL_FILE_HEADER_SIZE;
+        size -= tag.size - COL_FILE_HEADER_SIZE;
     }
 
     return true;
@@ -1525,7 +1535,7 @@ int32 CFileLoader::LoadVehicleObject(const char *pLine)
     char txdName[24];
     char typeString[8];
     char handlingString[16];
-    char animFileName[16];
+    char animFileName[ANIM_BLOCK_NAME_LENGTH];
     char gameName[32];
     CVehicleModelInfo *pModel;
     // RV (#3296): libGTASA's location lists start wheelId at a constant 0 (+0x12) and wheelScale/wheelScaleRear at 1.0f
@@ -1626,6 +1636,8 @@ int32 CFileLoader::LoadVehicleObject(const char *pLine)
     pModel->SetHandlingId(mod_HandlingManager.GetHandlingId(handlingString));
     pModel->SetWheelUpgradeClass(wheelClass);
 
+    // the vehicle lists are carctrl.h's CARRATING_* in this order (CARRATING_NORMAL to CARRATING_BICYCLE), written as
+    // numbers: this file doesn't include carctrl.h, a class header, for them
     if (!strcmp(rating, "normal"))
         pModel->SetVehicleList(0);
     else if (!strcmp(rating, "poorfamily"))
@@ -1667,7 +1679,7 @@ int32 CFileLoader::LoadPedObject(const char *pLine)
     char name[24];
     char txdname[24];
     char animtype[24];
-    char animFileName[16];
+    char animFileName[ANIM_BLOCK_NAME_LENGTH];
     char pedtype[24];
     char pedstats[24];
     CPedModelInfo *pModel;
@@ -2110,7 +2122,7 @@ void CFileLoader::LoadScene(const char *pFilename)
                         else if (pathType == LOADING_WATER_PATH)
                             LoadCarPathNode(pLine, -1, pathNode, true);
                         pathNode++;
-                        if (pathNode == 12)
+                        if (pathNode == PATH_FILE_NODES_PER_PATH)
                             pathNode = -1;
                     }
                     break;

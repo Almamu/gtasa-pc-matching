@@ -108,6 +108,10 @@ static Int16 oldWeather = CWeather::OldWeatherType, newWeather = CWeather::NewWe
 // In .data here, so not const as on Android
 static uint8 aTimeSamples[NUM_TIMECYCLE_HOURS + 1] = {0, 5, 6, 7, 12, 19, 20, 22, 24};
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's TimeCycle.cpp has 49 of their 53 values as literals too, and no name
+// is known for them, so they stay numbers (#4452).
+
 CColourSet::CColourSet(Int32 Time, Int32 Weather)
 {
     m_fAmbientRed = CTimeCycle::m_nAmbientRed[Time][Weather];

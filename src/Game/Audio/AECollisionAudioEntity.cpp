@@ -236,6 +236,10 @@ int gCollisionLookup[195][4] = {
 };
 // clang-format on
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's AECollisionAudioEntity.cpp has 52 of their 52 values as literals too,
+// and no name is known for them, so they stay numbers (#4452).
+
 void CAECollisionAudioEntity::InitialisePostLoading()
 {
     AEAudioHardware.LoadSoundBank(SND_BANK_GENRL_COLLISIONS, SND_BANK_SLOT_COLLISIONS);
@@ -319,7 +323,7 @@ void CAECollisionAudioEntity::Service()
 {
     UInt32 CurrentTimeMs = CTimer::GetTimeInMilliseconds();
 
-    for (int CollisionIndex = 0; CollisionIndex < 300; CollisionIndex++)
+    for (int CollisionIndex = 0; CollisionIndex < COLLISION_SOUND_LIST_SIZE; CollisionIndex++)
     {
         if (m_CollisionSoundList[CollisionIndex].SoundStatus == COLLISION_SOUND_LOOPING &&
             CurrentTimeMs >= m_CollisionSoundList[CollisionIndex].LoopStopTimeMs)
@@ -342,7 +346,7 @@ void CAECollisionAudioEntity::Service()
 
 void CAECollisionAudioEntity::Reset()
 {
-    for (int CollisionIndex = 0; CollisionIndex < 300; CollisionIndex++)
+    for (int CollisionIndex = 0; CollisionIndex < COLLISION_SOUND_LIST_SIZE; CollisionIndex++)
     {
         if (m_CollisionSoundList[CollisionIndex].SoundStatus == COLLISION_SOUND_LOOPING)
         {
@@ -392,7 +396,7 @@ void CAECollisionAudioEntity::UpdateParameters(CAESound *pSound, Int16 PlayTime)
     default:
         if (PlayTime == -1)
         {
-            for (int CollisionIndex = 0; CollisionIndex < 300; CollisionIndex++)
+            for (int CollisionIndex = 0; CollisionIndex < COLLISION_SOUND_LIST_SIZE; CollisionIndex++)
             {
                 if (m_CollisionSoundList[CollisionIndex].pSound == pSound)
                 {
@@ -474,7 +478,7 @@ Int8 CAECollisionAudioEntity::GetCollisionSoundStatus(CEntity *pEntityA, CEntity
     Int8 SoundStatus = COLLISION_SOUND_INACTIVE;
     int CollisionIndex;
 
-    for (CollisionIndex = 0; CollisionIndex < 300; CollisionIndex++)
+    for (CollisionIndex = 0; CollisionIndex < COLLISION_SOUND_LIST_SIZE; CollisionIndex++)
     {
         if ((m_CollisionSoundList[CollisionIndex].pEntityA == pEntityA &&
              m_CollisionSoundList[CollisionIndex].pEntityB == pEntityB) ||
@@ -517,7 +521,7 @@ void CAECollisionAudioEntity::AddCollisionSoundIDToHistory(UInt8 Surface, short 
 void CAECollisionAudioEntity::AddCollisionSoundToList(CEntity *pEntityA, CEntity *pEntityB, UInt8 SurfaceA,
                                                       UInt8 SurfaceB, CAESound *pSound, int SoundStatus)
 {
-    for (int CollisionIndex = 0; CollisionIndex < 300; CollisionIndex++)
+    for (int CollisionIndex = 0; CollisionIndex < COLLISION_SOUND_LIST_SIZE; CollisionIndex++)
     {
         if (m_CollisionSoundList[CollisionIndex].pSound == NULL)
         {

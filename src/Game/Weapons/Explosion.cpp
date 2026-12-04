@@ -33,6 +33,10 @@
 CAEExplosionAudioEntity CExplosion::m_ExplosionAudioEntity;
 static CExplosion gaExplosion[MAX_EXPLOSIONS];
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's Explosion.cpp has 31 of their 31 values as literals too, and no name
+// is known for them, so they stay numbers (#4452).
+
 void CExplosion::Initialise()
 {
     ClearAllExplosions();

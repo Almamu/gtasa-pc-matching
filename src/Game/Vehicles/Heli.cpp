@@ -63,6 +63,10 @@ HeliSearchLight CHeli::HeliSearchLights[MAX_HELI_SEARCHLIGHTS];
 CVector CAutomobile::vecHunterGunPos(0.0f, 4.8f, -1.3f);
 bool CHeli::bPoliceHelisAllowed = true;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's Heli.cpp has 69 of their 69 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 CHeli::CHeli(int nModelIndex, UInt8 CreatedBy) : CAutomobile(nModelIndex, CreatedBy, true)
 {
     m_vehicleType = VEHICLE_TYPE_HELI;

@@ -20,6 +20,52 @@ typedef struct
 
 #define PSGLOBAL(var) (((psGlobalType *)(RsGlobal.ps))->var)
 
+// osw.cpp's constants. Real names unknown for all of them: Android's OS layer is another, and the original's are lost.
+// the device selection dialog and its controls (gta_sa.rc writes them as numbers)
+#define IDD_DEVICE_SELECTION 104  // real name unknown
+#define IDC_DEVICE_LIST 1000  // real name unknown
+#define IDC_VIDEO_MODE_LIST 1001  // real name unknown
+#define IDC_EXIT 1002  // real name unknown
+#define IDC_RENDERER_LIST 1003  // real name unknown: the non-matching builds' only
+#define IDC_RENDERER_NOTE 1007  // real name unknown: the non-matching builds' only
+// the most subsystems (monitors) the dialog lists
+#define MAX_SUBSYSTEMS 16  // real name unknown
+// a video mode the game offers: at least 640 x 480, with a height to width ratio of 4:3, 5:4, 5:3 or 16:10, and
+// beyond 640 x 480 only with more than this much video memory left after its frame buffer; 800 x 600 x 32 is the one
+// picked when none is chosen, and refresh rates under 60 Hz are passed over
+#define MIN_VIDEO_MODE_WIDTH 640  // real name unknown
+#define MIN_VIDEO_MODE_HEIGHT 480  // real name unknown
+#define ASPECT_RATIO_4_3 0.75f  // real name unknown
+#define ASPECT_RATIO_5_4 0.8f  // real name unknown
+#define ASPECT_RATIO_5_3 0.6f  // real name unknown
+#define ASPECT_RATIO_16_10 0.625f  // real name unknown
+#define MIN_SPARE_VIDEO_MEMORY 0x2d00000  // real name unknown: 45 MB
+#define DEFAULT_VIDEO_MODE_WIDTH 800  // real name unknown
+#define DEFAULT_VIDEO_MODE_HEIGHT 600  // real name unknown
+#define DEFAULT_VIDEO_MODE_DEPTH 32  // real name unknown
+#define MIN_REFRESH_RATE 60  // real name unknown
+#define NO_REFRESH_RATE 0x7fffffff  // real name unknown: none found yet
+// GetDirectXVersion's results: the version whose DLL is missing first, or 9.0 when all are there
+#define DIRECTX_VERSION_7 0x700  // real name unknown
+#define DIRECTX_VERSION_8 0x800  // real name unknown
+#define DIRECTX_VERSION_8_1 0x801  // real name unknown
+#define DIRECTX_VERSION_9 0x900  // real name unknown
+// windowsVersion's values: 95, 98 or Me, NT 4, 2000 or XP, and anything later
+#define WINDOWS_VERSION_95 0  // real name unknown
+#define WINDOWS_VERSION_98 1  // real name unknown
+#define WINDOWS_VERSION_NT4 2  // real name unknown
+#define WINDOWS_VERSION_2000 3  // real name unknown
+#define WINDOWS_VERSION_LATER 4  // real name unknown
+// a key message's lParam: the extended key bit (KF_EXTENDED in its high word) and the context code; GetKeyState's
+// key-down bit
+#define KEY_LPARAM_EXTENDED 0x1000000  // real name unknown
+#define KEY_LPARAM_CONTEXT 0x20000000  // real name unknown
+#define KEY_STATE_DOWN 0x8000  // real name unknown
+// the range the pads' axes are set to, either way from the centre, and the size of the mouse state read
+// (DIMOUSESTATE2's)
+#define JOYSTICK_AXIS_RANGE 2000  // real name unknown
+#define MOUSE_STATE_SIZE 20  // real name unknown
+
 // osw.cpp's, which psInitialize points RsGlobal.ps at
 extern psGlobalType PsGlobal;
 

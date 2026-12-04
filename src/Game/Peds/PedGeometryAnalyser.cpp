@@ -50,6 +50,10 @@ int gs_iNumWorldProcessLineOfSightUnCached;
 // folds it, and libGTASA's DWARF names it ms_EntityIsTall (a const float of 6.0).
 static const float ms_EntityIsTall = 6.0f;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's PedGeometryAnalyser.cpp has 20 of their 20 values as literals too, and
+// no name is known for them, so they stay numbers (#4452).
+
 // Android's, empty there too and at the same place: the file's first function, with no callers (5f13e0)
 void ResetDebugPedAICounters()
 {

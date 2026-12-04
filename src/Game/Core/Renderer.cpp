@@ -95,6 +95,10 @@ static float gfLodZShift = -100.0f;
 // a const in .rdata, as 1.0f minus it isn't folded (the DWARF's name, Renderer.cpp:1018)
 static const float TEST_BASE_LIGHTING_VAL = 0.05f;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's Renderer.cpp has 45 of their 48 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 void CRenderer::Init()
 {
 }

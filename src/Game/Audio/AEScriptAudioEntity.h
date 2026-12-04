@@ -22,6 +22,10 @@ typedef struct
     int SoundID;
 } tMissionSlotSettings;
 
+// the mission audio slots the scripts load sounds into (m_MissionSlotSettings). Real name unknown: Android has the
+// literal
+#define NUM_MISSION_AUDIO_SLOTS 4  // real name unknown
+
 class CAEScriptAudioEntity : public CAEAudioEntity
 {
     Bool8 m_bMiniGameOneShotTriggered;
@@ -31,7 +35,7 @@ class CAEScriptAudioEntity : public CAEAudioEntity
     float m_fCraneVolume;
     float m_fCraneFrequencyScaling;
     float m_fMissionSoundEnvelopePhase;
-    tMissionSlotSettings m_MissionSlotSettings[4];
+    tMissionSlotSettings m_MissionSlotSettings[NUM_MISSION_AUDIO_SLOTS];
     CPhysical *m_pCrane;
     CAEDoorAudioEntity m_DoorAudioEntity;
     CAEExplosionAudioEntity m_ExplosionAudioEntity;

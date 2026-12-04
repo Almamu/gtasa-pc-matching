@@ -167,6 +167,10 @@ CVector vecChopperHandleBarPos(0.25f, 0.21f, 0.69f);
 CVector vecTweakHandleBarPos(0.0f, -0.04f, 0.04f);
 CVector vecTweakHandleBarPos2(-0.075f, -0.03f, 0.0f);
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's Bike.cpp has 178 of their 182 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 RwObject *GetBikeAtomicObjectCB(RwObject *pObject, void *data)
 {
     if (RpAtomicGetFlags((RpAtomic *)pObject) & rpATOMICRENDER)

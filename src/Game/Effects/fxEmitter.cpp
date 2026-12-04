@@ -26,6 +26,10 @@ uint32 g_rwFlags;
 int g_numTris;
 int g_numVertices;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's fxEmitter.cpp has 48 of their 48 values as literals too, and no name
+// is known for them, so they stay numbers (#4452).
+
 void RenderBegin(RwRaster *pRaster, RwMatrix *pMatrix, UInt32 rwFlags)
 {
     void *currRaster;

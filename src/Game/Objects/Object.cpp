@@ -66,6 +66,10 @@ float CObject::fDistToNearestTree = 999999.9f;
 uint16 CObject::nNoTempObjects;
 bool CObject::bAircraftCarrierSamSiteDisabled = true;
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's Object.cpp has 33 of their 33 values as literals too, and no name is
+// known for them, so they stay numbers (#4452).
+
 // The constructors first, as libGTASA's Object.cpp has them (:87, ahead of operator new :265 and Init :340): they wait
 // for Init, and come out after CPool's New, Delete and IsValidPtr copies, as the original's 5a1d10-5a1df0 do (#3751)
 CObject::CObject()

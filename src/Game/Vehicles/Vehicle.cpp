@@ -266,6 +266,10 @@ static CColSphere TestBladeColSphere;
 // FxRandomRange's are there
 #define UNK_MACRO_6DE880(lo, hi) (((rand() % 10000) * 0.0001f) * ((hi) - (lo)) + (lo))
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's Vehicle.cpp has 422 of their 422 values as literals too, and no name
+// is known for them, so they stay numbers (#4452).
+
 CRideAnimData::CRideAnimData()
 {
     m_animGroup = ANIM_STD_PED;
@@ -1060,6 +1064,18 @@ float CVehicle::ProcessWheelRotation(tWheelState WheelState, const CVector &vecF
 // bBraking (Android's `!bBraking && ...` puts this in ebp and pWheelState in ebx, the other way round); -fBurstTyreMod
 // is fBurstTyreMod * -1.0f; the stop speed test takes the forward one first; the normalising test is <= 0.0f with the
 // 1.0f arm first; fMassRot divides by m_fMass itself.
+#if defined(GTA_FIXES)
+// A fix of PC's own frame-rate dependence (#4952, GTA_FIXES: docs/decompiling.md). Off the gas and off the brake,
+// ProcessWheel and ProcessBikeWheel slow each wheel by a rolling friction (m_fWheelFriction over the mass) that PC
+// takes once a frame, not once a time step as the brakes' fBrakeDeceleration and the tyres' fAdhesiveLimit are. So the
+// faster the frame rate, the harder a coasting vehicle slows: an NRG-500's rolling friction alone takes 2.25 m/s off
+// it each second at 25 fps, 5.4 at 60 and 27 at 300. A frame shorter than some 1.2 ms (860 fps) on tarmac makes the
+// per-frame friction more than the time step's grip: the wheel is taken as locked and slows the bike by all the grip
+// it has. Here the friction goes with the time step, as it is at 25 fps (2.0 of time step, PC's frame limiter's real
+// rate, as #4799's rain and #4850's doors), so at 25 fps nothing changes
+static const float ROLLING_FRICTION_PER_TIME_STEP = 25.0f / 50.0f;
+#endif
+
 void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vecSpeed, CVector &vecOffset,
                             int32 nNoOfContactWheels, float fDriveAcceleration, float fDriveDeceleration,
                             float fAdhesiveLimit, char WheelNum, float *pWheelPitchIncrement, tWheelState *pWheelState,
@@ -1134,6 +1150,9 @@ void CVehicle::ProcessWheel(CVector &vecForward, CVector &vecRight, CVector &vec
                 fDriveDeceleration = mod_HandlingManager.m_fWheelFriction * 0.2f / pHandling->fMass;
             else
                 fDriveDeceleration = mod_HandlingManager.m_fWheelFriction / pHandling->fMass;
+#if defined(GTA_FIXES)
+            fDriveDeceleration *= CTimer::GetTimeStep() * ROLLING_FRICTION_PER_TIME_STEP;
+#endif
         }
 
         if (fDriveDeceleration <= fAdhesiveLimit)
@@ -1330,6 +1349,9 @@ void CVehicle::ProcessBikeWheel(CVector &vecForward, CVector &vecRight, CVector 
                 fDriveDeceleration = mod_HandlingManager.m_fWheelFriction * 0.2f / pHandling->fMass;
             else
                 fDriveDeceleration = mod_HandlingManager.m_fWheelFriction / pHandling->fMass;
+#if defined(GTA_FIXES)
+            fDriveDeceleration *= CTimer::GetTimeStep() * ROLLING_FRICTION_PER_TIME_STEP;
+#endif
         }
 
         if (fDriveDeceleration <= fAdhesiveLimit)

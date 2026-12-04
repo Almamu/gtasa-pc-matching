@@ -34,6 +34,9 @@ class CVector;
 #define AE_CHANNEL_SMOOTH_DUCKING 0x80
 #define AE_CHANNEL_FRONT_END_UNPAUSABLE 0x200  // both CAESound's front end and unpausable
 
+// the physical channels sounds play on: PC's 64, where Android has 30. Real name unknown: Android has the literal
+#define AE_NUM_PHYSICAL_CHANNELS 64  // real name unknown
+
 // Android's members, with this build's 64 channels where Android has 30, and DirectSound's in place of OpenAL's
 class CAEAudioHardware
 {
@@ -45,14 +48,14 @@ private:
     Bool8 m_bLoudestOverallSoundWasSmoothDucking;  // 0x003
     Bool8 m_bHardwareMixing;  // 0x004
     Int8 m_nReverbEnvironment;  // 0x005
-    Int16 m_nRequestedChannelSoundFlagsList[64];  // 0x006
+    Int16 m_nRequestedChannelSoundFlagsList[AE_NUM_PHYSICAL_CHANNELS];  // 0x006
     Int32 m_nReverbDepth;  // 0x088
     UInt16 m_nAvailableChannels;  // 0x08c
     UInt16 m_nNumAudioChannels;  // 0x08e
-    UInt16 m_ClientChannelAllocationList[64];  // 0x090
-    float m_fRequestedChannelVolumeList[64];  // 0x110
-    float m_fLinearChannelVolumeList[64];  // 0x210
-    float m_fRequestedChannelFrequencyScalingFactors[64];  // 0x310
+    UInt16 m_ClientChannelAllocationList[AE_NUM_PHYSICAL_CHANNELS];  // 0x090
+    float m_fRequestedChannelVolumeList[AE_NUM_PHYSICAL_CHANNELS];  // 0x110
+    float m_fLinearChannelVolumeList[AE_NUM_PHYSICAL_CHANNELS];  // 0x210
+    float m_fRequestedChannelFrequencyScalingFactors[AE_NUM_PHYSICAL_CHANNELS];  // 0x310
     float m_fMusicMasterScalingFactor;  // 0x410
     float m_fEffectsMasterScalingFactor;  // 0x414
     float m_fMusicFaderScalingFactor;  // 0x418
@@ -62,8 +65,8 @@ private:
     float m_fLoudestFrontendSoundVolumeLastFrame;  // 0x428
     float m_fLoudestOverallSoundVolumeLastFrame;  // 0x42c
     tVirtualChannelSettings m_VirtualChannelSettings;  // 0x430
-    Int16 m_VirtualChannelLoopTimes[300];  // 0x8e0
-    Int16 m_VirtualChannelSoundLengths[300];  // 0xb38
+    Int16 m_VirtualChannelLoopTimes[AE_NUM_VIRTUAL_CHANNELS];  // 0x8e0
+    Int16 m_VirtualChannelSoundLengths[AE_NUM_VIRTUAL_CHANNELS];  // 0xb38
     int m_nBassSetting;  // 0xd90
     float m_fBassFactor;  // 0xd94
     CAEMP3BankLoader *m_pBankLoader;  // 0xd98
@@ -78,7 +81,7 @@ public:
 private:
     CAEStreamingChannel *m_pStreamingChannel;  // 0xe10
     CAEStreamThread m_streamThread;  // 0xe14
-    CAEAudioChannel *m_pPhysicalAudioChannels[64];  // 0xe64
+    CAEAudioChannel *m_pPhysicalAudioChannels[AE_NUM_PHYSICAL_CHANNELS];  // 0xe64
     tBeatInfo gBeatInfo;  // 0xf64
     Int8 m_cTrackFlags;  // 0x1010
 

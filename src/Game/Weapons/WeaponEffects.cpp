@@ -21,6 +21,10 @@ CWeaponEffects gCrossHair[NUM_CROSSHAIRS];
 RwTexture *gpCrossHairTex;
 RwTexture *gpCrossHairTexFlight[2];
 
+// The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
+// used once with no meaning beyond it. Android's WeaponEffects.cpp has 60 of their 64 values as literals too, and no
+// name is known for them, so they stay numbers (#4452).
+
 // PC-only stub with no name or use in any source (was FAKEMATCH #2928; closed as unimprovable, maintainer 2026-11-19)
 // nullsub_479 is written as a free function with its placeholder name:
 // nothing in the exe refers to it, so its class, name and parameters are unknown, and only its address puts it here.

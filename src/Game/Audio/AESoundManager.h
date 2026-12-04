@@ -176,7 +176,7 @@ class CAESoundManager
 {
     UInt16 m_AllocatedPhysicalChannels;
     Int16 m_AudioHardwareHandle;
-    CAESound m_VirtuallyPlayingSoundList[300];
+    CAESound m_VirtuallyPlayingSoundList[MAX_VIRTUAL_SOUNDS];
     CAEPhysicallyPlayingSound *m_PhysicallyPlayingSoundList;
     Int16 *m_ChannelPosition;
     tSoundReference *m_PrioritisedSoundList;
