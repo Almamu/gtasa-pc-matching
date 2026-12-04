@@ -154,6 +154,11 @@ static const float PED_HORN_DISTANCE_SQR = 49.0f;
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's carctrl.cpp has 240 of their 247 values as literals too, and no name
 // is known for them, so they stay numbers (#4452).
+// The bare ints are of the same kind: CGeneral::GetRandomNumber()'s masks and ranges are chances (a mask of 15 tested
+// against one value is one in 16), CTimer::m_FrameCounter's masks spread work over frames (every fourth, the eighth's
+// fourth...), and the few speeds and counts (CruiseSpeed's 3 / 4 and 100, a riot car's health up to 1000, a bounding
+// box's 4 corners) are used once. In SteerAICarWithPhysicsFollowPath_Racing's lists, 0 and 1 are the old and new
+// link, 2 to 5 the four path nodes ahead, and the rest stay empty; a bend is looked for over the next four.
 
 void CCarCtrl::Init()
 {

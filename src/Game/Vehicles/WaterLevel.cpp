@@ -215,6 +215,10 @@ extern "C"
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's WaterLevel.cpp has 150 of their 153 values as literals too, and no
 // name is known for them, so they stay numbers (#4452).
+// The bare ints are geometry and data: a quad in the temporary buffers is 4 vertices and 6 indices (two triangles of
+// 3), its corners are the + 0 to + 3 subscripts, the vertex colours are one-off greys and full alpha, the waves' and
+// texture scrolls' periods are in milliseconds, the debug colours split a quad's index into three 16-step channels,
+// and a wake is drawn in 4 slices. Android writes them all as literals.
 
 // unlike Android's, PC's retries opening the file until it succeeds, and keeps each texture's raster
 void CWaterLevel::WaterLevelInitialise()
@@ -1849,7 +1853,7 @@ void CWaterLevel::RenderHighDetailWaterTriangle_OneLayer(Int32 X1, Int32 Y1, CRe
 void CWaterLevel::RenderFlatWaterTriangle(Int32 X1, Int32 Y1, CRenPar P1, Int32 X2, Int32 Y2, CRenPar P2, Int32 X3,
                                           Int32 Y3, CRenPar P3)
 {
-    if (bSplitBigPolys && X2 - X1 > 168)
+    if (bSplitBigPolys && X2 - X1 > WATER_MAX_POLY_SIZE)
     {
         Int32 SplitX = (X1 + X2) / 2;
         SplitWaterTriangleAlongXLine(SplitX, X1, Y1, P1, X2, Y2, P2, X3, Y3, P3);
@@ -2159,7 +2163,7 @@ void CWaterLevel::RenderFlatWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int
 {
     if (bSplitBigPolys)
     {
-        if (MaxX - MinX > 168)
+        if (MaxX - MinX > WATER_MAX_POLY_SIZE)
         {
             Int32 SplitX = (MinX + MaxX) / 2;
             RenderFlatWaterRectangle(MinX, SplitX, Y1, Y2, P1, CRenPar::Interpolate(P1, P2, 0.5f), P3,
@@ -2169,7 +2173,7 @@ void CWaterLevel::RenderFlatWaterRectangle(Int32 MinX, Int32 MaxX, Int32 Y1, Int
             return;
         }
 
-        if (Y2 - Y1 > 168)
+        if (Y2 - Y1 > WATER_MAX_POLY_SIZE)
         {
             Int32 SplitY = (Y1 + Y2) / 2;
             RenderFlatWaterRectangle(MinX, MaxX, Y1, SplitY, P1, P2, CRenPar::Interpolate(P1, P3, 0.5f),
@@ -2660,7 +2664,7 @@ void CWaterLevel::RenderBoatWakes()
     bool bRenderSegment;
 
     int16 LoopBoats = 0;
-    while (LoopBoats < 4 && (pBoat = CBoat::apFrameWakeGeneratingBoats[LoopBoats]) != NULL)
+    while (LoopBoats < MAX_WAKE_GENERATING_BOATS && (pBoat = CBoat::apFrameWakeGeneratingBoats[LoopBoats]) != NULL)
     {
         {
             vec2dDirA = CVector2D(pBoat->GetMatrix().GetForward());
