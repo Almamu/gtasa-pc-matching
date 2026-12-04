@@ -26,6 +26,9 @@ static const float BILLS_EXTENSION_LIMIT = 1.0f;
 // a car's m_nNitroBoosts at or above this is never used up: what the nitro cheat and the taxi boost give it. Real name
 // unknown: Android has the literal
 #define NITRO_INFINITE_BOOSTS 101  // real name unknown
+// what the taxi and cabbie add to their address for the roof light's corona id (Vehicle.h has the other vehicle ids).
+// Real name unknown: Android has the literal
+#define AUTOMOBILE_TAXI_LIGHT_CORONA_ID_OFFSET 17  // real name unknown
 // ProcessControl's nCarFlags, which ProcessAI and DoSoftGroundResistance add to (their nProcContFlags): extra grip and
 // drive force (the car cheats, AI cars chasing a wanted player, the rc bandit), more of both (a chaser far behind),
 // bogged down in soft ground (no bump shakes), and the taxi boost (nitro, a boost jump on the horn). Real names

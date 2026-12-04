@@ -57,6 +57,12 @@ struct RwBmpHeader
 #define BMPRLEENDOFBITMAP 1 /* real name unknown */
 #define BMPRLEDELTA 2 /* real name unknown */
 
+/* The bare numbers below are the format's own: the headers' field offsets (in the buffer, which holds the file header
+   from its byte 2 and then the info header from its size on: nOffset at 8 and nHeadSize at 12, width, height and bits
+   a pixel at 0, 4 (2) and 10 (6), compression at 12, colours used at 28), palette entries of 3 or 4 bytes stored blue,
+   green, red, rows padded to 4 bytes (`+ 3) & ~3`, `+ 31) & ~31`), bits and image depths (1, 4, 8, 15, 16, 24, 32) and
+   the shifts that take pixels out of a byte (7 for 1-bit, 4 and the 15 mask for 4-bit). BMPImageSetSpan's cases key on
+   the file's depth times 256 plus the image's */
 static RwBool BMPImageSetSpan(RwImage *image, RwInt32 y, RwUInt8 *cpSpan, RwInt32 depth, RwBool bRGB);
 static RwInt32 BMPWriteRow(RwStream *stream, RwImage *image, RwInt32 y, RwInt32 depth, RwUInt8 *buffer);
 

@@ -51,6 +51,9 @@ public:
 #define NUM_PLANE_TRAIL_POINTS 16  // real name unknown
 #define PLANE_TRAIL_POINT_INTERVAL 2000  // real name unknown
 #define PLANE_TRAIL_POINT_LIFE 30000  // real name unknown
+// CPlaneTrails::Update's corona id for the first trail's plane light (the others' are the next two). Real name unknown:
+// Android has the literals
+#define PLANE_TRAIL_CORONA_ID 101  // real name unknown
 
 class CPlaneTrail
 {

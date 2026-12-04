@@ -6,7 +6,12 @@ static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/driver/comm
 /* The octree palette quantiser (the SDK's driver/common/palquant.obj in rwcore.lib, stamped 48 build 9044, which has the
    same bytes as the game). Android's palquant.cpp is another version of it (a fixed depth of 5, its own structures), so
    PC's comes from the asm, with the SDK header's structures and the SDK object's names, following Android's where the
-   two agree */
+   two agree.
+
+   The bare 3s and 4s are the 4 channels: a box's corners and origins (col0, col1, origin, suborigin) and the cut
+   arrays are indexed 0-3 for red, green, blue and alpha. 255.99f takes a channel mean in [0, 1] to 0-255 without
+   reaching 256, 255 clamps it, image depths (4, 8, 32) are bits a pixel, and 0xf0 keeps the first of a byte's two
+   packed 4-bit pixels */
 
 typedef RwUInt32 OctantMap;
 

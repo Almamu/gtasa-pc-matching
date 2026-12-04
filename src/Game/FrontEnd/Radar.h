@@ -61,6 +61,46 @@
 // the 640 x 448 screen. Real name unknown: Android has the literal
 #define MAP_LIMIT_HALF_SIZE 140  // real name unknown
 
+// DisplayThisBlip's force: a negative value asks the map legend's groups (Frontend.h's MAP_LEGEND_GROUP_*), and 1 to 3
+// draw one class of sprite blips whatever the legend says: the places (shops, services), the rest, and the people and
+// gangs. Draw's loop goes through them in that order (the searchlights and airstrips with the last), and
+// DrawRadarSprite passes BLIP_DISPLAY_BY_LEGEND. Real names unknown: Android has the literals
+#define BLIP_DISPLAY_BY_LEGEND (-99)  // real name unknown
+#define BLIP_DISPLAY_PLACES 1  // real name unknown
+#define BLIP_DISPLAY_OTHERS 2  // real name unknown
+#define BLIP_DISPLAY_PEOPLE 3  // real name unknown
+
+// the frontend map's legend (DrawLegend), on the 640 x 448 screen: an entry's icon is this size, its text this far to
+// the right of and below the icon's corner. Real names unknown: Android has the literals
+#define RADAR_LEGEND_ICON_SIZE 16.0f  // real name unknown
+#define RADAR_LEGEND_TEXT_OFFSET_X 20.0f  // real name unknown
+#define RADAR_LEGEND_TEXT_OFFSET_Y 3.0f  // real name unknown
+
+// half the size of a sprite blip and of the player's and an entity's arrow (DrawRadarSprite, DrawRotatingRadarSprite's
+// callers), of the runway's sprite, and of the map's "you are here" sprite, which sits this far from the player's
+// arrow, on the 640 x 448 screen. Real names unknown: Android has the literals
+#define RADAR_BLIP_HALF_SIZE 8.0f  // real name unknown
+#define RADAR_RUNWAY_HALF_SIZE 16.0f  // real name unknown
+#define MAP_HERE_HALF_SIZE 25.0f  // real name unknown
+#define MAP_HERE_DISTANCE 17.0f  // real name unknown
+// a radar point at least this far from the radar's centre (1 is its edge) is drawn at the edge: no searchlight circle
+// or runway light there. Real name unknown: Android has the literal
+#define RADAR_BLIP_EDGE 0.9f  // real name unknown
+
+// an airstrip's runway lights: shown within this distance of it, one step along the runway this often (ms). Real names
+// unknown: Android has the literals
+#define RUNWAY_LIGHTS_RANGE 500.0f  // real name unknown
+#define RUNWAY_LIGHT_STEP 100  // real name unknown
+#define RUNWAY_LIGHT_TIME 3  // real name unknown
+
+// the 3D markers over blips (DrawBlips): a mission blip's cylinder (alpha and pulse period) and an entity's cone (pulse
+// period, pulse fraction and rotation rate; the cylinder pulses as much). Real names unknown: Android has the literals
+#define BLIP_MARKER_SET_ALPHA 228  // real name unknown
+#define BLIP_MARKER_SET_PERIOD 2048  // real name unknown
+#define BLIP_MARKER_CONE_PERIOD 1024  // real name unknown
+#define BLIP_MARKER_PULSE_FRACTION 0.2f  // real name unknown
+#define BLIP_MARKER_CONE_ROTATE_RATE 5  // real name unknown
+
 // sRadarTrace::nColour's indices (CRadar::GetRadarTraceColour; 5 and 6 repeat red and blue): names Android's, not the
 // original's (unconfirmed). Any other value is an RGBA colour
 #define BLIP_COLOUR_RED 0
@@ -68,6 +108,8 @@
 #define BLIP_COLOUR_BLUE 2
 #define BLIP_COLOUR_WHITE 3
 #define BLIP_COLOUR_YELLOW 4
+#define BLIP_COLOUR_RED_ALT 5  // real name unknown: red again
+#define BLIP_COLOUR_BLUE_ALT 6  // real name unknown: blue again
 #define BLIP_COLOUR_THREAT 7  // red, or blue for a friendly blip
 #define BLIP_COLOUR_DESTINATION 8
 

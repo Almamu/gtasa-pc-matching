@@ -211,12 +211,13 @@ void CPlaneTrails::Update()
     if (CClock::ms_nGameClockHours > 22 || CClock::ms_nGameClockHours < 7)
     {
         if (CTimer::GetTimeInMilliseconds() & 0x200)
-            CCoronas::RegisterCorona(101, NULL, 255, 0, 0, 255, Coors, 5.0f, 2000.0f, CCoronas::CORONATYPE_HEADLIGHT,
+            CCoronas::RegisterCorona(PLANE_TRAIL_CORONA_ID, NULL, 255, 0, 0, 255, Coors, 5.0f, 2000.0f,
+                                     CCoronas::CORONATYPE_HEADLIGHT,
                                      CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE, CCoronas::LOSCHECK_OFF,
                                      CCoronas::TRAIL_OFF, 0.0f, false, CORONA_DEFAULT_PULL_TOWARDS_CAM, false,
                                      CORONA_DEFAULT_FADE_SPEED, false, false);
         else
-            CCoronas::UpdateCoronaCoors(101, Coors, 2000.0f, 0.0f);
+            CCoronas::UpdateCoronaCoors(PLANE_TRAIL_CORONA_ID, Coors, 2000.0f, 0.0f);
     }
 
     Coors = CVector(2000.0f * CMaths::Sin((CTimer::GetTimeInMilliseconds() & 0x1ffff) * (TWOPI / 0x20000)),
@@ -226,12 +227,12 @@ void CPlaneTrails::Update()
     if (CClock::ms_nGameClockHours > 21 || CClock::ms_nGameClockHours < 7)
     {
         if ((CTimer::GetTimeInMilliseconds() + 350) & 0x200)
-            CCoronas::RegisterCorona(102, NULL, 255, 255, 128, 255, Coors, 5.0f, 2000.0f,
+            CCoronas::RegisterCorona(PLANE_TRAIL_CORONA_ID + 1, NULL, 255, 255, 128, 255, Coors, 5.0f, 2000.0f,
                                      CCoronas::CORONATYPE_HEADLIGHT, CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE,
                                      CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false,
                                      CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
         else
-            CCoronas::UpdateCoronaCoors(102, Coors, 2000.0f, 0.0f);
+            CCoronas::UpdateCoronaCoors(PLANE_TRAIL_CORONA_ID + 1, Coors, 2000.0f, 0.0f);
     }
 
     Coors = CVector(2100.0f * CMaths::Cos((CTimer::GetTimeInMilliseconds() & 0x1ffff) * (TWOPI / 0x20000)),
@@ -241,12 +242,12 @@ void CPlaneTrails::Update()
     if (CClock::ms_nGameClockHours > 20 || CClock::ms_nGameClockHours < 6)
     {
         if ((CTimer::GetTimeInMilliseconds() + 200) & 0x200)
-            CCoronas::RegisterCorona(103, NULL, 255, 255, 255, 255, Coors, 5.0f, 2000.0f,
+            CCoronas::RegisterCorona(PLANE_TRAIL_CORONA_ID + 2, NULL, 255, 255, 255, 255, Coors, 5.0f, 2000.0f,
                                      CCoronas::CORONATYPE_HEADLIGHT, CCoronas::FLARETYPE_NONE, CCoronas::CORREFL_NONE,
                                      CCoronas::LOSCHECK_OFF, CCoronas::TRAIL_OFF, 0.0f, false,
                                      CORONA_DEFAULT_PULL_TOWARDS_CAM, false, CORONA_DEFAULT_FADE_SPEED, false, false);
         else
-            CCoronas::UpdateCoronaCoors(103, Coors, 2000.0f, 0.0f);
+            CCoronas::UpdateCoronaCoors(PLANE_TRAIL_CORONA_ID + 2, Coors, 2000.0f, 0.0f);
     }
 }
 

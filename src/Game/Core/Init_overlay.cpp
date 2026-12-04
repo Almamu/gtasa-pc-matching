@@ -706,10 +706,10 @@ void CFont::Initialise()
     CTxdStore::AddRef(fontTxdId);
     CTxdStore::PushCurrentTxd();
     CTxdStore::SetCurrentTxd(fontTxdId);
-    PS2Sprite[1].SetTexture((char *)"up", (char *)"upA");
-    PS2Sprite[2].SetTexture((char *)"down", (char *)"downA");
-    PS2Sprite[3].SetTexture((char *)"left", (char *)"leftA");
-    PS2Sprite[4].SetTexture((char *)"right", (char *)"rightA");
+    PS2Sprite[FO_PS2_DPAD_UP].SetTexture((char *)"up", (char *)"upA");
+    PS2Sprite[FO_PS2_DPAD_DOWN].SetTexture((char *)"down", (char *)"downA");
+    PS2Sprite[FO_PS2_DPAD_LEFT].SetTexture((char *)"left", (char *)"leftA");
+    PS2Sprite[FO_PS2_DPAD_RIGHT].SetTexture((char *)"right", (char *)"rightA");
     CTxdStore::PopCurrentTxd();
 }
 

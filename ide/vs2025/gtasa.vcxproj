@@ -206,19 +206,11 @@
     </ClCompile>
     <ClCompile Include="..\..\src\Game\Audio\AEPedWeaponAudioEntity.cpp" />
     <ClCompile Include="..\..\src\Game\Audio\AEPoliceScannerAudioEntity.cpp" />
-    <!-- 1 to 0 -->
-    <ClCompile Include="..\..\src\Game\Audio\AERadioTrackManager.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_tlate.h</PrecompiledHeaderFile>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_tlate.h</ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Audio\AERadioTrackManager.cpp" />
     <ClCompile Include="..\..\src\Game\Audio\AEScriptAudioEntity.cpp" />
     <ClCompile Include="..\..\src\Game\Audio\AESmoothFadeThread.cpp" />
     <ClCompile Include="..\..\src\Game\Audio\AESoundManager.cpp" />
-    <!-- 1 to 0, its ??_G -->
-    <ClCompile Include="..\..\src\Game\Audio\AEStaticChannel_PC.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_tlate.h</PrecompiledHeaderFile>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_tlate.h</ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Audio\AEStaticChannel_PC.cpp" />
     <ClCompile Include="..\..\src\Game\Audio\AEStreamingChannel.cpp" />
     <ClCompile Include="..\..\src\Game\Audio\AEStreamingDecoder.cpp" />
     <ClCompile Include="..\..\src\Game\Audio\AEStreamThread.cpp" />
@@ -285,15 +277,12 @@
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_empty.h</PrecompiledHeaderFile>
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_empty.h</ForcedIncludeFiles>
     </ClCompile>
-    <!-- 2 to 0 -->
-    <ClCompile Include="..\..\src\Game\Control\cheat.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_tlate.h</PrecompiledHeaderFile>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_tlate.h</ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Control\cheat.cpp" />
     <ClCompile Include="..\..\src\Game\Control\conversations.cpp" />
     <ClCompile Include="..\..\src\Game\Control\curves.cpp" />
     <ClCompile Include="..\..\src\Game\Control\darkel.cpp" />
-    <!-- precompiled.h's: 7 to 1, CPlaceable::SetHeading (43e0c0) left -->
+    <!-- the one precompiled header's second approved exception (user, 2026-12-04, #4885), the evidence in
+         src/Game/precompiled_entryexits.h; precompiled.h's: 7 to 1, CPlaceable::SetHeading (43e0c0) left -->
     <ClCompile Include="..\..\src\Game\Control\entryexits.cpp">
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_entryexits.h</PrecompiledHeaderFile>
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_entryexits.h</ForcedIncludeFiles>
@@ -316,11 +305,7 @@
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_placeable.h</PrecompiledHeaderFile>
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_placeable.h</ForcedIncludeFiles>
     </ClCompile>
-    <!-- 1 to 0 -->
-    <ClCompile Include="..\..\src\Game\Control\record.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_tlate.h</PrecompiledHeaderFile>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_tlate.h</ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Control\record.cpp" />
     <ClCompile Include="..\..\src\Game\Control\remote.cpp" />
     <!-- SHORT_PCH_UNITS' (precompiled.h's 4 to 3 under it, CEntryExitManager::GetEnterState, fpc): 3 to 0 once
          AnimManagerData.h is Android's (#4475), with AnimBlendAssocGroup.h after player.h and AnimManager.h after
@@ -365,11 +350,7 @@
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_empty.h</PrecompiledHeaderFile>
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_empty.h</ForcedIncludeFiles>
     </ClCompile>
-    <!-- 1 to 0 -->
-    <ClCompile Include="..\..\src\Game\Control\script5.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_empty.h</PrecompiledHeaderFile>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_empty.h</ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Control\script5.cpp" />
     <!-- precompiled.h's: 1 to 0, SetProcessingCutscene, with CutsceneMgr.h ahead of credits.h -->
     <ClCompile Include="..\..\src\Game\Control\script6.cpp">
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_short.h</PrecompiledHeaderFile>
@@ -427,7 +408,12 @@
     </ClCompile>
     <ClCompile Include="..\..\src\Game\Core\FileMgr.cpp" />
     <ClCompile Include="..\..\src\Game\Core\Fire.cpp" />
-    <ClCompile Include="..\..\src\Game\Core\Game.cpp" />
+    <!-- the one exception to the one precompiled header (user, 2026-12-04, #4885): no order of precompiled.h fits
+         Camera's, record's and Game's precompiled copies at once (the cycle in src/Game/precompiled_game.h) -->
+    <ClCompile Include="..\..\src\Game\Core\Game.cpp">
+      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_game.h</PrecompiledHeaderFile>
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_game.h</ForcedIncludeFiles>
+    </ClCompile>
     <ClCompile Include="..\..\src\Game\Core\General.cpp" />
     <ClCompile Include="..\..\src\Game\Core\Globals.cpp" />
     <ClCompile Include="..\..\src\Game\Core\inifile.cpp" />
@@ -883,17 +869,13 @@
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></PrecompiledHeaderFile>
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_streaming.h</ForcedIncludeFiles>
     </ClCompile>
-    <!-- Matching: Game/precompiled_tlate.h's precompiled header (/Yc through the pragma), for the units that name it.
-         the units compiled with /FI and /Yu of TLATE_PCH_HEADER, a fourth precompiled header that holds precompiled.h's
-         headers with Timer.h after tag.h, made and used as EMPTY_PCH_HEADER is (user, 2026-11-29, #3751: standing approval for
-         precompiled-header list changes, listed with evidence). Their callers of CTimer's inlines wait on them where the
-         original's do (pcg, #3751 7260702574). The numbers are copies out of order (seq2), precompiled.h's to this one, on
-         24baa5833. Journal: docs/journal/2026-11-29-*-pcl-* -->
-    <ClCompile Include="..\pch\precompiled_tlate.cpp">
+    <!-- Matching: Game/precompiled_game.h's precompiled header (/Yc through the pragma), for Game.cpp only: the one
+         exception to the one precompiled header (user, 2026-12-04, #4885), the cycle in its header's comment -->
+    <ClCompile Include="..\pch\precompiled_game.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)'=='Normal'">true</ExcludedFromBuild>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></PrecompiledHeaderFile>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_tlate.h</ForcedIncludeFiles>
+      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_game.h</ForcedIncludeFiles>
     </ClCompile>
     <!-- Matching: Game/precompiled_vtimer.h's precompiled header (/Yc through the pragma), for the units that name it.
          the units compiled with /FI and /Yu of VTIMER_PCH_HEADER, an eighth precompiled header that holds SHORT_PCH_HEADER's
@@ -1180,6 +1162,7 @@
     <ClInclude Include="..\..\src\Game\precompiled_anim.h" />
     <ClInclude Include="..\..\src\Game\precompiled_empty.h" />
     <ClInclude Include="..\..\src\Game\precompiled_entryexits.h" />
+    <ClInclude Include="..\..\src\Game\precompiled_game.h" />
     <ClInclude Include="..\..\src\Game\precompiled_maths.h" />
     <ClInclude Include="..\..\src\Game\precompiled_mfirst.h" />
     <ClInclude Include="..\..\src\Game\precompiled_mtimer.h" />
@@ -1187,7 +1170,6 @@
     <ClInclude Include="..\..\src\Game\precompiled_script.h" />
     <ClInclude Include="..\..\src\Game\precompiled_short.h" />
     <ClInclude Include="..\..\src\Game\precompiled_streaming.h" />
-    <ClInclude Include="..\..\src\Game\precompiled_tlate.h" />
     <ClInclude Include="..\..\src\Game\precompiled_vtimer.h" />
     <ClInclude Include="..\..\src\Game\Ragdoll\BoneNode.h" />
     <ClInclude Include="..\..\src\Game\Ragdoll\IKChain.h" />

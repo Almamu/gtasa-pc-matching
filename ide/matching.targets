@@ -132,53 +132,53 @@
       <Object>$(GtasaRoot)build\pch\gtasa_entryexits.obj</Object>
       <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_entryexits.h /Yc /Fpbuild\pch\gtasa_entryexits.pch /Fobuild\pch\gtasa_entryexits.obj ide\pch\precompiled_entryexits.cpp</Command>
     </GtasaPch>
-    <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_maths.cpp">
+    <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_game.cpp">
       <Index>5</Index>
+      <Pch>$(GtasaRoot)build\pch\gtasa_game.pch</Pch>
+      <Object>$(GtasaRoot)build\pch\gtasa_game.obj</Object>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_game.h /Yc /Fpbuild\pch\gtasa_game.pch /Fobuild\pch\gtasa_game.obj ide\pch\precompiled_game.cpp</Command>
+    </GtasaPch>
+    <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_maths.cpp">
+      <Index>6</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_maths.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_maths.obj</Object>
       <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_maths.h /Yc /Fpbuild\pch\gtasa_maths.pch /Fobuild\pch\gtasa_maths.obj ide\pch\precompiled_maths.cpp</Command>
     </GtasaPch>
     <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_mfirst.cpp">
-      <Index>6</Index>
+      <Index>7</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_mfirst.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_mfirst.obj</Object>
       <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_mfirst.h /Yc /Fpbuild\pch\gtasa_mfirst.pch /Fobuild\pch\gtasa_mfirst.obj ide\pch\precompiled_mfirst.cpp</Command>
     </GtasaPch>
     <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_mtimer.cpp">
-      <Index>7</Index>
+      <Index>8</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_mtimer.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_mtimer.obj</Object>
       <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_mtimer.h /Yc /Fpbuild\pch\gtasa_mtimer.pch /Fobuild\pch\gtasa_mtimer.obj ide\pch\precompiled_mtimer.cpp</Command>
     </GtasaPch>
     <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_placeable.cpp">
-      <Index>8</Index>
+      <Index>9</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_placeable.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_placeable.obj</Object>
       <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_placeable.h /Yc /Fpbuild\pch\gtasa_placeable.pch /Fobuild\pch\gtasa_placeable.obj ide\pch\precompiled_placeable.cpp</Command>
     </GtasaPch>
     <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_script.cpp">
-      <Index>9</Index>
+      <Index>10</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_script.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_script.obj</Object>
       <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_script.h /Yc /Fpbuild\pch\gtasa_script.pch /Fobuild\pch\gtasa_script.obj ide\pch\precompiled_script.cpp</Command>
     </GtasaPch>
     <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_short.cpp">
-      <Index>10</Index>
+      <Index>11</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_short.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_short.obj</Object>
       <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_short.h /Yc /Fpbuild\pch\gtasa_short.pch /Fobuild\pch\gtasa_short.obj ide\pch\precompiled_short.cpp</Command>
     </GtasaPch>
     <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_streaming.cpp">
-      <Index>11</Index>
+      <Index>12</Index>
       <Pch>$(GtasaRoot)build\pch\gtasa_streaming.pch</Pch>
       <Object>$(GtasaRoot)build\pch\gtasa_streaming.obj</Object>
       <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_streaming.h /Yc /Fpbuild\pch\gtasa_streaming.pch /Fobuild\pch\gtasa_streaming.obj ide\pch\precompiled_streaming.cpp</Command>
-    </GtasaPch>
-    <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_tlate.cpp">
-      <Index>12</Index>
-      <Pch>$(GtasaRoot)build\pch\gtasa_tlate.pch</Pch>
-      <Object>$(GtasaRoot)build\pch\gtasa_tlate.obj</Object>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_tlate.h /Yc /Fpbuild\pch\gtasa_tlate.pch /Fobuild\pch\gtasa_tlate.obj ide\pch\precompiled_tlate.cpp</Command>
     </GtasaPch>
     <GtasaPch Include="$(GtasaRoot)ide\pch\precompiled_vtimer.cpp">
       <Index>13</Index>
@@ -1212,8 +1212,8 @@
     <GtasaUnit Include="$(GtasaRoot)src\Game\Control\cheat.cpp">
       <Index>115</Index>
       <Object>$(GtasaRoot)build\src\src_Game_Control_cheat.obj</Object>
-      <Pch>$(GtasaRoot)build\pch\gtasa_tlate.pch</Pch>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_tlate.h /YuGame/precompiled_tlate.h /Fpbuild\pch\gtasa_tlate.pch /Fobuild\src\src_Game_Control_cheat.obj src\Game\Control\cheat.cpp</Command>
+      <Pch>$(GtasaRoot)build\pch\gtasa.pch</Pch>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Control_cheat.obj src\Game\Control\cheat.cpp</Command>
     </GtasaUnit>
     <GtasaUnit Include="$(GtasaRoot)src\Game\Control\conversations.cpp">
       <Index>116</Index>
@@ -1290,8 +1290,8 @@
     <GtasaUnit Include="$(GtasaRoot)src\Game\Control\record.cpp">
       <Index>128</Index>
       <Object>$(GtasaRoot)build\src\src_Game_Control_record.obj</Object>
-      <Pch>$(GtasaRoot)build\pch\gtasa_tlate.pch</Pch>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_tlate.h /YuGame/precompiled_tlate.h /Fpbuild\pch\gtasa_tlate.pch /Fobuild\src\src_Game_Control_record.obj src\Game\Control\record.cpp</Command>
+      <Pch>$(GtasaRoot)build\pch\gtasa.pch</Pch>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Control_record.obj src\Game\Control\record.cpp</Command>
     </GtasaUnit>
     <GtasaUnit Include="$(GtasaRoot)src\Game\Control\remote.cpp">
       <Index>129</Index>
@@ -1368,8 +1368,8 @@
     <GtasaUnit Include="$(GtasaRoot)src\Game\Control\script5.cpp">
       <Index>141</Index>
       <Object>$(GtasaRoot)build\src\src_Game_Control_script5.obj</Object>
-      <Pch>$(GtasaRoot)build\pch\gtasa_empty.pch</Pch>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_empty.h /YuGame/precompiled_empty.h /Fpbuild\pch\gtasa_empty.pch /Fobuild\src\src_Game_Control_script5.obj src\Game\Control\script5.cpp</Command>
+      <Pch>$(GtasaRoot)build\pch\gtasa.pch</Pch>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Control_script5.obj src\Game\Control\script5.cpp</Command>
     </GtasaUnit>
     <GtasaUnit Include="$(GtasaRoot)src\Game\Control\script6.cpp">
       <Index>142</Index>
@@ -1788,8 +1788,8 @@
     <GtasaUnit Include="$(GtasaRoot)src\Game\Audio\AERadioTrackManager.cpp">
       <Index>211</Index>
       <Object>$(GtasaRoot)build\src\src_Game_Audio_AERadioTrackManager.obj</Object>
-      <Pch>$(GtasaRoot)build\pch\gtasa_tlate.pch</Pch>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_tlate.h /YuGame/precompiled_tlate.h /Fpbuild\pch\gtasa_tlate.pch /Fobuild\src\src_Game_Audio_AERadioTrackManager.obj src\Game\Audio\AERadioTrackManager.cpp</Command>
+      <Pch>$(GtasaRoot)build\pch\gtasa.pch</Pch>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Audio_AERadioTrackManager.obj src\Game\Audio\AERadioTrackManager.cpp</Command>
     </GtasaUnit>
     <GtasaUnit Include="$(GtasaRoot)src\Game\Audio\AEScriptAudioEntity.cpp">
       <Index>212</Index>
@@ -1812,8 +1812,8 @@
     <GtasaUnit Include="$(GtasaRoot)src\Game\Audio\AEStaticChannel_PC.cpp">
       <Index>215</Index>
       <Object>$(GtasaRoot)build\src\src_Game_Audio_AEStaticChannel_PC.obj</Object>
-      <Pch>$(GtasaRoot)build\pch\gtasa_tlate.pch</Pch>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_tlate.h /YuGame/precompiled_tlate.h /Fpbuild\pch\gtasa_tlate.pch /Fobuild\src\src_Game_Audio_AEStaticChannel_PC.obj src\Game\Audio\AEStaticChannel_PC.cpp</Command>
+      <Pch>$(GtasaRoot)build\pch\gtasa.pch</Pch>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Audio_AEStaticChannel_PC.obj src\Game\Audio\AEStaticChannel_PC.cpp</Command>
     </GtasaUnit>
     <GtasaUnit Include="$(GtasaRoot)src\Game\Audio\AEStreamThread.cpp">
       <Index>216</Index>
@@ -1992,8 +1992,8 @@
     <GtasaUnit Include="$(GtasaRoot)src\Game\Core\Game.cpp">
       <Index>245</Index>
       <Object>$(GtasaRoot)build\src\src_Game_Core_Game.obj</Object>
-      <Pch>$(GtasaRoot)build\pch\gtasa.pch</Pch>
-      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled.h /YuGame/precompiled.h /Fpbuild\pch\gtasa.pch /Fobuild\src\src_Game_Core_Game.obj src\Game\Core\Game.cpp</Command>
+      <Pch>$(GtasaRoot)build\pch\gtasa_game.pch</Pch>
+      <Command>$(GtasaCl7) $(GtasaGameFlags) /FIGame/precompiled_game.h /YuGame/precompiled_game.h /Fpbuild\pch\gtasa_game.pch /Fobuild\src\src_Game_Core_Game.obj src\Game\Core\Game.cpp</Command>
     </GtasaUnit>
     <GtasaUnit Include="$(GtasaRoot)src\Game\Core\Globals.cpp">
       <Index>246</Index>
