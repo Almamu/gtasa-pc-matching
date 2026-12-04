@@ -14,6 +14,11 @@
 // the original's file works out Camera.h's constants at startup (8509a0, #383)
 #include "../Core/Camera.h"
 
+// The numbers left bare in this file (#4452): LoadPlantsDat's `case`s are plants.dat's columns in order
+// (NUM_PLANT_CONFIG_FIELDS of them, each case naming its field), the grass sets' subscripts are the four slots' and
+// models', written out one by one as Android has them, and the rest are buffer sizes, full white and the streaming
+// space made for the grass models
+
 // PC's grass models and textures, which CPlantMgr::Initialise loads: the original has these functions from 5dd040,
 // between PC_PlantsMgr.cpp's last (CPlantMgr::Update) and this file's, and Initialise after ReloadConfig (5dd910), and
 // tex_gras07Si at c09174, this file's .bss (its own section comes after PC_PlantsMgr.cpp's function statics). So they
@@ -317,7 +322,7 @@ bool8 CPlantSurfPropMgr::Initialise()
 
         pSurfProp->m_nPlantSlotID = 0;
 
-        for (int32 n = 0; n < 3; n++)
+        for (int32 n = 0; n < PLANTSURFPROP_NUM_PLANTS; n++)
         {
             pSurfProp->m_PlantData[n].m_nModelID = 0xFFFF;
 
