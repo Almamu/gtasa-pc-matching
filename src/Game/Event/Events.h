@@ -112,6 +112,8 @@ public:
     {
         return GetEventPriority() >= otherEvent.GetEventPriority();
     }  // vtable 11
+    // the event's loudness where it happens, in dB, for GetSoundLevel: each class's own, written in its body as
+    // Android writes them (#4452)
     virtual float GetLocalSoundLevel() const { return 0.0f; }  // vtable 12
     virtual bool DoInformVehicleOccupants(CPed *pPed) const { return false; }  // vtable 13
     float GetSoundLevel(const CEntity *pSourceEnt, const CVector &vecMicPos) const;
@@ -2023,6 +2025,8 @@ public:
 // class's copies in a unit whose constructors are inline (PedIntelligence.obj 5ff870-5ff910, in this order).
 // Each body here costs one more symbol number than one in its class, so the seventy move every later symbol by +6;
 // the queues' declarations taken back above pay for it.
+// Each priority is its class's own (a higher one takes over a lower one, TakesPriorityOver), written as a number as
+// Android writes them: the getter names it (#4452).
 inline int CEventDanger::GetEventPriority() const { return 20; }
 inline int CEventEscalator::GetEventPriority() const { return 56; }
 inline int CEventVehicleOnFire::GetEventPriority() const { return 54; }

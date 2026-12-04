@@ -607,10 +607,10 @@ bool CEventEditableResponse::TriggerLookAt(CPed *pPed) const
     if (pSourceEntity)
     {
         if (pSourceEntity->GetIsTypePed())
-            g_ikChainMan.LookAt("CEventEditableResponse", pPed, pSourceEntity, 2000, BONETAG_HEAD, NULL, true,
+            g_ikChainMan.LookAt("CEventEditableResponse", pPed, pSourceEntity, LOOK_AT_DEFAULT_TIME, BONETAG_HEAD, NULL, true,
                                 LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
         else
-            g_ikChainMan.LookAt("CEventEditableResponse", pPed, pSourceEntity, 2000, -1, NULL, true,
+            g_ikChainMan.LookAt("CEventEditableResponse", pPed, pSourceEntity, LOOK_AT_DEFAULT_TIME, -1, NULL, true,
                                 LOOK_AT_DEFAULT_SPEED, LOOK_AT_DEFAULT_BLEND_TIME, LOOK_AT_DEFAULT_PRIORITY, false);
     }
     return true;

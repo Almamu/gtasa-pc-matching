@@ -4,8 +4,9 @@
 #include "../Effects/fxList.h"
 #include "BoneNode.h"
 
-// IKChainManager_c::LookAt's usual speed, blend time (ms) and priority, which most of its callers pass. Real names
-// unknown: Android has the literals
+// IKChainManager_c::LookAt's usual look time (ms), speed, blend time (ms) and priority, which most of its callers
+// pass. Real names unknown: Android has the literals
+#define LOOK_AT_DEFAULT_TIME 2000  // real name unknown
 #define LOOK_AT_DEFAULT_SPEED 0.25f  // real name unknown
 #define LOOK_AT_DEFAULT_BLEND_TIME 500  // real name unknown
 #define LOOK_AT_DEFAULT_PRIORITY 3  // real name unknown
