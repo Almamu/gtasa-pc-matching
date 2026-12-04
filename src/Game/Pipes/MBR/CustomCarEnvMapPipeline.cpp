@@ -524,6 +524,16 @@ static bool CalculateEnvMapTransScale(RpAtomic *pAtomic, CustomEnvMapPipeMateria
 }
 
 
+#if defined(GTA_FIXES)
+// Fix from SilentPatch (MIT, by Silent): CustomPipeRenderCB's specular light is device light 8, past every light
+// RenderWare numbers for the world (the sun and the six extra directionals, 0-6). PC used 1, the index RenderWare had
+// given one of the atomic's own lights: that light was replaced for the specular mesh and switched off for the
+// atomic's meshes after it, so lights on vehicles came and went with their materials
+#define SPECULAR_LIGHT_INDEX 8
+#else
+#define SPECULAR_LIGHT_INDEX 1
+#endif
+
 // inl2 (2026-11-12, inline cost): D3D9RenderNotLit (early 77, weighted 57) and RestoreSurfaceProperties (early 20, weighted 20)
 // probably aren't in this file in the original: cl emits a caller after every callee it can see, wherever the callee is
 // defined (moving the four helpers below CustomPipeAtomicSetup still puts their sections ahead of this function), yet
@@ -669,8 +679,8 @@ void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *ob
         {
             CustomSpecMapPipeMaterialData *pSpecMatData = SPECMAPPIPEDATAPTR(pMaterial);
 
-            RwD3D9SetLight(1, &specularLight);
-            RwD3D9EnableLight(1, TRUE);
+            RwD3D9SetLight(SPECULAR_LIGHT_INDEX, &specularLight);
+            RwD3D9EnableLight(SPECULAR_LIGHT_INDEX, TRUE);
 
             fSpecular = fLightingMult * pSpecMatData->fSpecularity * 2.0f;
             if (fSpecular > 1.0f)
@@ -812,7 +822,7 @@ void CCustomCarEnvMapPipeline::CustomPipeRenderCB(RwResEntry *repEntry, void *ob
         if (bSpecMap && lighting)
         {
             RwD3D9SetRenderState(D3DRS_SPECULARENABLE, FALSE);
-            RwD3D9EnableLight(1, FALSE);
+            RwD3D9EnableLight(SPECULAR_LIGHT_INDEX, FALSE);
         }
 
         instancedData++;
