@@ -56,6 +56,10 @@
 #include "../Core/ModelIds.h"
 #include "replay.h"
 
+// The numbers left bare in this file (#4452) are Android's literals too: FindSafeHouseIndexForGarageType's indices
+// (each hideout garage's place in the safe house list, in order), CarTypesCollected's slots, the drop shadow's full
+// alpha and the garages' tuning
+
 // real name unknown: nothing in the original refers to 96c028-96c02b, between NumGarages and the header constants,
 // so it's defined first, as the precompiled header lays out the last defined first (was unk_96c028)
 int32 garagesUnreferencedWord;
@@ -506,7 +510,13 @@ void CGarage::Update(Int32 MyIndex)
                         {
                             SetState(GSTATE_CLOSING);
                             CPad::GetPad(0)->DisableControlsGarages();
+#if defined(GTA_FIXES)
+                            // Fix from SilentPatch (MIT, by Silent): PC cleaned the car here, as the doors start to
+                            // close, so it came out clean in front of the player. GSTATE_CLOSED's respray cleans it
+                            // again anyway, behind the closed doors, so this one is dropped
+#else
                             FindPlayerVehicle()->SetBodyDirtLevel(0.0f);
+#endif
                         }
                         else
                         {

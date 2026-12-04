@@ -17,6 +17,7 @@ class CColTrianglePlane;
 #define COL_FILE_TAG_COLL 0x4C4C4F43  // "COLL", real name unknown
 #define COL_FILE_TAG_COL2 0x324C4F43  // "COL2", real name unknown
 #define COL_FILE_TAG_COL3 0x334C4F43  // "COL3", real name unknown
+#define COL_FILE_TAG_COL4 0x344C4F43  // "COL4", real name unknown
 // after the tag and the record's size, a record starts with the model's name and its model index (16 bits). Real names
 // unknown: Android has the literals
 #define COL_FILE_NAME_LENGTH 22  // real name unknown

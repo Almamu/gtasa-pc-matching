@@ -109,6 +109,9 @@ class CWorldPeds { public: };
 #define FADE_RECT_MARGIN 5  // real name unknown
 // Idle: the least time (ms) between two frames
 #define MIN_FRAME_TIME 14  // real name unknown
+// The numbers left bare here (#4452) are Android's literals too: PI / 360.0f takes half the field of view in radians,
+// 1.0f / 16777216.0f is the 24-bit z buffer's unit, the 255s are full alpha and white fog, the horizon band is 4.0f
+// wide, the shadows' 0.25f, the motion blur's 150, version 78 and the buffers' sizes
 
 // Android's order (Main.cpp:112-125); under the precompiled header cl writes them last defined first, which is where
 // the original has them (b72c28-b72c88)

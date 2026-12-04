@@ -13,8 +13,8 @@ class CHandObject;
 
 class CAnimNameDescriptor
 {
-    char m_animName[24];
-    char m_animGroupName[16];
+    char m_animName[ANIM_NAME_LENGTH];
+    char m_animGroupName[ANIM_BLOCK_NAME_LENGTH];  // the animation's block (CAnimManager::GetAnimationBlock)
 public:
     // through Clear, as libGTASA's DWARF has it (Clear inlined in this constructor), where Android's text writes the two
     // stores: the original has Clear's copy (46a390) among script10.cpp's, whose patrol route code default-constructs
@@ -106,8 +106,8 @@ protected:
 class CTaskSimpleRunNamedAnim : public CTaskSimpleAnim
 {
 protected:
-    char m_animName[24];
-    char m_animGroupName[16];
+    char m_animName[ANIM_NAME_LENGTH];
+    char m_animGroupName[ANIM_BLOCK_NAME_LENGTH];  // the animation's block (CAnimManager::GetAnimationBlock)
     float m_fBlendDelta;
     CAnimBlendHierarchy *m_pAnimHierarchy;
     int m_iTime;
@@ -171,8 +171,8 @@ protected:
     AssocGroupId m_animGroup;
     AnimationId m_animID;
     int32 m_flags;
-    char m_animName[24];
-    char m_animGroupName[16];
+    char m_animName[ANIM_NAME_LENGTH];
+    char m_animGroupName[ANIM_BLOCK_NAME_LENGTH];  // the animation's block (CAnimManager::GetAnimationBlock)
     CAnimBlendHierarchy *m_pAnimHierarchy;
     float m_fBlendDelta;
     float m_loopStartRatio;
@@ -248,6 +248,8 @@ public:
     bool8 UseFatHands(CPed *pPed);
 };
 
+// The anim tasks below blend their animation in with a delta of 4.0f (the timed ones out with -4.0f), Android's literal
+// for them all (#4452)
 class CTaskSimpleHitFromFront : public CTaskSimpleRunAnim
 {
 public:

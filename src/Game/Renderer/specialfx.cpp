@@ -270,6 +270,17 @@ void C3dMarkers::DirectionArrowSet(CVector pos, float fSize, Int32 r, Int32 g, I
 
 // Both Scale loops index matrix's rows from esp ([esp + eax*4 + 0x40], counting eax up to 12): CMatrix::Scale steps its
 // row index by 4, which also gives the original's frame (matrix below aMat)
+#if defined(GTA_FIXES)
+// GTA_FIXES only (DirectionArrowsDraw's fix from SilentPatch): an atomic's geometry modulated by its material colour
+static RpAtomic *DirectionArrowModulateCB(RpAtomic *pAtomic, void *pData)
+{
+    RpGeometry *pGeometry = RpAtomicGetGeometry(pAtomic);
+
+    RpGeometrySetFlags(pGeometry, RpGeometryGetFlags(pGeometry) | rpGEOMETRYMODULATEMATERIALCOLOR);
+    return pAtomic;
+}
+#endif
+
 void C3dMarkers::DirectionArrowsDraw()
 {
     bool bRenderStatesWereChanged = false;
@@ -354,6 +365,13 @@ void C3dMarkers::DirectionArrowsDraw()
 
             RpClumpForAllAtomics(pClump, User3dMarkerAtomicCB, NULL);
 
+#if defined(GTA_FIXES)
+            // Fix from SilentPatch (MIT, by Silent): the arrow's geometry modulates by its material colour. PC sets
+            // the material colours but leaves the flag to C3dMarker::AddMarker, which sets it on the cone clump's
+            // geometry (shared with its clones) only once a cone or arrow marker (an entry/exit's) has been made, so
+            // until then the race checkpoints' arrows didn't take their colours
+            RpClumpForAllAtomics(pClump, DirectionArrowModulateCB, NULL);
+#endif
             RpClumpRender(pClump);
 
             RwV3d scale;

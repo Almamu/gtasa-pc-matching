@@ -93,6 +93,12 @@ void EmptyScriptFunction2() // real name unknown: an empty function nothing call
 #include <stdio.h>
 #include <string.h>
 #include "../Core/ModelIds.h"
+
+// The numbers left bare in this file (#4452) are Android's literals too: the mission cleanup's defaults (fires spread
+// for 99999 generations, the player's gang limited to 99, i.e. not at all), a car's 4 wheels on the ground, 4 bytes a
+// script variable in the array accesses, the intro text and rectangles' CRGBA colours and full alpha, and one-off
+// tuning (a text box's 200.0f, the off-screen check's 4.0f radius, a shake's 0.001f a unit)
+
 // Maths.h's DEGTORAD: libGTASA's row 1789:25 puts SET_CAR_HEADING's multiply and divide in one column (was
 // NewHeading * PI / 180.0f)
 
@@ -277,14 +283,14 @@ void CMissionCleanup::Process()
         CTimeCycle::StopExtraColour(false);
     }
 
-    for (loop = 0; loop < 4; loop++)
+    for (loop = 0; loop < NUM_MISSION_AUDIO_SLOTS; loop++)
         AudioEngine.ClearMissionAudio(loop);
 
     CWeather::ReleaseWeather();
 
     gFireManager.m_nMaxGenerationsAllowed = 99999;
 
-    for (loop = 0; loop < 10; loop++)
+    for (loop = 0; loop < 10; loop++)  // the ten special characters' slots (MODEL_SPECIAL01 to 10)
         CStreaming::SetMissionDoesntRequireSpecialChar(loop);
 
     CTheScripts::ClearAllSuppressedCarModels();

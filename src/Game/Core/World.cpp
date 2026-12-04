@@ -3676,6 +3676,19 @@ void CWorld::RemoveEntityInsteadOfProcessingIt(CEntity *pEntityToRemove)
     }
 }
 
+#if defined(GTA_FIXES)
+// Fix from SilentPatch (MIT, by Silent): an impound garage takes only cars and bikes. Clearing an area stores every
+// vehicle of interest (one the player used) in the nearest impound, helicopters, planes, trailers and boats included,
+// which no impound has room for or can be driven out of
+static bool CanVehicleBeImpounded(CVehicle *pVehicle)
+{
+    if (pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_BIKE)
+        return true;  // the BMX too
+    return pVehicle->GetBaseVehicleType() == VEHICLE_TYPE_CAR && pVehicle->GetVehicleType() != VEHICLE_TYPE_HELI &&
+           pVehicle->GetVehicleType() != VEHICLE_TYPE_PLANE && pVehicle->GetVehicleType() != VEHICLE_TYPE_TRAILER;
+}
+#endif
+
 void CWorld::ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Bool8 bRemoveProjectiles)
 {
     int32 nPoolSize;
@@ -3764,7 +3777,11 @@ void CWorld::ClearExcitingStuffFromArea(const CVector &Centre, float Radius, Boo
                                     }
                                 }
 
+#if defined(GTA_FIXES)
+                                if (CanVehicleBeImpounded(pVehicle) && CCarCtrl::IsThisVehicleInteresting(pVehicle))
+#else
                                 if (CCarCtrl::IsThisVehicleInteresting(pVehicle))
+#endif
                                     CGarages::StoreCarInNearestImpoundingGarage(pVehicle);
 
                                 CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);
@@ -3840,7 +3857,11 @@ void CWorld::ClearCarsFromArea(float MinX, float MinY, float MinZ, float MaxX, f
                             }
                         }
 
+#if defined(GTA_FIXES)
+                        if (CanVehicleBeImpounded(pVehicle) && CCarCtrl::IsThisVehicleInteresting(pVehicle))
+#else
                         if (CCarCtrl::IsThisVehicleInteresting(pVehicle))
+#endif
                             CGarages::StoreCarInNearestImpoundingGarage(pVehicle);
 
                         CCarCtrl::RemoveFromInterestingVehicleList(pVehicle);

@@ -174,6 +174,18 @@ RpAtomic *CCarFXRenderer::AtomicRemapDirtCB(RpAtomic *pAtomic, void *pData)
 
 void CCarFXRenderer::RemapDirt(CVehicleModelInfo *pModelInfo, UInt32 dirtLevel)
 {
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): all of the model's dirt materials, which FindEditableMaterialList now
+    // fills in order, up to m_aDirtMaterials' 32 slots (PC's loop takes 16)
+    for (int32 i = 0; i < 32; i++)
+    {
+        RpMaterial *pMaterial = pModelInfo->GetDirtMaterial(i);
+        if (pMaterial == NULL)
+            break;
+
+        RpMaterialSetTexture(pMaterial, ms_aDirtTextures[dirtLevel]);
+    }
+#else
     // every slot of the model's dirt materials (m_aDirtMaterials): 16 here, where Android has 64
     for (int32 i = 0; i < 16; i++)
     {
@@ -182,4 +194,5 @@ void CCarFXRenderer::RemapDirt(CVehicleModelInfo *pModelInfo, UInt32 dirtLevel)
         if (pMaterial)
             RpMaterialSetTexture(pMaterial, ms_aDirtTextures[dirtLevel]);
     }
+#endif
 }
