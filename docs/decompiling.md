@@ -3985,7 +3985,12 @@ left the empty header with Entity.h read earlier, and ColModel, font, Timer and 
 precompiled_pipes.h) are on precompiled.h with an IL-only include (FAKEMATCH #4918) (pch1, journals
 2026-12-03-*-pch1-*). TaskAttack (with precompiled_taskattack.h) reads AEUserRadioTrackManager.h for its IL and WeaponInfo.h
 ahead of PedGroup.h (FAKEMATCH #4957, pch2, 2026-12-04): a header the unit reads itself puts its inlines' copies where
-it's read.
+it's read. Timer.h comes after tag.h in precompiled.h (user, 2026-12-04): the tlate units
+(AERadioTrackManager, AEStaticChannel_PC, cheat, record) and script5 come into order and precompiled_tlate.h goes; twelve
+units read a header for its IL or move held definitions so their callers of CTimer's inlines don't wait (FAKEMATCH
+#4979). No order of the list fits Camera's, record's and Game's precompiled copies at once (Draw.h ahead of Maths.h,
+matrix.h ahead of Timer.h, Timer.h ahead of Draw.h), so Game.cpp keeps the old order in precompiled_game.h, the one
+exception the user approved (#4885).
 
 ## Inline copies and function order
 

@@ -1,3 +1,6 @@
+// FAKEMATCH (#4979): AEUserRadioTrackManager.h is read here only for its IL: with Timer.h after tag.h in the one
+// precompiled header (#4885) this unit's callers of CTimer's inlines would otherwise wait on them to the end of the unit
+#include "../Audio/AEUserRadioTrackManager.h"
 // Matching shapes: two-case switches compare in reverse source order (cases written in the reverse of the original's
 // compare order); two adjacent member stores come out in reverse source order (the FinishAnim callbacks); a value
 // built in a local then stored once (DamageCarBonnet's bonnet speed); a helper called with constant arguments in both

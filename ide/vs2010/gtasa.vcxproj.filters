@@ -2050,6 +2050,9 @@
     <ClInclude Include="..\..\src\Game\precompiled_entryexits.h">
       <Filter>src\Game</Filter>
     </ClInclude>
+    <ClInclude Include="..\..\src\Game\precompiled_game.h">
+      <Filter>src\Game</Filter>
+    </ClInclude>
     <ClInclude Include="..\..\src\Game\precompiled_handy.h">
       <Filter>src\Game</Filter>
     </ClInclude>
@@ -2072,9 +2075,6 @@
       <Filter>src\Game</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\Game\precompiled_streaming.h">
-      <Filter>src\Game</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\src\Game\precompiled_tlate.h">
       <Filter>src\Game</Filter>
     </ClInclude>
     <ClInclude Include="..\..\src\Game\precompiled_vtimer.h">

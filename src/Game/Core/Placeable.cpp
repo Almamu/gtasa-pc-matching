@@ -274,6 +274,27 @@ void CPlaceable::SetMatrix(const CMatrix &mat)
     *m_pMat = mat;
 }
 
+void CPlaceable::ShutdownMatrixArray()
+{
+    gMatrixList.Shutdown();
+}
+
+// FreeStaticMatrix and the destructor come ahead of AllocateStaticMatrix and RemoveMatrix (#3751, wp5), the
+// original's layout: the destructor is defined before RemoveMatrix as in libGTASA's DIEs (Placeable.cpp:394, :590), so
+// it waits for its callee and comes out after RemoveMatrix (54f490), with CMatrixLinkList()'s copy ahead of it (54f440)
+// and `??_G` after AllocateMatrix (54f5d0); FreeStaticMatrix stays in cl's first pass at 54f010, ahead of matrix.h's
+// CMatrix(float) (54f050), only when it's defined ahead of the destructor
+void CPlaceable::FreeStaticMatrix()
+{
+    CMatrixLink *pLink = (CMatrixLink *)m_pMat;
+
+    gMatrixList.MoveToList1(pLink);
+}
+
+// FAKEMATCH (#4979): the two IsWithinArea and InitMatrixArray are defined here, after FreeStaticMatrix, not ahead of
+// ShutdownMatrixArray: they're held to the end either way, and with their IL out of the way ShutdownMatrixArray and
+// FreeStaticMatrix come out ahead of the precompiled CMatrix(float) (54efd0, 54f010, 54f050) with Timer.h after tag.h
+// in the one precompiled header (#4885)
 Bool8 CPlaceable::IsWithinArea(float x1, float y1, float x2, float y2) const
 {
     float temp_float;
@@ -321,23 +342,6 @@ Bool8 CPlaceable::IsWithinArea(float x1, float y1, float z1, float x2, float y2,
 void CPlaceable::InitMatrixArray()
 {
     gMatrixList.Init(900);
-}
-
-void CPlaceable::ShutdownMatrixArray()
-{
-    gMatrixList.Shutdown();
-}
-
-// FreeStaticMatrix and the destructor come ahead of AllocateStaticMatrix and RemoveMatrix (#3751, wp5), the
-// original's layout: the destructor is defined before RemoveMatrix as in libGTASA's DIEs (Placeable.cpp:394, :590), so
-// it waits for its callee and comes out after RemoveMatrix (54f490), with CMatrixLinkList()'s copy ahead of it (54f440)
-// and `??_G` after AllocateMatrix (54f5d0); FreeStaticMatrix stays in cl's first pass at 54f010, ahead of matrix.h's
-// CMatrix(float) (54f050), only when it's defined ahead of the destructor
-void CPlaceable::FreeStaticMatrix()
-{
-    CMatrixLink *pLink = (CMatrixLink *)m_pMat;
-
-    gMatrixList.MoveToList1(pLink);
 }
 
 CPlaceable::~CPlaceable()
