@@ -161,8 +161,8 @@ CStreamingInfo *CStreaming::ms_pStartRequestedList;
 CStreamingInfo *CStreaming::ms_pEndRequestedList;
 CLoadedCarGroup CStreaming::ms_vehiclesLoaded;
 Int32 CStreaming::ms_currentZoneType;
-Int32 CStreaming::ms_pedsLoaded[8];
-Int32 CStreaming::ms_NextPedToLoadFromGroup[18];
+Int32 CStreaming::ms_pedsLoaded[MAX_PEDS_LOADED];
+Int32 CStreaming::ms_NextPedToLoadFromGroup[POPCYCLE_TYPEGROUPS];
 int32 CStreaming::ms_numPedsLoaded;
 int16 CStreaming::ms_loadedGangs;
 int16 CStreaming::ms_loadedGangCars;
@@ -175,7 +175,7 @@ int32 CStreaming::ms_oldSectorY;
 int32 CStreaming::ms_channelError;
 CStreaming::StreamChannel CStreaming::ms_channel[NUM_STREAMING_CHANNELS];
 bool CStreaming::ms_bLoadingBigModel;
-CStreamingFile CStreaming::ms_files[8];
+CStreamingFile CStreaming::ms_files[NUM_STREAMING_FILES];
 CDirectory *CStreaming::ms_pExtraObjectsDir;
 CLinkList<CEntity *> CStreaming::ms_rwObjectInstances;
 static RwStream gStreamingStream;
@@ -186,12 +186,15 @@ uint32 CStreaming::ms_memoryAvailable = 25600000;
 int32 CStreaming::desiredNumVehiclesLoaded = 12;
 
 static bool bLoadVehiclesWhenLoadingScene = true;
-static int32 gCopCarList[5] = {599, 596, 597, 598, 523};
-static int32 gCopList[5] = {283, 280, 281, 282, 284};
-static int32 gAmbulanceList[4] = {-1, 416, 416, 416};
-static int32 gMedicList[4] = {-1, 274, 276, 275};
-static int32 gFireEngineList[4] = {-1, 407, 407, 407};
-static int32 gFiremanList[4] = {-1, 277, 279, 278};
+// the emergency services' models, by level (eLevelName), and the cop lists' bike cop after the levels. Real name
+// unknown: Android has the literal
+#define COP_LIST_BIKE MAX_LEVELS  // real name unknown
+static int32 gCopCarList[COP_LIST_BIKE + 1] = {599, 596, 597, 598, 523};
+static int32 gCopList[COP_LIST_BIKE + 1] = {283, 280, 281, 282, 284};
+static int32 gAmbulanceList[MAX_LEVELS] = {-1, 416, 416, 416};
+static int32 gMedicList[MAX_LEVELS] = {-1, 274, 276, 275};
+static int32 gFireEngineList[MAX_LEVELS] = {-1, 407, 407, 407};
+static int32 gFiremanList[MAX_LEVELS] = {-1, 277, 279, 278};
 static int32 gCabDriverList[6] = {262, 261, 220, 234, 182, 206};
 
 void CStreamingInfo::Init()
@@ -278,7 +281,7 @@ bool CStreaming::IsInitialised()
 
 void CStreaming::InitImageList()
 {
-    for (int32 i = 0; i < 8; i++)
+    for (int32 i = 0; i < NUM_STREAMING_FILES; i++)
     {
         ms_files[i].m_name[0] = '\0';
         ms_files[i].m_lsn = 0;
@@ -292,7 +295,7 @@ void CStreaming::InitImageList()
 // and [edx + eax] here. The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 int32 CStreaming::AddImageToList(const char *pImageName, bool bRegisterFiles)
 {
-    for (int32 i = 0; i < 8; i++)
+    for (int32 i = 0; i < NUM_STREAMING_FILES; i++)
     {
         if (ms_files[i].m_name[0] == '\0')
         {
@@ -327,7 +330,7 @@ void CStreaming::ReInit()
             SetMissionDoesntRequireModel(i);
     }
 
-    for (int32 i = 0; i < 82; i++)
+    for (int32 i = 0; i < NUM_STREAMED_SCRIPTS; i++)
         RemoveScript(i);
 
     ms_disableStreaming = false;
@@ -338,17 +341,17 @@ void CStreaming::ReInit()
     gDisableCopsOnBikes = false;
     gTimeBeforeChangeVehicles = 0;
 
-    for (int32 i = 290; i <= 299; i++)
+    for (int32 i = MODEL_SPECIAL01; i <= MODEL_SPECIAL10; i++)
     {
         RemoveModel(i);
         CModelInfo::GetModelInfo(i)->SetModelName("");
     }
-    for (int32 i = 384; i <= 393; i++)
+    for (int32 i = MODEL_CLOTHES01; i <= MODEL_CLOTHES01_393; i++)
     {
         RemoveModel(i);
         CModelInfo::GetModelInfo(i)->SetModelName("");
     }
-    for (int32 i = 300; i <= 319; i++)
+    for (int32 i = MODEL_CUTOBJ01; i <= MODEL_CUTOBJ20; i++)
     {
         RemoveModel(i);
         CModelInfo::GetModelInfo(i)->SetModelName("");
@@ -825,7 +828,7 @@ void CStreaming::RemoveModel(int32 index)
             pModelInfo->DeleteRwObject();
             if (pModelInfo->GetModelType() == MI_TYPE_PED)
             {
-                for (int32 i = 0; i < 8; i++)
+                for (int32 i = 0; i < MAX_PEDS_LOADED; i++)
                 {
                     if (ms_pedsLoaded[i] == index)
                     {
@@ -1334,7 +1337,7 @@ int32 CStreaming::GetNextFileOnCd(int32 cdPosn, bool bUsePriority)
         else if (index >= RESOURCE_ID_IFP && index < RESOURCE_ID_RRR)
         {
             // model 7: its anims wait for it (unnamed)
-            if (CCutsceneMgr::IsCutsceneProcessing() || ms_aInfoForModel[7].GetStatus() != STRINFO_LOADED)
+            if (CCutsceneMgr::IsCutsceneProcessing() || ms_aInfoForModel[MODEL_MALE01].GetStatus() != STRINFO_LOADED)
             {
                 pRequest = pNextRequest;
                 continue;
@@ -1519,7 +1522,7 @@ void CStreaming::RequestModelStream(int32 ch)
         }
         else if (index >= RESOURCE_ID_IFP && index < RESOURCE_ID_RRR)
         {
-            if (CCutsceneMgr::IsCutsceneProcessing() || ms_aInfoForModel[7].GetStatus() != STRINFO_LOADED)
+            if (CCutsceneMgr::IsCutsceneProcessing() || ms_aInfoForModel[MODEL_MALE01].GetStatus() != STRINFO_LOADED)
                 break;
         }
         else if (bIsLoadingLargeFile && size > 200)
@@ -2144,6 +2147,10 @@ bool CStreaming::DeleteLeastUsedEntityRwObject(bool bVisibleOnly, uint32 ignoreF
     return false;
 }
 
+// how many sectors either side of the camera, and ahead of it, DeleteRwObjectsBehindCamera looks through. Real name
+// unknown: Android has the literal
+#define BEHIND_CAMERA_SECTORS 10  // real name unknown
+
 // PC calls RemoveLeastUsedTxds before the last loop of the y branch, which Android doesn't. The second pass's bounds are nStart
 // (the near end) and nEnd (the far end), walked from nEnd back, where Android swaps the two names: the original keeps
 // the second pass's start in the first pass's nEnd slot and its end in the slot nStart shares with dirX.
@@ -2170,19 +2177,21 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
 
     if (CMaths::Abs(dirX) > CMaths::Abs(dirY))
     {
-        nBottom = posnSectorY - 10 > 0 ? posnSectorY - 10 : 0;
-        nTop = posnSectorY + 10 < NUM_SECTORS_Y - 1 ? posnSectorY + 10 : NUM_SECTORS_Y - 1;
+        nBottom = posnSectorY - BEHIND_CAMERA_SECTORS > 0 ? posnSectorY - BEHIND_CAMERA_SECTORS : 0;
+        nTop = posnSectorY + BEHIND_CAMERA_SECTORS < NUM_SECTORS_Y - 1
+                   ? posnSectorY + BEHIND_CAMERA_SECTORS : NUM_SECTORS_Y - 1;
 
         if (dirX > 0.0f)
         {
-            nStart = posnSectorX - 10 > 0 ? posnSectorX - 10 : 0;
+            nStart = posnSectorX - BEHIND_CAMERA_SECTORS > 0 ? posnSectorX - BEHIND_CAMERA_SECTORS : 0;
             nEnd = posnSectorX - 2 > 0 ? posnSectorX - 2 : 0;
             direction = 1;
         }
         else
         {
             nEnd = posnSectorX + 2 < NUM_SECTORS_X - 1 ? posnSectorX + 2 : NUM_SECTORS_X - 1;
-            nStart = posnSectorX + 10 < NUM_SECTORS_X - 1 ? posnSectorX + 10 : NUM_SECTORS_X - 1;
+            nStart = posnSectorX + BEHIND_CAMERA_SECTORS < NUM_SECTORS_X - 1
+                         ? posnSectorX + BEHIND_CAMERA_SECTORS : NUM_SECTORS_X - 1;
             direction = -1;
         }
 
@@ -2205,13 +2214,14 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
         if (dirX > 0.0f)
         {
             nStart = posnSectorX - 2 > 0 ? posnSectorX - 2 : 0;
-            nEnd = posnSectorX + 10 < NUM_SECTORS_X - 1 ? posnSectorX + 10 : NUM_SECTORS_X - 1;
+            nEnd = posnSectorX + BEHIND_CAMERA_SECTORS < NUM_SECTORS_X - 1
+                       ? posnSectorX + BEHIND_CAMERA_SECTORS : NUM_SECTORS_X - 1;
             direction = 1;
         }
         else
         {
             nStart = posnSectorX + 2 < NUM_SECTORS_X - 1 ? posnSectorX + 2 : NUM_SECTORS_X - 1;
-            nEnd = posnSectorX - 10 > 0 ? posnSectorX - 10 : 0;
+            nEnd = posnSectorX - BEHIND_CAMERA_SECTORS > 0 ? posnSectorX - BEHIND_CAMERA_SECTORS : 0;
             direction = -1;
         }
 
@@ -2249,19 +2259,21 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
     }
     else
     {
-        nLeft = posnSectorX - 10 > 0 ? posnSectorX - 10 : 0;
-        nRight = posnSectorX + 10 < NUM_SECTORS_X - 1 ? posnSectorX + 10 : NUM_SECTORS_X - 1;
+        nLeft = posnSectorX - BEHIND_CAMERA_SECTORS > 0 ? posnSectorX - BEHIND_CAMERA_SECTORS : 0;
+        nRight = posnSectorX + BEHIND_CAMERA_SECTORS < NUM_SECTORS_X - 1
+                     ? posnSectorX + BEHIND_CAMERA_SECTORS : NUM_SECTORS_X - 1;
 
         if (dirY > 0.0f)
         {
-            nStart = posnSectorY - 10 > 0 ? posnSectorY - 10 : 0;
+            nStart = posnSectorY - BEHIND_CAMERA_SECTORS > 0 ? posnSectorY - BEHIND_CAMERA_SECTORS : 0;
             nEnd = posnSectorY - 2 > 0 ? posnSectorY - 2 : 0;
             direction = 1;
         }
         else
         {
             nEnd = posnSectorY + 2 < NUM_SECTORS_Y - 1 ? posnSectorY + 2 : NUM_SECTORS_Y - 1;
-            nStart = posnSectorY + 10 < NUM_SECTORS_Y - 1 ? posnSectorY + 10 : NUM_SECTORS_Y - 1;
+            nStart = posnSectorY + BEHIND_CAMERA_SECTORS < NUM_SECTORS_Y - 1
+                         ? posnSectorY + BEHIND_CAMERA_SECTORS : NUM_SECTORS_Y - 1;
             direction = -1;
         }
 
@@ -2284,13 +2296,14 @@ void CStreaming::DeleteRwObjectsBehindCamera(int32 memory)
         if (dirY > 0.0f)
         {
             nStart = posnSectorY - 2 > 0 ? posnSectorY - 2 : 0;
-            nEnd = posnSectorY + 10 < NUM_SECTORS_Y - 1 ? posnSectorY + 10 : NUM_SECTORS_Y - 1;
+            nEnd = posnSectorY + BEHIND_CAMERA_SECTORS < NUM_SECTORS_Y - 1
+                       ? posnSectorY + BEHIND_CAMERA_SECTORS : NUM_SECTORS_Y - 1;
             direction = 1;
         }
         else
         {
             nStart = posnSectorY + 2 < NUM_SECTORS_Y - 1 ? posnSectorY + 2 : NUM_SECTORS_Y - 1;
-            nEnd = posnSectorY - 10 > 0 ? posnSectorY - 10 : 0;
+            nEnd = posnSectorY - BEHIND_CAMERA_SECTORS > 0 ? posnSectorY - BEHIND_CAMERA_SECTORS : 0;
             direction = -1;
         }
 
@@ -2490,7 +2503,7 @@ bool CStreaming::DeleteRwObjectsNotInFrustumInSectorList(CPtrList &list, int32 m
 
 bool CStreaming::RemoveUnusedTxds(int32 memory)
 {
-    for (int32 i = 0; i < 5000; i++)
+    for (int32 i = 0; i < TXDSTORE_SIZE; i++)
     {
         if (CTxdStore::IsValidSlot(i) && CTxdStore::GetTxd(i) && CTxdStore::GetNumRefs(i) == 0 && !IsTxdUsedByRequestedModels(i))
         {
@@ -2831,7 +2844,7 @@ void CStreaming::RequestFile(int32 index, int32 posn, int32 size, int32 image, i
 
 void CStreaming::LoadInitialPeds()
 {
-    RequestModel(7, STRFLAG_DONTDELETE);
+    RequestModel(MODEL_MALE01, STRFLAG_DONTDELETE);
     StreamCopModels(LEVEL_LOSANGELES);
 }
 
@@ -2852,7 +2865,7 @@ int32 CStreaming::GetDefaultCopModel()
     if (HasModelLoaded(desiredCop))
         return desiredCop;
 
-    for (int32 i = 0; i < 4; i++)
+    for (int32 i = 0; i < MAX_LEVELS; i++)
     {
         if (HasModelLoaded(gCopList[i]))
             return gCopList[i];
@@ -2866,8 +2879,9 @@ int32 CStreaming::GetDefaultCopCarModel(Bool bNoBikes)
     int32 desiredCop;
     int32 desiredCopCar;
 
-    if (gGenerateCopsOnBikes && !bNoBikes && HasModelLoaded(gCopList[4]) && HasModelLoaded(gCopCarList[4]))
-        return gCopCarList[4];
+    if (gGenerateCopsOnBikes && !bNoBikes && HasModelLoaded(gCopList[COP_LIST_BIKE]) &&
+        HasModelLoaded(gCopCarList[COP_LIST_BIKE]))
+        return gCopCarList[COP_LIST_BIKE];
 
     desiredCop = gCopList[level];
     desiredCopCar = gCopCarList[level];
@@ -2875,9 +2889,9 @@ int32 CStreaming::GetDefaultCopCarModel(Bool bNoBikes)
     if (HasModelLoaded(desiredCop) && HasModelLoaded(desiredCopCar))
         return desiredCopCar;
 
-    Int32 LoopMax = 5;
+    Int32 LoopMax = COP_LIST_BIKE + 1;
     if (bNoBikes)
-        LoopMax = 4;
+        LoopMax = MAX_LEVELS;
 
     for (int32 i = 0; i < LoopMax; i++)
     {
@@ -2903,7 +2917,7 @@ void CStreaming::StreamCopModels(int32 level)
             gTimeBeforeChangeVehicles = CTimer::GetTimeInMilliseconds() + CGeneral::GetRandomNumberInRange(30000, 50000);
         }
         if (gGenerateCopsOnBikes)
-            level = 4;
+            level = COP_LIST_BIKE;
     }
     else
         gGenerateCopsOnBikes = false;
@@ -2913,11 +2927,11 @@ void CStreaming::StreamCopModels(int32 level)
 
     if (bLoaded && bCarLoaded)
     {
-        for (int32 i = 0; i < 4; i++)
+        for (int32 i = 0; i < MAX_LEVELS; i++)
         {
             if (i != level)
             {
-                if (level != 4)
+                if (level != COP_LIST_BIKE)
                 {
                     SetModelIsDeletable(gCopList[i]);
                     SetModelTxdIsDeletable(gCopList[i]);
@@ -2983,18 +2997,18 @@ bool CStreaming::StreamAmbulanceAndMedic(bool bInMemory)
     int32 medic;
     int32 ambulance;
 
-    SetModelIsDeletable(gMedicList[1]);
-    SetModelTxdIsDeletable(gMedicList[1]);
-    SetModelIsDeletable(gMedicList[2]);
-    SetModelTxdIsDeletable(gMedicList[2]);
-    SetModelIsDeletable(gMedicList[3]);
-    SetModelTxdIsDeletable(gMedicList[3]);
-    SetModelIsDeletable(gAmbulanceList[1]);
-    SetModelTxdIsDeletable(gAmbulanceList[1]);
-    SetModelIsDeletable(gAmbulanceList[2]);
-    SetModelTxdIsDeletable(gAmbulanceList[2]);
-    SetModelIsDeletable(gAmbulanceList[3]);
-    SetModelTxdIsDeletable(gAmbulanceList[3]);
+    SetModelIsDeletable(gMedicList[LEVEL_LOSANGELES]);
+    SetModelTxdIsDeletable(gMedicList[LEVEL_LOSANGELES]);
+    SetModelIsDeletable(gMedicList[LEVEL_SANFRANCISCO]);
+    SetModelTxdIsDeletable(gMedicList[LEVEL_SANFRANCISCO]);
+    SetModelIsDeletable(gMedicList[LEVEL_LASVEGAS]);
+    SetModelTxdIsDeletable(gMedicList[LEVEL_LASVEGAS]);
+    SetModelIsDeletable(gAmbulanceList[LEVEL_LOSANGELES]);
+    SetModelTxdIsDeletable(gAmbulanceList[LEVEL_LOSANGELES]);
+    SetModelIsDeletable(gAmbulanceList[LEVEL_SANFRANCISCO]);
+    SetModelTxdIsDeletable(gAmbulanceList[LEVEL_SANFRANCISCO]);
+    SetModelIsDeletable(gAmbulanceList[LEVEL_LASVEGAS]);
+    SetModelTxdIsDeletable(gAmbulanceList[LEVEL_LASVEGAS]);
 
     if (level == LEVEL_GENERIC || !bInMemory)
         return false;
@@ -3014,18 +3028,18 @@ bool CStreaming::StreamFireEngineAndFireman(bool bInMemory)
     int32 medic;
     int32 ambulance;
 
-    SetModelIsDeletable(gFiremanList[1]);
-    SetModelTxdIsDeletable(gFiremanList[1]);
-    SetModelIsDeletable(gFiremanList[2]);
-    SetModelTxdIsDeletable(gFiremanList[2]);
-    SetModelIsDeletable(gFiremanList[3]);
-    SetModelTxdIsDeletable(gFiremanList[3]);
-    SetModelIsDeletable(gFireEngineList[1]);
-    SetModelTxdIsDeletable(gFireEngineList[1]);
-    SetModelIsDeletable(gFireEngineList[2]);
-    SetModelTxdIsDeletable(gFireEngineList[2]);
-    SetModelIsDeletable(gFireEngineList[3]);
-    SetModelTxdIsDeletable(gFireEngineList[3]);
+    SetModelIsDeletable(gFiremanList[LEVEL_LOSANGELES]);
+    SetModelTxdIsDeletable(gFiremanList[LEVEL_LOSANGELES]);
+    SetModelIsDeletable(gFiremanList[LEVEL_SANFRANCISCO]);
+    SetModelTxdIsDeletable(gFiremanList[LEVEL_SANFRANCISCO]);
+    SetModelIsDeletable(gFiremanList[LEVEL_LASVEGAS]);
+    SetModelTxdIsDeletable(gFiremanList[LEVEL_LASVEGAS]);
+    SetModelIsDeletable(gFireEngineList[LEVEL_LOSANGELES]);
+    SetModelTxdIsDeletable(gFireEngineList[LEVEL_LOSANGELES]);
+    SetModelIsDeletable(gFireEngineList[LEVEL_SANFRANCISCO]);
+    SetModelTxdIsDeletable(gFireEngineList[LEVEL_SANFRANCISCO]);
+    SetModelIsDeletable(gFireEngineList[LEVEL_LASVEGAS]);
+    SetModelTxdIsDeletable(gFireEngineList[LEVEL_LASVEGAS]);
 
     if (level == LEVEL_GENERIC || !bInMemory)
         return false;
@@ -3050,7 +3064,7 @@ void CStreaming::StreamZoneModels(const CVector &posn)
     {
         int32 pedsLoaded = ms_numPedsLoaded;
 
-        for (i = 0; i < 8; i++)
+        for (i = 0; i < MAX_PEDS_LOADED; i++)
         {
             if (ms_pedsLoaded[i] >= 0)
             {
@@ -3084,21 +3098,21 @@ void CStreaming::StreamZoneModels(const CVector &posn)
 
     if (timeBeforeNextLoad < 0)
     {
-        for (i = 0; i < 8; i++)
+        for (i = 0; i < MAX_PEDS_LOADED; i++)
         {
             index = ms_pedsLoaded[i];
             if (index == -1 || CModelInfo::GetModelInfo(index)->GetNumRefs() == 0)
                 break;
         }
 
-        if (i != 8)
+        if (i != MAX_PEDS_LOADED)
         {
             index2 = CPopCycle::PickPedMIToStreamInForCurrentZone();
             if (index2 != index && index2 >= 0)
             {
                 RequestModel(index2, STRFLAG_DONTDELETE | STRFLAG_FORCE_LOAD);
                 ms_aInfoForModel[index2].ClearFlag(STRFLAG_DONTDELETE);
-                if (ms_numPedsLoaded == 8)
+                if (ms_numPedsLoaded == MAX_PEDS_LOADED)
                 {
                     SetModelIsDeletable(index);
                     SetModelTxdIsDeletable(index);
@@ -3124,7 +3138,7 @@ void CStreaming::StreamZoneModels(const CVector &posn)
     {
         timeBeforeNextGangLoad = 550;
         Int32 OldGangMemberToLoad = CurrentGangMemberToLoad;
-        CurrentGangMemberToLoad = (CurrentGangMemberToLoad + 1) % 21;
+        CurrentGangMemberToLoad = (CurrentGangMemberToLoad + 1) % MAX_PEDS_IN_PED_GROUP;
 
         // ped groups 18 to 27: the gangs (unnamed)
         for (i = 0; i < NUM_GANGS; i++)
@@ -3251,11 +3265,12 @@ void CStreaming::StreamZoneModels_Gangs(const CVector &posn)
                         {
                             if (ms_loadedGangs & (1 << GangLoop))
                             {
-                                for (Int32 K = 0; K < 23; K++)
+                                for (Int32 K = 0; K < MAX_CARS_IN_CAR_GROUP; K++)
                                 {
-                                    if (!CPopulation::GetCarGroupCarIsEmpty(GangLoop + 18, K))
+                                    if (!CPopulation::GetCarGroupCarIsEmpty(GangLoop + POPCYCLE_TYPEGROUPS, K))
                                     {
-                                        if (CPopulation::GetCarGroupCar(GangLoop + 18, K) == ToBeRemovedMI)
+                                        if (CPopulation::GetCarGroupCar(GangLoop + POPCYCLE_TYPEGROUPS, K) ==
+                                            ToBeRemovedMI)
                                             bStillNeeded = true;
                                     }
                                 }
@@ -3315,13 +3330,13 @@ bool CStreaming::IsCarModelNeededInCurrentZone(Int32 MI)
     if (CCheat::IsCheatActive(CCheat::COUNTRYSIDEINVASION_CHEAT))
         return CPopulation::IsCarInCarGroup(POPCYCLE_GROUP_FARMERS, MI);
     if (CCheat::IsCheatActive(CCheat::ALLCARSARESHIT_CHEAT))
-        return CPopulation::IsCarInCarGroup(30, MI);
+        return CPopulation::IsCarInCarGroup(POP_CAR_GROUP_CHEAP_CARS, MI);
     if (CCheat::IsCheatActive(CCheat::ALLCARSAREGREAT_CHEAT))
-        return CPopulation::IsCarInCarGroup(31, MI);
+        return CPopulation::IsCarInCarGroup(POP_CAR_GROUP_GREAT_CARS, MI);
     if (CCheat::IsCheatActive(CCheat::NINJA_CHEAT))
-        return CPopulation::IsCarInCarGroup(32, MI);
+        return CPopulation::IsCarInCarGroup(POP_CAR_GROUP_NINJA, MI);
     if (CCheat::IsCheatActive(CCheat::FUNHOUSE_CHEAT))
-        return CPopulation::IsCarInCarGroup(33, MI);
+        return CPopulation::IsCarInCarGroup(POP_CAR_GROUP_FUNHOUSE, MI);
 
     for (Int32 PopGroup = 0; PopGroup < POPCYCLE_TYPEGROUPS; PopGroup++)
     {
@@ -3347,7 +3362,7 @@ void CStreaming::RemoveCurrentZonesModels()
 {
     int32 i;
 
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < MAX_PEDS_LOADED; i++)
     {
         if (ms_pedsLoaded[i] >= 0)
         {
@@ -3358,7 +3373,7 @@ void CStreaming::RemoveCurrentZonesModels()
     }
     ms_numPedsLoaded = 0;
 
-    RequestModel(7, STRFLAG_DONTDELETE);
+    RequestModel(MODEL_MALE01, STRFLAG_DONTDELETE);
 
     for (i = 0; i < NUM_GANGS; i++)
     {
@@ -3389,7 +3404,7 @@ bool CStreaming::RemoveLoadedZoneModel()
     if (CCheat::IsPopulationCheatActive())
         return false;
 
-    for (i = 0; i < 8; i++)
+    for (i = 0; i < MAX_PEDS_LOADED; i++)
     {
         MI = ms_pedsLoaded[i];
         if (MI >= 0)
@@ -3411,7 +3426,7 @@ void CStreaming::RemoveInappropriatePedModels()
 {
     if (CPopCycle::m_pCurrZoneInfo)
     {
-        for (Int32 i = 0; i < 8; i++)
+        for (Int32 i = 0; i < MAX_PEDS_LOADED; i++)
         {
             if (ms_pedsLoaded[i] >= 0 && !CPopCycle::IsPedAppropriateForCurrentZone(ms_pedsLoaded[i]))
             {
@@ -3424,7 +3439,7 @@ void CStreaming::RemoveInappropriatePedModels()
     }
     else
     {
-        for (Int32 i = 0; i < 8; i++)
+        for (Int32 i = 0; i < MAX_PEDS_LOADED; i++)
         {
             if (ms_pedsLoaded[i] >= 0)
             {
@@ -3439,22 +3454,22 @@ void CStreaming::RemoveInappropriatePedModels()
 
 void CStreaming::RequestSpecialChar(int32 index, const char *pName, int32 flags)
 {
-    RequestSpecialModel(index + 290, pName, flags);
+    RequestSpecialModel(index + MODEL_SPECIAL01, pName, flags);
 }
 
 bool CStreaming::HasSpecialCharLoaded(int32 index)
 {
-    return HasModelLoaded(index + 290);
+    return HasModelLoaded(index + MODEL_SPECIAL01);
 }
 
 void CStreaming::SetSpecialCharIsDeletable(int32 index)
 {
-    SetModelIsDeletable(index + 290);
+    SetModelIsDeletable(index + MODEL_SPECIAL01);
 }
 
 void CStreaming::SetMissionDoesntRequireSpecialChar(int32 index)
 {
-    SetMissionDoesntRequireModel(index + 290);
+    SetMissionDoesntRequireModel(index + MODEL_SPECIAL01);
 }
 
 void CStreaming::LoadInitialVehicles()
@@ -3490,13 +3505,13 @@ void CStreaming::StreamOneNewCar()
     else if (CCheat::IsCheatActive(CCheat::COUNTRYSIDEINVASION_CHEAT))
         MI = CCarCtrl::ChooseCarModelToLoad(POPCYCLE_GROUP_FARMERS);
     else if (CCheat::IsCheatActive(CCheat::ALLCARSARESHIT_CHEAT))
-        MI = CCarCtrl::ChooseCarModelToLoad(30);
+        MI = CCarCtrl::ChooseCarModelToLoad(POP_CAR_GROUP_CHEAP_CARS);
     else if (CCheat::IsCheatActive(CCheat::ALLCARSAREGREAT_CHEAT))
-        MI = CCarCtrl::ChooseCarModelToLoad(31);
+        MI = CCarCtrl::ChooseCarModelToLoad(POP_CAR_GROUP_GREAT_CARS);
     else if (CCheat::IsCheatActive(CCheat::NINJA_CHEAT))
-        MI = CCarCtrl::ChooseCarModelToLoad(32);
+        MI = CCarCtrl::ChooseCarModelToLoad(POP_CAR_GROUP_NINJA);
     else if (CCheat::IsCheatActive(CCheat::FUNHOUSE_CHEAT))
-        MI = CCarCtrl::ChooseCarModelToLoad(33);
+        MI = CCarCtrl::ChooseCarModelToLoad(POP_CAR_GROUP_FUNHOUSE);
     else
     {
         if (m_bBoatsNeeded)
@@ -3504,8 +3519,7 @@ void CStreaming::StreamOneNewCar()
             if (CPopulation::m_LoadedBoats.CountMembers() < 2 ||
                 (CPopulation::m_LoadedBoats.CountMembers() <= 2 && (CGeneral::GetRandomNumber() & 7) == 3))
             {
-                // car group 29: the boats (unnamed)
-                MI = CCarCtrl::ChooseCarModelToLoad(29);
+                MI = CCarCtrl::ChooseCarModelToLoad(POP_CAR_GROUP_BOATS);
             }
         }
 
@@ -3517,19 +3531,19 @@ void CStreaming::StreamOneNewCar()
             // the taxis (models 420 and 438, unnamed)
             if (!HasModelLoaded(MODEL_TAXI) && !HasModelLoaded(MODEL_CABBIE))
             {
-                if (LastLoadedTaxi == 420)
+                if (LastLoadedTaxi == MODEL_TAXI)
                 {
-                    if (IsCarModelNeededInCurrentZone(438))
-                        TaxiToLoad = 438;
-                    else if (IsCarModelNeededInCurrentZone(420))
-                        TaxiToLoad = 420;
+                    if (IsCarModelNeededInCurrentZone(MODEL_CABBIE))
+                        TaxiToLoad = MODEL_CABBIE;
+                    else if (IsCarModelNeededInCurrentZone(MODEL_TAXI))
+                        TaxiToLoad = MODEL_TAXI;
                 }
                 else
                 {
-                    if (IsCarModelNeededInCurrentZone(420))
-                        TaxiToLoad = 420;
-                    else if (IsCarModelNeededInCurrentZone(438))
-                        TaxiToLoad = 438;
+                    if (IsCarModelNeededInCurrentZone(MODEL_TAXI))
+                        TaxiToLoad = MODEL_TAXI;
+                    else if (IsCarModelNeededInCurrentZone(MODEL_CABBIE))
+                        TaxiToLoad = MODEL_CABBIE;
                 }
 
                 if (TaxiToLoad != -1)
@@ -3675,13 +3689,14 @@ void CStreaming::StreamVehiclesAndPeds()
         }
     }
 
-    for (Int32 C = 0; C < CPopulation::GetNumPedsInGroup(28, POP_WORLD_ZONE_DEFAULT); C++)
+    for (Int32 C = 0; C < CPopulation::GetNumPedsInGroup(POP_PED_GROUP_DEALERS, POP_WORLD_ZONE_DEFAULT); C++)
     {
         if (C == WhichDealer)
-            RequestModel(CPopulation::GetPedGroupPed(28, C, POP_WORLD_ZONE_DEFAULT), STRFLAG_DONTDELETE);
+            RequestModel(CPopulation::GetPedGroupPed(POP_PED_GROUP_DEALERS, C, POP_WORLD_ZONE_DEFAULT),
+                         STRFLAG_DONTDELETE);
         else
         {
-            SetModelIsDeletable(CPopulation::GetPedGroupPed(28, C, POP_WORLD_ZONE_DEFAULT));
+            SetModelIsDeletable(CPopulation::GetPedGroupPed(POP_PED_GROUP_DEALERS, C, POP_WORLD_ZONE_DEFAULT));
         }
     }
 
@@ -3756,12 +3771,15 @@ void CStreaming::StreamPedsForInterior(Int32 InteriorType)
     {
     case 0:
     {
-        Int32 IndexHusband = CGeneral::GetRandomNumber() % CPopulation::GetNumPedsInGroup(31, POP_WORLD_ZONE_DEFAULT);
+        Int32 IndexHusband =
+            CGeneral::GetRandomNumber() %
+            CPopulation::GetNumPedsInGroup(POP_PED_GROUP_HUSBANDS, POP_WORLD_ZONE_DEFAULT);
         Int32 IndexWife = IndexHusband - CGeneral::GetRandomNumberInRange(-3, 3);
         IndexWife = MAX(0, IndexWife);
-        IndexWife = MIN(CPopulation::GetNumPedsInGroup(32, POP_WORLD_ZONE_DEFAULT) - 1, IndexWife);
-        Int32 HusbandMI = CPopulation::GetPedGroupPed(31, IndexHusband, CPopulation::CurrentWorldZone);
-        Int32 WifeMI = CPopulation::GetPedGroupPed(32, IndexWife, CPopulation::CurrentWorldZone);
+        IndexWife = MIN(CPopulation::GetNumPedsInGroup(POP_PED_GROUP_WIVES, POP_WORLD_ZONE_DEFAULT) - 1, IndexWife);
+        Int32 HusbandMI =
+            CPopulation::GetPedGroupPed(POP_PED_GROUP_HUSBANDS, IndexHusband, CPopulation::CurrentWorldZone);
+        Int32 WifeMI = CPopulation::GetPedGroupPed(POP_PED_GROUP_WIVES, IndexWife, CPopulation::CurrentWorldZone);
 
         ClearSlots(2);
 
@@ -3777,8 +3795,10 @@ void CStreaming::StreamPedsForInterior(Int32 InteriorType)
     case 1:
     {
         Int32 IndexShopKeeper =
-            CGeneral::GetRandomNumber() % CPopulation::GetNumPedsInGroup(29, POP_WORLD_ZONE_DEFAULT);
-        Int32 ShopKeeperMI = CPopulation::GetPedGroupPed(29, IndexShopKeeper, CPopulation::CurrentWorldZone);
+            CGeneral::GetRandomNumber() %
+            CPopulation::GetNumPedsInGroup(POP_PED_GROUP_SHOPKEEPERS, POP_WORLD_ZONE_DEFAULT);
+        Int32 ShopKeeperMI =
+            CPopulation::GetPedGroupPed(POP_PED_GROUP_SHOPKEEPERS, IndexShopKeeper, CPopulation::CurrentWorldZone);
 
         ClearSlots(1);
 
@@ -3789,14 +3809,17 @@ void CStreaming::StreamPedsForInterior(Int32 InteriorType)
     }
     case 2:
     {
-        ClearSlots(8);
+        ClearSlots(MAX_PEDS_LOADED);
 
         Int32 RandomIndex =
-            CGeneral::GetRandomNumberInRange(0, CPopulation::GetNumPedsInGroup(30, POP_WORLD_ZONE_DEFAULT));
-        for (Int32 C = 0; C < 8; C++)
+            CGeneral::GetRandomNumberInRange(0, CPopulation::GetNumPedsInGroup(POP_PED_GROUP_OFFICE_WORKERS,
+                                                                               POP_WORLD_ZONE_DEFAULT));
+        for (Int32 C = 0; C < MAX_PEDS_LOADED; C++)
         {
             Int32 OfficeWorkerMI = CPopulation::GetPedGroupPed(
-                30, (RandomIndex + C) % CPopulation::GetNumPedsInGroup(30, POP_WORLD_ZONE_DEFAULT),
+                POP_PED_GROUP_OFFICE_WORKERS,
+                (RandomIndex + C) %
+                    CPopulation::GetNumPedsInGroup(POP_PED_GROUP_OFFICE_WORKERS, POP_WORLD_ZONE_DEFAULT),
                 CPopulation::CurrentWorldZone);
             RequestModel(OfficeWorkerMI, STRFLAG_FORCE_LOAD);
             ms_pedsLoaded[C] = OfficeWorkerMI;
@@ -3809,21 +3832,20 @@ void CStreaming::StreamPedsForInterior(Int32 InteriorType)
 
 Int32 CStreaming::FindMIPedSlotForInterior(Int32 Slot)
 {
-    for (Int32 C = 0; C < 8; C++)
+    for (Int32 C = 0; C < MAX_PEDS_LOADED; C++)
     {
-        Int32 MI = ms_pedsLoaded[(Slot + C) % 8];
+        Int32 MI = ms_pedsLoaded[(Slot + C) % MAX_PEDS_LOADED];
         if (MI >= 0 && HasModelLoaded(MI))
             return MI;
     }
-    return 7;
+    return MODEL_MALE01;
 }
 
 bool CStreaming::AddToLoadedVehiclesList(Int32 MI)
 {
     ((CVehicleModelInfo *)CModelInfo::GetModelInfo(MI))->ResetNumTimesUsed();
 
-    // car group 29: the boats (unnamed)
-    if (CPopulation::IsCarInCarGroup(29, MI))
+    if (CPopulation::IsCarInCarGroup(POP_CAR_GROUP_BOATS, MI))
         CPopulation::m_LoadedBoats.AddMember(MI);
     else
     {
@@ -3848,7 +3870,7 @@ bool CStreaming::AddToLoadedVehiclesList(Int32 MI)
 // sits after its ret. The cracked exe jumps into .HOODLUM at this function's start, so the protection rewrote these bytes
 void CStreaming::StreamPedsIntoRandomSlots(Int32 *pMI)
 {
-    for (Int32 C = 0; C < 8; C++)
+    for (Int32 C = 0; C < MAX_PEDS_LOADED; C++)
     {
         if (pMI[C] >= 0)
         {
@@ -3878,16 +3900,15 @@ void CStreaming::StreamPedsIntoRandomSlots(Int32 *pMI)
 
 void CStreaming::RemoveDodgyPedsFromRandomSlots()
 {
-    for (Int32 i = 0; i < 8; i++)
+    for (Int32 i = 0; i < MAX_PEDS_LOADED; i++)
     {
-        // models 87, 244, 246, 256 and 257 (unnamed)
         switch (ms_pedsLoaded[i])
         {
-        case 87:
-        case 244:
-        case 246:
-        case 256:
-        case 257:
+        case MODEL_VWFYST1:
+        case MODEL_VBFYST2:
+        case MODEL_VHFYST3:
+        case MODEL_SBFYSTR:
+        case MODEL_SWFYSTR:
             SetModelIsDeletable(ms_pedsLoaded[i]);
             SetModelTxdIsDeletable(ms_pedsLoaded[i]);
             ms_pedsLoaded[i] = -1;
