@@ -12,6 +12,11 @@
 #include "../Vehicles/Vehicle.h"
 #include "../Core/ModelIds.h"
 
+// The numbers left bare in this file (#4452) are each cop type's tuning, written as literals by Android's CopPed.cpp
+// too: 1000 rounds of each weapon, the shoot rate, accuracy and armour, the respect radius and count, the line of
+// sight check every 32 frames (staggered by RandomSeed), and the arrested criminal's 5 minutes (300000 ms) at a
+// smaller removal range
+
 // Android's (CopPed.cpp:13, libGTASA's DWARF :64 with the same values), unread on PC: the file's .data (8d1334)
 float fShootingRange[4] = {30.0f, 35.0f, 40.0f, 40.0f};
 
