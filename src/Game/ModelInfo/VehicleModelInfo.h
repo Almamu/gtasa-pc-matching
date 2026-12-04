@@ -411,7 +411,14 @@ public:
     char *GetCustomCarPlateText();
     // ahead of SetCustomCarPlateDesign, where libGTASA's DWARF declares it after GetCustomCarPlateDesign (:299):
     // script10.cpp's copies run CustomCarPlatingAvailable 46a540, SetCustomCarPlateDesign 46a550
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): every vehicle makes its own plate (CVehicle::CustomCarPlate_TextureCreate),
+    // so a custom plate's text or design is taken whether or not the model is loaded (PC needs the plate material
+    // SetCarCustomPlate finds once it is, and ignores a script's custom plate before it)
+    bool8 CustomCarPlatingAvailable() { return TRUE; }
+#else
     bool8 CustomCarPlatingAvailable() { return pCustomPlateMaterial != NULL; }
+#endif
     void SetCustomCarPlateDesign(uint8 carplateDesign) { nCarplateDesign = carplateDesign; }
     uint8 GetCustomCarPlateDesign() { return nCarplateDesign; }
     static RpMaterial *HasAlphaMaterialCB(RpMaterial *pMaterial, void *pData);

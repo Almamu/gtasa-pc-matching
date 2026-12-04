@@ -604,11 +604,29 @@ int32 CVehicle::GetRemapIndex()
 {
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(GetModelIndex());
 
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): SetRemap only asks for the paint job's texture dictionary
+    // (m_newRemapTxdIndex); m_remapTxdIndex takes it once the car is drawn. A car stored in a garage before it was
+    // ever drawn with its paint job (put in with the camera away from it) had -1 there, so CStoredCar::StoreCar saved
+    // no paint job and it came out plain. As SilentPatch has it, the requested one counts when none is set yet
+    int32 remapTxdIndex = m_remapTxdIndex;
+    if (remapTxdIndex == -1)
+        remapTxdIndex = m_newRemapTxdIndex;
+    if (remapTxdIndex == -1)
+        return -1;
+
+    for (int32 i = 0; i < pModelInfo->GetNumRemaps(); i++)
+    {
+        if (pModelInfo->GetRemapTxdIndex(i) == remapTxdIndex)
+            return i;
+    }
+#else
     for (int32 i = 0; i < pModelInfo->GetNumRemaps(); i++)
     {
         if (pModelInfo->GetRemapTxdIndex(i) == m_remapTxdIndex)
             return i;
     }
+#endif
 
     return -1;
 }
@@ -688,17 +706,71 @@ void CVehicle::PreRender()
     pModelInfo->SetEnvMapCoeff(envMapCoeff);
 }
 
+#if defined(GTA_FIXES)
+// Fix from SilentPatch (MIT, by Silent): the plate materials SetupRender gave a vehicle's own plate and plate back,
+// with the textures ResetAfterRender gives back
+#define MAX_PLATE_MATERIALS_SWAPPED 16
+static struct
+{
+    RpMaterial *pMaterial;
+    RwTexture *pTexture;
+} aPlateMaterialsSwapped[MAX_PLATE_MATERIALS_SWAPPED];
+static int32 nPlateMaterialsSwapped;
+
+static RpMaterial *SetVehiclePlateMaterialCB(RpMaterial *pMaterial, void *pData)
+{
+    CVehicle *pVehicle = (CVehicle *)pData;
+    RwTexture *pTexture = RpMaterialGetTexture(pMaterial);
+    char *pName;
+
+    if (pTexture == NULL || (pName = RwTextureGetName(pTexture)) == NULL ||
+        nPlateMaterialsSwapped >= MAX_PLATE_MATERIALS_SWAPPED)
+        return pMaterial;
+
+    if (!_stricmp("carplate", pName) && pVehicle->GetCustomPlateTexture())
+    {
+        aPlateMaterialsSwapped[nPlateMaterialsSwapped].pMaterial = pMaterial;
+        aPlateMaterialsSwapped[nPlateMaterialsSwapped++].pTexture = pTexture;
+        RwTextureAddRef(pTexture);
+        RpMaterialSetTexture(pMaterial, pVehicle->GetCustomPlateTexture());
+    }
+    else if (!_stricmp("carpback", pName))
+    {
+        aPlateMaterialsSwapped[nPlateMaterialsSwapped].pMaterial = pMaterial;
+        aPlateMaterialsSwapped[nPlateMaterialsSwapped++].pTexture = pTexture;
+        RwTextureAddRef(pTexture);
+        CCustomCarPlateMgr::SetupMaterialPlatebackTexture(pMaterial, pVehicle->m_nCustomPlateDesign);
+    }
+
+    return pMaterial;
+}
+
+static RpAtomic *SetVehiclePlateAtomicCB(RpAtomic *pAtomic, void *pData)
+{
+    RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), SetVehiclePlateMaterialCB, pData);
+    return pAtomic;
+}
+#endif
+
 void CVehicle::SetupRender()
 {
     CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
 
     RwRenderStateSet(rwRENDERSTATECULLMODE, (void *)rwCULLMODECULLNONE);
 
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): every vehicle, bikes included, shows its own plate on all of its "carplate"
+    // materials (an upgrade's too) and its design on the "carpback" ones. PC put the vehicle's plate on the one plate
+    // material SetCarCustomPlate found in the model, and on cars only
+    nPlateMaterialsSwapped = 0;
+    RpClumpForAllAtomics((RpClump *)m_pRwObject, SetVehiclePlateAtomicCB, this);
+#else
     if (GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {
         CAutomobile *pAutomobile = (CAutomobile *)this;
         pAutomobile->CustomCarPlate_BeforeRenderingStart(pModelInfo);
     }
+#endif
 
     // PC keeps txd indices where Android has names, and streams the new remap in first
     if (m_newRemapTxdIndex >= 0)
@@ -737,12 +809,24 @@ void CVehicle::ResetAfterRender()
 
     CVehicleModelInfo::ResetEditableMaterials((RpClump *)GetRwObject());
 
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): the model's plate materials get their own textures back (SetupRender), the
+    // last one swapped first
+    while (nPlateMaterialsSwapped > 0)
+    {
+        nPlateMaterialsSwapped--;
+        RpMaterialSetTexture(aPlateMaterialsSwapped[nPlateMaterialsSwapped].pMaterial,
+                             aPlateMaterialsSwapped[nPlateMaterialsSwapped].pTexture);
+        RwTextureDestroy(aPlateMaterialsSwapped[nPlateMaterialsSwapped].pTexture);
+    }
+#else
     if (GetBaseVehicleType() == VEHICLE_TYPE_CAR)
     {
         CVehicleModelInfo *pModelInfo = (CVehicleModelInfo *)CModelInfo::GetModelInfo(m_nModelIndex);
         CAutomobile *pAutomobile = (CAutomobile *)this;
         pAutomobile->CustomCarPlate_AfterRenderingStop(pModelInfo);
     }
+#endif
 }
 
 // Render masks GetBodyDirtLevelUInt8's value again, as Android's text does (Vehicle.h says why)
@@ -976,6 +1060,26 @@ void CVehicle::SetModelIndex(uint32 index)
 
 bool8 CVehicle::CustomCarPlate_TextureCreate(CVehicleModelInfo *pModelInfo)
 {
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): each vehicle gets a plate of its own, its custom plate's text and design
+    // when it has one, otherwise a random text in the map region's design. PC gave every vehicle of a model without a custom
+    // plate the model's plate texture, one text for all of them, and took a custom plate only once the model was
+    // loaded (CVehicleModelInfo::CustomCarPlatingAvailable)
+    char plateText[CARPLATE_NUM_CHARS + 1];
+    char *pCustomText = pModelInfo->GetCustomCarPlateText();
+
+    if (pCustomText)
+        strncpy(plateText, pCustomText, CARPLATE_NUM_CHARS);
+    else
+        CCustomCarPlateMgr::GeneratePlateText(plateText, CARPLATE_NUM_CHARS);
+    plateText[CARPLATE_NUM_CHARS] = '\0';
+
+    m_nCustomPlateDesign = pModelInfo->GetCustomCarPlateDesign();  // CARPLATE_DESIGN_DEFAULT: the map region's
+    pCustomPlateTexture = CCustomCarPlateMgr::CreatePlateTexture(plateText, m_nCustomPlateDesign);
+    pModelInfo->SetCustomCarPlateText(NULL);
+    pModelInfo->SetCustomCarPlateDesign(CARPLATE_DESIGN_DEFAULT);
+    return true;
+#else
     pCustomPlateTexture = NULL;
     if (pModelInfo->CustomCarPlatingAvailable())
     {
@@ -997,6 +1101,7 @@ bool8 CVehicle::CustomCarPlate_TextureCreate(CVehicleModelInfo *pModelInfo)
         return true;
     }
     return false;
+#endif
 }
 
 void CVehicle::CustomCarPlate_TextureDestroy()

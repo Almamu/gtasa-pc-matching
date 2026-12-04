@@ -419,9 +419,22 @@ static char gszCrimeAreaNameLookup[194][8] = {
     "LDM",    "LEAFY",  "PROBE",  "LDS",    "LINDEN", "LMEX",   "CHC",    "LFL",    "LSINL",  "LAIR",  "???",
     "VAIR",   "LVA",    "MAR",    "MKT",    "MARKST", "MART",   "HILLP",  "MONT",   "MONINT", "MTCHI", "MUL",
     "MULINT", "NROCK",  "LDOC",   "OCEAF",  "OCTAN",  "OVS",    "OPEN",   "BAYV",   "PALO",   "PARA",  "PILG",
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): the scanner names Queens and Temple right. The area sounds are in their
+    // names' alphabetical order, and this entry's (115, between Prickle Pine and Randolph Industrial Estate) is Queens,
+    // but PC's label here was "????", which no zone has, while Queens's zones (label WESTP) found only the WESTP entry
+    // further down, which has no sound, so Queens went unnamed. Temple's zones (label SUN) found the first of two SUN
+    // entries, the sound before Temple's: that one is "????" now, so they find the second
+    "PINT",   "PLS",    "PRP",    "WESTP",  "RIE",    "RED",    "REDE",   "REDW",   "TOM",    "RIH",   "ROCE",
+#else
     "PINT",   "PLS",    "PRP",    "????",   "RIE",    "RED",    "REDE",   "REDW",   "TOM",    "RIH",   "ROCE",
+#endif
     "RSE",    "RSW",    "ROD",    "ROY",    "SASO",   "SANB",   "CIVI",   "SMB",    "CREEK",  "SHERR", "SRY",
+#if defined(GTA_FIXES)
+    "SPIN",   "STAR",   "????",   "SUN",    "BIGE",   "CAM",    "RING",   "ISLE",   "FARM",   "DRAG",  "HIGH",
+#else
     "SPIN",   "STAR",   "SUN",    "SUN",    "BIGE",   "CAM",    "RING",   "ISLE",   "FARM",   "DRAG",  "HIGH",
+#endif
     "MAKO",   "PANOP",  "PINK",   "PIRA",   "DAM",    "VISA",   "ROBAD",  "UNITY",  "VALLE",  "BLUF",  "MEAD",
     "VERO",   "VIN",    "WHET",   "WWE",    "LIND",   "YBELL",  "YELLOW", "VE",     "LA",     "SF",    "SAN_AND",
     "JEF",    "PER1",   "YBELL1", "YBELL2", "STRIP",  "WESTP",  "CUNTC1", "CUNTC2", "CUNTC3", "KINC1", "KINC2",

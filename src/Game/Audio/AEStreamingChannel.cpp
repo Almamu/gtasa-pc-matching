@@ -7,6 +7,10 @@
 #include <stdint.h>
 #endif
 
+// The numbers left bare in this file (#4452): the wave format's (48000 Hz, 16-bit stereo, 4 bytes a frame, 192000
+// bytes a second), the silence buffer's 0x8000 bytes, the 0x10001 that keeps both channels' samples off zero, the
+// play time's update every 1000 ms, the volume's hundredths of a dB (* 100.0f) and the 6 frames a stop waits
+
 // real name unknown: named as Android's AEStreamingChannel.h:25, which marks it its own, from its use in
 // CAEStreamingChannel::Play and PrepareStream, the only bit of the track flags this code tests (was 1)
 #define STREAM_FLAG_LOOP 0x1
@@ -93,9 +97,10 @@ long CAEStreamingChannel::UpdatePlayTime()
 
     float streamTime = (float)m_lStreamTime;
     char lastSlot = m_lastWrittenSlot;
+    // STREAM_SLOT_SIZE as a float, over the frequency's 4 bytes a sample frame a millisecond
     float readBufSizeMs = 393216.0f / ((float)m_frequency * 0.004f);
     float bufCurTime = (float)playPos / ((float)m_frequency * 0.004f);
-    char playSlot = (char)(playPos / 0x60000);
+    char playSlot = (char)(playPos / STREAM_SLOT_SIZE);
 
     if (playSlot == 0)
     {
@@ -149,7 +154,7 @@ int CAEStreamingChannel::GetPlayingTrackID()
 
 void CAEStreamingChannel::Stop(bool bUpdateState)
 {
-    if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, AE_VOLUME_SILENT, 35, true))
+    if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, AE_VOLUME_SILENT, STREAM_FADE_TIME, true))
         m_pDirectSoundBuffer->Stop();
 
     if (bUpdateState)
@@ -232,7 +237,7 @@ bool CAEStreamingChannel::Initialise()
     DSBUFFERDESC desc;
     memset(&desc, 0, sizeof(desc));
     desc.dwSize = sizeof(DSBUFFERDESC);
-    desc.dwBufferBytes = 0xc0000;
+    desc.dwBufferBytes = STREAM_SLOT_SIZE * STREAM_NUM_SLOTS;
     desc.dwReserved = 0;
     desc.lpwfxFormat = &m_WaveFormat;
     desc.guid3DAlgorithm = GUID_NULL;
@@ -291,7 +296,7 @@ int CAEStreamingChannel::PrepareStream(CAEStreamingDecoder *stream, Int8 SoundFl
         if (m_trackStatus == STREAM_STATUS_PLAYING || m_trackStatus == STREAM_STATUS_STARVED ||
             m_trackStatus == STREAM_STATUS_STARTING)
         {
-            if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, AE_VOLUME_SILENT, 35, true))
+            if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, AE_VOLUME_SILENT, STREAM_FADE_TIME, true))
                 m_pDirectSoundBuffer->Stop();
         }
         m_trackStatus = STREAM_STATUS_STOPPED;
@@ -485,7 +490,7 @@ void CAEStreamingChannel::SetFrequencyScalingFactor(float fScalingFactor)
     {
         if (m_pDirectSoundBuffer && m_trackStatus != STREAM_STATUS_PAUSED && IsBufferPlaying())
         {
-            if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, AE_VOLUME_SILENT, 35, true))
+            if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, AE_VOLUME_SILENT, STREAM_FADE_TIME, true))
                 m_pDirectSoundBuffer->Stop();
             m_trackStatus = STREAM_STATUS_PAUSED;
         }
@@ -500,7 +505,7 @@ void CAEStreamingChannel::SetFrequencyScalingFactor(float fScalingFactor)
             {
                 m_pDirectSoundBuffer->SetVolume(DSBVOLUME_MIN);
                 m_pDirectSoundBuffer->Play(0, 0, m_bLooping ? DSBPLAY_LOOPING : 0);
-                if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, m_fVol, 35, false))
+                if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, m_fVol, STREAM_FADE_TIME, false))
                     m_pDirectSoundBuffer->SetVolume((LONG)(m_fVol * 100.0f));
             }
             m_trackStatus = STREAM_STATUS_STARTING;
@@ -512,7 +517,7 @@ void CAEStreamingChannel::Pause()
 {
     if (m_pDirectSoundBuffer && IsBufferPlaying())
     {
-        if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, AE_VOLUME_SILENT, 35, true))
+        if (!AESmoothFadeThread.RequestFade(m_pDirectSoundBuffer, AE_VOLUME_SILENT, STREAM_FADE_TIME, true))
             m_pDirectSoundBuffer->Stop();
         m_trackStatus = STREAM_STATUS_PAUSED;
     }
@@ -562,7 +567,7 @@ void CAEStreamingChannel::Service()
 
     DWORD playPos;
     m_pDirectSoundBuffer->GetCurrentPosition(&playPos, NULL);
-    UInt8 playSlot = (UInt8)(playPos / 0x60000);
+    UInt8 playSlot = (UInt8)(playPos / STREAM_SLOT_SIZE);
 
     if (playSlot == m_lastSlot)
         return;
@@ -612,7 +617,7 @@ void CAEStreamingChannel::Service()
         }
         else if (!m_bNeedToFinish)
         {
-            read = FillBuffer(m_pReadBuffer, 0x60000);
+            read = FillBuffer(m_pReadBuffer, STREAM_SLOT_SIZE);
             m_lastWrittenSlot = playSlot;
         }
         else
@@ -624,7 +629,8 @@ void CAEStreamingChannel::Service()
 
     void *pAudio;
     DWORD dwBytes;
-    if (m_pDirectSoundBuffer->Lock(m_lastSlot * 0x60000, 0x60000, &pAudio, &dwBytes, NULL, NULL, 0) >= 0)
+    if (m_pDirectSoundBuffer->Lock(m_lastSlot * STREAM_SLOT_SIZE, STREAM_SLOT_SIZE, &pAudio, &dwBytes, NULL, NULL,
+                                   0) >= 0)
     {
         if (read > 0)
             memcpy(pAudio, m_pReadBuffer, read < dwBytes ? read : dwBytes);

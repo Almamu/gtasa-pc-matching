@@ -15,6 +15,10 @@
 // control values before and after it. Each path starts with its number of points.
 const int NO_OF_ELEMENTS_IN_VECTOR_PATH = 10;
 const int NO_OF_ELEMENTS_IN_FLOAT_PATH = 4;
+// The offsets left bare below (#4452) are into those points, from ArrayMarker at a point's time: a vector point's
+// position at +1 to +3, the control point before it at +4 to +6 and the one after it at +7 to +9 (so -9 to -7 is the
+// previous point's position, -3 to -1 its control point after); a float point's value at +1 (-3 the previous one's).
+// Times are in seconds (* 1000.0f to milliseconds), and 3.0f is the cubic Bezier's weight
 
 // m_arrPathArray's splines, the DWARF's anonymous enum (cutscenecamera.cpp:17): the field of view, the roll (up),
 // the camera's position and the point it looks at
