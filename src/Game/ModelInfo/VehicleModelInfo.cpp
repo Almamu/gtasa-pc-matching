@@ -1630,8 +1630,49 @@ void CVehicleModelInfo::ResetEditableMaterials(RpClump *pClump)
     }
 }
 
+#if defined(GTA_FIXES)
+// FindEditableMaterialList's list of a model's dirt materials, filled in order
+struct DirtMaterialList
+{
+    RpMaterial **ppMaterials;
+    int32 num;
+    int32 max;
+};
+
+static RpMaterial *FindDirtMaterialCB(RpMaterial *pMaterial, void *pData)
+{
+    DirtMaterialList *pList = (DirtMaterialList *)pData;
+    RwTexture *pTexture = RpMaterialGetTexture(pMaterial);
+
+    if (pTexture && rwstrcmp(RwTextureGetName(pTexture), "vehiclegrunge256") == 0 && pList->num < pList->max)
+        pList->ppMaterials[pList->num++] = pMaterial;
+
+    return pMaterial;
+}
+
+static RpAtomic *FindDirtMaterialsAtomicCB(RpAtomic *pAtomic, void *pData)
+{
+    RpGeometryForAllMaterials(RpAtomicGetGeometry(pAtomic), FindDirtMaterialCB, pData);
+    return pAtomic;
+}
+#endif
+
 void CVehicleModelInfo::FindEditableMaterialList()
 {
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): dirty cars get clean. PC's FindEditableMaterialList never fills
+    // m_aDirtMaterials, so CCarFXRenderer::RemapDirt had nothing to give the vehicle's dirt level to, and every car
+    // kept its model's own dirt texture. The model's and its extras' "vehiclegrunge256" materials go in it here, as
+    // Android's has it (the stock models have 27 at most, of the 32 slots)
+    const int32 maxDirtMaterials = sizeof(m_aDirtMaterials) / sizeof(m_aDirtMaterials[0]);
+    DirtMaterialList dirtList = {m_aDirtMaterials, 0, maxDirtMaterials};
+
+    RpClumpForAllAtomics(GetClump(), FindDirtMaterialsAtomicCB, &dirtList);
+    for (int32 i = 0; i < m_pStructure->m_numXtraAtomics; i++)
+        FindDirtMaterialsAtomicCB(m_pStructure->m_pXtraAtomic[i], &dirtList);
+    for (int32 i = dirtList.num; i < maxDirtMaterials; i++)
+        m_aDirtMaterials[i] = NULL;
+#endif
     m_lastCol[0] = VEHICLE_COLOUR_NONE;
     m_lastCol[1] = VEHICLE_COLOUR_NONE;
     m_lastCol[2] = VEHICLE_COLOUR_NONE;
