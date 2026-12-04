@@ -704,11 +704,7 @@
     <ClCompile Include="..\..\src\Game\Task\TaskAllocator\formation.cpp" />
     <ClCompile Include="..\..\src\Game\Task\TaskAllocator\taskallocator.cpp" />
     <ClCompile Include="..\..\src\Game\Task\TaskAnims.cpp" />
-    <!-- precompiled.h's: 1 to 0, CBoundingBox::SetBoundOffset, with no change to the unit -->
-    <ClCompile Include="..\..\src\Game\Task\TaskAttack.cpp">
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_taskattack.h</PrecompiledHeaderFile>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_taskattack.h</ForcedIncludeFiles>
-    </ClCompile>
+    <ClCompile Include="..\..\src\Game\Task\TaskAttack.cpp" />
     <!-- 2 to 0 -->
     <ClCompile Include="..\..\src\Game\Task\TaskBasic.cpp">
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_empty.h</PrecompiledHeaderFile>
@@ -953,18 +949,6 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></PrecompiledHeaderFile>
       <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_streaming.h</ForcedIncludeFiles>
-    </ClCompile>
-    <!-- Matching: Game/precompiled_taskattack.h's precompiled header (/Yc through the pragma), for the units that name it.
-         the units compiled with /FI and /Yu of TASKATTACK_PCH_HEADER, a precompiled header of TaskAttack.cpp's own that holds
-         precompiled.h's headers and then ColModel.h, Placeable.h and <vector>, made and used as EMPTY_PCH_HEADER is (#4475,
-         the user's go-ahead for measured .pch-list changes, 2026-12-01): CBoundingBox::SetBoundOffset's copy then comes between
-         WeaponInfo.h's and TaskAttack.h's copies, as the original's (61c1a0). .bss the same. The numbers are copies out of order
-         (seq2), precompiled.h's to this one. Journal: docs/journal/2026-12-01-*-pchR-* -->
-    <ClCompile Include="..\pch\precompiled_taskattack.cpp">
-      <ExcludedFromBuild Condition="'$(Configuration)'=='Normal'">true</ExcludedFromBuild>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Create</PrecompiledHeader>
-      <PrecompiledHeaderFile Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'"></PrecompiledHeaderFile>
-      <ForcedIncludeFiles Condition="'$(Configuration)|$(Platform)'=='Matching|Win32'">Game/precompiled_taskattack.h</ForcedIncludeFiles>
     </ClCompile>
     <!-- Matching: Game/precompiled_tlate.h's precompiled header (/Yc through the pragma), for the units that name it.
          the units compiled with /FI and /Yu of TLATE_PCH_HEADER, a fourth precompiled header that holds precompiled.h's
@@ -1272,7 +1256,6 @@
     <ClInclude Include="..\..\src\Game\precompiled_script.h" />
     <ClInclude Include="..\..\src\Game\precompiled_short.h" />
     <ClInclude Include="..\..\src\Game\precompiled_streaming.h" />
-    <ClInclude Include="..\..\src\Game\precompiled_taskattack.h" />
     <ClInclude Include="..\..\src\Game\precompiled_tlate.h" />
     <ClInclude Include="..\..\src\Game\precompiled_vtimer.h" />
     <ClInclude Include="..\..\src\Game\Ragdoll\BoneNode.h" />
