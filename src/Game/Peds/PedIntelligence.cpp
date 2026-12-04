@@ -1098,7 +1098,7 @@ void CPedAcquaintanceScanner::FindClosestAcquaintance(CPed &ped, const int iAcqu
                                                       CEntity **ppNearbyPeds, const int iMaxNumPeds,
                                                       CPed *&pAcquaintancePed, int &iAcquaintancePedScanType)
 {
-    CPed *pedsToScan[16];
+    CPed *pedsToScan[16];  // the most peds one scan looks at, as Android writes it
     int numPedsToScan = 0;
 
     pAcquaintancePed = NULL;
@@ -1145,13 +1145,13 @@ void CPedAcquaintanceScanner::FindClosestAcquaintance(CPed &ped, const int iAcqu
                         {
                             // original bug: only four of the five entries are filled and five are passed, so
                             // HasResponse also reads the uninitialised fifth one.
-                            int acquaintanceEvents[5];
+                            int acquaintanceEvents[MAX_NUM_ACQUAINTANCE_TYPES];
                             acquaintanceEvents[0] = CEventTypes::EVENT_ACQUAINTANCE_PED_HATE;
                             acquaintanceEvents[1] = CEventTypes::EVENT_ACQUAINTANCE_PED_DISLIKE;
                             acquaintanceEvents[2] = CEventTypes::EVENT_ACQUAINTANCE_PED_RESPECT;
                             acquaintanceEvents[3] = CEventTypes::EVENT_ACQUAINTANCE_PED_IGNORE;
                             if ((CGameLogic::LaRiotsActiveHere() && CanJoinLARiot(ped, *pOtherPed)) ||
-                                CDecisionMakerTypes::GetDecisionMakerTypes()->HasResponse(ped, acquaintanceEvents, 5))
+                                CDecisionMakerTypes::GetDecisionMakerTypes()->HasResponse(ped, acquaintanceEvents, MAX_NUM_ACQUAINTANCE_TYPES))
                                 bHasEventResponseTask = true;
                         }
 
@@ -1958,13 +1958,13 @@ int CDecisionMakerTypes::AddDecisionMaker(const CDecisionMaker &decisionMaker, c
     if (bDecisionMakerForMission)
     {
         // the last five slots are kept for missions' decision makers
-        StartIndex = 15;
+        StartIndex = DECISION_MAKER_MISSION5;
         EndIndex = MAX_NUM_DECISION_MAKER_TYPES;
     }
     else
     {
         StartIndex = 0;
-        EndIndex = 15;
+        EndIndex = DECISION_MAKER_MISSION5;
     }
 
     for (i = StartIndex; i < EndIndex; i++)
@@ -2075,7 +2075,7 @@ CPedIntelligence::CPedIntelligence(CPed *pPed)
         m_fHearingRange = ms_fSenseRangeOfGangPeds;
     }
 
-    for (int32 i = 0; i < 3; i++)
+    for (int32 i = 0; i < NUM_INTERESTING_ENTITIES; i++)
         m_pInterestingEntities[i] = NULL;
 }
 
@@ -2156,8 +2156,8 @@ bool CDecisionMakerTypesFileLoader::LoadDecisionMaker(const char *pFileName, CDe
         return false;
 
     // skip the header line
-    CFileMgr::ReadLine(fileID, line, 512);
-    while (CFileMgr::ReadLine(fileID, line, 512))
+    CFileMgr::ReadLine(fileID, line, sizeof(line));
+    while (CFileMgr::ReadLine(fileID, line, sizeof(line)))
     {
         int iEventType;
         int iNumChoices;
@@ -2166,6 +2166,7 @@ bool CDecisionMakerTypesFileLoader::LoadDecisionMaker(const char *pFileName, CDe
         int bools[CDecision::MAX_NUM_CHOICES][2];
         float facialProbs[CDecision::MAX_NUM_CHOICES][CTaskSimpleFacial::MAX_NUM_EMOTIONS];
 
+        // a line's choices in order, 0 to MAX_NUM_CHOICES - 1, written out as the arguments' subscripts
         sscanf(
             line,
             "%d, %d, %d, %f, %f, %f, %f, %d, %d, %f, %f, %f, %f, %f, %f, %d, %f, %f, %f, %f, %d, %d, %f, %f, %f, "
@@ -3549,7 +3550,7 @@ void CPedIntelligence::RecordEventForScript(const int iEventType, const int iEve
 
 bool8 CPedIntelligence::HasInterestingEntites()
 {
-    for (int32 i = 0; i < 3; i++)
+    for (int32 i = 0; i < NUM_INTERESTING_ENTITIES; i++)
     {
         if (m_pInterestingEntities[i])
             return true;
@@ -3559,7 +3560,7 @@ bool8 CPedIntelligence::HasInterestingEntites()
 
 bool8 CPedIntelligence::IsInterestingEntity(CEntity *pEntity)
 {
-    for (int32 i = 0; i < 3; i++)
+    for (int32 i = 0; i < NUM_INTERESTING_ENTITIES; i++)
     {
         if (m_pInterestingEntities[i] == pEntity)
             return true;
@@ -3578,7 +3579,7 @@ void CPedIntelligence::LookAtInterestingEntities()
             CEntity *pNearEntities[1024];
 
             int32 numValidEntities = 0;
-            CEntity *validEntities[3];
+            CEntity *validEntities[NUM_INTERESTING_ENTITIES];
 
             CWorld::FindObjectsInRange(m_pPed->GetPosition(), 15.0f, false, &numNearEntities, 1024, pNearEntities,
                                        false, true, true, true, false);
@@ -3607,7 +3608,7 @@ void CPedIntelligence::LookAtInterestingEntities()
 // m_pInterestingEntities is newest first: the others shift down and the oldest drops out.
 void CPedIntelligence::AddInterestingEntity(CEntity *pEntity)
 {
-    for (int32 i = 2; i > 0; i--)
+    for (int32 i = NUM_INTERESTING_ENTITIES - 1; i > 0; i--)
     {
         TIDYREF(m_pInterestingEntities[i], (CEntity **)&m_pInterestingEntities[i]);
         m_pInterestingEntities[i] = m_pInterestingEntities[i - 1];
@@ -3624,19 +3625,20 @@ void CPedIntelligence::AddInterestingEntity(CEntity *pEntity)
 bool8 CPedIntelligence::RemoveInterestingEntity(CEntity *pEntity)
 {
     int32 shift_loop;
-    for (int32 i = 0; i < 3; i++)
+    for (int32 i = 0; i < NUM_INTERESTING_ENTITIES; i++)
     {
         if (m_pInterestingEntities[i] == pEntity)
         {
-            for (shift_loop = i; shift_loop < 2; shift_loop++)
+            for (shift_loop = i; shift_loop < NUM_INTERESTING_ENTITIES - 1; shift_loop++)
             {
                 TIDYREF(m_pInterestingEntities[shift_loop], (CEntity **)&m_pInterestingEntities[shift_loop]);
                 m_pInterestingEntities[shift_loop] = m_pInterestingEntities[shift_loop + 1];
                 if (m_pInterestingEntities[shift_loop])
                     REGREF(m_pInterestingEntities[shift_loop], &m_pInterestingEntities[shift_loop]);
             }
-            TIDYREF(m_pInterestingEntities[2], (CEntity **)&m_pInterestingEntities[2]);
-            m_pInterestingEntities[2] = NULL;
+            TIDYREF(m_pInterestingEntities[NUM_INTERESTING_ENTITIES - 1],
+                    (CEntity **)&m_pInterestingEntities[NUM_INTERESTING_ENTITIES - 1]);
+            m_pInterestingEntities[NUM_INTERESTING_ENTITIES - 1] = NULL;
             return true;
         }
     }
@@ -3645,7 +3647,7 @@ bool8 CPedIntelligence::RemoveInterestingEntity(CEntity *pEntity)
 
 void CPedIntelligence::RemoveAllInterestingEntities()
 {
-    for (int32 i = 0; i < 3; i++)
+    for (int32 i = 0; i < NUM_INTERESTING_ENTITIES; i++)
     {
         TIDYREF(m_pInterestingEntities[i], (CEntity **)&m_pInterestingEntities[i]);
         m_pInterestingEntities[i] = NULL;
@@ -3701,6 +3703,8 @@ CInterestingEvents::CInterestingEvents()
         m_EventDurations[i] = 2000;
         m_EventPriorities[i] = 5;
     }
+
+    // each category's priority and how long (ms) it's kept: tables of tuning, as Android writes them
 
     // priorities
     m_EventPriorities[EPedGotKilled] = 10;
