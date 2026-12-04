@@ -304,10 +304,28 @@ set(GTASA_PORT_RENDERER "auto" CACHE STRING "The renderer: gles2, null, or auto 
 set_property(CACHE GTASA_PORT_RENDERER PROPERTY STRINGS auto gles2 null)
 set(GTASA_PORT_VULKAN "auto" CACHE STRING "The Vulkan backend beside GL ES 2's: on, off, or auto (on if found)")
 set_property(CACHE GTASA_PORT_VULKAN PROPERTY STRINGS auto on off)
-if(SDL2_FOUND AND NOT GTASA_PORT_RENDERER STREQUAL "null")
+# macOS has no GL ES: its renderer is RWMBR on the render queue's Metal backend alone (rq/metal, #4680), the driver's
+# other units compiled against the Khronos headers (thirdparty/khronos) with no GL library, and the shaders made with
+# shaderc and SPIRV-Cross (docs/macos-port.md#metal)
+set(METAL_FOUND OFF)
+if(APPLE)
+  if(SDL2_FOUND AND NOT GTASA_PORT_RENDERER STREQUAL "null")
+    pkg_check_modules(SHADERC IMPORTED_TARGET shaderc)
+    pkg_check_modules(SPIRV_CROSS spirv-cross-c)
+    if(SHADERC_FOUND AND SPIRV_CROSS_FOUND)
+      # Homebrew's SPIRV-Cross is static libraries: the C API's, and every backend's it refers to (only MSL is used)
+      set(GTASA_SPIRV_CROSS_LIBS)
+      foreach(part c msl hlsl cpp reflect glsl core)
+        find_library(SPIRV_CROSS_${part}_LIBRARY spirv-cross-${part} HINTS ${SPIRV_CROSS_LIBRARY_DIRS})
+        list(APPEND GTASA_SPIRV_CROSS_LIBS ${SPIRV_CROSS_${part}_LIBRARY})
+      endforeach()
+      set(METAL_FOUND ON)
+    endif()
+  endif()
+elseif(SDL2_FOUND AND NOT GTASA_PORT_RENDERER STREQUAL "null")
   pkg_check_modules(GLESV2 IMPORTED_TARGET glesv2)
 endif()
-if(GTASA_PORT_RENDERER STREQUAL "gles2" AND NOT GLESV2_FOUND)
+if(GTASA_PORT_RENDERER STREQUAL "gles2" AND NOT GLESV2_FOUND AND NOT METAL_FOUND)
   message(FATAL_ERROR "GTASA_PORT_RENDERER is gles2, but SDL2 or an (i386) glesv2 isn't found")
 endif()
 set(VULKAN_FOUND OFF)
@@ -321,7 +339,7 @@ endif()
 if(GTASA_PORT_VULKAN STREQUAL "on" AND NOT VULKAN_FOUND)
   message(FATAL_ERROR "GTASA_PORT_VULKAN is on, but SDL2, glesv2, vulkan or shaderc isn't found")
 endif()
-if(GLESV2_FOUND)
+if(GLESV2_FOUND OR METAL_FOUND)
   set(RENDERER_DIR ${CMAKE_CURRENT_SOURCE_DIR}/renderer)
   set(RQ_DIR ${RENDERER_DIR}/RWMBR/SDK/rq)
   # The render queue's backends (rq/RQBackend.h, #4685): each a set of units written as the only one, whose symbols
@@ -337,64 +355,96 @@ if(GLESV2_FOUND)
        ${RENDERER_DIR}/RWMBR/SDK/plugin/skin2/mbr/*.cpp ${RENDERER_DIR}/RWMBR/SDK/plugin/matfx/mbr/*.cpp
        ${RENDERER_DIR}/glue/*.cpp)
   list(REMOVE_ITEM RENDERER_SOURCES ${RQ_DIR}/RQBackendTable.cpp ${RQ_DIR}/RQBackend.cpp ${RQ_GLES2_SOURCES})
-  # GTASA_PORT_RQ_TEST_BACKEND: GL ES 2's set a second time, as "gles2test": the test of two backends of the same names
-  # in one executable, without Vulkan's libraries
-  option(GTASA_PORT_RQ_TEST_BACKEND "Link a second copy of the GL ES 2 backend, as gles2test (a test)" OFF)
-  # name, prefix, description, Vulkan window (0: GL), the sources' list
-  set(RQ_BACKENDS "gles2|gles2_|GL ES 2 (rq/es2)|0|RQ_GLES2_SOURCES")
-  if(VULKAN_FOUND)
-    list(APPEND RQ_BACKENDS "vulkan|vk_|Vulkan (rq/vulkan)|1|RQ_VULKAN_SOURCES")
-  endif()
-  if(GTASA_PORT_RQ_TEST_BACKEND)
-    list(APPEND RQ_BACKENDS "gles2test|gles2test_|GL ES 2's test copy|0|RQ_GLES2_SOURCES")
-  endif()
-  add_library(gtasa_rq_dispatch OBJECT ${RQ_DIR}/RQBackend.cpp)
-  target_link_libraries(gtasa_rq_dispatch PRIVATE gtasa_port_flags)
-  target_include_directories(gtasa_rq_dispatch PRIVATE ${RENDERER_DIR} ${CMAKE_CURRENT_BINARY_DIR}/rq)
-  set_source_files_properties(${RQ_DIR}/RQBackend.cpp ${RQ_DIR}/RQBackendTable.cpp ${RQ_GLES2_SOURCES}
-                              ${RQ_VULKAN_SOURCES} PROPERTIES COMPILE_OPTIONS "-std=gnu++11;-w")
-  set(RQ_BACKEND_LIST "")
-  set(RQ_BACKEND_OBJECTS)
-  foreach(backend ${RQ_BACKENDS})
-    string(REPLACE "|" ";" fields "${backend}")
-    list(GET fields 0 name)
-    list(GET fields 1 prefix)
-    list(GET fields 2 description)
-    list(GET fields 3 vulkan_window)
-    list(GET fields 4 sources)
-    string(APPEND RQ_BACKEND_LIST " RQ_BACKEND(\"${name}\", ${prefix})")
-    add_library(gtasa_rq_${name} OBJECT ${${sources}} ${RQ_DIR}/RQBackendTable.cpp)
-    target_link_libraries(gtasa_rq_${name} PRIVATE gtasa_port_flags PkgConfig::GLESV2 PkgConfig::SDL2)
-    if(vulkan_window)
-      target_link_libraries(gtasa_rq_${name} PRIVATE PkgConfig::VULKAN PkgConfig::SHADERC)
+  if(METAL_FOUND)
+    # macOS: Metal's set alone (rq/metal's Objective-C++, with rq/vulkan's GLSL translator), linked as it is: no
+    # symbol is renamed (RQBackend.h's RQ_SINGLE_BACKEND), so no objcopy is needed for Mach-O
+    file(GLOB RQ_METAL_SOURCES ${RQ_DIR}/metal/*.mm)
+    list(APPEND RQ_METAL_SOURCES ${RQ_DIR}/vulkan/RQVKGLSL.cpp)
+    set_source_files_properties(${RQ_METAL_SOURCES} PROPERTIES COMPILE_OPTIONS "-std=gnu++17;-w")
+    set_property(SOURCE ${RQ_DIR}/metal/RQMTLDevice.mm ${RQ_DIR}/metal/RQMTLShader.mm ${RQ_DIR}/metal/RQMTLState.mm
+                 ${RQ_DIR}/metal/RQMTLBuffer.mm ${RQ_DIR}/metal/RQMTLTexture.mm APPEND PROPERTY COMPILE_OPTIONS -fobjc-arc)
+    add_library(gtasa_rq_dispatch OBJECT ${RQ_DIR}/RQBackend.cpp)
+    target_link_libraries(gtasa_rq_dispatch PRIVATE gtasa_port_flags)
+    target_include_directories(gtasa_rq_dispatch PRIVATE ${RENDERER_DIR} ${CMAKE_CURRENT_BINARY_DIR}/rq)
+    target_compile_definitions(gtasa_rq_dispatch PRIVATE RQ_SINGLE_BACKEND)
+    set_source_files_properties(${RQ_DIR}/RQBackend.cpp ${RQ_DIR}/RQBackendTable.cpp PROPERTIES COMPILE_OPTIONS
+                                "-std=gnu++11;-w")
+    add_library(gtasa_rq_metal OBJECT ${RQ_METAL_SOURCES} ${RQ_DIR}/RQBackendTable.cpp)
+    target_link_libraries(gtasa_rq_metal PRIVATE gtasa_port_flags PkgConfig::SHADERC PkgConfig::SDL2)
+    target_include_directories(gtasa_rq_metal PRIVATE ${RENDERER_DIR} ${ROOT}/src/Game ${ROOT}/src/RenderWare)
+    target_include_directories(gtasa_rq_metal SYSTEM PRIVATE ${SPIRV_CROSS_INCLUDE_DIRS})
+    target_compile_definitions(gtasa_rq_metal PRIVATE "RQ_BACKEND_DESCRIPTION=\"Metal (rq/metal)\""
+                               RQ_BACKEND_METAL_WINDOW=1)
+    set(RQ_BACKEND_LIST " RQ_BACKEND(\"metal\", )")
+    set(RQ_BACKEND_OBJECTS $<TARGET_OBJECTS:gtasa_rq_metal>)
+  else()
+    # GTASA_PORT_RQ_TEST_BACKEND: GL ES 2's set a second time, as "gles2test": the test of two backends of the same names
+    # in one executable, without Vulkan's libraries
+    option(GTASA_PORT_RQ_TEST_BACKEND "Link a second copy of the GL ES 2 backend, as gles2test (a test)" OFF)
+    # name, prefix, description, Vulkan window (0: GL), the sources' list
+    set(RQ_BACKENDS "gles2|gles2_|GL ES 2 (rq/es2)|0|RQ_GLES2_SOURCES")
+    if(VULKAN_FOUND)
+      list(APPEND RQ_BACKENDS "vulkan|vk_|Vulkan (rq/vulkan)|1|RQ_VULKAN_SOURCES")
     endif()
-    target_include_directories(gtasa_rq_${name} PRIVATE ${RENDERER_DIR} ${ROOT}/src/Game ${ROOT}/src/RenderWare)
-    target_compile_definitions(gtasa_rq_${name} PRIVATE "RQ_BACKEND_DESCRIPTION=\"${description}\""
-                               RQ_BACKEND_VULKAN_WINDOW=${vulkan_window})
-    # the set's objects renamed one by one into rq/<name>/ (tools/prefix-backend.py), under their own file names
-    set(out_dir ${CMAKE_CURRENT_BINARY_DIR}/rq/${name})
-    set(outs)
-    foreach(source ${${sources}} ${RQ_DIR}/RQBackendTable.cpp)
-      get_filename_component(source_name ${source} NAME)
-      list(APPEND outs ${out_dir}/${source_name}${CMAKE_CXX_OUTPUT_EXTENSION})
+    if(GTASA_PORT_RQ_TEST_BACKEND)
+      list(APPEND RQ_BACKENDS "gles2test|gles2test_|GL ES 2's test copy|0|RQ_GLES2_SOURCES")
+    endif()
+    add_library(gtasa_rq_dispatch OBJECT ${RQ_DIR}/RQBackend.cpp)
+    target_link_libraries(gtasa_rq_dispatch PRIVATE gtasa_port_flags)
+    target_include_directories(gtasa_rq_dispatch PRIVATE ${RENDERER_DIR} ${CMAKE_CURRENT_BINARY_DIR}/rq)
+    set_source_files_properties(${RQ_DIR}/RQBackend.cpp ${RQ_DIR}/RQBackendTable.cpp ${RQ_GLES2_SOURCES}
+                                ${RQ_VULKAN_SOURCES} PROPERTIES COMPILE_OPTIONS "-std=gnu++11;-w")
+    set(RQ_BACKEND_LIST "")
+    set(RQ_BACKEND_OBJECTS)
+    foreach(backend ${RQ_BACKENDS})
+      string(REPLACE "|" ";" fields "${backend}")
+      list(GET fields 0 name)
+      list(GET fields 1 prefix)
+      list(GET fields 2 description)
+      list(GET fields 3 vulkan_window)
+      list(GET fields 4 sources)
+      string(APPEND RQ_BACKEND_LIST " RQ_BACKEND(\"${name}\", ${prefix})")
+      add_library(gtasa_rq_${name} OBJECT ${${sources}} ${RQ_DIR}/RQBackendTable.cpp)
+      target_link_libraries(gtasa_rq_${name} PRIVATE gtasa_port_flags PkgConfig::GLESV2 PkgConfig::SDL2)
+      if(vulkan_window)
+        target_link_libraries(gtasa_rq_${name} PRIVATE PkgConfig::VULKAN PkgConfig::SHADERC)
+      endif()
+      target_include_directories(gtasa_rq_${name} PRIVATE ${RENDERER_DIR} ${ROOT}/src/Game ${ROOT}/src/RenderWare)
+      target_compile_definitions(gtasa_rq_${name} PRIVATE "RQ_BACKEND_DESCRIPTION=\"${description}\""
+                                 RQ_BACKEND_VULKAN_WINDOW=${vulkan_window})
+      # the set's objects renamed one by one into rq/<name>/ (tools/prefix-backend.py), under their own file names
+      set(out_dir ${CMAKE_CURRENT_BINARY_DIR}/rq/${name})
+      set(outs)
+      foreach(source ${${sources}} ${RQ_DIR}/RQBackendTable.cpp)
+        get_filename_component(source_name ${source} NAME)
+        list(APPEND outs ${out_dir}/${source_name}${CMAKE_CXX_OUTPUT_EXTENSION})
+      endforeach()
+      add_custom_command(OUTPUT ${outs}
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/prefix-backend.py --prefix ${prefix}
+                --out-dir ${out_dir} --nm ${CMAKE_NM}
+                --objcopy ${CMAKE_OBJCOPY} --dispatchers $<TARGET_OBJECTS:gtasa_rq_dispatch>
+                $<TARGET_OBJECTS:gtasa_rq_${name}>
+        DEPENDS gtasa_rq_${name} gtasa_rq_dispatch $<TARGET_OBJECTS:gtasa_rq_${name}>
+                $<TARGET_OBJECTS:gtasa_rq_dispatch> ${CMAKE_CURRENT_SOURCE_DIR}/tools/prefix-backend.py
+        COMMAND_EXPAND_LISTS VERBATIM)
+      list(APPEND RQ_BACKEND_OBJECTS ${outs})
     endforeach()
-    add_custom_command(OUTPUT ${outs}
-      COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/prefix-backend.py --prefix ${prefix}
-              --out-dir ${out_dir} --nm ${CMAKE_NM}
-              --objcopy ${CMAKE_OBJCOPY} --dispatchers $<TARGET_OBJECTS:gtasa_rq_dispatch>
-              $<TARGET_OBJECTS:gtasa_rq_${name}>
-      DEPENDS gtasa_rq_${name} gtasa_rq_dispatch $<TARGET_OBJECTS:gtasa_rq_${name}>
-              $<TARGET_OBJECTS:gtasa_rq_dispatch> ${CMAKE_CURRENT_SOURCE_DIR}/tools/prefix-backend.py
-      COMMAND_EXPAND_LISTS VERBATIM)
-    list(APPEND RQ_BACKEND_OBJECTS ${outs})
-  endforeach()
+    set_source_files_properties(${RQ_BACKEND_OBJECTS} PROPERTIES EXTERNAL_OBJECT TRUE GENERATED TRUE)
+  endif()
   file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/rq)
   file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/rq/rq_backends.h.new
        "// written by port/linux/CMakeLists.txt: the render queue backends linked in (rq/RQBackend.h)\n#define GTASA_RQ_BACKENDS${RQ_BACKEND_LIST}\n")
   configure_file(${CMAKE_CURRENT_BINARY_DIR}/rq/rq_backends.h.new ${CMAKE_CURRENT_BINARY_DIR}/rq/rq_backends.h COPYONLY)
-  set_source_files_properties(${RQ_BACKEND_OBJECTS} PROPERTIES EXTERNAL_OBJECT TRUE GENERATED TRUE)
   add_library(gtasa_renderer OBJECT ${RENDERER_SOURCES})
-  target_link_libraries(gtasa_renderer PRIVATE gtasa_port_flags PkgConfig::GLESV2 PkgConfig::SDL2)
+  if(METAL_FOUND)
+    # the driver's units' GL ES types and constants; no GL is called outside rq/es2 (DXTTextureSwizzler.cpp's upload
+    # is left out: GTASA_PORT_NO_GL)
+    target_link_libraries(gtasa_renderer PRIVATE gtasa_port_flags PkgConfig::SDL2)
+    target_include_directories(gtasa_renderer SYSTEM PRIVATE ${ROOT}/thirdparty/khronos)
+    target_compile_definitions(gtasa_renderer PRIVATE GTASA_PORT_NO_GL)
+  else()
+    target_link_libraries(gtasa_renderer PRIVATE gtasa_port_flags PkgConfig::GLESV2 PkgConfig::SDL2)
+  endif()
   target_include_directories(gtasa_renderer PRIVATE ${RENDERER_DIR} ${ROOT}/src/Game ${ROOT}/src/RenderWare)
   # RWMBR's C++ is newer than the game's (C++11: sizeof of a member) and warns a lot on PC's headers; as source
   # options they come after gtasa_port_flags' -std=gnu++98
@@ -408,7 +458,9 @@ if(GLESV2_FOUND)
       renderer/pipes/CustomBuildingPipeline.cpp renderer/pipes/CustomCarEnvMapPipeline.cpp)
   set_property(SOURCE stubs/render_null.cpp APPEND PROPERTY COMPILE_DEFINITIONS GTASA_PORT_GLES2)
   set(RENDERER_OBJECTS $<TARGET_OBJECTS:gtasa_renderer> $<TARGET_OBJECTS:gtasa_rq_dispatch> ${RQ_BACKEND_OBJECTS})
-  if(VULKAN_FOUND)
+  if(METAL_FOUND)
+    message(STATUS "Linux port: renderer Metal (RWMBR), the macOS port's")
+  elseif(VULKAN_FOUND)
     message(STATUS "Linux port: renderer GL ES 2 and Vulkan (RWMBR), chosen at start-up")
   else()
     message(STATUS "Linux port: renderer GL ES 2 (RWMBR)")
@@ -426,7 +478,7 @@ endif()
 # GL ES 2 one; without them stubs/movie_null.cpp's DirectShow makes no graph and the movies are skipped
 set(GTASA_PORT_MOVIES "auto" CACHE STRING "The movies: ffmpeg, null, or auto (ffmpeg if found, with the GL ES 2 renderer)")
 set_property(CACHE GTASA_PORT_MOVIES PROPERTY STRINGS auto ffmpeg null)
-if(GLESV2_FOUND AND NOT GTASA_PORT_MOVIES STREQUAL "null")
+if((GLESV2_FOUND OR METAL_FOUND) AND NOT GTASA_PORT_MOVIES STREQUAL "null")
   pkg_check_modules(FFMPEG IMPORTED_TARGET libavformat libavcodec libavutil libswscale libswresample)
 endif()
 if(GTASA_PORT_MOVIES STREQUAL "ffmpeg" AND NOT FFMPEG_FOUND)
@@ -521,6 +573,10 @@ endif()
 if(VULKAN_FOUND)
   target_link_libraries(gta_sa PRIVATE PkgConfig::VULKAN PkgConfig::SHADERC)
 endif()
+if(METAL_FOUND)
+  target_link_libraries(gta_sa PRIVATE PkgConfig::SHADERC ${GTASA_SPIRV_CROSS_LIBS} "-framework Metal"
+                        "-framework QuartzCore" "-framework Foundation")
+endif()
 if(OPENAL_FOUND)
   target_link_libraries(gta_sa PRIVATE PkgConfig::OPENAL)
 endif()
@@ -544,7 +600,7 @@ add_test(NAME win32_handles COMMAND win32_handles_test)
 
 # The skin pipeline's reinstance (#4848): skinmbr.cpp as it is, its calls stubbed in the test, which locks an instanced
 # 4-weight skinned geometry and checks the array drawn after the reinstance holds the same vertex bytes
-if(TARGET gtasa_renderer)
+if(TARGET gtasa_renderer AND GLESV2_FOUND)
   add_executable(skin_reinstance_test tests/skin_reinstance.cpp
                  ${RENDERER_DIR}/RWMBR/SDK/plugin/skin2/mbr/skinmbr.cpp)
   set_property(SOURCE tests/skin_reinstance.cpp PROPERTY COMPILE_OPTIONS "-std=gnu++11;-w")

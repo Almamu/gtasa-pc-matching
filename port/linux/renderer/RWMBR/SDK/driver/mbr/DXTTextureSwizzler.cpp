@@ -44,12 +44,16 @@ typedef unsigned int u4;
 #else
 #define SWIZZLER_GLAPIENTRY
 #endif
+// PC: rq/es2's GL upload (wrapped_glCompressedTexImage2D's GL form below); the macOS port's Metal build has no GL
+// (GTASA_PORT_NO_GL, #4680)
+#if !defined(GTASA_PORT_NO_GL)
 extern "C" void SWIZZLER_GLAPIENTRY glCompressedTexImage2D(GLenum target, GLint level, GLenum internalformat,
                                                            GLsizei width, GLsizei height, GLint border,
                                                            GLsizei imageSize, const void *data);
 extern "C" void SWIZZLER_GLAPIENTRY glTexImage2D(GLenum target, GLint level, GLint internalformat, GLsizei width,
                                                  GLsizei height, GLint border, GLenum format, GLenum type,
                                                  const void *pixels);
+#endif
 
 struct alphablock
 {
@@ -881,6 +885,7 @@ void wrapped_glCompressedTexImage2D(RQTexture *&target, GLint level, GLenum inte
     }
 }
 
+#if !defined(GTASA_PORT_NO_GL)
 void wrapped_glCompressedTexImage2D(GLenum target, GLint level, GLenum internalformat, GLsizei width, GLsizei height,
                                     GLsizei imageSize, const void *data)
 {
@@ -934,6 +939,7 @@ void wrapped_glCompressedTexImage2D(GLenum target, GLint level, GLenum internalf
         break;
     }
 }
+#endif
 
 void *ConvertDXTToRaw8888(const void *data, RQTextureFormat format, unsigned int w, unsigned int h)
 {
