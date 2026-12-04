@@ -1150,7 +1150,17 @@ void CPhysical::ApplyAirResistance()
             dragDv *= CVehicle::m_fAirResistanceMult;
 
         m_vecMoveSpeed *= CMaths::Pow(1.0f - dragDv, CTimer::GetTimeStep());
+#if defined(GTA_FIXES)
+        // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC damps the turn speed of
+        // every vehicle (and of anything with little air resistance) by 0.99 a frame, not a time step, so the faster
+        // the frame rate, the faster a spin dies: a car thrown up spinning turns 219 degrees in its first 2 s at
+        // 30 fps, 97 at 140, 48 at 300 and 11 uncapped (cars float round slowly in the air, flips and the driving
+        // school's 360 can't be done). Here it is 0.99 a frame of PC's 30 fps (a time step of 50/30), to the power
+        // of the time step's share of that, so at 30 fps nothing changes
+        m_vecTurnSpeed *= CMaths::Pow(0.99f, CTimer::GetTimeStep() / (TIMER_STEPS_PER_SECOND / 30.0f));
+#else
         m_vecTurnSpeed *= 0.99f;
+#endif
     }
 }
 
