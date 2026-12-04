@@ -40,6 +40,10 @@ const int32 SETTINGS_FILE_VERSION = 6;
 #include <time.h>
 #include <windows.h>
 
+#if defined(GTA_PORT)
+static bool8 GetFxaaSetting();  // the port's FXAA setting, for the Antialiasing setting (below)
+#endif
+
 #include "../Core/Main.h"
 
 
@@ -209,7 +213,15 @@ void CMenuManager::SaveSettings()
         CFileMgr::Write(fid, (char *)&m_field3c, sizeof(m_field3c));
         CFileMgr::Write(fid, (char *)&m_PrefsMipMap, sizeof(m_PrefsMipMap));
         CFileMgr::Write(fid, (char *)&m_PrefsAutoMediaScan, sizeof(m_PrefsAutoMediaScan));
+#if defined(GTA_PORT)
+        {
+            // FXAA's level is the port's: gta_sa.set has the level beneath it, as PC's exe reads it
+            RwInt32 antiAliasing = m_PrefsAntiAliasing == ANTIALIASING_FXAA_LEVEL ? 1 : m_PrefsAntiAliasing;
+            CFileMgr::Write(fid, (char *)&antiAliasing, sizeof(antiAliasing));
+        }
+#else
         CFileMgr::Write(fid, (char *)&m_PrefsAntiAliasing, sizeof(m_PrefsAntiAliasing));
+#endif
 
         int32 FxQuality = g_fx.GetFxQuality();
 
@@ -323,6 +335,11 @@ void CMenuManager::LoadSettings()
                     g_fx.SetFxQuality((FxQuality_e)FxQuality);
                     gamma.setGamma(m_field3c / BRIGHTNESS_GAMMA_SCALE, true);
                     m_PrefsAntiAliasing = m_PrefsAntiAliasingDisp;
+#if defined(GTA_PORT)
+                    // no antialiasing with the port's FXAA setting on is the menu's FXAA
+                    if (m_PrefsAntiAliasing <= 1 && GetFxaaSetting())
+                        m_PrefsAntiAliasing = m_PrefsAntiAliasingDisp = ANTIALIASING_FXAA_LEVEL;
+#endif
                     m_field1ade = true;
                     AudioEngine.SetMusicMasterVolume(FrontEndMenuManager.m_PrefsMusicVolume);
                     AudioEngine.SetEffectsMasterVolume(FrontEndMenuManager.m_PrefsSfxVolume);
@@ -430,11 +447,29 @@ static void ChangeFrameLimit(int32 step)
 
 #if defined(GTA_PORT)
 // The Antialiasing setting's levels (docs/linux-port.md#antialiasing, GTA_PORT): PC's, 1 (none) to
-// ANTIALIASING_MAX_LEVEL samples as far as the device has them, then the port's 8 and 16 samples where its renderer has
-// them. The menu shows a level above 1 as a number: PC's its samples less one ("1" to "3"), the port's the numbers after
-// them ("4", "5"), so no new text is needed. gta_sa.set keeps the level; PC's exe takes one above the card's highest as
-// that highest
+// ANTIALIASING_MAX_LEVEL samples as far as the device has them, shown as PC shows them (OFF, "1" to "3"); then the
+// port's 8 and 16 samples where its renderer has them, shown as "8x" and "16x"; then FXAA, shown as "FXAA": the port's
+// FXAA with the device's lowest level (1). Their texts are the same in every language, so they're written as they are,
+// with no GXT key. gta_sa.set keeps the level as PC's exe reads it (8 or 16, which it takes as its card's highest;
+// FXAA as 1): FXAA itself is the port's FXAA setting ("FXAA": settings.ini, the Windows exe's registry), which the
+// menu sets when a level is applied and reads back when gta_sa.set is loaded
 static const int32 PortAntiAliasingLevels[] = {8, 16};
+
+LONG ReadRegistryValue(const char *name, void *data, DWORD *type, DWORD size);  // osw.cpp's (osw_linux.cpp's)
+LONG WriteRegistryString(const char *name, const char *value);
+
+// the port's FXAA setting, read from the registry or written to it (render_null.cpp reads it with each level)
+static bool8 GetFxaaSetting()
+{
+    char value[16];
+    DWORD type = 0;
+    memset(value, 0, sizeof(value));
+    if (ReadRegistryValue("FXAA", value, &type, sizeof(value) - 1) != 0)
+        return false;
+    return type == 4 ? *(DWORD *)value != 0 : atoi(value) != 0;  // REG_DWORD, else REG_SZ
+}
+
+static void SetFxaaSetting(bool8 on) { WriteRegistryString("FXAA", on ? "1" : "0"); }
 
 // the levels the menu cycles through, into levels: how many
 static int32 GetAntiAliasingLevels(int32 *levels)
@@ -450,13 +485,14 @@ static int32 GetAntiAliasingLevels(int32 *levels)
         if (PortAntiAliasingLevels[i] <= maxLevels)
             levels[count++] = PortAntiAliasingLevels[i];
     }
+    levels[count++] = ANTIALIASING_FXAA_LEVEL;
     return count;
 }
 
 // the next level (step 1) or the one before (-1), wrapping; a level that isn't one of them (a .set's) steps from 1
 static void ChangeAntiAliasingLevel(int32 step)
 {
-    int32 levels[ANTIALIASING_MAX_LEVEL + sizeof(PortAntiAliasingLevels) / sizeof(PortAntiAliasingLevels[0])];
+    int32 levels[ANTIALIASING_MAX_LEVEL + sizeof(PortAntiAliasingLevels) / sizeof(PortAntiAliasingLevels[0]) + 1];
     const int32 count = GetAntiAliasingLevels(levels);
     int32 index = 0;
     for (int32 i = 0; i < count; i++)
@@ -468,19 +504,16 @@ static void ChangeAntiAliasingLevel(int32 step)
     FrontEndMenuManager.m_PrefsAntiAliasingDisp = levels[index];
 }
 
-// the number the menu shows for a level above 1 (Frontend.cpp's DrawStandardMenus)
-int32 GetAntiAliasingNumber(int32 level)
+// the text the menu shows for one of the port's levels (Frontend.cpp's DrawStandardMenus), NULL for PC's own
+const char *GetAntiAliasingText(int32 level)
 {
-    if (level <= ANTIALIASING_MAX_LEVEL)
-        return level - 1;
-    int32 number = ANTIALIASING_MAX_LEVEL - 1;
-    for (int32 i = 0; i < (int32)(sizeof(PortAntiAliasingLevels) / sizeof(PortAntiAliasingLevels[0])); i++)
-    {
-        number++;
-        if (PortAntiAliasingLevels[i] >= level)
-            break;
-    }
-    return number;
+    if (level == ANTIALIASING_FXAA_LEVEL)
+        return "FXAA";
+    if (level == 8)
+        return "8x";
+    if (level == 16)
+        return "16x";
+    return NULL;
 }
 #endif
 
@@ -646,6 +679,9 @@ bool8 CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption)
         else if (m_PrefsAntiAliasingDisp != m_PrefsAntiAliasing)
         {
             m_PrefsAntiAliasing = m_PrefsAntiAliasingDisp;
+#if defined(GTA_PORT)
+            SetFxaaSetting(m_PrefsAntiAliasing == ANTIALIASING_FXAA_LEVEL);  // before the level: it's read with it
+#endif
             RwD3D9ChangeMultiSamplingLevels(m_PrefsAntiAliasing);
             CSettings__SetCurrentVideoMode(m_PrefsResolution);
             SaveSettings();
@@ -679,6 +715,9 @@ bool8 CMenuManager::ProcessPCMenuOptions(int8 LeftRight, bool8 EnterMenuOption)
         switch (aScreens[CurrentScreen].m_aEntries[2].m_nTargetMenu)
         {
         case SCR_DISPLAY_ADVANCED:
+#if defined(GTA_PORT)
+            SetFxaaSetting(false);  // the default, off, as the level's
+#endif
             RwD3D9ChangeMultiSamplingLevels(m_PrefsAntiAliasing);
             CSettings__SetCurrentVideoMode(m_PrefsResolution);
             break;

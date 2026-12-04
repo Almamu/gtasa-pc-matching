@@ -535,13 +535,9 @@ bool MultisamplingLevelSupported(RwUInt32 levels)
 
 #if defined(GTASA_PORT_GLES2)
 // the port's FXAA (settings.ini's FXAA, the Windows exe's registry value: osw.cpp's ReadRegistryValue), read with
-// PC's level the first time the game sets one (its device selection, before RenderWare starts)
+// each level the game sets, since the menu sets it before it applies a level (Frontend_PC.cpp)
 void ReadFxaaSetting()
 {
-    static bool read;
-    if (read)
-        return;
-    read = true;
     char value[16] = "";
     DWORD type = 0;
     bool on = false;
@@ -565,8 +561,14 @@ RwUInt32 RwD3D9EngineGetMaxMultiSamplingLevels(void)
     return maxLevels;
 }
 
+// the menu's FXAA level (Frontend.h's ANTIALIASING_FXAA_LEVEL, GTA_PORT): no multisampling, with the port's FXAA,
+// which the menu's FXAA setting has on then
+static const RwUInt32 fxaaLevel = 256;
+
 void RwD3D9EngineSetMultiSamplingLevels(RwUInt32 numLevels)
 {
+    if (numLevels == fxaaLevel)
+        numLevels = 1;
     RwUInt32 maxLevels = RwD3D9EngineGetMaxMultiSamplingLevels();
     if (numLevels > maxLevels)
         numLevels = maxLevels;

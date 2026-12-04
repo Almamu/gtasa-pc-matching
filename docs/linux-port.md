@@ -469,16 +469,21 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
     targets), part of the pipeline's key, so a change makes new pipelines as they're used. Dynamic rendering has no
     render pass to make again.
   - **Port-only levels after PC's** (`GTA_PORT`, `Frontend_PC.cpp`'s `GetAntiAliasingLevels`): 8 and 16 samples, where
-    the renderer has them, follow PC's levels in the selector, shown as the next numbers ("4" for 8x, "5" for 16x), so
-    no new text: on lavapipe and llvmpipe (1, 4, 8) the entry cycles off, 1, 2, 3, 4, where "1" and "2" step down to
-    none as PC's do on a card without 2 or 3 samples. PC's own levels, their numbers and the
-    default (off) are unchanged; gta_sa.set keeps 8 or 16, which PC's exe takes as its card's highest.
-  - **FXAA** (port-only, off by default): `settings.ini`'s `FXAA=1` (the Windows exe's registry value `FXAA`),
-    `GTASA_PORT_FXAA=1` or `0` over it. Lottes' FXAA in its compact form with FXAA 3's contrast test
-    (`glue/fxaa_glsl.h`), run in the swap's pass before PC's gamma ramp (GL: the ramp's program with FXAA first, the
-    identity table when the ramp is off; Vulkan: the present pipeline's FXAA variant, in the Windows exe's SPIR-V
-    table), so it is on the whole frame, HUD included, like a driver's FXAA; the back buffer and the post effects'
-    copies never see it. Not in the menu: an entry needs text PC's GXT lacks. It can be on with any MSAA level.
+    the renderer has them, then FXAA follow PC's levels in the selector, shown as "8x", "16x" and "FXAA" (written as
+    they are, with no GXT key: the same in every language; the menu's font shows them in capitals). PC's own entries
+    stay as PC shows them (OFF, "1" to "3"): on lavapipe and llvmpipe (1, 4, 8) the entry cycles OFF, 1, 2, 3, 8x,
+    FXAA, where "1" and "2" step down to none as PC's do on a card without 2 or 3 samples. The default (OFF) is
+    unchanged. gta_sa.set keeps the level as PC's exe reads it: 8 or 16, which PC's exe takes as its card's highest,
+    and FXAA as 1.
+  - **FXAA** (port-only, off by default): the selector's FXAA (no multisampling, `Frontend.h`'s
+    `ANTIALIASING_FXAA_LEVEL`, in memory only), or `settings.ini`'s `FXAA=1` (the Windows exe's registry value `FXAA`),
+    which the menu writes when it applies a level (1 for FXAA, 0 for any other, 0 for Display Setup's defaults) and
+    reads when gta_sa.set loads (level 1 with `FXAA=1` shows FXAA). `FXAA=1` set by hand with an MSAA level keeps both.
+    `GTASA_PORT_FXAA=1` or `0` overrides it for the renderer, not the menu. Lottes' FXAA in its compact form with FXAA
+    3's contrast test (`glue/fxaa_glsl.h`), run in the swap's pass before PC's gamma ramp (GL: the ramp's program with
+    FXAA first, the identity table when the ramp is off; Vulkan: the present pipeline's FXAA variant, in the Windows
+    exe's SPIR-V table), so it is on the whole frame, HUD included, like a driver's FXAA; the back buffer and the post
+    effects' copies never see it.
   - `GTASA_PORT_MSAA=<samples>` sets the count for a test, over the menu's; the trace prints the counts the backend
     has, each back buffer's (`renderer: back buffer 800x600, 4 samples`) and FXAA's state.
   - Measured (#4941, car-close at 800x600 with the scene hook, software rendering; the hook's frame rate, two runs

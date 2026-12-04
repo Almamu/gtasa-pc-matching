@@ -301,6 +301,11 @@ enum
 
 // the anti-aliasing setting's highest level (m_PrefsAntiAliasingDisp, 1 for none), if the card has that many
 #define ANTIALIASING_MAX_LEVEL 4  // real name unknown
+#if defined(GTA_PORT)
+// the port's FXAA in the Antialiasing setting (Frontend_PC.cpp, docs/linux-port.md#antialiasing): above every sample
+// count, never in gta_sa.set; render_null.cpp takes it as no multisampling with FXAA
+#define ANTIALIASING_FXAA_LEVEL 256
+#endif
 
 // the mission packs (MPACK//MPACK<n>//MPACK.DAT, n below this), MissionPack's size
 #define NUM_MISSION_PACKS 25  // real name unknown
