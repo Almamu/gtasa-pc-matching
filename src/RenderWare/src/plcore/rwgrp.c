@@ -10,7 +10,7 @@
 
 static RwModuleInfo chunkGroupModule;
 
-static RwInt32 _rwChunkGroupFListBlockSize = 16;
+static RwInt32 _rwChunkGroupFListBlockSize = 16; /* a free list's default block size */
 static RwInt32 _rwChunkGroupFListPreallocBlocks = 1;
 static RwFreeList _rwChunkGroupFList;
 

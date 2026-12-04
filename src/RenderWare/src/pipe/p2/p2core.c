@@ -8,15 +8,15 @@
 static const char rcsid[] = "@@(#)$Id: //RenderWare/RW36Active/rwsdk/src/pipe/p2/p2core.c#1 $";
 
 /* Android's, with its values (the original's): the first of the file's .data (8e2698) */
-RwInt32 _rxHeapInitialSize = 4096;
+RwInt32 _rxHeapInitialSize = 4096; /* the pipeline heap's first size, in bytes */
 
-RwInt32 _rxPipelineMaxNodes = 64;
+RwInt32 _rxPipelineMaxNodes = 64; /* a pipeline's nodes, at most */
 
 RwBool RxPipelineInstanced = FALSE;
 
 RxHeap *_rxHeapGlobal = NULL;
 
-static RwInt32 _rxPipesFreeListBlockSize = 64;
+static RwInt32 _rxPipesFreeListBlockSize = 64; /* a free list's default block size */
 static RwInt32 _rxPipesFreeListPreallocBlocks = 1;
 static RwFreeList _rxPipesFreeList;
 
