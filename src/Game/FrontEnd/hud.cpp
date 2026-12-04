@@ -1361,8 +1361,15 @@ void CHud::DrawHelpText()
 
         if (statid == 0)
         {
+#if defined(GTA_FIXES)
+            // Fix from SilentPatch (MIT, by Silent): a help box isn't hidden while a Mission Passed text shows. PC skipped
+            // drawing it while row BIG_MESSAGE_COMPLETE (Mission Passed/Failed) had a text, though the two don't overlap
+            // (the help box sits top left), so a help box printed with a Mission Passed ran out its time unseen
+            if (!m_BigMessage[BIG_MESSAGE_5][0] && !CGarages::MessageIDString[0])
+#else
             if (!m_BigMessage[BIG_MESSAGE_COMPLETE][0] && !m_BigMessage[BIG_MESSAGE_5][0] &&
                 !CGarages::MessageIDString[0])
+#endif
             {
                 CFont::SetOrientation(FO_LEFT);
                 CFont::SetJustify(false);

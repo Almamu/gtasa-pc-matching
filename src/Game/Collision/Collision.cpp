@@ -95,6 +95,20 @@ static const float DISK_NORM_DOTPROD_LIM = 0.77f;
 // unknown: named from what it does
 #define DECOMPRESS_COL_COORD(i) ((i) / COMPRESSED_TRANSLATION_SCALE)
 
+// TestLineBox_DW's outcode bits: a point outside the box past one face, each axis's minimum then maximum. real names
+// unknown: named from what they mean there
+#define LINEBOX_OUT_MIN_X 1
+#define LINEBOX_OUT_MAX_X 2
+#define LINEBOX_OUT_MIN_Y 4
+#define LINEBOX_OUT_MAX_Y 8
+#define LINEBOX_OUT_MIN_Z 16
+#define LINEBOX_OUT_MAX_Z 32
+
+// The numbers left bare in this file (#4452) are geometry's own and Android's Collision.cpp writes them as literals
+// too: a triangle's 3 edges and vertices (the `case 3:` of a sphere within all three edges), epsilons against zero
+// divides, 1.0e24f as a squared distance farther than any hit (-1.0e8f a ratio before any), the quadratic's 4.0f, and
+// the tuning globals below, named by their variables
+
 float gLimitPrecisionOfBinarySearch = 0.001f;
 bool CCollision::bCamCollideWithVehicles = true;
 bool CCollision::bCamCollideWithObjects = true;
@@ -1024,7 +1038,8 @@ bool CCollision::TestLineBox_DW(const CColLine &line, const CBox &box)
     // An outcode per point from the differences' sign bits: a bit per box face the point is outside (bit 0: x below
     // the minimum, bit 1: above the maximum, then y and z). Both points outside one face: no hit; either inside the
     // box: a hit; otherwise the line is tested against each face it crosses. Here each sign bit is shifted down into
-    // place one at a time, with the bits already there masked out of the next difference
+    // place one at a time, with the bits already there masked out of the next difference (each mask clears
+    // the high bits the earlier signs are shifted into; p[] is d's floats in order)
     uint32 *p = (uint32 *)d;
     int32 s = (((((p[0] & 0xBFFFFFFF | p[3] >> 1) >> 1 | p[4] & 0x9FFFFFFF) >> 1 | p[1] & 0x8FFFFFFF) >> 1 |
                  p[5] & 0x87FFFFFF) >> 1 |
@@ -1040,10 +1055,10 @@ bool CCollision::TestLineBox_DW(const CColLine &line, const CBox &box)
     CVector rd = line.m_vecEnd - line.m_vecStart;
     float recip, x, y, z, r;
 
-    if (b & 3)
+    if (b & (LINEBOX_OUT_MIN_X | LINEBOX_OUT_MAX_X))
     {
         recip = 1.0f / rd.x;
-        if (b & 1)
+        if (b & LINEBOX_OUT_MIN_X)
         {
             r = -(d[1].x * recip);
             y = rd.y * r + line.m_vecStart.y;
@@ -1051,7 +1066,7 @@ bool CCollision::TestLineBox_DW(const CColLine &line, const CBox &box)
             if (y > box.m_vecMin.y && y < box.m_vecMax.y && z > box.m_vecMin.z && z < box.m_vecMax.z)
                 return true;
         }
-        if (b & 2)
+        if (b & LINEBOX_OUT_MAX_X)
         {
             r = d[0].x * recip;
             y = rd.y * r + line.m_vecStart.y;
@@ -1060,10 +1075,10 @@ bool CCollision::TestLineBox_DW(const CColLine &line, const CBox &box)
                 return true;
         }
     }
-    if (b & 12)
+    if (b & (LINEBOX_OUT_MIN_Y | LINEBOX_OUT_MAX_Y))
     {
         recip = 1.0f / rd.y;
-        if (b & 4)
+        if (b & LINEBOX_OUT_MIN_Y)
         {
             r = -(d[1].y * recip);
             x = rd.x * r + line.m_vecStart.x;
@@ -1071,7 +1086,7 @@ bool CCollision::TestLineBox_DW(const CColLine &line, const CBox &box)
             if (x > box.m_vecMin.x && x < box.m_vecMax.x && z > box.m_vecMin.z && z < box.m_vecMax.z)
                 return true;
         }
-        if (b & 8)
+        if (b & LINEBOX_OUT_MAX_Y)
         {
             r = d[0].y * recip;
             x = rd.x * r + line.m_vecStart.x;
@@ -1080,10 +1095,10 @@ bool CCollision::TestLineBox_DW(const CColLine &line, const CBox &box)
                 return true;
         }
     }
-    if (b & 48)
+    if (b & (LINEBOX_OUT_MIN_Z | LINEBOX_OUT_MAX_Z))
     {
         recip = 1.0f / rd.z;
-        if (b & 16)
+        if (b & LINEBOX_OUT_MIN_Z)
         {
             r = -(d[1].z * recip);
             x = rd.x * r + line.m_vecStart.x;
@@ -1091,7 +1106,7 @@ bool CCollision::TestLineBox_DW(const CColLine &line, const CBox &box)
             if (x > box.m_vecMin.x && x < box.m_vecMax.x && y > box.m_vecMin.y && y < box.m_vecMax.y)
                 return true;
         }
-        if (b & 32)
+        if (b & LINEBOX_OUT_MAX_Z)
         {
             r = d[0].z * recip;
             x = rd.x * r + line.m_vecStart.x;
