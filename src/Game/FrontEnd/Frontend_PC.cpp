@@ -1287,12 +1287,24 @@ void CMenuManager::SaveStatsToFile()
             case 2:
                 fprintf(fid, "%s", GxtCharToAscii(TheText.Get("FES_WEA"), 0));
                 break;
+#if defined(GTA_FIXES)
+            // Fix from SilentPatch (MIT, by Silent): stats.html's GANGS and CRIMES headings (by sndth)
+            // aren't swapped. CStats::ConstructStatLine's category 3 is the crime stats and 4 the gang stats (the
+            // stats menu's FES_CRI and FES_GAN, in that order), and PC headed 3 GANGS and 4 CRIMES
+            case 3:
+                fprintf(fid, "%s", GxtCharToAscii(TheText.Get("FES_CRI"), 0));
+                break;
+            case 4:
+                fprintf(fid, "%s", GxtCharToAscii(TheText.Get("FES_GAN"), 0));
+                break;
+#else
             case 3:
                 fprintf(fid, "%s", GxtCharToAscii(TheText.Get("FES_GAN"), 0));
                 break;
             case 4:
                 fprintf(fid, "%s", GxtCharToAscii(TheText.Get("FES_CRI"), 0));
                 break;
+#endif
             case 5:
                 fprintf(fid, "%s", GxtCharToAscii(TheText.Get("FES_ACH"), 0));
                 break;

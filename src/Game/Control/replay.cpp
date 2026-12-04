@@ -70,6 +70,10 @@
 
 #include "../Network/NetMessages.h"
 
+// The numbers left bare in this file (#4452): the anim blend deltas (100.0f, 1000.0f for an instant blend), the replay
+// text's CRGBA colour, the camera matrix's rows taken 4 floats apart (explained at the loops) and the debug sum of a
+// packet's bytes (explained at its FAKEMATCH); the unused arrays are sized as the original's bytes are
+
 // The file's .bss in the reverse of the original's order (97f668-a430b0), as the precompiled header lays out what has no
 // initialiser last defined first (decompiling.md, "The order of a file's .bss"). What the globals are isn't known, so
 // they're named from their use; the unused ones nothing refers to are only where the original has bytes nothing names.
@@ -1597,7 +1601,7 @@ void CReplay::RecordThisFrame()
         }
         i++;
     }
-    for (i = 0; i < 16; i++)
+    for (i = 0; i < MAX_NUM_BULLET_TRACES; i++)
     {
         if (CBulletTraces::aTraces[i].bIsUsed)
             MemoryNeeded += REPLAY_PACKET_BULLET_TRACE_SIZE;
@@ -1696,7 +1700,7 @@ void CReplay::RecordThisFrame()
             StorePedUpdatePacket(pPed, i);
         }
     }
-    for (i = 0; i < 16; i++)
+    for (i = 0; i < MAX_NUM_BULLET_TRACES; i++)
     {
         if (CBulletTraces::aTraces[i].bIsUsed)
         {

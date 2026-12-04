@@ -1,4 +1,8 @@
 #include "FileLoader.h"
+#if defined(GTA_FIXES)
+#include <string>
+#include <vector>
+#endif
 #include "Debug.h"
 #include "Entity.h"
 #include "Game.h"
@@ -2020,6 +2024,29 @@ void CFileLoader::Load2dEffect(const char *pLine)
 }
 
 // libGTASA's place (:2204): see LoadObjectTypes
+#if defined(GTA_FIXES)
+// Fix from SilentPatch (MIT, by Silent): the text IPLs' pickups (the fire extinguishers among them), car generators and
+// stunt jumps are read once, at the first start (LoadLevel's IPL lines), but a New Game's restart clears them all
+// (CWorld::ClearForRestart's CPickups::ReInit, CStuntJumpManager::ShutdownForRestart, and ReInitGameObjectVariables'
+// CTheCarGenerators::Init), so a New Game started from a game in progress had none of them. A load gets them back from
+// the save. LoadScene keeps their lines, and a New Game reads them again
+static std::vector<std::string> gTextIplPickupLines;
+static std::vector<std::string> gTextIplCarGeneratorLines;
+static std::vector<std::string> gTextIplStuntJumpLines;
+
+void CFileLoader::ReloadSceneEntriesForNewGame()
+{
+    size_t i;
+
+    for (i = 0; i < gTextIplPickupLines.size(); i++)
+        LoadPickup(gTextIplPickupLines[i].c_str());
+    for (i = 0; i < gTextIplCarGeneratorLines.size(); i++)
+        LoadCarGenerator(gTextIplCarGeneratorLines[i].c_str(), 0);
+    for (i = 0; i < gTextIplStuntJumpLines.size(); i++)
+        LoadStuntJump(gTextIplStuntJumpLines[i].c_str());
+}
+#endif
+
 void CFileLoader::LoadScene(const char *pFilename)
 {
     enum IPLLoadingStatus
@@ -2146,12 +2173,21 @@ void CFileLoader::LoadScene(const char *pFilename)
                     break;
                 case LOADING_PICKUPS:
                     LoadPickup(pLine);
+#if defined(GTA_FIXES)
+                    gTextIplPickupLines.push_back(pLine);
+#endif
                     break;
                 case LOADING_CARGENERATORS:
                     LoadCarGenerator(pLine, 0);
+#if defined(GTA_FIXES)
+                    gTextIplCarGeneratorLines.push_back(pLine);
+#endif
                     break;
                 case LOADING_STUNTJUMPS:
                     LoadStuntJump(pLine);
+#if defined(GTA_FIXES)
+                    gTextIplStuntJumpLines.push_back(pLine);
+#endif
                     break;
                 case LOADING_TIMECYCLEMODS:
                     LoadTimeCyclesModifier(pLine);

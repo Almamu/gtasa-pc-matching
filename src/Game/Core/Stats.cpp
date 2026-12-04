@@ -1168,7 +1168,12 @@ void CStats::BuildStatLine(char *TEXT, void *NumberPtr, Int32 bNumberIsFloat, vo
                     // sit at :45, which only a one-column macro puts together (r15c, conversion/multiply/inum1:
                     // `(Int32)(inum1 * 0.4536f)` :42/:49/:43, `(Int32)(0.4536f * inum1)` :42/:51/:53). Android's
                     // order, as before #3889.
-#if defined(GTA_PORT)
+#if defined(GTA_FIXES)
+                    // Fix from SilentPatch (MIT, by Silent): the weight in kg shows as a whole number. PC passed
+                    // %d the product, a double, so it showed the double's low dword: 0 or a multiple of 2^29 (the
+                    // ports' branch below shows the same). %.0f shows the product rounded, as meant
+                    sprintf(gString2, "%.0fkgs", inum1 * 0.4536f);
+#elif defined(GTA_PORT)
                 {
                     // the ports (#4670): the original's %d is given a double. On i386 it reads the double's low dword
                     // from the stack, which is what PC shows (its x87 rounds the product to float: D3D9 sets single
@@ -1198,7 +1203,13 @@ void CStats::BuildStatLine(char *TEXT, void *NumberPtr, Int32 bNumberIsFloat, vo
                 break;
             case NUMBER_IS_FEET:
                 fnum1 = *(float *)NumberPtr;
+#if defined(GTA_FIXES)
+                // Fix from SilentPatch (MIT, by Silent): metres to feet by a foot's real length, 0.3048 m; PC took
+                // 0.3 m, which made every distance in feet 1.6% too long
+                sprintf(gString2, "%.2fft", fnum1 / 0.3048f);
+#else
                 sprintf(gString2, "%.2fft", fnum1 / 0.3f);
+#endif
                 break;
             case NUMBER_IS_MILES:
                 fnum1 = *(float *)NumberPtr;

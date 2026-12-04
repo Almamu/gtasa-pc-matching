@@ -15,6 +15,11 @@
 #include <stdlib.h>
 #include <windows.h>
 
+// The numbers left bare in this file (#4452) are Android's literals too: percentages out of 100.0f, alpha out of 255
+// (the fades and the loading tune's volume follow it), seconds as RsTimer's milliseconds / 1000.0f, the white
+// rectangle's 5 pixels past each screen edge, and the message and texture name buffers' sizes; loadingscreen.h names
+// the screen's own values (LOADING_*, NUM_*_SPLASHES)
+
 CSprite2d CLoadingScreen::m_aSplashes[NUM_LOADING_SPLASHES];
 float CLoadingScreen::m_timeSinceLastScreen;
 bool CLoadingScreen::m_bReadyToDelete;
