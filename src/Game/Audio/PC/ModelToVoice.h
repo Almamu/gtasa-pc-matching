@@ -4,8 +4,12 @@
 
 #include "../../Core/dma.h"
 
-extern char gSpecialPedVoiceNameLookup[45][20];
-extern Int16 gSpecialPedVoiceLookup[45][3];
+// the special peds with voices of their own (gSpecialPedVoiceNameLookup's names, gSpecialPedVoiceLookup's voices),
+// and the longest name with its terminator. Real names unknown: Android has the literals
+#define NUM_SPECIAL_PED_VOICES 45  // real name unknown
+#define SPECIAL_PED_VOICE_NAME_LENGTH 20  // real name unknown
+extern char gSpecialPedVoiceNameLookup[NUM_SPECIAL_PED_VOICES][SPECIAL_PED_VOICE_NAME_LENGTH];
+extern Int16 gSpecialPedVoiceLookup[NUM_SPECIAL_PED_VOICES][3];
 extern short gModelVoiceLookup[1][5];
 // gSpeechContextLookup's rows: the global context, then its context for each speech ped type (column m_PedType + 1),
 // then how long (ms) before it can be said again. Real name unknown: Android has the literal

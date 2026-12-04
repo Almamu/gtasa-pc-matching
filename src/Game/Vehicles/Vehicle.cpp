@@ -1848,7 +1848,16 @@ void CVehicle::SetDriver(CPed *pPed)
 
 void CVehicle::RemoveDriver(bool bDontTurnOffEngine)
 {
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): a wrecked vehicle stays wrecked when its driver leaves. PC sets it
+    // abandoned whatever its status, so a driver getting out of a car that's blowing up (or dragged out of a wreck)
+    // brought it back from STATUS_WRECKED with no health, and it blew up a second time. The callers that set
+    // STATUS_ABANDONED again after this, and CTaskComplexCarSlowBeDraggedOut's status change, are fixed with it
+    if (GetStatus() != STATUS_WRECKED)
+        SetStatus(STATUS_ABANDONED);
+#else
     SetStatus(STATUS_ABANDONED);
+#endif
     if (!bDontTurnOffEngine)
     {
         if (pDriver == NULL || !pDriver->IsPlayer())

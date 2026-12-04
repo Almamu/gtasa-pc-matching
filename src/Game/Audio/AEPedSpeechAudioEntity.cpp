@@ -41,6 +41,13 @@
 // ModelToVoice's tables, from the original's data
 #include "AEPedSpeechAudioEntityData.inl"
 
+// The numbers left bare in this file (#4452) are Android's literals too, with no name known: random ranges (the
+// conversation types 1-10, of which 1-4 have three exchanges, 5-8 two and 9-10 one; the first next-play times, 3 to
+// 7 s), the busy tests (every 64th frame for chat, more than 15 models requested), the moods' wanted level and the
+// 3 minutes after a mission pass, the talking face's 2800 ms, 255 as a lookup's "no sound" and the pedless entity's
+// 60 m (3600.0f squared), volume and roll-off. Positional subscripts follow s_Conversation's rows and
+// aSpeechContextVolumeOffsets' entries, listed at their definitions
+
 // The file's .bss, defined last to first, as the original has it (b613d0-b61c50).
 // the CJ strains' loud ends, which nothing writes, so they're 0 as on Android
 float PAIN_CJ_STRAIN_EXHALE_VOLUME_OFFSET_FAT;
@@ -188,7 +195,7 @@ Int16 CAEPedSpeechAudioEntity::AddSayEvent(tAudioEvent AudioEvent, Int16 GlobalS
 
     CVector RelativePosition;
     RelativePosition = m_pGameEntity->GetPosition() - TheCamera.GetPosition();
-    if (RelativePosition.MagnitudeSqr() > 1600.0f)
+    if (RelativePosition.MagnitudeSqr() > PED_SPEECH_MAX_DIST_SQR)
         return -1;
 
     if (m_PedType == PED_TYPE_PLAYER)
@@ -671,7 +678,7 @@ void CAEPedSpeechAudioEntity::Initialise(CEntity *pPed)
     m_LastUsedGlobalSpeechContext = -1;
     m_bFemale = false;
 
-    for (i = 0; i < 19; i++)
+    for (i = 0; i < PED_SPEECH_NUM_PAIN_CONTEXTS; i++)
         m_NextTimeCanSayPain[i] = 0;
 
     m_bPlayingSpeech = false;
@@ -791,13 +798,13 @@ Bool8 CAEPedSpeechAudioEntity::GetVoiceAndTypeForSpecialPed(uint32 HashKey)
 {
     Int16 i;
 
-    for (i = 0; i < 45; i++)
+    for (i = 0; i < NUM_SPECIAL_PED_VOICES; i++)
     {
         if (CKeyGen::GetUppercaseKey(gSpecialPedVoiceNameLookup[i]) == HashKey)
             break;
     }
 
-    if (i == 45)
+    if (i == NUM_SPECIAL_PED_VOICES)
         return false;
 
     Int16 nVoice = gSpecialPedVoiceLookup[i][0];
@@ -1290,7 +1297,7 @@ void CAEPedlessSpeechAudioEntity::Initialise()
     m_fEventVolume = AE_VOLUME_SILENT;
     m_LastUsedGlobalSpeechContext = -1;
 
-    for (i = 0; i < 19; i++)
+    for (i = 0; i < PED_SPEECH_NUM_PAIN_CONTEXTS; i++)
         m_NextTimeCanSayPain[i] = 0;
 
     m_bPlayingSpeech = false;
@@ -1453,11 +1460,11 @@ Bool8 CAEPedSpeechAudioEntity::RequestPedConversation(CPed *pPed1, CPed *pPed2)
         return false;
 
     RelativePosition = pPed1->GetPosition() - TheCamera.GetPosition();
-    if (RelativePosition.MagnitudeSqr() > 1600.0f)
+    if (RelativePosition.MagnitudeSqr() > PED_SPEECH_MAX_DIST_SQR)
         return false;
 
     RelativePosition = pPed2->GetPosition() - TheCamera.GetPosition();
-    if (RelativePosition.MagnitudeSqr() > 1600.0f)
+    if (RelativePosition.MagnitudeSqr() > PED_SPEECH_MAX_DIST_SQR)
         return false;
 
     if (!ReservePedConversationSpeechSlots())
@@ -1901,9 +1908,9 @@ Int16 CAEPedSpeechAudioEntity::GetSoundAndBankIDs(Int16 GlobalSpeechContext, Int
         }
     }
 
-    Int16 RandomSoundID[20][2];
+    Int16 RandomSoundID[PED_SPEECH_MAX_PHRASE_TRIES][2];
     Int16 nFirstTry = CAEAudioUtility::GetRandomNumberInRange(0, LastID - FirstID);
-    Int16 nMaxTries = MIN(LastID + 1 - FirstID, 20);
+    Int16 nMaxTries = MIN(LastID + 1 - FirstID, PED_SPEECH_MAX_PHRASE_TRIES);
     Int16 nOldestPhraseAge;
     Int16 nOldestPhrase;
 
@@ -1911,7 +1918,7 @@ Int16 CAEPedSpeechAudioEntity::GetSoundAndBankIDs(Int16 GlobalSpeechContext, Int
     // (s_PhraseMemory, newest first); if every one tried is, take the one said longest ago.
     RepeatedPhrase = 0;
     Try = 0;
-    while (Try < nMaxTries && RepeatedPhrase != 150)
+    while (Try < nMaxTries && RepeatedPhrase != PED_SPEECH_PHRASE_MEMORY_SIZE)
     {
         m_SoundID = FirstID + (Try + nFirstTry) % (LastID + 1 - FirstID);
         RandomSoundID[Try][0] = m_SoundID;
@@ -1927,7 +1934,7 @@ Int16 CAEPedSpeechAudioEntity::GetSoundAndBankIDs(Int16 GlobalSpeechContext, Int
         Try++;
     }
 
-    if (Try == nMaxTries && RepeatedPhrase != 150)
+    if (Try == nMaxTries && RepeatedPhrase != PED_SPEECH_PHRASE_MEMORY_SIZE)
     {
         nOldestPhrase = RandomSoundID[0][0];
         nOldestPhraseAge = 0;
@@ -1942,7 +1949,7 @@ Int16 CAEPedSpeechAudioEntity::GetSoundAndBankIDs(Int16 GlobalSpeechContext, Int
         m_SoundID = nOldestPhrase;
     }
 
-    for (Int16 i = 149; i > 0; i--)
+    for (Int16 i = PED_SPEECH_PHRASE_MEMORY_SIZE - 1; i > 0; i--)
     {
         s_PhraseMemory[i][0] = s_PhraseMemory[i - 1][0];
         s_PhraseMemory[i][1] = s_PhraseMemory[i - 1][1];
