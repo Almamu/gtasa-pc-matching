@@ -2731,6 +2731,10 @@ void CAutomobile::ReduceHornCounter()
     }
 }
 
+#if defined(GTA_FIXES)
+#define WATER_DRAG_FRAME_TIME_STEP 2.0f  // PC's 25 fps frame in time steps (#4956)
+#endif
+
 // PC computes the splash colour and throws it away, so only the three CTimeCycle calls and the rand are left. Its frame
 // follows the EH alias rule (docs/decompiling.md#exception-handlings-aliases): the last block in source order that
 // declares an address-taken local gives every call outside an EH state its alias. With GetSpeed's result ($T) in the
@@ -2787,6 +2791,30 @@ void CAutomobile::ProcessBuoyancy()
         {
             m_vecMoveSpeed *= fPow;
             m_vecTurnSpeed *= fPow;
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). The water's drag
+            // above is per time step, but it damps a speed that already has this frame's gravity in it and not yet
+            // its buoyancy (added below): over a long frame it takes a share of the frame's gravity off, about a
+            // tenth at 25 fps, and less the faster the frame rate. So a car in the water floats lower and goes
+            // under sooner at high rates (an Infernus is 3 m under at 21.9 s at 25 fps, 18.6 s at 140 and 17.9 s
+            // uncapped), and once under it sinks at 0.77 m/s at 25 fps, 1.36 m/s at 140 and 1.47 uncapped. Here the
+            // vertical speed is put where 25 fps's frames (WATER_DRAG_FRAME_TIME_STEP of time step each: gravity,
+            // this drag, then the buoyancy) would take it over this time step: the change those frames settle
+            // towards, to the share of it this step's drag gives, in place of this step's gravity and buoyancy as
+            // PC orders them. At 25 fps the correction is 0
+            {
+                float fDragBase = CMaths::Max(0.5f, 1.0f - 0.05f * fBuoyancyFraction);
+                float fFrameDrag = CMaths::Pow(fDragBase, WATER_DRAG_FRAME_TIME_STEP);
+                float fTimeStep = CTimer::GetTimeStep();
+                // the buoyancy's speed change a time step, as gravity's is PHYSICAL_GRAVITY
+                float fBuoyancyPerTimeStep = BuoyancyForce.z / (m_fMass * MAX(0.01f, fTimeStep));
+                float fFrameShare =
+                    fFrameDrag < 0.9999f ? (1.0f - fPow) / (1.0f - fFrameDrag) : fTimeStep / WATER_DRAG_FRAME_TIME_STEP;
+                m_vecMoveSpeed.z +=
+                    WATER_DRAG_FRAME_TIME_STEP * (fBuoyancyPerTimeStep - PHYSICAL_GRAVITY * fFrameDrag) * fFrameShare -
+                    (fBuoyancyPerTimeStep - PHYSICAL_GRAVITY * fPow) * fTimeStep;
+            }
+#endif
         }
 
         bool bDoBigHeliSplash = false;
