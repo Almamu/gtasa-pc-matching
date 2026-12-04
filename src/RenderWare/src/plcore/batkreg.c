@@ -14,7 +14,7 @@ static RwFreeList *toolkitRegEntries;
 static RwPluginRegistry **toolkitNonFLRegList = NULL;
 static RwUInt32 numRegToolkits = 0;
 
-static RwInt32 _rwPluginRegFreeListBlockSize = 64;
+static RwInt32 _rwPluginRegFreeListBlockSize = 64; /* a free list's default block size */
 static RwInt32 _rwPluginRegListPreallocBlocks = 1;
 
 static void rwDestroyEntry(void *object, void *freelist);

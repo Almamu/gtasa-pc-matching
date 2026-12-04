@@ -232,8 +232,16 @@ On the user's Mac (arm64, the [Metal](#metal) build), with no code change needed
   pad's virtual game controller as pad 0 with PC's PlayStation 2 layout (16 buttons, axes 0x27), and its button lines
   reach the game. No real controller was plugged into the Mac; one is for #4666.
 - **Not tried** (they need someone at the Mac): real typing and Cmd+Q, the mouse (SDL's relative mode, as on Linux),
-  a real controller, full screen on the display. Left for #4666. The front end didn't take the virtual pad's south
-  button (cross) as Return in one try; not looked into yet.
+  a real controller, full screen on the display. Left for #4666.
+- **The test pad's cross in the front end** (#4666): mac1's one try with the virtual pad's south button (cross) didn't
+  get past the menu while Return keys did. The mapping is right: SDL's mapping of the virtual pad on macOS
+  (`a:b0,b:b1,x:b2,...`) is the same as on Linux, its south button is DirectInput's button 2, and
+  `UpdateJoyInConfigMenus_ButtonDown` makes that cross. It was focus: SDL drops a pad's button presses while none of
+  the app's windows has keyboard focus (the hint `SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS` is off by default), and the
+  Mac's screen was locked. A test with a hidden window and no focus read no presses, and read them with the hint on.
+  With the screen unlocked, the game's window took focus and three crosses went from the menu into a new game
+  (state 9). The test pads now turn the hint on, since the test pad's `key` lines are pushed as events and arrive
+  either way. Players keep SDL's default, which is PC's behaviour (`DISCL_FOREGROUND` pads).
 
 ### Checks without a person (#4666)
 
@@ -299,6 +307,18 @@ game files: the SDK headers (RenderWare, EAX 4.0, DirectX) come from the public 
   and the user folder must have been made. Each start is limited to 60 s. The first run's start hung with no output until it was cancelled:
   sdl2-compat runs before `main` and, most likely, showed its can't-find-SDL3 alert. It looks for `libSDL3.dylib`,
   and with the bundle's link of that name the next run's starts ended at once.
+- A **Metal render check** after the `.app`'s checks (#4664): `GTASA_PORT_RENDER_CHECK=1` makes the window with its
+  Metal layer as the renderer does, takes the system's device, clears and presents one frame and reads back a cleared
+  texture (`platform/render_check_metal.mm`), then exits before the data folder is looked for. Exit status 2 means
+  the machine has no Metal device: the step passes with a notice saying it was skipped. Both runners have one,
+  `Apple Paravirtual device` (unified memory on `macos-15`, discrete on `macos-15-intel`), and draw 640x480 with the
+  cleared texture reading `00ff00`. With `GTASA_PORT_RENDER_CHECK_MODES` (set in CI) the window then goes to full
+  screen and back to an 800x600 window, as the game's mode changes do (`PortWindowSetVideoMode`), a frame presented in
+  each, with the window's and the drawable's sizes checked: full screen 1024x768 on `macos-15` and 1920x1080 on
+  `macos-15-intel` (each runner's desktop), then 800x600, the drawable each time the window's pixels (scale 1 on the
+  runners). The `universal` job checks both slices the same way, the x86_64 one under Rosetta, without the modes.
+  On the user's Mac (M4 Pro, screen locked): `Metal device Apple M4 Pro (unified memory)`, `drawable 1280x960, command
+  buffer completed, cleared texture reads 00ff00`, `ok`.
 - `universal`: the two joined, checked with `lipo` and `codesign`, started the same way, the x86_64 slice under
   Rosetta (the `macos-15` runner has it).
 - The first green run: https://github.com/Almamu/gtasa-pc-matching/actions/runs/46532031362 (arm64 in 2 min,

@@ -46,6 +46,10 @@
 // LittleTest
 #include "../Core/Pad.h"
 
+// The numbers left bare in this file (#4452) are the shadow volumes' geometry: a triangle's 3 corners and 3 edges, a
+// quad's 6 vertices (two triangles) and its 4 corners as subscripts, and the colours' components and alphas, written as
+// literals by Android too.
+
 // The stencil shadows' constants, here with CStencilShadowObject, which only this file knows (StencilShadows.h, which
 // this file doesn't include, only declares what other units call). All PC only, so all names are made up
 // the shadow objects, and their m_nType: a building's or object's shadow, or a vehicle's
