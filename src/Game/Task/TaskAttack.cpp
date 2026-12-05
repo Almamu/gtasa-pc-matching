@@ -1586,8 +1586,8 @@ bool CTaskSimpleFightingControl::ProcessPed(CPed *pPed)
 #if defined(GTA_FIXES)
     // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). Between its attacks a melee
     // ped draws the chance of starting a 0.5-2 s block (2 in 100 at the default shoot rate) every frame, so the faster
-    // the frame rate the more it blocks: an unarmed ped fighting CJ asked to block for 36% of the time at 25 fps, 85%
-    // at 300 and 99% uncapped. Here the chance is drawn once every 40 ms of the game clock, PC's frame at its 25 fps
+    // the frame rate the more it blocks: an unarmed ped fighting CJ asked to block for 39% of the time at 25 fps, 86%
+    // at 300 and 98% uncapped. Here the chance is drawn once every 40 ms of the game clock, PC's frame at its 25 fps
     // (and CalcMoveCommand's shuffle and side step chances the same)
     else if (m_pTargetEntity->GetIsTypePed() && m_nBlockCounter == 0 &&
              CTimer::GetTimeInMilliseconds() / FIGHT_CONTROL_ROLL_FRAME_MS !=
