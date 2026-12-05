@@ -149,6 +149,9 @@ uint32 LookAroundCamCounter; // real name unknown: named from its use in CReplay
 #if defined(GTA_FIXES)
 // the time steps left before the look-around camera goes back (#4956): LookAroundCamCounter stays non-zero until then
 static float LookAroundCamTimeLeft;
+// whether ProcessLookAroundCam has taken this frame's mouse movement and time step (#4956): a playback frame that plays
+// more than one recorded frame (Update) runs it once for each, and only the first of them takes them
+static bool bLookAroundCamFrameTaken;
 #endif
 // real name unknown: named from its use in CReplay::FinishPlayback (was unk_97facc)
 bool bLoadSceneAfterPlayback;  // TriggerPlayback asks FinishPlayback to load the scene at the three floats below
@@ -1213,6 +1216,14 @@ void CReplay::ProcessLookAroundCam()
         CVector Right;
         float MouseX = CPad::GetPad(0)->GetAmountMouseMoved().x * REPLAY_LOOK_AROUND_MOUSE_SCALE;
         float MouseY = CPad::GetPad(0)->GetAmountMouseMoved().y * REPLAY_LOOK_AROUND_MOUSE_SCALE;
+#if defined(GTA_FIXES)
+        // the frame's mouse movement turns the camera once, however many recorded frames the frame plays (#4956)
+        if (bLookAroundCamFrameTaken)
+        {
+            MouseX = 0.0f;
+            MouseY = 0.0f;
+        }
+#endif
         if (ABS(MouseX) > REPLAY_LOOK_AROUND_MOUSE_THRESHOLD || ABS(MouseY) > REPLAY_LOOK_AROUND_MOUSE_THRESHOLD)
         {
             if (LookAroundCamCounter == 0)
@@ -1239,7 +1250,8 @@ void CReplay::ProcessLookAroundCam()
             // 300, where it snaps back between two movements of the mouse. Here the 60 are frames of PC's 25 fps,
             // counted in time steps (the game clock in a replay is the recording's, the time step the real frame's),
             // so it stays 2.4 s at every rate; at 25 fps nothing changes
-            LookAroundCamTimeLeft -= CTimer::GetTimeStep();
+            if (!bLookAroundCamFrameTaken)
+                LookAroundCamTimeLeft -= CTimer::GetTimeStep();
             if (LookAroundCamTimeLeft <= 0.0f)
                 LookAroundCamCounter = 0;
 #else
@@ -1317,6 +1329,9 @@ void CReplay::ProcessLookAroundCam()
             RwFrameOrthoNormalize(pFrame);
         }
     }
+#if defined(GTA_FIXES)
+    bLookAroundCamFrameTaken = true;
+#endif
     RwCameraSetNearClipPlane(Scene.camera, REPLAY_NEAR_CLIP_PLANE);
     if (LookAroundCamCounter)
     {
@@ -2175,6 +2190,7 @@ void CReplay::Update()
         // frame's time, and plays every recorded frame that clock has passed: none in a frame shorter than the
         // recording's, more than one in a longer. Where the playback's frames are the recording's (25 fps) nothing
         // changes
+        bLookAroundCamFrameTaken = false;  // a new frame's mouse movement and time step
         if (!bPlaybackClockStarted)
         {
             bPlaybackClockStarted = true;
