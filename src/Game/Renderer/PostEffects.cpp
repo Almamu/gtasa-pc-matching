@@ -203,6 +203,11 @@ static float gfFogRadius = 0.0f;
 // The float literals left bare in this file are tuning (forces, speeds, distances, times, scales) and arithmetic, most
 // used once with no meaning beyond it. Android's PostEffects.cpp has 64 of their 64 values as literals too, and no name
 // is known for them, so they stay numbers (#4452).
+// Its ints are Android's literals too: the members' starting strengths, alphas, hours and offsets (named where they're
+// defined), colour channels with full alpha and the colour lifts clamped to 255 (night and infrared vision's 64 grey,
+// the water's 184, the night vision's 8 a pass), the heat haze types' settings, the grain's reseed every 100 pixels,
+// the infrared's 4 passes, a 16-bit camera raster having no stencil, and the temp buffers' 6 indices and 4 vertices a
+// quad
 
 // inlined into SetupBackBufferVertex, its one caller; its own copy (700c90) sits among the file's inline copies, so the
 // original probably defined it in the class
@@ -294,11 +299,12 @@ void CPostEffects::Initialise()
 {
     SetupBackBufferVertex();
     // 32 bits a pixel: each of the 4 bytes gets its own random value
-    m_pGrainRaster = RwRasterCreate(GRAIN_RASTER_SIZE, GRAIN_RASTER_SIZE, 32, rwRASTERTYPETEXTURE | rwRASTERFORMAT8888);
+    m_pGrainRaster = RwRasterCreate(GRAIN_RASTER_SIZE, GRAIN_RASTER_SIZE, GRAIN_RASTER_DEPTH,
+                                    rwRASTERTYPETEXTURE | rwRASTERFORMAT8888);
     if (m_pGrainRaster)
     {
         RwUInt8 *pPixels = RwRasterLock(m_pGrainRaster, 0, rwRASTERLOCKWRITE);
-        for (Int32 i = 0; i < GRAIN_RASTER_SIZE * GRAIN_RASTER_SIZE * 4; i += 4)
+        for (Int32 i = 0; i < GRAIN_RASTER_SIZE * GRAIN_RASTER_SIZE * GRAIN_PIXEL_BYTES; i += GRAIN_PIXEL_BYTES)
             pPixels[i] = pPixels[i + 1] = pPixels[i + 2] = pPixels[i + 3] = rand();
         RwRasterUnlock(m_pGrainRaster);
     }
@@ -481,7 +487,7 @@ void CPostEffects::DrawQuad(RwReal xPos, RwReal yPos, RwReal xSize, RwReal ySize
     RwIm2DVertexSetScreenZ(&ms_imf.quad[3], ms_imf.screenZ);
     RwIm2DVertexSetIntRGBA(&ms_imf.quad[3], r, g, b, a);
 
-    RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRISTRIP, ms_imf.quad, 4);
+    RwIm2DRenderPrimitive_BUGFIX(rwPRIMTYPETRISTRIP, ms_imf.quad, PE_QUAD_NUM_VERTICES);
 }
 
 void CPostEffects::DrawQuadSetUVs(RwReal u1, RwReal v1, RwReal u2, RwReal v2, RwReal u3, RwReal v3, RwReal u4,
@@ -1855,7 +1861,7 @@ void CPostEffects::Grain(int32 strengthMask, bool update)
         RwUInt32 count = 0;
         srand((unsigned int)(time(NULL) + CTimer::GetTimeInMilliseconds()));
         srand(CTimer::GetCurrentTimeInMilleseconds());
-        for (Int32 i = 0; i < GRAIN_RASTER_SIZE * GRAIN_RASTER_SIZE * 4; i += 4)
+        for (Int32 i = 0; i < GRAIN_RASTER_SIZE * GRAIN_RASTER_SIZE * GRAIN_PIXEL_BYTES; i += GRAIN_PIXEL_BYTES)
         {
             if (++count >= 100)
             {
