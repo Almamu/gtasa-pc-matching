@@ -44,6 +44,14 @@
 #include <stdio.h>
 #include "../Core/ModelIds.h"
 
+// The numbers left bare in this file (#4452) are Android's literals too: CRGBA colours and full alphas (255), the
+// shapes the comments at their functions explain (DrawRadarMask's corners, ShowRadarTraceWithHeight's arrows,
+// ClipRadarPoly's quads and the radar's corners as -1 to 1), CalculateBlipAlpha's fade (by 255 over 6 radar units, to
+// no lower than 70), ShowRadarMarker's 1.4f arms, the 3D marker cones' sizes and heights over a vehicle, a ped or an
+// object, the plane's horizon box (1000 to each side, its pitch in degrees), the north sprite's square root of 2 (past
+// the corner, so LimitRadarPoint brings it to the edge), the searchlight circle's 0.6f, the runway sprite's quarter
+// turn and FLASH_EVERY_N_FRAME's argument; airstrip_table is data
+
 // in the reverse of the original's .bss order (ba8300-ba86bb), as the precompiled header lays out the last defined
 // first
 UInt16 CRadar::MapLegendCounter;
@@ -1572,8 +1580,8 @@ void CRadar::SetMapCentreToPlayerCoords()
     TransformRealWorldPointToRadarSpace(radarPt, CVector2D(playerPosn));
     LimitRadarPoint(radarPt);
 
-    x = 320.0f - radarPt.x * FrontEndMenuManager.NEW_MAP_SCALE;
-    y = radarPt.y * FrontEndMenuManager.NEW_MAP_SCALE + 224.0f;
+    x = DEFAULT_HUD_WIDTH / 2.0f - radarPt.x * FrontEndMenuManager.NEW_MAP_SCALE;
+    y = radarPt.y * FrontEndMenuManager.NEW_MAP_SCALE + DEFAULT_HUD_HEIGHT / 2.0f;
 
     FrontEndMenuManager.m_field70 = playerPosn.x;
     FrontEndMenuManager.m_field74 = playerPosn.y;
@@ -1877,13 +1885,13 @@ void CRadar::DrawRadarGangOverlay(bool bFullMap)
                     if (!FrontEndMenuManager.DisplayingMap)
                     {
                         FlashingAlpha =
-                            CTheZones::ZoneInfoArray[ZoneInfoI].RadarAlpha * ((CMaths::Sin((CTimer::m_snTimeInMilliseconds & 1023) * (TWOPI / 1024.0f)) + 1.0f) * 0.5f);
+                            CTheZones::ZoneInfoArray[ZoneInfoI].RadarAlpha * ((CMaths::Sin((CTimer::m_snTimeInMilliseconds & (RADAR_ZONE_FLASH_PERIOD - 1)) * (TWOPI / RADAR_ZONE_FLASH_PERIOD)) + 1.0f) * 0.5f);
                     }
                     else
                     {
                         FlashingAlpha =
                             CTheZones::ZoneInfoArray[ZoneInfoI].RadarAlpha *
-                            ((CMaths::Sin((CTimer::m_snTimeInMillisecondsPauseMode & 1023) * (TWOPI / 1024.0f)) + 1.0f) * 0.5f);
+                            ((CMaths::Sin((CTimer::m_snTimeInMillisecondsPauseMode & (RADAR_ZONE_FLASH_PERIOD - 1)) * (TWOPI / RADAR_ZONE_FLASH_PERIOD)) + 1.0f) * 0.5f);
                     }
                     DrawAreaOnRadar(rect,
                                     CRGBA(CTheZones::ZoneInfoArray[ZoneInfoI].RadarRed,
@@ -1903,8 +1911,8 @@ void CRadar::DrawRadarMap()
     DrawRadarMask();
 
     CVector2D posn;
-    posn.x = vec2DRadarOrigin.x + 3000.0f;
-    posn.y = vec2DRadarOrigin.y + 3000.0f;
+    posn.x = vec2DRadarOrigin.x + RADAR_MAP_HALF_WIDTH;
+    posn.y = vec2DRadarOrigin.y + RADAR_MAP_HALF_WIDTH;
 
     int32 tileX = CMaths::Floor(posn.x / RADAR_TILE_SIZE);
     int32 tileY = CMaths::Ceil((RADAR_NUM_TILES - 1) - posn.y / RADAR_TILE_SIZE);
@@ -1971,7 +1979,7 @@ void CRadar::DrawMap()
         if (FindPlayerVehicle() && FindPlayerVehicle()->GetVehicleType() == VEHICLE_TYPE_PLANE &&
             FindPlayerVehicle()->GetModelIndex() != MODEL_VORTEX)
         {
-            speed = FindPlayerVehicle()->GetPosition().z / 200.0f;
+            speed = FindPlayerVehicle()->GetPosition().z / RADAR_PLANE_HEIGHT_FOR_ZOOM;
             if (speed < RADAR_ZOOM_OUT_START)
                 m_radarRange = RADAR_PLANE_MIN_RANGE;
             else if (speed < RADAR_ZOOM_OUT_END)
@@ -2047,9 +2055,9 @@ void CRadar::DrawCoordBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
         if (CTheScripts::DbgFlag)
         {
             ShowRadarMarker(p_RadarTrace->position, BlipColour, p_RadarTrace->fBlipMarkerScale);
-            p_RadarTrace->fBlipMarkerScale -= 0.1f;
+            p_RadarTrace->fBlipMarkerScale -= BLIP_MARKER_SCALE_STEP;
             if (p_RadarTrace->fBlipMarkerScale < 1.0f)
-                p_RadarTrace->fBlipMarkerScale = 5.0f;
+                p_RadarTrace->fBlipMarkerScale = BLIP_MARKER_SCALE_MAX;
         }
     }
 
@@ -2092,9 +2100,9 @@ void CRadar::DrawCoordBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
             CVector vec2Pheight = FindPlayerCentreOfWorldForMap(0);
             float ph = vec2Pheight.z;
 
-            if (ph < bh - 2.0f)
+            if (ph < bh - BLIP_HIGHER_MARGIN)
                 newBlipHeight = BLIP_HEIGHER_THAN_PLAYER;
-            else if (ph > bh + 4.0f)
+            else if (ph > bh + BLIP_LOWER_MARGIN)
                 newBlipHeight = BLIP_LOWER_THAN_PLAYER;
             else
                 newBlipHeight = BLIP_LEVEL_TO_PLAYER;
@@ -2260,9 +2268,9 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
             if (CTheScripts::DbgFlag)
             {
                 ShowRadarMarker(WorldPosition, nEntColour, ms_RadarTrace[BlipIndex].fBlipMarkerScale);
-                ms_RadarTrace[BlipIndex].fBlipMarkerScale -= 0.1f;
+                ms_RadarTrace[BlipIndex].fBlipMarkerScale -= BLIP_MARKER_SCALE_STEP;
                 if (ms_RadarTrace[BlipIndex].fBlipMarkerScale < 1.0f)
-                    ms_RadarTrace[BlipIndex].fBlipMarkerScale = 5.0f;
+                    ms_RadarTrace[BlipIndex].fBlipMarkerScale = BLIP_MARKER_SCALE_MAX;
             }
         }
 
@@ -2300,13 +2308,13 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
                     CVector vec2Pheight = FindPlayerCentreOfWorldForMap(0);
                     float ph = vec2Pheight.z;
 
-                    if (ph < bh - 2.0f)
+                    if (ph < bh - BLIP_HIGHER_MARGIN)
                     {
                         if (CTheScripts::RadarShowBlipOnAllLevels)
                             ShowRadarTraceWithHeight(screenPt.x, screenPt.y, ms_RadarTrace[BlipIndex].nBlipScale,
                                                      nEntColour >> 24, nEntColour >> 16, nEntColour >> 8, nEntColour, BLIP_HEIGHER_THAN_PLAYER);
                     }
-                    else if (ph > bh + 4.0f)
+                    else if (ph > bh + BLIP_LOWER_MARGIN)
                     {
                         if (CTheScripts::RadarShowBlipOnAllLevels)
                             ShowRadarTraceWithHeight(screenPt.x, screenPt.y, ms_RadarTrace[BlipIndex].nBlipScale,
@@ -2399,9 +2407,9 @@ void CRadar::DrawEntityBlip(int32 BlipIndex, bool8 bDrawSpriteBlip)
                         CVector vec2Pheight = FindPlayerCentreOfWorldForMap(0);
                         float ph = vec2Pheight.z;
 
-                        if (ph < bh - 2.0f)
+                        if (ph < bh - BLIP_HIGHER_MARGIN)
                             newBlipHeight = BLIP_HEIGHER_THAN_PLAYER;
-                        else if (ph > bh + 4.0f)
+                        else if (ph > bh + BLIP_LOWER_MARGIN)
                             newBlipHeight = BLIP_LOWER_THAN_PLAYER;
                         else
                             newBlipHeight = BLIP_LEVEL_TO_PLAYER;
@@ -2555,10 +2563,10 @@ void CRadar::DrawBlips()
     float PlayerHeading;
     int32 nTrace;
 
-    Int32 top = SCALE_HUD_Y(60.0f);
-    Int32 bottom = HUD_BOTTOM_Y(60.0f);
-    Int32 left = SCALE_HUD_X(60.0f);
-    Int32 right = HUD_RIGHT_X(60.0f);
+    Int32 top = SCALE_HUD_Y(MAP_CURSOR_MOUSE_MARGIN);
+    Int32 bottom = HUD_BOTTOM_Y(MAP_CURSOR_MOUSE_MARGIN);
+    Int32 left = SCALE_HUD_X(MAP_CURSOR_MOUSE_MARGIN);
+    Int32 right = HUD_RIGHT_X(MAP_CURSOR_MOUSE_MARGIN);
 
     SetupAirstripBlips();
 
