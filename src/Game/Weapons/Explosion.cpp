@@ -25,6 +25,9 @@
 #include "../Core/Timer.h"
 #include "../Core/World.h"
 #include "../Collision/ColPoint.h"
+#if defined(GTA_FIXES)
+#include "../Effects/fx.h"
+#endif
 #include "../Effects/fxManager.h"
 #include "../Effects/fxSystem.h"
 #include "../Renderer/color.h"
@@ -147,6 +150,11 @@ void CExplosion::RemoveAllExplosionsInArea(CVector Centre, float Radius)
         }
     }
 }
+
+#if defined(GTA_FIXES)
+// a vehicle explosion's fuel jets, a 25 fps frame (#4956): PC starts a burst along each jet once a frame
+#define EXPLOSION_FUEL_BURSTS_PER_FRAME 1
+#endif
 
 void CExplosion::Update()
 {
@@ -284,6 +292,12 @@ void CExplosion::Update()
              pExplosion->m_eExplosionType == EXP_TYPE_BOAT || pExplosion->m_eExplosionType == EXP_TYPE_HELI) &&
             pExplosion->m_fuelTime <= 200)
         {
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956): PC starts a jet's burst of burning fuel on every frame of
+            // the 200 ms, five along each jet at 25 fps and sixty at 300 (300 fuel particles for 70); here as often as
+            // at 25 fps, once every 40 ms of the game clock (fx.h)
+            if (FxParticlesThisFrame(EXPLOSION_FUEL_BURSTS_PER_FRAME, pExplosion) > 0)
+#endif
             for (int32 i = 0; i < NUM_EXPLOSION_FUEL_JETS; i++)
             {
                 if (pExplosion->m_fuelOffsetDist[i] > 0.0f)

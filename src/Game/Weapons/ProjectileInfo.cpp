@@ -452,6 +452,11 @@ void CProjectileInfo::RemoveProjectile(CProjectileInfo *pProjInfo, CProjectile *
     delete pProj;
 }
 
+#if defined(GTA_FIXES)
+// a rocket's trail, particles a metre of a 25 fps frame's flight (#4956): PC's one a metre of a frame's, at least one
+#define ROCKET_TRAIL_PARTICLES_PER_METRE 1.0f
+#endif
+
 // Updates every active projectile: the elasticity damping, the teargas, the rockets' smoke trail, the timeout and each
 // type's own movement and collision tests (an if chain where Android has a switch; PC's heat seeker is a projectile
 // type of its own with flare decoys). Matched with three invented parts (the first two accepted as readable on
@@ -539,7 +544,14 @@ void CProjectileInfo::Update()
                     FxPrtMult_c fxMults(0.3f, 0.3f, 0.3f, 0.3f, 0.5f, 1.0f, 0.08f);
                     CVector moveVec = pProj->m_vecMoveSpeed * CTimer::GetTimeStep();
                     float rocketSpeed = moveVec.Magnitude();
+#if defined(GTA_FIXES)
+                    // A fix of PC's own frame-rate dependence (#4956): a rocket's trail, one particle a metre of this
+                    // frame's flight and at least one a frame in PC, is PC's count for a 25 fps frame's flight here,
+                    // shared out by the game clock (fx.h)
+                    int32 numParticles = FxParticlesThisFrameAlong(ROCKET_TRAIL_PARTICLES_PER_METRE, pProj->m_vecMoveSpeed, pProj);
+#else
                     int32 numParticles = MAX(1, (int32)rocketSpeed);
+#endif
 
                     for (int32 i = 0; i < numParticles; i++)
                     {
