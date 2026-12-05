@@ -43,7 +43,24 @@ uint8 CMenuSystem::CreateNewMenu(uint8 type, char *Header, float x, float y, flo
                                  bool8 input, bool8 border, uint8 orientation)
 {
     uint8 this_menu_id;
+#if defined(GTA_FIXES)
+    // A fix of PC's own bug (#5338, GTA_FIXES: the wiki's Fixes page). PC gives a new menu the number of menus in use
+    // as its id, and nothing stops that number reaching MAX_NUM_MENUS. A menu its script never switches off stays in
+    // use until a load or a new game: the gyms' level menu does when CJ dies with it up (gymbike.scm, gymbench.scm,
+    // gymdumb.scm and gymtread.scm leave their menu loop on IS_CHAR_DEAD without DELETE_MENU, and end once he is out
+    // of the machine's range). With two of those, or one under a shop's menu with the pause map's legend menu on top,
+    // the next menu took id 2 and wrote MenuNumber[2] and MenuInUse[2] past the arrays (on PC MenuInUse,
+    // CurrentMenuInUse and num_menus_in_use themselves). The first free slot instead; with both in use, the last one's
+    // menu is switched off for the new one, so nothing is written past them
+    for (this_menu_id = 0; this_menu_id < MAX_NUM_MENUS - 1; this_menu_id++)
+    {
+        if (!MenuInUse[this_menu_id])
+            break;
+    }
+    SwitchOffMenu(this_menu_id);
+#else
     this_menu_id = NumMenusInUse();
+#endif
     uint8 count;
 
     MenuNumber[this_menu_id] = new CSelectableMenu;
