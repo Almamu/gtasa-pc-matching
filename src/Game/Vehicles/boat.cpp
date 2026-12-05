@@ -361,7 +361,17 @@ void CBoat::ProcessControl()
     if (m_nPhysicalFlags.bRenderScorched)
     {
         if (m_fBuoyancyConstant > m_fMass * PHYSICAL_GRAVITY * 100.0f / 125.0f)
+#if defined(GTA_FIXES)
+            // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page), the twin of
+            // CAutomobile::ProcessBuoyancy's. A burnt-out boat loses its buoyancy by so much a frame, not a time step,
+            // until it sinks, so the faster the frame rate, the sooner the wreck goes down: a Speeder's went 1 m under
+            // after 98 s at 25 fps, 43 s at 60, 8 s at 300 and under a second uncapped. Here the loss is per time step:
+            // PC's m_fMass * 0.001 * PHYSICAL_GRAVITY a frame at its 25 fps (a frame of 2.0 of time step) is half that,
+            // 0.0005, a time step; at 25 fps nothing changes
+            m_fBuoyancyConstant += m_fMass * -0.0005f * PHYSICAL_GRAVITY * CTimer::GetTimeStep();
+#else
             m_fBuoyancyConstant += m_fMass * -0.001f * PHYSICAL_GRAVITY;
+#endif
     }
 
     if (FindPlayerPed()->GetWantedLevel() > 0)
