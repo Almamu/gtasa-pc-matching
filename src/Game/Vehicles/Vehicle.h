@@ -148,6 +148,16 @@ enum
 #define VEHICLE_HEALTH_SMOKING 650.0f  // real name unknown
 #define VEHICLE_HEALTH_ON_FIRE 250.0f  // real name unknown
 
+// what the player's havoc (HavocCaused) and PROPERTY_DESTROYED stat gain when they blow up a car, plane or helicopter
+// (the stat by a random 4000 to 9999), and when they damage a vehicle by more than 10 (by a random 5 to 24). Real
+// names unknown: Android has the literals
+#define BLOWN_UP_VEHICLE_HAVOC 20  // real name unknown
+#define BLOWN_UP_VEHICLE_PROPERTY_MIN 4000  // real name unknown
+#define BLOWN_UP_VEHICLE_PROPERTY_SPREAD 6000  // real name unknown
+#define DAMAGED_VEHICLE_HAVOC 2  // real name unknown
+#define DAMAGED_VEHICLE_PROPERTY_MIN 5  // real name unknown
+#define DAMAGED_VEHICLE_PROPERTY_SPREAD 20  // real name unknown
+
 // CVehicle::BombOnBoard: no bomb, a timed or an ignition bomb fitted (ActivateBomb arms them), a remote one, and the
 // timed and ignition bombs once armed. Real names unknown: Android has the literals
 #define CARBOMB_NONE 0  // real name unknown
