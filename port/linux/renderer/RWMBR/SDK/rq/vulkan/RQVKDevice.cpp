@@ -73,6 +73,7 @@ std::vector<VkImageView> swapViews;
 std::vector<VkSemaphore> presentSemaphores;
 bool swapStale;
 bool swapVsync;
+bool swapMailbox;
 VkCommandPool commandPool;
 Frame frames[FRAMES];
 unsigned frameIndex;
@@ -357,20 +358,36 @@ bool MakeSwapchain()
     uint32_t count = caps.minImageCount + 1;
     if (caps.maxImageCount && count > caps.maxImageCount)
         count = caps.maxImageCount;
-    // FIFO waits for the refresh (the flip's rwRASTERFLIPWAITVSYNC, FIFO_RELAXED when it's there, as GL's adaptive
-    // interval); else the first of IMMEDIATE and MAILBOX there is
+    // The flip's rwRASTERFLIPWAITVSYNC waits for the refresh: FIFO (FIFO_RELAXED when it's there, as GL's adaptive
+    // interval), or MAILBOX where it's there with PORT_RASTERFLIPMAILBOX (GTA_FIXES' frame limit above the refresh, or
+    // none: no tearing, and no wait for the refresh). Without vsync (PC's flip with its limiter off, without
+    // GTA_FIXES), IMMEDIATE, else MAILBOX, else FIFO (Vulkan's one mode every driver has)
     uint32_t numModes = 0;
     vkGetPhysicalDeviceSurfacePresentModesKHR(physicalDevice, surface, &numModes, NULL);
     std::vector<VkPresentModeKHR> modes(numModes);
     vkGetPhysicalDeviceSurfacePresentModesKHR(physicalDevice, surface, &numModes, Data(modes));
-    VkPresentModeKHR mode = VK_PRESENT_MODE_FIFO_KHR;
+    bool relaxed = false, mailbox = false, immediate = false;
     for (size_t i = 0; i < modes.size(); i++)
     {
-        if (swapVsync && modes[i] == VK_PRESENT_MODE_FIFO_RELAXED_KHR)
-            mode = modes[i];
-        if (!swapVsync && (modes[i] == VK_PRESENT_MODE_IMMEDIATE_KHR ||
-                           (modes[i] == VK_PRESENT_MODE_MAILBOX_KHR && mode == VK_PRESENT_MODE_FIFO_KHR)))
-            mode = modes[i];
+        relaxed |= modes[i] == VK_PRESENT_MODE_FIFO_RELAXED_KHR;
+        mailbox |= modes[i] == VK_PRESENT_MODE_MAILBOX_KHR;
+        immediate |= modes[i] == VK_PRESENT_MODE_IMMEDIATE_KHR;
+    }
+    VkPresentModeKHR mode = VK_PRESENT_MODE_FIFO_KHR;
+    if (swapVsync && swapMailbox && mailbox)
+        mode = VK_PRESENT_MODE_MAILBOX_KHR;
+    else if (swapVsync && relaxed)
+        mode = VK_PRESENT_MODE_FIFO_RELAXED_KHR;
+    else if (!swapVsync && immediate)
+        mode = VK_PRESENT_MODE_IMMEDIATE_KHR;
+    else if (!swapVsync && mailbox)
+        mode = VK_PRESENT_MODE_MAILBOX_KHR;
+    if (trace)
+    {
+        static const char *const names[] = {"IMMEDIATE", "MAILBOX", "FIFO", "FIFO_RELAXED"};
+        fprintf(stderr, "renderer: present mode %s (the flip: %s; the driver's: %s%s%sFIFO)\n", names[mode],
+                swapMailbox ? "vsync, mailbox" : swapVsync ? "vsync" : "no vsync", immediate ? "IMMEDIATE, " : "",
+                mailbox ? "MAILBOX, " : "", relaxed ? "FIFO_RELAXED, " : "");
     }
     VkSwapchainCreateInfoKHR info = {VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR};
     info.surface = surface;
@@ -636,9 +653,10 @@ void Present()
     frameNumber++;
     UpdateGammaTable();
 
-    if (swapVsync != PortRendererSwapVsync())
+    if (swapVsync != PortRendererSwapVsync() || swapMailbox != PortRendererSwapMailbox())
     {
         swapVsync = PortRendererSwapVsync();
+        swapMailbox = PortRendererSwapMailbox();
         swapStale = true;
     }
     int windowWidth, windowHeight;
@@ -1657,6 +1675,7 @@ bool Open()
     if (openFailure[0])
         return Fail("%s", openFailure);
     swapVsync = PortRendererSwapVsync();
+    swapMailbox = PortRendererSwapMailbox();
     // (none yet if the surface has no size: the first present makes it)
     MakeSwapchain();
     if (openFailure[0] || !MakePresentPipeline(presentPixel, "present.frag", presentPipeline))

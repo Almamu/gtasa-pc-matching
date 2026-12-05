@@ -389,6 +389,7 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   the frame limiter on (and on loading screens), and D3D9's `_rwD3D9RasterShowRaster` resets the device with
   `D3DPRESENT_INTERVAL_ONE` for it. The port's `_rwOpenGLRasterShowRaster` hands the flag to the swap, which sets
   `SDL_GL_SetSwapInterval` on the render queue's thread: adaptive (-1) where the driver has it, else 1; 0 without it.
+  Under `GTA_FIXES` the flip in play always has it (below, "The flip never tears").
 - **The frame limiter's wait sleeps** (#4654): osw.cpp's loop spins until `1000 / RsGlobal.maxFPS` ms have gone since
   the timer's last update; the port's (`osw_linux.cpp`) sleeps through all but the last millisecond of it.
 - **Where the frame rate's ceiling is PC's own** (#4654): `Idle` (53e920) waits until `MIN_FRAME_TIME` (14) ms have
@@ -406,11 +407,38 @@ Android's RWMBR driver (#4449), built when pkg-config finds SDL2 and an i386 `gl
   picks a frame limit (25, 30, 60, 90, 120, 140, 300 fps or uncapped) (the entry shows the number, or `FEM_OFF`), and the main loop starts each frame 1000 /
   limit ms after the one before on `CLOCK_MONOTONIC` (a sleep, then a spin through the last millisecond or two);
   uncapped doesn't wait, nor does `Idle`. gta_sa.set keeps PC's on/off byte (on is 30, off any other limit), and the
-  limit itself is settings.ini's `FrameLimit`. The limiter no longer turns vsync on (only the loading screens do, as
-  with PC's limiter off). The alternation was what the user saw as the camera flickering and lagging:
+  limit itself is settings.ini's `FrameLimit`. The limiter no longer turns vsync on by itself; the flip's vsync is
+  chosen from the limit and the display's refresh rate (the next point). The alternation was what the user saw as the camera flickering and lagging:
   `CCam::Process_FollowPed_SA`'s camera trails the player by an amount that depends on the time step, so with time
   steps of 0.05 and 0.75 in turn it was 6 cm nearer and farther every frame. `-DGTASA_FIXES=OFF` gives PC's pacing
   back. `GTASA_PORT_FRAMELIMITER` still sets the on/off byte (on: 30; off: settings.ini's limit, else uncapped).
+- **The flip never tears** (`GTA_FIXES`, 2026-12-05): #4932 asked for vsync only on the loading screens, so in play
+  Vulkan presented IMMEDIATE and GL swapped with interval 0, and the picture tore (the user's report: RADV, RX 5700 XT;
+  `MESA_VK_WSI_PRESENT_MODE=fifo` stopped it). PC's limiter had its vsync from the flip (`D3DPRESENT_INTERVAL_ONE`).
+  Now `osw_linux.cpp`'s `PlayFlipFlags` (and osw.cpp's, for the Windows builds) always passes
+  `rwRASTERFLIPWAITVSYNC` in play, and adds the port's `PORT_RASTERFLIPMAILBOX` (platform.h) when the frame limit is
+  above the refresh rate of the window's display (`PortWindowRefreshRate`: SDL's current mode of that display, so a
+  mode change or a move to another display counts from the next frame; 60 when it isn't known) or uncapped. A
+  replay's playback or a beat counts as its 30. Movie frames (`movie/dshow_ffmpeg.cpp`) wait for the refresh too.
+
+  | frame limit | Vulkan | GL (Linux, Windows) | Metal | D3D9 (Windows) |
+  | --- | --- | --- | --- | --- |
+  | at or below the refresh | FIFO (FIFO_RELAXED where there) | interval -1 where there, else 1 | `displaySyncEnabled` | `D3DPRESENT_INTERVAL_ONE` |
+  | above it, or uncapped | MAILBOX where there, else as above | as above: capped at the refresh | as above: capped at the refresh | as above: capped at the refresh |
+  | loading screens | as at or below | as at or below | as at or below | as at or below |
+
+  IMMEDIATE is never chosen in play. #4932's timer pacing is unchanged and still sets each frame's start. With FIFO
+  at a limit equal to the refresh, the two don't alternate short and long frames. Measured on RADV against an
+  emulated 60 Hz FIFO display (Mesa's software WSI on Xvfb never blocks), 99.7% of the time steps at 60 were within
+  0.5 ms of 16.67, as with no vsync. Pacing by the vsync alone (uncapped with FIFO) was worse: presents 0.6 and 33 ms
+  apart in bursts (docs/journal/2026-12-05-1624-vsyncA-never-tear-in-game.md). GL has no mailbox,
+  and neither does `CAMetalLayer` or RenderWare's D3D9 (no D3D9Ex flip model), so above the refresh they run at the
+  refresh. Windows' GL takes `WGL_EXT_swap_control_tear`'s -1 where the driver lists it. `$GTASA_PORT_VSYNC` (both
+  ports and the Windows builds): `0` is PC's flip without vsync (it tears; for a test), `1` always waits for the
+  refresh (FIFO, never MAILBOX), anything else is the automatic choice. `$GTASA_PORT_TRACE` prints `the flip in play,
+  frame limit N, refresh N Hz: vsync` (or `vsync, mailbox`) when it changes, Vulkan's `present mode ...` with the
+  driver's modes at each swapchain, GL's `swap interval N`, Metal's `displaySyncEnabled`. Without `GTA_FIXES` the flip
+  is PC's.
 - `GTASA_PORT_RATE=1` prints, once a real second in play, the frame rate and how far the game's clock went
   (`CTimer::m_snTimeInMilliseconds`, clipped and unclipped) and the time step: a low frame rate and a slow clock look
   alike in play. Also the frames by length (under 2 ms, 2-14 ms, 14 ms or longer: `Idle`'s wait above) and the render
@@ -706,7 +734,8 @@ nix-shell nix/linux-port-shell.nix --run 'cmake -S port/linux -B build/linux -DG
 - **Back buffer and swap:** as `glue/rwmbr_gl.cpp`'s, an image at the video mode (RGBA8, D24S8 or D32S8), drawn to the
   swapchain image scaled with its aspect kept, always through PC's gamma ramp table (the identity's when it's the
   identity; `glue/rwmbr_os.cpp` keeps the table for both backends). FIFO with the flip's vsync (FIFO_RELAXED where
-  there is one), IMMEDIATE or MAILBOX without. The camera's copy (`rqTextureFromBackBuffer`, #4650) is a blit.
+  there is one), MAILBOX where there is one when the flip also has `PORT_RASTERFLIPMAILBOX` (a frame limit above the
+  refresh, `GTA_FIXES`), IMMEDIATE or MAILBOX without vsync. The camera's copy (`rqTextureFromBackBuffer`, #4650) is a blit.
 - **Shaders** (`RQVKShader.cpp`): `RQES2ShaderBuilder.cpp` writes the same GLSL ES for the same flags; it's turned into
   GLSL 4.50 (the uniforms of both stages one std140 block, the samplers Diffuse/EnvMap at units 0/1, the attributes at
   `glBindAttribLocation`'s VAT_ locations, the varyings matched by name, precision qualifiers dropped) and compiled to
@@ -1498,8 +1527,9 @@ DWM's own flip model ("full-screen optimizations"), and DWM knows that frame. Th
   `VK_FULL_SCREEN_EXCLUSIVE_DISALLOWED_EXT` on the swapchain, plus its instance extension
   `VK_KHR_get_surface_capabilities2`, each only when the loader and device list it. The window stays the monitor's
   size. A driver without the extension behaves as before, and the trace (`$GTASA_PORT_TRACE`) says
-  `VK_EXT_full_screen_exclusive enabled` or `not there`. The present mode is unchanged: FIFO (or FIFO_RELAXED) with the
-  frame limiter's vsync, IMMEDIATE or MAILBOX without it. DWM's own independent flip can still take a composed
+  `VK_EXT_full_screen_exclusive enabled` or `not there`. The present mode is the Linux port's: FIFO (or FIFO_RELAXED)
+  with the flip's vsync, MAILBOX for a frame limit above the refresh where there is one, IMMEDIATE or MAILBOX without
+  vsync (only without `GTA_FIXES`, or with `$GTASA_PORT_VSYNC=0`). DWM's own independent flip can still take a composed
   swapchain, and capture sees that.
 - **OpenGL** has no such request, so its window isn't the monitor's size. It starts one row above the monitor's top
   edge, a row that is off the screen. The drawable (`PortWindowGetDrawableSize`) is the rest of the window, the
