@@ -40,7 +40,8 @@ scratch per-frame log: the time between presents, the timer's frame starts, and 
 | either, `GTASA_PORT_VSYNC=0` | no vsync | IMMEDIATE | (the old behaviour) |
 | intro movies (Logo, GTAtitles) | vsync | FIFO_RELAXED | (was IMMEDIATE) |
 
-GL ES 2 (llvmpipe on Xvfb): see the PR for the `SDL2: swap interval` lines at each limit.
+GL ES 2 (llvmpipe on Xvfb, 41-44 fps): `SDL2: swap interval 1` at 30, 60, 300 and uncapped, set once (llvmpipe's EGL
+has no adaptive interval). Before, it went to 0 at the end of the loading screens.
 
 **Learned (the timer against FIFO).** Mesa's software WSI on Xvfb never blocks for FIFO: RADV uncapped with `GTASA_PORT_VSYNC=1` ran
 at 262 fps. So the scratch build emulated a FIFO display in the Vulkan backend: a present gets the next vblank of a
