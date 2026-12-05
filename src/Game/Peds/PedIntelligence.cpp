@@ -2607,6 +2607,11 @@ void CEventScanner::ScanForEventsNow(const CPed &ped, const int iScanType)
 }
 
 
+#if defined(GTA_FIXES)
+// the step a burning ped whose task won't abort is dealt its fire damage in (#4956): PC's 25 fps frame, 40 ms
+#define ON_FIRE_DAMAGE_FRAME_MS 40
+#endif
+
 void CEventScanner::ScanForEvents(CPed &ped)
 {
     if (CTimer::GetTimeInMilliseconds() > (uint32)m_startTime)
@@ -2654,8 +2659,21 @@ void CEventScanner::ScanForEvents(CPed &ped)
             if (!ped.IsPlayer() && (pCurrentTask = pedIntelligence.GetTaskActiveSimplest()) != NULL &&
                 !pCurrentTask->MakeAbortable(&ped, CTask::ABORT_PRIORITY_URGENT, &event))
             {
+#if defined(GTA_FIXES)
+                // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC deals 5 a frame
+                // to a burning ped whose task won't abort (a fall, a get-up), so the faster the frame rate the faster
+                // it burns: knocked down and set alight, a 1000-health ped lost 282 while down at 25 fps, 661 at 60 and
+                // was dead in 1.9 s at 140, 1.2 s at 300. Here the 5 is dealt once for every 40 ms of the game clock
+                // the frame passed, PC's frame at its 25 fps
+                Int32 nSteps = (Int32)(CTimer::GetTimeInMilliseconds() / ON_FIRE_DAMAGE_FRAME_MS -
+                                       CTimer::GetPreviousTimeInMilliseconds() / ON_FIRE_DAMAGE_FRAME_MS);
+                if (nSteps > 0)
+                    CWeapon::GenerateDamageEvent(&ped, ped.m_pFire->m_pEntityStartedFire, WEAPONTYPE_FLAMETHROWER,
+                                                 nSteps * 5, PED_SPHERE_CHEST, 0);
+#else
                 CWeapon::GenerateDamageEvent(&ped, ped.m_pFire->m_pEntityStartedFire, WEAPONTYPE_FLAMETHROWER, 5,
                                              PED_SPHERE_CHEST, 0);
+#endif
             }
             else
             {
