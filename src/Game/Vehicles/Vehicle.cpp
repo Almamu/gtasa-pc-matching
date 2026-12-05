@@ -7669,10 +7669,18 @@ void CVehicle::DoVehicleLights(CMatrix &matVehicle, uint32 nLightFlags)
                    (pCar && pCar->Damage.GetLightStatus(LEFT_HEADLIGHT) == DT_LIGHT_OK));
     bool bUseRR = (nLightFlags & VEHICLE_LIGHTS_IGNORE_DAMAGE) ||
                   (pCar && pCar->Damage.GetLightStatus(RIGHT_TAIL_LIGHT) == DT_LIGHT_OK);
+#if defined(GTA_FIXES)
+    // Fix from SilentPatch (MIT, by Silent): the rear left light tests the left tail light's damage. PC tested the
+    // right one's, so a broken left tail light still lit and a broken right one put out both
+    bool bUseRL = (nLightFlags & VEHICLE_LIGHTS_TWIN) &&
+                  ((nLightFlags & VEHICLE_LIGHTS_IGNORE_DAMAGE) ||
+                   (pCar && pCar->Damage.GetLightStatus(LEFT_TAIL_LIGHT) == DT_LIGHT_OK));
+#else
     // the rear left light tests the right tail light's damage
     bool bUseRL = (nLightFlags & VEHICLE_LIGHTS_TWIN) &&
                   ((nLightFlags & VEHICLE_LIGHTS_IGNORE_DAMAGE) ||
                    (pCar && pCar->Damage.GetLightStatus(RIGHT_TAIL_LIGHT) == DT_LIGHT_OK));
+#endif
 
     if (nLightFlags & VEHICLE_LIGHTS_DISABLE_FRONT)
     {
