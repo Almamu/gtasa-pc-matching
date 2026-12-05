@@ -730,8 +730,19 @@ CTask *CTaskComplexGoToPointAiming::ControlSubTask(CPed *pPed)
                         new CTaskSimpleUseGun(m_pAimEntity, m_vecAimPos, GCOMMAND_AIM, 1, false));
                 else if (pPed->GetPedIntelligence()->GetTaskUseGun())
                 {
+#if defined(GTA_FIXES)
+                    // A fix of PC's own frame-rate dependence (#4956, GTA_FIXES: the wiki's Fixes page). PC draws the
+                    // one in 64 chance of a fire command every frame, so a ped running while shooting fired 0.35 rounds
+                    // a second at 25 fps, 1.3 at 140 and 1.7 at 300. Here the chance is drawn once every 40 ms of the
+                    // game clock, PC's frame at its 25 fps
+                    if (GetTaskType() == CTaskTypes::TASK_COMPLEX_GO_TO_POINT_SHOOTING &&
+                        CTimer::GetTimeInMilliseconds() / GOTO_SHOOTING_FIRE_CHANCE_STEP_MS !=
+                            CTimer::GetPreviousTimeInMilliseconds() / GOTO_SHOOTING_FIRE_CHANCE_STEP_MS &&
+                        (CGeneral::GetRandomNumber() & GOTO_SHOOTING_FIRE_CHANCE_MASK) == 0)
+#else
                     if (GetTaskType() == CTaskTypes::TASK_COMPLEX_GO_TO_POINT_SHOOTING &&
                         (CGeneral::GetRandomNumber() & GOTO_SHOOTING_FIRE_CHANCE_MASK) == 0)
+#endif
                         ((CTaskSimpleUseGun *)pPed->GetPedIntelligence()->GetTaskSecondaryAttack())
                             ->ControlGun(pPed, m_pAimEntity, GCOMMAND_FIRE);
                     else

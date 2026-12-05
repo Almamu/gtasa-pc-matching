@@ -44,6 +44,10 @@ class CPed;
 #define GOTO_SHOOTING_BURST_LENGTH 3  // real name unknown
 #define GOTO_AIMING_GUN_CONTROL_TIME 600000  // real name unknown
 #define GOTO_SHOOTING_FIRE_CHANCE_MASK 0x3f  // real name unknown
+#if defined(GTA_FIXES)
+// the step the fire chance is drawn in (#4956): PC's 25 fps frame, 40 ms
+#define GOTO_SHOOTING_FIRE_CHANCE_STEP_MS 40
+#endif
 
 // the point and node routes' corners: a turn sharper than 45 degrees slows the ped, by more and over a longer stretch
 // when sprinting; and the slowest a route lets it go, above a walk
