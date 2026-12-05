@@ -10,7 +10,7 @@ texture a 1x1 raster.
 `-fsanitize=address,undefined`): a heap-buffer-overflow read in `drawPlateTextEE` (CustomCarPlateMgr.cpp), from
 `CCustomCarPlateMgr::CreatePlateTexture`, which copies each letter's rows out of the plate charset texture
 (vehicle.txd's `platecharset`) by its stride: from a 1x1 raster's 4 bytes it read up to the letters' last rows, past
-the allocation. Every random car's plate does it under GTA_FIXES (SilentPatch's plate of its own for every vehicle, #5007's fixes);
+the allocation. Every random car's plate does it under GTA_FIXES (SilentPatch's plate of its own for every vehicle, #5084);
 PC's path does it for the models with a custom plate. After the change the same runs (a loaded save driving through
 Los Santos with traffic, a new game's intro) report nothing there.
 
